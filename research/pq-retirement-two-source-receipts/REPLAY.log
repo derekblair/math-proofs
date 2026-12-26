@@ -1,0 +1,4 @@
+all nonempty antichains on ≤4 sources 189 ; 13908 unbounded late capture and 68856 bounded-late cases; 4478 silent-location liveness checks
+threshold cardinality cross-check 120 uniform policies
+two-source atomic-order toy f=0 and f=1 [112,40,40,24] [80,8,8,18] (states/first publications/replayed receipts/unsigned durable effects)
+silent-trace and opaque-versus-raw controls passed

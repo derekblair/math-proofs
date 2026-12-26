@@ -1,0 +1,3 @@
+PASS: 15 tiny models checked against literal histories and cover pairs; 496 disjoint tie-intermediate label pairs
+PASS: 193 / 24 / 3 fixture triple types; graph wraps 62463 / 41631 / 21295
+PASS: 1034495 exhaustive fixture layouts; 6/5/4 seed raw graph bytes 184320 / 2772416 / 6677888

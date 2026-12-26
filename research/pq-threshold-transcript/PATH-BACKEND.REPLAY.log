@@ -1,0 +1,2 @@
+240 path forests: {'cuts': 2459, 'duplicate_insertions': 733, 'links': 3093, 'rank_snapshots': 13920, 'reversed_links': 801, 'row_edits': 8368, 'unsafe_to_safe': 236}
+4096 epoch path; 128 analytic cut/link transitions, plus endpoint record checks

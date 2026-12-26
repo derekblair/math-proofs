@@ -1,0 +1,5 @@
+prebound path controls 5914 complete paths; 422340 covered replays; 406268 forced distinct tag pairs
+depth-only wrong choices 16036 discarded by exact prebound tags or commit-witness wrapper; 422340 certificate decisions
+path-local high-water 160 restricted DAGs; 136 non-full budgets, 28639 aggregate committed branches
+all-branch monotone-mask controls 86870 distinct authority pairs, 1793 unit monotone moves
+exact 512-slot anchor bits 10,18,512; immutable table and plaintext archive scope checked

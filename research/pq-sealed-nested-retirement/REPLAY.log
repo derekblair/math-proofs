@@ -1,0 +1,3 @@
+PASS: 12288 routes; 4096 states; 18432 legal transitions; 73728 freshness predicates
+PASS: 866 original / 820 greedy references per bank; greedy depth 11
+PASS: 859072 / 813440 table bytes; checkpoint seeds 11904 / 3072 / 1536 / 384 bytes

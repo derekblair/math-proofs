@@ -1,0 +1,3 @@
+adaptive current-state policies 144 exactly-private 116
+all-authority current-state exposure after finalized-scope erasure 5
+exact minimum seed-free cache cuts 65808 literal assignments 525344

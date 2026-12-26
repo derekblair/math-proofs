@@ -1,0 +1,3 @@
+260 dynamic forests: {'cuts': 1773, 'dense_snapshots': 14300, 'duplicate_add': 1031, 'links': 2379, 'marked_cut': 1458, 'marked_link': 1883, 'privacy_loss': 504, 'record_edits': 10148, 'restoration': 309}
+1024 exhaustive two-epoch topology snapshots
+1350 literal exposed three-vector merge/marginal checks

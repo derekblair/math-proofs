@@ -1,0 +1,3 @@
+literal global profile equivalence 32768 cases; recipient-vector 8192 cases; 5496 strict distinction
+threshold 286 cases; sparse and asymmetric equality 65 65 literal alphabets; 770 unread-cell witnesses
+post-freeze public fingerprint exact collision 16/64 for 56 unequal pairs

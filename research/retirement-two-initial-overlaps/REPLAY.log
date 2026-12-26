@@ -1,0 +1,4 @@
+actual positive Hall-failure relay fixture passes; no literal full-good owner
+3200 literal online games; 637 global wins 47 weak-only Hall branches; 79702 22398 169729 global/local states and traversed possible moves
+10 weak subset policies; 8164 literal singleton reachability checks
+4275 profile inequalities; smallest exact n12/s3 weak-only lower 45

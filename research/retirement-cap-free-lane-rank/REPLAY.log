@@ -1,0 +1,4 @@
+Hall vs literal matching 10976 cases; 1183 feasible profiles; 3048 with already-captured objects; 4768 GF(257) rank checks, 1183 nonzero-supported realizations
+complete exact sorted allocation 252 profiles; 150723 literal allocations
+literal full visible-history laws 5194 conditioned exposed/open buckets
+complete benchmarks 684/4096 and 548/32768; redundant star 1024/32768 with beta 35960/635376 and unchanged bootstrap

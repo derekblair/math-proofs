@@ -1,0 +1,2 @@
+PASS: 43945 exact interval scopes, 256 arbitrary scope antichains, 1024 erasure frontiers
+PASS: 64 adaptive causal no-return histories (joint protected keys)

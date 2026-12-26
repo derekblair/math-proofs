@@ -1,0 +1,5 @@
+270 forests; 8640 dense rank snapshots; 13770 edits; 7733 additions; 6037 deletions; 495 duplicate insertions; 149 unsafe-to-safe; 205 safe-to-unsafe
+path 4096 epochs; height 15 initial recomputations 12287 max recomputations per subsequent batch 29 175 analytic checks
+star 4096 epochs; height 16 initial recomputations 20473 max recomputations per subsequent batch 22 175 analytic checks
+balanced 4096 epochs; height 25 initial recomputations 18425 max recomputations per subsequent batch 31 175 analytic checks
+4096 two-epoch states (Gray toggles)
