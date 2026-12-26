@@ -17,7 +17,8 @@ theorem forgetTag_bij (dis : Disjoint a c) : Function.Bijective (forgetTag a c) 
       exact (Set.disjoint_left.mp dis hi (eq.symm ▸ j.property)).elim
     · have eq : i.val = j := congrArg Subtype.val h
       exact (Set.disjoint_left.mp dis hj (eq ▸ i.property)).elim
-    · have eq : i = j := Subtype.ext (congrArg Subtype.val h)
+    · have raw := congrArg (fun x : ↥(a ∪ c) => x.val) h
+      have eq : i = j := Subtype.ext raw
       subst j
       rfl
   · rintro ⟨i,hi⟩
