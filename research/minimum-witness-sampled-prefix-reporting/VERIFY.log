@@ -1,0 +1,4 @@
+exact threshold reporter 1520 {'light': 4322, 'partial': 10987, 'single': 3838, 'row': 21461, 'col': 5227, 'branches': 7807}
+finite weighted independent sample-tail checks 30
+nonzero-product projection stress 32 512 2560 0
+dense listing comparison at s=0 27/11
