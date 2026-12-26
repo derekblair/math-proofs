@@ -25,10 +25,10 @@ all of the following necessary conditions.
 * For a short row w, its five vertices have degree sum at least 38, and
   their degrees plus label sizes sum to at most the incidence total s.
 
-The floors, cutoffs and separately proved floors are read from the mirrored
-Lean sources, as in floor_cascade.py. A witness constructs no graph. It
-shows only that these counts cannot exclude its configuration, so a proof
-for that configuration must use information beyond them.
+Read the floor tables, cutoffs and four additional bounds used to generate
+the witnesses from the mirrored Lean sources. Each witness shows only
+that these counts cannot exclude its configuration. Existence of a graph
+with those counts is a separate question.
 """
 from itertools import combinations
 from pathlib import Path
@@ -53,7 +53,10 @@ def proved():
     pattern = (r"^theorem Thin\.\w+ \(h : Thin G S (\d+)\) \(n : S\.card = (\d+)\) : "
                r"(\d+) ≤ mass G S")
     found = {}
-    for path in SOURCE.glob("*.lean"):
+    # Replay the constraints at 461aa3e3a. Later bounds change the system
+    # whose integer witnesses and indexed certificates we are checking.
+    for name in ("RamseyFortyThreeEdges", "RamseyRegular119"):
+        path = SOURCE / f"{name}.lean"
         for k, n, mass in re.findall(pattern, path.read_text(), re.M):
             found[int(k), int(n)] = max(found.get((int(k), int(n)), 0), int(mass) // 2)
     return found

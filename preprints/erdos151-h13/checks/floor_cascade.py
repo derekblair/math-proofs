@@ -30,7 +30,11 @@ def proved():
     pattern = (r"^theorem Thin\.\w+ \(h : Thin G S (\d+)\) \(n : S\.card = (\d+)\) : "
                r"(\d+) ≤ mass G S")
     found = {}
-    for path in SOURCE.glob("*.lean"):
+    # Reproduce the §87 cascade at 9d750b596. In particular, the later
+    # 126-edge conclusion is not an input to the 119-edge calculation.
+    for name in ("RamseyFortyThreeEdges", "RamseyRegular119", "RamseyFifty",
+                 "RamseyDualCuts", "RamseyCutTests"):
+        path = SOURCE / f"{name}.lean"
         for k, n, mass in re.findall(pattern, path.read_text(), re.M):
             found[int(k), int(n)] = max(found.get((int(k), int(n)), 0), int(mass) // 2)
     return found
