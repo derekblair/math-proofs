@@ -62,6 +62,18 @@ theorem optimal_bound (s : Frontier.Schedule V) (E : Arcs V) :
 variable {G : V → V → Prop} {D X L R : Finset V} {b ls : List V}
   {l r : Frontier.Schedule V}
 
+/-- The numerical invariant at every routed node. A tip additionally
+certifies that its code compares both ends of every routed arc. -/
+inductive Ready : Frontier.Schedule V → Arcs V → Prop
+  | leaf {b : List V} {E : Arcs V} (nd : b.Nodup) (sub : endsOf E ⊆ b.toFinset)
+      (ok : Correct (SignedDecisions.clip w) E b
+        ((tip b).eval (SignedDecisions.clip w) E)) : Ready (.tip b) E
+  | join {b ls : List V} {l r : Frontier.Schedule V} {E : Arcs V} (nd : b.Nodup)
+      (ok : Correct (SignedDecisions.clip w) E b
+        ((fork b ls l r).eval (SignedDecisions.clip w) E))
+      (left : Ready l (fun x y => E x y && route ls x y))
+      (right : Ready r (fun x y => E x y && !route ls x y)) : Ready (.fork b ls l r) E
+
 structure Sound (G : V → V → Prop) (s : Frontier.Schedule V) (D : Finset V) : Prop where
   nd : s.root.Nodup
   inside : s.root.toFinset ⊆ D
@@ -70,6 +82,7 @@ structure Sound (G : V → V → Prop) (s : Frontier.Schedule V) (D : Finset V) 
   numeric : ∀ E, Supported G D E →
     Correct (SignedDecisions.clip w) E s.root (s.eval (SignedDecisions.clip w) E)
   peak : ∀ E, Supported G D E → Peak w p D E s.root (read (optimal p w s E))
+  ready : ∀ E, Supported G D E → Ready w s E
 
 theorem sound_leaf (span : Spans w H) (nd : b.Nodup) (eq : b.toFinset = D) :
     Sound p w H G (.tip b) D := by
@@ -78,7 +91,8 @@ theorem sound_leaf (span : Spans w H) (nd : b.Nodup) (eq : b.toFinset = D) :
     tip_correct (SignedDecisions.clip w) b nd E (fun x y e =>
       ⟨List.mem_toFinset.mp (h x y e).1,List.mem_toFinset.mp (h x y e).2.1⟩)
   exact ⟨nd,Subset.refl _,fun E _ => read_model w H p span nd _ E,ok,
-    fun E h => prune_peak w p (ok E h) (model_peak w p _ _ _)⟩
+    fun E h => prune_peak w p (ok E h) (model_peak w p _ _ _),
+    fun E h => .leaf nd h.ends (ok E h)⟩
 
 theorem make_seam {A B : Finset V} {c : List V} {E F : Arcs V}
     (le : endsOf E ⊆ A) (ri : endsOf F ⊆ B) (lb : b.toFinset ⊆ A) (rb : c.toFinset ⊆ B)
@@ -108,8 +122,10 @@ theorem sound_fork (span : Spans w H)
   let wt := SignedDecisions.clip w
   suffices full : ∀ E, Supported G D E →
       read (evaluate p w H s E) = model p w D b E ∧
-      Correct wt E b (s.eval wt E) ∧ Peak w p D E b (read (optimal p w s E)) from
-    ⟨nb,xd,fun E h => (full E h).1,fun E h => (full E h).2.1,fun E h => (full E h).2.2⟩
+      Correct wt E b (s.eval wt E) ∧ Peak w p D E b (read (optimal p w s E)) ∧
+      Ready w s E from
+    ⟨nb,xd,fun E h => (full E h).1,fun E h => (full E h).2.1,
+      fun E h => (full E h).2.2.1,fun E h => (full E h).2.2.2⟩
   intro E h
   let U := fun x y => E x y && route ls x y
   let W := fun x y => E x y && !route ls x y
@@ -154,7 +170,7 @@ theorem sound_fork (span : Spans w H)
       ln (sr.numeric W v)
     rw [both] at rn
     exact rn
-  refine ⟨?_,num,?_⟩
+  refine ⟨?_,num,?_,.join nb num (sl.ready U u) (sr.ready W v)⟩
   · change read (store b.length H (attach b r.root (overlap b r.root)
     (attach b l.root (overlap b l.root) (model p w b.toFinset b noArcs)
       (read (evaluate p w H l U))) (read (evaluate p w H r W)))) = model p w D b E
