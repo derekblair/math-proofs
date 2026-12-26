@@ -1,0 +1,97 @@
+     let cov=0;
+     const row=[];
+     // Length-six and length-seven subwindows have guaranteed optimal order.
+     // Reuse their concrete placements only on the given observed pattern.
+     if(h===8)for(let d of [1,2])for(let o=0;o<=d;o++){
+       if(cov===live)break;
+       const B=D.slice(o,h-d+o).map(r=>r.slice(o,h-d+o));
+       const result=tryModel(B,(live&~cov)<<o);
+       for(let i=0;i<=m;i++)if((live&~cov)>>i&1&&result.cov>>(i+o)&1){
+         row[i]={o,B,C:result.found[i+o]};cov|=1<<i;
+       }
+     }
+     if(cov!==live){
+       const result=tryModel(D,live&~cov);
+       for(let i=0;i<=m;i++)if((live&~cov)>>i&1&&result.cov>>i&1){
+         row[i]={o:0,B:D,C:result.found[i]};cov|=1<<i;
+       }
+     }
+     per.push(row);live&=cov;
+     if(!live)break;
+   }
+   if(!live)continue;
+   let l=0;while(!(live>>l&1))l++;
+   const direct=G=>({A:[G],all:[G]});
+   const tested=new Set();
+   let checkCount=0;
+   for(let i=0;i<F.A.length;i++){
+      const {o,B,C}=per[i][l], D=F.A[i], q=B.length;
+      const F2=D.slice(o,o+q).map(r=>r.slice(o,o+q));
+      if(o<0||o+q>h||word(B)!==word(F2)||C.l!==l+o)throw Error("bad subwindow feedback");
+      const rec=JSON.stringify([o,B,C]);
+      if(tested.has(rec))continue;tested.add(rec);
+      checkCount+=(useHall?verifyHallActual:verifyActual)(T,{L:l+o,h:q,R:target-q-l-o,receipts:[C]},direct(B),direct(B),target);
+   }
+   return {h,L:l,R:target-h-l,models:per.length,checked:checkCount};
+  }
+  return null;
+}
+const fs=require("node:fs"),zlib=require("node:zlib");
+const B=JSON.parse(zlib.gunzipSync(fs.readFileSync("FULL-COMPACT-ROSTER.json.gz")));
+const F=[3,4,5,6,7].map(h=>models(h,true)), F7=modelWordsSeven(), G=[3,4,5,6].map(factorialModels).concat(F7);
+for(let i=0;i<5;i++)same(F[i].A,G[i].all);
+const archiveSolved=new Set([1727803986648,1727803987544,1727803994840,1728916076248,1806225487576,1727804053080,1727804053208,1727804060376,1727942997720,1729016739544,1730627352280,1729553610456,1730358916824,1729285175000,1736667150040,1736532932312,1771966412504,1737606674136,1806326150872,1729980231088,1845523719312,1884611037472,1727804519128,1727804520152,1727804520160,1727804520176,1727804517808,1727804577496,1727821362904,1727955580632,1728156907224,1728022689496,1728123352792,1727989135064,1728911881944,1728895104728,1729029322456,1730304390872,1730270836440,1730707044056,1729633302232,1734700021464,1730405054168,1822600349984,1891319826720,1908884073904,1736696510168,1745336776408,1745202558680,1745303221976,1737619257048,1748658665176,1798705100504,1797631358680,1797614581464,1806338733784,1730223500720,1730626153904,1745255886256,1884843821344,1727808247384,1727808247512,1727808254680,1727808255704,1727808255712,1727808255728,1727808255776,1730627352288,1730358916832,1727808256224,1727808256240,1727808253360,1727808236976,1894641415904,1727808714456,1727808714464,1727808714480,1727808712112,1728076691160,1728116537048,1728112342744,1728166868696,1728032650968,1822600087840,1891319564576,1729989293784,1728916113696,1729989855520,1730180134616,1730276603608,1730666673880,1730394044120,1729643263704,1844928277936,1736700180184,1736702839072,1745292211928,1745346737880,1745212520152,1822602184992,1891321661728,1747437603104,1727837990320,1729985473968,1730253909424,1729633152432,1745286294960,1884872919328,1884890745120,1884889696544,1727838073560,1727838074584,1727838074592,1727838074608,1727838072240,1727838131928,1727821362912,1727838140128,1727821362976,1727838140192,1728156907232,1728123352800,1727821363424,1727838140640,1727838140656,1727821363488,1727838140704,1727821367072,1727838144288,1745336776416,1745303221984]);
+const S=B.first.map(([key,cls])=>({key,cls,A:[],origin:"exact-census"}));
+for(const T of S){
+ decodeTree(T.key,T.A,null,0);
+ if(key(T.A)!==T.key||T.A.length!==14)throw Error("bad literal decode");
+ const opp=Math.max(...T.A.flatMap(E=>[-1,1].flatMap(s=>E.some(([w,t])=>t===s&&T.A[w].length===1)?[E.filter(([,t])=>t===-s).length]:[])));
+ if(opp!==T.cls)throw Error("strict degree roster mismatch");
+}
+if(S.length!==413||new Set(S.map(t=>t.key)).size!==413||B.certSHA!=="26bff8f1970d1b2b8fe69a26d3ad73922309b0f6c9e93d66ced3a30634380bde"||B.missSHA!=="3ab2b9e445df68400ba363ee6971c30ada3b532e83eac06e37bb3a0374d2848b"||[...archiveSolved].some(k=>!S.slice(0,160).find(t=>t.key===k)))throw Error("census scope");
+function isR4(A){
+ return [-1,1].some(polarity=>A.some((E,p)=>{
+  if(E.length!==4||E.some(([,s])=>s!==-polarity))return false;
+  const us=new Set([p]);
+  for(const [i] of E){
+   if(us.has(i))return false;us.add(i);
+   if(A[i].some(([,s])=>s!==polarity))return false;
+   for(const [j] of A[i])if(j!==p){if(us.has(j)||A[j].length!==1)return false;us.add(j);}
+  }
+  return us.size===14;
+ }));
+}
+const skip=S.filter(t=>archiveSolved.has(t.key)||isR4(t.A));
+if(S.slice(0,160).filter(t=>skip.includes(t)).length!==140)throw Error("earlier 140 count");
+console.log("STRUCTURAL",JSON.stringify({skipped:skip.map(t=>t.key),additionalR4:skip.filter(t=>!S.slice(0,160).includes(t)).map(t=>t.key)}));
+const late=S.filter(t=>!skip.includes(t));
+const local=[], pending=[];
+for(const [i,T] of late.entries()){
+ if(T.A.some(E=>[-1,1].some(s=>E.filter(([,t])=>t===s).length>=11))){
+  local.push({key:T.key,method:"near-star-11"});continue;
+ }
+ const sol=atlasSolve(T.A,25,F.slice(0,4),true).solution;
+ if(sol){
+  const h=sol.h, c=verifyActual(T,sol,F[h-3],G[h-3],25);
+  local.push({key:T.key,method:"feedback-before-seven",h,split:[sol.L,sol.R],checked:c});
+ }else pending.push(T);
+}
+console.log("PHASE1",JSON.stringify({local,pending:pending.map(t=>t.key)}));
+const wide=[], left=[];
+for(const [i,T] of pending.entries()){
+ const C=runWide(T,[F[4]],G,25);
+ if(C)wide.push({key:T.key,...C});else left.push(T);
+ if(i%10===9)console.error("h7",i+1,"pass",wide.length,"left",left.length);
+}
+console.log("PHASE2",JSON.stringify({wide,left:left.map(t=>t.key)}));
+if(process.env.WIDE8==="1"){
+ const e=wordsEight(F[4]),f=models(8,true);same(e.A,f.A);
+ const eight=[],rest=[],cut=Number(process.env.WIDE8_MAX||"20");
+ for(const [i,T] of left.entries()){
+  if(i>=cut){rest.push({key:T.key,state:"not-scanned"});continue;}
+  const C=runWide(T,[e],G,25);
+  if(C)eight.push({key:T.key,...C});else rest.push({key:T.key,state:"no-certificate"});
+  console.error("h8",i+1,eight.length,e.A.length);
+ }
+ console.log("PHASE3",JSON.stringify({eight,rest,models:e.A.length}));
+}

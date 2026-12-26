@@ -1,0 +1,176 @@
+v24.22.3
+{
+  "forests": {
+    "1": {
+      "incoming": 14,
+      "cases": 19
+    },
+    "2": {
+      "incoming": 14,
+      "cases": 12
+    },
+    "3": {
+      "incoming": 14,
+      "cases": 7
+    },
+    "4": {
+      "incoming": 14,
+      "cases": 4
+    }
+  },
+  "seven": {
+    "freeEdges": 12,
+    "valid": 6,
+    "instances": 60,
+    "subsetMasks": [
+      1262,
+      1395,
+      1437,
+      2805,
+      2910,
+      2987
+    ]
+  },
+  "oriented": {
+    "R": [
+      0,
+      1,
+      2,
+      7,
+      26,
+      107,
+      458
+    ],
+    "f": {
+      "1": [
+        "1022",
+        "1",
+        "1022"
+      ],
+      "2": [
+        "213",
+        "1",
+        "213"
+      ],
+      "3": [
+        "44",
+        "3",
+        "132"
+      ],
+      "4": [
+        "10",
+        "10",
+        "100"
+      ]
+    },
+    "total": "1467"
+  },
+  "independent": {
+    "regular": 2640,
+    "S2": 240
+  },
+  "trees": {
+    "rooted": [
+      0,
+      1,
+      2,
+      7,
+      26,
+      107,
+      458
+    ],
+    "counts": [
+      1022,
+      213,
+      132,
+      100,
+      70,
+      85
+    ],
+    "allCounts": [
+      1022,
+      213,
+      132,
+      100,
+      78,
+      160
+    ],
+    "unrootedModReversal": 1622,
+    "allWithDegreeSeven": 1705,
+    "residual": 83,
+    "splits": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        4,
+        71
+      ]
+    ]
+  },
+  "extended": [
+    {
+      "b": 7,
+      "m": 19,
+      "E": 14,
+      "high": 6,
+      "candidates": 5,
+      "B": 5,
+      "fallback": 6
+    },
+    {
+      "b": 8,
+      "m": 18,
+      "E": 12,
+      "high": 5,
+      "candidates": 5,
+      "B": 6,
+      "fallback": 7
+    },
+    {
+      "b": 9,
+      "m": 17,
+      "E": 9,
+      "high": 4,
+      "candidates": 4,
+      "B": 7,
+      "fallback": 9
+    },
+    {
+      "b": 10,
+      "m": 16,
+      "E": 5,
+      "high": 3,
+      "candidates": 3,
+      "B": 9,
+      "fallback": null
+    },
+    {
+      "b": 11,
+      "m": 15,
+      "E": 0,
+      "high": 2,
+      "candidates": 2,
+      "B": 11,
+      "fallback": null
+    }
+  ]
+}
+Pure-star addendum: {"newSeats":[5,5,6,8,11],"base":1622,"withAllS5":1630,"withFourStarS6":1634,"remaining":71,"splits":[[0,0],[0,0],[0,0],[0,0],[8,0],[4,71]]}

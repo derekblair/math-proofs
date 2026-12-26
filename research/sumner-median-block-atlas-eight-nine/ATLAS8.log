@@ -1,0 +1,142 @@
+{
+  "summaries": [
+    {
+      "h": 3,
+      "patterns": 2,
+      "candidates": 1,
+      "invalid": 0,
+      "forwardOnly": 0,
+      "bothValid": 1,
+      "directChecked": 2,
+      "check": {
+        "checked": 2,
+        "yes": 2,
+        "rejections": 0,
+        "outerJoins": 2
+      },
+      "sum": 1,
+      "rolling32": 276207162
+    },
+    {
+      "h": 4,
+      "patterns": 4,
+      "candidates": 4,
+      "invalid": 1,
+      "forwardOnly": 2,
+      "bothValid": 1,
+      "directChecked": 8,
+      "check": {
+        "checked": 8,
+        "yes": 4,
+        "rejections": 4,
+        "outerJoins": 8
+      },
+      "sum": 7,
+      "rolling32": 3299496772
+    },
+    {
+      "h": 5,
+      "patterns": 17,
+      "candidates": 10,
+      "invalid": 0,
+      "forwardOnly": 3,
+      "bothValid": 7,
+      "directChecked": 20,
+      "check": {
+        "checked": 20,
+        "yes": 17,
+        "rejections": 3,
+        "outerJoins": 20
+      },
+      "sum": 286,
+      "rolling32": 3969891927
+    },
+    {
+      "h": 6,
+      "patterns": 108,
+      "candidates": 77,
+      "invalid": 13,
+      "forwardOnly": 20,
+      "bothValid": 44,
+      "directChecked": 154,
+      "check": {
+        "checked": 154,
+        "yes": 108,
+        "rejections": 46,
+        "outerJoins": 154
+      },
+      "sum": 26886,
+      "rolling32": 1359118121
+    },
+    {
+      "h": 7,
+      "patterns": 1343,
+      "candidates": 789,
+      "invalid": 64,
+      "forwardOnly": 107,
+      "bothValid": 618,
+      "directChecked": 1578,
+      "check": {
+        "checked": 1578,
+        "yes": 1343,
+        "rejections": 235,
+        "outerJoins": 1578
+      },
+      "sum": 10796620,
+      "rolling32": 1230734777
+    },
+    {
+      "h": 8,
+      "patterns": 25096,
+      "candidates": 17833,
+      "invalid": 3273,
+      "forwardOnly": 4024,
+      "bothValid": 10536,
+      "directChecked": 18,
+      "check": {
+        "checked": 35666,
+        "yes": 25096,
+        "rejections": 10570,
+        "outerJoins": 35666
+      },
+      "sum": 11995228076,
+      "rolling32": 550414801
+    }
+  ],
+  "trees": [
+    {
+      "key": "(+(+(-(+()+()+())))+(-(-(+(+()-()-())))))",
+      "host": 25,
+      "block": 7,
+      "L": 0,
+      "R": 18,
+      "patterns": 1343,
+      "injections": 9,
+      "cores": [
+        [
+          "3,4,5,6,7,8,9",
+          1343
+        ]
+      ]
+    },
+    {
+      "key": "(+(+(-(+()+()-())))+(-(+(+(-()-()-())))))",
+      "host": 25,
+      "block": 7,
+      "L": 0,
+      "R": 18,
+      "patterns": 1343,
+      "injections": 22,
+      "cores": [
+        [
+          "0,1,2,3,4,5,6",
+          1086
+        ],
+        [
+          "3,4,5,6,7,8,9",
+          257
+        ]
+      ]
+    }
+  ]
+}

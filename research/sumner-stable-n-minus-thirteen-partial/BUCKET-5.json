@@ -1,0 +1,12 @@
+{
+  "bucket": "t=1, distinct nonsingleton inward orders 5 and 8",
+  "strict": 1016286,
+  "groups": 483642,
+  "direct": 1016286,
+  "directGroups": 483642,
+  "adaptive": 0,
+  "adaptiveGroups": 0,
+  "comparisons": 0,
+  "missedWeight": 0,
+  "missed": []
+}

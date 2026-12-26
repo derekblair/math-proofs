@@ -1,0 +1,39 @@
+# Conditional opposite-degree-six extension for outward order at most five
+
+Let T be an oriented tree on 14 vertices, with specified outward leaf x of p (p→x). Assume that the specified order-13 H=T−x is 24-unavoidable and that d⁻_H(p)=6. Let s be the number of vertices in the outward forest of T−p, comprising components attached by an edge directed out of p. If 1≤s≤5, then T is 26-unavoidable. Reverse all arcs for the dual. This theorem does not address the general s=6,7 cases, does not assume or establish universal order-13 unavoidability, and does not settle order 14.
+
+## Small host sizes, including order seven
+
+The universal host sizes k=1,…,7 used here are 1,2,4,6,8,10,12. For k≥3 an oriented path extends to the even order 2k−2, outside Havet–Thomassé's three odd-order exceptions. Stars are bi-arborescences (Ai–Lian, Lemma 3). Céroi–Havet prove the 2k−2 bound for exactly four leaves, and the stronger k+1 bound for three leaves at order at least five; the exceptional four-vertex pure stars are already covered. At k≤7 the only additional leaf count is five leaves at k=7. It means exactly two internal vertices, adjacent because all other vertices are leaves. The tree is a diameter-3 caterpillar, so the Reid–Wormald bound is 2k−2. The original paper occupies pp.377–387 of Studia Sci. Math. Hungar. 18; the [Academy gives the original scan](https://real-j.mtak.hu/5484/) (the whole-issue PDF is too large for the current reader), and [Havet–Thomassé's primary median-order paper, p.245](https://kam.mff.cuni.cz/~ksemweb/clanky/HavetT-Sumner-conj.pdf) explicitly states Reid–Wormald's at-most-four-diameter caterpillar theorem.
+
+Other primary sources: [Havet–Thomassé, JCTB 78 (2000)](https://www.sciencedirect.com/science/article/pii/S0095895699919457), [Céroi–Havet, DAM 141 (2004)](https://www.sciencedirect.com/science/article/pii/S0166218X03003664), [Ai–Lian, arXiv:2608.11667v1](https://arxiv.org/html/2608.11667v1).
+
+## Bad-root restriction
+
+Assume G of order 26 lacks T. For any removed host pair, embed H in the remaining tournament; each removed vertex must beat the parent image v, or x would extend the embedding. Also d⁺_G(v)≤6, since no successor is outside the image, and six of the other twelve image vertices are specified predecessors of v. Thus B={v : d⁺_G(v)≤6} contains a common successor of every host pair and has the internal property S₂. As in [BASE.md](../../sumner-order14-degree-seven-closure/BASE.md), b=|B|≥7 and every B vertex has at least three B successors. The average outdegree inside B is at most 6, so b≤13. Put X=G−B. Each B vertex sends at most three arcs to X, and at most E_b=6b−b(b−1)/2 arcs run from B to X in total. For b=7,…,13 these bounds are 21,20,18,15,11,6,0.
+
+The inward forest has six components and total order 13−s. A pool of twelve vertices suffices whenever 1≤s≤4: use the listed thresholds and place components in decreasing order of size. The checker enumerates the exact partitions, whose counts are 11,7,5,3 for s=1,2,3,4. It also verifies the smaller nine-seat pool needed only for s=4 when there are no exits at b=7. In both arguments every pool vertex beats the actual parent image, so the specified root of each inward branch automatically attaches correctly.
+
+## s at most four
+
+For b≤11 all B vertices have at least 26−b−3≥12 X predecessors. For b=12, where |X|=14 and E₁₂=6, remove from the eligible root pool those B vertices with at least three outgoing arcs to X; at most two vertices are removed. For b=13 all B vertices have thirteen X predecessors since there are no exit arcs. Thus for b≥8 there are at least eight vertices of B each individually having enough X predecessors; for b=7 all seven qualify.
+
+If s≤3, the tree consisting of p and the outward forest has order at most four and fits entirely in this eligible part of B. With s=4 and b≥8 it is of order five and fits there as well. Then seat the inward branches in the X predecessors of the chosen parent, disjoint from all outward vertices.
+
+When s=4 and b=7, B is 3-regular. Its S₂ implies that the three successors of every vertex form a directed triangle. The normalized seven-host replay in [base-check.js](../../sumner-order14-degree-seven-closure/base-check.js) embeds all nonstar outward rooted patterns on p plus four vertices from the original regime (one outward branch x is singleton), against all six admissible B completions. At a chosen image p in B, seat the incoming branches in its X predecessors. For the wholly outward four-star pattern, use one of two separate constructions:
+- If an arc runs B→X, put p at its tail, seat the four outward leaves at its head and the three B successors. None of these uses an X predecessor of p.
+- If no arc runs B→X, put p **in X** at a vertex of internal indegree at least nine (the average on |X|=19). Use four B vertices for the outward leaves and its X predecessors for the incoming forest, whose 9-seat bound was verified above.
+
+## s equal to five
+
+The outward forest consists of x and four others. If a B vertex v has total outdegree at least five, consider its actual five or more successors. When the other forest consists of pieces of size at most three, it fits into five vertices in total including x, by placing the largest first (a size-three piece uses a four-seat guarantee and then leaves two vertices). When the other forest is one four-vertex path or nonpure star, use the five-seat embedding for that tree and x: a four-path extends to a non-antidirected Hamiltonian path on five; for a mixed star a tournament on five vertices has a middle outdegree 2 or 3 (degrees restricted to 0,1,4 would sum to at most eight). These cases use only actual successors of p, so inward and outward pools remain disjoint.
+
+If the other forest is a pure oriented four-star, put p=v and use the four literal original-root placements of [ADDENDUM.md](../../sumner-order14-degree-seven-closure/ADDENDUM.md), which require three B successors at v and enough X predecessors of a B center to select at most three. The star can occupy at most three X predecessors of v. Place x at any actual successor of v not occupied by the four star vertices. Every B vertex, including any discarded from the earlier eligibility pool, has at least eleven X predecessors: b≤11 gives twelve, b=12 gives eleven, and b=13 has thirteen. At least 11−3=8 remain. The inward forest on eight vertices with six components can be placed in exactly that pool: its possibilities are one size-three and five singleton components, or two size-two and four singleton components. In particular the maximum-size piece costs four seats, not more.
+
+If every B vertex has total outdegree at most four, then b≤9 and exit budgets at b=7,8,9 improve to 7,4,0. In X there are at least |X|−15=4,3,2 vertices with internal indegree at least eight: the smaller-indegree vertices span a tournament on at most fifteen vertices by the average indegree bound. The budget forces a choice p in X with at least 6,7,9 B successors, respectively. Seat the inward forest in any eight X predecessors of p. Place the four vertices of the outward forest excluding x in at least six B successors, taking largest components first according to 1,2,4,6, and place x at any remaining B successor. The incoming and outgoing embeddings lie on separate sides.
+
+The s=6,7 cases are not claimed; the five-surplus theorem (which at n=14 assumes opposite degree seven, not six) cannot be substituted for them.
+
+## Reproduction
+
+Run `node check.js` for exact six-branch partitions and budgets; use [base-check.js](../../sumner-order14-degree-seven-closure/base-check.js) for the inherited seven-host atlas, whose ten rooted shapes are independent of the inward forest. Saved Node v24.22.3 logs and source manifest reproduce byte-for-byte. The graph proof outside the seven-host local atlas is written, not Lean.

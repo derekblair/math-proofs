@@ -1,0 +1,13 @@
+nibbles
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+36725153586e16e9083d96de9d6892883638f04aaadb73ce4b1122ea72fb189b  -
+'MixedStar.mixed_of_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedStar.source_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedStar.avoid_reverse_iff_sink_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedStar.double_score' depends on axioms: [propext, Quot.sound]
+'MixedStar.mixed_iff_degreePattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedStar.avoid_iff_source_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedStar.finite_avoid_iff_source_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedStar.regular_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedStar.avoiders_exist' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT=0

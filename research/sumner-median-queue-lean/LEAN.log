@@ -1,0 +1,13 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+131aa65598c98fe3efe4248d003926ad655405c7502cf1a3d209b730a1207655  -
+'MedianQueue.fits_append' depends on axioms: [propext]
+'MedianQueue.fits_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MedianQueue.fits_insert_singleton_after_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MedianQueue.fits_insert_singleton_after_offset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MedianQueue.fits_swap_adjacent' depends on axioms: [propext, Quot.sound]
+'MedianQueue.supply_iff_requirement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MedianQueue.peak_insert_singleton_after_offset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MedianQueue.fits_insert_singletons_after_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MedianQueue.small_sharp' does not depend on any axioms
+'MedianQueue.need_a_dominating_anchor' does not depend on any axioms
+EXIT=0
