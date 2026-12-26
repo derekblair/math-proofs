@@ -4,10 +4,12 @@ import MathProofs.Erdos151.RamseySilentClasses
 import MathProofs.Erdos151.RamseyProfiles
 import MathProofs.Erdos151.RamseyCountEnum
 import MathProofs.Erdos151.RamseyCountLabels
+import MathProofs.Erdos151.RamseyCliqueLinks
 
 /-!
-The H = 13 reduction with the 56- and 57-vertex transfers removed.
-The earlier conditional_bound and its original Inputs are in Reduction.
+The order-free results bound_h13, bound_of_pair_or_link and
+bound_of_live_five are imported through RamseyCliqueLinks. The
+alternative finite tests are independent of these results.
 -/
 
 noncomputable section
@@ -15,6 +17,21 @@ open Finset
 open scoped Classical
 
 namespace Erdos151
+
+/-- Only bounded hosts need the local test. Each induced subgraph
+without a determining pair in every four-clique must allow one vertex
+to be restored by lone spokes. -/
+theorem bound_of_link_choices {V : Type*} [Fintype V] (G : SimpleGraph V) (h : Forces V 13)
+    (step : Bounded G → ∀ U : Finset V, ¬ FourCliqueCondition (inside G U) →
+      ∃ x ∈ U, ∃ I, LinkChoice (inside G U) x I) :
+    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T := by
+  by_cases small : Bounded G
+  · exact (HasReduction.of_induced (step small)).transfer fun H _ hk => free_of_forces13 H hk h
+  unfold Bounded at small
+  obtain ⟨v,high⟩ := not_forall.mp small
+  refine ⟨univ \ neighborsIn G univ v,?_,transversal_of_neighborhood G v⟩
+  rw [card_sdiff_of_subset (subset_univ _),card_univ]
+  omega
 
 /-- These are exactly the two local Ramsey fields from the original Transfers. -/
 structure RamseyData (V : Type*) : Prop where

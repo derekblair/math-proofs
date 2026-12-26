@@ -20,6 +20,17 @@ def LinkChoice (G : SimpleGraph V) (x : V) (I : Finset V) : Prop :=
 
 variable [Fintype V]
 
+/-- In any host, a clique lying inside a neighborhood extends by
+the center. Its neighborhood can contain triangles in this argument. -/
+theorem transversal_of_neighborhood (G : SimpleGraph V) (x : V) :
+    Transversal G (univ \ neighborsIn G univ x) := by
+  intro C _ _ maximal
+  by_contra none
+  have all (w) (m : w ∈ C) : G.Adj x w := by
+    by_contra miss
+    exact none ⟨w,m,mem_sdiff.mpr ⟨mem_univ _,fun n => miss (mem_neighbors.mp n).2⟩⟩
+  exact (all x (maximal x all)).ne rfl
+
 /-- If the neighbors of x missed by y are independent, take all
 of them. This includes y itself. A missed clique would extend by y. -/
 theorem LinkChoice.of_pair {y : V} (e : G.Adj x y)
