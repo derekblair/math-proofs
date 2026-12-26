@@ -14,7 +14,20 @@ theorem accepted_map (f : W → U) (mono : StrictMono f) :
       (fun i j : Subtype a => decide (w j.val ≤ w i.val)) := by
     funext i j
     exact decide_eq_decide.mpr mono.le_iff_le
-  simp only [accepted,masked,forest,eq]
+  have same (l : List (Subtype a)) :
+      forest (fun j : Subtype a => p j.val) (fun j => (f ∘ w) j.val) l =
+      forest (fun j : Subtype a => p j.val) (fun j => w j.val) l :=
+    congrArg (fun cmp : Subtype a → Subtype a → Bool =>
+      run (fun j : Subtype a => p j.val) (fun _ => false) (l.mergeSort cmp)) eq
+  have keep (l : List (Subtype a)) (i : E) :
+      masked p (f ∘ w) a l i = masked p w a l i := by
+    unfold masked
+    by_cases hi : a i
+    · rw [dif_pos hi, dif_pos hi]
+      exact congrFun (same l) ⟨i,hi⟩
+    · rw [dif_neg hi, dif_neg hi]
+  ext i
+  simp only [accepted, Finset.mem_filter, keep]
 
 variable (X b : Finset V) (inside : ∀ i, a i → (p i).1 ∈ X ∧ (p i).2 ∈ X)
 
