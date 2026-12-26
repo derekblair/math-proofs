@@ -77,6 +77,36 @@ def tile_cost(B, d):
     return cost, transfers
 
 
+def controller(n, S, lengths):
+    """Supply the length-field width, check the maximum scan by carry out."""
+    p = len(lengths)
+    R = max([1]+lengths)
+    L = n.bit_length() + R.bit_length()*(p+1)
+    limit = 1 << L
+    cost = 0
+
+    def below(x, y):
+        nonlocal cost
+        assert 0 <= x < limit and 0 <= y < limit
+        cost += L
+        return x+(limit-1-y)+1 < limit
+
+    r = 1
+    for k in reversed(lengths):
+        if below(r, k):
+            r = k
+    power = 1
+    for _ in range(p//2):
+        power = power*r % limit
+        cost += 2*L*L
+    lo, direct = below(S, r), below(S, power)
+    side = (S if lo else r) if direct else power
+    assert r == R and power == R**(p//2)
+    assert (direct, side) == ((True, min(S, R)) if S < power else (False, power))
+    assert cost == (p+2)*L+(p//2)*2*L*L
+    return direct, side, cost
+
+
 class Field:
     def __init__(self, n, q, b, alpha, tensor, stats):
         self.n, self.q, self.alpha = n, q, alpha
@@ -127,13 +157,14 @@ class Field:
         p, S = len(strips), len(x)+len(y)
         R = max([1]+list(map(len, strips)))
         s, t = p//2, p-p//2
+        direct, d, control = controller(self.n, S, list(map(len, strips)))
+        self.stats['controllers'] += 1
         self.tiles = self.cols = self.moves = 0
         if p < 2 or S <= 1:
             f = Arithmetic(self.q)
             ans, kind = f.block(x, y, strips, u, v), 'scalar'
             ops = f.ops
-        elif S < R**s:
-            d = min(S, R)
+        elif direct:
             kind = 'small' if S < R else 'middle'
             entries = [self.grid(d, len(x), len(strip), len(y),
                                  [[f[i] for f, _ in strip] for i in x],
@@ -144,7 +175,7 @@ class Field:
             ops = (p+3)*S*S
             assert self.tiles <= p*((S+d-1)//d)*((max(S, R)+d-1)//d)
         else:
-            d, kind = R**s, 'paired'
+            kind = 'paired'
             l, r = list(product(*strips[:s])), list(product(*strips[s:]))
             X, Y = len(l), len(r)
 
@@ -167,7 +198,7 @@ class Field:
         assert cost + transfers*(self.B+self.alpha+1) <= cost*factor
         # Use 48 <= 4^(14/5) and raise the resulting lower bound to the fifth power.
         assert cost**5 <= ((10*p+20)*S*(73*48+1)*self.op)**5 * R**(5*p-s)
-        return ans % self.q, cost*factor
+        return ans % self.q, cost*factor+control
 
 
 def signed_case(tensor, stats, graph, order, u, v, rows, alpha, inject, copies=False):
@@ -225,6 +256,11 @@ def main():
     def row(n):
         return [rng.randint(-2, 2) for _ in range(n)]
 
+    for p, R in product(range(13), (1, 2, 3, 16, 31)):
+        power = R**(p//2)
+        for S in sorted({0, 1, R-1, R, power-1, power, power+1}):
+            controller(S, S, [R]*p)
+            stats['boundary'] += 1
     for q in (2, 3, 17):
         field = Field(16, q, 5, 31, tensor, stats)
         for d, k in product((1, 2, 3, 4, 5, 8, 16), (0, 1, 3, 9, 17)):
