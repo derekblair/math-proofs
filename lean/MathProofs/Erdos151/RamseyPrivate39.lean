@@ -56,7 +56,7 @@ private theorem erase_four (h : Rows A L) (groups : ∀ i, 2 ≤ (group L i).car
 set_option maxHeartbeats 1200000 in
 private theorem charged_support (h : Rows A L) (s : (∑ x, (L x).card) = 39)
     (groups : ∀ i, 2 ≤ (group L i).card) {a : ℕ}
-    (cases' : ((blank L).card = 5 ∧ (once L).card = 23 ∧ a = 33) ∨
+    (choices : ((blank L).card = 5 ∧ (once L).card = 23 ∧ a = 33) ∨
       ((blank L).card = 6 ∧ 20 ≤ (once L).card ∧ (once L).card ≤ 21 ∧ a = 8 + 2*(once L).card))
     (high : a + 4 * (∑ x, extraCost A L x) ≤ weighted A (fun x => extra (L x).card)) :
     False := by
@@ -72,37 +72,9 @@ private theorem charged_support (h : Rows A L) (s : (∑ x, (L x).card) = 39)
     have val : extraCost A L x = 3 := by rw [extraCost,surcharge,four,if_pos rfl]
     have upper := erase_four h groups four
     rw [weight] at upper
-    rcases cases' with ⟨t,p,ha⟩|⟨t,lo,hi,ha⟩ <;> rw [t] at upper <;> omega
-  let w := fun x => extra (L x).card
-  let U := supportOf w
-  let T := U.filter fun x => (L x).card = 3
-  have sub : T ⊆ U := filter_subset _ _
-  have two (x) (i : x ∈ U) : 2 ≤ (L x).card := by
-    have : 0 < (L x).card - 1 := (mem_filter.mp i).2
-    omega
-  have shape (x) (i : x ∈ U) : w x = 1 + if x ∈ T then 1 else 0 := by
-    have := two x i
-    have := small x
-    change (L x).card - 1 = _
-    simp only [T,mem_filter,i,true_and]
-    split <;> omega
-  have size : U.card + T.card = 39 + (blank L).card - 34 := by
-    have eq : (∑ x ∈ U, w x) = 39 + (blank L).card - 34 := by
-      refine Eq.trans (sum_subset (subset_univ U) ?_) weight
-      intro x _ no
-      exact Nat.eq_zero_of_not_pos fun p => no (mem_filter.mpr ⟨mem_univ _,p⟩)
-    rw [sum_congr rfl shape,sum_add_distrib,sum_const,smul_eq_mul,mul_one,
-      ← card_filter,filter_mem_eq_inter,inter_eq_right.mpr sub] at eq
-    exact eq
-  have deg (x) (i : x ∈ T) : (neighborsIn A univ x).card ≤ 5 + extraCost A L x := by
-    have three := (mem_filter.mp i).2
-    have := h.degree x
-    unfold extraCost surcharge
-    split_ifs <;> omega
-  have one (x) (i : x ∈ T) : extraCost A L x ≤ 1 := by
-    have three := (mem_filter.mp i).2
-    unfold extraCost surcharge
-    split_ifs <;> omega
+    rcases choices with ⟨t,p,ha⟩|⟨t,lo,hi,ha⟩ <;> rw [t] at upper <;> omega
+  let U := supportOf (fun x => extra (L x).card)
+  obtain ⟨T,sub,shape,size,_,deg,one,three⟩ := TripleWalks.support_profile h small weight
   have walk := TripleWalks.triple_links (q := extraCost A L) h.thin sub deg one
   have le := sum_le_sum_of_subset (f := extraCost A L) (subset_univ T)
   have count : U.card = 34 - ((blank L).card + (once L).card) := LowPairs.extra_support L
@@ -112,15 +84,14 @@ private theorem charged_support (h : Rows A L) (s : (∑ x, (L x).card) = 39)
   have cap := LowPairs.mass_bound h.thin.tf (U \ T)
   have lower := high
   rw [← restrict_total,TripleWalks.split_weight A sub shape] at lower
-  rcases cases' with ⟨t,p,ha⟩|⟨t,lo,hi,ha⟩
+  rcases choices with ⟨t,p,ha⟩|⟨t,lo,hi,ha⟩
   · have four : T.card = 4 := by omega
     rw [four] at walk
     obtain ⟨i,f⟩ := h.short_group p
     have loads (x) (j : x ∈ T) :
         (neighborsIn A U x).card + (neighborsIn A T x).card ≤ 4 := by
       rw [← TripleWalks.load_eq A sub shape]
-      have three : (L x).card = 3 := (mem_filter.mp j).2
-      exact small_load h f three.ge
+      exact small_load h f (three x j).ge
     have := TripleWalks.two_doubles (b := ∑ x ∈ T, extraCost A L x) h.thin.tf sub
       four (by omega) loads (by omega)
     omega

@@ -65,35 +65,7 @@ theorem below_seven_charge (h : Rows A L) (weight : (∑ x, extra (L x).card) = 
     have := four_at_twelve h weight four
     omega
   let w := fun x => extra (L x).card
-  let U := supportOf w
-  let T := U.filter fun x => (L x).card = 3
-  have sub : T ⊆ U := filter_subset _ _
-  have two (x) (i : x ∈ U) : 2 ≤ (L x).card := by
-    have : 0 < (L x).card - 1 := (mem_filter.mp i).2
-    omega
-  have shape (x) (i : x ∈ U) : w x = 1 + if x ∈ T then 1 else 0 := by
-    have := two x i
-    have := small x
-    change (L x).card - 1 = _
-    simp only [T,mem_filter,i,true_and]
-    split <;> omega
-  have size : U.card + T.card = 12 := by
-    have eq : (∑ x ∈ U, w x) = 12 := by
-      refine Eq.trans (sum_subset (subset_univ U) ?_) weight
-      intro x _ no
-      exact Nat.eq_zero_of_not_pos fun p => no (mem_filter.mpr ⟨mem_univ _,p⟩)
-    rw [sum_congr rfl shape,sum_add_distrib,sum_const,smul_eq_mul,mul_one,
-      ← card_filter,filter_mem_eq_inter,inter_eq_right.mpr sub] at eq
-    exact eq
-  have low (x) (i : x ∈ U) : (neighborsIn A univ x).card ≤ 7 := by
-    have := two x i
-    have := h.degree x
-    omega
-  have deg (x) (i : x ∈ T) : (neighborsIn A univ x).card ≤ 5 + extraCost A L x := by
-    have three := (mem_filter.mp i).2
-    have := h.degree x
-    unfold extraCost surcharge
-    split_ifs <;> omega
+  obtain ⟨T,sub,shape,size,low,deg,_,_⟩ := TripleWalks.support_profile h small weight
   have le := sum_le_sum_of_subset (f := extraCost A L) (subset_univ T)
   have up := TripleWalks.bound (q := extraCost A L) h.thin sub low deg size (le.trans budget)
   change 60 + 4 * (∑ x, extraCost A L x) ≤ weighted A w at big

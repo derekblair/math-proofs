@@ -10,6 +10,52 @@ open Heavy
 
 variable {A : SimpleGraph Point} {U T : Finset Point} {w q : Point → ℕ}
 
+/-- After excluding four-mark labels, the support consists of doubles
+and triples. The same decomposition works for every total weight. -/
+theorem support_profile {L : Point → Label} {m : ℕ} (h : Frozen.Rows A L)
+    (small : ∀ x, (L x).card ≤ 3) (weight : (∑ x, extra (L x).card) = m) :
+    let w := fun x => extra (L x).card
+    let U := supportOf w
+    ∃ T ⊆ U, (∀ x ∈ U, w x = 1 + if x ∈ T then 1 else 0) ∧
+      U.card + T.card = m ∧ (∀ x ∈ U, (neighborsIn A univ x).card ≤ 7) ∧
+      (∀ x ∈ T, (neighborsIn A univ x).card ≤ 5 + extraCost A L x) ∧
+      (∀ x ∈ T, extraCost A L x ≤ 1) ∧ (∀ x ∈ T, (L x).card = 3) := by
+  let w := fun x => extra (L x).card
+  let U := supportOf w
+  let T := U.filter fun x => (L x).card = 3
+  have sub : T ⊆ U := filter_subset _ _
+  have two (x) (i : x ∈ U) : 2 ≤ (L x).card := by
+    have : 0 < (L x).card - 1 := (mem_filter.mp i).2
+    omega
+  have shape (x) (i : x ∈ U) : w x = 1 + if x ∈ T then 1 else 0 := by
+    have := two x i
+    have := small x
+    change (L x).card - 1 = _
+    simp only [T,mem_filter,i,true_and]
+    split <;> omega
+  have size : U.card + T.card = m := by
+    have eq : (∑ x ∈ U, w x) = m := by
+      refine Eq.trans (sum_subset (subset_univ U) ?_) weight
+      intro x _ no
+      exact Nat.eq_zero_of_not_pos fun p => no (mem_filter.mpr ⟨mem_univ _,p⟩)
+    rw [sum_congr rfl shape,sum_add_distrib,sum_const,smul_eq_mul,mul_one,
+      ← card_filter,filter_mem_eq_inter,inter_eq_right.mpr sub] at eq
+    exact eq
+  have low (x) (i : x ∈ U) : (neighborsIn A univ x).card ≤ 7 := by
+    have := two x i
+    have := h.degree x
+    omega
+  have deg (x) (i : x ∈ T) : (neighborsIn A univ x).card ≤ 5 + extraCost A L x := by
+    have three := (mem_filter.mp i).2
+    have := h.degree x
+    unfold extraCost surcharge
+    split_ifs <;> omega
+  have one (x) (i : x ∈ T) : extraCost A L x ≤ 1 := by
+    have three := (mem_filter.mp i).2
+    unfold extraCost surcharge
+    split_ifs <;> omega
+  exact ⟨T,sub,shape,size,low,deg,one,fun _ i => (mem_filter.mp i).2⟩
+
 theorem load_eq (A : SimpleGraph Point) (sub : T ⊆ U)
     (shape : ∀ x ∈ U, w x = 1 + if x ∈ T then 1 else 0) (x : Point) :
     load A w U x = (neighborsIn A U x).card + (neighborsIn A T x).card := by
