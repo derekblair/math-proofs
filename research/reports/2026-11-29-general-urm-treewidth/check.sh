@@ -19,6 +19,6 @@ trap 'rm -rf "$olean_dir"' EXIT
   ' _ "$olean_dir" "$dir"
 )
 export PYTHONDONTWRITEBYTECODE=1
-for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundary-dp-audit.py urm-signed-count-replay.py urm-signed-euler-audit.py urm-signed-join-tiny.py urm-nice-audit.py; do
+for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundary-dp-audit.py urm-signed-count-replay.py urm-signed-euler-audit.py urm-signed-join-tiny.py urm-nice-audit.py urm-transition-audit.py; do
   python3 "$dir/$file"
 done
