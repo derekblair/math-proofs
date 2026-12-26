@@ -63,7 +63,7 @@ theorem build_spec (td : NiceTD V) (f : V → Fin (t+1)) (s : Book V n m) :
   induction td generalizing f s with
   | leaf =>
     have shape : Aligned (V := V) (m := m) (literals [(key (initial (t+1)),0,1)])
-        (incoming (reference m .leaf f)) := aligned_literals _
+        (incoming (reference m .leaf f)) := aligned_literals [(key (initial (t+1)),0,1)]
     have h := finish_spec (budget := 0) (Keeps.refl s) le_rfl (rfl : 0 = 0)
       (constants_spec s 2 [(key (initial (t+1)),0,1)]) shape
     rw [build,network,NiceTD.nodeCount,one_mul]

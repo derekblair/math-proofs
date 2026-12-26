@@ -31,13 +31,13 @@ theorem edge_spec (s : Book V n m) (e : Sym2 V) (x y : Fin b) (u : State b) :
   apply Pairs.append
   · cases Edge.branch u.2.2 x y false with
     | none => exact .nil
-    | some r => exact .cons _ (ready_skip s e ((r.2.2.2 : Word m) * 1)) .nil
+    | some r => exact .cons (key r.2.2.1) (ready_skip s e ((r.2.2.2 : Word m) * 1)) .nil
   · cases Edge.branch u.2.2 x y true with
     | none => exact .nil
     | some r =>
       let w := (r.2.2.2 : Word m) * -(base m : Word m)
       have hit : Holds s (.take e w) (.take e w) := ⟨trivial,fun _ => rfl⟩
-      exact .cons _ (ready_use hit) .nil
+      exact .cons (key r.2.2.1) (ready_use (c := 1) hit) .nil
 
 theorem factor_spec {x : Source V m} {z : Term V m} (h : Holds s x z)
     {xs : Jobs K V m} {ys : Blocks K V m} (g : Pairs (Ready s c) xs ys) :

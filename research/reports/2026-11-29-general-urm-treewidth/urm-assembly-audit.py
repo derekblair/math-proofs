@@ -18,14 +18,14 @@ static, radix, gate = routing.static, routing.radix, routing.gate
 class Literal(NamedTuple):
     live: int
     residue: int
-    edge: int | None = None
+    edge: tuple[int, int] | None = None
 
 
 class Writer:
     """An integer is the absolute number of an instruction already emitted."""
 
     def __init__(self, edges, s, stats):
-        self.edges = {e: i for i, e in enumerate(edges)}
+        self.edges = tuple(edges)
         self.m, self.s, self.k = len(edges), s, (len(edges)+1)**2
         self.tape, self.events, self.stats = bytearray(), [], stats
 
@@ -40,7 +40,7 @@ class Writer:
         self.tape.append(x.live)
         self.tape.extend(gate.wires(self.s, 1 << (self.s-1)))
         self.tape.extend(gate.wires(self.k, x.residue))
-        self.tape.extend(i == x.edge for i in range(self.m))
+        self.tape.extend(e == x.edge for e in self.edges)
         self.tape.extend(i == reg for i in range(j))
 
     def write(self, node, row, stage, op, x, y):
@@ -72,7 +72,7 @@ class Writer:
             for j in reversed(range(len(jobs))):
                 key, refs, take, sign = jobs[j]
                 if node.edge:
-                    x = Literal(0, sign << ((self.m+1)*take), self.edges[node.edge])
+                    x = Literal(0, sign << ((self.m+1)*take), node.edge)
                     if not take:
                         x = self.write(i, j, 0, "skip", x, x)
                 else:
@@ -103,9 +103,53 @@ class Writer:
         self.pin(root[0][1])
         r = len(self.events)
         assert len(self.tape) == r*r+2*r+(2*r+1)*(1+self.s+self.k+self.m)
+        controls = sum(2*(self.m+j) for j in range(r)) + self.m+r
+        assert controls == (2*r+1)*self.m + r*r
+        self.stats["selector bits"] += controls
         self.stats["bits"] += len(self.tape)
         self.stats["writes"] += r
         return tables
+
+
+def check_sorted(edges, n, tree, maps, width, s, stats):
+    """Use the default numbering, then compare the masked roots to enumeration."""
+    order = sorted(edges)
+    out = Writer(order, s, Counter())
+    out.compile(tree, maps, width)
+    queries, batch = [], []
+    bias = 1 << (s-1)
+    for mask in product(range(4), repeat=len(order)):
+        req = {e for e, v in zip(order, mask) if v & 1}
+        allow = {e for e, v in zip(order, mask) if v & 2}
+        for weights in (dict.fromkeys(order, 0), dict(zip(order, [128, -128, 7, -9]))):
+            queries.append((req, allow, weights))
+            batch.append([bit for e in order for bit in
+                          (e in req, e in allow, *gate.wires(s, bias+weights[e]))])
+    router = routing.Router(s, len(order), batch)
+    live, score, mass = router.unpack(router.run(out.tape, len(out.events))[-1])
+    family = [set(x) for x in radix.slots.core.matchings(order)
+              if radix.slots.core.unique_matching(order, x)]
+
+    def checked(i, required):
+        if not required.issubset(order) or not ((live >> i) & 1):
+            return None
+        return (gate.value((v >> i) & 1 for v in score)-bias,
+                gate.value((v >> i) & 1 for v in mass))
+
+    missing = set(combinations(range(n), 2)) - set(order)
+    for i, (req, allow, weights) in enumerate(queries):
+        feasible = [(sum(weights[e] for e in x), len(x)) for x in family if req <= x <= allow]
+        expected = None
+        if feasible:
+            best = max(w for w, _ in feasible)
+            expected = best, sum(1 << ((len(order)+1)*k) for w, k in feasible if w == best)
+            stats["feasible"] += 1
+        assert checked(i, req) == expected
+        stats["sorted outputs"] += 1
+        for e in missing:
+            assert checked(i, req | {e}) is None and all(e not in x for x in family)
+            stats["nonedge rejections"] += 1
+            stats["live before guard"] += bool(feasible)
 
 
 def check(edges, bags, stats):
@@ -150,6 +194,7 @@ def check(edges, bags, stats):
     stats["intermediate cells"] += len(order)*len(batch)
     stats["empty programs"] += not order
     stats["joins"] += sum(len(node.children) == 2 for node in tree)
+    check_sorted(edges, n, tree, maps, width, s, stats)
 
 
 def main():
@@ -163,7 +208,8 @@ def main():
     check([(0, 2), (1, 2), (0, 3), (1, 3)], [(0, 1), (0, 1, 2), (0, 1, 3)], stats)
     check([(0, 1), (0, 2), (0, 3)], [(0,), (0, 1), (0, 2), (0, 3)], stats)
     assert all(stats[k] for k in ("empty programs", "nonlocal reads", "rescheduled", "joins",
-                                  "collisions", "tests", "row refs"))
+                                  "collisions", "tests", "row refs", "live before guard"))
+    assert stats["outputs"] == stats["sorted outputs"]
     print(stats)
 
 

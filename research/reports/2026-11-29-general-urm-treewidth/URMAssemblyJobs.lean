@@ -49,8 +49,9 @@ theorem ready_times {x : Source V m} {y : Job V m} {a b : Term V m}
 share a key by construction. Duplicate keys are allowed. -/
 inductive Pairs {K A B : Type} (R : A → B → Prop) :
     List (K × A) → List (K × B) → Prop where
-  | nil : Pairs R [] []
-  | cons (k : K) {x y xs ys} (head : R x y) (tail : Pairs R xs ys) :
+  | nil : Pairs (K := K) R [] []
+  | cons (k : K) {x : A} {y : B} {xs : List (K × A)} {ys : List (K × B)}
+      (head : R x y) (tail : Pairs R xs ys) :
       Pairs R ((k,x)::xs) ((k,y)::ys)
 
 variable {K A B : Type} {R S : A → B → Prop} {xs us : List (K × A)} {ys vs : List (K × B)}

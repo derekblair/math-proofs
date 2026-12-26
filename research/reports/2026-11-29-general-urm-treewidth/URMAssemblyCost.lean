@@ -32,8 +32,8 @@ theorem subtotal_scale (n m len extra : ℕ) {r d q : ℕ} (h : r ≤ d*q) (pos 
     calc
       _ ≤ (d*q)*(d*q) := Nat.mul_le_mul h h
       _ = _ := by ring
-  have split (x y z : ℕ) : (x+y+z)*(q*q) = x*(q*q) + y*(q*q) + z*(q*q) := by ring
-  rw [subtotal_eq,subtotal_eq,split]
+  have distribute (x y z : ℕ) : (x+y+z)*(q*q) = x*(q*q) + y*(q*q) + z*(q*q) := by ring
+  rw [subtotal_eq,subtotal_eq,distribute]
   refine Nat.add_le_add (Nat.add_le_add ?_ ?_)
     (le_mul_of_one_le_right (Nat.zero_le _) (pos.trans qle))
   · rw [Nat.mul_assoc (1+(len+1)*muxPrice n m) (d*d)]
