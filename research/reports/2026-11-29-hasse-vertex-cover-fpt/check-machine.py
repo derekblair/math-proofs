@@ -4,7 +4,9 @@ Run from a checkout with the pinned Lean dependencies already present.
 Supply a new directory on a build host for the fresh objects and replay.
 """
 import argparse
+from collections import Counter
 from graphlib import TopologicalSorter
+import json
 import os
 from pathlib import Path
 import re
@@ -16,8 +18,10 @@ TREES = (REPORT, REPORT.parent / "hasse-vertex-integrity-gkz")
 LEAN = REPORT.parents[2] / "lean"
 AUDIT = LEAN / "HasseCoverAudit.lean"
 CHECKS = LEAN / "HasseCoverChecks.lean"
+SWEEP = "HasseCounting.Stack.SampleSweep"
 TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "countingFPT", "countingTime", "finiteCountingFPT"}
 FORBIDDEN = re.compile(r"\b(sorry|admit|native_decide|axiom|unsafe|sorryAx|implemented_by)\b")
+STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 
 
 def source(path):
@@ -50,6 +54,20 @@ def imports(code):
             if name.split(".")[0] != "Mathlib"]
 
 
+def sweep_theorems(code):
+    """Public named proofs in the sample modules, which use named namespace ends."""
+    stack = []
+    for line in code.splitlines():
+        if m := re.match(r"^namespace\s+([\w.]+)", line):
+            stack.append(m[1])
+        elif stack and line.strip() == "end " + stack[-1]:
+            stack.pop()
+        elif m := re.match(r"^\s*(?:@\[[^]]*\]\s*)?(?:theorem|lemma)\s+([\w.']+)", line):
+            name = ".".join([*stack, m[1]])
+            if name.startswith(SWEEP + "."):
+                yield name
+
+
 def plan():
     paths = {}
     for tree in TREES:
@@ -57,7 +75,11 @@ def plan():
             if file.stem in paths:
                 raise ValueError(f"duplicate module {file.stem}")
             paths[file.stem] = file
-    graph = {name: imports(source(path)) for name, path in paths.items()}
+    graph, proofs = {}, set()
+    for name, path in paths.items():
+        code = source(path)
+        graph[name] = imports(code)
+        proofs.update(sweep_theorems(code))
     audit = source(AUDIT)
     checks = source(CHECKS)
     roots = imports(audit)
@@ -75,34 +97,93 @@ def plan():
     requests = re.findall(r"^#print axioms (\S+)", audit, re.M)
     if len(requests) != len(set(requests)):
         raise ValueError("duplicate axiom request")
-    for key in sorted(TARGETS):
-        if f"HasseCounting.Stack.SampleSweep.{key}" not in requests:
-            raise ValueError(f"missing axiom request for {key}")
+    if missing := (proofs | {f"{SWEEP}.{key}" for key in TARGETS}) - set(requests):
+        raise ValueError(f"missing axiom requests for {sorted(missing)}")
     order = list(TopologicalSorter(graph).static_order())
     print(f"Static checks passed for {len(order)} report modules and both drivers. "
-          f"{len(requests)} distinct axiom requests.", flush=True)
-    return [paths[name] for name in order]
+          f"{len(requests)} distinct axiom requests including {len(proofs)} public sample proofs.",
+          flush=True)
+    return [paths[name] for name in order], graph, requests
 
 
-def build(order, work):
+def check_audit(output, requests, count):
+    """Check the combined driver's output alone, excluding per-module print commands."""
+    if not re.search(rf"^{count} modules, \d+ stored entries, \d+ declarations, "
+                     r"\d+ theorem entries$", output, re.M):
+        raise ValueError("missing combined module totals")
+    reports = Counter()
+    used = set()
+    for name, deps in re.findall(
+            r"'([\w.']+)'\s+(?:does not depend on any axioms|depends on axioms:\s*\[([^]]*)\])",
+            output):
+        reports[name] += 1
+        used.update(a.strip() for a in deps.split(",") if a.strip())
+    if diff := reports - Counter(requests):
+        raise ValueError(f"unexpected or repeated axiom reports: {diff}")
+    if missing := set(requests) - reports.keys():
+        raise ValueError(f"missing axiom reports: {sorted(missing)}")
+    union = re.findall(r"^Axiom union \[([^]]*)\]", output, re.M)
+    if len(union) != 1:
+        raise ValueError("missing or repeated declaration audit")
+    all_used = {a.strip() for a in union[0].split(",") if a.strip()}
+    if not used <= all_used <= STANDARD:
+        raise ValueError(f"inconsistent axiom sets: named {used}, combined {all_used}")
+    print(f"Matched {len(reports)} axiom reports and checked the combined axiom union.", flush=True)
+
+
+def compile_reports(order, graph, compile_one):
+    """Collect independent failures without importing stale objects for failed dependencies."""
+    failed, blocked = set(), set()
+    for file in order:
+        name = file.stem
+        if any(dep in failed or dep in blocked for dep in graph[name]):
+            blocked.add(name)
+            continue
+        try:
+            compile_one(file)
+        except subprocess.CalledProcessError as error:
+            if error.returncode != 1:
+                raise
+            failed.add(name)
+    if failed:
+        raise SystemExit(f"Failed modules: {sorted(failed)}\nBlocked modules: {sorted(blocked)}\n"
+                         "Combined audit, execution checks and replay skipped.")
+
+
+def build(order, graph, requests, work):
     """Preserve the new outputs for inspection. Never reuse a report object."""
     work.mkdir()
     env = os.environ.copy()
-    deps = subprocess.check_output(["lake", "env", "printenv", "LEAN_PATH"], cwd=LEAN, text=True)
+    env["ELAN_TOOLCHAIN"] = (LEAN / "lean-toolchain").read_text().strip()
+    manifest = json.loads((LEAN / "lake-manifest.json").read_text())
+    rev = next(p["rev"] for p in manifest["packages"] if p["name"] == "mathlib")
+    print(f"Pins: {env['ELAN_TOOLCHAIN']}, Mathlib {rev}", flush=True)
+    deps = subprocess.check_output(["lake", "env", "printenv", "LEAN_PATH"],
+                                   cwd=LEAN, env=env, text=True)
     env["LEAN_PATH"] = str(work) + os.pathsep + deps.strip()
     flags = ["lean", "-j2", "--trust=0", "-DwarningAsError=true"]
 
-    def run(*args):
+    def run(*args, capture=False):
         print(*args, flush=True)
-        subprocess.run(args, env=env, cwd=LEAN, check=True)
+        result = subprocess.run(args, env=env, cwd=LEAN, text=True,
+                                stdout=subprocess.PIPE if capture else None)
+        if capture:
+            print(result.stdout, end="", flush=True)
+        result.check_returncode()
+        return result.stdout
 
     if (LEAN.parent / ".git").exists():
         run("git", "rev-parse", "HEAD")
         run("git", "status", "--short", "--", *TREES, AUDIT, CHECKS)
     run("lean", "--version")
-    for file in order:
-        run(*flags, f"--root={file.parent}", "-o", work / (file.stem + ".olean"), file)
-    run(*flags, AUDIT)
+    def compile_one(file):
+        obj = work / (file.stem + ".olean")
+        run(*flags, f"--root={file.parent}", "-o", obj, file)
+        if not obj.is_file():
+            raise FileNotFoundError(obj)
+
+    compile_reports(order, graph, compile_one)
+    check_audit(run(*flags, AUDIT, capture=True), requests, len(order))
     run(*flags, CHECKS)
     env["LEAN_NUM_THREADS"] = "1"
     run("leanchecker", "-v", *(file.stem for file in order))
@@ -114,10 +195,10 @@ if __name__ == "__main__":
     parser.add_argument("--order", action="store_true", help="print dependency order")
     parser.add_argument("--build", type=Path, metavar="NEW_DIR", help="build and replay on a Lean host")
     args = parser.parse_args()
-    modules = plan()
+    modules, dependencies, requested = plan()
     if args.order:
         print(*(file.stem for file in modules), flush=True)
     if args.build:
-        build(modules, args.build.resolve())
+        build(modules, dependencies, requested, args.build.resolve())
     else:
         print("Static checks only. No Lean verification performed.")
