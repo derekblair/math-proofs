@@ -64,8 +64,7 @@ theorem runOpened_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin 
 def measuredPaths (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
     (diag : Bool) (M : ℕ) (ks : List (Weights (Fin n))) (u z : Weight (Fin n)) :=
   let m := internal ks
-  runOpened σ A α o N M m fun q hp t =>
-    letI : Fact q.Prime := ⟨hp⟩
+  runOpened σ A α o N M m fun _ _ t =>
     WordSieve.pathStore (WordSieve.bits n M m) M o t diag ks u z
 
 theorem measuredPaths_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
@@ -87,8 +86,7 @@ theorem measuredPaths_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (
 
 def measuredInject (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
     (M : ℕ) (u z : Weight (Fin n)) (w : Fin p → Weight (Fin n)) :=
-  runOpened σ A α o N M p fun q hp t =>
-    letI : Fact q.Prime := ⟨hp⟩
+  runOpened σ A α o N M p fun _ _ t =>
     let b := WordSieve.bits n M p
     let a := WordSieve.injectStore b M o t u z w
     (a.1,a.2+WordSieve.sieveTransfers n p * transfer α b)

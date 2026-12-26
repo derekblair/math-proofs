@@ -41,7 +41,7 @@ theorem runWith_spec (b : ℕ) (hq : q ≤ 2^b) (p : ℕ) (w : Fin p → Weight 
       (((visit (· - ·) p w f : ℤ) : ZMod q).val,
         price b (Fintype.card V) p + visit (· + ·) p w e) := by
   induction p generalizing f e g with
-  | zero => simpa only [runWith,price,visit,Nat.zero_add] using hf []
+  | zero => simpa only [runWith,price,visit,Nat.zero_add,List.map_nil] using hf []
   | succ p ih =>
     let u := fun i => reprRow q (w i)
     let t := price b (Fintype.card V) p

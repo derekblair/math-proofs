@@ -42,15 +42,16 @@ theorem signedPaths_spec (b M : ℕ) (hb : q ≤ 2^b) (ks : List (Weights (Fin n
     simpa only [liftPath,List.map_const',List.sum_replicate,smul_eq_mul] using
       mapCharged_spec (signedRow b q M) (fun f x => (f x : ZMod q)) (fun _ => rowColumns n b M)
         ws (fun f hf => signedRow_spec b M hb f (hk ws h f hf))
-  rw [mapCharged_spec _ (liftPath (ZMod q)) (fun ws => ws.length*rowColumns n b M) ks hw]
-  clear hw hk
-  refine Prod.ext rfl ?_
-  dsimp only
-  induction ks with
-  | nil => simp [internal]
-  | cons ws ks ih =>
-    simp only [internal,List.map_cons,List.sum_cons,add_mul] at *
-    rw [ih]
+  have hs : (ks.map (fun ws => ws.length*rowColumns n b M)).sum =
+      internal ks * rowColumns n b M := by
+    clear hw hk
+    induction ks with
+    | nil => simp [internal]
+    | cons ws ks ih =>
+      simp only [internal,List.map_cons,List.sum_cons,add_mul] at ih ⊢
+      rw [ih]
+  rw [mapCharged_spec (mapCharged (signedRow b q M)) (liftPath (ZMod q))
+    (fun ws => ws.length*rowColumns n b M) ks hw,hs]
 
 def pathStore (b M : ℕ) (o : Order (Fin n)) (t : Store (Fin n) (ZMod q) (depth o))
     (diag : Bool) (ks : List (Weights (Fin n))) (u v : Weight (Fin n)) :=

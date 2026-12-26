@@ -68,6 +68,7 @@ def injectionLeaves (n d b r p : ℕ) :=
 
 theorem injectionLeaves_le (n d b r p : ℕ) (hr : 1 ≤ r) :
     injectionLeaves n d b r p ≤ p.factorial * leafColumns n d b r 1 p p := by
+  unfold injectionLeaves
   apply leafSum_le
   intro j hj
   have hw : 1 ≤ width d r 1 := hr.trans (Nat.le_add_right _ _)

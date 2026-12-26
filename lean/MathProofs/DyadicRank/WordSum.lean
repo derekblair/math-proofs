@@ -43,7 +43,8 @@ theorem collect_extra {I : Type} (b : ℕ) (hq : q ≤ 2^b) (f : I → ZMod q) (
 theorem collect_spec {I : Type} (b : ℕ) (hq : q ≤ 2^b) (f : I → ZMod q) (c : ℕ)
     (g : I → ℕ × ℕ) (hg : ∀ i, g i = ((f i).val,c)) (xs : List I) :
     collect b q (xs.map g) = ((xs.map f).sum.val,xs.length*(c+addCost b)) := by
-  simpa only [List.map_const',List.sum_replicate,smul_zero,Nat.add_zero] using collect_extra b hq f c (fun _ => 0) g (by simpa using hg) xs
+  simpa only [List.map_const',List.sum_replicate,smul_zero,Nat.add_zero] using
+    collect_extra b hq f c (fun _ => 0) g (fun i => hg i) xs
 
 variable {V : Type} {p : ℕ}
 

@@ -713,8 +713,9 @@ theorem blockT_ops_at (R T : ℕ) (hT : T ≤ R) (u v : V → K) (hR : 1 ≤ R) 
       have hS : 1 ≤ s.card + t.card := by omega
       have hp : 2 ≤ (w :: z :: c).length := by simp
       split
-      · next hlt => exact direct_bound R u v (w :: z :: c) s t hR hp hw
-          (hlt.trans_le (Nat.pow_le_pow_left hT _))
+      · next hlt =>
+          exact direct_bound R u v (w :: z :: c) s t hR hp hw
+            (hlt.trans_le (Nat.pow_le_pow_left hT _))
       · next _ => exact pair_bound R u v (w :: z :: c) s t hR hp hw hS
 
 omit [DecidableEq V] in
