@@ -51,6 +51,10 @@ class Poly(dict):
         # Keep the offset box as a symbol in the coefficient checks.
         if self == var("M")+1 and exponent == var("r"):
             return var("X")
+        # In the controller certificate the order loop and its bound
+        # share exactly this power, including the case 0^0 = 1.
+        if self == exponent == 2*var("k"):
+            return var("Q")
         # For degree checks alone, powers depending only on core length
         # h count as parameters. Reject either a label or a width here.
         if all(set(key) <= {"h"} for p in (self, exponent) for key in p):
@@ -118,7 +122,7 @@ SOURCES = {
     "CoverFlow": ("interCost Cover.readCost bumpCost Cover.markCost Cover.pairCost rowCost "
                   "scanCost listCost Cover.initCost coverCost"),
     "CensusFlow": "Census.stepCost labelCost initCost censusCost",
-    "OrderSetup": "setupCost", "OrderLoop": "sweepCost",
+    "OrderSetup": "setupCost", "OrderLoop": "sweepCost", "Controller": "ordFactor",
 }
 
 
@@ -126,7 +130,7 @@ def body(module, local):
     filename = module if module.startswith("CoMoM") else "Hasse" + module
     text = Path(__file__).with_name(filename + ".lean").read_text(encoding="utf-8")
     (args, expr), = re.findall(
-        rf"^(?:private )?def {local} (.+?) :=(.*(?:\n  .*)*)", text, re.M)
+        rf"^(?:private )?(?:noncomputable )?def {local} (.+?) :=(.*(?:\n  .*)*)", text, re.M)
     return args, expr.strip()
 
 
@@ -156,6 +160,10 @@ VIEWS = {
         "c.preCost I": "pre", "ordersCost I (c.roundCost I)": "orders",
         "c.postCost I": "post", "(comparisonBits I).length": "(n*n)",
         "(enc (c.width I.n) ((Exec.total I).num.toNat)).length": "w"}),
+    "pairedRoundFactor": ("PairedTime", "k grid point", {
+        "Points.gridFactor k": "grid", "pointFactor pairedPrograms k": "point"}),
+    "pairedFactor": ("PairedTime", "k round", {
+        "Ctrl.ordFactor": "ordFactor", "(pairedRoundFactor k)": "round"}),
 }
 
 
@@ -281,17 +289,22 @@ def check_entries(defs, w, M, r):
             - (measure+evaluate(defs, "populateCost", T, var("c")))]
 
 
-def check_controller(defs, h, n):
+def controller_parts(defs, h, n, interp):
     w = evaluate(defs, "interpWidth", n)
     prep = evaluate(defs, "preCostOf", w, evaluate(defs, "interpWidthCost", n))
     post = evaluate(defs, "postCostOf", w)
-    interp = var("I")
     term = evaluate(defs, "termCost", n, h, w, interp)
     consumer = evaluate(defs, "roundCostOf", w, term)
     # Replace the sum of the h core label indices by n*h. Its degree
     # must be charged even though h and the number of orders are parameters.
     orders = evaluate(defs, "ordersCost", n, h, n*h, consumer)
     total = evaluate(defs, "controller", n, w, prep, orders, post) + (n+1) + (w+1)
+    return term, consumer, orders, total
+
+
+def check_controller(defs, h, n):
+    interp = var("I")
+    term, consumer, orders, total = controller_parts(defs, h, n, interp)
     assert total == orders + 9*n*n + 9*n + 27
     cover = evaluate(defs, "coverCost", n)
     assert cover.degree(n=1) == 5 and cover["nnnnn"] == 42
@@ -302,6 +315,18 @@ def check_controller(defs, h, n):
     N, L = n+1, n*n+n+1
     return [4*(h+1)**2*82*N**5 - (term-interp), 24*N**2 - (consumer-term),
             27*N**2 - (total-orders), 4*L**4 - N**8, 2*(L+1)**4 - N**8]
+
+
+def check_multiplier(defs, n):
+    # Substitute h = 2k after the monotonicity bound on core size and
+    # h^h. Leave gridFactor and pointFactor as independent coefficients.
+    k, grid, point = map(var, "kgp")
+    N = n+1
+    _, consumer, orders, total = controller_parts(defs, 2*k, n, grid*N**3 + point*N**8)
+    per_round = evaluate(defs, "pairedRoundFactor", k, grid, point)
+    order_factor = evaluate(defs, "ordFactor", k, per_round)
+    factor = evaluate(defs, "pairedFactor", k, per_round)
+    return [per_round*N**8 - consumer, order_factor*N**8 - orders, factor*N**8 - total]
 
 
 def check():
@@ -342,6 +367,7 @@ def check():
     check_sizes(defs, var("h"), n)
     slack.extend(check_entries(defs, w, M, r))
     slack.extend(check_controller(defs, var("h"), n))
+    slack.extend(check_multiplier(defs, n))
     print(f"Analyzed {len(defs)} source definitions. Checked {len(slack)} polynomial differences "
           f"({sum(map(len, slack))} nonzero coefficients).")
     print("Degrees in n+1: grid size 1, grid stage 3, pair width 3, output width 2, "

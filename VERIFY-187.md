@@ -483,15 +483,23 @@ python3 -B "$report/le-vertex-cover-fpt.py"
   including 426 public sample proofs. A literal scan of both trees and
   both drivers found zero occurrences of `sorry`, `admit` or `native_decide`.
   There is no axiom output for this revision.
-* `936d1b878` extends the [arithmetic check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-time-bounds.py)
-  to 170 source definitions. All 209 nonzero coefficients across 18
-  polynomial differences were positive. The degree checks reproduced
-  the table above and the exact outer budget. The checker substitutes
-  projected lengths and costs, treats parameter-only powers and division
-  symbolically and separates minor order zero from positive orders.
-  It cannot check the stage hypotheses, reachability or a Lean trace.
-  Seven in-memory changes to the size substitutions or loop costs were
-  rejected, including an extra factor of $n$ on the consumer cost.
+* The [arithmetic check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-time-bounds.py)
+  now reads 173 source definitions. All 568 nonzero coefficients across
+  21 polynomial differences were positive. In addition to the degree
+  checks and exact outer budget at `936d1b878`, it now compares the
+  round, order and full controller costs with the three multipliers
+  in the Lean source. After applying $h\le 2k$ and $h^h\le(2k)^{2k}$,
+  the check keeps $(2k)^{2k}$ and the grid and point factors as separate
+  symbols. It substitutes $gN^3+pN^8$ for the interpolation stage with
+  grid factor $g$ and point factor $p$. The projected lengths, bounds
+  on the core and monotonicity assumptions still need Lean verification.
+* The degree checks treat parameter-only powers and division symbolically
+  and separate minor order zero from positive orders. Seven in-memory
+  changes to the size substitutions or loop costs were rejected, including
+  an extra factor of $n$ on the consumer cost. The multiplier check also
+  rejected four changes to the round, order and controller factors and
+  the number of trials. These checks cannot establish reachability or
+  certify a machine trace.
 * The [record model](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-system-records.py) passed 115,532 paired
   entries, 1,516 replacements, 320 positive frame comparisons, six
   recursive calls, four masks through interpolation, 2,000 cost pairs
