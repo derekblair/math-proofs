@@ -10,6 +10,97 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from c6fa0e14cf49 (math-formalize13-197)
+
+**PARTIAL. Lean UNVERIFIED, including predecessor drafts. PDF pending
+coordinator build.** The worktree was clean and both heads agreed at
+`c6fa0e14cf49fba4d7c0808f1000e76fe56a0e77` on entry. The source
+checkpoints below are on `research/general-urm-treewidth-ethtight`.
+PR #197 stays in draft. No Lean, build, installation or rendering ran
+on xanthe.
+
+**Previous failed check.** The coordinator reported the tranche 10
+bakkie failure at `URMTransition.lean:68` on 25 December 2026 around
+18:10 PST. The predecessor's repair `d82c4c317` uses
+`Bool.false_ne_true` on the negative option branch in
+`transition_ok` and `Forget.branch_iff`. It remains unconfirmed.
+The present checks provide no new Lean verdict on that failure.
+
+### What the new source covers
+
+| Checkpoints | Draft conclusions and boundaries |
+|---|---|
+| `05138c32a`, `662b8f4b5`, `d0f6e1def` | `On.survive_iff` uses threshold bypasses including tied edges. `Graph.pass_iff` relates the original active-induced run on unordered edges to the canonical rational certificate. `Graph.full_iff` restricts the same matching and agreeing ranks to uncompressed witnesses at all nodes of a supplied valid tree and recovers the certificate at the root. |
+| `bef6fd4e4`, `107b38295` | The incident-edge map identifies agreeing endpoint orders with orders of matched pairs. `Graph.cell_batches` and `Graph.conditioned_card` give the bridge sum per matching and after any predicate and both masks. `Program.polynomial_coeff` computes the reference coefficient by signed weight and size. Forest witnesses are existential within each order. |
+| `b58a69c66`, `c43647ecd`, `d62771cc0` | `Fiber.weave_spec` and `weave_distinct` characterize labelled chains by restriction. Numeric pin lists determine the visible test for one introduction or join code. `RowJoin.combine_loss` counts distinct live values after scanning and resizing. `RowJoin.projected_mass` uses the full chain length minus this count for its sign. The pin lists are hypotheses, and this is before canonical renaming. |
+| `abd7ac160`, `5d4bdeb2f` | `Program.history_activity` and `solve_all` put all surviving positions at the probed key. `Program.solve_of_cells` is conditional on graph-edge requirements and the two obligations below. It returns infeasibility or the attained maximum and the size counts at that maximum. |
+| `5030b95de`, `b67fcdd5a`, `d7f60c6a8` | `Program.scheduled_collection` charges actual key comparisons. `scheduled_search` adds exhaustive cut and canonicalization trial budgets. `Trace.log_card` counts deleted vertices. `Program.partial_bits` bounds coefficients throughout suffix collection, including inputs from products of two aggregated tables. These are trial and magnitude bounds. |
+| `83c9dc41b`, `5a2ef86da`, `d02d766b6` | Source review and driver ordering, plus the local class audit described below. |
+
+The full reference results are in `URMForestLift.Reduction.Graph`.
+The merge lemmas use `URMSignedRank.Fiber`. The numbered results
+use `URMForestLift.Reduction.Summary.Bits` with subnamespaces
+`Program` and `RowJoin`.
+
+The two open hypotheses in [URMRootReduction](research/reports/2026-11-29-general-urm-treewidth/URMRootReduction.lean)
+have different roles. `Witnessed` assigns each surviving position
+a matching with the recorded selection, agreeing ranks and a safe
+full run. This excludes spurious scores. `Balanced` identifies the
+signed histogram of all expanded positions at each weight with the
+reference polynomial over full endpoint cells. A true matching at
+that weight forces a positive size coefficient in the reference,
+hence a history at that weight under `Balanced`. This avoids needing
+a separate score-completeness premise. Neither hypothesis has been
+discharged for the numbered program.
+
+### Checks run on xanthe
+
+* `bash -n check.sh` and `git diff --check c6fa0e14cf49` passed.
+  Static inspection found all 90 dossier modules listed once after
+  their local imports. There were no whole-word matches for `sorry`,
+  `admit`, `native_decide` or `axiom`. The 19 new modules have 112
+  theorem declarations paired by name and order with 112 of the
+  driver's 489 `#print axioms` commands. These are source counts only.
+* All 11 Python programs listed by the driver passed individually
+  with Python 3.14.4 and `-B`. The ten earlier audits reproduced their
+  totals, including 5,254 fixed-slot tables and 394 roots, 81,485
+  histories against 81,779 cells, and 961 visibility-mask pairs.
+* Run `python3 -B urm-class-audit.py` in the dossier. This fixes one
+  concrete matching and weak order per child and one accepted branch.
+  Forward enumeration weaves labelled classes carrying numeric pins.
+  Direct parent enumeration and restriction must give the same set
+  of matching/order pairs with identical child identities, branch
+  and output row, each exactly once. The audit compares the direct
+  parent sign sum within each such group to the branch factor times
+  the child signs. It shares normalization, numbering, branch logic
+  and numeric replay with the earlier Python audits.
+* Across 2,604 nodes the audit visited 84,878 candidate weaves and
+  compared 82,018 accepted parent cells in 81,706 groups. Of 1,526
+  join groups, 88 contained multiple cells. There were 120 groups
+  with multiple cells overall, at most seven in one group, and 40
+  hidden/visible tie events in compatible weaves. Two opposite
+  tie orders in a component-label scan agreed with threshold safety,
+  including 3,220 rejected cells. At 175 roots both membership and
+  signed mass agreed with literal uniqueness for 832 matchings.
+  These comparisons cover finite Python models only.
+* Updated the paper TeX, README and signed report. A source check
+  paired braces, math delimiters and environments. All 68 local links
+  in the three Markdown files resolved. The unchanged
+  PDF has SHA-256
+  `52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+
+### Coordinator handoff on bakkie
+
+Run a fresh dossier `bash check.sh /path/to/math-proofs/lean` on
+the pushed revision, retaining the log. The driver builds both
+`MathProofs.URMTreewidth.Mandatory` and
+`MathProofs.URMTreewidth.Counting` before the trust-zero module
+pass. Recheck the named transition and forget repairs. Confirm zero
+proof placeholders and no native proof shortcuts, inspect actual
+axiom outputs for subsets of `propext`, `Classical.choice` and
+`Quot.sound`, then replay the kernel checks. Render and inspect
+the updated PDF separately. All these coordinator checks are pending.
+
 ## Successor from 4b89d0303037 (math-formalize12-197)
 
 **PARTIAL. Lean UNVERIFIED. PDF pending coordinator build.** Local and
@@ -591,22 +682,25 @@ custom axiom declarations. Two cached Tectonic renders produced the same
 
 ## Remaining scope
 
-First verify the predecessor and successor source drafts. Extend the
-scheduled matching induction to the active-induced graph, rational
-ranks and full-piece greedy witness. Construct the aligned child
-numberings for the conditional safety theorems and produce the next
-full forest and summary after tie breaking and recompression. Prove
-completeness for prescribed successful ranks. The existing canonical
-optimizer uses different boundary tables.
+First verify the predecessor and successor Lean drafts. For
+`Witnessed`, extend the scheduled matching induction to active
+vertices, rational ranks, original occurrences and the full greedy
+forest. Construct the aligned child numberings and padded vertex
+injections for the conditional safety theorems. Produce the next
+full witness and its compressed row after tie breaking and renaming.
+The existing canonical optimizer uses different boundary tables.
 
-Show that restriction of numeric rank cells to each child and local
-code gives exactly the positions counted by the marked-chain sum,
-including introduction, ties and projection to the surviving values.
-Connect the resulting root sum to the signed bridge recursion per
-matching under every edge mask. This is needed to
-derive true optimal weights and conditioned counts for the numbered
-program. The independent subset oracle remains exponential. Generating
-uniform random bits, finding and normalizing a decomposition, bounding
-time and bit costs per candidate, linear witness recovery and ETH
-transfer also remain outside this proof. The external lower bound
+For `Balanced`, identify parent vertex-order cells restricting to
+fixed child cells and a branch with the labelled chains. Derive
+their numeric pin lists, carry surviving ranks through canonical
+renaming, and prove the signed sum through all instructions under
+the masks. The draft reference identity already relates the full
+endpoint sum to bridge peeling. It does not identify the numbered
+histories with that sum. The independent subset oracle remains
+exponential.
+
+Bounding the cost of enumeration, each predicate, compression and
+arithmetic in bit operations remains open. Generating uniform random
+bits, finding and normalizing a decomposition, linear witness recovery
+and ETH transfer also remain outside this proof. The external lower bound
 and general-graph question are in [Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).

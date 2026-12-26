@@ -146,9 +146,16 @@ numbers fails this test.
 
 [URMCodeFibers](URMCodeFibers.lean) specializes the sum to the
 numbered join sign and to insertion of a singleton new pin, including
-a tie with a hidden child value. The scheduled induction must still
-derive the two pin lists, identify the labelled chains with the
-vertex-order cells, and track the ranks lost in projection.
+a tie with a hidden child value. For a successful join,
+[URMRankLoss](URMRankLoss.lean) counts the distinct live values in
+the emitted row before canonicalization. If $a$ values were exposed
+and $k$ survive, the emitted sign is $(-1)^{a-k}$. Rank indexing
+preserves equality even with padding. [URMClassProjection](URMClassProjection.lean)
+combines this with the $g-a$ hidden steps of a full chain of length
+$g$. Thus the left side of `projected_mass` uses the direct sign
+$(-1)^{g-k}$. The scheduled induction must still derive the two pin
+lists, identify these chains with vertex-order cells and track pin
+values through canonicalization.
 
 ### Integer sizes (UNVERIFIED Lean draft)
 

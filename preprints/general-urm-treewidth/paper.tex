@@ -938,10 +938,19 @@ the entire projected chain, by reading its heads. Provided the child
 pin lists equal the two restrictions of the sorted code, testing this
 chain for equality gives exactly the path test above. A visible tie
 must carry the same expected number on both sides. Active introduction
-uses a singleton pinned right chain and projection factor one. What
-remains is to derive the pin lists and the bijection with vertex
-assignments from the scheduled transitions, including the values
-that survive renaming and recompression.
+uses a singleton pinned right chain and projection factor one.
+
+For a successful join, write $g$ for the full chain length, $a$ for
+the code length in distinct values and $k$ for the number of distinct
+live ranks in the emitted row before canonicalization. Indexing ranks
+by counts of smaller tokens preserves equality and inequality, even
+if padding changes the indices. Hence $k$ is the cardinality of the
+surviving value set. It is a subset of the exposed values, so $k\le a$.
+The hidden steps contribute $(-1)^{g-a}$ and the emitted factor is
+$(-1)^{a-k}$. Their product is the direct cell sign $(-1)^{g-k}$.
+The remaining induction must derive the pin lists, identify these
+chains with vertex assignments and carry the actual pin values
+through canonical renaming to the next instruction.
 
 For any transition, first temporarily expose all old visible rank classes (and the newly introduced active rank, if any). At a join, enumerate the same common weak-order extensions used in optimization; each assignment determines one such order, with common bag ranks identified. With the exposed values pinned, multiply the child polynomials at a join, by the two identities above. At an edge selection multiply by $-z$. At every transition, after Kruskal and forest compression, multiply by $(-1)^h$ where $h$ is the number of distinct \textbf{exposed classes} absent from the final state's visible tokens. Indeed, each such class is a freely positioned rank value with specified order among the other lost classes and the surviving ones. Classes still equal to any retained rank are not charged again. Then add into the output state. At introduce vertex option an active rank may be inserted into an existing class or a gap; former hidden classes that tie the introduced rank are accounted for by identity 1. At forget vertex, any rank no longer associated with an active terminal is retained nonetheless if it is the minimum of a summary segment. Edges and joins can also remove visible classes, so projection factors are not restricted to forget nodes.
 
