@@ -332,7 +332,8 @@ product per unary emission and two per join emission. Collecting $q$
 emissions to $s$ keys makes exactly $q-s$ calls to the value competition.
 At supplied prices $P,A$ respectively, the total is bounded by
 $DS^2C(2P+A)$ before the root probe. Bit costs for these operations
-and the remaining table processing are still open.
+and the remaining table processing require a separate argument.
+The bounded version below avoids storing coefficient arrays.
 
 ## 5. Subset reference (UNVERIFIED Lean draft)
 
@@ -371,7 +372,73 @@ and applies the exclusion-first bijection and both inverse laws.
 The Lean definition uses the noncomputable polynomial interface.
 It supplies no implementation cost or source of random bits.
 
+### Bounded residue queries (PARTIAL, Lean UNVERIFIED)
+
+Fix $m$ introduced edges at the root and put $R=2^{m+1}$,
+$k=(m+1)^2$. [Radix.packed](URMRadixSolve.lean) runs the existing
+numbered evaluator with the residue of $R$ modulo $2^k$. The
+objective stays a signed integer. In particular, a vanishing
+residue never makes a row infeasible. [URMRadixMap](URMRadixMap.lean)
+commutes a ring homomorphism with raw emissions, ordered collection,
+the table and the probe. It applies here by evaluating an integer
+polynomial at $R$ and reducing the result. The solver itself takes
+a ring element and needs no polynomial evaluator.
+
+By the histogram identity the result at any feasible call represents
+$\sum_{M\in\mathcal F} R^{|M|}$ for its optimum family $\mathcal F$.
+There are at most $2^m$ subsets, so this natural sum is below
+$R^{m+1}$ and every coefficient is below $R$. [URMRadixDigits](URMRadixDigits.lean)
+proves the division and remainder formula by peeling off one size
+class at a time. Negative and oversized intermediate values reduce
+freely. Only the final sum needs a no-wrap argument. This works
+also for the empty graph. [URMRadixIndex](URMRadixIndex.lean)
+sets out-of-range fields to zero and adds the fields for all-size
+counts. `count_eq` identifies the entire conditioned count function
+with `tableCount`. `indices` gives the bijection and inverse laws
+on the same covered decision lists.
+
+[URMRadixStorage](URMRadixStorage.lean) transfers the exact score
+bound through the ring map for raw emissions and every suffix table.
+A subtree with $m_x$ introduced edges of magnitude at most $2^B$
+can use the root modulus throughout. Its score magnitude stays
+below $2^{\lfloor\log_2 m_x\rfloor+1+B}$ with log term zero at
+$m_x=0$, and its residue uses at most $k$ bits.
+
+[URMRadixWork](URMRadixWork.lean) combines the earlier counts.
+Use $b=t+1$ and the $J,H$ above. Write
+$$
+  T=(\lfloor\log_2(b+1)\rfloor+4)(21b+2),\qquad
+  L=2J+H+T+4 .
+$$
+`work` charges setup, child loops, raw visits, cut trials, candidate
+keys and permutations, collection tests, the full function domain
+for key enumeration, value calls at unit price, and a scan of each
+finished table to cover lookup. `batch` bounds the total by
+$qD2^L$ on any list of $q$ mask inputs with $D$ nodes each.
+The list may record adaptive calls.
+
+The [paper](../../../preprints/general-urm-treewidth/paper.tex)
+gives a written bit-time implementation on a supplied decomposition.
+It enumerates arrays directly in order, scans small arrays for
+each predicate and each reduction step, and compares keys by
+sequential insertion. Residue arithmetic needs at most $O(k^2)$
+bit operations per product by shifted additions. Even whole-memory
+scans for address access incur only a polynomial in the work and
+input sizes. This yields the claimed exponent for polynomially
+many calls. The Lean draft counts local work units. A refinement
+to these bit operations and their costs remains open.
+
 ## 6. Checks and limits
+
+[urm-radix-audit.py](urm-radix-audit.py) uses a mask after each
+addition and product. On 163 inputs it compared 9,612 node tables
+(200,747 entries, including 18 zero residues) to the signed Python
+calculation. It checked 493 feasible initial histograms against
+literal families, then checked 2,294 all-size and size-filtered
+index round trips. The 10,390 solves included 1,681 infeasible
+calls and 426 lower optima during indexing. The two evaluators
+share branch generation and the slot routines. These are finite
+Python checks. Lean remains **UNVERIFIED**.
 
 The companion Python replay implements the signed merge and projection on the same canonical, join-capable tree-decomposition states as the optimizer. It directly compares cardinality histograms, rank/unrank branches, and nonbipartite witnesses against literal induced-perfect-matching enumeration. The independent signed audit checks the tied-cohort equivalence and cancellation separately. The canonical replay verifies 137 cardinality histograms and 113 cardinality unrank queries, plus 32 binary-weight optimal histograms and 62 weighted-optimum unrank queries. The independent signed replay checks 4,241 endpoint graphs and 250 path-order histograms; a separate glue replay checks 120 two-child histograms and 3,913 compatible merged weak orders.
 

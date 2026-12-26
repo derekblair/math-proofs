@@ -444,9 +444,9 @@ and normalizing a general decomposition are separate tasks.
   and [URMEdgeView](URMEdgeView.lean) assemble the maps from separate
   child enumerations respecting incidence, with scores aligned on the
   exposed scale. The active edge case also checks the matching guard.
-  A safe parent run can be recompressed on original names. A direct
-  comparison of those incidences with the emitted row remains open.
-  The terminal argument below avoids this stronger requirement.
+  The fixed-lift comparison below follows this same parent run
+  through recompression on original names. The terminal argument
+  for optimization and counting is independent of the comparison.
 * [URMRecurrence](URMRecurrence.lean) and [URMReadout](URMReadout.lean)
   compare the aggregated table with every numbered branch history.
   The [signed report](SIGNED-COUNTING.md) distinguishes this algebraic
@@ -492,7 +492,9 @@ and normalizing a general decomposition are separate tasks.
 * [URMStorage](URMStorage.lean) bounds the weight magnitude, degree
   and coefficient magnitude of raw and partially collected rows.
   [URMValueCalls](URMValueCalls.lean) counts value products and
-  competitions under supplied prices. The full bit cost remains open.
+  competitions under supplied prices. The [signed report](SIGNED-COUNTING.md)
+  gives the bounded arithmetic alternative and the combined work
+  count. A bit-level refinement is still open in Lean.
 
 ### Optimum weight via terminal cuts (PARTIAL, Lean UNVERIFIED)
 
@@ -593,9 +595,54 @@ without a size restriction. The earlier subset oracle is separate.
   elements of `Graph.cells`, and every element occurs. This is
   the permutation used for `ExactLevels`.
 
-An incidence comparison is still open for recompressing the
-**same lifted forest** on original names. Allowing arbitrary new
-greedy choices makes such a statement false. On three active
+### Recompressing the fixed lift (PARTIAL, Lean UNVERIFIED)
+
+[Graph.join_incidence](URMIncJoin.lean) and
+[Graph.edge_incidence](URMIncEdge.lean) compare the **same lifted
+forest** on original names with the row returned by an accepted
+numbered join or active edge step. The child inputs include a
+safe original `Source` for each child, its `RowMap`, an injection
+on the bag, the discrete `Cut.Ready` hypothesis on the left or
+sole child and a common interpretation of exposed scores. The
+edge case also needs two active endpoints at their stated ranks.
+The lift restores contracted occurrences, copies every exposed
+decision and leaves old rejects out. The fresh occurrence keeps
+its own decision. The result [Mapped](URMIncSource.lean) gives
+the original source with precisely those retained edges, a new
+`RowMap` into its reduction from the canonical output and a single
+increasing decoding for scores and active ranks. There is no
+hypothesis about how the final contractions break ties.
+
+* [URMIncTests](URMIncTests.lean) compares extensions of prescribed
+  three-colorings on an observed set, allowing deletions only in
+  that set and restricting to any upper set of scores. A fork has
+  three color classes separable when it is deleted, each forced
+  to agree with it when restored. Every observed nonterminal must
+  be a fork for the set to be stable. Agreement on stable sets
+  transfers stability and hence composes.
+* [URMIncLocal](URMIncLocal.lean), [URMIncContract](URMIncContract.lean)
+  and [URMIncTrace](URMIncTrace.lean) replay the contractions with
+  arbitrary exposed rejects and a fixed exterior. The eliminated
+  vertex has at most two neighbors and cannot be observed on
+  either side. Its color can be extended even when the strong
+  neighbor is blocked or a segment was opened.
+* [URMIncBranch](URMIncBranch.lean) uses the bridge property to
+  produce a fork at every remaining private vertex. Consequently
+  both reduced vertex sets are stable and equal. Blocking all but
+  two vertices detects their adjacency and exact score in
+  [URMIncUnique](URMIncUnique.lean). The bridge property excludes
+  duplicate occurrences on a retained pair.
+* [URMIncNames](URMIncNames.lean), [URMIncPack](URMIncPack.lean)
+  and [URMIncScan](URMIncScan.lean) transport the bijections through
+  packing, slot resizing and [canonical_maps](URMCutRename.lean).
+  [URMIncBlocks](URMIncBlocks.lean) and [URMIncLift](URMIncLift.lean)
+  split the chosen support into the original input blocks and
+  apply the trace argument. [URMIncSlots](URMIncSlots.lean) decodes
+  real bag slots and keeps unused padding separate.
+
+These are local results conditional on the child maps. Construction
+of maps throughout an instruction tree is outside these statements.
+Allowing arbitrary new greedy choices makes the comparison false. On three active
 terminals joined by an unselected equal-score triangle, any two
 edges form a reduced greedy tree. Different trees cannot be related
 by renaming occurrences with the terminals fixed. Give each
@@ -603,6 +650,18 @@ terminal an external pendant partner at the same rank to extend
 this example to a successful matching.
 
 ### Finite checks
+
+[urm-incidence-audit.py](urm-incidence-audit.py) replays 158,597
+local matching and rank assignments on 163 inputs. It walks paths
+of the full named forest after pruning leaves, uses an original
+minimum on each path, finds both maps and reuses them at the next
+scan. It compared all 155,416 accepted readbacks, including 1,518
+at joins, 29 opened segments and 67 changes of surviving occurrence
+names. It shares the numbered Python transitions and the safety
+test. [urm-radix-audit.py](urm-radix-audit.py) compares residues
+against signed arithmetic and checks index queries. The
+[verification record](../../../VERIFY-197.md) lists the exact scope.
+Neither check establishes elaboration or kernel acceptance.
 
 Run `python3 -B urm-slot-audit.py` to compare the fixed-slot Python model
 with histories, numeric cells and literal roots. The 5,254 table and
