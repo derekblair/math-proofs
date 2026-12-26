@@ -18,17 +18,22 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMConditioned URMSigns URMFiber URMRows URMPins URMCells URMJoinCells URMRun \
         URMTransition URMGraphPaths URMGraphSafety URMSubtreeWitness URMEndpointOrders \
         URMRescale URMJoinForest URMOutput URMRowJoin URMTable URMCanonical URMRowForest \
-        URMIntroduce URMClean URMSlots URMForget URMEdge URMNumbering URMRunTransport URMTagRun URMInflateRun URMInflateJoin URMPartialNames URMNumberedLift URMNumberedSafe \
+        URMIntroduce URMClean URMSlots URMForget URMEdge URMNumbering \
+        URMRunTransport URMTagRun URMInflateRun URMInflateJoin URMPartialNames \
+        URMNumberedLift URMOriginalLift URMNumberedSafe \
         URMVisibleMerge URMClassMerge URMPinnedChains URMCodeFibers URMRankLoss \
         URMClassProjection URMProfile URMProfileMerge \
         URMChoice URMRecurrence URMReadout URMProgram URMReachable \
         URMSize URMVisits URMSchedule URMSlotRead URMPinTransport URMSurvivors \
-        URMInsertRanks URMProfileHistory URMProfileBranches URMProfileProgram URMBlockPerm URMPullback URMMaskSplit \
+        URMInsertRanks URMProfileHistory URMProfileBranches URMProfileProgram \
+        URMBlockPerm URMPullback URMMaskSplit \
         URMContributions URMCoverage URMSelection \
         URMHistory URMHistorySize URMEmptyScan URMActivity URMArithmetic URMBitBounds \
         URMCollectionCost URMTermBudget URMPartialBuckets URMTemporary URMStorage URMValueCalls \
         URMSearchCost URMBatches \
-        URMBatchCount URMRootMass URMScoreCells URMRootReduction URMProfileCensus URMCensusSolver URMMaskFamily URMPartition URMForcedSelection URMActiveReverse URMGuided URMFixedLevels \
+        URMBatchCount URMRootMass URMScoreCells URMRootReduction URMProfileCensus URMCensusSolver \
+        URMMaskFamily URMPartition URMForcedSelection \
+        URMActiveReverse URMGuided URMFixedLevels \
         URMOracle URMIndex \
         URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"

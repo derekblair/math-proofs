@@ -21,27 +21,34 @@ theorem touch (e : Sym2 V) (x : V) :
   rw [h]
   exact or_congr eq_comm eq_comm
 
-theorem valid_of_cert (cert : IsRankCert G M r) (h : td.SubtreeValid G t)
+theorem valid_of_safe (matching : IsMatching G M) (ranks : Agrees M r)
     {O : Set (Sym2 V)} (ctx : td.CtxValid G O)
     (all : G.edgeSet ⊆ (↑td.introEdges : Set (Sym2 V)) ∪ O)
-    {s : Sym2 V → Prop} (run : On ends (data M r).weight (live td.introEdges (satVerts M)) s) :
+    {s : Sym2 V → Prop} (safe : Safe (data M r) (live td.introEdges (satVerts M)) s) :
     Valid ends (satVerts M) (flag M) r td.introEdges td.allVerts td.bag s := by
-  have ranks : Agrees M r := cert.2.1
   have fits : Fits (data M r) (live td.introEdges (satVerts M))
       ((↑td.allVerts : Set V) ∩ ↑(satVerts M)) ((↑td.bag : Set V) ∩ ↑(satVerts M)) := by
     constructor
     · intro e _ sel
       exact ranks.at_ends ((chosen _ _ _).mp sel)
     · intro x i _ si ti j _ sj tj
-      exact cert.1.eq_of_mem_mem ((chosen _ _ _).mp si) ((chosen _ _ _).mp sj)
+      exact matching.eq_of_mem_mem ((chosen _ _ _).mp si) ((chosen _ _ _).mp sj)
         ((touch i x).mp ti) ((touch j x).mp tj)
     · rintro x ⟨hx,active⟩ out
-      obtain ⟨y,hm,_⟩ := cert.1.exists_partner active
-      have located : s(x,y) ∈ td.introEdges ∨ s(x,y) ∈ O := all (cert.1.1 _ hm)
+      obtain ⟨y,hm,_⟩ := matching.exists_partner active
+      have located : s(x,y) ∈ td.introEdges ∨ s(x,y) ∈ O := all (matching.1 _ hm)
       have here : s(x,y) ∈ td.introEdges :=
         located.resolve_right (fun he => out ⟨ctx.boundary x y he hx,active⟩)
       exact ⟨_,⟨here,saturated hm⟩,(chosen M r _).mpr hm,(touch (M := M) (r := r) s(x,y) x).mpr (by simp)⟩
-  refine ⟨fun i hi sel => ⟨hi,saturated (of_decide_eq_true sel)⟩,fits,?_⟩
+  exact ⟨fun i hi sel => ⟨hi,saturated (of_decide_eq_true sel)⟩,fits,safe⟩
+
+theorem valid_of_cert (cert : IsRankCert G M r) (h : td.SubtreeValid G t)
+    {O : Set (Sym2 V)} (ctx : td.CtxValid G O)
+    (all : G.edgeSet ⊆ (↑td.introEdges : Set (Sym2 V)) ∪ O)
+    {s : Sym2 V → Prop} (run : On ends (data M r).weight (live td.introEdges (satVerts M)) s) :
+    Valid ends (satVerts M) (flag M) r td.introEdges td.allVerts td.bag s := by
+  apply valid_of_safe cert.1 cert.2.1 ctx all
+  have ranks : Agrees M r := cert.2.1
   obtain ⟨_,g,ok⟩ := (pass_iff cert.1 ranks).mpr cert
   refine childSafe (data M r) ?_ run g ok
   exact fun _ he => ⟨NiceTD.introEdges_subset_edgeSet h he.1,he.2⟩
@@ -126,6 +133,7 @@ theorem full_iff (h : td.RootValid G t) (hm : IsMatching G M) (eq : Agrees M r) 
 
 end URMForestLift.Reduction.Graph
 #print axioms URMForestLift.Reduction.Graph.touch
+#print axioms URMForestLift.Reduction.Graph.valid_of_safe
 #print axioms URMForestLift.Reduction.Graph.valid_of_cert
 #print axioms URMForestLift.Reduction.Graph.full_at
 #print axioms URMForestLift.Reduction.Graph.descend

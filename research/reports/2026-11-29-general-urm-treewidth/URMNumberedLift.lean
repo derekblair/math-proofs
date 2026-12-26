@@ -53,7 +53,8 @@ theorem lift_run (x : Row b n m) (y : Row b k j) (code : ↥(orders x y))
     rw [scanSlots_iff]
     refine test.trans ?_
     rw [union_preserved,union_preserved]
-    exact and_congr (L.safe tr left (fun i => (ofLex (w i)).2 = false) ok).symm (R.safe ts right (fun i => (ofLex (w i)).2 = false) good).symm
+    exact and_congr (L.safe tr left (fun i => (ofLex (w i)).2 = false) ok).symm
+      (R.safe ts right (fun i => (ofLex (w i)).2 = false) good).symm
 
 end RowJoin
 
