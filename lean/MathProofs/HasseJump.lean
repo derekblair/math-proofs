@@ -25,6 +25,8 @@ import MathProofs.HasseJump.Treedepth
 import MathProofs.HasseJump.Codes
 import MathProofs.HasseJump.Hardness
 import MathProofs.HasseJump.Treewidth
+import MathProofs.HasseJump.Relabel
+import MathProofs.HasseJump.CodedPairs
 import MathProofs.HasseJump.Preprocess
 import MathProofs.HasseJump.BinaryBounds
 import MathProofs.HasseJump.BinaryNode
