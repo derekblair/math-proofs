@@ -160,6 +160,7 @@ import HassePairedTime
 import HasseEmptyOrder
 import HasseCoreDispatch
 import HasseDispatchTime
+import HasseStackReplay
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -242,7 +243,7 @@ open Lean
     `HasseScaledRow, `HasseScaledTime, `HasseDigitMatch, `HasseOffsetMatch,
     `HasseCoefficientWord, `HasseConvolutionScan, `HasseOrdinaryRow, `HasseOrdinaryTime,
     `HassePairedEntry, `HassePairedRun, `HasseFramedTime, `HassePairedController, `HassePairedTime,
-    `HasseEmptyOrder, `HasseCoreDispatch, `HasseDispatchTime]
+    `HasseEmptyOrder, `HasseCoreDispatch, `HasseDispatchTime, `HasseStackReplay]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2423,3 +2424,18 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.adaptiveMachine_raw
 #print axioms HasseCounting.Stack.SampleSweep.adaptiveCountingTime
 #print axioms HasseCounting.Stack.SampleSweep.adaptiveCountingFPT
+#print axioms HasseCounting.Stack.Replay.store
+#print axioms HasseCounting.Stack.Replay.write
+#print axioms HasseCounting.Stack.Replay.store_write
+#print axioms HasseCounting.Stack.Replay.issue
+#print axioms HasseCounting.Stack.Replay.issue_eq
+#print axioms HasseCounting.Stack.Replay.run
+#print axioms HasseCounting.Stack.Replay.run_none
+#print axioms HasseCounting.Stack.Replay.run_trace
+#print axioms HasseCounting.Stack.Replay.follow
+#print axioms HasseCounting.Stack.Replay.initial
+#print axioms HasseCounting.Stack.Replay.initial_eq
+#print axioms HasseCounting.Stack.Replay.accepts
+#print axioms HasseCounting.Stack.Replay.accepts_iff
+#print axioms HasseCounting.Stack.Replay.replay_iff
+#print axioms HasseCounting.Stack.Replay.replay_outputs
