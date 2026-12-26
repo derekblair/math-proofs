@@ -485,12 +485,8 @@ theorem preCost_bound (d : StageData (Port K)) (I : Input)
   rw [e]
   exact h.trans h'
 
-/-- A term stage whose rounds cost at most `tc k (L+1)^te`, whose width is at most
-`wf (n+1)^ww` and whose width flow costs at most `wc (n+1)^wd` gives the headline: the
-consumer computes the count within `factor rc pf k (L+1)^(exponent e pd)` transitions,
-where `rc k = tc k + 8(wf+1) + 8`, `pf = wc + 5(wf+1) + 3`, `e = max te (ww+1)` and
-`pd = max wd ww`. -/
-theorem headline_of_stage [Fintype K] (W' Acc T : Port K) (u : Arith.Wiring (Port K))
+section
+variable [Fintype K] (W' Acc T : Port K) (u : Arith.Wiring (Port K))
     (hr : Function.Injective r) (hw : r .width = .size) (ht : r .table = .source)
     (t : Term (Port K) r Wd Out)
     (hwork : ∀ A ∈ Wd :: Out :: W' :: Acc :: t.scratch, ∃ a, A = Port.work a)
@@ -501,11 +497,18 @@ theorem headline_of_stage [Fintype K] (W' Acc T : Port K) (u : Arith.Wiring (Por
     (tc : ℕ → ℕ) (te wf ww wc wd : ℕ) (htc : Nat.Primrec tc)
     (hcost : ∀ I k, hasCoverAtMost I k → t.cost I ≤ tc k * ((encodeInput I).length + 1)^te)
     (hwidth : ∀ n, t.width n ≤ wf * (n+1)^ww)
-    (hwc : ∀ n, t.widthCost n ≤ wc * (n+1)^wd) :
-    HasseVertexCoverFPT.HasseCoverCountingFPT := by
+    (hwc : ∀ n, t.widthCost n ≤ wc * (n+1)^wd)
+include W' Acc T u hr hw ht t hwork hne hnd hAs hsub tc te wf ww wc wd htc hcost hwidth hwc
+
+/-- A term stage whose rounds cost at most `tc k (L+1)^te`, whose width is at most
+`wf (n+1)^ww` and whose width flow costs at most `wc (n+1)^wd` gives the headline: the
+consumer computes the count within `factor rc pf k (L+1)^(exponent e pd)` transitions,
+where `rc k = tc k + 8(wf+1) + 8`, `pf = wc + 5(wf+1) + 3`, `e = max te (ww+1)` and
+`pd = max wd ww`. -/
+theorem time_of_stage : BooleanTime (max 1 (exponent (max te (ww+1)) (max wd ww))) := by
   obtain ⟨c, e1, e2, e3, e4⟩ :=
     consumerOf hr hw ht t W' Acc T u hwork hne hnd hAs hsub
-  refine Ctrl.headline_of_consumer r Acc hr hw ht (fun y => hne Acc (by simp) y)
+  refine Ctrl.time_of_consumer r Acc hr hw ht (fun y => hne Acc (by simp) y)
     (hwork Acc (by simp)) c
     (fun k => tc k + (8*(wf+1) + 8)) (fun _ => wc + 5*(wf+1) + 3) (max te (ww+1)) (max wd ww)
     (HasseCounting.plus htc (Nat.Primrec.const (8*(wf+1) + 8)))
@@ -517,11 +520,14 @@ theorem headline_of_stage [Fintype K] (W' Acc T : Port K) (u : Arith.Wiring (Por
     rw [e2, e3, e4]
     exact preCost_bound t.toStageData I wc wd wf ww (hwc I.n) (hwidth I.n)
 
-/-- An interpolation stage with the same bounds gives the headline. Its term stage
-appends the factorial factor, which costs `(n + T + 1)` transitions per `(16w + 23 +
-mulCost w)`, so its rounds cost at most `(tc k + C (2k+1)^2) (L+1)^max te (2ww+1)` for
-`C = 4(2(wf+1)² + 23(wf+1) + 28)`. -/
-theorem headline_of_interp [Fintype K] (i : Interp (Port K) r Wd Out) (u : Arith.Wiring (Port K))
+theorem headline_of_stage : HasseCoverCountingFPT :=
+  (time_of_stage W' Acc T u hr hw ht t hwork hne hnd
+    hAs hsub tc te wf ww wc wd htc hcost hwidth hwc).original
+
+end
+
+section
+variable [Fintype K] (i : Interp (Port K) r Wd Out) (u : Arith.Wiring (Port K))
     (X W2 N N' One Cn T' T'' : Port K)
     (hnd' : (r .census :: X :: Wd :: W2 :: N :: N' :: One :: Cn :: Out :: T' :: T'' :: u.list).Nodup)
     (hsub' : ∀ A ∈ X :: W2 :: N :: N' :: One :: Cn :: T' :: T'' :: u.list, A ∈ i.scratch)
@@ -535,8 +541,15 @@ theorem headline_of_interp [Fintype K] (i : Interp (Port K) r Wd Out) (u : Arith
     (tc : ℕ → ℕ) (te wf ww wc wd : ℕ) (htc : Nat.Primrec tc)
     (hcost : ∀ I k, hasCoverAtMost I k → i.cost I ≤ tc k * ((encodeInput I).length + 1)^te)
     (hwidth : ∀ n, i.width n ≤ wf * (n+1)^ww)
-    (hwc : ∀ n, i.widthCost n ≤ wc * (n+1)^wd) :
-    HasseVertexCoverFPT.HasseCoverCountingFPT := by
+    (hwc : ∀ n, i.widthCost n ≤ wc * (n+1)^wd)
+include i u X W2 N N' One Cn T' T'' hnd' hsub' W' Acc T hr hw ht hwork hne hnd hAs hsub tc te wf ww wc wd htc hcost hwidth hwc
+
+/-- An interpolation stage with the same bounds gives the headline. Its term stage
+appends the factorial factor, which costs `(n + T + 1)` transitions per `(16w + 23 +
+mulCost w)`, so its rounds cost at most `(tc k + C (2k+1)^2) (L+1)^max te (2ww+1)` for
+`C = 4(2(wf+1)² + 23(wf+1) + 28)`. -/
+theorem time_of_interp : BooleanTime
+    (max 1 (exponent (max (max te (2*ww+1)) (ww+1)) (max wd ww))) := by
   obtain ⟨t, e1, e2, e3, e5, e6, e4⟩ := termOf i u X W2 N N' One Cn T' T'' hnd' hsub'
   have hcost' : ∀ I k, hasCoverAtMost I k →
       t.cost I ≤ (fun k => tc k + (4 * (2*(wf+1)*(wf+1) + 23*(wf+1) + 28)) * (2*k+1)^2) k *
@@ -544,7 +557,7 @@ theorem headline_of_interp [Fintype K] (i : Interp (Port K) r Wd Out) (u : Arith
     intro I k hk
     rw [e4]
     exact termCost_le i I hk tc te wf ww (hcost I k hk) (hwidth I.n)
-  refine headline_of_stage (K := K) W' Acc T u hr hw ht t (by rw [e5]; exact hwork)
+  refine time_of_stage (K := K) W' Acc T u hr hw ht t (by rw [e5]; exact hwork)
     (by rw [e5]; exact hne) hnd (by rw [e5]; exact hAs)
     (by rw [e5]; exact hsub) _ (max te (2*ww+1)) wf ww wc wd ?_ hcost' ?_ ?_
   · exact HasseCounting.plus htc
@@ -559,5 +572,11 @@ theorem headline_of_interp [Fintype K] (i : Interp (Port K) r Wd Out) (u : Arith
   · intro n
     rw [e3]
     exact hwc n
+
+theorem headline_of_interp : HasseCoverCountingFPT :=
+  (time_of_interp i u X W2 N N' One Cn T' T'' hnd' hsub' W' Acc T hr
+    hw ht hwork hne hnd hAs hsub tc te wf ww wc wd htc hcost hwidth hwc).original
+
+end
 
 end HasseCounting.Stack.Cons

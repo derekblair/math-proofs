@@ -1451,11 +1451,8 @@ theorem interpCost_bound {cost : Input → ℕ} (I : Input) {k pc pe : ℕ} (hk 
     (e := 3) (f := pe) (E := max 3 pe) hL (by omega) (by omega)
   exact (Nat.add_le_add h1 h).trans h2
 
-/-- A points stage whose rounds cost at most `pc k (L+1)^pe` for a primitive-recursive
-`pc` gives the headline. Its interpolation stage uses the bit length `interpWidth`, whose
-flow costs at most `2^4 (n+1)^2` transitions, and its rounds cost at most
-`(gridFactor k + pc k) (L+1)^max 3 pe`. -/
-theorem headline_of_points {r : Loop.Reg → Port K} {ρ : Layout.Reg → Port K} {Wd Out : Port K}
+section
+variable {r : Loop.Reg → Port K} {ρ : Layout.Reg → Port K} {Wd Out : Port K}
     [Fintype K] (p : PointStage (Port K) r ρ Wd Out interpWidth)
     (u : Arith.Wiring (Port K)) (X W2 N N' One Cn T' T'' : Port K)
     (hnd' : (r .census :: X :: Wd :: W2 :: N :: N' :: One :: Cn :: Out :: T' :: T'' :: u.list).Nodup)
@@ -1468,8 +1465,18 @@ theorem headline_of_points {r : Loop.Reg → Port K} {ρ : Layout.Reg → Port K
     (hAs : Acc ∉ Wd :: Out :: p.scratch)
     (hsub : ∀ A ∈ T :: u.list, A ∈ p.scratch)
     (pc : ℕ → ℕ) (pe : ℕ) (hpc : Nat.Primrec pc)
-    (hcost : ∀ I k, hasCoverAtMost I k → p.cost I ≤ pc k * ((encodeInput I).length + 1)^pe) :
-    HasseVertexCoverFPT.HasseCoverCountingFPT := by
+    (hcost : ∀ I k, hasCoverAtMost I k → p.cost I ≤ pc k * ((encodeInput I).length + 1)^pe)
+include p u X W2 N N' One Cn T' T'' hnd' hsub' W' Acc T hr hw ht hwork hne hnd hAs hsub pc pe hpc hcost
+
+/-- A points stage whose rounds cost at most `pc k (L+1)^pe` for a primitive-recursive
+`pc` gives the headline. Its interpolation stage uses the bit length `interpWidth`, whose
+flow costs at most `2^4 (n+1)^2` transitions, and its rounds cost at most
+`(gridFactor k + pc k) (L+1)^max 3 pe`. -/
+theorem time_of_points : BooleanTime (max 5 pe) := by
+  have deg : max 5 pe = max 1 (exponent (max (max (max 3 pe) (2*2+1)) (2+1)) (max 2 2)) := by
+    unfold exponent
+    omega
+  rw [deg]
   obtain ⟨i, e1, e2, e3, e4, e5, e6⟩ :=
     interpOf p hr (interpWidthFlow r ρ Wd) interpWidthCost (interpWidth_runs p)
       interpWidth_pos interpWidth_count
@@ -1478,7 +1485,7 @@ theorem headline_of_points {r : Loop.Reg → Port K} {ρ : Layout.Reg → Port K
     intro I k hk
     rw [e6]
     exact interpCost_bound I hk (hcost I k hk)
-  refine HasseCounting.Stack.Cons.headline_of_interp (K := K) i u X W2 N N' One Cn T' T'' hnd'
+  refine HasseCounting.Stack.Cons.time_of_interp (K := K) i u X W2 N N' One Cn T' T'' hnd'
     (fun A hA => e4 ▸ hsub' A hA)
     W' Acc T hr hw ht
     (by rw [e4]; exact hwork) (by rw [e4]; exact hne) hnd (by rw [e4]; exact hAs)
@@ -1490,6 +1497,12 @@ theorem headline_of_points {r : Loop.Reg → Port K} {ρ : Layout.Reg → Port K
   · intro n
     rw [e3]
     exact interpWidthCost_le n
+
+theorem headline_of_points : HasseCoverCountingFPT :=
+  (time_of_points p u X W2 N N' One Cn T' T'' hnd' hsub' W'
+    Acc T hr hw ht hwork hne hnd hAs hsub pc pe hpc hcost).original
+
+end
 
 end Headline
 

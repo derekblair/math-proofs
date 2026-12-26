@@ -280,6 +280,9 @@ open Lean
 #print axioms CoMoMRecursiveGeneric.interpolateRecursiveEvaluator
 #print axioms CoMoMRecursiveGeneric.interpolateIntegerPerturbedEvaluator
 #print axioms HasseVertexCoverFPT.FiniteAlphabetFPT.original
+#print axioms HasseVertexCoverFPT.BooleanTime
+#print axioms HasseVertexCoverFPT.BooleanTime.finite
+#print axioms HasseVertexCoverFPT.BooleanTime.original
 #print axioms HasseVertexCoverFPT.input_length
 #print axioms HasseCounting.Stack.compile_exact
 #print axioms HasseCounting.Stack.Trace.append
@@ -470,10 +473,13 @@ open Lean
 #print axioms HasseCounting.Stack.init_eq
 #print axioms HasseCounting.Stack.halt_eq
 #print axioms HasseCounting.Stack.protocol_time
+#print axioms HasseCounting.Stack.protocol_time_max
+#print axioms HasseCounting.Stack.boolean_of_body
 #print axioms HasseCounting.Stack.machine_of_body
 #print axioms HasseCounting.Stack.indexed_read
 #print axioms HasseCounting.Stack.read_comparison
 #print axioms HasseCounting.Stack.computes_realizes
+#print axioms HasseCounting.Stack.time_of_computes
 #print axioms HasseCounting.Stack.headline_of_computes
 #print axioms HasseCounting.Stack.bit_and
 #print axioms HasseCounting.Stack.digit_spec
@@ -1208,6 +1214,7 @@ open Lean
 #print axioms HasseCounting.Stack.Ctrl.factor_primitive
 #print axioms HasseCounting.Stack.Ctrl.parts_le
 #print axioms HasseCounting.Stack.Ctrl.cost_bound
+#print axioms HasseCounting.Stack.Ctrl.time_of_consumer
 #print axioms HasseCounting.Stack.Ctrl.headline_of_consumer
 #print axioms HasseCounting.Stack.Cons.interpNat_eq
 #print axioms HasseCounting.Stack.Cons.fixedNat_interpNat
@@ -1249,7 +1256,9 @@ open Lean
 #print axioms HasseCounting.Stack.Cons.pre_bound
 #print axioms HasseCounting.Stack.Cons.roundCost_bound
 #print axioms HasseCounting.Stack.Cons.preCost_bound
+#print axioms HasseCounting.Stack.Cons.time_of_stage
 #print axioms HasseCounting.Stack.Cons.headline_of_stage
+#print axioms HasseCounting.Stack.Cons.time_of_interp
 #print axioms HasseCounting.Stack.Cons.headline_of_interp
 #print axioms HasseCounting.Stack.Points.expl_pos
 #print axioms HasseCounting.Stack.Points.le_two_mul
@@ -1365,6 +1374,7 @@ open Lean
 #print axioms HasseCounting.Stack.Points.gridOfCost_bound
 #print axioms HasseCounting.Stack.Points.two_pow_le
 #print axioms HasseCounting.Stack.Points.interpCost_bound
+#print axioms HasseCounting.Stack.Points.time_of_points
 #print axioms HasseCounting.Stack.Points.headline_of_points
 #print axioms HasseCounting.Stack.Lagrange.mem_others
 #print axioms HasseCounting.Stack.Lagrange.others_succ

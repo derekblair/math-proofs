@@ -63,9 +63,14 @@ theorem computes_realizes {f : ℕ → ℕ} {d : ℕ} (h : Computes entry p f d)
   · rw [hw,List.length_append,List.length_replicate] at b
     omega
 
+theorem time_of_computes [Fintype K] [Fintype L]
+    {f : ℕ → ℕ} {d : ℕ} (hf : Nat.Primrec f) (h : Computes entry p f d) :
+    BooleanTime (max 1 d) :=
+  boolean_of_body entry p hf (computes_realizes entry p h)
+
 theorem headline_of_computes [Fintype K] [Fintype L]
     {f : ℕ → ℕ} {d : ℕ} (hf : Nat.Primrec f) (h : Computes entry p f d) :
     HasseCoverCountingFPT :=
-  (machine_of_body entry p hf (computes_realizes entry p h)).original
+  (time_of_computes entry p hf h).original
 
 end HasseCounting.Stack

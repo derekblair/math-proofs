@@ -727,7 +727,7 @@ end Controller
 /-! ### The headline -/
 
 section Headline
-variable {K : Type} [DecidableEq K] {r : Reg → Port K} {Acc : Port K}
+variable {K : Type} [DecidableEq K]
 
 /-- The exponent of the uniform bound for a consumer whose rounds cost at most
 `rc k (L+1)^e` and whose other parts and width cost at most `pf k (L+1)^pd`. -/
@@ -847,23 +847,33 @@ theorem cost_bound (r : Reg → Port K) (Acc : Port K) (c : Consumer K r Acc)
       unfold factor
       rfl
 
-/-- A consumer of the order stage with costs of the stated shape yields the
-headline: a single machine returns the count within
-`factor rc pf k (L+1)^(exponent e pd)` transitions. -/
-theorem headline_of_consumer [Fintype K] (r : Reg → Port K) (Acc : Port K)
+section
+variable [Fintype K] (r : Reg → Port K) (Acc : Port K)
     (hr : Function.Injective r)
     (hw : r .width = .size) (ht : r .table = .source) (hA : ∀ x, r x ≠ Acc)
     (hAcc : ∃ a, Acc = .work a) (c : Consumer K r Acc) (rc pf : ℕ → ℕ) (e pd : ℕ)
     (hrc : Nat.Primrec rc) (hpf : Nat.Primrec pf)
     (hround : ∀ I k, hasCoverAtMost I k → c.roundCost I ≤ rc k * ((encodeInput I).length + 1)^e)
     (hpre : ∀ I k, hasCoverAtMost I k →
-      c.preCost I + c.postCost I + c.width I.n ≤ pf k * ((encodeInput I).length + 1)^pd) :
-    HasseVertexCoverFPT.HasseCoverCountingFPT := by
+      c.preCost I + c.postCost I + c.width I.n ≤ pf k * ((encodeInput I).length + 1)^pd)
+include r Acc hr hw ht hA hAcc c rc pf e pd hrc hpf hround hpre
+
+/-- A consumer of the order stage with costs of the stated shape yields the
+headline. A single machine returns the count within
+`factor rc pf k (L+1)^(exponent e pd)` body transitions. The protocol
+adds two to the multiplier. -/
+theorem time_of_consumer : BooleanTime (max 1 (exponent e pd)) := by
   have hf := factor_primitive rc pf hrc hpf
   have hc := computes_of_consumer r Acc hr hw ht hA hAcc c (factor rc pf) (exponent e pd)
     (fun I k hk => cost_bound r Acc c rc pf e pd I hk (hround I k hk) (hpre I k hk))
   obtain ⟨entry, hc⟩ := hc
-  exact headline_of_computes (entry := entry) (p := (body r Acc c).body) hf hc
+  exact time_of_computes (entry := entry) (p := (body r Acc c).body) hf hc
+
+theorem headline_of_consumer : HasseCoverCountingFPT :=
+  (time_of_consumer r Acc hr hw ht hA hAcc c
+    rc pf e pd hrc hpf hround hpre).original
+
+end
 
 end Headline
 
