@@ -142,6 +142,7 @@ import MathProofs.DyadicRank.PrimeLoop
 import MathProofs.DyadicRank.PrimeController
 import MathProofs.DyadicRank.PrimeRegisters
 import MathProofs.DyadicRank.PrimeResume
+import MathProofs.DyadicRank.PrimeWidths
 import MathProofs.DyadicRank.PrimeImage
 import MathProofs.DyadicRank.WorkspaceInit
 import MathProofs.DyadicRank.ProjectionReuse
