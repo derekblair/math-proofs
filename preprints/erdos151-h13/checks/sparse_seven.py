@@ -1,5 +1,5 @@
 """Cross-check the seven-blank walk counts and eight-blank private groups."""
-from itertools import combinations_with_replacement, product
+from itertools import combinations, combinations_with_replacement, product
 from math import comb
 from pathlib import Path
 import sys
@@ -75,6 +75,32 @@ def walks():
     print('adjusted ordered weight by triple count', bounds, 'by degree multisets', independent)
 
 
+def seven_graphs():
+    # Inspect all labeled seven-vertex graphs with at most seven edges.
+    edges = list(combinations(range(7), 2))
+    fours = [sum(1 << i for i in group) for group in combinations(range(7), 4)]
+    total = 0
+    counts = [0]*8
+    for size in range(8):
+        for graph in combinations(edges, size):
+            total += 1
+            rows = [0]*7
+            for i, j in graph:
+                rows[i] |= 1 << j
+                rows[j] |= 1 << i
+            if any(rows[i] & rows[j] for i, j in graph):
+                continue
+            if any(all(not (mask & m) for i, m in enumerate(rows) if mask >> i & 1)
+                   for mask in fours):
+                continue
+            counts[size] += 1
+            assert sum(m.bit_count() >= 3 for m in rows) <= 1
+    assert total == sum(comb(21, k) for k in range(8))
+    assert not any(counts[:6]) and all(counts[6:])
+    assert 12+7+2*10+3*6 > 56
+    print('seven-vertex graphs', total, 'passing both caps by edge count', counts)
+
+
 def contacts():
     # Enumerate every neighborhood of each of g independent private
     # vertices in the ten-edge graph. Repeated neighborhoods are legal.
@@ -110,15 +136,18 @@ def remaining():
                margin(e, t, p, s) >= 0 and margin(e, t, p, s)+4*t-t*t >= 0 and
                nine(e, t, p, s) and not (t == 8 and s == 39)]
         seven = [p for t, p, s in old if t == 7 and s == 39]
+        twenty = [(p, s) for t, p, s in old if t == 7 and p > 19 and s > 39]
         eight = [(p, s) for t, p, s in old if t == 8 and p > 16]
         assert sorted(seven) == list(range(15, 21 if e < 130 else 19))
+        assert sorted(twenty) == list(product((20,), range(40, 300-2*e)))
         assert sorted(eight) == list(product((17, 18), range(40, 299-2*e)))
-        new = [(t, p, s) for t, p, s in old if (t < 7 or s >= 40) and (t != 8 or p <= 16)]
-        assert len(new)+len(seven)+len(eight) == len(old)
-        rows.append((e, len(old), len(seven), len(eight), len(new)))
-    assert [r[-1] for r in rows] == [578, 488, 362, 224, 105]
-    assert sum(r[1]-r[-1] for r in rows) == 60
-    print('edges, prior triples, removed at seven, removed at eight, remaining', rows)
+        new = [(t, p, s) for t, p, s in old if (t < 7 or s >= 40) and
+               (t != 7 or p <= 19) and (t != 8 or p <= 16)]
+        assert len(new)+len(seven)+len(twenty)+len(eight) == len(old)
+        rows.append((e, len(old), len(seven), len(twenty), len(eight), len(new)))
+    assert [r[-1] for r in rows] == [570, 482, 358, 222, 105]
+    assert sum(r[1]-r[-1] for r in rows) == 80
+    print('edges, prior triples, walks, seven private, eight private, remaining', rows)
 
 
 if __name__ == '__main__':
@@ -126,5 +155,6 @@ if __name__ == '__main__':
         raise SystemExit('checks require assertions')
     charge()
     walks()
+    seven_graphs()
     contacts()
     remaining()

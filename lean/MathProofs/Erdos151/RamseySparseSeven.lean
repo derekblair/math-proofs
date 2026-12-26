@@ -1,5 +1,6 @@
 import MathProofs.Erdos151.RamseyEightPrivate
 import MathProofs.Erdos151.RamseySevenCharge
+import MathProofs.Erdos151.RamseySevenCost
 import MathProofs.Erdos151.RamseySparseEight
 
 /-! At least seven blanks force forty incidences. The argument concerns
@@ -40,13 +41,17 @@ theorem long40_of_many (long : ∀ a, 6 ≤ (row L a).card)
   · exact long40_of_seven long ok seven
   exact long40_of_eight long ok (by omega)
 
-def SparseAfterSeven : Prop :=
-  SparseWith fun t p s => (7 ≤ t → 40 ≤ s) ∧ (t = 8 → p ≤ 16)
+def sevenPass (t p s : ℕ) : Prop :=
+  (7 ≤ t → 40 ≤ s) ∧ (t = 7 → p ≤ 19) ∧ (t = 8 → p ≤ 16)
+
+def SparseAfterSeven : Prop := SparseWith sevenPass
 
 theorem SparseAfterSeven.reduce (test : SparseAfterSeven) : DeepSparse :=
-  SparseWith.reduce (keep := fun t p s => (7 ≤ t → 40 ≤ s) ∧ (t = 8 → p ≤ 16)) test
-    (fun {X L} long ok => ⟨long40_of_many long ok,
-      (of_layer (residual_of_layer ok) ok).eight_private (covers_blanks ok)⟩)
+  SparseWith.reduce (keep := sevenPass) test (by
+    intro X L long ok
+    have h := of_layer (residual_of_layer ok) ok
+    have c := covers_blanks ok
+    exact ⟨long40_of_many long ok,h.seven_private c,h.eight_private c⟩)
 
 end MarkSums
 open MarkSums
