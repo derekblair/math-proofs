@@ -95,7 +95,7 @@ For rational rows $D_i$ and positive integer multiplicities $m_i$, set
 $$G(m,N)=[z^N]\prod_i(1-D_i\cdot z)^{-m_i}.$$
 A population with a negative coordinate has coefficient zero. Start with
 all multiplicities one. The following two recurrences are the convolution
-and population equations of the class-oriented method of moments.
+and population equations of G. Casale's class-oriented method of moments.
 Multiplying by $1-D_i\cdot z$ and differentiating in $z_r$ give
 $$G(m+e_i,N)=G(m,N)+\sum_r D_{ir}G(m+e_i,N-e_r),\eqno{\rm (C)}$$
 $$N_r G(m,N)=\sum_i m_iD_{ir}G(m+e_i,N-e_r).\eqno{\rm (P)}$$
@@ -218,21 +218,22 @@ is at most $M+R+1$. A coefficient of total degree $b\le n$ counts weighted
 words split between these replicated factors. Ignoring the specified
 letter counts bounds it by
 $$\bin{b+M+R}{b}\,[R(1+(n+1+A)M^R)]^b.$$
-Its binary length is at most $C(k)(n+1)^2$. The same bound applies to
-right sides. The matrix order is parameter bounded, so determinant
-expansion and Cramer's rule preserve this bit bound. Store each resulting
-coefficient as an integer by exact division. Interpolation products
-use at most the grid size in factors per term. Even multiplying all term
-denominators together gives polynomial bit length with absolute exponent.
-So do the final factorials and sums. Schoolbook integer arithmetic and
-sequential scans of the polynomial-length records give the claimed
-fixed-parameter time bound.
+The coefficient and right sides thus use at most $C(k)(n+1)^2$ bits.
+The matrix order is at most $C(k)$, so determinant expansion preserves
+this estimate. Use exact division for each Cramer
+quotient. Put $x=n+1$. Each interpolation weight is a product of at
+most $C(k)x$ ratios of integers of at most $C(k)x$ bits. Multiplying
+all denominators still gives an unreduced sum of at most $C(k)x^3$ bits.
+Factorials and the final sum fit this bound. Schoolbook arithmetic and
+sequential record scans therefore suffice for fixed-parameter bit time.
 
 \boxnote{{\bf Formal scope.} Lean checks the count and algebraic bounds.
-The stack proofs and a separate check using (C) await verification.
-Put $x=n+1$ and $L=n^2+n+1$ input bits. The proposed transition bounds
-are $285xL^2$ for $h=0$, $(51+238(2k)^{2k})L^3$ for $h=n>0$ and
-$C(k)x^8$ through halt in general. The last bound is quartic in bits
-since $8(L+1)-7x^2=(n-3)^2$.
-The recurrence follows G. Casale's class-oriented method of moments.}
+The full stack proof awaits verification. For $L=n^2+n+1$ input bits,
+the proposed transition bounds through halt are $285xL^2$ for $h=0$,
+$(51+238(2k)^{2k})L^3$ for $h=n>0$ and $C(k)x^8$ in general.
+Since $8(L+1)-7x^2=(n-3)^2$, the last bound is quartic in $L+1$.
+For $0<h<n$, reconstruction uses $a\ge x$ samples of width $W\ge8x^3$.
+Each sample needs $a-1$ pair multiplications for its weight and one
+for its term. At $4W^2$ steps or more per multiplication this stage
+alone costs at least $4a^2W^2\ge256L^4$ in this implementation.}
 \end{document}

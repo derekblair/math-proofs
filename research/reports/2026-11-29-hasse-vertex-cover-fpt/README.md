@@ -459,7 +459,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 36 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 37 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -515,12 +515,47 @@ $8(L+1)-7(n+1)^2=(n-3)^2$. The [replay cutoff](HasseReplayCutoff.lean)
 proposes a single halt time for each program on each encoded input,
 independent of the cover bound and the fuel used to observe it.
 
-The [Lean driver](../../../lean/HasseCoverChecks.lean) requests nine full
-runs on shortcut branches, two grid prefixes, ten convolution comparisons
-and a proper-core run with a shortened grid and width. Fresh verification
-and an unmodified proper-core stack run remain open. See the
-[verification record](../../../VERIFY-187.md#tranche-36-interpolation-and-input-length)
-for the size audit, examples and bakkie procedure.
+### What the controller checks establish
+
+A [compiled location](HasseFlowSite.lean) supplies a label reader and
+the continuation for an embedded flow. In both [production programs](HasseInterpolationSite.lean)
+it identifies the first test of the grid builder. The [segment checker](HasseSegmentReplay.lean)
+runs the ordinary code from the encoded input. For each proposed call
+it checks the entry label, tuple validity and every stack, including
+the census and the current accumulator. A [natural-number recurrence](HasseSparseReplay.lean)
+skips forbidden slot letters and computes the constant coefficient.
+The checker changes only the output stack and resumes at the compiled
+continuation. The final segment must halt on its last transition with
+every other stack empty.
+
+The proposed [comparison](HasseSegmentClock.lean) uses one duration
+for each shared interpolation call. If both checks succeed with $q$
+calls, the first accepting budgets are $t$ and $t+q(3h+5)$ for the
+original and adaptive controllers. [Reflection of compiled steps](HasseMachineCutoff.lean)
+transfers the cutoffs to Mathlib's TM2 interface. This is conditional
+on successful checks. No interpolation duration is measured by the
+checker.
+
+For $a$ retained nodes, the [exact reconstruction clock](HasseLagrange.lean)
+counts the record reads at their actual indices, the diagonal drops,
+the sign passes in the division and the cleanup. There are $a(a-1)$
+weight multiplications and $a$ more pair multiplications for the terms.
+At width $W=8(\mathrm{scale}(h)(n+1))^3$ each takes at least $4W^2$
+transitions. Since $a\ge n+1$ and $L\le(n+1)^2$, the proposed
+[lower bound](HasseInputClock.lean) for each full call is
+$256\,\mathrm{scale}(h)^6 L^4$. It applies to this implementation.
+The [cost audit](check-time-bounds.py) follows the seven local factors
+to the controller before converting label count to input bits.
+
+The [Python model](check_segments.py) also tests two disjoint chains of
+lengths three and two, and three and three. Each has six calls and a
+predicted dispatch difference of 102 transitions. The [clock calculation](check_lagrange.py)
+matches the two earlier small Lagrange timings. The [Lean driver](../../../lean/HasseCoverChecks.lean)
+requests six paired schedules, nine invalid witnesses and inspection
+of the emitted records in a shortened proper-core run. These tests
+await bakkie. The coordinator's tranche 36 receipt covers 40 modules.
+See the [verification record](../../../VERIFY-187.md#tranche-37-replay-and-transition-counts)
+for the pending 311-module audit and the limits of each model.
 
 ## Near-optimal jump score histograms
 
