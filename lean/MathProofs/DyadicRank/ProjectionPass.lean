@@ -134,6 +134,28 @@ theorem written_pass {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
   exact ⟨eb.size,rb _ (Shared.Ram.Change.refl _ _ _),cb,
     (congrArg (· + steps (layout d o.vertices u.2.1).1*Shared.checkedRate n) cb).trans_le hp⟩
 
+theorem control_directory {o : Order (Fin n)} {v : Image n}
+    (e : Ready o N v) (α : ℕ) :
+    let d := depth o
+    let u := writeTape α (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
+    let p := (layout d o.vertices u.2.1).1
+    BufferStack.control (Shared.pointer n) (BufferStack.peak p) p =
+      some (0,BufferStack.controlCost (Shared.pointer n) p) ∧
+      ∀ m ∈ BufferStack.code p, BufferStack.payload m < 2^Shared.pointer n := by
+  let d := depth o
+  let f := snapshot v.mem d o.vertices v.root
+  let u := writeTape α (tapeWidth n d) d o.vertices f
+  let p := (layout d o.vertices u.2.1).1
+  have hp : BufferStack.peak p ≤ Shared.capacity n n := by
+    have he := (writeTape_spec α f (snapshot_fits o v e)).2.2.1
+    dsimp only [p,u]
+    rw [he]
+    exact (layout_spec (tapeWidth n d) 0 e.tree (host_bound N _ _)).1
+  have hw : Shared.capacity n n < 2^Shared.pointer n :=
+    Nat.le_pow_clog (by decide) (Shared.capacity n n + 1)
+  exact ⟨BufferStack.control_spec (hp.trans_lt hw) p le_rfl,fun m h =>
+    (BufferStack.payload_le p m h).trans_lt (hp.trans_lt hw)⟩
+
 /-- At a screened prime the exact stack checks and the returned
 product charge together fit the direct opening, including setup. -/
 theorem checked_pass {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
@@ -157,18 +179,11 @@ theorem checked_pass {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
   let f := snapshot v.mem d o.vertices v.root
   let u := writeTape α L d o.vertices f
   let z := (layout d o.vertices u.2.1).1
-  have hp : BufferStack.peak z ≤ Shared.capacity n n := by
-    have he := (writeTape_spec α f (snapshot_fits o v e)).2.2.1
-    dsimp only [z,u]
-    rw [he]
-    exact (layout_spec L 0 e.tree (host_bound N _ _)).1
-  have hw : Shared.capacity n n < 2^Shared.pointer n :=
-    Nat.le_pow_clog (by decide) (Shared.capacity n n + 1)
   obtain ⟨_,hc,_,ht⟩ := written_pass e hr B q w α a ha
   have hu := (openWritten_spec e hb w α hr hg).2.2
   have hcost : BufferStack.controlCost (Shared.pointer n) z ≤ steps z*Shared.checkedRate n+2 :=
     BufferStack.control_le _ z (layout_visits u.2.1)
-  refine ⟨hc,BufferStack.control_spec (hp.trans_lt hw) z le_rfl,?_⟩
+  refine ⟨hc,(control_directory e α).1,?_⟩
   refine le_trans ?_ hu
   rw [add_assoc _ _ 2]
   apply Nat.add_le_add_left

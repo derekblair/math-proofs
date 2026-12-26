@@ -7,11 +7,6 @@ noncomputable section
 namespace DyadicRank.Shared.Ram
 open Matrix SevenProduct
 
-theorem Line.Sound.agree {I : Type} {d : ℕ} {p : Line I d} {f k : I → Sq ℕ d × ℕ}
-    (hp : p.Sound f) (he : ∀ i, f i = k i) : p.Sound k := by
-  rw [← funext he]
-  exact hp
-
 namespace Pivot
 
 abbrev Quad (m : ℕ) := Block ℕ (2^m)

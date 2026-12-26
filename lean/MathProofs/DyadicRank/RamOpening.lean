@@ -6,7 +6,7 @@ reference projection is evaluated to obtain a cost. -/
 noncomputable section
 namespace DyadicRank.Cache.Slots.Deferred.Direct
 open Arena Route Sparse Hier Finset
-open BufferStack (steps peak control controlCost)
+open BufferStack (steps peak controlCost)
 
 variable {n L d : ℕ} {xs vs : List (Fin n)}
 
@@ -36,8 +36,8 @@ theorem tape_split (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ) (v 
         otherWork B w α d vs g := by
   induction d generalizing vs p with
   | zero =>
-    simp [openTape,wordProbe_spec,pass,skipWork,layout,steps,BufferStack.code,
-      otherWork,binaryFee]
+    simp only [openTape,wordProbe_spec,sum_const,Nat.nsmul_eq_mul,pass,skipWork,layout,
+      steps,BufferStack.code,List.length_nil,otherWork,binaryFee,zero_mul,zero_add]
   | succ d ih =>
     simp only [openTape,ih,slice_split E,pass,Work.join,layout,BufferStack.steps_seq,
       add_mul,otherWork]
@@ -86,7 +86,7 @@ def ramOpen (B q w α : ℕ) (v : Image n) (mem : Array (CellWord n))
     (g : Guide L d vs) : Option (Store (Fin n) (ZMod q) d × ℕ) :=
   let plan := (layout d vs g).1
   let cap := peak plan
-  match control (Shared.pointer n) cap plan with
+  match BufferStack.control (Shared.pointer n) cap plan with
   | none => none
   | some c =>
     let size := mem.size+cap
@@ -95,27 +95,6 @@ def ramOpen (B q w α : ℕ) (v : Image n) (mem : Array (CellWord n))
     let t := storedTree q v u.1 d vs v.root g
     let fee := MomentGrid.setup (side n) B + (u.2+c.2+otherWork B w α d vs g)
     some (t,fee+size*transfer α B)
-
-theorem control_directory {o : Order (Fin n)} {N : Input n} {v : Image n}
-    (e : Ready o N v) (α : ℕ) :
-    let d := depth o
-    let u := writeTape α (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
-    let p := (layout d o.vertices u.2.1).1
-    control (Shared.pointer n) (peak p) p = some (0,controlCost (Shared.pointer n) p) ∧
-      ∀ m ∈ BufferStack.code p, BufferStack.payload m < 2^Shared.pointer n := by
-  let d := depth o
-  let f := snapshot v.mem d o.vertices v.root
-  let u := writeTape α (tapeWidth n d) d o.vertices f
-  let p := (layout d o.vertices u.2.1).1
-  have hp : peak p ≤ Shared.capacity n n := by
-    have he := (writeTape_spec α f (snapshot_fits o v e)).2.2.1
-    dsimp only [p,u]
-    rw [he]
-    exact (layout_spec (tapeWidth n d) 0 e.tree (host_bound N _ _)).1
-  have hw : Shared.capacity n n < 2^Shared.pointer n :=
-    Nat.le_pow_clog (by decide) (Shared.capacity n n + 1)
-  exact ⟨BufferStack.control_spec (hp.trans_lt hw) p le_rfl,fun m h =>
-    (BufferStack.payload_le p m h).trans_lt (hp.trans_lt hw)⟩
 
 theorem pass_total (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ)
     (v : Image n) (mem : Array (CellWord n)) (g : Guide L d vs) (a : Shared.Ram.Mem)

@@ -27,6 +27,11 @@ def Sound (p : Line I d) (f : I → Sq ℕ d × ℕ) : Prop :=
     let b := p.run A z w a
     Change z (w+peak p.plan) a b.1 ∧ (load d (z+p.offset) b.1,b.2) = f (A a)
 
+theorem Sound.agree {p : Line I d} {f k : I → Sq ℕ d × ℕ}
+    (hp : p.Sound f) (he : ∀ i, f i = k i) : p.Sound k := by
+  rw [← funext he]
+  exact hp
+
 def pre (p : Line I d) (g : J → I) : Line J d :=
   ⟨p.offset,p.plan,fun A => p.run (fun a => g (A a))⟩
 
@@ -110,7 +115,10 @@ theorem call_sound {plan : Plan} {K : (Mem → I) → ℕ → ℕ → Mem → Me
     (call (d := d) plan K).Sound f := by
   intro A z w a ha hw hs
   have ho : z+d^2 ≤ w := by simpa only [call,words,zero_add] using hw
-  obtain ⟨e,r⟩ := hk A z w a (fun t => ha (t.widen (by omega) le_rfl)) ho hs
+  have hw' : Stable w A := by
+    intro b c h t
+    exact ha (t.widen ((Nat.le_add_right _ _).trans ho) le_rfl)
+  obtain ⟨e,r⟩ := hk A z w a hw' ho hs
   exact ⟨e.changes le_rfl ho le_rfl (Nat.le_add_right _ _),Prod.ext e.2 r⟩
 
 def product (K : Driver) (X Y : I → Sq ℕ d) : Line I d :=
