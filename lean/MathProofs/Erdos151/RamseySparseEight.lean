@@ -57,8 +57,8 @@ theorem long40_of_eight (long : ∀ a, 6 ≤ (row L a).card)
   have := nine_positive h c t s
   omega
 
-/-- Restrict the sparse test by a necessary condition on blanks and incidences. -/
-def SparseWith (keep : ℕ → ℕ → Prop) : Prop :=
+/-- Restrict the sparse test by a condition on blanks, singletons and incidences. -/
+def SparseWith (keep : ℕ → ℕ → ℕ → Prop) : Prop :=
   ∀ X : Point → Finset Point, ResidualGraph 126 130 X → ¬ Contains34 X →
     ∀ L : Point → Label, PartnerInventory L (∑ i, (X i).card) →
     Pass (∑ x, (X x).card) (blank L).card (once L).card (∑ x, (L x).card) →
@@ -66,14 +66,14 @@ def SparseWith (keep : ℕ → ℕ → Prop) : Prop :=
     39 ≤ (∑ x, (L x).card) →
     ((∑ x, (L x).card) ≤ 39 →
       NinePass (∑ x, (X x).card) (blank L).card (once L).card (∑ x, (L x).card)) →
-    keep (blank L).card (∑ x, (L x).card) →
+    keep (blank L).card (once L).card (∑ x, (L x).card) →
     layerTest 9 6 30 118 134 X L false = false
 
 set_option synthInstance.maxSize 2048 in
-theorem SparseWith.reduce {keep : ℕ → ℕ → Prop} (test : SparseWith keep)
+theorem SparseWith.reduce {keep : ℕ → ℕ → ℕ → Prop} (test : SparseWith keep)
     (necessary : ∀ {X : Point → Finset Point} {L : Point → Label},
       (∀ a, 6 ≤ (row L a).card) → layerTest 9 6 30 118 134 X L false = true →
-      keep (blank L).card (∑ x, (L x).card)) : DeepSparse := by
+      keep (blank L).card (once L).card (∑ x, (L x).card)) : DeepSparse := by
   intro X r out L inv pass contacts floor nine
   cases ok : layerTest 9 6 30 118 134 X L false with
   | false => rfl
@@ -82,10 +82,10 @@ theorem SparseWith.reduce {keep : ℕ → ℕ → Prop} (test : SparseWith keep)
     exact ok.symm.trans (test X r out L inv pass contacts floor nine (necessary long ok))
 
 /-- At 126–130 edges the 39-incidence test only remains below eight blanks. -/
-def SparseAfterEight : Prop := SparseWith fun t s => t = 8 → 40 ≤ s
+def SparseAfterEight : Prop := SparseWith fun t _ s => t = 8 → 40 ≤ s
 
 theorem SparseAfterEight.reduce (test : SparseAfterEight) : DeepSparse :=
-  SparseWith.reduce (keep := fun t s => t = 8 → 40 ≤ s) test
+  SparseWith.reduce (keep := fun t _ s => t = 8 → 40 ≤ s) test
     (fun {X L} long ok => long40_of_eight long ok)
 
 end MarkSums

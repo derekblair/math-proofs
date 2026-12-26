@@ -71,10 +71,10 @@ theorem Frozen.Rows.three_contacts (h : Rows A L) (three : (group L a).card = 3)
 def Frozen.offRow (L : Fin 34 → Finset (Fin 6)) (a : Fin 6) :=
   (twice L).filter fun x => a ∉ L x
 
-theorem Frozen.Rows.row_budget (h : Rows A L) (a : Fin 6) :
-    mass A (blank L) + links A (blank L) (row L a) +
-      (∑ b ∈ univ.erase a, links A (blank L) (group L b)) +
-      links A (offRow L a) (blank L) ≤ (blank L).card * 8 := by
+theorem Frozen.Rows.row_budget_on (h : Rows A L) (a : Fin 6) (D : Finset (Fin 34)) :
+    links A D (blank L) + links A D (row L a) +
+      (∑ b ∈ univ.erase a, links A D (group L b)) +
+      links A (offRow L a) D ≤ D.card * 8 := by
   have d : Disjoint (blank L) (row L a) := by
     apply disjoint_left.mpr
     intro x u v
@@ -103,16 +103,22 @@ theorem Frozen.Rows.row_budget (h : Rows A L) (a : Fin 6) :
     obtain ⟨b,_,t⟩ := mem_biUnion.mp m
     rw [(mem_filter.mp t).2,card_singleton] at n
     omega
-  have y := links_mono (G := A) (U := blank L)
+  have y := links_mono (G := A) (U := D)
     (subset_univ (blank L ∪ row L a ∪ (univ.erase a).biUnion (group L) ∪ offRow L a))
   have part : (↑(univ.erase a) : Set (Fin 6)).PairwiseDisjoint (group L) :=
     fun _ _ _ _ ne => groups_disjoint ne
-  rw [links_add dis,links_add p,links_add d,links_self,links_groups part,links_flip A (row L a),
-    links_flip A univ] at y
-  have q := sum_le_sum (s := blank L) fun x _ => h.thin.deg (mem_univ x)
+  rw [links_add dis,links_add p,links_add d,links_flip A (blank L) D,links_groups part,links_flip A (row L a),
+    links_flip A univ D] at y
+  have q := sum_le_sum (s := D) fun x _ => h.thin.deg (mem_univ x)
   rw [sum_const,smul_eq_mul] at q
-  simp_rw [links_flip A (blank L) (group L _)]
+  simp_rw [links_flip A D (group L _)]
   exact y.trans q
+
+theorem Frozen.Rows.row_budget (h : Rows A L) (a : Fin 6) :
+    mass A (blank L) + links A (blank L) (row L a) +
+      (∑ b ∈ univ.erase a, links A (blank L) (group L b)) +
+      links A (offRow L a) (blank L) ≤ (blank L).card * 8 := by
+  exact h.row_budget_on a (blank L)
 
 theorem Frozen.Rows.reserved_off (h : Rows A L) (c : CoversBlanks A L) (a : Fin 6) :
     mass A (blank L) + (blank L).card +

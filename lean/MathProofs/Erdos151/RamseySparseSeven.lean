@@ -1,3 +1,4 @@
+import MathProofs.Erdos151.RamseyEightPrivate
 import MathProofs.Erdos151.RamseySevenCharge
 import MathProofs.Erdos151.RamseySparseEight
 
@@ -39,11 +40,13 @@ theorem long40_of_many (long : ∀ a, 6 ≤ (row L a).card)
   · exact long40_of_seven long ok seven
   exact long40_of_eight long ok (by omega)
 
-def SparseAfterSeven : Prop := SparseWith fun t s => 7 ≤ t → 40 ≤ s
+def SparseAfterSeven : Prop :=
+  SparseWith fun t p s => (7 ≤ t → 40 ≤ s) ∧ (t = 8 → p ≤ 16)
 
 theorem SparseAfterSeven.reduce (test : SparseAfterSeven) : DeepSparse :=
-  SparseWith.reduce (keep := fun t s => 7 ≤ t → 40 ≤ s) test
-    (fun {X L} long ok => long40_of_many long ok)
+  SparseWith.reduce (keep := fun t p s => (7 ≤ t → 40 ≤ s) ∧ (t = 8 → p ≤ 16)) test
+    (fun {X L} long ok => ⟨long40_of_many long ok,
+      (of_layer (residual_of_layer ok) ok).eight_private (covers_blanks ok)⟩)
 
 end MarkSums
 open MarkSums
