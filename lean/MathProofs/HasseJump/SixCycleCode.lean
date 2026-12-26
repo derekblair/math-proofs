@@ -96,10 +96,11 @@ theorem number_bijective : Function.Bijective x.number := by
   refine ⟨?_,by rw [order_size,x.arc_count,Fintype.card_fin,Fintype.card_fin]; omega⟩
   rintro ⟨i,b⟩ ⟨j,c⟩ h
   have eq : 2 * x.slot i + b.toNat = 2 * x.slot j + c.toNat := congrArg Fin.val h
-  cases b <;> cases c <;> simp only [Bool.toNat_false,Bool.toNat_true] at eq <;>
-    first | exact Prod.ext (x.slot_injective (by omega)) rfl | omega
-
-noncomputable def numbering := Equiv.ofBijective x.number x.number_bijective
+  have hb := Bool.toNat_le b
+  have hc := Bool.toNat_le c
+  have same : x.slot i = x.slot j := by omega
+  have bit : b.toNat = c.toNat := by omega
+  exact Prod.ext (x.slot_injective same) (by cases c <;> simpa using bit)
 
 end Instance
 
@@ -130,6 +131,9 @@ variable (x : Instance)
 /-- Use the typed length so that the vertex numbering applies directly. -/
 def target := square x.raw x.edges.length
 
+noncomputable def numbering : Vertex x.graph ≃ Fin x.target.N :=
+  Equiv.ofBijective x.number x.number_bijective
+
 theorem target_eq : x.target = matrix x.raw :=
   congrArg (square x.raw) (by simp [raw])
 
@@ -142,8 +146,8 @@ private theorem through_iff (i j : Index x.graph) (e : ↥x.graph.arcs) :
   have get : x.raw.2.getD (x.position e) (0,0) = (e.val.1.val,e.val.2.val) := by
     unfold raw
     rw [getD_map _ _ (x.position_lt e)]
-    unfold position
-    rw [List.getElem_idxOf]
+    have pos : x.edges.idxOf e.val < x.edges.length := x.position_lt e
+    exact congrArg (fun f : Fin x.n × Fin x.n => (f.1.val,f.2.val)) (List.getElem_idxOf pos)
   have lo : x.n + 2*x.position e = x.slot (.inr (e,false)) := rfl
   have hi : x.slot (.inr (e,false)) + 1 = x.slot (.inr (e,true)) := rfl
   have tail : e.val.1.val = x.slot (.inl e.val.1) := rfl

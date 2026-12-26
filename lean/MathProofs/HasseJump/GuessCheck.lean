@@ -174,8 +174,7 @@ theorem visit (t h : ℕ) (D B : Finset V) (bd : B ⊆ D) (small : B.card ≤ 4*
       have r := ih R (R ∩ X) inter_subset_left right (by omega) tail v m rest
       exact ih L (L ∩ X) inter_subset_left left (by omega)
         ((names f xs R,names f xs (R ∩ X)) :: tail) _ _ r i (by omega)
-    · rw [ite_eq_right ok,idle]
-      simp only [Bool.eq_false_iff.mpr ok,Bool.false_and]
+    · rw [ite_eq_right ok,idle,Bool.eq_false_iff.mpr ok,Bool.false_and,Bool.false_and]
 
 include tot nd rel in
 theorem test_eq (t : ℕ) : test (xs.map f) g t = accepts xs G t := by

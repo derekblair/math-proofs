@@ -38,10 +38,11 @@ private theorem ranked_retain {f : Fin q → Fin q} {p : Fin m → Fin q}
       omega
   · change x = startAt I d (p d) a at e
     subst x
-    cases a <;> simp [retain,startAt,level,col] <;> omega
+    cases a <;> simp [retain,startAt,level,col]
   · change endAt I c (p c) b = y at e
     subst y
-    cases b <;> simp [retain,endAt,level,col] <;> omega
+    cases b <;> simp [retain,endAt,level,col]
+    omega
   · change c = d ∧ (p c ≠ p d ∨ (b ≠ a ∧ I c (p c) = none)) at e
     obtain ⟨rfl,h⟩ := e
     simp [hit] at h
@@ -133,6 +134,11 @@ theorem hits_iff_max (I : Input q m) : Hits I ↔ maxInducedDAG (graph I) = quot
     exact hits_of_dag dag (eq.trans h).ge
 
 open SixCycle
+
+-- Resolve equality before substituting the nested sums and products of
+-- Point for V. The lift uses this same decision procedure at every vertex.
+scoped instance indexDecidableEq {V : Type} [DecidableEq V] (D : Digraph V) :
+    DecidableEq (Index D) := inferInstance
 
 theorem hits_iff_bumps (I : Input q m) :
     Hits I ↔ maxBumps (R := rel (graph I)) univ = quota q m + 2 * (graph I).arcs.card := by

@@ -64,7 +64,7 @@ theorem indicator (d : V → ℕ) (inc : ∀ x y, E x y → d x < d y) (S : Arcs
       if Feasible E S then polarity (Fintype.card V) else 0 := by
   by_cases h : Feasible E S
   · have sub := h.1
-    letI : Finite (Block S) := Finite.of_surjective (blockOf S) Quot.exists_rep
+    let : Finite (Block S) := Finite.of_surjective (blockOf S) Quot.exists_rep
     obtain ⟨g,hg⟩ := (dag_iff_rank _).mp ((labels_iff_block_dag sub).mp h.2.2.2)
     have eq := block_integral (blockOf S) (blockEdge E S) g hg univ
     have c := blocks_add_arcs h.2.1 h.2.2.1 d (fun x y a => inc x y (sub x y a))
@@ -73,6 +73,7 @@ theorem indicator (d : V → ℕ) (inc : ∀ x y, E x y → d x < d y) (S : Arcs
     rw [sum_mul]
     apply sum_congr rfl
     intro w _
+    dsimp only
     by_cases l : LabelOk E S (rank w)
     · rw [ite_eq_left (show Real E S (rank w) from ⟨sub,h.2.1,h.2.2.1,l⟩),
         ite_eq_left ((respects_iff sub _).mpr l),mul_one]
@@ -82,7 +83,7 @@ theorem indicator (d : V → ℕ) (inc : ∀ x y, E x y → d x < d y) (S : Arcs
     apply sum_eq_zero
     intro w _
     have bad : ¬ Real E S (rank w) := fun a => h ⟨a.1,a.2.1,a.2.2.1,_,a.2.2.2⟩
-    rw [ite_eq_right bad,mul_zero]
+    simp only [ite_eq_right bad,mul_zero]
 
 noncomputable def observe (E : Arcs V) (F : Arcs V → ℤ) (f : V → ℕ) : ℤ :=
   let T := tied E f

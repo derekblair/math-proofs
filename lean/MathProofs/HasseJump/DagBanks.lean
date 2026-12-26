@@ -1,4 +1,6 @@
 import MathProofs.HasseJump.CliqueShape
+import Mathlib.Data.Fintype.Option
+import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.List.Dedup
 
 /-! # Routing two child palettes through a spare palette
@@ -86,7 +88,9 @@ theorem lookup_eq {xs : List V} (all : ∀ x, x ∈ xs) {w : Term V (Bank A)} {n
     apply List.find?_eq_none.mp e x (all x)
     exact decide_eq_true ⟨hx,rfl⟩
   | some y =>
-    have hy := of_decide_eq_true (List.find?_some e)
+    have hy : y ∈ w.verts ∧ w.color y = w.color x :=
+      of_decide_eq_true (List.find?_some (p := fun z =>
+        decide (z ∈ w.verts ∧ w.color z = w.color x)) e)
     exact same y hy.1 x hx hy.2
 
 structure Moved (w u : Term V A) (f : A → A) : Prop where

@@ -78,6 +78,7 @@ theorem descend (p : I → V) (z : I → ℕ)
   refine ⟨fun x => if h : P x then z (Classical.choose h) else 0,?_⟩
   intro i hi
   have h : P (p i) := ⟨i,hi,rfl⟩
+  dsimp only
   rw [dite_eq_left h]
   exact eq _ (Classical.choose_spec h).1 i hi (Classical.choose_spec h).2
 

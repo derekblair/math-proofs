@@ -59,7 +59,7 @@ theorem star_leaf (owner : W → V × Bool) (x : V) (i : K) (ws : List W) (v : W
     Sum.inr v ∈ (star owner x i ws).verts ↔ v ∈ ws := by
   induction ws with
   | nil => simp [star,verts]
-  | cons w ws ih => simp [star,add_verts,ih,or_comm]
+  | cons w ws ih => simp [star,add_verts,ih]
 
 theorem star_valid (owner : W → V × Bool) (x : V) (i : K) (nd : ws.Nodup) :
     (star owner x i ws).Valid := by

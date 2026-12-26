@@ -38,7 +38,8 @@ private theorem map_position {X Y : Type} [BEq X] [LawfulBEq X] [BEq Y] [LawfulB
     by_cases h : x = v
     · subst x
       simp
-    · rw [List.map_cons,List.idxOf_cons_ne _ (mt inj h),List.idxOf_cons_ne _ h,ih]
+    · have ne : f x ≠ f v := fun eq => h (inj eq)
+      rw [List.map_cons,List.idxOf_cons_ne _ ne,List.idxOf_cons_ne _ h,ih]
 
 namespace Instance
 

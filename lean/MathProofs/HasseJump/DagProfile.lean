@@ -116,7 +116,7 @@ theorem outside [IsStrictOrder V lt]
       fun p => (reach b a).mpr (reverse_path (D := fun u v => D v u) p)⟩
   have rev : t.Twins (fun u v => D v u) :=
     fun a ha b hb ab w hw => ⟨(tw a ha b hb ab w hw).2,(tw a ha b hb ab w hw).1⟩
-  letI : DecidableRel (fun a b => lt b a) := fun a b => inferInstanceAs (Decidable (lt b a))
+  let : DecidableRel (fun a b => lt b a) := fun a b => inferInstanceAs (Decidable (lt b a))
   have b := outward (lt := fun a b => lt b a) (D := fun u v => D v u) back
     (fun _ _ _ ab bc => trans_of lt bc ab) rev hx hy base down hz
   refine ⟨⟨f.1,b.1⟩,f.2,?_⟩
