@@ -25,6 +25,66 @@ the dependent goal. Applied the same repair in `Forget.branch_iff`.
 These source edits and the predecessor drafts await a fresh bakkie
 build, axiom inspection and kernel replay. No Lean or build on xanthe.
 
+### Source scope and bakkie handoff
+
+The repair is in `d82c4c317`. Check `URMTransition` first, including
+`transition_ok`, then `URMForget` and its `branch_iff` in dependency
+order. The updated dossier driver supplies the module order. A fresh
+trust-zero build must also cover the previously unverified sources.
+Inspect the actual axiom outputs for subsets of `propext`,
+`Classical.choice`, `Quot.sound` and run kernel replay. None of those
+checks ran here. The source additions contain 78 theorem declarations
+and 78 matching `#print axioms` commands across 11 new modules.
+
+| Modules | Scope of the unverified drafts |
+|---|---|
+| `URMSchedule` | From a supplied valid `NiceTD`, allocate $t+1$ slots by least vacancy on descent. Prove injectivity on each bag, shared slot agreement, node count, edge cost sums and a visit bound for the resulting program. |
+| `URMSlotRead`, `URMContributions` | Recover both bag vectors through compression readback and canonicalization. Read local coverage, guard, objective and signed factor from list membership. |
+| `URMCoverage`, `URMSelection`, `URMHistory` | Identify the covered slots with the images of saturated bag vertices. Use separation to rule out shared endpoints at joins. Every expanded position has an actual graph matching with the indicated weight and signed monomial degree. A present answer is attained by a matching satisfying both masks when all requirements are graph edges. |
+| `URMFiber`, `URMVisibleMerge` | Sum projected weak merges over arbitrary visibility masks. For chains with the prescribed pinned subsequences, isolate a single visible path, including a join code with its actual emitted sign or rejection. Identify the exposed values with the union of the visible child values. |
+| `URMHistorySize`, `URMArithmetic`, `URMBitBounds` | Bound history length on compiled trees, degree and magnitude in stored integer polynomial entries, signed weight magnitude and partial sums of join coefficient products. |
+
+Principal queries are `Program.scheduled_visits`, `Program.history_selection`,
+`Program.solve_matching`, `RowJoin.join_fiber`, `Program.stored_arithmetic`,
+`Program.stored_bits` and `Program.join_accumulator` under
+`URMForestLift.Reduction.Summary.Bits`, plus `URMSignedRank.Fiber.collapse`.
+The matching conclusion is ordinary matching only. The merge theorem
+concerns lists of marked classes. These are intermediate results.
+
+### Checks on xanthe
+
+* `bash -n check.sh` and `git diff --check 4b89d0303037` passed.
+  Static inspection found all 71 local modules listed exactly once
+  after their local imports, with zero whole-word occurrences of
+  `sorry`, `admit`, `native_decide` or `axiom`. The new query names
+  match the declarations in order. No software installation ran.
+* All ten Python programs in the driver passed individually with
+  Python 3.14.4 and `-B`. The nine older programs reproduced the
+  earlier totals, including 5,254 fixed-slot tables and 394 roots.
+  The slot audit now exposes its accepted join codes to the new audit.
+* Run `python3 -B urm-fiber-audit.py` in the dossier. Across 961
+  visibility-mask pairs with zero to four classes per side, projecting
+  127,241 full merges gave all 10,271 expected visible merge sums.
+  This comparison uses the existing two-chain enumerator on both
+  full chains and visible subsequences.
+* For 2,571 nodes the new audit compared 81,485 complete histories
+  with sums over 81,779 accepted numeric cells. Another 3,220 cells
+  failed safety. There were 128 histories with multiple cells, 57
+  ending in joins, and a maximum of 13 cells in one history. All
+  820 individual matching checks at 175 roots agreed with literal
+  uniqueness, including nonunique matchings with contribution zero.
+  The audit enumerates every graph on each of three small bag systems
+  and includes additional cases with hidden chains, mask conflicts
+  and slot reuse. It shares the Python slot model's branch, numbering
+  and numeric replay routines, recovers the history by restricting the
+  numeric ranks to each child, and computes signs from hidden values
+  without applying the local sign recurrence. These are finite
+  comparisons of Python implementations.
+* Paper TeX, README and signed report updated. A source check found
+  balanced TeX delimiters and environments. PDF rendering awaits the
+  coordinator. The checked-in PDF is unchanged at SHA-256
+  `52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+
 ## Successor from 2801a196ca3d (math-formalize11-197)
 
 **PARTIAL. Lean UNVERIFIED. PDF pending coordinator build.** The
@@ -531,18 +591,19 @@ custom axiom declarations. Two cached Tectonic renders produced the same
 
 ## Remaining scope
 
-First verify the predecessor and successor source drafts. Show that
-a valid decomposition supplies the slot schedule and that the actual
-numbered transitions maintain a full-piece witness. In particular,
-construct the aligned child numberings for the conditional safety
-theorems, transport the coverage bits and produce the next full
-forest and summary after tie breaking and recompression. The existing
-canonical optimizer uses different boundary tables.
+First verify the predecessor and successor source drafts. Extend the
+scheduled matching induction to the active-induced graph, rational
+ranks and full-piece greedy witness. Construct the aligned child
+numberings for the conditional safety theorems and produce the next
+full forest and summary after tie breaking and recompression. Prove
+completeness for prescribed successful ranks. The existing canonical
+optimizer uses different boundary tables.
 
-The new recurrence concerns lists of accepted branch histories.
-Relate those histories, including projection and interleaving
-multiplicities, to numeric rank cells and then to the signed bridge
-recursion per matching under every edge mask. This is needed to
+Show that restriction of numeric rank cells to each child and local
+code gives exactly the positions counted by the marked-chain sum,
+including introduction, ties and projection to the surviving values.
+Connect the resulting root sum to the signed bridge recursion per
+matching under every edge mask. This is needed to
 derive true optimal weights and conditioned counts for the numbered
 program. The independent subset oracle remains exponential. Generating
 uniform random bits, finding and normalizing a decomposition, bounding

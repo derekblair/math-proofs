@@ -636,6 +636,47 @@ the exterior condition directly. The matching guard is separate.
 Constructing these maps and the next full witness inductively on a
 valid decomposition remains open.
 
+\paragraph{Schedule and matching projection (unverified Lean draft).}
+Start from a supplied valid nice decomposition of width $t$ in the
+encoding of Section~7. Put $b=t+1$. Descend with a function $f$ from
+graph vertices to slots, injective on the current bag. Its values off
+the bag have no significance. At the empty root take the constant
+zero function. On descending through a forget of $x$ to a child bag
+$B$, replace only $f(x)$ by the least slot missing from
+$f(B\setminus\{x\})$. There is a vacancy since $x\in B$ and $|B|\le b$.
+Both children of a join inherit the same function. At an edge
+instruction the two endpoints occupy different slots by simplicity
+and injectivity. The resulting program has the original node count.
+Summing any natural cost of an edge's two mask bits and weight over
+its edge instructions gives the corresponding sum over the introduced
+edge set, by freshness at edge nodes and disjointness at joins.
+
+Consider one position in the list of histories before aggregation.
+The draft induction assigns it a graph matching $M$ among the edges
+introduced so far, containing all requirements so far and using only
+allowed edges. The covered slots are exactly
+\[
+  f\bigl(B\cap V(M)\bigr),
+\]
+where $V(M)$ denotes the saturated vertices. To read the slots after
+compression, the increasing enumeration of the bag block in the
+padded vertex type must recover its original indices. Both maps are
+strictly increasing with the same range. Canonical renaming preserves
+the two bag vectors. Introduction adds a vertex outside the child's
+vertex set, hence outside its matching. Forgetting clears just its
+slot, by injectivity. Selection adds two previously uncovered endpoints.
+If child matchings at a join shared an endpoint, it would lie in both
+subtrees and hence in the common bag. Both children would mark its
+slot covered, contradicting the join test.
+
+The objective is $\sum_{e\in M} w(e)$ and the contribution has form
+$(-1)^h(-z)^{|M|}$ for some $h\ge0$. This uses only the unit sign
+of each projection. Thus a present root optimum, even with zero mass,
+is attained by a matching satisfying the masks provided all requirements
+are graph edges. This proves the discrete part of soundness in the
+written argument. Unique restriction still requires full forest safety,
+and this direction alone gives no completeness statement.
+
 \paragraph{Candidate count (unverified Lean draft).}
 For $n,m\le 3b$ the row count above is bounded by
 $(4b+2)^{3b+4m}\le(4b+2)^{15b}$, counting the two endpoint coordinates
@@ -775,6 +816,41 @@ $$
 has edge values $D(p,0)=(-1)^p$, $D(0,q)=(-1)^q$, and unique solution $D(p,q)=(-1)^{p+q}$. This is exactly the product of the child signs. Apply in each gap between all pinned values, using the first identity to refine the children's old cells to that anchor set. Classes fixed at anchors do not carry extra signs. The child active vertices outside the bag are disjoint, so there is no forced identification between hidden variables.
 \end{enumerate}
 
+\paragraph{Cancellation for a prescribed visible merge (unverified Lean draft).}
+Mark each distinct class in each child's increasing chain as pinned
+or free. Write $P(L)$ for the subsequence of pinned classes of $L$ and
+$d(L)$ for its number of free classes. A full merge takes the next
+left class, right class or both. Project each step to the pinned sides
+it takes. Drop a step if neither side contributes a pin, counting one
+minus sign. In particular, a tie between a free class and a pinned
+class projects to a unilateral step with no minus sign.
+
+For any integer function $F$ of the resulting visible path, let
+$I(L,R;F)$ sum its signed values over the list of all full merges,
+keeping multiplicities. Then
+\[
+ I(L,R;F)=(-1)^{d(L)+d(R)}I(P(L),P(R);F).
+\]
+Induct on the chain lengths. With both heads pinned all three steps
+pass to the visible recurrence unchanged. With just the left head
+free, the right-only and tied terms give the same visible prefix.
+Their remaining free counts differ by one, so they cancel. Taking the
+left head alone gives the required minus sign. The opposite case is
+symmetric. With both heads free, the two unilateral terms each give
+the desired product sign and the tied term its negative. For a single
+chain each free step contributes one minus sign.
+
+On pinned chains a path consuming exactly their lengths occurs once.
+For a numbered join code, sort the union of the two sets of visible
+values and label each value by the sides containing it. The shared
+bag values occur on both sides, and duplicate pins contribute no extra
+steps. This union equals the exposed values of the numbered scan.
+Take $F$ supported on the resulting path with value the emitted
+projection sign, or zero on rejection. Given the two visible chain
+lengths, the identity computes the whole local signed sum for that
+path. The correspondence of these paths with restrictions of global
+rank assignments at every instruction remains to be formalized.
+
 For any transition, first temporarily expose all old visible rank classes (and the newly introduced active rank, if any). At a join, enumerate the same common weak-order extensions used in optimization; each assignment determines one such order, with common bag ranks identified. With the exposed values pinned, multiply the child polynomials at a join, by the two identities above. At an edge selection multiply by $-z$. At every transition, after Kruskal and forest compression, multiply by $(-1)^h$ where $h$ is the number of distinct \textbf{exposed classes} absent from the final state's visible tokens. Indeed, each such class is a freely positioned rank value with specified order among the other lost classes and the surviving ones. Classes still equal to any retained rank are not charged again. Then add into the output state. At introduce vertex option an active rank may be inserted into an existing class or a gap; former hidden classes that tie the introduced rank are accounted for by identity 1. At forget vertex, any rank no longer associated with an active terminal is retained nonetheless if it is the minimum of a summary segment. Edges and joins can also remove visible classes, so projection factors are not restricted to forget nodes.
 
 Each compressed output token copies the rank of an input token; taking a segment minimum never creates a new number. If multiple real rank assignments yield the same relative order and abstract summary, one deterministic execution maps each to the same topology with a uniquely defined tuple of rank coordinates. Canonical ties cannot multiply such assignments: fix a single rule once and use it in both the numeric interpretation and the abstract transitions. At the same time two different input states or merge orders represent disjoint rank-and-matching cells before projecting, so they are correctly added rather than identified as one witness.
@@ -834,6 +910,29 @@ sum over all histories at that maximum. This argument establishes
 the algebraic reduction for histories. The identification of their
 mass with the signed rank cells above is a separate obligation.
 
+\paragraph{Stored integers and convolution (unverified Lean draft).}
+Use $C$ from Section~6, and put
+\[
+  H=(\lfloor\log_2(b+1)\rfloor+4)(7b+1)+1,\qquad C\le 2^H .
+\]
+The history bound follows directly on the compiled lists. A unary
+instruction has at most $C$ outputs per history, and a join has at
+most $C$ per ordered pair. The same row invariants hold before
+aggregation. Probe any stored key. Distinctness identifies the probe
+with its actual entry, so the recurrence expresses its polynomial as
+a sum of at most $C^d$ signed monomials. By the matching projection
+each term has degree at most $\lfloor n/2\rfloor$. Every coefficient
+therefore has magnitude below $2^{Hd+1}$. If each input magnitude is
+at most $2^B$, the stored weight has magnitude at most $m_x2^B$ for
+$m_x$ edges introduced in the subtree.
+
+For two stored children with $d_1,d_2$ nodes, an accumulator summing
+any $q$ products of coefficient pairs has magnitude at most
+$qC^{d_1+d_2}$ by the triangle inequality. This includes every prefix
+of a schoolbook coefficient convolution. These bounds concern integer
+sizes. Bounding the full work to process a candidate, including the
+finite searches and arithmetic implementation, remains open in Lean.
+
 \section{Count exact binary-weight optima without interpolating weights}
 
 For each deterministic optimization state retain its maximum feasible numeric weight independently of its signed polynomial. In a second signed pass, keep only transitions whose local objective plus the maxima of their child states equals the stored optimum at the destination. Equivalently, carry a pair (best feasible weight, signed polynomial) and add the polynomials of all equal-best contributions. A zero polynomial does not invalidate a feasible weight and must not be used to fall back to a lower weight.
@@ -876,6 +975,19 @@ agree with literal induced perfect-matching enumeration. These are
 finite Python checks. The Lean drafts still require compilation,
 axiom checks and kernel replay.
 
+A separate comparison keeps the entire branch history up to each node
+before aggregation. Restrict each numeric cell to its children, pull
+their pin values back to the parent scale, and recover the introduction
+or join order. Sum the signs of cells mapping to each individual history.
+All 81,485 histories agreed with the sums over 81,779 accepted cells.
+Of the 128 histories with multiple cells, 57 ended at joins. The
+largest fiber contained 13 cells. At 175 roots the check also compared
+820 individual matching contributions with literal uniqueness. It
+shares the slot model's branch and numbering routines. Independently,
+for both chain lengths from zero through four, 961 pairs of pin masks
+gave 127,241 full merges projecting to 10,271 visible merges, all with
+the predicted signed sums.
+
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
 given per-matching cancellation. Exact conditioned counts give an
@@ -890,7 +1002,7 @@ family without assuming a pairing. Lean also verifies the anchor sum,
 multiplication of interleaving totals across gaps, and composition of
 projection signs: for nested sets of values the two successive losses
 are disjoint and their union is the total loss. Connecting the actual
-DP cells to the reference family, verifying the instruction schedule
-against a decomposition and generating random bits remain open.
+DP cells to the reference family, constructing a nice decomposition
+from a general decomposition and generating random bits remain open.
 We make no priority or arbitrary binary-weight exact counting claim.
 \end{document}

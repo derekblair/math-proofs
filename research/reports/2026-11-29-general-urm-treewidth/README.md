@@ -372,14 +372,21 @@ synthetic rows and makes no claim that every row is reachable.
 
 ### Fixed slots and complete instruction trees (PARTIAL, UNVERIFIED)
 
-The new entry point is `Program.solve` in [URMProgram](URMProgram.lean).
-Supply the coefficient variable and a tree of empty, add, drop, edge
-and join instructions. Use the indeterminate in the integer polynomial
-ring for histograms. Set all objective weights to zero for unfiltered
-counts. Slots are chosen from a fixed set of size $b$, the maximum bag
-size. A valid schedule preserves shared slots on every arc and uses
-each graph edge exactly once. Constructing and validating this schedule
-in Lean is still open.
+For a supplied valid width-$t$ nice decomposition `td`, the draft entry
+point is `Program.solve X (Program.instructions a t td)`. The input
+`a` consists of required edges, allowed edges and a signed objective.
+Requirements must be graph edges. Use the indeterminate of the integer
+polynomial ring for `X` to compute the signed histogram at the best
+weight, setting weights to zero for the unfiltered version.
+
+[URMSchedule](URMSchedule.lean) translates the canonical
+`URMTreewidth.NiceTD` into [URMProgram](URMProgram.lean) with $b=t+1$
+slots. On descent through a forget, give the returning vertex the
+least vacant slot. Keep the current function on every other descent,
+including both join arcs. The draft derives injectivity on every bag,
+preservation of the node count and an exact sum of any natural cost
+of the two mask flags and objective over introduced edges. Finding
+and normalizing a general decomposition are separate tasks.
 
 * [URMIntroduce](URMIntroduce.lean) adds one rank pin to the live pins.
   [URMForget](URMForget.lean) moves an old slot to a fresh private
@@ -388,6 +395,16 @@ in Lean is still open.
 * [URMReachable](URMReachable.lean) propagates acyclicity, canonical
   form, isolation of unused slots and both size bounds. Its
   `forget_reachable` needs only the coverage test on an active slot.
+* [URMSlotRead](URMSlotRead.lean) and [URMContributions](URMContributions.lean)
+  recover the bag bits and unit signs after compression, resizing and
+  canonicalization. [URMCoverage](URMCoverage.lean) relates the covered
+  slots to the saturated bag vertices. The join test and bag separation
+  then imply disjoint saturated vertex sets in the two children.
+* [URMSelection](URMSelection.lean) and [URMHistory](URMHistory.lean)
+  project every history to a matching on introduced edges with exactly
+  its objective, cardinality exponent and coverage. A present root
+  weight is attained by a matching satisfying the masks. Unique
+  restriction of this matching and completeness remain open.
 * [URMNumberedSafe](URMNumberedSafe.lean) compares the actual edge and
   join tests to full greedy runs given the safe child traces, live
   numberings, padded vertex injection and aligned scores. Deriving
@@ -400,11 +417,22 @@ in Lean is still open.
   [URMVisits](URMVisits.lean) charges at most $DS^2(1+(7b+2)^{7b+1})$
   raw candidate visits over $D$ nodes. This excludes the cost of
   processing a candidate, including canonicalization and bit operations.
+* [URMHistorySize](URMHistorySize.lean), [URMArithmetic](URMArithmetic.lean)
+  and [URMBitBounds](URMBitBounds.lean) bound the number of histories,
+  the degrees and magnitudes in each stored bucket and partial sums of
+  coefficient products at joins. The signed report gives the formulas.
 
 Run `python3 -B urm-slot-audit.py` to compare the fixed-slot Python model
 with histories, numeric cells and literal roots. The 5,254 table and
 394 root checks passed. No Lean or PDF build ran on xanthe. The TeX
 source is newer than the PDF.
+
+Run `python3 -B urm-fiber-audit.py` to compare the complete history
+of choices with its numeric cells before combining identical outputs.
+It also checks the projected weak merges of [URMFiber](URMFiber.lean)
+and [URMVisibleMerge](URMVisibleMerge.lean) for all visibility masks
+on two chains of up to four classes each. The [verification record](../../../VERIFY-197.md)
+lists the results, shared Python routines and pending Lean checks.
 
 We make no priority assertion. Indexed searches were repeated, but live
 Google results were not inspectable in the research environment.

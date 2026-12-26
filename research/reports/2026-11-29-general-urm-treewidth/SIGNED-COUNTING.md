@@ -72,6 +72,47 @@ To derive the matching count, one must still identify those histories
 with the appropriate signed decomposition of numeric cells and prove
 the root identity with bridge histories for each admissible matching.
 
+### One visible merge at a time (UNVERIFIED Lean draft)
+
+Mark the ordered list of distinct classes on each side by a Boolean
+per class. A true bit means some pin has that value. For each full
+weak merge record which sides of every step have a pin. A tie with
+one pinned side appears as that side alone. A step with no pinned
+side disappears and incurs one minus sign. Keep the list positions
+separate when several full merges have the same projection.
+
+In [URMFiber](URMFiber.lean), `collapse` compares the signed sum
+against any integer function of this projected path with the sum for
+the two pinned subsequences. The multiplier is $(-1)^{p+q}$ for
+$p,q$ free classes on the respective sides. When only one head is
+free, taking the pinned head alone and tying the two heads leave the
+same visible prefix and opposite signs in the residual sums. When
+both heads are free, the two single steps give the product sign and
+the tie gives its negative.
+
+[URMVisibleMerge](URMVisibleMerge.lean) specializes this to a single
+visible path. Sort the distinct code values and mark each by the
+sides containing it. These values are exactly the old terminals and
+occurrence ranks exposed by the join scan. Given chains with the
+corresponding pinned subsequences, `join_fiber` charges the projection
+sign of that branch, or zero on rejection, times the two child signs.
+The proof still needs to identify all full rank cells restricting to
+the specified children and code with precisely these merge positions.
+
+### Integer sizes (UNVERIFIED Lean draft)
+
+Write $b=t+1$, $C=1+(7b+2)^{7b+1}$ and
+$H=(\lfloor\log_2(b+1)\rfloor+4)(7b+1)+1$. For a scheduled subtree
+of $d$ instructions there are at most $C^d$ histories. Each has a
+matching $M$ and a term $\pm X^{|M|}$. Reading a stored row via its
+key therefore gives degree at most $\lfloor |V|/2\rfloor$ and each
+coefficient has magnitude below $2^{Hd+1}$. For $m$ introduced edges
+of magnitude at most $2^B$ the stored weight has magnitude at most
+$m2^B$. At a join with children of sizes $d_1,d_2$, any $q$ products
+of their stored coefficients sum to magnitude at most $qC^{d_1+d_2}$.
+These statements do not require cancellation within a matching.
+They leave the full cost of table evaluation open.
+
 ## 5. Subset reference (UNVERIFIED Lean draft)
 
 Fix required edges $R$ and allowed edges $A$. For any candidate $M$,
@@ -104,5 +145,14 @@ a separate union-find scan, suppression routine and full threshold test.
 Both routes share the canonical numbering. All 5,254 node comparisons
 passed, including 63 attainable entries with zero polynomial. The 394
 roots include conflicting masks and signed objectives.
+
+The history audit uses the least-vacancy schedule. It compares each
+individual history with the signed sum of numeric cells inducing it.
+All 81,485 histories across 2,571 nodes agreed. There were 128
+histories with more than one cell, 57 at joins, and up to 13 cells
+per history. All 820 per-matching checks across 175 roots passed.
+The separate mask check compared 127,241 full merges with 10,271
+visible merges for all 961 pairs of chains of length at most four
+marked pinned or free.
 
 Lean file URMSignedRank.lean verifies the signed Delannoy identity and the available-bridge nonempty-subset identity. The full signed dynamic program and reduction to compactly supported fibers are written/computational, not verified end to end in Lean. No literature priority or arbitrary binary-weight exact counting claim.
