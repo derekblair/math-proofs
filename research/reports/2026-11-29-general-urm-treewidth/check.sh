@@ -23,7 +23,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMClassProjection URMProfile URMProfileMerge \
         URMChoice URMRecurrence URMReadout URMProgram URMReachable \
         URMSize URMVisits URMSchedule URMSlotRead URMPinTransport URMSurvivors \
-        URMInsertRanks URMProfileHistory URMProfileBranches URMProfileProgram \
+        URMInsertRanks URMProfileHistory URMProfileBranches URMProfileProgram URMBlockPerm URMMaskSplit \
         URMContributions URMCoverage URMSelection \
         URMHistory URMHistorySize URMEmptyScan URMActivity URMArithmetic URMBitBounds \
         URMCollectionCost URMTermBudget URMPartialBuckets URMTemporary URMStorage URMValueCalls \
