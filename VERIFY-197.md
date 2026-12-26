@@ -10,6 +10,96 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 71480caddb53 (math-formalize16-197)
+
+**PARTIAL. Lean UNVERIFIED, including all pending predecessor drafts
+and repairs. PDF pending coordinator build.** The worktree was clean
+on entry and local and remote heads agreed at
+`71480caddb533d7655557966011f03c9fca48709`. The checkpoints below
+were pushed to `research/general-urm-treewidth-ethtight` on draft
+PR #197. No Lean command, build, installation or PDF render ran on
+xanthe.
+
+### New draft claims
+
+For a supplied valid nice decomposition, with required edges in the
+graph, `Program.solve_optimal` derives infeasibility or an attained
+maximum signed integer weight. It works for any commutative coefficient
+ring and any parameter. It has no census premise. The coefficient
+component is still conditional. This is a source-level claim awaiting
+elaboration and replay.
+
+| Checkpoints | Draft result |
+|---|---|
+| `116a0c262`, `b330c41e2` | `Cut.free_iff` tests every difference vector on a tied score class by Boolean cuts. `Glue.free` tests simultaneous extension of terminal colorings. `substitute` preserves the safety verdict and output terminal paths under replacement of safe inputs. |
+| `3a2303cdc`, `6c0f2e5a4` | Apply the criterion on original subtrees and numbered blocks. `canonical_scale` and `scan_shows` decode the active bag, full surviving value set of the actual trace and terminal connectivity after packing, resize and canonicalization. |
+| `45f901937`, `aab46f69e`, `7836231aa` | `Cut.Rep` compares a numbered row with a safe full piece. Rational embeddings rescale hidden ranks, and values outside the active ground can be reassigned. Forget restricts the boundary. Join patches the two witnesses on their common bag. Active insertion glues a singleton with the matching guard. |
+| `748de7106`, `1209188eb` | `guided_realized` constructs a realization for every guided member. `forced_pass` gives a successful original certificate for the forced matching. `history_certificate`, `witnessed` and `solve_attained` remove the earlier census assumption from soundness. `solve_of_balance` retains only the signed identity for histograms. |
+| `164514927`, `ea4253f7a`, `3c865c6f0`, `3e938117a` | The converse uses fixed ranks. `intro_code` and `join_code` realize the prescribed values. Matching, coverage and separation supply the guards. `Cut.follow` constructs a guided position from a successful rank certificate. |
+| `268f73f38`, `8505fca56` | `forced_nonempty_iff`, `attainable_iff` and `solve_optimal` compare support before any signed sum. `exact_of_rejected` proves the empty census for every rejected matching. `census_of_successes` restricts the outstanding hypothesis to successful admissible matchings. Source review made argument types and decoding explicit. |
+| `b063f18c7`, `e558f1324` | Both inductions now carry `Rep.origin`. `Rep.pin_lift` recovers the whole live weak order on representatives from the original active vertices. `Rep.recompress` compares terminal tests after any independent greedy choice and recompression on the original names. |
+| `4bd6aa2c0`, `5c0ef17c8` | Boolean cut, gluing, pin and numeric replay audits. |
+| `f358b78f5`, `3d216bbee`, `2d07a3571` | Paper TeX and both dossier reports, including the proof of the terminal criterion and the remaining distinction between existence and multiplicity. |
+
+Names are relative to `URMForestLift.Reduction`, with `Program` under
+`Summary.Bits`. Start at [URMCutOptimum](research/reports/2026-11-29-general-urm-treewidth/URMCutOptimum.lean)
+for the actual readout and [URMCutSource](research/reports/2026-11-29-general-urm-treewidth/URMCutSource.lean)
+for the comparison with original compressions. The latter uses an
+order on original edge names to construct a source. The optimization
+proof does not require that additional order.
+
+### Checks on xanthe
+
+* `bash -n check.sh` and `git diff --check 71480caddb53` passed.
+  Static checks found all 149 dossier Lean modules exactly once in
+  local import order. The 23 new modules have 105 theorem declarations
+  and matching `#print axioms` queries by name and order. There are
+  769 queries in all. Zero whole-word occurrences of `sorry`,
+  `sorryAx`, `admit`, `native_decide` or `axiom` were found in
+  the dossier Lean sources. These checks do not determine actual
+  axiom dependencies or even whether the files elaborate.
+* All 14 Python programs in the driver passed individually with
+  Python 3.14.4 and `-B`. Earlier checks included 5,254 slot tables,
+  81,485 histories, 82,018 accepted parent cells, 84,549 profile
+  positions and 46,430 original forest certificates. In 130 successful
+  recompressions the surviving occurrence names changed.
+* [urm-cut-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-cut-audit.py)
+  enumerated vertex colorings and tied difference vectors on 1,036
+  scored pieces, including a loop, parallel occurrences and isolated
+  slots. It used ranks 2 and 7 with independent flags, at most three
+  terminals and one private vertex per input. Across 57,264 gluings
+  of safe pieces the terminal test agreed with selected occurrence
+  deletion on both full and reduced unions. Of 34,389 rejections,
+  25,127 had a repeated selected score. This is a co-occurrence
+  count. The audit checked 23,591 successful readbacks of pieces and
+  unions with padding, including 5,089 distinct value losses summed
+  over scans. It shares the slot audit's scan and canonicalization.
+* A second pass in that program used the existing normalization,
+  slot assignment, matching and rank enumeration and numeric replay.
+  It checked all subgraphs of two four-vertex bag patterns plus two
+  larger examples. All 67,004 rank assignments agreed with deletion,
+  including 2,835 rejections. For 64,169 successes it compared the
+  decoded row to threshold components on the full active graph,
+  counting 102,732 connected terminal pairs. Every decoded rank had
+  an original active preimage. There were 82 distinct values absent
+  from the active bag, summed over cells.
+* Static checks paired TeX braces, math delimiters and environments.
+  All 152 local links in the three Markdown reports resolved. The
+  unchanged PDF has SHA-256
+  `52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+
+### Coordinator handoff on bakkie
+
+From the dossier at the pushed revision, run a fresh
+`bash check.sh /path/to/math-proofs/lean` and preserve the build log.
+Check the earlier failure at `URMRescale.lean:12:45` and the
+`URMTransition` and `URMForget` repairs first. The comparator
+congruence and Boolean contradiction repairs are present in the
+incoming source. No successful build of those repairs is claimed.
+Check all modules at trust zero, inspect the actual axiom reports
+for subsets of `propext`, `Classical.choice` and `Quot.sound`,
+and replay the kernel checks. Render and inspect the updated paper.
+
 ## Successor from 39c0a849978e (math-formalize15-197)
 
 **PARTIAL. Lean UNVERIFIED, including the predecessor repairs and
@@ -853,23 +943,21 @@ custom axiom declarations. Two cached Tectonic renders produced the same
 
 ## Remaining scope
 
-First replay the predecessor and successor drafts. The original-graph
-lift is local and conditional. Supply a safe source, incidence
-bijections and aligned rank pins for every child in the guided
-induction. Show that recompressing the lifted full forest represents
-the numbered output after canonicalization, including the surviving
-rank values and possible renaming of tied occurrences. Carry this
-correspondence through introduction, forget, edge and join. The
-existing canonical optimizer uses different boundary tables.
+Replay all pending drafts on bakkie. The new proof compares the
+numbered row with independent original recompressions by terminal
+connectivity and locates its live ranks on original vertices. The
+stronger incidence bijection between independently recompressed
+forests, including tied occurrence renamings, remains open. The
+numbered optimum argument avoids that extra premise. The existing
+canonical optimizer uses different boundary tables.
 
-Prove `ExactLevels` for a general matching. Restriction should recover
-both child orders and the unique branch. In the other direction merge
-the labelled classes with agreement on the shared bag and follow
-their pins through compression. This would give `SameCensus`,
-`Witnessed` and `Balanced` and the unconditional numbered readout.
-Membership of an output in a forced list does not uniquely identify
-the private choices of a derivation. The independent subset oracle
-remains exponential.
+For admissible uniquely restricted matchings, prove `ExactLevels`.
+Restriction must recover both labelled child orders and the unique
+branch. Conversely, assemble the labels with agreement on the
+shared bag, then prove the constructions inverse on positions.
+A choice of a preimage for each pin does not give this bijection.
+This comparison would give `SameCensus`, `Balanced` and the numbered
+size histogram. The independent subset oracle remains exponential.
 
 Bounding the cost of enumeration, each predicate, compression and
 arithmetic in bit operations remains open. Generating uniform random
