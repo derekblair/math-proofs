@@ -53,7 +53,9 @@ theorem Book.blocks (ixs : List I) (f : I → List X) {rel : I → I → Prop}
     obtain ⟨l,pl,nl,hl,cl⟩ := step i (by simp)
     have tail : Book U (fun r => need r ∧ ∃ j ∈ ixs, tag j r)
         (fun x r => ok x r ∧ ∃ j ∈ ixs, tag j r) (ixs.flatMap f) := by
-      apply ih (need := fun r => need r ∧ ∃ j ∈ ixs, tag j r) (ok := fun x r => ok x r ∧ ∃ j ∈ ixs, tag j r) rest (fun j hj k hk => sep j (tailMem j hj) k (tailMem k hk))
+      apply ih (need := fun r => need r ∧ ∃ j ∈ ixs, tag j r)
+        (ok := fun x r => ok x r ∧ ∃ j ∈ ixs, tag j r) rest
+        (fun j hj k hk => sep j (tailMem j hj) k (tailMem k hk))
         (fun _ h => h.2)
       intro j hj
       exact (step j (tailMem j hj)).change (List.Perm.refl _)
@@ -81,7 +83,7 @@ theorem Book.bind (b : Book A ask ok xs) (sub : A ⊆ U) (lo : ∀ r, need r →
       (fun y r => out y r ∧ Same A p r) (f x)) :
     Book U need out (xs.flatMap f) := by
   obtain ⟨ds,perm,nd,h,c⟩ := b
-  apply Book.perm _ (Blocks.transport perm f)
+  refine Book.perm ?_ (Blocks.transport perm f)
   rw [Bundle.after_map]
   refine Book.blocks ds (fun i => f i.1) nd (fun i r => Same A i.2 r) ?_
     (fun r hr => c r (lo r hr)) ?_

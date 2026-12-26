@@ -30,7 +30,8 @@ theorem Book.choices (a : A ⊆ U) (b : B ⊆ U) (l r : Profile)
     Book U need ok (codes.flatMap fun c => Census.choices l r (m c) (emit c)) := by
   let tag := fun c p => (emit c).isSome = true ∧
     ∃ w ∈ weave l r, seen w = m c ∧ splitAt A B p = w.map direction
-  refine Book.blocks codes _ (rel := (· ≠ ·)) nd tag ?_ complete ?_
+  refine Book.blocks codes (fun c => Census.choices l r (m c) (emit c))
+    (rel := (· ≠ ·)) nd tag ?_ complete ?_
   · rintro i _ j _ ne p q ⟨_,w,hw,sw,pw⟩ ⟨_,z,hz,sz,qz⟩ eq
     have same := unique_weave hw hz (pw.symm.trans ((eq.split a b).trans qz))
     exact ne (inj (sw.symm.trans ((congrArg seen same).trans sz)))
@@ -62,7 +63,7 @@ theorem Book.choices (a : A ⊆ U) (b : B ⊆ U) (l r : Profile)
     · intro w hw
       obtain ⟨hit,test⟩ := (mem w).mp hw
       obtain ⟨p,good,pw⟩ := sound c f he w hit test
-      have t : tag c p := ⟨by rw [he]; rfl,w,hit,test,pw⟩
+      have t : tag c p := ⟨by rw [he] <;> rfl,w,hit,test,pw⟩
       exact Book.one (p := p) ⟨⟨good,t⟩,pw⟩
         (fun q hq => unique _ _ _ good hq.1.1 (pw.trans hq.2.symm))
 

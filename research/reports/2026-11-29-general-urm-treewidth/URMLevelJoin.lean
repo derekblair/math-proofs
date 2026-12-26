@@ -95,9 +95,7 @@ theorem join_book (h : (NiceTD.join l r).SubtreeValid G t) (fit : InjectiveOnBag
     have live := (join_step h a d rep other c θ pl pr).1.mpr (cert_safe cert h)
     obtain ⟨z,hz⟩ := present_option live
     refine ⟨c,by simp only [joinCodes,enumerate,mem_sort,mem_attach],?_,?_⟩
-    · unfold joinEmit
-      dsimp only
-      rw [hz] <;> rfl
+    · simp [joinEmit,hz]
     · have left := code_values X _ rfl Sum.inl c.val φ θ pl
       have right := code_values Y X.1 (funext fun i => (ok i).2.1.symm) Sum.inr c.val ψ θ pr
       exact read_route rep.origin other.origin m n θ left right

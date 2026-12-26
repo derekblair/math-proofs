@@ -56,10 +56,12 @@ theorem add_inj (s : Row b n m) : Function.Injective (addMoves s) := by
   apply Subtype.ext
   apply coded_eq ic id' θ
   intro z
-  rcases z with i|(_|i)
-  · exact old (.inl i)
-  · exact r
-  · exact old (.inr i)
+  cases z with
+  | inl i => exact old (.inl i)
+  | inr o =>
+    cases o with
+    | none => exact r
+    | some i => exact old (.inr i)
 
 theorem join_inj (s : Row b n m) (t : Row b k j) :
     Function.Injective (RowJoin.visibleMerge s t) := by

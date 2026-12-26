@@ -51,7 +51,8 @@ theorem drop_book {g : V → Fin (t+1)} (h : (NiceTD.forgetV u td).SubtreeValid 
       (fun y s => Frame M (.forgetV u td) f y s ∧ Same (Graph.ground M td) p s)
       (forgetAt (g u) x) := by
   unfold forgetAt
-  refine project_book rfl h.2 fit fr _ _ _ _ ?_ ?_
+  refine project_book (td := .forgetV u td) (child := td) (f := f) rfl h.2 fit fr
+    (Forget.remaining x.1.state.2.2 (g u)) 0 0 (Forget.branch x.1.state.2.2 (g u)) ?_ ?_
   · intro s φ rep cert no
     obtain ⟨z,hz,_⟩ := follow_drop (f := f) (p := x.1) h fit stay a rep cov cert.1 loc
     simp [Bundle.drop,no] at hz
@@ -77,7 +78,9 @@ theorem edge_book (h : (NiceTD.introE u v td).SubtreeValid G t)
       (fun y s => Frame M (.introE u v td) f y s ∧ Same (Graph.ground M td) p s)
       (edgeAt (f u) (f v) (Graph.flag M s(u,v)) delta x) := by
   unfold edgeAt
-  refine project_book rfl h.2.2.2.2 fit fr _ _ _ _ ?_ ?_
+  refine project_book (td := .introE u v td) (child := td) (f := f) rfl h.2.2.2.2 fit fr
+    (Edge.remaining x.1.state.2.2 (f u) (f v) (Graph.flag M s(u,v))) _ _
+    (Edge.branch x.1.state.2.2 (f u) (f v) (Graph.flag M s(u,v))) ?_ ?_
   · intro s φ rep cert no
     obtain ⟨q,hq,_⟩ := follow_edge (p := x.1) h fit a rep cov cert delta
     obtain ⟨z,hz,_⟩ := offer_state _ _ _ _ hq

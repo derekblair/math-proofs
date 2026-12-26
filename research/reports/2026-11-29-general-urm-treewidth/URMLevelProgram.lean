@@ -50,10 +50,11 @@ theorem start_eq (z : Bundle (t+1)) (a : Ready M td f z.state.2.2)
     have ok : test z := iff_of_false old hit
     unfold Blocks.keep at off ⊢
     have single (ls : Family) : (ls.flatMap fun l => [(z,l)]) = ls.map (Prod.mk z) := by
-      induction ls <;> simp_all
+      induction ls with
+      | nil => rfl
+      | cons l ls ih => simp [ih]
     simp only [startAt,if_neg hit,List.filter_cons,decide_eq_true ok,if_true,off,
-      single,points,List.flatMap_cons,List.flatMap_nil,List.append_nil]
-    exact List.Perm.refl _
+      single,points,List.flatMap_cons,List.flatMap_nil,List.append_nil] <;> exact List.Perm.refl _
 
 theorem start_book (h : (NiceTD.introV u td).SubtreeValid G t)
     (fit : InjectiveOnBag (insert u td.bag) f) (a : Ready M td f x.1.state.2.2)
@@ -72,7 +73,7 @@ theorem start_book (h : (NiceTD.introV u td).SubtreeValid G t)
       Same.refl _ _⟩ (fun _ hs => hs.2)
 
 theorem perm_eq {X : Type} {xs ys : List X} (eq : xs = ys) : xs.Perm ys :=
-  eq ▸ List.Perm.refl _
+  by rw [eq] <;> exact List.Perm.refl _
 
 theorem lift_step {A U : Finset V} {need : Ranks V → Prop}
     {ok out : Point (t+1) → Ranks V → Prop} {xs : List (Bundle (t+1))}
@@ -162,9 +163,10 @@ theorem guided_book (hm : IsMatching G M) (h : td.SubtreeValid G t)
       rw [ground_join]; exact subset_union_right
     rw [guided]
     refine Book.perm ?_ (cross_blocks _ _)
-    refine (il hl cl locL f fit).bind a (fun _ h => h) _ ?_
+    refine (il hl cl locL f fit).bind a (fun _ h => h)
+      (fun x => (points (guided M w r f)).flatMap (cross x)) ?_
     intro x hx p fr
-    refine (ir hr cr locR f other).bind b (fun _ h => h.1) _ ?_
+    refine (ir hr cr locR f other).bind b (fun _ h => h.1) (cross x) ?_
     intro y hy q gr
     exact join_book h fit (guided_ready hm hl cl locL fit (listed hx))
       (guided_ready hm hr cr locR other (listed hy)) (guided_bits hm hl cl locL fit (listed hx))

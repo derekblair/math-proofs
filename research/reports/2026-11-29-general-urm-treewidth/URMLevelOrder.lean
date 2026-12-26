@@ -9,8 +9,8 @@ def asc (A : Finset α) := A.sort (· ≤ ·)
 theorem asc_eq {xs : List α} {A : Finset α} (ord : xs.Pairwise (· ≤ ·))
     (nd : xs.Nodup) (mem : ∀ i, i ∈ xs ↔ i ∈ A) : xs = asc A := by
   unfold asc
-  apply List.Perm.eq_of_pairwise' ord (Finset.pairwise_sort _ _)
-  apply (List.perm_ext_iff_of_nodup nd (Finset.sort_nodup _ _)).mpr
+  apply List.Perm.eq_of_pairwise' ord (Finset.pairwise_sort A (· ≤ ·))
+  apply (List.perm_ext_iff_of_nodup nd (Finset.sort_nodup A (· ≤ ·))).mpr
   intro i
   rw [mem,mem_sort]
 
@@ -52,7 +52,7 @@ theorem align_set (A B : Finset ℚ) (size : A.card = B.card) :
   constructor
   · intro hx
     obtain ⟨y,hy,rfl⟩ := mem_image.mp hx
-    rw [show f y = _ from pin ⟨y,hy⟩]
+    rw [show f y = (e ⟨y,hy⟩).val from pin ⟨y,hy⟩]
     exact (e ⟨y,hy⟩).property
   · intro hx
     obtain ⟨i,hi⟩ := e.surjective ⟨x,hx⟩

@@ -22,7 +22,8 @@ theorem commute {I J X : Type} (is₀ : List I) (js : List J) (g : I → J → L
   | cons i is₀ ih =>
     rw [List.flatMap_cons]
     exact ((List.Perm.refl _).append ih).trans
-      (Blocks.separate js _ (g i) (fun j => is₀.flatMap fun z => g z j)
+      (Blocks.separate js (fun j => (i::is₀).flatMap fun z => g z j)
+        (g i) (fun j => is₀.flatMap fun z => g z j)
         (fun j => by rw [List.flatMap_cons]; exact List.Perm.refl _)).symm
 
 def rise (i : Fin b) (x : Point b) : List (Point b) :=
@@ -50,8 +51,13 @@ theorem rise_eq (i : Fin b) (p : Bundle b) :
   apply Blocks.reindex
   intro c _
   simp only [choices,Bundle.activate,mergeProfiles,List.flatMap_cons,List.flatMap_nil,
-    List.append_nil,Blocks.mapped,addMoves]
-  exact List.Perm.refl _
+    List.append_nil,Blocks.mapped,addMoves] <;> exact List.Perm.refl _
+
+theorem empty_blocks {A B : Type} (xs : List A) :
+    (xs.flatMap fun _ => ([] : List B)) = [] := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => rw [List.flatMap_cons,ih,List.nil_append]
 
 theorem cross_eq (p q : Bundle b) :
     (p.levels.flatMap fun l => q.levels.flatMap fun r => cross (p,l) (q,r)).Perm
@@ -72,15 +78,15 @@ theorem cross_eq (p q : Bundle b) :
     cases hz : RowJoin.combine p.state.2.2 q.state.2.2 c with
     | none =>
       simpa only [List.flatMap_cons,List.filterMap_cons,hz,Option.map_none,
-        F,joinEmit,choices,List.flatMap_nil,List.nil_append] using ih
+        F,joinEmit,choices,empty_blocks,List.nil_append] using ih
     | some z =>
       rw [List.flatMap_cons,List.filterMap_cons,hz,Option.map_some]
       unfold points at ih ⊢
       rw [List.flatMap_cons]
       refine List.Perm.append ?_ ih
       simp only [F,joinEmit,hz,Option.map_some,choices,Bundle.combine,trim,
-        mergeProfiles,List.map_map,Blocks.mapped,Function.comp_def,RowJoin.visibleMerge]
-      exact List.Perm.refl _
+        mergeProfiles,List.map_map,Blocks.mapped,Function.comp_def,RowJoin.visibleMerge] <;>
+        exact List.Perm.refl _
 
 theorem cross_blocks (xs ys : List (Bundle b)) :
     ((points xs).flatMap fun x => (points ys).flatMap (cross x)).Perm
@@ -117,6 +123,7 @@ end URMForestLift.Reduction.Cut.Census
 #print axioms URMForestLift.Reduction.Cut.Census.listed
 #print axioms URMForestLift.Reduction.Cut.Census.commute
 #print axioms URMForestLift.Reduction.Cut.Census.rise_eq
+#print axioms URMForestLift.Reduction.Cut.Census.empty_blocks
 #print axioms URMForestLift.Reduction.Cut.Census.cross_eq
 #print axioms URMForestLift.Reduction.Cut.Census.cross_blocks
 #print axioms URMForestLift.Reduction.Cut.Census.reduce_eq
