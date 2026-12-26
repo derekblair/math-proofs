@@ -31,6 +31,8 @@ class Ram:
     def __init__(self, L, base, cap):
         assert cap < 1 << L
         self.L, self.base, self.cap = L, base, cap
+        self.trace = []
+        self.accesses = 0
         self.data = [2**31+i for i in range(base+cap+3)]
         self.tags = [None]*len(self.data)
         self.top = self.high = self.steps = self.bill = self.cols = self.moves = 0
@@ -44,12 +46,14 @@ class Ram:
         self.high = max(self.high, self.top)
         self.bill += fee
         self.steps += 1
+        self.trace.append(("push", size))
         yield self.base+x
         assert self.top == x+size
         self.top, fee = pop(self.L, self.top, size)
         self.bill += fee
         self.steps += 1
         assert self.top == x
+        self.trace.append(("pop", size))
 
     def store(self, start, x, y, f):
         assert 0 <= start <= start+x*y <= self.base+self.top
@@ -57,11 +61,13 @@ class Ram:
         for i, j in product(range(x), range(y)):
             k = start+i*y+j
             self.data[k], self.tags[k] = f(i, j), tag
+            self.accesses += 1
 
         def read(i, j):
             assert 0 <= i < x and 0 <= j < y
             k = start+i*y+j
             assert k < self.base+self.top and self.tags[k] is tag
+            self.accesses += 1
             return self.data[k]
         return read
 
@@ -120,6 +126,49 @@ class Engine(Projection):
         self.stats.update(grids=1, tiles=n, partial=any(t % d for t in (x, k, y)), multi=nk > 1)
         return u
 
+    def quadrant(self, a, d, A, out):
+        if d == 1:
+            return super().quadrant(a, d, A, out)
+        h, q = d//2, self.q
+        with a.frame(31*d*d) as base:
+            cursor = base
+
+            def slot(n):
+                nonlocal cursor
+                dest = cursor
+                cursor += n*n
+                assert cursor <= a.base+a.top
+                return dest
+
+            def mul(X, Y):
+                return self.crop(a, d, X, Y, slot(d))
+
+            def combine(X, Y, sign=-1):
+                a.cols += d*d*(self.mul+self.add)
+                a.moves += 6*d*d
+                return a.store(slot(d), d, d, lambda i, j: (X(i, j)+sign*Y(i, j)) % q)
+
+            pending = []
+            for u, v in product((0, h), repeat=2):
+                child = self.quadrant(a, h, lambda i, j: A(u+i, v+j), slot(h))
+
+                def X(i, j, u=u, v=v, child=child):
+                    return child(i-v, j-u) if v <= i < v+h and u <= j < u+h else 0
+
+                if (u, v) != (h, h):
+                    pending.append((A, X))
+                    A = combine(A, mul(mul(A, X), A))
+
+            def eye(i, j):
+                return int(i == j)
+            for A, V in reversed(pending):
+                L = combine(eye, mul(V, A))
+                R = combine(eye, mul(A, V))
+                X = combine(V, mul(mul(L, X), R), 1)
+            assert cursor == a.base+a.top
+            self.stats.update(pivots=1, copy_words=d*d)
+            return a.store(out, d, d, X)
+
     def place(self, a, x, ids, tape, out):
         s, q = len(ids), self.q
         d = 1 << c(s)
@@ -130,22 +179,19 @@ class Engine(Projection):
         assert out+x*s <= a.base
         with a.frame(frame) as base:
             X = a.store(base, x, s, lambda i, j: tape[out+i*s+j] % q)
-            # The inverse has separate storage. Execute every quadrant
-            # and compare its cropped view with modular Gauss-Jordan.
-            space = inverse(self.B, d)[0]
-            b = Ram(a.L, d*d, space)
-            U = self.quadrant(b, d, lambda i, j: X(ids[i], j) if max(i, j) < s else 0, 0)
+            assert frame+inverse(self.B, d)[0] <= size
+            U = self.quadrant(a, d, lambda i, j: X(ids[i], j) if max(i, j) < s else 0,
+                              base+2*x*s)
             det, ref = invert([[X(i, j) for j in range(s)] for i in ids], q)
             assert det and all(U(i, j) == ref[i][j] for i, j in product(range(s), repeat=2))
-            assert b.top == 0 and b.high == space and frame+space <= size
             if s:
                 self.grid(a, s, x, s, s, X, U, out, base+2*x*s+d*d)
         assert a.top == 0 and a.data[a.base+size:] == rights
         assert a.data[:out] == before[:out] and a.data[out+x*s:a.base] == before[out+x*s:]
-        assert (a.cols+b.cols-orig[0], a.moves+b.moves-orig[1]) == (cols, moves)
-        assert a.steps+b.steps-orig[2] == steps
-        assert a.bill+b.bill-orig[3] == steps//2*(3*a.L+5)
-        w = 2*a.L+3
+        assert (a.cols-orig[0], a.moves-orig[1]) == (cols, moves)
+        assert a.steps-orig[2] == steps
+        assert a.bill-orig[3] == steps//2*(3*a.L+5)
+        w = 4*a.L+8
         alpha = c(len(a.data))
         factor = 1+5*(1+(alpha+w+self.B)//(self.B+1))
         growth = 12**(c(s)//2)
@@ -169,8 +215,10 @@ def check_pass(graph, order, tensor, stats):
             stats['excluded'] += 1
             continue
         engine = Engine(n, q, 7, tensor, stats)
+        a.trace.clear()
         for src, _, _, ids, code in directory:
             engine.place(a, len(src), ids, tape, code % (1 << L))
+        assert a.high == cap
         # Read only after the last projection, with all scratch poisoned.
         a.data[a.base:a.base+a.cap] = [-1]*a.cap
         for (src, _, D, ids, code), ref in zip(directory, refs, strict=True):
