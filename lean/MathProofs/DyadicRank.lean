@@ -76,6 +76,7 @@ import MathProofs.DyadicRank.PanelBuild
 import MathProofs.DyadicRank.PanelPipeline
 import MathProofs.DyadicRank.PanelLeaves
 import MathProofs.DyadicRank.PanelOpen
+import MathProofs.DyadicRank.PanelResident
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
