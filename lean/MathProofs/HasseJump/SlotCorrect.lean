@@ -46,8 +46,7 @@ private theorem offset (x : Fin n) (b : Bool) (xs : List (Fin n)) (hx : x ∈ xs
   induction xs with
   | nil => simp at hx
   | cons a xs ih =>
-    have front : questions (a :: xs) = (a,false) :: (a,true) :: questions xs := by
-      simp [questions,List.product_cons]
+    have front : questions (a :: xs) = (a,false) :: (a,true) :: questions xs := rfl
     rw [front]
     by_cases h : a = x
     · subst a
@@ -93,7 +92,8 @@ theorem vertices_eq (p : PosetCode) (bs : List Bool) :
     exact Bool.eq_iff_iff.mpr decide_eq_true_iff.symm
   change Refinement.finish p (run (p,bs)) = _
   rw [Refinement.finish,← hv,Binary.map_realize Fin.val Fin.val_injective]
-  simp only [ord,entry_coverRows,relation,cell]
+  simp only [ord,entry_coverRows]
+  rfl
 
 /-- Extra bumps are allowed when the subset is smaller than the maximum. -/
 theorem realize_flags (p : Poset) {S : Fin p.code.N → Fin p.code.N → Bool}
