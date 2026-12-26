@@ -19,6 +19,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTransition URMRescale URMJoinForest URMOutput URMRowJoin URMTable URMCanonical \
         URMRowForest URMIntroduce URMClean URMSlots URMForget URMEdge URMNumbering URMNumberedSafe \
         URMChoice URMRecurrence URMReadout URMProgram URMReachable URMSize URMVisits URMSchedule URMSlotRead URMContributions URMCoverage \
+        URMSelection URMHistory \
         URMBatches URMBatchCount URMOracle URMIndex URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
