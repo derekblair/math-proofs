@@ -1,0 +1,1 @@
+12282 literal binary words; 180 long cases; 9600 weighted composition optima checked by DP and marginal-greedy

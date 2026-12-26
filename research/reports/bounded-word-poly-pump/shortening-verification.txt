@@ -1,0 +1,1 @@
+22000 pointwise shortenings with 6617 positive runs; 11574 literal exact-minimum comparisons; 46 instances with period > 1

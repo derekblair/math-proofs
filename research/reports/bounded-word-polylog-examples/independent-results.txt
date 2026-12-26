@@ -1,0 +1,18 @@
+b,n,K,center offset: 2 10000 [19] (1.888617,)
+b,n,K,center offset: 2 100000000 [43] (1.313192,)
+b,n,K,center offset: 2 10000000000000000 [94] (1.162343,)
+b,n,K,center offset: 2 1000000000000000000000000 [146] (1.181418,)
+b,n,K,center offset: 3 10000 [27] (2.087813,)
+b,n,K,center offset: 3 100000000 [63] (1.224676,)
+b,n,K,center offset: 3 10000000000000000 [140] (1.498401,)
+b,n,K,center offset: 3 1000000000000000000000000 [217] (0.527015,)
+b,n,K,center offset: 4 10000 [35] (3.192271,)
+b,n,K,center offset: 4 100000000 [83] (2.041422,)
+b,n,K,center offset: 4 10000000000000000 [185] (1.739723,)
+b,n,K,center offset: 4 1000000000000000000000000 [288] (0.777874,)
+b,n,K,center offset: 6 10000 [49] (4.853698,)
+b,n,K,center offset: 6 100000000 [121] (3.127423,)
+b,n,K,center offset: 6 10000000000000000 [273] (1.674875,)
+b,n,K,center offset: 6 1000000000000000000000000 [429] (1.732101,)
+rational q=(2,2) child wrapper exact small token minima: [4, 8, 21, 58, 171]
+32764 literal binary NFA vs independent score tests; plus exact minima and scaling
