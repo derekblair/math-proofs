@@ -1,0 +1,6 @@
+L12-69368 1406 exact production-order gamma-only masks match 0.002718s cxx runtime
+L13-28963 1071 exact production-order gamma-only masks match 0.002977s cxx runtime
+L14-9375 712 exact production-order gamma-only masks match 0.002480s cxx runtime
+L15-2360 440 exact production-order gamma-only masks match 0.002306s cxx runtime
+L16-466 268 exact production-order gamma-only masks match 0.002363s cxx runtime
+L17-71 158 exact production-order gamma-only masks match 0.005646s cxx runtime
