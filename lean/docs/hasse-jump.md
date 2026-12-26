@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions at height two
 
-[Tranche 34 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
+[Tranche 35 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 35.** [Tranche 35](#tranche-35-drafts) constructs and bounds signed programs for optimal required subsets on the selected separator schedule. The tranche 34 build failed in five modules on bakkie. The [proposed repairs](../../VERIFY-196.md#tranche-35) and all dependent proofs need a fresh build and audit. The last completed library audit covers tranche 21. The TeX includes tranche 35. The tracked PDF covers tranche 34.
+**PARTIAL and UNVERIFIED, tranche 36.** [Tranche 36](#tranche-36-drafts) drafts a single template for all prefixes, including a width bound for indexing from the template. The tranche 35 build on bakkie failed in four modules. The [source repairs](../../VERIFY-196.md#tranche-36) and their dependents await a fresh build and audit. The last completed library audit covers tranche 21. The TeX includes tranche 36 and the PDF covers tranche 35.
 
 ```lean
 import MathProofs.HasseJump
@@ -531,3 +531,18 @@ See the [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_cou
 The functions using `Finset.toList` and classical tests are noncomputable specifications. The draft leaves open the machine bound for generating the target lists, testing scores or emitting the instructions. It covers the pruned separator recurrence. The full score window, extrema program construction and rational interpolation remain separate.
 
 See the [audit](../HasseJumpAudit.lean), [compiler replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_separator_program_replay.py) and [verification record](../../VERIFY-196.md#tranche-35-checks).
+
+## Tranche 36 drafts
+
+**PARTIAL and UNVERIFIED.** The namespace is `HasseJump.CountProgram.Guarded` except for the general indexing lemma. The prefix is a word in row-major order. The semantics still use the reversed list of zipped decisions.
+
+| Module | Draft result |
+|---|---|
+| [CountMask](../MathProofs/HasseJump/CountMask.lean) | `allows_mask` tests exactly the decided positions. `allows_local` separates unconditioned legality from agreement with the routed ties. `allows_root` checks noncovers. |
+| [CountGuard](../MathProofs/HasseJump/CountGuard.lean) | `resolve_shift` commutes filtering with the translation to relative addresses. `read_emit` preserves both names for every key, including rows filtered down to an empty sum. |
+| [CountTemplate](../MathProofs/HasseJump/CountTemplate.lean) | `read_build` handles arbitrary initial programs. `specialize_prepare` identifies the complete filtered job with the previous compiler's output. `count_eq` gives exact prefix counts. `index_spec` gives both inverse laws for winning decision matrices. |
+| [CountTemplateSize](../MathProofs/HasseJump/CountTemplateSize.lean) | Every mask has length at most $n^2$. At the empty prefix every product survives. With the previous $S,D,A,L$ and $G=L(n^2,5)$, `template_size` bounds the code by $H=n+1+G+L(S,L(D,G+2S+6))+L(A,S+5)+3$. |
+| [CountTemplateCost](../MathProofs/HasseJump/CountTemplateCost.lean) | `pts_specialize` and `pts_count` cost the mask scan, filtering, root flags and signed evaluation. `BinaryIndex.pts_run` bounds both the time and output size of a binary walk with polynomial replies. `pts_index` applies it to the template. `index_time` charges preparation once. |
+| [CountTemplateWidth](../MathProofs/HasseJump/CountTemplateWidth.lean) | `capacity_le` bounds $A$ by $Q(k+1)$. With $F=(w+2)^{73(w+1)}$, `prepared_time` gives $C(F(n+\lvert u\rvert+1))^e$ on the prepared input with argument $u$. Given a machine preparing the template in time $\tau(x)$ and polynomial access to the mode and argument, `width_time` gives $\tau(x)+C'(F(n+\lvert x\rvert+1))^{e'}$. |
+
+`prepare` still uses finite set enumerations and classical tests. Its machine cost is open. The template concerns the pruned separator recurrence for maximum-score required subsets. The histogram and extrema cases remain separate. See the [audit](../HasseJumpAudit.lean), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_prefix_template_replay.py) and [verification record](../../VERIFY-196.md#tranche-36-checks).
