@@ -55,6 +55,8 @@ open scoped Classical
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.pass_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.write_charge
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.pass_charge
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.directory_bound
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.directory_pass
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.written_pass
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.checked_pass
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.frame_bound

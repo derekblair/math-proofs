@@ -159,7 +159,11 @@ def check_pass(graph, order, tensor, stats):
     (directory, tape, L), refs = write(graph, order, 12, stats)
     n = len(order)
     r = max((len(row[3]) for row in directory), default=0)
-    a = Ram(c(2+522*n*n), len(tape), 1+522*n*r)
+    cap = max((dimensions(1, len(src), len(ids))[0]
+               for src, _, _, ids, _ in directory), default=0)
+    assert len(tape)+cap <= c(n)*n*r+1+522*n*r
+    assert len(tape)+cap < 1 << c(c(n)*n*n+2+522*n*n)
+    a = Ram(c(2+522*n*n), len(tape), cap)
     for q in (2, 3, 7, 101):
         if any(row[2] % q == 0 for row in directory):
             stats['excluded'] += 1

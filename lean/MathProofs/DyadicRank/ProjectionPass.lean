@@ -21,13 +21,14 @@ def pass (E : Shared.Engine × Shared.Ram.Driver) (B q α : ℕ) (mem : Array (C
     ((l.join u).join x).join y
 
 set_option maxHeartbeats 800000 in
-theorem pass_spec (B q α L start : ℕ) (mem : Array (CellWord n))
+theorem pass_spec (B q α L start cap : ℕ) (mem : Array (CellWord n))
     (t : Represents h d p (route N d vs).1) (hr : bounded (host N) r d vs)
     (hs : start+(flatten d vs (snapshot h d vs p)).length ≤ mem.size)
-    (hl : start+(flatten d vs (snapshot h d vs p)).length < 2^L) :
+    (hl : start+(flatten d vs (snapshot h d vs p)).length < 2^L)
+    (hp : BufferStack.peak (layout d vs (guide L d vs start (snapshot h d vs p))).1 ≤ cap) :
     let f := snapshot h d vs p
     Runs (pass (engines n B q α) B q α mem d vs (guide L d vs start f))
-      start (start+(flatten d vs f).length) (mem.size+Shared.capacity n r) := by
+      start (start+(flatten d vs f).length) (mem.size+cap) := by
   induction d generalizing vs p start with
   | zero => exact ⟨le_rfl,fun a _ => ⟨Shared.Ram.Change.refl _ _ a,fun _ _ => trivial,rfl⟩⟩
   | succ d ih =>
@@ -39,10 +40,12 @@ theorem pass_spec (B q α L start : ℕ) (mem : Array (CellWord n))
     let k := j+(flatten d (right vs) (snapshot h d (right vs) a.2)).length
     let m := k+(reference h b.1 (left vs)).counts.toList.length
     simp only [snapshot,flatten,List.length_append] at hs hl
-    have l := ih start t.2.1 ha (by omega) (by omega)
-    have u := ih j t.2.2.1 hb (by omega) (by omega)
-    have x := reference_write B q α L k mem t.2.2.2.1 hx (by omega) (by omega)
-    have y := reference_write B q α L m mem t.2.2.2.2 hy (by omega) (by omega)
+    simp only [snapshot,guide,layout,BufferStack.peak,max_le_iff] at hp
+    obtain ⟨⟨pl,pu⟩,px,py⟩ := hp
+    have l := ih start t.2.1 ha (by omega) (by omega) pl
+    have u := ih j t.2.2.1 hb (by omega) (by omega) pu
+    have x := reference_write B q α L k cap mem t.2.2.2.1 hx (by omega) (by omega) px
+    have y := reference_write B q α L m cap mem t.2.2.2.2 hy (by omega) (by omega) py
     simp only [snapshot,guide,pass,flatten,List.length_append,← Nat.add_assoc]
     exact ((l.join u).join x).join y
 
@@ -69,6 +72,46 @@ theorem pass_charge (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ) (v
     simp only [pass,Work.join,layout,BufferStack.steps_seq,add_mul,openTape]
     omega
 
+/-- The required length depends only on the written directory. -/
+def required (mem : Array (CellWord n)) (g : Guide L d vs) :=
+  mem.size + BufferStack.peak (layout d vs g).1
+
+def addressWidth (n d : ℕ) := Nat.clog 2 (d*n*n + Shared.capacity n n + 1)
+
+theorem directory_bound {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
+    (hr : bounded (host N) r (depth o) o.vertices) (α : ℕ) :
+    let d := depth o
+    let u := writeTape α (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
+    required u.1 u.2.1 ≤ d*n*r + Shared.capacity n r ∧
+      required u.1 u.2.1 < 2^addressWidth n d := by
+  obtain ⟨er,hr',_⟩ := written_layout e hr α
+  obtain ⟨en,hn,_⟩ := written_layout e (host_bound N _ _) α
+  rw [er] at hr'
+  rw [en] at hn
+  have hw : depth o*n*n + Shared.capacity n n < 2^addressWidth n (depth o) :=
+    Nat.le_pow_clog (by decide : 1 < 2) (depth o*n*n + Shared.capacity n n + 1)
+  exact ⟨hr',hn.trans_lt hw⟩
+
+theorem directory_pass {o : Order (Fin n)} {v : Image n} (e : Ready o N v) (B q α : ℕ) :
+    let d := depth o
+    let u := writeTape α (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
+    Runs (pass (engines n B q α) B q α u.1 d o.vertices u.2.1)
+      0 u.1.size (required u.1 u.2.1) := by
+  let d := depth o
+  let L := tapeWidth n d
+  let f := snapshot v.mem d o.vertices v.root
+  let u := writeTape α L d o.vertices f
+  have hf := snapshot_fits o v e
+  obtain ⟨ht,_,hg,_⟩ := writeTape_spec α _ hf
+  have he : 0+(flatten d o.vertices f).length = u.1.size :=
+    (measureCounts_spec (L := L) f 0 (by rw [zero_add]; exact hf)).symm.trans ht
+  have hrun := pass_spec B q α L 0 _ u.1 e.tree (host_bound N _ _) he.le
+    (by rw [zero_add]; exact hf) le_rfl
+  dsimp only at hrun ⊢
+  rw [he] at hrun
+  rw [hg]
+  exact hrun
+
 /-- The predicate is a conjunction over every directed slice. The
 price sums the inverse and grid charges, excluding count preparation
 and right factors, which the opening charges separately. -/
@@ -84,23 +127,12 @@ theorem written_pass {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
       b.2 + steps (layout d o.vertices u.2.1).1*Shared.checkedRate n ≤
         (openTape (opener n B q α) B q w α v u.1 d o.vertices v.root u.2.1).2 := by
   let d := depth o
-  let L := tapeWidth n d
-  let f := snapshot v.mem d o.vertices v.root
-  let u := writeTape α L d o.vertices f
-  have hf := snapshot_fits o v e
-  obtain ⟨ht,_,hg,_⟩ := writeTape_spec α _ hf
-  have hs := (space e.tree hr).1
-  rw [length_eq] at hs
-  have he : 0+(flatten d o.vertices f).length = u.1.size :=
-    (measureCounts_spec (L := L) f 0 (by rw [zero_add]; exact hf)).symm.trans ht
-  have hrun := pass_spec B q α L 0 u.1 e.tree hr he.le (by rw [zero_add]; exact hf)
-  have hu : u.1.size ≤ d*n*r := he.symm.trans_le (by rw [zero_add]; exact hs)
-  obtain ⟨eb,rb,cb⟩ := hrun.2 a ((Nat.add_le_add_right hu _).trans ha)
-  dsimp only
-  rw [hg]
+  let u := writeTape α (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
+  have hs := (directory_bound e hr α).1.trans ha
+  obtain ⟨eb,rb,cb⟩ := (directory_pass e B q α).2 a hs
+  have hp := pass_charge (engines n B q α) B q w α v u.1 v.root u.2.1
   exact ⟨eb.size,rb _ (Shared.Ram.Change.refl _ _ _),cb,
-    (congrArg (· + steps (layout d o.vertices (guide L d o.vertices 0 f)).1*Shared.checkedRate n)
-      cb).trans_le (pass_charge (engines n B q α) B q w α v u.1 v.root _)⟩
+    (congrArg (· + steps (layout d o.vertices u.2.1).1*Shared.checkedRate n) cb).trans_le hp⟩
 
 /-- At a screened prime the exact stack checks and the returned
 product charge together fit the direct opening, including setup. -/

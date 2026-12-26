@@ -4301,10 +4301,12 @@ For an answer interval $[i,j)$ require its readback to survive
 every subsequent change confined to $[j,U)$, where $U$ bounds
 the writable region. This condition composes at adjacent endpoints.
 Apply it first to the two child passes and then to both local
-directions in directory order. Since $T\le Hnr$, the retained
-answers, reduced rectangles and grid scratch fit in
-$Hnr+1+522nr$ words (\code{written\_pass}). This excludes the
-separate inverse storage. At a screened prime the final array
+directions in directory order. The tape length plus the maximum
+planned scratch suffices, without knowing $r$ (\code{directory\_pass}).
+This sum is at most $Hnr+1+522nr$ words and fits in
+$c(Hn^2+2+522n^2)$ bits, by applying the same bound at $r=n$
+(\code{directory\_bound}). This excludes the separate inverse
+storage. At a screened prime the final array
 supplies the left factors. The original heap supplies the right
 factors and leaves. Together they give the edge store of width at
 most $r$ (\code{stored\_opening}).

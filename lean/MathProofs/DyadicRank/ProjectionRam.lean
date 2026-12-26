@@ -51,8 +51,6 @@ theorem applyGrid_spec (S B t out base : ℕ) (U : J → J → ZMod q) (a : Mem)
     funext i j
     exact (hd (Fintype.card_pos_iff.mpr ⟨j⟩)).elim
 
-variable [DecidableEq I]
-
 def projectOn (E : Engine) (K : Driver) (B q t k out base : ℕ) (s : Finset I)
     (M : Matrix I s ℤ) (a : Mem) :=
   let b := putRect base (fun _ i j => (Bits.reduce B q k (M i j)).1) a
