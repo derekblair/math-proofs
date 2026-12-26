@@ -78,3 +78,46 @@ end URMForestLift.Reduction
 #print axioms URMForestLift.Reduction.accepted_on
 #print axioms URMForestLift.Reduction.transition_ok
 #print axioms URMForestLift.Reduction.compress_map
+
+namespace URMForestLift.Reduction
+
+/-- Intermediate runs are proof witnesses only. They can use arbitrary ties. -/
+theorem finite_run {I V W : Type} [Finite I] [Fintype V] [LinearOrder W]
+    (p : I → V × V) (w : I → W) (a : I → Prop) : ∃ s, On p w a s := by
+  classical
+  letI := Fintype.ofFinite (Subtype a)
+  exact ⟨_,masked_on p w a Finset.univ.toList (by intro i; simp)⟩
+
+namespace Piece
+variable {E F V W R : Type} [LinearOrder W]
+    [LinearOrder E] [LinearOrder F] [LinearOrder V]
+    [Finite E] [Finite F] [Fintype V]
+    {g r : Tree E V} {h z : Tree F V} {b : Finset V} {w : E → W} {v : F → W}
+    {l : List (V × Option E)} {n : List (V × Option F)}
+
+theorem finiteDoubleSafe (tr : Trace w b g l r) (ts : Trace v b h n z)
+    {a : Set E} {c : Set F}
+    (out : Exterior g b (fun j : c => h.ends j.val))
+    (other : Exterior h b (fun i : ↥r.edges => r.ends i.val))
+    (left : On g.ends w a (fun e => e ∈ g.edges))
+    (right : On h.ends v c (fun e => e ∈ h.edges))
+    (sel : W → Prop) (rank : V → R)
+    (ok : ∀ i ∈ a, sel (w i) → i ∈ g.edges)
+    (good : ∀ i ∈ c, sel (v i) → i ∈ h.edges)
+    {u : E ⊕ c → Prop} {s : F ⊕ ↥r.edges → Prop}
+    (full : On (Sum.elim g.ends (fun j : c => h.ends j.val))
+      (Sum.elim w (fun j => v j.val)) (inputs a) u)
+    (small : On (Sum.elim z.ends (fun i : ↥r.edges => r.ends i.val))
+      (Sum.elim v (fun i => w i.val)) (active z) s) :
+    Safe (glued g (fun j : c => h.ends j.val) w (fun j => v j.val) sel rank) (inputs a) u ↔
+    Safe (glued z (fun i : ↥r.edges => r.ends i.val) v (fun i => w i.val) sel rank) (active z) s := by
+  obtain ⟨k,first⟩ := finite_run (Sum.elim r.ends (fun j : c => h.ends j.val))
+    (Sum.elim w (fun j => v j.val)) (active r)
+  obtain ⟨t,second⟩ := finite_run (Sum.elim h.ends (fun i : ↥r.edges => r.ends i.val))
+    (Sum.elim v (fun i => w i.val)) (inputs c)
+  exact doubleSafe tr ts out other left right sel rank ok good full first second small
+
+end Piece
+end URMForestLift.Reduction
+#print axioms URMForestLift.Reduction.finite_run
+#print axioms URMForestLift.Reduction.Piece.finiteDoubleSafe
