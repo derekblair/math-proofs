@@ -209,22 +209,27 @@ def reader (Mask G F P C T : K) : Flow K :=
 /-- A bound on the transitions of the reader on `G` bits. -/
 def readerCost (G : ℕ) : ℕ := G*(2*G+10)+1
 
+/-- Three transitions per bit and one final test. Keeping point t adds
+a unary copy and two pushes. -/
+def readerTicks (G : ℕ) (ts : List ℕ) : ℕ :=
+  3*G + 1 + (2*ts.sum + 4*ts.length)
+
 /-- The reader on the bits of `f` below `G`, with the current point `G`, leaves the retained
 points prepended to the list of points and their number added to the count, and empties the
 bits and the current point. -/
-theorem reader_runs {Mask G F P C T : K} (h : [Mask, G, F, P, C, T].Nodup) (f : ℕ → Bool) :
+theorem reader_exact {Mask G F P C T : K} (h : [Mask, G, F, P, C, T].Nodup) (f : ℕ → Bool) :
     ∀ (m : ℕ) (s : Store K), s Mask = bits f m → s G = unary m → s F = [] → s T = [] →
-      RunsLE (reader Mask G F P C T) s
+      Runs (reader Mask G F P C T) s
         (s[Mask ↦ []][G ↦ []][P ↦ ulist (kept f m) ++ s P]
-          [C ↦ unary (kept f m).length ++ s C]) (readerCost m) := by
+          [C ↦ unary (kept f m).length ++ s C]) (readerTicks m (kept f m)) := by
   nodup_ne h
   intro m
   induction m with
   | zero =>
     intro s hM hG hF hT
-    refine (RunsLE.exit (c := bitCode Mask F)
+    refine (Runs.exit (c := bitCode Mask F)
       (p := .seq (.test (flagCode F) (keep G P C T) .nop) (drop G)) (s := s) (t := s) ?_).congr
-      rfl ?_ (by simp [readerCost])
+      ?_ (by simp [readerTicks])
     · simp only [bitCode, execute, hM, bits, List.range_zero, List.map_nil, List.reverse_nil,
         List.head?_nil, List.tail_nil]
       congr 1
@@ -252,8 +257,8 @@ theorem reader_runs {Mask G F P C T : K} (h : [Mask, G, F, P, C, T].Nodup) (f : 
     set s2 := s[Mask ↦ bits f m][G ↦ unary m]
       [P ↦ ulist (if f m then [m+1] else []) ++ s P]
       [C ↦ unary (if f m then 1 else 0) ++ s C] with hs2
-    have hbody : RunsLE (.seq (.test (flagCode F) (keep G P C T) .nop) (drop G)) s1 s2
-        (2*m+9) := by
+    have hbody : Runs (.seq (.test (flagCode F) (keep G P C T) .nop) (drop G)) s1 s2
+        (2 + if f m then 2*(m+1)+4 else 0) := by
       have hd : ∀ t : Store K, t G = unary (m+1) → Runs (drop G) t (t[G ↦ unary m]) 1 := by
         intro t ht
         refine (drop_runs G t).congr ?_ rfl
@@ -281,7 +286,7 @@ theorem reader_runs {Mask G F P C T : K} (h : [Mask, G, F, P, C, T].Nodup) (f : 
           · simp [*]
             omega
         have g := Runs.seq (Runs.yes (q := .nop) ef hk) (hd _ (by simp [*]))
-        refine g.le (by omega) |>.congr rfl ?_ le_rfl
+        refine g.congr ?_ (by simp only [hf, ite_true] <;> omega)
         funext k
         simp only [hs2, hs1', hs1, Function.update_apply, hf, ite_true, ulist, unary]
         split_ifs <;> simp_all
@@ -292,20 +297,36 @@ theorem reader_runs {Mask G F P C T : K} (h : [Mask, G, F, P, C, T].Nodup) (f : 
           simp only [flagCode, execute, hs1, Function.update_self, hf', List.head?_cons,
             List.tail_cons, hs1']
         have g := Runs.seq (Runs.no (p := keep G P C T) ef Runs.nop) (hd _ (by simp [*]))
-        refine g.le (by omega) |>.congr rfl ?_ le_rfl
+        refine g.congr ?_ (by simp [hf'])
         funext k
         simp only [hs2, hs1', hs1, Function.update_apply, hf']
         split_ifs <;> simp_all
     -- the rest of the bits
     have hrest := ih s2 (by simp [*]) (by simp [*])
       (by simp [*]) (by simp [*])
-    refine (RunsLE.again e1 hbody hrest).congr rfl ?_ ?_
+    refine (Runs.again e1 hbody hrest).congr ?_ ?_
     · funext k
       simp only [hs2, Function.update_apply, kept_succ, ulist_append, List.length_append]
       split_ifs with h1 h2 h3 h4 <;> subst_vars <;>
         by_cases hf : f m <;> simp_all [unary_add, ulist, List.append_assoc]
-    · unfold readerCost
-      nlinarith
+    · by_cases hf : f m <;>
+        simp [readerTicks, kept_succ, hf, List.sum_append] <;> omega
+
+theorem readerTicks_le (f : ℕ → Bool) (m : ℕ) :
+    readerTicks m (kept f m) ≤ readerCost m := by
+  induction m with
+  | zero => simp [readerTicks, readerCost]
+  | succ m ih =>
+    unfold readerTicks readerCost at ih ⊢
+    by_cases hf : f m <;> simp [kept_succ, hf, List.sum_append] <;> nlinarith
+
+theorem reader_runs {Mask G F P C T : K} (h : [Mask, G, F, P, C, T].Nodup) (f : ℕ → Bool) :
+    ∀ (m : ℕ) (s : Store K), s Mask = bits f m → s G = unary m → s F = [] → s T = [] →
+      RunsLE (reader Mask G F P C T) s
+        (s[Mask ↦ []][G ↦ []][P ↦ ulist (kept f m) ++ s P]
+          [C ↦ unary (kept f m).length ++ s C]) (readerCost m) := by
+  intro m s hM hG hF hT
+  exact (reader_exact h f m s hM hG hF hT).le (readerTicks_le f m)
 
 /-- The reader's bound within the square of the number of points and one. -/
 theorem readerCost_le (G : ℕ) : readerCost G ≤ 12 * (G+1)^2 := by

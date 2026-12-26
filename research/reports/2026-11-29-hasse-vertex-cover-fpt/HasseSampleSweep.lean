@@ -55,10 +55,14 @@ local macro "clear_unit" : tactic => `(tactic| (
   simp [Wiring.list, alu] at hA
   rcases hA with h|h|h|h|h|h|h <;> subst A <;> rfl))
 
-theorem emit_runs (H : Kernel p u (w+1) k ts num B) {t : ℕ} (ht : t ∈ ts)
-    (rest : List ℕ) (out : List Bool) :
-    RunsLE (emit p) (bank u (w+1) k (t::rest) out)
-      (bank u (w+1) k rest (record (w+1) num t ++ out)) (overhead w t + B) := by
+/-- The two moves and the conversion to a word add an exact charge
+around a kernel invocation in its actual table context. -/
+theorem emit_exact (t : ℕ) (rest : List ℕ) (out : List Bool) {ticks : ℕ}
+    (run : let v := bank u (w+1) k rest out
+      Runs p (v[point ↦ unary t][z ↦ enc (w+1) t])
+        (v[z ↦ enc (w+1) t][total ↦ enc (w+1) (num t)]) ticks) :
+    Runs (emit p) (bank u (w+1) k (t::rest) out)
+      (bank u (w+1) k rest (record (w+1) num t ++ out)) (overhead w t + ticks) := by
   let v := bank u (w+1) k rest out
   have h1 : Runs (moveRun samples point) (bank u (w+1) k (t::rest) out)
       (v[point ↦ unary t]) (t+1) := by
@@ -75,12 +79,19 @@ theorem emit_runs (H : Kernel p u (w+1) k ts num B) {t : ℕ} (ht : t ∈ ts)
     (enc (w+1) (num t)) (s := v3) rfl rfl
   have h5 := moveWord_runs (A := z) (B := tab) (T := tmp) (by decide)
     (enc (w+1) t) (s := v3[total ↦ List.nil][tab ↦ enc (w+1) (num t) ++ out]) rfl rfl
-  refine ((h1.le le_rfl).seq ((h2.le le_rfl).seq ((H t ht rest out).seq
-    ((h4.seq h5).le le_rfl)))).congr rfl ?_ (by simp only [overhead,enc_length]; omega)
+  refine (h1.seq (h2.seq (run.seq (h4.seq h5)))).congr ?_
+    (by simp only [overhead,enc_length]; omega)
   unfold record
   rw [List.append_assoc]
   funext A
   cases A <;> rfl
+
+theorem emit_runs (H : Kernel p u (w+1) k ts num B) {t : ℕ} (ht : t ∈ ts)
+    (rest : List ℕ) (out : List Bool) :
+    RunsLE (emit p) (bank u (w+1) k (t::rest) out)
+      (bank u (w+1) k rest (record (w+1) num t ++ out)) (overhead w t + B) := by
+  obtain ⟨ticks, bound, run⟩ := H t ht rest out
+  exact (emit_exact (num := num) t rest out run).le (Nat.add_le_add_left bound _)
 
 def sweep (p : Flow Reg) : Flow Reg := .loop (peekCode samples) (emit p)
 

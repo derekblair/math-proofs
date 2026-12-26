@@ -1599,6 +1599,8 @@ open Lean
 #print axioms HasseCounting.Stack.Reader.kept_grid
 #print axioms HasseCounting.Stack.Reader.countFactor_primitive
 #print axioms HasseCounting.Stack.Reader.kept_bound
+#print axioms HasseCounting.Stack.Reader.reader_exact
+#print axioms HasseCounting.Stack.Reader.readerTicks_le
 #print axioms HasseCounting.Stack.Reader.reader_runs
 #print axioms HasseCounting.Stack.Reader.readerCost_le
 #print axioms HasseCounting.Stack.Reader.readerCost_bound
@@ -1696,6 +1698,7 @@ open Lean
 #print axioms HasseCounting.Stack.Reader.width_output
 #print axioms HasseCounting.Stack.Reader.width_lag
 #print axioms HasseCounting.Stack.Reader.magnitudes
+#print axioms HasseCounting.Stack.SampleSweep.emit_exact
 #print axioms HasseCounting.Stack.SampleSweep.emit_runs
 #print axioms HasseCounting.Stack.SampleSweep.sweep_runs
 #print axioms HasseCounting.Stack.SampleSweep.records_eq
