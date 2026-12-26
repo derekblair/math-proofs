@@ -21,7 +21,8 @@ CHECKS = LEAN / "HasseCoverChecks.lean"
 SWEEP = "HasseCounting.Stack.SampleSweep"
 TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedSweep_runs",
            "pairedInterpolation_runs", "countingFPT", "countingTime_four", "countingTime",
-           "countingTime_labels", "finiteCountingFPT"}
+           "countingTime_labels", "finiteCountingFPT", "pairedMachine", "pairedBody_eq",
+           "pairedBody_runs", "pairedTrace"}
 COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.BooleanTime.mono",
                "HasseVertexCoverFPT.labels_eight_raw", "HasseVertexCoverFPT.labels_eight_input",
                "HasseCounting.Stack.Flow.wrap_word", "HasseCounting.Stack.Trace.outputs",

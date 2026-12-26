@@ -155,6 +155,7 @@ import HasseOrdinaryTime
 import HassePairedEntry
 import HassePairedRun
 import HasseFramedTime
+import HassePairedController
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -236,7 +237,7 @@ open Lean
     `HasseRowBranch, `HassePopulationWord, `HasseCellOperand, `HasseConvolutionWord,
     `HasseScaledRow, `HasseScaledTime, `HasseDigitMatch, `HasseOffsetMatch,
     `HasseCoefficientWord, `HasseConvolutionScan, `HasseOrdinaryRow, `HasseOrdinaryTime,
-    `HassePairedEntry, `HassePairedRun, `HasseFramedTime]
+    `HassePairedEntry, `HassePairedRun, `HasseFramedTime, `HassePairedController]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2361,3 +2362,16 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.countingTime
 #print axioms HasseCounting.Stack.SampleSweep.countingTime_labels
 #print axioms HasseCounting.Stack.SampleSweep.finiteCountingFPT
+#print axioms HasseCounting.Stack.SampleSweep.controllerWith
+#print axioms HasseCounting.Stack.SampleSweep.controllerEntry
+#print axioms HasseCounting.Stack.SampleSweep.controllerEntry_eq
+#print axioms HasseCounting.Stack.SampleSweep.pairedBody
+#print axioms HasseCounting.Stack.SampleSweep.pairedCode
+#print axioms HasseCounting.Stack.SampleSweep.pairedMachine
+#print axioms HasseCounting.Stack.SampleSweep.pairedInterpStage
+#print axioms HasseCounting.Stack.SampleSweep.pairedTerm
+#print axioms HasseCounting.Stack.SampleSweep.pairedConsumer
+#print axioms HasseCounting.Stack.SampleSweep.pairedBody_eq
+#print axioms HasseCounting.Stack.SampleSweep.pairedBodyCost
+#print axioms HasseCounting.Stack.SampleSweep.pairedBody_runs
+#print axioms HasseCounting.Stack.SampleSweep.pairedTrace

@@ -1,4 +1,5 @@
 import HasseFlow
+import HasseWords
 
 /-! Charge a complete run before converting from labels to input bits.
 The copy and trim loops together process the entire returned word once.
