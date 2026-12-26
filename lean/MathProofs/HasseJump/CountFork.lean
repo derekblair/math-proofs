@@ -90,6 +90,7 @@ private theorem finishPair_eq (r : Key) (i j : Names) (s : Packet) :
 
 variable [Fintype V] (w : Weight V)
 
+omit [DecidableEq V] in
 private theorem initial (r : Key) {g : V → ℕ} (code : codeL b g = r.1.g) :
     decodeKey (blank (b.map f) r.1.g).1 =
       (stateOf (tied noArcs g) b g,SignedDecisions.score w (tied noArcs g)) := by

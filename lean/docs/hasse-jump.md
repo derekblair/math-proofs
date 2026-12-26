@@ -567,7 +567,7 @@ The single-order equalities use mathematical compression. This stage left the te
 
 ## Tranche 38 drafts
 
-**PARTIAL and UNVERIFIED.** The algorithm starts with a coded poset and a pair of matrices encoding sign bits and binary magnitudes. A true sign negates the magnitude. Missing entries contribute zero. Each target in the numerical traversal has an exact witness. This permits a test of the original signed score at a tip using only sign bits, zero tests and the equalities of positions in the target code.
+**PARTIAL and UNVERIFIED.** The algorithm starts with a coded poset and a pair of matrices encoding sign bits and binary magnitudes. A true sign negates the magnitude. Missing sign bits default to false and missing magnitudes to zero. Each target in the numerical traversal has an exact witness. This permits a test of the original signed score at a tip using only sign bits, zero tests and the equalities of positions in the target code.
 
 | Module | Role in the draft |
 |---|---|
