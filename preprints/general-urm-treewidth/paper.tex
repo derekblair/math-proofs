@@ -633,8 +633,55 @@ Tie independence equates the two safety tests. The exterior argument
 then equates the numbered verdict with full safety under containment
 and separation. For an inserted edge its two terminal endpoints give
 the exterior condition directly. The matching guard is separate.
-Constructing these maps and the next full witness inductively on a
-valid decomposition remains open.
+
+\paragraph{Lifting the chosen scan (unverified Lean draft).}
+There is a stronger local conclusion under explicit hypotheses on
+the children. Fix a graph matching $M$ and ranks $\rho$ agreeing on
+its pairs. In a child let $F$ be the greedy forest on all introduced
+edges with both ends in $V(M)$. Assume it keeps every selection.
+Compress it to a summary $C$ with the active bag as terminals.
+Each surviving occurrence still has an original edge name, although
+its displayed ends may have moved. Supply bijections from the row's
+private vertices and occurrences to those of $C$, respecting
+unordered incidence. Require the row flags and exposed ranks to
+give the original scores on a common increasing rational scale.
+
+Invert the scheduled slots on the active bag. Decode each private
+block using its own bijection. The separator condition makes the two
+private images disjoint, and neither meets the bag. To extend this
+partial injection, send every undefined slot to its own copy in a
+separate summand. This works even when the graph is empty. Combine
+the occurrence bijections by disjoint union. At edge introduction
+the second block consists of the new edge alone. Its score follows
+from the two endpoint ranks since increasing maps preserve minima.
+Transport the actual numbered scan along these maps. Acyclicity
+uses only incidence, and every comparison along a spanning path
+is preserved.
+
+Write $D(i)$ for retention in that scan after renaming. For an input
+edge $i$ of the child, set
+\[
+ D_{\rm full}(i)\quad\Longleftrightarrow\quad
+ i\in F\ \land\ (i\in C\ \Longrightarrow\ D(i)).
+\]
+This restores contracted edges and leaves old rejects out. To see
+why the result is greedy, open the compression trace with the other
+block as exterior. Each old reject already has a spanning path in
+$F$ at its score. Replace each step of that path by the spanning
+path after opening the trace. The decisions on the exterior are
+unchanged. At a join open the right trace against the left summary,
+then the left trace against all right inputs. Disjointness of the
+original edge sets permits erasing the temporary tags.
+
+Thus the full run agrees with the numbered decisions on every
+exposed occurrence, including ties. At a join acceptance is
+equivalent to preservation of the selections in this run. For an
+active edge the matching guard is also required. With the usual
+outside-edge condition a safe run supplies a full piece witness
+and can be compressed again on the original names. It remains to
+prove that this compression represents the emitted row with its
+surviving rank pins, allowing tied occurrences to change names.
+This is needed to propagate the hypotheses to the next instruction.
 
 \paragraph{Schedule and matching projection (unverified Lean draft).}
 Start from a supplied valid nice decomposition of width $t$ in the
@@ -1088,6 +1135,50 @@ slots, and the unit sum supplies the sign in the selection statement.
 This establishes the existential root condition. It does not recover
 the particular private edge choices of the derivation.
 
+\paragraph{Reduction to one matching (unverified Lean draft).}
+Fix a valid decomposition. Split the expanded list at an introduced
+edge $e$ by removing $e$ from the allowed set in one copy and adding
+it to the required set in the other. At its unique introduction
+this partitions the selection branches, including the case of an
+empty branch. Elsewhere the partition passes through the expansion
+by concatenation, since at a join only one child contains $e$.
+The same split partitions the masked graph matchings. Once all
+edges have been decided, any surviving history forces the unique
+possible matching by the selection projection. Consequently the
+original list, up to permutation, is the concatenation of programs
+with both masks equal to $M$, over all admissible matchings $M$.
+This holds before collecting equal outputs. Requirements must be
+graph edges. Extra allowed nonedges have no instruction.
+
+In a forced program the local selection is $M$ intersected with
+the introduced edges. The covered slots therefore record local
+saturation. Activity at an introduction can also be fixed, using
+\emph{global} saturation in $M$. To see this, filter a piece by
+agreement on its current bag. Pull that condition back through
+each branch. At a forget of $x$, no edge outside the child can
+cover $x$. A successful forget requires an active $x$ to be covered,
+and an inactive slot is uncovered. Thus the erased activity bit
+agrees with membership in $V(M)$. A join imposes the same condition
+on both children. At the root the filter is vacuous, so prescribing
+activity this way preserves the forced list in order.
+
+Changing all objective weights to zero preserves states, selection
+counts and profile lists position by position. Let $L(M)$ list all
+profile lengths in this zero-weight program with prescribed activity
+and selection. The comparison for every objective and both masks
+with graph-edge requirements is equivalent to
+\[
+  L(M) = \bigl[\,g(\nu) : \nu\in\mathcal C(M)\,\bigr]
+  \quad\text{as multisets for every graph matching }M.
+\]
+For sufficiency, restore the degree $|M|$ and the weight of $M$
+to each block and concatenate. For necessity, set both masks to
+$M$, use zero weights and project the comparison at zero onto its
+second coordinate. For a single query it suffices to establish the
+displayed equality for its admissible matchings. The equality is
+still open. It would give a successful order of the same length
+for each forced profile without specifying a unique such order.
+
 \paragraph{Why the unsigned comparison should hold (written argument).}
 Keep the labels temporarily. At a node, restrict an active vertex
 order and the selected edges to each child. Compress the used level
@@ -1241,6 +1332,17 @@ by matching and number of batches agreed, as did all 356 unsigned
 comparisons grouped by weight, size and level count for zero and
 signed weights. The node comparison shares the Python numbering and
 numeric replay. These checks supply no Lean verification.
+
+On 165 small graph and decomposition inputs, a further Python
+check compared forced and activity-constrained lists for 841
+matchings. The 1,170 profile positions agreed by length with
+direct orders. A separate forest pass used two opposite tie orders
+on original occurrence names. It checked acyclicity and threshold
+spanning after lifting in 46,430 cases, including 398 failures of
+selected-edge safety. In 46,032 recompressions the multisets of
+endpoint pairs and scores agreed, while the surviving names differed
+in 130 cases. The history pass shares the earlier branch routines.
+The forest pass does not reproduce the numbered tie order.
 
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
