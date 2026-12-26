@@ -1,0 +1,20 @@
+K4 adjacent tiny anchor: 245023/125000 = 1.9601840000
+K4 core low lift: 209/120 = 1.7416666667
+K4 cores grouped: 24295041/12415000 = 1.9569102698
+K4 cores low: 49/25 = 1.9600000000
+mask lookup: 157/100 = 1.5700000000
+mask rows: 391/200 = 1.9550000000
+one-direct both high: 4761/2500 = 1.9044000000
+one-direct both low: 49/25 = 1.9600000000
+one-direct only one end high: 9/5 = 1.8000000000
+theta direct mask: 7/4 = 1.7500000000
+theta high row: 49/25 = 1.9600000000
+theta low arm mask: 28/15 = 1.8666666667
+theta one heavy: 87/50 = 1.7400000000
+theta one light: 87/50 = 1.7400000000
+theta two heavy: 1510161/781250 = 1.9330060800
+theta two light: 48/25 = 1.9200000000
+weighted C4 bound: 180023/125000 = 1.4401840000
+wheel: 243773/125000 = 1.9501840000
+Exact support obligations: {'theta raw': 21, 'triangle -> two-direct': 4, 'triangle -> one-direct': 1, 'five-direct': 4, 'four-direct disjoint': 2, 'four-direct adjacent': 1} nontrivial original/folded theta menu entries 24
+612 independent signed literal grouping controls passed

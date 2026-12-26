@@ -1,0 +1,5 @@
+336 balanced cuts and max common-boundary histogram {2: 6330, 3: 24510, 4: 19245, 5: 6195}
+common-anchor family maxima {4: 50, 5: 14}
+binary branchwidth literal subset recurrence 4
+one-hot exact evaluation grid 6561 entries; width 4
+one-hot exact evaluation grid 59049 entries; width 5
