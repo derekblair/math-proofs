@@ -78,14 +78,18 @@ omit [Fintype I] [DecidableEq I] in
 theorem blockDivisor_eq (R : I → Finset (Fin n)) (s : Finset I) :
     blockDivisor n s (Sparse.cross R s) = Bits.boardDivisor R s := by rfl
 
-def packedRun (α : ℕ) (h : Heap n) (p : ℕ) (xs : List (Fin n)) : Panel xs × ℕ :=
-  let z := chosen h p xs
+def packOutputs (α : ℕ) (xs : List (Fin n)) (z : Selected xs.toFinset)
+    (words : Words (bits (limit (Fin n)))) : Panel xs × ℕ :=
   let s := keys z.ids
-  let M := decode (rowOrder xs) (winnerOrder z) (rectangleWords h p xs z)
+  let M := decode (rowOrder xs) (winnerOrder z) words
   let g := blockDivisor n s M
   let b := spanBits n s.card
   let u := blockTable n α s M
   (⟨z,bias b g.1,pack (rowOrder xs) (winnerOrder z) (fun i j => bias b (u.1 i j))⟩,u.2 + g.2)
+
+def packedRun (α : ℕ) (h : Heap n) (p : ℕ) (xs : List (Fin n)) : Panel xs × ℕ :=
+  let z := chosen h p xs
+  packOutputs α xs z (rectangleWords h p xs z)
 
 /-- Equality includes the counters as well as the packed identifiers,
 signed coefficients and divisor. -/
@@ -95,7 +99,7 @@ theorem packedRun_eq (α : ℕ) (t : Index h p (panel N xs ys).1) :
     refine (card_le_univ _).trans ?_
     rw [Fintype.card_coe]
     simpa using card_le_univ xs.toFinset
-  simp only [packedRun,chosenRun,rectangleWords_eq t,supports_eq t,blockDivisor_eq,
+  simp only [packedRun,packOutputs,chosenRun,rectangleWords_eq t,supports_eq t,blockDivisor_eq,
     blockTable_eq α (support N xs.toFinset ys.toFinset) _ hs]
 
 end DyadicRank.Cache.Slots

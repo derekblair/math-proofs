@@ -164,8 +164,8 @@ theorem panelBatch_spec (t : Index h p (panel N xs ys).1)
     obtain ⟨hb,hc⟩ := slotVote_spec (support N xs.toFinset ys.toFinset) v hv n hn
     refine ⟨hb,?_⟩
     unfold shared
-    rw [hc,bank_eq n _ _ hn,PanelVote.voteFee,mul_add]
-    rfl
+    rw [hc,bank_eq n _ _ hn,PanelVote.voteFee]
+    simp only [rounds,bits,mul_add]
 
 theorem panelBatch_basis (t : Index h p (panel N xs ys).1)
     (v : Array xs.toFinset) (hv : v.toList.Nodup) :

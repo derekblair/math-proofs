@@ -10,13 +10,12 @@ namespace DyadicRank.Cache.Slots
 open Arena Route Sparse Finset
 variable {n p d r : ℕ} {h : Heap n} {N : Input n} {xs ys vs : List (Fin n)}
 
-def rectangleUnits (w : ℕ) (h : Heap n) (p : ℕ) (xs : List (Fin n)) (z : Selected xs.toFinset) :=
-  let cells := pack (rowOrder xs) (winnerOrder z) (fun i j => field h p xs i j.val)
+def rectangleUnits (n w : ℕ) (cells : Array Arena.Sum) :=
   queryUnits n w (total Arena.Sum.reads cells) (total Arena.Sum.columns cells)
 
 theorem rectangleUnits_le (w : ℕ) (t : Index h p (panel N xs ys).1)
     (hr : (cut (host N) xs.toFinset ys.toFinset).rank ≤ r) :
-    rectangleUnits w h p xs (chosen h p xs) ≤
+    rectangleUnits n w (rectangleCells h p xs (chosen h p xs)) ≤
       (2*xs.toFinset.card+arcs N xs.toFinset ys.toFinset)*r*probeUnit n w := by
   let z := chosen h p xs
   let a := field h p xs
@@ -48,7 +47,7 @@ theorem packedBits_le (α : ℕ) (t : Index h p (panel N xs ys).1)
   have ha : (uniqueIds xs).1.toArray.size = xs.toFinset.card := by
     simpa only [Fintype.card_fin,Fintype.card_coe] using Fintype.card_congr (rowOrder xs)
   have hc : b.coeffs.size = xs.toFinset.card * z.ids.size := by
-    simp only [b,payload,packedRun,pack,Array.size_ofFn,ha,z]
+    simp only [b,payload,packedRun,packOutputs,pack,Array.size_ofFn,ha,z]
   have hd : (keys z.ids).card ≤ r := chosen_rank t hr
   have hm := hc.le.trans (Nat.mul_le_mul_left _ (he.le.trans hd))
   change z.ids.size*height n + (b.coeffs.size+1)*(spanBits n (keys z.ids).card+1) ≤ _
@@ -58,9 +57,10 @@ theorem packedBits_le (α : ℕ) (t : Index h p (panel N xs ys).1)
   nlinarith
 
 def buildPanel (α w : ℕ) (h : Heap n) (p : ℕ) (xs : List (Fin n)) :=
-  let b := packedRun α h p xs
-  let z := b.1.z
-  (b.1,selectionUnits n w z + rectangleUnits w h p xs z + b.2 + boardBits (payload b.1))
+  let z := chosen h p xs
+  let cells := rectangleCells h p xs z
+  let b := packOutputs α xs z (encode (bits (limit (Fin n))) cells)
+  (b.1,selectionUnits n w z + rectangleUnits n w cells + b.2 + boardBits (payload b.1))
 
 def arcRate (n w r : ℕ) := ((height n+1)*(2*r)+r)*probeUnit n w
 

@@ -146,9 +146,11 @@ def rowOrder (xs : List (Fin n)) :=
 
 def winnerOrder (z : Selected I) := positions z.ids z.nodup
 
+def rectangleCells (h : Heap n) (p : ℕ) (xs : List (Fin n)) (z : Selected xs.toFinset) :=
+  pack (rowOrder xs) (winnerOrder z) (fun i j => field h p xs i j.val)
+
 def rectangleWords (h : Heap n) (p : ℕ) (xs : List (Fin n)) (z : Selected xs.toFinset) :=
-  encode (bits (limit (Fin n))) (pack (rowOrder xs) (winnerOrder z)
-    (fun i j => field h p xs i j.val))
+  encode (bits (limit (Fin n))) (rectangleCells h p xs z)
 
 def slotBoard (h : Heap n) (p : ℕ) (xs : List (Fin n)) (z : Selected xs.toFinset) :
     Board n xs.toFinset :=
@@ -163,7 +165,7 @@ def readBoard (xs : List (Fin n)) (z : Selected xs.toFinset) {b : ℕ} (u : Word
 theorem rectangleWords_eq (t : Index h p (panel N xs ys).1) (z : Selected xs.toFinset) :
     decode (rowOrder xs) (winnerOrder z) (rectangleWords h p xs z) =
       Sparse.cross (support N xs.toFinset ys.toFinset) (keys z.ids) := by
-  unfold rectangleWords
+  unfold rectangleWords rectangleCells
   rw [decode_pack (rowOrder xs) (winnerOrder z) (fun i j => field h p xs i j.val)
     (bits (limit (Fin n))) (fun i j => (Nat.lt_succ_of_le
       ((field_valid t).small i j.val)).trans_le (Nat.le_pow_clog (by decide) _))]
