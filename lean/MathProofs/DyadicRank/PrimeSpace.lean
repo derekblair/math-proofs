@@ -8,6 +8,39 @@ namespace DyadicRank.Cache.Slots.Deferred.Direct
 open Arena Route Sparse Hier
 variable {n r : ℕ} {o : Order (Fin n)} {N : Input n} {v : Image n}
 
+/-- Count the prime array, one address register and two long words
+between calls. Neither the workspace nor arithmetic scratch is in
+this subtotal. The second bound is the entire prime transport fee. -/
+theorem controller_bound (n M p : ℕ) :
+    let t := Radix.requests (WordSieve.bound n M p)
+    let b := WordSieve.bits n M p
+    let k := WordSieve.wide n M p
+    t*(b+1)+cursorWidth t+2*k ≤ 5*k ∧ Radix.PrimeTape.fee b t ≤ 15*k := by
+  intro t b k
+  let m := WordSieve.rounds n M p
+  let x := m+height n*Sparse.perRow (Fin n)*n
+  have ht : t ≤ m := WordSieve.rounds_le n M p
+  have hm : 0 < m := by
+    dsimp only [m,WordSieve.rounds,Hier.primeCountBound]
+    omega
+  have hn : m+1 ≤ searchLimit x := by
+    have hx : m ≤ x := Nat.le_add_right _ _
+    exact (show m+1 ≤ 8*(x+1) by omega).trans
+      (Nat.le_mul_of_pos_right _ (Nat.succ_pos (Nat.clog 2 (x+1))))
+  have hc : cursorWidth t ≤ b := Nat.clog_mono_right 2 ((Nat.succ_le_succ ht).trans hn)
+  have hb : 0 < b := by
+    have hpow : m+1 ≤ 2^b := hn.trans (Nat.le_pow_clog (by decide) _)
+    by_contra! h
+    rw [show b = 0 by omega,pow_zero] at hpow
+    omega
+  have htb : t*b ≤ b*m := (Nat.mul_comm t b).le.trans (Nat.mul_le_mul_left b ht)
+  have htl : t*cursorWidth t ≤ b*m := (Nat.mul_le_mul_left t hc).trans htb
+  have htm : t ≤ b*m := ht.trans (Nat.le_mul_of_pos_left _ hb)
+  have hl : cursorWidth t ≤ b*m := hc.trans (Nat.le_mul_of_pos_right _ hm)
+  have hk : k = b*m+1 := rfl
+  rw [Radix.PrimeTape.fee_eq,Nat.mul_succ t b]
+  constructor <;> omega
+
 set_option maxHeartbeats 1000000 in
 theorem prime_space (σ : PrimeTable.Screening) (e : Ready o N v)
     (α M p : ℕ) (hr : bounded (host N) r (depth o) o.vertices)

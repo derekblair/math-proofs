@@ -72,6 +72,11 @@ def fee (b t : ℕ) :=
   let L := cursorWidth t
   t*writeRate b L+1+t*readRate b L+(L+1)
 
+theorem fee_eq (b t : ℕ) :
+    fee b t = 3*(t*b)+4*(t*cursorWidth t)+7*t+cursorWidth t+2 := by
+  unfold fee writeRate readRate transfer
+  ring
+
 /-- The count comes from the request, so sizing never traverses qs. -/
 def sweep (b k B t : ℕ) (f : WorkingOracle W) (w : W)
     (qs : List ℕ) (h : ∀ q ∈ qs, q.Prime) :=

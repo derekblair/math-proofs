@@ -86,6 +86,19 @@ def check_fee(n, b, w, alpha, directory, ram, charge, copy_transfers, copy_contr
     return fee
 
 
+def prime_bound(n, M, p):
+    """Prime transport and live storage between CRT updates."""
+    t = c(2*(n*M)**(2+p)+1)
+    m = 2+(c(n)+c(M))*(2+p)
+    L, b = c(t+1), c(search(m+2*c(n)**2*n))
+    k = b*m+1
+    assert t <= m and L <= b and 1 <= b
+    assert t*(b+1)+L+2*k <= 5*k
+    transfer = b+1+L+1
+    charge = t*(b+1+transfer+L+1)+1+t*(transfer+L+1)+L+1
+    assert charge == t*(3*b+4*L+7)+L+2 <= 15*k
+
+
 def main():
     checks = 0
     hosts = [*range(257), *(2**j+e for j in range(9, 65) for e in (-1, 0, 1))]
@@ -95,6 +108,11 @@ def main():
             opening_bound(n, b, w, alpha, r)
             checks += 1
     print('opening bounds', checks)
+    scales = (0, 1, 2, 3, 2**32-1, 2**32, 2**32+1)
+    roles = (0, 1, 3, 8, 64)
+    for n, M, p in product(hosts, scales, roles):
+        prime_bound(n, M, p)
+    print('prime bounds', len(hosts)*len(scales)*len(roles))
 
 
 if __name__ == '__main__':

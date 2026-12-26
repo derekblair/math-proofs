@@ -11,12 +11,14 @@ open scoped Classical
 #print axioms DyadicRank.Radix.PrimeTape.retreat_zero
 #print axioms DyadicRank.Radix.PrimeTape.retreat_succ
 #print axioms DyadicRank.Radix.PrimeTape.drain_split
+#print axioms DyadicRank.Radix.PrimeTape.fee_eq
 #print axioms DyadicRank.Radix.PrimeTape.sweep_eq
 #print axioms DyadicRank.Radix.PrimeTape.generateTape_spec
 #print axioms DyadicRank.Radix.PrimeTape.atCut_eq
 #print axioms DyadicRank.Radix.PrimeTape.product_bits
 #print axioms DyadicRank.Radix.PrimeTape.registers
 #print axioms DyadicRank.Cache.Slots.screened_width
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.controller_bound
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.prime_space
 #print axioms DyadicRank.Radix.consumeWith_spec
 #print axioms DyadicRank.Radix.generateWith_spec
