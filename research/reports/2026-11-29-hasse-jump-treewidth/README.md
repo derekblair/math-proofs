@@ -96,3 +96,11 @@ For a subset of covers, `path_block` in `MathProofs.HasseJump.Contraction` chara
 ## Status through tranche 11
 
 The binary programme now outputs an optimal vertex list on a supplied schedule. The formal cost includes construction of a forest and schedule from supplied highest bags and bag parents with depth bounded by max(h(t+1)−1,0). Schedule validation has a separate polynomial bound. The width-only algorithm, efficient signed bag counts and ranking, clique-width algorithms and ETH bounds remain open in Lean. See [VERIFY-196.md](../../../VERIFY-196.md).
+
+## Tranche 25 replays
+
+Run each script with `python3 -B` in this directory. The [verification record](../../../VERIFY-196.md#tranche-25) has the full replay table. These tests compare finite computations. The Lean drafts in tranches 23 through 25 are **UNVERIFIED**.
+
+* [jump_modulator_replay.py](jump_modulator_replay.py) checks the supplied optimum, forced numerical pairs, count equality and every deletion to stars on labelled orders through five vertices.
+* [jump_prefix_replay.py](jump_prefix_replay.py) compares signed weak-order sums against subsets of literal bump sets, including negative and zero weights, contradictory decisions and incidence vector recovery.
+* [jump_c6_code_replay.py](jump_c6_code_replay.py) compares numerical matrices across arc orders and checks the offset by exhaustive matching and a separate order-ideal recurrence on small cases.

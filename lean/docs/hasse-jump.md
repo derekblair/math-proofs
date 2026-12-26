@@ -2,7 +2,7 @@
 
 [Tranche 22 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 24.** The [tranche 23 drafts](#tranche-23-drafts) and [tranche 24 drafts](#tranche-24-drafts) await a fresh Lean build, axiom audit and kernel replay on bakkie. The latest completed library audit covers tranche 21.
+**PARTIAL and UNVERIFIED, tranche 25.** The drafts in [tranche 23](#tranche-23-drafts), [tranche 24](#tranche-24-drafts) and [tranche 25](#tranche-25-drafts) await a fresh Lean build, axiom audit and kernel replay on bakkie. The latest completed library audit covers tranche 21.
 
 ```lean
 import MathProofs.HasseJump
@@ -257,3 +257,37 @@ The test and the final traversal share `pts_tail` in [StackStep](../MathProofs/H
 For Hasse treewidth w and raw weight code size D, put `u = Q(5(w+1)+2)`. The weighted time target is `C ((u+1)(n+D+1))^E`. The input consists of a coded order and binary weights. The unweighted function `jumpResult` takes the order alone and returns `(n - 1 - maxBumps, indices)` with truncated subtraction and a list from `minJumpExts`. Its bound drops D and uses `width_factor` to replace u+1 by `(w+2)^(73(w+1))`. None of these functions compute exact treewidth or return a decomposition.
 
 [HasseJumpAudit](../HasseJumpAudit.lean) includes the proposed time statement, a tree-machine instance, axiom queries and examples for failed descendants, nonmonotone tests, the empty order and the final scan. These checks have yet to run.
+
+## Tranche 25 drafts
+
+**UNVERIFIED.** The [verification record](../../VERIFY-196.md#tranche-25) separates the Python replays and source scans from the pending Lean checks. The following declarations are under `HasseJump`.
+
+### Supplied deletion sets
+
+| File | Role in the proposed proof |
+|---|---|
+| [Relabel](../MathProofs/HasseJump/Relabel.lean) | `treewidthLE_comap` transports bags along an equivalence. `maxBumps_equiv` transports the objective. `jumpNumber` uses truncated subtraction, including on the empty order. |
+| [CodedPairs](../MathProofs/HasseJump/CodedPairs.lean) | `minJumpExts_equiv` recovers a preimage of each optimal list. `jumpNumber_lift` and `knownPairs_lift` transfer the optimum and the immediate successor of every even index to the numerical order matrix. |
+| [ModulatorReduction](../MathProofs/HasseJump/ModulatorReduction.lean) | `Modulator.query` supplies the lifted order, doubled deletion list and optimum. `query_count`, `query_param` and `query_size` give the original count, 2K and 2n. `pts_query` and `source_size` feed the time implication `extensions_of_minJump`. |
+
+The source contains an order matrix and a list of K distinct indices leaving stars in the cover graph. The existence of centres is a promise. The target promises height at most two, an exact jump number, forced private pairs and a list leaving a forest with component diameters at most five. Both parameters measure the supplied list. The missing hardness theorem is for extension counting on this source, as in the interval-star route of #194.
+
+### Conditioned counts of required subsets
+
+| File | Role in the proposed proof |
+|---|---|
+| [PrefixRank](../MathProofs/HasseJump/PrefixRank.lean) | `rank_eq` identifies the computation from count queries with `decisionRank` on the filtered family. `read_rank` follows the distinguished member down each branch. `inverse` covers all valid indices for any separating tests. |
+| [SignedDecisions](../MathProofs/HasseJump/SignedDecisions.lean) | `clipped_optimum` uses `score_le` and `score_trim` to find the maximum signed score. `mass_eq` applies source-batch cancellation to any original score and partial assignment. `count_eq` and `count_scheduled` identify optimum counts. `inverse` specializes to tests that include every cover. |
+
+`PrefixRank.unrank` takes the counter, the remaining keys, the current decisions and the index. The output lists bits in key order. The counter receives decisions newest first. The signed reference counter ranges over all Boolean matrices. A negative bump in a realizing extension need not belong to its required subset. Efficient signed bag counts and the binary time bounds for these queries and decisions remain open.
+
+### Six-cycle reduction
+
+| File | Role in the proposed proof |
+|---|---|
+| [SixCycleCode](../MathProofs/HasseJump/SixCycleCode.lean) | `SixCycle.Instance.number_bijective`, `scan_iff` and `rel_target` identify the Boolean matrix constructed from an arbitrary ordering of the arcs with the lift in [SixCycle](../MathProofs/HasseJump/SixCycle.lean). |
+| [SixCycleReduction](../MathProofs/HasseJump/SixCycleReduction.lean) | `Instance.reduce` returns an order of height at most two. `target_size`, `target_width`, `target_bumps`, `target_jump` and `decode_jump` give the parameter and objective statements on the actual code. |
+| [SixCycleCost](../MathProofs/HasseJump/SixCycleCost.lean) | `pts_matrix`, `pts_reduce` and `pts_decode` charge both sides of one call. `input_size`, `output_size` and `answer_size` yield the overhead in `runs_feedback`, polynomial in the source vertex count. |
+| [SixCycleTime](../MathProofs/HasseJump/SixCycleTime.lean) | `SmallFactor.peak` and `SmallFactor.affine` give the closure properties for `feedback_of_jump`. Its contrapositive `jump_lower` assumes the DFVS lower bound in the same model. |
+
+For source width w the target width is at most max(2w+1,7). The proof takes a maximum over the entire allowed range, so no monotonicity of the time factor is required. `SmallFactor f` asks that every fixed power of f(w)+1 be bounded by a constant times (w+2)^(w+1). The [paper](../../preprints/hasse-jump-treewidth/paper.tex) gives the logarithmic interpretation and the application of the published ETH lower bound. The Lean implication starts with a bound on loopless digraphs measured by underlying treewidth. The formal derivation from ETH and the separate thin Hitting Set reduction remain open.
