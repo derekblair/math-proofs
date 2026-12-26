@@ -173,6 +173,12 @@ def sweep_theorems(code):
                 yield name
 
 
+def compile_order(graph):
+    """Put the closed set of headline imports first, preserving dependency order."""
+    priority = dependency_closure(graph, HEADLINES)
+    return sorted(TopologicalSorter(graph).static_order(), key=lambda name: name not in priority)
+
+
 def plan():
     paths = {}
     for tree in TREES:
@@ -200,7 +206,7 @@ def plan():
         raise ValueError("duplicate axiom request")
     if missing := (proofs | COST_PROOFS | {f"{SWEEP}.{key}" for key in TARGETS}) - set(requests):
         raise ValueError(f"missing axiom requests for {sorted(missing)}")
-    order = list(TopologicalSorter(graph).static_order())
+    order = compile_order(graph)
     print(f"Static checks passed for {len(order)} report modules and both drivers. "
           f"{len(requests)} distinct axiom requests including {len(proofs)} public sample proofs.",
           flush=True)
@@ -371,23 +377,32 @@ def check_replays(output):
     print(f"Matched {len(rows)} convolution rows, ten reconstruction formulas and the short proper-core split clock.", flush=True)
 
 
-def compile_reports(order, graph, compile_one):
-    """Collect independent failures without importing stale objects for failed dependencies."""
+def compile_reports(order, graph, compile_one, *, checkpoint_after, checkpoint):
+    """Keep one failure map across the checkpoint, including blocked imports."""
     compiled = []
     failed, blocked = set(), set()
-    for file in order:
-        name = file.stem
-        if any(dep in failed or dep in blocked for dep in graph[name]):
-            blocked.add(name)
-            continue
-        try:
-            compile_one(file)
-        except subprocess.CalledProcessError as error:
-            if error.returncode != 1:
-                raise
-            failed.add(name)
-        else:
-            compiled.append(file)
+
+    def compile_group(files):
+        for file in files:
+            name = file.stem
+            if any(dep in failed or dep in blocked for dep in graph[name]):
+                blocked.add(name)
+                continue
+            try:
+                compile_one(file)
+            except subprocess.CalledProcessError as error:
+                if error.returncode != 1:
+                    raise
+                failed.add(name)
+            else:
+                compiled.append(file)
+
+    boundary = len(checkpoint_after)
+    if {file.stem for file in order[:boundary]} != checkpoint_after:
+        raise ValueError("expected all headline dependencies first")
+    compile_group(order[:boundary])
+    checkpoint(compiled)
+    compile_group(order[boundary:])
     return compiled, failed, blocked
 
 
@@ -564,66 +579,9 @@ def run_phases(order, graph, requests, work, env, logs, status):
         if not obj.is_file():
             raise FileNotFoundError(obj)
 
-    status(f"compile START ({len(order)} modules)")
-    try:
-        compiled, errors, blocked = compile_reports(order, graph, compile_one)
-    except (Exception, SystemExit) as error:
-        status(f"compile FAILED ({error})")
-        raise
+    failed = []
 
-    # A compiler failure can leave an object on disk. Eligibility comes
-    # from successful processes across an import closure, never a directory scan.
-    ready = {file.stem for file in compiled}
-    roots = [root for root, scope in scopes.items() if scope <= ready]
-
-    def headline(log):
-        driver = logs / "HasseCoverHeadline.lean"
-        code, names = headline_driver(roots)
-        driver.write_text(code, encoding="utf-8")
-        output = run_logged([*flags, f"--root={logs}", driver], env, log, capture=True)
-        if driver.read_text(encoding="utf-8") != code:
-            raise ValueError("headline source changed during verification")
-        check_named_axioms(output, names)
-
-    def audit(log):
-        check_audit(run_logged([*flags, AUDIT], env, log, capture=True), requests, len(order))
-
-    def execute(log):
-        check_replays(run_logged([*flags, CHECKS], env, log, capture=True))
-
-    def kernel(log):
-        replay_kernel(compiled, env, log)
-
-    phases, failed = [], []
-    if errors:
-        failed.append("compile")
-        status(f"compile FAILED (failed {sorted(errors)}, blocked {sorted(blocked)})")
-    else:
-        status("compile PASSED")
-
-    # Preserve the typed results even when the declaration-wide audit is
-    # blocked. The latter is always required for overall success.
-    for root, scope in scopes.items():
-        if missing := scope - ready:
-            status(f"headline {root} SKIPPED (missing {sorted(missing)})")
-        else:
-            status(f"headline {root} eligible ({len(scope)} modules)")
-    if roots:
-        phases.append(("headline", headline))
-    if errors:
-        status("audit SKIPPED (incomplete compilation)")
-        status(f"Eligible for partial replay: {len(compiled)} of {len(order)} modules")
-    else:
-        phases.append(("audit", audit))
-    # Replay first so a slow simulation cannot delay its evidence.
-    if compiled:
-        phases.append(("kernel", kernel))
-    if missing := executable - ready:
-        status(f"execution SKIPPED (missing {sorted(missing)})")
-    else:
-        status(f"execution eligible ({len(executable)} modules)")
-        phases.append(("execution", execute))
-    for name, action in phases:
+    def run_phase(name, action, *, partial=None):
         log = logs / f"{name}.log"
         status(f"{name} START")
         try:
@@ -634,12 +592,69 @@ def run_phases(order, graph, requests, work, env, logs, status):
                 traceback.print_exc(file=out)
             status(f"{name} FAILED ({error})")
         else:
-            if name == "kernel" and errors:
-                status(f"kernel PARTIAL ({len(compiled)} compiled modules replayed)")
-            elif name == "headline" and len(roots) < len(scopes):
-                status(f"headline PARTIAL (checked {roots})")
+            status(f"{name} PARTIAL ({partial})" if partial else f"{name} PASSED")
+
+    def headline(log, roots):
+        driver = logs / "HasseCoverHeadline.lean"
+        code, names = headline_driver(roots)
+        driver.write_text(code, encoding="utf-8")
+        output = run_logged([*flags, f"--root={logs}", driver], env, log, capture=True)
+        if driver.read_text(encoding="utf-8") != code:
+            raise ValueError("headline source changed during verification")
+        check_named_axioms(output, names)
+
+    def checkpoint(compiled):
+        # A failed compiler can leave an object on disk. Count only successful
+        # processes in each closure, even when the last root was blocked.
+        ready = {file.stem for file in compiled}
+        roots = []
+        for root, scope in scopes.items():
+            if missing := scope - ready:
+                status(f"headline {root} SKIPPED (missing {sorted(missing)})")
             else:
-                status(f"{name} PASSED")
+                status(f"headline {root} eligible ({len(scope)} modules)")
+                roots.append(root)
+        if roots:
+            partial = f"checked {roots}" if len(roots) < len(scopes) else None
+            run_phase("headline", lambda log: headline(log, roots), partial=partial)
+
+    priority = set().union(*scopes.values())
+    status(f"compile START ({len(order)} modules)")
+    status(f"headline checkpoint after {len(priority)} modules")
+    try:
+        compiled, errors, blocked = compile_reports(
+            order, graph, compile_one, checkpoint_after=priority, checkpoint=checkpoint)
+    except (Exception, SystemExit) as error:
+        status(f"compile FAILED ({error})")
+        raise
+    ready = {file.stem for file in compiled}
+
+    def audit(log):
+        check_audit(run_logged([*flags, AUDIT], env, log, capture=True), requests, len(order))
+
+    def execute(log):
+        check_replays(run_logged([*flags, CHECKS], env, log, capture=True))
+
+    def kernel(log):
+        replay_kernel(compiled, env, log)
+
+    if errors:
+        failed.append("compile")
+        status(f"compile FAILED (failed {sorted(errors)}, blocked {sorted(blocked)})")
+        status("audit SKIPPED (incomplete compilation)")
+        status(f"Eligible for partial replay: {len(compiled)} of {len(order)} modules")
+    else:
+        status("compile PASSED")
+        run_phase("audit", audit)
+    # Replay first so a slow simulation cannot delay its evidence.
+    if compiled:
+        partial = f"{len(compiled)} compiled modules replayed" if errors else None
+        run_phase("kernel", kernel, partial=partial)
+    if missing := executable - ready:
+        status(f"execution SKIPPED (missing {sorted(missing)})")
+    else:
+        status(f"execution eligible ({len(executable)} modules)")
+        run_phase("execution", execute)
     if failed:
         raise SystemExit(f"Failed phases: {', '.join(failed)}. See {logs}.")
 

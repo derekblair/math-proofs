@@ -18,10 +18,13 @@ build = driver["build"]
 
 class PhaseTests(TestCase):
     def simulate(self, failures=(), *, invalid=(), drift=None, bad_pin=False, replay=None,
-                 axiom="propext", checks="import M1"):
+                 axiom="propext", checks="import M1", extra_imports=None, fatal=None):
+        from subprocess import CalledProcessError
+
         order = [Path(f"M{i}.lean") for i in range(17)]
         graph = {file.stem: [] for file in order}
         graph["M1"] = ["M0"]
+        graph.update(extra_imports or {})
         calls = []
 
         def inputs():
@@ -60,7 +63,7 @@ class PhaseTests(TestCase):
                 if replay is not None and cmd == "kernel-M0":
                     names = replay
                 proc.stdout.extend(f"replaying {name}\n" for name in names)
-            proc.returncode = int(cmd in failures)
+            proc.returncode = -9 if cmd == fatal else int(cmd in failures)
             return popen.return_value
 
         def validate(output, *_):
@@ -80,7 +83,11 @@ class PhaseTests(TestCase):
                 redirect_stdout(StringIO()):
             popen.side_effect = process
             work = Path(tmp) / "objects"
-            if failures or invalid or drift or bad_pin or replay is not None or axiom != "propext":
+            if fatal:
+                with self.assertRaises(CalledProcessError) as error:
+                    build(order, graph, [], work)
+                self.assertEqual(error.exception.returncode, -9)
+            elif failures or invalid or drift or bad_pin or replay is not None or axiom != "propext":
                 with self.assertRaises(SystemExit):
                     build(order, graph, [], work)
             else:
@@ -97,9 +104,11 @@ class PhaseTests(TestCase):
     def test_success(self):
         calls, logs = self.simulate()
         self.assertEqual(set(logs), {"summary", "compile", "headline", "audit", "kernel", "execution"})
-        self.assertEqual(calls[-5:], ["HasseCoverHeadline", "HasseCoverAudit",
-                                     "kernel-M0", "kernel-M16", "HasseCoverChecks"])
-        self.assertIn("headline PASSED", logs["summary"])
+        self.assertEqual(calls[calls.index("M0"):],
+                         ["M0", "M1", "HasseCoverHeadline", *[f"M{i}" for i in range(2, 17)],
+                          "HasseCoverAudit", "kernel-M0", "kernel-M16", "HasseCoverChecks"])
+        self.assertLess(logs["summary"].index("headline PASSED"),
+                        logs["summary"].index("compile PASSED"))
         self.assertIn("headline M1 eligible (2 modules)", logs["summary"])
         self.assertEqual(logs["kernel"].count("Matched kernel replay:"), 2)
         self.assertIn("kernel replay passed.", logs["summary"])
@@ -107,11 +116,32 @@ class PhaseTests(TestCase):
     def test_unrelated_failure_preserves_headline_and_execution(self):
         calls, logs = self.simulate(["M16"])
         self.assertNotIn("HasseCoverAudit", calls)
-        self.assertEqual(calls[-3:], ["HasseCoverHeadline", "kernel-M0", "HasseCoverChecks"])
+        self.assertLess(calls.index("HasseCoverHeadline"), calls.index("M16"))
+        self.assertEqual(calls[-2:], ["kernel-M0", "HasseCoverChecks"])
         for marker in ("compile FAILED", "headline PASSED", "audit SKIPPED",
                        "kernel PARTIAL", "execution PASSED"):
             self.assertIn(marker, logs["summary"])
         self.assertNotIn("kernel replay passed.", logs["summary"])
+
+    def test_later_compiler_abort_preserves_only_the_checkpoint(self):
+        calls, logs = self.simulate(fatal="M2")
+        self.assertEqual(calls[-4:], ["M0", "M1", "HasseCoverHeadline", "M2"])
+        self.assertEqual(set(logs), {"summary", "compile", "headline"})
+        self.assertIn("headline PASSED", logs["summary"])
+        self.assertIn("compile FAILED", logs["summary"])
+        self.assertNotIn("kernel replay passed.", logs["summary"])
+
+    def test_failure_blocks_dependents_across_the_checkpoint(self):
+        calls, logs = self.simulate(["M1"], extra_imports={"M2": ["M1"], "M3": ["M2"]},
+                                    checks="import M3")
+        start = calls.index("M0")
+        self.assertEqual(calls[start:start+4], ["M0", "M1", "HasseCoverHeadline", "M4"])
+        self.assertIn("headline PARTIAL (checked ['M0'])", logs["summary"])
+        self.assertIn("failed ['M1'], blocked ['M2', 'M3']", logs["summary"])
+        self.assertIn("execution SKIPPED (missing ['M1', 'M2', 'M3'])", logs["summary"])
+        self.assertIn("kernel PARTIAL (14 compiled modules replayed)", logs["summary"])
+        self.assertNotIn("HasseCoverAudit", calls)
+        self.assertNotIn("HasseCoverChecks", calls)
 
     def test_partial_headline_excludes_failed_roots(self):
         calls, logs = self.simulate(["M1"])
@@ -215,10 +245,24 @@ class PhaseTests(TestCase):
 
 
 class InputTests(TestCase):
+    def test_closed_priority_group_preserves_order_with_shared_dependencies(self):
+        graph = {"other": [], "shared": [], "top": ["left", "right"],
+                 "left": ["shared"], "right": ["shared"], "later": ["other", "left"]}
+        with patch.dict(build.__globals__, HEADLINES={"top": {}}):
+            self.assertEqual(driver["compile_order"](graph),
+                             ["shared", "left", "right", "top", "other", "later"])
+
     def test_headline_driver_uses_audited_targets_and_dependency_closures(self):
         with redirect_stdout(StringIO()):
-            _, graph, requests = driver["plan"]()
+            order, graph, requests = driver["plan"]()
         roots = driver["HEADLINES"].keys()
+        priority = driver["dependency_closure"](graph, roots)
+        self.assertEqual({file.stem for file in order[:len(priority)]}, priority)
+        ready = set()
+        for file in order:
+            self.assertTrue(ready.issuperset(graph[file.stem]), file.stem)
+            ready.add(file.stem)
+        self.assertEqual(ready, graph.keys())
         code, names = driver["headline_driver"](roots)
         self.assertEqual(driver["imports"](code), list(roots))
         self.assertEqual(len(names), len(set(names)))
