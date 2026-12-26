@@ -1,0 +1,10 @@
+Elapsed seconds by disjoint pilot pack, old primary and alternate:
+0 1.691	0.596
+1 1.405	0.620
+2 1.385	0.533
+3 1.438	0.553
+4 1.422	0.559
+5 1.398	0.631
+New adaptive aggregate pilot and pack-0 elapsed seconds:
+pilot 2.811	1.622
+pack0 13.953	7.486

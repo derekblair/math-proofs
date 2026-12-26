@@ -1,0 +1,7 @@
+0 raw 172032 stabilizer 128 marked 1975 s1=978 s2=525 s4=358 s8=110 s16=4
+1 raw 170496 stabilizer 32 marked 5928 s1=4872 s2=768 s4=288
+2 raw 170496 stabilizer 32 marked 5394 s1=5268 s2=114 s4=12
+3 raw 172032 stabilizer 64 marked 3638 s1=2116 s2=816 s4=606 s8=100
+4 raw 170496 stabilizer 16 marked 11088 s1=10224 s2=864
+5 raw 170496 stabilizer 16 marked 10728 s1=10584 s2=144
+labeled 165888000 marked 38751 free 34042

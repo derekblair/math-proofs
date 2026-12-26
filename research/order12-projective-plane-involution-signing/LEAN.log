@@ -1,0 +1,2 @@
+'PP12Rooted.component_patterns' does not depend on any axioms
+'PP12Rooted.order12_slot_bound' depends on axioms: [propext, Quot.sound]

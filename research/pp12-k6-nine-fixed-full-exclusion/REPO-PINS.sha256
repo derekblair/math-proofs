@@ -1,0 +1,10 @@
+477943d5dddfaeb26bbb776dfbd54dce31eefda7513300fd1d8c8032897a996c  ../pp12-k6-nine-fixed-single-loop/INDEPENDENT.log
+caa666ec15c44db52b9bf46875cb87b706196deea52235d89bca330cd7330100  ../pp12-k6-nine-fixed-loop42-same-triangle/INDEPENDENT.log
+9cdf4d1ad1d14fc78c212727571b1833d23c17af46c5fc11236e30437f49b3c8  ../pp12-k6-nine-fixed-loop42-split-triangles/INDEPENDENT.log
+f045aba80f79a417ab0d6962cbc9b6302d1ca0135d68c31fb6cd43fcf08ab539  ../pp12-k6-nine-fixed-loop42-six-cycle-opposite/INDEPENDENT.log
+9fa36b07b0af6e9adb06026f65bc1eba298aff8acc3eeaee9ff38e0e1eeb8818  ../pp12-k6-nine-fixed-loop42-six-cycle-adjacent/INDEPENDENT.log
+06f47a5baba135598e3859044472e8cfdb134074c47987033802723bb8460a5f  ../pp12-k6-nine-fixed-loop42-six-cycle-distance-two/INDEPENDENT.log
+96c48b09d67536ee97939b0148314be90c53bca4389c5d55b0bd6883c3ce6b3f  ../pp12-k6-nine-fixed-loop222-six-cycle-diameters/INDEPENDENT.log
+4cba06270cc37a687571ac6f400925d40329c9501ef917b629ae32b09ba94d59  ../pp12-k6-nine-fixed-loop222-two-triangles-three-crossings/INDEPENDENT.log
+4755e5256b94861bc5532995ca63e2d39dba1d74fb0c0836a01d987ec90b6ff9  ../pp12-k6-nine-fixed-loop222-two-triangles-one-crossing/INDEPENDENT.log
+1c30ef625cb2f1daefb65661ca1f521afd3249126a8c751d38884f080c826f42  ../pp12-k6-nine-fixed-loop222-c6-distances122/INDEPENDENT.log
