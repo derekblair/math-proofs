@@ -107,7 +107,7 @@ SOURCES = {
     "MinorSweep": "Minor.splitCost testsCost Minor.roundCost Minor.minorsCost",
     "MinorBuild": ("entryCost Minor.columnCost Minor.buildCost checkCost rawCost augCost "
                    "augsCost"),
-    "SweepMount": "cleanCost", "Points": "interpWidth interpWidthCost",
+    "SweepMount": "cleanCost", "Points": "interpWidth interpWidthCost widthExp pointsExp",
     "DotRead": "multiplicityCost originCost", "DotTerm": "productCost",
     "DotTime": "entryCap major cap", "BlockWindow": "exposeCost",
     "OffsetRank": "rankCost", "RowDotTime": "access", "CellOperand": "extraCost",
@@ -168,6 +168,20 @@ VIEWS = {
         "c.preCost I": "pre", "ordersCost I (c.roundCost I)": "orders",
         "c.postCost I": "post", "(comparisonBits I).length": "(n*n)",
         "(enc (c.width I.n) ((Exec.total I).num.toNat)).length": "w"}),
+    "prepFactor": ("Scale", "cost scale", {
+        "scaleCost (2*k)": "cost", "Reader.scale (2*k)": "scale"}),
+    "emptyFactor": ("EmptyTime", "scale", {"Reader.scale (2*k)": "scale"}),
+    "recursiveFactor": ("BankClock", "depth scale levels", {
+        "(branchFactor (2*k))^(types (2*k))": "depth", "Reader.scale (2*k)": "scale",
+        "b.factor k": "levels"}),
+    "factor": ("SweepBound", "C scale B", {
+        "Reader.countFactor k": "C", "Reader.scale (2*k)": "scale", "b k": "B"}),
+    "cleanupFactor": ("SweepStage", "C", {"Reader.countFactor k": "C"}),
+    "sweepFactor": ("SweepStage", "clean B sweep", {
+        "cleanupFactor k": "clean", "factor P.multiplier k": "sweep", "P.multiplier k": "B"}),
+    "lagFactor": ("SweepStage", "C scale", {
+        "Reader.countFactor k": "C", "Reader.scale (2*k)": "scale"}),
+    "pointFactor": ("SweepStage", "sweep lag", {"sweepFactor P k": "sweep", "lagFactor k": "lag"}),
     "pairedRoundFactor": ("PairedTime", "k grid point", {
         "Points.gridFactor k": "grid", "pointFactor pairedPrograms k": "point"}),
     "pairedFactor": ("PairedTime", "k round", {
@@ -283,6 +297,10 @@ SIZE_BINDINGS = {
     ("Scale", "prepTime"): "scaleCost (Exec.core I).length + 12 * width I",
     ("OperandTime", "operandTime"): (
         "let h := (Exec.core I).length operandCap (4*h+2) (types (2*h)) (width I) I.n (b.time I)"),
+    ("BankClock", "bankClock"): "(branchFactor h)^r * base",
+    ("BankClock", "branchFactor"): (
+        "frameCharge (4*h+2) (4*h+2 + types (2*h)) 1 1 (types (2*h)) 1 + 1"),
+    ("PointReader", "countFactor"): "2^(2^4*(2*k+1)^2)",
     ("BankClock", "base"): "width I + b.time I + 1",
     ("BankClock", "recursiveTime"): (
         "bankClock (Exec.core I).length (b.base I) (types (Exec.core I).length) + 3"),
@@ -328,13 +346,29 @@ def check_bindings():
                        "flow := mounted P.prepare P.solve cost := totalCost P scratch := scratch"),
         "Evaluation": ("cost I := e.cost I + lagrangeCost (e.count I) (e.pwidth I) "
                        "(interpWidth I.n) scratch := e.scratch"),
+        "LocalLevels": ("apply positiveOfLevels p.prepare p.kernel p.close b.recursiveTime "
+                        "b.recursiveFactor (max 3 b.degree) b.recursiveFactor_prim b.recursive_bound"),
+        "PairedRun": "def pairedPrograms : Programs := pairedRecords.seeded.complete.complete.programs",
+        "PointSolver": "prepTime := prepTime solveTime := s.time prep := prepare_correct point := s.point "
+                       "multiplier := fun k => prepFactor k + s.multiplier k",
+        "DispatchTime": ("adaptiveBudget I ≤ adaptiveFactor k * 4 * (encodeInput I).length^4 ∧ "
+                         "adaptiveBudget I ≤ adaptiveFactor k * 2 * ((encodeInput I).length+1)^4"),
         "Points": "fun I => Layout.gridOfCost (Exec.core I).length I.n + p.cost I, p.scratch,",
     }
     for module, field in fields.items():
         text = Path(__file__).with_name(f"Hasse{module}.lean").read_text(encoding="utf-8")
         if " ".join(text.split()).count(field) != 1:
             raise ValueError(f"review size field in {module}: {field}")
-    return len(SIZE_BINDINGS) + len(fields)
+    wrappers = ("PositiveSolver", "SuspendedSolver", "SeededSolver", "PointDispatch")
+    for module in wrappers:
+        text = Path(__file__).with_name(f"Hasse{module}.lean").read_text(encoding="utf-8")
+        extra = " + 1" if module == "PointDispatch" else ""
+        for lhs, rhs in (("time", "fun I => emptyTime I + s.time I" + extra),
+                         ("multiplier", "fun k => emptyFactor k + s.multiplier k" + extra),
+                         ("degree", "max 7 s.degree")):
+            if re.findall(rf"^  {lhs} := (.*)$", text, re.M) != [rhs]:
+                raise ValueError(f"review {module}.{lhs}")
+    return len(SIZE_BINDINGS) + len(fields) + 3*len(wrappers)
 
 
 def check_sizes(defs, h, n):
@@ -478,6 +512,53 @@ def check_dispatch(defs, n):
             order_factor*N**8 - orders, factor*N**8 - total]
 
 
+def check_composition(defs, n):
+    """Follow independent parameter factors from a local level budget to halt.
+
+    Assume monotonicity in h, the level and grid bounds, and the cap on
+    recursion depth. Keep the source exponents at each multiplication.
+    No parameter symbol below absorbs a factor of n or input length.
+    """
+    k, C, scale, setup, depth, levels, grid = map(var, "kCsadbg")
+    N, L = n+1, n*n+n+1
+    # At h=2k the point and grid-width exponents fit countFactor.
+    limit = 16*(2*k+1)**2
+    slack = [limit-evaluate(defs, key, 2*k) for key in ("pointsExp", "widthExp")]
+    W = 8*scale**3
+    width, count = W*N**3, C*N  # upper bounds on pair width and on grid size plus one
+    recursive = depth*(width + levels*N**7 + 1) + 3
+    rec_bound = evaluate(defs, "recursiveFactor", depth, scale, levels)
+    prep = setup + 12*width
+    prep_bound = evaluate(defs, "prepFactor", setup, scale)
+    empty = 4096*width**2*N
+    empty_bound = evaluate(defs, "emptyFactor", scale)
+    assert empty == empty_bound*N**7
+    # Four wrappers each use emptyTime, with one extra dispatch test.
+    solve = recursive + 4*empty + 1
+    multiplier = prep_bound + rec_bound + 4*empty_bound + 1
+    slack.extend([rec_bound*N**7 - recursive, prep_bound*N**3 - prep,
+                  multiplier*N**7 - (prep+solve)])
+    cleanup = 10*(C**2*N)**3
+    clean_bound = evaluate(defs, "cleanupFactor", C)
+    assert cleanup == clean_bound*N**3
+    rounds = 128*count**2*width + count*solve
+    rounds_bound = evaluate(defs, "factor", C, scale, multiplier)
+    sweep = cleanup + prep + rounds
+    sweep_bound = evaluate(defs, "sweepFactor", clean_bound, multiplier, rounds_bound)
+    lag = 2**12*count**2*(width+count)**2
+    lag_bound = evaluate(defs, "lagFactor", C, scale)
+    point = evaluate(defs, "pointFactor", sweep_bound, lag_bound)
+    slack.extend([rounds_bound*N**8-rounds, sweep_bound*N**8-sweep,
+                  lag_bound*N**8-lag, point*N**8-(sweep+lag)])
+    _, _, orders, total = controller_parts(defs, 2*k, n, grid*N**3 + sweep + lag + 11*N**2)
+    assert total == evaluate(defs, "adaptiveBudget", n, orders)
+    paired = evaluate(defs, "pairedRoundFactor", k, grid, point)
+    f = evaluate(defs, "adaptiveFactor", k, evaluate(defs, "adaptiveRoundFactor", paired))
+    assert all("n" not in key for key in f)
+    assert total.degree(**{c: int(c == "n") for c in "kCsadbgnQ"}) == 8
+    return slack + [f*N**8-total, 4*f*L**4-total, 2*f*(L+1)**4-total]
+
+
 def check_full_budget(defs):
     n = var("u")
     full = evaluate(defs, "fullCost", n)
@@ -534,6 +615,7 @@ def check():
     slack.extend(check_multiplier(defs, n))
     slack.extend(check_dispatch(defs, n))
     slack.extend(check_full_budget(defs))
+    slack.extend(check_composition(defs, n))
     check_prefix_windows(defs)
     print(f"Checked {bindings} size bindings and fields. Empty core: 285(n+1)L². Full core: (51+238n^n)L³. "
           "Original pair width at h=n=0: 2329680994297496.")
