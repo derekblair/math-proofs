@@ -66,9 +66,9 @@ theorem strip_store (bits : Word) (p : Program) (l : RowLine) :
     strip bits (storePair p l) = save (strip bits p) (resolve bits l) := by
   have append (q : Program) (r : RowLine) :
       strip bits (q ++ [shift q.length r]) = write (strip bits q) (resolve bits r) := by
-    change (q ++ [shift q.length r]).map (resolve bits) = _
+    change (q ++ [shift q.length r]).map (resolve bits) =
+      q.map (resolve bits) ++ [relative (strip bits q) (resolve bits r)]
     rw [List.map_append,List.map_cons,List.map_nil,resolve_shift]
-    rfl
   dsimp only [storePair]
   rw [append,append,resolve_mark,allows_empty]
   simp only [save,strip,List.length_map,Bool.cond_true]

@@ -88,7 +88,7 @@ theorem mask_size {a : Mask} (h : a.length ≤ m) : csize a ≤ listBudget m 5 :
 theorem program_size {d s : ℕ} (narrow : Narrow m p)
     (ok : Bounded (strip [] p) d) (len : (strip [] p).length ≤ s) :
     csize p ≤ listBudget s (listBudget d (listBudget m 5 + 2*s+6)) := by
-  have length : (strip [] p).length = p.length := List.length_map
+  have length : (strip [] p).length = p.length := by rw [strip,List.length_map]
   apply listBudget_bound (length.ge.trans len)
   intro l hl
   obtain ⟨small,addr⟩ := ok (resolve [] l) (List.mem_map.mpr ⟨l,hl,rfl⟩)

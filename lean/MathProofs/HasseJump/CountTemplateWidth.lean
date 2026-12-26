@@ -15,8 +15,10 @@ theorem capacity_le (k : ℕ) : capacity k ≤ Q (k+1) := by
   have h : capacity k ≤ (k+4)^(2*k) := by
     rw [capacity,two_mul,pow_add]
     exact Nat.mul_le_mul (Nat.pow_le_pow_left (by omega) _) (Nat.pow_le_pow_left (by omega) _)
-  exact h.trans ((show (k+4)^(2*k) ≤ Q k from
-    Nat.pow_le_pow_right (by omega) (by omega)).trans (Q_mono (Nat.le_succ k)))
+  have step : (k+4)^(2*k) ≤ Q k := by
+    unfold Q
+    exact Nat.pow_le_pow_right (by omega) (by omega)
+  exact (h.trans step).trans (Q_mono (Nat.le_succ k))
 
 private theorem poly_list {A : Type} {a b s : A → ℕ} (x : PolyIn a s) (y : PolyIn b s) :
     PolyIn (fun i => listBudget (a i) (b i)) s :=
