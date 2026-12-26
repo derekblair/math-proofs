@@ -1,0 +1,5 @@
+# Actual order-26, host-49, zero-inward deficit-18 partial result
+
+The [latest proof](PROOF.md) and [prior geometry](STRUCTURAL-295M-PROOF.md) supplement the older exact width-7 and width-8 model certificates. The combined exact docket starts with 5,609,297,942 weighted rooted literals and leaves 206,500,063 uncertified (9,169,973 of the two-reserve 1+15 type and 197,330,090 of sole16). These are not distinct reversal classes, counterexamples, or evidence for arbitrary order 26. The separate positive-inward sector does not overlap them. No Lean claim.
+
+Run `bash replay-h7.sh`, `bash replay-width8.sh`, `bash replay-295m.sh`, and `bash replay.sh` for exact accounting and all source/receipt hashes. `--deep` on replay-h7 or `--deep-h8` on replay-width8 recomputes the model evidence before checking the ledger. The [order-17 host-32 result](https://github.com/derekblair/math-proofs/tree/67b154e928934abd8d0e106ef3ee5cf53cf9c1d9/research/sumner-order17-host32-complete) is the independent proper-branch prerequisite used by the new queue test.

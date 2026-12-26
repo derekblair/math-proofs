@@ -1,0 +1,33 @@
+{"index": 0, "miss": 19406975, "pass": 21259258, "pass4": 21259258, "pass_sign0": 8576014, "pass_sign1": 12683244, "prior_portal": 4680371, "target": 40666233}
+{"index": 1, "miss": 17252736, "pass": 16438600, "pass4": 16438600, "pass_sign0": 6747918, "pass_sign1": 9690682, "prior_portal": 3699216, "target": 33691336}
+{"index": 2, "miss": 12090568, "pass": 15263664, "pass4": 15263664, "pass_sign0": 5966301, "pass_sign1": 9297363, "prior_portal": 3897796, "target": 27354232}
+{"index": 3, "miss": 4268661, "pass": 6352754, "pass4": 6352754, "pass_sign0": 2369412, "pass_sign1": 3983342, "prior_portal": 1949641, "target": 10621415}
+{"index": 4, "miss": 7510162, "pass": 5824074, "pass4": 5824074, "pass_sign0": 2368256, "pass_sign1": 3455818, "prior_portal": 2074816, "target": 13334236}
+{"index": 5, "miss": 2193777, "pass": 3532859, "pass4": 3532859, "pass_sign0": 1362480, "pass_sign1": 2170379, "prior_portal": 903560, "target": 5726636}
+{"index": 6, "miss": 1552904, "pass": 3071886, "pass4": 3071886, "pass_sign0": 1005519, "pass_sign1": 2066367, "prior_portal": 2005406, "target": 4624790}
+{"index": 8, "miss": 2605918, "pass": 3811102, "pass4": 3811102, "pass_sign0": 1489850, "pass_sign1": 2321252, "prior_portal": 991444, "target": 6417020}
+{"index": 9, "miss": 1798346, "pass": 3464532, "pass4": 3464532, "pass_sign0": 1324756, "pass_sign1": 2139776, "prior_portal": 2145586, "target": 5262878}
+{"index": 11, "miss": 948957, "pass": 1808714, "pass4": 1808714, "pass_sign0": 676322, "pass_sign1": 1132392, "prior_portal": 508033, "target": 2757671}
+{"index": 12, "miss": 680295, "pass": 1518394, "pass4": 1518394, "pass_sign0": 428896, "pass_sign1": 1089498, "prior_portal": 1067015, "target": 2198689}
+{"index": 14, "miss": 972548, "pass": 2007044, "pass4": 2007044, "pass_sign0": 900930, "pass_sign1": 1106114, "prior_portal": 1349888, "target": 2979592}
+{"index": 15, "miss": 832675, "pass": 1558037, "pass4": 1558037, "pass_sign0": 543956, "pass_sign1": 1014081, "prior_portal": 569076, "target": 2390712}
+{"index": 16, "miss": 396208, "pass": 457808, "pass4": 457808, "pass_sign0": 119648, "pass_sign1": 338160, "prior_portal": 0, "target": 854016}
+{"index": 17, "miss": 1470118, "pass": 2040322, "pass4": 2040322, "pass_sign0": 779544, "pass_sign1": 1260778, "prior_portal": 819040, "target": 3510440}
+{"index": 19, "miss": 1509696, "pass": 982304, "pass4": 982304, "pass_sign0": 300080, "pass_sign1": 682224, "prior_portal": 0, "target": 2492000}
+{"index": 28, "miss": 211455, "pass": 521486, "pass4": 521486, "pass_sign0": 184836, "pass_sign1": 336650, "prior_portal": 169287, "target": 732941}
+{"index": 29, "miss": 151922, "pass": 426660, "pass4": 426660, "pass_sign0": 103245, "pass_sign1": 323415, "prior_portal": 323646, "target": 578582}
+{"index": 41, "miss": 0, "pass": 0, "prior_portal": 0, "target": 0}
+{"index": 43, "miss": 176928, "pass": 386080, "pass4": 386080, "pass_sign0": 193040, "pass_sign1": 193040, "prior_portal": 291008, "target": 563008}
+{"index": 50, "miss": 324400, "pass": 529616, "pass4": 529616, "pass_sign0": 191072, "pass_sign1": 338544, "prior_portal": 0, "target": 854016}
+{"index": 60, "miss": 81944, "pass": 220463, "pass4": 220463, "pass_sign0": 70379, "pass_sign1": 150084, "prior_portal": 95231, "target": 302407}
+{"index": 64, "miss": 22623, "pass": 82694, "pass4": 82694, "pass_sign0": 27226, "pass_sign1": 55468, "prior_portal": 32451, "target": 105317}
+{"index": 65, "miss": 16193, "pass": 66564, "pass4": 66564, "pass_sign0": 13441, "pass_sign1": 53123, "prior_portal": 55011, "target": 82757}
+{"index": 91, "miss": 3173, "pass": 16699, "pass4": 16699, "pass_sign0": 4780, "pass_sign1": 11919, "prior_portal": 8412, "target": 19872}
+{"index": 92, "miss": 941, "pass": 6698, "pass4": 6698, "pass_sign0": 2014, "pass_sign1": 4684, "prior_portal": 3229, "target": 7639}
+{"index": 93, "miss": 680, "pass": 5344, "pass4": 5344, "pass_sign0": 865, "pass_sign1": 4479, "prior_portal": 4844, "target": 6024}
+{"index": 113, "miss": 0, "pass": 549, "pass4": 549, "pass_sign0": 136, "pass_sign1": 413, "prior_portal": 319, "target": 549}
+{"index": 115, "miss": 0, "pass": 229, "pass4": 229, "pass_sign0": 61, "pass_sign1": 168, "prior_portal": 135, "target": 229}
+{"index": 116, "miss": 0, "pass": 184, "pass4": 184, "pass_sign0": 23, "pass_sign1": 161, "prior_portal": 180, "target": 184}
+{"index": 131, "miss": 0, "pass": 0, "prior_portal": 0, "target": 0}
+{"index": 132, "miss": 0, "pass": 0, "prior_portal": 0, "target": 0}
+{"index": 133, "miss": 0, "pass": 0, "prior_portal": 0, "target": 0}

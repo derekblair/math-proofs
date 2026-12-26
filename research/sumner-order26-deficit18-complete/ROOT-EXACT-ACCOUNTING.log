@@ -1,0 +1,29 @@
+642	16[1,14[13[12[11[10[9[8]]]]]]]	J=7	k=8	t=1	in=0	out-arborescence-in-median-suffix
+1390	16[15[1,13[12[11[10[9[8]]]]]]]	J=7	k=8	t=1	in=0	out-arborescence-in-median-suffix
+1390	16[15[14[1,12[11[10[9[8]]]]]]]	J=7	k=8	t=1	in=0	out-arborescence-in-median-suffix
+1390	16[15[14[13[1,11[10[9[8]]]]]]]	J=7	k=8	t=1	in=0	out-arborescence-in-median-suffix
+1390	16[15[14[13[12[1,10[9[8]]]]]]]	J=7	k=8	t=1	in=0	out-arborescence-in-median-suffix
+1390	16[15[14[13[12[11[1,9[8]]]]]]]	J=7	k=8	t=1	in=0	out-arborescence-in-median-suffix
+1390	16[15[14[13[12[11[10[1,8]]]]]]]	J=7	k=8	t=1	in=0	out-arborescence-in-median-suffix
+7388	16[1,1,13[12[11[10[9]]]]]	J=8	k=6	t=2	in=0	out-arborescence-in-median-suffix
+4330	16[1,14[13[12[11[10[9]]]]]]	J=8	k=7	t=1	in=0	out-arborescence-in-median-suffix
+7388	16[15[1,13[12[11[10[9]]]]]]	J=8	k=7	t=1	in=0	out-arborescence-in-median-suffix
+7388	16[15[14[1,12[11[10[9]]]]]]	J=8	k=7	t=1	in=0	out-arborescence-in-median-suffix
+7388	16[15[14[13[1,11[10[9]]]]]]	J=8	k=7	t=1	in=0	out-arborescence-in-median-suffix
+7388	16[15[14[13[12[1,10[9]]]]]]	J=8	k=7	t=1	in=0	out-arborescence-in-median-suffix
+7388	16[15[14[13[12[11[1,9]]]]]]	J=8	k=7	t=1	in=0	out-arborescence-in-median-suffix
+2002	16[14[13[12[11[10[9]]]]]]	J=8	k=7	t=1	in=1	one-inward-leaf-in-median-suffix
+3794	16[15[13[12[11[10[9]]]]]]	J=8	k=7	t=1	in=1	one-inward-leaf-in-median-suffix
+3794	16[15[14[12[11[10[9]]]]]]	J=8	k=7	t=1	in=1	one-inward-leaf-in-median-suffix
+3794	16[15[14[13[11[10[9]]]]]]	J=8	k=7	t=1	in=1	one-inward-leaf-in-median-suffix
+3794	16[15[14[13[12[10[9]]]]]]	J=8	k=7	t=1	in=1	one-inward-leaf-in-median-suffix
+3794	16[15[14[13[12[11[9]]]]]]	J=8	k=7	t=1	in=1	one-inward-leaf-in-median-suffix
+36626	16[1,1,1,12[11[10]]]	J=9	k=4	t=3	in=0	T9-in-median-suffix
+36626	16[1,1,13[12[11[10]]]]	J=9	k=5	t=2	in=0	T9-in-median-suffix
+36626	16[1,14[1,12[11[10]]]]	J=9	k=5	t=2	in=0	T9-in-median-suffix
+36626	16[15[1,1,12[11[10]]]]	J=9	k=5	t=2	in=0	T9-in-median-suffix
+25398	16[1,14[13[12[11[10]]]]]	J=9	k=6	t=1	in=0	T9-in-median-suffix
+36626	16[15[1,13[12[11[10]]]]]	J=9	k=6	t=1	in=0	T9-in-median-suffix
+36626	16[15[14[1,12[11[10]]]]]	J=9	k=6	t=1	in=0	T9-in-median-suffix
+LATE_GAINS {"hot-r13-mixed": 1591781, "path-x-k4": 837118, "path-x-k7": 8483, "path-x-k8": 1714, "path-x-k9": 320, "r12A": 808602, "r12B": 808602, "r12C": 808602, "r12D": 808602, "r12E": 687066}
+EXACT {"7:0": 8982, "8:0": 48658, "8:1": 20972, "9:0": 245154, "in": 6684656, "late": 323766} FINAL_RESIDUAL 0

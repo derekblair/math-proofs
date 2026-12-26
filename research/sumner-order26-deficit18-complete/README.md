@@ -1,0 +1,7 @@
+# Full marked order-26, eight opposite arcs, actual host 49
+
+Every oriented tree on 26 vertices with a leaf whose parent has at least eight arcs directed opposite to that leaf edge embeds into every tournament on 49 vertices. The [proof](FINAL-PROOF.md) joins the already complete nine-opposite and positive-inward sectors to the now-complete zero-inward sector. The [dependency map](SCOPE-DEPENDENCIES.md) records the full disjoint ledger across these packets and distinguishes proof dependencies from new replay.
+
+The final two stages close 6,684,656 previously uncovered weighted rooted configurations, not distinct oriented trees or counterexamples. They combine score arguments, the median-order feedback property, and exact small-scaffold checks. Every one of the 191,536 order-nine tournament isomorphism types was checked for each of the seven last nine-role scaffolds. The final joined residual is zero. The final proof is scoped: not the full order-26 case, not the general Sumner conjecture, and not Lean-verified.
+
+Run `sh replay.sh` with Python 3, a C++17 compiler, and standard Unix checksum tools after checking out the full PR. The script binds earlier committed inputs, regenerates both classifiers, runs both scaffold enumerators, matches the pinned logs, and repeats an independent role and row-level accounting check. It does not redo the older theorem dependencies from scratch or formalize the written median arguments.
