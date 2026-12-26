@@ -10,14 +10,15 @@ variable {I J : Type} [DecidableEq I] [DecidableEq J]
 
 /-- Use the same bijection for the two axes, so the reindexing has no sign.
 Each trial shares its coefficient words over the entire recursion. -/
+def panelStep (b p : ℕ) (hp : p.Prime) (s : Finset I) (g : Matrix s s ℕ × ℕ) :=
+  let e := (Fintype.equivFinOfCardEq (Fintype.card_coe s)).symm
+  let t := Rank48.prepare b p hp
+  let m := Nat.clog 2 s.card
+  (PanelDet.detW (Rank48.kernel b p t.1) b p (g.1.submatrix e e),
+   g.2 + t.2 + PanelDet.detCost b m + PanelDet.traffic m m)
+
 def panelTrial (b k : ℕ) (R : I → Finset J) (s : Finset I) : Radix.Oracle :=
-  fun p hp =>
-    let e := (Fintype.equivFinOfCardEq (Fintype.card_coe s)).symm
-    let g := gramWords b k p hp R s
-    let t := Rank48.prepare b p hp
-    let m := Nat.clog 2 s.card
-    (PanelDet.detW (Rank48.kernel b p t.1) b p (g.1.submatrix e e),
-     g.2 + t.2 + PanelDet.detCost b m + PanelDet.traffic m m)
+  fun p hp => panelStep b p hp s (gramWords b k p hp R s)
 
 theorem panelTrial_spec (b k p : ℕ) (hp : p.Prime) (ho : p.Coprime 2)
     (hb : p ≤ 2^b) (R : I → Finset J) (s : Finset I)
@@ -35,7 +36,7 @@ theorem panelTrial_spec (b k p : ℕ) (hp : p.Prime) (ho : p.Coprime 2)
   obtain ⟨hg,hc⟩ := gramWords_spec b k hp hb R s hk
   have hd := PanelDet.detW_ok _ ht hb (A.submatrix e e)
   rw [Matrix.det_submatrix_equiv_self e] at hd
-  simp only [panelTrial,Rank48.prepare_spec,hg,hc]
+  simp only [panelTrial,panelStep,Rank48.prepare_spec,hg,hc]
   exact Prod.ext (hd.trans (congrArg ZMod.val (Int.cast_det _).symm)) rfl
 
 /-- The search for odd primes needs one extra bit of exclusion weight.

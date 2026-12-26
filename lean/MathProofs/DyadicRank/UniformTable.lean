@@ -6,16 +6,21 @@ namespace DyadicRank.Bits
 open Sparse Finset
 variable {I J : Type} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
 
+/-- Pass the same prime prefix to the shared feeds and each recovery. -/
+def tableUsing (α b B : ℕ) (s : Finset I) (qs : List ℕ)
+    (run : ℕ → Matrix I s ℕ × ℕ) : Matrix I s ℤ × ℕ :=
+  let runs := qs.map fun p => (p,run p)
+  let feeds := runs.map fun r => (r.1,r.2.1)
+  let entries := fun x y => Radix.recover b (b*qs.length+1) B
+    (fun p => (entryResidue x y feeds p).val) qs
+  (Matrix.of fun x y => (entries x y).1,
+    (runs.map fun r => r.2.2).sum + Fintype.card I*s.card*tableEntryLaid b qs.length α)
+
 def uniformTable (α : ℕ) (R : I → Finset J) (s : Finset I) : Matrix I s ℤ × ℕ :=
   let b := wordWidth (s.card+1) (limit J)
   let k := Nat.clog 2 (limit J+1)
   let B := radius J s.card
-  let qs := moduli 1 B
-  let runs := qs.map fun p => (p,uniformFeed b k p R s)
-  let feeds := runs.map fun r => (r.1,r.2.1)
-  let entries := recoverAny b B feeds
-  (Matrix.of fun x y => (entries x y).1,
-    (runs.map fun r => r.2.2).sum + Fintype.card I*s.card*tableEntryLaid b qs.length α)
+  tableUsing α b B s (moduli 1 B) (fun p => uniformFeed b k p R s)
 
 def uniformBudget (a d b k ℓ α : ℕ) :=
   ℓ * (d*d*(4*(b+1)*k) + (b+22*d^3*perCube b k) +
@@ -33,7 +38,7 @@ theorem uniformTable_spec (α : ℕ) (R : I → Finset J) (s : Finset I) :
   let B := radius J s.card
   let qs := moduli 1 B
   obtain ⟨_,_,hp,_⟩ := moduli_spec 1 B Nat.one_pos
-  simp only [uniformTable,List.map_map,Function.comp_def]
+  simp only [uniformTable,tableUsing,List.map_map,Function.comp_def]
   constructor
   · ext x y
     exact congrArg Prod.fst (recoverAny_spec R s x y)

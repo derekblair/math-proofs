@@ -102,12 +102,16 @@ private theorem multiplyAdd0_spec (b : ℕ) (h : p ≤ 2^b) (A : Matrix I J (ZMo
 
 variable [DecidableEq K]
 
+/-- The rectangular product can read an integer block without its supports. -/
+def feedBlock (b k p : ℕ) (M : Matrix I J ℤ) (C : Matrix J J ℕ) : Matrix I J ℕ × ℕ :=
+  let a := blockWords b k p M
+  let t := multiplyAdd b p a.1 C (0 : Matrix I J ℕ)
+  (t.1, a.2 + t.2)
+
 /-- The overlaps reduced to words, then one product with accumulation by the
 supplied words. The second component counts full-adder columns. -/
 def feed (b k p : ℕ) (R : I → Finset J) (s : Finset I) (C : Matrix s s ℕ) : Matrix I s ℕ × ℕ :=
-  let a := fun x y => reduce b p k (cross R s x y)
-  let t := multiplyAdd b p (Matrix.of fun x y => (a x y).1) C (0 : Matrix I s ℕ)
-  (t.1, (∑ x, ∑ y, (a x y).2) + t.2)
+  feedBlock b k p (cross R s) C
 
 omit [Fintype J] [DecidableEq I] in
 private theorem feed_pair (b k p : ℕ) (hp : p.Prime) (hb : p ≤ 2^b) (R : I → Finset J)
@@ -126,7 +130,7 @@ private theorem feed_pair (b k p : ℕ) (hp : p.Prime) (hb : p ≤ 2^b) (R : I �
     (Pivot.over (ZMod p) (cross R s)) A
   have hc : ∀ (x : I) (y : s), (reduce b p k (cross R s x y)).2 = 4*(b+1)*k := fun x y =>
     congrArg Prod.snd (reduce_spec b hb _ _ (hk x y))
-  simp only [feed, hA, hmul, hc, sum_const, card_univ, smul_eq_mul, Fintype.card_coe]
+  simp only [feed, feedBlock, blockWords, hA, hmul, hc, sum_const, card_univ, smul_eq_mul, Fintype.card_coe]
   apply Prod.ext
   · rfl
   · ring
@@ -204,7 +208,7 @@ theorem feed_columns (b k p : ℕ) (R : I → Finset J) (s : Finset I) (C : Matr
     split
     · exact times_cost b p _ _ _
     · exact times_cost b p _ _ _
-  unfold feed multiplyAdd
+  unfold feed feedBlock blockWords multiplyAdd
   simp only [dotAdd_columns, length_toList, card_univ, Finset.sum_const, Finset.card_univ,
     Fintype.card_coe, smul_eq_mul]
   simp only [hc, Finset.sum_const, Finset.card_univ, Fintype.card_coe, smul_eq_mul]
@@ -1292,12 +1296,15 @@ namespace DyadicRank.Bits
 open Sparse Finset
 variable {I J : Type} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
 
+def uniformStep (b p : ℕ) (g : Matrix J J ℕ × ℕ)
+    (applyWords : Matrix J J ℕ → Matrix I J ℕ × ℕ) :=
+  let a := uniformAdjW b p g.1
+  let u := applyWords a.1
+  (u.1,g.2+a.2+u.2)
+
 def uniformFeed (b k p : ℕ) (R : I → Finset J) (s : Finset I) : Matrix I s ℕ × ℕ :=
   if hp : p.Prime then
-    let g := gramWords b k p hp R s
-    let a := uniformAdjW b p g.1
-    let u := feed b k p R s a.1
-    (u.1,g.2+a.2+u.2)
+    uniformStep b p (gramWords b k p hp R s) (feed b k p R s)
   else (0,0)
 
 theorem uniformFeed_spec (b p : ℕ) (hp : p.Prime) (hb : p ≤ 2^b)
@@ -1313,7 +1320,7 @@ theorem uniformFeed_spec (b p : ℕ) (hp : p.Prime) (hb : p ≤ 2^b)
   obtain ⟨ha,hd⟩ := uniformAdjW_spec b k hb (Gram.reduce p (gram R s))
   rw [Fintype.card_coe] at hd
   unfold k at hg hc hd
-  simp only [uniformFeed,dite_eq_left hp,hg,hc,ha,feed_columns]
+  simp only [uniformFeed,uniformStep,dite_eq_left hp,hg,hc,ha,feed_columns]
   exact ⟨feed_numerator b k p hp hb R s (cross_lt R s),
     Nat.add_le_add (Nat.add_le_add le_rfl hd) le_rfl⟩
 

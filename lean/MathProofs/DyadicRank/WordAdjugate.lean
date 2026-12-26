@@ -96,13 +96,17 @@ theorem gram_lt (R : I → Finset J) (s : Finset I) (x y : s) :
   rw [Int.abs_eq_natAbs] at hb'
   exact (Nat.lt_succ_of_le (Int.ofNat_le.mp hb')).trans_le (Nat.le_pow_clog (by decide : 1 < 2) _)
 
+/-- Reduce a stored integer block, counting one reduction per position. -/
+def blockWords (b k p : ℕ) (M : Matrix I J ℤ) : Matrix I J ℕ × ℕ :=
+  let z := fun i j => reduce b p k (M i j)
+  (Matrix.of fun i j => (z i j).1, ∑ i, ∑ j, (z i j).2)
+
 /-- The Gram entries of a basis reduced to words, with the columns of the
 reductions. -/
 def gramWords (b k p : ℕ) (hpr : p.Prime) (R : I → Finset J) (s : Finset I) :
     Matrix s s ℕ × ℕ :=
   letI : Fact p.Prime := ⟨hpr⟩
-  (Matrix.of fun (x y : s) => (reduce b p k (Sparse.gram R s x y)).1,
-   ∑ x : s, ∑ y : s, (reduce b p k (Sparse.gram R s x y)).2)
+  blockWords b k p (Sparse.gram R s)
 
 omit [Fintype I] [Fintype J] in
 /-- The reduced Gram entries are the words of the reduced Gram matrix, and
@@ -118,9 +122,9 @@ theorem gramWords_spec (b k : ℕ) (hpr : p.Prime) (hb : p ≤ 2^b) (R : I → F
     reduce_spec b hb _ _ (hk x y)
   constructor
   · ext x y
-    simp only [gramWords, Matrix.of_apply, he, words, Matrix.map_apply]
+    simp only [gramWords, blockWords, Matrix.of_apply, he, words, Matrix.map_apply]
     rfl
-  · simp only [gramWords, he, Finset.sum_const, Finset.card_univ, Fintype.card_coe, smul_eq_mul]
+  · simp only [gramWords, blockWords, he, Finset.sum_const, Finset.card_univ, Fintype.card_coe, smul_eq_mul]
     ring
 
 /-- The columns of the adjugate on words at a basis of size `d`: the reduced
