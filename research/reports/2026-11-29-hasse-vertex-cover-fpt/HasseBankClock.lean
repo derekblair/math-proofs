@@ -46,7 +46,7 @@ theorem branchFactor_mono : Monotone branchFactor := by
   intro x y h
   unfold branchFactor
   apply Nat.add_le_add_right
-  refine frameCharge_le (T := 1) ?_ ?_ le_rfl le_rfl ?_
+  refine frameCharge_le (T := 1) ?_ ?_ le_rfl le_rfl ?_ le_rfl
   · omega
   · unfold types; gcongr
   · unfold types; gcongr
