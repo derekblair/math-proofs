@@ -235,7 +235,7 @@ For $0<h<n$, $h\ge2$ and each of $q$ compatible orders uses $a\ge x$
 samples. At width $W\ge8(2^{400}x)^3$, pair products cost at least
 $4a^2W^2\ge2^{2408}L^4\ge2^{2422}$ steps per order. One edge and
 isolated labels exclude cubic time at $k=1$ for both programs.
-Replacing interpolation by convolution leaves $s$ ordinary steps through
-halt. The proposed minimum replay budgets are $s$ for the original
-program and $s+q(3h+5)$ with the two extra tests per call.}
+At the same step inside call $i$ of $q$ (numbered from one), the
+proposed remaining times differ by $(q-i)(3h+5)$ steps. Replay uses
+convolution to reach later calls. A full interpolation remains unobserved.}
 \end{document}

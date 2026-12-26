@@ -459,7 +459,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 40 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 41 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -656,10 +656,43 @@ return store from the flow. If $c_i$ is its duration on cut $i$, the
 proposed literal clocks are $s+\sum_i c_i$ and $s+\sum_i c_i+q(3h+5)$.
 Neither the search nor the Python checks computed the $c_i$.
 
-The coordinator's tranche 39 receipt covers 40 modules. See the
-[verification record](../../../VERIFY-187.md#tranche-40-search-cutoffs-and-literal-clocks)
-for the pending 332-module audit, executable checks and kernel replay.
-Literal execution of unmodified interpolation through halt remains open.
+### Resuming interpolation
+
+The proposed [checkpoint observer](HasseCallCheckpoint.lean) takes a
+controller site, an input, a zero-based visit index, a local elapsed time
+and a continuation budget. It uses the automatic schedule to recover
+the tuple and the **incoming** subtotal, even for a later call. It runs
+the original interpolation locally up to the chosen time. The
+[relocation proof](HasseFlowCheckpoint.lean) maps each live local label
+to its address in the controller and the standalone exit to the caller's
+next instruction. The private halt invalidates the checkpoint. At any
+time through $2^{2422}$ the proposed observer succeeds precisely on a
+proper nonempty core and an index below the number of compatible orders.
+
+For the timing formula, number the calls from **one** through $q$.
+Write $d_i$ for the ordinary distance to call $i$ from the start or
+the preceding return, $c_i$ for its literal duration and $b$ for the
+final distance through halt. At elapsed time $0\le u\le c_i$ the
+original controller has
+
+$$
+(c_i-u)+\sum_{j>i}(d_j+c_j)+b
+$$
+
+steps left. The adaptive controller adds $(q-i)(3h+5)$. The current
+test is already paid. The proposed [halt theorem](HasseResumeHalt.lean)
+also fixes the unused fuel and the entire final store. At the last
+return the two thresholds are both $b$. For one edge and an isolated
+label, the Python model gives $b=2656$.
+
+The [Python model](check_segments.py) checked 19 visits in seven
+examples. It resumed each call at step 255, ran 769 more steps and
+compared the control label and every stack with standalone replay.
+It then reconstructed each return **separately** by convolution.
+Twelve returns led to another entry and seven to halt. These checks
+leave the intervening interpolation unobserved. The coordinator's
+tranche 40 receipt covers 40 modules. See the [verification record](../../../VERIFY-187.md#tranche-41-resuming-interpolation)
+for the pending 335-module audit, executable checks and kernel replay.
 
 ## Near-optimal jump score histograms
 
