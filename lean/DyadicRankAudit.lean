@@ -4,6 +4,11 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.Radix.PrimeTape.Overlay.runRouted_eq
+#print axioms DyadicRank.Radix.PrimeTape.Overlay.tape_charge
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.solveRouted_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.replace_transport
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.solveRouted_spec
 #print axioms DyadicRank.Radix.PrimeTape.Overlay.units_eq
 #print axioms DyadicRank.Radix.PrimeTape.Overlay.units_le
 #print axioms DyadicRank.Radix.PrimeTape.Overlay.levels_le
@@ -2751,7 +2756,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 272 && checked > 0 do
+  unless modules == 273 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

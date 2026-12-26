@@ -160,6 +160,7 @@ import MathProofs.DyadicRank.PrimeSpace
 import MathProofs.DyadicRank.OverlayRate
 import MathProofs.DyadicRank.LiveSolver
 import MathProofs.DyadicRank.OverlaySolver
+import MathProofs.DyadicRank.RoutedSolver
 import MathProofs.DyadicRank.DirectQuery
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
