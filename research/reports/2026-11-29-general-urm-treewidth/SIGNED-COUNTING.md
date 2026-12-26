@@ -430,6 +430,49 @@ $D2^{2J+H}(33k^2+7k)$ for residue arithmetic through collection,
 allowing an extra multiplier for each local factor. The budget
 excludes score computations, control, addressing and root lookup.
 
+### Signed wires and output fields (PARTIAL, Lean UNVERIFIED)
+
+For the entire tree take $h=\lfloor\log_2 m\rfloor+1+B$, counting
+the logarithm term as zero when $m=0$. Store score $z$ as $z+2^h$
+on $s=h+1$ bits. [URMRadixScore](URMRadixScore.lean) adds two
+encoded scores, then adds the bias once more modulo $2^s$. This
+restores one bias and uses $10s$ gates. With $x,y$ the unsigned
+encodings, the final carry of $x+(2^s-1-y)+1$ tests $x\ge y$.
+Both directions together cost $12s$, setting both flags on a tie.
+Select the score with two XORs and one AND per bit, reusing the
+first flag. The residue uses both flags so the two masses add on
+a tie even when the result is zero.
+
+[URMRadixScoreValue](URMRadixScoreValue.lean) charges $10s+11k^2$
+for a product and $15s+7k$ for a competition. With the same extra
+residue multiplier per local factor, `scheduled_value_gates` gives
+$$
+  D2^{2J+H}(33k^2+7k+35s).
+$$
+This includes the preceding residue subtotal. It prices the value
+calls at the established gate counts. The branch lists and key
+operations are still supplied by the numbered routines. Input
+conversion, control, addressing and final lookup are outside this
+gate budget.
+
+[URMRadixScoreRows](URMRadixScoreRows.lean) compares ordered lists
+by decoding each row, with a bound on the absolute score of every
+entry. A bind adds its allowances. A competition inherits the
+score of one input. [URMRadixScoreTable](URMRadixScoreTable.lean)
+applies this to the compiled tree, loading only local branch outputs.
+Values stay on wires between the two binds of a join and through
+right-to-left collection. The table keys are distinct, so the first
+hit decodes to the same answer as `Radix.packed`, including absence.
+
+[Circuit.wire_histogram](URMRadixScoreFields.lean) states the result
+directly for the output wires on a valid root with graph-edge
+requirements and weight magnitudes at most $2^B$. The objective
+decodes to the optimum. For $0\le i\le m$, take the $m+1$ wires
+starting at offset $(m+1)i$ from the low end. Their unsigned value
+counts the size-$i$ optima. Splitting a bus after $d$ bits gives
+the low value plus $2^d$ times the remaining value. Applying this
+twice proves the digit formula using fixed wiring.
+
 The [paper](../../../preprints/general-urm-treewidth/paper.tex)
 gives a written bit-time implementation on a supplied decomposition.
 It enumerates arrays directly in order, scans small arrays for
@@ -442,6 +485,17 @@ many calls. The Lean draft counts local work units. A refinement
 to these bit operations and their costs remains open.
 
 ## 6. Checks and limits
+
+[urm-score-audit.py](urm-score-audit.py) checked 87,764 ordered
+score pairs, exhaustive through eight bits with selected cases up
+to 256 bits. It checked 65,530 sums inside the strict magnitude
+bound. Across 44 runs on 11 inputs all 396 wire tables agreed by
+key with both the modular tables and the signed polynomial tables
+reduced at the root modulus. The 3,232 products and 83 competitions
+used 10,576,963 gates in this model. There were 53 ties, ten with
+zero output residue. Literal matching enumeration agreed on all 89
+fields at 35 feasible roots and on nine absent answers. The checks
+share the Python key and branch routines.
 
 [urm-gate-audit.py](urm-gate-audit.py) checked the little-endian
 wires and operation counts on all 21,845 pairs through seven bits

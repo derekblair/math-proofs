@@ -359,8 +359,8 @@ They await a fresh build, axiom queries and replay.
   and computes the sign from distinct lost values.
 * `URMJoinForest` separately compares the compressed verdict with every
   full run given two safe child forests, containment and bag separation.
-  The numbered comparison below assumes explicit incidence and score
-  agreement after alignment.
+  The local numbered comparison takes explicit incidence and score
+  agreement after alignment. The recursive construction below supplies both.
 * `URMOracle`, `URMIndex` and `URMBestOracle` give an exponential subset
   reference for ranking and unranking, including signed optima under
   original required and allowed masks. The complexity bound for the
@@ -640,8 +640,6 @@ hypothesis about how the final contractions break ties.
   apply the trace argument. [URMIncSlots](URMIncSlots.lean) decodes
   real bag slots and keeps unused padding separate.
 
-These are local results conditional on the child maps. Construction
-of maps throughout an instruction tree is outside these statements.
 Allowing arbitrary new greedy choices makes the comparison false. On three active
 terminals joined by an unselected equal-score triangle, any two
 edges form a reduced greedy tree. Different trees cannot be related
@@ -649,7 +647,71 @@ by renaming occurrences with the terminals fixed. Give each
 terminal an external pendant partner at the same rank to extend
 this example to a successful matching.
 
+### Incidence maps throughout the program (PARTIAL, Lean UNVERIFIED)
+
+For a supplied valid nice decomposition, fix linear orders on the
+vertices and unordered pairs. Assume the required edges belong to the
+graph. [Graph.bundle_iff_linked](URMIncMembership.lean) states that a
+specified bundle occurs in the masked expansion exactly when it has
+a named derivation for some matching obeying the masks and some
+rational assignment. This is before collection. The statement permits
+several derivations of equal bundle values.
+
+* [Named](URMIncRebase.lean) combines a safe original forest, its
+  reduction and the two bijections with one increasing decoding of
+  the active bag ranks and exposed scores. It also records rank
+  agreement on the selected edges already introduced.
+  [Lineage](URMIncLineage.lean) indexes the derivation by its actual
+  support. Each parent uses the support produced below it. At an
+  active edge or join the bits on original occurrences copy the
+  numbered scan and the parent support satisfies the replay rule.
+* [URMIncIntroTrace](URMIncIntroTrace.lean) and
+  [URMIncIntro](URMIncIntro.lean) carry a fresh isolated terminal
+  through a contraction trace and the new canonical permutation.
+  [URMIncForgetSlots](URMIncForgetSlots.lean) inverts the slot move
+  only on its image. [URMIncForget](URMIncForget.lean) retains all
+  segments in the acyclic scan, then compares the reductions for the
+  smaller terminal set. [URMIncVertices](URMIncVertices.lean) also
+  handles the empty leaf and inactive introduction.
+* [URMIncEdges](URMIncEdges.lean) transports the output permutation
+  on an inactive edge and invokes the fixed lift on an active one.
+  [URMIncMerge](URMIncMerge.lean) aligns both children to a chosen
+  code by extending each visible order to an embedding of the whole
+  rational line. Moving the entire derivation preserves all earlier
+  choices, including the tie rule on names. The assignments agree
+  on the common active vertices since these are bag pins.
+* [Graph.guided_linked](URMIncProgram.lean) builds these maps for
+  a guided member. The root and matching partition give
+  `bundle_incidence`, preserving the bundle, signed weight and
+  degree and supplying a graph rank certificate. In reverse,
+  [Lineage.member](URMIncMembership.lean) recovers program membership
+  from the recorded steps alone.
+* [Named.rep](URMIncRep.lean) recovers terminal cuts and the origin
+  of every decoded rank from the maps. Each segment carries the
+  minimum rank of an original occurrence. For a fixed matching
+  [Graph.certificate_iff_linked](URMIncFollow.lean) identifies exactly
+  the successful assignments. Given such an assignment, construct the
+  codes from its values and use the terminal tests to prove acceptance,
+  keeping that same assignment at every node.
+
+The predecessor build stopped at `Graph.bypass_iff` in
+[URMGraphPaths](URMGraphPaths.lean). The source now transports the
+path step by step in both directions. This repair and the new drafts
+await a fresh bakkie build, axiom checks and kernel replay. The
+[paper source](../../../preprints/general-urm-treewidth/paper.tex)
+is newer than the PDF.
+
 ### Finite checks
+
+[urm-lineage-audit.py](urm-lineage-audit.py) constructs assignments
+for 43,673 guided histories, then restricts successful root orders
+back to the pieces in 26,719 more readbacks. The named supports,
+maps and rows agreed, including 506 changes of the full order within
+a history. The 1,337 certificates covered all 1,205 root histories
+on 165 inputs and the existence test matched literal uniqueness for
+852 matchings. It shares the Python branch lists, numeric replay and
+named path routine. The [signed report](SIGNED-COUNTING.md) gives
+the bounded wire checks.
 
 [urm-incidence-audit.py](urm-incidence-audit.py) replays 158,597
 local matching and rank assignments on 163 inputs. It walks paths
