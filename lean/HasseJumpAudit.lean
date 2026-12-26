@@ -806,6 +806,12 @@ example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps t
 #print axioms SignedBags.insert_pins
 #print axioms SignedBags.forget_sign
 #print axioms SixCycle.height
+#print axioms SixCycle.order_size
+#print axioms SixCycle.chosen_dag
+#print axioms SixCycle.cycle_bound
+#print axioms SixCycle.upper_chosen
+#print axioms SixCycle.upper
+#print axioms SixCycle.lower
 #print axioms SixCycle.max_bumps
 #print axioms SixCycle.jumps_optimal
 #print axioms SixCycle.width
@@ -949,6 +955,15 @@ end ModulatorChecks
 
 section SixCycleChecks
 open HasseJump.SixCycle
+
+example {V : Type} [DecidableEq V] (D : URMTreewidth.Digraph V) :
+    DecidableRel (SixCycle.cross D) := inferInstance
+
+example {V : Type} [DecidableEq V] [Fintype V] (D : URMTreewidth.Digraph V)
+    (S : SixCycle.Vertex D → SixCycle.Vertex D → Bool)
+    (h : Feasible (coversB (SixCycle.rel D)) S) (e : ↥D.arcs) :
+    ((cycleEdges D e).filter fun p => S p.1 p.2).length ≤ 2 :=
+  cycle_bound D S h e
 
 example (x : Instance) :
     jumpNumber x.reduce.val - (x.n + 2*x.edges.length - 1) = URMTreewidth.dfvs x.graph := by

@@ -16,12 +16,20 @@ variable {V : Type*} [DecidableEq V] (D : Digraph V)
 abbrev Index := V ⊕ (↥D.arcs × Bool)
 abbrev Vertex := HasseJump.Node (Index D)
 
-def cross (i j : Index D) : Prop :=
-  ∃ e : ↥D.arcs,
-    (i = .inl e.val.1 ∧ j = .inl e.val.2) ∨
-    (i = .inl e.val.1 ∧ j = .inr (e,false)) ∨
-    (i = .inr (e,false) ∧ j = .inr (e,true)) ∨
-    (i = .inr (e,true) ∧ j = .inl e.val.2)
+/-- The four off-diagonal pairs contributed by one arc. -/
+def viaArc (i j : Index D) (e : ↥D.arcs) : Prop :=
+  (i = .inl e.val.1 ∧ j = .inl e.val.2) ∨
+  (i = .inl e.val.1 ∧ j = .inr (e,false)) ∨
+  (i = .inr (e,false) ∧ j = .inr (e,true)) ∨
+  (i = .inr (e,true) ∧ j = .inl e.val.2)
+
+instance (i j : Index D) : DecidablePred (viaArc D i j) := by
+  intro e
+  letI : DecidableEq (Index D) := inferInstance
+  unfold viaArc
+  infer_instance
+
+def cross (i j : Index D) : Prop := ∃ e, viaArc D i j e
 
 instance : DecidableRel (cross D) := by
   intro i j
@@ -35,7 +43,7 @@ theorem height : HeightLE (rel D) 2 := heightLE_lift _
 def edge (i j : Index D) : Vertex D × Vertex D := ((i,false),(j,true))
 
 /-- Edges in cyclic order, starting with the original directed arc. -/
-def cycleEdges (e : ↥D.arcs) :=
+def cycleEdges (e : ↥D.arcs) : List (Vertex D × Vertex D) :=
   let u : Index D := .inl e.val.1
   let v : Index D := .inl e.val.2
   let a : Index D := .inr (e,false)
@@ -81,7 +89,9 @@ private theorem six_bits : ∀ a b c d e f : Bool,
     (e = true → f = true → False) → (f = true → a = true → False) →
     (a = true → b = false → c = true → d = false → e = true → f = false → False) →
     (a = false → b = true → c = false → d = true → e = false → f = true → False) →
-    ([a,b,c,d,e,f].filter id).length ≤ 2 := by decide
+    ([a,b,c,d,e,f].filter id).length ≤ 2 := by
+  intro a b c d e f
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases f <;> simp +decide
 
 private theorem filter_bits {X : Type*} (p : X → Bool) (l : List X) :
     (l.filter p).length = ((l.map p).filter id).length := by
@@ -89,11 +99,13 @@ private theorem filter_bits {X : Type*} (p : X → Bool) (l : List X) :
   | nil => rfl
   | cons x l ih => cases h : p x <;> simp [h,ih]
 
-def selectedEdges (e : ↥D.arcs) :=
-  ((cycleEdges D e).filter fun p => S p.1 p.2).toFinset
+/-- Count selected positions directly. No distinctness of the list is needed
+for the upper bound, even if different lists were to overlap. -/
+def selectedEdges (e : ↥D.arcs) : List (Vertex D × Vertex D) :=
+  (cycleEdges D e).filter fun p => S p.1 p.2
 
 theorem cycle_bound (ok : Feasible (coversB (rel D)) S) (e : ↥D.arcs) :
-    (selectedEdges D S e).card ≤ 2 := by
+    (selectedEdges D S e).length ≤ 2 := by
   obtain ⟨_,out,inn,f,hf⟩ := ok
   let u : Index D := .inl e.val.1
   let v : Index D := .inl e.val.2
@@ -106,7 +118,6 @@ theorem cycle_bound (ok : Feasible (coversB (rel D)) S) (e : ↥D.arcs) :
   have bb := hf _ _ (cov D (i := b) (.inl rfl))
   have bv := hf _ _ (cov D (i := b) (j := v) (.inr ⟨e,.inr (.inr (.inr ⟨rfl,rfl⟩))⟩))
   unfold selectedEdges
-  apply le_trans (List.toFinset_card_le _)
   rw [filter_bits]
   refine six_bits (S (u,false) (v,true)) (S (u,false) (a,true))
     (S (a,false) (a,true)) (S (a,false) (b,true))
@@ -135,35 +146,52 @@ theorem cycle_bound (ok : Feasible (coversB (rel D)) S) (e : ↥D.arcs) :
     omega
 
 private theorem covered (ok : Feasible (coversB (rel D)) S) :
-    arcsOf S ⊆ (chosen D S).image (diagonal D) ∪ univ.biUnion (selectedEdges D S) := by
+    ∀ p ∈ arcsOf S, (∃ v ∈ chosen D S, diagonal D v = p) ∨
+      ∃ e : ↥D.arcs, p ∈ selectedEdges D S e := by
   rintro ⟨⟨i,l⟩,⟨j,r⟩⟩ h
   have hit := mem_arcsOf.mp h
   have hrel := (covers_lift _).mp ((coversB_eq_true _).mp (ok.1 _ _ hit))
   change l = false ∧ r = true ∧ (i = j ∨ cross D i j) at hrel
   obtain ⟨rfl,rfl,hij⟩ := hrel
   have add (e : ↥D.arcs) (hmem : edge D i j ∈ cycleEdges D e) :
-      edge D i j ∈ univ.biUnion (selectedEdges D S) :=
-    mem_biUnion.mpr ⟨e,mem_univ _,List.mem_toFinset.mpr (List.mem_filter.mpr ⟨hmem,hit⟩)⟩
+      ∃ f : ↥D.arcs, edge D i j ∈ selectedEdges D S f :=
+    ⟨e,List.mem_filter.mpr ⟨hmem,hit⟩⟩
   rcases hij with he | ⟨e,hij⟩
   · subst j
     rcases i with u | ⟨e,b⟩
-    · exact mem_union_left _ (mem_image.mpr ⟨u,mem_filter.mpr ⟨mem_univ _,hit⟩,rfl⟩)
-    · apply mem_union_right
+    · exact .inl ⟨u,mem_filter.mpr ⟨mem_univ _,hit⟩,rfl⟩
+    · right
       apply add e
       cases b <;> simp [cycleEdges]
-  · apply mem_union_right
+  · right
     apply add e
     rcases hij with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> simp [cycleEdges]
 
-theorem upper (ok : Feasible (coversB (rel D)) S) :
-    cardRel S ≤ maxInducedDAG D + 2 * D.arcs.card := by
-  apply (card_le_card (covered D S ok)).trans
-  refine (card_union_le _ _).trans (Nat.add_le_add
-    (card_image_le.trans (card_le_maxInducedDAG (chosen_dag D S ok))) ?_)
+private theorem count_cover {X Y E : Type*} [Fintype E] (A : Finset X) (B : Finset Y)
+    (f : Y → X) (g : E → List X)
+    (cover : ∀ x ∈ A, (∃ y ∈ B, f y = x) ∨ ∃ e, x ∈ g e) :
+    A.card ≤ B.card + ∑ e, (g e).length := by
+  classical
+  have sub : A ⊆ B.image f ∪ univ.biUnion (fun e => (g e).toFinset) := by
+    intro x hx
+    rcases cover x hx with h | ⟨e,h⟩
+    · exact mem_union_left _ (mem_image.mpr h)
+    · exact mem_union_right _ (mem_biUnion.mpr ⟨e,mem_univ _,List.mem_toFinset.mpr h⟩)
+  refine (card_le_card sub).trans ((card_union_le _ _).trans (Nat.add_le_add card_image_le ?_))
+  exact card_biUnion_le.trans (sum_le_sum fun e _ => List.toFinset_card_le (g e))
+
+theorem upper_chosen (ok : Feasible (coversB (rel D)) S) :
+    cardRel S ≤ (chosen D S).card + 2 * D.arcs.card := by
+  refine (count_cover (arcsOf S) (chosen D S) (diagonal D) (selectedEdges D S)
+    (covered D S ok)).trans (Nat.add_le_add_left ?_ _)
   calc
-    _ ≤ ∑ e : ↥D.arcs, (selectedEdges D S e).card := card_biUnion_le
     _ ≤ ∑ _e : ↥D.arcs, 2 := sum_le_sum fun e _ => cycle_bound D S ok e
     _ = 2 * D.arcs.card := by simp [Nat.mul_comm]
+
+theorem upper (ok : Feasible (coversB (rel D)) S) :
+    cardRel S ≤ maxInducedDAG D + 2 * D.arcs.card :=
+  (upper_chosen D S ok).trans
+    (Nat.add_le_add_right (card_le_maxInducedDAG (chosen_dag D S ok)) _)
 
 /-- Select a diagonal exactly where the two endpoint ranks coincide. -/
 def paired (lo hi : Index D → ℕ) (x y : Vertex D) :=
@@ -220,19 +248,15 @@ private theorem pick_inj (U : Finset V) : Function.Injective (pick D U) := by
 private theorem paired_size (U : Finset V) (lo hi : Index D → ℕ)
     (same : ∀ i, lo (pick D U i) = hi (pick D U i)) :
     U.card + 2 * D.arcs.card ≤ cardRel (paired D lo hi) := by
-  let f := fun i => edge D (pick D U i) (pick D U i)
+  let f : (↥U ⊕ (↥D.arcs × Bool)) → ↥(arcsOf (paired D lo hi)) := fun i =>
+    ⟨edge D (pick D U i) (pick D U i),
+      mem_arcsOf.mpr ((paired_iff D).mpr ⟨rfl,rfl,rfl,same i⟩)⟩
   have inj : Function.Injective f := by
     intro i j h
     apply pick_inj D U
-    exact congrArg (fun e : Vertex D × Vertex D => e.1.1) h
-  have sub : univ.image f ⊆ arcsOf (paired D lo hi) := by
-    intro e he
-    obtain ⟨i,_,rfl⟩ := mem_image.mp he
-    exact mem_arcsOf.mpr ((paired_iff D).mpr ⟨rfl,rfl,rfl,same i⟩)
-  have bound := card_le_card sub
-  rw [card_image_of_injective _ inj,card_univ,Fintype.card_sum,Fintype.card_prod,
-    Fintype.card_bool,Fintype.card_coe,Fintype.card_coe,Nat.mul_comm] at bound
-  exact bound
+    exact congrArg (fun e : ↥(arcsOf (paired D lo hi)) => e.val.1.1) h
+  simpa only [cardRel,Fintype.card_sum,Fintype.card_prod,Fintype.card_bool,
+    Fintype.card_coe,Nat.mul_comm] using Fintype.card_le_of_injective f inj
 
 /-- Put the two private levels in the gap after the lower endpoint of an arc.
 Unchosen original vertices straddle every selected level. -/
