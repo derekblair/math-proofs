@@ -417,6 +417,19 @@ finished table to cover lookup. `batch` bounds the total by
 $qD2^L$ on any list of $q$ mask inputs with $D$ nodes each.
 The list may record adaptive calls.
 
+[URMRadixAdder](URMRadixAdder.lean) counts one per binary XOR,
+AND and OR with free wires, fan-out and constants. A little-endian
+adder needs $5k$ gates, including the final carry that is discarded
+in the ring. [URMRadixProduct](URMRadixProduct.lean) doubles a
+partial product and adds a masked multiplicand for each bit.
+`word_ops` states both identities on arbitrary input wires, with
+$11k^2$ gates for multiplication. [URMRadixGates](URMRadixGates.lean)
+takes the two external score flags, masks both inputs and sums in
+$7k$ gates, including ties. `scheduled_gates` budgets at most
+$D2^{2J+H}(33k^2+7k)$ for residue arithmetic through collection,
+allowing an extra multiplier for each local factor. The budget
+excludes score computations, control, addressing and root lookup.
+
 The [paper](../../../preprints/general-urm-treewidth/paper.tex)
 gives a written bit-time implementation on a supplied decomposition.
 It enumerates arrays directly in order, scans small arrays for
@@ -429,6 +442,12 @@ many calls. The Lean draft counts local work units. A refinement
 to these bit operations and their costs remains open.
 
 ## 6. Checks and limits
+
+[urm-gate-audit.py](urm-gate-audit.py) checked the little-endian
+wires and operation counts on all 21,845 pairs through seven bits
+and on 392 wider examples up to 256 bits. Both carry inputs, all
+three score outcomes and the low product bits agreed with integer
+arithmetic.
 
 [urm-radix-audit.py](urm-radix-audit.py) uses a mask after each
 addition and product. On 163 inputs it compared 9,612 node tables

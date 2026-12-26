@@ -1609,6 +1609,32 @@ $2^L$ per node and $qD2^L$ over any $q$ calls on the same
 decomposition, even if the masks depend on earlier results.
 These units count local operations.
 
+\paragraph{Residue gate counts (unverified Lean draft).}
+Charge one per binary XOR, AND and OR gate, allowing free wires,
+constants and fan-out. For inputs $a,b$ and carry $c$ use
+$p=a\mathbin{\mathrm{xor}}b$, sum $p\mathbin{\mathrm{xor}}c$ and
+carry $(a\land b)\lor(p\land c)$. The eight cases give sum plus
+twice carry equal to $a+b+c$ as integers. Chaining from the low end
+gives ordinary addition with a final carry at cost $5k$. Dropping
+that carry is correct in the residue ring. For multiplication scan
+the multiplier from high to low. At each bit double the accumulator
+with one adder and use another to add the multiplicand masked by
+that bit. The result follows by the binary expansion, using $11k^2$
+gates. For a competition supply two flags saying which scores attain
+the maximum. Mask both inputs and add, at cost $7k$. Both flags
+are set on a tie.
+
+In addition to the bind products allow one product per emission
+for the local sign and factor. Thus at most three products and
+one competition per emission suffice. The scheduled residue budget
+is at most
+\[
+ D\,2^{2J+H}(33k^2+7k).
+\]
+This covers the residue arithmetic in the binds, local factors and
+collection. It excludes the circuits providing the score flags,
+control, addressing and the final lookup.
+
 \paragraph{Bit implementation on a supplied decomposition (written only).}
 Let $N$ be the binary input length including the explicit graph,
 valid nice decomposition, masks, weights and decision list. Use
@@ -1793,7 +1819,9 @@ readbacks with reductions on the original vertex names. It included
 A residue replay compared 9,612 node tables with signed arithmetic,
 including 18 rows with zero residue. It checked 493 feasible initial
 histograms and 2,294 index round trips against literal families.
-These replays share the numbered Python transitions.
+These replays share the numbered Python transitions. A separate
+gate check covered all 21,845 ordered input pairs at widths zero
+through seven and 392 pairs at larger widths through 256 bits.
 
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
