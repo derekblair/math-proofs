@@ -46,7 +46,7 @@ def CellAssembly (program : Flow Reg) (cost w l : ℕ) (D : Fin M → Alphabet (
     let idx : Unknown (Alphabet r) (Fin M) := (k,⟨a,by simpa [a] using ok⟩)
     let x := fun q : Unknown (Alphabet r) (Fin M) => F i q.2.val q.1
     let z := visitCell (atLevel v (w+1) F i t) (w+1) (F (i+1)) j k
-    RunsLE program z (cramerInputs z (w+1) i idx m coeff zeta N x) cost
+    ∃ row, RunsLE program z (orderedInputs row z (w+1) i idx m coeff zeta N x) cost
 
 def DotNumerator (program : Flow Reg) (cost w l : ℕ) (D : Fin M → Alphabet (r+1) → ℚ)
     (m : Fin M → ℕ) (P : Alphabet (r+1) → ℤ) (s : Store Reg) (zeta : Fin M → ℤ) : Prop :=
@@ -95,7 +95,8 @@ theorem operandPlan (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤
   · intro i t hit j hj ok k
     let idx : Unknown (Alphabet r) (Fin M) := (k,⟨roundOffset M r j,by simpa using ok⟩)
     let z := visitCell (atLevel v (w+1) F i t) (w+1) (F (i+1)) j k
-    exact (cells i t hit j hj ok k).seq (sampleDivide_runs room h hk i (by omega)
+    obtain ⟨row,run⟩ := cells i t hit j hj ok k
+    exact run.seq (orderedDivide_runs row room h hk i (by omega)
       idx coeff zeta hd hz z (shape.cellScratch.visit _ F i t j k))
   · have eq : Exec.point (r+1) D m p =
         Exec.base D m l (Exec.read (Exec.run D m (subTarget (⇑p))

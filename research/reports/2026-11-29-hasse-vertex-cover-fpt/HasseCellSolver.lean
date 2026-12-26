@@ -40,8 +40,9 @@ noncomputable def CellProgram.operands (p : CellProgram) : OperandPrograms where
     · unfold CellAssembly
       dsimp only
       intro i left hit j' hj' ok k
-      exact (p.run I j hj hv ho t ht rest out r D m P s reach l hp d z hd hz
-        i left hit j' hj' ok k).mono (Nat.le_add_right _ _)
+      obtain ⟨row,run⟩ := p.run I j hj hv ho t ht rest out r D m P s reach l hp d z hd hz
+        i left hit j' hj' ok k
+      exact ⟨row,run.mono (Nat.le_add_right _ _)⟩
     · exact RunsLE.mono (Dot.bounded I j t ht rest out reach l z hz) (Nat.le_add_left _ _)
 
 noncomputable def CellProgram.seeded (p : CellProgram) : SeededSolver :=

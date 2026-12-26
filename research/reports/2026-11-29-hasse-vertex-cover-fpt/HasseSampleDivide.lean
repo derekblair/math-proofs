@@ -1,3 +1,4 @@
+import HasseCramerOrder
 import HasseSampleDet
 import HasseBankFrame
 import HasseLevelCell
@@ -13,16 +14,23 @@ local notation:max v "[" k " ↦ " t "]" => Function.update v k t
 variable {M r R B n w u : ℕ} {D : Fin M → Alphabet (r+1) → ℚ}
   {m : Fin M → ℕ} {p : Alphabet (r+1) →₀ ℤ}
 
-noncomputable def cramerInputs (v : Store Reg) (W l : ℕ)
+noncomputable def orderedInputs (row : Unknown (Alphabet r) (Fin M) ≃ Row (Alphabet r) (Fin M))
+    (v : Store Reg) (W l : ℕ)
     (i : Unknown (Alphabet r) (Fin M)) (m : Fin M → ℕ)
     (d : Fin M → Alphabet r → ℤ) (z : Fin M → ℤ) (N : Alphabet r → ℤ)
     (x : Unknown (Alphabet r) (Fin M) → ℤ) :=
-  let row := squareIndexEquiv (Alphabet r) (Fin M)
   let A : Matrix _ _ ℤ := Matrix.of fun t j => FrameSolve.entry d m j (row t)
   let rhs := FrameSolve.scaled m z N l x ∘ row
   v[a ↦ enc W (A.updateCol i rhs).det][b ↦ enc W ((l+1 : ℤ) * A.det)]
 
-theorem sampleDivide_runs (room : SampleWidth R B n w u)
+noncomputable def cramerInputs (v : Store Reg) (W l : ℕ)
+    (i : Unknown (Alphabet r) (Fin M)) (m : Fin M → ℕ)
+    (d : Fin M → Alphabet r → ℤ) (z : Fin M → ℤ) (N : Alphabet r → ℤ)
+    (x : Unknown (Alphabet r) (Fin M) → ℤ) :=
+  orderedInputs (squareIndexEquiv (Alphabet r) (Fin M)) v W l i m d z N x
+
+theorem orderedDivide_runs (row : Unknown (Alphabet r) (Fin M) ≃ Row (Alphabet r) (Fin M))
+    (room : SampleWidth R B n w u)
     (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B)
     (l : ℕ) (hl : l+1 ≤ n) (i : Unknown (Alphabet r) (Fin M))
     (d : Fin M → Alphabet r → ℤ) (zeta : Fin M → ℤ)
@@ -31,18 +39,20 @@ theorem sampleDivide_runs (room : SampleWidth R B n w u)
     (v : Store Reg) (hv : CellScratch v) :
     let N := subTarget (⇑p)
     let x := fun j : Unknown (Alphabet r) (Fin M) => levelCell D m N l j.2.val j.1
-    RunsLE finishCell (cramerInputs v (w+1) l i m d zeta N x)
+    RunsLE finishCell (orderedInputs row v (w+1) l i m d zeta N x)
       (v[total ↦ enc (w+1) (levelCell D m N (l+1) i.2.val i.1)]) (finishCellCost w) := by
   intro N x
-  let row := squareIndexEquiv (Alphabet r) (Fin M)
   let A : Matrix _ _ ℤ := Matrix.of fun t j => FrameSolve.entry d m j (row t)
   let rhs := FrameSolve.scaled m zeta N l x ∘ row
   let num := (A.updateCol i rhs).det
   let den := (l+1 : ℤ) * A.det
-  obtain ⟨nz,y,hy,eq,ey⟩ := FrameSolve.exact_step h hk l hl i d zeta x hd hz
+  obtain ⟨nz0,y,hy,eq,ey0⟩ := FrameSolve.exact_step h hk l hl i d zeta x hd hz
     (levelCell_cast h l (by omega))
+  obtain ⟨nz,ey,same⟩ := FrameSolve.orderedExact (FrameSolve.entry d m)
+    (FrameSolve.scaled m zeta N l x) i row (squareIndexEquiv (Alphabet r) (Fin M))
+    (l+1) y nz0 ey0
   change num = (y : ℤ) * den at ey
-  have det : |A.det| ≤ (2:ℤ)^detBits u := room.det h hk d hd
+  have det : |A.det| ≤ (2:ℤ)^detBits u := same.le.trans (room.det h hk d hd)
   have bound : (2 : ℤ)^bitBudget R B n * |den| < 2^w := by
     have lt : (l+1 : ℤ) < 2^n := by exact_mod_cast hl.trans_lt Nat.lt_two_pow_self
     have pos : 0 < |A.det| := abs_pos.mpr (right_ne_zero_of_mul nz)
@@ -65,7 +75,20 @@ theorem sampleDivide_runs (room : SampleWidth R B n w u)
   apply transferQuotient v hv w y num den
   exact (divFlow_runs alu (by decide) w num den y ey nz (abs_lt.mp hn).1.le
     (abs_lt.mp hn).2 (abs_lt.mp hden).1.le (abs_lt.mp hden).2
-    (s := cramerInputs v (w+1) l i m d zeta N x) rfl rfl
+    (s := orderedInputs row v (w+1) l i m d zeta N x) rfl rfl
     hv.out hv.factor hv.saved hv.result hv.quo).le (divCost_le _ _ _)
+
+theorem sampleDivide_runs (room : SampleWidth R B n w u)
+    (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B)
+    (l : ℕ) (hl : l+1 ≤ n) (i : Unknown (Alphabet r) (Fin M))
+    (d : Fin M → Alphabet r → ℤ) (zeta : Fin M → ℤ)
+    (hd : ∀ k j, D k (.inl j) = d k j)
+    (hz : ∀ k, D k (active (Alphabet r)) = zeta k)
+    (v : Store Reg) (hv : CellScratch v) :
+    let N := subTarget (⇑p)
+    let x := fun j : Unknown (Alphabet r) (Fin M) => levelCell D m N l j.2.val j.1
+    RunsLE finishCell (cramerInputs v (w+1) l i m d zeta N x)
+      (v[total ↦ enc (w+1) (levelCell D m N (l+1) i.2.val i.1)]) (finishCellCost w) :=
+  orderedDivide_runs (squareIndexEquiv (Alphabet r) (Fin M)) room h hk l hl i d zeta hd hz v hv
 
 end HasseCounting.Stack.SampleSweep
