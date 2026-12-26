@@ -21,6 +21,7 @@ import HasseRecordSolver
 import HasseRowDotTime
 import HasseIndexedSolver
 import HasseSparseEntry
+import HassePairedEntry
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -817,6 +818,58 @@ def indexedSum : Bool :=
   check (SystemTables.withIndices SystemTables.readRight body) cost s
     (Function.update s .a (enc 7 51))
 
+/-- Execute the actual paired entry. Use the executable projections of
+the fixed flows here so that the test needs no proof or budget object. -/
+def paired : Flow SampleSweep.Reg :=
+  SystemTables.emitPair (SystemTables.withIndices SystemTables.readBoth SystemTables.ordinaryWord)
+    (SystemTables.withIndices SystemTables.readRight SystemTables.scaledWord)
+
+def pairedCost (w h M r S n : ℕ) : ℕ :=
+  let c := SystemTables.suspendCost M r
+  let entry := c + SystemTables.bothCost M r n + SystemTables.ordinaryCost w h M r S
+  let rhs := c + SystemTables.rightCost M r n (Dot.offsetCost w h M r S) +
+    SystemTables.scaledCost w h M r
+  SystemTables.pairCost M r (w+1) entry rhs
+
+/-- Two inactive coordinates. The bank block at [1,0] is [4,5] and
+the active column is [3,25], so its dot product is 399. The signed
+targets are in reverse order. Replacement is at [1,1], slot one. -/
+def pairedRecord (p q : ℕ) (ordinary second : ℤ) : Bool :=
+  let bank : List ℤ := [2,-3,4,5,1,7,6,-2,8,-9,10,11,-13,17]
+  let s := initial [(.pw,unary 7),(.core,unary 1),(.z,enc 7 3),(.work 4,ulist [2,3]),
+    (.work 0,cellWords 7 [5,-3]),(.work 3,ulist [1,1]),(.work 10,unary 2),(.work 11,unary 2),
+    (.work 19,ulist [2,3]),(.work 25,cellWords 7 bank),(.work 26,cellWords 7 [-5,1]),
+    (.work 34,unary 1),(.work 37,unary 2),(.work 52,[false,true])]
+  let a := enc 7 (-11)
+  let b := enc 7 21
+  let v := SystemTables.place s p q [true] [false,true] a b
+  let target := SystemTables.place s p q [true] [false,true] (enc 7 ordinary ++ a) (enc 7 second ++ b)
+  check paired (pairedCost 6 1 2 2 5 12) v target
+
+/-- Run the real entry through paired traversal, both determinants
+and division. For one slot, m=2, both entries of D equal 2. At level
+one the old coefficients are 48 and 6. The next shifted cell is 24. -/
+def solvedCell : Bool :=
+  let s := initial [(.pw,unary 10),(.core,unary 1),(.z,enc 10 2),(.work 4,ulist [2]),
+    (.work 0,cellWords 10 [1]),(.work 3,ulist [1]),(.work 10,unary 1),(.work 11,unary 1),
+    (.work 19,ulist [3]),(.work 25,cellWords 10 [48,6,-4]),(.work 26,cellWords 10 [7]),
+    (.work 37,unary 1)]
+  let build := SystemTables.produce paired
+  let cost := SystemTables.measureCost 1 1 + SystemTables.populateCost 2 (pairedCost 9 1 1 1 2 2)
+  let target := SystemTables.prepared s 2 9 (tableOf [[1,-2],[0,4]]) (tableOf [[1,384],[0,192]])
+  check build cost s target &&
+    check (.seq build (.seq SystemTables.finish finishCell))
+      (cost + SystemTables.finishCost 2 9 1 + finishCellCost 9) s
+      (Function.update s .total (enc 10 24))
+
+/-- No inactive digits and no population rows. -/
+def scalarCell : Bool :=
+  let s := initial [(.pw,unary 6),(.z,enc 6 1),(.work 4,ulist [1,1]),(.work 10,unary 2),
+    (.work 19,ulist [1,0]),(.work 25,cellWords 6 [1,1,-2]),(.work 34,unary 1)]
+  let cost := SystemTables.measureCost 2 0 + SystemTables.populateCost 2 (pairedCost 5 0 2 0 2 2)
+  check (SystemTables.produce paired) cost s
+    (SystemTables.prepared s 2 5 (tableOf [[1,0],[0,1]]) (tableOf [[1,5],[0,7]]))
+
 end Positive
 
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
@@ -949,5 +1002,14 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless Positive.bumpIndex do
     throw <| IO.userError "incrementing a decoded row digit"
   IO.println "Passed the bank, level, replacement, index and population sum checks."
+
+  unless Positive.pairedRecord 3 5 1 1 && Positive.pairedRecord 3 1 (-6) (-6) &&
+      Positive.pairedRecord 3 2 18 18 && Positive.pairedRecord 3 9 0 0 &&
+      Positive.pairedRecord 9 4 0 435 && Positive.pairedRecord 9 5 (-13) 774 &&
+      Positive.pairedRecord 9 6 0 (-1596) && Positive.pairedRecord 9 7 39 1995 do
+    throw <| IO.userError "paired CE and PC entries, replacement and restoration"
+  unless Positive.scalarCell && Positive.solvedCell do
+    throw <| IO.userError "paired traversal or successor quotient"
+  IO.println "Passed paired entries, both generated tables and a complete successor cell."
 
 end HasseCoverChecks
