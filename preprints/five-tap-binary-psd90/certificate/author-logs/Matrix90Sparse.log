@@ -1,0 +1,3 @@
+'Stencil90.keyCheck_spec' depends on axioms: [propext, Quot.sound]
+'Stencil90.cast_fibre' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stencil90.support_witness' depends on axioms: [propext, Classical.choice, Quot.sound]

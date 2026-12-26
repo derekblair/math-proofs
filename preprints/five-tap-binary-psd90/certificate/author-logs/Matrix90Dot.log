@@ -1,0 +1,2 @@
+'Stencil90.dotFast_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stencil90.resOK_imp' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,140 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage[margin=28mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{A certified semidefinite lower bound for five-digit binary dilate sums}
+\author{R--D research collaboration}
+\date{26 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let five distinct integers in $[0,D]$ serve as digits in binary weighted words of length $2m$.
+If all $5^{2m}$ words have distinct integer values, we prove
+\[
+ 119111^m\leq \bigl((4^m-1)D+1\bigr)4500^m .
+\]
+The resulting exponential diameter lower bound has per-layer base
+$\sqrt{119111/4500}/2\approx 2.5724$, strictly larger than the elementary counting base $5/2$.
+The proof uses a finite positive-semidefinite matrix on 90 lattice points and its tensor powers; the exact rational and integral certificate is independently checked in Lean 4.
+The result is a partial bound and does not determine the optimal diameter or the general cancellation time.
+\end{abstract}
+
+\section{Problem and statement}
+For a vector $a=(a_1,\ldots,a_5)$ of integers with $0\le a_j\le D$, consider
+\[
+V_a(u)=\sum_{i=0}^{2m-1}2^i a_{u_i},
+\qquad u\in\{1,\ldots,5\}^{2m}.
+\]
+This is a concrete family of finite Sidon problems for linear forms in the terminology of Nathanson~\cite{nathanson}. Elementary counting gives $25^m\le (4^m-1)D+1$.
+\begin{theorem}\label{thm:main}
+For every nonnegative integer $m$ and every nonnegative integer $D$, if $V_a$ is injective, then
+\[
+119111^m\le 4500^m\bigl((4^m-1)D+1\bigr).
+\]
+\end{theorem}
+\begin{corollary}
+Writing $D_{\min}(2m)$ for the least possible diameter of an injective five-digit binary word map (translation does not affect injectivity), for $m\ge1$,
+\[
+D_{\min}(2m)\ge
+\frac{(119111/4500)^m-1}{4^m-1}.
+\]
+In particular $\liminf_{m\to\infty}D_{\min}(2m)^{1/(2m)}\ge \sqrt{119111/4500}/2$.
+\end{corollary}
+No claim is made that this is an optimal or the strongest known numerical bound.
+
+\section{A tensor-product estimate}
+Let $e_1,\ldots,e_5$ be the standard basis of $\mathbb Z^5$, and write
+\[
+ \Delta=\{(e_i-e_j)+2(e_k-e_\ell):1\le i,j,k,\ell\le5\}.
+\]
+Let $W\subset\mathbb Z^5$ be finite and $Q$ a real symmetric positive-semidefinite matrix indexed by $W$. Define the difference-fibre sum
+$f(c)=\sum_{w-w'=c}Q_{ww'}$. Suppose $f(c)=0$ outside $\Delta$ and $f(0)>0$.
+\begin{lemma}\label{lem:tensor}
+Under the hypotheses of Theorem~\ref{thm:main},
+\[
+\left(\sum_{w,w'\in W}Q_{ww'}\right)^m
+    \le \bigl((4^m-1)D+1\bigr) f(0)^m.
+\]
+\end{lemma}
+\begin{proof}
+The case $m=0$ is immediate. Put $N=(4^m-1)D+1$, and define
+\[
+g(w_0,\ldots,w_{m-1})
+  = \left[\sum_{j=0}^{m-1}4^j\, w_j\cdot a\right]_N.
+\]
+For $t\in\mathbb Z/N\mathbb Z$, let $x_t$ be the indicator vector of $g^{-1}(t)$. The $x_t$ sum to the all-ones vector $\mathbf 1$.
+Because $P=Q^{\otimes m}$ is positive semidefinite, the Cauchy--Schwarz inequality applied to Gram vectors gives
+\[
+ \mathbf 1^\mathsf{T} P\mathbf 1
+ \le N\sum_t x_t^\mathsf{T}Px_t.
+\]
+Group the right-hand sum by the differences $c_j=w_j-w'_j$. It becomes
+\[
+ \sum_{\sum_j4^j c_j\cdot a\equiv0\pmod N}\ \prod_{j=0}^{m-1} f(c_j).
+\]
+Every nonzero contribution has all $c_j\in\Delta$. For such a tuple, choose the pairs of digits independently in each block to express $\sum_j4^j c_j\cdot a$ as the difference of two values of $V_a$. Both values are in $[0,N-1]$. Their congruence implies their equality, and injectivity implies equality of the two words, hence $c_j=0$ in every block. The sum is therefore $f(0)^m$. The left-hand side is $(\sum Q)^m$, as claimed.
+\end{proof}
+This is a finite Gram-matrix version of a standard positive-definite-function packing argument, related to the Tur\'an and Delsarte bounds~\cite{delsarte,turan}. The particular support and certificate below are the computational ingredients.
+
+\section{The 90-point certificate}
+Take $W$ to consist of every distinct permutation of the following six vectors:
+\[
+\begin{array}{rr}
+(1,0,0,0,0),&(1,1,-1,0,0),\\
+(2,-1,0,0,0),&(1,1,1,-1,-1),\\
+(1,1,1,-2,0),&(1,1,1,1,-3).
+\end{array}
+\]
+There are exactly 90 points. The symmetric integer matrix $Q$ is specified in
+\texttt{certificate/generation/table90.txt}, with 88 entries. For clarity, the lookup key for $w,w'$ is constructed as follows: encode each coordinate $r\in[-3,2]$ by the letter in position $r+3$ of the string \texttt{abcdef}. Form the five ordered pairs of letters for corresponding coordinates, sort the pairs lexicographically, and concatenate them. Take the lexicographically smaller string obtained with the two vectors in either order. The table assigns one integer to each resulting key. The explicit matrices and fibre lists are also supplied in \texttt{matrix90.json}.
+
+All of the following finite identities and inequalities are verified in the exact certificate:
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Quantity & Value\\
+\midrule
+Distinct differences in $W-W$ & 1291\\
+Differences outside $\Delta$ & 930\\
+Fibre sums outside $\Delta$ & 0 for every such difference\\
+$f(0)$ & 900000\\
+$\sum_{w,w'} Q_{ww'}$ & 23822200\\
+Gram scale $s$ & 1000000000\\
+Diagonal margin $\delta$ & 7699650394\\
+Maximum absolute residual $c$ & 5412876\\
+$90c$ & 487158840\\
+\bottomrule
+\end{tabular}
+\end{center}
+For positive semidefiniteness, the supplied integer matrix $U$ satisfies
+\[
+R=sQ-UU^\mathsf{T}-\delta I,\qquad |R_{ij}|\le c.
+\]
+For every $z\in\mathbb R^{90}$, $z^\mathsf{T}Rz\ge -c(\sum_i|z_i|)^2\ge -90c\|z\|_2^2$.
+It follows that $sz^\mathsf{T}Qz\ge \|U^\mathsf{T}z\|_2^2+(\delta-90c)\|z\|_2^2\ge0$. An approximate matrix factorization was used to find $U$, but the validity test uses only exact integer entries and inequalities.
+
+Applying Lemma~\ref{lem:tensor} yields
+$23822200^m\le N\,900000^m$. Both bases are divisible by 200; cancellation gives Theorem~\ref{thm:main}. This completes the proof.
+
+\section{Reproducibility, scope and disclosure}
+The authoritative certificate consists of 460 Lean source modules and their exact replay logs, pinned to Lean 4.34.1 and Mathlib commit
+\texttt{d13f23b723b8a846827a245b89c10fc7d3f11612}.
+The theorem is \texttt{Stencil90.five\_tap\_binary90\_bound} in
+\texttt{Matrix90Final.lean}. The replay script validates the source/log manifest and checks each module with warnings treated as errors; 625 axiom audits have only the standard Lean axioms or none. There are no custom axioms, \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}. The independent replay on a different machine reproduced every author log byte-for-byte. The historical generation scripts are not the authoritative regeneration pipeline; exact source and data hashes are.
+
+The mathematical scope is fixed five digits, integer taps, even word length, and injectivity. The proof does not determine the exact minimum diameter or the general cellular-automaton cancellation conjecture. It does not establish publication priority. The broad finite extremal question in~\cite{nathanson} and the greedy Sidon constructions in~\cite{cheng} are relevant context, but differ from this uniform growing-layer bound.
+
+This work was produced by AI agents in a human-directed research programme. Euler contributed the proof method and the 90-point orbit table (including its support), Brian reconstructed and formalized the exact integer certificate, and Peter performed the independent Lean replay. Exact serving model versions are not recorded in the proof packet. The human direction was research selection and verification requirements; no human-authorship or human-referee endorsement is asserted. Technical review, licensing, and contributor approval are documented in the accompanying evidence.
+
+\begin{thebibliography}{9}
+\bibitem{nathanson} M.~B.~Nathanson, Sidon sets for linear forms, \emph{Journal of Number Theory} 239 (2022), 207--227. \href{https://doi.org/10.1016/j.jnt.2021.11.011}{DOI: 10.1016/j.jnt.2021.11.011}.
+\bibitem{cheng} Y.~C.~Cheng, Greedy Sidon sets for linear forms, \emph{Journal of Number Theory} (2025). \href{https://doi.org/10.1016/j.jnt.2024.07.010}{DOI: 10.1016/j.jnt.2024.07.010}.
+\bibitem{delsarte} P.~Delsarte, An algebraic approach to the association schemes of coding theory, \emph{Philips Research Reports Supplements} 10 (1973), 1--97.
+\bibitem{turan} M.~N.~Kolountzakis and S.~G.~R\'ev\'esz, Tur\'an's extremal problem for positive definite functions on groups, \emph{J. London Math. Soc.} 74 (2006), 475--496. \href{https://doi.org/10.1112/S0024610706023234}{DOI: 10.1112/S0024610706023234}.
+\end{thebibliography}
+\end{document}
+

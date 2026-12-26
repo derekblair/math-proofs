@@ -1,0 +1,3 @@
+'Stencil90.zero_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stencil90.five_tap_psd90_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stencil90.five_tap_binary90_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
