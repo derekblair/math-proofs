@@ -1,8 +1,67 @@
 # PR #179 · Erdős #151 at H = 13
 
-**PARTIAL · Lean UNVERIFIED for tranches 35–42.** The last kernel-checked unconditional range begins at n ≥ 65. The written argument in §§118–125 reaches n ≥ 63 under the original K₄-free and H(n) = 13 assumptions. The catalogue route in §§140–147 reaches the same statement. Neither Lean statement has additional finite hypotheses. A fresh build, replay and axiom audit on bakkie are pending.
+**PARTIAL · Lean UNVERIFIED for tranches 35–43.** The last kernel-checked unconditional range begins at n ≥ 65. The written proof in §§170–179 now covers all K₄-free hosts at H(n) = 13, without an order assumption. The source statement is [Erdos151.bound_h13](lean/MathProofs/Erdos151/RamseyAllH13.lean). Fresh bakkie builds, replay, axiom audit and both updated PDFs are pending. The general problem remains open.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [PDF through tranche 34](preprints/erdos151-h13/paper.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md)
+
+## Tranche 43 (2026-12-26)
+
+**PARTIAL · Lean UNVERIFIED.** Started at clean PR head `ac5051c86822` on xanthe. No Lean invocation, installation, build or PDF rendering ran there. All claims for new source below await bakkie verification. Keep PR #179 a draft.
+
+### Repair of the failed predecessor build
+
+The coordinator reported a failed build of `448fb4a2f984` on bakkie around 2026-12-25 23:55 PST, with logs under `~/projects/math/verify-20261225b/` there. `RamseyActiveBasic` built. `RamseyActive63`, `RamseyActive64`, `RamseyQuiet63`, `RamseyTwoFloors` and `RamseyQuietWindows` failed in their dependencies. The `RamseyRestoredOrders` closure also needs a retest. The first checkpoint `5f29474fb` addressed the four reported sites before the new increment. **No theorem statement changed for these repairs.**
+
+| Reported location | Source change |
+| --- | --- |
+| `RamseyWingPair:22:14` | Import `RamseyActiveBasic` for `one_independent`. |
+| `RamseyActiveSmall:119:84` | In `descend_pair`, specify the subset and the cardinality of the dual explicitly before applying `trim_active`. |
+| `RamseySixteenLocal:111` | In `partner`, reverse the equality passed to the negated equation. Apply the same fix to `IsolatedPair.cut` in `RamseyCompleteRows`. |
+| `RamseyMarkWeights:93` | Factor the sum of fourteen times the degrees in `fourteen_mass`. Rewrite the charge sum and associate the two copies of the fees explicitly in `edge_bound` and the analogous `RamseyBlankCharge.contact_bound` proof. |
+
+### Scope of the new statements
+
+All four conclusions bound the size of a transversal of nonsingleton maximal cliques by n − 13 under `G.CliqueFree 4` and `H13 V`. The [proof map](lean/docs/erdos151-h13.md#tranche-43--partial--lean-unverified) lists the lemmas. The module counts are from static local import walks including the root.
+
+| Entry point | Order required | Local modules | Additional ingredients |
+| --- | ---: | ---: | --- |
+| [bound_from_63](lean/MathProofs/Erdos151/RamseyActive63.lean) | ≥ 63 | 42 | Counting cutoffs 24, 30 and 37 |
+| [bound_from_62](lean/MathProofs/Erdos151/RamseyActive62.lean) | ≥ 62 | 180 | Catalogue cutoffs 23, 29 and 36 |
+| [bound_from_61](lean/MathProofs/Erdos151/RamseyActive61.lean) | ≥ 61 | 201 | Cutoff 43 for ten, distant triangle and star reconstruction |
+| [bound_h13](lean/MathProofs/Erdos151/RamseyAllH13.lean) | None | 204 | The 60-vertex graph and its independence certificate |
+
+At order 61 the pair leaves at least 46 vertices with two nonadjacent active vertices. For the star, failure on every legal residual forces all safe pairs to make a triangle with the retained vertex. Exclusive candidates are then unique and the two core pools have at most one common member. The three closed neighborhoods occupy at most 24 vertices. Their complement and the retained triple give at least 40 with three active vertices. This argument uses none of the four tests of §169. All four and the separate route to R(3,10) ≤ 41 remain open in this formalization. No value of H(61) is asserted.
+
+### Finite calculations and source checks
+
+The four [tranche 43 checks](preprints/erdos151-h13/checks/README.md#order-61-and-the-60-vertex-witness) passed under Python 3.14.4 with assertions enabled. These are stdout SHA-256 values for `python3 -IB` from the checks directory.
+
+| Program | SHA-256 |
+| --- | --- |
+| `active63.py` | `8783ccb0409a6012792c70afd067f8ac3a92e20373f0bd2b0dbd521bd14a278a` |
+| `active61.py` | `80bd8d140bb3f79692a57ae2b5b41d4a4ade28ca13edb05ff0f07a7d6e7781d2` |
+| `witness60.py` | `da17607fe6cfc494b8a22db17eb520025e05a47877f952396387b341627e03b8` |
+| `replay60.py` | `907927b1bfb88df298d90e26c42274215908527635ffa55cfa64bd18acca08a5` |
+
+The switch tests excluded every fork at orders 33, 34, 40 and 41. The new checks covered 244 degree triples, 9,477 link profiles and 128,464 tests on three nonneighbors. The five local candidate patterns had 8, 63, 63, 63 and 781 K₄-free completions, with 1, 1, 0, 0 and 0 locked configurations. A single common candidate can occur in the local model.
+
+All 3,600 adjacency entries matched the [authors’ data](https://github.com/google-research/google-research/blob/master/ramsey_number_bounds/improved_bounds/R%283%2C%2013%29%20%3E%3D%2061.txt), Git blob `679cfa6be993281e74844c2e0fd82d9b2e1cfd0d`, cited in [Nagda, Raghavan and Thakurta, §1.1](https://arxiv.org/abs/2603.09172). The graph has 349 edges and no triangles. A largest-vertex search visited 1,190,131 nodes without finding thirteen independent vertices. A different maximum-degree search reproduced the emitted source. The separate set-based replay checked 209 statements, 6,350 splits and 6,351 covers starting at budget twelve.
+
+The earlier cutoff checks also passed on this branch. In the checks directory, `tight_chain.py`, `cut_replay.py`, `spokes16.py`, `packed_replay.py`, `budget_rows.py`, `budget_rows.py --earlier` and `row_masks.py` ran under `python3 -IB`. The two replays accounted for 2,987 and 53,499 numberings across 83 and 428 searches respectively. The row checks covered all 44 graphs at order 16 and all 89 catalogue graphs. The budget checks covered 1,921 decisions at orders 25–28 and 30 at orders 22–24.
+
+At `da3641433` the 21 Lean files changed from `ac5051c86822` reached 1,813 local modules. The 123 changed since `f35c48766613` reached 1,846. Both walks found no missing local imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by` or `extern`. Delimiters balanced in the 21 changed files. Static checks cannot establish elaboration, resource bounds or kernel acceptance.
+
+### Pending coordinator verification for tranche 43
+
+Use pinned Lean 4.35.0 and Mathlib `56a00585` on bakkie. Retain the [tranche 42 queue](#pending-coordinator-verification-for-tranche-42) for the independent layer route.
+
+1. Rebuild all four repaired modules and the matching changes in `RamseyCompleteRows` and `RamseyBlankCharge`. Retest all six failed closures above, including `RamseyRestoredOrders`.
+2. Check `RamseyStarCutoffs`, `RamseyLiveTriangle`, `RamseyDoubleTransfer`, `RamseyRetainedPair`, `RamseyStarExchange` and `RamseyActive63`. Audit `bound_from_star_cutoffs` and `bound_from_63`. With `RamseySeven23` and `RamseyCompleteRows`, check `RamseyActive62` and `bound_from_62`.
+3. Check `RamseyActiveInputs`, `RamseyDistantTriangle`, `RamseyPair46`, `RamseyLockedWings`, `RamseyStar39` and `RamseyActive61`. Audit `ten_on_43`, `lower_live`, `double39`, `double46`, `install_wings`, `Locked.unique`, `Locked.common`, `Locked.outside`, `star39` and `bound_from_61`.
+4. Independently build `RamseyWitness60` and `RamseyWitness60Tree`. Replay all 105 tree decisions and check `Witness60.triangle_free`, `Witness60.Tree.sound` and `Witness60.cap`. Then build `RamseyAllH13` and audit `Erdos151.order_of_forces13` and `Erdos151.bound_h13`.
+5. Record fresh build logs, the placeholder scan, `leanchecker -v` replay, `Lean.collectAxioms` for all declarations and `#print axioms` for the named results. Only `propext`, `Classical.choice` and `Quot.sound` are acceptable.
+
+The [manuscript](preprints/erdos151-h13/paper.md) has 88 page blocks, consecutive §§1–179 and 29 tables with consistent columns. Text checks passed on [TeX](preprints/erdos151-h13/active-transfers.tex) groups, math delimiters, environment nesting and references. The renderer metadata and footer were updated in source. Both PDF builds, page-fit and glyph checks await bakkie. Checked-in PDFs cover tranches 34 and 41 respectively.
 
 ## Tranche 42 (2026-12-26)
 
