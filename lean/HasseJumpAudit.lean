@@ -1791,6 +1791,26 @@ section CountAudit
 #print axioms CountProgram.pts_line
 #print axioms CountProgram.pts_memory
 #print axioms CountProgram.pts_run
+#check CountProgram.pts_finish
+#check CountProgram.separator
+#check CountProgram.expression
+#print axioms Clique.Slots.family_bound
+#print axioms CountProgram.finish_length
+#print axioms CountProgram.pts_finish
+#print axioms CountProgram.sign_address
+#print axioms CountProgram.output_eq
+#print axioms CountProgram.finish_eq
+#print axioms CountProgram.separator
+#print axioms CountProgram.expression
+
+example (M : CostModel) :
+    PTS M fun q : ℕ × CountProgram.Plan × CountProgram.Flags =>
+      CountProgram.finish q.1 q.2.1 q.2.2 :=
+  CountProgram.pts_finish
+
+example (n : ℕ) (p : CountProgram.Plan) (f : CountProgram.Flags) :
+    (CountProgram.finish n p f).length = 2*n+1 :=
+  CountProgram.finish_length n p f
 
 #eval show IO Unit from do
   let m := CountWord.minusOne 4
@@ -1801,12 +1821,16 @@ section CountAudit
   unless CountWord.times 0 m m == [] do throw (IO.userError "zero width")
   let p : CountProgram.Plan := [[(0,0),(1,1)],[(0,0)],[(0,0)]]
   -- The integer memory is now [16,4,2,1,-1]. At width three the
-  -- leading cell has wrapped to zero. The last two products cancel 16.
+  -- leading cell has wrapped to zero. Add its negation and cancel 16.
   let q := p ++ [[(0,4)]]
   let ans := CountProgram.run 3 q [(1,4),(0,4),(2,3),(50,0)]
   unless ans == [false,false,true] do throw (IO.userError "wrapped table products")
   unless CountProgram.run 3 p [] == [false,false,false] do
     throw (IO.userError "empty signed sum")
+  unless CountProgram.finish 1 [] [(0,false),(1,true)] == [true,false,false] do
+    throw (IO.userError "odd root sign")
+  unless CountProgram.finish 0 [] [(0,true)] == [true] do
+    throw (IO.userError "empty order count")
 
 end CountAudit
 
@@ -1959,5 +1983,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 221 || decls == 0 then throwError "Expected 221 project modules, found {mods}"
+  if mods != 222 || decls == 0 then throwError "Expected 222 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

@@ -124,13 +124,9 @@ theorem query_bound (h : t.Presents true (Covers p.code.rel)) (j : ℕ)
     ⟨h.1,h.2.1,fun x y => (h.2.2 x y).trans (coversB_eq_true p.code.rel).symm⟩
   rw [query_eq pres d hd]
   let s := fiber bit (atSize (coversB p.code.rel) j) a
-  have ok (T : ↥s) : Feasible (coversB p.code.rel) T.val :=
-    (Finset.mem_filter.mp (Finset.mem_filter.mp ((mem_fiber bit _).mp T.property).1).1).2
-  let code : ↥s → (Fin p.code.N × Bool → Bool) := fun T q => bit q T.val
-  have inj : Function.Injective code := fun S T e =>
-    Subtype.ext (eq_of_bits (ok S) (ok T) (fun q => congrFun e q))
-  simpa only [Fintype.card_coe,Fintype.card_fun,Fintype.card_prod,Fintype.card_bool,
-    Fintype.card_fin,Nat.mul_comm] using Fintype.card_le_of_injective code inj
+  have ok : ∀ T ∈ s, Feasible (coversB p.code.rel) T :=
+    fun _ hT => (Finset.mem_filter.mp (Finset.mem_filter.mp ((mem_fiber bit _).mp hT).1).1).2
+  simpa only [Fintype.card_fin] using family_bound s ok
 
 private theorem edge_eq (h : t.Presents true (Covers p.code.rel)) :
     t.edgeBit true = coversB p.code.rel := by

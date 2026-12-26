@@ -1,4 +1,5 @@
 import MathProofs.HasseJump.CliqueIndex
+import Mathlib.Data.Fintype.BigOperators
 
 /-! # Recovering required arcs from two bits per vertex
 
@@ -130,6 +131,16 @@ theorem decode_eq (ok : Feasible E S) : decode E (fun q => bit q S) = S := by
 theorem eq_of_bits (hs : Feasible E S) (ht : Feasible E T)
     (agree : ∀ q, bit q S = bit q T) : S = T :=
   (decode_eq hs).symm.trans ((congrArg (decode E) (funext agree)).trans (decode_eq ht))
+
+/-- The same digit budget works for every subfamily, independently of
+the score range or the form of the conditioning. -/
+theorem family_bound (s : Finset (Selection V)) (ok : ∀ S ∈ s, Feasible E S) :
+    s.card ≤ 2^(2 * Fintype.card V) := by
+  let code : ↥s → (V × Bool → Bool) := fun T q => bit q T.val
+  have inj : Function.Injective code := fun S T e =>
+    Subtype.ext (eq_of_bits (ok S.val S.property) (ok T.val T.property) (fun q => congrFun e q))
+  simpa only [Fintype.card_coe,Fintype.card_fun,Fintype.card_prod,Fintype.card_bool,
+    Nat.mul_comm] using Fintype.card_le_of_injective code inj
 
 theorem questions_separate {xs : List V} (all : ∀ x, x ∈ xs) (s : Finset (Selection V))
     (ok : ∀ S ∈ s, Feasible E S) : Separates ((questions xs).map bit) s := by
