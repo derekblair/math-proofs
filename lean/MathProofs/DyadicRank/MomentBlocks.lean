@@ -19,8 +19,15 @@ theorem span_le (a : Rect V K) {R : ℕ} :
   induction a with
   | nil => simp [span]
   | cons w a ih =>
-    simp only [span,max_le_iff,ih,List.forall_mem_cons]
-    tauto
+    rw [span,max_le_iff,ih]
+    constructor
+    · rintro ⟨hw,hr,ha⟩
+      refine ⟨hr,fun z hz => ?_⟩
+      rcases List.mem_cons.mp hz with rfl|h
+      · exact hw
+      · exact ha z h
+    · rintro ⟨hr,ha⟩
+      exact ⟨ha w List.mem_cons_self,hr,fun z hz => ha z (List.mem_cons_of_mem _ hz)⟩
 
 theorem span_spec (a : Rect V K) :
     1 ≤ span a ∧ ∀ w ∈ a, w.length ≤ span a := (span_le a).mp le_rfl

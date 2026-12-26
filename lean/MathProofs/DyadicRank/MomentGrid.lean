@@ -50,7 +50,7 @@ theorem square_ok [Fact q.Prime] (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2
     obtain ⟨hp,hs,hu⟩ := Rank48.auxiliary_spec n
     letI : Fact (Rank48.auxiliary n).Prime := ⟨hp⟩
     have hn := sixteen (q := Rank48.auxiliary n) (by omega)
-    rw [Rank48.generate_eq (hu.trans hl) hn]
+    simp only [Rank48.generate_eq (hu.trans hl) hn]
     exact Rank48.binary_ok (hu.trans hl) hn (by omega) A C
   next h =>
     rw [Rank48.generate_eq hq (sixteen h)]
@@ -79,7 +79,7 @@ def fill {K : Type} [Zero K] (hd : 0 < d) (f : I → K) (z : Slots I d) : K := b
 theorem fill_slot {K : Type} [Zero K] (hd : 0 < d) (f : I → K) (i : I) :
     fill hd f (slot hd i) = f i := by
   have h : slot hd i ∈ Set.range (slot (I := I) hd) := ⟨i,rfl⟩
-  rw [fill,dif_pos h,(slot_injective hd) (Classical.choose_spec h)]
+  rw [fill,dif_pos h,(slot_injective (I := I) hd) (Classical.choose_spec h)]
 
 def pad (hd : 0 < d) (A : I → J → ZMod q) (i : Slots I d) (j : Slots J d) : ZMod q :=
   fill hd (fun x => fill hd (A x) j) i
@@ -89,7 +89,7 @@ theorem padded_dot (hd : 0 < d) (A : I → D → ZMod q) (C : D → J → ZMod q
     (∑ z : Slots D d, pad hd A (slot hd i) z * pad hd C z (slot hd j)) =
       ∑ k, A i k * C k j := by
   symm
-  apply Fintype.sum_of_injective (slot hd) (slot_injective hd)
+  apply Fintype.sum_of_injective (slot (I := D) hd) (slot_injective hd)
   · intro z hz
     rw [pad,fill_slot,fill,dif_neg hz,zero_mul]
   · intro k

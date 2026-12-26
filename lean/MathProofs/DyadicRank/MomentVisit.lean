@@ -5,7 +5,7 @@ No rank estimate or exponent is supplied to the traversal. -/
 noncomputable section
 namespace DyadicRank.MomentGrid
 open Hier
-variable {V I : Type} [DecidableEq V] {n B q R : ℕ} [Fact q.Prime]
+variable {V I : Type} [DecidableEq V] {n B q R : ℕ}
 
 def visit (n B : ℕ) (diag : Bool) (ks : List I) (u v : V → ZMod q) :
     (d : ℕ) → List V → (I → Store V (ZMod q) d) → ZMod q × ℕ
@@ -27,7 +27,7 @@ private theorem shores_le (vs : List V) :
   (Nat.add_le_add (List.toFinset_card_le _) (List.toFinset_card_le _)).trans_eq
     (by rw [← List.length_append,join])
 
-theorem visit_ok (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
+theorem visit_ok [Fact q.Prime] (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
     (diag : Bool) (ks : List I) (u v : V → ZMod q) (d : ℕ)
     (vs : List V) (a : I → Store V (ZMod q) d) (hs : vs.length ≤ n) :
     (visit n B diag ks u v d vs a).1 = count 1 diag ks u v d vs a := by
@@ -65,7 +65,7 @@ theorem visit_le (n B : ℕ) (diag : Bool) (ks : List I) (u v : V → ZMod q)
       simpa only [mul_one] using Nat.mul_le_mul hc (hc.trans hd)
     have ht := he.trans (Nat.mul_le_mul_right _ hu)
     simp only [visit,Nat.cast_mul,traversalRate,Nat.cast_zero,zero_mul,add_zero]
-    apply mul_le_mul _ (op_le B) (by positivity) (by positivity)
+    refine mul_le_mul ?_ (op_le B) (by positivity) (by positivity)
     exact_mod_cast ht
   | succ d ih =>
     rw [visit]
@@ -84,7 +84,7 @@ theorem visit_le (n B : ℕ) (diag : Bool) (ks : List I) (u v : V → ZMod q)
       have hg := cross_le n B _ _ u v (ks.map fun i => (a i).rl) hr
         (fun z hz => by obtain ⟨i,hi,rfl⟩ := List.mem_map.mp hz; exact (ha i hi).2.1) ht
       rw [List.length_map] at hf hg
-      have hs : (1:ℝ) ≤ vs.length := by exact_mod_cast Nat.pos_of_ne_zero h
+      have hs : (1:ℝ) ≤ vs.length := by exact_mod_cast (show 1 ≤ vs.length from Nat.pos_of_ne_zero h)
       have h3 : ((3 * opColumns B : ℕ) : ℝ) ≤ 3 * vs.length * rate B := by
         rw [Nat.cast_mul,Nat.cast_ofNat]
         exact mul_le_mul (le_mul_of_one_le_right (by norm_num) hs)

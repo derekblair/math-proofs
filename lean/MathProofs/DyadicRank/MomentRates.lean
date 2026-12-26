@@ -63,12 +63,14 @@ private theorem short_price (hr : 1 ≤ R) (hs : 0 < S) (hc : S < R^(p/2)) :
     ((if S < R then grid B S R S else grid B S S R : ℕ) : ℝ) ≤
       2 * tileCharge S R p w * rate B := by
   simp only [tileCharge,← Nat.cast_pow,Nat.cast_lt,if_pos hc]
-  split
-  · exact (grid_le B S R S hs).trans (by
+  by_cases h : S < R
+  · simp only [if_pos h]
+    exact (grid_le B S R S hs).trans (by
       rw [mul_assoc]
       exact le_mul_of_one_le_left (mul_nonneg (by unfold tiled; positivity) (rate_nonneg _))
         (by norm_num))
-  · exact (grid_le B S S R hr).trans (by
+  · simp only [if_neg h]
+    exact (grid_le B S S R hr).trans (by
       rw [mul_assoc]
       exact le_mul_of_one_le_left (mul_nonneg (by unfold tiled; positivity) (rate_nonneg _))
         (by norm_num))
@@ -119,13 +121,12 @@ theorem pairFee_le (a : Rect V K) (hr : 1 ≤ R) (ha : ∀ z ∈ a, z.length ≤
   push_cast
   ring
 
-
 theorem exponent_nonneg (p : ℕ) : 0 ≤ exponent p w := by
   have h : ((p/2 : ℕ) : ℝ) ≤ p := by exact_mod_cast Nat.div_le_self p 2
   unfold exponent w
   linarith [Nat.cast_nonneg (α := ℝ) p]
 
-variable {q : ℕ} [Fact q.Prime]
+variable {q : ℕ}
 
 private theorem many_le (n B : ℕ) (s t : Finset V) (u v : V → ZMod q) (a : Rect V (ZMod q))
     (hp : 2 ≤ a.length) :
@@ -133,7 +134,7 @@ private theorem many_le (n B : ℕ) (s t : Finset V) (u v : V → ZMod q) (a : R
   obtain ⟨hr,ha⟩ := span_spec a
   simp only [cross,if_neg (not_lt.mpr hp)]
   split
-  next hs => simp only [rectCost,if_pos hs,Nat.cast_zero,zero_mul,le_refl]
+  next hs => simp [rectCost,hs]
   next hs =>
     split
     · next hc => exact stripFee_le a hr ha (by omega) hc
@@ -149,7 +150,7 @@ theorem cross_le (n B : ℕ) (s t : Finset V) (u v : V → ZMod q) (a : Rect V (
       simp [exponent,show a.length/2 = 0 by omega]
     simp only [cross,if_pos hp,Nat.cast_mul,e,Real.rpow_natCast]
     have ht := h.trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hs))
-    apply mul_le_mul _ (op_le B) (by positivity) (by unfold overhead; positivity)
+    refine mul_le_mul ?_ (op_le B) (by positivity) (by unfold overhead; positivity)
     exact ((Nat.cast_le (α := ℝ)).mpr ht).trans_eq (by unfold overhead; push_cast; ring)
   have hw : 2 ≤ w := by norm_num [w]
   obtain ⟨hu,hv⟩ := span_spec a

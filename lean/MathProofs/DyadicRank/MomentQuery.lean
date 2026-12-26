@@ -71,8 +71,8 @@ theorem branches_le (n d B α r p : ℕ) (hr : 1 ≤ r) :
   apply Nat.mul_le_mul_right
   apply Nat.add_le_add
   · gcongr
-  · exact Nat.ceil_mono (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left he (Nat.cast_nonneg _)) (rate_nonneg B))
+  · exact Nat.ceil_le.mpr ((mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left he (Nat.cast_nonneg _)) (rate_nonneg B)).trans (Nat.le_ceil _))
 
 def injectAt (b M α : ℕ) (o : Order (Fin n)) (t : Store (Fin n) (ZMod q) (depth o))
     (u v : Weight (Fin n)) (ws : Fin p → Weight (Fin n)) :=
