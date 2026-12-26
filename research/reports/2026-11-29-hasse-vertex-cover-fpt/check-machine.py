@@ -175,6 +175,29 @@ def check_audit(output, requests, count):
     print(f"Matched {len(reports)} axiom reports and checked the combined axiom union.", flush=True)
 
 
+def check_markers(output):
+    """Require the driver's literal success messages, even for the earlier frames."""
+    messages = re.findall(r'^  IO[.]println "([^"]+)"$', CHECKS.read_text(encoding="utf-8"), re.M)
+    anchors = {
+        "Matched the exact Lagrange clocks for one to three pairs, including zero over a negative denominator.",
+        "Rejected nine altered segment witnesses.",
+        "Passed the proper-core prefix comparison at the eleven-transition offset.",
+        "Passed the original 49-point grid and reached the unary square of 66283.",
+    }
+    if len(messages) != len(set(messages)) or not anchors.issubset(messages):
+        raise ValueError("missing or ambiguous executable check messages")
+    lines = Counter(output.splitlines())
+    for message in messages:
+        if lines[message] != 1:
+            raise ValueError(f"missing or repeated replay check: {message}")
+
+
+def check_schedules(output, predictions):
+    segments = [line for line in output.splitlines() if line.startswith(("Segments ", "Clock "))]
+    if segments != predictions:
+        raise ValueError(f"unexpected controller segments: {segments!r}, expected {predictions!r}")
+
+
 def check_replays(output):
     """Require actual clocks for the complete runs before recording build success."""
     rows = re.findall(r"^Full (.+?) returned (\d+) in (\d+) of (\d+) transitions\.$", output, re.M)
@@ -182,19 +205,10 @@ def check_replays(output):
     expected = run_path(str(REPORT / "check_flow.py"))["predictions"]()
     if actual != expected:
         raise ValueError(f"replay log differs from Python model: {actual!r}, expected {expected!r}")
-    for message in ("Matched the exact Lagrange clocks for one to three pairs, "
-                    "including zero over a negative denominator.",
-                    "Rejected nine altered segment witnesses.",
-                    "Passed the proper-core prefix comparison at the eleven-transition offset.",
-                    "Passed the original 49-point grid and reached the unary square of 66283."):
-        if output.count(message) != 1:
-            raise ValueError(f"missing or repeated replay check: {message}")
-
-    segments = [line for line in output.splitlines() if line.startswith(("Segments ", "Clock "))]
+    check_markers(output)
     predictions = list(run_path(str(REPORT / "check_segments.py"))["predictions"]())
-    if segments != predictions:
-        raise ValueError(f"unexpected controller segments: {segments!r}, expected {predictions!r}")
-    print(f"Matched {len(segments)//2} paired schedules, offsets and floor bit lengths.", flush=True)
+    check_schedules(output, predictions)
+    print(f"Matched {len(predictions)//2} paired schedules, offsets and floor bit lengths.", flush=True)
 
     conv = re.findall(r"^Convolution (.+?) grid (\d+) width bits (\d+) last (\d+) "
                       r"coefficient (\d+) count (\d+)\.$", output, re.M)

@@ -2,13 +2,15 @@
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+import re
 from runpy import run_path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, main
 from unittest.mock import patch
 
 
-build = run_path(str(Path(__file__).with_name("check-machine.py")))["build"]
+driver = run_path(str(Path(__file__).with_name("check-machine.py")))
+build = driver["build"]
 
 
 class PhaseTests(TestCase):
@@ -83,6 +85,32 @@ class PhaseTests(TestCase):
         self.assertIn("M16", calls)
         self.assertIn("compile FAILED", logs["summary"])
         self.assertEqual(set(logs), {"summary", "compile"})
+
+
+class ReceiptTests(TestCase):
+    def test_missing_or_duplicate_check(self):
+        messages = re.findall(r'^  IO[.]println "([^"]+)"$', driver["CHECKS"].read_text(), re.M)
+        self.assertEqual(len(messages), 27)
+        check = driver["check_markers"]
+        check("\n".join(messages))
+        for i, message in enumerate(messages):
+            with self.assertRaises(ValueError):
+                check("\n".join(messages[:i] + messages[i+1:]))
+            with self.assertRaises(ValueError):
+                check("\n".join(messages + [message]))
+
+    def test_segment_and_clock_pairs(self):
+        predict = run_path(str(Path(__file__).with_name("check_segments.py")))["predictions"]
+        expected = list(predict())
+        self.assertEqual(len(expected), 12)
+        check = driver["check_schedules"]
+        check("\n".join(expected), expected)
+        for i, line in enumerate(expected):
+            for replacement in ([], [line, line], [line + " extra"]):
+                with self.assertRaises(ValueError):
+                    check("\n".join(expected[:i] + replacement + expected[i+1:]), expected)
+        with self.assertRaises(ValueError):
+            check("\n".join(reversed(expected)), expected)
 
 
 if __name__ == "__main__":
