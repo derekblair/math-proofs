@@ -35,7 +35,7 @@
 \maketitle
 
 \begin{abstract}
-The \emph{jump number} of a poset is the least number of jumps, incomparable consecutive pairs, in a linear extension. The research note of PR~\#196 separates finding from counting: an algorithm finds a minimum-jump extension at bounded Hasse treewidth, while counting the minimum-jump extensions is hard. This paper records what is proved in Lean~4 with Mathlib for the counting side. Every poset $Q$ has a \emph{two-level lift}: a poset $L(Q)$ of height two on a lower and an upper copy of each element, whose covers are the private pairs and the lifted covers of $Q$. The minimum-jump extensions of $L(Q)$ are in exact bijection with the linear extensions of $Q$; the lift has the known optimum (one jump less than its number of elements) and every minimum-jump extension bumps exactly the private pairs. The Hasse diagram of $L(Q)$ has treedepth at most twice that of $Q$, and $L(Q)$ is computed in polynomial time. Consequently, in every cost model, if the number of minimum-jump extensions of a height-two poset is computable in time $f(t)\cdot(|P|+1)^c$ with $t$ the treedepth of its Hasse diagram, then counting the linear extensions of every poset is fixed-parameter tractable in the Hasse treedepth plus the height, and so every problem of W[1] is FPT. Since treewidth is bounded by treedepth, the same holds with the treewidth of the Hasse diagram as parameter. A second tranche proves the objective of the note's preorder dynamic programme, the path-block lemma in its labeling form, and the gluing of two labelings along a bag (the join step of the recurrence), and defines the states and the recurrence. A third tranche proves that the four steps of the recurrence preserve the invariant of the tables and that the programme computes the greatest number of bumps on every schedule of an elimination forest of the cover graph: the programme is a correct procedure for the jump number at bounded Hasse treedepth. A fourth tranche bounds the number of states on a bag of $b$ positions by $b^b4^b$ and proves, in every cost model, that the programme on a coded input, with its universes of states computed, runs in time $C\,((d+6)^{2d+8}+1)^E(s+1)^E$, where $d$ is the depth of an elimination-forest schedule given with the input and $s$ the size of the input: it is fixed-parameter tractable in that depth. The same depth dependence holds starting with the order matrix, including cover construction, with $s$ replaced by the number of vertices. We also prove the contraction criterion for required bumps and equality of the two objectives for nonnegative integer weights. For binary weights the same depth dependence holds for recovery of an optimal vertex list, with the weight matrix included in the input size. We prove that a single binary schedule with at most $n$ internal nodes and bags of size at most $5(t+1)+1$ suffices for weighted vertex recovery at Hasse treewidth $t$. We construct this schedule using terminal cuts with $3^{4(t+1)+1}$ patterns per internal node. On the coded order we verify binary evaluation of this schedule through vertex recovery and bound local costs and retained table sizes. Tranche 23 gives unverified Lean drafts for the cost of a fused traversal under a supplied width bound, local signed transitions and the six-cycle construction. The treewidth running time, efficient signed counting, clique-width extensions and ETH lower bounds remain outside the verified claims.
+The \emph{jump number} of a poset is the least number of jumps, incomparable consecutive pairs, in a linear extension. The research note of PR~\#196 separates finding from counting: an algorithm finds a minimum-jump extension at bounded Hasse treewidth, while counting the minimum-jump extensions is hard. This paper records what is proved in Lean~4 with Mathlib for the counting side. Every poset $Q$ has a \emph{two-level lift}: a poset $L(Q)$ of height two on a lower and an upper copy of each element, whose covers are the private pairs and the lifted covers of $Q$. The minimum-jump extensions of $L(Q)$ are in exact bijection with the linear extensions of $Q$; the lift has the known optimum (one jump less than its number of elements) and every minimum-jump extension bumps exactly the private pairs. The Hasse diagram of $L(Q)$ has treedepth at most twice that of $Q$, and $L(Q)$ is computed in polynomial time. Consequently, in every cost model, if the number of minimum-jump extensions of a height-two poset is computable in time $f(t)\cdot(|P|+1)^c$ with $t$ the treedepth of its Hasse diagram, then counting the linear extensions of every poset is fixed-parameter tractable in the Hasse treedepth plus the height, and so every problem of W[1] is FPT. Since treewidth is bounded by treedepth, the same holds with the treewidth of the Hasse diagram as parameter. A second tranche proves the objective of the note's preorder dynamic programme, the path-block lemma in its labeling form, and the gluing of two labelings along a bag (the join step of the recurrence), and defines the states and the recurrence. A third tranche proves that the four steps of the recurrence preserve the invariant of the tables and that the programme computes the greatest number of bumps on every schedule of an elimination forest of the cover graph: the programme is a correct procedure for the jump number at bounded Hasse treedepth. A fourth tranche bounds the number of states on a bag of $b$ positions by $b^b4^b$ and proves, in every cost model, that the programme on a coded input, with its universes of states computed, runs in time $C\,((d+6)^{2d+8}+1)^E(s+1)^E$, where $d$ is the depth of an elimination-forest schedule given with the input and $s$ the size of the input: it is fixed-parameter tractable in that depth. The same depth dependence holds starting with the order matrix, including cover construction, with $s$ replaced by the number of vertices. We also prove the contraction criterion for required bumps and equality of the two objectives for nonnegative integer weights. For binary weights the same depth dependence holds for recovery of an optimal vertex list, with the weight matrix included in the input size. We prove that a single binary schedule with at most $n$ internal nodes and bags of size at most $5(t+1)+1$ suffices for weighted vertex recovery at Hasse treewidth $t$. We construct this schedule using terminal cuts with $3^{4(t+1)+1}$ patterns per internal node. On the coded order we verify binary evaluation of this schedule through vertex recovery and bound local costs and retained table sizes. Tranche 23 gives unverified Lean drafts for automatic schedule selection, the cost of the traversal once a guess succeeds, local signed transitions and the six-cycle construction. The treewidth running time, efficient signed counting, clique-width extensions and ETH lower bounds remain outside the verified claims.
 \end{abstract}
 
 \section{Introduction}
@@ -583,9 +583,10 @@ inputs. The routine \lean{unpadPower} charges repeated multiplication
 for the padding. No intermediate power exceeds $u$ here.
 
 \paragraph{Scope of the proposed bound (unverified).}
-The input to \lean{Traversal.solve} contains the order, a unary upper
-bound $t$ and the raw binary weights of coded size $D_0$. A proof that the
-Hasse treewidth is at most $t$ is erased. The equality \lean{solve\_eq}
+The input to \lean{Traversal.solve} contains the order, a unary guess
+$t$ and the raw binary weights of coded size $D_0$. A proof that every
+required split succeeds is erased. Any upper bound on Hasse treewidth
+satisfies this condition (\lean{accepts\_of\_width}). The equality \lean{solve\_eq}
 identifies the result with \lean{Transfer.run}. Including cover extraction,
 tagging and final vertex recovery, the proposed \lean{solve\_width\_time}
 bounds its cost in each model by
@@ -594,9 +595,31 @@ bounds its cost in each model by
 \]
 for constants $C,E$ independent of the input. As
 $\log u=O((t+1)\log(t+2))$, the expression has the desired parameter
-dependence. The search builds the schedule during traversal. It assumes
-the width promise and returns a vertex list. Computing a suitable $t$ on
-unpromised inputs and outputting a tree decomposition are separate tasks.
+dependence. The traversal constructs its schedule as it runs.
+
+\paragraph{Searching for a successful guess (tranche 23, unverified).}
+For each integer $t$ starting at zero, run the separator recursion
+without tables. At a fork, test the actual split for separator size,
+containment, closure and both mark inequalities. Stop this trial upon
+a failure. If it succeeds, use that $t$ in the traversal above.
+The key observation is that the schedule proof uses a successful
+split only at the forks it actually visits (\lean{buildWith\_checked}).
+Induct on fuel. At a fork the usual split bounds keep the child
+interfaces small and strictly decrease the total number of vertices
+outside the interfaces. Thus the initial fuel $n$ suffices, including
+when the guess underestimates treewidth. Applying the same join
+argument gives correctness on every accepted input (\lean{run\_checked}).
+
+Write $w$ for the actual Hasse treewidth. The search uses $n$ as its
+fallback. Since $w\le n$ and the guess $w$ succeeds, the first success
+is at most $w$ (\lean{guess\_spec}). This uses no monotonicity of the
+test. For instance, any region of at most six vertices passes at
+$t=0$ without a split. The draft \lean{automatic\_correct} takes just
+the order and weights. By monotonicity of $Q$, \lean{selected\_time}
+bounds the final call to \lean{solve} with $w$ in place of $t$.
+The cost of testing the guesses, including failed partial traversals,
+is still open. The output is an extension. The search need not identify
+the exact treewidth or return a tree decomposition.
 
 \begin{theorem}[source batches]
 For a finite family of required arc sets, discard sets failing containment in the covers or either degree bound. For each remaining set form its block digraph. Repeatedly remove a nonempty subset $A$ of the current sources, multiplying by $(-1)^{|A|+1}$. Sum over branches that exhaust the digraph, giving the empty digraph value one. The total over the family equals its number of feasible selections (\lean{signed\_count}).
@@ -680,7 +703,7 @@ sharper constant.
 
 The following claims remain outside the verified results.
 \begin{enumerate}
-\item \textbf{The running time parameterized by treewidth.} The audited cost bound uses the depth of a supplied schedule (Theorem~\ref{thm:time}). The binary solver removes height from the bag bound. Its complete coded running time under the width promise awaits verification. Efficient width determination and explicit decomposition output remain open.
+\item \textbf{The running time parameterized by treewidth.} The audited cost bound uses the depth of a supplied schedule (Theorem~\ref{thm:time}). The binary solver removes height from the bag bound. The coded running time for an accepted guess awaits verification. The search for that guess still needs a cost proof. Exact width determination within this time bound and explicit decomposition output remain open.
 \item \textbf{The signed preorder dynamic programme.} The local sign calculations leave the full recurrence, binary costs and treewidth bounds for conditioned counting, ranking and unranking open.
 \item \textbf{The clique-width extensions} and the orientation lemma converting an undirected expression into a directed one with $4k$ labels; Lean has the two-profile property and the port obstruction only.
 \item \textbf{Both ETH lower bounds.} For the six-cycle reduction the coded construction, its cost and the ETH implication remain open. The replay \lean{jump\_has\_tw\_eth\_c6\_replay.py} checks the objective on small digraphs. The reduction from thin Hitting Set with a supplied linear expression remains a written argument.

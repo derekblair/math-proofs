@@ -218,12 +218,13 @@ The leaf and transfer steps require a unary bound at least Q(b) for bag size b. 
 
 **UNVERIFIED.** The following entries describe the Lean source. The [verification record](../../VERIFY-196.md#tranche-23) lists the independent finite checks and the outstanding build.
 
-### Recovery with a width promise
+### Recovery and automatic schedule selection
 
-In `HasseJump.Frontier.Transfer.Traversal`, the input consists of a coded order, a unary bound `t` and raw binary weights. The subtype erases the proof of `TreewidthLE` on covers. The implementation interleaves terminal searches and evaluation. Search always uses the original cover matrix. Each visit also carries its routed matrix, and a join pops right before left and transfers left before right.
+In `HasseJump.Frontier.Transfer.Traversal`, the input consists of a coded order, a unary guess `t` and raw binary weights. The subtype erases the proof of `accepts`. Any valid width bound supplies such a proof by `accepts_of_width`. The implementation interleaves terminal searches and evaluation. Search always uses the original cover matrix. Each visit also carries its routed matrix, and a join pops right before left and transfers left before right.
 
 | File | Role in the proposed proof |
 |---|---|
+| [Construct](../MathProofs/HasseJump/Construct.lean) and [Terminal](../MathProofs/HasseJump/Terminal.lean) | `passes` checks the splits actually used. `buildWith_checked` and `terminalSchedule_checked` require only those checks. |
 | [Traversal](../MathProofs/HasseJump/Traversal.lean) | `visit_spec` preserves arbitrary stack tails in 3f+1 steps for f forks. `execute` allows the remaining iterations to idle. |
 | [StackStep](../MathProofs/HasseJump/StackStep.lean) | `pts_tick` charges one coded step even on malformed accumulators. It caps bag and restored interface lengths before exponential operations. |
 | [StackInvariant](../MathProofs/HasseJump/StackInvariant.lean) | `simulate` relates every reachable step to the specification. The guards preserve scheduled bags, and at a fork the boundary is contained in the marked bag. |
@@ -231,7 +232,7 @@ In `HasseJump.Frontier.Transfer.Traversal`, the input consists of a coded order,
 | [ForkCost](../MathProofs/HasseJump/ForkCost.lean) | `unpadPower` computes a unary power from a variable base and exponent. |
 | [TraversalCost](../MathProofs/HasseJump/TraversalCost.lean) | `pts_drive` applies the bounded fold rule. `solve_eq` and `solve_correct` identify the output with the verified recursive solver. `solve_width_time` and `fpt_solve` concern the same function. |
 
-For `b = 5(t+1)+1`, a single `u = Q(b+1)` covers both the guarded ternary search and all receiving bag universes. The target cost is `C ((u+1)(n+D+1))^E` for raw weight code size D. The procedure takes a promised upper bound and returns an optimal vertex list. It does not compute the minimum valid width or output a tree decomposition.
+For `b = 5(t+1)+1`, a single `u = Q(b+1)` covers both the guarded ternary search and all receiving bag universes. The target cost is `C ((u+1)(n+D+1))^E` for raw weight code size D. [ScheduleSearch](../MathProofs/HasseJump/ScheduleSearch.lean) checks increasing guesses starting at zero. The first success is bounded by the Hasse treewidth (`guess_spec`). Since smaller guesses can also work, this does not determine exact treewidth. `automatic_correct` takes just the order and weights and returns an optimal vertex list. `automatic_fits` bounds the resulting schedule. `selected_time` charges the final call to `solve` only. The cost of guess testing and explicit decomposition output remain open.
 
 ### Signed counts and the ETH reduction
 
