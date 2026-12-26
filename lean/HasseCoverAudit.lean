@@ -1239,6 +1239,7 @@ open Lean
 #print axioms HasseCounting.Stack.Cons.factorials_bits
 #print axioms HasseCounting.Stack.Cons.factorialsCost_bits_le
 #print axioms HasseCounting.Stack.Cons.termFlow_runs
+#print axioms HasseCounting.Stack.Cons.makeTerm
 #print axioms HasseCounting.Stack.Cons.termOf
 #print axioms HasseCounting.Stack.Cons.pow_ge_one
 #print axioms HasseCounting.Stack.Cons.mul_pow_le
@@ -1258,6 +1259,7 @@ open Lean
 #print axioms HasseCounting.Stack.Cons.consumer_zero
 #print axioms HasseCounting.Stack.Cons.consumer_round
 #print axioms HasseCounting.Stack.Cons.consumer_post
+#print axioms HasseCounting.Stack.Cons.makeConsumer
 #print axioms HasseCounting.Stack.Cons.consumerOf
 #print axioms HasseCounting.Stack.Cons.add_bound
 #print axioms HasseCounting.Stack.Cons.pre_bound
@@ -1345,6 +1347,7 @@ open Lean
 #print axioms HasseCounting.Stack.Points.grid_round
 #print axioms HasseCounting.Stack.Points.pick_length
 #print axioms HasseCounting.Stack.Points.interpOf_runs
+#print axioms HasseCounting.Stack.Points.makeInterp
 #print axioms HasseCounting.Stack.Points.interpOf
 #print axioms HasseCounting.Stack.Points.interpWidth_pos
 #print axioms HasseCounting.Stack.Points.interpWidth_count
@@ -1665,6 +1668,11 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.pointFactor_prim
 #print axioms HasseCounting.Stack.SampleSweep.pointCost_labels
 #print axioms HasseCounting.Stack.SampleSweep.pointCost_bound
+#print axioms HasseCounting.Stack.SampleSweep.factorial_scratch
+#print axioms HasseCounting.Stack.SampleSweep.controller_work
+#print axioms HasseCounting.Stack.SampleSweep.controller_disjoint
+#print axioms HasseCounting.Stack.SampleSweep.accumulator_fresh
+#print axioms HasseCounting.Stack.SampleSweep.addition_scratch
 #print axioms HasseCounting.Stack.SampleSweep.programTime
 #print axioms HasseCounting.Stack.SampleSweep.headline
 #print axioms HasseCounting.Stack.SampleSweep.finish_runs

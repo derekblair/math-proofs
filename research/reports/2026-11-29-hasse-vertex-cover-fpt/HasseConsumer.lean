@@ -375,6 +375,30 @@ theorem consumer_post (t : Term (Port K) r Wd Out) (W' Acc T : Port K)
   have hWA : Wd ≠ Acc := fun e => (List.nodup_cons.mp hnd).1 (by simp [e])
   exact postOf_runs Wd Acc I (t.width I.n) hWA hz v
 
+/-- Expose the executable preparation, round and cleanup of a term stage. -/
+def makeConsumer (hr : Function.Injective r) (hw : r .width = .size) (ht : r .table = .source)
+    (t : Term (Port K) r Wd Out) (W' Acc T : Port K) (u : Arith.Wiring (Port K))
+    (hwork : ∀ A ∈ Wd :: Out :: W' :: Acc :: t.scratch, ∃ a, A = Port.work a)
+    (hne : ∀ A ∈ Wd :: Out :: W' :: Acc :: t.scratch, ∀ y, r y ≠ A)
+    (hnd : (Wd :: W' :: Out :: Acc :: T :: u.list).Nodup)
+    (hAs : Acc ∉ Wd :: Out :: t.scratch)
+    (hsub : ∀ A ∈ T :: u.list, A ∈ t.scratch) :
+    Consumer K r Acc :=
+  { pre := preOf t.toStageData Wd W' Acc
+    round := roundOf t.toStageData Out Acc T u
+    post := postOf Wd
+    width := t.width
+    ready := readyOf t.toStageData Wd Acc
+    preCost := preCostOf t.toStageData
+    roundCost := roundCostOf t.toStageData
+    postCost := postCostOf t.toStageData
+    width_ok := fun I => by rw [Ctrl.total_nat]; exact t.count_lt I
+    pre_runs := fun I => consumer_pre hw t W' Acc T u hwork hnd I
+    ready_encoded := fun I => readyOf_encoded hr hw ht t hne I
+    ready_zero := fun I => consumer_zero t Wd Acc I
+    round_runs := fun I j hj hv x => consumer_round hr hw ht t W' T Acc u hwork hne hnd hAs hsub I j hj hv x
+    post_runs := fun I => consumer_post t W' Acc T u hwork hnd I _ }
+
 /-- There is a consumer of a term stage: its rounds add the term of the core order to
 the accumulator word, and its costs are those of the stage's flows. -/
 theorem consumerOf (hr : Function.Injective r) (hw : r .width = .size) (ht : r .table = .source)
@@ -386,20 +410,7 @@ theorem consumerOf (hr : Function.Injective r) (hw : r .width = .size) (ht : r .
     (hsub : ∀ A ∈ T :: u.list, A ∈ t.scratch) :
     ∃ c : Consumer K r Acc, c.roundCost = roundCostOf t.toStageData ∧ c.preCost = preCostOf t.toStageData ∧
       c.postCost = postCostOf t.toStageData ∧ c.width = t.width :=
-  ⟨{ pre := preOf t.toStageData Wd W' Acc
-     round := roundOf t.toStageData Out Acc T u
-     post := postOf Wd
-     width := t.width
-     ready := readyOf t.toStageData Wd Acc
-     preCost := preCostOf t.toStageData
-     roundCost := roundCostOf t.toStageData
-     postCost := postCostOf t.toStageData
-     width_ok := fun I => by rw [Ctrl.total_nat]; exact t.count_lt I
-     pre_runs := fun I => consumer_pre hw t W' Acc T u hwork hnd I
-     ready_encoded := fun I => readyOf_encoded hr hw ht t hne I
-     ready_zero := fun I => consumer_zero t Wd Acc I
-     round_runs := fun I j hj hv x => consumer_round hr hw ht t W' T Acc u hwork hne hnd hAs hsub I j hj hv x
-     post_runs := fun I => consumer_post t W' Acc T u hwork hnd I _ },
+  ⟨makeConsumer hr hw ht t W' Acc T u hwork hne hnd hAs hsub,
     rfl, rfl, rfl, rfl⟩
 
 /-! ### The uniform bound -/

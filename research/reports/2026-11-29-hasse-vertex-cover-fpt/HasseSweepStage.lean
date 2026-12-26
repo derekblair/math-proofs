@@ -243,37 +243,53 @@ theorem pointCost_bound (P : Programs) (I : Input) (k : ℕ) (hk : hasCoverAtMos
         ((encodeInput I).length+1)^(evaluationDegree P.degree) :=
   labels_to_input I (pointCost_labels P I k hk) (degree_covers P.degree)
 
+/-- The multiplicands, counters and arithmetic unit all use scratch
+stacks of the point stage. The accumulator lives outside that set. -/
+theorem factorial_scratch :
+    ∀ x ∈ slot z :: slot tmp :: slot aux :: slot save :: slot one :: slot point ::
+      slot base :: slot total :: unit.list, x ∈ scratch := by
+  intro x hx
+  simp only [unit, Arith.Wiring.list, List.mem_cons, List.not_mem_nil, or_false] at hx
+  rcases hx with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
+    simp [scratch_mem, slot]
+
+theorem controller_work :
+    ∀ x ∈ Port.work Private.wd :: .work .out :: .work .spare :: .work .acc :: scratch,
+      ∃ a, x = Port.work a := by
+  intro x hx
+  cases x <;> simp [scratch_mem, slot] at hx ⊢
+
+theorem controller_disjoint :
+    ∀ x ∈ Port.work Private.wd :: .work .out :: .work .spare :: .work .acc :: scratch,
+      ∀ y, loop y ≠ x := by
+  intro x hx y he
+  subst x
+  cases y <;> simp [scratch_mem, slot, loop] at hx
+
+theorem accumulator_fresh :
+    Port.work Private.acc ∉ Port.work Private.wd :: .work .out :: scratch := by
+  simp [scratch_mem, slot]
+
+theorem addition_scratch : ∀ x ∈ slot tmp :: unit.list, x ∈ scratch := by
+  intro x hx
+  apply factorial_scratch
+  simp only [List.mem_cons] at hx ⊢
+  tauto
+
 /-- The fixed wiring adds no further power of input length. -/
 theorem programTime (P : Programs) : BooleanTime (evaluationDegree P.degree) := by
   have eq : evaluationDegree P.degree = max 4 (evaluationDegree P.degree) := by
     unfold evaluationDegree
     omega
   rw [eq]
-  refine Points.time_of_points (Points.pointOf (stage P)) unit (slot z) (slot tmp) (slot aux) (slot save)
-    (slot one) (slot point) (slot base) (slot total) (by decide) ?_
-    (.work .spare) (.work .acc) (slot tmp) loop_inj rfl rfl ?_ ?_ (by decide) ?_ ?_
+  exact Points.time_of_points (Points.pointOf (stage P)) unit (slot z) (slot tmp) (slot aux) (slot save)
+    (slot one) (slot point) (slot base) (slot total) (by decide) factorial_scratch
+    (.work .spare) (.work .acc) (slot tmp) loop_inj rfl rfl
+    controller_work controller_disjoint (by decide) accumulator_fresh addition_scratch
     (fun k => pointFactor P k * 2^(evaluationDegree P.degree))
     (evaluationDegree P.degree)
     (HasseCounting.times (pointFactor_prim P) (Nat.Primrec.const (2^(evaluationDegree P.degree))))
     (pointCost_bound P)
-  · intro x hx
-    change x ∈ scratch
-    simp only [unit,Arith.Wiring.list,List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
-      simp [scratch_mem,slot]
-  · intro x hx
-    change x ∈ [Port.work Private.wd,.work .out,.work .spare,.work .acc] ++ scratch at hx
-    cases x <;> simp [scratch_mem,slot] at hx ⊢
-  · intro x hx y he
-    subst x
-    change loop y ∈ [Port.work Private.wd,.work .out,.work .spare,.work .acc] ++ scratch at hx
-    cases y <;> simp [scratch_mem,slot,loop] at hx
-  · change Port.work Private.acc ∉ Port.work Private.wd :: .work .out :: scratch
-    simp [scratch_mem,slot]
-  · intro x hx
-    change x ∈ scratch
-    simp only [unit,Arith.Wiring.list,List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> simp [scratch_mem,slot]
 
 theorem headline (P : Programs) : HasseCoverCountingFPT :=
   (programTime P).original

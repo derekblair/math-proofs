@@ -331,6 +331,15 @@ theorem termFlow_runs (i : Interp K r Wd Out) (u : Arith.Wiring K) (X W2 N N' On
   · rw [Function.update_idem, term]
   · exact Nat.add_le_add_left cost _
 
+/-- Append the census factorials while retaining the concrete flow. -/
+def makeTerm (i : Interp K r Wd Out) (u : Arith.Wiring K) (X W2 N N' One Cn T T' : K)
+    (hnd : (r .census :: X :: Wd :: W2 :: N :: N' :: One :: Cn :: Out :: T :: T' :: u.list).Nodup)
+    (hsub : ∀ A ∈ X :: W2 :: N :: N' :: One :: Cn :: T :: T' :: u.list, A ∈ i.scratch) :
+    Term K r Wd Out :=
+  ⟨i.width, i.widthFlow, termFlow r Wd Out i.toStageData u X W2 N N' One Cn T T', i.widthCost,
+    termCost i.toStageData, i.scratch, i.nodup, i.ne_r, i.width_pos, i.count_lt, i.width_runs,
+    termFlow_runs i u X W2 N N' One Cn T T' hnd hsub⟩
+
 /-- There is a term stage of an interpolation stage: its flow is the interpolation
 stage's flow followed by the factorial factor, and its cost bound adds the factorial
 factor's. The other fields are the interpolation stage's. -/
@@ -341,9 +350,7 @@ theorem termOf (i : Interp K r Wd Out) (u : Arith.Wiring K) (X W2 N N' One Cn T 
       t.widthCost = i.widthCost ∧ t.scratch = i.scratch ∧
       t.flow = termFlow r Wd Out i.toStageData u X W2 N N' One Cn T T' ∧
       t.cost = termCost i.toStageData :=
-  ⟨⟨i.width, i.widthFlow, termFlow r Wd Out i.toStageData u X W2 N N' One Cn T T', i.widthCost,
-    termCost i.toStageData, i.scratch, i.nodup, i.ne_r, i.width_pos, i.count_lt, i.width_runs,
-    termFlow_runs i u X W2 N N' One Cn T T' hnd hsub⟩, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  ⟨makeTerm i u X W2 N N' One Cn T T' hnd hsub, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ### Bounds -/
 

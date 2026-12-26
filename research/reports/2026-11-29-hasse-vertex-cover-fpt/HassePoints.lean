@@ -946,6 +946,18 @@ theorem interpOf_runs (p : PointStage K r ρ Wd Out width) (hr : Function.Inject
   rw [e] at h1
   exact h1.seq h2
 
+/-- Bundle the grid and point flows with their execution proofs. -/
+def makeInterp (p : PointStage K r ρ Wd Out width) (hr : Function.Injective r)
+    (widthFlow : Flow K) (widthCost : ℕ → ℕ)
+    (width_runs : ∀ (n : ℕ) {s : Store K}, s (r .width) = unary n → s Wd = [] →
+      (∀ A ∈ p.scratch, s A = []) →
+      RunsLE widthFlow s (s[Wd ↦ unary (width n)]) (widthCost n))
+    (width_pos : ∀ n, 1 ≤ width n) (count_lt : ∀ I : Input, count I < 2 ^ (width I.n)) :
+    Interp K r Wd Out :=
+  ⟨width, widthFlow, .seq (Layout.gridOf ρ) p.flow, widthCost,
+    fun I => Layout.gridOfCost (Exec.core I).length I.n + p.cost I, p.scratch, p.nodup,
+    p.ne_r, width_pos, count_lt, width_runs, interpOf_runs p hr⟩
+
 /-- There is an interpolation stage of a points stage: its flow is the grid stage followed
 by the points stage's flow, its scratch stacks are the points stage's, and its cost bound
 adds the grid stage's. The bit length is laid down by the width flow supplied. -/
@@ -959,9 +971,7 @@ theorem interpOf (p : PointStage K r ρ Wd Out width) (hr : Function.Injective r
       i.widthCost = widthCost ∧ i.scratch = p.scratch ∧
       i.flow = .seq (Layout.gridOf ρ) p.flow ∧
       ∀ I, i.cost I = Layout.gridOfCost (Exec.core I).length I.n + p.cost I :=
-  ⟨⟨width, widthFlow, .seq (Layout.gridOf ρ) p.flow, widthCost,
-    fun I => Layout.gridOfCost (Exec.core I).length I.n + p.cost I, p.scratch, p.nodup,
-    p.ne_r, width_pos, count_lt, width_runs, interpOf_runs p hr⟩,
+  ⟨makeInterp p hr widthFlow widthCost width_runs width_pos count_lt,
     rfl, rfl, rfl, rfl, rfl, fun _ => rfl⟩
 
 end Round
