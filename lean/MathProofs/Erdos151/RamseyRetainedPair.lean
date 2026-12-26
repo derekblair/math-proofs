@@ -23,11 +23,13 @@ theorem nonedge_pair (no : ¬ G.Adj x y) : Independent G {x,y} :=
 
 variable [Fintype V]
 
-theorem whole_anchor (core : Core G F) (u : x ∈ R) (j : J ⊆ neighborsIn F R x)
+omit [Fintype V] in
+theorem keep_live (u : x ∈ R) (j : J ⊆ liveLink G R x)
     (ind : Independent G J) :
     (dual G R x ∪ J) ⊆ R ∧ Legal G {x} (dual G R x ∪ J) ∧
     (dual G R x ∪ J).card + (neighborsIn G R x).card + 1 = R.card + J.card := by
-  have adj {v} (i : v ∈ J) := core.1 (mem_neighbors.mp (j i)).2
+  have inc : J ⊆ neighborsIn G R x := j.trans sdiff_subset
+  have adj {v} (i : v ∈ J) := (mem_neighbors.mp (inc i)).2
   have dis : Disjoint (dual G R x) J :=
     disjoint_left.mpr fun _ i h => (mem_dual.mp i).2.2 (adj h)
   have keep : neighborsIn G ({x} ∪ (dual G R x ∪ J)) x ⊆ J := by
@@ -35,16 +37,27 @@ theorem whole_anchor (core : Core G F) (u : x ∈ R) (j : J ⊆ neighborsIn F R 
     obtain ⟨m,e⟩ := mem_neighbors.mp i
     have t := (mem_union.mp m).resolve_left fun a => e.ne (mem_singleton.mp a).symm
     exact (mem_union.mp t).resolve_left fun a => (mem_dual.mp a).2.2 e
-  refine ⟨union_subset sdiff_subset (j.trans (filter_subset _ _)),⟨?_,?_⟩,?_⟩
+  refine ⟨union_subset sdiff_subset (inc.trans (filter_subset _ _)),⟨?_,?_⟩,?_⟩
   · exact disjoint_singleton_left.mpr fun a => (mem_union.mp a).elim
       (fun i => (mem_dual.mp i).2.1 rfl) (fun i => (adj i).ne rfl)
   · intro v i
     rw [mem_singleton.mp i]
-    exact ⟨fun w m e => core.not_lone (mem_neighbors.mp
-      (j (keep (mem_neighbors.mpr ⟨m,e.1⟩)))).2 e,ind.subset keep⟩
+    refine ⟨?_,ind.subset keep⟩
+    intro w m e
+    have hit := keep (mem_neighbors.mpr ⟨m,e.1⟩)
+    exact (mem_sdiff.mp (j hit)).2 (mem_filter.mpr ⟨(mem_neighbors.mp (inc hit)).1,e⟩)
   rw [card_union_of_disjoint dis]
   have := dual_size (G := G) u
   omega
+
+theorem whole_anchor (core : Core G F) (u : x ∈ R) (j : J ⊆ neighborsIn F R x)
+    (ind : Independent G J) :
+    (dual G R x ∪ J) ⊆ R ∧ Legal G {x} (dual G R x ∪ J) ∧
+    (dual G R x ∪ J).card + (neighborsIn G R x).card + 1 = R.card + J.card := by
+  refine keep_live u ?_ ind
+  intro v h
+  obtain ⟨m,f⟩ := mem_neighbors.mp (j h)
+  exact mem_sdiff.mpr ⟨mem_neighbors.mpr ⟨m,core.1 f⟩,fun l => core.not_lone f (mem_filter.mp l).2⟩
 
 omit [Fintype V] in
 /-- The two possible partners of y in the link at x see each other.

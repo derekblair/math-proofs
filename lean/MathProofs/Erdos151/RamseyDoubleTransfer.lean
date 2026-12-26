@@ -90,6 +90,33 @@ theorem low34 (hk : G.CliqueFree 4) (n : 34 ≤ R.card) (bad : ¬ FreeIn G R 9) 
     ∀ w ∈ R, (liveLink G R w).card ≤ 7 :=
   StarCutoffs.low_nine .counting hk n bad
 
+/-- After prescribing both centers the second deletion only costs
+the two lone degrees, and can save their common lone neighbors. -/
+theorem lone_pair_bound (hk : G.CliqueFree 4) (bad : ¬ FreeIn G R (k+3))
+    (ram : ∀ S : Finset V, RamseyOn S m (k+1))
+    (low : ∀ w ∈ R, (liveLink G R w).card ≤ 7)
+    (i : x ∈ R) (j : y ∈ R) (ne : x ≠ y) (no : ¬ G.Adj x y) :
+    R.card ≤ (R.filter (Lone G x)).card + (R.filter (Lone G y)).card + m + 1 := by
+  obtain ⟨A,B,c,quiet⟩ := quiet_two hk i j no low
+  have h : GoodOn G R A B :=
+    ⟨c.red.trans inside_le,c.blue.trans inside_le,
+      fun _ _ _ _ _ _ => c.redFree (mem_univ _) (mem_univ _) (mem_univ _),
+      fun _ _ _ _ _ _ => c.blueFree (mem_univ _) (mem_univ _) (mem_univ _),
+      fun _ _ a b e => c.cover (mem_univ _) (mem_univ _) ⟨e,a,b⟩,
+      fun _ _ _ _ => c.disjoint (mem_univ _) (mem_univ _)⟩
+  have small {w} (b : w ∈ ({x,y} : Finset V)) :
+      (neighborsIn (augment G A) R w).card ≤ (R.filter (Lone G w)).card := by
+    apply card_le_card
+    intro r t
+    obtain ⟨f,g⟩ := mem_neighbors.mp t
+    exact mem_filter.mpr ⟨f,g.resolve_left (quiet w b r)⟩
+  have away : y ∈ dual (augment G A) R x :=
+    mem_dual.mpr ⟨j,ne.symm,fun e => no (augment_le h.red e)⟩
+  have := (h.augmented_thin (k := k+2) bad).second_bound i away ram
+  have := small (w := x) (mem_insert_self _ _)
+  have := small (w := y) (by simp)
+  omega
+
 theorem double_transfer (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
     (u : x ∈ active F R) (v : y ∈ active F R) (ne : x ≠ y) (no : ¬ G.Adj x y)
     (ram : ∀ S : Finset V, RamseyOn S m (k+1)) (n : m+10 ≤ R.card)
@@ -98,26 +125,11 @@ theorem double_transfer (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
   by_contra bad
   have i := active_sub F R u
   have j := active_sub F R v
-  obtain ⟨A,B,c,quiet⟩ := quiet_two hk i j no (low bad)
-  have h : GoodOn G R A B :=
-    ⟨c.red.trans inside_le,c.blue.trans inside_le,
-      fun _ _ _ _ _ _ => c.redFree (mem_univ _) (mem_univ _) (mem_univ _),
-      fun _ _ _ _ _ _ => c.blueFree (mem_univ _) (mem_univ _) (mem_univ _),
-      fun _ _ a b e => c.cover (mem_univ _) (mem_univ _) ⟨e,a,b⟩,
-      fun _ _ _ _ => c.disjoint (mem_univ _) (mem_univ _)⟩
-  have small {w} (a : w ∈ active F R) (b : w ∈ ({x,y} : Finset V)) :
-      (neighborsIn (augment G A) R w).card ≤ 4 := by
-    obtain ⟨_,z,e⟩ := mem_active.mp a
-    apply le_trans _ (lone_four core hk bd e R)
-    apply card_le_card
-    intro r t
-    obtain ⟨f,g⟩ := mem_neighbors.mp t
-    exact mem_filter.mpr ⟨f,g.resolve_left (quiet w b r)⟩
-  have away : y ∈ dual (augment G A) R x :=
-    mem_dual.mpr ⟨j,ne.symm,fun e => no (augment_le h.red e)⟩
-  have := (h.augmented_thin (k := k+2) bad).second_bound i away ram
-  have := small u (mem_insert_self _ _)
-  have := small v (by simp)
+  obtain ⟨_,z,e⟩ := mem_active.mp u
+  obtain ⟨_,w,f⟩ := mem_active.mp v
+  have := lone_pair_bound (k := k) hk bad ram (low bad) i j ne no
+  have := lone_four core hk bd e R
+  have := lone_four core hk bd f R
   omega
 
 theorem StarCutoffs.double_nine (cuts : StarCutoffs V offset)
