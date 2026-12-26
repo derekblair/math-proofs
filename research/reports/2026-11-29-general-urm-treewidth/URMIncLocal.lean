@@ -40,7 +40,6 @@ theorem free_net {p : E → V × V} {z : U}
   · exact ⟨fun e => d.1 (ha.trans e),fun e => d.2 (hb.trans e)⟩
   · exact ⟨fun e => d.2 (hb.trans e),fun e => d.1 (ha.trans e)⟩
 
-omit [LinearOrder E] [LinearOrder V] in
 theorem Free.plus {F G : Net U W} {z} (h : Free F z) (k : Free G z) :
     Free (Incidence.plus F G) z := fun a b q e => e.elim (h a b q) (k a b q)
 
@@ -74,7 +73,7 @@ theorem thin (inj : Function.Injective f) (off : Free G (f x))
       refine ⟨hj,?_⟩
       rcases eq with eq|eq <;> obtain ⟨e₁,e₂⟩ := Prod.ext_iff.mp eq
       · exact hit.imp (fun h => inj (e₁.trans h)) (fun h => inj (e₂.trans h))
-      · exact hit.symm.imp (fun h => inj (e₁.trans h)) (fun h => inj (e₂.trans h))
+      · exact (or_comm.mp hit).imp (fun h => inj (e₁.trans h)) (fun h => inj (e₂.trans h))
     have use (hit : a = f x ∨ b = f x) :
         d (f (other g x j)) ≠ k ∧ (f (other g x j) = a ∨ f (other g x j) = b) := by
       have m := atX hit
@@ -82,11 +81,11 @@ theorem thin (inj : Function.Injective f) (off : Free G (f x))
       rcases around m with u|u <;> rcases eq with eq|eq <;>
         simp only [u,Prod.map,Prod.swap,Prod.mk.injEq] at eq <;> tauto
     constructor
-    · intro eq ne
+    · intro eq _
       obtain ⟨miss,h⟩ := use (.inl eq)
       have e := h.resolve_left (fun a' => away (atX (.inl eq)) (inj (a'.trans eq)))
       rwa [e] at miss
-    · intro eq ne
+    · intro eq _
       obtain ⟨miss,h⟩ := use (.inr eq)
       have e := h.resolve_right (fun b' => away (atX (.inr eq)) (inj (b'.trans eq)))
       rwa [e] at miss

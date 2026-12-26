@@ -9,7 +9,11 @@ def changeRow (x : K × Value R) : K × Value T := (x.1,changeValue f x.2)
 
 theorem change_best (x y : Value R) :
     changeValue f (best x y) = best (changeValue f x) (changeValue f y) := by
-  simp [best,changeValue,atWeight,apply_ite f]
+  have atScore (v : Value R) (w : ℤ) :
+      f (atWeight v w) = atWeight (changeValue f v) w := by
+    by_cases eq : v.1 = w <;> simp [atWeight,changeValue,eq]
+  exact Prod.ext rfl ((map_add f _ _).trans
+    (congrArg₂ (· + ·) (atScore x (max x.1 y.1)) (atScore y (max x.1 y.1))))
 
 theorem change_bind (xs : Rows K R) {g : K → Rows K R} {h : K → Rows K T}
     (step : ∀ k, (g k).map (changeRow f) = h k) :
@@ -41,8 +45,7 @@ theorem change_collect (xs : Rows K R) :
   | nil => rfl
   | cons x xs ih =>
     obtain ⟨j,u⟩ := x
-    rw [collect,change_put,ih,List.map_cons]
-    rfl
+    rw [collect,change_put,ih,List.map_cons] <;> rfl
 
 theorem change_plus (a b : Option (Value R)) :
     (plus a b).map (changeValue f) =

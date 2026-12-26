@@ -37,7 +37,7 @@ theorem slots {B : Finset Y} {f : Y → Fin (t+1)} {a : Fin (t+1) → Bool}
     constructor
     · intro h
       obtain ⟨i,_,rfl⟩ := mem_image.mp h
-      have got := strip_pad d (atBag i)
+      have got := strip_pad d (embed (t+1) n j (.inl i))
       rw [eq,slot] at got
       exact ((fromBag_iff fit _ _).mp got.symm).1
     · intro h

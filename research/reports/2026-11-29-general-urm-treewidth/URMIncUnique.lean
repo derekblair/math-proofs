@@ -23,7 +23,9 @@ theorem supported (inj : Function.Injective f) : Supported (whole g w f) (names 
 
 theorem flip (h : whole g w f u v q) : whole g w f v u q := by
   obtain ⟨i,hi,rfl,h⟩ := h
-  exact ⟨i,hi,rfl,Or.symm h⟩
+  rcases h with e|e
+  · exact ⟨i,hi,rfl,.inr e⟩
+  · exact ⟨i,hi,rfl,.inl e⟩
 
 theorem unique_pair (inj : Function.Injective f) {i j : E}
     (hi : i ∈ g.edges) (hj : j ∈ g.edges)
@@ -86,7 +88,7 @@ theorem recover (inj : Function.Injective f) (otherInj : Function.Injective k)
   have R : Supported (whole h z k) (names g f) := by rw [same]; exact supported otherInj
   obtain ⟨r,le,a⟩ := detect agree L R (fun _ _ _ => flip) edge
   obtain ⟨s,ge,b⟩ := detect agree.symm R L (fun _ _ _ => flip) a
-  have eq := le_antisymm le (ge.trans_eq (single_score inj b edge))
+  have eq := le_antisymm le (ge.trans (single_score inj b edge).le)
   rwa [eq]
 
 def labels (b : Finset V) (f : V → U) (u : U) := ∃ v ∈ b, f v = u

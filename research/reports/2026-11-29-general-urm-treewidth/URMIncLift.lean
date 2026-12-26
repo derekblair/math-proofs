@@ -23,7 +23,7 @@ theorem lift_join (tr : Trace w b g l r) (ts : Trace w b h d z)
     (view : Presentation P S (splice r z.ends) w (↑r.edges ∪ ↑z.edges))
     (scores : Aligned view φ) (test : ∀ i, (ofLex (S i)).2 = false → decision P S i) :
     ∃ t, On q w (a ∪ c : Set E) t ∧ Preserved w (a ∪ c) t ∧ Lifted view φ b q t ∧
-      ∃ s, (∀ i, s (view.name i).val ↔ decision P S i) ∧
+      ∃ s : E → Prop, (∀ i, s (view.name i).val ↔ decision P S i) ∧
         Replays g r a s t ∧ Replays h z c s t := by
   have apart := dis.mono (tr.names_inside left) (ts.names_inside right)
   have lr (i) (hi : i ∈ r.edges) : splice r z.ends i = r.ends i := if_pos hi
@@ -62,7 +62,7 @@ theorem lift_extra (tr : Trace w b g l r)
     (view : Presentation P S (splice r q) w (↑r.edges ∪ c))
     (scores : Aligned view φ) (test : ∀ i, (ofLex (S i)).2 = false → decision P S i) :
     ∃ t, On q w (a ∪ c : Set E) t ∧ Preserved w (a ∪ c) t ∧ Lifted view φ b q t ∧
-      ∃ s, (∀ i, s (view.name i).val ↔ decision P S i) ∧
+      ∃ s : E → Prop, (∀ i, s (view.name i).val ↔ decision P S i) ∧
         Replays g r a s t ∧ ∀ i ∈ c, t i ↔ s i := by
   have apart := dis.mono_left (tr.names_inside child)
   have ext (i) (hi : i ∈ c) : splice r q i = q i :=

@@ -12,7 +12,9 @@ theorem reverse_same {a b : U × U} (h : Same a b) : Same b a := by
 theorem chain_same {a b c : U × U} (h : Same a b) (k : Same b c) : Same a c := by
   rcases k with rfl|rfl
   · exact h
-  · exact Or.symm h
+  · rcases h with e|e
+    · exact .inr e
+    · exact .inl e
 
 theorem map_same {a b : U × U} (h : Same a b) (f : U → V) :
     Same (a.map f f) (b.map f f) := by

@@ -33,7 +33,10 @@ theorem legal_net {p : E → V × V} {w : E → W} {s : E → Prop} {f : V → U
   constructor
   · exact fun a i hi => a _ _ _ ⟨i,hi,rfl,.inl rfl⟩
   · rintro a u v q ⟨i,hi,rfl,h|h⟩ hu hv ht
-    · obtain ⟨rfl,rfl⟩ := Prod.ext_iff.mp h
+    · have eq : f (p i).1 = u ∧ f (p i).2 = v := Prod.ext_iff.mp h
+      rw [← eq.1] at hu
+      rw [← eq.2] at hv
+      rw [← eq.1,← eq.2]
       exact a i hi hu hv ht
     · have eq : f (p i).1 = v ∧ f (p i).2 = u := Prod.ext_iff.mp h
       rw [← eq.2] at hu
@@ -107,7 +110,7 @@ theorem Agree.stable (h : Agree F G S) (a : Stable B F S) : Stable B G S := by
   right
   have mono : Monotone (fun _ : W => True) := fun _ _ _ _ => trivial
   refine ⟨c,(h (· ≠ u) (by rintro _ no rfl; exact no hu) _ mono c).mp hit,?_⟩
-  exact fun i z => miss i ((h _ (fun _ _ => trivial) _ mono _).mpr z)
+  exact fun i z => miss i ((h (fun _ => True) (fun _ _ => trivial) _ mono (probe u c i)).mpr z)
 
 /-- A comparison can be composed in either direction even when the
 survivors of the two reduction orders are not known in advance. -/
@@ -118,7 +121,7 @@ theorem Related.refl (B : U → Prop) (F : Net U W) : Related B F F :=
   fun _ _ _ _ _ _ _ => Iff.rfl
 
 theorem Related.symm (h : Related B F G) : Related B G F :=
-  fun S s => (h S s.symm).symm
+  fun S s => (h S (or_comm.mp s)).symm
 
 theorem Related.trans (h : Related B F G) (k : Related B G H) : Related B F H := by
   intro S s

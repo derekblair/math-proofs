@@ -14,7 +14,7 @@ theorem names_free {u : U} (h : ¬ names g f u) : Free (whole g w f) u :=
 theorem stable_subset (h : Stable B (whole g w f) S) (bag : ∀ u, B u → names g f u)
     (u) (hu : S u) : names g f u := by
   by_contra miss
-  exact (names_free miss).no_fork ((h u hu).resolve_left (fun b => miss (bag u b)))
+  exact (names_free (w := w) miss).no_fork ((h u hu).resolve_left (fun b => miss (bag u b)))
 
 open Classical in
 noncomputable def chooseColor (P : Fin 3 → Prop) : Fin 3 :=
@@ -62,7 +62,7 @@ variable [LinearOrder E]
 The bridge tests ensure the far ends lie on different sides. -/
 theorem branch (inj : Function.Injective f) (deg : 3 ≤ (incident g x).card)
     (hx : x ∈ g.vertices) : Fork (whole g w f) (names g f) (f x) := by
-  let e := (incident g x).orderEmbOfFin rfl
+  let e : Fin (incident g x).card ↪o E := (incident g x).orderEmbOfFin rfl
   let pick (k : Fin 3) := e ⟨k.val,lt_of_lt_of_le k.isLt deg⟩
   have mem (k) : pick k ∈ incident g x := (incident g x).orderEmbOfFin_mem rfl _
   have unique : Function.Injective pick :=
@@ -75,7 +75,7 @@ theorem branch (inj : Function.Injective f) (deg : 3 ≤ (incident g x).card)
       exact inj eq ▸ h
     · exact fun h => ⟨v,rfl,h⟩
   have color (k) : c (f (other g x (pick k))) = k := by
-    apply chooseColor_eq ((get _ k).mpr Relation.ReflTransGen.refl)
+    apply chooseColor_eq ((get (other g x (pick k)) k).mpr Relation.ReflTransGen.refl)
     exact fun l hl => unique (side_unique (mem l) (mem k) ((get _ l).mp hl))
   refine ⟨c,⟨c,legal_net.mpr ?_,fun _ _ => rfl⟩,?_⟩
   · intro j hj a b _
@@ -104,7 +104,7 @@ theorem stable_done {b : Finset V} (inj : Function.Injective f)
   by_cases hit : x ∈ b
   · exact .inl (bag x hit)
   right
-  apply branch inj _ hx
+  refine branch inj ?_ hx
   by_contra! lt
   exact done ⟨x,mem_filter.mpr ⟨mem_sdiff.mpr ⟨hx,hit⟩,by omega⟩⟩
 

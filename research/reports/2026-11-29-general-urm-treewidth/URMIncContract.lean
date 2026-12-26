@@ -6,10 +6,10 @@ variable {E V U W : Type} [LinearOrder E] [LinearOrder V] [LinearOrder W]
     {g : Tree E V} {x y : V} {i : E} {f : V → U} {s : E → Prop} {w : E → W}
     {G : Net U W} {B ok : U → Prop} {t : W → Prop} {c : Paint U}
 
+omit [LinearOrder W] in
 /-- If the strong neighbor is blocked, the deleted vertex has at
 most one remaining constraint. The same holds when the other half
 has been opened. Otherwise the contracted edge forces agreement. -/
-omit [LinearOrder W] in
 theorem extend_color (inj : Function.Injective f)
     (hi : i ∈ g.edges) (ends : g.ends i = (x,y) ∨ g.ends i = (y,x))
     (size : (incident g x).card ≤ 2)
