@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second uses tests on 34 vertices. Sections 94–101 give a separate computational argument for order 64, still conditional in Lean. Sections 102–105 narrow the tests at 131 and 132 edges using the same computations. We make no claim that H(n) equals 13 at a particular order.
+Lean proves the target for n ≥ 65. Sections 106–109 give a written proof from 64 without extra inputs. At 63 the same method uses two smaller Ramsey bounds. Sections 110–113 reduce them to a test on 89 graphs, checked externally. The new Lean sources are unverified. The earlier 34-vertex tests remain open. No particular value of H(63) or H(64) is assumed known.
 
 ### 1   From a free set to a transversal
 
@@ -799,7 +799,7 @@ The short patterns and the long rows would then need to be rejected only from 12
 
 ### 74   Conditional conclusion
 
-Outside the certified base family we still need to reject the oriented short patterns at 120–130 edges and long rows at 119–132 edges. Given the floors of §73 both ranges would start at 121 edges. The alternative covering all inclusion-minimal residuals through 132 edges also remains open. The theorem is proved from order 65 and conditional at 63 and 64.
+Outside the certified base family we still need to reject the oriented short patterns at 120–130 edges and long rows at 119–132 edges. Given the floors of §73 both ranges would start at 121 edges. The alternative covering all inclusion-minimal residuals through 132 edges also remains open. This reduction is conditional at 63 and 64. See §109 for a different argument.
 
 ---
 
@@ -867,7 +867,7 @@ At 132 edges eleven triples of counts remain.
 | 4 | 22–24 | (22,38), (23,37), (23,38), (24,37), (24,38) | 5 |
 | 5 | 21–22 | (21,37), (22,37) | 2 |
 
-The theorem is proved from order 65 and conditional at 63 and 64.
+This reduction is conditional at 63 and 64. See §109 for a different argument.
 
 ---
 
@@ -946,7 +946,7 @@ The six sorted vectors give 250,683 profiles ignoring order. The program check_s
 
 > Both Lean and the independent check exclude (7,19,37) through 131 edges.
 
-Lean checks all 15,761 leaves. The theorem `bound_from_four_triples` removes this fourth triple from both long-row fields through 131 edges. This leaves 58 triples of §80 at 131 edges. Orders 63 and 64 remain open.
+Lean checks all 15,761 leaves. The theorem `bound_from_four_triples` removes this fourth triple from both long-row fields through 131 edges. This leaves 58 triples of §80 at 131 edges. This route leaves orders 63 and 64 open.
 
 ---
 
@@ -1142,7 +1142,7 @@ In the last case q = 9 and the link in G on the surviving F-neighbors of x has a
 
 ### 101   Scope
 
-At order 64 the star of §21 leaves at least 42 vertices including an active vertex. Trim to 42 keeping that vertex. The pair leaves at least 49 with the required x by §5. Gluing as in §3 therefore gives thirteen in both cases. This argument uses the six external computations in §§95–97. The new Lean source bound_from_active takes them as hypotheses and awaits a fresh build. Order 63 remains open. The kernel-checked unconditional range still begins at 65.
+At order 64 the star of §21 leaves at least 42 vertices including an active vertex. Trim to 42 keeping that vertex. The pair leaves at least 49 with the required x by §5. Gluing as in §3 therefore gives thirteen in both cases. This argument uses the six external computations in §§95–97. The new Lean source bound_from_active takes them as hypotheses and awaits a fresh build. This argument stops at 64. The kernel-checked unconditional range still begins at 65.
 ---
 
 # Summing over four marks
@@ -1183,7 +1183,134 @@ Add over the vertices and apply §103. Since 34 · 141 − 2205 = 2589, we need
 
 Apply this to the lists of §§72 and 80 before any exclusions by certificates. At 131 edges seventeen of 62 triples fail, including the four already excluded. At 132 edges five of twelve fail, including (6,20,36). The other four failures are (4,23,37), (4,24,37), (5,21,37) and (5,22,37). For example the first has L = 1, W = 7 and r = 7. The right side falls short by 35.
 
-Thus 45 triples at 131 and seven at 132 remain in this conditional test. Each of the eleven stored witnesses from §82 fails at least one individual four-mark floor. A different witness could still work for any surviving triple. The program mark_sums.py checks the arithmetic and the exclusion lists in RamseyMarkSums. The Lean source bound_from_mark_sums awaits verification. Order 63 remains open.
+Thus 45 triples at 131 and seven at 132 remain in this conditional test. Each of the eleven stored witnesses from §82 fails at least one individual four-mark floor. A different witness could still work for any surviving triple. The program mark_sums.py checks the arithmetic and the exclusion lists in RamseyMarkSums. The Lean source bound_from_mark_sums awaits verification. The next argument bypasses these tests at 63.
+---
+
+# Prescribing a star
+
+## Five forced incidences in each augmented color
+
+### 106   Coloring the link first
+
+Call an edge live if it is not lone in the original graph. Let T be a set in a residual R such that every edge within T is lone. Suppose all vertices of R outside T have at most seven live neighbors in R. Choose x in T. There is a good coloring of R with no red edge at x.
+
+Start on T together with the G-neighbors of x in R. Color every edge within that neighborhood red and the rest blue. The red graph is triangle-free by K₄-freedom. A blue triangle would have at least two vertices in T, contrary to the definition of a lone edge.
+
+Insert the remaining vertices one by one. At each vertex consider its live neighbors already present. On these at most seven vertices the link is triangle-free, so §4 gives compatible colors for the spokes. Any lone spokes can be colored blue. All neighbors of x were present initially, so the conclusion persists.
+
+### 107   The exceptional vertices
+
+Let r be 41 or 42. Assume R(3,8) ≤ r − 12 and R(3,9) ≤ r − 5. Seek nine free vertices on r − 7 vertices or ten on r, with an active vertex present. Suppose first there is a good coloring but the target fails. Write k = 8 or 9 respectively. By §7 each augmented degree is at least five in every good coloring.
+
+At a vertex of residual degree q and lone degree l, the augmented degrees sum to q + l and the live degree is q − l. We have q ≤ k. Let T contain the vertices of live degree at least eight. Such a vertex requires q = 9, l = 1 and both augmented degrees five. In particular the residual has order r. Two distinct members of T must be adjacent in each augmented color. Otherwise deleting both and their neighbors in that color leaves at least r − 12 vertices for an independent eight, making ten with the pair.
+
+Thus all edges within T are lone. If T is empty replace it by a singleton consisting of an active vertex, which has lone degree at most four. Section 106 gives an augmented red degree at most four in either case. This contradiction proves both colorable transfers.
+
+---
+
+# From two cutoffs to thirteen
+
+## The same argument at consecutive orders
+
+### 108   The uncolorable transfers
+
+On r vertices use §20. On r − 7 ≥ 34 vertices without a free nine, the degree cap is eight. In the minimal core of this residual take an edge with at least three common neighbors by §6. The pair deletion of §5 leaves at least 34 + 4 + 3 − 16 = 25 vertices. A good coloring gives seven by R(3,7) ≤ 24. Without a good coloring a new core gives an open neighborhood of size at least eight. The two anchors finish the proof.
+
+### 109   The final pair and star
+
+Suppose n ≥ r + 22. The star of §21 leaves at least r vertices including an active one, so we can trim to r and use §§107–108. The pair leaves at least r + 7 with two nonadjacent active vertices x and y. Write q for the residual degree of x, at most nine. We need eleven free vertices here.
+
+At q ≤ 4 remove x and all its neighbors, keeping y. At q = 5 or 6 retain one core neighbor of x. At q = 7 or 8 retain a nonadjacent pair among at least q − 4 core neighbors. At q = 9 retain an independent triple if possible. Each choice leaves at least r vertices with an active one. Trim, find ten and add x.
+
+Otherwise q = 9 and §100 gives a nonadjacent pair of core neighbors, each seeing at least two vertices in the link. Keep both and trim to r − 1. If eleven free vertices were absent, the original residual degree cap was ten. One retained vertex now has degree at most seven since it lost x and two link neighbors. Anchor there, using the same choices through degree seven. The cost is at most six and an active vertex remains, including in the low case because the other retained vertex survives. Trim to r − 7, find nine and restore both anchors.
+
+> The cutoff pairs are (30, 37) at r = 42 and (29, 36) at r = 41.
+
+This proves the written target from 64 without external data. The next two pages address 63.
+
+---
+
+# A test on six independent rows
+
+## Only orders 19 to 21 enter the new finite hypothesis
+
+### 110   The two floors
+
+Take a triangle-free graph with independence cap seven. It suffices to know that order 27 needs at least 81 edges and order 29 needs at least 102. The latter is impossible under degree cap seven, giving the first cutoff for r = 41. For the second use the former floor together with the 88 and 98 edges at orders 28 and 29 obtained with the lines 12d + 100 and 12d + 114 in §22. In a graph of order 36 and cap eight a deletion has degree six to eight by the original cutoff 30. In §22 the line 16d + 162 works for all three degrees.
+
+> (36 − 16) · 288 < 36 · 162, so at least 145 edges are needed.
+
+The maximum is 144. This proves the second cutoff conditionally. In particular only two of the five floors of §97 are needed, and even the first of those can be weakened by two edges.
+
+### 111   The pair condition
+
+Let Q be triangle-free with independence cap six, of order q from 19 to 21 and with at most 8q − 116 edges. Take six independent subsets of Q, allowing repetitions. The condition NoSix asserts that some two of the six rows jointly miss an independent six-set in Q.
+
+In a cap-seven graph delete a vertex and its d neighbors. The remaining graph has cap six. If d ≥ 6, take the rows of any six of the neighbors into the remaining graph. They are independent. A missed six-set together with the corresponding pair of neighbors would be independent of size eight. Hence NoSix raises the three deletion floors to 37, 45 and 53 whenever d ≥ 6.
+
+At order 27 use the first two improvements and keep 50 at q = 21, where d is only five. At order 29 use the third. The §22 lines 11d + 95 and 17d + 84 give the claimed floors since 16 · 160 < 27 · 95 and 12 · 202 < 29 · 84. Thus this single pair condition suffices for the target from order 63.
+
+---
+
+# Checking the pair condition
+
+## Maximum number of compatible rows on each core
+
+### 112   The compatibility graph
+
+Enlarge each row to a maximal independent set. A pair that met every independent six-set still does so. For each maximal row list the independent six-sets disjoint from it. Every list is nonempty on the graphs below, so two equal enlarged rows fail the pair test. Join distinct rows when their lists are disjoint. Six rows passing the pair test would give a clique of size six.
+
+The program six_rows.py enumerates maximal independent sets as maximal cliques of the complement. All independent six-sets are maximal by the cap. To find the largest compatible family, branch on the least remaining row, including it and restricting to its later neighbors, or excluding it. Stop when the number of remaining rows cannot improve the current best.
+
+| Order | Edges | Graphs | Maximum 4, maximum 5 |
+| 19 | 36 | 0 | 0, 0 |
+| 20 | 43 | 0 | 0, 0 |
+| 20 | 44 | 15 | 3, 12 |
+| 21 | 50 | 0 | 0, 0 |
+| 21 | 51 | 4 | 4, 0 |
+| 21 | 52 | 70 | 63, 7 |
+
+### 113   Scope of the check
+
+The lower endpoints are the proved bounds of §§22, 53 and 86. The catalogues of §94 were regenerated by row_cores.py with respective slopes 4, 5, 5, 7, 10 and 9. It uses the averaging rule even below cap six, tracks the remaining number of misses permitted for each independent set, and agrees on every adjacency list after the shared canonical relabeling. The two extension algorithms in two_floors.py also reject all 89 cores.
+
+The maximum is four on 70 cores and five on 19. Thus the computation supports NoSix. These checks are external. The source bound_from_six_rows still assumes the pair condition. Neither the enumeration nor the new Lean sources have a kernel audit. The last kernel-checked unconditional range starts at 65.
+
+---
+
+# A second argument at order 64
+
+## Two successive anchors force exact common-neighbor counts
+
+### 114   Smaller active residuals
+
+First seek seven free vertices on 23 with an active vertex x. The uncolorable case follows from §4. Otherwise failure forces both augmented degrees at x to be at least five by R(3,6) ≤ 18. Hence its degree is six and its lone degree four. The two live neighbors span at most one edge. Give both spokes the color opposite that edge, choosing either color if it is absent. The other augmented degree is now four, a contradiction.
+
+On 29 vertices seek eight with an active vertex. Again we can assume a good coloring. Failure forces both augmented degrees at least five by R(3,7) ≤ 24. An active vertex then has degree six or seven. Retaining one or two core neighbors as in §109 leaves 23 with an active vertex. This proves the claim.
+
+### 115   Two failed anchors
+
+Consider the colorable cases of §§107–108 at N = 35 and 42 with degree caps k = 8 and 9. Use the preceding transfers on m = 29 and 35 respectively, and on m − 6. At 42 use the 35-vertex result proved next. Each active vertex has degree at least six by §7. If its degree is below k, §109 leaves at least m vertices for the preceding transfer. If its core neighbors contain an independent triple the same holds. Hence each has degree k and at least k − 4 surviving core neighbors, with no independent triple among them.
+
+For a surviving core edge xy, the G-link on those core neighbors of x is triangle-free. Within it y has at most two neighbors and at most two other nonneighbors. There is at least one such nonneighbor z since the link has at least four vertices. Retain y and z at x and trim to m − 1. If xy had at least k − 6 common G-neighbors in the residual, y would lose them and x, leaving degree at most five. Anchoring at y costs at most five, retaining one core neighbor at degree five or keeping z at smaller degrees. That leaves m − 6, a contradiction.
+
+---
+
+## Two contradictions to the forced structure
+
+### 116   Restoring a center at 35
+
+The link count in §115 gives at least (k − 4) − 3 = k − 7 common neighbors. Equality holds. Every active vertex therefore has exactly k − 4 surviving core neighbors. Every common G-neighbor of a surviving core edge belongs to both core neighborhoods, by applying the equality at each end.
+
+At 35 choose an active x. Remove x and its at most four neighbors outside the core neighborhood. Add all G-edges between the surviving core neighbors of x to augmented red. Each added edge belongs to the core by the equality just proved. It has x as its only common neighbor in the original residual, so adding these edges creates no triangle.
+
+At least thirty vertices remain. An independent eight in the enlarged color is free and its members adjacent to x are independent in G. All edges from this eight-set to x are nonlone. Thus x gives nine. In the uncolorable case one can also anchor at a vertex of the residual core, retaining three core neighbors to leave 29 and using §114 for that core.
+
+### 117   Counting triangles at 42
+
+The s active vertices now induce a 5-regular core graph. Each edge belongs to exactly two triangles there. Counting oriented edges and ordered triangles makes 5s even and 10s divisible by six. The two neighborhoods of any edge have union of size eight, so s ≥ 12.
+
+In §22 use the line 13d + 241 at order 42, using 109 edges at order 33 and the original table elsewhere. Each augmented color needs at least 175 edges. Section 99 now gives 700 + 5s ≤ 756, impossible. This second written route to 64 uses §109 to finish. Both new Lean proofs at 64 await verification.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
