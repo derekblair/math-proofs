@@ -2,7 +2,7 @@ import MathProofs.DyadicRank.PanelBuild
 import MathProofs.DyadicRank.PanelInject
 
 /-! The archive and exclusion product are built once, before either
-screened traversal. The returned charge excludes the leaf evaluations. -/
+screened traversal. The caller supplies the oracle and its counter. -/
 noncomputable section
 namespace DyadicRank.Cache.Slots
 open Arena Route Sparse Hier Sieve
@@ -39,6 +39,29 @@ theorem pipeline_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n
   unfold screened boards at hz
   simp only [pipeline,he,boards,hv,hz]
   exact ⟨trivial,Nat.add_le_add_right (Nat.add_le_add hc hd) _⟩
+
+/-- Transfer a per-prime bound without replacing the measured charges
+by worst cases in the computation. -/
+theorem pipeline_le (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
+    (hr : bounded (host N) r (depth o) o.vertices) (hp : 1 ≤ r)
+    (M p : ℕ) (make : Image n → Tree (depth o) o.vertices → Radix.Oracle)
+    (z : ℤ) (c : ℕ) (hz : |z| ≤ (WordSieve.bound n M p : ℤ))
+    (hu : let v := restore n (Arena.compile o N)
+          let f := boards α o v
+          ∀ q (h : Nat.Prime q), q.Coprime (divisors (depth o) o.vertices f) →
+            Nat.clog 2 q ≤ WordSieve.bits n M p →
+            (make v f q h).1 = (z : ZMod q).val ∧ (make v f q h).2 ≤ c) :
+    let D := divisors (depth o) o.vertices (boards α o (restore n (Arena.compile o N)))
+    let t := pipeline σ A α o N M p make
+    t.1 = z ∧ t.2 ≤ preparation A α o N r +
+      (Radix.requests (WordSieve.bound n M p)*c + setupColumns σ n D M p) := by
+  let v := restore n (Arena.compile o N)
+  let f := boards α o v
+  let y := screened σ o M p f (make v f)
+  obtain ⟨he,hc⟩ := screened_le σ α (compiled o N).1 M p (make v f) z c hz hu
+  have hy : y = (z,y.2) := Prod.ext he rfl
+  obtain ⟨ht,hb⟩ := pipeline_spec σ A α o N hr hp M p make z y.2 hy
+  exact ⟨ht,hb.trans (Nat.add_le_add_left hc _)⟩
 
 def runPaths (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
     (diag : Bool) (M : ℕ) (ks : List (Weights (Fin n))) (u z : Fin n → ℤ) :=

@@ -16,13 +16,13 @@ def screened (σ : PrimeTable.Screening) (o : Order (Fin n)) (M p : ℕ)
     (WordSieve.wide n M p) (WordSieve.bound n M p) u
 
 open WordSieve in
-theorem screened_spec (σ : PrimeTable.Screening) (α : ℕ) (e : Ready o N v)
-    (M p : ℕ) (u : Radix.Oracle) (z : ℤ) (c : ℕ) (hz : |z| ≤ (bound n M p : ℤ))
+theorem screened_priced (σ : PrimeTable.Screening) (α : ℕ) (e : Ready o N v)
+    (M p : ℕ) (u : Radix.Oracle) (z : ℤ) (c : ℕ → ℕ) (hz : |z| ≤ (bound n M p : ℤ))
     (hu : ∀ q (hp : Nat.Prime q), q.Coprime (divisors (depth o) o.vertices (boards α o v)) →
-      Nat.clog 2 q ≤ WordSieve.bits n M p → u q hp = ((z : ZMod q).val,c)) :
+      Nat.clog 2 q ≤ WordSieve.bits n M p → u q hp = ((z : ZMod q).val,c q)) :
     let D := divisors (depth o) o.vertices (boards α o v)
     screened σ o M p (boards α o v) u =
-      (z,Radix.requests (bound n M p)*c + setupColumns σ n D M p) := by
+      (z,((moduli D (bound n M p)).map c).sum + setupColumns σ n D M p) := by
   let D := divisors (depth o) o.vertices (boards α o v)
   obtain ⟨hd,hd'⟩ := capture_bounds α e.tree
   have hD : Nat.clog 2 D ≤ Route.height n * Sparse.perRow (Fin n) * n := by
@@ -46,11 +46,53 @@ theorem screened_spec (σ : PrimeTable.Screening) (α : ℕ) (e : Ready o N v)
     rw [pow_succ]
     have : 0 < 2^(b * rounds n M p) := by positivity
     omega
-  have hr := Radix.generate_fixed σ D B b (wide n M p) c hd u z hz hq hk
+  have hr := Radix.generate_priced σ D B b (wide n M p) c hd u z hz hq hk
     (fun q h hpr => hu q hpr (hp q h).2 (hw q h))
   have he : max 1 D = D := max_eq_right hd
   dsimp only [b,B,D] at hr he
   simp only [screened,he,hr,setupColumns,Nat.add_assoc]
+
+open WordSieve in
+theorem screened_spec (σ : PrimeTable.Screening) (α : ℕ) (e : Ready o N v)
+    (M p : ℕ) (u : Radix.Oracle) (z : ℤ) (c : ℕ) (hz : |z| ≤ (bound n M p : ℤ))
+    (hu : ∀ q (hp : Nat.Prime q), q.Coprime (divisors (depth o) o.vertices (boards α o v)) →
+      Nat.clog 2 q ≤ WordSieve.bits n M p → u q hp = ((z : ZMod q).val,c)) :
+    let D := divisors (depth o) o.vertices (boards α o v)
+    screened σ o M p (boards α o v) u =
+      (z,Radix.requests (bound n M p)*c + setupColumns σ n D M p) := by
+  have hd : 0 < divisors (depth o) o.vertices (boards α o v) := (capture_bounds α e.tree).1
+  simpa only [List.map_const',List.sum_replicate,smul_eq_mul,(moduli_spec _ (bound n M p) hd).1,
+    Radix.requests] using screened_priced σ α e M p u z (fun _ => c) hz hu
+
+open WordSieve in
+theorem screened_le (σ : PrimeTable.Screening) (α : ℕ) (e : Ready o N v)
+    (M p : ℕ) (u : Radix.Oracle) (z : ℤ) (c : ℕ) (hz : |z| ≤ (bound n M p : ℤ))
+    (hu : ∀ q (hp : Nat.Prime q), q.Coprime (divisors (depth o) o.vertices (boards α o v)) →
+      Nat.clog 2 q ≤ WordSieve.bits n M p →
+      (u q hp).1 = (z : ZMod q).val ∧ (u q hp).2 ≤ c) :
+    let D := divisors (depth o) o.vertices (boards α o v)
+    let t := screened σ o M p (boards α o v) u
+    t.1 = z ∧ t.2 ≤ Radix.requests (bound n M p)*c + setupColumns σ n D M p := by
+  let D := divisors (depth o) o.vertices (boards α o v)
+  let qs := moduli D (bound n M p)
+  have hd : 0 < D := (capture_bounds α e.tree).1
+  let cost := fun q : ℕ => if h : q.Prime then min (u q h).2 c else 0
+  have hc : (qs.map cost).sum ≤ (qs.map (fun _ => c)).sum := by
+    apply List.sum_le_sum
+    intro q _
+    dsimp only [cost]
+    split
+    · exact min_le_right _ _
+    · exact Nat.zero_le _
+  rw [List.map_const',List.sum_replicate,smul_eq_mul] at hc
+  have hl : qs.length = Radix.requests (bound n M p) := (moduli_spec _ _ hd).1
+  rw [hl] at hc
+  dsimp only
+  rw [screened_priced σ α e M p u z cost hz]
+  · exact ⟨rfl,Nat.add_le_add_right hc _⟩
+  intro q hp hg hw
+  obtain ⟨hv,ht⟩ := hu q hp hg hw
+  exact Prod.ext hv (by simp only [cost,dite_eq_left hp,min_eq_left ht])
 
 def panelPaths (σ : PrimeTable.Screening) (α : ℕ) (o : Order (Fin n)) (v : Image n)
     (diag : Bool) (M : ℕ) (ks : List (Weights (Fin n))) (u z : Fin n → ℤ) :=

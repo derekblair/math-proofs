@@ -4,6 +4,10 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.Radix.generate_priced
+#print axioms DyadicRank.Cache.Slots.screened_priced
+#print axioms DyadicRank.Cache.Slots.screened_le
+#print axioms DyadicRank.Cache.Slots.pipeline_le
 #print axioms DyadicRank.WordSieve.collect_extra
 #print axioms DyadicRank.WordSieve.runWith_spec
 #print axioms DyadicRank.WordSieve.visit_le_leafSum
