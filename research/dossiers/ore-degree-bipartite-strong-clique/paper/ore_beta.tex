@@ -1,0 +1,375 @@
+% DRAFT FOR INTERNAL REVIEW ONLY -- NOT FOR SUBMISSION, NOT PEER REVIEWED.
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\cA}{\mathcal{A}}
+\DeclareMathOperator{\dg}{deg}
+
+\title[Ore-degree bound for bipartite strong cliques]{A computer-assisted improvement of the Ore-degree bound for bipartite strong cliques\\[2pt] \normalsize (internal draft, not peer reviewed, not for submission)}
+\author{[Draft for review; authorship to be decided]}
+\date{5 December 2026 (draft)}
+
+\begin{document}
+
+\begin{abstract}
+Let $H$ be a bipartite subgraph of a graph $G$ such that $E(H)$ is a clique in $L(G)^2$, and let
+$\sigma_G(H)=\max_{xy\in E(H)}(\dg_G x+\dg_G y)$ be its Ore-degree. Faron and Postle conjectured that
+$|E(H)|\le \sigma_G(H)^2/4$; they proved the bound $\tfrac13\sigma_G(H)^2$, and Kumar, Mohar and Pragada
+improved this to $\tfrac{620}{1987}\sigma_G(H)^2\approx 0.31203\,\sigma_G(H)^2$. Working entirely inside
+the framework of Kumar, Mohar and Pragada, we add two observations: one inequality in their argument can use
+the maximum degree of the residual graph $F$ instead of that of $H$, and the edges of $H$ between $A=N_H(v)$ and
+$B$ compete with the edges counted by their penalty term $\Pi$ for the same degree budget. Combined with a
+functional form of the induction and a computer-checked inequality in three real variables, this gives
+$|E(H)|\le \tfrac{2975}{10000}\,\sigma_G(H)^2$. Through the Faron--Postle reduction it follows that every
+strong clique satisfies $|E(H)|\le 0.324375\,\sigma_G(H)^2$, and hence $\omega(L(G)^2)\le 1.2975\,\Delta(G)^2$.
+The improvement is modest and depends on a computer-checked certificate; Section~\ref{sec:limits} states the
+limitations.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For a graph $G$, the \emph{strong clique index} $\omega(L(G)^2)$ is the largest number of edges of $G$ that are pairwise
+at distance at most $2$ in the line graph, i.e.\ any two of them share a vertex or are joined by an edge.
+Erd\H{o}s and Ne\v{s}et\v{r}il conjectured that the strong chromatic index satisfies $\chi(L(G)^2)\le \frac54\Delta(G)^2$.
+The weaker clique version $\omega(L(G)^2)\le\frac54\Delta(G)^2$ was conjectured by Faudree, Gy\'arf\'as, Schelp and Tuza.
+\'Sleszy\'nska-Nowak~\cite{SN16} proved $\omega(L(G)^2)\le\frac32\Delta^2$, and Faron and Postle~\cite{FP19}
+proved $\frac43\Delta^2$. Their key idea was to work with the Ore-degree.
+
+\begin{definition}
+For a non-empty subgraph $H\subseteq G$, $\sigma_G(H):=\max_{xy\in E(H)}(\dg_G x+\dg_G y)$. We say that $H$ is a
+\emph{strong clique in $G$} if $E(H)$ is a clique in $L(G)^2$.
+\end{definition}
+
+\begin{conjecture}[Faron--Postle~\cite{FP19}; Conjecture~1.4 in~\cite{KMP26}]\label{conj:FP}
+If $H\subseteq G$ is a bipartite strong clique, then $|E(H)|\le\frac14\sigma_G(H)^2$.
+\end{conjecture}
+
+\begin{theorem}[Faron--Postle~\cite{FP19}; Theorem~1.5 in~\cite{KMP26}]\label{thm:FPred}
+Let $H\subseteq G$ be a strong clique and let $\beta\in[\frac14,\frac13]$ be such that every bipartite subgraph $H'$ of $H$
+with $|E(H')|<|E(H)|$ satisfies $|E(H')|\le\beta\,\sigma_{G[V(H')]}(H')^2$. Then $|E(H)|\le\frac{1+\beta}{4}\sigma_G(H)^2$.
+\end{theorem}
+
+Faron and Postle showed that Conjecture~\ref{conj:FP} holds with $\frac14$ replaced by $\frac13$. Kumar, Mohar and
+Pragada~\cite{KMP26} (henceforth KMP) proved the constant $\beta^*\le\frac{620}{1987}$, and hence
+$\omega(L(G)^2)\le\frac{2607}{1987}\Delta(G)^2$. They remark that there is room for minor optimisation and that new ideas
+seem to be needed to go below $1.3$. Our result is a further optimisation of their proof, with one additional
+structural inequality.
+
+\begin{theorem}\label{thm:main}
+If $H\subseteq G$ is a bipartite strong clique, then $|E(H)|\le\frac{2975}{10000}\,\sigma_G(H)^2$.
+\end{theorem}
+
+\begin{corollary}\label{cor:main}
+Every strong clique $H\subseteq G$ satisfies $|E(H)|\le\frac{1.2975}{4}\sigma_G(H)^2=0.324375\,\sigma_G(H)^2$. In particular
+$\omega(L(G)^2)\le 1.2975\,\Delta(G)^2$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:FPred} with $\beta=\frac{2975}{10000}\in[\frac14,\frac13]$; its hypothesis holds by
+Theorem~\ref{thm:main} applied to $H'$ in $G[V(H')]$. For the second statement, $\sigma_G(H)\le 2\Delta(G)$.
+\end{proof}
+
+\begin{remark}[Context]
+Lu, Qiao, Ying and Song~\cite{LQYS26} have announced a proof of $\omega(L(G)^2)\le\Delta^2+\lfloor\Delta/2\rfloor^2$,
+using flag algebras and SAT solving. If correct, it supersedes the $\Delta$-form of Corollary~\ref{cor:main}.
+Theorem~\ref{thm:main} and the Ore-degree form of Corollary~\ref{cor:main} are not implied by a bound in terms of
+$\Delta$: in $K_{a,b}$ with $b\ll a$ the $\Delta$-bound $\frac54a^2$ is far from $\beta(a+b)^2$.
+\end{remark}
+
+\paragraph{Credit.} All of the framework is due to Faron--Postle~\cite{FP19} (the Ore-degree reduction) and to KMP~\cite{KMP26}
+(the proof of their Lemma~2.2, including the decomposition $A,B,C,F$, the penalty $\Pi$, the inequalities
+(\ref{eq:kmp1}) and (\ref{eq:kmp-sum}) below, and the weighted AM--GM step). What is new here is only:
+(i) using $\Delta(F)$ instead of $\Delta(H)$ in one summation (Lemma~\ref{lem:step1});
+(ii) the inequality (\ref{eq:new1}) coupling $|E_H(A,B_X)|$ and $\Pi$ (Lemma~\ref{lem:new1});
+(iii) a functional (rather than constant) induction hypothesis (Proposition~\ref{prop:round}); and
+(iv) computer certificates for the resulting real inequalities (Section~\ref{sec:cert}).
+Observations (i) and (ii) first came up in AI-assisted brainstorming. They were then re-derived and checked by hand
+against~\cite{KMP26}.
+
+\section{The KMP framework}\label{sec:frame}
+
+Throughout, $H\subseteq G$ is a bipartite strong clique with $E(H)\ne\emptyset$. As in~\cite{KMP26}, we may replace $G$ by
+$G[V(H)]$: this keeps $E(H)$ a clique in the square of the line graph (the witnessing edge joins endpoints of the two edges)
+and does not increase $\sigma$. So assume $V(G)=V(H)$. Write $\sigma=\sigma_G(H)$, $\Delta=\Delta(H)$, fix a bipartition
+$X\cup Y$ of $H$ and a vertex $v\in X$ with $\dg_H v=\Delta$, and set
+\[
+A=N_H(v)\subseteq Y,\quad C=N_G(v)\setminus A,\quad B=V(G)\setminus N_G[v],\quad F=H[B],
+\]
+\[
+B_X=B\cap X,\quad B_Y=B\cap Y,\quad h_x=|N_H(x)\cap A|,\quad f_x=\dg_F x,
+\]
+\[
+\Pi=|E_G(A,B_Y)|+|E_G(A,B_X)\setminus E(H)|,\qquad E:=|E(F)|,\qquad \Delta_F:=\Delta(F).
+\]
+Note $\sigma\ge\Delta+1$ (take an edge $vy$ with $\dg_G y\ge1$), so $t:=\Delta/\sigma\in(0,1)$.
+
+\begin{lemma}[KMP~\cite{KMP26}, (2.1)--(2.3)]\label{lem:kmp1}
+Let $\cA:=\Delta(\sigma-\Delta)$. Then $\sum_{a\in A}\dg_G a\le\Delta(\sigma-\dg_G v)\le\cA$ and
+\begin{equation}\label{eq:kmp1}
+|E(H)|\le \cA-\Pi+E.
+\end{equation}
+\end{lemma}
+\begin{proof}[Sketch, following~\cite{KMP26}]
+Every edge of $H$ outside $F$ meets $N_G[v]=\{v\}\cup A\cup C$. Since $v\in X$ and $A\subseteq Y$, every $H$-edge at $v$ goes to $A$.
+So $|E(H)|\le|E_H(A)|+|E_H(C)|+E$. Next, $|E_H(C)|\le\Delta|C|=\Delta(\dg_G v-\Delta)$. For each $a\in A$ we have $va\in E(H)$, so
+$\dg_G a\le\sigma-\dg_G v$. The $\Pi$ edges are $G$-edges at $A$ that are not $H$-edges, so
+$|E_H(A)|\le\sum_A\dg_G a-\Pi\le\Delta(\sigma-\dg_G v)-\Pi$. Adding up, and using $\dg_G v\ge\Delta$, gives the claim.
+\end{proof}
+
+\begin{lemma}[KMP~\cite{KMP26}, proof of (2.4) and (2.7)]\label{lem:kmp2}
+For every $xy\in E(F)$ with $x\in B_X$, $y\in B_Y$:
+\begin{equation}\label{eq:kmp-sum}
+\Delta\le|N_G(y)\cap A|+|(N_G(x)\cap A)\setminus N_H(x)|+h_x .
+\end{equation}
+Moreover $F$ is a bipartite strong clique in $G[B]$ with $\sigma_{G[B]}(F)\le\sigma-\Delta$.
+\end{lemma}
+\begin{proof}[Sketch]
+For $a\in A$, the $H$-edges $va$ and $xy$ are within distance $2$ in $L(G)$. They are disjoint, and $x,y\notin N_G[v]$, so
+$ax\in E(G)$ or $ay\in E(G)$. Hence $A\subseteq N_G(x)\cup N_G(y)$, which gives (\ref{eq:kmp-sum}). The same fact gives
+$\dg_{G[B]}x+\dg_{G[B]}y\le\dg_G x+\dg_G y-\Delta$. The witness of closeness for two edges of $F$ joins their endpoints, so it
+lies in $G[B]$.
+\end{proof}
+
+\section{Two new inequalities}\label{sec:new}
+
+\begin{lemma}[$\Delta(F)$ in place of $\Delta$]\label{lem:step1}
+If $E\ge1$, let $S:=\frac1\Delta\sum_{x\in B_X}h_xf_x$ and $k:=\Delta/\Delta_F\ge1$. Then
+\begin{equation}\label{eq:step1}
+\Pi\ \ge\ k\,(E-S).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Sum (\ref{eq:kmp-sum}) over the $E$ edges of $F$. Each $y\in B_Y$ occurs $f_y$ times and each $x\in B_X$ occurs $f_x$ times:
+\[
+\Delta E\le\sum_{y\in B_Y}|N_G(y)\cap A|f_y+\sum_{x\in B_X}|(N_G(x)\cap A)\setminus N_H(x)|f_x+\sum_{x\in B_X}h_xf_x\le\Delta_F\,\Pi+\Delta S,
+\]
+since $f_x,f_y\le\Delta_F$. (KMP use $f_x,f_y\le\Delta$ at this point, which gives $E\le\Pi+S$.) Divide by $\Delta_F\ge1$.
+\end{proof}
+
+\begin{lemma}[NEW-1]\label{lem:new1}
+Let $h:=\sum_{x\in B_X}h_x=|E_H(A,B_X)|$. Then
+\begin{equation}\label{eq:new1}
+h+\Pi+\Delta\ \le\ \sum_{a\in A}\dg_G a\ \le\ \cA .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The three families of $G$-edges are pairwise disjoint, and each edge has exactly one end in $A$:
+\begin{itemize}
+\item the $h$ edges are $H$-edges from $A$ to $B_X$;
+\item the $\Pi$ edges go from $A$ to $B_Y$, or from $A$ to $B_X$ without being $H$-edges;
+\item the $\Delta$ edges $va$ have $v\notin B$.
+\end{itemize}
+($A$ is independent in $H$, but $G$-edges inside $A$ would only add to the left side of the bound.)
+\end{proof}
+KMP use only $h\le\Delta^2$ at this point. Inequality (\ref{eq:new1}) says that a large $h$ forces a small $\Pi$, and
+Lemma~\ref{lem:step1} says that a small $\Pi$ forces $S$ to be close to $E$.
+
+\begin{lemma}[AM--GM, after KMP]\label{lem:amgm}
+If $E\ge1$, then $S\le \dfrac{hE}{h+E}$ and $S\le\dfrac{\Delta^2E}{\Delta^2+E}$.
+\end{lemma}
+\begin{proof}
+For $x\in B_X$ we have $h_x+f_x\le\dg_H x\le\Delta$, so $h_xf_x/\Delta\le h_xf_x/(h_x+f_x)$ (read as $0$ if $h_x+f_x=0$).
+For $p+q=1$, $(p^2h_x+q^2f_x)(h_x+f_x)-h_xf_x=(ph_x-qf_x)^2\ge0$. Sum over $x\in B_X$ with $p=E/(h+E)$, using
+$\sum h_x=h$ and $\sum f_x=E$; this gives $S\le p^2h+q^2E=hE/(h+E)$. The second bound follows because $hE/(h+E)$ is
+increasing in $h$ and $h\le\sum_{a\in A}\dg_H a\le\Delta^2$.
+\end{proof}
+
+\begin{proposition}[one-root bound]\label{prop:bound}
+Suppose $E\ge1$, and let $k=\Delta/\Delta_F$. Then
+\begin{equation}\label{eq:bound}
+|E(H)|\le\min\Big\{\ \cA+E-\frac{kE^2}{\Delta^2+E},\ \ w_+\Big\},\qquad w_+=\tfrac12\Big(\cA+E+\sqrt{(\cA+E)^2-4kE^2}\Big),
+\end{equation}
+and in particular $(\cA+E)^2\ge4kE^2$.
+\end{proposition}
+\begin{proof}
+The first term follows from (\ref{eq:kmp1}), (\ref{eq:step1}) and the second bound of Lemma~\ref{lem:amgm}. The bound
+(\ref{eq:kmp1}) is increasing in $S$ (the coefficient of $S$ is $+k$), so substituting an upper bound for $S$ is legitimate.
+
+For the second term, put $w:=\cA+E-\Pi$. Then $|E(H)|\le w$ by (\ref{eq:kmp1}). By (\ref{eq:new1}), $h\le\cA-\Pi$, so
+$h+E\le w$. Also $w\ge E>0$. Lemmas~\ref{lem:step1} and~\ref{lem:amgm} give $\Pi\ge kE^2/(h+E)\ge kE^2/w$. Since
+$\Pi=\cA+E-w$, this reads $q(w):=w^2-(\cA+E)w+kE^2\le0$. So $q$ has real roots, and $w$ lies between them; in
+particular $|E(H)|\le w\le w_+$.
+\end{proof}
+
+The inequalities (\ref{eq:kmp1}) and (\ref{eq:new1}) both use the degree budget $\sum_A\dg_G a\le\cA$. They are two separate
+valid consequences of that budget and are never added together, so nothing is counted twice.
+
+\section{The induction}\label{sec:ind}
+
+\begin{definition}
+A function $\Phi:(0,1)\to\mathbb R$ is \emph{valid} if every graph $G$ and every bipartite strong clique $H\subseteq G$ with
+$E(H)\ne\emptyset$ satisfy $|E(H)|\le\Phi(\Delta(H)/\sigma_G(H))\,\sigma_G(H)^2$.
+\end{definition}
+
+Normalise by $\sigma$: $t=\Delta/\sigma$, $d=\Delta_F/\sigma$, $\varepsilon=E/\sigma^2$, and $r=\sigma_F/\sigma$, where
+$\sigma_F:=\sigma_{G[B]}(F)$. Then $\cA/\sigma^2=t(1-t)$, $k=t/d$, and (\ref{eq:bound}) becomes
+$|E(H)|/\sigma^2\le\Psi(t,d,\varepsilon)$, where
+\[
+\Psi(t,d,\varepsilon):=\min\Big\{t(1-t)+\varepsilon-\frac{(t/d)\varepsilon^2}{t^2+\varepsilon},\ \ \tfrac12\big(t(1-t)+\varepsilon+\sqrt{(t(1-t)+\varepsilon)^2-4(t/d)\varepsilon^2}\big)\Big\}.
+\]
+We set $\Psi=-\infty$ when the discriminant is negative. Denote the first term of the minimum by $\Psi_1$.
+
+If $E\ge1$, then $0<d\le t$ (as $F\subseteq H$) and $d<r\le1-t$: the upper bound is Lemma~\ref{lem:kmp2}, and the lower
+bound holds because $\sigma_F\ge\Delta_F+1$.
+
+\begin{proposition}[one round]\label{prop:round}
+Let $\Phi$ be valid. Define
+\[
+T[\Phi](t):=\max\Big\{t(1-t),\ \sup\big\{\Psi(t,d,\varepsilon):\ 0<d\le t,\ d<r\le1-t,\ 0<\varepsilon\le\Phi(d/r)\,r^2\big\}\Big\}.
+\]
+Then $\min(\Phi,T[\Phi])$ is valid. The same holds with $\Psi$ replaced by $\Psi_1$.
+\end{proposition}
+\begin{proof}
+Take $(G,H)$ and set up the notation of Section~\ref{sec:frame}. If $E=0$, then (\ref{eq:kmp1}) gives $|E(H)|\le\cA=t(1-t)\sigma^2$.
+If $E\ge1$, then $F$ is a non-empty bipartite strong clique in $G[B]$ (Lemma~\ref{lem:kmp2}). Since $\Phi$ is valid,
+\[
+E\le\Phi(\Delta_F/\sigma_F)\,\sigma_F^2=\Phi(d/r)\,r^2\sigma^2 .
+\]
+Proposition~\ref{prop:bound} then gives $|E(H)|/\sigma^2\le\Psi(t,d,\varepsilon)$ at a point of the domain of the supremum.
+\end{proof}
+
+No fixed-point argument is used: each iterate of $\Phi\mapsto\min(\Phi,T[\Phi])$ is valid outright. The constant-$\beta$
+version of the induction is also needed, because it starts the chain.
+
+\begin{proposition}[constant induction; uses Lemma~\ref{lem:step1} only]\label{prop:const}
+Let $\beta_0=\frac{2991}{10000}$, $s=1-t$, and
+\[
+U(t,d):=\min\Big\{\beta_0s^2,\ d(s-d)+\frac{\beta_0d^2(s-d)^2}{d^2+\beta_0(s-d)^2}\Big\}.
+\]
+Suppose that $\Psi_1(t,d,\varepsilon)\le\beta_0$ whenever $0<d\le t$, $d<1-t$ and $0\le\varepsilon\le U(t,d)$
+(Lemma~C, certified in Section~\ref{sec:cert}). Then every bipartite strong clique satisfies $|E(H)|\le\beta_0\sigma_G(H)^2$.
+\end{proposition}
+\begin{proof}
+Use strong induction on $|E(H)|$. If $|E(H)|=1$, then $\sigma\ge2$ and $1\le4\beta_0$. If $E=0$, then
+$|E(H)|\le\sigma^2/4$.
+
+Otherwise apply the induction hypothesis to $F$ and to its subgraphs. This gives $E\le\beta_0\sigma_F^2\le\beta_0(\sigma-\Delta)^2$.
+KMP's one-step argument, applied to $F$ in $G[B]$, gives
+\[
+E\le\Delta_F(\sigma_F-\Delta_F)+\frac{\beta_0\Delta_F^2(\sigma_F-\Delta_F)^2}{\Delta_F^2+\beta_0(\sigma_F-\Delta_F)^2}.
+\]
+This is the displayed bound before ``Set $t=\Delta/\sigma$'' in the proof of~\cite[Lemma~2.2]{KMP26}. Its hypothesis on
+proper subgraphs of $F$ holds by induction, since they have fewer edges than $H$. The right-hand side is increasing in
+$\sigma_F$, so we may replace $\sigma_F$ by $\sigma-\Delta$. (If $E=1$, the bound holds trivially.) Hence
+$\varepsilon\le U(t,d)$, and Proposition~\ref{prop:bound} (first term) together with Lemma~C finishes the step.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For a valid constant $\beta$, KMP's one-step argument shows that
+\[
+g_\beta(u):=u(1-u)+\frac{\beta u^2(1-u)^2}{u^2+\beta(1-u)^2}
+\]
+is valid. For $|E(H)|=1$ we have $u\le\frac12$ and $u^2\le u(1-u)$. Hence $\min(\beta,g_\beta)$ is valid. The proof
+uses three certified steps (Section~\ref{sec:cert}):
+\begin{enumerate}
+\item By Proposition~\ref{prop:const}, $\beta_0=0.2991$ is valid.
+\item Let $\Phi_0=\min(\beta_0,g_{\beta_0})$, and let $\Phi_1$ be a step function with
+$\min(\Phi_0,T_1[\Phi_0])\le\Phi_1\le\Phi_0$ on $2048$ cells, where $T_1$ is $T$ built with $\Psi_1$. Then $\Phi_1$ is
+valid by Proposition~\ref{prop:round}. The certificate shows $\sup_tT_1[\Phi_1](t)\le0.2982$, so $\beta_1=0.2982$ is valid.
+\item Repeat step~2 with $\beta_1$ in place of $\beta_0$, the full $\Psi$, and a step function on $768$ or $1024$ cells.
+The certificate shows $\sup_tT[\Phi_1'](t)\le0.2975$.
+\end{enumerate}
+\end{proof}
+
+\section{The certificates}\label{sec:cert}
+
+Every certified statement has the form
+\[
+\sup\{\text{bound}(t,d,r,\varepsilon):(t,d,r,\varepsilon)\in D\}\le v ,
+\]
+where $D$ is a semi-algebraic domain. We prove it by branch and bound over boxes in $(t,d)$ or $(t,d,r)$, followed by a
+one-dimensional bisection in $\varepsilon$. On a box we use only rigorous monotone bounds:
+\begin{itemize}
+\item $t(1-t)\le\max$ of its values at the box ends, or $\frac14$ if the box contains $\frac12$;
+\item $k=t/d\ge\max(1,t_0/d_1)$ and $t^2\le t_1^2$;
+\item $U$ (or the step-function cap $\Phi_1(d/r)r^2$) is bounded above using its monotonicity in each variable;
+\item $\psi(\varepsilon)=\varepsilon-k\varepsilon^2/(c+\varepsilon)$ is decreasing in $k$, increasing in $c$ and concave in
+$\varepsilon\ge0$. Its maximum over an interval is at most the value of any tangent line at the interval's endpoints. The
+global maximiser is $\varepsilon^*=c(\sqrt{k/(k-1)}-1)$, with value $c(\sqrt k-\sqrt{k-1})^2$. We also use the identity
+$\psi(e_0)+\psi'(e_0)(e-e_0)-\psi(e)=kc^2(e-e_0)^2/((c+e_0)^2(c+e))$.
+\end{itemize}
+For the $w_+$ term there is a square-root-free test. For $\varepsilon\in[e_0,e_1]$, $\cA\le\bar\cA$, $k\ge\underline k$
+and $v\ge0$:
+\[
+v\ge\tfrac12(\bar\cA+e_1)\ \text{ and }\ v^2-(\bar\cA+e_1)v+\underline k e_0^2\ge0
+\]
+implies $v\ge w_+$, or that no real root exists. This works because $q$ is pointwise at least the displayed quadratic, and
+$v$ lies to the right of the vertex of $q$.
+
+Empty boxes are discarded only if $d_0>t_1$ or $d_0\ge1-t_0$, so the closed boxes cover the closure of the domain.
+
+\paragraph{Two independent checkers per claim.} The table lists the runs. ``Exact'' means Python \texttt{Fraction} arithmetic
+in every inequality that is used; floating point is used only to choose rational tangent points. ``Interval'' means
+outward-rounded IEEE arithmetic via \texttt{math.nextafter}. The two checkers for each claim differ in arithmetic, box
+geometry, splitting order and cell grid.
+
+\begin{center}
+\begin{tabular}{lll}
+claim & checker A & checker B\\\hline
+Lemma C, $0.2991$ & \texttt{cert.py}: exact, $39{,}977$ boxes & \texttt{cert2.py}: interval, $(t,d,\lambda)$, $18{,}919{,}569$ boxes\\
+step 2, $0.2982$ & \texttt{iter2.py}: exact, $2048$ cells, $54{,}465$ boxes & \texttt{iter2\_check2.py}: interval, $1024$ cells, $124{,}301$ boxes\\
+step 3, $0.2975$ & \texttt{iter3\_exact.py}: exact, $768$ cells, $22{,}329$ boxes & \texttt{iter3\_float.py}: interval, $1024$ cells, $29{,}701$ boxes
+\end{tabular}
+\end{center}
+
+In stage~1 the cell values of $\Phi_1$ are found by guess-and-verify: a sampled guess is raised until a sub-B\&B verifies it,
+and the values are checkpointed. In stage~2 each $(t,d,r)$ box uses the maximum of $\Phi_1$ over the cells meeting
+$[d_0/r_1,d_1/r_0]$. All scripts use the Python standard library only, and all are in the accompanying repository with
+their logs.
+
+\paragraph{Sanity checks.} An exact brute-force audit (\texttt{bf\_new1.py}) checks every inequality of
+Sections~\ref{sec:frame}--\ref{sec:new}, and the conclusion (\ref{eq:bound}), on $22{,}359$ (instance, root) pairs with
+$E\ge1$. The instances are random graphs on at most $24$ vertices with greedy maximal bipartite strong cliques, and blow-ups
+of $C_5$; every root of maximum degree is tested. There were no violations, and the maximum of $|E(H)|/w_+$ was $0.877$.
+Numerically, the suprema are $\approx0.29906$ for the constant induction, $\approx0.29804$ for the limit of the
+$\Psi_1$-recursion and $\approx0.29728$ for the limit of the $\Psi$-recursion.
+
+\section{Limitations}\label{sec:limits}
+
+\begin{enumerate}
+\item \textbf{Not peer reviewed.} This argument has been checked only by its author and by an independent adversarial AI
+review. The AI review found no error, but it is not a substitute for refereeing.
+\item \textbf{Computer-assisted, not formally verified.} Theorem~\ref{thm:main} depends on the branch-and-bound certificates.
+They were run in two independent implementations, but neither is formally verified. The interval checkers rely on
+\texttt{nextafter}-based outward rounding, which we wrote ourselves rather than taking from a verified library. A Lean~4
+formalisation via kernel-checked rational certificates (\texttt{decide +kernel}, no \texttt{native\_decide}) is planned in
+text only and has not been compiled.
+\item \textbf{Small gain.} The constant moves from $0.31203$ to $0.2975$; the conjecture is $0.25$. The present method is
+close to its numerical limit of $\approx0.29728$.
+\item \textbf{An uncertified lead.} Edges of $H$ at $C=N_G(v)\setminus A$ satisfy a cover constraint that binds at the
+numerical extremiser. For an $H$-edge $cw$ with $c\in C$, the set $N(c)\cup N(w)$ has size at most $\sigma$ and must cover
+$E_H(A,B_X)\cup E(F)$. A heuristic, non-rigorous numerical model suggests this would give only about $0.296$, at the cost
+of a roughly nine-variable certificate. We have not pursued it.
+\item \textbf{Superseded $\Delta$-form?} If~\cite{LQYS26} is correct, the bound $1.2975\Delta^2$ is not new information. Only
+the Ore-degree statements are.
+\item \textbf{Literature check.} Our search on 5 December 2026 (arXiv listings and papers citing~\cite{KMP26}) found no
+improvement of $620/1987$. It may have missed recent work.
+\item \textbf{AI assistance.} The two structural observations were first suggested in AI-assisted brainstorming. This draft
+was prepared with AI assistance. Every step has been re-derived by hand, but the reader should check the proofs
+independently.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{FP19} M.~Faron and L.~Postle, On the clique number of the square of a line graph and its relation to maximum degree
+of the line graph, \emph{J. Graph Theory} 92(3) (2019), 261--274; arXiv:1708.02264.
+\bibitem{KMP26} H.~Kumar, B.~Mohar and S.~Pragada, An improved bound for the strong clique index of graphs,
+arXiv:2607.02698v1 (2026).
+\bibitem{SN16} M.~\'Sleszy\'nska-Nowak, Clique number of the square of a line graph, \emph{Discrete Math.} 339(5) (2016),
+1551--1556.
+\bibitem{LQYS26} Lu, Qiao, Ying and Song, arXiv:2611.38638 (2026) (claimed $\omega(L(G)^2)\le\Delta^2+\lfloor\Delta/2\rfloor^2$).
+\end{thebibliography}
+
+\end{document}
