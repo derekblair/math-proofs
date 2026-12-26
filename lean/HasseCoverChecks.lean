@@ -23,7 +23,7 @@ import HasseIndexedSolver
 import HasseSparseEntry
 import HasseControllerReplay
 import HasseInputClock
-import HasseSegmentClock
+import HasseLiveReplay
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -1093,12 +1093,6 @@ def checkClock (name : String) (I : Input) (ds : List Segment.Cut)
       omitted * (I.n+1)^6 == 4*q*W^2*L^4 do
     throw <| IO.userError s!"wrong dispatch delta or interpolation floor for {name}"
   IO.println s!"Clock {name} calls {q} delta {delta} floor bits {bits}."
-
-/-- With all cuts omitted, the program must still be running when it
-has spent the budget for the ordinary segments, including the suffix. -/
-def stillRunning {L : Type} (p : Program Bus (Label L)) (I : Input) (fuel : ℕ) : Bool :=
-  let r := Replay.run p fuel (some .header) (Replay.initial Private (encodeInput I))
-  r.1 == 0 && r.2.1.isSome
 
 /-- The same cuts must work in both original programs. Each ordinary
 segment includes any rejected trials since the previous call. Without
