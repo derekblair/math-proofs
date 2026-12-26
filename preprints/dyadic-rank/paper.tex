@@ -2786,8 +2786,9 @@ With $P=\code{perCube}(b,k)$, the additional column count is at most
 \]
 The first term includes a fresh Gram reduction. The second and
 third pay for mixed-radix recovery and its final subtraction.
-The board packs this result alongside the uniform table
-(\code{divisorRun\_spec}, \code{chosenRun\_spec}).
+This is the supplied-prime reference computation
+(\code{divisorRun\_spec}). Section 47 changes the divisor feed
+while retaining the uniform table.
 
 \head{Applying the product tree.}
 Forget the selection metadata, retaining the identifiers,
@@ -2813,9 +2814,113 @@ This charge is added once to screening and recovery for an
 oracle satisfying Section 45's residue and cost hypotheses
 (\code{formAndScreen\_spec}). The view is logical. Its use
 does not pay for materializing a second archive. The bound
-also excludes constructing the boards, supplying prime lists
-for their divisors and implementing the oracle. The determinant
-schedule above is cubic per prime and leaves the stipulated
-exponent open.
+also excludes constructing the boards and implementing the
+oracle. The reference elimination above is cubic per prime.
+Sections 47--48 price a separate panel schedule for the divisor.
+\endgroup
+
+\page{Odd-prime reconstruction for the selected divisor}
+\begingroup\small
+\head{Scope.}
+The Lean changes in Sections 47--48 await compilation and kernel
+replay. The arguments here concern one board with its support sets
+available. The archive and the bit-time claim of Section 6 remain partial.
+
+\head{Generating the list.}
+Keep $G$, $s$, $L$ and $B=L^s$ from Section 46. Write
+$c(x)=\lceil\log_2\max(1,x)\rceil$ and set
+\[
+ \ell=c(2B+1),\quad a=8(c(\ell+2)+1),\quad N=(\ell+2)a,
+ \qquad b=c(N),\quad k=c(L+1).
+\]
+Use the marking table through $N$ and the division screen of
+Section 18 with exclusion integer two. Keep the first $\ell$
+survivors. The extra unit in the search argument accounts for
+$c(2)=1$. This retains the same number of primes as in Section 46.
+All are odd, so the coefficient $16$ of the rank-48 algorithm
+is invertible. No test depends on the unknown determinant.
+
+\head{One trial.}
+Reduce the $s^2$ Gram entries and use the same bijection for
+both axes to obtain a square in slot order. The two permutation
+signs cancel. Reduce $16$ and invert it once. For each of the
+$48\cdot16$ positions, reduce three signed five-bit magnitudes and
+scale the output coefficient by that inverse. For
+$C=4(b+1)b$ and $h=20(b+1)$ the setup costs
+\[
+ A_b=h+2bC+48\cdot16(3h+C)
+\]
+adder columns (\code{Rank48.prepare\_spec}). Share these tables
+across all calls to Section 41 at this prime. Reduction commutes
+with the determinant. Thus the answer is the word for $\det G$
+modulo the prime, even if the reduced matrix is singular
+(\code{panelTrial\_spec}).
+
+\head{One stream.}
+Pass each word directly to the mixed-radix update with shift $B$.
+The marking and screening procedure supplies the primality proofs.
+The product of the primes is greater than $2B$ and below $2^K$
+for $K=b\ell+1$. The final subtraction returns $\det G$, including
+one at order zero. The proposed \code{chosenRun} packs this value
+with the uniform table of Section 44 (\code{boardDivisor\_spec}).
+
+For example, rows $110$ and $011$ give a Gram matrix with
+diagonal entries two and off-diagonal entries one. Here $B=9$.
+The primes $3,5,7,11,13$ return $0,3,3,3,3$. The shifted
+representative is $12$, so the recovered divisor is $3$.
+Discarding the zero residue would needlessly change the list.
+\endgroup
+
+\page{A dimension bound for one board divisor}
+\begingroup\small
+\head{One prime.}
+Put $m=c(s)$, $T=48^{\lfloor m/2\rfloor}$ and $u=c(L)$.
+Write $P=C+2(b+1)$ and let $J_m$ be the charge of Section 44
+for one recursion at index width $m$. With $D_m$ from Section 41,
+the trial schedule of Section 47 costs
+\[
+ \begin{aligned}
+ 4s^2(b+1)k + A_b + D_m + J_m &\le T F,\\
+ F&=16(b+1)k+A_b+4(8b+148000)P+32(5m+2).
+ \end{aligned}
+\]
+Indeed, $s^2\le (2^m)^2\le 4T$, by splitting $m$ into pairs
+and possibly one extra level. Sections 39 and 41 give
+$D_m\le4Q_m\le4(8b+148000)TP$. Section 44 gives
+$J_m\le8(5m+2)(2^m)^2$ (\code{trialCost\_le}).
+
+\head{Prime generation and recovery.}
+Write $w=c(2(N+1)+1)$. The marking and division terms are
+\[
+ 2w(b+2)N+2(N+1)(b+1)\le(\ell+2)E,\qquad
+ E=2w(b+2)a+2(a+1)(b+1).
+\]
+This follows by substituting $N=(\ell+2)a$.
+Put $V=\code{perCube}(b,k)$. The scalar CRT costs
+$\ell\,\code{fee}(b,K)+K\le(23\ell^2+25\ell+1)V$.
+Since $\ell\le us+2$ and $s\le4T$,
+\[
+ (23\ell^2+25\ell+1)V\le23(\ell+2)^2 V
+ \le (\ell+2)T\,92(u+1)V.
+\]
+Thus the whole divisor schedule, including the list, is bounded by
+\[
+ (us+4)T\,[F+92(u+1)V+E]
+ \qquad(\code{boardBudget\_le}).
+\]
+This retains a nonzero allowance for the empty board. When $s>0$,
+$4^{\lfloor m/2\rfloor}\le 2^m<2s$ and $48\le4^{14/5}$, so
+$T\le(2s)^{14/5}$ (\code{boardDivisor\_exponent}).
+The factor $us+4$ still pays for the list of trials. For $s>0$,
+$F$, $V$ and $E$ grow at most polylogarithmically in $s+L+1$,
+so the displayed schedule costs $\soft(s^{19/5})$ for one divisor.
+
+\head{What is counted.}
+The schedule combines adder columns with the gates and index
+transfers of Section 44. It assumes shared products. It leaves
+out forming overlaps, decoding packed constants, flag reductions,
+rank counters, storage, addressing and control. The integer
+projection table of the board has its own separate budget. This argument
+gives neither a total archive charge nor a bit-time theorem.
 \endgroup
 \end{document}
