@@ -911,7 +911,9 @@ End-to-end bit time remains a written argument.
 
 ## 6. Checks and limits
 
-The [layout replay](urm-layout-audit.py) exhausts all endpoint
+The [layout replay](urm-layout-audit.py) checks 21,994 endpoint
+comparisons, exhaustive through seven bits and with boundary
+values through 256 bits. It also exhausts all endpoint
 lists of length zero through three on zero through two vertices.
 Of 90 lists, 60 repeat an unordered edge and 45 reverse at least
 one endpoint pair. All 22,282,497 assignments of the required,
@@ -921,9 +923,10 @@ prices matched for every case. On thirteen trees the 1,052 layouts
 also matched, with 118,080 orientation, 439,200 membership and
 2,162,708 compaction gates. The two writers reproduced the same
 2,535,957 bits across 3,099 instructions and 6,211 pins. The replay
-uses $\max(1,\operatorname{bitlength}(r))$ register bits per program,
-which suffices for that actual length. It counted 216,968 edge gates
-and 54,576,636 register gates, including disabled positions. The
+uses the width $\eta$ from the tree size and bag capacity before
+assembly. It counted 216,968 edge gates and 3,632,376,626 register
+gates, including disabled positions. Both the layout and scaled
+selector bounds held on each tree. The
 writers share the assembly schedule, transition generator, literal
 fields and basic bit helpers. These finite checks give no Lean
 verification.

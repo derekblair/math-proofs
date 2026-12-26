@@ -110,14 +110,33 @@ def exhaustive():
     print("Exhaustive", stats)
 
 
+def check_orientation():
+    trials = 0
+    for v in (*range(1, 8), 8, 16, 32, 64, 128, 256):
+        words = range(1 << v) if v < 8 else (0, 1, (1 << (v-1))-1, 1 << (v-1), (1 << v)-1)
+        circuit = gate.Gates()
+        for pair in product(words, repeat=2):
+            orient(circuit, v, pair)
+            trials += 1
+        assert circuit.count == len(words)**2*12*v
+    print("Endpoint comparisons", trials)
+
+
+def attempt_bits(b):
+    log = (b+1).bit_length()-1
+    state = (log+3)*(15*b+2)
+    branches = (log+4)*(7*b+1)+1
+    return 2*state+branches
+
+
 def columns(width, words):
     return [gate.value(x[i] for x in words) for i in range(width)]
 
 
 class BitWriter(assembly.Writer):
-    def __init__(self, edges, s, v, tags, r, stats):
+    def __init__(self, edges, s, v, tags, r, h, stats):
         super().__init__(edges, s, stats)
-        self.v, self.h = v, max(1, r.bit_length())
+        self.v, self.h = v, h
         self.edge_cols = columns(2*v, tags)
         self.reg_cols = columns(self.h, [gate.wires(self.h, i) for i in range(r)])
 
@@ -170,13 +189,23 @@ def check(edges, bags, stats):
     expected = assembly.Writer(order, s, Counter())
     expected.compile(tree, maps, width)
     r = len(expected.events)
+    # Use the common width known before the assembler chooses any registers.
+    D, A = len(tree), attempt_bits(width)
+    h = (3*D).bit_length()+A
+    assert r <= (3*D << A) <= 1 << h
     local = Counter()
-    actual = BitWriter(order, s, v, tags, r, local)
+    actual = BitWriter(order, s, v, tags, r, h, local)
     actual.compile(tree, maps, width)
     assert actual.events == expected.events and actual.tape == expected.tape
     assert local["pins"] == 2*r+1
     assert local["edge gates"] == (2*r+1)*m*(4*v+2)
     assert local["register gates"] == r*r*(2*actual.h+2)
+    cap = (2*(3*D)+1)*m*(4*v+2) + (3*D)**2*(2*h+2)
+    assert local["edge gates"] + local["register gates"] <= cap << (2*A)
+    assert len(raw) <= D and len(pairs) <= n*n
+    bound = 12*v*D + n*n*(D*(4*v+2)+1+3*(m*(2*v+2+s+2)+n*n))
+    exact = 12*v*len(raw) + len(pairs)*(len(raw)*(4*v+2)+1+3*(m*(2*v+2+s+2)+len(pairs)-m))
+    assert exact <= bound
     stats.update(local)
     stats["trees"] += 1
     stats["zero-step programs"] += r == 0
@@ -184,6 +213,7 @@ def check(edges, bags, stats):
 
 
 def main():
+    check_orientation()
     exhaustive()
     stats = Counter()
     check([], [()], stats)
