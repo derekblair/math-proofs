@@ -41,18 +41,24 @@ theorem root_entry [Nonempty V] (A : Finset V) (c : V → K) (E : Arcs V)
     exact and_iff_left (fun _ _ _ => trivial)
   simp only [entry,observe,ok]
 
-theorem histogram_eq (h : t.Presents true (Covers lt)) (j : ℕ) :
+/-- For any ranked arc relation the table counts its feasible selections.
+The interpretation as required bumps additionally needs the cover relation. -/
+theorem histogram_ranked {E : Arcs V} (h : t.Presents true (fun x y => E x y = true))
+    (d : V → ℕ) (hd : ∀ x y, E x y = true → d x < d y) (j : ℕ) :
     histogram t j =
-      ((univ.filter fun T : Arcs V => Feasible (coversB lt) T ∧ cardRel T = j).card : ℤ) := by
+      ((univ.filter fun T : Arcs V => Feasible E T ∧ cardRel T = j).card : ℤ) := by
   by_cases hv : Nonempty V
   · letI : Nonempty V := hv
     letI : Nonempty K := ⟨t.color (Classical.choice hv)⟩
     have all : t.verts = univ := eq_univ_of_forall h.2.1
-    obtain ⟨d,hd⟩ := coversB_labelable (lt := lt)
+    have root : active t (fun _ _ => False) = E := by
+      funext x y
+      apply Bool.eq_iff_iff.mpr
+      simp [active_iff,h.2.1,h.2.2]
     rw [histogram,dif_pos hv]
     change polarity (Fintype.card V) *
       read (table t (fun _ _ => False) false) (fun _ n => if n = j then 1 else 0) = _
-    rw [table_total h.1,active_root h,all,total]
+    rw [table_total h.1,root,all,total]
     simp_rw [root_entry]
     rw [statistics d hd,sum_boole]
     apply congrArg (fun n : ℕ => (n : ℤ))
@@ -63,17 +69,24 @@ theorem histogram_eq (h : t.Presents true (Covers lt)) (j : ℕ) :
     have empty (T : Arcs V) : cardRel T = 0 := by
       rw [cardRel,card_eq_zero]
       exact eq_empty_of_forall_notMem fun p _ => hv ⟨p.1⟩
-    have feas : Feasible (coversB lt) noArcs :=
+    have feas : Feasible E noArcs :=
       ⟨fun x => (hv ⟨x⟩).elim,fun x => (hv ⟨x⟩).elim,fun x => (hv ⟨x⟩).elim,
         fun _ => 0,fun x => (hv ⟨x⟩).elim⟩
     by_cases e : j = 0
-    · have one : (univ.filter fun T : Arcs V => Feasible (coversB lt) T ∧ cardRel T = j) =
+    · have one : (univ.filter fun T : Arcs V => Feasible E T ∧ cardRel T = j) =
           {noArcs} := by
         ext T
         have a : T = noArcs := funext fun x => (hv ⟨x⟩).elim
         simp [a,feas,empty,e]
       rw [one,if_pos e,card_singleton,Nat.cast_one]
     · simp [empty,Ne.symm e,e]
+
+theorem histogram_eq (h : t.Presents true (Covers lt)) (j : ℕ) :
+    histogram t j =
+      ((univ.filter fun T : Arcs V => Feasible (coversB lt) T ∧ cardRel T = j).card : ℤ) := by
+  obtain ⟨d,hd⟩ := coversB_labelable (lt := lt)
+  refine histogram_ranked ?_ d hd j
+  exact ⟨h.1,h.2.1,fun x y => (h.2.2 x y).trans (coversB_eq_true lt).symm⟩
 
 theorem positive (h : t.Presents true (Covers lt)) (j : ℕ) :
     0 < histogram t j ↔ ∃ T, Feasible (coversB lt) T ∧ cardRel T = j := by
