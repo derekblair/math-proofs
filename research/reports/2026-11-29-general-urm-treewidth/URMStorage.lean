@@ -7,7 +7,7 @@ variable {b : ℕ} {p : State b × Value Poly} {d : Fin b → Bool}
 
 theorem neutral (h : Contribution p d 0 1) : Fits 1 0 p.2 := by
   obtain ⟨i,eq⟩ := h.factor
-  refine ⟨by rw [h.score]; simp,?_⟩
+  refine ⟨by simp [h.score],?_⟩
   rw [eq]
   have small := mono_sign i 0
   simp only [pow_zero] at small
@@ -17,9 +17,9 @@ theorem edge_bound (x y : Fin b) (r a : Bool) (w : ℤ) (u : State b) :
     Bounded 1 w.natAbs (edge Polynomial.X x y r a w u) := by
   intro p hp
   rcases edge_contribution Polynomial.X x y r a w u hp with ⟨_,h⟩|⟨_,_,_,h⟩
-  · exact ⟨by rw [h.score]; simp,(neutral h).2⟩
+  · exact ⟨by simp [h.score],(neutral h).2⟩
   · obtain ⟨i,eq⟩ := h.factor
-    refine ⟨by rw [h.score],?_⟩
+    refine ⟨by simp [h.score],?_⟩
     rw [eq]
     have small := mono_sign i 1
     simp only [pow_one] at small
@@ -42,26 +42,26 @@ theorem raw (t : Tree b) :
     have child := collect_bound ih
     rw [← table_incoming] at child
     rw [total,total,compile,incoming]
-    exact bind (E := 1) (U := 0) (g := introduce x) child
+    exact Storage.bind (E := 1) (U := 0) (g := introduce x) child
       (fun u _ hp => neutral (intro_contribution _ u hp))
   | drop x t ih =>
     have child := collect_bound ih
     rw [← table_incoming] at child
     rw [total,total,compile,incoming]
-    exact bind (E := 1) (U := 0) (g := forget x) child
+    exact Storage.bind (E := 1) (U := 0) (g := forget x) child
       (fun u _ hp => neutral (drop_contribution _ u hp))
   | edge x y r a w t ih =>
     have child := collect_bound ih
     rw [← table_incoming] at child
     rw [total,total,compile,incoming]
-    exact bind child (edge_bound x y r a w)
+    exact Storage.bind child (edge_bound x y r a w)
   | join l r hl hr =>
     have left := collect_bound hl
     have right := collect_bound hr
     rw [← table_incoming] at left right
     rw [total,total,compile,incoming,add_assoc,add_assoc (total price l)]
-    exact bind (g := fun u => bindRows (table (compile Polynomial.X r)) (join u)) left
-      (fun u => bind (E := 1) (U := 0) (g := join u) right
+    exact Storage.bind (g := fun u => bindRows (table (compile Polynomial.X r)) (join u)) left
+      (fun u => Storage.bind (E := 1) (U := 0) (g := join u) right
         (fun v _ hp => neutral (join_contribution u v hp).2))
 
 variable {V : Type} [DecidableEq V] {t : ℕ} {G : SimpleGraph V} {td : NiceTD V}

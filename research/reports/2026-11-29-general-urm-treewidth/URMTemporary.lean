@@ -10,9 +10,11 @@ def Fits (D W : ℕ) (v : Value Poly) := v.1.natAbs ≤ W ∧ v.2.natDegree ≤ 
 def Bounded (D W : ℕ) (xs : Rows K Poly) := ∀ x ∈ xs, Fits D W x.2
 
 theorem product (hx : Fits D W x) (hy : Fits E U y) :
-    Fits (D+E) (W+U) (times x y) :=
-  ⟨(Int.natAbs_add_le ..).trans (Nat.add_le_add hx.1 hy.1),
-    (Polynomial.natDegree_mul_le).trans (Nat.add_le_add hx.2 hy.2)⟩
+    Fits (D+E) (W+U) (times x y) := by
+  refine ⟨(Int.natAbs_add_le ..).trans (Nat.add_le_add hx.1 hy.1),?_⟩
+  change (x.2 * y.2).natDegree ≤ _
+  refine le_trans ?_ (Nat.add_le_add hx.2 hy.2)
+  apply Polynomial.natDegree_mul_le
 
 theorem select (hx : Fits D W x) (w : ℤ) : (atWeight x w).natDegree ≤ D := by
   unfold atWeight
@@ -26,8 +28,10 @@ theorem compete (hx : Fits D W x) (hy : Fits D W y) : Fits D W (best x y) := by
     rcases le_total x.1 y.1 with h|h
     · rw [max_eq_right h]; exact hy.1
     · rw [max_eq_left h]; exact hx.1
-  · exact Polynomial.natDegree_add_le.trans
-      (max_le (select hx (max x.1 y.1)) (select hy _))
+  · let w := max x.1 y.1
+    change (atWeight x w + atWeight y w).natDegree ≤ D
+    refine le_trans ?_ (max_le (select hx w) (select hy w))
+    apply Polynomial.natDegree_add_le
 
 theorem bind {xs : Rows K Poly} {g : K → Rows K Poly}
     (h : Bounded D W xs) (step : ∀ k, Bounded E U (g k)) :

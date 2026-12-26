@@ -28,7 +28,8 @@ variable (X : R)
 
 theorem nil : Tracks X ([] : List (Bundle b)) [] := ⟨by simp,rfl⟩
 
-theorem cons {p : Bundle b} {q} {xs ys} (ok : p.Sound) (eq : read X p = q)
+theorem cons {p : Bundle b} {q : State b × Value R}
+    {xs : List (Bundle b)} {ys : Rows (State b) R} (ok : p.Sound) (eq : read X p = q)
     (tail : Tracks X xs ys) : Tracks X (p::xs) (q::ys) := by
   refine ⟨?_,by rw [List.map_cons,eq,tail.2]⟩
   intro y hy
@@ -63,8 +64,8 @@ theorem start_spec (b : ℕ) :
   refine cons X ?_ ?_ (nil X)
   · change Valid (pinCount (canonical (initial b))) [[]] ∧ _
     rw [initial_count]
-    exact ⟨by simp [Valid,pins],0,by simp [start,totalSign,sign,free]⟩
-  · simp [read,start,totalSign,sign,free]
+    exact ⟨by simp [Valid,pins],0,by simp [start,totalSign,URMSignedRank.Fiber.sign,free]⟩
+  · simp [read,start,totalSign,URMSignedRank.Fiber.sign,free]
 
 /-- The common unary projection for edge and forget. The degree
 increment is one exactly for selection. -/
@@ -87,7 +88,8 @@ theorem shrink_spec (p : Bundle b) (ok : p.Sound) (K : Finset ℕ) (delta : ℤ)
       exact fit
     · simp only [shrink,eq,unit,proj.sign,pow_add]
   · simp only [read,shrink,finish,times,eq,Int.cast_mul,pow_add]
-    congr 2 <;> ring
+    refine Prod.ext rfl (Prod.ext rfl ?_)
+    ring
 
 theorem option_spec (p : Bundle b) (ok : p.Sound) (K : Finset ℕ) (delta : ℤ) (d : ℕ)
     (o : Option (Output.Entry b))

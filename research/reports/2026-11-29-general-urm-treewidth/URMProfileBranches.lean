@@ -16,7 +16,7 @@ theorem activate_spec (x : Fin b) (p : Bundle b) (ok : p.Sound)
   obtain ⟨fit,eq⟩ := merge_spec (Introduce.oldValues p.state.2.2 c)
     {Introduce.newValue p.state.2.2 c} p.levels [[true]]
     (by rw [Introduce.old_count]; exact ok.1) (by simp [Valid,pins])
-  have one : totalSign [[true]] = 1 := by simp [totalSign,sign,free]
+  have one : totalSign [[true]] = 1 := by simp [totalSign,URMSignedRank.Fiber.sign,free]
   rw [one,mul_one] at eq
   constructor
   · refine ⟨?_,?_⟩
@@ -59,10 +59,10 @@ theorem combine_spec (p q : Bundle b) (hp : p.Sound) (hq : q.Sound)
     (hz : RowJoin.combine p.state.2.2 q.state.2.2 c = some z) :
     (combine p q c z).Sound ∧ read X (combine p q c z) =
       ((finish 0 (1 : R) z).1,times (read X p).2 (times (read X q).2 (finish 0 1 z).2)) := by
-  obtain ⟨l,r⟩ := RowJoin.side_counts _ _ c
-  obtain ⟨vis,mul⟩ := merge_spec (RowJoin.leftValues _ _ c) (RowJoin.rightValues _ _ c)
+  obtain ⟨l,r⟩ := RowJoin.side_counts p.state.2.2 q.state.2.2 c
+  obtain ⟨vis,mul⟩ := merge_spec (RowJoin.leftValues p.state.2.2 q.state.2.2 c) (RowJoin.rightValues p.state.2.2 q.state.2.2 c)
     p.levels q.levels (by rw [l]; exact hp.1) (by rw [r]; exact hq.1)
-  have proj := RowJoin.projection _ _ c hz
+  have proj := RowJoin.projection p.state.2.2 q.state.2.2 c hz
   obtain ⟨fit,eq⟩ := trim_spec _ _ proj.subset _ vis
   rw [mul,← proj.sign] at eq
   constructor
@@ -72,12 +72,13 @@ theorem combine_spec (p q : Bundle b) (hp : p.Sound) (hq : q.Sound)
       exact fit
     · obtain ⟨i,pi⟩ := hp.2
       obtain ⟨j,qj⟩ := hq.2
-      let A := RowJoin.leftValues _ _ c ∪ RowJoin.rightValues _ _ c
-      let K := RowJoin.remaining _ _ c
+      let A := RowJoin.leftValues p.state.2.2 q.state.2.2 c ∪ RowJoin.rightValues p.state.2.2 q.state.2.2 c
+      let K := RowJoin.remaining p.state.2.2 q.state.2.2 c
       refine ⟨i+j+(A.card-K.card),?_⟩
       simp only [combine,eq,pi,qj,proj.sign,A,K,pow_add]
   · simp only [read,combine,finish,times,eq,Int.cast_mul,pow_add,add_zero]
-    congr 2 <;> ring
+    refine Prod.ext rfl (Prod.ext rfl ?_)
+    ring
 
 def merge (p q : Bundle b) : List (Bundle b) :=
   (joinCodes p.state.2.2 q.state.2.2).filterMap fun c =>

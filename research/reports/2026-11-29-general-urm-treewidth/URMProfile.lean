@@ -37,7 +37,10 @@ theorem filter_size (A K : Finset ℕ) (h : K ⊆ A) :
     ext i
     simp only [List.mem_toFinset,List.mem_filter,mem_sort,decide_eq_true_eq]
     exact ⟨And.right,fun hi => ⟨h hi,hi⟩⟩
-  rw [← List.toFinset_card_of_nodup ((Finset.sort_nodup ..).filter _),eq]
+  have nd : ((A.sort (· ≤ ·)).filter (fun i => decide (i ∈ K))).Nodup := by
+    apply List.Nodup.filter
+    apply Finset.sort_nodup
+  rw [← List.toFinset_card_of_nodup nd,eq]
 
 theorem pattern_sides (L R : Finset ℕ) :
     lefts (pattern L R) = List.replicate L.card true ∧
@@ -97,6 +100,7 @@ theorem project_sign (l v : Profile) (h : (pins l).length = v.length) :
   have x := free_pins l
   have y := free_pins (project l v)
   have z := free_pins v
+  rw [len,eq] at y
   unfold sign
   rw [← pow_add]
   congr 1

@@ -11,8 +11,9 @@ def liveRanks (s : Row b n m) :=
 
 theorem liveRanks_card (s : Row b n m) : (liveRanks s).card = pinCount s := by
   unfold liveRanks pinCount
-  rw [← card_image_of_injective _ (show Function.Injective (fun i : Fin (Fintype.card (Token b m) + 1) => i.val) from fun _ _ h => Fin.ext h),
-    image_image] <;> rfl
+  have inj : Function.Injective (fun i : Fin (Fintype.card (Token b m) + 1) => i.val) :=
+    fun _ _ h => Fin.ext h
+  rw [← card_image_of_injective _ inj,image_image] <;> rfl
 
 theorem image_count {I : Type} [Fintype I] (p q : I → ℕ)
     (cmp : ∀ i j, p i ≤ p j ↔ q i ≤ q j) :
@@ -64,7 +65,8 @@ theorem canonical_count (s : Row b n m) : pinCount (canonical s) = pinCount s :=
   rw [← liveRanks_card,← liveRanks_card s]
   unfold liveRanks
   rw [← all,image_image]
-  exact image_count _ _ cmp
+  apply image_count
+  exact cmp
 
 /-- On either side of a merge the code preserves the distinct pin
 count, even if the slots were described using the other child's mask. -/
