@@ -141,6 +141,7 @@ import MathProofs.DyadicRank.PrimeTape
 import MathProofs.DyadicRank.PrimeLoop
 import MathProofs.DyadicRank.PrimeController
 import MathProofs.DyadicRank.PrimeRegisters
+import MathProofs.DyadicRank.PrimeResume
 import MathProofs.DyadicRank.WorkspaceInit
 import MathProofs.DyadicRank.ProjectionReuse
 import MathProofs.DyadicRank.DirectStream

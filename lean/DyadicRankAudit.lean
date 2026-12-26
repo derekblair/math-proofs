@@ -20,6 +20,12 @@ open scoped Classical
 #print axioms DyadicRank.Radix.PrimeTape.runLive_stop
 #print axioms DyadicRank.Radix.PrimeTape.runLive_next
 #print axioms DyadicRank.Radix.PrimeTape.updateLive_eq
+#print axioms DyadicRank.Radix.PrimeTape.atCut_step
+#print axioms DyadicRank.Radix.PrimeTape.liveAt_fields
+#print axioms DyadicRank.Radix.PrimeTape.liveAt_start
+#print axioms DyadicRank.Radix.PrimeTape.tick_liveAt
+#print axioms DyadicRank.Radix.PrimeTape.resume_liveAt
+#print axioms DyadicRank.Radix.PrimeTape.sweepLive_spec
 #print axioms DyadicRank.Radix.PrimeTape.atCut_eq
 #print axioms DyadicRank.Radix.PrimeTape.product_bits
 #print axioms DyadicRank.Radix.PrimeTape.registers
@@ -2670,7 +2676,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 257 && checked > 0 do
+  unless modules == 258 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
