@@ -157,6 +157,7 @@ import HassePairedRun
 import HasseFramedTime
 import HassePairedController
 import HassePairedTime
+import HasseEmptyOrder
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -238,7 +239,8 @@ open Lean
     `HasseRowBranch, `HassePopulationWord, `HasseCellOperand, `HasseConvolutionWord,
     `HasseScaledRow, `HasseScaledTime, `HasseDigitMatch, `HasseOffsetMatch,
     `HasseCoefficientWord, `HasseConvolutionScan, `HasseOrdinaryRow, `HasseOrdinaryTime,
-    `HassePairedEntry, `HassePairedRun, `HasseFramedTime, `HassePairedController, `HassePairedTime]
+    `HassePairedEntry, `HassePairedRun, `HasseFramedTime, `HassePairedController, `HassePairedTime,
+    `HasseEmptyOrder]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2388,3 +2390,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.pairedTrace_bounds
 #print axioms HasseCounting.Stack.SampleSweep.pairedMachine_raw
 #print axioms HasseCounting.Stack.SampleSweep.pairedCountingTime
+#print axioms HasseCounting.Stack.SampleSweep.emptyCore_iff
+#print axioms HasseCounting.Stack.SampleSweep.emptyCore_count
+#print axioms HasseCounting.Stack.SampleSweep.emptyCore_census
+#print axioms HasseCounting.Stack.SampleSweep.emptyCore_coefficient
