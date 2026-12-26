@@ -104,6 +104,8 @@ import MathProofs.DyadicRank.ProjectionMoves
 import MathProofs.DyadicRank.ProjectionRate
 import MathProofs.DyadicRank.DirectSlice
 import MathProofs.DyadicRank.DirectTree
+import MathProofs.DyadicRank.DirectStream
+import MathProofs.DyadicRank.DirectQuery
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
