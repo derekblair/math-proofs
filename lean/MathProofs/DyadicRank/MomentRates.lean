@@ -148,10 +148,16 @@ theorem cross_le (n B : ℕ) (s t : Finset V) (u v : V → ZMod q) (a : Rect V (
   · have h := blockT_ops_at R 1 hr u v hr a s t ha
     have e : exponent a.length w = (a.length : ℝ) := by
       simp [exponent,show a.length/2 = 0 by omega]
-    simp only [cross,ite_eq_left hp,Nat.cast_mul,e,Real.rpow_natCast]
     have ht := h.trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hs))
-    refine mul_le_mul ?_ (op_le B) (by positivity) (by unfold overhead; positivity)
-    exact ((Nat.cast_le (α := ℝ)).mpr ht).trans_eq (by unfold overhead; push_cast; ring)
+    have hcost : ((blockT 1 u v a s t).ops : ℝ) ≤
+        overhead a.length * ((S : ℝ) * (R : ℝ)^a.length) := by
+      refine ((Nat.cast_le (α := ℝ)).mpr ht).trans_eq ?_
+      unfold overhead
+      push_cast
+      ring
+    simp only [cross,ite_eq_left hp,Nat.cast_mul,e,Real.rpow_natCast]
+    exact (mul_le_mul_of_nonneg_left (op_le B) (Nat.cast_nonneg _)).trans
+      (mul_le_mul_of_nonneg_right hcost (rate_nonneg B))
   have hw : 2 ≤ w := by norm_num [w]
   obtain ⟨hu,hv⟩ := span_spec a
   have hb := rectCost_le (span a) (s.card+t.card) w a (le_of_not_gt hp) hu hw hv

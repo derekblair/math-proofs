@@ -73,7 +73,8 @@ theorem oddSearch_mono : Monotone oddSearchRate := by
 
 theorem boardRate_mono (J : Type) [Fintype J] : Monotone (boardRate J) := by
   intro d r h
-  have hp : limit J ^ d ≤ limit J ^ r := Nat.pow_le_pow_right (le_max_left _ _) h
+  have hL : 0 < limit J := lt_of_lt_of_le Nat.zero_lt_one (le_max_left 1 (Fintype.card J))
+  have hp : limit J ^ d ≤ limit J ^ r := Nat.pow_le_pow_right hL h
   have hl : Radix.requests (limit J ^ d) ≤ Radix.requests (limit J ^ r) :=
     Nat.clog_mono_right 2 (Nat.succ_le_succ (Nat.mul_le_mul_left 2 hp))
   have hb : panelWidth (limit J ^ d) ≤ panelWidth (limit J ^ r) :=

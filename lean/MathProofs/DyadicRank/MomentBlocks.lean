@@ -32,13 +32,15 @@ theorem span_le (a : Rect V K) {R : ℕ} :
 theorem span_spec (a : Rect V K) :
     1 ≤ span a ∧ ∀ w ∈ a, w.length ≤ span a := (span_le a).mp le_rfl
 
-variable {n B q d : ℕ} [Fact q.Prime]
+-- The schedules and their costs make sense for every modulus. Only the
+-- value identities use the prime-field correctness of the square product.
+variable {n B q d : ℕ}
 
 def strip (n B d : ℕ) (s t : Finset V) (w : Strip V (ZMod q)) (x : s) (y : t) :=
   product n B d (fun (i : s) (k : Fin w.length) => (w.get k).1 i)
     (fun k (j : t) => (w.get k).2 j) x y
 
-theorem strip_ok (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
+theorem strip_ok [Fact q.Prime] (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
     (hd : 0 < d) (hn : d ≤ n) (s t : Finset V) (w : Strip V (ZMod q)) (x : s) (y : t) :
     strip n B d s t w x y = entry w x y := by
   rw [strip,product_ok hq hl hd hn,← Fin.sum_ofFn]
@@ -49,7 +51,7 @@ theorem strip_ok (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
 def reconstruct (n B d : ℕ) (s t : Finset V) (u v : V → ZMod q) (a : Rect V (ZMod q)) :=
   ∑ x : s, ∑ y : t, u x * v y * (a.map fun w => strip n B d s t w x y).prod
 
-theorem reconstruct_ok (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
+theorem reconstruct_ok [Fact q.Prime] (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
     (hd : 0 < d) (hn : d ≤ n) (s t : Finset V) (u v : V → ZMod q) (a : Rect V (ZMod q)) :
     reconstruct n B d s t u v a = ∑ x ∈ s, ∑ y ∈ t, u x * v y * point a x y := by
   simp only [reconstruct,strip_ok hq hl hd hn,point]
@@ -61,7 +63,7 @@ def table {I J : Type} [Fintype I] [Fintype J] (n B d : ℕ)
     (s : Finset V) (u : V → ZMod q) (F : V → I → ZMod q) (G : V → J → ZMod q) :=
   product n B d (fun i (x : s) => u x * F x i) (fun (x : s) j => G x j)
 
-theorem table_ok {I J : Type} [Fintype I] [Fintype J]
+theorem table_ok [Fact q.Prime] {I J : Type} [Fintype I] [Fintype J]
     (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B) (hd : 0 < d) (hn : d ≤ n)
     (s : Finset V) (u : V → ZMod q) (F : V → I → ZMod q) (G : V → J → ZMod q)
     (i : I) (j : J) : table n B d s u F G i j = moment s u F G i j := by
@@ -71,7 +73,7 @@ theorem table_ok {I J : Type} [Fintype I] [Fintype J]
 def grouped (n B d : ℕ) (s t : Finset V) (u v : V → ZMod q) (a c : Rect V (ZMod q)) :=
   ∑ i, ∑ j, table n B d s u (first a) (first c) i j * table n B d t v (second a) (second c) i j
 
-theorem grouped_ok (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
+theorem grouped_ok [Fact q.Prime] (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
     (hd : 0 < d) (hn : d ≤ n) (s t : Finset V) (u v : V → ZMod q) (a c : Rect V (ZMod q)) :
     grouped n B d s t u v a c = ∑ x ∈ s, ∑ y ∈ t, u x * v y * point (a ++ c) x y := by
   simp only [grouped,table_ok hq hl hd hn,← pair_eq,pair]
@@ -101,7 +103,7 @@ def cross (n B : ℕ) (s t : Finset V) (u v : V → ZMod q) (a : Rect V (ZMod q)
     (grouped n B (R^k) s t u v (a.take k) (a.drop k),
       pairFee B (R^k) s.card t.card (a.take k) (a.drop k))
 
-theorem cross_ok (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
+theorem cross_ok [Fact q.Prime] (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
     (s t : Finset V) (u v : V → ZMod q) (a : Rect V (ZMod q)) (hs : s.card+t.card ≤ n) :
     (cross n B s t u v a).1 = ∑ x ∈ s, ∑ y ∈ t, u x * v y * point a x y := by
   have hr : 0 < span a := (span_spec a).1

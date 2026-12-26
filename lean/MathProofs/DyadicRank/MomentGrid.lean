@@ -100,8 +100,6 @@ def piece (hd : 0 < d) (A : I → J → ZMod q)
     Sq (ZMod q) d :=
   of fun x y => pad hd A (a,x) (c,y)
 
-variable [Fact q.Prime]
-
 /-- All lanes of each square are shared. Only the accumulation columns
 are returned per lane. The square itself is charged once in 'columns'. -/
 def laneSum (n B : ℕ) (hd : 0 < d) (A : I → D → ZMod q) (C : D → J → ZMod q)
@@ -111,7 +109,7 @@ def laneSum (n B : ℕ) (hd : 0 < d) (A : I → D → ZMod q) (C : D → J → Z
   WordSieve.collect B q (List.ofFn fun k : Fin (count (Fintype.card D) d) =>
     (square n B q (words (piece hd A x.1 k)) (words (piece hd C k y.1)) x.2 y.2,0))
 
-theorem laneSum_spec (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
+theorem laneSum_spec [Fact q.Prime] (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
     (hd : 0 < d) (hn : d ≤ n) (A : I → D → ZMod q) (C : D → J → ZMod q) (i : I) (j : J) :
     laneSum n B hd A C i j =
       ((∑ k, A i k * C k j).val,count (Fintype.card D) d * (2*(B+1))) := by
@@ -134,7 +132,7 @@ theorem laneSum_spec (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
 def product (n B d : ℕ) (A : I → D → ZMod q) (C : D → J → ZMod q) (i : I) (j : J) : ZMod q :=
   if hd : 0 < d then ((laneSum n B hd A C i j).1 : ZMod q) else 0
 
-theorem product_ok (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
+theorem product_ok [Fact q.Prime] (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
     (hd : 0 < d) (hn : d ≤ n) (A : I → D → ZMod q) (C : D → J → ZMod q) (i : I) (j : J) :
     product n B d A C i j = ∑ k, A i k * C k j := by
   simp only [product,dite_eq_left hd,laneSum_spec hq hl hd hn A C i j,ZMod.natCast_zmod_val]
