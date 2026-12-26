@@ -1,0 +1,30 @@
+"""Check the three positive controls straight from their Lean masks."""
+from itertools import combinations
+from pathlib import Path
+import re
+
+SOURCE = Path(__file__).resolve().parents[3] / 'lean/MathProofs/Erdos151/RamseyActiveExamples.lean'
+
+
+def main():
+    source = SOURCE.read_text()
+    for n, cap, size in ((22, 6, 60), (25, 7, 65), (26, 7, 73)):
+        body = source.split(f'bitGraph {n}', 1)[1].split('[', 1)[1].split(']', 1)[0]
+        graph = tuple(map(int, re.findall(r'\d+', body)))
+        assert len(graph) == n and all(0 <= m < 1 << n for m in graph)
+        assert sum(m.bit_count() for m in graph) == 2 * size
+        for x, m in enumerate(graph):
+            assert not m >> x & 1
+            for y, r in enumerate(graph):
+                assert (m >> y & 1) == (r >> x & 1)
+                if m >> y & 1:
+                    assert not m & r
+        tested = 0
+        for subset in combinations(range(n), cap+1):
+            tested += 1
+            assert any(graph[x] >> y & 1 for x, y in combinations(subset, 2))
+        print(n, 'vertices', size, 'edges', tested, 'subsets of size', cap+1)
+
+
+if __name__ == '__main__':
+    main()
