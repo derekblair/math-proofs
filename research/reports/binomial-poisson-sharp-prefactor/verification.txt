@@ -1,0 +1,12 @@
+{
+  N: 4000,
+  loD: [ 0.005805294281356, 0.007003819639472 ],
+  hiD: [ -0.008013521098402, -0.006738181583734 ],
+  lower: 0.571296866562966,
+  upper: 0.572474675068036
+}
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'BinomialPoisson.sinc_antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinomialPoisson.angular_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinomialPoisson.one_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BinomialPoisson.two_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
