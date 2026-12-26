@@ -105,6 +105,7 @@ open scoped Classical
 #print axioms DyadicRank.Shared.Ram.grid_fits
 #print axioms DyadicRank.Shared.Ram.putRect_spec
 #print axioms DyadicRank.Shared.Ram.residues_ready
+#print axioms DyadicRank.Shared.Ram.rect_range
 #print axioms DyadicRank.Shared.Ram.execute_spec
 #print axioms DyadicRank.Shared.Ram.room
 #print axioms DyadicRank.Shared.Ram.applyGrid_spec

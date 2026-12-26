@@ -91,7 +91,7 @@ def ramOpen (B q w α : ℕ) (v : Image n) (mem : Array (CellWord n))
     let size := mem.size+c.1
     let a := Array.replicate size 0
     let u := (pass (engines n B q α) B q α mem d vs g).run a
-    let t := storedTree q v u.1 d vs v.root g
+    let t := storedTree q v (rawWord u.1) d vs v.root g
     let fee := MomentGrid.setup (side n) B + (u.2+c.2+otherWork B w α d vs g)
     some (t,fee+size*transfer α B)
 
@@ -125,18 +125,20 @@ theorem ramOpen_spec {o : Order (Fin n)} {N : Input n} {v : Image n} (e : Ready 
   let a : Shared.Ram.Mem := Array.replicate (required u.1 u.2.1) 0
   let p := pass E B q α u.1 d o.vertices u.2.1
   have ha : required u.1 u.2.1 ≤ a.size := by simp [a]
-  obtain ⟨_,hc,hcost⟩ := (directory_pass e B q α).2 a ha
-  have he := storedTree_eq E B q w α v u.1 v.root u.2.1 (p.run a).1
-    (hc _ (Shared.Ram.Change.refl _ _ _))
+  obtain ⟨_,_,hc,hcost⟩ := (directory_pass e B q α).2 a ha
+  have he := storedTree_eq E B q w α v u.1 v.root u.2.1 (rawWord (p.run a).1)
+    (hc _ (fun _ _ _ => rfl))
   have hfee := pass_total E B q w α v u.1 u.2.1 a hcost
   obtain ⟨hh,hf,ht⟩ := openWritten_spec e hb w α hr hg
   dsimp only [ramOpen]
   rw [surveyDirectory_spec]
   refine ⟨_,_,rfl,?_,?_,?_⟩
-  · change Holds (edge (ZMod q) N) d o.vertices (storedTree q v (p.run a).1 d o.vertices v.root u.2.1)
+  · change Holds (edge (ZMod q) N) d o.vertices
+      (storedTree q v (rawWord (p.run a).1) d o.vertices v.root u.2.1)
     rw [he]
     exact hh
-  · change Fits r d (storedTree q v (p.run a).1 d o.vertices v.root u.2.1)
+  · change Fits r d
+      (storedTree q v (rawWord (p.run a).1) d o.vertices v.root u.2.1)
     rw [he]
     exact hf
   refine Nat.add_le_add ?_ (Nat.mul_le_mul_right _ (directory_bound e hr α).1)

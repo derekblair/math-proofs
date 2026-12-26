@@ -28,9 +28,12 @@ theorem pass_spec (B q α L start cap : ℕ) (mem : Array (CellWord n))
     (hp : BufferStack.peak (layout d vs (guide L d vs start (snapshot h d vs p))).1 ≤ cap) :
     let f := snapshot h d vs p
     Runs (pass (engines n B q α) B q α mem d vs (guide L d vs start f))
-      start (start+(flatten d vs f).length) (mem.size+cap) := by
+      start (start+(flatten d vs f).length) (mem.size+cap) (Shared.Ram.IsResidue (side n) B q) := by
   induction d generalizing vs p start with
-  | zero => exact ⟨le_rfl,fun a _ => ⟨Shared.Ram.Change.refl _ _ a,fun _ _ => trivial,rfl⟩⟩
+  | zero =>
+    refine ⟨le_rfl,fun a _ => ⟨Shared.Ram.Change.refl _ _ a,?_,fun _ _ => trivial,rfl⟩⟩
+    intro k hl hh
+    exact (not_lt.mpr hl hh).elim
   | succ d ih =>
     simp only [Represents,route] at t
     obtain ⟨hx,hy,ha,hb⟩ := split_bounds hr
@@ -96,7 +99,7 @@ theorem directory_pass {o : Order (Fin n)} {v : Image n} (e : Ready o N v) (B q 
     let d := depth o
     let u := writeTape α (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
     Runs (pass (engines n B q α) B q α u.1 d o.vertices u.2.1)
-      0 u.1.size (required u.1 u.2.1) := by
+      0 u.1.size (required u.1 u.2.1) (Shared.Ram.IsResidue (side n) B q) := by
   let d := depth o
   let L := tapeWidth n d
   let f := snapshot v.mem d o.vertices v.root
@@ -123,15 +126,15 @@ theorem written_pass {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
     let u := writeTape α (tapeWidth n d) d o.vertices f
     let p := pass (engines n B q α) B q α u.1 d o.vertices u.2.1
     let b := p.run a
-    b.1.size = a.size ∧ p.check b.1 ∧ b.2 = p.price () ∧
+    b.1.size = a.size ∧ p.check (rawWord b.1) ∧ b.2 = p.price () ∧
       b.2 + steps (layout d o.vertices u.2.1).1*Shared.checkedRate n ≤
         (openTape (opener n B q α) B q w α v u.1 d o.vertices v.root u.2.1).2 := by
   let d := depth o
   let u := writeTape α (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
   have hs := (directory_bound e hr α).1.trans ha
-  obtain ⟨eb,rb,cb⟩ := (directory_pass e B q α).2 a hs
+  obtain ⟨eb,_,rb,cb⟩ := (directory_pass e B q α).2 a hs
   have hp := pass_charge (engines n B q α) B q w α v u.1 v.root u.2.1
-  exact ⟨eb.size,rb _ (Shared.Ram.Change.refl _ _ _),cb,
+  exact ⟨eb.size,rb _ (fun _ _ _ => rfl),cb,
     (congrArg (· + steps (layout d o.vertices u.2.1).1*Shared.checkedRate n) cb).trans_le hp⟩
 
 theorem control_directory {o : Order (Fin n)} {v : Image n}
@@ -170,7 +173,7 @@ theorem checked_pass {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
     let p := pass (engines n B q α) B q α u.1 d o.vertices u.2.1
     let z := (layout d o.vertices u.2.1).1
     let c := BufferStack.controlCost (Shared.pointer n) z
-    p.check (p.run a).1 ∧
+    p.check (rawWord (p.run a).1) ∧
       BufferStack.control (Shared.pointer n) (BufferStack.peak z) z = some (0,c) ∧
       MomentGrid.setup (side n) B + ((p.run a).2+c) ≤ opening n b w α r d := by
   let d := depth o

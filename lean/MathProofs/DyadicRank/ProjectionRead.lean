@@ -10,22 +10,22 @@ open Shared.Ram (Mem)
 
 variable {n L d : ℕ} {vs : List (Fin n)}
 
-def storedSlice (q : ℕ) (h : Heap n) (p : ℕ) (xs : List (Fin n)) (a : Slice L xs) (b : Mem) :
+def storedSlice (q : ℕ) (h : Heap n) (p : ℕ) (xs : List (Fin n)) (a : Slice L xs) (b : ℕ → ℕ) :
     Strip (Fin n) (ZMod q) :=
   let s := keys a.z.ids
-  let Z := Shared.Ram.residues xs.toFinset s q a.base.val b
+  let Z := answerRect xs.toFinset s q a.base.val b
   (univ : Finset s).toList.map fun j =>
     (fun x => if hx : x ∈ xs.toFinset then Z ⟨x,hx⟩ j else 0,
      fun y => ((wordProbe h p j.val.val y).1 : ZMod q))
 
 theorem storedSlice_eq (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ)
     (h : Heap n) (p : ℕ) (xs ys : List (Fin n)) (mem : Array (CellWord n))
-    (a : Slice L xs) (b : Mem) (he : (oneWrite E B q α mem a).check b) :
+    (a : Slice L xs) (b : ℕ → ℕ) (he : (oneWrite E B q α mem a).check b) :
     storedSlice q h p xs a b = (openSlice E.1 B q w α h p xs ys mem a).1 := by
   dsimp only [oneWrite] at he
   simp only [storedSlice,openSlice,he]
 
-def storedTree (q : ℕ) (v : Image n) (b : Mem) :
+def storedTree (q : ℕ) (v : Image n) (b : ℕ → ℕ) :
     (d : ℕ) → (vs : List (Fin n)) → ℕ → Guide L d vs → Store (Fin n) (ZMod q) d
   | 0, _, _, _ => fun x y => ((wordProbe v.mem v.host x y).1 : ZMod q)
   | d+1, vs, p, g =>
@@ -35,7 +35,7 @@ def storedTree (q : ℕ) (v : Image n) (b : Mem) :
       storedSlice q v.mem e.1 (left vs) g.2.2.1 b,storedSlice q v.mem e.2 (right vs) g.2.2.2 b⟩
 
 theorem storedTree_eq (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ)
-    (v : Image n) (mem : Array (CellWord n)) (p : ℕ) (g : Guide L d vs) (b : Mem)
+    (v : Image n) (mem : Array (CellWord n)) (p : ℕ) (g : Guide L d vs) (b : ℕ → ℕ)
     (he : (pass E B q α mem d vs g).check b) :
     storedTree q v b d vs p g = (openTape E.1 B q w α v mem d vs p g).1 := by
   induction d generalizing vs p with
@@ -60,7 +60,7 @@ theorem stored_opening {o : Order (Fin n)} {N : Input n} {v : Image n} (e : Read
     let B := MomentGrid.bits (side n) b
     let u := writeTape α (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
     let z := (pass (engines n B q α) B q α u.1 d o.vertices u.2.1).run a
-    let t := storedTree q v z.1 d o.vertices v.root u.2.1
+    let t := storedTree q v (rawWord z.1) d o.vertices v.root u.2.1
     Holds (edge (ZMod q) N) d o.vertices t ∧ Fits r d t ∧
       MomentGrid.setup (side n) B +
         (z.2+BufferStack.controlCost (Shared.pointer n) (layout d o.vertices u.2.1).1) ≤
