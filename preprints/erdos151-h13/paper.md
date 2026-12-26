@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-The kernel-checked range begins at 65. Sections 118–125 give a written proof from 63 using two prescribed stars and an exchange at the leaves. It uses only the cutoffs of §22. The new Lean sources are UNVERIFIED. Sections 140–147 give a second route via 89 graphs and three sharp edge floors. Sections 148–157 supply the stronger floors in source and narrow the separate layer tests, which remain open. No particular value of H(63) or H(64) is assumed known.
+The kernel-checked range begins at 65. Sections 118–125 give a written proof from 63 using two prescribed stars and an exchange at the leaves. It uses only the cutoffs of §22. The new Lean sources are UNVERIFIED. Sections 140–147 give a second route via 89 graphs and three sharp edge floors. Sections 148–169 narrow the open layer tests to 126–132 edges, with 33 and three triples at the upper endpoints. No particular value of H(63) or H(64) is assumed known.
 
 ### 1   From a free set to a transversal
 
@@ -1764,7 +1764,152 @@ There are at most two orders of 25. Since the average order is 26 and no order e
 
 > (0,15,0,0), (1,13,1,0), (2,11,2,0), (2,12,0,1).
 
-These are necessary conditions. The counts in §133 remain 42 and seven. All four layer tests from 125 edges are open. The direct argument does not use these tests. The Lean sources are UNVERIFIED, the last kernel-checked range begins at 65, and Erdős #151 remains open.
+The order counts alone remove no triple. An independent count of edges among the doubles rules out all four distributions.
+
+---
+
+# Ten vertices of small degree
+
+## The last case with six blanks at 131 edges
+
+### 158   Counting neighbors outside a set
+
+Let Q be triangle-free of order 34 and independence number at most eight. Suppose U consists of ten vertices of degree at most seven in Q. Write d(v) for degree inside U and B(v) for the sum of the internal degrees of the neighbors of v in U. We claim U spans at most twenty edges.
+
+For v in U, the d = d(v) neighbors in U are independent. The vertices outside U missed by all these neighbors have independence number at most 8 − d. By §22 there are fewer than r of them, where r is the cutoff for cap 8 − d. At most 7d − B(v) contacts go outside. Thus
+
+> 24 + B(v) < r + 7d.
+
+For d from zero to seven the cutoffs are 37, 30, 24, 18, 14, 9, 6 and 3. In each case r + 14d ≤ d² + 54, so B(v) + 7d ≤ d² + 29.
+
+### 159   The cancellation
+
+Summing B(v) counts the sum of the squares of the internal degrees. These terms cancel, leaving seven times the internal degree sum at most 290. The degree sum is even, hence at most 40.
+
+In §156 each of the ten doubles has degree at most seven in Q. Their weights are all one, so H ≤ 20. But §156 requires H ≥ 21. This excludes (6,18,38) and leaves 41 triples at 131 edges. The argument uses no restoration histogram.
+
+---
+
+# The sharp floor at 26
+
+## A minimum graph cannot sit under five spokes
+
+### 160   Covering the 73-edge graphs
+
+Take a triangle-free graph on 26 vertices with cap seven and 73 edges. Use §94 with a = 10 and b = 90, since 16 · 146 < 26 · 90. Select a vertex of degree d whose deletion with its neighbors leaves c edges with 2c + 2d² < 10d + 90. Sections 22 and 143 give precisely the following possibilities. The budget 73 − c − d is exact.
+
+| Cut | d, budget | Graphs, nonempty | Outputs |
+| 20, 44 | 5, 24 | 15, 12 | 320 |
+| 19, 37 | 6, 30 | 11, 0 | 0 |
+| 19, 38 | 6, 29 | 417, 12 | 458 |
+| 18, 30 | 7, 36 | 1, 0 | 0 |
+
+Use §§142 and 150 on the families of §§151–152. The 778 numberings give the same 62 targets from either nonempty branch. The separate check by induced independence numbers verifies the slots, including each adjacency, in the emitted order.
+
+### 161   The pair test
+
+The 62 graphs have 51,096 maximal independent sets in all. Every one is a seven-set. The numbers per graph are 776, 784, 812, 824 and 848 on respectively 3, 10, 16, 2 and 31 graphs. For each row form the signature of the seven-sets it misses. Every signature is nonzero. The maximum number of pairwise disjoint signatures is four on every graph.
+
+As in §149, if the graph is left after deleting a vertex and its neighbors in a graph of cap eight, enlarge each neighbor row to a maximal one. Five neighbors would include two missing the same independent seven, contradicting the cap. Thus at order 26 the cut needs at least 74 edges whenever the deleted vertex has degree at least five. The example of §97 still attains 73 without this extension requirement.
+
+---
+
+# Two further rows of bounds
+
+## Where the extra edge can be used
+
+### 162   Applying the deletion identity
+
+At cap eight, order N and cut order 26, the deleted degree is N − 27. Use the extra edge of §161 only from N = 32 onward. Elsewhere use the ordinary floors of §§22 and 155. In the table each pair gives slope and intercept in §22. In the cap-nine column use the cap-eight entries in turn, keeping the old cutoff at 37.
+
+| Cap eight | Size, line | Cap nine | Size, line |
+| 27 | 59 (2,108) | 36 | 113 (10,162) |
+| 28 | 67 (6,104) | 37 | 123 (9,185) |
+| 29 | 75 (8,108) | 38 | 133 (13,174) |
+| 30 | 84 (8,122) | 39 | 144 (14,184) |
+| 31 | 92 (12,112) | 40 | 155 (13,208) |
+| 32 | 103 (9,147) | 41 | 169 (12,238) |
+| 33 | 114 (12,144) | 42 | 182 (15,233) |
+| 34 | 126 (12,162) | | |
+| 35 | 137 (17,140) | | |
+
+### 163   Why 125 edges no longer suffice
+
+For N = 34 the degree-seven cut has order 26. With 74 edges its doubled size plus twice the degree squared is at least 246, exactly 12 · 7 + 162. At degree eight the order is 25 and the ordinary 65 edges give 258, again equality. The other permitted degrees satisfy the same line. With at most 125 edges the degree sum is at most 250, but 22 · 250 < 34 · 162.
+
+The 126-edge floor applies to every residual, independently of any labeling. Both lower tests can start there. In the full 41-vertex graph the new bound gives e + s + 6 ≥ 169. The next argument gives a stronger incidence restriction for long rows.
+
+---
+
+# Two successive mark deletions
+
+## A line of slope nine for all fifteen restorations
+
+### 164   Which mark to delete first
+
+Use the notation of §102. Suppose all six rows have length at least six and their lengths sum to s ≤ 39. In every omitted pair a,b at least one row, say b, has length at most seven. Otherwise the total is at least 40.
+
+Delete b and its neighbors in the rebuilt 41-vertex graph. This removes the root and the row of b as well as b, leaving at least 32 vertices of cap eight. Delete a and its remaining neighbors there. This leaves precisely the graph of §102 for that pair, including the other four marks. If the order n is 26 the second deleted degree was at least five, so §161 applies. At other orders use §§22 and 155. In every case
+
+> E ≥ 9n − 160.
+
+Equality in this line is possible arithmetically at 24, 25, 26 and 27. Without the extra edge at 26 the claimed line would fail for the witness in §97.
+
+### 165   The new sum
+
+Retain C(i), a(i), b, W and H from §§102–104 and 131. Here b indicates a blank. The two bounds on the blank contribution from §§103 and 127 hold simultaneously. Write J for the smaller of t²/4 and t. Summing over all omitted pairs gives
+
+> Σ [(9 − i)C(i) + da(i)] ≤ 14e + 1860 + J + H.
+
+The constant is 15(160 − 4 · 9). As before H ≤ W²/4, with W = s + t − 34. The estimate on the left can now use the minimum degree in Q.
+
+---
+
+# At least 39 incidences
+
+## An inequality independent of the edge count
+
+### 166   Cancelling all residual degrees
+
+Each degree d in Q is at least five. Indeed its deletion with its neighbors leaves at most 28 vertices by §147. For 5 ≤ d ≤ 8 and d + i ≤ 9 check
+
+> (9 − i)C(i) + d(a(i) − 7) ≥ 70 + 9b − 14i.
+
+For i from zero to four the minima on the left are 79, 56, 42, 28 and 20. Subtract 14e from both sides of §165 and use 34 · 70 − 1860 = 520. This gives
+
+> 4(520 + 9t) ≤ 56s + min(t²,4t) + (s + t − 34)².
+
+If s ≤ 38, the inequality s + 2t + p ≥ 68 and the bound p ≤ 24 force t ≥ 3. We have t ≤ 8. For each such t the right side is largest at s = 38, since the rows give s ≥ 36. Even then it falls short by at least two, with the smallest gap at t = 3. Thus every passing long layer has s ≥ 39.
+
+### 167   A second bound at equality
+
+For s = 39 let r be 7, 9 or 10 according as s + 2t + p is 68, 69 or larger. Each vertex contributes at least two to that sum. Thus the largest label size is at most two or three in the first two cases. As in §104 use h = 9 − i − b − d and u indicating a singleton. Direct substitution gives
+
+> (9 − i)C(i) + da(i) + rh ≥ 129 − 19i + 6b + 2u.
+
+With L = 306 − 2e − s − t this requires
+
+> 2526 + 6t + 2p ≤ 14e + 19s + rL + J + H.
+
+---
+
+# Complementary triples
+
+## Three candidate counts at the upper endpoint
+
+### 168   Five blanks and all private groups full
+
+At 131 edges consider (5,24,39). By §44 no double occurs. The five remaining labels have fifteen marks between them, so all are triples. Adjacent triples must be complements. A triple occurs at most twice, since all its copies and a full private group at one of its marks form an independent set using just three marks, of size at most six.
+
+Consequently each triple has at most two neighbors among the triples. Each such edge has weight four, so H ≤ 20. But §167 with L = 0 requires H ≥ 24. This removes one more triple at 131 edges.
+
+### 169   The tests still needed
+
+At 131 edges §166 removes eight triples from §133, including the case of §159. Section 168 removes one more. There are 33 left, distributed as 1, 3, 6, 9, 9 and 5 for t from zero to five. At 132 edges §166 leaves just
+
+> (2,24,40), (3,23,39), (3,24,39).
+
+The short and long tests at 126–130 edges and both endpoint tests remain open. These counts are necessary conditions only. The written proof from 63 in §§118–125 uses none of these tests. The new Lean sources are UNVERIFIED. The last kernel-checked range starts at 65 and Erdős #151 remains open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

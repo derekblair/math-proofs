@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--157}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--169}
 \author{Math Proofs project}
 \date{26 December 2026}
 
@@ -990,8 +990,139 @@ The counts in increasing order from $25$ through $28$ belong to
 \[
  \{(0,15,0,0),(1,13,1,0),(2,11,2,0),(2,12,0,1)\}.
 \]
-This restricts the six-blank case without excluding the triple.
-The four layer tests and Erd\H{o}s \#151 remain open. The new Lean
-sources are UNVERIFIED. The last kernel-checked unconditional range
-still begins at $65$. Both PDF builds await the coordinator.
+
+\section*{The ten doubles (Sections 158--159)}
+Let $U$ consist of ten vertices of ambient degree at most seven
+in a triangle-free graph $Q$ of order $34$ and independence cap eight.
+For $v\in U$ write $d(v)$ for its degree in $U$ and $B(v)$ for the
+sum of the internal degrees of its neighbors in $U$. Those $d=d(v)$
+neighbors are independent. Among the $24$ vertices outside $U$, at
+most $7d-B(v)$ see one of them. The others have cap $8-d$, so
+\[
+ 24+B(v)<r+7d,\qquad r+14d\le d^2+54,
+\]
+where the cutoff $r$ for cap $8-d$ runs through
+$37,30,24,18,14,9,6,3$ for $0\le d\le7$ by Section 22.
+Thus $B(v)+7d\le d^2+29$. The sum of the $B(v)$ equals the sum of
+the squares of the internal degrees. Hence $7\sum d(v)\le290$ and
+$U$ spans at most $20$ edges. This applies to the ten doubles of
+Section 156, contradicting $H\ge21$. It leaves $41$ triples at $131$
+edges without any case split on the restored orders.
+
+\section*{Raising the floor in a cut (Sections 160--163)}
+At order $26$, cap seven and size $73$, use $(a,b)=(10,90)$
+in Section 94, since $16\cdot146<26\cdot90$. Some degree $d$
+leaves a cut of order $q=25-d$ and size $c$ with
+$2c+2d^2<10d+90$. The floors of Sections 22 and 143 leave the
+following possibilities. Charge exactly $73-c-d$ for the rows
+in Sections 142 and 150. The middle two counts give the number
+of graphs searched and the number with at least one output.
+\[
+\begin{array}{rrr|r|rr|r}
+q&c&d&\text{budget}&\text{graphs}&\text{nonempty}&\text{numberings}\\ \hline
+20&44&5&24&15&12&320\\
+19&37&6&30&11&0&0\\
+19&38&6&29&417&12&458\\
+18&30&7&36&1&0&0
+\end{array}
+\]
+Both nonempty branches give the same $62$ targets. A separate
+calculation using independence numbers of induced subgraphs
+replayed all $778$ numberings. The $62$ graphs have $51\,096$
+maximal independent sets, all of size seven. On each graph, record
+for each maximal row the family of independent sevens it misses.
+Every family is nonempty and at most four are pairwise disjoint.
+If the graph is a cut at a vertex of degree at least five at cap
+eight, enlarge five neighbor rows to maximal rows as in Section 149.
+Two miss a common seven, giving an independent nine. Hence such a
+cut of order $26$ has at least $74$ edges.
+
+For cap eight use this improvement only at ambient orders $N\ge32$,
+where a cut of order $26$ requires degree $N-27\ge5$. For other
+cuts use Sections 22 and 155. Apply the resulting bounds in turn
+at cap nine. The lines $(a,b)$ in Section 22 give the table below.
+\[
+\begin{array}{rrr|rrr}
+\multicolumn{3}{c|}{\text{cap eight}}&\multicolumn{3}{c}{\text{cap nine}}\\
+N&\text{edges}&(a,b)&N&\text{edges}&(a,b)\\ \hline
+27&59&(2,108)&36&113&(10,162)\\
+28&67&(6,104)&37&123&(9,185)\\
+29&75&(8,108)&38&133&(13,174)\\
+30&84&(8,122)&39&144&(14,184)\\
+31&92&(12,112)&40&155&(13,208)\\
+32&103&(9,147)&41&169&(12,238)\\
+33&114&(12,144)&42&182&(15,233)\\
+34&126&(12,162)&&&\\
+35&137&(17,140)&&&
+\end{array}
+\]
+For instance at $34$ the degree-seven and degree-eight cuts give
+$2c+2d^2\ge246,258$ respectively. Both attain the line numerically.
+The other degrees satisfy it too, and $22\cdot250<34\cdot162$.
+Thus the residual needs at least $126$ edges regardless of its labels.
+
+\section*{A second deletion (Sections 164--167)}
+In Section 102 suppose each row has length at least six and $s\le39$.
+In every omitted pair some row has length at most seven. Delete its
+mark and its neighbors first. Losing the root, that mark and its row
+leaves at least $32$ vertices of cap eight. Delete the other mark
+and its remaining neighbors. This gives exactly the graph of the
+four restored marks. If its order is $26$, the new cut bound applies.
+Thus in every case its size satisfies $E\ge9n-160$.
+
+Let $J=\min(t^2/4,t)$, using both blank bounds from Sections 103
+and 127. Sum over the fifteen omitted pairs, with $C,a,H$ as in
+Sections 102 and 131. The constant is $15(160-4\cdot9)$, giving
+\[
+ \sum_v\big[(9-i)C(i)+da(i)\big]\le14e+1860+J+H.
+\]
+Every degree in $Q$ is at least five, since its cut has at most
+$28$ vertices by Section 147. With $b$ the blank indicator,
+for $5\le d\le8$ and $d+i\le9$ we have
+\[
+ (9-i)C(i)+d(a(i)-7)\ge70+9b-14i.
+\]
+Indeed the minima on the left for $i=0,\ldots,4$ are
+$79,56,42,28,20$. Summing cancels $14e$. Since $4H\le(s+t-34)^2$,
+\[
+ 4(520+9t)\le56s+\min(t^2,4t)+(s+t-34)^2.
+\]
+For $36\le s\le38$, the bounds $s+2t+p\ge68$ and $p\le24$ give
+$3\le t\le8$. Even at $s=38$ the right side falls short by at
+least two, with equality in the shortfall at $t=3$. Thus every
+passing long layer has $s\ge39$.
+
+At $s=39$ set $r=7,9,10$ according as $s+2t+p$ is $68,69$ or
+larger. Each vertex contributes at least two, so the first two
+cases allow labels of size at most two and three respectively.
+With $h,u,L$ as in Section 104, substitution gives
+\begin{align*}
+ (9-i)C(i)+da(i)+rh &\ge129-19i+6b+2u,\\
+ 2526+6t+2p &\le14e+19s+rL+J+H.
+\end{align*}
+
+\section*{Complementary triples (Sections 168--169)}
+At $131$ edges take $(t,p,s)=(5,24,39)$. By Section 44 there are
+no doubles. The five remaining labels carry fifteen marks, so all
+are triples. Copies of a triple together with a private group at
+one of its marks form an independent set supported on three marks.
+Its size is at most six, and each private group has size four.
+Thus each triple occurs at most twice. Adjacent triples must be
+complements, so each has at most two neighbors among the five.
+Each such edge contributes four and $H\le20$. Yet $L=0$ and
+the last display requires $H\ge24$.
+
+The incidence bound removes eight triples at $131$ in Section 133,
+including the case of six blanks. The complementary triples remove
+one further case. The remaining $33$ have counts $1,3,6,9,9,5$
+by blank count from zero to five. At $132$ the remaining triples are
+\[
+ (2,24,40),\quad (3,23,39),\quad (3,24,39).
+\]
+These are necessary conditions. The short and long tests at
+$126$ through $130$ and the two endpoint tests remain open.
+Proposition 2 is independent of them. Erd\H{o}s \#151 remains open.
+The new Lean sources are UNVERIFIED. The last kernel-checked
+unconditional range begins at $65$. Both updated PDFs await the
+coordinator.
 \end{document}
