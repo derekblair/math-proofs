@@ -765,6 +765,10 @@ example (x : Input) :
 #print axioms Probe.expand_eq
 #print axioms Probe.visit
 #print axioms Probe.test_cover
+#print axioms Probe.prefix_size
+#print axioms Probe.pts_test
+#print axioms nextGuess_time
+#print axioms guess_time
 #print axioms visit_spec
 #print axioms tick_spec
 #print axioms prefix_size
@@ -967,5 +971,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 132 || decls == 0 then throwError "Expected 132 project modules, found {mods}"
+  if mods != 133 || decls == 0 then throwError "Expected 133 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
