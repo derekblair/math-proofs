@@ -177,6 +177,7 @@ import HasseOrderComparison
 import HasseProperClock
 import HasseMachineDegree
 import HasseLiveReplay
+import HasseFlowHistory
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -264,7 +265,8 @@ open Lean
     `HasseConvolutionReplay, `HasseReplayCutoff, `HasseInterpolationReplay, `HasseInputClock,
     `HasseMachineCutoff, `HasseFlowSite, `HasseInterpolationSite, `HasseSparseReplay, `HasseSegmentReplay, `HasseSegmentClock,
     `HasseFlowComparison, `HasseOrderVisits, `HasseOrderComparison,
-    `HasseControllerComparison, `HasseProperClock, `HasseMachineDegree, `HasseLiveReplay]
+    `HasseControllerComparison, `HasseProperClock, `HasseMachineDegree, `HasseLiveReplay,
+    `HasseFlowHistory]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2588,3 +2590,13 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.stillRunning_iff
 #print axioms HasseCounting.Stack.SampleSweep.proper_live
 #print axioms HasseCounting.Stack.SampleSweep.Segment.outside_live
+#print axioms HasseCounting.Stack.Site.takeYes
+#print axioms HasseCounting.Stack.Site.takeNo
+#print axioms HasseCounting.Stack.Site.repeatStep
+#print axioms HasseCounting.Stack.Tracks.sameTime
+#print axioms HasseCounting.Stack.Tracks.prepend
+#print axioms HasseCounting.Stack.Tracks.append
+#print axioms HasseCounting.Stack.Tracks.extend
+#print axioms HasseCounting.Stack.Tracks.within
+#print axioms HasseCounting.Stack.Tracks.yes
+#print axioms HasseCounting.Stack.Tracks.loop_of
