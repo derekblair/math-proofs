@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--179}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--187}
 \author{Math Proofs project}
 \date{26 December 2026}
 
@@ -15,9 +15,10 @@
 \noindent\textbf{Partial result. Lean UNVERIFIED.}
 The new Lean sources await verification. The kernel-checked unconditional
 range begins at $65$. Proposition 2 gives a written proof from $63$
-using the counting cutoffs. The last proposition removes the order
-restriction using the smaller cutoffs and a graph on $60$ vertices.
-The four layer tests are independent of this last argument.
+using the counting cutoffs. Section 179 removes the order restriction
+using the smaller cutoffs and a graph on $60$ vertices. The last
+proposition extends the result to hosts satisfying a local condition
+on four-cliques. Neither argument uses the four layer tests.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -1320,7 +1321,180 @@ twelve. Hence $n\ge61$. Apply the initial degree and coloring
 reductions, then the pair or star alternative just proved.
 \end{proof}
 
-\noindent The written claim concerns $K_4$-free hosts at $H=13$.
+\section*{Equality at five blanks (Sections 180--181)}
+
+\begin{lemma}
+The long-row test at $131$ edges excludes $(t,p,s)=(5,23,39)$.
+\end{lemma}
+\begin{proof}
+For the moment allow arbitrary $p$. The slack $L=306-262-39-5$
+vanishes. Write $D$ for the blanks, $i_x$ for a label size and
+$w_x=\max(i_x-1,0)$. The weights sum to ten. In the notation of
+Sections 102 and 165, retain the entire product term
+\[
+ \sum_{xy\in E(Q)} (i_x-1)(i_y-1) = H + J^*,\qquad
+ J^*=e(D)-\sum_{\substack{x\in D,\,y\notin D\\xy\in E(Q)}}w_y ,
+\]
+where $H=\sum_{xy\in E(Q)}w_xw_y$ counts each edge once.
+The calculation of Section 167 now gives
+\[
+ H+J^*\ge2526+30+2p-14\cdot131-19\cdot39=2p-19 .
+\]
+For $p=23$, Section 61 gives $2e(D)=4$, so $H\ge25$.
+
+On the positive support let $\ell(x)=\sum_{y\sim x} w_y$ and let
+$b$ be its maximum. The positive neighbors of a maximizer have
+weight $b$ and form an independent set. Each has load at most
+$10-b$. Off that set each load is at most $b$. Hence
+\[
+ 50\le 2H=\sum_x w_x\ell(x)\le 2b(10-b)\le50.
+\]
+It follows that $b=5$. Since all positive vertices have load
+at most five, equality in the sum forces load five at each one.
+
+For any set $K$ of marks and $a\in K$ write $g(a)$ for the size of
+the private group of $a$. We have
+\[
+ \#\{y:\ i_y\ge2,\ a\in L(y)\subseteq K\}\ \le\ 3+|K|-g(a).
+\]
+Indeed adjoining that private group gives an independent set
+supported on $K$, so Section 35 applies.
+The six positive labels carry sixteen marks, hence one has size
+at least three. With $K$ the complement of this label, all its
+positive neighbors have labels in $K$, where $|K|\le3$.
+The empty case gives load zero. Otherwise discard the unique mark
+with $g(a)=3$ if present, or any one mark. At most two marks remain,
+each with $g(a)=4$ and hence at most two occurrences. Every positive
+neighbor still contributes at least its weight in occurrences.
+Thus the load is at most four, a contradiction.
+\end{proof}
+
+This leaves $32$ triples at $131$ edges in the unverified Lean
+list, with counts $1,3,6,9,9,4$ in order of increasing $t$.
+
+\section*{A separate finite check (Sections 182--183)}
+
+Still with $t=5$ and $s=39$, let $f$ count full private groups and
+$c$ count edges from blanks to positive vertices. Each blank sees
+every mark. Each full group costs at least six contacts by Section 35.
+Thus the sum of the sizes of the labels seen from the five blanks,
+counting contacts with multiplicity, is at least $30+f$.
+Subtracting from the degree sum over $D$ gives
+\[
+ 2e(D)-\sum_{\substack{x\in D,\,y\notin D\\xy\in E(Q)}}w_y
+ \le 40-(30+f),\qquad 2J^*\le10-f-c .
+\]
+For a lower bound on $c$, suppose the double $\{a,b\}$ occurs
+$k$ times. The copies form an independent set missing both private
+groups. By Section 35, $k\le5$. In the union of those groups and
+the blanks missed by all copies, an independent set has size at
+most $5-k$ since all copies can be adjoined. For caps $0$ to $4$
+the order bounds $B_j$ are $0,2,5,8,13$ by Section 22 and the
+empty case. At least $\max(0,5+g(a)+g(b)-B_{5-k})$ blanks meet
+a copy. Sum over distinct doubles to obtain $c_0\le c$.
+
+The program \texttt{five\_load.py} sorts the six group sizes in
+$[0,4]$ with sum $p$. The $29-p$ remaining nonempty labels have
+sizes in $[2,4]$ by Section 166 and sum to $39-p$. Sort them
+by decreasing size. In their incidence matrix sort equal-size
+rows and equal-group columns lexicographically with ones first.
+Taking the largest row-major word among the allowed permutations
+achieves both orders. Repeated representatives do no harm.
+Check all six mark totals including private groups against $[6,8]$
+and impose the preceding bound for every $K,a$.
+
+Join all disjoint pairs of positive labels with edge weights $w_xw_y$.
+Reject if the sum of weights is below
+\[
+ 2p-19-\left\lfloor(10-f-c_0)/2\right\rfloor .
+\]
+Otherwise accept if triangle-free, or choose a triangle and branch
+by deleting each one of its three edges. Any triangle-free solution
+omits at least one of them, and deletion only decreases weight.
+\begin{center}
+\begin{tabular}{r|rrr}
+$p$ & Profiles & Pass initial weight & Pass triangle test\\ \hline
+24 & 671 & 0 & 0\\
+23 & 5245 & 0 & 0\\
+22 & 16498 & 0 & 0\\
+21 & 20292 & 45 & 0\\
+20 & 11767 & 2482 & 300\\
+19 & 6613 & 6431 & 4714
+\end{tabular}
+\end{center}
+This external check excludes two more triples, those with $p=22$
+and $21$, leaving $30$ at $131$ and three at $132$. Survivors
+are necessary candidates only. These two exclusions are outside
+the Lean proof.
+
+\section*{A reduction on the same vertex set (Sections 184--185)}
+
+Suppose every four-clique $Q$ in a finite graph $G$ contains two
+distinct vertices $x,y$ such that
+\[
+  w\in N_G(x)\cap N_G(y),\quad w\notin Q
+  \quad\Longrightarrow\quad Q\subseteq N_G(w).
+\]
+Equivalently every maximal clique through $xy$ contains $Q$.
+Indeed, any missing member could be added to the clique. Conversely
+extend the triangle $xyw$ to a maximal clique.
+An edge in a unique maximal clique suffices for its four-clique.
+In $K_6$ minus one edge, the four vertices off that edge have no
+such private pair, yet every pair among them works. In any other
+four-clique a pair incident to an end of the missing edge is private.
+
+\begin{lemma}\label{lem:spanning}
+Under this pair condition there is a spanning $K_4$-free subgraph
+$F$ of $G$ such that the complement of every free set of $F$
+meets every nonsingleton maximal clique of $G$.
+\end{lemma}
+\begin{proof}
+Choose $F$ minimal under edge deletion subject to each such original
+clique containing a triangle of $F$ or a lone edge of $F$. The graph
+$G$ qualifies. If a four-clique $Q$ survives, take its pair $xy$
+in $G$ and delete $xy$ in $F$. Every original maximal clique through
+$xy$ contains $Q$ and still has the triangle $Q\setminus\{x\}$.
+All other original maximal cliques retain every internal edge,
+and deletion preserves each surviving lone edge. This contradicts
+minimality. Thus $F$ is $K_4$-free. A free set in $F$ cannot
+contain any of the original cliques in question.
+\end{proof}
+
+\section*{The bound at thirteen (Sections 186--187)}
+
+\begin{proposition}
+If $G$ satisfies the pair condition and $H(n)\ge13$, then
+$\tau(G)\le n-13$. In particular it suffices that every four-clique
+has a vertex with at most four live neighbors in $G$.
+\end{proposition}
+\begin{proof}
+Take $F$ from Lemma~\ref{lem:spanning}. The argument ending in
+Section 179 uses only $H(n)\ge13$ and gives a free set of size
+at least thirteen in $F$. Its complement suffices.
+
+For the sufficient condition, take the indicated vertex $x$.
+Three live neighbors are already in $Q$. Any common neighbor
+of $x$ and a partner in $Q$ is live at $x$. At most one lies
+outside $Q$. If that vertex misses a member of $Q$, use the
+missed member as partner. In all other cases any partner works.
+\end{proof}
+
+Five live neighbors need not suffice for the pair condition.
+Add three independent vertices to a four-clique, each missing
+one different member of the four and seeing the other three.
+The original vertices have live degrees $5,5,5,6$ and the new
+ones degree three. For any pair of original vertices there is
+an omission outside the pair, so the corresponding outsider
+witnesses failure.
+
+The program \texttt{clique\_reduction.py} checks all $2^{15}$ graphs
+on seven labeled vertices containing a fixed four-clique.
+Of these $31{,}316$ meet the pair condition and $29{,}647$ have
+a private edge in each four-clique. It checks all original maximal
+cliques after each of $76{,}980$ edge deletions. This computation
+is independent of the proof.
+
+\noindent The saving above is fixed at thirteen.
 The general problem and the four separate layer tests remain open.
 Lean verification and both PDF builds are pending.
 \end{document}
