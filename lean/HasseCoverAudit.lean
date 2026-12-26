@@ -182,6 +182,7 @@ import HasseReplayBarrier
 import HasseOrderHistory
 import HasseSegmentHistory
 import HasseSegmentComplete
+import HasseSegmentUnique
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -274,7 +275,8 @@ open Lean
     `HasseReplayBarrier,
     `HasseOrderHistory,
     `HasseSegmentHistory,
-    `HasseSegmentComplete]
+    `HasseSegmentComplete,
+    `HasseSegmentUnique]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2631,3 +2633,10 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.track_controller
 #print axioms HasseCounting.Stack.SampleSweep.Segment.complete
 #print axioms HasseCounting.Stack.SampleSweep.Segment.accepts_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.contribution_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.partialSum_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.canonical_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.replay_unique
+#print axioms HasseCounting.Stack.SampleSweep.Segment.canonical_unique
+#print axioms HasseCounting.Stack.SampleSweep.Segment.canonical_existsUnique
+#print axioms HasseCounting.Stack.Trace.halt_length

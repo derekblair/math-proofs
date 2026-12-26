@@ -102,7 +102,9 @@ theorem track_controller (pos : 0 < (Exec.core I).length) (lt : (Exec.core I).le
   have disj := controller_disjoint (.work .acc) (by simp)
   have orders := Ctrl.orders_count loop_inj (pairedConsumer.ready_encoded I) disj
     (Points.interpWidth I.n) (pairedConsumer.ready_zero I) (pairedConsumer.round_runs I)
-  have tracked := Loop.track_orders (H := history I y) a.right.left b.right.left loop_inj
+  have tracked := Loop.track_orders (H := history I y) (r := loop)
+    (p := roundWith pairedInterpolation) (q := roundWith adaptiveInterpolation)
+    a.right.left b.right.left loop_inj
     (pairedConsumer.ready_encoded I) disj (Points.interpWidth I.n) (pairedConsumer.ready_zero I)
     orders (track_round pos lt)
   have whole := pairedBody_runs I

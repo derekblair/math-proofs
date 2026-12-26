@@ -58,7 +58,7 @@ theorem track_loop (a : Site P (loopFlow r p)) (b : Site Q (loopFlow r q))
       Tracks H a.loopBody b.loopBody (stage r I s Acc f j) (U (j+1))
         (if valid I j then [j] else []) := by
     refine Tracks.append ?_ (decStep j hj)
-    apply track_trial a.loopBody.left b.loopBody.left hr (hG' j hj)
+    apply track_trial (r := r) (p := p) (q := q) a.loopBody.left b.loopBody.left hr (hG' j hj)
     · rw [Function.update_of_ne (hr.ne (by decide : Reg.Bad ≠ Reg.word))]
       exact (hG (j+1)).empty _ (by decide)
     · intro hv
@@ -86,7 +86,7 @@ theorem track_orders (a : Site P (ordersFlow r p)) (b : Site Q (ordersFlow r q))
           [Acc ↦ enc W (subtotal I j + Ctrl.fixedNat (pick (Exec.core I) (tuple I j)))]) [j]) :
     Tracks H a b s t (indices I) := by
   let g (j : ℕ) := Ctrl.fixedNat (pick (Exec.core I) (tuple I j))
-  have inside := track_loop (H := H) a.right.left b.right.left
+  have inside := track_loop (r := r) (p := p) (q := q) (H := H) a.right.left b.right.left
     hr (hs.ready hr) hA (Ctrl.addTerm W g) ?_
   · exact Tracks.within inside (front_runs hr hs) whole
   intro j hj hv
