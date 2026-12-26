@@ -160,7 +160,15 @@ def check_root(n, edges, root, expected, stats):
             best = bits
     optimum = max(expected.values())
     assert value(best) == optimum
-    for s, bits in root:
+    # The paired emitter processes the tail first. Earlier sheets may
+    # already occupy cells in addition to the two constants.
+    next_name = 2 + 2*(n+3)
+    names = {}
+    for s, _ in reversed(root):
+        names[s] = next_name
+        next_name += 2
+    for j, (s, bits) in enumerate(root):
+        assert next_name - 1 - names[s] == 2*j+1
         assert equal(bits, best) == (expected[s] == optimum)
         stats["root flags"] += 1
         stats["eligible"] += int(equal(bits, best))
