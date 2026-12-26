@@ -7,7 +7,8 @@ split clears the stack and returns false. A pending region with m interior
 vertices requires at most 2m+1 steps, including when the test fails.
 -/
 namespace HasseJump.Frontier.Transfer.Traversal.Probe
-open Binary Transport Finset
+open Binary (Graph)
+open Transport Finset
 
 abbrev Work := List (List ℕ × List ℕ)
 abbrev Store := Bool × Work
@@ -72,10 +73,16 @@ private theorem checked (k : ℕ) (D B : Finset V) :
     checkSplit g k d (markList (xs.map f) k d b) q.1 q.2 =
       good G k D W (terminalCut xs G k D W) := by
   have clean (A : Finset V) : (names f xs A).Nodup := (nd.map f.injective).filter _
-  obtain ⟨hz,ha⟩ := clean_split (xs.map f) g k (names f xs D) (names f xs B) (clean D)
+  let d := names f xs D
+  let b := names f xs B
+  let q := forkSplit (xs.map f) g k d b
+  let w := markList (xs.map f) k d b
+  have hw : w.Nodup := (nd.map f.injective).filter _
+  obtain ⟨hz,ha⟩ := clean_split (xs.map f) g k d b (clean D)
   dsimp only
-  rw [checkSplit_spec _ _ _ _ _ _ (clean D) ((nd.map f.injective).filter _) hz ha,
-    markList_eq _ _ _ _ (clean B),restore f xs tot D,restore f xs tot B,marks_map]
+  rw [checkSplit_spec g k d w q.1 q.2 (clean D) hw hz ha]
+  dsimp only [w,q,d,b]
+  rw [markList_eq _ _ _ _ (clean B),restore f xs tot D,restore f xs tot B,marks_map]
   let W := marks xs k D B
   change good (fun x y => entry g x y) k (D.map f) (names f xs W).toFinset
     (decodePair (forkSplit (xs.map f) g k (names f xs D) (names f xs B))) = _
@@ -111,7 +118,7 @@ private theorem idle (l : List ℕ) (c : Graph) (k i : ℕ) (b : Bool) :
     (advance l c k)^[i] (b,[]) = (b,[]) := by
   induction i with
   | zero => rfl
-  | succ i ih => rw [Function.iterate_succ_apply',ih]; rfl
+  | succ i ih => simp only [Function.iterate_succ_apply',ih,advance,List.length_nil,if_pos rfl]
 
 private theorem cons_step (l : List ℕ) (c : Graph) (k : ℕ) (d a : List ℕ) (tail : Work) :
     advance l c k (true,(d,a) :: tail) =
@@ -165,7 +172,8 @@ theorem visit (t h : ℕ) (D B : Finset V) (bd : B ⊆ D) (small : B.card ≤ 4*
       have r := ih R (R ∩ X) inter_subset_left right (by omega) tail v m rest
       exact ih L (L ∩ X) inter_subset_left left (by omega)
         ((names f xs R,names f xs (R ∩ X)) :: tail) _ _ r i (by omega)
-    · rw [if_neg ok,idle,Bool.eq_false_iff.mpr ok,Bool.false_and]
+    · rw [if_neg ok,idle]
+      simp only [Bool.eq_false_iff.mpr ok,Bool.false_and]
 
 include tot nd rel in
 theorem test_eq (t : ℕ) : test (xs.map f) g t = accepts xs G t := by

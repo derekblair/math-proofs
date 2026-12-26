@@ -138,9 +138,10 @@ theorem scores_units (n : ℕ) : scores n (units n) = fun _ => 1 := by
   funext e
   obtain ⟨i,j⟩ := e
   change value (((units n).getD i.val []).getD j.val []) = 1
-  unfold units
-  rw [getD_of_lt _ (by simp),List.getElem_map,getD_of_lt _ (by simp),List.getElem_map]
-  rfl
+  have cell {A : Type} (z d : A) (k : Fin n) :
+      ((List.range n).map fun _ => z).getD k.val d = z := by
+    rw [getD_of_lt _ (by simp),List.getElem_map]
+  simp [units,cell,value]
 
 theorem units_bumps (p : Poset) {v : List (Fin p.code.N)}
     (hv : v ∈ exts p.code.rel univ) :
@@ -168,8 +169,8 @@ theorem minimumJumps_correct (p : Poset) :
 
 theorem pts_units {M : CostModel} : PTS M units := by
   have row : PTS M fun q : ℕ × ℕ => (List.range q.1).map fun _ => [true] :=
-    PTS.map₂ (PTS.range' PTS.fst) (PTS.const [true])
-  exact PTS.map₂ PTS.range row
+    PTS.map₂ (F := fun _ _ => [true]) (PTS.range' PTS.fst) (PTS.const [true])
+  exact PTS.map₂ (F := fun n _ => (List.range n).map fun _ => [true]) PTS.range row
 
 noncomputable def jumpProblem : Parameterized where
   I := Poset

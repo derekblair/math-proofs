@@ -3,7 +3,8 @@ import MathProofs.HasseJump.SeekCost
 
 /-! # Search cost, including unsuccessful tests and generating their padding -/
 namespace HasseJump.Frontier.Transfer.Traversal
-open HasseTreedepth Param Binary Transport
+open HasseTreedepth Param Transport
+open Binary (Graph)
 
 variable {α β : Type} [Code α] [Code β] {M : CostModel}
 
@@ -52,7 +53,7 @@ private theorem limited_step {n i : ℕ} {s : Store} (g : Graph) (k : ℕ)
     simp only [advance,List.length_cons,Nat.succ_ne_zero,ite_false,List.tail_cons]
     split
     · exact leaf
-    simp only [expand]
+    simp only [expand,regions]
     split
     · refine ⟨?_,List.forall_mem_cons.mpr ⟨?_,List.forall_mem_cons.mpr ⟨?_,rest⟩⟩⟩
       · simp only [List.length_cons]
@@ -82,7 +83,7 @@ theorem prefix_size (n : ℕ) (g : Graph) (k : ℕ) {i : ℕ} (hi : i ≤ 2*n+1)
   let s := (advance (List.range n) g k)^[i] (start (List.range n))
   obtain ⟨len,ok⟩ := all i
   have size : csize s.2 ≤ listBudget (2*n+2) (2*listBudget n n+1) := by
-    apply listBudget_bound (len.trans (by omega))
+    refine listBudget_bound (len.trans (by omega)) ?_
     intro p hp
     obtain ⟨d,b⟩ := ok p hp
     have hd := d.size
