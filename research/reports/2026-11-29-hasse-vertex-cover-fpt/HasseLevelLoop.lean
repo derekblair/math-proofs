@@ -67,7 +67,7 @@ theorem levelLoop_runs (f : ℕ → (Alphabet r → ℕ) → Fin M → ℤ)
     have now : u (work 26) = levelBits W (f (l+1)) := by
       change levelBits W (f (l+1)) ++ s (work 26) = _
       rw [empty,List.append_nil]
-    have mv := replaceBank_runs _ (levelBits W (f l)) (s (work 25))
+    have mv := replaceBank_runs (levelBits W (f (l+1))) (levelBits W (f l)) (s (work 25))
       (by rw [levelBits_length,levelBits_length]) (s := u) now rfl e.temp
     rw [levelBits_length] at mv
     let z := u[work 26 ↦ List.nil][work 25 ↦ levelBits W (f (l+1)) ++ s (work 25)]
