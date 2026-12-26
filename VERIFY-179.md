@@ -1,8 +1,99 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 46 · PARTIAL · Lean UNVERIFIED.** At H(n) = 13 the last kernel-checked unconditional range for K₄-free graphs begins at n = 65. The written argument has no order restriction. Sections 204–213 extend the saving of thirteen to hosts with two vertices of live degree at most six in each undetermined four-clique. General Erdős #151 and the four layer tests remain open. Both PDFs cover tranche 43. A fresh build, axiom checks and both updated renders await the coordinator.
+**Tranche 47 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at n = 65. The order-free argument and the extension to two small vertices are written, with Lean verification pending. In the alternative long-row test eight blanks require at least forty incidences. All four tests and the general problem remain open. Both PDFs cover tranche 46.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 43](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 43](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 46](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 46](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md#screened-cuts-and-eight-blanks)
+
+## Tranche 47 (2026-12-26)
+
+The xanthe worktree was clean at `c7d2cedf6000`. Fetched the draft branch and fast-forwarded to `88faea48e5e6b1f3907e2138d4987abfd5530cb1` before editing. The two intervening coordinator commits changed only the PDFs. No Lean invocation, installation, build or PDF render ran on xanthe.
+
+### Predecessor failure and source repairs
+
+The coordinator reported that bakkie failed to build `MathProofs.Erdos151.Main` and `MathProofs.Erdos151.RamseyActive64` at `c7d2cedf6000` around 13:16 PST on 2026-12-26. The log is on bakkie at `~/projects/math/verify-20261226h/179.log`. The earlier repairs to RamseyStarExchange, RamseyRetainedPair, RamseyBudgetRows and RamseyCutSmall reached successful builds in that run. The following changes await a fresh build.
+
+* `55689e26c` replaces the failed reduction at [RamseyFocusedRows](lean/MathProofs/Erdos151/RamseyFocusedRows.lean) 31:71 and the analogous one in [RamseyTightRows](lean/MathProofs/Erdos151/RamseyTightRows.lean). Both theorems keep their statements. The new Boolean check visits offsets from the cut minimum, with `checkIntervals_sound` supplying membership. Each route has thirteen entries.
+* `17c9b1a6e` addresses all four cut jobs below. [mem_screened](lean/MathProofs/Erdos151/RamseyCutSearch.lean) requires every proposed mask and size to occur in the independent-set list. Any completion survives these tests. [coversCuts_of_screen](lean/MathProofs/Erdos151/RamseyCutCatalogue.lean) compares surviving tuples with the row projection of the ordered records and checks the numberings separately. This removes repeated scans of the record list.
+* `05b67d373` addresses both packed jobs below and the similar Fifteen and Nineteen families. [RamseyPackedCuts](lean/MathProofs/Erdos151/RamseyPackedCuts.lean) keeps the old single-list proof as `Verified.cons`. The new `verify_chunk` restricts just the first choice and permits a separate set of rejection witnesses per interval. `NumberedBetween.join` and `Verified.consChunks` require coverage of the whole range. Concatenation reproduces every original code list in order. All eight changed generated modules use `Elab.async false` to avoid concurrent declaration checks within a process.
+
+The table reports **external counts**, with one candidate per tuple after budget and pair tests. Each peak is the maximum in one new interval. The first six rows are the reported exit-137 modules. The last two received the same packed implementation. **No exit-137 recovery or memory measurement is claimed.**
+
+| Module | Inputs | Intervals | Candidates | Peak candidates | Numberings | Peak numberings | Witnesses |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| RamseyCutTo51From15 | 7 | 7 | 160 | 64 | 72 | 36 | 8 |
+| RamseyCutTo52From14 | 2 | 2 | 7,525 | 6,625 | 140 | 80 | 20 |
+| RamseyCutTo52From15 | 7 | 7 | 1,448 | 564 | 626 | 301 | 33 |
+| RamseyCutTo52From16 | 5 | 5 | 337 | 236 | 333 | 236 | 2 |
+| RamseyPackFourteen | 21 | 84 | 8,223 | 303 | 6,273 | 96 | 196 |
+| RamseyPackTwenty | 126 | 449 | 377,338 | 20,582 | 18,984 | 117 | 3,304 |
+| RamseyPackFifteen | 10 | 55 | 7,462 | 658 | 4,433 | 104 | 354 |
+| RamseyPackNineteen | 203 | 441 | 126,652 | 5,252 | 21,127 | 131 | 2,240 |
+
+The largest single list of codes in Fourteen shrank from 1,950 to 96 and in Twenty from 4,648 to 117. The largest search in Twenty formerly had 206,486 candidates. A single first mask can exceed the generator's target of 2,048 rejections or 96 numberings. In particular 20,582 candidates still share a first mask. Splitting also repeats some setup work. Measure peak memory and runtime on bakkie.
+
+### Smaller long-row test
+
+`740103cbf` and `08bf7ff56` give [RamseyBlankBalance](lean/MathProofs/Erdos151/RamseyBlankBalance.lean), [RamseyEightSides](lean/MathProofs/Erdos151/RamseyEightSides.lean) and [RamseySparseEight](lean/MathProofs/Erdos151/RamseySparseEight.lean). At eight blanks the exact allowance in §180 is at most six. At 39 incidences §§165–166 now require H ≥ 40 on a support of weight thirteen. The common-neighbor bound gives at most four positive vertices on each side of a maximum-weight neighborhood split. Sections 55–56 require at least nine positive vertices.
+
+The new `long40_of_eight` needs no fixed edge count. `SparseAfterEight.reduce` recovers `DeepSparse` and `bound_from_sparse_eight` gives the conditional bound from 63. The new restriction excludes 19 combinations of edge count and count triple. These counts include only the scalar restrictions used by `deep_tests.py`, with no assertion that a surviving triple can be realized.
+
+| Edges | Prior count | Removed at (8,p,39) | Remaining |
+| ---: | ---: | ---: | ---: |
+| 126 | 603 | 5 | 598 |
+| 127 | 509 | 5 | 504 |
+| 128 | 379 | 5 | 374 |
+| 129 | 236 | 4 | 232 |
+| 130 | 109 | 0 | 109 |
+
+The [four open tests](lean/docs/erdos151-h13.md#a-smaller-long-row-test) are `OrientedShortFrom 126`, `MarkSums.SparseAfterEight`, `MarkSums.EndpointTest 131 MarkSums.pairLoad131` and `MarkSums.EndpointTest 132 MarkSums.deep132`. The last two have 31 and three candidates in unverified source, 28 and three after the additional external exclusions. The separate formalization via R(3,10) ≤ 41 is still open.
+
+### Independent replays and source inspection
+
+All **33** invocations passed on xanthe with Python 3.14.4 and assertions enabled. These include all 28 checks from tranche 46. The 28 stdout digests matched the [twenty earlier entries](#finite-checks-and-source-inspection), [four tranche 45 entries](#independent-checks) and [four tranche 46 entries](#python-runs-and-source-inspection). Both `cut_families.py` and `packed_cuts.py` also reproduced their generated Lean files byte for byte.
+
+The new interval replay exposed a gap in the older Python replay. It removed the current mask before forming the next pool, even if compatible with itself. This skipped 84,560 pair-compatible candidates in Twenty alone. `3c58ee12f` retains that mask when compatible and adds a four-cycle requiring two identical rows. The full independent searches after this repair still recover exactly 2,987 numberings in 83 searches and 53,499 packed numberings in 428 searches. Their stdout digests are unchanged.
+
+Using the corrected search, `replay26.py` reproduced the [order-26 results](#finite-calculations-at-the-73-edge-minimum). Of 444 searches, 420 were empty. The other 24 gave 778 numberings covering all 62 targets. The SHA-256 of stdout was `1505a9db71b76232b7cd9effbe5b86db9b25c4057ec0ae0a2d2097f717051532`.
+
+The two [new checks](preprints/erdos151-h13/checks/README.md#screened-cuts-and-eight-blanks) ran with `python3 -IB`. The first compared all 1,050 screened intervals against the full subset test. The second checked 729 ordered disjoint pairs of labels and 52 weight patterns. None of 3,827 bipartite graphs at or above the required weight passed the common-neighbor bounds.
+
+| Program | SHA-256 of stdout |
+| --- | --- |
+| `cut_screens.py` | `3e2904a05c4424b7d89e3f6eba7ce7de593e4fbb40b5f63bbc2dbbaf54b0c527` |
+| `sparse_eight.py` | `06c48f13eafe673f20789916f47a0d27387e5bbc029c0ea1e9a2ea19808391c0` |
+
+At `3169f19a9`, the 18 changed Lean files and their transitive imports covered 1,827 family modules. All 1,870 modules passed the local import, cycle and token scans for `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by` and `extern`. All changed Lean files passed delimiter checks. All eight changed Python files parsed. These are source checks only.
+
+### Pending coordinator verification for tranche 47
+
+On bakkie use a fresh build in `lean/` with pinned Lean 4.35.0 and Mathlib `56a00585`. Start the affected targets one at a time with limited parallelism and preserve logs including peak memory and elapsed time. Use the already checked dependencies from that same fresh build for the subsequent steps.
+
+```sh
+set -e
+export LEAN_NUM_THREADS=1
+for mod in RamseyFocusedRows RamseyTightRows RamseyCutTo51From15 RamseyCutTo52From14 RamseyCutTo52From15 RamseyCutTo52From16 RamseyPackFourteen RamseyPackFifteen RamseyPackTwenty RamseyPackNineteen
+do
+  lake build "MathProofs.Erdos151.$mod"
+done
+lake build MathProofs.Erdos151.Main MathProofs.Erdos151.RamseyActive64
+lake build MathProofs.Erdos151.RamseySparseEight
+lake build MathProofs.Erdos151.RamseyTwoCenters
+```
+
+1. The first two main targets reach 330 family modules. SparseEight includes PairLoad and brings the combined count to 1,859, covering all 18 changed files. TwoCenters brings it to 1,862 and retains the [tranche 46 queue](#pending-coordinator-verification-for-tranche-46).
+2. Audit `checkIntervals_sound`, `ordinary_of_bounds`, `split_root`, `mem_screened`, `coversCuts_of_screen`, `verify_chunk`, `NumberedBetween.join`, `Verified.consChunks`, the generated decisions and the resulting branches. Include `balanced_cost`, `balanced_ledger`, `eight_charge`, `Heavy.small_side`, `eight_sides`, `LowPairs.extra_support`, `nine_positive`, `long40_of_eight`, `SparseAfterEight.reduce` and `Erdos151.bound_from_sparse_eight`.
+3. Review all diagnostics, repeat the source scan, replay with `leanchecker -v` and use `Lean.collectAxioms` on every declaration. Record `#print axioms` for key theorems. Only `propext`, `Classical.choice` and `Quot.sound` are acceptable.
+
+### Manuscript and PDFs
+
+`f722058f4` adds §§214–219. The manuscript now has 108 page blocks, consecutive §§1–219, 30 tables with consistent column counts and seven references. The supplement has balanced delimiters and environments, with 25 references resolving among eleven labels. Both updated renders, page fit and glyph checks await the coordinator.
+
+| Coordinator PDF through §213 | Commit | Pages | SHA-256 |
+| --- | --- | ---: | --- |
+| `active-transfers.pdf` | `706fba074839` | 40 | `2568582093e5bc8ec21fbeb3123c5ae033b06dac8884ea02e3f39eb21de59fef` |
+| `paper.pdf` | `88faea48e5e6` | 105 | `457bb62d9ed6ae3659bbfd797a6d04a600e69d1a67dbbd4f3d7de8b50d3b2c9b` |
+
+Earlier entries below describe their original checkpoints.
 
 ## Tranche 46 (2026-12-26)
 
