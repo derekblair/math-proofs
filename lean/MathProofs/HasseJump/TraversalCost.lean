@@ -1,6 +1,6 @@
 import MathProofs.HasseJump.StackSize
 
-/-! # Binary weighted recovery from a coded order and a promised width bound
+/-! # Binary weighted recovery from a coded order and a successful guess
 
 The environment holds the original cover matrix and tagged weights. No
 schedule, elimination forest or padding number is supplied with the input.
@@ -60,9 +60,31 @@ theorem pts_drive {N T U : α → ℕ} {G : α → Graph} {W : α → Matrix}
   rw [fold_ticks,List.length_take,List.length_range,min_eq_left hi]
   exact prefix_size (W a) (shape a) fit hf hi
 
-/-- Only the order, unary upper bound and binary weights are encoded. -/
-abbrev Input := {q : Poset × ℕ × Matrix // TreewidthLE (Covers q.1.code.rel) q.2.1}
+/-- Only the order, unary guess and binary weights are encoded. Any true
+upper bound passes, but an earlier success is equally useful. -/
+abbrev Input := {q : Poset × ℕ × Matrix //
+  accepts (List.finRange q.1.code.N) (Covers q.1.code.rel) q.2.1 = true}
 instance : Code Input := Code.via Subtype.val Subtype.val_injective
+
+def fromWidth (p : Poset) (t : ℕ) (r : Matrix) (hw : TreewidthLE (Covers p.code.rel) t) : Input :=
+  ⟨(p,t,r),accepts_of_width (List.finRange p.code.N) _ (by simp) (List.nodup_finRange _) hw⟩
+
+theorem accepted_fits (x : Input) :
+    let p := x.val.1.code
+    let t := x.val.2.1
+    ∃ f ≤ p.N, (plan (List.range p.N) (coverRows p) t).Fits (5*(t+1)+1) f := by
+  let p := x.val.1.code
+  let i : Fin p.N ↪ ℕ := ⟨Fin.val,Fin.val_injective⟩
+  let l := List.finRange p.N
+  have hi : l.map i = List.range p.N := by apply List.ext_getElem <;> simp [l,i]
+  have all : ∀ v, v ∈ l := by simp [l]
+  have nd := List.nodup_finRange p.N
+  have : IsStrictOrder _ p.rel := x.val.1.isPoset
+  obtain ⟨⟨f,hf,fit⟩,_⟩ := terminalSchedule_checked l all nd p.rel x.property
+  refine ⟨f,by simpa [l] using hf,?_⟩
+  change (plan (List.range p.N) (coverRows p) x.val.2.1).Fits _ f
+  rw [← hi,plan_eq i l all nd _ p.rel (entry_coverRows p),fits_map]
+  exact fit
 
 def solve (x : Input) :=
   let p := x.val.1.code
@@ -71,12 +93,15 @@ def solve (x : Input) :=
 
 theorem solve_eq (x : Input) :
     solve x = Transfer.run x.val.1.code x.val.2.1 x.val.2.2 := by
-  obtain ⟨⟨f,_,fit⟩,_⟩ := optimize_correct x.val.1 x.val.2.1 x.val.2.2 x.property
-  rw [← recoverList_eq _ _ _ x.property]
-  unfold solve recoverList
-  dsimp only
-  simp only [drive_eq (tagged x.val.1.code.N x.val.2.2) (shape_cover x.val.1.code) fit,
-    List.length_range,encodeStacks]
+  obtain ⟨f,hf,fit⟩ := accepted_fits x
+  let p := x.val.1.code
+  let w := tagged p.N x.val.2.2
+  have e := execute (List.range p.N) (coverRows p) x.val.2.1 w fit (by simpa using hf)
+  rw [List.length_range] at e
+  change output p ((drive p.N (coverRows p) x.val.2.1 w).2.getD 0 ([],[])).2 = _
+  rw [drive_eq w (shape_cover p) fit,e.1]
+  simp only [encodeStacks,answer,routed_eq,Transfer.run,List.getD,List.getElem?_cons_zero,
+    Option.getD,p,w]
 
 theorem solve_correct (x : Input) :
     let p := x.val.1.code
@@ -84,7 +109,7 @@ theorem solve_correct (x : Input) :
       ∀ z ∈ exts p.rel Finset.univ, bumpWeight p.rel (scores p.N x.val.2.2) z ≤
         bumpWeight p.rel (scores p.N x.val.2.2) v := by
   rw [solve_eq]
-  exact Transfer.run_correct x.val.1 x.val.2.1 x.val.2.2 x.property
+  exact Transfer.run_checked x.val.1 x.val.2.1 x.val.2.2 x.property
 
 def universeIndex (t : ℕ) := 5*(t+1)+1+1
 
@@ -99,8 +124,7 @@ theorem pts_solve_padded : PTS M fun y : WithSpace => solve y.val.1 := by
   have w := (n.pair x.snd'.snd').comp pts_tagged
   have d := pts_drive n (p.comp pts_coverRows) x.snd'.fst' w v.snd'
     (fun y => y.property) (fun y => shape_cover y.val.1.val.1.code)
-    (fun y => (optimize_correct y.val.1.val.1 y.val.1.val.2.1
-      y.val.1.val.2.2 y.val.1.property).1)
+    (fun y => accepted_fits y.val.1)
   exact pts_output p (PTS.getD' d.snd' (PTS.const 0) ([],[])).snd'
 
 /-- Includes the cost of computing the padding by repeated multiplication. -/

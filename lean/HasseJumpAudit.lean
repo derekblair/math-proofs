@@ -754,6 +754,12 @@ example (x : Input) :
         bumpWeight p.rel (Binary.scores p.N x.val.2.2) v :=
   solve_correct x
 
+#print axioms Frontier.buildWith_checked
+#print axioms Frontier.accepts_of_width
+#print axioms guess_spec
+#print axioms automatic_fits
+#print axioms automatic_correct
+#print axioms selected_time
 #print axioms visit_spec
 #print axioms tick_spec
 #print axioms prefix_size
@@ -772,6 +778,12 @@ example (x : Input) :
   let p : PosetCode := ⟨3, fun i j => decide (i.val = 0 ∧ j.val ≠ 0)⟩
   let w : Binary.Matrix := [[[],[true],[false,true]]]
   let g := coverRows p
+  let complete := fun x y : Fin 7 => x ≠ y
+  let ok := Frontier.accepts (List.finRange 7) complete
+  unless !ok 0 && ok 1 && seek ok 7 0 == 1 do
+    throw (IO.userError "failed and successful guesses on a clique")
+  unless guess p == 0 && guess ⟨0,fun _ _ => false⟩ == 0 do
+    throw (IO.userError "small regions should accept the first guess")
   let out := drive 3 g 1 (Binary.tagged 3 w)
   unless out.1.isEmpty && out.2.length == 1 &&
       Frontier.Transfer.output p (out.2.getD 0 ([],[])).2 == [0,2,1] do
@@ -950,5 +962,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 129 || decls == 0 then throwError "Expected 129 project modules, found {mods}"
+  if mods != 130 || decls == 0 then throwError "Expected 130 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
