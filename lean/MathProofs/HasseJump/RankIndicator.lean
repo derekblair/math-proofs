@@ -77,8 +77,8 @@ theorem indicator (d : V → ℕ) (inc : ∀ x y, E x y → d x < d y) (S : Arcs
     by_cases l : LabelOk E S (rank w)
     · rw [ite_eq_left (show Real E S (rank w) from ⟨sub,h.2.1,h.2.2.1,l⟩),
         ite_eq_left ((respects_iff sub _).mpr l),mul_one]
-    · rw [ite_eq_right (show ¬ Real E S (rank w) from fun t => l t.2.2.2),
-        ite_eq_right (mt (respects_iff sub _).mp l),mul_zero,mul_zero,zero_mul]
+    · simp only [ite_eq_right (show ¬ Real E S (rank w) from fun t => l t.2.2.2),
+        ite_eq_right (mt (respects_iff sub (rank w)).mp l),mul_zero,zero_mul]
   · rw [ite_eq_right h,integral]
     apply sum_eq_zero
     intro w _
