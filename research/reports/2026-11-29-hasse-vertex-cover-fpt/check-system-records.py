@@ -47,6 +47,31 @@ def word_dots():
     return count
 
 
+def shifted_sums():
+    """Read the addressed block in bits and compare with direct integer access."""
+    count = 0
+    for M, r, W in product(range(1, 5), range(5), [1, 2, 7, 12]):
+        order = offsets(M, r)
+        values = {a: [(-1)**(k+i)*(i+1+k) for k in range(M)] for i, a in enumerate(order)}
+        words = [x for a in order for x in values[a]] + [-1, 23]
+        bank = [(x >> b) & 1 for x in words for b in range(W)]
+        weights = [(k+1)*entry(2, 3, k, r) for k in range(M)]
+        for a in order:
+            rank = sum(d*(M+1)**j for j, d in enumerate(a))
+            skipped = sum(sum(i // (M+1)**j % (M+1) for j in range(r)) <= M
+                          for i in range(rank))
+            length = skipped*M*W
+            front, rest = bank[:length], bank[length:]
+            total = 0
+            for k in reversed(range(M)):
+                x = sum(rest[k*W+b] << b for b in range(W))
+                total = (total + weights[k]*x) % 2**W
+            assert total == sum(w*x for w, x in zip(weights, values[a])) % 2**W
+            assert front+rest == bank and skipped == order.index(a)
+            count += 1
+    return count
+
+
 def check_system(h, M, r, t, v):
     # Permit shorter station lists as additional algebraic checks.
     D = [[entry(h, t, k, j) for j in range(r+1)] for k in range(M)]
@@ -132,5 +157,6 @@ if __name__ == "__main__":
     counts = [check_system(h, M, r, t, v) for h, M, r in cases
               for t, v in product([2, 5], [1, 2, 3])]
     counts.append(check_system(1, 4, 2, 2, 1))
-    print("36 offset domains,", word_dots(), "word sums,", len(counts), "systems,",
+    print("36 offset domains,", word_dots(), "word sums,", shifted_sums(), "shifted sums,",
+          len(counts), "systems,",
           sum(counts), "Cramer cells,", cost_bounds(), "cost pairs")
