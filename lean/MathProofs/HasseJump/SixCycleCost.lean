@@ -95,7 +95,7 @@ theorem answer_size : PolyIn (fun x : Instance => csize (x.raw,jumpValue x.reduc
   have hj : PolyIn (fun x : Instance => csize (jumpValue x.reduce)) Instance.n := by
     refine ⟨5,2,fun x => ?_⟩
     have h := output_size x
-    rw [csize_nat]
+    change jumpValue x.reduce + 1 ≤ 5 * (x.n + 1)^2
     unfold jumpValue jumpNumber
     have : x.reduce.val.code.N + 1 ≤ 5 * (x.n + 1)^2 := by nlinarith
     omega

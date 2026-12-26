@@ -55,7 +55,7 @@ theorem read_kept (w : List (Vertex x.graph)) :
   have lo : (x.numbering (.inl v,false)).val = 2*v.val := rfl
   have hi : (x.numbering (.inl v,true)).val = 2*v.val+1 := rfl
   rw [mem_kept,← idx (.inl v,false),← idx (.inl v,true),lo,hi]
-  simp [deletionSet,deletions,v.isLt]
+  simp [deletionSet,deletions]
 
 /-- Correctness for any optimal order returned by the target solver. -/
 theorem recover {l : List (Fin x.target.N)} (hl : l ∈ minJumpExts (R := x.target.rel) univ) :

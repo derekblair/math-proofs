@@ -112,7 +112,6 @@ private theorem split_choices (owner : W → V × Bool) (fresh : q ∉ A) (z : �
         ⟨mem_filter.mpr ⟨mem_univ _,e⟩,drop_leaf h hw e⟩,insert_erase hw⟩
     · intro p hp
       obtain ⟨hw,hL⟩ := mem_product.mp hp
-      change z ^ p.2.card * z = z ^ (insert p.1 p.2).card
       rw [card_insert_of_notMem (absent hw hL),pow_succ]
   rw [← sum_filter_add_sum_filter_not _ hit,skip,← used_sum,sum_product]
   change (∑ _w ∈ D, ∑ B ∈ choices owner A, z ^ B.card * z) +

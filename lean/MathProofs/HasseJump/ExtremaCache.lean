@@ -39,8 +39,8 @@ theorem row_bound (X : Finset (Pin K)) (n : ℕ) (P : Measure K) :
 
 theorem read_record (X : Finset (Pin K)) (n : ℕ) (P : Measure K) (k : Test K) :
     read (record X n P) k = ∑ r ∈ keys X n, P (test r) * k r.1 r.2 := by
-  rw [read,record,List.map_map,← List.sum_toFinset _ (nodup_toList (keys X n)),
-    toList_toFinset]
+  simp only [read,record,List.map_map,Function.comp_def]
+  rw [← List.sum_toFinset _ (nodup_toList (keys X n)),toList_toFinset]
 
 variable [Nonempty V] [Fintype V] [DecidableEq V]
 

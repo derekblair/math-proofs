@@ -28,14 +28,14 @@ theorem store_length (n : ℕ) (H : Finset ℤ) (T : SumTable) :
 theorem read_store (n : ℕ) (H : Finset ℤ) (T : SumTable) (k : Test) :
     read (store n H T) k =
       ∑ r ∈ keys n H, T (point r) * k r.1 r.2 := by
-  rw [read,store,List.map_map,← List.sum_toFinset _ (nodup_toList (keys n H)),
-    toList_toFinset]
+  simp only [read,store,List.map_map,Function.comp_def]
+  rw [← List.sum_toFinset _ (nodup_toList (keys n H)),toList_toFinset]
 
 variable {V : Type} [Fintype V] (w : Weight V) (H : Finset ℤ)
 
 def Spans : Prop := ∀ T : Arcs V, OutOk T → score w T ∈ H
 
-def sizes (n : ℕ) := (range (n+1)).image (fun x => (x : ℤ))
+def sizes (n : ℕ) := (range (n+1)).image (fun x : ℕ => (x : ℤ))
 
 theorem sizes_bound (n : ℕ) : (sizes n).card ≤ n+1 :=
   card_image_le.trans (le_of_eq (card_range _))
@@ -54,7 +54,7 @@ theorem sizes_span : Spans (fun _ : V × V => 1) (sizes (Fintype.card V)) := by
 /-- With binary weights this window can be exponentially wide. -/
 def window : Finset ℤ :=
   let M := ∑ e : V × V, |w e|
-  (range (2*M.toNat+1)).image fun a => (a : ℤ) - M
+  (range (2*M.toNat+1)).image fun a : ℕ => (a : ℤ) - M
 
 theorem window_span : Spans w (window w) := by
   intro T _
@@ -64,8 +64,11 @@ theorem window_span : Spans w (window w) := by
     exact (abs_sum_le_sum_abs _ _).trans
       (sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ => abs_nonneg _))
   obtain ⟨lo,hi⟩ := abs_le.mp h
-  change score w T ∈ (range (2*M.toNat+1)).image fun a => (a : ℤ) - M
-  exact mem_image.mpr ⟨(score w T + M).toNat,mem_range.mpr (by omega),by omega⟩
+  change score w T ∈ (range (2*M.toNat+1)).image fun a : ℕ => (a : ℤ) - M
+  refine mem_image.mpr ⟨(score w T + M).toNat,mem_range.mpr ?_,?_⟩
+  · omega
+  · change ((score w T + M).toNat : ℤ) - M = score w T
+    omega
 
 variable [DecidableEq V] (p : Rule V) {b : List V}
 

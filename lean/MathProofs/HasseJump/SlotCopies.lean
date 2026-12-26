@@ -34,7 +34,12 @@ theorem card_leafCopies (A B : Finset (V × Bool)) (a b : ℕ) :
     simp
   unfold LeafCopies
   rw [Fintype.card_sigma]
-  simp only [Fintype.card_fin,copiesAt,sum_add_distrib,one]
+  calc
+    _ = ∑ q, copiesAt A B a b q :=
+      sum_congr rfl fun q _ => Fintype.card_fin (copiesAt A B a b q)
+    _ = _ := by
+      unfold copiesAt
+      rw [sum_add_distrib,one A a,one B b]
 
 theorem card_leafCopies_le {A B : Finset (V × Bool)} (dis : Disjoint A B)
     {a b : ℕ} (ha : a ≤ A.card) (hb : b ≤ B.card) :

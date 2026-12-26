@@ -68,6 +68,7 @@ theorem product_time {α β : Type} [Code α] [Code β] {M : CostModel}
   obtain ⟨time,run,C,E,bound⟩ := h
   refine ⟨time,C,E,run,fun x => (bound x).trans
     (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ?_ _))⟩
+  change U x + D x + 1 ≤ (U x + 1) * (D x + 1)
   rw [Nat.add_mul,Nat.one_mul,Nat.mul_add,Nat.mul_one]
   omega
 
@@ -138,10 +139,7 @@ theorem scores_units (n : ℕ) : scores n (units n) = fun _ => 1 := by
   funext e
   obtain ⟨i,j⟩ := e
   change value (((units n).getD i.val []).getD j.val []) = 1
-  have cell {A : Type} (z d : A) (k : Fin n) :
-      ((List.range n).map fun _ => z).getD k.val d = z := by
-    rw [getD_of_lt _ (by simp),List.getElem_map]
-  simp [units,cell,value]
+  simp [units,value]
 
 theorem units_bumps (p : Poset) {v : List (Fin p.code.N)}
     (hv : v ∈ exts p.code.rel univ) :

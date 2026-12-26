@@ -116,18 +116,28 @@ theorem pts_plus (p : PTS M K) (u : PTS M X) (v : PTS M Y) :
 theorem pts_minusOne (p : PTS M K) : PTS M fun i => minusOne (K i) :=
   PTS.map₂ (F := fun _ _ => true) (PTS.range' p) (PTS.const true)
 
+private theorem pts_digit : PTS M fun q : (ℕ × Word) × Word × Bool =>
+    digit q.1.1 q.1.2 q.2.1 q.2.2 := by
+  have dbl : PTS M fun q : (ℕ × Word) × Word × Bool => false :: q.2.1 :=
+    PTS.cons' (PTS.const false) PTS.snd.fst'
+  have bit : PTS M fun q : (ℕ × Word) × Word × Bool => bif q.2.2 then q.1.2 else [] :=
+    PTS.cond' PTS.snd.snd' PTS.fst.snd' (PTS.const ([] : Word))
+  unfold digit
+  exact pts_plus PTS.fst.fst' dbl bit
+
+private theorem digit_size (k : ℕ) (x ds : Word) :
+    csize (ds.foldl (digit k x) []) ≤ 3*k+1 :=
+  (csize_bools (ds.foldl (digit k x) [])).trans
+    (Nat.succ_le_succ (Nat.mul_le_mul_left 3 (digit_bound k x ds)))
+
+set_option maxHeartbeats 800000 in
 theorem pts_times (p : PTS M K) (u : PTS M X) (v : PTS M Y) :
     PTS M fun i => times (K i) (X i) (Y i) := by
-  have step : PTS M fun q : (ℕ × Word) × Word × Bool =>
-      digit q.1.1 q.1.2 q.2.1 q.2.2 :=
-    pts_plus PTS.fst.fst' (PTS.cons' (PTS.const false) PTS.snd.fst')
-      (PTS.cond' PTS.snd.snd' PTS.fst.snd' (PTS.const []))
-  have pk : PolyIn K csize := p.2.mono fun _ => by simp
-  refine pts_foldl_gen step (p.pair u) (PTS.const []) (Frontier.pts_reverse v)
-    (((PolyIn.const 3).mul pk).add (PolyIn.const 1)) ?_
-  intro i j _
-  exact (csize_bools _).trans (Nat.succ_le_succ
-    (Nat.mul_le_mul_left 3 (digit_bound (K i) (X i) ((Y i).reverse.take j))))
+  have pk : PolyIn K csize := p.2.mono fun i => Nat.le_succ (K i)
+  unfold times
+  exact pts_foldl_gen pts_digit (p.pair u) (PTS.const ([] : Word)) (Frontier.pts_reverse v)
+    (((PolyIn.const 3).mul pk).add (PolyIn.const 1))
+    (fun i j _ => digit_size (K i) (X i) ((Y i).reverse.take j))
 
 end Cost
 end HasseJump.CountWord

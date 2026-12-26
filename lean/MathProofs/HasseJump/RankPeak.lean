@@ -48,8 +48,8 @@ theorem prune_length (T : Table) (M : SumTable) : (prune T M).length ≤ T.lengt
 
 theorem read_prune (T : Table) (M : SumTable) (k : Test) :
     read (prune T M) k = ∑ r ∈ targets T, M (point r) * k r.1 r.2 := by
-  rw [read,prune,List.map_map,← List.sum_toFinset _ (nodup_toList (targets T)),
-    toList_toFinset]
+  simp only [read,prune,List.map_map,Function.comp_def]
+  rw [← List.sum_toFinset _ (nodup_toList (targets T)),toList_toFinset]
 
 omit [DecidableEq V] in
 /-- Any nonzero test on a stored row certifies that its point test
