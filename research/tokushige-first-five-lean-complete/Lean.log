@@ -1,0 +1,428 @@
+Checking Core
+'TokushigeFiveBlocks.transform_balanced' depends on axioms: [propext]
+'TokushigeFiveBlocks.seeds_valid' depends on axioms: [propext]
+'TokushigeFiveBlocks.checkTape_sound' depends on axioms: [propext, Quot.sound]
+'TokushigeFiveBlocks.anchored_support_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.pilot_no_extension' depends on axioms: [propext, Quot.sound]
+'TokushigeFiveBlocks.translated_support_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.cover_pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.cover_force' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.cover_fork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.forceRead_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.packRead_sound' depends on axioms: [propext, Quot.sound]
+'TokushigeFiveBlocks.dpllCheck_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.covered_translated_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.geometric_support_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking ResidModel
+'TokushigeFiveResidual.literal_eq_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveResidual.fiber_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveResidual.count_partition' depends on axioms: [propext, Quot.sound]
+'TokushigeFiveResidual.grouped_count_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveResidual.sumMeasure_perm' depends on axioms: [propext, Quot.sound]
+'TokushigeFiveResidual.sumMeasure_words' depends on axioms: [propext, Quot.sound]
+'TokushigeFiveResidual.wordScores_uniform' depends on axioms: [propext]
+'TokushigeFiveResidual.rowWordCount_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveResidual.rowPacked_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveResidual.pack_actual_unpacked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveResidual.residual_exists_of_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveResidual.residual_exists_of_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Resid0
+'TokushigeFiveResidual.checked0' does not depend on any axioms
+Checking Resid1
+'TokushigeFiveResidual.checked1' does not depend on any axioms
+Checking Resid2
+'TokushigeFiveResidual.checked2' does not depend on any axioms
+Checking Resid3
+'TokushigeFiveResidual.checked3' does not depend on any axioms
+Checking Resid4
+'TokushigeFiveResidual.checked4' does not depend on any axioms
+Checking Resid5
+'TokushigeFiveResidual.checked5' does not depend on any axioms
+Checking Residual
+'TokushigeFiveResidual.checked_all' depends on axioms: [propext, Quot.sound]
+'TokushigeFiveResidual.residual_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveResidual.bad_false_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Online
+'TokushigeFiveLift.reinsert_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveLift.center_add_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveLift.reinsert_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveLift.reinsert_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard00
+'TokushigeFiveBlocks.shard0_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard0_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard0_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard0_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard01
+'TokushigeFiveBlocks.shard1_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard1_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard1_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard1_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard02
+'TokushigeFiveBlocks.shard2_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard2_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard2_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard2_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard03
+'TokushigeFiveBlocks.shard3_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard3_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard3_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard3_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard04
+'TokushigeFiveBlocks.shard4_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard4_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard4_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard4_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard05
+'TokushigeFiveBlocks.shard5_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard5_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard5_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard5_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard06
+'TokushigeFiveBlocks.shard6_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard6_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard6_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard6_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard07
+'TokushigeFiveBlocks.shard7_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard7_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard7_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard7_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard08
+'TokushigeFiveBlocks.shard8_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard8_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard8_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard8_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard09
+'TokushigeFiveBlocks.shard9_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard9_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard9_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard9_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard10
+'TokushigeFiveBlocks.shard10_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard10_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard10_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard10_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard11
+'TokushigeFiveBlocks.shard11_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard11_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard11_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard11_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard12
+'TokushigeFiveBlocks.shard12_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard12_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard12_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard12_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard13
+'TokushigeFiveBlocks.shard13_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard13_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard13_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard13_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard14
+'TokushigeFiveBlocks.shard14_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard14_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard14_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard14_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard15
+'TokushigeFiveBlocks.shard15_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard15_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard15_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard15_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard16
+'TokushigeFiveBlocks.shard16_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard16_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard16_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard16_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard17
+'TokushigeFiveBlocks.shard17_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard17_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard17_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard17_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard18
+'TokushigeFiveBlocks.shard18_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard18_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard18_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard18_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard19
+'TokushigeFiveBlocks.shard19_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard19_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard19_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard19_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard20
+'TokushigeFiveBlocks.shard20_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard20_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard20_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard20_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard21
+'TokushigeFiveBlocks.shard21_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard21_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard21_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard21_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard22
+'TokushigeFiveBlocks.shard22_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard22_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard22_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard22_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard23
+'TokushigeFiveBlocks.shard23_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard23_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard23_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard23_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard24
+'TokushigeFiveBlocks.shard24_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard24_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard24_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard24_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard25
+'TokushigeFiveBlocks.shard25_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard25_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard25_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard25_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard26
+'TokushigeFiveBlocks.shard26_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard26_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard26_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard26_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard27
+'TokushigeFiveBlocks.shard27_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard27_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard27_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard27_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard28
+'TokushigeFiveBlocks.shard28_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard28_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard28_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard28_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard29
+'TokushigeFiveBlocks.shard29_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard29_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard29_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard29_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard30
+'TokushigeFiveBlocks.shard30_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard30_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard30_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard30_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard31
+'TokushigeFiveBlocks.shard31_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard31_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard31_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard31_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard32
+'TokushigeFiveBlocks.shard32_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard32_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard32_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard32_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard33
+'TokushigeFiveBlocks.shard33_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard33_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard33_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard33_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard34
+'TokushigeFiveBlocks.shard34_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard34_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard34_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard34_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard35
+'TokushigeFiveBlocks.shard35_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard35_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard35_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard35_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard36
+'TokushigeFiveBlocks.shard36_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard36_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard36_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard36_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard37
+'TokushigeFiveBlocks.shard37_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard37_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard37_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard37_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard38
+'TokushigeFiveBlocks.shard38_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard38_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard38_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard38_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard39
+'TokushigeFiveBlocks.shard39_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard39_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard39_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard39_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard40
+'TokushigeFiveBlocks.shard40_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard40_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard40_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard40_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard41
+'TokushigeFiveBlocks.shard41_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard41_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard41_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard41_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard42
+'TokushigeFiveBlocks.shard42_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard42_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard42_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard42_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard43
+'TokushigeFiveBlocks.shard43_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard43_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard43_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard43_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard44
+'TokushigeFiveBlocks.shard44_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard44_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard44_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard44_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard45
+'TokushigeFiveBlocks.shard45_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard45_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard45_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard45_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard46
+'TokushigeFiveBlocks.shard46_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard46_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard46_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard46_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard47
+'TokushigeFiveBlocks.shard47_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard47_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard47_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard47_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard48
+'TokushigeFiveBlocks.shard48_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard48_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard48_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard48_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard49
+'TokushigeFiveBlocks.shard49_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard49_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard49_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard49_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard50
+'TokushigeFiveBlocks.shard50_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard50_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard50_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard50_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard51
+'TokushigeFiveBlocks.shard51_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard51_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard51_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard51_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard52
+'TokushigeFiveBlocks.shard52_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard52_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard52_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard52_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard53
+'TokushigeFiveBlocks.shard53_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard53_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard53_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard53_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard54
+'TokushigeFiveBlocks.shard54_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard54_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard54_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard54_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard55
+'TokushigeFiveBlocks.shard55_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard55_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard55_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard55_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard56
+'TokushigeFiveBlocks.shard56_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard56_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard56_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard56_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard57
+'TokushigeFiveBlocks.shard57_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard57_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard57_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard57_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard58
+'TokushigeFiveBlocks.shard58_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard58_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard58_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard58_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard59
+'TokushigeFiveBlocks.shard59_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard59_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard59_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard59_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard60
+'TokushigeFiveBlocks.shard60_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard60_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard60_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard60_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard61
+'TokushigeFiveBlocks.shard61_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard61_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard61_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard61_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard62
+'TokushigeFiveBlocks.shard62_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard62_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard62_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard62_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard63
+'TokushigeFiveBlocks.shard63_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard63_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard63_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard63_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard64
+'TokushigeFiveBlocks.shard64_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard64_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard64_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard64_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard65
+'TokushigeFiveBlocks.shard65_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard65_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard65_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard65_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard66
+'TokushigeFiveBlocks.shard66_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard66_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard66_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard66_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard67
+'TokushigeFiveBlocks.shard67_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard67_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard67_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard67_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard68
+'TokushigeFiveBlocks.shard68_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard68_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard68_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard68_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard69
+'TokushigeFiveBlocks.shard69_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard69_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard69_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard69_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard70
+'TokushigeFiveBlocks.shard70_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard70_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard70_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard70_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard71
+'TokushigeFiveBlocks.shard71_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard71_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard71_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard71_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard72
+'TokushigeFiveBlocks.shard72_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard72_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard72_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard72_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shard73
+'TokushigeFiveBlocks.shard73_checked' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard73_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.shard73_aligned' depends on axioms: [propext]
+'TokushigeFiveBlocks.shard73_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Front
+'TokushigeFiveBlocks.front_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.complete_root_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Final
+'TokushigeFiveBlocks.normalized_block_or_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.normalized_deletion_induction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.normalized_markable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.absolute_markable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.first_five_calibrated' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+'TokushigeTwoTail.four_rigidity' depends on axioms: [propext, Quot.sound]
+'TokushigeTwoTail.rigid_blocks_no_offline_lift' depends on axioms: [propext, Quot.sound]

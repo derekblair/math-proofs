@@ -1,0 +1,5 @@
+atlas 42382 translated 1144314 keys 53622
+shape 0 anchors 42382 nonnegative 124788 hit-keys 119762 join 16064452 pass-AB 16064452 pairs 11958637 shifts 78171406
+shape 1 anchors 42382 nonnegative 124788 hit-keys 119762 join 16064452 pass-AB 16064452 pairs 11961905 shifts 75297880
+shape 2 anchors 42382 nonnegative 124788 hit-keys 119762 join 16064452 pass-AB 16034080 pairs 11934243 shifts 75096099
+record-bytes 12 fnv64 7160496437790893357

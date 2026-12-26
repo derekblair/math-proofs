@@ -1,0 +1,2 @@
+'TokushigeTwoTail.legal' depends on axioms: [propext]
+'TokushigeTwoTail.three_move_online_barrier' depends on axioms: [propext]

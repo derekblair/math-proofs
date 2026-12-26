@@ -1,0 +1,7 @@
+Lean 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release.
+Official bin/lean --stdin verified the source, exit 0.
+'TokushigeCutoff.cutoff64' depends on axioms: [propext, Quot.sound]
+'TokushigeCutoff.restore_balanced' depends on axioms: [propext, Quot.sound]
+'TokushigeCutoff.restore_block' depends on axioms: [propext, Quot.sound]
+'TokushigeCutoff.large_fiber' depends on axioms: [propext, Quot.sound]
+'TokushigeCutoff.restore_all_rows' depends on axioms: [propext, Quot.sound]

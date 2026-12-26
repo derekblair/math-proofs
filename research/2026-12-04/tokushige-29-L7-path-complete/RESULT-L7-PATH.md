@@ -1,0 +1,7 @@
+# All ten seven-light P4-plus-isolate phase orbits excluded
+
+This closes only the ten signed path-plus-isolate shapes (1,620 labeled phases), not all seven-light or all length-29 profiles. The exact defect join and path-sign orbit proof are in tokushige-29-L7-path-defect-proof.md. The binary join deduplicates actual pairs of two real ten-column atlas buckets, retaining every viable orientation per signed phase. Its independent literal six-profile oracle matched the complete generator fixture byte for byte.
+
+The full terminal independently computes both actual bucket histograms, checks every present **and absent** phase/orientation mask and verifies each neutral-six witness by literal histograms over five rows on distinct real coordinates. All 25,953,993 distinct pairs in 65 strict ordered ranges have a verified neutral six. Exact per-phase counts and rotations agree with the join counters; no skipped range, cap, or candidate survivor. The terminal does not depend on any hidden ninth bucket or existence of a compatible full profile.
+
+Replay regenerates the binary atlas via the pinned length-10 classifier as in the star packet, compiles the generator and terminal with C++20, and runs every range in L7-PATH.roster with the correct survivor output path. audit-path.py checks the frozen logs and empty residuals. This result leaves the eight signed P3-plus-edge phase orbits for the separate test. The cutoff remains 85, and no end-to-end Lean claim is made.

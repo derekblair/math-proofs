@@ -1,0 +1,5 @@
+# Lean soundness of the compact support-checker
+
+`TokushigeFiveDPLLKernel.lean` proves the soundness of the compact decision-tree checker for an arbitrary valid finite tape, including forced exclusions, the additive omission bound from disjoint residual edges, and binary branching. `TokushigeFiveDPLLShard481.lean` checks one complete 481-token subtree against a local roster of 121 edge indices. `TokushigeFiveDPLLRootGlue.lean` connects an assumed successful root coverage proposition to arbitrary translated supports; it does not assert root coverage.
+
+To replay with Lean 4.34.1 and only the standard library, run `sh REPLAY.sh` from this directory; it assembles the neighboring support pilot, the checker, the concrete sample, and the conditional root bridge. Soundness and the representative shard were checked independently with only standard axioms. The 2,188-token attempt using the entire roster was not verified. Local index alignment and certification of all remaining shards and the complete root are still required. The arbitrary-dimension first-five theorem is not yet Lean-verified.
