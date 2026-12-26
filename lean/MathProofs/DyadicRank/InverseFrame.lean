@@ -92,7 +92,7 @@ theorem frame_code (K : Driver) (B q t m : ℕ) (C : Child m) :
   rw [frame_words,inversePlan]
   dsimp only [frameLine,descend,reduceBlock,joinBlock,complement,Line.pre,
     Line.link,Line.call,Line.product,Line.point]
-  simp only [copies,code,List.append_nil,List.append_assoc]
+  simp only [BufferStack.copies,code,List.append_nil,List.append_assoc]
 
 theorem frame_peak (K : Driver) (B q t m : ℕ) (C : Child m) :
     peak (framePlan K B q t m C) = peak (inversePlan (m+1)) := by
@@ -100,7 +100,7 @@ theorem frame_peak (K : Driver) (B q t m : ℕ) (C : Child m) :
   rw [frame_words,inversePlan]
   dsimp only [frameLine,descend,reduceBlock,joinBlock,complement,Line.pre,
     Line.link,Line.call,Line.product,Line.point]
-  simp only [copies,peak,Nat.max_zero,max_self]
+  simp only [BufferStack.copies,peak,Nat.max_zero,max_self]
   omega
 
 end DyadicRank.Shared.Ram.Pivot

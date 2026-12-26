@@ -89,10 +89,10 @@ theorem grid_fits (base x s : ℕ) (hs : 0 < s) (hx : s ≤ x) :
     have hu := (Cache.Slots.Deferred.Direct.tilesCover x s hs hx).1
     have hv := (Cache.Slots.Deferred.Direct.tilesCover s s hs le_rfl).1
     exact Nat.mul_pos (Nat.mul_pos hu hv) hv
-  have hp : peak (cropPlan s) ≤ peak (copies (cropPlan s) (triples x s)) := by
+  have hp : peak (cropPlan s) ≤ peak (BufferStack.copies (cropPlan s) (triples x s)) := by
     cases h : triples x s with
     | zero => omega
-    | succ k => exact le_max_left _ (peak (copies (cropPlan s) k))
+    | succ k => exact le_max_left _ (peak (BufferStack.copies (cropPlan s) k))
   dsimp only [projectionPlan,tileTop,slot]
   rw [peak,peak,add_mul (triples x s)]
   omega

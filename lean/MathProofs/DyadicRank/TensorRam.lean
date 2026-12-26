@@ -54,8 +54,8 @@ def node (B p t m : ℕ) (T : Bank) (K : Job (4^m)) : Job (4^(m+1)) :=
 
 theorem tensor_top (m z : ℕ) :
     z + peak (tensorPlan (m+1)) = slot (4^m) z (48+2) + peak (tensorPlan m) := by
-  have he : peak (copies (tensorPlan m) 48) = peak (tensorPlan m) :=
-    le_antisymm (peak_copies _ _) (le_max_left _ (peak (copies (tensorPlan m) 47)))
+  have he : peak (BufferStack.copies (tensorPlan m) 48) = peak (tensorPlan m) :=
+    le_antisymm (peak_copies _ _) (le_max_left _ (peak (BufferStack.copies (tensorPlan m) 47)))
   rw [tensorPlan,peak,he,slot,add_assoc]
 
 set_option maxHeartbeats 800000 in

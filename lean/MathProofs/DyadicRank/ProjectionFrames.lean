@@ -13,7 +13,7 @@ open TileGrid (count)
 the next pair of input mixes. A slot is a whole child square. -/
 def tensorPlan : ℕ → Plan
   | 0 => .frame 0 .empty
-  | j+1 => .frame (50*(4^j)^2) (copies (tensorPlan j) 48)
+  | j+1 => .frame (50*(4^j)^2) (BufferStack.copies (tensorPlan j) 48)
 
 def cropPlan (d : ℕ) : Plan :=
   let j := Nat.clog 4 d
@@ -28,7 +28,7 @@ def inversePlan : ℕ → Plan
     let child := inversePlan m
     let product := cropPlan (2^(m+1))
     .frame (31*(2^(m+1))^2)
-      (.seq (copies (.seq child (copies product 2)) 3) (.seq child (copies product 12)))
+      (.seq (BufferStack.copies (.seq child (BufferStack.copies product 2)) 3) (.seq child (BufferStack.copies product 12)))
 
 theorem tensor_peak (j : ℕ) : peak (tensorPlan j) ≤ 4*(4^j)^2 := by
   induction j with
@@ -78,7 +78,7 @@ theorem inverse_peak (m : ℕ) : peak (inversePlan m) ≤ 51*(2^m)^2 := by
       rw [pow_succ (2:ℕ) m,mul_pow,show (2:ℕ)^2 = 4 by decide]
       omega
     have hc := dyadic_crop_peak (m+1)
-    have hp := (peak_copies (.seq (inversePlan m) (copies (cropPlan (2^(m+1))) 2)) 3).trans
+    have hp := (peak_copies (.seq (inversePlan m) (BufferStack.copies (cropPlan (2^(m+1))) 2)) 3).trans
       (max_le h ((peak_copies (cropPlan (2^(m+1))) 2).trans hc))
     have hq := max_le h ((peak_copies (cropPlan (2^(m+1))) 12).trans hc)
     rw [inversePlan,peak,peak]
@@ -114,7 +114,7 @@ tile and two gather buffers. The two phases reuse the rest of the stack. -/
 def projectionPlan (x s : ℕ) : Plan :=
   let m := Nat.clog 2 s
   .frame (2*x*s + (2^m)^2 + triples x s*s^2 + 2*s^2)
-    (.seq (inversePlan m) (copies (cropPlan s) (triples x s)))
+    (.seq (inversePlan m) (BufferStack.copies (cropPlan s) (triples x s)))
 
 theorem tile_area {x s : ℕ} (hs : 0 < s) (hx : s ≤ x) :
     triples x s * s^2 ≤ 2*x*s := by
@@ -130,7 +130,7 @@ theorem projection_peak {x s : ℕ} (hx : s ≤ x) :
     peak (projectionPlan x s) ≤ 1 + 256*x*s := by
   by_cases hs : s = 0
   · subst s
-    simp [projectionPlan,triples,count,copies,peak,inversePlan]
+    simp [projectionPlan,triples,count,BufferStack.copies,peak,inversePlan]
   have hp := Nat.pos_of_ne_zero hs
   have ht := tile_area hp hx
   have hi := (inverse_peak (Nat.clog 2 s)).trans (Nat.mul_le_mul_left _

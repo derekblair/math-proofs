@@ -29,9 +29,9 @@ theorem inverse_pending (m : ℕ) : pending (inversePlan m) ≤ 4*m+4 := by
     have hc : pending c ≤ 2*(m+1)+2 := crop_pending (m := m+1) le_rfl
     have ha := pending_copies c 2
     have hb := pending_copies c 12
-    have hu := pending_copies (.seq (inversePlan m) (copies c 2)) 3
-    change pending (copies (.seq (inversePlan m) (copies c 2)) 3) ≤
-      max (pending (inversePlan m)+1) (pending (copies c 2))+1 at hu
+    have hu := pending_copies (.seq (inversePlan m) (BufferStack.copies c 2)) 3
+    change pending (BufferStack.copies (.seq (inversePlan m) (BufferStack.copies c 2)) 3) ≤
+      max (pending (inversePlan m)+1) (pending (BufferStack.copies c 2))+1 at hu
     dsimp only [c] at hc ha hb hu
     simp only [inversePlan,pending]
     omega
