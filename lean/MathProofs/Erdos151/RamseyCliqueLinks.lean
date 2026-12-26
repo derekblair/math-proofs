@@ -9,7 +9,7 @@ open Finset
 open scoped Classical
 namespace Erdos151
 
-variable {V : Type*} {G : SimpleGraph V} {Q D : Finset V} {x : V}
+variable {V : Type*} {G : SimpleGraph V} {Q : Finset V} {x : V}
 
 def UniqueFourAt (G : SimpleGraph V) (Q : Finset V) (x : V) : Prop :=
   ∀ T : Finset V, G.IsNClique 4 T → x ∈ T → T ⊆ Q
@@ -27,87 +27,117 @@ theorem UniqueFourAt.triangle (only : UniqueFourAt G Q x) {u v w : V}
     exact xw
   exact only _ (tri.insert (a := x) join) (mem_insert_self _ _) (by simp)
 
-private theorem remaining_edge {w a b : V} (small : D.card ≤ 3) (i : w ∈ D)
-    (j : a ∈ D.erase w) (k : b ∈ D.erase w) (e : G.Adj a b) :
-    G.IsClique (↑(D.erase w) : Set V) := by
-  have sub : ({a,b} : Finset V) ⊆ D.erase w := insert_subset j (singleton_subset_iff.mpr k)
-  have eq := eq_of_subset_of_card_le sub (by
-    rw [card_erase_of_mem i,card_pair_eq_two_iff.mpr e.ne]
-    omega)
-  rw [← eq]
-  intro u m v n ne
-  change u ∈ ({a,b} : Finset V) at m
-  change v ∈ ({a,b} : Finset V) at n
-  simp only [mem_insert,mem_singleton] at m n
-  rcases m with rfl|rfl <;> rcases n with rfl|rfl
-  · exact (ne rfl).elim
-  · exact e
-  · exact e.symm
-  exact (ne rfl).elim
-
 variable [Fintype V]
 
-private theorem in_live {u v : V} (xu : G.Adj x u) (xv : G.Adj x v) (uv : G.Adj u v) :
-    u ∈ liveLink G univ x :=
-  mem_sdiff.mpr ⟨mem_neighbors.mpr ⟨mem_univ _,xu⟩,
-    fun f => (mem_filter.mp f).2.2 ⟨v,xv,uv⟩⟩
+def outsiders (G : SimpleGraph V) (Q : Finset V) (x : V) := liveLink G univ x \ Q
+
+theorem mem_outsiders {w : V} :
+    w ∈ outsiders G Q x ↔ G.Adj x w ∧ ¬ Lone G x w ∧ w ∉ Q := by
+  simp only [outsiders,liveLink,mem_sdiff,mem_neighbors,mem_filter,mem_univ,true_and,and_assoc]
+
+theorem outside_of_triangle {w y : V} (a : G.Adj x w) (b : G.Adj x y) (e : G.Adj y w)
+    (out : w ∉ Q) : w ∈ outsiders G Q x :=
+  mem_outsiders.mpr ⟨a,fun h => h.2 ⟨y,b,e.symm⟩,out⟩
+
+theorem outside_bound (q : G.IsNClique 4 Q) (i : x ∈ Q) :
+    (outsiders G Q x).card + 3 ≤ (liveLink G univ x).card := by
+  let P := Q.erase x
+  have size : P.card = 3 := by unfold P; rw [card_erase_of_mem i,q.2]
+  have xp {y} (j : y ∈ P) : G.Adj x y := q.1 i (mem_erase.mp j).2 (mem_erase.mp j).1.symm
+  have sub : P ⊆ liveLink G univ x := by
+    intro y j
+    obtain ⟨z,k,ne⟩ := exists_mem_ne (show 1 < P.card by omega) y
+    have edge := q.1 (mem_erase.mp j).2 (mem_erase.mp k).2 ne.symm
+    exact mem_sdiff.mpr ⟨mem_neighbors.mpr ⟨mem_univ _,xp j⟩,
+      fun f => (mem_filter.mp f).2.2 ⟨z,xp k,edge⟩⟩
+  have dis : Disjoint (outsiders G Q x) P :=
+    disjoint_left.mpr fun _ m j => (mem_outsiders.mp m).2.2 (mem_erase.mp j).2
+  have bound := card_le_card (union_subset
+    (show outsiders G Q x ⊆ liveLink G univ x from sdiff_subset) sub)
+  rwa [card_union_of_disjoint dis,size] at bound
+
+/-- Each partner sees exactly one of three outsiders and misses the
+edge on the remaining two. The first two conclusions describe the
+common neighbors of the pair outside Q. -/
+theorem outside_pair {y : V} (q : G.IsNClique 4 Q) (bad : ¬ Determined G Q)
+    (i : x ∈ Q) (j : y ∈ Q) (ne : x ≠ y) (low : (liveLink G univ x).card ≤ 6)
+    (fail : ¬ MissedIndependent G x y) :
+    ∃ w ∈ outsiders G Q x, G.Adj y w ∧
+      (∀ v ∈ outsiders G Q x, G.Adj y v → v = w) ∧ (outsiders G Q x).card = 3 ∧
+      G.IsClique (↑((outsiders G Q x).erase w) : Set V) := by
+  let D := outsiders G Q x
+  have xy := q.1 i j ne
+  obtain ⟨w,m,yw⟩ : ∃ w ∈ D, G.Adj y w := by
+    by_contra miss
+    apply bad
+    refine ⟨x,i,y,j,ne,?_⟩
+    intro z k v a b zv
+    by_cases r : v ∈ Q
+    · exact q.1 k r zv
+    exact (miss ⟨v,outside_of_triangle a xy b r,b⟩).elim
+  unfold MissedIndependent at fail
+  push Not at fail
+  obtain ⟨a,b,xa,xb,ma,mb,ab⟩ := fail
+  have outside {u v} (p : G.Adj x u) (r : G.Adj x v) (e : G.Adj u v)
+      (mu : ¬ G.Adj y u) (mv : ¬ G.Adj y v) : u ∈ D.erase w := by
+    refine mem_erase.mpr ⟨fun eq => mu (eq.symm ▸ yw),outside_of_triangle p r e.symm ?_⟩
+    intro uQ
+    exact mu (q.1 j uQ (fun eq => mv (eq.symm ▸ e)))
+  have aj := outside xa xb ab ma mb
+  have bj := outside xb xa ab.symm mb ma
+  have small : D.card ≤ 3 := by
+    have := outside_bound q i
+    unfold D
+    omega
+  have sub : ({a,b} : Finset V) ⊆ D.erase w := insert_subset aj (singleton_subset_iff.mpr bj)
+  have sz := card_le_card sub
+  rw [card_erase_of_mem m,card_pair_eq_two_iff.mpr ab.ne] at sz
+  have eq := eq_of_subset_of_card_le sub (by
+    rw [card_erase_of_mem m,card_pair_eq_two_iff.mpr ab.ne]
+    omega)
+  refine ⟨w,m,yw,?_,show D.card = 3 by omega,?_⟩
+  · intro v h e
+    by_contra nv
+    have mem : v ∈ D.erase w := mem_erase.mpr ⟨nv,h⟩
+    rw [← eq,mem_insert,mem_singleton] at mem
+    exact mem.elim (fun f => ma (f ▸ e)) (fun f => mb (f ▸ e))
+  change G.IsClique (↑(D.erase w) : Set V)
+  rw [← eq]
+  intro u h v k uv
+  change u ∈ ({a,b} : Finset V) at h
+  change v ∈ ({a,b} : Finset V) at k
+  simp only [mem_insert,mem_singleton] at h k
+  rcases h with rfl|rfl <;> rcases k with rfl|rfl
+  · exact (uv rfl).elim
+  · exact ab
+  · exact ab.symm
+  exact (uv rfl).elim
 
 set_option maxHeartbeats 800000 in
-/-- Each partner must see an outsider and miss two adjacent outsiders. -/
 theorem partner_of_low (q : G.IsNClique 4 Q) (bad : ¬ Determined G Q) (i : x ∈ Q)
     (low : (liveLink G univ x).card ≤ 5 ∨
       (liveLink G univ x).card ≤ 6 ∧ UniqueFourAt G Q x) :
     ∃ y ∈ Q, x ≠ y ∧ MissedIndependent G x y := by
   let P := Q.erase x
-  let D := liveLink G univ x \ P
+  let D := outsiders G Q x
   have size : P.card = 3 := by unfold P; rw [card_erase_of_mem i,q.2]
   have xp {y} (j : y ∈ P) : G.Adj x y := q.1 i (mem_erase.mp j).2 (mem_erase.mp j).1.symm
   have pair {y z} (j : y ∈ P) (k : z ∈ P) (ne : y ≠ z) : G.Adj y z :=
     q.1 (mem_erase.mp j).2 (mem_erase.mp k).2 ne
-  have sub : P ⊆ liveLink G univ x := by
-    intro y j
-    obtain ⟨z,k,ne⟩ := exists_mem_ne (show 1 < P.card by omega) y
-    exact in_live (xp j) (xp k) (pair j k ne.symm)
-  have count : D.card + P.card = (liveLink G univ x).card := card_sdiff_add_card_eq_card sub
-  have small : D.card ≤ 3 := by omega
-  have xd {w} (m : w ∈ D) : G.Adj x w :=
-    (mem_neighbors.mp (mem_sdiff.mp (mem_sdiff.mp m).1).1).2
-  have out {w} (m : w ∈ D) : w ∉ Q :=
-    fun j => (mem_sdiff.mp m).2 (mem_erase.mpr ⟨(xd m).ne.symm,j⟩)
+  have xd {w} (m : w ∈ D) : G.Adj x w := (mem_outsiders.mp m).1
+  have out {w} (m : w ∈ D) : w ∉ Q := (mem_outsiders.mp m).2.2
+  have cap : (liveLink G univ x).card ≤ 6 := by omega
   by_contra none
-  have pick (y) (j : y ∈ P) : ∃ w ∈ D, G.Adj y w ∧ D.card = 3 ∧
-      G.IsClique (↑(D.erase w) : Set V) := by
-    have xy := xp j
-    obtain ⟨w,m,yw⟩ : ∃ w ∈ D, G.Adj y w := by
-      by_contra miss
-      apply bad
-      refine ⟨x,i,y,(mem_erase.mp j).2,xy.ne,?_⟩
-      intro z k w a b ne
-      by_cases r : w ∈ P
-      · exact q.1 k (mem_erase.mp r).2 ne
-      exact (miss ⟨w,mem_sdiff.mpr ⟨in_live a xy b.symm,r⟩,b⟩).elim
-    have fail : ¬ MissedIndependent G x y :=
-      fun sep => none ⟨y,(mem_erase.mp j).2,xy.ne,sep⟩
-    unfold MissedIndependent at fail
-    push Not at fail
-    obtain ⟨a,b,xa,xb,ma,mb,ab⟩ := fail
-    have outside {u v} (p : G.Adj x u) (r : G.Adj x v) (e : G.Adj u v)
-        (mu : ¬ G.Adj y u) (mv : ¬ G.Adj y v) : u ∈ D.erase w := by
-      refine mem_erase.mpr ⟨fun eq => mu (eq.symm ▸ yw),mem_sdiff.mpr ⟨in_live p r e,?_⟩⟩
-      intro uP
-      exact mu (pair j uP (fun eq => mv (eq.symm ▸ e)))
-    have aj := outside xa xb ab ma mb
-    have bj := outside xb xa ab.symm mb ma
-    have two := one_lt_card.mpr ⟨a,aj,b,bj,ab.ne⟩
-    rw [card_erase_of_mem m] at two
-    exact ⟨w,m,yw,by omega,remaining_edge small m aj bj ab⟩
+  have pick (y) (j : y ∈ P) := outside_pair q bad i (mem_erase.mp j).2 (xp j).ne cap
+    (fun sep => none ⟨y,(mem_erase.mp j).2,(xp j).ne,sep⟩)
   obtain ⟨a,b,c,ab,ac,bc,eq⟩ := card_eq_three.mp size
   have ma : a ∈ P := by rw [eq]; simp
   have mb : b ∈ P := by rw [eq]; simp
   have mc : c ∈ P := by rw [eq]; simp
-  obtain ⟨u,du,au,three,cu⟩ := pick a ma
-  obtain ⟨v,dv,bv,_,cv⟩ := pick b mb
-  obtain ⟨w,dw,cw,_,cw'⟩ := pick c mc
+  obtain ⟨u,du,au,_,three,cu⟩ := pick a ma
+  obtain ⟨v,dv,bv,_,_,cv⟩ := pick b mb
+  obtain ⟨w,dw,cw,_,_,cw'⟩ := pick c mc
+  have := outside_bound q i
   have only := (low.resolve_left (by omega)).2
   have distinct {y z r s} (j : y ∈ P) (k : z ∈ P) (ne : y ≠ z) (m : r ∈ D)
       (yr : G.Adj y r) (zs : G.Adj z s) : r ≠ s := by
