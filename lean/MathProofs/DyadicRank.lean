@@ -79,6 +79,8 @@ import MathProofs.DyadicRank.PanelOpen
 import MathProofs.DyadicRank.PanelResident
 import MathProofs.DyadicRank.PanelInputs
 import MathProofs.DyadicRank.PanelMeasured
+import MathProofs.DyadicRank.MomentGrid
+import MathProofs.DyadicRank.MomentBlocks
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

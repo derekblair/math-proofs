@@ -4,6 +4,23 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.MomentGrid.span_le
+#print axioms DyadicRank.MomentGrid.span_spec
+#print axioms DyadicRank.MomentGrid.strip_ok
+#print axioms DyadicRank.MomentGrid.reconstruct_ok
+#print axioms DyadicRank.MomentGrid.table_ok
+#print axioms DyadicRank.MomentGrid.grouped_ok
+#print axioms DyadicRank.MomentGrid.cross_ok
+#print axioms DyadicRank.MomentGrid.setup_le
+#print axioms DyadicRank.MomentGrid.square_ok
+#print axioms DyadicRank.MomentGrid.slot_injective
+#print axioms DyadicRank.MomentGrid.fill_slot
+#print axioms DyadicRank.MomentGrid.padded_dot
+#print axioms DyadicRank.MomentGrid.laneSum_spec
+#print axioms DyadicRank.MomentGrid.product_ok
+#print axioms DyadicRank.MomentGrid.count_mono
+#print axioms DyadicRank.MomentGrid.single
+#print axioms DyadicRank.MomentGrid.columns_le
 #print axioms DyadicRank.WordSieve.mergeTransfers_eq
 #print axioms DyadicRank.WordSieve.sieveTransfers_le
 #print axioms DyadicRank.Cache.Slots.runOpened_spec
@@ -2328,7 +2345,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 189 && checked > 0 do
+  unless modules == 191 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
