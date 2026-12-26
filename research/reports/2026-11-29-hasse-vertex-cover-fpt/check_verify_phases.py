@@ -17,7 +17,8 @@ build = driver["build"]
 
 
 class PhaseTests(TestCase):
-    def simulate(self, failures=(), *, invalid=(), drift=None, bad_pin=False, replay=None):
+    def simulate(self, failures=(), *, invalid=(), drift=None, bad_pin=False, replay=None,
+                 axiom="propext", checks="import M1"):
         order = [Path(f"M{i}.lean") for i in range(17)]
         graph = {file.stem: [] for file in order}
         graph["M1"] = ["M0"]
@@ -48,6 +49,11 @@ class PhaseTests(TestCase):
             calls.append(cmd)
             proc = popen.return_value.__enter__.return_value
             proc.stdout = [f"fixture {cmd}\n"]
+            if cmd == "HasseCoverHeadline":
+                self.assertIn(f"--root={work / 'logs'}", args)
+                code = args[-1].read_text()
+                names = re.findall(r"^#print axioms (\S+)", code, re.M)
+                proc.stdout.extend(f"'{name}' depends on axioms: [{axiom}]\n" for name in names)
             if args[0] == "leanchecker":
                 self.assertEqual(args[1], "-v")
                 names = args[2:][::-1]
@@ -61,6 +67,7 @@ class PhaseTests(TestCase):
             if output.strip() in invalid:
                 raise ValueError("invalid fixture")
 
+        headlines = {"M0": {"first": "HasseCoverCountingFPT"}, "M1": {"second": "BooleanTime 4"}}
         # Even the environment query is mocked. No Lean tools, dependency
         # checkout, or fake compiled files are needed for these tests.
         with TemporaryDirectory(prefix="hasse-check-") as tmp, \
@@ -68,16 +75,19 @@ class PhaseTests(TestCase):
                 patch("subprocess.check_output", side_effect=lake), \
                 patch("subprocess.Popen") as popen, patch.object(Path, "is_file", return_value=True), \
                 patch.dict(build.__globals__, check_audit=validate, check_replays=validate,
-                           source_state=inputs, package_state=packages), \
+                           source_state=inputs, package_state=packages,
+                           HEADLINES=headlines, source=lambda _: checks), \
                 redirect_stdout(StringIO()):
             popen.side_effect = process
             work = Path(tmp) / "objects"
-            if failures or invalid or drift or bad_pin or replay is not None:
+            if failures or invalid or drift or bad_pin or replay is not None or axiom != "propext":
                 with self.assertRaises(SystemExit):
                     build(order, graph, [], work)
             else:
                 build(order, graph, [], work)
             logs = {path.stem: path.read_text() for path in (work / "logs").glob("*.log")}
+            if "headline" in logs:
+                self.headline_source = (work / "logs/HasseCoverHeadline.lean").read_text()
             before = json.loads((work / "logs/inputs-before.json").read_text())
             if not bad_pin:
                 after = json.loads((work / "logs/inputs-after.json").read_text())
@@ -86,10 +96,48 @@ class PhaseTests(TestCase):
 
     def test_success(self):
         calls, logs = self.simulate()
-        self.assertEqual(set(logs), {"summary", "compile", "audit", "kernel", "execution"})
-        self.assertEqual(calls[-4:], ["HasseCoverAudit", "kernel-M0", "kernel-M16", "HasseCoverChecks"])
+        self.assertEqual(set(logs), {"summary", "compile", "headline", "audit", "kernel", "execution"})
+        self.assertEqual(calls[-5:], ["HasseCoverHeadline", "HasseCoverAudit",
+                                     "kernel-M0", "kernel-M16", "HasseCoverChecks"])
+        self.assertIn("headline PASSED", logs["summary"])
+        self.assertIn("headline M1 eligible (2 modules)", logs["summary"])
         self.assertEqual(logs["kernel"].count("Matched kernel replay:"), 2)
         self.assertIn("kernel replay passed.", logs["summary"])
+
+    def test_unrelated_failure_preserves_headline_and_execution(self):
+        calls, logs = self.simulate(["M16"])
+        self.assertNotIn("HasseCoverAudit", calls)
+        self.assertEqual(calls[-3:], ["HasseCoverHeadline", "kernel-M0", "HasseCoverChecks"])
+        for marker in ("compile FAILED", "headline PASSED", "audit SKIPPED",
+                       "kernel PARTIAL", "execution PASSED"):
+            self.assertIn(marker, logs["summary"])
+        self.assertNotIn("kernel replay passed.", logs["summary"])
+
+    def test_partial_headline_excludes_failed_roots(self):
+        calls, logs = self.simulate(["M1"])
+        self.assertIn("headline M1 SKIPPED", logs["summary"])
+        self.assertIn("headline PARTIAL (checked ['M0'])", logs["summary"])
+        self.assertEqual(self.headline_source,
+                         "import M0\n\nexample : HasseVertexCoverFPT.HasseCoverCountingFPT := "
+                         "HasseCounting.Stack.SampleSweep.first\n"
+                         "#print axioms HasseCounting.Stack.SampleSweep.first\n")
+        self.assertIn("execution SKIPPED", logs["summary"])
+        self.assertNotIn("HasseCoverChecks", calls)
+
+    def test_execution_closure_changes_with_imports(self):
+        calls, logs = self.simulate(["M0"], checks="import M2")
+        self.assertIn("execution eligible (1 modules)", logs["summary"])
+        self.assertIn("execution PASSED", logs["summary"])
+        self.assertNotIn("HasseCoverHeadline", calls)
+        self.assertIn("compile FAILED", logs["summary"])
+
+    def test_headline_failure_cannot_pass_or_suppress_other_evidence(self):
+        for inputs in ({"axiom": "sorryAx"}, {"failures": ["HasseCoverHeadline"]}):
+            with self.subTest(inputs=inputs):
+                _, logs = self.simulate(**inputs)
+                for marker in ("headline FAILED", "audit PASSED", "kernel PASSED", "execution PASSED"):
+                    self.assertIn(marker, logs["summary"])
+                self.assertNotIn("kernel replay passed.", logs["summary"])
 
     def test_kernel_failure_still_runs_next_batch_and_execution(self):
         _, logs = self.simulate(["kernel-M0"])
@@ -131,6 +179,7 @@ class PhaseTests(TestCase):
         self.assertEqual(set(logs), {"summary", "compile", "kernel"})
         self.assertEqual(calls[-1], "kernel-M2")
         self.assertIn("failed ['M0'], blocked ['M1']", logs["summary"])
+        self.assertIn("execution SKIPPED (missing ['M0', 'M1'])", logs["summary"])
         self.assertIn("15 of 17 modules", logs["summary"])
         self.assertIn("kernel PARTIAL (15 compiled modules replayed)", logs["summary"])
         self.assertNotIn("kernel PASSED", logs["summary"])
@@ -166,6 +215,24 @@ class PhaseTests(TestCase):
 
 
 class InputTests(TestCase):
+    def test_headline_driver_uses_audited_targets_and_dependency_closures(self):
+        with redirect_stdout(StringIO()):
+            _, graph, requests = driver["plan"]()
+        roots = driver["HEADLINES"].keys()
+        code, names = driver["headline_driver"](roots)
+        self.assertEqual(driver["imports"](code), list(roots))
+        self.assertEqual(len(names), len(set(names)))
+        self.assertTrue(set(names) <= set(requests))
+        self.assertEqual(names, re.findall(r"^#print axioms (\S+)", code, re.M))
+        self.assertEqual(len(names), code.count("example : "))
+        self.assertIn("example : HasseVertexCoverFPT.HasseCoverCountingFPT := "
+                      "HasseCounting.Stack.SampleSweep.countingFPT\n", code)
+        self.assertIn("example : HasseVertexCoverFPT.BooleanTime 4 := "
+                      "HasseCounting.Stack.SampleSweep.adaptiveCountingTime\n", code)
+        scope = driver["dependency_closure"](graph, ["HassePairedEntry"])
+        self.assertIn("VertexCoverFPTTarget", scope)
+        self.assertNotIn("HassePairedRun", scope)
+
     def test_source_scope_and_membership(self):
         with patch.dict(build.__globals__, git_head=lambda _: "commit"):
             state = driver["source_state"]()

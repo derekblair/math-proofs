@@ -2,8 +2,9 @@
 
 Run from a checkout with the pinned Lean dependencies already present.
 Supply a new directory on a build host for the fresh objects. Its logs/
-subdirectory records compilation, the axiom audit, kernel replay, executable
-checks and the status of each phase. All phases must pass for success.
+subdirectory records compilation, the typed headline checks, the axiom audit,
+kernel replay, executable checks and the status of each phase. All phases
+must pass for success.
 """
 import argparse
 from collections import Counter
@@ -25,13 +26,22 @@ LEAN = REPORT.parents[2] / "lean"
 AUDIT = LEAN / "HasseCoverAudit.lean"
 CHECKS = LEAN / "HasseCoverChecks.lean"
 SWEEP = "HasseCounting.Stack.SampleSweep"
+# Check that each proof inhabits the stated target with no remaining
+# arguments. Keep each root independent of failures in later modules.
+HEADLINES = {
+    "HassePairedEntry": {"countingFPT": "HasseCoverCountingFPT"},
+    "HassePairedRun": {"countingTime_four": "BooleanTime 4", "finiteCountingFPT": "FiniteAlphabetFPT"},
+    "HassePairedTime": {"pairedCountingTime": "BooleanTime 4"},
+    "HasseDispatchTime": {"adaptiveCountingTime": "BooleanTime 4",
+                          "adaptiveCountingFPT": "HasseCoverCountingFPT"},
+}
 TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedSweep_runs",
-           "pairedInterpolation_runs", "countingFPT", "countingTime_four", "countingTime",
-           "countingTime_labels", "finiteCountingFPT", "pairedMachine", "pairedBody_eq",
+           "pairedInterpolation_runs", "countingTime",
+           "countingTime_labels", "pairedMachine", "pairedBody_eq",
            "pairedBody_runs", "pairedTrace", "pairedCost_eq", "pairedCost_labels",
-           "pairedFactor_prim", "pairedTrace_bounds", "pairedMachine_raw", "pairedCountingTime",
+           "pairedFactor_prim", "pairedTrace_bounds", "pairedMachine_raw",
            "adaptiveMachine", "adaptiveCode", "adaptiveTrace", "adaptiveFactor_prim",
-           "adaptiveCountingTime", "adaptiveCountingFPT", "adaptiveMachine_empty",
+           "adaptiveMachine_empty",
            "fullCore_coefficient", "fullCore_count", "ifFull_runs", "adaptiveBudget_full",
            "fullFactor_prim", "fullBudget_bits", "adaptiveMachine_full", "adaptiveReplay_full",
            "directValue_eq", "directKernel", "directSweep", "directInterpolation",
@@ -46,6 +56,7 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "oneEdge_lower", "degree_lower", "paired_degree", "adaptive_degree",
            "proper_traces", "proper_machines", "paired_floor", "Segment.calls_eq",
            "pairedReplay", "adaptiveReplay_empty", "adaptiveReplay_bits", "adaptiveReplay_outputs"}
+TARGETS.update(key for group in HEADLINES.values() for key in group)
 COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.BooleanTime.mono",
                "HasseVertexCoverFPT.labels_eight_raw", "HasseVertexCoverFPT.labels_eight_input",
                "HasseCounting.Stack.Trace.same_end", "HasseCounting.Stack.Runs.same_end",
@@ -107,6 +118,17 @@ def imports(code):
             if name.split(".")[0] != "Mathlib"]
 
 
+def dependency_closure(graph, roots):
+    """Include the roots themselves. An unknown import is a planning error."""
+    todo, seen = list(roots), set()
+    while todo:
+        name = todo.pop()
+        if name not in seen:
+            seen.add(name)
+            todo.extend(graph[name])
+    return seen
+
+
 def sweep_theorems(code):
     """Public named proofs in the sample modules, which use named namespace ends."""
     stack = []
@@ -135,18 +157,14 @@ def plan():
         proofs.update(sweep_theorems(code))
     audit = source(AUDIT)
     checks = source(CHECKS)
-    roots = imports(audit)
-    todo, seen = roots.copy(), set()
-    while todo:
-        name = todo.pop()
-        if name not in seen:
-            seen.add(name)
-            todo.extend(graph[name])
+    seen = dependency_closure(graph, imports(audit))
     owners = re.findall(r"`(\w+)", audit.split("let names : List Name := [", 1)[1].split("]", 1)[0])
     if len(owners) != len(set(owners)) or set(owners) != seen or seen != paths.keys():
         raise ValueError(f"audit mismatch, owners {set(owners) ^ seen}, files {paths.keys() ^ seen}")
     if missing := set(imports(checks)) - seen:
         raise ValueError(f"unaudited check imports {missing}")
+    if missing := HEADLINES.keys() - seen:
+        raise ValueError(f"unaudited headline roots {missing}")
     requests = re.findall(r"^#print axioms (\S+)", audit, re.M)
     if len(requests) != len(set(requests)):
         raise ValueError("duplicate axiom request")
@@ -159,15 +177,8 @@ def plan():
     return [paths[name] for name in order], graph, requests
 
 
-def check_audit(output, requests, count):
-    """Check the combined driver's output alone, excluding per-module print commands."""
-    totals = re.findall(r"^(\d+) modules, (\d+) stored entries, (\d+) declarations, "
-                        r"(\d+) theorem entries$", output, re.M)
-    if len(totals) != 1:
-        raise ValueError("missing or repeated combined module totals")
-    modules, entries, declarations, theorems = map(int, totals[0])
-    if modules != count or not entries >= declarations >= theorems > 0:
-        raise ValueError(f"inconsistent combined module totals: {totals[0]}")
+def check_named_axioms(output, requests):
+    """Require one report per proof, including proofs without dependencies."""
     reports = Counter()
     used = set()
     for name, deps in re.findall(
@@ -179,13 +190,41 @@ def check_audit(output, requests, count):
         raise ValueError(f"unexpected or repeated axiom reports: {diff}")
     if missing := set(requests) - reports.keys():
         raise ValueError(f"missing axiom reports: {sorted(missing)}")
+    if used - STANDARD:
+        raise ValueError(f"unexpected axioms: {sorted(used - STANDARD)}")
+    return used
+
+
+def headline_driver(roots):
+    """Render only the available targets, retaining their exact types in the log directory."""
+    lines = [f"import {root}" for root in roots]
+    requests = []
+    for root in roots:
+        for name, target in HEADLINES[root].items():
+            proof = f"{SWEEP}.{name}"
+            lines.extend(["", f"example : HasseVertexCoverFPT.{target} := {proof}",
+                          f"#print axioms {proof}"])
+            requests.append(proof)
+    return "\n".join(lines) + "\n", requests
+
+
+def check_audit(output, requests, count):
+    """Check the combined driver's output alone, excluding per-module print commands."""
+    totals = re.findall(r"^(\d+) modules, (\d+) stored entries, (\d+) declarations, "
+                        r"(\d+) theorem entries$", output, re.M)
+    if len(totals) != 1:
+        raise ValueError("missing or repeated combined module totals")
+    modules, entries, declarations, theorems = map(int, totals[0])
+    if modules != count or not entries >= declarations >= theorems > 0:
+        raise ValueError(f"inconsistent combined module totals: {totals[0]}")
+    used = check_named_axioms(output, requests)
     union = re.findall(r"^Axiom union \[([^]]*)\]$", output, re.M)
     if len(union) != 1:
         raise ValueError("missing or repeated declaration audit")
     all_used = {a.strip() for a in union[0].split(",") if a.strip()}
     if not used <= all_used <= STANDARD:
         raise ValueError(f"inconsistent axiom sets: named {used}, combined {all_used}")
-    print(f"Matched {len(reports)} axiom reports and checked the combined axiom union.", flush=True)
+    print(f"Matched {len(requests)} axiom reports and checked the combined axiom union.", flush=True)
 
 
 def check_markers(output):
@@ -432,6 +471,8 @@ def build(order, graph, requests, work, *, initial=None):
 
 def run_phases(order, graph, requests, work, env, logs, status):
     flags = ["lean", "-j2", "--trust=0", "-DwarningAsError=true"]
+    scopes = {root: dependency_closure(graph, [root]) for root in HEADLINES}
+    executable = dependency_closure(graph, imports(source(CHECKS)))
 
     compile_log = logs / "compile.log"
     if (LEAN.parent / ".git").exists():
@@ -452,6 +493,20 @@ def run_phases(order, graph, requests, work, env, logs, status):
         status(f"compile FAILED ({error})")
         raise
 
+    # A compiler failure can leave an object on disk. Eligibility comes
+    # from successful processes across an import closure, never a directory scan.
+    ready = {file.stem for file in compiled}
+    roots = [root for root, scope in scopes.items() if scope <= ready]
+
+    def headline(log):
+        driver = logs / "HasseCoverHeadline.lean"
+        code, names = headline_driver(roots)
+        driver.write_text(code, encoding="utf-8")
+        output = run_logged([*flags, f"--root={logs}", driver], env, log, capture=True)
+        if driver.read_text(encoding="utf-8") != code:
+            raise ValueError("headline source changed during verification")
+        check_named_axioms(output, names)
+
     def audit(log):
         check_audit(run_logged([*flags, AUDIT], env, log, capture=True), requests, len(order))
 
@@ -461,19 +516,35 @@ def run_phases(order, graph, requests, work, env, logs, status):
     def kernel(log):
         replay_kernel(compiled, env, log)
 
-    # Replay only successful compilations. A failed command can still
-    # leave an object on disk. Never select modules by scanning for files.
+    phases, failed = [], []
     if errors:
-        failed = ["compile"]
+        failed.append("compile")
         status(f"compile FAILED (failed {sorted(errors)}, blocked {sorted(blocked)})")
-        status("audit and execution SKIPPED (incomplete compilation)")
-        status(f"Eligible for partial replay: {len(compiled)} of {len(order)} modules")
-        phases = [("kernel", kernel)] if compiled else []
     else:
-        failed = []
         status("compile PASSED")
-        # Replay first so a slow simulation cannot delay its evidence.
-        phases = [("audit", audit), ("kernel", kernel), ("execution", execute)]
+
+    # Preserve the typed results even when the declaration-wide audit is
+    # blocked. The latter is always required for overall success.
+    for root, scope in scopes.items():
+        if missing := scope - ready:
+            status(f"headline {root} SKIPPED (missing {sorted(missing)})")
+        else:
+            status(f"headline {root} eligible ({len(scope)} modules)")
+    if roots:
+        phases.append(("headline", headline))
+    if errors:
+        status("audit SKIPPED (incomplete compilation)")
+        status(f"Eligible for partial replay: {len(compiled)} of {len(order)} modules")
+    else:
+        phases.append(("audit", audit))
+    # Replay first so a slow simulation cannot delay its evidence.
+    if compiled:
+        phases.append(("kernel", kernel))
+    if missing := executable - ready:
+        status(f"execution SKIPPED (missing {sorted(missing)})")
+    else:
+        status(f"execution eligible ({len(executable)} modules)")
+        phases.append(("execution", execute))
     for name, action in phases:
         log = logs / f"{name}.log"
         status(f"{name} START")
@@ -485,8 +556,10 @@ def run_phases(order, graph, requests, work, env, logs, status):
                 traceback.print_exc(file=out)
             status(f"{name} FAILED ({error})")
         else:
-            if errors:
+            if name == "kernel" and errors:
                 status(f"kernel PARTIAL ({len(compiled)} compiled modules replayed)")
+            elif name == "headline" and len(roots) < len(scopes):
+                status(f"headline PARTIAL (checked {roots})")
             else:
                 status(f"{name} PASSED")
     if failed:
