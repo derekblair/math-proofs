@@ -23,12 +23,12 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMClassProjection URMProfile URMProfileMerge \
         URMChoice URMRecurrence URMReadout URMProgram URMReachable \
         URMSize URMVisits URMSchedule URMSlotRead URMPinTransport URMSurvivors \
-        URMInsertRanks URMProfileHistory URMProfileBranches URMProfileProgram URMBlockPerm URMMaskSplit \
+        URMInsertRanks URMProfileHistory URMProfileBranches URMProfileProgram URMBlockPerm URMPullback URMMaskSplit \
         URMContributions URMCoverage URMSelection \
         URMHistory URMHistorySize URMEmptyScan URMActivity URMArithmetic URMBitBounds \
         URMCollectionCost URMTermBudget URMPartialBuckets URMTemporary URMStorage URMValueCalls \
         URMSearchCost URMBatches \
-        URMBatchCount URMRootMass URMScoreCells URMRootReduction URMProfileCensus URMCensusSolver URMMaskFamily URMPartition URMForcedSelection URMFixedLevels \
+        URMBatchCount URMRootMass URMScoreCells URMRootReduction URMProfileCensus URMCensusSolver URMMaskFamily URMPartition URMForcedSelection URMActiveReverse URMFixedLevels \
         URMOracle URMIndex \
         URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
