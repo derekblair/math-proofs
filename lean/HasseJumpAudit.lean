@@ -1235,6 +1235,35 @@ example {q m : ℕ} (I : Input q m) :
 #print axioms Thin.factor_bound
 #print axioms Thin.one_call
 
+private def sweepPath : Intervals (Fin 4) ℕ where
+  lo := Fin.val
+  hi i := i.val+1
+  key i := i.val % 2
+  nonempty i := Nat.le_succ i.val
+  separate := by
+    intro i j a b h
+    apply Fin.ext
+    change i.val ≤ j.val+1 at a
+    change j.val ≤ i.val+1 at b
+    change i.val % 2 = j.val % 2 at h
+    omega
+
+#eval show IO Unit from do
+  let I : Thin.Input 2 2 := fun _ r => if r = 0 then some 1 else none
+  let U : Finset (Thin.Point 2 2) :=
+    {.inr (0,0,false),.inr (0,0,true),.inr (1,0,false),.inr (1,0,true)}
+  unless Thin.assign I U 0 == 1 && Thin.assign I U 1 == 1 && Thin.assign I ∅ 0 == 0 do
+    throw (IO.userError "repeated column and free row")
+  let t := Clique.Sweep.emit sweepPath (fun i j => i.val+1 = j.val) [2,0,3,1]
+  unless t.nodes == 16 do throw (IO.userError "linear path length")
+  for i in List.finRange 4 do
+    for j in List.finRange 4 do
+      unless t.edgeBit true i j == decide (i.val+1 = j.val) &&
+          t.edgeBit false i j == decide (i.val+1 = j.val ∨ j.val+1 = i.val) do
+        throw (IO.userError "linear path after reusing a colour")
+
+end ThinChecks
+
 section SignedTableAudit
 open scoped Classical
 
@@ -1361,35 +1390,6 @@ example (P : Poset) (w : Sheets.Weight (Fin P.code.N)) (p : Sheets.Rule (Fin P.c
 #print axioms Sheets.optimal_entry
 
 end SignedTableAudit
-
-private def sweepPath : Intervals (Fin 4) ℕ where
-  lo := Fin.val
-  hi i := i.val+1
-  key i := i.val % 2
-  nonempty i := Nat.le_succ i.val
-  separate := by
-    intro i j a b h
-    apply Fin.ext
-    change i.val ≤ j.val+1 at a
-    change j.val ≤ i.val+1 at b
-    change i.val % 2 = j.val % 2 at h
-    omega
-
-#eval show IO Unit from do
-  let I : Thin.Input 2 2 := fun _ r => if r = 0 then some 1 else none
-  let U : Finset (Thin.Point 2 2) :=
-    {.inr (0,0,false),.inr (0,0,true),.inr (1,0,false),.inr (1,0,true)}
-  unless Thin.assign I U 0 == 1 && Thin.assign I U 1 == 1 && Thin.assign I ∅ 0 == 0 do
-    throw (IO.userError "repeated column and free row")
-  let t := Clique.Sweep.emit sweepPath (fun i j => i.val+1 = j.val) [2,0,3,1]
-  unless t.nodes == 16 do throw (IO.userError "linear path length")
-  for i in List.finRange 4 do
-    for j in List.finRange 4 do
-      unless t.edgeBit true i j == decide (i.val+1 = j.val) &&
-          t.edgeBit false i j == decide (i.val+1 = j.val ∨ j.val+1 = i.val) do
-        throw (IO.userError "linear path after reusing a colour")
-
-end ThinChecks
 
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
