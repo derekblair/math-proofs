@@ -40,6 +40,7 @@ open scoped Classical
 #print axioms DyadicRank.Radix.PrimeTape.Overlay.partition
 #print axioms DyadicRank.Radix.PrimeTape.Overlay.grow
 #print axioms DyadicRank.Radix.PrimeTape.Overlay.stack_succ
+#print axioms DyadicRank.Radix.PrimeTape.Overlay.block_lt
 #print axioms DyadicRank.Radix.PrimeTape.Overlay.stack_lt
 #print axioms DyadicRank.Radix.PrimeTape.Overlay.load_take
 #print axioms DyadicRank.Radix.PrimeTape.Overlay.unstack
@@ -62,6 +63,10 @@ open scoped Classical
 #print axioms DyadicRank.Radix.PrimeTape.Overlay.execute_eq
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.solveOverlay_eq
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.solveOverlay_spec
+#print axioms DyadicRank.Radix.PrimeTape.Overlay.window_read
+#print axioms DyadicRank.Radix.PrimeTape.Overlay.paired
+#print axioms DyadicRank.Radix.PrimeTape.Overlay.traffic_eq
+#print axioms DyadicRank.Radix.PrimeTape.Overlay.traffic_le
 #print axioms DyadicRank.Radix.PrimeTape.generateLive_eq
 #print axioms DyadicRank.Radix.PrimeTape.atCut_eq
 #print axioms DyadicRank.Radix.PrimeTape.product_bits
@@ -2716,7 +2721,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 265 && checked > 0 do
+  unless modules == 266 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

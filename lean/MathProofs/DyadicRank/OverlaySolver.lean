@@ -34,7 +34,7 @@ end DyadicRank.Radix.PrimeTape.Overlay
 
 namespace DyadicRank.Cache.Slots.Deferred.Direct
 open Arena Route Sparse Hier
-open Radix.PrimeTape.Overlay (execute execute_eq controller_bits)
+open Radix.PrimeTape.Overlay (execute_eq controller_bits)
 variable {n r : ℕ}
 
 /-- The caller supplies a proof of the width invariant. The prepared
@@ -43,7 +43,7 @@ def solveOverlay (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N
     (M p : ℕ) (query : StoreQuery o) (e : FitsOverlay σ n M p (prepareRun A α o N M p query)) :=
   let a := prepareRun A α o N M p query
   let hd : 0 < max 1 a.divisor := Nat.lt_of_succ_le (le_max_left _ _)
-  let s := execute (e hd)
+  let s := Radix.PrimeTape.Overlay.execute (e hd)
   (Wide.finish (WordSieve.wide n M p) (WordSieve.bound n M p) s.value.val).1
 
 theorem solveOverlay_eq (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)

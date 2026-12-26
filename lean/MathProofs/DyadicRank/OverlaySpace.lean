@@ -29,7 +29,7 @@ theorem controller_bits (e : Layout b k B t f w qs h) :
   have hl : cursorWidth t ≤ t := Nat.clog_le_of_le_pow (Nat.lt_two_pow_self (n := t))
   have ht : t ≤ b*t := by
     by_cases hz : t = 0
-    · rw [hz,Nat.mul_zero]
+    · exact hz.trans_le (Nat.zero_le _)
     have hi : 0 < qs.length := by rw [e.length]; omega
     have hp := (h qs[0] (List.getElem_mem hi)).two_le
     have hc := e.cells 0 hi

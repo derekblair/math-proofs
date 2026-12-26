@@ -33,7 +33,7 @@ theorem stack_succ (b : ℕ) (hi : i < qs.length) :
   simp only [stack,List.take_succ_eq_append_getElem hi,List.foldl_append,
     List.foldl_cons,List.foldl_nil]
 
-private theorem block_lt {x y d e : ℕ} (hx : x < 2^d) (hy : y < 2^e) :
+theorem block_lt {x y d e : ℕ} (hx : x < 2^d) (hy : y < 2^e) :
     x + 2^d*y < 2^(d+e) := by
   rw [pow_add]
   calc
