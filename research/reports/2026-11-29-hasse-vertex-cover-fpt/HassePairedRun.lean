@@ -116,12 +116,8 @@ theorem pairedSample_eq : pairedPrograms.solve = pairedSample := rfl
 theorem pairedPrograms_prim : Nat.Primrec pairedPrograms.multiplier := pairedPrograms.prim
 
 /-- The two-slot branch and the recursive solver both have degree seven. -/
-theorem pairedPrograms_degree : pairedPrograms.degree = 7 := by
-  let d := pairedRecords.tables.cells.operands.levels.budget.degree
-  change max 3 (max 7 (max 7 (max 7 (max 7 (max 3 d))))) = 7
-  have hd : d = 7 := pairedLevels_degree
-  rw [hd]
-  <;> rfl
+theorem pairedPrograms_degree : pairedPrograms.degree = 7 :=
+  congrArg (fun d : ℕ => max 3 (max 7 (max 7 (max 7 (max 7 (max 3 d)))))) pairedLevels_degree
 
 /-- Any retained point, including the empty-core branch, with arbitrary
 samples and completed records left on their respective stacks. -/
@@ -185,10 +181,8 @@ theorem pairedInterpolation_runs (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
   exact (Points.interpOf_runs (Points.pointOf (stage pairedPrograms)) loop_inj I j hj hv B hb ho).mono
     (Nat.add_le_add (raise (Points.gridOfCost_labels I hk) (Nat.succ_pos _) (show 3 ≤ 8 by decide)) bound)
 
-theorem pairedEvaluation_degree : pairedEvaluation.exponent = 4 := by
-  change evaluationDegree pairedPrograms.degree = 4
-  rw [pairedPrograms_degree]
-  <;> rfl
+theorem pairedEvaluation_degree : pairedEvaluation.exponent = 4 :=
+  congrArg evaluationDegree pairedPrograms_degree
 
 /-- One binary-stack machine, including the header, output and halt,
 with no supplied program, cover, samples or matrix witnesses. -/

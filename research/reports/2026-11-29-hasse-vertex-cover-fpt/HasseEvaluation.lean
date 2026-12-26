@@ -151,12 +151,10 @@ noncomputable def roundB (I : Input) (j : ℕ) : Slot (order I j) → Alphabet (
 noncomputable def roundP (I : Input) (j : ℕ) : Alphabet (types (order I j).length) → ℤ :=
   fun t => ((census (Exec.kind (order I j)) t : ℕ) : ℤ)
 
-/-- An **evaluation stage** is the remaining obligation of the points stage. Its flow starts
-in a round from the grid store and ends in the store `Evaluated` above. Its pairs are the
-evaluator's point values of the round's order at the retained points, which are distinct,
-positive and enumerate the grid; the common denominator is nonzero; and the magnitudes admit
-bounds with a pair width beyond the bit bound of the accumulated pair and the bit length of
-the interpolation stage. -/
+/-- An **evaluation stage** runs from the grid store to the store `Evaluated` above.
+Its pairs give the values for the round's order at distinct positive points that
+enumerate the grid. The common denominator is nonzero. The pair width must hold
+the accumulated pair and cover the bit length of the interpolation stage. -/
 structure EvalStage (K : Type) [DecidableEq K] (r : Loop.Reg → K) (ρ : Layout.Reg → K)
     (l : Lag K) (Wd Out : K) : Type 1 where
   /-- The retained grid points of an input, numbered below the count. -/
@@ -199,8 +197,7 @@ structure EvalStage (K : Type) [DecidableEq K] (r : Loop.Reg → K) (ρ : Layout
   hden : ∀ (I : Input) (j : ℕ), den I j ≠ 0
   /-- The pair width is at least the bit length of the interpolation stage. -/
   hwidth : ∀ I : Input, interpWidth I.n ≤ pwidth I
-  /-- The magnitudes admit bounds with a pair width beyond the bit bound of the accumulated
-  pair. -/
+  /-- The magnitude bounds leave room for the accumulated pair at the chosen width. -/
   magnitudes : ∀ (I : Input) (j : ℕ), ∃ A G β g : ℕ,
     (∀ i < count I, |nums I j i| ≤ A ∧ (points I i : ℤ) ≤ G) ∧ |den I j| ≤ A ∧ 1 ≤ G ∧
       A ≤ 2^β ∧ G < 2^g ∧ lagBits (count I) g β + 2 ≤ pwidth I

@@ -910,7 +910,7 @@ def wiredAntichain (n : ℕ) : Bool :=
   let u : SampleSweep.Context := ⟨0,n,[n]⟩
   let G := n+1
   let w := Points.interpWidth n
-  let outer : Store Bus
+  let outer : Store Bus := fun
     | .source => [false,true,false]
     | .work .wd => unary w
     | .work .acc => [true,false]
