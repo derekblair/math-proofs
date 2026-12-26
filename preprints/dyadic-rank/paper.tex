@@ -2923,4 +2923,219 @@ rank counters, storage, addressing and control. The integer
 projection table of the board has its own separate budget. This argument
 gives neither a total archive charge nor a bit-time theorem.
 \endgroup
+
+\page{Two reconstructions from one rectangle}
+\begingroup\small
+\head{The stored data.}
+Use the ordering and the winning identifiers of Section 43.
+Let $A$ have $a$ rows, of which $s$ were selected into $U$.
+Assume a bound $r\ge1$ on the rational ranks of both directed
+sibling blocks at every split. Then $s\le\min(a,r)$.
+Pack the $as$ overlaps in $M=AU^\top$ in row order, with
+the winners as the column order. Restriction to the winning rows
+gives $G=UU^\top$. Feed this square to Section 47 and feed both
+arrays to the uniform projection of Section 44. The results,
+including the two counters, agree with the construction from
+supports (\code{packedRun\_eq}). No further host query is needed.
+
+For example, with winners $110,010$, a source row $100$ has
+overlaps $(1,0)$. The Gram matrix has rows $(2,1),(1,1)$
+and determinant one. Multiplication by its adjugate gives
+$(1,-1)$, so even this binary input needs a signed table.
+
+\head{One bank for selection and projection.}
+Use $c$ and $L$ from Section 47. The projection radius is
+$B=sL\cdot s!L^s$. With $u=c(n)+c(L)$ we have
+$s!L^s\le 2^{us}$ and $sL\le2^u$. Hence
+\[
+ \ell=c(2B+1)\le u(s+1)+2\le (n+1)(u+2).
+\]
+The first $\ell$ primes in the selection bank are exactly the
+ordered reconstruction list (\code{projection\_prefix}). They
+need no further primality tests. At $s=0$ this prefix is empty.
+The divisor keeps its separate odd-prime search.
+
+\head{Amortization.}
+Write $H_r=c(r+1)+c(L)+2$, $t=2rH_r$, $k=c(L+1)$,
+$b=\code{wordWidth}(r+1,L)$, $h=4(b+1)k$,
+$P_b=4(b+1)b+2(b+1)$ and $V=\code{perCube}(b,k)$.
+At reconstruction address width $\alpha$, set
+\[
+ \begin{aligned}
+ X&=r^2h+b+22r^3 V,& Y&=rh+r^2P_b,\\
+ Z&=2(23t^2+25t+1)V+(\alpha+1)(3t+1),&
+ U_r&=2H_r X+tY+rZ .
+ \end{aligned}
+\]
+The projection costs at most $\ell(X+aY)+asZ\le aU_r$.
+Indeed $\ell\le2sH_r$ bounds the square work by $2aH_r X$
+and also gives $\ell\le t$ (\code{uniformBudget\_le}).
+
+Let $F_r$ denote the entire bracket in Section 48 at order $r$.
+Its terms increase weakly with the order. Put
+$D_r=(c(L)+4)F_r48^{\lfloor c(r)/2\rfloor}$.
+For $s>0$ use $c(L)s+4\le a(c(L)+4)$. Including $s=0$ gives
+$aD_r+\code{boardBudget}(0)$ for the divisor
+(\code{divisor\_amortized}), with the host size implicit.
+\endgroup
+
+\page{Charging the actual candidates}
+\begingroup\small
+\head{A common allowance for the inverse.}
+Consider a ballot with $d>0$ distinct identifiers. Set
+$j=c(d)$, $b=\code{wordWidth}(d,L)$ and
+$S(x)=8(x+1)(c(x+1)+1)$. Use
+\[
+ N=S(2^j+18),\qquad b'=\max(b,c(N)),\qquad
+ J(N)=2c(2(N+1)+1)(c(N)+2)N .
+\]
+The auxiliary prime for the binary trial is at most $N$.
+Thus $b'$ covers the ordinary words and those of the lift.
+Reserve the marking columns $J(N)$, a scan, the coefficient
+setup of Section 47 and the inverse work of Section 39 at every
+trial, even when the lift is unnecessary. The common allowance is
+\[
+ I(d)=J(N)+(N+1)(b'+1)+A_{b'}
+        +(8b'+148000)48^{\lfloor j/2\rfloor}P_{b'} .
+\]
+This bounds the indicated terms at either width
+(\code{inverseFee\_covers}). It assumes shared subproducts.
+Add the reduction, flags and comparisons of Section 43 to get
+\[
+ V(d)=d^2[4(b+1)k+b+1]+(2d+1)c(d+1)+I(d).
+\]
+This is nondecreasing. A leaf has at most one candidate and a
+merge at most $2r$, since each child returns a basis. For
+$d>0$ there are at most $d[c(2r)+c(L)+2]$ trials.
+For $d=0$ skip the ballot entirely (\code{panelBatch\_spec}).
+
+\head{Identifiers.}
+Use the stable gather of Section 44 on the positional flags.
+Set $K=2k+2$ for an equality test or a gather position.
+The duplicate scan uses at most $2d^2$ tests, so together
+with the $d$ positions the charge is at most $d(1+4r)K$.
+With $x$ source rows we have $d\le x$, hence a bound $xF$ where
+\[
+ F=[c(2r)+c(L)+2]V(2r)+(1+4r)K .
+\]
+
+\head{Overlaps.}
+Let $H=c(n)$, let $w$ be the arena address width, and put
+$\tau=1+3w$, $Q=(H+1)(\tau+k+1)$. A pair with first support
+$R_i$ costs $(2+|R_i|)(H+1)$ heap reads. The adder count is at
+most the read count. Reserve a $k$-bit overlap write per read.
+For source mass $M=\sum_i |R_i|$ the candidate square costs
+at most $(2x+M)2rQ$, since its rows are a subset of the source.
+Both $x$ and $M$ add over disjoint children. Thus the whole
+selection costs at most $(H+1)[(2x+M)2rQ+xF]$
+(\code{chosen\_le}), including the leaf level.
+\endgroup
+
+\page{Summing the archive over the host}
+\begingroup\small
+\head{A directed board.}
+For $a$ source rows with mass $M$, the final rectangle of
+Section 49 costs at most $(2a+M)rQ$ for queries and writes.
+Add the selection of Section 50. The coefficient of $M$ is now
+\[
+ E=((H+1)2r+r)Q .
+\]
+Each signed word has $B_s=(c(s+1)+c(L))(s+1)+2$ bits.
+The output payload has $sH+(as+1)B_s$ bits, including identifiers
+and one divisor. It fits in $a[H+(r+1)B_r]+B_r$. Define
+\[
+ \begin{aligned}
+ R &=2E+(H+1)F+U_r+D_r+H+(r+1)B_r,\\
+ C &=\code{boardBudget}(0)+B_r .
+ \end{aligned}
+\]
+Combining these terms gives $ME+aR+C$
+(\code{buildPanel\_spec}). In particular, the cost of an empty
+board does not disappear when there are no source rows.
+
+\head{The split recurrence.}
+Let $x$ distinct vertices span $e$ directed incidences, counting
+each ordered pair once. At a split, $e$ partitions into the two
+child counts and the two directed crossing masses. The source
+lengths of the two boards sum to $x$. Pay two directory reads
+and two fixed fees at each internal node. Induction at depth
+$d$ gives
+\[
+ eE+dxR+2(2^d-1)(C+\tau).
+\]
+At depth zero the tree charge is zero, so any remaining loops
+only loosen the bound. The same induction identifies the output
+tree with the selected archive of Section 45
+(\code{buildTree\_spec}). No basis is supplied to the algorithm.
+
+\head{From lists.}
+Let $m_0$ count all input neighbour entries, including repeats.
+At the root $e\le m_0$. Use
+$w=c(n+\code{setup}(n,m_0)+1)$. Including the compiled arena
+and the single shared bank gives the following archive allowance
+(\code{buildArchive\_spec}).
+\[
+ \begin{aligned}
+ \mathcal A={}&\code{setup}(n,m_0)\tau+\code{bankBudget}(n)\\
+              &+m_0E+HnR+2(2^H-1)(C+\tau).
+ \end{aligned}
+\]
+For polylogarithmic address widths and $n\ge1$ the displayed
+terms grow as $\soft(m_0r+nr^3)$. The uniform projection still
+has a cubic rate per source row. The exponent $14/5$ for the
+panel arithmetic does not extend to this entire schedule.
+\endgroup
+
+\page{What the archive charge buys}
+\begingroup\small
+\head{One preparation per run.}
+Construct the archive from the lists, form the product of its
+own divisors and screen against that product. For product address
+width $A$ and $W=Hc(L)n+3\cdot2^H-2$, Sections 46 and 51 give
+\[
+ \mathcal P=\mathcal A+3H\mu(W)+(4H+1)W+10A\,2^H+2\cdot2^H .
+\]
+The tree equality of Section 51 lets us use the very same boards
+in the product and in the residue oracle (\code{pipeline\_spec}).
+The screening certificate of Section 45 therefore applies to
+the chosen basis, regardless of ties in the selection.
+
+\head{Outputs.}
+Use integer weights bounded in magnitude by $M$.
+Let $S$ be \code{setupColumns} for the screen, product $D$,
+host size, weight bound and role count of Section 45.
+The masked parallel-path sum carries the charge $\mathcal P+S$
+(\code{runPaths\_spec}). Here $p$ counts internal roles.
+For labeled injections of $K_{2,p}$ assume a loopless host
+and $M\ge1$. With $q=c(2(nM)^{2+p}+1)$ and $J$ the
+\code{WordSieve.columns} charge at the chosen residue width,
+the bound is $\mathcal P+qJ+S$ (\code{runInject\_spec}).
+
+On a symmetric loopless host take unit weights and $p\ge3$.
+Divide the absolute labeled count by $2p!$. The quotient
+counts edge sets, the remainder is zero and the extra charge is
+\[
+ [1+c(n)(2+p)]\,[c(2p!)+1]
+ \qquad(\code{runCopies\_spec}).
+\]
+This uses the division counter at the input length of Section 15.
+
+\head{Evidence and limits.}
+An independent integer check covered all $66\,067$ directed
+hosts through four vertices with loops allowed, then $288$
+larger cases with shuffled orders and repeated neighbours.
+It checked selection ranks, signed reconstruction, factorization,
+products and the archive inequalities. It uses separate arithmetic
+and need not select identical pivots.
+
+Sections 47--52 are partial and their Lean source is
+\textbf{UNVERIFIED} pending a fresh build, axiom audit and replay.
+The sums combine specified adder columns, gates and transfers.
+They exclude evaluation of the traversal leaves. They also leave
+open the full costs of producing pivot flags and ranks, wiring
+the binary lift, decoding constants, indexing and reading prime
+prefixes, allocating storage, enforcing sharing, addressing,
+control and output encoding. The bit-time claim of Section 6
+remains open.
+\endgroup
 \end{document}
