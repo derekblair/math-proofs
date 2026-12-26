@@ -768,13 +768,97 @@ $$
 $$
 This prices one initial prefix check and one index walk, including
 its initial solve. It aggregates gates, tape length and specified
-list transfers. The input and key encodings are assumed available.
-Generating the candidates, constructing canonical keys, preparing
-the layout and accounting for list control, temporary storage, head
-movement and wiring on a bit machine remain open. End-to-end time
-is still a written argument.
+list transfers. This estimate assumes the input and key encodings
+are available.
+
+### Canonicalization from a raw payload (PARTIAL, Lean UNVERIFIED)
+
+Fix $b,u,v,w$ as above. The [row reader](URMCanonPins.lean)
+separates the masks, endpoints, flags and ranks by fixed wire
+positions. The raw payload has $d_{uv}=2b+v+(b+3v)w$ bits.
+For one incidence, the two endpoint mismatch flags cost $4w$
+gates. Complementing their conjunction costs two more. For one
+comparison use the carry of the second rank plus the complement
+of the first plus one. Conjoin the result with the two live bits.
+The [expanded summary](URMCanonRead.lean) therefore costs
+$$
+ R_{uv}=v(b+u)(4w+2)+(b+v)^2(6w+2).
+$$
+It includes the masks and selection flags by projection. Each
+summary feeds every permutation test.
+
+For each of the $N_{uv}$ [raw rows](URMRows.lean) in the given
+dimensions, test all $u!v!$ pairs of permutations. The
+[field test](URMCanonTests.lean) ORs the XORs starting at false
+and complements the result. The [five tests](URMCanonOrbit.lean)
+use $I_{uv}=2b+v(b+u)+v+(b+v)^2$ positions. With five complements
+and four ANDs their cost per permutation pair is $T_{uv}=2I_{uv}+9$.
+OR these results starting at false. This accepts exactly the
+presentations of the input summary. The
+[selector](URMCanonSelect.lean) folds from the right, switching
+the whole payload on every hit. The first passing row in field
+order wins, including when several orientations or rank values
+present the same summary. The input itself passes.
+
+[Canon.writeKey_spec](URMCanonKey.lean) identifies the tagged
+result with the existing canonical encoding. With one input
+decoder and one decoder per candidate, the gate count is
+$$
+ \Gamma_{uv}=R_{uv}+N_{uv}\big(R_{uv}+u!v!(T_{uv}+1)+3d_{uv}\big).
+$$
+The dimension tags are fixed constants. The price is independent
+of the payload. The value comparison assumes an encoding of a row.
+
+[Raw emissions](URMCanonRaw.lean) use the existing child tables.
+The [ordered correspondence](URMCanonIncoming.lean) holds before
+collection, since bindings change the values alone and a carried
+key is already canonical. [Insertion](URMCanonInsert.lean) now
+compares bit strings directly. The [fold](URMCanonGather.lean)
+recovers the original book, table in encoded form and test count.
+[Pairing the raw fields with operations](URMCanonNode.lean) loses
+no positions under the order invariant. The
+[five node cases](URMCanonStep.lean) establish this invariant
+for the jobs from the existing assembler. The
+[root step](URMCanonRoot.lean) includes the query key and recovers
+the same output reference and program.
+
+For $u,v\le3b$ let $Y_b$ denote $2R_{uv}+T_{uv}+1+3d_{uv}$
+evaluated at $u=v=3b$. Both $N_{uv}$ and $u!v!$ are bounded by
+$S$. Their product is at most $2^A$, so the
+[per-row price](URMCanonCost.lean) is at most $Y_b2^A$.
+The [schedule bound](URMCanonTotal.lean) charges every emitted
+row including repeats, plus the root query. The added term is
+$P_{\rm can}\le (D+1)Y_b2^{2A}$, giving
+$$
+ P_{\rm can}+2g+P_{\rm key}+\Phi_a(r)+X_\ell(r)
+ \le 2|V|^2+\big((D+1)(Y_b+L_b)+\Phi_a(3D)+X_\ell(3D)\big)2^{2A}.
+$$
+The reference recurrence supplies the raw fields and the assembler
+supplies the operations. The sum covers one local key circuit per
+emission. It does not charge for evaluating the reference functions,
+generating and testing local branches, constructing the constant
+lists or preparing the input layout. Wiring, list control, temporary
+storage and head movements on a bit machine remain open. End-to-end
+time is still a written argument.
 
 ## 6. Checks and limits
+
+The [canonicalization replay](urm-canonical-bits-audit.py) ran
+the gates in parallel across all raw rows of each shape. It used
+$b,u\in\{0,1\}$ and $v\in\{0,1,2\}$, then added $(0,2,2)$,
+$(1,2,1)$, $(2,0,1)$ and $(2,0,0)$. Two shapes had no rows.
+On the other fourteen, all 27,386 outputs agreed with a direct
+minimum obtained by sorting endpoint pairs, clearing inactive
+ranks, compressing distinct live ranks and minimizing over the
+renamings. There were 1,356 distinct representatives and 26,030
+changed rows. The $608{,}355{,}442$ logical permutation trials
+and the other operations in the formula together used
+$158{,}223{,}695{,}636$ logical gates. The counts matched each
+shape. In 1,061 separate right folds, 50,705 comparisons used
+3,348,919 gates. The stored keys, references and operand pairs
+for all 30,501 collisions agreed. The replay shares the previous
+writer, comparator and elementary gates. These finite tests do
+not check Lean elaboration or kernel acceptance.
 
 [urm-sequential-audit.py](urm-sequential-audit.py) evaluated the
 thirteen assembled programs by reading flat lists and using modular

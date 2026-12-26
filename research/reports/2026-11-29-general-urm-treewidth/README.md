@@ -766,8 +766,8 @@ at [URMNumbering.lean](URMNumbering.lean), line 58, and one
 `sorryAx`. The first change after the PDF rebuild `dc69c8573e95`
 applies `renameGreedy` to the live subtype with the equivalence
 explicit before reducing the endpoint and score projections.
-The theorem statement is unchanged. The repair and everything
-after it await a fresh bakkie run.
+The theorem statement is unchanged. The next bakkie check passed
+that line and stopped in the proof of tag erasure below.
 
 [Sequential.executeList_spec](URMSequentialProgram.lean) relates
 each prefix of the program to the entire stack of serialized cells
@@ -786,12 +786,54 @@ uses one XOR and one OR for each common position and one final XOR.
 [KeyBits.combined_bound](URMKeyBitsTotal.lean) includes collection,
 the final root lookup, the initial test, the tape and one index walk.
 The [signed report](SIGNED-COUNTING.md) gives the separate counters.
-Construction of the sorted layout, row generation, canonicalization
-and the remaining control and wiring costs still need bit bounds.
-The [TeX](../../../preprints/general-urm-treewidth/paper.tex) is
+The bound starts with key strings already available.
+
+### Constructing canonical keys (PARTIAL, Lean UNVERIFIED)
+
+The coordinator reported one error in bakkie run
+`verify-20261226i` at `2da6e106c6c6`. In
+[URMTagRun](URMTagRun.lean) line 20 the injectivity proof for
+two tagged exterior names failed. The three axiom reports for
+`forgetTag_bij`, `tag_run` and `untag_run` included `sorryAx`.
+The first change after the PDF rebuild `99fb4f5e329e` explicitly
+projects the equality in the union to the ambient occurrence
+type before applying subtype extensionality to the two exterior
+names. This source repair awaits rechecking on bakkie.
+
+[Canon.writeKey_spec](URMCanonKey.lean) starts with dimensions
+and the payload of an arbitrary raw row. It returns the exact
+tagged encoding of the minimum in [URMCanonical](URMCanonical.lean).
+It compares the five decoded fields under both renamings.
+The list of candidates is ordered by fields and numeric indices.
+The circuit needs no table of canonical labels.
+
+[Canon.incoming_labels](URMCanonIncoming.lean) identifies the
+ordered emissions before collection, with repetitions. The
+[right fold](URMCanonGather.lean) processes their raw payloads
+and stores bit strings with register references.
+[Canon.frame_spec](URMCanonStep.lean) supplies the alignment of
+the operations at all five kinds of node. The
+[root lookup](URMCanonRoot.lean) gives back the prepared machine
+and comparison count. The [combined bound](URMCanonTotal.lean)
+includes gates for every key construction and the root query.
+The [signed report](SIGNED-COUNTING.md) gives the exact costs.
+
+The key circuits use fixed wiring for each set of dimensions.
+Producing the raw fields and operations, generating the fixed
+lists, preparing the sorted edge layout and implementing control
+and memory accesses still need bit-time bounds. The
+[TeX](../../../preprints/general-urm-treewidth/paper.tex) is
 updated. The PDF awaits the coordinator's build.
 
 ### Finite checks
+
+[urm-canonical-bits-audit.py](urm-canonical-bits-audit.py)
+compared the circuit with direct orbit minimization on 27,386
+rows. All 1,356 distinct representatives agreed. The gate count
+matched in every nonempty layer. On 1,061 batches the stored
+strings, references and competition operands agreed with a fold
+on the direct representatives. This reuses the Python bit writer,
+comparison and elementary gates. It gives no Lean build evidence.
 
 [urm-sequential-audit.py](urm-sequential-audit.py) compared 450,582
 registers and 1,052 answers against the routed evaluator. On fixtures
