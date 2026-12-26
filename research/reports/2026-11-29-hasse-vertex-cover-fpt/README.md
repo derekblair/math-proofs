@@ -390,16 +390,23 @@ for scope and reproduction.
 
 ### Positive frames in the proposed stack implementation
 
-**PARTIAL, UNVERIFIED.** The [operand interface](HasseOperandSolver.lean)
-proposes a construction of both `SeededSolver` and `EvalStageBounded` from
-two fixed flows with a common time bound. [The local specifications](HasseOperandPlan.lean)
-give the exact input and output stores. `CellAssembly` must put both scaled
-Cramer operands on the register file for one visited cell. `DotNumerator`
-must put the active population equation's numerator at offset zero on the
-left operand. The constructed code reads the final divisor from the
-suspended target. Neither missing flow receives a matrix or a table as
-an extra input. The [verification record](../../../VERIFY-187.md#tranche-26-operand-programs)
-lists the outstanding checks and the module order.
+**PARTIAL, UNVERIFIED.** The proposed [record interface](HasseRecordSolver.lean)
+reduces the bounded evaluation stage and the seeded solver to one fixed
+stack routine. At a given row and column it must prepend the ordinary
+system entry and the corresponding entry after column replacement. The
+two tables must use the same enumerations. The orders and entries in
+the specification describe the output, and the machine has to derive
+them from its counters and the current frame.
+
+The [paired traversal](HasseRecordBuild.lean) counts the system order and
+visits the entries. The [determinant passes](HasseSystemOperands.lean)
+supply the two operands for exact division. The [last population sum](HasseDotNumerator.lean)
+reads the first block of the bank. For the right side of an equation,
+[a second flow](HasseRowDot.lean) reads a possibly shifted block once
+the row's offset has been supplied. Decoding the indices, generating the
+entries and proving the routine's time bound remain open, as does the
+unconditional machine theorem. The [verification record](../../../VERIFY-187.md#tranche-27-paired-system-entries)
+lists the proposed module order and pending checks.
 
 ## Near-optimal jump score histograms
 
