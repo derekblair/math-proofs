@@ -13,12 +13,12 @@ variable {V : Type*} {G F : SimpleGraph V} {R : Finset V} {x y : V}
 theorem neighbors_active (F : SimpleGraph V) (R : Finset V) (x : V) :
     neighborsIn F R x ⊆ active F R := by
   intro z a
-  exact mem_filter.mpr ⟨(mem_neighbors.mp a).1,x,(mem_neighbors.mp a).2.symm⟩
+  exact mem_active.mpr ⟨(mem_neighbors.mp a).1,x,(mem_neighbors.mp a).2.symm⟩
 
 theorem Rigid.eight_active (r : Rigid G F R 5) (sub : F ≤ G) (live : ActiveIn F R) :
     8 ≤ (active F R).card := by
   obtain ⟨v,u,w,e⟩ := live
-  have deg := r.degree v (mem_filter.mpr ⟨u,w,e⟩)
+  have deg := r.degree v (mem_active.mpr ⟨u,w,e⟩)
   obtain ⟨z,p⟩ := card_pos.mp (show 0 < (neighborsIn F R v).card by omega)
   obtain ⟨a,f⟩ := mem_neighbors.mp p
   have deg' := r.degree z (neighbors_active F R v p)
@@ -70,7 +70,7 @@ theorem Rigid.twelve_active (r : Rigid G F R 5) (sub : F ≤ G) (live : ActiveIn
       apply eq_empty_iff_forall_notMem.mpr
       intro z i
       have e : (inside F R).Adj v z := (mem_neighbors.mp i).2
-      exact a (mem_filter.mpr ⟨e.2.1,z,e.1⟩)
+      exact a (mem_active.mpr ⟨e.2.1,z,e.1⟩)
   have total : (∑ v, (neighborsIn H univ v).card) = (active F R).card * 5 := by
     simp_rw [point]
     rw [← sum_filter,filter_mem_eq_inter,univ_inter,sum_const,smul_eq_mul]
@@ -105,7 +105,7 @@ theorem free42 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
   · obtain ⟨A,B,c⟩ := col
     by_contra bad
     have low (v) (a : v ∈ active F R) : 5 ≤ (neighborsIn G R v).card := by
-      obtain ⟨u,w,e⟩ := mem_filter.mp a
+      obtain ⟨u,w,e⟩ := mem_active.mp a
       have := lower_sum (k := 8) c bad ramsey_nine u
       have := lone_four core hk bd e R
       omega

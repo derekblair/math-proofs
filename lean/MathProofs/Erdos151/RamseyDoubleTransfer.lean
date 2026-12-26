@@ -92,7 +92,7 @@ theorem double_transfer (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
       fun _ _ _ _ => c.disjoint (mem_univ _) (mem_univ _)⟩
   have small {w} (a : w ∈ active F R) (b : w ∈ ({x,y} : Finset V)) :
       (neighborsIn (augment G A) R w).card ≤ 4 := by
-    obtain ⟨_,z,e⟩ := mem_filter.mp a
+    obtain ⟨_,z,e⟩ := mem_active.mp a
     apply le_trans _ (lone_four core hk bd e R)
     apply card_le_card
     intro r t

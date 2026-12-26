@@ -83,7 +83,7 @@ theorem free35 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
   by_cases col : ColorableOn G R
   · obtain ⟨A,B,c⟩ := col
     have low (v) (a : v ∈ active F R) : 5 ≤ (neighborsIn G R v).card := by
-      obtain ⟨u,w,e⟩ := mem_filter.mp a
+      obtain ⟨u,w,e⟩ := mem_active.mp a
       have := lower_sum (k := 7) c bad ramsey_eight_counting u
       have := lone_four core hk bd e R
       omega

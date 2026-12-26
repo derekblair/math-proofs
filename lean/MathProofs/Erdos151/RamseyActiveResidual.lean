@@ -20,14 +20,14 @@ theorem extend (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
     (many : k < I.card + t) : False := by
   let N := fun v => neighborsIn A (R \ active F R) v
   have four (v) (u : v ∈ I) : (N v).card ≤ 4 := by
-    obtain ⟨_,w,f⟩ := mem_filter.mp (i u)
+    obtain ⟨_,w,f⟩ := mem_active.mp (i u)
     apply le_trans _ (outside_four core hk bd f)
     apply card_le_card
     intro z j
     obtain ⟨r,e⟩ := mem_neighbors.mp j
     obtain ⟨s,no⟩ := mem_sdiff.mp r
     exact mem_sdiff.mpr ⟨mem_neighbors.mpr ⟨mem_univ _,sub e⟩,fun a =>
-      no (mem_filter.mpr ⟨s,v,(mem_neighbors.mp a).2.symm⟩)⟩
+      no (mem_active.mpr ⟨s,v,(mem_neighbors.mp a).2.symm⟩)⟩
   let U := (R \ active F R) \ I.biUnion N
   have room : m ≤ U.card := by
     have loss := card_biUnion_le_card_mul I N 4 four

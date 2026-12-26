@@ -24,14 +24,14 @@ theorem three_active (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
   have i := s (mem_insert_self _ _)
   have j : y ∈ active F R := s (by simp)
   have k : w ∈ active F R := s (by simp)
-  obtain ⟨u,v,e⟩ := mem_filter.mp i
+  obtain ⟨u,v,e⟩ := mem_active.mp i
   have few : (neighborsIn F R x).card ≤ 2 := by
     by_contra! big
     obtain ⟨J,h,sz,ind⟩ := pair_of_three (link core.1 hk R x) big
     have sub : J ⊆ active F R := by
       intro r m
       obtain ⟨p,q⟩ := mem_neighbors.mp (h m)
-      exact mem_filter.mpr ⟨p,x,q.symm⟩
+      exact mem_active.mpr ⟨p,x,q.symm⟩
     have count : 1 < J.card := by omega
     obtain ⟨r,l,d,o,ne⟩ := one_lt_card.mp count
     exact ind l o (clique (sub l) (sub o) ne)
@@ -88,9 +88,9 @@ theorem replace_wings (core : Core G F) (hk : G.CliqueFree 4)
     obtain ⟨_,no,h⟩ := ex w j
     rcases mem_insert.mp i with rfl|r
     · exact no (core.1 bz)
-    exact (mem_sdiff.mp r).2 (mem_filter.mpr ⟨(mem_sdiff.mp r).1,h⟩)
+    exact (mem_sdiff.mp r).2 (mem_active.mpr ⟨(mem_sdiff.mp r).1,h⟩)
   have size : R.card + 1 ≤ (S ∪ W).card := by
-    have az : z ∈ active F R := mem_filter.mpr ⟨m,b,bz.symm⟩
+    have az : z ∈ active F R := mem_active.mpr ⟨m,b,bz.symm⟩
     have out : z ∉ R \ active F R := fun i => (mem_sdiff.mp i).2 az
     rw [card_union_of_disjoint dis,t]
     unfold S
@@ -119,7 +119,7 @@ theorem replace_wings (core : Core G F) (hk : G.CliqueFree 4)
     rcases mem_insert.mp r with rfl|r
     · exact miss (mem_neighbors.mpr ⟨mem_union_right _ m,core.1 bz⟩) e
     obtain ⟨d,o⟩ := mem_sdiff.mp r
-    exact o (mem_filter.mpr ⟨d,v,(h w d e).symm⟩)
+    exact o (mem_active.mpr ⟨d,v,(h w d e).symm⟩)
   refine ⟨S ∪ W,⟨?_,?_⟩,size,z,mem_union_left _ (mem_insert_self _ _),b,bz.symm⟩
   · apply disjoint_left.mpr
     intro w i j

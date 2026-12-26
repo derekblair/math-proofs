@@ -14,7 +14,7 @@ theorem active_pair_of_keep (s : J ⊆ neighborsIn F R x) (ind : Independent G J
     (many : 2 ≤ J.card) {U : Finset V} (keep : J ⊆ U) :
     ∃ v ∈ active F U, ∃ w ∈ active F U, v ≠ w ∧ ¬ G.Adj v w := by
   have live (v) (i : v ∈ J) : v ∈ active F U :=
-    mem_filter.mpr ⟨keep i,x,(mem_neighbors.mp (s i)).2.symm⟩
+    mem_active.mpr ⟨keep i,x,(mem_neighbors.mp (s i)).2.symm⟩
   obtain ⟨v,i,w,j,ne⟩ := one_lt_card.mp many
   exact ⟨v,live v i,w,live w j,ne,ind i j⟩
 
@@ -166,8 +166,8 @@ theorem pair_second (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
   rw [card_singleton] at rsize
   have wr : w ≠ r := by rintro rfl; exact f (core.1 (mem_neighbors.mp t).2)
   exact free_anchor m h c (double34 core hk bd (by omega)
-    (mem_filter.mpr ⟨mem_union_left _ (mem_dual.mpr ⟨b,ne,f⟩),x,ew.symm⟩)
-    (mem_filter.mpr ⟨mem_union_right _ (mem_singleton_self _),v,(mem_neighbors.mp t).2.symm⟩)
+    (mem_active.mpr ⟨mem_union_left _ (mem_dual.mpr ⟨b,ne,f⟩),x,ew.symm⟩)
+    (mem_active.mpr ⟨mem_union_right _ (mem_singleton_self _),v,(mem_neighbors.mp t).2.symm⟩)
     wr g)
 
 /-- At degree at most seven the old 42-vertex step works. At eight

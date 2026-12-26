@@ -71,7 +71,7 @@ theorem rigid_of_failure (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G
     Rigid G F R (k-3) := by
   have cap := degree_cap (k := k+1) hk bad
   have minF (v) (a : v ∈ active F R) : k-3 ≤ (neighborsIn F R v).card := by
-    obtain ⟨u,w,e⟩ := mem_filter.mp a
+    obtain ⟨u,w,e⟩ := mem_active.mp a
     have := active_degree core hk bd e R
     by_contra! small
     exact bad (descend (m := m) (k := k+1) core hk bd u e (by omega) (by omega) (lower v a)
@@ -89,7 +89,7 @@ theorem rigid_of_failure (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G
   have bound {v w} (u : v ∈ R) (a : w ∈ R) (e : F.Adj v w) :
       (neighborsIn G (neighborsIn G R v) w).card ≤ k-6 := by
     by_contra! high
-    have act : v ∈ active F R := mem_filter.mpr ⟨u,w,e⟩
+    have act : v ∈ active F R := mem_active.mpr ⟨u,w,e⟩
     have b : w ∈ neighborsIn F R v := mem_neighbors.mpr ⟨a,e⟩
     obtain ⟨z,p⟩ := card_pos.mp (off act b).1
     obtain ⟨j,ne,no⟩ := mem_dual.mp p
@@ -113,7 +113,7 @@ theorem rigid_of_failure (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G
       (neighborsIn F R v).card = k-3 ∧
       (neighborsIn G (neighborsIn G R v) w).card = k-3-3 ∧
       neighborsIn G (neighborsIn G R v) w = neighborsIn G (neighborsIn F R v) w := by
-    have act : v ∈ active F R := mem_filter.mpr ⟨u,w,e⟩
+    have act : v ∈ active F R := mem_active.mpr ⟨u,w,e⟩
     have b : w ∈ neighborsIn F R v := mem_neighbors.mpr ⟨a,e⟩
     have inc : neighborsIn G (neighborsIn F R v) w ⊆ neighborsIn G (neighborsIn G R v) w :=
       filter_subset_filter _ (fun _ i =>

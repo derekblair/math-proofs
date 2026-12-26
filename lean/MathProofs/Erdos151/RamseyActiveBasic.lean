@@ -11,12 +11,17 @@ variable {V : Type*} {G F A B : SimpleGraph V} {R I : Finset V} {x y : V} {k m t
 
 def active (F : SimpleGraph V) (R : Finset V) := R.filter fun v => ∃ w, F.Adj v w
 
+/-- Expose the witness before introducing a finite enumeration of V.
+This keeps the decision procedure for the existential internal to active. -/
+theorem mem_active : x ∈ active F R ↔ x ∈ R ∧ ∃ w, F.Adj x w :=
+  mem_filter
+
 theorem active_sub (F : SimpleGraph V) (R : Finset V) : active F R ⊆ R :=
   filter_subset _ _
 
 theorem active_pos (a : ActiveIn F R) : 0 < (active F R).card := by
   obtain ⟨v,u,f⟩ := a
-  exact card_pos.mpr ⟨v,mem_filter.mpr ⟨u,f⟩⟩
+  exact card_pos.mpr ⟨v,mem_active.mpr ⟨u,f⟩⟩
 
 theorem one_independent (A : SimpleGraph V) (x : V) : Independent A {x} := by
   intro u v i j e
@@ -63,7 +68,7 @@ theorem budget (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
   have b := (c.flip.augmented_thin bad).outside (active_sub F R)
   have point (v) (u : v ∈ active F R) :
       (neighborsIn (augment G A) R v).card + (neighborsIn (augment G B) R v).card ≤ k + 4 := by
-    obtain ⟨r,w,f⟩ := mem_filter.mp u
+    obtain ⟨r,w,f⟩ := mem_active.mp u
     rw [combined_degree c r]
     exact Nat.add_le_add (degree_cap hk bad v) (lone_four core hk bd f R)
   have p := sum_le_sum point
