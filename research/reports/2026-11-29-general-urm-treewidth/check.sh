@@ -15,7 +15,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestLift URMRecompression URMReduction URMKruskal URMExterior URMVertexLift \
         URMTraceNames URMSlotLift URMStateKey URMPieceWitness URMInduced URMAlignment \
         URMFiniteKey URMParent URMProject URMDouble URMOptimumFilter URMUnrank \
-        URMConditioned URMSigns URMRows URMPins URMCells URMJoinCells URMRun \
+        URMConditioned URMSigns URMFiber URMRows URMPins URMCells URMJoinCells URMRun \
         URMTransition URMRescale URMJoinForest URMOutput URMRowJoin URMTable URMCanonical \
         URMRowForest URMIntroduce URMClean URMSlots URMForget URMEdge URMNumbering URMNumberedSafe \
         URMChoice URMRecurrence URMReadout URMProgram URMReachable URMSize URMVisits URMSchedule URMSlotRead URMContributions URMCoverage \
