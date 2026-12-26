@@ -183,3 +183,12 @@ Run `python3 -B jump_target_trace_replay.py` here. The [replay](jump_target_trac
 The inputs are all 408 naturally labelled orders through five vertices, chains in both directions on 7, 9 and 11 vertices and the height-two order with cover graph $K_{3,4}$. The four weight patterns are unit, zero, negative unit and a mixture of $-2^{101},0,2^{107}+1$.
 
 A second comparison uses seed 19637 for independent schedules on the 408 small orders. It derives ranks by compressing the target code and compares every line with the weak-order scans in [the signed compiler replay](jump_separator_program_replay.py). This includes the order of signed operands, all local tip prefixes and the product bounds. It also checks compression on all dense orders through seven positions. See the [results](../../../VERIFY-196.md#tranche-37-checks) and [proof map](../../../lean/docs/hasse-jump.md#tranche-37-drafts). The Lean drafts are **UNVERIFIED**.
+
+## Tranche 38 replay
+
+Run `python3 -B jump_emission_replay.py` here. The [replay](jump_emission_replay.py) builds a list of independent paired writes from the completed numerical sheets. Tip checks use the sign bit and a zero test on the magnitude. Both signs of zero have the same effect. Forks use two projections, an incoming and outgoing conflict test, binary addition and a count of distinct projected classes. The script tests padded values and stores each negation even when the positive line is empty.
+
+* With seed 19638 it shuffles target orders on independently generated schedules for every naturally labelled order through five vertices. The recursive [reference](jump_separator_program_replay.py) enumerates dense orders and computes signed scores. Both implementations receive the same ordered targets. The script checks every relative operand, mask and root flag, then ranks and recovers every winning decision matrix with padded and unpadded indices.
+* A second run takes the outputs of the [automatic numerical traversal](jump_target_trace_replay.py), adding chains in both directions on 7, 9 and 11 vertices and a complete bipartite example. Both runs compare prefix counts to subsets obtained from literal extensions. On the longer chains every subset of the unique extension's bumps is feasible. The automatic replay uses Python table order, without claiming identity with Lean's state enumeration order.
+
+See the [finite results](../../../VERIFY-196.md#tranche-38-checks) and [proof map](../../../lean/docs/hasse-jump.md#tranche-38-drafts). The Lean proofs are **UNVERIFIED**.
