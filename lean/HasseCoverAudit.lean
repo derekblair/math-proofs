@@ -175,6 +175,7 @@ import HasseFlowComparison
 import HasseOrderVisits
 import HasseOrderComparison
 import HasseProperClock
+import HasseMachineDegree
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -262,7 +263,7 @@ open Lean
     `HasseConvolutionReplay, `HasseReplayCutoff, `HasseInterpolationReplay, `HasseInputClock,
     `HasseMachineCutoff, `HasseFlowSite, `HasseInterpolationSite, `HasseSparseReplay, `HasseSegmentReplay, `HasseSegmentClock,
     `HasseFlowComparison, `HasseOrderVisits, `HasseOrderComparison,
-    `HasseControllerComparison, `HasseProperClock]
+    `HasseControllerComparison, `HasseProperClock, `HasseMachineDegree]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2574,3 +2575,11 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.proper_traces
 #print axioms HasseCounting.Stack.SampleSweep.proper_machines
 #print axioms HasseCounting.Stack.SampleSweep.Segment.calls_eq
+#print axioms HasseCounting.Stack.SampleSweep.oneEdge_cover
+#print axioms HasseCounting.Stack.SampleSweep.oneEdge_proper
+#print axioms HasseCounting.Stack.SampleSweep.visits_quartic
+#print axioms HasseCounting.Stack.SampleSweep.oneEdge_lower
+#print axioms HasseCounting.Stack.SampleSweep.degree_lower
+#print axioms HasseCounting.Stack.SampleSweep.MachineTime.mono
+#print axioms HasseCounting.Stack.SampleSweep.paired_degree
+#print axioms HasseCounting.Stack.SampleSweep.adaptive_degree

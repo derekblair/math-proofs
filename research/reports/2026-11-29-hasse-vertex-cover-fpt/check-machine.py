@@ -36,6 +36,7 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "directValue_eq", "directKernel", "directSweep", "directInterpolation",
            "lag_budget_range", "pairedReplayBound", "adaptiveReplayBound",
            "Segment.check_trace", "Segment.both_traces", "Segment.both_cutoffs", "Segment.both_machines",
+           "oneEdge_lower", "degree_lower", "paired_degree", "adaptive_degree",
            "proper_traces", "proper_machines", "paired_floor", "Segment.calls_eq",
            "pairedReplay", "adaptiveReplay_empty", "adaptiveReplay_bits", "adaptiveReplay_outputs"}
 COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.BooleanTime.mono",
