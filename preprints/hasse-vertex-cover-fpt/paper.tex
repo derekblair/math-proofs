@@ -60,15 +60,15 @@ $h\leq 2k$. Enumerate the permutations of $H$, discarding inversions.
 Every full extension has exactly one surviving subsequence on $H$.
 
 \sub{Fix a surviving order}
-Number the core positions from 1 through $h$. Outside label $x$ may use
-gap $j$, after exactly $j$ core labels, when all core predecessors have
-positions at most $j$ and all core successors have positions greater than
-$j$. These conditions describe an interval in $\{0,\ldots,h\}$.
+Number the core positions from 1 to $h$. Gap $j$ follows $j$ core labels.
+For an outside label $x$, let $p,s$ be the positions of its last core
+predecessor and first core successor, defaulting to $0,h+1$. Transitivity
+gives $p<s$, so the allowed gaps $p\le j<s$ form a nonempty interval.
 
-They enforce comparisons between outsiders too. If $x<y$ are both outside,
-the first step on a saturated chain from $x$ to $y$ ends at a core label
-strictly below $y$. That label separates every allowed gap of $x$ from
-every allowed gap of $y$. Consequently the order inside each gap is free.
+If $x<y$ are both outside, the first step on a saturated chain from $x$
+to $y$ reaches a core label strictly below $y$. It separates every
+allowed gap of $x$ from every allowed gap of $y$. Thus each surviving
+order extends, and the order inside each gap is free.
 
 \sub{Count words}
 Put labels with the same allowed interval into a type. For a uniform
@@ -228,14 +228,14 @@ Factorials and the final sum fit this bound. Schoolbook arithmetic and
 sequential record scans therefore suffice for fixed-parameter bit time.
 
 \boxnote{{\bf Formal scope.} Lean checks the count and algebraic bounds.
-The stack proofs await verification. For $L=n^2+n+1$ input bits the
-proposed bound is $C(k)(L+1)^4$, with $285xL^2$ at $h=0$ and
+The stack proofs remain unverified. For $L=n^2+n+1$ bits the proposed
+bound is $C(k)(L+1)^4$, with $285xL^2$ at $h=0$ and
 $(51+238(2k)^{2k})L^3$ at $h=n>0$ after shortcuts.
-For $0<h<n$, $h\ge2$ and each of $q$ compatible orders uses $a\ge x$
-samples. At width $W\ge8(2^{400}x)^3$, pair products cost at least
-$4a^2W^2\ge2^{2408}L^4\ge2^{2422}$ steps per order. One edge and
-isolated labels exclude cubic time at $k=1$ for both programs.
-At the same step inside call $i$ of $q$ (numbered from one), the
-proposed remaining times differ by $(q-i)(3h+5)$ steps. Replay uses
-convolution to reach later calls. A full interpolation remains unobserved.}
+For $0<h<n$ the coefficient is positive, so both operands of the final
+division have the same sign. For $a$ integer samples the unreduced
+denominator has one negative factor per unordered pair of nodes.
+Thus all orders share one proposed reconstruction time,
+at least $4a^2W^2$ steps for width $W\ge8(2^{400}x)^3$ and $a\ge x$.
+One edge with isolated labels rules out cubic time in $L$ for both
+programs at $k=1$. A full interpolation run remains unobserved.}
 \end{document}
