@@ -115,14 +115,17 @@ class Overlay:
         return payload
 
     def write(self, qs, work):
-        stack = pos = 0
+        stack = pos = transferred = 0
         for q in qs:
             assert 2 <= q <= 1 << self.b
+            transferred += 2*self.b*pos
             stack = (stack << (2*self.b)) | q
             pos = adc(self.L, pos, 1)
+            transferred += 2*self.b*pos
             assert pos < 1 << self.L and self.b*pos < self.k
             assert stack < 1 << (2*self.b*pos)
-        return pos, self.encode(pos, stack, 1, 0), work
+        transferred += 2*self.b*pos + 2*self.k
+        return (pos, self.encode(pos, stack, 1, 0), work), transferred
 
     def decode(self, pos, payload):
         d = self.k-self.b*pos
@@ -137,14 +140,15 @@ class Overlay:
         i = retreat(self.L, pos)
         if i is None:
             return None
-        stack, m, x = self.decode(pos, payload)
-        tail, q = divmod(stack, 1 << (2*self.b))
+        # Read the low block only. The surviving primes are outside it.
+        boundary = 2*(self.k-self.b*i)
+        mask = (1 << boundary)-1
+        q, m, x = self.decode(pos, payload & mask)
         assert 2 <= q <= 1 << self.b
         value, work = read(q, work)
         m, x = update(self.b, self.k, self.radius, m, x, q, value)
-        new = self.encode(i, tail, m, x)
-        # The unread prefix occupies exactly the same high bit positions.
-        assert (payload ^ new) >> (2*(self.k-self.b*i)) == 0
+        new = (payload & ~mask) | self.encode(i, 0, m, x)
+        assert (payload ^ new) >> boundary == 0
         return i, new, work
 
 
@@ -152,7 +156,7 @@ def check_overlay(qs, machine, cuts, target, read, reads, stats):
     """Restart with just the cursor, payload and workspace at every cut."""
     L, b, k = machine.L, machine.b, machine.k
     overlay = Overlay(L, b, k, machine.radius)
-    live = overlay.write(qs, 1)
+    live, transferred = overlay.write(qs, 1)
     saved = []
     reads.clear()
     for state, work in cuts:
@@ -162,6 +166,7 @@ def check_overlay(qs, machine, cuts, target, read, reads, stats):
         assert overlay.decode(i, live[1]) == (stack, m, x)
         saved.append(live)
         live = overlay.tick(live, read)
+        transferred += 4*(k-b*(i-1)) if i else k
     assert live is None and reads == list(reversed(qs))
     for j, start in enumerate(saved):
         reads.clear()
@@ -174,8 +179,9 @@ def check_overlay(qs, machine, cuts, target, read, reads, stats):
         assert reads == list(reversed(qs[:start[0]]))
         stats.update(overlay_restarts=1, overlay_replay_advances=len(reads))
     t = len(qs)
+    assert transferred == t*(4*k+4*b)+3*k
     stats.update(overlay_advances=t, overlay_bits=2*k+L, saved_bits=t*(b+1),
-                 padded=k > b*t+1, one_bit=b == 1 and t > 0)
+                 payload_traffic=transferred, padded=k > b*t+1, one_bit=b == 1 and t > 0)
 
 
 def check_run(qs, b, k, radius, target, residues, stats, *, replay=False):
