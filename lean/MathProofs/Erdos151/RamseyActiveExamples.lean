@@ -56,7 +56,7 @@ theorem example25_cap : capCheck example25 7 (List.finRange 25) = true := by
   decide +kernel
 
 theorem attained25 : ∃ G : SimpleGraph (Fin 25), Thin G univ 7 ∧ mass G univ = 2 * 65 :=
-  witness_seven example25_edges example25_triangles example25_cap
+  witness_seven (E := example25) (e := 65) example25_edges example25_triangles example25_cap
 
 def example26 := bitGraph 26
   [22020800, 2228484, 12845090, 1315088, 16845320, 17868804, 10571777,
@@ -77,6 +77,6 @@ theorem example26_cap : capCheck example26 7 (List.finRange 26) = true := by
   decide +kernel
 
 theorem attained26 : ∃ G : SimpleGraph (Fin 26), Thin G univ 7 ∧ mass G univ = 2 * 73 :=
-  witness_seven example26_edges example26_triangles example26_cap
+  witness_seven (E := example26) (e := 73) example26_edges example26_triangles example26_cap
 
 end Erdos151.FloorExamples

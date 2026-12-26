@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex tests on pages 16–34. We make no claim that H(n) equals 13 at a particular order.
+For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second uses tests on 34 vertices. Sections 94–101 give a separate computational argument for order 64, still conditional in Lean. We make no claim that H(n) equals 13 at a particular order.
 
 ### 1   From a free set to a transversal
 
@@ -1047,7 +1047,102 @@ The finite check gives edge minima 37, 44 and 51 at orders 19, 20 and 21. Its lo
 | 8 | 31–36 | 90, 99, 110, 121, 133, 144 |
 | 9 | 38–43 | 129, 140, 152, 163, 177, 191 |
 
-The finite computation removes 119 and 120 edges from the 34-vertex tests. Lean still requires the 44-edge floor for that step. At 132 edges the stronger floors in the induced sets of §77 invalidate ten of the eleven stored edge-count witnesses of §82. The witness at (3,23,39) passes these floors. Other counts might work at the ten affected triples, so all eleven remain open. Orders 63 and 64 remain open.
+These three floors remove 119 and 120 edges from the 34-vertex tests. The Lean theorem bound_from_twenty requires the 44-edge floor for that step. At 132 edges the stronger floors in the induced sets of §77 invalidate ten of the eleven stored edge-count witnesses of §82. The witness at (3,23,39) passes these floors. Other counts might work at the ten affected triples, so all eleven remain open. The next argument avoids this test at order 64.
+---
+
+# A second layer of deletions
+
+## Six numerical inputs for order 64
+
+### 94   Selecting the cores
+
+We use the deletion identity twice. For a graph with N vertices and E edges write d for the degree of the vertex removed and b for the edges left after deleting its closed neighborhood. By §22 the average of 2b + 2d² − ad is 2E(N − a)/N. For any fixed slope a there is a vertex at or below the average. Thus when E ≤ e and 0 ≤ a ≤ N we need only the cuts satisfying
+
+> N(2b + 2d² − ad) ≤ 2e(N − a).
+
+The core here is the induced graph left by the deletion, of order N − 1 − d. First take independence cap six. Starting at the floors in §§22, 53 and 86, use §92 on the selected cores of cap five, without assuming that the chosen vertex has minimum degree. The program tight_catalogue.py gives the following numbers of distinct graphs after renumbering. The columns of each row correspond in order.
+
+| Order | Edges | Slopes | Graphs |
+| 19 | 36, 37, 38 | 6, 5, 5 | 0, 11, 417 |
+| 20 | 43, 44, 45 | 8, 6, 6 | 0, 15, 479 |
+| 21 | 50, 51, 52 | 8, 8, 7 | 0, 4, 70 |
+
+### 95   A cutoff at 23
+
+At order 23 every degree is between five and six. Indeed the remaining order is at most 17 by the cutoff at cap five. Use e = 69 and a = 9. In degree five the core has order 17 and 38 or 39 edges. In degree six it has order 16 and 31 to 33 edges. For each such core try every total from 4d to 69 − b − d for the edges from the new neighbors to the core. All fail. A graph on 22 vertices with 60 edges passes the direct check of every seven-set.
+
+> The computation gives R(3,7) = 23.
+
+The cutoff is the first numerical input. The other five are lower bounds on edge counts at cap seven.
+
+---
+
+## Testing rows at cap seven
+
+### 96   Which rows can occur together?
+
+For each selected core of cap six list all its independent sets. The d neighbors of the deleted root are mutually nonadjacent. Their neighborhoods in the core give d rows from this list. To avoid an independent eight, every j of their rows together must meet every independent (8 − j)-set of the core, for 2 ≤ j ≤ d. The sum of row sizes is at most e − d − b. Here we allow smaller sums and impose no further degree restrictions.
+
+Try rows in order of size, breaking ties by a fixed ordering. Allow repetitions. Each new row must meet the six-sets missed by each previous row. For j ≥ 3 record which (8 − j)-sets miss at least r rows, for 1 ≤ r < j. Reject a row missing a set already missed j − 1 times. Update the record at r by adding the sets missed by the new row and already missed at least r − 1 times. Stop if even filling all slots at the current size exceeds the budget.
+
+For N ≥ 26 first drop the budget and try only maximal independent sets as rows. Growing every row to such a set preserves every required intersection. When this test succeeds, repeat with all rows and the budget. At order 25 go straight to the budget test.
+
+### 97   Results of the search
+
+| Order | e and slope | Cores tried | Budget tests |
+| 25 | 64, 4 | 922 | 922 |
+| 26 | 72, 8 | 26 | 21 |
+| 27 | 82, 10 | 509 | 4 |
+| 28 | 92, 13 | 568 | 0 |
+| 29 | 101, 17 | 74 | 0 |
+
+No extension survives. The two searches seven_extensions.py and check_active.py use the same core catalogs. The latter tests subsets of the preceding rows directly. The examples at orders 25 and 26 attain 65 and 73 edges. The check active_examples.py tests all eight-sets of each. At order 29 even the maximum degree seven allows only 101 edges.
+
+> The five computed floors are 65, 73, 83, 93 and 102. Thus R(3,8) ≤ 29.
+
+---
+
+# Surviving core vertices
+
+## A count in the two augmented colors
+
+### 98   Lifting the five floors
+
+Apply §22 with the five entries in §97. The following lines (a,b) give the indicated floors, using the cap-eight row in turn to compute the cap-nine row. An entry larger than half the product of order and cap excludes that order.
+
+| Cap | Order | Edge floor and line |
+| 8 | 32, 33 | 101 (7,157), 113 (9,163) |
+| 8 | 34, 35 | 125 (14,146), 136 (13,170) |
+| 8 | 36 | 145 (35,10) |
+| 9 | 42, 43 | 180 (12,256), 194 (42,10) |
+
+In particular R(3,9) ≤ 36 and R(3,10) ≤ 43. For the 34-vertex tests both ranges can now start at 125 edges. The two ordinary unlisted tests on 33 and 32 vertices can start at 113 and 101 respectively. The three tests after switching roots are unchanged. All these reductions assume the computed bounds.
+
+### 99   Completing an independent set
+
+Consider a residual of order N = 35 or 42 containing at least one active vertex of the original core F. Seek k + 1 free vertices, with k = 8 or 9 respectively. The uncolorable cases follow from the one-anchor argument leaving 29 vertices for eight, or §20 for ten. In the colorable case suppose the target fails. The residual maximum degree is at most k. Both augmented colors have independence cap k, so each needs at least e edges by §98.
+
+Write s for the number of active vertices left. Each has at least eight neighbors in F in the original graph of maximum degree twelve. Thus at most four host neighbors lie outside its F-neighborhood. This bounds both its lone degree and its number of inactive neighbors. Its two augmented degrees sum to at most k + 4. Elsewhere the bound is 2k. Hence
+
+> 4e + (k − 4)s ≤ 2Nk.
+
+Thus s ≤ 4 at 35 and s ≤ 7 at 42. In one augmented color take an independent set of p active vertices, with p = 1 for s ≤ 2, p = 2 for s from three to five, and p = 3 otherwise. This uses triangle freedom and R(3,3) ≤ 6. At least N − s − 4p inactive vertices avoid this set in that color. At 35 the two lower bounds are 29 and 23. At 42 the three are 36, 29 and 23. In each case the cutoffs give k + 1 − p more independent vertices, a contradiction.
+
+---
+
+## A further anchor in the pair case
+
+### 100   The transfers at 41 and 49
+
+On 41 residual vertices suppose an active vertex x has residual degree q ≤ 7. If there is no free ten, use §20 to assume a good coloring. Each augmented degree is at least five by the cutoff 36. The lone degree is at most four, so q ≥ 6. At most four of the q edges lie outside F. At q = 6 retain one F-neighbor, and at q = 7 retain two nonadjacent F-neighbors from at least three. With x as anchor, deleting x and all its other neighbors leaves 35 vertices including an active vertex. Section 99 gives nine, and x gives ten.
+
+Now take a residual of order at least 49 with a retained active x of degree q ≤ 9. Suppose it lacks eleven free vertices. Its maximum degree is at most ten. Again §20 permits a good coloring. Both augmented degrees at x are at least six by the cutoff 43, so q ≥ 8. At q = 8 retain a nonadjacent pair of F-neighbors. At q = 9 retain an independent triple of F-neighbors if possible. Trimming to 42 while keeping these vertices, §99 gives ten and x gives eleven.
+
+In the last case q = 9 and the link in G on the surviving F-neighbors of x has at least five vertices and no independent triple. Each vertex y of this link has at least two neighbors there. Otherwise three other vertices miss y and two of them are nonadjacent. Keep a nonadjacent pair, call one member y, and trim to 41. Now y loses x and at least two link neighbors. Its degree drops to at most seven, so the first paragraph applies.
+
+### 101   Scope
+
+At order 64 the star of §21 leaves at least 42 vertices including an active vertex. Trim to 42 keeping that vertex. The pair leaves at least 49 with the required x by §5. Gluing as in §3 therefore gives thirteen in both cases. This argument uses the six external computations in §§95–97. The new Lean source bound_from_active takes them as hypotheses and awaits a fresh build. Order 63 remains open. The kernel-checked unconditional range still begins at 65.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

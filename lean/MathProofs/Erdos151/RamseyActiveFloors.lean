@@ -29,7 +29,7 @@ def eight (n : ℕ) : ℕ :=
 
 variable {V : Type*} {A : SimpleGraph V} {T : Finset V}
 
-theorem exclude [Fintype V] {k n e : ℕ} (f : Floor V k n e) (lt : n * k < 2 * e)
+theorem ramsey_of_floor [Fintype V] {k n e : ℕ} (f : Floor V k n e) (lt : n * k < 2 * e)
     (S : Finset V) : RamseyOn S n (k + 1) := by
   apply ramsey_of_saturated (k := k)
   intro G U size sat
@@ -51,7 +51,7 @@ theorem Inputs.lowerSeven (h : Thin A T 7) : 2 * seven T.card ≤ mass A T := by
   exact (edge_bounds 7 (by decide) h).2
 
 theorem Inputs.lowerEight (h : Thin A T 8) : 2 * eight T.card ≤ mass A T := by
-  have low := fun v (u : v ∈ T) => p.lowerSeven (h.away u)
+  have low (v : V) (u : v ∈ T) := p.lowerSeven (h.away u)
   unfold eight
   split_ifs with a b c d e
   · exact h.raise_floor (e := 101) a seven low 7 157 (by decide) (by decide) (by decide +kernel)
@@ -79,7 +79,7 @@ theorem Inputs.edges42 : Floor V 9 42 180 := by
     12 256 (by decide) (by decide) (by decide +kernel)
 
 theorem Inputs.eight29 (S : Finset V) : RamseyOn S 29 8 :=
-  exclude p.at29 (by decide) S
+  ramsey_of_floor p.at29 (by decide) S
 
 theorem Inputs.nine36 (S : Finset V) : RamseyOn S 36 9 := by
   have f : Floor V 8 36 145 := by
@@ -87,13 +87,13 @@ theorem Inputs.nine36 (S : Finset V) : RamseyOn S 36 9 := by
     have t := p.lowerEight h
     rw [n] at t
     exact t
-  exact exclude f (by decide) S
+  exact ramsey_of_floor f (by decide) S
 
 theorem Inputs.ten43 (S : Finset V) : RamseyOn S 43 10 := by
   have f : Floor V 9 43 194 := by
     intro G U h n
     exact h.raise_floor (e := 194) n eight (fun _ u => p.lowerEight (h.away u))
       42 10 (by decide) (by decide) (by decide +kernel)
-  exact exclude f (by decide) S
+  exact ramsey_of_floor f (by decide) S
 
 end Erdos151.ActiveCuts
