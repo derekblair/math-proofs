@@ -21,7 +21,7 @@ import HasseRecordSolver
 import HasseRowDotTime
 import HasseIndexedSolver
 import HasseSparseEntry
-import HassePairedRun
+import HassePairedTime
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -490,7 +490,7 @@ def stubWiring : Arith.Wiring (Port ℕ) :=
   ⟨.work 92,.work 93,.work 94,.work 95,.work 96,.work 97,.work 98⟩
 
 /-- Push the fixed word `l` onto the stack `A`, its first bit on top. -/
-def pushWord (A : Port ℕ) (l : List Bool) : Flow (Port ℕ) :=
+def pushWord {K : Type} (A : Port K) (l : List Bool) : Flow (Port K) :=
   l.reverse.foldr (fun b F => Flow.seq (put A b) F) Flow.nop
 
 /-- Run the controller on `I` with a consumer that adds one per core order at width 8:
@@ -927,6 +927,70 @@ def wiredAntichain (n : ℕ) : Bool :=
   | some (v,ticks) => ticks ≤ budget && ks.all fun x => v x == target x
   | none => false
 
+/-- Exercise the actual entry label, header, width flow and zero word
+before the controller starts its cover scan. -/
+def productionStart (I : Input) : Bool :=
+  let w := Points.interpWidth I.n
+  let ticks := I.n+1 + (Points.interpWidthCost I.n + 3*w + 2)
+  let initialStore : Store Bus := slots (encodeInput I) [] [] []
+  match simulate pairedCode ticks (some .header, initialStore) with
+  | (some (.body _), s) =>
+      s .source == comparisonBits I && s .size == unary I.n &&
+      s (.work .wd) == unary w && s (.work .acc) == enc w 0 &&
+      s (.work .spare) == [] && s .value == [] && s .output == [] &&
+      [Layout.Reg.X, .D, .T].all fun x => s (layout x) == []
+  | _ => false
+
+/-- The production readout is still running after the last bit.
+One more transition must leave the machine halted. -/
+def productionEnd (w x : ℕ) : Bool :=
+  let s : Store Bus := slots [] [] (enc w x).reverse []
+  let finish := simulate pairedCode w (some .trim, s)
+  match finish.1, simulate pairedCode 1 finish with
+  | some _, (none, t) =>
+      t .output == encodeCount x && t .value == [] && t .source == [] && t .size == []
+  | _, _ => false
+
+/-- Registers touched by the order loop, the two word builders and
+the mounted sweep in the short runs below. -/
+def controllerPorts : List Bus :=
+  let ports : List Bus := [.source,.size,.value,.output,.work .wd,.work .out,.work .acc,
+    .work .spare,layout .X,layout .D,layout .T]
+  let cover : List Cover.Reg :=
+    [.width,.table,.counts,.iC,.jC,.vC,.flag,.core] ++ Cover.scratch
+  let census : List Census.Reg :=
+    [.core,.width,.table,.word,.size,.census,.vertex,.bit,.count] ++ Census.scratch
+  let regs : List Loop.Reg := [.core,.width,.table,.word,.bound,.size,.census,.E,.T,.F,
+    .P,.P',.X,.Y,.X',.Y',.R,.Bad,.C',.I',.T',.Rf,.Ra,.Rs,.size']
+  (ports ++ observed.map wire.map ++ Lagrange.Reg.all.map lag ++ regs.map loop ++
+    cover.map (fun x => loop (Loop.coverReg x)) ++
+    census.map (fun x => loop (Loop.cenReg x))).eraseDups
+
+/-- Start with the encoded input alone. Substitute a short mask and
+24-bit width for the two expensive builders. Compute all samples, the
+coefficient and the factorial-weighted answer on the controller stacks. -/
+def shortAntichain (n : ℕ) : Bool :=
+  let I := antichainInput n
+  let G := n+1
+  let w := Points.interpWidth n
+  let stage := Flow.seq (pushWord (slot .grid) (unary G))
+    (.seq (pushWord (slot .mask) (Reader.bits (fun _ => true) G))
+      (.seq (pushWord (slot .pw) (unary 24)) (pairedReconstruction .nop)))
+  let program := framed (controllerEntry stage) (controllerWith stage).body
+  let s : Store Bus := slots (encodeInput I) [] [] []
+  -- The five cleanup loops each inspect one empty stack.
+  let interp := 2*G + 24 + 5 + Reader.readerCost G +
+    SampleSweep.cost 23 G (emptyCost 23 n G + 1) + Lagrange.lagrangeCost G 24 w
+  let round := interp + (n+2)*(16*w+23+Routines.mulCost w) + 8*w+8
+  let budget := Loop.ordersCost I round + (9*n*n+9*n+27)
+  let ks := controllerPorts
+  match simulateC ks 64 program (budget / 64 + 2) 0 (some .header, (ks.map s).toArray) with
+  | some (t,ticks) =>
+      -- simulateC discounts the last instruction. Here it is the actual halt.
+      decide (ticks+1 ≤ budget) && t .output == encodeCount n.factorial &&
+        ks.all fun x => x == Port.output || t x == []
+  | none => false
+
 /-- No inactive digits and no population rows. -/
 def scalarCell : Bool :=
   let s := initial [(.pw,unary 6),(.z,enc 6 1),(.work 4,ulist [1,1]),(.work 10,unary 2),
@@ -1089,5 +1153,11 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless Positive.wiredAntichain 0 && Positive.wiredAntichain 3 do
     throw <| IO.userError "mounted sample sweep, interpolation or preservation of outer stacks"
   IO.println "Passed the mounted sweep and interpolation on zero and three labels."
+  unless [antichainInput 0, antichainInput 3, chain 2].all Positive.productionStart &&
+      (List.range 7).all (fun w => (List.range (2^w)).all (Positive.productionEnd w)) do
+    throw <| IO.userError "production entry, accumulator preparation, trim or halt"
+  unless Positive.shortAntichain 0 && Positive.shortAntichain 3 do
+    throw <| IO.userError "short-grid controller from the encoded input through halt"
+  IO.println "Passed production entry and readout, and two short-grid controller runs."
 
 end HasseCoverChecks
