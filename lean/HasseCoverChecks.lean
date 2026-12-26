@@ -20,6 +20,7 @@ import HassePointReader
 import HasseRecordSolver
 import HasseRowDotTime
 import HasseIndexedSolver
+import HasseSparseEntry
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -797,6 +798,12 @@ def indices (M r n p q : ℕ) (col row : List ℕ) (slot tag : ℕ) : Bool :=
   let result := Function.update (Function.update v (.work 54) (ulist row)) (.work 55) (unary tag)
   check SystemTables.readBoth (SystemTables.bothCost M r n) s result
 
+def bumpIndex : Bool :=
+  let s := initial [(.work 54,ulist [1,0,1]),(.work 55,unary 3),
+    (.work 57,ulist [1,1,1]),(.work 58,unary 2),(.work 59,unary 1)]
+  let result := Function.update (Function.update s (.work 54) (ulist [1,1,1])) (.work 59) []
+  check SystemTables.bumpRow (2*(3*(2*3+3+1)+3+2)+3+2) s result
+
 /-- The mock arithmetic body consumes the row and returns the dot word unchanged. -/
 def indexedSum : Bool :=
   let bank : List ℤ := [5,-1,0,2,7,4,6,3,-2,4,1,-1,8,9,10,-3,1,1,1,1,-1,23]
@@ -939,6 +946,8 @@ def censusWords (m : ℕ) : List (List ℕ) :=
     throw <| IO.userError "decoding system offsets and tags"
   unless Positive.indexedSum do
     throw <| IO.userError "decoded population sum and tuple restoration"
+  unless Positive.bumpIndex do
+    throw <| IO.userError "incrementing a decoded row digit"
   IO.println "Passed the bank, level, replacement, index and population sum checks."
 
 end HasseCoverChecks

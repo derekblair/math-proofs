@@ -139,6 +139,7 @@ import HasseReadIndices
 import HasseIndexTime
 import HasseIndexedCell
 import HasseIndexedSolver
+import HasseSparseEntry
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -216,7 +217,7 @@ open Lean
     `HasseColumnIndex, `HasseRowIndex, `HasseMarkColumn, `HasseEmitPair,
     `HasseScalarRecords, `HasseScalarSolver, `HasseFindBlock, `HasseBlockDecode,
     `HasseRowDecode, `HasseReadIndices, `HasseIndexTime, `HasseIndexedCell,
-    `HasseIndexedSolver]
+    `HasseIndexedSolver, `HasseSparseEntry]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2102,3 +2103,16 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.IndexedPrograms.seeded
 #print axioms HasseCounting.Stack.SampleSweep.IndexedPrograms.evaluation
 #print axioms HasseCounting.Stack.SampleSweep.headline_of_indexed
+
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.digits_injective
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.bump_digits
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.step_match
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.step_unique
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.step_ne
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.ce_other
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.ce_same
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.ce_shift
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.ce_miss
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.pc_value
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.bumpRow
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.bumpRow_runs
