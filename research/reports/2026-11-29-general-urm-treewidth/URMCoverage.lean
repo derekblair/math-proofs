@@ -12,9 +12,9 @@ def Covers (s : Finset V) (f : V → Fin (t+1)) (M : Finset (Sym2 V))
     (d : Fin (t+1) → Bool) :=
   ∀ i, d i = true ↔ ∃ x ∈ s, f x = i ∧ x ∈ satVerts M
 
-theorem Covers.at_vertex (h : Covers s f M d) (fit : Fits s f) {x : V} (hx : x ∈ s) :
+theorem Covers.at_vertex (h : Covers s f M d) (fit : InjectiveOnBag s f) {x : V} (hx : x ∈ s) :
     d (f x) = true ↔ x ∈ satVerts M := by
-  rw [h]
+  rw [h (f x)]
   refine ⟨?_,fun hm => ⟨x,hx,rfl,hm⟩⟩
   rintro ⟨y,hy,eq,hm⟩
   exact fit y hy x hx eq ▸ hm
@@ -22,11 +22,17 @@ theorem Covers.at_vertex (h : Covers s f M d) (fit : Fits s f) {x : V} (hx : x �
 theorem Covers.add (h : Covers s f M d) {x : V} (free : x ∉ satVerts M) :
     Covers (insert x s) f M d := by
   intro i
-  rw [h]
-  simp [free]
+  rw [h i]
+  constructor
+  · rintro ⟨y,hy,eq,hm⟩
+    exact ⟨y,mem_insert_of_mem hy,eq,hm⟩
+  · rintro ⟨y,hy,eq,hm⟩
+    rcases mem_insert.mp hy with rfl|old
+    · exact (free hm).elim
+    · exact ⟨y,old,eq,hm⟩
 
 theorem Covers.drop {x : V} {g : V → Fin (t+1)}
-    (h : Covers s g M d) (fit : Fits s g) (hx : x ∈ s)
+    (h : Covers s g M d) (fit : InjectiveOnBag s g) (hx : x ∈ s)
     (same : ∀ y ∈ s.erase x, g y = f y) :
     Covers (s.erase x) f M (Forget.clear (g x) d) := by
   intro i
@@ -35,14 +41,14 @@ theorem Covers.drop {x : V} {g : V → Fin (t+1)}
     have ne : i ≠ g x := by
       rintro rfl
       simp [Forget.clear] at hit
-    rw [Forget.clear,if_neg ne,h] at hit
+    rw [Forget.clear,if_neg ne,h i] at hit
     obtain ⟨y,hy,eq,hm⟩ := hit
     have out : y ∈ s.erase x := mem_erase.mpr ⟨fun k => ne (eq.symm.trans (congrArg g k)),hy⟩
     exact ⟨y,out,(same y out).symm.trans eq,hm⟩
   · rintro ⟨y,hy,rfl,hm⟩
     obtain ⟨ne,inside⟩ := mem_erase.mp hy
     have diff : f y ≠ g x := fun k => ne (fit y inside x hx ((same y hy).trans k))
-    rw [Forget.clear,if_neg diff,h]
+    rw [Forget.clear,if_neg diff,h (f y)]
     exact ⟨y,inside,same y hy,hm⟩
 
 theorem Covers.choose (u : State (t+1)) (h : Covers s f M (coverage u)) {x y : V}
@@ -51,7 +57,7 @@ theorem Covers.choose (u : State (t+1)) (h : Covers s f M (coverage u)) {x y : V
   intro i
   rw [Edge.cover_exact,satVerts_insert_pair]
   change (coverage u i = true ∨ true = true ∧ (i = f x ∨ i = f y)) ↔ _
-  rw [h]
+  rw [h i]
   constructor
   · rintro (⟨v,hv,eq,hm⟩ | ⟨_,eq|eq⟩)
     · exact ⟨v,hv,eq,mem_insert_of_mem (mem_insert_of_mem hm)⟩
@@ -88,7 +94,7 @@ theorem saturated_inside {td : NiceTD V} (valid : td.SubtreeValid G t)
     · exact ends.2
 
 theorem separated {l r : NiceTD V} (valid : (NiceTD.join l r).SubtreeValid G t)
-    (fit : Fits l.bag f) (left : M ⊆ l.introEdges) (right : N ⊆ r.introEdges)
+    (fit : InjectiveOnBag l.bag f) (left : M ⊆ l.introEdges) (right : N ⊆ r.introEdges)
     (hl : Covers l.bag f M d) (hr : Covers r.bag f N e)
     (test : ∀ i, d i = true → e i = false) : Disjoint (satVerts M) (satVerts N) := by
   rw [disjoint_left]
@@ -103,7 +109,9 @@ theorem matching_insert {x y : V} (adj : G.Adj x y) (h : IsMatching G M)
     (hx : x ∉ satVerts M) (hy : y ∉ satVerts M) : IsMatching G (insert s(x,y) M) := by
   have single : IsMatching G {s(x,y)} := by
     refine ⟨?_,?_⟩
-    · simpa using G.mem_edgeSet.mpr adj
+    · intro i hi
+      rw [mem_singleton.mp hi]
+      exact G.mem_edgeSet.mpr adj
     · intro i hi j hj ne
       exact (ne ((mem_singleton.mp hi).trans (mem_singleton.mp hj).symm)).elim
   have dis : Disjoint (satVerts {s(x,y)}) (satVerts M) := by

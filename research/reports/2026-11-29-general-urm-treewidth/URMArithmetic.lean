@@ -11,8 +11,7 @@ theorem probe_missing (k : K) (xs : Rows K R) (h : k ∉ xs.map Prod.fst) :
   | cons y ys ih =>
     obtain ⟨j,v⟩ := y
     simp only [List.map_cons,List.mem_cons,not_or] at h
-    rw [eval_cons,if_neg (Ne.symm h.1),ih h.2]
-    rfl
+    rw [eval_cons,if_neg (Ne.symm h.1),ih h.2] <;> rfl
 
 theorem probe_stored (k : K) (v : Value R) (xs : Rows K R)
     (distinct : (xs.map Prod.fst).Nodup) (mem : (k,v) ∈ xs) :
@@ -28,8 +27,7 @@ theorem probe_stored (k : K) (v : Value R) (xs : Rows K R)
     · have ne : j ≠ k := by
         rintro rfl
         exact distinct.1 (List.mem_map.mpr ⟨_,later,rfl⟩)
-      rw [eval_cons,if_neg ne,ih distinct.2 later]
-      rfl
+      rw [eval_cons,if_neg ne,ih distinct.2 later] <;> rfl
 
 end URMChoice
 
@@ -74,10 +72,10 @@ theorem mono_envelope (n i m h : ℕ) (size : 2*m ≤ n) :
     Envelope n i 1 ((-1 : Poly)^h * (-Polynomial.X)^m) := by
   by_cases hi : i = m
   · subst i
-    rcases mono_sign h m with eq|eq <;>
-      simp [eq,Envelope,Polynomial.coeff_X_pow,not_lt.mpr size]
-  · rcases mono_sign h m with eq|eq <;>
-      simp [eq,Envelope,Polynomial.coeff_X_pow,hi,Ne.symm hi]
+    rcases mono_sign h m with eq|eq <;> rw [eq] <;>
+      simp [Envelope,Polynomial.coeff_X_pow,not_lt.mpr size]
+  · rcases mono_sign h m with eq|eq <;> rw [eq] <;>
+      simp [Envelope,Polynomial.coeff_X_pow,hi,Ne.symm hi]
 
 theorem sum_envelope {A : Type} (n i : ℕ) (xs : List A) (f : A → Poly)
     (h : ∀ x ∈ xs, Envelope n i 1 (f x)) : Envelope n i xs.length (xs.map f).sum := by
@@ -94,7 +92,7 @@ theorem sum_envelope {A : Type} (n i : ℕ) (xs : List A) (f : A → Poly)
       rw [head.2 gt,tail.2 gt,add_zero]
 
 theorem history_envelope (a : Input V) (valid : td.SubtreeValid G t)
-    (f : V → Fin (t+1)) (fit : Fits td.bag f)
+    (f : V → Fin (t+1)) (fit : InjectiveOnBag td.bag f)
     (term : State (t+1) × Value Poly → Poly) (signed : ∀ p, term p = 0 ∨ term p = p.2.2)
     (i : ℕ) :
     Envelope (Fintype.card V) i (branches (t+1)^td.nodeCount)
@@ -117,7 +115,7 @@ theorem history_envelope (a : Input V) (valid : td.SubtreeValid G t)
 mass. Neither the integer bit bound nor the degree bound presupposes
 that the computed coefficient counts uniquely restricted matchings. -/
 theorem stored_arithmetic (a : Input V) (valid : td.SubtreeValid G t)
-    (f : V → Fin (t+1)) (fit : Fits td.bag f) (L : ℕ)
+    (f : V → Fin (t+1)) (fit : InjectiveOnBag td.bag f) (L : ℕ)
     (hw : ∀ e ∈ td.introEdges, (a.weight e).natAbs ≤ L)
     (k : State (t+1)) (v : Value Poly)
     (mem : (k,v) ∈ table (compile Polynomial.X (schedule a td f))) :

@@ -125,7 +125,7 @@ def check(n, edges, bags, parents, required, allowed, stats):
         cells, masses, sizes = {}, Counter(), Counter()
         for matching in core.matchings(piece):
             m = frozenset(matching)
-            if not required & piece <= m <= allowed:
+            if not (required & piece) <= m <= allowed:
                 continue
             for ranks in slots.reference.assignments(node.bag, m):
                 run = slots.numeric(program, maps, width, i, m, ranks)
@@ -165,7 +165,29 @@ def check(n, edges, bags, parents, required, allowed, stats):
     stats["roots"] += 1
 
 
+def check_masks():
+    """Project rational class positions, retaining ties at either visible side."""
+    masks = [bits for n in range(5) for bits in product((False, True), repeat=n)]
+    stats = Counter()
+    for left, right in product(masks, repeat=2):
+        images = Counter()
+        for a, b in core.all_merges(len(left), len(right)):
+            lv = tuple(x for x, visible in zip(a, left) if visible)
+            rv = tuple(x for x, visible in zip(b, right) if visible)
+            pins = sorted(set(lv + rv))
+            key = tuple(pins.index(x) for x in lv), tuple(pins.index(x) for x in rv)
+            images[key] += (-1)**len(set(a + b) - set(pins))
+            stats["full_merges"] += 1
+        sign = (-1)**(left.count(False) + right.count(False))
+        expected = {p: sign for p in core.all_merges(sum(left), sum(right))}
+        assert dict(images) == expected
+        stats["visible_merges"] += len(expected)
+        stats["mask_pairs"] += 1
+    print(stats)
+
+
 def main():
+    check_masks()
     stats = Counter()
     for bags in [[range(4)], [(0, 1), (0, 1, 2), (0, 1, 3)],
                  [(0,), (0, 1, 2), (0, 3, 4)]]:

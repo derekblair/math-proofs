@@ -50,7 +50,7 @@ theorem Selection.add {x : V} (h : Selection G a X c f p M)
   · exact h.pass_sign step
 
 theorem Selection.drop {x : V} {g : V → Fin (t+1)} (h : Selection G a X c g p M)
-    (fit : Fits c.bag g) (hx : x ∈ c.bag) (same : ∀ y ∈ c.bag.erase x, g y = f y)
+    (fit : InjectiveOnBag c.bag g) (hx : x ∈ c.bag) (same : ∀ y ∈ c.bag.erase x, g y = f y)
     (step : Contribution z (Forget.clear (g x) (coverage p.1)) 0 1) :
     Selection G a X (.forgetV x c) f (z.1,times p.2 z.2) M := by
   refine ⟨h.matched,h.inside,h.allowed,h.required,?_,?_,?_⟩
@@ -73,7 +73,7 @@ theorem Selection.skip {x y : V} (h : Selection G a X c f p M)
   · exact h.pass_sign step
 
 theorem Selection.choose {x y : V} (h : Selection G a X c f p M)
-    (valid : (NiceTD.introE x y c).SubtreeValid G t) (fit : Fits c.bag f)
+    (valid : (NiceTD.introE x y c).SubtreeValid G t) (fit : InjectiveOnBag c.bag f)
     (allow : s(x,y) ∈ a.allowed)
     (hx : coverage p.1 (f x) = false) (hy : coverage p.1 (f y) = false)
     (step : Contribution z (Edge.covered p.1.2.2 (f x) (f y) true) (a.weight s(x,y)) (-X)) :
@@ -99,7 +99,7 @@ theorem Selection.choose {x y : V} (h : Selection G a X c f p M)
     ring
 
 theorem Selection.merge (left : Selection G a X l f p M) (right : Selection G a X r f q N)
-    (valid : (NiceTD.join l r).SubtreeValid G t) (fit : Fits l.bag f)
+    (valid : (NiceTD.join l r).SubtreeValid G t) (fit : InjectiveOnBag l.bag f)
     (test : ∀ i, coverage p.1 i = true → coverage q.1 i = false)
     (step : Contribution z (fun i => coverage p.1 i || coverage q.1 i) 0 1) :
     Selection G a X (.join l r) f (z.1,times p.2 (times q.2 z.2)) (M ∪ N) := by

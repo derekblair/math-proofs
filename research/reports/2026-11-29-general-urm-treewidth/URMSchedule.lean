@@ -15,7 +15,7 @@ def vacant (s : Finset V) (f : V → Fin (t+1)) : Fin (t+1) :=
 def restore (s : Finset V) (f : V → Fin (t+1)) (v x : V) :=
   if x = v then vacant s f else f x
 
-def Fits (s : Finset V) (f : V → Fin (t+1)) :=
+def InjectiveOnBag (s : Finset V) (f : V → Fin (t+1)) :=
   ∀ x ∈ s, ∀ y ∈ s, f x = f y → x = y
 
 theorem vacant_free (s : Finset V) (f : V → Fin (t+1)) (hs : s.card < t+1) :
@@ -33,8 +33,8 @@ theorem vacant_free (s : Finset V) (f : V → Fin (t+1)) (hs : s.card < t+1) :
   exact (mem_sdiff.mp (min'_mem _ h)).2
 
 theorem restore_fits (s : Finset V) (v : V) (f : V → Fin (t+1))
-    (hv : v ∈ s) (hs : s.card ≤ t+1) (fit : Fits (s.erase v) f) :
-    Fits s (restore (s.erase v) f v) := by
+    (hv : v ∈ s) (hs : s.card ≤ t+1) (fit : InjectiveOnBag (s.erase v) f) :
+    InjectiveOnBag s (restore (s.erase v) f v) := by
   have small : (s.erase v).card < t+1 := by
     rw [card_erase_of_mem hv]
     omega
@@ -55,15 +55,15 @@ theorem restore_fits (s : Finset V) (v : V) (f : V → Fin (t+1))
 down both join arcs. Only descent through a forget changes an assignment. -/
 def Wired : NiceTD V → (V → Fin (t+1)) → Prop
   | .leaf, _ => True
-  | .introV v c, f => Fits (insert v c.bag) f ∧ Wired c f
+  | .introV v c, f => InjectiveOnBag (insert v c.bag) f ∧ Wired c f
   | .forgetV v c, f =>
     let g := restore (c.bag.erase v) f v
-    (∀ x ∈ c.bag.erase v, g x = f x) ∧ Fits c.bag g ∧ Wired c g
-  | .introE u v c, f => f u ≠ f v ∧ Fits c.bag f ∧ Wired c f
-  | .join l r, f => Fits l.bag f ∧ Fits r.bag f ∧ Wired l f ∧ Wired r f
+    (∀ x ∈ c.bag.erase v, g x = f x) ∧ InjectiveOnBag c.bag g ∧ Wired c g
+  | .introE u v c, f => f u ≠ f v ∧ InjectiveOnBag c.bag f ∧ Wired c f
+  | .join l r, f => InjectiveOnBag l.bag f ∧ InjectiveOnBag r.bag f ∧ Wired l f ∧ Wired r f
 
 theorem wired {td : NiceTD V} (h : td.SubtreeValid G t)
-    (f : V → Fin (t+1)) (fit : Fits td.bag f) : Wired td f := by
+    (f : V → Fin (t+1)) (fit : InjectiveOnBag td.bag f) : Wired td f := by
   induction td generalizing f with
   | leaf => trivial
   | introV v c ih =>
@@ -76,7 +76,7 @@ theorem wired {td : NiceTD V} (h : td.SubtreeValid G t)
     exact ⟨fun e => G.ne_of_adj h.1 (fit u h.2.1 v h.2.2.1 e),
       fit,ih h.2.2.2.2 f fit⟩
   | join l r hl hr =>
-    have other : Fits r.bag f := by rw [← h.1]; exact fit
+    have other : InjectiveOnBag r.bag f := by rw [← h.1]; exact fit
     exact ⟨fit,other,hl h.2.2.2.1 f fit,hr h.2.2.2.2 f other⟩
 
 structure Input (V : Type) where
@@ -125,9 +125,9 @@ theorem schedule_edges (a : Input V) (cost : Bool → Bool → ℤ → ℕ)
       NiceTD.introEdges,sum_union h.2.2.1]
 
 theorem root_fits {td : NiceTD V} (h : td.RootValid G t) :
-    Fits td.bag (fun _ => (0 : Fin (t+1))) := by
+    InjectiveOnBag td.bag (fun _ => (0 : Fin (t+1))) := by
   rw [h.2.1]
-  simp [Fits]
+  simp [InjectiveOnBag]
 
 theorem scheduled_visits {R : Type} [CommRing R] (X : R) (a : Input V)
     {td : NiceTD V} (h : td.RootValid G t) :

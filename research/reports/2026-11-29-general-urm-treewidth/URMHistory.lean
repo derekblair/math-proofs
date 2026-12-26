@@ -22,7 +22,7 @@ variable {V R : Type} [LinearOrder V] [Fintype V] [CommRing R] {t : ℕ}
 edges with exactly the stored weight, cardinality exponent and boundary
 coverage. This assertion does not assume a successful full forest lift. -/
 theorem history_selection (a : Input V) (X : R) (valid : td.SubtreeValid G t)
-    (f : V → Fin (t+1)) (fit : Fits td.bag f) (p : State (t+1) × Value R)
+    (f : V → Fin (t+1)) (fit : InjectiveOnBag td.bag f) (p : State (t+1) × Value R)
     (hp : p ∈ histories (compile X (schedule a td f))) :
     ∃ M, Selection G a X td f p M := by
   induction td generalizing f p with
@@ -33,7 +33,7 @@ theorem history_selection (a : Input V) (X : R) (valid : td.SubtreeValid G t)
   | introV x c ih =>
     rw [schedule,compile,histories] at hp
     obtain ⟨u,hu,z,hz,rfl⟩ := split_bind hp
-    have child : Fits c.bag f := fun i hi j hj =>
+    have child : InjectiveOnBag c.bag f := fun i hi j hj =>
       fit i (mem_insert_of_mem hi) j (mem_insert_of_mem hj)
     obtain ⟨M,hM⟩ := ih valid.2.2 f child u hu
     exact ⟨M,hM.add valid (intro_contribution _ _ hz)⟩
@@ -41,7 +41,7 @@ theorem history_selection (a : Input V) (X : R) (valid : td.SubtreeValid G t)
     simp only [schedule,compile,histories] at hp
     obtain ⟨u,hu,z,hz,rfl⟩ := split_bind hp
     let g := restore (c.bag.erase x) f x
-    have child : Fits c.bag g := restore_fits _ x f valid.1 (NiceTD.bag_card_le valid.2) fit
+    have child : InjectiveOnBag c.bag g := restore_fits _ x f valid.1 (NiceTD.bag_card_le valid.2) fit
     obtain ⟨M,hM⟩ := ih valid.2 g child u hu
     exact ⟨M,hM.drop child valid.1 (fun y hy => if_neg (mem_erase.mp hy).1)
       (drop_contribution _ _ hz)⟩
@@ -56,7 +56,7 @@ theorem history_selection (a : Input V) (X : R) (valid : td.SubtreeValid G t)
     rw [schedule,compile,histories] at hp
     obtain ⟨u,hu,y,hy,rfl⟩ := split_bind hp
     obtain ⟨v,hv,z,hz,rfl⟩ := split_bind hy
-    have other : Fits r.bag f := by rw [← valid.1]; exact fit
+    have other : InjectiveOnBag r.bag f := by rw [← valid.1]; exact fit
     obtain ⟨M,hM⟩ := hl valid.2.2.2.1 f fit u hu
     obtain ⟨N,hN⟩ := hr valid.2.2.2.2 f other v hv
     obtain ⟨test,step⟩ := join_contribution _ _ hz
