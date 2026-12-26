@@ -1964,7 +1964,10 @@ That outsider must be $u$ by uniqueness for $xb$. One of $b,u$ was
 chosen. If $v\notin Q$, it belongs to $D_x$ since all lone edges
 at $x$ are retained. The third member besides $w,u$ sees $w$ by
 the missed edge for $b$. Therefore $v=u$ and $wu$ is absent, the
-case in which $u$ itself was chosen.
+case in which $u$ itself was chosen. In this case one may also
+keep $xy$, as the Lean source does. Indeed $u$ misses $y$ by
+uniqueness of $w$, and the outsider chosen at $y$ misses $x$,
+so the choices are disjoint.
 
 Lemma~\ref{lem:contact} exhausts the possibilities and
 Lemma~\ref{lem:block} gives the desired contradiction. Apply Section
@@ -1990,6 +1993,8 @@ In \texttt{two\_centers.py}, the sets $D_x,D_y$ intersect just at
 $w$. Assign the contacts at each center, respecting this intersection,
 then try all remaining edges on the five outsiders. The $1{,}088$
 graphs give $2{,}176$ restorations, including both orientations.
+All $512$ choices admitting the extra edge $xy$ when $w$ misses
+only $b$ pass with that edge as well.
 Each program adds a pendant edge at every center and checks every
 maximal clique meeting the centers with all outside edges retained.
 

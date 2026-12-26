@@ -2354,6 +2354,8 @@ Suppose a maximal clique through x avoiding y misses the selected edges. It omit
 
 Otherwise v lies in D(x). Apart from w and u, the only member of D(x) sees w by the missed edge for b. Thus v = u and w misses u. This is precisely when u was selected, a contradiction.
 
+When w misses u, the centers have disjoint choices. Indeed u misses y and the outsider chosen at y misses x. We can keep xy in that case too, as in the Lean source.
+
 These cases exhaust the possibilities by §205. Neither the construction nor the verification uses a degree bound at the two vertices left in place.
 
 ---
@@ -2372,7 +2374,7 @@ For example, in the line graph of K₅ add a vertex adjacent just to two members
 
 In four_split.py the pairs of Q are partitioned by their contacts into six single pairs or a triangle and three pairs. Complete each D(x) with private outsiders and try every optional edge among outsiders. On 16,392 graphs all 73,752 choices of split and eligible spokes passed.
 
-In two_centers.py the two triples of outsiders intersect just in w. Both orientations passed on each of 1,088 graphs. The checks inspect every maximal clique touching the centers and test loneness with all edges off the centers present. The new Lean sources are UNVERIFIED. The four layer tests and the general problem remain open.
+In two_centers.py the two triples of outsiders intersect just in w. Both orientations passed on each of 1,088 graphs. All 512 choices permitting the optional edge in §211 also passed with that edge present. The checks inspect every maximal clique touching the centers and test loneness with all edges off the centers present. The new Lean sources are UNVERIFIED. The four layer tests and the general problem remain open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
