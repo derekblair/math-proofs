@@ -10,6 +10,108 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 99fb4f5e329e (math-formalize24-197)
+
+**PARTIAL. Lean UNVERIFIED, including the tag repair and the pending
+predecessor proofs. TeX updated, PDF pending coordinator build.**
+The clean xanthe worktree started at
+`2da6e106c6c6a038fa595eb3343c3e6d4957f0d2`. Before editing, it
+fetched and fast-forwarded to the coordinator's PDF-only commit
+`99fb4f5e329e2e2f35fefa28a26f497d958b905d`. All checkpoints went to
+`research/general-urm-treewidth-ethtight` on
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+No installation, Lean command, build or PDF render ran on xanthe.
+
+### First repair and evidence from the predecessor
+
+The coordinator reported `check_rc=1` for `2da6e106c6c6` in
+`bakkie:~/projects/math/verify-20261226i/197.log`. The previous
+numbering diagnostic was gone. The single reported error was an
+application type mismatch at [URMTagRun.lean](research/reports/2026-11-29-general-urm-treewidth/URMTagRun.lean)
+20:59. The axiom reports for `URMForestLift.Reduction.Piece.forgetTag_bij`,
+`tag_run` and `untag_run` included `sorryAx`.
+
+The first push `aa7b85c88` separates two subtype operations in
+the exterior/exterior case. It projects the equality of images
+from the union subtype to the ambient edge type, then applies
+`Subtype.ext` to the two names in the exterior subtype. Both
+transport theorems use this bijection. Their statements and proofs
+are unchanged, as is `URMNumbering`. This is a source repair by
+inspection. A new run must check all three dependencies.
+
+### Canonicalization and assembly in the draft source
+
+* [Canon.writeKey_spec](research/reports/2026-11-29-general-urm-treewidth/URMCanonKey.lean)
+  takes the two dimensions and a raw payload. It identifies the
+  output bits with the encoding of the minimum row defined by
+  `canonical`. The [summary reader](research/reports/2026-11-29-general-urm-treewidth/URMCanonRead.lean)
+  prices both incidence and live comparison tables. The
+  [permutation test](research/reports/2026-11-29-general-urm-treewidth/URMCanonOrbit.lean)
+  and [switches](research/reports/2026-11-29-general-urm-treewidth/URMCanonSelect.lean)
+  price all candidates including failures. The list of fixed rows
+  contains no precomputed canonical answers.
+* [Canon.incoming_labels](research/reports/2026-11-29-general-urm-treewidth/URMCanonIncoming.lean)
+  recovers the ordered emissions before collection.
+  [Canon.runJobs_spec](research/reports/2026-11-29-general-urm-treewidth/URMCanonGather.lean)
+  covers the instruction book, stored key strings, references, test
+  count and gates. [Canon.frame_spec](research/reports/2026-11-29-general-urm-treewidth/URMCanonStep.lean)
+  supplies the operation alignment at each of the five node kinds.
+  [Canon.prepare_bits](research/reports/2026-11-29-general-urm-treewidth/URMCanonRoot.lean)
+  reconstructs the same prepared machine and comparison count.
+* [Canon.combined](research/reports/2026-11-29-general-urm-treewidth/URMCanonTotal.lean)
+  adds the cost of constructing every emitted key and the root
+  query to the earlier bound. The extra gates fit within
+  $(D+1)Y_b 2^{2A}$ with the factor from the
+  [signed report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md).
+  This is a sum of local gate counts on the reference schedule,
+  program bits and specific list transfers. The operation and raw
+  field producers are outside the gate count. Uniform generation
+  and end-to-end bit time remain open.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `aa7b85c88` | First repair in the tag bijection |
+| `b5dc3c761`, `530908e88`, `8b1f3e9a9` | Payload reader, orbit tests and selection of the minimum |
+| `60eb65a38`, `3d4580417` | Bit-string fold, price per row and Python replay |
+| `0def3b72a`, `21868ef1f`, `bb226703a` | Emission order, schedule bound, node alignment and root machine |
+| `0630adec7`, `8f9c7216c`, `c992e6c3f` | Source review, paper and both reports |
+
+### Local checks and coordinator handoff
+
+All 27 Python programs listed in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed individually with Python 3.14.4 and `-B`. The 26 inherited
+checks included 267,020 probes, 6,532 index round trips and 450,582
+sequential register comparisons. The
+[new replay](research/reports/2026-11-29-general-urm-treewidth/urm-canonical-bits-audit.py)
+used bit-parallel evaluation across all raw inputs of each shape
+and direct minimization by sorting endpoints, compressing live
+ranks and trying the renamings. It shares the previous writer,
+bit comparator and basic gates.
+
+| New finite check | Observations |
+|---|---|
+| Canonical payloads | 14 nonempty shapes and 2 empty layers, 27,386 rows, 1,356 representatives, 26,030 changed rows |
+| Gate accounting | 608,355,442 logical permutation trials, 158,223,695,636 logical gates in all, formula matched for every nonempty shape |
+| Ordered collection | 1,061 batches, 50,705 comparisons, 3,348,919 comparison gates and 30,501 collisions. All operands, references and stored strings matched. |
+
+Shell syntax, whitespace, local links, TeX delimiters and environment
+nesting passed static checks. The driver names all 282 local modules
+once after their local imports. The 15 new modules have 53 theorem
+declarations with matching axiom queries. The dossier has 1,373
+queries and no whole-word `sorry`, `sorryAx`, `admit`,
+`native_decide` or `axiom` in its Lean sources. These checks supply
+no elaboration, axiom-dependency or kernel evidence.
+
+On bakkie record the exact revision and log of a fresh
+`bash check.sh /path/to/math-proofs/lean` in the dossier. Inspect
+the three tag results first and continue through `URMCanonRoot`
+and `URMBestOracle`. Require exit zero, trust zero, kernel replay,
+zero placeholders or `sorryAx` and only `propext`, `Classical.choice`
+and `Quot.sound` in dependencies. Rebuild and inspect the
+[paper](preprints/general-urm-treewidth/paper.tex) separately. The inherited
+tranche-23 PDF remains at SHA-256
+`0674b187cc544456893fdbc46764f418f624edbd32f67746fcffdb26058bd1ff`.
+
 ## Successor from dc69c8573e95 (math-formalize23-197)
 
 **PARTIAL. Lean UNVERIFIED, including the first repair and all
@@ -1715,11 +1817,12 @@ change even the terminal incidences. The numbered solver argument
 uses terminal tests and the live set from the actual scan.
 
 The modular evaluator, fixed circuits, register interpreter, direct
-assembler, bit serializer, list evaluator, index maps and key
-comparisons need the same checks. The latest source prices specific
-list transfers and the initial requirement check on encoded inputs.
-Parsing general inputs, generating and testing candidates, constructing
-canonical keys, preparing the sorted input layout and implementing
+assembler, bit serializer, list evaluator, index maps and canonical
+key circuits need the same checks. The latest source adds the gate
+cost of constructing keys from raw payloads of known dimensions.
+Parsing general inputs, generating and testing local branches,
+producing raw fields and operations, generating the fixed lists
+of rows and permutations, preparing the sorted input layout and implementing
 the remaining control, wiring, head movements and working storage
 still need end-to-end bit costs in Lean. Generating uniform random
 bits, finding and normalizing a decomposition, linear witness recovery
