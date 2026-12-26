@@ -122,6 +122,10 @@ import HasseSystemCount
 import HasseRecordBuild
 import HasseRecordTime
 import HasseRecordSolver
+import HasseBlockWindow
+import HasseDotOffset
+import HasseRowDot
+import HasseRowDotTime
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -194,7 +198,8 @@ open Lean
     `HasseDotTime, `HasseCellSolver, `HasseSystemTables, `HasseSystemDet,
     `HasseSystemScratch, `HasseSystemOperands, `HasseSystemTime, `HasseSystemSolver,
     `HassePairedBuild, `HasseSystemCount, `HasseRecordBuild, `HasseRecordTime,
-    `HasseRecordSolver]
+    `HasseRecordSolver,
+    `HasseBlockWindow, `HasseDotOffset, `HasseRowDot, `HasseRowDotTime]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1937,3 +1942,24 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.RecordProgram.seeded
 #print axioms HasseCounting.Stack.SampleSweep.RecordProgram.evaluation
 #print axioms HasseCounting.Stack.SampleSweep.headline_of_records
+
+#print axioms HasseCounting.Stack.SampleSweep.exposeBlock
+#print axioms HasseCounting.Stack.SampleSweep.exposeCost
+#print axioms HasseCounting.Stack.SampleSweep.exposed
+#print axioms HasseCounting.Stack.SampleSweep.exposeBlock_runs
+#print axioms HasseCounting.Stack.SampleSweep.restoreBlock
+#print axioms HasseCounting.Stack.SampleSweep.restoreBlock_runs
+
+#print axioms HasseCounting.Stack.SampleSweep.Dot.splitLevel
+#print axioms HasseCounting.Stack.SampleSweep.Dot.atOffset
+#print axioms HasseCounting.Stack.SampleSweep.Dot.offsetCost
+#print axioms HasseCounting.Stack.SampleSweep.Dot.atOffset_runs
+
+#print axioms HasseCounting.Stack.SampleSweep.rankFree
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.rowDot_runs
+
+#print axioms HasseCounting.Stack.SampleSweep.Dot.rowFactor
+#print axioms HasseCounting.Stack.SampleSweep.Dot.rowFactor_prim
+#print axioms HasseCounting.Stack.SampleSweep.Dot.rowFactor_mono
+#print axioms HasseCounting.Stack.SampleSweep.Dot.rowBudget
+#print axioms HasseCounting.Stack.SampleSweep.Dot.offsetCost_le

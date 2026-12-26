@@ -18,6 +18,7 @@ import HassePairs
 import HasseLagrange
 import HassePointReader
 import HasseRecordSolver
+import HasseRowDotTime
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -734,6 +735,14 @@ def dot (h p t : ℕ) (m : List ℕ) (x : List ℤ) (expected : ℤ) : Bool :=
     (.work 10,unary m.length),(.work 11,unary p),(.work 25,cellWords 7 (x ++ [-1,23]))]
   check Dot.program (Dot.cost 6 h m.length p m.sum) s (Function.update s .a (enc 7 expected))
 
+def shiftedDot : Bool :=
+  let bank : List ℤ := [5,-1,0,2,7,4,6,3,-2,4,1,-1,8,9,10,-3,1,1,1,1,-1,23]
+  let s := initial [(.pw,unary 7),(.core,unary 1),(.z,enc 7 3),(.work 4,ulist [1,1,2,1]),
+    (.work 10,unary 4),(.work 11,unary 1),(.work 25,cellWords 7 bank),(.work 19,ulist [3]),
+    (.work 40,unary 1),(.work 41,enc 7 10),(.work 42,enc 7 (-4)),(.work 44,unary 2)]
+  check Dot.atOffset (Dot.offsetCost 6 1 4 1 5) (Function.update s (.work 3) (ulist [2]))
+    (Function.update s .a (enc 7 51))
+
 /-- Distinguish rows from columns using one bit per record. -/
 def nonzeroBit (src dst : SampleSweep.Reg) : Flow SampleSweep.Reg :=
   .step (.take src fun
@@ -868,6 +877,8 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless Positive.dot 0 0 2 [2,1] [3,-4] (-8) &&
       Positive.dot 1 1 3 [1,1,2,1] [-2,4,1,-1] 51 do
     throw <| IO.userError "active dot product"
+  unless Positive.shiftedDot do
+    throw <| IO.userError "nonzero offset with partial tables"
   unless Positive.traversal do
     throw <| IO.userError "paired table traversal"
   unless Positive.determinants do
