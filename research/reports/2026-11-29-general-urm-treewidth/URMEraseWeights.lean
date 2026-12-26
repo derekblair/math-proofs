@@ -11,17 +11,17 @@ theorem zero_add (x : Fin b) (p : Bundle b) :
     (add x p).map zeroWeight = add x (zeroWeight p) := by
   cases hx : p.state.2.2.1 x <;>
     simp only [add,zeroWeight,hx,Bool.false_eq_true,if_false,if_true,List.map_nil,
-      List.map_cons,List.map_map,Function.comp_def,activate]
+      List.map_cons,List.map_map,Function.comp_def,activate] <;> rfl
 
 theorem zero_drop (x : Fin b) (p : Bundle b) :
     (drop x p).map zeroWeight = drop x (zeroWeight p) := by
-  simp only [drop,zeroWeight,List.map_map,Function.comp_def,shrink,add_zero]
+  simp only [drop,zeroWeight,List.map_map,Function.comp_def,shrink,add_zero] <;> rfl
 
 theorem zero_edge (x y : Fin b) (r a : Bool) (w : ℤ) (p : Bundle b) :
     (insertEdge x y r a w p).map zeroWeight = insertEdge x y r a 0 (zeroWeight p) := by
   cases r <;> cases a <;>
     simp only [insertEdge,Bool.false_eq_true,if_true,if_false,offer,zeroWeight,
-      List.map_append,List.map_nil,List.map_map,Function.comp_def,shrink,add_zero]
+      List.map_append,List.map_nil,List.map_map,Function.comp_def,shrink,add_zero] <;> rfl
 
 theorem zero_merge (p q : Bundle b) :
     (merge p q).map zeroWeight = merge (zeroWeight p) (zeroWeight q) := by
@@ -33,7 +33,7 @@ theorem zero_merge (p q : Bundle b) :
   | cons c cs ih =>
     cases hz : RowJoin.combine p.state.2.2 q.state.2.2 c <;>
       simp only [List.filterMap_cons,hz,Option.map_none,Option.map_some,List.map_cons,ih,
-        combine,zeroWeight,add_zero]
+        combine,zeroWeight,add_zero] <;> rfl
 
 theorem after_map {A B C : Type} (xs : List A) (f : A → B) (g : B → List C) :
     (xs.map f).flatMap g = xs.flatMap (fun x => g (f x)) := by

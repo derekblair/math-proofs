@@ -13,7 +13,7 @@ theorem transport {xs ys : List A} (p : xs.Perm ys) (f : A → List B) :
     exact (List.Perm.refl _).append ih
   | swap x y l =>
     simp only [List.flatMap_cons,← List.append_assoc]
-    exact List.perm_append_comm.append (List.Perm.refl _)
+    exact List.Perm.append List.perm_append_comm (List.Perm.refl _)
   | trans _ _ ih jh => exact ih.trans jh
 
 theorem reindex (xs : List A) (f g : A → List B) (h : ∀ x ∈ xs, (f x).Perm (g x)) :
@@ -36,7 +36,7 @@ theorem separate (xs : List A) (f g k : A → List B)
     simp only [List.append_assoc]
     refine (List.Perm.refl _).append ?_
     rw [← List.append_assoc,← List.append_assoc]
-    exact List.perm_append_comm.append (List.Perm.refl _)
+    exact List.Perm.append List.perm_append_comm (List.Perm.refl _)
 
 theorem through {xs ys zs : List A} (p : xs.Perm (ys ++ zs)) (f : A → List B) :
     (xs.flatMap f).Perm (ys.flatMap f ++ zs.flatMap f) := by

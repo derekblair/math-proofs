@@ -78,7 +78,7 @@ theorem forced_family (h : td.RootValid G t) (req : a.required ⊆ td.introEdges
         exact ⟨fun hn => (uniq N hn).trans (uniq M hm).symm,by rintro rfl; exact hm⟩
       simp [eq]
     have same : instructions a t td = instructions (fixedInput a.weight M) t td := by
-      apply schedule_masks _ _ _ _ rfl
+      refine schedule_masks a (fixedInput a.weight M) td (fun _ => (0 : Fin (t+1))) rfl ?_
       intro e he
       exact ⟨by simp [fixedInput,uniq M hm],
         fun hi => (masked_mem.mp hm).2.1 (done e he hi),fun hi => (masked_mem.mp hm).2.2 hi⟩

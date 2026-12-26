@@ -45,7 +45,9 @@ theorem guided_eq (hm : IsMatching G M) (w : Sym2 V → ℤ)
     have fresh : x ∉ c.bag := fun hx => h.1 (NiceTD.bag_subset_allVerts _ hx)
     rw [guided,ih h.2.2 (NiceTD.ctxValid_introV h ctx) all f child,schedule,Bundle.expand]
     symm
-    exact Blocks.pull _ _ _ _ _ (fun _ _ _ hq => align_add fit fresh hq)
+    refine Blocks.pull _ _ (Aligned M c.bag f) (Aligned M (insert x c.bag) f)
+      (fun _ q => activity q.state (f x) = true ↔ x ∈ satVerts M) ?_
+    exact fun _ _ _ hq => align_add fit fresh hq
   | forgetV x c ih =>
     let g := restore (c.bag.erase x) f x
     have child : InjectiveOnBag c.bag g := restore_fits _ x f h.1 (NiceTD.bag_card_le h.2) fit

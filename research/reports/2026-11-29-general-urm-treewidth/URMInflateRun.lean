@@ -31,7 +31,7 @@ Every contracted edge is restored and every old reject stays rejected. -/
 theorem Trace.inflate (tr : Trace w b g l r)
     (child : On g.ends w a (fun e => e ∈ g.edges))
     (dis : Disjoint a c) (out : Exterior g b (fun j : ↥c => q j.val))
-    (before : ∀ i ∈ r.edges, p i = r.ends i) (after : ∀ i ∈ a, q i = g.ends i)
+    (initialPairs : ∀ i ∈ r.edges, p i = r.ends i) (finalPairs : ∀ i ∈ a, q i = g.ends i)
     (outside : ∀ i ∈ c, p i = q i)
     (small : On p w (↑r.edges ∪ c : Set E) s) :
     ∃ t, On q w (a ∪ c : Set E) t ∧
@@ -40,13 +40,13 @@ theorem Trace.inflate (tr : Trace w b g l r)
   have inside : (↑r.edges : Set E) ⊆ a :=
     fun i hi => child.sub i ((Trace.paths g w b tr).1 hi)
   have apart : Disjoint (↑r.edges : Set E) c := dis.mono_left inside
-  obtain ⟨k,krun,old,other⟩ := tag_run apart small before outside
+  obtain ⟨k,krun,old,other⟩ := tag_run apart small initialPairs outside
   have active_eq : (inputs (↑r.edges : Set E) : E ⊕ ↥c → Prop) = active r := by
     funext j
     cases j <;> rfl
   rw [active_eq] at krun
   have full := tr.extend_inputs out child krun
-  obtain ⟨t,good,main,ext⟩ := untag_run dis full after
+  obtain ⟨t,good,main,ext⟩ := untag_run dis full finalPairs
   refine ⟨t,good,?_,fun i hi => (ext ⟨i,hi⟩).trans (other ⟨i,hi⟩)⟩
   intro i hi
   rw [main i hi]

@@ -16,7 +16,7 @@ theorem schedule_masks (a d : Input V) (td : NiceTD V) (f : V → Fin (t+1))
   induction td generalizing f with
   | leaf => rfl
   | introV v c ih => rw [schedule,schedule,ih f same]
-  | forgetV v c ih => simp only [schedule,ih _ same]
+  | forgetV v c ih => simp only [schedule,ih (restore (c.bag.erase v) f v) same]
   | introE x y c ih =>
     obtain ⟨r,s⟩ := same s(x,y) (mem_insert_self _ _)
     rw [schedule,schedule,ih f (fun _ h => same _ (mem_insert_of_mem h)),
@@ -29,8 +29,13 @@ theorem schedule_absent (a : Input V) {e : Sym2 V} (miss : e ∉ td.introEdges)
     (f : V → Fin (t+1)) :
     schedule (banEdge a e) td f = schedule a td f ∧
     schedule (requireEdge a e) td f = schedule a td f := by
-  constructor <;> apply schedule_masks _ _ _ _ rfl <;> intro i hi <;>
-    simp [banEdge,requireEdge,show i ≠ e from fun eq => miss (eq ▸ hi)]
+  constructor
+  · refine schedule_masks (banEdge a e) a td f rfl ?_
+    intro i hi
+    simp [banEdge,show i ≠ e from fun eq => miss (eq ▸ hi)]
+  · refine schedule_masks (requireEdge a e) a td f rfl ?_
+    intro i hi
+    simp [requireEdge,show i ≠ e from fun eq => miss (eq ▸ hi)]
 
 /-- Split at the unique occurrence of e, before any equal-key collection.
 Even if e is forbidden or required the identity holds, with one side empty. -/
