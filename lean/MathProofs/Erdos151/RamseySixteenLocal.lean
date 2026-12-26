@@ -104,7 +104,7 @@ theorem partner (h : Tight16 G S) (m : v ∈ S) (d : (neighborsIn G S v).card = 
   rw [sum_const,smul_eq_mul,card_erase_of_mem i,d] at sum
   have eq : rowsum G S v =
       (neighborsIn G S w).card + ∑ z ∈ (neighborsIn G S v).erase w, (neighborsIn G S z).card :=
-    (add_sum_erase _ _ i).symm
+    (add_sum_erase _ (fun z => (neighborsIn G S z).card) i).symm
   refine ⟨w,i,t,by omega,?_⟩
   intro x j
   by_contra ne

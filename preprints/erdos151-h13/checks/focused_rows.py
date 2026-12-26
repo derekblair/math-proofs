@@ -78,7 +78,13 @@ def main():
     cases = line_cases()
     exceptions()
     cases.remove((21, 52, 15, 27))
-    cases.extend([(21, 52, 16, 32), (21, 52, 14, 22)])
+    cases.append((21, 52, 16, 32))
+    source = (FAMILY/'RamseyFocusedRows.lean').read_text()
+    block = source.split('def ordinaryCuts', 1)[1].split(']', 1)[0]
+    listed = [tuple(map(int, row)) for row in
+              re.findall(r'\((\d+),(\d+),(\d+),(\d+)\)', block)]
+    assert sorted(cases) == listed and len(set(listed)) == 13
+    cases.append((21, 52, 14, 22))
     data = read_masks()
     hits = set()
     smaller = {}

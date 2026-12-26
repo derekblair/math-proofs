@@ -178,7 +178,7 @@ theorem maximum (h : Tight16 G S) (sz : z ∈ S) : (neighborsIn G S z).card ≤ 
   obtain ⟨x,j⟩ := card_pos.mp pos
   obtain ⟨sx,b,c⟩ := mem_label.mp j
   have q : x ∈ neighborsIn G (dual G S w) v := by
-    have ix := mem_neighbors.mpr ⟨sx,b⟩
+    have ix : x ∈ neighborsIn G S v := mem_neighbors.mpr ⟨sx,b⟩
     rw [h.thin.row sw (mem_neighbors.mpr ⟨m,a.symm⟩)]
     exact mem_erase.mpr ⟨by rintro rfl; exact (mem_dual.mp l).2.2 c.symm,ix⟩
   have k : v ∈ neighborsIn G S w := mem_neighbors.mpr ⟨m,a.symm⟩
