@@ -75,6 +75,7 @@ import MathProofs.HasseJump.SixCycleDecode
 import MathProofs.HasseJump.SixCycleCost
 import MathProofs.HasseJump.SixCycleOrder
 import MathProofs.HasseJump.SixCycleTime
+import MathProofs.HasseJump.SixCycleExponent
 import MathProofs.HasseJump.ScheduleSearch
 import MathProofs.HasseJump.SeekCost
 import MathProofs.HasseJump.GuessCheck

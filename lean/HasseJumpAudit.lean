@@ -1022,6 +1022,20 @@ example (M : CostModel) (solve : ShortOrder → List ℕ) (ok : ReturnsOptimal s
 #print axioms feedback_of_order
 #print axioms jump_lower
 #print axioms order_lower
+#print axioms SmallFactor.eventual
+#print axioms SmallFactor.bits
+#print axioms SmallExponent.factor
+#print axioms fast_iff_binary
+#print axioms binary_lower
+
+example (e : ℕ → ℕ) :
+    SmallExponent e ↔ ∀ d : ℕ, ∃ n : ℕ, ∀ w ≥ n, e w * d ≤ Nat.log 2 (w+2) * (w+1) :=
+  Iff.rfl
+
+example (M : CostModel) (h : ¬ BinaryTime M feedback Instance.n Instance.sourceWidth)
+    (solve : ShortOrder → List ℕ) (ok : ReturnsOptimal solve) :
+    ¬ BinaryTime M solve (fun q => q.val.code.N) (fun q => treewidth (HasseAdj q.val.code.rel)) :=
+  (binary_lower h).2 solve ok
 
 #eval show IO Unit from do
   unless deletions 0 [] == [] && deletions 2 [0,8,9,10,11,2,3,4,5,6,7,1] == [0] &&
@@ -1283,5 +1297,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 158 || decls == 0 then throwError "Expected 158 project modules, found {mods}"
+  if mods != 159 || decls == 0 then throwError "Expected 159 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
