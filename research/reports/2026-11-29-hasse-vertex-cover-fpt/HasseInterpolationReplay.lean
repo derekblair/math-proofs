@@ -65,6 +65,32 @@ theorem directSweep (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
 
 /-- The check evaluates n+1 points. The run on the left still includes
 the complete original grid and its own unary width preparation. -/
+theorem directInterpolation_clock (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
+    (j : ℕ) (hj : j < Loop.rounds I) (hv : Loop.valid I j = true)
+    (B : Store Bus) (hb : ∀ x ∈ scratch, B x = []) (ho : B (.work .out) = []) :
+    ∃ t, 4 * (Reader.retained I).length^2 * (width I)^2 ≤ t ∧
+      t ≤ (Points.gridFactor k + pointFactor pairedPrograms k) * (I.n+1)^8 ∧
+    Runs pairedInterpolation (rest I j B)
+      (Function.update (rest I j B) (.work .out)
+        (enc (Points.interpWidth I.n) (ConvolutionReplay.orderValue (Points.order I j)).num)) t := by
+  have value : ConvolutionReplay.orderValue (Points.order I j) =
+      (Cons.interpNat (Points.order I j) : ℚ) := by
+    rw [ConvolutionReplay.orderValue_eq, Cons.interpNat_eq]
+    simp only [Cons.tally_census]
+  rw [value, Rat.num_natCast]
+  have grid := Points.grid_round loop_inj mount I j (Points.interpWidth I.n) B hb
+  rw [Points.pick_length, vertex_card] at grid
+  obtain ⟨g, hg, gr⟩ := grid
+  obtain ⟨u, hu, ub, ur⟩ := Points.pointsOf_clock (stage pairedPrograms) I j hj hv B hb ho
+  have bound := pointCost_labels pairedPrograms I k hk
+  rw [pairedPrograms_degree] at bound
+  refine ⟨g+u, hu.trans (Nat.le_add_left _ _), ?_, ?_⟩
+  · rw [Nat.add_mul]
+    exact Nat.add_le_add (hg.trans (raise (Points.gridOfCost_labels I hk) (Nat.succ_pos _)
+      (show 3 ≤ 8 by decide))) (ub.trans bound)
+  · rw [← pairedInterpolation_eq]
+    exact gr.seq ur
+
 theorem directInterpolation (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
     (j : ℕ) (hj : j < Loop.rounds I) (hv : Loop.valid I j = true)
     (B : Store Bus) (hb : ∀ x ∈ scratch, B x = []) (ho : B (.work .out) = []) :
@@ -72,11 +98,7 @@ theorem directInterpolation (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
       (Function.update (rest I j B) (.work .out)
         (enc (Points.interpWidth I.n) (ConvolutionReplay.orderValue (Points.order I j)).num))
       ((Points.gridFactor k + pointFactor pairedPrograms k) * (I.n+1)^8) := by
-  have value : ConvolutionReplay.orderValue (Points.order I j) =
-      (Cons.interpNat (Points.order I j) : ℚ) := by
-    rw [ConvolutionReplay.orderValue_eq, Cons.interpNat_eq]
-    simp only [Cons.tally_census]
-  rw [value, Rat.num_natCast]
-  exact pairedInterpolation_runs I k hk j hj hv B hb ho
+  obtain ⟨t, _, upper, run⟩ := directInterpolation_clock I k hk j hj hv B hb ho
+  exact ⟨t, upper, run⟩
 
 end HasseCounting.Stack.SampleSweep

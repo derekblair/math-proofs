@@ -1,3 +1,4 @@
+import HasseInputClock
 import HasseInterpolationSite
 import HasseSparseReplay
 
@@ -42,21 +43,25 @@ def Clock (I : Input) (cost : Cut → ℕ) : Prop :=
   ∀ d, Valid I d → Runs pairedInterpolation (before I d) (afterCall I d) (cost d)
 
 theorem clock_exists (I : Input) (k : ℕ) (hk : hasCoverAtMost I k) :
-    ∃ cost, Clock I cost ∧ ∀ d, cost d ≤
+    ∃ cost, Clock I cost ∧ (∀ d, callFloor I ≤ cost d) ∧ ∀ d, cost d ≤
       (Points.gridFactor k + pointFactor pairedPrograms k) * (I.n+1)^8 := by
   let bound := (Points.gridFactor k + pointFactor pairedPrograms k) * (I.n+1)^8
-  have one (d : Cut) : ∃ t ≤ bound, Valid I d →
+  have one (d : Cut) : ∃ t, callFloor I ≤ t ∧ t ≤ bound ∧ Valid I d →
       Runs pairedInterpolation (before I d) (afterCall I d) t := by
     by_cases h : Valid I d
     · have clear : ∀ x ∈ scratch, parked I d x = [] := by
         intro x hx
         rcases (scratch_mem x).mp hx with ⟨u, _, rfl⟩ | ⟨u, rfl⟩ | ⟨u, rfl⟩ <;> rfl
-      obtain ⟨t, le, run⟩ := directInterpolation I k hk d.index h.1 h.2 (parked I d) clear rfl
+      obtain ⟨t, lo, le, run⟩ := directInterpolation_clock I k hk d.index h.1 h.2 (parked I d) clear rfl
       rw [ConvolutionReplay.sparseValue_num] at run
-      exact ⟨t, le, fun _ => run⟩
-    · exact ⟨0, Nat.zero_le _, fun hd => (h hd).elim⟩
-  choose cost le run using one
-  exact ⟨cost, run, le⟩
+      exact ⟨t, (lag_floor I).trans lo, le, fun _ => run⟩
+    · have big : lagFactor k ≤ Points.gridFactor k + pointFactor pairedPrograms k :=
+        (Nat.le_add_left _ (sweepFactor pairedPrograms k)).trans (Nat.le_add_left _ _)
+      have hi := (lag_charge _ _ _).trans (lag_bound I hk)
+      exact ⟨callFloor I, le_rfl, (lag_floor I).trans (hi.trans (Nat.mul_le_mul_right _ big)),
+        fun hd => (h hd).elim⟩
+  choose cost lo le run using one
+  exact ⟨cost, run, lo, le⟩
 
 variable {L : Type} {P : Program Bus (Label L)}
 

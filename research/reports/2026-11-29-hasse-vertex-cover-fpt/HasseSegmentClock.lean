@@ -1,5 +1,4 @@
 import HasseSegmentReplay
-import HasseInputClock
 
 /-! Compare the two full clocks without evaluating their common
 interpolation time. Successful checks suffice for a conclusion about
@@ -18,33 +17,37 @@ def both (I : Input) (y : List Bool) (last : ℕ) (ds : List Cut) : Bool :=
 interpolation budget has been substituted for a duration. -/
 theorem both_traces {I : Input} {y : List Bool} {last : ℕ} {ds : List Cut}
     (ok : both I y last ds = true) (k : ℕ) (hk : hasCoverAtMost I k) :
-    ∃ t, outside last ds ≤ t ∧
+    ∃ t, outside last ds + ds.length * callFloor I ≤ t ∧
       t ≤ outside last ds + ds.length *
         ((Points.gridFactor k + pointFactor pairedPrograms k) * (I.n+1)^8) ∧
       Trace pairedCode (some .header) (slots (encodeInput I) [] [] []) none
         (slots [] [] [] y) t ∧
       Trace adaptiveCode (some .header) (slots (encodeInput I) [] [] []) none
         (slots [] [] [] y) (t + ds.length * offset I) := by
-  obtain ⟨cost, hc, le⟩ := clock_exists I k hk
+  obtain ⟨cost, hc, lo, le⟩ := clock_exists I k hk
   simp only [both, Bool.and_eq_true] at ok
   obtain ⟨left, right⟩ := ok
   have a := check_trace pairedSite I y 0 last ds hc left
   rw [Nat.mul_zero, Nat.add_zero] at a
   have b := check_trace adaptiveSite I y (offset I) last ds hc right
-  refine ⟨_, Nat.le_add_right _ _, Nat.add_le_add_left ?_ _, a, b⟩
-  clear a b left right
-  induction ds with
-  | nil => simp
-  | cons d ds ih =>
-    rw [List.map_cons, List.sum_cons, List.length_cons, Nat.succ_mul, Nat.add_comm]
-    exact Nat.add_le_add ih (le d)
+  have bounds (cs : List Cut) :
+      cs.length * callFloor I ≤ (cs.map cost).sum ∧
+      (cs.map cost).sum ≤ cs.length *
+        ((Points.gridFactor k + pointFactor pairedPrograms k) * (I.n+1)^8) := by
+    induction cs with
+    | nil => simp
+    | cons d cs ih =>
+      simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.succ_mul]
+      rw [Nat.add_comm (cost d)]
+      exact ⟨Nat.add_le_add ih.1 (lo d), Nat.add_le_add ih.2 (le d)⟩
+  exact ⟨_, Nat.add_le_add_left (bounds ds).1 _, Nat.add_le_add_left (bounds ds).2 _, a, b⟩
 
 /-- A single threshold for every cover bound. The second controller
 takes exactly the dispatch offset per checked call in addition to t.
 The header, final halt and all rejected orders occur in both clocks. -/
 theorem both_cutoffs {I : Input} {y : List Bool} {last : ℕ} {ds : List Cut}
     (ok : both I y last ds = true) :
-    y = encodeCount (count I) ∧ ∃ t, outside last ds ≤ t ∧
+    y = encodeCount (count I) ∧ ∃ t, outside last ds + ds.length * callFloor I ≤ t ∧
       (∀ fuel word, Replay.accepts (Replay.run pairedCode fuel (some .header)
         (Replay.initial Private (encodeInput I))) word = true ↔ t ≤ fuel ∧ word = y) ∧
       (∀ fuel word, Replay.accepts (Replay.run adaptiveCode fuel (some .header)

@@ -1537,6 +1537,7 @@ open Lean
 #print axioms HasseCounting.Stack.Points.EvalStage.wd_ne_scratch
 #print axioms HasseCounting.Stack.Points.EvalStage.lag_ne
 #print axioms HasseCounting.Stack.Points.EvalStage.staged_scratch
+#print axioms HasseCounting.Stack.Points.pointsOf_clock
 #print axioms HasseCounting.Stack.Points.pointsOf_runs
 #print axioms HasseCounting.Stack.Points.antichain_cover
 #print axioms HasseCounting.Stack.Points.EvalStage.pwidth_unbounded
@@ -2499,9 +2500,11 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.directValue_eq
 #print axioms HasseCounting.Stack.SampleSweep.directKernel
 #print axioms HasseCounting.Stack.SampleSweep.directSweep
+#print axioms HasseCounting.Stack.SampleSweep.directInterpolation_clock
 #print axioms HasseCounting.Stack.SampleSweep.directInterpolation
 #print axioms HasseCounting.Stack.SampleSweep.retained_min
 #print axioms HasseCounting.Stack.SampleSweep.lag_charge
+#print axioms HasseCounting.Stack.SampleSweep.lag_floor
 #print axioms HasseCounting.Stack.SampleSweep.lag_budget_range
 #print axioms HasseCounting.Stack.SampleSweep.length_ratios
 #print axioms HasseCounting.Stack.SampleSweep.clock_scale

@@ -50,17 +50,18 @@ theorem lagrangeFlow_runs_of (l : Lag K)
     (hempty : ∀ x : Lagrange.Reg,
       x ∉ HasseCounting.Stack.Lagrange.Reg.input → s (l x) = [])
     (hwd' : s wd = unary w) (hout' : s out = []) :
-    RunsLE (lagrangeFlow l wd out) s
+    Runs (lagrangeFlow l wd out) s
       (s[l HasseCounting.Stack.Lagrange.Reg.cnt ↦ []][l HasseCounting.Stack.Lagrange.Reg.tab ↦ []]
         [l HasseCounting.Stack.Lagrange.Reg.den ↦ []][l HasseCounting.Stack.Lagrange.Reg.pw ↦ []]
-        [out ↦ enc w v]) (lagrangeCost k Wp w) := by
+        [out ↦ enc w v])
+      (lagrangeTicks k Wp w (decide (lagAccN t a c k k < 0)) (decide (lagAccD t a c k k < 0))) := by
   have hd : ∀ i < k, lagDen t k i ≠ 0 :=
     fun i hi => lagDen_ne_zero hinj hi
   obtain ⟨hv, hDne⟩ := lagAcc_value t a hc k hd k le_rfl
   have hb := lagAcc_le_two_pow t a hA hcA hG hG1 hβ hg
   have hpow : ((2 ^ lagBits k g β : ℕ) : ℤ) < 2 ^ (Wp - 1) :=
     Nat.cast_lt.2 (Nat.pow_lt_pow_right (by decide) (by omega))
-  refine lagrangeFlow_runs l hl hWp hw ?_ hDne hv0 hvw
+  refine lagrangeFlow_exact l hl hWp hw ?_ hDne hv0 hvw
     (lt_of_le_of_lt hb.1 hpow) (lt_of_le_of_lt hb.2 hpow) hwd hout hcnt htab hden hpw hempty hwd' hout'
   rw [hv]
   exact hval
@@ -253,15 +254,15 @@ theorem EvalStage.staged_scratch (e : EvalStage K r ρ l Wd Out) (I : Input) (j 
 
 /-- The flows of an evaluation stage and of the Lagrange stage, in sequence, run from the
 grid store of a round to the word of the interpolation value, within the sum of the costs. -/
-theorem pointsOf_runs (e : EvalStage K r ρ l Wd Out) (I : Input) (j : ℕ)
+theorem pointsOf_clock (e : EvalStage K r ρ l Wd Out) (I : Input) (j : ℕ)
     (hj : j < Loop.rounds I) (hv : Loop.valid I j = true) (b : Store K)
     (hb : ∀ A ∈ e.scratch, b A = []) (hOut : b Out = []) :
-    RunsLE (.seq e.flow (lagrangeFlow l Wd Out))
+    ∃ u, 4 * (e.count I)^2 * (e.pwidth I)^2 ≤ u ∧
+      u ≤ e.cost I + lagrangeCost (e.count I) (e.pwidth I) (interpWidth I.n) ∧
+    Runs (.seq e.flow (lagrangeFlow l Wd Out))
       (gridded r ρ I j Wd (interpWidth I.n) b)
       ((Cons.staged r I j Wd (interpWidth I.n) b)
-        [Out ↦ enc (interpWidth I.n) (Cons.interpNat (order I j))])
-      (e.cost I + lagrangeCost (e.count I) (e.pwidth I)
-        (interpWidth I.n)) := by
+        [Out ↦ enc (interpWidth I.n) (Cons.interpNat (order I j))]) u := by
   have hWp : 1 ≤ e.pwidth I := le_trans (interpWidth_pos I.n) (e.hwidth I)
   have hw : interpWidth I.n ≤ e.pwidth I := e.hwidth I
   obtain ⟨A, G, β, g, hA, hdenA, hG1, hβ, hg, hWp'⟩ := e.magnitudes I j
@@ -282,7 +283,10 @@ theorem pointsOf_runs (e : EvalStage K r ρ l Wd Out) (I : Input) (j : ℕ)
     (t := e.points I) (fun i hi i' hi' h => e.hinj I i i' hi hi' h) hv0 hvw
     (fun i hi => (hA i hi).1) hdenA (fun i hi => (hA i hi).2) hG1 hβ hg hWp' hWd' hOut'
     hev.cnt hev.tab hev.den hev.pw hev.lag hev.wd hev.out
-  refine (h1.seq h2).congr rfl ?_ le_rfl
+  obtain ⟨u, hu, prefixRun⟩ := h1
+  refine ⟨_, ?_, ?_, (prefixRun.seq h2).congr ?_ rfl⟩
+  · exact (lagrangeTicks_lower _ _ _ _ _).trans (Nat.le_add_left _ _)
+  · exact Nat.add_le_add hu (lagrangeTicks_le _ _ _ _ _ hWp)
   funext A
   have hscr := EvalStage.staged_scratch e I j b hb
   -- the end store away from the output and the Lagrange stage's input stacks
@@ -375,6 +379,18 @@ theorem pointsOf_runs (e : EvalStage K r ρ l Wd Out) (I : Input) (j : ℕ)
       fun x hx e' => hrho ⟨x, e'⟩
     rw [hend A hnl hout, hev.other A hnl hng hwd hout, htarget A hout,
       gridded_other ρ I j Wd (interpWidth I.n) b (fun x hx => hng x (gridRegs_mem x hx))]
+
+theorem pointsOf_runs (e : EvalStage K r ρ l Wd Out) (I : Input) (j : ℕ)
+    (hj : j < Loop.rounds I) (hv : Loop.valid I j = true) (b : Store K)
+    (hb : ∀ A ∈ e.scratch, b A = []) (hOut : b Out = []) :
+    RunsLE (.seq e.flow (lagrangeFlow l Wd Out))
+      (gridded r ρ I j Wd (interpWidth I.n) b)
+      ((Cons.staged r I j Wd (interpWidth I.n) b)
+        [Out ↦ enc (interpWidth I.n) (Cons.interpNat (order I j))])
+      (e.cost I + lagrangeCost (e.count I) (e.pwidth I)
+        (interpWidth I.n)) := by
+  obtain ⟨t, _, upper, run⟩ := pointsOf_clock e I j hj hv b hb hOut
+  exact ⟨t, upper, run⟩
 
 /-- There is a points stage from an evaluation stage and the Lagrange stage: its flow is the
 evaluation followed by the Lagrange stage, its scratch stacks are the evaluation's, and its

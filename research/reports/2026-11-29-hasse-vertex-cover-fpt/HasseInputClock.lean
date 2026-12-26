@@ -2,7 +2,7 @@ import HasseInterpolationReplay
 
 /-! Audit the two size variables separately. The replay observer sees
 the whole word, while the grid and width flows see the unary header.
-The lower estimate here concerns a budget, not observed runtime. -/
+The width and retained count give a floor in encoded input bits. -/
 namespace HasseCounting.Stack.SampleSweep
 open HasseVertexCoverFPT CoMoMRecursiveGeneric
 set_option maxRecDepth 6000
@@ -29,23 +29,31 @@ theorem lag_charge (a W w : ℕ) :
   ring_nf
   omega
 
+/-- Per invocation of the original interpolation flow. -/
+def callFloor (I : Input) :=
+  256 * (Reader.scale (Exec.core I).length)^6 * (encodeInput I).length^4
+
+theorem lag_floor (I : Input) :
+    callFloor I ≤ 4 * (Reader.retained I).length^2 * (width I)^2 := by
+  unfold callFloor
+  have size : (encodeInput I).length ≤ (I.n+1)^2 := by
+    rw [input_length]
+    nlinarith
+  calc
+    _ ≤ 256 * (Reader.scale (Exec.core I).length)^6 * ((I.n+1)^2)^4 :=
+      Nat.mul_le_mul_left _ (Nat.pow_le_pow_left size _)
+    _ = 4 * (I.n+1)^2 * (width I)^2 := by unfold width Reader.pairWidth; ring
+    _ ≤ 4 * (Reader.retained I).length^2 * (width I)^2 :=
+      Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (retained_min I) _))
+
 /-- In particular, the eighth power in label count cannot simply be
 lowered in the existing estimate of the full interpolation budget. -/
 theorem lag_budget_range (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
     let b := Lagrange.lagrangeCost (Reader.retained I).length (width I) (Points.interpWidth I.n)
     256 * (Reader.scale (Exec.core I).length)^6 * (encodeInput I).length^4 ≤ b ∧
       b ≤ lagFactor k * 2 * ((encodeInput I).length+1)^4 := by
-  have size : (encodeInput I).length ≤ (I.n+1)^2 := by
-    rw [input_length]
-    nlinarith
   constructor
-  · calc
-      _ ≤ 256 * (Reader.scale (Exec.core I).length)^6 * ((I.n+1)^2)^4 :=
-        Nat.mul_le_mul_left _ (Nat.pow_le_pow_left size _)
-      _ = 4 * (I.n+1)^2 * (width I)^2 := by unfold width Reader.pairWidth; ring
-      _ ≤ 4 * (Reader.retained I).length^2 * (width I)^2 :=
-        Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (retained_min I) _))
-      _ ≤ _ := lag_charge _ _ _
+  · exact (lag_floor I).trans (lag_charge _ _ _)
   · rw [Nat.mul_assoc (lagFactor k) 2]
     exact (lag_bound I hk).trans (Nat.mul_le_mul_left _ (labels_eight_input I))
 
