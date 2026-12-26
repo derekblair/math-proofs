@@ -1,4 +1,4 @@
-"""Small exhaustive checks for the direct proof in sections 118–125."""
+"""Small exhaustive checks for the direct proof in sections 118–125 and 170–171."""
 from itertools import combinations, product
 
 
@@ -95,7 +95,8 @@ def small_graphs():
 
 
 def switches():
-    for n, k, first, second in ((34, 8, 30, 24), (41, 9, 37, 30)):
+    for n, k, first, second in ((33, 8, 29, 23), (34, 8, 30, 24),
+                                  (40, 9, 36, 29), (41, 9, 37, 30)):
         types = [(q, l, r, q+l-r) for q in range(8, k+1) for l in range(q-7)
                  for r in range(n-first, q+l-(n-first)+1)]
         assert types and all(l < n-first for _, l, _, _ in types)
@@ -114,22 +115,28 @@ def switches():
                     break
             else:
                 after += 1
-        assert not after and (before > 0) == (n == 41)
+        assert not after and (before > 0) == (k == 9)
         print('residual', n, 'high types', len(types), 'forks before', before, 'after', after)
 
 
 def anchors():
-    for q in range(10):
-        retained = 0 if q <= 4 else 1 if q <= 6 else 2 if q <= 8 else 3
-        assert 48-1-q+retained >= (42 if q <= 7 else 41)
-    assert 48-1-9+2 == 40 and 10-1-2 == 7
-    for d in range(8):
-        if d <= 5:
-            assert 40-1-d+int(d == 5) >= 35
-        else:
-            assert 40-1-d+2 >= 34
-            if d-4 <= 2:
-                assert 40-1-d+1 >= 34
+    for j in (0, 1):
+        pair, star = 47+j, 40+j
+        assert 62+j-15 == pair and 62+j-22 == star
+        assert 33+j+7-2*8 >= 23+j and 40+j+7-2*9 >= 29+j
+        for q in range(10):
+            keep = 0 if q <= 4 else 1 if q <= 6 else 2 if q <= 8 else 3
+            assert pair-1-q+keep >= (41+j if q <= 7 else 40+j)
+        second = pair-1-9+2
+        assert second == 39+j and 10-1-2 == 7
+        for d in range(8):
+            if d <= 5:
+                assert second-1-d+int(d == 5) >= 34+j
+            else:
+                assert second-1-d+2 >= 33+j
+                if d-4 <= 2:
+                    assert second-1-d+1 >= 33+j
+        assert star-6 >= 34+j and all(star-a+3 >= 41+j for a in (1, 2))
     # Fix the first edge. Either the second side is independent or there
     # must be a cross nonedge. Test every labeled completion on four vertices.
     allowed = 0
@@ -140,7 +147,6 @@ def anchors():
         assert independent(g, 12) or any(not g[w] >> r & 1
                                          for w in (0, 1) for r in (2, 3))
     assert allowed == 31
-    assert 41-6 >= 35 and all(41-active+1+2 >= 42 for active in (1, 2))
     print('anchor costs, cross choices and exchange sizes passed')
 
 
