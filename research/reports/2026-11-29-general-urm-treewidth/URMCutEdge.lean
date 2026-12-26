@@ -27,6 +27,7 @@ theorem edge_step (h : (NiceTD.introE u v td).SubtreeValid G t)
   refine ⟨test,?_⟩
   intro z hz
   obtain ⟨permit,safe⟩ := test.mp (by rw [hz] <;> rfl)
+  have sub := (Edge.projection x (f u) (f v) take hz).subset
   rw [Edge.branch,if_pos act,if_pos permit] at hz
   let portSlots := slots M td f
   have shown := scan_shows φ portSlots x.1 (Edge.covered x (f u) (f v) take)
@@ -41,8 +42,9 @@ theorem edge_step (h : (NiceTD.introE u v td).SubtreeValid G t)
       (Numbering.scaled φ ∘ Edge.scores x (f u) (f v) take)) (common portSlots n 0) =
       cuts (original M ρ (.introE u v td)) (fun i : ↥(Graph.boundary M td) => i.val) := view
   rw [link] at shown
-  rw [Edge.remaining,if_pos act]
-  refine from_shows (td := .introE u v td) (f := f) (z := z) safe ?_ shown
+  rw [Edge.remaining,if_pos act] at sub ⊢
+  refine from_shows (td := .introE u v td) (f := f) (z := z) safe ?_
+    (Subset.trans (image_subset_image sub) a.origin) shown
   intro i j he hm
   rcases mem_insert.mp he with eq|old
   · have yes : take = true := decide_eq_true (eq ▸ hm)
@@ -79,8 +81,8 @@ theorem Rep.edge (h : (NiceTD.introE u v td).SubtreeValid G t)
       exact ⟨fun ⟨he,hx⟩ => ⟨he.resolve_left (fun eq => miss (eq ▸ hx)),hx⟩,
         fun ⟨he,hx⟩ => ⟨.inr he,hx⟩⟩
     rw [original,original,unchanged]
-  obtain ⟨η,rank,_,view⟩ := canonical_scale (B := ↥(Graph.boundary M td)) x φ
-  refine ⟨η,?_,?_,?_,?_⟩
+  obtain ⟨η,rank,values,view⟩ := canonical_scale (B := ↥(Graph.boundary M td)) x φ
+  refine ⟨η,?_,?_,?_,?_,?_⟩
   · rw [equal]; exact rep.safe
   · intro i j he hm
     exact rep.paired i j ((mem_insert.mp he).resolve_left (fun eq => off (eq ▸ hm))) hm
@@ -88,6 +90,9 @@ theorem Rep.edge (h : (NiceTD.introE u v td).SubtreeValid G t)
     exact (rank _ (L.hit ⟨i,hi⟩)).trans (rep.ranks i hi)
   · rw [equal]
     exact (view _).trans rep.view
+  · change readRanks (canonical x) η ⊆ _
+    rw [values]
+    exact rep.origin
 
 end URMForestLift.Reduction.Cut
 #print axioms URMForestLift.Reduction.Cut.edge_step

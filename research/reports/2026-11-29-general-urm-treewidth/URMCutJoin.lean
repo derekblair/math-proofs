@@ -58,7 +58,18 @@ theorem join_step (h : (NiceTD.join l r).SubtreeValid G t)
     rw [common,RowJoin.rank_pin x y c _ (L.hit v)]
     exact (a (.inl ⟨_,L.hit v⟩)).symm.trans (left.ranks v.val v.property)
   rw [pin,eq] at shown
-  refine from_shows (td := .join l r) (f := f) (z := z) safe ?_ shown
+  have origin : (RowJoin.remaining x y c).image (scale θ) ⊆
+      (Graph.ground M (.join l r)).image ρ := by
+    refine Subset.trans (image_subset_image (RowJoin.projection x y c hz).subset) ?_
+    have mask : x.1 = y.1 := funext fun i => ((mem_filter.mp c.property).2.1 i).2.1.symm
+    rw [image_union,RowJoin.leftValues,RowJoin.rightValues,
+      code_values x _ rfl Sum.inl c.val φ θ a,code_values y _ mask Sum.inr c.val ψ θ d]
+    apply union_subset
+    · refine Subset.trans left.origin (image_subset_image ?_)
+      exact fun _ hv => mem_inter.mpr ⟨mem_union_left _ (mem_inter.mp hv).1,(mem_inter.mp hv).2⟩
+    · refine Subset.trans right.origin (image_subset_image ?_)
+      exact fun _ hv => mem_inter.mpr ⟨mem_union_right _ (mem_inter.mp hv).1,(mem_inter.mp hv).2⟩
+  refine from_shows (td := .join l r) (f := f) (z := z) safe ?_ origin shown
   intro u v he hm
   exact (mem_union.mp he).elim (fun m => left.paired u v m hm) (fun m => right.paired u v m hm)
 

@@ -23,7 +23,7 @@ theorem follow_intro (h : (NiceTD.introV u td).SubtreeValid G t)
   simp only [free,Bool.false_eq_true,if_false]
   by_cases hit : u ∈ satVerts M
   · obtain ⟨c,θ,pin,new⟩ := intro_code p.state.2.2 φ (f u) (ρ u)
-    obtain ⟨η,parent,_⟩ := rep.activate h fit a free c θ pin new
+    obtain ⟨η,parent,_⟩ := rep.activate h fit a free hit c θ pin new
     have mem : c ∈ insertCodes p.state.2.2 := by
       simp only [insertCodes,enumerate,mem_sort,mem_attach]
     refine ⟨Bundle.activate (f u) p c,List.mem_cons_of_mem _

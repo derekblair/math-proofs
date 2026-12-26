@@ -55,19 +55,24 @@ theorem Rep.add_paths (rep : Rep M td f x ρ φ) (ready : Ready M td f x)
       fun p => reversePath ((atNew _ (mem_insert_of_mem ha)).mpr (reversePath p))⟩
   · exact rep.paths w (mem_inter.mpr ⟨ha,sa⟩) (mem_inter.mpr ⟨hb,sb⟩)
 
+theorem intro_ground (M : Finset (Sym2 V)) (u : V) (td : NiceTD V) :
+    Graph.ground M td ⊆ Graph.ground M (.introV u td) :=
+  fun _ hv => mem_inter.mpr ⟨mem_insert_of_mem (mem_inter.mp hv).1,(mem_inter.mp hv).2⟩
+
 theorem Rep.inactive (rep : Rep M td f x ρ φ) (off : u ∉ satVerts M) :
     Rep M (.introV u td) f x ρ φ := by
   have sub : Graph.boundary M (.introV u td) ⊆ Graph.boundary M td := by
     intro i hi
     obtain ⟨mem,sat⟩ := mem_inter.mp hi
     exact mem_inter.mpr ⟨(mem_insert.mp mem).resolve_left (fun eq => off (eq ▸ sat)),sat⟩
-  refine ⟨rep.safe,rep.paired,fun v hv => rep.ranks v (sub hv),?_⟩
+  refine ⟨rep.safe,rep.paired,fun v hv => rep.ranks v (sub hv),?_,
+    Subset.trans rep.origin (image_subset_image (intro_ground M u td))⟩
   apply (cuts_eq ..).mpr
   exact fun w i j => rep.paths w (sub i.property) (sub j.property)
 
 theorem Rep.activate (h : (NiceTD.introV u td).SubtreeValid G t)
     (fit : Program.InjectiveOnBag (insert u td.bag) f) (ready : Ready M td f x)
-    (rep : Rep M td f x ρ φ) (free : x.1 (f u) = false)
+    (rep : Rep M td f x ρ φ) (free : x.1 (f u) = false) (hit : u ∈ satVerts M)
     (c : ↥(Introduce.cells x)) (θ : ℚ ↪o ℚ)
     (pin : ∀ i : Pins x.1 (Fin m), scale φ (x.2.2.2.2 (token x.1 i)).val =
       scale θ (c.val (expose x.1 some i)).val)
@@ -102,19 +107,28 @@ theorem Rep.activate (h : (NiceTD.introV u td).SubtreeValid G t)
       exact ⟨by simp [y,Introduce.activate,bit],
         (copied (.inl ⟨f v,bit⟩)).trans (rep.ranks _ (mem_inter.mpr ⟨here,sat⟩))⟩
   obtain ⟨ψ,agree,image,eq⟩ := canonical_scale (B := ↥(Graph.boundary M parent)) y β
-  refine ⟨ψ,⟨rep.safe,rep.paired,?_,?_⟩,?_⟩
+  have values : readRanks (canonical y) ψ =
+      (Introduce.oldValues x c ∪ {Introduce.newValue x c}).image (scale θ) := by
+    refine image.trans ((unpack_ranks y val rfl θ β hβ).trans ?_)
+    exact congrArg (fun A : Finset ℕ => A.image (scale θ))
+      (Introduce.active_values x (f u) c free)
+  refine ⟨ψ,⟨rep.safe,rep.paired,?_,?_,?_⟩,values⟩
   · intro v hv
     exact (agree _ (ranks v hv).1).trans (ranks v hv).2
   · refine (eq (slots M parent f)).trans ?_
     rw [rows]
     exact rep.add_paths ready h fit free
-  · refine image.trans ((unpack_ranks y val rfl θ β hβ).trans ?_)
-    exact congrArg (fun A : Finset ℕ => A.image (scale θ))
-      (Introduce.active_values x (f u) c free)
+  · have new : scale θ (Introduce.newValue x c) = ρ u := by
+      simpa [Introduce.value,Introduce.newValue] using fresh
+    rw [values,image_union,Introduce.oldValues,code_values x _ rfl some c.val φ θ pin,
+      image_singleton,new]
+    refine union_subset (Subset.trans rep.origin (image_subset_image (intro_ground M u td))) ?_
+    exact singleton_subset_iff.mpr (mem_image.mpr
+      ⟨u,mem_inter.mpr ⟨mem_insert_self _ _,hit⟩,rfl⟩)
 
 theorem Realized.activate (h : (NiceTD.introV u td).SubtreeValid G t)
     (fit : Program.InjectiveOnBag (insert u td.bag) f) (ready : Ready M td f x)
-    (a : Realized M td f x) (free : x.1 (f u) = false)
+    (a : Realized M td f x) (free : x.1 (f u) = false) (hit : u ∈ satVerts M)
     (c : ↥(Introduce.cells x)) :
     ∃ σ ψ, Rep M (.introV u td) f (canonical (Introduce.activate x (f u) c)) σ ψ ∧
       readRanks (canonical (Introduce.activate x (f u) c)) ψ =
@@ -126,13 +140,14 @@ theorem Realized.activate (h : (NiceTD.introV u td).SubtreeValid G t)
   let σ := fun v => if v = u then (val (.inl (f u)) : ℚ) else r v
   have rep : Rep M td f x σ α := old.replace h.2.2 (fun _ hv =>
     if_neg (fun eq => h.1 (eq ▸ (mem_inter.mp hv).1)))
-  obtain ⟨ψ,parent,values⟩ := rep.activate h fit ready free c unitScale pin
+  obtain ⟨ψ,parent,values⟩ := rep.activate h fit ready free hit c unitScale pin
     (by simp [σ,val,unitScale,scale])
   exact ⟨σ,ψ,parent,values⟩
 
 end URMForestLift.Reduction.Cut
 #print axioms URMForestLift.Reduction.Cut.isolated_iff
 #print axioms URMForestLift.Reduction.Cut.Rep.add_paths
+#print axioms URMForestLift.Reduction.Cut.intro_ground
 #print axioms URMForestLift.Reduction.Cut.Rep.inactive
 #print axioms URMForestLift.Reduction.Cut.Rep.activate
 #print axioms URMForestLift.Reduction.Cut.Realized.activate

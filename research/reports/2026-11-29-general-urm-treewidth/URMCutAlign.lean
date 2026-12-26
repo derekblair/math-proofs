@@ -28,14 +28,26 @@ theorem Realized.on_code (a : Realized M td f x) (fit : Program.InjectiveOnBag t
   obtain ⟨σ,rep⟩ := a.on_scale fit ψ
   exact ⟨σ,ψ,rep,pin⟩
 
+theorem code_values {I : Type} [Fintype I] (x : Row (t+1) n m)
+    (mask : Fin (t+1) → Bool) (eq : mask = x.1) (j : Fin m → I)
+    (c : Code (Pins mask I)) (φ θ : ℚ ↪o ℚ)
+    (pin : ∀ i : Pins mask (Fin m), scale φ (x.2.2.2.2 (token mask i)).val =
+      scale θ (c (expose mask j i)).val) :
+    (univ.image (fun i : Pins mask (Fin m) => (c (expose mask j i)).val)).image (scale θ) =
+      readRanks x φ := by
+  subst mask
+  rw [image_image,readRanks_eq]
+  exact image_congr (fun i _ => (pin i).symm)
+
 theorem from_shows {z : Output.Entry (t+1)} {K : Finset ℚ}
     (safe : Safe (original M ρ td))
     (paired : ∀ a b, s(a,b) ∈ td.introEdges → s(a,b) ∈ M → ρ a = ρ b)
+    (origin : K ⊆ (Graph.ground M td).image ρ)
     (shown : Shows z.2.2.1 (slots M td f) (fun v => ρ v.val) K
       (cuts (original M ρ td) (fun v : ↥(Graph.boundary M td) => v.val))) :
     ∃ ψ, Rep M td f (canonical z.2.2.1) ρ ψ ∧ readRanks (canonical z.2.2.1) ψ = K := by
   obtain ⟨ψ,ranks,values,view⟩ := shown
-  exact ⟨ψ,⟨safe,paired,fun v hv => ranks ⟨v,hv⟩,view⟩,values⟩
+  exact ⟨ψ,⟨safe,paired,fun v hv => ranks ⟨v,hv⟩,view,values.symm ▸ origin⟩,values⟩
 
 theorem Rep.forget {u : V} {g : V → Fin (t+1)} (rep : Rep M td g x ρ φ)
     (ready : Ready M td g x) (fit : Program.InjectiveOnBag td.bag g)
@@ -57,6 +69,7 @@ theorem Rep.forget {u : V} {g : V → Fin (t+1)} (rep : Rep M td g x ρ φ)
   have hit (v) : Forget.clear (g u) x.1 (s v) = true := by
     rw [Forget.clear,if_neg (ne v),slot]
     exact ready.hit ⟨v.val,old v⟩
+  have sub := (Forget.projection x (g u) hz).subset
   unfold Forget.branch at hz
   split at hz
   · have shown := scan_shows φ s _ _ _ _ _ _ hit hz
@@ -80,10 +93,12 @@ theorem Rep.forget {u : V} {g : V → Fin (t+1)} (rep : Rep M td g x ρ φ)
       rw [slot,slot]
       exact rep.paths w (old v) (old y)
     rw [rank,← shift,view] at shown
-    exact from_shows (td := parent) (f := f) (z := z) rep.safe rep.paired shown
+    exact from_shows (td := parent) (f := f) (z := z) rep.safe rep.paired
+      (Subset.trans (image_subset_image sub) rep.origin) shown
   · contradiction
 
 end URMForestLift.Reduction.Cut
 #print axioms URMForestLift.Reduction.Cut.Realized.on_code
+#print axioms URMForestLift.Reduction.Cut.code_values
 #print axioms URMForestLift.Reduction.Cut.from_shows
 #print axioms URMForestLift.Reduction.Cut.Rep.forget

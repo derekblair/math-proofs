@@ -17,8 +17,9 @@ structure Ready (M : Finset (Sym2 V)) (td : NiceTD V)
   active : ∀ v ∈ td.bag, x.1 (f v) = true ↔ v ∈ satVerts M
   cover : ∀ i, x.1 i = true → ∃ v : ↥(Graph.boundary M td), f v.val = i
 
-/-- Comparisons with a full piece only use terminal cuts. The rank
-condition on a pair starts at its own edge introduction. -/
+/-- Every live value comes from an original active vertex, including
+values invisible to terminal path queries. The rank condition on a
+pair starts at its own edge introduction. -/
 structure Rep (M : Finset (Sym2 V)) (td : NiceTD V)
     (f : V → Fin (t+1)) (x : Row (t+1) n m) (ρ : V → ℚ) (φ : ℚ ↪o ℚ) : Prop where
   safe : Safe (original M ρ td)
@@ -26,6 +27,7 @@ structure Rep (M : Finset (Sym2 V)) (td : NiceTD V)
   ranks : ∀ v ∈ Graph.boundary M td, scale φ (vertexRank x (f v)) = ρ v
   view : cuts (rowNet x φ) (side (slots M td f) n) =
     cuts (original M ρ td) (fun v : ↥(Graph.boundary M td) => v.val)
+  origin : readRanks x φ ⊆ (Graph.ground M td).image ρ
 
 def Realized (M : Finset (Sym2 V)) (td : NiceTD V) (f : V → Fin (t+1))
     (x : Row (t+1) n m) := ∃ ρ φ, Rep M td f x ρ φ
@@ -46,7 +48,7 @@ theorem Rep.replace (a : Rep M td f x ρ φ) (h : td.SubtreeValid G t)
     obtain ⟨l,r⟩ := Graph.inputs_inside (M := M) h i hi
     simp only [original,Graph.data,Piece.scored,eq _ l,eq _ r]
   obtain ⟨safe,view⟩ := change_scores (B := ↥(Graph.boundary M td)) (original M ρ td) scores
-  refine ⟨safe.mp a.safe,?_,?_,a.view.trans (view _)⟩
+  refine ⟨safe.mp a.safe,?_,?_,a.view.trans (view _),?_⟩
   · intro u v he hm
     obtain ⟨l,r⟩ := NiceTD.endpoints_mem_allVerts h he
     rw [eq u (mem_inter.mpr ⟨l,mem_satVerts.mpr ⟨_,hm,by simp⟩⟩),
@@ -56,6 +58,8 @@ theorem Rep.replace (a : Rep M td f x ρ φ) (h : td.SubtreeValid G t)
     obtain ⟨bag,sat⟩ := mem_inter.mp hv
     exact (a.ranks v hv).trans (eq v (mem_inter.mpr
       ⟨NiceTD.bag_subset_allVerts td bag,sat⟩)).symm
+  · rw [image_congr eq]
+    exact a.origin
 
 theorem Rep.shift (a : Rep M td f x ρ φ) (fit : Program.InjectiveOnBag td.bag f)
     (θ : ℚ ↪o ℚ) : Rep M td f x (θ ∘ ρ) (φ.trans θ) := by
@@ -67,11 +71,16 @@ theorem Rep.shift (a : Rep M td f x ρ φ) (fit : Program.InjectiveOnBag td.bag 
     exact Subtype.ext (fit i.val (mem_inter.mp i.property).1 j.val
       (mem_inter.mp j.property).1 (Sum.inl.inj h))
   refine ⟨?_,fun u v he hm => congrArg θ (a.paired u v he hm),
-    fun v hv => congrArg θ (a.ranks v hv),?_⟩
+    fun v hv => congrArg θ (a.ranks v hv),?_,?_⟩
   · rw [full]
     exact move_safe _ θ a.safe
   · rw [full]
     exact move_cuts _ _ _ _ a.view inj Subtype.val_injective (Piece.move_strict θ).monotone
+  · intro y hy
+    obtain ⟨i,hi,rfl⟩ := mem_image.mp hy
+    have hit : φ (i : ℚ) ∈ readRanks x φ := mem_image.mpr ⟨i,hi,rfl⟩
+    obtain ⟨v,hv,e⟩ := mem_image.mp (a.origin hit)
+    exact mem_image.mpr ⟨v,hv,congrArg θ e⟩
 
 /-- Retarget all stored indices. The order embedding acts on hidden
 ranks too, so no interior endpoint has to be assigned a rank afresh. -/
@@ -90,10 +99,15 @@ theorem Realized.on_scale (a : Realized M td f x) (fit : Program.InjectiveOnBag 
         toLex (θ (φ (r (.inr i))),!x.2.2.2.1 i)
       exact congrArg (fun v : ℚ => toLex (v,!x.2.2.2.1 i)) (same (.inr i)).symm
     rw [rowNet,rowNet,scores]
-  refine ⟨_,moved.safe,moved.paired,?_,?_⟩
+  refine ⟨θ ∘ ρ,moved.safe,moved.paired,?_,?_,?_⟩
   · exact fun v hv => (same (.inl (f v))).symm.trans (moved.ranks v hv)
   · rw [rows]
     exact moved.view
+  · have eq : readRanks x ψ = readRanks x (φ.trans θ) := by
+      rw [readRanks_eq,readRanks_eq]
+      exact image_congr (fun i _ => (same (token x.1 i)).symm)
+    rw [eq]
+    exact moved.origin
 
 end URMForestLift.Reduction.Cut
 #print axioms URMForestLift.Reduction.Cut.Rep.paths

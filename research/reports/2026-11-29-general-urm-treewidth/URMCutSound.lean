@@ -28,7 +28,7 @@ theorem realize_leaf (M : Finset (Sym2 V)) (f : V → Fin (t+1)) :
     Realized M .leaf f (Bundle.start (t+1)).state.2.2 := by
   have none (v : ↥(Graph.boundary M (.leaf : NiceTD V))) : False :=
     notMem_empty _ (mem_inter.mp v.property).1
-  refine ⟨fun _ => 0,unitScale,?_,?_,?_,?_⟩
+  refine ⟨fun _ => 0,unitScale,?_,?_,?_,?_,?_⟩
   · intro w _
     exact (free_iff _ _).mpr (fun i hi => (notMem_empty _ hi.1).elim)
   · intro a b he
@@ -36,6 +36,10 @@ theorem realize_leaf (M : Finset (Sym2 V)) (f : V → Fin (t+1)) :
   · exact fun v hv => (none ⟨v,hv⟩).elim
   · apply (cuts_eq ..).mpr
     exact fun _ i => (none i).elim
+  · have empty : liveRanks (canonical (initial (t+1))) = ∅ :=
+      card_eq_zero.mp ((liveRanks_card _).trans (initial_count _))
+    change readRanks (canonical (initial (t+1))) unitScale ⊆ _
+    simp [readRanks,empty]
 
 theorem offer_state (i j : Fin (t+1)) (take : Bool) (v : ℤ)
     (hq : q ∈ Bundle.insertEdge i j take take v p) :
@@ -80,7 +84,12 @@ theorem guided_realized (hm : IsMatching G M) (h : td.SubtreeValid G t)
         exact ⟨σ,ψ,rep.inactive (fun hit =>
           Bool.false_ne_true (free.symm.trans (decideBit.mpr hit)))⟩
       · obtain ⟨code,_,rfl⟩ := List.mem_map.mp mem
-        obtain ⟨σ,ψ,rep,_⟩ := Realized.activate h fit ready a free code
+        have hit : u ∈ satVerts M := by
+          apply decideBit.mp
+          change activity (key (Introduce.activate q.state.2.2 (f u) code)) (f u) = true
+          rw [key_active]
+          exact (Introduce.isolated _ _ _ ready.clean free).1
+        obtain ⟨σ,ψ,rep,_⟩ := Realized.activate h fit ready a free hit code
         exact ⟨σ,ψ,rep⟩
   | forgetV u c ih =>
     refine ⟨guided_ready hm h ctx outside fit hp,?_⟩
