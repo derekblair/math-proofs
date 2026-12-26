@@ -6,7 +6,7 @@ and determinants by integer elimination. It does not run or verify Lean.
 
 from collections import Counter
 from functools import lru_cache
-from itertools import product
+from itertools import permutations, product
 from math import factorial, prod
 from random import Random
 
@@ -194,6 +194,7 @@ def board(rows, n, w, alpha):
     assert t <= len(primes)
     cofs = [[(-1)**(j+k)*determinant([row[:k]+row[k+1:]
              for row in gram[:j]+gram[j+1:]]) for k in range(s)] for j in range(s)]
+    table = []
     for i, row in enumerate(rect):
         coeffs = []
         for j in range(s):
@@ -202,6 +203,7 @@ def board(rows, n, w, alpha):
             assert z == determinant(gram[:j]+[row]+gram[j+1:])
             stats['negative'] += z < 0
             coeffs.append(z)
+        table.append(tuple(coeffs))
         for j in range(n):
             assert sum(x*((rows[l] >> j) & 1) for x, l in zip(coeffs, ids)) == det*((rows[i] >> j) & 1)
     stats['empty'] = int(s == 0)
@@ -209,10 +211,10 @@ def board(rows, n, w, alpha):
     square, row, entry = uniform_parts(s, n, t, alpha)
     cost += read(range(a), s) + t*(square+a*row) + a*s*entry + divisor_costs(s, n)[0]
     cost += s*H + (a*s+1)*((c(s+1)+H)*(s+1)+2)
-    return cost, s, det, stats
+    return cost, s, det, stats, (tuple(rows[i] for i in ids), tuple(table))
 
 
-def check(neighbors, order, alpha):
+def check(neighbors, order, alpha, archive=None):
     n = len(order)
     m = sum(map(len, neighbors))
     H = c(n)
@@ -231,7 +233,9 @@ def check(neighbors, order, alpha):
         cost, rank, D = x+y+2*(1+3*w), max(r, s), g*f
         for src, dst in ((l, u), (u, l)):
             rows = tuple(masks[i] & sum(1 << j for j in dst) for i in src)
-            z, d, divisor, counts = board(rows, n, w, alpha)
+            z, d, divisor, counts, payload = board(rows, n, w, alpha)
+            if archive is not None:
+                archive.append((src, dst, divisor, payload))
             totals.update(counts)
             divisors.append(divisor)
             cost, rank, D = cost+z, max(rank, d), D*divisor
@@ -245,6 +249,105 @@ def check(neighbors, order, alpha):
     assert totals['boards'] == 2*(2**H-1)
     totals['hosts'] += 1
     return totals
+
+
+def open_archive(n, archive, q):
+    """Open all directed cuts of a loopless host at one screened prime."""
+    edges = [[0]*n for _ in range(n)]
+    for src, dst, divisor, (basis, table) in archive:
+        inv = pow(divisor, -1, q)
+        for i, row in zip(src, table, strict=True):
+            for j in dst:
+                edges[i][j] = inv*sum(x*((bits >> j) & 1)
+                                     for x, bits in zip(row, basis, strict=True)) % q
+    return edges
+
+
+def three_paths(edges, weights, q):
+    """Two diagonal masks and the three-role coincidence sieve over the field."""
+    u, v, *w = weights
+    ans = [0, 0, 0]
+    for x, row in enumerate(edges):
+        for y, end in enumerate(v):
+            mid = [i for i, e in enumerate(row) if e and edges[i][y]]
+
+            def moment(*roles):
+                return sum(prod(w[l][i] for l in roles) for i in mid) % q
+
+            h = prod(moment(l) for l in range(3))
+            ans[0] += u[x]*end*h
+            if x != y:
+                ans[1] += u[x]*end*h
+                pairs = sum(moment(l)*moment((l+1)%3, (l+2)%3) for l in range(3))
+                ans[2] += u[x]*end*(h - pairs + 2*moment(0, 1, 2))
+    return [a % q for a in ans]
+
+
+def check_streams(graph, order, rng, symmetric):
+    """Compare screened output to independent enumeration of the five roles."""
+    n, archive = len(order), []
+    check(graph, order, 16, archive)
+    D = prod(z[2] for z in archive)
+    raw = [set(row) for row in graph]
+    weights = [[rng.randrange(-3, 4) for _ in order] for _ in range(5)]
+    totals = Counter(hosts=1)
+    moduli = [q for q in bank(n) if D % q]
+    totals['excluded'] = len(bank(n))-len(moduli)
+    bound = (3*n)**5
+    qs = moduli[:c(2*bound+1)]
+    assert len(qs) == c(2*bound+1)
+    residues, units = [], []
+    unit_weights = [[1]*n for _ in range(5)]
+    for q in qs:
+        edges = open_archive(n, archive, q)
+        assert all(edges[i][j] == int(j in raw[i]) for i, j in product(order, repeat=2))
+        residues.append(three_paths(edges, weights, q))
+        if symmetric and len(units) < c(2*n**5+1):
+            units.append(three_paths(edges, unit_weights, q)[2])
+    expected = [0, 0, 0]
+    for x, y in product(order, repeat=2):
+        mid = [i for i in raw[x] if y in raw[i]]
+        for a, b, d in product(mid, repeat=3):
+            z = prod(row[i] for row, i in zip(weights, (x, y, a, b, d), strict=True))
+            expected[0] += z
+            if x != y:
+                expected[1] += z
+    edge_sets = set()
+    for x, y, a, b, d in permutations(order, 5):
+        if all(i in raw[x] and y in raw[i] for i in (a, b, d)):
+            expected[2] += prod(row[i] for row, i in zip(weights, (x, y, a, b, d), strict=True))
+            if symmetric:
+                edge_sets.add(frozenset(tuple(sorted((u, i))) for u in (x, y) for i in (a, b, d)))
+    for j, target in enumerate(expected):
+        assert recover(bound, qs, (r[j] for r in residues)) == target
+        totals['signed'] += 1
+        totals['negative'] += target < 0
+    if symmetric:
+        labeled = recover(n**5, qs[:len(units)], units)
+        assert divmod(labeled, 2*factorial(3)) == (len(edge_sets), 0)
+        totals['normalized'] += 1
+        totals['copies'] += len(edge_sets)
+    return totals
+
+
+def stream_cases():
+    rng, total = Random(3752), Counter()
+    for n, symmetric, case in product(range(10), (False, True), range(6)):
+        graph = [[] for _ in range(n)]
+        for i, j in product(range(n), repeat=2):
+            if i == j or (symmetric and i > j):
+                continue
+            if case == 0 or rng.randrange(5) < case:
+                graph[i].extend([j]*rng.randint(1, 3))
+                if symmetric:
+                    graph[j].append(i)
+        total.update(check_streams(graph, rng.sample(range(n), n), rng, symmetric))
+    # The crossing Gram determinant is four, excluding characteristic two.
+    cycle = [[3, 4], [3, 5], [4, 5], [0, 1], [0, 2], [1, 2]]
+    extra = check_streams(cycle, list(range(6)), rng, True)
+    assert extra['excluded'] == 1
+    total.update(extra)
+    return total
 
 
 if __name__ == '__main__':
@@ -282,3 +385,4 @@ if __name__ == '__main__':
                         assert t*(sq+a*row)+a*d*entry <= a*rate
                         checks += 1
     print('rate cases', checks)
+    print('screened', stream_cases())
