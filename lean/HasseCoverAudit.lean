@@ -165,6 +165,7 @@ import HasseCoreDispatch
 import HasseDispatchTime
 import HasseStackReplay
 import HasseControllerReplay
+import HasseConvolutionReplay
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -248,7 +249,8 @@ open Lean
     `HasseCoefficientWord, `HasseConvolutionScan, `HasseOrdinaryRow, `HasseOrdinaryTime,
     `HassePairedEntry, `HassePairedRun, `HasseFramedTime, `HassePairedController, `HassePairedTime,
     `HasseEmptyOrder, `HasseFullOrder, `HasseFullTime,
-    `HasseCoreProbe, `HasseCoreDispatch, `HasseDispatchTime, `HasseStackReplay, `HasseControllerReplay]
+    `HasseCoreProbe, `HasseCoreDispatch, `HasseDispatchTime, `HasseStackReplay, `HasseControllerReplay,
+    `HasseConvolutionReplay]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2466,3 +2468,18 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.fullBudget_bits
 #print axioms HasseCounting.Stack.SampleSweep.adaptiveMachine_full
 #print axioms HasseCounting.Stack.SampleSweep.adaptiveReplay_full
+#print axioms HasseCounting.ConvolutionReplay.coeff
+#print axioms HasseCounting.ConvolutionReplay.copies
+#print axioms HasseCounting.ConvolutionReplay.copies_cons
+#print axioms HasseCounting.ConvolutionReplay.coeff_exact
+#print axioms HasseCounting.ConvolutionReplay.sample
+#print axioms HasseCounting.ConvolutionReplay.sample_eq
+#print axioms HasseCounting.ConvolutionReplay.sample_point
+#print axioms HasseCounting.ConvolutionReplay.recover
+#print axioms HasseCounting.ConvolutionReplay.recover_eq
+#print axioms HasseCounting.ConvolutionReplay.term
+#print axioms HasseCounting.ConvolutionReplay.term_eq
+#print axioms HasseCounting.ConvolutionReplay.total
+#print axioms HasseCounting.ConvolutionReplay.total_eq
+#print axioms HasseCounting.ConvolutionReplay.bits
+#print axioms HasseCounting.ConvolutionReplay.bits_eq
