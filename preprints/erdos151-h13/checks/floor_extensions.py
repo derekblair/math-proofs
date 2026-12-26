@@ -20,7 +20,7 @@ def vertices(mask):
         mask ^= bit
 
 
-def canonical(graph):
+def canonical_order(graph):
     """Individualize a smallest nonsingleton cell after equitable refinement."""
     def refine(cells):
         while True:
@@ -42,12 +42,16 @@ def canonical(graph):
         if not choices:
             order = [c[0] for c in cells]
             return tuple(sum(1 << j for j, y in enumerate(order) if graph[x] >> y & 1)
-                         for x in order)
+                         for x in order), tuple(order)
         _, i = min(choices)
         cell = cells[i]
         return min(visit(cells[:i] + [[v], [w for w in cell if w != v]] + cells[i + 1:])
                    for v in cell)
-    return visit([list(range(len(graph)))]) if graph else ()
+    return visit([list(range(len(graph)))]) if graph else ((), ())
+
+
+def canonical(graph):
+    return canonical_order(graph)[0]
 
 
 def independent_sets(graph, cap):
