@@ -58,6 +58,7 @@ open scoped Classical
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.openTape_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.openWritten_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.sliceFee_le
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.projectSlice_eq
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.openSlice_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.budget_mono
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.oneLayer

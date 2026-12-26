@@ -34,7 +34,7 @@ theorem tensor_peak (j : ℕ) : peak (tensorPlan j) ≤ 4*(4^j)^2 := by
   induction j with
   | zero => simp [tensorPlan,peak]
   | succ j ih =>
-    rw [tensorPlan,peak,pow_succ (4:ℕ) j,mul_pow]
+    rw [tensorPlan,peak,pow_succ (4:ℕ) j,mul_pow,show (4:ℕ)^2 = 16 by decide]
     have h := (peak_copies (tensorPlan j) 48).trans ih
     omega
 
@@ -47,7 +47,7 @@ theorem crop_peak {d : ℕ} (hd : 0 < d) : peak (cropPlan d) ≤ 80*d^2 := by
       rw [← Nat.succ_pred_eq_of_pos h₂,pow_succ]
       omega
   have hu := Nat.pow_le_pow_left hp 2
-  rw [mul_pow] at hu
+  rw [mul_pow,show (4:ℕ)^2 = 16 by decide] at hu
   have ht := tensor_peak (Nat.clog 4 d)
   rw [cropPlan,peak]
   omega
@@ -57,14 +57,13 @@ theorem inverse_peak (m : ℕ) : peak (inversePlan m) ≤ 128*(2^m)^2 := by
   | zero => simp [inversePlan,peak]
   | succ m ih =>
     have h : peak (inversePlan m) ≤ 80*(2^(m+1))^2 := by
-      rw [pow_succ (2:ℕ) m,mul_pow]
+      rw [pow_succ (2:ℕ) m,mul_pow,show (2:ℕ)^2 = 4 by decide]
       omega
     have hc := crop_peak (show 0 < 2^(m+1) by positivity)
     have hp := (peak_copies (.seq (inversePlan m) (copies (cropPlan (2^(m+1))) 2)) 3).trans
-      (max_le h ((peak_copies _ _).trans hc))
+      (max_le h ((peak_copies (cropPlan (2^(m+1))) 2).trans hc))
     have hq := max_le h ((peak_copies (cropPlan (2^(m+1))) 12).trans hc)
-    dsimp only [inversePlan]
-    rw [peak,peak]
+    rw [inversePlan,peak,peak]
     exact (Nat.add_le_add_left (max_le hp hq) _).trans (by omega)
 
 theorem tensor_steps (j : ℕ) : steps (tensorPlan j) ≤ MomentGrid.moves j := by
@@ -118,7 +117,7 @@ theorem projection_peak {x s : ℕ} (hx : s ≤ x) :
     (Nat.pow_le_pow_left (Fermat.two_pow_clog_lt hp).le 2))
   have hc := (peak_copies (cropPlan s) (triples x s)).trans (crop_peak hp)
   have hu := Nat.pow_le_pow_left (Fermat.two_pow_clog_lt hp).le 2
-  rw [mul_pow] at hu hi
+  rw [mul_pow,show (2:ℕ)^2 = 4 by decide] at hu hi
   have hw : s^2 ≤ x*s := by rw [sq]; exact Nat.mul_le_mul_right _ hx
   dsimp only [projectionPlan]
   rw [peak,peak]

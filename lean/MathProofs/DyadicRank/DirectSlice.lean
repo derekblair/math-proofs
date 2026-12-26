@@ -54,6 +54,21 @@ def openSlice (E : Shared.Engine) (B q w α : ℕ) (h : Heap n) (p : ℕ)
 
 variable [hq : Fact q.Prime]
 
+theorem projectSlice_eq (B α : ℕ) (mem : Array (CellWord n)) (a : Slice L xs) :
+    let s := keys a.z.ids
+    let k := bits (limit (Fin n))
+    Shared.projectBlock (opener n B q α) B q (B+α+1) k s (viewCounts mem a) =
+      (project (side n) B q k s (viewCounts mem a),
+        Shared.projectCost B (B+α+1) xs.toFinset.card s.card) := by
+  let s := keys a.z.ids
+  have hx : s.card ≤ xs.toFinset.card := by
+    simpa only [Fintype.card_coe] using card_le_univ s
+  have hn : xs.toFinset.card ≤ n := by simpa using card_le_univ xs.toFinset
+  have hpad : 2^Nat.clog 2 s.card ≤ side n :=
+    Nat.pow_le_pow_right (by decide) (Nat.clog_mono_right 2 (hx.trans hn))
+  simpa only [Fintype.card_coe,opener] using
+    Shared.projectBlock_eq (q := q) B (B+α+1) (bits (limit (Fin n))) s (viewCounts mem a) hpad
+
 set_option maxHeartbeats 800000 in
 theorem openSlice_spec (hb : q ≤ 2^B) (hl : searchLimit (side n+18) ≤ 2^B)
     (w α : ℕ) (t : Index h p (panel N xs ys).1)
@@ -70,10 +85,6 @@ theorem openSlice_spec (hb : q ≤ 2^B) (hl : searchLimit (side n+18) ≤ 2^B)
     simpa only [Fintype.card_coe] using card_le_univ s
   have hnrows : xs.toFinset.card ≤ n := by simpa using card_le_univ xs.toFinset
   have hS : s.card ≤ side n := (hx.trans hnrows).trans (Nat.le_pow_clog (by decide) _)
-  have hpad : 2^Nat.clog 2 s.card ≤ side n :=
-    Nat.pow_le_pow_right (by decide) (Nat.clog_mono_right 2 (hx.trans hnrows))
-  have hproj := Shared.projectBlock_eq (q := q) B (B+α+1) (bits (limit (Fin n))) s
-    (viewCounts mem (locate L start (retainCounts h p xs a))) hpad
   have hB : 1 ≤ B := by
     by_contra! he
     rw [show B = 0 by omega,pow_zero] at hb
@@ -91,11 +102,9 @@ theorem openSlice_spec (hb : q ≤ 2^B) (hl : searchLimit (side n+18) ≤ 2^B)
     dsimp only [s,R] at he hm hd
     change (openSlice (opener n B q α) B q w α h p xs ys mem
       (locate L start (retainCounts h p xs a))).1 = reopen (ZMod q) h p xs a
-    dsimp only [openSlice,opener]
-    rw [hproj,hv]
-    simp only [s,locate,retainCounts,he,reopen,hm,hd,render,wordProbe_spec,indicator]
-  · dsimp only [openSlice,opener,reference]
-    rw [hproj,Fintype.card_coe]
+    simp only [openSlice,projectSlice_eq,hv]
+    simp only [locate,retainCounts,he,reopen,hm,hd,render,wordProbe_spec,indicator]
+  · simp only [openSlice,projectSlice_eq]
     exact sliceFee_le w α L hB xs ys s.card hx (chosen_rank t hr)
 
 end DyadicRank.Cache.Slots.Deferred.Direct

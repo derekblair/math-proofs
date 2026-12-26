@@ -5,7 +5,8 @@ results. Both the readers and the sum of charges use that array. The
 coefficient bank is independent of the dimension of a square. -/
 noncomputable section
 namespace DyadicRank.Shared
-open Matrix SevenProduct SevenWords Rank48
+open Matrix SevenProduct SevenWords
+open Rank48 (Ix Tables Grid dot mix splitIndex budget auxiliary generate)
 
 variable {n : ℕ} {α I J : Type}
 
@@ -41,8 +42,8 @@ structure Bank where
   P : Matrix (Fin 48) Ix ℕ
 
 def bank (T : Tables) : Bank :=
-  ⟨hold (of fun r a => T.L r.val a),hold (of fun r a => T.R r.val a),
-   hold (of fun r a => T.P r.val a)⟩
+  ⟨hold (of fun (r : Fin 48) a => T.L r.val a),hold (of fun (r : Fin 48) a => T.R r.val a),
+   hold (of fun (r : Fin 48) a => T.P r.val a)⟩
 
 /-- Only the 48 allocated rows can be read. -/
 def entry (f : Fin 48 → ℕ) (r : ℕ) := if h : r < 48 then f ⟨r,h⟩ else 0
@@ -64,7 +65,7 @@ theorem dot48 (B p : ℕ) (c v : ℕ → ℕ) :
     simp only [entry,dif_pos hi]
 
 def finish (B p : ℕ) (T : Bank) (z : Fin 48 → Sq ℕ n) : Grid ℕ n :=
-  hold (of fun i j => dot B p (entry fun r => T.P r (i.1,j.1))
+  hold (of fun (i j : Fin 4 × Fin n) => dot B p (entry fun r => T.P r (i.1,j.1))
     (entry fun r => z r i.2 j.2) (List.range 48))
 
 theorem finish_eq (B p : ℕ) (T : Tables) (f : Sq ℕ n → Sq ℕ n → Sq ℕ n)
@@ -100,7 +101,7 @@ theorem multiply_eq (B p t : ℕ) (T : Tables) (m : ℕ) (A C : Sq ℕ (4^m)) :
   induction m with
   | zero => rw [multiply,hold_eq,Rank48.run,squareCost,budget,MomentGrid.moves]
   | succ m ih =>
-    simp only [multiply,hold_eq,ih,batch_eq,finish_eq,Rank48.run]
+    simp only [multiply,hold_eq,ih,batch_eq,finish_eq B p T (Rank48.run B p T m),Rank48.run]
     apply Prod.ext
     · rfl
     · dsimp only [squareCost]

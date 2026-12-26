@@ -31,7 +31,7 @@ def code : Plan → List Move
 def steps (p : Plan) := (code p).length
 
 theorem steps_frame (n : ℕ) (p : Plan) : steps (.frame n p) = 2 + steps p := by
-  simp only [steps,code,List.length_cons,List.length_append,List.length_singleton]
+  simp only [steps,code,List.length_cons,List.length_append,List.length_nil]
   omega
 
 theorem steps_seq (p q : Plan) : steps (.seq p q) = steps p + steps q := by
@@ -65,7 +65,7 @@ theorem run_code {L cap : ℕ} (hc : cap < 2^L) (p : Plan) (l : List Move) (x c 
   | empty => simp [steps,code]
   | seq p q ih jh =>
     rw [peak] at hx
-    rw [code,List.append_assoc,ih _ _ _ (by omega),jh _ _ _ (by omega),
+    rw [code,List.append_assoc,ih _ x c (by omega),jh _ x _ (by omega),
       steps_seq,add_mul,add_assoc]
   | frame n p ih =>
     rw [peak] at hx
@@ -73,7 +73,7 @@ theorem run_code {L cap : ℕ} (hc : cap < 2^L) (p : Plan) (l : List Move) (x c 
     have hb : x+n+(2^L-1-n)+1 = 2^L+x := by omega
     rw [code,List.cons_append,List.append_assoc,run]
     simp only [Bits.adc_spec L x n 0 (by omega) (by omega) (by decide),Nat.add_zero,if_pos ha]
-    rw [ih _ _ _ (by omega),List.cons_append,List.nil_append,run]
+    rw [ih _ (x+n) (c+L) (by omega),List.cons_append,List.nil_append,run]
     simp only [Bits.adc_spec L (x+n) (2^L-1-n) 1 (by omega) (by omega) (by decide),
       hb,if_pos (Nat.le_add_right (2^L) x),Nat.add_sub_cancel_left,steps_frame]
     rw [show c+L+steps p*L+L = c+(2+steps p)*L by ring]
@@ -89,8 +89,8 @@ def address (x width : ℕ) (i j : ℕ) := x + i*width + j
 
 theorem address_lt {i j n d : ℕ} (x : ℕ) (hi : i < n) (hj : j < d) :
     address x d i j < x + n*d := by
-  have h := Nat.mul_le_mul_right d (show i+1 ≤ n from hi)
-  rw [Nat.succ_mul] at h
+  have h : (i+1)*d ≤ n*d := Nat.mul_le_mul_right d hi
+  rw [Nat.add_mul,one_mul] at h
   unfold address
   omega
 
