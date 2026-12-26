@@ -71,8 +71,7 @@ theorem restart_checkpoint (ht : qs.length = t) (hf : fitsCuts b k B t f w qs h)
     runLive b B (unpriced f) (pack b t qs h).data
       (reload (cursorWidth t) k (checkpoint (liveAt b k B t f w qs h i))) =
         sweepLive b k B t (unpriced f) w qs h := by
-  dsimp only [sweepLive]
-  rw [reload_checkpoint,← liveAt_start b k B f w qs h ht]
+  rw [sweepLive_run,reload_checkpoint,← liveAt_start b k B f w qs h ht]
   exact (resume_liveAt ht hf i hi).trans (resume_liveAt ht hf t le_rfl).symm
 
 end DyadicRank.Radix.PrimeTape

@@ -5,9 +5,32 @@ only a cursor, two long words and the current workspace. Its caller
 supplies the read-only prime array and the residue computation. -/
 noncomputable section
 namespace DyadicRank.Radix.PrimeTape
-open Arena
+open Arena Cache.Slots.Deferred
 
 variable {W : Type} {L k : ℕ}
+
+/-- The screen supplies the end tag. The writer retains only the
+array and the next address, which becomes the first reverse cursor. -/
+def writeLive : (qs : List ℕ) → (∀ q ∈ qs, q.Prime) →
+    Array Entry → Word L → Array Entry × Word L
+  | [], _, a, i => (a,i)
+  | q::qs, h, a, i =>
+    writeLive qs (fun p hp => h p (List.mem_cons_of_mem _ hp))
+      (a.push ⟨q,h q List.mem_cons_self⟩) (advance L i.val 1).1
+
+theorem writeLive_eq (b : ℕ) (qs : List ℕ) (h : ∀ q ∈ qs, q.Prime) (a : Buffer L) :
+    writeLive qs h a.data a.pos = ((write b qs h a).data,(write b qs h a).pos) := by
+  induction qs generalizing a with
+  | nil => rfl
+  | cons q qs ih =>
+    exact ih (fun p hp => h p (List.mem_cons_of_mem _ hp)) (push b a ⟨q,h q List.mem_cons_self⟩)
+
+def packLive (t : ℕ) (qs : List ℕ) (h : ∀ q ∈ qs, q.Prime) :=
+  writeLive qs h (Array.emptyWithCapacity t) (narrow (cursorWidth t) 0)
+
+theorem packLive_eq (b t : ℕ) (qs : List ℕ) (h : ∀ q ∈ qs, q.Prime) :
+    packLive t qs h = ((pack b t qs h).data,(pack b t qs h).pos) :=
+  writeLive_eq b qs h (L := cursorWidth t) ⟨Array.emptyWithCapacity t,narrow _ 0,0⟩
 
 /-- No charge or remaining iteration count is passed to a query. -/
 abbrev Query (W : Type) := (q : ℕ) → q.Prime → W → ℕ × W

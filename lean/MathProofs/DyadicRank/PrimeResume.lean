@@ -80,8 +80,14 @@ theorem resume_liveAt (ht : qs.length = t) (hf : fitsCuts b k B t f w qs h)
 
 def sweepLive (b k B t : ℕ) (ask : Query W) (w : W)
     (qs : List ℕ) (h : ∀ q ∈ qs, q.Prime) :=
-  let a := pack b t qs h
-  runLive b B ask a.data (startLive k a.pos w)
+  let a := packLive t qs h
+  runLive b B ask a.1 (startLive k a.2 w)
+
+theorem sweepLive_run (b k B t : ℕ) (ask : Query W) (w : W)
+    (qs : List ℕ) (h : ∀ q ∈ qs, q.Prime) :
+    sweepLive b k B t ask w qs h =
+      runLive b B ask (pack b t qs h).data (startLive k (pack b t qs h).pos w) := by
+  rw [sweepLive,packLive_eq b]
 
 /-- All three words and the workspace agree with the charged loop.
 The reverse transport charge includes the final unsuccessful test. -/
@@ -91,8 +97,7 @@ theorem sweepLive_spec (ht : qs.length = t) (hf : fitsCuts b k B t f w qs h) :
     s.pos.val = 0 ∧ s.modulus.val = z.1.1.1.modulus ∧ s.value.val = z.1.1.1.value ∧
       s.work = z.1.2 ∧ z.2 = fee b t := by
   have he : sweepLive b k B t (unpriced f) w qs h = liveAt b k B t f w qs h 0 := by
-    dsimp only [sweepLive]
-    rw [← liveAt_start b k B f w qs h ht]
+    rw [sweepLive_run,← liveAt_start b k B f w qs h ht]
     exact resume_liveAt ht hf t le_rfl
   have es := sweep_eq b k B t f w qs h ht
   have ea : (sweep b k B t f w qs h).1 = (atCut b k B t f w qs h 0).1 :=

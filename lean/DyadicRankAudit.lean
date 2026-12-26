@@ -14,6 +14,8 @@ open scoped Classical
 #print axioms DyadicRank.Radix.PrimeTape.fee_eq
 #print axioms DyadicRank.Radix.PrimeTape.sweep_eq
 #print axioms DyadicRank.Radix.PrimeTape.generateTape_spec
+#print axioms DyadicRank.Radix.PrimeTape.writeLive_eq
+#print axioms DyadicRank.Radix.PrimeTape.packLive_eq
 #print axioms DyadicRank.Radix.PrimeTape.tick_zero
 #print axioms DyadicRank.Radix.PrimeTape.tick_succ
 #print axioms DyadicRank.Radix.PrimeTape.tick_decreases
@@ -25,6 +27,7 @@ open scoped Classical
 #print axioms DyadicRank.Radix.PrimeTape.liveAt_start
 #print axioms DyadicRank.Radix.PrimeTape.tick_liveAt
 #print axioms DyadicRank.Radix.PrimeTape.resume_liveAt
+#print axioms DyadicRank.Radix.PrimeTape.sweepLive_run
 #print axioms DyadicRank.Radix.PrimeTape.sweepLive_spec
 #print axioms DyadicRank.Radix.PrimeTape.reload_checkpoint
 #print axioms DyadicRank.Radix.PrimeTape.pulse_checkpoint
