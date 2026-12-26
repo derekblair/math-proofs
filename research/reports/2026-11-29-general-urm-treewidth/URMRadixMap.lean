@@ -1,4 +1,5 @@
 import URMLevelSolver
+import URMCollectionCost
 
 namespace URMChoice
 variable {K R T : Type} [CommRing R] [CommRing T] (f : R →+* T)
@@ -74,40 +75,46 @@ theorem change_finish (w : ℤ) (v : R) (xs : List (Output.Entry b)) :
     (xs.map (finish w v)).map (changeRow f) = xs.map (finish w (f v)) := by
   simp [List.map_map,Function.comp_def,finish,changeRow,changeValue]
 
-/-- The equality keeps the entire ordered table, including keys with
-zero mass and all choices made by comparison of signed weights. -/
-theorem change_table (X : R) (t : Tree b) :
+theorem change_from_incoming (X : R) (t : Tree b)
+    (h : (incoming (compile X t)).map (changeRow f) = incoming (compile (f X) t)) :
     (table (compile X t)).map (changeRow f) = table (compile (f X) t) := by
+  rw [table_incoming,table_incoming,change_collect,h]
+
+theorem change_incoming (X : R) (t : Tree b) :
+    (incoming (compile X t)).map (changeRow f) = incoming (compile (f X) t) := by
   induction t with
-  | empty => simp [compile,table,collect,put,changeRow,changeValue]
+  | empty => simp [compile,incoming,changeRow,changeValue]
   | add x t ih =>
-    rw [compile,compile,table,table,change_collect,← ih]
-    congr 1
+    rw [compile,compile,incoming,incoming,← change_from_incoming f X t ih]
     apply change_bind
     intro u
     unfold introduce
     split <;> simp [List.map_map,Function.comp_def,changeRow,changeValue]
   | drop x t ih =>
-    rw [compile,compile,table,table,change_collect,← ih]
-    congr 1
+    rw [compile,compile,incoming,incoming,← change_from_incoming f X t ih]
     apply change_bind
     intro u
     rw [forget,forget,change_finish,map_one]
   | edge x y r a w t ih =>
-    rw [compile,compile,table,table,change_collect,← ih]
-    congr 1
+    rw [compile,compile,incoming,incoming,← change_from_incoming f X t ih]
     apply change_bind
     intro u
     cases r <;> cases a <;> simp only [edge,Bool.false_eq_true,if_true,if_false,
       List.map_append,List.map_nil,change_finish,map_one,map_neg]
   | join l r il ir =>
-    simp only [compile,table,change_collect,← il,← ir]
-    congr 1
+    rw [compile,compile,incoming,incoming,← change_from_incoming f X l il,
+      ← change_from_incoming f X r ir]
     apply change_bind
     intro u
     apply change_bind
     intro v
     rw [join,join,change_finish,map_one]
+
+/-- The equality keeps the entire ordered table, including keys with
+zero mass and all choices made by comparison of signed weights. -/
+theorem change_table (X : R) (t : Tree b) :
+    (table (compile X t)).map (changeRow f) = table (compile (f X) t) := by
+  exact change_from_incoming f X t (change_incoming f X t)
 
 theorem change_solve (X : R) (t : Tree b) :
     solve (f X) t = (solve X t).map (changeValue f) := by
@@ -121,5 +128,7 @@ end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMChoice.change_plus
 #print axioms URMChoice.change_probe
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.change_finish
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.change_from_incoming
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.change_incoming
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.change_table
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.change_solve

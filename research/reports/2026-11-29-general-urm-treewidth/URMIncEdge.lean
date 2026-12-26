@@ -35,8 +35,7 @@ theorem edge_incidence (h : (NiceTD.introE x y td).SubtreeValid G t)
       fromBag (boundary M td) f i := by
     change decodeSlots (boundary M td) f (fun j => (A.priv j).val) (Fin.elim0 : Fin 0 → V)
       (RowJoin.embed (t+1) n 0 (.inl i)) = _
-    rw [decodeSlots,Function.comp_apply,Equiv.symm_apply_apply]
-    rfl
+    rw [decodeSlots,Function.comp_apply,Equiv.symm_apply_apply] <;> rfl
   have term : (ends s(x,y)).1 ∈ boundary M td ∧ (ends s(x,y)).2 ∈ boundary M td := by
     have a : x ∈ boundary M td := mem_inter.mpr ⟨h.2.1,ax⟩
     have b : y ∈ boundary M td := mem_inter.mpr ⟨h.2.2.1,ay⟩

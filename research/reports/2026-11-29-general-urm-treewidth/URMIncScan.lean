@@ -1,4 +1,5 @@
 import URMIncPack
+import URMSlotRead
 
 namespace URMForestLift.Reduction.Incidence
 open Finset Summary.Bits Numbering

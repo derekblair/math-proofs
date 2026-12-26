@@ -39,8 +39,7 @@ theorem join_incidence (h : (NiceTD.join l d).SubtreeValid G t)
       fromBag (boundary M l) f i := by
     change decodeSlots (boundary M l) f (fun j => (A.priv j).val) (fun j => (D.priv j).val)
       (RowJoin.embed (t+1) n k (.inl i)) = _
-    rw [decodeSlots,Function.comp_apply,Equiv.symm_apply_apply]
-    rfl
+    rw [decodeSlots,Function.comp_apply,Equiv.symm_apply_apply] <;> rfl
   have sep (v) (hl : v ∈ L.g.vertices) (hr : v ∈ R.g.vertices) : v ∈ boundary M l := by
     rw [L.vertices,ground,mem_inter] at hl
     rw [R.vertices,ground,mem_inter] at hr

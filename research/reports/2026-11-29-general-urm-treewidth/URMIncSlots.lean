@@ -1,4 +1,5 @@
 import URMIncLift
+import URMCutRep
 
 namespace URMForestLift.Reduction.Incidence
 open Finset Summary.Bits Numbering
