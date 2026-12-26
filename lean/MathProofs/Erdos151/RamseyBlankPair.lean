@@ -23,7 +23,7 @@ private theorem common_of_three (h : Thin G S 3) (m : w ∈ S) (i : x ∈ dual G
   have := (card_le_card sub).trans ((h.away m).deg i)
   omega
 
-theorem Thin.seven_pair (h : Thin G S 3) (seven : S.card = 7)
+theorem Thin.seven_pair [Fintype V] (h : Thin G S 3) (seven : S.card = 7)
     (mx : x ∈ S) (my : y ∈ S) (ne : x ≠ y)
     (dx : 3 ≤ (neighborsIn G S x).card) (dy : 3 ≤ (neighborsIn G S y).card) :
     16 ≤ mass G S := by
