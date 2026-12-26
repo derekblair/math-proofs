@@ -27,6 +27,7 @@ import HasseReplayBarrier
 import HasseCallClock
 import HasseResumeHalt
 import HasseReconstructionTime
+import HasseSweepTime
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -717,7 +718,8 @@ def testReader (G : ℕ) (f : ℕ → Bool) : Bool :=
   let cost : ℕ := Reader.readerCost G
   match simulateC ks 32 (flowProg F) (cost / 32 + 2) 0
       (some (F.entry some none),(ks.map start).toArray) with
-  | some (s, m) => m ≤ cost && s 0 == [] && s 1 == [] && s 2 == [] && s 5 == [] &&
+  | some (s, m) => m == Reader.readerTicks G (Reader.kept f G) && m ≤ cost &&
+      s 0 == [] && s 1 == [] && s 2 == [] && s 5 == [] &&
       s 3 == ulist (Reader.kept f G) ++ ulist [9] &&
       s 4 == unary (Reader.kept f G).length ++ unary 2
   | none => false
@@ -734,17 +736,16 @@ def observed : List SampleSweep.Reg :=
       .source,.idx,.den,.tab,.samples,.mask,.grid,.size,.core,.counts]
   ports ++ (List.finRange 73).map fun i => SampleSweep.Reg.work ⟨i.val,by omega⟩
 
-/-- Check the bound and the entire observed store. -/
-def checkThen (F : Flow SampleSweep.Reg) (cost : ℕ) (s target : Store SampleSweep.Reg)
-    (next : Store SampleSweep.Reg → Bool) : Bool :=
+/-- Time a standalone flow up to its exit label. -/
+def runObserved (F : Flow SampleSweep.Reg) (cost : ℕ) (s : Store SampleSweep.Reg) :
+    Option (Store SampleSweep.Reg × ℕ) :=
   let ks := observed
-  match simulateC ks 64 (flowProg F) (cost / 64 + 2) 0
-      (some (F.entry some none),(ks.map s).toArray) with
-  | some (v,ticks) => ticks ≤ cost && ks.all (fun k => v k == target k) && next v
-  | none => false
+  simulateC ks 64 (flowProg F) (cost / 64 + 2) 0 (some (F.entry some none),(ks.map s).toArray)
 
 def check (F : Flow SampleSweep.Reg) (cost : ℕ) (s target : Store SampleSweep.Reg) : Bool :=
-  checkThen F cost s target (fun _ => true)
+  match runObserved F cost s with
+  | some (v,ticks) => ticks ≤ cost && observed.all (fun k => v k == target k)
+  | none => false
 
 def initial (l : List (SampleSweep.Reg × List Bool)) : Store SampleSweep.Reg :=
   fun k => ((l.find? (·.1 == k)).map (·.2)).getD []
@@ -896,6 +897,17 @@ def recursiveFrame (targets : List ℤ) (answer : ℤ) : Bool :=
     (.work 24,cellWords 12 [-13]),(.work 25,cellWords 12 [7,-1])]
   check (childRoute pairedRecursive) 10000000 s (Function.update s .total (enc 12 answer))
 
+/-- Replay each point separately in its actual place in the three-record
+table. Reject a wrong numerator or dirty scratch stack by returning zero. -/
+def shortPoint (u : SampleSweep.Context) (pairs : List ℤ) : SampleSweep.Measurement :=
+  fun t rest out =>
+    let base := Function.update (SampleSweep.bank u 24 3 rest out) .z (enc 24 t)
+    let target := Function.update base .total (enc 24 (pairs.getD (2*rest.length+1) 0))
+    match runObserved pairedSample 20000000 (Function.update base .point (unary t)) with
+    | none => (0, [])
+    | some (v,ticks) =>
+      if observed.all (fun k => v k == target k) then (ticks, v .total) else (0, [])
+
 /-- Check the emitted pairs independently of lagRecords, then pass the
 actual stacks to the interpolation flow. Both constant coefficients are
 one, before weighting by the factorials of the census entries. -/
@@ -903,8 +915,15 @@ def maskToCoefficient (u : SampleSweep.Context) (G : ℕ) (keep : ℕ → Bool)
     (pairs : List ℤ) : Bool :=
   let s := masked u 24 G keep
   let target := Function.update (SampleSweep.bank u 24 3 [] (cellWords 24 pairs)) .den (enc 24 1)
-  checkThen pairedSweep 20000000 s target fun v =>
-    testLagrangeOn 3 24 8 (Lagrange.lagrangeTicks 3 24 8 true true) (v .idx) (v .tab) (v .den) (v .pw) 1
+  let ts := Reader.kept keep G
+  let times := solveLog (shortPoint u pairs) 24 ts.reverse []
+  match runObserved pairedSweep 20000000 s with
+  | none => false
+  | some (v,ticks) =>
+    ticks ≤ 20000000 && observed.all (fun k => v k == target k) &&
+      times.length == 3 && times.all (fun a => a != 0) &&
+      ticks == sweepCharge G 24 ts.length ts.sum + times.sum &&
+      testLagrangeOn 3 24 8 (Lagrange.lagrangeTicks 3 24 8 true true) (v .idx) (v .tab) (v .den) (v .pw) 1
 
 def emptyCoreSweep : Bool :=
   maskToCoefficient ⟨0,2,[2]⟩ 3 (fun _ => true) [1,13,2,39,3,79]
@@ -1099,6 +1118,10 @@ def reconstructionClocks : IO Unit := do
               (Lagrange.denominatorNegative k) do
           throw <| IO.userError "empty-core mask or reconstruction clock"
       IO.println s!"Reconstruction h {h} n {n} retained {k} ticks {ticks}."
+      let S := if h == 0 then (Reader.tableNodes h n).sum else G*(G+1)/2-1
+      let prep := prepareTicks h n
+      let sweep := sweepCharge G W k S
+      IO.println s!"Production h {h} n {n} sum {S} cleanup {cleanCost h n} width {prep} sweep {sweep} gridBound {Layout.gridOfCost h n}."
 
 /-- Reverse the only comparison. Its surviving tuple has index two. -/
 def reverseIsolated : Input where
@@ -1310,6 +1333,10 @@ def shortProper : IO Unit := do
   unless r.1 == 0 && Replay.accepts r (encodeCount 3) && decide (used ≤ fuel) do
     throw <| IO.userError s!"short proper core failed within {fuel} transitions"
   IO.println s!"Short records ready at {spent}, Lagrange {ticks}, suffix 2656."
+  -- Controller prefix, dispatch, three supplied words, five empty cleanup loops.
+  let fixed := 2154 + 11 + (5+5+40) + 5 + sweepCharge 5 40 4 14
+  unless decide (fixed < spent) do throw <| IO.userError "missing short point solves"
+  IO.println s!"Short point solves by subtraction {spent-fixed}."
   IO.println s!"Short proper returned 3 in {used} of {fuel} transitions."
 
 /-- Exercise the standalone clock at zero, on a two-step flow,
@@ -1549,7 +1576,7 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   IO.println "Passed recursive calls including negative, zero, nested and multi-level targets."
   unless Positive.emptyCoreSweep && Positive.chainSweep do
     throw <| IO.userError "mask, sample sweep or interpolation of the emitted records"
-  IO.println "Passed mask through interpolation for a two-label antichain and chain."
+  IO.println "Matched six point clocks to the two sweeps through interpolation."
   unless Positive.wiredAntichain 0 && Positive.wiredAntichain 3 do
     throw <| IO.userError "mounted sample sweep, interpolation or preservation of outer stacks"
   IO.println "Passed the mounted sweep and interpolation on zero and three labels."

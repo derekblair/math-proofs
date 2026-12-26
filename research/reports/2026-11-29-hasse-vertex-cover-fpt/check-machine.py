@@ -93,6 +93,9 @@ COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.Boolean
                "HasseCounting.Stack.Points.EvalStage.recovery",
                "HasseCounting.Stack.Points.pointsOf_split",
                "HasseCounting.Stack.Reader.tableNodes_eq",
+               "HasseCounting.Stack.Reader.reader_exact", "HasseCounting.Stack.Reader.readerTicks_le",
+               "HasseCounting.Stack.Reader.kept_sum_bounds",
+               "HasseCounting.Stack.Layout.pow2Ticks_le", "HasseCounting.Stack.Layout.powerTicks_le",
                "HasseCounting.Stack.Lagrange.denominator_step", "HasseCounting.Stack.Lagrange.denominator_sign",
                "HasseCounting.Stack.Lagrange.positiveTicks_exact", "HasseCounting.Stack.Lagrange.lagrangeTicks_closed",
                "HasseCounting.Stack.Lagrange.lagrangeTicks_lower", "HasseCounting.Stack.Points.pointsOf_clock",
@@ -312,6 +315,7 @@ def check_markers(output):
         "Matched the standalone flow clock with zero, short, exact and spare fuel.",
         "Passed the proper-core prefix comparison at the eleven-transition offset.",
         "Passed the original 49-point grid and reached the unary square of 66283.",
+        "Matched six point clocks to the two sweeps through interpolation.",
     }
     if len(messages) != len(set(messages)) or not anchors.issubset(messages):
         raise ValueError("missing or ambiguous executable check messages")
@@ -327,12 +331,20 @@ def check_schedules(output, predictions):
         raise ValueError(f"unexpected controller segments: {segments!r}, expected {predictions!r}")
 
 
-def check_reconstructions(output, predictions):
+def check_formulas(output, label, predictions):
     """Compare every decimal digit, keeping calculated clocks separate from simulations."""
-    actual = [line for line in output.splitlines() if line.startswith("Reconstruction ")]
+    actual = [line for line in output.splitlines() if line.startswith(label+" ")]
     expected = list(predictions)
     if len(expected) != 10 or actual != expected:
-        raise ValueError("missing or inconsistent full-width reconstruction clocks")
+        raise ValueError(f"missing or inconsistent full-width {label.lower()} clocks")
+
+
+def check_short_solves(output, prefix, charge):
+    """Only the shortened run uses the three literal pushes in place of the builders."""
+    rows = re.findall(r"^Short point solves by subtraction (\d+)\.$", output, re.M)
+    fixed = 2154 + 11 + 2*5 + 40 + 5 + charge("sweepCharge", 5, 40, 4, 14)
+    if len(rows) != 1 or not 0 < int(rows[0]) == prefix - fixed:
+        raise ValueError("missing or inconsistent short point subtotal")
 
 
 def check_replays(output):
@@ -370,11 +382,17 @@ def check_replays(output):
     lag = run_path(str(REPORT / "check_lagrange.py"))
     lag["check_source"]()
     lag["polynomial_check"]()
-    check_reconstructions(output, lag["predictions"]())
-    if (ticks != lag["positive"](4, 40, 11) or prefix <= 2154 + 11 or suffix != 2656
+    check_formulas(output, "Reconstruction", lag["predictions"]())
+    production = run_path(str(REPORT / "check_production.py"))
+    production["check_source"]()
+    production["check_growth"]()
+    check_formulas(output, "Production", production["predictions"]())
+    check_short_solves(output, prefix, production["cost"])
+    if (ticks != lag["positive"](4, 40, 11) or suffix != 2656
             or prefix + ticks + suffix != used):
         raise ValueError(f"unexpected short Lagrange clock: {split!r}, total {used}")
-    print(f"Matched {len(rows)} convolution rows, ten reconstruction formulas and the short proper-core split clock.", flush=True)
+    print(f"Matched {len(rows)} convolution rows, ten pairs of full-width formulas "
+          "and the short proper-core split clock.", flush=True)
 
 
 def compile_reports(order, graph, compile_one, *, checkpoint_after, checkpoint):
@@ -474,6 +492,7 @@ def source_state():
     paths.extend(REPORT / name for name in (
         "check.sh", "check-machine.py", "check_flow.py", "check_segments.py",
         "check_interpolation.py", "check_lagrange.py", "check-time-bounds.py",
+        "check_production.py", "check_width.py",
         "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),

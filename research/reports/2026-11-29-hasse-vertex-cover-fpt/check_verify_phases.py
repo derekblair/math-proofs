@@ -396,7 +396,32 @@ class ReceiptTests(TestCase):
         self.assertEqual(len(rows), 10)
         self.assertIn("h 2 n 3 retained 60555267", rows[7])
         self.assertEqual(len(rows[7].split()[-1].rstrip(".")), 745)
-        check = driver["check_reconstructions"]
+        self.check_formula_rows("Reconstruction", rows)
+
+    def test_production_formulas(self):
+        prod = run_path(str(Path(__file__).with_name("check_production.py")))
+        with redirect_stdout(StringIO()):
+            prod["check_source"]()
+            prod["check_growth"]()
+            rows = list(prod["predictions"]())
+        self.assertIn("h 2 n 3 sum 1833470271553545 cleanup 80599164337", rows[7])
+        self.assertIn("gridBound 68870223655996457889316265224255939930461322.", rows[7])
+        self.check_formula_rows("Production", rows)
+
+    def test_short_solves(self):
+        cost = run_path(str(Path(__file__).with_name("check_production.py")))["cost"]
+        check = driver["check_short_solves"]
+        line = "Short point solves by subtraction 17."
+        check(line, 9478+17, cost)
+        for bad, end in [("", 9495), (line, 9496), (line+"\n"+line, 9495),
+                         (line.replace("17", "0"), 9478)]:
+            with self.assertRaises(ValueError):
+                check(bad, end, cost)
+
+    def check_formula_rows(self, label, rows):
+        def check(output, expected):
+            driver["check_formulas"](output, label, expected)
+
         check("\n".join(rows), rows)
         for bad in [rows[:-1], rows + rows[:1], rows[::-1], [],
                     [*rows[:7], rows[7][:-2] + "0.", *rows[8:]]]:
