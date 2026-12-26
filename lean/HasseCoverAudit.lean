@@ -180,6 +180,7 @@ import HasseLiveReplay
 import HasseFlowHistory
 import HasseReplayBarrier
 import HasseOrderHistory
+import HasseSegmentHistory
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -270,7 +271,8 @@ open Lean
     `HasseControllerComparison, `HasseProperClock, `HasseMachineDegree, `HasseLiveReplay,
     `HasseFlowHistory,
     `HasseReplayBarrier,
-    `HasseOrderHistory]
+    `HasseOrderHistory,
+    `HasseSegmentHistory]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2615,3 +2617,7 @@ open Lean
 #print axioms HasseCounting.Stack.Loop.track_trial
 #print axioms HasseCounting.Stack.Loop.track_loop
 #print axioms HasseCounting.Stack.Loop.track_orders
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Continues.prepend
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Continues.cut
+#print axioms HasseCounting.Stack.SampleSweep.Segment.finished
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Finishes.checks
