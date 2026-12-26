@@ -100,6 +100,8 @@ import MathProofs.DyadicRank.CountCursor
 import MathProofs.DyadicRank.CountWriter
 import MathProofs.DyadicRank.CountView
 import MathProofs.DyadicRank.ScreenedInverse
+import MathProofs.DyadicRank.ProjectionMoves
+import MathProofs.DyadicRank.ProjectionRate
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
