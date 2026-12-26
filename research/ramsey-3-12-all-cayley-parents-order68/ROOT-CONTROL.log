@@ -1,0 +1,18 @@
+Two order-four inversion reps and twelve Klein reps have verified known isomorphs.
+All remaining representatives are covered by the replayed named overlap jobs.
+Nontrivial C4 action mask 444744226: solved nodes=165101, SAT=0
+Nontrivial C4 action mask 444793392: solved nodes=102793, SAT=0
+Nontrivial C4 action mask 2329420832: solved nodes=56069, SAT=0
+Klein action mask 4989720578: solved nodes=273120, SAT=0
+Klein action mask 6059655184: solved nodes=225096, SAT=0
+Klein action mask 7066288144: solved nodes=170924, SAT=0
+Klein action mask 19749277954: solved nodes=68753, SAT=0
+Klein action mask 22098286594: solved nodes=320515, SAT=0
+Klein action mask 24048648194: solved nodes=112184, SAT=0
+Klein action mask 27201732610: solved nodes=116703, SAT=0
+Klein action mask 74799714306: solved nodes=136403, SAT=0
+Klein action mask 80101343234: solved nodes=284366, SAT=0
+Klein action mask 86845759504: solved nodes=262277, SAT=0
+Klein action mask 282936885264: solved nodes=236904, SAT=0
+Klein action mask 911092752640: solved nodes=130165, SAT=0
+Klein action mask 1547406149698: solved nodes=233354, SAT=0

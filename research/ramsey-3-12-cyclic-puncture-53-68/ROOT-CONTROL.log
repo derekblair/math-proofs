@@ -1,0 +1,88 @@
+n=53 all=24155 maximal=962 maxdeg=18 contenders=0 representatives=0
+n=54 all=43936 maximal=1123 maxdeg=27 contenders=0 representatives=0
+n=55 all=36109 maximal=1436 maxdeg=22 contenders=0 representatives=0
+n=56 all=66470 maximal=1830 maxdeg=28 contenders=0 representatives=0
+n=57 all=35857 maximal=1161 maxdeg=18 contenders=0 representatives=0
+n=58 all=101368 maximal=2332 maxdeg=29 contenders=0 representatives=0
+n=59 all=63685 maximal=1972 maxdeg=20 contenders=0 representatives=0
+n=60 all=112914 maximal=2581 maxdeg=30 contenders=0 representatives=0
+n=61 all=87382 maximal=2505 maxdeg=20 contenders=0 representatives=0
+n=62 all=196186 maximal=3736 maxdeg=31 contenders=0 representatives=0
+mask n=63 5276170
+mask n=63 5541890
+mask n=63 8946188
+mask n=63 25690692
+mask n=63 9211908
+mask n=63 50463312
+n=63 all=89272 maximal=2301 maxdeg=20 contenders=36 representatives=6
+n=64 all=248895 maximal=4812 maxdeg=32 contenders=0 representatives=0
+n=65 all=174136 maximal=4575 maxdeg=26 contenders=0 representatives=0
+n=66 all=334247 maximal=5091 maxdeg=33 contenders=0 representatives=0
+n=67 all=224236 maximal=5181 maxdeg=22 contenders=0 representatives=0
+mask n=68 17613060
+mask n=68 17189314672
+mask n=68 18964560
+mask n=68 7881232
+mask n=68 17184358752
+mask n=68 9531424
+mask n=68 17191931936
+mask n=68 633984
+mask n=68 17182069888
+mask n=68 25993344
+n=68 all=470098 maximal=7703 maxdeg=34 contenders=144 representatives=10
+literal n=53 dmax=11 goal=12 representatives=0
+literal n=54 dmax=11 goal=12 representatives=0
+literal n=55 dmax=11 goal=12 representatives=0
+literal n=56 dmax=11 goal=12 representatives=0
+literal n=57 dmax=11 goal=12 representatives=0
+literal n=58 dmax=12 goal=13 representatives=0
+literal n=59 dmax=12 goal=13 representatives=0
+literal n=60 dmax=12 goal=13 representatives=0
+literal n=61 dmax=12 goal=13 representatives=0
+literal n=62 dmax=13 goal=13 representatives=0
+mask n=63 5276170
+mask n=63 5541890
+mask n=63 8946188
+mask n=63 9211908
+mask n=63 25690692
+mask n=63 50463312
+literal n=63 dmax=13 goal=14 representatives=6
+literal n=64 dmax=13 goal=14 representatives=0
+literal n=65 dmax=14 goal=14 representatives=0
+literal n=66 dmax=14 goal=14 representatives=0
+literal n=67 dmax=14 goal=14 representatives=0
+mask n=68 633984
+mask n=68 7881232
+mask n=68 9531424
+mask n=68 17613060
+mask n=68 18964560
+mask n=68 25993344
+mask n=68 17182069888
+mask n=68 17184358752
+mask n=68 17189314672
+mask n=68 17191931936
+literal n=68 dmax=15 goal=15 representatives=10
+mask 5276170: spectral squared margin > 2.48
+mask 5541890: spectral squared margin > 2.34
+mask 8946188: spectral squared margin > 2.41
+mask 25690692: spectral squared margin > 2.65
+mask 9211908: spectral squared margin > 2.28
+mask 50463312: spectral squared margin > 2.31
+Certified all six cyclic parent representatives; no possible deletion set.
+mask 9531424: certified Fourier upper 121.38 < 795
+mask 17613060: certified Fourier upper 150.51 < 795
+mask 18964560: certified Fourier upper 112.60 < 795
+mask 25993344: certified Fourier upper 115.56 < 795
+mask 17182069888: certified Fourier upper 248.67 < 795
+mask 17184358752: certified Fourier upper 151.46 < 795
+mask 17189314672: certified Fourier upper 99.49 < 795
+mask 17191931936: certified Fourier upper 99.14 < 795
+Other two masks are covered by the independent overlap search.
+solved nodes=17680, SAT=0
+nodes 1000000
+nodes 2000000
+nodes 3000000
+nodes 4000000
+nodes 5000000
+nodes 6000000
+solved nodes=6868333, SAT=0
