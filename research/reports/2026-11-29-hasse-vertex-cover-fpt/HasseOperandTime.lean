@@ -13,7 +13,7 @@ def operandCap (M r w l c : ℕ) :=
   let W := w+1
   let level := sweepTime M r (emitCost M W (c + finishCellCost w)) +
     (3*((M+1)^r*M*W)+2+1) + 1
-  prepareLevelCost w l + (l*level + 1 + (c + (finishCellCost w + releaseCost M r W l)))
+  prepareLevelCost w l + (l*level + 1 + (c + (7*w+13) + (finishCellCost w + releaseCost M r W l)))
 
 theorem bankOrder_length (M r j : ℕ) : (bankOrder M r j).length ≤ j := by
   induction j with

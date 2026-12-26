@@ -48,17 +48,17 @@ def CellAssembly (program : Flow Reg) (cost w l : ℕ) (D : Fin M → Alphabet (
     let z := visitCell (atLevel v (w+1) F i t) (w+1) (F (i+1)) j k
     RunsLE program z (cramerInputs z (w+1) i idx m coeff zeta N x) cost
 
-def DotAssembly (program : Flow Reg) (cost w l : ℕ) (D : Fin M → Alphabet (r+1) → ℚ)
+def DotNumerator (program : Flow Reg) (cost w l : ℕ) (D : Fin M → Alphabet (r+1) → ℚ)
     (m : Fin M → ℕ) (P : Alphabet (r+1) → ℤ) (s : Store Reg) (zeta : Fin M → ℤ) : Prop :=
   let F := levelCell D m (subTarget P)
   let v := atLevel (scalarStore s m D P w) (w+1) F l 0
   let x := fun q : Unknown (Alphabet r) (Fin M) => F l q.2.val q.1
   let num := FrameSolve.dot m zeta x ⟨0,by simp [deg]⟩
-  RunsLE program v (v[a ↦ enc (w+1) num][b ↦ enc (w+1) (l+1 : ℤ)]) cost
+  RunsLE program v (v[a ↦ enc (w+1) num]) cost
 
 def operandCost (M r w l c : ℕ) :=
   prepareLevelCost w l + (l * levelCost M r (w+1) (c + finishCellCost w) + 1 +
-    (c + (finishCellCost w + releaseCost M r (w+1) l)))
+    (c + (7*w+13) + (finishCellCost w + releaseCost M r (w+1) l)))
 
 theorem operandPlan (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B)
     (room : SampleWidth R B n w u) (layout : BankFrame w m (⇑p) s) (free : LevelFree s)
@@ -67,9 +67,9 @@ theorem operandPlan (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤
     (hd : ∀ k j, D k (.inl j) = coeff k j) (hz : ∀ k, D k (active (Alphabet r)) = zeta k)
     {assemble dot : Flow Reg} {cost budget : ℕ}
     (cells : CellAssembly assemble cost w l D m p s coeff zeta)
-    (last : DotAssembly dot cost w l D m p s zeta)
+    (last : DotNumerator dot cost w l D m p s zeta)
     (le : operandCost M r w l cost ≤ budget) :
-    LevelPlan prepareLevels (.seq assemble finishCell) (closeLevel dot) w D m p s budget := by
+    LevelPlan prepareLevels (.seq assemble finishCell) (closeLevel (.seq dot (copyActive b))) w D m p s budget := by
   let v := scalarStore s m D p w
   let F := levelCell D m (subTarget (⇑p))
   have shape : BankFrame w m (subTarget (⇑p)) v := layout.afterScalar D
@@ -82,7 +82,7 @@ theorem operandPlan (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤
   have hw : bitBudget R B n + n ≤ w := (Nat.le_add_right _ _).trans room.room
   constructor
   refine ⟨v,l,prepareLevelCost w l,cost + finishCellCost w,
-    cost + (finishCellCost w + releaseCost M r (w+1) l),hp,le,shape.sweep,emit,empty,?_,?_,?_⟩
+    cost + (7*w+13) + (finishCellCost w + releaseCost M r (w+1) l),hp,le,shape.sweep,emit,empty,?_,?_,?_⟩
   · let t := filled v m (inactiveD D) (subTarget (⇑p)) w ((M+1)^r)
     have top : t (work 20) = enc (w+1) (↑(l+1:ℕ)) ++ s (work 20) := by
       rw [← hp] <;> rfl
@@ -102,7 +102,16 @@ theorem operandPlan (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤
           (Exec.point r (inactiveD D)) l)) ⟨0,by simp [deg]⟩ := by
       have pos : 0 ≤ p (active (Alphabet r)) := by omega
       rw [Exec.point,if_pos pos,hp,Int.toNat_natCast] <;> rfl
-    have run := closeLevel_runs h l hp zeta hz hw layout left done dot cost last
+    let x := fun q : Unknown (Alphabet r) (Fin M) => F l q.2.val q.1
+    let num := FrameSolve.dot m zeta x ⟨0,by simp [deg]⟩
+    let z := (atLevel v (w+1) F l 0)[a ↦ enc (w+1) num]
+    have top : z (work 20) = enc (w+1) (l+1 : ℤ) ++ s (work 20) := by
+      change enc (w+1) (p (active (Alphabet r))) ++ s (work 20) = _
+      rw [hp,Nat.cast_add,Nat.cast_one]
+    have load := copyActive_runs (s := z) (X := b) (.inr rfl) (l+1) _ top
+      layout.call.width layout.call.temp layout.call.scratch layout.cellScratch.right
+    have run := closeLevel_runs h l hp zeta hz hw layout left done
+      (.seq dot (copyActive b)) (cost + (7*w+13)) (last.seq (load.le le_rfl))
     rw [eq] at run
     exact thenLoop_of_run run
 

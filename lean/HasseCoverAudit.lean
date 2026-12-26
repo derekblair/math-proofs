@@ -1719,6 +1719,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.cramerInputs
 #print axioms HasseCounting.Stack.SampleSweep.sampleDivide_runs
 #print axioms HasseCounting.Stack.SampleSweep.CellScratch.clear
+#print axioms HasseCounting.Stack.SampleSweep.copyActive_runs
 #print axioms HasseCounting.Stack.SampleSweep.prepareLevels_runs
 #print axioms HasseCounting.Stack.SampleSweep.discardBank_runs
 #print axioms HasseCounting.Stack.SampleSweep.discardScalar_runs

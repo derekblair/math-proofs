@@ -13,10 +13,11 @@ local notation:max v "[" k " ↦ " t "]" => Function.update v k t
 private def negateTarget : Wiring Reg := ⟨a,b,total,d,e,f,g⟩
 private def inspectCount : Wiring Reg := ⟨total,b,c,d,e,f,g⟩
 
+def copyActive (X : Reg) : Flow Reg :=
+  .seq (popWord pw tmp (work 20) X aux) (copyWord X (work 20) tmp aux)
+
 def startCount : Flow Reg :=
-  .seq (popWord pw tmp (work 20) a aux) <|
-  .seq (copyWord a (work 20) tmp aux) <|
-  .seq (negFlow negateTarget) (oneWord pw tmp one)
+  .seq (copyActive a) (.seq (negFlow negateTarget) (oneWord pw tmp one))
 
 def countLevels : Flow Reg :=
   .loop (peekCode one) <| .seq (incrFlow alu one total tmp aux)
@@ -41,29 +42,42 @@ theorem CellScratch.clear (h : CellScratch s) : alu.Clear s := by
   · exact h.result
   · exact h.quo
 
+/-- Read the suspended word into an operand and restore the entire stack,
+including any targets belonging to older calls. -/
+theorem copyActive_runs {X : Reg} (operand : X = a ∨ X = b)
+    (y : ℤ) (tail : List Bool) (top : s (work 20) = enc (w+1) y ++ tail)
+    (hw : s pw = unary (w+1)) (ht : s tmp = []) (ha : s aux = []) (hx : s X = []) :
+    Runs (copyActive X) s (s[X ↦ enc (w+1) y]) (7*w+13) := by
+  have ne : X ≠ work 20 := by rcases operand with rfl|rfl <;> decide
+  have pop := popWord_runs (I := pw) (I' := tmp) (A := work 20) (B := X) (T := aux)
+    (by rcases operand with rfl|rfl <;> decide)
+    (enc (w+1) y) tail top (by rw [enc_length,hw]) ht ha
+  rw [enc_length,hx,List.append_nil] at pop
+  let u := s[work 20 ↦ tail][X ↦ enc (w+1) y]
+  have copy := copyWord_runs (A := X) (B := work 20) (T := tmp) (T' := aux)
+    (by rcases operand with rfl|rfl <;> decide) (s := u)
+    (by rcases operand with rfl|rfl <;> exact ht)
+    (by rcases operand with rfl|rfl <;> exact ha)
+  have eq : u[work 20 ↦ u X ++ u (work 20)] = s[X ↦ enc (w+1) y] := by
+    funext q
+    by_cases he : q = work 20
+    · subst q; simp [u,ne.symm,top]
+    simp [u,Function.update_apply,he]
+  rw [eq,show u X = enc (w+1) y from Function.update_self _ _ _,enc_length] at copy
+  exact (pop.seq copy).congr rfl (by omega)
+
 private theorem startCount_runs (l : ℕ) (tail : List Bool)
     (top : s (work 20) = enc (w+1) l ++ tail) (hw : s pw = unary (w+1))
     (h : CellScratch s) (ha : s aux = []) (ho : s one = []) (hc : s (work 36) = []) :
     RunsLE startCount s (counting s w l 0) (12*w+24) := by
-  have pop := popWord_runs (I := pw) (I' := tmp) (A := work 20) (B := a) (T := aux)
-    (by decide) (enc (w+1) l) tail top (by rw [enc_length,hw]) h.temp ha
-  rw [enc_length,h.left,List.append_nil] at pop
-  let u := s[work 20 ↦ tail][a ↦ enc (w+1) l]
-  have copy := copyWord_runs (A := a) (B := work 20) (T := tmp) (T' := aux)
-    (by decide) (s := u) h.temp ha
-  have eq : u[work 20 ↦ u a ++ u (work 20)] = s[a ↦ enc (w+1) l] := by
-    funext q
-    by_cases he : q = work 20
-    · subst q; exact top.symm
-    simp [u,Function.update_apply,he]
-  rw [eq,show u a = enc (w+1) l from rfl,enc_length] at copy
+  have load := copyActive_runs (X := a) (.inl rfl) l tail top hw h.temp ha h.left
   have neg := negFlow_runs negateTarget (by decide) (w+1) l
     (s := s[a ↦ enc (w+1) l]) rfl h.dest h.saved
   change Runs _ _ ((s[a ↦ enc (w+1) l])[a ↦ []][total ↦ enc (w+1) (-(l:ℤ))]) _ at neg
   rw [Function.update_idem,← h.left,Function.update_eq_self] at neg
   have unit := oneWord_runs (W := pw) (W' := tmp) (A := one) (by decide) w
     (s := s[total ↦ enc (w+1) (-(l:ℤ))]) hw h.temp ho
-  refine (pop.seq (copy.seq (neg.seq unit))).le le_rfl |>.congr rfl ?_ (by omega)
+  refine (load.seq (neg.seq unit)).le le_rfl |>.congr rfl ?_ (by omega)
   rw [counting,unary_zero,← hc,Function.update_eq_self]
 
 private theorem peekOne (s : Store Reg) (w : ℕ) (h : s one = enc (w+1) 1) :

@@ -18,12 +18,12 @@ structure OperandPrograms where
       ∀ (d : Slot (Points.order I j) → Alphabet r → ℤ) (z : Slot (Points.order I j) → ℤ),
         (∀ k a, D k (.inl a) = d k a) → (∀ k, D k (active (Alphabet r)) = z k) →
         CellAssembly cell (budget.time I) (width I - 1) l D m P s d z ∧
-        DotAssembly dot (budget.time I) (width I - 1) l D m P s z
+        DotNumerator dot (budget.time I) (width I - 1) l D m P s z
 
 noncomputable def OperandPrograms.levels (a : OperandPrograms) : LocalLevels where
   prepare := prepareLevels
   kernel := .seq a.cell finishCell
-  close := closeLevel a.dot
+  close := closeLevel (.seq a.dot (copyActive .b))
   budget := operandBudget a.budget
   plan := by
     intro I j hj hv ho t ht rest out r D m P s reach pos
