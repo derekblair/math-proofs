@@ -818,8 +818,17 @@ example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps t
 #print axioms TriangleBags.extend_symm
 #print axioms TriangleBags.extend_width
 #print axioms SixCycle.width
+#print axioms SixCycle.Instance.raw_injective
+#print axioms SixCycle.Instance.arc_count
+#print axioms SixCycle.Instance.arc_bound
+#print axioms SixCycle.Instance.position_lt
+#print axioms SixCycle.Instance.position_injective
+#print axioms SixCycle.Instance.slot_lt
+#print axioms SixCycle.Instance.slot_injective
 #print axioms SixCycle.Instance.number_bijective
+#print axioms SixCycle.Instance.target_eq
 #print axioms SixCycle.Instance.scan_iff
+#print axioms SixCycle.Instance.rel_number
 #print axioms SixCycle.Instance.rel_target
 #print axioms treewidthLE_comap
 #print axioms maxBumps_equiv
@@ -843,6 +852,7 @@ example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps t
 #print axioms SixCycle.Instance.recover
 #print axioms SixCycle.pts_cell
 #print axioms SixCycle.pts_matrix
+#print axioms SixCycle.pts_raw
 #print axioms SixCycle.pts_reduce
 #print axioms SixCycle.pts_decode
 #print axioms SixCycle.input_size

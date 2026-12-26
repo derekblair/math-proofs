@@ -100,7 +100,8 @@ theorem extend_width [Finite E] {G : X → X → Prop} (a b : E → X)
   classical
   obtain ⟨T⟩ := h
   letI : Finite T.Node := T.finite
-  choose host both using fun e => T.edge _ _ (edge e)
+  have anchor (e : E) : ∃ i, a e ∈ T.bag i ∧ b e ∈ T.bag i := T.edge _ _ (edge e)
+  choose host both using anchor
   let B : T.Node ⊕ E → Finset (X ⊕ E) :=
     Sum.elim (fun i => (T.bag i).image Sum.inl) (fun e => {.inl (a e), .inl (b e), .inr e})
   let home : X ⊕ E → T.Node ⊕ E := Sum.elim (fun x => .inl (T.home x)) Sum.inr

@@ -82,6 +82,7 @@ theorem chosen_dag (ok : Feasible (coversB (rel D)) S) : IsInducedDAG D (chosen 
   have h := cov D (i := .inl u) (j := .inl v) (.inr ⟨⟨(u,v),arc⟩,.inl ⟨rfl,rfl⟩⟩)
   exact lt_of_lt_of_eq ((hf _ _ h).2 miss) ((hf _ _ (cov D (i := .inl v) (.inl rfl))).1 dv).symm
 
+set_option maxHeartbeats 800000 in
 /-- A matching with three edges would alternate around the cycle. -/
 private theorem six_bits : ∀ a b c d e f : Bool,
     (a = true → b = true → False) → (b = true → c = true → False) →
@@ -309,7 +310,7 @@ theorem lift_induced (U : Finset V) (dag : IsInducedDAG D U) :
   obtain ⟨w,hw,adj,count⟩ := feasible_witness (lt := rel D) (paired_ok D lo hi le lt)
   refine ⟨w,hw,?_,(paired_size D U lo hi same).trans count⟩
   intro v hv
-  exact mem_filter.mpr ⟨mem_univ _,adj _ _
+  exact mem_filter.mpr ⟨mem_univ _,adj (.inl v,false) (.inl v,true)
     ((paired_iff D).mpr ⟨rfl,rfl,rfl,same (.inl ⟨v,hv⟩)⟩)⟩
 
 theorem lower (U : Finset V) (dag : IsInducedDAG D U) :

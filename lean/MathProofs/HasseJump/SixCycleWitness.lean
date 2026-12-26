@@ -69,7 +69,6 @@ theorem optimal_image (U : Finset V) :
     have opt : l ∈ minJumpExts (R := rel D) univ := by
       refine mem_minJumpExts.mpr ⟨ext,le_antisymm (bumps_le_maxBumps ext) ?_⟩
       rwa [max_bumps,← sz]
-    refine ⟨l,opt,(eq_of_subset_of_card_le sub ?_).symm⟩
-    rw [(project_optimal D opt).2,sz]
+    exact ⟨l,opt,(eq_of_subset_of_card_le sub ((project_optimal D opt).2.le.trans sz.ge)).symm⟩
 
 end HasseJump.SixCycle
