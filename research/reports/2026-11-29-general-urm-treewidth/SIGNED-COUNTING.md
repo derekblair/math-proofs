@@ -484,7 +484,94 @@ input sizes. This yields the claimed exponent for polynomially
 many calls. The Lean draft counts local work units. A refinement
 to these bit operations and their costs remains open.
 
+### Fixed circuits for conditioned queries (PARTIAL, Lean UNVERIFIED)
+
+Fix a valid nice decomposition, $m$ introduced edges, the width
+parameter, and the input weight bound $2^B$. Use $s,k,J,H$ above.
+[Static.network](URMStaticPlan.lean) builds a list of keys and
+expressions before receiving either the masks or the weights.
+A skip uses the complement of its required bit. A take uses the
+allowed bit and the biased weight bus. All signs and residue
+factors are constants. Each [term](URMStaticTerm.lean) carries a
+presence bit. The two masks can disable both branches.
+
+There are two distinct comparisons.
+
+* [Static.network_aligned](URMStaticShape.lean) compares keys with
+  the run that allows everything, requires nothing and has zero
+  weights. The corresponding expansion lemmas also compare the
+  ordered lists before grouping. This gives the size bound even
+  for a query with no enabled root. Repeated positions count in full.
+* [Static.network_eval](URMStaticPlan.lean) compares evaluations
+  against every continuation with the actual masked sparse run.
+  Disabled entries contribute absence. If keys $x,y,x$ are collected
+  from the right with the last position disabled, the circuit keeps
+  $x$ first. Removing disabled positions before collection puts $y$
+  first. [Static.fold_group](URMStaticRows.lean) uses distributivity
+  and associativity to compare the results under either ordering.
+  The [allowance proof](URMStaticRange.lean) fits the whole program
+  into the same score width.
+
+The [circuits](URMStaticGates.lean) always evaluate the score and
+residue operations. Products AND the presence bits. A competition
+ORs the presence bits and uses two further selections across both
+buses to bypass the ordinary winner if just one input is present.
+Both-present ties still add masses, even when their sum vanishes.
+Products cost $10s+11k^2+1$ and competitions cost $21s+13k+1$.
+Allow one more XOR per emission for a possible skip. No local
+residue multiplication is needed because the factors are fixed.
+
+[Static.Built](URMStaticDAG.lean) records a sequence of operations
+and the results available for reuse. [Collection](URMStaticGroup.lean)
+adds at most one competition per emission. Both join products are
+charged. [Static.fixed_histogram](URMStaticCost.lean) chooses a
+construction first, with a gate budget
+$$
+  G_* = D2^{2J+H}(22k^2+13k+41s+4).
+$$
+It then quantifies over all inputs with graph-edge requirements and
+the stated magnitude bound. The presence bit gives feasibility, the
+signed bus gives the maximum and the fixed fields give all counts.
+
+[Static.lower](URMStaticCode.lean) realizes the construction by
+numbered instructions. With $j$ results available an operand can name
+a register in $[0,j)$, a constant or an input projection. Each
+instruction adds one register and costs at least one gate. A
+[sequential replay](URMStaticScan.lean) finds register $i$ after
+$i+1$ cell visits starting at the newest result. With $r$ instructions
+the two reads per step and the final output read take at most
+$2\sum_{j<r}j+r=r^2$ visits. A direct operand takes no register visit.
+[Static.machine_exists](URMStaticSolver.lean) combines $r\le G_*$
+and the two resource bounds with equality to `packed`.
+`machine_indices` uses the same program for all conditioned calls.
+Its nonedge requirement test, field sums, comparison to the initial
+score and navigation of the index are external to the gate budget.
+The gate and register bounds concern evaluation of the supplied
+program. The Lean draft gives existence of a numbered program.
+Its assembly time, branch and key generation, encoding and full
+bit-time accounting remain open.
+
 ## 6. Checks and limits
+
+[urm-static-audit.py](urm-static-audit.py) generated 12 Boolean
+circuits and corresponding register programs, one per tree. The
+3,006 instructions included 966 skips, 1,984 products and 56
+competitions. The circuits contained 7,615,248 gates in total.
+All mask pairs were replayed at zero and signed weights on the empty
+graph, all labelled three-vertex graphs, a star and two joins.
+All 13,008 node tables matched the sparse evaluator by live key
+across 924 queries, including 560 conflicting masks. There were
+48 live zero residues. Of 488 live ties, 183 gave zero output.
+Literal enumeration matched 1,038 fields at 264 feasible roots
+and 660 absent results.
+
+The integer replay scanned 36,926,374 register cells across these
+queries. It compared each output with the Boolean circuit and
+7,471 intermediate results on the first query of each batch of
+at most 64. The cached circuit outputs gave 680 all-size and
+size-restricted index round trips, including 72 probes at lower
+optima. These checks share the Python slot, branch and signed
+gate routines. The Lean drafts remain **UNVERIFIED**.
 
 [urm-score-audit.py](urm-score-audit.py) checked 87,764 ordered
 score pairs, exhaustive through eight bits with selected cases up

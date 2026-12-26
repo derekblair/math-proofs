@@ -694,14 +694,35 @@ several derivations of equal bundle values.
   codes from its values and use the terminal tests to prove acceptance,
   keeping that same assignment at every node.
 
-The predecessor build stopped at `Graph.bypass_iff` in
-[URMGraphPaths](URMGraphPaths.lean). The source now transports the
-path step by step in both directions. This repair and the new drafts
-await a fresh bakkie build, axiom checks and kernel replay. The
-[paper source](../../../preprints/general-urm-treewidth/paper.tex)
-is newer than the PDF.
+### Fixed register programs (PARTIAL, Lean UNVERIFIED)
+
+For a supplied nice tree, [Static.network](URMStaticPlan.lean)
+prepares both branches of each edge before receiving the masks
+or objective weights. Each row has a presence bit. The key lists
+agree in order with the unrestricted run. The masked comparison is
+by continuation value, since removing disabled entries can change
+the order of collection. The compiler resolves the root key once.
+[Static.machine_exists](URMStaticSolver.lean) gives a program
+with backward register references, a gate bound and a separate
+bound for sequential register reads. The [signed report](SIGNED-COUNTING.md)
+gives the formula, the indexing application and the costs still open.
+Uniform bit time including assembly remains a written argument.
+
+The coordinator's check on `65d2a9a7476f` stopped in
+[URMOutput](URMOutput.lean). The source now instantiates a shared
+[rank readback lemma](URMRows.lean) with the actual rank function
+and proves the Boolean selection test explicitly in both directions.
+The same readback is used in [URMIntroduce](URMIntroduce.lean).
+The repair and all pending drafts await a fresh bakkie build, axiom
+checks and kernel replay. The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
+has changed since the coordinator's PDF at `ee8637cad332`.
 
 ### Finite checks
+
+[urm-static-audit.py](urm-static-audit.py) reuses twelve fixed
+circuits for 924 mask and weight queries. All 13,008 node tables
+matched by live key. The stack interpreter agreed at every root.
+The signed report details the gates, scans and conditioned indices.
 
 [urm-lineage-audit.py](urm-lineage-audit.py) constructs assignments
 for 43,673 guided histories, then restricts successful root orders
