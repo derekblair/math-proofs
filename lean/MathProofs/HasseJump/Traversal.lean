@@ -40,8 +40,8 @@ def step : Stacks → Stacks
     let R := ((D \ q.1) \ q.2) ∪ T
     let l := listing xs L
     (visit h L (L ∩ X) (routeMatrix H l true) ::
-      visit h R (R ∩ X) (routeMatrix H l false) :: join (listing xs X) :: a, z)
-  | (join b :: a, r :: l :: z) => (a, merge b l r :: z)
+      visit h R (R ∩ X) (routeMatrix H l false) :: Job.join (listing xs X) :: a, z)
+  | (Job.join b :: a, r :: l :: z) => (a, merge b l r :: z)
   | s => s
 
 /-- A segment includes both endpoints, even when its duration is zero. -/
@@ -122,10 +122,10 @@ theorem visit_spec (h : ℕ) (D B : Finset ℕ) (H : Graph) (a : List Job) (v : 
     have good := good_answer w H hs (N := N) (by omega)
     rw [Schedule.Fits] at hs
     obtain ⟨_,i,j,rfl,hi,hj⟩ := hs
-    let rest := visit h R (R ∩ X) V :: join c :: a
+    let rest := visit h R (R ∩ X) V :: Job.join c :: a
     have left := ih L (L ∩ X) U rest v hi
       (by simp only [rest,List.length_cons]; omega) (by omega) ok
-    have right := ih R (R ∩ X) V (join c :: a) (answer w A U :: v) hj
+    have right := ih R (R ∩ X) V (Job.join c :: a) (answer w A U :: v) hj
       (by simp only [List.length_cons]; omega) (by simp only [List.length_cons]; omega)
       (List.forall_mem_cons.mpr ⟨good_answer w U hi (by omega),ok⟩)
     have first : Segment (step xs g k w) (Safe w b N) 1
@@ -133,7 +133,7 @@ theorem visit_spec (h : ℕ) (D B : Finset ℕ) (H : Graph) (a : List Job) (v : 
       Segment.one ⟨by simp; omega, by simp; omega, ok⟩ (left.2 0 (Nat.zero_le _))
         (by rw [step, if_neg small])
     have last : Segment (step xs g k w) (Safe w b N) 1
-        (join c :: a, answer w C V :: answer w A U :: v)
+        (Job.join c :: a, answer w C V :: answer w A U :: v)
         (a, answer w (.fork c l A C) H :: v) := by
       apply Segment.one
       · have e := right.2 _ (le_refl _)
@@ -143,5 +143,78 @@ theorem visit_spec (h : ℕ) (D B : Finset ℕ) (H : Graph) (a : List Job) (v : 
       · rfl
     rw [show 3*(i+j+1)+1 = 1+(3*i+1)+(3*j+1)+1 by omega]
     exact ((first.append left).append right).append last
+
+theorem Segment.pad (a : Segment F P m x y) (idle : F y = y) (h : m ≤ n) :
+    Segment F P n x y := by
+  have after (j : ℕ) (hj : m ≤ j) : F^[j] x = y := by
+    rw [show j = (j-m)+m by omega, Function.iterate_add_apply, a.1]
+    exact Function.iterate_fixed idle _
+  refine ⟨after n h, ?_⟩
+  intro j _
+  rcases le_total j m with hj | hj
+  · exact a.2 j hj
+  rw [after j hj, ← a.1]
+  exact a.2 m (le_refl _)
+
+def initial : Stacks := ([visit xs.length xs.toFinset ∅ g], [])
+
+theorem execute {b f : ℕ} (hs : (plan xs g k).Fits b f) (hf : f ≤ xs.length) :
+    Segment (step xs g (k+1) w) (Safe w b xs.length) (3*xs.length+1)
+      (initial xs g) ([], [answer w (plan xs g k) g]) := by
+  have a := visit_spec xs g (k+1) w xs.length xs.toFinset ∅ g [] []
+    (N := xs.length) (f := f) (b := b) hs (by simp only [List.length_nil]; omega)
+    (by simpa using hf) (by simp)
+  exact a.pad rfl (by omega)
+
+/-- Total coded size of the list of all retained tables at any prefix. -/
+theorem saved_size {b N : ℕ} {s : Stacks} (h : Safe w b N s) :
+    let u := Q (b+1)
+    let d := csize w + 2 + b*b + 2*N
+    csize (s.2.map Prod.snd) ≤ listBudget (N+1) (u*(u+3*d+2)+u+1) := by
+  intro u d
+  have len : (s.2.map Prod.snd).length ≤ N+1 := by simpa using h.2.1
+  have bound : ∀ t ∈ s.2.map Prod.snd, csize t ≤ u*(u+3*d+2)+u+1 := by
+    intro t ht
+    obtain ⟨r,hr,rfl⟩ := List.mem_map.mp ht
+    exact (h.2.2 r hr).2.size
+  rw [csize_list]
+  exact Nat.succ_le_succ (Nat.add_le_add ((sum_map_le_of_mem bound).trans
+    (Nat.mul_le_mul_right _ len)) len)
+
+def allowance (k : ℕ) :=
+  let b := 5*k+1
+  powF (b+5) (2*b+6)
+
+theorem allowance_eq : allowance k = Q (5*k+1+1) := by
+  unfold allowance Q
+  dsimp only
+  rw [powF_eq]
+  congr 1 <;> omega
+
+theorem padding {a : ℕ} (ha : a ≤ 5*k+1) :
+    3^(4*k+1) ≤ allowance k ∧ Q a ≤ allowance k := by
+  rw [allowance_eq]
+  refine ⟨?_, Q_mono (by omega)⟩
+  unfold Q
+  exact (Nat.pow_le_pow_left (show 3 ≤ 5*k+1+1+4 by omega) _).trans
+    (Nat.pow_le_pow_right (by omega) (by omega))
+
+def recoverList (p : PosetCode) (t : ℕ) (r : Matrix) :=
+  let l := List.range p.N
+  let G := coverRows p
+  let W := tagged p.N r
+  let s := (step l G (t+1) W)^[3*l.length+1] (initial l G)
+  output p (s.2.getD 0 ([],[])).2
+
+theorem recoverList_eq (p : Poset) (t : ℕ) (r : Matrix)
+    (hw : TreewidthLE (Covers p.code.rel) t) :
+    recoverList p.code t r = Transfer.run p.code t r := by
+  obtain ⟨⟨f,hf,hs⟩,_⟩ := optimize_correct p t r hw
+  have e := execute (List.range p.code.N) (coverRows p.code) t
+    (tagged p.code.N r) hs (by simpa using hf)
+  unfold recoverList
+  dsimp only
+  rw [e.1]
+  simp only [answer,routed_eq,Transfer.run,List.getD,List.getElem?_cons_zero,Option.getD]
 
 end HasseJump.Frontier.Transfer.Traversal
