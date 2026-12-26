@@ -1,44 +1,44 @@
-import HasseSegmentUnique
+import HasseSegmentSeek
 
-/-! Find the ordinary distances by following real control labels, then
-validate the proposed schedule in both controllers. A search can time
-out. Acceptance does not depend on trusting the search procedure. -/
+/-! Find the ordinary distances by following the compiled controllers.
+Look for the next canonical entry configuration, then splice the exact
+coefficient into its continuation. The final check runs in both programs. -/
 namespace HasseCounting.Stack.SampleSweep.Segment
 open HasseVertexCoverFPT
 set_option maxRecDepth 6000
 set_option maxHeartbeats 4000000
 
-/-- The budget pays for ordinary transitions, including dispatch and
-halt. A cut takes the next expected tuple index, reads the accumulator
-from the actual store and checks every stack before resuming. -/
-def discover {L : Type} {P : Program Bus (Label L)} (site : Site P pairedInterpolation)
-    (I : Input) (extra fuel : ℕ) : Option Schedule := Id.run do
-  let mut pc : Option (Label L) := some .header
-  let mut cells := Replay.initial Private (encodeInput I)
-  let mut js := Loop.indices I
-  let mut cuts : List Cut := []
-  let mut steps := 0
-  for _ in [0:fuel] do
-    if atInterpolation site pc then
-      let j :: tail := js | return none
-      if steps < extra then return none
-      let d : Cut := ⟨steps-extra, j, value (Replay.store cells (.work .acc))⟩
-      unless atCall site I d (0, pc, cells) do return none
-      cuts := d :: cuts
-      js := tail
-      steps := 0
-      pc := some site.next
-      cells := Replay.write (.work .out) (resultWord I d) cells
-    let some i := pc | return none
-    let next := Replay.issue (P i) cells
-    steps := steps+1
-    pc := next.1
-    cells := next.2
-    if pc.isNone then
-      let word := Replay.store cells .output
-      unless js.isEmpty && Replay.accepts (0, pc, cells) word do return none
-      return some ⟨word, steps, cuts.reverse⟩
-  return none
+variable {L : Type} {P : Program Bus (Label L)}
+
+/-- Compute the target subtotal once per successful tuple. Record the
+actual accumulator read at the matched entry and the observed distance,
+subtracting the adaptive dispatch if present. -/
+def nextCut (site : Site P pairedInterpolation) (I : Input) (extra j fuel : ℕ)
+    (pc : Option (Label L)) (cells : Replay.Cells Bus) :
+    Option (ℕ × Cut × Replay.Cells Bus) :=
+  match seek site I ⟨0, j, partialSum I j⟩ fuel pc cells with
+  | none => none
+  | some (spare, v) =>
+    if fuel-spare < extra then none else
+      let d : Cut := ⟨fuel-spare-extra, j, value (Replay.store v (.work .acc))⟩
+      some (spare, d, Replay.write (.work .out) (resultWord I d) v)
+
+/-- The inner loop consumes one transition per instruction. The outer
+recursion consumes one index even for a zero-distance cut. -/
+def discoverFrom (site : Site P pairedInterpolation) (I : Input) (extra : ℕ) :
+    List ℕ → ℕ → Option (Label L) → Replay.Cells Bus → Option Schedule
+  | [], fuel, pc, cells => finishSearch P fuel pc cells
+  | j :: js, fuel, pc, cells =>
+    match nextCut site I extra j fuel pc cells with
+    | none => none
+    | some (spare, d, v) =>
+      (discoverFrom site I extra js spare (some site.next) v).map fun w =>
+        {w with cuts := d :: w.cuts}
+
+def discover (site : Site P pairedInterpolation) (I : Input) (extra fuel : ℕ) :
+    Option Schedule :=
+  discoverFrom site I extra (Loop.indices I) fuel (some .header)
+    (Replay.initial Private (encodeInput I))
 
 /-- The input supplies no distances, call stores or proposed answer. -/
 def search (I : Input) (fuel : ℕ) : Option Schedule :=

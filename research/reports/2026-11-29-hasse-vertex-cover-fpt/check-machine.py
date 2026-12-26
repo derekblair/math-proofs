@@ -38,6 +38,7 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "lag_budget_range", "pairedReplayBound", "adaptiveReplayBound",
            "Segment.check_trace", "Segment.both_traces", "Segment.both_cutoffs", "Segment.both_machines",
            "Segment.complete", "Segment.accepts_iff", "Segment.canonical_existsUnique",
+           "Segment.seek_cutoff", "Segment.search_cutoff", "Segment.search_complete",
            "Segment.search_exact", "Segment.search_agrees", "paired_barrier", "proper_barrier",
            "proper_live", "Segment.outside_live", "stillRunning_iff",
            "oneEdge_lower", "degree_lower", "paired_degree", "adaptive_degree",
