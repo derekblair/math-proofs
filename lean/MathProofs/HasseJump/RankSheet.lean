@@ -54,7 +54,7 @@ noncomputable def compress (A : Finset V) (f : V → ℕ) : WeakOrder A :=
 
 theorem compressed (A : Finset V) (f : V → ℕ) : Same A f (rank (compress A f)) := by
   intro x hx y hy
-  simp only [rank,dif_pos hx,dif_pos hy]
+  simp only [rank,dite_eq_left hx,dite_eq_left hy]
   change _ ↔ (compress A f).level ⟨x,hx⟩ ≤ (compress A f).level ⟨y,hy⟩
   rw [compress,WeakOrder.ofRatFun_le_iff]
   simp
@@ -65,16 +65,16 @@ theorem image_rank (a : WeakOrder A) :
   rw [mem_range,mem_image]
   constructor
   · rintro ⟨x,hx,rfl⟩
-    simpa only [rank,dif_pos hx] using (a.level ⟨x,hx⟩).isLt
+    simpa only [rank,dite_eq_left hx] using (a.level ⟨x,hx⟩).isLt
   · intro hi
     obtain ⟨x,hx⟩ := a.surj ⟨i,hi⟩
-    exact ⟨x.val,x.property,by simp only [rank,dif_pos x.property,hx]⟩
+    exact ⟨x.val,x.property,by simp only [rank,dite_eq_left x.property,hx]⟩
 
 /-- The number of distinct lower levels reads the numerical rank. -/
 theorem lower_card (a : WeakOrder A) {x : V} (hx : x ∈ A) :
     ((A.filter fun y => rank a y < rank a x).image (rank a)).card = rank a x := by
   have lt : rank a x < a.numLevels.val := by
-    simpa only [rank,dif_pos hx] using (a.level ⟨x,hx⟩).isLt
+    simpa only [rank,dite_eq_left hx] using (a.level ⟨x,hx⟩).isLt
   have e : (A.filter fun y => rank a y < rank a x).image (rank a) = range (rank a x) := by
     ext i
     rw [mem_range,mem_image]
@@ -105,7 +105,7 @@ theorem unique {a b : WeakOrder A} (u : Same A (rank a) (rank b)) : a = b := by
     filter_congr fun _ hy => u.lt hy x.property
   have d := (u.sub (filter_subset (fun y => rank a y < rank a x.val) A)).card
   rw [lower_card a x.property,e,lower_card b x.property] at d
-  simpa only [rank,dif_pos x.property] using d
+  simpa only [rank,dite_eq_left x.property] using d
 
 theorem compress_eq (a : WeakOrder A) :
     compress A f = a ↔ Same A f (rank a) := by
@@ -135,24 +135,24 @@ theorem gluing (a : WeakOrder A) (b : WeakOrder B) (w : WeakOrder ↥(A ∪ B)) 
   · rintro ⟨ha,hb⟩
     constructor
     · intro x hx y hy
-      simp only [rank,dif_pos hx,dif_pos hy,dif_pos (mem_union_left B hx),
-        dif_pos (mem_union_left B hy)]
+      simp only [rank,dite_eq_left hx,dite_eq_left hy,dite_eq_left (mem_union_left B hx),
+        dite_eq_left (mem_union_left B hy)]
       exact ha ⟨x,hx⟩ ⟨y,hy⟩
     · intro x hx y hy
-      simp only [rank,dif_pos hx,dif_pos hy,dif_pos (mem_union_right A hx),
-        dif_pos (mem_union_right A hy)]
+      simp only [rank,dite_eq_left hx,dite_eq_left hy,dite_eq_left (mem_union_right A hx),
+        dite_eq_left (mem_union_right A hy)]
       exact hb ⟨x,hx⟩ ⟨y,hy⟩
   · rintro ⟨ha,hb⟩
     constructor
     · intro x y
       have e := ha _ x.property _ y.property
-      simp only [rank,dif_pos x.property,dif_pos y.property,dif_pos (mem_union_left B x.property),
-        dif_pos (mem_union_left B y.property)] at e
+      simp only [rank,dite_eq_left x.property,dite_eq_left y.property,dite_eq_left (mem_union_left B x.property),
+        dite_eq_left (mem_union_left B y.property)] at e
       exact e
     · intro x y
       have e := hb _ x.property _ y.property
-      simp only [rank,dif_pos x.property,dif_pos y.property,dif_pos (mem_union_right A x.property),
-        dif_pos (mem_union_right A y.property)] at e
+      simp only [rank,dite_eq_left x.property,dite_eq_left y.property,dite_eq_left (mem_union_right A x.property),
+        dite_eq_left (mem_union_right A y.property)] at e
       exact e
 
 end HasseJump.Sheets

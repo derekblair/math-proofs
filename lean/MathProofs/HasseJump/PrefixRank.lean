@@ -96,14 +96,14 @@ theorem read_rank (x : A) (es : List E) (p : Decisions E)
       have lt : rank bit count x es ((e,false)::p) < count ((e,false)::p) := by
         rw [rank_eq bit s count correct,correct]
         exact ((decision_inverse _ _ (rest false)).1 x left).1
-      rw [rank,if_pos h,unrank]
-      simp only [List.map_cons,h,if_pos lt,ih _ left (rest false)]
+      rw [rank,ite_eq_left h,unrank]
+      simp only [List.map_cons,h,ite_eq_left lt,ih _ left (rest false)]
     | true =>
       have right := member true h
       have ge := Nat.le_add_right (count ((e,false)::p)) (rank bit count x es ((e,true)::p))
       have yes : bit e x ≠ false := by simp [h]
-      rw [rank,if_neg yes,unrank]
-      simp only [List.map_cons,h,if_neg (not_lt.mpr ge),Nat.add_sub_cancel_left,
+      rw [rank,ite_eq_right yes,unrank]
+      simp only [List.map_cons,h,ite_eq_right (not_lt.mpr ge),Nat.add_sub_cancel_left,
         ih _ right (rest true)]
 
 /-- Unranking returns the decision vector, including at an empty key list.

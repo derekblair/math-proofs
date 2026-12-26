@@ -35,7 +35,7 @@ theorem weave_pair (sep : Disjoint A B) (a : WeakOrder A) (b : WeakOrder B)
   apply sum_congr rfl
   intro z _
   by_cases ok : Same X (rank a ∘ p) (rank z) ∧ Same Y (rank b ∘ p) (rank z)
-  · rw [if_pos ok]
+  · rw [ite_eq_left ok]
     calc
       _ = (∑ w : WeakOrder ↥(A ∪ B),
           if (Same A (rank w) (rank a) ∧ Same B (rank w) (rank b)) ∧
@@ -46,10 +46,10 @@ theorem weave_pair (sep : Disjoint A B) (a : WeakOrder A) (b : WeakOrder B)
         by_cases h : Same (X ∪ Y) (rank w ∘ p) (rank z)
         · by_cases t : Same A (rank w) (rank a) ∧ Same B (rank w) (rank b)
           · simp [compress_eq,h,t.1,t.2,factor _ _ t.1 t.2 h]
-          · simp only [compress_eq,h,ite_true,and_true,if_neg t,zero_mul]
+          · simp only [compress_eq,h,ite_true,and_true,ite_eq_right t,zero_mul]
         · simp [compress_eq,h]
       _ = _ := by rw [named_bridge sep p sx sy a b z ok.1 ok.2]; ring
-  · rw [if_neg ok,mul_zero,mul_zero,mul_zero]
+  · rw [ite_eq_right ok,mul_zero,mul_zero,mul_zero]
     apply sum_eq_zero
     intro w _
     by_cases h : Same (X ∪ Y) (rank w ∘ p) (rank z)
@@ -57,7 +57,7 @@ theorem weave_pair (sep : Disjoint A B) (a : WeakOrder A) (b : WeakOrder B)
         intro t
         exact ok ⟨((same_image p X _ _).mp (t.1.symm.sub sx)).trans (h.sub subset_union_left),
           ((same_image p Y _ _).mp (t.2.symm.sub sy)).trans (h.sub subset_union_right)⟩
-      simp only [if_neg bad,ite_self]
+      simp only [ite_eq_right bad,ite_self]
     · simp [compress_eq,h]
 
 /-- Pick representatives only in the proof, after fixing the restrictions

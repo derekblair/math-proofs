@@ -50,22 +50,22 @@ theorem active_link (u : (i,true) ∈ pins A c) (v : (j,false) ∈ pins A c)
         else if f x = f y ∧ Clear E (group A c i) (group A c j) f then
           -k (close i j s) (n+1) else 0 := by
     funext n
-    rw [connect,if_pos (And.intro u v),lt,eq]
+    rw [connect,ite_eq_left (And.intro u v),lt,eq]
     have free : s.2 (i,true) ∧ s.2 (j,false) ↔ Clear E (group A c i) (group A c j) f :=
       and_congr (view_slot u) (view_slot v)
     simp only [free]
   by_cases h : Good E f
-  · rw [entry,entry,if_pos h,go]
+  · rw [entry,entry,ite_eq_left h,go]
     by_cases l : f x < f y
     · have strict : ∀ a ∈ group A c i, ∀ b ∈ group A c j, f a < f b :=
         fun a ha b hb => lt_of_le_of_lt (bx.2 a ha) (lt_of_lt_of_le l (by'.2 b hb))
       obtain ⟨ok,t⟩ := strict_fill (E := E) strict
-      rw [if_pos (ok.mpr h),t,if_pos l]
-    · rw [if_neg l]
+      rw [ite_eq_left (ok.mpr h),t,ite_eq_left l]
+    · rw [ite_eq_right l]
       by_cases z : f x = f y ∧ Clear E (group A c i) (group A c j) f
       · obtain ⟨ok,t⟩ := clear_fill bx by' z.1 z.2 h
         have ne : tied E f x y = false := (z.2.1 x bx).1 y
-        rw [if_pos ok,t,added_card ne,close_view bx by',if_pos z,polarity_add]
+        rw [ite_eq_left ok,t,added_card ne,close_view bx by',ite_eq_left z,polarity_add]
         have m : polarity 1 = -1 := by norm_num [polarity]
         rw [m]
         ring
@@ -73,9 +73,9 @@ theorem active_link (u : (i,true) ∈ pins A c) (v : (j,false) ∈ pins A c)
           intro g
           have t := le_antisymm (g.1 x y (filled.mpr (.inr ⟨bx.1,by'.1⟩))) (le_of_not_gt l)
           exact z ⟨t,clear_of_fill bx by' t fresh g⟩
-        rw [if_neg bad,if_neg z,mul_zero]
+        rw [ite_eq_right bad,ite_eq_right z,mul_zero]
   · have bad : ¬ Good D f := fun g => h (old g)
-    rw [entry,entry,if_neg bad,if_neg h]
+    rw [entry,entry,ite_eq_right bad,ite_eq_right h]
 
 theorem connect_total (fresh : ∀ a ∈ group A c i, ∀ b ∈ group A c j, E a b = false) :
     total A c (fill E (group A c i) (group A c j)) =
@@ -89,7 +89,7 @@ theorem connect_total (fresh : ∀ a ∈ group A c i, ∀ b ∈ group A c j, E a
       exact filled.trans (or_iff_left fun t =>
         h ⟨present.mpr ⟨x,t.1⟩,present.mpr ⟨y,t.2⟩⟩)
     rw [eq]
-    simp only [connect,if_neg h]
+    simp only [connect,ite_eq_right h]
 
 theorem paint_total [Nonempty K] (A : Finset V) (c : V → K) (q : K → K) (E : Arcs V) :
     total A (q ∘ c) E = fun k => total A c E fun s =>

@@ -55,7 +55,7 @@ theorem histogram_ranked {E : Arcs V} (h : t.Presents true (fun x y => E x y = t
       funext x y
       apply Bool.eq_iff_iff.mpr
       simp [active_iff,h.2.1,h.2.2]
-    rw [histogram,dif_pos hv]
+    rw [histogram,dite_eq_left hv]
     change polarity (Fintype.card V) *
       read (table t (fun _ _ => False) false) (fun _ n => if n = j then 1 else 0) = _
     rw [table_total h.1,root,all,total]
@@ -65,7 +65,7 @@ theorem histogram_ranked {E : Arcs V} (h : t.Presents true (fun x y => E x y = t
     apply congrArg Finset.card
     ext T
     simp only [mem_filter,mem_univ,true_and]
-  · rw [histogram,dif_neg hv]
+  · rw [histogram,dite_eq_right hv]
     have empty (T : Arcs V) : cardRel T = 0 := by
       rw [cardRel,card_eq_zero]
       exact eq_empty_of_forall_notMem fun p _ => hv ⟨p.1⟩
@@ -78,7 +78,7 @@ theorem histogram_ranked {E : Arcs V} (h : t.Presents true (fun x y => E x y = t
         ext T
         have a : T = noArcs := funext fun x => (hv ⟨x⟩).elim
         simp [a,feas,empty,e]
-      rw [one,if_pos e,card_singleton,Nat.cast_one]
+      rw [one,ite_eq_left e,card_singleton,Nat.cast_one]
     · simp [empty,Ne.symm e,e]
 
 theorem histogram_eq (h : t.Presents true (Covers lt)) (j : ℕ) :

@@ -99,14 +99,14 @@ theorem visit_spec (h : ℕ) (D B : Finset ℕ) (H : Graph) (a : List Job) (v : 
   | succ h ih =>
     rw [indexed] at hs ⊢
     by_cases small : D.card ≤ 5*k+1
-    · rw [if_pos small] at hs ⊢
+    · rw [ite_eq_left small] at hs ⊢
       have good := good_answer w H hs (N := N) (by omega)
       rw [Schedule.Fits] at hs
       obtain ⟨_,rfl⟩ := hs
       exact Segment.one ⟨by simp; omega, by simp; omega, ok⟩
         ⟨by simp; omega, by simp; omega, List.forall_mem_cons.mpr ⟨good,ok⟩⟩
-        (by rw [step, if_pos small])
-    rw [if_neg small] at hs ⊢
+        (by rw [step, ite_eq_left small])
+    rw [ite_eq_right small] at hs ⊢
     let q := decodePair (forkSplit xs g k (listing xs D) (listing xs B))
     let T := D ∩ q.1
     let X := marks xs k D B ∪ T
@@ -131,7 +131,7 @@ theorem visit_spec (h : ℕ) (D B : Finset ℕ) (H : Graph) (a : List Job) (v : 
     have first : Segment (step xs g k w) (Safe w b N) 1
         (visit (h+1) D B H :: a,v) (visit h L (L ∩ X) U :: rest,v) :=
       Segment.one ⟨by simp; omega, by simp; omega, ok⟩ (left.2 0 (Nat.zero_le _))
-        (by rw [step, if_neg small])
+        (by rw [step, ite_eq_right small])
     have last : Segment (step xs g k w) (Safe w b N) 1
         (Job.join c :: a, answer w C V :: answer w A U :: v)
         (a, answer w (.fork c l A C) H :: v) := by

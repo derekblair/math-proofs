@@ -58,14 +58,14 @@ theorem paint_scan (f : K → K) (idem : ∀ i, f (f i) = f i)
     simp [paints]
   | cons i ks ih =>
     by_cases e : i = f i
-    · simp only [paints,if_pos e]
+    · simp only [paints,ite_eq_left e]
       refine ⟨ih.valid,ih.support,?_,ih.arcs⟩
       intro x
       rw [ih.colors]
       by_cases eq : t.color x = i
       · simp [eq,← e]
       · simp [eq]
-    · simp only [paints,if_neg e]
+    · simp only [paints,ite_eq_right e]
       refine ⟨ih.valid,ih.support,?_,ih.arcs⟩
       intro x
       rw [color,ih.colors]

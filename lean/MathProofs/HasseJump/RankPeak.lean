@@ -33,7 +33,7 @@ theorem model_peak (A : Finset V) (E : Arcs V) (b : List V) :
   refine sum_congr rfl fun a _ => congrArg (fun x => charge a * x) ?_
   by_cases t : Legal p E (rank a)
   · have r := ((legal_iff p).mp t).1
-    rw [cell,cell,if_pos t,if_pos t,(h _ _ r _ (score_le w _)).1]
+    rw [cell,cell,ite_eq_left t,ite_eq_left t,(h _ _ r _ (score_le w _)).1]
   · simp [cell,t]
 
 def targets (T : Table) : Finset Row :=
@@ -86,7 +86,7 @@ theorem target_expansion (ok : Correct (clip w) E b T) {k l : Test}
   · rw [sum_eq_single_of_mem x mem]
     · simpa [point,x] using eq
     · intro a _ ne
-      rw [point,if_neg (Ne.symm ne),zero_mul]
+      rw [point,ite_eq_right (Ne.symm ne),zero_mul]
   · obtain ⟨n,hn,bound⟩ := ok.cover S f r
     obtain ⟨U,g,hu,lo,s⟩ := ok.real _ hn
     change stateOf S b f = stateOf U b g at s
@@ -103,7 +103,7 @@ theorem target_expansion (ok : Correct (clip w) E b T) {k l : Test}
     apply sum_eq_zero
     intro a ha
     have ne : x ≠ a := fun t => mem (t.symm ▸ ha)
-    rw [point,if_neg ne,zero_mul]
+    rw [point,ite_eq_right ne,zero_mul]
 
 theorem prune_peak (ok : Correct (clip w) E b T) (best : Peak w p A E b M) :
     Peak w p A E b (read (prune T M)) := by

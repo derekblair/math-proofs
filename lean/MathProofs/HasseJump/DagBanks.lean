@@ -99,7 +99,7 @@ theorem pass_spec {xs : List V} (all : ∀ x, x ∈ xs) (f : A → A)
     (idem : ∀ i, f (f i) = f i) {w : Term V A} (ok : w.Valid) :
     Moved w (pass xs f w) f := by
   have h := paint_scan f idem (used xs w) w ok
-  exact ⟨h.valid,h.support,fun x hx => (h.colors x).trans (if_pos (mem_used all hx)),h.arcs⟩
+  exact ⟨h.valid,h.support,fun x hx => (h.colors x).trans (ite_eq_left (mem_used all hx)),h.arcs⟩
 
 theorem route_spec {xs : List V} (all : ∀ x, x ∈ xs)
     (f : Bank A → A) (s : Bool) {w : Term V (Bank A)} (ok : w.Valid) :

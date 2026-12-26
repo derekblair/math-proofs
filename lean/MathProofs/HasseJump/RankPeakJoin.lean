@@ -24,7 +24,7 @@ theorem transfer_test (m : Seam A B b c i L R) {k l : Test}
   simp only [transfer,project_state b i m.nb m.il,project_state c i m.nc m.ir,code]
   by_cases e : codeL i f = codeL i g
   · obtain ⟨g',r,eq⟩ := relabel m.ni m.il sep t e
-    simp only [if_pos e,pass,code,eq,expand_state sep t g']
+    simp only [ite_eq_left e,pass,code,eq,expand_state sep t g']
     by_cases ok : compat (stateOf S b f) (stateOf T b g') = true
     · obtain ⟨u,real,co⟩ := exists_glue_real b m.nb L R m.apart s r ok
       have add : selectionWeight (clip w) (unionR S T) =

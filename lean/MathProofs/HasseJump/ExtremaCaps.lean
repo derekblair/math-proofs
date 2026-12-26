@@ -67,7 +67,7 @@ def pick (U : Finset V) (d : Bool) (f : V → ℕ) :=
   if h : U.Nonempty then Classical.choose (attained h d f) else Classical.choice (inferInstance : Nonempty V)
 
 theorem picked (h : U.Nonempty) (d : Bool) (f : V → ℕ) : Best U d f (pick U d f) := by
-  rw [pick,dif_pos h]
+  rw [pick,dite_eq_left h]
   exact Classical.choose_spec (attained h d f)
 
 end

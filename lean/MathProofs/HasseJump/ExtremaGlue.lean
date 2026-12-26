@@ -38,7 +38,7 @@ theorem bridge (sep : Disjoint A B) (sub : C ⊆ A ∪ B)
           exact l.trans (ok.2.symm.sub inter_subset_right)
         have h := pair_charge cover a v u
         rw [meet,mul_right_comm] at h
-        rw [if_pos ok,← h]
+        rw [ite_eq_left ok,← h]
         apply sum_congr rfl
         intro w _
         by_cases t : Same (B ∪ C) (rank w) (rank v)
@@ -46,7 +46,7 @@ theorem bridge (sep : Disjoint A B) (sub : C ⊆ A ∪ B)
           have j := (t.sub subset_union_right).trans ok.2
           simp [compress_eq,t,i,j]
         · simp [compress_eq,t]
-      · rw [if_neg ok,mul_zero]
+      · rw [ite_eq_right ok,mul_zero]
         apply sum_eq_zero
         intro w _
         by_cases t : Same (B ∪ C) (rank w) (rank v)
@@ -78,7 +78,7 @@ theorem descend (p : I → V) (z : I → ℕ)
   refine ⟨fun x => if h : P x then z (Classical.choose h) else 0,?_⟩
   intro i hi
   have h : P (p i) := ⟨i,hi,rfl⟩
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   exact eq _ (Classical.choose_spec h).1 i hi (Classical.choose_spec h).2
 
 /-- Several tokens may name the same vertex. Child agreement forces

@@ -68,21 +68,21 @@ theorem indicator (d : V → ℕ) (inc : ∀ x y, E x y → d x < d y) (S : Arcs
     obtain ⟨g,hg⟩ := (dag_iff_rank _).mp ((labels_iff_block_dag sub).mp h.2.2.2)
     have eq := block_integral (blockOf S) (blockEdge E S) g hg univ
     have c := blocks_add_arcs h.2.1 h.2.2.1 d (fun x y a => inc x y (sub x y a))
-    rw [if_pos h,← c,polarity_add,← eq]
+    rw [ite_eq_left h,← c,polarity_add,← eq]
     unfold integral
     rw [sum_mul]
     apply sum_congr rfl
     intro w _
     by_cases l : LabelOk E S (rank w)
-    · rw [if_pos (show Real E S (rank w) from ⟨sub,h.2.1,h.2.2.1,l⟩),
-        if_pos ((respects_iff sub _).mpr l),mul_one]
-    · rw [if_neg (show ¬ Real E S (rank w) from fun t => l t.2.2.2),
-        if_neg (mt (respects_iff sub _).mp l),mul_zero,mul_zero,zero_mul]
-  · rw [if_neg h,integral]
+    · rw [ite_eq_left (show Real E S (rank w) from ⟨sub,h.2.1,h.2.2.1,l⟩),
+        ite_eq_left ((respects_iff sub _).mpr l),mul_one]
+    · rw [ite_eq_right (show ¬ Real E S (rank w) from fun t => l t.2.2.2),
+        ite_eq_right (mt (respects_iff sub _).mp l),mul_zero,mul_zero,zero_mul]
+  · rw [ite_eq_right h,integral]
     apply sum_eq_zero
     intro w _
     have bad : ¬ Real E S (rank w) := fun a => h ⟨a.1,a.2.1,a.2.2.1,_,a.2.2.2⟩
-    rw [if_neg bad,mul_zero]
+    rw [ite_eq_right bad,mul_zero]
 
 noncomputable def observe (E : Arcs V) (F : Arcs V → ℤ) (f : V → ℕ) : ℤ :=
   let T := tied E f
@@ -94,7 +94,7 @@ theorem observe_sum (E : Arcs V) (F : Arcs V → ℤ) (f : V → ℕ) :
   rw [sum_eq_single_of_mem (tied E f) (mem_univ _)]
   · simp only [observe,ite_mul,zero_mul]
   · intro S _ ne
-    rw [if_neg (show ¬ Real E S f from fun h => ne (tied_eq h).symm),zero_mul]
+    rw [ite_eq_right (show ¬ Real E S f from fun h => ne (tied_eq h).symm),zero_mul]
 
 /-- Includes all observables, in particular a weight level with a prefix
 of prescribed decisions. No residual multiplicity from rank witnesses. -/
@@ -116,7 +116,7 @@ theorem statistics (d : V → ℕ) (inc : ∀ x y, E x y → d x < d y) (F : Arc
   intro S _
   rw [indicator d inc S,← mul_assoc]
   by_cases h : Feasible E S
-  · rw [if_pos h,if_pos h,polarity_sq,one_mul]
-  · rw [if_neg h,if_neg h,mul_zero,zero_mul]
+  · rw [ite_eq_left h,ite_eq_left h,polarity_sq,one_mul]
+  · rw [ite_eq_right h,ite_eq_right h,mul_zero,zero_mul]
 
 end HasseJump.Sheets

@@ -17,7 +17,7 @@ theorem order_bound (A : Finset V) :
     apply unique
     intro x hx y hy
     have eq (z : V) (hz : z ∈ A) : rank a z = rank b z := by
-      simp only [rank,dif_pos hz]
+      simp only [rank,dite_eq_left hz]
       exact congrArg Fin.val (congrFun e ⟨z,hz⟩)
     rw [eq x hx,eq y hy]
   simpa only [Fintype.card_fun,Fintype.card_fin,Fintype.card_coe] using
@@ -88,7 +88,7 @@ theorem top_point {T : Table} {b : List V} {E : Arcs V} {r : Row}
   refine ⟨rfl,fun lt => ?_⟩
   obtain ⟨a,ha,bound⟩ := ok.cover S f hs
   change (if (stateOf S b f,x) = (s,(n : ℤ)) then (1 : ℤ) else 0) = 0
-  apply if_neg
+  apply ite_eq_right
   intro he
   obtain ⟨es,ex⟩ := Prod.mk.inj he
   rw [es] at ha
@@ -107,7 +107,7 @@ theorem prune_row {T : Table} {M : SumTable} {r : Row} {n : ℤ}
   rw [read_prune,sum_eq_single_of_mem _ u]
   · simp [point]
   · intro q _ ne
-    rw [point,if_neg (show (q.1,q.2) ≠ a from ne),mul_zero]
+    rw [point,ite_eq_right (show (q.1,q.2) ≠ a from ne),mul_zero]
 
 /-- A stored pruned row is exactly the corresponding full coefficient.
 The statement applies at any sound subtree, even when its value is zero. -/

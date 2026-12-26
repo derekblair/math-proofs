@@ -106,7 +106,7 @@ theorem assign_hits {U : Finset (Point q m)} (dag : IsInducedDAG (graph I) U)
   have hc : c ∈ demands U r := mem_filter.mpr ⟨mem_univ _,lo,hi⟩
   have ne : (demands U r).Nonempty := ⟨c,hc⟩
   have same : assign I U r = column I c r := by
-    rw [assign,dif_pos ne]
+    rw [assign,dite_eq_left ne]
     exact (forced r _ (min'_mem _ ne)).symm.trans (forced r c hc)
   refine ⟨r,?_⟩
   rw [same,column]

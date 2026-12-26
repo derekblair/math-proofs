@@ -51,9 +51,9 @@ theorem fork_total (h : Separate A B c) (l : endsOf L ⊆ A) (r : endsOf R ⊆ B
     apply weave_integral h.vertices
     intro g m
     let p := fun i => if i ∈ pins A c then witness A c g i else witness B c m i
-    have pl (i) (hi : i ∈ pins A c) : p i = witness A c g i := if_pos hi
+    have pl (i) (hi : i ∈ pins A c) : p i = witness A c g i := ite_eq_left hi
     have pr (i) (hi : i ∈ pins B c) : p i = witness B c m i :=
-      if_neg (fun e => disjoint_left.mp h.colors e hi)
+      ite_eq_right (fun e => disjoint_left.mp h.colors e hi)
     refine ⟨p,?_,?_,?_,?_,?_⟩
     · intro x hx
       obtain ⟨i,hi,rfl⟩ := mem_image.mp hx

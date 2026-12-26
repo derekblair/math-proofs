@@ -18,9 +18,9 @@ theorem seek_fold (ok : ℕ → Bool) (l : List ℕ) (i : ℕ) :
   | cons a l ih =>
     rw [List.length_cons,seek,List.foldl_cons,← ih]
     by_cases h : ok i = true
-    · rw [if_pos h,nextGuess,if_pos h]
+    · rw [ite_eq_left h,nextGuess,ite_eq_left h]
       cases l.length <;> simp [seek,h]
-    · rw [if_neg h,nextGuess,if_neg h]
+    · rw [ite_eq_right h,nextGuess,ite_eq_right h]
 
 variable {α : Type} [Code α] {M : CostModel}
 

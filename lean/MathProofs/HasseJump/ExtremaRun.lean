@@ -68,8 +68,8 @@ theorem build_total {t : Term V K} (h : t.Valid) (F : Later K) (b : Bool) :
       simp only [ink,Term.color]
     rw [col,Term.verts]
     by_cases z : F i j
-    · rw [if_pos z,shadow_skip t F z]
-    · rw [if_neg z,shadow_fill t b F z]
+    · rw [ite_eq_left z,shadow_skip t F z]
+    · rw [ite_eq_right z,shadow_fill t b F z]
       exact (connect_total (shadow_fresh t b F i j)).symm
 
 def table (t : Term V K) (F : Later K) (b : Bool) :=

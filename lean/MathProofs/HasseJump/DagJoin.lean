@@ -32,10 +32,10 @@ theorem split_fork [IsStrictOrder V lt] (reach : ∀ x y, lt x y ↔ Relation.Tr
   have rev : ∀ x ∈ r.verts, x ∉ l.verts := fun x hx hl => sep x hl hx
   have ca : ∀ x ∈ l.verts, (fork a b).color x = (some false,profile lt l x) := by
     intro x hx
-    rw [color,ha.support,if_pos hx,ha.colors x hx]
+    rw [color,ha.support,ite_eq_left hx,ha.colors x hx]
   have cb : ∀ x ∈ r.verts, (fork a b).color x = (some true,profile lt r x) := by
     intro x hx
-    rw [color,ha.support,if_neg (rev x hx),hb.colors x hx]
+    rw [color,ha.support,ite_eq_right (rev x hx),hb.colors x hx]
   have ba : ∀ x ∈ l.verts, side (fork a b) x = some false := fun x h => congrArg Prod.fst (ca x h)
   have bb : ∀ x ∈ r.verts, side (fork a b) x = some true := fun x h => congrArg Prod.fst (cb x h)
   have mixed : ∀ x ∈ l.verts, ∀ y ∈ r.verts, (fork a b).color x ≠ (fork a b).color y := by

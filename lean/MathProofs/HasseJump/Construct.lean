@@ -198,7 +198,7 @@ theorem buildWith_checked (pick : ℕ → Finset V → Finset V → Finset V × 
       exact tip_correct wt _ (nd.filter _) E fun x y e =>
         ⟨(listed xs tot D x).mpr (he x y e).1,(listed xs tot D y).mpr (he x y e).2.1⟩
     rename_i big
-    rw [passes,if_neg big] at passed
+    rw [passes,ite_eq_right big] at passed
     let W := marks xs (t+1) D B
     obtain ⟨bw,wd,w⟩ := marks_spec xs tot nd (t+1) D B bd small (by omega)
     let S := (pick (t+1) D W).1

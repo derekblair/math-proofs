@@ -120,7 +120,7 @@ theorem optimumMass_eq :
       rw [baseline_eq]
       exact le_maxSel _ r
     have ne : z ≠ (baseline P v : ℤ) := by omega
-    exact if_neg (fun t => ne t.1)
+    exact ite_eq_right (fun t => ne t.1)
   have peak := h.peak C ok k k matchRoot
   change polarity P.code.N * read (optimal (fixes a) v (selected P) C) k = _
   rw [peak]

@@ -274,13 +274,13 @@ theorem lift_induced (U : Finset V) (dag : IsInducedDAG D U) :
     have inc (hu : e.val.1 ∈ U) (hv : e.val.2 ∈ U) := hf _ _ ⟨hu,hv,e.property⟩
     by_cases hu : e.val.1 ∈ U <;> by_cases hv : e.val.2 ∈ U
     · have := inc hu hv
-      simp only [l,r,if_pos hu,if_pos hv]
+      simp only [l,r,ite_eq_left hu,ite_eq_left hv]
       omega
-    · simp only [l,r,if_pos hu,if_neg hv]
+    · simp only [l,r,ite_eq_left hu,ite_eq_right hv]
       omega
-    · simp only [l,r,if_neg hu,if_pos hv]
+    · simp only [l,r,ite_eq_right hu,ite_eq_left hv]
       omega
-    · simp only [l,r,if_neg hu,if_neg hv]
+    · simp only [l,r,ite_eq_right hu,ite_eq_right hv]
       omega
   let aux := fun p : ↥D.arcs × Bool => l p.1.val.1 + (if p.2 then 2 else 1)
   let lo : Index D → ℕ := Sum.elim l aux
@@ -304,8 +304,8 @@ theorem lift_induced (U : Finset V) (dag : IsInducedDAG D U) :
     cases i with
     | inl u =>
       change l u.val = r u.val
-      rw [show l u.val = 4*f u.val+4 from if_pos u.property,
-        show r u.val = 4*f u.val+4 from if_pos u.property]
+      rw [show l u.val = 4*f u.val+4 from ite_eq_left u.property,
+        show r u.val = 4*f u.val+4 from ite_eq_left u.property]
     | inr p => rfl
   obtain ⟨w,hw,adj,count⟩ := feasible_witness (lt := rel D) (paired_ok D lo hi le lt)
   refine ⟨w,hw,?_,(paired_size D U lo hi same).trans count⟩

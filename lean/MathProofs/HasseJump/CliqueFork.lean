@@ -37,10 +37,10 @@ theorem fork_ready (ctx : (fork l r).Context false (und (Covers lt)))
     rw [verts,ha.support,hb.support]
   have ca : ∀ x ∈ l.verts, (fork a b).color x = a.color x := by
     intro x hx
-    rw [color,ha.support,if_pos hx]
+    rw [color,ha.support,ite_eq_left hx]
   have cb : ∀ x ∈ r.verts, (fork a b).color x = b.color x := by
     intro x hx
-    rw [color,ha.support,if_neg (rev x hx)]
+    rw [color,ha.support,ite_eq_right (rev x hx)]
   have ba : ∀ x ∈ l.verts, bank (fork a b) x = false := by
     intro x hx
     rw [bank,ca x hx,ha.colors x hx]
@@ -59,8 +59,8 @@ theorem fork_ready (ctx : (fork l r).Context false (und (Covers lt)))
   · intro x hx
     rw [verts_eq,mem_union] at hx
     rcases hx with hx | hx
-    · rw [ca x hx,ha.colors x hx,color,if_pos hx]
-    · rw [cb x hx,hb.colors x hx,color,if_neg (rev x hx)]
+    · rw [ca x hx,ha.colors x hx,color,ite_eq_left hx]
+    · rw [cb x hx,hb.colors x hx,color,ite_eq_right (rev x hx)]
   · intro x hx y hy
     rw [verts_eq,mem_union] at hx hy
     rw [edge,ha.support,hb.support]

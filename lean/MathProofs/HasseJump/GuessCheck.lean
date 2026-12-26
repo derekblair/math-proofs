@@ -145,7 +145,7 @@ theorem visit (t h : ℕ) (D B : Finset V) (bd : B ⊆ D) (small : B.card ≤ 4*
     · omega
     rename_i i
     have leaf : D.card ≤ 5*(t+1)+1 := by omega
-    rw [Function.iterate_succ_apply,cons_step,length_names f xs tot nd,if_pos leaf,
+    rw [Function.iterate_succ_apply,cons_step,length_names f xs tot nd,ite_eq_left leaf,
       rest i (by omega),passes,Bool.true_and]
   | succ h ih =>
     intro i hi
@@ -154,12 +154,12 @@ theorem visit (t h : ℕ) (D B : Finset V) (bd : B ⊆ D) (small : B.card ≤ 4*
     rename_i i
     rw [Function.iterate_succ_apply,cons_step,length_names f xs tot nd,passes]
     by_cases leaf : D.card ≤ 5*(t+1)+1
-    · simp only [if_pos leaf,rest i (by omega),Bool.true_and]
-    simp only [if_neg leaf,expand_eq f xs tot nd G g rel (t+1) D B small tail]
+    · simp only [ite_eq_left leaf,rest i (by omega),Bool.true_and]
+    simp only [ite_eq_right leaf,expand_eq f xs tot nd G g rel (t+1) D B small tail]
     let W := marks xs (t+1) D B
     let q := terminalCut xs G (t+1) D W
     by_cases ok : good G (t+1) D W q = true
-    · rw [if_pos ok,ok,Bool.true_and,Bool.and_assoc]
+    · rw [ite_eq_left ok,ok,Bool.true_and,Bool.and_assoc]
       obtain ⟨bw,wd,w⟩ := marks_spec xs tot nd (t+1) D B bd small (by omega)
       have cut := ok
       simp only [good,decide_eq_true_eq] at cut
@@ -174,7 +174,7 @@ theorem visit (t h : ℕ) (D B : Finset V) (bd : B ⊆ D) (small : B.card ≤ 4*
       have r := ih R (R ∩ X) inter_subset_left right (by omega) tail v m rest
       exact ih L (L ∩ X) inter_subset_left left (by omega)
         ((names f xs R,names f xs (R ∩ X)) :: tail) _ _ r i (by omega)
-    · rw [if_neg ok,idle]
+    · rw [ite_eq_right ok,idle]
       simp only [Bool.eq_false_iff.mpr ok,Bool.false_and]
 
 include tot nd rel in

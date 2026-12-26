@@ -42,7 +42,7 @@ private theorem append_image (bag : List V) (x : V) (lam : V → ℕ) :
     (bag ++ [x]).toFinset.image lam = insert (lam x) (bag.toFinset.image lam) := by
   have e : (bag ++ [x]).toFinset = insert x bag.toFinset := by
     ext z
-    simp [or_comm]
+    simp
   rw [e,image_insert]
 
 def forgetFactor (s : HasseJump.State) : ℤ :=
@@ -57,8 +57,8 @@ theorem forget_factor [Fintype V] (bag : List V) (x : V) (S : V → V → Bool) 
   rw [forget_stateOf bag x S lam nd]
   simp only [stateOf,classes _ lam nd,classes _ lam h,append_image]
   by_cases seen : lam x ∈ bag.toFinset.image lam
-  · rw [insert_eq_of_mem seen,if_pos rfl,if_pos seen]
-  · rw [card_insert_of_notMem seen,if_neg (Nat.succ_ne_self _),if_neg seen]
+  · rw [insert_eq_of_mem seen,ite_eq_left rfl,ite_eq_left seen]
+  · rw [card_insert_of_notMem seen,ite_eq_right (Nat.succ_ne_self _),ite_eq_right seen]
 
 /-- Hiding a vertex costs one minus sign exactly when its class disappears. -/
 theorem forget_sign [Fintype V] (bag : List V) (x : V) (S : V → V → Bool) (lam : V → ℕ)
@@ -71,8 +71,8 @@ theorem forget_sign [Fintype V] (bag : List V) (x : V) (S : V → V → Bool) (l
   have h : bag.Nodup := (List.nodup_append.mp nd).1
   simp only [stateOf,classes _ lam nd,classes _ lam h,append_image]
   by_cases seen : lam x ∈ bag.toFinset.image lam
-  · rw [insert_eq_of_mem seen,if_pos seen,one_mul]
-  · rw [card_insert_of_notMem seen,if_neg seen]
+  · rw [insert_eq_of_mem seen,ite_eq_left seen,one_mul]
+  · rw [card_insert_of_notMem seen,ite_eq_right seen]
     simp only [sign,← Nat.add_assoc,pow_succ]
     ring
 
@@ -93,8 +93,8 @@ theorem agree_of_codes (a : WeakOrder A) (b : WeakOrder B) (bag : List V)
   have hb := (codeL_mono bag (rank b) nd (mem x) (mem y)).1
   rw [eq] at ha
   have h := ha.symm.trans hb
-  simp only [rank,dif_pos (mem_inter.mp x.property).1,dif_pos (mem_inter.mp y.property).1,
-    dif_pos (mem_inter.mp x.property).2,dif_pos (mem_inter.mp y.property).2] at h
+  simp only [rank,dite_eq_left (mem_inter.mp x.property).1,dite_eq_left (mem_inter.mp y.property).1,
+    dite_eq_left (mem_inter.mp x.property).2,dite_eq_left (mem_inter.mp y.property).2] at h
   exact h
 
 theorem shared_classes (a : WeakOrder A) (bag : List V) (nd : bag.Nodup)
@@ -110,11 +110,11 @@ theorem shared_classes (a : WeakOrder A) (bag : List V) (nd : bag.Nodup)
   · intro hz
     obtain ⟨x,_,rfl⟩ := mem_image.mp hz
     exact mem_image.mpr ⟨x.val,x.property,by
-      simp only [rank,dif_pos (mem_inter.mp x.property).1,Function.comp_apply,f]⟩
+      simp only [rank,dite_eq_left (mem_inter.mp x.property).1,Function.comp_apply,f]⟩
   · intro hz
     obtain ⟨x,hx,rfl⟩ := mem_image.mp hz
     exact mem_image.mpr ⟨⟨x,hx⟩,mem_univ _,by
-      simp only [rank,dif_pos (mem_inter.mp hx).1,Function.comp_apply,f]⟩
+      simp only [rank,dite_eq_left (mem_inter.mp hx).1,Function.comp_apply,f]⟩
 
 /-- With the common bag visible this is multiplication of the two hidden
 signs. With the entire second order visible it is insertion of extra pins. -/

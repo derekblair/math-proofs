@@ -31,7 +31,7 @@ theorem build_sound (pick : ℕ → Finset V → Finset V → Finset V × Finset
     split
     · exact tip D B bd
     rename_i big
-    rw [passes,if_neg big] at passed
+    rw [passes,ite_eq_right big] at passed
     let W := marks xs (t+1) D B
     obtain ⟨bw,wd,wc⟩ := marks_spec xs tot nd (t+1) D B bd small (by omega)
     let S := (pick (t+1) D W).1

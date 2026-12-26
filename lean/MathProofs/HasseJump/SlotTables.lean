@@ -83,9 +83,9 @@ theorem query_eq (h : t.Presents true (fun x y => C x y = true))
       exact probe_value _ h d hd (point i)
     have counts := conditioned (expansion_sample C p dis) (n := Fintype.card V)
       (fun S hS => degree_le (C := C) S hS) j
-    rw [query,if_pos dis,obs,counts]
+    rw [query,ite_eq_left dis,obs,counts]
     simp [atSize,family]
-  · rw [query,if_neg dis]
+  · rw [query,ite_eq_right dis]
     symm
     apply card_eq_zero.mpr
     apply eq_empty_of_forall_notMem

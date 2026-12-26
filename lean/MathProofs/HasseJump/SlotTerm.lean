@@ -51,12 +51,12 @@ theorem Decorated.fork_spec (hl : Decorated owner l u) (hr : Decorated owner r v
   · intro z hz
     rw [verts,mem_union] at hz
     by_cases h : z ∈ u.verts
-    · rw [color,if_pos h,hl.colors _ h]
+    · rw [color,ite_eq_left h,hl.colors _ h]
       have m := (hl.support z).mp h
       cases z with
       | inl x => simp [shade,color,show x ∈ l.verts from m]
       | inr w => rfl
-    · rw [color,if_neg h,hr.colors _ (hz.resolve_left h)]
+    · rw [color,ite_eq_right h,hr.colors _ (hz.resolve_left h)]
       have m := mt (hl.support z).mpr h
       cases z with
       | inl x => simp [shade,color,show x ∉ l.verts from m]

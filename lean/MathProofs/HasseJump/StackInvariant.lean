@@ -95,11 +95,11 @@ private theorem visit_step (nd : xs.Nodup) (h : ℕ) (D B : Finset ℕ) (H : Gra
     rw [step]
     simp only [Nat.succ_ne_zero,ite_false,len]
     by_cases small : D.card ≤ 5*k+1
-    · rw [if_pos small,Schedule.Fits] at fit
-      simp only [if_pos small,List.take_of_length_le fit.1]
+    · rw [ite_eq_left small,Schedule.Fits] at fit
+      simp only [ite_eq_left small,List.take_of_length_le fit.1]
       exact ⟨rfl,leaf⟩
-    rw [if_neg small] at fit
-    simp only [if_neg small]
+    rw [ite_eq_right small] at fit
+    simp only [ite_eq_right small]
     let q := decodePair (forkSplit xs g k (listing xs D) (listing xs B))
     let T := D ∩ q.1
     let X := marks xs k D B ∪ T

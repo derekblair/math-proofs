@@ -60,7 +60,7 @@ theorem pin_charge (ne : C.Nonempty) (dis : Disjoint C P) :
       simp [mark,hx]
     · rintro rfl
       obtain ⟨x,hx⟩ := ne
-      exact ⟨x,hx,if_pos hx⟩
+      exact ⟨x,hx,ite_eq_left hx⟩
   have h : 0 ∉ P.image (mark C) := by
     intro m
     obtain ⟨x,hx,eq⟩ := mem_image.mp m
@@ -109,13 +109,13 @@ theorem peel (cover : C ∪ B = D) (ne : C.Nonempty)
   apply sum_congr rfl
   intro b _
   by_cases h : G (rank b)
-  · rw [if_pos h,mul_one,← source_slice cover ne dis sub b]
+  · rw [ite_eq_left h,mul_one,← source_slice cover ne dis sub b]
     apply sum_congr rfl
     intro w _
     by_cases u : Same B (rank w) (rank b)
     · by_cases k : First C N (rank w) <;> simp [u,factor _ _ u,h,k]
     · simp [u]
-  · rw [if_neg h,mul_zero,neg_zero]
+  · rw [ite_eq_right h,mul_zero,neg_zero]
     apply sum_eq_zero
     intro w _
     by_cases u : Same B (rank w) (rank b)

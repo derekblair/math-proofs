@@ -100,11 +100,11 @@ def banks (l r : Term V K) (x : V) : Ink K :=
   if x ∈ l.verts then ink l false x else ink r true x
 
 theorem banks_left (l r : Term V K) : ∀ x ∈ l.verts, banks l r x = ink l false x :=
-  fun _ hx => if_pos hx
+  fun _ hx => ite_eq_left hx
 
 theorem banks_right (h : (Term.fork l r).Valid) :
     ∀ x ∈ r.verts, banks l r x = ink r true x :=
-  fun x hx => if_neg (fun a => h.2.2 x a hx)
+  fun x hx => ite_eq_right (fun a => h.2.2 x a hx)
 
 theorem banks_sep (h : (Term.fork l r).Valid) : Separate l.verts r.verts (banks l r) := by
   refine ⟨disjoint_left.mpr (fun a b => h.2.2 _ a b),?_⟩
