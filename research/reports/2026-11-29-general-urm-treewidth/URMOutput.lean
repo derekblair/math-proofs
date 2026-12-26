@@ -135,7 +135,7 @@ theorem emit_iff :
     ∀ i ∈ H, (ofLex (w i)).2 = false → i ∈ accepted p w (fun e => e ∈ H) := by
   unfold emit
   rw [Option.isSome_map, transition_ok p w (fun i => i ∈ H) X b
-    (fun x => !(ofLex x).2) hb inside u]
+    (hb := hb) (inside := inside) (sel := fun x => !(ofLex x).2) (rank := u)]
   change (∀ i ∈ H, (!(ofLex (w i)).2) = true →
     i ∈ accepted p w (fun e => e ∈ H)) ↔ _
   have selected_iff (z : Bool) : (!z) = true ↔ z = false := by
