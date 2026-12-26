@@ -1158,6 +1158,105 @@ example {V : Type} [Fintype V] [DecidableEq V] {k : ℕ}
 
 end CliqueChecks
 
+section ThinChecks
+open HasseJump.Thin
+
+example {q m : ℕ} (I : Input q m) :
+    Hits I ↔ ∃ f : Fin q → Fin q, ∀ c : Fin m, ∃ r, I c r = some (f r) := Iff.rfl
+
+example {q m : ℕ} (I : Input q m) :
+    (Hits I ↔ URMTreewidth.maxInducedDAG (graph I) = 2*q + 1 + 2*m) ∧
+    TreewidthLE (HasseAdj (SixCycle.rel (graph I))) (8*q+1) ∧
+    PathwidthLE (HasseAdj (SixCycle.rel (graph I))) (8*q+5) :=
+  ⟨hits_iff_max I,target_tree I,target_path I⟩
+
+example {q m : ℕ} (I : Input q m) (w : List (SixCycle.Vertex (graph I)))
+    (h : w ∈ minJumpExts (R := SixCycle.rel (graph I)) univ) :
+    Hits I ↔ jumps (R := SixCycle.rel (graph I)) w + 1 + (2*q+1+2*m) =
+      2 * (2*q+1+m*(q*2)) + 2 * (graph I).arcs.card := by
+  rw [← card_point]
+  exact hits_iff_jumps h
+
+example {q m : ℕ} (I : Input q m) :
+    Fintype.card (Palette q) = 8*q+7 ∧
+    ∃ t : Clique.Term (SixCycle.Vertex (graph I)) (Palette q),
+      Clique.Linear t ∧ t.nodes ≤ (Fintype.card (SixCycle.Vertex (graph I))+1)^2 ∧
+      t.Presents true (Covers (SixCycle.rel (graph I))) ∧
+      t.Presents false (HasseAdj (SixCycle.rel (graph I))) :=
+  ⟨card_palette q,(reduction I).2.2.2.2⟩
+
+#print axioms Thin.arc
+#print axioms Thin.card_slot
+#print axioms Thin.card_point
+#print axioms Thin.dag_iff
+#print axioms Thin.compatible
+#print axioms Thin.slot_inj
+#print axioms Thin.dag_bound
+#print axioms Thin.full
+#print axioms Thin.dag_of_hits
+#print axioms Thin.read_gaps
+#print axioms Thin.hits_of_dag
+#print axioms Thin.max_le
+#print axioms Thin.hits_iff_max
+#print axioms Thin.hits_iff_bumps
+#print axioms Thin.hits_iff_jumps
+#print axioms Thin.hits_iff_kept
+#print axioms Intervals.meet_self
+#print axioms Intervals.swap
+#print axioms Intervals.path
+#print axioms SixCycle.card_keys
+#print axioms SixCycle.stamp_inj
+#print axioms SixCycle.layout_rel
+#print axioms SixCycle.layout_hasse
+#print axioms Thin.card_names
+#print axioms Thin.source_step
+#print axioms Thin.source_graph
+#print axioms Thin.source_path
+#print axioms Thin.target_tree
+#print axioms Thin.target_path
+#print axioms Clique.Linear.batch
+#print axioms Clique.symmetric_read
+#print axioms Clique.Sweep.introduce_pins
+#print axioms Clique.Sweep.contacts_length
+#print axioms Clique.Sweep.mem_contacts
+#print axioms Clique.Sweep.contacts_ne
+#print axioms Clique.Sweep.linked
+#print axioms Clique.Sweep.linear
+#print axioms Clique.Sweep.length_bound
+#print axioms Clique.Sweep.compile_correct
+#print axioms Clique.Sweep.emit_spec
+#print axioms Thin.card_palette
+#print axioms Thin.expression_spec
+#print axioms Thin.reduction
+#print axioms Thin.vertex_bound
+#print axioms Thin.query_bound
+#print axioms Thin.factor_bound
+#print axioms Thin.one_call
+
+private def sweepPath : Intervals (Fin 4) ℕ where
+  lo := Fin.val
+  hi i := i.val+1
+  key i := i.val % 2
+  nonempty i := Nat.le_succ i.val
+  separate := by
+    intro i j a b h
+    apply Fin.ext
+    change i.val ≤ j.val+1 at a
+    change j.val ≤ i.val+1 at b
+    change i.val % 2 = j.val % 2 at h
+    omega
+
+#eval show IO Unit from do
+  let t := Clique.Sweep.emit sweepPath (fun i j => i.val+1 = j.val) [2,0,3,1]
+  unless t.nodes == 16 do throw (IO.userError "linear path length")
+  for i in List.finRange 4 do
+    for j in List.finRange 4 do
+      unless t.edgeBit true i j == decide (i.val+1 = j.val) &&
+          t.edgeBit false i j == decide (i.val+1 = j.val ∨ j.val+1 = i.val) do
+        throw (IO.userError "linear path after reusing a colour")
+
+end ThinChecks
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -1307,5 +1406,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 159 || decls == 0 then throwError "Expected 159 project modules, found {mods}"
+  if mods != 169 || decls == 0 then throwError "Expected 169 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
