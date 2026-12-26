@@ -2,7 +2,7 @@
 
 [Tranche 22 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 27.** The bakkie check at the tranche 25 head failed in [SixCycle](../MathProofs/HasseJump/SixCycle.lean). [Tranche 27](#tranche-27-drafts) addresses the reported sites and extends the reduction. Tranches 23 through 27 await a fresh build, axiom queries and kernel replay. The last completed library audit covers tranche 21.
+**PARTIAL and UNVERIFIED, tranche 28.** [Tranche 28](#tranche-28-drafts) gives a direct thin Hitting Set reduction and linear expressions in both modes. The bakkie check at tranche 25 failed in [SixCycle](../MathProofs/HasseJump/SixCycle.lean). [Tranche 27](#tranche-27-drafts) addresses those sites in source. Tranches 23 through 28 await a fresh build, axiom queries and kernel replay. The last completed library audit covers tranche 21.
 
 ```lean
 import MathProofs.HasseJump
@@ -339,3 +339,31 @@ The directed relation may contain extra comparisons provided it contains the cov
 | [SixCycleExponent](../MathProofs/HasseJump/SixCycleExponent.lean) | `SmallExponent e` requires every fixed multiple of e(w) to be eventually bounded by (w+1) floor(log₂(w+2)). `fast_iff_binary` proves the equivalence of the two time classes. `binary_lower` states the two conclusions under the same source assumption. |
 
 The identification with real little-o notation and the implication from ETH to the source lower bound remain written arguments. The projection is onto and can have several extensions over one deletion set. It supplies no counting identity.
+
+## Tranche 28 drafts
+
+**PARTIAL and UNVERIFIED.** [Tranche 28 checks](../../VERIFY-196.md#tranche-28) cover finite examples and static source checks. The following statements describe the proposed proofs.
+
+### Thin Hitting Set
+
+Each of m sets specifies at most one column in each of q rows. The input is a table of optional columns. `Thin.Hits` asks for a function from rows to columns that agrees with some present entry in every set.
+
+| Module | Role |
+|---|---|
+| [ThinGraph](../MathProofs/HasseJump/ThinGraph.lean) | `step` encodes each candidate cell by a four-arc path through its row between consecutive marks. Opposite arcs enforce incompatibilities, including between the two witnesses of an absent cell. `slot_inj` and `full` bound an induced DAG by H = 2q+1+2m and recover both witnesses of one present cell per set at equality. |
+| [ThinDecision](../MathProofs/HasseJump/ThinDecision.lean) | `dag_of_hits` places each chosen row between consecutive marks. `read_gaps` gives uniqueness of the column. `assign` reads the first surviving pair per row and defaults to the row index. `hits_iff_max` and `hits_iff_bumps` characterize equality. For n vertices and a arcs in the source digraph, `hits_iff_jumps` tests J+1+H = 2n+2a. `hits_iff_assignment` checks the word decoded from any optimal list. |
+| [Intervals](../MathProofs/HasseJump/Intervals.lean) | A vertex has a closed integer interval and a reusable label. Adjacent vertices overlap, and overlapping vertices have distinct labels. `Intervals.path` uses the integer times through the last start as a chain of bags. |
+| [SixCycleIntervals](../MathProofs/HasseJump/SixCycleIntervals.lean) | `stamp_inj` puts each arc at its own time in the first common block of its endpoints. `layout_hasse` uses the two copies of each source label and four labels shared among all arc gadgets. |
+| [ThinPath](../MathProofs/HasseJump/ThinPath.lean) | The core persists at all times and local witnesses of one set share a single time. `source_path`, `target_tree` and `target_path` give bounds of 4q, 8q+1 and 8q+5 respectively. The tree uses the earlier triangle bags. |
+
+### Supplied linear expressions
+
+| Module | Role |
+|---|---|
+| [LinearPins](../MathProofs/HasseJump/LinearPins.lean) | `Clique.Linear` permits only a singleton on the right of each union. `Sweep.introduce_pins` preserves singleton colours on all intervals still present. Previous owners of a reused colour move to one dead colour. `symmetric_read` describes the undirected reading. |
+| [LinearLinks](../MathProofs/HasseJump/LinearLinks.lean) | `contacts_ne` gives distinct labels on each link. `linked` identifies exactly the new arcs after expansion of the rectangles. |
+| [LinearSweep](../MathProofs/HasseJump/LinearSweep.lean) | `compile_correct` maintains the induced digraph on the processed vertices. `emit_spec` includes sorting an arbitrary vertex enumeration and bounds the emitted length by (N+1)². |
+| [ThinExpression](../MathProofs/HasseJump/ThinExpression.lean) | `expression_spec` accepts any injective arc numbering and duplicate-free vertex enumeration. `reduction` takes both from finite types and combines the objective, height, width and expression statements. `card_palette` counts 8q+7 labels including the dead colour. |
+| [ThinBounds](../MathProofs/HasseJump/ThinBounds.lean) | `vertex_bound` and `query_bound` give N+1 ≤ 7s⁴ and N+L+1 ≤ 98s⁸ for s = q+m+1. `factor_bound` applies the previous maximum operation three times. `one_call` assumes polynomial overhead and charges a call to a solver with a small factor, allowing any parameter through 8q+7. |
+
+The paper uses the thin Hitting Set source lower bound in [Bonamy et al., §6, Theorem 16](https://arxiv.org/pdf/1707.01470). The direct construction keeps the separator marks of Lemma 17 and enforces intervals with the witness pairs above. Formal machine costs for encoding the source, preparing and reading this query, and the derivation of source hardness from ETH remain open. The reduction supplies an expression for the constructed graph. It gives no algorithm to find one for an arbitrary graph.
