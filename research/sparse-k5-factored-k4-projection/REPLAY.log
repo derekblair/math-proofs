@@ -1,0 +1,2 @@
+$ node control.js
+{"singleProjectedEntries":40352,"doubleProjectedEntries":10178,"nonzero":25732,"negativeBasisRows":278,"liveArithmeticCancellations":257}

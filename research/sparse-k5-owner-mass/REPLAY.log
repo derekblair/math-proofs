@@ -1,0 +1,2 @@
+{"scale":10000000,"L":4711800,"A":4743000,"F":20012580,"width":100,"bins":312,"compressedRows":50,"first":[3,4707000,4485000],"last":[4,4671000,4483000]}
+{"checks":960,"nonzeroWeakHighLow":[195,383,260],"multipleOwnerFixtures":708,"strictEntryMaskReductions":1548,"zeroWeightedLiveAssignments":1996002}
