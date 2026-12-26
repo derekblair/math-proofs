@@ -2822,9 +2822,8 @@ Sections 47--48 price a separate panel schedule for the divisor.
 \page{Odd-prime reconstruction for the selected divisor}
 \begingroup\small
 \head{Scope.}
-The Lean changes in Sections 47--48 await compilation and kernel
-replay. The arguments here concern one board with its support sets
-available. The archive and the bit-time claim of Section 6 remain partial.
+The arguments in Sections 47--48 concern one board with its support
+sets available. The archive and the bit-time claim of Section 6 remain partial.
 
 \head{Generating the list.}
 Keep $G$, $s$, $L$ and $B=L^s$ from Section 46. Write
@@ -3128,14 +3127,217 @@ It checked selection ranks, signed reconstruction, factorization,
 products and the archive inequalities. It uses separate arithmetic
 and need not select identical pivots.
 
-Sections 47--52 are partial and their Lean source is
+Sections 49--52 are partial and their Lean source is
 \textbf{UNVERIFIED} pending a fresh build, axiom audit and replay.
 The sums combine specified adder columns, gates and transfers.
-They exclude evaluation of the traversal leaves. They also leave
+These particular counters exclude the traversal leaves. Sections
+53--56 include them at the schoolbook rate. The counters here leave
 open the full costs of producing pivot flags and ranks, wiring
 the binary lift, decoding constants, indexing and reading prime
 prefixes, allocating storage, enforcing sharing, addressing,
 control and output encoding. The bit-time claim of Section 6
 remains open.
+\endgroup
+
+\page{Opening both factors at a screened prime}
+\begingroup\small
+\head{Recovering the words.}
+Fix one selected prime $q\le 2^b$ coprime to the actual product
+$D$ of Section 52. On a directed board write $x,y$ for the source
+and target sizes, $s$ for the number of winners and $g$ for its
+determinant. Each numerator and $g$ have width $B_s$ from
+Section 51. Subtracting $2^{B_s-1}$ from an unsigned code yields
+a magnitude strictly below $2^{B_s}$, even for code zero.
+
+Reduce $g$ and take its $(q-2)$nd power once. Since $|g|$ divides
+$D$, this gives the inverse also at $q=2$. Reduce each signed
+numerator and multiply by this word. Read each winning identifier
+once and recover its binary column on the target by querying the
+row directory and membership trie. The two factors agree with
+the opened board in Section 45 (\code{openPanel\_spec}). In
+particular their common width is the number of winners of this
+ballot. The rank bound on the cut gives $s\le r$, without any
+uniqueness condition on the basis (\code{capture\_fits}).
+
+\head{One directed charge.}
+Use $H,w,\tau$ of Section 51. Price a transfer of $k$ bits at
+$T(k)=k+\alpha+1$ with address allowance $\alpha$. Set
+$P=4b(b+1)$ and
+\[
+ \begin{aligned}
+ Y&=(2H+1)\tau+T(b),&
+ I(k)&=4(b+1)k+2bP+T(k),\\
+ X(k)&=4(b+1)k+P+T(k)+T(b).
+ \end{aligned}
+\]
+Here $Y$ includes both trie paths, a descriptor read and the
+output write. The inverse uses $I$ and each quotient uses $X$.
+The board costs
+\[
+ I(B_s)+sT(H)+xsX(B_s)+syY
+ \le I(B_r)+x[T(H)+rX(B_r)]+yrY .
+\]
+For $s=0$ the inverse is still scheduled.
+
+\head{All boards.}
+The source sizes in the two directions sum to the parent size,
+as do the target sizes. Pay two directory reads per split.
+At depth zero at most one ordered pair remains and its adjacency
+bit costs $Y$. Adding over the padded tree gives
+\[
+ \mathcal O_q=nY+Hn[T(H)+rX(B_r)+rY]
+             +2(2^H-1)[I(B_r)+\tau].
+\]
+The same recursion yields the stored edge kernel on its shores,
+the width bound and this cost (\code{decodeBoards\_spec}).
+\endgroup
+
+\page{A traversal independent of the rank bound}
+\begingroup\small
+\head{Choosing the contraction.}
+Section 28 uses the same number for the cutoff base and the width
+bound. Separate them. If $1\le R$ bounds the strip lengths, use
+any base $0\le t\le R$. The direct branch on $j\ge2$ paths has
+total shore size less than $t^{\lfloor j/2\rfloor}$ and hence
+less than $R^{\lfloor j/2\rfloor}$. The paired branch needs only
+the width bound and positive total size. This proves the same
+inductive estimate (\code{countT\_ops\_at}). Taking $t=1$
+selects pairing on every split with at least two vertices and
+at least two paths. For one path use weighted column sums. For
+zero paths multiply the endpoint sums. The singleton rule still
+depends on the diagonal mask.
+
+\head{Construction and traversal.}
+Suppose the list has $j$ paths with $m$ internal roles in all
+and at most $k$ on any one path. In the stored product order the
+adjacency width is $r$ and each extension adds at most $Hr$.
+With $R=r+kHr$, set
+\[
+ \begin{aligned}
+ V &= 2+H(4R+1),\\
+ U &= 1+Hr+2+H(2RV+4R^2+2R),\\
+ L(k,m,j)&=2(b+1)(2b+1)\big[
+    mnU+n\{j+3+H(2(10j+20)R^j+3)\}\big].
+ \end{aligned}
+\]
+The first term inside the bracket sums scaling and hierarchical
+products over all extensions (\code{chainSum\_le}). The second
+bounds the operation count returned by the traversal. The
+multiplier prices each operation at the common column rate.
+The value is the masked integer answer reduced modulo $q$
+(\code{contractWords\_spec}). The argument needs only the store
+invariant and its width. It applies to the output of Section 53.
+
+\head{Signed paths.}
+For weight bound $M$, let $a=c(M+1)$. Each input row costs
+$J=4n(b+1)a$ columns to reduce. Read the sign and magnitude and
+write the residue once, giving the separate transfer allowance
+\[
+ W_m=(2+m)n[T(a+1)+T(b)] .
+\]
+Map reduction over the endpoints and each list of internal roles.
+A direct edge contributes no internal row. Taking $k=m$ costs at
+most $(2+m)J+L(m,m,j)$ columns (\code{pathStore\_spec}).
+Neither the reduction nor the traversal takes $r$ as input.
+\endgroup
+
+\page{The costs of the surviving middle roles}
+\begingroup\small
+\head{Alternating values, additive charges.}
+At a fixed prime, give the signed recurrence a leaf function that
+returns both its residue and a charge. Combine the residues by
+the original subtraction rule. Combine the charges by addition.
+Induction shows that the second component equals the old
+combination price plus the unsigned sum of the leaf charges,
+with multiplicities (\code{runWith\_spec}). No cancellation of
+residues lowers the charge. Merged roles are already field rows.
+Only the $2+p$ original rows need signed reduction.
+
+A leaf with $j$ surviving roles has $j$ length-two paths,
+including after a merge, so its column bound is
+$F(j)=L(1,j,j)$. Define
+\[
+ B_0(F)=F(0),\qquad
+ B_{i+1}(F)=B_i(j\mapsto F(j+1))+iB_i(F).
+\]
+The free branch prepends one surviving row. Each of the $i$
+other branches merges the leading row into one of the tail
+rows. This gives the displayed recurrence by induction, with
+$B_p(F)$ an upper bound on the sum over leaves
+(\code{visit\_le\_leafSum}). For three roles the bound is
+\[
+ F(3)+3F(2)+2F(1).
+\]
+For example, a negative branch with two survivors and a positive
+branch with the same residue still pay both traversal costs.
+Since $F$ is nondecreasing, $B_p(F)\le p!F(p)$
+(\code{injectionLeaves\_le}).
+
+\head{Merge traffic.}
+In one merge producing $i$ rows, the schedule reads each tail
+entry and writes each result. Only the designated row reads
+the leading row. This costs $(2i+1)n$ transfers. Charge two
+scalar reads and a write per accumulation and per subtraction.
+Thus the number of transfers outside the leaves and input pass
+on this schedule satisfies
+\[
+ T_0'=0,\qquad T_{i+1}'=(i+1)T_i'+i(2i+1)n+3(i+1).
+\]
+With $E_0=0$ and $E_{i+1}=(i+1)E_i+i^2 n+i+1$, induction gives
+$T_p'\le3E_p$ since $i\le i^2$ for natural $i$
+(\code{sieveTransfers\_le}). Each of these transfers costs
+$T(b)$. This counts logical operand traffic, leaving the
+placement of rows and scratch registers open.
+\endgroup
+
+\page{From the selected tree through the measured leaves}
+\begingroup\small
+\head{The common stream.}
+Let $m$ count internal roles, $Q=c(2(nM)^{2+m}+1)$, and take
+$b$ from \code{WordSieve.bits} for these parameters.
+The selected list has length $Q$. For a per-prime query bound
+$C$ excluding opening and input transfers, the total allowance is
+\[
+ \mathcal P+Q(\mathcal O_q+W_m+C)+S .
+\]
+Here $\mathcal P$ and $S$ are the preparation and setup charges of
+Section 52. The bound $\mathcal O_q$ uses the common $b$.
+The stream accumulates each query's returned charge alongside
+the mixed-radix state (\code{generate\_priced}). Applying the
+bound only on the selected list gives the display
+(\code{runOpened\_spec}). If $Q=0$, no opening occurs.
+
+\head{Specializations.}
+The following bounds use the schoolbook moment products at
+every characteristic.
+\begin{itemize}
+\item For $j$ signed paths and either mask, use
+$C=(2+m)J+L(m,m,j)$ (\code{measuredPaths\_spec}).
+\item For labeled injections on a loopless host with $M\ge1$,
+put $m=p$ and use
+\[
+ C=\code{WordSieve.columns}(b,n,M,p)+B_p(F)+3E_p T(b).
+\]
+The first term includes input reductions and the combining
+arithmetic. All branches use one opened store at the prime
+(\code{measuredInject\_spec}).
+\item For a symmetric loopless host, unit weights and $p\ge3$,
+add the division charge of Section 52. The remainder is zero
+and the quotient counts distinct edge sets
+(\code{measuredCopies\_spec}).
+\end{itemize}
+
+\head{Evidence and limits.}
+Independent integer checks covered $1\,770$ openings,
+$3\,436$ traversals, $110$ path totals and $57$ injection totals.
+They used dense suffix products to check the strip updates.
+Sections 53--56 are \textbf{PARTIAL} and their Lean source is
+\textbf{UNVERIFIED}. These are schedule bounds. They assume
+shared intermediate products and given address widths. Physical
+layout, repeated accesses during construction and contraction,
+index computation, control, the outstanding selection costs of
+Section 52 and final encoding remain open. In particular, the
+bounds do not price the rank-48 moment implementation or prove
+the bit times of Section 6.
 \endgroup
 \end{document}
