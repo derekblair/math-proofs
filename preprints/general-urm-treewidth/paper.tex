@@ -20,10 +20,11 @@ The input need not be bipartite. This is a draft written solution to the general
 \textbf{Status of the numbered solver.} For a supplied valid nice
 decomposition and graph-edge requirements, the Lean source now
 contains draft proofs of the optimum, its size histogram and
-exclusion-first indexing. The new argument labels repeated profile
-positions by distinct endpoint orders. The formalization is partial
-and the drafts are \textbf{unverified}. Compilation, axiom checks
-and kernel replay are pending. The full bit bound remains open.
+exclusion-first indexing. Further drafts compare incidences for a
+fixed lift and encode the histogram in a bounded residue. The
+formalization is partial and the drafts are \textbf{unverified}.
+Compilation, axiom checks and kernel replay are pending. The passage
+from local work counts to bit time is a written argument only.
 
 A matching is \emph{uniquely restricted} if it is the unique perfect matching
 of its induced endpoint graph. The weighted version maximizes the sum
@@ -687,10 +688,76 @@ exposed occurrence, including ties. At a join acceptance is
 equivalent to preservation of the selections in this run. For an
 active edge the matching guard is also required. With the usual
 outside-edge condition a safe run supplies a full piece witness
-and can be compressed again on the original names. A comparison
-of this recompression of the \emph{lifted} forest with the emitted
-row up to incidence renaming remains open. The terminal argument
-below suffices for both optimization and counting.
+and can be compressed again on the original names. The terminal argument
+below suffices for both optimization and counting. We give a
+separate comparison that also recovers private vertices.
+
+\paragraph{Incidence for a fixed lift (unverified Lean draft).}
+Suppose we are given the safe child forests, the slot and occurrence
+bijections above, consistent scores and an accepted join or active
+edge scan. Recompress the full forest specified by $D_{\rm full}$,
+using the actual scan bit for the fresh edge if present. Its reduced
+forest agrees with the canonical output up to bijections of private
+vertices and occurrences. These preserve the bag, unordered endpoints
+and the decoded scores, including selection bits. The two compression
+orders can keep different names for a tied minimum.
+
+To compare the two computations, use a common set of vertex names.
+Decode the real slots into original vertices, giving each unused
+slot a distinct fresh name. Use the undirected scored support of
+the retained edges. For a set $S$ of observed names prescribe three
+colors on $S$. Block any subset of $S$ and choose any upper set of
+scores. Ask if the colors extend to all names, with equality along
+each edge in the upper set whose endpoints are both unblocked.
+Blocked names keep their prescribed colors.
+
+Call $x\in S$ a fork if some prescription extends with $x$ alone
+blocked and all scores admitted, but fails each of three further
+tests. In test $i$ unblock $x$, mark just the observed vertices of
+color $i$ other than $x$ with one and prescribe zero elsewhere
+on $S$. A name with at most two neighbors cannot be a fork. Take
+an extension with $x$ blocked, choose a color missing among its
+neighbors, and mark that color in the entire extension, setting
+$x$ to zero. This passes the corresponding test. Conversely, for
+$S$ the vertices of a reduced forest, each nonterminal is a fork.
+Three incident edges lead to distinct components after deleting $x$,
+by the bridge property. Color these components separately. Each
+mark then conflicts with $x$ along one of the three edges.
+
+Call $S$ stable if each member is a terminal or a fork. Compare two
+supports by requiring agreement on all extension tests on each $S$
+stable in either support. Stability transfers since the fork tests
+themselves use only $S$. Thus this comparison composes through an
+intermediate support, even if its vertex set changes.
+
+Replay a child trace with rejected exposed occurrences omitted,
+all contractions retained, and any fixed exterior avoiding the
+eliminated private vertices. At each step the deleted name $x$
+has at most two neighbors before the step and none afterwards.
+It belongs to no stable $S$ on either side and hence stays unblocked.
+An extension projects across a contracted pair because admitting
+the moved edge also admits its stronger partner. Conversely, assign
+$x$ the color of its one effective neighbor if there is just one,
+or any color if there is none. If both incidences are effective,
+the surviving edge at the lesser score forces the two colors equal.
+This includes blocking a neighbor and opening a segment by rejection.
+Changing the color at $x$ leaves the exterior undisturbed. Apply
+this argument to each child with the other block fixed, or with the
+new edge fixed. Then apply it to the two final compressions.
+
+Each reduced vertex set is stable, and any stable set lies in the
+vertex set when all terminals are present. Hence the reduced vertex
+sets agree. Observe this whole set, unblock only two distinct names
+and prescribe different colors there. Failure at threshold $q$
+means precisely that an edge between them has score at least $q$.
+Testing in both directions at the actual scores identifies the
+scored supports. A forest has at most one occurrence per pair.
+This gives both bijections. Composing them with packing, resizing
+and the minimizing permutations for the key preserves the bag
+slots. The same increasing relabelling decodes the active bag ranks
+and every surviving edge score. This local statement assumes the
+child maps and alignment at the specified instruction. It does
+not construct a system of maps for an entire schedule.
 
 Here the choice of the full forest matters. A stronger assertion
 allowing arbitrary independent greedy choices would be false.
@@ -949,8 +1016,9 @@ functions gives the following total budget for predicate trials.
  D S^2 C \bigl((7b+1)2^{7b+1}+(4b+2)^{21b}+S\bigr).
 \]
 Each compression log also has length equal to the decrease in the
-number of vertices. These counts leave the implementation costs of
-enumeration, individual tests, compression and arithmetic open.
+number of vertices. Below we combine these
+counts with bounded arithmetic and give a written implementation
+bound for an explicitly supplied schedule.
 
 \section{Signed optimization via a canonical table}
 
@@ -1486,8 +1554,114 @@ increases the length by one or stops at one equal key. A unary bind
 makes $q$ value products, and the two nested binds of a join make
 $2q$. Pricing a product at $P$ and a competition at $A$ bounds these
 calls over the tree by $DS^2C(2P+A)$. This excludes the final probe,
-branch construction and all key processing. A complete bit-operation
-count, including justification of concrete operation prices, remains open.
+branch construction and all key processing. We next give a bounded
+alternative for the value ring and combine the local counts.
+
+\paragraph{One residue per entry (unverified Lean draft).}
+Let $m$ count introduced edges at the root. Set
+\[
+  R=2^{m+1},\qquad k=(m+1)^2,\qquad R^{m+1}=2^k.
+\]
+Use $\mathbb Z/2^k\mathbb Z$ throughout, with indeterminate
+specialized to $R$ modulo $2^k$. Keep the signed objective separately.
+A ring homomorphism on the second coordinate commutes with every
+operation of the compiled evaluator. Indeed, the branch lists depend
+only on the keys and instructions. Products add scores, and a
+competition selects summands using only the two scores. Zero
+residues are retained. Thus mapping each entry commutes with a bind,
+right-to-left collection, and the root probe, by induction on the
+lists. Induction on the instructions gives equality even for the
+ordered lists before collection. Mapping also commutes with dropping
+a prefix, so the score bounds above cover all temporary entries
+with this same root modulus.
+
+For a feasible call let $\mathcal F$ be the family at the optimum.
+After cancellation the root residue represents
+\[
+  Z=\sum_{M\in\mathcal F}R^{|M|}\le 2^m R^m < 2^k.
+\]
+Only this final inequality is needed to lift from the residue.
+Intermediate signed sums and products may wrap freely. Every digit
+count is below $R$, since the entire family has size at most $2^m$.
+More explicitly, put $Z_i=\sum_{M\in\mathcal F,\ |M|\ge i}
+R^{|M|-i}$. Then $Z_i=|\{M\in\mathcal F:|M|=i\}|+RZ_{i+1}$,
+so $Z_i=\lfloor Z/R^i\rfloor$. Read field $i$ for a prescribed
+size at most $m$, return zero for larger sizes, or add the $m+1$
+fields for the total. This also works at $m=0$. The same calculation
+at each conditioned call, comparing its score with the initial
+one, gives the same counts and both index maps.
+
+\paragraph{Combining work counts (unverified Lean draft).}
+Use the earlier $J,H$ and define
+\[
+ A=2J+H,\quad T=(\lfloor\log_2(b+1)\rfloor+4)(21b+2),
+ \quad L=A+T+4 .
+\]
+Charge one setup, $S^2$ for the child loops, all candidate visits,
+the earlier search and collection trials, a further $(4b+2)^{21b}$
+per emission for the entire function domains in the key search,
+the value calls at unit price, and a scan of the completed table
+at every node for the final lookup. Each cut, key and table size
+bound is at most $2^T$, and $S^2C\le 2^A$. Thus each of the three
+trial totals is bounded by $2^{A+T}$ per node. The value calls
+cost at most $3\cdot 2^A$ there. Summing all charges gives at most
+$2^L$ per node and $qD2^L$ over any $q$ calls on the same
+decomposition, even if the masks depend on earlier results.
+These units count local operations.
+
+\paragraph{Bit implementation on a supplied decomposition (written only).}
+Let $N$ be the binary input length including the explicit graph,
+valid nice decomposition, masks, weights and decision list. Use
+$b=t+1$ slots and tabulate once per node per call. Assign slots
+by scanning bags from the root, reusing the least vacancy.
+Precompute the edge indices, node order, flags and slot maps by
+polynomially many scans of the input and slot arrays. This costs
+$\operatorname{poly}(N+b)$ bits of work per call. Neither the
+proof histories nor the sets of endpoint orders are materialized.
+
+Use arrays of $O(b+1)$ entries of $O(\log(b+2))$ bits for the
+discrete row and each local trial. Enumerate pin assignments by
+incrementing the active coordinates in array lexicographic order,
+skipping the constant padding. Test density, all required comparisons,
+and the degree and matching conditions by scanning pairs of entries.
+This produces the filtered order directly. Sort at most $7b+1$
+occurrences by score and the specified tie order by insertion.
+For each occurrence enumerate Boolean cuts with a binary counter,
+testing separation and the already retained edges by scans.
+In compression rescan all vertex--edge pairs to find the least
+eligible vertex and its strongest incidence, updating endpoints by
+one further scan. Every iteration removes a vertex. The signs and
+renumbered ranks use lists of distinct values obtainable by pairwise
+comparisons. For a key, enumerate candidate rows and two functions
+on the private and occurrence indices. Each function has at most
+$3b$ entries with at most $4b+2$ choices per entry. Test bijectivity
+by pairs, compare unordered endpoints, flags and token comparisons,
+and retain the lexicographic minimum. These procedures take
+$\operatorname{poly}(b+1)$ bit operations per charged attempt or
+trial, including failed functions and terminating counter tests.
+The empty key can be cached from a leaf.
+
+Store emissions in order and traverse them backwards for collection,
+one sequential key scan per insertion, stopping at equality. Copying
+or comparing a key costs $O((b+1)\log(b+2))$ bits. Compare or add
+signed scores in $O(B+\log(m+2)+1)$ bit operations, allowing a
+sign and a carry. All partial scores fit by disjointness of introduced
+edges. For residues use $k$ low bits, with linear addition and
+negation and $O(k^2)$ multiplication by shifted additions, discarding
+high bits. The final probe scans one table. Field extraction, mask
+changes, count sums and index subtraction cost polynomial time in
+the input length, with counts at most $2^m$. An initial solve and
+at most one exclusion query per decision suffice for either map.
+
+For precision about memory access, over $q$ calls the above loops
+touch at most $(1+qD2^L)\operatorname{poly}(N+b)$ bits apart from
+addresses. Addresses into an allocation of this size have length
+$O(L+\log(qD+2)+\log(N+b+2))$. Even simulating each access by a
+scan of the entire allocation on a tape costs at most a polynomial
+in the displayed budget. For polynomial $q$ this is still
+$2^{O(t\log(t+2))}\operatorname{poly}(N)$ bit time. This argument
+specifies an implementation of the recurrence. A Lean refinement
+to bit operations, including the prices of these loops, is open.
 
 \section{Count exact binary-weight optima without interpolating weights}
 
@@ -1613,6 +1787,14 @@ filter, comparing to the corresponding sorted families. The replay
 shares the Python numbering, branch lists, numeric scan and safety
 test. It does not check the Lean implementation.
 
+A further finite check on 163 inputs compared 155,416 accepted
+readbacks with reductions on the original vertex names. It included
+29 opened segments and 67 changes of surviving occurrence names.
+A residue replay compared 9,612 node tables with signed arithmetic,
+including 18 rows with zero residue. It checked 493 feasible initial
+histograms and 2,294 index round trips against literal families.
+These replays share the numbered Python transitions.
+
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
 given per-matching cancellation. Exact conditioned counts give an
@@ -1628,7 +1810,8 @@ multiplication of interleaving totals across gaps, and composition of
 projection signs: for nested sets of values the two successive losses
 are disjoint and their union is the total loss. The link to actual
 numbered positions and the resulting histogram and indexing statements
-are unverified drafts. Full bit costs, construction of a nice
+are unverified drafts, as are the fixed-lift and modular arithmetic
+arguments. A bit-level implementation proof, construction of a nice
 decomposition from a general decomposition and generation of random
 bits remain open in Lean.
 We make no priority or arbitrary binary-weight exact counting claim.
