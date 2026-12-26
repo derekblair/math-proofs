@@ -4,7 +4,22 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
-**PARTIAL · Tranches 37–41 UNVERIFIED.** The coordinator reports a fresh bakkie build and standard axioms through tranche 36 at `4cd2936def4a`. The check at `486635b8fbb2` failed in `PanelEngine.lean`. Tranche 40 replaces the last tactic in `PanelVote.voteFee_mono` with inequalities on the two overhead terms and the comparison. [Sections 49–68](../../preprints/dyadic-rank/paper.tex) await a fresh build, axiom audit and kernel replay. The checked-in PDF covers tranche 33.
+**PARTIAL · Tranches 37–42 UNVERIFIED.** The coordinator reports a fresh bakkie build and standard axioms through tranche 36 at `4cd2936def4a`. The check at `486635b8fbb2` failed in `PanelEngine.lean`. Tranche 40 replaces the last tactic in `PanelVote.voteFee_mono` with inequalities on the two overhead terms and the comparison. [Sections 49–72](../../preprints/dyadic-rank/paper.tex) await a fresh build, axiom audit and kernel replay. The checked-in PDF covers tranche 33.
+
+Sections 69–72 refine the direct opening. Start with `projectBlock_eq` in `DyadicRank.Shared` for the array implementation and `written_layout` in `DyadicRank.Cache.Slots.Deferred.Direct` for the temporary buffers. The latter uses the actual directory produced by `writeTape`.
+
+| Step | Main statements | What to check |
+|---|---|---|
+| [SharedSquare](../MathProofs/DyadicRank/SharedSquare.lean) | `batch_eq`, `multiply_eq`, `prepare_eq` | The same finite array supplies every reader and the sum of charges. Store both input mixes and all 48 children per internal node. Take the binary low bit on the crop. |
+| [SharedInverse](../MathProofs/DyadicRank/SharedInverse.lean) | `inverse_eq`, `inverse_balance` | Compute the four children in order, store each residual and join in reverse. Isolate one unused square and scalar allowance per pair. |
+| [SharedGrid](../MathProofs/DyadicRank/SharedGrid.lean) | `tiles_eq`, `blocked_eq` | Build one square per triple of block indices, then read from the array of tiles. Include zero side and partial tiles. |
+| [SharedProjection](../MathProofs/DyadicRank/SharedProjection.lean) | `projectBlock_eq`, `project_balance` | Reduce the rectangle once. Both the cropped inverse and the grid read it. The product charge plus the unused reserve recovers `calculation`. |
+| [BufferStack](../MathProofs/DyadicRank/BufferStack.lean) | `run_code`, `run_eq`, `address_lt_next` | Use one carry adder per push and pop. Starting at any fitting base, return to it before running the continuation. |
+| [ProjectionFrames](../MathProofs/DyadicRank/ProjectionFrames.lean) | `projection_peak`, `projection_steps` | Reserve at most $1+522xs$ scratch words for $x$ source rows and $s$ winners. Bound cursor moves by two plus the operand count. |
+| [ProjectionCursor](../MathProofs/DyadicRank/ProjectionCursor.lean) | `pointer_run`, `cursor_rows` | Choose width $\ell=c(2+522n^2)$ from the host. Pay $2\ell$ plus the previous calculation with address width $\alpha+\ell$. |
+| [ProjectionTree](../MathProofs/DyadicRank/ProjectionTree.lean) | `layout_price`, `written_layout` | Compose in postorder. Charge all cursor columns in the direct opening. Retain one output word per count and reuse the same scratch area. |
+
+`DirectStream.oracle` prepares one multiplier per opening. `DirectTree.openTape` passes it to both subtrees and both calls of `DirectSlice.openSlice`. `projectSlice_eq` yields the earlier value and the reduced product charge. `sliceFee_le` includes the stack cursor in the cost carried through all three signed queries.
 
 For Sections 65–68 start at [DirectQuery](../MathProofs/DyadicRank/DirectQuery.lean). In `DyadicRank.Cache.Slots.Deferred.Direct`, `runPaths_spec`, `runInject_spec` and `runCopies_spec` specialize [DirectStream](../MathProofs/DyadicRank/DirectStream.lean)'s `solve_spec`. The algorithm keeps the graph order and raw neighbor lists as inputs. The rank estimate appears only in the hypotheses and cost bound.
 
@@ -16,7 +31,7 @@ For Sections 65–68 start at [DirectQuery](../MathProofs/DyadicRank/DirectQuery
 | Price the products | [ProjectionMoves](../MathProofs/DyadicRank/ProjectionMoves.lean), [ProjectionRate](../MathProofs/DyadicRank/ProjectionRate.lean) | `calculation_rows` and `growth_le` give the proposed $9/5$ projection exponent per row including logical operand transfers. |
 | Open the hierarchy | [DirectSlice](../MathProofs/DyadicRank/DirectSlice.lean), [DirectTree](../MathProofs/DyadicRank/DirectTree.lean) | `openWritten_spec` supplies an edge store and a width bound using the same tape for all primes. |
 
-The schedule assumes shared modular products and treats finite index maps as wiring. The cursor bound does not settle physical allocation, peak workspace, remaining control or the bit time from the input lists.
+Sections 65–68 assume shared products. Sections 69–72 store them in the projection and specify a separate stack schedule for the matrix payload. Finite index maps still count as wiring. The correspondence between the functional arrays and a single word-addressed memory remains open, as do whole-program space, general control and bit time.
 
 For the count array, start with `countPaths_spec`, `countInject_spec` and `countCopies_spec` in `DyadicRank.Cache.Slots.Deferred`. Read `solve_spec` for the common bound. The builder computes the integer determinants needed for screening and stores the overlap rectangles in a single array. Each output prime gets one projection and one traversal hierarchy shared by all signed branches. The key inequality in `feedFee_le` is $s^3\le xr^2$ for $s$ winners among $x$ source rows. This removes the cubic per-row projection term from the new schedule. The logical transfer reservations omit construction of the offsets and physical sharing of temporary products.
 
