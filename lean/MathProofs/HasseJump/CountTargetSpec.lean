@@ -17,7 +17,7 @@ def unpack (s : Sheet) : Description := (s.1,s.2.1,s.2.2.1,unpackRows s.2.2.2)
 
 variable {n : ℕ}
 
-private def number (n : ℕ) : Fin n ↪ ℕ := ⟨Fin.val,Fin.val_injective⟩
+def number (n : ℕ) : Fin n ↪ ℕ := ⟨Fin.val,Fin.val_injective⟩
 
 /-- The exact row order used by the template, with the routed indicator
 vector at each tip and an empty vector at each fork. -/
@@ -30,7 +30,7 @@ noncomputable def layouts (v : Weight (Fin n)) :
     layouts v r (fun x y => E x y && !Frontier.Schedule.route ls x y) ++
     [(false,[],b.map (number n),layout v (.fork b ls l r) E)]
 
-private theorem numbered (n : ℕ) :
+theorem numbered (n : ℕ) :
     (List.finRange n).map (number n) = List.range n := by
   apply List.ext_getElem <;> simp [number]
 
