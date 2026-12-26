@@ -246,6 +246,7 @@ def check_replays(output):
 
 def compile_reports(order, graph, compile_one):
     """Collect independent failures without importing stale objects for failed dependencies."""
+    compiled = []
     failed, blocked = set(), set()
     for file in order:
         name = file.stem
@@ -258,9 +259,9 @@ def compile_reports(order, graph, compile_one):
             if error.returncode != 1:
                 raise
             failed.add(name)
-    if failed:
-        raise SystemExit(f"Failed modules: {sorted(failed)}\nBlocked modules: {sorted(blocked)}\n"
-                         "Combined audit, execution checks and replay skipped.")
+        else:
+            compiled.append(file)
+    return compiled, failed, blocked
 
 
 def run_logged(args, env, log, capture=False):
@@ -283,6 +284,15 @@ def run_logged(args, env, log, capture=False):
     return "".join(lines)
 
 
+def check_kernel(output, names):
+    """Require the requested modules exactly once, in any worker order."""
+    seen = Counter(line.removeprefix("replaying ") for line in output.splitlines()
+                   if line.startswith("replaying "))
+    expected = Counter(names)
+    if seen != expected:
+        raise ValueError(f"missing {expected - seen}, unexpected or repeated {seen - expected}")
+
+
 def replay_kernel(order, env, log):
     """Limit the peak memory of a large Mathlib replay. Visit every batch."""
     single = {**env, "LEAN_NUM_THREADS": "1"}
@@ -291,11 +301,19 @@ def replay_kernel(order, env, log):
     for start in range(0, len(order), batch):
         names = [file.stem for file in order[start:start + batch]]
         try:
-            run_logged(["leanchecker", "-v", *names], single, log)
+            output = run_logged(["leanchecker", "-v", *names], single, log, capture=True)
+            check_kernel(output, names)
         except subprocess.CalledProcessError as error:
-            failed.append((error.returncode, names))
+            failed.append((f"exit {error.returncode}", names))
+        except ValueError as error:
+            failed.append((str(error), names))
+        else:
+            # The checker prints each module name before waiting for its
+            # result. Only record a batch after both exit and output checks.
+            with log.open("a", encoding="utf-8") as out:
+                print("Matched kernel replay:", *names, file=out)
     if failed:
-        raise RuntimeError(f"Failed replay batches (exit code, modules): {failed}")
+        raise RuntimeError(f"Failed replay batches (reason, modules): {failed}")
 
 
 def git_head(root):
@@ -419,11 +437,10 @@ def run_phases(order, graph, requests, work, env, logs, status):
 
     status(f"compile START ({len(order)} modules)")
     try:
-        compile_reports(order, graph, compile_one)
+        compiled, errors, blocked = compile_reports(order, graph, compile_one)
     except (Exception, SystemExit) as error:
         status(f"compile FAILED ({error})")
         raise
-    status("compile PASSED")
 
     def audit(log):
         check_audit(run_logged([*flags, AUDIT], env, log, capture=True), requests, len(order))
@@ -431,11 +448,23 @@ def run_phases(order, graph, requests, work, env, logs, status):
     def execute(log):
         check_replays(run_logged([*flags, CHECKS], env, log, capture=True))
 
-    # Each needs fresh objects, but no phase consumes a preceding driver's
-    # output. Replay first so a slow simulation cannot delay its evidence.
-    failed = []
-    for name, action in [("audit", audit), ("kernel", lambda log: replay_kernel(order, env, log)),
-                         ("execution", execute)]:
+    def kernel(log):
+        replay_kernel(compiled, env, log)
+
+    # Replay only successful compilations. A failed command can still
+    # leave an object on disk. Never select modules by scanning for files.
+    if errors:
+        failed = ["compile"]
+        status(f"compile FAILED (failed {sorted(errors)}, blocked {sorted(blocked)})")
+        status("audit and execution SKIPPED (incomplete compilation)")
+        status(f"Eligible for partial replay: {len(compiled)} of {len(order)} modules")
+        phases = [("kernel", kernel)] if compiled else []
+    else:
+        failed = []
+        status("compile PASSED")
+        # Replay first so a slow simulation cannot delay its evidence.
+        phases = [("audit", audit), ("kernel", kernel), ("execution", execute)]
+    for name, action in phases:
         log = logs / f"{name}.log"
         status(f"{name} START")
         try:
@@ -446,7 +475,10 @@ def run_phases(order, graph, requests, work, env, logs, status):
                 traceback.print_exc(file=out)
             status(f"{name} FAILED ({error})")
         else:
-            status(f"{name} PASSED")
+            if errors:
+                status(f"kernel PARTIAL ({len(compiled)} compiled modules replayed)")
+            else:
+                status(f"{name} PASSED")
     if failed:
         raise SystemExit(f"Failed phases: {', '.join(failed)}. See {logs}.")
 

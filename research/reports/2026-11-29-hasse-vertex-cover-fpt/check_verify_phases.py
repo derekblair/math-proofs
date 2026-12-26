@@ -17,7 +17,7 @@ build = driver["build"]
 
 
 class PhaseTests(TestCase):
-    def simulate(self, failures=(), *, invalid=(), drift=None, bad_pin=False):
+    def simulate(self, failures=(), *, invalid=(), drift=None, bad_pin=False, replay=None):
         order = [Path(f"M{i}.lean") for i in range(17)]
         graph = {file.stem: [] for file in order}
         graph["M1"] = ["M0"]
@@ -48,6 +48,12 @@ class PhaseTests(TestCase):
             calls.append(cmd)
             proc = popen.return_value.__enter__.return_value
             proc.stdout = [f"fixture {cmd}\n"]
+            if args[0] == "leanchecker":
+                self.assertEqual(args[1], "-v")
+                names = args[2:][::-1]
+                if replay is not None and cmd == "kernel-M0":
+                    names = replay
+                proc.stdout.extend(f"replaying {name}\n" for name in names)
             proc.returncode = int(cmd in failures)
             return popen.return_value
 
@@ -66,7 +72,7 @@ class PhaseTests(TestCase):
                 redirect_stdout(StringIO()):
             popen.side_effect = process
             work = Path(tmp) / "objects"
-            if failures or invalid or drift or bad_pin:
+            if failures or invalid or drift or bad_pin or replay is not None:
                 with self.assertRaises(SystemExit):
                     build(order, graph, [], work)
             else:
@@ -82,13 +88,27 @@ class PhaseTests(TestCase):
         calls, logs = self.simulate()
         self.assertEqual(set(logs), {"summary", "compile", "audit", "kernel", "execution"})
         self.assertEqual(calls[-4:], ["HasseCoverAudit", "kernel-M0", "kernel-M16", "HasseCoverChecks"])
+        self.assertEqual(logs["kernel"].count("Matched kernel replay:"), 2)
         self.assertIn("kernel replay passed.", logs["summary"])
 
     def test_kernel_failure_still_runs_next_batch_and_execution(self):
         _, logs = self.simulate(["kernel-M0"])
+        self.assertNotIn("Matched kernel replay: M0", logs["kernel"])
         self.assertIn("fixture kernel-M16", logs["kernel"])
         self.assertIn("kernel FAILED", logs["summary"])
         self.assertIn("execution PASSED", logs["summary"])
+
+    def test_kernel_zero_exit_requires_exact_module_list(self):
+        expected = [f"M{i}" for i in range(16)]
+        for names in ([], expected[1:], expected + ["M0"], ["M16", *expected[1:]],
+                      [*expected, "Other"], ["M0 with --fresh", *expected[1:]]):
+            with self.subTest(names=names):
+                _, logs = self.simulate(replay=names)
+                self.assertIn("kernel FAILED", logs["summary"])
+                self.assertNotIn("Matched kernel replay: M0", logs["kernel"])
+                self.assertIn("Matched kernel replay: M16", logs["kernel"])
+                self.assertIn("execution PASSED", logs["summary"])
+                self.assertNotIn("kernel replay passed.", logs["summary"])
 
     def test_execution_failure_preserves_kernel_evidence(self):
         _, logs = self.simulate(["HasseCoverChecks"])
@@ -108,7 +128,28 @@ class PhaseTests(TestCase):
         self.assertNotIn("M1", calls)
         self.assertIn("M16", calls)
         self.assertIn("compile FAILED", logs["summary"])
+        self.assertEqual(set(logs), {"summary", "compile", "kernel"})
+        self.assertEqual(calls[-1], "kernel-M2")
+        self.assertIn("failed ['M0'], blocked ['M1']", logs["summary"])
+        self.assertIn("15 of 17 modules", logs["summary"])
+        self.assertIn("kernel PARTIAL (15 compiled modules replayed)", logs["summary"])
+        self.assertNotIn("kernel PASSED", logs["summary"])
+        self.assertNotIn("kernel replay passed.", logs["summary"])
+        self.assertEqual(re.findall(r"^replaying (\S+)$", logs["kernel"], re.M),
+                         [f"M{i}" for i in reversed(range(2, 17))])
+
+    def test_partial_replay_failure(self):
+        _, logs = self.simulate(["M0", "kernel-M2"])
+        self.assertIn("compile FAILED", logs["summary"])
+        self.assertIn("kernel FAILED", logs["summary"])
+        self.assertNotIn("Matched kernel replay:", logs["kernel"])
+
+    def test_no_fresh_objects(self):
+        calls, logs = self.simulate([f"M{i}" for i in range(17)])
         self.assertEqual(set(logs), {"summary", "compile"})
+        self.assertFalse(any(cmd.startswith("kernel-") for cmd in calls))
+        self.assertIn("0 of 17 modules", logs["summary"])
+        self.assertNotIn("PASSED", logs["summary"])
 
     def test_changed_inputs_invalidate_completed_run(self):
         for item in ["HEAD", "M0.lean", "mathlib"]:
