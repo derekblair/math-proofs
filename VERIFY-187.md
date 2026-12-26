@@ -380,7 +380,7 @@ The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also 
 
 ## Tranche 26 operand programs
 
-**PARTIAL, UNVERIFIED.** The clean starting head was `d407fe3fc3ca`. It already included the unverified successor division, bank replacement, level iteration, level plan, cell reader, active division and frame readiness files. The new source through `ea732f1397ae` connects those drafts to [HasseOperandSolver](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseOperandSolver.lean). All new statements below describe source awaiting a Lean build.
+**PARTIAL, UNVERIFIED.** The clean starting head was `d407fe3fc3ca`. It already included the unverified successor division, bank replacement, level iteration, level plan, cell reader, active division and frame readiness files. The new source through `456aef794c7a` connects those drafts to [HasseOperandSolver](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseOperandSolver.lean). All new statements below describe source awaiting a Lean build.
 
 ### Remaining witnesses
 
