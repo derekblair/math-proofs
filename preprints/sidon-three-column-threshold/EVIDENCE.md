@@ -25,7 +25,7 @@ Live searches for same-set binary linear-form Sidon extremal cardinality, x+8y 2
 - Nathanson's separate Sidon systems work (arXiv:2104.12711) and subsequent coordinate-system formalizations allow different sets for each coordinate; distinct from this same-set problem.
 - Bodini–Rivals, *Tiling an Interval of the Discrete Line*, CPM 2006 and Nathanson/de Bruijn additive systems are classical interval-tiling theory, not attributed as novel here.
 
-The odd-cardinality odd-span tiling fact is classical; the proof uses a real polynomial root and its application to the last residue fibre. No priority or strongest-known claim. Results exclude a threshold or establish exact diameter in specified classes only.
+Euler independently identified the prime-J case via the classical prime-cardinality interval-tiling classification; contributor attribution consent confirmed on December 26, 2026. The proof here extends to composite odd J. The odd-cardinality odd-span tiling fact is classical; the proof uses a real polynomial root and its application to the last residue fibre. No priority or strongest-known claim. Results exclude a threshold or establish exact diameter in specified classes only.
 
 ## Disclosure
 
