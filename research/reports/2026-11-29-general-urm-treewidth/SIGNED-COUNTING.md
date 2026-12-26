@@ -199,6 +199,52 @@ and size, and all root coverage bits are zero. It need not recover the
 private decisions of that particular derivation. Identifying numbered
 positions with original vertex orders and safe full runs remains open.
 
+### Fixing one matching (PARTIAL, UNVERIFIED Lean draft)
+
+Assume a valid supplied decomposition and require only graph edges.
+The allowed set may contain nonedges. [URMMaskSplit](URMMaskSplit.lean)
+splits the actual list at one introduced edge by erasing it from
+the allowed mask in one program and inserting it into the required
+mask in the other. A conflict can give an empty list. Freshness at
+introduction and disjointness at joins isolate the one branch point.
+[URMMaskFamily](URMMaskFamily.lean) gives the corresponding disjoint
+partition of matching candidates. Iterating in [URMPartition](URMPartition.lean)
+gives a permutation of the bundled list, and also of the original
+signed histories, with the concatenation of runs in which both masks
+are fixed to a matching $M$. Equal outputs retain all their positions.
+An unselected active edge still enters the scan.
+
+In [URMForcedSelection](URMForcedSelection.lean) the local selection
+is $M$ intersected with the introduced edges. This determines coverage,
+weight and degree. Activity is global. [URMActiveReverse](URMActiveReverse.lean)
+recovers the bit erased at a forget because coverage is necessary
+for an active vertex, inactive slots are uncovered and no outside
+edge can match the departing vertex. [URMGuided](URMGuided.lean)
+pulls agreement with $V(M)$ back through every operation. At the
+empty root prescribing each new activity by $V(M)$ preserves the
+entire forced list in order. [URMEraseWeights](URMEraseWeights.lean)
+sets all objective weights to zero while leaving every state, degree
+and profile list unchanged.
+
+For fixed $M$, `ExactLevels` asks for equality of two multisets of
+natural numbers. On one side take every profile length in that
+prescribed zero-weight program. On the other take the number of
+levels of each successful dense endpoint order in `Graph.cells`.
+[URMFixedLevels](URMFixedLevels.lean) restores $|M|$ and the weight of
+$M$ on each block. Hence [URMGuidedSolver](URMGuidedSolver.lean)
+reduces `SameCensus` for all objectives and masks to `ExactLevels`
+for every graph matching. The converse follows by fixing both masks
+to $M$, taking zero weights and projecting onto the level count.
+For a particular query `solve_guided` needs the comparison only for
+its admissible matchings.
+
+This leaves `ExactLevels` open. If it holds, each forced profile
+has a successful order of that length for the same matching. A
+surviving signed output occurs in some such forced list. Equal
+outputs alone do not identify the private choices of a derivation.
+The missing induction must track original vertex labels through
+the merge paths and surviving pins through recompression.
+
 ### Integer sizes (UNVERIFIED Lean draft)
 
 Write $b=t+1$, $C=1+(7b+2)^{7b+1}$ and
@@ -292,5 +338,15 @@ All 84,549 positions in 82,459 histories agreed, including 1,569 repeated
 profiles within histories. At 178 roots a separate bridge-subset
 recursion agreed for 878 masked matching checks and 356 grouped unsigned
 comparisons, with zero weights and signed magnitudes up to $2^{100}$.
+
+The [original-forest audit](urm-original-audit.py) compares the
+forced and prescribed lists in order for 841 matchings and compares
+their profile counts by length with direct enumeration of 1,170
+successful orders. It checks the partition of 988 histories before
+collection and 495 additional mask comparisons. This reuses the
+profile audit's local branches and the earlier assignment and safety
+routines. The separate forest pass uses two tie orders on original
+names. Neither pass establishes `ExactLevels`. Lean remains
+**UNVERIFIED** and the paper PDF awaits the coordinator build.
 
 Lean file URMSignedRank.lean verifies the signed Delannoy identity and the available-bridge nonempty-subset identity. The full signed dynamic program and reduction to compactly supported fibers are written/computational, not verified end to end in Lean. No literature priority or arbitrary binary-weight exact counting claim.

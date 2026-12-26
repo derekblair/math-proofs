@@ -423,8 +423,29 @@ and normalizing a general decomposition are separate tasks.
   uses the same matching and ranks throughout.
 * [URMNumberedSafe](URMNumberedSafe.lean) compares the actual edge and
   join tests to full greedy runs given the safe child traces, live
-  numberings, padded vertex injection and aligned scores. Deriving
-  those maps and full witnesses at successive nodes remains open.
+  numberings, padded vertex injection and aligned scores.
+* [URMRunTransport](URMRunTransport.lean) and [URMTagRun](URMTagRun.lean)
+  carry the actual decisions of a scan through changes of names.
+  [URMInflateRun](URMInflateRun.lean) and [URMInflateJoin](URMInflateJoin.lean)
+  reopen a trace and extend the input to include the old rejects.
+  An original child occurrence survives precisely if it was in the
+  child forest and, whenever exposed in the summary, the scan kept it.
+  At a join the right trace opens first against the left summary.
+  The left trace then opens against the entire right input.
+* [URMPartialNames](URMPartialNames.lean), [URMNumberedLift](URMNumberedLift.lean)
+  and [URMOriginalLift](URMOriginalLift.lean) apply this rule to a
+  numbered scan on a valid decomposition. A child supplies a safe
+  original forest, its trace and a correspondence to the row.
+  [URMDecoders](URMDecoders.lean) and [URMSourceSlots](URMSourceSlots.lean)
+  invert the scheduled slots on the active bag and separate the private
+  blocks. Unused padding has its own summand, even for an empty graph.
+  [URMRowNames](URMRowNames.lean), [URMJoinView](URMJoinView.lean)
+  and [URMEdgeView](URMEdgeView.lean) assemble the maps from separate
+  child enumerations respecting incidence, with scores aligned on the
+  exposed scale. The active edge case also checks the matching guard.
+  A safe parent run can be recompressed on original names. Relating
+  that compression to the emitted row and propagating the correspondence
+  through every instruction remain open.
 * [URMRecurrence](URMRecurrence.lean) and [URMReadout](URMReadout.lean)
   compare the aggregated table with every numbered branch history.
   The [signed report](SIGNED-COUNTING.md) distinguishes this algebraic
@@ -447,6 +468,13 @@ and normalizing a general decomposition are separate tasks.
   by weight, selection count and number of levels. This comparison
   with full endpoint orders is still open. The expansion is a proof
   reference and can have exponentially many positions.
+* [URMPartition](URMPartition.lean) partitions the full expansion
+  by masked graph matching, preserving repeated positions.
+  [URMGuided](URMGuided.lean) prescribes all introductions by that
+  matching. [URMGuidedSolver](URMGuidedSolver.lean) reduces the general
+  comparison in both directions to profile lengths versus full order
+  lengths for one matching at zero objective. The [signed report](SIGNED-COUNTING.md)
+  gives the quantifiers and the remaining hypothesis.
 * [URMSize](URMSize.lean) bounds stored keys by $S=(4b+2)^{15b+2}$.
   [URMVisits](URMVisits.lean) charges at most $DS^2(1+(7b+2)^{7b+1})$
   raw candidate visits over $D$ nodes. This excludes the cost of
@@ -494,6 +522,14 @@ signs. All 84,549 profile positions and 356 grouped root comparisons
 agreed. The [verification record](../../../VERIFY-197.md) includes the
 reported bakkie failure in `URMRescale` and the pending source repair.
 The successor Lean is **UNVERIFIED** and the PDF awaits rendering.
+
+Run `python3 -B urm-original-audit.py` for the two new comparisons.
+The first checks restored forests on original edge names. Of 46,032
+successful recompressions, 130 changed surviving names while preserving
+endpoints and scores as a multiset. The second uses the numbered Python
+model to compare forced histories with prescribed activity and direct
+order counts for 841 matchings on 165 inputs. These checks do not
+establish the inductive correspondence in Lean.
 
 We make no priority assertion. Indexed searches were repeated, but live
 Google results were not inspectable in the research environment.
