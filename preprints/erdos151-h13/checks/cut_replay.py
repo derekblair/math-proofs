@@ -4,6 +4,7 @@ Compute the independence number of every induced subgraph by deleting
 one vertex or its closed neighborhood. For every group of spokes, test
 the unused vertex set against this table, even on partial extensions.
 """
+from ast import literal_eval
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
@@ -107,6 +108,9 @@ def main():
         r'def (group[\d_]+) : Family := \[([^\]]+)\]', text)}
     groups['catalogue'] = {s for s in graphs if s.startswith('core')}
     certs = dict(re.findall(r'def (orders[\d_]+) : List [^\n]+ :=\n  (.*?)\n\n', text, re.S))
+    tests = {s: literal_eval(ns) for s, ns in re.findall(
+        r'def tests([\d_]+) : List \(ℕ × ℕ\) := (\[.*?\])', text)}
+    assert len(tests) == 21
     jobs = [(g, k, d, t, None, target, cert) for g, k, d, t, target, cert in re.findall(
         r': certifies (\S+) (\d+) (\d+) (\d+) (\w+) (\w+) = true', text)]
     jobs += re.findall(r': coversCuts (\w+) (\d+) (\d+) (\d+) (\d+) (\w+) (\w+) = true', text)
@@ -124,6 +128,11 @@ def main():
             continue
         records = re.findall(r'\(\[([\d, ]+)\], (?:([\w]+), )?\[([^\]]+)\]\)', certs[cert])
         assert len(records) == len(found), cert
+        tag = cert.removeprefix('orders')
+        if tag in tests:
+            assert [numbers(r[0]) for r in records] == sorted(found)
+            assert set(tests[tag]) <= {(x, x.bit_count()) for x in induced(g)[1]}
+            assert f'apply coversCuts_of_screen tests{tag} ' in text
         for row, target, slots in records:
             if n is None:
                 assert not target

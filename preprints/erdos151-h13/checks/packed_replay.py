@@ -4,13 +4,14 @@ The ordering of the outputs matters. Recover it by sorting the complete
 tuples of masks, with each tuple already in order by (size, mask).
 Decode the target and positions directly from the emitted naturals.
 """
-from collections import Counter
+from ast import literal_eval
+from collections import Counter, defaultdict
 from pathlib import Path
 import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cut_replay import FAMILY, search
+from cut_replay import FAMILY, induced, search
 
 
 def check(g, rows, n, group, code):
@@ -41,16 +42,44 @@ def main():
     codes = {s: [int(c) for c in ns.split(',') if c] for s, ns in re.findall(
         r'def (codes[\d_]+) : List ℕ :=\s*\[([\d,\s]*)\]', text)}
     jobs = re.findall(r': verify (\w+) (\d+) (\d+) (\d+) (\d+) (\w+) (\w+) = true', text)
-    assert len(jobs) == len(codes) and {j[-1] for j in jobs} == set(codes)
+    tests = {s: literal_eval(ns) for s, ns in re.findall(
+        r'def tests([\d_]+) : List \(ℕ × ℕ\) := (\[.*?\])', text)}
+    pieces = defaultdict(list)
+    for tag, name, k, d, t, n, family, lo, hi in re.findall(
+            r'theorem part([\d_]+) : NumberedBetween (\w+) (\d+) (\d+) (\d+) (\d+) (\w+) (\d+) (\d+)', text):
+        key, index = tag.rsplit('_', 1)
+        assert int(index) == len(pieces[key])
+        assert f'apply verify_chunk (d := {int(d)-1}) tests{tag} codes{tag}' in text
+        pieces[key].append((int(lo), int(hi), tag))
+        if index == '0':
+            jobs.append((name, k, d, t, n, family, key))
+    tags = {tag for parts in pieces.values() for _, _, tag in parts}
+    assert tags == set(tests)
+    keys = {key for *_, key in jobs if key not in pieces}
+    assert keys | {'codes'+tag for tag in tags} == set(codes)
     counts, images, empty = Counter(), {s: set() for s in groups}, 0
     for name, k, d, t, n, family, key in jobs:
         g = graphs[name]
         found = sorted(search(g, int(k), int(d), int(t)))
-        assert len(found) == len(codes[key]), key
         empty += not found
-        for rows, code in zip(found, codes[key], strict=True):
+        if key in pieces:
+            parts = pieces[key]
+            _, masks = induced(g)
+            valid = {(a, a.bit_count()) for a in masks}
+            assert parts[0][0] == parts[-1][1] == 0
+            for i, (lo, hi, tag) in enumerate(parts):
+                if i:
+                    assert lo == parts[i-1][1] > parts[i-1][0]
+                assert set(tests[tag]) <= valid
+                part = [xs for xs in found if lo <= xs[0] and (not hi or xs[0] < hi)]
+                assert len(part) == len(codes['codes'+tag]), tag
+            values = [c for _, _, tag in parts for c in codes['codes'+tag]]
+        else:
+            values = codes[key]
+        for rows, code in zip(found, values, strict=True):
             images[family].add(check(g, rows, int(n), groups[family], code))
             counts[int(k)+1] += 1
+    assert len(jobs) == 428 and empty == 124
     assert counts == {3: 1, 4: 213, 5: 11838, 6: 41447}
     for name, group in groups.items():
         assert len(group) == len(images[name]) and images[name] == set(group)
