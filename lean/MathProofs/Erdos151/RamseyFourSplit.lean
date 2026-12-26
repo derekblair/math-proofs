@@ -25,8 +25,9 @@ theorem balanced (size : Q.card = 4) :
     rw [eq,card_sdiff_of_subset sub,size,n]
   have eq : opposite Q color x = B := by
     ext y
-    simp [opposite,color,m,show y ∈ Q ∧ y ∈ B ↔ y ∈ B from
-      ⟨And.right,fun i => ⟨sub i,i⟩⟩]
+    by_cases j : y ∈ B
+    · simp [opposite,color,m,j,sub j]
+    simp [opposite,color,m,j]
   rwa [eq]
 
 variable [Fintype V]

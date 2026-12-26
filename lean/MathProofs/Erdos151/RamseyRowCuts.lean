@@ -62,7 +62,8 @@ theorem RootCoverage.covers (p : RootCoverage V) : Covers V catalogue := by
     (by decide) (by rw [Nat.add_sub_cancel]; exact score) line
   omega
 
-theorem RootCoverage.noSix (p : RootCoverage V) : NoSix V := catalogue_noSix p.covers
+theorem RootCoverage.noSix (p : RootCoverage V) : NoSix V :=
+  catalogue_noSix (RootCoverage.covers p)
 
 end Erdos151.ActiveCuts.RowMasks
 
@@ -71,6 +72,6 @@ namespace Erdos151
 theorem bound_from_rooted_rows {V : Type*} [Fintype V] (G : SimpleGraph V) (hk : G.CliqueFree 4)
     (n : 63 ≤ Fintype.card V) (h : H13 V) (p : ActiveCuts.RowMasks.RootCoverage V) :
     ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T :=
-  bound_from_six_rows G hk n h p.noSix
+  bound_from_six_rows G hk n h (ActiveCuts.RowMasks.RootCoverage.noSix p)
 
 end Erdos151

@@ -4,9 +4,7 @@ import MathProofs.Erdos151.RamseyCutCatalogue
 /-! Assemble a family of numberings by selecting one root below a
 supporting line. Only the branches below the line require certificates.
 A branch may start from any member of the smaller family. -/
-noncomputable section
 open Finset
-open scoped Classical
 namespace Erdos151.ActiveCuts.RowMasks.CutSearch
 
 abbrev Family := List (List ℕ)
@@ -26,6 +24,9 @@ theorem checkCuts_mem {k n e a b : ℕ} {lower : ℕ → ℕ} {cuts : List (ℕ 
       2*c + 2*(d*d) < a*d+b → (d,c) ∈ cuts := by
   simp only [checkCuts,List.all_eq_true,List.mem_range,decide_eq_true_eq] at ok
   exact ok d (by omega) c (by omega)
+
+noncomputable section
+open scoped Classical
 
 def Known (V : Type*) (k n e : ℕ) (gs : Family) : Prop :=
   ∀ {G : SimpleGraph V} {S : Finset V}, Thin G S k → S.card = n → mass G S = 2*e →
@@ -99,4 +100,5 @@ theorem known8 : Known V 3 8 10 [tight8] :=
 theorem known11 : Known V 4 11 15 [tight11] :=
   fun h n m => ⟨tight11,List.mem_singleton.mpr rfl,layout11 h n m⟩
 
+end
 end Erdos151.ActiveCuts.RowMasks.CutSearch

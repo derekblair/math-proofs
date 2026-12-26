@@ -73,7 +73,7 @@ theorem FocusedCoverage.root (p : FocusedCoverage V) : RootCoverage V := by
   intro A T e h window m v i b small eq lb lt
   by_cases last : e = 52
   · have n : T.card = 21 := by unfold SixWindow at window; omega
-    exact p.last h n (by omega)
+    exact FocusedCoverage.last p h n (by omega)
   have entry := ordinary_of_bounds window _ (edge_bounds 5 (by decide) small).1 b
     (by rw [if_neg last]; exact lt) lb
   exact p h window m v i b small eq (.inl entry)
@@ -89,6 +89,6 @@ theorem bound_from_focused_rows {V : Type*} [Fintype V] (G : SimpleGraph V)
     (hk : G.CliqueFree 4) (n : 63 ≤ Fintype.card V) (h : H13 V)
     (p : ActiveCuts.RowMasks.FocusedCoverage V) :
     ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T :=
-  bound_from_rooted_rows G hk n h p.root
+  bound_from_rooted_rows G hk n h (ActiveCuts.RowMasks.FocusedCoverage.root p)
 
 end Erdos151
