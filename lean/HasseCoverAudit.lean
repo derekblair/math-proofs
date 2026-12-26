@@ -2822,3 +2822,5 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.production_bounds
 #print axioms HasseCounting.Stack.SampleSweep.Segment.production_floor
 #print axioms HasseCounting.Stack.SampleSweep.Segment.production_timeout
+#print axioms HasseCounting.Stack.SampleSweep.seedSlots_exact
+#print axioms HasseCounting.Stack.SampleSweep.initSlots_exact

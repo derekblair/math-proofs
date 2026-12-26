@@ -20,8 +20,12 @@ noncomputable def seededRoot (I : Input) (j t : ℕ) (rest : List ℕ) (out : Li
   let M := 2*(Exec.core I).length+2
   slotState (packedRoot I j t rest out) M (List.ofFn (fun _ : Fin M => 1)) List.nil 0
 
-theorem initSlots_runs (I : Input) (j t : ℕ) (rest : List ℕ) (out : List Bool) :
-    RunsLE initSlots (packedRoot I j t rest out) (seededRoot I j t rest out) (emptyTime I) := by
+/-- Two copies of the core length, two pushes and the slot seeding loop. -/
+def initTicks (h : ℕ) := 2*(3*h+3)+2+((2*h+2)*3+(2*h+2)+2)
+
+theorem initSlots_exact (I : Input) (j t : ℕ) (rest : List ℕ) (out : List Bool) :
+    Runs initSlots (packedRoot I j t rest out) (seededRoot I j t rest out)
+      (initTicks (Exec.core I).length) := by
   let v := packedRoot I j t rest out
   let h := (Exec.core I).length
   let M := 2*h+2
@@ -55,19 +59,23 @@ theorem initSlots_runs (I : Input) (j t : ℕ) (rest : List ℕ) (out : List Boo
     by_cases e9 : x = work 9
     · subst x; rfl
     simp [q,u,slotState,e,e4,e5,e6,e7,e8,e9]
-  have a4 := seedSlots_runs v M List.nil
+  have a4 := seedSlots_exact v M List.nil
   rw [← eq] at a4
-  refine ((a1.le le_rfl).seq ((a2.le le_rfl).seq
-    ((put_runs (work 10) true q).le le_rfl |>.seq
-      (((put_runs (work 10) true _).le le_rfl).seq a4)))).mono ?_
+  refine (a1.seq (a2.seq ((put_runs (work 10) true q).seq
+    ((put_runs (work 10) true _).seq a4)))).congr rfl ?_
+  unfold initTicks M h
+  omega
+
+theorem initSlots_runs (I : Input) (j t : ℕ) (rest : List ℕ) (out : List Bool) :
+    RunsLE initSlots (packedRoot I j t rest out) (seededRoot I j t rest out) (emptyTime I) := by
+  refine (initSlots_exact I j t rest out).le ?_
   have hh := Finset.card_le_univ (Exec.core I).toFinset
   rw [List.toFinset_card_of_nodup (core_nodup I),vertex_card] at hh
-  have hn : h ≤ I.n := hh
   have hw : Points.interpWidth I.n ≤ width I := Reader.width_output _ _
   unfold Points.interpWidth at hw
   refine le_trans ?_ (emptyTime_square I)
   have hc : width I ≤ (width I)^2 := Nat.le_self_pow (by decide) _
-  unfold M
+  unfold initTicks
   nlinarith [Nat.le_self_pow (by decide : 2 ≠ 0) I.n]
 
 structure SeededSolver where

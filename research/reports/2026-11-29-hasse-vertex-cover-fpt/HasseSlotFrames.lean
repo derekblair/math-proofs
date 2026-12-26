@@ -15,26 +15,36 @@ def slotState (s : Store Reg) (M : ℕ) (xs : List ℕ) (hist : List Bool) (i : 
 def seedSlots : Flow Reg :=
   times (work 10) (work 8) (.seq (put (work 4) false) (put (work 4) true))
 
-theorem seedSlots_runs (s : Store Reg) (M : ℕ) (hist : List Bool) :
-    RunsLE seedSlots (slotState s M List.nil hist 0)
+/-- Two pushes per slot, one loop test per pass, the counter return
+and both terminating tests. -/
+theorem seedSlots_exact (s : Store Reg) (M : ℕ) (hist : List Bool) :
+    Runs seedSlots (slotState s M List.nil hist 0)
       (slotState s M (List.ofFn (fun _ : Fin M => 1)) hist 0) (M*3+M+2) := by
   let S := fun j => slotState s M (List.replicate j 1) hist 0
-  have b := times_runsLE (I := work 10) (I' := work 8)
+  have b := times_runs (I := work 10) (I' := work 8)
     (p := .seq (put (work 4) false) (put (work 4) true)) (by decide)
     (by simp [Flow.Avoids,put,Code.avoids])
-    (by simp [Flow.Avoids,put,Code.avoids]) M S 2 (by
+    (by simp [Flow.Avoids,put,Code.avoids]) M S (fun _ => 2) (by
       intro j _
-      refine ((put_runs _ _ (S j)).seq (put_runs _ _ _)).le le_rfl |>.congr rfl ?_ le_rfl
+      refine ((put_runs (work 4) false (S j)).seq (put_runs (work 4) true _)).congr ?_ rfl
       funext x
       by_cases h : x = work 4
       · subst x; simp [S,slotState,List.replicate_succ,unary_succ]
       simp [S,slotState,Function.update_apply,h])
   have eq : List.ofFn (fun _ : Fin M => (1 : ℕ)) = List.replicate M 1 := by
     apply List.ext_getElem <;> simp
-  rw [eq]
-  refine b.congr ?_ ?_ le_rfl <;> funext x <;>
+  have clean (j : ℕ) : (S j)[work 10 ↦ unary M][work 8 ↦ []] = S j := by
+    funext x
     by_cases h : x = work 10 <;> by_cases h' : x = work 8 <;>
       simp [S,slotState,Function.update_apply,h,h']
+  rw [clean 0, clean M, Finset.sum_const, Finset.card_range, smul_eq_mul] at b
+  rw [eq]
+  exact b.congr rfl (by omega)
+
+theorem seedSlots_runs (s : Store Reg) (M : ℕ) (hist : List Bool) :
+    RunsLE seedSlots (slotState s M List.nil hist 0)
+      (slotState s M (List.ofFn (fun _ : Fin M => 1)) hist 0) (M*3+M+2) :=
+  (seedSlots_exact s M hist).le le_rfl
 
 def saveSlots : Flow Reg :=
   .seq (copyWord (work 4) (work 5) (work 6) (work 8))

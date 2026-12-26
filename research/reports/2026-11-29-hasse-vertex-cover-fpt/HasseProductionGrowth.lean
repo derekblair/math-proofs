@@ -17,7 +17,8 @@ def productionError (k : ℕ) :=
   Points.gridFactor k + cleanupFactor k + prepFactor k + sweepFactorBound k
 
 theorem productionError_prim : Nat.Primrec productionError := by
-  refine plus (plus (plus Points.gridFactor_primitive cleanup_prim) prepFactor_prim) ?_
+  refine plus (g := sweepFactorBound)
+    (plus (plus Points.gridFactor_primitive cleanup_prim) prepFactor_prim) ?_
   have cube : Nat.Primrec (fun k => Reader.scale (2*k)^3) :=
     power (Reader.scale_primitive.comp
       (HasseCounting.times (Nat.Primrec.const 2) Nat.Primrec.id)) (Nat.Primrec.const 3)
@@ -72,7 +73,8 @@ theorem sweepTicks_bounds (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
   have err : sweepError (Reader.scale h ^ 3) (Reader.countFactor k) ≤ sweepFactorBound k := by
     unfold sweepFactorBound sweepError
     gcongr
-  have W : Reader.pairWidth h I.n = 8 * Reader.scale h ^ 3 * (I.n+1)^3 := by
+  have W : Reader.pairWidth (Exec.core I).length I.n =
+      8 * Reader.scale (Exec.core I).length ^ 3 * (I.n+1)^3 := by
     rw [Reader.pairWidth, mul_pow, ← mul_assoc]
   simp only [leadingTicks, sweepTicks, Reader.tableNodes_eq]
   rw [W]
@@ -130,6 +132,6 @@ theorem production_timeout (I : Input) (d : Cut) (valid : Valid I d)
     Replay.flowTrial recordFlow (callCells I d) fuel = none := by
   have floor := production_floor I d valid pos lt
   rw [Replay.flowTrial_cutoff (observeRecords_spec I d valid).2.1 (callCells_eq I d),
-    if_neg (by omega)]
+    if_neg (show ¬ recordDuration I d ≤ fuel by omega)]
 
 end HasseCounting.Stack.SampleSweep.Segment
