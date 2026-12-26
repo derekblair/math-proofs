@@ -1,0 +1,4 @@
+H7 raw 406276802
+H8 raw 406152824 profiles 135
+size-only {'1+1+1+12': 589517, '1+1+13': 2007530, '1+14': 13575593, '15': 70034146, '2+13': 4015060} closed 90221846 remaining 315930978 full profiles 0 partial profiles 69
+leaf-refined {'1+1+1+12': 641805, '1+1+13': 3188426, '1+14': 14258585, '15': 71846402, '2+13': 6376852} closed 96312070 remaining 309840754 full profiles 3 partial profiles 72

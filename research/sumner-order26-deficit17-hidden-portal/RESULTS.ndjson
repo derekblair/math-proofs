@@ -1,0 +1,33 @@
+{"index": 0, "miss": 41525989, "pass": 6292063, "pass4": 6292063, "pass_z13": 1532544, "pass_z14": 4759519, "target": 47818052, "target13": 7983832, "target14": 39834220}
+{"index": 1, "miss": 34100607, "pass": 4607963, "pass4": 4607963, "pass_z13": 898336, "pass_z14": 3709627, "target": 38708570, "target13": 4560222, "target14": 34148348}
+{"index": 2, "miss": 28277735, "pass": 5454159, "pass4": 5454159, "pass_z13": 1594900, "pass_z14": 3859259, "target": 33731894, "target13": 7344118, "target14": 26387776}
+{"index": 3, "miss": 11167464, "pass": 2818672, "pass4": 2818672, "pass_z13": 949250, "pass_z14": 1869422, "target": 13986136, "target13": 3744048, "target14": 10242088}
+{"index": 4, "miss": 13413668, "pass": 2289560, "pass4": 2289560, "pass_z14": 2289560, "target": 15703228, "target14": 15703228}
+{"index": 5, "miss": 5920041, "pass": 1424077, "pass4": 1424077, "pass_z13": 1424077, "target": 7344118, "target13": 7344118}
+{"index": 6, "miss": 4674238, "pass": 2669880, "pass4": 2669880, "pass_z13": 2669880, "target": 7344118, "target13": 7344118}
+{"index": 8, "miss": 6554396, "pass": 1429436, "pass4": 1429436, "pass_z13": 1429436, "target": 7983832, "target13": 7983832}
+{"index": 9, "miss": 5282126, "pass": 2701706, "pass4": 2701706, "pass_z13": 2701706, "target": 7983832, "target13": 7983832}
+{"index": 11, "miss": 2893522, "pass": 850526, "pass4": 850526, "pass_z13": 850526, "target": 3744048, "target13": 3744048}
+{"index": 12, "miss": 2253357, "pass": 1490691, "pass4": 1490691, "pass_z13": 1490691, "target": 3744048, "target13": 3744048}
+{"index": 14, "miss": 2982024, "pass": 1578198, "pass4": 1578198, "pass_z13": 1578198, "target": 4560222, "target13": 4560222}
+{"index": 15, "miss": 2575748, "pass": 858487, "pass4": 858487, "pass_z13": 321331, "pass_z14": 537156, "target": 3434235, "target13": 1083769, "target14": 2350466}
+{"already": 391984, "index": 16, "miss": 854016, "pass": 0, "target": 854016, "target13": 854016}
+{"index": 17, "miss": 3547702, "pass": 1012520, "pass4": 1012520, "pass_z13": 1012520, "target": 4560222, "target13": 4560222}
+{"already": 1028288, "index": 19, "miss": 2492000, "pass": 0, "target": 2492000, "target14": 2492000}
+{"index": 28, "miss": 787493, "pass": 296276, "pass4": 296276, "pass_z13": 296276, "target": 1083769, "target13": 1083769}
+{"index": 29, "miss": 606965, "pass": 476804, "pass4": 476804, "pass_z13": 476804, "target": 1083769, "target13": 1083769}
+{"index": 41, "miss": 0, "pass": 0, "target": 0}
+{"already": 391984, "index": 43, "miss": 563008, "pass": 291008, "pass4": 291008, "pass_z13": 291008, "target": 854016, "target13": 854016}
+{"already": 391984, "index": 50, "miss": 854016, "pass": 0, "target": 854016, "target13": 854016}
+{"index": 60, "miss": 336943, "pass": 154799, "pass4": 154799, "pass_z13": 62613, "pass_z14": 92186, "target": 491742, "target13": 177420, "target14": 314322}
+{"index": 64, "miss": 117073, "pass": 60347, "pass4": 60347, "pass_z13": 60347, "target": 177420, "target13": 177420}
+{"index": 65, "miss": 89464, "pass": 87956, "pass4": 87956, "pass_z13": 87956, "target": 177420, "target13": 177420}
+{"index": 91, "miss": 22962, "pass": 16290, "pass4": 16290, "pass_z13": 7011, "pass_z14": 9279, "target": 39252, "target13": 15832, "target14": 23420}
+{"index": 92, "miss": 8762, "pass": 7070, "pass4": 7070, "pass_z13": 7070, "target": 15832, "target13": 15832}
+{"index": 93, "miss": 6655, "pass": 9177, "pass4": 9177, "pass_z13": 9177, "target": 15832, "target13": 15832}
+{"index": 113, "miss": 649, "pass": 939, "pass4": 939, "pass_z13": 429, "pass_z14": 510, "target": 1588, "target13": 704, "target14": 884}
+{"index": 115, "miss": 261, "pass": 443, "pass4": 443, "pass_z13": 443, "target": 704, "target13": 704}
+{"index": 116, "miss": 201, "pass": 503, "pass4": 503, "pass_z13": 503, "target": 704, "target13": 704}
+{"index": 131, "miss": 0, "pass": 27, "pass4": 27, "pass_z13": 13, "pass_z14": 14, "target": 27, "target13": 13, "target14": 14}
+{"index": 132, "miss": 0, "pass": 13, "pass4": 13, "pass_z13": 13, "target": 13, "target13": 13}
+{"index": 133, "miss": 0, "pass": 13, "pass4": 13, "pass_z13": 13, "target": 13, "target13": 13}

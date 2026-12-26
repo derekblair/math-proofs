@@ -1,0 +1,4 @@
+FLEXIBLE NEGATIVE 33 {'target': 64492009, 'pass': 5788140, 'miss': 58703869}
+INDEPENDENT DIRECT DEADLINE AND MAXIMAL OVERLAP TRACKER CacheInfo(hits=1817, misses=435, maxsize=None, currsize=435)
+OVERALL OPEN 137847220
+FLEXIBLE FORWARD {'target': 49151873, 'miss': 49151873, 'pass': 0} CacheInfo(hits=46, misses=7, maxsize=None, currsize=7)
