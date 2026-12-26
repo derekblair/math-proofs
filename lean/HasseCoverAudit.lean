@@ -187,6 +187,8 @@ import HasseSegmentSearch
 import HasseSegmentValues
 import HasseSegmentSeek
 import HasseSearchCutoff
+import HasseAutomaticReplay
+import HasseReplayTimes
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -282,7 +284,8 @@ open Lean
     `HasseSegmentComplete,
     `HasseSegmentUnique,
     `HasseSegmentSearch,
-    `HasseSegmentValues, `HasseSegmentSeek, `HasseSearchCutoff]
+    `HasseSegmentValues, `HasseSegmentSeek, `HasseSearchCutoff,
+    `HasseAutomaticReplay, `HasseReplayTimes]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2664,3 +2667,22 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.discover_cutoff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.search_cutoff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.search_complete
+#print axioms HasseCounting.Stack.SampleSweep.Segment.FirstBudget.bound
+#print axioms HasseCounting.Stack.SampleSweep.Segment.reaches_of_cutoff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.doubling
+#print axioms HasseCounting.Stack.SampleSweep.Segment.doubling_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.literal
+#print axioms HasseCounting.Stack.SampleSweep.Segment.literal_cutoff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.paired_reaches
+#print axioms HasseCounting.Stack.SampleSweep.Segment.adaptive_reaches
+#print axioms HasseCounting.Stack.SampleSweep.Segment.pairedLiteral
+#print axioms HasseCounting.Stack.SampleSweep.Segment.adaptiveLiteral
+#print axioms HasseCounting.Stack.SampleSweep.Segment.search_reaches
+#print axioms HasseCounting.Stack.SampleSweep.Segment.automatic
+#print axioms HasseCounting.Stack.SampleSweep.Segment.automatic_proper
+#print axioms HasseCounting.Stack.SampleSweep.Segment.automatic_shortcut
+#print axioms HasseCounting.Stack.SampleSweep.Segment.pairedLiteral_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.adaptiveLiteral_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.automatic_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.literal_times
+#print axioms HasseCounting.Stack.SampleSweep.Segment.literal_delay
