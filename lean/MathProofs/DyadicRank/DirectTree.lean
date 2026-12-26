@@ -69,6 +69,7 @@ theorem openTape_spec (hb : q ≤ 2^B) (hlift : searchLimit (side n+18) ≤ 2^B)
     obtain ⟨ey,cy⟩ := openSlice_spec hb hlift w α t.2.2.2.2 hy gy sy
     constructor
     · simp only [openTape,snapshot,guide,factors,capture,el,eu,ex,ey]
+      rfl
     · simp only [openTape,snapshot,guide]
       refine (Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add cl cu) cx) cy)
         (2*traffic w)).trans_eq ?_

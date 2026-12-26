@@ -98,6 +98,7 @@ theorem openTree_spec (hb : q ≤ 2^b) (w α : ℕ) (v : Image n)
       (chosenRun 0 v.mem (v.mem.read p).2 (right vs)).1 (chosen_rank t.2.2.2.2 hy))
     constructor
     · simp only [openTree,snapshot,factors,capture,el,eu,ex,ey]
+      rfl
     · simp only [openTree,snapshot]
       refine (Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add cl cu) ax) ay)
         (2*traffic w)).trans_eq ?_

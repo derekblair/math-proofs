@@ -104,7 +104,16 @@ theorem openSlice_spec (hb : q ≤ 2^B) (hl : searchLimit (side n+18) ≤ 2^B)
       (locate L start (retainCounts h p xs a))).1 = reopen (ZMod q) h p xs a
     simp only [openSlice,projectSlice_eq]
     rw [hv]
-    simp only [locate,retainCounts,he,reopen,hm,hd,render,wordProbe_spec,indicator]
+    dsimp only [locate,retainCounts,reopen,render]
+    apply List.map_congr_left
+    intro j _
+    apply Prod.ext
+    · funext x
+      by_cases hx : x ∈ xs.toFinset
+      · simp only [dite_eq_left hx,he,hm,hd]
+      · simp only [dite_eq_right hx]
+    · funext y
+      simp only [wordProbe_spec,indicator]
   · simp only [openSlice,projectSlice_eq]
     exact sliceFee_le w α L hB xs ys s.card hx (chosen_rank t hr)
 
