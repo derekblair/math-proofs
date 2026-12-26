@@ -197,6 +197,7 @@ import HasseCallCheckpoint
 import HasseResumeHalt
 import HasseLagrangeFormula
 import HasseLagrangeSigns
+import HasseReconstructionTime
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -294,7 +295,7 @@ open Lean
     `HasseSegmentSearch,
     `HasseSegmentValues, `HasseSegmentSeek, `HasseSearchCutoff,
     `HasseAutomaticReplay, `HasseReplayTimes, `HasseFlowReplay, `HasseCallClock, `HasseFlowCheckpoint, `HasseCallCheckpoint,
-    `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns]
+    `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns, `HasseReconstructionTime]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2747,3 +2748,11 @@ open Lean
 #print axioms HasseCounting.Stack.Lagrange.denominator_sign
 #print axioms HasseCounting.Stack.Lagrange.positiveTicks
 #print axioms HasseCounting.Stack.Lagrange.positiveTicks_exact
+#print axioms HasseCounting.Stack.Points.EvalStage.recovery
+#print axioms HasseCounting.Stack.Points.pointsOf_split
+#print axioms HasseCounting.Stack.Reader.tableNodes_eq
+#print axioms HasseCounting.Stack.Points.EvalStage.reconstruction
+#print axioms HasseCounting.Stack.Reader.tableNodes
+#print axioms HasseCounting.Stack.SampleSweep.reconstructionTicks
+#print axioms HasseCounting.Stack.SampleSweep.reconstruction_eq
+#print axioms HasseCounting.Stack.SampleSweep.reconstruction_bounds

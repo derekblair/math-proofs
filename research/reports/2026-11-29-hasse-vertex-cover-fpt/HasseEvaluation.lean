@@ -252,27 +252,35 @@ theorem EvalStage.staged_scratch (e : EvalStage K r ρ l Wd Out) (I : Input) (j 
     (fun e' => e.wd_ne_scratch hA e')]
   exact hb A hA
 
-/-- The flows of an evaluation stage and of the Lagrange stage, in sequence, run from the
-grid store of a round to the word of the interpolation value, within the sum of the costs. -/
-theorem pointsOf_clock (e : EvalStage K r ρ l Wd Out) (I : Input) (j : ℕ)
-    (hj : j < Loop.rounds I) (hv : Loop.valid I j = true) (b : Store K)
-    (hb : ∀ A ∈ e.scratch, b A = []) (hOut : b Out = []) :
-    ∃ u, 4 * (e.count I)^2 * (e.pwidth I)^2 ≤ u ∧
-      u ≤ e.cost I + lagrangeCost (e.count I) (e.pwidth I) (interpWidth I.n) ∧
-    Runs (.seq e.flow (lagrangeFlow l Wd Out))
-      (gridded r ρ I j Wd (interpWidth I.n) b)
-      ((Cons.staged r I j Wd (interpWidth I.n) b)
-        [Out ↦ enc (interpWidth I.n) (Cons.interpNat (order I j))]) u := by
-  have hWp : 1 ≤ e.pwidth I := le_trans (interpWidth_pos I.n) (e.hwidth I)
-  have hw : interpWidth I.n ≤ e.pwidth I := e.hwidth I
-  obtain ⟨A, G, β, g, hA, hdenA, hG1, hβ, hg, hWp'⟩ := e.magnitudes I j
-  -- the unreduced Lagrange sum of the pairs is the interpolation value
-  have hval : lagrange (e.points I) (e.nums I j) (e.den I j)
-      (e.count I) = ((Cons.interpNat (order I j) : ℕ) : ℚ) :=
+/-- Identify the value separately so the sign passes can use the same equation. -/
+theorem EvalStage.recovery (e : EvalStage K r ρ l Wd Out) (I : Input) (j : ℕ) :
+    lagrange (e.points I) (e.nums I j) (e.den I j) (e.count I) =
+      ((Cons.interpNat (order I j) : ℕ) : ℚ) :=
     (lagrange_recover (N := Fintype.card (Vertex I)) (p := roundP I j) (k := e.count I)
       (t := e.points I) (fun i hi i' hi' h => e.hinj I i i' hi hi' h) (e.hval I j)
       (fun i hi => by exact_mod_cast e.hpos I i hi) (e.himage I j)).trans
       (Cons.interpNat_eq (order I j)).symm
+
+noncomputable def EvalStage.reconstruction (e : EvalStage K r ρ l Wd Out) (I : Input) (j : ℕ) :=
+  let k := e.count I
+  lagrangeTicks k (e.pwidth I) (interpWidth I.n)
+    (decide (lagAccN (e.points I) (e.nums I j) (e.den I j) k k < 0))
+    (decide (lagAccD (e.points I) (e.nums I j) (e.den I j) k k < 0))
+
+/-- Retain the store at the boundary and the exact duration after it. -/
+theorem pointsOf_split (e : EvalStage K r ρ l Wd Out) (I : Input) (j : ℕ)
+    (hj : j < Loop.rounds I) (hv : Loop.valid I j = true) (b : Store K)
+    (hb : ∀ A ∈ e.scratch, b A = []) (hOut : b Out = []) :
+    ∃ s, Evaluated r ρ l I j Wd Out (interpWidth I.n) b (e.points I) (e.nums I j)
+        (e.den I j) (e.count I) (e.pwidth I) s ∧
+      RunsLE e.flow (gridded r ρ I j Wd (interpWidth I.n) b) s (e.cost I) ∧
+      Runs (lagrangeFlow l Wd Out) s
+        ((Cons.staged r I j Wd (interpWidth I.n) b)
+          [Out ↦ enc (interpWidth I.n) (Cons.interpNat (order I j))]) (e.reconstruction I j) := by
+  have hWp : 1 ≤ e.pwidth I := le_trans (interpWidth_pos I.n) (e.hwidth I)
+  have hw : interpWidth I.n ≤ e.pwidth I := e.hwidth I
+  obtain ⟨A, G, β, g, hA, hdenA, hG1, hβ, hg, hWp'⟩ := e.magnitudes I j
+  have hval := e.recovery I j
   have hv0 : 0 ≤ ((Cons.interpNat (order I j) : ℕ) : ℤ) := Nat.cast_nonneg _
   have hvw : ((Cons.interpNat (order I j) : ℕ) : ℤ) < 2 ^ interpWidth I.n :=
     Nat.cast_lt.2 (lt_of_le_of_lt (interpNat_le_count I j hj hv) (interpWidth_count I))
@@ -283,10 +291,7 @@ theorem pointsOf_clock (e : EvalStage K r ρ l Wd Out) (I : Input) (j : ℕ)
     (t := e.points I) (fun i hi i' hi' h => e.hinj I i i' hi hi' h) hv0 hvw
     (fun i hi => (hA i hi).1) hdenA (fun i hi => (hA i hi).2) hG1 hβ hg hWp' hWd' hOut'
     hev.cnt hev.tab hev.den hev.pw hev.lag hev.wd hev.out
-  obtain ⟨u, hu, prefixRun⟩ := h1
-  refine ⟨_, ?_, ?_, (prefixRun.seq h2).congr ?_ rfl⟩
-  · exact (lagrangeTicks_lower _ _ _ _ _).trans (Nat.le_add_left _ _)
-  · exact Nat.add_le_add hu (lagrangeTicks_le _ _ _ _ _ hWp)
+  refine ⟨s, hev, h1, h2.congr ?_ rfl⟩
   funext A
   have hscr := EvalStage.staged_scratch e I j b hb
   -- the end store away from the output and the Lagrange stage's input stacks
@@ -379,6 +384,24 @@ theorem pointsOf_clock (e : EvalStage K r ρ l Wd Out) (I : Input) (j : ℕ)
       fun x hx e' => hrho ⟨x, e'⟩
     rw [hend A hnl hout, hev.other A hnl hng hwd hout, htarget A hout,
       gridded_other ρ I j Wd (interpWidth I.n) b (fun x hx => hng x (gridRegs_mem x hx))]
+
+/-- The flows of an evaluation stage and of the Lagrange stage, in sequence, run from the
+grid store of a round to the word of the interpolation value, within the sum of the costs. -/
+theorem pointsOf_clock (e : EvalStage K r ρ l Wd Out) (I : Input) (j : ℕ)
+    (hj : j < Loop.rounds I) (hv : Loop.valid I j = true) (b : Store K)
+    (hb : ∀ A ∈ e.scratch, b A = []) (hOut : b Out = []) :
+    ∃ u, 4 * (e.count I)^2 * (e.pwidth I)^2 ≤ u ∧
+      u ≤ e.cost I + lagrangeCost (e.count I) (e.pwidth I) (interpWidth I.n) ∧
+    Runs (.seq e.flow (lagrangeFlow l Wd Out))
+      (gridded r ρ I j Wd (interpWidth I.n) b)
+      ((Cons.staged r I j Wd (interpWidth I.n) b)
+        [Out ↦ enc (interpWidth I.n) (Cons.interpNat (order I j))]) u := by
+  obtain ⟨_, _, ⟨u, hu, prefixRun⟩, post⟩ := pointsOf_split e I j hj hv b hb hOut
+  have hWp := (interpWidth_pos I.n).trans (e.hwidth I)
+  simp only [EvalStage.reconstruction] at post
+  refine ⟨_, ?_, ?_, prefixRun.seq post⟩
+  · exact (lagrangeTicks_lower _ _ _ _ _).trans (Nat.le_add_left _ _)
+  · exact Nat.add_le_add hu (lagrangeTicks_le _ _ _ _ _ hWp)
 
 theorem pointsOf_runs (e : EvalStage K r ρ l Wd Out) (I : Input) (j : ℕ)
     (hj : j < Loop.rounds I) (hv : Loop.valid I j = true) (b : Store K)
