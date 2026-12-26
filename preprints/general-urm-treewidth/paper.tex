@@ -34,7 +34,10 @@ count these transfers through both index maps and charge gates for
 detecting requirements outside the graph. Starting with the fields
 of each raw row, a further circuit constructs the canonical key.
 The gate count covers this construction, comparisons during
-collection and the final lookup.
+collection and the final lookup. Given a fixed array of records for
+all vertex pairs and binary instruction operands, the latest draft
+also counts gates for ordering the introduced edges, packing the
+inputs and building every edge and register selector.
 The formalization is partial and the drafts are
 \textbf{unverified}. Compilation, axiom
 checks and kernel replay are pending. The full bit-time bound
@@ -692,8 +695,12 @@ This restores contracted edges and leaves old rejects out. To see
 why the result is greedy, open the compression trace with the other
 block as exterior. Each old reject already has a spanning path in
 $F$ at its score. Replace each step of that path by the spanning
-path after opening the trace. The decisions on the exterior are
-unchanged. At a join open the right trace against the left summary,
+path after opening the trace. For a tagged exterior name $j$,
+reopening takes the disjunction of $D(j)$ with the assertion that
+$j$ was active before compression and inactive afterwards. Both
+supports include the whole exterior. The second disjunct is
+therefore false, so erasing the tag copies exactly $D(j)$.
+At a join open the right trace against the left summary,
 then the left trace against all right inputs. Disjointness of the
 original edge sets permits erasing the temporary tags. In detail,
 the forgetting map sends both a child name and a tagged exterior
@@ -2194,11 +2201,82 @@ $P_{\rm can}\le (D+1)Y_b2^{2A}$. Hence
 \end{aligned}
 \]
 This counts gates with fixed wiring, constants and fan-out free.
-The per-node comparison uses the existing assembler for the
-operation order and the recurrence for raw fields. It does not
-charge for producing those inputs, generating the fixed lists
-or preparing the sorted edge layout. Control, working storage,
-head movement and wiring on a bit machine also remain to be priced.
+The per-node comparison uses the assembler for the operation
+order and the recurrence for raw fields.
+
+\paragraph{From vertex pairs to program and input bits (unverified Lean draft).}
+Use $v_* = 1+\lfloor\log_2\max(1,|V|)\rfloor$ bits for the index
+of a vertex in increasing order, and $w_*=2v_*$ bits for a pair.
+The fixed input order lists all $P$ unordered pairs of vertices
+in lexicographic order of their sorted endpoints, including loops.
+Thus $P\le Z=|V|^2$. Each record carries its pair code, a socket
+of $2+s$ bits and the two additional mask bits for indexing.
+The circuit also receives the endpoint words at each of the $f$
+edge introductions, in either orientation. Its shape specifies
+$m$ distinct introduced pairs and $g$ absent pairs.
+
+Normalize each introduction by comparing its two words and
+switching between the two concatenations. The common bias cancels
+in the carry comparison. This takes $6v_*+3w_*=12v_*$ gates.
+For each fixed pair, test equality with all normalized words and
+OR the results starting at false. An equality uses an XOR and an
+OR per bit and a final complement. The following OR brings the
+cost to $2w_*+2$ per trial. Induction on the tree identifies the
+disjunction with membership in the introduced set, even for a
+list with repetitions.
+
+Process the fixed records from right to left. At a hit, shift
+the first $m-1$ stored records one place and put the present one
+first. At a miss, keep the array. Implement these alternatives
+by a switch at every bit of every position, with an empty array
+when $m=0$. For each suffix the first $m$ hits, or all hits if
+fewer, occupy the initial positions in their original order.
+Indeed, inserting at the front moves position $i$ to $i+1$ if
+that position fits. With the complemented hit bit do the same for
+the required bits in a separate array of length $g$. Filtering the
+common order gives precisely the sorted orders of the two sets.
+The resulting tags, socket array, two masks and guard prefix
+therefore have their prescribed positions. Excluding normalization,
+the layout costs
+\[
+ \Lambda(P,f,g)=P\bigl(f(2w_*+2)+1+3(m(w_*+2+s+2)+g)\bigr).
+\]
+
+Use the resulting tags for every program operand. Supply a
+literal, two enable bits, a pair address and a register address
+per operand, together with the two opcode bits per instruction.
+Set $\eta=1+\lfloor\log_2(3D)\rfloor+A$. Since $r\le 3D2^A$,
+every backwards register index fits in $\eta$ bits. For every
+candidate position compare the address with the tag or the
+binary position number, then AND with the corresponding enable.
+An unused address thus needs no reserved code. The resulting
+selectors coincide with the serializer's, by injectivity of both
+encodings. Induct from the output pin back through the records to
+obtain the same tape, including all disabled fields. This costs
+\[
+ \Sigma(r)=(2r+1)m(2w_*+2)+r^2(2\eta+2).
+\]
+
+For the walk through all $m$ positions use $\ell=m$ in $\Phi_a$.
+The measured sum, including one copy of the tape and one initial
+solve, satisfies
+\[
+\begin{aligned}
+ &12v_*f+\Lambda(P,f,g)+\Sigma(r)+P_{\rm can}+2g+P_{\rm key}
+     +\Phi_a(r)+X_m(r)\\
+ &\quad\le 12v_*D+\Lambda(Z,D,Z)+2Z\\
+ &\qquad+\bigl(\Sigma(3D)+(D+1)(Y_b+L_b)
+                  +\Phi_a(3D)+X_m(3D)\bigr)2^{2A}.
+\end{aligned}
+\]
+Here $f\le D$ and $\Sigma$ obeys the same quadratic scaling as
+the two walk costs. The guard tests the initial requirements.
+On a live answer the two masks on introduced edges specify the
+subfamily for ranking or unranking. The bound counts the indicated
+gates and transfers starting from encoded inputs. Generating the
+constant lists, local branches, raw row fields and binary operands,
+and implementing control, storage and wiring on a sequential bit
+machine still need time bounds in Lean.
 
 \paragraph{Bit implementation on a supplied decomposition (written only).}
 Let $N$ be the binary input length including the explicit graph,
@@ -2478,6 +2556,17 @@ agreed in every dimension. Across 1,061 batches the two insertion
 procedures agreed on every collision, operand and stored reference.
 The replay shares the earlier Python writer and elementary gates.
 
+A separate layout replay checked all 90 introduction lists of
+length at most three on zero through two vertices. Across
+22,282,497 assignments of the dense input bits, including two
+weight bits per pair, the two orders, guard, sockets and additional
+masks agreed with direct sorting. On the thirteen assembly fixtures,
+all 1,052 layouts agreed. Using a register width sufficient for
+each actual program, the bit selectors reproduced all 2,535,957
+tape bits, including the output pin of a zero-instruction program.
+The writers share the schedule, transition generator and literal
+fields. These checks provide no evidence of Lean elaboration.
+
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
 given per-matching cancellation. Exact conditioned counts give an
@@ -2495,8 +2584,8 @@ are disjoint and their union is the total loss. The link to actual
 numbered positions and the resulting histogram and indexing statements
 are unverified drafts, as are the schedule-wide incidence maps and
 the fixed circuits, register programs, direct assembly, serialization,
-canonicalization, key comparisons and binary evaluation and indexing
-bounds.
+canonicalization, key comparisons, input layout, selector generation
+and binary evaluation and indexing bounds.
 A uniform bit-time proof, construction of a nice
 decomposition from a general decomposition and generation of random
 bits remain open in Lean.
