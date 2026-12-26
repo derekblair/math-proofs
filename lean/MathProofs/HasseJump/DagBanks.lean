@@ -1,4 +1,5 @@
 import MathProofs.HasseJump.CliqueShape
+import Mathlib.Data.List.Dedup
 
 /-! # Routing two child palettes through a spare palette
 
@@ -26,22 +27,46 @@ private theorem stage_idem (f : Bank A → A) (a : Bank A) :
   rcases a with ⟨b,i⟩
   cases b <;> rfl
 
-variable [DecidableEq A]
+variable [DecidableEq V] [DecidableEq A]
 
-def route (ks : List (Bank A)) (f : Bank A → A) (s : Bool) (w : Term V (Bank A)) :=
-  paints (place s) ks (paints (stage f) ks w)
+def used (xs : List V) (w : Term V A) :=
+  ((xs.filter fun x => decide (x ∈ w.verts)).map w.color).dedup
 
-theorem route_nodes (ks : List (Bank A)) (f : Bank A → A) (s : Bool) (w : Term V (Bank A)) :
-    (route ks f s w).nodes ≤ w.nodes + 2 * ks.length := by
-  apply (nodes_paints (place s) ks (paints (stage f) ks w)).trans
-  have := nodes_paints (stage f) ks w
+theorem mem_used {xs : List V} (all : ∀ x, x ∈ xs) {w : Term V A} {x : V}
+    (hx : x ∈ w.verts) : w.color x ∈ used xs w :=
+  List.mem_dedup.mpr (List.mem_map.mpr
+    ⟨x,List.mem_filter.mpr ⟨all x,decide_eq_true hx⟩,rfl⟩)
+
+theorem used_length [Fintype A] (xs : List V) (w : Term V A) :
+    (used xs w).length ≤ min xs.length (Fintype.card A) := by
+  unfold used
+  apply le_min
+  · apply (List.dedup_sublist _).length_le.trans
+    rw [List.length_map]
+    exact List.length_filter_le _ _
+  · rw [← List.toFinset_card_of_nodup (List.nodup_dedup _)]
+    exact Finset.card_le_univ _
+
+def pass (xs : List V) (f : A → A) (w : Term V A) :=
+  paints f (used xs w) w
+
+theorem pass_nodes [Fintype A] (xs : List V) (f : A → A) (w : Term V A) :
+    (pass xs f w).nodes ≤ w.nodes + min xs.length (Fintype.card A) :=
+  (nodes_paints f (used xs w) w).trans (Nat.add_le_add_left (used_length xs w) _)
+
+def route (xs : List V) (f : Bank A → A) (s : Bool) (w : Term V (Bank A)) :=
+  pass xs (place s) (pass xs (stage f) w)
+
+theorem route_nodes [Fintype A] (xs : List V) (f : Bank A → A) (s : Bool)
+    (w : Term V (Bank A)) :
+    (route xs f s w).nodes ≤ w.nodes + 2 * min xs.length (Fintype.card (Bank A)) := by
+  apply (pass_nodes xs (place s) (pass xs (stage f) w)).trans
+  have := pass_nodes xs (stage f) w
   omega
 
-theorem route_cuts (ks : List (Bank A)) (f : Bank A → A) (s : Bool) (w : Term V (Bank A)) :
-    cuts (route ks f s w) = cuts w := by
-  rw [route,cuts_paints,cuts_paints]
-
-variable [DecidableEq V]
+theorem route_cuts (xs : List V) (f : Bank A → A) (s : Bool) (w : Term V (Bank A)) :
+    cuts (route xs f s w) = cuts w := by
+  simp only [route,pass,cuts_paints]
 
 /-- The first vertex of the old colour supplies its new name. No
 representative is needed for an unused colour. -/
@@ -64,27 +89,38 @@ theorem lookup_eq {xs : List V} (all : ∀ x, x ∈ xs) {w : Term V (Bank A)} {n
     have hy := of_decide_eq_true (List.find?_some e)
     exact same y hy.1 x hx hy.2
 
-theorem route_spec {ks : List (Bank A)} (all : ∀ a, a ∈ ks)
-    (f : Bank A → A) (s : Bool) {w : Term V (Bank A)} (ok : w.Valid) :
-    Repaint w (route ks f s w) (fun a => place s (stage f a)) := by
-  have a := paints_spec _ (stage_idem f) ks all w ok
-  have b := paints_spec (place s) (fun _ => rfl) ks all _ a.valid
-  exact ⟨b.valid,b.support.trans a.support,
-    fun x => (b.colors x).trans (congrArg (place s) (a.colors x)),
-    fun x y => (b.arcs x y).trans (a.arcs x y)⟩
+structure Moved (w u : Term V A) (f : A → A) : Prop where
+  valid : u.Valid
+  support : u.verts = w.verts
+  colors : ∀ x ∈ w.verts, u.color x = f (w.color x)
+  arcs : ∀ x y, u.edge true x y ↔ w.edge true x y
 
-theorem route_color {xs : List V} (total : ∀ x, x ∈ xs)
-    {ks : List (Bank A)} (all : ∀ a, a ∈ ks) (s : Bool)
+theorem pass_spec {xs : List V} (all : ∀ x, x ∈ xs) (f : A → A)
+    (idem : ∀ i, f (f i) = f i) {w : Term V A} (ok : w.Valid) :
+    Moved w (pass xs f w) f := by
+  have h := paint_scan f idem (used xs w) w ok
+  exact ⟨h.valid,h.support,fun x hx => (h.colors x).trans (if_pos (mem_used all hx)),h.arcs⟩
+
+theorem route_spec {xs : List V} (all : ∀ x, x ∈ xs)
+    (f : Bank A → A) (s : Bool) {w : Term V (Bank A)} (ok : w.Valid) :
+    Moved w (route xs f s w) (fun a => place s (stage f a)) := by
+  have a := pass_spec all _ (stage_idem f) ok
+  have b := pass_spec all (place s) (fun _ => rfl) a.valid
+  refine ⟨b.valid,b.support.trans a.support,?_,fun x y => (b.arcs x y).trans (a.arcs x y)⟩
+  intro x hx
+  exact (b.colors x (by rw [a.support]; exact hx)).trans (congrArg (place s) (a.colors x hx))
+
+theorem route_color {xs : List V} (all : ∀ x, x ∈ xs) (s : Bool)
     {w : Term V (Bank A)} (ok : w.Valid) {name : V → A}
     (same : ∀ x ∈ w.verts, ∀ y ∈ w.verts, w.color x = w.color y → name x = name y)
     {x : V} (hx : x ∈ w.verts) (live : (w.color x).1 ≠ none) :
-    (route ks (lookup xs w name) s w).color x = (some s,name x) := by
-  rw [(route_spec all (lookup xs w name) s ok).colors]
+    (route xs (lookup xs w name) s w).color x = (some s,name x) := by
+  rw [(route_spec all (lookup xs w name) s ok).colors x hx]
   unfold stage
   cases e : (w.color x).1 with
   | none => exact (live e).elim
   | some b =>
     change (some s,lookup xs w name (w.color x)) = _
-    rw [lookup_eq total same hx]
+    rw [lookup_eq all same hx]
 
 end HasseJump.Clique.Dag

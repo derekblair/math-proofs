@@ -51,6 +51,39 @@ def closure(vertices, arcs):
     return reach
 
 
+def masks(x, colors, reach):
+    return ({j for y, j in colors.items() if (x, y) in reach},
+            {j for y, j in colors.items() if (y, x) in reach})
+
+
+def all_cuts(n, arcs, reach, hasse, stats):
+    """Test every subset with the coarsest base classes allowed by the cut."""
+    for bits in product((0, 1), repeat=n):
+        stats["cuts"] += 1
+        outside = [x for x, b in enumerate(bits) if not b]
+        if not outside:
+            continue
+
+        def contacts(x, graph):
+            return tuple(((x, z) in graph, (z, x) in graph) for z in outside)
+
+        base = {x: contacts(x, arcs) for x, b in enumerate(bits) if b}
+        for x, y in combinations(base, 2):
+            if base[x] != base[y]:
+                continue
+            stats["twins"] += 1
+            out_x, in_x = masks(x, base, reach)
+            out_y, in_y = masks(y, base, reach)
+            same = contacts(x, hasse) == contacts(y, hasse)
+            if out_x == out_y and in_x == in_y:
+                assert same and contacts(x, reach) == contacts(y, reach)
+                stats["equal profiles"] += 1
+            if not same:
+                stats["different covers"] += 1
+                stats["successors only"] += in_x == in_y
+                stats["predecessors only"] += out_x == out_y
+
+
 def through_spare(t, old, new, size, stats):
     """Each occupied label must have one destination. Only emit live moves."""
     rename = {}
@@ -97,8 +130,7 @@ def compile_covers(term, k, vertices, arcs, reach, hasse, stats, audit):
     def signatures(colors, bank):
         result = {}
         for x, i in colors.items():
-            out = {j for y, j in colors.items() if (x, y) in reach}
-            inc = {j for y, j in colors.items() if (y, x) in reach}
+            out, inc = masks(x, colors, reach)
             bits = sum(1 << j for j in out) + sum(1 << (k+j) for j in inc)
             result[x] = bank*size + i + k*bits
         return result
@@ -148,7 +180,7 @@ def check(term, n, k, arcs, stats, expected=None):
     p = 3*k*4**k
     labels, edges, emitted = evaluate(out, range(p), True)
     assert base == colors and labels == new and edges == hasse
-    assert emitted <= length*(p+1)**2
+    assert emitted <= length*(min(n, p)+1)**2
     final, live, tab = solve(out, lambda _i, _j: False, audit=False)
     assert final == labels and live == edges
     hist = coefficients(n, tab)
@@ -159,10 +191,11 @@ def check(term, n, k, arcs, stats, expected=None):
     stats["redundant"] += arcs != hasse
     stats["removed arcs"] += len(arcs - hasse)
     stats["emitted"] += emitted
+    return reach, hasse
 
 
 def main():
-    rng, stats = Random(19631), Counter()
+    rng, stats, cuts = Random(19631), Counter(), Counter()
     for n in range(6):
         pairs = list(combinations(range(n), 2))
         for bits in product((0, 1), repeat=len(pairs)):
@@ -170,9 +203,12 @@ def main():
             order = list(range(n))
             rng.shuffle(order)
             t, _ = presentation(order, arcs, rng)
-            check(t, n, max(n, 1), arcs, stats)
+            reach, hasse = check(t, n, max(n, 1), arcs, stats)
+            all_cuts(n, arcs, reach, hasse, cuts)
     assert all(stats[key] for key in ("reentry cuts", "successor needed", "predecessor needed"))
+    assert cuts["cuts"] == 33867 and stats["terms"] == 1100
     print(dict(sorted(stats.items())))
+    print(dict(sorted(cuts.items())))
 
     # A two-colour transitive tournament. At each step join every old
     # vertex to the new one before merging it into their common colour.

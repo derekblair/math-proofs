@@ -48,7 +48,7 @@ structure Repaint (t u : Term V K) (f : K → K) : Prop where
   colors : ∀ x, u.color x = f (t.color x)
   arcs : ∀ x y, u.edge true x y ↔ t.edge true x y
 
-private theorem paint_scan (f : K → K) (idem : ∀ i, f (f i) = f i)
+theorem paint_scan (f : K → K) (idem : ∀ i, f (f i) = f i)
     (ks : List K) (t : Term V K) (ok : t.Valid) :
     Repaint t (paints f ks t) (fun a => if a ∈ ks then f a else a) := by
   induction ks with
