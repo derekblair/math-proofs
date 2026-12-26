@@ -204,6 +204,38 @@ variable [Fintype V] {t : ℕ}
 /-- Only the width bound and listing are supplied alongside the graph. -/
 def terminalSchedule (t : ℕ) := buildWith xs (terminalCut xs G) (t+1) xs.length xs.toFinset ∅
 
+/-- Success certifies the actual recursive splits, even for an underestimate. -/
+def accepts (t : ℕ) :=
+  passes xs G (terminalCut xs G) (t+1) xs.length xs.toFinset ∅
+
+include tot nd in
+theorem accepts_of_width (hw : TreewidthLE G t) : accepts xs G t = true := by
+  obtain ⟨D⟩ := hw
+  obtain ⟨r,h⟩ := complete G t D
+  exact passes_of_good xs tot G (terminalCut xs G) (t+1)
+    (fun D W wd _ => terminalCut_good xs G tot nd h D W wd)
+    xs.length xs.toFinset ∅ (empty_subset _)
+
+include tot nd in
+theorem terminalSchedule_checked (lt : V → V → Prop) [DecidableRel lt] [IsStrictOrder V lt]
+    (passed : accepts xs (Covers lt) t = true) :
+    let s := terminalSchedule xs (Covers lt) t
+    (∃ n ≤ xs.length, s.Fits (5*(t+1)+1) n) ∧
+    ∀ wt, ∃ u ∈ exts lt univ,
+      score (s.eval wt (coversB lt)) = selectionWeight wt (selOf lt (posUnder u)) ∧
+      ∀ v ∈ exts lt univ, selectionWeight wt (selOf lt (posUnder v)) ≤
+        score (s.eval wt (coversB lt)) := by
+  have eq : xs.toFinset = univ := by ext x; simp [tot]
+  unfold terminalSchedule
+  unfold accepts at passed
+  rw [eq] at passed ⊢
+  have size : (univ \ (∅ : Finset V)).card = xs.length := by
+    rw [sdiff_empty,← eq,List.toFinset_card_of_nodup nd]
+  obtain ⟨n,hn,fit,_,_,ok⟩ := buildWith_checked xs tot nd (Covers lt)
+    (t := t) (terminalCut xs (Covers lt)) xs.length univ ∅
+    (empty_subset _) (by simp) size.le passed
+  exact ⟨⟨n,hn.trans size.le,fit⟩,optimal_of_correct ok⟩
+
 include tot nd in
 theorem terminalSchedule_optimal (lt : V → V → Prop) [DecidableRel lt] [IsStrictOrder V lt]
     (hw : TreewidthLE (Covers lt) t) :
@@ -213,18 +245,7 @@ theorem terminalSchedule_optimal (lt : V → V → Prop) [DecidableRel lt] [IsSt
       score (s.eval wt (coversB lt)) = selectionWeight wt (selOf lt (posUnder u)) ∧
       ∀ v ∈ exts lt univ, selectionWeight wt (selOf lt (posUnder v)) ≤
         score (s.eval wt (coversB lt)) := by
-  obtain ⟨D⟩ := hw
-  obtain ⟨r,h⟩ := complete (Covers lt) t D
-  have eq : xs.toFinset = univ := by ext x; simp [tot]
-  unfold terminalSchedule
-  rw [eq]
-  have size : (univ \ (∅ : Finset V)).card = xs.length := by
-    rw [sdiff_empty,← eq,List.toFinset_card_of_nodup nd]
-  obtain ⟨n,hn,fit,_,_,ok⟩ := buildWith_spec xs tot nd (Covers lt)
-    (t := t) (terminalCut xs (Covers lt))
-    (fun D W wd _ => terminalCut_good xs (Covers lt) tot nd h D W wd) xs.length univ ∅
-    (empty_subset _) (by simp) size.le
-  exact ⟨⟨n,hn.trans size.le,fit⟩,optimal_of_correct ok⟩
+  exact terminalSchedule_checked xs tot nd lt (accepts_of_width xs (Covers lt) tot nd hw)
 
 include tot nd in
 theorem terminalSchedule_recovery (lt : V → V → Prop) [DecidableRel lt] [IsStrictOrder V lt]

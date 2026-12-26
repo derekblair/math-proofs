@@ -88,6 +88,41 @@ def good (k : ℕ) (D W : Finset V) (q : Finset V × Finset V) : Bool :=
 def chooseCut (k : ℕ) (D W : Finset V) :=
   (((guesses xs k W).map (trial xs G D)).find? (good G k D W)).getD (∅,∅)
 
+/-- Check only the splits reached by the builder. The caller supplies
+enough fuel for the initial region. A failed check stops the descent. -/
+def passes (pick : ℕ → Finset V → Finset V → Finset V × Finset V) (k : ℕ) :
+    ℕ → Finset V → Finset V → Bool
+  | 0, _, _ => true
+  | fuel+1, D, B =>
+    if D.card ≤ 5*k+1 then true else
+    let W := marks xs k D B
+    let q := pick k D W
+    let T := D ∩ q.1
+    let X := W ∪ T
+    let L := q.2 ∪ T
+    let R := ((D \ q.1) \ q.2) ∪ T
+    good G k D W q &&
+      (passes pick k fuel L (L ∩ X) && passes pick k fuel R (R ∩ X))
+
+include tot in
+theorem passes_of_good (pick : ℕ → Finset V → Finset V → Finset V × Finset V) (k : ℕ)
+    (ok : ∀ D W, W ⊆ D → 5*k+1 < D.card → good G k D W (pick k D W) = true)
+    (fuel : ℕ) (D B : Finset V) (bd : B ⊆ D) : passes xs G pick k fuel D B = true := by
+  induction fuel generalizing D B with
+  | zero => rfl
+  | succ fuel ih =>
+    rw [passes]
+    split
+    · rfl
+    rename_i big
+    have wd : marks xs k D B ⊆ D := by
+      apply union_subset bd
+      intro x hx
+      exact (mem_sdiff.mp ((listed xs tot _ x).mp
+        (List.mem_of_mem_take (List.mem_toFinset.mp hx)))).1
+    simp only [Bool.and_eq_true]
+    exact ⟨ok D _ wd (by omega),ih _ _ inter_subset_left,ih _ _ inter_subset_left⟩
+
 variable [Fintype V] {r : V → V → Bool} {t : ℕ}
 
 include tot nd in
@@ -141,11 +176,10 @@ def buildWith (pick : ℕ → Finset V → Finset V → Finset V × Finset V) (k
 def build := buildWith xs (chooseCut xs G)
 
 include tot nd in
-theorem buildWith_spec (pick : ℕ → Finset V → Finset V → Finset V × Finset V)
-    (ok : ∀ D W, W ⊆ D → 5*(t+1)+1 < D.card →
-      good G (t+1) D W (pick (t+1) D W) = true)
+theorem buildWith_checked (pick : ℕ → Finset V → Finset V → Finset V × Finset V)
     (fuel : ℕ) (D B : Finset V) (bd : B ⊆ D)
-    (small : B.card ≤ 4*(t+1)) (enough : (D \ B).card ≤ fuel) :
+    (small : B.card ≤ 4*(t+1)) (enough : (D \ B).card ≤ fuel)
+    (passed : passes xs G pick (t+1) fuel D B = true) :
     let s := buildWith xs pick (t+1) fuel D B
     ∃ n ≤ (D \ B).card, s.Fits (5*(t+1)+1) n ∧ s.root.Nodup ∧
       (∀ x ∈ B, x ∈ s.root) ∧ ∀ wt E, Supported G D E → Correct wt E s.root (s.eval wt E) := by
@@ -163,11 +197,14 @@ theorem buildWith_spec (pick : ℕ → Finset V → Finset V → Finset V × Fin
         fun x hx => (listed xs tot D x).mpr (bd hx), fun wt E he => ?_⟩
       exact tip_correct wt _ (nd.filter _) E fun x y e =>
         ⟨(listed xs tot D x).mpr (he x y e).1,(listed xs tot D y).mpr (he x y e).2.1⟩
+    rename_i big
+    rw [passes,if_neg big] at passed
     let W := marks xs (t+1) D B
     obtain ⟨bw,wd,w⟩ := marks_spec xs tot nd (t+1) D B bd small (by omega)
     let S := (pick (t+1) D W).1
     let A := (pick (t+1) D W).2
-    have cut := ok D W wd (by omega)
+    simp only [Bool.and_eq_true] at passed
+    obtain ⟨cut,pl,pr⟩ := passed
     simp only [good,decide_eq_true_eq] at cut
     obtain ⟨sz,ad,cl,sa,sb⟩ := cut
     change S.card ≤ t+1 at sz
@@ -181,14 +218,26 @@ theorem buildWith_spec (pick : ℕ → Finset V → Finset V → Finset V × Fin
     obtain ⟨bx,_,size,_,meet,edge,left,right,total⟩ :=
       split_bounds G bd small bw wd w sz ad cl sa sb
     change (L \ (L ∩ X)).card + (R \ (R ∩ X)).card < (D \ B).card at total
-    obtain ⟨i,hi,fl,nl,bl,hl⟩ := ih L (L ∩ X) inter_subset_left left (by omega)
-    obtain ⟨j,hj,fr,nr,br,hr⟩ := ih R (R ∩ X) inter_subset_left right (by omega)
+    obtain ⟨i,hi,fl,nl,bl,hl⟩ := ih L (L ∩ X) inter_subset_left left (by omega) pl
+    obtain ⟨j,hj,fr,nr,br,hr⟩ := ih R (R ∩ X) inter_subset_left right (by omega) pr
     have nb : (listing xs X).Nodup := nd.filter _
     refine ⟨i+j+1,by omega,⟨?_,i,j,rfl,fl,fr⟩,nb,
       fun x hx => (listed xs tot X x).mpr (bx hx),?_⟩
     · exact (list_size xs tot nd X).le.trans size
     exact fork_correct nb (listed xs tot X) (listed xs tot L)
       meet edge nl bl hl nr br hr
+
+include tot nd in
+theorem buildWith_spec (pick : ℕ → Finset V → Finset V → Finset V × Finset V)
+    (ok : ∀ D W, W ⊆ D → 5*(t+1)+1 < D.card →
+      good G (t+1) D W (pick (t+1) D W) = true)
+    (fuel : ℕ) (D B : Finset V) (bd : B ⊆ D)
+    (small : B.card ≤ 4*(t+1)) (enough : (D \ B).card ≤ fuel) :
+    let s := buildWith xs pick (t+1) fuel D B
+    ∃ n ≤ (D \ B).card, s.Fits (5*(t+1)+1) n ∧ s.root.Nodup ∧
+      (∀ x ∈ B, x ∈ s.root) ∧ ∀ wt E, Supported G D E → Correct wt E s.root (s.eval wt E) := by
+  exact buildWith_checked xs tot nd G pick fuel D B bd small enough
+    (passes_of_good xs tot G pick (t+1) ok fuel D B bd)
 
 include tot nd in
 theorem build_spec (h : Valid G r t) (fuel : ℕ) (D B : Finset V) (bd : B ⊆ D)

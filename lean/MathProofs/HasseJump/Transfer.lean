@@ -136,8 +136,8 @@ def run (P : PosetCode) (k : ℕ) (r : Matrix) :=
   let g := coverRows P
   output P (table (weight (tagged P.N r)) (plan (List.range P.N) g k) (entry g))
 
-theorem run_correct (p : Poset) (k : ℕ) (r : Matrix)
-    (hw : TreewidthLE (Covers p.code.rel) k) :
+theorem run_checked (p : Poset) (k : ℕ) (r : Matrix)
+    (passed : accepts (List.finRange p.code.N) (Covers p.code.rel) k = true) :
     let P := p.code
     ∃ u ∈ exts P.rel univ, run P k r = u.map Fin.val ∧
       ∀ v ∈ exts P.rel univ, bumpWeight P.rel (scores P.N r) v ≤ bumpWeight P.rel (scores P.N r) u := by
@@ -148,7 +148,7 @@ theorem run_correct (p : Poset) (k : ℕ) (r : Matrix)
   have all : ∀ x, x ∈ l := by simp [l]
   have nd := List.nodup_finRange P.N
   have : IsStrictOrder _ P.rel := p.isPoset
-  obtain ⟨_,best⟩ := terminalSchedule_optimal l all nd P.rel hw
+  obtain ⟨_,best⟩ := terminalSchedule_checked l all nd P.rel passed
   obtain ⟨u,hu,eq,opt⟩ := best (refineWeights (scores P.N r) (Binary.pairs P.N))
   unfold run output
   apply finish_correct p r
@@ -162,5 +162,13 @@ theorem run_correct (p : Poset) (k : ℕ) (r : Matrix)
   rw [eval_map i _ _ (refineWeights (scores P.N r) (Binary.pairs P.N))
     (fun e => read_cell r e.1 e.2) _ _ (entry_coverRows P)]
   exact eq
+
+theorem run_correct (p : Poset) (k : ℕ) (r : Matrix)
+    (hw : TreewidthLE (Covers p.code.rel) k) :
+    let P := p.code
+    ∃ u ∈ exts P.rel univ, run P k r = u.map Fin.val ∧
+      ∀ v ∈ exts P.rel univ, bumpWeight P.rel (scores P.N r) v ≤ bumpWeight P.rel (scores P.N r) u := by
+  exact run_checked p k r
+    (accepts_of_width _ _ (by simp) (List.nodup_finRange _) hw)
 
 end HasseJump.Frontier.Transfer
