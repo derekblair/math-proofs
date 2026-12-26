@@ -312,7 +312,7 @@ theorem times_loop_exact {I I' : K} (hII : I ≠ I') {p : Flow K} (i : ℕ) (S :
         · subst h2
           simp [hII.symm]
         · simp [h1,h2]
-    · simp
+    · rw [length_unary]
       omega
   · intro j hj
     have e : unary (i-j) = true :: unary (i-j-1) := by

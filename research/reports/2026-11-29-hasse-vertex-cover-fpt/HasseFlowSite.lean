@@ -26,11 +26,15 @@ private def right? {A B : Type} : Option (A ⊕ B) → Option B
 
 private theorem left_eq {A B : Type} (v : Option (A ⊕ B)) (a : A) :
     left? v = some a ↔ v = some (.inl a) := by
-  rcases v with _ | (x | y) <;> simp [left?]
+  cases v with
+  | none => simp [left?]
+  | some z => cases z <;> simp [left?]
 
 private theorem right_eq {A B : Type} (v : Option (A ⊕ B)) (b : B) :
     right? v = some b ↔ v = some (.inr b) := by
-  rcases v with _ | (x | y) <;> simp [right?]
+  cases v with
+  | none => simp [right?]
+  | some z => cases z <;> simp [right?]
 
 def body (f : Flow (Port K)) (e : f.Lbl) : Site (framed e f.body) f where
   addr := Label.body
@@ -88,7 +92,9 @@ theorem atTest_eq (s : Site P (.loop c p)) (pc : Option L) :
   | some i =>
     change (left? (s.read i)).isSome = true ↔ some i = some (s.addr (.inl ()))
     rw [Option.some.injEq, ← s.read_eq, ← left_eq]
-    rcases left? (s.read i) with _ | ⟨⟩ <;> simp
+    cases left? (s.read i) with
+    | none => simp
+    | some u => cases u; simp
 
 end Site
 end HasseCounting.Stack

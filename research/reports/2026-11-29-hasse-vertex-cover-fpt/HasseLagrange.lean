@@ -972,7 +972,7 @@ theorem Lag.innerStep_runs (l : Lag K) (hl : Function.Injective l) {Wp k i j : â
         (by
           funext k
           chain_at k [(l .idx)]) (by simp)
-    refine (c1.seq (c2.seq (Runs.no e cd))).congr ?_ rfl
+    refine (c1.seq (c2.seq (Runs.no (p := .seq (l.readPoint .pj) l.mulWeight) e cd))).congr ?_ rfl
     funext k
     chain_at k [(l .idx), (l .ne), (l .wn), (l .wd)]
   Â· simp only [innerStepTicks, if_neg hij]

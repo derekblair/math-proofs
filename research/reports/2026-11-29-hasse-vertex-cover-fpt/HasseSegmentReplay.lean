@@ -67,7 +67,7 @@ variable {L : Type} {P : Program Bus (Label L)}
 
 def atCall (site : Site P pairedInterpolation) (I : Input) (d : Cut)
     (r : ℕ × Option (Label L) × Replay.Cells Bus) : Bool :=
-  r.1 == 0 && atInterpolation site r.2.1 && decide (Valid I d) &&
+  ((r.1 == 0 && atInterpolation site r.2.1) && decide (Valid I d)) &&
     decide (∀ x, Replay.store r.2.2 x = before I d x)
 
 theorem atCall_iff (site : Site P pairedInterpolation) (I : Input) (d : Cut)

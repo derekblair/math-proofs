@@ -19,16 +19,22 @@ def words (allowed : K → J → Bool) : ℕ → List K → (J → ℕ) → ℕ
 theorem words_cast (a : K → J → Bool) (f : ℕ) (l : List K) (N : J → ℕ) :
     (words a f l N : ℚ) = coeff (matrix a) f l N := by
   induction f generalizing l N with
-  | zero => cases l <;> simp [words, coeff]
+  | zero =>
+    cases l with
+    | nil => by_cases h : ∀ j, N j = 0 <;> simp [words, coeff, h]
+    | cons => simp [words, coeff]
   | succ f ih =>
     cases l with
-    | nil => simp [words, coeff]
+    | nil => by_cases h : ∀ j, N j = 0 <;> simp [words, coeff, h]
     | cons i l =>
       rw [words, coeff, Nat.cast_add, Nat.cast_sum, ih]
       congr 1
       refine Finset.sum_congr rfl fun j _ => ?_
-      by_cases e : a i j = true <;> by_cases h : 0 < N j <;>
-        simp [matrix, GapWordCoefficients.row, e, h, ih]
+      by_cases e : a i j = true
+      · by_cases h : 0 < N j
+        · simp [matrix, GapWordCoefficients.row, e, h, ih]
+        · simp [matrix, GapWordCoefficients.row, e, h]
+      · simp [matrix, GapWordCoefficients.row, e]
 
 end
 
