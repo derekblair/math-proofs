@@ -4,13 +4,13 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
-**Tranche 36 is UNVERIFIED.** Sections 47–48 replace the supplied-prime cubic divisor in the board constructor with an odd-prime panel stream. The new statements and downstream imports await a fresh build, axiom audit and kernel replay. The bound covers a single divisor schedule, including its prime list. It retains a factor for the number of residues. The checked-in PDF is the tranche 33 edition.
+**Tranches 36–37 are UNVERIFIED.** [Sections 47–52](../../preprints/dyadic-rank/paper.tex) propose the odd-prime panel divisor and a combined archive schedule. Start at `buildArchive_spec` for the tree obtained from raw lists and at `runPaths_spec`, `runInject_spec` and `runCopies_spec` for the counters including product formation. The uniform projection has a cubic per-row rate up to logarithms. These counters exclude traversal leaves and the remaining memory and control costs. Both tranches await a fresh Lean build, axiom audit and kernel replay on bakkie. The PDF still covers tranche 33.
 
 ## Reading the statements
 
 Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas are in namespace `DyadicRank`. A vertex type has `Fintype` and decidable equality. An `Order` is a duplicate-free list covering this type. Its order determines every bisection. The path and copy statements use finite neighbor sets. The raw input statements use lists, allowing repetitions without multiplicity. A simple undirected host has no self-memberships and has symmetric membership.
 
-| File | Checked result | Interpretation |
+| File | Statement | Interpretation |
 |---|---|---|
 | [TaggedBlock](../MathProofs/DyadicRank/TaggedBlock.lean) | `DyadicCycleCount.occupiedMixedTrace` | The two original semiring lemmas now apply to the entries of XB and BY with both tag sets computed by image. The given cut entries must have the form β(aᵢ,bⱼ). |
 | [Fourth](../MathProofs/DyadicRank/Fourth.lean) | `DyadicCycleCount.fourth_trace` | The full fourth-trace split for symmetric diagonal blocks over the rationals. Grouping then applies directly to its mixed product. |
@@ -25,7 +25,7 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 
 ## Discovery, arithmetic and profiles
 
-| File | Checked result | Interpretation |
+| File | Statement | Interpretation |
 |---|---|---|
 | [Discovery](../MathProofs/DyadicRank/Discovery.lean) | residual_rank_lt, recover_spec, raw_rank | Scan the supplied order, emit a single outer product per nonzero pivot and subtract it. The sum recovers every entry and the list length equals the actual rectangular cut rank. No rank or basis is supplied. |
 | [Apply](../MathProofs/DyadicRank/Apply.lean) | Patch.apply_bound, Patch.path_apply | Both orientations and diagonal leaves implement a full matrix-vector product. Charging one projection and one scatter per term costs at most 4n(1+Hr) scalar operations. Substitute ℓHr for r for a path of length ℓ. Setup and storage are separate. |
@@ -48,7 +48,7 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 
 ## From repeated neighbor entries to signed totals
 
-| File | Checked result | Interpretation |
+| File | Statement | Interpretation |
 |---|---|---|
 | [RowScan](../MathProofs/DyadicRank/RowScan.lean) | Pivot.selected, Pivot.witness | Scan a rectangular matrix over a field. Retain original row identifiers spanning the rows with cardinality equal to rank. A second scan supplies a nonsingular minor of that size. |
 | [ModularRank](../MathProofs/DyadicRank/ModularRank.lean) | Pivot.reduction_le, Pivot.detects, Pivot.modularRows_spec | Reduction of integer entries cannot raise rank. Some tested prime preserves a maximal minor. A largest selection over the tested primes is a rational row basis. |
@@ -73,7 +73,7 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 
 ## From lists to dictionaries and word arithmetic
 
-| File | Checked result | Interpretation |
+| File | Statement | Interpretation |
 |---|---|---|
 | [KeyTrie](../MathProofs/DyadicRank/KeyTrie.lean) | Route.Trie.read_put, Route.Trie.put_size | Fixed-depth binary trie reads and writes distinguish all Fin n keys. A write copies at most H+1 positions. |
 | [Bucket](../MathProofs/DyadicRank/Bucket.lean) | Route.pack_spec, Route.pack_space, Route.hits_spec | Scan the input, suppress duplicate keys and count intersections with H+1 adder columns per key. |
@@ -102,7 +102,7 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 
 ## Reverse storage and the fourth trace
 
-| File | Checked result | Interpretation |
+| File | Statement | Interpretation |
 |---|---|---|
 | [ReverseStack](../MathProofs/DyadicRank/ReverseStack.lean) | Tape.storage, Tape.stacked_conditioned | A forward scan saves one frame with at most two old operands per instruction. Replaying the frames computes all conditioned entries given a correct circuit over dual numbers. |
 | [StoredDual](../MathProofs/DyadicRank/StoredDual.lean) | Hier.dual_fits, Hier.dual_count | Lift the fixed host factors at a good prime. All dual-number inputs give the literal kernel sum with the same width and no division in the dual ring. |
@@ -118,7 +118,7 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 
 ## Shared input array
 
-| File | Checked result | Interpretation |
+| File | Statement | Interpretation |
 |---|---|---|
 | [Arena](../MathProofs/DyadicRank/Arena.lean) | Arena.Heap.push_ext, Arena.Heap.Extends.seek | Appending two-word cells preserves existing reads and searches. |
 | [PathCopy](../MathProofs/DyadicRank/PathCopy.lean) | Arena.Heap.put_effect, Arena.Heap.seek_put | Charge the descent and new path. A search through the new root changes only at the updated key. |
@@ -135,7 +135,7 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 
 ## Field sieve and mixed-radix reconstruction
 
-| File | Checked result | Interpretation |
+| File | Statement | Interpretation |
 |---|---|---|
 | [WordSum](../MathProofs/DyadicRank/WordSum.lean) | WordSieve.collect_spec, WordSieve.combine_spec | Sum branches and merge rows by modular word operations. |
 | [WordVisit](../MathProofs/DyadicRank/WordVisit.lean) | WordSieve.run_spec, WordSieve.price_bound | Count the arithmetic columns in the signed recurrence outside its leaf calls. |
@@ -151,7 +151,7 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 
 ## Deterministic prime tables
 
-| File | Checked result | Interpretation |
+| File | Statement | Interpretation |
 |---|---|---|
 | [Composite](../MathProofs/DyadicRank/Composite.lean) | PrimeTable.strike_mem, PrimeTable.cross_mem | Starting at twice a divisor, successive additions mark precisely its proper multiples in range. |
 | [PrimeFlags](../MathProofs/DyadicRank/PrimeFlags.lean) | PrimeTable.accept_iff, PrimeTable.scan_sorted | Scan the composite flags in order to obtain the sorted prime list, including empty ranges. |
@@ -166,7 +166,7 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 
 ## Shared overlap and projection arrays
 
-| File | Checked result | Interpretation |
+| File | Statement | Interpretation |
 |---|---|---|
 | [FlatWords](../MathProofs/DyadicRank/FlatWords.lean) | Cache.matrix_eq, Cache.total_eq | Pack a rectangular grid by a finite index equivalence and recover both the entries and aggregate query counters. |
 | [Ballot](../MathProofs/DyadicRank/Ballot.lean) | Cache.vote_eq, Cache.vote_size | All prime trials at one merge use a common array. The voting procedure has no graph argument. |
@@ -189,7 +189,7 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 
 ## Multiplication in Fermat rings
 
-| File | Checked result | Interpretation |
+| File | Statement | Interpretation |
 |---|---|---|
 | [Transform](../MathProofs/DyadicRank/Transform.lean) | Transform.fft_spec, Transform.fft_cost, Transform.nconv_eq, Transform.nconv_mul | Radix-2 butterflies compute the transform of length 2ᵐ over any commutative ring at a root ζ with ζ^(2^(m−1)) = −1, at one charge per butterfly. Weighting by θ with θⁿ = −1, two forward transforms, pointwise products and one inverse transform give the negacyclic convolution, scaled by a supplied inverse. |
 | [FermatWords](../MathProofs/DyadicRank/FermatWords.lean) | Fermat.minus_spec, Fermat.fold_spec, Fermat.shift_spec, Fermat.butterfly_spec | Modulo 2ᴷ+1, subtraction uses two adders and a shift by 2ᵉ subtracts its high part, since 2ᴷ = −1. A butterfly costs at most 8(K+2) full-adder cells. |
@@ -220,16 +220,23 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 | [PanelVote](../MathProofs/DyadicRank/PanelVote.lean) | PanelVote.rational, flags_cost, compareRows_ok | Choose a rational row basis by comparing prime trials on an indexed integer square. |
 | [PanelOrder](../MathProofs/DyadicRank/PanelOrder.lean) | PanelDet.halves_spec, shuffle_sign, combined_le | Recover the ordered halves and count permutation sign operations. |
 | [PanelLedger](../MathProofs/DyadicRank/PanelLedger.lean) | PanelVote.run_ok | Charge reductions, support flags and carry comparisons across the prime list. |
-| [PanelSlots](../MathProofs/DyadicRank/PanelSlots.lean) | Cache.panelTree_basis, Cache.Slots.store_spec | Transport positional winners through recursive merges and read back their signed board. |
-| [PanelTraffic](../MathProofs/DyadicRank/PanelTraffic.lean) | PanelDet.priced_le, Cache.gather_array | Count index movement and gather winners stably from positional flags. |
+| [PanelEngine](../MathProofs/DyadicRank/PanelEngine.lean) | Bits.wordWidth_mono, PanelVote.engineWidth_spec, inverseFee_covers, voteFee_mono | Reserve the inverse, marking, scan and setup for either the ordinary or the binary lift width. |
+| [PanelSlots](../MathProofs/DyadicRank/PanelSlots.lean) | Cache.gather_array, panelBatch_spec, panelTree_basis, Cache.Slots.store_spec | Gather positional winners in order, bypass empty ballots, add the inverse allowance and transport the basis through the merges. |
+| [PanelTraffic](../MathProofs/DyadicRank/PanelTraffic.lean) | PanelDet.exchange_spec, priced_le | Price permutation scans and parity sweeps in gates, adder columns and transferred bits. |
 | [GramRadius](../MathProofs/DyadicRank/GramRadius.lean) | Gram.det_int_gram_le | Bound an integer Gram determinant by the maximum squared row norm raised to the number of rows. |
 | [PanelSchedule](../MathProofs/DyadicRank/PanelSchedule.lean) | Rank48.prepare_spec, PanelDet.trialCost_le, trialCost_exponent | Price the generated coefficient words, Gram reduction, one panel determinant and its index sweeps. |
 | [PanelDivisor](../MathProofs/DyadicRank/PanelDivisor.lean) | Bits.panelTrial_spec, panelPrime_fits, panelRun_spec | Mark and screen primes to exclude two, then reconstruct the signed determinant even when a reduction is singular. |
 | [PanelFeed](../MathProofs/DyadicRank/PanelFeed.lean) | Bits.divisorRun_spec, boardDivisor_spec, Cache.Slots.chosenRun_spec | Retain the cubic reference and pack the panel result alongside the uniform projection. |
 | [PanelBound](../MathProofs/DyadicRank/PanelBound.lean) | Bits.oddSearch_le, scalarCRT_le, boardBudget_le, boardDivisor_exponent | Bound all trials, the search and one mixed-radix recovery. The natural estimate includes the empty board. |
+| [PanelBlock](../MathProofs/DyadicRank/PanelBlock.lean) | Cache.Slots.projection_prefix, blockTable_eq, blockDivisor_eq, packedRun_eq | Recover the same signed board and counters from one overlap rectangle. Reuse the selection bank for the projection. |
+| [PanelRates](../MathProofs/DyadicRank/PanelRates.lean) | Bits.uniformBudget_le, boardRate_mono, divisor_amortized, Cache.Slots.packedRun_le | Amortize both reconstructions over the source rows and keep a fixed allowance for the empty determinant. |
+| [PanelSelection](../MathProofs/DyadicRank/PanelSelection.lean) | Cache.Slots.queryUnits_le, panelBatch_le, panelTree_le, chosen_le | Sum the overlap probes, ballot charges, duplicate tests and gathering for the candidate rows actually selected. |
 | [PanelArchive](../MathProofs/DyadicRank/PanelArchive.lean) | Cache.Slots.capture_bounds, capture_holds | Bound the actual determinant product and reopen the selected boards at safe primes. |
 | [PanelSolve](../MathProofs/DyadicRank/PanelSolve.lean) | Cache.Slots.screened_spec, panelPaths_spec | Reconstruct the signed masked sum with the panel exclusion product. |
 | [PanelInject](../MathProofs/DyadicRank/PanelInject.lean) | Cache.Slots.panelInject_spec, panelCopies_spec | Share the selected boards across leaves and normalize the unit-weight count. |
+| [PanelProduct](../MathProofs/DyadicRank/PanelProduct.lean) | Cache.Slots.view_product, view_weight, formProduct_spec, formAndScreen_spec | Build the exclusion product of the selected boards using the framed multiplication rate. |
+| [PanelBuild](../MathProofs/DyadicRank/PanelBuild.lean) | Cache.Slots.buildPanel_spec, buildTree_spec, buildArchive_spec | Combine the measured arena, bank, candidate squares, final rectangles, feeds and board writes. Sum by directed incidences, source rows and splits. |
+| [PanelPipeline](../MathProofs/DyadicRank/PanelPipeline.lean) | Cache.Slots.pipeline_spec, runPaths_spec, runInject_spec, runCopies_spec | Build once before screening and reconstruction. Keep the injection charge through exact division by twice the factorial. |
 | [RankCertificate](../MathProofs/DyadicRank/RankCertificate.lean) | RankCertificate.complete, check_iff, inspect_ok | Check both rank inequalities, settle large deficits and fall back to general elimination. |
 | [RankSetup](../MathProofs/DyadicRank/RankSetup.lean) | Rank48.generate_eq, auxiliary_spec, binaryProduct_ok | Generate coefficient words and the auxiliary prime for binary products. |
 | [PivotGuard](../MathProofs/DyadicRank/PivotGuard.lean) | SevenWords.accepts_iff, adaptive_ok, Rank48.guardedCost_le | Test the leading pivots recursively and bound the accepted branch. |
