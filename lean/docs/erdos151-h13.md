@@ -2,6 +2,24 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 34](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Formal statements](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 39 · PARTIAL · Lean UNVERIFIED
+
+See the [audit plan](../../VERIFY-179.md#tranche-39-2026-12-26) and [external checks](../../preprints/erdos151-h13/checks/README.md#sixteen-vertices-and-focused-coverage). The direct theorem [bound_from_63](../MathProofs/Erdos151/RamseyActive63.lean) and the repair of `ActiveCuts.budget` remain unverified. Neither depends on the reductions here. The kernel-checked unconditional range still starts at 65.
+
+### A sharp floor at sixteen
+
+The statements below are in `Erdos151`. The lower bound has no extra finite hypotheses. The independence cap is five and `mass` counts both orientations.
+
+1. [RamseySixteenLocal](../MathProofs/Erdos151/RamseySixteenLocal.lean) assumes a putative 31-edge example in `Tight16`. Theorems `minimum`, `separate` and `partner` give neighbors of degrees 3, 4, 4 at a degree-three vertex. Its cut has twelve vertices and twenty edges. By `Thin.high12` a vertex of degree three in that cut sees at most one of degree four there.
+2. [RamseySixteenRows](../MathProofs/Erdos151/RamseySixteenRows.lean) proves `Thin.pair_contacts` at cap three. Applied to the partner's row, `Tight16.mate_counts` forces four distant vertices and one contact per row member. Theorem `Tight16.simple` bounds every label by one. Using the opposite root, `Tight16.maximum` excludes degree five.
+3. [RamseySixteen](../MathProofs/Erdos151/RamseySixteen.lean) applies `Thin.into_maximum` to a row of three. The four distant vertices require at least five edges to that row and can receive at most three. This gives `Thin.sixteen`. [RamseyActiveExamples](../MathProofs/Erdos151/RamseyActiveExamples.lean) generalizes the earlier witness proof to arbitrary cap as `FloorExamples.witness_of_checks`, retains `witness_seven` and supplies `attained16` with separate calculations for edges, triangles and the cap.
+
+### Two remaining coverage options
+
+* [RamseyRowCuts](../MathProofs/Erdos151/RamseyRowCuts.lean) uses `cutMinimum` at 16 and a new line at 51 edges. Under `Erdos151.ActiveCuts.RowMasks`, `RootCoverage` now requires the thirteen cases of §138. Its conclusion is still a layout of the full graph.
+* [RamseyIsolatedCut](../MathProofs/Erdos151/RamseyIsolatedCut.lean) proves `Erdos151.Cut52.Narrow.isolated`. Neighbor-sum bounds at degrees three through six imply two adjacent fours and a unique six. Its deletion leaves the fours as an isolated edge.
+* [RamseyFocusedRows](../MathProofs/Erdos151/RamseyFocusedRows.lean) gives `ordinaryCuts` and `ordinary_of_bounds` in the row namespace. `FocusedCoverage.last` handles 52 edges using the isolated pair and `FocusedCoverage.root` gives the other route's hypothesis. The theorem `Erdos151.bound_from_focused_rows` assumes only this coverage in addition to the graph, order and H hypotheses. Its thirteen ordinary cases and one special case use sixteen smaller graphs externally. Neither coverage assumption has a Lean proof.
+
 ## Tranche 38 · PARTIAL · Lean UNVERIFIED
 
 The [bakkie audit](../../VERIFY-179.md#tranche-38-2026-12-26) must resume at the reported failure on `98983856e1ab`. In [RamseyActiveBasic](../MathProofs/Erdos151/RamseyActiveBasic.lean), `ActiveCuts.mem_active` states the filter membership equivalence before a `Fintype` instance is in scope. This keeps the existential decision procedure in the definition. The 21 uses of the equivalence include the failing step of `ActiveCuts.budget` and membership arguments in both order-63 routes. The first target is still [Erdos151.bound_from_63](../MathProofs/Erdos151/RamseyActive63.lean) in the [direct argument](#direct-argument). The kernel-checked unconditional range starts at 65.
@@ -13,7 +31,7 @@ All declarations below except the final bound are under `Erdos151.ActiveCuts.Row
 1. In [RamseyRowMasks](../MathProofs/Erdos151/RamseyRowMasks.lean), `Layout` matches the first `g.length` indices bijectively to the vertices of Q and identifies the adjacency bits. `State` tracks the selected set, its size and its closed neighborhood. `Layout.sound` gives an independent set of the advertised size for every output of `rows`. `Layout.complete` supplies an output for every maximal row by following its choices. Extra independent outputs would be harmless.
 2. In [RamseyRowCheck](../MathProofs/Erdos151/RamseyRowCheck.lean), `common_bit` extracts a disjoint output of size six. `Layout.common` decodes it. `peel` selects the earliest member of a finite set of signatures in a list, giving `excludes_sound` by induction on the target size. `Layout.tests` derives both fields of `MaxRowTests`. In a failing family the map to signatures would be injective since each signature is nonzero and any two have zero intersection.
 3. [RamseyRowBatch00](../MathProofs/Erdos151/RamseyRowBatch00.lean) through [RamseyRowBatch08](../MathProofs/Erdos151/RamseyRowBatch08.lean) request one kernel decision per adjacency list. [RamseyRowCatalogue](../MathProofs/Erdos151/RamseyRowCatalogue.lean) combines them in `catalogue_ok`. To apply `catalogue_windows` one must prove `Covers V catalogue`.
-4. [RamseyRowCuts](../MathProofs/Erdos151/RamseyRowCuts.lean) narrows this to `RootCoverage V`. A cap-five deletion of order q and size c with `edgeFloor 5 q ≤ c < stopAt n e q` requires a layout of the full graph. If a graph has no layout, `RootCoverage.covers` uses `Thin.raise_floor` in each window to contradict its edge count. This gives `RootCoverage.noSix` and `Erdos151.bound_from_rooted_rows` conditional on the fifteen rooted cases. The search for those completions is external.
+4. [RamseyRowCuts](../MathProofs/Erdos151/RamseyRowCuts.lean) originally narrowed this to `RootCoverage V`. At that head a cap-five deletion of order q and size c with `edgeFloor 5 q ≤ c < stopAt n e q` requires a layout of the full graph. If a graph has no layout, `RootCoverage.covers` uses `Thin.raise_floor` in each window to contradict its edge count. This gives `RootCoverage.noSix` and `Erdos151.bound_from_rooted_rows` conditional on the fifteen rooted cases. The search for those completions is external.
 
 ### The 131 and 132 edge lists
 
