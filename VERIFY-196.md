@@ -1,5 +1,7 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
+**PARTIAL, tranche 31. UNVERIFIED.** [Tranche 31](#tranche-31) drafts a conversion from general directed DAG expressions to exact covers, indexing of feasible subsets by size and recovery of an optimal vertex list. All 22 Python replays passed. A fresh build and kernel audit on bakkie remain pending for the six-cycle repairs and tranches 23 through 31. The last completed library audit on record covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) is at tranche 31. The coordinator's [PDF](preprints/hasse-jump-treewidth/paper.pdf) is at tranche 30.
+
 **PARTIAL, tranche 30. UNVERIFIED.** [Tranche 30](#tranche-30) drafts signed extrema tables on supplied Hasse expressions for cardinality counts and the jump value. All 20 Python replays passed. The cost bound is written only. The six-cycle repairs and tranches 23 through 30 await a fresh coordinator build and kernel audit on bakkie. The last completed library audit covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) is current. The PDF remains at tranche 22.
 
 **PARTIAL, tranche 29. UNVERIFIED.** [Tranche 29](#tranche-29) drafts signed tables on the automatically selected separator schedule for conditioned size histograms and indexing optimal required subsets with integer weights. All 19 Python replays passed. The signed machine costs remain open. The earlier six-cycle repairs and tranches 23 through 29 await a fresh build and kernel audit on bakkie. The latest completed library audit is tranche 21. The TeX is current and the tracked PDF is still tranche 22.
@@ -996,3 +998,45 @@ All **20 Python replays passed** using `python3 -B` in the [research directory](
 | Large one- and two-colour cases | A 128-vertex antichain returned 1. Both 127-leaf star orientations returned 1+127z. The complete two-level order with 64 vertices on each side returned 1+4096z. |
 
 [TeX](preprints/hasse-jump-treewidth/paper.tex) SHA-256 `96ca032712f085b628e911c85fb0d06f373e4954437b23c65df635998601ae1f`. Static checks found balanced braces and environments, 49 resolved references among 34 distinct labels and matching declarations for all 20 new theorem references. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains the 22-page tranche 22 render, SHA-256 `61c27e9c67d1b01ce6d3b76ae6aeb8b64ffb874bcdf5e10f94bba2a05d9ea07b`. Coordinator rendering and inspection are pending.
+
+## Tranche 31
+
+**26 December 2026 UTC. PARTIAL and UNVERIFIED.** The clean checkout started at `f3f8cc56422d`. The PR branch had advanced by the coordinator's PDF-only commit `ff5a0fada`. A fast-forward preserved that PDF before any source changes. The last Lean change here is `a880f940f`, the TeX is at `48a1c85e2` and the final replay change is `fd83acd09`. No merge or change to draft status was requested.
+
+### G4 on supplied expressions
+
+[DagAnswer](lean/MathProofs/HasseJump/DagAnswer.lean) takes a vertex listing and a directed expression for an acyclic graph, including redundant arcs. At a cut it refines each base colour by the sets of colours of strict successors and predecessors inside that cut, using reachability in the whole graph. The refined colours determine outside covers. A union adds the cross covers between its two banks. A third bank handles changes of names, including permutations. For a listing without repetitions the proposed bound is $p=3k4^k$ labels and $L(1+\min(n,p))^2$ nodes. The compiler preserves the cut tree and linearity. The root reads the size histogram and jump number on exact covers.
+
+[SlotWitness](lean/MathProofs/HasseJump/SlotWitness.lean) gives a second draft route to recovery. Two degree bits per vertex distinguish feasible selections. Repeated singleton-row tests recover the arcs in at most n rounds. [SlotTables](lean/MathProofs/HasseJump/SlotTables.lean) counts completions under slot decisions using signed histograms on decorated terms with two extra colours. At each free slot m private leaves give a factor $1+mz$. Rational interpolation extracts the two slot requirements and the requested cardinality. Repeated equal decisions have no extra effect and conflicting decisions give zero. At maximum cardinality the selection at any valid index gives a minimum-jump vertex list. An index names a required subset. It does not distinguish all the extensions realizing it.
+
+The [proof map](lean/docs/hasse-jump.md#tranche-31-drafts) lists all modules and the [TeX](preprints/hasse-jump-treewidth/paper.tex) gives the written time estimate. The implementation in that estimate shares the histograms and interpolation coefficients. The Lean definitions involve noncomputable finite sums. No machine running time or verified gap closure is claimed.
+
+**Gaps.** G1 needs the coordinator build and kernel evidence for the treewidth algorithm and costs. G2 still needs the source hardness of counting extensions with a supplied star deletion set from #194. G3 and G5 retain their prior closed status. G4 now has a direct draft algorithm for supplied directed DAGs that bypasses the proposed annotation automaton. The separate automaton and expression finding remain open. Other missing pieces include machine costs for conversion, signed algorithms, indexing and the thin reduction, and the source implications from ETH. The new expression indexing algorithm concerns cardinality. The integer-weight variant of the two-bit uniqueness result still uses an exhaustive reference counter.
+
+### Tranche 31 checks
+
+**No Lean, builds, installs or PDF render on xanthe.** Static traversal of imports from [HasseJumpAudit](lean/HasseJumpAudit.lean) reached **214 project modules** including the umbrella, with 162 HasseJump, 43 HasseTreedepth and 9 URMTreewidth. These modules and the audit have zero source matches for `sorry`, `admit`, `native_decide`, `unsafe` or explicit axiom declarations. The 17 new modules contribute 87 public theorem headings. The audit has **89 matching axiom queries**, including the newly exposed [Term.paint_scan](lean/MathProofs/HasseJump/CliqueBatch.lean) and the extension [Extrema.histogram_ranked](lean/MathProofs/HasseJump/ExtremaAnswer.lean). Ten statement checks, three examples and one executable check are queued. None of these Lean checks has run here.
+
+**All 22 Python replays passed** using `python3 -B` in the [research directory](research/reports/2026-11-29-hasse-jump-treewidth). The 20 predecessor scripts exited zero, including the 51,526 intermediate tables and six larger examples from [tranche 30](#tranche-30-checks).
+
+| New replay | Observed result |
+|---|---|
+| [DAG conversion](research/reports/2026-11-29-hasse-jump-treewidth/jump_dag_covers_replay.py) | Seed 19631. All 1,100 forward DAGs through five vertices, including 692 with shortcuts, agreed with literal histograms and maxima. Removed 1,225 redundant arcs. Checked 8,612 intermediate results, including 506 cuts where full reachability differs from reachability inside the cut. Emitted 74,532 nodes, 3,900 cross rectangles and 2,026 mergers. |
+| All cuts | 33,867 cuts. Among 19,422 unordered same-colour pairs with nonempty outside, all 3,759 equal refined profiles agreed on external reachability and covers. Of the 5,286 base pairs with differing outside covers, 417 were separated by successors alone and 417 by predecessors alone. |
+| Larger DAG | A two-label transitive tournament on 24 vertices lost 253 of 276 arcs. The 405-node output had the coefficients of $(1+z)^{23}$. |
+| [Slot interpolation](research/reports/2026-11-29-hasse-jump-treewidth/jump_slot_leaves_replay.py) | All 11 naturally labelled orders through three vertices plus five further cases, including two full-vector runs, two four-vertex orders and the converted three-chain. Both extractions matched the literal families on 132 prefixes, including 20 empty fibres. 562 grid visits, 210 histogram evaluations after caching within each case, 89 directly checked against augmented extensions. All 39 indices round-tripped within their size classes. |
+| Decoding and realization | All 2,812 feasible subsets of the 408 naturally labelled orders through five vertices had distinct slot vectors within their orders. Parallel column reservations and stable refinement realized each subset. For all 834 maximum subsets the produced list had exactly the selected bumps. |
+| Larger slot cases | The one-cover instance with 17 private sinks and 23 private sources gave $1+41z+391z^2$. The upper triangular bipartite order on 128 vertices took 63 parallel rounds. |
+
+The first script uses forward searches and an independent transitive reduction. The second compares the draft's three grids with factorial-scaled Lagrange interpolation in the two copy counts. It also compares the private-leaf expansion before interpolation. These finite tests give no kernel evidence.
+
+| File | SHA-256 |
+|---|---|
+| `jump_dag_covers_replay.py` | `6f3ad5e32af024d88bb6801fc0e92b7af46f3fa6b54d16e75ca310f144045016` |
+| `jump_slot_leaves_replay.py` | `74a9d185c80219fc8ff4e5011f727ec030d132f5d84f9aa8155369da4607b64f` |
+| [TeX](preprints/hasse-jump-treewidth/paper.tex), tranche 31 | `7a6d6ad69775fdc0648d2e195275b840b807653b04249d24452c9bd0db0f64bf` |
+| [PDF](preprints/hasse-jump-treewidth/paper.pdf), coordinator tranche 30 | `d1fc236bbfeecd771d7a79ddc95690b55496ae65dd9b89306ec0db28f5e7b1b0` |
+
+Static TeX checks found balanced braces and environments, 53 resolved references among 38 distinct labels and matching theorem headings for the 28 new Lean references. The 35-page tracked PDF identifies itself as tranche 30 on its title page.
+
+**Coordinator handoff on bakkie.** The last completed library audit documented here covers tranche 21. A PDF commit supplies no Lean build log. Recheck the [tranche 27 SixCycle repairs](#tranche-27) and all of tranches 23 through 31 using pinned Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Required evidence includes a fresh `--trust=0 -DwarningAsError=true` build, placeholder scan, full audit with axiom readout limited to `propext`, `Classical.choice` and `Quot.sound`, and `leanchecker --fresh -v HasseJumpAudit`. Rendering and inspecting the tranche 31 paper are pending as well.
