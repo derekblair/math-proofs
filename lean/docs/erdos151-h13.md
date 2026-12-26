@@ -1,6 +1,36 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 34](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Formal statements](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 34](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Earlier statements](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 43 · PARTIAL · Lean UNVERIFIED
+
+[RamseyAllH13](../MathProofs/Erdos151/RamseyAllH13.lean) is the new entry point. The written proof appears in [§§170–179](../../preprints/erdos151-h13/paper.md) and the final proposition of the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex). See the [checks](../../preprints/erdos151-h13/checks/README.md#order-61-and-the-60-vertex-witness) and [verification queue](../../VERIFY-179.md#tranche-43-2026-12-26). No kernel-checked claim below 65 is made. Both updated PDFs are pending.
+
+```lean
+theorem Erdos151.bound_h13 {V : Type*} [Fintype V] (G : SimpleGraph V)
+    (hk : G.CliqueFree 4) (h : Erdos151.H13 V) :
+    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Erdos151.Transversal G T
+```
+
+The only numerical information used from H13 is its first conjunct. No claim that H(61) equals 13 is needed. The four open layer tests in tranche 42 are independent of this route, as is the unfinished formalization of R(3,10) ≤ 41.
+
+### Two scales of the same argument
+
+[RamseyStarCutoffs](../MathProofs/Erdos151/RamseyStarCutoffs.lean) packages the cutoffs 23+j, 29+j and 36+j for seven, eight and nine. With j = 1 the inputs come from counting. With j = 0 the proofs use [RamseySeven23](../MathProofs/Erdos151/RamseySeven23.lean) and [RamseyCompleteRows](../MathProofs/Erdos151/RamseyCompleteRows.lean). The public results at j = 1 retain their signatures.
+
+1. [RamseyLiveTriangle](../MathProofs/Erdos151/RamseyLiveTriangle.lean) and [RamseyDoubleTransfer](../MathProofs/Erdos151/RamseyDoubleTransfer.lean) handle the two-center transfers at 33+j and 40+j. The one-center transfers start at 34+j and 41+j. `lone_pair_bound` separates the two-deletion inequality from the use of an active vertex.
+2. [RamseyRetainedPair](../MathProofs/Erdos151/RamseyRetainedPair.lean) uses a second anchor in the link without an independent triple. The more general `keep_live` needs live spokes and an independent set, without membership in the core. [RamseyStarExchange](../MathProofs/Erdos151/RamseyStarExchange.lean) proves `StarCutoffs.three_active` and `StarCutoffs.star`.
+3. [RamseyActive63](../MathProofs/Erdos151/RamseyActive63.lean) proves `bound_from_star_cutoffs` from 62+j. The counting specialization still has no catalogue dependency. [RamseyActive62](../MathProofs/Erdos151/RamseyActive62.lean) supplies `StarCutoffs.sharp` and `bound_from_62` without importing the order-43 cutoff.
+
+### Distant triangles and the star at order 61
+
+[RamseyDistantTriangle](../MathProofs/Erdos151/RamseyDistantTriangle.lean) proves `lower_live` for target h = k+4. The triangle-free case of `remote` permits a blue star. Otherwise `link_keep_three` and `remote_cut` save two nonadjacent vertices with lone degrees at most k−5. In the smaller residual, `lone_pair_bound` contradicts its size. [RamseyPair46](../MathProofs/Erdos151/RamseyPair46.lean) applies this first at 30, then 38 and 46. It transports `ramsey_ten43` from [RamseyActiveInputs](../MathProofs/Erdos151/RamseyActiveInputs.lean) to arbitrary universes by numbering the actual 43-set with `Fin 43`. The final transfers are `double39` and `double46`.
+
+[RamseyWingPair](../MathProofs/Erdos151/RamseyWingPair.lean) provides the shared-pool and exclusive-pair alternatives. In `install_wings` every safe pair W yields a legal residual of size |R| + 3 − |active F R| containing z and W as active vertices. If a free ten is impossible for every legal residual of size at least 39, all such triples must be cliques. [RamseyLockedWings](../MathProofs/Erdos151/RamseyLockedWings.lean) shows that each pool then has a unique exclusive member and their intersection has size at most one. [RamseyStar39](../MathProofs/Erdos151/RamseyStar39.lean) counts 13 + 8 + 2 + 1 excluded vertices, then uses `extend_legal` to restore at least 37 vertices to the triple. [RamseyActive61](../MathProofs/Erdos151/RamseyActive61.lean) glues ten or eleven to the corresponding anchors in `bound_from_61`.
+
+### Eliminating small orders
+
+[RamseyWitness60](../MathProofs/Erdos151/RamseyWitness60.lean) defines a graph on `Fin 60` using the [authors’ matrix](https://arxiv.org/abs/2603.09172). `Witness60.Cap s k` bounds the size of any independent set avoiding the vertices whose bits occur in s. `fork_cap` proves the binary step. `pair_cap` charges one unit per edge or singleton. `Tree.sound` combines these rules. [RamseyWitness60Tree](../MathProofs/Erdos151/RamseyWitness60Tree.lean) uses 105 kernel decisions in source and 104 explicit combinations to give `Witness60.cap : Cap 0 12`. Pullback along an embedding gives `order_of_forces13`, so `bound_h13` has no remaining order assumption.
 
 ## Tranche 42 · PARTIAL · Lean UNVERIFIED
 
