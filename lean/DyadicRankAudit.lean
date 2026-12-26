@@ -18,6 +18,9 @@ open scoped Classical
 #print axioms DyadicRank.PanelDet.same_spec
 #print axioms DyadicRank.PanelDet.exchange_spec
 #print axioms DyadicRank.PanelDet.priced_le
+#print axioms DyadicRank.Rank48.prepare_spec
+#print axioms DyadicRank.PanelDet.trialCost_le
+#print axioms DyadicRank.PanelDet.trialCost_exponent
 #print axioms DyadicRank.Cache.gather_array
 #print axioms DyadicRank.Cache.Slots.chosenRun_spec
 #print axioms DyadicRank.Cache.Slots.chosenRun_read
@@ -2248,7 +2251,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 175 && checked > 0 do
+  unless modules == 176 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
