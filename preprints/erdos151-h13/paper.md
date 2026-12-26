@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written argument reaches 63 in §§118–125, then 62 with three sharper cutoffs and 61 by rebuilding a star. Section 179 removes the order restriction. Sections 184–187 extend the bound to graphs in which each four-clique has a pair that forces the whole four-clique in every maximal clique through that pair. Lean is UNVERIFIED for these extensions. The four separate tests of §§169–183 and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–203 extend the bound to other hosts, including those in which each four-clique has a vertex incident to at most five edges in triangles. The new Lean source is UNVERIFIED. Sections 188–195 narrow the four separate tests of §169. All four and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -2106,7 +2106,173 @@ Indeed the argument through §179 uses only the lower bound on H(n) and supplies
 
 The program clique_reduction.py checks all 32,768 graphs on seven labeled vertices with a fixed four-clique. Of these 31,316 pass §184 and 29,647 have an edge private to one maximal clique in each four-clique. The program checks the original cliques after each of 76,980 deletions. The argument itself requires no enumeration.
 
-This is a partial result. Lean verification is pending. All four layer tests and the general Erdős problem remain open.
+The following sections strengthen the layer and host results separately.
+
+---
+
+# Two low degrees
+
+## Five blanks and 22 private vertices
+
+### 188   A lower bound of 22
+
+Take e = 131, t = 5, p = 22 and s = 39. We give a direct proof of the first new exclusion in §183. Write D for the blanks and Z for the vertices carrying at least two marks. A row with private group of size g needs at least g + 2 contacts from D. For g = 4 use §35. Otherwise each blank sees the row.
+
+Summing counts a neighbor as often as its label size. The six rows therefore cost at least p + 12 = 34. The total degree of D is at most forty. Subtraction leaves at most six for twice the internal edge count less the weights of the positive contacts, so 2J* ≤ 6. By §180 we need H + J* ≥ 25. Thus H ≥ 22.
+
+### 189   A common neighbor bound
+
+For distinct vertices u,v in Z of weights i,j the number of common neighbors in Q is at most 6 − i − j. Indeed their degrees are at most 8 − i and 8 − j. For a nonedge delete both closed neighborhoods. What remains has independence cap six and hence order at most 22 by §149. For an edge the common neighborhood is empty, and the weights are at most three by §166.
+
+There are seven positive vertices of total weight ten. If one has weight three, its positive neighbors can only carry the complementary pair of marks. Each private group has size at least two. Adding the copies of that pair to either group gives at most five vertices by §35. Thus the vertex contributes at most nine to H. The remaining weight seven contributes at most twelve by §103. This is too little.
+
+---
+
+# Three triples and four doubles
+
+## The weighted upper bound is 21
+
+### 190   Zero or one edge on the triples
+
+The remaining weights are 2,2,2,1,1,1,1. Write x,y,z for the numbers of edges on triples, between triples and doubles, and on doubles. Then H = 4x + 2y + z and z ≤ 4. If a triple sees k doubles, then 2k + z ≤ 9. For k ≤ 2 use z ≤ 4. For k = 3 the three are independent so z ≤ 3, and for k = 4 we have z = 0.
+
+If x = 0, any two triples see at most six doubles counting multiplicities by §189. Thus y ≤ 9. At nine some triple sees at least three, so z ≤ 3. This gives H ≤ 21. If x = 1 the adjacent triples see at most four doubles together. Apply the inequality for the remaining triple to obtain H ≤ 4 + 8 + 9.
+
+### 191   A path on the triples
+
+If x = 2 the ends of the path already share the middle. Thus at most one double sees both ends. No double sees the middle and an end, so y ≤ 5. To reach 22 we need y = 5 and z = 4. Every double sees a triple, and some double v sees both ends.
+
+Any double adjacent to v must see the middle. The middle and v share both ends and have at most three common neighbors by §189. Hence v sees at most one double. Removing it leaves at most two edges among the other three, a contradiction.
+
+The independent check low_pairs.py considers all 133,501 triangle-free graphs on seven labeled vertices. After the common neighbor tests the maxima of H at x = 0, 1 and 2 are 18, 20 and 21. The proof above needs only the uniform bound 21. The Lean source now leaves 31 triples at 131 edges and three at 132.
+
+---
+
+# Edges between two rows
+
+## Keeping the fifteen inequalities separate
+
+### 192   The exact restoration count
+
+We now test (t,p,s) = (4,24,39) and (5,20,39) at 131 edges by external enumeration. The first case has one unit of slack in §167, the second none. The caps on residual degree are eight on blanks and 9 − i elsewhere. Denote the vertex one below its cap by v if it exists. Write [v in U] as zero if there is no such vertex.
+
+For marks a,b let U be the union of their rows and M(a,b) the number of edges between those rows. Common members have no edges to U. Restoring the other four marks as in §164 leaves n = 38 − |U| vertices. From the 131 + 39 edges before deletion we remove the degrees in U, counting the internal edges twice. Thus
+
+> E = 170 − 9|U| + [v in U] + M(a,b).
+
+For n = 22 through 28 the edge floors are 42, 49, 56, 65, 74, 83 and 93. Smaller orders cannot occur since the rows have size at most eight. Exclude larger orders. Subtract 9n − 160 from the floor to get the gain g. The minimum m(a,b) for M(a,b) is 12 + g − [v in U].
+
+### 193   The total surplus
+
+Write i(x) for label size, d(x) for degree in Q, d for the number of blank edges and h(z) for the number of blank neighbors of z in Z. Each edge xy contributes i(x)i(y) to the sum of the M. Hence the sum R of M − m over the fifteen pairs is
+
+> H + J* + Σ i(x)d(x) − 131 − Σ m(a,b),
+
+where J* = d − Σ w(z)h(z). Reject negative R. Each mark's five incident surpluses sum to a number between zero and R, and the six such numbers sum to 2R.
+
+---
+
+# Matching the private groups
+
+## An integer test for the remaining contacts
+
+### 194   One row at a time
+
+For each mark a let P be its private group, Z(a) the positive vertices of its row, c its contacts from P to the blanks, and b(z) its contacts from P to z. Its incident surplus is
+
+> 8|P| − c + Σ wb + Σ over Z(a) of (degree − h + load) − Σ m(a,j).
+
+Here v, when present, is in Z by the check below. To see the formula, count neighbor label sizes at each row vertex. Each nonblank neighbor contributes one plus its weight. Count each b between zero and |P|, requiring zero on Zₐ and at least one elsewhere if z misses Z(a). Adjacent vertices in Z cannot share a neighbor in P.
+
+For each z, sum b(z) over the six groups to get d(z) − h(z) minus its degree in Z. The six c sum to 8t − 2d − Σh. For each pair add the known contributions between its rows to the lower bounds for edges between the two private groups in §§38, 60 and 66. This cannot exceed m plus either incident surplus. The supplement gives the exact inequalities.
+
+### 195   The searches
+
+With four blanks, enumerate the six larger labels as in §183, identifying equal inventories under mark permutations. In size patterns 432222 and 333222 there are 141 and 174 orbits. The respective maxima of H are 12 and 14. Even J* = 4 leaves R negative if v is blank or private. For v in Z the two searches try one and 1,092 assignments of the graph, v, d and h.
+
+With five blanks the sizes are one triple and eight doubles. Use §189 for each pair in Z and branch on edges as in §183. The 4,746 assignments in five_rows.py and all those in four_full.py fail the private counts. This leaves 28 external candidates at 131 edges and three at 132. Neither exclusion enters the Lean lists.
+
+---
+
+# Restoring a vertex
+
+## Hitting the cliques through one center
+
+### 196   A strong independent set
+
+In the graph induced by the neighbors of x, call an independent set I strong if it meets every maximal clique of the link, including isolated vertices. These cliques correspond to the nonsingleton maximal cliques through x in G, by adding x.
+
+Isolate x. Suppose we have reduced the remaining graph as in §185, preserving an obstruction in each of its nonsingleton maximal cliques. Restore just the edges from x to I. They are lone by independence. No triangle is created, so old lone edges remain lone and there is still no four-clique.
+
+Every original maximal clique through x contains a restored edge. Every original maximal clique avoiding x remains maximal when x is isolated, so it retains its obstruction. This proves the reduction if we can repeat the operation until §184 applies. Equivalently it suffices to find one such center in each induced subgraph failing §184. Choose a smallest induced subgraph with no reduction to see this.
+
+### 197   A test on an ordered pair
+
+For an edge xy let I consist of the neighbors of x that miss y, including y itself. If I is independent then it is strong. A clique of the link missing I could be extended by y.
+
+Suppose each four-clique Q either has a determining pair as in §184 or contains an ordered pair x,y passing this independence test. Both tests persist in induced subgraphs retaining Q. A failure of §184 therefore supplies a center for §196. This proves the saving of thirteen under H(n) ≥ 13 by §187.
+
+We may also dispense with both tests whenever there is a vertex of degree at least thirteen. Its open neighborhood contains no maximal clique since the center could be added. This argument allows triangles in the neighborhood.
+
+---
+
+# A fifth live neighbor
+
+## When the center occurs in just one four-clique
+
+### 198   Three outsiders are necessary
+
+Let Q fail §184. Fix x in Q and put K = Q minus x. Write D for the live neighbors of x outside Q. Each y in K must see some vertex in D. Otherwise xy determines Q.
+
+Suppose the test of §197 fails at x for each y in K. Then y misses both ends of an edge of the link. Both ends are live neighbors of x. Neither is y since the other end misses y. Thus both are outside Q. Including the vertex seen by y gives |D| ≥ 3. This proves the saving if every undetermined four-clique contains a vertex incident to at most five live edges. In particular it handles the example of §186.
+
+### 199   The sixth neighbor
+
+Suppose |D| = 3. Choose one outside neighbor in D for each of the three members of K. For each choice, the other two vertices of D must form the missed edge. A repeated choice makes a second four-clique with x and the two members choosing it. Three distinct choices make D a triangle, again giving another four-clique through x.
+
+Thus a vertex of live degree six belonging only to Q suffices as well. These local conditions can be used on different four-cliques in the same host. The Lean source through this step is UNVERIFIED.
+
+On the 32,768 hosts of §187, clique_links.py uses the old deletion method if possible and otherwise restores a vertex. The 1,452 previously excluded hosts each take one restoration. In every case the result is a spanning graph with no four-clique and with an obstruction in each original nonsingleton maximal clique.
+
+---
+
+# The two exceptional links
+
+## A written extension for degree six
+
+### 200   When every member has small live degree
+
+Assume every vertex on any four-clique has live degree at most six. This condition is hereditary. Repeatedly apply §196 at any vertex on a four-clique whose link has a strong independent set. We describe what is left. This extension is written only.
+
+In the link at a remaining four-clique vertex, put aside isolates. They can always be included. Fix a triangle K and let D be the other vertices, at most three. Each member of K misses an edge in D by §197, hence sees at most one vertex there. Let r count vertices of D seeing K.
+
+For r ≤ 1 take a strong independent set in D containing the one vertex seeing K if present. Such a choice is possible through any prescribed vertex on at most three vertices, by inspection of the graphs with zero, one, two or three edges. Include a member of K missing that vertex if possible, or any member if r = 0. This hits every mixed clique and hits K whenever K is maximal.
+
+### 201   Two or three attachments
+
+At r = 2 name the attachments a,b. Each sees a member of K missing the other two outsiders. The third outsider z therefore sees both a and b. If a sees b, take b and a member of K seeing a. A missed clique containing z extends by b and one avoiding z extends by that chosen member. If a misses b and some member of K sees neither, take that member and both a,b.
+
+Otherwise the three members choose a,b with multiplicities two and one. This is a five-cycle with one vertex replaced by two adjacent twins. At r = 3 the attachments are a matching and D is a triangle. This is the triangular prism. The program finds exactly 18 and six exceptional links respectively among the 4,096 graphs on six vertices with a specified triangle.
+
+---
+
+# The remaining four-cliques
+
+## Shared triangles and the line graph of K₅
+
+### 202   Pairs sharing a triangle
+
+Both exceptional links contain exactly two triangles. Thus every vertex on a remaining four-clique lies in exactly two four-cliques. No five-clique remains. The doubled cycle gives two four-cliques sharing a triangle T. At each member of T the link must have this same type, since the prism triangles are disjoint.
+
+Delete one edge of T for each such pair. It belongs to no maximal triangle. In the link at one end, the other two members of T are adjacent twins, so any common neighbor other than the third member sees that member. The triangle T itself extends. No further four-clique uses this edge. Each affected four-clique retains a triangle.
+
+### 203   Five stars
+
+An unpaired four-clique Q has prism links at each member v. Its other four-clique Q(v) meets Q only at v. Each pair u,v in Q has one common neighbor outside Q by the matching in the prism. This neighbor lies in Q(u) and Q(v). All six such neighbors are distinct since none lies in three four-cliques. They fill the four Q(v) together with the original vertices.
+
+This gives the line graph of K₅. The five four-cliques are its stars and each vertex belongs to two stars. All six live edges at every vertex are used, so no further triangle touches it. Index the stars modulo five. Give their intersection ij the color i + j modulo five. Adjacent vertices differ in color. Keep edges whose colors differ by one in either direction. The retained graph is triangle-free and each original triangle contains a retained edge since a five-cycle has independence number two.
+
+These components are disjoint on live edges from all other triangles. Leave lone edges unchanged. The retained edges here are lone and §202 handles the other four-cliques. Restoring the deleted vertices proves the saving at thirteen. The general problem and all four layer tests remain open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
