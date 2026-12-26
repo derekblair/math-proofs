@@ -62,7 +62,9 @@ theorem job_size (P : Poset) (v : Weight (Fin P.code.N))
   simp only [job,jobBudget,budget,csize_prod,csize_nat]
   refine Nat.add_le_add_right (Nat.add_le_add_left
     (Nat.add_le_add_right (Nat.add_le_add prog ?_) 1) _) 1
-  exact flag_size len _ root b.2 _
+  classical
+  exact flag_size len (layout v (selected P) C) root b.2
+    (fun r => decide (r.2 = (baseline P v : ℤ) ∧ outside C d))
 
 /-- The same evaluator works for all signed weight functions, all decision
 lists and all posets. Timing starts at the generated job. -/

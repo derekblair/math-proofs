@@ -105,15 +105,21 @@ theorem memory_size (k : ℕ) (p : Plan) :
 section Cost
 variable {M : CostModel}
 
+private theorem pts_accumulate : PTS M fun q : (ℕ × List Word) × Word × ℕ × ℕ =>
+    accumulate q.1.1 q.1.2 q.2.1 q.2.2 := by
+  have a : PTS M fun q : (ℕ × List Word) × Word × ℕ × ℕ => q.1.2.getD q.2.2.1 [] :=
+    PTS.getD' PTS.fst.snd' PTS.snd.snd'.fst' []
+  have b : PTS M fun q : (ℕ × List Word) × Word × ℕ × ℕ => q.1.2.getD q.2.2.2 [] :=
+    PTS.getD' PTS.fst.snd' PTS.snd.snd'.snd' []
+  unfold accumulate
+  exact pts_plus PTS.fst.fst' PTS.snd.fst' (pts_times PTS.fst.fst' a b)
+
 theorem pts_line : PTS M fun q : ℕ × List Word × Line => line q.1 q.2.1 q.2.2 := by
-  have step : PTS M fun q : (ℕ × List Word) × Word × ℕ × ℕ =>
-      accumulate q.1.1 q.1.2 q.2.1 q.2.2 :=
-    pts_plus PTS.fst.fst' PTS.snd.fst' (pts_times PTS.fst.fst'
-      (PTS.getD' PTS.fst.snd' PTS.snd.snd'.fst' [])
-      (PTS.getD' PTS.fst.snd' PTS.snd.snd'.snd' []))
   have n : PTS M fun q : ℕ × List Word × Line => q.1 := PTS.fst
-  have pk : PolyIn (fun q : ℕ × List Word × Line => q.1) csize := n.2.mono fun _ => by simp
-  refine pts_foldl_gen step (n.pair PTS.snd.fst') (pts_takeB n (PTS.const [])) PTS.snd.snd'
+  have pk : PolyIn (fun q : ℕ × List Word × Line => q.1) csize := n.2.mono fun q => Nat.le_succ q.1
+  unfold line
+  refine pts_foldl_gen pts_accumulate (n.pair PTS.snd.fst')
+    (pts_takeB n (PTS.const ([] : Word))) PTS.snd.snd'
     (((PolyIn.const 3).mul pk).add (PolyIn.const 1)) ?_
   intro q i _
   exact (csize_bools (line q.1 q.2.1 (q.2.2.take i))).trans_eq
@@ -125,10 +131,11 @@ theorem pts_memory : PTS M fun q : ℕ × Plan => memory q.1 q.2 := by
   have n : PTS M fun q : ℕ × Plan => q.1 := PTS.fst
   have init := PTS.cons' (pts_takeB n (PTS.const [true]))
     (PTS.cons' (pts_minusOne n) (PTS.const []))
-  have pk : PolyIn (fun q : ℕ × Plan => q.1) csize := n.2.mono fun _ => by simp
+  have pk : PolyIn (fun q : ℕ × Plan => q.1) csize := n.2.mono fun q => Nat.le_succ q.1
   have len : PolyIn (fun q : ℕ × Plan => q.2.length) csize :=
     PolyIn.self.mono fun q => (length_le_csize _).trans (csize_snd_le q)
   have width := ((PolyIn.const 3).mul pk).add (PolyIn.const 2)
+  unfold memory
   refine pts_foldl_gen step n init PTS.snd
     (((len.add (PolyIn.const 2)).mul width).add (PolyIn.const 1)) ?_
   intro q i _
