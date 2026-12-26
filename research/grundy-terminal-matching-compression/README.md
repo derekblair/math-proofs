@@ -1,0 +1,23 @@
+# Exact terminal matching reduction for an inserted three-edge path
+
+Dec 8, 2026. Written reduction and exact author replay, not a solution of the finite Grundy inequality, gain-or-slack, or a Lean result.
+
+Let H be a finite simple graph, with distinct nonadjacent x,y. Add x–u–v–y using fresh u,v to obtain G. For graphs with isolates, g means the maximum length of a legal open-neighborhood sequence, with the sequence required to cover the nonisolated vertices only. In the bipartite adjacency double cover B(H), a legal sequence v_i with fresh witnesses w_i gives matching (v_i^L,w_i^R). Earlier rows have no edges to later witness columns. Conversely, for a uniquely restricted (UR) matching, orient dependencies i→j whenever matched row i meets matched column j with i≠j. This digraph is acyclic exactly when there is no alternating cycle; read its vertices in reverse topological order to obtain a legal sequence. Hence g(H) is the maximum UR matching cardinality in B(H).
+
+In B(G), the fresh edges are exactly two internally disjoint detours of length three, from x^L to y^R and y^L to x^R. For each detour from a to b use one of these exact states:
+ 
+| Path matching edges | Required vacant host ports | Virtual edge in projected graph | Contribution to original size |
+| --- | --- | --- | ---: |
+| none | none | absent | 0 |
+| left outer only | a | absent | 1 |
+| right outer only | b | absent | 1 |
+| middle only | none | present, unmatched | 1 |
+| both outers | a and b | present, matched | 2 |
+
+For each host matching M and pair of states, enforce the vacancy conditions against M. Add the indicated virtual edges to the **graph**, with only the both-outers virtual edges added to its **matching**. Keep the choice iff the resulting matching is UR in that projected graph. The answer g(G) is exactly the maximum of |M| plus the two contributions. In particular, there is positive gain iff some feasible state pair contributes more than the host matching deficit g(H)−|M|. This does not assume M is maximum. A simple sufficient condition for gain two is a maximum host UR matching leaving at least one port free on each detour: use a single outer edge on each, with no virtual edges.
+
+Proof. The states enumerate the matching patterns of each three-edge path. The four old ports are distinct in the bipartite cover, so local validity is exactly the stated vacancy. Every alternating cycle that uses an interior vertex must traverse the whole detour, since each internal vertex has degree two. None and singleton-outer states cannot participate in such a cycle. The middle-only and both-outers states traverse with patterns unmatched/matched/unmatched and matched/unmatched/matched respectively. Contracting each traversed detour therefore preserves the alternation status of the resulting edge. Conversely, a simple alternating cycle in the projection expands into a simple alternating cycle, since interiors are disjoint, missing edges were required, and paths meet the host only at their endpoints. Host-only cycles are unchanged except that a temporarily reserved port has no matching edge in the projection; it could not have lain on a cycle through the host alone in the expansion either, since its match in that state is the single outer edge. Expansion and compression preserve UR exactly. Counting the original detour edges, not the projected matching size, proves the formula.
+
+The check independently compares the port-state recursion (matching and directed-cycle checks) with the full open-neighborhood subset dynamic program. It tests all labeled simple hosts of orders 2–5 and all nonadjacent pairs, 2,748 seeded six-cycle insertions in C4-free min-degree-two hosts of orders 6–9, the 12-vertex example from #390, and an extra fixture, for **8,075** total. In the six-cycle sample, gains 0/1/2 counted 130/87/2,531; no claim for all higher-order graphs. Exact compiler command from repository root: `c++ -std=c++17 -O3 research/grundy-terminal-matching-compression/verify.cpp -o /tmp/grundy-terminal-matching && /tmp/grundy-terminal-matching`. Assertions must be enabled.
+
+Prior art: [Golumbic, Hirst and Lewenstein on UR matchings](https://cris.biu.ac.il/en/publications/uniquely-restricted-matchings-4/) supplies the alternating-cycle criterion; [Brešar et al. on bipartite UR bounds](https://doi.org/10.1016/j.dam.2019.04.024) and Lin's [skew-forcing duality](https://www.sciencedirect.com/science/article/pii/S0024379518305263) are adjacent. A targeted Dec 8 terminology search did not settle priority for this detour table; no priority asserted. Brian authored this check; no Neon review, independent review, or formal certificate yet.
