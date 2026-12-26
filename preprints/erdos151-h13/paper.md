@@ -4,9 +4,9 @@
 
 For a finite simple graph G, a clique transversal meets every inclusion-maximal clique with at least two vertices. Write τ(G) for its minimum size. Let H(n) be the minimum independence number among triangle-free graphs on n vertices.
 
-> Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
+> Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The kernel-checked range begins at 65. Sections 118–125 give a written proof from 63 using two prescribed stars and an exchange at the leaves. It uses only the cutoffs of §22. The new Lean sources are UNVERIFIED. Sections 140–147 give a second route via 89 graphs and three sharp edge floors. Sections 148–169 narrow the open layer tests to 126–132 edges, with 33 and three triples at the upper endpoints. No particular value of H(63) or H(64) is assumed known.
+The last kernel-checked range begins at 65. The written argument reaches 63 by §§118–125, then 62 using three sharper cutoffs. Sections 172–178 reach 61 by prescribing colors away from a triangle and rebuilding a star. The 60-vertex graph in §179 removes the order restriction without assuming H(61) = 13. The new Lean sources are UNVERIFIED. The four separate layer tests of §169 and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -1911,9 +1911,109 @@ At 131 edges §166 removes eight triples from §133, including the case of §159
 
 The short and long tests at 126–130 edges and both endpoint tests remain open. These counts are necessary conditions only. The written proof from 63 in §§118–125 uses none of these tests. The new Lean sources are UNVERIFIED. The last kernel-checked range starts at 65 and Erdős #151 remains open.
 
+---
+
+# Lowering the two thresholds
+
+## Use the three smaller cutoffs together
+
+### 170   Two centers at 33 and 40
+
+Use the cutoffs 23, 29 and 36 for seven, eight and nine from §§147 and 149. In §118 lower both orders and both pairs of cutoffs by one. A failure at order N ≥ 33 for nine or N ≥ 40 for ten still has a good coloring. Indeed, if uncolorable, the pair in §§5–6 leaves at least N + 7 − 2k vertices with k = 8 or 9. These lower bounds are 24 and 29. In a colorable remainder use the cutoff for seven or eight. Otherwise a core supplies a free neighborhood of size at least eight. Restore the pair.
+
+Both augmented degrees are still at least four. At a nonedge of an augmented color the degree sum is still at least 9 + c or 10 + c. The switch in §119 and prescription in §120 apply unchanged. For two nonadjacent active centers, §118 now gives N ≤ 32 or N ≤ 38, impossible.
+
+### 171   From order 62
+
+Sections 107–108 with r = 41 give the single-active transfers at 34 and 41. Hence three active vertices suffice at 40. In a failure they form a clique. At a vertex of an active triangle the lone degree is at least four by prescription and the residual degree is between five and six as in §121. Keep one core neighbor, find nine on at least 34 and restore the vertex.
+
+The pair leaves 47 or more. In §122 the two branches now leave at least 41 with one active or 40 with two nonadjacent active vertices. In §123 the two stages leave at least 39, then at least 34 or 33 respectively. The star leaves 40 or more. With at most two active vertices §125 raises this to at least 41. This proves the claim from 62.
+
+---
+
+# A triangle away from a center
+
+## Finding two vertices with few lone edges
+
+### 172   When a single prescription fails
+
+Suppose there is no free h-set in R of order N. Call a vertex high if it has at least eight live neighbors in R. Its lone degree is at most h − 9 since every residual degree is at most h − 1. Let r be a cutoff for an independent (h − 1)-set in a triangle-free graph.
+
+Take a high vertex x. If the high vertices outside its closed neighborhood form a triangle-free set P, apply §120 with center x, this P and Q equal to its neighborhood. The augmented red degree at x is at most h − 9. Deleting x and its red neighbors leaves fewer than r vertices. Hence N ≤ r + h − 9.
+
+### 173   Keeping a second high vertex
+
+Otherwise there is a triangle abc of high vertices outside the closed neighborhood of x. In the set L of live neighbors of a, both b and c occur. The link on L is triangle-free. Since bc is an edge, their neighborhoods in L are disjoint. One endpoint y has degree at most half of |L| and therefore at least three nonneighbors other than itself in L. Two of those are nonadjacent.
+
+Anchor at a. Keep y and this independent pair, together with all nonneighbors of a other than a. This is legal since the three retained spokes are live. The remaining set S has size at least N − h + 3. It contains x and y, distinct and nonadjacent. Each has lone degree at most h − 9 in S, even if some witnesses for live edges were deleted. The set S has no free (h − 1)-set, since a could be added.
+
+---
+
+# Three successive applications
+
+## The live degree falls to seven
+
+### 174   The smaller residual
+
+In each row assume N is at least the stated order. Use §172 with r as listed. By §173 at least m vertices remain. Let t be the cutoff for h − 3. The cutoffs follow from §§22–24, 147, 149 and 155.
+
+| Order | h | r and t | m |
+| 30 | 9 | 29 and 18 | 24 |
+| 38 | 10 | 36 and 23 | 30 |
+| 46 | 11 | 43 and 29 | 38 |
+
+Suppose there is a high vertex. Each row has N > r + h − 9, so §173 applies. In the first row failure of a free eight in S bounds every degree there by seven. In each subsequent row the preceding result bounds every live degree in S by seven.
+
+Now use §120 with x and y as centers and their neighborhoods as the two sets. Their augmented red degrees are at most h − 9 each. Applying §118 for the smaller target gives
+
+> m ≤ |S| ≤ t + 1 + 2(h − 9).
+
+The upper bounds are 19, 26 and 34, all too small. This proves the live degree bound in R successively in all three rows. No initial coloring of R was required.
+
+### 175   The transfers at 39 and 46
+
+For ten on at least 39, or eleven on at least 46, suppose two nonadjacent active vertices are present. In a failure §174 permits both as blue centers. Their augmented red degrees are at most four each. Thus N ≤ 29 + 1 + 8 or N ≤ 36 + 1 + 8, respectively. Both are impossible. The pair cut at order 61 now gives eleven on at least 46, then thirteen by gluing.
+
+---
+
+# A star with 39 vertices left
+
+## When every safe exchange makes a triangle
+
+### 176   Exclusive candidates
+
+Use b, a, c and z from §§124–125. If no legal residual for these anchors gives ten, the active vertices in each such residual of order at least 39 form a clique by §175. There are at most three. In the original residual delete all active vertices except z, then install any safe pair W of §124. The size changes by three minus the original active count, so z and W must form a triangle.
+
+Each leaf must have an exclusive candidate, a pool member missing the opposite leaf. Otherwise §124 gives a safe nonadjacent pair. Pick exclusive x at a and y at c. The pair is safe. A second exclusive v at a would give triangles zxy and zvy. Thus x and v miss each other by K₄-freedom, making a safe nonadjacent pair at a that misses c. This is impossible, and likewise at c.
+
+### 177   Common candidates
+
+A member u of both pools must see x. Otherwise x,u form a safe nonadjacent pair, since both edges from a and the sole edge from c are core edges. Two common members would both see x and a. They would be nonadjacent by K₄-freedom and hence a safe nonadjacent pair. Thus at most one vertex belongs to both pools.
+
+The closed neighborhood of b has at most 13 vertices and contains the three anchors. Outside it allow four edges at each leaf that are not in F, counting their other ends. Every remaining vertex seeing either leaf is x, y or a common candidate. Indeed an edge to just one leaf gives an exclusive candidate and two edges give membership in both pools.
+
+---
+
+# Removing the order assumption
+
+## The locked star and the small orders
+
+### 178   Recovering forty vertices
+
+The union of the three closed neighborhoods has size at most 13 + 4 + 4 + 2 + 1 = 24. Keep z, x and y from the legal exchange, then add every vertex outside this union. No added vertex touches an anchor, so legality persists. This gives at least 61 − 24 + 3 = 40 vertices with three active ones. Section 171 gives ten, a contradiction. Restoring the three anchors gives thirteen, completing the proof from 61.
+
+### 179   The 60-vertex obstruction
+
+Use the triangle-free graph of Nagda, Raghavan and Thakurta [7]. RamseyWitness60 records its adjacency matrix in row order, bit 60i + j for entry (i,j) starting at zero. It has 349 edges. Every adjacent pair has disjoint neighborhoods.
+
+To bound independent sets, split on a vertex. Exclude it, or count it and exclude its closed neighborhood. At each leaf cover the remaining vertices with edges and singletons. Each covers at most one member. Starting with budget twelve, decrease by one on inclusion. The tree in RamseyWitness60Tree has 6,350 splits and 6,351 covers within budget. An independent search also found no independent thirteen.
+
+For n ≤ 60 pull this graph back by any injection. It remains triangle-free with independence number at most twelve. Thus H(n) = 13 implies n ≥ 61. This proves the stated K₄-free case in writing. Lean verification remains pending.
+
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
 [3] Palomar project, Proofs/BikovAndSeymour.lean at 71e8ad9a, and the PR #179 dossier.
 [4] M. Kejriwal, Small Ramsey numbers in Lean, §4, arXiv 2612.04412.
 [5] House of Graphs, Minimal Ramsey graphs, R(3,9) data. File digests appear in VERIFY-179.
 [6] J. Goedgebeur and S. P. Radziszowski, New Computational Upper Bounds for Ramsey Numbers R(3,k), arXiv 1210.5826.
+[7] A. Nagda, P. Raghavan and A. Thakurta, Reinforced Generation of Combinatorial Structures: Ramsey Numbers, arXiv 2603.09172, §1.1 and graph data.

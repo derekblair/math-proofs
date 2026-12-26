@@ -110,7 +110,7 @@ def page(c, i, text, size, count):
     font(c, SANS, 9, True)
     line(c, LEFT, 39, "MATH PROOFS     /     EXTREMAL GRAPH THEORY", TEAL)
     font(c, MONO, 8.5)
-    line(c, RIGHT, 39, "PR 179    ·    15 DEC 2026", GRAY, 1)
+    line(c, RIGHT, 39, "PR 179    ·    26 DEC 2026", GRAY, 1)
     rule(c, 51)
     y = 90
     for block in text.strip().split("\n\n"):
@@ -146,7 +146,7 @@ def page(c, i, text, size, count):
             y = paragraph(c, y, block, size * 1.39) + 8
     rule(c, 787, "9EB9BA")
     font(c, SANS, 9, True)
-    line(c, LEFT, 805, "ERDŐS #151     /     CONDITIONAL REDUCTION", GRAY)
+    line(c, LEFT, 805, "ERDŐS #151     /     THE K₄-FREE CASE AT H = 13", GRAY)
     font(c, MONO, 9)
     line(c, RIGHT, 805, f"{i:02}   /   {count:02}", TEAL, 1)
     return y - 8
@@ -155,10 +155,10 @@ def page(c, i, text, size, count):
 def render():
     pages = Path("paper.md").read_text(encoding="utf-8").split("\n---\n")
     pdf = cairo.PDFSurface("paper.pdf", WIDTH, HEIGHT)
-    pdf.set_metadata(cairo.PDF_METADATA_TITLE, "Erdős #151 at H = 13 — a conditional reduction for K₄-free graphs")
+    pdf.set_metadata(cairo.PDF_METADATA_TITLE, "Erdős #151 at H = 13 — a written proof for K₄-free graphs")
     pdf.set_metadata(cairo.PDF_METADATA_AUTHOR, "Math Proofs project")
     for field in (cairo.PDF_METADATA_CREATE_DATE, cairo.PDF_METADATA_MOD_DATE):
-        pdf.set_metadata(field, "2026-12-15T00:00:00Z")
+        pdf.set_metadata(field, "2026-12-26T00:00:00Z")
     for i, text in enumerate(pages, 1):
         for tenth in range(114, 89, -1):
             size = tenth / 10
