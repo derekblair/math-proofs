@@ -357,6 +357,33 @@ def predictions():
     return rows
 
 
+def recursive_probes():
+    """Compare with the independent recursive rational solver at every
+    short-grid node and at the last original node. The repeated type
+    forces a successor solve with 6 * binom(8, 2) = 168 unknowns.
+    """
+    D, B = entries(2)
+    for copies in (1, 2):
+        pop = (1, 1, copies)+(0,)*8
+        n = sum(pop)
+        G, _, width = dimensions(2, n)
+        p = records(2, pop)
+        points = []
+        for t in [*range(2, n+3), G]:
+            assert t not in rejected(2)
+            A = [[a+t*b for a, b in zip(row, powers)] for row, powers in zip(D, B)]
+            v = reference["comom"](A, pop)
+            assert v == at(p, t)
+            if t < G:
+                points.append((t, int(v)))
+        num, den = lagrange_pair(points, 40 if copies == 1 else width)
+        assert num == den*recover(p, G, rejected(2))
+        if copies == 1:
+            assert (num, den) == (432, 144)
+        print(f"{copies} isolated, {len(points)+1} recursive samples including {G}, "
+              f"short pair ({num}, {den})")
+
+
 def check():
     for row in predictions():
         print(*row)
@@ -370,9 +397,7 @@ def check():
             points = [(t, at(p, t)) for t in range(1, g+1) if t not in missing]
             assert recover(p, g, missing) == reference["interp0"](points) == p[0]
             tests += 1
-    pop = (1, 1, 1)+(0,)*8
-    small = [(t, at(records(2, pop), t)) for t in range(2, 6)]
-    assert lagrange_pair(small, 40) == (432, 144)
+    recursive_probes()
     print(f"Checked {tests} subgrids and the 40-bit proper-core pair. No TM2 clock or Lean execution.")
 
 
