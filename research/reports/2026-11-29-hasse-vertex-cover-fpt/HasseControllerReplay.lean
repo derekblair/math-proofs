@@ -1,5 +1,6 @@
 import HasseStackReplay
 import HasseDispatchTime
+import HasseFullTime
 
 /-! Relate the executable checks to both concrete machines. The
 replay budget is a cutoff for the observer. It never enters a stack. -/
@@ -37,6 +38,14 @@ theorem adaptiveReplay_empty (I : Input) (hk : hasCoverAtMost I 0) :
       (Replay.initial Private (encodeInput I))) (encodeCount I.n.factorial) = true := by
   rw [← emptyCore_count I ((emptyCore_iff I).mpr hk)]
   exact adaptiveReplay I (emptyBudget_eq I hk).le
+
+/-- Full cores have a computable cutoff and answer obtained without
+evaluating any sample or even constructing the interpolation width. -/
+theorem adaptiveReplay_full (I : Input) (h : (Exec.core I).length = I.n) :
+    Replay.accepts (Replay.run adaptiveCode (fullBudget I.n) (some .header)
+      (Replay.initial Private (encodeInput I))) (encodeCount (Exec.candidates I).card) = true := by
+  rw [← fullCore_count I h]
+  exact adaptiveReplay I (adaptiveBudget_full I h)
 
 /-- The time reported by a successful full replay is sufficient for
 the actual machine, with no correctness assumption on the input. -/

@@ -159,6 +159,7 @@ import HassePairedController
 import HassePairedTime
 import HasseEmptyOrder
 import HasseFullOrder
+import HasseFullTime
 import HasseCoreProbe
 import HasseCoreDispatch
 import HasseDispatchTime
@@ -246,7 +247,8 @@ open Lean
     `HasseScaledRow, `HasseScaledTime, `HasseDigitMatch, `HasseOffsetMatch,
     `HasseCoefficientWord, `HasseConvolutionScan, `HasseOrdinaryRow, `HasseOrdinaryTime,
     `HassePairedEntry, `HassePairedRun, `HasseFramedTime, `HassePairedController, `HassePairedTime,
-    `HasseEmptyOrder, `HasseFullOrder, `HasseCoreProbe, `HasseCoreDispatch, `HasseDispatchTime, `HasseStackReplay, `HasseControllerReplay]
+    `HasseEmptyOrder, `HasseFullOrder, `HasseFullTime,
+    `HasseCoreProbe, `HasseCoreDispatch, `HasseDispatchTime, `HasseStackReplay, `HasseControllerReplay]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2457,3 +2459,10 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.probeCost
 #print axioms HasseCounting.Stack.SampleSweep.fullCost
 #print axioms HasseCounting.Stack.SampleSweep.adaptiveInterp_le
+#print axioms HasseCounting.Stack.SampleSweep.fullBudget
+#print axioms HasseCounting.Stack.SampleSweep.adaptiveBudget_full
+#print axioms HasseCounting.Stack.SampleSweep.fullFactor
+#print axioms HasseCounting.Stack.SampleSweep.fullFactor_prim
+#print axioms HasseCounting.Stack.SampleSweep.fullBudget_bits
+#print axioms HasseCounting.Stack.SampleSweep.adaptiveMachine_full
+#print axioms HasseCounting.Stack.SampleSweep.adaptiveReplay_full

@@ -55,6 +55,10 @@ class Poly(dict):
         # share exactly this power, including the case 0^0 = 1.
         if self == exponent == 2*var("k"):
             return var("Q")
+        # Only the full-core identity uses u=n=h, with u^u left
+        # explicit. This is parameter bounded precisely because n=h.
+        if self == exponent == var("u"):
+            return var("U")
         # For degree checks alone, powers depending only on core length
         # h count as parameters. Reject either a label or a width here.
         if all(set(key) <= {"h"} for p in (self, exponent) for key in p):
@@ -125,6 +129,7 @@ SOURCES = {
                   "scanCost listCost Cover.initCost coverCost"),
     "CensusFlow": "Census.stepCost labelCost initCost censusCost",
     "CoreDispatch": "shortcutCost probeCost fullCost", "DispatchTime": "emptyBudget",
+    "FullTime": "fullBudget fullFactor",
     "OrderSetup": "setupCost", "OrderLoop": "sweepCost", "Controller": "ordFactor",
 }
 
@@ -473,6 +478,20 @@ def check_dispatch(defs, n):
             order_factor*N**8 - orders, factor*N**8 - total]
 
 
+def check_full_budget(defs):
+    n = var("u")
+    full = evaluate(defs, "fullCost", n)
+    _, _, orders, total = controller_parts(defs, n, n, full)
+    budget = evaluate(defs, "fullBudget", n)
+    assert total == evaluate(defs, "adaptiveBudget", n, orders) == budget
+    factor = evaluate(defs, "fullFactor", var("k"))
+    assert factor == 51 + 238*var("Q")
+    assert budget.degree(u=1, U=0) == 6 and budget.degree(u=0, U=1) == 1
+    # Check each coefficient both outside the sweep and per trial.
+    # Only after this step bound n^n by (2k)^(2k) using n=h<=2k.
+    return [(51 + 238*var("U"))*(n*n+n+1)**3 - budget]
+
+
 def check():
     if not __debug__:
         raise RuntimeError("enable Python assertions for the degree checks")
@@ -514,8 +533,9 @@ def check():
     slack.extend(check_controller(defs, var("h"), n))
     slack.extend(check_multiplier(defs, n))
     slack.extend(check_dispatch(defs, n))
+    slack.extend(check_full_budget(defs))
     check_prefix_windows(defs)
-    print(f"Checked {bindings} size bindings and fields. Empty core: 285(n+1)L². "
+    print(f"Checked {bindings} size bindings and fields. Empty core: 285(n+1)L². Full core: (51+238n^n)L³. "
           "Original pair width at h=n=0: 2329680994297496.")
     print(f"Analyzed {len(defs)} source definitions. Checked {len(slack)} polynomial differences "
           f"({sum(map(len, slack))} nonzero coefficients).")
