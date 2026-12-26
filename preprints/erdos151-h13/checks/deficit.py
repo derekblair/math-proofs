@@ -65,21 +65,53 @@ def five_full():
     print('five blanks, full groups, maximum ordered weights by quad count', maxima)
 
 
-def five_shortfall():
-    # All labeled simple graphs on four triples followed by two doubles.
-    # Compute loads from weights and links from degrees independently.
-    edges = list(combinations(range(6), 2))
-    weights = (2, 2, 2, 2, 1, 1)
-    triangle_free = bounded = 0
-    maxima = [0]*5
+def graphs(size):
+    """Every labeled triangle-free graph, as neighbor masks."""
+    edges = list(combinations(range(size), 2))
     for code in range(1 << len(edges)):
-        rows = [0]*6
+        rows = [0]*size
         for k, (i, j) in enumerate(edges):
             if code >> k & 1:
                 rows[i] |= 1 << j
                 rows[j] |= 1 << i
-        if any(rows[i] & rows[j] for i, j in edges if rows[i] >> j & 1):
-            continue
+        if all(not (rows[i] & rows[j]) for i, j in edges if rows[i] >> j & 1):
+            yield rows
+
+
+def walks():
+    # A vertex can be outside T, in T with no charge, or in T with one.
+    # Test the moment for arbitrary middle sets, then the link bound for U ⊇ T.
+    moments = bounds = 0
+    for size in (4, 5):
+        sets = [tuple(i for i in range(size) if mask >> i & 1) for mask in range(1 << size)]
+        for rows in graphs(size):
+            for q in product((-1, 0, 1), repeat=size):
+                t = sum(1 << i for i in range(size) if q[i] >= 0)
+                pairs = combinations(sets[t], 2)
+                if any((rows[i] & rows[j]).bit_count() > q[i]+q[j] for i, j in pairs):
+                    continue
+                n = [(row & t).bit_count() for row in rows]
+                r = len(sets[t])
+                b = q.count(1)
+                saved = sum(n[i]*q[i] for i in sets[t])
+                for u, vertices in enumerate(sets):
+                    links = sum((rows[i] & u).bit_count() for i in sets[t])
+                    square = sum(n[i]**2 for i in vertices)
+                    assert square+2*b+2*saved <= links+2*r*b
+                    moments += 1
+                    if t & u == t:
+                        assert links+2*b <= len(vertices)+r*b
+                        bounds += 1
+    assert (moments, bounds) == (2125664, 330351)
+    print('walk moments', moments, 'link bounds', bounds)
+
+
+def five_shortfall():
+    # Four triples followed by two doubles.
+    weights = (2, 2, 2, 2, 1, 1)
+    triangle_free = bounded = 0
+    maxima = [0]*5
+    for rows in graphs(6):
         triangle_free += 1
         loads = [sum(w for j, w in enumerate(weights) if row >> j & 1) for row in rows]
         if max(loads[:4]) > 4:
@@ -94,7 +126,7 @@ def five_shortfall():
                 maxima[b] = max(maxima[b], ordered)
     assert (triangle_free, bounded) == (5789, 3367)
     assert maxima == [26, 34, 40, 40, 40]
-    print('six-vertex graphs', 1 << len(edges), 'triangle-free', triangle_free,
+    print('six-vertex graphs', 1 << comb(6, 2), 'triangle-free', triangle_free,
           'triple loads at most four', bounded, 'maximum ordered weights by charge', maxima)
 
 
@@ -140,11 +172,18 @@ def census():
             weight, support = s+t-34, 34-t-p
             excess = weight-support
             q = max(0, weight-2*support)
+            # Compare with the two formulas in terms of the degree sum.
+            m = 2*e
+            assert q == max(0, s+3*t+2*p-102)
+            quad = q*(133-e) > 272-m-2*excess+q
+            deletion = 4*excess+q*(6+4*max(0, 128-e)) > 22*m-34*162
+            assert quad == (q*(264-m)+2*m+4*s+8*t+4*p > 816)
+            assert deletion == (5236+4*s+8*t+4*p+q*(6+2*max(0, 256-m)) > 22*m)
             # Charge disjoint neighborhoods against deficits below eight,
             # then against the surplus of the order-34 deletion line.
-            if q*(133-e) > 272-2*e-2*excess+q:
+            if quad:
                 counts[0] += 1
-            elif 4*excess+q*(6+4*max(0, 128-e)) > 44*e-34*162:
+            elif deletion:
                 counts[1] += 1
             elif t == 5 and p > 23:
                 counts[2] += 1
@@ -171,5 +210,6 @@ if __name__ == '__main__':
         raise SystemExit('checks require assertions')
     local_bounds()
     five_full()
+    walks()
     at_39()
     census()
