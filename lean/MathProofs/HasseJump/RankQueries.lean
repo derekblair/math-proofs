@@ -89,7 +89,7 @@ theorem histogram (j : ℕ) :
   have s : Spans (fun _ : Fin P.code.N × Fin P.code.N => 1) (sizes P.code.N) := by
     simpa only [Fintype.card_fin] using (sizes_span (V := Fin P.code.N))
   rw [query_eq P _ a _ s,mass_eq]
-  simp only [unit_score,Int.natCast_inj]
+  simp [unit_score]
 
 /-- The target comes from an unconditioned nonnegative run. -/
 def baseline := Frontier.score ((selected P).eval (clip v) (coversB P.code.rel))

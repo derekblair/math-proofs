@@ -36,7 +36,7 @@ theorem pair_charge (cover : A ∪ B = D) (a : WeakOrder A) (b : WeakOrder B)
   let l := (A ∩ B).toList
   have nd : l.Nodup := nodup_toList _
   have sep : l.toFinset = A ∩ B := by simp [l]
-  have e := glue a b l nd sep (u.code sep.subset) 0
+  have e := glue a b l nd sep (u.code (l := l) (by rw [sep])) 0
   rw [classes _ _ nd,sep] at e
   have eq : (∑ w : WeakOrder ↥(A ∪ B),
       if Same A (rank w) (rank a) ∧ Same B (rank w) (rank b) then charge w else 0) =
@@ -85,7 +85,7 @@ theorem integrate_union (cover : A ∪ B = D)
         · by_cases r : Same B (rank w) (rank b)
           · simp only [compress_eq,l,r,ite_true,true_and,locality _ _ _ l r]
           · simp [compress_eq,r]
-        · simp [compress_eq,l]
+        · simp [l]
       _ = _ := by rw [pair_charge cover a b u]; ring
   · rw [if_neg u,mul_zero,mul_zero]
     apply sum_eq_zero

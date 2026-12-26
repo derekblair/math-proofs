@@ -13,14 +13,13 @@ def Respects (D : Finset V) (f : V → ℕ) : Prop :=
 
 noncomputable def above (k : K) (B : Finset V) := B.filter fun y => R k (key y)
 
-omit [DecidableEq V] in
 theorem source_factor {C B D : Finset V} {k : K}
     (cover : C ∪ B = D) (onC : ∀ x ∈ C, key x = k)
     (off : ∀ x ∈ B, key x ≠ k) (src : ∀ x ∈ D, ¬ R (key x) k)
     (f g : V → ℕ) (u : Same B f g) :
     Respects key R D f ↔ Respects key R B g ∧ First C (above key R k B) f := by
-  have l : C ⊆ D := cover ▸ subset_union_left
-  have r : B ⊆ D := cover ▸ subset_union_right
+  have l : C ⊆ D := by rw [← cover]; exact subset_union_left
+  have r : B ⊆ D := by rw [← cover]; exact subset_union_right
   constructor
   · intro h
     refine ⟨fun x hx y hy => ?_,fun x hx y hy => ?_,fun x hx y hy => ?_⟩
@@ -65,7 +64,7 @@ theorem block_integral [DecidableEq K] (d : K → ℕ)
         fun x hx e => (least x hx).not_gt (inc _ _ e)
       have cover : C ∪ B = D := by
         ext x
-        simp only [C,B,mem_union,mem_filter]
+        simp only [C,B,mem_union,mem_filter,ne_eq]
         tauto
       have dis : Disjoint C B :=
         disjoint_left.mpr fun x a b => off x b (onC x a)
@@ -88,8 +87,7 @@ theorem block_integral [DecidableEq K] (d : K → ℕ)
       have sub : above key R (key z) B ⊆ B := filter_subset _ _
       rw [peel cover ⟨z,zc⟩ dis sub _ _ (source_factor key R cover onC off src),
         ih B sm,eq,card_insert_of_notMem fresh,polarity_add]
-      change _ = _ * (-1)
-      rw [mul_neg_one]
+      rw [show polarity 1 = -1 by norm_num [polarity],mul_neg_one]
     · rw [not_nonempty_iff_eq_empty.mp ne,integral_empty]
       simp [Respects,polarity]
 

@@ -14,6 +14,7 @@ variable {V : Type} [DecidableEq V] {C B N P D : Finset V}
 def First (C N : Finset V) (f : V → ℕ) : Prop :=
   (∀ x ∈ C, ∀ y ∈ C, f x = f y) ∧ ∀ x ∈ C, ∀ y ∈ N, f x < f y
 
+omit [DecidableEq V] in
 theorem pin (sub : N ⊆ B) (g : V → ℕ) :
     ∃ P ⊆ N, (∀ x ∈ P, ∀ y ∈ P, x = y) ∧
       ∀ f, Same B f g → (First C N f ↔ First C P f) := by
@@ -38,7 +39,7 @@ theorem first_iff (dis : Disjoint C P) (one : ∀ x ∈ P, ∀ y ∈ P, x = y)
     · simp [mark,a,b,eq x a y b]
     · simp [mark,a,out y b,(lt x a y b).le]
     · simp [mark,out x a,b,not_le.mpr (lt y b x a)]
-    · rw [one x a y b]
+    · simp [one x a y b]
   · intro u
     constructor
     · intro x hx y hy
@@ -68,7 +69,7 @@ theorem pin_charge (ne : C.Nonempty) (dis : Disjoint C P) :
   rw [← ((compressed (C ∪ P) (mark C)).sub subset_union_right).card,charge,levels,
     image_union,e,singleton_union,card_insert_of_notMem h,polarity_add]
   rw [mul_right_comm,polarity_sq,one_mul]
-  rfl
+  norm_num [polarity]
 
 theorem source_slice (cover : C ∪ B = D) (ne : C.Nonempty)
     (dis : Disjoint C B) (sub : N ⊆ B) (b : WeakOrder B) :
@@ -85,7 +86,7 @@ theorem source_slice (cover : C ∪ B = D) (ne : C.Nonempty)
   have agree : Same ((C ∪ P) ∩ B) (rank a) (rank b) := by
     rw [ab]
     intro x hx y hy
-    rw [one x hx y hy]
+    simp [one x hx y hy]
   have test (f : V → ℕ) : First C P f ↔ Same (C ∪ P) f (rank a) :=
     (first_iff cp one f).trans ⟨fun t => t.trans (compressed _ _),
       fun t => t.trans (compressed _ _).symm⟩

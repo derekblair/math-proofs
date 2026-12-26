@@ -39,7 +39,8 @@ theorem blocks_add_arcs [DecidableEq (Block S)] (ho : OutOk S) (hi : InOk S)
     have yz : blockOf S y = blockOf S z := Quot.sound hz
     exact (m z (mem_filter.mpr ⟨mem_univ _,yz.symm.trans e⟩)).not_gt (inc y z hz)
   rw [eq,card_image_of_injOn inj,cardRel_eq_card_tailsOf S ho,
-    card_sdiff_of_subset (subset_univ _),card_univ,Nat.sub_add_cancel (card_le_univ _)]
+    show U = univ \ tailsOf S from rfl,card_sdiff_of_subset (subset_univ _),card_univ,
+    Nat.sub_add_cancel (card_le_univ _)]
 
 /-- A rank assignment leaves no choice about which covers are required. -/
 def tied (E : Arcs V) (f : V → ℕ) : Arcs V :=

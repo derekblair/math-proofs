@@ -25,7 +25,9 @@ theorem Same.sub (u : Same A f g) (s : B ⊆ A) : Same B f g :=
 omit [DecidableEq V] in
 theorem Same.eq (u : Same A f g) {x y : V} (hx : x ∈ A) (hy : y ∈ A) :
     f x = f y ↔ g x = g y := by
-  rw [le_antisymm_iff,le_antisymm_iff,u x hx y hy,u y hy x hx]
+  constructor
+  · exact fun e => le_antisymm ((u x hx y hy).mp e.le) ((u y hy x hx).mp e.ge)
+  · exact fun e => le_antisymm ((u x hx y hy).mpr e.le) ((u y hy x hx).mpr e.ge)
 
 omit [DecidableEq V] in
 theorem Same.lt (u : Same A f g) {x y : V} (hx : x ∈ A) (hy : y ∈ A) :
@@ -71,8 +73,8 @@ theorem image_rank (a : WeakOrder A) :
 /-- The number of distinct lower levels reads the numerical rank. -/
 theorem lower_card (a : WeakOrder A) {x : V} (hx : x ∈ A) :
     ((A.filter fun y => rank a y < rank a x).image (rank a)).card = rank a x := by
-  have lt : rank a x < a.numLevels.val :=
-    mem_range.mp (image_rank a ▸ mem_image_of_mem (rank a) hx)
+  have lt : rank a x < a.numLevels.val := by
+    simpa only [rank,dif_pos hx] using (a.level ⟨x,hx⟩).isLt
   have e : (A.filter fun y => rank a y < rank a x).image (rank a) = range (rank a x) := by
     ext i
     rw [mem_range,mem_image]
@@ -89,7 +91,8 @@ theorem Same.card (u : Same A f g) :
     (A.image f).card = (A.image g).card := by
   have nd := nodup_toList A
   have c := u.code (l := A.toList) (by simp)
-  have e := congrArg (fun l : List ℕ => l.toFinset.card) c
+  have e : (codeL A.toList f).toFinset.card = (codeL A.toList g).toFinset.card :=
+    congrArg (fun l : List ℕ => l.toFinset.card) c
   rw [classes _ _ nd,classes _ _ nd] at e
   simpa using e
 
