@@ -22,8 +22,10 @@ decomposition and graph-edge requirements, the Lean source now
 contains draft proofs of the optimum, its size histogram and
 exclusion-first indexing. Further drafts construct incidence maps
 throughout a chosen derivation and evaluate the signed scores and
-histogram residues on bounded binary words. The
-formalization is partial and the drafts are \textbf{unverified}.
+histogram residues on bounded binary words. For each such tree and
+weight width a further draft gives one fixed program for all masks
+and weights, with gate and register access bounds. The formalization
+is partial and the drafts are \textbf{unverified}.
 Compilation, axiom checks and kernel replay are pending. The passage
 from local work counts to bit time is a written argument only.
 
@@ -1733,6 +1735,90 @@ prices the value calls. Encoding the inputs, generating branches,
 processing keys, control, addressing and final lookup still require
 the implementation argument below.
 
+\paragraph{One circuit for all masks and weights (unverified Lean draft).}
+Fix the supplied valid nice decomposition, its slots and the bound
+$2^B$ on weight magnitudes. Neither the masks nor the weights are
+needed to choose the gates. Prepare the ordered tables with every
+edge optional and both of its structural branches available whenever
+their local tests pass. Use input wires for the two mask bits of
+each edge and its biased $s$-bit weight. Each row now has a presence
+bit in addition to its score and residue. The empty leaf is present.
+At an edge instruction the skip branch uses the complement of the
+required bit and the take branch uses the allowed bit. Only the
+latter uses the weight input. The residues of both local branches
+are constants, including the sign and the factor for selection.
+Other local branches are present with constant values.
+
+Bind and collect even the disabled positions. A product ANDs the two
+presence bits. A competition ORs them and first runs the equal-best
+circuit unconditionally. For inputs $x,y$ with presence bits $a,b$
+and provisional winner $z$, use the two selections
+\[
+ u=\operatorname{mux}(a,z,y),\qquad v=\operatorname{mux}(b,u,x)
+\]
+on both payloads, where a true bit selects the first argument after
+the bit. Thus $v$ is the ordinary competition if both are present
+and copies the sole present operand if exactly one is present.
+With neither present the data are ignored. A product of present
+operands fits by adding the two subtree allowances. For alternatives
+take their maximum. These bounds apply before the mask decisions,
+so one width suffices throughout.
+
+Decode a disabled term as absence and extend products by absorption
+of absence on either side. For any continuation on keys, evaluating
+a bind amounts to composing the continuation with the local lists.
+Placing an alternative at an equal key preserves the continuation
+sum by distributivity, including when a term is absent. Applying
+these identities at the nodes gives the masked answer. Equality of
+the ordered lists after removing disabled entries would be too strong.
+For instance, collecting the three keys $x,y,x$ from the right with
+the last occurrence disabled keeps $x$ first in the fixed table.
+Deleting that occurrence before collection puts $y$ first.
+
+Ignoring payloads gives an exact ordered comparison with the
+unrestricted run, even before grouping. Expansion appends the same
+key list at each child position. Insertion stops at the same first
+hit, independently of the data. Induction therefore bounds the
+number of raw positions at a node by $S^2C\le 2^{2J+H}$.
+Each group has one output. The compiler resolves the final key to
+its unique location or to an absent constant.
+
+A product costs $P=10s+11k^2+1$ gates. A competition costs
+$A'=15s+7k+6(s+k)+1$. Give each raw position one further gate for
+a possible mask inversion. Each child table is produced once and
+its wires can be reused. With at most two products and one
+competition per position, the entire circuit costs at most
+\[
+ G_* = D\,2^{2J+H}(1+2P+A')
+     = D\,2^{2J+H}(22k^2+13k+41s+4).
+\]
+This is a separate construction from the value subtotal above.
+It includes presence and selection. The once-only construction of
+the wiring is outside the gate count.
+
+\paragraph{Numbered registers (unverified Lean draft).}
+The construction admits a program of $r\le G_*$ instructions.
+Literals and direct input projections can serve as operands.
+An inversion, product or competition creates a register and costs
+at least one gate. With $j$ results already stored, a register
+operand has type $\{0,\ldots,j-1\}$. Pushing a result makes it
+register zero and shifts every older index by one. Inductively,
+every earlier wire is still available with the same value for
+every input. The program and its output operand are fixed before
+any query.
+
+A sequential interpreter can instead read each register by scanning
+from the newest result. Reading index $i$ visits $i+1$ cells.
+Two operands at step $j$ and one final output read therefore cost
+at most $2\sum_{j=0}^{r-1}j+r=r^2$ cell visits, including $r=0$.
+The stack holds $r$ cells of $1+s+k$ bits at the end. Each access
+returns the same value as the numbered reference. The same program
+serves all the conditioned counts for ranking and unranking.
+The requirement test for nonedges, score filter, sum of fields and
+index arithmetic are separate. Cell visits count register reads.
+Input access, encoding the addresses, assembling the program and
+a full bit-time simulation remain part of the written argument.
+
 \paragraph{Bit implementation on a supplied decomposition (written only).}
 Let $N$ be the binary input length including the explicit graph,
 valid nice decomposition, masks, weights and decision list. Use
@@ -1784,8 +1870,17 @@ $O(L+\log(qD+2)+\log(N+b+2))$. Even simulating each access by a
 scan of the entire allocation on a tape costs at most a polynomial
 in the displayed budget. For polynomial $q$ this is still
 $2^{O(t\log(t+2))}\operatorname{poly}(N)$ bit time. This argument
-specifies an implementation of the recurrence. A Lean refinement
-to bit operations, including the prices of these loops, is open.
+specifies an implementation of the recurrence. To assemble the fixed
+program, run these same loops once with all edges optional. At each
+emission or competition record the operation and the indices of its
+operands in place of the corresponding value computation. Assign
+consecutive instruction numbers and use the difference from the
+current length to obtain the backwards index. Operand indices need
+at most $O(1+\log(G_*+1))$ bits. For each later call even scanning
+the program and input as well as the stack for every instruction
+costs only a polynomial in $G_*+N+b$. This also gives the claimed
+exponent. A Lean refinement to bit operations, including the prices
+of these loops, is open.
 
 \section{Count exact binary-weight optima without interpolating weights}
 
@@ -1935,6 +2030,16 @@ competitions with zero output residue. All 89 output fields at
 35 feasible roots and nine absent answers agreed with literal
 enumeration. These finite tests do not check the Lean proofs.
 
+A further replay generated twelve fixed Boolean circuits with
+7,615,248 gates in total. For all mask pairs under zero and signed
+weights, all 13,008 node tables in 924 queries agreed by live key
+with the sparse modular evaluation. Literal enumeration agreed on
+1,038 fields at 264 feasible roots and on 660 absent answers.
+A separate stack evaluation of the 3,006 block instructions across
+the twelve programs agreed on every query, visiting 36,926,374
+cells across the replays. Cached answers gave 680 index round trips.
+The two implementations share the slot and branch generation.
+
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
 given per-matching cancellation. Exact conditioned counts give an
@@ -1951,7 +2056,7 @@ projection signs: for nested sets of values the two successive losses
 are disjoint and their union is the total loss. The link to actual
 numbered positions and the resulting histogram and indexing statements
 are unverified drafts, as are the schedule-wide incidence maps and
-the bounded value circuits. A bit-level implementation proof, construction of a nice
+the fixed circuits and register programs. A bit-level implementation proof, construction of a nice
 decomposition from a general decomposition and generation of random
 bits remain open in Lean.
 We make no priority or arbitrary binary-weight exact counting claim.
