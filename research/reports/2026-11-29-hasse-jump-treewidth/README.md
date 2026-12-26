@@ -139,3 +139,11 @@ Run both scripts here with `python3 -B`. See the [proof map](../../../lean/docs/
 * [jump_slot_leaves_replay.py](jump_slot_leaves_replay.py) checks the two-colour leaf replacement and counts completions under prefixes. It compares rational interpolation on the three grids of the Lean draft with coefficient extraction in the two copy counts using factorial-scaled Lagrange polynomials. It checks forced matching both sequentially and by parallel column reservations. On all 408 naturally labelled orders through five vertices it decodes the slot words of all 2,812 feasible selections and realizes them by stable refinement. The combined case starts with a three-vertex DAG with a shortcut. The two stress cases use a 42-vertex augmented cover and a triangular bipartite graph on 128 vertices.
 
 The indices here use incoming and outgoing slot bits in vertex order. The script also tests suppressing slots with no incident cover, whose bits are constant. The earlier annotation order includes child-label matrices.
+
+## Tranche 32 replay
+
+Run `python3 -B jump_slot_machine_replay.py` here. The [replay](jump_slot_machine_replay.py) starts from the order matrix and writes a flat list in row order. After initialization and after each of the n passes, it compares all cells with a separate set computation starting from the covers. In a single pass that computation removes every candidate that conflicts with another row's sole candidate.
+
+The test covers every full word on every naturally labelled order through five vertices. Subsets of the bumps of literal extensions supply the feasible words. For each such word the replay checks exact recovery, a realizing list and equality of the bump set at maximum cardinality. It repeats the feasible cases under reversed vertex numbering, appends two bits and, for nonempty orders, drops the last bit in a separate test. A triangular order on 32 vertices needs 15 passes that change the matrix.
+
+See the [proof map](../../../lean/docs/hasse-jump.md#tranche-32-drafts) and [finite results](../../../VERIFY-196.md#tranche-32-checks). The Lean repairs and the new cost and correctness drafts are **UNVERIFIED**.

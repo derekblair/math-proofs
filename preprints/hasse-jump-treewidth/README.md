@@ -2,7 +2,7 @@
 
 [PDF from tranche 30](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 31 is PARTIAL and UNVERIFIED.** The [TeX](paper.tex) and [Lean drafts](#tranche-31-drafts) now treat directed presentations with shortcuts and indexing within each cardinality. The last completed library audit on record covers tranche 21. The [six-cycle repairs](../../VERIFY-196.md#tranche-27) and tranches 23 through 31 await a fresh coordinator build and kernel audit on bakkie. The coordinator supplied the 35-page tranche 30 PDF in `ff5a0fada`. Rendering tranche 31 is pending.
+**Tranche 32 is PARTIAL and UNVERIFIED.** The [TeX](paper.tex) and [Lean drafts](#tranche-32-drafts) give a time bound for decoding an order matrix and a supplied slot word. The tranche 31 build failed on bakkie. The [proposed repairs](../../VERIFY-196.md#tranche-32) and subsequent work await a fresh coordinator build, axiom audit and kernel replay. The last completed library audit on record covers tranche 21. The tracked 35-page PDF is the coordinator's tranche 30 render from `ff5a0fada`. Rendering and inspecting the current paper on bakkie are pending.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 31 draft) | `7a6d6ad69775fdc0648d2e195275b840b807653b04249d24452c9bd0db0f64bf` |
+| [paper.tex](paper.tex) (tranche 32 draft) | `c03463d429a58facaeedf077767ac8418c33577afc6df2d0512d5b7dbb0ef90b` |
 | [paper.pdf](paper.pdf) (tranche 30) | `d1fc236bbfeecd771d7a79ddc95690b55496ae65dd9b89306ec0db28f5e7b1b0` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 26 December 2026, tranche 31 draft, math-proofs PR \#196},
+  note = {Preprint, 26 December 2026, tranche 32 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -184,3 +184,9 @@ The [proof map](../../lean/docs/hasse-jump.md#tranche-30-drafts) gives the signe
 [SlotWitness](../../lean/MathProofs/HasseJump/SlotWitness.lean) uses two bits per vertex to rank and recover feasible required subsets of any fixed size. Attach private leaves at slots mentioned in a prefix, then use interpolation of ordinary signed histograms to count its completions. The queries need two additional colours. At the largest size, index zero gives a minimum-jump vertex list. Different extensions realizing the same subset still contribute just one index.
 
 The [proof map](../../lean/docs/hasse-jump.md#tranche-31-drafts) and [replays](../../VERIFY-196.md#tranche-31-checks) cover the construction and the finite checks. The machine time argument is written only. The drafts assume a supplied expression and the new indexing algorithm uses cardinality.
+
+## Tranche 32 drafts
+
+**PARTIAL and UNVERIFIED.** Suppose the incoming and outgoing bits of a feasible required subset are given in vertex order. [SlotMachine](../../lean/MathProofs/HasseJump/SlotMachine.lean) computes the covers, decodes the bits into an arc matrix and returns a vertex list by stable refinement. The proposed time bound is $C(n+1)^e$ in every cost model for words of length at most $2n$.
+
+[SlotCorrect](../../lean/MathProofs/HasseJump/SlotCorrect.lean) relates this computation to the preceding indexing procedure. At maximum cardinality a valid index gives a minimum-jump list. Computing the word from an expression and index remains outside this bound. The [proof map](../../lean/docs/hasse-jump.md#tranche-32-drafts) describes the hypotheses and the [verification record](../../VERIFY-196.md#tranche-32-checks) reports the finite checks.

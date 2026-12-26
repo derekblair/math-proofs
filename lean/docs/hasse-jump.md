@@ -2,7 +2,7 @@
 
 [Tranche 30 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 31.** [Tranche 31](#tranche-31-drafts) removes redundant arcs in supplied directed expressions and uses the [signed tables](#tranche-30-drafts) for conditioned size counts, indexing and an optimal vertex list. The last completed library audit on record covers tranche 21. The six-cycle repairs and tranches 23 through 31 need a fresh coordinator build, axiom audit and kernel replay on bakkie. The new PDF is pending.
+**PARTIAL and UNVERIFIED, tranche 32.** [Tranche 32](#tranche-32-drafts) costs decoding and vertex recovery from a supplied slot word. The tranche 31 build failed on bakkie. The [repairs by inspection](../../VERIFY-196.md#tranche-32), six-cycle work and tranches 23 through 32 need a fresh coordinator build, axiom audit and kernel replay. The last completed library audit on record covers tranche 21. Rendering the updated paper is pending on bakkie.
 
 ```lean
 import MathProofs.HasseJump
@@ -473,3 +473,16 @@ The namespace is `HasseJump.Clique.Slots`. In vertex order, ask for an incoming 
 | [SlotWitness](../MathProofs/HasseJump/SlotWitness.lean) | `indices` inverts ranking and returns arcs. `listAt_correct` realizes a maximum set at any valid index. `nonempty_top` and `dag_witness` supply an optimal list from a directed DAG at index zero, even on the empty order. |
 
 The reference families in the specifications range over Boolean matrices. The new size queries use decorated syntax and signed tables. For a DAG with shortcuts first use `Dag.fromTerm`. Applying the ranked histogram directly to the shortcut arcs would count a different family. The binary time estimate, including interpolation with shared values, remains written only. Finding an expression, the separate annotation automaton and fast arbitrary-weight expression queries remain open.
+
+## Tranche 32 drafts
+
+**PARTIAL and UNVERIFIED.** In `HasseJump.Clique.Slots.Machine`, the input is a `PosetCode` and a list of Booleans. Bit $2x$ records the incoming slot of vertex $x$, bit $2x+1$ its outgoing slot. The program reads absent bits as false and ignores surplus bits. It computes the covers itself.
+
+| Module | Draft result |
+|---|---|
+| [SlotMachine](../MathProofs/HasseJump/SlotMachine.lean) | `prefix_length` and `prefix_size` bound the matrix after every prefix of passes. Each has $n^2$ cells and code size at most $3n^2+1$. `pts_run` and `pts_vertices` give polynomial time in the coded input size in every cost model. For at most $2n$ bits, `vertices_time` gives $C(n+1)^e$. |
+| [SlotCorrect](../MathProofs/HasseJump/SlotCorrect.lean) | `relation_square` uses [Binary.product_cell](../MathProofs/HasseJump/VertexOrder.lean) to read cell $xn+y$. `relation_advance` identifies one simultaneous pass with `claimColumns`. `question_index` aligns the bit offsets. `run_eq` identifies the final matrix with [Slots.recover](../MathProofs/HasseJump/SlotIndex.lean) on every word. |
+| [SlotCorrect](../MathProofs/HasseJump/SlotCorrect.lean) | `run_flags` recovers a feasible selection. `vertices_eq` identifies the numerical refinement and `realize_flags` gives an extension containing the selection. Extra bumps may occur below maximum cardinality. Infeasible words carry no realization or rejection guarantee. |
+| [PrefixRank](../MathProofs/HasseJump/PrefixRank.lean) and [SlotCorrect](../MathProofs/HasseJump/SlotCorrect.lean) | `unrank_length` and `word_length` give exactly $2n$ bits, even for an out-of-range index. For a directed expression of the covers, `query_bound` gives at most $2^{2n}$ completions under any request, by injection into slot words. `run_index` agrees with [subsetAt](../MathProofs/HasseJump/SlotWitness.lean). `vertices_index` gives a minimum-jump extension for a valid index at maximum size. |
+
+The accumulator bound concerns the matrix alone. The time bound begins with the supplied word. The definition `word` uses noncomputable queries. Costs for conversion, table evaluation, interpolation and producing the word are still open. The [audit](../HasseJumpAudit.lean) queues axiom queries and examples. The [Python replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_slot_machine_replay.py) checks finite instances independently of Lean.
