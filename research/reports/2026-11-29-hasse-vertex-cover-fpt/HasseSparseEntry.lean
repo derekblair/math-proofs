@@ -100,22 +100,31 @@ theorem pc_value (k : Fin M) (j : Alphabet r) :
 def bumpRow : Flow Reg :=
   bumpFlow (work 54) (work 50) (work 59) (work 51) (work 56)
 
-theorem bumpRow_runs {s : Store Reg} (j : Alphabet r)
-    (digits : s (work 54) = ulist (digitsOf a.val))
+theorem bumpAt_runs {s : Store Reg} {X : Reg}
+    (regs : [X,work 50,work 59,work 51,work 56].Nodup) (j : Alphabet r)
+    (digits : s X = ulist (digitsOf a.val))
     (index : s (work 59) = unary (Exec.number r j).val)
     (t : s (work 50) = []) (u : s (work 51) = []) (v : s (work 56) = []) :
-    RunsLE bumpRow s (s[work 54 ↦ ulist (digitsOf (liftStep a j).val)][work 59 ↦ []])
+    RunsLE (bumpFlow X (work 50) (work 59) (work 51) (work 56)) s (s[X ↦ ulist (digitsOf (liftStep a j).val)][work 59 ↦ []])
       (2*(r*(2*M+3+1)+r+2)+r+2) := by
   have lt : (Exec.number r j).val < (digitsOf a.val).length := by
     rw [digitsOf,List.length_ofFn]
     exact (Exec.number r j).isLt
-  have run := bumpFlow_runs (Cn := work 54) (Cn' := work 50) (N := work 59)
-    (N' := work 51) (T := work 56) (by decide) (digitsOf a.val) _ lt (s := s) digits t index u v
+  have run := bumpFlow_runs (Cn := X) (Cn' := work 50) (N := work 59)
+    (N' := work 51) (T := work 56) regs (digitsOf a.val) _ lt (s := s) digits t index u v
   rw [bump_digits] at run
   have len := digitsSize (M := M) a.val (by simpa using a.property.le)
   rw [length_ulist,digitsOf,List.length_ofFn] at len
   have sum : (digitsOf a.val).sum ≤ M := Nat.le_of_add_le_add_right len
   have bound := (Exec.number r j).isLt.le
   exact run.mono (by gcongr)
+
+theorem bumpRow_runs {s : Store Reg} (j : Alphabet r)
+    (digits : s (work 54) = ulist (digitsOf a.val))
+    (index : s (work 59) = unary (Exec.number r j).val)
+    (t : s (work 50) = []) (u : s (work 51) = []) (v : s (work 56) = []) :
+    RunsLE bumpRow s (s[work 54 ↦ ulist (digitsOf (liftStep a j).val)][work 59 ↦ []])
+      (2*(r*(2*M+3+1)+r+2)+r+2) := by
+  exact bumpAt_runs a (X := work 54) (by decide) j digits index t u v
 
 end HasseCounting.Stack.SampleSweep.SystemTables
