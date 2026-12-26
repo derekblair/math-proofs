@@ -29,8 +29,15 @@ def Encoded (G : SimpleGraph V) (S : Finset V) (v : V)
     (g : List ℕ) (f : ℕ → V) (bits : V → ℕ) : Prop :=
   ∀ w ∈ neighborsIn G S v, Codes f g.length (bits w) (neighborsIn G (dual G S v) w)
 
+/-- For exclusion arguments the recorded set can be larger than the
+true row. A numbering of a surviving extension still requires equality. -/
+def CoversRows (G : SimpleGraph V) (S : Finset V) (v : V)
+    (g : List ℕ) (f : ℕ → V) (bits : V → ℕ) : Prop :=
+  ∀ w ∈ neighborsIn G S v, ∃ J, neighborsIn G (dual G S v) w ⊆ J ∧
+    Codes f g.length (bits w) J
+
 theorem disjoint_hits (h : Thin G S (k+1)) (m : v ∈ S)
-    (r : Layout G (dual G S v) g f) {bits : V → ℕ} (enc : Encoded G S v g f bits)
+    (r : Layout G (dual G S v) g f) {bits : V → ℕ} (enc : CoversRows G S v g f bits)
     (x) (i : x ∈ neighborsIn G S v) (y) (j : y ∈ neighborsIn G S v) (ne : x ≠ y) :
     signatureAt k (bits x) (largest g k) &&& signatureAt k (bits y) (largest g k) = 0 := by
   by_contra nz
@@ -44,14 +51,16 @@ theorem disjoint_hits (h : Thin G S (k+1)) (m : v ∈ S)
       intro w u
       rcases mem_insert.mp u with eq|eq
       · rw [eq]
-        exact r.disjoint sub c (enc x i) ax
+        obtain ⟨_,u,b⟩ := enc x i
+        exact Disjoint.mono_right u (r.disjoint sub c b ax)
       rw [mem_singleton.mp eq]
-      exact r.disjoint sub c (enc y j) ay)
+      obtain ⟨_,u,b⟩ := enc y j
+      exact Disjoint.mono_right u (r.disjoint sub c b ay))
   rw [card_pair_eq_two_iff.mpr ne,card,size] at bound
   omega
 
 theorem respects_rows (h : Thin G S (k+1)) (m : v ∈ S)
-    (r : Layout G (dual G S v) g f) {bits : V → ℕ} (enc : Encoded G S v g f bits)
+    (r : Layout G (dual G S v) g f) {bits : V → ℕ} (enc : CoversRows G S v g f bits)
     {ws : List V} (nd : ws.Nodup) (allW : ws.toFinset = neighborsIn G S v) :
     respects g k (ws.map bits) = true := by
   unfold respects
@@ -63,7 +72,10 @@ theorem respects_rows (h : Thin G S (k+1)) (m : v ∈ S)
     obtain ⟨u,e⟩ := List.mem_filter.mp (List.mem_toFinset.mp i)
     exact ⟨by rw [← allW]; exact List.mem_toFinset.mpr u,by simpa using e⟩
   have b := missed h m sub ind (W := ys.toFinset) (fun _ i => (info _ i).1)
-    (fun w i => r.disjoint sub c (enc w (info w i).1) (info w i).2)
+    (by
+      intro w i
+      obtain ⟨_,u,b⟩ := enc w (info w i).1
+      exact Disjoint.mono_right u (r.disjoint sub c b (info w i).2))
   rw [card,List.toFinset_card_of_nodup (show ys.Nodup from nd.filter _)] at b
   rw [decide_eq_true_eq,List.filter_map,List.length_map]
   exact b
@@ -83,6 +95,7 @@ theorem complete (h : Thin G S (k+1)) (m : v ∈ S) (r : Layout G (dual G S v) g
   let p := fun w => pick g k (z w)
   let bits := fun w => (p w).bits
   have enc : Encoded G S v g f bits := code
+  have cover : CoversRows G S v g f bits := fun w i => ⟨_,Subset.rfl,enc w i⟩
   have cost (w) (i : w ∈ neighborsIn G S v) : (p w).size + 1 = (neighborsIn G S w).card := by
     change (z w).2 + 1 = _
     rw [← size w i]
@@ -98,7 +111,7 @@ theorem complete (h : Thin G S (k+1)) (m : v ∈ S) (r : Layout G (dual G S v) g
     omega
   obtain ⟨ws,nd,allW,ok⟩ := chooseRows_complete p num sum
     (pool := (allRows g).map (pick g k)) (fun w i => List.mem_map.mpr ⟨z w,mem w i,rfl⟩)
-    bound (disjoint_hits h m r enc)
-  exact ⟨ws,bits,nd,allW,enc,List.mem_filter.mpr ⟨ok,respects_rows h m r enc nd allW⟩⟩
+    bound (disjoint_hits h m r cover)
+  exact ⟨ws,bits,nd,allW,enc,List.mem_filter.mpr ⟨ok,respects_rows h m r cover nd allW⟩⟩
 
 end Erdos151.ActiveCuts.RowMasks.CutSearch
