@@ -30,7 +30,7 @@ theorem screened_spec (σ : PrimeTable.Screening) (α : ℕ) (e : Ready o N v)
   let B := bound n M p
   let b := WordSieve.bits n M p
   let qs := moduli D B
-  obtain ⟨hl,hco,hp,hs⟩ := moduli_spec D B hd
+  obtain ⟨hl,_,hp,_⟩ := moduli_spec D B hd
   have hw (q : ℕ) (hq : q ∈ qs) : Nat.clog 2 q ≤ b := by
     have ht := Nat.succ_le_succ (Nat.add_le_add (rounds_le n M p) hD)
     have h := prime_bound D (Nat.clog 2 (2*B+1)) q hq
@@ -46,21 +46,11 @@ theorem screened_spec (σ : PrimeTable.Screening) (α : ℕ) (e : Ready o N v)
     rw [pow_succ]
     have : 0 < 2^(b * rounds n M p) := by positivity
     omega
-  let y := fun q : ℕ => if h : q.Prime then u q h else (0,0)
-  have hy (q : ℕ) (h : q ∈ qs) : y q = ((z : ZMod q).val,c) := by
-    rw [show y q = u q (hp q h).1 by simp [y,(hp q h).1]]
-    exact hu q _ (hp q h).2 (hw q h)
-  have hr := Radix.recover_spec b (wide n M p) B (fun q => (z : ZMod q))
-    (fun q => (y q).1) qs hco (fun q h => ⟨(hp q h).1,hq q h,congrArg Prod.fst (hy q h)⟩) hs hk
-  rw [signedCRT_exact _ _ (fun q h => (hp q h).1.ne_zero) _ hs _ z hz (fun _ _ => rfl)] at hr
-  have hc : qs.map (fun q => (y q).2) = qs.map (fun _ => c) :=
-    List.map_congr_left fun q h => congrArg Prod.snd (hy q h)
+  have hr := Radix.generate_fixed σ D B b (wide n M p) c hd u z hz hq hk
+    (fun q h hpr => hu q hpr (hp q h).2 (hw q h))
   have he : max 1 D = D := max_eq_right hd
-  dsimp only [qs,b,B,D] at hr hc he hl
-  change 0 < divisors (depth o) o.vertices (boards α o v) at hd
-  simp only [screened,he,Radix.generate_eq σ _ hd (WordSieve.bits n M p) (wide n M p) (bound n M p) u y
-    (fun q h => by simp [y,h]),Radix.output_eq,hr,hc,List.map_const',List.sum_replicate,
-    smul_eq_mul,hl,setupColumns,Radix.requests,Nat.add_assoc]
+  dsimp only [b,B,D] at hr he
+  simp only [screened,he,hr,setupColumns,Nat.add_assoc]
 
 def panelPaths (σ : PrimeTable.Screening) (α : ℕ) (o : Order (Fin n)) (v : Image n)
     (diag : Bool) (M : ℕ) (ks : List (Weights (Fin n))) (u z : Fin n → ℤ) :=
