@@ -37,6 +37,7 @@ trap 'rm -rf "$olean_dir"' EXIT
 export PYTHONDONTWRITEBYTECODE=1
 for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundary-dp-audit.py \
     urm-signed-count-replay.py urm-signed-euler-audit.py urm-signed-join-tiny.py \
-    urm-nice-audit.py urm-transition-audit.py urm-slot-audit.py urm-fiber-audit.py urm-class-audit.py; do
+    urm-nice-audit.py urm-transition-audit.py urm-slot-audit.py urm-fiber-audit.py urm-class-audit.py \
+    urm-profile-audit.py; do
   python3 "$dir/$file"
 done

@@ -8,6 +8,7 @@ from functools import lru_cache
 from importlib.util import module_from_spec, spec_from_file_location
 from itertools import combinations, product
 from pathlib import Path
+from typing import NamedTuple
 
 from urm_nice import normalize
 
@@ -46,6 +47,21 @@ def ghosts(edges):
     return {x for e in edges for x in e[:2] if x < 0}
 
 
+class Projection(NamedTuple):
+    """Keep the old scale until all consumers have read the surviving ranks."""
+    row: tuple
+    exposed: set
+    retained: set
+
+    def signed(self):
+        return self.row, (-1)**len(self.exposed - self.retained)
+
+
+def unchanged(row):
+    pins = mirror.signed.values(*row)
+    return Projection(row, pins, pins)
+
+
 def finish(bag, edges, exposed, stats):
     """Mirror the numbered scan and deletion order, including isolated slots."""
     width = len(bag)
@@ -69,20 +85,21 @@ def finish(bag, edges, exposed, stats):
     edges = tuple((named.get(x, x), named.get(y, y), r, f) for x, y, r, f in tree.values())
     pins = mirror.signed.values(bag, edges)
     assert pins <= exposed
-    yield least((tuple(bag), edges)), (-1)**len(exposed - pins)
+    yield Projection(least((tuple(bag), edges)), exposed, pins)
 
 
-def vertex(row, x, add, stats):
+def vertex_details(row, x, add, stats):
     bag, edges = row
     if add:
         assert bag[x] == OFF and all(x not in e[:2] for e in edges)
-        yield row, 1
+        yield unchanged(row)
         # Put the new singleton into every gap and every equality class.
         for new in range(2 * core.ranks(*row) + 1):
             newbag = [(2*r+1, d) for r, d in bag]
             newbag[x] = (new, 0)
             newedges = tuple((u, v, 2*r+1, f) for u, v, r, f in edges)
-            yield least((tuple(newbag), newedges)), 1
+            pins = mirror.signed.values(newbag, newedges)
+            yield Projection(least((tuple(newbag), newedges)), pins, pins)
     else:
         if bag[x][0] >= 0 and not bag[x][1]:
             stats["uncovered"] += 1
@@ -97,13 +114,18 @@ def vertex(row, x, add, stats):
         yield from finish(newbag, moved, mirror.signed.values(*row), stats)
 
 
-def edge(row, x, y, take, stats):
+def vertex(row, x, add, stats):
+    for outcome in vertex_details(row, x, add, stats):
+        yield outcome.signed()
+
+
+def edge_details(row, x, y, take, stats):
     bag, edges = row
     a, d = bag[x]
     b, e = bag[y]
     if min(a, b) < 0:
         if not take:
-            yield row, 1
+            yield unchanged(row)
         return
     if take and (a != b or d or e):
         return
@@ -114,7 +136,12 @@ def edge(row, x, y, take, stats):
     yield from finish(newbag, extended, mirror.signed.values(*row), stats)
 
 
-def combine_codes(left, right, stats):
+def edge(row, x, y, take, stats):
+    for outcome in edge_details(row, x, y, take, stats):
+        yield outcome.signed()
+
+
+def combine_details(left, right, stats):
     for code in mirror.join_codes(left, right):
         it = iter(code)
         bag = [(next(it), d + e) if r >= 0 else OFF
@@ -126,8 +153,13 @@ def combine_codes(left, right, stats):
                          for u, v, r, f in child)
             shift += len(ghosts(child))
         assert next(it, None) is None
-        for row, sign in finish(bag, edges, set(code), stats):
-            yield code, row, sign
+        for outcome in finish(bag, edges, set(code), stats):
+            yield code, outcome
+
+
+def combine_codes(left, right, stats):
+    for code, outcome in combine_details(left, right, stats):
+        yield code, *outcome.signed()
 
 
 def combine(left, right, stats):
