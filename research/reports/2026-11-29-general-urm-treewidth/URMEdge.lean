@@ -71,10 +71,10 @@ theorem proper (hs : Clean s) (hn : n ≤ 3*b) (hm : m ≤ 3*b)
       · intro i hi
         have ne : i ≠ x := by rintro rfl; simp [Active,hi] at active
         have nf : i ≠ y := by rintro rfl; simp [Active,hi] at active
-        simp [covered,ne,nf,(hs i hi).1]
+        simp [covered,ne,nf,(hs.unused i hi).1]
       · intro i
         unfold pairs appendOne
-        cases finSumFinEquiv.symm i with
+        cases (finSumFinEquiv : Fin m ⊕ Fin 1 ≃ _).symm i with
         | inl e =>
           exact clean_map s hs place (Allowed s.1)
             (fun j hj => (allowed_bag _ _).mpr hj) (fun _ => allowed_private _ _) e

@@ -28,7 +28,7 @@ theorem clean_map (s : Row b n m) (hs : Clean s) {P : Type}
       apply bag_ok x
       cases hx : s.1 x with
       | true => rfl
-      | false => exact (not_or.mpr ((hs x hx).2 e) h).elim
+      | false => exact (not_or.mpr ((hs.unused x hx).2 e) h).elim
     | inr i => exact other i
   exact ⟨ok _ (.inl rfl),ok _ (.inr rfl)⟩
 
@@ -80,10 +80,10 @@ theorem combine_proper (hs : Clean s) (ht : Clean t) {z}
   refine scanSlots_proper s.1 (unionCover (decode s) (decode t)) (rank s t c)
     (weights s t c) (ends s t) (terminals n k s.1) ?_ ?_ hz
   · intro i hi
-    simp [unionCover,decode,(hs i hi).1,(ht i ((h i).trans hi)).1]
+    simp [unionCover,decode,(hs.unused i hi).1,(ht.unused i ((h i).trans hi)).1]
   · intro e
     unfold ends
-    cases finSumFinEquiv.symm e with
+    cases (finSumFinEquiv : Fin m ⊕ Fin j ≃ _).symm e with
     | inl i =>
       exact clean_map s hs (fun x => embed b n k (x.map id Sum.inl)) (Allowed s.1)
         (fun x hx => (allowed_bag _ _).mpr hx) (fun _ => allowed_private _ _) i

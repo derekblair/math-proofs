@@ -1,4 +1,4 @@
-import URMCanonical
+import URMRowForest
 
 namespace URMForestLift.Reduction.Summary.Bits
 
@@ -6,16 +6,20 @@ variable {b n m : ℕ}
 
 /-- With a fixed set of bag slots an absent vertex has the same encoding
 as an inactive one. Neither can occur in the compressed forest. -/
-def Clean (s : Row b n m) : Prop :=
-  ∀ i, s.1 i = false → s.2.1 i = false ∧ ∀ e,
+structure Clean (s : Row b n m) : Prop where
+  forest : Acyclic s.2.2.1 (fun _ => True)
+  unused : ∀ i, s.1 i = false → s.2.1 i = false ∧ ∀ e,
     (s.2.2.1 e).1 ≠ .inl i ∧ (s.2.2.1 e).2 ≠ .inl i
 
 theorem clean_key (s t : Row b n m) (h : label (decode s) = label (decode t))
     (hs : Clean s) : Clean t := by
+  unfold label at h
   obtain ⟨f,g,eq⟩ := (key_eq _ _ _ _ _ _).mp h
-  obtain ⟨ha,hd,hp,_,_⟩ := (agrees_iff (decode s) (decode t) f g).mpr eq
+  have same := (agrees_iff (decode s) (decode t) f g).mpr eq
+  refine ⟨forest_agrees s t f g same hs.forest,?_⟩
+  obtain ⟨ha,hd,hp,_,_⟩ := same
   intro i hi
-  obtain ⟨d,p⟩ := hs i ((ha i).trans hi)
+  obtain ⟨d,p⟩ := hs.unused i ((ha i).trans hi)
   refine ⟨(hd i).symm.trans d,fun e => ?_⟩
   have no : (decode s).incidence (g e) (.inl i) = false := by
     simp [decode,(p (g e)).1,(p (g e)).2]
@@ -96,12 +100,13 @@ theorem isolated (hs : Clean s) (free : s.1 x = false) :
     (activate s x c).1 x = true ∧ (activate s x c).2.1 x = false ∧
       ∀ e, ((activate s x c).2.2.1 e).1 ≠ .inl x ∧
         ((activate s x c).2.2.1 e).2 ≠ .inl x :=
-  ⟨by simp [activate],hs x free⟩
+  ⟨by simp [activate],hs.unused x free⟩
 
 theorem clean (hs : Clean s) : Clean (activate s x c) := by
+  refine ⟨hs.forest,?_⟩
   intro i hi
   simp [activate] at hi
-  exact hs i hi.2
+  exact hs.unused i hi.2
 
 end Introduce
 end URMForestLift.Reduction.Summary.Bits

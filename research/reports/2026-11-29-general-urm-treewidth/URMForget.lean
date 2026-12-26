@@ -76,7 +76,7 @@ theorem proper (hs : Clean s) {z} (hz : branch s x = some z) : Output.Proper z :
       by_cases h : i = x
       · simp [clear,h]
       · simp only [clear,if_neg h] at hi ⊢
-        exact (hs i hi).1
+        exact (hs.unused i hi).1
     · intro e
       refine clean_map s hs (move x) (Allowed (clear x s.1)) ?_ ?_ e
       · intro i hi

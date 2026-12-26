@@ -19,7 +19,7 @@ def initial (b : ℕ) : Row b 0 0 :=
 
 theorem initial_good (b : ℕ) : Good (key (initial b)) := by
   refine ⟨clean_canonical _ ?_,Nat.zero_le _,Nat.zero_le _,canonical_idem _⟩
-  exact fun _ _ => ⟨rfl,fun e => Fin.elim0 e⟩
+  exact ⟨fun i => Fin.elim0 i,fun _ _ => ⟨rfl,fun e => Fin.elim0 e⟩⟩
 
 section Codes
 variable {E : Type} [Fintype E] (a : Fin b → Bool)

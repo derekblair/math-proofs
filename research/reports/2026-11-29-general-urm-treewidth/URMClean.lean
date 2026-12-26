@@ -48,6 +48,7 @@ theorem row_clean (cover : ∀ x ∈ B, x ∉ b → d x = false)
     (ends : ∀ i ∈ t.edges, ((t.ends i).1 ∈ B → (t.ends i).1 ∈ b) ∧
       ((t.ends i).2 ∈ B → (t.ends i).2 ∈ b)) :
     Clean (row B b t d u w) := by
+  refine ⟨row_forest B t,?_⟩
   intro i hi
   have hb := B.orderEmbOfFin_mem rfl i
   have out : B.orderEmbOfFin rfl i ∉ b := by

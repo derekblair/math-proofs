@@ -87,6 +87,12 @@ theorem table_good (X : R) (t : Tree b) : Sound (table (compile X t)) := by
     rw [compile,table]
     exact sound_collect (sound_bind hl (fun _ h => sound_bind hr (fun _ q => sound_join h q)))
 
+theorem forget_reachable (X : R) (t : Tree b) (p : State b × Value R)
+    (hp : p ∈ table (compile X t))
+    (x : Fin b) : (Forget.branch p.1.2.2 x).isSome = true ↔
+      (p.1.2.2.1 x = true → p.1.2.2.2.1 x = true) :=
+  Forget.branch_iff _ _ (table_good X t p hp).1.forest
+
 end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.sound_collect
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.sound_bind
@@ -96,3 +102,4 @@ end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.sound_edge
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.sound_join
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.table_good
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.forget_reachable
