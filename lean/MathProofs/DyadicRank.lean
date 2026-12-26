@@ -137,6 +137,7 @@ import MathProofs.DyadicRank.RamOpening
 import MathProofs.DyadicRank.ProjectionReserve
 import MathProofs.DyadicRank.RamRate
 import MathProofs.DyadicRank.RadixWorkspace
+import MathProofs.DyadicRank.PrimeTape
 import MathProofs.DyadicRank.WorkspaceInit
 import MathProofs.DyadicRank.ProjectionReuse
 import MathProofs.DyadicRank.DirectStream
