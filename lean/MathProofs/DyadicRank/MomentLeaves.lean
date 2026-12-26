@@ -1,3 +1,4 @@
+import MathProofs.DyadicRank.MomentControl
 import MathProofs.DyadicRank.MomentTraffic
 import MathProofs.DyadicRank.PanelInputs
 
@@ -11,12 +12,13 @@ variable {n q r : ℕ} [Fact q.Prime] {o : Order (Fin n)} {N : Route.Input n}
 def leafBound (n d B α r k m j : ℕ) :=
   let R := width d r k
   let walk := ⌈(n:ℝ)*traversalRate d j R w * rate B⌉₊
-  (m*n*pathRate d r R * opColumns B + walk)*factor B α
+  (m*n*pathRate d r R * opColumns B + walk)*factor B α + 2*(2^d-1)*selectFee n R j
 
 def leaf (B α : ℕ) (o : Order (Fin n)) (t : Store (Fin n) (ZMod q) (depth o))
     (diag : Bool) (ks : List (List (Fin n → ZMod q))) (u v : Fin n → ZMod q) :=
   let z := visit n B diag ks u v (depth o) o.vertices (stored o t)
-  (z.1.val,((ks.map (chainCost o t)).sum * opColumns B + z.2)*factor B α)
+  let c := controls n ks (depth o) (stored o t)
+  (z.1.val,((ks.map (chainCost o t)).sum * opColumns B + z.2)*factor B α + c)
 
 theorem leaf_le (B α : ℕ) (t : Store (Fin n) (ZMod q) (depth o))
     (ht : Fits r (depth o) t) (hr : 1 ≤ r)
@@ -28,12 +30,14 @@ theorem leaf_le (B α : ℕ) (t : Store (Fin n) (ZMod q) (depth o))
   have hf (ws) (h : ws ∈ ks) : width (depth o) r ws.length ≤ R :=
     Nat.add_le_add_left (Nat.mul_le_mul_right _ (hk ws h)) _
   have hc := chainSum_le o t ks r R ht hf
+  have ha : ∀ ws ∈ ks, Fits R (depth o) (stored o t ws) := fun ws h =>
+    weaken (flip_fits (chain_fits o t ws r ht)) (hf ws h)
   have hz := visit_le n B diag ks u v (depth o) o.vertices (stored o t) hR
-    (Nat.le_pow_clog (by decide) _) (fun ws h =>
-      weaken (flip_fits (chain_fits o t ws r ht)) (hf ws h))
+    (Nat.le_pow_clog (by decide) _) ha
+  have hu := controls_le n ks (depth o) (stored o t) hR ha
   rw [Arena.length_eq] at hc hz
-  exact Nat.mul_le_mul_right _ (Nat.add_le_add (Nat.mul_le_mul_right _ hc)
-    (Nat.cast_le.mp (hz.trans (Nat.le_ceil _))))
+  exact Nat.add_le_add (Nat.mul_le_mul_right _ (Nat.add_le_add (Nat.mul_le_mul_right _ hc)
+    (Nat.cast_le.mp (hz.trans (Nat.le_ceil _))))) hu
 
 theorem leaf_spec (B α : ℕ) (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
     (t : Store (Fin n) (ZMod q) (depth o)) (ht : Fits r (depth o) t) (hr : 1 ≤ r)

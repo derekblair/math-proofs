@@ -68,6 +68,7 @@ theorem branches_le (n d B α r p : ℕ) (hr : 1 ≤ r) :
   have hR : 1 ≤ width d r 1 := hr.trans (Nat.le_add_right _ _)
   have he := Sieve.rate_mono d (width d r 1) w (by norm_num [w]) hR hj
   dsimp only [leafBound]
+  refine Nat.add_le_add ?_ (Nat.mul_le_mul_left _ (selectFee_mono n le_rfl hj))
   apply Nat.mul_le_mul_right
   apply Nat.add_le_add
   · gcongr
