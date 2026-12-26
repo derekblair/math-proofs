@@ -417,6 +417,23 @@ def check_prefix(body):
     assert a.contents() == b.contents()
     assert a.observed["pairedInterpolation"] == [b.observed["pairedInterpolation"][0]+11]
     assert not a.observed["unitCoefficient"] and len(a.observed["pow2U"]) == 1
+    entry = b.observed["pairedInterpolation"][0]
+    assert entry == 2154
+    call = Machine(bits, 49989-entry)
+    # Build the initial store from the tuple and census, independently
+    # of either controller. Stack tops are on the right in the machine.
+    stacks = {".source": bits[4:], ".size": [True]*3,
+              "loop.core": [False, True, False], "loop.word": [False, True, False],
+              "loop.bound": [True], "slot.core": [True, True],
+              "slot.counts": [True, False]*3 + [False]*8,
+              ".work.wd": [True]*11, ".work.acc": [False]*11}
+    call.stacks.update({k: v[::-1] for k, v in stacks.items()})
+    try:
+        call.run(program("pairedInterpolation"))
+    except Cutoff:
+        assert call.clock == 47835 and call.contents() == b.contents()
+    else:
+        raise AssertionError("unexpected standalone interpolation return")
     state = a.contents()
     for name, n in (("slot.core", 2), (".size", 3), ("grid.R", 11),
                     ("grid.Y", 6), (".work.wd", 11)):
@@ -468,4 +485,4 @@ def predictions():
 if __name__ == "__main__":
     for name, count, clock, fuel in predictions():
         print(f"Python model {name} returned {count} in {clock} of {fuel} transitions.")
-    print("Proper-core prefixes matched at 50000 and 49989. No Lean execution.")
+    print("Proper-core prefixes matched at 50000, 49989 and 47835 standalone. No Lean execution.")

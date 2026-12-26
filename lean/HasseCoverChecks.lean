@@ -24,7 +24,7 @@ import HasseSparseEntry
 import HasseControllerReplay
 import HasseInputClock
 import HasseReplayBarrier
-import HasseReplayTimes
+import HasseCallClock
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -161,10 +161,8 @@ def testRecords : Bool :=
       | (some (.inr ()),u) => same u (Records.recs (rs.set i new).flatten [] (unary 3) [] [] [] [false])
       | _ => false)
 
-/-- The program of a flow; the exit label is `none`. -/
-def flowProg {K : Type} (F : Flow K) : Program K (Option F.Lbl)
-  | some x => F.code some none x
-  | none => .halt
+/-- Share the standalone program with the exact clock. -/
+def flowProg {K : Type} (F : Flow K) : Program K (Option F.Lbl) := Replay.standalone F
 
 /-- Run a flow to its exit within `ticks` labels. -/
 def runFlow {K : Type} [DecidableEq K] (F : Flow K) (ticks : ℕ) (s : Store K) :
@@ -1250,21 +1248,39 @@ def shortProper : IO Unit := do
   IO.println s!"Short records ready at {spent}, Lagrange {ticks}, suffix 2656."
   IO.println s!"Short proper returned 3 in {used} of {fuel} transitions."
 
+/-- Exercise the standalone clock at zero, on a two-step flow,
+one step short and with unused fuel. Its private halt is free. -/
+def flowBoundary : Bool :=
+  let v : Replay.Cells Bus := [(.source, [true])]
+  let out : Bus := .work .out
+  let f : Flow Bus := .seq (put out true) (put out false)
+  let complete (r : ℕ × Store Bus) :=
+    r.1 == 2 && decide (∀ x, r.2 x = Function.update (Replay.store v) out [false,true] x)
+  (Replay.flowTrial .nop v 0).any (fun r =>
+    r.1 == 0 && decide (∀ x, r.2 x = Replay.store v x)) &&
+    (Replay.flowTrial f v 1).isNone && (Replay.flowTrial f v 2).any complete &&
+    (Replay.flowTrial f v 11).any complete
+
 /-- A single edge and an isolated label leave three possible gaps
 for the outsider. The new tests cost 1 + (3*2+3) + 1 transitions.
 Both programs should be inside the original grid power builder. -/
 def partialPrefix : Bool :=
-  let input := encodeInput (twoChains 2 1)
-  let start := Replay.initial Private input
+  let I := twoChains 2 1
+  let start := Replay.initial Private (encodeInput I)
   let a := Replay.run adaptiveCode 50000 (some .header) start
   let b := Replay.run pairedCode 49989 (some .header) start
+  let v := Segment.callCells I ⟨0, 1, 0⟩
+  let c := Replay.run (Replay.standalone pairedInterpolation) (49989-2154)
+    (some (pairedInterpolation.entry some none)) v
   let s := Replay.store a.2.2
   a.1 == 0 && b.1 == 0 && a.2.1.isSome && b.2.1.isSome &&
     s (loop .size) == unary 2 && s (loop .width) == unary 3 &&
     s (layout .R) == unary 11 && s (layout .Y) == unary 6 &&
     s (loop .census) == ulist ([1,1,1] ++ List.replicate 8 0) &&
     s (.work .wd) == unary 11 && s (.work .acc) == enc 11 0 &&
-    decide (∀ i, s i = Replay.store b.2.2 i)
+    decide (∀ i, s i = Replay.store b.2.2 i) && c.1 == 0 && c.2.1.isSome &&
+    decide (∀ i, s i = Replay.store c.2.2 i) &&
+    (Replay.flowTrial pairedInterpolation v (49989-2154)).isNone
 
 /-- Start the original controller on the one-bit encoding of the
 empty poset. Run past the real grid and scale builders, stopping in
@@ -1455,6 +1471,9 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   Positive.fullCore "edge" (chain 2) 1
   Positive.fullCore "reverse" Positive.reverseEdge 1
   Positive.fullCore "matching" (twoChains 2 2) 6
+  unless Positive.flowBoundary do
+    throw <| IO.userError "standalone exit clock"
+  IO.println "Matched the standalone flow clock with zero, short, exact and spare fuel."
   unless Positive.partialPrefix do
     throw <| IO.userError "proper nonempty core failed to enter the production grid builder"
   IO.println "Passed the proper-core prefix comparison at the eleven-transition offset."

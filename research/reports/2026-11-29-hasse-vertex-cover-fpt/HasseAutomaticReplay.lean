@@ -8,16 +8,20 @@ open HasseVertexCoverFPT
 set_option maxRecDepth 6000
 set_option maxHeartbeats 4000000
 
-structure Report where
+structure Observation (α : Type) where
   level : ℕ
-  result : Schedule
+  result : α
+
+abbrev Report := Observation Schedule
+
+variable {α : Type}
 
 /-- The first successful power of two. This is a budget for one
 attempt and excludes the cost of testing previous powers. -/
-def FirstBudget (r : Report) (t : ℕ) : Prop :=
+def FirstBudget (r : Observation α) (t : ℕ) : Prop :=
   t ≤ 2^r.level ∧ ∀ e < r.level, 2^e < t
 
-theorem FirstBudget.bound {r : Report} {t : ℕ} (h : FirstBudget r t) :
+theorem FirstBudget.bound {r : Observation α} {t : ℕ} (h : FirstBudget r t) :
     2^r.level ≤ max 1 (2*t) := by
   cases eq : r.level with
   | zero => exact le_max_left _ _
@@ -26,10 +30,10 @@ theorem FirstBudget.bound {r : Report} {t : ℕ} (h : FirstBudget r t) :
     rw [pow_succ]
     omega
 
-abbrev Reaches (f : ℕ → Option Schedule) : Prop :=
+abbrev Reaches (f : ℕ → Option α) : Prop :=
   ∃ e : ℕ, (f (2^e)).isSome = true
 
-variable {f : ℕ → Option Schedule} {w : Schedule} {t : ℕ}
+variable {f : ℕ → Option α} {w : α} {t : ℕ}
 
 theorem reaches_of_cutoff (ok : ∀ fuel, f fuel = if t ≤ fuel then some w else none) :
     Reaches f := by
@@ -38,7 +42,7 @@ theorem reaches_of_cutoff (ok : ∀ fuel, f fuel = if t ≤ fuel then some w els
 
 /-- Search the exponents constructively. The final lookup extracts
 the actual record, with no default answer in the timeout case. -/
-def doubling (f : ℕ → Option Schedule) (h : Reaches f) : Report :=
+def doubling (f : ℕ → Option α) (h : Reaches f) : Observation α :=
   let e := Nat.find h
   ⟨e, (f (2^e)).get (Nat.find_spec h)⟩
 

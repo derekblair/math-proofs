@@ -189,6 +189,8 @@ import HasseSegmentSeek
 import HasseSearchCutoff
 import HasseAutomaticReplay
 import HasseReplayTimes
+import HasseFlowReplay
+import HasseCallClock
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -285,7 +287,7 @@ open Lean
     `HasseSegmentUnique,
     `HasseSegmentSearch,
     `HasseSegmentValues, `HasseSegmentSeek, `HasseSearchCutoff,
-    `HasseAutomaticReplay, `HasseReplayTimes]
+    `HasseAutomaticReplay, `HasseReplayTimes, `HasseFlowReplay, `HasseCallClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2686,3 +2688,16 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.automatic_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.literal_times
 #print axioms HasseCounting.Stack.SampleSweep.Segment.literal_delay
+#print axioms HasseCounting.Stack.Replay.halt_boundary
+#print axioms HasseCounting.Stack.Replay.standalone
+#print axioms HasseCounting.Stack.Replay.flowTrial
+#print axioms HasseCounting.Stack.Replay.flowTrial_cutoff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.callCells
+#print axioms HasseCounting.Stack.SampleSweep.Segment.callCells_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.call_reaches
+#print axioms HasseCounting.Stack.SampleSweep.Segment.literalCall
+#print axioms HasseCounting.Stack.SampleSweep.Segment.literalCall_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.literalCost
+#print axioms HasseCounting.Stack.SampleSweep.Segment.literalCost_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.literalCost_clock
+#print axioms HasseCounting.Stack.SampleSweep.Segment.literal_decomposition

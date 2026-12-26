@@ -81,8 +81,7 @@ theorem finishSearch_cutoff {y : List Bool}
     finishSearch P fuel pc cells = if n ≤ fuel then some ⟨y, n, []⟩ else none := by
   unfold finishSearch
   by_cases enough : n ≤ fuel
-  · obtain ⟨v, store, eq⟩ := Replay.follow halt cells rfl (fuel-n)
-    rw [Nat.sub_add_cancel enough, Replay.run_none] at eq
+  · obtain ⟨v, store, eq⟩ := (Replay.halt_boundary halt fuel).1 enough
     have ok : Replay.accepts (fuel-n, (none : Option (Label L)), v) y = true :=
       (Replay.accepts_iff _ _).mpr ⟨rfl, store⟩
     have out : Replay.store v .output = y := congrFun store .output
@@ -93,10 +92,7 @@ theorem finishSearch_cutoff {y : List Bool}
   · have live : ∀ word, ¬ Replay.accepts (Replay.run P fuel pc cells) word = true := by
       intro word ok
       have stop := ((Replay.accepts_iff _ _).mp ok).1
-      have tr := (Replay.run_trace P fuel pc cells).2
-      rw [stop] at tr
-      have eq := tr.halt_length halt
-      omega
+      exact (Replay.halt_boundary halt fuel).2 enough stop
     rw [if_neg enough]
     exact if_neg (live _)
 

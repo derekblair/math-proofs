@@ -38,6 +38,7 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "lag_budget_range", "pairedReplayBound", "adaptiveReplayBound",
            "Segment.check_trace", "Segment.both_traces", "Segment.both_cutoffs", "Segment.both_machines",
            "Segment.complete", "Segment.accepts_iff", "Segment.canonical_existsUnique",
+           "Segment.literalCall_spec", "Segment.literalCost_clock", "Segment.literal_decomposition",
            "Segment.automatic_spec", "Segment.literal_times", "Segment.literal_delay",
            "Segment.pairedLiteral_spec", "Segment.adaptiveLiteral_spec", "Segment.seek_cutoff", "Segment.search_cutoff", "Segment.search_complete",
            "Segment.search_exact", "Segment.search_agrees", "paired_barrier", "proper_barrier",
@@ -69,6 +70,7 @@ COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.Boolean
                "HasseCounting.ConvolutionReplay.recover_eq", "HasseCounting.ConvolutionReplay.bits_eq",
                "HasseCounting.Stack.Replay.halt_unique", "HasseCounting.Stack.Replay.cutoff",
                "HasseCounting.Stack.Replay.store_write", "HasseCounting.Stack.Replay.issue_eq",
+               "HasseCounting.Stack.Replay.halt_boundary", "HasseCounting.Stack.Replay.flowTrial_cutoff",
                "HasseCounting.Stack.Replay.run_trace", "HasseCounting.Stack.Replay.follow",
                "HasseCounting.Stack.Replay.replay_iff", "HasseCounting.Stack.Replay.replay_outputs"}
 FORBIDDEN = re.compile(r"\b(sorry|admit|native_decide|axiom|unsafe|sorryAx|implemented_by)\b")
@@ -194,6 +196,7 @@ def check_markers(output):
         "Rejected nine altered segment witnesses.",
         "Matched all seven cutoff pairs and the first call with zero and spare fuel.",
         "Matched both search budgets and rejected the accumulator alias at width eleven.",
+        "Matched the standalone flow clock with zero, short, exact and spare fuel.",
         "Passed the proper-core prefix comparison at the eleven-transition offset.",
         "Passed the original 49-point grid and reached the unary square of 66283.",
     }

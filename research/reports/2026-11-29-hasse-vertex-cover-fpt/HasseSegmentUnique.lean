@@ -1,26 +1,10 @@
 import HasseSegmentComplete
+import HasseFlowReplay
 
 /-! Exact schedules must name the successful trials in order and give
 their natural subtotals. These fields fix all the cut stores. The time
 to any such store is unique because the remaining run terminates. -/
 namespace HasseCounting.Stack
-
-theorem Trace.halt_length {K L : Type} [DecidableEq K] {P : Program K L}
-    {i : Option L} {s t u : Store K} {a b : ℕ}
-    (left : Trace P i s none t a) (right : Trace P i s none u b) : a = b := by
-  induction a generalizing i s b with
-  | zero =>
-    cases left
-    cases right
-    rfl
-  | succ a ih =>
-    cases left with
-    | step e tail =>
-      cases right with
-      | step f rest =>
-        rw [e] at f
-        cases f
-        exact congrArg Nat.succ (ih tail rest)
 
 namespace SampleSweep.Segment
 open HasseVertexCoverFPT
