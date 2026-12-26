@@ -459,7 +459,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 38 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 39 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -581,16 +581,57 @@ give a sufficient and necessary condition $d\ge4$ separately for each
 named machine, with the input and output maps of the original target.
 A faster algorithm for the counting problem remains possible.
 
-The [Python model](check_segments.py) and [record checks](check-system-records.py)
-compared tuple ranks, compatible permutations and projected full extensions
-on all 4,474 labelled posets through five labels. On the two larger
-two-chain examples with six calls the predicted overhead is 102 steps.
-The [Lean driver](../../../lean/HasseCoverChecks.lean) additionally requests
-the live prefixes with no cuts, all valid indices and the bit length of
-the skipped lower bound. Literal execution of a full interpolation call
-through halt remains open. The coordinator's tranche 37 receipt covers
-40 modules. See the [verification record](../../../VERIFY-187.md#tranche-38-halt-times-and-the-quartic-exponent)
-for the pending 318-module audit, executable checks and kernel replay.
+### Reconstructing a replay schedule
+
+The [proposed existence proof](HasseSegmentComplete.lean) gives a
+single schedule for both controllers on every input with $0<h<n$.
+It lists each valid tuple index $j$ in sweep order. At that index the
+accumulator is the sum of the full contributions of valid trials
+strictly before $j$. A cut also records the ordinary transitions from
+the start or previous return, excluding the adaptive test. One final
+distance runs from the last return through halt.
+
+The proof works backwards from the empty list of remaining cuts.
+[Ordinary steps](HasseSegmentHistory.lean) lengthen the next segment.
+At a [successful trial](HasseOrderHistory.lean), the proof matches the
+whole store with the one expected by the checker. The adaptive machine
+takes $3h+5$ steps to reach the same call. The argument then prepends
+a cut with ordinary distance zero. The [flow rules](HasseFlowHistory.lean)
+propagate the resulting history through the tests and loops in both
+programs, including all rejected trials.
+
+The [canonical checker](HasseSegmentUnique.lean) independently computes
+the subtotals by multiplying each sparse coefficient by its census
+factorials. The exact natural values matter. Adding any positive
+multiple of $2^{n^2+2}$ gives the same [stack word](HasseSegmentValues.lean)
+and passes the earlier pair of checks. Once the indices and subtotals
+are fixed, the entry stores agree. Two different times to the same
+entry would give two different halt times after appending the same
+terminating suffix. This gives uniqueness of the entire record.
+
+The [search](HasseSegmentSearch.lean) observes the compiled labels and
+reads the accumulator. It requires no proposed answer or segment times.
+Its success implies acceptance by the canonical checker. A general
+proof of success given enough fuel remains open. The [Lean driver](../../../lean/HasseCoverChecks.lean)
+requests separate searches in both programs on seven examples. The
+[Python model](check_segments.py) and [record checks](check-system-records.py)
+matched 13,120 subtotals and contributions on all 4,474 labelled posets
+through five labels.
+
+### Cost of literal replay
+
+The [width factor](HasseFrameWidth.lean) includes
+$2^{16(2h+1)^2}$. The greedy cover always adds two fresh endpoints.
+Thus $0<h<n$ implies $h\ge2$, $n\ge3$ and $L\ge13$. The proposed
+[per-call floor](HasseReplayBarrier.lean) is at least
+$2^{2408}L^4\ge2^{2422}$. Even without a proper core the original
+program always interpolates and remains live at $2^{104}$ steps.
+The cuts avoid measuring these durations.
+
+The coordinator's tranche 38 receipt covers 40 modules. See the
+[verification record](../../../VERIFY-187.md#tranche-39-canonical-replay-schedules)
+for the pending 326-module audit, executable checks and kernel replay.
+Literal execution of unmodified interpolation through halt remains open.
 
 ## Near-optimal jump score histograms
 
