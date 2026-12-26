@@ -4,7 +4,16 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
-**PARTIAL · Tranches 37–48 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. Bakkie reported six errors at `b3cee1c76315` in PanelOpen, MomentTraffic and DeferredLayout. Commit `bddb8f92a` addresses all six by inspection. A fresh build, axiom audit and kernel replay are pending. [Sections 49–96](../../preprints/dyadic-rank/paper.tex) remain unverified. The PDF covers Section 92.
+**PARTIAL · Tranches 37–49 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. The bakkie build at `fb156d802705` reported two errors. Commit `4eb733759` addresses both by inspection. A fresh build, axiom audit and kernel replay are pending. [Sections 49–100](../../preprints/dyadic-rank/paper.tex) await verification. The PDF covers Section 96.
+
+For Sections 97–100, [DirectStream](../MathProofs/DyadicRank/DirectStream.lean) passes the seeded workspace to `generateTape`. The screen delivers primes in order and the cursor reads them in reverse. The [tranche 49 checks](../../VERIFY-182.md#tranche-49-checks) compare the address sequence and both registers with an independent bit-packed implementation.
+
+| Step | Main statements | What to check |
+|---|---|---|
+| [PrimeTape](../MathProofs/DyadicRank/PrimeTape.lean) | `write_spec`, `pack_spec`, `fetch_eq`, `pack_space`, `retreat_zero`, `retreat_succ` | Every prefix fits the reservation. Each stored prime needs at most $b+1$ bits. The carry tests for an empty array and the low bits give the previous address. |
+| [PrimeLoop](../MathProofs/DyadicRank/PrimeLoop.lean) | `drain_split`, `sweep_eq`, `fee_eq`, `generateTape_spec` | After a suffix, both the workspace and the CRT state agree with `consumeWith`. Add the exact prime traffic fee once in `solve_spec`. Count both exits even on an empty list. |
+| [PrimeRegisters](../MathProofs/DyadicRank/PrimeRegisters.lean) | `atCut_eq`, `product_bits`, `registers` | After $j$ calls, the product and shifted answer fit $bj+1$ bits. The partial congruences hold even when the product is too small for signed decoding. |
+| [PanelSolve](../MathProofs/DyadicRank/PanelSolve.lean) and [PrimeSpace](../MathProofs/DyadicRank/PrimeSpace.lean) | `screened_width`, `prime_space`, `controller_bound` | Apply the register invariant to the stored hierarchy and its actual reservation. The prime table, one cursor and two long registers together use at most $5K$ bits. Transport costs at most $15K$ units, for long-word width $K$. |
 
 For Sections 93–96, start at [DirectStream](../MathProofs/DyadicRank/DirectStream.lean). Its signed solver sizes and initializes the matrix array before the prime loop. Each call reads the latest answers before giving the array to the next call. The reference oracle is used only in proofs. The [tranche 48 checks](../../VERIFY-182.md#tranche-48-checks) compare the logical charges and verify the signed totals by enumeration.
 
