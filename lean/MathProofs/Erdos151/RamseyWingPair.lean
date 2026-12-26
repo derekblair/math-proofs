@@ -118,6 +118,6 @@ theorem wing_pair (core : Core G F) (hk : G.CliqueFree 4)
   push Not at l r
   obtain ⟨x,i,f⟩ := l
   obtain ⟨y,j,g⟩ := r
-  exact cross_wings core i f j g
+  exact ⟨{x,y},cross_wings core i f j g⟩
 
 end Erdos151.ActiveCuts
