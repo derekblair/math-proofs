@@ -102,6 +102,9 @@ def check_run(qs, b, k, radius, target, residues, stats, *, replay=False):
     tape = sum(q << ((b+1)*i) for i, q in enumerate(qs))
     machine = Controller(tape, c(t+1), b, k, radius)
     reads = []
+    transfer = b+1+machine.L+1
+    paid = t*((b+1)+transfer+machine.L+1)+1
+    total = t*(3*b+4*machine.L+7)+machine.L+2
 
     def read(q, work):
         # The affine updates need not commute. Inspect their order at every cut.
@@ -112,21 +115,25 @@ def check_run(qs, b, k, radius, target, residues, stats, *, replay=False):
     live = machine.encode(t, 1, 0), 1
     cuts = []
     for i in reversed(range(t+1)):
+        remaining = i*(transfer+machine.L+1)+machine.L+1
+        assert paid+remaining == total
         m = prod(qs[i:])
         assert m < 1 << (b*(t-i)+1)
         assert machine.decode(live[0]) == (i, m, (target+radius) % m)
         assert live[1] == (257**(t-i)+sum(q*257**j for j, q in enumerate(qs[i:]))) % 65536
         cuts.append(live)
         nxt = machine.tick(live, read)
+        paid += machine.L+1
         assert len(reads) == t-i+(i > 0)
         if i == 0:
             assert nxt is None and machine.result(live) == target
         else:
             assert nxt is not None
+            paid += transfer
             live = nxt
-    assert reads == list(reversed(qs))
+    assert reads == list(reversed(qs)) and paid == total
     stats.update(runs=1, negative=target < 0, zero=target == 0, positive=target > 0,
-                 endpoints=abs(target) == radius, empty=not qs, advances=t, cuts=t+1)
+                 endpoints=abs(target) == radius, empty=not qs, advances=t, cuts=t+1, fee=paid)
     if replay:
         for j, saved in enumerate(cuts):
             reads.clear()

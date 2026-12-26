@@ -518,6 +518,7 @@ def check_reuse(tensor, compact):
     assert stats['prime_tests'] == stats['openings']+stats['runs']
     assert controller['advances'] == stats['openings']
     assert controller['cuts'] == stats['prime_tests']
+    assert controller['fee'] == stats['prime_fee']
     assert stats['no_primes'] and not poison['initialized']
     for key in ('openings', 'at_two', 'empty_prefix'):
         assert stats[key] == compact[key]
