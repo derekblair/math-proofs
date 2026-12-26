@@ -8,17 +8,6 @@ open HasseVertexCoverFPT CoMoMRecursiveEvaluator CoMoMActualStep
 set_option maxRecDepth 4096
 set_option maxHeartbeats 2500000
 
-def LocalBudget.combine (a b : LocalBudget) : LocalBudget where
-  time I := a.time I + b.time I
-  factor k := a.factor k + b.factor k
-  degree := max a.degree b.degree
-  prim := plus a.prim b.prim
-  bound := by
-    intro I k hk
-    rw [Nat.add_mul]
-    exact Nat.add_le_add (raise (a.bound I k hk) (Nat.succ_pos _) (le_max_left _ _))
-      (raise (b.bound I k hk) (Nat.succ_pos _) (le_max_right _ _))
-
 structure CellProgram where
   cell : Flow Reg
   budget : LocalBudget

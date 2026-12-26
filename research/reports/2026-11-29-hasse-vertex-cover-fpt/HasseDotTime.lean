@@ -1,5 +1,5 @@
 import HasseDotNumerator
-import HasseBankClock
+import HasseWordBudget
 
 /-! The number of slots, multiplicity mass and column index are
 parameter bounded. Each slot takes quadratic time in the word width. -/
@@ -40,43 +40,22 @@ theorem cost_le {h M p S T : ℕ} (w : ℕ) (hh : h ≤ T) (hm : M ≤ T)
   dsimp only
   gcongr
 
-def factor (k : ℕ) := 2^14*(sizeCap (2*k)+2)^6*(8*Reader.scale (2*k)^3+2)^2
+def factor (h : ℕ) := 2^14*(sizeCap h+2)^6
 
 theorem factor_prim : Nat.Primrec factor := by
-  have size : Nat.Primrec (fun k => sizeCap (2*k)) := by
-    unfold sizeCap types
-    with_reducible repeat' first
-      | exact Nat.Primrec.const _
-      | exact Nat.Primrec.id
-      | apply plus
-      | apply HasseCounting.times
-  exact HasseCounting.times
-    (HasseCounting.times (Nat.Primrec.const (2^14))
-      (power (plus size (Nat.Primrec.const 2)) (Nat.Primrec.const 6)))
-    (power (plus Reader.width_primitive (Nat.Primrec.const 2)) (Nat.Primrec.const 2))
+  unfold factor sizeCap types
+  with_reducible repeat' first
+    | exact Nat.Primrec.const _
+    | exact Nat.Primrec.id
+    | apply plus
+    | apply HasseCounting.times
+    | apply power
 
-noncomputable def time (I : Input) := cap (width I - 1) (sizeCap (Exec.core I).length)
-
-theorem time_le (I : Input) (k : ℕ) (hk : hasCoverAtMost I k) :
-    time I ≤ factor k * ((encodeInput I).length+1)^6 := by
-  have hh : (Exec.core I).length ≤ 2*k := by
-    rw [(Exec.core_perm I).length_eq,Finset.length_toList]
-    exact chosen_le hk
-  have ht : sizeCap (Exec.core I).length ≤ sizeCap (2*k) := by
-    unfold sizeCap types
-    gcongr
-  let L := (encodeInput I).length+1
-  let W := 8*Reader.scale (2*k)^3
-  have hw : width I - 1 + 2 ≤ (W+2)*L^3 := by
-    have le : width I ≤ W*L^3 := Reader.width_bound I hk
-    have pos : 1 ≤ L^3 := Nat.one_le_pow _ _ (Nat.succ_pos _)
-    rw [Nat.add_mul]
-    omega
-  calc
-    time I ≤ 2^14*(sizeCap (2*k)+2)^6*((W+2)*L^3)^2 := by unfold time cap; gcongr
-    _ = factor k * L^6 := by unfold factor W; ring
-
-noncomputable def budget : LocalBudget := ⟨time,factor,6,factor_prim,time_le⟩
+noncomputable def budget : LocalBudget :=
+  LocalBudget.quadratic factor factor_prim (by
+    intro i j le
+    unfold factor sizeCap types
+    gcongr)
 
 theorem bounded (I : Input) (j t : ℕ) (ht : t ∈ Reader.retained I)
     (rest : List ℕ) (out : List Bool) {r D m P s}
