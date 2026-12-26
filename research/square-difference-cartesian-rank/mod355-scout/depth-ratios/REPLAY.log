@@ -1,0 +1,4 @@
+chain-43 contribution < .002344; replacement requires power > .024
+all weight schedules have low moment < 20 vs required > 20.7
+arbitrary-width ratio barriers verified: 2e>=3k or k>=15e
+arbitrary-width balanced uncoupled product barrier verified
