@@ -125,8 +125,9 @@ theorem named_bridge (sep : Disjoint A B) (p : I → V)
     exact r.trans (same.symm.sub subset_union_right)
   have cost : charge c = charge z := by
     have h := same.card
-    rw [← image_image,show (X ∪ Y).image p = C from rfl,image_rank,image_rank,
-      card_range,card_range] at h
+    rw [← image_image] at h
+    change (C.image (rank c)).card = ((X ∪ Y).image (rank z)).card at h
+    rw [image_rank,image_rank,card_range,card_range] at h
     exact congrArg polarity h
   have h := bridge sep sub a b c lc rc
   rw [left,right,image_image,image_image,cost] at h

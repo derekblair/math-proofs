@@ -49,7 +49,10 @@ theorem histogram_eq (h : t.Presents true (Covers lt)) (j : ℕ) :
     letI : Nonempty K := ⟨t.color (Classical.choice hv)⟩
     have all : t.verts = univ := eq_univ_of_forall h.2.1
     obtain ⟨d,hd⟩ := coversB_labelable (lt := lt)
-    rw [histogram,dif_pos hv,table_total h.1,active_root h,all,total]
+    rw [histogram,dif_pos hv]
+    change polarity (Fintype.card V) *
+      read (table t (fun _ _ => False) false) (fun _ n => if n = j then 1 else 0) = _
+    rw [table_total h.1,active_root h,all,total]
     simp_rw [root_entry]
     rw [statistics d hd,sum_boole]
     apply congrArg (fun n : ℕ => (n : ℤ))
@@ -81,6 +84,7 @@ theorem positive (h : t.Presents true (Covers lt)) (j : ℕ) :
 
 theorem best_eq (h : t.Presents true (Covers lt)) :
     best t = maxBumps (R := lt) univ := by
+  unfold best
   apply le_antisymm
   · apply Finset.sup_le
     intro j hj

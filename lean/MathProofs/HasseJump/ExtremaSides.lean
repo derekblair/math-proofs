@@ -11,8 +11,12 @@ variable {V K : Type} [DecidableEq V] [DecidableEq K]
 
 omit [DecidableEq V] in
 theorem pins_eq (eq : ∀ x ∈ A, c x = d x) : pins A c = pins A d := by
+  have e : A.image c = A.image d := by
+    ext i
+    simp only [mem_image]
+    exact exists_congr fun x => and_congr_right fun hx => by rw [eq x hx]
   unfold pins
-  rw [image_congr eq]
+  rw [e]
 
 theorem total_eq [Nonempty V] [Fintype V]
     (eq : ∀ x ∈ A, c x = d x) (E : Arcs V) : total A c E = total A d E := by
@@ -95,7 +99,7 @@ theorem fuse_view (h : Separate A B c) (l : endsOf L ⊆ A) (r : endsOf R ⊆ B)
   have eq (i) (hi : i ∈ pins A c ∪ pins B c) :
       f (witness (A ∪ B) c f i) = f (p i) :=
     (witness_best (by rw [pins_union]; exact hi) f).eq (hit i hi)
-  rw [view,pins_union]
+  rw [view,pins_union,fuse]
   apply norm_eq
   · intro i hi j hj
     simp only [Function.comp_apply,eq i hi,eq j hj]

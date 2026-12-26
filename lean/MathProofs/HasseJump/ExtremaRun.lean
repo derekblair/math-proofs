@@ -62,7 +62,7 @@ theorem build_total {t : Term V K} (h : t.Valid) (F : Later K) (b : Bool) :
     rw [build,ih h,expose_total,paint_color,active_paint,Term.verts]
     exact (paint_total _ _ _ _).symm
   | link i j t ih =>
-    rw [build,ih h.1,expose_total]
+    simp only [build,ih h.1,expose_total]
     have col : ink (.link i j t) b = ink t b := by
       funext x
       simp only [ink,Term.color]
@@ -93,6 +93,7 @@ theorem table_length [Fintype K] (t : Term V K) (F : Later K) (b : Bool) :
     let p := 2 * Fintype.card K
     (table t F b).length ≤ (p+1)^p * 2^p * (Fintype.card V+1) := by
   have h := pins_bound t b
+  unfold table
   apply (row_bound _ _ _).trans
   apply Nat.mul_le_mul_right
   apply Nat.mul_le_mul

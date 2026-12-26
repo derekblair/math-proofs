@@ -41,6 +41,7 @@ theorem Best.of_eq (a : Best U d f x) (hy : y ∈ U) (e : f y = f x) : Best U d 
   ⟨hy,fun z hz => by rw [e]; exact a.2 z hz⟩
 
 theorem best_same (s : U ⊆ A) (h : Same A f g) : Best U d f x ↔ Best U d g x := by
+  unfold Best
   apply and_congr_right
   intro hx
   refine forall_congr' fun y => forall_congr' fun hy => ?_
@@ -53,7 +54,6 @@ theorem ready_same (s : U ⊆ A) (h : Same A f g) {P Q : V → Prop}
   unfold Ready
   simp only [best_same s h]
   exact forall_congr' fun x => forall_congr' fun hx => and_congr_left fun _ => a x hx.1
-
 
 theorem attained (h : U.Nonempty) (d : Bool) (f : V → ℕ) : ∃ x, Best U d f x := by
   cases d

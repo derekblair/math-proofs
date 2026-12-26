@@ -72,13 +72,13 @@ theorem clear_of_fill (bx : Best U true f x) (by' : Best W false f y) (eq : f x 
   constructor
   · intro a u
     refine ⟨fun b => Bool.eq_false_iff.mpr fun z => ?_,
-      fun c w => h.2.2 _ _ _ (forced w by') (forced u by')⟩
+      fun _ w => h.2.2 _ _ _ (forced w by') (forced u by')⟩
     have e : b = y := h.2.1 _ _ _ (keep z) (forced u by')
     subst b
     exact Bool.eq_false_iff.mp (fresh a u.1 y by'.1) (tie.mp z).1
   · intro b v
     refine ⟨fun a => Bool.eq_false_iff.mpr fun z => ?_,
-      fun c w => h.2.1 _ _ _ (forced bx w) (forced bx v)⟩
+      fun _ w => h.2.1 _ _ _ (forced bx w) (forced bx v)⟩
     have e : a = x := h.2.2 _ _ _ (keep z) (forced bx v)
     subst a
     exact Bool.eq_false_iff.mp (fresh x bx.1 b v.1) (tie.mp z).1
@@ -115,8 +115,9 @@ theorem added_card [Fintype V] (v : S x y = false) :
     ext ⟨a,b⟩
     simp only [mem_arcsOf,addArc_true,mem_insert,Prod.ext_iff]
     exact Or.comm
-  rw [cardRel,ins,card_insert_of_notMem]
-  exact fun e => Bool.eq_false_iff.mp v (mem_arcsOf.mp e)
+  have absent : (x,y) ∉ arcsOf S := fun e => Bool.eq_false_iff.mp v (mem_arcsOf.mp e)
+  unfold cardRel
+  rw [ins,card_insert_of_notMem absent]
 
 def close (i j : K) (s : View K) : View K :=
   (s.1,fun p => s.2 p ∧ p ≠ (i,true) ∧ p ≠ (j,false))

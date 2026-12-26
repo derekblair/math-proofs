@@ -50,7 +50,7 @@ theorem active_link (u : (i,true) ∈ pins A c) (v : (j,false) ∈ pins A c)
         else if f x = f y ∧ Clear E (group A c i) (group A c j) f then
           -k (close i j s) (n+1) else 0 := by
     funext n
-    rw [connect,if_pos ⟨u,v⟩,lt,eq]
+    rw [connect,if_pos (And.intro u v),lt,eq]
     have free : s.2 (i,true) ∧ s.2 (j,false) ↔ Clear E (group A c i) (group A c j) f :=
       and_congr (view_slot u) (view_slot v)
     simp only [free]
@@ -66,7 +66,6 @@ theorem active_link (u : (i,true) ∈ pins A c) (v : (j,false) ∈ pins A c)
       · obtain ⟨ok,t⟩ := clear_fill bx by' z.1 z.2 h
         have ne : tied E f x y = false := (z.2.1 x bx).1 y
         rw [if_pos ok,t,added_card ne,close_view bx by',if_pos z,polarity_add]
-        change _ * polarity 1 * k (close i j s) _ = _
         have m : polarity 1 = -1 := by norm_num [polarity]
         rw [m]
         ring
@@ -87,8 +86,8 @@ theorem connect_total (fresh : ∀ a ∈ group A c i, ∀ b ∈ group A c j, E a
   · have eq : fill E (group A c i) (group A c j) = E := by
       funext x y
       apply Bool.eq_iff_iff.mpr
-      rw [filled,or_iff_left]
-      exact fun t => h ⟨present.mpr ⟨x,t.1⟩,present.mpr ⟨y,t.2⟩⟩
+      exact filled.trans (or_iff_left fun t =>
+        h ⟨present.mpr ⟨x,t.1⟩,present.mpr ⟨y,t.2⟩⟩)
     rw [eq]
     simp only [connect,if_neg h]
 
