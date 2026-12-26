@@ -1,9 +1,11 @@
-import MathProofs.DyadicRank.DirectTree
+import MathProofs.DyadicRank.RamOpening
 import MathProofs.DyadicRank.PanelMeasured
 
 /-! One sizing pass and one write, independent of the number of
 moduli. Each oracle call takes only the host, the directory and the
-common tape as graph data. The divisor product precedes all queries. -/
+common tape as graph data. A rejected stack program returns a dummy
+answer. On every screened call the program succeeds and the query
+reads the stored left factors from the completed pass. -/
 noncomputable section
 namespace DyadicRank.Cache.Slots.Deferred.Direct
 open Arena Route Sparse Hier Sieve
@@ -15,10 +17,11 @@ def oracle (o : Order (Fin n)) (w α M p : ℕ) (query : StoreQuery o)
   fun q hp =>
     let b := WordSieve.bits n M p
     let B := MomentGrid.bits (side n) b
-    let E := opener n B q α
-    let t := openTape E B q w α v mem (depth o) o.vertices v.root g
-    let z := query q hp t.1
-    (z.1,MomentGrid.setup (side n) B + t.2 + 2 + inputTraffic n b M p α + z.2)
+    match ramOpen B q w α v mem g with
+    | none => (0,0)
+    | some t =>
+      let z := query q hp t.1
+      (z.1,t.2 + inputTraffic n b M p α + z.2)
 
 def solve (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
     (M p : ℕ) (query : StoreQuery o) :=
@@ -38,7 +41,7 @@ def budget (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Inp
   let D := divisors d o.vertices (boards 0 o (restore n (Arena.compile o N)))
   let b := WordSieve.bits n M p
   let w := word n (Arena.entries N)
-  let C := opening n b w α r d + inputTraffic n b M p α + c
+  let C := ramLimit n b w α r d + inputTraffic n b M p α + c
   saveFee n (Arena.entries N) r + productFee n A d o.vertices.length +
     writerFee n α (tapeWidth n d) d (d*n*r) +
     (Radix.requests (WordSieve.bound n M p)*C + setupColumns σ n D M p)
@@ -60,7 +63,7 @@ theorem solve_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) 
   let f := snapshot v.mem d o.vertices v.root
   let a := writeTape α (tapeWidth n d) d o.vertices f
   let u := oracle o w α M p query v a.1 a.2.1
-  let C := opening n b w α r d + inputTraffic n b M p α + c
+  let C := ramLimit n b w α r d + inputTraffic n b M p α + c
   have e := (compiled o N).1
   have cp : a.2.2 ≤ writerFee n α (tapeWidth n d) d (d*n*r) := by
     have hs := (space e.tree hr).1
@@ -71,8 +74,11 @@ theorem solve_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) 
     letI : Fact q.Prime := ⟨h⟩
     have hb : q ≤ 2^b := (Nat.le_pow_clog (by decide) _).trans
       (Nat.pow_le_pow_right (by decide) hw)
-    obtain ⟨he,hf,ht⟩ := openWritten_spec e hb w α hr hg
-    obtain ⟨hv,hc⟩ := hu q h hb _ hf he
+    obtain ⟨t,fee,he,hh,hf,ht⟩ := ramOpen_spec e hb w α hr hg
+    obtain ⟨hv,hc⟩ := hu q h hb t hf hh
+    have hread : ramOpen (MomentGrid.bits (side n) b) q w α v a.1 a.2.1 = some (t,fee) := he
+    dsimp only [u,oracle]
+    rw [hread]
     exact ⟨hv,Nat.add_le_add (Nat.add_le_add_right ht _) hc⟩
   obtain ⟨es,cs⟩ := save_spec o N hr hp
   obtain ⟨eg,cg⟩ := form_spec A e.tree
