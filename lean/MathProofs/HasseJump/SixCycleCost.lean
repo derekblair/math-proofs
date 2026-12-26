@@ -53,7 +53,8 @@ theorem pts_matrix : PTS M matrix := by
   refine rows.recode fun r => ?_
   change enc ((matrix r).N,rowsOf (matrix r).lt) =
     enc (Param.matrixOf (List.range (matrix r).N) (cell r))
-  rw [rowsOf_eq_range _ (cell r) (fun _ _ => rfl),Param.matrixOf,List.length_range]
+  rw [rowsOf_eq_range (matrix r).lt (cell r) (fun _ _ => rfl),
+    Param.matrixOf,List.length_range]
 
 theorem pts_raw : PTS M Instance.raw :=
   PTS.ident.recode (g := Instance.raw) fun _ => rfl

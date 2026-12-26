@@ -97,7 +97,8 @@ theorem mass_eq (z : ℤ) (p : Decisions (X × X)) :
     mass w lt z p = ((univ.filter fun T : Selection X =>
       Feasible (coversB lt) T ∧ score w T = z ∧ accepts bit p T).card : ℤ) := by
   rw [mass,signed_count]
-  congr 2
+  apply congrArg (fun n : ℕ => (n : ℤ))
+  apply congrArg Finset.card
   ext T
   simp only [mem_filter,mem_univ,true_and]
   tauto
