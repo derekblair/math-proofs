@@ -300,7 +300,7 @@ class ReceiptTests(TestCase):
 
     def test_missing_or_duplicate_check(self):
         messages = re.findall(r'^  IO[.]println "([^"]+)"$', driver["CHECKS"].read_text(), re.M)
-        self.assertEqual(len(messages), 32)
+        self.assertEqual(len(messages), 33)
         check = driver["check_markers"]
         check("\n".join(messages))
         for i, message in enumerate(messages):

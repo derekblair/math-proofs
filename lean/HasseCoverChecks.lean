@@ -1119,6 +1119,16 @@ def checkReturn {L : Type} {P : Program Bus (Label L)}
       decide (∀ k, r.2.2 k = slots [] [] [] word k)
   short.1 == 0 && short.2.1.isSome && halted 0 && halted 7
 
+/-- Reconstruct each return independently. Run to the next entry
+and check the label and every stack, including the new subtotal. -/
+def checkLinks {L : Type} {P : Program Bus (Label L)}
+    (site : Site P pairedInterpolation) (I : Input) (extra : ℕ)
+    (ds : List Segment.Cut) : Bool :=
+  (ds.zip ds.tail).all fun pair =>
+    let r := Segment.exitView site I pair.1 (pair.2.steps+extra)
+    r.1 == 0 && atInterpolation site r.2.1 &&
+      decide (∀ k, r.2.2 k = Segment.before I pair.2 k)
+
 /-- The first search gets only the input. Use its measured distances
 to test both sharp cutoffs and the two controllers independently. -/
 def segments (name : String) (I : Input) (answer delta bits : ℕ) : IO Unit := do
@@ -1138,6 +1148,8 @@ def segments (name : String) (I : Input) (answer delta bits : ℕ) : IO Unit := 
     throw <| IO.userError s!"schedule or cutoff mismatch for {name}"
   unless stillRunning pairedCode I a && stillRunning adaptiveCode I b do
     throw <| IO.userError s!"halt without interpolation fuel for {name}"
+  unless checkLinks pairedSite I 0 ds && checkLinks adaptiveSite I (Segment.offset I) ds do
+    throw <| IO.userError s!"return to next call for {name}"
   let some finalCut := ds.getLast? | throw <| IO.userError s!"missing last call for {name}"
   unless checkReturn pairedSite I finalCut last found.word &&
       checkReturn adaptiveSite I finalCut last found.word do
@@ -1198,6 +1210,7 @@ def compareSegments : IO Unit := do
   segments "divisors" (divisors 5) 12 51 7806
   segments "three-two" (twoChains 3 2) 10 102 7807
   segments "three-three" (twoChains 3 3) 20 102 7809
+  IO.println "Matched twelve intermediate returns to the next call in both controllers."
   IO.println "Matched seven final returns in both controllers with short, exact and spare fuel."
   unless seekBoundary do
     throw <| IO.userError "failed first-call search boundary"

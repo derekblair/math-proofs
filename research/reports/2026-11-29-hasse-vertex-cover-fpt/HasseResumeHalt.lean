@@ -114,6 +114,48 @@ theorem resume_return (site : Site P pairedInterpolation) (I : Input)
   apply Replay.checkpoint_return site (literalCost_clock I d valid) (callCells_eq I d)
   rw [Replay.store_write, callCells_eq, afterCall]
 
+/-- The observation at the next entry can be reproduced from the
+preceding return. Keep the additional fuel arbitrary, so the equality
+includes the actual control label even halfway through a later call. -/
+theorem next_entry (prior : List Cut) (d e : Cut) (rest : List Cut)
+    (ok : check site I y extra last (prior ++ d :: e :: rest) = true) (fuel : ℕ) :
+    exitView site I d (fuel + (e.steps+extra)) =
+      Replay.view P fuel (some site.beginAt) (callCells I e) := by
+  obtain ⟨valid, first⟩ := checked_entry prior d (e :: rest) ok
+  have second := (checked_entry (site := site) (I := I) (extra := extra) (last := last)
+    (y := y) (prior ++ [d]) e rest (by simpa only [List.append_assoc,
+      List.singleton_append] using ok)).2
+  have back := first.append ((literalCost_clock I d valid).trace site.placed)
+  have cells : Replay.store (Replay.write (.work .out) (resultWord I d) (callCells I d)) =
+      afterCall I d := by rw [Replay.store_write, callCells_eq, afterCall]
+  rw [← Replay.initial_eq (K := Private), ← cells] at back
+  rw [← Replay.initial_eq (K := Private), ← callCells_eq I e] at second
+  have fromBack := Replay.view_append back (fuel + (e.steps+extra))
+  have time : fuel + (e.steps+extra) + (literalCost I d + entryTime I extra prior d) =
+      fuel + entryTime I extra (prior ++ [d]) e := by
+    simp only [entryTime, outside, List.map_append, List.sum_append, List.length_append,
+      List.length_cons, List.length_nil, List.map_cons, List.map_nil, List.sum_cons,
+      List.sum_nil]
+    ring
+  rw [time] at fromBack
+  exact fromBack.symm.trans (Replay.view_append second fuel)
+
+theorem adjacent_returns (I : Input) (pos : 0 < (Exec.core I).length)
+    (lt : (Exec.core I).length < I.n) (i : ℕ) (d e : Cut) (rest : List Cut)
+    (atIndex : (automatic I).result.cuts.drop i = d :: e :: rest) (fuel : ℕ) :
+    exitView pairedSite I d (fuel + e.steps) =
+      Replay.view pairedCode fuel (some pairedSite.beginAt) (callCells I e) ∧
+    exitView adaptiveSite I d (fuel + (e.steps+offset I)) =
+      Replay.view adaptiveCode fuel (some adaptiveSite.beginAt) (callCells I e) := by
+  have ok := ((canonical_iff I _).mp (automatic_proper I pos lt).1).2
+  let prior := (automatic I).result.cuts.take i
+  have split : (automatic I).result.cuts = prior ++ d :: e :: rest := by
+    rw [← atIndex]
+    exact (List.take_append_drop i _).symm
+  rw [split] at ok
+  simp only [both, Bool.and_eq_true] at ok
+  exact ⟨next_entry prior d e rest ok.1 fuel, next_entry prior d e rest ok.2 fuel⟩
+
 /-- No later call remains. Replay from the last reconstructed return
 must halt at the ordinary final distance on both controllers. -/
 theorem last_return (I : Input) (pos : 0 < (Exec.core I).length)

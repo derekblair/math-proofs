@@ -2729,3 +2729,5 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.exitView
 #print axioms HasseCounting.Stack.SampleSweep.Segment.resume_return
 #print axioms HasseCounting.Stack.SampleSweep.Segment.last_return
+#print axioms HasseCounting.Stack.SampleSweep.Segment.next_entry
+#print axioms HasseCounting.Stack.SampleSweep.Segment.adjacent_returns
