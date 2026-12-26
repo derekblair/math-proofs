@@ -13,6 +13,10 @@ def generate (b p : ℕ) : Tables :=
   ⟨fun r a => c (left r a),fun r a => c (right r a),
     fun r a => (times b p (c (post r a)) b inv).1⟩
 
+def setupCost (b : ℕ) :=
+  let c := 4*(b+1)*5
+  c + 2*b*Bits.productCost b + 48*(16*(c+c+c+Bits.productCost b))
+
 private theorem bounds (r : ℕ) (a : Ix) :
     (left r a).natAbs < 2^5 ∧ (right r a).natAbs < 2^5 ∧ (post r a).natAbs < 2^5 := by
   unfold left right post

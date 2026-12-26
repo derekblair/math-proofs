@@ -57,6 +57,7 @@ import MathProofs.DyadicRank.CountPivots
 import MathProofs.DyadicRank.PanelDet
 import MathProofs.DyadicRank.PanelVote
 import MathProofs.DyadicRank.PanelOrder
+import MathProofs.DyadicRank.PanelEngine
 import MathProofs.DyadicRank.PanelSlots
 import MathProofs.DyadicRank.PanelTraffic
 import MathProofs.DyadicRank.PanelSchedule

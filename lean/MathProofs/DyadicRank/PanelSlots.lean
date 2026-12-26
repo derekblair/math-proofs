@@ -1,4 +1,4 @@
-import MathProofs.DyadicRank.PanelLedger
+import MathProofs.DyadicRank.PanelEngine
 import MathProofs.DyadicRank.SlotArchive
 
 /-! Transport a positional ballot to a batch of original archive keys. -/
@@ -9,6 +9,41 @@ variable {I J : Type} [DecidableEq I] [DecidableEq J] [Fintype J] {d : ℕ}
 
 def transport {s : Finset I} (e : Fin d ≃ ↥s) (t : Finset (Fin d)) :=
   t.image fun i => (e i).val
+
+/-- A flag read and a reserved key read/write pair at each slot. -/
+def gather (a : ℕ) (key : Fin d → I) (t : Finset (Fin d)) :
+    List (Fin d) → List I × ℕ
+  | [] => ([],0)
+  | i::is =>
+    let z := gather a key t is
+    (if i ∈ t then key i::z.1 else z.1,2*a+1+z.2)
+
+theorem gather_spec (a : ℕ) {s : Finset I} (e : Fin d ≃ ↥s)
+    (t : Finset (Fin d)) (l : List (Fin d)) :
+    gather a (fun i => (e i).val) t l =
+      ((l.map fun i => (e i).val).filter (· ∈ transport e t),l.length*(2*a+1)) := by
+  induction l with
+  | nil => simp [gather]
+  | cons i l ih =>
+    have h : (e i).val ∈ transport e t ↔ i ∈ t := by
+      constructor
+      · intro hi
+        obtain ⟨j,hj,he⟩ := Finset.mem_image.mp hi
+        exact e.injective (Subtype.ext he) ▸ hj
+      · exact fun hi => Finset.mem_image_of_mem _ hi
+    by_cases hi : i ∈ t <;> simp [gather,ih,h,hi,Nat.succ_mul,Nat.add_comm]
+
+theorem gather_array (a : ℕ) (v : Array I) (hv : v.toList.Nodup)
+    (t : Finset (Fin v.size)) :
+    gather a (fun i => v[i.val]) t (List.finRange v.size) =
+      (v.toList.filter (· ∈ transport (positions v hv) t),v.size*(2*a+1)) := by
+  have h : (List.finRange v.size).map (fun i => (positions v hv i).val) = v.toList := by
+    apply List.ext_getElem
+    · simp
+    · intro i hi hj
+      simp [positions]
+  rw [show (fun i : Fin v.size => v[i.val]) = (fun i => (positions v hv i).val) by funext i; simp [positions]]
+  simpa only [h,List.length_finRange] using gather_spec a (positions v hv) t (List.finRange v.size)
 
 theorem transport_basis (R : I → Finset J) {s : Finset I} (e : Fin d ≃ ↥s)
     (t : Finset (Fin d))
@@ -45,8 +80,10 @@ def slotVote (ps : List ℕ) (W : ℕ) (v : Array I) (hv : v.toList.Nodup)
   let e := positions v hv
   let z := PanelVote.run (Bits.wordWidth v.size W) (bits W) (M.submatrix e e)
     (ps.take (request v.size W))
-  let t := transport e z.1
-  ⟨(v.toList.filter (· ∈ t)).toArray,by simpa using hv.filter (fun i => decide (i ∈ t)),
+  let u := gather (bits W) (fun i : Fin v.size => v[i.val]) z.1 (List.finRange v.size)
+  ⟨u.1.toArray,by
+    rw [show u = _ from gather_array (bits W) v hv z.1]
+    simpa using hv.filter (fun i => decide (i ∈ transport e z.1)),
     0,0,z.2,v.size⟩
 
 theorem slotVote_spec (R : I → Finset J) (v : Array I) (hv : v.toList.Nodup)
@@ -72,7 +109,7 @@ theorem slotVote_spec (R : I → Finset J) (v : Array I) (hv : v.toList.Nodup)
   have he := PanelVote.run_ok A hk ps hp
   obtain ⟨hc,hr⟩ := PanelVote.rational A W (le_max_left _ _) ha hk
   have ht := transport_basis R e _ hc hr
-  simp only [slotVote,bank_eq _ _ _ hn]
+  simp only [slotVote,gather_array (bits (limit J)) v hv,bank_eq _ _ _ hn]
   unfold A e ps W at he
   rw [he]
   dsimp only
@@ -87,13 +124,19 @@ def panelBatch (h : Heap n) (p : ℕ) (xs : List (Fin n))
   let e := positions v hv
   let z := pack e e (fun i j => field h p xs i.val j.val)
   let W := limit (Fin n)
-  let t := slotVote (shared n) W v hv (decode e e (encode (bits W) z))
-  { t with reads := total Arena.Sum.reads z, adder := total Arena.Sum.columns z }
+  let t := if v.size = 0 then (⟨v,hv,0,0,0,0⟩ : Selected xs.toFinset) else
+    slotVote (shared n) W v hv (decode e e (encode (bits W) z))
+  let fee := if v.size = 0 then 0 else
+    ((shared n).take (request v.size W)).length * PanelVote.inverseFee v.size W
+  { t with reads := total Arena.Sum.reads z, adder := total Arena.Sum.columns z,
+    algebra := t.algebra + fee, tests := v.size }
 
-theorem panelBatch_basis (t : Index h p (panel N xs ys).1)
+theorem panelBatch_spec (t : Index h p (panel N xs ys).1)
     (v : Array xs.toFinset) (hv : v.toList.Nodup) :
     BasisFor (support N xs.toFinset ys.toFinset) (keys v)
-      (keys (panelBatch h p xs v hv).ids) := by
+      (keys (panelBatch h p xs v hv).ids) ∧
+    (panelBatch h p xs v hv).algebra = if v.size = 0 then 0 else
+      rounds v.size (limit (Fin n)) * PanelVote.voteFee v.size (limit (Fin n)) := by
   let e := positions v hv
   let m := fun i j : keys v => field h p xs i.val j.val
   have hn : v.size ≤ n := by
@@ -107,9 +150,26 @@ theorem panelBatch_basis (t : Index h p (panel N xs ys).1)
       ((field_valid t).small i.val j.val)).trans_le (Nat.le_pow_clog (by decide) _))]
     ext i j
     exact (field_overlap t i.val j.val).1
-  simp only [panelBatch]
-  rw [he]
-  exact (slotVote_spec _ v hv n hn).1
+  by_cases hz : v.size = 0
+  · have hk : keys v = ∅ := card_eq_zero.mp ((key_count v hv).trans hz)
+    have hb := keep_spec (support N xs.toFinset ys.toFinset) (keys v)
+    have hu := hb.subset.antisymm (by rw [hk]; exact empty_subset _)
+    rw [hu] at hb
+    simp only [panelBatch,if_pos hz]
+    exact ⟨hb,rfl⟩
+  · simp only [panelBatch,if_neg hz]
+    rw [he]
+    obtain ⟨hb,hc⟩ := slotVote_spec (support N xs.toFinset ys.toFinset) v hv n hn
+    refine ⟨hb,?_⟩
+    unfold shared
+    rw [hc,bank_eq n _ _ hn,PanelVote.voteFee,mul_add]
+    rfl
+
+theorem panelBatch_basis (t : Index h p (panel N xs ys).1)
+    (v : Array xs.toFinset) (hv : v.toList.Nodup) :
+    BasisFor (support N xs.toFinset ys.toFinset) (keys v)
+      (keys (panelBatch h p xs v hv).ids) :=
+  (panelBatch_spec t v hv).1
 
 def panelTree (h : Heap n) (p : ℕ) (xs : List (Fin n)) :
     ℕ → List xs.toFinset → Selected xs.toFinset

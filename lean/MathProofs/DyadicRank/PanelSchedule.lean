@@ -18,10 +18,6 @@ def prepare (b p : ℕ) (hp : p.Prime) : Tables × ℕ :=
    u.2 + ∑ r ∈ range 48, ∑ a : Ix,
      ((c (left r a)).2 + (c (right r a)).2 + (c (post r a)).2 + (scale r a).2))
 
-def setupCost (b : ℕ) :=
-  let c := 4*(b+1)*5
-  c + 2*b*Bits.productCost b + 48*(16*(c+c+c+Bits.productCost b))
-
 theorem prepare_spec (b p : ℕ) (hp : p.Prime) :
     prepare b p hp = (generate b p, setupCost b) := by
   refine Prod.ext rfl ?_

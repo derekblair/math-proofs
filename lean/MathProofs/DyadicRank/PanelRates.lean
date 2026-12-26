@@ -8,12 +8,6 @@ noncomputable section
 namespace DyadicRank.Bits
 open Sparse
 
-theorem wordWidth_mono (W : ℕ) : Monotone (fun d => wordWidth d W) := by
-  intro d r h
-  have hl : logs d W ≤ logs r W :=
-    Nat.add_le_add_right (Nat.add_le_add_right (Nat.clog_mono_right 2 h) _) _
-  exact Nat.clog_mono_right 2 (searchLimit_mono (Nat.mul_le_mul (Nat.succ_le_succ h) hl))
-
 def squareFeed (d b k : ℕ) :=
   d*d*(4*(b+1)*k) + (b+22*d^3*perCube b k)
 
