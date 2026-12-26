@@ -70,34 +70,42 @@ theorem quad_packing (h : Rows A L) (f : Point → ℕ) {a : ℕ}
   rw [sum_const,smul_eq_mul] at t
   exact t.trans bound
 
+/-- Count only deficits below b at labels of size at most two. -/
+def smallDeficit (b i d : ℕ) := if i ≤ 2 then b - d else 0
+
+theorem quad_deficit (h : Rows A L) (b : ℕ) :
+    (quads L).card * (186 + 10*b - mass A univ) ≤
+      2 * ∑ x, smallDeficit b (L x).card (neighborsIn A univ x).card := by
+  rw [mul_sum]
+  apply quad_packing h
+  intro x i
+  have each (y) (j : y ∈ neighborsIn A univ x) :
+      b ≤ smallDeficit b (L y).card (neighborsIn A univ y).card + (neighborsIn A univ y).card := by
+    rw [smallDeficit,if_pos (quad_neighbor h i j)]
+    omega
+  have t := sum_le_sum each
+  rw [sum_const,smul_eq_mul,quad_degree h i,sum_add_distrib] at t
+  have r := quad_rowsum h i
+  unfold rowsum at r
+  rw [← mul_sum]
+  omega
+
 /-- The first argument counts both orientations of each residual edge. -/
 def QuadPass (m t p s : ℕ) : Prop :=
   (s + 3*t + 2*p - 102) * (264 - m) + 2*m + 4*s + 8*t + 4*p ≤ 816
 
 theorem quad_pass (h : Rows A L) (upper : mass A univ ≤ 264) :
     QuadPass (mass A univ) (blank L).card (once L).card (∑ x, (L x).card) := by
-  let f (x : Point) := if (L x).card ≤ 2 then 8 - (neighborsIn A univ x).card else 0
-  have localCost (x) (i : x ∈ quads L) :
-      264 - mass A univ + 2 ≤ ∑ y ∈ neighborsIn A univ x, 2 * f y := by
-    have each (y) (j : y ∈ neighborsIn A univ x) :
-        8 ≤ f y + (neighborsIn A univ y).card := by
-      simp only [f,if_pos (quad_neighbor h i j)]
-      omega
-    have t := sum_le_sum each
-    rw [sum_const,smul_eq_mul,quad_degree h i,sum_add_distrib] at t
-    have r := quad_rowsum h i
-    unfold rowsum at r
-    rw [← mul_sum]
-    omega
-  have packed := quad_packing h (fun y => 2 * f y) localCost
-  rw [mul_add,← mul_sum] at packed
+  have packed := quad_deficit h 8
+  rw [show 186 + 10 * 8 - mass A univ = 264 - mass A univ + 2 by omega,mul_add] at packed
   have each (x : Point) (_ : x ∈ univ) :
-      f x + (neighborsIn A univ x).card + 2 * (L x).card + 4 * zeroWt (L x).card +
+      smallDeficit 8 (L x).card (neighborsIn A univ x).card + (neighborsIn A univ x).card +
+        2 * (L x).card + 4 * zeroWt (L x).card +
         2 * (if x ∈ once L then 1 else 0) ≤ 12 + if (L x).card = 4 then 1 else 0 := by
     have := h.thin.deg (mem_univ x)
     have := h.degree x
     have := min_five h.thin x
-    simp only [f,zeroWt,mem_once]
+    simp only [smallDeficit,zeroWt,mem_once]
     split_ifs <;> omega
   have total := sum_le_sum each
   simp only [sum_add_distrib,← mul_sum,empty_weight,← card_filter,filter_mem_eq_inter,

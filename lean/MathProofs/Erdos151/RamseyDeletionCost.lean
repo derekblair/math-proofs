@@ -12,28 +12,10 @@ open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label}
 
-private def neighborCost (i d : ℕ) := if i ≤ 2 then 7 - d else 0
-
 private theorem deletion_table : ∀ i ≤ 4, ∀ d ≤ 8, 5 ≤ d → d + i ≤ 9 →
     12*d + 154 + 4*i + 8*zeroWt i + 4*(if i = 1 then 1 else 0) +
-      6*(if i = 4 then 1 else 0) + 4*neighborCost i d ≤
+      6*(if i = 4 then 1 else 0) + 4*smallDeficit 7 i d ≤
     2 * DeepFloors.raised (33-d) + 2*(d*d) := by decide +kernel
-
-private theorem neighbor_cost (h : Rows A L) :
-    (quads L).card * (256 - mass A univ) ≤
-      ∑ y, 2 * neighborCost (L y).card (neighborsIn A univ y).card := by
-  apply quad_packing h
-  intro x i
-  have each (y) (j : y ∈ neighborsIn A univ x) :
-      7 ≤ neighborCost (L y).card (neighborsIn A univ y).card + (neighborsIn A univ y).card := by
-    rw [neighborCost,if_pos (quad_neighbor h i j)]
-    omega
-  have t := sum_le_sum each
-  rw [sum_const,smul_eq_mul,quad_degree h i,sum_add_distrib] at t
-  have r := quad_rowsum h i
-  unfold rowsum at r
-  rw [← mul_sum]
-  omega
 
 /-- Here m is the residual degree sum. At 126 edges the bound is
 2(s + 2t + p) + 7 max(0, s + 3t + 2p - 102) ≤ 154. -/
@@ -46,7 +28,7 @@ theorem deletion_pass (h : Rows A L) :
   have each (x : Point) (u : x ∈ univ) :
       12*(neighborsIn A univ x).card + 154 + 4*(L x).card + 8*zeroWt (L x).card +
         4*(if x ∈ once L then 1 else 0) + 6*(if (L x).card = 4 then 1 else 0) +
-        4*neighborCost (L x).card (neighborsIn A univ x).card ≤
+        4*smallDeficit 7 (L x).card (neighborsIn A univ x).card ≤
       mass A (dual A univ x) + 2*((neighborsIn A univ x).card * (neighborsIn A univ x).card) := by
     have size : 33 - (neighborsIn A univ x).card = (dual A univ x).card := by
       have t := dual_size (G := A) u
@@ -65,8 +47,8 @@ theorem deletion_pass (h : Rows A L) :
   rw [← rowsum_total] at total
   have split := sum_congr (s₁ := univ) rfl (fun _ u => h.thin.mass_split u)
   rw [sum_add_distrib,← mul_sum,sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at split
-  have cost := neighbor_cost h
-  rw [← mul_sum] at cost
+  have cost := quad_deficit h 7
+  change (quads L).card * (256 - mass A univ) ≤ _ at cost
   have count := quad_count h
   have le := Nat.mul_le_mul_right (6 + 2 * (256 - mass A univ)) (show
     (∑ x, (L x).card) + 3 * (blank L).card + 2 * (once L).card - 102 ≤
