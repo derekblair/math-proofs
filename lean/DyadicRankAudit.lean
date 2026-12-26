@@ -72,6 +72,7 @@ open scoped Classical
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramWidth_fits
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.control_directory
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.pass_total
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.openSized_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramOpen_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.side_bound
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.directory_bound_linear

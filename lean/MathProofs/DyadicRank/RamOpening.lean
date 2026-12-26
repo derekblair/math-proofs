@@ -121,20 +121,24 @@ def ramLimit (n b w α r d : ℕ) :=
   opening n b w α r d + (d*n*r+Shared.capacity n r)*transfer α B +
     answerFee B α (tapeWidth n d) (d*n*r)
 
-/-- Survey once, then copy the answer interval. The query receives
-the packed reader, so no later lookup needs the projection workspace. -/
+/-- The data pass accepts any sufficient reservation. The control
+charge is zero when sizing has been paid before the prime loop. -/
+def openSized (B q w α : ℕ) (v : Image n) (mem : Array (CellWord n))
+    (g : Guide L d vs) (size charge : ℕ) : Store (Fin n) (ZMod q) d × ℕ :=
+  let a := Array.replicate size 0
+  let u := (pass (engines n B q α) B q α mem d vs g).run a
+  let out := packAnswers B α L mem.size u.1
+  let t := storedTree q v (answerWord out.1) d vs v.root g
+  let fee := MomentGrid.setup (side n) B + (u.2+charge+otherWork B w α d vs g)
+  (t,fee+size*transfer α B+out.2)
+
+/-- The original exact survey remains available when allocating the
+smallest array for this plan is preferable. -/
 def ramOpen (B q w α : ℕ) (v : Image n) (mem : Array (CellWord n))
     (g : Guide L d vs) : Option (Store (Fin n) (ZMod q) d × ℕ) :=
   match surveyDirectory g with
   | none => none
-  | some c =>
-    let size := mem.size+c.1
-    let a := Array.replicate size 0
-    let u := (pass (engines n B q α) B q α mem d vs g).run a
-    let out := packAnswers B α L mem.size u.1
-    let t := storedTree q v (answerWord out.1) d vs v.root g
-    let fee := MomentGrid.setup (side n) B + (u.2+c.2+otherWork B w α d vs g)
-    some (t,fee+size*transfer α B+out.2)
+  | some c => some (openSized B q w α v mem g (mem.size+c.1) c.2)
 
 theorem pass_total (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ)
     (v : Image n) (mem : Array (CellWord n)) (g : Guide L d vs) (a : Shared.Ram.Mem)
@@ -150,30 +154,29 @@ theorem pass_total (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ)
   omega
 
 set_option maxHeartbeats 1600000 in
-theorem ramOpen_spec {o : Order (Fin n)} {N : Input n} {v : Image n} (e : Ready o N v)
+theorem openSized_spec {o : Order (Fin n)} {N : Input n} {v : Image n} (e : Ready o N v)
     {r b q : ℕ} [Fact q.Prime] (hb : q ≤ 2^b) (w α : ℕ)
     (hr : bounded (host N) r (depth o) o.vertices)
     (hg : q.Coprime (divisors (depth o) o.vertices (boards 0 o v))) :
     let d := depth o
     let B := MomentGrid.bits (side n) b
     let u := writeTape α (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
-    ∃ t c, ramOpen B q w α v u.1 u.2.1 = some (t,c) ∧ Holds (edge (ZMod q) N) d o.vertices t ∧
-      Fits r d t ∧ c ≤ ramLimit n b w α r d := by
-  let d := depth o
-  let B := MomentGrid.bits (side n) b
-  let u := writeTape α (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
+    ∀ size charge, required u.1 u.2.1 ≤ size → size ≤ d*n*r+Shared.capacity n r →
+      charge ≤ controlCost (Shared.pointer n) (layout d o.vertices u.2.1).1 →
+      let z := openSized B q w α v u.1 u.2.1 size charge
+      Holds (edge (ZMod q) N) d o.vertices z.1 ∧ Fits r d z.1 ∧ z.2 ≤ ramLimit n b w α r d := by
+  intro d B u size charge hlo hhi hcst z
   let E := engines n B q α
-  let a : Shared.Ram.Mem := Array.replicate (required u.1 u.2.1) 0
+  let a : Shared.Ram.Mem := Array.replicate size 0
   let p := pass E B q α u.1 d o.vertices u.2.1
-  have ha : required u.1 u.2.1 ≤ a.size := by simp [a]
+  have ha : required u.1 u.2.1 ≤ a.size := by simpa [a] using hlo
   let out := packAnswers B α (tapeWidth n d) u.1.size (p.run a).1
   obtain ⟨_,_,hc,hcost,hcopy⟩ := directory_answers e hb α a ha
   have he := storedTree_eq E B q w α v u.1 v.root u.2.1 (answerWord out.1) hc
-  have hfee := pass_total E B q w α v u.1 u.2.1 a hcost
+  have hfee := (Nat.add_le_add_right (Nat.add_le_add_left hcst (p.run a).2)
+    (otherWork B w α d o.vertices u.2.1)).trans (pass_total E B q w α v u.1 u.2.1 a hcost)
   obtain ⟨hh,hf,ht⟩ := openWritten_spec e hb w α hr hg
-  dsimp only [ramOpen]
-  rw [surveyDirectory_spec]
-  refine ⟨_,_,rfl,?_,?_,?_⟩
+  refine ⟨?_,?_,?_⟩
   · change Holds (edge (ZMod q) N) d o.vertices
       (storedTree q v (answerWord out.1) d o.vertices v.root u.2.1)
     rw [he]
@@ -185,7 +188,24 @@ theorem ramOpen_spec {o : Order (Fin n)} {N : Input n} {v : Image n} (e : Ready 
   have hp : out.2 ≤ answerFee B α (tapeWidth n d) (d*n*r) :=
     hcopy.trans_le (Nat.add_le_add_right
       (Nat.mul_le_mul_right _ (answer_length e hr α).1) _)
-  refine Nat.add_le_add (Nat.add_le_add ?_ (Nat.mul_le_mul_right _ (directory_bound e hr α).1)) hp
+  refine Nat.add_le_add (Nat.add_le_add ?_ (Nat.mul_le_mul_right _ hhi)) hp
   exact (Nat.add_le_add_left hfee _).trans ((add_assoc _ _ _).symm.trans_le ht)
+
+theorem ramOpen_spec {o : Order (Fin n)} {N : Input n} {v : Image n} (e : Ready o N v)
+    {r b q : ℕ} [Fact q.Prime] (hb : q ≤ 2^b) (w α : ℕ)
+    (hr : bounded (host N) r (depth o) o.vertices)
+    (hg : q.Coprime (divisors (depth o) o.vertices (boards 0 o v))) :
+    let d := depth o
+    let B := MomentGrid.bits (side n) b
+    let u := writeTape α (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
+    ∃ t c, ramOpen B q w α v u.1 u.2.1 = some (t,c) ∧ Holds (edge (ZMod q) N) d o.vertices t ∧
+      Fits r d t ∧ c ≤ ramLimit n b w α r d := by
+  intro d B u
+  let c := controlCost (Shared.pointer n) (layout d o.vertices u.2.1).1
+  let z := openSized B q w α v u.1 u.2.1 (required u.1 u.2.1) c
+  have h := openSized_spec e hb w α hr hg (required u.1 u.2.1) c le_rfl
+    (directory_bound e hr α).1 le_rfl
+  refine ⟨z.1,z.2,?_,h⟩
+  simp only [ramOpen,surveyDirectory_spec,z,c,required]
 
 end DyadicRank.Cache.Slots.Deferred.Direct
