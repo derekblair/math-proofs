@@ -17,6 +17,12 @@ in $2^{O(t\log(t+2))}n^{O(1)}$ time. The same bound, polynomial in
 weight bit length, holds for binary signed integer edge weights.
 The input need not be bipartite. This is a draft written solution to the general-graph exponent question in Philip--V\aa{}gset, SoCG 2026. The complete complexity theorem does not yet have a Lean proof.
 
+\textbf{Status of the numbered solver.} The new source gives a draft
+proof of the optimum weight on a supplied valid nice decomposition.
+The Lean increment and its dependencies await a fresh build and axiom
+checks. The formalization is partial. In particular, the argument
+counting successful orders with multiplicity is still a written proof.
+
 A matching is \emph{uniquely restricted} if it is the unique perfect matching
 of its induced endpoint graph. The weighted version maximizes the sum
 of actual selected matching-edge weights; the proof does not use these
@@ -532,9 +538,10 @@ For numbered Boolean tables with $n$ private vertices and $m$ occurrences,
 a decision procedure tests logical key equality over $n!\,m!$ candidate
 pairs of permutations. For any continuation whose feasibility and
 additive offset depend only on the key, retaining a dominating row of
-each key preserves every attainable lower bound. Proving this dependence
-for the entire forest program and establishing the full bit bound
-remain open in Lean. We make no priority assertion.
+each key preserves every attainable lower bound. Below we relate the
+actual program to graph certificates by comparing supports before
+optimization. The full bit bound remains open in Lean. We make no
+priority assertion.
 
 \paragraph{Numbered join (unverified Lean draft).}
 Before combining two rows, fix each child's numbering. Among all the
@@ -678,10 +685,77 @@ exposed occurrence, including ties. At a join acceptance is
 equivalent to preservation of the selections in this run. For an
 active edge the matching guard is also required. With the usual
 outside-edge condition a safe run supplies a full piece witness
-and can be compressed again on the original names. It remains to
-prove that this compression represents the emitted row with its
-surviving rank pins, allowing tied occurrences to change names.
-This is needed to propagate the hypotheses to the next instruction.
+and can be compressed again on the original names. A comparison
+of this independent compression with the emitted row up to incidence
+renaming remains open. For optimization we can instead propagate
+terminal connectivity, tracking the pins of the actual output.
+
+\paragraph{A terminal test for replacing safe pieces (unverified Lean draft).}
+For a scored multigraph $H$ with labelled terminals $B$ and a score
+$q$, let $C_H(q)\subseteq\mathbb F_2^B$ consist of restrictions of
+vertex colorings constant along every edge of score at least $q$.
+These are exactly the colorings constant on the terminal classes of
+threshold connectivity. Indeed, extend a coloring to whole components,
+using zero on those missing the boundary. Two terminals in different
+components can always be separated. Thus equality of these spaces at
+every threshold is equivalent to equality of all terminal path tests.
+
+Fix $q=(r,0)$ and put $q^+=(r,1)$. The threshold at $q^+$ imposes
+exactly the strict inequalities above $q$. On edges strictly above
+$q$ require zero color difference. On every occurrence tied at $q$
+prescribe a separate difference in $\mathbb F_2$. All prescriptions
+are realizable exactly when each tied occurrence is a bridge in the
+graph at threshold $q$. In one direction prescribe one unit difference
+and zeros elsewhere. An avoiding path forces equal endpoint colors,
+a contradiction. In the other direction delete just that occurrence
+and color the component of its first endpoint by one and the rest by
+zero. Adding these colorings realizes any prescription. This argument
+handles parallel occurrences and also rejects a selected loop.
+By the greedy survival criterion, realizability at every such $q$
+is equivalent to safety.
+
+Glue safe pieces $H$ and $J$ along $B$, using disjoint occurrence sets
+and disjoint interiors. A terminal coloring extends across the union
+precisely if it extends across both pieces, so its space is the
+intersection at each threshold. The union is safe precisely when
+\[
+  C_H(q^+)+C_J(q^+) = C_H(q)+C_J(q)
+  \qquad\text{for every }q=(r,0).
+\]
+Indeed, for a fixed prescription the possible terminal restrictions on
+$H$ form a translate $a+C_H(q)$. Subtracting two solutions gives a
+weak-threshold coloring, and adding any such coloring preserves all
+differences. As the prescription varies, $a$ ranges over $C_H(q^+)$,
+since any strict-threshold coloring determines its own differences.
+The two translates for $a,b$ intersect exactly when
+$a+b\in C_H(q)+C_J(q)$. The reverse inclusion in the display is
+automatic. Equivalently, for every strict pair $a,b$ there must be a
+common coloring $c$ with $a+c\in C_H(q)$ and $b+c\in C_J(q)$.
+This last formulation uses only Boolean operations in the draft.
+Consequently either input may be replaced by any safe piece with the
+same terminal tests. The verdict and all output tests are preserved.
+The spaces are proof devices and add no fields to a stored key.
+
+\paragraph{Reading the actual output (unverified Lean draft).}
+A greedy scan preserves threshold connectivity since every rejected
+edge has a spanning path at least as strong. The compression trace
+preserves these paths between retained terminals. Unpacking the
+numbered endpoints is injective on the disjoint bag and private slots,
+and every retained occurrence has a number. A final canonical
+permutation fixes the bag and preserves incidence, selected bits and
+all comparisons on live pins. Let $\phi$ interpret the input integer
+codes by an increasing embedding of the rational line. Write $K$ for
+the actual set of integer values left on active terminals and retained
+occurrences before packing. There is an increasing decoding $\psi$
+for the canonical output such that every active bag value is restored,
+the complete set of decoded live values is $\phi(K)$, and the
+threshold tests agree with those of the input on the new terminals.
+To obtain $\psi$, first undo packing by the comparisons of all tokens.
+Then align live pins after the canonical permutation. At both steps
+the finite correspondence of ordered values extends to a rational
+order embedding, even when pins coincide. Padding need only participate
+in the first step. The equality of value sets uses the actual trace.
+Terminal connectivity alone need not identify every internal rank.
 
 \paragraph{Schedule and matching projection (unverified Lean draft).}
 Start from a supplied valid nice decomposition of width $t$ in the
@@ -758,8 +832,57 @@ any local greedy tie rule is safe. An active vertex outside the bag
 already has its partner edge in the piece, since an outside edge
 meeting the subtree must meet it in the bag. This supplies coverage.
 Conversely the full witnesses at all nodes include the root test.
-This equivalence concerns the uncompressed pieces. Lifting a numbered
-history to these witnesses still requires the alignment argument above.
+
+\paragraph{Two directions of the program comparison (unverified Lean draft).}
+Fix both selection masks to $M$ and prescribe activity by $V(M)$.
+The list argument below shows that this preserves the forced root
+list. Compare a row with the full piece using a rational assignment
+on original vertices and a decoding of the row. Require safety on
+the full piece, agreement of endpoints on selected edges already
+introduced, correct active bag ranks and equality of terminal tests
+at every threshold. The stored row is a forest and hence safe.
+No common names for its private edges and the original edges are needed.
+
+First consider an arbitrary surviving list position. At a leaf the
+conditions are vacuous. At an active vertex introduction, align the
+old pins with the chosen insertion code and give the fresh vertex its
+new value. It is isolated on both sides. An inactive introduction
+leaves the comparison unchanged. A forget moves the departing slot
+to a private position before scanning, then restricts the terminal
+tests. At a join, align both children with the chosen common code.
+Each rescaling acts on the hidden ranks as well. Threshold equivalence
+survives even at a threshold outside the image of an embedding. For a
+nonempty path take its least original score, transfer connectivity
+at that score, then rescale. Empty paths use injectivity of bag slots.
+The two assignments agree on the overlap of the active vertex sets
+because it lies in the shared bag. Patch them there and apply the
+terminal test to the two disjoint occurrence blocks. Unused slots
+carry no incidence. An active edge instruction is the same gluing
+with one new occurrence between distinct terminals. Its score is
+determined by the two bag ranks and its selection bit. The matching
+guard enforces equality of the ranks when selected. An edge missing
+an active endpoint can only be skipped. Reading the actual output
+restores the comparison in every case. At the root all selected edges
+have been introduced, giving agreeing ranks and a safe full run for
+the forced matching.
+
+Conversely, start with any successful graph rank certificate and
+keep its vertex ranks fixed throughout the tree. Every piece is safe.
+The bag bits agree with global activity and record coverage by local
+selections. Freshness gives a vacant slot at introduction. A departing
+active vertex is locally covered. At a selected edge both slots are
+free of prior coverage by the matching property, and their ranks
+agree. The two sides of a join cannot both cover the same vertex.
+For introduction or join, order the actual decoded pin values together,
+including ties, and take the dense comparison code of this order.
+It occurs in the enumerated list since it respects both restrictions
+or the single old restriction at introduction. The terminal test and
+output argument now give a surviving position at the parent with the
+same original ranks. Induction gives a forced root history.
+
+Thus a graph matching has a forced history exactly when it is uniquely
+restricted. This compares existence in both directions. Counting how
+many positions realize each number of levels requires more information.
 
 \paragraph{Candidate count (unverified Lean draft).}
 For $n,m\le 3b$ the row count above is bounded by
@@ -1102,20 +1225,21 @@ the all-inactive empty-forest key gives absence exactly when no history
 ends there. Otherwise it gives the attained maximum and the signed
 sum over all histories at that maximum.
 
-\paragraph{Conditional readout (unverified Lean draft).}
-Assume every required edge belongs to the graph. The empty-bag result
-reduces the readout of the numbered program to all surviving histories.
-Two conditions suffice. First, each such position must have a matching
-as in Section~6 with agreeing ranks and a safe full run. Second, at
-every weight $w$ the sum of its history terms before optimization must
-equal $P_w(z)$. The first condition puts every attained score in the
-support of the true feasible family. Conversely, if $\mathcal U_w$
-is nonempty, positivity of some coefficient makes $P_w$ nonzero.
-The second condition therefore forces at least one history at $w$.
-This proves equality of feasible scores under the two conditions,
-including the empty case. At the maximum, coefficient $i$ then counts
-exactly the size-$i$ optima. No positivity assumption on an intermediate
-table is needed.
+\paragraph{Optimum and conditional histogram (unverified Lean draft).}
+Assume a valid supplied decomposition and that every required edge
+belongs to the graph. The partition by forced matching below, together
+with the two inductions of Section~6, identifies the support of the
+history list at weight $w$ with nonemptiness of $\mathcal U_w$.
+Reading a position over any commutative coefficient ring preserves
+its integer weight. Consequently the numbered evaluator returns
+absence exactly in the infeasible case. Otherwise its weight is
+attained and maximal, even if the coefficient at that weight vanishes.
+This conclusion uses neither a sign test nor a census assumption.
+
+For the histogram over $\mathbb Z[z]$, it remains to prove that the
+sum of the unaggregated history terms at every $w$ equals $P_w(z)$.
+Under this balance hypothesis the returned coefficient of $z^i$
+counts exactly the size-$i$ optima.
 
 \paragraph{Reduction to an unsigned comparison (unverified Lean draft).}
 At the empty root the invariant forces every profile bit to be zero.
@@ -1128,12 +1252,10 @@ For each weight $w$, form two multisets
 \]
 The new conditional theorem assumes $T_w=R_w$ with multiplicities
 for every $w$. Applying $(d,g)\mapsto(-1)^g(-z)^d$ and summing gives
-the second condition above. For the first, pick any profile position
-of the history. Even inclusion of supports supplies a matching with
-its weight and size and a successful order. The root has no covered
-slots, and the unit sum supplies the sign in the selection statement.
-This establishes the existential root condition. It does not recover
-the particular private edge choices of the derivation.
+the balance hypothesis above. The direct proof of attainment works
+independently for each forced matching. Membership of a particular
+output in the original list can be explained by more than one
+derivation, so it cannot by itself count those derivations.
 
 \paragraph{Reduction to one matching (unverified Lean draft).}
 Fix a valid decomposition. Split the expanded list at an introduced
@@ -1175,9 +1297,10 @@ For sufficiency, restore the degree $|M|$ and the weight of $M$
 to each block and concatenate. For necessity, set both masks to
 $M$, use zero weights and project the comparison at zero onto its
 second coordinate. For a single query it suffices to establish the
-displayed equality for its admissible matchings. The equality is
-still open. It would give a successful order of the same length
-for each forced profile without specifying a unique such order.
+displayed equality for its admissible uniquely restricted matchings.
+For every other graph matching both lists are empty by the forced
+history test and the endpoint certificate criterion. The equality for
+successful matchings remains open in Lean.
 
 \paragraph{Why the unsigned comparison should hold (written argument).}
 Keep the labels temporarily. At a node, restrict an active vertex
@@ -1199,13 +1322,14 @@ intact. The matching determines the selection branch at its unique
 edge node. The masking, degree and rank tests are exactly the local
 conditions on these choices.
 
-This argument pairs positions provided that, for every fixed choice,
-the numbered scan accepts exactly the safe full pieces and carries
-their visible ranks to the indicated positions after recompression.
-Sections~2 and~3 give the written forest argument. Formalizing this
-induction on original vertices, including the renaming of occurrences,
-and proving the resulting multiset identity remain open. An equality
-of signed sums alone could conceal excess positions of opposite signs.
+The terminal and decoding arguments supply the scan test and the
+set of surviving values for a fixed choice. To finish the formal
+comparison one must retain the labelled classes and prove that
+restriction and assembly are inverse on positions, including ties
+with hidden levels and repeated profiles. The two existence proofs
+allow a choice of representatives at each step and do not supply
+these inverses. An equality of signed sums alone could conceal excess
+positions of opposite signs.
 
 \paragraph{Stored integers and convolution (unverified Lean draft).}
 Use $C$ from Section~6, and put
@@ -1343,6 +1467,15 @@ selected-edge safety. In 46,032 recompressions the multisets of
 endpoint pairs and scores agreed, while the surviving names differed
 in 130 cases. The history pass shares the earlier branch routines.
 The forest pass does not reproduce the numbered tie order.
+
+A separate finite audit enumerated Boolean colorings of 1,036 small
+scored pieces with at most three terminals. It compared the difference
+test with deletion of each selected occurrence. In 57,264 gluings of
+safe inputs, the sum test agreed with deletion on both full and
+compressed unions, including 34,389 rejections. The 23,591 successful
+readbacks across pieces and unions recovered the bag values, retained
+value set and terminal cuts. This check shares the Python scan and
+canonicalization. It supplies no Lean build evidence.
 
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
