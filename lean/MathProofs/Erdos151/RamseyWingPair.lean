@@ -90,6 +90,22 @@ theorem pool_exterior (p : W ⊆ pool G F univ a b) : Exterior G F b W := by
   obtain ⟨ne,e,no⟩ := mem_pool.mp (p i)
   exact ⟨ne,no,a,e.symm⟩
 
+theorem cross_wings {x y : V} (core : Core G F)
+    (i : x ∈ pool G F univ a b) (cx : ¬ G.Adj c x)
+    (j : y ∈ pool G F univ c b) (ay : ¬ G.Adj a y) :
+    ({x,y} : Finset V).card = 2 ∧ Exterior G F b {x,y} ∧ SafeAt G a {x,y} ∧ SafeAt G c {x,y} := by
+  obtain ⟨xb,ax,bx⟩ := mem_pool.mp i
+  obtain ⟨yb,cy,by'⟩ := mem_pool.mp j
+  have ne : x ≠ y := by rintro rfl; exact cx (core.1 cy)
+  refine ⟨card_pair_eq_two_iff.mpr ne,?_,safe_singleton (core.not_lone ax) ay,?_⟩
+  · intro w m
+    simp only [mem_insert,mem_singleton] at m
+    rcases m with rfl|rfl
+    · exact ⟨xb,bx,a,ax.symm⟩
+    exact ⟨yb,by',c,cy.symm⟩
+  rw [pair_comm]
+  exact safe_singleton (core.not_lone cy) cx
+
 theorem wing_pair (core : Core G F) (hk : G.CliqueFree 4)
     (ba : F.Adj b a) (bc : F.Adj b c) :
     ∃ W : Finset V, W.card = 2 ∧ Exterior G F b W ∧ SafeAt G a W ∧ SafeAt G c W := by
@@ -102,16 +118,6 @@ theorem wing_pair (core : Core G F) (hk : G.CliqueFree 4)
   push Not at l r
   obtain ⟨x,i,f⟩ := l
   obtain ⟨y,j,g⟩ := r
-  obtain ⟨xb,ax,bx⟩ := mem_pool.mp i
-  obtain ⟨yb,cy,by'⟩ := mem_pool.mp j
-  have ne : x ≠ y := by rintro rfl; exact f (core.1 cy)
-  refine ⟨{x,y},card_pair_eq_two_iff.mpr ne,?_,safe_singleton (core.not_lone ax) g,?_⟩
-  · intro w m
-    simp only [mem_insert,mem_singleton] at m
-    rcases m with rfl|rfl
-    · exact ⟨xb,bx,a,ax.symm⟩
-    exact ⟨yb,by',c,cy.symm⟩
-  rw [pair_comm]
-  exact safe_singleton (core.not_lone cy) f
+  exact cross_wings core i f j g
 
 end Erdos151.ActiveCuts
