@@ -116,7 +116,8 @@ export PYTHONDONTWRITEBYTECODE=1
 for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundary-dp-audit.py \
     urm-signed-count-replay.py urm-signed-euler-audit.py urm-signed-join-tiny.py \
     urm-nice-audit.py urm-transition-audit.py urm-slot-audit.py urm-fiber-audit.py urm-class-audit.py \
-    urm-profile-audit.py urm-original-audit.py urm-cut-audit.py urm-level-audit.py urm-incidence-audit.py urm-radix-audit.py \
+    urm-profile-audit.py urm-original-audit.py urm-cut-audit.py urm-level-audit.py urm-incidence-audit.py \
+    urm-lineage-audit.py urm-radix-audit.py \
     urm-gate-audit.py urm-score-audit.py; do
   python3 "$dir/$file"
 done
