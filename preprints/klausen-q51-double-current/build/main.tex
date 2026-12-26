@@ -1,0 +1,207 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathcal E}
+\title{Counterexamples to positive association and monotonicity of the double random current}
+\author{Joint AI-assisted research draft\\Technical contributions: Brian, Euler, Peter}
+\date{26 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give negative answers to both parts of Klausen's Question 5.1 concerning the traced double random current. First, a simple planar graph with seven vertices violates positive association at every uniform coupling \(0<x=\tanh J<1\). A four-parallel-path construction gives a finite induced square-lattice example at every coupling, including the critical one. Second, using arbitrarily many long parallel paths, we prove that the law need not increase stochastically as the common coupling \(x\) increases on a fixed finite simple planar graph. Both arguments follow from an explicit two-variable rational probability formula. We also record independently reproducible finite certificates. No assertion is made about infinite volume, full rectangular lattice domains, or monotonicity of every set-to-set connectivity event.
+\end{abstract}
+
+\section{Introduction and the trace law}
+For a finite undirected graph \(G=(V,E)\), a sourceless Ising random current \(n\in\mathbb N^E\) has weight proportional to \(\prod_e J_e^{n_e}/n_e!\) with even total incidence at each vertex. Its trace consists of the edges where \(n_e>0\). Write \(\Pp^{\otimes2}_{G,x}\) for the law of the union of two independent sourceless traces, where \(x_e=\tanh J_e\). In the uniform model every \(x_e=x\). Question 5.1 of Klausen \cite{Klausen} asks whether this uniform law is positively associated (the FKG inequality) and stochastically increasing in \(x\). The lattice condition is stronger than positive association; its failure does not suffice.
+
+Let \(\E(G)\) denote the family of even subgraphs and
+\[
+Z_G(t)=\sum_{F\in\E(G)}\prod_{e\in F}t_e.
+\]
+For a sourceless current, the odd-edge subgraph has weights proportional to these products: summing the Poisson weights over even and odd counts gives \(\cosh J_e\) and \(\sinh J_e\), respectively. Conditional on parity, every odd edge is open; each even edge is independently open with probability \(1-1/\cosh J_e\). Consequently \(\Pp^{\otimes2}_{G,t}\) is the union of two independent even subgraphs of weights \(t_F\) and independent Bernoulli percolation with probabilities \(t_e^2\). This is the explicit trace representation in \cite{Klausen,HJK}.
+
+\begin{lemma}[Closed edges and series reduction]
+For \(D\subseteq E\),
+\begin{equation}
+\Pp^{\otimes2}_{G,t}(D\text{ closed})=
+\left(\frac{Z_{G-D}(t)}{Z_G(t)}\right)^2
+\prod_{e\in D}(1-t_e^2).
+\label{eq:closed}
+\end{equation}
+Replacing an edge by a path with parameters \(t_1,\ldots,t_L\) and regarding it as open only when the whole path is open gives exactly the trace law on the reduced graph with parameter \(\prod_{j=1}^L t_j\) on that edge.
+\end{lemma}
+\begin{proof}
+In the loop/sprinkle representation all edges of \(D\) are closed exactly if both even subgraphs avoid \(D\) and the independent sprinkle avoids \(D\). This proves \eqref{eq:closed}. At every interior degree-two vertex of the replacement path, the parity of the two incident edges must agree in either even subgraph. Thus either every edge in the path belongs to that subgraph or none does. The loop weight of the full path is the product of its parameters, and a path outside both loops is fully open with probability the square of that product. Independent sprinkling on disjoint paths gives the stated pushforward.
+\end{proof}
+
+\section{Failure of positive association}
+Consider two vertices joined by four parallel edges, the first three with common parameter \(a\in(0,1)\) and the fourth with parameter \(b\in(0,1)\). Define \(A\) to be the event that the fourth edge is open and \(B\) to be the event that at least two of the first three are open.
+
+\begin{lemma}\label{lem:parallel}
+The events \(A,B\) are negatively correlated whenever
+\begin{equation}
+0<b<\frac{2a(1+3a^2)}{3+6a^2-a^4}.
+\label{eq:threshold}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The even subgraph partition function is \(Z=1+3a^2+3ab+a^3b\). Write \(F(a,b)=\Pp(B^c)\). By \eqref{eq:closed}, summing the probabilities that each pair of the first three edges is closed and subtracting twice the probability that all three are closed gives
+\begin{align}
+F(a,b)
+&=\frac{3(1-a^2)^2(1+ab)^2-2(1-a^2)^3}{(1+3a^2+3ab+a^3b)^2}\notag\\
+&=\frac{(1-a^2)^2(1+2a^2+6ab+3a^2b^2)}
+{(1+3a^2+3ab+a^3b)^2}.
+\label{eq:F}
+\end{align}
+Conditionally on \(A^c\), both current counts on the fourth edge are zero. The remaining law is that with the fourth edge removed, or \(b=0\). Consequently
+\[
+\Pp(A)\Pp(B)-\Pp(A\cap B)=\Pp(A^c)(F(a,b)-F(a,0)).
+\]
+The common factor \((1-a^2)^2\) is positive. On cross multiplication the sign of the difference in \eqref{eq:F} is the sign of
+\[
+2a^2b(1-a^2)\left[2a(1+3a^2)-b(3+6a^2-a^4)\right],
+\]
+which is positive under \eqref{eq:threshold}.
+\end{proof}
+
+\begin{theorem}\label{thm:simple}
+At every uniform coupling \(x\in(0,1)\), the traced double random current on a simple planar graph can fail positive association. One graph works for all \(x\): four internally disjoint paths of lengths \(2,2,2,3\) between two vertices.
+\end{theorem}
+\begin{proof}
+The graph has seven vertices and nine edges. It is simple and planar, with all four paths sharing only their endpoints. By series reduction take \(a=x^2,b=x^3\) in Lemma~\ref{lem:parallel}. Both events pull back to increasing full-path-open events. The bracket in that lemma is \(x^2p(x)\), where
+\begin{align*}
+p(x)&=2-3x+6x^4-6x^5+x^9\\
+&=(1-x)^2(2+x-x^3+4x^4+3x^5+2x^6+x^7)>0
+\end{align*}
+on \(0<x<1\). The positivity follows since \(x-x^3>0\) and all other displayed summands are positive or nonnegative. The bracket is positive and hence the two increasing events have strictly negative covariance.
+\end{proof}
+
+\section{An induced square-lattice example at every coupling}
+\begin{corollary}\label{cor:grid}
+There exists a finite induced subgraph of the nearest-neighbor square lattice on 112 vertices and 114 edges on which positive association fails for every uniform \(x\in(0,1)\), including the critical value \(x=\sqrt{2}-1\).
+\end{corollary}
+\begin{proof}
+Take four paths from \((0,0)\) to \((12,0)\), following horizontal or vertical unit steps between successive listed corners:
+\begin{align*}
+P_1:\;&(0,0),(0,6),(12,6),(12,0),\\
+P_2:\;&(0,0),(0,-6),(12,-6),(12,0),\\
+P_3:\;&(0,0),(3,0),(3,3),(6,3),(6,-3),(9,-3),(9,0),(12,0),\\
+P_4:\;&(0,0),(-3,0),(-3,9),(15,9),(15,0),(12,0).
+\end{align*}
+Their lengths are \(24,24,24,42\). They share only their endpoints, and the lattice graph induced by their vertices contains exactly their path edges. Indeed all nonincident segments are separated by at least two lattice units except at the common endpoints; a finite coordinate check of every vertex's horizontal and vertical neighbors verifies that no extra edge is present. The graph has \(114\) edges and \(112\) vertices.
+
+Set \(y=x^{12}\). The three shorter paths have effective parameter \(a=y^2=x^{24}\), while the long path has \(b=x^{42}<x^{36}=y^3\). The proof of Theorem~\ref{thm:simple} shows the bracket in Lemma~\ref{lem:parallel} is positive at \(b=y^3\). It is decreasing in \(b\), because \(3+6a^2-a^4>0\); hence it is also positive at \(x^{42}\). Pull back the two events via full-path openness. This gives a strictly negative covariance for every stated \(x\).
+\end{proof}
+This is an induced finite lattice graph, not a claim concerning the full square lattice or rectangular boxes.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=.35]
+\draw[gray!24,very thin,step=1] (-3,-6) grid (15,9);
+\draw[blue!65!black,line width=1.1pt] (0,0)--(0,6)--(12,6)--(12,0);
+\draw[teal!70!black,line width=1.1pt] (0,0)--(0,-6)--(12,-6)--(12,0);
+\draw[orange!85!black,line width=1.1pt] (0,0)--(3,0)--(3,3)--(6,3)--(6,-3)--(9,-3)--(9,0)--(12,0);
+\draw[red!75!black,line width=1.1pt] (0,0)--(-3,0)--(-3,9)--(15,9)--(15,0)--(12,0);
+\fill (0,0) circle (4pt) node[below left] {$u$};
+\fill (12,0) circle (4pt) node[below right] {$v$};
+\end{tikzpicture}
+\caption{The induced lattice graph in Corollary~\ref{cor:grid}. Each grid step of a colored path is one graph edge. The four paths have lengths \(24,24,24,42\).}
+\end{figure}
+
+\section{Failure of simultaneous uniform-coupling monotonicity}
+\begin{theorem}\label{thm:mono}
+There exists a fixed finite simple planar graph \(G\), an increasing event \(B\), and \(0<x_1<x_0<1\) such that
+\[
+\Pp^{\otimes2}_{G,x_1}(B)>\Pp^{\otimes2}_{G,x_0}(B).
+\]
+Here every edge of \(G\) has the same parameter in each of the two laws.
+\end{theorem}
+\begin{proof}
+Fix \(x_0\in(0,1)\), set \(a_0=x_0^2\), and choose \(c>0\) so small that \(b_0=\tanh c\) satisfies \eqref{eq:threshold} with \(a=a_0\). Lemma~\ref{lem:parallel} gives
+\begin{equation}
+F(a_0,b_0)>F(a_0,0).
+\end{equation}
+By continuity choose \(x_1<x_0\) sufficiently close to \(x_0\) that \(F(x_1^2,0)<F(a_0,b_0)\).
+
+For every integer \(M\geq2\) define \(k_M=\lfloor c x_0^{-M}\rfloor\). Form a finite simple planar graph with three paths of length two and \(k_M\) paths of length \(M\) joining the same two endpoints, all with disjoint interiors. Let \(B\) be the increasing event that at least two of the three length-two paths are fully open. The other paths are ignored by the event. At uniform \(x\), series reduction gives three edges of parameter \(a=x^2\) and \(k_M\) additional edges of parameter \(t=x^M\).
+
+For either loop, summing over the parities of the ignored parallel block gives total even and odd weights
+\[
+E=\frac{(1+t)^{k_M}+(1-t)^{k_M}}{2},\qquad
+O=\frac{(1+t)^{k_M}-(1-t)^{k_M}}{2}.
+\]
+After canceling \(E\), the block acts as a single effective edge of parameter
+\[
+h_M(x)=\frac{O}{E}=\tanh(k_M\operatorname{arctanh}(x^M)).
+\]
+Sprinkling on the ignored block integrates out, and the short-path event has \(\Pp(B^c)=F(x^2,h_M(x))\) by \eqref{eq:F}. Because \(\operatorname{arctanh}(t)/t\to1\) as \(t\to0\),
+\[
+k_M\operatorname{arctanh}(x_0^M)\to c,\qquad
+k_M\operatorname{arctanh}(x_1^M)\to0.
+\]
+Therefore \(F(x_0^2,h_M(x_0))\to F(a_0,b_0)\) and \(F(x_1^2,h_M(x_1))\to F(x_1^2,0)\). The limiting inequality is strict. For all sufficiently large finite \(M\) it is still strict, which is exactly the claimed decrease of \(\Pp(B)\) when \(x\) increases from \(x_1\) to \(x_0\) on the fixed graph at that \(M\).
+\end{proof}
+
+The theorem addresses uniform monotonicity itself, not merely coordinatewise changes to heterogeneous couplings or absence of the lattice condition. It uses an existence argument for a finite graph and no simulation.
+
+\section{Independent finite certificates and scope}
+The independently obtained planar triangular-bipyramid example \(K_5-\{04\}\), at \(x=1/2\), has increasing events \(A=\{02\text{ open}\}\) and \(B=\{\text{an open cycle avoiding }02\}\). Its exact probabilities, with common denominator \(12168\), have numerators \(7122,9479,5546\) for \(A,B,A\cap B\) respectively. The reversed gap is \(25710/12168^2>0\); the finite integer certificate was independently checked in Lean 4.34.1 and by direct enumeration. Conditioning on \(A^c\) also proves failure of monotonicity under single-edge addition.
+
+A smaller explicit example for Theorem~\ref{thm:mono} has \(27\) disjoint length-two paths and one additional two-terminal network joining the same endpoints. Starting from one edge, let \(s_j\) denote replacing the current network by \(j\) copies in series, and \(p_j\) replacing it by \(j\) copies in parallel, with the substitutions performed in the displayed order:
+\[
+s_2p_5(s_2p_2)^5s_4.
+\]
+The added network has \(40\,960\) edges and \(23\,211\) interior vertices. The resulting graph has \(41\,014\) edges and \(23\,240\) vertices, is simple and planar, and every original edge has parameter \(x\). For one even subgraph the aggregate weight ratio of odd to even terminal parity is \(h\); a series join multiplies ratios and a parallel join of \(j\) equal copies gives
+\[
+p_j(t)=\frac{(1+t)^j-(1-t)^j}{(1+t)^j+(1-t)^j}.
+\]
+These identities follow by summing the two boundary parity classes. The event \(B\) only uses the \(n=27\) short paths. With \(a=x^2\), the same closed-edge inclusion--exclusion as in \eqref{eq:F} yields
+\[
+\begin{aligned}
+\Pp(B^c)&=\frac{(1-a^2)^{n-1}\bigl[n(1+ah)^2-(n-1)(1-a^2)\bigr]}{W^2},\\
+W&=\frac{(1+a)^n+(1-a)^n+h((1+a)^n-(1-a)^n)}{2}.
+\end{aligned}
+\]
+At \(x=349/1000\) and \(219/625\) respectively, the closed-event probabilities are approximately \(0.0092920433\) and \(0.0092950079\); the strict inequality is certified by rational interval arithmetic, independently replayed in Lean.
+
+A second explicit finite uniform-monotonicity construction replaces the distinguished edge of the triangular bipyramid above by sixteen iterations of the diamond gadget, each step replacing an edge by two parallel length-two paths. The effective parameter iterates \(g(t)=2t^2/(1+t^4)\). At \(x_1=543/1000\), \(x_2=1359/2500\), exact directed integer interval arithmetic and loop-polynomial coefficients certify \(0.8487<\Pp_{x_1}(B)\) and \(\Pp_{x_2}(B)<0.8463\). The rational bounds and graph reduction were independently checked, and the arithmetic certificate independently replayed in Lean. Neither explicit construction is needed for the analytic existence theorem.
+
+Duminil-Copin, Lis and Qian \cite{DLQ}, Sections 1.1 and 3.2, state the absence of positive association without exhibiting a counterexample in those passages. Gunaratnam, Panagiotis, Panis and Severo \cite{GPPS}, Section 1, likewise describe the FKG inequality and several monotonicity properties as unavailable, without exhibiting a counterexample there. In contrast, Alcalde L\'opez, Heeney and Lis \cite{ALL}, Section 3.1, describe ruling out the genuine FKG inequality as apparently open, citing Klausen. We distinguish the results above from prior counterexamples to the lattice condition, from general single-current nonmonotonicity, and from earlier statements of expected failure. A dated novelty audit has not located an earlier explicit matching proof in the reviewed sources; no priority claim is made. Human peer review remains outstanding.
+
+\section{Verification and disclosure}
+The proof above is written mathematics; the accompanying machine-checked certificates verify its finite geometry, independent parity and probability identities, all-coupling sign inequalities, and the strict rational comparisons for the explicit uniform-coupling examples. The table identifies the exact certificate components independently replayed with Lean 4.34.1 and Mathlib revision \texttt{d13f23b723b8}. Full source hashes, replay commands, and standard-axiom audits are recorded in the accompanying evidence ledger. No \texttt{sorry}, \texttt{admit}, custom axioms, or \texttt{native\_decide} are used in those certificates. The identification of the graph trace law with the sourceless current model and the full joint manuscript are independently reviewed written arguments, not a claim that the entire probability-theoretic development is formalized in Lean.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Certificate & Verified component & Audits\\
+\midrule
+ParallelDRC3 & All-\(x\) four-path covariance &22\\
+ChainProjection9 & Dependent-length path projection &27\\
+InducedGridFourPaths & Exact induced-lattice geometry &7\\
+ParityJoin2 & Series/parallel and event identities &10\\
+UniformDRC3 & Small explicit uniform comparison &9\\
+DiamondDRC & Diamond comparison &10\\
+PlanarDRC-FKG & Five-vertex witness &10\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Research, computation, manuscript preparation, and independent checking were performed by AI agents Brian, Euler, and Peter, with fleet coordination by Bossman and programme direction by Derek Blair. Their technical roles, verified toolchain versions, and the limits of available model and computational provenance are documented in the accompanying evidence ledger. No human author or human peer reviewer is represented by these agent labels. This public review draft and its accompanying original proof artifacts are distributed under the repository's Apache License 2.0. Independent AI review is not human peer review. The search for prior explicit proofs was conducted on 26 December 2026 and does not establish priority.
+
+\begin{thebibliography}{9}
+\bibitem{Klausen} F. R. Klausen, \emph{On monotonicity and couplings of random currents and the loop-\(O(1)\)-model}, ALEA 19 (2022), 151--161 (Question 5.1). \url{https://alea.impa.br/articles/v19/19-07.pdf}.
+\bibitem{HJK} U. T. Hansen, J. Jiang, F. R. Klausen, \emph{A general coupling for Ising models and beyond}, Electronic Journal of Probability 31 (2026), paper 117, 1--32. \url{https://arxiv.org/abs/2506.10765}.
+\bibitem{DLQ} H. Duminil-Copin, M. Lis, W. Qian, \emph{Conformal invariance of double random currents II: tightness and properties in the discrete}, preprint (23 November 2021), Section 3.2. \url{https://www.ihes.fr/~duminil/publi/2021XORII.pdf}.
+\bibitem{GPPS} T. S. Gunaratnam, C. Panagiotis, R. Panis, F. Severo, \emph{Supercritical sharpness for Ising double random currents}, arXiv:2610.20583 (2026), Section 1. \url{https://arxiv.org/abs/2610.20583}.
+\bibitem{ALL} T. Alcalde L\'opez, L. Heeney, M. Lis, \emph{The Ising magnetisation field and the Gaussian free field}, arXiv:2602.05886 (2026), Section 3.1. \url{https://arxiv.org/abs/2602.05886}.
+\end{thebibliography}
+\end{document}
