@@ -11,10 +11,10 @@ variable {n p d r b q : ℕ} {h : Heap n} {N : Input n} {xs ys vs : List (Fin n)
 
 /-- Allow the most negative code as well. -/
 theorem readInt_fits {k : ℕ} (x : Word (k+1)) : (readInt x).natAbs < 2^(k+1) := by
-  have hx := x.isLt
+  have hx : x.val < 2^(k+1) := x.isLt
   have hk : 0 < 2^k := by positivity
+  have hd : (2 : ℕ)^(k+1) = 2^k * 2 := pow_succ _ _
   unfold readInt
-  rw [pow_succ] at hx ⊢
   omega
 
 /-- Charge both trie paths and the row descriptor, including null reads. -/
@@ -25,7 +25,9 @@ def wordProbe (h : Heap n) (p : ℕ) (x y : Fin n) : ℤ × ℕ :=
 
 theorem wordProbe_spec (h : Heap n) (p : ℕ) (x y : Fin n) :
     wordProbe h p x y = (if test h (get h p x).2 y then 1 else 0,height n+1+height n) := by
-  simp only [wordProbe,Heap.seek_ticks,test,get,addr]
+  apply Prod.ext
+  · rfl
+  · simp only [wordProbe,Heap.seek_ticks]
 
 def transfer (α k : ℕ) := k+α+1
 
@@ -78,9 +80,21 @@ theorem openPanel_spec (hb : q ≤ 2^b) (w α : ℕ) (h : Heap n) (p : ℕ)
       (reopen (ZMod q) h p xs a,
        panelCharge n b w α xs.toFinset.card ys.toFinset.card (keys a.z.ids).card) := by
   have hi := inverseWord_spec b _ q hb _ (readInt_fits a.divisor) (int_cast_ne_zero hq.out hg)
-  simp only [openPanel,hi,readRatio_spec hb,wordProbe_spec,sum_const,card_univ,Fintype.card_coe,
-    Nat.nsmul_eq_mul,panelCharge,reciprocalFee,binaryFee,reopen,render,readBoard,
-    Matrix.map_apply,indicator]
+  have hr := readRatio_spec hb α (readInt a.divisor) (k := spanBits n (keys a.z.ids).card)
+  apply Prod.ext
+  · dsimp only [openPanel,reopen,render]
+    rw [hi]
+    apply List.map_congr_left
+    intro j _
+    apply Prod.ext
+    · funext x
+      by_cases hx : x ∈ xs.toFinset
+      · simp only [dif_pos hx,hr,readBoard,Matrix.map_apply]
+      · simp only [dif_neg hx]
+    · funext y
+      simp only [wordProbe_spec,indicator]
+  · simp only [openPanel,hi,hr,wordProbe_spec,sum_const,card_univ,Fintype.card_coe,
+      Nat.nsmul_eq_mul,panelCharge,reciprocalFee,binaryFee]
 
 theorem reopen_length (K : Type) [Field K] (h : Heap n) (p : ℕ)
     (xs : List (Fin n)) (a : Panel xs) :

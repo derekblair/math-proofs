@@ -47,10 +47,10 @@ def factor (B α : ℕ) := 1 + 5*bus B α
 theorem traffic_le (B α c t : ℕ) (ht : t*(B+1) ≤ 5*c) :
     c + t*(B+α+1) ≤ c*factor B α := by
   have h : α ≤ (α+B)/(B+1)*(B+1) := by
-    have h₁ := Nat.div_add_mod (α+B) (B+1)
-    have h₂ := Nat.mod_lt (α+B) (Nat.succ_pos B)
-    rw [mul_comm] at h₁
-    omega
+    have hm : (α+B) % (B+1) ≤ B := Nat.le_of_lt_succ (Nat.mod_lt _ (Nat.succ_pos B))
+    have he := Nat.div_add_mod (α+B) (B+1)
+    rw [Nat.mul_comm] at he
+    exact Nat.le_of_add_le_add_right (he.symm.le.trans (Nat.add_le_add_left hm _))
   have he : B+α+1 ≤ (B+1)*bus B α := by
     rw [bus,mul_add,mul_one,mul_comm (B+1) (_ / _)]
     omega

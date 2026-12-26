@@ -101,7 +101,9 @@ theorem fetchTree_eq {mem : Array (CellWord n)} (f : Archive d vs)
     have er := ih f.2.1 hb
     have ex := fetchSlice_eq f.2.2.1 hx
     have ey := fetchSlice_eq f.2.2.2 hy
-    simp only [guide,fetchTree,el,er,ex,ey]
+    rw [guide,fetchTree]
+    have e := congrArg₂ Prod.mk el (congrArg₂ Prod.mk er (congrArg₂ Prod.mk ex ey))
+    exact e
 
 def cursorWidth (t : ℕ) := Nat.clog 2 (t+1)
 
