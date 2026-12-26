@@ -1,0 +1,3 @@
+'SidonClique.q8Witness_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SidonClique.q8Witness_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SidonClique.q8Witness_free' depends on axioms: [propext, Classical.choice, Quot.sound]

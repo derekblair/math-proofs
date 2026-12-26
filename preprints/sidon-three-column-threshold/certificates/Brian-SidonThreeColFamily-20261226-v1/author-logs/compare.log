@@ -1,0 +1,4 @@
+'ThreeCol.residue_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeCol.finite_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeCol.nine_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeCol.better_column' depends on axioms: [propext, Classical.choice, Quot.sound]

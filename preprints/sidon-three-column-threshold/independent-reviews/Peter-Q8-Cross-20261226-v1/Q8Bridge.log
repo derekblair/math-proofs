@@ -1,0 +1,6 @@
+'SidonClique.no_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SidonClique.bitCode_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SidonClique.bitCode_get' depends on axioms: [propext, Quot.sound]
+'SidonClique.selector_clique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SidonClique.no24_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SidonClique.no24_general' depends on axioms: [propext, Classical.choice, Quot.sound]

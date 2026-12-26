@@ -1,0 +1,2 @@
+'ThreeColLower.odd_span_tile_even_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeColLower.no_odd_J_counting_equality' depends on axioms: [propext, Classical.choice, Quot.sound]

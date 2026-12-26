@@ -1,0 +1,2 @@
+Independent Nibbles replay of Brian-SidonThreeColExactClass-20261226-v2.tar.gz SHA245d613c5e744e0f542ef623fd67654be7710d9d18b3c7d7901bf8b8ef9f779f; pinned Lean v4.34.1/d13f23b7, bash replay.sh 24576.
+7 modules, 23 standard-only audits, byte-identical logs, exit0. Theorems ThreeColLower.sharp_iff, tile_pattern_at_bound, no_small_span: q≥7 exact M_q(3q,2)=9q−7 iff q≡3,6 mod9, membership pattern at equality. Not full general Nathanson or priority.

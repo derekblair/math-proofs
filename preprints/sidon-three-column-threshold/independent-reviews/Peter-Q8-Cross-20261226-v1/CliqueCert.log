@@ -1,0 +1,2 @@
+'SidonClique.color_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SidonClique.check_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
