@@ -1,6 +1,6 @@
 # Independent finite checks
 
-Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques) and the [tranche 45 checks](#two-low-degrees-and-vertex-restoration). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
+Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques), the [tranche 45 checks](#two-low-degrees-and-vertex-restoration) and the [tranche 46 checks](#cut-tables-and-block-restoration). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
@@ -423,3 +423,27 @@ The four-blank counts are orbits under mark permutations. Each assignment fixes 
 Together with (5,21,39) from §183 these two external exclusions leave **28** triples at 131 and **three** at 132. All three exclusions are outside Lean. The 31 and three in the new Lean source are UNVERIFIED.
 
 [clique_links.py](clique_links.py) revisits the seven-vertex inputs of [clique_reduction.py](clique_reduction.py), this time allowing vertex restoration. All original nonsingleton maximal cliques retain a triangle or lone edge, including in the 1,452 cases that previously failed the determining pair test. Among 4,096 six-vertex links containing a fixed triangle, the only ones without a strong independent set are six prisms and eighteen five-cycles with adjacent twins. The check also verifies the coloring and the lone edges in all fifteen maximal cliques of the line graph of K₅. This last argument in §§200–203 is written only.
+
+## Cut tables and block restoration
+
+Run from this directory with assertions enabled. The programs use only the Python standard library and local files. See [§§204–213](../paper.md), the [supplement](../active-transfers.tex) and the [tranche 46 record](../../../VERIFY-179.md#tranche-46-2026-12-26).
+
+```sh
+python3 -IB cut_tables.py
+python3 -IB four_split.py
+python3 -IB two_centers.py
+```
+
+[cut_tables.py](cut_tables.py) reads the supporting lines and branch lists from the Lean calls to `assemble` and `from_cuts`. It reads the cutoffs and ordinary and improved floors independently of [checkCuts](../../../lean/MathProofs/Erdos151/RamseyCutFamily.lean). At degree d from zero through k + 1 and residual edge count c from zero through e, set q = max(0, n − d − 1). Test the order cutoff, floor and degree upper bound before the strict supporting line inequality. Every required pair (d,c) occurs in the corresponding list.
+
+| Source | Tables | Cells | Required pairs |
+| --- | ---: | ---: | ---: |
+| [RamseyCutSmall](../../../lean/MathProofs/Erdos151/RamseyCutSmall.lean) | 8 | 379 | 11 |
+| Other exact edge counts | 21 | 3,737 | 62 |
+| Upper budgets | 7 | 3,688 | 21 |
+
+[four_split.py](four_split.py) fixes a labeled four-clique Q. The six pairs have six distinct contacts, or three pairs on a triangle share a contact. Fill the remaining places at each vertex with private outsiders. Include each edge forced by a missed pair, then try all other edges among outsiders. There are eight graphs with six live outsiders and 16,384 with seven. All 73,752 choices across the three balanced splits and all eligible spokes pass.
+
+[two_centers.py](two_centers.py) fixes two centers x,y in Q. Their triples of live outsiders intersect only in the contact w of xy. Assign contacts to the four pairs from these centers to the other two vertices, then try every optional edge on the five outsiders. Of 2,176 choices on 1,088 distinct graphs, 1,152 use different vertices missed by w. In the remaining choices w misses only b. In 512 it sees the contact of xb and in 512 it misses that contact. The latter 512 also pass with the optional edge xy included, matching [SideChoice.select](../../../lean/MathProofs/Erdos151/CliqueTwo.lean). The program separately checks all five four-cliques of the example in §212 and the failure of both pair tests on its distinguished star.
+
+Both restoration checks append one pendant edge per center, enumerate maximal cliques meeting the centers and check that every such clique contains a chosen edge. They retain every original edge off the centers when testing that each chosen edge has no common neighbor. These checks concern the local constructions. Lean elaboration and the full reduction still await verification.

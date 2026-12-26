@@ -2,6 +2,33 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 43](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 46 · PARTIAL · Lean UNVERIFIED
+
+The [verification record](../../VERIFY-179.md#tranche-46-2026-12-26) gives the bakkie failure at `5308a14624b6`, the source changes at all 16 reported sites, and four targets for the next build. The last kernel-checked unconditional range for K₄-free hosts at H(n) = 13 starts at 65. The written proof and Lean sources below use H(n) ≥ 13 and have no order hypothesis. The saving is fixed at thirteen.
+
+### A common restoration lemma
+
+* [CliqueBlocks](../MathProofs/Erdos151/CliqueBlocks.lean) supplies `BlockChoice` and `HasReduction.restore_block`. Select original edges incident to a set B. Every selected edge must stay lone even with all original edges off B present. Every original nonsingleton maximal clique touching B must contain such an edge. Adding the selected edges preserves old lone edges, since no new triangle is created.
+* [CliqueLinks](../MathProofs/Erdos151/CliqueLinks.lean) proves `HasReduction.of_blocks` by minimizing the induced vertex set in a counterexample. The type V is unchanged. [CliqueSpokes](../MathProofs/Erdos151/CliqueSpokes.lean) recovers singleton restoration by `LinkChoice.block`.
+* [RamseyCliqueLinks](../MathProofs/Erdos151/RamseyCliqueLinks.lean) proves `outside_pair`. In an undetermined four-clique Q, at live degree at most six, failure of the test at (x,y) forces three live outsiders at x. Just one sees y. The other two form an edge. [RamseySmallCenter](../MathProofs/Erdos151/RamseySmallCenter.lean) packages this fact as `SmallCenter.pair`, finds a member of Q missed by that contact and proves monotonicity of the live link under induced restriction.
+
+### Two different sizes of B
+
+[Main](../MathProofs/Erdos151/Main.lean) imports [RamseyLiveSix](../MathProofs/Erdos151/RamseyLiveSix.lean). In §§204–207 take B = Q and split Q into two pairs. [RamseyFourSplit](../MathProofs/Erdos151/RamseyFourSplit.lean) chooses an outsider at each vertex. [RamseyFourRestore](../MathProofs/Erdos151/RamseyFourRestore.lean) proves that the crossing edges and the four spokes together with original lone edges suffice. This gives `bound_of_four_split` and `bound_of_live_six`. The classification of exceptional links in §§200–203 remains a separate written proof.
+
+The stronger [RamseyTwoCenters](../MathProofs/Erdos151/RamseyTwoCenters.lean) is a separate target. In §§208–212 take B = {x,y}. [CliqueTwo](../MathProofs/Erdos151/CliqueTwo.lean) proves `SideChoice.block` for two independent sets. [RamseyTwoLinks](../MathProofs/Erdos151/RamseyTwoLinks.lean) constructs these sets according to which vertices the common outsider misses. Only x,y need the degree bound.
+
+```lean
+theorem Erdos151.bound_of_two_live_six {V : Type*} [Fintype V] (G : SimpleGraph V)
+    (low : ∀ Q : Finset V, G.IsNClique 4 Q → ¬ Erdos151.Determined G Q →
+      ∃ x ∈ Q, ∃ y ∈ Q, x ≠ y ∧ (Erdos151.liveLink G Finset.univ x).card ≤ 6 ∧
+        (Erdos151.liveLink G Finset.univ y).card ≤ 6)
+    (h : Erdos151.Forces V 13) :
+    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Erdos151.Transversal G T
+```
+
+The more general `bound_of_two_centers` also accepts an ordered pair satisfying `MissedIndependent` on any undetermined four-clique in place of the two degree bounds. The [local checks](../../preprints/erdos151-h13/checks/README.md#cut-tables-and-block-restoration) include a separating example. The [four alternative tests](#ramseypairload-and-the-four-open-tests) and general Erdős #151 remain open. Earlier entries describe the source at each checkpoint.
+
 ## Tranche 45 · PARTIAL · Lean UNVERIFIED
 
 The [verification record](../../VERIFY-179.md#tranche-45-2026-12-26) lists the coordinator's successful build at `41dd5b048187` and the separate queue for this tranche. The last kernel-checked unconditional range for K₄-free hosts at H(n) = 13 still starts at 65. The two new roots serve different purposes.
