@@ -170,6 +170,7 @@ import HasseReplayCutoff
 import HasseInterpolationReplay
 import HasseInputClock
 import HasseInterpolationSite
+import HasseSegmentClock
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -255,7 +256,7 @@ open Lean
     `HasseEmptyOrder, `HasseFullOrder, `HasseFullTime,
     `HasseCoreProbe, `HasseCoreDispatch, `HasseDispatchTime, `HasseStackReplay, `HasseControllerReplay,
     `HasseConvolutionReplay, `HasseReplayCutoff, `HasseInterpolationReplay, `HasseInputClock,
-    `HasseFlowSite, `HasseInterpolationSite]
+    `HasseFlowSite, `HasseInterpolationSite, `HasseSegmentReplay, `HasseSegmentClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2515,3 +2516,12 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.pairedSite
 #print axioms HasseCounting.Stack.SampleSweep.adaptiveSite
 #print axioms HasseCounting.Stack.SampleSweep.atInterpolation_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.clock_exists
+#print axioms HasseCounting.Stack.SampleSweep.Segment.atCall_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.replay
+#print axioms HasseCounting.Stack.SampleSweep.Segment.check
+#print axioms HasseCounting.Stack.SampleSweep.Segment.replay_trace
+#print axioms HasseCounting.Stack.SampleSweep.Segment.check_trace
+#print axioms HasseCounting.Stack.SampleSweep.Segment.both
+#print axioms HasseCounting.Stack.SampleSweep.Segment.both_traces
+#print axioms HasseCounting.Stack.SampleSweep.Segment.both_cutoffs

@@ -1,0 +1,66 @@
+import HasseSegmentReplay
+import HasseInputClock
+
+/-! Compare the two full clocks without evaluating their common
+interpolation time. Successful checks suffice for a conclusion about
+ordinary unaccelerated replay, including at insufficient fuel. -/
+namespace HasseCounting.Stack.SampleSweep.Segment
+open HasseVertexCoverFPT
+set_option maxRecDepth 6000
+set_option maxHeartbeats 4000000
+
+def offset (I : Input) := 3 * (Exec.core I).length + 5
+
+def both (I : Input) (y : List Bool) (last : ℕ) (ds : List Cut) : Bool :=
+  check pairedSite I y 0 last ds && check adaptiveSite I y (offset I) last ds
+
+/-- The shared summand consists of actual flow durations. No
+interpolation budget has been substituted for a duration. -/
+theorem both_traces {I : Input} {y : List Bool} {last : ℕ} {ds : List Cut}
+    (ok : both I y last ds = true) (k : ℕ) (hk : hasCoverAtMost I k) :
+    ∃ t, outside last ds ≤ t ∧
+      t ≤ outside last ds + ds.length *
+        ((Points.gridFactor k + pointFactor pairedPrograms k) * (I.n+1)^8) ∧
+      Trace pairedCode (some .header) (slots (encodeInput I) [] [] []) none
+        (slots [] [] [] y) t ∧
+      Trace adaptiveCode (some .header) (slots (encodeInput I) [] [] []) none
+        (slots [] [] [] y) (t + ds.length * offset I) := by
+  obtain ⟨cost, hc, le⟩ := clock_exists I k hk
+  simp only [both, Bool.and_eq_true] at ok
+  obtain ⟨left, right⟩ := ok
+  have a := check_trace pairedSite I y 0 last ds hc left
+  rw [Nat.mul_zero, Nat.add_zero] at a
+  have b := check_trace adaptiveSite I y (offset I) last ds hc right
+  refine ⟨_, Nat.le_add_right _ _, Nat.add_le_add_left ?_ _, a, b⟩
+  clear a b left right
+  induction ds with
+  | nil => simp
+  | cons d ds ih =>
+    rw [List.map_cons, List.sum_cons, List.length_cons, Nat.succ_mul, Nat.add_comm]
+    exact Nat.add_le_add ih (le d)
+
+/-- A single threshold for every cover bound. The second controller
+takes exactly the dispatch offset per checked call in addition to t.
+The header, final halt and all rejected orders occur in both clocks. -/
+theorem both_cutoffs {I : Input} {y : List Bool} {last : ℕ} {ds : List Cut}
+    (ok : both I y last ds = true) :
+    y = encodeCount (count I) ∧ ∃ t, outside last ds ≤ t ∧
+      (∀ fuel word, Replay.accepts (Replay.run pairedCode fuel (some .header)
+        (Replay.initial Private (encodeInput I))) word = true ↔ t ≤ fuel ∧ word = y) ∧
+      (∀ fuel word, Replay.accepts (Replay.run adaptiveCode fuel (some .header)
+        (Replay.initial Private (encodeInput I))) word = true ↔
+          t + ds.length * offset I ≤ fuel ∧ word = y) ∧
+      ∀ k, hasCoverAtMost I k →
+        t ≤ pairedFactor k * 2 * ((encodeInput I).length+1)^4 ∧
+        t + ds.length * offset I ≤ adaptiveFactor k * 2 * ((encodeInput I).length+1)^4 := by
+  obtain ⟨t, lower, _, a, b⟩ := both_traces ok I.n (hasseCover_at_most_n I)
+  obtain ⟨_, pa, pbound⟩ := pairedTrace_bounds I
+  obtain ⟨_, ad, abound⟩ := adaptiveTrace I
+  obtain ⟨tp, answer⟩ := Replay.halt_unique a pa
+  have ta := (Replay.halt_unique b ad).1
+  refine ⟨answer, t, lower, Replay.cutoff a, Replay.cutoff b, ?_⟩
+  intro k hk
+  exact ⟨tp.le.trans (pbound k hk).2.2,
+    ta.le.trans (abound.trans (adaptiveBudget_bits I hk).2)⟩
+
+end HasseCounting.Stack.SampleSweep.Segment
