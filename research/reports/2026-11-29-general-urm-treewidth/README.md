@@ -437,6 +437,16 @@ and normalizing a general decomposition are separate tasks.
   forces a history at that score. The proof uses no sign test at a
   child. See [the signed report](SIGNED-COUNTING.md) for the reference
   identity, including masks.
+* [URMPinTransport](URMPinTransport.lean), [URMSurvivors](URMSurvivors.lean)
+  and [URMInsertRanks](URMInsertRanks.lean) track distinct live values
+  across canonical keys, insertion and scans. [URMProfileProgram](URMProfileProgram.lean)
+  expands each numbered history into a list of visibility profiles,
+  keeping all levels and multiplicities. The new draft recovers its
+  signed term from these lists. [URMCensusSolver](URMCensusSolver.lean)
+  reduces both root conditions to one unsigned multiset comparison
+  by weight, selection count and number of levels. This comparison
+  with full endpoint orders is still open. The expansion is a proof
+  reference and can have exponentially many positions.
 * [URMSize](URMSize.lean) bounds stored keys by $S=(4b+2)^{15b+2}$.
   [URMVisits](URMVisits.lean) charges at most $DS^2(1+(7b+2)^{7b+1})$
   raw candidate visits over $D$ nodes. This excludes the cost of
@@ -453,6 +463,10 @@ and normalizing a general decomposition are separate tasks.
   enumeration and individual predicates open. [URMTermBudget](URMTermBudget.lean)
   and [URMPartialBuckets](URMPartialBuckets.lean) cover raw
   polynomial products and every intermediate collection bucket.
+* [URMStorage](URMStorage.lean) bounds the weight magnitude, degree
+  and coefficient magnitude of raw and partially collected rows.
+  [URMValueCalls](URMValueCalls.lean) counts value products and
+  competitions under supplied prices. The full bit cost remains open.
 
 Run `python3 -B urm-slot-audit.py` to compare the fixed-slot Python model
 with histories, numeric cells and literal roots. The 5,254 table and
@@ -472,6 +486,14 @@ orders from labelled classes, compares each against direct enumeration
 and restriction, then compares the signed sums. All 82,018 accepted
 cells and 81,706 local sums agreed. These finite Python tests leave the
 Lean drafts **UNVERIFIED**.
+
+Run `python3 -B urm-profile-audit.py` to compare the profile list
+of each history with direct enumeration, retaining repeated masks.
+The root check separately counts ordered bridge batches without
+signs. All 84,549 profile positions and 356 grouped root comparisons
+agreed. The [verification record](../../../VERIFY-197.md) includes the
+reported bakkie failure in `URMRescale` and the pending source repair.
+The successor Lean is **UNVERIFIED** and the PDF awaits rendering.
 
 We make no priority assertion. Indexed searches were repeated, but live
 Google results were not inspectable in the research environment.

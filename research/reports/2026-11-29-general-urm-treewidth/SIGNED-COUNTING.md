@@ -153,9 +153,51 @@ and $k$ survive, the emitted sign is $(-1)^{a-k}$. Rank indexing
 preserves equality even with padding. [URMClassProjection](URMClassProjection.lean)
 combines this with the $g-a$ hidden steps of a full chain of length
 $g$. Thus the left side of `projected_mass` uses the direct sign
-$(-1)^{g-k}$. The scheduled induction must still derive the two pin
-lists, identify these chains with vertex-order cells and track pin
-values through canonicalization.
+$(-1)^{g-k}$. This labelled calculation assumes the two pin lists.
+The next construction uses their ordered positions instead.
+
+### Visibility at every level (UNVERIFIED Lean draft)
+
+A profile lists all distinct levels in increasing order. A one means
+some live token copies that level. A history carries a list of profiles,
+with a separate position for each merge, including repeated profiles.
+The leaf carries one empty profile. This reference can be exponential.
+
+* [URMPinTransport](URMPinTransport.lean) gives a bijection on live
+  pins preserving comparisons under canonicalization. The distinct
+  code values on each side of a merge correspond in order to that
+  child's ones. [URMInsertRanks](URMInsertRanks.lean) accounts for
+  the new active singleton, including equality with an old pin.
+* [URMSurvivors](URMSurvivors.lean) reads the surviving set $K$ on
+  the scan's input scale. The exposed set $A$ includes the old slot
+  at a forget. An active edge adds no distinct rank. The canonical
+  output has $|K|$ distinct live ranks and factor $(-1)^{|A|-|K|}$.
+* [URMProfileMerge](URMProfileMerge.lean) interleaves both full
+  profiles, retaining paths with the code's visible directions.
+  Each step gives one bit, set if either side supplies a pin.
+  [URMProfile](URMProfile.lean) replaces each one by the membership
+  bit of its exposed value in $K$, preserving every old zero position.
+* [URMProfileHistory](URMProfileHistory.lean) and
+  [URMProfileBranches](URMProfileBranches.lean) use the numbered
+  branch lists. In [URMProfileProgram](URMProfileProgram.lean),
+  `Bundle.expansion` recovers every history in list order. For $d$
+  selections its coefficient is $(-X)^d$ times the sum of $(-1)^f$
+  over profiles with $f$ zeros each. This sum is a unit, so each
+  history has a profile position.
+
+At a valid root there are no ones. [URMProfileCensus](URMProfileCensus.lean)
+forms the multiset of pairs $(d,g)$ at each weight, reading $g$ as
+the profile length. Summing $(-1)^g(-X)^d$ gives the expanded polynomial
+at that weight. The reference reads the same statistics from full
+endpoint orders. The open hypothesis `SameCensus` requires a permutation
+between the two lists at every weight.
+
+[URMCensusSolver](URMCensusSolver.lean) uses this comparison to get
+`Balanced`. Even inclusion of supports gives `Witnessed` at the empty
+root. The matching from the reference position has the correct weight
+and size, and all root coverage bits are zero. It need not recover the
+private decisions of that particular derivation. Identifying numbered
+positions with original vertex orders and safe full runs remains open.
 
 ### Integer sizes (UNVERIFIED Lean draft)
 
@@ -181,6 +223,16 @@ $J=(\lfloor\log_2(b+1)\rfloor+3)(15b+2)$. Then $S\le 2^J$ and
 every coefficient of each partially collected entry has magnitude
 below $2^{2J+H+Hd+1}$. This estimate also covers losing scores that
 would disappear in the completed table.
+
+[URMTemporary](URMTemporary.lean) and [URMStorage](URMStorage.lean)
+give a common allocation for temporary rows, with $d+1$ coefficients
+and score magnitude at most the sum of absolute weights introduced
+in the subtree. [URMValueCalls](URMValueCalls.lean) counts one value
+product per unary emission and two per join emission. Collecting $q$
+emissions to $s$ keys makes exactly $q-s$ calls to the value competition.
+At supplied prices $P,A$ respectively, the total is bounded by
+$DS^2C(2P+A)$ before the root probe. Bit costs for these operations
+and the remaining table processing are still open.
 
 ## 5. Subset reference (UNVERIFIED Lean draft)
 
@@ -232,5 +284,13 @@ nodes, all 82,018 accepted cells and 81,706 signed sums agreed. Of
 most seven cells. All 832 per-matching membership and mass checks at
 175 roots agreed with literal uniqueness. The slot numbering, branch
 logic and numeric replay are shared with the other Python models.
+
+The [profile audit](urm-profile-audit.py) checks profile multiplicities
+against numeric orders at 2,697 nodes. It uses the slot audit's sets of
+exposed and retained ranks and the history audit's restriction routine.
+All 84,549 positions in 82,459 histories agreed, including 1,569 repeated
+profiles within histories. At 178 roots a separate bridge-subset
+recursion agreed for 878 masked matching checks and 356 grouped unsigned
+comparisons, with zero weights and signed magnitudes up to $2^{100}$.
 
 Lean file URMSignedRank.lean verifies the signed Delannoy identity and the available-bridge nonempty-subset identity. The full signed dynamic program and reduction to compactly supported fibers are written/computational, not verified end to end in Lean. No literature priority or arbitrary binary-weight exact counting claim.

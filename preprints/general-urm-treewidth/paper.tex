@@ -948,9 +948,55 @@ if padding changes the indices. Hence $k$ is the cardinality of the
 surviving value set. It is a subset of the exposed values, so $k\le a$.
 The hidden steps contribute $(-1)^{g-a}$ and the emitted factor is
 $(-1)^{a-k}$. Their product is the direct cell sign $(-1)^{g-k}$.
-The remaining induction must derive the pin lists, identify these
-chains with vertex assignments and carry the actual pin values
-through canonical renaming to the next instruction.
+
+\paragraph{All levels of one numbered history (unverified Lean draft).}
+For the signed calculation we can discard class labels. Keep a list
+of bits in increasing order of the full levels, with a one exactly
+at a level visible in the row. Call this list a profile. Its length
+can exceed the bag size. A history carries a list of profiles, each
+with its own position even if all its bits coincide with those of
+another profile. At a leaf the list contains one empty profile.
+This expansion serves only as a reference for the proof.
+
+The invariant says that the number of ones in each profile is the
+number of distinct live ranks of the key. Indeed a permutation
+witnessing canonicalization bijects the active bag and occurrence
+tokens and preserves their comparisons in both directions. Thus the
+first one always denotes the least live rank, the second denotes
+the next distinct rank, and so on. The same argument applies on each
+side of an admissible code. Reindexing by counts of smaller tokens
+can change the actual numbers but preserves this correspondence.
+
+At a join, take every pair of child profiles and every full merge
+path. Keep a path just when its projection is the sequence of sides
+in the sorted union of distinct code values. Mark a step visible
+if it takes at least one visible side. The number of ones is then
+the size of that union. For active introduction use a second child
+with the single profile $(1)$. Inactive introduction changes nothing.
+An edge instruction adds no distinct level, since the extra score
+copies an endpoint rank. Forgetting starts with the old terminal
+still exposed.
+
+Let $A$ be the exposed values and $K\subseteq A$ the surviving values
+read from the new terminals and retained occurrences on the input
+scale of the scan. Visit the ones in order, replacing each by the
+membership bit in $K$ of the corresponding element of sorted $A$.
+All old zeros stay in place. For example, if $A=\{2,5,9\}$ and
+$K=\{2,9\}$, the profile $(1,0,1,1)$ becomes $(1,0,0,1)$.
+The resulting profile has $|K|$ ones, and the sign from its zeros
+changes by $(-1)^{|A|-|K|}$, exactly the branch factor.
+
+For a history $h$, let $L_h$ be its list of profiles, $d_h$ its
+number of selections and $f(u)$ the number of zeros in $u$. Induction
+using the visible merge identity and the replacement rule gives
+\[
+    c_h=(-z)^{d_h}\sum_{u\in L_h}(-1)^{f(u)},\qquad
+    \sum_{u\in L_h}(-1)^{f(u)}\in\{-1,1\}.
+\]
+Here $c_h$ is the emitted history coefficient before aggregation.
+The induction respects both nested list expansions at a join. In
+particular every surviving history has at least one profile position.
+No comparison with original graph witnesses enters this identity.
 
 For any transition, first temporarily expose all old visible rank classes (and the newly introduced active rank, if any). At a join, enumerate the same common weak-order extensions used in optimization; each assignment determines one such order, with common bag ranks identified. With the exposed values pinned, multiply the child polynomials at a join, by the two identities above. At an edge selection multiply by $-z$. At every transition, after Kruskal and forest compression, multiply by $(-1)^h$ where $h$ is the number of distinct \textbf{exposed classes} absent from the final state's visible tokens. Indeed, each such class is a freely positioned rank value with specified order among the other lost classes and the surviving ones. Classes still equal to any retained rank are not charged again. Then add into the output state. At introduce vertex option an active rank may be inserted into an existing class or a gap; former hidden classes that tie the introduced rank are accounted for by identity 1. At forget vertex, any rank no longer associated with an active terminal is retained nonetheless if it is the minimum of a summary segment. Edges and joins can also remove visible classes, so projection factors are not restricted to forget nodes.
 
@@ -1012,7 +1058,7 @@ sum over all histories at that maximum.
 \paragraph{Conditional readout (unverified Lean draft).}
 Assume every required edge belongs to the graph. The empty-bag result
 reduces the readout of the numbered program to all surviving histories.
-Two obligations remain. First, each such position must have a matching
+Two conditions suffice. First, each such position must have a matching
 as in Section~6 with agreeing ranks and a safe full run. Second, at
 every weight $w$ the sum of its history terms before optimization must
 equal $P_w(z)$. The first condition puts every attained score in the
@@ -1023,6 +1069,52 @@ This proves equality of feasible scores under the two conditions,
 including the empty case. At the maximum, coefficient $i$ then counts
 exactly the size-$i$ optima. No positivity assumption on an intermediate
 table is needed.
+
+\paragraph{Reduction to an unsigned comparison (unverified Lean draft).}
+At the empty root the invariant forces every profile bit to be zero.
+For each weight $w$, form two multisets
+\[
+\begin{aligned}
+ T_w &= \bigl[\,(d_h,|u|) : h\text{ has weight }w,\ u\in L_h\,\bigr],\\
+ R_w &= \bigl[\,(|M|,g(\nu)) : M\in\mathcal M_w,\ \nu\in\mathcal C(M)\,\bigr].
+\end{aligned}
+\]
+The new conditional theorem assumes $T_w=R_w$ with multiplicities
+for every $w$. Applying $(d,g)\mapsto(-1)^g(-z)^d$ and summing gives
+the second condition above. For the first, pick any profile position
+of the history. Even inclusion of supports supplies a matching with
+its weight and size and a successful order. The root has no covered
+slots, and the unit sum supplies the sign in the selection statement.
+This establishes the existential root condition. It does not recover
+the particular private edge choices of the derivation.
+
+\paragraph{Why the unsigned comparison should hold (written argument).}
+Keep the labels temporarily. At a node, restrict an active vertex
+order and the selected edges to each child. Compress the used level
+numbers to consecutive integers without merging distinct levels.
+The child activity sets are determined by the active bag and the
+endpoints of child selections, since all forgotten active vertices
+are covered. A parent class meets the left child, the right child,
+or both. Reading these nonempty restrictions in order recovers one
+merge path. On restricting to the visible positions we get the
+unique code, including ties with a hidden child class. Conversely,
+given the child classes and a compatible path, take the union of the
+classes consumed in each step. Shared vertices are active bag pins,
+so their copies are consumed together. No other vertex occurs on
+both sides. Each step gives a nonempty class and restriction recovers
+the two inputs. The same construction works with a newly introduced
+singleton. A forget or edge instruction leaves the vertex order
+intact. The matching determines the selection branch at its unique
+edge node. The masking, degree and rank tests are exactly the local
+conditions on these choices.
+
+This argument pairs positions provided that, for every fixed choice,
+the numbered scan accepts exactly the safe full pieces and carries
+their visible ranks to the indicated positions after recompression.
+Sections~2 and~3 give the written forest argument. Formalizing this
+induction on original vertices, including the renaming of occurrences,
+and proving the resulting multiset identity remain open. An equality
+of signed sums alone could conceal excess positions of opposite signs.
 
 \paragraph{Stored integers and convolution (unverified Lean draft).}
 Use $C$ from Section~6, and put
@@ -1051,8 +1143,26 @@ $C^d$ terms, by the stored bounds in its children and the unit branch
 term. A probe of any table formed from a suffix sums at most $S^2C$
 such contributions. Put $J=(\lfloor\log_2(b+1)\rfloor+3)(15b+2)$,
 so $S\le 2^J$. Every intermediate bucket coefficient consequently has
-magnitude below $2^{2J+H+Hd+1}$. These are bounds on integer sizes.
-A complete bit-operation count for the implementation remains open.
+magnitude below $2^{2J+H+Hd+1}$.
+
+The drafts also bound the raw rows and every suffix of the collection
+by the same degree and score limits. Allow degree $d$ for a subtree
+with $d$ instructions and weight magnitude at most the sum of absolute
+input weights there. Products add the two bounds. A competition takes
+the larger weight, and summing tied terms cannot increase the degree
+beyond the larger degree. Thus even a discarded entry fits $d+1$
+coefficient slots and has weight magnitude below
+$2^{\lfloor\log_2 m_x\rfloor+1+B}$, taking the logarithm term as
+zero for $m_x=0$.
+
+If a node emits $q$ raw rows and retains $s$ keys, collection makes
+exactly $q-s$ calls to the value competition. Each insertion either
+increases the length by one or stops at one equal key. A unary bind
+makes $q$ value products, and the two nested binds of a join make
+$2q$. Pricing a product at $P$ and a competition at $A$ bounds these
+calls over the tree by $DS^2C(2P+A)$. This excludes the final probe,
+branch construction and all key processing. A complete bit-operation
+count, including justification of concrete operation prices, remains open.
 
 \section{Count exact binary-weight optima without interpolating weights}
 
@@ -1120,6 +1230,17 @@ The full threshold test agreed with scans in two opposite tie orders, including
 3,220 rejected cells. At 175 roots, membership and signed mass agreed
 with literal uniqueness for 832 matchings. This Python audit shares
 the slot model's numbering, branch and numeric replay routines.
+
+The profile audit compares the entire multiset of bit lists at each
+history with direct vertex orders. Across 2,697 nodes it found 84,549
+positions in 82,459 histories. Within histories, 1,569 positions
+repeated an earlier profile. The largest family had 541 positions.
+At 178 roots a separate recursion on the original graph enumerated
+nonempty subsets of currently available matching bridges. The counts
+by matching and number of batches agreed, as did all 356 unsigned
+comparisons grouped by weight, size and level count for zero and
+signed weights. The node comparison shares the Python numbering and
+numeric replay. These checks supply no Lean verification.
 
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
