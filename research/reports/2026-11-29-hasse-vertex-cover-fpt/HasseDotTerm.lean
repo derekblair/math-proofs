@@ -29,23 +29,32 @@ def productCost (W : ℕ) := 6*W+6+mulCost W
 def weightCost (w h q p S : ℕ) :=
   entryCost w h q p + (multiplicityCost w q S + productCost (w+1))
 
-theorem weight_runs (u : Inputs s w h t p m x) (k : Fin M) (lt : k.val < 2*h+2)
+theorem weightAt_runs (ports : Workspace s w) (column : s (work 11) = unary p)
+    (coreSize : s core = unary h) (pointWord : s z = enc (w+1) t)
+    (slots : s (work 4) = ulist (List.ofFn m)) (src : s source = [])
+    (divisor : s den = []) (saved : s save = []) (k : Fin M) (lt : k.val < 2*h+2)
     (hq : s (work 10) = unary k.val) :
     RunsLE weight s (s[den ↦ enc (w+1) ((m k : ℤ) * sampleEntry h t k.val p)])
       (weightCost w h k.val p (List.ofFn m).sum) := by
   let y := sampleEntry h t k.val p
-  have r1 := entry_runs u.ports u.column hq u.coreSize u.pointWord lt u.src u.divisor u.saved
+  have r1 := entry_runs ports column hq coreSize pointWord lt src divisor saved
   let v := s[save ↦ enc (w+1) y]
-  have v0 : Workspace v w := u.ports.update (k := save) (by simp) _
-  have r2 := multiplicity_runs m k v0 u.slots hq u.divisor u.src
+  have v0 : Workspace v w := ports.update (k := save) (by simp) _
+  have r2 := multiplicity_runs m k v0 slots hq divisor src
   let a0 := v[source ↦ enc (w+1) (m k)]
   have a1 : Workspace a0 w := v0.update (k := source) (by simp) _
   have r3 := mulInto_runs alu (A := source) (B := save) (C := den) (T := tmp)
     (by decide) (w+1) (m k) y (s := a0) rfl rfl a1.clear a1.temp
-  rw [show a0 den = [] from u.divisor,List.append_nil] at r3
+  rw [show a0 den = [] from divisor,List.append_nil] at r3
   refine (r1.seq (r2.seq (r3.le le_rfl))).congr rfl ?_ le_rfl
   funext i
-  cases i <;> first | rfl | exact u.src.symm | exact u.saved.symm
+  cases i <;> first | rfl | exact src.symm | exact saved.symm
+
+theorem weight_runs (u : Inputs s w h t p m x) (k : Fin M) (lt : k.val < 2*h+2)
+    (hq : s (work 10) = unary k.val) :
+    RunsLE weight s (s[den ↦ enc (w+1) ((m k : ℤ) * sampleEntry h t k.val p)])
+      (weightCost w h k.val p (List.ofFn m).sum) := by
+  exact weightAt_runs u.ports u.column u.coreSize u.pointWord u.slots u.src u.divisor u.saved k lt hq
 
 def term : Flow Reg :=
   .seq weight (.seq readOrigin (mulInto alu den source save tmp))
