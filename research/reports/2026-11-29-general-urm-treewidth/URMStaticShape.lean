@@ -31,7 +31,7 @@ theorem aligned_expand {xs : Blocks K V m} {ys : Rows K (Word m)}
       have rest := ih tail
       unfold expand bindRows at rest ⊢
       rw [List.flatMap_cons,List.flatMap_cons,List.map_append,List.map_append,rest]
-      refine congrArg (fun a => a ++ _) ?_
+      refine congrArg₂ List.append ?_ rfl
       simpa [extend,Function.comp_def] using step k
 
 section Keys

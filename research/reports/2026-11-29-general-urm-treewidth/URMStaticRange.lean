@@ -2,7 +2,7 @@ import URMStaticPlan
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static
 open URMChoice URMTreewidth
-variable {K V : Type} [LinearOrder V] {m t W U : ℕ} {a : Input V}
+variable {K V : Type} {m t W U : ℕ} {a : Input V}
 
 def Fits (a : Input V) (W : ℕ) (xs : Blocks K V m) :=
   ∀ p ∈ xs, allowance a p.2 ≤ W
@@ -81,6 +81,8 @@ theorem fits_fetch (k : K) {xs : Blocks K V m} (h : Fits a W xs) :
 
 end Keys
 
+variable [LinearOrder V]
+
 /-- The allowance covers the whole unrestricted network, with the
 same root width on both sides of a join and at its inner product. -/
 theorem network_fits (a : Input V) (td : NiceTD V) (f : V → Fin (t+1)) :
@@ -123,7 +125,7 @@ theorem network_result [Fintype V] {G : SimpleGraph V} {td : NiceTD V} (a : Inpu
   intro n
   refine (run_spec a _ ?_).trans (output_eval a t td)
   unfold output
-  exact (fits_fetch _ (network_fits (m := td.introEdges.card) a td
+  exact (fits_fetch (key (initial (t+1))) (network_fits (m := td.introEdges.card) a td
     (fun _ => (0 : Fin (t+1))))).trans_lt (Storage.price_bound a h (fun _ => 0) B hw)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static
