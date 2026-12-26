@@ -10,6 +10,108 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 476e7b30d24e (math-formalize17-197)
+
+**PARTIAL. Lean UNVERIFIED.** This applies to all new proofs and
+pending predecessor drafts and repairs. The xanthe worktree was
+clean on entry. Local and remote heads agreed at
+`476e7b30d24e33523a38711c9fa624d5a92792f4`. The following checkpoints
+were pushed to `research/general-urm-treewidth-ethtight` on draft
+PR #197. No installation, Lean command, build or PDF render ran on
+xanthe. The TeX is current and the PDF awaits a coordinator build.
+
+### New draft claims
+
+Start at [URMLevelSolver](research/reports/2026-11-29-general-urm-treewidth/URMLevelSolver.lean)
+and [URMLevelIndex](research/reports/2026-11-29-general-urm-treewidth/URMLevelIndex.lean).
+The namespace for the readout is `URMForestLift.Reduction.Summary.Bits.Program`.
+The argument takes a valid supplied nice decomposition and assumes
+the original required edges are in the graph.
+
+* `labelled_root` keeps the positions of the forced list for a graph
+  matching at any objective. Its dense labels permute `Graph.cells`,
+  preserve each profile length and realize the corresponding row.
+  `exact_levels` specializes to the zero objective for **every**
+  graph matching, including successes.
+* `numbered_census` and `numbered_balance` give the two earlier
+  comparison predicates. `solve_histogram` has no census or balance
+  assumption. It treats infeasibility, optimum weight and coefficients
+  by size among all optima. Zero weights give the masked histogram
+  for the whole family.
+* `tableCount_card` uses a score bounding the original feasible
+  weights. Each additional query intersects the masks, returning
+  zero on missing required edges, infeasibility or a lower optimum.
+  `table_indices` takes that bound from a present original result.
+  It specializes the exclusion-first bijection and inverse laws to
+  the numbered solver, optionally at one size. The polynomial
+  definition is noncomputable. No bit cost is asserted.
+
+| Checkpoints | Source |
+|---|---|
+| `215bda765`, `c08b8b54a` | Sorted rational images, projection of visibility bits, placement and recovery of a full word of left, right and joint steps |
+| `b1b46e14c` | Separation by labelled comparisons on the original ground and coverage of global certificates, composed on lists |
+| `30c85a5d7` | Identification of the code by visible directions, pointwise agreement from sets of decoded pins, permutation of the position loops and `Rep.edge_values` for both active and inactive edges |
+| `ec4483f75`, `97becc107` | Singleton placement, patching on the shared bag, unary projections and the [guided induction](research/reports/2026-11-29-general-urm-treewidth/URMLevelProgram.lean) |
+| `9b797f5ac`, `544b49579` | Dense endpoint labels, unsigned and signed comparisons, histogram, conditioned counts and indices |
+| `0a0227f54`, `388ffaeb0`, `87a8d80f4` | Static review edits including explicit dependent arguments, visibility cases, normalized realization and mask algebra |
+| `50549cbff`, `d2b02542c` | Python labelled replay and table queries |
+| `90be737d8`, `e43c6741d` | Paper TeX and both dossier reports |
+
+### Checks on xanthe
+
+* `bash -n check.sh` and `git diff --check 476e7b30d24e` passed.
+  Static source checks found all 165 dossier Lean modules exactly
+  once in local import order. The 16 new modules have 97 theorems
+  with matching `#print axioms` queries by name and order. One new
+  theorem and query in `URMCutEdge` bring the total to 867 queries.
+  The dossier Lean files have zero whole-word occurrences of `sorry`,
+  `sorryAx`, `admit`, `native_decide` or `axiom`. These are text
+  checks. Actual axiom sets, kernel acceptance and even elaboration
+  remain unverified.
+* All 15 Python audit programs passed individually with Python
+  3.14.4 and `-B`. The 14 predecessor programs included 5,254 slot
+  tables, 82,018 accepted parent cells, 84,549 profile positions,
+  46,430 original forest certificates, 57,264 gluings and 67,004
+  rank assignments.
+* [urm-level-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-level-audit.py)
+  enumerated every subgraph of three small bag patterns and five
+  other inputs, including an empty graph and five disjoint edges.
+  For 855 fixed matchings on 165 inputs it compared **33,174
+  labelled positions** across 14,167 pieces with direct enumeration
+  on the prescribed active ground. Restriction recovered 14,378
+  paths and the two child orders. Tied steps included 683 hidden on
+  both sides and eight visible on exactly one side. The lists had
+  999 repeats of an output profile within the same input and branch.
+  There were 2,224 root orders and 27 rejected matchings.
+* All 660 masked zero-weight and signed optimum histogram checks
+  passed. The index pass made 5,068 additional table probes including
+  181 lower optima. It separately rejected 660 nonedge requirements.
+  All 1,433 all-size and 1,433 size-restricted round trips agreed
+  with the sorted lists. Tests share normalization, profile branch
+  order, numerical replay, safety and evaluation routines. They
+  provide finite evidence for the Python model only.
+* A separate direct enumeration of all six triangle tie orders
+  gave three labelled terminal trees, with one perfect matching
+  after adding the three pendant partners. This rules out incidence
+  agreement for arbitrary fresh greedy choices. It does not concern
+  two compressions of one fixed lifted forest.
+* TeX braces, math delimiters and environment nesting passed static
+  checks. Local links in the three reports resolved. The unchanged
+  PDF has SHA-256
+  `52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+
+### Coordinator handoff on bakkie
+
+At the pushed revision run a fresh `bash check.sh /path/to/math-proofs/lean`
+from the dossier and preserve the log. Check the pending predecessor
+repairs in `URMRescale`, `URMTransition` and `URMForget`. Include the
+strengthened `URMCutEdge` and the entire `URMLevel` sequence through
+`URMLevelIndex`. Inspect trust-zero results, run the kernel replay
+and check actual axiom reports for subsets of `propext`,
+`Classical.choice` and `Quot.sound` only. Render and inspect the
+paper PDF on the coordinator side. No successful build of this head
+or of the pending predecessor repairs is claimed here.
+
 ## Successor from 71480caddb53 (math-formalize16-197)
 
 **PARTIAL. Lean UNVERIFIED, including all pending predecessor drafts
@@ -943,21 +1045,17 @@ custom axiom declarations. Two cached Tectonic renders produced the same
 
 ## Remaining scope
 
-Replay all pending drafts on bakkie. The new proof compares the
-numbered row with independent original recompressions by terminal
-connectivity and locates its live ranks on original vertices. The
-stronger incidence bijection between independently recompressed
-forests, including tied occurrence renamings, remains open. The
-numbered optimum argument avoids that extra premise. The existing
-canonical optimizer uses different boundary tables.
+Replay all pending drafts on bakkie. The latest source includes a
+general labelled permutation, `ExactLevels`, signed histogram and
+conditioned indexing proofs. All of these still need elaboration,
+axiom inspection and kernel checks. The earlier subset oracle
+remains exponential.
 
-For admissible uniquely restricted matchings, prove `ExactLevels`.
-Restriction must recover both labelled child orders and the unique
-branch. Conversely, assemble the labels with agreement on the
-shared bag, then prove the constructions inverse on positions.
-A choice of a preimage for each pin does not give this bijection.
-This comparison would give `SameCensus`, `Balanced` and the numbered
-size histogram. The independent subset oracle remains exponential.
+The incidence correspondence for recompression of the **same
+lifted forest** remains open, including tied occurrence renamings.
+Independent greedy choices can change even the terminal incidences.
+The numbered solver argument uses terminal tests and the live set
+from the actual scan, avoiding an incidence hypothesis.
 
 Bounding the cost of enumeration, each predicate, compression and
 arithmetic in bit operations remains open. Generating uniform random
