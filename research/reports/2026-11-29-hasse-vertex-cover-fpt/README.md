@@ -420,22 +420,29 @@ bound $k$.
 | --- | --- | ---: |
 | `pairedFlow_runs` | A reachable frame supplies both integer columns. Write both entries and preserve the partial tables. | 6 |
 | `pairedFinish_runs` | From a filled level-zero bank, return the final quotient and restore the caller's banks. | 7 |
-| `pairedSample_runs` | From one retained sample, compute its numerator, including recursive calls and empty-core dispatch. | 9 |
-| `pairedSweep_runs` | Read the mask and return the ordered records and denominator for interpolation. | 10 |
+| `pairedSample_runs` | Compute one retained numerator, including recursive calls and empty-core dispatch. | 7 |
+| `pairedSweep_runs` | Read the mask and return the ordered records and denominator for interpolation. | 8 |
+| `pairedInterpolation_runs` | Start with the census and output width. Build the grid and pair width, evaluate the samples and leave the interpolated word on the output stack. | 8 |
 
-[HasseSweepStage](HasseSweepStage.lean) charges interpolation separately.
-For fixed $k$ the sample count is at most linear and the word width at most
-cubic in $n+1$. Their third and second powers give degree nine. The encoded
-length is $L=n^2+n+1$. Applying $(n+1)^2\le 2(L+1)$ to the degree-ten
-sweep gives degree five in $L+1$, which also covers the controller and
-[input and output protocol](HasseUniform.lean).
+The [two-slot recurrence](HasseEmptyTime.lean) takes $n$ steps on words
+of width $W\le C(k)(n+1)^3$. Charging $4096W^2(n+1)$ covers this branch
+at the same degree as the recursive one. There are at most $C(k)(n+1)$
+retained records. With $a$ records, one inner pass of [interpolation](HasseLagrangeTime.lean)
+scans $O(aW)$ bits and does $O(W^2)$ arithmetic work. The proposed total
+is at most $2^{12}(a+1)^2(W+1)(W+a+1)$.
 
-In `HasseCounting.Stack.SampleSweep`, the candidate `countingTime : BooleanTime 5`
-requires binary alphabets on every stack. The corresponding bound in
-`countingTime_labels` has degree ten in $n+1$. Neither this machine nor
-the candidates `finiteCountingFPT` and `countingFPT` require a supplied
-cover or program. The [verification record](../../../VERIFY-187.md#tranche-31-label-and-input-bounds)
-lists the Python checks, pending [Lean simulations](../../../lean/HasseCoverChecks.lean)
+[HasseSweepStage](HasseSweepStage.lean) adds the sweep and interpolation
+costs in label count before converting to the encoded length $L=n^2+n+1$.
+The inequality $(n+1)^2\le 2(L+1)$ takes degree eight to four. The
+[controller](HasseController.lean), factorials and [input and output protocol](HasseUniform.lean)
+fit the same bound.
+
+In `HasseCounting.Stack.SampleSweep`, the candidate `countingTime_four : BooleanTime 4`
+requires binary alphabets on every stack. The degree-five `countingTime`
+is a corollary, and `countingTime_labels` gives degree eight in $n+1$.
+The machine and the candidates `finiteCountingFPT` and `countingFPT` take
+only the encoded comparison matrix with its header. The [verification record](../../../VERIFY-187.md#tranche-32-transition-bounds)
+lists the [polynomial checks](check-time-bounds.py), pending [Lean simulations](../../../lean/HasseCoverChecks.lean)
 and [full audit procedure](check-machine.py).
 
 ## Near-optimal jump score histograms

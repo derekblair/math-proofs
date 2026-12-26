@@ -224,11 +224,10 @@ sequential scans of the polynomial-length records give the claimed
 fixed-parameter time bound.
 
 \boxnote{{\bf Formal scope.} Lean checks the count and bounds the algebraic
-stages. In the proposed stack program one pair of Cramer entries costs
-at most $C(k)(n+1)^6$ transitions and one sample costs $C(k)(n+1)^9$.
-The sweep has degree ten in $n+1$. For input length $L=n^2+n+1$,
-we have $(n+1)^2\le 2(L+1)$. The resulting bound $C(k)(L+1)^5$
-for one machine with binary stacks awaits verification.
-The formalization remains partial.
+stages. Put $x=n+1$. The proposed stack program takes $a\le C(k)x$
+samples of width $W\le C(k)x^3$, each in at most $C(k)x^7$ transitions.
+Interpolation costs at most $2^{12}(a+1)^2(W+1)(W+a+1)$, so both
+stages fit $C(k)x^8$. For the $L=n^2+n+1$ input bits, $x^2\le 2(L+1)$.
+The proposed binary stack bound $C(k)(L+1)^4$ awaits Lean verification.
 The recurrence follows G. Casale's class-oriented method of moments.}
 \end{document}

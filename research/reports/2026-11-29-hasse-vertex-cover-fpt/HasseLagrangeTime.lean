@@ -1,9 +1,9 @@
 import HasseLagrange
 
-/-! The cost of the Lagrange stage within a polynomial bound. The costs of the stage's parts
-are polynomials in their arguments; on `k` pairs of width `Wp ≥ 1`, with the output's width at
-most `Wp`, the stage costs at most `2^12 (k+1)^3 (Wp+1)^2` transitions. Each bound follows by
-expanding the costs: every monomial of the difference has a nonnegative coefficient. -/
+/-! For `k` pairs of width `Wp ≥ 1` and an output of width at most `Wp`, the proposed
+Lagrange bound is `2^12 (k+1)^2 (Wp+1) (Wp+k+1)` transitions. Keeping the record
+scans separate from the arithmetic saves a power when the width grows faster
+than the record count. The coarser product bound follows at the end. -/
 
 namespace HasseCounting.Stack.Lagrange
 
