@@ -17,15 +17,14 @@ noncomputable def limit (I : Input) := Layout.points (Exec.core I).length I.n
 noncomputable def roundCost (I : Input) (B : ℕ) :=
   Reader.readerCost (limit I) + cost (width I - 1) (limit I) B
 
-theorem round_runs (I : Input) (j B : ℕ) (p : Flow Reg)
+/-- The reader and sweep depend only on the kernel contract. This
+also lets an independent evaluator specify the very same records. -/
+theorem round_with (I : Input) (j B : ℕ) (p : Flow Reg) (num : ℕ → ℤ)
     (H : Kernel p (context I j) (width I) (Reader.retained I).length
-      (Reader.retained I) (numerator I j) B) :
+      (Reader.retained I) num B) :
     RunsLE (fromMask p) (masked (context I j) (width I) (limit I)
       (Reader.gridBit (Points.order I j) (Fintype.card (Vertex I))))
-      ((bank (context I j) (width I) (Reader.retained I).length List.nil
-        (Lagrange.lagRecords (width I) (Reader.sample I)
-          (fun i => (Reader.value I j i).num) (Reader.retained I).length).flatten)
-          [Reg.den ↦ enc (width I) 1]) (roundCost I B) := by
+      (output (context I j) (width I) (Reader.retained I) num) (roundCost I B) := by
   have hw : width I - 1 + 1 = width I := by
     have h : Points.interpWidth I.n ≤ width I := Reader.width_output _ _
     unfold Points.interpWidth at h
@@ -37,10 +36,21 @@ theorem round_runs (I : Input) (j B : ℕ) (p : Flow Reg)
     unfold limit
     simpa only [vertex_card] using h
   have r := fromMask_runs (p := p) (u := context I j) (w := width I - 1)
-    (G := limit I) (num := numerator I j) (B := B)
+    (G := limit I) (num := num) (B := B)
     (Reader.gridBit (Points.order I j) (Fintype.card (Vertex I)))
   rw [hw,eq] at r
   exact r H
+
+theorem round_runs (I : Input) (j B : ℕ) (p : Flow Reg)
+    (H : Kernel p (context I j) (width I) (Reader.retained I).length
+      (Reader.retained I) (numerator I j) B) :
+    RunsLE (fromMask p) (masked (context I j) (width I) (limit I)
+      (Reader.gridBit (Points.order I j) (Fintype.card (Vertex I))))
+      ((bank (context I j) (width I) (Reader.retained I).length List.nil
+        (Lagrange.lagRecords (width I) (Reader.sample I)
+          (fun i => (Reader.value I j i).num) (Reader.retained I).length).flatten)
+          [Reg.den ↦ enc (width I) 1]) (roundCost I B) :=
+  round_with I j B p (numerator I j) H
 
 theorem bound (w G B : ℕ) :
     Reader.readerCost G + cost w G B ≤ 128*(G+1)^2*(w+1) + G*B := by

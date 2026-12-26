@@ -166,6 +166,9 @@ import HasseDispatchTime
 import HasseStackReplay
 import HasseControllerReplay
 import HasseConvolutionReplay
+import HasseReplayCutoff
+import HasseInterpolationReplay
+import HasseInputClock
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -250,7 +253,7 @@ open Lean
     `HassePairedEntry, `HassePairedRun, `HasseFramedTime, `HassePairedController, `HassePairedTime,
     `HasseEmptyOrder, `HasseFullOrder, `HasseFullTime,
     `HasseCoreProbe, `HasseCoreDispatch, `HasseDispatchTime, `HasseStackReplay, `HasseControllerReplay,
-    `HasseConvolutionReplay]
+    `HasseConvolutionReplay, `HasseReplayCutoff, `HasseInterpolationReplay, `HasseInputClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2483,3 +2486,23 @@ open Lean
 #print axioms HasseCounting.ConvolutionReplay.total_eq
 #print axioms HasseCounting.ConvolutionReplay.bits
 #print axioms HasseCounting.ConvolutionReplay.bits_eq
+#print axioms HasseCounting.ConvolutionReplay.orderValue
+#print axioms HasseCounting.ConvolutionReplay.orderValue_eq
+#print axioms HasseCounting.Stack.Replay.halt_unique
+#print axioms HasseCounting.Stack.Replay.cutoff
+#print axioms HasseCounting.Stack.SampleSweep.directValue
+#print axioms HasseCounting.Stack.SampleSweep.directValue_eq
+#print axioms HasseCounting.Stack.SampleSweep.directKernel
+#print axioms HasseCounting.Stack.SampleSweep.directSweep
+#print axioms HasseCounting.Stack.SampleSweep.directInterpolation
+#print axioms HasseCounting.Stack.SampleSweep.retained_min
+#print axioms HasseCounting.Stack.SampleSweep.lag_charge
+#print axioms HasseCounting.Stack.SampleSweep.lag_budget_range
+#print axioms HasseCounting.Stack.SampleSweep.length_ratios
+#print axioms HasseCounting.Stack.SampleSweep.clock_scale
+#print axioms HasseCounting.Stack.SampleSweep.ReplayBound
+#print axioms HasseCounting.Stack.SampleSweep.replayBound_of_trace
+#print axioms HasseCounting.Stack.SampleSweep.pairedReplayBound
+#print axioms HasseCounting.Stack.SampleSweep.adaptiveReplayBound
+#print axioms HasseCounting.Stack.SampleSweep.round_with
+#print axioms HasseCounting.Stack.SampleSweep.factor

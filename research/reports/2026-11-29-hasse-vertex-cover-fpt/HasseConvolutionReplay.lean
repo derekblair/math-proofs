@@ -112,26 +112,36 @@ end Interpolation
 
 variable {V : Type} [Fintype V] [DecidableEq V] [PartialOrder V] [DecidableLT V]
 
-/-- Recompute one whole order contribution, including labelings. -/
-def term (c : List V) : ℚ :=
-  let B := integerMatrix (fun i : Slot c => i.val) (Exec.exponent (types c.length))
-  recover (matrix (Exec.accept c)) B (Fintype.card V) (Exec.tally c) *
-    ∏ j, ((Exec.tally c j).factorial : ℚ)
+/-- The unweighted result, ready to compare with the output word
+of one invocation of the production interpolation stage. -/
+def orderValue (c : List V) : ℚ :=
+  recover (matrix (Exec.accept c))
+    (integerMatrix (fun i : Slot c => i.val) (Exec.exponent (types c.length)))
+    (Fintype.card V) (Exec.tally c)
 
-theorem term_eq (c : List V) : term c = Exec.fixed c := by
+theorem orderValue_eq (c : List V) :
+    orderValue c = Exec.recover (matrix (Exec.accept c))
+      (integerMatrix (fun i : Slot c => i.val) (Exec.exponent (types c.length)))
+      (Fintype.card V) (fun j => (Exec.tally c j : ℤ)) := by
   let N := census (Exec.kind c)
   have tall : Exec.tally c = ⇑N := funext fun j => (census_apply _ _).symm
   have p : (fun j => (N j : ℤ)) = ⇑(signed N) := by funext j; simp [signed]
   have ex : Function.Injective (Exec.exponent (types c.length)) :=
     fun _ _ h => (Exec.number _).injective (Fin.ext h)
-  unfold term Exec.fixed
-  dsimp only
+  unfold orderValue
   rw [tall, ← census_mass (Exec.kind c), p, recover_eq, Exec.recover_eq]
   have h := interpolateIntegerPerturbedEvaluator _ (matrix (Exec.accept c))
     (fun i : Slot c => i.val) (Exec.exponent (types c.length))
     (fun _ _ h => Fin.ext h) ex (fun _ => 1) (by simp) (signed N)
   rw [signed_nat, signedG_at_nonneg _ _ _ (by simp [signed]), signed_nat] at h
   rw [h]
+
+/-- Recompute one whole order contribution, including labelings. -/
+def term (c : List V) : ℚ :=
+  orderValue c * ∏ j, ((Exec.tally c j).factorial : ℚ)
+
+theorem term_eq (c : List V) : term c = Exec.fixed c := by
+  exact congrArg (fun v => v * ∏ j, ((Exec.tally c j).factorial : ℚ)) (orderValue_eq c)
 
 def total (I : Input) : ℚ := ∑ c ∈ Exec.candidates I, term c
 

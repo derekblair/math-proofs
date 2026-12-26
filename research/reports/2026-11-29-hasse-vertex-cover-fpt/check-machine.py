@@ -29,6 +29,8 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "adaptiveCountingTime", "adaptiveCountingFPT", "adaptiveMachine_empty",
            "fullCore_coefficient", "fullCore_count", "ifFull_runs", "adaptiveBudget_full",
            "fullFactor_prim", "fullBudget_bits", "adaptiveMachine_full", "adaptiveReplay_full",
+           "directValue_eq", "directKernel", "directSweep", "directInterpolation",
+           "lag_budget_range", "pairedReplayBound", "adaptiveReplayBound",
            "pairedReplay", "adaptiveReplay_empty", "adaptiveReplay_bits", "adaptiveReplay_outputs"}
 COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.BooleanTime.mono",
                "HasseVertexCoverFPT.labels_eight_raw", "HasseVertexCoverFPT.labels_eight_input",
@@ -36,6 +38,9 @@ COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.Boolean
                "HasseCounting.Stack.Ctrl.ordFactor_primitive",
                "HasseCounting.Stack.Lagrange.lagrangeCost_mixed",
                "HasseCounting.Stack.Points.gridOfCost_labels",
+               "HasseCounting.ConvolutionReplay.coeff_exact", "HasseCounting.ConvolutionReplay.sample_point",
+               "HasseCounting.ConvolutionReplay.recover_eq", "HasseCounting.ConvolutionReplay.bits_eq",
+               "HasseCounting.Stack.Replay.halt_unique", "HasseCounting.Stack.Replay.cutoff",
                "HasseCounting.Stack.Replay.store_write", "HasseCounting.Stack.Replay.issue_eq",
                "HasseCounting.Stack.Replay.run_trace", "HasseCounting.Stack.Replay.follow",
                "HasseCounting.Stack.Replay.replay_iff", "HasseCounting.Stack.Replay.replay_outputs"}
