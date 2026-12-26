@@ -77,6 +77,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMIncProgram \
         URMIncRep \
         URMIncFollow \
+        URMIncMembership \
         URMLevelOrder \
         URMLevelRoute \
         URMLevelMix \
