@@ -62,11 +62,11 @@ theorem five_cases : FiveCases V := by
   have n : T.card = 21 := by unfold SixWindow at window; omega
   exact isolated_coverage h n (by omega) i q (by omega) pair
 
-theorem focused_coverage : FocusedCoverage V := five_cases.focused
-theorem root_coverage : RootCoverage V := focused_coverage.root
-theorem catalogue_covers : Covers V catalogue := root_coverage.covers
+theorem focused_coverage : FocusedCoverage V := (five_cases (V := V)).focused
+theorem root_coverage : RootCoverage V := (focused_coverage (V := V)).root
+theorem catalogue_covers : Covers V catalogue := (root_coverage (V := V)).covers
 theorem window_tests : WindowTests V := catalogue_windows catalogue_covers
-theorem no_six : NoSix V := window_tests.noSix
+theorem no_six : NoSix V := (window_tests (V := V)).noSix
 
 end ActiveCuts.RowMasks
 
@@ -74,10 +74,10 @@ open ActiveCuts.RowMasks
 variable [Fintype V]
 
 theorem ramsey_eight29 (S : Finset V) : RamseyOn S 29 8 :=
-  ActiveCuts.ramsey_of_floor no_six.floor29 (by decide) S
+  ActiveCuts.ramsey_of_floor (no_six (V := V)).floor29 (by decide) S
 
 theorem ramsey_nine36 (S : Finset V) : RamseyOn S 36 9 :=
-  ActiveCuts.nine_of_81 no_six.floor27 S
+  ActiveCuts.nine_of_81 (no_six (V := V)).floor27 S
 
 theorem bound_from_catalogue63 (G : SimpleGraph V) (hk : G.CliqueFree 4)
     (n : 63 ≤ Fintype.card V) (h : H13 V) :

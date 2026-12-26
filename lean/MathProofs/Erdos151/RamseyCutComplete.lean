@@ -37,6 +37,7 @@ theorem disjoint_hits (h : Thin G S (k+1)) (m : v ∈ S)
   obtain ⟨a,p⟩ := Nat.exists_testBit_of_ne_zero nz
   rw [Nat.testBit_and,Bool.and_eq_true] at p
   obtain ⟨z,l,size,ax,ay⟩ := common_bit_at p.1 p.2
+  unfold largest at l
   obtain ⟨T,sub,ind,card,c⟩ := r.all_sound (List.mem_filter.mp l).1
   have bound := missed h m sub ind (W := {x,y})
     (insert_subset i (singleton_subset_iff.mpr j)) (by
@@ -53,6 +54,7 @@ theorem respects_rows (h : Thin G S (k+1)) (m : v ∈ S)
     (r : Layout G (dual G S v) g f) {bits : V → ℕ} (enc : Encoded G S v g f bits)
     {ws : List V} (nd : ws.Nodup) (allW : ws.toFinset = neighborsIn G S v) :
     respects g k (ws.map bits) = true := by
+  unfold respects
   apply List.all_eq_true.mpr
   intro z l
   obtain ⟨T,sub,ind,card,c⟩ := r.all_sound l

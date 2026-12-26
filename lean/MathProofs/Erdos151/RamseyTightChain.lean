@@ -25,37 +25,37 @@ theorem layout2 (h : Thin G S 1) (n : S.card = 2) (m : mass G S = 2) :
     constructor <;> simp [empty]
   have d := dual_size (G := G) i
   rw [empty,card_empty] at d
-  exact extend h i r n (by omega : (neighborsIn G S v).card = 1)
-    (by rw [m,empty]; simp [mass] : mass G S = mass G (dual G S v) + 2*(1+0)) step2
+  exact extend (target := tight2) (d := 1) (t := 0) h i r n (by omega)
+    (by rw [m,empty]; simp [mass]) step2
 
 theorem layout5 (h : Thin G S 2) (n : S.card = 5) (m : mass G S = 10) :
     ∃ f, Layout G S tight5 f := by
   obtain ⟨v,i,d,q,c⟩ := h.chain_cut n (e := 5) m (q := 2) (c := 1) (by simp [ChainStep])
   obtain ⟨f,r⟩ := layout2 (h.away i) q c
-  exact extend h i r n d (t := 2) (by omega) step5
+  exact extend (target := tight5) h i r n d (t := 2) (by omega) step5
 
 theorem layout8 (h : Thin G S 3) (n : S.card = 8) (m : mass G S = 20) :
     ∃ f, Layout G S tight8 f := by
   obtain ⟨v,i,d,q,c⟩ := h.chain_cut n (e := 10) m (q := 5) (c := 5) (by simp [ChainStep])
   obtain ⟨f,r⟩ := layout5 (h.away i) q c
-  exact extend h i r n d (t := 3) (by omega) step8
+  exact extend (target := tight8) h i r n d (t := 3) (by omega) step8
 
 theorem layout11 (h : Thin G S 4) (n : S.card = 11) (m : mass G S = 30) :
     ∃ f, Layout G S tight11 f := by
   obtain ⟨v,i,d,q,c⟩ := h.chain_cut n (e := 15) m (q := 8) (c := 10) (by simp [ChainStep])
   obtain ⟨f,r⟩ := layout8 (h.away i) q c
-  exact extend h i r n d (t := 3) (by omega) step11
+  exact extend (target := tight11) h i r n d (t := 3) (by omega) step11
 
 theorem layout14 (h : Thin G S 5) (n : S.card = 14) (m : mass G S = 40) :
     ∃ f, Layout G S tight14 f := by
   obtain ⟨v,i,d,q,c⟩ := h.chain_cut n (e := 20) m (q := 11) (c := 15) (by simp [ChainStep])
   obtain ⟨f,r⟩ := layout11 (h.away i) q c
-  exact extend h i r n d (t := 3) (by omega) step14
+  exact extend (target := tight14) h i r n d (t := 3) (by omega) step14
 
 theorem layout15 (h : Thin G S 5) (n : S.card = 15) (m : mass G S = 50) :
     ∃ f, Layout G S tight15 f := by
   obtain ⟨v,i,d,q,c⟩ := h.cut15_at25 n m
   obtain ⟨f,r⟩ := layout11 (h.away i) q c
-  exact extend h i r n d (t := 7) (by omega) step15
+  exact extend (target := tight15) h i r n d (t := 7) (by omega) step15
 
 end Erdos151.ActiveCuts.RowMasks.CutSearch

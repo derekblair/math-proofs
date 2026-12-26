@@ -58,6 +58,7 @@ theorem chooseRows_complete (p : V → Pick) (num : W.card = d)
     obtain ⟨a,i,least⟩ := exists_min_image W (fun w => (p w).size) (card_pos.mp (by omega))
     let F := W.filter fun w => (p w).size = (p a).size
     obtain ⟨x,j,tie⟩ := exists_min_image F (fun w => (p w).bits) ⟨a,mem_filter.mpr ⟨i,rfl⟩⟩
+    change x ∈ W.filter (fun w => (p w).size = (p a).size) at j
     obtain ⟨m,e⟩ := mem_filter.mp j
     have low (w) (u : w ∈ W) : (p x).size ≤ (p w).size := e.le.trans (least w u)
     have left : (W.erase x).card = d := by rw [card_erase_of_mem m,num,Nat.add_sub_cancel]
@@ -65,7 +66,9 @@ theorem chooseRows_complete (p : V → Pick) (num : W.card = d)
       obtain ⟨ne,r⟩ := mem_erase.mp u
       apply List.mem_filter.mpr
       refine ⟨mem w r,?_⟩
-      simp [follows,apart x m w r ne.symm]
+      unfold follows
+      rw [Bool.and_eq_true,decide_eq_true_eq]
+      refine ⟨by simp [apart x m w r ne.symm],?_⟩
       rcases (low w r).eq_or_lt with eq | lt
       · exact .inr ⟨eq,tie w (mem_filter.mpr ⟨r,eq.symm.trans e⟩)⟩
       exact .inl lt

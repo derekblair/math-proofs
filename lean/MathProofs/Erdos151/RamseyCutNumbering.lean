@@ -75,8 +75,11 @@ theorem injective (r : Layout G (dual G S v) g f) (nd : ws.Nodup)
   · exact ((inQ _ i).2 (eq.symm ▸ near _ j)).elim
   · exact ((near _ i).ne eq.symm).elim
   · exact ((inQ _ j).2 (eq ▸ near _ i)).elim
-  · rw [← List.getElem_eq_getD (h := i),← List.getElem_eq_getD (h := j)] at eq
-    exact congrArg spoke (congrArg Fin.val (List.nodup_iff_injective_getElem.mp nd eq))
+  · rename_i x y
+    rw [← List.getElem_eq_getD (h := i),← List.getElem_eq_getD (h := j)] at eq
+    have same : (⟨x,i⟩ : Fin ws.length) = ⟨y,j⟩ :=
+      List.nodup_iff_injective_getElem.mp nd eq
+    exact congrArg spoke (congrArg Fin.val same)
 
 theorem link_correct (h : Thin G S k) (m : v ∈ S) (r : Layout G (dual G S v) g f)
     (allW : ws.toFinset = neighborsIn G S v) {p : V → ℕ} (enc : Encoded G S v g f p)
@@ -107,6 +110,7 @@ theorem realize (h : Thin G S k) (m : v ∈ S) (r : Layout G (dual G S v) g f)
     ∃ F, Layout G S target F := by
   let pos := fun i => order.getD i root
   let F := fun i => value v f ws (pos i)
+  unfold matchesOrder at test
   have each (i) (a : i < target.length) :=
     Bool.and_eq_true_iff.mp (List.all_eq_true.mp test i (List.mem_range.mpr a))
   have cells (i) (a : i < target.length) (j) (b : j < target.length) :
@@ -138,6 +142,7 @@ theorem extend (h : Thin G S (k+1)) (m : v ∈ S) (r : Layout G (dual G S v) g f
     {cert : List (List ℕ × List Slot)} (ok : certifies g k d t target cert = true) :
     ∃ F, Layout G S target F := by
   obtain ⟨ws,p,nd,allW,enc,found⟩ := complete h m r num budget
+  unfold certifies at ok
   obtain ⟨c,_,pass⟩ := List.any_eq_true.mp (List.all_eq_true.mp ok _ found)
   have test : matchesOrder g (ws.map p) target c.2 = true := (Bool.and_eq_true_iff.mp pass).2
   exact realize h m r n nd allW enc test

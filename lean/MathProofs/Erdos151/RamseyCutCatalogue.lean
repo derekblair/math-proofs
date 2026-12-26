@@ -25,6 +25,7 @@ theorem coversCuts_sound {V : Type*} {G : SimpleGraph V} {S : Finset V} {v : V}
     (budget : mass G S = mass G (dual G S v) + 2*(d+t)) :
     ∃ a ∈ graphs, ∃ F, Layout G S a F := by
   obtain ⟨ws,p,nd,allW,enc,found⟩ := complete h m r num budget
+  unfold coversCuts at ok
   obtain ⟨c,_,pass⟩ := List.any_eq_true.mp (List.all_eq_true.mp ok _ found)
   simp only [Bool.and_eq_true,decide_eq_true_eq] at pass
   exact ⟨c.2.1,pass.1.1.2,realize h m r (size.trans pass.1.2.symm) nd allW enc pass.2⟩
