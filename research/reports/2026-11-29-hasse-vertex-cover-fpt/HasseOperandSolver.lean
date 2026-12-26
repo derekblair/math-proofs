@@ -1,6 +1,6 @@
 import HasseOperandTime
 
-/-! Interface to the two missing arithmetic programs. Both are single
+/-! Interface to two local arithmetic programs. Both are single
 finite flows, independent of the input, dimension, slot and level. -/
 namespace HasseCounting.Stack.SampleSweep
 open HasseVertexCoverFPT CoMoMRecursiveEvaluator CoMoMActualStep
