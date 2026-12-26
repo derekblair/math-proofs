@@ -86,3 +86,4 @@ import MathProofs.HasseJump.CliqueIndex
 import MathProofs.HasseJump.ThinBounds
 import MathProofs.HasseJump.RankMagnitude
 import MathProofs.HasseJump.ExtremaBounds
+import MathProofs.HasseJump.SlotWitness

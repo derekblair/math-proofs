@@ -1516,6 +1516,152 @@ example {V K : Type} [DecidableEq V] [Fintype V] [Nonempty V]
 
 end ExtremaAudit
 
+section DagAudit
+open HasseJump.Clique
+open scoped Classical
+
+/-! ### Tranche 31. General directed presentations and slot indices (unverified) -/
+
+#check Dag.outside
+#check Dag.assemble_linear
+#check Dag.fromTerm_correct
+#check Dag.fromTerm_size
+#check Dag.answers
+#check Slots.product_value
+#check Slots.conditioned
+#check Slots.query_eq
+#check Slots.indices
+#check Slots.dag_witness
+
+example (P : Poset) {K : Type} [DecidableEq K] (t : Term (Fin P.code.N) K)
+    (valid : t.Valid) (full : ∀ x, x ∈ t.verts)
+    (reach : ∀ x y, P.code.rel x y ↔ Relation.TransGen (t.edge true) x y) :
+    Extrema.jumps (Dag.fromTerm (List.finRange P.code.N) t) = jumpNumber P :=
+  Dag.coded (P := P) valid full reach
+
+example {V K : Type} [DecidableEq V] [Fintype V] [DecidableEq K]
+    (lt : V → V → Prop) [DecidableRel lt] [IsStrictOrder V lt]
+    (t : Term V K) (h : t.Presents true (Covers lt)) (xs : List V)
+    (nd : xs.Nodup) (all : ∀ x, x ∈ xs) :
+    Slots.listAt xs lt t 0 ∈ minJumpExts (R := lt) univ :=
+  (Slots.listAt_correct nd all h (Slots.nonempty_top h)).1
+
+example {V K : Type} [DecidableEq V] [Fintype V] [DecidableEq K]
+    (t : Term V K) (C : V → V → Bool) (h : t.Presents true (fun x y => C x y = true))
+    (f : V → ℕ) (inc : ∀ x y, C x y = true → f x < f y) (j : ℕ) (p : Slots.Request V) :
+    Slots.query t j p = (PrefixRank.fiber Slots.bit (Slots.atSize C j) p).card :=
+  Slots.query_eq h f inc j p
+
+#eval show IO Unit from do
+  let t : Term (Fin 3) Bool := .link false true
+    (.fork (.paint true false (.link false true (.fork (.leaf 0 false) (.leaf 1 true))))
+      (.leaf 2 true))
+  let xs := List.finRange 3
+  let u := Dag.fromTerm xs t
+  unless t.edgeBit true 0 2 && u.edgeBit true 0 1 && u.edgeBit true 1 2 &&
+      !u.edgeBit true 0 2 && !Dag.path xs t 0 0 do
+    throw (IO.userError "transitive triangle")
+  let c := u.edgeBit true
+  let b := [false,true,true,true,true,false]
+  let s := Slots.recover c xs b
+  unless s 0 1 && s 1 2 && !s 0 2 do throw (IO.userError "slot decoding")
+  let grid : Slots.Samples := fun a b i =>
+    Slots.monomial 0 1 1 a b i + Slots.monomial 1 1 0 a b i
+  unless Slots.extract 2 1 1 1 grid == 1 && Slots.extract 2 1 1 0 grid == 0 do
+    throw (IO.userError "slot coefficient extraction")
+
+#print axioms Clique.Term.paint_scan
+#print axioms Extrema.histogram_ranked
+#print axioms Dag.fromTerm_correct
+#print axioms Dag.fromTerm_size
+#print axioms Dag.answers
+#print axioms Dag.coded
+#print axioms Dag.rows
+#print axioms Dag.mem_used
+#print axioms Dag.used_length
+#print axioms Dag.pass_nodes
+#print axioms Dag.route_nodes
+#print axioms Dag.route_cuts
+#print axioms Dag.lookup_eq
+#print axioms Dag.pass_spec
+#print axioms Dag.route_spec
+#print axioms Dag.route_color
+#print axioms Dag.assemble_spec
+#print axioms Dag.assemble_cuts
+#print axioms Dag.assemble_linear
+#print axioms Dag.assemble_nodes
+#print axioms Dag.reduce_correct
+#print axioms Dag.split_fork
+#print axioms Dag.rectangles_ne
+#print axioms Dag.rectangles_length
+#print axioms Dag.Split.cross
+#print axioms Dag.Split.join
+#print axioms Dag.profile_eq
+#print axioms Dag.outside
+#print axioms Dag.path_iff
+#print axioms Dag.strict
+#print axioms Dag.label_card
+#print axioms Dag.stable
+#print axioms Dag.Pending.assign_spec
+#print axioms Dag.Compiled.paint_pending
+#print axioms Slots.card_leafCopies
+#print axioms Slots.card_leafCopies_le
+#print axioms Slots.multiplicity_copyOwner
+#print axioms Slots.free_iff_bit
+#print axioms Slots.copies_product
+#print axioms Slots.expansion_sample
+#print axioms Slots.point_injective
+#print axioms Slots.copies_injective
+#print axioms Slots.extract_one
+#print axioms Slots.extract_sum
+#print axioms Slots.mem_marks
+#print axioms Slots.vacant_iff
+#print axioms Slots.conditioned
+#print axioms Slots.Grid.power
+#print axioms Slots.Grid.factor
+#print axioms Slots.Grid.distribute
+#print axioms Slots.questions_length
+#print axioms Slots.questions_mem
+#print axioms Slots.bit_out
+#print axioms Slots.bit_in
+#print axioms Slots.decode_eq
+#print axioms Slots.eq_of_bits
+#print axioms Slots.questions_separate
+#print axioms Slots.recover_eq
+#print axioms Slots.count_eq
+#print axioms Slots.inverse
+#print axioms Slots.extend_label
+#print axioms Slots.feasible_attach
+#print axioms Slots.old_attach
+#print axioms Slots.chosen_attach
+#print axioms Slots.reassemble
+#print axioms Slots.representation
+#print axioms Slots.card_attach
+#print axioms Slots.product_value
+#print axioms Slots.star_nodes
+#print axioms Slots.add_verts
+#print axioms Slots.star_center
+#print axioms Slots.star_leaf
+#print axioms Slots.star_valid
+#print axioms Slots.star_color
+#print axioms Slots.star_edges
+#print axioms Slots.degree_le
+#print axioms Slots.evaluate_eq
+#print axioms Slots.probe_value
+#print axioms Slots.query_eq
+#print axioms Slots.decorate_nodes
+#print axioms Slots.Decorated.fork_spec
+#print axioms Slots.Decorated.paint_spec
+#print axioms Slots.Decorated.link_spec
+#print axioms Slots.decorate_spec
+#print axioms Slots.decorate_correct
+#print axioms Slots.indices
+#print axioms Slots.nonempty_top
+#print axioms Slots.listAt_correct
+#print axioms Slots.dag_witness
+
+end DagAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -1665,5 +1811,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 197 || decls == 0 then throwError "Expected 197 project modules, found {mods}"
+  if mods != 214 || decls == 0 then throwError "Expected 214 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
