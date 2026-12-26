@@ -51,6 +51,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCutOptimum \
         URMCutSource \
         URMIncTests \
+        URMIncLocal \
+        URMIncContract \
+        URMIncTrace \
         URMLevelOrder \
         URMLevelRoute \
         URMLevelMix \
