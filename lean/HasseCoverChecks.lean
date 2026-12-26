@@ -852,9 +852,23 @@ def solvedCell : Bool :=
   let cost := SystemTables.measureCost 1 1 + SystemTables.populateCost 2 (pairedCost 9 1 1 1 2 2)
   let target := SystemTables.prepared s 2 9 (tableOf [[1,-2],[0,4]]) (tableOf [[1,384],[0,192]])
   check build cost s target &&
-    check (.seq build (.seq SystemTables.finish finishCell))
+    check SystemTables.pairedCell
       (cost + SystemTables.finishCost 2 9 1 + finishCellCost 9) s
       (Function.update s .total (enc 10 24))
+
+/-- Start with the unshifted scalar 4 and initial bank [6,1]. Preserve
+the caller's active word, scalar and bank suffixes across the whole loop. -/
+def finishedFrame (steps : ℕ) (answer : ℤ) : Bool :=
+  let base := initial [(.pw,unary 12),(.core,unary 1),(.z,enc 12 2),(.work 4,ulist [2]),
+    (.work 0,cellWords 12 [1]),(.work 10,unary 1),(.work 11,unary 1),
+    (.work 19,ulist [3]),(.work 20,cellWords 12 [(steps : ℤ)+1,-5]),
+    (.work 24,cellWords 12 [-13]),(.work 25,cellWords 12 [7,-1])]
+  let s := Function.update (Function.update base (.work 24) (cellWords 12 [4,-13]))
+    (.work 25) (cellWords 12 [6,1,7,-1])
+  let build := SystemTables.measureCost 1 1 + SystemTables.populateCost 2 (pairedCost 11 1 1 1 2 2)
+  let cost := max (build + SystemTables.finishCost 2 11 steps) (Dot.cost 11 1 1 1 2)
+  check SystemTables.pairedFinish (operandCap 1 1 11 steps cost) s
+    (Function.update base .total (enc 12 answer))
 
 /-- No inactive digits and no population rows. -/
 def scalarCell : Bool :=
@@ -1004,6 +1018,8 @@ def censusWords (m : ℕ) : List (List ℕ) :=
     throw <| IO.userError "paired CE and PC entries, replacement and restoration"
   unless Positive.scalarCell && Positive.solvedCell do
     throw <| IO.userError "paired traversal or successor quotient"
-  IO.println "Passed paired entries, both generated tables and a complete successor cell."
+  unless Positive.finishedFrame 0 24 && Positive.finishedFrame 2 320 do
+    throw <| IO.userError "positive frame, quotient or restoration of older banks"
+  IO.println "Passed paired entries, both tables, a successor cell and zero- and two-step frames."
 
 end HasseCoverChecks

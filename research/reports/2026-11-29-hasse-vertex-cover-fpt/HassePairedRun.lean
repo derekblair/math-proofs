@@ -14,6 +14,14 @@ namespace SystemTables
 def pairedFlow : Flow Reg :=
   emitPair (withIndices readBoth ordinaryWord) (withIndices readRight scaledWord)
 
+/-- Complete both determinants and the exact division for a single cell. -/
+def pairedCell : Flow Reg :=
+  .seq (.seq (produce pairedFlow) finish) finishCell
+
+/-- Start with the level-zero bank and return the answer to the suspended caller. -/
+def pairedFinish : Flow Reg :=
+  finishLevels prepareLevels pairedCell (closeLevel (.seq Dot.program (copyActive .b)))
+
 theorem RecordsAtCell.mono {M r w l a b : ℕ} {D : Fin M → Alphabet (r+1) → ℚ}
     {m : Fin M → ℕ} {P : Alphabet (r+1) → ℤ} {s : Store Reg}
     {d : Fin M → Alphabet r → ℤ} {zeta : Fin M → ℤ} {flow : Flow Reg}
@@ -66,6 +74,30 @@ degree of one record. A positive frame visits at most n levels. -/
 theorem pairedLevels_degree :
     pairedRecords.tables.cells.operands.levels.budget.degree = 7 :=
   operandBudget_degree pairedRecords.tables.cells.operands.budget rfl
+
+theorem pairedLevels_prim :
+    Nat.Primrec pairedRecords.tables.cells.operands.levels.budget.factor :=
+  pairedRecords.tables.cells.operands.levels.budget.prim
+
+/-- A complete positive frame, including the zero-iteration case. The final
+store restores both older banks and keeps the active word for the caller. -/
+theorem pairedFinish_runs (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
+    (j : ℕ) (hj : j < Loop.rounds I) (hv : Loop.valid I j = true)
+    (ho : Points.order I j ≠ List.nil) (t : ℕ) (ht : t ∈ Reader.retained I)
+    (rest : List ℕ) (out : List Bool) {r D m P s}
+    (reach : BankReach (BankSeed I j t rest out) (width I - 1) (r+1) D m P s)
+    (pos : 0 < P (active (Alphabet r))) :
+    let w := width I - 1
+    RunsLE SystemTables.pairedFinish
+      (filled (scalarStore s m D P w) m (inactiveD D) (subTarget P) w
+        ((HasseFixedCoreCount.bound (Points.order I j)+1)^r))
+      (answerWord (down s w P) w (Exec.point (r+1) D m P).num)
+      (pairedRecords.tables.cells.operands.levels.budget.factor k * ((encodeInput I).length+1)^7) := by
+  intro w
+  have plan := pairedRecords.tables.cells.operands.levels.plan I j hj hv ho t ht rest out r D m P s reach pos
+  have bound := pairedRecords.tables.cells.operands.levels.budget.bound I k hk
+  rw [pairedLevels_degree] at bound
+  exact plan.trace.mono bound
 
 /-- The other branches and sample preparation already allow degree nine. -/
 theorem pairedPrograms_degree :

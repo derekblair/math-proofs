@@ -1810,6 +1810,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.activeDivide_runs
 #print axioms HasseCounting.Stack.SampleSweep.levelBits_zero
 #print axioms HasseCounting.Stack.SampleSweep.LevelPlan.run
+#print axioms HasseCounting.Stack.SampleSweep.LevelPlan.trace
 #print axioms HasseCounting.Stack.SampleSweep.positiveOfLevels
 #print axioms HasseCounting.Stack.SampleSweep.releaseLevel_runs
 #print axioms HasseCounting.Stack.SampleSweep.closeLevel_runs
@@ -2295,12 +2296,16 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.countingFPT
 
 #print axioms HasseCounting.Stack.SampleSweep.SystemTables.pairedFlow
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.pairedCell
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.pairedFinish
 #print axioms HasseCounting.Stack.SampleSweep.SystemTables.RecordsAtCell.mono
 #print axioms HasseCounting.Stack.SampleSweep.pairedFlow_eq
 #print axioms HasseCounting.Stack.SampleSweep.pairedRecords_degree
 #print axioms HasseCounting.Stack.SampleSweep.pairedRecords_prim
 #print axioms HasseCounting.Stack.SampleSweep.pairedFlow_runs
 #print axioms HasseCounting.Stack.SampleSweep.pairedLevels_degree
+#print axioms HasseCounting.Stack.SampleSweep.pairedLevels_prim
+#print axioms HasseCounting.Stack.SampleSweep.pairedFinish_runs
 #print axioms HasseCounting.Stack.SampleSweep.pairedPrograms_degree
 #print axioms HasseCounting.Stack.SampleSweep.pairedEvaluation_degree
 #print axioms HasseCounting.Stack.SampleSweep.countingTime

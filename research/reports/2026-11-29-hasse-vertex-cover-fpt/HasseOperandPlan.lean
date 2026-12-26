@@ -114,6 +114,6 @@ theorem operandPlan (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤
     have run := closeLevel_runs h l hp zeta hz hw layout left done
       (.seq dot (copyActive b)) (cost + (7*w+13)) (last.seq (load.le le_rfl))
     rw [eq] at run
-    exact thenLoop_of_run run
+    exact run
 
 end HasseCounting.Stack.SampleSweep

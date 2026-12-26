@@ -78,11 +78,4 @@ theorem closeLevel_runs (h : Ready R B n (r+1) D m p) (l : ℕ)
     (Exec.point (r+1) D m p).num layout.descend.sweep layout.call.width layout.call.temp h36 h37
   exact run.seq (div.seq back)
 
-theorem thenLoop_of_run {next : Bool → Flow Reg} {flow : Flow Reg} {t : Store Reg}
-    (h : RunsLE flow s t n) : ThenLoop next flow s t n := by
-  refine ⟨t,n,0,le_rfl,h,?_⟩
-  intro v b rest
-  rw [Nat.zero_add]
-  exact rest
-
 end HasseCounting.Stack.SampleSweep

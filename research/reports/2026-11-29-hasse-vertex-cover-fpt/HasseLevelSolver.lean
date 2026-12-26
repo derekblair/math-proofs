@@ -45,15 +45,15 @@ structure LevelPlan (prepare kernel close : Flow Reg) (w : ℕ)
     (∀ i t, i+t+1 = steps → ∀ j < (M+1)^r, deg (roundOffset M r j) ≤ M → ∀ k : Fin M,
       let u := visitCell (atLevel v (w+1) f i t) (w+1) (f (i+1)) j k
       RunsLE kernel u (u[total ↦ enc (w+1) (f (i+1) (roundOffset M r j) k)]) c) ∧
-    ThenLoop (bankHandlers (finishLevels prepare kernel close)) close
+    RunsLE close
       (atLevel v (w+1) f steps 0)
       (answerWord (down s w P) w
         (Exec.base D m steps (Exec.read (Exec.run D m (subTarget P)
           (Exec.point r (inactiveD D)) steps)) ⟨0,by simp [deg]⟩).num) post
 
-theorem LevelPlan.run {prepare kernel close : Flow Reg} {s : Store Reg} {n : ℕ}
+theorem LevelPlan.trace {prepare kernel close : Flow Reg} {s : Store Reg} {n : ℕ}
     (plan : LevelPlan prepare kernel close w D m P s n) :
-    ThenLoop (bankHandlers (finishLevels prepare kernel close)) (finishLevels prepare kernel close)
+    RunsLE (finishLevels prepare kernel close)
       (filled (scalarStore s m D P w) m (inactiveD D) (subTarget P) w ((M+1)^r))
       (answerWord (down s w P) w (Exec.point (r+1) D m P).num) n := by
   obtain ⟨v,steps,pre,c,post,hp,budget,h,e,empty,start,solve,last⟩ := plan.stages
@@ -66,7 +66,22 @@ theorem LevelPlan.run {prepare kernel close : Flow Reg} {s : Store Reg} {n : ℕ
   rw [init] at loop
   have pos : 0 ≤ P (active (Alphabet r)) := by omega
   rw [Exec.point,if_pos pos,hp,Int.toNat_natCast]
-  exact (ThenLoop.prepend start (ThenLoop.prepend loop last)).weaken budget
+  exact (start.seq (loop.seq last)).mono budget
+
+theorem thenLoop_of_run {next : Bool → Flow Reg} {flow : Flow Reg}
+    {s t : Store Reg} {n : ℕ}
+    (h : RunsLE flow s t n) : ThenLoop next flow s t n := by
+  refine ⟨t,n,0,le_rfl,h,?_⟩
+  intro v b rest
+  rw [Nat.zero_add]
+  exact rest
+
+theorem LevelPlan.run {prepare kernel close : Flow Reg} {s : Store Reg} {n : ℕ}
+    (plan : LevelPlan prepare kernel close w D m P s n) :
+    ThenLoop (bankHandlers (finishLevels prepare kernel close)) (finishLevels prepare kernel close)
+      (filled (scalarStore s m D P w) m (inactiveD D) (subTarget P) w ((M+1)^r))
+      (answerWord (down s w P) w (Exec.point (r+1) D m P).num) n :=
+  thenLoop_of_run plan.trace
 
 noncomputable def positiveOfLevels (prepare kernel close : Flow Reg) (time : Input → ℕ) (multiplier : ℕ → ℕ)
     (degree : ℕ) (prim : Nat.Primrec multiplier)

@@ -16,7 +16,7 @@ TREES = (REPORT, REPORT.parent / "hasse-vertex-integrity-gkz")
 LEAN = REPORT.parents[2] / "lean"
 AUDIT = LEAN / "HasseCoverAudit.lean"
 CHECKS = LEAN / "HasseCoverChecks.lean"
-TARGETS = {"pairedFlow_runs", "countingFPT", "countingTime", "finiteCountingFPT"}
+TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "countingFPT", "countingTime", "finiteCountingFPT"}
 FORBIDDEN = re.compile(r"\b(sorry|admit|native_decide|axiom|unsafe|sorryAx|implemented_by)\b")
 
 

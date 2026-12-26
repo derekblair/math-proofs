@@ -311,6 +311,33 @@ def check_system(h, M, r, t, v):
     return len(cells)
 
 
+def positive_frames():
+    """Compare every level and final quotient with direct series multiplication."""
+    reference, det = model["reference"], model["det"]
+    count = 0
+    for m, t, p in product(range(1, 5), range(1, 5), range(5)):
+        A = [[1, -t], [0, m*t]]
+        base = det(A)
+        bank = [reference([[t]], (u,), (m+1,)) if u >= 0 else 0 for u in (p, p-1)]
+        for v in range(1, 5):
+            dot = m*t*bank[0]
+            answer, rem = divmod(dot, v)
+            assert rem == 0 and answer == reference([[t, t]], (p, v), (m,))
+            if (m, t, p) == (2, 2, 1) and v <= 3:
+                assert bank == [[6, 1], [48, 6], [240, 24]][v-1]
+                assert answer == [24, 96, 320][v-1]
+            rhs = [dot + v*t*bank[0], dot*p]
+            for j in range(2):
+                table = [row.copy() for row in A]
+                for i in range(2):
+                    table[i][j] = rhs[i]
+                bank[j], rem = divmod(det(table), v*base)
+                expected = reference([[t, t]], (p-j, v), (m+1,)) if p >= j else 0
+                assert rem == 0 and bank[j] == expected
+            count += 1
+    return count
+
+
 def cost_bounds():
     count = 0
     for T, w in product(range(40), range(50)):
@@ -366,3 +393,4 @@ if __name__ == "__main__":
     strings, pairs, replaced, negative = paired_arithmetic()
     print(strings, "bit comparisons,", pairs, "paired entries,", replaced, "replacements,",
           negative, "negative population differences")
+    print(positive_frames(), "positive frame quotients and successor banks")
