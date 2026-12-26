@@ -10,6 +10,121 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from f6247de597ce (math-formalize18-197)
+
+**PARTIAL. Lean UNVERIFIED, including pending tranches 11–17.
+TeX updated. PDF pending coordinator build.** The clean xanthe
+worktree started at `f6247de597ce085ac4ec52b747ee157eb6b5067e`.
+The PR branch had advanced by the coordinator's PDF-only commit
+`ea3aa6f4d02575f6ef0741ef19657485fe544ec3`. This work fast-forwarded
+to it before editing. Its title supplies no Lean verification log.
+No install, Lean invocation, build or PDF render ran on xanthe.
+All checkpoints went to `research/general-urm-treewidth-ethtight`
+on draft PR #197.
+
+### What the new drafts say
+
+* [Graph.join_incidence](research/reports/2026-11-29-general-urm-treewidth/URMIncJoin.lean)
+  and [Graph.edge_incidence](research/reports/2026-11-29-general-urm-treewidth/URMIncEdge.lean)
+  give the original retained edge predicate and both bijections
+  to the emitted canonical row. The lift copies every exposed bit
+  into the old forest, retaining the contracted occurrences. At
+  a join this applies to both children. A fresh active edge keeps
+  the actual scan bit. The comparison uses blocked threshold
+  colorings, rigidity of reduced forests and transport of incidence
+  and scores through packing, resizing and canonicalization.
+  It assumes valid local instructions, safe child sources and
+  maps, slot injection, discrete readiness on the left or sole
+  child, score alignment, active endpoints in the edge case and
+  acceptance. It does not construct maps for every node of a
+  schedule. Independent greedy ties can change terminal adjacency.
+* [Radix.histogram](research/reports/2026-11-29-general-urm-treewidth/URMRadixSolve.lean)
+  specializes the evaluator to a residue of $(m+1)^2$ bits with
+  $m$ introduced edges, keeping the maximum signed weight even
+  at zero residue. The root digit formula uses the draft labelled
+  histogram result. [Radix.indices](research/reports/2026-11-29-general-urm-treewidth/URMRadixIndex.lean)
+  gives the conditioned bijection and both inverse laws for a
+  supplied valid nice decomposition, graph-edge requirements, a
+  feasible initial result and a covering list. [Radix.temporary](research/reports/2026-11-29-general-urm-treewidth/URMRadixStorage.lean)
+  covers exact scores and residues in emissions and suffix tables.
+* [Radix.batch](research/reports/2026-11-29-general-urm-treewidth/URMRadixWork.lean)
+  combines visits, cut and key enumeration, collection, value calls
+  and lookup into $qD2^{2J+H+T+4}$ local units with the exponents
+  in the paper. [Circuit.scheduled_gates](research/reports/2026-11-29-general-urm-treewidth/URMRadixGates.lean)
+  charges at most $D2^{2J+H}(33k^2+7k)$ binary gates per call for
+  residue arithmetic before lookup, $k=(m+1)^2$. The two
+  comparison flags are inputs. Wires, constants and fan-out are
+  free. End-to-end bit time on a supplied decomposition is **written
+  only**. No machine refinement, pricing of all predicate and score
+  operations, or memory simulation in Lean is claimed.
+
+| Pushed checkpoints | Change |
+|---|---|
+| `3f1d5a68a`, `4c1898312`, `941e8499b` | Stable observed sets, trace replay and rigidity |
+| `f73ca216f`, `90e127370`, `ac19d413b` | Packing and canonical maps, fixed lifts, graph-level join and edge comparison |
+| `3acaedf3e` | Named-path and incidence replay |
+| `355779556`, `ee358ba3d`, `17ca6b930` | Ring maps, fields, conditioned indices and residue replay |
+| `80d9309ee`, `312cafa88`, `e0cbd046e` | Combined work bound, source review and temporary storage |
+| `fe9e33ad9`, `bfb9e0b09` | Paper and dossier for the two comparisons |
+| `c8cc745ad`, `a408230a9`, `b67a10cd3` | Counted gates, arithmetic budget, finite checks and exposition |
+| `36109f482` | Recursive carry and explicit support rewrites |
+
+### Xanthe evidence
+
+* `bash -n check.sh` and `git diff --check f6247de597ce` passed.
+  The driver names each of 189 local Lean files once after its
+  local imports. The 24 new modules have 112 theorem declarations
+  with corresponding `#print axioms` lines in order. One additional
+  theorem and query in `URMCutRename` bring the total to 980 queries.
+  The dossier has zero whole-word occurrences of `sorry`, `sorryAx`,
+  `admit`, `native_decide` or `axiom` in Lean source. These checks
+  establish neither elaboration nor the actual axiom sets.
+* All 18 Python audits passed with Python 3.14.4 and `-B`.
+  The 15 predecessor programs include the 33,174 labelled positions,
+  660 histogram checks and 2,866 index round trips described below.
+* [urm-incidence-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-incidence-audit.py)
+  checked 163 inputs, 2,394 nodes and 158,597 local matching and
+  rank assignments. Of these, 1,936 failed before the scan and
+  1,245 failed at the scan. All **155,416 accepted readbacks**
+  matched, including 1,518 at joins. There were 270,620 bridge
+  and spanning tests, 251,439 mapped occurrences, 4,107 rows
+  with private vertices (841 with at least two), 7,229 restored
+  occurrences, 29 opened segments, 113 extra parallel occurrences
+  and 67 changes of surviving names. It shares the schedule, rank
+  assignments, safety check and numbered transitions. The comparison
+  prunes the full original forest and walks paths independently,
+  uses the least original tied minimum and carries the recovered
+  maps forward to the next numbered scan.
+* [urm-radix-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-radix-audit.py)
+  used 163 inputs with signed magnitudes up to $2^{111}$. The
+  masked arithmetic matched 9,612 signed node tables with 200,747
+  rows, including 18 zero residues. Of 10,390 solves 1,681 were
+  infeasible. Literal families agreed on 493 feasible initial
+  histograms and 2,294 index round trips including queries with
+  426 lower optima. Across the solves there were 3,362,801
+  emissions, 200,305 reductions of negative or oversized values,
+  28,376 ties and 4,378 zero tie results. The signed and modular
+  passes share Python branch and slot routines.
+* [urm-gate-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-gate-audit.py)
+  counted individual gates on all 21,845 ordered pairs of equal
+  widths zero through seven and 392 wider pairs through 256 bits.
+  All 44,474 carry checks, 22,237 low products and 66,711 masked
+  competitions agreed with integer arithmetic and the stated costs.
+* Local report links, TeX braces, math delimiters and environment
+  nesting passed static checks. The unchanged inherited PDF has
+  SHA-256 `a31cc94f873c9cdd839c86498f89487b8e381267ff891b21c910939dbb1bdce7`.
+
+### Bakkie handoff
+
+At the pushed revision on bakkie, run a fresh build from the dossier
+with `bash check.sh /path/to/math-proofs/lean` and retain the full log.
+Check the pending tranches and repairs, including `URMRescale`,
+`URMTransition`, `URMForget`, `URMCutEdge` and the `URMLevel` chain.
+Include `URMCutRename`, all `URMInc` modules and all `URMRadix` modules.
+Check `--trust=0`, kernel replay and every reported axiom set against
+`propext`, `Classical.choice` and `Quot.sound` only. Rebuild and inspect
+the PDF on the coordinator side. No successful Lean build is claimed.
+
 ## Successor from 476e7b30d24e (math-formalize17-197)
 
 **PARTIAL. Lean UNVERIFIED.** This applies to all new proofs and
@@ -1051,14 +1166,15 @@ conditioned indexing proofs. All of these still need elaboration,
 axiom inspection and kernel checks. The earlier subset oracle
 remains exponential.
 
-The incidence correspondence for recompression of the **same
-lifted forest** remains open, including tied occurrence renamings.
-Independent greedy choices can change even the terminal incidences.
-The numbered solver argument uses terminal tests and the live set
-from the actual scan, avoiding an incidence hypothesis.
+The fixed-lift incidence draft covers a join and active edge
+instruction with supplied child maps. A global induction constructing
+these maps remains outside the claim. Independent greedy choices can
+change even the terminal incidences. The numbered solver argument
+uses terminal tests and the live set from the actual scan.
 
-Bounding the cost of enumeration, each predicate, compression and
-arithmetic in bit operations remains open. Generating uniform random
+The modular evaluator, its arithmetic circuits and the local work
+bound need the same checks. A formal bit-level refinement of the
+whole evaluation remains open. Generating uniform random
 bits, finding and normalizing a decomposition, linear witness recovery
 and ETH transfer also remain outside this proof. The external lower bound
 and general-graph question are in [Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).
