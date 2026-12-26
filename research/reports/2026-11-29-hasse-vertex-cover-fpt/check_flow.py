@@ -29,7 +29,8 @@ FLOWS = {
                  "scanFlow listStep listFlow initFlow coverFlow",
     "OrderLoop": "body loopFlow frontFlow ordersFlow",
     "WordFlow": "moveWord copyWord zeroWord oneWord incrFlow mulByFlow factFlow runFactFlow "
-                "factorialsFlow",
+                "factorialsFlow natWordFlow",
+    "PointReader": "keep reader",
     "Stage": "addToFlow",
     "Points": "interpWidthFlow",
     "GridSize": "mulU dbl pow2U typesF slotsF pointsF sizes gridOf",
@@ -40,6 +41,7 @@ FLOWS = {
     "CoreProbe": "ifFull",
 }
 CODES = {
+    "PointReader": "bitCode flagCode",
     "UnaryFlow": "put drop runCode allCode forkCode dropAllCode cmpCode timesCode peekCode",
     "Odometer": "zeroTop unitTop running",
     "OffsetSweep": "popCode",

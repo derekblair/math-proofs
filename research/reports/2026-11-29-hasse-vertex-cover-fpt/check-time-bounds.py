@@ -89,6 +89,7 @@ SOURCES = {
                  "oneWeightCost addTermCost lagOuterCost lagOuterLoopCost lagSetupCost "
                  "lagCleanupCost lagDivCost lagFinishCost lagrangeCost"),
     "PointReader": "readerCost countFactor", "SampleSweep": "overhead", "SampleRound": "cost",
+    "SweepTime": "sweepCharge", "SweepGrowth": "sweepError",
     "SuccessorDivide": "finishCellCost", "SuccessorBlock": "emitCost",
     "LevelCount": "countLevelCost prepareLevelCost", "DiscardBank": "discardCost",
     "BankSweep": "sweepTime", "CloseLevel": "releaseCost", "OperandTime": "operandCap",
@@ -226,11 +227,13 @@ def definitions():
 def evaluate(defs, name, *args):
     params, lines = defs[name]
     env = dict(zip(params, args, strict=True))
-    # These exceptions are used only by check_sizes and check_entries
-    # to measure degrees, never for polynomial difference certificates.
-    # The division and the length of the finite sum depend only on h.
+    # Evaluate closed grid budgets exactly. With symbolic arguments the
+    # parameter-only division and finite sum are for degree checks only.
     if name == "divCost":
         assert lines == ["(3*d+3) + ((x/d)*((d*(1+1)+d+2) + 1 + (3*d+3) + 1) + 1)"]
+        if all(arg.keys() <= {""} for arg in args):
+            x, d = (arg.get("", 0) for arg in args)
+            return polynomial(3*d+4 + (x//d if d else 0)*(6*d+7))
         assert all(set(key) <= {"h"} for arg in args for key in arg)
         return var("H")
     if name == "testsCost":
@@ -241,6 +244,8 @@ def evaluate(defs, name, *args):
         def summand(m):
             return (evaluate(defs, "rawCost", m, M, c, W)
                     + evaluate(defs, "augsCost", M, m, M, c, W))
+        if all(arg.keys() <= {""} for arg in args):
+            return sum((summand(polynomial(i)) for i in range(c.get("", 0)+1)), polynomial(0))
         return summand(polynomial(0)) + c*summand(var("h")+1)
     if name == "Det.detCost" and not env["m"]:
         line, = lines
