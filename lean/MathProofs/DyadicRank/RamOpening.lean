@@ -84,6 +84,39 @@ The temporary projection array is accounted for separately in words. -/
 def retainedBits (n m r d B : ℕ) :=
   (2*Arena.setup n m+3)*word n m + jointBits n r d + d*n*r*B
 
+/-- The copy invariant allows slack above the plan's exact peak. -/
+theorem answer_space_at {o : Order (Fin n)} {N : Input n} {v : Image n} (e : Ready o N v)
+    {r b q : ℕ} [Fact q.Prime] (hb : q ≤ 2^b) (α : ℕ)
+    (hr : bounded (host N) r (depth o) o.vertices) :
+    let d := depth o
+    let addr := ramWidth n d α
+    let B := MomentGrid.bits (side n) b
+    let L := tapeWidth n d
+    let f := snapshot v.mem d o.vertices v.root
+    let u := writeTape addr L d o.vertices f
+    ∀ size, required u.1 u.2.1 ≤ size → size ≤ d*n*r+Shared.capacity n r → size < 2^addr →
+    let a : Shared.Ram.Mem := Array.replicate size 0
+    let z := (pass (engines n B q addr) B q addr u.1 d o.vertices u.2.1).run a
+    let out := (packAnswers B addr L u.1.size z.1).1
+    z.1.size = size ∧ out.size = u.1.size ∧ out.size ≤ d*n*r ∧
+      z.1.size+out.size ≤ 2*(d*n*r)+Shared.capacity n r ∧
+      z.1.size < 2^addr ∧ out.size < 2^addr ∧
+      sizeBits (Arena.save (word n (Arena.entries N)) v) +
+        (payloadTotal d o.vertices f + u.1.size*bits (limit (Fin n)) + directoryFee d*(2*L)) +
+        out.size*B ≤ retainedBits n (Arena.entries N) r d B := by
+  intro d addr B L f u size hlo hhi hw a z out
+  have ha : a.size = size := by simp [a]
+  have hfit := hlo.trans_eq ha.symm
+  have hz : z.1.size = size := ((directory_pass e B q addr).2 a hfit).1.size.trans ha
+  have he : out.size = u.1.size := (directory_answers e hb addr a hfit).2.1
+  have hl : out.size ≤ d*n*r := he.trans_le (answer_length e hr addr).1
+  have hm : out.size ≤ size := he.trans_le ((Nat.le_add_right _ _).trans hlo)
+  have hs := hz.trans_le hhi
+  refine ⟨hz,he,hl,?_,hz.trans_lt hw,hm.trans_lt hw,?_⟩
+  · exact (Nat.add_le_add hs hl).trans_eq (by ring)
+  · exact Nat.add_le_add (Nat.add_le_add (packed_size e) (jointBits_le o v e hr addr))
+      (Nat.mul_le_mul_right B hl)
+
 theorem answer_space {o : Order (Fin n)} {N : Input n} {v : Image n} (e : Ready o N v)
     {r b q : ℕ} [Fact q.Prime] (hb : q ≤ 2^b) (α : ℕ)
     (hr : bounded (host N) r (depth o) o.vertices) :
@@ -101,20 +134,9 @@ theorem answer_space {o : Order (Fin n)} {N : Input n} {v : Image n} (e : Ready 
       z.1.size < 2^addr ∧ out.size < 2^addr ∧
       sizeBits (Arena.save (word n (Arena.entries N)) v) +
         (payloadTotal d o.vertices f + u.1.size*bits (limit (Fin n)) + directoryFee d*(2*L)) +
-        out.size*B ≤ retainedBits n (Arena.entries N) r d B := by
-  intro d addr B L f u a z out
-  have ha : a.size = required u.1 u.2.1 := by simp [a]
-  have hz : z.1.size = required u.1 u.2.1 :=
-    ((directory_pass e B q addr).2 a ha.ge).1.size.trans ha
-  have he : out.size = u.1.size := (directory_answers e hb addr a ha.ge).2.1
-  have hl : out.size ≤ d*n*r := he.trans_le (answer_length e hr addr).1
-  have hm : out.size ≤ required u.1 u.2.1 := he.trans_le (Nat.le_add_right _ _)
-  have hw : required u.1 u.2.1 < 2^addr := ramWidth_fits e α
-  have hs : z.1.size ≤ d*n*r+Shared.capacity n r := hz.trans_le (directory_bound e hr addr).1
-  refine ⟨hz,he,hl,?_,hz.trans_lt hw,hm.trans_lt hw,?_⟩
-  · exact (Nat.add_le_add hs hl).trans_eq (by ring)
-  · exact Nat.add_le_add (Nat.add_le_add (packed_size e) (jointBits_le o v e hr addr))
-      (Nat.mul_le_mul_right B hl)
+        out.size*B ≤ retainedBits n (Arena.entries N) r d B :=
+  answer_space_at e hb α hr _ le_rfl (directory_bound e hr (ramWidth n (depth o) α)).1
+    (ramWidth_fits e α)
 
 def ramLimit (n b w α r d : ℕ) :=
   let B := MomentGrid.bits (side n) b

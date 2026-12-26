@@ -10,6 +10,10 @@ open scoped Classical
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.longest_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.reserveTape_eq
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.reserveTape_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.answer_space_at
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.reserved_space
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.reservationFee_le
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.reserved_exponent
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.Copied.push
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.answerStep_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.answerLoop_spec

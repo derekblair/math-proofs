@@ -1,4 +1,4 @@
-import MathProofs.DyadicRank.RamOpening
+import MathProofs.DyadicRank.ProjectionReserve
 
 /-! Separate the rank dependence of the complete opening charge.
 The three coefficients depend on widths and logarithms of the host
@@ -118,5 +118,42 @@ theorem ramOpen_exponent {n : ℕ} {o : Order (Fin n)} {N : Input n} {v : Image 
   have ht : ramLimit n b w a r (depth o) = ramLimit n b w a r (Nat.clog 2 n) :=
     congrArg (ramLimit n b w a r) hd
   exact ((Nat.cast_le (α := ℝ)).mpr (hc.trans_eq ht)).trans (ramLimit_exponent n b w a r hp)
+
+/-- This cost is paid once, even when no prime is requested. -/
+theorem reservationFee_le (n α L : ℕ) :
+    reservationFee α L (Nat.clog 2 n) ≤ (n+1)*(8*(L+1)+α+transfer α α) := by
+  have h := Nat.mul_le_mul_right (2*(L+1)) (directory_bound_linear n)
+  have ha := Nat.le_mul_of_pos_left α (Nat.succ_pos n)
+  have ht := Nat.le_mul_of_pos_left (transfer α α) (Nat.succ_pos n)
+  refine (Nat.add_le_add (Nat.add_le_add h ha) ht).trans_eq ?_
+  ring
+
+/-- The signed oracle uses this reservation at each screened prime.
+Include one read of the size word, separately from the one-time store. -/
+theorem reserved_exponent {n : ℕ} {o : Order (Fin n)} {N : Input n} {v : Image n}
+    (e : Ready o N v) {r b q : ℕ} [Fact q.Prime] (hb : q ≤ 2^b) (w α : ℕ)
+    (hr : bounded (host N) r (depth o) o.vertices) (hp : 0 < r)
+    (hg : q.Coprime (divisors (depth o) o.vertices (boards 0 o v))) :
+    let d := depth o
+    let B := MomentGrid.bits (side n) b
+    let a := ramWidth n d α
+    let s := reserveTape a (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
+    let t := openSized B q w a v s.1.1 s.1.2.1 s.2.1.val 0
+    Holds (edge (ZMod q) N) d o.vertices t.1 ∧ Fits r d t.1 ∧
+      required s.1.1 s.1.2.1 ≤ s.2.1.val ∧ s.2.1.val < 2^a ∧
+      ((t.2+transfer a a : ℕ) : ℝ) ≤ openingRate n b w a r + transfer a a := by
+  intro d B a s
+  obtain ⟨he,_,_,hl,hu⟩ := reserveTape_spec e hr α
+  have ha : s.1 = writeTape a (tapeWidth n d) d o.vertices
+      (snapshot v.mem d o.vertices v.root) := he
+  obtain ⟨hh,hf,hc⟩ := openSized_spec e hb w a hr hg s.2.1.val 0 hl hu (Nat.zero_le _)
+  have hd : d = Nat.clog 2 n := by unfold d; rw [depth,length_eq]
+  have hrate := ramLimit_exponent n b w a r hp
+  have hlimit := congrArg (ramLimit n b w a r) hd
+  have hcost := ((Nat.cast_le (α := ℝ)).mpr (hc.trans_eq hlimit)).trans hrate
+  rw [ha]
+  refine ⟨hh,hf,hl,s.2.1.isLt,?_⟩
+  rw [Nat.cast_add]
+  exact add_le_add hcost le_rfl
 
 end DyadicRank.Cache.Slots.Deferred.Direct

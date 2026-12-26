@@ -113,4 +113,31 @@ theorem reserveTape_spec {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
     hv.trans_le (hb r hr)⟩
   rw [he]
 
+/-- Count the stored size word as part of the retained payload. The
+matrix total includes all slack, even when the directory is empty. -/
+theorem reserved_space {o : Order (Fin n)} {N : Input n} {v : Image n} (e : Ready o N v)
+    {r b q : ℕ} [Fact q.Prime] (hb : q ≤ 2^b) (α : ℕ)
+    (hr : bounded (host N) r (depth o) o.vertices) :
+    let d := depth o
+    let addr := ramWidth n d α
+    let B := MomentGrid.bits (side n) b
+    let L := tapeWidth n d
+    let f := snapshot v.mem d o.vertices v.root
+    let s := reserveTape addr L d o.vertices f
+    let a : Shared.Ram.Mem := Array.replicate s.2.1.val 0
+    let z := (pass (engines n B q addr) B q addr s.1.1 d o.vertices s.1.2.1).run a
+    let out := (packAnswers B addr L s.1.1.size z.1).1
+    z.1.size = s.2.1.val ∧ out.size = s.1.1.size ∧ out.size ≤ d*n*r ∧
+      z.1.size+out.size ≤ 2*(d*n*r)+Shared.capacity n r ∧
+      z.1.size < 2^addr ∧ out.size < 2^addr ∧
+      sizeBits (Arena.save (word n (Arena.entries N)) v) +
+        (payloadTotal d o.vertices f + s.1.1.size*bits (limit (Fin n)) + directoryFee d*(2*L)) +
+        out.size*B + addr ≤ retainedBits n (Arena.entries N) r d B + addr := by
+  intro d addr B L f s
+  obtain ⟨he,_,_,hl,hu⟩ := reserveTape_spec e hr α
+  obtain ⟨hz,ho,ht,hs,hw,hc,hb'⟩ := answer_space_at e hb α hr s.2.1.val hl hu s.2.1.isLt
+  have ha : s.1 = writeTape addr L d o.vertices f := he
+  rw [ha]
+  exact ⟨hz,ho,ht,hs,hw,hc,Nat.add_le_add_right hb' addr⟩
+
 end DyadicRank.Cache.Slots.Deferred.Direct

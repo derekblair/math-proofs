@@ -27,12 +27,16 @@ def before(L, i, size):
     return adc(L, i, ((1 << L)-1) ^ size, 1) < 1 << L
 
 
-def write(graph, order, alpha, stats):
+def write(graph, order, alpha, stats, *, reserve=False):
+    """The reserved variant maintains a second register during the length scan."""
     old = []
     check(graph, list(order), alpha, old)
     n = len(graph)
     H, k = c(n), c(max(1, n)+1)
     L = c(H*n*n+1)
+    if reserve:
+        alpha = max(alpha, c(H*n*n+2+256*n*n))
+    high = extra = 0
     arrays, capacity, bits, r = [], 0, 0, 1
     for src, dst, D, (basis, _) in old:
         rows = [sum(1 << j for j in dst if j in graph[i]) for i in src]
@@ -41,8 +45,19 @@ def write(graph, order, alpha, stats):
         arrays.append((tuple(src), tuple(dst), D, ids, block))
         capacity = adc(L, capacity, len(block))
         assert capacity < 1 << L
+        if reserve:
+            if before(L, high, len(block)):
+                high = len(block)
+            extra += 2*(L+1)
+            assert high <= capacity
         r = max(r, len(ids))
         bits += len(block)*k + len(ids)*H + span(n, len(ids))
+    if reserve:
+        size = adc(alpha, capacity, high << 8, 1)
+        assert high == max((len(a[-1]) for a in arrays), default=0)
+        assert size == capacity+1+256*high <= H*n*r+1+256*n*r
+        assert size < 1 << alpha
+        extra += alpha+(2*alpha+1)
     data, directory, pos = [None]*capacity, [], 0
     fee = len(arrays)*(4*(alpha+L+1)+L)
     for src, dst, D, ids, block in arrays:
@@ -64,6 +79,11 @@ def write(graph, order, alpha, stats):
     assert fee == capacity*(2*k+alpha+4*L+3)+J*(4*(alpha+L+1)+2*L+1)
     assert bits+capacity*k+J*2*L <= H*n*(H+2*r*k)+J*(span(n, r)+2*L)
     stats.update(writes=1, cells=capacity, fields=2*J, empty_buffers=not capacity)
+    if reserve:
+        assert extra == J*2*(L+1)+alpha+(2*alpha+1)
+        assert extra <= (n+1)*(8*(L+1)+alpha+(2*alpha+1))
+        stats.update(reservations=1, comparisons=J, reservation_fee=extra)
+        return (directory, data, L, size), old
     return (directory, data, L), old
 
 

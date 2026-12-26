@@ -1,6 +1,6 @@
 """Integer checks for the screened opening bound. Run with python3 -B.
 
-The live pass in check_inverse supplies the matrix counters and survey bill.
+The live pass in check_inverse supplies the reserve and the exact survey bill.
 The large boundary cases below only evaluate formulas, without a host array.
 """
 from itertools import product
@@ -68,9 +68,13 @@ def check_fee(n, b, w, alpha, directory, ram, charge, copy_transfers, copy_contr
     assert ram.base+ram.cap+copy_transfers <= 3*H*n*r+1+256*n*r
     copy_fee = copy_transfers*T+copy_control
     assert copy_fee == ram.base*(2*T+2*L+1)+L+1
-    fee = marking(N)+(N+1)*(B+1)+setup(B)
-    fee += ram.cols+ram.moves*T+charge+other+(ram.base+ram.cap)*T+copy_fee
-    assert fee <= opening_bound(n, b, w, alpha, r)
+    common = marking(N)+(N+1)*(B+1)+setup(B)+ram.cols+ram.moves*T+other+copy_fee
+    limit = opening_bound(n, b, w, alpha, r)
+    assert common+charge+(ram.base+ram.high)*T <= limit
+    # The reserved run pays for all unused words and fetches the size once.
+    fetch = 2*alpha+1
+    fee = common+(ram.base+ram.cap)*T+fetch
+    assert fee <= limit+fetch
     return fee
 
 
