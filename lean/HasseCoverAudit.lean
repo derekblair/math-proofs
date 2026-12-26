@@ -200,6 +200,7 @@ import HasseLagrangeSigns
 import HasseReconstructionTime
 import HasseRecordClock
 import HasseRecordResume
+import HasseProductionTime
 import HassePointClock
 import HasseSweepTime
 
@@ -299,7 +300,7 @@ open Lean
     `HasseSegmentSearch,
     `HasseSegmentValues, `HasseSegmentSeek, `HasseSearchCutoff,
     `HasseAutomaticReplay, `HasseReplayTimes, `HasseFlowReplay, `HasseCallClock, `HasseFlowCheckpoint, `HasseCallCheckpoint,
-    `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns, `HasseReconstructionTime, `HasseRecordClock, `HasseRecordResume, `HassePointClock, `HasseSweepTime]
+    `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns, `HasseReconstructionTime, `HasseRecordClock, `HasseRecordResume, `HasseProductionTime, `HassePointClock, `HasseSweepTime]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2804,3 +2805,11 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.measurePoint_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.pointTimes_length
 #print axioms HasseCounting.Stack.SampleSweep.Segment.pairedSweep_exact
+#print axioms HasseCounting.Stack.SampleSweep.Segment.grid_reaches
+#print axioms HasseCounting.Stack.SampleSweep.Segment.gridDuration_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.production_exact
+#print axioms HasseCounting.Stack.SampleSweep.Segment.recordDuration_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.record_interval
+#print axioms HasseCounting.Stack.SampleSweep.Segment.production_clock
+#print axioms HasseCounting.Stack.SampleSweep.Segment.production_times
+#print axioms HasseCounting.Stack.SampleSweep.Segment.literal_times_common

@@ -79,14 +79,29 @@ theorem literalCost_split (I : Input) (d : Cut) (valid : Valid I d) :
     literalCost I d = recordDuration I d + suffixTicks I :=
   literalCost_eq (record_clock I) valid
 
-private theorem sum_cost (I : Input) (ds : List Cut) :
-    (ds.map (fun d => recordDuration I d + suffixTicks I)).sum =
-      (ds.map (recordDuration I)).sum + ds.length * suffixTicks I := by
+private theorem sum_cost (cost : Cut → ℕ) (common : ℕ) (ds : List Cut) :
+    (ds.map (fun d => cost d + common)).sum =
+      (ds.map cost).sum + ds.length * common := by
   induction ds with
   | nil => simp
   | cons d ds ih =>
     simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.succ_mul, ih]
     omega
+
+/-- Pull out the common charge for every surviving order. -/
+theorem literal_times_common (I : Input) (pos : 0 < (Exec.core I).length)
+    (lt : (Exec.core I).length < I.n) (cost : Cut → ℕ) (common : ℕ)
+    (clock : Clock I (fun d => cost d + common)) :
+    let w := (automatic I).result
+    (pairedLiteral I).result.last = outside w.last w.cuts +
+        (w.cuts.map cost).sum + (Exec.candidates I).card * common ∧
+    (adaptiveLiteral I).result.last =
+      (pairedLiteral I).result.last + (Exec.candidates I).card * offset I := by
+  obtain ⟨time, delta⟩ := literal_times I pos lt clock
+  have len := (automatic_spec I).2.2
+  rw [if_pos (And.intro pos lt)] at len
+  rw [sum_cost, len, ← Nat.add_assoc] at time
+  exact ⟨time, delta⟩
 
 /-- An exact decomposition of both least TM2 budgets. Only the
 prefix clocks still require running the large solver in each cut. -/
@@ -96,11 +111,7 @@ theorem record_times (I : Input) (pos : 0 < (Exec.core I).length)
     (pairedLiteral I).result.last = outside w.last w.cuts +
         (w.cuts.map (recordDuration I)).sum + (Exec.candidates I).card * suffixTicks I ∧
     (adaptiveLiteral I).result.last =
-      (pairedLiteral I).result.last + (Exec.candidates I).card * offset I := by
-  obtain ⟨time, delta⟩ := literal_times I pos lt (record_clock I)
-  have len := (automatic_spec I).2.2
-  rw [if_pos (And.intro pos lt)] at len
-  rw [sum_cost, len, ← Nat.add_assoc] at time
-  exact ⟨time, delta⟩
+      (pairedLiteral I).result.last + (Exec.candidates I).card * offset I :=
+  literal_times_common I pos lt (recordDuration I) (suffixTicks I) (record_clock I)
 
 end HasseCounting.Stack.SampleSweep.Segment
