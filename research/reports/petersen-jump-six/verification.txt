@@ -1,0 +1,9 @@
+Independent replay under Node, exit 0 (2026-11-30).
+557 short signatures: 550 identical pairings and 7 rewiring rows.
+72,765 exterior matchings considered; 26,880 compatible.
+578 literal 48-column covers.
+6,884 verified positive endpoint orbits, orders 13 through 96.
+Exceptions: (18,2,0,0), (18,4,0,0), (18,6,0,0), (18,8,0,0).
+SHA-256 of JSON.stringify(strip.total): 95fbd5155e34a8802c311c7250621d59c211fe04d7f37c0c32f4c89915cfbef6
+SHA-256 of JSON.stringify(base.result): 3bf7732df644c781c555afb2288d1c0e4079cf40917504c4a4f44df5f540b687
+No Lean or external peer verification asserted.
