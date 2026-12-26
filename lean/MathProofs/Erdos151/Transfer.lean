@@ -83,18 +83,23 @@ theorem finish_cut {r : ℕ} (hk : G.CliqueFree 4) (bd : Bounded G) (core : Core
     obtain ⟨ok,sz⟩ := glue G l i j
     exact ⟨A ∪ I,by omega,ok⟩
 
-theorem transversal_of_core_case (G : SimpleGraph V) (hk : G.CliqueFree 4) (h : H13 V)
+/-- Keep the free set available for transfer to a larger host. -/
+theorem free_of_core_case (G : SimpleGraph V) (hk : G.CliqueFree 4) (h : Forces V 13)
     (handle : ∀ F : SimpleGraph V, Bounded G → Core G F → HasFree G 13) :
-    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T := by
-  apply transversal_bound
+    HasFree G 13 := by
   by_cases bd : Bounded G
   · by_cases c : ColorableOn G univ
-    · exact colorable_case h.1 c
+    · exact colorable_case h c
     obtain ⟨Q,core⟩ := select_core G c
     exact handle Q bd core
   · unfold Bounded at bd
     obtain ⟨b,hb⟩ := not_forall.mp bd
     exact ⟨neighborsIn G univ b,by omega,neighborhood_free G hk univ b⟩
+
+theorem transversal_of_core_case (G : SimpleGraph V) (hk : G.CliqueFree 4) (h : H13 V)
+    (handle : ∀ F : SimpleGraph V, Bounded G → Core G F → HasFree G 13) :
+    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T :=
+  transversal_bound G (free_of_core_case G hk h.1 handle)
 
 theorem bound_from_67 (G : SimpleGraph V) (hk : G.CliqueFree 4)
     (n : 67 ≤ Fintype.card V) (h : H13 V) :
