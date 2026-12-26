@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--227}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--235}
 \author{Math Proofs project}
 \date{26 December 2026}
 
@@ -22,7 +22,9 @@ at four-cliques. In particular, two vertices of live degree at most
 six in each undetermined four-clique suffice. These proofs use none
 of the four layer tests. Sections 216--227 require forty incidences
 in the separate long-row test with seven or eight blanks and bound
-the singleton counts in both cases.
+the singleton counts in both cases. Sections 228--235 use degree
+deficits and walk counts to remove 158 further combinations at
+126 through 130 edges.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -2268,7 +2270,185 @@ $28,22,16,10,4$ scalar triples respectively. The remaining counts
 are $570,482,358,222,105$. These are upper bounds on the numbers
 of realizable triples. The endpoint lists are unchanged.
 
+\section*{Disjoint neighborhoods (Sections 228--229)}
+
+In the residual $Q$ let $i,d$ be the label size and degree at a
+vertex. As in Section 102, let $e$ count edges, $t$ blanks, $p$
+singleton labels and $s$ mark incidences. We have $5\le d\le8$
+and $d+i\le9$. Write $q,z$ for the numbers of labels of size four
+and two. Counting relative to size three gives
+\[
+ A=s+3t+2p-102=q-z,\qquad B=\max(A,0).
+\]
+Put $h=9-i-[i=0]-d$ and $L=\sum h=306-2e-s-t$.
+
+\begin{lemma}
+Let $F_j$ sum $\max(j-d,0)$ over vertices with $i\le2$. Then
+\[
+ F_j\ge q\max(93+5j-e,0).
+\]
+In particular, if $e\le132$ then $(132-e)B+A\le L$.
+\end{lemma}
+\begin{proof}
+Each vertex carrying four marks has degree five. Two such vertices
+have no common neighbor by Section 189. Every neighbor has at most
+two marks. A closed deletion at such a vertex leaves 28 vertices
+of independence number at most seven and hence at least 93 edges.
+The five neighbors are independent, so their degree sum is at most
+$e-93$. Their contribution to $F_j$ is at least $5j-e+93$, and
+these neighborhoods are disjoint. At $j=8$ the contribution of
+each vertex counted by $F_8$ is $h+[i=2]$. Consequently
+$q(133-e)\le F_8\le L+z$. Substituting $z=q-A$ and $q\ge B$
+proves the assertion.
+\end{proof}
+
+\begin{lemma}
+Every such labeling satisfies
+\[
+ 2(s+2t+p-68)+(3+2\max(128-e,0))B\le22e-2754.
+\]
+\end{lemma}
+\begin{proof}
+For a closed deletion retaining $E$ edges let
+$c=E+d^2-6d-81$. By Section 22, $\sum c=22e-2754$. The floors
+for $E$ from Sections 155--163 are respectively $93,83,74,65$ at
+degrees $5,6,7,8$, so the lower bounds on $c$ are $7,2,0,0$.
+For $i\le2$ we may charge $2\max(7-d,0)$. Triples cost at least
+two and labels of size four at least seven. Since $s+2t+p-68$
+counts triples once and four-mark labels twice, this gives
+\[
+ 22e-2754\ge 2(s+2t+p-68)+3q+2F_7 .
+\]
+Apply the preceding lemma with $j=7$.
+\end{proof}
+
+\section*{Five blanks and six full groups (Sections 230--231)}
+
+\begin{proposition}
+In the long-row test, $t=5$ implies $p\le23$.
+\end{proposition}
+\begin{proof}
+Suppose $p=24$. Section 44 spends all 40 available incidences at
+the blanks on four internal incidences and six edges to each
+private group. No larger label sees a blank and there are no
+doubles. Thus the five positive vertices have at least three
+marks each.
+
+For a triple $K$, the vertices whose labels are contained in $K$
+induce a graph with independence number at most six by Section 35.
+Each copy of $K$ is isolated in it, since adjacent labels must be
+disjoint. Deleting two copies would leave independence number at
+most four, yet the blanks and the three private groups alone give
+17 vertices, contradicting the cutoff 14. A positive edge must
+therefore join complementary triples with no repetitions. At each
+positive vertex the product of weight and load is at most four,
+so $2H\le20$. We have $J^*=2$ in Section 180. At $s=39$ the
+exact products in Sections 165--166 would give $H+J^*\ge19$.
+
+It remains to consider $s\ge40$. Let $C(i)=\binom{6-i}{2}$,
+$a(i)=i(9-i)/2$ and $f=[i\le2](8-d)$. For $i=0,1,3,4$ and
+$5\le d\le\min(8,9-i)$ direct substitution gives
+\[
+ (10-i)C(i)+da(i)+9h
+ \ge132-19i+18[i=0]+9[i=1]+5f .
+\]
+Summing and subtracting $9L=9(301-2e-s)$ gives
+\[
+ 2085+18e-10s+5F_8\le\sum ((10-i)C(i)+da(i)).
+\]
+The exact upper bound from Section 103 is $14e+2205+H+2$.
+Now $q=s-39$ and $e\le131$ by Section 44. The first four-mark
+label contributes at least $133-e$ to the neighborhood bound for
+$F_8$ and every further one contributes at least two. Thus
+\[
+ H\ge4e-122-10s+5F_8\ge143-e\ge12 ,
+\]
+contrary to the matching bound.
+\end{proof}
+
+\section*{Walks at 39 incidences (Sections 232--235)}
+
+\begin{proposition}
+In the long-row test at $s=39$, five blanks imply $p\le22$
+and six imply $p\le19$.
+\end{proposition}
+\begin{proof}
+By Section 56 and the preceding proposition the cases to exclude
+are $(t,p)=(5,23),(6,20),(6,21)$. Give each four-mark vertex
+charge three and each degree-six triple charge one, with all
+other charges zero. Let $b$ be the total. If $P$ sums the label
+sizes of the neighbors of the blanks with multiplicity, we have
+$2J^*\le8t-P$ as in Section 188. At five blanks $P\ge p+12$.
+At six, a row with four private vertices costs at least eight
+by Section 35 and every other row costs at least six. Thus
+$P\ge2p$. Retaining the charges of Section 220 gives
+\[
+ H+J^*\ge520+9t-14\cdot39+2b .
+\]
+Consequently the three lower bounds on $2H$ are $33+4b,48+4b$
+and $50+4b$, respectively.
+
+Every private group has at least two members, by $p=23$ in the
+first case and Section 56 in the others. A four-mark vertex has
+load at most three by Section 189. Deleting it leaves weight
+seven or eight, hence $2H\le18+49/2$ or $2H\le18+64/2$
+respectively. Neither suffices since $b\ge3$ in this case.
+
+Write $U$ for the positive vertices, $T$ for the triples,
+$D=U\setminus T$ for the doubles, and $m(X)=2e(X)$. We have
+$u=|U|=34-t-p$, $r=|T|=5+t-u$. Let $n_y$ count neighbors
+in $T$ and $q_y$ denote charge, now zero off $T$. Sum over $U$:
+\[
+ \ell=\sum n_y,\qquad S=\sum n_y^2,\qquad R=\sum n_yq_y.
+\]
+An edge joining two triples contributes two to $\ell$ and eight
+to $2H$. An edge from a triple to a double contributes one and
+four respectively. Thus $2H=4\ell+m(D)$.
+
+The off-diagonal walk count in Section 222 permits $q_x+q_y$
+walks for each ordered pair of distinct triples. Adjacent endpoints
+have none, so the bound decreases by $2R$. Also
+$3n+2q\le n^2+2+2nq$ for $n\ge0$ integral and $q=0,1$.
+Summing yields
+\[
+ 3\ell+2b\le S+2u+2R,\qquad S+2b+2R\le\ell+2rb,
+ \qquad \ell\le u+(r-2)b .
+\]
+
+At $(6,20)$ we have $(u,r)=(8,3)$, hence $\ell\le8+b$ and
+$m(D)\le12$ by Mantel's bound. This gives $2H\le44+4b$.
+At $(6,21)$ we have $(u,r)=(7,4)$, $\ell\le7+2b$ and
+$m(D)\le4$. The total weight eleven gives $2H\le60$, hence
+$b\le2$. Again $2H\le32+8b<50+4b$.
+
+At $(5,23)$ there are four triples and two doubles. Each triple
+has load at most four by Section 181. Since $\ell\le6+2b$ and
+$4\ell+m(D)\ge33+4b$, we have $\ell\ge8+b$ and $b\ge2$.
+If the doubles are adjacent no triple sees both. The load bound
+then permits at most two positive neighbors per triple, giving
+$\ell\le8$.
+
+Otherwise $m(D)=0$ and $\ell\ge9+b\ge11$. Put $k=m(T)$.
+The triple loads sum to $\ell+k\le16$, so even $k$ is at most
+four. For each double the $n$ neighbors in $T$ are independent.
+Thus $k\le12-n(n-1)$. Together with $k\le4$ this implies
+$2n+k\le10$ for $n=0,\ldots,4$. Adding over both doubles gives
+$\ell\le10$, a contradiction.
+\end{proof}
+
+The external check \texttt{deficit.py} tests all $32{,}768$ labeled
+graphs on four triples and two doubles. Of these $5{,}789$ are
+triangle-free and $3{,}367$ also meet the triple load bound. Under
+$\ell\le6+2b$ their maximum ordered weights for $b=0,\ldots,4$
+are $26,34,40,40,40$.
+
+Starting from Section 227 the two degree bounds remove $130$ and
+$6$ combinations successively. The two propositions remove $7$
+and $15$ more, leaving $504,434,332,210,99$ at $126$ through
+$130$ edges. These counts are upper bounds. The endpoint lists
+are unchanged.
+
 \medskip
 \noindent The general problem and the four layer tests remain open.
-Tranche 48 Lean is UNVERIFIED. Both updated PDFs await the coordinator.
+Tranche 49 Lean is UNVERIFIED. Both updated PDFs await the coordinator.
 \end{document}

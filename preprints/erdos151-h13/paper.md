@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–227 narrow the separate tests of §169. All four and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–235 narrow the separate tests of §169. All four and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -2525,6 +2525,102 @@ Summed over the five groups, C is at most 64 − 20 − 8 = 36. Reserving the sa
 ### 227   Remaining counts
 
 At 126 through 130 edges the new bounds remove 28, 22, 16, 10 and 4 count triples respectively. The external check sparse_seven.py leaves 570, 482, 358, 222 and 105. These are necessary conditions. The endpoint lists are unchanged. Lean is UNVERIFIED. The four tests and the general problem remain open.
+
+---
+
+# Disjoint neighborhoods
+
+## Two costs of a four-mark label
+
+### 228   Where the missing degrees occur
+
+In the residual Q of §102 write q and z for the numbers of labels of size four and two. Degrees d lie between five and eight and d + i ≤ 9, so a label has size i ≤ 4. Put
+
+> A = s + 3t + 2p − 102 = q − z,     B = max(A,0).
+
+A vertex with four marks has degree five. Two such vertices have no common neighbor by §189. All five neighbors have at most two marks each, by disjointness of adjacent labels. Deleting the closed neighborhood leaves 28 vertices of independence cap seven, hence at least 93 edges. By §22 the sum of the five neighbor degrees is at most e − 93.
+
+For j = 7 or 8 let F(j) sum max(j − d,0) over vertices with i ≤ 2. We can add the contributions of the q neighborhoods without overlap. Thus
+
+> F(j) ≥ q max(93 + 5j − e,0).
+
+At j = 8 each summand is the slack h of §104 plus one for a double. So F(8) ≤ L + z, where L = 306 − 2e − s − t. For e ≤ 132 substitution gives (132 − e)B + A ≤ L.
+
+### 229   Surplus in a deletion
+
+If E edges survive the closed deletion of a vertex, put c = E + d² − 6d − 81. At degrees 5, 6, 7 and 8 the floors 93, 83, 74 and 65 of §§155–163 give c at least 7, 2, 0 and 0 respectively. By §22 the sum of c is 22e − 2754.
+
+For i ≤ 2 charge twice the summand of F(7). A triple costs at least two and a four-mark label at least seven. The triples plus twice the four-mark count total s + 2t + p − 68. Thus
+
+> 2(s + 2t + p − 68) + (3 + 2 max(128 − e,0))B ≤ 22e − 2754.
+
+---
+
+# Six full private groups
+
+## Five blanks leave no room for a repeated triple
+
+### 230   A matching on the positive vertices
+
+In a passing long layer suppose t = 5 and p = 24. By §44 the blanks spend all forty available incidences internally and on the six private groups. No positive vertex sees a blank. The five positive vertices have at least three marks each.
+
+For a triple K take all vertices with label contained in K. This graph has independence number at most six by §35. Every copy of K is isolated in it, since neighbors must have disjoint labels. Deleting two copies would leave independence number at most four, yet the five blanks and the three private groups alone give seventeen vertices. The cutoff is fourteen.
+
+Thus the only possible positive edges are between distinct complementary triples, each occurring at most once. Every positive vertex contributes at most four to the ordered weight, so 2H ≤ 20. In §180 we have J* = 2. At s = 39 the exact products in §166 give H + J* ≥ 19, impossible.
+
+### 231   Forty or more incidences
+
+Use the slope-ten line of §103. With b and u indicating a blank and a singleton and f the summand of F(8), we have
+
+> (10 − i)C(i) + da(i) + 9h ≥ 132 − 19i + 18b + 9u + 5f.
+
+Check i = 0, 1, 3, 4 and 5 ≤ d ≤ min(8,9 − i). Summing with L = 301 − 2e − s gives a lower bound of 2085 + 18e − 10s + 5F(8) for the sum in §103. The exact upper bound in §103 is 14e + 2205 + H + 2. Hence
+
+> H ≥ 4e − 122 − 10s + 5F(8).
+
+Here q = s − 39 and e ≤ 131 by §44. In §228 the first four-mark label costs 133 − e and every further one costs at least two. Thus F(8) ≥ 133 − e + 2(s − 40), giving H ≥ 143 − e ≥ 12. This contradicts §230. Five blanks therefore permit at most 23 singletons in the long test.
+
+---
+
+# A sharper walk count
+
+## Thirty-nine incidences at five or six blanks
+
+### 232   The required weight
+
+Consider (t,p) equal to (5,23), (6,20) or (6,21). By §§56 and 231 these are the only cases to exclude for the bounds p ≤ 22 and p ≤ 19 respectively. Use the charges of §220, totaling b. If P counts contacts from blanks with multiplicity as in §216, then 2J* ≤ 8t − P. At five blanks §188 gives P ≥ p + 12. At six, a group of four costs eight by §35 and every other row costs at least six. Thus P ≥ 2p.
+
+Since H + J* ≥ 520 + 9t − 14 · 39 + 2b, the lower bounds for 2H are 33 + 4b, 48 + 4b and 50 + 4b in order. Every private group has at least two members, by §56 at six blanks. A four-mark vertex has load at most three by §189. Removing it leaves weight seven or eight. Thus 2H is at most 18 + 49/2 or 18 + 64/2 respectively. Both fail since b ≥ 3 in this case.
+
+### 233   Adjacent endpoints save both charges
+
+Use U,T,u,r,n,l,S from §§221–222 for the remaining doubles and triples. Let D be the doubles and write m(X) for twice the edge count in X. Now u = 34 − t − p and u + r = 5 + t. Directly
+
+> 2H = 4l + m(D).
+
+Write q for the charge, zero off T. In §222 the adjacent ordered pairs of triples use none of their allowance. With R = Σ n(y)q(y) this saves 2R. Also 3n + 2q ≤ n² + 2 + 2nq, using q ≤ 1 when n = 0. Summing gives
+
+> 3l + 2b ≤ S + 2u + 2R,     S + 2b + 2R ≤ l + 2rb.
+
+It follows that l ≤ u + (r − 2)b. This retains the gain even at triples with no neighbors in T.
+
+---
+
+# Three exclusions at 39 incidences
+
+## Counting the edges on the doubles
+
+### 234   Two, three or five doubles
+
+At six blanks and p = 20 we have (u,r) = (8,3). Thus l ≤ 8 + b and m(D) ≤ 12 by §103. This gives 2H ≤ 44 + 4b. For p = 21 we have (u,r) = (7,4), l ≤ 7 + 2b and m(D) ≤ 4. Now 2H ≤ 60 by total weight eleven, so b ≤ 2 by §232. Again 2H ≤ 32 + 8b falls short.
+
+At five blanks and p = 23 there are four triples and two doubles. Each triple sees weight at most four by §181. Here l ≤ 6 + 2b and 4l + m(D) ≥ 33 + 4b, so l ≥ 8 + b and b ≥ 2. If the doubles are adjacent no triple sees both. Each triple then sees at most two positive vertices, giving l ≤ 8.
+
+Otherwise m(D) = 0 and l ≥ 9 + b ≥ 11. Put k = m(T). The triple loads sum to l + k ≤ 16, so even k is at most four. For each double, its n neighbors in T are independent. Thus k ≤ 12 − n(n − 1), giving 2n + k ≤ 10 for n = 0 through 4 using also k ≤ 4. Adding the two inequalities gives l ≤ 10, impossible.
+
+### 235   The remaining long-row counts
+
+Starting from §227, apply §§228, 229, 231 and 234 in order. The external check deficit.py removes 130, 6, 7 and 15 further combinations. At 126 through 130 edges the counts are 504, 434, 332, 210 and 99. These are upper bounds. The endpoint lists are unchanged. Lean is UNVERIFIED. Both PDFs await the coordinator. All four layer tests and the general problem remain open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
