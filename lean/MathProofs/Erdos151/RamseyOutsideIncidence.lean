@@ -22,7 +22,8 @@ theorem Thin.outside_incidence (h : Thin G S k) (small : k ≤ 9)
     obtain ⟨_,_,p⟩ := mem_biUnion.mp m
     exact (mem_neighbors.mp p).1
   have thin : Thin G (D \ B) (k - I.card) := by
-    refine ⟨(h.restrict (sdiff_subset.trans (show D ⊆ S from sdiff_subset))).tf,?_⟩
+    have ss : D \ B ⊆ S := sdiff_subset.trans (show D ⊆ S from sdiff_subset)
+    refine ⟨(h.restrict ss).tf,?_⟩
     intro J j free
     have out : J ⊆ D := j.trans sdiff_subset
     have dis : Disjoint I J := disjoint_left.mpr fun _ a b => (mem_sdiff.mp (out b)).2 (inc a)
@@ -56,7 +57,8 @@ theorem Thin.internal_rowsum (h : Thin G S k) (small : k ≤ 9)
       ext y
       simp only [mem_neighbors,mem_sdiff]
       tauto
-    rw [eq,card_sdiff_add_card_eq_card (filter_subset_filter _ sub)]
+    have inc : neighborsIn G U x ⊆ neighborsIn G S x := filter_subset_filter _ sub
+    rw [eq,card_sdiff_add_card_eq_card inc]
     exact low x (mem_neighbors.mp i).1
   have t := sum_le_sum each
   rw [sum_add_distrib,sum_const,smul_eq_mul] at t
@@ -74,7 +76,8 @@ theorem Thin.ten_low (h : Thin G S 8) (n : S.card = 34)
         (neighborsIn G U v).card * (neighborsIn G U v).card + 29 := by
     have t := h.internal_rowsum (by decide) sub low m
     rw [card_sdiff_of_subset sub,n,u] at t
-    have d := (card_le_card (filter_subset_filter (G.Adj v) sub)).trans (low v m)
+    have d : (neighborsIn G U v).card ≤ 7 :=
+      (card_le_card (filter_subset_filter (G.Adj v) sub)).trans (low v m)
     have := line _ d
     omega
   have t := sum_le_sum each

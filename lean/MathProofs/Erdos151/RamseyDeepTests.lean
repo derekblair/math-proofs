@@ -1,7 +1,8 @@
 import MathProofs.Erdos151.RamseyComplementTriples
+import MathProofs.Erdos151.RamseyLong39
 
 /-! Both tests below 131 edges now start at 126. The long test
-also uses the new order-41 floor and the two four-mark bounds.
+requires at least 39 incidences and both four-mark bounds.
 Only 33 and three triples remain at the endpoints. -/
 open Finset
 namespace Erdos151
@@ -63,7 +64,7 @@ def DeepSparse : Prop :=
     ∀ L : Point → Label, PartnerInventory L (∑ i, (X i).card) →
     Pass (∑ x, (X x).card) (blank L).card (once L).card (∑ x, (L x).card) →
     ContactPass (∑ x, (X x).card) (blank L).card (once L).card (∑ x, (L x).card) →
-    326 ≤ (∑ x, (X x).card) + 2 * (∑ x, (L x).card) →
+    39 ≤ (∑ x, (L x).card) →
     ((∑ x, (L x).card) ≤ 39 →
       NinePass (∑ x, (X x).card) (blank L).card (once L).card (∑ x, (L x).card)) →
     layerTest 9 6 30 118 134 X L false = false
@@ -75,11 +76,8 @@ theorem DeepSparse.reduce (test : DeepSparse) : Test 125 130 := by
   | false => rfl
   | true =>
     have long (i) := (inv.1.1.1.1.1 i).1
-    have thin := rebuild_thin ok (residual_of_layer ok)
-    have floor := thin.bound169 (by simp)
-    rw [root_mass _ thin] at floor
     exact ok.symm.trans (test X r.at126 out L inv pass (contact_necessary active_inputs ok)
-      (by omega) (fun s => nine_necessary long s ok))
+      (long39 long ok) (fun s => nine_necessary long s ok))
 
 end MarkSums
 

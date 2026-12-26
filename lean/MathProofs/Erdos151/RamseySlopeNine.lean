@@ -54,12 +54,11 @@ theorem pair_floor (ok : layerTest 9 6 30 118 134 X L false = true)
     (s : (∑ x, (L x).card) ≤ 39) (i : K ∈ pairs) :
     18 * (lifted L (univ \ K)).card ≤ mass (rebuild r L) (lifted L (univ \ K)) + 320 := by
   obtain ⟨a,b,ne,rfl,small⟩ := order_pair long s i
-  let G := rebuild r L
   have thin := rebuild_thin ok r
-  have m : mark a ∈ dual G univ (mark b) :=
+  have m : mark a ∈ dual (rebuild r L) univ (mark b) :=
     mem_dual.mpr ⟨mem_univ _,fun e => ne (mark_injective e),fun e => e⟩
-  have size : 32 ≤ (dual G univ (mark b)).card := by
-    have eq := dual_size (G := G) (mem_univ (mark b))
+  have size : 32 ≤ (dual (rebuild r L) univ (mark b)).card := by
+    have eq := dual_size (G := rebuild r L) (mem_univ (mark b))
     rw [show (univ : Finset World).card = 41 by simp,mark_degree r L b] at eq
     omega
   have cut := thin.away (mem_univ (mark b))
