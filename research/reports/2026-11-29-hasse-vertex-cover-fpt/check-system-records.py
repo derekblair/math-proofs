@@ -1,6 +1,6 @@
 """Finite indexing and arithmetic checks for PR 187. No Lean code runs here."""
 from functools import lru_cache
-from itertools import product
+from itertools import combinations, product
 from math import comb, factorial, prod
 from pathlib import Path
 from runpy import run_path
@@ -385,6 +385,56 @@ def mask_samples():
     return len(examples)
 
 
+def empty_core_dispatch():
+    """Enumerate all labelled strict orders through five labels, in either orientation."""
+    counts = []
+    for n in range(6):
+        pairs = list(combinations(range(n), 2))
+        count = 0
+        for choices in product(range(3), repeat=len(pairs)):
+            pred = [0]*n
+            for (i, j), direction in zip(pairs, choices):
+                if direction == 1:
+                    pred[j] |= 1 << i
+                elif direction == 2:
+                    pred[i] |= 1 << j
+            if any(pred[j] >> i & 1 and pred[i] & ~pred[j] for i, j in product(range(n), repeat=2)):
+                continue
+            # The input labels need not be a topological ordering.
+            edges = [(i, j) for i, j in product(range(n), repeat=2) if pred[j] >> i & 1
+                     and not any(pred[j] >> v & 1 and pred[v] >> i & 1 for v in range(n))]
+            core = set()
+            for i, j in reversed(edges):
+                if i not in core and j not in core:
+                    core.update((i, j))
+            assert all(i in core or j in core for i, j in edges)
+            extensions = model["brute"](pred)
+            assert 0 < extensions <= factorial(n)
+            assert bool(core) == any(pred) == (extensions < factorial(n))
+            count += 1
+        counts.append(count)
+    assert counts == [1, 1, 3, 19, 219, 4231]
+    return sum(counts)
+
+
+def full_empty_grids():
+    """Compare the shortcut with all n+49 samples of the original empty-core grid."""
+    samples = 0
+    for n in range(13):
+        points = []
+        for t in range(1, n+50):
+            D = [[entry(0, t, i, 0)] for i in range(2)]
+            assert D == [[t], [1+2*t]] and model["check_generic"](D)
+            value = model["comom"](D, (n,), (1, 1))
+            assert value == model["reference"](D, (n,), (1, 1))
+            assert value == sum(t**i * (1+2*t)**(n-i) for i in range(n+1))
+            points.append((t, value))
+        coefficient = model["interp0"](points)
+        assert coefficient == 1 and coefficient * factorial(n) == model["brute"]([0]*n)
+        samples += len(points)
+    return samples
+
+
 def degree_bounds():
     """Integer rounding at the label-to-input conversion, including n = 0."""
     count = 0
@@ -460,3 +510,5 @@ if __name__ == "__main__":
     print(positive_frames(), "positive frame quotients and successor banks")
     print(recursive_samples(), "recursive calls,", mask_samples(), "masks through interpolation,",
           degree_bounds(), "degree conversions")
+    print(empty_core_dispatch(), "labelled posets,", full_empty_grids(),
+          "samples across 13 full empty-core grids")
