@@ -28,6 +28,7 @@ import HasseCallClock
 import HasseResumeHalt
 import HasseReconstructionTime
 import HasseSweepTime
+import HasseRootSetup
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -897,16 +898,31 @@ def recursiveFrame (targets : List ℤ) (answer : ℤ) : Bool :=
     (.work 24,cellWords 12 [-13]),(.work 25,cellWords 12 [7,-1])]
   check (childRoute pairedRecursive) 10000000 s (Function.update s .total (enc 12 answer))
 
+/-- On a nonempty core, replay the recursive part from the packed target.
+The remaining cost of the point call must equal the root charge plus t. -/
+def shortRoot (u : SampleSweep.Context) (s : Store SampleSweep.Reg)
+    (t ticks : ℕ) (answer : List Bool) : Bool :=
+  if u.h == 0 then true else
+    let cells := Segment.loadRoot u.h 24 u.census (observed.map fun k => (k, s k))
+    let start := Replay.store cells
+    let target := Function.update start .total answer
+    match runObserved Segment.rootFlow ticks start with
+    | none => false
+    | some (v,m) => m + Segment.rootCharge u.h u.n 24 + t == ticks &&
+        observed.all (fun k => v k == target k)
+
 /-- Replay each point separately in its actual place in the three-record
 table. Reject a wrong numerator or dirty scratch stack by returning zero. -/
 def shortPoint (u : SampleSweep.Context) (pairs : List ℤ) : SampleSweep.Measurement :=
   fun t rest out =>
     let base := Function.update (SampleSweep.bank u 24 3 rest out) .z (enc 24 t)
     let target := Function.update base .total (enc 24 (pairs.getD (2*rest.length+1) 0))
-    match runObserved pairedSample 20000000 (Function.update base .point (unary t)) with
+    let s := Function.update base .point (unary t)
+    match runObserved pairedSample 20000000 s with
     | none => (0, [])
     | some (v,ticks) =>
-      if observed.all (fun k => v k == target k) then (ticks, v .total) else (0, [])
+      if observed.all (fun k => v k == target k) && shortRoot u s t ticks (v .total)
+        then (ticks, v .total) else (0, [])
 
 /-- Check the emitted pairs independently of lagRecords, then pass the
 actual stacks to the interpolation flow. Both constant coefficients are
@@ -1121,7 +1137,8 @@ def reconstructionClocks : IO Unit := do
       let S := if h == 0 then (Reader.tableNodes h n).sum else G*(G+1)/2-1
       let prep := prepareTicks h n
       let sweep := sweepCharge G W k S
-      IO.println s!"Production h {h} n {n} sum {S} cleanup {cleanCost h n} width {prep} sweep {sweep} gridBound {Layout.gridOfCost h n}."
+      let setup := if h == 0 then 0 else Segment.rootCharge h n W * k + S
+      IO.println s!"Production h {h} n {n} sum {S} cleanup {cleanCost h n} width {prep} sweep {sweep} setup {setup} gridBound {Layout.gridOfCost h n}."
 
 /-- Reverse the only comparison. Its surviving tuple has index two. -/
 def reverseIsolated : Input where
@@ -1335,8 +1352,10 @@ def shortProper : IO Unit := do
   IO.println s!"Short records ready at {spent}, Lagrange {ticks}, suffix 2656."
   -- Controller prefix, dispatch, three supplied words, five empty cleanup loops.
   let fixed := 2154 + 11 + (5+5+40) + 5 + sweepCharge 5 40 4 14
-  unless decide (fixed < spent) do throw <| IO.userError "missing short point solves"
+  let setup := 4 * Segment.rootCharge 2 3 40 + 14
+  unless decide (fixed + setup < spent) do throw <| IO.userError "missing short point solves"
   IO.println s!"Short point solves by subtraction {spent-fixed}."
+  IO.println s!"Short recursive calls by subtraction {spent-fixed-setup}."
   IO.println s!"Short proper returned 3 in {used} of {fuel} transitions."
 
 /-- Exercise the standalone clock at zero, on a two-step flow,

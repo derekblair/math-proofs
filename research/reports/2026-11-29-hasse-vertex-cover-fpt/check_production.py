@@ -10,6 +10,7 @@ from os.path import commonprefix
 import check_flow as flow
 import check_interpolation as interp
 from check_lagrange import cost, defs, reader
+from check_root import root_charge
 from check_width import prepare_ticks, primitive
 
 
@@ -41,6 +42,11 @@ def check_growth():
         # Poly.__sub__ rejects a negative coefficient.
         difference = 2*bound - twice if upper else twice - 2*bound
         assert difference and all(value > 0 for value in difference.values())
+    h = reader["var"]("h")
+    root = reader["evaluate"](defs, "rootCharge", h, n, W)
+    margin = reader["evaluate"](defs, "setupError", u, c, h)
+    assert root*x - 2*lead
+    assert 2*lead + margin*x**4 - (root*(x+c) + (x+c)**2)
 
 
 def unary_list(points):
@@ -94,26 +100,31 @@ def components(h, n):
     a = G-len(missing)
     S = G*(G+1)//2-sum(missing)
     assert n+1 <= a <= G and a*(a+1) <= 2*S <= G*(G+1)
+    setup = 0
+    if h:
+        setup = a*root_charge(h, n, W, 0)+S
+        assert setup == a*cost("rootCharge", h, n, W)+S
     return (S, cost("cleanCost", h, n), prepare_ticks(h, n),
-            cost("sweepCharge", G, W, a, S), cost("gridOfCost", h, n))
+            cost("sweepCharge", G, W, a, S), setup, cost("gridOfCost", h, n))
 
 
 def predictions():
     for h, sizes in [(0, range(6)), (2, range(2, 6))]:
         for n in sizes:
-            S, clean, prep, sweep, grid = components(h, n)
+            S, clean, prep, sweep, setup, grid = components(h, n)
             yield (f"Production h {h} n {n} sum {S} cleanup {clean} width {prep} "
-                   f"sweep {sweep} gridBound {grid}.")
+                   f"sweep {sweep} setup {setup} gridBound {grid}.")
 
 
 if __name__ == "__main__":
     check_source()
     check_growth()
-    print(f"Checked {simulate()} mask sweeps with supplied numerators and both polynomial inequalities.")
+    print(f"Checked {simulate()} mask sweeps with supplied numerators and four polynomial inequalities.")
     assert len(list(predictions())) == 10
-    S, clean, prep, sweep, grid = components(2, 3)
-    charge = clean+prep+sweep
-    prefix = commonprefix([str(charge), str(charge+grid)])
-    assert charge > 2**1215
+    S, clean, prep, sweep, setup, grid = components(2, 3)
+    assert clean+prep+sweep > 2**1215 and clean+prep+sweep+setup > 2**1216
     print(f"Ten production formulas. At h=2, n=3 the sum is {S}.")
-    print(f"Without solves, [{charge}, {charge}+{grid}] has {len(prefix)} common leading digits.")
+    for name, charge in [("points", clean+prep+sweep), ("recursive calls", clean+prep+sweep+setup)]:
+        prefix = commonprefix([str(charge), str(charge+grid)])
+        print(f"Excluding {name}, adding up to {grid} grid transitions preserves "
+              f"{len(prefix)} of {len(str(charge))} digits beginning {prefix[:20]}.")

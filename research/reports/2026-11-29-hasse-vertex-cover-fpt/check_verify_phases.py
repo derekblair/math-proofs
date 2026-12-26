@@ -411,12 +411,17 @@ class ReceiptTests(TestCase):
     def test_short_solves(self):
         cost = run_path(str(Path(__file__).with_name("check_production.py")))["cost"]
         check = driver["check_short_solves"]
-        line = "Short point solves by subtraction 17."
-        check(line, 9478+17, cost)
-        for bad, end in [("", 9495), (line, 9496), (line+"\n"+line, 9495),
-                         (line.replace("17", "0"), 9478)]:
+        points = "Short point solves by subtraction 23683."
+        roots = "Short recursive calls by subtraction 17."
+        line = points+"\n"+roots
+        end = 33144+17
+        check(line, end, cost)
+        for bad in ["", points, roots, line+"\n"+line, line.replace("17", "18"),
+                    line.replace("23683", "23682"), line.replace("17", "0")]:
             with self.assertRaises(ValueError):
                 check(bad, end, cost)
+        with self.assertRaises(ValueError):
+            check(line, end+1, cost)
 
     def check_formula_rows(self, label, rows):
         def check(output, expected):

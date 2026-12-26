@@ -1,4 +1,5 @@
 import HasseProductionTime
+import HasseRootSetup
 
 /-! On a nonempty core, start each solve with a packed target and
 unit slot multiplicities. Account for dispatch, census packing,
@@ -9,24 +10,11 @@ set_option maxRecDepth 6000
 set_option maxHeartbeats 4000000
 local notation:max v "[" k " ↦ " t "]" => Function.update v k t
 
-def rootFlow : Flow Reg := withActive (routed pairedRecursive)
-
 /-- Reconstruct the entry to the recursive computation using the
 actual order, pending points and table prefix. -/
 def rootCells (I : Input) (d : Cut) (t : ℕ) (rest : List ℕ) (out : List Bool) :=
   let h := (Exec.core I).length
-  let M := 2*h+2
-  let xs := Loop.roundCensus I d.index
-  let s := sampleCells I d t rest out
-  let s := Replay.write (work 0) (targetWords (Reader.pairWidth h I.n) xs) s
-  let s := Replay.write (work 4) (ulist (List.ofFn (fun _ : Fin M => 1))) s
-  let s := Replay.write (work 5) [] s
-  let s := Replay.write (work 6) [] s
-  let s := Replay.write (work 7) [] s
-  let s := Replay.write (work 8) [] s
-  let s := Replay.write (work 9) [] s
-  let s := Replay.write (work 10) (unary M) s
-  Replay.write (work 11) (unary (types h - 1)) s
+  loadRoot h (Reader.pairWidth h I.n) (Loop.roundCensus I d.index) (sampleCells I d t rest out)
 
 theorem rootCells_eq (I : Input) (d : Cut) (t : ℕ) (rest : List ℕ) (out : List Bool) :
     Replay.store (rootCells I d t rest out) = countedRoot I d.index t rest out := by
@@ -35,7 +23,7 @@ theorem rootCells_eq (I : Input) (d : Cut) (t : ℕ) (rest : List ℕ) (out : Li
     rw [Child.packed, ← census_rows]
     simp only [← List.map_reverse, List.map_map, Function.comp_def, targetWords]
   unfold width at eq
-  simp only [rootCells, Replay.store_write, sampleCells_eq, eq, countedRoot, seededRoot,
+  simp only [rootCells, loadRoot, Replay.store_write, sampleCells_eq, eq, countedRoot, seededRoot,
     slotState, packedRoot, width, show unary 0 = [] from rfl]
 
 private theorem root_run (I : Input) (d : Cut) (valid : Valid I d)
@@ -77,10 +65,6 @@ def measureRoot (I : Input) (d : Cut) : Measurement := fun t rest out =>
     let result := (doubling trial (root_reaches I d t ok rest out)).result
     (result.1, result.2 .total)
   else (0, [])
-
-/-- All point-specific setup and cleanup costs equal this term plus t. -/
-def rootCharge (h n W : ℕ) :=
-  (9*n + 10*types h)*W + 20*n + 27*types h + 20*h + 36
 
 private theorem wrap_root (I : Input) (d : Cut) (pos : 0 < (Exec.core I).length) (t : ℕ)
     (rest : List ℕ) (out : List Bool) {m : ℕ}

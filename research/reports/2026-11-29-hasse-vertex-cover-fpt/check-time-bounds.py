@@ -90,6 +90,7 @@ SOURCES = {
                  "lagCleanupCost lagDivCost lagFinishCost lagrangeCost"),
     "PointReader": "readerCost countFactor", "SampleSweep": "overhead", "SampleRound": "cost",
     "SweepTime": "sweepCharge", "SweepGrowth": "sweepError",
+    "RootSetup": "rootCharge", "ProductionGrowth": "setupError",
     "SuccessorDivide": "finishCellCost", "SuccessorBlock": "emitCost",
     "LevelCount": "countLevelCost prepareLevelCost", "DiscardBank": "discardCost",
     "BankSweep": "sweepTime", "CloseLevel": "releaseCost", "OperandTime": "operandCap",
