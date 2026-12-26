@@ -95,20 +95,42 @@ theorem histogram (j : ℕ) :
 def baseline := Frontier.score ((selected P).eval (clip v) (coversB P.code.rel))
 
 theorem baseline_eq : baseline P v = maxSel (clip v) (coversB P.code.rel) := by
-  let xs := List.finRange P.code.N
-  let G := Covers P.code.rel
-  have nd : xs.Nodup := List.nodup_finRange _
-  have passed := (guess_spec P).2
-  obtain ⟨_,_,_,_,_,ok⟩ := Frontier.buildWith_checked xs (by simp [xs]) nd G
-    (t := guess P.code) (Frontier.terminalCut xs G) xs.length xs.toFinset ∅
-    (empty_subset _) (by simp) (by rw [sdiff_empty,List.toFinset_card_of_nodup nd]) passed
-  exact Frontier.score_eq (ok (clip v) (coversB P.code.rel) (fun x y e =>
-    ⟨by simp [xs],by simp [xs],of_decide_eq_true e⟩))
+  have h := selected_sound P (fun _ _ => True) v _ (window_span v)
+  exact Frontier.score_eq (h.numeric (coversB P.code.rel)
+    fun _ _ e => ⟨mem_univ _,mem_univ _,of_decide_eq_true e⟩)
 
-def counter : ℕ := (query P v a (window v) (baseline P v)).toNat
+/-- This counter never tabulates an interval of integer scores. -/
+def optimumMass : ℤ :=
+  let C := coversB P.code.rel
+  polarity P.code.N * read (optimal (fixes a) v (selected P) C)
+    (atLevel C a (baseline P v))
+
+theorem optimumMass_eq :
+    optimumMass P v a = mass v P.code.rel (baseline P v) a := by
+  have : IsStrictOrder _ P.code.rel := P.isPoset
+  let C := coversB P.code.rel
+  let k := atLevel C a (baseline P v)
+  have h := selected_sound P (fixes a) v _ (window_span v)
+  have ok : Frontier.Supported (Covers P.code.rel) univ C :=
+    fun _ _ e => ⟨mem_univ _,mem_univ _,of_decide_eq_true e⟩
+  have matchRoot : Match v C (selected P).root k k := by
+    intro S f r z _
+    refine ⟨rfl,fun strict => ?_⟩
+    have upper : selectionWeight (clip v) S ≤ baseline P v := by
+      rw [baseline_eq]
+      exact le_maxSel _ r
+    have ne : z ≠ (baseline P v : ℤ) := by omega
+    exact if_neg (fun t => ne t.1)
+  have peak := h.peak C ok k k matchRoot
+  change polarity P.code.N * read (optimal (fixes a) v (selected P) C) k = _
+  rw [peak]
+  simpa only [Fintype.card_fin] using
+    root_count a v (baseline P v) P.code.rel (selected P).root
+
+def counter : ℕ := (optimumMass P v a).toNat
 
 theorem counter_eq : counter P v a = (fiber bit (winners v P.code.rel) a).card := by
-  rw [counter,query_eq P v a _ (window_span v),baseline_eq]
+  rw [counter,optimumMass_eq,baseline_eq]
   exact SignedDecisions.count_eq v P.code.rel a
 
 theorem indices (es : List (Fin P.code.N × Fin P.code.N))
