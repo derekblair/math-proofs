@@ -2,8 +2,8 @@ import HasseFramedTime
 import HassePairedRun
 
 /-! The concrete counting program, from the first header bit to halt.
-Only the interpolation subflow is a parameter of the test harness.
-The production body fixes it to the grid, paired solver and Lagrange flow. -/
+The interpolation subflow is shared by the uniform grid implementation
+and the version that handles an empty core directly. -/
 namespace HasseCounting.Stack.SampleSweep
 open HasseVertexCoverFPT Reg
 set_option maxRecDepth 6000
@@ -49,6 +49,21 @@ noncomputable def pairedConsumer : Ctrl.Consumer Private loop (.work .acc) :=
     controller_work controller_disjoint (by decide) accumulator_fresh addition_scratch
 
 theorem pairedBody_eq : Ctrl.body loop (.work .acc) pairedConsumer = pairedBody := rfl
+
+/-- Share the exact outer budget across consumers with the same
+output width, preparation and cleanup. Only the round cost varies. -/
+theorem controllerBudget_eq (c : Ctrl.Consumer Private loop (.work .acc)) (I : Input)
+    (hw : c.width I.n = Points.interpWidth I.n)
+    (hp : c.preCost I = Points.interpWidthCost I.n + 3 * Points.interpWidth I.n + 2)
+    (hd : c.postCost I = Points.interpWidth I.n + 1) :
+    Ctrl.cost loop (.work .acc) c I + (I.n+1) + (Points.interpWidth I.n+1) =
+      Loop.ordersCost I (c.roundCost I) + (9*I.n*I.n + 9*I.n + 27) := by
+  have matrix : (comparisonBits I).length = I.n * I.n := by
+    simp [comparisonBits, Exec.matrix_flat]
+  unfold Ctrl.cost
+  rw [hp, hd, matrix, hw, enc_length]
+  unfold Points.interpWidth Points.interpWidthCost Layout.mulUCost
+  ring
 
 noncomputable def pairedBodyCost (I : Input) := Ctrl.cost loop (.work .acc) pairedConsumer I
 

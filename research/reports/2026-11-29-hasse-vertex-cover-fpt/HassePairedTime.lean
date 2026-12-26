@@ -62,16 +62,8 @@ theorem pairedOrders_labels (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
 single summand. The outer scans include the false delimiter and halt. -/
 theorem pairedCost_eq (I : Input) :
     pairedBodyCost I + (I.n+1) + (Points.interpWidth I.n+1) =
-      Loop.ordersCost I (pairedConsumer.roundCost I) + (9*I.n*I.n + 9*I.n + 27) := by
-  have matrix : (comparisonBits I).length = I.n * I.n := by
-    simp [comparisonBits, Exec.matrix_flat]
-  unfold pairedBodyCost Ctrl.cost
-  rw [matrix, enc_length]
-  let w := Points.interpWidth I.n
-  change Points.interpWidthCost I.n + 3*w + 2 + Loop.ordersCost I (pairedConsumer.roundCost I) +
-    (w+1) + (I.n*I.n+1) + (I.n+1) + w + 1 + (I.n+1) + (w+1) = _
-  unfold w Points.interpWidth Points.interpWidthCost Layout.mulUCost
-  ring
+      Loop.ordersCost I (pairedConsumer.roundCost I) + (9*I.n*I.n + 9*I.n + 27) :=
+  controllerBudget_eq pairedConsumer I rfl rfl rfl
 
 noncomputable def pairedFactor (k : ℕ) := Ctrl.ordFactor k (pairedRoundFactor k) + 27
 
