@@ -156,6 +156,7 @@ import HassePairedEntry
 import HassePairedRun
 import HasseFramedTime
 import HassePairedController
+import HassePairedTime
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -237,7 +238,7 @@ open Lean
     `HasseRowBranch, `HassePopulationWord, `HasseCellOperand, `HasseConvolutionWord,
     `HasseScaledRow, `HasseScaledTime, `HasseDigitMatch, `HasseOffsetMatch,
     `HasseCoefficientWord, `HasseConvolutionScan, `HasseOrdinaryRow, `HasseOrdinaryTime,
-    `HassePairedEntry, `HassePairedRun, `HasseFramedTime, `HassePairedController]
+    `HassePairedEntry, `HassePairedRun, `HasseFramedTime, `HassePairedController, `HassePairedTime]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1219,6 +1220,7 @@ open Lean
 #print axioms HasseCounting.Stack.Ctrl.body_headed
 #print axioms HasseCounting.Stack.Ctrl.entry_of
 #print axioms HasseCounting.Stack.Ctrl.computes_of_consumer
+#print axioms HasseCounting.Stack.Ctrl.ordFactor_primitive
 #print axioms HasseCounting.Stack.Ctrl.factor_primitive
 #print axioms HasseCounting.Stack.Ctrl.parts_le
 #print axioms HasseCounting.Stack.Ctrl.cost_bound
@@ -2375,3 +2377,14 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.pairedBodyCost
 #print axioms HasseCounting.Stack.SampleSweep.pairedBody_runs
 #print axioms HasseCounting.Stack.SampleSweep.pairedTrace
+#print axioms HasseCounting.Stack.SampleSweep.pairedRoundFactor
+#print axioms HasseCounting.Stack.SampleSweep.pairedRoundFactor_prim
+#print axioms HasseCounting.Stack.SampleSweep.pairedRound_labels
+#print axioms HasseCounting.Stack.SampleSweep.pairedOrders_labels
+#print axioms HasseCounting.Stack.SampleSweep.pairedCost_eq
+#print axioms HasseCounting.Stack.SampleSweep.pairedFactor
+#print axioms HasseCounting.Stack.SampleSweep.pairedFactor_prim
+#print axioms HasseCounting.Stack.SampleSweep.pairedCost_labels
+#print axioms HasseCounting.Stack.SampleSweep.pairedTrace_bounds
+#print axioms HasseCounting.Stack.SampleSweep.pairedMachine_raw
+#print axioms HasseCounting.Stack.SampleSweep.pairedCountingTime

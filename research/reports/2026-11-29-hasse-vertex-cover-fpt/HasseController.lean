@@ -736,17 +736,21 @@ def exponent (e pd : ℕ) : ℕ := max (max 4 e) (pd+2)
 /-- The factor of the uniform bound for such a consumer. -/
 def factor (rc pf : ℕ → ℕ) (k : ℕ) : ℕ := ordFactor k (rc k) + 7 * pf k + 2^7
 
-theorem factor_primitive (rc pf : ℕ → ℕ) (hrc : Nat.Primrec rc) (hpf : Nat.Primrec pf) :
-    Nat.Primrec (factor rc pf) := by
+theorem ordFactor_primitive (rc : ℕ → ℕ) (hrc : Nat.Primrec rc) :
+    Nat.Primrec (fun k => ordFactor k (rc k)) := by
   have c := Nat.Primrec.const
   have x := Nat.Primrec.id
   have c2k : Nat.Primrec fun k => (2*k)^(2*k) :=
     HasseCounting.power (HasseCounting.times (c 2) x) (HasseCounting.times (c 2) x)
   have cK6 : Nat.Primrec fun k => (2*k+1)^6 :=
     HasseCounting.power (HasseCounting.plus (HasseCounting.times (c 2) x) (c 1)) (c 6)
-  have cO : Nat.Primrec fun k => ordFactor k (rc k) :=
-    HasseCounting.times (HasseCounting.plus c2k (c 1))
-      (HasseCounting.times (c (2^31)) (HasseCounting.plus cK6 hrc))
+  exact HasseCounting.times (HasseCounting.plus c2k (c 1))
+    (HasseCounting.times (c (2^31)) (HasseCounting.plus cK6 hrc))
+
+theorem factor_primitive (rc pf : ℕ → ℕ) (hrc : Nat.Primrec rc) (hpf : Nat.Primrec pf) :
+    Nat.Primrec (factor rc pf) := by
+  have c := Nat.Primrec.const
+  have cO := ordFactor_primitive rc hrc
   have h7 : Nat.Primrec fun k => 7 * pf k := HasseCounting.times (c 7) hpf
   exact HasseCounting.plus (HasseCounting.plus cO h7) (c (2^7))
 
