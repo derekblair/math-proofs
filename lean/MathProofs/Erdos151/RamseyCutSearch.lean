@@ -1,0 +1,93 @@
+import MathProofs.Erdos151.RamseyRowCheck
+
+/-! A search for the independent rows of a rooted extension.
+Keep multiplicities, choose a shortest remaining row first and break
+ties by its mask. Prune by the edge budget and by pairwise misses.
+At a leaf check all independent sets, including the smaller ones. -/
+open Finset
+namespace Erdos151.ActiveCuts.RowMasks.CutSearch
+
+structure Pick where
+  bits : ℕ
+  size : ℕ
+  hits : ℕ
+
+def follows (x y : Pick) : Bool :=
+  (x.hits &&& y.hits == 0) &&
+    decide (x.size < y.size ∨ (x.size = y.size ∧ x.bits ≤ y.bits))
+
+def chooseRows (k : ℕ) : ℕ → ℕ → List Pick → List (List ℕ)
+  | 0, _, _ => [[]]
+  | d+1, t, pool => pool.flatMap fun x =>
+      if (d+1)*x.size ≤ t ∧ t ≤ x.size + d*k then
+        (chooseRows k d (t-x.size) (pool.filter (follows x))).map (x.bits :: ·)
+      else []
+
+def largest (g : List ℕ) (k : ℕ) := (allRows g).filter fun z => z.2 == k
+
+def pick (g : List ℕ) (k : ℕ) (z : ℕ × ℕ) : Pick :=
+  ⟨z.1,z.2,signatureAt k z.1 (largest g k)⟩
+
+def candidates (g : List ℕ) (k d t : ℕ) :=
+  chooseRows k d t ((allRows g).map (pick g k))
+
+def respects (g : List ℕ) (k : ℕ) (xs : List ℕ) : Bool :=
+  (allRows g).all fun z =>
+    decide (z.2 + (xs.filter fun a => z.1 &&& a == 0).length ≤ k+1)
+
+def completions (g : List ℕ) (k d t : ℕ) :=
+  (candidates g k d t).filter (respects g k)
+
+noncomputable section
+open scoped Classical
+variable {V : Type*} {W : Finset V} {k d t : ℕ} {pool : List Pick}
+
+/-- The remaining pool can contain several rows with the same mask.
+Only the vertices selecting them must be different. -/
+theorem chooseRows_complete (p : V → Pick) (num : W.card = d)
+    (budget : (∑ w ∈ W, (p w).size) = t)
+    (mem : ∀ w ∈ W, p w ∈ pool)
+    (bound : ∀ w ∈ W, (p w).size ≤ k)
+    (apart : ∀ x ∈ W, ∀ y ∈ W, x ≠ y → (p x).hits &&& (p y).hits = 0) :
+    ∃ ws : List V, ws.Nodup ∧ ws.toFinset = W ∧
+      ws.map (fun w => (p w).bits) ∈ chooseRows k d t pool := by
+  induction d generalizing W t pool with
+  | zero =>
+    exact ⟨[],by simp,by simp [card_eq_zero.mp num],by simp [chooseRows]⟩
+  | succ d ih =>
+    obtain ⟨a,i,least⟩ := exists_min_image W (fun w => (p w).size) (card_pos.mp (by omega))
+    let F := W.filter fun w => (p w).size = (p a).size
+    obtain ⟨x,j,tie⟩ := exists_min_image F (fun w => (p w).bits) ⟨a,mem_filter.mpr ⟨i,rfl⟩⟩
+    obtain ⟨m,e⟩ := mem_filter.mp j
+    have low (w) (u : w ∈ W) : (p x).size ≤ (p w).size := e.le.trans (least w u)
+    have left : (W.erase x).card = d := by rw [card_erase_of_mem m,num,Nat.add_sub_cancel]
+    have next (w) (u : w ∈ W.erase x) : p w ∈ pool.filter (follows (p x)) := by
+      obtain ⟨ne,r⟩ := mem_erase.mp u
+      apply List.mem_filter.mpr
+      refine ⟨mem w r,?_⟩
+      simp [follows,apart x m w r ne.symm]
+      rcases (low w r).eq_or_lt with eq | lt
+      · exact .inr ⟨eq,tie w (mem_filter.mpr ⟨r,eq.symm.trans e⟩)⟩
+      exact .inl lt
+    have lower := sum_le_sum low
+    rw [sum_const,smul_eq_mul,num,budget] at lower
+    have upper := sum_le_sum (s := W.erase x) fun w u => bound w (mem_erase.mp u).2
+    rw [sum_const,smul_eq_mul,left] at upper
+    rw [← add_sum_erase _ _ m] at budget
+    obtain ⟨ws,nd,allW,ok⟩ := ih left
+      (show (∑ w ∈ W.erase x, (p w).size) = t-(p x).size by omega) next
+      (fun w u => bound w (mem_erase.mp u).2)
+      (fun y u z v => apart y (mem_erase.mp u).2 z (mem_erase.mp v).2)
+    have fresh : x ∉ ws := by
+      intro hx
+      have h : x ∈ ws.toFinset := List.mem_toFinset.mpr hx
+      rw [allW] at h
+      exact (mem_erase.mp h).1 rfl
+    refine ⟨x :: ws,List.nodup_cons.mpr ⟨fresh,nd⟩,by simp [allW,m],?_⟩
+    rw [chooseRows,List.mem_flatMap]
+    refine ⟨p x,mem x m,?_⟩
+    rw [if_pos (And.intro lower (show t ≤ (p x).size + d*k by omega))]
+    exact List.mem_map.mpr ⟨_,ok,rfl⟩
+
+end
+end Erdos151.ActiveCuts.RowMasks.CutSearch

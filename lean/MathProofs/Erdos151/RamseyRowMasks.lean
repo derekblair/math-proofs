@@ -1,22 +1,24 @@
 import MathProofs.Erdos151.RamseyMaximalRows
 
-/-! Enumerate independent dominating sets from adjacency masks.
+/-! Enumerate independent sets, optionally requiring domination, from adjacency masks.
 Only the numbering of the graph is an input. The search carries both
 the selected vertices and the union of their closed neighborhoods. -/
 open Finset
 namespace Erdos151.ActiveCuts.RowMasks
 
 /-- Visit the indices below k in descending order. At a leaf retain
-only dominating sets. Each output records a mask and its cardinality. -/
-def walk (g : List ℕ) : ℕ → ℕ → ℕ → ℕ → List (ℕ × ℕ)
+only dominating sets when maxOnly is true. Each output records a mask and its cardinality. -/
+def walk (maxOnly : Bool) (g : List ℕ) : ℕ → ℕ → ℕ → ℕ → List (ℕ × ℕ)
   | 0, a, b, s =>
-    if (List.range g.length).all b.testBit then [(a,s)] else []
+    if maxOnly = true → (List.range g.length).all b.testBit = true then [(a,s)] else []
   | k+1, a, b, s =>
-    walk g k a b s ++
+    walk maxOnly g k a b s ++
       if b.testBit k then [] else
-        walk g k (a ||| 2^k) ((b ||| 2^k) ||| g.getD k 0) (s+1)
+        walk maxOnly g k (a ||| 2^k) ((b ||| 2^k) ||| g.getD k 0) (s+1)
 
-def rows (g : List ℕ) := walk g g.length 0 0 0
+def rows (g : List ℕ) := walk true g g.length 0 0 0
+
+def allRows (g : List ℕ) := walk false g g.length 0 0 0
 
 noncomputable section
 open scoped Classical
@@ -86,8 +88,8 @@ theorem State.take (h : State G Q f g.length (k+1) a b s I) (r : Layout G Q g f)
     · exact .inr e.symm
     exact .inl (.inl (.inr ⟨x,m,e⟩))
 
-theorem walk_sound (r : Layout G Q g f) (le : k ≤ g.length)
-    (h : State G Q f g.length k a b s I) {z : ℕ × ℕ} (m : z ∈ walk g k a b s) :
+theorem walk_sound {maxOnly : Bool} (r : Layout G Q g f) (le : k ≤ g.length)
+    (h : State G Q f g.length k a b s I) {z : ℕ × ℕ} (m : z ∈ walk maxOnly g k a b s) :
     ∃ T ⊆ Q, Independent G T ∧ T.card = z.2 ∧ Codes f g.length z.1 T := by
   induction k generalizing a b s I with
   | zero =>
@@ -104,18 +106,21 @@ theorem walk_sound (r : Layout G Q g f) (le : k ≤ g.length)
     next => exact (List.not_mem_nil m).elim
     next free => exact ih (by omega) (h.take r (by omega) free) m
 
-theorem walk_complete (r : Layout G Q g f) (mx : MaxRow G Q J) (le : k ≤ g.length)
+theorem walk_complete {maxOnly : Bool} (r : Layout G Q g f)
+    (row : J ⊆ Q ∧ Independent G J) (maximal : maxOnly = true → MaxRow G Q J)
+    (le : k ≤ g.length)
     (h : State G Q f g.length k a b s I) (sub : I ⊆ J)
     (agree : ∀ i, k ≤ i → i < g.length → f i ∈ J → f i ∈ I) :
-    ∃ z ∈ walk g k a b s, Codes f g.length z.1 J := by
+    ∃ z ∈ walk maxOnly g k a b s, Codes f g.length z.1 J ∧ J.card = z.2 := by
   induction k generalizing a b s I with
   | zero =>
     have eq : I = J := Subset.antisymm sub (by
       intro x m
-      obtain ⟨i,t,rfl⟩ := r.onto x (mx.1.1 m)
+      obtain ⟨i,t,rfl⟩ := r.onto x (row.1 m)
       exact agree i (Nat.zero_le _) t m)
     subst I
-    have allBits : (List.range g.length).all b.testBit = true := by
+    have allBits : maxOnly = true → (List.range g.length).all b.testBit = true := by
+      intro on
       apply List.all_eq_true.mpr
       intro i u
       have t := List.mem_range.mp u
@@ -123,10 +128,10 @@ theorem walk_complete (r : Layout G Q g f) (mx : MaxRow G Q J) (le : k ≤ g.len
       by_contra no
       have ind := h.ind.insert_of (b := f i) (fun x m e => no (.inr ⟨x,m,e⟩))
       have small : insert (f i) J ⊆ J :=
-        mx.2 ⟨insert_subset (r.point i t) h.sub,ind⟩ (subset_insert _ _)
+        (maximal on).2 ⟨insert_subset (r.point i t) h.sub,ind⟩ (subset_insert _ _)
       exact no (.inl (small (mem_insert_self _ _)))
     rw [walk,if_pos allBits]
-    exact ⟨(a,s),List.mem_singleton.mpr rfl,h.bits⟩
+    exact ⟨(a,s),List.mem_singleton.mpr rfl,h.bits,h.size⟩
   | succ k ih =>
     have t : k < g.length := by omega
     by_cases m : f k ∈ J
@@ -134,7 +139,7 @@ theorem walk_complete (r : Layout G Q g f) (mx : MaxRow G Q J) (le : k ≤ g.len
         intro e
         rcases (h.blocked k t).mp e with u|⟨x,u,d⟩
         · exact h.fresh k (by omega) u
-        exact mx.1.2 m (sub u) d
+        exact row.2 m (sub u) d
       obtain ⟨z,w,p⟩ := ih (by omega) (h.take r t free) (insert_subset m sub) (by
         intro i l u v
         by_cases eq : i = k
@@ -152,13 +157,22 @@ theorem walk_complete (r : Layout G Q g f) (mx : MaxRow G Q J) (le : k ≤ g.len
 
 theorem Layout.sound (r : Layout G Q g f) {z : ℕ × ℕ} (m : z ∈ rows g) :
     ∃ T ⊆ Q, Independent G T ∧ T.card = z.2 ∧ Codes f g.length z.1 T :=
-  walk_sound r (le_refl _) (initial G Q f _) m
+  walk_sound (maxOnly := true) r (le_refl _) (initial G Q f _) m
 
 theorem Layout.complete (r : Layout G Q g f) (mx : MaxRow G Q J) :
-    ∃ z ∈ rows g, Codes f g.length z.1 J :=
-  walk_complete r mx (le_refl _) (initial G Q f _) (empty_subset _) (by
-    intro i l u
-    omega)
+    ∃ z ∈ rows g, Codes f g.length z.1 J := by
+  obtain ⟨z,m,c,_⟩ := walk_complete (maxOnly := true) r mx.1 (fun _ => mx)
+    (le_refl _) (initial G Q f _) (empty_subset _) (by intro i l u; omega)
+  exact ⟨z,m,c⟩
+
+theorem Layout.all_sound (r : Layout G Q g f) {z : ℕ × ℕ} (m : z ∈ allRows g) :
+    ∃ T ⊆ Q, Independent G T ∧ T.card = z.2 ∧ Codes f g.length z.1 T :=
+  walk_sound (maxOnly := false) r (le_refl _) (initial G Q f _) m
+
+theorem Layout.all_complete (r : Layout G Q g f) (sub : J ⊆ Q) (ind : Independent G J) :
+    ∃ z ∈ allRows g, Codes f g.length z.1 J ∧ J.card = z.2 :=
+  walk_complete (maxOnly := false) r ⟨sub,ind⟩ (by simp)
+    (le_refl _) (initial G Q f _) (empty_subset _) (by intro i l u; omega)
 
 end
 end Erdos151.ActiveCuts.RowMasks

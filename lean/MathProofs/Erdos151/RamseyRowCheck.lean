@@ -7,10 +7,12 @@ Test the second condition by searching suffixes for disjoint signatures. -/
 open Finset
 namespace Erdos151.ActiveCuts.RowMasks
 
-def signature (a : ℕ) : List (ℕ × ℕ) → ℕ
+def signatureAt (k a : ℕ) : List (ℕ × ℕ) → ℕ
   | [] => 0
-  | t :: ts => (signature a ts <<< 1) |||
-      (if t.2 = 6 ∧ t.1 &&& a = 0 then 1 else 0)
+  | t :: ts => (signatureAt k a ts <<< 1) |||
+      (if t.2 = k ∧ t.1 &&& a = 0 then 1 else 0)
+
+abbrev signature := signatureAt 6
 
 def everyTail (p : ℕ → List ℕ → Bool) : List ℕ → Bool
   | [] => true
@@ -28,32 +30,37 @@ def check (g : List ℕ) : Bool :=
   let xs := signatures g
   (xs.all fun x => x != 0) && excludes 6 xs
 
-theorem common_bit {a b i : ℕ} {ts : List (ℕ × ℕ)}
-    (u : (signature a ts).testBit i = true) (v : (signature b ts).testBit i = true) :
-    ∃ t ∈ ts, t.2 = 6 ∧ t.1 &&& a = 0 ∧ t.1 &&& b = 0 := by
+theorem common_bit_at {k a b i : ℕ} {ts : List (ℕ × ℕ)}
+    (u : (signatureAt k a ts).testBit i = true) (v : (signatureAt k b ts).testBit i = true) :
+    ∃ t ∈ ts, t.2 = k ∧ t.1 &&& a = 0 ∧ t.1 &&& b = 0 := by
   induction ts generalizing i with
-  | nil => simp [signature] at u
+  | nil => simp [signatureAt] at u
   | cons t ts ih =>
     have one (j : ℕ) : (1 : ℕ).testBit j = decide (0 = j) := Nat.testBit_two_pow (n := 0) (m := j)
     cases i with
     | zero =>
       refine ⟨t,List.mem_cons_self ..,?_⟩
-      have head (x : ℕ) (w : (signature x (t :: ts)).testBit 0 = true) :
-          t.2 = 6 ∧ t.1 &&& x = 0 := by
+      have head (x : ℕ) (w : (signatureAt k x (t :: ts)).testBit 0 = true) :
+          t.2 = k ∧ t.1 &&& x = 0 := by
         by_contra no
-        rw [signature,if_neg no,Nat.testBit_or,Nat.testBit_shiftLeft] at w
+        rw [signatureAt,if_neg no,Nat.testBit_or,Nat.testBit_shiftLeft] at w
         simp at w
       exact ⟨(head a u).1,(head a u).2,(head b v).2⟩
     | succ i =>
-      have tail (x : ℕ) (w : (signature x (t :: ts)).testBit (i+1) = true) :
-          (signature x ts).testBit i = true := by
-        by_cases hit : t.2 = 6 ∧ t.1 &&& x = 0
-        · rw [signature,if_pos hit,Nat.testBit_or,Nat.testBit_shiftLeft,one] at w
+      have tail (x : ℕ) (w : (signatureAt k x (t :: ts)).testBit (i+1) = true) :
+          (signatureAt k x ts).testBit i = true := by
+        by_cases hit : t.2 = k ∧ t.1 &&& x = 0
+        · rw [signatureAt,if_pos hit,Nat.testBit_or,Nat.testBit_shiftLeft,one] at w
           simpa using w
-        rw [signature,if_neg hit,Nat.testBit_or,Nat.testBit_shiftLeft] at w
+        rw [signatureAt,if_neg hit,Nat.testBit_or,Nat.testBit_shiftLeft] at w
         simpa using w
       obtain ⟨z,m,p⟩ := ih (tail a u) (tail b v)
       exact ⟨z,List.mem_cons_of_mem _ m,p⟩
+
+theorem common_bit {a b i : ℕ} {ts : List (ℕ × ℕ)}
+    (u : (signature a ts).testBit i = true) (v : (signature b ts).testBit i = true) :
+    ∃ t ∈ ts, t.2 = 6 ∧ t.1 &&& a = 0 ∧ t.1 &&& b = 0 :=
+  common_bit_at (k := 6) u v
 
 /-- Find the first member of a nonempty set in the scan. -/
 theorem peel {p : ℕ → List ℕ → Bool} {xs : List ℕ} {D : Finset ℕ}
