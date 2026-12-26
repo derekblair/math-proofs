@@ -459,7 +459,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 41 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 42 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -690,9 +690,45 @@ examples. It resumed each call at step 255, ran 769 more steps and
 compared the control label and every stack with standalone replay.
 It then reconstructed each return **separately** by convolution.
 Twelve returns led to another entry and seven to halt. These checks
-leave the intervening interpolation unobserved. The coordinator's
-tranche 40 receipt covers 40 modules. See the [verification record](../../../VERIFY-187.md#tranche-41-resuming-interpolation)
-for the pending 335-module audit, executable checks and kernel replay.
+leave the intervening interpolation unobserved.
+
+### Reconstruction time after the last sample
+
+The proposed [record clock](HasseRecordClock.lean) splits each call
+at the first instruction of Lagrange reconstruction. Let $p_i$ be the
+time spent building the grid, preparing the width and running the
+original recursive solver through the last sample of call $i$.
+Write $J$ for the rest of that call. The proposed identity
+$c_i=p_i+J$ uses the **same** $J$ for every compatible order.
+
+* [Insert each missing label](HasseOrderVisits.lean) before its first
+  strict successor, or at the end if there is none. This preserves the
+  original subsequence. Each compatible order therefore has an extension.
+  Its [contribution and coefficient](HasseOrderPositive.lean) are both
+  positive, and $q$ is at most the number of full extensions.
+* The samples have denominator one. In the product of the unreduced
+  weight denominators, nodes $t_i,t_j$ contribute
+  $(t_i-t_j)(t_j-t_i)=-(t_i-t_j)^2$. With $a$ distinct nodes,
+  [both division operands](HasseLagrangeSigns.lean) are negative
+  exactly when $a(a-1)/2$ is odd. This argument allows signed samples
+  and arbitrary node order.
+* [Summing the loops](HasseLagrangeFormula.lean) now needs only $a$,
+  the pair width $W$ and the output width $w=n^2+2$. All three are
+  [functions of $h,n$](HasseReconstructionTime.lean). The formula takes
+  a fixed number of integer operations once those dimensions are known.
+  Computing $a$ by the original grid tests can still be very expensive.
+
+With $s$ ordinary steps through halt, the proposed paired time is
+$s+\sum_i p_i+qJ$. The adaptive controller adds $q(3h+5)$.
+[At the last call's reconstruction entry](HasseRecordResume.lean)
+both need exactly $J+b$ more steps. For one edge and one isolated
+label, the [Python calculation](check_lagrange.py) gives $a=60\,555\,267$
+and a 745-digit $J$. Here $b=2656$. The time $p_1$ remains unmeasured.
+
+The coordinator's tranche 41 receipt covers the default 40 modules.
+See the [verification record](../../../VERIFY-187.md#tranche-42-reconstruction-time)
+for the polynomial, local checks and pending 341-module compilation,
+axiom audit, kernel replay, executable checks and PDF rebuild.
 
 ## Near-optimal jump score histograms
 

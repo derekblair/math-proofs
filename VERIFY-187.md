@@ -1,19 +1,19 @@
 # Verification of PR #187
 
-**Tranche 41 is PARTIAL, UNVERIFIED.** The [new source](#tranche-41-resuming-interpolation)
-proposes a way to resume either controller from inside any interpolation
-call. It gives the exact remaining time in terms of the literal call
-durations. The Python checks ran prefixes and restarted separately from
-returns reconstructed by convolution. A run of unmodified interpolation
-from entry through halt remains unobserved.
+**Tranche 42 is PARTIAL, UNVERIFIED.** The [new source](#tranche-42-reconstruction-time)
+gives a proposed exact time for Lagrange reconstruction after the last
+sample record. It depends only on the core size and label count.
+The original record production times are still unknown. No unmodified
+proper-core interpolation has been observed through halt.
 
 The coordinator reports **VERIFIED PARTIAL** for the default
 [40-module check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check.sh)
-on bakkie at tranche 40 head `507060339a89`. The full FPT machine theorem
-still awaits fresh compilation, an axiom audit, kernel replay and
-executable checks. The [source](preprints/hasse-vertex-cover-fpt/paper.tex)
-is at tranche 41. The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
-is the coordinator's tranche 40 build.
+on bakkie at tranche 41 head `27d4a7f3cb75`. Full machine compilation,
+axiom audit, kernel replay and executable checks remain pending.
+The [source](preprints/hasse-vertex-cover-fpt/paper.tex) is at tranche 42.
+The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) is the coordinator's
+tranche 41 build. Status statements below the latest entry refer to
+their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
 encoded input, [algebraic bounds](#what-the-bounds-measure), the [controller](#the-controller-and-its-uniform-bound),
@@ -400,6 +400,166 @@ The open question is whether the complete proofs check.
 3. The consumer is built from a term stage ([HasseConsumer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseConsumer.lean)), the term stage from an interpolation stage ([HasseStage](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStage.lean)), the interpolation stage from a points stage ([points stages](#points-stages-and-the-grid-stage-in-a-round)), and the points stage from an evaluation stage and the Lagrange stage ([evaluation stage](#pairs-the-lagrange-stage-and-the-evaluation-stage)). The remaining witness is exactly one **bounded evaluation stage** (`EvalStageBounded` in [HasseEvaluation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEvaluation.lean)). It is an evaluation stage: a flow that, in a round `j < rounds I` with `valid I j = true` on the core order `c = pick (Exec.core I) (tuple I j)`, starts from the store `gridded r ρ I j Wd (interpWidth I.n) b`: the round's store with the grid's bits, sizes, counts and tables of `c` on the layout stacks `ρ`, the bit length `n²+2` on `Wd`, and `Out` and the scratch stacks empty. It ends in the evaluated store within `cost I`: on the Lagrange stage's four input stacks, the number of retained points, a record per point holding the point and the numerator of its value over a common denominator, the denominator's word and the pair width; the grid's stacks empty again and every other stack restored. Its points must be the retained grid points of the order, and its pairs the evaluator's point values `Exec.point (perturb D B t) 1 (signed census)`, with `D` and `B` the round's tables. Its count, pair width and cost must be bounded by primitive-recursive factors of the cover bound times one power of the input length and one, as `bcount k (L+1)^e`, `bpwidth k (L+1)^e` and `bcost k (L+1)^e`. The [point reader](#the-point-reader) provides its points and their count on stacks, with `hinj`, `hpos` and `himage` and the bound on the count. The empty-core branch now has a concrete preparation, frame, width, magnitude estimates and uniform bound. For larger alphabets, supply a `PositiveSolver`. Supply the continuation from the completed initial bank in `positiveOfBanks`. It must compute the active base value, update successor levels, construct the scaled rows and determinant tables on stacks, and feed the bounded divider. Restore the suspended state with the numerator on `total`. The wrapper returns it to the sample traversal. Width preparation is proved. Bound the intermediate arithmetic and supply the uniform cost proof for one solver call. The general sweep uses denominator one even for empty cores. The empty branch now supplies that normalization on the shared bank. The Leibniz flow works on prepared tables. The recursive solves can normalize after each cell, while the Lagrange stage uses unreduced pairs. Its widths must come from the input, with every intermediate value bounded. The Lagrange stage, the points stage from the two stages, and the headline from a bounded evaluation stage are done.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
+
+## Tranche 42 reconstruction time
+
+**PARTIAL, UNVERIFIED.** The clean worktree at `27d4a7f3cb75` was
+fast-forwarded to the coordinator's PDF rebuild `bfa929be448b`.
+The new proof and check sources through `776574707` await bakkie.
+No Lean command, build, installation or PDF rendering ran on xanthe.
+
+### Scope of the tranche 41 receipt
+
+The coordinator reports that the default `check.sh` returned 0 on
+bakkie at `27d4a7f3cb75` around 14:11 PST on 2026-12-26.
+The receipt for `~/projects/math/verify-20261226i/187.log` reports
+207 axiom lines, zero `sorryAx` and zero errors. This is **VERIFIED
+PARTIAL** for the 40 listed modules. They include the target definition
+and omit the proposed machine proofs. The source has 209 scoped
+requests. The receipt does not break down the responses by whether
+the declaration depends on any axioms.
+
+### A shared time for all compatible orders
+
+For a proper nonempty core let $h$ be its size, $n$ the number of
+labels and $q$ the number of surviving orders. Split call $i$ just
+before the first Lagrange instruction. The [evaluation proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEvaluation.lean)
+now exposes the intermediate store and the exact duration of the
+remaining flow. Three observations give the proposed duration $J$.
+
+1. A [compatible list](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseOrderVisits.lean) extends to a full
+   linear extension preserving its projection. Insert each missing
+   vertex immediately before its first successor or append it. A later
+   predecessor would already contradict the order by transitivity.
+   Thus every surviving order contributes at least one. Its
+   [coefficient](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseOrderPositive.lean) is positive because
+   multiplying it by the census factorials gives that contribution.
+   In particular $q$ is at most the total number of extensions.
+2. The original samples have denominator one. Appending node $t_k$
+   multiplies the accumulated denominator by
+   $(-1)^k\prod_{j<k}(t_j-t_k)^2$. The nodes are distinct.
+   With $a$ nodes let $\varepsilon=(a(a-1)/2)\bmod 2$.
+   [Both operands](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseLagrangeSigns.lean) of the final division
+   have negative sign exactly when $\varepsilon=1$. No sorting
+   or assumption on the signs of the individual samples is needed.
+3. [Adding a row and column](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseLagrangeFormula.lean) pairs
+   the two orientations of each off-diagonal charge. Their sum is
+   affine in the old index. Include the diagonal, setup, division
+   and cleanup. For pair width $W$ and output width $w=n^2+2$
+   the proposed polynomial is
+
+$$
+\begin{aligned}
+2J={}&(6W+7)a^3+(8W^2+108W+121)a^2\\
+    &+(12W^2+116W+112)a+8W^2\\
+    &+(86+8\varepsilon)W+10w+92+8\varepsilon.
+\end{aligned}
+$$
+
+[`Reader.tableNodes`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseReconstructionTime.lean) uses the
+original integer minor tests to compute the retained list from $h,n$.
+`reconstruction_eq` identifies the actual reconstruction duration
+with `reconstructionTicks h n`. Evaluating the polynomial takes a
+fixed number of arithmetic operations given $a,W,w$. Finding $a$
+by scanning the entire grid can still be prohibitive.
+
+### What remains of the literal clock
+
+The [standalone observer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseRecordClock.lean) doubles the
+budget on the original grid and mounted recursive solver until all
+records are ready. Write $p_i$ for this prefix time and $s$ for the
+ordinary paired transitions through halt outside the calls. The
+proposed `literalCost_split` and `record_times` give
+
+$$
+c_i=p_i+J,\qquad
+T_{\rm paired}=s+\sum_{i=1}^q p_i+qJ,\qquad
+T_{\rm adaptive}=T_{\rm paired}+q(3h+5).
+$$
+
+[`resume_records`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseRecordResume.lean) puts that intermediate
+store at the first reconstruction instruction in either controller.
+`records_jump` compares paying $J$ transitions there with restarting
+from the return word computed by convolution. It compares the next
+label, all stacks and unused fuel for every additional budget.
+If $b$ is the distance from the final return through halt, the proposed
+`final_records` says that at the last reconstruction entry both programs
+halt with output $y$ and surplus $z$ on fuel $f$ exactly when
+$f=J+b+z$ and $y$ is the encoded count.
+
+For one edge and an isolated label, Python gives $h=2$, $n=3$, $q=1$,
+$s=4810$ and $b=2656$. Only point one fails among $60\,555\,268$
+points. The remaining $a=60\,555\,267$ give $\varepsilon=1$.
+The integer $W$ has 1,210 bits and $J$ has 2,472 bits, or 745 decimal
+digits beginning `1139969847565977`. The predicted complete times
+are $4810+p_1+J$ and $4821+p_1+J$. The calculation neither measures
+$p_1$ nor executes the reconstruction on this grid.
+
+### Local evidence for tranche 42
+
+* The [static scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py) passed for 341 modules and
+  both drivers. It found 2,400 distinct axiom requests, including 581
+  public sample proofs, and no forbidden proof tokens. Only elaboration
+  and the subsequent audit can establish the actual dependencies.
+* The [polynomial checks](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_lagrange.py) compared the Lean
+  expression with an independent symbolic sum of the instruction
+  charges for zero and positive table sizes. They matched 1,560
+  nested clocks and tested signs on 1,746 unreduced pairs with
+  permuted nodes, including zero-result controls.
+* The [record enumeration](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-system-records.py) checked
+  projection, positivity and 13,120 subtotals across 4,474 labelled
+  posets through five labels. [Schedule checks](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_segments.py)
+  covered seven examples and all 19 visit prefixes per controller.
+  The [flow model](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_flow.py) matched nine shortcut runs
+  and 12 checkpoints up to local step 47,835. Returns reconstructed
+  by convolution leave the intervening interpolation unobserved.
+* [Interpolation](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_interpolation.py) covered 502 subgrids
+  and 12,369 minor polynomials at $h=2$. The [time checks](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-time-bounds.py)
+  matched 94 size bindings, 212 definitions and 50 polynomial differences.
+  The [reference algorithm](research/reports/2026-11-29-hasse-vertex-cover-fpt/le-vertex-cover-fpt.py) passed 26
+  coefficient comparisons and 31 literal extension counts.
+* Shell syntax and all 23 [driver tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_verify_phases.py)
+  passed. These use simulated processes and receipts.
+
+### Coordinator verification for tranche 42
+
+On bakkie, from the repository root, use the pinned dependencies and
+a new output directory under an existing private work directory.
+
+```bash
+report=research/reports/2026-11-29-hasse-vertex-cover-fpt
+bash "$report/check.sh" --full "$work/objects"
+```
+
+Keep the `logs/` directory including both input snapshots. The
+[driver](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py) tracks 354 source inputs. A full pass
+requires 341 fresh module compilations, the six [typed headline checks](#pending-coordinator-checks-on-bakkie),
+the [declaration audit](lean/HasseCoverAudit.lean) and all named responses
+with only `propext`, `Classical.choice` and `Quot.sound` allowed, 22
+kernel batches covering every module and the [executable checks](lean/HasseCoverChecks.lean).
+Execution can still run if all 306 of its dependencies compiled.
+Failure of any required phase prevents an overall pass.
+
+In addition to the previous execution checks, compare every digit of
+ten reconstruction clocks. For $h=0$, $n=0,\ldots,5$ the driver
+requires the actual integer mask and the original nested clock. For
+$h=2$, $n=2,\ldots,5$ it uses $a=G-1$ for grid size $G$ based on the
+Python minor enumeration. Those four rows test the arithmetic only.
+The shortened proper-core check uses four records, $W=40$, $w=11$
+and a predicted reconstruction time of 201,957. The return store
+should already be present one step early. The final empty-stack test
+must move control outside the flow. This check replaces the grid and
+width builders. Literal unmodified interpolation through halt remains
+open even if all these checks pass.
+
+The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex) at
+`cf6232d29` explains extension on page 1 and the sign count in
+the scope note on page 4. Its SHA-256 is
+`9076427402e6101cf619c13e8b71b32bd2e1c24c69d7f0d7d39dba8d749690a8`.
+The four-page [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) remains
+at `bfa929be448b` with SHA-256
+`da53d9003ee478093e5decdeda5e514870f10473d17b6ab7c91a23b6425f108e`.
+The coordinator rebuild is pending.
 
 ## Tranche 41 resuming interpolation
 
