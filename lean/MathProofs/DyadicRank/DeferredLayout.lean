@@ -39,8 +39,9 @@ theorem readSlice_eq {mem a : Array (Word k)} (h : Segment L mem start a.toList)
   apply Array.ext
   · simp only [readSlice,Array.size_ofFn,hl]
   · intro i _ hi
+    have hi' : i < a.toList.length := by rwa [ht]
     have hv : mem[start+i]? = some a[i] := by
-      rw [he i (by omega),List.getElem?_eq_getElem (by omega),Array.getElem_toList]
+      rw [he i hi',List.getElem?_eq_getElem hi',Array.getElem_toList]
     simp only [readSlice,Array.getElem_ofFn,hb,hv,Option.getD_some]
 
 structure Slice (L : ℕ) (xs : List (Fin n)) where
@@ -68,8 +69,8 @@ def Guide (L : ℕ) : ℕ → List (Fin n) → Type
 def flatten : (d : ℕ) → (vs : List (Fin n)) → Archive d vs → List (CellWord n)
   | 0, _, _ => []
   | d+1, vs, f =>
-    flatten d (left vs) f.1 ++ flatten d (right vs) f.2.1 ++
-      f.2.2.1.counts.toList ++ f.2.2.2.counts.toList
+    ((flatten d (left vs) f.1 ++ flatten d (right vs) f.2.1) ++
+      f.2.2.1.counts.toList) ++ f.2.2.2.counts.toList
 
 def guide (L : ℕ) : (d : ℕ) → (vs : List (Fin n)) → ℕ → Archive d vs → Guide L d vs
   | 0, _, _, _ => ()
@@ -96,7 +97,11 @@ theorem fetchTree_eq {mem : Array (CellWord n)} (f : Archive d vs)
     obtain ⟨hab,hx⟩ := segments habx
     obtain ⟨ha,hb⟩ := segments hab
     simp only [List.length_append,← Nat.add_assoc] at hx hy
-    simp only [guide,fetchTree,ih _ ha,ih _ hb,fetchSlice_eq _ hx,fetchSlice_eq _ hy]
+    have el := ih f.1 ha
+    have er := ih f.2.1 hb
+    have ex := fetchSlice_eq f.2.2.1 hx
+    have ey := fetchSlice_eq f.2.2.2 hy
+    simp only [guide,fetchTree,el,er,ex,ey]
 
 def cursorWidth (t : ℕ) := Nat.clog 2 (t+1)
 
