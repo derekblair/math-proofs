@@ -78,6 +78,44 @@ theorem ramWidth_fits {o : Order (Fin n)} {N : Input n} {v : Image n}
   exact (directory_bound e (host_bound N _ _) w).2.trans_le
     (Nat.pow_le_pow_right (by decide) (le_max_right α _))
 
+/-- Payload bits for the packed host, both forms of the counts, shared
+descriptors, directory offsets and one prime's compact left factors.
+The temporary projection array is accounted for separately in words. -/
+def retainedBits (n m r d B : ℕ) :=
+  (2*Arena.setup n m+3)*word n m + jointBits n r d + d*n*r*B
+
+theorem answer_space {o : Order (Fin n)} {N : Input n} {v : Image n} (e : Ready o N v)
+    {r b q : ℕ} [Fact q.Prime] (hb : q ≤ 2^b) (α : ℕ)
+    (hr : bounded (host N) r (depth o) o.vertices) :
+    let d := depth o
+    let addr := ramWidth n d α
+    let B := MomentGrid.bits (side n) b
+    let L := tapeWidth n d
+    let f := snapshot v.mem d o.vertices v.root
+    let u := writeTape addr L d o.vertices f
+    let a : Shared.Ram.Mem := Array.replicate (required u.1 u.2.1) 0
+    let z := (pass (engines n B q addr) B q addr u.1 d o.vertices u.2.1).run a
+    let out := (packAnswers B addr L u.1.size z.1).1
+    z.1.size = required u.1 u.2.1 ∧ out.size = u.1.size ∧ out.size ≤ d*n*r ∧
+      z.1.size+out.size ≤ 2*(d*n*r)+Shared.capacity n r ∧
+      z.1.size < 2^addr ∧ out.size < 2^addr ∧
+      sizeBits (Arena.save (word n (Arena.entries N)) v) +
+        (payloadTotal d o.vertices f + u.1.size*bits (limit (Fin n)) + directoryFee d*(2*L)) +
+        out.size*B ≤ retainedBits n (Arena.entries N) r d B := by
+  intro d addr B L f u a z out
+  have ha : a.size = required u.1 u.2.1 := by simp [a]
+  have hz : z.1.size = required u.1 u.2.1 :=
+    ((directory_pass e B q addr).2 a ha.ge).1.size.trans ha
+  have he : out.size = u.1.size := (directory_answers e hb addr a ha.ge).2.1
+  have hl : out.size ≤ d*n*r := he.trans_le (answer_length e hr addr).1
+  have hm : out.size ≤ required u.1 u.2.1 := he.trans_le (Nat.le_add_right _ _)
+  have hw : required u.1 u.2.1 < 2^addr := ramWidth_fits e α
+  have hs : z.1.size ≤ d*n*r+Shared.capacity n r := hz.trans_le (directory_bound e hr addr).1
+  refine ⟨hz,he,hl,?_,hz.trans_lt hw,hm.trans_lt hw,?_⟩
+  · exact (Nat.add_le_add hs hl).trans_eq (by ring)
+  · exact Nat.add_le_add (Nat.add_le_add (packed_size e) (jointBits_le o v e hr addr))
+      (Nat.mul_le_mul_right B hl)
+
 def ramLimit (n b w α r d : ℕ) :=
   let B := MomentGrid.bits (side n) b
   opening n b w α r d + (d*n*r+Shared.capacity n r)*transfer α B +

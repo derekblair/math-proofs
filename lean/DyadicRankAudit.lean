@@ -5,10 +5,14 @@ import MathProofs.DyadicRank
 open DyadicRank
 open scoped Classical
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.Copied.push
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.answerStep_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.answerLoop_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.answerLoop_prefix
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.answer_addresses
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.packAnswers_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.answer_length
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.directory_answers
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.answer_space
 #print axioms DyadicRank.BufferStack.observe_spec
 #print axioms DyadicRank.BufferStack.pending_copies
 #print axioms DyadicRank.BufferStack.walk_spec

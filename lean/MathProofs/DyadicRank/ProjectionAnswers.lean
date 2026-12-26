@@ -29,18 +29,28 @@ def answerRate (B α L : ℕ) := 2*transfer α B + L + L + 1
 
 def answerFee (B α L m : ℕ) := m*answerRate B α L + (L+1)
 
+def answerStep (α test : ℕ) (a : Mem) (t : Tape B L) : Tape B L :=
+  let i := t.pos.val
+  let x := narrow B (rawWord a i)
+  let u := advance L i 1
+  ⟨t.data.push x,u.1,t.cost+(2*transfer α B+test+u.2+1)⟩
+
+theorem answerStep_spec (α : ℕ) (a : Mem) (t : Tape B L)
+    (hs : t.data.size = t.pos.val) (hi : t.pos.val+1 < 2^L) :
+    let v := answerStep α L a t
+    v.data.size = v.pos.val ∧ v.pos.val = t.pos.val+1 ∧ v.cost = t.cost+answerRate B α L := by
+  have ha := advance_spec hi
+  refine ⟨?_,ha.2,?_⟩
+  · simp only [answerStep,Array.size_push,hs,ha.2]
+  · simp only [answerStep,answerRate,ha.1]
+
 /-- The terminal comparison also runs on an empty tape. Fuel is a
 totality bound. On valid inputs the comparison ends the loop. -/
 def answerLoop (B α : ℕ) (a : Mem) (m : Word L) : ℕ → Tape B L → Tape B L
   | 0, t => t
   | fuel+1, t =>
     let c := before t.pos m
-    if c.1 then
-      let i := t.pos.val
-      let x := narrow B (rawWord a i)
-      let u := advance L i 1
-      answerLoop B α a m fuel
-        ⟨t.data.push x,u.1,t.cost+(2*transfer α B+c.2+u.2+1)⟩
+    if c.1 then answerLoop B α a m fuel (answerStep α c.2 a t)
     else ⟨t.data,t.pos,t.cost+(c.2+1)⟩
 
 theorem answerLoop_spec (α : ℕ) (m : Word L) (fuel : ℕ) (t : Tape B L)
@@ -56,24 +66,19 @@ theorem answerLoop_spec (α : ℕ) (m : Word L) (fuel : ℕ) (t : Tape B L)
     simp only [answerLoop,before_spec,decide_eq_true_eq]
     by_cases h : t.pos.val < m.val
     · rw [ite_eq_left h]
-      have ha := advance_spec (L := L) (x := t.pos.val) (y := 1)
-        (show t.pos.val+1 < 2^L from lt_of_le_of_lt h m.isLt)
-      let v : Tape B L :=
-        ⟨t.data.push (narrow B (rawWord a t.pos.val)),(advance L t.pos.val 1).1,
-          t.cost+(2*transfer α B+L+(advance L t.pos.val 1).2+1)⟩
-      have hv : v.pos.val = t.pos.val+1 := ha.2
-      have hv' : v.data.size = v.pos.val := by
-        rw [hv]
-        simp only [v,Array.size_push,hs]
+      let v := answerStep α L a t
+      have hstep : v.data.size = v.pos.val ∧ v.pos.val = t.pos.val+1 ∧
+          v.cost = t.cost+answerRate B α L :=
+        answerStep_spec α a t hs (by have := m.isLt; omega)
+      obtain ⟨hv',hv,hbill⟩ := hstep
       have hp : Copied a v.data := by
         have he := hc.push (hw _ (hs.trans_lt h))
         rw [hs] at he
         exact he
-      obtain ⟨hd,he,hr,hcost⟩ := ih v hv' (by omega) (by omega) hp
+      obtain ⟨hd,he,hr,hcost⟩ := ih v hv' (by rw [hv]; omega) (by rw [hv]; omega) hp
       refine ⟨hd,he,hr,hcost.trans ?_⟩
       have how : m.val-t.pos.val = m.val-(t.pos.val+1)+1 := by omega
-      rw [hv,how,Nat.succ_mul]
-      simp only [v,ha.1,answerRate]
+      rw [hv,hbill,how,Nat.succ_mul]
       omega
     · rw [ite_eq_right h]
       have he : t.pos.val = m.val := by omega
@@ -83,6 +88,39 @@ def packAnswers (B α L len : ℕ) (a : Mem) :=
   let t : Tape B L := ⟨Array.emptyWithCapacity len,narrow L 0,0⟩
   let u := answerLoop B α a (narrow L len) (len+1) t
   (u.data,u.cost)
+
+/-- Stop just before an arbitrary copy. The source index and the next
+free destination address are equal, even when the source is longer. -/
+theorem answerLoop_prefix (B α : ℕ) (a : Mem) (m : Word L) (j : ℕ) (t : Tape B L)
+    (hs : t.data.size = t.pos.val) (hj : t.pos.val+j ≤ m.val) :
+    let u := answerLoop B α a m j t
+    u.data.size = t.pos.val+j ∧ u.pos.val = t.pos.val+j := by
+  induction j generalizing t with
+  | zero => exact ⟨hs,rfl⟩
+  | succ j ih =>
+    have h : t.pos.val < m.val := by omega
+    let v := answerStep α L a t
+    have he : v.data.size = v.pos.val ∧ v.pos.val = t.pos.val+1 ∧
+        v.cost = t.cost+answerRate B α L :=
+      answerStep_spec α a t hs (by have := m.isLt; omega)
+    obtain ⟨he,hv,_⟩ := he
+    obtain ⟨hd,hp⟩ := ih v he (by rw [hv]; omega)
+    have hk : v.pos.val+j = t.pos.val+(j+1) := by rw [hv]; omega
+    simp only [answerLoop,before_spec,decide_eq_true_eq,ite_eq_left h]
+    exact ⟨hd.trans hk,hp.trans hk⟩
+
+theorem answer_addresses (B α : ℕ) {len : ℕ} (hl : len < 2^L) (hs : len ≤ a.size)
+    (j : ℕ) (hj : j < len) :
+    let t : Tape B L := ⟨Array.emptyWithCapacity len,narrow L 0,0⟩
+    let u := answerLoop B α a (narrow L len) j t
+    u.data.size = j ∧ u.pos.val = j ∧ u.data.size < len ∧ u.pos.val < a.size := by
+  intro t u
+  have hz : t.pos.val = 0 := narrow_ok L 0 (by positivity)
+  have he : t.data.size = t.pos.val := by rw [hz]; simp [t]
+  obtain ⟨hd,hp⟩ := answerLoop_prefix B α a (narrow L len) j t he
+    (by rw [hz,zero_add,narrow_ok L len hl]; exact hj.le)
+  rw [hz,zero_add] at hd hp
+  exact ⟨hd,hp,hd.trans_lt hj,hp.trans_lt (hj.trans_le hs)⟩
 
 theorem packAnswers_spec (α : ℕ) {len : ℕ} (hl : len < 2^L)
     (hw : ∀ j < len, rawWord a j < 2^B) :
