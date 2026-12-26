@@ -1,0 +1,9 @@
+# Standalone order19 input construction and width≤6 checkpoint
+
+This archive stages exhaustive coverage of the nonbaseline leaf strata at actual host36 but is not an embedding result by itself. Put it in a child directory directly beneath the extracted, SHA-verified order18/host34 source (`Peter-Sumner-Order18-Host34-Complete-Source.tar.gz`, SHA-256 f93a6d02ce5467b8295681d4c83373a853076e393ae3d54990b350699796c4bf). Source of upper capacities: #266 predecessor above; no circular use of order19 capacity.
+
+1. `bash start19-prep.sh /path/to/new-scratch-data` regenerates all 317,955 tree shapes, independently validates them via graph-center AHU and the rooted Euler-product counts, then writes the exact signed mass of every nonbaseline contiguous range. It does not enumerate actual sign labels yet.
+2. After the predecessor's actual pristine replay successfully emits `ORDER18-HOST34 COMPLETE`, `bash start19-branches.sh /path/to/scratch-data /path/to/actual-order18-cold.log` runs four independent workers. Ranges are zero-based [a,b), exactly 2,000 shapes except the last in each stratum. Actual local mask i refers to global original underlying row i+a. Each successful or deferred checkpoint has a dedicated manifest.
+3. `python3 verify19-prefix.py /path/to/scratch-data` validates exact coverage of all ranges and checks accepted model ledgers. `OPEN36.ndjson` lists remaining canonical types with actual source and global underlying row. A deferred range or unfinished process forbids a complete prefix result; a nonempty open ledger is not a tournament or counterexample.
+
+The branch runner halts a new shard before less than 3 GiB free scratch or 1.5 GiB available memory. It labels post-Hall width≤6 jobs larger than 25,000 raw, timeouts of 480 seconds or errors as deferred. An EOF width≤6 marker is not a final theorem until actual open rows resolve. No remote action or system dependency installation.
