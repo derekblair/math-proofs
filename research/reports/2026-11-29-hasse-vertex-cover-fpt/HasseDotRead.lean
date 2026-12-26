@@ -61,11 +61,15 @@ theorem readOrigin_runs (x : Fin M → ℤ) (k : Fin M) (tail : List ℤ) (u : W
     obtain ⟨y,_,rfl⟩ := List.mem_map.mp ha
     exact enc_length _ _
   have lt : k.val < (List.ofFn x).length := by simp
-  have hi : k.val < rs.length := by rw [List.length_map,List.length_append]; omega
+  have hi : k.val < rs.length := by
+    unfold rs
+    rw [List.length_map,List.length_append]
+    omega
   let v := s[work 6 ↦ unary k.val]
   have r2 := readFlow_runs originTable (by decide) (w+1) rs hw k.val hi
     (s := v) bank rfl u.width u.seven u.eight u.wide
   have eq : rs[k.val] = enc (w+1) (x k) := by
+    unfold rs
     rw [List.getElem_map,List.getElem_append_left lt,List.getElem_ofFn]
   rw [eq,show v originTable.io = [] from hs,List.append_nil] at r2
   have back : v[originTable.idx ↦ []] = s := by

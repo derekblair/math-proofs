@@ -25,7 +25,8 @@ theorem count_eq (cols : Fin n ≃ Unknown (Alphabet r) (Fin M)) :
     · rintro ⟨x,_,rfl⟩
       simpa [e] using x.property
   have len := congrArg Finset.card eq
-  rw [List.toFinset_card_of_nodup (bankUnique _ le_rfl),Finset.card_map,Finset.card_univ] at len
+  have unique := bankUnique (M := M) (r := r) ((M+1)^r) le_rfl
+  rw [List.toFinset_card_of_nodup unique,Finset.card_map,Finset.card_univ] at len
   have card := Fintype.card_congr cols
   rw [Fintype.card_fin,Fintype.card_prod] at card
   unfold count

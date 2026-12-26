@@ -90,6 +90,7 @@ import HasseSuccessorDivide
 import HasseReplaceBank
 import HasseLevelLoop
 import HasseLevelCell
+import HasseCramerOrder
 import HasseSampleDivide
 import HasseLevelCount
 import HasseDiscardBank
@@ -101,6 +102,26 @@ import HasseBankClock
 import HasseLocalLevels
 import HasseOperandTime
 import HasseOperandSolver
+import HasseWordBudget
+import HasseDotFrame
+import HasseDotEntry
+import HasseDotRead
+import HasseDotTerm
+import HasseDotLoop
+import HasseDotNumerator
+import HasseDotTime
+import HasseCellSolver
+import HasseSystemTables
+import HasseSystemDet
+import HasseSystemScratch
+import HasseSystemOperands
+import HasseSystemTime
+import HasseSystemSolver
+import HassePairedBuild
+import HasseSystemCount
+import HasseRecordBuild
+import HasseRecordTime
+import HasseRecordSolver
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -167,7 +188,13 @@ open Lean
     `HasseLevelLoop, `HasseLevelCell, `HasseSampleDivide, `HasseLevelCount,
     `HasseDiscardBank, `HasseActiveDivide, `HasseLevelSolver, `HasseCloseLevel,
     `HasseOperandPlan, `HasseBankClock, `HasseLocalLevels, `HasseOperandTime,
-    `HasseOperandSolver]
+    `HasseOperandSolver,
+    `HasseCramerOrder, `HasseWordBudget, `HasseDotFrame, `HasseDotEntry,
+    `HasseDotRead, `HasseDotTerm, `HasseDotLoop, `HasseDotNumerator,
+    `HasseDotTime, `HasseCellSolver, `HasseSystemTables, `HasseSystemDet,
+    `HasseSystemScratch, `HasseSystemOperands, `HasseSystemTime, `HasseSystemSolver,
+    `HassePairedBuild, `HasseSystemCount, `HasseRecordBuild, `HasseRecordTime,
+    `HasseRecordSolver]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1756,3 +1783,157 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.OperandPrograms.seeded
 #print axioms HasseCounting.Stack.SampleSweep.OperandPrograms.evaluation
 #print axioms HasseCounting.Stack.SampleSweep.headline_of_operands
+
+#print axioms HasseCounting.FrameSolve.commonSign
+#print axioms HasseCounting.FrameSolve.orderedExact
+
+#print axioms HasseCounting.Stack.SampleSweep.orderedInputs
+#print axioms HasseCounting.Stack.SampleSweep.orderedDivide_runs
+
+#print axioms HasseCounting.Stack.SampleSweep.LocalBudget.combine
+#print axioms HasseCounting.Stack.SampleSweep.LocalBudget.quadratic
+
+#print axioms HasseCounting.Stack.SampleSweep.sampleEntry
+#print axioms HasseCounting.Stack.SampleSweep.SampleData
+#print axioms HasseCounting.Stack.SampleSweep.cellWords_append
+#print axioms HasseCounting.Stack.SampleSweep.BankReach.data
+#print axioms HasseCounting.Stack.SampleSweep.sampleData_of_reach
+#print axioms HasseCounting.Stack.SampleSweep.SampleData.activeColumn
+#print axioms HasseCounting.Stack.SampleSweep.bankOrder_origin
+#print axioms HasseCounting.Stack.SampleSweep.level_origin
+
+#print axioms HasseCounting.Stack.SampleSweep.Dot.Workspace
+#print axioms HasseCounting.Stack.SampleSweep.Dot.Workspace.update
+#print axioms HasseCounting.Stack.SampleSweep.Dot.accept
+#print axioms HasseCounting.Stack.SampleSweep.Dot.powerWord
+#print axioms HasseCounting.Stack.SampleSweep.Dot.entry
+#print axioms HasseCounting.Stack.SampleSweep.Dot.entryCost
+#print axioms HasseCounting.Stack.SampleSweep.Dot.entry_runs
+
+#print axioms HasseCounting.Stack.SampleSweep.Dot.multiplicity
+#print axioms HasseCounting.Stack.SampleSweep.Dot.multiplicityCost
+#print axioms HasseCounting.Stack.SampleSweep.Dot.multiplicity_runs
+#print axioms HasseCounting.Stack.SampleSweep.Dot.originTable
+#print axioms HasseCounting.Stack.SampleSweep.Dot.readOrigin
+#print axioms HasseCounting.Stack.SampleSweep.Dot.originCost
+#print axioms HasseCounting.Stack.SampleSweep.Dot.readOrigin_runs
+
+#print axioms HasseCounting.Stack.SampleSweep.Dot.Inputs
+#print axioms HasseCounting.Stack.SampleSweep.Dot.weight
+#print axioms HasseCounting.Stack.SampleSweep.Dot.productCost
+#print axioms HasseCounting.Stack.SampleSweep.Dot.weightCost
+#print axioms HasseCounting.Stack.SampleSweep.Dot.weight_runs
+#print axioms HasseCounting.Stack.SampleSweep.Dot.term
+#print axioms HasseCounting.Stack.SampleSweep.Dot.termCost
+#print axioms HasseCounting.Stack.SampleSweep.Dot.term_runs
+#print axioms HasseCounting.Stack.SampleSweep.Dot.step
+#print axioms HasseCounting.Stack.SampleSweep.Dot.stepCost
+#print axioms HasseCounting.Stack.SampleSweep.Dot.step_runs
+#print axioms HasseCounting.Stack.SampleSweep.Dot.stepCost_mono
+
+#print axioms HasseCounting.Stack.SampleSweep.Dot.Inputs.counters
+#print axioms HasseCounting.Stack.SampleSweep.Dot.Inputs.acc
+#print axioms HasseCounting.Stack.SampleSweep.Dot.sumSlots
+#print axioms HasseCounting.Stack.SampleSweep.Dot.sumCost
+#print axioms HasseCounting.Stack.SampleSweep.Dot.value
+#print axioms HasseCounting.Stack.SampleSweep.Dot.sumSlots_runs
+#print axioms HasseCounting.Stack.SampleSweep.Dot.program
+#print axioms HasseCounting.Stack.SampleSweep.Dot.cost
+#print axioms HasseCounting.Stack.SampleSweep.Dot.program_runs
+
+#print axioms HasseCounting.Stack.SampleSweep.BankFrame.dotInputs
+#print axioms HasseCounting.Stack.SampleSweep.dotNumerator_runs
+
+#print axioms HasseCounting.Stack.SampleSweep.Dot.sizeCap
+#print axioms HasseCounting.Stack.SampleSweep.Dot.cap
+#print axioms HasseCounting.Stack.SampleSweep.Dot.cost_le
+#print axioms HasseCounting.Stack.SampleSweep.Dot.factor
+#print axioms HasseCounting.Stack.SampleSweep.Dot.factor_prim
+#print axioms HasseCounting.Stack.SampleSweep.Dot.budget
+#print axioms HasseCounting.Stack.SampleSweep.Dot.bounded
+
+#print axioms HasseCounting.Stack.SampleSweep.CellProgram
+#print axioms HasseCounting.Stack.SampleSweep.CellProgram.operands
+#print axioms HasseCounting.Stack.SampleSweep.CellProgram.seeded
+#print axioms HasseCounting.Stack.SampleSweep.CellProgram.evaluation
+#print axioms HasseCounting.Stack.SampleSweep.headline_of_cells
+
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.Entries
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.prepared
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.determinant
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.Rows
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.Rows.operands
+
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.wire
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.wire_injective
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.High
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.single_runs
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.both
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.both_runs
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.clearTables
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.clearCost
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.clearTables_runs
+
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.High.low
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.high_of_reach
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.Scratch
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.visit_scratch
+
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.levelWord
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.levelWordCost
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.levelWord_runs
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.position
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.positionCost
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.position_runs
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.finish
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.finishCost
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.finish_runs
+
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.orderCap
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.order_le
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.factor
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.factor_prim
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.factor_mono
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.budget
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.finish_bound
+
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.Assembly
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.Assembly.cells
+#print axioms HasseCounting.Stack.SampleSweep.TableProgram
+#print axioms HasseCounting.Stack.SampleSweep.TableProgram.cells
+#print axioms HasseCounting.Stack.SampleSweep.TableProgram.seeded
+#print axioms HasseCounting.Stack.SampleSweep.TableProgram.evaluation
+#print axioms HasseCounting.Stack.SampleSweep.headline_of_tables
+
+#print axioms HasseCounting.Stack.Layout.buildPair_runs
+
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.count
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.count_eq
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.addSlots
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.count_runs
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.measure
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.measureCost
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.measure_runs
+
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.place
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.RecordStep
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.populate
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.populateCost
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.populate_runs
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.produce
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.produce_runs
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.visit_ready
+
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.traversalFactor
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.traversalFactor_prim
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.traversalFactor_mono
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.traversal_bound
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.traversalBudget
+
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.RecordsAtCell
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.RecordsAtCell.tables
+#print axioms HasseCounting.Stack.SampleSweep.RecordProgram
+#print axioms HasseCounting.Stack.SampleSweep.RecordProgram.tables
+#print axioms HasseCounting.Stack.SampleSweep.RecordProgram.seeded
+#print axioms HasseCounting.Stack.SampleSweep.RecordProgram.evaluation
+#print axioms HasseCounting.Stack.SampleSweep.headline_of_records

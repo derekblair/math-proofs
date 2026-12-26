@@ -13,7 +13,8 @@ def orderCap (h : ℕ) := HasseCounting.width (types (2*h)) (4*h+2)
 theorem order_le {h M r n : ℕ} (hm : M ≤ 4*h+2) (hr : r ≤ types (2*h))
     (cols : Fin n ≃ Unknown (Alphabet r) (Fin M)) : n ≤ orderCap h := by
   have he := Fintype.card_congr cols
-  rw [Fintype.card_fin,Fintype.card_prod,offsetLE_card,cardAlphabet,Fintype.card_fin] at he
+  rw [Fintype.card_fin,Fintype.card_prod,offsetLE_card,
+    CoMoMRecursiveGeneric.cardAlphabet,Fintype.card_fin] at he
   rw [he]
   exact Nat.mul_le_mul hm ((Nat.choose_le_two_pow ..).trans
     (Nat.pow_le_pow_right (by decide) (Nat.add_le_add hr hm)))
