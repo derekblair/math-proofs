@@ -887,6 +887,45 @@ example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps t
 
 end TraversalChecks
 
+section SixCycleChecks
+open HasseJump.SixCycle
+
+example (x : Instance) :
+    jumpNumber x.reduce.val - (x.n + 2*x.edges.length - 1) = URMTreewidth.dfvs x.graph := by
+  simpa only [decode,Instance.raw,List.length_map] using x.decode_jump
+
+example (M : CostModel) : PTS M Instance.reduce := pts_reduce
+
+example (M : CostModel) (h : ¬ FastFeedback M) :
+    ¬ Fast M (fun p : ShortOrder => jumpNumber p.val) (fun p => p.val.code.N)
+      (fun p => treewidth (HasseAdj p.val.code.rel)) :=
+  jump_lower h
+
+example : FastJump treeModel → FastFeedback treeModel := feedback_of_jump
+
+#print axioms le_peak
+#print axioms SmallFactor.peak
+#print axioms SmallFactor.affine
+#print axioms feedback_of_jump
+#print axioms jump_lower
+
+#eval show IO Unit from do
+  let one : Raw := (2,[(1,0)])
+  let p := matrix one
+  let rows := rowsOf p.lt
+  let arcs := ((List.range p.N).product (List.range p.N)).filter fun ij =>
+    entry rows ij.1 ij.2
+  unless p.N == 8 && arcs == [(0,1),(2,1),(2,3),(2,5),(4,5),(4,7),(6,1),(6,7)] do
+    throw (IO.userError "six-cycle matrix for one decreasing arc")
+  let both : Raw := (2,[(1,0),(0,1)])
+  unless (matrix both).N == 12 && cell both 0 9 && cell both 10 3 &&
+      !cell both 2 9 && !cell both 10 1 && decode both 6 == 1 && decode one 3 == 0 do
+    throw (IO.userError "opposite arcs or jump offset")
+  unless (matrix (0,[])).N == 0 && decode (0,[]) 0 == 0 do
+    throw (IO.userError "empty digraph")
+
+end SixCycleChecks
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -1036,5 +1075,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 138 || decls == 0 then throwError "Expected 138 project modules, found {mods}"
+  if mods != 139 || decls == 0 then throwError "Expected 139 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
