@@ -10,6 +10,95 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 39c0a849978e (math-formalize15-197)
+
+**PARTIAL. Lean UNVERIFIED, including the predecessor repairs and
+all outstanding drafts. PDF pending coordinator build.** The worktree
+was clean on entry and both heads were
+`39c0a849978ea7b053ee06914543a7eef8109978`. The checkpoints below
+were pushed to `research/general-urm-treewidth-ethtight`. PR #197
+remains a draft. No Lean command, build, installation or paper render
+ran on xanthe.
+
+### First check on bakkie
+
+The last reported failure was at `URMRescale.lean:12:45` on
+`c6fa0e14cf49` around 19:55 PST on 25 December 2026, with unsolved
+goals and downstream `sorryAx`. I checked the incoming source.
+`37cc20d9b` is present in `accepted_map`. It transports equality of
+the Boolean comparator through merge sort and the scan using
+congruence, proves equality of the mask by cases and then compares
+the filtered sets. The earlier `d82c4c317` repairs using
+`Bool.false_ne_true` are present in `URMTransition` and `URMForget`.
+These are source observations. No successful replay is claimed.
+
+### Draft results and dependencies
+
+| Checkpoints | Scope |
+|---|---|
+| `d3d7bbee6`, `76238f083` | `split_expansion` separates the two decisions at an introduced edge. `partition_runs` and `partition_histories` partition bundled and signed lists, before collection, over masked matchings with both masks fixed. Repeated positions survive. Required edges must be graph edges. |
+| `726d5b156`, `dfcaea5da`, `d3e95f27b` | `forced_selection` identifies the local matching, covered slots, weight and degree. At a successful forget the outside-edge condition and local coverage recover the departing activity. `guided_eq` pulls bag agreement through the tree. `guided_root` fixes every vertex introduction by global saturation without changing the forced root list. |
+| `b6b88502f`, `e0db5f03c` | `On.relabel`, `Trace.inflate` and `Trace.inflate_join` carry the chosen scan to a full greedy run on original names. The rule on a child input is old retention and, if exposed, retention in the new scan. It restores contracted edges and keeps old rejects out. |
+| `7706530ab`, `b13b305d9` | `Presentation.scan` allows unused padding and transfers actual decisions, including ties. `Graph.join_original` and `Graph.edge_original` derive the exterior conditions and compare acceptance with full safety, plus the guard for active insertion. `source_of_run` recompresses a safe run. `full_of_run` uses matching, rank agreement and the outside context to supply a piece witness. |
+| `aa202397e`, `bddecf6e6` | `Graph.join_readback` and `Graph.edge_readback` construct the joint presentation from individual `RowMap` data and aligned scores. The scheduled assignment decodes the active bag. Separation excludes private collisions. A fresh edge receives its actual name and the minimum of its endpoint ranks. |
+| `750172af9` | `objective_free` resets all objective weights without changing profile lists. `all_censuses_iff` reduces the universal `SameCensus` claim in both directions to `ExactLevels` for each matching. `forced_order`, `forced_witnessed` and `solve_guided` are conditional. |
+| `976a18e53`, `2f80d6406`, `a4952ac62` | New Python audit, paper TeX, dossier README and signed companion. |
+| `2e9260b50`, `9d0a986f3` | Source review of mask, activity, replay, zero-weight and slot arguments. |
+
+The program results are under
+`URMForestLift.Reduction.Summary.Bits.Program`. The other namespaces
+above are relative to `URMForestLift.Reduction`. The new root target
+compares lists of natural numbers up to permutation. It counts every
+profile length in the zero-weight guided list for one matching and
+every level count of an order in `Graph.cells` for that same matching.
+For necessity, use the singleton candidate family at weight zero.
+For sufficiency, restore the known degree and weight to each block.
+For a single query only its admissible matchings are needed.
+The expansion is a proof reference and can be exponential.
+
+### Checks on xanthe
+
+* `bash -n check.sh` and `git diff --check 39c0a849978e` passed.
+  Static inspection found 126 local Lean modules exactly once in
+  dependency order, including 23 new ones. The 93 new theorem
+  declarations, including `valid_of_safe` in `URMSubtreeWitness`,
+  have matching axiom queries by name and order. There are 664 queries
+  in all. The dossier Lean sources have zero whole-word occurrences
+  of `sorry`, `sorryAx`, `admit`, `native_decide` or `axiom`. This
+  establishes neither elaboration nor actual axiom dependencies.
+* All 13 Python programs listed by the driver passed individually
+  with Python 3.14.4 and `-B`. Earlier comparisons included 5,254
+  slot tables, 81,485 histories, 82,018 accepted parent cells,
+  84,549 profile positions and 356 grouped unsigned comparisons.
+* `python3 -B urm-original-audit.py` also passed on a repeat run.
+  On 165 graph and decomposition inputs it compared 841 forced lists
+  in order with activity prescribed, 988 histories before collection,
+  495 mask restrictions and 1,170 successful positions by length
+  against direct endpoint orders. It shares the previous normalization,
+  slot scheduling, local branches, assignments and safety routines.
+* The forest pass scans summaries in two opposite tie orders on
+  original names. It checks acyclicity and threshold spanning on
+  original endpoints after restoration. Among 46,430 certificates
+  were 2,444 join scans and 398 selected-loss rejections. It copied
+  16,482 exposed decisions and restored 12,164 hidden occurrences.
+  All 46,032 successful recompressions agreed as multisets of endpoint
+  pairs and scores. In 130 cases the surviving name sets differed.
+  These finite checks use their own tie orders, with no claim that
+  they are the Lean numbered order.
+* Static checks paired TeX braces, math delimiters and environments.
+  All 116 local links in the three Markdown reports resolved. The
+  unchanged PDF has SHA-256
+  `52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+
+### Coordinator handoff on bakkie
+
+Run a fresh `bash check.sh /path/to/math-proofs/lean` from the dossier
+at the pushed revision and preserve the log. Check the predecessor
+repairs, every module at trust zero, the absence of placeholders
+and native shortcuts, and the actual axiom outputs for subsets of
+`propext`, `Classical.choice` and `Quot.sound`. Kernel replay and
+rendering and inspecting the updated paper are pending.
+
 ## Successor from a9b385f80c71 (math-formalize14-197)
 
 **PARTIAL. Lean UNVERIFIED, including all outstanding predecessor
@@ -764,22 +853,23 @@ custom axiom declarations. Two cached Tectonic renders produced the same
 
 ## Remaining scope
 
-First verify the predecessor and successor Lean drafts. For
-`Witnessed`, extend the scheduled matching induction to active
-vertices, rational ranks, original occurrences and the full greedy
-forest. Construct the aligned child numberings and padded vertex
-injections for the conditional safety theorems. Produce the next
-full witness and its compressed row after tie breaking and renaming.
-The existing canonical optimizer uses different boundary tables.
+First replay the predecessor and successor drafts. The original-graph
+lift is local and conditional. Supply a safe source, incidence
+bijections and aligned rank pins for every child in the guided
+induction. Show that recompressing the lifted full forest represents
+the numbered output after canonicalization, including the surviving
+rank values and possible renaming of tied occurrences. Carry this
+correspondence through introduction, forget, edge and join. The
+existing canonical optimizer uses different boundary tables.
 
-The new alternative is to prove `SameCensus`. Identify the positions
-of the profile expansion with the original vertex orders. Recover
-both child cells and the unique branch by restriction in one direction,
-and merge the labelled classes with agreement on the shared bag in the
-other. Track the actual surviving ranks of those cells through each
-recompression. The draft then gives the signed sum and the existential
-root condition. It leaves the stronger recovery of private decisions
-open. The independent subset oracle remains exponential.
+Prove `ExactLevels` for a general matching. Restriction should recover
+both child orders and the unique branch. In the other direction merge
+the labelled classes with agreement on the shared bag and follow
+their pins through compression. This would give `SameCensus`,
+`Witnessed` and `Balanced` and the unconditional numbered readout.
+Membership of an output in a forced list does not uniquely identify
+the private choices of a derivation. The independent subset oracle
+remains exponential.
 
 Bounding the cost of enumeration, each predicate, compression and
 arithmetic in bit operations remains open. Generating uniform random
