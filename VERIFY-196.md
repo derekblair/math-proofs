@@ -1,5 +1,7 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
+**PARTIAL, tranche 35. UNVERIFIED.** The tranche 34 build on bakkie failed at nine sites in five targets. [Tranche 35](#tranche-35) addresses all nine by inspection, then constructs signed programs for the pruned separator recurrence and bounds their encoded size. Generating the programs still needs a machine cost proof. [All 26 Python replays passed](#tranche-35-checks). A fresh build, axiom audit and kernel replay remain pending on bakkie. The latest completed library audit covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 35. The tracked [PDF](preprints/hasse-jump-treewidth/paper.pdf) is the coordinator’s 41-page tranche 34 render.
+
 **PARTIAL, tranche 34. UNVERIFIED.** The tranche 33 build on bakkie failed with 18 diagnostics across seven targets. [Tranche 34](#tranche-34) proposes source fixes for all 18 sites and drafts a cost bound for fixed-width arithmetic on supplied signed programs, including conditional indexing under integer weights. [All 25 Python replays passed](#tranche-34-checks). A fresh coordinator build, axiom audit and kernel replay remain pending. The last completed library audit covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 34. The tracked [PDF](preprints/hasse-jump-treewidth/paper.pdf) covers tranche 32.
 
 **PARTIAL, tranche 33. UNVERIFIED.** The tranche 32 build on bakkie failed. [Tranche 33](#tranche-33) proposes repairs for all eight failed targets and bounds binary indexing and vertex recovery in terms of the cost of each prefix count. [All 24 Python replays passed](#tranche-33-checks). A fresh coordinator build, axiom audit and kernel replay remain necessary. The latest completed library audit covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 33. The coordinator's [PDF](preprints/hasse-jump-treewidth/paper.pdf) covers tranche 32.
@@ -88,7 +90,7 @@
 | Full exact height-two optimal-order bijection | **Verified.** `JumpPairLift.orderEquiv` is a bijection between dense position maps respecting `P` and dense maximum-bump orders of the lift. It speaks about position maps; new in the library: position maps and list extensions are inverse readings of the same extensions (`extPosEquiv`, `card_extPos`, `bumpPosEquiv`). | `JumpPairLift.lean`, `JumpPairLift.Dense` |
 | Triple lift | **Verified, but it proves no bijection and no counting theorem**: bump bound, packed equivalences and the order reading only. The PR body's "triple lift" is not used by any headline claim. | `JumpCountingLift.lean` |
 | Replays 2280 DP objectives, 5450 required-edge subsets, 76 pair-lift counts, C6 checks | **Run, all pass**, and the counts are as stated: 2,280; 5,450 on 408 posets (and 456 triple lifts); 76; 70. | 20 December 2026, 07:28–07:31 UTC |
-| Signed rank projection counts feasible required-bump subsets | **Partial.** Signed source batches count feasible sets. The unverified drafts add local sign identities in tranche 23 and a signed reference sum on integer score levels, conditioned counts and incidence vector indexing in tranche 25. The full bag recurrence and costs remain open. | `SignedDecisions.mass_eq`, `count_scheduled`, `inverse`. The replays include 1,172 histograms, a two-child join, 41,968 prefix counts and 4,713 ranked and recovered winners. |
+| Signed rank projection counts feasible required-bump subsets | **PARTIAL, UNVERIFIED.** The drafts cover conditioned counts and indexing on the pruned separator schedule. [Tranche 35](#tranche-35) supplies the arithmetic program and bounds its code size for maximum-score required subsets with integer weights. The machine cost of generating it remains open. | `SignedDecisions.mass_eq`, `Sheets.indices`, `CountProgram.Builder.job_count`, `indices`, `job_size`, `index_time`. The compiler replay checked 48,440 queries on 408 orders. |
 | Clique-width extension | **PARTIAL, UNVERIFIED.** [Tranche 26](#tranche-26) drafts the directed 4k construction with the original cuts, at most L(4k+1)² instructions, port bounds and separation and indexing by expression decisions. The earlier standalone checks cover the two-profile and port lemmas and the extrema tests. Efficient optimization and counting remain open. | `Clique.orient_correct`, `convert_cuts`, `dag_ports`, `questions_separate`, `annotation_inverse`. The new replay checked 817 conversions and 1,100 directed presentations. |
 
 One repair to the note: `JumpCountingLift.lean`, line 155 (`packedPos`), used `tac1 <;> tac2` where `;` suffices, which the `unnecessarySeqFocus` linter reports; under `-DwarningAsError=true` the file failed to build. The `<;>` was replaced by `;`; no proof changed. The note's own `check.sh` does not use that flag and passed before. The note's `check.sh` builds with `lake env lean` without `--trust=0`; the build below adds it.
@@ -1210,3 +1212,56 @@ Static TeX checks found balanced braces and environments, 68 resolved references
 | [PDF](preprints/hasse-jump-treewidth/paper.pdf), coordinator tranche 32 | `50c467f4038aab8dbb5e51013b124c5a2d2d214a761be9be5e1916a7b72532cd` |
 
 **Coordinator handoff on bakkie.** The latest completed library audit remains tranche 21. Rebuild the full head with pinned Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Record fresh evidence for the seven failed targets, dependents and new modules. Include the full `--trust=0 -DwarningAsError=true` build, placeholder scan, `#print axioms` and `collectAxioms` audit allowing only `propext`, `Classical.choice` and `Quot.sound`, and `leanchecker --fresh -v HasseJumpAudit`. The tracked 39-page PDF remains the tranche 32 render from `11d878b4bc71`.
+
+## Tranche 35
+
+**26 December 2026 UTC. PARTIAL and UNVERIFIED.** The worktree was clean at `5cd35f9989da`. Fetching the PR branch and fast-forwarding to `00a02b2f0900` brought in the coordinator’s tranche 34 PDF. The bakkie log at `~/projects/math/verify-20261226e/196.log` records `build_rc=1` for `lake build MathProofs.HasseJump` at `5cd35f9989da`. It shows successful builds for six of the seven targets that failed a tranche earlier, namely BinaryIndex, RankSlots, ModulatorReduction, SixCycleReduction, GuessCost and ThinExpression.
+
+### Repairs proposed for the five failed targets
+
+The first checkpoint `6cb36c346` addressed all nine diagnostics before adding any new modules. The line numbers refer to the failed build. Inspection used the log and pinned source declarations. **All five repairs await a fresh build.** The log also contains module import advisories. Further errors or warnings may appear as dependent modules build.
+
+| Target | Lines | Errors | Source change |
+|---|---|---:|---|
+| [SixCycleCost](lean/MathProofs/HasseJump/SixCycleCost.lean) | 98 | 1 | Expose the natural code size as the jump value plus one before unfolding the objective and applying the vertex bound. |
+| [SlotCopies](lean/MathProofs/HasseJump/SlotCopies.lean) | 29 | 1 | After the sigma cardinality identity, apply `Fintype.card_fin` to each fiber with `sum_congr`, then split the two mask sums. |
+| [AutomaticCost](lean/MathProofs/HasseJump/AutomaticCost.lean) | 72 | 1 | Reduce the applied sum function to the explicit sum at the input before distributing the product and using `omega`. |
+| [RankCache](lean/MathProofs/HasseJump/RankCache.lean) | 30, 38, 57, 67, 68 | 5 | Normalize the composed maps before passing to a finite sum. Give each image map a natural domain and split the score-window witness into its range bound and cast equality. |
+| [CountWord](lean/MathProofs/HasseJump/CountWord.lean) | 119 | 1 | The multiplication cost proof timed out at 200,000 heartbeats. Separate the digit step and size bound, specify the fold input types and scope an 800,000 heartbeat allowance to `pts_times`. |
+
+The first checkpoint also aligned the map proofs in RankPeak and ExtremaCache and removed redundant proof steps. Subsequent inspection in `ecde138ac` addressed the two sign factors and singleton row equality in the magnitude arguments and normalized the fork definitions. In `bca042113` the downstream [CountProgram](lean/MathProofs/HasseJump/CountProgram.lean) proof separates the two operand reads and accumulation from the fold, and the job bound supplies the flag predicate explicitly. These follow-ups are precautionary changes.
+
+### Signed separator programs and G4
+
+The new [proof map](lean/docs/hasse-jump.md#tranche-35-drafts) uses the namespace `HasseJump.CountProgram.Builder`.
+
+* `a77afc5ff` adds [CountBatch](lean/MathProofs/HasseJump/CountBatch.lean). After $s$ instructions, creation index $i$ reads address $s+1-i$. Appending a line preserves earlier references. Each key gets a pair of names for a coefficient and its negative, including a zero coefficient.
+* `5baf3257e` adds [CountTerms](lean/MathProofs/HasseJump/CountTerms.lean). At a tip, legal weak bag orders contribute signed units. At a fork, each surviving triple of a bag order and two child keys contributes a signed product. The compatibility checks use keys alone.
+* `28d3252ca` adds [CountSchedule](lean/MathProofs/HasseJump/CountSchedule.lean). The compiler visits both children before the parent and retains the unconditioned clipped targets. Flags test the original optimum and decisions on noncovers. The draft `job_count` counts maximum-score required subsets satisfying any decision list. The generator meets `Supplies` and gives both binary index laws on all $n^2$ ordered pairs.
+* `42219f66e` adds [CountLimits](lean/MathProofs/HasseJump/CountLimits.lean) and the [compiler replay](research/reports/2026-11-29-hasse-jump-treewidth/jump_separator_program_replay.py). With $n$ vertices, Hasse treewidth $w$, $k=5(w+1)+1$ and $A=(k+1)^k4^k$, the plan has at most $S=2(2n+1)A$ instructions. The bound per line is $D=A^3+A+1$ products. There are at most $A$ root flags.
+* `28fca0992` adds [CountJobCost](lean/MathProofs/HasseJump/CountJobCost.lean), the umbrella imports and [audit](lean/HasseJumpAudit.lean). For $L(a,b)=ab+a+1$ the job size bound is $B=n+1+L(S,L(D,2S+5))+L(A,S+5)+2$. With polynomial access to the vertex count, mode and argument, and generation time $T(x)$ per prefix, the draft indexing time is $P_0(|x|)+n^2(T(x)+C(B+1)^e)$. The code size premise from tranche 34 is discharged for this generator.
+* `b4603df34` updates the [TeX](preprints/hasse-jump-treewidth/paper.tex), paper README, proof map and replay notes. Rendering remains with the coordinator.
+
+**Gaps.** No new verified closure. G1 awaits verification of the automatic solver. G2 needs the counting hardness theorem for the source with supplied star deletion from #194. G3 and G5 retain their prior closed status. G4 remains partial. The finite enumeration and classical tests specify the program. The time to generate it, including target lists, exact score comparisons and instruction emission, remains open. The full score window, extrema program generation, rational interpolation, expression conversion, orientation, annotation and expression finding require separate work. The thin-set machine costs and ETH source implications also remain open.
+
+### Tranche 35 checks
+
+**No Lean, builds, installs or PDF render on xanthe.** The static import traversal from the audit reached **228 project modules** including the umbrella, comprising 176 HasseJump, 43 HasseTreedepth and 9 URMTreewidth. A source scan of these modules and the audit found zero `sorry`, `sorryAx`, `admit`, `native_decide`, `unsafe` or explicit axiom declarations. All 38 public theorems in the five new modules have matching `#print axioms` queries. The new audit section also queues 11 statement checks, two examples and one executable block with four cases. Python reproduced the four expected results. All Lean checks remain pending.
+
+**All 26 Python replays exited zero** with `python3 -B` in the [research directory](research/reports/2026-11-29-hasse-jump-treewidth). The [new replay](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-35-replay) used seed 19635 and four weight assignments on all 408 naturally labelled orders through five vertices. It varies separator schedules independently of the automatic schedule search. It compares the two cells for each row against direct sums over the region, checks fixed-width arithmetic against integers and compares the root result with subsets obtained from literal extensions.
+
+| Cases | Observations |
+|---|---|
+| 48,440 queries | 41,968 cover prefixes, 1,608 repeated decisions, 1,608 contradictions and 3,256 noncover queries. 32,356 replies were zero. |
+| 508,764 forks | 147,236 had edges on both sides. Of 6,766,073 join products, 3,465,229 used the negative copy. |
+| 12,875,504 instructions | Two per stored row, including 2,902,408 rows with zero coefficient. |
+
+Static TeX checks found balanced braces and environments, 73 resolved references among 42 distinct labels and matching Lean theorem headings for all 16 references in the new subsection.
+
+| File | SHA-256 |
+|---|---|
+| `jump_separator_program_replay.py` | `caaec5f287cee7b358f6e66a1ef7f3eef4a297438d194980a890a0cf89082772` |
+| [TeX](preprints/hasse-jump-treewidth/paper.tex), tranche 35 | `7de69fb2ea6f62d0fee40c10e1f96ce3ca3cb91dc7612dacc9554a68fe182ef9` |
+| [PDF](preprints/hasse-jump-treewidth/paper.pdf), coordinator tranche 34 | `64eeb2b523f76584204b827da7ee1437195df83419e32f6991cd7631aac627e0` |
+
+**Coordinator handoff on bakkie.** The last completed library audit remains tranche 21. Rebuild the full PR head with pinned Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Collect fresh logs for all five repaired targets, their dependents, the new modules, umbrella and audit. Include the full `--trust=0 -DwarningAsError=true` build, placeholder scan, `#print axioms` and `collectAxioms` checks allowing only `propext`, `Classical.choice` and `Quot.sound`, and `leanchecker --fresh -v HasseJumpAudit`. Render the tranche 35 TeX and refresh the PDF digest.
