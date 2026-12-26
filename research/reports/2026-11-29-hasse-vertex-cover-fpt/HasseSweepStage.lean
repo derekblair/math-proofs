@@ -132,10 +132,10 @@ theorem labels_to_input (I : Input) {x a e d : ℕ}
     _ = _ := by rw [mul_pow,Nat.mul_assoc]
 
 /-- The sweep has degree at most max 5 (d+1) in the number of labels.
-Round up after halving. Five also covers interpolation and the controller. -/
-def evaluationDegree (d : ℕ) := max 5 ((d+2)/2)
+Round up after halving. Four covers interpolation and the controller. -/
+def evaluationDegree (d : ℕ) := max 4 ((d+2)/2)
 
-theorem degree_covers (d : ℕ) : max 9 (d+1) ≤ 2 * evaluationDegree d := by
+theorem degree_covers (d : ℕ) : max 8 (d+1) ≤ 2 * evaluationDegree d := by
   unfold evaluationDegree
   omega
 
@@ -173,7 +173,7 @@ noncomputable def bounded (P : Programs) : Points.EvalStageBounded Bus loop layo
   hcost := by
     intro I k hk
     exact labels_to_input I (totalCost_labels P I k hk)
-      ((show max 5 (P.degree+1) ≤ max 9 (P.degree+1) by omega).trans (degree_covers P.degree))
+      ((show max 5 (P.degree+1) ≤ max 8 (P.degree+1) by omega).trans (degree_covers P.degree))
 
 open Reg
 
@@ -190,40 +190,58 @@ theorem loop_inj : Function.Injective loop := by
     | _ => .width
   exact Function.LeftInverse.injective (g := back) (by intro u; cases u <;> rfl)
 
-/-- Charge count and width separately. The Lagrange routine is cubic in
-the number of retained samples and quadratic in their word width. -/
+/-- For A retained samples in words of width W the inner passes
+cost O((A+1)² (W+1) (W+A+1)) in total. Use the linear count bound
+twice and the cubic bound twice. -/
 def lagFactor (k : ℕ) :=
-  2^12 * (Reader.countFactor k)^3 * (8 * Reader.scale (2*k)^3 + 1)^2
+  2^12 * (Reader.countFactor k)^2 * (8 * Reader.scale (2*k)^3 + Reader.countFactor k)^2
 
 theorem lagFactor_prim : Nat.Primrec lagFactor :=
   HasseCounting.times
     (HasseCounting.times (Nat.Primrec.const (2^12))
-      (power Reader.countFactor_primitive (Nat.Primrec.const 3)))
-    (power (plus Reader.width_primitive (Nat.Primrec.const 1)) (Nat.Primrec.const 2))
+      (power Reader.countFactor_primitive (Nat.Primrec.const 2)))
+    (power (plus Reader.width_primitive Reader.countFactor_primitive) (Nat.Primrec.const 2))
 
 theorem lag_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
     Lagrange.lagrangeCost (Reader.retained I).length (width I) (Points.interpWidth I.n) ≤
-      lagFactor k * (I.n+1)^9 := by
+      lagFactor k * (I.n+1)^8 := by
   let N := I.n+1
   let W := 8 * Reader.scale (2*k)^3
+  let C := Reader.countFactor k
   have wide : Points.interpWidth I.n ≤ width I := Reader.width_output _ _
-  have hw : width I + 1 ≤ (W+1)*N^3 := by
-    rw [Nat.add_mul,Nat.one_mul]
-    exact Nat.add_le_add (Reader.width_labels I hk) (Nat.one_le_pow _ _ (Nat.succ_pos _))
-  refine (Lagrange.lagrangeCost_bound _ _ _ ((Points.interpWidth_pos _).trans wide) wide).trans ?_
+  have hc : (Reader.retained I).length + 1 ≤ C*N := retained_succ_le I hk
+  have hsum : width I + (Reader.retained I).length + 1 ≤ (W+C)*N^3 := by
+    rw [Nat.add_assoc, Nat.add_mul]
+    exact Nat.add_le_add (Reader.width_labels I hk)
+      (hc.trans (Nat.mul_le_mul_left _ (Nat.le_self_pow (by decide) _)))
+  have hw : width I + 1 ≤ (W+C)*N^3 := by omega
+  refine (Lagrange.lagrangeCost_mixed _ _ _ ((Points.interpWidth_pos _).trans wide) wide).trans ?_
   calc
-    _ ≤ 2^12 * (Reader.countFactor k * N)^3 * ((W+1)*N^3)^2 :=
-      Nat.mul_le_mul (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (retained_succ_le I hk) _))
-        (Nat.pow_le_pow_left hw _)
-    _ = _ := by unfold lagFactor W N; ring
+    _ ≤ 2^12 * (C*N)^2 * ((W+C)*N^3) * ((W+C)*N^3) :=
+      Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hc 2)) hw) hsum
+    _ = _ := by unfold lagFactor C W N; ring
+
+def pointFactor (P : Programs) (k : ℕ) := sweepFactor P k + lagFactor k
+
+theorem pointFactor_prim (P : Programs) : Nat.Primrec (pointFactor P) :=
+  plus (sweepFactor_prim P) lagFactor_prim
+
+/-- Sum the two costs while both are still in label count. The generic
+evaluation interface also bounds count and width by the cost exponent,
+which would lose the separate degrees used here. -/
+theorem pointCost_labels (P : Programs) (I : Input) (k : ℕ) (hk : hasCoverAtMost I k) :
+    (Points.pointOf (stage P)).cost I ≤ pointFactor P k * (I.n+1)^max 8 (P.degree+1) := by
+  unfold pointFactor
+  rw [Nat.add_mul]
+  exact Nat.add_le_add
+    (raise (totalCost_labels P I k hk) (Nat.succ_pos _) (by omega))
+    (raise (lag_bound I hk) (Nat.succ_pos _) (le_max_left _ _))
 
 theorem pointCost_bound (P : Programs) (I : Input) (k : ℕ) (hk : hasCoverAtMost I k) :
     (Points.pointOf (stage P)).cost I ≤
-      ((bounded P).bcost k + lagFactor k * 2^(evaluationDegree P.degree)) *
-        ((encodeInput I).length+1)^(evaluationDegree P.degree) := by
-  rw [Nat.add_mul]
-  exact Nat.add_le_add ((bounded P).hcost I k hk)
-    (labels_to_input I (lag_bound I hk) ((le_max_left _ _).trans (degree_covers P.degree)))
+      pointFactor P k * 2^(evaluationDegree P.degree) *
+        ((encodeInput I).length+1)^(evaluationDegree P.degree) :=
+  labels_to_input I (pointCost_labels P I k hk) (degree_covers P.degree)
 
 /-- The fixed wiring adds no further power of input length. -/
 theorem programTime (P : Programs) : BooleanTime (evaluationDegree P.degree) := by
@@ -234,10 +252,9 @@ theorem programTime (P : Programs) : BooleanTime (evaluationDegree P.degree) := 
   refine Points.time_of_points (Points.pointOf (stage P)) unit (slot z) (slot tmp) (slot aux) (slot save)
     (slot one) (slot point) (slot base) (slot total) (by decide) ?_
     (.work .spare) (.work .acc) (slot tmp) loop_inj rfl rfl ?_ ?_ (by decide) ?_ ?_
-    (fun k => (bounded P).bcost k + lagFactor k * 2^(evaluationDegree P.degree))
+    (fun k => pointFactor P k * 2^(evaluationDegree P.degree))
     (evaluationDegree P.degree)
-    (plus (bounded P).primrec.2.2
-      (HasseCounting.times lagFactor_prim (Nat.Primrec.const (2^(evaluationDegree P.degree)))))
+    (HasseCounting.times (pointFactor_prim P) (Nat.Primrec.const (2^(evaluationDegree P.degree))))
     (pointCost_bound P)
   · intro x hx
     change x ∈ scratch

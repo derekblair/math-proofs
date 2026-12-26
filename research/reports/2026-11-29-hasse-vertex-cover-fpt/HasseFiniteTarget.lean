@@ -27,6 +27,13 @@ def BooleanTime (d : ℕ) : Prop :=
           (some ((encodeCount (count I)).map M.outputAlphabet.symm))
           (f k * ((encodeInput I).length + 1)^d))
 
+theorem BooleanTime.mono {d e : ℕ} (h : BooleanTime d) (le : d ≤ e) : BooleanTime e := by
+  obtain ⟨M,alph,f,prim,run⟩ := h
+  refine ⟨M,alph,f,prim,?_⟩
+  intro I k hk
+  obtain ⟨⟨out,bound⟩⟩ := run I k hk
+  exact ⟨⟨out,bound.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (Nat.succ_pos _) le))⟩⟩
+
 theorem BooleanTime.finite {d : ℕ} (h : BooleanTime d) : FiniteAlphabetFPT := by
   obtain ⟨M,alph,f,prim,run⟩ := h
   refine ⟨M,?_,f,d,prim,run⟩

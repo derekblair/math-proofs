@@ -152,17 +152,20 @@ theorem pairedSweep_runs (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
   (round_runs I j _ pairedSample (pairedSample_runs I k hk j hj hv)).mono
     (round_bound I hk pairedPrograms.multiplier 7 _ le_rfl)
 
-theorem pairedEvaluation_degree : pairedEvaluation.exponent = 5 := by
-  change evaluationDegree pairedPrograms.degree = 5
+theorem pairedEvaluation_degree : pairedEvaluation.exponent = 4 := by
+  change evaluationDegree pairedPrograms.degree = 4
   rw [pairedPrograms_degree]
   <;> rfl
 
 /-- One binary-stack machine, including the header, output and halt,
 with no supplied program, cover, samples or matrix witnesses. -/
-theorem countingTime : BooleanTime 5 := by
+theorem countingTime_four : BooleanTime 4 := by
   have run := programTime pairedPrograms
   rw [pairedPrograms_degree] at run
   exact run
+
+/-- The previous degree-five claim follows with the same multiplier. -/
+theorem countingTime : BooleanTime 5 := countingTime_four.mono (by decide)
 
 /-- The corresponding statement in the label count of the paper, with
 the same input format, binary alphabets and canonical output word. -/
@@ -172,9 +175,9 @@ theorem countingTime_labels :
         ∀ (I : Input) (k : ℕ), hasCoverAtMost I k →
           Nonempty (Turing.TM2OutputsInTime M.tm ((encodeInput I).map M.inputAlphabet.symm)
             (some ((encodeCount (HasseVertexCoverFPT.count I)).map M.outputAlphabet.symm))
-            (f k * (I.n+1)^10)) := by
-  obtain ⟨M,alph,f,prim,run⟩ := countingTime
-  refine ⟨M,alph,(fun k => f k * 2^5),HasseCounting.times prim (Nat.Primrec.const (2^5)),?_⟩
+            (f k * (I.n+1)^8)) := by
+  obtain ⟨M,alph,f,prim,run⟩ := countingTime_four
+  refine ⟨M,alph,(fun k => f k * 2^4),HasseCounting.times prim (Nat.Primrec.const (2^4)),?_⟩
   intro I k hk
   obtain ⟨⟨out,le⟩⟩ := run I k hk
   refine ⟨⟨out,le.trans ?_⟩⟩
@@ -182,9 +185,9 @@ theorem countingTime_labels :
     rw [input_length]
     nlinarith
   calc
-    _ ≤ f k * (2*(I.n+1)^2)^5 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left size _)
+    _ ≤ f k * (2*(I.n+1)^2)^4 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left size _)
     _ = _ := by ring
 
-theorem finiteCountingFPT : FiniteAlphabetFPT := countingTime.finite
+theorem finiteCountingFPT : FiniteAlphabetFPT := countingTime_four.finite
 
 end HasseCounting.Stack.SampleSweep

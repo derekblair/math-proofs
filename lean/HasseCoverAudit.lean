@@ -281,6 +281,7 @@ open Lean
 #print axioms CoMoMRecursiveGeneric.interpolateIntegerPerturbedEvaluator
 #print axioms HasseVertexCoverFPT.FiniteAlphabetFPT.original
 #print axioms HasseVertexCoverFPT.BooleanTime
+#print axioms HasseVertexCoverFPT.BooleanTime.mono
 #print axioms HasseVertexCoverFPT.BooleanTime.finite
 #print axioms HasseVertexCoverFPT.BooleanTime.original
 #print axioms HasseVertexCoverFPT.input_length
@@ -1655,6 +1656,8 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.lagFactor
 #print axioms HasseCounting.Stack.SampleSweep.lagFactor_prim
 #print axioms HasseCounting.Stack.SampleSweep.lag_bound
+#print axioms HasseCounting.Stack.SampleSweep.pointFactor_prim
+#print axioms HasseCounting.Stack.SampleSweep.pointCost_labels
 #print axioms HasseCounting.Stack.SampleSweep.pointCost_bound
 #print axioms HasseCounting.Stack.SampleSweep.programTime
 #print axioms HasseCounting.Stack.SampleSweep.headline
@@ -2335,6 +2338,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.pairedSweep_prim
 #print axioms HasseCounting.Stack.SampleSweep.pairedSweep_runs
 #print axioms HasseCounting.Stack.SampleSweep.pairedEvaluation_degree
+#print axioms HasseCounting.Stack.SampleSweep.countingTime_four
 #print axioms HasseCounting.Stack.SampleSweep.countingTime
 #print axioms HasseCounting.Stack.SampleSweep.countingTime_labels
 #print axioms HasseCounting.Stack.SampleSweep.finiteCountingFPT
