@@ -1,14 +1,22 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 77 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [45-page PDF through tranche 34](paper.pdf) · [Order-63 source](../../lean/MathProofs/Erdos151/RamseyActive63.lean) · [Main](../../lean/MathProofs/Erdos151/Main.lean) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 83 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [45-page PDF through tranche 34](paper.pdf) · [Order-63 source](../../lean/MathProofs/Erdos151/RamseyActive63.lean) · [Main](../../lean/MathProofs/Erdos151/Main.lean) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 41 · PARTIAL · Lean UNVERIFIED for tranches 35–41.** The last kernel-checked unconditional range begins at 65. The [new statement](../../lean/MathProofs/Erdos151/RamseyActive63.lean) is for a K₄-free graph of order n ≥ 63 under H(n) = 13. It has no further hypotheses. A fresh build, replay and axiom audit are pending on bakkie. See the [verification record](../../VERIFY-179.md#tranche-41-2026-12-26).
+**Tranche 42 · PARTIAL · Lean UNVERIFIED for tranches 35–42.** The last kernel-checked unconditional range begins at 65. The [new statement](../../lean/MathProofs/Erdos151/RamseyActive63.lean) is for a K₄-free graph of order n ≥ 63 under H(n) = 13. It has no further hypotheses. A fresh build, replay and axiom audit are pending on bakkie. See the [verification record](../../VERIFY-179.md#tranche-42-2026-12-26).
 
 The earlier bakkie build failed at `RamseyActiveBasic.lean:66:22` on head `98983856e1ab`. The [revised source](../../lean/MathProofs/Erdos151/RamseyActiveBasic.lean) isolates the membership rule for active vertices before introducing a finite enumeration. The coordinator still needs to retest it.
 
 Sections 118–125 give the written proof. At orders 34 and 41 two nonadjacent active vertices suffice. A single-edge switch eliminates triangles among vertices where the coloring would be hard to extend. Prescribing both stars then gives the two low degrees needed for a contradiction. In the pair cut, choosing the partner with the second anchor in mind preserves such a pair. In the star cut, if fewer than three active vertices survive we replace at most one of them with two vertices compatible with both leaves.
 
-The [TeX supplement](active-transfers.tex) includes this argument in Proposition 2. Both the updated PDF from Markdown and compilation of the supplement are pending a coordinator build. The checked-in PDF still covers tranche 34. The [tranche 37 checks](checks/README.md#two-centers-and-blank-contacts) exercise the constructions and arithmetic only.
+The [TeX supplement](active-transfers.tex) includes this argument in Proposition 2. The [main PDF](paper.pdf) covers tranche 34 and the [supplement PDF](active-transfers.pdf) covers tranche 41. Both updates await coordinator builds. The [tranche 37 checks](checks/README.md#two-centers-and-blank-contacts) exercise the constructions and arithmetic only.
+
+## The 126-edge threshold in tranche 42
+
+Sections 158–169 narrow the separate [layer reduction](../../lean/MathProofs/Erdos151/RamseyDeepTests.lean). At 34 vertices, every triangle-free graph with independence number at most eight needs **126 edges** in the written argument. The key step concerns the 62 graphs used to cover the 73-edge minimum on 26 vertices at cap seven. None can remain after deleting a vertex and its neighbors at cap eight if that vertex has degree at least five. [RamseyDeepFloors](../../lean/MathProofs/Erdos151/RamseyDeepFloors.lean) applies this extra edge only where the degree condition holds.
+
+Deleting two marks in the right order gives a second use of the bound. Summing over the fifteen pairs and using minimum residual degree five forces [at least 39 incidences](../../lean/MathProofs/Erdos151/RamseyLong39.lean) for the six long rows. The last six-blank case at 131 also fails an [independent degree count](../../lean/MathProofs/Erdos151/RamseyTenDoubles.lean). A [count of complementary triples](../../lean/MathProofs/Erdos151/RamseyComplementTriples.lean) removes (5,24,39).
+
+Four tests remain open. The short and long tests cover 126–130 edges. At 131 edges the list has **33 triples** and at 132 it has **three**, namely (2,24,40), (3,23,39) and (3,24,39). These are necessary conditions. The last kernel-checked counts are 58 and eleven. The [four Python checks](checks/README.md#the-73-edge-family-and-the-126-edge-threshold) include a replay of 778 numberings across 444 searches. See the [proof map](../../lean/docs/erdos151-h13.md#tranche-42--partial--lean-unverified) for the unverified Lean statements. Erdős #151 remains open.
 
 ## The six numerical inputs in tranche 41
 

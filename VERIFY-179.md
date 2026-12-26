@@ -1,8 +1,58 @@
 # PR #179 · Erdős #151 at H = 13
 
-**PARTIAL · Lean UNVERIFIED for tranches 35–41.** The last kernel-checked unconditional range begins at n ≥ 65. The written argument in §§118–125 reaches n ≥ 63 under the original K₄-free and H(n) = 13 assumptions. The catalogue route in §§140–147 reaches the same statement. Neither Lean statement has additional finite hypotheses. A fresh build, replay and axiom audit on bakkie are pending.
+**PARTIAL · Lean UNVERIFIED for tranches 35–42.** The last kernel-checked unconditional range begins at n ≥ 65. The written argument in §§118–125 reaches n ≥ 63 under the original K₄-free and H(n) = 13 assumptions. The catalogue route in §§140–147 reaches the same statement. Neither Lean statement has additional finite hypotheses. A fresh build, replay and axiom audit on bakkie are pending.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [PDF through tranche 34](preprints/erdos151-h13/paper.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md)
+
+## Tranche 42 (2026-12-26)
+
+**PARTIAL · Lean UNVERIFIED.** The clean starting head was `448fb4a2f984`. Before the first checkpoint the branch advanced to the coordinator's `5f9e3b89ed13`, adding only [the previous supplement PDF](preprints/erdos151-h13/active-transfers.pdf). This was retained by fast-forward. No Lean invocation, installation, build, kernel replay, axiom audit or PDF rendering ran on xanthe. The last kernel-checked unconditional range starts at 65. The two written proofs from 63 remain independent of the four open tests. Erdős #151 remains open.
+
+### What the new source establishes subject to verification
+
+The [proof map](lean/docs/erdos151-h13.md#tranche-42--partial--lean-unverified) follows the eleven modules through §§158–169. The ten-vertex argument removes the only six-blank case at 131 edges. For cuts of order 26 and independence cap seven the extra edge from 73 to 74 applies only after deleting a closed neighborhood at degree at least five under cap eight. This gives lower bounds of **126 edges at order 34** under cap eight and 169 at order 41 under cap nine.
+
+For s ≤ 39 the first of two mark deletions can leave at least 32 vertices. The cut bound at the second deletion then gives a line of slope nine for every one of the fifteen restorations. One summation forces **s ≥ 39** throughout the long-row range. Another gives the endpoint tables and, with the bound on complementary triples, excludes (5,24,39) at 131.
+
+The four assumptions of [bound_from_126_tests](lean/MathProofs/Erdos151/RamseyDeepTests.lean) remain open.
+
+| Assumption | Edges | Restriction |
+| --- | ---: | --- |
+| `OrientedShortFrom 126` | 126–130 | The earlier short-row orientation and inventory |
+| `MarkSums.DeepSparse` | 126–130 | Partner inventory, both old inequalities, s ≥ 39 and the new inequality at 39 |
+| `MarkSums.EndpointTest 131 deep131` | 131 | 33 triples, with 1, 3, 6, 9, 9 and 5 by blank count from zero to five |
+| `MarkSums.EndpointTest 132 deep132` | 132 | (2,24,40), (3,23,39), (3,24,39) |
+
+Tranche 41 had 42 and seven candidate triples in unverified source. The last kernel-checked lists had 58 and eleven. These are necessary conditions only. The route to R(3,10) ≤ 41 in this formalization is also unfinished.
+
+### Finite calculations at the 73-edge minimum
+
+All four [commands](preprints/erdos151-h13/checks/README.md#the-73-edge-family-and-the-126-edge-threshold) passed with Python 3.14.4 and assertions enabled. From the checks directory, run `python3 -IB` on `twenty_six.py`, `replay26.py`, `spokes26.py` and `deep_tests.py`. Both generators matched their committed Lean modules byte for byte. The replay recomputed the row tuples by induced independence numbers and checked the emitted positions and every ordered adjacency without calling the canonical labeling routine.
+
+| Cut order | Cut edges | Degree | Exact budget | Searches | Empty | Numberings | Distinct targets reached |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 | 44 | 5 | 24 | 15 | 3 | 320 | 62 |
+| 19 | 37 | 6 | 30 | 11 | 11 | 0 | 0 |
+| 19 | 38 | 6 | 29 | 417 | 405 | 458 | 62 |
+| 18 | 30 | 7 | 36 | 1 | 1 | 0 | 0 |
+| **Total** | | | | **444** | **420** | **778** | **62** |
+
+Both nonempty branches give the same targets. Two enumerations agreed on 51,096 maximal independent sets, all sevens. There were 776, 784, 812, 824 and 848 sets on respectively 3, 10, 16, 2 and 31 graphs. Both pair searches gave maximum four on all 62 graphs.
+
+The arithmetic check examined 9,752 even-sum degree multisets, the forced cuts and all sixteen lines, 1,170 pairs across 78 ordered row patterns, 107 vertex cases and 234 shortfall cases. The smallest shortfall was two at (t,s) = (3,38). For five triples with at most two copies per label the external maximum weighted edge count was 16. The proof only needs the upper bound 20 against the requirement 24. The endpoint lists matched both with the uniform incidence bound and by directly testing the slope-nine inequality on the earlier lists, using the two separate exclusions at 131.
+
+### Pending coordinator verification for tranche 42
+
+At `9e9360123` a static walk from `RamseyDeepTests` reached all eleven new modules and 1,818 local modules in total. The 113 changed Lean files since `f35c48766613` reached 1,836. Neither walk found missing local imports, cycles or any occurrence of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by` or `extern`. Delimiters balanced in all eleven new files. Elaboration and the resource requirements of the large decisions are untested.
+
+On bakkie use pinned Lean 4.35.0 and Mathlib `56a00585`. Include [the pending build through tranche 41](#pending-coordinator-verification-for-tranche-41) and the repair `68f213fbb` for the earlier failure on `98983856e1ab` at `RamseyActiveBasic.lean:66:22`.
+
+1. Build `RamseyOutsideIncidence` and `RamseyTenDoubles`. Audit `Thin.ten_low`, `ten_doubles`, `no_six131` and `listed_belowSix`.
+2. Build `RamseyPackTwentySix`, `RamseyCut73`, `RamseySpokes26` and `RamseyDeepFloors`. Replay all 444 coverage and 62 spoke decisions. Check `covered26_73`, `spokes26_73`, `Thin.cut26_at_five`, `Thin.bound126` and `Thin.bound169`.
+3. Build `RamseySlopeNine`, `RamseyLong39`, `RamseyNineCharge`, `RamseyComplementTriples` and `RamseyDeepTests`. Check `two_deletions`, `pair_floor`, `sum_nine`, `long39`, `nine_necessary`, `no_full39`, `deep_sizes`, both `listed_deep` results, `DeepSparse.reduce` and `Erdos151.bound_from_126_tests`.
+4. Record fresh build logs, the placeholder scan, `leanchecker -v` replay, `Lean.collectAxioms` for all entries and `#print axioms` for the named results. Only `propext`, `Classical.choice` and `Quot.sound` are acceptable.
+
+The [manuscript](preprints/erdos151-h13/paper.md) has 83 page blocks through §169. Section numbering and column counts in all 28 tables passed text checks. The [TeX supplement](preprints/erdos151-h13/active-transfers.tex) passed brace, display delimiter and environment nesting checks. Both PDF builds and page-fit checks await bakkie. The checked-in main and supplement PDFs cover tranches 34 and 41 respectively.
 
 ## Tranche 41 (2026-12-26)
 

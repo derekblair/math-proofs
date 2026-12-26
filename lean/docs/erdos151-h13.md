@@ -2,6 +2,30 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 34](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Formal statements](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 42 · PARTIAL · Lean UNVERIFIED
+
+See [§§158–169](../../preprints/erdos151-h13/paper.md), the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex), [finite checks](../../preprints/erdos151-h13/checks/README.md#the-73-edge-family-and-the-126-edge-threshold) and [verification record](../../VERIFY-179.md#tranche-42-2026-12-26). The results below concern the separate conditional reduction. The two written arguments from 63 are independent of these four tests. The kernel-checked unconditional range starts at 65.
+
+### The last six-blank case
+
+[RamseyOutsideIncidence](../MathProofs/Erdos151/RamseyOutsideIncidence.lean) proves `Thin.outside_incidence` for any independent subset of a set U. Apply it to each neighborhood inside U and use `rowsum_total`. In `Thin.ten_low` the resulting sum bounds the mass of ten vertices of ambient degree at most seven by 40. In [RamseyTenDoubles](../MathProofs/Erdos151/RamseyTenDoubles.lean), `MarkSums.ten_doubles` identifies that mass with the ordered weighted sum at (6,18,38). The old `pair_bound` needs at least 42. Thus `no_six131` rules out six blanks at 131 and `listed_belowSix` gives a list of 41. This route avoids the restoration histograms of §157.
+
+### A stronger bound for cuts of order 26
+
+1. In `Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts`, [RamseyPackTwentySix](../MathProofs/Erdos151/RamseyPackTwentySix.lean) supplies four branches using the exact packed checker from tranche 41. [RamseyCut73](../MathProofs/Erdos151/RamseyCut73.lean) uses `below_six_floor` to eliminate the other three cases from the older table. The line (10,90) gives `covered26_73`. Every graph in scope has a numbering in the family of 62. This needs no proof of pairwise nonisomorphism.
+2. [RamseySpokes26](../MathProofs/Erdos151/RamseySpokes26.lean) combines the individual decisions in `spokes26_73`. In [RamseyDeepFloors](../MathProofs/Erdos151/RamseyDeepFloors.lean), `Thin.cut26_at_five` uses `Layout.spoke_bound` to raise the floor to 74 **only for cuts at degree at least five**. The unrestricted floor stays 73. For a cap-eight graph of order at least 32, a cut of order 26 satisfies this degree condition. Theorems `DeepFloors.eight_floor` and `nine_floor` use sixteen lines from §162. In particular `Thin.bound126` and `Thin.bound169` apply at orders 34 and 41, with mass equal to twice the edge count.
+
+### The fifteen inequalities and the remaining tests
+
+The following statements live under `Erdos151.MarkSums` unless otherwise indicated.
+
+* [RamseySlopeNine](../MathProofs/Erdos151/RamseySlopeNine.lean) orders an omitted pair by `order_pair` and identifies the restored graph in `two_deletions`. For long rows with s ≤ 39, the first deletion leaves at least 32 vertices. Thus `pair_floor` can apply the raised bound in the second cut, giving E ≥ 9n − 160. The theorem `sum_nine` adds the fifteen bounds.
+* [RamseyLong39](../MathProofs/Erdos151/RamseyLong39.lean) uses the cutoff at 29 to prove `min_five`. The inequality `uniform_fee` cancels the residual degree sum against the edge estimate. The theorem `long39` has no endpoint restriction. [RamseyNineCharge](../MathProofs/Erdos151/RamseyNineCharge.lean) uses `label_limit` and a different vertex inequality to get `nine_necessary` at s ≤ 39. Both bounds use the smaller of the two blank allowances.
+* [RamseyComplementTriples](../MathProofs/Erdos151/RamseyComplementTriples.lean) gives `triple_copies`, then `complement_bound`. The ordered weighted sum is at most 40. The summed inequalities require 48 at (5,24,39) with 131 edges, giving `no_full39`.
+* [RamseyDeepTests](../MathProofs/Erdos151/RamseyDeepTests.lean) proves `listed_deep131` and `listed_deep132` by the slope-nine tables. The theorem `deep_sizes` counts the lists without duplicates. For the lower long rows, `DeepSparse.reduce` requires `Pass`, `ContactPass`, s ≥ 39 and `NinePass` if s ≤ 39. The theorem `Erdos151.ResidualGraph.at126` strengthens the lower bound on either test below 131.
+
+The theorem `Erdos151.bound_from_126_tests` still assumes `OrientedShortFrom 126`, `MarkSums.DeepSparse`, `EndpointTest 131 deep131` and `EndpointTest 132 deep132`. Both lower ranges end at 130. The 33 and three endpoint counts are necessary conditions only. The last kernel-checked counts were 58 and eleven.
+
 ## Tranche 41 · PARTIAL · Lean UNVERIFIED
 
 See the [verification record](../../VERIFY-179.md#tranche-41-2026-12-26), [external checks](../../preprints/erdos151-h13/checks/README.md#cutoff-23-and-upper-budgets) and §§148–157 of the [manuscript](../../preprints/erdos151-h13/paper.md). The direct source theorem [bound_from_63](../MathProofs/Erdos151/RamseyActive63.lean) does not import these results. The kernel-checked unconditional range starts at 65.
