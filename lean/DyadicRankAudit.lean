@@ -4,6 +4,44 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.BufferStack.payload_le
+#print axioms DyadicRank.BufferStack.emitPlan_spec
+#print axioms DyadicRank.BufferStack.interpret_code
+#print axioms DyadicRank.BufferStack.control_spec
+#print axioms DyadicRank.BufferStack.control_le
+#print axioms DyadicRank.BufferStack.visits_copies
+#print axioms DyadicRank.Shared.tensor_visits
+#print axioms DyadicRank.Shared.crop_visits
+#print axioms DyadicRank.Shared.inverse_visits
+#print axioms DyadicRank.Shared.projection_visits
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.layout_visits
+#print axioms DyadicRank.Shared.Ram.Line.Sound.pre
+#print axioms DyadicRank.Shared.Ram.Line.Sound.link
+#print axioms DyadicRank.Shared.Ram.Line.point_sound
+#print axioms DyadicRank.Shared.Ram.Line.call_sound
+#print axioms DyadicRank.Shared.Ram.Line.product_sound
+#print axioms DyadicRank.Shared.Ram.Line.Sound.agree
+#print axioms DyadicRank.Shared.Ram.Pivot.parts_flat
+#print axioms DyadicRank.Shared.Ram.Pivot.reduceBlock_sound
+#print axioms DyadicRank.Shared.Ram.Pivot.complement_sound
+#print axioms DyadicRank.Shared.Ram.Pivot.joinBlock_sound
+#print axioms DyadicRank.Shared.Ram.Pivot.descend_sound
+#print axioms DyadicRank.Shared.Ram.Pivot.frameLine_sound
+#print axioms DyadicRank.Shared.Ram.Pivot.frame_words
+#print axioms DyadicRank.Shared.Ram.Pivot.frame_code
+#print axioms DyadicRank.Shared.Ram.Pivot.frame_peak
+#print axioms DyadicRank.Shared.Ram.Line.Sound.deliver
+#print axioms DyadicRank.Shared.Ram.invertOn_spec
+#print axioms DyadicRank.Shared.Ram.combine_transfers
+#print axioms DyadicRank.Shared.Ram.readInverse_eq
+#print axioms DyadicRank.Shared.Ram.solve_read
+#print axioms DyadicRank.Shared.Ram.inverse_room
+#print axioms DyadicRank.Shared.Ram.rect_stable
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.slice_split
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.tape_split
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.control_directory
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.pass_total
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramOpen_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.storedSlice_eq
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.storedTree_eq
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.stored_opening
@@ -2549,7 +2587,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 236 && checked > 0 do
+  unless modules == 243 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

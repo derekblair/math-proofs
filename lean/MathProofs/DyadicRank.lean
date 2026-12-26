@@ -109,12 +109,12 @@ import MathProofs.DyadicRank.SharedProjection
 import MathProofs.DyadicRank.BufferStack
 import MathProofs.DyadicRank.StackChecks
 import MathProofs.DyadicRank.ProjectionFrames
+import MathProofs.DyadicRank.StackProgram
+import MathProofs.DyadicRank.ProjectionControl
 import MathProofs.DyadicRank.ProjectionCursor
 import MathProofs.DyadicRank.DirectSlice
 import MathProofs.DyadicRank.DirectTree
 import MathProofs.DyadicRank.ProjectionTree
-import MathProofs.DyadicRank.DirectStream
-import MathProofs.DyadicRank.DirectQuery
 import MathProofs.DyadicRank.CountCapacity
 import MathProofs.DyadicRank.SquareMemory
 import MathProofs.DyadicRank.SquareJobs
@@ -122,10 +122,17 @@ import MathProofs.DyadicRank.TensorRam
 import MathProofs.DyadicRank.CropRam
 import MathProofs.DyadicRank.GridRam
 import MathProofs.DyadicRank.GridOutput
+import MathProofs.DyadicRank.SquareLine
+import MathProofs.DyadicRank.InverseBlocks
+import MathProofs.DyadicRank.InverseFrame
+import MathProofs.DyadicRank.InverseRam
 import MathProofs.DyadicRank.ProjectionRam
 import MathProofs.DyadicRank.ProjectionWrite
 import MathProofs.DyadicRank.ProjectionPass
 import MathProofs.DyadicRank.ProjectionRead
+import MathProofs.DyadicRank.RamOpening
+import MathProofs.DyadicRank.DirectStream
+import MathProofs.DyadicRank.DirectQuery
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

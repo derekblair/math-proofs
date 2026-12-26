@@ -5,10 +5,10 @@ from itertools import product
 from random import Random
 
 from check_archive import c
-from check_deferred import invert
-from check_direct import costs
+from check_deferred import invert, stream
+from check_direct import costs, write
 from check_ram import Engine, Ram, pop, push
-from check_shared import inverse
+from check_shared import dimensions, inverse
 from check_tiled import coefficients
 
 
@@ -98,6 +98,77 @@ def check(A, engine, alias):
     stats.update(cases=1, singular=not det, alias=alias, binary=q == 2, accesses=a.accesses-d*d)
 
 
+def directory_plan(directory, depth):
+    rows = iter(directory)
+
+    def block():
+        src, _, _, ids, _ = next(rows)
+        x, s = len(src), len(ids)
+        d = 1 << c(s)
+        t = (x+s-1)//s if s else 0
+        return 2*x*s+d*d+(t+2)*s*s, seq(plan(d), copies(crop(s), t))
+
+    def tree(h):
+        if not h:
+            return ()
+        return seq(seq(tree(h-1), tree(h-1)), seq(block(), block()))
+
+    result = tree(depth)
+    assert next(rows, None) is None
+    return result
+
+
+def opener(tensor):
+    def open_tape(graph, archive, old, q, b, alpha, stats):
+        n = len(graph)
+        directory, tape, L = archive
+        engine = Engine(n, q, b, tensor, stats)
+        cap = max((dimensions(engine.B, len(src), len(ids))[0]
+                   for src, _, _, ids, _ in directory), default=0)
+        ram = Ram(c(2+522*n*n), len(tape), cap)
+        size = len(tape)+cap
+        r = max((len(row[3]) for row in directory), default=0)
+        assert size <= c(n)*n*r+1+522*n*r
+        ram.data[:size] = [0]*size
+        for src, _, D, ids, code in directory:
+            assert D % q and code >> L == len(src)*len(ids)
+            engine.place(ram, len(src), ids, tape, code % (1 << L))
+        replay(directory_plan(directory, c(n)), ram, stats)
+        ram.data[len(tape):size] = [-1]*cap
+        edges = {}
+        for (src, dst, D, ids, code), ref in zip(directory, old, strict=True):
+            offset, s = code % (1 << L), len(ids)
+            columns = []
+            for j, key in enumerate(ids):
+                f = {v: ram.data[offset+i*s+j] for i, v in enumerate(src)}
+                assert all(f[v]*D % q == ref[3][1][i][j] % q for i, v in enumerate(src))
+                columns.append((f, {v: int(v in graph[src[key]]) for v in dst}))
+            for i, j in product(src, dst):
+                assert sum(f[i]*g[j] for f, g in columns) % q == int(j in graph[i])
+            edges[src, dst] = columns
+        stats.update(openings=1, initial_words=size, at_two=q == 2)
+        return edges
+    return open_tape
+
+
+def check_streams(tensor):
+    stats, rng = Counter(), Random(18245)
+    opening = opener(tensor)
+    for n in range(8):
+        order = tuple(rng.sample(range(n), n))
+        graph = [[j for j in order if i != j and rng.randrange(3)
+                  for _ in range(1+rng.randrange(2))] for i in range(n)]
+        for mode in ('off_diagonal', 'diagonal', 'inject'):
+            stream(graph, order, tensor, rng, stats, mode, 16, prepare=write, opening=opening)
+    for n in (5, 6, 7):
+        graph = [[j for j in range(n) if j != i] for i in range(n)]
+        stream(graph, tuple(range(n)), tensor, rng, stats, 'copies', 16, prepare=write, opening=opening)
+    assert stats['banks'] == stats['openings']
+    assert stats['scalar_products'] == stats['crops']+47*stats['tensor_nodes']
+    assert all(stats[k] for k in ('negative', 'at_two', 'two_excluded', 'empty', 'edge_sets'))
+    print('addressed streams', stats)
+
+
 def main():
     stats, tensor, rng = Counter(), coefficients(), Random(18244)
     for q in (2, 3, 7, 101):
@@ -115,6 +186,7 @@ def main():
     assert stats['scalar_products'] == stats['crops']+47*stats['tensor_nodes']
     assert stats['crops'] == 18*stats['pivots']
     print('inverse', stats)
+    check_streams(tensor)
 
 
 if __name__ == '__main__':
