@@ -68,7 +68,7 @@ theorem load_take (hc : Cells b qs) (i : ℕ) (hi : i ≤ qs.length) (hk : b*i �
 theorem unstack (hc : Cells b qs) (hi : i < qs.length) :
     stack b qs (i+1) / 2^(2*b) = stack b qs i ∧
     stack b qs (i+1) % 2^(2*b) = qs[i] :=
-  (Nat.div_mod_unique (by positivity : 0 < 2^(2*b))).mpr ⟨stack_succ b hi,hc i hi⟩
+  (Nat.div_mod_unique (by positivity : 0 < 2^(2*b))).mpr ⟨(stack_succ b hi).symm,hc i hi⟩
 
 /-- The address is separate. Only the workspace accompanies the double word. -/
 abbrev Payload (W : Type) (k : ℕ) := Word (2*k) × W
