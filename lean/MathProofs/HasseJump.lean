@@ -59,3 +59,4 @@ import MathProofs.HasseJump.StackStep
 import MathProofs.HasseJump.StackInvariant
 import MathProofs.HasseJump.StackSize
 import MathProofs.HasseJump.TraversalCost
+import MathProofs.HasseJump.SignedBags
