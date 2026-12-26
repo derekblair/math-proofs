@@ -23,6 +23,8 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "pairedInterpolation_runs", "countingFPT", "countingTime_four", "countingTime",
            "countingTime_labels", "finiteCountingFPT"}
 COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.BooleanTime.mono",
+               "HasseVertexCoverFPT.labels_eight_raw", "HasseVertexCoverFPT.labels_eight_input",
+               "HasseCounting.Stack.Flow.wrap_word", "HasseCounting.Stack.Trace.outputs",
                "HasseCounting.Stack.Lagrange.lagrangeCost_mixed",
                "HasseCounting.Stack.Points.gridOfCost_labels"}
 FORBIDDEN = re.compile(r"\b(sorry|admit|native_decide|axiom|unsafe|sorryAx|implemented_by)\b")

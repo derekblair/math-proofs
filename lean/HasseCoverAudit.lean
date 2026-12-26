@@ -154,6 +154,7 @@ import HasseOrdinaryRow
 import HasseOrdinaryTime
 import HassePairedEntry
 import HassePairedRun
+import HasseFramedTime
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -235,7 +236,7 @@ open Lean
     `HasseRowBranch, `HassePopulationWord, `HasseCellOperand, `HasseConvolutionWord,
     `HasseScaledRow, `HasseScaledTime, `HasseDigitMatch, `HasseOffsetMatch,
     `HasseCoefficientWord, `HasseConvolutionScan, `HasseOrdinaryRow, `HasseOrdinaryTime,
-    `HassePairedEntry, `HassePairedRun]
+    `HassePairedEntry, `HassePairedRun, `HasseFramedTime]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -286,6 +287,8 @@ open Lean
 #print axioms HasseVertexCoverFPT.BooleanTime.original
 #print axioms HasseVertexCoverFPT.input_length
 #print axioms HasseVertexCoverFPT.labels_odd_le
+#print axioms HasseVertexCoverFPT.labels_eight_raw
+#print axioms HasseVertexCoverFPT.labels_eight_input
 #print axioms HasseCounting.Stack.compile_exact
 #print axioms HasseCounting.Stack.Trace.append
 #print axioms HasseCounting.Stack.Trace.steps
@@ -472,6 +475,8 @@ open Lean
 #print axioms HasseCounting.Stack.trim_bits
 #print axioms HasseCounting.Stack.emit
 #print axioms HasseCounting.Stack.wrap
+#print axioms HasseCounting.Stack.Flow.wrap_word
+#print axioms HasseCounting.Stack.Trace.outputs
 #print axioms HasseCounting.Stack.init_eq
 #print axioms HasseCounting.Stack.halt_eq
 #print axioms HasseCounting.Stack.protocol_time
