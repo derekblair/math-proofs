@@ -1847,6 +1847,85 @@ example (n : ℕ) (p : CountProgram.Plan) (f : CountProgram.Flags) :
 
 end CountAudit
 
+/-! ### Tranche 35. Compiling the selected separator schedule (unverified) -/
+section BuilderAudit
+open CountProgram.Builder
+
+#check CountProgram.Builder.batch_spec
+#check CountProgram.Builder.fork_spec
+#check CountProgram.Builder.assemble_spec
+#check CountProgram.Builder.job_reads
+#check CountProgram.Builder.job_count
+#check CountProgram.Builder.supplies
+#check CountProgram.Builder.indices
+#check CountProgram.Builder.assemble_bounds
+#check CountProgram.Builder.job_size
+#check CountProgram.Builder.reply_time
+#check CountProgram.Builder.index_time
+#print axioms CountProgram.Builder.Keeps.refl
+#print axioms CountProgram.Builder.Keeps.trans
+#print axioms CountProgram.Builder.Signed.keep
+#print axioms CountProgram.Builder.zero
+#print axioms CountProgram.Builder.Denotes.add
+#print axioms CountProgram.Builder.product
+#print axioms CountProgram.Builder.term_spec
+#print axioms CountProgram.Builder.collect
+#print axioms CountProgram.Builder.write_length
+#print axioms CountProgram.Builder.keep_write
+#print axioms CountProgram.Builder.new_cell
+#print axioms CountProgram.Builder.keep_save
+#print axioms CountProgram.Builder.saved
+#print axioms CountProgram.Builder.keep_batch
+#print axioms CountProgram.Builder.batch_spec
+#print axioms CountProgram.Builder.seed_spec
+#print axioms CountProgram.Builder.tip_spec
+#print axioms CountProgram.Builder.fork_spec
+#print axioms CountProgram.Builder.as_rows
+#print axioms CountProgram.Builder.assemble_spec
+#print axioms CountProgram.Builder.job_reads
+#print axioms CountProgram.Builder.job_count
+#print axioms CountProgram.Builder.supplies
+#print axioms CountProgram.Builder.indices
+#print axioms CountProgram.Builder.Bounded.write_line
+#print axioms CountProgram.Builder.batch_length
+#print axioms CountProgram.Builder.Bounded.batch_rows
+#print axioms CountProgram.Builder.root_size
+#print axioms CountProgram.Builder.orders_length
+#print axioms CountProgram.Builder.layout_length
+#print axioms CountProgram.Builder.tip_length
+#print axioms CountProgram.Builder.fork_length
+#print axioms CountProgram.Builder.assemble_bounds
+#print axioms CountProgram.Builder.Bounded.size
+#print axioms CountProgram.Builder.flag_size
+#print axioms CountProgram.Builder.job_size
+#print axioms CountProgram.Builder.reply_time
+#print axioms CountProgram.Builder.index_time
+
+example (P : Poset) (v : Sheets.Weight (Fin P.code.N)) :
+    CountProgram.Supplies P v (CountProgram.Builder.make P v) :=
+  CountProgram.Builder.supplies P v
+
+example (P : Poset) (v : Sheets.Weight (Fin P.code.N))
+    (d : PrefixRank.Decisions (Fin P.code.N × Fin P.code.N)) :
+    csize (job P v d) ≤ jobBudget P :=
+  job_size P v d
+
+#eval show IO Unit from do
+  -- The tail row is zero. The head row is two, with both signs saved.
+  let b := batch [] (fun i : ℕ => if i = 0 then [(1,1),(0,0)] else []) [0,1]
+  unless b.1.length == 4 && b.2 0 == (4,5) && b.2 1 == (2,3) do
+    throw (IO.userError "creation indices")
+  unless CountProgram.integers b.1 == [-2,2,0,0,1,-1] do
+    throw (IO.userError "signed row pair")
+  let p := save b.1 (term (b.2 0) (b.2 0) (-1))
+  unless CountProgram.integers p == [4,-4,-2,2,0,0,1,-1] do
+    throw (IO.userError "negative product")
+  unless CountProgram.finish 2 p [(addr p 7,true),(addr p 4,false)] ==
+      [false,false,true,false,false] do
+    throw (IO.userError "flagged address")
+
+end BuilderAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -1996,5 +2075,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 223 || decls == 0 then throwError "Expected 223 project modules, found {mods}"
+  if mods != 228 || decls == 0 then throwError "Expected 228 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

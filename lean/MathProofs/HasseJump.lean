@@ -44,6 +44,11 @@ import MathProofs.HasseJump.CountWord
 import MathProofs.HasseJump.CountProgram
 import MathProofs.HasseJump.CountOutput
 import MathProofs.HasseJump.CountIndex
+import MathProofs.HasseJump.CountBatch
+import MathProofs.HasseJump.CountTerms
+import MathProofs.HasseJump.CountSchedule
+import MathProofs.HasseJump.CountLimits
+import MathProofs.HasseJump.CountJobCost
 import MathProofs.HasseJump.SignedDecisions
 import MathProofs.HasseJump.OptimalFamily
 import MathProofs.HasseJump.StarLift
