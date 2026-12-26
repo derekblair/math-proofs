@@ -1,4 +1,4 @@
-import MathProofs.HasseJump.CliqueAnnotation
+import MathProofs.HasseJump.CliqueShape
 import MathProofs.HasseJump.SignedDecisions
 
 /-! # Signed counts and indexing in expression order

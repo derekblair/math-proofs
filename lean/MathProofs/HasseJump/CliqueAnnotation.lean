@@ -170,23 +170,4 @@ theorem questions_separate (term : t.Presents true D) (s : Finset (V → V → B
   funext x y
   exact h.1 x (term.2.1 x) y (term.2.1 y)
 
-theorem questions_length (ks : List K) (t : Term V K) :
-    (questions ks t).length ≤ t.nodes * (2 * ks.length * ks.length + 2) := by
-  induction t with
-  | empty i => simp [questions]
-  | leaf x i =>
-    simp only [questions,List.length_cons,List.length_nil,nodes,one_mul]
-    omega
-  | fork l r il ir =>
-    simp only [questions,List.length_append,List.length_map,List.length_product,nodes]
-    rw [Nat.add_mul,Nat.add_mul,one_mul, Nat.mul_assoc 2]
-    rw [Nat.mul_assoc 2] at il ir
-    omega
-  | paint i j t ih =>
-    rw [questions,nodes,Nat.add_mul]
-    exact ih.trans (Nat.le_add_right _ _)
-  | link i j t ih =>
-    rw [questions,nodes,Nat.add_mul]
-    exact ih.trans (Nat.le_add_right _ _)
-
 end HasseJump.Clique

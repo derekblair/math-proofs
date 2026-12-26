@@ -1043,7 +1043,13 @@ example {V : Type} [Fintype V] [DecidableEq V] {k : ℕ}
 #print axioms Clique.read_cross
 #print axioms Clique.questions_agree
 #print axioms Clique.questions_separate
+#print axioms Clique.cuts_links
+#print axioms Clique.cuts_paints
+#print axioms Clique.convert_cuts
+#print axioms Clique.slots_le
+#print axioms Clique.questions_slots
 #print axioms Clique.questions_length
+#print axioms Clique.orient_length
 #print axioms Clique.annotationCount_eq
 #print axioms Clique.annotation_inverse
 
@@ -1219,5 +1225,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 153 || decls == 0 then throwError "Expected 153 project modules, found {mods}"
+  if mods != 154 || decls == 0 then throwError "Expected 154 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
