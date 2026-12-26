@@ -5,6 +5,14 @@ namespace URMForestLift.Reduction
 variable {E V W : Type} [LinearOrder E] [LinearOrder V] [LinearOrder W]
   {p : E → V × V} {w : E → W} {a s : E → Prop}
 
+def On.toTree (run : On p w a s) (X : Finset V)
+    (H : Finset E) (enum : ∀ i, i ∈ H ↔ s i)
+    (inside : ∀ i, a i → (p i).1 ∈ X ∧ (p i).2 ∈ X) : Tree E V := by
+  exact ⟨X,H,p,fun i hi => inside i (run.sub i ((enum i).mp hi)),by
+    intro i hi path
+    apply run.forest i ((enum i).mp hi)
+    exact transport id (fun j hj => direct j ⟨(enum j).mp hj.1,hj.2⟩) path⟩
+
 /-- Turn the accepted occurrences of the parent scan into the input tree
 of a fresh trace, including the isolated vertices of X. -/
 theorem On.recompress (run : On p w a s) (X b : Finset V) (hb : b ⊆ X)
@@ -14,10 +22,7 @@ theorem On.recompress (run : On p w a s) (X b : Finset V) (hb : b ⊆ X)
       Trace w b g l r ∧ b ⊆ r.vertices ∧
       r.vertices.card ≤ 3 * b.card ∧ r.edges.card ≤ 3 * b.card ∧
       (∀ i ∈ r.edges, s i) := by
-  let g : Tree E V := ⟨X,H,p,fun i hi => inside i (run.sub i ((enum i).mp hi)),by
-    intro i hi path
-    apply run.forest i ((enum i).mp hi)
-    exact transport id (fun j hj => direct j ⟨(enum j).mp hj.1,hj.2⟩) path⟩
+  let g := run.toTree X H enum inside
   obtain ⟨l,r,tr,bag,_,nv,ne⟩ := reduce w b g hb
   exact ⟨g,l,r,rfl,rfl,rfl,tr,bag,nv,ne,fun i h =>
     (enum i).mp ((Trace.paths g w b tr).1 h)⟩
