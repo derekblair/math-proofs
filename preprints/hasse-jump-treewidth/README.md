@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[PDF from tranche 35](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[PDF from tranche 36](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 36 is PARTIAL and UNVERIFIED.** The [repair checkpoint](../../VERIFY-196.md#tranche-36) addresses five diagnostics in four targets from the failed tranche 35 build on bakkie. The [new draft](#tranche-36-drafts) shares one program across all prefix counts and bounds the time to rank and recover optimal required subsets given that program. Constructing it still needs a machine cost proof. A fresh coordinator build, axiom audit and kernel replay are pending. The latest completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 36. The tracked 43-page PDF is the coordinator’s tranche 35 render from `9978c6bbe5ea`.
+**Tranche 37 is PARTIAL and UNVERIFIED.** The [source changes](../../VERIFY-196.md#tranche-37) address all four diagnostics in two modules from the failed tranche 36 build on bakkie. The [new draft](#tranche-37-drafts) generates the numerical targets and root flags from the coded order and signed weights. It also reduces the search for a contributing weak order to a single candidate per target. The cost of emitting the signed instructions remains open. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 37. A fresh coordinator build, audit, kernel replay and PDF render are pending. The tracked 44-page PDF is the coordinator's tranche 36 render at `d28ec3db64e0`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,8 +68,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 36 draft) | `ca8876605bd4572c2864d0ce0bac48a61bd0e566bd41a2c16b507eeeb2eccec4` |
-| [paper.pdf](paper.pdf) (tranche 35) | `945ef70389ba1ffb94c6408ede22c930e86525b373af10dc54286434ac18dc14` |
+| [paper.tex](paper.tex) (tranche 37 draft) | `0d2ba303932447c0a6f5f7f0998bfafdf951fcb49aba86d8e0771370e34c9666` |
+| [paper.pdf](paper.pdf) (tranche 36) | `2c26dd9514ad01dd5493f34d9664f8fbf14dacc13f15d845164f04ef83084d32` |
 
 ## Citation
 
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 26 December 2026, tranche 36 draft, math-proofs PR \#196},
+  note = {Preprint, 26 December 2026, tranche 37 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -220,3 +220,9 @@ For $n$ vertices and Hasse treewidth $w$, let $k=5(w+1)+1$ and $A=(k+1)^k4^k$. [
 The [indexer](../../lean/MathProofs/HasseJump/CountTemplateWidth.lean) ranks optimal required subsets and recovers their decision matrices. Given the template and argument word $u$, the draft time bound for either direction is $C((w+2)^{73(w+1)}(n+|u|+1))^e$ at Hasse treewidth $w$. On the original input the cost of preparing the template enters once. Bounding that cost, including exact score comparisons, remains open.
 
 See the [proof map](../../lean/docs/hasse-jump.md#tranche-36-drafts) and [finite checks](../../VERIFY-196.md#tranche-36-checks).
+
+## Tranche 37 drafts
+
+**PARTIAL and UNVERIFIED.** During a single traversal, [the recorder](../../lean/MathProofs/HasseJump/CountTrace.lean) saves each completed numerical table. [The generator](../../lean/MathProofs/HasseJump/CountTargetInput.lean) returns the ordered bags, routed tip bits and numerical targets, together with the root mask and flags. It compares scores numerically, so extra high zero bits do not create new rows. The [time bound](../../lean/MathProofs/HasseJump/CountTargetCost.lean) is $C((w+2)^{73(w+1)}(n+|W|+1))^e$ including schedule search, where $W$ encodes signs and binary magnitudes.
+
+For a target on a bag with distinct vertices, [the code determines the only candidate order](../../lean/MathProofs/HasseJump/CountTargetOrder.lean). A tip can contribute at most one product and a fork at most one per pair of child rows. The cost of constructing the signed instructions with the original weights and local masks remains open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-37-drafts) and [finite checks](../../VERIFY-196.md#tranche-37-checks).

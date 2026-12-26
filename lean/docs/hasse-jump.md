@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions at height two
 
-[Tranche 35 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
+[Tranche 36 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 36.** [Tranche 36](#tranche-36-drafts) drafts a single template for all prefixes, including a width bound for indexing from the template. The tranche 35 build on bakkie failed in four modules. The [source repairs](../../VERIFY-196.md#tranche-36) and their dependents await a fresh build and audit. The last completed library audit covers tranche 21. The TeX includes tranche 36 and the PDF covers tranche 35.
+**PARTIAL and UNVERIFIED, tranche 37.** [Tranche 37](#tranche-37-drafts) drafts numerical generation for the shared separator program and identifies one candidate weak order per target. The tranche 36 build on bakkie failed in two modules. The [four source repairs](../../VERIFY-196.md#tranche-37) and subsequent changes await a fresh coordinator build, audit and kernel replay. The last completed library audit covers tranche 21. The TeX includes tranche 37 and the PDF covers tranche 36.
 
 ```lean
 import MathProofs.HasseJump
@@ -546,3 +546,21 @@ See the [audit](../HasseJumpAudit.lean), [compiler replay](../../research/report
 | [CountTemplateWidth](../MathProofs/HasseJump/CountTemplateWidth.lean) | `capacity_le` bounds $A$ by $Q(k+1)$. With $F=(w+2)^{73(w+1)}$, `prepared_time` gives $C(F(n+\lvert u\rvert+1))^e$ on the prepared input with argument $u$. Given a machine preparing the template in time $\tau(x)$ and polynomial access to the mode and argument, `width_time` gives $\tau(x)+C'(F(n+\lvert x\rvert+1))^{e'}$. |
 
 `prepare` still uses finite set enumerations and classical tests. Its machine cost is open. The template concerns the pruned separator recurrence for maximum-score required subsets. The histogram and extrema cases remain separate. See the [audit](../HasseJumpAudit.lean), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_prefix_template_replay.py) and [verification record](../../VERIFY-196.md#tranche-36-checks).
+
+## Tranche 37 drafts
+
+**PARTIAL and UNVERIFIED.** The numerical generator is `HasseJump.CountProgram.Targets.generate`. Its input consists of the order and two matrices of signs and binary magnitudes. The numerical traversal clips negative entries to zero and ignores the prefix. The signed compiler still tests the original weights.
+
+| Module | Draft result |
+|---|---|
+| [RankPeak](../MathProofs/HasseJump/RankPeak.lean) and [CountSchedule](../MathProofs/HasseJump/CountSchedule.lean) | `targetList` fixes the last-occurrence order in both pruning and the compiler. `mem_targetList` and `targetList_nodup` connect the list to the same finite sum. |
+| [CountTrace](../MathProofs/HasseJump/CountTrace.lean) | `Traversal.journal_eq` reads the previous job and next result on a decrease in pending jobs. The $3n+1$ ticks produce $2f+1$ completions in postorder for $f$ forks. |
+| [CountTraceCost](../MathProofs/HasseJump/CountTraceCost.lean) | `pts_journal` charges the single traversal. If $B$ bounds the original store size then $B+1+i(2B+20)+1$ bounds the store with its records after $i$ ticks. |
+| [CountTargetList](../MathProofs/HasseJump/CountTargetList.lean) | `numericEq_iff` compares low-bit-first words including arbitrary high zeros. `unique_spec` gives equality of ordered lists after decoding. `value_best_unique` preserves the optimum. |
+| [CountTargetInput](../MathProofs/HasseJump/CountTargetInput.lean) | `clipped_eq` gives the nonnegative weights. `pts_collectRows` costs extraction of node types, routed tip bits, numbered bags, targets, root permissions and flags from the recorded tables. |
+| [CountTargetSpec](../MathProofs/HasseJump/CountTargetSpec.lean) | `generate_layouts` identifies the whole postorder with the layouts of `Sheets.selected`. `generate_length` bounds its length by $2n+1$. `root_spec` recovers the root layout and the baseline. |
+| [CountTargetFlags](../MathProofs/HasseJump/CountTargetFlags.lean) | `Guarded.build_address` gives relative address $2j+1$ for the coefficient at zero-based row $j$, even after an arbitrary earlier program. `generate_root` and `complete_eq` recover both root fields. The latter takes the instruction list as given. |
+| [CountTargetCost](../MathProofs/HasseJump/CountTargetCost.lean) and [AutomaticCost](../MathProofs/HasseJump/AutomaticCost.lean) | `Traversal.accepted_poly` charges the search and an arbitrary routine on its accepted input. `generate_time` gives $C((w+2)^{73(w+1)}(n+\lvert W\rvert+1))^e$ including padding and search. |
+| [CountTargetOrder](../MathProofs/HasseJump/CountTargetOrder.lean) | On duplicate-free bags, `Guarded.tip_single` and `fork_single` replace the weak-order enumeration by compression of the target code. `tip_one` bounds a tip line by one product. `fork_pairs` bounds a fork line by the product of the child row counts. |
+
+The single-order equalities still use mathematical compression. Computing the local legality and masks, comparing original signed scores, combining child rows and emitting the paired instructions need a coded implementation and time bound. See the [audit](../HasseJumpAudit.lean), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_target_trace_replay.py) and [verification record](../../VERIFY-196.md#tranche-37-checks).
