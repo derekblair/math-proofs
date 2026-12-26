@@ -200,6 +200,7 @@ import HasseLagrangeSigns
 import HasseReconstructionTime
 import HasseRecordClock
 import HasseRecordResume
+import HasseRootClock
 import HasseProductionGrowth
 import HasseSweepGrowth
 import HasseProductionTime
@@ -302,7 +303,7 @@ open Lean
     `HasseSegmentSearch,
     `HasseSegmentValues, `HasseSegmentSeek, `HasseSearchCutoff,
     `HasseAutomaticReplay, `HasseReplayTimes, `HasseFlowReplay, `HasseCallClock, `HasseFlowCheckpoint, `HasseCallCheckpoint,
-    `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns, `HasseReconstructionTime, `HasseRecordClock, `HasseRecordResume, `HasseProductionGrowth, `HasseSweepGrowth, `HasseProductionTime, `HassePointClock, `HasseSweepTime]
+    `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns, `HasseReconstructionTime, `HasseRecordClock, `HasseRecordResume, `HasseRootClock, `HasseProductionGrowth, `HasseSweepGrowth, `HasseProductionTime, `HassePointClock, `HasseSweepTime]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2824,3 +2825,10 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.production_timeout
 #print axioms HasseCounting.Stack.SampleSweep.seedSlots_exact
 #print axioms HasseCounting.Stack.SampleSweep.initSlots_exact
+#print axioms HasseCounting.Stack.SampleSweep.Segment.rootCells_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.root_reaches
+#print axioms HasseCounting.Stack.SampleSweep.Segment.point_split
+#print axioms HasseCounting.Stack.SampleSweep.Segment.solveLog_add
+#print axioms HasseCounting.Stack.SampleSweep.Segment.pointTimes_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.record_roots
+#print axioms HasseCounting.Stack.SampleSweep.Segment.root_times
