@@ -1195,12 +1195,14 @@ example {q m : ℕ} (I : Input q m) :
 #print axioms Thin.full
 #print axioms Thin.dag_of_hits
 #print axioms Thin.read_gaps
+#print axioms Thin.assign_hits
 #print axioms Thin.hits_of_dag
 #print axioms Thin.max_le
 #print axioms Thin.hits_iff_max
 #print axioms Thin.hits_iff_bumps
 #print axioms Thin.hits_iff_jumps
 #print axioms Thin.hits_iff_kept
+#print axioms Thin.hits_iff_assignment
 #print axioms Intervals.meet_self
 #print axioms Intervals.swap
 #print axioms Intervals.path
@@ -1247,6 +1249,11 @@ private def sweepPath : Intervals (Fin 4) ℕ where
     omega
 
 #eval show IO Unit from do
+  let I : Thin.Input 2 2 := fun _ r => if r = 0 then some 1 else none
+  let U : Finset (Thin.Point 2 2) :=
+    {.inr (0,0,false),.inr (0,0,true),.inr (1,0,false),.inr (1,0,true)}
+  unless Thin.assign I U 0 == 1 && Thin.assign I U 1 == 1 && Thin.assign I ∅ 0 == 0 do
+    throw (IO.userError "repeated column and free row")
   let t := Clique.Sweep.emit sweepPath (fun i j => i.val+1 = j.val) [2,0,3,1]
   unless t.nodes == 16 do throw (IO.userError "linear path length")
   for i in List.finRange 4 do

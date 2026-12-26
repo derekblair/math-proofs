@@ -72,8 +72,8 @@ def largest_dag(n, arcs):
     def solve(vertices):
         obstruction = cycle(vertices)
         if not obstruction:
-            return len(vertices)
-        return max(solve(vertices - {x}) for x in obstruction)
+            return vertices
+        return max((solve(vertices - {x}) for x in obstruction), key=len)
 
     result = solve(frozenset(range(n)))
     solve.cache_clear()
@@ -185,8 +185,23 @@ def check(q, sets, rng, stats):
     arcs, intervals = instance(q, sets)
     n = len(intervals)
     quota = 2*q + 1 + 2*len(sets)
-    best = largest_dag(n, arcs)
+    kept = largest_dag(n, arcs)
+    best = len(kept)
     assert best <= quota and (best == quota) == yes
+    word = list(range(q))
+    for r in range(q):
+        requested = []
+        for c, row in enumerate(sets):
+            left = 2*q + 1 + 2*(q*c + r)
+            if {left, left+1} <= kept:
+                requested.append(row[r])
+        if requested:
+            assert None not in requested
+            word[r] = requested[0]
+            if yes:
+                assert len(set(requested)) == 1
+                stats['repeated demands'] += len(requested) > 1
+    assert all(any(col == word[r] for r, col in enumerate(row)) for row in sets) == yes
     keys = 4*q + 1
     check_path(arcs, intervals, keys)
     rng.shuffle(arcs)

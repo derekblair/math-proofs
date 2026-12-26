@@ -76,27 +76,47 @@ theorem read_gaps (a : Fin (q+1) → ℕ) (b : Fin q → ℕ) (inc : StrictMono 
   choose f hf using one
   exact ⟨f,hf⟩
 
-theorem hits_of_dag {U : Finset (Point q m)} (dag : IsInducedDAG (graph I) U)
-    (size : quota q m ≤ U.card) : Hits I := by
+/-- Sets whose two witnesses for this row survived. -/
+def demands (U : Finset (Point q m)) (r : Fin q) : Finset (Fin m) :=
+  univ.filter fun c => Sum.inr (c,r,false) ∈ U ∧ Sum.inr (c,r,true) ∈ U
+
+/-- Read the first surviving demand, or use the row index when unrestricted.
+No topological sorting or choice of ranks is used by this function. -/
+def assign (I : Input q m) (U : Finset (Point q m)) (r : Fin q) : Fin q :=
+  if h : (demands U r).Nonempty then column I ((demands U r).min' h) r else r
+
+theorem assign_hits {U : Finset (Point q m)} (dag : IsInducedDAG (graph I) U)
+    (size : quota q m ≤ U.card) : ∀ c, ∃ r, I c r = some (assign I U r) := by
   obtain ⟨core,pair⟩ := full dag size
   obtain ⟨g,hg⟩ := dag_iff.mp dag
   let a := fun i => g (.inl (.inr i))
   let b := fun r => g (.inl (.inl r))
   have inc : StrictMono a := fun i j h => hg _ (core (.inr i)) _ (core (.inr j)) h
   obtain ⟨f,hf⟩ := read_gaps a b inc
-  refine ⟨f,fun c => ?_⟩
+  have forced (r : Fin q) (c : Fin m) (hc : c ∈ demands U r) : f r = column I c r := by
+    obtain ⟨lo,hi⟩ := (mem_filter.mp hc).2
+    let j := column I c r
+    have left : a j.castSucc < b r :=
+      (hg _ (core (.inr j.castSucc)) _ lo rfl).trans (hg _ lo _ (core (.inl r)) rfl)
+    have right : b r < a j.succ :=
+      (hg _ (core (.inl r)) _ hi rfl).trans (hg _ hi _ (core (.inr j.succ)) rfl)
+    exact hf r j left right
+  intro c
   obtain ⟨r,lo,hi,ok⟩ := pair c
-  let j := column I c r
-  have left : a j.castSucc < b r :=
-    (hg _ (core (.inr j.castSucc)) _ lo rfl).trans (hg _ lo _ (core (.inl r)) rfl)
-  have right : b r < a j.succ :=
-    (hg _ (core (.inl r)) _ hi rfl).trans (hg _ hi _ (core (.inr j.succ)) rfl)
+  have hc : c ∈ demands U r := mem_filter.mpr ⟨mem_univ _,lo,hi⟩
+  have ne : (demands U r).Nonempty := ⟨c,hc⟩
+  have same : assign I U r = column I c r := by
+    rw [assign,dif_pos ne]
+    exact (forced r _ (min'_mem _ ne)).symm.trans (forced r c hc)
   refine ⟨r,?_⟩
-  rw [hf r j left right]
-  change I c r = some ((I c r).getD r)
+  rw [same,column]
   cases e : I c r with
   | none => exact (ok e).elim
   | some k => rfl
+
+theorem hits_of_dag {U : Finset (Point q m)} (dag : IsInducedDAG (graph I) U)
+    (size : quota q m ≤ U.card) : Hits I :=
+  ⟨assign I U,assign_hits dag size⟩
 
 theorem max_le (I : Input q m) : maxInducedDAG (graph I) ≤ quota q m := by
   obtain ⟨U,h,eq⟩ := exists_inducedDAG_eq_maxInducedDAG (graph I)
@@ -136,5 +156,12 @@ theorem hits_iff_kept {w : List (Vertex (graph I))}
     (hw : w ∈ minJumpExts (R := rel (graph I)) univ) :
     Hits I ↔ (kept (graph I) w).card = quota q m := by
   rw [(project_optimal _ hw).2,hits_iff_max]
+
+/-- Checking the decoded word suffices, even without a supplied objective value. -/
+theorem hits_iff_assignment {w : List (Vertex (graph I))}
+    (hw : w ∈ minJumpExts (R := rel (graph I)) univ) :
+    Hits I ↔ ∀ c, ∃ r, I c r = some (assign I (kept (graph I) w) r) := by
+  exact ⟨fun h => assign_hits (project_optimal _ hw).1 ((hits_iff_kept hw).mp h).ge,
+    fun h => ⟨_,h⟩⟩
 
 end HasseJump.Thin
