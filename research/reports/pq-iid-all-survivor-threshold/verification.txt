@@ -1,0 +1,8 @@
+passes 3 3 2 377
+passes 3 4 2 403
+passes 3 4 3 351
+passes 3 5 2 406
+passes 3 5 3 396
+passes 3 5 4 332
+59 positive and 291 negative independently generated exact flow comparisons
+Three scalar Lean theorems checked, axioms propext, Classical.choice, Quot.sound.

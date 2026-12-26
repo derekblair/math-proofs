@@ -1,0 +1,5 @@
+1083 exact full-support two-cut certificates; 37394 exact binary subset constraints
+'TwoCuts.ternary_diagonals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCuts.ternary_two_cut_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCuts.larger_robust_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCuts.two_cut_demand' depends on axioms: [propext, Classical.choice, Quot.sound]
