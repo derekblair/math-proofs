@@ -114,7 +114,7 @@ def edge(row, x, y, take, stats):
     yield from finish(newbag, extended, mirror.signed.values(*row), stats)
 
 
-def combine(left, right, stats):
+def combine_codes(left, right, stats):
     for code in mirror.join_codes(left, right):
         it = iter(code)
         bag = [(next(it), d + e) if r >= 0 else OFF
@@ -126,7 +126,13 @@ def combine(left, right, stats):
                          for u, v, r, f in child)
             shift += len(ghosts(child))
         assert next(it, None) is None
-        yield from finish(bag, edges, set(code), stats)
+        for row, sign in finish(bag, edges, set(code), stats):
+            yield code, row, sign
+
+
+def combine(left, right, stats):
+    for _, row, sign in combine_codes(left, right, stats):
+        yield row, sign
 
 
 def choices(i, program, maps, states, weights, req, ban, stats):
