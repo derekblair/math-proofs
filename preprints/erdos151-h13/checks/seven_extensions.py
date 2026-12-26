@@ -8,9 +8,9 @@ from floor_extensions import independent_sets, vertices
 from tight_catalogue import catalogue, cuts, SLOPES
 
 # Below order 19, only the two entries at 17 and 18 are needed.
-SIX = (0,) * 17 + (24, 30, 37, 44, 51, 57, 66)
+SIX = (0,) * 17 + (24, 30, 36, 43, 50, 57, 66)
 # In each row, exclude all graphs through e edges, with slope a.
-LINES = ((25, 63, 6), (26, 72, 8), (27, 80, 9), (28, 90, 12))
+LINES = ((25, 63, 6), (26, 72, 8), (27, 81, 9), (28, 90, 12), (29, 101, 17))
 
 
 def avoiding(rows, tests, n):

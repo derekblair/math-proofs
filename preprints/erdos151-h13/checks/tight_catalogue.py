@@ -33,13 +33,26 @@ def catalogue(n, e, slope):
     return tuple(sorted(result))
 
 
-# The slopes affect speed only. The three starting edge floors are those
-# checked by floor_extensions.py. The two higher orders use RamseyEdges.
-SLOPES = {(19, 37): 5, (20, 44): 6, (21, 51): 8}
+# The slopes affect speed only. Begin at the lower bounds in RamseyEdges,
+# RamseyFortyThreeEdges and RamseyFifty. At order 23 check every
+# extension size, since catalogue() alone checks just one size.
+SLOPES = {(19, 36): 6, (19, 37): 5,
+          (20, 43): 8, (20, 44): 6, (20, 45): 6,
+          (21, 50): 8, (21, 51): 8, (21, 52): 7, (23, 69): 9}
 
 
 def main():
-    for n, e, count in ((19, 37, 11), (20, 44, 15), (21, 51, 4)):
+    # Maximum degree six on 23 vertices gives at most 69 edges.
+    # Deleting a vertex leaves at most 17 vertices, so every degree is at least five.
+    # Use the union of cuts through 69, even at smaller edge counts.
+    for d, q, b in cuts(23, 69, 6, FLOORS[5], SLOPES[23, 69]):
+        for core in graphs(5, q, b):
+            for total in range(4 * d, 69 - d - b + 1):
+                assert not any(extensions(core, 6, d, total, 5))
+    print('cap six, order 23 excluded')
+    for n, e, count in ((19, 36, 0), (19, 37, 11),
+                        (20, 43, 0), (20, 44, 15), (20, 45, 479),
+                        (21, 50, 0), (21, 51, 4), (21, 52, 70)):
         slope = SLOPES[n, e]
         family = catalogue(n, e, slope)
         assert len(family) == count
