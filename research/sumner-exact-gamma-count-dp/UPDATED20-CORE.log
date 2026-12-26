@@ -1,0 +1,50 @@
+leaf_signature (3, 2, (2,)) exact_labels 108
+leaf_signature (4, 2, (1, 1)) exact_labels 100
+leaf_signature (4, 3, (3,)) exact_labels 44
+leaf_signature (5, 2, (0, 1, 1)) exact_labels 128
+leaf_signature (5, 3, (1, 2)) exact_labels 120
+leaf_signature (6, 2, (0, 0, 1, 1)) exact_labels 160
+leaf_signature (6, 3, (0, 1, 2)) exact_labels 120
+leaf_signature (6, 3, (1, 1, 1)) exact_labels 160
+leaf_signature (6, 4, (1, 3)) exact_labels 16
+leaf_signature (6, 4, (2, 2)) exact_labels 36
+leaf_signature (7, 2, (0, 0, 0, 1, 1)) exact_labels 160
+leaf_signature (7, 3, (0, 0, 1, 2)) exact_labels 72
+leaf_signature (7, 3, (0, 1, 1, 1)) exact_labels 480
+leaf_signature (7, 4, (0, 1, 3)) exact_labels 16
+leaf_signature (7, 4, (0, 2, 2)) exact_labels 72
+leaf_signature (7, 4, (1, 1, 2)) exact_labels 144
+leaf_signature (7, 5, (1, 4)) exact_labels 10
+leaf_signature (7, 5, (2, 3)) exact_labels 12
+leaf_signature (8, 2, (0, 0, 0, 0, 1, 1)) exact_labels 384
+leaf_signature (8, 3, (0, 0, 0, 1, 2)) exact_labels 96
+leaf_signature (8, 3, (0, 0, 1, 1, 1)) exact_labels 704
+leaf_signature (8, 4, (0, 0, 1, 3)) exact_labels 32
+leaf_signature (8, 4, (0, 0, 2, 2)) exact_labels 36
+leaf_signature (8, 4, (0, 1, 1, 2)) exact_labels 336
+leaf_signature (8, 4, (1, 1, 1, 1)) exact_labels 128
+leaf_signature (8, 5, (0, 2, 3)) exact_labels 24
+leaf_signature (8, 5, (1, 1, 3)) exact_labels 96
+leaf_signature (8, 5, (1, 2, 2)) exact_labels 36
+leaf_signature (8, 6, (2, 4)) exact_labels 15
+leaf_signature (9, 3, (0, 0, 0, 0, 1, 2)) exact_labels 480
+leaf_signature (9, 3, (0, 0, 0, 1, 1, 1)) exact_labels 1024
+leaf_signature (9, 4, (0, 0, 0, 1, 3)) exact_labels 64
+leaf_signature (9, 4, (0, 0, 1, 1, 2)) exact_labels 864
+leaf_signature (9, 4, (0, 1, 1, 1, 1)) exact_labels 896
+leaf_signature (9, 5, (0, 1, 1, 3)) exact_labels 128
+leaf_signature (9, 5, (0, 1, 2, 2)) exact_labels 72
+leaf_signature (9, 5, (1, 1, 1, 2)) exact_labels 288
+leaf_signature (10, 3, (0, 0, 0, 0, 0, 1, 2)) exact_labels 192
+leaf_signature (10, 3, (0, 0, 0, 0, 1, 1, 1)) exact_labels 1792
+leaf_signature (10, 4, (0, 0, 0, 0, 2, 2)) exact_labels 144
+leaf_signature (10, 4, (0, 0, 0, 1, 1, 2)) exact_labels 960
+leaf_signature (10, 4, (0, 0, 1, 1, 1, 1)) exact_labels 1536
+leaf_signature (10, 5, (0, 0, 0, 1, 4)) exact_labels 80
+leaf_signature (10, 5, (0, 0, 1, 1, 3)) exact_labels 256
+leaf_signature (10, 5, (0, 0, 1, 2, 2)) exact_labels 432
+leaf_signature (10, 5, (0, 1, 1, 1, 2)) exact_labels 768
+leaf_signature (10, 5, (1, 1, 1, 1, 1)) exact_labels 512
+leaf_signature (10, 6, (1, 1, 2, 2)) exact_labels 432
+leaf_signature (10, 7, (1, 2, 4)) exact_labels 60
+{3: 36, 4: 36, 5: 36, 6: 36, 7: 36, 8: 36, 9: 36, 10: 36} grouped labels 14825 exact joint histograms PASS wall_s 1.760656
