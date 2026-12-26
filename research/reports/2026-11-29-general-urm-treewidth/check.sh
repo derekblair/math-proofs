@@ -69,6 +69,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMIncForgetSlots \
         URMIncForget \
         URMIncRebase \
+        URMIncLineage \
+        URMIncIntro \
         URMLevelOrder \
         URMLevelRoute \
         URMLevelMix \

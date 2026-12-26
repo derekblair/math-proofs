@@ -11,7 +11,7 @@ def movedSlots (x : Fin b) (read : Vertex b n → Option V) (z : RowJoin.V b n 1
 
 theorem moved_read (x : Fin b) (read : Vertex b n → Option V) (v : Vertex b n) :
     movedSlots x read (Forget.move x v) = read v := by
-  simp only [movedSlots,Forget.undo_move,if_true]
+  rw [movedSlots,Forget.undo_move,if_pos rfl]
 
 theorem moved_inj (x : Fin b) {read : Vertex b n → Option V} (inj : PartialInjection read) :
     PartialInjection (movedSlots x read) := by
@@ -44,7 +44,7 @@ end URMForestLift.Reduction.Numbering
 
 namespace URMForestLift.Reduction.Graph
 open Finset Summary.Bits Numbering URMTreewidth
-variable {V : Type} [LinearOrder V] [Fintype V] {t n m : ℕ}
+variable {V : Type} [LinearOrder V] [Fintype V] [LinearOrder (Sym2 V)] {t n m : ℕ}
     {f g : V → Fin (t+1)} {M : Finset (Sym2 V)} {td : NiceTD V} {u : V}
 
 /-- The surviving real names have precisely the old slots except
@@ -60,7 +60,7 @@ theorem forget_slots (hu : u ∈ td.bag) (fit : Program.InjectiveOnBag td.bag g)
     intro a ha b hb e
     exact fit a (mem_erase.mp ha).2 b (mem_erase.mp hb).2
       ((stay a ha).trans (e.trans (stay b hb).symm))
-  have live (i y) : y ∈ boundary M (.forgetV u td) ∧ f y = i ↔
+  have kept (i y) : y ∈ boundary M (.forgetV u td) ∧ f y = i ↔
       i ≠ g u ∧ y ∈ boundary M td ∧ g y = i := by
     constructor
     · rintro ⟨hy,rfl⟩
@@ -70,7 +70,7 @@ theorem forget_slots (hu : u ∈ td.bag) (fit : Program.InjectiveOnBag td.bag g)
         mem_inter.mpr ⟨mem,sat⟩,stay y bag⟩
     · rintro ⟨ne,hy,rfl⟩
       obtain ⟨bag,sat⟩ := mem_inter.mp hy
-      have mem := mem_erase.mpr ⟨fun e => ne (congrArg g e),bag⟩
+      have mem : y ∈ td.bag.erase u := mem_erase.mpr ⟨fun e => ne (congrArg g e),bag⟩
       exact ⟨mem_inter.mpr ⟨mem,sat⟩,(stay y mem).symm⟩
   refine ⟨nextFit,?_,?_⟩
   · intro i
@@ -79,9 +79,9 @@ theorem forget_slots (hu : u ∈ td.bag) (fit : Program.InjectiveOnBag td.bag g)
       have ne : i ≠ g u := by rintro rfl; simp [Forget.clear] at hit
       rw [Forget.clear,if_neg ne] at hit
       obtain ⟨y,hy,e⟩ := (ready_slots ready i).mp hit
-      exact ⟨y,(live i y).mpr ⟨ne,hy,e⟩⟩
+      exact ⟨y,(kept i y).mpr ⟨ne,hy,e⟩⟩
     · rintro ⟨y,hy,e⟩
-      obtain ⟨ne,mem,eq⟩ := (live i y).mp ⟨hy,e⟩
+      obtain ⟨ne,mem,eq⟩ := (kept i y).mp ⟨hy,e⟩
       rw [Forget.clear,if_neg ne]
       exact (ready_slots ready i).mpr ⟨y,mem,eq⟩
   · intro i
@@ -91,7 +91,7 @@ theorem forget_slots (hu : u ∈ td.bag) (fit : Program.InjectiveOnBag td.bag g)
       fun a ha b hb => nextFit a (mem_inter.mp ha).1 b (mem_inter.mp hb).1
     have test (y) : (if i = g u then none else fromBag (boundary M td) g i) = some y ↔
         fromBag (boundary M (.forgetV u td)) f i = some y := by
-      rw [fromBag_iff after,live]
+      rw [fromBag_iff after,kept]
       by_cases e : i = g u
       · simp [e]
       · rw [if_neg e,fromBag_iff before,and_iff_right e]
