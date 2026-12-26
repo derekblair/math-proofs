@@ -90,6 +90,95 @@ def entry(h, t, k, p):
     return int(fits) + t*(k+1)**(p+1)
 
 
+def same_bits(xs, ys):
+    """Pop both copies until the first mismatch or simultaneous exhaustion."""
+    for i in range(max(len(xs), len(ys)) + 1):
+        x = xs[i] if i < len(xs) else None
+        y = ys[i] if i < len(ys) else None
+        if x != y or x is None:
+            return x == y
+
+
+def unary_list(a):
+    return tuple(bit for n in a for bit in (1,)*n + (0,))
+
+
+def shift(xs, j):
+    i = 0
+    while j:
+        if xs[i] == 0:
+            j -= 1
+        i += 1
+    return xs[:i] + (1,) + xs[i:]
+
+
+def paired_arithmetic():
+    """Compare decoded word calculations with direct integer row scatter."""
+    strings = [s for n in range(6) for s in product(range(2), repeat=n)]
+    for x, y in product(strings, repeat=2):
+        assert same_bits(x, y) == (x == y)
+    pairs = replaced = negative = 0
+    for M, r, W in product(range(1, 5), range(4), [1, 2, 7, 12]):
+        h, t, v = 2, 3, 3
+        blocks = offsets(M, r)
+        cols = [(k, a) for a in blocks for k in range(M)]
+        by_index = [decode(p, M, M, r) for p in range(len(cols))]
+        ranks = {a: i for i, a in ranked_visits(M, r)}
+        old = {c: (-1)**p*(2*p+1) for p, c in enumerate(cols)}
+        m = [2 + k % 2 for k in range(M)]
+        z = [entry(h, t, k, r) for k in range(M)]
+        target = tuple(2*j-1 for j in range(r))
+        modulus = 2**W
+        reverse = [n % modulus for n in reversed(target)]
+        bank = tuple(old[c] % modulus for c in cols) + (0, modulus-1)
+        for q in range(len(cols)):
+            tag, a = decode(q, M+r, M-1, r)
+            dot = sum(m[k]*z[k]*old[k, a] for k in range(M))
+            if tag < M:
+                row = {(tag, a): 1}
+                for j in range(r):
+                    row[tag, model["bump"](a, j)] = -entry(h, t, tag, j)
+                rhs = dot + v*z[tag]*old[tag, a]
+            else:
+                j = tag-M
+                row = {(k, model["bump"](a, j)): m[k]*entry(h, t, k, j) for k in range(M)}
+                rhs = dot*(target[j]-a[j])
+            start = ranks[a]*M
+            acc = 0
+            for k in reversed(range(M)):
+                acc = (acc + m[k]*z[k]*bank[start+k]) % modulus
+            if tag < M:
+                right = acc + ((v*z[tag]) % modulus)*bank[start+tag]
+            else:
+                j = tag-M
+                delta = (reverse[r-1-j] - a[j]) % modulus
+                right = acc*delta
+                negative += target[j] < a[j]
+            assert right % modulus == rhs % modulus
+            xs = unary_list(a)
+            selected = cols[(q+W) % len(cols)]
+            for p, (k, b) in enumerate(by_index):
+                ys, word = unary_list(b), 0
+                if tag < M:
+                    if tag == k:
+                        if same_bits(ys, xs):
+                            word = 1
+                        else:
+                            for j in reversed(range(r)):
+                                if same_bits(ys, shift(xs, j)):
+                                    word = -entry(h, t, k, j)
+                elif same_bits(ys, shift(xs, tag-M)):
+                    word = m[k]*entry(h, t, k, tag-M)
+                ordinary = row.get(cols[p], 0)
+                hit = p == ranks[selected[1]]*M + selected[0]
+                assert word % modulus == ordinary % modulus
+                assert (right if hit else word) % modulus == (
+                    rhs if selected == cols[p] else ordinary) % modulus
+                pairs += 1
+                replaced += hit
+    return len(strings)**2, pairs, replaced, negative
+
+
 def word_dots():
     count = 0
     for h in range(5):
@@ -235,6 +324,28 @@ def cost_bounds():
         cleanup = 2*(T*T*W+1)+T+1
         level = 1+W*(9*W+10)+W+7*w+16+1
         assert cleanup+level+10*W+10+mul <= 2**14*(T+1)**2*(W+1)**2
+        cap = 2**14*(T+2)**6*(W+1)**2
+        branch = 3*T+3 + 3*T+2 + 1
+        copy = 2*(6*T+3)
+        compare = 3*(2*T+1)
+        shifted = copy+2*T+2 + 2*(T*(2*T+4)+T+2)+T+2 + compare
+        trial = shifted+W+1+entry_cap+6*W+6+1
+        scan = 3*w+7 + T*(trial+1)+T+2
+        ce = 3*T+3 + T+1 + copy+compare+scan+1 + 1
+        prod = 6*W+6+mul
+        weight = entry_cap+mult+prod+2*W+2
+        pc = 4*(T+1)+shifted+weight+3*w+7+1
+        assert branch+4*(T+1)+ce+pc+2*(2*T+1)+2*W+2 <= cap
+        diff = mult+read+1+3*T+2 + 8*W+8+2*T+1+T+1
+        assert 2*(2*W+2)+branch+4*(T+1)+entry_cap+level+3*prod+8*W+8+diff <= cap
+        L = (T+1)**T
+        digit = T*(2*(T+1)+6)+4
+        rank = digit+L*(digit+6*T*T+2*T+6+3)+1+T*T+T+1
+        def extra(width):
+            addr = L*T+T
+            return (2*T+2+4*T+2+rank+L*(2*T+3)+L+2 +
+                    addr*(2*width+3)+1+3*(width+1)+(addr+1)*width+1+L+1)
+        assert extra(W) <= extra(1)*(W+1)**2
         count += 1
     return count
 
@@ -252,3 +363,6 @@ if __name__ == "__main__":
     addresses, comparisons, hits = index_checks()
     print(addresses, "decoded addresses,", comparisons, "column tests,", hits, "matches,",
           pair_words(), "word pairs")
+    strings, pairs, replaced, negative = paired_arithmetic()
+    print(strings, "bit comparisons,", pairs, "paired entries,", replaced, "replacements,",
+          negative, "negative population differences")
