@@ -48,14 +48,14 @@ theorem pass_spec (B q α L start : ℕ) (mem : Array (CellWord n))
 
 theorem write_charge (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ) (h : Heap n)
     (p : ℕ) (xs ys : List (Fin n)) (mem : Array (CellWord n)) (a : Slice L xs) :
-    (oneWrite E B q α mem a).price + steps (frames a)*Shared.pointer n ≤
+    (oneWrite E B q α mem a).price + steps (frames a)*Shared.checkedRate n ≤
       (openSlice E.1 B q w α h p xs ys mem a).2 := by
-  dsimp only [oneWrite,openSlice,sliceCharge,Shared.cursorColumns,frames]
+  dsimp only [oneWrite,openSlice,sliceCharge,Shared.checkedCharge,frames]
   omega
 
 theorem pass_charge (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ) (v : Image n)
     (mem : Array (CellWord n)) (p : ℕ) (g : Guide L d vs) :
-    (pass E B q α mem d vs g).price + steps (layout d vs g).1*Shared.pointer n ≤
+    (pass E B q α mem d vs g).price + steps (layout d vs g).1*Shared.checkedRate n ≤
       (openTape E.1 B q w α v mem d vs p g).2 := by
   induction d generalizing vs p with
   | zero => simp [pass,skipWork,layout,steps,BufferStack.code]
@@ -81,7 +81,7 @@ theorem written_pass {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
     let p := pass (engines n B q α) B q α u.1 d o.vertices u.2.1
     let b := p.run a
     b.1.size = a.size ∧ p.check b.1 ∧ b.2 = p.price ∧
-      b.2 + steps (layout d o.vertices u.2.1).1*Shared.pointer n ≤
+      b.2 + steps (layout d o.vertices u.2.1).1*Shared.checkedRate n ≤
         (openTape (opener n B q α) B q w α v u.1 d o.vertices v.root u.2.1).2 := by
   let d := depth o
   let L := tapeWidth n d
@@ -99,7 +99,43 @@ theorem written_pass {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
   dsimp only
   rw [hg]
   exact ⟨eb.size,rb _ (Shared.Ram.Change.refl _ _ _),cb,
-    (congrArg (· + steps (layout d o.vertices (guide L d o.vertices 0 f)).1*Shared.pointer n)
+    (congrArg (· + steps (layout d o.vertices (guide L d o.vertices 0 f)).1*Shared.checkedRate n)
       cb).trans_le (pass_charge (engines n B q α) B q w α v u.1 v.root _)⟩
+
+/-- At a screened prime the exact stack checks and the returned
+product charge together fit the direct opening, including setup. -/
+theorem checked_pass {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
+    (hr : bounded (host N) r (depth o) o.vertices)
+    {b q : ℕ} [Fact q.Prime] (hb : q ≤ 2^b) (w α : ℕ)
+    (hg : q.Coprime (divisors (depth o) o.vertices (boards 0 o v)))
+    (a : Shared.Ram.Mem) (ha : depth o*n*r + Shared.capacity n r ≤ a.size) :
+    let d := depth o
+    let B := MomentGrid.bits (side n) b
+    let f := snapshot v.mem d o.vertices v.root
+    let u := writeTape α (tapeWidth n d) d o.vertices f
+    let p := pass (engines n B q α) B q α u.1 d o.vertices u.2.1
+    let z := (layout d o.vertices u.2.1).1
+    let c := BufferStack.bill (Shared.pointer n) z
+    p.check (p.run a).1 ∧
+      BufferStack.inspect (Shared.pointer n) (BufferStack.peak z) z 0 = some (0,c) ∧
+      MomentGrid.setup (side n) B + ((p.run a).2+c) ≤ opening n b w α r d := by
+  let d := depth o
+  let L := tapeWidth n d
+  let B := MomentGrid.bits (side n) b
+  let f := snapshot v.mem d o.vertices v.root
+  let u := writeTape α L d o.vertices f
+  let z := (layout d o.vertices u.2.1).1
+  have hp : BufferStack.peak z ≤ Shared.capacity n n := by
+    have he := (writeTape_spec α f (snapshot_fits o v e)).2.2.1
+    dsimp only [z,u]
+    rw [he]
+    exact (layout_spec L 0 e.tree (host_bound N _ _)).1
+  have hw : Shared.capacity n n < 2^Shared.pointer n :=
+    Nat.le_pow_clog (by decide) (Shared.capacity n n + 1)
+  obtain ⟨_,hc,_,ht⟩ := written_pass e hr B q w α a ha
+  have hu := (openWritten_spec e hb w α hr hg).2.2
+  exact ⟨hc,BufferStack.inspect_spec (hp.trans_lt hw) z (Nat.zero_add _).le,
+    (Nat.add_le_add_left ((Nat.add_le_add_left
+      (BufferStack.bill_le (Shared.pointer n) z) _).trans ht) _).trans hu⟩
 
 end DyadicRank.Cache.Slots.Deferred.Direct

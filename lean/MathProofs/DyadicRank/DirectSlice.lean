@@ -15,24 +15,24 @@ def cellFee (n B α L : ℕ) :=
   L + transfer L k + 4*(B+1)*k + transfer α B
 
 def sliceCharge (n B w α L x y s products : ℕ) :=
-  products + Shared.cursorColumns n x s + 2*transfer α L + x*s*cellFee n B α L +
+  products + Shared.checkedCharge n x s + 2*transfer α L + x*s*cellFee n B α L +
     s*transfer α (height n) + s*(y*binaryFee n B w α)
 
 def sliceFee (n B w α L x y s : ℕ) :=
   sliceCharge n B w α L x y s (Shared.projectCost B (B+α+1) x s)
 
 def constantFee (n B α L : ℕ) :=
-  2*Shared.pointer n + fixedWork B (α+Shared.pointer n) + 2*transfer α L
+  2*Shared.checkedRate n + fixedWork B (α+Shared.checkedRate n) + 2*transfer α L
 
 def sourceFee (n B α L r : ℕ) :=
-  rowWork B r * MomentGrid.factor B (α+Shared.pointer n) + r*cellFee n B α L + transfer α (height n)
+  rowWork B r * MomentGrid.factor B (α+Shared.checkedRate n) + r*cellFee n B α L + transfer α (height n)
 
 theorem sliceFee_le (w α L : ℕ) (hb : 1 ≤ B) (xs ys : List (Fin n))
     (s : ℕ) (hx : s ≤ xs.toFinset.card) (hr : s ≤ r) :
     sliceFee n B w α L xs.toFinset.card ys.toFinset.card s ≤
       constantFee n B α L + xs.length*sourceFee n B α L r + ys.length*targetFee n B w α r := by
   have ha := xs.toFinset_card_le
-  have hc := (Shared.cursor_rows n B α _ _ _ hb hx hr).trans
+  have hc := (Shared.checked_rows n B α _ _ _ hb hx hr).trans
     (Nat.add_le_add_left (Nat.mul_le_mul_right _ ha) _)
   refine (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add_right hc _)
     (Nat.mul_le_mul_right _ (Nat.mul_le_mul ha hr))) (Nat.mul_le_mul_right _ (hx.trans ha)))

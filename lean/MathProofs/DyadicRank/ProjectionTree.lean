@@ -60,13 +60,13 @@ theorem layout_spec (L start : ℕ) (t : Represents h d p (route N d vs).1)
 
 theorem frame_price (E : Shared.Engine) (B q w α : ℕ) (h : Heap n) (p : ℕ)
     (xs ys : List (Fin n)) (mem : Array (CellWord n)) (a : Slice L xs) :
-    steps (frames a) * Shared.pointer n ≤ (openSlice E B q w α h p xs ys mem a).2 := by
-  dsimp only [openSlice,sliceCharge,Shared.cursorColumns,frames]
+    steps (frames a) * Shared.checkedRate n ≤ (openSlice E B q w α h p xs ys mem a).2 := by
+  dsimp only [openSlice,sliceCharge,Shared.checkedCharge,frames]
   omega
 
 theorem layout_price (E : Shared.Engine) (B q w α : ℕ) (v : Image n) (mem : Array (CellWord n))
     (p : ℕ) (g : Guide L d vs) :
-    steps (layout d vs g).1 * Shared.pointer n ≤ (openTape E B q w α v mem d vs p g).2 := by
+    steps (layout d vs g).1 * Shared.checkedRate n ≤ (openTape E B q w α v mem d vs p g).2 := by
   induction d generalizing vs p with
   | zero => simp [layout,BufferStack.steps,BufferStack.code]
   | succ d ih =>
