@@ -41,8 +41,7 @@ theorem eval_bind (f : K → Option (Value R)) (xs : Rows K R) (g : K → Rows K
   | cons x xs ih =>
     obtain ⟨k,x⟩ := x
     change eval f (extend x (g k) ++ bindRows xs g) = _
-    rw [eval_append,eval_extend,ih]
-    rfl
+    rw [eval_append,eval_extend,ih] <;> rfl
 
 variable [DecidableEq K]
 
