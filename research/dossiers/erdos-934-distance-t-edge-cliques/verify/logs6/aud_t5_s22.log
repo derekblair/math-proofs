@@ -1,0 +1,41 @@
+  DS (Δ-J)|X|<=8D0: 579 checks, 0 violations
+  DS A_{t-1} deficit<=jΔ'^{t-2}+D1+2δ*+8δq+16δe: 579 checks, 0 violations
+  DS L(Δ)-L(j)=D0: 579 checks, 0 violations
+  DS S1 general t: D0+D1+δq+δe+δ*<=L(Δ)-|E|: 579 checks, 0 violations
+  DS W(A*)<=2δ*: 579 checks, 0 violations
+  DS X deficit<=8δq+8D0: 579 checks, 0 violations
+  DS levels<=t-2 deficit<=Δ|A_{<=t-2}|: 579 checks, 0 violations
+  DS |A_{<=t-2}|<=1+jΣ_{i<=t-3}Δ'^i: 579 checks, 0 violations
+  DS |A_{t-1}|<=jΔ'^{t-2}: 579 checks, 0 violations
+  DS Σ_X s<=8Jδq/j: 579 checks, 0 violations
+  DS2 Σ(w-m)<=8δq+16δe: 579 checks, 0 violations
+  DS3 general t: Σ_C0(Δ-deg)<=16(L(Δ)-|E|)+jΔ'^{t-2}+Δ|A_{<=t-2}|: 579 checks, 0 violations
+  F3 Wt<=jΔ'^(t-1): 923 checks, 0 violations
+  G1 (J-j)/(J-(1-θ)j)<=(Δ-j)/(θΔ): 1846 checks, 0 violations
+  G1 |E_H(A')|<=JΔ'^{t-1}: 1846 checks, 0 violations
+  G2 #unbal<=ΣQ+/(η²j²): 5538 checks, 0 violations
+  G2 CS: 1846 checks, 0 violations
+  G2 S2' Σsw<=2Jδq: 1846 checks, 0 violations
+  G2 S3' ΣQ+<=2J²δe: 1846 checks, 0 violations
+  G2 q+s>θj: 1846 checks, 0 violations
+  G2 |E'|+Σ_{A'}m<=|E(H)|: 1846 checks, 0 violations
+  G2 θjΣ(w-m)<=8ΣQ+/j+Σsw: 1846 checks, 0 violations
+  G4 ... <= (t-3)Δ^{t-2}Σ_y def(y): 46 checks, 0 violations
+  G4 D_1 empty: 923 checks, 0 violations
+  G4 chain-good ⇒ (A_S^{t-1})_{vw}>=1: 2897 checks, 0 violations
+  G4 |D_m|<=Δ|D_{m-1}|+X_{m-1}: 1846 checks, 0 violations
+  G4 |D_{t-1}∩S|<=Δ|D_{t-2}|: 923 checks, 0 violations
+  G4 |D_{t-1}∩S|<=Σ Δ^{t-2-m}X_m: 923 checks, 0 violations
+  G4 Σ_v bound <= Σ_m Δ^{t-2-m}Σ_y def(y)|N_m(y)∩S|: 46 checks, 0 violations
+  G4 Σ_v|D_{t-1}(v)∩S|<=(t-3)Δ^{t-2}Σdef: 46 checks, 0 violations
+  G6 (A_S^t)_{vy}<=w+r: 2301 checks, 0 violations
+  G6 (A_S^t)_{vy}>=m-|N_H∩D|: 2301 checks, 0 violations
+  G6 N'<=min(k_{t-1}(v),k_{t-1}(w)): 923 checks, 0 violations
+  G6 x in [-5, 3+|S|/Δ^{t-1}]: 923 checks, 0 violations
+  G6 Σr on level t<=|R1|Δ'^{t-1}: 923 checks, 0 violations
+  H is a t-clique: 46 checks, 0 violations
+  s>=0: 1846 checks, 0 violations
+  |E(H)|<=L(Δ)<=1.5Δ^t: 46 checks, 0 violations
+  |R_{t-1}|<=|R1|Δ'^{t-2}: 923 checks, 0 violations
+DSTAT {'roots': 923, 'Dnonempty': 386, 'D_t-1_in_S_nonempty': 151}
+TOTAL t 5 seed 22 46059 checks 0 violations

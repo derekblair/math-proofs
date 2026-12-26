@@ -1,0 +1,23 @@
+residual41 41 lines 41 matched 41 multi 2
+alive 186962 after per-root exclusions 182513
+profiles 182513 labels 226
+pricing groups 20421
+profiles with empty Y_p (per-root pair kills): 3
+it 1 cols 0 symrows 0 master obj(Mub part) -0.0000 slack 1 neg cols 9392 min rc -9e+04 46s
+it 2 cols 2500 symrows 666 master obj(Mub part) -0.0000 slack 1 neg cols 20151 min rc -7.993e+04 93s
+it 3 cols 5000 symrows 1237 master obj(Mub part) -0.0000 slack 1 neg cols 13557 min rc -9.725e+04 140s
+it 4 cols 7500 symrows 1486 master obj(Mub part) -881.7935 slack 0.266 neg cols 11025 min rc -1.2e+05 186s
+it 5 cols 10000 symrows 1675 master obj(Mub part) -180.7605 slack 0 neg cols 8595 min rc -6.034e+04 236s
+it 6 cols 12500 symrows 1767 master obj(Mub part) -180.7605 slack 0 neg cols 6910 min rc -6.031e+04 284s
+it 7 cols 15000 symrows 1845 master obj(Mub part) -180.7605 slack 0 neg cols 6669 min rc -6.037e+04 332s
+it 8 cols 17500 symrows 1949 master obj(Mub part) -82.3234 slack 0 neg cols 9945 min rc -6.724e+04 382s
+it 9 cols 20000 symrows 2026 master obj(Mub part) -82.3234 slack 0 neg cols 10801 min rc -6.724e+04 430s
+it 10 cols 22500 symrows 2135 master obj(Mub part) -82.0068 slack 0 neg cols 11222 min rc -6.709e+04 479s
+it 11 cols 25000 symrows 2218 master obj(Mub part) -78.5594 slack 0 neg cols 12684 min rc -6.748e+04 529s
+it 12 cols 27500 symrows 2378 master obj(Mub part) -77.3938 slack 0 neg cols 12243 min rc -6.693e+04 579s
+it 13 cols 30000 symrows 2422 master obj(Mub part) -77.3938 slack 0 neg cols 13756 min rc -6.693e+04 628s
+it 14 cols 32500 symrows 2459 master obj(Mub part) -77.3938 slack 0 neg cols 12711 min rc -6.693e+04 677s
+it 15 cols 35000 symrows 2601 master obj(Mub part) -77.3938 slack 0 neg cols 12340 min rc -6.693e+04 726s
+it 16 cols 37500 symrows 2638 master obj(Mub part) -77.3938 slack 0 neg cols 12286 min rc -6.693e+04 775s
+it 17 cols 40000 symrows 2718 master obj(Mub part) -77.3938 slack 0 neg cols 13081 min rc -6.693e+04 825s
+it 18 cols 42500 symrows 2732 master obj(Mub part) -77.3938 slack 0 neg cols 12878 min rc -6.693e+04 874s

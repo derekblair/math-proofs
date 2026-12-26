@@ -1,0 +1,5 @@
+missing /var/tmp/e934/r26_gen.pkl
+profiles 508 killed 464 residual 44
+by first kill kind: Counter({'IP': 233, 'HAND-T1': 200, 'ALIVE': 44, 'HAND-T2': 24, 'MARGIN': 5, 'FARKAS': 2})
+per-root kills: 392
+residual by cp: Counter({(0, 0, 0): 27, (2, 0, 0): 9, (0, 0, 1): 4, (1, 0, 0): 4})

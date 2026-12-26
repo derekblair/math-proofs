@@ -1,0 +1,4 @@
+# K3=132.0 KOUT=3000.0 strict=False
+t=3 eps0=10^-7.789 params=[0.001, 3e-05, 1.2, 1.0, 0.7, 0.5] | quote 1e-8: total=-4.8174e-02 norm=-0.3854 side=True 
+t=10 eps0=10^-9.893 params=[0.001, 3e-06, 1.2, 0.7, 0.7, 0.5] | quote 1e-10: total=-2.1314e-04 norm=-0.2183 side=True 
+t=50 eps0=10^-22.021 params=[0.0003, 3e-06, 1.2, 0.7, 0.85, 0.5] | quote 1e-23: total=-7.9496e-16 norm=-0.8950 side=True 

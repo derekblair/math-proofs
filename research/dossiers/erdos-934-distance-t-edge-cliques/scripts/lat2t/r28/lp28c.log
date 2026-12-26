@@ -1,0 +1,11 @@
+stage2f merged
+/var/tmp/e934/r27_zrun.pkl kills 217
+/var/tmp/e934/r27_zrunB.pkl kills 193
+/var/tmp/e934/r28_gen28.pkl kills 1
+profiles 186962 after per-root exclusions 182681
+status 0 Optimization terminated successfully. (HiGHS Status 7: Optimal)
+max sum pi Mub = 228.1058
+  0.5854 Mub 357.2 g7 -6 g6 -3 st surv (0, 0, 0, 0) 0 5 (((2, 3, 3, 0), 2), ((3, 4, 4, 0), 1), ((4, 4, 4, 0), 16))
+  0.1951 Mub 113.0 g7 0 g6 6 st surv (2, 0, 0, 0) 0 0 (((3, 2, 3, 1), 6), ((3, 3, 4, 1), 2))
+  0.1463 Mub -20.9 g7 24 g6 0 st s1kill (0, 0, 6, 0) 0 0 ()
+  0.0732 Mub 0.0 g7 0 g6 8 st killed (2, 0, 0, 0) 0 6 (((4, 3, 4, 1), 8),)

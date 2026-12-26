@@ -1,0 +1,8 @@
+(A) eta=eps'^(1/3), lamC = current 67.5 eps^(1/3)+...  eps0 = 10^-16.542
+(A) eta=eps'^(1/3), lamC = 100*sqrt(eps)+...  eps0 = 10^-16.214
+(A) eta=eps'^(1/3), lamC = 10*sqrt(eps)+...  eps0 = 10^-16.213
+(A) eta=eps'^(1/3), lamC = 0*sqrt(eps)+...  eps0 = 10^-16.213
+(B) eta=eps'^(1/2), lamC = current 67.5 eps^(1/3)+...  eps0 = 10^-14.622
+(B) eta=eps'^(1/2), lamC = 67.5*sqrt(eps)+...  eps0 = 10^-11.551
+(B) eta=eps'^(1/2), lamC = 10*sqrt(eps)+...  eps0 = 10^-11.455
+(B) eta=eps'^(1/2), lamC = 0*sqrt(eps)+...  eps0 = 10^-11.437

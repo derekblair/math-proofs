@@ -1,0 +1,2 @@
+checks 480 fails 0
+max ratio ||U_j(A_T)||/((j+1)(D-1)^{j/2}) = 1.0

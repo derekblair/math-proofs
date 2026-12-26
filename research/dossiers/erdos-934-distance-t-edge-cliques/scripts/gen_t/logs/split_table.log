@@ -1,0 +1,32 @@
+t=3 (T_STABILITY budget; c = (1/16,-1/2,15/16,1/2,-1)); formal check eps->0: -1.265625 (-81/64 = -1.265625 )
+  BASELINE: zeta=eps^(2/3): eps0=10^-43.550;  best alpha=0.8325: eps0=10^-35.355
+     eps=1e-45 alpha=0.6667: total -0.3922 side True
+     eps=1e-45 alpha=0.8325: total -1.2114 side True
+     eps=1e-37 alpha=0.6667: total 5.4973 side True
+     eps=1e-37 alpha=0.8325: total -0.5282 side True
+     eps=1e-36 alpha=0.6667: total 7.4691 side True
+     eps=1e-36 alpha=0.8325: total -0.2417 side True
+  SPLIT   : zeta=eps^(2/3): eps0=10^-42.867;  best alpha=0.8325: eps0=10^-34.849
+     eps=1e-44 alpha=0.6667: total -0.3184 side True
+     eps=1e-44 alpha=0.8325: total -1.2023 side True
+     eps=1e-36 alpha=0.6667: total 6.0683 side True
+     eps=1e-36 alpha=0.8325: total -0.3992 side True
+     eps=1e-35 alpha=0.6667: total 8.2066 side True
+     eps=1e-35 alpha=0.8325: total -0.0613 side True
+t>=4, SHARP+SPLIT (candidate). Thresholds eps0 (alpha optimised); quoted c_t = 10^(floor(eps0)-1), budget re-checked there.
+  t=4: u^t(1-u) 10^-37.55; LP 10^-36.46  -> quoted c_t=1e-38 via LP: total -1.2481e-01 (formal -2.1094e-01) side True
+  t=5: LP 10^-41.83; h_t^o 10^-43.16  -> quoted c_t=1e-43 via LP: total -2.5394e-02 (formal -5.2734e-02) side True
+  t=6: u^t(1-u) 10^-46.26; LP 10^-45.04  -> quoted c_t=1e-47 via LP: total -9.4070e-03 (formal -1.3184e-02) side True
+  t=7: LP 10^-50.63; h_t^o 10^-51.88  -> quoted c_t=1e-52 via LP: total -1.7816e-03 (formal -3.2959e-03) side True
+  t=8: u^t(1-u) 10^-55.05; LP 10^-53.83  -> quoted c_t=1e-55 via LP: total -3.9381e-04 (formal -8.2397e-04) side True
+  t=9: LP 10^-59.61; h_t^o 10^-60.83  -> quoted c_t=1e-61 via LP: total -1.1091e-04 (formal -2.0599e-04) side True
+  t=10: u^t(1-u) 10^-63.84; LP 10^-62.79  -> quoted c_t=1e-64 via LP: total -2.4032e-05 (formal -5.1498e-05) side True
+  t=11: LP 10^-69.02; h_t^o 10^-69.64  -> quoted c_t=1e-71 via LP: total -7.5902e-06 (formal -1.2875e-05) side True
+  t=12: u^t(1-u) 10^-72.59; LP 10^-75.54  -> quoted c_t=1e-74 via u^t(1-u): total -1.1920e-06 (formal -3.2187e-06) side True
+uniform (alpha=0.85, 300 digits, u^t(1-u) for even t, h_t^o for odd t):
+  10^-(4.3t+24) valid for all 4<=t<=200; worst normalised total -0.1420 at t=55
+  10^-(4.2t+23): FAIL at t=9
+  10^-(4.2t+22): FAIL at t=5
+  10^-(4.1t+22): FAIL at t=5
+  10^-(4.1t+21): FAIL at t=4
+  10^-(4.0t+21): FAIL at t=4

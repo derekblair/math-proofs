@@ -1,0 +1,3 @@
+10^-(4.3t+24) valid for all 4<=t<=200 (SHARP); worst normalised total -0.1030 at t=53
+10^-(4.3t+23): FAIL at t=15
+10^-(4.2t+24): FAIL at t=13

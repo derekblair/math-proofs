@@ -1,0 +1,8 @@
+stage1 survivors 5441 stage2e statuses Counter({'killed': 4853, 'surv': 366, 'timeout': 222})
+excluded P1/P2: 2
+Mub>=0: 4891 both Mub>=0 and g>=0: 1338
+use7 True status 0 Optimization terminated successfully. (HiGHS Status 7: Optimal)
+max sum pi Mub = 1028.561283
+support 2
+  0.7500 Mub 1371.42 g 0 st timeout (0, 0, 0, 0) 0 10 214 (((2, 4, 4, 0), 1), ((4, 4, 4, 0), 21))
+  0.2500 Mub 0.00 g 0 st killed (0, 1, 0, 0) 0 3 242 (((4, 2, 4, 3), 3),)

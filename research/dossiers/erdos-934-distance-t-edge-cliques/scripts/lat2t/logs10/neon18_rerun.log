@@ -1,0 +1,8 @@
+Audit summary across 13 real-graph instances (O4, Heawood, Petersen, 10 perturbed O4):
+  L52_tight      :  25666 checks,  0 violations
+  L62_pa_exact   :   5594 checks,  0 violations
+  L62_pa_trunc   :   5594 checks,  0 violations
+  L61_DK         :   1472 checks,  0 violations
+  L63_CS         :   1441 checks,  0 violations
+  TOTAL          :  39767 checks,  0 violations
+exit 0

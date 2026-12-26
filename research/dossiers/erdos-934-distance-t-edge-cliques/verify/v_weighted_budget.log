@@ -1,0 +1,14 @@
+formal limit (expect -81/64=-1.265625): -1.265625
+author constants (low 253.5, M4 weight 1/2): eps0 = 10^-16.5422
+low 1.5*12.1^2: eps0 = 10^-16.5422
+conservative M4 weight 1/2+η_cap: eps0 = 10^-16.5426
+old ε' factor 1.5 (|E_H(A')|<=1.5Δ³): eps0 = 10^-16.6794
+DS3 constant 37: eps0 = 10^-16.4849
+DS3 x3 =132: eps0 = 10^-16.9237
+DS5 1000tε=3000: eps0 = 10^-16.5422
+θ=1/10: eps0 = 10^-16.7794
+eps=1e-17: best z*=2.399e-9 TOTAL=-0.375112 side_all=True {'phi': '6.114e-8', 'zbar': '1.467e-16', 'epbar': '7.433e-16', 'etabar': '9.059e-6', 'eta_cap': '0.002289', 'lamC': '0.0001454', 'rho': '0.0005984', 'main': '-0.5981', 'Gerr': '0.223'}
+eps=1e-18: best z*=7.586e-10 TOTAL=-0.852371 side_all=True {'phi': '1.933e-8', 'zbar': '1.467e-17', 'epbar': '7.433e-17', 'etabar': '4.205e-6', 'eta_cap': '0.00156', 'lamC': '6.75e-5', 'rho': '0.0002777', 'main': '-0.9559', 'Gerr': '0.1035'}
+eps=1e-16.6: best z*=3.802e-9 TOTAL=-0.0549693 side_all=True {'phi': '9.69e-8', 'zbar': '3.684e-16', 'epbar': '1.867e-15', 'etabar': '1.231e-5', 'eta_cap': '0.002669', 'lamC': '0.0001977', 'rho': '0.0008134', 'main': '-0.3582', 'Gerr': '0.3032'}
+eps in [1e-47,1e-17] with best bound >=0: []
+at 1e-17, z*=2.371e-9: -0.375112 True

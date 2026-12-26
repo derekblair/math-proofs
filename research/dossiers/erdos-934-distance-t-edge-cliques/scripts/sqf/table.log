@@ -1,0 +1,15 @@
+t=4 eps0=10^-9.800 quote 1e-11: total -1.9570e-01 norm -0.928 | K3x3 at quote: -0.16915197732763668
+t=5 eps0=10^-10.413 quote 1e-12: total -4.9214e-02 norm -0.933 | K3x3 at quote: -0.04639108484100058
+t=6 eps0=10^-11.053 quote 1e-13: total -1.2978e-02 norm -0.984 | K3x3 at quote: -0.012656808101539437
+t=7 eps0=10^-11.663 quote 1e-13: total -3.0944e-03 norm -0.939 | K3x3 at quote: -0.0027878068747016517
+t=8 eps0=10^-12.306 quote 1e-14: total -8.0299e-04 norm -0.975 | K3x3 at quote: -0.0007687118580348654
+t=9 eps0=10^-12.936 quote 1e-14: total -1.8528e-04 norm -0.899 | K3x3 at quote: -0.00015066855489905058
+t=10 eps0=10^-13.556 quote 1e-15: total -4.9324e-05 norm -0.958 | K3x3 at quote: -4.5644960522351244e-05
+t=11 eps0=10^-14.204 quote 1e-16: total -1.2580e-05 norm -0.977 | K3x3 at quote: -1.2140896060993828e-05
+t=12 eps0=10^-14.802 quote 1e-16: total -2.9910e-06 norm -0.929 | K3x3 at quote: -2.5960905148357836e-06
+t=16 eps0=10^-17.285 quote 1e-19: total -1.2276e-08 norm -0.976 | K3x3 at quote: -1.1793596393060304e-08
+t=20 eps0=10^-19.758 quote 1e-21: total -4.5999e-11 norm -0.937 | K3x3 at quote: -4.0673636980101595e-11
+t=30 eps0=10^-25.912 quote 1e-27: total -4.2738e-17 norm -0.912 | K3x3 at quote: -3.5764540498344564e-17
+t=50 eps0=10^-38.146 quote 1e-40: total -4.1896e-29 norm -0.984 | K3x3 at quote: -4.0814451087960844e-29
+t=100 eps0=10^-68.539 quote 1e-70: total -3.2357e-59 norm -0.963 | K3x3 at quote: -3.040651481973266e-59
+TABLEDONE

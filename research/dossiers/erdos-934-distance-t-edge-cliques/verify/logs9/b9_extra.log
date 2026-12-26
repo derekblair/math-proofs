@@ -1,0 +1,7 @@
+t=10 1e-10 robust total=-1.0445e-04 norm=-0.1070 side=True UB=8.256e-04 LB=9.301e-04
+t=20 1e-13 robust total=-7.3785e-08 norm=-0.0774 side=True UB=8.369e-07 LB=9.107e-07
+t=3 1e-8 robust total=-3.2910e-02 norm=-0.2633 side=True UB=8.365e-02 LB=1.166e-01
+t=30 1e-16 robust total=-3.7388e-11 norm=-0.0401 side=True UB=8.500e-10 LB=8.874e-10
+t=16 1e-12 robust total=-6.5113e-06 norm=-0.4267 side=True UB=8.318e-06 LB=1.483e-05
+t=3 eps0 K3=20.01 strict: -7.057837104797363
+t=3 eps0 K3=20.01 strict K5x3: -7.067563438415527

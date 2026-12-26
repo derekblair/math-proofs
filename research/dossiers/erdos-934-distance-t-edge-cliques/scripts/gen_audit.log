@@ -1,0 +1,24 @@
+O4 all roots 105 min slack 0.0
+PG 2 42 0.0
+PG 3 78 0.0
+seed 2 random root audits 26199 with j<J 14868 NO VIOLATION
+O4 all roots 105 min slack 0.0
+PG 2 42 0.0
+PG 3 78 0.0
+seed 3 random root audits 26292 with j<J 15183 NO VIOLATION
+O4 all roots 105 min slack 0.0
+PG 2 42 0.0
+PG 3 78 0.0
+seed 4 random root audits 26808 with j<J 15513 NO VIOLATION
+O4 all roots 105 min slack 0.0
+PG 2 42 0.0
+PG 3 78 0.0
+seed 5 random root audits 25410 with j<J 14823 NO VIOLATION
+O4 all roots 105 min slack 0.0
+PG 2 42 0.0
+PG 3 78 0.0
+seed 6 random root audits 25233 with j<J 14160 NO VIOLATION
+O4 all roots 105 min slack 0.0
+PG 2 42 0.0
+PG 3 78 0.0
+seed 7 random root audits 17802 with j<J 10251 NO VIOLATION

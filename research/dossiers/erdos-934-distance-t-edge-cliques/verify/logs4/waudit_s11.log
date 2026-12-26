@@ -1,0 +1,43 @@
+O4 done
+PG2 done
+PG3 done
+  (1.2) |e| bound on S: 1497 checks, 0 violations
+  (1.4) pair form: 1497 checks, 0 violations
+  D(v)∩V(H) empty when C=V(H): 1497 checks, 0 violations
+  Err bound: 2994 checks, 0 violations
+  K4 = Σ_v K4(v) >= 0 (exact): 79 checks, 0 violations
+  K4(V(H))>=0: 79 checks, 0 violations
+  Markov |Λ|<=Σdef/(ζ*Δ): 237 checks, 0 violations
+  P1 N22 pointwise: 104272 checks, 0 violations
+  P1b |N(w)∩N3|<=Δ-m: 16422 checks, 0 violations
+  P2 double count: 5988 checks, 0 violations
+  P3 G_psi approx: 133924 checks, 0 violations
+  P3b G(v,v): 5988 checks, 0 violations
+  P4 A4>=sum_y: 133924 checks, 0 violations
+  P4b L<=Δ^2/2: 133924 checks, 0 violations
+  P5 A2<=p: 54336 checks, 0 violations
+  P5b geo3<=w+r: 49544 checks, 0 violations
+  P6 edge lemma: 5988 checks, 0 violations
+  P7 hitB: 5988 checks, 0 violations
+  P7b |B|<=W3/lo: 1418 checks, 0 violations
+  Q+>=0: 10606 checks, 0 violations
+  R_1 double count: 79 checks, 0 violations
+  R_2 double count: 79 checks, 0 violations
+  R_3 double count: 79 checks, 0 violations
+  S' master: 2994 checks, 0 violations
+  d*>=0: 1828 checks, 0 violations
+  fixed-θ factor (J-j)/(J-(1-θ)j) <= (Δ-j)/(θΔ): 2994 checks, 0 violations
+  lambda_min h(A_S/Δ)>=0: 79 checks, 0 violations
+  low-root: main(v) <= Σ_{c>0} c_j M_j: 1497 checks, 0 violations
+  low-root: Σ_{c>0}c_jM_j <= 1.5*xmax²: 1497 checks, 0 violations
+  x range [-5, 9+|S|/Δ²]: 79 checks, 0 violations
+  x+y>=j: 10606 checks, 0 violations
+  x+y>=j on E_H(A'): 2994 checks, 0 violations
+  |E_H(A')| <= JΔ'^2: 2994 checks, 0 violations
+  |E_H(A')| <= Δ^3: 2994 checks, 0 violations
+  |N_1(w)∩S|<=Δ^1: 79 checks, 0 violations
+  |N_2(w)∩S|<=Δ^2: 79 checks, 0 violations
+  |V(H)| >= 2|E(H)|/Δ: 79 checks, 0 violations
+  Σ_{V(H)}(Δ-deg)=Δ|V(H)|-2|E(H)|: 79 checks, 0 violations
+TOTAL seed 11 701311 checks 0 violations
+K4(V(H))/(nΔ^4) full instances: [('O4', 0.002078), ('PG2', 0.002449), ('PG3', 0.000948)] min: 0.0005455362217180286

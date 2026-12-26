@@ -1,0 +1,34 @@
+{'name': 'h_5^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 0.000778198}
+{'name': 'h_7^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 4.60446e-5}
+{'name': 'h_9^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 2.86242e-6}
+{'name': 'h_11^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 1.78821e-7}
+{'name': 'h_13^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 1.11759e-8}
+{'name': 'h_15^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 6.98492e-10}
+{'name': 'h_17^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 4.36557e-11}
+{'name': 'h_19^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 2.72848e-12}
+{'name': 'h_21^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 1.70530e-13}
+{'name': 'h_23^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 1.06581e-14}
+{'name': 'h_25^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 6.66134e-16}
+{'name': 'h_27^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 4.16334e-17}
+{'name': 'h_29^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 2.60209e-18}
+{'name': 'h_31^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 1.62630e-19}
+{'name': 'h_33^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 1.01644e-20}
+{'name': 'h_35^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 6.35275e-22}
+{'name': 'h_37^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 3.97047e-23}
+{'name': 'h_39^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 2.48154e-24}
+{'name': 'h_41^o', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 1.55096e-25}
+6(t-1)^2<=2^t holds for odd t in 9..199: True ; fails at t=7: False
+{'name': 'LP_t4', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 1.16180e-5} signs ok: True
+{'name': 'LP_t5', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 4.56189e-8} signs ok: True
+{'name': 'LP_t6', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 5.03108e-8} signs ok: True
+{'name': 'LP_t7', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 7.48550e-8} signs ok: True
+{'name': 'LP_t8', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 8.27099e-8} signs ok: True
+{'name': 'LP_t9', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 9.58648e-8} signs ok: True
+{'name': 'LP_t10', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 9.59339e-8} signs ok: True
+{'name': 'LP_t11', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 9.74512e-8} signs ok: True
+{'name': 'LP_t12', 'roots_in_I': 0, 'distinct': [], 'nonneg': True, 'h1_4': 9.82235e-8} signs ok: True
+{'name': 'u^4(1-u)', 'roots_in_I': 2, 'distinct': [0, 1.0000000], 'nonneg': True, 'h1_4': 0.00292969}
+{'name': 'u^6(1-u)', 'roots_in_I': 2, 'distinct': [0, 1.0000000], 'nonneg': True, 'h1_4': 0.000183105}
+{'name': 'u^8(1-u)', 'roots_in_I': 2, 'distinct': [0, 1.0000000], 'nonneg': True, 'h1_4': 1.14441e-5}
+{'name': 'u^10(1-u)', 'roots_in_I': 2, 'distinct': [0, 1.0000000], 'nonneg': True, 'h1_4': 7.15256e-7}
+{'name': 'u^12(1-u)', 'roots_in_I': 2, 'distinct': [0, 1.0000000], 'nonneg': True, 'h1_4': 4.47035e-8}

@@ -1,0 +1,6 @@
+rand n=1500 seed=1 roots 141 by cp2 [9, 36, 96] skipped(anchor-anchor lateral) 0 viol eps1 0 viol eps2 0 base>2 0 max ratio eps1 1.000 eps2 0.260 | 48.2: roots with anchor-lateral edges 48 viol(6/sqrt5) 0
+rand n=2000 seed=2 roots 499 by cp2 [26, 147, 326] skipped(anchor-anchor lateral) 0 viol eps1 0 viol eps2 0 base>2 0 max ratio eps1 1.000 eps2 0.398 | 48.2: roots with anchor-lateral edges 136 viol(6/sqrt5) 0
+rand n=2500 seed=3 roots 900 by cp2 [80, 311, 509] skipped(anchor-anchor lateral) 0 viol eps1 0 viol eps2 0 base>2 0 max ratio eps1 1.000 eps2 0.456 | 48.2: roots with anchor-lateral edges 160 viol(6/sqrt5) 0
+rand n=3000 seed=4 roots 1469 by cp2 [186, 543, 740] skipped(anchor-anchor lateral) 1 viol eps1 0 viol eps2 0 base>2 0 max ratio eps1 1.000 eps2 0.535 | 48.2: roots with anchor-lateral edges 220 viol(6/sqrt5) 0
+rand n=4000 seed=5 roots 2778 by cp2 [541, 1111, 1126] skipped(anchor-anchor lateral) 1 viol eps1 0 viol eps2 0 base>2 0 max ratio eps1 1.000 eps2 1.000 | 48.2: roots with anchor-lateral edges 277 viol(6/sqrt5) 0
+TOTAL bad 0

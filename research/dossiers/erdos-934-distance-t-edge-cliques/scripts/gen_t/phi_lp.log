@@ -1,0 +1,21 @@
+t=3: pattern max rel err at D=2^40: 2.00e-11;  mu(1)=2^5, mu(-1/2)=1*2^7
+   deg 1: min Phi =  768  (min h on [-1,1] = 0.00e+00)
+   deg 2: min Phi = -0.000211069  (min h on [-1,1] = -2.57e-07)  <-- KREIN FAILS
+   deg 3: min Phi = -0.000474716  (min h on [-1,1] = -5.78e-07)  <-- KREIN FAILS
+   deg 4: min Phi = -235.607  (min h on [-1,1] = -9.31e-07)  <-- KREIN FAILS
+   deg 5: min Phi = -543.909  (min h on [-1,1] = -2.01e-06)  <-- KREIN FAILS
+t=4: pattern max rel err at D=2^40: 3.55e-11;  mu(1)=2^7, mu(-1/2)=-1*2^10
+   deg 1: min Phi =  12288  (min h on [-1,1] = 0.00e+00)
+   deg 2: min Phi = -0.0033771  (min h on [-1,1] = -2.57e-07)  <-- KREIN FAILS
+   deg 3: min Phi = -0.00759546  (min h on [-1,1] = -5.78e-07)  <-- KREIN FAILS
+   deg 4: min Phi = -0.0114045  (min h on [-1,1] = -8.68e-07)  <-- KREIN FAILS
+   deg 5: min Phi = -2262.88  (min h on [-1,1] = -1.91e-06)  <-- KREIN FAILS
+   deg 6: min Phi = -4100.33  (min h on [-1,1] = -2.06e-06)  <-- KREIN FAILS
+t=5: pattern max rel err at D=2^40: 5.09e-11;  mu(1)=2^9, mu(-1/2)=1*2^13
+   deg 1: min Phi =  196608  (min h on [-1,1] = 0.00e+00)
+   deg 2: min Phi = -0.0540337  (min h on [-1,1] = -2.57e-07)  <-- KREIN FAILS
+   deg 3: min Phi = -0.121527  (min h on [-1,1] = -5.78e-07)  <-- KREIN FAILS
+   deg 4: min Phi = -0.182472  (min h on [-1,1] = -8.68e-07)  <-- KREIN FAILS
+   deg 5: min Phi = -0.428446  (min h on [-1,1] = -2.04e-06)  <-- KREIN FAILS
+   deg 6: min Phi = -12796.2  (min h on [-1,1] = -1.31e-06)  <-- KREIN FAILS
+   deg 7: min Phi = -21787.7  (min h on [-1,1] = -8.11e-07)  <-- KREIN FAILS

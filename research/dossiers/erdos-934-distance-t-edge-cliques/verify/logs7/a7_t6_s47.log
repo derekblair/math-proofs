@@ -1,0 +1,47 @@
+  D N_ij<=Δ^{min(i,j)}: 119505 checks, 0 violations
+  D high part exact = 4N_{t-1,t+1}+3N_{t+1,t-1}-1.5N_{t+1,t}-.5N_{t,t+1}+.25N_{t+1,t+1}: 11019 checks, 0 violations
+  D |3Σ+2Σ-Σ corrections|<=3k_{<=t-2}(v)+3k_{<=t-2}(w): 11019 checks, 0 violations
+  D |low part|<=Σ_{min<=t-2}+3k_{<=t-2}(v)+3k_{<=t-2}(w): 11019 checks, 0 violations
+  D Σ_{min<=t-2}4^t2^{-i-j}<=3Σ_{i<=t-2}4^{t-i}Δ^i: 11019 checks, 0 violations
+  D(T_GEN 1.2, corrected) |high part|<=3k_{>=t+1}(v)+4k_{>=t+1}(w): 11019 checks, 0 violations
+  DS (Δ-J)|X|<=8D0: 361 checks, 0 violations
+  DS A_{t-1} deficit<=jΔ'^{t-2}+D1+2δ*+8δq+16δe: 361 checks, 0 violations
+  DS L(Δ)-L(j)=D0: 361 checks, 0 violations
+  DS S1 general t: D0+D1+δq+δe+δ*<=L(Δ)-|E|: 361 checks, 0 violations
+  DS W(A*)<=2δ*: 361 checks, 0 violations
+  DS X deficit<=8δq+8D0: 361 checks, 0 violations
+  DS levels<=t-2 deficit<=Δ|A_{<=t-2}|: 361 checks, 0 violations
+  DS |A_{<=t-2}|<=1+jΣ_{i<=t-3}Δ'^i: 361 checks, 0 violations
+  DS |A_{t-1}|<=jΔ'^{t-2}: 361 checks, 0 violations
+  DS Σ_X s<=8Jδq/j: 361 checks, 0 violations
+  DS2 Σ(w-m)<=8δq+16δe: 361 checks, 0 violations
+  DS3 general t: Σ_C0(Δ-deg)<=16(L(Δ)-|E|)+jΔ'^{t-2}+Δ|A_{<=t-2}|: 361 checks, 0 violations
+  F3 Wt<=jΔ'^(t-1): 527 checks, 0 violations
+  G1 (J-j)/(J-(1-θ)j)<=(Δ-j)/(θΔ): 1054 checks, 0 violations
+  G1 |E_H(A')|<=JΔ'^{t-1}: 1054 checks, 0 violations
+  G2 #unbal<=ΣQ+/(η²j²): 3162 checks, 0 violations
+  G2 CS: 1054 checks, 0 violations
+  G2 S2' Σsw<=2Jδq: 1054 checks, 0 violations
+  G2 S3' ΣQ+<=2J²δe: 1054 checks, 0 violations
+  G2 q+s>θj: 1054 checks, 0 violations
+  G2 |E'|+Σ_{A'}m<=|E(H)|: 1054 checks, 0 violations
+  G2 θjΣ(w-m)<=8ΣQ+/j+Σsw: 1054 checks, 0 violations
+  G4 ... <= (t-3)Δ^{t-2}Σ_y def(y): 27 checks, 0 violations
+  G4 D_1 empty: 527 checks, 0 violations
+  G4 chain-good ⇒ (A_S^{t-1})_{vw}>=1: 867 checks, 0 violations
+  G4 |D_m|<=Δ|D_{m-1}|+X_{m-1}: 1581 checks, 0 violations
+  G4 |D_{t-1}∩S|<=Δ|D_{t-2}|: 527 checks, 0 violations
+  G4 |D_{t-1}∩S|<=Σ Δ^{t-2-m}X_m: 527 checks, 0 violations
+  G4 Σ_v bound <= Σ_m Δ^{t-2-m}Σ_y def(y)|N_m(y)∩S|: 27 checks, 0 violations
+  G4 Σ_v|D_{t-1}(v)∩S|<=(t-3)Δ^{t-2}Σdef: 27 checks, 0 violations
+  G6 (A_S^t)_{vy}<=w+r: 662 checks, 0 violations
+  G6 (A_S^t)_{vy}>=m-|N_H∩D|: 662 checks, 0 violations
+  G6 N'<=min(k_{t-1}(v),k_{t-1}(w)): 527 checks, 0 violations
+  G6 x in [-5, 3+|S|/Δ^{t-1}]: 527 checks, 0 violations
+  G6 Σr on level t<=|R1|Δ'^{t-1}: 527 checks, 0 violations
+  H is a t-clique: 27 checks, 0 violations
+  s>=0: 1054 checks, 0 violations
+  |E(H)|<=L(Δ)<=1.5Δ^t: 27 checks, 0 violations
+  |R_{t-1}|<=|R1|Δ'^{t-2}: 527 checks, 0 violations
+DSTAT {'roots': 527, 'Dnonempty': 229, 'D_t-1_in_S_nonempty': 41, 'B_nonempty(th=1/5,eta=1/6)': 0, 'B_nonempty_any': 0, 'pairs': 11019, 'TGEN(1.2) 3rho(v)+3rho(w) form exceeded': 16}
+TOTAL t 6 seed 47 199703 checks 0 violations

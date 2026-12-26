@@ -1,0 +1,2 @@
+seed 9 instances 13 checks 52845 NO VIOLATION
+[('C10_K4>=0', 13), ('C10_decomp', 13), ('C11_Gvv', 304), ('C12_upnbrs', 2380), ('C13_nB', 304), ('C1_Gapprox', 10412), ('C2_P_pointwise', 8904), ('C2s_Esum', 304), ('C3_Bclass', 2380), ('C3_N2class', 4104), ('C4_total', 304), ('C5_edge', 304), ('C5_spl', 304), ('C6_A2<=p', 4104), ('C6_psum', 304), ('C7_A3<=g3', 4800), ('C7_nongeo', 304), ('C7_rsum', 304), ('C8_A3lower', 2380), ('C9_A2cover', 74), ('C9_Blower', 74), ('C9_Bupper', 74), ('C9_F1_noA_R', 10093), ('C9_F3', 304)]

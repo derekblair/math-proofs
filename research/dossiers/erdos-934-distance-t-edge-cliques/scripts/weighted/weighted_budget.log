@@ -1,0 +1,30 @@
+formal limit check (should be ~ -81/64=-1.265625):
+eps=1e-80.000 zstar=1.000e-30 phi=1.467e-49 zbar=1.467e-79 eps'bar=7.433e-79 etabar=9.059e-27 eta_cap=0.0000
+  lamC=1.454e-25 rhobar=5.984e-25 Pbar=1.846e-24  M=36.00000 9.00000 2.25000 0.56250 1.40625
+  good part -1.265625  low part 3.718e-47  Gerr 0.000000  TOTAL -1.265625  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta_cap_le_1_60': True, 'sideS5_at_0': True, 'sideS5': True, 'lamC_le_01': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True, 'eps_small': True}
+
+== theta=0.2: eps0 = 10^-16.5422  (best zstar 3.981e-09)
+eps=1e-16.543 zstar=3.981e-09 phi=1.056e-07 zbar=4.205e-16 eps'bar=2.131e-15 etabar=1.287e-05 eta_cap=0.0027
+  lamC=2.066e-04 rhobar=8.500e-04 Pbar=2.623e-03  M=36.00248 8.91839 2.82230 1.15556 1.33193
+  good part -0.317285  low part 2.677e-05  Gerr 0.316836  TOTAL -0.000422  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta_cap_le_1_60': True, 'sideS5_at_0': True, 'sideS5': True, 'lamC_le_01': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True, 'eps_small': True}
+ at eps=1e-18:
+eps=1e-18.000 zstar=7.499e-10 phi=1.956e-08 zbar=1.467e-17 eps'bar=7.433e-17 etabar=4.205e-06 eta_cap=0.0016
+  lamC=6.750e-05 rhobar=2.777e-04 Pbar=8.571e-04  M=36.00081 8.97334 2.43698 0.75606 1.38197
+  good part -0.955882  low part 4.958e-06  Gerr 0.103505  TOTAL -0.852371  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta_cap_le_1_60': True, 'sideS5_at_0': True, 'sideS5': True, 'lamC_le_01': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True, 'eps_small': True}
+ at eps=1e-17:
+eps=1e-17.000 zstar=2.371e-09 phi=6.185e-08 zbar=1.467e-16 eps'bar=7.433e-16 etabar=9.059e-06 eta_cap=0.0023
+  lamC=1.454e-04 rhobar=5.984e-04 Pbar=1.847e-03  M=36.00175 8.94255 2.65285 0.97981 1.35393
+  good part -0.598146  low part 1.568e-05  Gerr 0.223018  TOTAL -0.375112  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta_cap_le_1_60': True, 'sideS5_at_0': True, 'sideS5': True, 'lamC_le_01': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True, 'eps_small': True}
+
+== theta=0.1: eps0 = 10^-16.7794  (best zstar 2.239e-09)
+eps=1e-16.780 zstar=2.239e-09 phi=1.088e-07 zbar=2.435e-16 eps'bar=2.452e-15 etabar=1.348e-05 eta_cap=0.0028
+  lamC=1.722e-04 rhobar=8.464e-04 Pbar=2.638e-03  M=36.00207 8.91874 2.82325 1.15641 1.33170
+  good part -0.315941  low part 2.757e-05  Gerr 0.315491  TOTAL -0.000422  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta_cap_le_1_60': True, 'sideS5_at_0': True, 'sideS5': True, 'lamC_le_01': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True, 'eps_small': True}
+ at eps=1e-18:
+eps=1e-18.000 zstar=5.623e-10 phi=2.608e-08 zbar=1.467e-17 eps'bar=1.477e-16 etabar=5.286e-06 eta_cap=0.0018
+  lamC=6.750e-05 rhobar=3.318e-04 Pbar=1.034e-03  M=36.00081 8.96815 2.47470 0.79508 1.37703
+  good part -0.893481  low part 6.612e-06  Gerr 0.123651  TOTAL -0.769823  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta_cap_le_1_60': True, 'sideS5_at_0': True, 'sideS5': True, 'lamC_le_01': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True, 'eps_small': True}
+ at eps=1e-17:
+eps=1e-17.000 zstar=1.778e-09 phi=8.248e-08 zbar=1.467e-16 eps'bar=1.477e-15 etabar=1.139e-05 eta_cap=0.0026
+  lamC=1.454e-04 rhobar=7.148e-04 Pbar=2.228e-03  M=36.00175 8.93137 2.73411 1.06397 1.34329
+  good part -0.463650  low part 2.091e-05  Gerr 0.266429  TOTAL -0.197200  side {'theta_ok': True, 'zstar_le_1_20': True, 'eta_cap_le_1_60': True, 'sideS5_at_0': True, 'sideS5': True, 'lamC_le_01': True, 'phi_monotone_main_neg': True, 'phi_monotone_rho': True, 'eps_small': True}

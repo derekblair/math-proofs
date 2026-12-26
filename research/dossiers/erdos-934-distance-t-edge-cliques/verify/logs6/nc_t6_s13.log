@@ -1,0 +1,60 @@
+  NC:G3.2 |B| two-sided: 96 checks, 0 violations
+  NC:G3.2 |cover|Δ'>=Σ_B m: 96 checks, 0 violations
+  NC:G3.2 Δ^t/Δ'>=Δ^{t-1}: 96 checks, 0 violations
+  NC:G3.2 Σ_B m = W(B)-Σ_B(w-m): 96 checks, 0 violations
+  NC:G3.3 cover⊆S∩N_{t-1}, k_{t-1}>=|cover|, k_t>=|B|: 96 checks, 0 violations
+  NC:G3.3 identity: 96 checks, 0 violations
+  NC:G3.4 ...<=(1+2/Δ)Δ^{t-1}: 16 checks, 0 violations
+  NC:G3.4 |A_{<=t-1}|<=1+jΣΔ'^i: 16 checks, 0 violations
+  NC:G3.4 |{w>=j/4}|<=|B|+4W(A_t\B)/j: 16 checks, 0 violations
+  NC:G4 D_1 empty: 436 checks, 0 violations
+  NC:G4 chain-good ⇒ (A_S^{t-1})_{vw}>=1: 3240 checks, 0 violations
+  NC:G4 |D_m|<=Δ|D_{m-1}|+X_{m-1}: 1308 checks, 0 violations
+  NC:G4 |D_{t-1}∩S|<=Δ|D_{t-2}|: 436 checks, 0 violations
+  NC:G4 |D_{t-1}∩S|<=Σ Δ^{t-2-m}X_m: 436 checks, 0 violations
+  NC:G5 (n_A-Δ/2)+<=(w-j/2)+: 370 checks, 0 violations
+  NC:G5 (n_B-Δ/2)+<=(j/2-m)++(Δ-j)/2: 370 checks, 0 violations
+  NC:G5 B→R_{t-1}<=Δ|R_{t-1}|: 96 checks, 0 violations
+  NC:G5 Ebad = pieces: 96 checks, 0 violations
+  NC:G5 F1: no A_{t-1}-R_t edges: 96 checks, 0 violations
+  NC:G5 H(A*)<=J|A*|, (1-θ)j|A*|<=W(A*): 96 checks, 0 violations
+  NC:G5 H-edges B→A'\B are unbalanced: 96 checks, 0 violations
+  NC:G5 N'(v,w)<=good_A(w)+bad(w): 1058 checks, 0 violations
+  NC:G5 a_{t-1}+2a_t=1: 96 checks, 0 violations
+  NC:G5 crude Σex<=(t-1)Δ^{t-2}Σe: 96 checks, 0 violations
+  NC:G5 down<=W(A_t\B): 96 checks, 0 violations
+  NC:G5 exact-M induction g_k<=Δ^k c_k+ẽ_k: 5300 checks, 0 violations
+  NC:G5 k_{<=t-2}<=1.01Δ^{t-2}(Δ>=324 form: exact Σ): 96 checks, 0 violations
+  NC:G5 lat<=2latG(A)+Δ|R_{t-1}|: 96 checks, 0 violations
+  NC:G5 n_A<=w: 370 checks, 0 violations
+  NC:G5 n_B<=Δ-m: 370 checks, 0 violations
+  NC:G5 nonH<=|B|(Δ-J)+Σ_B s: 96 checks, 0 violations
+  NC:G5 noncls count = levels<=t-2 + R_{t-1}∩S + S∩N_t\B + N_{>t}: 96 checks, 0 violations
+  NC:G5 up<=Δ|N_{t-2}|: 96 checks, 0 violations
+  NC:G5 Σ_L bad<=(t-1)Δ^{t-2}E_bad: 96 checks, 0 violations
+  NC:G5 Σ_L ẽ<=Δ^{t-2}(C_AΣex_BA+C_BΣex_BB): 96 checks, 0 violations
+  NC:G5 Σ_class(a-τ)+Δ^{t-1}<=Σ(ẽ+bad): 96 checks, 0 violations
+  NC:G5 Σ_cls N'>=tot-Δ^{t-1}#noncls: 96 checks, 0 violations
+  NC:G5 Σ_w N' = Σ_{x∈S∩N_{t-1}}k_{t-1}(x): 96 checks, 0 violations
+  NC:G6 (A_S^t)_{vy}<=w+r: 1714 checks, 0 violations
+  NC:G6 (A_S^t)_{vy}>=m-|N_H∩D|: 1714 checks, 0 violations
+  NC:G6 (A_S^{t+1})_{vw}>=Σ_y u_y: 3492 checks, 0 violations
+  NC:G6 (j/2-u)+<=(j/2-m)++|N_H∩D|: 1058 checks, 0 violations
+  NC:G6 M_t cap split: 96 checks, 0 violations
+  NC:G6 M_{t+1} aggregate: 96 checks, 0 violations
+  NC:G6 M_{t-1} aggregate: 96 checks, 0 violations
+  NC:G6 N'<=min(k_{t-1}(v),k_{t-1}(w)): 436 checks, 0 violations
+  NC:G6 W_cap>=Σ_B m-Δ|D∩S|-Σ_B(w-j/2)+-Σ_B r: 96 checks, 0 violations
+  NC:G6 pair u x²>=(j/2)g-(j/2-u)+xN²: 1058 checks, 0 violations
+  NC:G6 x in [-5, 3+|S|/Δ^{t-1}]: 436 checks, 0 violations
+  NC:G6 xN²>=xB²: 96 checks, 0 violations
+  NC:G6 |S'|>=k_{t-1}-|R_{t-1}∩S|-|D∩S|: 96 checks, 0 violations
+  NC:G6 Σ(A_S^{t-1})<=Δ^{t-1}: 96 checks, 0 violations
+  NC:G6 Σ_B n_B>=2#bal: 96 checks, 0 violations
+  NC:G6 Σ_B|N_H(y)∩D|<=Δ|D_{t-1}∩S|: 96 checks, 0 violations
+  NC:G6 Σ_N n_B>=Σ_B m and <=W_t<=Δ^t: 96 checks, 0 violations
+  NC:G6 Σ_w(A_S^t)_{vw}<=Δ^t: 96 checks, 0 violations
+  NC:G6 Σc|x-xB|<=(j/2)Σ_B|x-xB|: 96 checks, 0 violations
+  NC:G6 Σr on level t<=|R1|Δ'^{t-1}: 436 checks, 0 violations
+DSTAT {'roots': 436, 'Dnonempty': 203, 'D_t-1_in_S_nonempty': 134}
+TOTAL t 6 seed 13 27542 checks 0 violations

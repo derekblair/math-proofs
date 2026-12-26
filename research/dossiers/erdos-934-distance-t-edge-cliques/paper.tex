@@ -1,0 +1,455 @@
+% paper.tex -- preprint for the Lean-verified small-Delta component of the
+% Erdos #934 dossier (math-proofs PR #310, head 393ed31e).
+% Compiled offline with tectonic 0.17.0 (--only-cached); ASCII-only source.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array,booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Derek Blair},pdftitle={Distance-4 edge cliques in graphs of maximum degree at most five: a machine-checked bound}}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\NH}{N_H}
+\newcommand{\Ball}{B}
+\newcommand{\Lay}{L}
+
+\title{Distance-4 edge cliques in graphs of maximum degree at most five:\\
+a machine-checked bound (Erd\H{o}s Problem \#934, small-$\Delta$ case)}
+\author{Derek Blair}
+\date{Preprint, 9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a finite simple graph $G$ and an integer $t\ge 1$, a clique in $L(G)^t$, the $t$-th power of the line graph,
+is a set of edges of $G$ any two of which have endpoints joined by a walk in $G$ of length at most $t-1$.
+We give a proof, formalised in Lean~4 with Mathlib and checked by the Lean kernel, of the following statement:
+if every vertex of $G$ has degree at most $\Delta\le 5$, then every clique in $L(G)^4$ has at most $572$ edges,
+at most $\Delta^4$ edges, and fewer than $\Delta^4$ edges when $\Delta\ge2$.
+The proof is a single-root counting argument with rational weight certificates.
+The same formal development proves the general single-root certificate bound for every $t\ge2$,
+the value $585$ obtained from uniform weights, and an elementary edge-rooted bound $1+2\sum_{k=1}^{t}(\Delta-1)^k$.
+\emph{Scope.} This note covers only these small-$\Delta$ statements.
+It does not formalise, and does not establish, the asymptotic bounds
+$\omega(L(G)^t)\le(\tfrac32-c_t)\Delta^t$ that the accompanying research dossier claims for $t\ge3$:
+those claims have been checked only by AI verifiers, have no Lean statement, and have not been peer reviewed.
+\end{abstract}
+
+\paragraph{Status and AI-assistance disclosure.}
+The mathematics, the Lean development and this write-up were produced in an AI-assisted workflow.
+The Lean proofs of the theorems marked \emph{Lean} below were built from a clean state and checked by the
+Lean kernel on 9 December 2026 (Section~\ref{sec:lean}); they use only the standard axioms
+\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+The prose has not been peer reviewed. Statements marked \emph{not established here} are reported for context only.
+
+%======================================================================
+\section{Introduction and results}\label{sec:intro}
+
+All graphs are finite and simple. For a graph $G$ we write $d_G(x,y)$ for the distance in $G$,
+$N(x)$ for the neighbourhood of $x$ and $\deg(x)=|N(x)|$.
+For distinct edges $e,f$ of $G$ the distance between $e$ and $f$ in the line graph $L(G)$ is
+$d_{L(G)}(e,f)=1+\min_{x\in e,\,y\in f}d_G(x,y)$.
+
+\begin{definition}\label{def:clique}
+Let $t\ge1$. A set $F\subseteq E(G)$ is a \emph{clique in $L(G)^t$} if for all distinct $e,f\in F$ there are
+$x\in e$, $y\in f$ and a walk in $G$ from $x$ to $y$ of length at most $t-1$; equivalently $d_{L(G)}(e,f)\le t$.
+We write $H=(V(G),F)$ for the spanning subgraph with edge set $F$, $\NH(x)=\{y: xy\in F\}$ and $\deg_H(x)=|\NH(x)|$.
+\end{definition}
+
+Distances are measured in $G$, not in $H$; these are the \emph{$t$-strong cliques} of D\k{e}bski and
+\'Sleszy\'nska-Nowak~\cite{DSN}. Erd\H{o}s and Ne\v{s}et\v{r}il asked for the minimal $h_t(\Delta)$ such that
+every graph with $h_t(\Delta)$ edges and maximum degree at most $\Delta$ contains two edges at distance at least $t$
+(Erd\H{o}s Problem \#934~\cite{EP934}); $h_t(\Delta)-1$ is the largest number of edges of a graph of maximum degree at most
+$\Delta$ whose line graph has diameter at most $t$, so $h_t(\Delta)-1\le\max\{\omega(L(G)^t):\Delta(G)\le\Delta\}$~\cite{CCJK}.
+Cambie, Cames van Batenburg, de Joannis de Verclos and Kang proved $\omega(L(G)^t)\le\frac32\Delta^t$ for every $t$~\cite[Thm.~8]{CCJK}
+and conjectured $h_t(\Delta)\le(1+o(1))\Delta^t$ for $t\ge3$. Kumar, Mohar and Pragada~\cite{KMP} disproved this at $t=3$;
+for $t\ge4$ it is open. Cames van Batenburg and Korsky~\cite{CvBK} give constructions showing $h_t(\Delta)\ge(1-o(1))\Delta^t$
+for every fixed $t\ge2$.
+
+This note concerns $t=4$, the smallest $t$ for which the upper conjecture of~\cite{CCJK} is still open~\cite{KMP},
+and maximum degree at most $5$, where single-root counting already shows $\omega(L(G)^4)<\Delta^4$.
+Statements for fixed small $\Delta$ do not bear on the asymptotic conjecture.
+
+\begin{theorem}[Lean: \lean{SimpleGraph.e934\_t4\_le\_572}]\label{thm:main}
+Let $\Delta\le5$ be a nonnegative integer and let $G$ be a finite simple graph in which every vertex has degree at most $\Delta$.
+If $F$ is a clique in $L(G)^4$, then
+\[
+|F|\le 572,\qquad |F|\le\Delta^4,\qquad\text{and}\qquad |F|<\Delta^4\ \text{ if }\ \Delta\ge2 .
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:ratio}
+If $2\le\Delta(G)\le5$, then $\omega(L(G)^4)<\Delta(G)^4$.
+\end{corollary}
+
+Theorem~\ref{thm:main} is the case $t=4$, $\Delta\le5$ of the following single-root bound, applied with explicit
+certificates (Table~\ref{tab:certs}). In it, $\Delta-1$ is read as $0$ when $\Delta=0$ (truncated subtraction, as in Lean).
+
+\begin{theorem}[Lean: \lean{SimpleGraph.e934\_root\_bound}]\label{thm:root}
+Let $n\ge0$ and $t=n+2$. Let $G$ be a finite simple graph with all degrees at most $\Delta$, let $F$ be a clique in $L(G)^t$,
+let $j\ge0$ satisfy $\deg_H(x)\le j$ for every vertex $x$, and let $v$ be a vertex with $\deg_H(v)=j$.
+Let $y_0,y_1,\dots$ be nonnegative rationals and let $\alpha,\gamma$ be rationals with $\alpha\ge0$ and $0\le\gamma\le1$ such that
+\begin{align*}
+&\text{(P)}\quad y_a+y_b\ge1 &&\text{for all integers } 0\le a,b\le j \text{ with } a+b\ge j,\\
+&\text{(C)}\quad y_k\,(j-m)\le \alpha k+\gamma\max\{0,\,k-m\} &&\text{for all integers } 0\le k,m\le j .
+\end{align*}
+Then
+\[
+|F|\;\le\; j+\Delta\sum_{r=1}^{t-1}(\Delta-1)^r+\alpha\, j\,(\Delta-1)^{t-1}.
+\]
+\end{theorem}
+
+\begin{corollary}[Lean: \lean{SimpleGraph.e934\_t4\_le\_585}]\label{cor:585}
+Under the hypotheses of Theorem~\ref{thm:main}, $|F|\le585$.
+\end{corollary}
+
+Corollary~\ref{cor:585} uses the uniform weights $\alpha=\frac12$, $\gamma=1$,
+$y_k=\frac{k}{2(j-k)}$ for $k\le j/2$ and $y_k=1-\frac{j-k}{2k}$ for $j/2<k\le j$.
+At $j=\Delta$ the resulting bound $\Delta+\Delta\sum_{r=1}^{t-1}(\Delta-1)^r+\frac12\Delta(\Delta-1)^{t-1}
+=\sum_{m=1}^{t-1}\Delta(\Delta-1)^{m-1}+\frac32\Delta(\Delta-1)^{t-1}$ is the value that, according to the dossier's
+literature note, Cambie et al.\ state after their Proposition~13 as the exact maximum of their local count~\cite{CCJK};
+it equals $585<625=5^4$ at $(t,\Delta)=(4,5)$. So $585$ and the consequence ``$\omega(L(G)^4)<\Delta^4$ for $\Delta\le5$''
+follow from~\cite{CCJK}; the refinement to $572$ by non-uniform certificates and the machine-checked proof are what this note adds.
+(The dossier reports a limited literature search; we have not re-checked novelty.)
+
+Finally, the formal development contains an elementary edge-rooted bound, which already settles $\Delta\le4$ at $t=4$.
+
+\begin{proposition}[Lean: \lean{SimpleGraph.e934\_card\_le\_of\_near}]\label{prop:near}
+Let $G$ have all degrees at most $\Delta$, let $t\ge1$, let $ab\in E(G)$, and let $F\subseteq E(G)$ be such that every
+$f\in F\setminus\{ab\}$ satisfies $d_{L(G)}(ab,f)\le t$. Then $|F|\le 1+2\sum_{k=1}^{t}(\Delta-1)^k$.
+\end{proposition}
+
+\begin{corollary}[Lean: \lean{SimpleGraph.e934\_t4\_small\_delta}]\label{cor:delta4}
+If every degree of $G$ is at most $\Delta\le4$, $ab\in E(G)$, and every $f\in F\setminus\{ab\}$ satisfies
+$d_{L(G)}(ab,f)\le4$, then $|F|\le\Delta^4$, with strict inequality when $\Delta\ge2$.
+\end{corollary}
+
+At $t=4$ the bound of Proposition~\ref{prop:near} is $1,9,61,241,681$ for $\Delta=1,\dots,5$, against $\Delta^4=1,16,81,256,625$;
+it fails to give the ratio below $1$ only at $\Delta=5$, which Theorem~\ref{thm:main} handles.
+
+\begin{remark}[non-vacuity]
+The hypotheses are satisfied by nontrivial cliques, so the statements are not vacuous: the Petersen graph has maximum
+degree $3$ and diameter $2$, so its $15$ edges form a clique in $L(G)^3$ and hence in $L(G)^4$. For $\Delta=3$ the statement of
+Theorem~\ref{thm:main} gives $|F|<81$, and its proof gives $|F|\le54$ (Table~\ref{tab:bounds}).
+\end{remark}
+
+%======================================================================
+\section{Proof of the single-root bound}\label{sec:root}
+
+Fix $n$, $t=n+2$, $G$, $\Delta$, $F$, $H$, $j$ and $v$ as in Theorem~\ref{thm:root}.
+The steps below correspond one-to-one to lemmas of the Lean file (named in brackets).
+
+\paragraph{Balls and layers.}
+For $S\subseteq V(G)$ let $\Ball_0(S)=S$ and $\Ball_{k+1}(S)=\Ball_k(S)\cup N(\Ball_k(S))$, the set of vertices joined to $S$
+by a walk of length at most $k$ [\lean{e934Ball}]. Let $\Lay_0(S)=\Ball_0(S)$ and $\Lay_{k+1}(S)=\Ball_{k+1}(S)\setminus\Ball_k(S)$
+[\lean{e934Layer}]. Write $\Ball_r=\Ball_r(\{v\})$ and $\Lay_r=\Lay_r(\{v\})$.
+A vertex $x\in\Lay_{r+1}$ has a neighbour in $\Ball_r$, so at most $\Delta-1$ of its neighbours lie outside $\Ball_r$
+[\lean{e934\_parent}, \lean{e934\_out\_le}].
+
+\paragraph{Walk counts.}
+Let $P_r(x)$ be the number of walks $v=x_0,x_1,\dots,x_r=x$ with $x_i\in\Lay_i$ [\lean{e934P}].
+Then $P_r(x)\ge1$ for $x\in\Lay_r$ and $\sum_xP_{r+1}(x)\le\Delta(\Delta-1)^r$ [\lean{e934P\_pos}, \lean{e934P\_sum\_le}].
+For $u\in N(v)$ let $W_u(r,x)$ be the number of walks $u=x_1,x_2,\dots,x_{r+1}=x$ with $x_i\in\Lay_i$ (``rising walks'')
+[\lean{e934W}]. Then $\sum_xW_u(r,x)\le(\Delta-1)^r$, and $\sum_{u\in U}W_u(r,x)\le P_{r+1}(x)$ for every $U\subseteq N(v)$
+[\lean{e934W\_sum\_le}, \lean{e934W\_le\_P}]. A walk of length at most $n+1$ from $u\in N(v)$ to a vertex
+$x\notin\Ball_{n+1}$ has length exactly $n+1$ and rises one layer per step, so $W_u(n+1,x)\ge1$ [\lean{e934W\_of\_short\_walk}].
+
+Put $Q(z)=\sum_{u\in\NH(v)}W_u(n,z)$ and $Q'(x)=\sum_{u\in\NH(v)}W_u(n+1,x)$ [\lean{e934Qm}]; then
+$\sum_xQ'(x)\le j(\Delta-1)^{n+1}$ [\lean{e934\_Qsum}]. For $x\in\Lay_{n+2}$ and $z\in N(x)$ define the collision charge
+\[
+h(x,z)=\max\{Q(z)-1,0\}+[\,Q(z)\ge1\ \text{and}\ zx\notin F\,],\qquad T(x)=\sum_{z\in N(x)}h(x,z),
+\]
+and $T(x)=0$ for $x\notin\Lay_{n+2}$ [\lean{e934hh}, \lean{e934T}].
+Finally let $s(x)=|\{u\in\NH(v):W_u(n+1,x)\ge1\}|$ [\lean{e934sv}].
+
+\paragraph{Step 1: partition.}
+Split $F=F_v\cup F_{\rm near}\cup F_{\rm far}$, where $F_v$ is the set of edges at $v$, $F_{\rm near}$ the edges not at $v$ with an
+endpoint in $\Ball_{n+1}$, and $F_{\rm far}$ the edges with both endpoints outside $\Ball_{n+1}$. Then $|F_v|\le j$.
+
+\paragraph{Step 2: near edges.}
+Each $f\in F_{\rm near}$ has a lowest endpoint $x\in\Lay_{r+1}$ for some $0\le r\le n$, and its other endpoint lies outside
+$\Ball_r$. With $c_r(x)=|\{y\in\NH(x):y\notin\Ball_r\}|$ this gives
+$|F_{\rm near}|\le\sum_{r=0}^{n}\sum_{x\in\Lay_{r+1}}c_r(x)$. For $r<n$,
+\[
+\sum_{x\in\Lay_{r+1}}c_r(x)\le(\Delta-1)|\Lay_{r+1}|\le(\Delta-1)\sum_xP_{r+1}(x)\le\Delta(\Delta-1)^{r+1}
+\qquad[\lean{e934\_low\_level}].
+\]
+For the top level $r=n$ the near edges and the collision charges share one budget:
+\begin{equation}\label{eq:top}
+\sum_{z\in\Lay_{n+1}}c_n(z)+\sum_xT(x)\le\Delta(\Delta-1)^{n+1}\qquad[\lean{e934\_top\_level}].
+\end{equation}
+Indeed, exchanging the order of summation, $\sum_xT(x)=\sum_z\sum_{x\in N(z)\cap\Lay_{n+2}}h(x,z)$, and only $z\in\Lay_{n+1}$
+with $Q(z)\ge1$ contribute. For such $z$, the $H$-edges from $z$ leaving $\Ball_n$ and the non-$H$ edges from $z$ to
+$\Lay_{n+2}$ go to disjoint sets of neighbours of $z$ outside $\Ball_n$, so together they number at most $\Delta-1$; the rest of
+the charge is at most $|N(z)\cap\Lay_{n+2}|\max\{Q(z)-1,0\}\le(\Delta-1)\max\{Q(z)-1,0\}$. Since $1+\max\{Q(z)-1,0\}\le P_{n+1}(z)$,
+the contribution of $z$ is at most $(\Delta-1)P_{n+1}(z)$, and summing over $z$ gives~\eqref{eq:top}.
+
+\paragraph{Step 3: far edges.}
+(F2) If $ab\in F_{\rm far}$, then $s(a)+s(b)\ge j$ [\lean{e934\_F2}]: for $u\in\NH(v)$ the clique condition for $vu$ and $ab$
+gives a walk of length at most $n+1$ from an endpoint of $vu$ to an endpoint of $ab$; it cannot start at $v$, since $a,b\notin\Ball_{n+1}$,
+so it starts at $u$ and is rising. By (P), $y_{s(a)}+y_{s(b)}\ge1$ for every far edge, hence
+$|F_{\rm far}|\le\sum_xy_{s(x)}q(x)$ with $q(x)=|\{y\in\NH(x):y\notin\Ball_{n+1}\}|$.
+For each vertex $x$ [\lean{e934\_vertex\_step}], let $m(x)=|\{z\in\NH(x):Q(z)\ge1\}|$. The neighbours counted by $q(x)$ lie
+outside $\Ball_{n+1}$ and those counted by $m(x)$ lie in $\Lay_{n+1}$, so $q(x)+m(x)\le j$; moreover
+$s(x)\le Q'(x)\le m(x)+T(x)$. Therefore, by (C),
+\[
+y_{s(x)}q(x)\le y_{s(x)}\bigl(j-m(x)\bigr)\le\alpha s(x)+\gamma\max\{0,s(x)-m(x)\}\le\alpha Q'(x)+\gamma T(x).
+\]
+Summing over $x$ and using $\gamma\le1$ and $\sum_xQ'(x)\le j(\Delta-1)^{n+1}$ [\lean{e934\_far\_bound}]:
+\[
+|F_{\rm far}|\le\alpha j(\Delta-1)^{n+1}+\sum_xT(x).
+\]
+
+\paragraph{Step 4: total.}
+Adding Steps 1--3 and absorbing $\sum_xT(x)$ with~\eqref{eq:top},
+\[
+|F|\le j+\sum_{r=0}^{n-1}\Delta(\Delta-1)^{r+1}+\Delta(\Delta-1)^{n+1}+\alpha j(\Delta-1)^{n+1}
+= j+\Delta\sum_{r=1}^{t-1}(\Delta-1)^r+\alpha j(\Delta-1)^{t-1}.
+\]
+This proves Theorem~\ref{thm:root} [\lean{e934\_root\_bound}]. \qed
+
+%======================================================================
+\section{Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:585}}\label{sec:t4}
+
+If $F=\emptyset$ there is nothing to prove. Otherwise choose $v$ with $\deg_H(v)=j:=\max_x\deg_H(x)$; then $1\le j\le\Delta\le5$
+[\lean{e934\_t4\_setup}]. The clique condition for $L(G)^4$ is the hypothesis of Theorem~\ref{thm:root} with $n=2$.
+For each $j\in\{1,\dots,5\}$ we apply Theorem~\ref{thm:root} with the certificate of Table~\ref{tab:certs}
+(the weights $y_k$ for $k>j$ are irrelevant and set to $1$). Conditions (P) and (C) are finitely many rational inequalities;
+the Lean proof checks every instance by exhaustive case analysis (\lean{interval\_cases}, \lean{norm\_num}).
+We also rechecked all ten certificates of Tables~\ref{tab:certs} and~\ref{tab:certs61} independently in exact rational arithmetic
+(Python \lean{fractions}).
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{c l c c}
+\toprule
+$j$ & $(y_1,\dots,y_j)$, with $y_0=0$ & $\alpha$ & $\gamma$\\
+\midrule
+1 & $(1)$ & $0$ & $1$\\
+2 & $(\tfrac12,\,1)$ & $\tfrac12$ & $\tfrac12$\\
+3 & $(\tfrac15,\,\tfrac45,\,1)$ & $\tfrac25$ & $\tfrac45$\\
+4 & $(\tfrac16,\,\tfrac12,\,\tfrac56,\,1)$ & $\tfrac12$ & $\tfrac{11}{18}$\\
+5 & $(\tfrac{3}{26},\,\tfrac{4}{13},\,\tfrac{9}{13},\,\tfrac{23}{26},\,1)$ & $\tfrac{6}{13}$ & $\tfrac{9}{13}$\\
+\bottomrule
+\end{tabular}
+\caption{Certificates for Theorem~\ref{thm:main} (Lean definitions \lean{e934yA1}--\lean{e934yA5}).}\label{tab:certs}
+\end{table}
+
+With $t=4$ the bound of Theorem~\ref{thm:root} is $B(\Delta,j)=j+\Delta\bigl((\Delta-1)+(\Delta-1)^2+(\Delta-1)^3\bigr)+\alpha_jj(\Delta-1)^3$.
+Table~\ref{tab:bounds} lists $B(\Delta,j)$ and the integer cap $\lfloor B(\Delta,j)\rfloor$ for $1\le j\le\Delta\le5$ (for $\Delta=0$ the graph
+has no edges). The largest cap is $572=\lfloor 7445/13\rfloor$, at $\Delta=j=5$; every cap is at most $\Delta^4$, and strictly below
+$\Delta^4$ for $\Delta\ge2$. This proves Theorem~\ref{thm:main}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c c c c c c c}
+\toprule
+$\Delta$ & $j=1$ & $j=2$ & $j=3$ & $j=4$ & $j=5$ & $\Delta^4$\\
+\midrule
+1 & 1 & & & & & 1\\
+2 & 7 & 9 & & & & 16\\
+3 & 43 & 52 & 54.6\ (54) & & & 81\\
+4 & 157 & 185 & 191.4\ (191) & 214 & & 256\\
+5 & 421 & 486 & 499.8\ (499) & 552 & 572.69\ (572) & 625\\
+\bottomrule
+\end{tabular}
+\caption{The bound $B(\Delta,j)$ of Theorem~\ref{thm:root} at $t=4$ with the certificates of Table~\ref{tab:certs};
+integer caps in parentheses where $B$ is not an integer.}\label{tab:bounds}
+\end{table}
+
+For Corollary~\ref{cor:585} the Lean proof uses the uniform weights described after Corollary~\ref{cor:585}
+(Table~\ref{tab:certs61}); at $\Delta=5$ they give $453,486,519,552,585$ for $j=1,\dots,5$, so $|F|\le585$.
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{c l c c}
+\toprule
+$j$ & $(y_1,\dots,y_j)$, with $y_0=0$ & $\alpha$ & $\gamma$\\
+\midrule
+1 & $(1)$ & $\tfrac12$ & $1$\\
+2 & $(\tfrac12,\,1)$ & $\tfrac12$ & $1$\\
+3 & $(\tfrac14,\,\tfrac34,\,1)$ & $\tfrac12$ & $1$\\
+4 & $(\tfrac16,\,\tfrac12,\,\tfrac56,\,1)$ & $\tfrac12$ & $1$\\
+5 & $(\tfrac18,\,\tfrac13,\,\tfrac23,\,\tfrac78,\,1)$ & $\tfrac12$ & $1$\\
+\bottomrule
+\end{tabular}
+\caption{Uniform weights for Corollary~\ref{cor:585} (Lean definitions \lean{e934yB1}--\lean{e934yB5}).}\label{tab:certs61}
+\end{table}
+
+%======================================================================
+\section{Proof of Proposition~\ref{prop:near}}\label{sec:near}
+
+Let $S=\{a,b\}$, $\Ball_k=\Ball_k(S)$ and $\Lay_k=\Lay_k(S)$. Every $w\in\Lay_k$ has a neighbour in $\Ball_{k-1}$
+(its partner in $S$ when $k=0$, reading $\Ball_{-1}$ as $\Ball_0$), so it has at most $\Delta-1$ neighbours outside $\Ball_{k-1}$; hence
+$|\Lay_k|\le2(\Delta-1)^k$ [\lean{card\_e934Layer\_le}]. For $f\in F\setminus\{ab\}$ let $k$ be minimal such that $f$ has an endpoint
+$w\in\Ball_k$. Then $k\le t-1$, $w\in\Lay_k$, and the other endpoint $u$ lies outside $\Ball_{k-1}$ (for $k=0$ this uses $f\ne ab$).
+So $f$ belongs to $\mathrm{Out}_k=\{wu: w\in\Lay_k,\ u\in N(w)\setminus\Ball_{k-1}\}$, and
+$|\mathrm{Out}_k|\le(\Delta-1)|\Lay_k|\le2(\Delta-1)^{k+1}$. Summing over $0\le k\le t-1$ and adding $1$ for $ab$ proves the
+proposition [\lean{e934\_card\_le\_of\_near}]. Corollary~\ref{cor:delta4} follows because
+$1+2\sum_{k=1}^{4}(\Delta-1)^k\le\Delta^4$ for $1\le\Delta\le4$, strictly for $2\le\Delta\le4$ (checked by \lean{decide});
+$\Delta\ge1$ holds because $ab$ is an edge. \qed
+
+%======================================================================
+\section{Formal verification}\label{sec:lean}
+
+\paragraph{Artifacts.}
+The proofs are written in Lean~4~\cite{Lean4} on top of Mathlib~\cite{Mathlib}.
+\begin{itemize}
+\item Repository \lean{math-proofs}, pull request \#310, commit\\ \path{393ed31e5abfe013af80041b925cd1e353e166f9}.
+\item File \path{lean/Mathproofs/Combinatorics/Erdos934SmallDelta.lean} (1300 lines; imports only \lean{Mathlib}).
+\item SHA-256 of that file:\\ \path{6a4f3f66eb926795cb53795342a5ffaa74a398e68ba032debc41cc05f84e6af6}.
+\item Toolchain \lean{leanprover/lean4:v4.35.0} (Lean commit \lean{eb6cafb7}), Lake 5.0.0, Mathlib commit \lean{56a005855ea1},
+      as pinned in \lean{lake-manifest.json}.
+\end{itemize}
+
+\paragraph{Commands and exit codes} (run in \lean{lean/} on 9 December 2026, x86\_64 Linux).
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.47\textwidth} c >{\raggedright\arraybackslash}p{0.38\textwidth}}
+\toprule
+Command & Exit & Result\\
+\midrule
+\lean{lake exe cache get} & 0 & Mathlib oleans from the local cache: no download, 9031 files already present; Mathlib not rebuilt\\
+\lean{rm -f} the module's \lean{.olean}/\lean{.ilean}/IR files & 0 & no prior artifacts existed (clean state)\\
+\lean{lake build Mathproofs.Combinatorics.\allowbreak Erdos934SmallDelta} & 0 & ``Build completed successfully (9047 jobs)''; only the target module compiled (24\,s); 0 errors; 130 linter/deprecation warnings; no \lean{sorry} warning\\
+\lean{lake env lean AxiomCheck310.lean} & 0 & \lean{\#print axioms} for all 65 declarations of the file\\
+\lean{lake env leanchecker Mathproofs.\allowbreak Combinatorics.Erdos934SmallDelta} & 0 & kernel replay of the module's declarations\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Source scan.}
+The file contains no occurrence of \lean{sorry}, \lean{admit}, \lean{native\_decide}, \lean{axiom}, \lean{opaque}, \lean{unsafe},
+\lean{implemented\_by}, \lean{extern} or \lean{set\_option}. The tactic \lean{decide} is used twice, for the two arithmetic facts
+of Corollary~\ref{cor:delta4}; it is checked by the kernel.
+
+\paragraph{Axioms.}
+For each of the main theorems \lean{e934\_t4\_le\_572}, \lean{e934\_t4\_le\_585}, \lean{e934\_root\_bound},
+\lean{e934\_card\_le\_of\_near} and \lean{e934\_t4\_small\_delta} (namespace \lean{SimpleGraph}), Lean reports
+\begin{center}
+\lean{depends on axioms: [propext, Classical.choice, Quot.sound]}
+\end{center}
+and every other declaration of the file depends on a subset of these three standard axioms.
+
+\paragraph{Continuous integration.}
+The module is not imported by the library's default build target, so the repository's CI job (\lean{lake build}) does not
+compile it. The checks above were run directly on the module.
+
+%======================================================================
+\section{Scope: what this note does not establish}\label{sec:scope}
+
+The research dossier accompanying this note, which is the directory
+\begin{center}
+\path{research/dossiers/erdos-934-distance-t-edge-cliques}
+\end{center}
+of the same repository, and its pull request claim much more than Theorem~\ref{thm:main}. Those claims are
+\emph{not established here}: none of them has a Lean statement, they have been checked only by AI reviewers and AI verifiers
+(dossier files \path{verify/VERDICT*.md}), and none has been peer reviewed. For the record, the principal ones are:
+\begin{itemize}
+\item the dossier's headline bound $\omega(L(G)^t)\le\bigl(\tfrac32-10^{-(0.31t+7)}\bigr)\Delta^t$ for $3\le t\le200$
+      (dossier note \lean{LATERAL\_2T.md}); for $t>200$ the dossier itself calls the corresponding $2^{-t}$ rate a sketch;
+\item $\omega(L(G)^3)\le(\tfrac32-10^{-10})\Delta^3$, the rate $c_t=10^{-(0.62t+8)}$ for $4\le t\le200$, and the existence of some
+      explicit $c_t>0$ for every $t\ge4$;
+\item the stability and globalisation lemmas, the Krein/Schur positivity obstruction, the minimal test degree $t+1$,
+      and the two-point counting barrier for the formal intersection array $\{\Delta,\Delta-1,\Delta-1;1,1,\Delta/2\}$;
+\item at $t=4$, $\Delta=6$: the multi-root bound $|F|\le1306$ and the bounds for $6$-regular graphs; the general case
+      $1297\le|F|\le1306$ is reported as open;
+\item $h_3(4)=71$, from the single-root bound at $(t,\Delta)=(3,4)$ (value $70$) together with the odd graph $O_4$~\cite{KMP};
+      the corresponding Lean corollary is not part of the file verified here.
+\end{itemize}
+In particular, the improvement of the constant $\tfrac32$ of~\cite{CCJK} claimed by the dossier is not machine-checked.
+
+%======================================================================
+\appendix
+\section{The main Lean statements}\label{app:lean}
+
+ASCII transliteration of the statements in the verified file
+(\verb|forall|, \verb|exists|, \verb|in|, \verb|<=|, \verb|!=|, \verb|/\|, \verb|->|, \verb|Delta|, \verb|Q|,
+\verb|Nat|, \verb|sum| stand for the Unicode symbols $\forall$, $\exists$, $\in$, $\le$, $\ne$, $\wedge$, $\to$, $\Delta$,
+$\mathbb{Q}$, $\mathbb{N}$, $\sum$ of the source; the literal source is the file named in Section~\ref{sec:lean}).
+All five theorems live in namespace \texttt{SimpleGraph} with the section variables and the definition
+{\small
+\begin{verbatim}
+variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+variable {G}   -- G is implicit in all five theorems
+def e934NH (E : Finset (Sym2 V)) (x : V) : Finset V :=
+  univ.filter (fun y => s(x, y) in E)
+\end{verbatim}
+}
+
+{\small
+\begin{verbatim}
+theorem e934_t4_le_572 {Delta : Nat} (hDelta : forall v, G.degree v <= Delta)
+    (hDelta5 : Delta <= 5) (E : Finset (Sym2 V)) (hE : forall f in E, f in G.edgeSet)
+    (hcl : forall f in E, forall f' in E, f != f' ->
+      exists x in f, exists y in f', exists p : G.Walk x y, p.length + 1 <= 4) :
+    E.card <= 572 /\ E.card <= Delta ^ 4 /\ (2 <= Delta -> E.card < Delta ^ 4)
+
+theorem e934_t4_le_585 {Delta : Nat} (hDelta : forall v, G.degree v <= Delta)
+    (hDelta5 : Delta <= 5) (E : Finset (Sym2 V)) (hE : forall f in E, f in G.edgeSet)
+    (hcl : forall f in E, forall f' in E, f != f' ->
+      exists x in f, exists y in f', exists p : G.Walk x y, p.length + 1 <= 4) :
+    E.card <= 585
+
+theorem e934_root_bound {Delta n j : Nat} (hDelta : forall v, G.degree v <= Delta)
+    (E : Finset (Sym2 V)) (hE : forall f in E, f in G.edgeSet)
+    (hcl : forall f in E, forall f' in E, f != f' ->
+      exists x in f, exists y in f', exists p : G.Walk x y, p.length <= n + 1)
+    (v : V) (hj : forall x, (e934NH E x).card <= j) (hv : (e934NH E v).card = j)
+    (y : Nat -> Q) (alpha gamma : Q) (hy0 : forall k, 0 <= y k)
+    (hpair : forall a b, a <= j -> b <= j -> j <= a + b -> 1 <= y a + y b)
+    (hcert : forall k m, k <= j -> m <= j ->
+      y k * ((j : Q) - m) <= alpha * k + gamma * max 0 ((k : Q) - m))
+    (halpha : 0 <= alpha) (hgamma0 : 0 <= gamma) (hgamma1 : gamma <= 1) :
+    (E.card : Q) <=
+      ((j + Delta * sum r in range (n + 1), (Delta - 1) ^ (r + 1) : Nat) : Q)
+        + alpha * j * (((Delta - 1) ^ (n + 1) : Nat) : Q)
+
+theorem e934_card_le_of_near {Delta t : Nat} (hDelta : forall v, G.degree v <= Delta)
+    {a b : V} (hab : G.Adj a b) (E : Finset (Sym2 V))
+    (hE : forall f in E, f in G.edgeSet)
+    (hnear : forall f in E, f != s(a, b) ->
+      exists x in ({a, b} : Finset V), exists y in f, exists p : G.Walk x y,
+        p.length + 1 <= t) :
+    E.card <= 1 + 2 * sum k in range t, (Delta - 1) ^ (k + 1)
+
+theorem e934_t4_small_delta {Delta : Nat} (hDelta : forall v, G.degree v <= Delta)
+    (hDelta4 : Delta <= 4) {a b : V} (hab : G.Adj a b) (E : Finset (Sym2 V))
+    (hE : forall f in E, f in G.edgeSet)
+    (hnear : forall f in E, f != s(a, b) ->
+      exists x in ({a, b} : Finset V), exists y in f, exists p : G.Walk x y,
+        p.length + 1 <= 4) :
+    E.card <= Delta ^ 4 /\ (2 <= Delta -> E.card < Delta ^ 4)
+\end{verbatim}
+}
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{CCJK} S.~Cambie, W.~Cames van Batenburg, R.~de Joannis de Verclos, R.~J.~Kang, Maximizing line subgraphs of diameter at most $t$,
+SIAM J.\ Discrete Math.\ 36(2) (2022) 939--950, doi:10.1137/21M1437354; arXiv:2103.11898.
+\bibitem{CvBK} W.~Cames van Batenburg, S.~Korsky, Asymptotically attaining the Moore bound, arXiv:2608.03965 (2026).
+\bibitem{DSN} M.~D\k{e}bski, M.~\'Sleszy\'nska-Nowak, $t$-strong cliques and the degree-diameter problem,
+SIAM J.\ Discrete Math.\ 35(4) (2021) 3017--3029, doi:10.1137/21M1406970.
+\bibitem{EP934} Erd\H{o}s Problems, Problem \#934, \url{https://www.erdosproblems.com/934}.
+\bibitem{KMP} H.~Kumar, B.~Mohar, S.~Pragada, An improved bound for the strong clique index of graphs, arXiv:2607.02698 (2026).
+\bibitem{Lean4} L.~de Moura, S.~Ullrich, The Lean 4 theorem prover and programming language, in: Automated Deduction -- CADE 28,
+LNCS 12699, Springer, 2021, pp.~625--635.
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in: Proc.\ 9th ACM SIGPLAN Int.\ Conf.\ on Certified Programs
+and Proofs (CPP 2020), 2020, pp.~367--381.
+\end{thebibliography}
+
+\end{document}

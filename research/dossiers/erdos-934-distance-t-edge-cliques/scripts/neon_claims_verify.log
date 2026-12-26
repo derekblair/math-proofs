@@ -1,0 +1,20 @@
+256 Phi(A_-/D)= -49.5616  Phi(P_<0)= -1701.61  (−144√Δ+128 = -2176.0 )
+4096 Phi(A_-/D)= -72.1546  Phi(P_<0)= -8641.96  (−144√Δ+128 = -9088.0 )
+65536 Phi(A_-/D)= -78.0325  Phi(P_<0)= -36300.26  (−144√Δ+128 = -36736.0 )
+a=   -1 (1+u)(u-a)^2: formula  2000.000  closed form  2000.000  exact Δ=65536  1999.860
+a=   -1 (1-u)(u-a)^2: formula  1200.000  closed form  1200.000  exact Δ=65536  1199.845
+a= -0.5 (1+u)(u-a)^2: formula   720.000  closed form   720.000  exact Δ=65536   719.972
+a= -0.5 (1-u)(u-a)^2: formula   432.000  closed form   432.000  exact Δ=65536   431.952
+a=    0 (1+u)(u-a)^2: formula    80.000  closed form    80.000  exact Δ=65536    80.014
+a=    0 (1-u)(u-a)^2: formula    48.000  closed form    48.000  exact Δ=65536    48.003
+a=  0.1 (1+u)(u-a)^2: formula    28.800  closed form    28.800  exact Δ=65536    28.814
+a=  0.1 (1-u)(u-a)^2: formula    17.280  closed form    17.280  exact Δ=65536    17.287
+a= 0.25 (1+u)(u-a)^2: formula     0.000  closed form     0.000  exact Δ=65536     0.009
+a= 0.25 (1-u)(u-a)^2: formula     0.000  closed form     0.000  exact Δ=65536     0.009
+a=  0.4 (1+u)(u-a)^2: formula    28.800  closed form    28.800  exact Δ=65536    28.797
+a=  0.4 (1-u)(u-a)^2: formula    17.280  closed form    17.280  exact Δ=65536    17.285
+a=  0.7 (1+u)(u-a)^2: formula   259.200  closed form   259.200  exact Δ=65536   259.155
+a=  0.7 (1-u)(u-a)^2: formula   155.520  closed form   155.520  exact Δ=65536   155.504
+a=    1 (1+u)(u-a)^2: formula   720.000  closed form   720.000  exact Δ=65536   719.887
+a=    1 (1-u)(u-a)^2: formula   432.000  closed form   432.000  exact Δ=65536   431.943
+Phi(1-u)= 768.0  Phi(1+u)= 1280.0  Phi(1-u^2)= 960.0
