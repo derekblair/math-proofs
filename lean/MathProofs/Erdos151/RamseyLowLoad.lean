@@ -56,7 +56,8 @@ theorem three_total (h : Thin A univ 8) (n : D.card = 4)
 
 /-- A four-mark label leaves only two marks. Each has at least two
 private vertices, leaving room for at most three copies of the pair. -/
-theorem four_load (h : Rows A L) (p : (once L).card = 22) (four : (L a).card = 4)
+theorem four_load_of_groups (h : Rows A L) (groups : ∀ i, 2 ≤ (group L i).card)
+    (four : (L a).card = 4)
     (many : ∀ y ∈ D, 2 ≤ (L y).card) :
     load A (fun y => extra (L y).card) D a ≤ 3 := by
   let K : Label := univ \ L a
@@ -71,9 +72,7 @@ theorem four_load (h : Rows A L) (p : (once L).card = 22) (four : (L a).card = 4
       mem_sdiff.mpr ⟨mem_univ _,fun l => disjoint_left.mp (h.apart _ _ e) l k⟩
     have := many x u
     exact eq_of_subset_of_card_le sub (by omega)
-  have slots := sum_le_sum (s := univ.erase i) fun x _ => h.private_cap x
-  rw [sum_const,smul_eq_mul,card_erase_of_mem (mem_univ _),card_univ,Fintype.card_fin] at slots
-  rw [private_total,← add_sum_erase _ _ (mem_univ i)] at p
+  have := groups i
   have both (x) (m : x ∈ S ∪ group L i) : i ∈ L x ∧ L x ⊆ K := by
     rcases mem_union.mp m with u|u
     · rw [same x u]
@@ -99,6 +98,16 @@ theorem four_load (h : Rows A L) (p : (once L).card = 22) (four : (L a).card = 4
     rw [same x m,size,extra]
   change (∑ x ∈ S, extra (L x).card) ≤ 3
   rw [sum_congr rfl one,sum_const,smul_eq_mul,mul_one]
+  omega
+
+theorem four_load (h : Rows A L) (p : (once L).card = 22) (four : (L a).card = 4)
+    (many : ∀ y ∈ D, 2 ≤ (L y).card) :
+    load A (fun y => extra (L y).card) D a ≤ 3 := by
+  refine four_load_of_groups h ?_ four many
+  intro i
+  have slots := sum_le_sum (s := univ.erase i) fun x _ => h.private_cap x
+  rw [sum_const,smul_eq_mul,card_erase_of_mem (mem_univ _),card_univ,Fintype.card_fin] at slots
+  rw [private_total,← add_sum_erase _ _ (mem_univ i)] at p
   omega
 
 theorem extra_support (L : Point → Label) :

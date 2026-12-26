@@ -84,7 +84,7 @@ theorem unique_full_triple (h : Rows A L) (t : (blank L).card = 5) (p : (once L)
       apply card_eq_zero.mpr
       apply eq_empty_iff_forall_notMem.mpr
       intro a u
-      exact disjoint_left.mp (h.apart _ _ e) (lab.symm ▸ mem_inside.mp m u) u
+      exact disjoint_left.mp (h.apart _ _ e) (lab.symm.subset (mem_inside.mp m u)) u
     have b : z ∈ blank L := mem_filter.mpr ⟨mem_univ _,zero⟩
     have pos := card_pos.mpr (show (neighborsIn A (blank L) x).Nonempty from
       ⟨z,mem_neighbors.mpr ⟨b,e⟩⟩)
