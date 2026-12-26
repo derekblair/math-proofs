@@ -18,8 +18,7 @@ theorem fullOrder_card {I : Input} (c : List (Vertex I))
       invFun := fun _ => ⟨c, nd, allLabels, ok, keep c⟩
       left_inv := fun x => Subtype.ext (x.property.2.2.2.symm.trans (keep x.val))
       right_inv := fun _ => rfl }
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card]
-  simp
+  simpa [Nat.card_eq_fintype_card] using Nat.card_congr e
 
 theorem fullOrder_term {I : Input} (c : List (Vertex I)) (nd : c.Nodup)
     (len : c.length = I.n) (ok : c.Pairwise (fun a b => ¬ b < a)) :
@@ -29,8 +28,9 @@ theorem fullOrder_term {I : Input} (c : List (Vertex I)) (nd : c.Nodup)
   have allLabels (x : Vertex I) : x ∈ c := by
     rw [← List.mem_toFinset, full]
     exact Finset.mem_univ x
-  have hit : ∀ ⦃a b : Vertex I⦄, a ⋖ b → a ∈ c ∨ b ∈ c :=
-    fun a _ _ => Or.inl (allLabels a)
+  have hit : ∀ ⦃a b : Vertex I⦄, a ⋖ b → a ∈ c ∨ b ∈ c := by
+    intro a _ _
+    exact Or.inl (allLabels a)
   have eq := Ctrl.fixedNat_eq c
   rw [Exec.fixed_eq, fixed_solve c nd hit ok, fullOrder_card c nd allLabels ok] at eq
   exact Nat.cast_injective (R := ℚ) eq
@@ -53,15 +53,14 @@ theorem fullCore_coefficient (I : Input) (j : ℕ) (hv : Loop.valid I j = true)
 independent, computable specification for the output of the sweep. -/
 theorem fullCore_count (I : Input) (h : (Exec.core I).length = I.n) :
     count I = (Exec.candidates I).card := by
-  have eq := Ctrl.terms_eq I
-  simp only [Loop.rounds, Loop.valid, beq_iff_eq, Loop.tuple] at eq
-  rw [sum_orders (Exec.core I) (core_nodup I) Ctrl.fixedNat] at eq
+  apply Nat.cast_injective (R := ℚ)
+  rw [← Exec.total_eq, Exec.total]
   calc
-    count I = ∑ c ∈ Exec.candidates I, Ctrl.fixedNat c := eq.symm
-    _ = ∑ _c ∈ Exec.candidates I, (1 : ℕ) := by
+    _ = ∑ _c ∈ Exec.candidates I, (1 : ℚ) := by
       refine Finset.sum_congr rfl fun c hc => ?_
       rw [Exec.candidates, Finset.mem_filter, List.mem_toFinset, List.mem_permutations] at hc
-      exact fullOrder_term c (hc.1.nodup_iff.mpr (core_nodup I)) (hc.1.length_eq.trans h) hc.2
+      have term := fullOrder_term c (hc.1.nodup_iff.mpr (core_nodup I)) (hc.1.length_eq.trans h) hc.2
+      rw [← Ctrl.fixedNat_eq, term, Nat.cast_one]
     _ = _ := by simp
 
 end HasseCounting.Stack.SampleSweep

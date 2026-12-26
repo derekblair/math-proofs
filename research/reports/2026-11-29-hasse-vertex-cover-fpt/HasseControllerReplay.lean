@@ -40,7 +40,7 @@ theorem adaptiveReplay_empty (I : Input) (hk : hasCoverAtMost I 0) :
   exact adaptiveReplay I (emptyBudget_eq I hk).le
 
 /-- Full cores have a computable cutoff and answer obtained without
-evaluating any sample or even constructing the interpolation width. -/
+evaluating a sample or constructing the cubic pair width. -/
 theorem adaptiveReplay_full (I : Input) (h : (Exec.core I).length = I.n) :
     Replay.accepts (Replay.run adaptiveCode (fullBudget I.n) (some .header)
       (Replay.initial Private (encodeInput I))) (encodeCount (Exec.candidates I).card) = true := by

@@ -4,7 +4,6 @@ import HasseSweepMount
 comparison restores both counts and the branch consumes its flag.
 Neither continuation sees any change to the store. -/
 namespace HasseCounting.Stack.SampleSweep
-open HasseVertexCoverFPT
 set_option maxRecDepth 6000
 set_option maxHeartbeats 1000000
 
@@ -20,7 +19,7 @@ theorem ifFull_runs {s t : Store Bus} {h n c : ℕ} {yes no : Flow Bus}
     RunsLE (ifFull yes no) s t (3 * min h n + 3 + (c+1)) := by
   have cmp := cmpFlow_runs (X := loop .size) (Y := loop .width)
     (X' := slot .a) (Y' := slot .b) (R := slot .z) (by constructor <;> decide)
-    (· == .eq) size width a b
+    (· == .eq) (s := s) (x := h) (y := n) size width a b
   rw [Odometer.compare_eq_eq] at cmp
   have pop (v : Bool) : execute (Odometer.popCode (slot .z))
       (Function.update s (slot .z) (v :: s (slot .z))) = (some v,s) := by
