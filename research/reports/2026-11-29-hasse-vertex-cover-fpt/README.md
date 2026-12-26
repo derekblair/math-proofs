@@ -198,7 +198,7 @@ The independent analytic proof/replay is included as a cross-check,
 not a dependency of this elementary recurrence proof.
 
 The result answers the stated parameterized algorithm question at
-the level of a written theorem. The [proposed machine and transition bound](HassePairedRun.lean)
+the level of a written theorem. The [proposed machine](HassePairedController.lean) and [transition bound](HassePairedTime.lean)
 await Lean verification. No new theorem is asserted for bounded Hasse treewidth
 alone. Live Google was not accessible; the primary paper and
 indexed related work were examined, so no literature priority is
@@ -432,16 +432,28 @@ scans $O(aW)$ bits and does $O(W^2)$ arithmetic work. The proposed total
 is at most $2^{12}(a+1)^2(W+1)(W+a+1)$.
 
 [HasseSweepStage](HasseSweepStage.lean) adds the sweep and interpolation
-costs in label count before converting to the encoded length $L=n^2+n+1$.
-The inequality $(n+1)^2\le 2(L+1)$ takes degree eight to four. The
-[controller](HasseController.lean), factorials and [input and output protocol](HasseUniform.lean)
-fit the same bound.
+costs in label count. The earlier candidate `countingTime_four` converts
+this sum to input length before passing it to a generic controller.
 
-In `HasseCounting.Stack.SampleSweep`, the candidate `countingTime_four : BooleanTime 4`
-requires binary alphabets on every stack. The degree-five `countingTime`
-is a corollary, and `countingTime_labels` gives degree eight in $n+1$.
-The machine and the candidates `finiteCountingFPT` and `countingFPT` take
-only the encoded comparison matrix with its header. The [verification record](../../../VERIFY-187.md#tranche-32-transition-bounds)
+### From the header to halt
+
+**Tranche 33 is PARTIAL, UNVERIFIED.** In `HasseCounting.Stack.SampleSweep`,
+[pairedMachine](HassePairedController.lean) fixes the controller, grid
+builder, paired solver and interpolation. The program takes only the
+encoded comparison matrix with its header. It weights each surviving
+core order by the census factorials, sums the contributions, clears the
+work stacks and returns the binary count.
+
+[pairedTrace_bounds](HassePairedTime.lean) gives a direct candidate proof
+in label count for the full run. The cover scan and factorials each cost
+at most $C(k)(n+1)^5$. The number of order trials is at most $(2k)^{2k}$
+with $0^0=1$. The budget outside the order loop, including [header,
+readout and halt](HasseFramedTime.lean), is $9n^2+9n+27$.
+Thus the full budget fits $C(k)(n+1)^8$ after increasing the factor.
+
+At $L=n^2+n+1$ input bits, $(n+1)^8\le 4L^4$ gives `pairedMachine_raw`.
+Using $(n+1)^8\le 2(L+1)^4$ instead gives `pairedCountingTime : BooleanTime 4`
+for the same machine. The [verification record](../../../VERIFY-187.md#tranche-33-full-machine-trace)
 lists the [polynomial checks](check-time-bounds.py), pending [Lean simulations](../../../lean/HasseCoverChecks.lean)
 and [full audit procedure](check-machine.py).
 
