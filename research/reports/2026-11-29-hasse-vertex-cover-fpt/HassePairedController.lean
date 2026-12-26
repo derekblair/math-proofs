@@ -9,15 +9,19 @@ open HasseVertexCoverFPT Reg
 set_option maxRecDepth 6000
 set_option maxHeartbeats 4000000
 
-/-- The executable wiring uses no cost functions or mathematical oracles. -/
-def controllerWith (interpolate : Flow Bus) : Flow Bus :=
-  let pre := Flow.seq (Points.interpWidthFlow loop layout (.work .wd))
-    (Arith.zeroWord (.work .wd) (.work .spare) (.work .acc))
+/-- The order filter runs this once per surviving tuple. -/
+def roundWith (interpolate : Flow Bus) : Flow Bus :=
   let weight := Arith.factorialsFlow unit (loop .census) (slot z) (.work .wd)
     (slot tmp) (slot aux) (slot save) (slot one) (slot point) (.work .out)
     (slot base) (slot total)
   let add := Cons.addToFlow unit (.work .out) (.work .acc) (slot tmp)
-  Ctrl.bodyOf loop (.work .acc) pre (.seq (.seq interpolate weight) add) (dropAll (.work .wd))
+  .seq (.seq interpolate weight) add
+
+/-- The executable wiring uses no cost functions or mathematical oracles. -/
+def controllerWith (interpolate : Flow Bus) : Flow Bus :=
+  let pre := Flow.seq (Points.interpWidthFlow loop layout (.work .wd))
+    (Arith.zeroWord (.work .wd) (.work .spare) (.work .acc))
+  Ctrl.bodyOf loop (.work .acc) pre (roundWith interpolate) (dropAll (.work .wd))
 
 /-- The first label is the fork in the copy of the unary header. -/
 def controllerEntry (interpolate : Flow Bus) : (controllerWith interpolate).Lbl :=

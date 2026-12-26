@@ -34,7 +34,7 @@ FLOWS = {
     "Points": "interpWidthFlow",
     "GridSize": "mulU dbl pow2U typesF slotsF pointsF sizes gridOf",
     "Controller": "bodyOf",
-    "PairedController": "controllerWith pairedBody",
+    "PairedController": "roundWith controllerWith pairedBody",
     "PairedRun": "pairedInterpolation",
     "CoreDispatch": "adaptiveBody adaptiveInterpolation unitCoefficient",
     "CoreProbe": "ifFull",

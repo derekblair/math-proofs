@@ -48,6 +48,12 @@ def Compared (floor extra : ℕ) (p q : Flow K) (s t : Store K) (calls : ℕ) : 
 namespace Compared
 variable {floor extra calls b : ℕ} {p q r : Flow K} {s t u : Store K}
 
+theorem single {a : ℕ} (lo : floor ≤ a) (left : Runs p s t a) (right : Runs q s t (a+extra)) :
+    Compared floor extra p q s t 1 := by
+  unfold Compared
+  rw [one_mul, one_mul]
+  exact ⟨a, lo, left, right⟩
+
 theorem prepend (h : Compared floor extra p q t u calls) (first : RunsLE r s t b) :
     Compared floor extra (.seq r p) (.seq r q) s u calls := by
   obtain ⟨a, lo, left, right⟩ := h
