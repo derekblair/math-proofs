@@ -10,7 +10,7 @@ from tight_catalogue import catalogue, cuts, SLOPES
 # Below order 19, only the two entries at 17 and 18 are needed.
 SIX = (0,) * 17 + (24, 30, 36, 43, 50, 57, 66)
 # In each row, exclude all graphs through e edges, with slope a.
-LINES = ((25, 63, 6), (26, 72, 8), (27, 81, 9), (28, 90, 12), (29, 101, 17))
+LINES = ((25, 64, 4), (26, 72, 8), (27, 82, 10), (28, 92, 13), (29, 101, 17))
 
 
 def avoiding(rows, tests, n):
@@ -87,12 +87,12 @@ def main():
         for d, q, b in cuts(n, e, 7, SIX, slope):
             family = catalogue(q, b, SLOPES[q, b])
             total = e - d - b
-            exact = 0
+            budget_checks = 0
             for g in family:
-                if possible(g, d, total, enlarge=True):
-                    exact += 1
+                if n == 25 or possible(g, d, total, enlarge=True):
+                    budget_checks += 1
                     assert not possible(g, d, total, enlarge=False), (n, e, d, q, b, g)
-            print(n, e, 'cut', d, q, b, 'cores', len(family), 'budget checks', exact, flush=True)
+            print(n, e, 'cut', d, q, b, 'cores', len(family), 'budget checks', budget_checks, flush=True)
         print('cap seven, order', n, 'floor', e+1, flush=True)
 
 

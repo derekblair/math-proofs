@@ -36,7 +36,7 @@ def catalogue(n, e, slope):
 # The slopes affect speed only. Begin at the lower bounds in RamseyEdges,
 # RamseyFortyThreeEdges and RamseyFifty. At order 23 check every
 # extension size, since catalogue() alone checks just one size.
-SLOPES = {(19, 36): 6, (19, 37): 5,
+SLOPES = {(19, 36): 6, (19, 37): 5, (19, 38): 5,
           (20, 43): 8, (20, 44): 6, (20, 45): 6,
           (21, 50): 8, (21, 51): 8, (21, 52): 7, (23, 69): 9}
 
@@ -50,7 +50,7 @@ def main():
             for total in range(4 * d, 69 - d - b + 1):
                 assert not any(extensions(core, 6, d, total, 5))
     print('cap six, order 23 excluded')
-    for n, e, count in ((19, 36, 0), (19, 37, 11),
+    for n, e, count in ((19, 36, 0), (19, 37, 11), (19, 38, 417),
                         (20, 43, 0), (20, 44, 15), (20, 45, 479),
                         (21, 50, 0), (21, 51, 4), (21, 52, 70)):
         slope = SLOPES[n, e]

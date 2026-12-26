@@ -1,4 +1,5 @@
 """Cross-check the active transfer and replay the cap-seven exclusions."""
+from functools import lru_cache
 from itertools import combinations
 from pathlib import Path
 import sys
@@ -47,21 +48,56 @@ def alternative(graph, degree, budget=None):
                     return True
         return False
 
+    # Build the pair test by bucketing consecutive groups of six-sets.
+    # For each byte of the mask, intersect the candidate row sets that
+    # meet every six-set in that byte. Start at the first six-set bit.
+    offset = sum(s.bit_count() < 6 for s in sets)
+    all_rows = (1 << len(rows)) - 1
+    contains = [sum(1 << i for i, row in enumerate(rows) if row >> x & 1)
+                for x in range(len(graph))]
+    hits = []
+    for s in sets[offset:]:
+        hit = 0
+        for x, pool in enumerate(contains):
+            if s >> x & 1:
+                hit |= pool
+        hits.append(hit)
+
+    @lru_cache(None)
+    def allowed(index, byte):
+        candidate = all_rows
+        for j in range(8):
+            if byte >> j & 1:
+                candidate &= hits[8*index+j]
+        return candidate
+
+    @lru_cache(None)
+    def pairs(i):
+        candidates = all_rows
+        bits = six[i] >> offset
+        index = 0
+        while bits and candidates:
+            candidates &= allowed(index, bits & 255)
+            bits >>= 8
+            index += 1
+        return candidates
+
     def visit(options, selected, remaining):
         slots = degree - len(selected)
-        for pos, i in enumerate(options):
+        while options:
+            i = (options & -options).bit_length()-1
             if sizes[i] * slots > remaining:
                 break
-            if conflict(missed[i], selected):
-                continue
-            if slots == 1:
-                return True
-            eligible = [z for z in options[pos:] if not six[i] & six[z]]
-            if eligible and visit(eligible, selected + [missed[i]], remaining - sizes[i]):
-                return True
+            if not conflict(missed[i], selected):
+                if slots == 1:
+                    return True
+                eligible = options & pairs(i)
+                if eligible and visit(eligible, selected + [missed[i]], remaining - sizes[i]):
+                    return True
+            options &= options - 1
         return False
 
-    return visit(list(range(len(rows))), [], budget)
+    return visit(all_rows, [], budget)
 
 
 def arithmetic():
@@ -78,7 +114,7 @@ def arithmetic():
                         assert n*(2*b+2*d*d-slope*d) > 2*size*(n-slope)
     floors = {7: {23: 46, 24: 54, **{n: e+1 for n, e, _ in LINES}}, 8: {}, 9: {}}
     for cap, n, e, a, b in ((8, 32, 101, 7, 157), (8, 33, 113, 9, 163),
-                            (8, 34, 124, 13, 152), (8, 35, 136, 13, 170),
+                            (8, 34, 125, 14, 146), (8, 35, 136, 13, 170),
                             (8, 36, 145, 35, 10), (9, 42, 180, 12, 256),
                             (9, 43, 194, 42, 10)):
         for d in range(n-1-max(floors[cap-1]), cap+1):
@@ -112,7 +148,7 @@ def main():
         for d, q, b in cuts(n, e, 7, SIX, slope):
             for g in catalogue(q, b, SLOPES[q, b]):
                 checked += 1
-                if alternative(g, d):
+                if n == 25 or alternative(g, d):
                     full += 1
                     assert not alternative(g, d, e-d-b)
         print(n, 'checked', checked, 'budget checks', full, flush=True)

@@ -37,33 +37,33 @@ theorem ActiveCuts.unlisted {d k : ℕ}
       exact ⟨a,b,c,d',e,f,t.lower,g,i⟩
     exact pass.symm.trans (h X t out needs L)
 
-theorem critical124 (p : ActiveCuts.Inputs (Fin 34))
-    (test : ∀ X : Fin 34 → Finset (Fin 34), ResidualGraph 124 132 X → Critical X → Contains34 X) :
+theorem critical125 (p : ActiveCuts.Inputs (Fin 34))
+    (test : ∀ X : Fin 34 → Finset (Fin 34), ResidualGraph 125 132 X → Critical X → Contains34 X) :
     CriticalCover132 := fun X r => test X (r.active_floor p)
 
-theorem census124 (p : ActiveCuts.Inputs (Fin 34))
-    (test : ∀ X : Fin 34 → Finset (Fin 34), ResidualGraph 124 130 X → Critical X → Contains34 X) :
+theorem census125 (p : ActiveCuts.Inputs (Fin 34))
+    (test : ∀ X : Fin 34 → Finset (Fin 34), ResidualGraph 125 130 X → Critical X → Contains34 X) :
     Census34 := census_by_witnesses.mpr fun X r => test X (r.active_floor p)
 
 /-- The three switched fields already start above these floors. -/
 theorem remaining_from_active (p32 : ActiveCuts.Inputs (Fin 32))
     (p33 : ActiveCuts.Inputs (Fin 33)) (p34 : ActiveCuts.Inputs (Fin 34))
-    (test : ∀ X : Fin 34 → Finset (Fin 34), ResidualGraph 124 130 X → Critical X → Contains34 X)
+    (test : ∀ X : Fin 34 → Finset (Fin 34), ResidualGraph 125 130 X → Critical X → Contains34 X)
     (seven : UnlistedTest examples33 7 113 121) (eight : UnlistedTest examples32 8 101 112)
     (a : SwitchedTest examples33 6 121 121 362 362)
     (b : SwitchedTest examples32 6 112 112 362 362)
     (c : SwitchedTest examples32 7 108 112 356 364) : Remaining41 :=
-  ⟨census124 p34 test,ActiveCuts.unlisted p33 seven,
+  ⟨census125 p34 test,ActiveCuts.unlisted p33 seven,
     ActiveCuts.unlisted p32 eight,a,b,c⟩
 
-theorem bound_from_124 {V : Type*} [Fintype V] (G : SimpleGraph V) (hk : G.CliqueFree 4)
+theorem bound_from_125 {V : Type*} [Fintype V] (G : SimpleGraph V) (hk : G.CliqueFree 4)
     (n : 63 ≤ Fintype.card V) (h : H13 V) (p : ActiveCuts.Inputs (Fin 34))
-    (short : OrientedShortFrom 124) (sparse : PartnerTestSeven 124 130)
+    (short : OrientedShortFrom 125) (sparse : PartnerTestSeven 125 130)
     (first : PartnerTestSeven 131 131) (second : PartnerTestOpen 132 132) :
     ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T := by
   refine bound_from_four_triples G hk n h (fun X r => short X (r.active_floor p)) ?_ first second
   intro X r out _
-  have t : ResidualGraph 124 130 X := r.active_floor p
+  have t : ResidualGraph 125 130 X := r.active_floor p
   exact sparse X t out (fun m => absurd t.lower (by omega))
 
 end Erdos151

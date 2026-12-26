@@ -13,18 +13,18 @@ def Floor (V : Type*) (k n e : ℕ) : Prop :=
 
 structure Inputs (V : Type*) : Prop where
   seven23 : ∀ T : Finset V, RamseyOn T 23 7
-  at25 : Floor V 7 25 64
+  at25 : Floor V 7 25 65
   at26 : Floor V 7 26 73
-  at27 : Floor V 7 27 82
-  at28 : Floor V 7 28 91
+  at27 : Floor V 7 27 83
+  at28 : Floor V 7 28 93
   at29 : Floor V 7 29 102
 
 def seven (n : ℕ) : ℕ :=
-  if n = 25 then 64 else if n = 26 then 73 else if n = 27 then 82
-  else if n = 28 then 91 else if n = 29 then 102 else edgeFloor 7 n
+  if n = 25 then 65 else if n = 26 then 73 else if n = 27 then 83
+  else if n = 28 then 93 else if n = 29 then 102 else edgeFloor 7 n
 
 def eight (n : ℕ) : ℕ :=
-  if n = 32 then 101 else if n = 33 then 113 else if n = 34 then 124
+  if n = 32 then 101 else if n = 33 then 113 else if n = 34 then 125
   else if n = 35 then 136 else if n = 36 then 145 else edgeFloor 8 n
 
 variable {V : Type*} {A : SimpleGraph V} {T : Finset V}
@@ -56,12 +56,12 @@ theorem Inputs.lowerEight (h : Thin A T 8) : 2 * eight T.card ≤ mass A T := by
   split_ifs with a b c d e
   · exact h.raise_floor (e := 101) a seven low 7 157 (by decide) (by decide) (by decide +kernel)
   · exact h.raise_floor (e := 113) b seven low 9 163 (by decide) (by decide) (by decide +kernel)
-  · exact h.raise_floor (e := 124) c seven low 13 152 (by decide) (by decide) (by decide +kernel)
+  · exact h.raise_floor (e := 125) c seven low 14 146 (by decide) (by decide) (by decide +kernel)
   · exact h.raise_floor (e := 136) d seven low 13 170 (by decide) (by decide) (by decide +kernel)
   · exact h.raise_floor (e := 145) e seven low 35 10 (by decide) (by decide) (by decide +kernel)
   exact (edge_bounds 8 (by decide) h).2
 
-theorem Inputs.edges34 : Floor V 8 34 124 := by
+theorem Inputs.edges34 : Floor V 8 34 125 := by
   intro G S h n
   have t := p.lowerEight h
   rw [n] at t
