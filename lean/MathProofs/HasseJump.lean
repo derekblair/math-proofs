@@ -77,3 +77,4 @@ import MathProofs.HasseJump.GuessCheck
 import MathProofs.HasseJump.GuessCost
 import MathProofs.HasseJump.AutomaticCost
 import MathProofs.HasseJump.JumpResult
+import MathProofs.HasseJump.CliqueOrient
