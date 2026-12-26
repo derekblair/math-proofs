@@ -82,7 +82,10 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMLevelSolver \
         URMRadixMap \
         URMRadixDigits \
-        URMOracle URMIndex URMLevelIndex \
+        URMRadixSolve \
+        URMOracle URMIndex \
+        URMLevelIndex \
+        URMRadixIndex \
         URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
