@@ -10,6 +10,7 @@ inductive Level (A B : Type) where
   | left (a : A)
   | right (b : B)
   | tie (a : A) (b : B)
+  deriving DecidableEq
 
 abbrev Chain (A B : Type) := List (Level A B)
 
