@@ -1,0 +1,1 @@
+242 univariate coefficients, including sparse 100-digit identities; 366 bivariate direct/product-identity checks; 14 merged repeated-factor checks; 15 linear fallback checks

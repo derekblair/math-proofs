@@ -1,0 +1,6 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'PrimeFibreUnits.unit_factorial' depends on axioms: [propext, Classical.choice, Quot.sound]
+quadratic direct modular certified 13 unforced 19 elapsed 3.232
+signed window direct modular unforced depth 1
+signed window direct modular unforced depth 2
+integrity oracle comparisons 1099 nontrivial discovered-anchor count 288

@@ -1,0 +1,1302 @@
+import HasseDecode
+import HasseMatrixAccess
+import HasseReadoutTime
+import HasseSignedDivide
+import HasseRecords
+import HasseLoops
+import HasseCensusFlow
+import HasseOrderSetup
+import HasseOrderLoop
+import HasseOrderTerm
+import HasseTableFlow
+import HasseGridFilter
+import HasseGridSize
+import HasseController
+import HasseConsumer
+import HassePoints
+import HassePairs
+import HasseLagrange
+import HassePointReader
+import HasseRecordSolver
+import HasseRowDotTime
+import HasseIndexedSolver
+import HasseSparseEntry
+import HasseControllerReplay
+import HasseInputClock
+
+/-! Executable regression checks for the two standalone report trees.
+Run after building the modules listed in VERIFY-187.md. -/
+namespace HasseCoverChecks
+open HasseCounting HasseCounting.Exec HasseCounting.Stack CoMoMRecursiveEvaluator
+open HasseVertexCoverFPT CoMoMGenericMinors
+
+def antichain (n : ℕ) : List Bool :=
+  List.replicate n true ++ [false] ++ List.replicate (n*n) false
+
+/-- An antichain on `n` labels. -/
+def antichainInput (n : ℕ) : Input where
+  n := n
+  ltTable _ _ := false
+  irrefl _ := by simp
+  trans := by simp
+
+def two (b : Bool) := recover
+    (fun (_ : Fin 2) (_ : Alphabet 2) => if b then 1 else 0)
+    (integerMatrix (fun k => k.val) (exponent 2)) 2 (fun _ => 1)
+
+def chain (n : ℕ) : Input where
+  n := n
+  ltTable i j := decide (i < j)
+  irrefl i := by simp
+  trans := by simp only [decide_eq_true_eq]; exact fun h k => lt_trans h k
+
+/-- Two disjoint chains on `a` and `b` labels. -/
+def twoChains (a b : ℕ) : Input where
+  n := a + b
+  ltTable i j := decide (i < j ∧ (i.val < a ↔ j.val < a))
+  irrefl i := by simp
+  trans := by
+    intro i j k hij hjk
+    simp only [decide_eq_true_eq] at *
+    exact ⟨lt_trans hij.1 hjk.1,hij.2.trans hjk.2⟩
+
+/-- Divisibility on the numbers `1, …, n`. -/
+def divisors (n : ℕ) : Input where
+  n := n
+  ltTable i j := decide (i ≠ j ∧ (i.val + 1) ∣ (j.val + 1))
+  irrefl i := by simp
+  trans := by
+    intro i j k hij hjk
+    simp only [decide_eq_true_eq] at *
+    refine ⟨fun e => ?_,Nat.dvd_trans hij.2 hjk.2⟩
+    subst e
+    exact hij.1 (Fin.ext (by have := Nat.dvd_antisymm hij.2 hjk.2; omega))
+
+def word (w n : ℕ) := (List.range w).map fun i => n.testBit i
+
+def arithmetic (i j : ℕ) : Bool :=
+  let x := word 6 i
+  let y := word 6 j
+  let d := word 7 j
+  let qr := Stack.Div.divide x.reverse d (List.replicate 7 false) []
+  [true,false].all (fun b => value (addWord x y b) == i+j+bit b) &&
+    value (Stack.product x.reverse (word 12 j) (List.replicate 12 false)) == i*j &&
+    (j == 0 || (value qr.1 == i/j && value qr.2 == i%j))
+
+def simulate {K L : Type} [DecidableEq K] (p : Program K L) :
+    ℕ → Option L × Store K → Option L × Store K
+  | 0, t => t
+  | _+1, (none,s) => (none,s)
+  | n+1, (some l,s) => simulate p n (execute (p l) s)
+
+def testQuery (n : ℕ) (i j : Fin n) : Bool :=
+  let s : Store Unit := fun _ => [false,true]
+  let t := comparisonBits (chain n)
+  let a := j.val+n*i.val
+  let ticks := i.val*(2*n+3)+1+(2*a+2)+(a+1)
+  let r := simulate Row.query ticks (some .row,Row.store s t i.val n j.val 0)
+  r.1 == some (.done (decide (i < j))) &&
+    decide (∀ k, r.2 k = Row.store s t 0 n 0 0 k)
+
+def testDivision (x y : ℤ) (answer : ℕ) : Bool :=
+  let s : Store Unit := fun _ => [false,true]
+  let r := simulate Stack.Div.controller (Stack.Div.ticks 8 8)
+    (some .start,Stack.Div.prepared s 6 x y)
+  r.1 == some .done && value (r.2 (.other none)) == answer &&
+    value (r.2 .acc) == 0 && r.2 .operand == Stack.Div.magnitude 6 y &&
+    r.2 .factor == [] && r.2 .saved == [] && r.2 .result == [] &&
+    r.2 (.other (some ())) == [false,true]
+
+def aluRegs : List Routines.Alu :=
+  [.acc,.operand,.factor,.saved,.result,.other none,.other (some ())]
+
+def sameAlu (s t : Store Routines.Alu) : Bool := aluRegs.all fun k => s k == t k
+
+def runsTo {S E : Type} [DecidableEq E] (r : Routine Routines.Alu S E) (a : S) (e : E)
+    (n : ℕ) (s t : Store Routines.Alu) : Bool :=
+  match simulate r.prog n (some (.inl a),s) with
+  | (some (.inr x),u) => x == e && sameAlu u t
+  | _ => false
+
+/-- Every signed operation on five-bit words, run for its exact proved cost. -/
+def testSigned (x y : ℤ) : Bool :=
+  let w := 5
+  let ex := enc w x
+  let ey := enc w y
+  let alu := Routines.alu
+  runsTo (Routines.ripplePass id) (.run false) () (2*w+2) (alu ex ey [] [] [] [] [])
+      (alu [] [] (enc w (x+y)) [] [] [] []) &&
+    runsTo (Routines.ripplePass (!·)) (.run true) () (2*w+2) (alu ex ey [] [] [] [] [])
+      (alu [] [] (enc w (x-y)) [] [] [] []) &&
+    runsTo Routines.negPass (.run true) () (2*w+2) (alu ex ey [] [] [] [] [])
+      (alu [] ey (enc w (-x)) [] [] [] []) &&
+    runsTo Routines.signPass (.look false) (decide (x < 0)) (2*w+2) (alu ex ey [] [] [] [] [])
+      (alu ex ey [] [] [] [] []) &&
+    runsTo Routines.mulPass .load () (Routines.mulCost w) (alu ex ey [] [] [] [] [])
+      (alu [] [] (enc w (x*y)) [] [] [] [])
+
+/-- Exact signed division of `q*y` by `y` on five-bit words. -/
+def testExact (q y : ℤ) : Bool :=
+  let x := q*y
+  !decide (-16 ≤ x ∧ x < 16) || runsTo Routines.divPass (.signA false) ()
+    (Routines.divCost 4 (decide (x < 0)) (decide (y < 0)))
+    (Routines.alu (enc 5 x) (enc 5 y) [] [] [] [] []) (Routines.alu [] [] (enc 5 q) [] [] [] [])
+
+def recRegs : List Records.Rec := [.tab,.idx,.wid,.cnt,.buf,.tmp,.io]
+
+/-- Read and overwrite every record of a four-record table of width three. -/
+def testRecords : Bool :=
+  let rs := [[true,false,false],[false,true,true],[true,true,false],[false,false,true]]
+  let new := [true,false,true]
+  let same (s t : Store Records.Rec) := recRegs.all fun k => s k == t k
+  (List.range 4).all fun i =>
+    (match simulate (Records.recordOp false).prog (Records.readCost i 3)
+        (some (.inl .next),Records.recs rs.flatten (unary i) (unary 3) [] [] [] [false]) with
+      | (some (.inr ()),u) => same u (Records.recs rs.flatten [] (unary 3) [] [] [] (rs[i]! ++ [false]))
+      | _ => false) &&
+    (match simulate (Records.recordOp true).prog (Records.writeCost i 3)
+        (some (.inl .next),Records.recs rs.flatten (unary i) (unary 3) [] [] [] (new ++ [false])) with
+      | (some (.inr ()),u) => same u (Records.recs (rs.set i new).flatten [] (unary 3) [] [] [] [false])
+      | _ => false)
+
+/-- The program of a flow; the exit label is `none`. -/
+def flowProg {K : Type} (F : Flow K) : Program K (Option F.Lbl)
+  | some x => F.code some none x
+  | none => .halt
+
+/-- Run a flow to its exit within `ticks` labels. -/
+def runFlow {K : Type} [DecidableEq K] (F : Flow K) (ticks : ℕ) (s : Store K) :
+    Option (Store K) :=
+  match simulate (flowProg F) ticks (some (F.entry some none),s) with
+  | (none,t) => some t
+  | _ => none
+
+/-- `simulate` in bursts of `c` labels on the stacks `0, …, m-1`, which are copied
+into an array between bursts. A store built by `execute` reads a stack through
+every update since the last copy, so the copies keep long runs fast. -/
+def simulateA {L : Type} (m c : ℕ) (p : Program ℕ L) :
+    ℕ → Option L × Array (List Bool) → Option L × Array (List Bool)
+  | 0, t => t
+  | n+1, (l,a) =>
+    match simulate p c (l,fun k => a.getD k []) with
+    | (none,s) => (none,(Array.range m).map s)
+    | (some l',s) => simulateA m c p n (some l',(Array.range m).map s)
+
+/-- Run a flow on the stacks below `m` to its exit within `bursts` bursts of 32
+labels. Use it only for flows that touch no stack from `m` on. -/
+def runFlowA (F : Flow ℕ) (m bursts : ℕ) (s : Store ℕ) : Option (Store ℕ) :=
+  match simulateA m 32 (flowProg F) bursts (some (F.entry some none),(Array.range m).map s) with
+  | (none,a) => some fun k => a.getD k []
+  | _ => none
+
+/-- The transitions from `(l, s)` to the halt, the halt transition of the exit
+label included, when their number is below the budget `c`. One extra budget
+unit is spent observing the halted label. -/
+def stepsWithin {K L : Type} [DecidableEq K] (p : Program K L) :
+    ℕ → Option L × Store K → Option ℕ
+  | 0, _ => none
+  | _+1, (none, _) => some 0
+  | c+1, (some l, s) => (stepsWithin p c (simulate p 1 (some l, s))).map (· + 1)
+
+/-- `simulate` in bursts of `c` labels on the stacks `ks`, which are copied into an
+array between bursts. The result carries the number of transitions up to the exit
+label, the halt transition excluded, which is the number counted by `Runs`. -/
+def simulateC {K L : Type} [DecidableEq K] (ks : List K) (c : ℕ) (p : Program K L) :
+    ℕ → ℕ → Option L × Array (List Bool) → Option (Store K × ℕ)
+  | 0, _, _ => none
+  | _+1, t, (none, a) =>
+      some (fun k => ((ks.idxOf? k).bind (fun i => a[i]?)).getD [], t)
+  | n+1, t, (some l, a) =>
+      let s : Store K := fun k => ((ks.idxOf? k).bind (fun i => a[i]?)).getD []
+      match simulate p c (some l, s) with
+      | (none, s') =>
+          match stepsWithin p (c+1) (some l, s) with
+          | some m =>
+              some (fun k => ((ks.idxOf? k).bind (fun i => (ks.map s')[i]?)).getD [], t + (m - 1))
+          | none => none
+      | (some l', s') => simulateC ks c p n (t + c) (some l', (ks.map s').toArray)
+
+/-- Stores on numbered stacks with the given contents and every other stack empty. -/
+def storeOf (l : List (ℕ × List Bool)) : Store ℕ := fun k => ((l.find? (·.1 == k)).map (·.2)).getD []
+
+/-- Count the offset vectors of degree at most `M` in `r` coordinates by an offset sweep. -/
+def testOffsets (r M : ℕ) : Bool :=
+  let F := Odometer.offsetSweep 0 1 2 3 4 5 6 7 8 (put 9 true)
+  let s := storeOf [(0,ulist (List.replicate r M)),(2,unary M)]
+  match runFlow F 1000000 s with
+  | some t => t 9 == unary ((M+r).choose r) && t 0 == s 0 && t 2 == s 2 &&
+      (List.range 9).all (fun k => k == 0 || k == 2 || t k == [])
+  | none => false
+
+/-- Count the index tuples of `h` entries below `h` without violations by an order sweep. -/
+def testOrders (h : ℕ) (Q : Flow ℕ) (answer : ℕ) : Bool :=
+  let F := Odometer.orderSweep 0 1 2 3 4 5 6 7 8 9 10 11 12 Q (put 13 true)
+  let s := storeOf [(0,ulist (List.replicate h (h-1))),(2,unary (h-1))]
+  match runFlow F 10000000 s with
+  | some t => t 13 == unary answer && t 0 == s 0 && t 2 == s 2 &&
+      (List.range 13).all (fun k => k == 0 || k == 2 || t k == [])
+  | none => false
+
+/-- Run the order sweep with the table oracle on the core of `I`, count its passes
+and compare with the evaluator's core orders. -/
+def testCoreSweep (I : Input) (answer : ℕ) : Bool :=
+  let cs := Exec.core I
+  let h := cs.length
+  let F := Odometer.orderSweep 0 1 2 3 4 5 6 7 8 9 10 11 12
+    (Odometer.coreOracle 13 7 8 14 15 16 17 18 19 20 21 11) (put 22 true)
+  let s := storeOf [(0,ulist (List.replicate h (h-1))),(2,unary (h-1)),
+    (13,ulist (Odometer.ids cs)),(18,unary I.n),(21,comparisonBits I)]
+  match runFlow F 100000000 s with
+  | some t => t 22 == unary answer && answer == (Exec.candidates I).card &&
+      (List.range 22).all (fun k => t k == s k)
+  | none => false
+
+/-- Run the census flow on the core of `I` with the order word `w`, and compare
+the census stack with the census of the order that the word names. -/
+def testCensus (I : Input) (w : List ℕ) : Bool :=
+  let cs := Exec.core I
+  let r := Census.Reg.ctorIdx
+  let s := storeOf [(r .core,ulist (Odometer.ids cs)),(r .width,unary I.n),
+    (r .table,comparisonBits I),(r .word,ulist w),(r .size,unary cs.length)]
+  match runFlow (Census.censusFlow r) 100000000 s with
+  | some t => t (r .census) ==
+        ulist (Census.census (Odometer.pick cs w) (types cs.length) (Census.vertices I)) &&
+      (List.range 29).all (fun k => k == r .census || t k == s k)
+  | none => false
+
+/-- Run the greedy cover and then the setup of the order sweep on `I`. The core
+stack must hold the label numbers of the evaluator's core, and stacks 19, 20 and
+21 the first tuple and the digit bound of the sweep and the length of the core. -/
+def testCover (I : Input) : Bool :=
+  let r := Cover.Reg.ctorIdx
+  let h := (Exec.core I).length
+  let s := storeOf [(r .width,unary I.n),(r .table,comparisonBits I)]
+  let F := Flow.seq (Cover.coverFlow r)
+    (Odometer.setupFlow (r .core) (r .counts') 19 20 21 22 (r .temp))
+  match runFlow F 100000000 s with
+  | some t => t (r .core) == ulist (Odometer.ids (Exec.core I)) &&
+      t 19 == ulist (Odometer.unrank h h (h^h-1)) && t 20 == unary (h-1) && t 21 == unary h &&
+      (List.range 23).all (fun k => k == r .core || k == 19 || k == 20 || k == 21 || t k == s k)
+  | none => false
+
+/-- Stack numbers for the order stage: its own stacks below 30, the private stacks
+of the greedy cover from 30, and those of the census flow from 60. -/
+def loopIdx : Loop.Reg → ℕ
+  | .cover x => 30 + x.ctorIdx
+  | .cen x => 60 + x.ctorIdx
+  | x => x.ctorIdx
+
+/-- Run the order stage on `I` with a consumer that counts the core orders on
+stack 90 and copies each census onto stack 91. The count must be the number of
+the evaluator's core orders, stack 91 the fold of the censuses over the rounds,
+and every other stack must be restored. -/
+def testOrderStage (I : Input) : Bool :=
+  let r := loopIdx
+  let s := storeOf [(r .width,unary I.n),(r .table,comparisonBits I)]
+  let k := Flow.seq (put 90 true) (copyAll (r .census) 91 92)
+  let cen := Loop.acc I (fun j b => (ulist (Loop.roundCensus I j)).reverse ++ b) []
+    (Loop.rounds I)
+  match runFlowA (Loop.ordersFlow r k) 93 1000000 s with
+  | some t => t 90 == unary (Exec.candidates I).card && t 91 == cen &&
+      (List.range 93).all (fun k => k == 90 || k == 91 || t k == s k)
+  | none => false
+
+/-- The signed word flows at width `w` on `a` and `b`. The arithmetic unit lies on
+stacks 0 to 6: left and right operand, output, factor, saved, result and quotient.
+The sign test writes its branch on stack 7. -/
+def testWordFlows (w : ℕ) (a b : ℤ) : Bool :=
+  let u : Arith.Wiring ℕ := ⟨0,1,2,3,4,5,6⟩
+  let s := storeOf [(0,enc w a),(1,enc w b)]
+  let out (F : Flow ℕ) (r v : List Bool) : Bool := match runFlowA F 8 1000 s with
+    | some t => t 0 == [] && t 1 == r && t 2 == v &&
+        (List.range 8).all (fun k => k ≤ 2 || t k == [])
+    | none => false
+  let sign := match runFlowA (Arith.signFlow u (put 7 true) (put 7 false)) 8 1000 s with
+    | some t => t 7 == [decide (a < 0)] && (List.range 7).all (fun k => t k == s k)
+    | none => false
+  out (Arith.addFlow u) [] (enc w (a+b)) && out (Arith.subFlow u) [] (enc w (a-b)) &&
+    out (Arith.negFlow u) (enc w b) (enc w (-a)) && out (Arith.mulFlow u) [] (enc w (a*b)) && sign
+
+/-- Lay down the word of the unary `n` at width 8. The arithmetic unit lies on
+stacks 0 to 6, the width on stack 7, `n` on stack 9 and the word on stack 12. -/
+def testNatWord (n : ℕ) : Bool :=
+  let u : Arith.Wiring ℕ := ⟨0,1,2,3,4,5,6⟩
+  let s := storeOf [(7,unary 8),(9,unary n)]
+  match runFlowA (Arith.natWordFlow u 7 8 9 10 11 12 13 14) 15 1000 s with
+  | some t => t 12 == enc 8 n && (List.range 15).all (fun k => k == 12 || t k == s k)
+  | none => false
+
+/-- Multiply `p` by the product of the factorials of `l` at width 24. The
+arithmetic unit lies on stacks 0 to 6, the list on stack 7, the width on stack 9
+and the product on stack 15. -/
+def testFactorials (l : List ℕ) (p : ℤ) : Bool :=
+  let u : Arith.Wiring ℕ := ⟨0,1,2,3,4,5,6⟩
+  let s := storeOf [(7,ulist l),(9,unary 24),(15,enc 24 p)]
+  match runFlowA (Arith.factorialsFlow u 7 8 9 10 11 12 13 14 15 16 17) 18 100000 s with
+  | some t => t 15 == enc 24 (p * Arith.factProd l) &&
+      (List.range 18).all (fun k => k == 15 || t k == s k)
+  | none => false
+
+/-- Exact division of `q*y` by `y` at width 10, with the arithmetic unit on
+stacks 0 to 6. -/
+def testDivFlow (q y : ℤ) : Bool :=
+  let u : Arith.Wiring ℕ := ⟨0,1,2,3,4,5,6⟩
+  let s := storeOf [(0,enc 10 (q*y)),(1,enc 10 y)]
+  match runFlowA (Arith.divFlow u) 7 1000 s with
+  | some t => t 2 == enc 10 q && (List.range 7).all (fun k => k == 2 || t k == [])
+  | none => false
+
+/-- Read record `i` of a table of four records of width three onto the left
+operand of the arithmetic unit, negate it, and write the result as record `j`.
+The table lies on stack 7, with its index, width and scratch stacks on 8 to 12. -/
+def testTableFlow (i j : ℕ) : Bool :=
+  let u : Arith.Wiring ℕ := ⟨0,1,2,3,4,5,6⟩
+  let vs : List ℤ := [1,-2,3,0]
+  let rs := vs.map (enc 3)
+  let rd : Arith.Table ℕ := ⟨7,8,9,10,11,12,0⟩
+  let wr : Arith.Table ℕ := ⟨7,8,9,10,11,12,2⟩
+  let idx := (List.replicate j (put 8 true)).foldr Flow.seq .nop
+  let F := Flow.seq (Arith.readFlow rd) (Flow.seq (Arith.negFlow u)
+    (Flow.seq idx (Arith.writeFlow wr)))
+  let s := storeOf [(7,rs.flatten),(8,unary i),(9,unary 3)]
+  match runFlowA F 13 1000 s with
+  | some t => t 7 == (rs.set j (enc 3 (-vs.getD i 0))).flatten && t 9 == unary 3 &&
+      (List.range 13).all (fun k => k == 7 || k == 9 || t k == [])
+  | none => false
+
+/-- The determinant by expansion along the first row. -/
+def laplace : ℕ → List (List ℤ) → ℤ
+  | 0, _ => 1
+  | n+1, rows => match rows with
+    | [] => 1
+    | row :: rest => ((List.range (n+1)).map fun j =>
+        (-1 : ℤ) ^ j * row.getD j 0 * laplace n (rest.map fun r => r.eraseIdx j)).sum
+
+/-- The determinant flow on the square matrix `A` at width `W+1`, with its stacks
+numbered by constructor. The word must be that of the expansion along the first row,
+and every other stack must be restored. -/
+def testDetFlow (W : ℕ) (A : List (List ℤ)) : Bool :=
+  let m := A.length
+  let r : Det.Reg → ℕ := Det.Reg.ctorIdx
+  let e : ℕ → ℕ → ℤ := fun i j => (A.getD i []).getD j 0
+  let s := storeOf [(r .size,unary m),(r .wid,unary (W+1)),(r .tab,(Det.records m W e).flatten)]
+  match runFlowA (Det.detFlow r) 34 100000 s with
+  | some t => t (r .acc) == enc (W+1) (laplace m A) &&
+      (List.range 34).all (fun k => k == r .acc || t k == s k)
+  | none => false
+
+def minorIdx : Minor.Reg → ℕ
+  | .det x => 40 + x.ctorIdx
+  | x => x.ctorIdx
+
+def gridIdx : Grid.Reg → ℕ
+  | .minor x => minorIdx x
+  | x => 80 + x.ctorIdx
+
+/-- The rational matrix of integer rows, with the columns numbered as in the alphabet. -/
+def ratOf (rows : List (List ℤ)) (r : ℕ) : Fin rows.length → Alphabet r → ℚ :=
+  fun k a => ((rows.getD k []).getD (number r a) 0 : ℚ)
+
+def tableOf (rows : List (List ℤ)) : ℕ → ℕ → ℤ := fun q p => (rows.getD q []).getD p 0
+
+/-- The minor sweep on integer rows with `c` columns at width `W+1`. It must count
+no failure exactly when the executable test accepts the matrix, and restore every
+stack but the failure count. -/
+def testMinors (W c : ℕ) (rows : List (List ℤ)) : Bool :=
+  let M := rows.length
+  let r := minorIdx
+  let s := storeOf [(r .Mz,unary M),(r .Cn,unary c),(r (.det .wid),unary (W+1)),
+    (r .Ptab,(Minor.pTable M c W (tableOf rows)).flatten)]
+  match runFlowA (Minor.minors r) 80 1000000 s with
+  | some t => (t (r .Bad) == []) == Exec.test (ratOf rows c) &&
+      (List.range 80).all (fun k => k == r .Bad || t k == s k)
+  | none => false
+
+/-- The grid filter on integer rows `D` and `B` with `c` inactive columns and `G`
+grid points. Its bits must be those of the executable filter test at the points
+`1` to `G`, the last on top, and every other stack must be restored. -/
+def testGrid (W c G : ℕ) (Drows Brows : List (List ℤ)) (h : Brows.length = Drows.length) :
+    Bool :=
+  let M := Drows.length
+  let g := gridIdx
+  let s := storeOf [(g (.minor .Mz),unary M),(g (.minor .Cn),unary c),
+    (g (.minor (.det .wid)),unary (W+1)),(g .Dt,(Minor.pTable M c W (tableOf Drows)).flatten),
+    (g .Bt,(Minor.pTable M c W (tableOf Brows)).flatten),(g .G,unary G)]
+  let D := ratOf Drows (c+1)
+  let B : Fin M → Alphabet (c+1) → ℚ := fun k a => ratOf Brows (c+1) (Fin.cast h.symm k) a
+  let want := ((List.range G).map fun j : ℕ => Exec.pass (c+1) (perturb D B ((j:ℚ)+1))).reverse
+  match runFlowA (Grid.filter g) 91 1000000 s with
+  | some t => t (g .Mask) == want && (List.range 91).all (fun k => k == g .Mask || t k == s k)
+  | none => false
+
+def layoutIdx : Layout.Reg → ℕ
+  | .grid x => gridIdx x
+  | x => 100 + x.ctorIdx
+
+/-- The tables of the core length `h` at width `W+1`. The flow must lay the zero-one and
+power tables and the numbers of slots and types, and restore every other stack. -/
+def testTables (h W : ℕ) : Bool :=
+  let r := layoutIdx
+  let s := storeOf [(r .H,unary h),(r .Wd,unary (W+1)),(r (.grid .G),unary 2)]
+  let out := [r .Dt,r .Bt,r .Qc,r .Pc]
+  match runFlowA (Layout.tables r) 130 (Layout.tablesCost W h / 32 + 2) s with
+  | some t => t (r .Dt) == (Minor.pTable (2*h+2) (h*(h+3)) W (Grid.acceptZ h)).flatten &&
+      t (r .Bt) == (Minor.pTable (2*h+2) (h*(h+3)) W Grid.powerZ).flatten &&
+      t (r .Qc) == unary (2*h+2) && t (r .Pc) == unary (h*(h+3)) &&
+      (List.range 130).all (fun k => out.contains k || t k == s k)
+  | none => false
+
+/-- The tables and the grid filter of the empty core order over `n` labels, with `G`
+grid points. The bits must be the membership bits of the grid of `Exec.fixed []`. -/
+def testGridMask (n W G : ℕ) : Bool :=
+  let r := layoutIdx
+  let s := storeOf [(r .H,unary 0),(r .Wd,unary (W+1)),(r (.grid .G),unary G)]
+  let c : List (Fin n) := []
+  let want := ((List.range G).map fun j : ℕ =>
+    decide (((j : ℚ)+1) ∈ Exec.grid (HasseCounting.matrix (Exec.accept c))
+      (integerMatrix (fun i : Slot c => i.val) (Exec.exponent (types c.length))) n)).reverse
+  match runFlowA (Layout.gridMask r) 130 (Layout.gridMaskCost W 0 G / 32 + 2) s with
+  | some t => t (r (.grid .Mask)) == want
+  | none => false
+
+/-- The sizes of the grid for the core length `h` and `n` labels. The flow must lay the
+number of grid points and the width, and restore every other stack. -/
+def testSizes (h n : ℕ) : Bool :=
+  let r := layoutIdx
+  let s := storeOf [(r .H,unary h),(r .Nv,unary n)]
+  match runFlowA (Layout.sizes r) 130 (Layout.sizesCost h n / 32 + 2) s with
+  | some t => t (r (.grid .G)) == unary (Layout.points h n) &&
+      t (r .Wd) == unary (Layout.width h n + 1) &&
+      (List.range 130).all (fun k => k == r (.grid .G) || k == r .Wd || t k == s k)
+  | none => false
+
+/-- The stacks of the controller check: the four ports and the work stacks below 101. -/
+def ctrlPorts : List (Port ℕ) :=
+  [.source,.size,.value,.output] ++ (List.range 101).map Port.work
+
+/-- The order stage on the ports: its width and table stacks are the size and source
+ports, and its other stacks keep the numbers of `loopIdx`. -/
+def ctrlReg : Loop.Reg → Port ℕ
+  | .width => .size
+  | .table => .source
+  | x => .work (loopIdx x)
+
+/-- The number of a work stack; the ports proper have number zero. -/
+def workIdx : Port ℕ → ℕ
+  | .work n => n
+  | _ => 0
+
+/-- The arithmetic unit of the controller check, on the work stacks 92 to 98. -/
+def stubWiring : Arith.Wiring (Port ℕ) :=
+  ⟨.work 92,.work 93,.work 94,.work 95,.work 96,.work 97,.work 98⟩
+
+/-- Push the fixed word `l` onto the stack `A`, its first bit on top. -/
+def pushWord {K : Type} (A : Port K) (l : List Bool) : Flow (Port K) :=
+  l.reverse.foldr (fun b F => Flow.seq (put A b) F) Flow.nop
+
+/-- Run the controller on `I` with a consumer that adds one per core order at width 8:
+the accumulator and the word of one are laid down before the loop, the unit adds the
+word of one in each round, and the word of one is dropped after the loop. On a chain
+every core order has one extension, so the total is the count. The preparation and
+the loop must stay within the summed bound, leave the word of one on the accumulator,
+and restore the word of one and every other private stack. The cleanup and the
+readout must take exactly the sum of their costs, leave the output port with the
+reversed accumulator word of one, and empty every other port. The whole controller
+body, the two stages composed, must run from the encoded input to the same final
+store in exactly the sum of the two stage counts. -/
+def testController (I : Input) : Bool :=
+  let r := ctrlReg
+  let Acc : Port ℕ := .work 90
+  let W := 8
+  let pre := Flow.seq (pushWord Acc (enc W 0)) (pushWord (.work 91) (enc W 1))
+  let round := Arith.incrFlow stubWiring (.work 91) Acc (.work 99) (.work 100)
+  let post := dropAll (.work 91)
+  let F := Ctrl.bodyOf r Acc pre round post
+  let s : Store (Port ℕ) := start I
+  let own := ctrlPorts.filter (fun k => k == Acc || k == Port.work 91 || 92 ≤ workIdx k)
+  match simulateC ctrlPorts 32 (flowProg (Flow.seq pre (Loop.ordersFlow r round))) 1000000 0
+      (some ((Flow.seq pre (Loop.ordersFlow r round)).entry some none),(ctrlPorts.map s).toArray) with
+  | some (t,m) =>
+      m ≤ (enc W 0).length + (enc W 1).length + Loop.ordersCost I (9*W+9) ∧
+      t Acc == enc W 1 && t (.work 91) == enc W 1 &&
+      own.all (fun k => k == Acc || k == Port.work 91 || t k == []) &&
+      ctrlPorts.all (fun k => own.any (fun k' => k' == k) || t k == s k) &&
+      match simulateC ctrlPorts 32 (flowProg (Flow.seq post (.seq (dropAll (r .table))
+          (.seq (dropAll (r .width)) (moveAll Acc Port.value))))) 100 0
+          (some ((Flow.seq post (.seq (dropAll (r .table))
+            (.seq (dropAll (r .width)) (moveAll Acc Port.value)))).entry some none),
+            (ctrlPorts.map t).toArray) with
+      | some (u,m') => m' == (W+1) + (comparisonBits I).length + 1 + (I.n+1) + (W+1) ∧
+          u Port.value == (enc W 1).reverse &&
+          ctrlPorts.all (fun k => k == Port.value || u k == []) &&
+          match simulateC ctrlPorts 32 (flowProg F) 1000000 0
+              (some (F.entry some none),(ctrlPorts.map s).toArray) with
+          | some (v,m'') => m'' == m + m' && ctrlPorts.all (fun k => v k == u k)
+          | none => false
+      | none => false
+  | none => false
+
+/-- The stacks of the consumer check beyond the controller's: the bit length on 101, the
+stage's output on 102, the preparation's scratch on 103, the addition's scratch on 104, the
+factorial flow's stacks on 105 to 112, and the stage's own scratch on 113. -/
+def consPorts : List (Port ℕ) :=
+  ctrlPorts ++ (List.range 13).map fun n => Port.work (101 + n)
+
+/-- Push `k` cells onto `A`. -/
+def pushCells (A : Port ℕ) (k : ℕ) : Flow (Port ℕ) :=
+  (List.range k).foldr (fun _ F => Flow.seq (put A true) F) Flow.nop
+
+/-- A stub interpolation stage at eight bits. Its width flow lays eight cells down, and its
+flow pushes the word of one, which is the interpolation value of every core order of a chain
+and of an antichain, whose censuses count every type at most once. -/
+def stubInterp : Cons.StageData (Port ℕ) where
+  width := fun _ => 8
+  widthFlow := pushCells (.work 101) 8
+  flow := Arith.oneWord (.work 101) (.work 113) (.work 102)
+  widthCost := fun _ => 8
+  cost := fun _ => 3*7+7
+  scratch := [.work 113]
+
+/-- The term stage of the stub: the stub, then the factorial factor of the census on the
+arithmetic unit of the controller check. -/
+def stubTerm : Cons.StageData (Port ℕ) :=
+  { width := fun _ => 8
+    widthFlow := pushCells (.work 101) 8
+    flow := Cons.termFlow ctrlReg (.work 101) (.work 102) stubInterp stubWiring
+      (.work 105) (.work 106) (.work 107) (.work 108) (.work 109) (.work 110) (.work 111) (.work 112)
+    widthCost := fun _ => 8
+    cost := Cons.termCost stubInterp
+    scratch := [.work 113] }
+
+/-- Run the consumer of the stub's term stage on `I`: the preparation lays the bit length
+and the word of zero down, every round on a core order adds the stub's word times the
+factorial factor of the census to the accumulator, and the cleanup drops the bit length.
+On chains and antichains the total is the count, here `total`. The first stage must stay within the
+summed bound, leave the count on the accumulator and the bit length on its stack, and empty
+every other private stack.
+The cleanup and the readout must take exactly the sum of their costs and leave the value
+port with the reversed word of the count. -/
+def testConsumer (I : Input) (total : ℕ) : Bool :=
+  let r := ctrlReg
+  let pre := Cons.preOf stubTerm (.work 101) (.work 103) (.work 90)
+  let round := Cons.roundOf stubTerm (.work 102) (.work 90) (.work 104) stubWiring
+  let post := Cons.postOf (.work 101)
+  let F1 := Flow.seq pre (Loop.ordersFlow r round)
+  let F2 := Flow.seq post (.seq (dropAll (r .table))
+    (.seq (dropAll (r .width)) (moveAll (.work 90) Port.value)))
+  let s : Store (Port ℕ) := start I
+  let own := consPorts.filter fun k => 90 ≤ workIdx k
+  match simulateC consPorts 32 (flowProg F1) 1000000 0
+      (some (F1.entry some none),(consPorts.map s).toArray) with
+  | some (t,m) =>
+      decide (m ≤ Cons.preCostOf stubTerm I + Loop.ordersCost I (Cons.roundCostOf stubTerm I)) &&
+      t (.work 90) == enc 8 total && t (.work 101) == unary 8 &&
+      own.all (fun k => k == Port.work 90 || k == Port.work 101 || t k == []) &&
+      consPorts.all (fun k => own.any (fun k' => k' == k) || t k == s k) &&
+      (match simulateC consPorts 32 (flowProg F2) 100 0
+          (some (F2.entry some none),(consPorts.map t).toArray) with
+      | some (u,m') => m' == (8+1) + (comparisonBits I).length + 1 + (I.n+1) + (8+1) &&
+          (u Port.value == (enc 8 total).reverse) &&
+          consPorts.all (fun k => k == Port.value || u k == [])
+      | none => false)
+  | none => false
+
+/-- Layout registers on their own stacks for the checks of the points stage: the grid
+stacks on 200 to 289, the other stacks on 300 to 327, and the core length and the number
+of labels on the order stage's own stacks. -/
+def ptIdx : Layout.Reg → ℕ
+  | .H => loopIdx .size
+  | .Nv => loopIdx .width
+  | .grid x => 200 + gridIdx x
+  | x => 300 + x.ctorIdx
+
+/-- The stacks of the checks of the points stage: the order stage's own stacks, the layout
+stacks, the bit length on 400 and the output on 401. -/
+def ptPorts : List ℕ :=
+  (List.range 10) ++ (List.range 90).map (· + 200) ++ (List.range 28).map (· + 300) ++ [400,401]
+
+/-- The bit length flow of the interpolation stage from `n` labels: it must lay `n²+2` cells
+down on the bit length stack, within its bound, and restore every other stack. -/
+def testInterpWidth (n : ℕ) : Bool :=
+  let F := Points.interpWidthFlow loopIdx ptIdx 400
+  let s : Store ℕ := storeOf [(loopIdx .width, unary n)]
+  match simulateC ptPorts 32 (flowProg F) (Points.interpWidthCost n / 32 + 2) 0
+      (some (F.entry some none),(ptPorts.map s).toArray) with
+  | some (t,m) =>
+      m ≤ Points.interpWidthCost n && t 400 == unary (Points.interpWidth n) &&
+        ptPorts.all (fun k => k == 400 || t k == s k)
+  | none => false
+
+/-- The grid stage in the store of a round: from the store of the order stage's only round
+on `I`, with the bit length of the interpolation stage on the bit length stack and every
+other stack empty, the grid stage must leave the grid store of the round's core order on
+the layout stacks, within its bound, and change no other stack. -/
+def testGridRound (I : Input) : Bool :=
+  let r := loopIdx
+  let b : Store ℕ := fun _ => []
+  let w := Points.interpWidth I.n
+  let s := Cons.staged r I 0 400 w b
+  let g := Points.gridded r ptIdx I 0 400 w b
+  let F := Layout.gridOf ptIdx
+  match simulateC ptPorts 32 (flowProg F) (Layout.gridOfCost (Exec.core I).length I.n / 32 + 2) 0
+      (some (F.entry some none),(ptPorts.map s).toArray) with
+  | some (t,m) =>
+      m ≤ Layout.gridOfCost (Exec.core I).length I.n && ptPorts.all (fun k => t k == g k)
+  | none => false
+
+/-- The pairs layer at width `w`: the unit lies on stacks 0 to 6, the left pair on 7 and 8,
+the right pair on 9 and 10, the output pair on 11 and 12, the scaling word on 13 and the
+scratch stacks on 14 and 15. Every operation must take exactly its cost, leave the words of
+the exact integer components on the output pair, keep the stacks it restores, and empty
+every other stack. -/
+def testPairs (w : ℕ) (x y z v k : ℤ) : Bool :=
+  let u : Arith.Wiring ℕ := ⟨0,1,2,3,4,5,6⟩
+  let a : Arith.Pair ℕ := ⟨7,8⟩
+  let b : Arith.Pair ℕ := ⟨9,10⟩
+  let o : Arith.Pair ℕ := ⟨11,12⟩
+  let ks : List ℕ := List.range 16
+  let s : Store ℕ := storeOf [(7,enc w x),(8,enc w y),(9,enc w z),(10,enc w v)]
+  let sa : Store ℕ := storeOf [(7,enc w x),(8,enc w y)]
+  let ss : Store ℕ := storeOf [(7,enc w x),(8,enc w y),(13,enc w k)]
+  let run (F : Flow ℕ) (c : ℕ) (start : Store ℕ) : Option (Store ℕ) :=
+    match simulateC ks 32 (flowProg F) (c / 32 + 2) 0
+      (some (F.entry some none),(ks.map start).toArray) with
+    | some (t,m) => if m == c then some t else none
+    | none => none
+  let out (F : Flow ℕ) (c : ℕ) (start : Store ℕ) (n d : ℤ) (kept : List ℕ) : Bool :=
+    match run F c start with
+    | some t => t 11 == enc w n && t 12 == enc w d &&
+        (List.range 16).all (fun i => i == 11 || i == 12 || (kept.contains i && t i == start i) ||
+          t i == [])
+    | none => false
+  out (Arith.pairMul u a b o 14) (Arith.pairMulCost w) s (x*z) (y*v) [] &&
+    out (Arith.pairAdd u a b o 13 14 15) (Arith.pairAddCost w) s (x*v+z*y) (y*v) [] &&
+    out (Arith.pairNeg u a o 14) (Arith.pairNegCost w) sa (-x) y [] &&
+    out (Arith.pairScale u 13 a o 14 15) (Arith.pairScaleCost w) ss (x*k) y [13] &&
+    out (Arith.pairMove a o 14) (4*w+4) sa x y [] &&
+    out (Arith.pairCopy a o 14 15) (6*w+6) sa x y [7,8]
+
+/-- Feed the four input stacks directly to interpolation. Check its time,
+output word and preserved bit length, and require every other stack empty. -/
+def testLagrangeOn (k Wp w : ℕ) (cnt tab den pw : List Bool) (v : ℤ) : Bool :=
+  let l : Lagrange.Lag ℕ := fun x => Lagrange.Reg.all.idxOf x
+  let wd : ℕ := Lagrange.Reg.all.length
+  let out : ℕ := Lagrange.Reg.all.length + 1
+  let ks : List ℕ := List.range (out + 1)
+  let F : Flow ℕ := Lagrange.lagrangeFlow l wd out
+  let start : Store ℕ := storeOf
+    [(l Lagrange.Reg.cnt, cnt), (l Lagrange.Reg.tab, tab),
+     (l Lagrange.Reg.den, den), (l Lagrange.Reg.pw, pw), (wd, unary w)]
+  let cost : ℕ := Lagrange.lagrangeCost k Wp w
+  match simulateC ks 32 (flowProg F) (cost / 32 + 2) 0
+      (some (F.entry some none),(ks.map start).toArray) with
+  | some (s, m) => m ≤ cost && s out == enc w v &&
+      ks.all fun i => i == out || (if i == wd then s i == unary w else s i == [])
+  | none => false
+
+def testLagrange (k Wp w : ℕ) (t : ℕ → ℕ) (a : ℕ → ℤ) (c v : ℤ) : Bool :=
+  testLagrangeOn k Wp w (unary k) (Lagrange.lagRecords Wp t a k).flatten (enc Wp c) (unary Wp) v
+
+/-- The point reader on the bits `f` of the grid points `1, …, G`, the last on top, with the
+current point `G` in unary and a list of points and a count already holding entries. It must
+stay within `readerCost G`, prepend the retained points in increasing order as a unary list
+and add their number to the count, and empty the bits, the current point, the flag and the
+scratch stack. -/
+def testReader (G : ℕ) (f : ℕ → Bool) : Bool :=
+  let ks : List ℕ := List.range 6
+  let F : Flow ℕ := Reader.reader 0 1 2 3 4 5
+  let start : Store ℕ := storeOf
+    [(0, Reader.bits f G), (1, unary G), (3, ulist [9]), (4, unary 2)]
+  let cost : ℕ := Reader.readerCost G
+  match simulateC ks 32 (flowProg F) (cost / 32 + 2) 0
+      (some (F.entry some none),(ks.map start).toArray) with
+  | some (s, m) => m ≤ cost && s 0 == [] && s 1 == [] && s 2 == [] && s 5 == [] &&
+      s 3 == ulist (Reader.kept f G) ++ ulist [9] &&
+      s 4 == unary (Reader.kept f G).length ++ unary 2
+  | none => false
+
+namespace Positive
+open SampleSweep
+set_option maxRecDepth 6000
+set_option maxHeartbeats 4000000
+
+/-- Scalar ports and all work stacks through the last determinant temporary. -/
+def observed : List SampleSweep.Reg :=
+  let ports : List SampleSweep.Reg :=
+    [.a,.b,.c,.d,.e,.f,.g,.pw,.base,.point,.save,.one,.z,.tmp,.aux,.total,
+      .source,.idx,.den,.tab,.samples,.mask,.grid,.size,.core,.counts]
+  ports ++ (List.finRange 73).map fun i => SampleSweep.Reg.work ⟨i.val,by omega⟩
+
+/-- Check the bound and the entire observed store. -/
+def checkThen (F : Flow SampleSweep.Reg) (cost : ℕ) (s target : Store SampleSweep.Reg)
+    (next : Store SampleSweep.Reg → Bool) : Bool :=
+  let ks := observed
+  match simulateC ks 64 (flowProg F) (cost / 64 + 2) 0
+      (some (F.entry some none),(ks.map s).toArray) with
+  | some (v,ticks) => ticks ≤ cost && ks.all (fun k => v k == target k) && next v
+  | none => false
+
+def check (F : Flow SampleSweep.Reg) (cost : ℕ) (s target : Store SampleSweep.Reg) : Bool :=
+  checkThen F cost s target (fun _ => true)
+
+def initial (l : List (SampleSweep.Reg × List Bool)) : Store SampleSweep.Reg :=
+  fun k => ((l.find? (·.1 == k)).map (·.2)).getD []
+
+def dot (h p t : ℕ) (m : List ℕ) (x : List ℤ) (expected : ℤ) : Bool :=
+  let s := initial [(.pw,unary 7),(.core,unary h),(.z,enc 7 t),(.work 4,ulist m),
+    (.work 10,unary m.length),(.work 11,unary p),(.work 25,cellWords 7 (x ++ [-1,23]))]
+  check Dot.program (Dot.cost 6 h m.length p m.sum) s (Function.update s .a (enc 7 expected))
+
+def shiftedDot : Bool :=
+  let bank : List ℤ := [5,-1,0,2,7,4,6,3,-2,4,1,-1,8,9,10,-3,1,1,1,1,-1,23]
+  let s := initial [(.pw,unary 7),(.core,unary 1),(.z,enc 7 3),(.work 4,ulist [1,1,2,1]),
+    (.work 10,unary 4),(.work 11,unary 1),(.work 25,cellWords 7 bank),(.work 19,ulist [3]),
+    (.work 40,unary 1),(.work 41,enc 7 10),(.work 42,enc 7 (-4)),(.work 44,unary 2)]
+  check Dot.atOffset (Dot.offsetCost 6 1 4 1 5) (Function.update s (.work 3) (ulist [2]))
+    (Function.update s .a (enc 7 51))
+
+/-- Distinguish rows from columns using one bit per record. -/
+def nonzeroBit (src dst : SampleSweep.Reg) : Flow SampleSweep.Reg :=
+  .step (.take src fun
+    | none => .put dst false (.jump ())
+    | some b => .put src b (.put dst true (.jump ())))
+
+def traversal : Bool :=
+  let s := initial [(.work 3,ulist [0,1]),(.work 10,unary 1),(.work 11,unary 2),
+    (.work 19,ulist [2,3]),(.work 25,cellWords 1 [1,0,1]),(.work 37,unary 1)]
+  let emit := Flow.seq (nonzeroBit (.work 44) (.work 41)) (nonzeroBit (.work 40) (.work 42))
+  let result := SystemTables.prepared s 3 0 (fun i _ => if i = 0 then 0 else 1)
+    (fun _ j => if j = 0 then 0 else 1)
+  check (SystemTables.produce emit)
+    (SystemTables.measureCost 1 2 + SystemTables.populateCost 3 2) s result
+
+/-- The two determinants are -5 and -20. Stack 37 holds the previous level 1. -/
+def determinants : Bool :=
+  let s := initial [(.pw,unary 7),(.work 3,ulist [0,1]),(.work 25,cellWords 7 [-2,4,7]),
+    (.work 26,cellWords 7 [6]),(.work 37,unary 1)]
+  let v := SystemTables.prepared s 2 6 (tableOf [[1,2],[3,1]]) (tableOf [[4,2],[12,1]])
+  let result := Function.update (Function.update s .a (enc 7 (-20))) .b (enc 7 (-10))
+  check SystemTables.finish (SystemTables.finishCost 2 6 1) v result
+
+def replacePrefix : Bool :=
+  let old := [true,false,true,true,false,false]
+  let fresh := [false,true,false,false,true,true]
+  let tail := [false,true,true]
+  let s := initial [(.work 25,old ++ tail),(.work 26,fresh),(.work 37,unary 2)]
+  check replaceBank (3*fresh.length+2) s
+    (Function.update (Function.update s (.work 25) (fresh ++ tail)) (.work 26) [])
+
+def levelCount (l : ℕ) : Bool :=
+  let s := initial [(.pw,unary 6),(.work 20,enc 6 (l+1 : ℤ) ++ enc 6 (-9))]
+  check prepareLevels (prepareLevelCost 5 l) s (Function.update s (.work 36) (unary l))
+
+/-- The compressed rank of [1,1] is four. Slot one gives column nine. -/
+def selected (p : ℕ) : Bool :=
+  let s := initial [(.work 3,ulist [1,1]),(.work 10,unary 2),(.work 11,unary 2),
+    (.work 19,ulist [3,1]),(.work 25,enc 5 (-4)),(.work 34,unary 1),
+    (.work 40,unary p),(.work 41,[false,true]),(.work 42,[true,false]),
+    (.work 43,unary 2),(.work 44,unary 7),(.work 45,unary 4),(.work 52,[false,true])]
+  let result := Function.update (Function.update s (.work 41) [true,false,true])
+    (.work 42) [decide (p ≠ 9),true,false]
+  check (SystemTables.emitPair (put .a true) (put .a false))
+    (SystemTables.pairCost 2 2 1 1 1) s result
+
+def indices (M r n p q : ℕ) (col row : List ℕ) (slot tag : ℕ) : Bool :=
+  let s := initial [(.work 10,unary M),(.work 11,unary r),(.work 19,ulist [1,3]),
+    (.work 40,unary p),(.work 41,enc 5 (-7)),(.work 42,enc 5 8),(.work 44,unary q)]
+  let v := Function.update (Function.update s (.work 57) (ulist col)) (.work 58) (unary slot)
+  let result := Function.update (Function.update v (.work 54) (ulist row)) (.work 55) (unary tag)
+  check SystemTables.readBoth (SystemTables.bothCost M r n) s result
+
+def bumpIndex : Bool :=
+  let s := initial [(.work 54,ulist [1,0,1]),(.work 55,unary 3),
+    (.work 57,ulist [1,1,1]),(.work 58,unary 2),(.work 59,unary 1)]
+  let result := Function.update (Function.update s (.work 54) (ulist [1,1,1])) (.work 59) []
+  check SystemTables.bumpRow (2*(3*(2*3+3+1)+3+2)+3+2) s result
+
+/-- The mock arithmetic body consumes the row and returns the dot word unchanged. -/
+def indexedSum : Bool :=
+  let bank : List ℤ := [5,-1,0,2,7,4,6,3,-2,4,1,-1,8,9,10,-3,1,1,1,1,-1,23]
+  let s := initial [(.pw,unary 7),(.core,unary 1),(.z,enc 7 3),(.work 4,ulist [1,1,2,1]),
+    (.work 3,ulist [4]),(.work 10,unary 4),(.work 11,unary 1),(.work 25,cellWords 7 bank),
+    (.work 19,ulist [3]),(.work 40,unary 1),(.work 41,enc 7 10),(.work 42,enc 7 (-4)),
+    (.work 44,unary 14)]
+  let body : Flow SampleSweep.Reg := .seq (dropAll (.work 54)) (dropAll (.work 55))
+  let cost := SystemTables.suspendCost 4 1 +
+    SystemTables.rightCost 4 1 20 (Dot.offsetCost 6 1 4 1 5) + 9
+  check (SystemTables.withIndices SystemTables.readRight body) cost s
+    (Function.update s .a (enc 7 51))
+
+def pairedCost (w h M r S n : ℕ) : ℕ :=
+  let c := SystemTables.suspendCost M r
+  let entry := c + SystemTables.bothCost M r n + SystemTables.ordinaryCost w h M r S
+  let rhs := c + SystemTables.rightCost M r n (Dot.offsetCost w h M r S) +
+    SystemTables.scaledCost w h M r
+  SystemTables.pairCost M r (w+1) entry rhs
+
+/-- Two inactive coordinates. The bank block at [1,0] is [4,5] and
+the active column is [3,25], so its dot product is 399. The signed
+targets are in reverse order. Replacement is at [1,1], slot one. -/
+def pairedRecord (p q : ℕ) (ordinary second : ℤ) : Bool :=
+  let bank : List ℤ := [2,-3,4,5,1,7,6,-2,8,-9,10,11,-13,17]
+  let s := initial [(.pw,unary 7),(.core,unary 1),(.z,enc 7 3),(.work 4,ulist [2,3]),
+    (.work 0,cellWords 7 [5,-3]),(.work 3,ulist [1,1]),(.work 10,unary 2),(.work 11,unary 2),
+    (.work 19,ulist [2,3]),(.work 25,cellWords 7 bank),(.work 26,cellWords 7 [-5,1]),
+    (.work 34,unary 1),(.work 37,unary 2),(.work 52,[false,true])]
+  let a := enc 7 (-11)
+  let b := enc 7 21
+  let v := SystemTables.place s p q [true] [false,true] a b
+  let target := SystemTables.place s p q [true] [false,true] (enc 7 ordinary ++ a) (enc 7 second ++ b)
+  check SystemTables.pairedFlow (pairedCost 6 1 2 2 5 12) v target
+
+/-- Run the real entry through paired traversal, both determinants
+and division. For one slot, m=2, both entries of D equal 2. At level
+one the old coefficients are 48 and 6. The next shifted cell is 24. -/
+def solvedCell : Bool :=
+  let s := initial [(.pw,unary 10),(.core,unary 1),(.z,enc 10 2),(.work 4,ulist [2]),
+    (.work 0,cellWords 10 [1]),(.work 3,ulist [1]),(.work 10,unary 1),(.work 11,unary 1),
+    (.work 19,ulist [3]),(.work 25,cellWords 10 [48,6,-4]),(.work 26,cellWords 10 [7]),
+    (.work 37,unary 1)]
+  let build := SystemTables.produce SystemTables.pairedFlow
+  let cost := SystemTables.measureCost 1 1 + SystemTables.populateCost 2 (pairedCost 9 1 1 1 2 2)
+  let target := SystemTables.prepared s 2 9 (tableOf [[1,-2],[0,4]]) (tableOf [[1,384],[0,192]])
+  check build cost s target &&
+    check SystemTables.pairedCell
+      (cost + SystemTables.finishCost 2 9 1 + finishCellCost 9) s
+      (Function.update s .total (enc 10 24))
+
+/-- Start with the unshifted scalar 4 and initial bank [6,1]. Preserve
+the caller's active word, scalar and bank suffixes across the whole loop. -/
+def finishedFrame (steps : ℕ) (answer : ℤ) : Bool :=
+  let base := initial [(.pw,unary 12),(.core,unary 1),(.z,enc 12 2),(.work 4,ulist [2]),
+    (.work 0,cellWords 12 [1]),(.work 10,unary 1),(.work 11,unary 1),
+    (.work 19,ulist [3]),(.work 20,cellWords 12 [(steps : ℤ)+1,-5]),
+    (.work 24,cellWords 12 [-13]),(.work 25,cellWords 12 [7,-1])]
+  let s := Function.update (Function.update base (.work 24) (cellWords 12 [4,-13]))
+    (.work 25) (cellWords 12 [6,1,7,-1])
+  let build := SystemTables.measureCost 1 1 + SystemTables.populateCost 2 (pairedCost 11 1 1 1 2 2)
+  let cost := max (build + SystemTables.finishCost 2 11 steps) (Dot.cost 11 1 1 1 2)
+  check SystemTables.pairedFinish (operandCap 1 1 11 steps cost) s
+    (Function.update base .total (enc 12 answer))
+
+/-- A one-slot recursive call with active-first targets. No initial
+scalar or bank is supplied for this call. Preserve older stack suffixes.
+The fixed limits here and in the sweep tests are simulator fuel. -/
+def recursiveFrame (targets : List ℤ) (answer : ℤ) : Bool :=
+  let s := initial [(.pw,unary 12),(.core,unary 1),(.z,enc 12 2),(.work 4,ulist [2]),
+    (.work 0,cellWords 12 targets),(.work 10,unary 1),(.work 11,unary targets.length),
+    (.work 19,ulist [3]),(.work 20,cellWords 12 [-5]),(.work 22,[true,false]),
+    (.work 24,cellWords 12 [-13]),(.work 25,cellWords 12 [7,-1])]
+  check (childRoute pairedRecursive) 10000000 s (Function.update s .total (enc 12 answer))
+
+/-- Check the emitted pairs independently of lagRecords, then pass the
+actual stacks to the interpolation flow. Both constant coefficients are
+one, before weighting by the factorials of the census entries. -/
+def maskToCoefficient (u : SampleSweep.Context) (G : ℕ) (keep : ℕ → Bool)
+    (pairs : List ℤ) : Bool :=
+  let s := masked u 24 G keep
+  let target := Function.update (SampleSweep.bank u 24 3 [] (cellWords 24 pairs)) .den (enc 24 1)
+  checkThen pairedSweep 20000000 s target fun v =>
+    testLagrangeOn 3 24 8 (v .idx) (v .tab) (v .den) (v .pw) 1
+
+def emptyCoreSweep : Bool :=
+  maskToCoefficient ⟨0,2,[2]⟩ 3 (fun _ => true) [1,13,2,39,3,79]
+
+def chainSweep : Bool :=
+  maskToCoefficient ⟨2,2,[1,1] ++ List.replicate 9 0⟩ 4 (fun i => decide (0 < i))
+    [2,9661,3,21547,4,38137]
+
+/-- No copying between the sample program and Lagrange. Supply a short
+all-pass mask and a 24-bit pair width. Include layout cleanup and leave
+the controller's source and accumulator sentinels intact. -/
+def wiredAntichain (n : ℕ) : Bool :=
+  let u : SampleSweep.Context := ⟨0,n,[n]⟩
+  let G := n+1
+  let w := Points.interpWidth n
+  let outer : Store Bus := fun
+    | .source => [false,true,false]
+    | .work .wd => unary w
+    | .work .acc => [true,false]
+    | _ => []
+  let start := wire.embed outer (Function.update (loaded u G (fun _ => true)) .pw (unary 24))
+  let target := Function.update (wire.embed outer (SampleSweep.bank u 0 0 [] [])) (.work .out) (enc w 1)
+  let extra : List Bus := [.source,.work .wd,.work .out,.work .acc,.work .spare]
+  let ks := (extra ++ observed.map wire.map ++ Lagrange.Reg.all.map lag).eraseDups
+  let F := pairedReconstruction .nop
+  let budget := cleanCost 0 n + Reader.readerCost G +
+    SampleSweep.cost 23 G (emptyCost 23 n G + 1) + Lagrange.lagrangeCost G 24 w
+  match simulateC ks 64 (flowProg F) (budget / 64 + 2) 0
+      (some (F.entry some none),(ks.map start).toArray) with
+  | some (v,ticks) => ticks ≤ budget && ks.all fun x => v x == target x
+  | none => false
+
+/-- Exercise the actual entry label, header, width flow and zero word
+before the controller starts its cover scan. -/
+def productionStart (I : Input) : Bool :=
+  let w := Points.interpWidth I.n
+  let ticks := I.n+1 + (Points.interpWidthCost I.n + 3*w + 2)
+  let initialStore : Store Bus := slots (encodeInput I) [] [] []
+  match simulate pairedCode ticks (some .header, initialStore) with
+  | (some (.body _), s) =>
+      s .source == comparisonBits I && s .size == unary I.n &&
+      s (.work .wd) == unary w && s (.work .acc) == enc w 0 &&
+      s (.work .spare) == [] && s .value == [] && s .output == [] &&
+      [Layout.Reg.X, .D, .T].all fun x => s (layout x) == []
+  | _ => false
+
+/-- The production readout is still running after the last bit.
+One more transition must leave the machine halted. -/
+def productionEnd (w x : ℕ) : Bool :=
+  let s : Store Bus := slots [] [] (enc w x).reverse []
+  let finish := simulate pairedCode w (some .trim, s)
+  match finish.1, simulate pairedCode 1 finish with
+  | some _, (none, t) =>
+      t .output == encodeCount x && t .value == [] && t .source == [] && t .size == []
+  | _, _ => false
+
+/-- Registers touched by the order loop, the two word builders and
+the mounted sweep in the short runs below. -/
+def controllerPorts : List Bus :=
+  let ports : List Bus := [.source,.size,.value,.output,.work .wd,.work .out,.work .acc,
+    .work .spare,layout .X,layout .D,layout .T]
+  let cover : List Cover.Reg :=
+    [.width,.table,.counts,.iC,.jC,.vC,.flag,.core] ++ Cover.scratch
+  let census : List Census.Reg :=
+    [.core,.width,.table,.word,.size,.census,.vertex,.bit,.count] ++ Census.scratch
+  let regs : List Loop.Reg := [.core,.width,.table,.word,.bound,.size,.census,.E,.T,.F,
+    .P,.P',.X,.Y,.X',.Y',.R,.Bad,.C',.I',.T',.Rf,.Ra,.Rs,.size']
+  (ports ++ observed.map wire.map ++ Lagrange.Reg.all.map lag ++ regs.map loop ++
+    cover.map (fun x => loop (Loop.coverReg x)) ++
+    census.map (fun x => loop (Loop.cenReg x))).eraseDups
+
+/-- Start with the encoded input alone. Substitute a short mask and
+24-bit width for the two expensive builders. Compute all samples, the
+coefficient and the factorial-weighted answer on the controller stacks. -/
+def shortAntichain (n : ℕ) : Bool :=
+  let I := antichainInput n
+  let G := n+1
+  let w := Points.interpWidth n
+  let stage := Flow.seq (pushWord (slot .grid) (unary G))
+    (.seq (pushWord (slot .mask) (Reader.bits (fun _ => true) G))
+      (.seq (pushWord (slot .pw) (unary 24)) (pairedReconstruction .nop)))
+  let program := framed (controllerEntry stage) (controllerWith stage).body
+  let s : Store Bus := slots (encodeInput I) [] [] []
+  -- The five cleanup loops each inspect one empty stack.
+  let interp := 2*G + 24 + 5 + Reader.readerCost G +
+    SampleSweep.cost 23 G (emptyCost 23 n G + 1) + Lagrange.lagrangeCost G 24 w
+  let round := interp + (n+2)*(16*w+23+Routines.mulCost w) + 8*w+8
+  let budget := Loop.ordersCost I round + (9*n*n+9*n+27)
+  let ks := controllerPorts
+  match simulateC ks 64 program (budget / 64 + 2) 0 (some .header, (ks.map s).toArray) with
+  | some (t,ticks) =>
+      -- simulateC discounts the last instruction. Here it is the actual halt.
+      decide (ticks+1 ≤ budget) && t .output == encodeCount n.factorial &&
+        ks.all fun x => x == Port.output || t x == []
+  | none => false
+
+/-- Run the actual machine from its header, checking every stack.
+Replay one transition short and consume the last transition separately. -/
+def checkHalt (name : String) (input : List Bool) (answer fuel : ℕ) : IO Unit := do
+  let expected := encodeCount answer
+  let start := Replay.initial Private input
+  let r := Replay.run adaptiveCode fuel (some .header) start
+  let used := fuel - r.1
+  unless Replay.accepts r expected && decide (used > 0) do
+    throw <| IO.userError s!"{name} failed within {fuel} transitions"
+  let last := Replay.run adaptiveCode (used-1) (some .header) start
+  let afterHalt := Replay.run adaptiveCode 1 last.2.1 last.2.2
+  unless last.1 == 0 && last.2.1.isSome && afterHalt.1 == 0 && Replay.accepts afterHalt expected do
+    throw <| IO.userError s!"{name} failed at the halt boundary"
+  -- Wrong answers and writes to a distant scratch stack must be visible.
+  let dirty := Replay.write (slot (.work 511)) [true] r.2.2
+  if Replay.accepts r (false :: expected) || Replay.accepts (r.1,r.2.1,dirty) expected then
+    throw <| IO.userError "replay accepted a wrong word or a dirty stack"
+  IO.println s!"Full {name} returned {answer} in {used} of {fuel} transitions."
+
+def fullAntichain (n : ℕ) : IO Unit := do
+  let input := encodeInput (antichainInput n)
+  unless input == antichain n do
+    throw <| IO.userError s!"antichain {n} encoding"
+  checkHalt s!"antichain {n}" input n.factorial (emptyBudget n)
+
+/-- Reverse the comparison so that accepting the numerical ordering
+of the labels without reading the matrix would give the wrong order. -/
+def reverseEdge : Input where
+  n := 2
+  ltTable i j := decide (j < i)
+  irrefl i := by simp
+  trans := by simp only [decide_eq_true_eq]; exact fun h k => lt_trans k h
+
+/-- Each core must exhaust the labels. Compare the candidate count
+with a literal answer before running the program from the encoded bits. -/
+def fullCore (name : String) (I : Input) (answer : ℕ) : IO Unit := do
+  unless (Exec.core I).length == I.n && (Exec.candidates I).card == answer do
+    throw <| IO.userError s!"{name} core or reference answer"
+  checkHalt name (encodeInput I) answer (fullBudget I.n)
+
+/-- A single edge and two isolated labels of the same interval type. -/
+def twins : Input where
+  n := 4
+  ltTable i j := decide (i < j ∧ j.val < 2)
+  irrefl i := by simp
+  trans := by
+    intro i j k hij hjk
+    simp only [decide_eq_true_eq] at *
+    exact ⟨lt_trans hij.1 hjk.1, hjk.2⟩
+
+/-- Query the last original sample and recover the coefficient separately.
+Print the bit length of the unary allocation size without making the word. -/
+def convolution (name : String) (I : Input) (answer : ℕ) : IO Unit := do
+  let h := (Exec.core I).length
+  let j := if h == 0 then 0 else 1
+  unless Loop.valid I j && (Exec.candidates I).card == 1 do
+    throw <| IO.userError s!"{name} requires one valid core order"
+  let G := Layout.points h I.n
+  let W := Reader.pairWidth h I.n
+  let point := directValue I j G
+  let value := ConvolutionReplay.orderValue (Points.order I j)
+  unless point.den == 1 && value.den == 1 &&
+      ConvolutionReplay.bits (encodeInput I) == encodeCount answer do
+    throw <| IO.userError s!"{name} sample, coefficient or encoded answer"
+  IO.println s!"Convolution {name} grid {G} width bits {W.log2+1} last {point.num} coefficient {value.num} count {answer}."
+
+/-- One proper core through halt. Replace just the grid and width builders.
+The first point fails the mask. Four points remain for a cubic. Keep the
+recursive sample solver, Lagrange flow and both dispatch tests. -/
+def shortProper : IO Unit := do
+  let I := twoChains 2 1
+  let nums := [2,3,4,5].map fun t => (directValue I 1 t).num
+  unless nums == [13427681,44924100,106020799,206526698] do
+    throw <| IO.userError "proper-core sample numerators"
+  let small := Flow.seq (pushWord (slot .grid) (unary 5))
+    (.seq (pushWord (slot .mask) (Reader.bits (fun i => decide (0 < i)) 5))
+      (.seq (pushWord (slot .pw) (unary 40)) (pairedReconstruction .nop)))
+  let stage := Flow.test (Odometer.emptyCode (loop .size)) unitCoefficient
+    (ifFull unitCoefficient small)
+  let program := framed (controllerEntry stage) (controllerWith stage).body
+  let fuel := 500000000
+  let r := Replay.run program fuel (some .header) (Replay.initial Private (encodeInput I))
+  unless Replay.accepts r (encodeCount 3) do
+    throw <| IO.userError s!"short proper core failed within {fuel} transitions"
+  IO.println s!"Short proper returned 3 in {fuel-r.1} of {fuel} transitions."
+
+/-- A single edge and an isolated label leave three possible gaps
+for the outsider. The new tests cost 1 + (3*2+3) + 1 transitions.
+Both programs should be inside the original grid power builder. -/
+def partialPrefix : Bool :=
+  let input := encodeInput (twoChains 2 1)
+  let start := Replay.initial Private input
+  let a := Replay.run adaptiveCode 50000 (some .header) start
+  let b := Replay.run pairedCode 49989 (some .header) start
+  let s := Replay.store a.2.2
+  a.1 == 0 && b.1 == 0 && a.2.1.isSome && b.2.1.isSome &&
+    s (loop .size) == unary 2 && s (loop .width) == unary 3 &&
+    s (layout .R) == unary 11 && s (layout .Y) == unary 6 &&
+    s (loop .census) == ulist ([1,1,1] ++ List.replicate 8 0) &&
+    s (.work .wd) == unary 11 && s (.work .acc) == enc 11 0 &&
+    decide (∀ i, s i = Replay.store b.2.2 i)
+
+/-- Start the original controller on the one-bit encoding of the
+empty poset. Run past the real grid and scale builders, stopping in
+the unary square of 66283 before the cubic width is allocated. -/
+def pairedWidthPrefix : Bool :=
+  let r := Replay.run pairedCode 1700000 (some .header) (Replay.initial Private [false])
+  let s := Replay.store r.2.2
+  r.1 == 0 && r.2.1.isSome && s (slot .grid) == unary 49 && s (slot .mask) == unary 49 &&
+    s (slot .base) == unary 66283 && s (slot .a) == unary 1 &&
+    (s (slot .b)).length + (s (slot .save)).length == 66283 &&
+    (s (slot .c)).length + (s (slot .tmp)).length == 66283 &&
+    !(s (slot .d)).isEmpty && s (slot .pw) == [] &&
+    s (loop .census) == ulist [0] && s (.work .wd) == unary 2 && s (.work .acc) == enc 2 0
+
+/-- No inactive digits and no population rows. -/
+def scalarCell : Bool :=
+  let s := initial [(.pw,unary 6),(.z,enc 6 1),(.work 4,ulist [1,1]),(.work 10,unary 2),
+    (.work 19,ulist [1,0]),(.work 25,cellWords 6 [1,1,-2]),(.work 34,unary 1)]
+  let cost := SystemTables.measureCost 2 0 + SystemTables.populateCost 2 (pairedCost 5 0 2 0 2 2)
+  check (SystemTables.produce SystemTables.pairedFlow) cost s
+    (SystemTables.prepared s 2 5 (tableOf [[1,0],[0,1]]) (tableOf [[1,5],[0,7]]))
+
+end Positive
+
+/-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
+positions before even ones. On two chains the words give different censuses. -/
+def censusWords (m : ℕ) : List (List ℕ) :=
+  [List.range m,(List.range m).reverse,(List.range m).rotate 1,
+    (List.range m).filter (· % 2 == 1) ++ (List.range m).filter (· % 2 == 0)]
+
+#eval show IO Unit from do
+  unless (List.range 10).all (fun n => countBits (antichain n) == encodeCount n.factorial) do
+    throw <| IO.userError "antichain count"
+  unless two true == 6 && two false == 0 do
+    throw <| IO.userError "singular matrices"
+  unless (List.range 8).all (fun n =>
+      (core (chain n)).length == n/2*2 && (candidates (chain n)).card == 1) do
+    throw <| IO.userError "chain cover or ordering"
+  unless (List.range 64).all (fun i => (List.range 64).all (arithmetic i)) do
+    throw <| IO.userError "six-bit arithmetic"
+  unless (List.range 8).all (fun n =>
+      (List.finRange n).all (fun i => (List.finRange n).all (testQuery n i))) do
+    throw <| IO.userError "matrix access"
+  unless testDivision (-63) (-7) 9 && testDivision 64 1 64 && testDivision 0 (-64) 0 do
+    throw <| IO.userError "signed normalization"
+  let small := (List.range 32).map fun i => (i : ℤ) - 16
+  unless small.all (fun x => small.all (testSigned x)) do
+    throw <| IO.userError "two's complement routines"
+  unless small.all (fun q => (small.filter (· ≠ 0)).all (testExact q)) do
+    throw <| IO.userError "exact signed division"
+  unless testRecords do
+    throw <| IO.userError "record table"
+  unless (List.range 4).all (fun r => (List.range 4).all (testOffsets r)) do
+    throw <| IO.userError "offset sweep"
+  unless (List.range 5).all (fun h => testOrders h (put 11 false) h.factorial &&
+      testOrders h (cmpFlow 7 8 14 15 11 (· == .lt)) 1) do
+    throw <| IO.userError "order sweep"
+  unless testCoreSweep (chain 0) 1 && testCoreSweep (chain 3) 1 && testCoreSweep (chain 4) 1 &&
+      testCoreSweep (twoChains 2 2) 6 do
+    throw <| IO.userError "core sweep"
+  unless [chain 0,chain 3,chain 5,twoChains 2 3,twoChains 3 3].all (fun I =>
+      (censusWords (Exec.core I).length).all (testCensus I)) do
+    throw <| IO.userError "census flow"
+  unless [chain 0,chain 3,chain 5,twoChains 2 3,divisors 6].all testCover do
+    throw <| IO.userError "cover flow"
+  unless [chain 0,chain 3,twoChains 1 2,twoChains 2 2,divisors 4].all testOrderStage do
+    throw <| IO.userError "order stage"
+  unless small.all (fun x => [-16,-5,0,7,15].all (testWordFlows 8 x)) do
+    throw <| IO.userError "word flows"
+  unless (List.range 20).all testNatWord do
+    throw <| IO.userError "unary to word"
+  unless [[],[0],[1,0],[3,2,0,1],[5],[4,4]].all (fun l =>
+      testFactorials l 1 && testFactorials l (-3)) do
+    throw <| IO.userError "factorial flows"
+  unless small.all (fun q => (small.filter (· ≠ 0)).all (testDivFlow q)) do
+    throw <| IO.userError "division flow"
+  unless (List.range 4).all (fun i => (List.range 4).all (testTableFlow i)) do
+    throw <| IO.userError "record flows"
+  unless testDetFlow 7 [[3]] && testDetFlow 7 [[1,2],[3,4]] &&
+      testDetFlow 7 [[2,0,1],[1,3,2],[1,1,1]] && testDetFlow 3 [[2,0,1],[1,3,2],[1,1,5]] &&
+      testDetFlow 9 [[0,1,2],[3,-1,4],[2,2,-3]] &&
+      testDetFlow 9 [[1,2,0,1],[0,1,3,-1],[2,0,1,1],[1,1,1,2]] do
+    throw <| IO.userError "determinant flow"
+  unless testMinors 6 1 [[1],[2]] && testMinors 6 1 [[1],[1]] && testMinors 6 1 [[0],[2]] &&
+      testMinors 6 2 [[1,1],[2,4],[3,9]] && testMinors 6 2 [[1,1],[2,4],[3,6]] do
+    throw <| IO.userError "minor sweep"
+  unless testGrid 6 1 4 [[1],[-2]] [[1],[1]] rfl && testGrid 6 1 3 [[0],[0]] [[1],[2]] rfl do
+    throw <| IO.userError "grid filter"
+  unless testTables 0 4 && testTables 1 8 && testTables 2 8 && testGridMask 2 6 3 &&
+      testGridMask 3 6 4 && (List.range 4).all (testSizes 0) do
+    throw <| IO.userError "grid tables"
+  IO.println "Passed counting, interpolation, cover, arithmetic and matrix access checks."
+  IO.println "Passed signed word, exact division and record table controller checks."
+  IO.println "Passed offset sweep, order sweep and core table oracle flow checks."
+  IO.println "Passed census flow checks."
+  IO.println "Passed greedy cover and order setup flow checks."
+  IO.println "Passed order stage checks with the census as the loop body."
+  IO.println "Passed word arithmetic and factorial product flow checks."
+  IO.println "Passed exact division and record table flow checks."
+  IO.println "Passed determinant, minor sweep and grid filter flow checks."
+  unless [chain 0,chain 1,chain 3,chain 4].all testController do
+    throw <| IO.userError "controller"
+  IO.println "Passed grid table layout and grid size checks."
+  IO.println "Passed controller checks with a consumer adding one per core order."
+  unless [chain 0,chain 1,chain 3,chain 4].all (fun I => testConsumer I 1) &&
+      (List.range 6).all (fun n => testConsumer (antichainInput n) n.factorial) do
+    throw <| IO.userError "consumer"
+  IO.println "Passed consumer checks with a stage pushing the word of one, on chains and antichains."
+  unless (List.range 6).all testInterpWidth do
+    throw <| IO.userError "interpolation width flow"
+  IO.println "Passed the bit length flow of the interpolation stage."
+  unless [antichainInput 0, antichainInput 1].all testGridRound do
+    throw <| IO.userError "grid stage in a round"
+  IO.println "Passed the grid stage in the store of a round, for the empty core order over zero and one labels."
+  let pairVals : List ℤ := [-3,0,2]
+  let pairCases : List (ℤ × ℤ × ℤ × ℤ × ℤ) :=
+    pairVals.flatMap fun x => pairVals.flatMap fun y => pairVals.flatMap fun z =>
+      pairVals.flatMap fun v => [-5,3].flatMap fun k => [(x,y,z,v,k)]
+  unless pairCases.all (fun c => testPairs 8 c.1 c.2.1 c.2.2.1 c.2.2.2.1 c.2.2.2.2) do
+    throw <| IO.userError "pairs layer"
+  IO.println "Passed the unreduced pairs layer: multiply, add, negate, scale, move and copy at their exact costs."
+  unless testLagrange 2 24 8 (fun i => [1,2][i]!) (fun i => ([3,5][i]! : ℤ)) 1 1 &&
+      testLagrange 3 44 8 (fun i => [1,2,3][i]!) (fun i => ([3,-5,2][i]! : ℤ)) 2 13 do
+    throw <| IO.userError "Lagrange stage"
+  IO.println "Passed the Lagrange stage: two and three pairs to the word of the value, within the cost bound."
+  unless (List.range 7).all (fun G => (List.range (2^G)).all fun x =>
+      testReader G (fun j => x.testBit j)) do
+    throw <| IO.userError "point reader"
+  IO.println "Passed the point reader on every bit pattern of up to six grid points."
+
+  unless Positive.dot 0 0 2 [2,1] [3,-4] (-8) &&
+      Positive.dot 1 1 3 [1,1,2,1] [-2,4,1,-1] 51 do
+    throw <| IO.userError "active dot product"
+  unless Positive.shiftedDot do
+    throw <| IO.userError "nonzero offset with partial tables"
+  unless Positive.traversal do
+    throw <| IO.userError "paired table traversal"
+  unless Positive.determinants do
+    throw <| IO.userError "scaled Cramer operands"
+  IO.println "Passed the active dot product, paired table traversal and scaled determinant checks."
+  unless Positive.replacePrefix && Positive.levelCount 0 && Positive.levelCount 5 do
+    throw <| IO.userError "replacement prefix or suspended level counter"
+  unless [8,9,10].all Positive.selected do
+    throw <| IO.userError "target column selection"
+  unless Positive.indices 2 0 2 1 0 [] [] 1 0 &&
+      Positive.indices 1 2 3 1 2 [1,0] [0,0] 0 2 &&
+      Positive.indices 2 2 12 10 11 [0,2] [0,1] 0 3 &&
+      Positive.indices 2 2 12 9 5 [1,1] [1,0] 1 1 do
+    throw <| IO.userError "decoding system offsets and tags"
+  unless Positive.indexedSum do
+    throw <| IO.userError "decoded population sum and tuple restoration"
+  unless Positive.bumpIndex do
+    throw <| IO.userError "incrementing a decoded row digit"
+  IO.println "Passed the bank, level, replacement, index and population sum checks."
+
+  unless Positive.pairedRecord 3 5 1 1 && Positive.pairedRecord 3 1 (-6) (-6) &&
+      Positive.pairedRecord 3 2 18 18 && Positive.pairedRecord 3 9 0 0 &&
+      Positive.pairedRecord 9 4 0 435 && Positive.pairedRecord 9 5 (-13) 774 &&
+      Positive.pairedRecord 9 6 0 (-1596) && Positive.pairedRecord 9 7 39 1995 do
+    throw <| IO.userError "paired CE and PC entries, replacement and restoration"
+  unless Positive.scalarCell && Positive.solvedCell do
+    throw <| IO.userError "paired traversal or successor quotient"
+  unless Positive.finishedFrame 0 24 && Positive.finishedFrame 2 320 do
+    throw <| IO.userError "positive frame, quotient or restoration of older banks"
+  IO.println "Passed paired entries, both tables, a successor cell and zero- and two-step frames."
+  unless Positive.recursiveFrame [] 1 && Positive.recursiveFrame [-1,1] 0 &&
+      Positive.recursiveFrame [0,1] 4 && Positive.recursiveFrame [2,0] 12 &&
+      Positive.recursiveFrame [1,1,1] 192 && Positive.recursiveFrame [3,1] 320 do
+    throw <| IO.userError "recursive descent, bank construction or return"
+  IO.println "Passed recursive calls including negative, zero, nested and multi-level targets."
+  unless Positive.emptyCoreSweep && Positive.chainSweep do
+    throw <| IO.userError "mask, sample sweep or interpolation of the emitted records"
+  IO.println "Passed mask through interpolation for a two-label antichain and chain."
+  unless Positive.wiredAntichain 0 && Positive.wiredAntichain 3 do
+    throw <| IO.userError "mounted sample sweep, interpolation or preservation of outer stacks"
+  IO.println "Passed the mounted sweep and interpolation on zero and three labels."
+  unless [antichainInput 0, antichainInput 3, chain 2].all Positive.productionStart &&
+      (List.range 7).all (fun w => (List.range (2^w)).all (Positive.productionEnd w)) do
+    throw <| IO.userError "production entry, accumulator preparation, trim or halt"
+  unless Positive.shortAntichain 0 && Positive.shortAntichain 3 do
+    throw <| IO.userError "short-grid controller from the encoded input through halt"
+  IO.println "Passed production entry and readout, and two short-grid controller runs."
+
+  for n in List.range 6 do
+    Positive.fullAntichain n
+  Positive.fullCore "edge" (chain 2) 1
+  Positive.fullCore "reverse" Positive.reverseEdge 1
+  Positive.fullCore "matching" (twoChains 2 2) 6
+  unless Positive.partialPrefix do
+    throw <| IO.userError "proper nonempty core failed to enter the production grid builder"
+  IO.println "Passed the proper-core prefix comparison at the eleven-transition offset."
+
+  unless Positive.pairedWidthPrefix do
+    throw <| IO.userError "original grid, mask, scale or unary width preparation"
+  IO.println "Passed the original 49-point grid and reached the unary square of 66283."
+
+  for n in List.range 6 do
+    Positive.convolution s!"antichain {n}" (antichainInput n) n.factorial
+  Positive.convolution "edge" (chain 2) 1
+  Positive.convolution "isolated" (twoChains 2 1) 3
+  Positive.convolution "chain" (chain 3) 1
+  Positive.convolution "twins" Positive.twins 12
+  Positive.shortProper
+
+end HasseCoverChecks

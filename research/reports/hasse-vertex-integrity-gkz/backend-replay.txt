@@ -1,0 +1,10 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'RowForcing.exact_coordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+general moment backend 20 rational targets, 7 zero-weight targets
+3 3 2
+3 2 2
+5 16 3
+5 16 3
+5 30 3
+5 complete posets, 13 prime reconstructions
+integrity oracle comparisons 1099 nontrivial discovered-anchor count 288

@@ -1,0 +1,461 @@
+"""Interpret the small-core paths of PR 187 independently in Python.
+
+Read the actual Flow expressions and unary Code trees, including the
+branch and scratch-stack arguments. Model the register maps, matrix query
+and arithmetic calls separately. No Lean terms are elaborated here. The
+grid path stops in the power builder, before the expensive unary widths.
+"""
+from collections import defaultdict
+from functools import lru_cache
+from math import factorial
+from pathlib import Path
+import re
+
+
+# Only these named definitions are in the expression language below.
+# Section variables r become explicit parameters at the call sites.
+FLOWS = {
+    "UnaryFlow": "moveRun moveAll forkAll transferRun peekRun copyAll dropAll cmpFlow times "
+                 "transferAll nth bumpFlow",
+    "Odometer": "borrow refill decrement sweep",
+    "OffsetSweep": "guard",
+    "OrderFilter": "countBit visit scan step pairs ordered",
+    "CoreOrders": "orderSweep",
+    "OrderSetup": "countAll setupFlow",
+    "CoreOracle": "ask coreOracle",
+    "CensusFlow": "mark fetch passStep pass typeFlow eqPass backPass lowPass labelStep "
+                  "initCensus censusFlow",
+    "CoverFlow": "query interStep interFlow readCount bumpBoth markFlow pairStep rowFlow "
+                 "scanFlow listStep listFlow initFlow coverFlow",
+    "OrderLoop": "body loopFlow frontFlow ordersFlow",
+    "WordFlow": "moveWord copyWord zeroWord oneWord incrFlow mulByFlow factFlow runFactFlow "
+                "factorialsFlow",
+    "Stage": "addToFlow",
+    "Points": "interpWidthFlow",
+    "GridSize": "mulU dbl pow2U typesF slotsF pointsF sizes gridOf",
+    "Controller": "bodyOf",
+    "PairedController": "controllerWith pairedBody",
+    "PairedRun": "pairedInterpolation",
+    "CoreDispatch": "adaptiveBody adaptiveInterpolation unitCoefficient",
+    "CoreProbe": "ifFull",
+}
+CODES = {
+    "UnaryFlow": "put drop runCode allCode forkCode dropAllCode cmpCode timesCode peekCode",
+    "Odometer": "zeroTop unitTop running",
+    "OffsetSweep": "popCode",
+    "OrderFilter": "emptyCode",
+}
+
+
+@lru_cache(None)
+def source(module):
+    return Path(__file__).with_name(f"Hasse{module}.lean").read_text(encoding="utf-8")
+
+
+def definitions(extra=()):
+    result = {}
+    for group in (FLOWS, CODES, dict(extra)):
+        for module, names in group.items():
+            for name in names.split():
+                (args, body), = re.findall(
+                    rf"^(?:private )?def {name}\b([^\n]*?) :=(.*(?:\n  .*)*)", source(module), re.M)
+                params = re.findall(r"\(([\w' ]+) : ", args)
+                if re.search(r"\br\b", body) and module in (
+                        "CensusFlow", "CoverFlow", "OrderLoop", "GridSize"):
+                    params.insert(0, "r")
+                assert name not in result
+                result[name] = (" ".join(params).split(), body.strip(), group is CODES)
+    return result
+
+
+def loop(key):
+    return {".width": ".size", ".table": ".source", ".size": "slot.core",
+            ".census": "slot.counts"}.get(key, "loop" + key)
+
+
+def layout(key):
+    return {".H": "slot.core", ".Nv": ".size", ".grid.G": "slot.grid"}.get(key, "grid" + key)
+
+
+def tokens(text):
+    return re.findall(r"[\w'.]+|:=|=>|==|\S", text)[::-1]
+
+
+def parse_code(text, env):
+    """Read the finite take/put decision tree at one control label."""
+    stream = tokens(text)
+
+    def consume(expected):
+        if stream.pop() != expected:
+            raise ValueError(text)
+
+    def value():
+        word = stream.pop()
+        if word == "(":
+            if stream[-1] == ")":
+                stream.pop()
+                return None
+            result = node()
+            consume(")")
+            return result
+        return env.get(word, {"true": True, "false": False}.get(word, word))
+
+    def node():
+        op = stream.pop()
+        if op == ".step":
+            return value()
+        if op == ".put":
+            return op, value(), value(), value()
+        if op == ".jump":
+            return op, value()
+        if op == ".halt":
+            return op,
+        if op == "res":
+            assert env["res"] == "isEq"
+            return value() == ".eq"
+        if op == ".body":
+            consume("entry")
+            return op
+        if op != ".take":
+            raise ValueError((op, text))
+        key = value()
+        consume("fun")
+        choices = {}
+        while len(choices) < 3:
+            if stream[-1] == "|":
+                stream.pop()
+            tag = stream.pop()
+            if tag == "some":
+                pattern = stream.pop()
+                matches = {"true": [True], "false": [False], "b": [False, True],
+                           "_": [False, True]}[pattern]
+            elif tag == "none":
+                matches = [None]
+            else:
+                assert tag == "_"
+                matches = [False, True, None]
+            consume("=>")
+            branch = node()
+            for bit in matches:
+                choices.setdefault(bit, branch)
+        return op, key, choices
+
+    result = node()
+    if stream:
+        raise ValueError((stream, text))
+    return result
+
+
+def program(entry, *, extra=(), primitives=(), arguments=()):
+    """Resolve the parenthesized applications, let bindings and stack arguments."""
+    defs = definitions(extra)
+    unit = dict(zip(("lhs", "rhs", "out", "factor", "saved", "result", "quo"),
+                    ("slot."+c for c in "abcdefg"), strict=True))
+    assert "⟨slot a, slot b, slot c, slot d, slot e, slot f, slot g⟩" in source("SweepStage")
+
+    def resolve(text, env):
+        stream = tokens(text)
+
+        def atom():
+            word = stream.pop()
+            if word == "(":
+                expr = call()
+                if stream.pop() != ")":
+                    raise ValueError(text)
+                return expr
+            if word in env:
+                return env[word]
+            if word in defs and not defs[word][0]:
+                return expand(word, [])
+            if word.startswith("u."):
+                return env["u"][word[2:]]
+            return {"unit": unit, "loop": loop, "layout": layout, ".nop": (".nop",),
+                    "true": True, "false": False}.get(word, word)
+
+        def call():
+            op = stream.pop()
+            if op == "·":
+                assert stream.pop() == "==" and stream.pop() == ".eq"
+                return "isEq"
+            if op == "r" and stream[-1] == "∘":
+                stream.pop()
+                projection = stream.pop()
+                common = {".width", ".table", ".core"}
+                if projection == "cenReg":
+                    common.update({".word", ".size", ".census"})
+                else:
+                    assert projection == "coverReg"
+                prefix = ".cen" if projection == "cenReg" else ".cover"
+                return lambda key: env["r"](key if key in common else prefix+key)
+            if op in ("r", "ρ", "loop"):
+                return env.get(op, loop)(atom())
+            if op in (".work", ".cover", ".grid"):
+                return op + atom()
+            if op == "slot":
+                return "slot." + atom().lstrip(".")
+            if op == "Flow.seq":
+                op = ".seq"
+            if not op.startswith("."):
+                op = op.split(".")[-1]
+            if op in defs:
+                return expand(op, [atom() for _ in defs[op][0]])
+            arity = {".seq": 2, ".test": 3, ".loop": 2, "askTable": 6, "mulFlow": 1,
+                     "addFlow": 1, "gridMask": 1, "widthF": 1, "pairedReconstruction": 1}
+            return op, *(atom() for _ in range(arity[op]))
+
+        while stream[-1] == "let":
+            stream.pop()
+            key = stream.pop()
+            assert stream.pop() == ":="
+            env[key] = call()
+        tree = call()
+        if stream:
+            raise ValueError((text, stream))
+        return tree
+
+    def expand(name, args):
+        if name in primitives:
+            return name, *args
+        params, body, code = defs[name]
+        env = dict(zip(params, args, strict=True))
+        if code:
+            tree = parse_code(body, env)
+            return (".step", tree) if name in ("put", "drop") else tree
+        tree = resolve(body, env)
+        if name in ("unitCoefficient", "pairedInterpolation", "pow2U", "ordered"):
+            return "observe", name, tree
+        return tree
+
+    return expand(entry, arguments)
+
+
+class Cutoff(Exception):
+    pass
+
+
+class Machine:
+    """Top is at the right of each Python list. Tests cost one tick, including exits."""
+
+    def __init__(self, bits, fuel, stop_at_grid=False):
+        self.stop_at_grid = stop_at_grid
+        self.stacks = defaultdict(list)
+        self.stacks[".source"] = bits[::-1]
+        self.fuel = fuel
+        self.clock = 0
+        self.observed = defaultdict(list)
+
+    def tick(self):
+        if self.clock == self.fuel:
+            raise Cutoff
+        self.clock += 1
+
+    def issue(self, tree):
+        self.tick()
+        bit = None
+        while True:
+            op, *args = tree
+            if op == ".halt":
+                return None
+            if op == ".jump":
+                return bit if args[0] == "b" else args[0]
+            stack = self.stacks[args[0]]
+            if op == ".take":
+                bit = stack.pop() if stack else None
+                tree = args[1][bit]
+            else:
+                assert op == ".put"
+                stack.append(bit if args[1] == "b" else args[1])
+                tree = args[2]
+
+    def read(self, stack):
+        self.tick()
+        return stack.pop() if stack else None
+
+    def query(self, row, width, addr, saved, table, result):
+        # Row.query, including the final put in Odometer.askTable.
+        assert not saved
+        while self.read(row) is not None:
+            while self.read(width) is not None:
+                addr.append(True)
+                saved.append(True)
+            while self.read(saved) is not None:
+                width.append(True)
+        while self.read(addr) is not None:
+            saved.append(table.pop())
+        bit = table[-1]
+        while (v := self.read(saved)) is not None:
+            table.append(v)
+            addr.append(True)
+        while self.read(addr) is not None:
+            pass
+        self.tick()
+        result.append(bit)
+
+    def arithmetic(self, u, multiply):
+        x, y, out, factor, saved, result, quo = [self.stacks[key] for key in u.values()]
+        assert len(x) == len(y) and not any((out, factor, saved, result, quo))
+        if not multiply:
+            carry = 0
+            while (a := self.read(x)) is not None:
+                carry, digit = divmod(a + y.pop() + carry, 2)
+                saved.append(bool(digit))
+            while (bit := self.read(saved)) is not None:
+                out.append(bit)
+            return
+        # MulPhase.load, zero, back, start, feed, rewind, clean.
+        while (bit := self.read(x)) is not None:
+            factor.append(bit)
+        while (bit := self.read(y)) is not None:
+            saved.append(bit)
+            out.append(False)
+        while (bit := self.read(saved)) is not None:
+            y.append(bit)
+        while (e := self.read(factor)) is not None:
+            prev = carry = 0
+            while (b := self.read(y)) is not None:
+                saved.append(b)
+                carry, digit = divmod(prev + (e and b) + carry, 2)
+                prev = out.pop()
+                result.append(bool(digit))
+            while (bit := self.read(saved)) is not None:
+                y.append(bit)
+                out.append(result.pop())
+        while self.read(y) is not None:
+            pass
+
+    def run(self, tree):
+        op, *args = tree
+        if op == ".seq":
+            self.run(args[0])
+            self.run(args[1])
+        elif op == ".step":
+            self.issue(args[0])
+        elif op == ".test":
+            self.run(args[1] if self.issue(args[0]) else args[2])
+        elif op == ".loop":
+            while self.issue(args[0]):
+                self.run(args[1])
+        elif op == "observe":
+            self.observed[args[0]].append(self.clock)
+            if self.stop_at_grid and args[0] == "pairedInterpolation":
+                raise Cutoff
+            self.run(args[1])
+        elif op == "askTable":
+            self.query(*(self.stacks[i] for i in args))
+        elif op in ("addFlow", "mulFlow"):
+            self.arithmetic(args[0], op == "mulFlow")
+        elif op != ".nop":
+            raise ValueError(f"outside the supported paths at {op}")
+
+    def framed(self, body):
+        arms = dict(re.findall(r"^  \| (\.\w+) => (\.take .*(?:\n    .*)*)",
+                               source("Ports"), re.M))
+        code = {key: parse_code(text, {"true": True, "false": False})
+                for key, text in arms.items()}
+        label = ".header"
+        try:
+            while label:
+                if label == ".body":
+                    self.run(body)
+                    label = ".trim"
+                else:
+                    label = self.issue(code[label])
+        except Cutoff:
+            return False
+        return True
+
+    def contents(self):
+        return {k: v[::-1] for k, v in self.stacks.items() if v}
+
+
+def encode(n, relation):
+    return [True]*n + [False] + [(i, j) in relation for i in range(n) for j in range(n)]
+
+
+def digits(count):
+    return [c == "1" for c in bin(count)[:1:-1]]
+
+
+def check_order(body, original, pred, core, count, fuel):
+    """Check a halt or compare both programs at the first actual grid call."""
+    n, h = len(pred), len(core)
+    relation = {(i, j) for i in range(n) for j in range(n) if pred[j] >> i & 1}
+    bits = encode(n, relation)
+    m = Machine(bits, fuel, stop_at_grid=True)
+    if h == 0 or h == n:
+        assert m.framed(body)
+        assert m.contents() == {".output": digits(count)}
+        assert len(m.observed["ordered"]) == h**h
+        assert len(m.observed["unitCoefficient"]) == (count if h else 1)
+        return ("full" if h else "empty"), None
+    other = Machine(bits, fuel, stop_at_grid=True)
+    assert not m.framed(body) and not other.framed(original)
+    assert m.observed["pairedInterpolation"] == [m.clock]
+    assert other.observed["pairedInterpolation"] == [other.clock]
+    assert m.clock == other.clock + 3*h + 5 and m.contents() == other.contents()
+    assert m.contents()["slot.core"] == [True]*h
+    assert m.contents()["loop.core"] == [b for i in sorted(core) for b in [True]*i+[False]]
+    assert m.contents()[".size"] == [True]*n
+    assert m.contents()[".source"] == bits[n+1:]
+    pops = []
+    value = 0
+    for b in m.contents()["slot.counts"]:
+        if b:
+            value += 1
+        else:
+            pops.append(value)
+            value = 0
+    assert not value and sum(pops) == n and len(pops) == h + (h+1)**2
+    return "proper", tuple(pops)
+
+
+def check_prefix(body):
+    bits = encode(3, {(0, 1)})
+    a = Machine(bits, 50000)
+    b = Machine(bits, 49989)
+    assert not a.framed(body) and not b.framed(program("pairedBody"))
+    assert a.contents() == b.contents()
+    assert a.observed["pairedInterpolation"] == [b.observed["pairedInterpolation"][0]+11]
+    assert not a.observed["unitCoefficient"] and len(a.observed["pow2U"]) == 1
+    state = a.contents()
+    for name, n in (("slot.core", 2), (".size", 3), ("grid.R", 11),
+                    ("grid.Y", 6), (".work.wd", 11)):
+        assert state[name] == [True]*n
+    assert state[".work.acc"] == [False]*11
+    assert state["slot.counts"] == [True, False]*3 + [False]*8
+    assert state[".source"] == bits[4:]
+
+
+def predictions():
+    """Return independent expected (case, count, transitions, fuel) rows."""
+    if not __debug__:
+        raise RuntimeError("enable assertions for flow replay")
+    from runpy import run_path
+    costs = run_path(str(Path(__file__).with_name("check-time-bounds.py")))
+    defs = costs["definitions"]()
+    body = program("adaptiveBody")
+    check_prefix(body)
+    cases = [(f"antichain {n}", n, set(), factorial(n)) for n in range(6)]
+    cases.extend([("edge", 2, {(0, 1)}, 1), ("reverse", 2, {(1, 0)}, 1),
+                  ("matching", 4, {(0, 1), (2, 3)}, 6)])
+    rows = []
+    for name, n, relation, count in cases:
+        budget = "fullBudget" if relation else "emptyBudget"
+        fuel = costs["evaluate"](defs, budget, costs["polynomial"](n))[""]
+        bits = encode(n, relation)
+        m = Machine(bits, fuel)
+        assert m.framed(body), (name, m.clock)
+        assert m.contents() == {".output": digits(count)}
+        assert len(m.observed["ordered"]) == (n**n if relation else 1)
+        assert len(m.observed["unitCoefficient"]) == (count if relation else 1)
+        assert not m.observed["pairedInterpolation"]
+        short = Machine(bits, m.clock-1)
+        assert not short.framed(body) and short.contents() == m.contents()
+        rows.append((name, count, m.clock, fuel))
+    return rows
+
+
+if __name__ == "__main__":
+    for name, count, clock, fuel in predictions():
+        print(f"Python model {name} returned {count} in {clock} of {fuel} transitions.")
+    print("Proper-core prefixes matched at 50000 and 49989. No Lean execution.")

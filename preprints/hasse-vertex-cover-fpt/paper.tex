@@ -1,0 +1,238 @@
+% Fixed-layout LaTeX for cached Tectonic. No shell commands or external resources.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,textwidth=6.10in,textheight=8.75in,top=1.09in,
+headheight=13pt,headsep=14pt,footskip=25pt]{geometry}
+\def\ink{\special{color rgb 0.1 0.19 0.32}}
+\def\blue{\special{color rgb 0.03 0.33 0.49}}
+\def\black{\special{color rgb 0 0 0}}
+\def\titlefont{\bfseries\fontsize{18}{22}\selectfont}
+\def\sectionfont{\bfseries\fontsize{14.4}{17}\selectfont}
+\font\smalltext=rm-lmss10 at 9pt
+\makeatletter
+\def\@oddhead{\blue{\smalltext ENUMERATIVE COMBINATORICS}\hfil
+{\smalltext Counting by Hasse vertex cover}\black}
+\def\@oddfoot{\ink{\smalltext Fixed-parameter algorithms\hfil December 2026\quad\thepage}\black}
+\makeatother
+\begin{document}
+\def\paperinfo{/Title (Counting linear extensions by Hasse vertex cover)
+  /Subject (A fixed-parameter algorithm for finite posets)}
+\ifdefined\pdfinfo
+  \pdfinfo{\paperinfo}
+\else
+  \special{pdf:docinfo << \paperinfo >>}
+\fi
+\fontsize{10.5}{14}\selectfont
+\parindent=13pt \parskip=3pt
+\abovedisplayskip=6pt plus2pt minus1pt
+\belowdisplayskip=6pt plus2pt minus1pt
+\abovedisplayshortskip=4pt \belowdisplayshortskip=4pt
+\tolerance=1500 \emergencystretch=1.5em
+\def\head#1#2{\noindent\ink{\sectionfont #1\quad #2}\par
+ \vskip5pt\hrule height .55pt\black\vskip7pt}
+\def\sub#1{\par\vskip4pt\noindent\blue{\bf #1.}\black\enspace}
+\def\boxnote#1{\vfill\noindent\blue\vrule width 2pt\hskip10pt
+\vbox{\hsize=5.85in\black\parindent=0pt #1\par}\black}
+\def\bin#1#2{{#1\choose #2}}
+\def\N{{\bf N}}
+\def\Q{{\bf Q}}
+\def\pair#1#2{\langle #1,#2\rangle}
+\noindent\ink{\titlefont Counting linear extensions by\\[2pt] Hasse vertex cover}\black\par
+\vskip8pt\hrule height .6pt\vskip7pt
+
+\noindent In a finite poset, a pair $x<y$ is a cover relation if no label lies strictly
+between them. Let $k$ be the minimum number of labels meeting every such
+pair. Given the strict comparison matrix on $n$ distinct labels, how much
+work is needed to count all permutations respecting the order?
+
+\sub{Theorem}
+There is a deterministic exact algorithm using $f(k)(n+1)^d$ bit operations
+for a primitive-recursive $f$ and an absolute constant $d$. The input
+supplies neither $k$ nor a vertex cover. The output is the count in binary.
+
+\sub{Find the core}
+Test every ordered pair against every possible intermediate label.
+Scan the resulting cover relations, taking both endpoints whenever both
+are still unchosen. The selected edges are disjoint and each meets any
+minimum vertex cover. The chosen labels thus form a cover $H$ of size
+$h\leq 2k$. Enumerate the permutations of $H$, discarding inversions.
+Every full extension has exactly one surviving subsequence on $H$.
+
+\sub{Fix a surviving order}
+Number the core positions from 1 through $h$. Outside label $x$ may use
+gap $j$, after exactly $j$ core labels, when all core predecessors have
+positions at most $j$ and all core successors have positions greater than
+$j$. These conditions describe an interval in $\{0,\ldots,h\}$.
+
+They enforce comparisons between outsiders too. If $x<y$ are both outside,
+the first step on a saturated chain from $x$ to $y$ ends at a core label
+strictly below $y$. That label separates every allowed gap of $x$ from
+every allowed gap of $y$. Consequently the order inside each gap is free.
+
+\sub{Count words}
+Put labels with the same allowed interval into a type. For a uniform
+implementation use $M=2h+2$ slots numbered from zero. Slot zero is
+empty, slot $2i$ holds core label $i$ alone, and $2j+1$ is gap $j$.
+Use a private type for each core label and one type per pair of gap
+endpoints, including unused pairs. Thus $R=h+(h+1)^2$. Write $N_r$ for
+the type populations and $D_{ir}$ for the zero-one acceptance matrix.
+
+The contribution of this order is
+$$\left(\prod_{r=1}^R N_r!\right)
+ [z^N]\prod_{i=1}^{M}(1-D_i\cdot z)^{-1}.$$
+Here the rows are renumbered from 1. Each factor enumerates one ordered
+word by its letters. Across the words, labeling the occurrences of type
+$r$ bijectively gives $N_r!$ choices. Reading the slots recovers the
+extension, and splitting at the core labels recovers all slots.
+\boxnote{For an antichain $H$ can be empty. One free gap then has all $n$
+labels of one type. Its word coefficient is one and labeling gives $n!$,
+including one extension at $n=0$.}
+\newpage
+
+\head{1}{A bounded array of neighboring coefficients}
+For rational rows $D_i$ and positive integer multiplicities $m_i$, set
+$$G(m,N)=[z^N]\prod_i(1-D_i\cdot z)^{-m_i}.$$
+A population with a negative coordinate has coefficient zero. Start with
+all multiplicities one. The following two recurrences are the convolution
+and population equations of the class-oriented method of moments.
+Multiplying by $1-D_i\cdot z$ and differentiating in $z_r$ give
+$$G(m+e_i,N)=G(m,N)+\sum_r D_{ir}G(m+e_i,N-e_r),\eqno{\rm (C)}$$
+$$N_r G(m,N)=\sum_i m_iD_{ir}G(m+e_i,N-e_r).\eqno{\rm (P)}$$
+Both equations respect the zero convention for signed offsets.
+
+\sub{Advance one coordinate}
+With $r+1$ types, hold the inactive targets $A$ of the first $r$ types
+fixed. For the last type advance $v$ from zero to the requested value.
+For $a\in\N^r$ with $|a|\leq M$, keep the replicated entries
+$$g_{i,a}(v)=G(m+e_i,(A-a,v)).$$
+At $v>0$, equation (P) for the active type gives each unreplicated entry
+$G(m,(A-a,v))$ from the previous array by division by $v$.
+For $|a|<M$ take (C) for every station and (P) for every inactive type.
+After moving known terms to the right, the equations have left sides
+$$g_{i,a}-\sum_{s=1}^r D_{is} g_{i,a+e_s},
+\qquad \sum_i m_iD_{is} g_{i,a+e_s}\quad(1\leq s\leq r).$$
+The first right side is the unreplicated value plus
+$D_{i,r+1}g_{i,a}(v-1)$. The second is the unreplicated value times
+$A_s-a_s$. The system is square, since
+$$M\bin{M+r}{r}=(M+r)\bin{M+r-1}{r}.$$
+
+\sub{Initialize on a smaller alphabet}
+At $v=0$, set the active variable to zero in the product. Recursively
+compute each array cell with the last column deleted, the corresponding
+offset target and multiplicity $m+e_i$. The unreplicated zero-level
+answer uses $m$ itself. A negative active target returns zero, and an
+empty alphabet returns one. Recursion occurs only at initialization.
+The final unreplicated answer at a positive level requires just (P)
+on the preceding array.
+
+\sub{Why size matters}
+The array width is at most $M2^{M+R}$ and recursion depth at most $R$.
+No descendant increases an inactive population. In particular, there
+are at most $n$ positive levels in each call. Materializing each array
+once prevents repeated recursion through individual matrix entries.
+\boxnote{What remains is to solve the same square system for every
+right side. We prove invertibility on a generic set of matrices, then
+recover the requested value even when the zero-one matrix is singular.}
+\newpage
+
+\head{2}{Why the square system is invertible}
+Assume every square minor of the inactive matrix is nonzero, as is every
+square minor formed by adjoining a column of ones to selected inactive
+columns. In a homogeneous solution the first equations give
+$g_{i,a}=\sum_s D_{is}g_{i,a+e_s}$. Hence the terminal entries $|a|=M$
+determine the solution. If $r=0$, the equations already force it to zero.
+
+\sub{Descend on support}
+Fix a potential terminal support $T$ of size $1\leq j\leq M$,
+write $p=M-j$, and assume all terminal entries of larger support vanish.
+Restrict the rows to $T$. For $\gamma$ of support $T$ with
+$|\gamma|=M-q$, apply the second equation at $a=\gamma-e_s$ for
+each $s\in T$. Expand $g_{i,\gamma}$ by $q$ applications of the first
+equations. Any term using a coordinate outside $T$ vanishes by induction.
+Thus
+$$\sum_i m_iD_{is}\sum_{|\beta|=q}
+ {q!\over\beta!}D_i^\beta g_{i,\gamma+\beta}=0.$$
+Define $H_i(X)=m_i\sum_{|\delta|=p} g_{i,{\bf1}_T+\delta}X^\delta/\delta!$
+in the $j$ variables of $T$. Here $\beta!$ is a product of coordinate
+factorials. Dividing the displayed equation by $q!(\gamma-{\bf1}_T)!$
+identifies exactly the coefficient of $t^q X^{\gamma-{\bf1}_T}$ in
+$$\sum_i D_{is} H_i(X+tD_i)=0,\qquad s\in T.$$
+All degree-$p$ coefficients arise. The map from the $M$ forms $H_i$
+to the $j$ left sides is square by
+$M\bin{M-1}{j-1}=j\bin{M}{j}$.
+
+\sub{Evaluate the dual forms}
+Pair matching monomials by their multi-index factorial, pairing distinct
+monomials by zero. Expanding a monomial shows that the transpose of the
+substitution $X\mapsto X+tD_i$ is restriction to $\tau=D_i\cdot Z$.
+Hence a dual kernel element is a vector $F$ of $j$ homogeneous forms of
+degree $p$ in $(Z,\tau)$ satisfying $D_i\cdot F(Z,D_i\cdot Z)=0$ for all $i$.
+
+Put $L_i=\tau-D_i\cdot Z$. For each $j$-set $I$ of rows, the equations
+$L_i=0$ for $i\in I$ have a unique point $v_I$ with $\tau=1$, by the
+ordinary minors. No further $L_i$ vanishes there, by the augmented
+minors. The same row independence forces $F(v_I)=0$.
+The $\bin{M}{j}$ forms $\prod_{i\notin I}L_i$ have a diagonal evaluation
+matrix with nonzero diagonal at these points. Their number is the full
+dimension of degree-$p$ forms in $j+1$ variables. Therefore evaluation is
+injective and every component of $F$ is zero.
+
+The square map now has zero kernel. Since $m_i$ is positive, all terminal
+entries on $T$ vanish. Descending through the supports and then the offsets
+proves invertibility for every permitted multiplicity and population.
+\newpage
+
+\head{3}{Removing genericity and paying for exact arithmetic}
+Number the rows and columns by distinct positive integers within each
+family, using consecutive numbers. Put $B_{ir}=i^r$ and $D(t)=D+tB$.
+All required minors of $B$ are nonzero. Indeed, a nontrivial combination
+of $j$ distinct monomials has at most $j-1$ distinct positive roots:
+divide by the least power, differentiate and apply Rolle's theorem
+inductively. For an augmented minor include exponent zero.
+
+Each tested determinant of $D(t)$ is a nonzero polynomial. Its leading
+coefficient is the corresponding determinant for $B$, keeping the column
+of ones fixed when present. Include the tests at every restricted
+alphabet. The sum of their degrees is bounded by
+$$A=R\,2^{R+M}(M+1)M.$$
+At each level one can choose at most $2^R$ column sets and $2^M$ row
+sets, with at most $M$ possible extra rows as well as the ordinary
+minor. Each degree is at most $M$. Among $1,\ldots,n+1+A$ at least
+$n+1$ points pass all tests. The coefficient in question has degree
+at most $n$ in $t$, since each letter supplies one matrix entry.
+Lagrange interpolation on the passing points at zero gives the required
+coefficient without any nonsingularity hypothesis on $D$.
+
+\sub{Bit cost}
+All constants below can be bounded by primitive-recursive functions
+of $k$. Write $C(k)$ for such a bound, allowing it to grow from line to
+line. The number of calls per point is at most
+$(M2^{M+R}+2)^R$, and each performs $O(n+1)$ array stages.
+There are at most $(2k)!$ core orders and $C(k)(n+1)$ samples per order.
+Direct interpolation uses quadratically many operations in the grid size.
+
+At a sample the entries are nonnegative integers bounded by
+$1+(n+1+A)M^R$. Along any recursive branch the sum of the multiplicities
+is at most $M+R+1$. A coefficient of total degree $b\le n$ counts weighted
+words split between these replicated factors. Ignoring the specified
+letter counts bounds it by
+$$\bin{b+M+R}{b}\,[R(1+(n+1+A)M^R)]^b.$$
+Its binary length is at most $C(k)(n+1)^2$. The same bound applies to
+right sides. The matrix order is parameter bounded, so determinant
+expansion and Cramer's rule preserve this bit bound. Store each resulting
+coefficient as an integer by exact division. Interpolation products
+use at most the grid size in factors per term. Even multiplying all term
+denominators together gives polynomial bit length with absolute exponent.
+So do the final factorials and sums. Schoolbook integer arithmetic and
+sequential scans of the polynomial-length records give the claimed
+fixed-parameter time bound.
+
+\boxnote{{\bf Formal scope.} Lean checks the count and algebraic bounds.
+The stack proofs and a separate check using (C) await verification.
+Put $x=n+1$ and $L=n^2+n+1$ input bits. The proposed transition bounds
+are $285xL^2$ for $h=0$, $(51+238(2k)^{2k})L^3$ for $h=n>0$ and
+$C(k)x^8$ through halt in general. The last bound is quartic in bits
+since $8(L+1)-7x^2=(n-3)^2$.
+The recurrence follows G. Casale's class-oriented method of moments.}
+\end{document}
