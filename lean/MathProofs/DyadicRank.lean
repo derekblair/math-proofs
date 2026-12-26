@@ -85,6 +85,7 @@ import MathProofs.DyadicRank.MomentRates
 import MathProofs.DyadicRank.MomentVisit
 import MathProofs.DyadicRank.MomentTraffic
 import MathProofs.DyadicRank.MomentLeaves
+import MathProofs.DyadicRank.MomentQuery
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

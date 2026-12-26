@@ -100,15 +100,44 @@ theorem injectLeaf_spec (b : ℕ) (t : Store (Fin n) (ZMod q) (depth o))
   simpa only [injectLeaf,List.map_map,Function.comp_def,Sieve.paths,liftPath,
     List.map_cons,List.map_nil,unpack_repr,List.length_map] using h
 
-/-- All leaves receive the same opened hierarchy and the same reduced endpoints. -/
-def injectStore (b M : ℕ) (o : Order (Fin n)) (t : Store (Fin n) (ZMod q) (depth o))
+/-- Share the input reductions and signed recurrence across contraction
+algorithms. The terminal callback receives the two reduced endpoints. -/
+def evalRows (b q M : ℕ) (eval : Row (Fin n) → Row (Fin n) → List (Row (Fin n)) → ℕ × ℕ)
     (u v : Weight (Fin n)) (w : Fin p → Weight (Fin n)) :=
   let k := Nat.clog 2 (M+1)
   let x := input b q k u
   let y := input b q k v
   let z := fun i => input b q k (w i)
-  let a := runWith b q p (fun i => (z i).1) (injectLeaf b o t x.1 y.1)
+  let a := runWith b q p (fun i => (z i).1) (eval x.1 y.1)
   (a.1,x.2+y.2+(∑ i, (z i).2)+a.2)
+
+theorem evalRows_spec (b M : ℕ) (hq : q ≤ 2^b)
+    (eval : Row (Fin n) → Row (Fin n) → List (Row (Fin n)) → ℕ × ℕ)
+    (u v : Weight (Fin n)) (w : Fin p → Weight (Fin n))
+    (hu : small M u) (hv : small M v) (hw : ∀ i, small M (w i))
+    (F : ℕ → ℕ) (hs : ∀ zs : List (Weight (Fin n)),
+      let y := eval (reprRow q u) (reprRow q v) (zs.map (reprRow q))
+      y.1 = (masked false N (Sieve.paths zs) u v : ZMod q).val ∧ y.2 ≤ F zs.length) :
+    let y := evalRows b q M eval u v w
+    y.1 = (target N u v w : ZMod q).val ∧ y.2 ≤ columns b n M p + leafSum p F := by
+  let f := fun zs => masked false N (Sieve.paths zs) u v
+  let g := eval (reprRow q u) (reprRow q v)
+  let e := fun zs : List (Weight (Fin n)) => (g (zs.map (reprRow q))).2
+  have ha := runWith_spec b hq p w f e g (fun zs => Prod.ext (hs zs).1 rfl)
+  have hc : Sieve.visit (· + ·) p w e ≤ leafSum p F :=
+    visit_le_leafSum p w e F (fun zs => (hs zs).2)
+  unfold g at ha
+  simp only [evalRows,input_spec b hq M _ hu,input_spec b hq M _ hv,
+    fun i => input_spec b hq M _ (hw i),ha,sum_const,card_univ,Fintype.card_fin,
+    smul_eq_mul,columns]
+  refine ⟨rfl,?_⟩
+  rw [← Nat.add_assoc]
+  refine Nat.add_le_add (le_of_eq ?_) hc
+  ring
+
+def injectStore (b M : ℕ) (o : Order (Fin n)) (t : Store (Fin n) (ZMod q) (depth o))
+    (u v : Weight (Fin n)) (w : Fin p → Weight (Fin n)) :=
+  evalRows b q M (injectLeaf b o t) u v w
 
 theorem injectStore_spec (b M : ℕ) (hq : q ≤ 2^b) (t : Store (Fin n) (ZMod q) (depth o))
     (ht : Fits r (depth o) t) (hr : 1 ≤ r)
@@ -118,20 +147,7 @@ theorem injectStore_spec (b M : ℕ) (hq : q ≤ 2^b) (t : Store (Fin n) (ZMod q
     let y := injectStore b M o t u v w
     y.1 = (target N u v w : ZMod q).val ∧
     y.2 ≤ columns b n M p + injectionLeaves n (depth o) b r p := by
-  let f := fun zs => masked false N (Sieve.paths zs) u v
-  let g := injectLeaf b o t (reprRow q u) (reprRow q v)
-  let e := fun zs : List (Weight (Fin n)) => (g (zs.map (reprRow q))).2
-  have hs := injectLeaf_spec (o := o) b t ht hr he u v
-  have ha := runWith_spec b hq p w f e g (fun zs => Prod.ext (hs zs).1 rfl)
-  have hc : Sieve.visit (· + ·) p w e ≤ injectionLeaves n (depth o) b r p :=
-    visit_le_leafSum p w e (fun j => leafColumns n (depth o) b r 1 j j) (fun zs => (hs zs).2)
-  unfold g at ha
-  simp only [injectStore,input_spec b hq M _ hu,input_spec b hq M _ hv,
-    fun i => input_spec b hq M _ (hw i),ha,sum_const,card_univ,Fintype.card_fin,
-    smul_eq_mul,columns]
-  refine ⟨rfl,?_⟩
-  rw [← Nat.add_assoc]
-  refine Nat.add_le_add (le_of_eq ?_) hc
-  ring
+  exact evalRows_spec b M hq (injectLeaf b o t) u v w hu hv hw
+    (fun j => leafColumns n (depth o) b r 1 j j) (injectLeaf_spec (o := o) b t ht hr he u v)
 
 end DyadicRank.WordSieve
