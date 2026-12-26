@@ -25,6 +25,7 @@ import HasseControllerReplay
 import HasseInputClock
 import HasseReplayBarrier
 import HasseCallClock
+import HasseResumeHalt
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -1105,6 +1106,19 @@ def checkClock (name : String) (I : Input) (ds : List Segment.Cut)
     throw <| IO.userError s!"wrong dispatch delta or interpolation floor for {name}"
   IO.println s!"Clock {name} calls {q} delta {delta} floor bits {bits}."
 
+/-- Start at the actual compiled continuation, with the last output
+word supplied by convolution. Check the entire store through halt. -/
+def checkReturn {L : Type} {P : Program Bus (Label L)}
+    (site : Site P pairedInterpolation) (I : Input) (d : Segment.Cut)
+    (last : ℕ) (word : List Bool) : Bool :=
+  let run := Segment.exitView site I d
+  let short := run (last-1)
+  let halted (extra : ℕ) :=
+    let r := run (last+extra)
+    r.1 == extra && r.2.1.isNone &&
+      decide (∀ k, r.2.2 k = slots [] [] [] word k)
+  short.1 == 0 && short.2.1.isSome && halted 0 && halted 7
+
 /-- The first search gets only the input. Use its measured distances
 to test both sharp cutoffs and the two controllers independently. -/
 def segments (name : String) (I : Input) (answer delta bits : ℕ) : IO Unit := do
@@ -1124,6 +1138,10 @@ def segments (name : String) (I : Input) (answer delta bits : ℕ) : IO Unit := 
     throw <| IO.userError s!"schedule or cutoff mismatch for {name}"
   unless stillRunning pairedCode I a && stillRunning adaptiveCode I b do
     throw <| IO.userError s!"halt without interpolation fuel for {name}"
+  let some finalCut := ds.getLast? | throw <| IO.userError s!"missing last call for {name}"
+  unless checkReturn pairedSite I finalCut last found.word &&
+      checkReturn adaptiveSite I finalCut last found.word do
+    throw <| IO.userError s!"last return or remaining halt time for {name}"
   let details := String.intercalate "," (ds.map fun d => s!"{d.steps}/{d.index}/{d.acc}")
   checkLevel name report.level a
   IO.println s!"Segments {name} cuts {details} last {last} outside {a}/{b} count {answer}."
@@ -1180,6 +1198,7 @@ def compareSegments : IO Unit := do
   segments "divisors" (divisors 5) 12 51 7806
   segments "three-two" (twoChains 3 2) 10 102 7807
   segments "three-three" (twoChains 3 3) 20 102 7809
+  IO.println "Matched seven final returns in both controllers with short, exact and spare fuel."
   unless seekBoundary do
     throw <| IO.userError "failed first-call search boundary"
   IO.println "Matched all seven cutoff pairs and the first call with zero and spare fuel."
@@ -1261,6 +1280,30 @@ def flowBoundary : Bool :=
     (Replay.flowTrial f v 1).isNone && (Replay.flowTrial f v 2).any complete &&
     (Replay.flowTrial f v 11).any complete
 
+/-- At the exact exit, the next instruction belongs to the caller.
+One further standalone step must invalidate the checkpoint. -/
+def resumeBoundary : Bool :=
+  let first : Flow Bus := put .value true
+  let body := Flow.seq first (put .value false)
+  let site := (Site.body body (Sum.inl ())).left
+  let run (elapsed : ℕ) := Replay.resume site (Replay.checkpoint first [] elapsed)
+  let done (extra : ℕ) := fun (r : ℕ × Option (Label body.Lbl) × Store Bus) =>
+    r.1 == extra && r.2.1.isNone && decide (∀ k : Bus, r.2.2 k = slots [] [] [] [true] k)
+  (run 0 5).any (done 0) && (run 1 4).any (done 0) && (run 1 11).any (done 7) &&
+    (run 1 3).any (fun r => r.1 == 0 && r.2.1.isSome) && (run 2 11).isNone
+
+/-- A later visit starts with a nonzero subtotal. Compare its resumed
+store with direct local replay initialized from the expected tuple. -/
+def laterCheckpoint : Bool :=
+  let I := divisors 5
+  let v := Segment.callCells I ⟨0,99,8⟩
+  let ref := Replay.checkpoint pairedInterpolation v 1024
+  let same {L : Type} (r : ℕ × Option (Label L) × Store Bus) :=
+    r.1 == 0 && r.2.1.isSome && r.2.2 (.work .acc) == enc 27 8 &&
+      decide (∀ k, r.2.2 k = Replay.store ref.2.2 k)
+  ref.2.1.isSome && (Segment.resumeNth pairedSite I 2 255 769).any same &&
+    (Segment.resumeNth adaptiveSite I 2 255 769).any same
+
 /-- A single edge and an isolated label leave three possible gaps
 for the outsider. The new tests cost 1 + (3*2+3) + 1 transitions.
 Both programs should be inside the original grid power builder. -/
@@ -1280,7 +1323,12 @@ def partialPrefix : Bool :=
     s (.work .wd) == unary 11 && s (.work .acc) == enc 11 0 &&
     decide (∀ i, s i = Replay.store b.2.2 i) && c.1 == 0 && c.2.1.isSome &&
     decide (∀ i, s i = Replay.store c.2.2 i) &&
-    (Replay.flowTrial pairedInterpolation v (49989-2154)).isNone
+    (Replay.flowTrial pairedInterpolation v (49989-2154)).isNone &&
+    (Segment.resumeNth pairedSite I 0 112 47723).any (fun r =>
+      r.1 == 0 && r.2.1.isSome && decide (∀ k, r.2.2 k = s k)) &&
+    (Segment.resumeNth adaptiveSite I 0 112 47723).any (fun r =>
+      r.1 == 0 && r.2.1.isSome && decide (∀ k, r.2.2 k = s k)) &&
+    (Segment.resumeNth pairedSite I 1 0 0).isNone
 
 /-- Start the original controller on the one-bit encoding of the
 empty poset. Run past the real grid and scale builders, stopping in
@@ -1474,6 +1522,9 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless Positive.flowBoundary do
     throw <| IO.userError "standalone exit clock"
   IO.println "Matched the standalone flow clock with zero, short, exact and spare fuel."
+  unless Positive.resumeBoundary && Positive.laterCheckpoint do
+    throw <| IO.userError "checkpoint exit or relocation of a later call"
+  IO.println "Resumed through a caller halt and matched the third divisibility call at step 1024."
   unless Positive.partialPrefix do
     throw <| IO.userError "proper nonempty core failed to enter the production grid builder"
   IO.println "Passed the proper-core prefix comparison at the eleven-transition offset."

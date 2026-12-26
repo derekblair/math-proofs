@@ -347,12 +347,12 @@ class Machine:
         elif op != ".nop":
             raise ValueError(f"outside the supported paths at {op}")
 
-    def framed(self, body):
+    def framed(self, body, *, start=".header"):
         arms = dict(re.findall(r"^  \| (\.\w+) => (\.take .*(?:\n    .*)*)",
                                source("Ports"), re.M))
         code = {key: parse_code(text, {"true": True, "false": False})
                 for key, text in arms.items()}
-        label = ".header"
+        label = start
         try:
             while label:
                 if label == ".body":
@@ -409,32 +409,138 @@ def check_order(body, original, pred, core, count, fuel):
     return "proper", tuple(pops)
 
 
+def continuations(tree, target, tail=(".nop",)):
+    """Enumerate suffixes of a named call. A loop body returns to its test."""
+    op, *args = tree
+    if op == "observe":
+        if args[0] == target:
+            yield tail
+        else:
+            yield from continuations(args[1], target, tail)
+    elif op == ".seq":
+        yield from continuations(args[0], target, (".seq", args[1], tail))
+        yield from continuations(args[1], target, tail)
+    elif op == ".test":
+        for arm in args[1:]:
+            yield from continuations(arm, target, tail)
+    elif op == ".loop":
+        yield from continuations(args[1], target, (".seq", tree, tail))
+
+
+def unary_labels(body, target):
+    """Compile structural paths to explicit jumps. Only unary paths can be stepped."""
+    code, sites = {}, []
+
+    def wire(tree, path, ret):
+        op, *args = tree
+        if op == "observe":
+            entry = wire(args[1], path, ret)
+            if args[0] == target:
+                sites.append((path, entry, ret))
+            return entry
+        if op == ".nop":
+            return ret
+        if op == ".seq":
+            right = wire(args[1], path + (1,), ret)
+            return wire(args[0], path + (0,), right)
+        if op == ".loop":
+            code[path] = args[0], wire(args[1], path + (1,), path), ret
+        elif op == ".test":
+            code[path] = (args[0], wire(args[1], path + (1,), ret),
+                          wire(args[2], path + (2,), ret))
+        elif op == ".step":
+            code[path] = args[0], ret, ret
+        # Other primitives have a label but no executable instruction here.
+        return path
+
+    wire(body, (), None)
+    (base, entry, exit_pc), = sites
+    return code, base, entry, exit_pc
+
+
+def resume(code, pc, contents, steps):
+    """Restore a fresh machine using only the saved label and nonempty stacks."""
+    m = Machine([], steps)
+    m.stacks.update({k: v[::-1] for k, v in contents.items()})
+    for _ in range(steps):
+        instruction, yes, no = code[pc]
+        pc = yes if m.issue(instruction) else no
+    return pc, m.contents()
+
+
+class Probe(Machine):
+    """Capture the pending instruction in the recursive interpreter at cutoff."""
+
+    def issue(self, tree):
+        if self.clock == self.fuel:
+            self.pending = tree
+        return super().issue(tree)
+
+
+def check_return():
+    """Exercise an actual exit from the same unary power builder on exponent 3."""
+    power = program("pow2U", arguments=["E", "E'", "P", "D", "T"])
+    wrapped = ".seq", power, program("put", arguments=["returned", True])
+    code, _, pc, end = unary_labels(power, "pow2U")
+    outer, base, label, after = unary_labels(wrapped, "pow2U")
+    assert end is None and after in outer
+    state = mounted = {"E": [True]*3}
+    for tick in range(60):
+        assert state == mounted
+        assert label == (after if pc is None else base + pc)
+        if tick == 59:
+            break
+        pc, state = resume(code, pc, state, 1)
+        label, mounted = resume(outer, label, mounted, 1)
+    assert pc is None and state == {"E": [True]*3, "P": [True]*8}
+    label, mounted = resume(outer, label, mounted, 1)
+    ref = Machine([], 60)
+    ref.stacks["E"] = [True]*3
+    ref.run(wrapped)
+    assert ref.clock == 60 and label is None
+    assert mounted == ref.contents() == {**state, "returned": [True]}
+
+
 def check_prefix(body):
     bits = encode(3, {(0, 1)})
-    a = Machine(bits, 50000)
-    b = Machine(bits, 49989)
-    assert not a.framed(body) and not b.framed(program("pairedBody"))
-    assert a.contents() == b.contents()
-    assert a.observed["pairedInterpolation"] == [b.observed["pairedInterpolation"][0]+11]
-    assert not a.observed["unitCoefficient"] and len(a.observed["pow2U"]) == 1
-    entry = b.observed["pairedInterpolation"][0]
-    assert entry == 2154
-    call = Machine(bits, 49989-entry)
-    # Build the initial store from the tuple and census, independently
-    # of either controller. Stack tops are on the right in the machine.
+    # Build a top-first snapshot from the tuple and census, independently
+    # of either controller. Each restore reverses the nonempty stacks.
     stacks = {".source": bits[4:], ".size": [True]*3,
               "loop.core": [False, True, False], "loop.word": [False, True, False],
               "loop.bound": [True], "slot.core": [True, True],
               "slot.counts": [True, False]*3 + [False]*8,
               ".work.wd": [True]*11, ".work.acc": [False]*11}
-    call.stacks.update({k: v[::-1] for k, v in stacks.items()})
-    try:
-        call.run(program("pairedInterpolation"))
-    except Cutoff:
-        assert call.clock == 47835 and call.contents() == b.contents()
-    else:
-        raise AssertionError("unexpected standalone interpolation return")
-    state = a.contents()
+    # A label inside a controller is its call path followed by the local path.
+    # Compare at entry, around the first pow2U test and inside its loops.
+    call = program("pairedInterpolation")
+    code, _, pc, _ = unary_labels(call, "pairedInterpolation")
+    controllers = [(program("pairedBody"), 2154), (body, 2165)]
+    sites = [unary_labels(tree, "pairedInterpolation") for tree, _ in controllers]
+    saved = [(entry, stacks) for _, _, entry, _ in sites]
+    state, previous = stacks, 0
+    for tick in (0, 1, 2, 31, 111, 112, 113, 255, 1024, 8191, 47834, 47835):
+        delta = tick - previous
+        previous = tick
+        pc, state = resume(code, pc, state, delta)
+        ref = Probe(bits, tick)
+        ref.stacks.update({k: v[::-1] for k, v in stacks.items()})
+        try:
+            ref.run(call)
+        except Cutoff:
+            assert ref.clock == tick and ref.contents() == state
+            assert ref.pending is code[pc][0]
+        else:
+            raise AssertionError("unexpected standalone interpolation return")
+        for i, (tree, start) in enumerate(controllers):
+            outer, base, _, _ = sites[i]
+            saved[i] = resume(outer, *saved[i], delta)
+            assert saved[i] == (base + pc, state)
+            m = Probe(bits, start + tick)
+            assert not m.framed(tree) and m.contents() == state
+            assert m.pending is outer[base + pc][0]
+            assert m.observed["pairedInterpolation"] == [start]
+            assert not m.observed["unitCoefficient"]
+            assert m.observed["pow2U"] == ([start + 112] if tick >= 112 else [])
     for name, n in (("slot.core", 2), (".size", 3), ("grid.R", 11),
                     ("grid.Y", 6), (".work.wd", 11)):
         assert state[name] == [True]*n
@@ -451,6 +557,7 @@ def predictions():
     costs = run_path(str(Path(__file__).with_name("check-time-bounds.py")))
     defs = costs["definitions"]()
     body = program("adaptiveBody")
+    check_return()
     check_prefix(body)
     cases = [(f"antichain {n}", n, set(), factorial(n)) for n in range(6)]
     cases.extend([("edge", 2, {(0, 1)}, 1), ("reverse", 2, {(1, 0)}, 1),
@@ -485,4 +592,5 @@ def predictions():
 if __name__ == "__main__":
     for name, count, clock, fuel in predictions():
         print(f"Python model {name} returned {count} in {clock} of {fuel} transitions.")
-    print("Proper-core prefixes matched at 50000, 49989 and 47835 standalone. No Lean execution.")
+    print("Matched 12 resumed prefixes through 50000, 49989 and 47835 standalone.")
+    print("Checked the unary power return at 59 and continuation at 60. No Lean execution.")

@@ -112,6 +112,16 @@ def partition(n, edges):
     return core, groups
 
 
+def entry_store(bits, core, digits, pop, subtotal):
+    n, h = sum(pop), len(core)
+    w = n*n+2
+    return {".source": bits[n+1:], ".size": [True]*n,
+            "loop.core": unary_list(core), "loop.word": unary_list(digits),
+            "loop.bound": [True]*(h-1), "slot.core": [True]*h,
+            "slot.counts": unary_list(pop), ".work.wd": [True]*w,
+            ".work.acc": word(w, subtotal)}
+
+
 class Segments(flow.Machine):
     def __init__(self, n, edges, fuel=None):
         self.bits = flow.encode(n, edges)
@@ -131,12 +141,7 @@ class Segments(flow.Machine):
         order = tuple(self.core[x] for x in digits)
         pop = census(n, self.edges, order)
         w = n*n+2
-        expected = {".source": self.bits[n+1:], ".size": [True]*n,
-                    "loop.core": unary_list(self.core), "loop.word": unary_list(digits),
-                    "loop.bound": [True]*(h-1), "slot.core": [True]*h,
-                    "slot.counts": unary_list(pop), ".work.wd": [True]*w,
-                    ".work.acc": word(w, self.acc)}
-        assert self.contents() == expected
+        assert self.contents() == entry_store(self.bits, self.core, digits, pop, self.acc)
         self.cuts.append((self.clock-self.previous, j, self.acc))
         self.previous = self.clock
         value = sparse(h, pop)
@@ -185,6 +190,48 @@ def check_budgets(n, edges, program, schedule):
         level += 1
 
 
+def check_restarts(n, edges, core, answer, last, cuts):
+    """Re-enter each controller at each return with fresh stacks and no saved history."""
+    bits = flow.encode(n, edges)
+    h = len(core)
+    positions = {v: i for i, v in enumerate(core)}
+    visits = core_visits(core, edges)
+    entries, outputs = [], []
+    for _, j, acc in cuts:
+        order = visits[j]
+        pop = census(n, edges, order)
+        entries.append(entry_store(bits, core, [positions[x] for x in order], pop, acc))
+        outputs.append(word(n*n+2, sparse(h, pop)))
+    local, _, pc, _ = flow.unary_labels(flow.program("pairedInterpolation"), "pairedInterpolation")
+    for body, extra in zip(controllers(), (0, 3*h+5), strict=True):
+        suffix, = flow.continuations(body, "pairedInterpolation")
+        code, base, _, _ = flow.unary_labels(body, "pairedInterpolation")
+        for i, entry in enumerate(entries):
+            # Resume inside this call even if earlier calls are unaffordable.
+            here, state = flow.resume(local, pc, entry, 255)
+            end, final = flow.resume(local, pc, entry, 1024)
+            assert flow.resume(code, base + here, state, 769) == (base + end, final)
+            assert final[".work.acc"] == entry[".work.acc"]
+            # Compute the return separately. No steps of the missing interval
+            # from local tick 1024 to the return are counted or simulated.
+            returned = {**entry, ".work.out": outputs[i]}
+            more = i + 1 < len(entries)
+            distance = cuts[i+1][0] + extra if more else last
+            for spare in (-1, 0, 7):
+                m = flow.Machine([], distance + spare, stop_at_grid=True)
+                m.stacks.update({k: v[::-1] for k, v in returned.items()})
+                halted = m.framed(suffix, start=".body")
+                assert m.clock == min(distance, m.fuel)
+                assert halted == (not more and spare >= 0)
+                if more and spare >= 0:
+                    assert m.observed["pairedInterpolation"] == [distance]
+                    assert m.contents() == entries[i+1]
+                else:
+                    assert not m.observed["pairedInterpolation"]
+                    if halted:
+                        assert m.contents() == {".output": flow.digits(answer)}
+
+
 def compare(n, edges):
     paired, adaptive = controllers()
     m = Segments(n, edges)
@@ -194,6 +241,7 @@ def compare(n, edges):
     expected = [(t+offset, j, acc) for t, j, acc in cuts]
     check_budgets(n, edges, paired, (answer, last, cuts))
     check_budgets(n, edges, adaptive, (answer, last, expected))
+    check_restarts(n, edges, m.core, answer, last, cuts)
     return answer, last, cuts
 
 
@@ -240,4 +288,5 @@ def predictions():
 if __name__ == "__main__":
     for line in predictions():
         print(line)
-    print("Only ordinary transitions are counted. No Lean execution.")
+    print("Matched 19 resumed prefixes per controller and checked every return to the next call or halt.")
+    print("Call durations remain unmeasured. No Lean execution.")

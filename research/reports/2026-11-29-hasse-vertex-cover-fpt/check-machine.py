@@ -242,6 +242,8 @@ def check_markers(output):
         "Rejected nine altered segment witnesses.",
         "Matched all seven cutoff pairs and the first call with zero and spare fuel.",
         "Matched both search budgets and rejected the accumulator alias at width eleven.",
+        "Matched seven final returns in both controllers with short, exact and spare fuel.",
+        "Resumed through a caller halt and matched the third divisibility call at step 1024.",
         "Matched the standalone flow clock with zero, short, exact and spare fuel.",
         "Passed the proper-core prefix comparison at the eleven-transition offset.",
         "Passed the original 49-point grid and reached the unary square of 66283.",
