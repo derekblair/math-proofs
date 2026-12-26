@@ -4,9 +4,21 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
-**PARTIAL · Tranches 37–47 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. The bakkie build at `811815a513c2` failed in MomentVisit and PanelBuild. Commit `573e6dd1e` addresses the four reported sites by inspection. A fresh build, axiom audit and kernel replay are pending. [Sections 49–92](../../preprints/dyadic-rank/paper.tex) remain unverified. The PDF covers Section 84.
+**PARTIAL · Tranches 37–48 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. Bakkie reported six errors at `b3cee1c76315` in PanelOpen, MomentTraffic and DeferredLayout. Commit `bddb8f92a` addresses all six by inspection. A fresh build, axiom audit and kernel replay are pending. [Sections 49–96](../../preprints/dyadic-rank/paper.tex) remain unverified. The PDF covers Section 92.
 
-For Sections 89–92, start at [DirectStream](../MathProofs/DyadicRank/DirectStream.lean). The signed solver calls `reserveTape` once before generating the residues. Its oracle reads the size word and calls `openSized` directly. The reference `ramOpen` still measures the exact peak. The [tranche 47 checks](../../VERIFY-182.md#tranche-47-checks) compare both on the same directory.
+For Sections 93–96, start at [DirectStream](../MathProofs/DyadicRank/DirectStream.lean). Its signed solver sizes and initializes the matrix array before the prime loop. Each call reads the latest answers before giving the array to the next call. The reference oracle is used only in proofs. The [tranche 48 checks](../../VERIFY-182.md#tranche-48-checks) compare the logical charges and verify the signed totals by enumeration.
+
+| Step | Main statements | What to check |
+|---|---|---|
+| [WorkspaceInit](../MathProofs/DyadicRank/WorkspaceInit.lean) | `fillLoop_prefix`, `fill_addresses`, `seedWorkspace_spec` | After $j$ successful tests there are $j$ zeros and the cursor is $j$. Count one size read, all writes and the final exit test. |
+| [ProjectionReuse](../MathProofs/DyadicRank/ProjectionReuse.lean) | `liveOpen_eq`, `modelOpen_spec`, `liveOpen_space`, `liveOpen_compact` | Start with arbitrary contents. Preserve the length and untouched suffix. The current and compact readers give the same hierarchy. The latter pays for the zero writes and answer copy. |
+| [RadixWorkspace](../MathProofs/DyadicRank/RadixWorkspace.lean) | `consumeWith_spec`, `generateWith_spec` | The head receives the array returned by the tail. The workspace invariant preserves the CRT state and charge, including on an empty list. |
+| [DirectStream](../MathProofs/DyadicRank/DirectStream.lean) and [DirectQuery](../MathProofs/DyadicRank/DirectQuery.lean) | `oracle_refines`, `solve_spec`, `runPaths_spec`, `runInject_spec`, `runCopies_spec` | The array length stays equal to $Z$. Return a residue and charge before reusing storage. Pay for one fill even if there are no primes. |
+| [RamRate](../MathProofs/DyadicRank/RamRate.lean) | `opening_rows`, `opening_exponent`, `liveOpen_exponent`, `fillFee_lt`, `reuse_lt`, `signed_fill_lt` | Separate the once-per-run fill from the smaller per-prime rate. The upper budgets compare at three or more requests. At the actual reservation, two requests imply $n=1$ and $Z=1$. |
+
+The single array has $Z\le Hnr+1+256nr$ logical slots and stays live during traversal. The completed prefix has a bit bound. Intermediate scratch values, runtime copies, traversal workspace, remaining address arithmetic and control still need separate analysis.
+
+For Sections 89–92, start at [ProjectionReserve](../MathProofs/DyadicRank/ProjectionReserve.lean). Both variants use `reserveTape`. The compact opening `openSized` can take the stored length and zero survey charge. The reference `ramOpen` measures the exact peak. The [tranche 47 checks](../../VERIFY-182.md#tranche-47-checks) compare both on the same directory.
 
 | Step | Main statements | What to check |
 |---|---|---|
@@ -14,11 +26,11 @@ For Sections 89–92, start at [DirectStream](../MathProofs/DyadicRank/DirectStr
 | [CountSizing](../MathProofs/DyadicRank/CountSizing.lean) and [CountWriter](../MathProofs/DyadicRank/CountWriter.lean) | `longest_le`, `Sizing.add_spec`, `sizeCounts_spec`, `writeWithCapacity` | Update both registers from the same length read. The maximum costs $2(\lambda+1)$ extra per rectangle. The writer receives the exact total $t$. |
 | [ProjectionReserve](../MathProofs/DyadicRank/ProjectionReserve.lean) | `longest_spec`, `reserveTape_eq`, `reserveTape_spec`, `reserved_space` | The largest length $M$ is at most $nr$. One addition gives $Z=t+256M+1$ below $2^{\alpha'}$. The tape and guide agree with `writeTape`. Count the extra $\alpha'$ bits for $Z$ and all $Z+t$ matrix slots during the copy. |
 | [RamOpening](../MathProofs/DyadicRank/RamOpening.lean) | `openSized_spec`, `answer_space_at` | Every size between the exact requirement and $Hnr+1+256nr$ suffices for the pass and fits the initialization budget. The storage theorem also requires the address bound. |
-| [RamRate](../MathProofs/DyadicRank/RamRate.lean) and [DirectStream](../MathProofs/DyadicRank/DirectStream.lean) | `reservationFee_le`, `reserved_exponent`, `solve_spec` | Pay the comparison charges, final addition and size write once. Include one size read and all unused initialized words at each prime. |
+| [RamRate](../MathProofs/DyadicRank/RamRate.lean) | `reservationFee_le`, `reserved_exponent` | Pay the comparison charges, final addition and size write once. In the compact variant include one size read and all unused initialized words at each prime. |
 
 The new sizing method needs no survey continuations. The recursive writer and data pass still need complete control and address costs. The fixed shift and finite index maps count as wiring.
 
-For Sections 85–88, follow the answer interval from the final grid write to the three signed queries. Let $t$ be the tape length, $B$ the residue width, $\lambda$ the tape cursor width and $H$ the hierarchy depth.
+For Sections 85–88, follow the answer interval from the final grid write to the compact query reader. Let $t$ be the tape length, $B$ the residue width, $\lambda$ the tape cursor width and $H$ the hierarchy depth.
 
 | Step | Main statements | What to check |
 |---|---|---|
