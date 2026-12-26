@@ -2,7 +2,7 @@
 
 [PDF from tranche 22](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 23 is PARTIAL and UNVERIFIED.** The current [source](paper.tex) describes draft Lean proofs for automatic schedule selection, the cost of the final traversal, local signs for counting and the six-cycle reduction. The [verification record](../../VERIFY-196.md#tranche-23) separates the new finite checks from the last completed library audit in tranche 21. The 22-page PDF represents tranche 22. Rendering the new source is pending a coordinator build.
+**Tranche 24 is PARTIAL and UNVERIFIED.** The [source](paper.tex) now gives the proposed running time for finding an optimal extension from the order and binary weights alone. This includes unsuccessful guesses. For unit weights the solver also returns the jump number. The [verification record](../../VERIFY-196.md#tranche-24) lists the finite checks. Tranches 23 and 24 await Lean verification on bakkie. The last completed library audit covers tranche 21. The 22-page PDF represents tranche 22 and awaits a coordinator rebuild.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 23 draft) | `146cf6e0115283897eb31d9506fb02eccd55a564a58ba290aa6ad55ac9013c44` |
+| [paper.tex](paper.tex) (tranche 24 draft) | `73803cb0da69d795e313d2d30627c79b4cc58f63db13a107f5e10609e070219e` |
 | [paper.pdf](paper.pdf) (tranche 22) | `61c27e9c67d1b01ce6d3b76ae6aeb8b64ffb874bcdf5e10f94bba2a05d9ea07b` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 26 December 2026, tranche 23 draft, math-proofs PR \#196},
+  note = {Preprint, 26 December 2026, tranche 24 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -125,6 +125,12 @@ In namespace `HasseJump.Binary`, `answer_correct` and `answer_time` concern the 
 
 ## Tranche 23 drafts
 
-[TraversalCost](../../lean/MathProofs/HasseJump/TraversalCost.lean) targets an optimal vertex list in time `C ((Q(5(t+1)+2)+1)(n+D+1))^E`, with `D` the raw weight code size. The input promises successful splits for the guess `t`. Every valid width bound suffices. Terminal search and table evaluation share one fold. [ScheduleSearch](../../lean/MathProofs/HasseJump/ScheduleSearch.lean) tries guesses starting at zero and uses the first success to return an optimal extension from the order and weights alone. The time bound excludes the guess tests. Exact width determination and returning an explicit decomposition lie outside this statement.
+[TraversalCost](../../lean/MathProofs/HasseJump/TraversalCost.lean) targets an optimal vertex list in time `C ((Q(5(t+1)+2)+1)(n+D+1))^E`, with `D` the raw weight code size. The input promises successful splits for the guess `t`. Every valid width bound suffices. Terminal search and table evaluation share one fold. [ScheduleSearch](../../lean/MathProofs/HasseJump/ScheduleSearch.lean) tries guesses starting at zero and uses the first success to return an optimal extension from the order and weights alone. The tranche 23 time bound excludes the guess tests. Exact width determination and returning an explicit decomposition lie outside this statement.
 
 [SignedBags](../../lean/MathProofs/HasseJump/SignedBags.lean) treats join, pin insertion and forgetting for fixed orders. [SixCycle](../../lean/MathProofs/HasseJump/SixCycle.lean) and [SixCycleWidth](../../lean/MathProofs/HasseJump/SixCycleWidth.lean) target the objective and a width bound of `max(2t+1,7)`. The [proof map](../../lean/docs/hasse-jump.md#tranche-23-drafts) identifies the remaining steps.
+
+## Tranche 24 drafts
+
+[GuessCheck](../../lean/MathProofs/HasseJump/GuessCheck.lean) tests a guess in at most 2n+1 stack steps. A failure anywhere discards all pending work. [SeekCost](../../lean/MathProofs/HasseJump/SeekCost.lean) and [GuessCost](../../lean/MathProofs/HasseJump/GuessCost.lean) charge all trials, including unary padding and repeated tests of the first successful guess. The proof uses the actual Hasse treewidth w only to bound the computation.
+
+[AutomaticCost](../../lean/MathProofs/HasseJump/AutomaticCost.lean) targets the running time `C ((u+1)(n+D+1))^E` for the same weighted vertex list as `automatic_correct`, where `u = (5w+11)^(10w+18)` and D is the raw weight code size. [JumpResult](../../lean/MathProofs/HasseJump/JumpResult.lean) returns the unweighted optimum and a witnessing extension in proposed time `C ((w+2)^(73(w+1)) (n+1))^E`. This includes construction of unit weights and the final scan. Exact width computation and output of a decomposition are separate questions. See the [proof map](../../lean/docs/hasse-jump.md#tranche-24-drafts).
