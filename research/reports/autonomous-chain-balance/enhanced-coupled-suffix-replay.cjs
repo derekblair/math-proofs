@@ -1,0 +1,118 @@
+// Exact coupled suffix-cone certificates for bounded-incomparability posets.
+const assert=(b,m)=>{if(!b)throw Error(m)},range=n=>Array.from({length:n},(_,i)=>i),pc=x=>{let c=0;while(x){x&=x-1;c++;}return c;};
+function prefixData(w,b){
+ const m=w.length,pr=range(m).map(()=>0),pairs=[];
+ for(let j=0;j<m;j++)for(let i=0;i<j;i++)if(j-i>b||!(w[i]>>(j-i-1)&1))pr[j]|=1<<i;else pairs.push([i,j]);
+ const seen=new Set([0]),st=[0];for(let I of st)for(let j=0;j<m;j++)if(!(I>>j&1)&&!(pr[j]&~I)){let J=I|1<<j;if(!seen.has(J)){seen.add(J);st.push(J);}}
+ st.sort((a,b)=>a-b);const pos=new Map(st.map((v,i)=>[v,i])),tr=st.map(I=>{let z=[];for(let j=0;j<m;j++)if(!(I>>j&1)&&!(pr[j]&~I))z.push({next:pos.get(I|1<<j),j,inv:pairs.flatMap(([i,k],p)=>k===j&&!(I>>i&1)?[p]:[])});return z;});
+ const D=(b+1)/2,L=2*D,cross=[];
+ for(let i=0;i<m;i++)for(let t=0;t<L;t++){let d=m+t-i;if(d<=b&&(w[i]>>(d-1)&1))cross.push([i,t]);}
+ const tails=[];for(let t=1;t<L;t++)for(let s=0;s<t;s++)tails.push([s,t]);
+ return {w,b,m,pr,pairs,st,tr,cross,tails};
+}
+function tailTypes(P,D){
+ const {w,b,m}=P,L=2*D,all=(1<<m)-1,req=range(L).map(t=>{let z=0;for(let i=0;i<m;i++){let d=m+t-i;if(d>b||!(w[i]>>(d-1)&1))z|=1<<i;}return z;});
+ let need=0;for(let t=0;t<L;t++)if(req[t]!==all)need=t+1;
+ const adj=range(L).map(()=>0),deg=req.map(x=>m-pc(x));
+ function edge(i,j){if(adj[i]>>j&1)return true;adj[i]|=1<<j;adj[j]|=1<<i;deg[i]++;deg[j]++;return deg[i]<=D&&deg[j]<=D;}
+ for(let j=0;j<L;j++)for(let i=0;i<j;i++){
+  // A known earlier comparable predecessor of i must not be incomparable to j if i<j.
+  if(req[i]&~req[j])if(!edge(i,j))return [];
+ }
+ if(deg.some(x=>x>D))return [];
+ let list=new Map,seq=[];
+ function trial(t,used,go){
+  let added=[],ok=true;
+  for(let s=0;s<t;s++)if(!(used>>s&1)&&!(adj[s]>>t&1)){added.push(s);if(!edge(s,t)){ok=false;break;}}
+  if(ok)go();
+  for(let s of added){adj[s]^=1<<t;adj[t]^=1<<s;deg[s]--;deg[t]--;}
+  return ok;
+ }
+ function add(stop=-1){const r=seq.slice(),o=stop<0?r:r.concat(stop);list.set(o.join(',')+'|'+r.length,{r,o,req:r.map(t=>req[t])});}
+ function rec(used){
+  const k=seq.length;if(k===D){add();return;}
+  if(k>=need&&used===(1<<k)-1)add(); // possible short completion ending here
+  for(let t=0;t<=Math.min(L-1,k+D);t++)if(!(used>>t&1)&&req[t]===all)trial(t,used,()=>add(t));
+  for(let t=0;t<=Math.min(L-1,k+D);t++)if(!(used>>t&1)&&req[t]!==all)trial(t,used,()=>{seq.push(t);rec(used|1<<t);seq.pop();});
+ }
+ rec(0);return [...list.values()];
+}
+function signs(P,type){const req=type.req;
+ const q=req.length+1,N=P.st.length,F=Array(N*q).fill(0n),B=Array(N*q).fill(0n);F[0]=1n;B[N*q-1]=1n;
+ for(let a=0;a<N;a++)for(let k=0;k<q;k++){
+  let f=F[a*q+k];if(!f)continue;
+  if(k+1<q&&!(req[k]&~P.st[a]))F[a*q+k+1]+=f;
+  for(const e of P.tr[a])F[e.next*q+k]+=f;
+ }
+ for(let a=N-1;a>=0;a--)for(let k=q-1;k>=0;k--){
+  const j=a*q+k;if(j===N*q-1)continue;
+  let x=0n;if(k+1<q&&!(req[k]&~P.st[a]))x+=B[j+1];for(let e of P.tr[a])x+=B[e.next*q+k];B[j]=x;
+ }
+ const E=B[0];assert(E===F[N*q-1]&&E>0n,'counts');let C=P.pairs.map(()=>0n);
+ for(let a=0;a<N;a++)for(let e of P.tr[a])if(e.inv.length){
+  let z=0n;for(let k=0;k<q;k++)z+=F[a*q+k]*B[e.next*q+k];for(let j of e.inv)C[j]+=z;
+ }
+ let X=P.cross.map(([i,t])=>{let k=type.r.indexOf(t);if(k<0)return 0n;let s=0n;for(let a=0;a<N;a++)if(!(P.st[a]>>i&1)&&!(req[k]&~P.st[a]))s+=F[a*q+k]*B[a*q+k+1];return s;});
+ const T=P.tails.map(([s,t])=>{let it=type.o.indexOf(t),is=type.o.indexOf(s);return it>=0&&(is<0||it<is)?E:0n;});
+ return {E,C,X,T,v:[...C,...X,...T].map(x=>3n*x-E)};
+}
+function separator(cols,pairs,stats){
+ if(!cols.length)return true;
+ const n=cols[0].v.length;
+ if(cols.some(c=>c.v.every(v=>v<0n)))return false;
+ for(let i=0;i<n;i++)if(cols.every(c=>c.v[i]>=0n)){stats.single++;return true;}
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+  let loN=0n,loD=1n,hiN=null,hiD=1n,ok=true;
+  for(const {v} of cols){const a=v[i],b=v[j];if(a===0n){if(b<0n){ok=false;break;}}
+   else if(a>0n){if(-b*loD>loN*a){loN=-b;loD=a;}}
+   else{if(b<0n){ok=false;break;}if(hiN===null||b*hiD<hiN*(-a)){hiN=b;hiD=-a;}}
+   if(hiN!==null&&loN*hiD>hiN*loD){ok=false;break;}
+  }
+  if(ok){assert(cols.every(c=>loN*c.v[i]+loD*c.v[j]>=0n),'dual');stats.two++;return true;}
+ }
+ // Numerical multiplicative weights proposes a rational certificate; only exact check prunes.
+ const norm=cols.map(c=>c.v.map(x=>Number(x)/Number(c.E)));
+ const w=Array(n).fill(1),sum=Array(n).fill(0);let rounds=256;
+ for(let t=0;t<rounds;t++){
+  const Z=w.reduce((a,b)=>a+b,0);let p=w.map(x=>x/Z);p.forEach((x,i)=>sum[i]+=x);
+  let worst=0,min=Infinity;for(let j=0;j<norm.length;j++){let s=0;for(let i=0;i<n;i++)s+=p[i]*norm[j][i];if(s<min){worst=j;min=s;}}
+  if(min>=-1e-8||t===rounds-1||t%32===31){
+   for(let S of [10,100,1000,10000,1000000,100000000]){
+    for(let pp of [p,sum.map(x=>x/(t+1))]){const a=pp.map(x=>BigInt(Math.round(x*S)));if(a.some(x=>x>0n)&&cols.every(c=>c.v.reduce((s,v,i)=>s+v*a[i],0n)>=0n)){stats.multi++;return true;}}
+   }
+  }
+  const r=norm[worst];for(let i=0;i<n;i++)w[i]*=Math.exp(0.2*r[i]);
+  if(t%32===31){const M=Math.max(...w);for(let i=0;i<n;i++)w[i]/=M;}
+ }
+ return false;
+}
+function search(D,limit,cap){
+ const b=2*D-1,alphabet=range(1<<b).filter(x=>pc(x)<=D);let halt=false,stats={D,visited:0,terminal:0,invalid:0,pruned:0,single:0,two:0,multi:0,tailColumns:0,typesMax:0,depth:0,unresolved:0,examples:[]};
+ function valid(w,c){let j=w.length,d=pc(c);for(let t=1;t<=Math.min(b,j);t++){let a=w[j-t];if(a>>(t-1)&1)d++;else for(let z=1;z<=b-t;z++)if(a>>(t+z-1)&1&&!(c>>(z-1)&1))return false;}return d<=D;}
+ function pending(w){let n=w.length;for(let i=Math.max(0,n-b);i<n;i++)if(w[i]>>(n-i-1))return true;return false;}
+ function prop(w){
+  const m=w.length,n=m+b,vars=range(n).map(()=>new Int8Array(b).fill(-1));
+  for(let i=0;i<m;i++)for(let d=1;d<=b;d++)vars[i][d-1]=w[i]>>(d-1)&1;
+  let change=true;
+  while(change){change=false;
+   for(let i=Math.max(0,m-2*b);i<n;i++){let d=0,unknown=[];for(let j=Math.max(0,i-b);j<i;j++){let x=vars[j][i-j-1];if(x===1)d++;else if(x===-1)unknown.push([j,i-j-1]);}for(let j=i+1;j<Math.min(n,i+b+1);j++){let x=vars[i][j-i-1];if(x===1)d++;else if(x===-1)unknown.push([i,j-i-1]);}if(d>D)return null;if(d===D)for(let [u,v]of unknown){vars[u][v]=0;change=true;}}
+   for(let i=Math.max(0,m-2*b);i<n;i++)for(let k=i+2;k<Math.min(n,i+b+1);k++){let a=vars[i][k-i-1];if(a===0)continue;for(let j=i+1;j<k;j++){let x=vars[i][j-i-1],y=vars[j][k-j-1];if(x===1||y===1)continue;if(a===1){if(x===0&&y===0)return null;if(x===0&&y===-1){vars[j][k-j-1]=1;change=true;}if(y===0&&x===-1){vars[i][j-i-1]=1;change=true;}}else if(x===0&&y===0){vars[i][k-i-1]=0;change=true;break;}}}
+  }return [...vars[m]];
+ }
+ function go(w){
+  if(halt)return;stats.visited++;stats.depth=Math.max(stats.depth,w.length);if(stats.visited>=cap){halt=true;return;}
+  let P=prefixData(w,b);
+  if(!pending(w)){stats.terminal++;let s=signs(P,{r:[],o:[],req:[]});if(s.C.every(x=>3n*x<s.E)){stats.examples.push({counterexample:w,E:String(s.E)});halt=true;}return;}
+  let forced=prop(w);if(!forced){stats.invalid++;return;}
+  if(P.pairs.length||P.cross.length){
+   let types=tailTypes(P,D);stats.typesMax=Math.max(stats.typesMax,types.length);
+   let cols=[];let impossible=false;for(let t of types){let s=signs(P,t);stats.tailColumns++;cols.push(s);if(s.v.every(v=>v<0n)){impossible=true;break;}}
+   if(!impossible){if(cols.length){const ids=range(cols[0].v.length).filter(i=>cols.some(c=>c.v[i]>=0n));cols=cols.map(c=>({E:c.E,v:ids.map(i=>c.v[i])}));}if(separator(cols,P.pairs,stats)){stats.pruned++;return;}}
+  }
+  if(w.length>=limit){stats.unresolved++;if(stats.examples.length<3)stats.examples.push(w);return;}
+  for(let c of alphabet){if(forced.every((z,i)=>z<0||z===(c>>i&1))&&valid(w,c))go(w.concat(c));if(halt)return;}
+ }
+ for(let c of alphabet)if(c)go([c]);return {...stats,halt,proved:!halt&&!stats.unresolved};
+}
+
+console.log(JSON.stringify(search(2,16,100000)));console.log(JSON.stringify(search(3,16,100000)));console.log(JSON.stringify(search(4,16,100000)));
