@@ -159,6 +159,7 @@ class RoutedOverlay:
         self.b, self.k, self.radius = b, k, radius
         self.a, self.n = c(k+1), 2*k
         self.muxes = self.columns = self.traffic = 0
+        self.flips = self.tests = self.delivered = 0
 
     def add(self, width, x, y, carry=0):
         self.columns += width
@@ -179,6 +180,7 @@ class RoutedOverlay:
     def split(self, d, y):
         high = self.shift(d, y, left=False)
         aligned = self.shift(d, high, left=True)
+        self.flips += self.n
         carry, low = divmod(self.add(self.n, y, (1 << self.n)-1-aligned, 1), 1 << self.n)
         assert carry == 1
         return low, high
@@ -192,16 +194,20 @@ class RoutedOverlay:
     def write(self, qs, work):
         d, stack = self.k, 0
         for q in qs:
+            self.tests += 1
+            self.delivered += self.b+1
             assert 2 <= q <= 1 << self.b
             carry, d = divmod(self.add(self.a, d, (1 << self.a)-1-self.b, 1), 1 << self.a)
             assert carry == 1 and d > 0
             stack = (stack << (2*self.b)) | q
             self.traffic += 2*self.n
+        self.tests += 1
         self.traffic += 2*self.n
         return d, self.join(d, 0, self.join(d, 1, stack)), work
 
     def tick(self, live, read):
         d, payload, work = live
+        self.tests += 1
         if self.add(self.a, d, (1 << self.a)-1-self.k, 1) >= 1 << self.a:
             assert d == self.k
             self.traffic += self.k
@@ -235,8 +241,12 @@ def check_routed(qs, overlay, saved, target, read, reads, stats):
     assert route.muxes == n*a*(6*t+2)
     assert route.columns == n*(4*t+2)+a*(3*t+1)
     assert route.traffic == n*(4*t+2)+k
+    assert (route.flips, route.tests, route.delivered) == (2*n*t, 2*t+2, t*(b+1))
+    units = route.muxes+route.columns+route.traffic+route.flips+route.tests+route.delivered
+    assert units == t*(12*k*a+20*k+3*a+b+3)+4*k*a+9*k+a+2
     stats.update(routed_bits=n+a, routed_muxes=route.muxes, routed_columns=route.columns,
-                 routed_traffic=route.traffic)
+                 routed_traffic=route.traffic, routed_flips=route.flips, routed_tests=route.tests,
+                 delivered=route.delivered, routed_units=units)
     for j, live in enumerate(cuts):
         reads.clear()
         resumed = RoutedOverlay(b, k, radius)
@@ -250,6 +260,7 @@ def check_routed(qs, overlay, saved, target, read, reads, stats):
         assert resumed.muxes == 6*n*a*i
         assert resumed.columns == 4*n*i+a*(2*i+1)
         assert resumed.traffic == 2*n*i+k
+        assert (resumed.flips, resumed.tests, resumed.delivered) == (2*n*i, i+1, 0)
         stats.update(routed_restarts=1, routed_replay_advances=len(reads))
 
 

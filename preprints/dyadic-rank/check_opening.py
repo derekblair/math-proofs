@@ -98,6 +98,18 @@ def prime_bound(n, M, p):
     charge = t*(b+1+transfer+L+1)+1+t*(transfer+L+1)+L+1
     assert charge == t*(3*b+4*L+7)+L+2 <= 15*k
 
+    # Full-word ports. The signed run reserves all m rounds, even at t = 0.
+    a, width = c(k+1), 2*k
+    assert m+1 <= 1 << b and a <= min(2*b, k)
+    assert a+width <= 3*k
+    writer = t*(2*width+a+b+2)+2*width*(a+2)+1
+    reverse = t*(6*width*a+8*width+2*a+1)+a+1+k
+    units = t*(12*k*a+20*k+3*a+b+3)+4*k*a+9*k+a+2
+    assert writer+reverse == units
+    product_cost = 4*(b+1)*b
+    step = 12*(b+1)*k+4*(b+1)+(2*b+2)*product_cost+2*k*b+k+2*k*(b+1)
+    assert units <= (2*t+1)*step
+
 
 def main():
     checks = 0
