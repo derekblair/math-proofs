@@ -101,15 +101,19 @@ theorem four_load (h : Rows A L) (p : (once L).card = 22) (four : (L a).card = 4
   rw [sum_congr rfl one,sum_const,smul_eq_mul,mul_one]
   omega
 
-theorem seven (t : (blank L).card = 5) (p : (once L).card = 22) :
-    (supportOf (fun x => extra (L x).card)).card = 7 := by
+theorem extra_support (L : Point → Label) :
+    (supportOf (fun x => extra (L x).card)).card = 34 - ((blank L).card + (once L).card) := by
   have eq : supportOf (fun x => extra (L x).card) = univ \ (blank L ∪ once L) := by
     ext x
     simp only [supportOf,extra,blank,mem_filter,mem_univ,true_and,mem_sdiff,mem_union,mem_once]
     omega
   have dis : Disjoint (blank L) (once L) := (disjoint_union_left.mp (parts L).2).1
-  rw [eq,card_sdiff_of_subset (subset_univ _),card_union_of_disjoint dis,t,p,
+  rw [eq,card_sdiff_of_subset (subset_univ _),card_union_of_disjoint dis,
     card_univ,Fintype.card_fin]
+
+theorem seven (t : (blank L).card = 5) (p : (once L).card = 22) :
+    (supportOf (fun x => extra (L x).card)).card = 7 := by
+  rw [extra_support,t,p]
 
 end LowPairs
 
