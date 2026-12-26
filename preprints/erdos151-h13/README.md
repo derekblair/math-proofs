@@ -1,8 +1,16 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 108 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 46](paper.pdf) · [Supplement PDF through tranche 46](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 112 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 47](paper.pdf) · [Supplement PDF through tranche 47](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 47 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional range for K₄-free hosts at H(n) = 13 begins at n = 65. The written proof removes the order condition. All four alternative layer tests and the general problem remain open. Both PDFs cover tranche 46. The new sources through §219 await coordinator builds.
+**Tranche 48 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional range for K₄-free hosts at H(n) = 13 begins at n = 65. The written proof removes the order condition. All four alternative layer tests and the general problem remain open. Both PDFs cover tranche 47. The sources through §227 await coordinator builds.
+
+## Seven and eight blanks
+
+In [§§220–223](paper.md), counting walks from triples to two different endpoint sets excludes seven blanks at 39 incidences. Thus every passing long layer with seven or eight blanks needs at least forty incidences. Independently of the row lengths and incidence total, §§224–226 allow at most nineteen singleton labels at seven blanks and sixteen at eight.
+
+[RamseySparseSeven](../../lean/MathProofs/Erdos151/RamseySparseSeven.lean) gives the resulting conditional reduction. The [external check](checks/README.md#walks-and-singleton-counts) removes 80 combinations of edge count and count triple. The long-row counts at 126 through 130 edges are now 570, 482, 358, 222 and 105. The endpoint lists are unchanged.
+
+The [verification record](../../VERIFY-179.md#tranche-48-2026-12-26) covers the reported failure in RamseyCutCatalogue, the source repair and the next bakkie targets. The earlier decision and six exit-137 modules built in the predecessor run.
 
 ## Eight blanks require forty incidences
 

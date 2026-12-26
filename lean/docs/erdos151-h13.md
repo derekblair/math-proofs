@@ -1,6 +1,35 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 46](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 47](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 48 · PARTIAL · Lean UNVERIFIED
+
+The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at n = 65. The order-free argument and the extension to two small vertices are written. The [verification record](../../VERIFY-179.md#tranche-48-2026-12-26) covers the predecessor failure at `ea1245316151`. In [RamseyCutCatalogue](../MathProofs/Erdos151/RamseyCutCatalogue.lean), `coversCuts_of_screen` now simplifies the reflexive comparison and uses the validated record directly. A fresh build on bakkie is pending.
+
+### Walks from triples
+
+* [RamseyLong39](../MathProofs/Erdos151/RamseyLong39.lean) retains two units in the lower bound per degree-six triple and six per four-mark vertex. [RamseySevenCharge](../MathProofs/Erdos151/RamseySevenCharge.lean) excludes a four-mark label at the required weight and reduces the rest to doubles and triples.
+* [RamseyOutsideIncidence](../MathProofs/Erdos151/RamseyOutsideIncidence.lean) gives `Thin.low_mass` at any support size u. [RamseyTripleWalks](../MathProofs/Erdos151/RamseyTripleWalks.lean) bounds length-two walks from triples to triples and to the entire positive support. [RamseyTripleBound](../MathProofs/Erdos151/RamseyTripleBound.lean) combines both bounds with the internal degree sum and expands the ordered weight.
+* In [RamseySparseSeven](../MathProofs/Erdos151/RamseySparseSeven.lean) the resulting `long40_of_seven` and the previous `long40_of_eight` imply `long40_of_many`. A passing layer with six long rows and at least seven blanks has at least forty incidences. This uses no exact residual edge count.
+
+### Singleton labels
+
+[RamseyBlankPair](../MathProofs/Erdos151/RamseyBlankPair.lean) gives `Thin.seven_pair` for any triangle-free seven-set of independence cap three. In [RamseySevenCost](../MathProofs/Erdos151/RamseySevenCost.lean), two missed blanks force internal mass at least sixteen. The resulting `Rows.seven_private` gives p ≤ 19. The older `seven_hits` interface follows by contradiction.
+
+[RamseyContact](../MathProofs/Erdos151/RamseyContact.lean) counts the reserved row on a chosen set of vertices. [RamseyEightPrivate](../MathProofs/Erdos151/RamseyEightPrivate.lean) counts contacts again on the degree-two blanks and proves `Rows.eight_private`, giving p ≤ 16. Both private bounds use `Rows` and `CoversBlanks` alone.
+
+### Four open tests after tranche 48
+
+[RamseySparseEight](../MathProofs/Erdos151/RamseySparseEight.lean) factors the earlier reduction through `SparseWith` for a condition on (t,p,s). The new `SparseAfterSeven.reduce` recovers `DeepSparse` using all three restrictions. The conditional theorem `Erdos151.bound_from_sparse_seven` for orders at least 63 has the following inputs in addition to the graph, order and H hypotheses.
+
+| Edges | Required test |
+| --- | --- |
+| 126–130, short rows | `OrientedShortFrom 126` |
+| 126–130, long rows | `MarkSums.SparseAfterSeven` |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` |
+
+The [external counts](../../preprints/erdos151-h13/checks/README.md#walks-and-singleton-counts) leave 570, 482, 358, 222 and 105 scalar triples in the long-row test. At the endpoints the unverified Lean lists still have 31 and three candidates, or 28 and three with additional external exclusions. General Erdős #151 remains open.
 
 ## Tranche 47 · PARTIAL · Lean UNVERIFIED
 

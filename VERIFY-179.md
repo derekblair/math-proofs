@@ -1,8 +1,71 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 47 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at n = 65. The order-free argument and the extension to two small vertices are written, with Lean verification pending. In the alternative long-row test eight blanks require at least forty incidences. All four tests and the general problem remain open. Both PDFs cover tranche 46.
+**Tranche 48 · PARTIAL · Lean UNVERIFIED.** For K₄-free hosts at H(n) = 13, the last kernel-checked unconditional range begins at n = 65. The order-free proof and extension to two small vertices are written. In the separate layer argument seven or eight blanks require forty incidences when all rows are long. Singleton counts are at most 19 or 16, respectively, without the long-row assumption. All four tests and the general problem remain open.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 46](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 46](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md#screened-cuts-and-eight-blanks)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 47](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 47](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md#walks-and-singleton-counts)
+
+## Tranche 48 (2026-12-26)
+
+The xanthe worktree was clean at `ea1245316151`. After fetching the PR branch it fast-forwarded to `2233ec15d9e5df76f3ed97436280e73ef290e2e8`. Both intervening commits changed only the PDFs. No Lean command, installation, build or render ran on xanthe.
+
+### Catalogue repair first
+
+The coordinator reported a failed bakkie build at `ea1245316151` around 14:17 PST on 2026-12-26. The log on bakkie is `~/projects/math/verify-20261226i/179.log`. The targets were `MathProofs.Erdos151.Main` and `MathProofs.Erdos151.RamseyActive64`. The run reached 1925/1944 with `build_rc=1`. The previous RamseyFocusedRows decision and all six [exit-137 modules](#predecessor-failure-and-source-repairs) built in this run.
+
+The sole reported failure was [RamseyCutCatalogue](lean/MathProofs/Erdos151/RamseyCutCatalogue.lean) 37:11 in `coversCuts_of_screen`. The first field of `And.intro` expected `True` after simplification. The supplied `rfl` proved an equality. First commit `5c14bf762` simplifies the resulting conjunction with `true_and` and supplies the validated record directly. The statement and certificate data are unchanged. **The repair awaits a fresh build.**
+
+### Three restrictions on long layers
+
+* `2fdd77627`, `b55ed7467` and `3334c1741` give §§220–223. At seven blanks and 39 incidences the ordered weight less four times the charge must be at least sixty. Counting walks from triples gives upper bounds 53, 57, 59, 58, 58, 58 and 59 for zero through six triples. [RamseySparseSeven](lean/MathProofs/Erdos151/RamseySparseSeven.lean) combines the exclusion with the eight-blank result.
+* `95bf70f8d` and `3334c1741` give §224. In a seven-set of independence cap three and without triangles, two vertices of degree three force eight edges. [RamseySevenCost](lean/MathProofs/Erdos151/RamseySevenCost.lean) applies this to two blanks missed by a private group. Thus seven blanks permit at most nineteen singletons.
+* `bb6223aa3` gives §§225–226. [RamseyEightPrivate](lean/MathProofs/Erdos151/RamseyEightPrivate.lean) counts contacts on all eight blanks and again on the four of degree two in the only case needing exclusion. This gives at most sixteen singletons. Both singleton bounds are independent of the incidence total and row lengths.
+
+The three removal columns below are disjoint. Start with the external totals of §219. First remove seven blanks at 39 incidences, then apply the singleton caps at 40 or more incidences. The 80 exclusions count combinations of edge count and count triple. The remaining triples meet scalar tests only.
+
+| Edges | Prior | (7,p,39) | (7,20,s) with s ≥ 40 | (8,p,s) with p ≥ 17 | Remaining |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 126 | 598 | 6 | 8 | 14 | 570 |
+| 127 | 504 | 6 | 6 | 10 | 482 |
+| 128 | 374 | 6 | 4 | 6 | 358 |
+| 129 | 232 | 6 | 2 | 2 | 222 |
+| 130 | 109 | 4 | 0 | 0 | 105 |
+| Total | 1,817 | 28 | 20 | 32 | 1,737 |
+
+The conditional theorem `Erdos151.bound_from_sparse_seven` for orders at least 63 still needs [four open tests](lean/docs/erdos151-h13.md#four-open-tests-after-tranche-48). Only the long-row test at 126–130 edges changes, to `MarkSums.SparseAfterSeven`. At 131 and 132 edges the unverified source lists still have 31 and three candidates, or 28 and three with the additional external exclusions. The separate formalization via R(3,10) ≤ 41 remains open.
+
+### External checks and static inspection
+
+All 33 [tranche 47 invocations](#independent-replays-and-source-inspection) passed with Python 3.14.4, `-IB` and assertions enabled. The 31 recorded stdout hashes matched. Both generators also compared their committed sources. The additional [walk and contact check](preprints/erdos151-h13/checks/sparse_seven.py) in `aa5c1e80a` and `95bf70f8d` passed, for **34 passing invocations**. The two maximizations agreed in every column. All 198,440 labeled seven-vertex graphs with at most seven edges were covered. On the eight-blank graph the private group lists of sizes zero through four gave 1, 39, 137, 48 and 2 surviving neighborhood multisets.
+
+| Program | SHA-256 of stdout |
+| --- | --- |
+| `sparse_seven.py` | `6189995071761aeedbb2f7f57399228b3190503353663b11a9de793967287bc9` |
+
+At `3334c1741` the twelve changed Lean files and their imports cover 1,833 family modules. All 1,876 modules passed local import and cycle checks and a source scan for `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by` and `extern`. The changed Lean sources passed delimiter checks and the new Python file parsed. These checks establish neither elaboration nor kernel acceptance.
+
+### Pending coordinator verification for tranche 48
+
+On bakkie use a fresh build under `lean/` with pinned Lean 4.35.0 and Mathlib `56a00585`. Keep the diagnostics, exit codes and resource measurements. The first command isolates the repair. The second covers 331 family modules. SparseSeven brings the union to 1,865, covering all twelve changed sources. TwoCenters brings it to 1,868.
+
+```sh
+set -e
+export LEAN_NUM_THREADS=1
+lake build MathProofs.Erdos151.RamseyCutCatalogue
+lake build MathProofs.Erdos151.Main MathProofs.Erdos151.RamseyActive64
+lake build MathProofs.Erdos151.RamseySparseSeven
+lake build MathProofs.Erdos151.RamseyTwoCenters
+```
+
+Retain the [prior audit](#pending-coordinator-verification-for-tranche-47). Include `coversCuts_of_screen`, `Thin.seven_pair`, `Frozen.Rows.seven_private`, `row_budget_on`, `eight_private`, `Thin.low_mass`, `charged_fee`, `TripleWalks.second_moment`, `mixed_moment`, `bound`, `four_at_twelve`, `below_seven_charge`, `long40_of_seven`, `long40_of_many`, `SparseWith.reduce`, `SparseAfterSeven.reduce` and `Erdos151.bound_from_sparse_seven`. Repeat the source scans and replay with `leanchecker -v`. Use `Lean.collectAxioms` on every declaration and record `#print axioms` for key results. Only `propext`, `Classical.choice` and `Quot.sound` are acceptable.
+
+### Manuscript and pending renders
+
+`c70b52e64` adds §§220–227 to the manuscript and supplement. The manuscript has 112 page blocks, consecutive §§1–227, 30 tables with consistent column counts and seven references. The supplement has balanced environments and delimiters, with 25 references resolving among eleven labels. Both updated PDFs and page fit and glyph checks await the coordinator.
+
+| Coordinator PDF through §219 | Commit | Pages | SHA-256 |
+| --- | --- | ---: | --- |
+| active-transfers.pdf | `735c99958389` | 42 | `8d5af401b89e6c1d1c22d823f3750243cc38d4b096275fd669cd8b2d3a5f4c24` |
+| paper.pdf | `2233ec15d9e5` | 108 | `15be22a60c5f33572cac30bf1a3cb7f530ec2f9926bb8afdf53b14d21f122445` |
 
 ## Tranche 47 (2026-12-26)
 
