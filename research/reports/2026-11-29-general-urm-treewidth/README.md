@@ -494,7 +494,8 @@ and normalizing a general decomposition are separate tasks.
   [URMValueCalls](URMValueCalls.lean) counts value products and
   competitions under supplied prices. The [signed report](SIGNED-COUNTING.md)
   gives the bounded arithmetic alternative and the combined work
-  count. A bit-level refinement is still open in Lean.
+  count. The binary evaluator below starts with a compiled program.
+  The bit cost of compiling it is open in Lean.
 
 ### Optimum weight via terminal cuts (PARTIAL, Lean UNVERIFIED)
 
@@ -708,16 +709,42 @@ bound for sequential register reads. The [signed report](SIGNED-COUNTING.md)
 gives the formula, the indexing application and the costs still open.
 Uniform bit time including assembly remains a written argument.
 
-The coordinator's check on `65d2a9a7476f` stopped in
-[URMOutput](URMOutput.lean). The source now instantiates a shared
-[rank readback lemma](URMRows.lean) with the actual rank function
-and proves the Boolean selection test explicitly in both directions.
-The same readback is used in [URMIntroduce](URMIntroduce.lean).
-The repair and all pending drafts await a fresh bakkie build, axiom
-checks and kernel replay. The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-has changed since the coordinator's PDF at `ee8637cad332`.
+### Bit inputs and index maps (PARTIAL, Lean UNVERIFIED)
+
+The [binary evaluator](URMRoutingTape.lean) takes two strings.
+One encodes all instructions and the output pin. The other holds
+the masks and biased weights in a fixed numbering of the introduced
+edges. At every instruction the circuit reads all input positions
+and earlier registers through [Boolean switches](URMRoutingMux.lean).
+It computes both arithmetic alternatives and the skip result before
+selecting the next cell. [Routing.routed_histogram](URMRoutingSolver.lean)
+gives the optimum and size counts on a supplied valid nice tree under
+the same weight and requirement hypotheses as the fixed program.
+
+[Routing.routed_indices](URMRoutingIndex.lean) includes the initial
+solve, one [count probe](URMRoutingCount.lean) per decision, both mask
+updates and index arithmetic. The decision list consists of fixed
+edge positions and may repeat them. The [signed report](SIGNED-COUNTING.md)
+gives the coverage condition, cost formulas and remaining uniformity
+gap. The new [TeX](../../../preprints/general-urm-treewidth/paper.tex)
+awaits the coordinator's PDF build.
+
+The bakkie log for `50c2f988a740` reports two instance errors before
+the unsolved goal in [URMOutput](URMOutput.lean). The source now names
+the row decoder explicitly and supplies the live predicate and proofs
+to [transition_ok](URMTransition.lean). The [verification record](../../../VERIFY-197.md)
+lists the other namespace repairs. A fresh bakkie run must check both
+affected proofs and all downstream declarations.
 
 ### Finite checks
+
+[urm-routing-audit.py](urm-routing-audit.py) compared 438,678
+intermediate cells and 924 outputs with the original fixed circuits.
+[urm-routing-index-audit.py](urm-routing-index-audit.py) checked
+267,020 exclusion and mask probes against literal families and
+6,532 rank/unrank round trips. The second test reuses cached binary
+answers and charges each use. Both share the Python structural
+compiler and elementary arithmetic circuits.
 
 [urm-static-audit.py](urm-static-audit.py) reuses twelve fixed
 circuits for 924 mask and weight queries. All 13,008 node tables

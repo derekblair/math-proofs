@@ -546,12 +546,122 @@ and the two resource bounds with equality to `packed`.
 `machine_indices` uses the same program for all conditioned calls.
 Its nonedge requirement test, field sums, comparison to the initial
 score and navigation of the index are external to the gate budget.
-The gate and register bounds concern evaluation of the supplied
-program. The Lean draft gives existence of a numbered program.
-Its assembly time, branch and key generation, encoding and full
-bit-time accounting remain open.
+Those gate and register bounds concern the supplied program. The
+next construction accounts separately for its binary representation
+and evaluation, including the index arithmetic on graph edges.
+
+### Program bits and input routing (PARTIAL, Lean UNVERIFIED)
+
+Fix the same tree, weight bound and a numbering of its $m$ introduced
+edges. The [input](URMRoutingInput.lean) has $m(2+s)$ bits. A record
+contains the required bit, allowed bit and biased weight. Filling in
+false masks and zero weight elsewhere preserves the schedule because
+every edge instruction reads one of these positions. The guarantee
+for the graph requires that no required edge is missing.
+
+Let $c=1+s+k$ be the cell width. A [pin](URMRoutingPin.lean)
+following $j$ results occupies $c+m+j$ bits. Start with a literal
+cell. A bank of $m$ switches can override its flag and weight with
+the allowed bit and weight of an input. A second bank of $j$
+switches can replace the entire cell with an earlier output. All-zero
+controls retain the literal. For a register or edge reference one
+control is set. [Routing.route](URMRoutingMux.lean) processes the
+highest position first, giving a total interpretation even to
+multiple set bits.
+
+A [block](URMRoutingBlock.lean) has two opcode bits and two pins.
+Compute a product and competition from the two reads. In parallel
+use another $m$ switches on the left edge controls to pick the
+required bit with the left literal data, then invert the bit.
+Select the arithmetic outcome and then the skip override. Append
+an output pin after all $r$ blocks. [Layouts](URMRoutingLayout.lean)
+recover the fields from their fixed wire offsets. The induction in
+[evalBits_value](URMRoutingTape.lean) gives agreement with the indexed
+program for every bank.
+
+With $P=10s+11k^2+1$ and $A'=21s+13k+1$, the exact
+[resource formulas](URMRoutingCost.lean) are
+
+$$
+\begin{aligned}
+ U(r)&=r^2+2r+(2r+1)(c+m) &&\text{program bits},\\
+ F(r)&=r(P+A'+1)+3c\bigl(r^2+(3m+2)r+m\bigr) &&\text{binary gates}.
+\end{aligned}
+$$
+
+There are $3m+2j+2$ full switches at block $j$ and $m+r$ for
+the last pin. Each costs $3c$ gates. Both formulas include $r=0$.
+[Routing.routed_histogram](URMRoutingSolver.lean) bounds these
+quantities by $U(G_*)$ and $F(G_*)$ for the chosen tape.
+
+### Ranking and unranking on bits (PARTIAL, Lean UNVERIFIED)
+
+Use $d=m+1$ bits for a count or index. An extra mask pair $Q,D'$
+is combined with the original masks by $m$ ORs and $m$ ANDs.
+The [probe](URMRoutingProbe.lean) runs the evaluator and compares
+the score with the initial optimum in both directions. Two ANDs
+combine the comparisons with presence. Mask and [sum](URMRoutingFields.lean)
+the $d$ fields at cost $6d^2$, then [mask the result](URMRoutingScalar.lean)
+by the conjunction. Set every size bit for the total, one for an
+individual size or none for a size above $m$. At any feasible
+root the sum of all fields is at most $2^m$, so every partial sum
+fits. [Routing.probe_spec](URMRoutingCount.lean) compares the count
+with `Radix.count` for $Q$ contained in the introduced edges.
+The price is
+$$
+ C(r)=2m+F(r)+12s+2+6d^2+d.
+$$
+
+The [index circuits](URMRoutingWalk.lean) make one probe for
+exclusion at each of $\ell$ fixed edge positions. The
+[subtraction carry](URMRoutingBalance.lean) signals inclusion
+when the index is at least the exclusion count. Select the low
+difference on inclusion and retain the original index otherwise.
+Ranking reads the target membership bit, masks the exclusion count
+by it and adds to the rank of the suffix. Every suffix fits when
+the full rank fits. Each direction switches both extra masks. With
+one initial evaluation already included, the prices are
+
+| Direction | Binary gates |
+|---|---|
+| Unrank | $F(r)+\ell(C(r)+6m+9d)$ |
+| Rank | $F(r)+\ell(C(r)+6m+6d)$ |
+
+[Routing.routed_indices](URMRoutingIndex.lean) uses the
+[two simulations](URMRoutingMaps.lean) and [inverse laws](URMRoutingInverse.lean)
+with $r\le G_*$. The initial optimum must exist. The decision list
+may repeat edges and must cover $D'\setminus Q$. A further
+restriction can have no solutions, in which case there is no
+legal index. Only introduced edges supply decision positions.
+
+The model allows free constants, wires and fan-out. The draft
+gives existence of a tape for the supplied decomposition. Uniform
+generation of branches, keys, blocks and wiring, parsing an
+external graph representation, testing requirements for nonedges,
+and a sequential bit-machine implementation remain outside the
+gate theorems. The end-to-end time argument is written only.
 
 ## 6. Checks and limits
+
+[urm-routing-audit.py](urm-routing-audit.py) used $B=7$ on the
+twelve static fixtures. The 3,006 instructions yielded 2,521,512
+program bits, counting the output pins. Input widths sum to 253
+bits and the routed costs to 203,396,244 gates, once per tree.
+The corresponding static circuits at this width had 5,429,584
+gates. All 438,678 cell comparisons across 924 queries passed,
+including 238,108 disabled cells. All outputs agreed. A separate
+check covered all 511 selector strings through length eight.
+
+[urm-routing-index-audit.py](urm-routing-index-audit.py) compared
+all 924 answers with literal matching enumeration. For the 264
+feasible initial queries it tested every extra mask pair and size,
+including a size beyond the range. There were 208,332 direct
+counts and 58,688 probes inside 6,532 round trips, repeating
+the first edge on nonempty lists. Of all 267,020 probes, 199,438
+returned absence and 3,225 had a lower optimum. The test reuses
+cached routed answers and prices each use at full gate count.
+Both tests share the Python structural compiler and basic gate
+routines. These comparisons provide no Lean verification.
 
 [urm-static-audit.py](urm-static-audit.py) generated 12 Boolean
 circuits and corresponding register programs, one per tree. The
