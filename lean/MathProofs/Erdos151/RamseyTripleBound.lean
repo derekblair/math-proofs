@@ -10,22 +10,24 @@ open Heavy
 
 variable {A : SimpleGraph Point} {U T : Finset Point} {w q : Point → ℕ}
 
+theorem load_eq (A : SimpleGraph Point) (sub : T ⊆ U)
+    (shape : ∀ x ∈ U, w x = 1 + if x ∈ T then 1 else 0) (x : Point) :
+    load A w U x = (neighborsIn A U x).card + (neighborsIn A T x).card := by
+  have eq : (neighborsIn A U x).filter (· ∈ T) = neighborsIn A T x := by
+    ext y
+    rw [mem_filter,mem_neighbors,mem_neighbors]
+    exact ⟨fun ⟨⟨_,e⟩,i⟩ => ⟨i,e⟩,fun ⟨i,e⟩ => ⟨⟨sub i,e⟩,i⟩⟩
+  rw [load,sum_congr rfl (fun y (i : y ∈ neighborsIn A U x) => shape y (mem_neighbors.mp i).1),
+    sum_add_distrib,sum_const,smul_eq_mul,mul_one,← card_filter,eq]
+
 /-- Expand the two copies of 1 + 1_T in the weighted sum. -/
 theorem expand (A : SimpleGraph Point) (sub : T ⊆ U)
     (shape : ∀ x ∈ U, w x = 1 + if x ∈ T then 1 else 0) :
     total A w U U = mass A U + 2 * links A T U + mass A T := by
-  have inner (x : Point) :
-      load A w U x = (neighborsIn A U x).card + (neighborsIn A T x).card := by
-    have eq : (neighborsIn A U x).filter (· ∈ T) = neighborsIn A T x := by
-      ext y
-      rw [mem_filter,mem_neighbors,mem_neighbors]
-      exact ⟨fun ⟨⟨_,e⟩,i⟩ => ⟨i,e⟩,fun ⟨i,e⟩ => ⟨⟨sub i,e⟩,i⟩⟩
-    rw [load,sum_congr rfl (fun y (i : y ∈ neighborsIn A U x) => shape y (mem_neighbors.mp i).1),
-      sum_add_distrib,sum_const,smul_eq_mul,mul_one,← card_filter,eq]
   have each (x) (i : x ∈ U) :
       w x * load A w U x = (neighborsIn A U x).card + (neighborsIn A T x).card +
         if x ∈ T then (neighborsIn A U x).card + (neighborsIn A T x).card else 0 := by
-    rw [inner,shape x i]
+    rw [load_eq A sub shape,shape x i]
     split <;> simp <;> omega
   unfold total
   rw [sum_congr rfl each,sum_add_distrib,← sum_filter,filter_mem_eq_inter,
