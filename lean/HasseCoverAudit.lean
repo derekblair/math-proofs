@@ -196,6 +196,7 @@ import HasseFlowCheckpoint
 import HasseCallCheckpoint
 import HasseResumeHalt
 import HasseLagrangeFormula
+import HasseLagrangeSigns
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -293,7 +294,7 @@ open Lean
     `HasseSegmentSearch,
     `HasseSegmentValues, `HasseSegmentSeek, `HasseSearchCutoff,
     `HasseAutomaticReplay, `HasseReplayTimes, `HasseFlowReplay, `HasseCallClock, `HasseFlowCheckpoint, `HasseCallCheckpoint,
-    `HasseResumeHalt, `HasseLagrangeFormula]
+    `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2741,3 +2742,8 @@ open Lean
 #print axioms HasseCounting.Stack.Loop.visits_le_count
 #print axioms HasseCounting.Stack.Points.fixedNat_pos
 #print axioms HasseCounting.Stack.Points.interpNat_pos
+#print axioms HasseCounting.Stack.Lagrange.denominator_step
+#print axioms HasseCounting.Stack.Lagrange.denominatorNegative
+#print axioms HasseCounting.Stack.Lagrange.denominator_sign
+#print axioms HasseCounting.Stack.Lagrange.positiveTicks
+#print axioms HasseCounting.Stack.Lagrange.positiveTicks_exact
