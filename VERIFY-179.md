@@ -1,8 +1,71 @@
 # PR #179 · Erdős #151 at H = 13
 
-**PARTIAL · Lean UNVERIFIED for tranches 35–39.** The last kernel-checked unconditional range begins at n ≥ 65. The written argument in §§118–125 reaches n ≥ 63 under the original K₄-free and H(n) = 13 assumptions. Its Lean source has no additional finite hypotheses. A fresh build, replay and axiom audit on bakkie are pending.
+**PARTIAL · Lean UNVERIFIED for tranches 35–40.** The last kernel-checked unconditional range begins at n ≥ 65. The written argument in §§118–125 reaches n ≥ 63 under the original K₄-free and H(n) = 13 assumptions. The catalogue route in §§140–147 reaches the same statement. Neither Lean statement has additional finite hypotheses. A fresh build, replay and axiom audit on bakkie are pending.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [PDF through tranche 34](preprints/erdos151-h13/paper.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md)
+
+## Tranche 40 (2026-12-26)
+
+**PARTIAL · Lean UNVERIFIED.** Starting head `7b2e5086b7e9`. The [proof map](lean/docs/erdos151-h13.md#tranche-40--partial--lean-unverified) describes the new source. The last kernel-checked unconditional range begins at 65. Erdős #151 remains open. No Lean invocation, build, install, replay, axiom audit or PDF generation ran on xanthe.
+
+### New statements and remaining gaps
+
+1. [RamseyTightFloors](lean/MathProofs/Erdos151/RamseyTightFloors.lean) supplies all four extension exclusions of §91. The source theorem `Erdos151.tight_six_floors` has no remaining inputs. It asserts the 37-, 44- and 51-edge floors for cap six at orders 19, 20 and 21. They are attained by the earlier examples. The [34-vertex reduction](lean/MathProofs/Erdos151/RamseyTightTests.lean) starts at 121 without a floor hypothesis. Its four layer tests are open.
+2. [RamseyTightRows](lean/MathProofs/Erdos151/RamseyTightRows.lean) supplies nine of the fourteen cases of §139. [RamseyCompleteRows](lean/MathProofs/Erdos151/RamseyCompleteRows.lean) supplies the other five. The sources now include `FocusedCoverage`, `RootCoverage`, coverage of the 89 masks, `WindowTests` and `NoSix` without additional inputs. The focused route avoids a separate search over the 101 smaller graphs at (15,27).
+3. The same file states `Erdos151.ramsey_eight29`, `ramsey_nine36` and `bound_from_catalogue63`. This second route from order 63 is independent of [RamseyActive63](lean/MathProofs/Erdos151/RamseyActive63.lean). Neither has kernel confirmation. In `ActiveCuts.Inputs` the order-29 floor follows from `NoSix.floor29`. The cutoff at 23 and the stronger floors at 25–28 remain separate. The conditional endpoint lists still have 42 and seven candidates, with 58 and eleven in the last checked work.
+
+### All fourteen external searches
+
+The first two columns give (order, edges). The pair column counts lists passing the pair and budget tests. The next column also imposes the bound on the number of rows missing each independent set. Images are distinct graphs within each row. Rows may overlap.
+
+| Full | Cut | Budget | Pair | Survivors | Images |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 19, 36 | 14, 20 | 12 | 14 | 0 | 0 |
+| 20, 43 | 14, 20 | 18 | 80 | 0 | 0 |
+| 20, 43 | 15, 25 | 14 | 0 | 0 | 0 |
+| 20, 44 | 14, 20 | 19 | 1,516 | 144 | 12 |
+| 20, 44 | 15, 25 | 15 | 0 | 0 | 0 |
+| 20, 44 | 15, 26 | 14 | 328 | 180 | 15 |
+| 21, 50 | 15, 25 | 20 | 0 | 0 | 0 |
+| 21, 51 | 15, 25 | 21 | 0 | 0 | 0 |
+| 21, 51 | 15, 26 | 20 | 160 | 72 | 4 |
+| 21, 52 | 14, 20 | 26 | 1,264 | 0 | 0 |
+| 21, 52 | 15, 25 | 22 | 0 | 0 | 0 |
+| 21, 52 | 15, 26 | 21 | 1,448 | 626 | 70 |
+| 21, 52 | 16, 32 | 16 | 337 | 333 | 70 |
+| 21, 52 | 14, 22 with an isolated edge | 24 | 7,525 | 140 | 24 |
+
+At the last cut the calculation covers all 140 completions, including those with more than one degree-six vertex. The earlier count of zero was after imposing uniqueness. Across all levels the [independent subset replay](preprints/erdos151-h13/checks/cut_replay.py) found 73 searches and 28 empty results. It checked 1, 4, 23, 139, 369 and 1,495 numberings at caps one through six, totaling 2,031. The targets at cap six cover the full set of 89 masks. This is an external check of the emitted data. Reaching all targets alone would not establish completeness of the classification.
+
+### Reproduction on xanthe
+
+Each command `python3 -IB FILE` ran twice with Python 3.14.4 and assertions enabled from [the checks directory](preprints/erdos151-h13/checks/README.md#checking-coverage-from-the-emitted-masks). Both runs produced identical stdout per file. The first two also compared all nine new generated sources byte for byte. The third imports no other search routines.
+
+| File | SHA-256 of stdout |
+| --- | --- |
+| tight_chain.py | `501b99699fee4f0a8727cbdbb2c969caf225c8b55f4bf8e2de5e278822416056` |
+| cut_families.py | `91e71a3a514049f2ab8193e87ba3a6b9ef13cbf97d0f4d1bc015c267884fd920` |
+| cut_replay.py | `5c3fd7aeb76bcb619df774a236bfa8fa1275b555e0da59dc144842b06da9954a` |
+| floor_extensions.py | `b48cdaf722e1867b25a58610a5c1a0c2951b47f87ee772a317f48037d58d4963` |
+| floor_cascade.py | `99c63602eb5b2e921b031be7477c29cc0ac3343273d76295331e40e855a619a6` |
+| row_masks.py | `e285ff08fc572aa485fc00133c195d39a14d209c43a9661e7dcf70d81659c039` |
+| focused_rows.py | `1605817b3c8435a4bb9cb38f5a3c219e71563a86a61ac6172164dfd33f79bd89` |
+| sixteen.py | `925bbb2583221ae8ce271391c4e86f5aa2bf9abf15d0684e5a3ab5e1742f03f5` |
+| row_cuts.py | `ac6e116257d181ebfd9fcb5820cde6fd47368925d7a27d83b6a5c2fce1929758` |
+
+### Pending bakkie build and audit
+
+There are 20 new Lean modules and two modified ones in tranche 40. Their combined local dependency closure has 1,772 sources. From `f35c48766613` the 72 changed modules reach 1,795 local sources. Static checks resolved local imports without cycles and checked delimiters. The latter closure had no matches for `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by` or `extern`. This cannot establish elaboration. In particular the runtime, memory and stack needs of the new kernel decisions are unknown.
+
+Use pinned Lean 4.35.0 and Mathlib `56a00585`. Follow the [direct build order](#coordinator-verification-on-bakkie) and the [outstanding audit](#pending-bakkie-audit), including the tranche 39 dependencies. Retest the previous `RamseyActiveBasic` instance failure first. The direct order-63 closure still has 41 local modules. The separate catalogue route has 167. Rebuild both routes and all changed dependents from fresh dependencies.
+
+1. Refresh `RamseyRowMasks`, `RamseyRowCheck`, all nine batches, `RamseyRowCatalogue`, `RamseyRowCuts` and `RamseyFocusedRows`. Audit both variants of the independent-set traversal, `common_bit_at` and `catalogue_ok`.
+2. After `RamseyMinimum` build `RamseyTightDescent`. After `RamseyRowCheck` build `RamseyCutSearch`, `RamseyCutComplete`, `RamseyCutNumbering`, `RamseyTightOrders` and `RamseyCutCatalogue`. Then build `RamseyTightChain`. Audit `Thin.chain_cut`, `Thin.cut15_at25`, and under `Erdos151.ActiveCuts.RowMasks.CutSearch` audit `chooseRows_complete`, `missed`, `complete`, `realize`, `coversCuts_sound`, `layout14` and `layout15`.
+3. After `RamseyFloorCascade` and the chain, build `RamseyTightFloors`, then `RamseyTightTests` with `RamseyCutTests`. Audit the four empty searches, `tight_six_floors`, the three `FloorCascade` bounds, `Thin.bound121` and `bound_from_121_tests`. Keep the layer assumptions visible.
+4. Build `RamseyTightImages` and `RamseyTightRows`. From the chain and `RamseyCutCatalogue`, build `RamseyCutFamily`, `RamseyCutSmall` and `RamseyCutFive`. With `RamseyRowCatalogue`, build `RamseyCutTo44From15`, `RamseyCutTo51From15`, `RamseyCutTo52From14`, `RamseyCutTo52From15` and `RamseyCutTo52From16`. Audit `step44`, `assemble`, `known15_26`, `known16_32` and each final family of decisions. Pay particular attention to the 7,525 pair leaves at the isolated-edge cut.
+5. Build `RamseyCompleteRows`. Audit `IsolatedPair.cut`, then `isolated_coverage`, `five_cases`, `catalogue_covers`, `window_tests` and `no_six` in `ActiveCuts.RowMasks`. Include `#print axioms Erdos151.ramsey_eight29`, `#print axioms Erdos151.ramsey_nine36` and `#print axioms Erdos151.bound_from_catalogue63`.
+
+Record the fresh build logs, `leanchecker -v` replay, `Lean.collectAxioms` on all entries and `#print axioms` for named results. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. The [manuscript](preprints/erdos151-h13/paper.md) now has 72 page blocks through §147. The [TeX supplement](preprints/erdos151-h13/active-transfers.tex) gives the proofs and tables. Section numbering, table arity, TeX environment nesting and braces passed text checks. Both PDF builds and page-fit checks are pending. The committed PDF is still the 45-page tranche 34 version.
 
 ## Tranche 39 (2026-12-26)
 
