@@ -1,0 +1,11 @@
+gamma,pin,core,threshold 7/10 14721783/8296000 31010153409/17474800000 354913/200000
+gamma,pin,core,threshold 997/1000 1599/800 42247102681/21136400000 399757/200000
+aggregate_zeros 54
+barrier_full_rank 1
+borders 1096
+dependent 553
+nonzero_contractions 102
+rejections 193
+singleton_three_profile_tests 20
+weighted_contractions 350
+passed
