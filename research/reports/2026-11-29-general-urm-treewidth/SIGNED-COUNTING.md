@@ -252,7 +252,10 @@ permutation for admissible uniquely restricted matchings.
 For a successful matching [the scan proof](URMCutScan.lean) supplies
 the exact set of decoded surviving values as well as the bag ranks
 and terminal tests. This uses the particular output of the numbered
-trace. The [two program inductions](README.md) allow a choice of
+trace. [Pin lifting](URMCutSource.lean) supplies an original active
+vertex of the right rank for each live pin. Such choices can repeat
+and need not cover a whole level. The [two program inductions](README.md)
+allow a choice of
 hidden ranks and of a position representing a given assignment.
 They do not identify the length of every position with that of a
 particular input order. The outstanding comparison must keep the

@@ -549,6 +549,13 @@ complexity and a fresh Lean replay are outstanding.
   actual branch lists at the given ranks. Thus the forced list is
   nonempty exactly for uniquely restricted matchings. The two proofs
   give no bijection between repeated positions and labelled orders.
+* [URMCutSource](URMCutSource.lean) relates the row to an independent
+  compression on original names. The terminal cuts agree for any
+  greedy tie choice. The decoded live values contain the active bag
+  ranks and are contained in the ranks of active original vertices.
+  `Rep.pin_lift` chooses a labelled preimage for every live pin and
+  recovers its weak order, allowing repeated labels. The proof does
+  not identify the two forests occurrence by occurrence.
 
 ### Finite checks
 
@@ -593,6 +600,9 @@ each selected occurrence. All 57,264 gluings of safe inputs agreed
 on the verdict before and after compression, with 34,389 rejections.
 The 23,591 successful readbacks include individual inputs and unions.
 The check uses the slot audit's Python scan and canonicalization.
+A separate pass over 67,004 assignments compares deletion on the
+original active graph with numeric replay. All 64,169 successes
+agreed on terminal bottlenecks and the origin of live values.
 See the [verification record](../../../VERIFY-197.md) for scope and
 the pending coordinator checks.
 

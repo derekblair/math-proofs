@@ -862,7 +862,30 @@ with one new occurrence between distinct terminals. Its score is
 determined by the two bag ranks and its selection bit. The matching
 guard enforces equality of the ranks when selected. An edge missing
 an active endpoint can only be skipped. Reading the actual output
-restores the comparison in every case. At the root all selected edges
+restores the comparison in every case.
+
+There is a further invariant on the decoded live value set $D$.
+Writing $A$ for the active vertices in the piece, $B$ for the active
+bag and $\rho$ for the original ranks, we have
+\[
+  \rho(B)\subseteq D\subseteq\rho(A).
+\]
+The first inclusion follows from bag agreement. For the second, an
+introduction adds only the new vertex rank, a join starts with the
+union of two aligned value sets, and a forget or edge instruction
+can only remove values. In particular the rank of an added edge
+is the minimum of two existing bag ranks. Canonicalization preserves
+the decoded set and a rescaling moves both sides together. Choose
+an original active vertex of the appropriate rank for each live pin.
+The resulting map preserves and reflects all comparisons, including
+ties. It may send several pins to the same vertex. Moreover, any
+independently chosen greedy forest on the original piece, compressed
+against the same terminals, has the row's terminal tests. Apply the
+spanning and trace arguments to that forest and use the comparison
+with the full piece. This says nothing about a bijection of occurrences
+between the two forests.
+
+At the root all selected edges
 have been introduced, giving agreeing ranks and a safe full run for
 the forced matching.
 
@@ -1475,7 +1498,16 @@ safe inputs, the sum test agreed with deletion on both full and
 compressed unions, including 34,389 rejections. The 23,591 successful
 readbacks across pieces and unions recovered the bag values, retained
 value set and terminal cuts. This check shares the Python scan and
-canonicalization. It supplies no Lean build evidence.
+canonicalization.
+
+Using the numeric Python replay, another pass tested 67,004 assignments
+on original graph pieces. Deletion agreed with the verdict, including
+2,835 rejections. In the 64,169 successful cells all decoded values
+came from active vertices. There were 82 occurrences of a distinct
+live value absent from the active bag, counted once per value per
+cell. Comparing terminal bottlenecks also recovered the same connected
+pairs and scores, with 102,732 connected pairs counted across cells.
+These checks supply no Lean build evidence.
 
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
