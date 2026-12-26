@@ -49,6 +49,12 @@ import MathProofs.HasseJump.CountTerms
 import MathProofs.HasseJump.CountSchedule
 import MathProofs.HasseJump.CountLimits
 import MathProofs.HasseJump.CountJobCost
+import MathProofs.HasseJump.CountMask
+import MathProofs.HasseJump.CountGuard
+import MathProofs.HasseJump.CountTemplate
+import MathProofs.HasseJump.CountTemplateSize
+import MathProofs.HasseJump.CountTemplateCost
+import MathProofs.HasseJump.CountTemplateWidth
 import MathProofs.HasseJump.SignedDecisions
 import MathProofs.HasseJump.OptimalFamily
 import MathProofs.HasseJump.StarLift

@@ -1928,6 +1928,89 @@ example (P : Poset) (v : Sheets.Weight (Fin P.code.N))
 
 end BuilderAudit
 
+/-! ### Tranche 36. Reusing one program for binary prefixes (unverified) -/
+section TemplateAudit
+open CountProgram.Guarded
+
+#check CountProgram.Guarded.allows_local
+#check CountProgram.Guarded.read_build
+#check CountProgram.Guarded.specialize_prepare
+#check CountProgram.Guarded.count_eq
+#check CountProgram.Guarded.index_spec
+#check CountProgram.Guarded.template_size
+#check CountProgram.Guarded.pts_specialize
+#check CountProgram.Guarded.pts_count
+#check CountProgram.Guarded.pts_index
+#check CountProgram.Guarded.index_time
+#check CountProgram.Guarded.prepared_time
+#check CountProgram.Guarded.width_time
+#print axioms CountProgram.Guarded.allows_empty
+#print axioms CountProgram.Guarded.allows_mask
+#print axioms CountProgram.Guarded.allows_root
+#print axioms CountProgram.Guarded.allows_local
+#print axioms CountProgram.Guarded.pts_allows
+#print axioms CountProgram.Guarded.resolve_mark
+#print axioms CountProgram.Guarded.resolve_flat
+#print axioms CountProgram.Guarded.resolve_shift
+#print axioms CountProgram.Guarded.strip_store
+#print axioms CountProgram.Guarded.read_emit
+#print axioms CountProgram.Guarded.resolve_tip
+#print axioms CountProgram.Guarded.read_build
+#print axioms CountProgram.Guarded.specialize_prepare
+#print axioms CountProgram.Guarded.supplies_template
+#print axioms CountProgram.Guarded.count_eq
+#print axioms CountProgram.Guarded.index_spec
+#print axioms CountProgram.Guarded.short_mark
+#print axioms CountProgram.Guarded.narrow_emit
+#print axioms CountProgram.Guarded.short_tip
+#print axioms CountProgram.Guarded.narrow_build
+#print axioms CountProgram.Guarded.resolve_nil
+#print axioms CountProgram.Guarded.mask_size
+#print axioms CountProgram.Guarded.program_size
+#print axioms CountProgram.Guarded.template_size
+#print axioms BinaryIndex.pts_run
+#print axioms CountProgram.Guarded.pts_resolve
+#print axioms CountProgram.Guarded.pts_strip
+#print axioms CountProgram.Guarded.pts_specialize
+#print axioms CountProgram.Guarded.pts_count
+#print axioms CountProgram.Guarded.pts_index
+#print axioms CountProgram.Guarded.index_time
+#print axioms CountProgram.Guarded.capacity_le
+#print axioms CountProgram.Guarded.prepared_time
+#print axioms CountProgram.Guarded.width_time
+
+example (P : Poset) (v : Sheets.Weight (Fin P.code.N)) (w : Binary.Word) :
+    instantiate (prepare P v) w = CountProgram.Builder.make P v w :=
+  specialize_prepare P v w
+
+example (M : CostModel) :
+    PTS M fun q : CountProgram.Guarded.Request => CountProgram.Guarded.index q.1 q.2.1 q.2.2 :=
+  pts_index
+
+#eval show IO Unit from do
+  -- Two independent rows for the two choices at the only cover of a two-chain.
+  let off : Mask := [(true,true),(true,false)]
+  let on : Mask := [(true,true),(false,true)]
+  let root : Mask := [(true,false),(true,true),(true,false),(true,false)]
+  let t : Template := (2,root,[[(off,0,0)],[(on,1,1)]],[(1,true),(0,true)])
+  unless (instantiate t [false,true]).2.1 == [[],[(1,1)]] do
+    throw (IO.userError "filtering must preserve empty lines")
+  unless Binary.value (CountProgram.Guarded.count t []) == 2 &&
+      Binary.value (CountProgram.Guarded.count t [false,false]) == 1 &&
+      Binary.value (CountProgram.Guarded.count t [false,true]) == 1 &&
+      Binary.value (CountProgram.Guarded.count t [true]) == 0 do
+    throw (IO.userError "local masks and root mask")
+  let word := [false,true,false,false]
+  let i := (CountProgram.Guarded.index t false word).2
+  unless Binary.value i == 1 && (CountProgram.Guarded.index t true i).1 == word do
+    throw (IO.userError "template rank and recovery")
+  let empty : Template := (0,[],[],[(0,true)])
+  unless CountProgram.Guarded.count empty [] == [true] &&
+      CountProgram.Guarded.index empty true [] == ([],[]) do
+    throw (IO.userError "template on the empty order")
+
+end TemplateAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -2077,5 +2160,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 228 || decls == 0 then throwError "Expected 228 project modules, found {mods}"
+  if mods != 234 || decls == 0 then throwError "Expected 234 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
