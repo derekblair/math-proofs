@@ -78,9 +78,9 @@ private theorem select_length (a b : Names) (r u : Row) (d : ℤ) :
 private theorem visit_length (b c : List V) (xs : List Row) (f : Row → Sink)
     (h : ∀ t u d, (f t u d).length ≤ m) (s : Row) (z : ℤ) :
     (visit b c xs f s z).length ≤ xs.length * m := by
+  simp only [visit,via]
   apply flat_length
   intro t
-  unfold via
   split
   · split
     · exact h _ _ _
@@ -100,9 +100,9 @@ theorem layout_length (s : Frontier.Schedule V) (E : Arcs V) (hs : s.root.length
 private theorem seed_length (b : List V) (E : Arcs V) (f : Sink)
     (h : ∀ u d, (f u d).length ≤ m) :
     (seed rule w b E f).length ≤ (orders b).length * m := by
+  simp only [seed]
   apply flat_length
   intro a
-  dsimp only
   split
   · exact h _ _
   · exact Nat.zero_le _
@@ -139,7 +139,7 @@ theorem assemble_bounds (s : Frontier.Schedule V) (E : Arcs V) (p : Plan) {b n :
     obtain ⟨bound,rfl⟩ := h
     have u := bound.trans bk
     have len := layout_length w (.tip xs) E (k := k) u
-    rw [assemble]
+    simp only [assemble]
     refine ⟨hp.batch_rows pos (tip_length rule w xs E u),?_⟩
     rw [batch_length]
     simpa only [lines,Nat.mul_zero,Nat.zero_add,Nat.mul_one] using
@@ -157,7 +157,7 @@ theorem assemble_bounds (s : Frontier.Schedule V) (E : Arcs V) (p : Plan) {b n :
     have lx := layout_length w l U ((root_size hl).trans bk)
     have ly := layout_length w r W ((root_size hr).trans bk)
     have len := layout_length w (.fork xs ls l r) E (k := k) u
-    rw [assemble]
+    simp only [assemble]
     refine ⟨pr.batch_rows pos (fork_length rule w xs l.root r.root _ _ left.2 right.2
       u lx ly),?_⟩
     rw [batch_length]

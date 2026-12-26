@@ -81,7 +81,7 @@ theorem magnitude (A : Finset V) (c : V → K) (E : Arcs V) (r : Key K) :
     split
     · unfold test
       split
-      · rw [mul_one,charge,polarity,abs_pow,abs_neg,abs_one,one_pow]
+      · simp only [mul_one,charge,polarity,abs_mul,abs_pow,abs_neg,abs_one,one_pow,le_refl]
       · simp
     · simp
   unfold total integral

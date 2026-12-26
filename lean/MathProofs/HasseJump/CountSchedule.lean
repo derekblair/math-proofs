@@ -52,7 +52,7 @@ theorem assemble_spec (s : Frontier.Schedule V) (E : Arcs V) (p : Plan) (base : 
       ((assemble rule w s E p).2 u) (stage rule w s E (point u)) := by
   induction s generalizing E p with
   | tip b =>
-    rw [assemble]
+    simp only [assemble]
     refine ⟨keep_batch _ _ _,batch_spec base _ _ _ ?_⟩
     intro u
     rw [stage]
@@ -65,10 +65,10 @@ theorem assemble_spec (s : Frontier.Schedule V) (E : Arcs V) (p : Plan) (base : 
     obtain ⟨kl,hl⟩ := il U p base
     obtain ⟨kr,hr⟩ := ir W left.1 (base.trans kl)
     have keep : Keeps p right.1 := kl.trans kr
-    rw [assemble]
+    simp only [assemble]
     refine ⟨keep.trans (keep_batch _ _ _),batch_spec (base.trans keep) _ _ _ ?_⟩
     intro u
-    rw [stage,as_rows rule w l U,as_rows rule w r W]
+    simp only [stage,as_rows]
     exact fork_spec rule w b l.root r.root (layout w l U) (layout w r W) left.2 right.2
       (fun x => stage rule w l U (point x)) (fun y => stage rule w r W (point y))
       (fun x hx => (hl x hx).keep kr) hr u

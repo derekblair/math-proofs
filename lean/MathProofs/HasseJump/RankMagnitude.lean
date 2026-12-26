@@ -32,7 +32,7 @@ theorem coefficient (A : Finset V) (b : List V) (E : Arcs V) (r : Row) :
     split
     · unfold point
       split
-      · rw [mul_one,charge,polarity,abs_pow,abs_neg,abs_one,one_pow]
+      · simp only [mul_one,charge,polarity,abs_mul,abs_pow,abs_neg,abs_one,one_pow,le_refl]
       · simp
     · simp
   unfold model integral
@@ -49,10 +49,10 @@ theorem single_max (U : List State) (f : State → List ℕ) :
   have one (n : ℕ) (h : (s,n) ∈ U.flatMap fun t =>
       bif 0 < (f t).length then [(t,maxList (f t))] else []) : n = maxList (f s) := by
     obtain ⟨t,_,ht⟩ := List.mem_flatMap.mp h
-    rw [Bool.cond_eq_ite] at ht
+    simp only [Bool.cond_eq_ite] at ht
     split at ht
-    · obtain ⟨rfl,rfl⟩ := List.mem_singleton.mp ht
-      rfl
+    · obtain ⟨e,v⟩ := Prod.mk.inj (List.mem_singleton.mp ht)
+      rw [e,v]
     · exact absurd ht List.not_mem_nil
   exact (one a ha).trans (one b hb).symm
 
