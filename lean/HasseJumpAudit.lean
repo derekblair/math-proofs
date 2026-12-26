@@ -1662,6 +1662,24 @@ example {V K : Type} [DecidableEq V] [Fintype V] [DecidableEq K]
 
 end DagAudit
 
+/-! ### Tranche 32. Coded slot decoding (unverified) -/
+section SlotMachineAudit
+open HasseJump.Clique.Slots
+
+#print axioms Binary.product_cell
+#print axioms Machine.square_length
+#print axioms Machine.prefix_length
+#print axioms Machine.prefix_size
+#print axioms Machine.pts_seed
+#print axioms Machine.pts_advance
+#print axioms Machine.pts_run
+#print axioms Machine.pts_vertices
+
+example (M : CostModel) : PTS M (fun q : PosetCode × List Bool => Machine.run q) := Machine.pts_run
+example (M : CostModel) : PTS M (fun q : PosetCode × List Bool => Machine.vertices q) := Machine.pts_vertices
+
+end SlotMachineAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -1811,5 +1829,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 214 || decls == 0 then throwError "Expected 214 project modules, found {mods}"
+  if mods != 215 || decls == 0 then throwError "Expected 215 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

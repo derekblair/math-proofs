@@ -5,7 +5,7 @@ import MathProofs.HasseJump.BinaryCorrect
 namespace HasseJump.Binary
 open HasseTreedepth Param Finset Refinement
 
-private theorem product_cell {V : Type} (l r : List V) (f : V × V → Bool)
+theorem product_cell {V : Type} (l r : List V) (f : V × V → Bool)
     (i j : ℕ) (hi : i < l.length) (hj : j < r.length) :
     ((l ×ˢ r).map f).getD (i * r.length + j) false = f (l[i],r[j]) := by
   induction l generalizing i with
