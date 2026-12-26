@@ -4,6 +4,8 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.WordSieve.mergeTransfers_eq
+#print axioms DyadicRank.WordSieve.sieveTransfers_le
 #print axioms DyadicRank.Cache.Slots.runOpened_spec
 #print axioms DyadicRank.Cache.Slots.measuredPaths_spec
 #print axioms DyadicRank.Cache.Slots.measuredInject_spec

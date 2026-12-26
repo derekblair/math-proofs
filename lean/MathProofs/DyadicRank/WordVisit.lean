@@ -106,6 +106,38 @@ theorem leafSum_le (p : ℕ) (F : ℕ → ℕ) (c : ℕ) (h : ∀ j ≤ p, F j �
     exact (Nat.add_le_add (ih (fun j => F (j+1)) (fun j hj => h _ (Nat.succ_le_succ hj)))
       (Nat.mul_le_mul_left p (ih F (fun j hj => h j (by omega))))).trans_eq (by ring)
 
+/-- The pointwise merge reads the tail row and writes the result.
+Only the designated row also reads the leading weight. -/
+def mergeTransfers (n : ℕ) {p : ℕ} (i : Fin p) :=
+  ∑ j : Fin p, n * (2 + if i = j then 1 else 0)
+
+theorem mergeTransfers_eq (n : ℕ) {p : ℕ} (i : Fin p) :
+    mergeTransfers n i = n*(p*2+1) := by
+  rw [mergeTransfers,← Finset.mul_sum,sum_add_distrib,sum_const,card_univ,Fintype.card_fin,
+    Nat.nsmul_eq_mul]
+  simp
+
+/-- Logical transfers at the combining nodes of runWith. Each accumulation
+and final subtraction reads two answers and writes one. -/
+def sieveTransfers (n : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | p+1 =>
+    let t := sieveTransfers n p
+    t + (∑ i : Fin p, (mergeTransfers n i + t + 3)) + 3
+
+theorem sieveTransfers_le (n p : ℕ) :
+    sieveTransfers n p ≤ 3 * overheadCost n p := by
+  induction p with
+  | zero => simp [sieveTransfers,overheadCost]
+  | succ p ih =>
+    have he : p ≤ p*p := by
+      rcases Nat.eq_zero_or_pos p with h|h
+      · simp [h]
+      · exact Nat.le_mul_of_pos_right _ h
+    simp only [sieveTransfers,mergeTransfers_eq,sum_const,card_univ,Fintype.card_fin,
+      Nat.nsmul_eq_mul,overheadCost]
+    nlinarith [Nat.mul_le_mul_right n he,Nat.mul_le_mul_left (p+1) ih]
+
 theorem price_le (b n p : ℕ) :
     price b n p ≤ overheadCost n p * (productCost b+addCost b) := by
   induction p with

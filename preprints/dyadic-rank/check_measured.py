@@ -209,17 +209,20 @@ def cycle_count(perm):
 
 def sieve(rows, leaf, q, b, n):
     if not rows:
-        return leaf([])
+        return (*leaf([]), 0)
     first, *tail = rows
-    value, cols = sieve(tail, lambda zs: leaf([first]+zs), q, b, n)
+    value, cols, transfers = sieve(tail, lambda zs: leaf([first]+zs), q, b, n)
     mul, add = 4*(b+1)*b, 2*(b+1)
     for i in range(len(tail)):
         merged = [[val*(first[x] if i == j else 1) % q for x, val in enumerate(row)]
                   for j, row in enumerate(tail)]
-        sub, fee = sieve(merged, leaf, q, b, n)
+        sub, fee, child = sieve(merged, leaf, q, b, n)
+        moves = sum(2+(i == j) for j in range(len(tail)) for _ in range(n))
+        assert moves == (2*len(tail)+1)*n
+        transfers += moves + child + 3
         value -= sub
         cols += fee + len(tail)*n*mul + add
-    return value % q, cols + mul + add
+    return value % q, cols + mul + add, transfers + 3
 
 
 def check_case(graph, order, paths, diag, inject, M, u, v, alpha, stats, copies=False):
@@ -244,10 +247,13 @@ def check_case(graph, order, paths, diag, inject, M, u, v, alpha, stats, copies=
                 val, ops = contract(order, A, a, u, v, [[z] for z in zs], False, q, rank, stats)
                 return val, ops*2*(b+1)*(2*b+1)
 
-            value, price = sieve([ws[0] for ws in paths], leaf, q, b, n)
-            overhead = 0
+            value, price, transfers = sieve([ws[0] for ws in paths], leaf, q, b, n)
+            overhead = proxy = 0
             for i in range(m):
+                proxy = (i+1)*proxy + i*i*n + i+1
                 overhead = (i+1)*overhead + i*i*n*4*(b+1)*b + (i+1)*2*(b+1) + 4*(b+1)*b
+            assert transfers <= 3*proxy
+            stats['sieve_transfers'] += transfers
             limit = leaf_sum(m, lambda j: envelope(n, rank, 1, j, j))
             assert limit <= factorial(m)*envelope(n, rank, 1, m, m)
             assert price <= overhead + limit*2*(b+1)*(2*b+1)

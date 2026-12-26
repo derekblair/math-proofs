@@ -89,13 +89,16 @@ def measuredInject (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) 
     (M : ℕ) (u z : Weight (Fin n)) (w : Fin p → Weight (Fin n)) :=
   runOpened σ A α o N M p fun q hp t =>
     letI : Fact q.Prime := ⟨hp⟩
-    WordSieve.injectStore (WordSieve.bits n M p) M o t u z w
+    let b := WordSieve.bits n M p
+    let a := WordSieve.injectStore b M o t u z w
+    (a.1,a.2+WordSieve.sieveTransfers n p * transfer α b)
 
 def injectionBudget (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
     (r M p : ℕ) :=
   let b := WordSieve.bits n M p
   measuredBudget σ A α o N r M p
-    (WordSieve.columns b n M p + WordSieve.injectionLeaves n (depth o) b r p)
+    (WordSieve.columns b n M p + WordSieve.injectionLeaves n (depth o) b r p +
+      3*overheadCost n p * transfer α b)
 
 theorem measuredInject_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
     (hr : bounded (host N) r (depth o) o.vertices) (hp : 1 ≤ r)
@@ -110,7 +113,8 @@ theorem measuredInject_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order 
   apply runOpened_spec σ A α o N hr hp M p _ _ _ hb
   intro q h hq t ht he
   letI : Fact q.Prime := ⟨h⟩
-  exact WordSieve.injectStore_spec (o := o) _ M hq t ht hp he u z w hu hz hw
+  obtain ⟨ha,hc⟩ := WordSieve.injectStore_spec (o := o) _ M hq t ht hp he u z w hu hz hw
+  exact ⟨ha,Nat.add_le_add hc (Nat.mul_le_mul_right _ (WordSieve.sieveTransfers_le n p))⟩
 
 def measuredCopies (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n) (p : ℕ) :=
   let z := measuredInject σ A α o N 1 (fun _ => 1) (fun _ => 1) (fun _ : Fin p => fun _ => 1)
