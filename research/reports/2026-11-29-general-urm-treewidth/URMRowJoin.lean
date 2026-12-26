@@ -47,6 +47,11 @@ def flag : Fin m ⊕ Fin j → Bool := Sum.elim (decode s).selected (decode t).s
 
 variable (c : ↥(orders s t))
 
+theorem order_spec :
+    Compatible s.1 (decode s) (decode t) ∧ indexRank c.val = c.val ∧
+      Respects s.1 (decode s) Sum.inl c.val ∧ Respects s.1 (decode t) Sum.inr c.val :=
+  joinCells_spec s.1 (decode s) (decode t) c.property
+
 def weights (e : Fin (m+j)) : ℕ ×ₗ Bool :=
   let i := finSumFinEquiv.symm e
   toLex ((c.val (.inr i)).val,!(flag s t i))
@@ -94,6 +99,7 @@ theorem branch_align (r : Pins s.1 (Fin m) → ℚ) (u : Pins s.1 (Fin j) → �
 end URMForestLift.Reduction.Summary.Bits.RowJoin
 #print axioms URMForestLift.Reduction.Summary.Bits.RowJoin.bag_card
 #print axioms URMForestLift.Reduction.Summary.Bits.RowJoin.terminals_mem
+#print axioms URMForestLift.Reduction.Summary.Bits.RowJoin.order_spec
 #print axioms URMForestLift.Reduction.Summary.Bits.RowJoin.rank_pin
 #print axioms URMForestLift.Reduction.Summary.Bits.RowJoin.weight_pin
 #print axioms URMForestLift.Reduction.Summary.Bits.RowJoin.branch_iff

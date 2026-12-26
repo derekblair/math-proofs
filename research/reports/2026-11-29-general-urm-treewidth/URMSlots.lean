@@ -51,15 +51,18 @@ theorem scanSlots_proper (cover : ∀ x, a x = false → d x = false)
   unfold scanSlots at hz
   obtain ⟨y,hy,rfl⟩ := Option.map_eq_some_iff.mp hz
   apply Output.proper_resize
-  refine Output.runAll_proper _ _ _ _ _ _ _ (filter_subset _ _) ?_ ?_ hy
+  refine Output.runAll_proper (bag b n k) (terminals n k a) (onBag false d)
+    u w p old (filter_subset _ _) ?_ ?_ hy
   · intro x hx out
     obtain ⟨i,_,rfl⟩ := mem_image.mp hx
-    rw [terminals_mem] at out
-    simpa [onBag] using cover i (by simpa using out)
+    cases hi : a i with
+    | false => simpa [onBag] using cover i hi
+    | true => exact (out ((terminals_mem (n := n) (k := k) a i).mpr hi)).elim
   · have aux (x : V b n k) (h : Allowed a x) (hx : x ∈ bag b n k) :
         x ∈ terminals n k a := by
       obtain ⟨i,_,rfl⟩ := mem_image.mp hx
-      exact (terminals_mem a i).mpr ((allowed_bag a i).mp h)
+      exact (terminals_mem (n := n) (k := k) a i).mpr
+        ((allowed_bag (n := n) (k := k) a i).mp h)
     exact fun i => ⟨aux _ (ends_ok i).1,aux _ (ends_ok i).2⟩
 
 variable (s : Row b n m) (t : Row b k j) (c : ↥(orders s t))
@@ -76,7 +79,7 @@ theorem combine_iff : (combine s t c).isSome = true ↔
 
 theorem combine_proper (hs : Clean s) (ht : Clean t) {z}
     (hz : combine s t c = some z) : Output.Proper z := by
-  have h (i : Fin b) : t.1 i = s.1 i := ((mem_filter.mp c.property).2.1 i).2.1
+  have h (i : Fin b) : t.1 i = s.1 i := ((order_spec s t c).1 i).2.1
   refine scanSlots_proper s.1 (unionCover (decode s) (decode t)) (rank s t c)
     (weights s t c) (ends s t) (terminals n k s.1) ?_ ?_ hz
   · intro i hi

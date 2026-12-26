@@ -51,6 +51,13 @@ def joinCells (a : B → Bool) (s : Bits B A E) (t : Bits B C F) :
     Compatible a s t ∧ indexRank c = c ∧
       Respects a s Sum.inl c ∧ Respects a t Sum.inr c
 
+/-- Unpack the filter with the same abstract instances used to form it. -/
+theorem joinCells_spec (a : B → Bool) (s : Bits B A E) (t : Bits B C F)
+    {c : Code (Pins a (E ⊕ F))} (hc : c ∈ joinCells a s t) :
+    Compatible a s t ∧ indexRank c = c ∧
+      Respects a s Sum.inl c ∧ Respects a t Sum.inr c :=
+  (Finset.mem_filter.mp hc).2
+
 theorem join_unique (a : B → Bool) (s : Bits B A E) (t : Bits B C F)
     (r : Pins a (E ⊕ F) → ℚ) (ok : Compatible a s t)
     (l : Respects a s Sum.inl r) (k : Respects a t Sum.inr r) :
@@ -83,7 +90,7 @@ theorem join_align (a : B → Bool) (s : Bits B A E) (t : Bits B C F)
     Compatible a s t ∧ ∃ (f g : ℚ ↪o ℚ),
       (∀ i, f (r i) = ((c (expose a Sum.inl i)).val : ℚ)) ∧
       (∀ i, g (u i) = ((c (expose a Sum.inr i)).val : ℚ)) := by
-  obtain ⟨_,ok,_,left,right⟩ := Finset.mem_filter.mp hc
+  obtain ⟨ok,_,left,right⟩ := joinCells_spec a s t hc
   let z : Pins a (E ⊕ F) → ℚ := fun i => (c i).val
   have cmp (i j) : decide (z i ≤ z j) = decide (c i ≤ c j) := by
     apply decide_eq_decide.mpr
@@ -96,6 +103,7 @@ theorem join_align (a : B → Bool) (s : Bits B A E) (t : Bits B C F)
 
 end URMForestLift.Reduction.Summary.Bits
 #print axioms URMForestLift.Reduction.Summary.Bits.records_pack
+#print axioms URMForestLift.Reduction.Summary.Bits.joinCells_spec
 #print axioms URMForestLift.Reduction.Summary.Bits.join_unique
 #print axioms URMForestLift.Reduction.Summary.Bits.align_pins
 #print axioms URMForestLift.Reduction.Summary.Bits.join_align
