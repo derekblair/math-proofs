@@ -39,6 +39,8 @@ open scoped Classical
 #print axioms DyadicRank.Shared.Ram.rect_stable
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.slice_split
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.tape_split
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramWidth_le
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramWidth_fits
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.control_directory
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.pass_total
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramOpen_spec

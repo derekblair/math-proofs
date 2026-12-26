@@ -43,6 +43,40 @@ theorem tape_split (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ) (v 
       add_mul,otherWork]
     ring
 
+/-- Charge at least enough address bits for the writable projection
+array, without requiring the rank as part of the input. -/
+def ramWidth (n d α : ℕ) := max α (addressWidth n d)
+
+theorem ramWidth_le (o : Order (Fin n)) (α : ℕ) :
+    ramWidth n (depth o) α ≤ max α (10+3*Nat.clog 2 n) := by
+  unfold ramWidth
+  apply max_le_max le_rfl
+  rw [depth,length_eq,addressWidth]
+  apply Nat.clog_le_of_le_pow
+  let u : ℕ := 2^Nat.clog 2 n
+  have hn : n ≤ u := Nat.le_pow_clog (by decide) _
+  have hd : Nat.clog 2 n ≤ u :=
+    (Nat.clog_le_of_le_pow (show n ≤ 2^n from (Nat.lt_two_pow_self).le)).trans hn
+  have hu : 1 ≤ u := by change 0 < 2^Nat.clog 2 n; positivity
+  have h₁ : 1 ≤ u*u := (one_mul (1:ℕ)).symm.trans_le (Nat.mul_le_mul hu hu)
+  have h₂ : u*u ≤ u*u*u := Nat.le_mul_of_pos_right _ hu
+  have h₃ : Nat.clog 2 n*n*n ≤ u*u*u := Nat.mul_le_mul (Nat.mul_le_mul hd hn) hn
+  have h₄ : n*n ≤ u*u := Nat.mul_le_mul hn hn
+  rw [pow_add,mul_comm 3,pow_mul,Shared.capacity,mul_assoc 522]
+  change _ ≤ 1024*u^3
+  rw [pow_succ u 2,sq]
+  omega
+
+theorem ramWidth_fits {o : Order (Fin n)} {N : Input n} {v : Image n}
+    (e : Ready o N v) (α : ℕ) :
+    let d := depth o
+    let w := ramWidth n d α
+    let u := writeTape w (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
+    required u.1 u.2.1 < 2^w := by
+  let w := ramWidth n (depth o) α
+  exact (directory_bound e (host_bound N _ _) w).2.trans_le
+    (Nat.pow_le_pow_right (by decide) (le_max_right α _))
+
 def ramLimit (n b w α r d : ℕ) :=
   opening n b w α r d + (d*n*r+Shared.capacity n r)*transfer α (MomentGrid.bits (side n) b)
 
