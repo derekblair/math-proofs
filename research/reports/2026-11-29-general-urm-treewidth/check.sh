@@ -2,7 +2,7 @@
 set -euo pipefail
 dir="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$1" && pwd)"
-(cd "$repo" && lake build MathProofs.URMTreewidth.Mandatory)
+(cd "$repo" && lake build MathProofs.URMTreewidth.Mandatory MathProofs.URMTreewidth.Counting)
 olean_dir="$(mktemp -d)"
 trap 'rm -rf "$olean_dir"' EXIT
 (
@@ -16,11 +16,11 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTraceNames URMSlotLift URMStateKey URMPieceWitness URMInduced URMObstruction URMAlignment \
         URMFiniteKey URMParent URMProject URMDouble URMOptimumFilter URMUnrank \
         URMConditioned URMSigns URMFiber URMRows URMPins URMCells URMJoinCells URMRun \
-        URMTransition URMGraphPaths URMGraphSafety URMSubtreeWitness URMRescale URMJoinForest URMOutput URMRowJoin URMTable URMCanonical \
+        URMTransition URMGraphPaths URMGraphSafety URMSubtreeWitness URMEndpointOrders URMRescale URMJoinForest URMOutput URMRowJoin URMTable URMCanonical \
         URMRowForest URMIntroduce URMClean URMSlots URMForget URMEdge URMNumbering URMNumberedSafe URMVisibleMerge \
         URMChoice URMRecurrence URMReadout URMProgram URMReachable URMSize URMVisits URMSchedule URMSlotRead URMContributions URMCoverage \
         URMSelection URMHistory URMHistorySize URMArithmetic URMBitBounds \
-        URMBatches URMBatchCount URMOracle URMIndex URMBestOracle; do
+        URMBatches URMBatchCount URMRootMass URMOracle URMIndex URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
   ' _ "$olean_dir" "$dir"
