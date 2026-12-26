@@ -1820,6 +1820,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.operandCap_bound
 #print axioms HasseCounting.Stack.SampleSweep.operandTime
 #print axioms HasseCounting.Stack.SampleSweep.operandBudget
+#print axioms HasseCounting.Stack.SampleSweep.operandBudget_degree
 #print axioms HasseCounting.Stack.SampleSweep.OperandPrograms.levels
 #print axioms HasseCounting.Stack.SampleSweep.OperandPrograms.seeded
 #print axioms HasseCounting.Stack.SampleSweep.OperandPrograms.evaluation
@@ -2283,3 +2284,6 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.pairedRecords_degree
 #print axioms HasseCounting.Stack.SampleSweep.pairedRecords_prim
 #print axioms HasseCounting.Stack.SampleSweep.pairedFlow_runs
+#print axioms HasseCounting.Stack.SampleSweep.pairedLevels_degree
+#print axioms HasseCounting.Stack.SampleSweep.pairedPrograms_degree
+#print axioms HasseCounting.Stack.SampleSweep.pairedEvaluation_degree

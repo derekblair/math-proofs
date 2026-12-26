@@ -34,33 +34,33 @@ theorem operandCap_bound {M r w l c M' r' w' l' : ℕ}
   dsimp only
   gcongr <;> omega
 
-private def PolynomialCost (t : Input → ℕ) : Prop :=
-  ∃ (f : ℕ → ℕ) (d : ℕ), Nat.Primrec f ∧
-    ∀ I k, hasCoverAtMost I k → t I ≤ f k * ((encodeInput I).length+1)^d
+-- Keep the exponent as data. Eliminating an existential with choice
+-- would hide the degree when we instantiate the concrete operand program.
+private structure PolynomialCost (t : Input → ℕ) where
+  factor : ℕ → ℕ
+  degree : ℕ
+  prim : Nat.Primrec factor
+  bound : ∀ I k, hasCoverAtMost I k → t I ≤ factor k * ((encodeInput I).length+1)^degree
 
-private theorem fixedCost (n : ℕ) : PolynomialCost (fun _ => n) :=
+private def fixedCost (n : ℕ) : PolynomialCost (fun _ => n) :=
   ⟨fun _ => n,0,Nat.Primrec.const n,fun _ _ _ => by simp⟩
 
-private theorem addCost {t v : Input → ℕ} (a : PolynomialCost t) (b : PolynomialCost v) :
+private def addCost {t v : Input → ℕ} (a : PolynomialCost t) (b : PolynomialCost v) :
     PolynomialCost (fun I => t I + v I) := by
-  obtain ⟨f,d,p,h⟩ := a
-  obtain ⟨g,e,q,j⟩ := b
-  refine ⟨_,max d e,plus p q,?_⟩
+  refine ⟨_,max a.degree b.degree,plus a.prim b.prim,?_⟩
   intro I k hk
   rw [Nat.add_mul]
-  exact Nat.add_le_add (raise (h I k hk) (Nat.succ_pos _) (le_max_left _ _))
-    (raise (j I k hk) (Nat.succ_pos _) (le_max_right _ _))
+  exact Nat.add_le_add (raise (a.bound I k hk) (Nat.succ_pos _) (le_max_left _ _))
+    (raise (b.bound I k hk) (Nat.succ_pos _) (le_max_right _ _))
 
-private theorem mulCostBound {t v : Input → ℕ} (a : PolynomialCost t) (b : PolynomialCost v) :
+private def mulCostBound {t v : Input → ℕ} (a : PolynomialCost t) (b : PolynomialCost v) :
     PolynomialCost (fun I => t I * v I) := by
-  obtain ⟨f,d,p,h⟩ := a
-  obtain ⟨g,e,q,j⟩ := b
-  refine ⟨_,d+e,HasseCounting.times p q,?_⟩
+  refine ⟨_,a.degree+b.degree,HasseCounting.times a.prim b.prim,?_⟩
   intro I k hk
   rw [pow_add,Nat.mul_mul_mul_comm]
-  exact Nat.mul_le_mul (h I k hk) (j I k hk)
+  exact Nat.mul_le_mul (a.bound I k hk) (b.bound I k hk)
 
-private theorem coreCost {f : ℕ → ℕ} (p : Nat.Primrec f) (mono : Monotone f) :
+private def coreCost {f : ℕ → ℕ} (p : Nat.Primrec f) (mono : Monotone f) :
     PolynomialCost (fun I => f (Exec.core I).length) := by
   refine ⟨_,0,p.comp (HasseCounting.times (Nat.Primrec.const 2) Nat.Primrec.id),?_⟩
   intro I k hk
@@ -74,10 +74,10 @@ noncomputable def operandTime (b : LocalBudget) (I : Input) :=
   let h := (Exec.core I).length
   operandCap (4*h+2) (types (2*h)) (width I) I.n (b.time I)
 
-private theorem operandTime_bound (b : LocalBudget) : PolynomialCost (operandTime b) := by
-  have pc : PolynomialCost b.time := ⟨b.factor,b.degree,b.prim,b.bound⟩
-  have pw : PolynomialCost width := ⟨_,3,Reader.width_primitive,fun I _ hk => Reader.width_bound I hk⟩
-  have pn : PolynomialCost (fun I => I.n) := by
+private noncomputable def operandTime_bound (b : LocalBudget) : PolynomialCost (operandTime b) := by
+  let pc : PolynomialCost b.time := ⟨b.factor,b.degree,b.prim,b.bound⟩
+  let pw : PolynomialCost width := ⟨_,3,Reader.width_primitive,fun I _ hk => Reader.width_bound I hk⟩
+  let pn : PolynomialCost (fun I => I.n) := by
     refine ⟨_,1,Nat.Primrec.const 1,?_⟩
     intro I k _
     rw [input_length,pow_one,Nat.one_mul]
@@ -86,10 +86,10 @@ private theorem operandTime_bound (b : LocalBudget) : PolynomialCost (operandTim
   have h := HasseCounting.times (Nat.Primrec.const 2) Nat.Primrec.id
   have a := plus h (Nat.Primrec.const 1)
   have r := plus h (HasseCounting.times a a)
-  have pm := coreCost m (by intro i j hij; omega)
-  have pr : PolynomialCost (fun I => types (2*(Exec.core I).length)) :=
+  let pm := coreCost m (by intro i j hij; omega)
+  let pr : PolynomialCost (fun I => types (2*(Exec.core I).length)) :=
     coreCost (f := fun k => types (2*k)) r (by intro i j hij; unfold types; gcongr)
-  have po : PolynomialCost (fun I => (4*(Exec.core I).length+2+1)^(types (2*(Exec.core I).length))) :=
+  let po : PolynomialCost (fun I => (4*(Exec.core I).length+2+1)^(types (2*(Exec.core I).length))) :=
     coreCost (f := fun k => (4*k+2+1)^(types (2*k))) (power (plus m (Nat.Primrec.const 1)) r)
       (by intro i j hij; unfold types; gcongr <;> omega)
   unfold operandTime operandCap prepareLevelCost countLevelCost releaseCost discardCost
@@ -106,10 +106,17 @@ private theorem operandTime_bound (b : LocalBudget) : PolynomialCost (operandTim
     | apply addCost
     | apply mulCostBound
 
-noncomputable def operandBudget (b : LocalBudget) : LocalBudget := by
-  let f := Classical.choose (operandTime_bound b)
-  have ex := Classical.choose_spec (operandTime_bound b)
-  exact ⟨operandTime b,f,Classical.choose ex,(Classical.choose_spec ex).1,
-    (Classical.choose_spec ex).2⟩
+noncomputable def operandBudget (b : LocalBudget) : LocalBudget :=
+  let c := operandTime_bound b
+  ⟨operandTime b,c.factor,c.degree,c.prim,c.bound⟩
+
+/-- A sixth-degree operand bound pays for the two divisions as well.
+Only iteration over the active population raises it by one. -/
+theorem operandBudget_degree (b : LocalBudget) (h : b.degree = 6) :
+    (operandBudget b).degree = 7 := by
+  obtain ⟨t,f,d,p,hb⟩ := b
+  change d = 6 at h
+  subst d
+  rfl
 
 end HasseCounting.Stack.SampleSweep

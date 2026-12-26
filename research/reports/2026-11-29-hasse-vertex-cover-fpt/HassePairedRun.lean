@@ -61,4 +61,24 @@ theorem pairedFlow_runs (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
       (fun u => sampleEntry h t u.val r)
       (fun u v => data.columns u (.inl v)) (fun u => data.columns u (active (Alphabet r)))) bound
 
+/-- Traversal, determinants and the final dot product do not raise the
+degree of one record. A positive frame visits at most n levels. -/
+theorem pairedLevels_degree :
+    pairedRecords.tables.cells.operands.levels.budget.degree = 7 :=
+  operandBudget_degree pairedRecords.tables.cells.operands.budget rfl
+
+/-- The other branches and sample preparation already allow degree nine. -/
+theorem pairedPrograms_degree :
+    pairedRecords.seeded.complete.complete.programs.degree = 9 := by
+  let d := pairedRecords.tables.cells.operands.levels.budget.degree
+  change max 3 (max 9 (max 9 (max 9 (max 9 (max 3 d))))) = 9
+  have hd : d = 7 := pairedLevels_degree
+  rw [hd]
+  <;> rfl
+
+theorem pairedEvaluation_degree : pairedEvaluation.exponent = 10 := by
+  change max 5 (pairedRecords.seeded.complete.complete.programs.degree + 1) = 10
+  rw [pairedPrograms_degree]
+  <;> rfl
+
 end HasseCounting.Stack.SampleSweep
