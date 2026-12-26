@@ -21,7 +21,7 @@ import HasseRecordSolver
 import HasseRowDotTime
 import HasseIndexedSolver
 import HasseSparseEntry
-import HassePairedEntry
+import HassePairedRun
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -818,12 +818,6 @@ def indexedSum : Bool :=
   check (SystemTables.withIndices SystemTables.readRight body) cost s
     (Function.update s .a (enc 7 51))
 
-/-- Execute the actual paired entry. Use the executable projections of
-the fixed flows here so that the test needs no proof or budget object. -/
-def paired : Flow SampleSweep.Reg :=
-  SystemTables.emitPair (SystemTables.withIndices SystemTables.readBoth SystemTables.ordinaryWord)
-    (SystemTables.withIndices SystemTables.readRight SystemTables.scaledWord)
-
 def pairedCost (w h M r S n : ℕ) : ℕ :=
   let c := SystemTables.suspendCost M r
   let entry := c + SystemTables.bothCost M r n + SystemTables.ordinaryCost w h M r S
@@ -844,7 +838,7 @@ def pairedRecord (p q : ℕ) (ordinary second : ℤ) : Bool :=
   let b := enc 7 21
   let v := SystemTables.place s p q [true] [false,true] a b
   let target := SystemTables.place s p q [true] [false,true] (enc 7 ordinary ++ a) (enc 7 second ++ b)
-  check paired (pairedCost 6 1 2 2 5 12) v target
+  check SystemTables.pairedFlow (pairedCost 6 1 2 2 5 12) v target
 
 /-- Run the real entry through paired traversal, both determinants
 and division. For one slot, m=2, both entries of D equal 2. At level
@@ -854,7 +848,7 @@ def solvedCell : Bool :=
     (.work 0,cellWords 10 [1]),(.work 3,ulist [1]),(.work 10,unary 1),(.work 11,unary 1),
     (.work 19,ulist [3]),(.work 25,cellWords 10 [48,6,-4]),(.work 26,cellWords 10 [7]),
     (.work 37,unary 1)]
-  let build := SystemTables.produce paired
+  let build := SystemTables.produce SystemTables.pairedFlow
   let cost := SystemTables.measureCost 1 1 + SystemTables.populateCost 2 (pairedCost 9 1 1 1 2 2)
   let target := SystemTables.prepared s 2 9 (tableOf [[1,-2],[0,4]]) (tableOf [[1,384],[0,192]])
   check build cost s target &&
@@ -867,7 +861,7 @@ def scalarCell : Bool :=
   let s := initial [(.pw,unary 6),(.z,enc 6 1),(.work 4,ulist [1,1]),(.work 10,unary 2),
     (.work 19,ulist [1,0]),(.work 25,cellWords 6 [1,1,-2]),(.work 34,unary 1)]
   let cost := SystemTables.measureCost 2 0 + SystemTables.populateCost 2 (pairedCost 5 0 2 0 2 2)
-  check (SystemTables.produce paired) cost s
+  check (SystemTables.produce SystemTables.pairedFlow) cost s
     (SystemTables.prepared s 2 5 (tableOf [[1,0],[0,1]]) (tableOf [[1,5],[0,7]]))
 
 end Positive

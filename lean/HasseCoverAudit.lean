@@ -153,6 +153,7 @@ import HasseConvolutionScan
 import HasseOrdinaryRow
 import HasseOrdinaryTime
 import HassePairedEntry
+import HassePairedRun
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -234,7 +235,7 @@ open Lean
     `HasseRowBranch, `HassePopulationWord, `HasseCellOperand, `HasseConvolutionWord,
     `HasseScaledRow, `HasseScaledTime, `HasseDigitMatch, `HasseOffsetMatch,
     `HasseCoefficientWord, `HasseConvolutionScan, `HasseOrdinaryRow, `HasseOrdinaryTime,
-    `HassePairedEntry]
+    `HassePairedEntry, `HassePairedRun]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2275,3 +2276,10 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.pairedRecords
 #print axioms HasseCounting.Stack.SampleSweep.pairedEvaluation
 #print axioms HasseCounting.Stack.SampleSweep.countingFPT
+
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.pairedFlow
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.RecordsAtCell.mono
+#print axioms HasseCounting.Stack.SampleSweep.pairedFlow_eq
+#print axioms HasseCounting.Stack.SampleSweep.pairedRecords_degree
+#print axioms HasseCounting.Stack.SampleSweep.pairedRecords_prim
+#print axioms HasseCounting.Stack.SampleSweep.pairedFlow_runs
