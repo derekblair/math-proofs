@@ -1,8 +1,53 @@
 # PR #179 · Erdős #151 at H = 13
 
-**PARTIAL · Lean UNVERIFIED for tranches 35–44.** The last kernel-checked unconditional range for K₄-free graphs at H(n) = 13 begins at n = 65. The written argument has no order restriction and now extends to the hosts of §184. The general problem remains open. Both PDFs cover tranche 43. The new Lean sources and both new PDF builds await the coordinator.
+**Tranche 45 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional range for K₄-free graphs at H(n) = 13 begins at n = 65. The written argument has no order restriction and extends to the hosts of §§196–203. The general problem remains open. Both PDFs cover tranche 43. Fresh Lean verification and both renders await the coordinator.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 43](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 43](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md)
+
+## Tranche 45 (2026-12-26)
+
+Started on xanthe at clean draft head `41dd5b048187970e3d87524db262082b244864ee`. No installation, Lean invocation, build or PDF rendering ran on xanthe. PR #179 remains a draft.
+
+### Predecessor evidence
+
+**Tranche 44 · VERIFIED PARTIAL for the reported targets.** The coordinator reported a successful bakkie run at that head on 2026-12-26 around 11:51 PST. In `lean/`, `lake build MathProofs.Erdos151.Main MathProofs.Erdos151.RamseyActive64` returned 0 with zero errors. The logs are on bakkie in `~/projects/math/verify-20261226d/`. The coordinator also reported 20 passing Python checks and a clean proof-token scan over 1,852 modules. The earlier `RamseyActiveThirtyFive` errors were resolved. The predecessor's two targets did not cover the order-free argument or the full alternative layer calculation. Earlier entries below preserve their status at the time.
+
+### Two proof routes
+
+* [Main](lean/MathProofs/Erdos151/Main.lean) now brings the order-free argument and [RamseyCliqueLinks](lean/MathProofs/Erdos151/RamseyCliqueLinks.lean) into the same build. Under H(n) ≥ 13 the new source gives a transversal of size at most n − 13 when each four-clique has a vertex of live degree at most five. Determining pairs and vertices of live degree six in a unique four-clique may also be used locally. The extension in §§200–203 for live degree at most six at **every** vertex on a four-clique is written only.
+* [RamseyPairLoad](lean/MathProofs/Erdos151/RamseyPairLoad.lean) is a separate target. At 131 edges, (5,22,39) requires an ordered sum of at least 44 and the common neighbor estimates give at most 42. This reduces the source lists from 32 and three to **31 and three**. External exclusions of (5,21,39), (5,20,39) and (4,24,39) leave **28 and three**. These are necessary conditions. No surviving triple is claimed realizable.
+* The [four hypotheses](lean/docs/erdos151-h13.md#ramseypairload-and-the-four-open-tests) for the alternative bound from order 63 remain open. They are `OrientedShortFrom 126` and `MarkSums.DeepSparse` at 126–130 edges and `MarkSums.EndpointTest` for `131 pairLoad131` and `132 deep132`. The route via R(3,10) ≤ 41 also remains open in the formalization.
+
+### Independent checks
+
+All **24** invocations passed on xanthe under Python 3.14.4 with assertions enabled. The 20 earlier stdout digests matched the [tranche 44 table](#finite-checks-and-source-inspection). The four new digests are SHA-256 of stdout from `python3 -IB` in [the checks directory](preprints/erdos151-h13/checks/README.md#two-low-degrees-and-vertex-restoration).
+
+| Program | SHA-256 |
+| --- | --- |
+| `low_pairs.py` | `4293c4d2a192fbb1f2809a6743d56c2ee5c1b98e89a7df6f8f0b36da756c8893` |
+| `four_full.py` | `84486f82952a5b734e59a5c2080eee996e3e4909a43796183fdafb39f423bffc` |
+| `five_rows.py` | `c894e3632050b3934c54a51fc68457ae3197a3fcc6172d18f479556e3e1819b7` |
+| `clique_links.py` | `7d03df9aa1c3107ef9e8ad17209f8c34990d94aa065657a19d9683852876ab0c` |
+
+The weighted check visited 133,501 triangle-free graphs. The maximum unordered sums after the common neighbor bounds were 18, 20 and 21 with zero, one and two edges among triples respectively. The private row checks rejected all 1,093 assignments for (4,24,39) and all 4,746 for (5,20,39). All 32,768 seven-vertex hosts with a fixed four-clique passed restoration, including 1,452 outside the old pair test. Among 4,096 six-vertex links with a fixed triangle, only six prisms and eighteen doubled five-cycles lacked the required independent set. All fifteen maximal cliques of the line graph of K₅ contained a selected lone edge.
+
+At `9f14e898d` the ten changed Lean files reached 1,847 local modules. A walk of all 1,859 family modules found no missing local imports, cycles or tokens `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by` or `extern`. Delimiters balanced in the changed Lean files, all five new Python sources parsed and `git diff --check` passed. These checks cannot establish elaboration or axiom dependencies.
+
+### Pending coordinator verification for tranche 45
+
+Run a fresh build on bakkie in `lean/` with the pinned Lean 4.35.0 and Mathlib `56a00585`. The first two targets together reach 325 local modules. **Include the third target** to reach all 1,851 modules in the combined import graph.
+
+```sh
+lake build MathProofs.Erdos151.Main MathProofs.Erdos151.RamseyActive64 MathProofs.Erdos151.RamseyPairLoad
+```
+
+1. Audit `HasReduction.restore`, `HasReduction.of_induced`, `HasReduction.transfer`, `PairOrLink.reduce`, `partner_of_low`, `bound_h13`, `bound_of_pair_or_link`, `bound_of_live_five` and `bound_of_link_choices` in the [host proof](lean/docs/erdos151-h13.md#main-and-the-host-theorem).
+2. Audit `MarkSums.contact_ledger`, `five_charge`, `LowPairs.common`, `LowPairs.path_cost`, `LowPairs.three_cost`, `low_load22`, `no_five22`, `pair_load_size`, `listed_pair_load`, `reduce_pair_load` and `Erdos151.bound_from_pair_load_tests`. Retain the [earlier queue](#pending-coordinator-verification-for-tranche-44) for outstanding checks.
+3. Save fresh logs, inspect warnings, rescan for placeholders and prohibited proof tokens, replay with `leanchecker -v` and run `Lean.collectAxioms` on all declarations. Record `#print axioms` for key results. Only `propext`, `Classical.choice` and `Quot.sound` are acceptable.
+
+### Manuscript and PDF status
+
+The manuscript has 100 page blocks, consecutive §§1–203, 30 tables with consistent column counts and seven references. The updated TeX supplement has balanced groups, math delimiters and environments. All 18 source references resolve among eight labels. The two PDF hashes still match the [tranche 43 renders](#manuscript-and-coordinator-pdfs). Both updated renders, page fit and glyph inspection are pending with the coordinator.
 
 ## Tranche 44 (2026-12-26)
 
