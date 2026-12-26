@@ -1,8 +1,71 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 48 · PARTIAL · Lean UNVERIFIED.** For K₄-free hosts at H(n) = 13, the last kernel-checked unconditional range begins at n = 65. The order-free proof and extension to two small vertices are written. In the separate layer argument seven or eight blanks require forty incidences when all rows are long. Singleton counts are at most 19 or 16, respectively, without the long-row assumption. All four tests and the general problem remain open.
+**Tranche 49 · PARTIAL · Lean UNVERIFIED.** For K₄-free hosts at H(n) = 13, the last kernel-checked unconditional range begins at n = 65. The order-free proof and extension to two small vertices are written. At 126–130 edges the new long-row restrictions remove 158 more combinations of edge count and count triple. All four alternative layer tests and general Erdős #151 remain open.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 47](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 47](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md#walks-and-singleton-counts)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 48](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 48](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md#degree-deficits-and-triple-contacts)
+
+## Tranche 49 (2026-12-26)
+
+The clean xanthe worktree at `e2c74b66804d` fetched the draft branch and fast-forwarded to `37fab98879852a39c5e754b142f62cf80cde26b6`. The two intervening commits changed only the PDFs. No Lean invocation, build, installation or PDF render ran on xanthe.
+
+### Both RamseyBlankPair diagnostics
+
+The coordinator reported that the bakkie build at `e2c74b66804d` of `MathProofs.Erdos151.Main` and `MathProofs.Erdos151.RamseyActive64` returned `build_rc=1` around 14:59 PST on 2026-12-26. The log on bakkie is `~/projects/math/verify-20261226j/179.log`. The previous RamseyCutCatalogue error at 37:11 was absent. Both reported errors were instance synthesis failures in [RamseyBlankPair](lean/MathProofs/Erdos151/RamseyBlankPair.lean), at 70:17 and 77:17.
+
+First commit `7677c5b2c` adds `[Fintype V]` to `Thin.seven_pair`. Both sites apply [edge_bounds](lean/MathProofs/Erdos151/RamseyEdges.lean#L163), which requires that instance. The sole caller in [RamseySevenCost](lean/MathProofs/Erdos151/RamseySevenCost.lean) uses `Fin 34`. **Both sites are addressed by inspection. Confirmation of the fix and detection of any further errors require a fresh bakkie build.**
+
+### Smaller long-row test
+
+* `0b932d144` and `c552aa33a` give the two degree tests in §§228–229. The open neighborhoods of four-mark vertices are disjoint. Each forces a deficit of at least 133 − e below degree eight. Deficits below seven contribute separately to the deletion surplus at vertices with at most two marks.
+* `20f460746` gives §§230–231. At five blanks and 24 singletons a repeated triple would give two isolated vertices in its three-mark restriction. The positive vertices induce a matching whose weight contradicts the restoration estimates at every possible incidence total.
+* `d1472279f`, `92a5a0fa8` and `5a4c97ac2` give §§232–235. Subtract both endpoint charges for adjacent triples in the second moment. With u positive vertices, r triples and total charge b this bounds the number of incidences from triples to positive vertices by u + (r − 2)b. At 39 incidences the new singleton caps are 22 and 19 at five and six blanks respectively. `60be8f746` shares the support decomposition with the previous seven-blank case.
+
+Start with §227. The five removal columns are successive and disjoint. The last three count the exclusions at five blanks with all groups full, then at 39 incidences with five or six blanks. Each row counts scalar triples (t,p,s) for one residual edge count. Passing these checks does not establish realizability.
+
+| Edges | Prior | §228 | §229 | Five full | Five at 39 | Six at 39 | Remaining |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 126 | 570 | 56 | 6 | 1 | 1 | 2 | 504 |
+| 127 | 482 | 43 | 0 | 2 | 1 | 2 | 434 |
+| 128 | 358 | 21 | 0 | 2 | 1 | 2 | 332 |
+| 129 | 222 | 8 | 0 | 1 | 1 | 2 | 210 |
+| 130 | 105 | 2 | 0 | 1 | 1 | 2 | 99 |
+| Total | 1,737 | 130 | 6 | 7 | 5 | 10 | 1,579 |
+
+[RamseySparseDeficit](lean/MathProofs/Erdos151/RamseySparseDeficit.lean) supplies the conditional theorem `Erdos151.bound_from_sparse_deficit` at orders at least 63. In the [four remaining tests](lean/docs/erdos151-h13.md#four-open-tests-after-tranche-49) only the long test at 126–130 edges changes, to `MarkSums.SparseAfterDeficit`. At 131 and 132 edges the unverified source lists still have 31 and three candidates, or 28 and three with additional external exclusions. The separate formalization via R(3,10) ≤ 41 remains open.
+
+### Python replay and source inspection
+
+**35 passing invocations** with Python 3.14.4, `-IB` and assertions enabled. All 34 [previous invocations](#external-checks-and-static-inspection) passed. All 32 recorded stdout digests matched and both generators compared their committed sources. The new [deficit.py](preprints/erdos151-h13/checks/deficit.py) in `4fdea45dc` and `e5ac618d3` checks the local inequalities, complementary triples, the walk count and the scalar census. The four- and five-vertex enumeration checked 2,125,664 moment inequalities and 330,351 link bounds. Of all 32,768 labeled graphs on four triples and two doubles, 5,789 were triangle-free and 3,367 also met the load cap. The ordered maxima at charges zero through four were 26, 34, 40, 40 and 40. Both degree-sum formulas agreed with the equivalent scalar tests on every prior combination.
+
+| Program | SHA-256 of stdout |
+| --- | --- |
+| `deficit.py` | `955bbdcf0d199525c45b3c8cec65c384fc9a7938702bf966489b7b60439fddf4` |
+
+At `60be8f746` the fourteen changed Lean files and their imports cover 1,840 family modules. All 1,883 modules passed local import and cycle checks and a source scan for `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by` and `extern`. Delimiters in the changed Lean files were balanced. The new Python file parsed. These checks do not establish elaboration, kernel acceptance or axiom dependencies.
+
+### Pending coordinator verification for tranche 49
+
+On bakkie use a fresh build under `lean/` with pinned Lean 4.35.0 and Mathlib `56a00585`. Keep the logs, exit codes and resource measurements. The first target isolates the two failing sites. The next command repeats the original targets, reaching 331 family modules in total. SparseDeficit brings the union to 1,872 and covers all changed modules including the prior SparseSeven path. TwoCenters brings the union to 1,875.
+
+```sh
+set -e
+export LEAN_NUM_THREADS=1
+lake build MathProofs.Erdos151.RamseyBlankPair
+lake build MathProofs.Erdos151.Main MathProofs.Erdos151.RamseyActive64
+lake build MathProofs.Erdos151.RamseySparseDeficit
+lake build MathProofs.Erdos151.RamseyTwoCenters
+```
+
+Retain the [tranche 48 audit](#pending-coordinator-verification-for-tranche-48), including `Thin.seven_pair` and `Frozen.Rows.seven_private`. Include `quad_deficit`, `quad_pass`, `deletion_pass`, `unique_full_triple`, `matching_weight`, `five_private`, `row_contact_floor`, `LowPairs.four_load_of_groups`, `TripleWalks.edge_moment`, `triple_links`, `support_profile`, `split_weight`, `two_doubles`, `private39`, `SparseAfterDeficit.reduce` and `Erdos151.bound_from_sparse_deficit`. Repeat the source scans and replay with `leanchecker -v`. Use `Lean.collectAxioms` on every declaration and record `#print axioms` for the key results. Only `propext`, `Classical.choice` and `Quot.sound` are acceptable.
+
+### Manuscript and coordinator PDFs
+
+`ee2db578d` adds §§228–235 to both sources. The main manuscript has 116 page blocks, consecutive §§1–235, 30 tables with consistent column counts and seven references. The supplement has balanced environments and delimiters, with 25 references resolving among eleven labels. Both updated PDFs, page fit and glyph checks await the coordinator. The checked-in PDFs are the preceding coordinator builds.
+
+| Coordinator PDF through §227 | Commit | Pages | SHA-256 |
+| --- | --- | ---: | --- |
+| active-transfers.pdf | `bcf52ef55bcd` | 45 | `446df71ffb92850e30145a89f7c76d7e263715fb0166e53415efef8de794a6cf` |
+| paper.pdf | `37fab9887985` | 112 | `95c02c863599c1c3b3f23320548df8d86a5049a2355fe97022a30e80be2ebf6a` |
 
 ## Tranche 48 (2026-12-26)
 

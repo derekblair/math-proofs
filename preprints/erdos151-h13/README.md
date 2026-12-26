@@ -1,14 +1,24 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 112 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 47](paper.pdf) · [Supplement PDF through tranche 47](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 116 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 48](paper.pdf) · [Supplement PDF through tranche 48](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 48 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional range for K₄-free hosts at H(n) = 13 begins at n = 65. The written proof removes the order condition. All four alternative layer tests and the general problem remain open. Both PDFs cover tranche 47. The sources through §227 await coordinator builds.
+**Tranche 49 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional range for K₄-free hosts at H(n) = 13 begins at n = 65. The written proof removes the order condition. All four alternative layer tests and the general problem remain open. Both PDFs cover tranche 48. The sources through §235 await coordinator builds.
+
+## Degree deficits and private groups
+
+In [§§228–229](paper.md) the five neighbors of each four-mark vertex have at most two marks apiece. No two four-mark vertices share a neighbor. Summing the missing degrees over these disjoint sets and retaining the surplus from vertex deletion gives two tests on the residual counts.
+
+In §§230–235 five blanks allow at most 23 singleton labels in any passing long layer. At 39 incidences a sharper count of walks between triples lowers that limit to 22 and gives at most 19 singletons at six blanks.
+
+[RamseySparseDeficit](../../lean/MathProofs/Erdos151/RamseySparseDeficit.lean) combines these restrictions with the previous long-row test. The [external check](checks/README.md#degree-deficits-and-triple-contacts) removes 158 more combinations, leaving 504, 434, 332, 210 and 99 at 126 through 130 edges. The endpoint lists are unchanged.
+
+The [verification record](../../VERIFY-179.md#tranche-49-2026-12-26) covers both missing instances in RamseyBlankPair, the source repair and the pending bakkie checks. The sections below describe earlier checkpoints.
 
 ## Seven and eight blanks
 
 In [§§220–223](paper.md), counting walks from triples to two different endpoint sets excludes seven blanks at 39 incidences. Thus every passing long layer with seven or eight blanks needs at least forty incidences. Independently of the row lengths and incidence total, §§224–226 allow at most nineteen singleton labels at seven blanks and sixteen at eight.
 
-[RamseySparseSeven](../../lean/MathProofs/Erdos151/RamseySparseSeven.lean) gives the resulting conditional reduction. The [external check](checks/README.md#walks-and-singleton-counts) removes 80 combinations of edge count and count triple. The long-row counts at 126 through 130 edges are now 570, 482, 358, 222 and 105. The endpoint lists are unchanged.
+[RamseySparseSeven](../../lean/MathProofs/Erdos151/RamseySparseSeven.lean) gives the resulting conditional reduction. The [external check](checks/README.md#walks-and-singleton-counts) removes 80 combinations of edge count and count triple. The long-row counts at 126 through 130 edges were 570, 482, 358, 222 and 105. The endpoint lists are unchanged.
 
 The [verification record](../../VERIFY-179.md#tranche-48-2026-12-26) covers the reported failure in RamseyCutCatalogue, the source repair and the next bakkie targets. The earlier decision and six exit-137 modules built in the predecessor run.
 

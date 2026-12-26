@@ -1,6 +1,30 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 47](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 48](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 49 · PARTIAL · Lean UNVERIFIED
+
+At H(n) = 13 the last kernel-checked unconditional K₄-free range starts at n = 65. The order-free proof and the two-small-vertex extension are written. Both updated PDFs await coordinator builds. The [verification record](../../VERIFY-179.md#tranche-49-2026-12-26) gives the predecessor failure and fresh bakkie targets. [RamseyBlankPair](../MathProofs/Erdos151/RamseyBlankPair.lean) now supplies `[Fintype V]` for both uses of `edge_bounds` in `Thin.seven_pair`.
+
+### Degree and contact bounds
+
+* In [RamseyFourDeficit](../MathProofs/Erdos151/RamseyFourDeficit.lean), `quad_deficit` adds lower bounds over pairwise disjoint neighborhoods of four-mark vertices. Applying it below degree eight gives `quad_pass`. [RamseyDeletionCost](../MathProofs/Erdos151/RamseyDeletionCost.lean) uses it below degree seven with the raised edge floor in the closed deletion to obtain `deletion_pass`. Both use the residual degree sum as the first argument.
+* [RamseySilentTriples](../MathProofs/Erdos151/RamseySilentTriples.lean) uses the saturated blank degree sum to exclude repeated triples at five blanks and 24 singletons. The positive vertices induce a matching. [RamseyFivePrivate](../MathProofs/Erdos151/RamseyFivePrivate.lean) applies the slope-nine and slope-ten restoration bounds in turn to get `five_private` for any incidence total in a long layer.
+* [RamseyTripleWalks](../MathProofs/Erdos151/RamseyTripleWalks.lean) retains the charges saved by adjacent endpoints. Its `edge_moment` implies both the prior `second_moment` and the new `triple_links`. [RamseyTripleBound](../MathProofs/Erdos151/RamseyTripleBound.lean) supplies `support_profile` to both the seven-blank and smaller cases. [RamseyTripleContacts](../MathProofs/Erdos151/RamseyTripleContacts.lean) separates the edges among doubles and proves `two_doubles`.
+* [RamseyPrivate39](../MathProofs/Erdos151/RamseyPrivate39.lean) combines the walk upper bound with the contact lower bound in `private39`. At 39 incidences five blanks allow at most 22 singletons and six allow at most 19. [RamseyFiveContacts](../MathProofs/Erdos151/RamseyFiveContacts.lean) gives the common row bound and [RamseyLowLoad](../MathProofs/Erdos151/RamseyLowLoad.lean) handles a possible four-mark label.
+
+### Four open tests after tranche 49
+
+[RamseySparseEight](../MathProofs/Erdos151/RamseySparseEight.lean) defines `SparseWithMass`, with `SparseWith` as its specialization for constraints independent of mass. [RamseySparseDeficit](../MathProofs/Erdos151/RamseySparseDeficit.lean) gives `SparseAfterDeficit.reduce` back to `SparseAfterSeven`. The conditional theorem `Erdos151.bound_from_sparse_deficit` at orders at least 63 still requires all four tests.
+
+| Edges | Required test |
+| --- | --- |
+| 126–130, short rows | `OrientedShortFrom 126` |
+| 126–130, long rows | `MarkSums.SparseAfterDeficit` |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` |
+
+The [external counts](../../preprints/erdos151-h13/checks/README.md#degree-deficits-and-triple-contacts) leave 504, 434, 332, 210 and 99 scalar triples in the long-row test. The endpoint lists still contain 31 and three candidates in source, or 28 and three with the additional external exclusions. The general problem remains open.
 
 ## Tranche 48 · PARTIAL · Lean UNVERIFIED
 
