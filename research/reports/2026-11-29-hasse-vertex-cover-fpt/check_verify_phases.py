@@ -233,7 +233,7 @@ class ReceiptTests(TestCase):
 
     def test_missing_or_duplicate_check(self):
         messages = re.findall(r'^  IO[.]println "([^"]+)"$', driver["CHECKS"].read_text(), re.M)
-        self.assertEqual(len(messages), 28)
+        self.assertEqual(len(messages), 29)
         check = driver["check_markers"]
         check("\n".join(messages))
         for i, message in enumerate(messages):
@@ -242,10 +242,21 @@ class ReceiptTests(TestCase):
             with self.assertRaises(ValueError):
                 check("\n".join(messages + [message]))
 
+    def test_automatic_budgets(self):
+        auto = run_path(str(Path(__file__).with_name("check_segments.py")))["automatic_row"]
+        for steps, level in [(0, 0), (1, 0), (2, 1), (3, 2), (4, 2), (5, 3), (4810, 13)]:
+            self.assertEqual(auto("case", steps),
+                             f"Automatic case level {level} transitions {steps}.")
+        check = driver["check_schedules"]
+        expected = [auto("reverse", 4810), auto("reverse", 4837)]
+        check("\n".join(expected), expected)
+        with self.assertRaises(ValueError):
+            check("\n".join(reversed(expected)), expected)
+
     def test_segment_and_clock_pairs(self):
         predict = run_path(str(Path(__file__).with_name("check_segments.py")))["predictions"]
         expected = list(predict())
-        self.assertEqual(len(expected), 14)
+        self.assertEqual(len(expected), 21)
         check = driver["check_schedules"]
         check("\n".join(expected), expected)
         for i, line in enumerate(expected):

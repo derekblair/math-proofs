@@ -24,7 +24,7 @@ import HasseSparseEntry
 import HasseControllerReplay
 import HasseInputClock
 import HasseReplayBarrier
-import HasseSegmentSearch
+import HasseReplayTimes
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -998,9 +998,17 @@ def shortAntichain (n : ℕ) : Bool :=
         ks.all fun x => x == Port.output || t x == []
   | none => false
 
+/-- Match the first successful power of two, including when the
+transition count itself is a power of two. -/
+def checkLevel (name : String) (level steps : ℕ) : IO Unit := do
+  unless decide (steps ≤ 2^level ∧ (level = 0 ∨ 2^(level-1) < steps)) do
+    throw <| IO.userError s!"wrong doubling level for {name}"
+  IO.println s!"Automatic {name} level {level} transitions {steps}."
+
 /-- Run the actual machine from its header, checking every stack.
 Replay one transition short and consume the last transition separately. -/
-def checkHalt (name : String) (input : List Bool) (answer fuel : ℕ) : IO Unit := do
+def checkHalt (name : String) (I : Input) (answer fuel : ℕ) : IO Unit := do
+  let input := encodeInput I
   let expected := encodeCount answer
   let start := Replay.initial Private input
   let r := Replay.run adaptiveCode fuel (some .header) start
@@ -1015,13 +1023,17 @@ def checkHalt (name : String) (input : List Bool) (answer fuel : ℕ) : IO Unit 
   let dirty := Replay.write (slot (.work 511)) [true] r.2.2
   if Replay.accepts r (false :: expected) || Replay.accepts (r.1,r.2.1,dirty) expected then
     throw <| IO.userError "replay accepted a wrong word or a dirty stack"
+  let report := Segment.automatic I
+  unless report.result.cuts.isEmpty && report.result.word == expected && report.result.last == used do
+    throw <| IO.userError s!"automatic replay disagrees with literal execution for {name}"
+  checkLevel name report.level used
   IO.println s!"Full {name} returned {answer} in {used} of {fuel} transitions."
 
 def fullAntichain (n : ℕ) : IO Unit := do
   let input := encodeInput (antichainInput n)
   unless input == antichain n do
     throw <| IO.userError s!"antichain {n} encoding"
-  checkHalt s!"antichain {n}" input n.factorial (emptyBudget n)
+  checkHalt s!"antichain {n}" (antichainInput n) n.factorial (emptyBudget n)
 
 /-- Reverse the comparison so that accepting the numerical ordering
 of the labels without reading the matrix would give the wrong order. -/
@@ -1036,7 +1048,7 @@ with a literal answer before running the program from the encoded bits. -/
 def fullCore (name : String) (I : Input) (answer : ℕ) : IO Unit := do
   unless (Exec.core I).length == I.n && (Exec.candidates I).card == answer do
     throw <| IO.userError s!"{name} core or reference answer"
-  checkHalt name (encodeInput I) answer (fullBudget I.n)
+  checkHalt name I answer (fullBudget I.n)
 
 /-- A single edge and two isolated labels of the same interval type. -/
 def twins : Input where
@@ -1095,25 +1107,27 @@ def checkClock (name : String) (I : Input) (ds : List Segment.Cut)
     throw <| IO.userError s!"wrong dispatch delta or interpolation floor for {name}"
   IO.println s!"Clock {name} calls {q} delta {delta} floor bits {bits}."
 
-/-- Discover both schedules from the input. Neither search is given
-the answer, tuple numbers, accumulator values or segment durations.
-The original search also validates its result in both programs. -/
+/-- The first search gets only the input. Use its measured distances
+to test both sharp cutoffs and the two controllers independently. -/
 def segments (name : String) (I : Input) (answer delta bits : ℕ) : IO Unit := do
-  let some found := Segment.search I 1000000
-    | throw <| IO.userError s!"failed segment search for {name}"
-  let some other := Segment.discover adaptiveSite I (Segment.offset I) 1000000
-    | throw <| IO.userError s!"failed adaptive search for {name}"
-  let triples (ds : List Segment.Cut) := ds.map fun d => (d.steps, d.index, d.acc)
-  unless found.word == encodeCount answer && other.word == found.word &&
-      found.last == other.last && triples found.cuts == triples other.cuts do
-    throw <| IO.userError s!"inconsistent schedules or wrong answer for {name}"
+  let report := Segment.automatic I
+  let found := report.result
   let ds := found.cuts
   let last := found.last
-  let details := String.intercalate "," (ds.map fun d => s!"{d.steps}/{d.index}/{d.acc}")
   let a := Segment.outside last ds
   let b := a + ds.length * Segment.offset I
+  let adaptive := Segment.discover adaptiveSite I (Segment.offset I)
+  let triples (cs : List Segment.Cut) := cs.map fun d => (d.steps, d.index, d.acc)
+  let matchesFound (v : Segment.Schedule) :=
+    v.word == found.word && v.last == last && triples v.cuts == triples ds
+  unless found.word == encodeCount answer && (Segment.search I a).any matchesFound &&
+      (adaptive b).any matchesFound && (Segment.search I (a-1)).isNone &&
+      (adaptive (b-1)).isNone do
+    throw <| IO.userError s!"schedule or cutoff mismatch for {name}"
   unless stillRunning pairedCode I a && stillRunning adaptiveCode I b do
     throw <| IO.userError s!"halt without interpolation fuel for {name}"
+  let details := String.intercalate "," (ds.map fun d => s!"{d.steps}/{d.index}/{d.acc}")
+  checkLevel name report.level a
   IO.println s!"Segments {name} cuts {details} last {last} outside {a}/{b} count {answer}."
   checkClock name I ds delta bits
 
@@ -1144,6 +1158,22 @@ def searchBoundary : Bool :=
     (Segment.discover adaptiveSite I (Segment.offset I) 4820).isNone &&
     (Segment.discover adaptiveSite I (Segment.offset I) 4821).isSome
 
+/-- A zero-fuel visit still checks the current label and all stacks.
+At the header require exactly the distance to the first call. -/
+def seekBoundary : Bool :=
+  let I := twoChains 2 1
+  let d : Segment.Cut := ⟨0,1,0⟩
+  let start := Replay.initial Private (encodeInput I)
+  let r := Replay.run pairedCode 2154 (some .header) start
+  let v := r.2.2
+  let dirty := Replay.write (slot (.work 511)) [true] v
+  let look := Segment.seek pairedSite I d
+  let same (n : ℕ) (answer : Option (ℕ × Replay.Cells Bus)) :=
+    answer.any fun z => z.1 == n && z.2 == v
+  same 0 (look 0 r.2.1 v) && (look 0 (some .header) v).isNone &&
+    (look 0 r.2.1 dirty).isNone && (look 2153 (some .header) start).isNone &&
+    same 0 (look 2154 (some .header) start) && same 9 (look 2163 (some .header) start)
+
 def compareSegments : IO Unit := do
   segments "isolated" (twoChains 2 1) 3 11 2423
   segments "reverse" reverseIsolated 3 11 2423
@@ -1152,6 +1182,9 @@ def compareSegments : IO Unit := do
   segments "divisors" (divisors 5) 12 51 7806
   segments "three-two" (twoChains 3 2) 10 102 7807
   segments "three-three" (twoChains 3 3) 20 102 7809
+  unless seekBoundary do
+    throw <| IO.userError "failed first-call search boundary"
+  IO.println "Matched all seven cutoff pairs and the first call with zero and spare fuel."
   unless rejectCuts do
     throw <| IO.userError "segmented replay accepted an invalid witness"
   IO.println "Rejected nine altered segment witnesses."

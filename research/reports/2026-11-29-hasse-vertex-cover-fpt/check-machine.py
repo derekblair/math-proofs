@@ -192,6 +192,7 @@ def check_markers(output):
     anchors = {
         "Matched the exact Lagrange clocks for one to three pairs, including zero over a negative denominator.",
         "Rejected nine altered segment witnesses.",
+        "Matched all seven cutoff pairs and the first call with zero and spare fuel.",
         "Matched both search budgets and rejected the accumulator alias at width eleven.",
         "Passed the proper-core prefix comparison at the eleven-transition offset.",
         "Passed the original 49-point grid and reached the unary square of 66283.",
@@ -205,7 +206,7 @@ def check_markers(output):
 
 
 def check_schedules(output, predictions):
-    segments = [line for line in output.splitlines() if line.startswith(("Segments ", "Clock "))]
+    segments = [line for line in output.splitlines() if line.startswith(("Segments ", "Clock ", "Automatic "))]
     if segments != predictions:
         raise ValueError(f"unexpected controller segments: {segments!r}, expected {predictions!r}")
 
@@ -218,9 +219,13 @@ def check_replays(output):
     if actual != expected:
         raise ValueError(f"replay log differs from Python model: {actual!r}, expected {expected!r}")
     check_markers(output)
-    predictions = list(run_path(str(REPORT / "check_segments.py"))["predictions"]())
-    check_schedules(output, predictions)
-    print(f"Matched {len(predictions)//2} paired schedules, offsets and floor bit lengths.", flush=True)
+    segments = run_path(str(REPORT / "check_segments.py"))
+    levels = [segments["automatic_row"](name, steps) for name, _, steps, _ in expected]
+    predictions = list(segments["predictions"]())
+    check_schedules(output, levels + predictions)
+    pairs = len(predictions) // 3
+    print(f"Matched {pairs} schedule pairs, offsets and floors, "
+          f"and {len(levels)+pairs} automatic budgets.", flush=True)
 
     conv = re.findall(r"^Convolution (.+?) grid (\d+) width bits (\d+) last (\d+) "
                       r"coefficient (\d+) count (\d+)\.$", output, re.M)

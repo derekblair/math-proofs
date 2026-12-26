@@ -113,9 +113,9 @@ def partition(n, edges):
 
 
 class Segments(flow.Machine):
-    def __init__(self, n, edges):
+    def __init__(self, n, edges, fuel=None):
         self.bits = flow.encode(n, edges)
-        super().__init__(self.bits, 4_000_000)
+        super().__init__(self.bits, fuel)
         self.n, self.edges = n, edges
         self.core, self.groups = partition(n, edges)
         self.cuts = []
@@ -147,7 +147,10 @@ class Segments(flow.Machine):
 
     def schedule(self, body):
         expected = sum(self.groups.values())
-        assert self.framed(body) and self.contents() == {".output": flow.digits(expected)}
+        if not self.framed(body):
+            assert self.clock == self.fuel
+            return None
+        assert self.contents() == {".output": flow.digits(expected)}
         assert self.acc == expected and not self.groups and self.cuts
         assert not self.observed["unitCoefficient"]
         h = len(self.core)
@@ -160,6 +163,28 @@ def controllers():
     return flow.program("pairedBody"), flow.program("adaptiveBody")
 
 
+def automatic_row(name, steps):
+    level = max(0, steps-1).bit_length()
+    return f"Automatic {name} level {level} transitions {steps}."
+
+
+def check_budgets(n, edges, program, schedule):
+    """Retry from the input. No attempt is given the expected output or cuts."""
+    _, last, cuts = schedule
+    steps = last + sum(d for d, _, _ in cuts)
+    assert steps > 0
+    assert Segments(n, edges, steps-1).schedule(program) is None
+    assert Segments(n, edges, steps).schedule(program) == schedule
+    level = 0
+    while True:
+        observed = Segments(n, edges, 2**level).schedule(program)
+        if observed is not None:
+            assert observed == schedule and level == (steps-1).bit_length()
+            return
+        assert 2**level < steps
+        level += 1
+
+
 def compare(n, edges):
     paired, adaptive = controllers()
     m = Segments(n, edges)
@@ -167,7 +192,8 @@ def compare(n, edges):
     assert check_visits(n, m.core, edges, cuts) == len(cuts)
     offset = 3*len(m.core)+5
     expected = [(t+offset, j, acc) for t, j, acc in cuts]
-    assert Segments(n, edges).schedule(adaptive) == (answer, last, expected)
+    check_budgets(n, edges, paired, (answer, last, cuts))
+    check_budgets(n, edges, adaptive, (answer, last, expected))
     return answer, last, cuts
 
 
@@ -206,6 +232,7 @@ def predictions():
         if q == 1:
             assert uncut[0] == uncut[1]
         details = ",".join(f"{t}/{j}/{acc}" for t, j, acc in cuts)
+        yield automatic_row(name, paired)
         yield f"Segments {name} cuts {details} last {last} outside {paired}/{adaptive} count {answer}."
         yield f"Clock {name} calls {q} delta {delta} floor bits {floor.bit_length()}."
 

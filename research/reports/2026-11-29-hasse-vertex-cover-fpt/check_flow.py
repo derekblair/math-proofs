@@ -451,6 +451,16 @@ def predictions():
         assert not m.observed["pairedInterpolation"]
         short = Machine(bits, m.clock-1)
         assert not short.framed(body) and short.contents() == m.contents()
+        # Start each doubling attempt with a fresh store and no expected clock.
+        for level in range((m.clock-1).bit_length()+1):
+            trial = Machine(bits, 2**level)
+            if trial.framed(body):
+                assert trial.clock == m.clock and trial.contents() == m.contents()
+                assert level == (m.clock-1).bit_length()
+                break
+            assert trial.clock == 2**level < m.clock
+        else:
+            raise AssertionError(f"no successful doubling attempt for {name}")
         rows.append((name, count, m.clock, fuel))
     return rows
 
