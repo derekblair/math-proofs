@@ -4,6 +4,10 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.WordSieve.collect_extra
+#print axioms DyadicRank.WordSieve.runWith_spec
+#print axioms DyadicRank.WordSieve.visit_le_leafSum
+#print axioms DyadicRank.WordSieve.leafSum_le
 #print axioms DyadicRank.Cache.Slots.pipeline_spec
 #print axioms DyadicRank.Cache.Slots.runPaths_spec
 #print axioms DyadicRank.Cache.Slots.runInject_spec

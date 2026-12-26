@@ -28,9 +28,10 @@ def collect (b q : ℕ) : List (ℕ × ℕ) → ℕ × ℕ
     let z := plus b q t.1 u.1
     (z.1,t.2+u.2+z.2)
 
-theorem collect_spec {I : Type} (b : ℕ) (hq : q ≤ 2^b) (f : I → ZMod q) (c : ℕ)
-    (g : I → ℕ × ℕ) (hg : ∀ i, g i = ((f i).val,c)) (xs : List I) :
-    collect b q (xs.map g) = ((xs.map f).sum.val,xs.length*(c+addCost b)) := by
+theorem collect_extra {I : Type} (b : ℕ) (hq : q ≤ 2^b) (f : I → ZMod q) (c : ℕ)
+    (extra : I → ℕ) (g : I → ℕ × ℕ) (hg : ∀ i, g i = ((f i).val,c + extra i)) (xs : List I) :
+    collect b q (xs.map g) =
+      ((xs.map f).sum.val,xs.length*(c+addCost b) + (xs.map extra).sum) := by
   induction xs with
   | nil => simp [collect]
   | cons i xs ih =>
@@ -38,6 +39,11 @@ theorem collect_spec {I : Type} (b : ℕ) (hq : q ≤ 2^b) (f : I → ZMod q) (c
       Nat.succ_mul,addCost]
     congr 1
     omega
+
+theorem collect_spec {I : Type} (b : ℕ) (hq : q ≤ 2^b) (f : I → ZMod q) (c : ℕ)
+    (g : I → ℕ × ℕ) (hg : ∀ i, g i = ((f i).val,c)) (xs : List I) :
+    collect b q (xs.map g) = ((xs.map f).sum.val,xs.length*(c+addCost b)) := by
+  simpa only [List.map_const',List.sum_replicate,smul_zero,Nat.add_zero] using collect_extra b hq f c (fun _ => 0) g (by simpa using hg) xs
 
 variable {V : Type} {p : ℕ}
 
