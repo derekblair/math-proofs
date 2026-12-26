@@ -1,0 +1,12 @@
+p=5 fully exact finite n=0..76 count: 77; minimum bit-length gap 3
+p=7 fully exact finite n=0..76 count: 77; minimum bit-length gap 14
+Rank-refined kernel bound n=0..34; grouped Gaussian bound n=35..76
+Independent weighted-partition profiles: 34
+A5 generator and Sylow check: 0,2,1,4,3 / 0,3,4,1,2
+S5 generator and Sylow check: 0,2,3,4,1 / 0,1,4,3,2
+PSL2(7) generator and Sylow check: 1,3,1,0 / 1,4,3,6
+PGL2(7) generator and Sylow check: 1,1,1,0 / 0,1,6,0
+Cyclic-order-4 class-three signed Hall–Witt controls: 6 (4 nonzero first terms)
+Metabelian class-four D32×C2 exact triple-swap controls: 6 (4 nonzero)
+Class-four positive single-displacement example and 16 no-surjection countermodel actions: PASS
+Exact receiver, strict 1/4 margin, and analytic-tail arithmetic: PASS

@@ -1,0 +1,4 @@
+{"min":6,"nfail":0,"head":[],"tail":[]}
+81 block positive finite 5..383 PASS
+low 894429300073/12381585408000 (293, 293)
+81 block positive analytic PASS 192820936596647/260128512000000 68357497/403200000

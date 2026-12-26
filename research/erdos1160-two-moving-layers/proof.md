@@ -1,0 +1,29 @@
+# Two-moving extension scout at initial multiplicity t=1
+
+This is a group-cohomology reduction and exact arithmetic check for a subpart of the a36 moving upper count. It does not verify a36 or any other new whole order.
+
+Let the elementary head be V=S⊕W with σ of order three fixing S and acting on the moving plane W. Use the corrected seven normal first-moving orbit patterns (see a35). The moving extension kernel is one W, with two transgression quadratics. Their cross coefficients in S are two covectors, of binary rank r≤2; their pure moving sector has one F₄ label. A cross-normal-form representative can be taken on exactly r fixed covectors, with the unused E_{s−r} breaking off as an elementary direct factor. The previous linear syzygy test gives fixed H² multiplicity m₀=s(s+1)/2+1 in regular forms and m₀+1 in the single singular form.
+
+## Rank-two cross forces second-moving inflation
+
+The two moving transgressions q,σq have their possible degree-two kernel-square obstruction measured by Sq¹ of the quadratic pair modulo V*·span(q,σq). In `first-squares.py` we enumerate all binary q on r fixed variables and moving u,v, satisfying σ²q=q+σq, and group by the two cross covectors and the pure moving part. The test uses exact binary polynomial monomials through cubic degree. For cross rank two, both independent Sq¹ images always survive modulo the ideal, with pure label zero or nonzero. This finite calculation covers all dimensions s: the normal form is on two fixed variables, and restricting any putative extra relation to those two fixed coordinates would give a forbidden relation there. For other cross ranks the old general moving multiplicity remains a safe cap. In particular rank one with nonzero pure label splits into different Sq¹ types and is not flattened to the favorable case.
+
+Thus with rank two the first moving W kills one copy of W in H² (as moving multiplicity) rather than having it possibly restored by its kernel squares. There is no linear syzygy by regularity, so the next moving class must inflate from the elementary head in this case.
+
+## Two immediately moving steps
+
+If the second W is immediate and the first cross rank was two, both layers combine into a central W⊕W extension over V. Choose an ordered moving basis in each W. The combined cross map is a map F₂⁴→S* from the four cross coefficient coordinates; up to GL(S) its orbit is determined by its kernel. These are among the 67 binary subspaces of F₂⁴. After normalizing the map, allow all sixteen ordered pure label choices. Discard only cases in which the first cross rank fails two or the four quadratic forms are not independent (the Frattini condition forbids the latter). No moving-space or kernel basis normalization beyond that is needed for the upper count.
+
+By restriction to the used fixed covectors, the invariant linear multiplication domain is four-dimensional: H¹(V) has one W copy and the geometric moving kernel two. For a pair p,σp with action u↦v↦u+v, the two invariant products in degree three may be taken as u·σp+v·p and u·(p+σp)+v·σp, by summing degree-three orbits. With two pairs assemble the resulting four columns and compute their binary rank. The grouped exact result is, for cross rank r and invariant syzygy dimension c:
+  (2,0):120, (2,1):108, (2,2):12, (3,0):144, (3,1):48, (4,0):16.
+Unused fixed coordinate forms cannot add or kill an invariant syzygy because the invariant linear coefficients in this calculation are all moving, and the quadratics do not involve any unused fixed coordinate. The `grouped-control.py` program constructs a quotient map for each actual binary subspace and independently replays this multiplication calculation. If the real head has s<r, that row is not applicable.
+
+There is no invariant square in the degree-two kernel row because the square submodule is moving; all mixed products are killed by independence of the four transgressions. The fixed base inflation loses no dimension because the transgression is moving. Thus H²^σ after the pair has exact dimension m₀+c, and the remaining elementary direct factor has dimension s−r. This same-order grouped branch is more precise than an unconditioned two-step upper. It was checked independently of the mixed suffix scout below, not added on top of it.
+
+## Mixed suffix covers any placement of the second moving step
+
+For the a36 t=1,y=2 normal first-moving case, normalize the first W as in a35, retaining s−r fixed elementary coordinates and taking the sharper m₁−1 moving dimension in the rank-two strata. A standard mixed direct-factor recurrence already used for fixed-first now bounds the entire suffix with one moving W still to place. For a fixed class it uses pure-E, cross, and pure-B decomposition, normalizes any cross rank in the zero-pure case by a Gaussian factor, and applies the usual fixed growth bound. For a moving class pure E coefficient is zero (the kernel is moving and E pointwise fixed), and its cross part consists of two binary covectors; rank r induces at most Gaussian(2,r) cross choices and leaves E of rank ell−r. The pure-B coefficients cost at most 2^[2(v−ell)] at moving multiplicity upper v. Recur on the fixed-only suffix, paying the safe ordinary m+3 increase for the moving step, or take the smaller raw complete-suffix bound. This recursion explicitly sums the positions of the remaining moving step; no additional Gaussian factor for the same order count is used at the top of this alternative.
+
+On the dominant a36 normal t=1,y=2 packets s=14,15,16 the total bounds including the separate first-fixed portion drop in bit length from 3472,3484,3466 to 3247,3246,3217, respectively. No whole-exponent claim follows: the still unfunded global upper has normal bit length3488 and S₃ bit length3473, while the target reserve lower has floor log₂3434.
+
+No priority or Lean claim is made.

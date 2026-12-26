@@ -1,0 +1,75 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+2470c32ad777ab9ca9048d1c2913bb6da24881e62b5091e1d1c69e214eedc5ed  Audit.lean
+7933cceea83e62c06ee977abd6cc2bf4770113e4841607a6818f25a4695ead35  AuditCoprime.lean
+940d43a28de590fb9894d3a77605495c8035afa8e90944c4e7faa81cfef96898  CentralFrattini.lean
+95c80252fbc9b8e892b44a07a6a03325606737530038b7a526b9fb07e103ac03  CentralReverse.lean
+9ab0bb52ff0e9773e122c0bbb5f75bb160c1126580f0da571e82c8ff5e7a705e  CoprimeFitting.lean
+ce51561d0a8a35f305cba56d3ca47f528f23b0f9e83414518c90dcb6208b9639  FixedQuotient.lean
+a11a4f19d1bca4902358101a2ae9573e320f5ece78892e61f4ad53e4cd34725f  FixedQuotientCounting.lean
+1d6553b33ebb240038d3f7230741d6b3fe31743f5f2cbd6db04453eb9de2dffa  FrattiniAutKernel.lean
+1c251f76cd6bfe732e4d6bd9e570a52255e41e700baa09ca7f78fede604b4fb4  FrattiniGL.lean
+db5b5498d4a5fe7bb4f97ef7b2c7002f1d5d38c55466225f537dfb783f5435f7  FrattiniRank.lean
+d7c0ed66443be9acbae8fafb8cd529c9e4dd51f6198859e6cf0fd00ee928fe9a  HigmanCocycle.lean
+24ce468716fd3fbe2aae260a4edb431294ce1587367d4d5024c5830d0842034c  HigmanOrbits.lean
+e005c8490008326169eaf46666723961f9217782ee1e6bd3218d7fa5bdb0106e  NilpotentOddComparison.lean
+aaff0c24c88baf702656eea0d97057352d82ac1ec266afb388ee7cf4ca9a95b6  OddHallSection.lean
+d78e70fc5f326034524baaf9eb3196093bdfce5e59c6b4f7a88f7e8b299cbcf2  PrimeFittingComparison.lean
+1a92cb515985fb2ddceeb5f8549a3cc9c4eef7e3ee3b0c81cc817b52b51652c3  PrimePowerComparison.lean
+cd7a272b5ae1f40a2d2d2a4476bbee3d2a5ada390893c26f59fa4c911fcf5299  RankedPresentation.lean
+829975e6e8bc7c421d3acbae1f4c0cc95e98fdf874a6273aa0a90d93466bd25e  RankedTypeCount.lean
+2778a1ab80b3e7b187d036706c3d9b8c674382b65bab20162fd4340705feeb93  SolubleFitting.lean
+c2d3c277b9c0a634e9f60108b548a7f2db86e6c7d9568b4e261a0245980844a0  SolublePresentation.lean
+CoprimeFitting.split_type.{u_1, u_2, u_3} {G : Type u_1} {N : Type u_2} {Q : Type u_3} [Group G] [Group N] [Group Q]
+  (q : G →* Q) (hq : Function.Surjective ⇑q) (e : N ≃* ↥q.ker) (hc : (Nat.card N).Coprime (Nat.card Q)) :
+  ∃ a, Nonempty (N ⋊[a] Q ≃* G)
+CoprimeFitting.split_fiber_soluble_quotient.{u_1, u_2, u_3, u_4} {I : Type u_1} {N : Type u_2} {Q : Type u_3} [Group N]
+  [Finite N] [Group Q] [Finite Q] [Group.IsSolvable Q] (G : I → Type u_4) [(i : I) → Group (G i)]
+  (different : ∀ {i j : I}, Nonempty (G i ≃* G j) → i = j) (hc : (Nat.card N).Coprime (Nat.card Q))
+  (exactness : ∀ (i : I), ∃ q, Function.Surjective ⇑q ∧ Nonempty (N ≃* ↥q.ker)) :
+  Finite I ∧ Nat.card I ≤ Nat.card (N ≃* N) ^ (Nat.card Q).primeFactorsList.length
+CoprimeFitting.fitting_fiber_general.{u_1, u_2, u_3, u_4} {I : Type u_1} {N : Type u_2} {Q : Type u_3} [Group N]
+  [Finite N] [Group Q] [Finite Q] [Group.IsSolvable Q] (G : I → Type u_4) [(i : I) → Group (G i)]
+  [∀ (i : I), Finite (G i)] (different : ∀ {i j : I}, Nonempty (G i ≃* G j) → i = j)
+  (kernels : ∀ (i : I), Nonempty (N ≃* ↥SolubleFitting.fitting))
+  (quotients : ∀ (i : I), Nonempty (G i ⧸ SolubleFitting.fitting ≃* Q)) :
+  Finite I ∧
+    Nat.card I ≤
+      Nat.card (N ≃* N) ^ (Nat.card Q).primeFactorsList.length *
+        Nat.card N ^ CoprimeFitting.relatorCharge (Nat.card N) (Nat.card Q)
+CoprimeFitting.fitting_partition_sylow_bound.{u_1, u_2} {I : Type u_1} (G : I → Type u_2) [(i : I) → Group (G i)]
+  [∀ (i : I), Finite (G i)] [∀ (i : I), Group.IsSolvable (G i)] (different : ∀ {i j : I}, Nonempty (G i ≃* G j) → i = j)
+  (k q : ℕ) (hk0 : k ≠ 0) (hq0 : q ≠ 0) (hk : ∀ (i : I), Nat.card ↥SolubleFitting.fitting = k)
+  (hq : ∀ (i : I), Nat.card (G i ⧸ SolubleFitting.fitting) = q) :
+  have QN := Quotient (NilpotentOddComparison.typeSetoid fun i => G i ⧸ SolubleFitting.fitting);
+  Finite QN ∧
+    Finite I ∧
+      Nat.card I ≤
+        (∏ p, (k.factorization ↑p + 1) * ↑p ^ (k.factorization ↑p ^ 3 / 8)) * Nat.card QN *
+          k ^ (k.primeFactorsList.length * q.primeFactorsList.length + CoprimeFitting.relatorCharge k q)
+'CoprimeFitting.split_type' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoprimeFitting.split_fiber_soluble_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoprimeFitting.fitting_fiber_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoprimeFitting.fitting_partition_sylow_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PrimeFittingComparison.primeQ_bound.{u_1, u_2} {I : Type u_1} (G : I → Type u_2) [(i : I) → Group (G i)]
+  [∀ (i : I), Finite (G i)] [∀ (i : I), Group.IsSolvable (G i)] (different : ∀ {i j : I}, Nonempty (G i ≃* G j) → i = j)
+  {k q : ℕ} (hk0 : k ≠ 0) (hqp : Nat.Prime q) (hk : ∀ (i : I), Nat.card ↥SolubleFitting.fitting = k)
+  (hq : ∀ (i : I), Nat.card (G i ⧸ SolubleFitting.fitting) = q) :
+  Finite I ∧
+    Nat.card I ≤
+      (∏ p, (k.factorization ↑p + 1) * ↑p ^ (k.factorization ↑p ^ 3 / 8)) *
+        k ^ (NilpotentOddComparison.omegaCount k + 1)
+PrimeFittingComparison.strict_primeFitting.{u_1, u_2} {I : Type u_1} (G : I → Type u_2) [(i : I) → Group (G i)]
+  [∀ (i : I), Finite (G i)] [∀ (i : I), Group.IsSolvable (G i)] (different : ∀ {i j : I}, Nonempty (G i ≃* G j) → i = j)
+  {k q m : ℕ} (hqp : Nat.Prime q) (hkOdd : ¬2 ∣ k) (hm : k ≤ 2 ^ m) (h47 : 47 ≤ m)
+  (hk : ∀ (i : I), Nat.card ↥SolubleFitting.fitting = k) (hq : ∀ (i : I), Nat.card (G i ⧸ SolubleFitting.fitting) = q) :
+  Finite I ∧ Nat.card I < Nat.card (PrimePowerComparison.DyadicTypes m)
+PrimeFittingComparison.strict_prime_index.{u_1, u_2} {I : Type u_1} (G : I → Type u_2) [(i : I) → Group (G i)]
+  [∀ (i : I), Finite (G i)] [∀ (i : I), Group.IsSolvable (G i)] (different : ∀ {i j : I}, Nonempty (G i ≃* G j) → i = j)
+  {n m : ℕ} (hn : ¬2 ∣ n) (hNm : n ≤ 2 ^ m) (h48 : 48 ≤ m) (hcard : ∀ (i : I), Nat.card (G i) = n)
+  (prime_index : ∀ (i : I), Nat.Prime (Nat.card (G i ⧸ SolubleFitting.fitting))) :
+  Finite I ∧ Nat.card I < Nat.card (PrimePowerComparison.DyadicTypes m)
+'PrimeFittingComparison.primeQ_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeFittingComparison.strict_primeFitting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeFittingComparison.strict_prime_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+COLD_PASS

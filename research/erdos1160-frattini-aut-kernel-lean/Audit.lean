@@ -1,0 +1,7 @@
+import FrattiniAutKernel
+#check FrattiniAutKernel.frattini_kernel_dvd
+#check FrattiniAutKernel.automorphism_group_dvd
+#print axioms FrattiniAutKernel.kernel_card_dvd
+#print axioms FrattiniAutKernel.frattiniAction_ker
+#print axioms FrattiniAutKernel.frattini_kernel_dvd
+#print axioms FrattiniAutKernel.automorphism_group_dvd

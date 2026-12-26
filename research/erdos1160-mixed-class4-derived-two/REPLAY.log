@@ -1,0 +1,4 @@
+UT5(F2): |W|=64, |[W,W]|=2, |L|=8, |L/[W,W]|=4
+untruncated swaps with central toggles: 192
+lift-ambiguity tests: 1024 compatible actions by external index: 8,16,16,8
+exact tail inequalities: PASS; n >= 1273; no finite group survey

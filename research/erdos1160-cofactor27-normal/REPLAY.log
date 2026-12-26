@@ -1,0 +1,9 @@
+normal 27 signature subgroups 54
+normal 27 signed tiny caps PASS 30
+27 full catalogue a0..6 PASS
+{"bad":[],"minimum":20,"exponents":29,"first":7,"mapRows":12000,"fRows":28678,"baseRows":162825}
+normal 27 exact finite 7..35 PASS
+{"bad":[],"minimum":14,"exponents":412,"first":36,"mapRows":7567952,"fRows":205146648,"baseRows":854179424}
+normal 27 finite 36..447 PASS
+normal 27 analytic PASS 17111/25600 328057871/6522880000 1079909933/12096000000 2151529/32000000 19149051149/12096000000
+low 87305241992137/1188632199168000 (292, 292)

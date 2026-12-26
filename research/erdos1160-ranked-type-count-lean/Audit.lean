@@ -1,0 +1,6 @@
+import RankedTypeCount
+#check RankedTypeCount.prime_central_fiber_card
+#check RankedTypeCount.pgroup_types_card
+#print axioms RankedTypeCount.central_fiber_card
+#print axioms RankedTypeCount.prime_central_fiber_card
+#print axioms RankedTypeCount.pgroup_types_card

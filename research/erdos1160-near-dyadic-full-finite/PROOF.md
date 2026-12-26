@@ -1,0 +1,49 @@
+# Full near-dyadic comparison at exponents 0 through 23
+
+Write g(n) for the number of isomorphism types of finite groups of order n. Then
+  g(3·2^a)<g(2^(a+2)) for each a=0,…,23.
+This is the **entire** count at these orders, not an inequality for several separate disjoint subfamilies, and is not end-to-end Lean verified. No assertion about a≥24 follows from this packet.
+
+## Pinned whole-order rows for a≤9
+
+Use the [published GNU/TUBS group-order table mirror](https://raw.githubusercontent.com/olexandr-konovalov/gnu/9d360aceb949830c431277cd2d47ee01e5ef6df9/data/gnu50000.txt) pinned by SHA-256 18f2473a8e76b4bf690504e6f5f07e8f924885cde70ba3a382235449414092ff. Assert the exact order 3·2^a rows a=0,…,9 are 1,2,5,15,52,231,1543,20169,1090235,408641062. Use its positive dyadic rows at target a≤7. At a=8 use the corrected 1024 count 49,487,367,289 from [Burrell](https://doi.org/10.1080/00927872.2021.2006680), not the obsolete raw mirrored number. At a=9 do not use a missing row at 2048: the explicit quadratic no-marker lower gives 1,560,635,042,578,055 types, which is sufficient. The script tests all ten strict inequalities directly.
+
+## Disjoint injective part and the exact low reserve
+
+For all the other rows set N=O₂(G), k=log₂|N|, and let σ be conjugation by a Sylow 3 generator. As in the moving-core packet, k=a or a−1 according to whether the Sylow 2 is normal; in the second case G/N≅S₃. If σ is trivial on N, the Sylow 3 is normal: in the normal-Sylow-2 branch this is a direct product, and in the other the preimage N×C₃ of the order-three subgroup of S₃ is normal, with its unique C₃ characteristic. Conversely a normal C₃ centralizes N by coprime order and simultaneous normality. A nontrivial σ has even positive moving defect μ=log₂[N:C_N(σ)], by orbit-counting modulo three, and its Frattini quotient has nonzero irreducible moving multiplicity, by the 2-group kernel of the automorphism action on the Frattini quotient. These statements include k=a and k=a−1; neither a centrality assumption on Φ(N) nor a strong-movement threshold is imposed.
+
+Use the split-marker injection for the normal-C₃ pairs with no competing split C₄. Their images always have a split normal C₄. Use the parametrization of both μ=2 branches over actual dyadic bases R of order 2^(a−2), as in erdos1160-defect-two-joint-proof.md, and the rank-by-rank finite scheme of erdos1160-defect-two-finite-proof.md for them and the remaining normal-C₃ pairs. The underlying orbit-weighted bound over fixed R and generator rank d is (2^(b−d+1)+3)M in that proof, where b=a−2 and M is the appropriate all-gap Frattini-layer stabilizer weight. Four inflated forms construct groups with no split C₄. For each base rank d, send the entire category to this pool only if its exact inequality passes. Retain the factor of two at the rank of the separate class-two no-marker reserve Y; elsewhere the ranks are disjoint. All unfunded base types, times the unweighted mark count 2^(2d)+2^d(2^(b−d)+1), comprise a total low demand L. The arithmetic below proves Y≥4L.
+
+It remains to absorb **every** nontrivial action with μ≥4. We now give an exact upper U for these, with both branches and arbitrary Frattini depth. The scalar checker proves Y≥4U too. Therefore Y≥2(L+U), and its possibly overlapping high-rank pool, with its separate factor two, can coexist by max(2X,2(L+U))≥X+L+U. Other high ranks are disjoint. This avoids adding standalone strict inequalities. The cyclic dyadic type is outside all used pools and gives strictness.
+
+## Marked equivariant tower and weighted sequence count
+
+Use the central equivariant Frattini tower of the moving-core proof. The initial Frattini quotient is V=1^s⊕W^t with W irreducible binary dimension two. There are x fixed central C₂ steps and y moving central W steps, so k=s+2t+x+2y, c=log₂|C_N(σ)|=s+x, and μ=2(t+y). Enumerate t≥1 and t+y≥2, all possibilities for this last demand.
+
+The tower counts also apply when the Frattini quotient is **literally marked** as that module: choose the initial literal V and carry the identification through each Frattini extension. Every actual marked group descends through equivariant central Frattini steps with the same induced quotient marking. The 2-group kernel Hom(Q,D) conjugating the lifts of the order-three actions acts identically on the quotient and hence on the common Frattini quotient; thus lift uniqueness does not lose marked isotypes. No assumption of additional symmetries of the chosen tower is needed.
+
+Write m₀=s(s+1)/2+t² and m_W=st+t(t+1)/2 for the elementary cohomology multiplicities. The earlier usual increment bounds at fixed and moving steps are (s,t) and (2t+1,s+t) respectively. The costs of a fixed step and moving step are their then-current m₀ and 2m_W bits. For a sequence of x fixed and y moving steps, this gives exponent at most
+  E+I,  E=x m₀+2y m_W+s binomial(x,2)+2(s+t)binomial(y,2)+2txy,
+where I counts the number of moving-before-fixed pairs. A fixed-before-moving pair pays 2t, while the reverse pays 2t+1. Thus the exact sum of order weights 2^I is the Gaussian coefficient Gaussian(x+y,x) over F₂: distinguishing the first step gives the recursion Gaussian(n−1,x−1)+2^x Gaussian(n−1,x). We use this exact weight, not the product of the maximum weight with the number of orders.
+
+## First-step cohomology savings
+
+At the initial elementary V, H*(V,F₂) is a polynomial algebra on V* in degree one, and each first-step transgression embeds the fixed or moving kernel dual as the corresponding nonzero space of quadratics. In a fixed central C₂ step, the H¹(V) term in total degree (1,1) dies since multiplication by its nonzero quadratic is injective. The (2,0) term loses the trivial transgression and the (0,2) term contributes at most a trivial line. Thus there is no gain in either multiplicity, saving (x−1)s+2yt bits from the subsequent steps when a fixed step occurs first.
+
+In a first moving W step with independent transgression quadratics q₁,q₂, the dimension of the linear syzygy kernel is at most one. Indeed a relation l₁q₁+l₂q₂=0 with linear l_i entails distinct nonzero l_i, and by unique factorization q₁ and q₂ have a unique common linear factor ℓ, up to scalar, with a one-dimensional syzygy space. If there is no common factor, the kernel vanishes. When present, the one-dimensional syzygy is a trivial C₃ module. In (0,2) the LHS d₂ kills the kernel-character cross product since its image is q₁⊗a₂+q₂⊗a₁≠0 for a basis a_i of W*. The two square directions form W and at most cancel the W removed from (2,0). Thus the gain is at most (1,0) in the singular/common-factor case and (0,0) otherwise. Relative to the old increments, save 2tx+2(s+t)(y−1) bits after any moving first step, and another x bits in the regular case.
+
+The singular first-step transgression choices are at most (2^s−1)(4^t−1). The unique common factor's binary line must be C₃-stable and hence fixed; there are 2^s−1 possible nonzero fixed linear forms. Dividing by it leaves a nonzero equivariant map W*→V*, whose moving target multiplicity is t, so there are 4^t−1 maps. Counting marked extension classes by their transgression is valid for elementary V: those classes are exactly the quadratic coordinate forms with coefficients in the central W module. A regular first step may use the old 2^(2m_W) choices and the extra x-bit later saving. The script takes the minimum of the old singular-gain bound for all first-moving choices and this split bound. The weighted suffix contribution is Gaussian(x+y−1,x) for first moving and Gaussian(x+y−1,x−1) for first fixed; the former adds 2^x for its first-step inversions. When x=y=0 there is one elementary marked module pair.
+
+## Stronger quotient-transposition lift count
+
+When k=a−1, use the S₃ presentation in the moving-core proof: choose a transposition lift v normalizing ⟨σ⟩, it induces τ∈Aut(N) with τστ⁻¹=σ⁻¹ and v²=w fixed by σ; τ²=Inn(w). The projected τ on the marked V is an involution on 1^s and a semilinear involution on W^t. **Before** enumeration, choose only one representative of each projected τ orbit under GL(s,2)×GL(t,4), the centralizer of σ on V: any actual group allows a marking of V putting its τ into one such representative, and the tower enumeration already counts all literally marked (N,σ) without assuming its kernels are τ-stable. There are ⌊s/2⌋+1 possible binary involution ranks, with elementary Jordan form, and one semilinear conjugacy type by descent. Thus their count factor is just ⌊s/2⌋+1.
+
+For any fixed such projection, relative lifts of τ differ by an automorphism commuting with σ and inducing the identity on V. Its images on s σ-fixed generators have at most 2^x choices each, since those images must lie in the corresponding fixed Frattini coset (and the fixed Frattini subgroup has size 2^x by coprime fixed-point lifting). For each of t moving orbit pairs choose the image of its first generator anywhere in its Frattini coset (≤2^(x+2y) choices); the second then follows from commuting with σ. These lifts generate N by Burnside basis and determine the relative automorphism. The element w has at most 2^c choices. Consequently the lift factor is at most
+  (⌊s/2⌋+1)·2^[s x+t(x+2y)+c].
+Together with the presentations this is an upper bound, not an assumption that every counted datum is realizable.
+
+## Replay
+
+Run
+  curl -fsSL https://raw.githubusercontent.com/olexandr-konovalov/gnu/9d360aceb949830c431277cd2d47ee01e5ef6df9/data/gnu50000.txt | python3 erdos1160-near-dyadic-small-full-control.py
+from the packet. This authenticates the exact 50,000-row bytes, checks the ten full-order comparisons a≤9, then performs the fourteen exact integer reservoir comparisons a=10,…,23. It checks Y≥4L and Y≥4U by raw numerator and GL denominator, not by the printed bit lengths. The latter are diagnostics only. This is not an assertion about any absent catalogue rows or a full Lean verification.
