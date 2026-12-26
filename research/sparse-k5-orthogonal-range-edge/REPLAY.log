@@ -1,0 +1,3 @@
+{"cases":405,"coarseLive":1142,"residLive":1400,"nonzero":277,"zeroLive":862799,"boxCount":1210}
+{"delCases":144,"deletedLive":494,"remainingLive":34,"partialCases":31}
+all-dimensional dense, local K4 and asymmetric sparse budget PASS (exact cross products)
