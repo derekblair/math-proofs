@@ -30,7 +30,7 @@ theorem build_join (h : (NiceTD.join l r).SubtreeValid G t) (fit : InjectiveOnBa
     place rep.origin other.origin m n hw (L := L) (R := R) test
   have fit' : InjectiveOnBag r.bag f := by rw [← h.1]; exact fit
   rw [shift_reads] at left right
-  obtain ⟨_,ok,_,hl,hr⟩ := mem_filter.mp c.property
+  obtain ⟨ok,_,hl,hr⟩ := RowJoin.order_spec X Y c
   have pl := match_pins X X.1 rfl Sum.inl c.val hl (φ.trans α) θ left
   have pr := match_pins Y X.1 (funext fun i => (ok i).2.1.symm) Sum.inr c.val hr (ψ.trans β) θ right
   have u := rep.shift fit α

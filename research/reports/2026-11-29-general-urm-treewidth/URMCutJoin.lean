@@ -61,7 +61,7 @@ theorem join_step (h : (NiceTD.join l r).SubtreeValid G t)
   have origin : (RowJoin.remaining x y c).image (scale θ) ⊆
       (Graph.ground M (.join l r)).image ρ := by
     refine Subset.trans (image_subset_image (RowJoin.projection x y c hz).subset) ?_
-    have mask : x.1 = y.1 := funext fun i => ((mem_filter.mp c.property).2.1 i).2.1.symm
+    have mask : x.1 = y.1 := funext fun i => ((RowJoin.order_spec x y c).1 i).2.1.symm
     rw [image_union,RowJoin.leftValues,RowJoin.rightValues,
       code_values x _ rfl Sum.inl c.val φ θ a,code_values y _ mask Sum.inr c.val ψ θ d]
     apply union_subset
@@ -78,7 +78,7 @@ theorem Realized.join (h : (NiceTD.join l r).SubtreeValid G t)
     (left : Realized M l f x) (right : Realized M r f y)
     (c : ↥(RowJoin.orders x y)) {z} (hz : RowJoin.combine x y c = some z) :
     Realized M (.join l r) f (canonical z.2.2.1) := by
-  obtain ⟨_,ok,_,hl,hr⟩ := mem_filter.mp c.property
+  obtain ⟨ok,_,hl,hr⟩ := RowJoin.order_spec x y c
   have fit' : Program.InjectiveOnBag r.bag f := by rw [← h.1]; exact fit
   obtain ⟨u,α,A,a⟩ := left.on_code fit x.1 rfl Sum.inl c.val hl
   obtain ⟨v,β,D,d⟩ := right.on_code fit' x.1 (funext fun i => (ok i).2.1.symm) Sum.inr c.val hr

@@ -67,7 +67,7 @@ theorem merge_linked (h : (NiceTD.join l r).SubtreeValid G t)
     ∃ τ, Linked G M w τ (.join l r) f (Bundle.combine p q c z) := by
   obtain ⟨a,left⟩ := A
   obtain ⟨d,right⟩ := D
-  obtain ⟨_,ok,_,hl,hr⟩ := mem_filter.mp c.property
+  obtain ⟨ok,_,hl,hr⟩ := RowJoin.order_spec p.state.2.2 q.state.2.2 c
   obtain ⟨α,lp⟩ := fit_pins p.state.2.2 a.scale _ rfl Sum.inl c.val hl
   obtain ⟨β,rp⟩ := fit_pins q.state.2.2 d.scale p.state.2.2.1
     (funext fun i => (ok i).2.1.symm) Sum.inr c.val hr

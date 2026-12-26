@@ -66,8 +66,8 @@ theorem add_inj (s : Row b n m) : Function.Injective (addMoves s) := by
 theorem join_inj (s : Row b n m) (t : Row b k j) :
     Function.Injective (RowJoin.visibleMerge s t) := by
   intro c d eq
-  obtain ⟨_,_,ic,lc,rc⟩ := mem_filter.mp c.property
-  obtain ⟨_,_,id',ld,rd⟩ := mem_filter.mp d.property
+  obtain ⟨_,ic,lc,rc⟩ := RowJoin.order_spec s t c
+  obtain ⟨_,id',ld,rd⟩ := RowJoin.order_spec s t d
   have e := eq.trans (route_image (RowJoin.leftValues s t d)
     (RowJoin.rightValues s t d) (scale_mono unitScale)).symm
   obtain ⟨θ,l,r⟩ := route_code (L := RowJoin.leftValues s t c) (R := RowJoin.rightValues s t c) e

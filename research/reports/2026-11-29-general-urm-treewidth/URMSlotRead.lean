@@ -106,7 +106,7 @@ theorem RowJoin.read {j : ℕ} (s : Row b n m) (t : Row b k j)
     (c : ↥(RowJoin.orders s t)) {z} (hz : RowJoin.combine s t c = some z) :
     Compatible s.1 (decode s) (decode t) ∧
       Emitted z s.1 (unionCover (decode s) (decode t)) :=
-  ⟨(mem_filter.mp c.property).2.1,
+  ⟨(RowJoin.order_spec s t c).1,
     RowJoin.scan_read s.1 (unionCover (decode s) (decode t)) (RowJoin.rank s t c)
       (RowJoin.weights s t c) (RowJoin.ends s t) (RowJoin.terminals n k s.1) hz⟩
 

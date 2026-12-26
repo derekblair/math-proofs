@@ -85,7 +85,7 @@ theorem side_count {I : Type} [Fintype I] (s : Row b n m) (a : Fin b → Bool)
 theorem RowJoin.side_counts (s : Row b n m) (t : Row b k j) (c : ↥(RowJoin.orders s t)) :
     (RowJoin.leftValues s t c).card = pinCount s ∧
     (RowJoin.rightValues s t c).card = pinCount t := by
-  obtain ⟨_,ok,_,hl,hr⟩ := mem_filter.mp c.property
+  obtain ⟨ok,_,hl,hr⟩ := RowJoin.order_spec s t c
   exact ⟨side_count s _ rfl _ c.val hl,
     side_count t s.1 (funext fun i => (ok i).2.1.symm) _ c.val hr⟩
 
