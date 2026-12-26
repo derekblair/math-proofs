@@ -716,6 +716,8 @@ def testReader (G : ℕ) (f : ℕ → Bool) : Bool :=
 
 namespace Positive
 open SampleSweep
+set_option maxRecDepth 6000
+set_option maxHeartbeats 4000000
 
 /-- Scalar ports and all work stacks through the last determinant temporary. -/
 def observed : List SampleSweep.Reg :=
@@ -1003,8 +1005,8 @@ def fullAntichain (n : ℕ) : IO Unit := do
   unless input == antichain n && Replay.accepts r expected && decide (used > 0) do
     throw <| IO.userError s!"antichain {n} failed within {fuel} transitions"
   let last := Replay.run adaptiveCode (used-1) (some .header) start
-  let done := Replay.run adaptiveCode 1 last.2.1 last.2.2
-  unless last.1 == 0 && last.2.1.isSome && done.1 == 0 && Replay.accepts done expected do
+  let afterHalt := Replay.run adaptiveCode 1 last.2.1 last.2.2
+  unless last.1 == 0 && last.2.1.isSome && afterHalt.1 == 0 && Replay.accepts afterHalt expected do
     throw <| IO.userError s!"antichain {n} failed at the halt boundary"
   -- Wrong answers and writes to a distant scratch stack must be visible.
   let dirty := Replay.write (slot (.work 511)) [true] r.2.2

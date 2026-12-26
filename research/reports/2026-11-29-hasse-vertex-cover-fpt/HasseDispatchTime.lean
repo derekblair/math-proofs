@@ -63,7 +63,7 @@ theorem adaptiveRound_labels (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
     unfold adaptiveInterpCost
     split
     · exact Nat.le_add_left _ _
-    · exact Nat.add_le_add_left (by unfold shortcutCost; omega) _
+    · exact Nat.add_le_add_left (show 1 ≤ shortcutCost I.n by unfold shortcutCost; omega) _
   have cmp : adaptiveConsumer.roundCost I ≤ pairedConsumer.roundCost I + shortcutCost I.n := by
     let w := Points.interpWidth I.n
     let weight := (I.n + types (Exec.core I).length + 1) * (16*w + 23 + Routines.mulCost w)

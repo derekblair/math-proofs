@@ -30,8 +30,10 @@ theorem emptyCore_count (I : Input) (h : (Exec.core I).length = 0) :
     obtain ⟨_, edge, _⟩ := exists_covBy_le_of_lt lt
     have hit := chosen_cover I edge
     simp [empty] at hit
+  have full : Finset.univ.filter (linearExtension I) = Finset.univ :=
+    Finset.filter_eq_self.mpr (fun e _ => allRanks e)
   unfold count
-  rw [Finset.filter_eq_self.mpr (fun e _ => allRanks e)]
+  rw [full]
   simp [Fintype.card_perm]
 
 theorem emptyCore_census (I : Input) (j : ℕ) (h : (Exec.core I).length = 0) :
@@ -54,7 +56,7 @@ theorem emptyCore_coefficient (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
   have term := Ctrl.terms_eq I
   rw [rounds, Finset.sum_range_one, if_pos hv, emptyCore_count I h] at term
   have eq := Cons.fixedNat_int (pick (Exec.core I) (Loop.tuple I 0))
-  rw [term, ← Term.factProd_round, emptyCore_census I 0 h] at eq
+  rw [term, ← Term.factProd_round I 0, emptyCore_census I 0 h] at eq
   simp only [Arith.factProd, List.map_singleton, List.prod_singleton] at eq
   have nz : (I.n.factorial : ℤ) ≠ 0 := by positivity
   have one := mul_right_cancel₀ nz (eq.symm.trans (one_mul (I.n.factorial : ℤ)).symm)

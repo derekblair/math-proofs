@@ -9,7 +9,7 @@ abbrev Cells (K : Type) := List (K × List Bool)
 
 variable {K L : Type} [DecidableEq K]
 
-def store : Cells K → Store K
+def store : Cells K → K → List Bool
   | [], _ => []
   | (j,v) :: s, i => if i = j then v else store s i
 
@@ -28,12 +28,16 @@ theorem store_write (k : K) (v : List Bool) (s : Cells K) :
     funext i
     by_cases he : j = k
     · subst j
-      by_cases h : i = k <;> simp [write, store, Function.update_apply, h]
+      rw [write, if_pos rfl, store]
+      by_cases h : i = k
+      · subst i
+        rw [if_pos rfl, Function.update_self]
+      · rw [if_neg h, Function.update_of_ne h, store, if_neg h]
     · rw [write, if_neg he, store, ih]
       by_cases h : i = j
       · subst i
-        simp [Function.update_apply, he, store]
-      · simp [Function.update_apply, store, h]
+        rw [if_pos rfl, Function.update_of_ne he, store, if_pos rfl]
+      · rw [if_neg h, Function.update_apply, Function.update_apply, store, if_neg h]
 
 /-- Evaluate the finite tree at a single control label. -/
 def issue : Code K L → Cells K → Option L × Cells K
