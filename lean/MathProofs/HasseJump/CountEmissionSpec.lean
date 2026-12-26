@@ -86,19 +86,22 @@ private theorem run_segment {n : ℕ} (w : Weights)
       rw [layouts] at h
       obtain ⟨t,rfl,rows⟩ := one_sheet h
       rw [build]
-      refine push_block n w q q.2.1 p sync prev true _ _ t dummy dummy _ rows
-        (targetList_nodup _) _ ?_
+      refine push_block n w q q.2.1 p sync prev true ((pairs n).map fun e => E e.1 e.2)
+        (b.map (number n)) t dummy dummy _ rows (targetList_nodup _)
+        (tip (pairs n) (signed n w) b E) ?_
       exact fun x mem => leafLine_eq w E b nd sub ok x mem
   | fork b ls a c ia ic =>
     cases ready with
     | join nd ok sa sc =>
-      rw [layouts] at h
-      obtain ⟨kids,last,rfl,hk,ht⟩ := divide h
-      obtain ⟨left,right,rfl,hl,hr⟩ := divide hk
-      obtain ⟨t,rfl,rows⟩ := one_sheet ht
       let v := signed n w
       let U := fun x y => E x y && route ls x y
       let W := fun x y => E x y && !route ls x y
+      have order : l.map unpack = layouts v a U ++ (layouts v c W ++
+          [(false,[],b.map (number n),layout v (.fork b ls a c) E)]) := by
+        simpa only [layouts,List.append_assoc] using h
+      obtain ⟨left,rest,rfl,hl,tail⟩ := divide order
+      obtain ⟨right,last,rfl,hr,ht⟩ := divide tail
+      obtain ⟨t,rfl,rows⟩ := one_sheet ht
       let pl := build (pairs n) v a U p
       let pr := build (pairs n) v c W pl.1
       let ql := left.foldl record q
@@ -115,10 +118,12 @@ private theorem run_segment {n : ℕ} (w : Weights)
         simp only [record,stack,Bool.cond_false,List.tail_cons,List.getD_cons_succ,
           List.getD_cons_zero]
       rw [step]
-      refine push_block n w qr q.2.1 pr.1 sr oright false [] _ t L R _ rows
-        (targetList_nodup _) _ ?_
+      refine push_block n w qr q.2.1 pr.1 sr oright false [] (b.map (number n)) t L R _ rows
+        (targetList_nodup _) (fun u => Guarded.mark []
+          (forkLine (fun _ _ => True) v b a.root c.root (layout v a U) (layout v c W)
+            pl.2 pr.2 u)) ?_
       intro x mem
-      obtain ⟨S,f,_,state,_⟩ := exact_target (s := .fork b ls a c) ok mem
+      obtain ⟨_,f,_,state,_⟩ := exact_target (s := .fork b ls a c) ok mem
       have code : x.1.g = codeL b f := congrArg State.g state
       simp only [instruction,Bool.cond_false,bagL,bagR]
       exact joinLine_eq (number n) b a.root v c.root (named L) (named R)

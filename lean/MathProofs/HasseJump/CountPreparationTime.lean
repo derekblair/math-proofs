@@ -122,8 +122,7 @@ theorem indexed_spec (P : Poset) (w : Weights) :
   have inverse := Guarded.index_spec P v
   dsimp only at inverse
   rw [total] at inverse
-  dsimp only [indexed]
-  rw [template_eq]
+  simp only [indexed,template_eq]
   exact inverse
 
 end HasseJump.CountProgram.Targets

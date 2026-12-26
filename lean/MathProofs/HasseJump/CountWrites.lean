@@ -27,10 +27,11 @@ def writes (base : ℕ) (t : Rows) (f : Key → RowLine) : Program :=
 
 private theorem label_cons (p : ℕ) (x : Key) (t : Rows) :
     labelRows p (x :: t) = (x,namePair p t.length) :: labelRows p t := by
+  have cancel (a j : ℕ) : a+1-(j+1) = a-j := by omega
   unfold labelRows
   rw [List.length_cons,range_succ_cons]
   simp only [List.map_cons,List.getD_cons_zero,List.map_map,Function.comp_def,
-    List.getD_cons_succ,Nat.succ_sub_succ_eq_sub,Nat.sub_zero]
+    List.getD_cons_succ,cancel,Nat.sub_zero]
 
 private theorem store_eq (p : Program) (l : RowLine) :
     p ++ twoWrites p.length l = storePair p l := by
@@ -104,7 +105,7 @@ theorem pts_writes {m : A → ℕ} {t : A → Rows} (f : A → Key → RowLine)
     PTS M fun x => writes (m x) (t x) (f x) := by
   have body : PTS M fun q : A × Named => f q.1 q.2.1 :=
     (PTS.fst.pair PTS.snd.fst').comp line
-  exact PTS.flatMap₂ (F := fun x a => twoWrites (a.2.1-2) (f x a.1))
+  exact PTS.flatMap₂ (F := fun x (a : Named) => twoWrites (a.2.1-2) (f x a.1))
     (Frontier.pts_reverse (pts_labelRows p v))
     (pts_twoWrites (PTS.snd.snd'.fst'.sub (PTS.const 2)) body)
 

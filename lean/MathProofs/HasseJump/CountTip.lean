@@ -84,8 +84,8 @@ private theorem inspect_eq (nd : b.Nodup) (sub : endsOf E ⊆ b.toFinset)
     | false => rfl
     | true =>
       obtain ⟨l,r⟩ := arcsOf_true a
-      exact congrArg (fun p => true && p) (decide_eq_decide.mpr
-        (codeL_mono b f nd (List.mem_toFinset.mp (sub l)) (List.mem_toFinset.mp (sub r))).2)
+      rw [Bool.true_and,Bool.true_and,decide_eq_decide]
+      exact (codeL_mono b f nd (List.mem_toFinset.mp (sub l)) (List.mem_toFinset.mp (sub r))).2
   simp only [inspect,test]
   refine Prod.ext ?_ (Bool.eq_iff_iff.mpr ?_)
   · exact permissions_bits (E e.1 e.2) (decide (f e.1 = f e.2))
@@ -99,7 +99,9 @@ private theorem selected_count (S : Arcs (Fin n)) :
   apply congrArg Finset.card
   ext e
   rcases e with ⟨x,y⟩
-  simp [pairs,mem_arcsOf]
+  rw [List.mem_toFinset,List.mem_filter,mem_arcsOf]
+  have all : (x,y) ∈ pairs n := List.mem_product.mpr ⟨by simp,by simp⟩
+  exact ⟨fun h => h.2,fun h => ⟨all,h⟩⟩
 
 private theorem line_eq (nd : b.Nodup) (sub : endsOf E ⊆ b.toFinset)
     (x : Key) (f : Fin n → ℕ) (code : x.1.g = codeL b f) :
@@ -120,7 +122,8 @@ private theorem line_eq (nd : b.Nodup) (sub : endsOf E ⊆ b.toFinset)
       funext e
       simp only [test,code,inspect_eq w E b nd sub f]
       exact omit_bit (E e.1 e.2) (decide (f e.1 = f e.2))
-    rw [show l = (pairs n).map test from rfl,List.filter_map,List.length_map]
+    unfold l
+    rw [List.filter_map,List.length_map]
     change ((pairs n).filter fun e => !(test e).1.1).length = _
     rw [eq,selected_count]
   have ok : l.all Prod.snd = true ↔
@@ -131,7 +134,7 @@ private theorem line_eq (nd : b.Nodup) (sub : endsOf E ⊆ b.toFinset)
       decide_eq_true_eq]
     constructor
     · rintro h ⟨u,v⟩ m
-      exact h (u,v) (by simp [pairs]) (mem_arcsOf.mp m)
+      exact h (u,v) (List.mem_product.mpr ⟨by simp,by simp⟩) (mem_arcsOf.mp m)
     · exact fun h e _ t => h e (mem_arcsOf.mpr t)
   have raw : (probes n ((pairs n).map fun e => E e.1 e.2)).map
       (inspect w (b.map (number n)) x.1.g) = l := by

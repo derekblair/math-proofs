@@ -36,7 +36,7 @@ private theorem pts_consume {b c : A → List ℕ} {xs : A → List Named}
       advance (b q.1) (c q.1) (s q.1) q.2.1 :=
     pts_advance (pts_up hb) (pts_up hc) (pts_up hs) PTS.snd.fst'
   have call := (PTS.fst.pair (PTS.snd.snd'.pair step.snd')).comp cont
-  exact PTS.flatMap₂ (F := fun x t =>
+  exact PTS.flatMap₂ (F := fun x (t : Named) =>
     let u := advance (b x) (c x) (s x) t.1
     bif u.1 then k x t.2 u.2 else []) rows (PTS.cond' step.fst' call (PTS.const []))
 
