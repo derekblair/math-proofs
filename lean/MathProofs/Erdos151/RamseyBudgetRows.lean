@@ -69,10 +69,11 @@ theorem row_choice (h : Thin G S (k+1)) (m : v ∈ S) (r : Layout G (dual G S v)
   have eq := h.row_size m i
   cases grow with
   | false =>
-    obtain ⟨z,u,c,sz⟩ := r.all_complete (filter_subset _ _) ind
+    obtain ⟨z,u,c,sz⟩ := r.all_complete (J := neighborsIn G (dual G S v) w)
+      (filter_subset _ _) ind
     refine ⟨z,u,⟨_,Subset.rfl,c⟩,?_⟩
     change z.2 + 1 ≤ _
-    omega
+    exact ((congrArg (fun n : ℕ => n + 1) sz.symm).trans eq).le
   | true =>
     obtain ⟨J,s,mx⟩ := exists_maximal_ge_of_wellFoundedGT
       (fun I : Finset V => I ⊆ dual G S v ∧ Independent G I)

@@ -31,8 +31,7 @@ theorem via_window (order : n = q+d+1) (many : 6 ≤ d)
 
 theorem from_cuts (a b : ℕ) (cuts : List (ℕ × ℕ))
     (score : (n-a)*(2*e) < n*b)
-    (table : ∀ d ≤ 7, ∀ c ≤ e, n-(d+1) < cutoff 6 →
-      FloorCascade.six (n-(d+1)) ≤ c → 2*c+2*(d*d) < a*d+b → (d,c) ∈ cuts)
+    (table : checkCuts 6 n e a b FloorCascade.six cuts = true)
     (cases : ∀ z ∈ cuts, Forbidden V n e z.1 z.2) : Floor V 7 n (e+1) := by
   intro G S h size
   by_contra! small
@@ -46,10 +45,12 @@ theorem from_cuts (a b : ℕ) (cuts : List (ℕ × ℕ))
     have := dual_size (G := G) m
     obtain ⟨c,eq⟩ := mass_even G (dual G S v)
     have order : n-((neighborsIn G S v).card+1) = (dual G S v).card := by omega
-    have cut := table _ (h.deg m) c (by omega)
+    have cut := checkCuts_mem table (h.deg m) (c := c) (by omega)
     rw [order] at cut
+    have ub := (h.away m).outside (empty_subset _)
+    simp only [card_empty,zero_mul,add_zero,sum_empty] at ub
     have low := FloorCascade.atSix tight_six_floors (h.away m)
-    have chosen := cut (edge_bounds 6 (by decide) (h.away m)).1 (by omega) (by omega)
+    have chosen := cut (edge_bounds 6 (by decide) (h.away m)).1 (by omega) (by omega) (by omega)
     exact cases _ chosen h size upper v m rfl eq
   rw [size] at line
   exact (not_lt_of_ge (line.trans (Nat.mul_le_mul_left _ upper))) score

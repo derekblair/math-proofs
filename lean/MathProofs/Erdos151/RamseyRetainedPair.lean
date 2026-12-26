@@ -145,10 +145,11 @@ theorem StarCutoffs.second_anchor (cuts : StarCutoffs V offset)
     have := degree_cap (k := 10) hk bad v
     omega
   apply bad
-  apply free_anchor u s l
+  apply free_anchor (S := S) u s l
   by_cases low : (neighborsIn G S v).card ≤ 5
-  · exact descend_pair (k := 9) (m := 34+offset) core hk bd m e.symm live (by omega)
-      (by omega) (by omega) (by omega) fun _ _ sz a =>
+  · have fits : 34+offset + (neighborsIn G S v).card ≤ S.card := by omega
+    exact descend_pair (R := S) (k := 9) (m := 34+offset) core hk bd m e.symm live
+      (by omega) (by omega) (fits.trans (Nat.le_succ _)) (.inr fits) fun _ _ sz a =>
         cuts.single_nine core hk bd sz.ge a
   have eq : neighborsIn F S v = Q := by
     ext r

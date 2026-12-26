@@ -136,8 +136,9 @@ theorem install_wings (core : Core G F)
     exact (ex w r).2.1 (mem_neighbors.mp (adj i (ex w r).1)).2
   intro v i
   simp only [mem_insert,mem_singleton] at i
-  rcases i with rfl|rfl|rfl
-  · have keep : neighborsIn G (A ∪ (S ∪ W)) b ⊆ neighborsIn G (A ∪ R) b := by
+  rcases i with center|rfl|rfl
+  · subst v
+    have keep : neighborsIn G (A ∪ (S ∪ W)) b ⊆ neighborsIn G (A ∪ R) b := by
       intro w j
       obtain ⟨r,e⟩ := mem_neighbors.mp j
       rw [← union_assoc] at r

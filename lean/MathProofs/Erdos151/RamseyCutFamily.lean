@@ -11,6 +11,22 @@ namespace Erdos151.ActiveCuts.RowMasks.CutSearch
 
 abbrev Family := List (List ℕ)
 
+/-- Check all possible degrees and residual edge counts below a supporting
+line. The two ranges include the endpoints k+1 and e. -/
+def checkCuts (k n e a b : ℕ) (lower : ℕ → ℕ) (cuts : List (ℕ × ℕ)) : Bool :=
+  (List.range (k+2)).all fun d =>
+    (List.range (e+1)).all fun c =>
+      let q := n-(d+1)
+      decide (q < cutoff k → lower q ≤ c → 2*c ≤ q*k →
+        2*c + 2*(d*d) < a*d+b → (d,c) ∈ cuts)
+
+theorem checkCuts_mem {k n e a b : ℕ} {lower : ℕ → ℕ} {cuts : List (ℕ × ℕ)}
+    (ok : checkCuts k n e a b lower cuts = true) {d c : ℕ} (degree : d ≤ k+1) (edges : c ≤ e) :
+    n-(d+1) < cutoff k → lower (n-(d+1)) ≤ c → 2*c ≤ (n-(d+1))*k →
+      2*c + 2*(d*d) < a*d+b → (d,c) ∈ cuts := by
+  simp only [checkCuts,List.all_eq_true,List.mem_range,decide_eq_true_eq] at ok
+  exact ok d (by omega) c (by omega)
+
 def Known (V : Type*) (k n e : ℕ) (gs : Family) : Prop :=
   ∀ {G : SimpleGraph V} {S : Finset V}, Thin G S k → S.card = n → mass G S = 2*e →
     ∃ g ∈ gs, ∃ f, Layout G S g f
@@ -49,9 +65,7 @@ variable [Fintype V]
 
 theorem assemble (a b : ℕ) (cuts : List (ℕ × ℕ)) (small : k ≤ 9)
     (score : (n-a)*(2*e) < n*b)
-    (table : ∀ d ≤ k+1, ∀ c ≤ e, n-(d+1) < cutoff k →
-      edgeFloor k (n-(d+1)) ≤ c → 2*c ≤ (n-(d+1))*k →
-      2*c + 2*(d*d) < a*d+b → (d,c) ∈ cuts)
+    (table : checkCuts k n e a b (edgeFloor k) cuts = true)
     (cases : ∀ z ∈ cuts, Branch V (k+1) n e z.1 z.2 gs) :
     Known V (k+1) n e gs := by
   intro G S h size massS
@@ -68,7 +82,7 @@ theorem assemble (a b : ℕ) (cuts : List (ℕ × ℕ)) (small : k ≤ 9)
     have := h.mass_split i
     have := dual_size (G := G) i
     have order : n-((neighborsIn G S v).card+1) = (dual G S v).card := by omega
-    have cut := table _ (h.deg i) c (by omega)
+    have cut := checkCuts_mem table (h.deg i) (c := c) (by omega)
     rw [order] at cut
     have entry := cut lim (by omega) (by omega) (by omega)
     exact out (cases _ entry h size massS v i rfl eq)
