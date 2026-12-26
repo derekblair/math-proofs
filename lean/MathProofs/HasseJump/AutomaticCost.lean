@@ -26,15 +26,18 @@ private theorem guess_budget (p : Poset) :
 
 /-- Charge the input maps, search, packaging the accepted input, and the
 final traversal. The proof field of the accepted input has no code. -/
-theorem recovery_poly {α : Type} [Code α] {M : CostModel}
+theorem accepted_poly {α β : Type} [Code α] [Code β] {M : CostModel}
+    {out : Input → β}
+    (run : ∃ time, M.Runs out time ∧
+      PolyIn time (fun x => Q (universeIndex x.val.2.1) + csize x))
     {P : α → Poset} {W : α → Matrix} {D : α → ℕ}
     (p : PTS M P) (w : PTS M W) (size : PolyIn csize D) :
-    ∃ time, M.Runs (fun x => automatic (P x) (W x)) time ∧
+    ∃ time, M.Runs (fun x => out (selectInput (P x) (W x))) time ∧
       PolyIn time (fun x => Q (universeIndex (treewidth (HasseAdj (P x).code.rel))) + D x) := by
   obtain ⟨tp,rp,hp⟩ := p.1
   obtain ⟨tw,rwgt,hw⟩ := w.1
   obtain ⟨tg,rg,hg⟩ := guess_time M
-  obtain ⟨ts,rs,hs⟩ := solve_time M
+  obtain ⟨ts,rs,hs⟩ := run
   let pack := fun x => selectInput (P x) (W x)
   have build := M.recode (M.pair rp (M.pair (M.comp rp rg) rwgt)) (g := pack) fun _ => rfl
   let s := fun x => Q (universeIndex (treewidth (HasseAdj (P x).code.rel))) + D x
@@ -59,6 +62,13 @@ theorem recovery_poly {α : Type} [Code α] {M : CostModel}
   have init := PolyIn.comp (f := fun x : α => x) hp data
   have raw := PolyIn.comp (f := fun x : α => x) hw data
   exact ⟨_,M.comp build rs,(init.add ((init.add search).add raw)).add traversal⟩
+
+theorem recovery_poly {α : Type} [Code α] {M : CostModel}
+    {P : α → Poset} {W : α → Matrix} {D : α → ℕ}
+    (p : PTS M P) (w : PTS M W) (size : PolyIn csize D) :
+    ∃ time, M.Runs (fun x => automatic (P x) (W x)) time ∧
+      PolyIn time (fun x => Q (universeIndex (treewidth (HasseAdj (P x).code.rel))) + D x) :=
+  accepted_poly (solve_time M) p w size
 
 theorem product_time {α β : Type} [Code α] [Code β] {M : CostModel}
     {F : α → β} {U D : α → ℕ}

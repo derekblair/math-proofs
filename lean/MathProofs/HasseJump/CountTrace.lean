@@ -31,8 +31,7 @@ theorem postorder_length (w : Matrix) (s : Schedule ℕ) (g : Graph) {b f : ℕ}
   induction s generalizing g f with
   | tip a =>
     rw [Schedule.Fits] at fit
-    rw [fit.2]
-    rfl
+    simp only [postorder,fit.2,Nat.mul_zero,Nat.zero_add,List.length_cons,List.length_nil]
   | fork a l s t ih jh =>
     rw [Schedule.Fits] at fit
     obtain ⟨_,i,j,rfl,hi,hj⟩ := fit
@@ -58,8 +57,8 @@ private theorem observations_add (x : Stacks) (m n : ℕ) :
   induction n with
   | zero => simp [observations]
   | succ n ih =>
-    rw [← Nat.add_assoc,next_observation,ih,next_observation xs F (F^[m] x) n,
-      List.append_assoc]
+    rw [show m + n.succ = m+n+1 from rfl,next_observation,ih,
+      next_observation xs F (F^[m] x) n,List.append_assoc]
     have eq : F^[m+n] x = F^[n] (F^[m] x) := by
       rw [Nat.add_comm,Function.iterate_add_apply]
     rw [eq]

@@ -2,13 +2,13 @@
 
 Use the automatic replay's probe, split and numerical bag operations. Check
 every completed table against literal weak orders on its entire region.
-The stack calculation uses integers, then pads binary scores for deduplication.
+The input uses sign and magnitude. Clip negative weights to zero before
+the integer stack calculation, then pad binary scores for deduplication.
 This checks numerical keys, not the order of Lean's universe of states.
 """
 
 from collections import Counter
-from functools import cache
-from itertools import accumulate, combinations, product
+from itertools import accumulate, combinations, product, zip_longest
 
 from jump_automatic_replay import dp, probe, split
 from jump_rank_tables_replay import code, direct, targets
@@ -23,14 +23,26 @@ def value(bits):
     return sum(bit << i for i, bit in enumerate(bits))
 
 
+def leq(x, y):
+    # Scan least-significant bit first. Unequal higher bits override the result.
+    ans = True
+    for a, b in zip_longest(x, y, fillvalue=0):
+        ans = b and ans if a else b or ans
+    return bool(ans)
+
+
+def equal(x, y):
+    return leq(x, y) and leq(y, x)
+
+
 def unique(rows):
     """Keep the last occurrence of a state and numeric score, in input order."""
-    seen, kept = set(), []
+    seen, kept = {}, []
     for s, bits in reversed(rows):
-        key = s, value(bits)
-        if key not in seen:
+        words = seen.setdefault(s, [])
+        if not any(equal(bits, w) for w in words):
             kept.append((s, bits))
-            seen.add(key)
+            words.append(bits)
     return kept[::-1]
 
 
@@ -90,20 +102,11 @@ def reference(n, graph, k, weights, stats):
 
 
 def trace(n, graph, k, weights, stats):
-    # Recompute each prefix separately, sharing only the numerical operations.
-    @cache
-    def leaf(bag, mask):
-        table = dp["align"]((), bag, {((), (), ()): (0, frozenset())})
-        for u, v in sorted(mask, reverse=True):
-            table = dp["edge_step"](table, bag, u, v, weights[u, v])
-        return table
-
-    def prefix(t):
-        pending = [(True, n, frozenset(range(n)), frozenset(), frozenset(weights))]
-        saved = []
-        for _ in range(t):
-            if not pending:
-                continue
+    pending = [(True, n, frozenset(range(n)), frozenset(), frozenset(weights))]
+    saved, journal = [], []
+    for _ in range(3*n+1):
+        before = len(pending)
+        if pending:
             visit, fuel, region, boundary, mask = pending.pop()
             bag = tuple(sorted(region))
             if not visit:
@@ -112,7 +115,10 @@ def trace(n, graph, k, weights, stats):
                 table = dp["join"](dp["align"](lb, bag, left), dp["align"](rb, bag, right))
                 saved.append((bag, table))
             elif fuel == 0 or len(bag) <= 5*k+1:
-                saved.append((bag, leaf(bag, mask)))
+                table = dp["align"]((), bag, {((), (), ()): (0, frozenset())})
+                for u, v in sorted(mask, reverse=True):
+                    table = dp["edge_step"](table, bag, u, v, weights[u, v])
+                saved.append((bag, table))
             else:
                 marks = boundary | set(sorted(region-boundary)[:4*k+1-len(boundary)])
                 sep, a, b = split(graph, set(region), marks, k)
@@ -122,35 +128,64 @@ def trace(n, graph, k, weights, stats):
                 pending.extend([(False, 0, root, (), frozenset()),
                                 (True, fuel-1, right, root & right, mask-sent),
                                 (True, fuel-1, left, root & left, sent)])
-        return pending, saved
-
-    out = []
-    before, _ = prefix(0)
-    for t in range(1, 3*n+2):
-        after, saved = prefix(t)
-        if len(after) < len(before):
-            visit, _, _, _, mask = before[-1]
-            bag, table = saved[-1]
-            rows = []
-            for (levels, ins, outs), (x, _) in table.items():
-                s = (code(levels), frozenset(v for v, b in zip(bag, ins) if b),
-                     frozenset(v for v, b in zip(bag, outs) if b))
-                rows.append((s, word(x, len(rows) % 4)))
-            kept = unique(rows)
-            decoded = {s: value(bits) for s, bits in kept}
-            assert len(decoded) == len(kept) == len(table)
-            out.append((visit, mask, bag, decoded))
-            stats["target rows"] += len(kept)
+        if len(pending) < before:
+            journal.append((visit, mask, saved[-1]))
             stats["tips" if visit else "joins"] += 1
-        elif after:
-            assert len(after) == len(before)+2
+        elif pending:
+            assert len(pending) == before+2
             stats["expansions"] += 1
         else:
             assert not before
             stats["idle"] += 1
-        before = after
-    assert not before and len(saved) == 1
-    leaf.cache_clear()
+    assert not pending and len(saved) == 1
+    out = []
+    for visit, mask, (bag, table) in journal:
+        rows = []
+        for (levels, ins, outs), (x, _) in table.items():
+            s = (code(levels), frozenset(v for v, b in zip(bag, ins) if b),
+                 frozenset(v for v, b in zip(bag, outs) if b))
+            rows.append((s, word(x, len(rows) % 4)))
+        kept = unique(rows)
+        decoded = {s: value(bits) for s, bits in kept}
+        assert len(decoded) == len(kept) == len(table)
+        out.append((visit, mask, bag, decoded))
+        stats["target rows"] += len(kept)
+    return out, kept
+
+
+def check_root(n, edges, root, expected, stats):
+    best = ()
+    for _, bits in root:
+        if leq(best, bits):
+            best = bits
+    optimum = max(expected.values())
+    assert value(best) == optimum
+    for s, bits in root:
+        assert equal(bits, best) == (expected[s] == optimum)
+        stats["root flags"] += 1
+        stats["eligible"] += int(equal(bits, best))
+    # Force each position true after an all-zero prefix in row-major order.
+    cover = [[(i, j) in edges for j in range(n)] for i in range(n)]
+    mask = [(True, bit) for row in cover for bit in row]
+    assert all(off for off, _ in mask) and len(mask) == n*n
+    for i, e in enumerate(product(range(n), repeat=2)):
+        prefix = (0,)*i + (1,)
+        assert all(m[b] for m, b in zip(mask, prefix)) == (e in edges)
+        stats["root prefixes"] += 1
+        stats["true noncovers"] += int(e not in edges)
+
+
+def clipped(n, edges, raw):
+    # A true sign denotes a negative magnitude. Include zero entries off the covers.
+    signed = dict(zip(edges, raw))
+    out = {}
+    for i, e in enumerate(product(range(n), repeat=2)):
+        x = signed.get(e, 0)
+        neg, magnitude = x < 0, word(abs(x), i % 4)
+        assert (-1 if neg else 1) * value(magnitude) == x
+        bits = () if neg else magnitude
+        if e in signed:
+            out[e] = value(bits)
     return out
 
 
@@ -179,7 +214,10 @@ def main():
         for raw in ((1,)*len(edges), (0,)*len(edges), (-1,)*len(edges), mixed):
             weights = {e: max(0, x) for e, x in zip(edges, raw)}
             expected = reference(n, graph, t+1, weights, stats)
-            actual = trace(n, graph, t+1, weights, stats)
+            binary = clipped(n, edges, raw)
+            assert binary == weights
+            actual, root = trace(n, graph, t+1, binary, stats)
+            check_root(n, edges, root, expected[-1][3], stats)
             assert actual == expected, (n, edges, raw)
             assert len(actual) == 2*probe(n, graph, t)[2]+1
             stats["traces"] += 1
