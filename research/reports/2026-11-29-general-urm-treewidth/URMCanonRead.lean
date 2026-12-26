@@ -17,10 +17,11 @@ def readPrice (b n m : ℕ) :=
 
 theorem expand_gates (p : Pins b n m) : (expandPins p).gates = readPrice b n m := by
   simp only [expandPins,incident_gates,ordered_gates,Finset.sum_const,Finset.card_univ,
-    nsmul_eq_mul,Vertex,Token,Fintype.card_sum,Fintype.card_fin,readPrice]
+    nsmul_eq_mul,Nat.cast_id,Vertex,Token,Fintype.card_sum,Fintype.card_fin,readPrice]
 
 theorem expand_value (x : Row b n m) :
     (expandPins (pins x)).value = Summary.Bits.decode x := by
+  obtain ⟨a,d,p,s,r⟩ := x
   simp only [expandPins,incident_value,ordered_value] <;> rfl
 
 def readRow (b n m : ℕ) (z : Bus (rowWidth b n m)) :=

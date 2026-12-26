@@ -60,7 +60,8 @@ theorem incident_value (x : Row b n m) (i : Fin m) (v : Vertex b n) :
     cases a <;> cases d <;> decide
   have eq (u : Vertex b n) :
       List.ofFn ((vertexField b n m).bits u) = List.ofFn ((vertexField b n m).bits v) ↔ u = v :=
-    ⟨fun h => (vertexField b n m).inj (List.ofFn_injective h),fun h => h ▸ rfl⟩
+    ⟨fun h => (vertexField b n m).inj (List.ofFn_injective h),
+      fun h => congrArg (fun z => List.ofFn ((vertexField b n m).bits z)) h⟩
   obtain ⟨a,d,p,s,r⟩ := x
   apply Bool.eq_iff_iff.mpr
   simp only [incident,pins,front_concat,back_concat,test,different_spec,
@@ -83,13 +84,17 @@ theorem ordered_value (x : Row b n m) (i j : Token b m) :
   have cmp : (wins k (rankBus (pins x) j) (rankBus (pins x) i)).value =
       decide (x.2.2.2.2 i ≤ x.2.2.2.2 j) := by
     apply Bool.eq_iff_iff.mpr
-    rw [wins_spec,decide_eq_true_eq,decide_eq_true_eq,eq_comm,max_eq_left_iff]
+    have top (a b : ℤ) : a = max a b ↔ b ≤ a :=
+      ⟨fun h => (le_max_right a b).trans h.ge,fun h => (max_eq_left h).symm⟩
+    rw [wins_spec,decide_eq_true_eq,decide_eq_true_eq,top]
     unfold score
     have hi : number (k+1) (rankBus (pins x) i) = (x.2.2.2.2 i).val := rank_value x i
     have hj : number (k+1) (rankBus (pins x) j) = (x.2.2.2.2 j).val := rank_value x j
     rw [hi,hj]
     omega
-  exact congrArg (fun q => live x.1 i && (live x.1 j && q)) cmp
+  have eq := congrArg (fun q => live x.1 i && (live x.1 j && q)) cmp
+  obtain ⟨a,d,p,s,r⟩ := x
+  exact eq
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.KeyBits.Canon
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.KeyBits.Canon.parse_row

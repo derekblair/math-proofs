@@ -12,8 +12,9 @@ bound. Their product still fits in the attempt bound. -/
 theorem shape_counts (hn : n ≤ 3*b) (hm : m ≤ 3*b) :
     Fintype.card (Row b n m) ≤ 2^attemptBits b ∧
     Fintype.card (Row b n m) * Fintype.card (Renaming n m) ≤ 2^attemptBits b := by
-  have rowsLe : Fintype.card (Row b n m) ≤ states b :=
-    (layer_bound hn hm).trans (Nat.pow_le_pow_right (by omega) (by omega))
+  have rowsLe : Fintype.card (Row b n m) ≤ states b := by
+    unfold states
+    exact (layer_bound hn hm).trans (Nat.pow_le_pow_right (by omega) (by omega))
   have namesLe : Fintype.card (Renaming n m) ≤ states b := by
     rw [Renaming,Fintype.card_prod]
     apply (Nat.mul_le_mul (perm_bound hn) (perm_bound hm)).trans
@@ -36,7 +37,7 @@ theorem prices_le (hn : n ≤ 3*b) (hm : m ≤ 3*b) :
       fieldWidth b u v = Nat.log 2 (7*b+1) + 1 := by
     rw [fieldWidth,max_eq_left (show b+u+v+1 ≤ 7*b+1 by omega)]
   simp only [readPrice,trialPrice,rowWidth,spanBits_eq,cap n m hn hm,cap (3*b) (3*b) le_rfl le_rfl]
-  refine ⟨?_,?_,?_⟩ <;> gcongr
+  refine ⟨?_,?_,?_⟩ <;> gcongr <;> omega
 
 theorem price_bound (hn : n ≤ 3*b) (hm : m ≤ 3*b) :
     price b n m ≤ factor b * 2^attemptBits b := by

@@ -1,7 +1,7 @@
 import URMCanonInsert
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.KeyBits.Canon
-open Assembly Routing URMChoice
+open Assembly URMChoice
 variable {b n m : ℕ} {V : Type}
 
 /-- Input records carry the two dimensions as metadata. Their

@@ -17,11 +17,11 @@ abbrev Renaming (n m : ℕ) := Equiv.Perm (Fin n) × Equiv.Perm (Fin m)
 /-- The candidate is pulled back to the input naming by fixed wires.
 All bag positions, including inactive ones, stay in place. -/
 def trial (x y : Numbered b n m) (r : Renaming n m) : Output Bool :=
-  let a := checkField inferInstance x.active y.active
-  let d := checkField inferInstance x.covered y.covered
+  let a := checkField (inferInstance : LinearOrder (Fin b)) x.active y.active
+  let d := checkField (inferInstance : LinearOrder (Fin b)) x.covered y.covered
   let e := checkField (RowOrder.pair (inferInstance : LinearOrder (Fin m)) (sumOrder b n))
     (fun p => x.incidence (r.2 p.1) (p.2.map id r.1)) (fun p => y.incidence p.1 p.2)
-  let s := checkField inferInstance (fun i => x.selected (r.2 i)) y.selected
+  let s := checkField (inferInstance : LinearOrder (Fin m)) (fun i => x.selected (r.2 i)) y.selected
   let o := checkField (RowOrder.pair (sumOrder b m) (sumOrder b m))
     (fun p => x.le (p.1.map id r.2) (p.2.map id r.2)) (fun p => y.le p.1 p.2)
   ⟨a.value && (d.value && (e.value && (s.value && o.value))),

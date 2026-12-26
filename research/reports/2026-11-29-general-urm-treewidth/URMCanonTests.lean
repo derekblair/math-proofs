@@ -47,9 +47,8 @@ theorem existsBit_gates (ord : LinearOrder α) (p : α → Output Bool) (c : ℕ
     (h : ∀ i, (p i).gates = c) :
     (existsBit ord p).gates = Fintype.card α * (c+1) := by
   letI := ord
-  unfold existsBit
-  rw [chain_gates p _ c h]
-  simp
+  have cost (xs : List α) := chain_gates p xs c h
+  simp [existsBit,cost]
 
 def checkField (ord : LinearOrder α) (x y : α → Bool) : Output Bool :=
   let z := existsBit ord fun i => ⟨Bool.xor (x i) (y i),1⟩
@@ -63,8 +62,8 @@ theorem checkField_iff (ord : LinearOrder α) (x y : α → Bool) :
 
 theorem checkField_gates (ord : LinearOrder α) (x y : α → Bool) :
     (checkField ord x y).gates = Fintype.card α * 2 + 1 := by
-  simp only [checkField]
-  rw [existsBit_gates ord _ 1 (fun _ => rfl)]
+  let p := fun i => (⟨Bool.xor (x i) (y i),1⟩ : Output Bool)
+  exact congrArg (fun z => z+1) (existsBit_gates ord p 1 (fun _ => rfl))
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.KeyBits.Canon
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.KeyBits.Canon.chain_iff

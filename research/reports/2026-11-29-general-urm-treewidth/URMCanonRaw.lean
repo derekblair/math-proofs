@@ -54,7 +54,7 @@ theorem forget_labels (x : Fin b) (u : State b) :
 theorem edge_labels (X : R) (x y : Fin b) (req allow : Bool) (w : ℤ) (u : State b) :
     mapKeys labelOf (rawEdge X x y req allow w u) = edge X x y req allow w u := by
   cases req <;> cases allow <;>
-    simp [rawEdge,edge,mapKeys,Function.comp_def,rawFinish,finish,labelOf]
+    simp [rawEdge,edge,mapKeys,Function.comp_def,rawFinish,finish,labelOf] <;> rfl
 
 theorem join_labels (u v : State b) :
     mapKeys labelOf (rawJoin (R := R) u v) = Program.join u v := by
