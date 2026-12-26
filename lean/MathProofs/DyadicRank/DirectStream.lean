@@ -44,8 +44,16 @@ theorem oracle_refines {o : Order (Fin n)} {N : Input n} {v : Image n} (e : Read
   obtain ⟨he,hz⟩ := liveOpen_eq e B q w α a (hs.trans_eq ha.symm)
   exact ⟨congrArg (queryResult α M p query q hp) he,hz.trans ha⟩
 
-def solve (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
-    (M p : ℕ) (query : StoreQuery o) :=
+/-- Both prime loops start from the same exclusion product, tape
+reader and initialized workspace. The cost is for preparation only. -/
+structure Prepared where
+  divisor : ℕ
+  feed : Radix.WorkingOracle Mem
+  seed : Mem
+  cost : ℕ
+
+def prepareRun (A α : ℕ) (o : Order (Fin n)) (N : Input n)
+    (M p : ℕ) (query : StoreQuery o) : Prepared :=
   let v := restore n (Arena.compile o N)
   let w := word n (Arena.entries N)
   let f := Deferred.save w o v
@@ -53,10 +61,15 @@ def solve (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Inpu
   let addr := ramWidth n (depth o) α
   let a := reserveTape addr (tapeWidth n (depth o)) (depth o) o.vertices f.1
   let init := seedWorkspace (MomentGrid.bits (side n) (WordSieve.bits n M p)) a.2.1
-  let z := Radix.PrimeTape.generateTape σ (max 1 g.1) (Nat.lt_of_succ_le (le_max_left _ _))
+  ⟨g.1,oracle o w addr M p query v a.1.1 a.1.2.1,init.1,f.2+g.2+a.1.2.2+a.2.2+init.2⟩
+
+def solve (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
+    (M p : ℕ) (query : StoreQuery o) :=
+  let a := prepareRun A α o N M p query
+  let z := Radix.PrimeTape.generateTape σ (max 1 a.divisor) (Nat.lt_of_succ_le (le_max_left _ _))
     (WordSieve.bits n M p) (WordSieve.wide n M p) (WordSieve.bound n M p)
-    (oracle o w addr M p query v a.1.1 a.1.2.1) init.1
-  (z.1.1,f.2+g.2+a.1.2.2+a.2.2+init.2+z.1.2)
+    a.feed a.seed
+  (z.1.1,a.cost+z.1.2)
 
 def budget (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
     (r M p c : ℕ) :=
@@ -119,7 +132,7 @@ theorem solve_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) 
     b (WordSieve.wide n M p) (WordSieve.bound n M p) hwork
     (w := (seedWorkspace B s.2.1).1) hi).1
   have hprep := Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add cs cg) cp) ec.le) cf
-  simp only [solve,es,eg,ea]
+  simp only [solve,prepareRun,es,eg,ea]
   exact ⟨(congrArg Prod.fst he).trans ez,
     Nat.add_le_add hprep ((congrArg Prod.snd he).trans_le (Nat.add_le_add_right cz _))⟩
 
