@@ -1,0 +1,1958 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{4em}
+\title{Uniquely restricted matching in single-log-exponential treewidth time}
+\date{}
+\begin{document}
+\maketitle
+
+\textbf{Draft theorem (written proof, partial formalization).}
+On an arbitrary simple undirected graph of treewidth $t$,
+a maximum uniquely restricted matching can be found deterministically
+in $2^{O(t\log(t+2))}n^{O(1)}$ time. The same bound, polynomial in
+weight bit length, holds for binary signed integer edge weights.
+The input need not be bipartite. This is a draft written solution to the general-graph exponent question in Philip--V\aa{}gset, SoCG 2026. The complete complexity theorem does not yet have a Lean proof.
+
+\textbf{Status of the numbered solver.} For a supplied valid nice
+decomposition and graph-edge requirements, the Lean source now
+contains draft proofs of the optimum, its size histogram and
+exclusion-first indexing. Further drafts construct incidence maps
+throughout a chosen derivation and evaluate the signed scores and
+histogram residues on bounded binary words. The
+formalization is partial and the drafts are \textbf{unverified}.
+Compilation, axiom checks and kernel replay are pending. The passage
+from local work counts to bit time is a written argument only.
+
+A matching is \emph{uniquely restricted} if it is the unique perfect matching
+of its induced endpoint graph. The weighted version maximizes the sum
+of actual selected matching-edge weights; the proof does not use these
+objective weights in the greedy forests below.
+
+\section{Greedy forest certificate for a uniquely restricted matching}
+
+For a graph $H$ with a specified perfect matching $M$, assign
+each endpoint of a matching edge the same rational rank $\lambda$.
+For an edge $xy$ of $H$, define the score, with descending
+lexicographic priority,
+
+$$
+s(xy)=(\min(\lambda(x),\lambda(y)),\,\mathbf{1}[xy\notin M]).
+$$
+At a given rank, unselected edges precede the selected matching edges.
+Call a forest \emph{greedy} if it is produced by descending Kruskal,
+with any total tie order within each score class. In particular it
+spans each component, regardless of the numerical realization of
+the scores.
+
+\textbf{Lemma 1.} The matching $M$ is unique if and only if some assignment
+of ranks makes a greedy forest contain every member of $M$.
+For any fixed ranks it is immaterial which internal tie order is used
+for the existential test ``contains every selected edge''.
+
+First suppose all matching pairs have distinct ranks. Just before
+processing $e=xy\in M$ of rank $r$, the set of earlier edges (accepted
+or not) is exactly all edges except $e$ in the graph induced by endpoints
+of pairs of rank at least $r$. Kruskal has the same connectivity as
+all earlier edges. Thus $e$ is accepted if and only if it is a bridge
+in this induced graph. By Kotzig's theorem, whenever a nonempty graph
+has a unique perfect matching, one of its matching edges is a bridge. Delete
+the endpoints of such an edge; uniqueness is preserved, because an
+alternative perfect matching of the remainder would extend by the
+deleted edge. Repeating gives the required low-to-high bridge-removal
+order. Conversely, when a bridge belongs to a perfect matching, it is
+forced in every perfect matching: after deleting the bridge, both of
+its newly separated sides in that connected component have odd order.
+Induction along the rank order proves uniqueness.
+
+The converse holds even if matching-pair ranks tie. Suppose all matching
+edges survive under a total tie order, and within each tied pair-rank
+group give those pairs distinct rational ranks in the same descending
+order in which their matching edges were processed. Keep the ordering
+between original rank groups. For each selected edge, an edge earlier
+after the refinement was also earlier before: previously lower minimum
+rank stays lower; previously tied unselected edges already preceded
+all selected edges at that rank; and the order among previously tied
+selected edges is preserved exactly. By the same connectivity test,
+each selected edge survives after refinement. Therefore permitting
+ties introduces no false positive. Finally every greedy forest has the
+same number of edges in each score class: the number from scores at
+least any threshold is the graphic rank of that threshold subgraph.
+Every score class consists entirely of selected or entirely of unselected
+edges. Hence if one greedy forest contains all selected edges, all
+of them do, even when individual tie decisions differ.
+
+Kotzig's bridge theorem, and the corresponding recursive characterization,
+are given as Theorems 2.3--2.4 of Nguy\~{\^e}n,
+\href{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.FSCD.2018.25}{\emph{Unique perfect matchings and proof nets}}.
+
+\section{Small boundary summary of greedy forests with selected-edge checks}
+
+Graphs in this section have edge scores taken from an ordered set;
+a score includes the selected/non-selected bit as above. Both the order
+and equality of scores matter. Edges from different pieces remain distinct
+(so contracted summaries may have parallel edges). A piece may have any
+isolated vertices, including isolated boundary vertices.
+
+\textbf{Threshold substitution.} A greedy forest $F$ of a piece $H$
+has the same connectivity as $H$ at every score threshold. Therefore
+replacing $H$ by $F$ before adding arbitrary external edges leaves
+the connected-component partition at each threshold unchanged: simply
+replace each maximal subwalk through $H$ by an $F$-walk at that
+threshold. Vertex sets are unchanged in this comparison. Thus the
+combined graph has the same per-score greedy-forest edge counts before
+and after substitution. If $F$ contains all selected edges, the
+total number of available selected edges at each score also agrees,
+so inspecting whether all selected edges in the substituted graph
+survive is exact. If no greedy forest of $H$ contains all selected
+edges, then no future graph extending this choice of ranks and selections
+can repair it: running fixed-tie Kruskal on the larger graph only adds
+possible earlier connectivity, so a rejected edge of $H$ remains
+rejected. This last monotonicity is independent of ties, since the
+choice ``some/all tie orders'' is equivalent at each fixed rank assignment.
+
+\textbf{Boundary compression.} Let $F$ be a forest and let $B$ be its
+terminal set. In each component keep the minimal subtree spanning its
+terminals (or just its one terminal; or nothing for zero terminals).
+Delete pendant material outside these subtrees, then suppress every
+nonterminal vertex of degree two. Label each resulting segment edge by
+the minimum score on the original segment, including the selected bit
+of this minimum score. Ties at the minimum are all the same type because
+the bit is part of the score. Keep isolated terminals. All nonterminal
+vertices of the compressed forest have degree at least three; hence
+the number of vertices, edges, and edge-score rank tokens is $O(|B|)$.
+
+Now let an exterior graph meet $F$ only at $B$. Pruned material is
+the union of entirely untouched components and trees joined at most
+at one vertex; their edges are bridges after adjoining the exterior
+graph, so none can be discarded. In a spanning forest of the union,
+a maximal nonterminal degree-two segment $P$ can lose at most one
+edge: two cuts isolate the interval of interior vertices between them
+from the component it originally belongs to. Retaining all of $P$
+represents keeping the compressed edge; cutting $P$ once represents
+discarding it. Conversely, any spanning forest of the compressed union
+lifts to a spanning forest by keeping every retained segment, opening
+each omitted one at one edge, and reinstating all pruned material.
+Whenever a segment must be opened, discarding one minimum-score edge
+is optimal independently of other segments. Comparing score multisets
+in descending lexicographic order (equivalently using Kruskal), this
+establishes that a greedy forest of the compressed union lifts to a
+greedy forest of the full union. In particular:
+\begin{itemize}
+\item to test loss of a selected edge, reject exactly if a discarded
+  compressed edge has selected type;
+\item every dropped compressed edge opens a segment at a minimum-score edge,
+  leaving only branches with no internal terminals, and these disappear
+  when recompressing;
+\item every retained compressed edge retains its full original segment.
+\end{itemize}
+
+No internal ranks of surviving segment paths need to be kept apart
+from their minimum-score rank. These statements also apply when the
+exterior graph is another piece summarized by the same operation:
+use threshold substitution for the two full forests, then replace
+their internally disjoint (outside $B$) segments simultaneously.
+
+\section{Dynamic program}
+
+Use a rooted nice tree decomposition with empty root and leaves,
+with an introduce-edge node for each input edge, used exactly once.
+Let $H_x$ be the graph of vertices occurring in the subtree of node
+$x$ and all input edges introduced there. The forgotten vertices
+cannot be adjacent to anything in the rest of the computation except
+through the current bag.
+
+A witness for a state consists of:
+\begin{itemize}
+\item a chosen subset of \emph{active} vertices of $H_x$ (eventually the endpoints
+  of the sought matching);
+\item a partial matching $M_x$ using edges introduced in $H_x$, whose
+  endpoints are active, covering every forgotten active vertex;
+\item a rank for every active vertex, with equal ranks across each selected
+  edge;
+\item a greedy forest of the active-induced part of $H_x$, with scores
+  computed from the specified partial matching, that contains \textbf{all}
+  selected edges.
+\end{itemize}
+
+The state retains active status and the selected-degree bit on each
+bag vertex; the compressed greedy forest with the active bag vertices
+as terminals; and the total preorder on rank tokens. Tokens comprise
+one per active bag vertex and one per compressed forest edge, the
+latter's \emph{minimum rank} (the selected bit is stored separately).
+Anonymous Steiner vertices are stored only up to isomorphism preserving
+the bag labels. The dynamic-programming value is the greatest sum of
+selected objective weights over all witnesses retained for the state,
+with backpointers.
+
+Operations:
+
+\begin{enumerate}
+\item \textbf{Introduce vertex.} Decide active/inactive. If active, add an
+   isolated terminal with degree bit zero, and insert its rank into
+   any existing equivalence class or into a new class in any gap of
+   the weak order.
+\item \textbf{Introduce edge $uv$.} If an endpoint is inactive, ignore it.
+   Otherwise branch on whether the edge is selected, permitting selection
+   only when both degree bits are zero and their rank tokens equal.
+   A selected branch updates the degree bits and adds its objective
+   weight. Insert a scored ordinary edge into the compressed forest,
+   run Kruskal (arbitrary tie breaks), and reject if any discarded
+   edge is of selected type. Recompress and restrict the preorder
+   to retained tokens.
+\item \textbf{Forget vertex.} An active vertex may be forgotten only if its
+   selected degree is one. Stop treating it as a terminal, prune
+   and suppress afresh, and restrict the rank order to tokens still
+   recorded. No new cycles are created. If minimum-score edges tie,
+   their selection type is identical.
+\item \textbf{Join.} Active bits must match; selected-degree bits sum and
+   must stay at most one. Identify equally labeled active bag vertices
+   and keep each child's anonymous forest vertices distinct. Enumerate
+   the common extensions of the two weak orders on their token sets,
+   with shared active-vertex tokens identified and both child orders
+   preserved \textbf{exactly}. For each such merged preorder compute
+   the greedy forest of the union of the two compressed forests,
+   rejecting any discarded selected type. Recompress, restrict orders,
+   and add the objective weights (the child edge sets are disjoint).
+\end{enumerate}
+
+\subsection{Exactness of rank handling}
+
+A state specifies only the relation among retained values, not their
+magnitudes or their relation to dropped tokens. Given any child witness,
+the native values of the retained tokens can be moved to any ordered
+rational list realizing its preorder by an order-preserving relabeling.
+First map the finitely many visible distinct rational ranks to the
+prescribed distinct target ranks; extend this map to all hidden ranks
+strictly between consecutive visible groups, and to unbounded end gaps,
+using density of the rationals. Hidden ranks equal to a visible one
+follow its image. This preserves all edge-score comparisons inside the
+child and its chosen greedy forest.
+
+At a join the children intersect in the bag only, hence they have no
+hidden rank value that is required to agree because of a shared vertex.
+They can independently relabel all hidden ranks into the shared chosen
+preorder without violating any constraints. Distinct child-private
+values may coincide globally unless a recorded order requires otherwise;
+ties are allowed by Lemma 1. Any future comparison to a forgotten
+rank that could matter for forest replacement is represented by the
+retained minimum token of its segment. For completeness, a
+witness's actual global ranks induce one of the enumerated orders.
+
+\subsection{Induction and optimization}
+
+All transitions produce genuine full-piece witnesses by relabeling
+representatives, threshold substitution, and lifting greedy forests
+from compressed unions as above. For completeness it is not necessary
+to realize every prescribed tie-dependent summary: fix any feasible
+global matching and successful ranks. At every node restrict this
+matching and ranks to the piece. No greedy forest of that piece rejects
+a selected edge, since rejection would persist in the full graph.
+Run the transitions for these fixed choices and for their induced
+relative rank orders, taking the summary resulting from the chosen
+tie rule. Inductively the resulting summary is a genuine partial
+greedy forest and has no selected loss, regardless of tie choices.
+A compatible visible order exists at each join by restriction of the
+fixed global ranks. This constructs a surviving abstract state at
+each node along the chosen global matching.
+
+For optimization, the table may replace any such partial witness by
+a higher-valued representative of its state. The same recorded
+transition still works: rank relabeling realizes the same merged order,
+all future edge-selection constraints that meet the outside are the
+recorded active and degree bits, and the compressed forest determines
+all subsequent greedy-loss tests and recompressions. One can fix a
+tie rule on each abstract labeled compressed graph, with arbitrary
+canonical relabeling of anonymous vertices as needed. Consequently the
+fixed global matching yields a table root value at least its score.
+Soundness gives the reverse bound.
+
+At the empty root every active vertex has selected degree one, so the
+selected edges are a perfect matching of their active-induced graph.
+The root witness is valid exactly for uniquely restricted matchings
+by Lemma 1. The empty matching is allowed and guarantees feasibility.
+All selected edges may be recovered by backtracking.
+
+\subsection{Size bound}
+
+For a bag of size $b$, a forest on $O(b)$ vertices, its labels
+and selection bits, its active and degree bits, and a weak order on
+$O(b)$ tokens all have $2^{O(b\log(b+2))}$ possibilities. For
+instance enumerate arbitrary labeled forests on $O(b)$ vertices
+and canonicalize over anonymous-vertex renamings; both enumeration
+and the factorial canonicalization fit this bound. A join enumerates
+two state choices and a weak order on the union of their $O(b)$
+tokens, part of the same asymptotic bound, and operates on graphs
+of $O(b)$ vertices and edges. Arithmetic on summed objective weights
+is polynomial in the input bit length. The \href{https://arxiv.org/abs/1304.6321}{Bodlaender et al. single-exponential
+constant-factor treewidth approximation} supplies a decomposition of
+width $O(t+1)$ if not given; then normalize it in polynomial time.
+The unweighted optimizer, using ordinary unit-cost word operations and
+backpointers rather than copying witnesses, in fact has linear dependence
+on graph size up to the displayed parameter factor. The cited
+single-exponential decomposition routine returns at most $2^{O(t)} n$
+bags simply by its output-time bound. For $L$ given bags of width
+$O(t)$, nice normalization uses $O((t+1)L+m)$ nodes. To find one
+owner bag for each input edge without a full scan per edge, list all
+vertex pairs in every original bag and radix-sort those labelled pairs
+together with the input edge list, using vertex names in $[n]$.
+This takes $O((t+1)^2L+n+m)$ deterministic word operations.
+Table indexing and transitions then have a parameter-only overhead.
+Consequently the unweighted time is $2^{O(t\log(t+2))}(n+m+1)$
+on this model after constructing a decomposition, or
+$2^{O(t\log(t+2))}(L+n+m+1)$ when using a supplied one. For signed
+binary objective weights, arithmetic instead contributes polynomial bit
+cost. The reference replay is not an optimized implementation of this
+word-RAM bound. This proves the theorem.
+
+\paragraph{Normalization of a supplied tree.}
+Number the $L\ge1$ bags with each parent before its children and let
+$b$ be the maximum bag size. Check that every vertex occurs and that
+each vertex seen earlier in the traversal and present in the current
+bag also occurs in its parent. Indeed, the path to any earlier bag
+starts through the parent. Conversely, repeated parent steps from
+any occurrence must lead through occurrences to the first one.
+This proves the connectedness test. Assign each graph edge to the
+first bag containing its two ends, rejecting uncovered edges.
+
+Process bags in reverse order. On each child arc first forget the
+child-only vertices and then introduce the parent-only ones. Thus
+no intermediate bag exceeds the larger endpoint size, and every
+vertex common to both endpoints persists throughout. At a leaf
+start from the empty bag. Combine the aligned children by binary
+joins, introduce the owned edges one at a time and finally forget
+the root bag above the original root. The copies of a bag form a
+connected tree, so these operations preserve connectedness and put
+each edge at exactly one instruction. There are at most $2b(L-1)$
+changes on original arcs, $bL+b$ changes at leaves and root,
+$L$ empty leaves, $L-1$ joins and $m$ edge instructions.
+The Python normalizer uses a dictionary for pair ownership and
+materializes the bags. The word bound above uses radix sorting.
+
+\section{Prior context and tightness}
+
+Chaudhary, Sau, and Zehavi,
+\href{https://arxiv.org/pdf/2508.12004}{\emph{A Parameterized Perspective on Uniquely Restricted Matchings}},
+Theorem 3 and \S{}1.3, give a $2^{O(t^2)}n$-time algorithm for general
+graphs and ask for subquadratic exponent. Philip and V\aa{}gset,
+\href{https://arxiv.org/html/2603.05406v2#S5}{\emph{ETH-Tight Complexity of Optimal Morse Matching on Bounded-Treewidth Complexes}},
+\S{}5 and Table 1, distinguish general URM from the bipartite case and
+specifically leave open whether general graphs admit
+$2^{O(t\log t)}n^{O(1)}$ time. Their ETH lower bound already applies
+to degree-four bipartite graphs, so it applies to general URM and
+matches the dependence proved here. Their acyclic-digraph ordering
+transfer does not directly handle odd blossoms in nonbipartite graphs.
+
+The structural work of Maxim A. Babenko,
+\href{https://arxiv.org/abs/math/0607547}{\emph{Acyclic Bidirected and Skew-Symmetric Graphs: Algorithms and Structure}},
+describes weak acyclicity and decompositions into strongly acyclic
+pieces in connection with testing uniqueness of a \emph{specified} matching.
+The present certificate instead uses ranks from matched bridges and
+ordinary undirected greedy forests; the optimization DP does not
+assume directed regular-cycle tests are equivalent to plain digraph
+acyclicity.
+
+\section{Exact counts and sampling}
+
+The signed counting extension retains the same exponent while exactly counting URMs by cardinality or counting and uniformly sampling matchings attaining the maximum signed binary objective. It uses cancellations over simultaneous matching-bridge removal batches, not the number of rank certificates. Its histogram and conditioned unranking replays are independent of the earlier optimization tests.
+
+\section{Verification and reproduction}
+
+Run \texttt{bash check.sh /path/to/math-proofs/lean} with the repository's Lean toolchain. The full canonical,
+join-capable Python implementation checks 137 optimum weights against
+literal enumeration, including signed 91-bit weights and a nonbipartite
+two-triangles bridge example. The independent audit checks 4,113 induced
+graphs with a fixed perfect matching, 10,000 tied-score gluings, and 160
+complete small path-order DP comparisons through graph order ten. The
+path-order audit deliberately retains noncanonical internal identifiers
+and is not presented as the fixed-parameter implementation.
+
+Lean verifies the earlier-prefix Kruskal connectivity invariant,
+threshold connectivity under degree-two minimum-capacity suppression,
+and preservation of matching-edge survival under the tied-rank refinement.
+For a finite simple graph with a given matching involution, the
+cohort certificate is now equivalent to uniqueness. The reverse direction
+translates the involution into an edge set, uses hereditary uniqueness on
+each closed subset, and applies the canonical Kotzig theorem.
+
+For the lift, Lean uses distinct edge identities and a certificate consisting
+of a bridge test for every retained edge and threshold spanning for every
+input edge. Subdivision keeps the stronger half and transfers the old
+decision to the weaker half, with the orientation fixed in a tie.
+Restoring a pendant edge always keeps it. These operations compose,
+preserve the certificate, reflect selected losses exactly and preserve
+threshold paths on the original vertices. At a join on a common vertex
+set, a parent forest passing the bridge test and spanning the retained
+child edges at their scores also spans every original child edge at
+its score. The inverse recovers the original
+decisions given the reduction history.
+
+In a separate finite-set representation, Lean constructs a trace for
+any finite forest with a specified subset of terminals. Choose the
+least eligible nonterminal in a fixed vertex order. Delete it if
+isolated, otherwise contract its highest-scoring incident edge,
+breaking ties by largest occurrence identifier. At degree two this
+leaves the weaker score on the surviving edge. The trace records the
+vertex and optional contracted edge. Contraction preserves the bridge
+tests. At termination the degree sum gives
+$3(|V'|-|B|)\le 2|E'|\le 2|V'|$, hence at most $3|B|$ vertices
+and as many edges. For any set of surviving occurrences opened in
+both forests, terminal connectivity agrees at every threshold.
+Separately, the descending Kruskal scan on any complete nonincreasing
+list of occurrences satisfies the greedy certificate.
+
+For exterior gluing, tag the two families of occurrences separately.
+Exterior endpoints may be terminals or fresh vertices. Restore every
+contracted occurrence, retaining the decisions on all surviving names.
+The inverse restricts to those names, so the omitted occurrences,
+including any selected losses, agree exactly. To check the restored
+bridge, a path avoiding it would have to leave the removed vertex by
+the only other incidence. Deleting that incidence separates the
+vertex completely. Projecting the remaining part of the path through
+contraction would contradict the bridge test for that incidence.
+For threshold spanning, each traversal through the contracted vertex
+can use the restored edge since it is at least as strong as the other
+incidence. Splitting walks at exterior steps also gives threshold
+equivalence between terminals or fresh vertices under common
+deletions of surviving occurrences.
+
+Lean proves these claims with fixed vertex names. At each restoration
+the active occurrence set is in bijection with the surviving set
+augmented by a single \texttt{Option} slot. The greedy certificate,
+scores and retention decisions transport to that representation.
+Fixed orders determine a unique trace and strictly increasing
+score changes preserve it.
+
+For one contraction of a loopless active graph, Lean now identifies
+the actual pendant or subdivision lift up to endpoint reversal.
+The old vertex type omits the removed vertex $x$, and the new
+empty slot decodes to $x$. Orient an incident surviving edge with
+$x$ second before contracting. Its second endpoint becomes the
+neighbour on the strong edge. Subdivision restores that endpoint
+to $x$ and inserts the strong edge. Without such an incidence
+the pendant lift suffices. This checks the vertex map and both
+directions on retained sets.
+
+Lean also transports the scan under injective vertex renaming
+and endpoint reversal when the list order is transported.
+For independent tie orders the invariant is loss of a score class.
+If an omitted edge had its entire class retained in a larger graph,
+map its spanning path into that graph. Edges at the same score are
+retained and distinct from the omitted occurrence. Replace higher
+edges by strictly higher spanning paths. This contradicts the bridge
+test for the image of the omitted edge. Thus loss persists under
+occurrence embeddings with strictly increasing score changes.
+Applied in both directions on one graph and combined with the
+exterior lift, this proves equality of selected loss across a trace
+for independent greedy certificates whenever selection depends on score.
+
+The vertex identifications now compose over the entire trace.
+The base vertex type contains the final vertices and every ambient
+name outside the initial tree. Exterior endpoints belong to this
+type because an exterior edge can meet the tree only at a terminal.
+Each deletion adds a fresh vertex slot and each contraction also
+adds an occurrence slot. The decoders are injective and recover
+every original vertex and active occurrence. At a contraction, orient
+the surviving pairs to agree after decoding with the pairs obtained
+by contracting the original oriented incidences. This change leaves
+paths and greedy certificates invariant. The unique other incidence,
+if present, then has the correct second endpoint for subdivision.
+An isolated deletion needs only the inclusion into the enlarged type.
+The composed lift preserves threshold reachability on the carried
+vertices for every retention predicate. It accepts each restored
+occurrence and copies the decision on each carried occurrence.
+Restriction to the carried slots recovers the input predicate.
+
+For a supplied summary, Lean records the active and covered bag
+labels, unordered incidence, selection flags and the comparison
+relation on live bag and edge tokens. Reversing endpoints or changing
+rank values while preserving those comparisons leaves the record
+unchanged. Enumerate the private vertices and occurrences separately.
+Choosing a representative from the set of all such numbered records
+gives equal keys exactly for summaries related by these two bijections
+fixing the bag. This use of classical choice gives a logical key
+without an implementation or a running time bound.
+
+Lean also characterizes witnesses on full active pieces once ranks
+and scores agree and greedy runs are supplied. Selection is a predicate
+of the score. Adding an isolated active vertex leaves it uncovered,
+and forgetting an active vertex requires coverage. Selecting a fresh
+bag edge requires equal ranks and two free endpoints. At a join the
+pieces share vertices only in the bag, have disjoint occurrences and
+cannot both cover a shared vertex. For edge introduction and join
+one must also check that the parent run retains every selected edge.
+Loss persistence proves that success of the parent implies success
+of the child runs, even for independent tie orders.
+
+For original occurrences Lean now filters by activity at both endpoints
+and forms the lexicographic score from the smaller rank and the negated
+matching bit. An inactive introduction or forget leaves validity
+unchanged. An edge with an inactive endpoint must be unselected.
+A finite list of visible rational ranks can be moved to any prescribed
+values with the same comparisons. Extending the finite correspondence
+to an order embedding of the rationals transports all hidden ranks
+and induces a strictly increasing map of scores.
+
+For the parent test, substitute a child forest containing all selected
+child edges. Its threshold paths extend a greedy certificate on the
+substituted union to the full input. Lifting a compressed run and using
+tie independence therefore gives the same safety verdict. For two
+children the intermediate union admits two numberings, according to
+which child supplies the exterior. Swapping the sum tags and restricting
+to live names identifies the occurrences. The result assumes both
+exterior conditions and supplied greedy runs, including the intermediate
+runs. Given a finite enumeration of the accepted parent occurrences,
+recompression yields the same three-times-bag bounds. With the new
+incidences supplied, restriction of token comparisons agrees with
+packing the surviving ranks anew.
+
+\paragraph{Finite interfaces.}
+A numbered candidate stores two bag bit vectors, ordered endpoint
+pairs, one selection bit per occurrence, and a rank code for each bag
+or occurrence token. At bag size $b$ the candidate count is
+\[
+  2^{2b+m}(b+n)^{2m}(b+m+1)^{b+m}.
+\]
+This counts redundant orientations and invalid records too. Every
+packed rational record occurs. Code a token by the number of tokens
+strictly below it, counting multiplicities. This preserves ties and
+strict inequalities. On a specified exposed token set, enumerate the
+fixed points of this coding subject to both children's masked comparison
+tables. Every compatible rational assignment has exactly one such code,
+and every enumerated code has a rational realization. This uniqueness
+concerns the specified token set, so inactive placeholders must be
+excluded when counting cells. For two packed records with equal keys,
+the permutations witnessing equality also recover the two bag masks,
+unordered incidences and selection bits. A single increasing embedding
+of the rational line aligns all visible ranks after this renaming.
+
+On finite types the greedy scan can sort a supplied complete list
+and test connectivity by enumerating Boolean cuts. A separating
+coloring exists for disconnected vertices by coloring the component
+of the first vertex. The resulting decisions satisfy the greedy
+certificate. For a supplied finite collection of incoming witnesses,
+the numbered table groups by key, takes the maximum with a separate
+bottom value for an empty bucket, and adds signed contributions at
+the maximum. A zero sum therefore cannot erase attainability.
+
+For numbered Boolean tables with $n$ private vertices and $m$ occurrences,
+a decision procedure tests logical key equality over $n!\,m!$ candidate
+pairs of permutations. For any continuation whose feasibility and
+additive offset depend only on the key, retaining a dominating row of
+each key preserves every attainable lower bound. Below we relate the
+actual program to graph certificates by comparing supports before
+optimization. The full bit bound remains open in Lean. We make no
+priority assertion.
+
+\paragraph{Numbered join (unverified Lean draft).}
+Before combining two rows, fix each child's numbering. Among all the
+candidate records with the same dimensions and key, take the
+lexicographically least one, comparing the two bit vectors, endpoint
+pairs, selection bits and rank codes in that order. The candidate
+set contains the input. Two keys agree exactly when the least
+representatives agree. This fixes endpoint orientations and unused
+rank slots as well as the IDs used for ties.
+
+Let $B$ be the bag, $b$ its active subset, and $I,J$ the two sets
+of segment names. Check agreement of activity and reject overlapping
+coverage. Enumerate fixed points of the smaller-token count on
+$b\sqcup I\sqcup J$ subject to both tables of comparisons on the
+subsets $b\sqcup I$ and $b\sqcup J$. Each active bag label occurs
+once. A compatible assignment yields a unique code. Conversely,
+take the integers of any code as rational targets for both children.
+Extend each child's pins to an increasing embedding of the rational
+line. Within that child the Boolean comparator used to sort edges
+is unchanged, so the scan retains the same IDs and compression
+produces the same contraction log.
+
+Number the bag first, then the two private vertex blocks, and keep
+the occurrence blocks disjoint. For each code run the deterministic
+scan on the union. Check selected losses before compression. Read
+the output endpoints from the contracted tree and scores from the
+surviving occurrence IDs. Let $S,T,U$ be the distinct visible values
+before the scan, after the scan and after compression. Since
+$U\subseteq T\subseteq S$, the projection factor satisfies
+\[
+ (-1)^{|S\setminus T|}(-1)^{|T\setminus U|}
+ =(-1)^{|S\setminus U|}.
+\]
+The sum of a fixed function of the outputs, with zero on rejection,
+depends only on the two keys by equality of the least representatives.
+Different codes still contribute separately.
+
+A separate draft compares safety on compressed forests with every
+full greedy run under child safety, containment and bag separation.
+The first exterior uses the other child's live inputs. The second
+uses surviving incidences of the first child, whose vertices remain
+a subset of its original vertices. This supplies both exterior
+conditions.
+
+\paragraph{Numbered operations with fixed slots (unverified Lean draft).}
+Let $b$ now denote maximum bag size. Reserve $b$ numbered positions
+at every node. Assign positions downwards from the root, keeping
+all common vertices fixed and choosing unused positions for the
+remaining vertices of each child. This is possible by the size bound.
+Connectedness ensures that a vertex keeps one position throughout
+its occurrence subtree. Assignments in different subtrees agree on
+the shared vertices. The instruction schedule distinguishes absent
+vertices from present inactive vertices. Both have an inactive,
+uncovered slot with no incidence and no rank pin.
+
+At introduction retain the old row for the inactive choice. For
+the active choice use the previous occurrence pins and active bag
+pins together with one extra pin. Enumerate the fixed points of the
+index code preserving all previous comparisons. Each represents a
+possible placement of the new rank, with equalities permitted.
+The new vertex is isolated and uncovered. At edge introduction with
+two active endpoints, append a separate occurrence scored at the
+minimum endpoint rank. Selection requires equal ranks and unused
+coverage bits. A prohibition disables only that selection. With an
+inactive endpoint only the unchanged, unselected branch is possible.
+
+Forgetting a covered vertex of degree three illustrates why simply
+clearing a bit would fail. The old vertex can remain in the summary
+after its slot is reused. First send all its incidences to a fresh
+private name. The inverse map on old names shows that the renamed
+graph is still a forest, so the scan retains every occurrence. Clear
+the two bits, then compress with the smaller terminal set. Include
+the old rank in the exposed values when computing the projection.
+It contributes a minus sign exactly when no output pin copies it.
+
+The draft inductive invariant is that each stored row is canonical
+and acyclic, with at most $3b$ private vertices and $3b$ occurrences,
+and all inactive slots are uncovered and isolated. To see the last
+property, a contraction redirects endpoints only to an endpoint of
+the contracted edge. Thus it cannot introduce an incidence at an
+isolated slot. To see acyclicity after packing, a path avoiding one
+numbered occurrence decodes to a path avoiding the corresponding
+original occurrence. The occurrence map is injective. The argument
+survives canonicalization because equality of the two endpoint sets
+determines a pair up to reversal.
+
+For each active edge or join branch, suppose we have safe child
+forests and traces, an injection of the padded vertex names into the
+ambient type and bijections onto the surviving child occurrences.
+Require agreement of unordered endpoints and of scores after aligning
+the child ranks to the code. Rename the occurrences of an independent
+compressed run by these bijections, swapping the two tagged blocks
+in the double lift. The numbered scan, with integer codes embedded
+in the rationals, gives a greedy certificate on the same input.
+Tie independence equates the two safety tests. The exterior argument
+then equates the numbered verdict with full safety under containment
+and separation. For an inserted edge its two terminal endpoints give
+the exterior condition directly. The matching guard is separate.
+
+\paragraph{Lifting the chosen scan (unverified Lean draft).}
+There is a stronger local conclusion under explicit hypotheses on
+the children. Fix a graph matching $M$ and ranks $\rho$ agreeing on
+its pairs. In a child let $F$ be the greedy forest on all introduced
+edges with both ends in $V(M)$. Assume it keeps every selection.
+Compress it to a summary $C$ with the active bag as terminals.
+Each surviving occurrence still has an original edge name, although
+its displayed ends may have moved. Supply bijections from the row's
+private vertices and occurrences to those of $C$, respecting
+unordered incidence. Require the row flags and exposed ranks to
+give the original scores on a common increasing rational scale.
+
+Invert the scheduled slots on the active bag. Decode each private
+block using its own bijection. The separator condition makes the two
+private images disjoint, and neither meets the bag. To extend this
+partial injection, send every undefined slot to its own copy in a
+separate summand. This works even when the graph is empty. Combine
+the occurrence bijections by disjoint union. At edge introduction
+the second block consists of the new edge alone. Its score follows
+from the two endpoint ranks since increasing maps preserve minima.
+Transport the actual numbered scan along these maps. Acyclicity
+uses only incidence, and every comparison along a spanning path
+is preserved.
+
+Write $D(i)$ for retention in that scan after renaming. For an input
+edge $i$ of the child, set
+\[
+ D_{\rm full}(i)\quad\Longleftrightarrow\quad
+ i\in F\ \land\ (i\in C\ \Longrightarrow\ D(i)).
+\]
+This restores contracted edges and leaves old rejects out. To see
+why the result is greedy, open the compression trace with the other
+block as exterior. Each old reject already has a spanning path in
+$F$ at its score. Replace each step of that path by the spanning
+path after opening the trace. The decisions on the exterior are
+unchanged. At a join open the right trace against the left summary,
+then the left trace against all right inputs. Disjointness of the
+original edge sets permits erasing the temporary tags.
+
+Thus the full run agrees with the numbered decisions on every
+exposed occurrence, including ties. At a join acceptance is
+equivalent to preservation of the selections in this run. For an
+active edge the matching guard is also required. With the usual
+outside-edge condition a safe run supplies a full piece witness
+and can be compressed again on the original names. The terminal argument
+below suffices for both optimization and counting. We give a
+separate comparison that also recovers private vertices.
+
+\paragraph{Incidence for a fixed lift (unverified Lean draft).}
+Suppose we are given the safe child forests, the slot and occurrence
+bijections above, consistent scores and an accepted join or active
+edge scan. Recompress the full forest specified by $D_{\rm full}$,
+using the actual scan bit for the fresh edge if present. Its reduced
+forest agrees with the canonical output up to bijections of private
+vertices and occurrences. These preserve the bag, unordered endpoints
+and the decoded scores, including selection bits. The two compression
+orders can keep different names for a tied minimum.
+
+To compare the two computations, use a common set of vertex names.
+Decode the real slots into original vertices, giving each unused
+slot a distinct fresh name. Use the undirected scored support of
+the retained edges. For a set $S$ of observed names prescribe three
+colors on $S$. Block any subset of $S$ and choose any upper set of
+scores. Ask if the colors extend to all names, with equality along
+each edge in the upper set whose endpoints are both unblocked.
+Blocked names keep their prescribed colors.
+
+Call $x\in S$ a fork if some prescription extends with $x$ alone
+blocked and all scores admitted, but fails each of three further
+tests. In test $i$ unblock $x$, mark just the observed vertices of
+color $i$ other than $x$ with one and prescribe zero elsewhere
+on $S$. A name with at most two neighbors cannot be a fork. Take
+an extension with $x$ blocked, choose a color missing among its
+neighbors, and mark that color in the entire extension, setting
+$x$ to zero. This passes the corresponding test. Conversely, for
+$S$ the vertices of a reduced forest, each nonterminal is a fork.
+Three incident edges lead to distinct components after deleting $x$,
+by the bridge property. Color these components separately. Each
+mark then conflicts with $x$ along one of the three edges.
+
+Call $S$ stable if each member is a terminal or a fork. Compare two
+supports by requiring agreement on all extension tests on each $S$
+stable in either support. Stability transfers since the fork tests
+themselves use only $S$. Thus this comparison composes through an
+intermediate support, even if its vertex set changes.
+
+Replay a child trace with rejected exposed occurrences omitted,
+all contractions retained, and any fixed exterior avoiding the
+eliminated private vertices. At each step the deleted name $x$
+has at most two neighbors before the step and none afterwards.
+It belongs to no stable $S$ on either side and hence stays unblocked.
+An extension projects across a contracted pair because admitting
+the moved edge also admits its stronger partner. Conversely, assign
+$x$ the color of its one effective neighbor if there is just one,
+or any color if there is none. If both incidences are effective,
+the surviving edge at the lesser score forces the two colors equal.
+This includes blocking a neighbor and opening a segment by rejection.
+Changing the color at $x$ leaves the exterior undisturbed. Apply
+this argument to each child with the other block fixed, or with the
+new edge fixed. Then apply it to the two final compressions.
+
+Each reduced vertex set is stable, and any stable set lies in the
+vertex set when all terminals are present. Hence the reduced vertex
+sets agree. Observe this whole set, unblock only two distinct names
+and prescribe different colors there. Failure at threshold $q$
+means precisely that an edge between them has score at least $q$.
+Testing in both directions at the actual scores identifies the
+scored supports. A forest has at most one occurrence per pair.
+This gives both bijections. Composing them with packing, resizing
+and the minimizing permutations for the key preserves the bag
+slots. The same increasing relabelling decodes the active bag ranks
+and every surviving edge score. This local statement assumes the
+child maps and alignment at the specified instruction. We construct
+these inputs recursively below.
+
+Here the choice of the full forest matters. A stronger assertion
+allowing arbitrary independent greedy choices would be false.
+Take three active terminals $a,b,c$ spanning an unselected triangle
+with equal scores. A greedy run can keep $ab,bc$ or $ab,ac$. Both
+trees are already reduced. No permutation of occurrences preserving
+the terminal labels identifies their incidences. This piece can
+occur with a successful matching by giving each terminal its own
+pendant partner outside the piece and using one rank for all six
+vertices. Deleting any selected pendant edge isolates its leaf.
+
+\paragraph{A terminal test for replacing safe pieces (unverified Lean draft).}
+For a scored multigraph $H$ with labelled terminals $B$ and a score
+$q$, let $C_H(q)\subseteq\mathbb F_2^B$ consist of restrictions of
+vertex colorings constant along every edge of score at least $q$.
+These are exactly the colorings constant on the terminal classes of
+threshold connectivity. Indeed, extend a coloring to whole components,
+using zero on those missing the boundary. Two terminals in different
+components can always be separated. Thus equality of these spaces at
+every threshold is equivalent to equality of all terminal path tests.
+
+Fix $q=(r,0)$ and put $q^+=(r,1)$. The threshold at $q^+$ imposes
+exactly the strict inequalities above $q$. On edges strictly above
+$q$ require zero color difference. On every occurrence tied at $q$
+prescribe a separate difference in $\mathbb F_2$. All prescriptions
+are realizable exactly when each tied occurrence is a bridge in the
+graph at threshold $q$. In one direction prescribe one unit difference
+and zeros elsewhere. An avoiding path forces equal endpoint colors,
+a contradiction. In the other direction delete just that occurrence
+and color the component of its first endpoint by one and the rest by
+zero. Adding these colorings realizes any prescription. This argument
+handles parallel occurrences and also rejects a selected loop.
+By the greedy survival criterion, realizability at every such $q$
+is equivalent to safety.
+
+Glue safe pieces $H$ and $J$ along $B$, using disjoint occurrence sets
+and disjoint interiors. A terminal coloring extends across the union
+precisely if it extends across both pieces, so its space is the
+intersection at each threshold. The union is safe precisely when
+\[
+  C_H(q^+)+C_J(q^+) = C_H(q)+C_J(q)
+  \qquad\text{for every }q=(r,0).
+\]
+Indeed, for a fixed prescription the possible terminal restrictions on
+$H$ form a translate $a+C_H(q)$. Subtracting two solutions gives a
+weak-threshold coloring, and adding any such coloring preserves all
+differences. As the prescription varies, $a$ ranges over $C_H(q^+)$,
+since any strict-threshold coloring determines its own differences.
+The two translates for $a,b$ intersect exactly when
+$a+b\in C_H(q)+C_J(q)$. The reverse inclusion in the display is
+automatic. Equivalently, for every strict pair $a,b$ there must be a
+common coloring $c$ with $a+c\in C_H(q)$ and $b+c\in C_J(q)$.
+This last formulation uses only Boolean operations in the draft.
+Consequently either input may be replaced by any safe piece with the
+same terminal tests. The verdict and all output tests are preserved.
+The spaces are proof devices and add no fields to a stored key.
+
+\paragraph{Reading the actual output (unverified Lean draft).}
+A greedy scan preserves threshold connectivity since every rejected
+edge has a spanning path at least as strong. The compression trace
+preserves these paths between retained terminals. Unpacking the
+numbered endpoints is injective on the disjoint bag and private slots,
+and every retained occurrence has a number. A final canonical
+permutation fixes the bag and preserves incidence, selected bits and
+all comparisons on live pins. Let $\phi$ interpret the input integer
+codes by an increasing embedding of the rational line. Write $K$ for
+the actual set of integer values left on active terminals and retained
+occurrences before packing. There is an increasing decoding $\psi$
+for the canonical output such that every active bag value is restored,
+the complete set of decoded live values is $\phi(K)$, and the
+threshold tests agree with those of the input on the new terminals.
+To obtain $\psi$, first undo packing by the comparisons of all tokens.
+Then align live pins after the canonical permutation. At both steps
+the finite correspondence of ordered values extends to a rational
+order embedding, even when pins coincide. Padding need only participate
+in the first step. The equality of value sets uses the actual trace.
+Terminal connectivity alone need not identify every internal rank.
+
+\paragraph{Schedule and matching projection (unverified Lean draft).}
+Start from a supplied valid nice decomposition of width $t$ in the
+encoding of Section~7. Put $b=t+1$. Descend with a function $f$ from
+graph vertices to slots, injective on the current bag. Its values off
+the bag have no significance. At the empty root take the constant
+zero function. On descending through a forget of $x$ to a child bag
+$B$, replace only $f(x)$ by the least slot missing from
+$f(B\setminus\{x\})$. There is a vacancy since $x\in B$ and $|B|\le b$.
+Both children of a join inherit the same function. At an edge
+instruction the two endpoints occupy different slots by simplicity
+and injectivity. The resulting program has the original node count.
+Summing any natural cost of an edge's two mask bits and weight over
+its edge instructions gives the corresponding sum over the introduced
+edge set, by freshness at edge nodes and disjointness at joins.
+
+Consider one position in the list of histories before aggregation.
+The draft induction assigns it a graph matching $M$ among the edges
+introduced so far, containing all requirements so far and using only
+allowed edges. The covered slots are exactly
+\[
+  f\bigl(B\cap V(M)\bigr),
+\]
+where $V(M)$ denotes the saturated vertices. To read the slots after
+compression, the increasing enumeration of the bag block in the
+padded vertex type must recover its original indices. Both maps are
+strictly increasing with the same range. Canonical renaming preserves
+the two bag vectors. Introduction adds a vertex outside the child's
+vertex set, hence outside its matching. Forgetting clears just its
+slot, by injectivity. Selection adds two previously uncovered endpoints.
+If child matchings at a join shared an endpoint, it would lie in both
+subtrees and hence in the common bag. Both children would mark its
+slot covered, contradicting the join test.
+
+The objective is $\sum_{e\in M} w(e)$ and the contribution has form
+$(-1)^h(-z)^{|M|}$ for some $h\ge0$. This uses only the unit sign
+of each projection. Thus a present root optimum, even with zero mass,
+is attained by a matching satisfying the masks provided all requirements
+are graph edges. This proves the discrete part of soundness in the
+written argument. Unique restriction still requires full forest safety,
+and this direction alone gives no completeness statement.
+
+\paragraph{Empty bags (unverified Lean draft).}
+Every active slot lies in the image of the current bag. Introduction
+can activate only the new slot, an edge preserves activity, and a
+join reads the common activity vector. Forgetting clears the departing
+slot. Any surviving slot therefore has a preimage distinct from the
+departing vertex, where the old and new assignments agree. At an
+empty bag all slots are inactive, hence also uncovered by the row
+invariant. Apart from the leaf, such a node must be a forget or join.
+Its compression has no terminals, forcing both output dimensions to
+zero by the size bound. Decoding ignores all remaining rank padding.
+Canonicalization gives the initial key, so the final probe accepts
+every surviving history, including histories whose signs cancel.
+
+\paragraph{Full witnesses on the original graph (unverified Lean draft).}
+Fix a matching $M$ and a rational rank function agreeing on each pair.
+Use the original unordered edge names. Keep all introduced edges with
+both ends in $V(M)$, including edges forbidden for selection. In any
+greedy run, survival of every selected edge is equivalent to the absence,
+for each such edge $e$, of a path avoiding $e$ with every score at
+least its score. A missing edge has such a path by spanning. Conversely,
+if all selected edges survive, replace each strictly stronger edge of
+a proposed path by its spanning path. This cannot use $e$. Every
+equal-score edge is itself selected and retained. The resulting path
+contradicts the forest test for $e$.
+
+At the score $(r,0)$ of a matched edge the threshold simply requires
+both endpoint ranks to be at least $r$. Thus at the root the test is
+exactly the rational rank certificate of Section~7. Restrict that
+certificate to every subtree, retaining the same activity and ranks.
+Avoiding paths in the smaller piece are also paths at the root, so
+any local greedy tie rule is safe. An active vertex outside the bag
+already has its partner edge in the piece, since an outside edge
+meeting the subtree must meet it in the bag. This supplies coverage.
+Conversely the full witnesses at all nodes include the root test.
+
+\paragraph{Two directions of the program comparison (unverified Lean draft).}
+Fix both selection masks to $M$ and prescribe activity by $V(M)$.
+The list argument below shows that this preserves the forced root
+list. Compare a row with the full piece using a rational assignment
+on original vertices and a decoding of the row. Require safety on
+the full piece, agreement of endpoints on selected edges already
+introduced, correct active bag ranks and equality of terminal tests
+at every threshold. The stored row is a forest and hence safe.
+No common names for its private edges and the original edges are needed.
+
+First consider an arbitrary surviving list position. At a leaf the
+conditions are vacuous. At an active vertex introduction, align the
+old pins with the chosen insertion code and give the fresh vertex its
+new value. It is isolated on both sides. An inactive introduction
+leaves the comparison unchanged. A forget moves the departing slot
+to a private position before scanning, then restricts the terminal
+tests. At a join, align both children with the chosen common code.
+Each rescaling acts on the hidden ranks as well. Threshold equivalence
+survives even at a threshold outside the image of an embedding. For a
+nonempty path take its least original score, transfer connectivity
+at that score, then rescale. Empty paths use injectivity of bag slots.
+The two assignments agree on the overlap of the active vertex sets
+because it lies in the shared bag. Patch them there and apply the
+terminal test to the two disjoint occurrence blocks. Unused slots
+carry no incidence. An active edge instruction is the same gluing
+with one new occurrence between distinct terminals. Its score is
+determined by the two bag ranks and its selection bit. The matching
+guard enforces equality of the ranks when selected. An edge missing
+an active endpoint can only be skipped. Reading the actual output
+restores the comparison in every case.
+
+There is a further invariant on the decoded live value set $D$.
+Writing $A$ for the active vertices in the piece, $B$ for the active
+bag and $\rho$ for the original ranks, we have
+\[
+  \rho(B)\subseteq D\subseteq\rho(A).
+\]
+The first inclusion follows from bag agreement. For the second, an
+introduction adds only the new vertex rank, a join starts with the
+union of two aligned value sets, and a forget or edge instruction
+can only remove values. In particular the rank of an added edge
+is the minimum of two existing bag ranks. Canonicalization preserves
+the decoded set and a rescaling moves both sides together. Choose
+an original active vertex of the appropriate rank for each live pin.
+The resulting map preserves and reflects all comparisons, including
+ties. It may send several pins to the same vertex. Moreover, any
+independently chosen greedy forest on the original piece, compressed
+against the same terminals, has the row's terminal tests. Apply the
+spanning and trace arguments to that forest and use the comparison
+with the full piece. This says nothing about a bijection of occurrences
+between the two forests.
+
+At the root all selected edges
+have been introduced, giving agreeing ranks and a safe full run for
+the forced matching.
+
+Conversely, start with any successful graph rank certificate and
+keep its vertex ranks fixed throughout the tree. Every piece is safe.
+The bag bits agree with global activity and record coverage by local
+selections. Freshness gives a vacant slot at introduction. A departing
+active vertex is locally covered. At a selected edge both slots are
+free of prior coverage by the matching property, and their ranks
+agree. The two sides of a join cannot both cover the same vertex.
+For introduction or join, order the actual decoded pin values together,
+including ties, and take the dense comparison code of this order.
+It occurs in the enumerated list since it respects both restrictions
+or the single old restriction at introduction. The terminal test and
+output argument now give a surviving position at the parent with the
+same original ranks. Induction gives a forced root history.
+
+Thus a graph matching has a forced history exactly when it is uniquely
+restricted. This compares existence in both directions. Counting how
+many positions realize each number of levels requires more information.
+
+\paragraph{Incidence maps throughout the schedule (unverified Lean draft).}
+Fix linear orders on the original vertices and unordered pairs for
+the reductions. For each bundle before collection, we can choose a
+derivation and a single rational assignment on the original vertices
+with the following property. At every node the numbered row maps to
+the reduction of a safe forest on the original active vertices.
+The maps identify the private vertices and the exposed occurrences
+bijectively, preserve incidences up to reversal and decode both the
+active bag ranks and the segment scores on one increasing scale.
+The support passed to the next step is exactly the support produced
+at this node. In particular the two child supports at a join come
+with their actual scan decisions on the exposed occurrences.
+
+First fix a matching and use the list with prescribed activity.
+The empty leaf has empty support, and both bijections are empty
+by the reduction bounds. Introducing an inactive vertex leaves
+the active piece unchanged. A fresh active vertex is an isolated
+terminal. Adjoining it throughout the old contraction trace leaves
+the eligible vertices and the incident choices unchanged. Carry the
+maps through the permutation of the new row. At a forget step move
+the departing slot to the extra private position. Invert this move
+on its image only, leaving the vacated slot unused. All old segments
+survive the scan by acyclicity. The old contractions remain valid
+for the smaller terminal set, so the comparison by blocked colorings
+applies to the two final reductions. An inactive edge needs just the
+output permutation. For an active edge or a join use the fixed lift
+above on the child supports. In each case the matching guard supplies
+equality of the endpoint ranks for any newly selected edge.
+
+To align a child with a chosen code, extend the correspondence on
+its visible values to an increasing embedding of the rational line.
+Apply it throughout the child derivation, including hidden ranks.
+On each earlier support the scores change by this embedding on the
+first coordinate, preserving comparisons and the tie rule on names.
+The same trace and both maps therefore work with the new ranks.
+At introduction use the coded value for the fresh vertex. At a join
+the two assignments agree on the overlap because every shared active
+vertex is a bag pin. Patch them there. This induction constructs the
+maps without assuming any child decoding. At the root the resulting
+assignment is a rank certificate. The matching partition transfers
+the construction to a masked bundle with its weight and degree
+unchanged, provided the required edges belong to the graph.
+In reverse, forgetting the maps leaves a member of the program
+list. Each stored code occurs in the enumeration, each edge step
+belongs to the forced list and each forget step uses the scheduled
+slot. Induct up the list operations and apply the partition in
+reverse. Thus masked membership of a specified bundle is equivalent
+to existence of such a derivation for a matching obeying the masks.
+
+Conversely, with a certificate prescribed, take the codes of the
+actual rational values as in the terminal argument. The maps give
+the terminal tests by renaming and compression. Each segment rank
+comes from an active vertex, since its named occurrence has the
+minimum of its original endpoint ranks. Thus the tests give an
+accepted step at which we can construct the next maps, keeping the
+prescribed ranks throughout. This gives existence in both directions.
+Repeated equal bundle values need not identify a unique derivation.
+
+\paragraph{Candidate count (unverified Lean draft).}
+For $n,m\le 3b$ the row count above is bounded by
+$(4b+2)^{3b+4m}\le(4b+2)^{15b}$, counting the two endpoint coordinates
+separately. Summing over both dimensions and allowing one additional
+pin at introduction gives bounds
+\[
+ S=(4b+2)^{15b+2},\qquad C=1+(7b+2)^{7b+1}.
+\]
+There are at most $S$ stored keys, since each appears only once.
+A join has at most $b+6b$ pins. Introduction has at most $b+3b+1$,
+plus the separate inactive choice. Charging all raw code functions,
+including those failing the filters, therefore costs at most $C$
+candidate visits per key or pair. The two edge choices, one forget
+and one leaf also fit this budget. With one table per node the total
+for $D$ instructions is at most $DS^2C$.
+
+The input to collection at one node contains at most $S^2C$ entries.
+Each suffix gives a table with distinct keys contained in the final
+key set. Inserting from right to left, stopping at the first equal
+key, therefore costs at most $S$ key comparisons per entry. Charge
+one exhaustive cut search per attempt, and one canonical search per
+emission, even for an unchanged row. The three scans have at most
+$7b+1$ vertices and as many occurrences, including padding. A row
+search may try every candidate of the right dimensions and two
+permutations on at most $3b$ names each. Bounding permutations by
+functions gives the following total budget for predicate trials.
+\[
+ D S^2 C \bigl((7b+1)2^{7b+1}+(4b+2)^{21b}+S\bigr).
+\]
+Each compression log also has length equal to the decrease in the
+number of vertices. Below we combine these
+counts with bounded arithmetic and give a written implementation
+bound for an explicitly supplied schedule.
+
+\section{Signed optimization via a canonical table}
+
+The repository also contains a different implementation in Lean. Its canonical
+states use threshold connectivity tables for the inside and outside of the
+bag. Its proof includes Kotzig's theorem, the rank certificate, and exact
+natural-weight optimization on valid nice decompositions. We use that
+optimizer as a value oracle. This section does not identify its states with
+the compressed forests in Section 3.
+
+Let $A$ be any set of selectable edges, and let the objective $w$ take
+integer values. Run the natural-weight optimizer on the original graph with
+weight $\max(w(e),0)$ on $A$ and zero elsewhere. Write $v(A)$ for the result.
+Every uniquely restricted matching contained in $A$ has signed weight at
+most $v(A)$. For the reverse inequality take an optimizer for the modified
+weights and keep just its positive edges in $A$. The remaining matching is
+uniquely restricted, since any alternative on its endpoints could be
+extended by all the removed pairs. Its signed weight is exactly $v(A)$.
+The mask only changes the objective. Removing an unselectable edge from
+the graph itself could destroy an alternating cycle and invalidate the test.
+
+To recover a witness, start with the set of entries of an edge list and fix
+$k=v(A)$. For each entry $e$, discard it from the current set $R$ if
+$v(R\setminus\{e\})=k$. At every step $v(R)=k$. After a failed deletion,
+every weight-$k$ solution in the remaining set contains $e$, since otherwise
+it was already a solution when deletion was tested. This persists under
+further restrictions. At termination an optimum in $R$ exists and contains
+every surviving edge, so $R$ itself is an optimum. Repetitions are harmless.
+
+With all introduced edges listed this returns a signed optimum for the
+graph. The reduction uses one initial call and one call per list entry.
+Each call has the same transition count bound as the natural optimizer.
+This gives polynomial overhead and does not establish the linear dependence
+discussed for backtracking in Section 3. Erasing zero-weight choices can
+change multiplicities, so this argument does not justify counting optima.
+
+The Lean files \texttt{SignedOptimizer.lean} and \texttt{Recover.lean} prove this reduction
+for finite linearly ordered vertex types. The theorem \texttt{recoverSigned\_spec}
+covers arbitrary lists of selectable edges. The theorem
+\texttt{recoverSigned\_optimal} specializes to a list containing exactly the
+introduced edges of a valid width-$t$ nice decomposition. For a list of
+length $q$ and a decomposition of $L$ nodes, it proves optimality of the
+returned matching and bounds the aggregate table transition count by
+$$
+(q+1)L\,2^{(t+2)(18\lfloor\log_2(t+2)\rfloor+72)}.
+$$
+This count assumes tabulation and excludes bit costs, list processing,
+and decomposition construction.
+
+For a required set $R$ and selectable set $A$, add
+$1+2\sum_{e\in A}|w(e)|$ to the weight of each required edge.
+Any feasible solution containing $R$ beats every solution missing a
+required edge, since the bonus exceeds the entire objective range.
+Among solutions containing $R$ it is a constant shift.
+In \texttt{Mandatory.lean}, \texttt{recoverRequired} returns an optimum
+or reports infeasibility if the recovered matching misses a requirement.
+\appendix\section*{Counting and sampling}
+The optimization algorithm extends to computing the entire cardinality histogram of uniquely restricted matchings in $2^{O(t\log(t+2))}\operatorname{poly}(N)$ bit time on general graphs. This includes the number of maximum-cardinality such matchings, exact lexicographic ranking and unranking, and uniform sampling at any given cardinality. The crucial point is to cancel rank witnesses rather than count a matching separately for every rank order. The same time also counts maximum signed binary-weight URMs by an optimum filter. This is not a count for an arbitrary binary weight target.
+
+\section{Tied cohorts are simultaneous bridges}
+
+Fix a matching $M$ and its induced endpoint graph. At a rank value $r$, let $S_r$ be the chosen edges belonging to matched pairs of rank exactly $r$. Just before processing the entire key bucket $(r,0)$ in descending Kruskal, the earlier edges are precisely those of the rank-$\ge r$ induced suffix graph minus $S_r$. In particular all unchosen edges of minimum rank $r$ are earlier. Contract the connected components of this earlier graph. All new edges of the bucket survive exactly when they form a forest in the contracted multigraph (no loops or parallel 2-cycles). This is equivalent to every edge of $S_r$ being a bridge of the full suffix before any pair of rank $r$ is removed: a failure is exactly a cycle containing a projected bucket edge. Thus a weak rank order is successful exactly when each low-to-high cohort consists of currently available matching bridges, eligible simultaneously.
+
+For a uniquely restricted matching, a nonempty remainder always has an available matching bridge by Kotzig's theorem. Removing the endpoints of any subset of currently available matching bridges leaves a unique matching on its remaining endpoints. Conversely no successful complete rank order exists for a nonunique matching. Equivalently recursively remove a nonempty cohort of currently available bridges at a time.
+
+For all pairs of a matching partitioned into successful ordered batches $S_1,\dots,S_g$, assign the sign $(-1)^{|M|+g}=\prod_i(-1)^{|S_i|+1}$. The signed sum is exactly one for each uniquely restricted matching, including the empty matching, and zero for any other matching. Induct: if the current available bridge set is the nonempty $B$, the contribution of each descendant is one and the first stage has signed total
+$$
+\sum_{\varnothing\ne S\subseteq B}(-1)^{|S|+1}=1.
+$$
+This is where multiple witnesses cancel. There is no need to define or test a lexicographically first bridge order.
+
+\paragraph{Formal reference sum.}
+For a finite linearly ordered vertex type the formalization computes
+this sum mathematically by recursion with fuel at least the matching
+size. To see the zero case directly, every perfect matching on the
+same endpoints contains the entire chosen bridge batch. Subtracting
+it leaves the same remaining endpoint set for both matchings.
+Uniqueness of the remainder thus implies uniqueness before deletion,
+and hereditary uniqueness proves the converse. Induction now gives
+the indicator of unique restriction, using Kotzig and the batch sum
+above in the positive case. Summing over all matchings satisfying
+an additional predicate and required and allowed edge constraints
+gives the exact conditioned count and hence an unranking bijection.
+This reference sum uses classical predicates. The comparison below
+proceeds via dense endpoint orders and the positions of the expanded
+numbered histories.
+
+\paragraph{Finite reference oracle (unverified Lean draft).}
+Enumerate all subsets $M$ of the current allowed set containing the
+current requirements. With unit weights and selectable mask $M$, the
+optimizer of Section~7 returns $|M|$ precisely when $M$ is uniquely
+restricted. Indeed, an attaining subset of that size equals $M$.
+All graph edges remain present for the uniqueness test.
+
+For signed optima fix the original required and allowed sets $R,A$.
+Compute the maximum of the bonus objective of Section~7 on $A$ once.
+Require $R\subseteq M\subseteq A$ and equality with that fixed value
+at every subsequent query. If the original masks are infeasible,
+no admissible matching passes the subset tests. Otherwise every
+maximizer contains $R$ and the bonus is constant among matchings
+containing $R$. Ranking adds the size of the exclusion branch whenever
+the requested matching includes the next edge. This inverts unranking
+even for repeated entries, since an already decided edge has one
+empty branch. The enumeration cost is exponential in $|A|$.
+
+\paragraph{Endpoint orders and the reference polynomial (unverified Lean draft).}
+For a matching $M$ let $\mathcal C(M)$ consist of the dense weak orders
+on $V(M)$ agreeing on matched endpoints and admitting the full witnesses
+of Section~6 at every node. Use the level numbers as rational ranks.
+Each order is counted once, regardless of how many forests witness it.
+Sending each endpoint to its unique incident matching edge pulls a
+weak order of $M$ back to the endpoints. Reading one end per edge
+inverts this operation on agreeing orders, preserving the number $g$
+of levels. By the certificate equivalence this restricts to a bijection
+between successful peeling orders and $\mathcal C(M)$. Since $g\le |M|$,
+the sign $(-1)^{|M|+g}$ equals the peeling sign $(-1)^{|M|-g}$.
+The endpoint sum thus equals the bridge recursion separately for each
+matching. Any predicate and both edge masks may filter the outer sum.
+
+In particular let $\mathcal M_w$ denote the matchings of weight $w$
+satisfying the masks, and $\mathcal U_w$ the uniquely restricted
+members. In $\mathbb Z[z]$ the reference identity is
+\[
+ P_w(z)=\sum_{M\in\mathcal M_w}\ \sum_{\nu\in\mathcal C(M)}
+   (-1)^{g(\nu)}(-z)^{|M|}
+ =\sum_{M\in\mathcal U_w} z^{|M|}.
+\]
+A nonempty $\mathcal U_w$ makes at least one coefficient positive.
+This identity describes the reference family at a specified weight.
+It gives no efficient algorithm for an arbitrary target weight.
+
+\section{Conditional signed tables}
+
+Use the exact finite states and join operations in the optimization algorithm, with a \textbf{fixed deterministic} rule for greedy ties and canonical encodings of anonymous tree vertices. A concrete active set, partial matching and assignment of real ranks to active vertices then has at most one state at every tree-decomposition node. Which state is produced depends only on rank comparisons. Real numbers are convenient here; any finite weak order has rational representatives, and the algorithm stores no real or rational numerical data.
+
+Give a chosen edge a factor $-z$ rather than an objective weight. The table for a state is an integer polynomial. Condition on any fixed tuple of distinct visible numeric values consistent with the state's recorded rank classes. For each discrete partial matching choice, partition assignments to the remaining active-vertex ranks into relative weak-order cells, allowing equality to pinned visible values. A cell with $d$ distinct unpinned values has contribution $(-1)^d$. The state value is the sum of those signed cells times $(-z)^{|M_x|}$ over all partial matching choices that deterministically generate the state. Each visible bottleneck token equals the rank of some active vertex, but the corresponding active vertex need not be named in the state. Within a cell the token value is determined by the weak order and fixed canonical transition. This definition is independent of representative pinned values. It can also be read as the compactly supported Euler integral of the fiber, since each cell is a product of open ordered intervals of total dimension $d$.
+
+Two elementary identities justify the needed manipulations without appealing to a topological integration theorem.
+
+\begin{enumerate}
+\item \textbf{Pinning extra visible values.} Consider a cell of $p$ distinct free classes in a gap between old visible ranks. Place one more fixed anchor in that gap. There are $p+1$ possible placements of the free classes relative to it with no equality, contributing $(-1)^p$ each, and $p$ ways to let one class equal it, contributing $(-1)^{p-1}$ each. Their sum is $(-1)^p$; if $p=0$ the second term is absent. Repeatedly insert extra anchors. This refines a child's hidden classes relative to ranks brought in by its sibling or by a newly active vertex, with unchanged total coefficient.
+\item \textbf{Multiplying pinned child fibers.} In a common gap, let the two hidden chains respectively have $p$ and $q$ rank classes. Their merged weak order is an interleaving by steps that take the next left class, the next right class, or tie both next classes. Each step creates one free class and has sign $-1$. The signed Delannoy recurrence
+$$
+D(p,q)=-D(p-1,q)-D(p,q-1)-D(p-1,q-1)
+$$
+has edge values $D(p,0)=(-1)^p$, $D(0,q)=(-1)^q$, and unique solution $D(p,q)=(-1)^{p+q}$. This is exactly the product of the child signs. Apply in each gap between all pinned values, using the first identity to refine the children's old cells to that anchor set. Classes fixed at anchors do not carry extra signs. The child active vertices outside the bag are disjoint, so there is no forced identification between hidden variables.
+\end{enumerate}
+
+\paragraph{Cancellation for a prescribed visible merge (unverified Lean draft).}
+Mark each distinct class in each child's increasing chain as pinned
+or free. Write $P(L)$ for the subsequence of pinned classes of $L$ and
+$d(L)$ for its number of free classes. A full merge takes the next
+left class, right class or both. Project each step to the pinned sides
+it takes. Drop a step if neither side contributes a pin, counting one
+minus sign. In particular, a tie between a free class and a pinned
+class projects to a unilateral step with no minus sign.
+
+For any integer function $F$ of the resulting visible path, let
+$I(L,R;F)$ sum its signed values over the list of all full merges,
+keeping multiplicities. Then
+\[
+ I(L,R;F)=(-1)^{d(L)+d(R)}I(P(L),P(R);F).
+\]
+Induct on the chain lengths. With both heads pinned all three steps
+pass to the visible recurrence unchanged. With just the left head
+free, the right-only and tied terms give the same visible prefix.
+Their remaining free counts differ by one, so they cancel. Taking the
+left head alone gives the required minus sign. The opposite case is
+symmetric. With both heads free, the two unilateral terms each give
+the desired product sign and the tied term its negative. For a single
+chain each free step contributes one minus sign.
+
+On pinned chains a path consuming exactly their lengths occurs once.
+For a numbered join code, sort the union of the two sets of visible
+values and label each value by the sides containing it. The shared
+bag values occur on both sides, and duplicate pins contribute no extra
+steps. This union equals the exposed values of the numbered scan.
+Take $F$ supported on the resulting path with value the emitted
+projection sign, or zero on rejection. Given the two visible chain
+lengths, the identity computes the whole local signed sum for that path.
+
+One can keep the class labels throughout. Recursively prepend the
+left head, the right head or their tagged pair, consuming exactly the
+heads used. The three first tags are disjoint. Induction gives every
+labelled chain with the two prescribed restrictions exactly once.
+Now tag each pinned class with its numeric value in the branch code.
+Erase free classes from each step and drop empty steps. The two
+numeric restrictions and the sequence of visible directions determine
+the entire projected chain, by reading its heads. Provided the child
+pin lists equal the two restrictions of the sorted code, testing this
+chain for equality gives exactly the path test above. A visible tie
+must carry the same expected number on both sides. Active introduction
+uses a singleton pinned right chain and projection factor one.
+
+For a successful join, write $g$ for the full chain length, $a$ for
+the code length in distinct values and $k$ for the number of distinct
+live ranks in the emitted row before canonicalization. Indexing ranks
+by counts of smaller tokens preserves equality and inequality, even
+if padding changes the indices. Hence $k$ is the cardinality of the
+surviving value set. It is a subset of the exposed values, so $k\le a$.
+The hidden steps contribute $(-1)^{g-a}$ and the emitted factor is
+$(-1)^{a-k}$. Their product is the direct cell sign $(-1)^{g-k}$.
+
+\paragraph{All levels of one numbered history (unverified Lean draft).}
+For the signed calculation we can discard class labels. Keep a list
+of bits in increasing order of the full levels, with a one exactly
+at a level visible in the row. Call this list a profile. Its length
+can exceed the bag size. A history carries a list of profiles, each
+with its own position even if all its bits coincide with those of
+another profile. At a leaf the list contains one empty profile.
+This expansion serves only as a reference for the proof.
+
+The invariant says that the number of ones in each profile is the
+number of distinct live ranks of the key. Indeed a permutation
+witnessing canonicalization bijects the active bag and occurrence
+tokens and preserves their comparisons in both directions. Thus the
+first one always denotes the least live rank, the second denotes
+the next distinct rank, and so on. The same argument applies on each
+side of an admissible code. Reindexing by counts of smaller tokens
+can change the actual numbers but preserves this correspondence.
+
+At a join, take every pair of child profiles and every full merge
+path. Keep a path just when its projection is the sequence of sides
+in the sorted union of distinct code values. Mark a step visible
+if it takes at least one visible side. The number of ones is then
+the size of that union. For active introduction use a second child
+with the single profile $(1)$. Inactive introduction changes nothing.
+An edge instruction adds no distinct level, since the extra score
+copies an endpoint rank. Forgetting starts with the old terminal
+still exposed.
+
+Let $A$ be the exposed values and $K\subseteq A$ the surviving values
+read from the new terminals and retained occurrences on the input
+scale of the scan. Visit the ones in order, replacing each by the
+membership bit in $K$ of the corresponding element of sorted $A$.
+All old zeros stay in place. For example, if $A=\{2,5,9\}$ and
+$K=\{2,9\}$, the profile $(1,0,1,1)$ becomes $(1,0,0,1)$.
+The resulting profile has $|K|$ ones, and the sign from its zeros
+changes by $(-1)^{|A|-|K|}$, exactly the branch factor.
+
+For a history $h$, let $L_h$ be its list of profiles, $d_h$ its
+number of selections and $f(u)$ the number of zeros in $u$. Induction
+using the visible merge identity and the replacement rule gives
+\[
+    c_h=(-z)^{d_h}\sum_{u\in L_h}(-1)^{f(u)},\qquad
+    \sum_{u\in L_h}(-1)^{f(u)}\in\{-1,1\}.
+\]
+Here $c_h$ is the emitted history coefficient before aggregation.
+The induction respects both nested list expansions at a join. In
+particular every surviving history has at least one profile position.
+No comparison with original graph witnesses enters this identity.
+
+For any transition, first temporarily expose all old visible rank classes (and the newly introduced active rank, if any). At a join, enumerate the same common weak-order extensions used in optimization; each assignment determines one such order, with common bag ranks identified. With the exposed values pinned, multiply the child polynomials at a join, by the two identities above. At an edge selection multiply by $-z$. At every transition, after Kruskal and forest compression, multiply by $(-1)^h$ where $h$ is the number of distinct \textbf{exposed classes} absent from the final state's visible tokens. Indeed, each such class is a freely positioned rank value with specified order among the other lost classes and the surviving ones. Classes still equal to any retained rank are not charged again. Then add into the output state. At introduce vertex option an active rank may be inserted into an existing class or a gap; former hidden classes that tie the introduced rank are accounted for by identity 1. At forget vertex, any rank no longer associated with an active terminal is retained nonetheless if it is the minimum of a summary segment. Edges and joins can also remove visible classes, so projection factors are not restricted to forget nodes.
+
+Each compressed output token copies the rank of an input token; taking a segment minimum never creates a new number. If multiple real rank assignments yield the same relative order and abstract summary, one deterministic execution maps each to the same topology with a uniquely defined tuple of rank coordinates. Canonical ties cannot multiply such assignments: fix a single rule once and use it in both the numeric interpretation and the abstract transitions. At the same time two different input states or merge orders represent disjoint rank-and-matching cells before projecting, so they are correctly added rather than identified as one witness.
+
+At the empty root no ranks are pinned. All active vertices are matched, and for any successful concrete matching and any successful weak pair order there is exactly one cell of dimension $g$, the number of pair-rank classes. Its contribution is $(-1)^{|M|+g}z^{|M|}$. Appendix A gives coefficient one per genuinely uniquely restricted matching. This proves the histogram identity.
+
+\section{Complexity and exact sampling}
+
+The state and transition counts remain $2^{O(t\log(t+2))}\operatorname{poly}(N)$. Every polynomial has degree at most $\lfloor n/2\rfloor$. Coefficients of intermediate tables have polynomial bit length: the underlying signed expression counts at most $2^{O(m+n\log(n+2))}$ partial discrete choices and weak orders, including all visible relative-order refinements. Straight polynomial multiplication and addition preserve the bit bound.
+
+One can also bound temporary coefficients without assuming cancellation.
+Let $D$ count nice nodes and let $C\ge2$ bound the number of local
+choices for fixed child keys, including order extensions. We can take
+$\log C=O((b+1)\log(b+2))$. A history chooses one local branch per
+node, so a subtree of $d$ nodes has at most $C^d$ histories. Each
+contributes one signed monomial. In a join product the pairs of
+child histories are distinct, and different degree splits partition
+these pairs. Partial convolution sums, partial bucket sums and any
+subset surviving best-weight filtering therefore have magnitude at
+most $C^d$. This gives $2+\lceil D\log_2 C\rceil$ signed bits even
+during accumulation. With $B$ bits per input weight, a score needs
+at most $B+\lceil\log_2(m+1)\rceil+1$ bits. Schoolbook arithmetic on
+these integers and on polynomials of degree at most $n$ costs
+polynomial time per branch for a supplied polynomial-size tree.
+For a tree of size $2^{O(t)}n$, polynomial factors in $D$ are
+absorbed in the parameter factor and polynomial graph-size bound.
+
+For ranking and unranking, impose membership or nonmembership on a sequence of input edges, by forbidding the appropriate branch at their introduce-edge node. An edge forbidden as a matching edge must remain present as an unselected edge when both of its endpoints are active. With that proviso the same histogram proof holds, since restricting edge selections does not affect the rank witnesses of any admissible matching. Use successively conditioned counts to rank a target edge indicator in lexicographic order or unrank a specified integer. Each call is within the same width bound and there are only polynomially many calls. Drawing a uniform integer of the desired range and unranking gives exact uniform sampling. At the largest nonzero degree this samples maximum-cardinality matchings without any conditioning on a weight encoded in binary.
+
+\paragraph{Table recurrence over numbered histories (unverified Lean draft).}
+A history chooses an accepted local branch at each instruction.
+Two codes giving identical outputs still give two list positions.
+For coefficients in a commutative ring store a pair $(w,p)$ or an
+absent value. Combining independent contributions multiplies their
+coefficients and adds weights. An edge choice of weight $w$ contributes
+$(w,-z)$ if selected and $(0,1)$ otherwise. Multiply the coefficient
+by the projection sign. Alternatives use the operation
+\[
+ (u,p)\oplus(v,q)
+ =\left(k,\mathbf 1[u=k]p+\mathbf 1[v=k]q\right),\qquad k=\max(u,v).
+\]
+Absence is the identity for alternatives and annihilates a product.
+A present pair with zero coefficient stays present.
+
+For any function assigning a continuation pair or absence to each
+key, evaluate a list by multiplying each position by its continuation
+and taking the sum under $\oplus$. Combining equal keys preserves
+every such evaluation by distributivity. Expanding a unary instruction
+amounts to replacing the continuation at each key by the evaluation
+of its branch list. At a join do this twice, first fixing the left
+key and evaluating the right table, then evaluating the left table
+with that result as continuation. Induction therefore permits
+aggregation at every node. Taking the continuation $(0,1)$ only at
+the all-inactive empty-forest key gives absence exactly when no history
+ends there. Otherwise it gives the attained maximum and the signed
+sum over all histories at that maximum.
+
+\paragraph{Optimum and size histogram (unverified Lean draft).}
+Assume a valid supplied decomposition and that every required edge
+belongs to the graph. The partition by forced matching below, together
+with the two inductions of Section~6, identifies the support of the
+history list at weight $w$ with nonemptiness of $\mathcal U_w$.
+Reading a position over any commutative coefficient ring preserves
+its integer weight. Consequently the numbered evaluator returns
+absence exactly in the infeasible case. Otherwise its weight is
+attained and maximal, even if the coefficient at that weight vanishes.
+This conclusion uses neither a sign test nor a census assumption.
+
+For the histogram over $\mathbb Z[z]$, the key identity equates the
+sum of the unaggregated history terms at each $w$ with $P_w(z)$.
+At the returned maximum the coefficient of $z^i$ therefore counts
+the size-$i$ optima. Taking all weights zero gives the full size
+histogram, including the empty matching when the masks permit it.
+
+\paragraph{Reduction to an unsigned comparison (unverified Lean draft).}
+At the empty root the invariant forces every profile bit to be zero.
+For each weight $w$, form two multisets
+\[
+\begin{aligned}
+ T_w &= \bigl[\,(d_h,|u|) : h\text{ has weight }w,\ u\in L_h\,\bigr],\\
+ R_w &= \bigl[\,(|M|,g(\nu)) : M\in\mathcal M_w,\ \nu\in\mathcal C(M)\,\bigr].
+\end{aligned}
+\]
+We show $T_w=R_w$ with multiplicities for every $w$ below.
+Applying $(d,g)\mapsto(-1)^g(-z)^d$ and summing gives the desired
+identity. The direct proof of attainment works
+independently for each forced matching. Membership of a particular
+output in the original list can be explained by more than one
+derivation, so it cannot by itself count those derivations.
+
+\paragraph{Reduction to one matching (unverified Lean draft).}
+Fix a valid decomposition. Split the expanded list at an introduced
+edge $e$ by removing $e$ from the allowed set in one copy and adding
+it to the required set in the other. At its unique introduction
+this partitions the selection branches, including the case of an
+empty branch. Elsewhere the partition passes through the expansion
+by concatenation, since at a join only one child contains $e$.
+The same split partitions the masked graph matchings. Once all
+edges have been decided, any surviving history forces the unique
+possible matching by the selection projection. Consequently the
+original list, up to permutation, is the concatenation of programs
+with both masks equal to $M$, over all admissible matchings $M$.
+This holds before collecting equal outputs. Requirements must be
+graph edges. Extra allowed nonedges have no instruction.
+
+In a forced program the local selection is $M$ intersected with
+the introduced edges. The covered slots therefore record local
+saturation. Activity at an introduction can also be fixed, using
+\emph{global} saturation in $M$. To see this, filter a piece by
+agreement on its current bag. Pull that condition back through
+each branch. At a forget of $x$, no edge outside the child can
+cover $x$. A successful forget requires an active $x$ to be covered,
+and an inactive slot is uncovered. Thus the erased activity bit
+agrees with membership in $V(M)$. A join imposes the same condition
+on both children. At the root the filter is vacuous, so prescribing
+activity this way preserves the forced list in order.
+
+Changing all objective weights to zero preserves states, selection
+counts and profile lists position by position. Let $L(M)$ list all
+profile lengths in this zero-weight program with prescribed activity
+and selection. The comparison for every objective and both masks
+with graph-edge requirements is equivalent to
+\[
+  L(M) = \bigl[\,g(\nu) : \nu\in\mathcal C(M)\,\bigr]
+  \quad\text{as multisets for every graph matching }M.
+\]
+For sufficiency, restore the degree $|M|$ and the weight of $M$
+to each block and concatenate. For necessity, set both masks to
+$M$, use zero weights and project the comparison at zero onto its
+second coordinate. For a single query it suffices to establish the
+displayed equality for its admissible uniquely restricted matchings.
+For every other graph matching both lists are empty by the forced
+history test and the endpoint certificate criterion.
+
+\paragraph{Labelling the positions (unverified Lean draft).}
+Fix any graph matching $M$ throughout the induction. A position consists of one history occurrence and
+one profile occurrence within it. Equal entries can occur more than
+once. For a node with active ground $A$, label each position by a
+rational assignment $p$ to the original vertices. Two assignments
+represent the same label precisely when they give the same weak
+order on $A$. Use the following invariant.
+\begin{enumerate}
+\item Forgetting labels gives a permutation of the program's list of
+positions. Distinct positions have distinct labels.
+\item The assignment realizes the row in the terminal comparison of
+Section~6. If $D$ is the decoded set of live ranks, the profile in
+that position is the list of membership bits for $D$ along the
+increasing enumeration of $p(A)$.
+\item Every global successful assignment agrees on $A$, up to weak
+order, with a label on the list.
+\end{enumerate}
+The last clause permits local orders that cannot be completed.
+A label can be moved to any representative of the same order.
+Extend the finite increasing map on $p(A)$ to the rational line,
+apply it to the decoding as well, and change values outside $A$
+freely. Since $D\subseteq p(A)$, every bit is preserved.
+
+At a join with grounds $A,B$, use a word of left, right and joint
+steps on the increasing enumeration of $p(A)\cup p(B)$. Each
+step says which sets contain the value. The two restrictions of the
+order and this word determine the full labelled order. Indeed, for
+two realizations with the same word, match the two sorted unions
+in order. This identifies both left sets and both right sets.
+On each side there is just one increasing bijection of the value
+sets. The prescribed child comparisons therefore force the image of
+each vertex rank. Conversely the labelled order recovers both
+restrictions and the word.
+
+For the list calculation, decorate each step by the bit or bits it
+consumes. The list of these decorated words has no repetitions:
+the first direction and the two remaining child lists determine the
+recursive call. Erasing the directions of invisible sides gives
+exactly the program's path list with multiplicity. On deleting steps
+with no visible side we obtain the direction word on the two decoded
+live sets. The bit for a full step is one precisely when at least one
+of its consumed bits is one. Thus a joint step with just one visible
+side gives a single visible direction while retaining the full tie
+for the label.
+
+For fixed child rows this visible word identifies at most one code.
+Match two candidate sorted unions as above, now on the exposed
+values. The order on each child's pins is prescribed, so the map
+identifies the ranks of corresponding pins, including repeated
+pins at one value. The two sides cover the code domain. Both codes
+index a token by the number of strictly smaller tokens, hence agree
+pointwise. The same proof works for insertion with a singleton
+right side. The code enumeration has no repetitions.
+
+To realize any position of an accepted branch, first give the full
+steps arbitrary strictly increasing rational values. Map each
+child's full value set in order to its designated steps. Matching
+the visible word to the code gives one common rescaling of the
+code onto the exposed values. The pin argument gives pointwise
+agreement, so the assignments coincide on all shared vertices,
+which are active bag pins. Patch the assignments and use the
+terminal comparison to read the accepted scan. The membership
+bits on the exposed levels are replaced by the bits for its actual
+survivor set, with the old zeros left in place. This is precisely
+the new profile. For an active introduction assign the new value
+to the fresh vertex. Inactive introduction adds no level. Edge and
+forget instructions keep the labelled order and apply the same
+membership update, with an inactive edge preserving all live values.
+
+For coverage, restrict a global certificate to the two children
+and move their labels to those numerical values. The union now
+specifies the full word. The visible values determine a code in the
+enumeration, and the certificate and coverage guards ensure acceptance
+as in Section~6. Thus the corresponding position is present.
+Uniqueness follows in reverse order. Equal labels force the same
+child positions by induction, then the same full word, its decorated
+steps and the same code. Edge and forget have at most one output for
+a fixed child position. At a leaf there is a single empty order.
+Interchanging the loops over child profiles and branch codes only
+permutes the list, so these arguments apply before any aggregation.
+
+At the root the ground is $V(M)$. Compress each label to its dense
+order. It has exactly the profile length in levels, and realizes
+the full graph certificate. Every member of $\mathcal C(M)$ occurs
+by coverage. Two dense orders agreeing in all comparisons coincide
+since both are onto their respective initial intervals. Separation
+therefore gives a permutation of $\mathcal C(M)$, proving the length
+identity and hence $T_w=R_w$. The labelled lists are proof objects.
+The table never enumerates these lists.
+
+\paragraph{Conditioning the numbered solver (unverified Lean draft).}
+Let $w$ be the original maximum for masks $R,A$. For a query with
+extra masks $Q,D$, use $R\cup Q$ and $A\cap D$. Return zero if a
+requirement is absent from the introduced edge list, the restricted
+problem is infeasible, or its maximum differs from $w$. Otherwise
+read the coefficient of the desired size, or evaluate at one to count
+all sizes. The restricted family lies inside the original one, so
+its maximum cannot exceed $w$. Thus this rule counts precisely the
+members of the fixed optimum family satisfying the new masks.
+With a decision list covering the undecided allowed edges, the
+exclusion-first rank and unrank maps are inverse, even with repeated
+entries. This supplies a bijection from valid indices without
+specifying how to generate a random index.
+
+\paragraph{Stored integers and convolution (unverified Lean draft).}
+Use $C$ from Section~6, and put
+\[
+  H=(\lfloor\log_2(b+1)\rfloor+4)(7b+1)+1,\qquad C\le 2^H .
+\]
+The history bound follows directly on the compiled lists. A unary
+instruction has at most $C$ outputs per history, and a join has at
+most $C$ per ordered pair. The same row invariants hold before
+aggregation. Probe any stored key. Distinctness identifies the probe
+with its actual entry, so the recurrence expresses its polynomial as
+a sum of at most $C^d$ signed monomials. By the matching projection
+each term has degree at most $\lfloor n/2\rfloor$. Every coefficient
+therefore has magnitude below $2^{Hd+1}$. If each input magnitude is
+at most $2^B$, the stored weight has magnitude at most $m_x2^B$ for
+$m_x$ edges introduced in the subtree.
+
+For two stored children with $d_1,d_2$ nodes, an accumulator summing
+any $q$ products of coefficient pairs has magnitude at most
+$qC^{d_1+d_2}$ by the triangle inequality. This includes every prefix
+of a schoolbook coefficient convolution.
+
+During collection give a signed monomial budget one, adding budgets
+for sums and multiplying them for products. A raw emission uses at most
+$C^d$ terms, by the stored bounds in its children and the unit branch
+term. A probe of any table formed from a suffix sums at most $S^2C$
+such contributions. Put $J=(\lfloor\log_2(b+1)\rfloor+3)(15b+2)$,
+so $S\le 2^J$. Every intermediate bucket coefficient consequently has
+magnitude below $2^{2J+H+Hd+1}$.
+
+The drafts also bound the raw rows and every suffix of the collection
+by the same degree and score limits. Allow degree $d$ for a subtree
+with $d$ instructions and weight magnitude at most the sum of absolute
+input weights there. Products add the two bounds. A competition takes
+the larger weight, and summing tied terms cannot increase the degree
+beyond the larger degree. Thus even a discarded entry fits $d+1$
+coefficient slots and has weight magnitude below
+$2^{\lfloor\log_2 m_x\rfloor+1+B}$, taking the logarithm term as
+zero for $m_x=0$.
+
+If a node emits $q$ raw rows and retains $s$ keys, collection makes
+exactly $q-s$ calls to the value competition. Each insertion either
+increases the length by one or stops at one equal key. A unary bind
+makes $q$ value products, and the two nested binds of a join make
+$2q$. Pricing a product at $P$ and a competition at $A$ bounds these
+calls over the tree by $DS^2C(2P+A)$. This excludes the final probe,
+branch construction and all key processing. We next give a bounded
+alternative for the value ring and combine the local counts.
+
+\paragraph{One residue per entry (unverified Lean draft).}
+Let $m$ count introduced edges at the root. Set
+\[
+  R=2^{m+1},\qquad k=(m+1)^2,\qquad R^{m+1}=2^k.
+\]
+Use $\mathbb Z/2^k\mathbb Z$ throughout, with indeterminate
+specialized to $R$ modulo $2^k$. Keep the signed objective separately.
+A ring homomorphism on the second coordinate commutes with every
+operation of the compiled evaluator. Indeed, the branch lists depend
+only on the keys and instructions. Products add scores, and a
+competition selects summands using only the two scores. Zero
+residues are retained. Thus mapping each entry commutes with a bind,
+right-to-left collection, and the root probe, by induction on the
+lists. Induction on the instructions gives equality even for the
+ordered lists before collection. Mapping also commutes with dropping
+a prefix, so the score bounds above cover all temporary entries
+with this same root modulus.
+
+For a feasible call let $\mathcal F$ be the family at the optimum.
+After cancellation the root residue represents
+\[
+  Z=\sum_{M\in\mathcal F}R^{|M|}\le 2^m R^m < 2^k.
+\]
+Only this final inequality is needed to lift from the residue.
+Intermediate signed sums and products may wrap freely. Every digit
+count is below $R$, since the entire family has size at most $2^m$.
+More explicitly, put $Z_i=\sum_{M\in\mathcal F,\ |M|\ge i}
+R^{|M|-i}$. Then $Z_i=|\{M\in\mathcal F:|M|=i\}|+RZ_{i+1}$,
+so $Z_i=\lfloor Z/R^i\rfloor$. Read field $i$ for a prescribed
+size at most $m$, return zero for larger sizes, or add the $m+1$
+fields for the total. This also works at $m=0$. The same calculation
+at each conditioned call, comparing its score with the initial
+one, gives the same counts and both index maps.
+
+\paragraph{Combining work counts (unverified Lean draft).}
+Use the earlier $J,H$ and define
+\[
+ A=2J+H,\quad T=(\lfloor\log_2(b+1)\rfloor+4)(21b+2),
+ \quad L=A+T+4 .
+\]
+Charge one setup, $S^2$ for the child loops, all candidate visits,
+the earlier search and collection trials, a further $(4b+2)^{21b}$
+per emission for the entire function domains in the key search,
+the value calls at unit price, and a scan of the completed table
+at every node for the final lookup. Each cut, key and table size
+bound is at most $2^T$, and $S^2C\le 2^A$. Thus each of the three
+trial totals is bounded by $2^{A+T}$ per node. The value calls
+cost at most $3\cdot 2^A$ there. Summing all charges gives at most
+$2^L$ per node and $qD2^L$ over any $q$ calls on the same
+decomposition, even if the masks depend on earlier results.
+These units count local operations.
+
+\paragraph{Residue gate counts (unverified Lean draft).}
+Charge one per binary XOR, AND and OR gate, allowing free wires,
+constants and fan-out. For inputs $a,b$ and carry $c$ use
+$p=a\mathbin{\mathrm{xor}}b$, sum $p\mathbin{\mathrm{xor}}c$ and
+carry $(a\land b)\lor(p\land c)$. The eight cases give sum plus
+twice carry equal to $a+b+c$ as integers. Chaining from the low end
+gives ordinary addition with a final carry at cost $5k$. Dropping
+that carry is correct in the residue ring. For multiplication scan
+the multiplier from high to low. At each bit double the accumulator
+with one adder and use another to add the multiplicand masked by
+that bit. The result follows by the binary expansion, using $11k^2$
+gates. For a competition supply two flags saying which scores attain
+the maximum. Mask both inputs and add, at cost $7k$. Both flags
+are set on a tie.
+
+In addition to the bind products allow one product per emission
+for the local sign and factor. Thus at most three products and
+one competition per emission suffice. The scheduled residue budget
+is at most
+\[
+ D\,2^{2J+H}(33k^2+7k).
+\]
+This covers the residue arithmetic in the binds, local factors and
+collection. It excludes the circuits providing the score flags,
+control, addressing and the final lookup.
+
+\paragraph{Signed scores and ordered tables (unverified Lean draft).}
+Let $h=\lfloor\log_2 m\rfloor+1+B$, with logarithm term zero at
+$m=0$, and $s=h+1$. Encode a signed objective $z$ as $z+2^h$ on
+$s$ bits. The sum of absolute weights in any subtree is less than
+$2^h$. The two inputs at a bind have disjoint weight allowances,
+including the intermediate product of the right child and the local
+factor at a join. Hence each required sum fits. Add the two encoded
+values, then add $2^h$ modulo $2^s$ to restore one bias. The two
+adders use $10s$ gates.
+
+For encoded values $x,y$, the carry of $x+(2^s-1-y)+1$ tests
+$x\ge y$. Complementing by XOR with one and adding costs $6s$.
+Test both directions, so both flags hold at equality. With the
+first flag $a$, select each score bit by
+$y_i\mathbin{\mathrm{xor}}(a\land(x_i\mathbin{\mathrm{xor}}y_i))$.
+This costs another $3s$. A product of values therefore costs
+$10s+11k^2$ and a competition $15s+7k$. With the same allowance
+for local residue factors the bound becomes
+\[
+  D\,2^{2J+H}(33k^2+7k+35s).
+\]
+
+Load the local branch rows in these encodings. Child values stay on
+wires through both binds and through right-to-left collection.
+Decoding commutes with each extension by the sum bound, and with
+each insertion by the two flags. Induction gives the same ordered
+lists, including repeated keys before collection. After collection
+keys are distinct, so the first matching entry decodes to the
+residue solver's answer, with absence preserved. At a feasible root
+wire bits $i(m+1)$ through $(i+1)(m+1)-1$, numbered from zero at
+the low end, give the count for size $i$, for $0\le i\le m$.
+Indeed, splitting a bus after $d$ places expresses its value as
+the low value plus $2^d$ times the remaining value. Apply this
+twice and use the digit formula. No division gates are needed for
+these fixed output fields. The gate count
+prices the value calls. Encoding the inputs, generating branches,
+processing keys, control, addressing and final lookup still require
+the implementation argument below.
+
+\paragraph{Bit implementation on a supplied decomposition (written only).}
+Let $N$ be the binary input length including the explicit graph,
+valid nice decomposition, masks, weights and decision list. Use
+$b=t+1$ slots and tabulate once per node per call. Assign slots
+by scanning bags from the root, reusing the least vacancy.
+Precompute the edge indices, node order, flags and slot maps by
+polynomially many scans of the input and slot arrays. This costs
+$\operatorname{poly}(N+b)$ bits of work per call. Neither the
+proof histories nor the sets of endpoint orders are materialized.
+
+Use arrays of $O(b+1)$ entries of $O(\log(b+2))$ bits for the
+discrete row and each local trial. Enumerate pin assignments by
+incrementing the active coordinates in array lexicographic order,
+skipping the constant padding. Test density, all required comparisons,
+and the degree and matching conditions by scanning pairs of entries.
+This produces the filtered order directly. Sort at most $7b+1$
+occurrences by score and the specified tie order by insertion.
+For each occurrence enumerate Boolean cuts with a binary counter,
+testing separation and the already retained edges by scans.
+In compression rescan all vertex--edge pairs to find the least
+eligible vertex and its strongest incidence, updating endpoints by
+one further scan. Every iteration removes a vertex. The signs and
+renumbered ranks use lists of distinct values obtainable by pairwise
+comparisons. For a key, enumerate candidate rows and two functions
+on the private and occurrence indices. Each function has at most
+$3b$ entries with at most $4b+2$ choices per entry. Test bijectivity
+by pairs, compare unordered endpoints, flags and token comparisons,
+and retain the lexicographic minimum. These procedures take
+$\operatorname{poly}(b+1)$ bit operations per charged attempt or
+trial, including failed functions and terminating counter tests.
+The empty key can be cached from a leaf.
+
+Store emissions in order and traverse them backwards for collection,
+one sequential key scan per insertion, stopping at equality. Copying
+or comparing a key costs $O((b+1)\log(b+2))$ bits. Compare or add
+signed scores in $O(B+\log(m+2)+1)$ bit operations, allowing a
+sign and a carry. All partial scores fit by disjointness of introduced
+edges. For residues use $k$ low bits, with linear addition and
+negation and $O(k^2)$ multiplication by shifted additions, discarding
+high bits. The final probe scans one table. Field extraction, mask
+changes, count sums and index subtraction cost polynomial time in
+the input length, with counts at most $2^m$. An initial solve and
+at most one exclusion query per decision suffice for either map.
+
+For precision about memory access, over $q$ calls the above loops
+touch at most $(1+qD2^L)\operatorname{poly}(N+b)$ bits apart from
+addresses. Addresses into an allocation of this size have length
+$O(L+\log(qD+2)+\log(N+b+2))$. Even simulating each access by a
+scan of the entire allocation on a tape costs at most a polynomial
+in the displayed budget. For polynomial $q$ this is still
+$2^{O(t\log(t+2))}\operatorname{poly}(N)$ bit time. This argument
+specifies an implementation of the recurrence. A Lean refinement
+to bit operations, including the prices of these loops, is open.
+
+\section{Count exact binary-weight optima without interpolating weights}
+
+For each deterministic optimization state retain its maximum feasible numeric weight independently of its signed polynomial. In a second signed pass, keep only transitions whose local objective plus the maxima of their child states equals the stored optimum at the destination. Equivalently, carry a pair (best feasible weight, signed polynomial) and add the polynomials of all equal-best contributions. A zero polynomial does not invalidate a feasible weight and must not be used to fall back to a lower weight.
+
+For any complete maximum-weight matching and any of its successful rank certificates, each partial witness must attain the recorded maximum in its deterministic abstract state. Otherwise substitute a better witness of that same state, reparameterizing its ranks to agree with the pinned numeric tokens. Future deterministic transitions depend only on those tokens and the summary, so they would produce a heavier complete matching, a contradiction. This holds for \textbf{each} rank certificate of each true optimum. Conversely a successful root witness retained by the filter attains the correct root maximum. Thus the filter does not delete any term needed for the exact signed cancellation of an optimal matching, and consequently counts every optimum once. The polynomial may still track cardinality within the maximizing set. Conditioning edge selections gives lexicographic unranking and exact uniform sampling among weighted optima: when the restricted maximum is below the initial global maximum, its branch contributes zero. Weight arithmetic needs only polynomial bit length; in particular the algorithm never tries to interpolate at arbitrary binary score degrees.
+
+\section{Checks and limits}
+
+The companion Python replay implements the signed merge and projection on the same canonical, join-capable tree-decomposition states as the optimizer. It directly compares cardinality histograms, rank/unrank branches, and nonbipartite witnesses against literal induced-perfect-matching enumeration. The independent signed audit checks the tied-cohort equivalence and cancellation separately. The canonical replay verifies 137 cardinality histograms and 113 cardinality unrank queries, plus 32 binary-weight optimal histograms and 62 weighted-optimum unrank queries. The independent signed replay checks 4,241 endpoint graphs and 250 path-order histograms; a separate glue replay checks 120 two-child histograms and 3,913 compatible merged weak orders.
+
+A further audit compares 3,982 complete node tables, including 107
+joins, against direct enumeration of 159,647 partial matching and
+weak-order cells. For each cell it checks selected-edge safety by
+deleting each selected edge in turn and testing threshold reachability
+in the full piece. It reuses the greedy and compression routines to
+name the output key, carrying concrete ranks through the trace.
+The sign is computed once from matching size and the number of
+distinct ranks absent from the output pins. This avoids using the
+local projection signs or interleaving recurrence in the reference
+sum. The comparison includes attainable keys with zero coefficient.
+All 297 root comparisons also passed direct perfect-matching enumeration.
+These finite checks share code for key construction and give no
+general proof of the recurrence.
+
+A further Python audit compares the full multisets of join codes
+and signed outputs on 2,442 pairs of synthetic rows, including
+private branch vertices and parallel segments. Of 779 codes, 388
+fail the selected-loss test. On all graphs on four labelled vertices
+it checks 729 unit probes, 1,458 required-mask and weight combinations
+and 873 ranking round trips. These comparisons exercise Python models.
+
+A fixed-slot Python model compares 5,254 whole node tables, including
+134 joins, both to expansion without intermediate filtering and to
+direct enumeration of 181,753 numeric rank cells. The latter tests
+safety by full-piece threshold reachability and computes the total
+hidden sign once. Both computations use the same canonical numbering.
+The comparison retains 63 attainable entries of zero mass and exercises
+668 forget branches with at least three incident edges. All 394 roots
+agree with literal induced perfect-matching enumeration. These are
+finite Python checks. The Lean drafts still require compilation,
+axiom checks and kernel replay.
+
+A separate comparison keeps the entire branch history up to each node
+before aggregation. Restrict each numeric cell to its children, pull
+their pin values back to the parent scale, and recover the introduction
+or join order. Sum the signs of cells mapping to each individual history.
+All 81,485 histories agreed with the sums over 81,779 accepted cells.
+Of the 128 histories with multiple cells, 57 ended at joins. The
+largest fiber contained 13 cells. At 175 roots the check also compared
+820 individual matching contributions with literal uniqueness. It
+shares the slot model's branch and numbering routines. Independently,
+for both chain lengths from zero through four, 961 pairs of pin masks
+gave 127,241 full merges projecting to 10,271 visible merges, all with
+the predicted signed sums.
+
+A finer audit fixes one numeric matching and rank cell per child
+and one accepted branch before summation. It weaves labelled classes
+and reconstructs parent ranks, checking agreement on shared vertices.
+In reverse it enumerates parent assignments directly and recovers the
+child cells and branch by restriction. All 82,018 accepted cells at
+2,604 nodes agreed in both directions without duplicates. All 81,706
+local sums agreed, including 88 join groups with multiple cells.
+The full threshold test agreed with scans in two opposite tie orders, including
+3,220 rejected cells. At 175 roots, membership and signed mass agreed
+with literal uniqueness for 832 matchings. This Python audit shares
+the slot model's numbering, branch and numeric replay routines.
+
+The profile audit compares the entire multiset of bit lists at each
+history with direct vertex orders. Across 2,697 nodes it found 84,549
+positions in 82,459 histories. Within histories, 1,569 positions
+repeated an earlier profile. The largest family had 541 positions.
+At 178 roots a separate recursion on the original graph enumerated
+nonempty subsets of currently available matching bridges. The counts
+by matching and number of batches agreed, as did all 356 unsigned
+comparisons grouped by weight, size and level count for zero and
+signed weights. The node comparison shares the Python numbering and
+numeric replay. These checks supply no Lean verification.
+
+On 165 small graph and decomposition inputs, a further Python
+check compared forced and activity-constrained lists for 841
+matchings. The 1,170 profile positions agreed by length with
+direct orders. A separate forest pass used two opposite tie orders
+on original occurrence names. It checked acyclicity and threshold
+spanning after lifting in 46,430 cases, including 398 failures of
+selected-edge safety. In 46,032 recompressions the multisets of
+endpoint pairs and scores agreed, while the surviving names differed
+in 130 cases. The history pass shares the earlier branch routines.
+The forest pass does not reproduce the numbered tie order.
+
+A separate finite audit enumerated Boolean colorings of 1,036 small
+scored pieces with at most three terminals. It compared the difference
+test with deletion of each selected occurrence. In 57,264 gluings of
+safe inputs, the sum test agreed with deletion on both full and
+compressed unions, including 34,389 rejections. The 23,591 successful
+readbacks across pieces and unions recovered the bag values, retained
+value set and terminal cuts. This check shares the Python scan and
+canonicalization.
+
+Using the numeric Python replay, another pass tested 67,004 assignments
+on original graph pieces. Deletion agreed with the verdict, including
+2,835 rejections. In the 64,169 successful cells all decoded values
+came from active vertices. There were 82 occurrences of a distinct
+live value absent from the active bag, counted once per value per
+cell. Comparing terminal bottlenecks also recovered the same connected
+pairs and scores, with 102,732 connected pairs counted across cells.
+These checks supply no Lean build evidence.
+
+A labelled replay followed 855 fixed matchings on 165 inputs.
+It retained the full directions as it read the program's profile
+lists in order. Restricting the reconstructed orders recovered
+both child orders and all 14,378 paths. These included 683 ties
+between two hidden levels and eight ties of a visible and a hidden
+level. All 33,174 positions across 14,167 pieces agreed with direct
+enumeration on the prescribed active ground. There were 999
+repetitions of a profile within a block with the same input positions
+and branch. Across the 2,224 root orders, the signed sums agreed
+with literal uniqueness for every matching. The 660 optimum
+histograms agreed with direct enumeration. In 5,068 further table
+queries, 181 restricted maxima were strictly lower and contributed
+zero. All 1,433 indices round-tripped both with and without a size
+filter, comparing to the corresponding sorted families. The replay
+shares the Python numbering, branch lists, numeric scan and safety
+test. It does not check the Lean implementation.
+
+A further finite check on 163 inputs compared 155,416 accepted
+readbacks with reductions on the original vertex names. It included
+29 opened segments and 67 changes of surviving occurrence names.
+A residue replay compared 9,612 node tables with signed arithmetic,
+including 18 rows with zero residue. It checked 493 feasible initial
+histograms and 2,294 index round trips against literal families.
+These replays share the numbered Python transitions. A separate
+gate check covered all 21,845 ordered input pairs at widths zero
+through seven and 392 pairs at larger widths through 256 bits.
+
+On 165 inputs a Python replay built a rational assignment for
+each guided history, then restricted successful root orders back
+down the same choices. All 70,392 readbacks agreed on the named
+supports and maps, including 506 restrictions with a different
+order on hidden values. The 1,337 successful root orders covered
+all 1,205 root histories. This check shares the numbered branch
+and numeric replay routines. A signed circuit check compared
+87,764 ordered score pairs and 65,530 sums within range. In 44
+runs on 11 inputs all 396 node tables agreed with the integer
+calculation reduced modulo the root modulus, including ten tied
+competitions with zero output residue. All 89 output fields at
+35 feasible roots and nine absent answers agreed with literal
+enumeration. These finite tests do not check the Lean proofs.
+
+Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
+the equal-best Cartesian join under a destination bound, and root filtering
+given per-matching cancellation. Exact conditioned counts give an
+exclusion-first unranking bijection, hence uniform sampling from uniform
+indices. Lean also derives those counts for supplied finite certificate
+families under a pairing hypothesis. Within each matching the involution
+pairs signs to zero except at a distinguished cell where the pair sum
+is two. Summing twice gives one exactly when that cell is present.
+Required and allowed edge filters restrict whole matching fibers, so
+the same identity applies to every unranking query. The bridge recursion above gives an independent proof for a reference
+family without assuming a pairing. Lean also verifies the anchor sum,
+multiplication of interleaving totals across gaps, and composition of
+projection signs: for nested sets of values the two successive losses
+are disjoint and their union is the total loss. The link to actual
+numbered positions and the resulting histogram and indexing statements
+are unverified drafts, as are the schedule-wide incidence maps and
+the bounded value circuits. A bit-level implementation proof, construction of a nice
+decomposition from a general decomposition and generation of random
+bits remain open in Lean.
+We make no priority or arbitrary binary-weight exact counting claim.
+\end{document}

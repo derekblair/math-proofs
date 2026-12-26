@@ -1,0 +1,137 @@
+import URMEdge
+import URMReadout
+
+namespace URMForestLift.Reduction.Summary.Bits.Program
+open Finset URMChoice
+variable {b n m j k : ℕ} {R : Type} [CommRing R]
+
+/-- A fixed width suffices. Label slots follow a vertex throughout its
+connected bag subtree and may be reused once the vertex is forgotten. -/
+abbrev State (b : ℕ) := Σ n : ℕ, Σ m : ℕ, Row b n m
+
+def Good (u : State b) :=
+  Clean u.2.2 ∧ u.1 ≤ 3*b ∧ u.2.1 ≤ 3*b ∧ canonical u.2.2 = u.2.2
+
+def key (s : Row b n m) : State b := ⟨n,m,canonical s⟩
+
+def initial (b : ℕ) : Row b 0 0 :=
+  (fun _ => false,fun _ => false,Fin.elim0,Fin.elim0,fun _ => 0)
+
+theorem initial_good (b : ℕ) : Good (key (initial b)) := by
+  refine ⟨clean_canonical _ ?_,Nat.zero_le _,Nat.zero_le _,canonical_idem _⟩
+  exact ⟨fun i => Fin.elim0 i,fun _ _ => ⟨rfl,fun e => Fin.elim0 e⟩⟩
+
+section Codes
+variable {E : Type} [Fintype E] (a : Fin b → Bool)
+    {q : ℕ} (f : Fin q → E) (hf : Function.Surjective f)
+
+/-- Compare codes by a deterministic array. Pad unused bag positions
+only here, after the rank extensions have been enumerated. -/
+def array (c : Code (Pins a E)) : Token b q → ℕ :=
+  Sum.elim (fun i => if h : a i = true then (c (.inl ⟨i,h⟩)).val else 0)
+    (fun j => (c (.inr (f j))).val)
+
+include hf in
+theorem array_injective : Function.Injective (array a f) := by
+  intro c d eq
+  funext i
+  apply Fin.ext
+  cases i with
+  | inl i => simpa [array,i.property] using congrFun eq (.inl i.val)
+  | inr e =>
+    obtain ⟨j,rfl⟩ := hf e
+    exact congrFun eq (.inr j)
+
+def codeOrder (hf : Function.Surjective f) : LinearOrder (Code (Pins a E)) :=
+  letI := RowOrder.tokens b q (X := ℕ)
+  LinearOrder.lift' (array a f) (array_injective a f hf)
+
+def enumerate (hf : Function.Surjective f) (S : Finset (Code (Pins a E))) : List ↥S :=
+  letI := codeOrder a f hf
+  S.attach.sort (· ≤ ·)
+
+include hf in
+theorem enumeration (S : Finset (Code (Pins a E))) :
+    (enumerate a f hf S).Nodup ∧ (∀ i, i ∈ enumerate a f hf S) ∧
+    (enumerate a f hf S).length = S.card := by
+  letI := codeOrder a f hf
+  unfold enumerate
+  refine ⟨?_,fun i => (mem_sort (r := (· ≤ ·))).mpr (mem_attach S i),?_⟩
+  · apply Finset.sort_nodup
+  · simp
+
+end Codes
+
+def insertCodes (s : Row b n m) : List ↥(Introduce.cells s) :=
+  enumerate s.1 (Fin.cases none some : Fin (m+1) → Option (Fin m))
+    (by
+      intro v
+      cases v with
+      | none => exact ⟨0,rfl⟩
+      | some i => exact ⟨i.succ,by simp⟩) (Introduce.cells s)
+
+def joinCodes (s : Row b n m) (t : Row b k j) : List ↥(RowJoin.orders s t) :=
+  let f : Fin (m+j) ≃ (Fin m ⊕ Fin j) := finSumFinEquiv.symm
+  enumerate s.1 f f.surjective (RowJoin.orders s t)
+
+def finish (delta : ℤ) (factor : R) (e : Output.Entry b) : State b × Value R :=
+  (key e.2.2.1,delta,(e.2.2.2 : R) * factor)
+
+theorem finish_good (delta : ℤ) (factor : R) (e : Output.Entry b) (h : Output.Proper e) :
+    Good (finish delta factor e).1 :=
+  ⟨clean_canonical _ h.1,h.2.1,h.2.2,canonical_idem _⟩
+
+def introduce (x : Fin b) (u : State b) : Rows (State b) R :=
+  let s := u.2.2
+  if s.1 x then [] else
+    (u,0,1) :: (insertCodes s).map fun c => (key (Introduce.activate s x c),0,1)
+
+def forget (x : Fin b) (u : State b) : Rows (State b) R :=
+  (Forget.branch u.2.2 x).toList.map (finish 0 1)
+
+def edge (X : R) (x y : Fin b) (required allowed : Bool) (w : ℤ) (u : State b) :
+    Rows (State b) R :=
+  let s := u.2.2
+  (if required then [] else (Edge.branch s x y false).toList.map (finish 0 1)) ++
+  (if allowed then (Edge.branch s x y true).toList.map (finish w (-X)) else [])
+
+def join (u v : State b) : Rows (State b) R :=
+  ((joinCodes u.2.2 v.2.2).filterMap (RowJoin.combine u.2.2 v.2.2)).map (finish 0 1)
+
+/-- The slot schedule, graph and node constraints are supplied by the
+caller. Masks affect selection only. Each edge instruction is used once. -/
+inductive Tree (b : ℕ) where
+  | empty
+  | add (x : Fin b) (t : Tree b)
+  | drop (x : Fin b) (t : Tree b)
+  | edge (x y : Fin b) (required allowed : Bool) (w : ℤ) (t : Tree b)
+  | join (l r : Tree b)
+
+def compile (X : R) : Tree b → Plan (State b) R
+  | .empty => .leaf [(key (initial b),0,1)]
+  | .add x t => .unary (introduce x) (compile X t)
+  | .drop x t => .unary (forget x) (compile X t)
+  | .edge x y req allow w t => .unary (edge X x y req allow w) (compile X t)
+  | .join l r => .join join (compile X l) (compile X r)
+
+def solve (X : R) (t : Tree b) :=
+  eval (probe (key (initial b))) (table (compile X t))
+
+/-- With X the indeterminate this returns a signed histogram at the best
+weight. The reference here is all successful numbered branch histories. -/
+theorem solve_spec (X : R) (t : Tree b) :
+    let xs := histories (compile X t)
+    let root := key (initial b)
+    (solve X t = none ↔ root ∉ xs.map Prod.fst) ∧
+    ∀ v, solve X t = some v →
+      (∃ x ∈ xs, x.1 = root ∧ x.2.1 = v.1) ∧
+      (∀ x ∈ xs, x.1 = root → x.2.1 ≤ v.1) ∧
+      v.2 = (xs.map fun x => if x.1 = root then atWeight x.2 v.1 else 0).sum :=
+  readout (key (initial b)) (compile X t)
+
+end URMForestLift.Reduction.Summary.Bits.Program
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.initial_good
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.array_injective
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.enumeration
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.finish_good
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.solve_spec

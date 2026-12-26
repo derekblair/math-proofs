@@ -1,0 +1,583 @@
+# Count and sample uniquely restricted matchings at the same treewidth bound
+
+**Written argument, partial formalization.** The [optimization algorithm](README.md) extends to computing the entire cardinality histogram of uniquely restricted matchings in $2^{O(t\log(t+2))}\operatorname{poly}(N)$ bit time on general graphs. This includes the number of maximum-cardinality such matchings, exact lexicographic ranking and unranking, and uniform sampling at any given cardinality. The sum cancels repeated rank witnesses. The same time also counts maximum signed binary-weight URMs by an optimum filter. Counting at an arbitrary binary weight target lies outside this claim.
+
+## 1. Tied cohorts are simultaneous bridges
+
+Fix a matching $M$ and its induced endpoint graph. At a rank value $r$, let $S_r$ be the chosen edges belonging to matched pairs of rank exactly $r$. Just before processing the entire key bucket $(r,0)$ in descending Kruskal, the earlier edges are precisely those of the rank-$\ge r$ induced suffix graph minus $S_r$. In particular all unchosen edges of minimum rank $r$ are earlier. Contract the connected components of this earlier graph. All new edges of the bucket survive exactly when they form a forest in the contracted multigraph (no loops or parallel 2-cycles). This is equivalent to every edge of $S_r$ being a bridge of the full suffix before any pair of rank $r$ is removed: a failure is exactly a cycle containing a projected bucket edge. Thus a weak rank order is successful exactly when each low-to-high cohort consists of currently available matching bridges, eligible simultaneously.
+
+For a uniquely restricted matching, a nonempty remainder always has an available matching bridge by Kotzig's theorem. Removing the endpoints of any subset of currently available matching bridges leaves a unique matching on its remaining endpoints. Conversely no successful complete rank order exists for a nonunique matching. Equivalently recursively remove a nonempty cohort of currently available bridges at a time.
+
+For all pairs of a matching partitioned into successful ordered batches $S_1,\dots,S_g$, assign the sign $(-1)^{|M|+g}=\prod_i(-1)^{|S_i|+1}$. The signed sum is exactly one for each uniquely restricted matching, including the empty matching, and zero for any other matching. Induct: if the current available bridge set is the nonempty $B$, the contribution of each descendant is one and the first stage has signed total
+$$
+\sum_{\varnothing\ne S\subseteq B}(-1)^{|S|+1}=1.
+$$
+This is where multiple witnesses cancel. There is no need to define or test a lexicographically first bridge order.
+
+## 2. Conditional signed tables
+
+Use the exact finite states and join operations in the optimization algorithm, with a **fixed deterministic** rule for greedy ties and canonical encodings of anonymous tree vertices. A concrete active set, partial matching and assignment of real ranks to active vertices then has at most one state at every tree-decomposition node. Which state is produced depends only on rank comparisons. Real numbers are convenient here; any finite weak order has rational representatives, and the algorithm stores no real or rational numerical data.
+
+Give a chosen edge a factor $-z$ rather than an objective weight. The table for a state is an integer polynomial. Condition on any fixed tuple of distinct visible numeric values consistent with the state's recorded rank classes. For each discrete partial matching choice, partition assignments to the remaining active-vertex ranks into relative weak-order cells, allowing equality to pinned visible values. A cell with $d$ distinct unpinned values has contribution $(-1)^d$. The state value is the sum of those signed cells times $(-z)^{|M_x|}$ over all partial matching choices that deterministically generate the state. Each visible bottleneck token equals the rank of some active vertex, but the corresponding active vertex need not be named in the state. Within a cell the token value is determined by the weak order and fixed canonical transition. This definition is independent of representative pinned values. It can also be read as the compactly supported Euler integral of the fiber, since each cell is a product of open ordered intervals of total dimension $d$.
+
+Two elementary identities justify the needed manipulations without appealing to a topological integration theorem.
+
+1. **Pinning extra visible values.** Consider a cell of $p$ distinct free classes in a gap between old visible ranks. Place one more fixed anchor in that gap. There are $p+1$ possible placements of the free classes relative to it with no equality, contributing $(-1)^p$ each, and $p$ ways to let one class equal it, contributing $(-1)^{p-1}$ each. Their sum is $(-1)^p$; if $p=0$ the second term is absent. Repeatedly insert extra anchors. This refines a child's hidden classes relative to ranks brought in by its sibling or by a newly active vertex, with unchanged total coefficient.
+2. **Multiplying pinned child fibers.** In a common gap, let the two hidden chains respectively have $p$ and $q$ rank classes. Their merged weak order is an interleaving by steps that take the next left class, the next right class, or tie both next classes. Each step creates one free class and has sign $-1$. The signed Delannoy recurrence
+$$
+D(p,q)=-D(p-1,q)-D(p,q-1)-D(p-1,q-1)
+$$
+has edge values $D(p,0)=(-1)^p$, $D(0,q)=(-1)^q$, and unique solution $D(p,q)=(-1)^{p+q}$. This is exactly the product of the child signs. Apply in each gap between all pinned values, using the first identity to refine the children's old cells to that anchor set. Classes fixed at anchors do not carry extra signs. The child active vertices outside the bag are disjoint, so there is no forced identification between hidden variables.
+
+For any transition, first temporarily expose all old visible rank classes (and the newly introduced active rank, if any). At a join, enumerate the same common weak-order extensions used in optimization; each assignment determines one such order, with common bag ranks identified. With the exposed values pinned, multiply the child polynomials at a join, by the two identities above. At an edge selection multiply by $-z$. At every transition, after Kruskal and forest compression, multiply by $(-1)^h$ where $h$ is the number of distinct **exposed classes** absent from the final state's visible tokens. Indeed, each such class is a freely positioned rank value with specified order among the other lost classes and the surviving ones. Classes still equal to any retained rank are not charged again. Then add into the output state. At introduce vertex option an active rank may be inserted into an existing class or a gap; former hidden classes that tie the introduced rank are accounted for by identity 1. At forget vertex, any rank no longer associated with an active terminal is retained nonetheless if it is the minimum of a summary segment. Edges and joins can also remove visible classes, so projection factors are not restricted to forget nodes.
+
+Each compressed output token copies the rank of an input token; taking a segment minimum never creates a new number. If multiple real rank assignments yield the same relative order and abstract summary, one deterministic execution maps each to the same topology with a uniquely defined tuple of rank coordinates. Canonical ties cannot multiply such assignments: fix a single rule once and use it in both the numeric interpretation and the abstract transitions. At the same time two different input states or merge orders represent disjoint rank-and-matching cells before projecting, so they are correctly added rather than identified as one witness.
+
+At the empty root no ranks are pinned. All active vertices are matched, and for any successful concrete matching and any successful weak pair order there is exactly one cell of dimension $g$, the number of pair-rank classes. Its contribution is $(-1)^{|M|+g}z^{|M|}$. Section 1 gives coefficient one per genuinely uniquely restricted matching. This proves the histogram identity.
+
+## 3. Complexity and exact sampling
+
+The state and transition counts remain $2^{O(t\log(t+2))}\operatorname{poly}(N)$. Every polynomial has degree at most $\lfloor n/2\rfloor$. Coefficients of intermediate tables have polynomial bit length: the underlying signed expression counts at most $2^{O(m+n\log(n+2))}$ partial discrete choices and weak orders, including all visible relative-order refinements. Straight polynomial multiplication and addition preserve the bit bound.
+
+For ranking and unranking, impose membership or nonmembership on a sequence of input edges, by forbidding the appropriate branch at their introduce-edge node. An edge forbidden as a matching edge must remain present as an unselected edge when both of its endpoints are active. With that proviso the same histogram proof holds, since restricting edge selections does not affect the rank witnesses of any admissible matching. Use successively conditioned counts to rank a target edge indicator in lexicographic order or unrank a specified integer. Each call is within the same width bound and there are only polynomially many calls. Drawing a uniform integer of the desired range and unranking gives exact uniform sampling. At the largest nonzero degree this samples maximum-cardinality matchings without any conditioning on a weight encoded in binary.
+
+## 4. Count exact binary-weight optima without interpolating weights
+
+For each deterministic optimization state retain its maximum feasible numeric weight independently of its signed polynomial. In a second signed pass, keep only transitions whose local objective plus the maxima of their child states equals the stored optimum at the destination. Equivalently, carry a pair (best feasible weight, signed polynomial) and add the polynomials of all equal-best contributions. A zero polynomial does not invalidate a feasible weight and must not be used to fall back to a lower weight.
+
+For any complete maximum-weight matching and any of its successful rank certificates, each partial witness must attain the recorded maximum in its deterministic abstract state. Otherwise substitute a better witness of that same state, reparameterizing its ranks to agree with the pinned numeric tokens. Future deterministic transitions depend only on those tokens and the summary, so they would produce a heavier complete matching, a contradiction. This holds for **each** rank certificate of each true optimum. Conversely a successful root witness retained by the filter attains the correct root maximum. Thus the filter does not delete any term needed for the exact signed cancellation of an optimal matching, and consequently counts every optimum once. The polynomial may still track cardinality within the maximizing set. Conditioning edge selections gives lexicographic unranking and exact uniform sampling among weighted optima: when the restricted maximum is below the initial global maximum, its branch contributes zero. Weight arithmetic needs only polynomial bit length; in particular the algorithm never tries to interpolate at arbitrary binary score degrees.
+
+### Equal-best tables on numbered trees (UNVERIFIED Lean draft)
+
+In `URMChoice`, a value is absent or a pair of an integer and a
+coefficient in a commutative ring. Alternative branches compete by
+weight, adding coefficients at equality. Thus even $(w,0)$ defeats
+every smaller weight. Independent choices add weights and multiply
+coefficients. These operations distribute, including in the case of
+cancellation.
+
+The theorem `URMChoice.table_exact` in [URMRecurrence](URMRecurrence.lean) evaluates the stored list and the
+list of all histories against the same arbitrary continuation on keys.
+Equal keys can be combined before extending a list. For a join,
+fix the left key, evaluate the right table against the branch list,
+then use this as the continuation on the left. The induction compares
+both child tables with their unfiltered histories.
+
+[URMProgram](URMProgram.lean) instantiates this recurrence with the
+numbered transitions. Projection contributes a sign, selection a
+further factor $-z$. The root probe accepts just the all-inactive
+empty-forest key. The draft `solve_spec` compares the result to the
+maximum and signed mass over accepting histories, with multiplicity.
+The draft [`solve_all`](URMActivity.lean) removes the key condition
+at a valid root. Activity is supported on the bag, and an empty bag
+forces the canonical initial row.
+
+### Full endpoint cells and the solver (UNVERIFIED Lean draft)
+
+Fix a matching $M$. An endpoint cell in [URMRootMass](URMRootMass.lean)
+is a weak order on its saturated vertices, constant on pairs, that
+admits a full greedy witness at every node. Each order is counted
+once, with the witness existential inside the test. By
+[`full_iff`](URMSubtreeWitness.lean) the test is the rank certificate.
+[URMEndpointOrders](URMEndpointOrders.lean) expands an order on the
+edges of $M$ along the incident-edge map. Reading one endpoint per
+edge inverts this map on agreeing orders and preserves $g$, the
+number of levels. The resulting signed sum uses
+$(-1)^{|M|+g}=(-1)^{|M|-g}$. The canonical peeling indicator and
+the batch recursion thus give the same answer for each matching.
+The draft `conditioned_card` filters by any matching predicate and
+both masks.
+
+For a signed score $w$, [URMScoreCells](URMScoreCells.lean) sums
+$(-1)^g(-X)^{|M|}$ over full cells at that score satisfying the masks.
+Its coefficient of $X^i$ counts the uniquely restricted matchings
+of size $i$ at $w$. This is a mathematical reference sum. It can
+enumerate exponentially many matchings.
+
+[`solve_of_cells`](URMRootReduction.lean) assumes all requirements are
+graph edges and separates two statements about the numbered program.
+
+1. `Witnessed` supplies agreeing ranks and a safe full run for the
+   same matching that explains each surviving position.
+2. `Balanced` identifies the unaggregated sum at every score with the
+   signed endpoint polynomial at that score.
+
+The [terminal proof](URMCutWitness.lean) now supplies the first
+statement in draft. It recovers a successful rank assignment for
+each forced history, even if the total signed mass at that weight
+is zero. The converse [constructs a history](URMCutComplete.lean)
+for any supplied successful assignment. Consequently
+[`solve_optimal`](URMCutOptimum.lean) needs neither balance nor a
+nonzero coefficient to obtain feasibility and the optimum weight.
+[`solve_of_balance`](URMCutWitness.lean) uses the second statement
+for the size histogram. [`numbered_balance`](URMLevelSolver.lean)
+now supplies it in draft. The source is **UNVERIFIED**.
+
+### One visible merge at a time (UNVERIFIED Lean draft)
+
+Mark the ordered list of distinct classes on each side by a Boolean
+per class. A true bit means some pin has that value. For each full
+weak merge record which sides of every step have a pin. A tie with
+one pinned side appears as that side alone. A step with no pinned
+side disappears and incurs one minus sign. Keep the list positions
+separate when several full merges have the same projection.
+
+In [URMFiber](URMFiber.lean), `collapse` compares the signed sum
+against any integer function of this projected path with the sum for
+the two pinned subsequences. The multiplier is $(-1)^{p+q}$ for
+$p,q$ free classes on the respective sides. When only one head is
+free, taking the pinned head alone and tying the two heads leave the
+same visible prefix and opposite signs in the residual sums. When
+both heads are free, the two single steps give the product sign and
+the tie gives its negative.
+
+[URMVisibleMerge](URMVisibleMerge.lean) specializes this to a single
+visible path. Sort the distinct code values and mark each by the
+sides containing it. These values are exactly the old terminals and
+occurrence ranks exposed by the join scan. Given chains with the
+corresponding pinned subsequences, `join_fiber` charges the projection
+sign of that branch, or zero on rejection, times the two child signs.
+[URMClassMerge](URMClassMerge.lean) retains the labels of the classes.
+Every chain with the given two restrictions occurs once. A step
+records a left class, a right class or both. [URMPinnedChains](URMPinnedChains.lean)
+projects each step to its pinned numeric labels, deleting empty steps.
+The two projected restrictions and the step directions determine
+the whole visible list. Thus, when the child pin lists are the two
+restrictions of the sorted branch code, the visible-path test is
+equivalent to checking all numeric labels. A tie carrying unequal
+numbers fails this test.
+
+[URMCodeFibers](URMCodeFibers.lean) specializes the sum to the
+numbered join sign and to insertion of a singleton new pin, including
+a tie with a hidden child value. For a successful join,
+[URMRankLoss](URMRankLoss.lean) counts the distinct live values in
+the emitted row before canonicalization. If $a$ values were exposed
+and $k$ survive, the emitted sign is $(-1)^{a-k}$. Rank indexing
+preserves equality even with padding. [URMClassProjection](URMClassProjection.lean)
+combines this with the $g-a$ hidden steps of a full chain of length
+$g$. Thus the left side of `projected_mass` uses the direct sign
+$(-1)^{g-k}$. This labelled calculation assumes the two pin lists.
+The next construction uses their ordered positions instead.
+
+### Visibility at every level (UNVERIFIED Lean draft)
+
+A profile lists all distinct levels in increasing order. A one means
+some live token copies that level. A history carries a list of profiles,
+with a separate position for each merge, including repeated profiles.
+The leaf carries one empty profile. This reference can be exponential.
+
+* [URMPinTransport](URMPinTransport.lean) gives a bijection on live
+  pins preserving comparisons under canonicalization. The distinct
+  code values on each side of a merge correspond in order to that
+  child's ones. [URMInsertRanks](URMInsertRanks.lean) accounts for
+  the new active singleton, including equality with an old pin.
+* [URMSurvivors](URMSurvivors.lean) reads the surviving set $K$ on
+  the scan's input scale. The exposed set $A$ includes the old slot
+  at a forget. An active edge adds no distinct rank. The canonical
+  output has $|K|$ distinct live ranks and factor $(-1)^{|A|-|K|}$.
+* [URMProfileMerge](URMProfileMerge.lean) interleaves both full
+  profiles, retaining paths with the code's visible directions.
+  Each step gives one bit, set if either side supplies a pin.
+  [URMProfile](URMProfile.lean) replaces each one by the membership
+  bit of its exposed value in $K$, preserving every old zero position.
+* [URMProfileHistory](URMProfileHistory.lean) and
+  [URMProfileBranches](URMProfileBranches.lean) use the numbered
+  branch lists. In [URMProfileProgram](URMProfileProgram.lean),
+  `Bundle.expansion` recovers every history in list order. For $d$
+  selections its coefficient is $(-X)^d$ times the sum of $(-1)^f$
+  over profiles with $f$ zeros each. This sum is a unit, so each
+  history has a profile position.
+
+At a valid root there are no ones. [URMProfileCensus](URMProfileCensus.lean)
+forms the multiset of pairs $(d,g)$ at each weight, reading $g$ as
+the profile length. Summing $(-1)^g(-X)^d$ gives the expanded polynomial
+at that weight. The reference reads the same statistics from full
+endpoint orders. The predicate `SameCensus` requires a permutation
+between the two lists at every weight.
+
+[URMCensusSolver](URMCensusSolver.lean) uses this comparison to get
+`Balanced`. Even inclusion of supports gives `Witnessed` at the empty
+root. The matching from the reference position has the correct weight
+and size, and all root coverage bits are zero. It need not recover the
+private decisions of that particular derivation. The direct terminal
+proof works on the individual forced lists before their concatenation.
+
+### Fixing one matching (PARTIAL, UNVERIFIED Lean draft)
+
+Assume a valid supplied decomposition and require only graph edges.
+The allowed set may contain nonedges. [URMMaskSplit](URMMaskSplit.lean)
+splits the actual list at one introduced edge by erasing it from
+the allowed mask in one program and inserting it into the required
+mask in the other. A conflict can give an empty list. Freshness at
+introduction and disjointness at joins isolate the one branch point.
+[URMMaskFamily](URMMaskFamily.lean) gives the corresponding disjoint
+partition of matching candidates. Iterating in [URMPartition](URMPartition.lean)
+gives a permutation of the bundled list, and also of the original
+signed histories, with the concatenation of runs in which both masks
+are fixed to a matching $M$. Equal outputs retain all their positions.
+An unselected active edge still enters the scan.
+
+In [URMForcedSelection](URMForcedSelection.lean) the local selection
+is $M$ intersected with the introduced edges. This determines coverage,
+weight and degree. Activity is global. [URMActiveReverse](URMActiveReverse.lean)
+recovers the bit erased at a forget because coverage is necessary
+for an active vertex, inactive slots are uncovered and no outside
+edge can match the departing vertex. [URMGuided](URMGuided.lean)
+pulls agreement with $V(M)$ back through every operation. At the
+empty root prescribing each new activity by $V(M)$ preserves the
+entire forced list in order. [URMEraseWeights](URMEraseWeights.lean)
+sets all objective weights to zero while leaving every state, degree
+and profile list unchanged.
+
+For fixed $M$, `ExactLevels` asks for equality of two multisets of
+natural numbers. On one side take every profile length in that
+prescribed zero-weight program. On the other take the number of
+levels of each successful dense endpoint order in `Graph.cells`.
+[URMFixedLevels](URMFixedLevels.lean) restores $|M|$ and the weight of
+$M$ on each block. Hence [URMGuidedSolver](URMGuidedSolver.lean)
+reduces `SameCensus` for all objectives and masks to `ExactLevels`
+for every graph matching. The converse follows by fixing both masks
+to $M$, taking zero weights and projecting onto the level count.
+For a particular query `solve_guided` needs the comparison only for
+its admissible matchings.
+
+### The labelled census (PARTIAL, Lean UNVERIFIED)
+
+[`labelled_root`](URMLevelSolver.lean) states the comparison before
+forgetting the labels. For any graph matching and any weight function
+there is a list of triples consisting of a bundle, one of its profiles
+and a rational vertex assignment. The bundle/profile projection is a
+permutation of all the forced positions. Mapping the assignments to
+dense endpoint orders gives a permutation of `Graph.cells`. At each
+position the number of levels is the length of that profile. In
+particular the draft `exact_levels` covers every successful matching
+as well as the empty and rejected cases.
+
+The intermediate comparison [`Book`](URMLevelBook.lean) only needs to
+cover restrictions of global successful ranks. It also requires that
+two different positions have different orders on the full active
+ground of the piece. [`Frame`](URMLevelFrame.lean) identifies each
+profile with the membership bits of the actual live set in the sorted
+full value set, including all private levels. The terminal proof
+ensures the former is a subset of the latter. Relabelling by any
+assignment with the same comparisons preserves the profile.
+
+[`matching_weave`](URMLevelMix.lean) recovers the list of paths as
+a projection of distinct words, with a direction and the consumed
+child bits at each step. For given child lists, the directions alone
+determine the word. Consider two placements of the full levels with
+the same direction list. Match the two sorted unions in order.
+[`route_align`](URMLevelRoute.lean) shows that this maps both side
+sets simultaneously. Its restriction to either side is the only
+increasing bijection between the respective value sets. Thus every
+vertex rank is forced up to the same common relabelling. Conversely
+the full labelled order recovers the two restrictions and the word.
+For the visible word the same argument fixes every code comparison
+on the pins. Indexing by counts of smaller tokens makes the two
+[codes](URMLevelCodes.lean) identical, even with shared bag slots.
+
+In the [join](URMLevelJoin.lean), give full steps increasing rational
+coordinates, rescale the two children to those coordinates and align
+the visible code. Both assignments agree on the overlap because every
+shared active vertex supplies a bag pin. Patch and apply the scan
+comparison. [Projection](URMLevelOrder.lean) updates the ones by
+membership in the retained set. For the reverse direction the child
+labels can be moved to the actual global certificate. Its ranks
+determine the full directions, its visible code is listed and the
+certificate passes the branch guards. An active introduction uses
+the same calculation with a singleton. At edge and forget nodes
+the order is unchanged and a fixed child position has at most one
+output. [`guided_book`](URMLevelProgram.lean) composes these facts
+on the actual lists. Disjointness is proved on labelled orders even
+when histories or profiles repeat.
+
+At the root, [`dense_unique`](URMLevelDense.lean) uses surjectivity
+onto the initial interval of levels. Agreement in all comparisons
+then implies equality of orders. The labelled permutation gives
+`numbered_census` and hence `numbered_balance` at every weight.
+[`solve_histogram`](URMLevelSolver.lean) applies this identity to
+the maximum score. These statements are draft source claims pending
+the coordinator's fresh build, axiom checks and kernel replay.
+
+### Integer sizes (UNVERIFIED Lean draft)
+
+Write $b=t+1$, $C=1+(7b+2)^{7b+1}$ and
+$H=(\lfloor\log_2(b+1)\rfloor+4)(7b+1)+1$. For a scheduled subtree
+of $d$ instructions there are at most $C^d$ histories. Each has a
+matching $M$ and a term $\pm X^{|M|}$. Reading a stored row via its
+key therefore gives degree at most $\lfloor |V|/2\rfloor$ and each
+coefficient has magnitude below $2^{Hd+1}$. For $m$ introduced edges
+of magnitude at most $2^B$ the stored weight has magnitude at most
+$m2^B$. At a join with children of sizes $d_1,d_2$, any $q$ products
+of their stored coefficients sum to magnitude at most $qC^{d_1+d_2}$.
+These statements do not require cancellation within a matching.
+They leave the full cost of table evaluation open.
+
+[URMTermBudget](URMTermBudget.lean) and [URMPartialBuckets](URMPartialBuckets.lean)
+also treat the temporary buckets. A signed monomial costs one term.
+Budgets add for sums and multiply for products. The raw contribution
+after combining the child tables with a branch costs at most $C^d$
+terms. A probe after collecting any suffix sums at most $S^2C$ such
+contributions, where $S=(4b+2)^{15b+2}$. Put
+$J=(\lfloor\log_2(b+1)\rfloor+3)(15b+2)$. Then $S\le 2^J$ and
+every coefficient of each partially collected entry has magnitude
+below $2^{2J+H+Hd+1}$. This estimate also covers losing scores that
+would disappear in the completed table.
+
+[URMTemporary](URMTemporary.lean) and [URMStorage](URMStorage.lean)
+give a common allocation for temporary rows, with $d+1$ coefficients
+and score magnitude at most the sum of absolute weights introduced
+in the subtree. [URMValueCalls](URMValueCalls.lean) counts one value
+product per unary emission and two per join emission. Collecting $q$
+emissions to $s$ keys makes exactly $q-s$ calls to the value competition.
+At supplied prices $P,A$ respectively, the total is bounded by
+$DS^2C(2P+A)$ before the root probe. Bit costs for these operations
+and the remaining table processing require a separate argument.
+The bounded version below avoids storing coefficient arrays.
+
+## 5. Subset reference (UNVERIFIED Lean draft)
+
+Fix required edges $R$ and allowed edges $A$. For any candidate $M$,
+give the optimizer unit weights with selectable mask $M$. A value of
+$|M|$ is equivalent to unique restriction of $M$, since only $M$ itself
+can attain that cardinality within the mask. The probe retains every
+input edge in the graph. For a query with masks $Q,D$, enumerate the
+subsets of $D$ containing $Q$ and apply the probe and a fixed filter.
+This reference incurs exponential cost in $|D|$.
+
+For weighted optima use the required-edge bonus from the optimization
+report. Keep the original constraint $R\subseteq M\subseteq A$ and the
+original optimum of the bonus objective fixed throughout all queries.
+An infeasible requirement gives an empty family. Otherwise the bonus
+is constant on the feasible family and the selected maximizers are
+exactly the signed optima. To rank a member, visit the decision list
+in order and add the number of completions excluding each edge that
+the member includes, updating the masks at every decision. With a
+list covering $A\setminus R$, this inverts exclusion-first unranking.
+The draft in `URMBestOracle.lean` relates these counts to the bridge
+sum.
+
+### Queries using the numbered table (PARTIAL, Lean UNVERIFIED)
+
+[`tableCount`](URMLevelIndex.lean) uses the polynomial returned by
+the numbered solver. Fix the original masks $R,A$ and optimum $w$.
+Intersect an additional query $Q,D$ by using $R\cup Q,A\cap D$.
+A requirement missing from the introduced edge set gives zero.
+An infeasible query or a smaller restricted optimum also gives zero.
+Otherwise use one coefficient for a prescribed size, or evaluate at
+one for all sizes. `tableCount_card` proves the corresponding fiber
+cardinality in draft whenever $w$ bounds all original feasible
+weights. `table_indices` gets that bound from the original result
+and applies the exclusion-first bijection and both inverse laws.
+The Lean definition uses the noncomputable polynomial interface.
+It supplies no implementation cost or source of random bits.
+
+### Bounded residue queries (PARTIAL, Lean UNVERIFIED)
+
+Fix $m$ introduced edges at the root and put $R=2^{m+1}$,
+$k=(m+1)^2$. [Radix.packed](URMRadixSolve.lean) runs the existing
+numbered evaluator with the residue of $R$ modulo $2^k$. The
+objective stays a signed integer. In particular, a vanishing
+residue never makes a row infeasible. [URMRadixMap](URMRadixMap.lean)
+commutes a ring homomorphism with raw emissions, ordered collection,
+the table and the probe. It applies here by evaluating an integer
+polynomial at $R$ and reducing the result. The solver itself takes
+a ring element and needs no polynomial evaluator.
+
+By the histogram identity the result at any feasible call represents
+$\sum_{M\in\mathcal F} R^{|M|}$ for its optimum family $\mathcal F$.
+There are at most $2^m$ subsets, so this natural sum is below
+$R^{m+1}$ and every coefficient is below $R$. [URMRadixDigits](URMRadixDigits.lean)
+proves the division and remainder formula by peeling off one size
+class at a time. Negative and oversized intermediate values reduce
+freely. Only the final sum needs a no-wrap argument. This works
+also for the empty graph. [URMRadixIndex](URMRadixIndex.lean)
+sets out-of-range fields to zero and adds the fields for all-size
+counts. `count_eq` identifies the entire conditioned count function
+with `tableCount`. `indices` gives the bijection and inverse laws
+on the same covered decision lists.
+
+[URMRadixStorage](URMRadixStorage.lean) transfers the exact score
+bound through the ring map for raw emissions and every suffix table.
+A subtree with $m_x$ introduced edges of magnitude at most $2^B$
+can use the root modulus throughout. Its score magnitude stays
+below $2^{\lfloor\log_2 m_x\rfloor+1+B}$ with log term zero at
+$m_x=0$, and its residue uses at most $k$ bits.
+
+[URMRadixWork](URMRadixWork.lean) combines the earlier counts.
+Use $b=t+1$ and the $J,H$ above. Write
+$$
+  T=(\lfloor\log_2(b+1)\rfloor+4)(21b+2),\qquad
+  L=2J+H+T+4 .
+$$
+`work` charges setup, child loops, raw visits, cut trials, candidate
+keys and permutations, collection tests, the full function domain
+for key enumeration, value calls at unit price, and a scan of each
+finished table to cover lookup. `batch` bounds the total by
+$qD2^L$ on any list of $q$ mask inputs with $D$ nodes each.
+The list may record adaptive calls.
+
+[URMRadixAdder](URMRadixAdder.lean) counts one per binary XOR,
+AND and OR with free wires, fan-out and constants. A little-endian
+adder needs $5k$ gates, including the final carry that is discarded
+in the ring. [URMRadixProduct](URMRadixProduct.lean) doubles a
+partial product and adds a masked multiplicand for each bit.
+`word_ops` states both identities on arbitrary input wires, with
+$11k^2$ gates for multiplication. [URMRadixGates](URMRadixGates.lean)
+takes the two external score flags, masks both inputs and sums in
+$7k$ gates, including ties. `scheduled_gates` budgets at most
+$D2^{2J+H}(33k^2+7k)$ for residue arithmetic through collection,
+allowing an extra multiplier for each local factor. The budget
+excludes score computations, control, addressing and root lookup.
+
+### Signed wires and output fields (PARTIAL, Lean UNVERIFIED)
+
+For the entire tree take $h=\lfloor\log_2 m\rfloor+1+B$, counting
+the logarithm term as zero when $m=0$. Store score $z$ as $z+2^h$
+on $s=h+1$ bits. [URMRadixScore](URMRadixScore.lean) adds two
+encoded scores, then adds the bias once more modulo $2^s$. This
+restores one bias and uses $10s$ gates. With $x,y$ the unsigned
+encodings, the final carry of $x+(2^s-1-y)+1$ tests $x\ge y$.
+Both directions together cost $12s$, setting both flags on a tie.
+Select the score with two XORs and one AND per bit, reusing the
+first flag. The residue uses both flags so the two masses add on
+a tie even when the result is zero.
+
+[URMRadixScoreValue](URMRadixScoreValue.lean) charges $10s+11k^2$
+for a product and $15s+7k$ for a competition. With the same extra
+residue multiplier per local factor, `scheduled_value_gates` gives
+$$
+  D2^{2J+H}(33k^2+7k+35s).
+$$
+This includes the preceding residue subtotal. It prices the value
+calls at the established gate counts. The branch lists and key
+operations are still supplied by the numbered routines. Input
+conversion, control, addressing and final lookup are outside this
+gate budget.
+
+[URMRadixScoreRows](URMRadixScoreRows.lean) compares ordered lists
+by decoding each row, with a bound on the absolute score of every
+entry. A bind adds its allowances. A competition inherits the
+score of one input. [URMRadixScoreTable](URMRadixScoreTable.lean)
+applies this to the compiled tree, loading only local branch outputs.
+Values stay on wires between the two binds of a join and through
+right-to-left collection. The table keys are distinct, so the first
+hit decodes to the same answer as `Radix.packed`, including absence.
+
+[Circuit.wire_histogram](URMRadixScoreFields.lean) states the result
+directly for the output wires on a valid root with graph-edge
+requirements and weight magnitudes at most $2^B$. The objective
+decodes to the optimum. For $0\le i\le m$, take the $m+1$ wires
+starting at offset $(m+1)i$ from the low end. Their unsigned value
+counts the size-$i$ optima. Splitting a bus after $d$ bits gives
+the low value plus $2^d$ times the remaining value. Applying this
+twice proves the digit formula using fixed wiring.
+
+The [paper](../../../preprints/general-urm-treewidth/paper.tex)
+gives a written bit-time implementation on a supplied decomposition.
+It enumerates arrays directly in order, scans small arrays for
+each predicate and each reduction step, and compares keys by
+sequential insertion. Residue arithmetic needs at most $O(k^2)$
+bit operations per product by shifted additions. Even whole-memory
+scans for address access incur only a polynomial in the work and
+input sizes. This yields the claimed exponent for polynomially
+many calls. The Lean draft counts local work units. A refinement
+to these bit operations and their costs remains open.
+
+## 6. Checks and limits
+
+[urm-score-audit.py](urm-score-audit.py) checked 87,764 ordered
+score pairs, exhaustive through eight bits with selected cases up
+to 256 bits. It checked 65,530 sums inside the strict magnitude
+bound. Across 44 runs on 11 inputs all 396 wire tables agreed by
+key with both the modular tables and the signed polynomial tables
+reduced at the root modulus. The 3,232 products and 83 competitions
+used 10,576,963 gates in this model. There were 53 ties, ten with
+zero output residue. Literal matching enumeration agreed on all 89
+fields at 35 feasible roots and on nine absent answers. The checks
+share the Python key and branch routines.
+
+[urm-gate-audit.py](urm-gate-audit.py) checked the little-endian
+wires and operation counts on all 21,845 pairs through seven bits
+and on 392 wider examples up to 256 bits. Both carry inputs, all
+three score outcomes and the low product bits agreed with integer
+arithmetic.
+
+[urm-radix-audit.py](urm-radix-audit.py) uses a mask after each
+addition and product. On 163 inputs it compared 9,612 node tables
+(200,747 entries, including 18 zero residues) to the signed Python
+calculation. It checked 493 feasible initial histograms against
+literal families, then checked 2,294 all-size and size-filtered
+index round trips. The 10,390 solves included 1,681 infeasible
+calls and 426 lower optima during indexing. The two evaluators
+share branch generation and the slot routines. These are finite
+Python checks. Lean remains **UNVERIFIED**.
+
+The companion Python replay implements the signed merge and projection on the same canonical, join-capable tree-decomposition states as the optimizer. It directly compares cardinality histograms, rank/unrank branches, and nonbipartite witnesses against literal induced-perfect-matching enumeration. The independent signed audit checks the tied-cohort equivalence and cancellation separately. The canonical replay verifies 137 cardinality histograms and 113 cardinality unrank queries, plus 32 binary-weight optimal histograms and 62 weighted-optimum unrank queries. The independent signed replay checks 4,241 endpoint graphs and 250 path-order histograms; a separate glue replay checks 120 two-child histograms and 3,913 compatible merged weak orders.
+
+The fixed-slot Python audit keeps multiplicities of all histories by key,
+weight, degree and sign. It also enumerates concrete rank cells using
+a separate union-find scan, suppression routine and full threshold test.
+Both routes share the canonical numbering. All 5,254 node comparisons
+passed, including 63 attainable entries with zero polynomial. The 394
+roots include conflicting masks and signed objectives.
+
+The history audit uses the least-vacancy schedule. It compares each
+individual history with the signed sum of numeric cells inducing it.
+All 81,485 histories across 2,571 nodes agreed. There were 128
+histories with more than one cell, 57 at joins, and up to 13 cells
+per history. All 820 per-matching checks across 175 roots passed.
+The separate mask check compared 127,241 full merges with 10,271
+visible merges for all 961 pairs of chains of length at most four
+marked pinned or free.
+
+The [class audit](urm-class-audit.py) fixes both child cells and one
+accepted branch. It compares the parent orders reconstructed by
+weaving with direct parent enumeration and restriction. Across 2,604
+nodes, all 82,018 accepted cells and 81,706 signed sums agreed. Of
+120 groups with multiple cells, 88 were joins. A group contained at
+most seven cells. All 832 per-matching membership and mass checks at
+175 roots agreed with literal uniqueness. The slot numbering, branch
+logic and numeric replay are shared with the other Python models.
+
+The [profile audit](urm-profile-audit.py) checks profile multiplicities
+against numeric orders at 2,697 nodes. It uses the slot audit's sets of
+exposed and retained ranks and the history audit's restriction routine.
+All 84,549 positions in 82,459 histories agreed, including 1,569 repeated
+profiles within histories. At 178 roots a separate bridge-subset
+recursion agreed for 878 masked matching checks and 356 grouped unsigned
+comparisons, with zero weights and signed magnitudes up to $2^{100}$.
+
+The [original-forest audit](urm-original-audit.py) compares the
+forced and prescribed lists in order for 841 matchings and compares
+their profile counts by length with direct enumeration of 1,170
+successful orders. It checks the partition of 988 histories before
+collection and 495 additional mask comparisons. This reuses the
+profile audit's local branches and the earlier assignment and safety
+routines. The separate forest pass uses two tie orders on original
+names. Neither pass establishes `ExactLevels`. Lean remains
+**UNVERIFIED** and the paper PDF awaits the coordinator build.
+
+The [terminal cut audit](urm-cut-audit.py) checks 57,264 gluings and
+23,591 successful readbacks of individual and combined rows. It tests
+the terminal invariant and retained values independently of profile
+multiplicities. It gives no additional comparison of signed sums.
+
+The [labelled replay](urm-level-audit.py) reconstructs a full
+direction word for each guided profile position, including 999
+repetitions of a mask within a fixed input and branch. It recovers
+both child orders and all 14,378 paths by restriction. Of the tied
+steps, 683 involved two hidden levels and eight involved exactly
+one. On 165 inputs it compared 33,174 positions and 2,224 root orders
+for 855 matchings with direct enumeration, including 27 rejected
+matchings. It uses the earlier Python normalization, profile branch
+lists, numeric scan, safety test and table evaluator.
+
+The 660 masked optimum histograms agreed. The indexing pass made
+5,068 table probes, including 181 lower optima, and separately
+returned zero on 660 requirements containing a nonedge. It compared
+1,433 all-size and 1,433 size-restricted rank and unrank round trips
+with sorted optimum lists. The decision lists included a repeated
+edge whenever the graph had one. These are finite Python checks.
+
+Lean file URMSignedRank.lean verifies the signed Delannoy identity and the available-bridge nonempty-subset identity. The draft proof uses finite lists. Verification of the full signed program and the bit bound is pending. No literature priority or arbitrary binary-weight exact counting claim.

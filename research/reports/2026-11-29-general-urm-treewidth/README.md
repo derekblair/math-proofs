@@ -1,0 +1,840 @@
+# Uniquely restricted matching in single-log-exponential treewidth time
+
+**Draft theorem (written proof, partial formalization).** On an arbitrary simple undirected graph of treewidth $t$,
+a maximum uniquely restricted matching can be found deterministically
+in $2^{O(t\log(t+2))}n^{O(1)}$ time. The same bound, polynomial in
+weight bit length, holds for binary signed integer edge weights.
+The input need not be bipartite. This is a draft written solution to the general-graph exponent question in Philip–Vågset, SoCG 2026. The complete complexity theorem does not yet have a Lean proof.
+
+A matching is *uniquely restricted* if it is the unique perfect matching
+of its induced endpoint graph. The weighted version maximizes the sum
+of actual selected matching-edge weights; the proof does not use these
+objective weights in the greedy forests below.
+
+## 1. Greedy forest certificate for a uniquely restricted matching
+
+For a graph $H$ with a specified perfect matching $M$, assign
+each endpoint of a matching edge the same rational rank $\lambda$.
+For an edge $xy$ of $H$, define the score, with descending
+lexicographic priority,
+
+$$
+s(xy)=(\min(\lambda(x),\lambda(y)),\,\mathbf{1}[xy\notin M]).
+$$
+At a given rank, unselected edges precede the selected matching edges.
+Call a forest *greedy* if it is produced by descending Kruskal,
+with any total tie order within each score class. In particular it
+spans each component, regardless of the numerical realization of
+the scores.
+
+**Lemma 1.** The matching $M$ is unique if and only if some assignment
+of ranks makes a greedy forest contain every member of $M$.
+For any fixed ranks it is immaterial which internal tie order is used
+for the existential test “contains every selected edge”.
+
+First suppose all matching pairs have distinct ranks. Just before
+processing $e=xy\in M$ of rank $r$, the set of earlier edges (accepted
+or not) is exactly all edges except $e$ in the graph induced by endpoints
+of pairs of rank at least $r$. Kruskal has the same connectivity as
+all earlier edges. Thus $e$ is accepted if and only if it is a bridge
+in this induced graph. By Kotzig's theorem, whenever a nonempty graph
+has a unique perfect matching, one of its matching edges is a bridge. Delete
+the endpoints of such an edge; uniqueness is preserved, because an
+alternative perfect matching of the remainder would extend by the
+deleted edge. Repeating gives the required low-to-high bridge-removal
+order. Conversely, when a bridge belongs to a perfect matching, it is
+forced in every perfect matching: after deleting the bridge, both of
+its newly separated sides in that connected component have odd order.
+Induction along the rank order proves uniqueness.
+
+The converse holds even if matching-pair ranks tie. Suppose all matching
+edges survive under a total tie order, and within each tied pair-rank
+group give those pairs distinct rational ranks in the same descending
+order in which their matching edges were processed. Keep the ordering
+between original rank groups. For each selected edge, an edge earlier
+after the refinement was also earlier before: previously lower minimum
+rank stays lower; previously tied unselected edges already preceded
+all selected edges at that rank; and the order among previously tied
+selected edges is preserved exactly. By the same connectivity test,
+each selected edge survives after refinement. Therefore permitting
+ties introduces no false positive. Finally every greedy forest has the
+same number of edges in each score class: the number from scores at
+least any threshold is the graphic rank of that threshold subgraph.
+Every score class consists entirely of selected or entirely of unselected
+edges. Hence if one greedy forest contains all selected edges, all
+of them do, even when individual tie decisions differ.
+
+Kotzig's bridge theorem, and the corresponding recursive characterization,
+are given as Theorems 2.3–2.4 of Nguyễn,
+[*Unique perfect matchings and proof nets*](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.FSCD.2018.25).
+
+## 2. Small boundary summary of greedy forests with selected-edge checks
+
+Graphs in this section have edge scores taken from an ordered set;
+a score includes the selected/non-selected bit as above. Both the order
+and equality of scores matter. Edges from different pieces remain distinct
+(so contracted summaries may have parallel edges). A piece may have any
+isolated vertices, including isolated boundary vertices.
+
+**Threshold substitution.** A greedy forest $F$ of a piece $H$
+has the same connectivity as $H$ at every score threshold. Therefore
+replacing $H$ by $F$ before adding arbitrary external edges leaves
+the connected-component partition at each threshold unchanged: simply
+replace each maximal subwalk through $H$ by an $F$-walk at that
+threshold. Vertex sets are unchanged in this comparison. Thus the
+combined graph has the same per-score greedy-forest edge counts before
+and after substitution. If $F$ contains all selected edges, the
+total number of available selected edges at each score also agrees,
+so inspecting whether all selected edges in the substituted graph
+survive is exact. If no greedy forest of $H$ contains all selected
+edges, then no future graph extending this choice of ranks and selections
+can repair it: running fixed-tie Kruskal on the larger graph only adds
+possible earlier connectivity, so a rejected edge of $H$ remains
+rejected. This last monotonicity is independent of ties, since the
+choice “some/all tie orders” is equivalent at each fixed rank assignment.
+
+**Boundary compression.** Let $F$ be a forest and let $B$ be its
+terminal set. In each component keep the minimal subtree spanning its
+terminals (or just its one terminal; or nothing for zero terminals).
+Delete pendant material outside these subtrees, then suppress every
+nonterminal vertex of degree two. Label each resulting segment edge by
+the minimum score on the original segment, including the selected bit
+of this minimum score. Ties at the minimum are all the same type because
+the bit is part of the score. Keep isolated terminals. All nonterminal
+vertices of the compressed forest have degree at least three; hence
+the number of vertices, edges, and edge-score rank tokens is $O(|B|)$.
+
+Now let an exterior graph meet $F$ only at $B$. Pruned material is
+the union of entirely untouched components and trees joined at most
+at one vertex; their edges are bridges after adjoining the exterior
+graph, so none can be discarded. In a spanning forest of the union,
+a maximal nonterminal degree-two segment $P$ can lose at most one
+edge: two cuts isolate the interval of interior vertices between them
+from the component it originally belongs to. Retaining all of $P$
+represents keeping the compressed edge; cutting $P$ once represents
+discarding it. Conversely, any spanning forest of the compressed union
+lifts to a spanning forest by keeping every retained segment, opening
+each omitted one at one edge, and reinstating all pruned material.
+Whenever a segment must be opened, discarding one minimum-score edge
+is optimal independently of other segments. Comparing score multisets
+in descending lexicographic order (equivalently using Kruskal), this
+establishes that a greedy forest of the compressed union lifts to a
+greedy forest of the full union. In particular:
+- to test loss of a selected edge, reject exactly if a discarded
+  compressed edge has selected type;
+- every dropped compressed edge opens a segment at a minimum-score edge,
+  leaving only branches with no internal terminals, and these disappear
+  when recompressing;
+- every retained compressed edge retains its full original segment.
+
+No internal ranks of surviving segment paths need to be kept apart
+from their minimum-score rank. These statements also apply when the
+exterior graph is another piece summarized by the same operation:
+use threshold substitution for the two full forests, then replace
+their internally disjoint (outside $B$) segments simultaneously.
+
+## 3. Dynamic program
+
+Use a rooted nice tree decomposition with empty root and leaves,
+with an introduce-edge node for each input edge, used exactly once.
+Let $H_x$ be the graph of vertices occurring in the subtree of node
+$x$ and all input edges introduced there. The forgotten vertices
+cannot be adjacent to anything in the rest of the computation except
+through the current bag.
+
+A witness for a state consists of:
+- a chosen subset of *active* vertices of $H_x$ (eventually the endpoints
+  of the sought matching);
+- a partial matching $M_x$ using edges introduced in $H_x$, whose
+  endpoints are active, covering every forgotten active vertex;
+- a rank for every active vertex, with equal ranks across each selected
+  edge;
+- a greedy forest of the active-induced part of $H_x$, with scores
+  computed from the specified partial matching, that contains **all**
+  selected edges.
+
+The state retains active status and the selected-degree bit on each
+bag vertex; the compressed greedy forest with the active bag vertices
+as terminals; and the total preorder on rank tokens. Tokens comprise
+one per active bag vertex and one per compressed forest edge, the
+latter's *minimum rank* (the selected bit is stored separately).
+Anonymous Steiner vertices are stored only up to isomorphism preserving
+the bag labels. The dynamic-programming value is the greatest sum of
+selected objective weights over all witnesses retained for the state,
+with backpointers.
+
+Operations:
+
+1. **Introduce vertex.** Decide active/inactive. If active, add an
+   isolated terminal with degree bit zero, and insert its rank into
+   any existing equivalence class or into a new class in any gap of
+   the weak order.
+2. **Introduce edge $uv$.** If an endpoint is inactive, ignore it.
+   Otherwise branch on whether the edge is selected, permitting selection
+   only when both degree bits are zero and their rank tokens equal.
+   A selected branch updates the degree bits and adds its objective
+   weight. Insert a scored ordinary edge into the compressed forest,
+   run Kruskal (arbitrary tie breaks), and reject if any discarded
+   edge is of selected type. Recompress and restrict the preorder
+   to retained tokens.
+3. **Forget vertex.** An active vertex may be forgotten only if its
+   selected degree is one. Stop treating it as a terminal, prune
+   and suppress afresh, and restrict the rank order to tokens still
+   recorded. No new cycles are created. If minimum-score edges tie,
+   their selection type is identical.
+4. **Join.** Active bits must match; selected-degree bits sum and
+   must stay at most one. Identify equally labeled active bag vertices
+   and keep each child's anonymous forest vertices distinct. Enumerate
+   the common extensions of the two weak orders on their token sets,
+   with shared active-vertex tokens identified and both child orders
+   preserved **exactly**. For each such merged preorder compute
+   the greedy forest of the union of the two compressed forests,
+   rejecting any discarded selected type. Recompress, restrict orders,
+   and add the objective weights (the child edge sets are disjoint).
+
+### Exactness of rank handling
+
+A state specifies only the relation among retained values, not their
+magnitudes or their relation to dropped tokens. Given any child witness,
+the native values of the retained tokens can be moved to any ordered
+rational list realizing its preorder by an order-preserving relabeling.
+First map the finitely many visible distinct rational ranks to the
+prescribed distinct target ranks; extend this map to all hidden ranks
+strictly between consecutive visible groups, and to unbounded end gaps,
+using density of the rationals. Hidden ranks equal to a visible one
+follow its image. This preserves all edge-score comparisons inside the
+child and its chosen greedy forest.
+
+At a join the children intersect in the bag only, hence they have no
+hidden rank value that is required to agree because of a shared vertex.
+They can independently relabel all hidden ranks into the shared chosen
+preorder without violating any constraints. Distinct child-private
+values may coincide globally unless a recorded order requires otherwise;
+ties are allowed by Lemma 1. Any future comparison to a forgotten
+rank that could matter for forest replacement is represented by the
+retained minimum token of its segment. For completeness, a
+witness's actual global ranks induce one of the enumerated orders.
+
+### Induction and optimization
+
+All transitions produce genuine full-piece witnesses by relabeling
+representatives, threshold substitution, and lifting greedy forests
+from compressed unions as above. For completeness it is not necessary
+to realize every prescribed tie-dependent summary: fix any feasible
+global matching and successful ranks. At every node restrict this
+matching and ranks to the piece. No greedy forest of that piece rejects
+a selected edge, since rejection would persist in the full graph.
+Run the transitions for these fixed choices and for their induced
+relative rank orders, taking the summary resulting from the chosen
+tie rule. Inductively the resulting summary is a genuine partial
+greedy forest and has no selected loss, regardless of tie choices.
+A compatible visible order exists at each join by restriction of the
+fixed global ranks. This constructs a surviving abstract state at
+each node along the chosen global matching.
+
+For optimization, the table may replace any such partial witness by
+a higher-valued representative of its state. The same recorded
+transition still works: rank relabeling realizes the same merged order,
+all future edge-selection constraints that meet the outside are the
+recorded active and degree bits, and the compressed forest determines
+all subsequent greedy-loss tests and recompressions. One can fix a
+tie rule on each abstract labeled compressed graph, with arbitrary
+canonical relabeling of anonymous vertices as needed. Consequently the
+fixed global matching yields a table root value at least its score.
+Soundness gives the reverse bound.
+
+At the empty root every active vertex has selected degree one, so the
+selected edges are a perfect matching of their active-induced graph.
+The root witness is valid exactly for uniquely restricted matchings
+by Lemma 1. The empty matching is allowed and guarantees feasibility.
+All selected edges may be recovered by backtracking.
+
+### Size bound
+
+For a bag of size $b$, a forest on $O(b)$ vertices, its labels
+and selection bits, its active and degree bits, and a weak order on
+$O(b)$ tokens all have $2^{O(b\log(b+2))}$ possibilities. For
+instance enumerate arbitrary labeled forests on $O(b)$ vertices
+and canonicalize over anonymous-vertex renamings; both enumeration
+and the factorial canonicalization fit this bound. A join enumerates
+two state choices and a weak order on the union of their $O(b)$
+tokens, part of the same asymptotic bound, and operates on graphs
+of $O(b)$ vertices and edges. Arithmetic on summed objective weights
+is polynomial in the input bit length. The [Bodlaender et al. single-exponential
+constant-factor treewidth approximation](https://arxiv.org/abs/1304.6321) supplies a decomposition of
+width $O(t+1)$ if not given; then normalize it in polynomial time.
+The unweighted optimizer, using ordinary unit-cost word operations and
+backpointers rather than copying witnesses, in fact has linear dependence
+on graph size up to the displayed parameter factor. The cited
+single-exponential decomposition routine returns at most $2^{O(t)} n$
+bags simply by its output-time bound. For $L$ given bags of width
+$O(t)$, nice normalization uses $O((t+1)L+m)$ nodes. To find one
+owner bag for each input edge without a full scan per edge, list all
+vertex pairs in every original bag and radix-sort those labelled pairs
+together with the input edge list, using vertex names in $[n]$.
+This takes $O((t+1)^2L+n+m)$ deterministic word operations.
+Table indexing and transitions then have a parameter-only overhead.
+Consequently the unweighted time is $2^{O(t\log(t+2))}(n+m+1)$
+on this model after constructing a decomposition, or
+$2^{O(t\log(t+2))}(L+n+m+1)$ when using a supplied one. For signed
+binary objective weights, arithmetic instead contributes polynomial bit
+cost. The reference replay is not an optimized implementation of this
+word-RAM bound. This proves the theorem.
+
+## 4. Prior context and tightness
+
+Chaudhary, Sau, and Zehavi,
+[*A Parameterized Perspective on Uniquely Restricted Matchings*](https://arxiv.org/pdf/2508.12004),
+Theorem 3 and §1.3, give a $2^{O(t^2)}n$-time algorithm for general
+graphs and ask for subquadratic exponent. Philip and Vågset,
+[*ETH-Tight Complexity of Optimal Morse Matching on Bounded-Treewidth Complexes*](https://arxiv.org/html/2603.05406v2#S5),
+§5 and Table 1, distinguish general URM from the bipartite case and
+specifically leave open whether general graphs admit
+$2^{O(t\log t)}n^{O(1)}$ time. Their ETH lower bound already applies
+to degree-four bipartite graphs, so it applies to general URM and
+matches the dependence proved here. Their acyclic-digraph ordering
+transfer does not directly handle odd blossoms in nonbipartite graphs.
+
+The structural work of Maxim A. Babenko,
+[*Acyclic Bidirected and Skew-Symmetric Graphs: Algorithms and Structure*](https://arxiv.org/abs/math/0607547),
+describes weak acyclicity and decompositions into strongly acyclic
+pieces in connection with testing uniqueness of a *specified* matching.
+The present certificate instead uses ranks from matched bridges and
+ordinary undirected greedy forests; the optimization DP does not
+assume directed regular-cycle tests are equivalent to plain digraph
+acyclicity.
+
+## 5. Exact counts and sampling
+
+The [signed counting extension](SIGNED-COUNTING.md) retains the same exponent while exactly counting URMs by cardinality or counting and uniformly sampling matchings attaining the maximum signed binary objective. It uses cancellations over simultaneous matching-bridge removal batches, not the number of rank certificates. Its histogram and conditioned unranking replays are independent of the earlier optimization tests.
+
+## 6. Verification and reproduction
+
+Run `bash check.sh /path/to/math-proofs/lean` with the repository's Lean toolchain. The full canonical,
+join-capable Python implementation checks 137 optimum weights against
+literal enumeration, including signed 91-bit weights and a nonbipartite
+two-triangles bridge example. The independent audit checks 4,113 induced
+graphs with a fixed perfect matching, 10,000 tied-score gluings, and 160
+complete small path-order DP comparisons through graph order ten. The
+path-order audit deliberately retains noncanonical internal identifiers
+and is not presented as the fixed-parameter implementation.
+
+Lean verifies the earlier-prefix Kruskal connectivity invariant,
+threshold connectivity under degree-two minimum-capacity suppression,
+and preservation of matching-edge survival under the tied-rank refinement.
+For a finite simple graph with a given matching involution, the
+cohort certificate is now equivalent to uniqueness. The reverse direction
+translates the involution into an edge set, uses hereditary uniqueness on
+each closed subset, and applies the canonical Kotzig theorem.
+
+For the lift, Lean uses distinct edge identities and a certificate consisting
+of a bridge test for every retained edge and threshold spanning for every
+input edge. Subdivision keeps the stronger half and transfers the old
+decision to the weaker half, with the orientation fixed in a tie.
+Restoring a pendant edge always keeps it. These operations compose,
+preserve the certificate, reflect selected losses exactly and preserve
+threshold paths on the original vertices. At a join on a common vertex
+set, a parent forest passing the bridge test and spanning the retained
+child edges at their scores also spans every original child edge at
+its score. The inverse recovers the original
+decisions given the reduction history. The separate finite-set development
+constructs a deterministic reduction trace and bounds its final size.
+For checks by revision see [the PR verification record](../../../VERIFY-197.md).
+
+### Numbered join and signed output (PARTIAL, UNVERIFIED)
+
+The new Lean sources extend the existing trace and count interfaces.
+They await a fresh build, axiom queries and replay.
+
+* `URMCanonical` minimizes over all numbered presentations with the same
+  key and dimensions. Its join sums a function of the outputs over the
+  compatible codes. Equal child keys give equal sums by construction.
+* `URMJoinCells` shares only the active bag pins. It checks activity and
+  coverage, enumerates codes on those pins and the two occurrence blocks,
+  and aligns the full rational lines of both child representatives.
+  `URMRescale` transports the scan, contraction log and matching conditions.
+* `URMRowJoin` reads the two endpoint lists and constructs the tagged
+  union for one code. `URMTransition` tests loss on the live occurrences.
+  `URMOutput` reads back the contracted endpoints, packs a numbered row
+  and computes the sign from distinct lost values.
+* `URMJoinForest` separately compares the compressed verdict with every
+  full run given two safe child forests, containment and bag separation.
+  The local numbered comparison takes explicit incidence and score
+  agreement after alignment. The recursive construction below supplies both.
+* `URMOracle`, `URMIndex` and `URMBestOracle` give an exponential subset
+  reference for ranking and unranking, including signed optima under
+  original required and allowed masks. The complexity bound for the
+  forest counting program remains outside this argument.
+
+Run `python3 -B urm-transition-audit.py` for the small Python comparison
+of join codes, signed outputs and conditioned indices. The audit includes
+synthetic rows and makes no claim that every row is reachable.
+
+### Fixed slots and complete instruction trees (PARTIAL, UNVERIFIED)
+
+For a supplied valid width-$t$ nice decomposition `td`, the draft entry
+point is `Program.solve X (Program.instructions a t td)`. The input
+`a` consists of required edges, allowed edges and a signed objective.
+Requirements must be graph edges. Use the indeterminate of the integer
+polynomial ring for `X` to compute the signed histogram at the best
+weight, setting weights to zero for the unfiltered version.
+
+[URMSchedule](URMSchedule.lean) translates the canonical
+`URMTreewidth.NiceTD` into [URMProgram](URMProgram.lean) with $b=t+1$
+slots. On descent through a forget, give the returning vertex the
+least vacant slot. Keep the current function on every other descent,
+including both join arcs. The draft derives injectivity on every bag,
+preservation of the node count and an exact sum of any natural cost
+of the two mask flags and objective over introduced edges. Finding
+and normalizing a general decomposition are separate tasks.
+
+* [URMIntroduce](URMIntroduce.lean) adds one rank pin to the live pins.
+  [URMForget](URMForget.lean) moves an old slot to a fresh private
+  vertex before recompression. The old rank is exposed for projection.
+  [URMEdge](URMEdge.lean) scans active edges even if selection is banned.
+* [URMReachable](URMReachable.lean) propagates acyclicity, canonical
+  form, isolation of unused slots and both size bounds. Its
+  `forget_reachable` needs only the coverage test on an active slot.
+* [URMSlotRead](URMSlotRead.lean) and [URMContributions](URMContributions.lean)
+  recover the bag bits and unit signs after compression, resizing and
+  canonicalization. [URMCoverage](URMCoverage.lean) relates the covered
+  slots to the saturated bag vertices. The join test and bag separation
+  then imply disjoint saturated vertex sets in the two children.
+* [URMSelection](URMSelection.lean) and [URMHistory](URMHistory.lean)
+  project every history to a matching on introduced edges with exactly
+  its objective, cardinality exponent and coverage. A present root
+  weight is attained by a matching satisfying the masks. The
+  terminal comparison below supplies unique restriction and
+  completeness in draft.
+* [URMEmptyScan](URMEmptyScan.lean) and [URMActivity](URMActivity.lean)
+  track the other bag vector. Only slots in the current bag can be
+  active. At an empty bag both compressed dimensions vanish and the
+  decoded row ignores the padding. The draft `solve_all` thus reads
+  the maximum and mass over **all** surviving positions.
+* [URMObstruction](URMObstruction.lean), [URMGraphPaths](URMGraphPaths.lean)
+  and [URMGraphSafety](URMGraphSafety.lean) compare survival of selected
+  score classes to the canonical rational certificate on unordered graph
+  edges. For a fixed matching and agreeing ranks, an avoiding path at
+  the selected score is exactly a threshold path after deleting that
+  edge. All active-induced edges participate, whatever the selection mask.
+* [URMSubtreeWitness](URMSubtreeWitness.lean) descends a global certificate
+  to full witnesses on every original piece. A forgotten active vertex
+  has its partner edge inside by the outside-edge boundary condition.
+  Conversely the root piece recovers the certificate. This argument
+  uses the same matching and ranks throughout.
+* [URMNumberedSafe](URMNumberedSafe.lean) compares the actual edge and
+  join tests to full greedy runs given the safe child traces, live
+  numberings, padded vertex injection and aligned scores.
+* [URMRunTransport](URMRunTransport.lean) and [URMTagRun](URMTagRun.lean)
+  carry the actual decisions of a scan through changes of names.
+  [URMInflateRun](URMInflateRun.lean) and [URMInflateJoin](URMInflateJoin.lean)
+  reopen a trace and extend the input to include the old rejects.
+  An original child occurrence survives precisely if it was in the
+  child forest and, whenever exposed in the summary, the scan kept it.
+  At a join the right trace opens first against the left summary.
+  The left trace then opens against the entire right input.
+* [URMPartialNames](URMPartialNames.lean), [URMNumberedLift](URMNumberedLift.lean)
+  and [URMOriginalLift](URMOriginalLift.lean) apply this rule to a
+  numbered scan on a valid decomposition. A child supplies a safe
+  original forest, its trace and a correspondence to the row.
+  [URMDecoders](URMDecoders.lean) and [URMSourceSlots](URMSourceSlots.lean)
+  invert the scheduled slots on the active bag and separate the private
+  blocks. Unused padding has its own summand, even for an empty graph.
+  [URMRowNames](URMRowNames.lean), [URMJoinView](URMJoinView.lean)
+  and [URMEdgeView](URMEdgeView.lean) assemble the maps from separate
+  child enumerations respecting incidence, with scores aligned on the
+  exposed scale. The active edge case also checks the matching guard.
+  The fixed-lift comparison below follows this same parent run
+  through recompression on original names. The terminal argument
+  for optimization and counting is independent of the comparison.
+* [URMRecurrence](URMRecurrence.lean) and [URMReadout](URMReadout.lean)
+  compare the aggregated table with every numbered branch history.
+  The [signed report](SIGNED-COUNTING.md) distinguishes this algebraic
+  identity from the comparison with labelled endpoint orders.
+* [URMRootReduction](URMRootReduction.lean) gives a conditional readout
+  for signed integer histograms with graph-edge requirements. The
+  terminal argument supplies `Witnessed` in draft. The position
+  comparison below supplies `Balanced`, equality with the full
+  endpoint sum at every score. See [the signed report](SIGNED-COUNTING.md) for the
+  reference identity, including masks.
+* [URMPinTransport](URMPinTransport.lean), [URMSurvivors](URMSurvivors.lean)
+  and [URMInsertRanks](URMInsertRanks.lean) track distinct live values
+  across canonical keys, insertion and scans. [URMProfileProgram](URMProfileProgram.lean)
+  expands each numbered history into a list of visibility profiles,
+  keeping all levels and multiplicities. The new draft recovers its
+  signed term from these lists. [URMCensusSolver](URMCensusSolver.lean)
+  reduces both root conditions to one unsigned multiset comparison
+  by weight, selection count and number of levels. The expansion
+  is a proof reference and can have exponentially many positions.
+* [URMPartition](URMPartition.lean) partitions the full expansion
+  by masked graph matching, preserving repeated positions.
+  [URMGuided](URMGuided.lean) prescribes all introductions by that
+  matching. [URMGuidedSolver](URMGuidedSolver.lean) reduces the general
+  comparison in both directions to profile lengths versus full order
+  lengths for one matching at zero objective. The [signed report](SIGNED-COUNTING.md)
+  gives the quantifiers and the new draft proof.
+* [URMSize](URMSize.lean) bounds stored keys by $S=(4b+2)^{15b+2}$.
+  [URMVisits](URMVisits.lean) charges at most $DS^2(1+(7b+2)^{7b+1})$
+  raw candidate visits over $D$ nodes. This excludes the cost of
+  processing a candidate, including canonicalization and bit operations.
+* [URMHistorySize](URMHistorySize.lean), [URMArithmetic](URMArithmetic.lean)
+  and [URMBitBounds](URMBitBounds.lean) bound the number of histories,
+  the degrees and magnitudes in each stored bucket and partial sums of
+  coefficient products at joins. The signed report gives the formulas.
+* [URMCollectionCost](URMCollectionCost.lean) and [URMSearchCost](URMSearchCost.lean)
+  count actual list key comparisons and budget one exhaustive cut
+  search per attempt and one full canonical search per emission.
+  With $C=1+(7b+2)^{7b+1}$ the total trial budget is
+  $DS^2C((7b+1)2^{7b+1}+(4b+2)^{21b}+S)$. This leaves the costs of
+  enumeration and individual predicates open. [URMTermBudget](URMTermBudget.lean)
+  and [URMPartialBuckets](URMPartialBuckets.lean) cover raw
+  polynomial products and every intermediate collection bucket.
+* [URMStorage](URMStorage.lean) bounds the weight magnitude, degree
+  and coefficient magnitude of raw and partially collected rows.
+  [URMValueCalls](URMValueCalls.lean) counts value products and
+  competitions under supplied prices. The [signed report](SIGNED-COUNTING.md)
+  gives the bounded arithmetic alternative and the combined work
+  count. A bit-level refinement is still open in Lean.
+
+### Optimum weight via terminal cuts (PARTIAL, Lean UNVERIFIED)
+
+[URMCutOptimum](URMCutOptimum.lean) gives a draft proof of
+`Program.solve_optimal` for the numbered evaluator on a supplied
+valid nice decomposition with required edges in the graph.
+The score is attained and maximal whenever the answer is present.
+Absence is equivalent to infeasibility. This uses signed integer
+weights, any commutative coefficient ring and any value of the
+indeterminate. There is no census premise. The histogram uses
+the separate argument below. Bit complexity and fresh Lean replay
+remain outstanding.
+
+* [URMCutSafety](URMCutSafety.lean) considers a selected score
+  $q=(r,0)$. Require zero Boolean difference across strictly stronger
+  edges and prescribe a separate difference on each tied occurrence.
+  All assignments are possible exactly if none of the tied edges has
+  an avoiding path at threshold $q$. Use the cut after deleting each
+  bridge and add the requested unit differences modulo two.
+* [URMCutBoundary](URMCutBoundary.lean) identifies terminal colorings
+  $C_H(q)$ constant along threshold paths. A fixed feasible request
+  gives a translate of this space. All translates together give
+  $C_H((r,1))$, the strict-threshold space. In
+  [URMCutGlue](URMCutGlue.lean) a union of safe pieces is safe iff
+  the sum of the two strict spaces equals the sum of the two weak
+  spaces for every $r$. The parent space is the intersection at
+  each threshold. Thus safe substitutes need only agree on terminal
+  paths. [URMCutUnion](URMCutUnion.lean) and [URMCutBlocks](URMCutBlocks.lean)
+  instantiate gluing on original pieces and on the numbered blocks.
+* [URMCutRename](URMCutRename.lean), [URMCutPack](URMCutPack.lean) and
+  [URMCutScan](URMCutScan.lean) follow the actual greedy scan,
+  trace, numbering, resize and canonicalization. On the input rational
+  scale, `scan_shows` restores the active bag values, every terminal
+  path test and exactly the set of ranks left by that trace.
+  Padding does not contribute live pins. The value set is tracked
+  separately since connectivity alone need not expose all ranks.
+* [URMCutMove](URMCutMove.lean), [URMCutRep](URMCutRep.lean) and
+  [URMCutAlign](URMCutAlign.lean) align the decoded pins by increasing
+  rational embeddings. These move the hidden ranks as well. The
+  invariant `Cut.Rep` records full safety, equality of ranks on
+  already introduced matched pairs, active bag ranks and agreement of
+  terminal tests. Forgetting a vertex restricts those tests after a
+  move to private storage. [URMCutJoin](URMCutJoin.lean) patches
+  aligned assignments on the common bag. [URMCutSingle](URMCutSingle.lean)
+  and [URMCutEdge](URMCutEdge.lean) add the fresh edge as a separate
+  block when active. [URMCutIntro](URMCutIntro.lean) treats each
+  new active vertex as isolated at its insertion rank.
+* [URMCutSound](URMCutSound.lean) constructs a full realization for
+  each guided list member. [URMCutWitness](URMCutWitness.lean) derives
+  `forced_pass` and `witnessed` by the matching partition. Conversely,
+  [URMCutCodes](URMCutCodes.lean) and [URMCutGuards](URMCutGuards.lean)
+  use a prescribed certificate to select rank codes and pass the
+  coverage tests. [URMCutFollow](URMCutFollow.lean) and
+  [URMCutComplete](URMCutComplete.lean) construct a position on the
+  actual branch lists at the given ranks. Thus the forced list is
+  nonempty exactly for uniquely restricted matchings. The two proofs
+  give no bijection between repeated positions and labelled orders.
+* [URMCutSource](URMCutSource.lean) relates the row to an independent
+  compression on original names. The terminal cuts agree for any
+  greedy tie choice. The decoded live values contain the active bag
+  ranks and are contained in the ranks of active original vertices.
+  `Rep.pin_lift` chooses a labelled preimage for every live pin and
+  recovers its weak order, allowing repeated labels. The proof does
+  not identify the two forests occurrence by occurrence.
+
+### Labelled orders and histogram (PARTIAL, Lean UNVERIFIED)
+
+[URMLevelSolver](URMLevelSolver.lean) contains the new draft
+`Program.solve_histogram`. Given the same decomposition and
+graph-edge requirements, the coefficient of degree $i$ in a
+present answer counts exactly the size-$i$ matchings attaining the
+maximum. With zero weights it counts the entire masked family by
+size. [URMLevelIndex](URMLevelIndex.lean) uses the numbered table
+to implement the exclusion counts in `table_indices`, with or
+without a size restriction. The earlier subset oracle is separate.
+
+* [URMLevelOrder](URMLevelOrder.lean), [URMLevelRoute](URMLevelRoute.lean)
+  and [URMLevelMix](URMLevelMix.lean) distinguish a full merge
+  direction from the visible part of a step. For example a tie
+  with a hidden right class contributes a visible left step.
+* [URMLevelSame](URMLevelSame.lean) recovers the weak order on all
+  original labels from two restrictions and the full directions.
+  [URMLevelCodes](URMLevelCodes.lean) shows that the visible word
+  identifies at most one code for the given rows.
+* [URMLevelBook](URMLevelBook.lean) and [URMLevelChoices](URMLevelChoices.lean)
+  keep a separate order for each position. [URMLevelPoints](URMLevelPoints.lean)
+  interchanges the profile and branch loops by list permutations.
+  [URMLevelFrame](URMLevelFrame.lean) compares each bit with the
+  decoded set on the full vertex rank scale.
+* [URMLevelIntro](URMLevelIntro.lean) places a new singleton.
+  [URMLevelJoin](URMLevelJoin.lean) aligns both children with the
+  actual code and patches on the bag. [URMLevelUnary](URMLevelUnary.lean)
+  updates visibility at edge and forget instructions.
+* [URMLevelProgram](URMLevelProgram.lean) proves separation on
+  the active ground and coverage of every global certificate by
+  induction. [URMLevelDense](URMLevelDense.lean) compresses labels
+  onto consecutive ranks. Distinct positions then give distinct
+  elements of `Graph.cells`, and every element occurs. This is
+  the permutation used for `ExactLevels`.
+
+### Recompressing the fixed lift (PARTIAL, Lean UNVERIFIED)
+
+[Graph.join_incidence](URMIncJoin.lean) and
+[Graph.edge_incidence](URMIncEdge.lean) compare the **same lifted
+forest** on original names with the row returned by an accepted
+numbered join or active edge step. The child inputs include a
+safe original `Source` for each child, its `RowMap`, an injection
+on the bag, the discrete `Cut.Ready` hypothesis on the left or
+sole child and a common interpretation of exposed scores. The
+edge case also needs two active endpoints at their stated ranks.
+The lift restores contracted occurrences, copies every exposed
+decision and leaves old rejects out. The fresh occurrence keeps
+its own decision. The result [Mapped](URMIncSource.lean) gives
+the original source with precisely those retained edges, a new
+`RowMap` into its reduction from the canonical output and a single
+increasing decoding for scores and active ranks. There is no
+hypothesis about how the final contractions break ties.
+
+* [URMIncTests](URMIncTests.lean) compares extensions of prescribed
+  three-colorings on an observed set, allowing deletions only in
+  that set and restricting to any upper set of scores. A fork has
+  three color classes separable when it is deleted, each forced
+  to agree with it when restored. Every observed nonterminal must
+  be a fork for the set to be stable. Agreement on stable sets
+  transfers stability and hence composes.
+* [URMIncLocal](URMIncLocal.lean), [URMIncContract](URMIncContract.lean)
+  and [URMIncTrace](URMIncTrace.lean) replay the contractions with
+  arbitrary exposed rejects and a fixed exterior. The eliminated
+  vertex has at most two neighbors and cannot be observed on
+  either side. Its color can be extended even when the strong
+  neighbor is blocked or a segment was opened.
+* [URMIncBranch](URMIncBranch.lean) uses the bridge property to
+  produce a fork at every remaining private vertex. Consequently
+  both reduced vertex sets are stable and equal. Blocking all but
+  two vertices detects their adjacency and exact score in
+  [URMIncUnique](URMIncUnique.lean). The bridge property excludes
+  duplicate occurrences on a retained pair.
+* [URMIncNames](URMIncNames.lean), [URMIncPack](URMIncPack.lean)
+  and [URMIncScan](URMIncScan.lean) transport the bijections through
+  packing, slot resizing and [canonical_maps](URMCutRename.lean).
+  [URMIncBlocks](URMIncBlocks.lean) and [URMIncLift](URMIncLift.lean)
+  split the chosen support into the original input blocks and
+  apply the trace argument. [URMIncSlots](URMIncSlots.lean) decodes
+  real bag slots and keeps unused padding separate.
+
+Allowing arbitrary new greedy choices makes the comparison false. On three active
+terminals joined by an unselected equal-score triangle, any two
+edges form a reduced greedy tree. Different trees cannot be related
+by renaming occurrences with the terminals fixed. Give each
+terminal an external pendant partner at the same rank to extend
+this example to a successful matching.
+
+### Incidence maps throughout the program (PARTIAL, Lean UNVERIFIED)
+
+For a supplied valid nice decomposition, fix linear orders on the
+vertices and unordered pairs. Assume the required edges belong to the
+graph. [Graph.bundle_iff_linked](URMIncMembership.lean) states that a
+specified bundle occurs in the masked expansion exactly when it has
+a named derivation for some matching obeying the masks and some
+rational assignment. This is before collection. The statement permits
+several derivations of equal bundle values.
+
+* [Named](URMIncRebase.lean) combines a safe original forest, its
+  reduction and the two bijections with one increasing decoding of
+  the active bag ranks and exposed scores. It also records rank
+  agreement on the selected edges already introduced.
+  [Lineage](URMIncLineage.lean) indexes the derivation by its actual
+  support. Each parent uses the support produced below it. At an
+  active edge or join the bits on original occurrences copy the
+  numbered scan and the parent support satisfies the replay rule.
+* [URMIncIntroTrace](URMIncIntroTrace.lean) and
+  [URMIncIntro](URMIncIntro.lean) carry a fresh isolated terminal
+  through a contraction trace and the new canonical permutation.
+  [URMIncForgetSlots](URMIncForgetSlots.lean) inverts the slot move
+  only on its image. [URMIncForget](URMIncForget.lean) retains all
+  segments in the acyclic scan, then compares the reductions for the
+  smaller terminal set. [URMIncVertices](URMIncVertices.lean) also
+  handles the empty leaf and inactive introduction.
+* [URMIncEdges](URMIncEdges.lean) transports the output permutation
+  on an inactive edge and invokes the fixed lift on an active one.
+  [URMIncMerge](URMIncMerge.lean) aligns both children to a chosen
+  code by extending each visible order to an embedding of the whole
+  rational line. Moving the entire derivation preserves all earlier
+  choices, including the tie rule on names. The assignments agree
+  on the common active vertices since these are bag pins.
+* [Graph.guided_linked](URMIncProgram.lean) builds these maps for
+  a guided member. The root and matching partition give
+  `bundle_incidence`, preserving the bundle, signed weight and
+  degree and supplying a graph rank certificate. In reverse,
+  [Lineage.member](URMIncMembership.lean) recovers program membership
+  from the recorded steps alone.
+* [Named.rep](URMIncRep.lean) recovers terminal cuts and the origin
+  of every decoded rank from the maps. Each segment carries the
+  minimum rank of an original occurrence. For a fixed matching
+  [Graph.certificate_iff_linked](URMIncFollow.lean) identifies exactly
+  the successful assignments. Given such an assignment, construct the
+  codes from its values and use the terminal tests to prove acceptance,
+  keeping that same assignment at every node.
+
+The predecessor build stopped at `Graph.bypass_iff` in
+[URMGraphPaths](URMGraphPaths.lean). The source now transports the
+path step by step in both directions. This repair and the new drafts
+await a fresh bakkie build, axiom checks and kernel replay. The
+[paper source](../../../preprints/general-urm-treewidth/paper.tex)
+is newer than the PDF.
+
+### Finite checks
+
+[urm-lineage-audit.py](urm-lineage-audit.py) constructs assignments
+for 43,673 guided histories, then restricts successful root orders
+back to the pieces in 26,719 more readbacks. The named supports,
+maps and rows agreed, including 506 changes of the full order within
+a history. The 1,337 certificates covered all 1,205 root histories
+on 165 inputs and the existence test matched literal uniqueness for
+852 matchings. It shares the Python branch lists, numeric replay and
+named path routine. The [signed report](SIGNED-COUNTING.md) gives
+the bounded wire checks.
+
+[urm-incidence-audit.py](urm-incidence-audit.py) replays 158,597
+local matching and rank assignments on 163 inputs. It walks paths
+of the full named forest after pruning leaves, uses an original
+minimum on each path, finds both maps and reuses them at the next
+scan. It compared all 155,416 accepted readbacks, including 1,518
+at joins, 29 opened segments and 67 changes of surviving occurrence
+names. It shares the numbered Python transitions and the safety
+test. [urm-radix-audit.py](urm-radix-audit.py) compares residues
+against signed arithmetic and checks index queries. The
+[verification record](../../../VERIFY-197.md) lists the exact scope.
+Neither check establishes elaboration or kernel acceptance.
+
+Run `python3 -B urm-slot-audit.py` to compare the fixed-slot Python model
+with histories, numeric cells and literal roots. The 5,254 table and
+394 root checks passed. No Lean or PDF build ran on xanthe. The TeX
+source is newer than the PDF.
+
+Run `python3 -B urm-fiber-audit.py` to compare the complete history
+of choices with its numeric cells before combining identical outputs.
+It also checks the projected weak merges of [URMFiber](URMFiber.lean)
+and [URMVisibleMerge](URMVisibleMerge.lean) for all visibility masks
+on two chains of up to four classes each. The [verification record](../../../VERIFY-197.md)
+lists the results, shared Python routines and pending Lean checks.
+
+Run `python3 -B urm-class-audit.py` to fix the actual numeric child
+cells before testing each accepted branch. It reconstructs all parent
+orders from labelled classes, compares each against direct enumeration
+and restriction, then compares the signed sums. All 82,018 accepted
+cells and 81,706 local sums agreed. These finite Python tests leave the
+Lean drafts **UNVERIFIED**.
+
+Run `python3 -B urm-profile-audit.py` to compare the profile list
+of each history with direct enumeration, retaining repeated masks.
+The root check separately counts ordered bridge batches without
+signs. All 84,549 profile positions and 356 grouped root comparisons
+agreed. The [verification record](../../../VERIFY-197.md) includes the
+reported bakkie failure in `URMRescale` and the pending source repair.
+The successor Lean is **UNVERIFIED** and the PDF awaits rendering.
+
+Run `python3 -B urm-original-audit.py` for the two new comparisons.
+The first checks restored forests on original edge names. Of 46,032
+successful recompressions, 130 changed surviving names while preserving
+endpoints and scores as a multiset. The second uses the numbered Python
+model to compare forced histories with prescribed activity and direct
+order counts for 841 matchings on 165 inputs. These checks do not
+establish the inductive correspondence in Lean.
+
+Run `python3 -B urm-cut-audit.py` for a finite check of substitution.
+It enumerates all vertex colorings and separately tests deletion of
+each selected occurrence. All 57,264 gluings of safe inputs agreed
+on the verdict before and after compression, with 34,389 rejections.
+The 23,591 successful readbacks include individual inputs and unions.
+The check uses the slot audit's Python scan and canonicalization.
+A separate pass over 67,004 assignments compares deletion on the
+original active graph with numeric replay. All 64,169 successes
+agreed on terminal bottlenecks and the origin of live values.
+See the [verification record](../../../VERIFY-197.md) for scope and
+the pending coordinator checks.
+
+Run `python3 -B urm-level-audit.py` for the labelled replay.
+It recovers each full merge and both restricted orders before
+comparing all 33,174 positions against direct enumeration. All
+660 masked histogram comparisons and both sets of 1,433 index
+round trips passed. The [signed report](SIGNED-COUNTING.md)
+details the shared routines and scope. Lean remains **UNVERIFIED**.
+The updated TeX awaits the coordinator's PDF build.
+
+We make no priority assertion. Indexed searches were repeated, but live
+Google results were not inspectable in the research environment.
+
+## 7. Signed optimization via a canonical table
+
+The repository also contains a different implementation in Lean. Its canonical
+states use threshold connectivity tables for the inside and outside of the
+bag. Its proof includes Kotzig's theorem, the rank certificate, and exact
+natural-weight optimization on valid nice decompositions. We use that
+optimizer as a value oracle. This section does not identify its states with
+the compressed forests in Section 3.
+
+Let $A$ be any set of selectable edges, and let the objective $w$ take
+integer values. Run the natural-weight optimizer on the original graph with
+weight $\max(w(e),0)$ on $A$ and zero elsewhere. Write $v(A)$ for the result.
+Every uniquely restricted matching contained in $A$ has signed weight at
+most $v(A)$. For the reverse inequality take an optimizer for the modified
+weights and keep just its positive edges in $A$. The remaining matching is
+uniquely restricted, since any alternative on its endpoints could be
+extended by all the removed pairs. Its signed weight is exactly $v(A)$.
+The mask only changes the objective. Removing an unselectable edge from
+the graph itself could destroy an alternating cycle and invalidate the test.
+
+To recover a witness, start with the set of entries of an edge list and fix
+$k=v(A)$. For each entry $e$, discard it from the current set $R$ if
+$v(R\setminus\{e\})=k$. At every step $v(R)=k$. After a failed deletion,
+every weight-$k$ solution in the remaining set contains $e$, since otherwise
+it was already a solution when deletion was tested. This persists under
+further restrictions. At termination an optimum in $R$ exists and contains
+every surviving edge, so $R$ itself is an optimum. Repetitions are harmless.
+
+With all introduced edges listed this returns a signed optimum for the
+graph. The reduction uses one initial call and one call per list entry.
+Each call has the same transition count bound as the natural optimizer.
+This gives polynomial overhead and does not establish the linear dependence
+discussed for backtracking in Section 3. Erasing zero-weight choices can
+change multiplicities, so this argument does not justify counting optima.
+
+The Lean files `SignedOptimizer.lean` and `Recover.lean` prove this reduction
+for finite linearly ordered vertex types. The theorem `recoverSigned_spec`
+covers arbitrary lists of selectable edges. The theorem
+`recoverSigned_optimal` specializes to a list containing exactly the
+introduced edges of a valid width-$t$ nice decomposition. For a list of
+length $q$ and a decomposition of $L$ nodes, it proves optimality of the
+returned matching and bounds the aggregate table transition count by
+$$
+(q+1)L\,2^{(t+2)(18\lfloor\log_2(t+2)\rfloor+72)}.
+$$
+This count assumes tabulation and excludes bit costs, list processing,
+and decomposition construction.
+
+For a required set $R$ and selectable set $A$, add
+$1+2\sum_{e\in A}|w(e)|$ to the weight of each required edge.
+Any feasible solution containing $R$ beats every solution missing a
+required edge, since the bonus exceeds the entire objective range.
+Among solutions containing $R$ it is a constant shift.
+In `Mandatory.lean`, `recoverRequired` returns an optimum
+or reports infeasibility if the recovered matching misses a requirement.

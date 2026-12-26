@@ -1,0 +1,98 @@
+import URMRecurrence
+
+namespace URMChoice
+variable {K R : Type} [CommRing R]
+
+def Reaches (w : ℤ) (o : Option (Value R)) := ∃ v, o = some v ∧ w ≤ v.1
+
+def coefficient (w : ℤ) (o : Option (Value R)) : R := o.elim 0 (fun v => atWeight v w)
+
+theorem reaches_plus (w : ℤ) (a b : Option (Value R)) :
+    Reaches w (plus a b) ↔ Reaches w a ∨ Reaches w b := by
+  cases a <;> cases b <;> simp [Reaches,plus,best,le_max_iff]
+
+theorem coefficient_plus (w : ℤ) (a b : Option (Value R))
+    (h : ¬Reaches (w+1) (plus a b)) :
+    coefficient w (plus a b) = coefficient w a + coefficient w b := by
+  rw [reaches_plus] at h
+  cases a with
+  | none => simp [plus,coefficient]
+  | some x =>
+    cases b with
+    | none => simp [plus,coefficient]
+    | some y =>
+      simp [Reaches] at h
+      exact at_best x y w (by omega) (by omega)
+
+variable [DecidableEq K] (k : K)
+
+def probe (j : K) : Option (Value R) := if j = k then some (0,1) else none
+
+theorem eval_cons (j : K) (x : Value R) (xs : Rows K R) :
+    eval (probe k) ((j,x)::xs) =
+      plus (if j = k then some x else none) (eval (probe k) xs) := by
+  by_cases h : j = k <;> simp [eval,scale,probe,h,times]
+
+theorem reaches_eval (w : ℤ) (xs : Rows K R) :
+    Reaches w (eval (probe k) xs) ↔ ∃ x ∈ xs, x.1 = k ∧ w ≤ x.2.1 := by
+  induction xs with
+  | nil => simp [Reaches,eval]
+  | cons y ys ih =>
+    obtain ⟨j,x⟩ := y
+    rw [eval_cons,reaches_plus,ih]
+    by_cases h : j = k <;> simp [Reaches,h]
+
+theorem coefficient_eval (w : ℤ) (xs : Rows K R)
+    (h : ¬Reaches (w+1) (eval (probe k) xs)) :
+    coefficient w (eval (probe k) xs) =
+      (xs.map fun x => if x.1 = k then atWeight x.2 w else 0).sum := by
+  induction xs with
+  | nil => rfl
+  | cons y ys ih =>
+    obtain ⟨j,x⟩ := y
+    rw [eval_cons] at h ⊢
+    rw [coefficient_plus _ _ _ h,ih (not_or.mp ((not_congr (reaches_plus ..)).mp h)).2]
+    by_cases eq : j = k <;> simp [eq,coefficient]
+
+/-- Absence is equivalent to an empty history fiber. A present result
+attains the maximum and sums all signs at that weight, even if zero. -/
+theorem readout (t : Plan K R) :
+    let ans := eval (probe k) (table t)
+    (ans = none ↔ k ∉ (histories t).map Prod.fst) ∧
+    ∀ v, ans = some v →
+      (∃ x ∈ histories t, x.1 = k ∧ x.2.1 = v.1) ∧
+      (∀ x ∈ histories t, x.1 = k → x.2.1 ≤ v.1) ∧
+      v.2 = ((histories t).map fun x => if x.1 = k then atWeight x.2 v.1 else 0).sum := by
+  dsimp only
+  rw [table_exact]
+  constructor
+  · constructor
+    · intro h hk
+      obtain ⟨x,hx,eq⟩ := List.mem_map.mp hk
+      obtain ⟨_,e,_⟩ := (reaches_eval k x.2.1 (histories t)).mpr ⟨x,hx,eq,le_rfl⟩
+      rw [h] at e
+      contradiction
+    · intro h
+      cases e : eval (probe k) (histories t) with
+      | none => rfl
+      | some v =>
+        obtain ⟨x,hx,eq,_⟩ := (reaches_eval k v.1 (histories t)).mp ⟨v,e,le_rfl⟩
+        exact (h (List.mem_map.mpr ⟨x,hx,eq⟩)).elim
+  · intro v hv
+    have stop : ¬Reaches (v.1+1) (eval (probe k) (histories t)) := by
+      simp [hv,Reaches]
+    have upper : ∀ x ∈ histories t, x.1 = k → x.2.1 ≤ v.1 := by
+      intro x hx eq
+      by_contra! gt
+      exact stop ((reaches_eval k _ (histories t)).mpr ⟨x,hx,eq,by omega⟩)
+    obtain ⟨x,hx,eq,le⟩ := (reaches_eval k v.1 (histories t)).mp ⟨v,hv,le_rfl⟩
+    refine ⟨⟨x,hx,eq,le_antisymm (upper x hx eq) le⟩,upper,?_⟩
+    simpa [hv,coefficient,atWeight] using coefficient_eval k v.1 (histories t) stop
+
+end URMChoice
+#print axioms URMChoice.reaches_plus
+#print axioms URMChoice.coefficient_plus
+#print axioms URMChoice.eval_cons
+#print axioms URMChoice.reaches_eval
+#print axioms URMChoice.coefficient_eval
+#print axioms URMChoice.readout

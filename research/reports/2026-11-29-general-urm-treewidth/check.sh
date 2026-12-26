@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+set -euo pipefail
+dir="$(cd "$(dirname "$0")" && pwd)"
+repo="$(cd "$1" && pwd)"
+(cd "$repo" && lake build MathProofs.URMTreewidth.Mandatory MathProofs.URMTreewidth.Counting)
+olean_dir="$(mktemp -d)"
+trap 'rm -rf "$olean_dir"' EXIT
+(
+  cd "$repo"
+  lake env bash -c '
+    set -euo pipefail
+    export LEAN_PATH="$1:$LEAN_PATH"
+    for file in URMRankRefinement URMSignedRank URMCohort URMBridgeVerifier \
+        URMRankCertificate URMRankExistence URMKotzigTransfer URMThresholdCompression \
+        URMForestLift URMRecompression URMReduction URMKruskal URMExterior URMVertexLift \
+        URMTraceNames URMSlotLift URMStateKey URMPieceWitness URMInduced URMObstruction \
+        URMAlignment URMFiniteKey URMParent URMProject URMDouble URMOptimumFilter URMUnrank \
+        URMConditioned URMSigns URMFiber URMRows URMPins URMCells URMJoinCells URMRun \
+        URMTransition URMGraphPaths URMGraphSafety URMSubtreeWitness URMEndpointOrders \
+        URMRescale URMJoinForest URMOutput URMRowJoin URMTable URMCanonical URMRowForest \
+        URMIntroduce URMClean URMSlots URMForget URMEdge URMNumbering \
+        URMRunTransport URMTagRun URMInflateRun URMInflateJoin URMPartialNames \
+        URMNumberedLift URMOriginalLift URMNumberedSafe \
+        URMVisibleMerge URMClassMerge URMPinnedChains URMCodeFibers URMRankLoss \
+        URMClassProjection URMProfile URMProfileMerge \
+        URMChoice URMRecurrence URMReadout URMProgram URMReachable \
+        URMSize URMVisits URMSchedule URMSlotRead URMPinTransport URMSurvivors \
+        URMInsertRanks URMProfileHistory URMProfileBranches URMProfileProgram \
+        URMBlockPerm URMPullback URMMaskSplit \
+        URMContributions URMCoverage URMSelection \
+        URMHistory URMHistorySize URMEmptyScan URMActivity URMArithmetic URMBitBounds \
+        URMCollectionCost URMTermBudget URMPartialBuckets URMTemporary URMStorage URMValueCalls \
+        URMSearchCost URMBatches \
+        URMBatchCount URMRootMass URMScoreCells URMRootReduction URMProfileCensus URMCensusSolver \
+        URMMaskFamily URMPartition URMForcedSelection \
+        URMActiveReverse URMGuided URMFixedLevels \
+        URMEraseWeights URMGuidedSolver \
+        URMDecoders URMSourceSlots URMRowNames URMJoinView URMEdgeView \
+        URMCutSafety \
+        URMCutBoundary URMCutGlue \
+        URMCutUnion URMCutBlocks \
+        URMCutRename URMCutPack URMCutScan \
+        URMCutMove URMCutRep \
+        URMCutAlign URMCutJoin \
+        URMCutSingle URMCutEdge \
+        URMCutIntro URMCutSound \
+        URMCutWitness \
+        URMCutCodes URMCutGuards \
+        URMCutFollow \
+        URMCutComplete \
+        URMCutOptimum \
+        URMCutSource \
+        URMIncTests \
+        URMIncLocal \
+        URMIncContract \
+        URMIncTrace \
+        URMIncBranch \
+        URMIncUnique \
+        URMIncNames \
+        URMIncPack \
+        URMIncScan \
+        URMIncBlocks \
+        URMIncLift \
+        URMIncSlots \
+        URMIncSource \
+        URMIncJoin \
+        URMIncEdge \
+        URMIncIntroTrace \
+        URMIncForgetSlots \
+        URMIncForget \
+        URMIncRebase \
+        URMIncLineage \
+        URMIncIntro \
+        URMIncVertices \
+        URMIncEdges \
+        URMIncMerge \
+        URMIncProgram \
+        URMIncRep \
+        URMIncFollow \
+        URMIncMembership \
+        URMLevelOrder \
+        URMLevelRoute \
+        URMLevelMix \
+        URMLevelSame \
+        URMLevelBook \
+        URMLevelChoices \
+        URMLevelCodes \
+        URMLevelPoints \
+        URMLevelFrame \
+        URMLevelIntro \
+        URMLevelJoin \
+        URMLevelUnary \
+        URMLevelProgram \
+        URMLevelDense \
+        URMLevelSolver \
+        URMRadixMap \
+        URMRadixDigits \
+        URMRadixSolve \
+        URMOracle URMIndex \
+        URMLevelIndex \
+        URMRadixIndex \
+        URMRadixWork \
+        URMRadixStorage \
+        URMRadixAdder \
+        URMRadixProduct \
+        URMRadixGates \
+        URMRadixScore \
+        URMRadixScoreValue \
+        URMRadixScoreRows \
+        URMRadixScoreTable \
+        URMRadixScoreFields \
+        URMBestOracle; do
+      lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
+    done
+  ' _ "$olean_dir" "$dir"
+)
+export PYTHONDONTWRITEBYTECODE=1
+for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundary-dp-audit.py \
+    urm-signed-count-replay.py urm-signed-euler-audit.py urm-signed-join-tiny.py \
+    urm-nice-audit.py urm-transition-audit.py urm-slot-audit.py urm-fiber-audit.py urm-class-audit.py \
+    urm-profile-audit.py urm-original-audit.py urm-cut-audit.py urm-level-audit.py urm-incidence-audit.py \
+    urm-lineage-audit.py urm-radix-audit.py \
+    urm-gate-audit.py urm-score-audit.py; do
+  python3 "$dir/$file"
+done

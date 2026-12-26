@@ -1,0 +1,1303 @@
+# PR 197 verification, updated 26 December 2026
+
+**PARTIAL.** The starting head was `831441d671e54197eec6c94b83e96ee97e0da404`.
+It contained two Markdown reports, seven Lean files, six Python programs
+and a shell driver. It had no dedicated PDF or verification receipt.
+Merge `9e2aaed2ef` incorporated master `0129199622` and its separate
+[canonical URM development](lean/docs/urm-treewidth-kotzig.md).
+The new proofs use that development. The [paper](preprints/general-urm-treewidth/paper.pdf)
+and [source](preprints/general-urm-treewidth/paper.tex) cover the
+[forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
+and its counting companion, with the canonical reduction in Section 7.
+
+## Successor from 5b6bd7644064 (math-formalize19-197)
+
+**PARTIAL. Lean UNVERIFIED for tranches 11–19. TeX updated.
+PDF pending coordinator build.** The clean xanthe worktree and
+`research/general-urm-treewidth-ethtight` both started at
+`5b6bd76440645f754876a9e6339df527c7aee51f`. All checkpoints were
+pushed to [draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+No Lean, build, installation or PDF render ran on xanthe.
+
+### Repair first
+
+The coordinator reported `check_rc=1` for the starting head in
+`bakkie:~/projects/math/verify-20261226/197.log`. At
+[URMGraphPaths.lean](research/reports/2026-11-29-general-urm-treewidth/URMGraphPaths.lean) line 80 the rewrite
+of a whole relation failed, and `Graph.bypass_iff` depended on
+`sorryAx`. The first push, `3367b1048`, removed this rewrite.
+After substituting the selected score it transports each path
+using `Relation.ReflTransGen.mono` with the two implications of
+`step_iff`. The call follows the repository's
+[ReachAt.mono](lean/MathProofs/URMTreewidth/Certificate.lean).
+The source repair is complete by inspection. Compilation and
+removal of the reported axiom dependency remain **UNVERIFIED**.
+
+### New statements awaiting verification
+
+* [Graph.bundle_iff_linked](research/reports/2026-11-29-general-urm-treewidth/URMIncMembership.lean)
+  compares membership of a given uncollected bundle with existence
+  of a named derivation for some masked matching and one assignment
+  of rational ranks. The root must be valid and the required edges
+  must belong to the graph. Fix linear orders on vertices and
+  unordered pairs. [Graph.bundle_incidence](research/reports/2026-11-29-general-urm-treewidth/URMIncProgram.lean)
+  also gives the forced membership, signed weight, degree and rank
+  certificate. [Graph.certificate_iff_linked](research/reports/2026-11-29-general-urm-treewidth/URMIncFollow.lean)
+  gives both directions with a matching and ranks fixed in advance.
+* [Named](research/reports/2026-11-29-general-urm-treewidth/URMIncRebase.lean) includes a safe original source,
+  its trace, private and occurrence bijections, and one scale for
+  both kinds of pins. [Lineage](research/reports/2026-11-29-general-urm-treewidth/URMIncLineage.lean) links the
+  supports at all nodes and retains the scan decisions. Changes of
+  scale move earlier witnesses as well as visible pins. No child
+  maps are assumed at the root. This gives existence for the chosen
+  derivation. Equal bundle values may have multiple derivations and
+  independent greedy ties can still change incidence.
+* [Circuit.scheduled_value_gates](research/reports/2026-11-29-general-urm-treewidth/URMRadixScoreValue.lean)
+  prices the bind and collection calls, allowing a further residue
+  multiplier per emission. With $m$ introduced edges, $k=(m+1)^2$
+  and $s=\lfloor\log_2 m\rfloor+2+B$ (logarithm term zero at
+  $m=0$), the bound is $D2^{2J+H}(33k^2+7k+35s)$. The score
+  comparisons generate both tie flags. A product costs $10s+11k^2$
+  gates and a competition $15s+7k$. This replaces the residue-only
+  subtotal for those calls.
+* [Circuit.scheduled_value_result](research/reports/2026-11-29-general-urm-treewidth/URMRadixScoreTable.lean)
+  compares decoded lookup with `Radix.packed`. Local rows are loaded
+  in binary. Child values remain on wires through both join binds
+  and ordered collection. [Circuit.wire_histogram](research/reports/2026-11-29-general-urm-treewidth/URMRadixScoreFields.lean)
+  gives absence, the optimum and each count from a fixed block of
+  $m+1$ output wires on a valid root with graph-edge requirements
+  and weight magnitudes at most $2^B$. **End-to-end bit time remains
+  written only.** Branch generation, input encoding, key operations,
+  control, addressing and lookup cost are outside the value gate
+  count. Construction of a nice decomposition and random-bit
+  generation also remain outside these statements.
+
+| Pushed checkpoints | Change |
+|---|---|
+| `3367b1048` | Repair the reported path rewrite before new work |
+| `300e3d322`, `431b406fe`, `7fa99d04a` | Biased scores, value costs, isolated terminals, forget and rescaling |
+| `21c6d37e6`, `9aab7b5f6`, `074c2d04d` | Linked supports, vertex cases, edges and joins |
+| `2f3639cab` | Ordered wire tables and score audit |
+| `bc8543575`, `f399939e2`, `5e2584bd1` | Global construction, recovery of terminal tests and prescribed certificates |
+| `f84803265`, `81e8ab7d7` | Named replay and source review |
+| `5944cec90`, `da38194f5`, `52cfbcc14`, `ed24bf4cd` | Paper, reverse membership, output fields, expanded audit and reports |
+
+### Xanthe evidence
+
+* All 20 Python programs in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh) passed in
+  individual runs with Python 3.14.4 and `-B`. The 18 inherited
+  audits include the 155,416 local incidence readbacks and 9,612
+  modular table comparisons described below.
+* [urm-lineage-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-lineage-audit.py) covered 165
+  inputs and 852 matchings. It built witnesses for 43,673 guided
+  histories and restricted successful orders in another 26,719
+  readbacks. The 70,392 readbacks included 3,054 at joins, 18,682
+  restored occurrences, 196 opened segments, 196 extra parallel
+  occurrences and 178 changes of surviving names. In 506 restrictions
+  the full order differed from the constructed order while the row
+  and original support and maps agreed. There were 207 rejected
+  orders and 1,337 certificates. The latter covered all 1,205 root
+  histories. Existence agreed with literal uniqueness. Both passes
+  share Python branch, rank and named-path routines.
+* [urm-score-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-score-audit.py) checked 87,764
+  ordered pairs, including all pairs at widths one through eight
+  and 384 larger cases through 256 bits. It checked 65,530 sums in
+  range. On 11 inputs, 44 runs compared 396 tables with 3,150 rows
+  by key against both modular and signed polynomial arithmetic.
+  The 3,232 products and 83 competitions used 10,576,963 gates,
+  including 53 ties and ten zero tie results. There were 51 join
+  emissions. Literal enumeration matched 89 output fields across
+  35 feasible roots and nine absent results. The table comparisons
+  share Python slot and branch generation.
+* `bash -n` on the driver and `git diff --check 5b6bd7644064`
+  passed. Each of 207 local Lean modules appears once after its
+  imports. The 18 new files contain 80 theorems with axiom queries
+  and one further query on `Named.rebase`, giving 1,061 queries
+  overall. No whole-word `sorry`, `sorryAx`, `admit`, `native_decide`
+  or `axiom` occurs in the dossier's Lean files. This does not
+  establish successful elaboration or an axiom result.
+* Local links in the reports and this handoff, TeX delimiters and
+  environment nesting passed static checks. The inherited PDF is
+  unchanged at SHA-256
+  `a31cc94f873c9cdd839c86498f89487b8e381267ff891b21c910939dbb1bdce7`.
+
+### Bakkie handoff
+
+Run a fresh `bash check.sh /path/to/math-proofs/lean` from the
+dossier on bakkie at the pushed revision and retain the full log
+with its commit ID. First check `Graph.bypass_iff` and its axiom
+output. Complete tranches 11–19, including the entire `URMInc` and
+`URMRadix` chains. Require exit zero, no placeholders, `--trust=0`
+and kernel replay, and inspect all axiom outputs for only `propext`,
+`Classical.choice` and `Quot.sound`. Rebuild and inspect the paper
+PDF on the coordinator side. The Python and source checks provide
+no successful Lean build log.
+
+## Successor from f6247de597ce (math-formalize18-197)
+
+**PARTIAL. Lean UNVERIFIED, including pending tranches 11–17.
+TeX updated. PDF pending coordinator build.** The clean xanthe
+worktree started at `f6247de597ce085ac4ec52b747ee157eb6b5067e`.
+The PR branch had advanced by the coordinator's PDF-only commit
+`ea3aa6f4d02575f6ef0741ef19657485fe544ec3`. This work fast-forwarded
+to it before editing. Its title supplies no Lean verification log.
+No install, Lean invocation, build or PDF render ran on xanthe.
+All checkpoints went to `research/general-urm-treewidth-ethtight`
+on draft PR #197.
+
+### What the new drafts say
+
+* [Graph.join_incidence](research/reports/2026-11-29-general-urm-treewidth/URMIncJoin.lean)
+  and [Graph.edge_incidence](research/reports/2026-11-29-general-urm-treewidth/URMIncEdge.lean)
+  give the original retained edge predicate and both bijections
+  to the emitted canonical row. The lift copies every exposed bit
+  into the old forest, retaining the contracted occurrences. At
+  a join this applies to both children. A fresh active edge keeps
+  the actual scan bit. The comparison uses blocked threshold
+  colorings, rigidity of reduced forests and transport of incidence
+  and scores through packing, resizing and canonicalization.
+  It assumes valid local instructions, safe child sources and
+  maps, slot injection, discrete readiness on the left or sole
+  child, score alignment, active endpoints in the edge case and
+  acceptance. It does not construct maps for every node of a
+  schedule. Independent greedy ties can change terminal adjacency.
+* [Radix.histogram](research/reports/2026-11-29-general-urm-treewidth/URMRadixSolve.lean)
+  specializes the evaluator to a residue of $(m+1)^2$ bits with
+  $m$ introduced edges, keeping the maximum signed weight even
+  at zero residue. The root digit formula uses the draft labelled
+  histogram result. [Radix.indices](research/reports/2026-11-29-general-urm-treewidth/URMRadixIndex.lean)
+  gives the conditioned bijection and both inverse laws for a
+  supplied valid nice decomposition, graph-edge requirements, a
+  feasible initial result and a covering list. [Radix.temporary](research/reports/2026-11-29-general-urm-treewidth/URMRadixStorage.lean)
+  covers exact scores and residues in emissions and suffix tables.
+* [Radix.batch](research/reports/2026-11-29-general-urm-treewidth/URMRadixWork.lean)
+  combines visits, cut and key enumeration, collection, value calls
+  and lookup into $qD2^{2J+H+T+4}$ local units with the exponents
+  in the paper. [Circuit.scheduled_gates](research/reports/2026-11-29-general-urm-treewidth/URMRadixGates.lean)
+  charges at most $D2^{2J+H}(33k^2+7k)$ binary gates per call for
+  residue arithmetic before lookup, $k=(m+1)^2$. The two
+  comparison flags are inputs. Wires, constants and fan-out are
+  free. End-to-end bit time on a supplied decomposition is **written
+  only**. No machine refinement, pricing of all predicate and score
+  operations, or memory simulation in Lean is claimed.
+
+| Pushed checkpoints | Change |
+|---|---|
+| `3f1d5a68a`, `4c1898312`, `941e8499b` | Stable observed sets, trace replay and rigidity |
+| `f73ca216f`, `90e127370`, `ac19d413b` | Packing and canonical maps, fixed lifts, graph-level join and edge comparison |
+| `3acaedf3e` | Named-path and incidence replay |
+| `355779556`, `ee358ba3d`, `17ca6b930` | Ring maps, fields, conditioned indices and residue replay |
+| `80d9309ee`, `312cafa88`, `e0cbd046e` | Combined work bound, source review and temporary storage |
+| `fe9e33ad9`, `bfb9e0b09` | Paper and dossier for the two comparisons |
+| `c8cc745ad`, `a408230a9`, `b67a10cd3` | Counted gates, arithmetic budget, finite checks and exposition |
+| `36109f482` | Recursive carry and explicit support rewrites |
+
+### Xanthe evidence
+
+* `bash -n check.sh` and `git diff --check f6247de597ce` passed.
+  The driver names each of 189 local Lean files once after its
+  local imports. The 24 new modules have 112 theorem declarations
+  with corresponding `#print axioms` lines in order. One additional
+  theorem and query in `URMCutRename` bring the total to 980 queries.
+  The dossier has zero whole-word occurrences of `sorry`, `sorryAx`,
+  `admit`, `native_decide` or `axiom` in Lean source. These checks
+  establish neither elaboration nor the actual axiom sets.
+* All 18 Python audits passed with Python 3.14.4 and `-B`.
+  The 15 predecessor programs include the 33,174 labelled positions,
+  660 histogram checks and 2,866 index round trips described below.
+* [urm-incidence-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-incidence-audit.py)
+  checked 163 inputs, 2,394 nodes and 158,597 local matching and
+  rank assignments. Of these, 1,936 failed before the scan and
+  1,245 failed at the scan. All **155,416 accepted readbacks**
+  matched, including 1,518 at joins. There were 270,620 bridge
+  and spanning tests, 251,439 mapped occurrences, 4,107 rows
+  with private vertices (841 with at least two), 7,229 restored
+  occurrences, 29 opened segments, 113 extra parallel occurrences
+  and 67 changes of surviving names. It shares the schedule, rank
+  assignments, safety check and numbered transitions. The comparison
+  prunes the full original forest and walks paths independently,
+  uses the least original tied minimum and carries the recovered
+  maps forward to the next numbered scan.
+* [urm-radix-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-radix-audit.py)
+  used 163 inputs with signed magnitudes up to $2^{111}$. The
+  masked arithmetic matched 9,612 signed node tables with 200,747
+  rows, including 18 zero residues. Of 10,390 solves 1,681 were
+  infeasible. Literal families agreed on 493 feasible initial
+  histograms and 2,294 index round trips including queries with
+  426 lower optima. Across the solves there were 3,362,801
+  emissions, 200,305 reductions of negative or oversized values,
+  28,376 ties and 4,378 zero tie results. The signed and modular
+  passes share Python branch and slot routines.
+* [urm-gate-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-gate-audit.py)
+  counted individual gates on all 21,845 ordered pairs of equal
+  widths zero through seven and 392 wider pairs through 256 bits.
+  All 44,474 carry checks, 22,237 low products and 66,711 masked
+  competitions agreed with integer arithmetic and the stated costs.
+* Local report links, TeX braces, math delimiters and environment
+  nesting passed static checks. The unchanged inherited PDF has
+  SHA-256 `a31cc94f873c9cdd839c86498f89487b8e381267ff891b21c910939dbb1bdce7`.
+
+### Bakkie handoff
+
+At the pushed revision on bakkie, run a fresh build from the dossier
+with `bash check.sh /path/to/math-proofs/lean` and retain the full log.
+Check the pending tranches and repairs, including `URMRescale`,
+`URMTransition`, `URMForget`, `URMCutEdge` and the `URMLevel` chain.
+Include `URMCutRename`, all `URMInc` modules and all `URMRadix` modules.
+Check `--trust=0`, kernel replay and every reported axiom set against
+`propext`, `Classical.choice` and `Quot.sound` only. Rebuild and inspect
+the PDF on the coordinator side. No successful Lean build is claimed.
+
+## Successor from 476e7b30d24e (math-formalize17-197)
+
+**PARTIAL. Lean UNVERIFIED.** This applies to all new proofs and
+pending predecessor drafts and repairs. The xanthe worktree was
+clean on entry. Local and remote heads agreed at
+`476e7b30d24e33523a38711c9fa624d5a92792f4`. The following checkpoints
+were pushed to `research/general-urm-treewidth-ethtight` on draft
+PR #197. No installation, Lean command, build or PDF render ran on
+xanthe. The TeX is current and the PDF awaits a coordinator build.
+
+### New draft claims
+
+Start at [URMLevelSolver](research/reports/2026-11-29-general-urm-treewidth/URMLevelSolver.lean)
+and [URMLevelIndex](research/reports/2026-11-29-general-urm-treewidth/URMLevelIndex.lean).
+The namespace for the readout is `URMForestLift.Reduction.Summary.Bits.Program`.
+The argument takes a valid supplied nice decomposition and assumes
+the original required edges are in the graph.
+
+* `labelled_root` keeps the positions of the forced list for a graph
+  matching at any objective. Its dense labels permute `Graph.cells`,
+  preserve each profile length and realize the corresponding row.
+  `exact_levels` specializes to the zero objective for **every**
+  graph matching, including successes.
+* `numbered_census` and `numbered_balance` give the two earlier
+  comparison predicates. `solve_histogram` has no census or balance
+  assumption. It treats infeasibility, optimum weight and coefficients
+  by size among all optima. Zero weights give the masked histogram
+  for the whole family.
+* `tableCount_card` uses a score bounding the original feasible
+  weights. Each additional query intersects the masks, returning
+  zero on missing required edges, infeasibility or a lower optimum.
+  `table_indices` takes that bound from a present original result.
+  It specializes the exclusion-first bijection and inverse laws to
+  the numbered solver, optionally at one size. The polynomial
+  definition is noncomputable. No bit cost is asserted.
+
+| Checkpoints | Source |
+|---|---|
+| `215bda765`, `c08b8b54a` | Sorted rational images, projection of visibility bits, placement and recovery of a full word of left, right and joint steps |
+| `b1b46e14c` | Separation by labelled comparisons on the original ground and coverage of global certificates, composed on lists |
+| `30c85a5d7` | Identification of the code by visible directions, pointwise agreement from sets of decoded pins, permutation of the position loops and `Rep.edge_values` for both active and inactive edges |
+| `ec4483f75`, `97becc107` | Singleton placement, patching on the shared bag, unary projections and the [guided induction](research/reports/2026-11-29-general-urm-treewidth/URMLevelProgram.lean) |
+| `9b797f5ac`, `544b49579` | Dense endpoint labels, unsigned and signed comparisons, histogram, conditioned counts and indices |
+| `0a0227f54`, `388ffaeb0`, `87a8d80f4` | Static review edits including explicit dependent arguments, visibility cases, normalized realization and mask algebra |
+| `50549cbff`, `d2b02542c` | Python labelled replay and table queries |
+| `90be737d8`, `e43c6741d` | Paper TeX and both dossier reports |
+
+### Checks on xanthe
+
+* `bash -n check.sh` and `git diff --check 476e7b30d24e` passed.
+  Static source checks found all 165 dossier Lean modules exactly
+  once in local import order. The 16 new modules have 97 theorems
+  with matching `#print axioms` queries by name and order. One new
+  theorem and query in `URMCutEdge` bring the total to 867 queries.
+  The dossier Lean files have zero whole-word occurrences of `sorry`,
+  `sorryAx`, `admit`, `native_decide` or `axiom`. These are text
+  checks. Actual axiom sets, kernel acceptance and even elaboration
+  remain unverified.
+* All 15 Python audit programs passed individually with Python
+  3.14.4 and `-B`. The 14 predecessor programs included 5,254 slot
+  tables, 82,018 accepted parent cells, 84,549 profile positions,
+  46,430 original forest certificates, 57,264 gluings and 67,004
+  rank assignments.
+* [urm-level-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-level-audit.py)
+  enumerated every subgraph of three small bag patterns and five
+  other inputs, including an empty graph and five disjoint edges.
+  For 855 fixed matchings on 165 inputs it compared **33,174
+  labelled positions** across 14,167 pieces with direct enumeration
+  on the prescribed active ground. Restriction recovered 14,378
+  paths and the two child orders. Tied steps included 683 hidden on
+  both sides and eight visible on exactly one side. The lists had
+  999 repeats of an output profile within the same input and branch.
+  There were 2,224 root orders and 27 rejected matchings.
+* All 660 masked zero-weight and signed optimum histogram checks
+  passed. The index pass made 5,068 additional table probes including
+  181 lower optima. It separately rejected 660 nonedge requirements.
+  All 1,433 all-size and 1,433 size-restricted round trips agreed
+  with the sorted lists. Tests share normalization, profile branch
+  order, numerical replay, safety and evaluation routines. They
+  provide finite evidence for the Python model only.
+* A separate direct enumeration of all six triangle tie orders
+  gave three labelled terminal trees, with one perfect matching
+  after adding the three pendant partners. This rules out incidence
+  agreement for arbitrary fresh greedy choices. It does not concern
+  two compressions of one fixed lifted forest.
+* TeX braces, math delimiters and environment nesting passed static
+  checks. Local links in the three reports resolved. The unchanged
+  PDF has SHA-256
+  `52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+
+### Coordinator handoff on bakkie
+
+At the pushed revision run a fresh `bash check.sh /path/to/math-proofs/lean`
+from the dossier and preserve the log. Check the pending predecessor
+repairs in `URMRescale`, `URMTransition` and `URMForget`. Include the
+strengthened `URMCutEdge` and the entire `URMLevel` sequence through
+`URMLevelIndex`. Inspect trust-zero results, run the kernel replay
+and check actual axiom reports for subsets of `propext`,
+`Classical.choice` and `Quot.sound` only. Render and inspect the
+paper PDF on the coordinator side. No successful build of this head
+or of the pending predecessor repairs is claimed here.
+
+## Successor from 71480caddb53 (math-formalize16-197)
+
+**PARTIAL. Lean UNVERIFIED, including all pending predecessor drafts
+and repairs. PDF pending coordinator build.** The worktree was clean
+on entry and local and remote heads agreed at
+`71480caddb533d7655557966011f03c9fca48709`. The checkpoints below
+were pushed to `research/general-urm-treewidth-ethtight` on draft
+PR #197. No Lean command, build, installation or PDF render ran on
+xanthe.
+
+### New draft claims
+
+For a supplied valid nice decomposition, with required edges in the
+graph, `Program.solve_optimal` derives infeasibility or an attained
+maximum signed integer weight. It works for any commutative coefficient
+ring and any parameter. It has no census premise. The coefficient
+component is still conditional. This is a source-level claim awaiting
+elaboration and replay.
+
+| Checkpoints | Draft result |
+|---|---|
+| `116a0c262`, `b330c41e2` | `Cut.free_iff` tests every difference vector on a tied score class by Boolean cuts. `Glue.free` tests simultaneous extension of terminal colorings. `substitute` preserves the safety verdict and output terminal paths under replacement of safe inputs. |
+| `3a2303cdc`, `6c0f2e5a4` | Apply the criterion on original subtrees and numbered blocks. `canonical_scale` and `scan_shows` decode the active bag, full surviving value set of the actual trace and terminal connectivity after packing, resize and canonicalization. |
+| `45f901937`, `aab46f69e`, `7836231aa` | `Cut.Rep` compares a numbered row with a safe full piece. Rational embeddings rescale hidden ranks, and values outside the active ground can be reassigned. Forget restricts the boundary. Join patches the two witnesses on their common bag. Active insertion glues a singleton with the matching guard. |
+| `748de7106`, `1209188eb` | `guided_realized` constructs a realization for every guided member. `forced_pass` gives a successful original certificate for the forced matching. `history_certificate`, `witnessed` and `solve_attained` remove the earlier census assumption from soundness. `solve_of_balance` retains only the signed identity for histograms. |
+| `164514927`, `ea4253f7a`, `3c865c6f0`, `3e938117a` | The converse uses fixed ranks. `intro_code` and `join_code` realize the prescribed values. Matching, coverage and separation supply the guards. `Cut.follow` constructs a guided position from a successful rank certificate. |
+| `268f73f38`, `8505fca56` | `forced_nonempty_iff`, `attainable_iff` and `solve_optimal` compare support before any signed sum. `exact_of_rejected` proves the empty census for every rejected matching. `census_of_successes` restricts the outstanding hypothesis to successful admissible matchings. Source review made argument types and decoding explicit. |
+| `b063f18c7`, `e558f1324` | Both inductions now carry `Rep.origin`. `Rep.pin_lift` recovers the whole live weak order on representatives from the original active vertices. `Rep.recompress` compares terminal tests after any independent greedy choice and recompression on the original names. |
+| `4bd6aa2c0`, `5c0ef17c8` | Boolean cut, gluing, pin and numeric replay audits. |
+| `f358b78f5`, `3d216bbee`, `2d07a3571` | Paper TeX and both dossier reports, including the proof of the terminal criterion and the remaining distinction between existence and multiplicity. |
+
+Names are relative to `URMForestLift.Reduction`, with `Program` under
+`Summary.Bits`. Start at [URMCutOptimum](research/reports/2026-11-29-general-urm-treewidth/URMCutOptimum.lean)
+for the actual readout and [URMCutSource](research/reports/2026-11-29-general-urm-treewidth/URMCutSource.lean)
+for the comparison with original compressions. The latter uses an
+order on original edge names to construct a source. The optimization
+proof does not require that additional order.
+
+### Checks on xanthe
+
+* `bash -n check.sh` and `git diff --check 71480caddb53` passed.
+  Static checks found all 149 dossier Lean modules exactly once in
+  local import order. The 23 new modules have 105 theorem declarations
+  and matching `#print axioms` queries by name and order. There are
+  769 queries in all. Zero whole-word occurrences of `sorry`,
+  `sorryAx`, `admit`, `native_decide` or `axiom` were found in
+  the dossier Lean sources. These checks do not determine actual
+  axiom dependencies or even whether the files elaborate.
+* All 14 Python programs in the driver passed individually with
+  Python 3.14.4 and `-B`. Earlier checks included 5,254 slot tables,
+  81,485 histories, 82,018 accepted parent cells, 84,549 profile
+  positions and 46,430 original forest certificates. In 130 successful
+  recompressions the surviving occurrence names changed.
+* [urm-cut-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-cut-audit.py)
+  enumerated vertex colorings and tied difference vectors on 1,036
+  scored pieces, including a loop, parallel occurrences and isolated
+  slots. It used ranks 2 and 7 with independent flags, at most three
+  terminals and one private vertex per input. Across 57,264 gluings
+  of safe pieces the terminal test agreed with selected occurrence
+  deletion on both full and reduced unions. Of 34,389 rejections,
+  25,127 had a repeated selected score. This is a co-occurrence
+  count. The audit checked 23,591 successful readbacks of pieces and
+  unions with padding, including 5,089 distinct value losses summed
+  over scans. It shares the slot audit's scan and canonicalization.
+* A second pass in that program used the existing normalization,
+  slot assignment, matching and rank enumeration and numeric replay.
+  It checked all subgraphs of two four-vertex bag patterns plus two
+  larger examples. All 67,004 rank assignments agreed with deletion,
+  including 2,835 rejections. For 64,169 successes it compared the
+  decoded row to threshold components on the full active graph,
+  counting 102,732 connected terminal pairs. Every decoded rank had
+  an original active preimage. There were 82 distinct values absent
+  from the active bag, summed over cells.
+* Static checks paired TeX braces, math delimiters and environments.
+  All 152 local links in the three Markdown reports resolved. The
+  unchanged PDF has SHA-256
+  `52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+
+### Coordinator handoff on bakkie
+
+From the dossier at the pushed revision, run a fresh
+`bash check.sh /path/to/math-proofs/lean` and preserve the build log.
+Check the earlier failure at `URMRescale.lean:12:45` and the
+`URMTransition` and `URMForget` repairs first. The comparator
+congruence and Boolean contradiction repairs are present in the
+incoming source. No successful build of those repairs is claimed.
+Check all modules at trust zero, inspect the actual axiom reports
+for subsets of `propext`, `Classical.choice` and `Quot.sound`,
+and replay the kernel checks. Render and inspect the updated paper.
+
+## Successor from 39c0a849978e (math-formalize15-197)
+
+**PARTIAL. Lean UNVERIFIED, including the predecessor repairs and
+all outstanding drafts. PDF pending coordinator build.** The worktree
+was clean on entry and both heads were
+`39c0a849978ea7b053ee06914543a7eef8109978`. The checkpoints below
+were pushed to `research/general-urm-treewidth-ethtight`. PR #197
+remains a draft. No Lean command, build, installation or paper render
+ran on xanthe.
+
+### First check on bakkie
+
+The last reported failure was at `URMRescale.lean:12:45` on
+`c6fa0e14cf49` around 19:55 PST on 25 December 2026, with unsolved
+goals and downstream `sorryAx`. I checked the incoming source.
+`37cc20d9b` is present in `accepted_map`. It transports equality of
+the Boolean comparator through merge sort and the scan using
+congruence, proves equality of the mask by cases and then compares
+the filtered sets. The earlier `d82c4c317` repairs using
+`Bool.false_ne_true` are present in `URMTransition` and `URMForget`.
+These are source observations. No successful replay is claimed.
+
+### Draft results and dependencies
+
+| Checkpoints | Scope |
+|---|---|
+| `d3d7bbee6`, `76238f083` | `split_expansion` separates the two decisions at an introduced edge. `partition_runs` and `partition_histories` partition bundled and signed lists, before collection, over masked matchings with both masks fixed. Repeated positions survive. Required edges must be graph edges. |
+| `726d5b156`, `dfcaea5da`, `d3e95f27b` | `forced_selection` identifies the local matching, covered slots, weight and degree. At a successful forget the outside-edge condition and local coverage recover the departing activity. `guided_eq` pulls bag agreement through the tree. `guided_root` fixes every vertex introduction by global saturation without changing the forced root list. |
+| `b6b88502f`, `e0db5f03c` | `On.relabel`, `Trace.inflate` and `Trace.inflate_join` carry the chosen scan to a full greedy run on original names. The rule on a child input is old retention and, if exposed, retention in the new scan. It restores contracted edges and keeps old rejects out. |
+| `7706530ab`, `b13b305d9` | `Presentation.scan` allows unused padding and transfers actual decisions, including ties. `Graph.join_original` and `Graph.edge_original` derive the exterior conditions and compare acceptance with full safety, plus the guard for active insertion. `source_of_run` recompresses a safe run. `full_of_run` uses matching, rank agreement and the outside context to supply a piece witness. |
+| `aa202397e`, `bddecf6e6` | `Graph.join_readback` and `Graph.edge_readback` construct the joint presentation from individual `RowMap` data and aligned scores. The scheduled assignment decodes the active bag. Separation excludes private collisions. A fresh edge receives its actual name and the minimum of its endpoint ranks. |
+| `750172af9` | `objective_free` resets all objective weights without changing profile lists. `all_censuses_iff` reduces the universal `SameCensus` claim in both directions to `ExactLevels` for each matching. `forced_order`, `forced_witnessed` and `solve_guided` are conditional. |
+| `976a18e53`, `2f80d6406`, `a4952ac62` | New Python audit, paper TeX, dossier README and signed companion. |
+| `2e9260b50`, `9d0a986f3` | Source review of mask, activity, replay, zero-weight and slot arguments. |
+
+The program results are under
+`URMForestLift.Reduction.Summary.Bits.Program`. The other namespaces
+above are relative to `URMForestLift.Reduction`. The new root target
+compares lists of natural numbers up to permutation. It counts every
+profile length in the zero-weight guided list for one matching and
+every level count of an order in `Graph.cells` for that same matching.
+For necessity, use the singleton candidate family at weight zero.
+For sufficiency, restore the known degree and weight to each block.
+For a single query only its admissible matchings are needed.
+The expansion is a proof reference and can be exponential.
+
+### Checks on xanthe
+
+* `bash -n check.sh` and `git diff --check 39c0a849978e` passed.
+  Static inspection found 126 local Lean modules exactly once in
+  dependency order, including 23 new ones. The 93 new theorem
+  declarations, including `valid_of_safe` in `URMSubtreeWitness`,
+  have matching axiom queries by name and order. There are 664 queries
+  in all. The dossier Lean sources have zero whole-word occurrences
+  of `sorry`, `sorryAx`, `admit`, `native_decide` or `axiom`. This
+  establishes neither elaboration nor actual axiom dependencies.
+* All 13 Python programs listed by the driver passed individually
+  with Python 3.14.4 and `-B`. Earlier comparisons included 5,254
+  slot tables, 81,485 histories, 82,018 accepted parent cells,
+  84,549 profile positions and 356 grouped unsigned comparisons.
+* `python3 -B urm-original-audit.py` also passed on a repeat run.
+  On 165 graph and decomposition inputs it compared 841 forced lists
+  in order with activity prescribed, 988 histories before collection,
+  495 mask restrictions and 1,170 successful positions by length
+  against direct endpoint orders. It shares the previous normalization,
+  slot scheduling, local branches, assignments and safety routines.
+* The forest pass scans summaries in two opposite tie orders on
+  original names. It checks acyclicity and threshold spanning on
+  original endpoints after restoration. Among 46,430 certificates
+  were 2,444 join scans and 398 selected-loss rejections. It copied
+  16,482 exposed decisions and restored 12,164 hidden occurrences.
+  All 46,032 successful recompressions agreed as multisets of endpoint
+  pairs and scores. In 130 cases the surviving name sets differed.
+  These finite checks use their own tie orders, with no claim that
+  they are the Lean numbered order.
+* Static checks paired TeX braces, math delimiters and environments.
+  All 116 local links in the three Markdown reports resolved. The
+  unchanged PDF has SHA-256
+  `52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+
+### Coordinator handoff on bakkie
+
+Run a fresh `bash check.sh /path/to/math-proofs/lean` from the dossier
+at the pushed revision and preserve the log. Check the predecessor
+repairs, every module at trust zero, the absence of placeholders
+and native shortcuts, and the actual axiom outputs for subsets of
+`propext`, `Classical.choice` and `Quot.sound`. Kernel replay and
+rendering and inspecting the updated paper are pending.
+
+## Successor from a9b385f80c71 (math-formalize14-197)
+
+**PARTIAL. Lean UNVERIFIED, including all outstanding predecessor
+drafts and repairs. PDF pending coordinator build.** The worktree was
+clean on entry and local and PR heads agreed at
+`a9b385f80c71aa35920987f8b5320dde76e2e461`. The checkpoints below
+were pushed to `research/general-urm-treewidth-ethtight`. PR #197
+remains a draft. No Lean command, build, installation or PDF rendering
+ran on xanthe.
+
+### Failed check and repair to verify first
+
+The coordinator reported that bakkie failed on `c6fa0e14cf49` at
+`URMRescale.lean:12:45` around 19:55 PST on 25 December 2026, with
+unsolved goals and downstream `sorryAx`. The same final simplification
+of `accepted_map` was present at this tranche's starting head. The
+first checkpoint `37cc20d9b` transports the Boolean comparator equality
+through merge sort and the scan by congruence. It splits the mask
+pointwise before comparing the filtered finsets. Only the coordinator
+build can confirm this repair. Recheck the earlier `d82c4c317`
+transition and forget repairs as well.
+
+### New source and its limits
+
+| Checkpoints | Draft results |
+|---|---|
+| `632f43d94`, `184a7bc3e` | Canonicalization bijects the live tokens preserving comparisons. The two code restrictions have the child pin counts. The scan supplies the surviving values on the exposed scale, their cardinality after canonicalization and the sign from lost values. Active insertion includes the new singleton. |
+| `e2b9a3c81`, `6c0507218` | List all full level profiles of each numbered history with multiplicity. Filter full paths by the visible code directions and update the bit at each exposed rank from the actual survivor set. `Bundle.expansion` recovers the history list position by position, with a unit sum of hidden signs per history. |
+| `7edf97124` | `census_sum` evaluates the expanded root polynomial from the unsigned pairs of selection count and total levels at each weight. `solve_of_census` reduces both `Witnessed` and `Balanced` to `SameCensus`, a permutation with the corresponding list of full endpoint orders. This hypothesis is open. Even support inclusion gives the existential matching at the empty root. It need not be the original sequence of private choices. |
+| `72f626863`, `d103f5c3b` | `Storage.temporary` bounds degree, weight and coefficient sizes in raw and partially collected rows. `scheduled_values` charges both nested products at joins and exactly one competition per duplicate key. The operation prices are parameters. |
+| `14966bb2d`, `248a0f30b` | Unsigned Python audit, paper TeX, README and signed report. The original-vertex lifting argument in the paper is written only. |
+| `3427e8a65`, `fb026b2fa` | Source review, including explicit length equalities, product components and mask cases. |
+
+The program declarations above use
+`URMForestLift.Reduction.Summary.Bits.Program`. The list identities are
+in `URMSignedRank.Fiber`. The profile expansion is an exponential proof
+reference, separate from table execution. Its sign calculation does
+not require a correspondence with graph cells.
+
+### Checks on xanthe
+
+* `bash -n check.sh` and `git diff --check a9b385f80c71` passed.
+  A static source scan found all 103 local Lean modules exactly once
+  in dependency order, no whole-word occurrences of `sorry`, `sorryAx`,
+  `admit`, `native_decide` or `axiom`, and 571 axiom queries. All
+  82 theorem declarations across the 13 new modules matched queries
+  by name and order. These counts do not establish elaboration or
+  the actual dependencies of any theorem.
+* All 12 Python programs in the driver passed individually with
+  Python 3.14.4 and `-B`. The three older slot, history and class
+  programs were also rerun after exposing the survivor sets in the
+  slot model. They reproduced 5,254 fixed-slot tables, 81,485 histories
+  and 82,018 accepted parent cells respectively.
+* In the dossier, `python3 -B urm-profile-audit.py` compares each
+  history's multiset of profiles against direct vertex orders and
+  checks the unit sum. The passes share the slot numbering, canonical
+  keys and history identification routines with earlier Python audits.
+  Across 2,697 nodes it compared 84,549 positions in 82,459 histories,
+  with 3,904 unsafe assignments excluded. There were 288 histories
+  with multiple positions, up to 541 in one history and 1,569 repeated
+  profiles within histories.
+* At 178 roots, including five infeasible inputs, a separate recursion
+  chose nonempty subsets of matching bridges in each remaining induced
+  graph. It used neither the rank enumeration nor the numbered scans.
+  The unsigned counts agreed by matching and number of batches for
+  878 masked matching checks and 2,266 root positions. The 356 grouped
+  comparisons used zero and signed weights with magnitudes up to
+  $2^{100}$. These are finite Python checks only.
+* Static TeX checks paired braces, math delimiters and environments.
+  All 90 local Markdown links in the three reports resolved. The
+  unchanged PDF has SHA-256
+  `52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+
+### Coordinator handoff on bakkie
+
+Run a fresh dossier `bash check.sh /path/to/math-proofs/lean` at the
+pushed revision and preserve the log. Verify the repairs first and
+check every module at trust zero. Require no proof placeholders or
+native shortcuts, review actual axiom outputs for subsets of
+`propext`, `Classical.choice`, `Quot.sound` and replay the kernel checks.
+Render and inspect the updated paper separately. All are pending.
+
+## Successor from c6fa0e14cf49 (math-formalize13-197)
+
+**PARTIAL. Lean UNVERIFIED, including predecessor drafts. PDF pending
+coordinator build.** The worktree was clean and both heads agreed at
+`c6fa0e14cf49fba4d7c0808f1000e76fe56a0e77` on entry. The source
+checkpoints below are on `research/general-urm-treewidth-ethtight`.
+PR #197 stays in draft. No Lean, build, installation or rendering ran
+on xanthe.
+
+**Previous failed check.** The coordinator reported the tranche 10
+bakkie failure at `URMTransition.lean:68` on 25 December 2026 around
+18:10 PST. The predecessor's repair `d82c4c317` uses
+`Bool.false_ne_true` on the negative option branch in
+`transition_ok` and `Forget.branch_iff`. It remains unconfirmed.
+The present checks provide no new Lean verdict on that failure.
+
+### What the new source covers
+
+| Checkpoints | Draft conclusions and boundaries |
+|---|---|
+| `05138c32a`, `662b8f4b5`, `d0f6e1def` | `On.survive_iff` uses threshold bypasses including tied edges. `Graph.pass_iff` relates the original active-induced run on unordered edges to the canonical rational certificate. `Graph.full_iff` restricts the same matching and agreeing ranks to uncompressed witnesses at all nodes of a supplied valid tree and recovers the certificate at the root. |
+| `bef6fd4e4`, `107b38295` | The incident-edge map identifies agreeing endpoint orders with orders of matched pairs. `Graph.cell_batches` and `Graph.conditioned_card` give the bridge sum per matching and after any predicate and both masks. `Program.polynomial_coeff` computes the reference coefficient by signed weight and size. Forest witnesses are existential within each order. |
+| `b58a69c66`, `c43647ecd`, `d62771cc0` | `Fiber.weave_spec` and `weave_distinct` characterize labelled chains by restriction. Numeric pin lists determine the visible test for one introduction or join code. `RowJoin.combine_loss` counts distinct live values after scanning and resizing. `RowJoin.projected_mass` uses the full chain length minus this count for its sign. The pin lists are hypotheses, and this is before canonical renaming. |
+| `abd7ac160`, `5d4bdeb2f` | `Program.history_activity` and `solve_all` put all surviving positions at the probed key. `Program.solve_of_cells` is conditional on graph-edge requirements and the two obligations below. It returns infeasibility or the attained maximum and the size counts at that maximum. |
+| `5030b95de`, `b67fcdd5a`, `d7f60c6a8` | `Program.scheduled_collection` charges actual key comparisons. `scheduled_search` adds exhaustive cut and canonicalization trial budgets. `Trace.log_card` counts deleted vertices. `Program.partial_bits` bounds coefficients throughout suffix collection, including inputs from products of two aggregated tables. These are trial and magnitude bounds. |
+| `83c9dc41b`, `5a2ef86da`, `d02d766b6` | Source review and driver ordering, plus the local class audit described below. |
+
+The full reference results are in `URMForestLift.Reduction.Graph`.
+The merge lemmas use `URMSignedRank.Fiber`. The numbered results
+use `URMForestLift.Reduction.Summary.Bits` with subnamespaces
+`Program` and `RowJoin`.
+
+The two open hypotheses in [URMRootReduction](research/reports/2026-11-29-general-urm-treewidth/URMRootReduction.lean)
+have different roles. `Witnessed` assigns each surviving position
+a matching with the recorded selection, agreeing ranks and a safe
+full run. This excludes spurious scores. `Balanced` identifies the
+signed histogram of all expanded positions at each weight with the
+reference polynomial over full endpoint cells. A true matching at
+that weight forces a positive size coefficient in the reference,
+hence a history at that weight under `Balanced`. This avoids needing
+a separate score-completeness premise. Neither hypothesis has been
+discharged for the numbered program.
+
+### Checks run on xanthe
+
+* `bash -n check.sh` and `git diff --check c6fa0e14cf49` passed.
+  Static inspection found all 90 dossier modules listed once after
+  their local imports. There were no whole-word matches for `sorry`,
+  `admit`, `native_decide` or `axiom`. The 19 new modules have 112
+  theorem declarations paired by name and order with 112 of the
+  driver's 489 `#print axioms` commands. These are source counts only.
+* All 11 Python programs listed by the driver passed individually
+  with Python 3.14.4 and `-B`. The ten earlier audits reproduced their
+  totals, including 5,254 fixed-slot tables and 394 roots, 81,485
+  histories against 81,779 cells, and 961 visibility-mask pairs.
+* Run `python3 -B urm-class-audit.py` in the dossier. This fixes one
+  concrete matching and weak order per child and one accepted branch.
+  Forward enumeration weaves labelled classes carrying numeric pins.
+  Direct parent enumeration and restriction must give the same set
+  of matching/order pairs with identical child identities, branch
+  and output row, each exactly once. The audit compares the direct
+  parent sign sum within each such group to the branch factor times
+  the child signs. It shares normalization, numbering, branch logic
+  and numeric replay with the earlier Python audits.
+* Across 2,604 nodes the audit visited 84,878 candidate weaves and
+  compared 82,018 accepted parent cells in 81,706 groups. Of 1,526
+  join groups, 88 contained multiple cells. There were 120 groups
+  with multiple cells overall, at most seven in one group, and 40
+  hidden/visible tie events in compatible weaves. Two opposite
+  tie orders in a component-label scan agreed with threshold safety,
+  including 3,220 rejected cells. At 175 roots both membership and
+  signed mass agreed with literal uniqueness for 832 matchings.
+  These comparisons cover finite Python models only.
+* Updated the paper TeX, README and signed report. A source check
+  paired braces, math delimiters and environments. All 68 local links
+  in the three Markdown files resolved. The unchanged
+  PDF has SHA-256
+  `52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+
+### Coordinator handoff on bakkie
+
+Run a fresh dossier `bash check.sh /path/to/math-proofs/lean` on
+the pushed revision, retaining the log. The driver builds both
+`MathProofs.URMTreewidth.Mandatory` and
+`MathProofs.URMTreewidth.Counting` before the trust-zero module
+pass. Recheck the named transition and forget repairs. Confirm zero
+proof placeholders and no native proof shortcuts, inspect actual
+axiom outputs for subsets of `propext`, `Classical.choice` and
+`Quot.sound`, then replay the kernel checks. Render and inspect
+the updated PDF separately. All these coordinator checks are pending.
+
+## Successor from 4b89d0303037 (math-formalize12-197)
+
+**PARTIAL. Lean UNVERIFIED. PDF pending coordinator build.** Local and
+remote heads agreed at `4b89d0303037c3fefee66927e854a092f507a16a`
+with a clean worktree. The coordinator reported a failed bakkie check
+of `2801a196ca3d` on 25 December 2026 around 18:10 PST, starting at
+`URMTransition.lean:68` (free variables in the expected type, with
+10 of 37 modules affected). The same proof was still present here.
+In the negative branch of `transition_ok`, the payload of the absent
+option depends on local parameters. Its `isSome` reduces to false.
+Use `Bool.false_ne_true` directly instead of asking `decide` to close
+the dependent goal. Applied the same repair in `Forget.branch_iff`.
+These source edits and the predecessor drafts await a fresh bakkie
+build, axiom inspection and kernel replay. No Lean or build on xanthe.
+
+### Source scope and bakkie handoff
+
+The repair is in `d82c4c317`. Check `URMTransition` first, including
+`transition_ok`, then `URMForget` and its `branch_iff` in dependency
+order. The updated dossier driver supplies the module order. A fresh
+trust-zero build must also cover the previously unverified sources.
+Inspect the actual axiom outputs for subsets of `propext`,
+`Classical.choice`, `Quot.sound` and run kernel replay. None of those
+checks ran here. The source additions contain 78 theorem declarations
+and 78 matching `#print axioms` commands across 11 new modules.
+
+| Modules | Scope of the unverified drafts |
+|---|---|
+| `URMSchedule` | From a supplied valid `NiceTD`, allocate $t+1$ slots by least vacancy on descent. Prove injectivity on each bag, shared slot agreement, node count, edge cost sums and a visit bound for the resulting program. |
+| `URMSlotRead`, `URMContributions` | Recover both bag vectors through compression readback and canonicalization. Read local coverage, guard, objective and signed factor from list membership. |
+| `URMCoverage`, `URMSelection`, `URMHistory` | Identify the covered slots with the images of saturated bag vertices. Use separation to rule out shared endpoints at joins. Every expanded position has an actual graph matching with the indicated weight and signed monomial degree. A present answer is attained by a matching satisfying both masks when all requirements are graph edges. |
+| `URMFiber`, `URMVisibleMerge` | Sum projected weak merges over arbitrary visibility masks. For chains with the prescribed pinned subsequences, isolate a single visible path, including a join code with its actual emitted sign or rejection. Identify the exposed values with the union of the visible child values. |
+| `URMHistorySize`, `URMArithmetic`, `URMBitBounds` | Bound history length on compiled trees, degree and magnitude in stored integer polynomial entries, signed weight magnitude and partial sums of join coefficient products. |
+
+Principal queries are `Program.scheduled_visits`, `Program.history_selection`,
+`Program.solve_matching`, `RowJoin.join_fiber`, `Program.stored_arithmetic`,
+`Program.stored_bits` and `Program.join_accumulator` under
+`URMForestLift.Reduction.Summary.Bits`, plus `URMSignedRank.Fiber.collapse`.
+The matching conclusion is ordinary matching only. The merge theorem
+concerns lists of marked classes. These are intermediate results.
+
+### Checks on xanthe
+
+* `bash -n check.sh` and `git diff --check 4b89d0303037` passed.
+  Static inspection found all 71 local modules listed exactly once
+  after their local imports, with zero whole-word occurrences of
+  `sorry`, `admit`, `native_decide` or `axiom`. The new query names
+  match the declarations in order. No software installation ran.
+* All ten Python programs in the driver passed individually with
+  Python 3.14.4 and `-B`. The nine older programs reproduced the
+  earlier totals, including 5,254 fixed-slot tables and 394 roots.
+  The slot audit now exposes its accepted join codes to the new audit.
+* Run `python3 -B urm-fiber-audit.py` in the dossier. Across 961
+  visibility-mask pairs with zero to four classes per side, projecting
+  127,241 full merges gave all 10,271 expected visible merge sums.
+  This comparison uses the existing two-chain enumerator on both
+  full chains and visible subsequences.
+* For 2,571 nodes the new audit compared 81,485 complete histories
+  with sums over 81,779 accepted numeric cells. Another 3,220 cells
+  failed safety. There were 128 histories with multiple cells, 57
+  ending in joins, and a maximum of 13 cells in one history. All
+  820 individual matching checks at 175 roots agreed with literal
+  uniqueness, including nonunique matchings with contribution zero.
+  The audit enumerates every graph on each of three small bag systems
+  and includes additional cases with hidden chains, mask conflicts
+  and slot reuse. It shares the Python slot model's branch, numbering
+  and numeric replay routines, recovers the history by restricting the
+  numeric ranks to each child, and computes signs from hidden values
+  without applying the local sign recurrence. These are finite
+  comparisons of Python implementations.
+* Paper TeX, README and signed report updated. A source check found
+  balanced TeX delimiters and environments. PDF rendering awaits the
+  coordinator. The checked-in PDF is unchanged at SHA-256
+  `52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+
+## Successor from 2801a196ca3d (math-formalize11-197)
+
+**PARTIAL. Lean UNVERIFIED. PDF pending coordinator build.** The
+worktree was clean at `2801a196ca3d59c8983064ac52b344e981b69f8b`.
+No Lean invocation, build or install ran on xanthe. There is no
+coordinator build receipt here for this tranche or for the preceding
+drafts. Verification on bakkie still requires a fresh trust-zero
+build, inspection of every axiom query (only subsets of `propext`,
+`Classical.choice`, `Quot.sound`) and kernel replay. The checked-in PDF
+is unchanged at SHA-256
+`52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+The TeX source now explains fixed slots, safety transport, history
+aggregation, candidate counts and the new finite checks.
+
+### Source scope
+
+The 15 new modules contain 97 theorem drafts and 97 matching
+`#print axioms` commands. These are static counts. None of the
+commands was executed here.
+
+| Modules | Draft result |
+|---|---|
+| `URMRowForest`, `URMIntroduce` | Reflect acyclicity through occurrence renaming and readback. Preserve the forest and unused slots under canonicalization. Enumerate one extra live pin and align every rational representative. |
+| `URMClean`, `URMSlots` | Contractions preserve endpoint predicates. Pass acyclicity, isolation, uncovered inactive slots and size bounds through the shared numbered scan and join. |
+| `URMForget`, `URMEdge` | Move a forgotten vertex to a fresh private name and project from the old pins. Insert the edge on active endpoints even on the unselected branch. Guard selection by both coverage bits and rank equality. |
+| `URMNumbering`, `URMNumberedSafe` | Transport the actual scan to rational scores and compare its verdict with full edge and join runs. Requires safe child traces, incidence and aligned score agreement, an ambient vertex injection and occurrence bijections. |
+| `URMChoice`, `URMRecurrence`, `URMReadout` | For a commutative coefficient ring, collect equal keys at each node while preserving evaluation against every continuation. Characterize empty fibers, attainment, optimality and mass over all histories. |
+| `URMProgram`, `URMReachable` | Compile a supplied tree of numbered instructions with required and allowed edge masks. Query the empty root key. Inductively maintain canonical acyclic rows and the slot and dimension invariants. On a stored row the forget guard suffices. |
+| `URMSize`, `URMVisits` | For maximum bag size $b$, bound every table by $S=(4b+2)^{15b+2}$ keys and charge at most $DS^2(1+(7b+2)^{7b+1})$ candidate visits over $D$ nodes. The charge includes incompatible raw orders and excludes cost per visit. |
+
+The main statements to check are `RowJoin.full_iff`, `Edge.full_iff`,
+`URMChoice.table_exact`, `Program.solve_spec`, `Program.table_good`,
+`Program.forget_reachable`, `Program.table_exponent` and
+`Program.visits_bound`. Except for `URMChoice`, the namespace prefix here
+is `URMForestLift.Reduction.Summary.Bits`.
+
+### Checks run on xanthe
+
+* `bash -n check.sh` and `git diff --check 2801a196ca3d` passed.
+  A static driver check found all 60 local modules listed exactly once
+  after their local dependencies. A word scan of the 60 files found
+  zero occurrences of `sorry`, `admit`, `native_decide` or `axiom`.
+* All nine Python programs listed in the driver passed individually
+  with Python 3.14.4 and bytecode writes disabled. The eight existing
+  comparisons reproduced their previous totals.
+* From the dossier, run `python3 -B urm-slot-audit.py`. It checks the
+  empty graph, all 64 single-bag four-vertex graphs, all 32 subsets
+  of two triangles sharing an edge, slot reuse above a degree-three
+  forget, two private branch vertices and parallel paths with private
+  interiors. Cases include zero weights, signed weights with a 101-bit
+  value, required and forbidden edges and conflicting masks.
+
+The fixed-slot model uses Boolean cuts, explicit contraction and the
+previous Python audit's canonical numbering. For each node it compares
+the aggregated table to expansion without intermediate filtering,
+preserving multiplicity by key, score, degree and sign. This comparison
+shares the local branches. A second reference enumerates numeric rank
+cells, uses union-find and path suppression for the key, tests safety
+on the full piece and computes the hidden sign once. It shares the
+numbering and supplied schedule. The final independent comparison
+enumerates induced perfect matchings at the root.
+
+All 5,254 tables (134 joins, 169,865 entries) and 394 roots agreed.
+The audit examined 181,753 numeric cells and 174,487 successful local
+history occurrences summed over nodes, with 2,728 scan rejections,
+668 forget branches at degree at least three and 63 attainable zero
+polynomials. These tests exercise Python implementations only.
+
+## Successor from 9b40e24e42af
+
+**PARTIAL. Lean UNVERIFIED.** The starting tree was clean at
+`9b40e24e42af6cfa65baff1528abe478a46b3f00`. That head already contained
+the unverified subset probes, compression data and masked transition
+from `3b3d7ef92697`, `cdc420f7e7f0` and `9b40e24e42af`.
+No local builds were permitted. No approved remote verification route
+was available for this revision. The earlier build results below do
+not cover these drafts. A fresh trust-zero build, standard-axiom check
+and kernel replay of the import closure are pending. The PDF still
+has the 14-page hash recorded in the next section. The TeX source
+includes the new material and needs a fresh render.
+
+### Lean source changes
+
+Eight new files contain 40 theorem statements and 40 matching
+`#print axioms` directives. These are source counts only. The changes
+also supply the finite live-occurrence type needed by `masked` in
+`URMTransition`.
+
+| Module | Scope of the draft |
+|---|---|
+| `URMJoinCells` | Share active bag tokens and tag the two occurrence sets. Check both child orders and coverage, give uniqueness of the code for a compatible assignment and extend the two finite pin assignments to the rational line. |
+| `URMRescale` | Preserve the deterministic scan, compression trace and full-piece matching conditions under increasing changes of rank. |
+| `URMJoinForest` | Derive the two exterior conditions from separation and containment. Compare the compressed join verdict with every full run for safe child forests. |
+| `URMOutput` | Read contracted endpoints back through local vertex and edge numberings. Pack the resulting row and compute the sign on distinct lost rank values. |
+| `URMRowJoin` | Run the scan and signed emission from two numbered rows and one compatible code. The local verdict refers to occurrences in that numbered union. |
+| `URMCanonical` | Take the least presentation of each key in fixed dimensions. The sum of any fixed function of the emitted entries then depends only on the two input keys. |
+| `URMIndex` | Give an exclusion-first index and prove both inverse identities for exact conditioned counts, allowing repeated decisions. |
+| `URMBestOracle` | Fix the original masks and bonus optimum through subsequent queries. Relate subset probes to bridge counts and give ranking and unranking for signed optima. This reference enumerates the powerset. |
+
+### Checks run
+
+The shell driver passed `bash -n check.sh`. A static check found all
+45 dossier modules listed once with every local import earlier in the
+driver. A source scan of those files found zero occurrences of the
+words `sorry`, `admit`, `native_decide` or `axiom`. No axiom query was
+executed. The driver now uses `--trust=0 -M 49152` for each dossier
+file.
+
+All eight Python programs in the driver passed individually with
+Python 3.12.15 and bytecode writes disabled. The six older replays
+reproduced the figures in the original verification table below.
+The nice-tree audit reproduced the 3,982 node and 297 root comparisons
+in the next section. Both the nice-tree and new transition audits
+also passed with Python 3.14.4.
+
+Run `python3 -B urm-transition-audit.py` from the forest dossier.
+It checked 58 presentations under changes of private names, occurrence
+order, orientation and rank scale. Across 2,442 ordered pairs of
+synthetic rows it compared the full code multisets with the two-chain
+enumerator and the signed output buckets with the existing Python join.
+There were 779 codes, 388 selected-loss rejections and 120 negative
+projection signs. The second implementation uses Boolean cuts and
+explicit strongest-edge contraction. The comparison includes two
+private branch vertices per child and retains zero-sum buckets.
+
+Across all 64 labelled four-vertex graphs, 729 unit-mask probes
+matched literal enumeration of unique perfect matchings. Two weight
+assignments per required mask gave 1,458 cases, 892 infeasible, and
+873 index round trips including repeated decisions. The audit uses
+the Python optimizer for values. It does not run the Lean implementation.
+
+## Successor from e00053e9bd2a
+
+**PARTIAL.** Master `0129199622` was already included. No Lean changes.
+Free space was 100,110,909,440 bytes at preflight and declined below
+the 100 GB floor. The 102 GB build cutoff prevented a fresh trust-zero
+build and replay. The 173-declaration count and axiom results below
+are inherited. The scoped Lean scan against master again found zero
+placeholders, native decisions or axiom declarations.
+
+In the forest dossier, run `python3 -B urm-nice-audit.py` with Python
+3.12.3. The driver also includes this audit and passed `bash -n`.
+`urm_nice.py` validates a supplied parent-first decomposition, assigns
+edges and emits width-preserving nice instructions. Five invalid inputs
+were rejected. Tests cover the empty graph, all 64 graphs on a single
+four-vertex bag, all 32 edge subsets of two triangles sharing a pair of
+vertices, a three-child join, two parallel paths with private interiors
+and a join with two private branch vertices. Cases use zero weights,
+signed weights including a 101-bit value and, for nonempty edge sets,
+conditioning on the first edge and forbidding the second when present.
+
+All 3,982 node comparisons (107 joins, 147,805 table entries) passed.
+The reference enumerated 159,647 cells, including 7,345 rejected by
+full-piece threshold tests. It computes the whole hidden-rank sign
+directly and compares the maximum and every coefficient for every
+key. It shares matching enumeration, Kruskal and compression with the
+replay. All 297 roots also matched induced perfect-matching enumeration.
+The six older standalone audits were not rerun. These tests do not
+constitute kernel verification.
+
+The paper adds the normalization argument and a temporary bit bound
+by counting implementation histories. Two cached Tectonic renders with
+`SOURCE_DATE_EPOCH=1797897600` agreed on the 14-page PDF, SHA-256
+`52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+
+## Successor from 93ebda0c5c66
+
+**PARTIAL.** Master `0129199622` was already included. Eight modules
+add 26 theorems. The previous count convention gives 169 declarations
+including the tagged simp theorem. Counting four more declarations
+introduced by inline `omit ... in theorem` gives 173 (147 at entry).
+
+* `URMRows` enumerates finite candidates, gives the exact product count
+  and covers every packed rational record by counting smaller tokens.
+  The enumeration includes invalid records and duplicate orientations.
+* `URMCells` enumerates common weak orders on a specified token type
+  with two sets of masked comparisons. Each compatible assignment has
+  a unique code, and each code has a rational realization. The caller
+  must choose the exposed tokens and child maps.
+* `URMPins` extracts bag masks, permutations, incidence and selection
+  agreement, and one rational order embedding on all live pins from
+  equality of packed keys on common types.
+* `URMRun` executes a sorted greedy scan with an exhaustive Boolean
+  cut test. A complete occurrence list suffices for the bridge and
+  threshold certificate. This replaces a classical scan locally.
+* `URMTable` computes an optional maximum and signed sum at that
+  maximum for numbered key buckets over supplied finite witnesses.
+  The threshold and attainment results include negative weights.
+* `URMSigns` proves the one-anchor identity, the product of the
+  interleaving totals over gaps and composition of the sign for
+  distinct lost values under successive token maps.
+* `URMBatches` sums over the recursive tree of all nonempty subsets of
+  currently available matched bridges. Removing any such batch reflects
+  and preserves uniqueness. With fuel at least the matching size the sum
+  is exactly the URM indicator, including the empty matching.
+* `URMBatchCount` applies that result to all matchings satisfying a
+  predicate and required/allowed constraints. It proves exact counts
+  and the corresponding unranking bijection without a pairing premise.
+  This is a classical reference calculation independent of the forest DP.
+
+Lean 4.35.0 freshly compiled the eight modules at trust zero with
+cached imports. Each passed individual leanchecker replay. All 26
+theorem queries used only subsets of `propext`, `Classical.choice`
+and `Quot.sound`. The Lean diff against master has zero placeholders,
+native decisions or custom axiom declarations. The updated driver
+passed bash syntax checking. Unchanged Python comparisons were not
+rerun. Two cached Tectonic renders with `SOURCE_DATE_EPOCH=1797897600`
+agreed on the 13-page PDF, SHA-256
+`6aa691e8e4f5ae3512c3dda146356a4dee0c3d0eaa9b1731213007f1494827c7`.
+
+## Successor from 5b5c5662ffc4
+
+**PARTIAL.** Master `0129199622` was already included. Seven new modules
+add 24 theorems, bringing the dossier to 143 theorems and lemmas.
+
+* `URMInduced` derives active occurrences, lexicographic scores and the
+  selection predicate from original endpoints, activity, ranks and matching
+  bits. It proves inactive introduction, forget and edge rules, active
+  edge insertion, distribution over union and endpoint containment.
+* `URMAlignment` extends a finite weak-order agreement on visible rational
+  tokens to an order embedding of all rational values. Its action on
+  lexicographic scores is strictly increasing and commutes with scoring.
+* `URMParent` and `URMDouble` prove safety equivalence for a full union
+  and the union after both children have been replaced by greedy forests
+  and compressed. This assumes child safety, traces, exterior separation
+  and greedy certificates for the full, intermediate and final inputs.
+  The intermediate presentations use opposite sum tags and may resolve
+  ties independently. No equality of the chosen forests is assumed.
+* `URMProject` turns a parent certificate with enumerated retained edges
+  and containing vertex set into a trace with both three-times-bag bounds.
+  Restricting comparisons agrees with packing projected ranks given new
+  incidences and a token map. Keeping a dominating row per key preserves
+  attainable thresholds for key-dependent continuations.
+* `URMFiniteKey` decides logical key equality on numbered Boolean tables.
+  The candidate space has size n! m! for n private vertices and m edges.
+  This checks equivalence without computing the classical representative.
+* `URMConditioned` sums integer signs under a supplied involution with
+  pair sum two at a distinguished cell and zero elsewhere. The conditioned
+  count and unranking bijection target exactly the candidates with that
+  cell present. The theorem does not construct a pairing for the forest DP.
+
+Lean 4.35.0 compiled the seven modules fresh with trust zero using cached
+imports. All seven passed individual leanchecker replay. All 24 theorem
+queries used only subsets of `propext`, `Classical.choice`, `Quot.sound`.
+URMInduced emitted deprecated set lemma warnings. The changed Lean scope
+against master contained no placeholders, native decisions or custom
+axiom declarations. The driver passed bash syntax checking. Unchanged
+Python comparisons were not rerun. Two cached Tectonic renders with
+`SOURCE_DATE_EPOCH=1797897600` agreed on the 12-page PDF, SHA-256
+`0b84787495e1056e1fa1fb8c75a45212071acb0275c8f892c0323b87d7088923`.
+
+## Successor from 667ecb0fd77f
+
+**PARTIAL.** Master `0129199622` was included. The driver now covers
+119 dossier theorems and lemmas, up from 97. This supersedes the draft
+status of URMTraceNames below.
+
+* [URMTraceNames](research/reports/2026-11-29-general-urm-treewidth/URMTraceNames.lean)
+  verifies all seven inherited declarations. The nested vertex slots
+  decode bijectively onto ambient names. Occurrence slots decode
+  injectively with range the active occurrences. Exterior endpoints
+  survive and carried slots characterize retention.
+* [URMSlotLift](research/reports/2026-11-29-general-urm-treewidth/URMSlotLift.lean)
+  adds four theorems and a checked lift definition. `Trace.slotBase`
+  supplies the reduced endpoint map. `Trace.composeSlots` composes
+  isolated inclusions and oriented subdivision or pendant lifts.
+  Take the initial tree itself for the ambient boundary. Every decoded
+  pair agrees up to reversal. The lift carries old vertices, restores
+  every removed occurrence and restricts back to carried decisions.
+  Its fields include preservation of greedy certificates, loss and
+  threshold paths between carried vertices.
+* [URMStateKey](research/reports/2026-11-29-general-urm-treewidth/URMStateKey.lean)
+  adds six theorems. `pack_eq` permits endpoint reversal and changes
+  preserving all live token comparisons. Given finite enumerations,
+  `key_eq` characterizes key equality by independent private vertex
+  and occurrence bijections fixing the bag. The representative uses
+  classical choice. The theorem concerns supplied summaries.
+* [URMPieceWitness](research/reports/2026-11-29-general-urm-treewidth/URMPieceWitness.lean)
+  adds five theorems. On active-induced pieces with common ranks,
+  endpoints and scores, selection is a predicate of score. The four
+  equivalences cover isolated active introduction, fresh bag edge
+  introduction, active forget and disjoint-edge join. For edge and
+  join, given child and parent greedy certificates, parent retention
+  of all selected edges implies child retention even across ties.
+  The reverse direction requires checking parent retention as well
+  as the local matching conditions.
+
+Lean 4.35.0 freshly compiled these four modules with trust zero,
+reusing unchanged imports. Each passed individual leanchecker replay.
+All 23 explicit axiom queries (22 theorem queries and `reframe`)
+used only subsets of `propext`, `Classical.choice`, `Quot.sound`.
+The first module emitted an unused tactic warning. The changed Lean
+scope against master contained no placeholders, native decisions or
+custom axiom declarations. The driver passed bash syntax checking.
+Unchanged Python comparisons were not rerun. Two cached Tectonic
+renders with `SOURCE_DATE_EPOCH=1797897600` yielded the same 12-page
+PDF, SHA-256
+`9724827565c624bcbba7db139d7e9abc44381f8f1fca3bef2bff186a5443d2e0`.
+
+## Successor from 3aa98b152981
+
+**PARTIAL, uncompiled checkpoint.** Master `0129199622` was already
+included. The verified dossier count remains 97. The seven additional
+declarations in [URMTraceNames](research/reports/2026-11-29-general-urm-treewidth/URMTraceNames.lean)
+are drafts. They are excluded from the verified driver and paper claims.
+Free space on nibbles fell below the previous build scripts' 100 GiB
+cutoff before compilation. No compilation, replay or axiom checks ran
+for this module. The paper source and PDF are unchanged.
+
+The proposed construction keeps the final vertices and every ambient
+name outside the original tree as the base type. Each deletion adds an
+Option layer, with the first deleted vertex outermost. For occurrences
+only contractions add layers, and all exterior occurrences stay in the
+base. The intended retention rule requires the original decision on a
+carried slot and accepts every reinserted slot. The next check is to
+compile the module after URMVertexLift, replay it, and inspect its seven
+axiom queries before adding it to the driver. Even if those checks pass,
+the endpoint orientations of successive local lifts still need to be
+related through the slot maps.
+
+## Successor from 883b398f061c
+
+**PARTIAL.** Master `0129199622` was already included.
+[URMVertexLift](research/reports/2026-11-29-general-urm-treewidth/URMVertexLift.lean)
+adds ten theorems, bringing the dossier total to 97.
+
+* `old_same`, `untouched`, `cut` and `identify` relate a single loopless
+  contraction to the actual subdivision or pendant lift. The vertex
+  equivalence decodes the new slot to the removed vertex. Surviving
+  incidences are oriented before contraction. The proof identifies
+  endpoints up to reversal and both retention maps on all predicates.
+* `mappedEdge`, `mappedTest` and `mappedScan` transport the scan along
+  an injective vertex map with arbitrary endpoint flips and a mapped
+  occurrence list. This assumes a supplied renaming.
+* `lostClass` proves persistence of a missing score class under injective
+  occurrence maps, arbitrary vertex maps preserving unordered incidence
+  and strictly increasing score maps. `tieLoss` gives independence of
+  tie decisions for loss predicates on scores. `Trace.tieLoss` compares
+  independent full and compressed greedy runs with a common exterior.
+  It does not assert equality of retained sets.
+
+Lean 4.35.0 compiled the new module fresh at trust zero with unchanged
+imports and replayed it with leanchecker. Ten axiom queries used only
+subsets of `propext`, `Classical.choice`, `Quot.sound`. The scoped scan
+found no placeholders, native decisions or axiom declarations. The
+updated driver passed bash syntax checking. Python was unchanged and
+was not rerun. Two cached Tectonic renders agreed with
+`SOURCE_DATE_EPOCH=1797897600`.
+The 11-page PDF has SHA-256
+`5d03b63e584cb97c532461c300d6498a3a0fb203d3ebb91f81f3a1e6f68af779`.
+
+## Successor from 00084b890d2b
+
+**PARTIAL.** Master `0129199622` was already included. The new
+[URMExterior](research/reports/2026-11-29-general-urm-treewidth/URMExterior.lean)
+adds 20 theorems (87 in the dossier).
+
+* `Trace.liftOn` lifts any greedy certificate for the reduced forest
+  glued to an arbitrary exterior whose edges avoid private vertices.
+  The disjoint sum tags preserve parallel edges. The proof restores
+  contracted edges, keeps surviving decisions, and uses the unique
+  other incidence at a degree-two vertex to prove the strong bridge.
+  `Trace.recover` and `Trace.loss` give restriction and loss equivalence.
+* `on_iff` passes from active names to a subtype. `slot_bijective`,
+  `slot_score`, `slot_extend` and `optionGreedy` identify the restored
+  occurrence with the new Option slot and transport the certificate.
+  Vertex IDs and endpoint orientations stay fixed.
+* `Trace.gluedPaths` preserves terminal and fresh-vertex threshold
+  paths under common deletions supported on surviving interior edges
+  and any common exterior filter. `glueWalk` handles repeated crossings.
+* `Trace.unique` and `Trace.mapScores` give determinism for fixed orders
+  and invariance under strictly increasing score changes.
+
+Lean 4.35.0 compiled URMExterior fresh at trust zero using the
+unchanged imports from the preceding checks. Kernel replay from
+imports passed. All 20 axiom queries used only subsets of
+`propext`, `Classical.choice`, `Quot.sound`. No placeholders,
+native decisions or custom axioms appeared in the new file.
+The updated driver passed bash syntax checking. Python was unchanged
+and was not rerun. Two cached Tectonic renders with
+`SOURCE_DATE_EPOCH=1797897600` agreed on the 11-page PDF, SHA-256
+`e5f09cfb5b9ad4fa4211be0c0a4bce6de3292a644c6ce27da952d28353efc450`.
+
+## Successor from 0a487f417f7c
+
+**PARTIAL.** Master `0129199622` was already included. Two new dossier
+modules add 13 theorems (67 total). The older counts and PDF hashes below
+refer to earlier revisions.
+
+* `URMReduction.reduce` proves existence of a finite trace on a forest
+  with labelled vertices and occurrences and any subset of terminals.
+  It deletes isolated nonterminals and contracts the strongest incidence
+  at the least eligible nonterminal of degree one or two. Equal scores
+  use the greatest edge ID. The terminal subset survives and each of the
+  final vertex and edge counts is at most three times its size.
+  `Trace.paths` proves equality of threshold connectivity on terminals
+  for every common deletion set supported on surviving occurrences.
+* `URMKruskal` proves that scanning a complete descending list from
+  empty gives the occurrence bridge and threshold spanning certificate.
+  Ties can have any order. The scan uses a classical path test.
+
+Lean 4.35.0 compiled both files fresh with trust zero and replayed
+each with leanchecker from unchanged imports, using the direct procedure
+below with the dossier as ROOT. All 13 axiom queries use only subsets of
+the standard three. Neither module contains proof placeholders, native
+decision calls or axiom declarations. Reduction emitted unused instance
+and deprecated if_neg warnings. The driver passed bash syntax checking.
+Python was unchanged and was not rerun in this tranche. Two cached
+Tectonic renders agreed on the 10-page PDF with SHA-256
+`9d0ef14c24075f8e235e5da36e18f8b1be3781e54f70d8bd7a3eaca5aa8ea374`.
+
+## Successor from dd51c217a724
+
+**PARTIAL.** Master `0129199622` was already included. The successor adds
+22 theorems in six files, including 19 in the dossier (54 total there).
+
+| Module | Verified result |
+|---|---|
+| `URMForestLift` | An occurrence-indexed forest has a bridge test for each retained edge and spans each input edge at its own threshold. Splitting an edge with the weaker half first preserves this certificate, all old threshold connections and the selected loss test. |
+| `URMRecompression` | Recorded subdivisions and pendant restorations compose with a left inverse. On a shared vertex type, parent bridge tests and spanning of the retained child edges suffice for the full join. |
+| `URMKotzigTransfer` | For a finite simple graph and adjacent involution, canonical cohort feasibility is equivalent to uniqueness among adjacent involutions. The proof derives the dossier Kotzig premise from canonical hereditary uniqueness and Kotzig. |
+| `MathProofs.URMTreewidth.Mandatory` | `recoverRequired_spec` verifies an optimal signed witness or infeasibility for required edges within a selectable list. The bonus exceeds twice the sum of absolute selectable weights. |
+| `URMOptimumFilter` | Equal-best product rule for a Cartesian join with an upper bound and attained child maxima, plus root filtering given cancellation within each matching fiber. |
+| `URMUnrank` | Exact counts under required and allowed sets give a bijection between valid indices and members of the conditioned family. Uniform indices therefore suffice for uniform sampling. |
+
+With Lean 4.35.0 the successor used the predecessor's unchanged import
+artifacts and freshly compiled all six files at trust zero. Each passed
+individual kernel replay from imports. All 22 theorem axiom queries
+used only subsets of `propext`, `Classical.choice`, `Quot.sound`.
+The six files contain no proof placeholders, native decision calls or
+custom axioms. All six unchanged Python comparisons passed again with
+the observations below. They test the Python algorithms independently.
+Two cached Tectonic renders agreed on the 10-page PDF, SHA-256
+`c95ae262eba4dd19d22cac9f0a33f98e33f6c1d5a5f14f88979a72b8d5474e80`.
+
+For reproduction, build `MathProofs.URMTreewidth.Mandatory` in the
+Lean project. The updated dossier driver lists the module order.
+For trust-zero checking use `lean --trust=0 -R ROOT -o OUT/NAME.olean ROOT/NAME.lean`
+with OUT first on the project Lean path, followed by `leanchecker NAME`
+with the toolchain library on that path. Use the dossier as ROOT for
+the five standalone modules and the Lean project for Mandatory with
+its qualified module path. The successor checks used direct commands.
+
+## Predecessor results at dd51c217a724
+
+For a finite linearly ordered vertex type, simple graph, valid nice
+decomposition and integer weights, the mask limits selectable edges while
+preserving the ambient graph. Downward closure of URMs makes truncation
+of negative weights sound for optimization. A solution of the natural
+problem becomes a signed optimum after discarding unselectable and
+nonpositive edges. This operation need not preserve the count of optima.
+
+| Theorem in `URMTreewidth` | Scope |
+|---|---|
+| `signedWeight_le_optimizer` | Upper bound for every URM contained in the mask |
+| `signedOptimizer_attained` | Attainment in that same mask |
+| `recoverSigned_spec` | Computable optimal URM for any list of selectable edges |
+| `recoveryWork_eq` | Initial solve plus one transition budget per entry, including repeats |
+| `recoverSigned_optimal` | Global optimality when the list enumerates the introduced edges, and aggregate transition bound |
+
+The exact bound is `(es.length + 1) * (td.nodeCount * dpStepBound t)`.
+The work counter charges each probe for one tabulated DP. It does not
+assert that evaluation of a recursive Lean expression memoizes subcalls.
+The two new files contain six definitions and six theorems including the
+private pruning invariant. The seven dossier files contain 35 theorem
+or lemma declarations. The cohort existence implication still assumes
+`KotzigProperty` in that encoding. The separate canonical optimizer proves
+Kotzig internally. Prefix connectivity, one degree-two suppression,
+order refinement, batch cancellation and signed interleaving in the
+dossier are local results.
+
+## Predecessor reproduction and checks
+
+Lean 4.35.0, fresh project outputs with the pinned dependency cache.
+Use the Lean project in `lean/` and build `MathProofs.URMTreewidth.Recover`
+with trust zero. The dossier driver takes the path to that Lean project.
+For the local audit the seven files were compiled separately at trust zero
+with the same dependency path and the six Python programs were run with
+bytecode writes disabled. All comparisons passed.
+
+| Replay | Observations |
+|---|---|
+| Treewidth | 137 optimum comparisons |
+| Kruskal | 4,113 endpoint graphs, 10,000 gluings |
+| Boundary | 160 path-order comparisons |
+| Signed count | 137 histograms, 113 unrank queries, 32 signed-optimum histograms, 62 optimum unrank queries |
+| Signed Euler | 4,241 endpoint graphs, 250 path-order histograms |
+| Signed join | 120 two-child histograms, 3,913 compatible merged orders |
+
+All 17 canonical project modules including the umbrella and all seven
+dossier modules compiled at trust zero. Both
+`leanchecker --fresh MathProofs.URMTreewidth.Recover` and
+`leanchecker --fresh MathProofs.URMTreewidth` exited successfully.
+The latter replayed the complete import closure after a parallel
+per-module attempt failed reading a standard-library file. Each dossier
+module passed individual kernel replay from its imports.
+
+The five new public theorem axiom queries and 20 dossier queries use only
+subsets of `propext`, `Classical.choice`, `Quot.sound`. The nine proof
+files have zero occurrences of `sorry`, `admit`, `native_decide` or
+custom axiom declarations. Two cached Tectonic renders produced the same
+10-page PDF, SHA-256
+`95e4e5407753d8ec05b4a760e1168d7579f8dfa8558e4d2584621a58759917c0`.
+
+## Remaining scope
+
+Replay all pending drafts on bakkie. The latest source includes a
+general labelled permutation, `ExactLevels`, signed histogram and
+conditioned indexing proofs. All of these still need elaboration,
+axiom inspection and kernel checks. The earlier subset oracle
+remains exponential.
+
+The fixed-lift incidence draft covers a join and active edge
+instruction with supplied child maps. A global induction constructing
+these maps remains outside the claim. Independent greedy choices can
+change even the terminal incidences. The numbered solver argument
+uses terminal tests and the live set from the actual scan.
+
+The modular evaluator, its arithmetic circuits and the local work
+bound need the same checks. A formal bit-level refinement of the
+whole evaluation remains open. Generating uniform random
+bits, finding and normalizing a decomposition, linear witness recovery
+and ETH transfer also remain outside this proof. The external lower bound
+and general-graph question are in [Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).
