@@ -5282,4 +5282,201 @@ temporary bit widths, remaining addresses and control,
 selection and traversal storage, role profiles and the
 end-to-end bit time remain open.
 \endgroup
+
+\page{Writing the screened primes}
+\begingroup\small
+\head{The order matters.}
+The screen emits primes in increasing order. The reconstruction
+in Section 94 visits the tail first. For example, given $2,3,5$,
+the first call must receive $5$ to reproduce the same sequence
+of partial products and workspaces. A recursive implementation
+can retain a pending call for each prime. We instead use an
+array and a single address register.
+
+\head{Representation.}
+Write $c(x)=\lceil\log_2 x\rceil$ for $x\ge1$, with $c(0)=0$.
+Keep the signed radius $R$ and the prime width $b$ from the
+signed solver. The request count $k=c(2R+1)$ is known before
+screening. For a positive exclusion product the screen returns
+exactly $k$ primes $q_0,\ldots,q_{k-1}$. Set
+\[
+             \lambda=c(k+1),\qquad T=(b+1)+\lambda+1 .
+\]
+Thus $k<2^\lambda$. Each prime satisfies $q_i\le2^b$
+(\code{screened\_width}). Use $b+1$ bits for a prime and
+$b$ for a residue. The distinction matters when $q_i=2$
+and $b=1$. Primality is supplied as a proof with each entry.
+The reader never repeats the primality test.
+
+\head{Forward pass.}
+Request capacity $k$ and start with an empty array and cursor
+zero. On the next list cell, append the prime and advance by
+one with the adder of Section 65. After $j$ writes the array
+is $q_0,\ldots,q_{j-1}$ and the cursor equals $j$. Indeed,
+when another cell is present,
+$j+1\le k<2^\lambda$, so the low $\lambda$ bits of the sum
+give the exact new cursor. The induction works from any
+initial prefix with room for the remaining input
+(\code{write\_spec}, \code{pack\_spec}).
+
+Count one tag test per cell, $b+1$ bits for delivery from the
+screen, $T$ for the addressed write, and $\lambda$ columns
+for the advance. The terminal tag test brings the charge to
+\[
+                  k\bigl((b+1)+T+\lambda+1\bigr)+1 .
+\]
+The array payload occupies $k(b+1)$ bits. All its occupied
+addresses fit the cursor (\code{pack\_space}). Delivery uses
+a sequential source. The internal layout of the screen and
+the cost of obtaining capacity are separate.
+\endgroup
+
+\page{One carry per reverse step}
+\begingroup\small
+\head{Test and decrement together.}
+Use the cursor $i$ left by the writer. Form the full sum
+\[
+                    i+(2^\lambda-1)+0 .
+\]
+At zero there is no carry. Exit without loading a prime.
+At $i=j+1$ the sum is $2^\lambda+j$, so the carry is one
+and the low bits give the next address $j$. Read $q_j$ and
+keep $j$ as the new cursor. The same adder supplies both
+the branch bit and the address (\code{retreat\_zero},
+\code{retreat\_succ}). In particular, at $k=0$ the width is
+zero and the very first test exits.
+
+\head{State after a suffix.}
+Start with product one, shifted value zero and the seeded
+workspace of Section 94. Each successful step calls the
+oracle on the current workspace, extends the mixed-radix
+state with the returned residue and passes on the returned
+workspace. The loop has $k+1$ attempts available. No step
+has work pending after the next iteration.
+
+Suppose the array agrees with a list $Q$ on the interval
+$[i,i+|Q|)$ and the cursor starts at its upper endpoint.
+After $|Q|$ successful steps, the state and workspace agree
+with the recursive consumption of $Q$ from the same seed.
+The cursor is $i$ and the additional charge for reads and
+control is $|Q|(T+\lambda+1)$. To see this, the empty list
+requires no steps. For $Q=q::Q'$, first apply the assertion
+to $Q'$ at base $i+1$. The next carry addresses $i$,
+where the array contains $q$. Thus the next oracle call
+receives exactly the workspace of the recursive tail, and
+both updates agree. This proves the assertion even with
+arbitrary further attempts left (\code{drain\_split}).
+It makes no assumption that workspaces commute across primes.
+
+\head{Total.}
+For the full array the one remaining attempt exits at zero
+and costs $\lambda+1$. Adding Section 97 gives
+\[
+          J_b(k)=k(3b+4\lambda+7)+\lambda+2 .
+\]
+The equality includes both terminal tests, hence $J_b(0)=2$
+(\code{sweep\_eq}, \code{fee\_eq}). Arithmetic and query
+charges remain in their original accounts.
+\endgroup
+
+\page{Register sizes between prime calls}
+\begingroup\small
+\head{Partial products.}
+Let $z$ be the signed target. Write $m_*$ for the upper
+bound on the number of requests and $K$ for the long-word
+width used in the CRT arithmetic. They are given by
+\[
+       m_*=2+(c(n)+c(W))(2+p),\qquad K=bm_*+1 .
+\]
+Here $W$ bounds the magnitudes of the weights and $p$ is
+the internal role count, so $R=(nW)^{2+p}$ and $k\le m_*$.
+Let $i$ be the cursor after $j=k-i$ calls. For the product
+$P_i$ and shifted value $x_i$ at this point, we have
+\[
+ \begin{aligned}
+ P_i&=\prod_{i\le u<k}q_u,&
+ 0\le x_i&<P_i<2^{bj+1}\le2^K,\\
+ x_i&\equiv z+R\pmod{q_u}&& (i\le u<k).
+ \end{aligned}
+\]
+Indeed, $P_i\le2^{bj}$ by the prime bound. The full product
+exceeds $2R$ and fits the same long word, so $R<2^K$.
+The moduli in any suffix are pairwise coprime. Apply the
+partial CRT invariant of Section 17 to this suffix, using
+Section 98 to identify its state with the one in the loop
+(\code{atCut\_eq}, \code{registers}). There is no requirement
+that the suffix alone determine the signed answer.
+At $j=0$ the product is one, which already needs one bit.
+
+\head{The shared array.}
+The screened divisor condition supplies the correct hierarchy
+at each prime. If the query gives the target residue on such
+a hierarchy, Section 95 permits the workspace invariant
+$|w|=Z$ throughout this calculation. Thus the same call
+boundaries have at most $Hnr+1+256nr$ matrix slots
+(\code{prime\_space}). This counts slots independently of
+the bit sizes of their temporary contents.
+
+\head{Example.}
+Take $R=z=3$, $b=3$ and primes $2,3,5$. In the order $5,3,2$
+the pairs $(P_i,x_i)$ are $(5,1)$, $(15,6)$ and $(30,6)$.
+The first product is too small to certify signed recovery.
+At the end $6-3=3$. The table takes twelve bits and the
+cursor two. The writer costs $43$ and the reverse loop $33$.
+\endgroup
+
+\page{The cost of transporting primes}
+\begingroup\small
+\head{Two linear bounds.}
+The search limit is at least $m_*+1$. Hence
+$\lambda=c(k+1)\le b$ and $b\ge1$. Since $m_*\ge2$,
+each of $kb,k\lambda,k,\lambda$ is at most $bm_*$.
+Substitution gives
+\[
+ \begin{aligned}
+ k(b+1)+\lambda+2K &\le 5K,\\
+ J_b(k)=3kb+4k\lambda+7k+\lambda+2 &\le 15K .
+ \end{aligned}
+\]
+The first line counts the prime array, one cursor and the
+two CRT registers between calls. The second counts delivery,
+array traffic and control for the whole prime list
+(\code{controller\_bound}).
+
+\head{Signed budget.}
+In Section 95 add $J_b(k)$ once to the displayed budget.
+The answer, oracle charges and arithmetic columns are
+unchanged by Section 98. In particular each call still
+pays for one opening, and the screen and the final decoding
+are each charged once (\code{generateTape\_spec},
+\code{solve\_spec}). This applies to paths, injections and
+the labeled count before normalization. The comparisons
+of Section 96 concern initialization and copying only.
+
+\head{Finite checks.}
+An independent implementation stores the primes in successive
+bit fields of a single integer. It uses the carry to read
+them in reverse order and checks the charge and every address.
+The signed runs also check both registers after every call.
+\begin{center}
+\begin{tabular}{lrr}
+ & Lengths $0$ through $255$ & Signed runs\\ \hline
+Tables & $256$ & $27$\\
+Writes and equally many reads & $32\,640$ & $367$\\
+Reverse tests & $32\,896$ & $394$\\
+Largest payload in bits & $3\,060$ & $315$\\
+Total transport charge & $2\,243\,553$ & $23\,284$
+\end{tabular}
+\end{center}
+Separate integer checks cover both inequalities at $14\,875$
+parameter choices.
+
+\head{Scope.}
+Sections 97--100 are \textbf{PARTIAL} and the Lean sources
+are \textbf{UNVERIFIED}. The subtotals exclude the screen's
+own storage, physical allocation and sharing, counters used
+only to record costs, and temporary storage within a call.
+The remaining control costs, role profiles and end-to-end
+bit time are open.
+\endgroup
 \end{document}
