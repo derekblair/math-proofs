@@ -18,7 +18,7 @@ def takeRows (m : ℕ) (e : Sym2 V) (o : Option (URMForestLift.Reduction.Output.
 def edgeRows (m : ℕ) (e : Sym2 V) (x y : Fin b) (u : State b) :=
   skipRows m e (Edge.branch u.2.2 x y false) ++ takeRows m e (Edge.branch u.2.2 x y true)
 
-variable [DecidableEq V]
+variable [LinearOrder V]
 
 /-- Only the decomposition, the slot assignment and the residue width
 enter this recursion. A child table is computed once per tree arc. -/
@@ -83,7 +83,7 @@ theorem network_eval (td : NiceTD V) (f : V → Fin (t+1)) (q : State (t+1) → 
     simp only [network,fold_group,fold_expand,fold_literals,il,ir,
       schedule,compile,table,eval_collect,eval_bind]
 
-theorem output_eval (t : ℕ) (td : NiceTD V) : meaning a (output t td) = packed a t td := by
+theorem output_eval [Fintype V] (t : ℕ) (td : NiceTD V) : meaning a (output t td) = packed a t td := by
   rw [output,fetch_spec a _ _ (network_unique _ _),network_eval] <;> rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static

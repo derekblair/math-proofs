@@ -62,7 +62,9 @@ theorem place_unique (k : K) (x : Term V m) (ys : Blocks K V m)
 theorem group_unique (xs : Blocks K V m) : ((groupRows xs).map Prod.fst).Nodup := by
   induction xs with
   | nil => simp [groupRows]
-  | cons p ps ih => exact place_unique p.1 p.2 _ ih
+  | cons p ps ih =>
+    obtain ⟨k,x⟩ := p
+    exact place_unique k x _ ih
 
 end Keys
 
