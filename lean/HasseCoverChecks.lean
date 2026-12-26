@@ -22,6 +22,7 @@ import HasseRowDotTime
 import HasseIndexedSolver
 import HasseSparseEntry
 import HasseControllerReplay
+import HasseInputClock
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -1033,6 +1034,52 @@ def fullCore (name : String) (I : Input) (answer : ℕ) : IO Unit := do
     throw <| IO.userError s!"{name} core or reference answer"
   checkHalt name (encodeInput I) answer (fullBudget I.n)
 
+/-- A single edge and two isolated labels of the same interval type. -/
+def twins : Input where
+  n := 4
+  ltTable i j := decide (i < j ∧ j.val < 2)
+  irrefl i := by simp
+  trans := by
+    intro i j k hij hjk
+    simp only [decide_eq_true_eq] at *
+    exact ⟨lt_trans hij.1 hjk.1, hjk.2⟩
+
+/-- Query the last original sample and recover the coefficient separately.
+Print the bit length of the unary allocation size without making the word. -/
+def convolution (name : String) (I : Input) (answer : ℕ) : IO Unit := do
+  let h := (Exec.core I).length
+  let j := if h == 0 then 0 else 1
+  unless Loop.valid I j && (Exec.candidates I).card == 1 do
+    throw <| IO.userError s!"{name} requires one valid core order"
+  let G := Layout.points h I.n
+  let W := Reader.pairWidth h I.n
+  let point := directValue I j G
+  let value := ConvolutionReplay.orderValue (Points.order I j)
+  unless point.den == 1 && value.den == 1 &&
+      ConvolutionReplay.bits (encodeInput I) == encodeCount answer do
+    throw <| IO.userError s!"{name} sample, coefficient or encoded answer"
+  IO.println s!"Convolution {name} grid {G} width bits {W.log2+1} last {point.num} coefficient {value.num} count {answer}."
+
+/-- One proper core through halt. Replace just the grid and width builders.
+The first point fails the mask. Four points remain for a cubic. Keep the
+recursive sample solver, Lagrange flow and both dispatch tests. -/
+def shortProper : IO Unit := do
+  let I := twoChains 2 1
+  let nums := [2,3,4,5].map fun t => (directValue I 1 t).num
+  unless nums == [13427681,44924100,106020799,206526698] do
+    throw <| IO.userError "proper-core sample numerators"
+  let small := Flow.seq (pushWord (slot .grid) (unary 5))
+    (.seq (pushWord (slot .mask) (Reader.bits (fun i => decide (0 < i)) 5))
+      (.seq (pushWord (slot .pw) (unary 40)) (pairedReconstruction .nop)))
+  let stage := Flow.test (Odometer.emptyCode (loop .size)) unitCoefficient
+    (ifFull unitCoefficient small)
+  let program := framed (controllerEntry stage) (controllerWith stage).body
+  let fuel := 500000000
+  let r := Replay.run program fuel (some .header) (Replay.initial Private (encodeInput I))
+  unless Replay.accepts r (encodeCount 3) do
+    throw <| IO.userError s!"short proper core failed within {fuel} transitions"
+  IO.println s!"Short proper returned 3 in {fuel-r.1} of {fuel} transitions."
+
 /-- A single edge and an isolated label leave three possible gaps
 for the outsider. The new tests cost 1 + (3*2+3) + 1 transitions.
 Both programs should be inside the original grid power builder. -/
@@ -1243,5 +1290,13 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless Positive.pairedWidthPrefix do
     throw <| IO.userError "original grid, mask, scale or unary width preparation"
   IO.println "Passed the original 49-point grid and reached the unary square of 66283."
+
+  for n in List.range 6 do
+    Positive.convolution s!"antichain {n}" (antichainInput n) n.factorial
+  Positive.convolution "edge" (chain 2) 1
+  Positive.convolution "isolated" (twoChains 2 1) 3
+  Positive.convolution "chain" (chain 3) 1
+  Positive.convolution "twins" Positive.twins 12
+  Positive.shortProper
 
 end HasseCoverChecks

@@ -167,6 +167,20 @@ def check_replays(output):
         if output.count(message) != 1:
             raise ValueError(f"missing or repeated prefix comparison: {message}")
 
+    conv = re.findall(r"^Convolution (.+?) grid (\d+) width bits (\d+) last (\d+) "
+                      r"coefficient (\d+) count (\d+)\.$", output, re.M)
+    rows = [(name, *map(int, fields)) for name, *fields in conv]
+    target = run_path(str(REPORT / "check_interpolation.py"))["predictions"]()
+    if rows != target:
+        raise ValueError(f"convolution log differs from Python model: {rows!r}, expected {target!r}")
+    short = re.findall(r"^Short proper returned (\d+) in (\d+) of (\d+) transitions\.$", output, re.M)
+    if len(short) != 1:
+        raise ValueError("missing or repeated shortened proper-core run")
+    result, used, limit = map(int, short[0])
+    if result != 3 or not 0 < used <= limit == 500_000_000:
+        raise ValueError(f"unexpected shortened proper-core run: {short!r}")
+    print(f"Matched {len(rows)} convolution rows and checked the short proper-core run.", flush=True)
+
 
 def compile_reports(order, graph, compile_one):
     """Collect independent failures without importing stale objects for failed dependencies."""
