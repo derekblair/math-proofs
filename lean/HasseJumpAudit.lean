@@ -1235,6 +1235,133 @@ example {q m : ℕ} (I : Input q m) :
 #print axioms Thin.factor_bound
 #print axioms Thin.one_call
 
+section SignedTableAudit
+open scoped Classical
+
+/-! ### Tranche 29. Signed separator tables (unverified) -/
+
+#check Sheets.statistics
+#check Sheets.attach_model
+#check Sheets.attach_peak
+#check Sheets.selected_size
+#check Sheets.optimal_entry
+#check Sheets.indices
+
+example (P : Poset) (p : PrefixRank.Decisions (Fin P.code.N × Fin P.code.N)) (j : ℕ) :
+    Sheets.query P (fun _ => 1) p (Sheets.sizes P.code.N) j =
+      ((univ.filter fun T : Sheets.Arcs (Fin P.code.N) =>
+        Feasible (coversB P.code.rel) T ∧ cardRel T = j ∧
+          PrefixRank.accepts SignedDecisions.bit p T).card : ℤ) := by
+  classical
+  exact Sheets.histogram P p j
+
+example (P : Poset) (w : Sheets.Weight (Fin P.code.N))
+    (p : PrefixRank.Decisions (Fin P.code.N × Fin P.code.N)) :
+    Sheets.counter P w p =
+      (PrefixRank.fiber SignedDecisions.bit (SignedDecisions.winners w P.code.rel) p).card :=
+  Sheets.counter_eq P w p
+
+example (P : Poset) (w : Sheets.Weight (Fin P.code.N)) (p : Sheets.Rule (Fin P.code.N)) :
+    let s := Sheets.selected P
+    let b := s.root.length
+    (Sheets.optimal p w s (coversB P.code.rel)).length ≤ b^b * 4^b :=
+  Sheets.optimal_bound p w _ _
+
+#print axioms Sheets.Same.symm
+#print axioms Sheets.Same.trans
+#print axioms Sheets.Same.sub
+#print axioms Sheets.Same.eq
+#print axioms Sheets.Same.lt
+#print axioms Sheets.Same.code
+#print axioms Sheets.same_of_code
+#print axioms Sheets.compressed
+#print axioms Sheets.image_rank
+#print axioms Sheets.lower_card
+#print axioms Sheets.Same.card
+#print axioms Sheets.unique
+#print axioms Sheets.compress_eq
+#print axioms Sheets.levels
+#print axioms Sheets.splitSum
+#print axioms Sheets.gluing
+#print axioms Sheets.polarity_add
+#print axioms Sheets.polarity_sq
+#print axioms Sheets.pair_charge
+#print axioms Sheets.slice
+#print axioms Sheets.integrate_union
+#print axioms Sheets.pin
+#print axioms Sheets.first_iff
+#print axioms Sheets.pin_charge
+#print axioms Sheets.source_slice
+#print axioms Sheets.peel
+#print axioms Sheets.source_factor
+#print axioms Sheets.integral_empty
+#print axioms Sheets.block_integral
+#print axioms Sheets.respects_iff
+#print axioms Sheets.blocks_add_arcs
+#print axioms Sheets.tied_eq
+#print axioms Sheets.indicator
+#print axioms Sheets.observe_sum
+#print axioms Sheets.statistics
+#print axioms Sheets.legal_iff
+#print axioms Sheets.tied_union
+#print axioms Sheets.tied_local
+#print axioms Sheets.legal_local
+#print axioms Sheets.slots_of_union
+#print axioms Sheets.tied_disjoint
+#print axioms Sheets.legal_union
+#print axioms Sheets.score_add
+#print axioms Sheets.cell_local
+#print axioms Sheets.pass_cell
+#print axioms Sheets.pair_cell
+#print axioms Sheets.cell_integral
+#print axioms Sheets.attach_model
+#print axioms Sheets.store_length
+#print axioms Sheets.read_store
+#print axioms Sheets.sizes_bound
+#print axioms Sheets.unit_score
+#print axioms Sheets.sizes_span
+#print axioms Sheets.window_span
+#print axioms Sheets.cell_expansion
+#print axioms Sheets.read_model
+#print axioms Sheets.model_peak
+#print axioms Sheets.prune_length
+#print axioms Sheets.read_prune
+#print axioms Sheets.target_test
+#print axioms Sheets.target_expansion
+#print axioms Sheets.prune_peak
+#print axioms Sheets.transfer_test
+#print axioms Sheets.model_zero
+#print axioms Sheets.attach_peak
+#print axioms Sheets.rows_bound
+#print axioms Sheets.local_bound
+#print axioms Sheets.optimal_bound
+#print axioms Sheets.sound_leaf
+#print axioms Sheets.make_seam
+#print axioms Sheets.sound_fork
+#print axioms Sheets.build_sound
+#print axioms Sheets.accepted_sound
+#print axioms Sheets.selected_sound
+#print axioms Sheets.selected_size
+#print axioms Sheets.split_prefix
+#print axioms Sheets.output_cell
+#print axioms Sheets.root_count
+#print axioms Sheets.query_eq
+#print axioms Sheets.histogram
+#print axioms Sheets.baseline_eq
+#print axioms Sheets.optimumMass_eq
+#print axioms Sheets.counter_eq
+#print axioms Sheets.indices
+#print axioms Sheets.order_bound
+#print axioms Sheets.coefficient
+#print axioms Sheets.single_max
+#print axioms Sheets.single_local
+#print axioms Sheets.single_eval
+#print axioms Sheets.top_point
+#print axioms Sheets.prune_row
+#print axioms Sheets.optimal_entry
+
+end SignedTableAudit
+
 private def sweepPath : Intervals (Fin 4) ℕ where
   lo := Fin.val
   hi i := i.val+1
@@ -1413,5 +1540,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 169 || decls == 0 then throwError "Expected 169 project modules, found {mods}"
+  if mods != 183 || decls == 0 then throwError "Expected 183 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
