@@ -4,6 +4,8 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
+**Tranche 36 is UNVERIFIED.** Sections 47–48 replace the supplied-prime cubic divisor in the board constructor with an odd-prime panel stream. The new statements and downstream imports await a fresh build, axiom audit and kernel replay. The bound covers a single divisor schedule, including its prime list. It retains a factor for the number of residues. The checked-in PDF is the tranche 33 edition.
+
 ## Reading the statements
 
 Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas are in namespace `DyadicRank`. A vertex type has `Fintype` and decidable equality. An `Order` is a duplicate-free list covering this type. Its order determines every bisection. The path and copy statements use finite neighbor sets. The raw input statements use lists, allowing repetitions without multiplicity. A simple undirected host has no self-memberships and has symmetric membership.
@@ -160,7 +162,7 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 | [RemainderTree](../MathProofs/DyadicRank/RemainderTree.lean) | Batch.quasi, Batch.remainders_spec, Batch.products_run | Reduce one integer modulo every listed positive modulus through a balanced product tree. Products and remainders are charged by any monotone superadditive μ of the operand bit lengths, for instance N(⌈log₂N⌉+1). A `Multiplier` attaining μ forms the product tree within its charge. |
 | [BatchScreen](../MathProofs/DyadicRank/BatchScreen.lean) | PrimeTable.batch_spec, PrimeTable.batch_quasi, PrimeTable.tree | Screen the whole table with one remainder tree. The survivors are the same primes. Under the quasi-linear μ the charge beyond marking is quasi-linear in the bit length of the product plus the table size. |
 | [TreeLayout](../MathProofs/DyadicRank/TreeLayout.lean) | Batch.ModTree.prods_bits, Batch.ModTree.accessLog_sum, Batch.laidCost_le, Batch.laid_words, PrimeTable.laid_spec, PrimeTable.laid_quasi | Store node products and residues in preorder, one entry per node. Each array holds at most (h+1)w bits. A log of every access gives at most β(y)+(5h+4)w bits of traffic in at most 8 accesses per node plus three. Adding addresses and control steps keeps the screen quasi-linear under the quasi-linear μ. |
-| [Certified](../MathProofs/DyadicRank/Certified.lean) | Radix.consume_eq, Radix.generate_eq, Radix.generate_fst | Supply certified primes from any screening procedure directly to the CRT oracle. The value does not depend on the procedure. Track generation and screening arithmetic alongside reconstruction. |
+| [Certified](../MathProofs/DyadicRank/Certified.lean) | Radix.consume_eq, Radix.generate_eq, Radix.generate_fst, Radix.generate_fixed | Supply certified primes from any screening procedure directly to the CRT oracle. The value does not depend on the procedure. Track generation and screening arithmetic alongside reconstruction. |
 
 ## Shared overlap and projection arrays
 
@@ -221,7 +223,10 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 | [PanelSlots](../MathProofs/DyadicRank/PanelSlots.lean) | Cache.panelTree_basis, Cache.Slots.store_spec | Transport positional winners through recursive merges and read back their signed board. |
 | [PanelTraffic](../MathProofs/DyadicRank/PanelTraffic.lean) | PanelDet.priced_le, Cache.gather_array | Count index movement and gather winners stably from positional flags. |
 | [GramRadius](../MathProofs/DyadicRank/GramRadius.lean) | Gram.det_int_gram_le | Bound an integer Gram determinant by the maximum squared row norm raised to the number of rows. |
-| [PanelFeed](../MathProofs/DyadicRank/PanelFeed.lean) | Cache.Slots.chosenRun_spec | Fill signed coefficient boards by the uniform table algorithm. |
+| [PanelSchedule](../MathProofs/DyadicRank/PanelSchedule.lean) | Rank48.prepare_spec, PanelDet.trialCost_le, trialCost_exponent | Price the generated coefficient words, Gram reduction, one panel determinant and its index sweeps. |
+| [PanelDivisor](../MathProofs/DyadicRank/PanelDivisor.lean) | Bits.panelTrial_spec, panelPrime_fits, panelRun_spec | Mark and screen primes to exclude two, then reconstruct the signed determinant even when a reduction is singular. |
+| [PanelFeed](../MathProofs/DyadicRank/PanelFeed.lean) | Bits.divisorRun_spec, boardDivisor_spec, Cache.Slots.chosenRun_spec | Retain the cubic reference and pack the panel result alongside the uniform projection. |
+| [PanelBound](../MathProofs/DyadicRank/PanelBound.lean) | Bits.oddSearch_le, scalarCRT_le, boardBudget_le, boardDivisor_exponent | Bound all trials, the search and one mixed-radix recovery. The natural estimate includes the empty board. |
 | [PanelArchive](../MathProofs/DyadicRank/PanelArchive.lean) | Cache.Slots.capture_bounds, capture_holds | Bound the actual determinant product and reopen the selected boards at safe primes. |
 | [PanelSolve](../MathProofs/DyadicRank/PanelSolve.lean) | Cache.Slots.screened_spec, panelPaths_spec | Reconstruct the signed masked sum with the panel exclusion product. |
 | [PanelInject](../MathProofs/DyadicRank/PanelInject.lean) | Cache.Slots.panelInject_spec, panelCopies_spec | Share the selected boards across leaves and normalize the unit-weight count. |
