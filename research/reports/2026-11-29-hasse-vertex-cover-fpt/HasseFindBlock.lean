@@ -31,7 +31,7 @@ theorem checkRank_runs (free : s (work 31) = []) (t : s (work 50) = []) (u : s (
   simp [z,withRank,Function.update_apply,hq]
 
 def retainTuple : Flow Reg :=
-  guard (work 52) (copyWord (work 3) (work 54) (work 50) (work 51))
+  Odometer.guard (work 52) (copyWord (work 3) (work 54) (work 50) (work 51))
 
 theorem retainTuple_runs (t : s (work 50) = []) (u : s (work 51) = [])
     (b : Bool) (N : ℕ) (bound : (s (work 3)).length ≤ N) :
@@ -107,6 +107,11 @@ theorem findBlock_runs (h : SweepReady M r s) (free : s (work 31) = [])
     · exact h
   have start : v 0 = s := by simp [v]
   have stop : v ((M+1)^r) = s[work 54 ↦ out] := if_pos hj
+  have unchanged (i : ℕ) (ne : i ≠ j) : v (i+1) = v i := by
+    unfold v
+    by_cases past : j < i
+    · rw [if_pos (show j < i+1 by omega),if_pos past]
+    · rw [if_neg (show ¬ j < i+1 by omega),if_neg past]
   refine (bankSweep_runs (M := M) (r := r) (p := findStep) (c := findStepCost M r) v
     (fun i _ => ready i) ?_ ?_).congr start stop le_rfl
   · intro i hi good
@@ -119,7 +124,7 @@ theorem findBlock_runs (h : SweepReady M r s) (free : s (work 31) = [])
     refine RunsLE.congr step rfl ?_ le_rfl
     by_cases eq : i = j
     · subst i
-      rw [if_pos rfl]
+      rw [if_pos (show j = j from rfl)]
       have before : v j = s := if_neg (lt_irrefl j)
       have after : v (j+1) = s[work 54 ↦ out] := if_pos (Nat.lt_succ_self j)
       rw [before,after,clear,List.append_nil]
@@ -127,10 +132,9 @@ theorem findBlock_runs (h : SweepReady M r s) (free : s (work 31) = [])
       by_cases hq : q = work 54
       · subst q; rfl
       simp [visiting,Function.update_apply,hq]
-    · rw [if_neg eq,show v (i+1) = v i by unfold v; rw [show j < i+1 ↔ j < i by omega]]
+    · rw [if_neg eq,unchanged i eq]
   · intro i _ bad
     have ne : i ≠ j := by rintro rfl; contradiction
-    unfold v
-    rw [show j < i+1 ↔ j < i by omega]
+    exact unchanged i ne
 
 end HasseCounting.Stack.SampleSweep.SystemTables

@@ -19,7 +19,7 @@ def extendTable (f : Fin n → Fin n → ℤ) : Entries := fun q p =>
 
 theorem extendTable_val (f : Fin n → Fin n → ℤ) (q p : Fin n) :
     extendTable f q p = f q p := by
-  simp [extendTable,q.isLt,p.isLt]
+  rw [extendTable,dif_pos q.isLt,dif_pos p.isLt]
 
 def ScalarStep (entry rhs : Flow Reg) (c₁ c₂ w : ℕ) (s : Store Reg)
     (A : Fin n → Fin n → ℤ) (R : Fin n → ℤ) : Prop :=

@@ -96,8 +96,8 @@ theorem emitPair_runs (ha : s a = []) (ht : s tmp = []) (hu : s aux = [])
   have ready : SweepReady M r (v[work 3 ↦ []]) := by
     refine ⟨rfl,h.bound,h.count,?_⟩
     intro b lo hi
-    have ne : b ≠ 3 := by omega
-    simpa [v,ne] using h.scratch b lo hi
+    have cases' : b = 12 ∨ b = 13 ∨ b = 14 ∨ b = 15 ∨ b = 16 ∨ b = 17 := by omega
+    rcases cases' with rfl|rfl|rfl|rfl|rfl|rfl <;> exact h.scratch _ lo hi
   have mark := markColumn_runs ready free a0 b0 c0 j hj ok top k hk p hp
   have step := dispatchWord_runs ha ht hu x y (decide (p = i*M+k.val)) (fun _ => right)
   simp only [decide_eq_true_eq] at step

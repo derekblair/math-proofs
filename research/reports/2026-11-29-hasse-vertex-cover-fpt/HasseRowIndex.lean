@@ -8,14 +8,14 @@ open CoMoMRecursiveEvaluator CoMoMSquareSystem CoMoMContraction
 def splitRow (M r : ℕ) :
     Row (Alphabet r) (Fin M) ≃
       OffsetBelow (Alphabet r) (Fintype.card (Fin M)) × (Fin M ⊕ Alphabet r) where
-  toFun
+  toFun := fun
     | .inl (k,x) => (x,.inl k)
     | .inr (j,x) => (x,.inr j)
-  invFun
+  invFun := fun
     | (x,.inl k) => .inl (k,x)
     | (x,.inr j) => .inr (j,x)
-  left_inv := by rintro (⟨_,_⟩|⟨_,_⟩) <;> rfl
-  right_inv := by rintro ⟨_,_|_⟩ <;> rfl
+  left_inv := by rintro (⟨k,x⟩|⟨j,x⟩) <;> rfl
+  right_inv := by rintro ⟨x,t⟩; cases t <;> rfl
 
 def rowTag (M r : ℕ) : (Fin M ⊕ Alphabet r) ≃ Fin (M+r) :=
   (Equiv.sumCongr (Equiv.refl _) (Exec.number r)).trans finSumFinEquiv
