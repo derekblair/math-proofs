@@ -13,19 +13,14 @@ variable {A : SimpleGraph Point} {L : Point → Label} {X : Point → Finset Poi
 theorem label_limit (L : Point → Label) (x : Point) :
     66 + (L x).card ≤ (∑ y, (L y).card) + 2*(blank L).card + (once L).card := by
   have each (v : Point) (_ : v ∈ univ) :
-      2 + (if v = x then (L x).card - 2 else 0) ≤
+      2 + (if v = x then (L v).card - 2 else 0) ≤
         (L v).card + 2 * zeroWt (L v).card + if v ∈ once L then 1 else 0 := by
-    by_cases e : v = x
-    · subst v
-      simp only [if_pos rfl,mem_once,zeroWt]
-      split_ifs <;> omega
-    simp only [if_neg e,mem_once,zeroWt]
+    simp only [mem_once,zeroWt]
     split_ifs <;> omega
   have total := sum_le_sum each
-  rw [sum_add_distrib,sum_const,smul_eq_mul,card_univ,Fintype.card_fin,
+  rw [sum_add_distrib,sum_ite_eq',if_pos (mem_univ x),sum_const,smul_eq_mul,card_univ,Fintype.card_fin,
     sum_add_distrib,sum_add_distrib,← mul_sum,empty_weight,← card_filter,
     filter_mem_eq_inter,univ_inter] at total
-  simp only [sum_ite_eq',mem_univ,ite_true] at total
   omega
 
 def nineRate (t p s : ℕ) :=

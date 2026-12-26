@@ -46,7 +46,7 @@ theorem two_deletions (r : ResidualGraph 118 134 X) (L : Point → Label) (a b :
     exact ⟨fun m => (mem_sdiff.mp (u m)).2 (by simp),
       fun m => (mem_sdiff.mp (u m)).2 (by simp)⟩
   · simp [mem_dual,rebuild,edges,root_not_lifted]
-  simp [mem_dual,rebuild,edges,mem_lifted_mark,and_comm]
+  simp [mem_dual,rebuild,edges,mem_lifted_mark,not_or,and_comm]
 
 set_option synthInstance.maxSize 2048 in
 theorem pair_floor (ok : layerTest 9 6 30 118 134 X L false = true)

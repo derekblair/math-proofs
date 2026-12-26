@@ -139,9 +139,19 @@ def layers():
             assert len(known) == (42 if e == 131 else 7)
             assert set(kept) == {z for z in known if z[2] >= 39}
             kept = [z for z in kept if z != (5, 24, 39)]
-            if e == 132:
-                assert kept == read(final, 'deep132')
-            assert len(kept) == (33 if e == 131 else 3)
+            # Check table131 and table132 separately, without invoking long39.
+            # The first starts on belowSix and also uses no_full39.
+            if e == 131:
+                base = [z for z in known if z[0] < 6]
+                assert len(base) == 41
+                table = [z for z in base if nine(e, *z) and z != (5, 24, 39)]
+                assert table == [z for z in base if z[2] >= 39 and z != (5, 24, 39)]
+                assert [sum(z[0] == i for z in table) for i in range(6)] == [1, 3, 6, 9, 9, 5]
+            else:
+                table = [z for z in known if nine(e, *z)]
+                assert table == read(final, 'deep132')
+            assert len(kept) == len(set(table)) == (33 if e == 131 else 3)
+            assert set(kept) == set(table)
         print(e, 'old margin', len(old), 'contacts and 39 incidences', len(contacted),
               'left', len(kept), 'minimum incidences', min(s for t, p, s in kept))
 

@@ -66,13 +66,16 @@ theorem eight_floor (h : Thin G S 8) : 2 * eightFloor S.card ≤ mass G S := by
   unfold eightFloor
   split
   next n =>
-    exact FloorCascade.lift (k := 7) h (by decide) (fun _ m => raised_floor h n m)
+    exact FloorCascade.lift (k := 7) (f := raised) (rows := late)
+      h (by decide) (fun _ m => raised_floor h n m)
       (by decide +kernel)
-  exact FloorCascade.lift (k := 7) h (by decide) (fun _ m => base_floor (h.away m))
+  exact FloorCascade.lift (k := 7) (f := base) (rows := early)
+    h (by decide) (fun _ m => base_floor (h.away m))
     (by decide +kernel)
 
 theorem nine_floor (h : Thin G S 9) : 2 * bound 9 upper S.card ≤ mass G S :=
-  FloorCascade.lift (k := 8) h (by decide) (fun _ m => eight_floor (h.away m))
+  FloorCascade.lift (k := 8) (f := eightFloor) (rows := upper)
+    h (by decide) (fun _ m => eight_floor (h.away m))
     (by decide +kernel)
 
 end DeepFloors
