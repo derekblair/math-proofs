@@ -258,10 +258,13 @@ private theorem paired_size (U : Finset V) (lo hi : Index D → ℕ)
   simpa only [cardRel,Fintype.card_sum,Fintype.card_prod,Fintype.card_bool,
     Fintype.card_coe,Nat.mul_comm] using Fintype.card_le_of_injective f inj
 
+/-- Read the original vertices whose lower and upper copies are consecutive. -/
+def kept (w : List (Vertex D)) := chosen D (selOf (rel D) (posUnder w))
+
 /-- Put the two private levels in the gap after the lower endpoint of an arc.
 Unchosen original vertices straddle every selected level. -/
-theorem lower (U : Finset V) (dag : IsInducedDAG D U) :
-    U.card + 2 * D.arcs.card ≤ maxBumps (R := rel D) univ := by
+theorem lift_induced (U : Finset V) (dag : IsInducedDAG D U) :
+    ∃ w ∈ exts (rel D) univ, U ⊆ kept D w ∧ U.card + 2 * D.arcs.card ≤ bumps (rel D) w := by
   obtain ⟨f,hf⟩ := isInducedDAG_iff_exists_topoOrder.mp dag
   let l := fun u => if u ∈ U then 4*f u+4 else 0
   let r := fun u => if u ∈ U then 4*f u+4 else 4*(univ.sup f)+8
@@ -303,8 +306,16 @@ theorem lower (U : Finset V) (dag : IsInducedDAG D U) :
       rw [show l u.val = 4*f u.val+4 from if_pos u.property,
         show r u.val = 4*f u.val+4 from if_pos u.property]
     | inr p => rfl
-  exact (paired_size D U lo hi same).trans
-    (cardRel_le_maxBumps (lt := rel D) (paired_ok D lo hi le lt))
+  obtain ⟨w,hw,adj,count⟩ := feasible_witness (lt := rel D) (paired_ok D lo hi le lt)
+  refine ⟨w,hw,?_,(paired_size D U lo hi same).trans count⟩
+  intro v hv
+  exact mem_filter.mpr ⟨mem_univ _,adj _ _
+    ((paired_iff D).mpr ⟨rfl,rfl,rfl,same (.inl ⟨v,hv⟩)⟩)⟩
+
+theorem lower (U : Finset V) (dag : IsInducedDAG D U) :
+    U.card + 2 * D.arcs.card ≤ maxBumps (R := rel D) univ := by
+  obtain ⟨_,hw,_,count⟩ := lift_induced D U dag
+  exact count.trans (bumps_le_maxBumps hw)
 
 theorem max_bumps :
     maxBumps (R := rel D) univ = maxInducedDAG D + 2 * D.arcs.card := by

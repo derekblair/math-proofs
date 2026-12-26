@@ -811,6 +811,7 @@ example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps t
 #print axioms SixCycle.cycle_bound
 #print axioms SixCycle.upper_chosen
 #print axioms SixCycle.upper
+#print axioms SixCycle.lift_induced
 #print axioms SixCycle.lower
 #print axioms SixCycle.max_bumps
 #print axioms SixCycle.jumps_optimal
@@ -832,6 +833,14 @@ example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps t
 #print axioms SixCycle.Instance.target_bumps
 #print axioms SixCycle.Instance.target_jump
 #print axioms SixCycle.Instance.decode_jump
+#print axioms SixCycle.mem_kept
+#print axioms SixCycle.project_extension
+#print axioms SixCycle.deletion_error
+#print axioms SixCycle.project_optimal
+#print axioms SixCycle.optimal_image
+#print axioms SixCycle.valid_deletions
+#print axioms SixCycle.Instance.read_kept
+#print axioms SixCycle.Instance.recover
 #print axioms SixCycle.pts_cell
 #print axioms SixCycle.pts_matrix
 #print axioms SixCycle.pts_reduce
@@ -976,6 +985,14 @@ example (x : Instance) :
     jumpNumber x.reduce.val - (x.n + 2*x.edges.length - 1) = URMTreewidth.dfvs x.graph := by
   simpa only [decode,Instance.raw,List.length_map] using x.decode_jump
 
+example (x : Instance) (l : List (Fin x.target.N))
+    (hl : l ∈ minJumpExts (R := x.target.rel) univ) :
+    let d := deletions x.n (l.map Fin.val)
+    Modulator.ValidList x.n d ∧
+      URMTreewidth.IsInducedDAG x.graph (univ \ deletionSet x.n d) ∧
+      d.length = URMTreewidth.dfvs x.graph :=
+  ⟨valid_deletions _ _,x.recover hl⟩
+
 example (M : CostModel) : PTS M Instance.reduce := pts_reduce
 
 example (M : CostModel) (h : ¬ FastFeedback M) :
@@ -992,6 +1009,9 @@ example : FastJump treeModel → FastFeedback treeModel := feedback_of_jump
 #print axioms jump_lower
 
 #eval show IO Unit from do
+  unless deletions 0 [] == [] && deletions 2 [0,4,5,6,7,2,3,1] == [0] &&
+      deletions 2 [2,3,4,5,6,7,0,1] == [] do
+    throw (IO.userError "six-cycle diagonal positions")
   let one : Raw := (2,[(1,0)])
   let p := matrix one
   let rows := rowsOf p.lt
@@ -1247,5 +1267,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 155 || decls == 0 then throwError "Expected 155 project modules, found {mods}"
+  if mods != 157 || decls == 0 then throwError "Expected 157 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
