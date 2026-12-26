@@ -4,7 +4,21 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
-**PARTIAL · Tranches 37–51 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. Bakkie reported three errors at `3471f3655916`. Commit `ab28e026c` addresses all three by inspection. A fresh build, axiom audit and kernel replay are pending. [Sections 49–108](../../preprints/dyadic-rank/paper.tex) await verification. The PDF covers Section 104.
+**PARTIAL · Tranches 37–52 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. Commit `80bbe8d73` addresses all seven bakkie diagnostics at `8df0daf23dc7` by inspection. A fresh build, axiom audit and kernel replay are pending. [Sections 49–112](../../preprints/dyadic-rank/paper.tex) await verification. The PDF covers Section 108.
+
+Sections 109–112 use full-width ports for the packed controller. The paper’s $k$ requests and CRT width $K$ are `t` and `k` in Lean. Instead of keeping the prime index, the controller stores the field width in $a=\lceil\log_2(K+1)\rceil$ bits. This directly controls each shift network and the exit test.
+
+| Step | Main statements | What to check |
+|---|---|---|
+| [Barrel](../MathProofs/DyadicRank/Barrel.lean) | `stages_spec`, `cut_spec`, `paste_spec` | A bit selects each fixed shift. A split aligns and subtracts the upper field. A join shifts and adds. |
+| [OverlayPorts](../MathProofs/DyadicRank/OverlayPorts.lean) | `port_pair`, `image_ports`, `boundary_bits` | Both joins fit the port. Each read returns the two registers and the entire unread stack. |
+| [OverlayWriter](../MathProofs/DyadicRank/OverlayWriter.lean) | `writePort_take`, `beginPort_eq` | Each push shrinks the width by $b$. Two joins seed the first reverse cut. |
+| [OverlayTick](../MathProofs/DyadicRank/OverlayTick.lean) | `portTest_eq`, `portPrime_eq`, `portStep_eq` | The carry detects the exit. The other branch calls the query exactly once, widens the fields and threads the workspace. |
+| [OverlayLoop](../MathProofs/DyadicRank/OverlayLoop.lean) | `drive_eq`, `travel_from`, `travel_full` | The measure $K-d$ strictly decreases. The trace supplies the guard and exact remaining counts. |
+| [PrimeSpace](../MathProofs/DyadicRank/PrimeSpace.lean) and [OverlayRate](../MathProofs/DyadicRank/OverlayRate.lean) | `round_capacity`, `levels_le`, `units_le` | $a\le 2b$ at solver widths. Charge the five measured quantities and $b+1$ delivered bits per prime. |
+| [RoutedSolver](../MathProofs/DyadicRank/RoutedSolver.lean) | `runRouted_eq`, `replace_transport`, `solveRouted_spec` | The signed target is unchanged. Replace $J_b(k)$ by at most $(2k+1)F$ in the schedule budget. |
+
+The [tranche 52 checks](../../VERIFY-182.md#tranche-52-checks) compare full-word and low-block transfers. The new schedule assumes fixed wiring, constants and fan-out. The $2K+a\le3K$ bound excludes the workspace, screen, query and intermediate circuit storage.
 
 Sections 105–108 put the unread primes in the high bits of the CRT payload. In these modules Lean uses `t` for the paper’s request count $k$ and `k` for its wide register width $K$. The cursor and payload occupy $2K+\lambda\le 3K$ bits between calls. The screen, workspace and temporary fields inside a call are separate.
 
