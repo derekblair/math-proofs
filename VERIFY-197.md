@@ -10,6 +10,111 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 89dc2fe545ca (math-formalize25-197)
+
+**PARTIAL. Lean UNVERIFIED. TeX updated, PDF pending coordinator build.**
+The clean xanthe worktree started at
+`b2334ca7d99a8066c19fc2dd815aaf90d7901f95`. Before editing, it
+fetched and fast-forwarded to the coordinator's PDF-only commit
+`89dc2fe545ca410f6e42b1f25034fed5d1417872`. The checkpoints below
+went to `research/general-urm-treewidth-ethtight` on
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+No installation, Lean command, build or PDF render ran on xanthe.
+
+### First repair
+
+The coordinator reported `check_rc=1` for `b2334ca7d99a` in
+`bakkie:~/projects/math/verify-20261226j/197.log`. The earlier
+`URMTagRun` error was gone. The single application type mismatch at
+[URMInflateRun.lean](research/reports/2026-11-29-general-urm-treewidth/URMInflateRun.lean)
+50:51 accompanied one `sorryAx` in the axiom report for
+`URMForestLift.Reduction.Trace.inflate`.
+
+The first push `cb9892e81` keeps the conclusion and hypotheses.
+The equivalence obtained by erasing tags has right side
+`reopen g r k (.inr j)`, whereas the next equivalence starts at
+`k (.inr j)`. Both active predicates hold for an exterior name.
+The additional disjunct in [reopen](research/reports/2026-11-29-general-urm-treewidth/URMExterior.lean)
+is thus false. A local lemma simplifies that right side before the
+two equivalences are composed. This is a repair by inspection.
+Whether the diagnostic and axiom dependency clear is pending.
+
+### New draft results
+
+* [Dense.prepareBits](research/reports/2026-11-29-general-urm-treewidth/URMDensePrepare.lean)
+  takes endpoint words in either order, fixed records for all
+  unordered pairs including loops, and binary instructions with
+  addresses. A carry test orients each introduction. The
+  [membership scan](research/reports/2026-11-29-general-urm-treewidth/URMDenseMembership.lean)
+  shares its decisions among all fields. The [switches](research/reports/2026-11-29-general-urm-treewidth/URMDenseCompact.lean)
+  preserve the order of matching records. [Dense.arrange_spec](research/reports/2026-11-29-general-urm-treewidth/URMDenseLayout.lean)
+  identifies the forward codes, missing-edge guard, socket bank
+  and two indexing masks with the reference layout.
+* [Selector.emit_spec](research/reports/2026-11-29-general-urm-treewidth/URMSelectorStream.lean)
+  gives the serializer's whole tape and the gate count from the
+  binary operands. [Selector.generate_bound](research/reports/2026-11-29-general-urm-treewidth/URMSelectorCost.lean)
+  uses a common register width fixed before the program is assembled.
+  The price includes unused selectors, the last pin and empty programs.
+* [Dense.encoded_spec](research/reports/2026-11-29-general-urm-treewidth/URMDenseStream.lean)
+  recovers both streams. [Dense.solver](research/reports/2026-11-29-general-urm-treewidth/URMDenseSolver.lean)
+  applies the guarded solver and index laws. [Dense.prepared_bounds](research/reports/2026-11-29-general-urm-treewidth/URMDensePrepare.lean)
+  includes normalization, layout and selector gates in the previous
+  [measured sum](research/reports/2026-11-29-general-urm-treewidth/URMDenseTotal.lean)
+  for an index walk through all positions. The extra costs preserve
+  the doubled exponent. The [signed report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+  gives the formulas and assumptions.
+
+This prices specific gates, tape bits and transfers for prescribed
+input shapes. Generating the constant arrays, local transitions,
+raw fields and binary operands, as well as control, working storage
+and wire access on a sequential bit machine, remain open in Lean.
+End-to-end bit complexity is still a written argument.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `cb9892e81` | First repair in `Trace.inflate` |
+| `8e77afad7`, `c0da56fbd` | Stable compaction, order and membership |
+| `e1a80ab32`, `61cff8a31` | Selector expansion, array packing and layout replay |
+| `943d8e9f9` | Both streams, solver and measured walk bounds |
+| `c8b910162`, `02ad41e12`, `ab32f8a9c` | Endpoint words in either order, total bound and source review |
+| `b61aeefb3`, `03e42608c`, `9a5b73492` | Paper, both reports, full address width and extra audit cases |
+
+### Local checks and bakkie handoff
+
+All 28 Python checks listed in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed individually with Python 3.14.4 and `-B`. The 27 inherited
+checks included 267,020 probes, 6,532 index round trips, 450,582
+register comparisons in the sequential replay and 27,386 raw
+canonicalization inputs. The [new audit](research/reports/2026-11-29-general-urm-treewidth/urm-layout-audit.py)
+also passed again after the orientation and width extensions.
+
+| Finite check | Observations |
+|---|---|
+| Endpoint comparison | 21,994 cases, exhaustive through seven bits with boundary cases through 256 bits |
+| All lists of length at most three on zero through two vertices | 90 lists, 60 with repeated pairs and 45 with a reversed pair. All 22,282,497 dense assignments matched direct sorting, including 10,977,312 guard rejections. |
+| Assembly inputs | 13 fixtures, 1,052 layouts, 118,080 orientation gates, 439,200 membership gates and 2,162,708 compaction gates |
+| Selector expansion | 3,099 instructions, 6,211 pins, 2,372,067 selector positions. All 2,535,957 tape bits matched. At the common width per tree the logical costs were 216,968 edge gates and 3,632,376,626 register gates. |
+
+The writers share scheduling, literal fields, transition generation
+and basic bit operations. Shell syntax, whitespace, local links and
+TeX nesting and delimiters passed static checks. The driver lists
+all 298 dossier modules once in local import order. The 16 new
+modules have 64 theorems with matching axiom queries. Across the
+dossier there are 1,437 queries and zero whole-word `sorry`,
+`sorryAx`, `admit`, `native_decide` or `axiom` in Lean source.
+These counts cannot establish elaboration or kernel acceptance.
+
+On bakkie record the exact revision and full log of a fresh
+`bash check.sh /path/to/math-proofs/lean` from the dossier. Inspect
+`Trace.inflate` first, then continue through `URMDensePrepare`
+and `URMBestOracle`. Require exit zero, trust zero, kernel replay,
+zero placeholders or `sorryAx` and dependencies limited to `propext`,
+`Classical.choice` and `Quot.sound`. Rebuild and inspect the
+[TeX](preprints/general-urm-treewidth/paper.tex) separately. The
+inherited 38-page [PDF](preprints/general-urm-treewidth/paper.pdf)
+is unchanged at SHA-256
+`6a72b6fc3717abbb23d765228b43b1cdc422c994740b4416e4f7f0add940e651`.
+
 ## Successor from 99fb4f5e329e (math-formalize24-197)
 
 **PARTIAL. Lean UNVERIFIED, including the tag repair and the pending
