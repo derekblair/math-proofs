@@ -4,6 +4,7 @@ import MathProofs.DyadicRank.MomentTraffic
 /-! Operand transfers for the shared inverse and rectangular grid.
 Permutations, restriction and zero extension are views. The cropped
 product (including binary low-bit extraction) gets a read and a write. -/
+noncomputable section
 namespace DyadicRank.Cache.Slots.Deferred.Direct
 open MomentGrid
 

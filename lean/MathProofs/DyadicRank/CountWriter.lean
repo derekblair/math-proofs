@@ -23,7 +23,8 @@ theorem measureCounts_spec (f : Archive d vs) (i : ℕ) (ht : i+(flatten d vs f)
   | zero => rfl
   | succ d ih =>
     simp only [flatten,List.length_append,countLength] at ht ⊢
-    rw [measureCounts,ih f.1 i (by omega),
+    simp only [measureCounts]
+    rw [ih f.1 i (by omega),
       ih f.2.1 (i+(flatten d (left vs) f.1).length) (by omega)]
     rw [(advance_spec (L := L) (x := i + (flatten d (left vs) f.1).length +
         (flatten d (right vs) f.2.1).length) (y := f.2.2.1.counts.size) (by omega)).2]

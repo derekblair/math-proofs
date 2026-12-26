@@ -3,6 +3,7 @@ import MathProofs.DyadicRank.ProjectionMoves
 /-! A rectangular projection with s winners among x source rows
 takes at most ceil(x/s) copies of a common square allowance.
 The empty inverse has a separate constant term. -/
+noncomputable section
 namespace DyadicRank.Cache.Slots.Deferred.Direct
 open MomentGrid
 open TileGrid (count block)

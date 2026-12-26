@@ -102,8 +102,8 @@ theorem project_ok [Fintype I] (hq : q ≤ 2^B) (hl : searchLimit (S+18) ≤ 2^B
   let A := Gram.reduce q (gram R s)
   have hc : (Bits.blockWords B k q (Sparse.cross R s)).1 = words C := by
     ext x y
-    simp only [Bits.blockWords,of_apply,Bits.reduce_spec B hq _ _ (Bits.cross_lt R s x y)]
-    rfl
+    exact congrArg Prod.fst
+      (Bits.reduce_spec B hq k (Sparse.cross R s x y) (Bits.cross_lt R s x y))
   have he : (words C).submatrix (fun x : s => x.val) id = words A := rfl
   have hd : A.det = ((gram R s).det : ZMod q) := (Int.cast_det _).symm
   have hn : A.det ≠ 0 := by rw [hd]; exact hg
