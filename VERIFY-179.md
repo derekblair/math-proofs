@@ -1,8 +1,93 @@
 # PR #179 · Erdős #151 at H = 13
 
-**PARTIAL · Lean UNVERIFIED for tranches 35–43.** The last kernel-checked unconditional range begins at n ≥ 65. The written proof in §§170–179 now covers all K₄-free hosts at H(n) = 13, without an order assumption. The source statement is [Erdos151.bound_h13](lean/MathProofs/Erdos151/RamseyAllH13.lean). Fresh bakkie builds, replay, axiom audit and both updated PDFs are pending. The general problem remains open.
+**PARTIAL · Lean UNVERIFIED for tranches 35–44.** The last kernel-checked unconditional range for K₄-free graphs at H(n) = 13 begins at n = 65. The written argument has no order restriction and now extends to the hosts of §184. The general problem remains open. Both PDFs cover tranche 43. The new Lean sources and both new PDF builds await the coordinator.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [PDF through tranche 34](preprints/erdos151-h13/paper.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 43](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 43](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md)
+
+## Tranche 44 (2026-12-26)
+
+**PARTIAL · Lean UNVERIFIED.** Started on xanthe at clean head `7d323eb7fca7` and fast-forwarded to `1eb35c0e7395` before changing source. The two intervening coordinator commits changed only the PDFs. No installation, Lean invocation, build or PDF rendering ran on xanthe. PR #179 remains a draft.
+
+### Predecessor failure and first repairs
+
+The coordinator reported `build_rc=1` on bakkie for `7d323eb7fca7` on 2026-12-26 around 03:57 PST. The command in `lean/` was `lake build MathProofs.Erdos151.Main MathProofs.Erdos151.RamseyActive64`, with log `~/projects/math/verify-20261226c/179.log` there. The first checkpoint `324602dd3` addressed both reported sites in [RamseyActiveThirtyFive](lean/MathProofs/Erdos151/RamseyActiveThirtyFive.lean) without changing either statement.
+
+| Predecessor location | Diagnostic | Source change |
+| --- | --- | --- |
+| 19:57, `addLink_free` | Application type mismatch | Supply functions on the two edge proofs in the disjunction. Apply `augment_le` to the first edge and project the host edge from the second. |
+| 52:4, `restore_center` | `omega` failed | Split the erased set by `card_sdiff_add_card_inter` with the intersection in the same order as the upper bound. Use its exact size 34 and a loss of at most four. |
+
+Source inspection also found a missing existential witness in [RamseyWingPair](lean/MathProofs/Erdos151/RamseyWingPair.lean). Checkpoint `1abeb0452` supplies the pair in the exclusive branch of `wing_pair`. Checkpoint `4bed957cc` moves the finite type instance in [RamseyLiveTriangle](lean/MathProofs/Erdos151/RamseyLiveTriangle.lean) to the counting specializations. All three checkpoints require retesting.
+
+### Scope of the new results
+
+The [proof map](lean/docs/erdos151-h13.md#tranche-44--partial--lean-unverified) lists the arguments and dependencies. Module counts here include each root and only local Erdős #151 imports.
+
+| Root | Local modules | Written result |
+| --- | ---: | --- |
+| [CliqueReduction](lean/MathProofs/Erdos151/CliqueReduction.lean) | 7 | A spanning K₄-free reduction and a transfer for any free-set size |
+| [RamseyAllH13](lean/MathProofs/Erdos151/RamseyAllH13.lean) | 204 | A free set of size at least thirteen for K₄-free graphs with H(n) ≥ 13 |
+| [RamseyFourCliques](lean/MathProofs/Erdos151/RamseyFourCliques.lean) | 206 | A transversal of size at most n − 13 for hosts satisfying §184 with H(n) ≥ 13 |
+| [RamseyFullLoad](lean/MathProofs/Erdos151/RamseyFullLoad.lean) | 1,729 | Bounds of five and four on the same weighted neighborhood in the equality case |
+| [RamseyFiveLoad](lean/MathProofs/Erdos151/RamseyFiveLoad.lean) | 1,820 | Exclusion of (5,23,39) at 131 edges and a conditional reduction from order 63 |
+
+Sections 184–187 require a pair in each four-clique such that all maximal cliques through the pair include the whole four-clique. A member incident to at most four live edges in each four-clique suffices. In the spanning reduction, maximality always refers to the original graph. The new argument uses only `Forces V 13`. It makes no claim of a saving larger than thirteen when H(n) is larger.
+
+The alternative `bound_from_load_tests` retains all four open tests. Two at 126–130 edges ask for `OrientedShortFrom 126` and `MarkSums.DeepSparse`. The other two ask for `MarkSums.EndpointTest 131 load131` and `MarkSums.EndpointTest 132 deep132`. The unverified lists have **32 and three** candidates. The last kernel-checked lists have 58 and eleven. The additional Python exclusions of (5,22,39) and (5,21,39) would leave **30 and three** and do not enter the Lean result. No surviving triple is claimed realizable. The alternative proof via R(3,10) ≤ 41 remains open in this formalization.
+
+### Finite checks and source inspection
+
+All 20 invocations below passed under Python 3.14.4 with assertions enabled. The digests are SHA-256 of stdout from `python3 -IB` in [the checks directory](preprints/erdos151-h13/checks/README.md#five-blanks-and-four-cliques). These calculations are separate from Lean verification.
+
+| Program or arguments | SHA-256 |
+| --- | --- |
+| `five_load.py` | `9e7fe67fa28250cfa46195ccc5594a40f78bf23a6c2283e1cbf5ec38310e7ed2` |
+| `clique_reduction.py` | `8d6a2bf0306b85f320018798777b4431c366ac7dd16ff419451fafc15ec6a6d0` |
+| `deep_tests.py` | `dcfea56d072f791a47649b5a6786c3febd1e94cbdb58c24c3c703706279556d2` |
+| `active63.py` | `8783ccb0409a6012792c70afd067f8ac3a92e20373f0bd2b0dbd521bd14a278a` |
+| `active61.py` | `80bd8d140bb3f79692a57ae2b5b41d4a4ade28ca13edb05ff0f07a7d6e7781d2` |
+| `witness60.py` | `da17607fe6cfc494b8a22db17eb520025e05a47877f952396387b341627e03b8` |
+| `replay60.py` | `907927b1bfb88df298d90e26c42274215908527635ffa55cfa64bd18acca08a5` |
+| `tight_chain.py` | `501b99699fee4f0a8727cbdbb2c969caf225c8b55f4bf8e2de5e278822416056` |
+| `cut_replay.py` | `e0b7d1e2f007e73a015b4da835f8b460e77613ebbf83d99ddd9dd30b3a0b356d` |
+| `spokes16.py` | `0c0bf8d01f97a0b39c886fc779dfe524d1128e693ff885e81bfd87f8018753fa` |
+| `packed_replay.py` | `8847b7063d2874d0312571091cabb40f573cf7796d93976421c2483bab643eb3` |
+| `budget_rows.py` | `1d3d0cd32b4803565e5c071b3d59b6bba1bce168d581c576f9733eb13925e3f9` |
+| `budget_rows.py --earlier` | `cb4eb907a354f209c6ef16466d4dcbb783cfa45ec0da32042cadf54e425c81e9` |
+| `row_masks.py` | `e285ff08fc572aa485fc00133c195d39a14d209c43a9661e7dcf70d81659c039` |
+| `floor_cascade.py` | `99c63602eb5b2e921b031be7477c29cc0ac3343273d76295331e40e855a619a6` |
+| `label_classes.py` | `dbd18f1e8c3632deb058a6cd7ebecbc4da7a3e115effe07631402e7431bc4de4` |
+| `hit_floor.py` | `704bdabe78e60db94d5199f92cfbb4abeeeea7a883428027a7d9fa16c7a0e3f9` |
+| `silent_classes.py` | `fc5299e7556d24343b1452b0a7ac5981536c03c899d84ec98fa6cfb8cdec4c0d` |
+| `base_refutations.py` | `10680f6e2e166d077673ccfacdf53893eb5b130d89435183c81b11921c8e5ec3` |
+| `check_seven.py` | `5f606feebc18898edf7d33c7a27cd2c2479ce38ed1479b606d2b4eb234ce46f2` |
+
+* Five blanks gave 61,086 profiles. At p = 22 none met the initial disjointness bound. At p = 21 all 45 that met it failed the triangle search. At p = 20 and 19 the respective survivor counts were 300 and 4,714.
+* Of 32,768 seven-vertex graphs with a fixed four-clique, 31,316 passed the pair condition, including 29,647 with a private edge in each four-clique. After each of 76,980 deletions the original cliques still contained the required triangle or lone edge. The program also checked the live-degree implication and its limit at five.
+* The independent 60-vertex search visited 1,190,131 nodes. Replay checked 6,350 splits and 6,351 covers. The two budget runs accounted for 1,921 and 30 decisions. The row check covered 89 graphs.
+* Checkpoint `40a1b3fba` corrected two failed historical replays that picked up later floors from an unrestricted search. The programs now take the original named source modules for `461aa3e3a` and `9d750b596` respectively for the label and cascade calculations. Witnesses, certificates and assertions are unchanged. The other replays include 352 silent configurations, 4,497 base representatives and 250,683 seven-blank profiles.
+
+At `3544d8093803` the ten Lean files changed since `1eb35c0e7395` reached 1,841 local modules. The 127 changed since `f35c48766613` reached 1,850. The full walk of 1,852 family modules found no missing local imports, import cycles or tokens `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by` or `extern`. Delimiters balanced in the ten changed Lean files. Changed Python sources parsed and `git diff --check` passed. These text checks cannot certify elaboration, resource limits or axioms.
+
+### Pending coordinator verification for tranche 44
+
+Use the pinned Lean 4.35.0 and Mathlib `56a00585` on bakkie. Retain the [tranche 43 queue](#pending-coordinator-verification-for-tranche-43) and the [independent layer queue](#pending-coordinator-verification-for-tranche-42).
+
+1. Repeat the failed build of `MathProofs.Erdos151.Main` and `MathProofs.Erdos151.RamseyActive64` from fresh sources. Check `RamseyActiveThirtyFive`, `RamseyWingPair` and `RamseyLiveTriangle` explicitly, including `addLink_free`, `restore_center` and `wing_pair`.
+2. Rebuild `Transfer`, `RamseyActive61`, `RamseyAllH13`, `CliqueReduction` and `RamseyFourCliques`. Audit `free_of_core_case`, `free_from_61`, `free_of_forces13`, the three previous wrappers, `KeepsCliques.erase`, `FourCliqueCondition.reduce`, `FourCliqueCondition.transfer`, `FourCliqueCondition.of_live` and `Erdos151.bound_of_four_cliques`.
+3. Build `RamseyFullLoad` and `RamseyFiveLoad` independently. Audit `MarkSums.Heavy.load_five`, `full_slots`, `small_load`, `blank_mass`, `large_label`, `no_five23`, `load_size`, `listed_load131`, `reduce_load131` and `Erdos151.bound_from_load_tests`.
+4. Record fresh logs, warning and placeholder scans, `leanchecker -v` replay, `Lean.collectAxioms` on all declarations and `#print axioms` for the key results. Only `propext`, `Classical.choice` and `Quot.sound` are acceptable.
+
+### Manuscript and coordinator PDFs
+
+The coordinator rebuilt the [supplement](preprints/erdos151-h13/active-transfers.pdf) from source at `76df6524dee2` with two successful TinyTeX pdflatex passes on the desk, committed in `37e2439ed633`. The [main PDF](preprints/erdos151-h13/paper.pdf) was rebuilt from `37e2439ed633` on bakkie with supplied DejaVu Serif, Sans and Mono fonts and a copy of the renderer adapted for fixed lines and cells. Commit `1eb35c0e7395` closed the earlier glyph issue. Both local file hashes match the coordinator record.
+
+| Tranche 43 PDF | Pages | SHA-256 |
+| --- | ---: | --- |
+| Main | 88 | `f527566668847b32295a26c055ef5757badc894d3d6822fb3f96c452cba406a6` |
+| Supplement | 27 | `aee96fcdd695259d2bf14762536382a232b5d6d92eca75b523a7ade1811f3164` |
+
+The new [manuscript](preprints/erdos151-h13/paper.md) has 92 page blocks, consecutive §§1–187, 30 tables with consistent widths by column count and seven references. The [supplement source](preprints/erdos151-h13/active-transfers.tex) has balanced groups, math delimiters and environments. All eleven cross-references resolve to source labels. Fresh renders, page fit and glyph checks for both updated sources are pending with the coordinator. Earlier entries below preserve the status at their respective checkpoints.
 
 ## Tranche 43 (2026-12-26)
 
