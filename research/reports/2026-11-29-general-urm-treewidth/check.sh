@@ -124,6 +124,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRoutingMux \
         URMRoutingPin \
         URMRoutingBlock \
+        URMRoutingLayout \
+        URMRoutingTape \
+        URMRoutingCost \
         URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
@@ -135,6 +138,6 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-nice-audit.py urm-transition-audit.py urm-slot-audit.py urm-fiber-audit.py urm-class-audit.py \
     urm-profile-audit.py urm-original-audit.py urm-cut-audit.py urm-level-audit.py urm-incidence-audit.py \
     urm-lineage-audit.py urm-radix-audit.py \
-    urm-gate-audit.py urm-score-audit.py urm-static-audit.py; do
+    urm-gate-audit.py urm-score-audit.py urm-static-audit.py urm-routing-audit.py; do
   python3 "$dir/$file"
 done
