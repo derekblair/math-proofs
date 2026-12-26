@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--169}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--179}
 \author{Math Proofs project}
 \date{26 December 2026}
 
@@ -14,8 +14,10 @@
 
 \noindent\textbf{Partial result. Lean UNVERIFIED.}
 The new Lean sources await verification. The kernel-checked unconditional
-range begins at $65$. The second proposition gives a written proof
-from $63$ that does not use the external finite check.
+range begins at $65$. Proposition 2 gives a written proof from $63$
+using the counting cutoffs. The last proposition removes the order
+restriction using the smaller cutoffs and a graph on $60$ vertices.
+The four layer tests are independent of this last argument.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -1125,4 +1127,200 @@ Proposition 2 is independent of them. Erd\H{o}s \#151 remains open.
 The new Lean sources are UNVERIFIED. The last kernel-checked
 unconditional range begins at $65$. Both updated PDFs await the
 coordinator.
+
+\section*{Lowering the two thresholds (Sections 170--171)}
+
+\begin{lemma}\label{lem:sharper}
+In the bounded uncolorable case, two nonadjacent active vertices
+in a residual suffice for a free nine-set from order $33$ and
+a free ten-set from order $40$. Three active vertices suffice
+for the latter conclusion even when they form a triangle.
+\end{lemma}
+
+\begin{proof}
+Use the bounds $23,29,36$ for $\R(3,j)$ at $j=7,8,9$ from
+Sections 147 and 149. In the proof of Proposition 2 replace the rows
+$(k,N_{\min},m,t)$ by
+\[
+ (8,33,29,23),\qquad (9,40,36,29).
+\]
+If a free $(k+1)$-set is absent, all residual degrees are at most $k$.
+If there is no good coloring, take a core edge with at least three
+common neighbors and retain two vertices at each end as in Sections
+5--6. At least $N+7-2k$ vertices remain, hence at least $24$ or
+$29$. A good coloring there yields $k-1$ free vertices by the
+corresponding cutoff. Without a good coloring a new core supplies
+a free neighborhood of size at least eight. The two anchors finish.
+
+Thus take a good coloring. The minimum augmented degrees are still
+at least four, and the minimum sums at a nonedge in
+\eqref{eq:double} are still $9+c$ and $10+c$. The switch and
+the prescription in Proposition 2 therefore still rule out eight
+live neighbors. Prescribing blue at two nonadjacent active vertices
+gives augmented red degrees at most four, violating \eqref{eq:double}.
+
+With three active vertices in a failure at order at least $40$,
+the entire active set is a clique of size three. At one of its
+vertices prescription forces at least four lone spokes. The triangle
+gives live spokes, and the residual degree is at most six since
+at most two neighbors are in the core link. Keep a core neighbor
+at this anchor. At least $34$ vertices remain including an active
+one. Lemma 2 at $r=41$ gives nine, and restoring the anchor gives ten.
+\end{proof}
+
+For $n\ge62$ the pair in Proposition 2 now leaves at least $47$.
+The low-degree choice leaves at least $41$ with one active vertex.
+Retaining an independent pair at degree eight or a triple at nine
+leaves at least $40$ with two nonadjacent active vertices. In the
+remaining case the choice in Section 123 leaves at least $39$,
+then at least $34$ with one active vertex or $33$ with two
+nonadjacent active vertices. Apply Lemma 2 at $r=41$ or
+Lemma~\ref{lem:sharper}, respectively. The star leaves at least
+$40$. With fewer than three active vertices, the exchange of
+Section 125 increases this to at least $41$. This settles order
+$62$ without the cutoff for ten.
+
+\section*{A distant triangle (Sections 172--175)}
+
+\begin{lemma}\label{lem:distant}
+In a residual $R$ without a free $h$-set, every vertex has at most
+seven live neighbors in $R$ whenever $(h,|R|)$ satisfies one of
+the three lower bounds below. The numbers $r,t$ are cutoffs for
+independent sets of sizes $h-1,h-3$ in triangle-free graphs.
+\[
+\begin{array}{c|c|rr|r}
+ h & |R| & r & t & m\\ \hline
+ 9 & \ge30 &29&18&24\\
+ 10& \ge38 &36&23&30\\
+ 11& \ge46 &43&29&38
+\end{array}
+\]
+\end{lemma}
+
+\begin{proof}
+Use Sections 22--24, 147, 149 and 155 for the cutoffs. Work down
+the table. A high vertex has at least eight live neighbors and
+hence at most $h-9$ lone neighbors by the degree bound $h-1$.
+Fix such a vertex $x$. Let $P$ consist of the high vertices
+outside $N_R[x]$. If $P$ is triangle-free, prescribe blue at $x$
+as in Section 120 with blocks $P$ and $N_R(x)$. This works because
+every high vertex is present initially. In augmented red the degree
+at $x$ is at most $h-9$, so one deletion gives
+$|R|\le r+h-9$, impossible in every row.
+
+Take a triangle $abc$ in $P$. In the set $L$ of live neighbors
+of $a$, both $b,c$ occur. Since $G[L]$ is triangle-free, their
+neighborhoods in $L$ are disjoint. One endpoint $y$ has at least
+$|L|-1-\lfloor |L|/2\rfloor\ge3$ nonneighbors other than itself
+there. Two of these are nonadjacent. Keep this pair and $y$ at
+$a$, together with $R\setminus N_R[a]$. All retained spokes are
+live and the retained neighbors independent. The resulting $S$
+satisfies
+\[
+ |S|=|R|-1-d_R(a)+3\ge |R|-h+3\ge m .
+\]
+There is no free $(h-1)$-set in $S$. Both $x,y$ survive and
+are nonadjacent. Each still has at most $h-9$ lone neighbors,
+since all lone edges are measured in the host.
+
+For the first row the degree bound in $S$ is seven. For either
+later row the previous row bounds every live degree in $S$ by seven.
+Prescribe blue at $x,y$ with their neighborhoods as the two blocks.
+The augmented red degrees give, by \eqref{eq:double},
+\[
+ m\le |S|\le t+1+2(h-9).
+\]
+The right sides are $19,26,34$, all below $m$.
+\end{proof}
+
+In particular two nonadjacent active vertices give ten free vertices
+at order at least $39$ and eleven at order at least $46$. In a failure
+Lemma~\ref{lem:distant} allows both blue stars. With at most four lone
+edges per center, \eqref{eq:double} gives $|R|\le29+1+8$ or
+$|R|\le36+1+8$, respectively. The pair cut at order $61$ therefore
+suffices.
+
+\section*{Rebuilding the star (Sections 176--178)}
+
+\begin{lemma}
+For $n\ge61$ the star alternative of Section 21 gives a free
+thirteen-set.
+\end{lemma}
+
+\begin{proof}
+Write $b$ for the center, $a,c$ for its leaves and $z$ for the
+retained core neighbor of $b$. Suppose no legal residual for these
+anchors contains a free ten-set. In every such residual of order
+at least $39$ the active vertices form a clique by the preceding
+transfer. In particular their number $d$ in the original residual
+is at most three.
+
+As in Section 124, the pool at each leaf consists of its core
+neighbors outside $N_G[b]$. Call a pair of active vertices outside
+$N_G[b]$ safe if at each leaf the contacts with the pair are
+live and the neighbors in the pair independent. Delete all the
+active vertices except $z$ and install any safe pair. Legality
+follows as in Section 125. The leaves have lost all contacts
+with the old residual, and neither new vertex sees $b$. The order
+changes by $3-d\ge0$. Thus every safe pair forms a triangle with $z$.
+
+Each pool has an exclusive vertex missing the opposite leaf,
+or Section 124 gives a safe nonadjacent pair. Take exclusive
+$x$ at $a$ and $y$ at $c$. They form a safe pair. Another
+exclusive $v$ at $a$ would give triangles $zxy,zvy$, forcing
+$xv$ absent by $K_4$-freeness. But then $x,v$ are a safe
+nonadjacent pair. This proves uniqueness on both sides.
+
+Any member $u$ of both pools must see $x$, since otherwise $x,u$
+are safe and nonadjacent. Two such members would be common
+neighbors of the adjacent vertices $a,x$, hence nonadjacent.
+Their spokes to both leaves are core edges, so they too would
+be a safe pair. Consequently the pool intersection has size at most one.
+
+Count $N_G[b]$ first, then the other ends of all noncore edges
+at either leaf. Every remaining neighbor of either leaf is $x$,
+$y$ or a common pool member. Thus
+\[
+ |N_G[b]\cup N_G[a]\cup N_G[c]|\le13+4+4+2+1=24.
+\]
+Keep $z,x,y$ from their exchange and add every vertex outside
+this union. No new vertex sees an anchor. The residual has at
+least $61-24+3=40$ vertices including three active ones.
+Lemma~\ref{lem:sharper} contradicts the assumed failure.
+\end{proof}
+
+\section*{Small orders (Section 179)}
+
+\begin{proposition}
+For every finite $K_4$-free graph $G$ of order $n$ with $H(n)=13$,
+a set of at most $n-13$ vertices meets every inclusion-maximal
+clique of size at least two.
+\end{proposition}
+
+\begin{proof}
+Use the graph of Nagda, Raghavan and Thakurta (arXiv:2603.09172,
+Section 1.1). The matrix in \texttt{RamseyWitness60} uses bit
+$60i+j$ for entry $(i,j)$ in the authors' numbering from zero.
+It is symmetric with zero diagonal. Adjacent vertices have disjoint
+neighborhoods, so the graph is triangle-free.
+
+For completeness, \texttt{RamseyWitness60Tree} records a certificate
+for independence number at most twelve. At a split on $v$, either
+remove $v$ or count it and remove $N[v]$. Each leaf covers all
+remaining vertices by at most the remaining budget of singletons
+or edges, each meeting an independent set at most once. Two successive
+base-$60$ digits specify the ends of each such pair, repeated for
+a singleton. Starting at twelve there are $6{,}350$ splits and
+$6{,}351$ covers. A separate largest-vertex search in
+\texttt{witness60.py} finds no independent thirteen.
+
+If $n\le60$, an injection into this graph induces a triangle-free
+graph on the given vertex set with independence number at most
+twelve. Hence $n\ge61$. Apply the initial degree and coloring
+reductions, then the pair or star alternative just proved.
+\end{proof}
+
+\noindent The written claim concerns $K_4$-free hosts at $H=13$.
+The general problem and the four separate layer tests remain open.
+Lean verification and both PDF builds are pending.
 \end{document}
