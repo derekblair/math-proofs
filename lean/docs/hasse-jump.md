@@ -2,7 +2,7 @@
 
 [Tranche 22 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 26.** The drafts in [tranche 23](#tranche-23-drafts), [tranche 24](#tranche-24-drafts), [tranche 25](#tranche-25-drafts) and [tranche 26](#tranche-26-drafts) await a fresh Lean build, axiom audit and kernel replay on bakkie. The latest completed library audit covers tranche 21.
+**PARTIAL and UNVERIFIED, tranche 27.** The bakkie check at the tranche 25 head failed in [SixCycle](../MathProofs/HasseJump/SixCycle.lean). [Tranche 27](#tranche-27-drafts) addresses the reported sites and extends the reduction. Tranches 23 through 27 await a fresh build, axiom queries and kernel replay. The last completed library audit covers tranche 21.
 
 ```lean
 import MathProofs.HasseJump
@@ -233,7 +233,7 @@ For `b = 5(t+1)+1`, a single `u = Q(b+1)` covers both the guarded ternary search
 
 [SignedBags](../MathProofs/HasseJump/SignedBags.lean) links the distinct entries of `codeL` to shared classes of weak orders. `glue` applies `URMTreewidth.signedGlue_weakOrder` to two orders with matching bag codes. `insert_pins` keeps all levels of the second order visible. `forget_sign` detects loss of the last representative of a class using the actual projected state. A signed table invariant, implicit conditioned counts, ranking costs and clique-width extensions remain open.
 
-[SixCycle](../MathProofs/HasseJump/SixCycle.lean) uses the loopless digraph and induced-DAG definitions from `URMTreewidth.Reduction`. The new lift has two private indices per arc. `chosen_dag` and `cycle_bound` give the upper estimate. `lower` assigns two private levels between endpoint ranks. `jumps_optimal` uses truncated subtraction at the empty graph. [SixCycleWidth](../MathProofs/HasseJump/SixCycleWidth.lean) attaches one leaf per arc before doubling, targeting `max(2t+1,7)`. The note obtains `max(2t+1,2)` with four smaller bags per arc. At tranche 23 the coded construction, its cost and the ETH implications remained open. [Tranche 25](#tranche-25-drafts) drafts the coded reduction and the conditional time transfer.
+[SixCycle](../MathProofs/HasseJump/SixCycle.lean) uses the loopless digraph and induced-DAG definitions from `URMTreewidth.Reduction`. The new lift has two private indices per arc. `chosen_dag` and `cycle_bound` give the upper estimate. `lower` assigns two private levels between endpoint ranks. `jumps_optimal` uses truncated subtraction at the empty graph. [SixCycleWidth](../MathProofs/HasseJump/SixCycleWidth.lean) originally attached one leaf per arc before doubling, targeting `max(2t+1,7)`. [Tranche 27](#tranche-27-drafts) uses the four smaller bags from the note. At tranche 23 the coded construction, its cost and the ETH implications remained open. [Tranche 25](#tranche-25-drafts) drafts the coded reduction and the conditional time transfer.
 
 ## Tranche 24 drafts
 
@@ -285,7 +285,7 @@ The source contains an order matrix and a list of K distinct indices leaving sta
 | [SixCycleCost](../MathProofs/HasseJump/SixCycleCost.lean) | `pts_matrix`, `pts_reduce` and `pts_decode` charge both sides of one call. `input_size`, `output_size` and `answer_size` yield the overhead in `runs_feedback`, polynomial in the source vertex count. |
 | [SixCycleTime](../MathProofs/HasseJump/SixCycleTime.lean) | `SmallFactor.peak` and `SmallFactor.affine` give the closure properties for `feedback_of_jump`. Its contrapositive `jump_lower` assumes the DFVS lower bound in the same model. |
 
-For source width w the target width is at most max(2w+1,7). The proof takes a maximum over the entire allowed range, so no monotonicity of the time factor is required. `SmallFactor f` asks that every fixed power of f(w)+1 be bounded by a constant times (w+2)^(w+1). The [paper](../../preprints/hasse-jump-treewidth/paper.tex) gives the logarithmic interpretation and the application of the published ETH lower bound. The Lean implication starts with a bound on loopless digraphs measured by underlying treewidth. The formal derivation from ETH and the separate thin Hitting Set reduction remain open.
+The tranche 25 width bound was max(2w+1,7) for source width w. The current draft uses 2w+1. The proof takes a maximum over the entire allowed range, so no monotonicity of the time factor is required. `SmallFactor f` asks that every fixed power of f(w)+1 be bounded by a constant times (w+2)^(w+1). The [paper](../../preprints/hasse-jump-treewidth/paper.tex) gives the logarithmic interpretation and the application of the published ETH lower bound. The Lean implication starts with a bound on loopless digraphs measured by underlying treewidth. The formal derivation from ETH and the separate thin Hitting Set reduction remain open.
 
 ## Tranche 26 drafts
 
@@ -314,3 +314,28 @@ The input supplies the order as well as an undirected expression for its Hasse g
 | [CliqueIndex](../MathProofs/HasseJump/CliqueIndex.lean) | `annotationCount_eq` identifies the signed sum at the original optimum with the size of the conditioned family. `annotation_inverse` applies `PrefixRank.inverse` to the expression questions. |
 
 The directed relation may contain extra comparisons provided it contains the covers and lies in the order. Keys are read in postorder with the incoming bit before the outgoing bit, then the left-to-right matrix before the reverse matrix at each union. Within a matrix the source label is the outer loop. The counter still sums over Boolean matrices. The conversion has no formal cost proof. The expression finder, MSO automaton, extrema algorithm, efficient signed evaluation and the running times of the indexing algorithms remain open.
+
+## Tranche 27 drafts
+
+**PARTIAL and UNVERIFIED.** The [verification record](../../VERIFY-196.md#tranche-27) distinguishes the failed bakkie build of tranche 25 from the pending check of the current head. All statements below describe the intended proofs.
+
+### The six-cycle objective and witnesses
+
+| Module | Role |
+|---|---|
+| [SixCycle](../MathProofs/HasseJump/SixCycle.lean) | `viaArc` decides one arc's comparisons before `cross` searches the arc subtype. `cycle_bound` counts positions of the filtered six-edge list. `upper_chosen` retains the actual number of selected original diagonals. `lift_induced` keeps the extension and all required diagonals from the rank construction. |
+| [SixCycleWitness](../MathProofs/HasseJump/SixCycleWitness.lean) | `kept` reads consecutive original pairs. `project_extension` proves acyclicity and bounds the bumps. `deletion_error` bounds the additive error in the complement. `optimal_image` identifies the image of all optimal extensions with all maximum induced DAGs. |
+| [SixCycleDecode](../MathProofs/HasseJump/SixCycleDecode.lean) | `deletions` filters the first n indices by the two positions in a numerical list. `valid_deletions` gives valid indices with no repetitions. `Instance.read_kept` transports the projection through the numbering. `Instance.recover` gives the residual DAG and exact deletion count. |
+
+### Width and running time
+
+| Module | Role |
+|---|---|
+| [TriangleBags](../MathProofs/HasseJump/TriangleBags.lean) | `extend_width` adds a finite family of fresh vertices along old edges. Each receives a leaf bag with its two endpoints. The width hypothesis is per new vertex, allowing the empty family at any width. |
+| [SixCycleWidth](../MathProofs/HasseJump/SixCycleWidth.lean) | `width` applies this step four times after doubling the original bags. A source arc forces t ≥ 1. The bound 2t+1 holds also at t = 0 and transfers to the coded order by [Instance.target_width](../MathProofs/HasseJump/SixCycleReduction.lean). |
+| [SixCycleCost](../MathProofs/HasseJump/SixCycleCost.lean) | `runs_decoded` combines input preparation, one call and a polynomial decoder for results of bounded code size. `runs_feedback` specializes this to the jump number. |
+| [SixCycleOrder](../MathProofs/HasseJump/SixCycleOrder.lean) | `ReturnsOptimal` allows any choice among optimal lists. `extract_correct` proves the output specification. `pts_deletions` charges two searches per vertex using `Certificate.pts_idx`. `runs_extract` returns the set as a list and `runs_feedback_of_order` returns its size. |
+| [SixCycleTime](../MathProofs/HasseJump/SixCycleTime.lean) | `peak` maximizes over widths through 2t+1. The power test uses the fourth power at the source width. `jump_lower` and `order_lower` share the same overhead and parameter proof. |
+| [SixCycleExponent](../MathProofs/HasseJump/SixCycleExponent.lean) | `SmallExponent e` requires every fixed multiple of e(w) to be eventually bounded by (w+1) floor(log₂(w+2)). `fast_iff_binary` proves the equivalence of the two time classes. `binary_lower` states the two conclusions under the same source assumption. |
+
+The identification with real little-o notation and the implication from ETH to the source lower bound remain written arguments. The projection is onto and can have several extensions over one deletion set. It supplies no counting identity.
