@@ -25,9 +25,9 @@ def vertexCode (V : Type) [LinearOrder V] [Fintype V] : BitField V (vertexLog V 
 theorem vertexCode_value (v : V) :
     number (vertexLog V+1) ((vertexCode V).bits v) = (vertexIndex v).val := by
   have h := (vertexIndex v).isLt
-  rw [card_univ] at h
-  have cap : Fintype.card V ≤ 2^(vertexLog V+1) :=
-    (Nat.lt_pow_succ_log_self (by decide : 1 < 2) (Fintype.card V)).le
+  have cap : (univ : Finset V).card ≤ 2^(vertexLog V+1) := by
+    rw [card_univ]
+    exact (Nat.lt_pow_succ_log_self (by decide : 1 < 2) (Fintype.card V)).le
   exact number_digits (vertexLog V+1) (vertexIndex v).val (h.trans_le cap)
 
 /-- Put the smaller endpoint first. The carry test and one switch
@@ -47,7 +47,7 @@ theorem wins_vertex (x y : V) :
       x ≤ y := by
   have top (a b : ℤ) : a = max a b ↔ b ≤ a :=
     ⟨fun h => (le_max_right a b).trans h.ge,fun h => (max_eq_left h).symm⟩
-  rw [wins_spec,decide_eq_true_eq,top,← vertexIndex_le]
+  rw [wins_spec,decide_eq_true_eq,top,← vertexIndex_le x y]
   unfold score
   rw [vertexCode_value,vertexCode_value]
   omega
