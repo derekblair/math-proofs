@@ -114,7 +114,8 @@ theorem vacant_iff (p : Request V) (S : SignedDecisions.Selection V) :
     constructor
     · have eq : (marks p false).filter free = marks p false := by
         ext q
-        exact mem_filter.trans (and_iff_left_of_imp (fun m => h _ (mem_marks.mp m)))
+        exact ⟨fun m => (mem_filter.mp m).1,
+          fun m => mem_filter.mpr ⟨m,h _ (mem_marks.mp m)⟩⟩
       exact congrArg Finset.card eq
     · unfold vacant
       apply card_eq_zero.mpr

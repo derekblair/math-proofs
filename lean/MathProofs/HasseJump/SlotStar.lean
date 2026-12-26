@@ -37,8 +37,10 @@ theorem star_nodes (owner : W → V × Bool) (x : V) (i : K) (ws : List W) :
   induction ws with
   | nil => rfl
   | cons w ws ih =>
-    cases e : (owner w).2 <;> simp only [star,addLeaf,e,Bool.false_eq_true,ite_false,
-      ite_true,nodes,ih,List.length_cons] <;> omega
+    have step (d : Bool) (t : Tree V W K) : (addLeaf i w d t).nodes = t.nodes + 4 := by
+      cases d <;> rfl
+    rw [star,step,ih,List.length_cons]
+    omega
 
 variable [DecidableEq V] [DecidableEq W] {owner : W → V × Bool} {x : V}
   {ws : List W}
@@ -71,8 +73,9 @@ theorem star_valid (owner : W → V × Bool) (x : V) (i : K) (nd : ws.Nodup) :
       rw [verts,mem_singleton] at e
       subst z
       exact fresh ((star_leaf _ _ _ _ _).mp hz)
-    cases d : (owner w).2 <;> simp only [star,addLeaf,d,Bool.false_eq_true,ite_false,ite_true] <;>
-      exact ⟨sep,by simp⟩
+    have step (d : Bool) : (addLeaf i w d (star owner x i ws)).Valid := by
+      cases d <;> exact ⟨sep,by simp⟩
+    exact step (owner w).2
 
 variable [DecidableEq K]
 
