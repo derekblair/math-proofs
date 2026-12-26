@@ -43,12 +43,21 @@ def statistic (T : Arcs V) : ℤ := if score w T = z ∧ accepts bit p T then 1 
 theorem output_cell (b : List V) (f : V → ℕ) :
     cell (fixes p) w E b f (atLevel E p z) = observe E (statistic p w z) f := by
   by_cases h : Real E (tied E f) f
-  · simp only [cell,legal_iff,h,true_and,observe,ite_true,statistic,split_prefix E p h.1,
-      atLevel]
-    by_cases u : ∀ x y, E x y → fixes p (x,y) (tied E f x y)
-    · simp [u]
-    · simp [u]
-  · simp [cell,legal_iff,h,observe]
+  · have spec := split_prefix E p h.1
+    simp only [cell,observe,if_pos h,statistic,atLevel]
+    by_cases u : Legal (fixes p) E f
+    · have on := ((legal_iff _).mp u).2
+      rw [if_pos u]
+      by_cases t : score w (tied E f) = z ∧ outside E p
+      · rw [if_pos t,if_pos (And.intro t.1 (spec.mpr ⟨t.2,on⟩))]
+      · have no : ¬ (score w (tied E f) = z ∧ accepts bit p (tied E f)) :=
+          fun a => t ⟨a.1,(spec.mp a.2).1⟩
+        rw [if_neg t,if_neg no]
+    · have no : ¬ (score w (tied E f) = z ∧ accepts bit p (tied E f)) :=
+        fun a => u ((legal_iff _).mpr ⟨h,(spec.mp a.2).2⟩)
+      rw [if_neg u,if_neg no,mul_zero]
+  · have no : ¬ Legal (fixes p) E f := fun u => h ((legal_iff _).mp u).1
+    simp only [cell,observe,if_neg no,if_neg h]
 
 variable [DecidableEq V] (lt : V → V → Prop) [DecidableRel lt] [IsStrictOrder V lt]
 
@@ -78,8 +87,9 @@ theorem query_eq (H : Finset ℤ) (span : Spans v H) (target : ℤ) :
   have h := selected_sound P (fixes a) v H span
   have ok : Frontier.Supported (Covers P.code.rel) univ (coversB P.code.rel) :=
     fun _ _ e => ⟨mem_univ _,mem_univ _,of_decide_eq_true e⟩
-  unfold query
-  rw [h.correct _ ok]
+  let C := coversB P.code.rel
+  have eq := congrFun (h.correct C ok) (atLevel C a target)
+  refine (congrArg (fun x : ℤ => polarity P.code.N * x) eq).trans ?_
   simpa only [Fintype.card_fin] using root_count a v target P.code.rel (selected P).root
 
 theorem histogram (j : ℕ) :
