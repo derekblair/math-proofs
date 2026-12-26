@@ -10,6 +10,107 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from ef0e1db2d4c5 (math-formalize22-197)
+
+**PARTIAL. Lean UNVERIFIED, including the two repairs below and all
+pending predecessor proofs. TeX updated, PDF pending coordinator build.**
+The clean xanthe worktree started at `e2383db91aed4d4dafca18d292a8a8c9cd2f75fe`.
+After fetching the PR branch it fast-forwarded to the PDF-only commit
+`ef0e1db2d4c5cc9e077465768ee62319fe4d5bf2` before edits. Checkpoints
+went to `research/general-urm-treewidth-ethtight` on
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+No installation, Lean command, build or PDF render ran on xanthe.
+
+### First push and the failed predecessor check
+
+The coordinator reported `check_rc=1` for `e2383db91aed`. The existing
+`bakkie:~/projects/math/verify-20261226e/197.log` has 233 axiom
+dependency headings. Both `Output.row_read` and `Output.emit_iff`
+report only standard dependencies. The two errors and two occurrences
+of `sorryAx` are in [URMSlots](research/reports/2026-11-29-general-urm-treewidth/URMSlots.lean).
+
+* At 57:8, `scanSlots_proper` tried to rewrite a nonmembership
+  hypothesis with `terminals_mem`. The log shows the underlying
+  bag filter in the hypothesis. The repair supplies the actual
+  terminals to `runAll_proper` and splits on the activity bit.
+  Coverage proves the false case. In the true case a direct
+  application of `terminals_mem` contradicts nonmembership.
+* At 79:42, `combine_proper` synthesized `Nat.decidableForallFin`
+  for compatibility where the filter used
+  `Fintype.decidableForallFintype`. The new
+  [joinCells_spec](research/reports/2026-11-29-general-urm-treewidth/URMJoinCells.lean)
+  extracts the conjunction with the original abstract instances.
+  [RowJoin.order_spec](research/reports/2026-11-29-general-urm-treewidth/URMRowJoin.lean)
+  specializes it to numbered rows. The slot proof and downstream
+  join proofs use that interface. No changes to `URMOutput` or
+  additional hypotheses on the two failing results were needed.
+
+### Direct assembly in the draft source
+
+The earlier program witness came from an existential construction.
+[Assembly.build_spec](research/reports/2026-11-29-general-urm-treewidth/URMAssemblyTree.lean)
+compares each actual table of references with the ordered expression
+network for all input ports. It also identifies the compiler's own
+key comparison count with that of the unrestricted schedule.
+[Assembly.generate_spec](research/reports/2026-11-29-general-urm-treewidth/URMAssemblyTape.lean)
+uses the returned program bits for the optimum, size counts and
+both index maps under the earlier hypotheses.
+[Assembly.checked_spec](research/reports/2026-11-29-general-urm-treewidth/URMAssemblyOrder.lean)
+supplies the edge order, rejects required nonedges and visits every
+position once for indexing. It assumes a valid nice tree, the weight
+bound and additional masks contained in the introduced edges.
+
+[Assembly.stream_eq](research/reports/2026-11-29-general-urm-treewidth/URMAssemblyStream.lean)
+compares a list writer using forward edge comparisons with the
+binary tape. With $W=S^2C$ from the paper and $D$ nodes, the
+[cost draft](research/reports/2026-11-29-general-urm-treewidth/URMAssemblyCost.lean)
+bounds instructions by $3DW$ and collection tests by $DWS$.
+The sum of those tests, program bits and gates for either index map
+is bounded by $2^{2(2J+H)}$ times the explicit polynomial in the
+[signed report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md).
+These are separate units. The full bit-time implementation remains
+written only.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `e492c1927`, `f17ec1ae6` | Both reported slot diagnostics first, then remaining join projections |
+| `a3ebf815c`, `d5100f52b`, `e604cec13` | Register references, postorder assembly, collection and concrete tape |
+| `f555f056f`, `3106e89f5`, `ddc04117c`, `7050413de` | First replay, default order, requirement test, serialization and cost bound |
+| `bd718f807`, `6c64c26c0`, `d789f8618` | Source review, sorted replay, paper and both reports |
+
+### Xanthe checks and handoff
+
+* All 24 Python checks listed in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+  passed individually under Python 3.14.4 with `-B`. The original
+  index replay again passed 267,020 probes and 6,532 round trips.
+  The [new audit](research/reports/2026-11-29-general-urm-treewidth/urm-assembly-audit.py)
+  also passed after adding forward selector comparisons, sorted
+  inputs and required nonedges. Its 13 trees included 129 nodes,
+  2,042 jobs, 81,990 key comparisons and 3,099 instructions.
+  The tapes contained 2,535,957 bits including 2,372,067 selector
+  positions, summed once per tree. The rescheduled programs agreed
+  with the Boolean DAG on 450,582 intermediate cells and 1,052
+  outputs. Literal enumeration agreed on all 1,052 sorted queries,
+  including 304 feasible results. The guard rejected 2,070 nonedge
+  requirements, 594 on otherwise feasible inputs. These comparisons
+  share the Python transitions. They supply no Lean build evidence.
+* Shell syntax, whitespace, local links and TeX delimiter and
+  environment checks passed. All 248 local Lean modules occur once
+  after their local imports. The 12 new modules have 49 theorem
+  declarations with matching axiom queries. The dossier has 1,252
+  queries and no whole-word `sorry`, `sorryAx`, `admit`,
+  `native_decide` or `axiom` in the Lean source.
+* On bakkie, record the exact new head and full log of a fresh
+  `bash check.sh /path/to/math-proofs/lean` from the dossier.
+  Check `scanSlots_proper` and `combine_proper` first, then the
+  remaining imports through `URMAssemblyCost` and `URMBestOracle`.
+  Require exit zero, trust zero, kernel replay, zero placeholders
+  or `sorryAx`, and only `propext`, `Classical.choice` and
+  `Quot.sound` in axiom dependencies.
+* Rebuild and inspect the [paper](preprints/general-urm-treewidth/paper.tex)
+  on the coordinator side. The inherited PDF remains at SHA-256
+  `06e4507e5f1bacad654526beb0492bcc31a57b7350128e9f06f941ad22929c5b`.
+
 ## Successor from 50c2f988a740 (math-formalize21-197)
 
 **PARTIAL. Lean UNVERIFIED, including the repair and pending tranches
@@ -1517,9 +1618,12 @@ in the pending tranche 19 source. Independent greedy choices can
 change even the terminal incidences. The numbered solver argument
 uses terminal tests and the live set from the actual scan.
 
-The modular evaluator, fixed circuits, register interpreter, binary
-program and index maps need the same checks. Uniform assembly and
-end-to-end bit time remain open in Lean. Generating uniform random
+The modular evaluator, fixed circuits, register interpreter, direct
+assembler, bit serializer and index maps need the same checks.
+The source now constructs a program from a supplied nice tree.
+Parsing, generating and testing candidate rows and keys, sorting
+and checking inputs, and implementing the wiring and memory accesses
+still need end-to-end bit costs in Lean. Generating uniform random
 bits, finding and normalizing a decomposition, linear witness recovery
 and ETH transfer also remain outside this proof. The external lower bound
 and general-graph question are in [Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).
