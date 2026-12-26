@@ -1,8 +1,65 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 45 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional range for K₄-free graphs at H(n) = 13 begins at n = 65. The written argument has no order restriction and extends to the hosts of §§196–203. The general problem remains open. Both PDFs cover tranche 43. Fresh Lean verification and both renders await the coordinator.
+**Tranche 46 · PARTIAL · Lean UNVERIFIED.** At H(n) = 13 the last kernel-checked unconditional range for K₄-free graphs begins at n = 65. The written argument has no order restriction. Sections 204–213 extend the saving of thirteen to hosts with two vertices of live degree at most six in each undetermined four-clique. General Erdős #151 and the four layer tests remain open. Both PDFs cover tranche 43. A fresh build, axiom checks and both updated renders await the coordinator.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 43](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 43](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md)
+
+## Tranche 46 (2026-12-26)
+
+Started on xanthe at clean draft head `5308a14624b66a99e41b3f37fd18f95a87ea7e6f`. No installation, Lean invocation, build or PDF render ran on xanthe. PR #179 remains a draft.
+
+### Predecessor build failure and repairs
+
+The coordinator's bakkie build of `MathProofs.Erdos151.Main` and `MathProofs.Erdos151.RamseyActive64` at that head **failed**. The completed log at `~/projects/math/verify-20261226e/179.log` on bakkie contains 16 source diagnostics in five modules, including a catalogue error after the first 15. The earlier successful run at `41dd5b048187` covered the two targets as they stood in tranche 44. The import graph subsequently grew.
+
+The first two checkpoints addressed all reported sites before the new proof modules were added. **All 16 repairs are UNVERIFIED.** The failed build stopped short of downstream targets. Further errors may emerge on a fresh build.
+
+| Predecessor location | Errors | Source repair |
+| --- | ---: | --- |
+| [RamseyStarExchange](lean/MathProofs/Erdos151/RamseyStarExchange.lean) 140:44, 140:70, 146:29, 147:69 | 4 | In `install_wings` name the center equality and substitute v to preserve b. |
+| [RamseyRetainedPair](lean/MathProofs/Erdos151/RamseyRetainedPair.lean) 151:21, 151:32 | 2 | Use S explicitly in `free_anchor` and `descend_pair`. Prove the stronger capacity bound once and reuse it for both inequalities. |
+| [RamseyBudgetRows](lean/MathProofs/Erdos151/RamseyBudgetRows.lean) 75:4 | 1 | In `row_choice` specify the row J. Transport its size equality through addition of one and compose with `Thin.row_size`. |
+| [RamseyCutSmall](lean/MathProofs/Erdos151/RamseyCutSmall.lean) 30, 56, 82, 131, 160, 185, 336, 404 | 8 | All eight generated calls failed to synthesize a bounded decision. [RamseyCutFamily](lean/MathProofs/Erdos151/RamseyCutFamily.lean) now checks two inclusive ranges with `checkCuts`. The theorem `checkCuts_mem` supplies membership below the line. [RamseyBudgetFloor](lean/MathProofs/Erdos151/RamseyBudgetFloor.lean) uses the same check with the improved floor. The generated calls and lists are unchanged. |
+| [RamseyRowCatalogue](lean/MathProofs/Erdos151/RamseyRowCatalogue.lean) 25:28 | 1 | Apply `WindowTests.noSix` explicitly to `catalogue_windows cover`. Update [the generator](preprints/erdos151-h13/checks/row_masks.py) and use explicit applications along the coverage chain. |
+
+`eec83831b` covers the first four rows and `dbd43b4c2` the last. The follow-up `468b483ea` keeps the finite decision outside the classical scope and names the remaining rooted and focused coverage applications.
+
+### New results in the written proof and Lean source
+
+* `48bd20fee` and `17b08a4e1` give [block restoration](lean/MathProofs/Erdos151/CliqueBlocks.lean) and the [unique outside neighbor](lean/MathProofs/Erdos151/RamseyCliqueLinks.lean). Restore a nonempty set of vertices by selected edges that stay lone and meet every relevant maximal clique. Singleton restoration now uses the same lemma.
+* `1c221215e` adds [RamseyLiveSix](lean/MathProofs/Erdos151/RamseyLiveSix.lean) to Main. A balanced split of one four-clique gives the live-degree-six conclusion of §§200–203 without classifying all exceptional links. That earlier classification remains written only.
+* `6f21d4f17` and `14b30521c` give the stronger [RamseyTwoCenters](lean/MathProofs/Erdos151/RamseyTwoCenters.lean) separately. Each four-clique may have a determining pair, an ordered pair passing §197, or two vertices of live degree at most six. For H(n) ≥ 13 the resulting bound is τ(G) ≤ n − 13. The example in §212 has live degrees 6, 6, 7, 7 on a four-clique failing both pair tests.
+
+The [four alternative tests](lean/docs/erdos151-h13.md#ramseypairload-and-the-four-open-tests) remain open. At 126–130 edges these are `OrientedShortFrom 126` and `MarkSums.DeepSparse`. At the endpoints they are `MarkSums.EndpointTest 131 MarkSums.pairLoad131` and `MarkSums.EndpointTest 132 MarkSums.deep132`. Counts remain **31 and three** in unverified Lean source, **28 and three** after the extra external exclusions. The separate formalization via R(3,10) ≤ 41 remains open.
+
+### Python runs and source inspection
+
+All **28** checks passed on xanthe under Python 3.14.4 with assertions enabled. The first 24 stdout digests matched the [20 earlier entries](#finite-checks-and-source-inspection) and [four tranche 45 entries](#independent-checks). The table records SHA-256 of stdout from `python3 -IB` for the three [new programs](preprints/erdos151-h13/checks/README.md#cut-tables-and-block-restoration) and a repeat of [focused_rows.py](preprints/erdos151-h13/checks/focused_rows.py) after the coverage changes. The latter reproduced its earlier digest and all 89 catalogue images from thirteen ordinary cuts.
+
+| Program | SHA-256 |
+| --- | --- |
+| `cut_tables.py` | `c11b4004dcc91237b73aae6b85461a853b794de8ccbe45c0b00c5e587cbc9138` |
+| `four_split.py` | `b2fd1225672a17680111c854610cdfd8c3d0ad1305eb31aa1760cb2220eabe84` |
+| `two_centers.py` | `4df1849db873837a66a2487e1e25cbcef58110d32123524ee1884c2309ccf140` |
+| `focused_rows.py` | `1605817b3c8435a4bb9cb38f5a3c219e71563a86a61ac6172164dfd33f79bd89` |
+
+The table replay covered 7,804 cells in 36 tables, including 379 cells in the eight failing calls. All 94 required pairs occurred in the corresponding lists. The balanced split passed all 73,752 choices on 16,392 graphs. Both orientations of the two-center construction passed on 1,088 graphs. The 512 choices allowing the extra center edge in §211 passed with it as well.
+
+At `5ef8d84d4` the 23 changed Lean files reached 329 family modules. A walk of all 1,867 modules found no missing local imports, cycles or tokens `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by` or `extern`. Delimiters balanced in the changed Lean files, the four changed Python files parsed and `git diff --check` passed. These checks cannot establish elaboration, kernel acceptance or axiom dependencies.
+
+### Pending coordinator verification for tranche 46
+
+On bakkie, use a fresh build in `lean/` with the pinned Lean 4.35.0 and Mathlib `56a00585`. The first two targets together reach 330 local modules. The third adds the layer argument, bringing the count to 1,856. The fourth brings it to 1,859, covering all 23 changed Lean files.
+
+```sh
+lake build MathProofs.Erdos151.Main MathProofs.Erdos151.RamseyActive64 MathProofs.Erdos151.RamseyPairLoad MathProofs.Erdos151.RamseyTwoCenters
+```
+
+1. Check every predecessor diagnostic above, including the eight generated proofs, and inspect newly reached modules. Include `checkCuts_mem`, `assemble`, `from_cuts`, `catalogue_noSix`, `install_wings`, `StarCutoffs.second_anchor` and `row_choice` in the audit.
+2. Include `HasReduction.restore_block`, `HasReduction.of_blocks`, `outside_pair`, `FourSplit.Closed.block`, `bound_of_live_six`, `SideChoice.block`, `SmallCenter.separate`, `SmallCenter.shared`, `TwoCenters.block`, `TwoCenterCondition.reduce`, `bound_of_two_centers` and `bound_of_two_live_six`. Retain the [tranche 45 queue](#pending-coordinator-verification-for-tranche-45).
+3. Save fresh logs, review warnings and repeat the proof-token scan. Replay with `leanchecker -v`, run `Lean.collectAxioms` on all declarations and record `#print axioms` for key results. Only `propext`, `Classical.choice` and `Quot.sound` are acceptable.
+
+The manuscript has 105 page blocks, consecutive §§1–213, 30 tables with consistent column counts and seven references. The TeX supplement has balanced delimiters and environments, with 25 references resolving among eleven labels. Both PDFs still match the [tranche 43 hashes](#manuscript-and-coordinator-pdfs). Rendering, page fit and glyph inspection are pending with the coordinator. Earlier entries below describe their original checkpoints.
 
 ## Tranche 45 (2026-12-26)
 

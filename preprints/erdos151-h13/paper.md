@@ -2008,7 +2008,7 @@ Use the triangle-free graph of Nagda, Raghavan and Thakurta [7]. RamseyWitness60
 
 To bound independent sets, split on a vertex. Exclude it, or count it and exclude its closed neighborhood. At each leaf cover the remaining vertices with edges and singletons. Each covers at most one member. Starting with budget twelve, decrease by one on inclusion. The tree in RamseyWitness60Tree has 6,350 splits and 6,351 covers within budget. An independent search also found no independent thirteen.
 
-For n ≤ 60 pull this graph back by any injection. It remains triangle-free with independence number at most twelve. Thus H(n) = 13 implies n ≥ 61. This proves the stated K₄-free case in writing. Lean verification remains pending.
+For n ≤ 60 pull this graph back by any injection. It remains triangle-free with independence number at most twelve. Thus H(n) ≥ 13 implies n ≥ 61. The preceding proof from 61 uses only this lower bound on H(n), so it gives the saving of thirteen in the stated K₄-free case as well. Lean verification remains pending.
 
 ---
 
@@ -2242,7 +2242,7 @@ On the 32,768 hosts of §187, clique_links.py uses the old deletion method if po
 
 ### 200   When every member has small live degree
 
-Assume every vertex on any four-clique has live degree at most six. This condition is hereditary. Repeatedly apply §196 at any vertex on a four-clique whose link has a strong independent set. We describe what is left. This extension is written only.
+Assume every vertex on any four-clique has live degree at most six. This condition is hereditary. Repeatedly apply §196 at any vertex on a four-clique whose link has a strong independent set. We describe what is left. This classification is written only. Sections 204–207 give a different proof of the bound with accompanying Lean source.
 
 In the link at a remaining four-clique vertex, put aside isolates. They can always be included. Fix a triangle K and let D be the other vertices, at most three. Each member of K misses an edge in D by §197, hence sees at most one vertex there. Let r count vertices of D seeing K.
 
