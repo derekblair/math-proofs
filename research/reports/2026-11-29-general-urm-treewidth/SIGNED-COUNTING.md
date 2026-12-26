@@ -95,20 +95,22 @@ of size $i$ at $w$. This is a mathematical reference sum. It can
 enumerate exponentially many matchings.
 
 [`solve_of_cells`](URMRootReduction.lean) assumes all requirements are
-graph edges and isolates two open obligations for the numbered program.
+graph edges and separates two statements about the numbered program.
 
 1. `Witnessed` supplies agreeing ranks and a safe full run for the
    same matching that explains each surviving position.
 2. `Balanced` identifies the unaggregated sum at every score with the
    signed endpoint polynomial at that score.
 
-The first implication rules out spurious scores. For the converse,
-one true matching makes its size coefficient positive in the integer
-reference polynomial. By the second implication some position must
-then have that score. The conditional theorem gives absence exactly
-in the infeasible case, and otherwise gives attainment, maximality and
-every size count at the optimum. It does not assume a separate choice
-of a history for each successful order.
+The [terminal proof](URMCutWitness.lean) now supplies the first
+statement in draft. It recovers a successful rank assignment for
+each forced history, even if the total signed mass at that weight
+is zero. The converse [constructs a history](URMCutComplete.lean)
+for any supplied successful assignment. Consequently
+[`solve_optimal`](URMCutOptimum.lean) needs neither balance nor a
+nonzero coefficient to obtain feasibility and the optimum weight.
+[`solve_of_balance`](URMCutWitness.lean) still needs the second
+statement for the size histogram. The source is **UNVERIFIED**.
 
 ### One visible merge at a time (UNVERIFIED Lean draft)
 
@@ -196,8 +198,8 @@ between the two lists at every weight.
 `Balanced`. Even inclusion of supports gives `Witnessed` at the empty
 root. The matching from the reference position has the correct weight
 and size, and all root coverage bits are zero. It need not recover the
-private decisions of that particular derivation. Identifying numbered
-positions with original vertex orders and safe full runs remains open.
+private decisions of that particular derivation. The direct terminal
+proof works on the individual forced lists before their concatenation.
 
 ### Fixing one matching (PARTIAL, UNVERIFIED Lean draft)
 
@@ -238,12 +240,26 @@ to $M$, taking zero weights and projecting onto the level count.
 For a particular query `solve_guided` needs the comparison only for
 its admissible matchings.
 
-This leaves `ExactLevels` open. If it holds, each forced profile
-has a successful order of that length for the same matching. A
-surviving signed output occurs in some such forced list. Equal
-outputs alone do not identify the private choices of a derivation.
-The missing induction must track original vertex labels through
-the merge paths and surviving pins through recompression.
+### Which level counts still need a proof (PARTIAL, Lean UNVERIFIED)
+
+[`forced_nonempty_iff`](URMCutOptimum.lean) compares existence
+for a fixed graph matching in both directions. If the matching
+fails uniqueness, the forced list is empty and so is `Graph.cells`.
+Thus `exact_of_rejected` proves `ExactLevels` in that case.
+By `census_of_successes` it now suffices to prove the length
+permutation for admissible uniquely restricted matchings.
+
+For a successful matching [the scan proof](URMCutScan.lean) supplies
+the exact set of decoded surviving values as well as the bag ranks
+and terminal tests. This uses the particular output of the numbered
+trace. The [two program inductions](README.md) allow a choice of
+hidden ranks and of a position representing a given assignment.
+They do not identify the length of every position with that of a
+particular input order. The outstanding comparison must keep the
+original labels on each level, restrict them to recover the child
+orders and the merge path, then prove reconstruction is inverse.
+Ties with invisible levels and repeated copies of one profile both
+matter. Equal signed sums would suffice for `Balanced` alone.
 
 ### Integer sizes (UNVERIFIED Lean draft)
 
@@ -348,5 +364,10 @@ profile audit's local branches and the earlier assignment and safety
 routines. The separate forest pass uses two tie orders on original
 names. Neither pass establishes `ExactLevels`. Lean remains
 **UNVERIFIED** and the paper PDF awaits the coordinator build.
+
+The [terminal cut audit](urm-cut-audit.py) checks 57,264 gluings and
+23,591 successful readbacks of individual and combined rows. It tests
+the terminal invariant and retained values independently of profile
+multiplicities. It gives no additional comparison of signed sums.
 
 Lean file URMSignedRank.lean verifies the signed Delannoy identity and the available-bridge nonempty-subset identity. The full signed dynamic program and reduction to compactly supported fibers are written/computational, not verified end to end in Lean. No literature priority or arbitrary binary-weight exact counting claim.

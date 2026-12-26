@@ -443,21 +443,19 @@ and normalizing a general decomposition are separate tasks.
   and [URMEdgeView](URMEdgeView.lean) assemble the maps from separate
   child enumerations respecting incidence, with scores aligned on the
   exposed scale. The active edge case also checks the matching guard.
-  A safe parent run can be recompressed on original names. Relating
-  that compression to the emitted row and propagating the correspondence
-  through every instruction remain open.
+  A safe parent run can be recompressed on original names. A direct
+  comparison of those incidences with the emitted row remains open.
+  The terminal argument below avoids this stronger requirement.
 * [URMRecurrence](URMRecurrence.lean) and [URMReadout](URMReadout.lean)
   compare the aggregated table with every numbered branch history.
   The [signed report](SIGNED-COUNTING.md) distinguishes this algebraic
   identity from the remaining rank-cell cancellation argument.
 * [URMRootReduction](URMRootReduction.lean) gives a conditional readout
-  for signed integer histograms with graph-edge requirements. The open
-  hypotheses are `Witnessed` (matching projection with agreeing ranks
-  and a safe full run) and `Balanced` (equality with the full endpoint
-  sum at every score). Given balance, a positive size coefficient
-  forces a history at that score. The proof uses no sign test at a
-  child. See [the signed report](SIGNED-COUNTING.md) for the reference
-  identity, including masks.
+  for signed integer histograms with graph-edge requirements. The
+  terminal argument supplies `Witnessed` in draft. The hypothesis
+  `Balanced` still asks for equality with the full endpoint sum at
+  every score. See [the signed report](SIGNED-COUNTING.md) for the
+  reference identity, including masks.
 * [URMPinTransport](URMPinTransport.lean), [URMSurvivors](URMSurvivors.lean)
   and [URMInsertRanks](URMInsertRanks.lean) track distinct live values
   across canonical keys, insertion and scans. [URMProfileProgram](URMProfileProgram.lean)
@@ -496,6 +494,64 @@ and normalizing a general decomposition are separate tasks.
   [URMValueCalls](URMValueCalls.lean) counts value products and
   competitions under supplied prices. The full bit cost remains open.
 
+### Optimum weight via terminal cuts (PARTIAL, Lean UNVERIFIED)
+
+[URMCutOptimum](URMCutOptimum.lean) gives a draft proof of
+`Program.solve_optimal` for the numbered evaluator on a supplied
+valid nice decomposition with required edges in the graph.
+The score is attained and maximal whenever the answer is present.
+Absence is equivalent to infeasibility. This uses signed integer
+weights, any commutative coefficient ring and any value of the
+indeterminate. There is no census premise. The histogram, full bit
+complexity and a fresh Lean replay are outstanding.
+
+* [URMCutSafety](URMCutSafety.lean) considers a selected score
+  $q=(r,0)$. Require zero Boolean difference across strictly stronger
+  edges and prescribe a separate difference on each tied occurrence.
+  All assignments are possible exactly if none of the tied edges has
+  an avoiding path at threshold $q$. Use the cut after deleting each
+  bridge and add the requested unit differences modulo two.
+* [URMCutBoundary](URMCutBoundary.lean) identifies terminal colorings
+  $C_H(q)$ constant along threshold paths. A fixed feasible request
+  gives a translate of this space. All translates together give
+  $C_H((r,1))$, the strict-threshold space. In
+  [URMCutGlue](URMCutGlue.lean) a union of safe pieces is safe iff
+  the sum of the two strict spaces equals the sum of the two weak
+  spaces for every $r$. The parent space is the intersection at
+  each threshold. Thus safe substitutes need only agree on terminal
+  paths. [URMCutUnion](URMCutUnion.lean) and [URMCutBlocks](URMCutBlocks.lean)
+  instantiate gluing on original pieces and on the numbered blocks.
+* [URMCutRename](URMCutRename.lean), [URMCutPack](URMCutPack.lean) and
+  [URMCutScan](URMCutScan.lean) follow the actual greedy scan,
+  trace, numbering, resize and canonicalization. On the input rational
+  scale, `scan_shows` restores the active bag values, every terminal
+  path test and exactly the set of ranks left by that trace.
+  Padding does not contribute live pins. The value set is tracked
+  separately since connectivity alone need not expose all ranks.
+* [URMCutMove](URMCutMove.lean), [URMCutRep](URMCutRep.lean) and
+  [URMCutAlign](URMCutAlign.lean) align the decoded pins by increasing
+  rational embeddings. These move the hidden ranks as well. The
+  invariant `Cut.Rep` records full safety, equality of ranks on
+  already introduced matched pairs, active bag ranks and agreement of
+  terminal tests. Forgetting a vertex restricts those tests after a
+  move to private storage. [URMCutJoin](URMCutJoin.lean) patches
+  aligned assignments on the common bag. [URMCutSingle](URMCutSingle.lean)
+  and [URMCutEdge](URMCutEdge.lean) add the fresh edge as a separate
+  block when active. [URMCutIntro](URMCutIntro.lean) treats each
+  new active vertex as isolated at its insertion rank.
+* [URMCutSound](URMCutSound.lean) constructs a full realization for
+  each guided list member. [URMCutWitness](URMCutWitness.lean) derives
+  `forced_pass` and `witnessed` by the matching partition. Conversely,
+  [URMCutCodes](URMCutCodes.lean) and [URMCutGuards](URMCutGuards.lean)
+  use a prescribed certificate to select rank codes and pass the
+  coverage tests. [URMCutFollow](URMCutFollow.lean) and
+  [URMCutComplete](URMCutComplete.lean) construct a position on the
+  actual branch lists at the given ranks. Thus the forced list is
+  nonempty exactly for uniquely restricted matchings. The two proofs
+  give no bijection between repeated positions and labelled orders.
+
+### Finite checks
+
 Run `python3 -B urm-slot-audit.py` to compare the fixed-slot Python model
 with histories, numeric cells and literal roots. The 5,254 table and
 394 root checks passed. No Lean or PDF build ran on xanthe. The TeX
@@ -530,6 +586,15 @@ endpoints and scores as a multiset. The second uses the numbered Python
 model to compare forced histories with prescribed activity and direct
 order counts for 841 matchings on 165 inputs. These checks do not
 establish the inductive correspondence in Lean.
+
+Run `python3 -B urm-cut-audit.py` for a finite check of substitution.
+It enumerates all vertex colorings and separately tests deletion of
+each selected occurrence. All 57,264 gluings of safe inputs agreed
+on the verdict before and after compression, with 34,389 rejections.
+The 23,591 successful readbacks include individual inputs and unions.
+The check uses the slot audit's Python scan and canonicalization.
+See the [verification record](../../../VERIFY-197.md) for scope and
+the pending coordinator checks.
 
 We make no priority assertion. Indexed searches were repeated, but live
 Google results were not inspectable in the research environment.
