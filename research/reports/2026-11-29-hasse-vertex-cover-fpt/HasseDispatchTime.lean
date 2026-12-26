@@ -51,28 +51,43 @@ theorem adaptiveMachine_empty (I : Input) (hk : hasCoverAtMost I 0) :
   exact Trace.outputs (e := controllerEntry adaptiveInterpolation) (p := adaptiveBody.body)
     tr bound
 
+/-- At zero labels the empty test succeeds first. The extra four
+constant transitions of fullCost are charged only at positive sizes. -/
+theorem adaptiveInterp_le (I : Input) :
+    adaptiveInterpCost I ≤ pairedInterpStage.cost I + 11 * (I.n+1)^2 := by
+  have empty : shortcutCost I.n ≤ 11 * (I.n+1)^2 := by
+    unfold shortcutCost
+    ring_nf
+    omega
+  have full : I.n ≠ 0 → fullCost I.n ≤ 11 * (I.n+1)^2 := by
+    intro ne
+    unfold fullCost shortcutCost
+    ring_nf
+    omega
+  have probe : probeCost I.n ≤ 11 * (I.n+1)^2 := by
+    unfold probeCost
+    ring_nf
+    omega
+  unfold adaptiveInterpCost
+  split_ifs with e f
+  · exact empty.trans (Nat.le_add_left _ _)
+  · exact (full (fun z => e (f.trans z))).trans (Nat.le_add_left _ _)
+  · exact Nat.add_le_add_left probe _
+
 noncomputable def adaptiveRoundFactor (k : ℕ) := pairedRoundFactor k + 11
 
 theorem adaptiveRound_labels (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
     adaptiveConsumer.roundCost I ≤ adaptiveRoundFactor k * (I.n+1)^8 := by
-  have cheap : shortcutCost I.n ≤ 11 * (I.n+1)^2 := by
-    unfold shortcutCost
-    ring_nf
-    omega
-  have delta : adaptiveInterpCost I ≤ pairedInterpStage.cost I + shortcutCost I.n := by
-    unfold adaptiveInterpCost
-    split
-    · exact Nat.le_add_left _ _
-    · exact Nat.add_le_add_left (show 1 ≤ shortcutCost I.n by unfold shortcutCost; omega) _
-  have cmp : adaptiveConsumer.roundCost I ≤ pairedConsumer.roundCost I + shortcutCost I.n := by
+  have delta := adaptiveInterp_le I
+  have cmp : adaptiveConsumer.roundCost I ≤ pairedConsumer.roundCost I + 11 * (I.n+1)^2 := by
     let w := Points.interpWidth I.n
     let weight := (I.n + types (Exec.core I).length + 1) * (16*w + 23 + Routines.mulCost w)
     change adaptiveInterpCost I + weight + 8*w + 8 ≤
-      pairedInterpStage.cost I + weight + 8*w + 8 + shortcutCost I.n
+      pairedInterpStage.cost I + weight + 8*w + 8 + 11 * (I.n+1)^2
     omega
   rw [adaptiveRoundFactor, Nat.add_mul]
   exact cmp.trans (Nat.add_le_add (pairedRound_labels I hk)
-    (raise cheap (Nat.succ_pos _) (show 2 ≤ 8 by decide)))
+    (Nat.mul_le_mul_left 11 (Nat.pow_le_pow_right (Nat.succ_pos _) (by decide))))
 
 noncomputable def adaptiveFactor (k : ℕ) := Ctrl.ordFactor k (adaptiveRoundFactor k) + 27
 

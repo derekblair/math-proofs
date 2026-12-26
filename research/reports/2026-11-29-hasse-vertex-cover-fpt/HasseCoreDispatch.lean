@@ -1,24 +1,36 @@
 import HasseEmptyOrder
+import HasseFullOrder
+import HasseCoreProbe
 import HassePairedController
 
 /-! Test the core length on the controller before allocating the
-grid or pair words. On an empty core only the word of one is needed.
-The census, factorials, accumulation and protocol are common to both
+grid or pair words. On empty and full cores only the word of one is needed.
+The census, factorials, accumulation and protocol are common to all
 paths. The machine has no flag to select a path from outside. -/
 namespace HasseCounting.Stack.SampleSweep
 open HasseVertexCoverFPT
 set_option maxRecDepth 6000
 set_option maxHeartbeats 4000000
 
+def unitCoefficient : Flow Bus :=
+  Arith.oneWord (.work .wd) (slot .tmp) (.work .out)
+
 def adaptiveInterpolation : Flow Bus :=
-  .test (Odometer.emptyCode (loop .size))
-    (Arith.oneWord (.work .wd) (slot .tmp) (.work .out)) pairedInterpolation
+  .test (Odometer.emptyCode (loop .size)) unitCoefficient
+    (ifFull unitCoefficient pairedInterpolation)
 
 /-- One test plus the one-word builder at output width n²+2. -/
 def shortcutCost (n : ℕ) := 3*(n*n+1)+7+1
 
+/-- The empty test, the two-counter comparison and the flag pop. -/
+def probeCost (n : ℕ) := 3*n+5
+
+def fullCost (n : ℕ) := shortcutCost n + (3*n+4)
+
 noncomputable def adaptiveInterpCost (I : Input) :=
-  if (Exec.core I).length = 0 then shortcutCost I.n else pairedInterpStage.cost I + 1
+  if (Exec.core I).length = 0 then shortcutCost I.n
+  else if (Exec.core I).length = I.n then fullCost I.n
+  else pairedInterpStage.cost I + probeCost I.n
 
 theorem adaptiveInterpolation_runs (I : Input) (j : ℕ)
     (hj : j < Loop.rounds I) (hv : Loop.valid I j = true)
@@ -29,18 +41,42 @@ theorem adaptiveInterpolation_runs (I : Input) (j : ℕ)
       (adaptiveInterpCost I) := by
   have test := Layout.emptyCode_unary (A := loop .size) (n := (Exec.core I).length)
     (s := rest I j B) rfl
+  have tmp : rest I j B (slot .tmp) = [] :=
+    hb (slot .tmp) (by simp [scratch_mem, slot])
+  have one (coeff : Cons.interpNat (Points.order I j) = 1) :
+      RunsLE unitCoefficient (rest I j B)
+        (Function.update (rest I j B) (.work .out)
+          (enc (Points.interpWidth I.n) (Cons.interpNat (Points.order I j))))
+        (3*(I.n*I.n+1)+7) := by
+    rw [coeff, Nat.cast_one]
+    exact (Arith.oneWord_runs (W := Port.work Private.wd) (W' := slot .tmp)
+      (A := .work .out) (by decide) (I.n*I.n+1) (s := rest I j B) rfl tmp ho).le le_rfl
+  unfold adaptiveInterpolation adaptiveInterpCost
   by_cases h : (Exec.core I).length = 0
   · rw [decide_eq_true h] at test
-    have coeff : Cons.interpNat (Points.order I j) = 1 := emptyCore_coefficient I j hj hv h
-    rw [adaptiveInterpCost, if_pos h, coeff, Nat.cast_one]
-    have tmp : rest I j B (slot .tmp) = [] :=
-      hb (slot .tmp) (by simp [scratch_mem, slot])
-    exact RunsLE.yes test ((Arith.oneWord_runs (W := Port.work Private.wd)
-      (W' := slot .tmp) (A := .work .out) (by decide) (I.n*I.n+1)
-      (s := rest I j B) rfl tmp ho).le le_rfl)
-  · rw [decide_eq_false h] at test
-    rw [adaptiveInterpCost, if_neg h]
-    exact RunsLE.no test (pairedInterpStage.runs I j hj hv B hb ho)
+    rw [if_pos h]
+    exact RunsLE.yes test (one (emptyCore_coefficient I j hj hv h))
+  rw [decide_eq_false h] at test
+  rw [if_neg h]
+  have a : rest I j B (slot .a) = [] := hb (slot .a) (by simp [scratch_mem, slot])
+  have b : rest I j B (slot .b) = [] := hb (slot .b) (by simp [scratch_mem, slot])
+  have branch (c : ℕ) := ifFull_runs (s := rest I j B) (h := (Exec.core I).length) (n := I.n)
+    (c := c) (t := Function.update (rest I j B) (.work .out)
+      (enc (Points.interpWidth I.n) (Cons.interpNat (Points.order I j))))
+    (yes := unitCoefficient) (no := pairedInterpolation) rfl rfl a b
+  by_cases f : (Exec.core I).length = I.n
+  · rw [if_pos f]
+    refine RunsLE.mono (RunsLE.no test (branch (c := 3*(I.n*I.n+1)+7) ?_)) ?_
+    · rw [if_pos f]
+      exact one (fullCore_coefficient I j hv f)
+    · unfold fullCost shortcutCost
+      omega
+  · rw [if_neg f]
+    refine RunsLE.mono (RunsLE.no test (branch (c := pairedInterpStage.cost I) ?_)) ?_
+    · rw [if_neg f]
+      exact pairedInterpStage.runs I j hj hv B hb ho
+    · unfold probeCost
+      omega
 
 noncomputable def adaptiveStage : Cons.Interp Bus loop (.work .wd) (.work .out) :=
   { pairedInterpStage with

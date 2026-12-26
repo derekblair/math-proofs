@@ -1014,19 +1014,20 @@ def fullAntichain (n : ℕ) : IO Unit := do
     throw <| IO.userError "replay accepted a wrong word or a dirty stack"
   IO.println s!"Full antichain {n} returned {n.factorial} in {used} of {fuel} transitions."
 
-/-- For a two-label chain the new test takes one extra transition.
-Both unmodified programs should then be inside the grid power builder
-with eleven types, six slots and the actual census on the shared bus. -/
-def chainPrefix : Bool :=
-  let input := encodeInput (chain 2)
+/-- A single edge and an isolated label leave three possible gaps
+for the outsider. The new tests cost 1 + (3*2+3) + 1 transitions.
+Both programs should be inside the original grid power builder. -/
+def partialPrefix : Bool :=
+  let input := encodeInput (twoChains 2 1)
   let start := Replay.initial Private input
   let a := Replay.run adaptiveCode 50000 (some .header) start
-  let b := Replay.run pairedCode 49999 (some .header) start
+  let b := Replay.run pairedCode 49989 (some .header) start
   let s := Replay.store a.2.2
   a.1 == 0 && b.1 == 0 && a.2.1.isSome && b.2.1.isSome &&
-    s (loop .size) == unary 2 && s (layout .R) == unary 11 && s (layout .Y) == unary 6 &&
-    s (loop .census) == ulist ([1,1] ++ List.replicate 9 0) &&
-    s (.work .wd) == unary 6 && s (.work .acc) == enc 6 0 &&
+    s (loop .size) == unary 2 && s (loop .width) == unary 3 &&
+    s (layout .R) == unary 11 && s (layout .Y) == unary 6 &&
+    s (loop .census) == ulist ([1,1,1] ++ List.replicate 8 0) &&
+    s (.work .wd) == unary 11 && s (.work .acc) == enc 11 0 &&
     decide (∀ i, s i = Replay.store b.2.2 i)
 
 /-- Start the original controller on the one-bit encoding of the
@@ -1213,9 +1214,9 @@ def censusWords (m : ℕ) : List (List ℕ) :=
 
   for n in List.range 6 do
     Positive.fullAntichain n
-  unless Positive.chainPrefix do
-    throw <| IO.userError "nonempty core failed to enter the production grid builder"
-  IO.println "Passed the nonempty-core prefix comparison at the one-transition offset."
+  unless Positive.partialPrefix do
+    throw <| IO.userError "proper nonempty core failed to enter the production grid builder"
+  IO.println "Passed the proper-core prefix comparison at the eleven-transition offset."
 
   unless Positive.pairedWidthPrefix do
     throw <| IO.userError "original grid, mask, scale or unary width preparation"

@@ -124,7 +124,7 @@ SOURCES = {
     "CoverFlow": ("interCost Cover.readCost bumpCost Cover.markCost Cover.pairCost rowCost "
                   "scanCost listCost Cover.initCost coverCost"),
     "CensusFlow": "Census.stepCost labelCost initCost censusCost",
-    "CoreDispatch": "shortcutCost", "DispatchTime": "emptyBudget",
+    "CoreDispatch": "shortcutCost probeCost fullCost", "DispatchTime": "emptyBudget",
     "OrderSetup": "setupCost", "OrderLoop": "sweepCost", "Controller": "ordFactor",
 }
 
@@ -286,7 +286,9 @@ SIZE_BINDINGS = {
     ("SweepStage", "totalCost"): (
         "cleanCost (Exec.core I).length I.n + (P.prepTime I + roundCost I (P.solveTime I))"),
     ("CoreDispatch", "adaptiveInterpCost"): (
-        "if (Exec.core I).length = 0 then shortcutCost I.n else pairedInterpStage.cost I + 1"),
+        "if (Exec.core I).length = 0 then shortcutCost I.n "
+        "else if (Exec.core I).length = I.n then fullCost I.n "
+        "else pairedInterpStage.cost I + probeCost I.n"),
 }
 
 
@@ -307,6 +309,10 @@ def check_bindings():
                        "| .size => slot core | .census => slot counts | u => .work (.loop u) "
                        "def layout (u : Layout.Reg) : Bus := "
                        "if u = .H then loop .size else if u = .Nv then loop .width else"),
+        "CoreDispatch": (".test (Odometer.emptyCode (loop .size)) unitCoefficient "
+                         "(ifFull unitCoefficient pairedInterpolation)"),
+        "CoreProbe": (".seq (cmpFlow (loop .size) (loop .width) (slot .a) (slot .b) (slot .z) "
+                      "(· == .eq)) (.test (Odometer.popCode (slot .z)) yes no)"),
         "GridSize": ("(.seq (dropAll (r .S2)) (.seq (copyAll (r .Nv) (r (.grid .G)) (r .T)) "
                      "(put (r (.grid .G)) true)"),
         "WidthBuilder": ("(copyAll size a tmp) (put a true)) (mulU base save a b tmp)) "
@@ -416,10 +422,11 @@ def check_prefix_windows(defs):
         return value.get("", 0)
 
     # Even paying for the entire order sweep (without a consumer)
-    # suffices to reach the first valid order on a two-label chain.
-    front = cost("ordersCost", 2, 2, 4, 0) + 9*4 + 9*2 + 27
+    # suffices to reach the first valid order for an edge and an isolated label.
+    front = cost("ordersCost", 3, 2, 6, 0) + 9*9 + 9*3 + 27
     start = front + 1 + cost("typesCost", 2) + cost("slotsCost", 2)
-    assert start + (2*11+2) + (2*6+2) < 49999 < 50000 < 2**17
+    assert cost("probeCost", 2) == 50000-49989
+    assert start + (2*11+2) + (2*6+2) < 49989 < 50000 < 2**17
 
     # The generic bound charges the last width for every doubling.
     # In the 16 passes here, charge each current width instead.
@@ -446,10 +453,13 @@ def check_dispatch(defs, n):
     assert budget.degree(n=1) == 5
     assert evaluate(defs, "points", zero, n) == n+49
     assert evaluate(defs, "pairWidth", zero, n) == 2329680994297496*N**3
-    # For either branch, add at most the cost of the short branch to
-    # the old round allowance. Keep the two stage factors independent.
+    # The empty case takes precedence, so fullCost is used only at
+    # positive label counts. Check its allowance at n+1, for n >= 0.
+    full = evaluate(defs, "fullCost", N)
+    probe = evaluate(defs, "probeCost", n)
+    assert probe == 3*n+5 and full == 3*N*N+3*N+15
     k, grid, point = map(var, "kgp")
-    _, consumer, orders, total = controller_parts(defs, 2*k, n, grid*N**3 + point*N**8 + cheap)
+    _, consumer, orders, total = controller_parts(defs, 2*k, n, grid*N**3 + point*N**8 + 11*N**2)
     assert total == evaluate(defs, "adaptiveBudget", n, orders)
     old = evaluate(defs, "pairedRoundFactor", k, grid, point)
     per_round = evaluate(defs, "adaptiveRoundFactor", old)
@@ -457,7 +467,8 @@ def check_dispatch(defs, n):
     factor = evaluate(defs, "adaptiveFactor", k, per_round)
     # Check each allowance separately as well. Slack in the old round
     # must not hide an undercharge in the proof of the new branch.
-    return [(per_round-old)*N**2 - cheap, 285*N*L**2 - budget,
+    return [(per_round-old)*N**2 - cheap, (per_round-old)*N**2 - probe,
+            (per_round-old)*(N+1)**2 - full, 285*N*L**2 - budget,
             (factor-order_factor)*N**2 - (total-orders), per_round*N**8 - consumer,
             order_factor*N**8 - orders, factor*N**8 - total]
 
