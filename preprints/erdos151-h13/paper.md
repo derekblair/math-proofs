@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-The kernel-checked range begins at 65. Sections 118–125 give a written proof from 63 using two prescribed stars and an exchange at the leaves. It uses only the cutoffs of §22. The new Lean sources are UNVERIFIED. The separate tests on 89 graphs and on 34 vertices remain open. No particular value of H(63) or H(64) is assumed known.
+The kernel-checked range begins at 65. Sections 118–125 give a written proof from 63 using two prescribed stars and an exchange at the leaves. It uses only the cutoffs of §22. The new Lean sources are UNVERIFIED. Sections 126–133 reduce two separate finite tests. Their remaining inputs are open. No particular value of H(63) or H(64) is assumed known.
 
 ### 1   From a free set to a transversal
 
@@ -1410,7 +1410,77 @@ In §§102–105 keep track of the direction of each edge. Put b(i) = 1 for i = 
 
 At each blank the sum of j over its neighbors is at least six since it sees all marks. Its degree is at most eight. Thus the net allowance for blanks is at most 2t over ordered edges. In §104 replace t² by 4t, retaining the older bound as well. At 131 edges the old margin for (6,20,38) is four. The new margin is minus eight. Under the same floor assumptions 44 triples remain at 131 edges and seven at 132. The checked lists still have 58 and eleven.
 
-The Lean changes are UNVERIFIED. The kernel-checked range still begins at 65.
+---
+
+# Testing the maximal rows
+
+## From adjacency masks to a rooted classification
+
+### 128   A signature for each row
+
+Number the vertices of Q. Visit them in reverse order, keeping the chosen set and the union of its closed neighborhoods as two bit masks. Always try skipping the next vertex. Try taking it if it lies outside the second mask. At the end keep only leaves where the second mask covers Q. The choices are independent by construction. Following the choices of any maximal independent set reaches a retained leaf since otherwise an uncovered vertex could be added.
+
+Use one bit position per output. The signature of a row sets just the positions of disjoint outputs of size six. Require every signature to be nonzero. To exclude six pairwise disjoint signatures, try each first position and recurse on later signatures disjoint from that one. This catches every failure by taking its earliest member at each step. Two equal nonzero signatures share a witness.
+
+The 89 graphs of §112 give 22,944 rows, including 28 of size less than six. Both tests pass in the external search. The Lean source supplies one calculation per graph.
+
+### 129   Which graphs need to be covered?
+
+Delete a root of degree d and its neighbors. The remaining graph has order q = n − 1 − d, c edges and independence cap five. In each window (n,e) require a numbering by one of the 89 masks whenever (q,c) occurs in the third column.
+
+| n, e | a, b | Smaller pairs (q, c) | Cases |
+| 19, 36 | 6, 50 | (14, 20) | 1 |
+| 20, 43 | 8, 52 | (14, 20), (15, 25) | 2 |
+| 20, 44 | 6, 62 | (14, 20), (15, 25–26) | 3 |
+| 21, 50 | 8, 62 | (15, 25) | 1 |
+| 21, 51 | 10, 54 | (14, 20), (15, 25–26) | 3 |
+| 21, 52 | 9, 60 | (14, 20), (15, 25–27), (16, 31) | 5 |
+
+For an unlisted Q, the cap-five floors and these omissions give 2c + 2d² ≥ ad + b at every root. Sum as in §22 to get (n − a)2e ≥ nb, false in each row. The 15 cases use only five smaller pairs. The search in row_cuts.py finds 110 smaller graphs and recovers all 89 full graphs. The rooted classification remains an input in Lean.
+
+---
+
+# Near equality in the weighted bound
+
+## Independent triples have a common neighbor
+
+### 130   One edge below the maximum
+
+On a triangle-free graph use nonnegative integer vertex weights of sum W equal to nine or ten. Write H for the sum of endpoint products over unordered edges, and P for the integer part of W²/4. Suppose H ≥ P − 1. We claim that any independent set S of at least three positive vertices has a common neighbor of positive weight.
+
+Discard zero weights. Take a neighborhood B of largest weight b and let C be its complement of weight c. Count edges in both directions. From B the contribution is at most bc since B is independent. From C it is at most cb by maximality of b. Since bc ≤ P and the two contributions sum to 2H, each is at least P − 2.
+
+Now Wb ≥ 2H gives b ≥ 4. Also c ≥ 3 since otherwise bc ≤ 16. If each vertex of B missed a vertex of C the loss from B would be at least b, impossible. Hence some vertex sees all of C, making C independent too. The same loss argument now gives a vertex of C seeing all of B.
+
+If S met both sides there would be at least two missing cross edges, since the two part sizes have product at least two. This loses at least two in each direction, impossible. Thus S lies on one side and the opposite side supplies the common neighbor.
+
+### 131   Retaining the surplus of each floor
+
+Return to §§102–104 and 127 with the same floor assumptions. For each omitted pair write n for the order after restoring its four other marks. Let D sum the differences between the cap-seven floors and 10n − 187 over the fifteen pairs. Each difference is nonnegative and is at least one for n ≤ 25.
+
+The layer test requires 6 ≤ d + i ≤ 9. Thus h ≤ 3 and the vertex inequality in §104 holds at rate nine throughout. For i ≤ 3 or i = 6 the charge a(i) is at most nine. At i = 4 or 5 it is ten, but the slack at h = 0 is three or nine respectively. With H defined using w(i) from §127, summing gives
+
+> 2589 + 9t + 3p + D ≤ 14e + 22s + 9L + t + H.
+
+---
+
+# Two more exclusions
+
+## The omitted pairs of a large row
+
+### 132   A gain of at least two
+
+At e = 131 consider (t,p,s) = (5,23,38) or (6,19,38). The first gives L = 1 and W = 9, the second L = 0 and W = 10. By §131 we need H ≥ 19 + D or H ≥ 24 + D respectively. Thus §130 applies and D ≤ 1.
+
+Each of the six mark rows has size at least six. Some mark a has a row of size at least seven since the sizes sum to 38. At most four vertices are private to a. The other vertices of its row form an independent set of at least three positive vertices. By §130 a vertex x of positive weight sees all of them.
+
+Adjacent labels are disjoint. Hence x omits a. For each mark b on x the rows of a and b are disjoint. Indeed a vertex carrying both would be a nonprivate member of the row of a adjacent to x and sharing b with it. Omitting a and b therefore leaves order at most 34 − 7 − 6 + 4 = 25 after restoration. The label of x has at least two marks. These give two distinct gains in D, a contradiction.
+
+### 133   The conditional lists
+
+Apply §§104 and 127 and remove both cases in §132. At 131 edges this leaves 42 triples, distributed as 1, 3, 6, 10, 12, 9 and 1 for t from zero to six. At 132 edges there remain one, three and three for t from two to four. RamseyEndpointLists records the triples. Membership is necessary for the long rows under the stated hypotheses. Whether any listed case passes the layer test remains open.
+
+Neither these lists nor the rooted classification is used in §§118–125. The new Lean sources are UNVERIFIED. The kernel-checked range starts at 65 and the checked lists still have 58 and eleven triples.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

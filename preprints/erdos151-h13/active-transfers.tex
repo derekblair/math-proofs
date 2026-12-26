@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--127}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--133}
 \author{Math Proofs project}
 \date{26 December 2026}
 
@@ -191,6 +191,62 @@ coincide the first requirement suffices. Otherwise apply the second.
 A missed set stays missed when shrinking either row. This is the
 separate reduction \texttt{WindowTests.noSix}.
 
+\paragraph{The row calculations (Section 128).}
+Given a numbering of the vertices by adjacency masks, visit them
+in reverse order. Keep the chosen set, its cardinality and the union
+of its closed neighborhoods. At each step try skipping the vertex,
+and try taking it whenever it is outside the union. At the leaves
+require the union to contain all vertices. Every output is independent,
+and every maximal independent set occurs by following its own choices.
+Indeed an uncovered vertex at its leaf would enlarge the set.
+
+For each row set a bit for every output of size six disjoint from
+the row, using a common indexing of the outputs. Require every such
+signature to be nonzero. A common bit witnesses a six-set missed
+by both rows. In particular equal signatures cannot appear in a
+failure. To test for six pairwise disjoint signatures, try every
+first position and repeat on the later signatures disjoint from
+that one, decreasing the target by one. Any failure survives the
+branch choosing its first position at each step. The external
+calculation on the $89$ graphs found $22\,944$ rows including
+$28$ of size less than six. All signatures were nonzero and the
+search found no failure. The Lean source proposes a separate
+kernel calculation for each graph.
+
+\paragraph{Rooted coverage (Section 129).}
+For each window $(n,e)$ let $Q$ be triangle-free of independence
+number at most six, with $n$ vertices and $e$ edges. Deleting a
+root of degree $d$ and all its neighbors leaves a graph of order
+$q=n-1-d$ with $c$ edges and independence number at most five.
+Assume that whenever $(q,c)$ occurs in the indicated row, the
+\emph{full} graph $Q$ admits a numbering by one of the listed masks.
+\[
+\begin{array}{cc|cc|l}
+n&e&a&b&(q,c)\\ \hline
+19&36&6&50&(14,20)\\
+20&43&8&52&(14,20),(15,25)\\
+20&44&6&62&(14,20),(15,25\text{--}26)\\
+21&50&8&62&(15,25)\\
+21&51&10&54&(14,20),(15,25\text{--}26)\\
+21&52&9&60&(14,20),(15,25\text{--}27),(16,31)
+\end{array}
+\]
+For an unlisted $Q$ these omissions and the cap-five floors of
+Section 22 give $2c+2d^2\ge ad+b$ at every vertex, by substitution
+for $0\le d\le6$ with $q<18$. Since the neighbors of each root
+are independent, the edges lost there are counted exactly by the
+sum of its neighbors' degrees. Thus $\sum c=ne-\sum d^2$ over
+the roots. Summing the line yields $(n-a)2e\ge nb$, false in
+each window. This proves the reduction to the fifteen indicated
+cases, including the windows with empty catalogues.
+
+In the order $(14,20),(15,25),(15,26),(15,27),(16,31)$ the
+external search found $1,1,7,101,0$ smaller graphs up to isomorphism.
+All resulting completions matched listed masks and together they
+reached all $89$. The classification hypothesis
+\texttt{RootCoverage} in \texttt{bound\_from\_rooted\_rows} remains
+open in Lean.
+
 \section*{A direct argument from order 63}
 
 \begin{proposition}
@@ -375,6 +431,79 @@ replaced by $4t$. At $(t,p,s)=(6,20,38)$ the former margin $4$
 becomes $-8$. Together the two bounds leave $44$ triples at
 $131$ edges and seven at $132$, conditional on the earlier floors.
 Neither test is used in Proposition 2.
+
+\begin{lemma}[Section 130]
+Let a triangle-free graph carry nonnegative integer weights of
+sum $W\in\{9,10\}$. Let $H$ be the sum of endpoint products over
+unordered edges and $P=\lfloor W^2/4\rfloor$. If $H\ge P-1$,
+every independent set of at least three positive vertices has a
+common neighbor of positive weight.
+\end{lemma}
+
+\begin{proof}
+Discard vertices of weight zero. Take a neighborhood $B$ of
+largest weight $b$, with complement $C$ of weight $c$. Sum the
+products in both directions. The contribution from $B$ is at most
+$bc$ because $B$ is independent, and that from $C$ is at most $cb$
+by maximality. As $bc\le P$ and $2H\ge2P-2$, each contribution
+is at least $P-2$. We have $Wb\ge2H$, so $b\ge4$, and $c\ge3$
+since otherwise $bc\le16$.
+
+If every vertex of $B$ missed some vertex of $C$, the loss
+from $B$ would be at least $b$. Thus some vertex of $B$ sees
+all of $C$, making $C$ independent. Likewise some vertex of
+$C$ sees all of $B$. An independent set of size at least three
+meeting both sides would lose at least two edges in each direction,
+since the product of its two part sizes is at least two. This is
+impossible. The set lies on one side and the other side provides
+the desired vertex.
+\end{proof}
+
+\paragraph{The floor surplus (Section 131).}
+Let $F_7$ denote the assumed cap-seven floor of Section 102.
+For each omitted pair $K$ let $n_K$ be the order after restoring
+the other four marks. Retain the full difference
+\[
+ D=\sum_{|K|=2}\bigl(F_7(n_K)+187-10n_K\bigr).
+\]
+Every summand is nonnegative, and at least one unit is gained
+whenever $n_K\le25$. For the vertex charge let $u$ indicate a
+private vertex and set $h=9-i-b(i)-d$. The layer test gives
+$6\le d+i\le9$, so $0\le h\le3$. We have
+\[
+ (10-i)C(i)+da(i)+9h\ge141-22i+9b(i)+3u.
+\]
+At $h=0$ the excess for $i=0,\ldots,6$ is $0,0,0,0,3,9,18$.
+Each unit of $h$ changes this by $9-a(i)$, negative only at
+$i=4,5$ where it equals $-1$. Summing as in Sections 103--104
+with the directed blank bound, and using the lemma's notation
+for weights $w(i)$, gives
+\[
+ 2589+9t+3p+D\le14e+22s+9L+t+H,\qquad L=306-2e-s-t.
+\]
+
+\paragraph{Two more exclusions (Sections 132--133).}
+At $e=131$ and $(t,p,s)=(5,23,38)$ we have $L=1$, $W=9$ and
+$H\ge19+D$. At $(6,19,38)$ we have $L=0$, $W=10$ and
+$H\ge24+D$. In either case $H\ge P-1$ and $D\le1$.
+
+All six rows have size at least six in the long-row test. Since
+their sizes sum to $38$, a mark $a$ has a row of size at least
+seven. At most four vertices are private to $a$. The remaining
+vertices in its row are independent, positive and at least three
+in number. By the lemma some positive vertex $x$ sees them all.
+Its label omits $a$ by disjointness along edges. For each mark
+$b$ on $x$ the rows of $a,b$ are disjoint, since any vertex
+carrying both would be adjacent to $x$ while sharing $b$.
+Omitting $a,b$ gives $n_K\le34-7-6+4=25$. There are at least
+two choices of $b$, giving $D\ge2$, a contradiction.
+
+Together with the previous scalar tests this leaves $42$ triples
+at $131$ edges and seven at $132$. At $131$ the counts for
+$t=0,\ldots,6$ are $1,3,6,10,12,9,1$. At $132$ the counts for
+$t=2,3,4$ are $1,3,3$. These are necessary conditions under the
+earlier floor hypotheses. Whether any listed triple passes the
+layer test remains open. Neither finite route enters Proposition 2.
 
 \paragraph{Verification status.}
 The new Lean sources, including \texttt{Erdos151.bound\_from\_63},
