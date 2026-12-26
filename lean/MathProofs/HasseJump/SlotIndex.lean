@@ -145,7 +145,7 @@ theorem recover_eq {xs : List V} (all : ∀ x, x ∈ xs) (ok : Feasible E S) :
   unfold recover
   refine Eq.trans (congrArg (decode E) ?_) (decode_eq ok)
   funext q
-  have h := idxOf_lt_length (questions_mem all q)
+  have h := List.idxOf_lt_length_iff.mpr (questions_mem all q)
   rw [List.getD_eq_getElem?_getD,List.getElem?_map,List.getElem?_eq_getElem h,
     List.getElem_idxOf h,Option.map_some,Option.getD_some]
 

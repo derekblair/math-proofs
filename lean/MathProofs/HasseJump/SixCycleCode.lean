@@ -51,7 +51,7 @@ theorem arc_bound : x.edges.length ≤ x.n * x.n := by
 def position (e : ↥x.graph.arcs) := x.edges.idxOf e.val
 
 theorem position_lt (e : ↥x.graph.arcs) : x.position e < x.edges.length :=
-  idxOf_lt_length (List.mem_toFinset.mp e.property)
+  List.idxOf_lt_length_iff.mpr (List.mem_toFinset.mp e.property)
 
 theorem position_injective : Function.Injective x.position := by
   intro e f h

@@ -35,7 +35,7 @@ theorem weave_pair (sep : Disjoint A B) (a : WeakOrder A) (b : WeakOrder B)
   apply sum_congr rfl
   intro z _
   by_cases ok : Same X (rank a ∘ p) (rank z) ∧ Same Y (rank b ∘ p) (rank z)
-  · rw [ite_eq_left ok]
+  · simp only [ite_eq_left ok]
     calc
       _ = (∑ w : WeakOrder ↥(A ∪ B),
           if (Same A (rank w) (rank a) ∧ Same B (rank w) (rank b)) ∧
@@ -49,7 +49,7 @@ theorem weave_pair (sep : Disjoint A B) (a : WeakOrder A) (b : WeakOrder B)
           · simp only [compress_eq,h,ite_true,and_true,ite_eq_right t,zero_mul]
         · simp [compress_eq,h]
       _ = _ := by rw [named_bridge sep p sx sy a b z ok.1 ok.2]; ring
-  · rw [ite_eq_right ok,mul_zero,mul_zero,mul_zero]
+  · simp only [ite_eq_right ok,mul_zero]
     apply sum_eq_zero
     intro w _
     by_cases h : Same (X ∪ Y) (rank w ∘ p) (rank z)
@@ -70,13 +70,15 @@ theorem weave_integral (sep : Disjoint A B)
       ∀ f z, Same A f g → Same B f h → Same (X ∪ Y) (f ∘ p) z → F f = G g h z) :
     integral (A ∪ B) F =
       integral A fun g => integral B fun h => weave X Y (u g) (v h) (G g h) := by
-  rw [slice _ A,integral]
+  rw [slice _ A]
+  unfold integral
   apply sum_congr rfl
   intro a _
-  rw [splitSum (fun w : WeakOrder ↥(A ∪ B) => compress B (rank w)),integral,mul_sum]
+  rw [splitSum (fun w : WeakOrder ↥(A ∪ B) => compress B (rank w)),mul_sum]
   apply sum_congr rfl
   intro b _
   obtain ⟨p,sx,sy,l,r,t⟩ := pick (rank a) (rank b)
+  dsimp only
   rw [← weave_congr l r,← weave_pair sep a b p sx sy F _ t]
   apply sum_congr rfl
   intro w _

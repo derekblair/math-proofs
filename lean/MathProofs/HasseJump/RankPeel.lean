@@ -109,13 +109,14 @@ theorem peel (cover : C ∪ B = D) (ne : C.Nonempty)
   apply sum_congr rfl
   intro b _
   by_cases h : G (rank b)
-  · rw [ite_eq_left h,mul_one,← source_slice cover ne dis sub b]
+  · simp only [ite_eq_left h,mul_one]
+    rw [← source_slice cover ne dis sub b]
     apply sum_congr rfl
     intro w _
     by_cases u : Same B (rank w) (rank b)
     · by_cases k : First C N (rank w) <;> simp [u,factor _ _ u,h,k]
     · simp [u]
-  · rw [ite_eq_right h,mul_zero,neg_zero]
+  · simp only [ite_eq_right h,mul_zero,neg_zero]
     apply sum_eq_zero
     intro w _
     by_cases u : Same B (rank w) (rank b)
