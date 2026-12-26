@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second uses tests on 34 vertices. Sections 94–101 give a separate computational argument for order 64, still conditional in Lean. We make no claim that H(n) equals 13 at a particular order.
+For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second uses tests on 34 vertices. Sections 94–101 give a separate computational argument for order 64, still conditional in Lean. Sections 102–105 narrow the tests at 131 and 132 edges using the same computations. We make no claim that H(n) equals 13 at a particular order.
 
 ### 1   From a free set to a transversal
 
@@ -1047,7 +1047,7 @@ The finite check gives edge minima 37, 44 and 51 at orders 19, 20 and 21. Its lo
 | 8 | 31–36 | 90, 99, 110, 121, 133, 144 |
 | 9 | 38–43 | 129, 140, 152, 163, 177, 191 |
 
-These three floors remove 119 and 120 edges from the 34-vertex tests. The Lean theorem bound_from_twenty requires the 44-edge floor for that step. At 132 edges the stronger floors in the induced sets of §77 invalidate ten of the eleven stored edge-count witnesses of §82. The witness at (3,23,39) passes these floors. Other counts might work at the ten affected triples, so all eleven remain open. The next argument avoids this test at order 64.
+These three floors remove 119 and 120 edges from the 34-vertex tests. The Lean theorem bound_from_twenty requires the 44-edge floor for that step. At 132 edges the stronger floors in the induced sets of §77 invalidate ten of the eleven stored edge-count witnesses of §82. The witness at (3,23,39) passes these floors. Other counts might work at the ten affected triples, so all eleven remain open. The next argument avoids this test at order 64. Section 105 revisits the counts.
 ---
 
 # A second layer of deletions
@@ -1143,6 +1143,47 @@ In the last case q = 9 and the link in G on the surviving F-neighbors of x has a
 ### 101   Scope
 
 At order 64 the star of §21 leaves at least 42 vertices including an active vertex. Trim to 42 keeping that vertex. The pair leaves at least 49 with the required x by §5. Gluing as in §3 therefore gives thirteen in both cases. This argument uses the six external computations in §§95–97. The new Lean source bound_from_active takes them as hypotheses and awaits a fresh build. Order 63 remains open. The kernel-checked unconditional range still begins at 65.
+---
+
+# Summing over four marks
+
+## A necessary inequality for every long row test
+
+### 102   Fifteen induced graphs
+
+Return to a residual Q with 34 vertices, e edges and six marks. Write i for the size of a vertex label, d for its degree in Q and t, p, s for the numbers of blanks, private vertices and incidences. For each choice of four marks take the vertices labeled within that choice and restore the four marks and their incident edges. As in §77, the resulting graph is triangle-free with independence cap seven. Indeed the two omitted marks extend any independent set here.
+
+For each graph with n vertices and E edges, §§22 and 97 give n ≤ 28 and E ≥ 10n − 187. At orders 25 to 28 the line gives 63, 73, 83 and 93. Define C(i) = (6 − i)(5 − i)/2 and a(i) = i(9 − i)/2. Each vertex occurs C(i) times. Its mark edges contribute iC(i). The ends of an edge in Q have disjoint labels of sizes i and j, so the edge occurs
+
+> C(i + j) = 14 − a(i) − a(j) + (i − 1)(j − 1) times.
+
+### 103   Two weighted edge counts
+
+The sum of the last products over edges is at most (t² + W²)/4, where W = s + t − 34. For this, discard the negative terms. The remaining sum counts edges among blanks and weighted edges among vertices with i ≥ 2, with weights i − 1 totaling W. In a triangle-free graph with nonnegative vertex weights totaling H, the sum of endpoint products is at most H²/4. Take a neighborhood of maximum weight b. It is independent. Counting from all vertices outside it covers every edge and costs at most b(H − b).
+
+The restored marks contribute 60 to the sum of the orders. Summing the fifteen inequalities and collecting the vertex terms gives
+
+> Σ [(10 − i)C(i) + da(i)] ≤ 14e + 2205 + (t² + W²)/4.
+
+---
+
+## The effect on the open triples
+
+### 104   Charging the missing degrees
+
+Set b = 1 at a blank and zero elsewhere, and u = 1 at a private vertex and zero elsewhere. The slack h = 9 − i − b − d is nonnegative by §35. It sums to L = 306 − 2e − s − t. Put r = 7 if s + 2t + p = 68 and r = 10 otherwise. In the equality case each label has size at most two, since each vertex contributes at least two to that sum. Thus r ≥ a(i) in either case. Substituting d = 9 − i − b − h and checking i from zero to six gives
+
+> (10 − i)C(i) + da(i) + rh ≥ 141 − 22i + 9b + 3u.
+
+Add over the vertices and apply §103. Since 34 · 141 − 2205 = 2589, we need
+
+> 4(2589 + 9t + 3p) ≤ 56e + 88s + 4rL + t² + W².
+
+### 105   Which counts survive?
+
+Apply this to the lists of §§72 and 80 before any exclusions by certificates. At 131 edges seventeen of 62 triples fail, including the four already excluded. At 132 edges five of twelve fail, including (6,20,36). The other four failures are (4,23,37), (4,24,37), (5,21,37) and (5,22,37). For example the first has L = 1, W = 7 and r = 7. The right side falls short by 35.
+
+Thus 45 triples at 131 and seven at 132 remain in this conditional test. Each of the eleven stored witnesses from §82 fails at least one individual four-mark floor. A different witness could still work for any surviving triple. The program mark_sums.py checks the arithmetic and the exclusion lists in RamseyMarkSums. The Lean source bound_from_mark_sums awaits verification. Order 63 remains open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

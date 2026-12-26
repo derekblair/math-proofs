@@ -1,6 +1,6 @@
 # Independent finite checks
 
-Run the thirteen Python 3 checks with assertions enabled. The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
+Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. The [tranche 35 checks](#active-vertices-and-four-marks) are below. The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
@@ -239,3 +239,23 @@ Run `python3 -IB check_seven.py` here. The check reads all twenty-one batches li
 Run `python3 -IB floor_extensions.py` for §§90–93. It lists one core each on 14 vertices with 20 edges and 15 vertices with 25 edges. It checks all four tight extensions, repeats the full 19-, 20- and 21-vertex exclusions by minimum-degree deletion, and prints adjacency masks of positive witnesses at 37, 44 and 51 edges. The code needs the Python standard library and uses the cap-zero through cap-five floors and cutoffs of RamseyEdges.lean. Use normal assertion checking. The formal reductions and the scope of the external computation are in [VERIFY-179](../../../VERIFY-179.md#tranche-34-2026-12-25).
 
 Run `python3 -IB floor_witnesses.py` to check the strengthened floors on all subsets of marks in each of the eleven stored 132-edge witnesses. Ten witnesses violate a floor, and the witness at (3,23,39) passes. The output counts violated inequalities per stored witness. It does not enumerate all configurations or alternative edge counts of a triple.
+
+## Active vertices and four marks
+
+Run these standard-library checks from this directory with assertions enabled. They use no external graph data. See [§§94–105](../paper.md) and the [recorded stdout digests](../../../VERIFY-179.md#tranche-35-2026-12-26).
+
+```sh
+python3 -IB tight_catalogue.py
+python3 -IB seven_extensions.py
+python3 -IB check_active.py
+python3 -IB active_examples.py
+python3 -IB mark_sums.py
+```
+
+1. `tight_catalogue.py` chooses a root at or below the deletion average. It uses `floor_extensions.py` for the smaller graphs and extensions. It excludes order 23 at cap six and checks nine catalog sizes at orders 19–21, including three empty families.
+2. `seven_extensions.py` builds the catalogs in memory and tests all required extensions through the budgets at orders 25–29. It maintains the independent sets missed by at least a given number of selected rows.
+3. `check_active.py` uses the same catalogs and independent-set list but tests subsets of rows directly. It also checks the deletion lines, the two active-vertex limits, the remaining space in each case and positive and negative controls on an edgeless six-set.
+4. `active_examples.py` reads the masks in [RamseyActiveExamples](../../../lean/MathProofs/Erdos151/RamseyActiveExamples.lean). It inspects symmetry, degrees, triangles and every forbidden-size subset without the recursive independent-set generator.
+5. `mark_sums.py` checks all disjoint pairs of labels against the fifteen mark choices, the per-vertex inequality and the cap-seven line. It applies the result to the lists from `count_triples.py` at 125 through 132 edges. It compares the two endpoint exclusion lists with [RamseyMarkSums](../../../lean/MathProofs/Erdos151/RamseyMarkSums.lean). A separate check of `hit_floor.json` rejects all eleven stored examples using the individual four-mark floors. The sum inequality excludes five of the original twelve count triples at 132, including the one excluded in Lean before tranche 35.
+
+The enumerations are external. The eight new Lean modules are **UNVERIFIED**. The proposed reductions expose the six finite hypotheses explicitly.
