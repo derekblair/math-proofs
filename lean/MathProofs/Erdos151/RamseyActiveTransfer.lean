@@ -69,7 +69,7 @@ theorem finish (p : Inputs V) (hk : G.CliqueFree 4) (bd : Bounded G) (core : Cor
   cases cut_plan core hk bd with
   | pair u v w R e l m f _ size =>
     have d := protected_degree core bd (mem_insert_self _ _) l m f
-    obtain ⟨I,i,t,j⟩ := eleven49 p core hk bd (by omega) m f d
+    obtain ⟨I,i,t,j⟩ := eleven49 p core hk bd (by omega) m f.symm d
     obtain ⟨ok,sz⟩ := glue G l i j
     rw [card_pair_eq_two_iff.mpr e.ne] at sz
     exact ⟨{u,v} ∪ I,by omega,ok⟩
