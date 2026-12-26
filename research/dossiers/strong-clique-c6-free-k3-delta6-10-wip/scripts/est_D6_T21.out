@@ -1,0 +1,8 @@
+D=6 T=21 cells=151
+ r0= 6 n=7..22 cells= 16  base_cnf(n=hi): vars=5552 clauses=14026  (n=lo: 539/987)
+ r0= 7 n=7..26 cells= 20  base_cnf(n=hi): vars=7886 clauses=22772  (n=lo: 539/988)
+ r0= 8 n=8..30 cells= 23  base_cnf(n=hi): vars=10701 clauses=35263  (n=lo: 1004/1927)
+ r0= 9 n=9..31 cells= 23  base_cnf(n=hi): vars=11828 clauses=43058  (n=lo: 1296/2619)
+ r0=10 n=10..32 cells= 23  base_cnf(n=hi): vars=12992 clauses=51995  (n=lo: 1625/3463)
+ r0=11 n=11..33 cells= 23  base_cnf(n=hi): vars=14193 clauses=62164  (n=lo: 1991/4483)
+ r0=12 n=12..34 cells= 23  base_cnf(n=hi): vars=15431 clauses=73658  (n=lo: 2394/5706)
