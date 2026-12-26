@@ -16,7 +16,8 @@ def addLink (G F A : SimpleGraph V) (R : Finset V) (x : V) : SimpleGraph V where
 
 theorem addLink_free (sub : F ≤ G) (c : GoodOn G R A B) (u : x ∈ R)
     (r : Rigid G F R 4) : TriangleFreeOn (addLink G F A R x) (R.erase x) := by
-  have le : addLink G F A R x ≤ G := fun _ _ e => e.elim (augment_le c.red) inside_le
+  have le : addLink G F A R x ≤ G :=
+    fun _ _ e => e.elim (fun h => augment_le c.red h) (fun h => h.1)
   have old {y z w} (i : w ∈ R.erase x) (e : (addLink G F A R x).Adj y z)
       (a : (addLink G F A R x).Adj y w) (b : (addLink G F A R x).Adj z w) :
       (augment G A).Adj y z := by
@@ -46,9 +47,10 @@ theorem restore_center (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
   let U := R.erase v \ D
   have room : 30 ≤ U.card := by
     have a : D.card ≤ 4 := outside_four core hk bd e
-    have b := card_le_card (show R.erase v ∩ D ⊆ D from inter_subset_right)
-    unfold U
-    rw [card_sdiff,card_erase_of_mem u]
+    have b : (R.erase v ∩ D).card ≤ D.card := card_le_card inter_subset_right
+    have split : U.card + (R.erase v ∩ D).card = (R.erase v).card :=
+      card_sdiff_add_card_inter (R.erase v) D
+    rw [card_erase_of_mem u, n] at split
     omega
   obtain ⟨T,s,t⟩ := exists_subset_card_eq room
   obtain ⟨I,i,size,ind⟩ := ramsey_eight_counting (R.erase v) _
