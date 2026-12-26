@@ -41,7 +41,16 @@ def step : Point q m → Point q m → Prop
   | .inr (c,r,b), .inr (d,s,a) => c = d ∧ (r ≠ s ∨ (b ≠ a ∧ I c r = none))
 
 instance : DecidableRel (step I) := by
-  rintro ((r|i)|⟨c,r,b⟩) ((s|j)|⟨d,s,a⟩) <;> simp only [step,marked] <;> infer_instance
+  rintro (x|⟨c,r,b⟩) (y|⟨d,s,a⟩)
+  · rcases x with r | i <;> rcases y with s | j
+    · exact isFalse id
+    · exact isFalse id
+    · exact isFalse id
+    · exact inferInstanceAs (Decidable (i < j))
+  · exact inferInstanceAs (Decidable (x = startAt I d s a))
+  · exact inferInstanceAs (Decidable (endAt I c r b = y))
+  · exact inferInstanceAs
+      (Decidable (c = d ∧ (r ≠ s ∨ (b ≠ a ∧ I c r = none))))
 
 def graph : Digraph (Point q m) where
   arcs := univ.filter fun e => step I e.1 e.2
@@ -50,7 +59,10 @@ def graph : Digraph (Point q m) where
     change x = y at e
     subst y
     have hx : step I x x := (mem_filter.mp h).2
-    rcases x with (r|i) | ⟨c,r,b⟩ <;> simp [step,marked] at hx
+    rcases x with (r|i) | ⟨c,r,b⟩
+    · exact hx
+    · exact (lt_irrefl i) hx
+    · simp [step] at hx
 
 theorem arc (x y : Point q m) : (x,y) ∈ (graph I).arcs ↔ step I x y := by
   simp [graph]
@@ -95,7 +107,8 @@ theorem compatible {f : Point q m → ℕ} (h : Ranked I U f)
 theorem slot_inj (dag : IsInducedDAG (graph I) U) : Set.InjOn slot (↑U : Set (Point q m)) := by
   obtain ⟨f,h⟩ := dag_iff.mp dag
   rintro (x|⟨c,r,b⟩) hx (y|⟨d,s,a⟩) hy e
-  · exact congrArg Sum.inl (Sum.inl.inj e)
+  · simp only [slot,Sum.inl.injEq] at e
+    rw [e]
   · simp [slot] at e
   · simp [slot] at e
   · simp only [slot,Sum.inr.injEq,Prod.mk.injEq] at e
@@ -128,7 +141,8 @@ theorem full (dag : IsInducedDAG (graph I) U) (size : quota q m ≤ U.card) :
   · intro x
     obtain ⟨y,hy,e⟩ := all (.inl x)
     rcases y with y | ⟨c,r,b⟩
-    · obtain rfl := Sum.inl.inj e
+    · simp only [slot,Sum.inl.injEq] at e
+      subst y
       exact hy
     · simp [slot] at e
   · intro c

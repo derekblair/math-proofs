@@ -39,7 +39,8 @@ theorem contacts_ne (meet : A.Supports G) (irr : ∀ x, ¬ G x x)
   have m := meet x y h.1
   intro eq
   have xy := A.separate x y m.1 m.2 (Option.some.inj eq)
-  exact irr y (xy ▸ h.1)
+  subst x
+  exact irr y h.1
 
 variable [DecidableEq V] [DecidableEq K]
 

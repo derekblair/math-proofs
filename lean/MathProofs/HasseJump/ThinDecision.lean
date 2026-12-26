@@ -67,10 +67,10 @@ theorem read_gaps (a : Fin (q+1) → ℕ) (b : Fin q → ℕ) (inc : StrictMono 
     · obtain ⟨i,lo,hi⟩ := h
       refine ⟨i,fun j u v => ?_⟩
       rcases lt_trichotomy i j with ij|ij|ij
-      · have bad := inc.monotone (show i.succ ≤ j.castSucc by omega)
+      · have bad := inc.monotone (show i.succ ≤ j.castSucc from ij)
         omega
       · exact ij
-      · have bad := inc.monotone (show j.succ ≤ i.castSucc by omega)
+      · have bad := inc.monotone (show j.succ ≤ i.castSucc from ij)
         omega
     · exact ⟨r,fun j u v => (h ⟨j,u,v⟩).elim⟩
   choose f hf using one
@@ -162,6 +162,6 @@ theorem hits_iff_assignment {w : List (Vertex (graph I))}
     (hw : w ∈ minJumpExts (R := rel (graph I)) univ) :
     Hits I ↔ ∀ c, ∃ r, I c r = some (assign I (kept (graph I) w) r) := by
   exact ⟨fun h => assign_hits (project_optimal _ hw).1 ((hits_iff_kept hw).mp h).ge,
-    fun h => ⟨_,h⟩⟩
+    fun h => ⟨assign I (kept (graph I) w),h⟩⟩
 
 end HasseJump.Thin
