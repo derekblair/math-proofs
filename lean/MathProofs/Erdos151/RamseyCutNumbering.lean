@@ -100,15 +100,12 @@ theorem link_correct (h : Thin G S k) (m : v ∈ S) (r : Layout G (dual G S v) g
   · exact iff_of_false (by simp [link])
       (neighbors_independent h.tf m (spoke_mem allW i) (spoke_mem allW j))
 
-theorem extend (h : Thin G S (k+1)) (m : v ∈ S) (r : Layout G (dual G S v) g f)
-    (n : S.card = target.length) (num : (neighborsIn G S v).card = d)
-    (budget : mass G S = mass G (dual G S v) + 2*(d+t))
-    {cert : List (List ℕ × List Slot)} (ok : certifies g k d t target cert = true) :
+theorem realize (h : Thin G S k) (m : v ∈ S) (r : Layout G (dual G S v) g f)
+    (n : S.card = target.length) (nd : ws.Nodup) (allW : ws.toFinset = neighborsIn G S v)
+    {p : V → ℕ} (enc : Encoded G S v g f p) {order : List Slot}
+    (test : matchesOrder g (ws.map p) target order = true) :
     ∃ F, Layout G S target F := by
-  obtain ⟨ws,p,nd,allW,enc,found⟩ := complete h m r num budget
-  obtain ⟨c,_,pass⟩ := List.any_eq_true.mp (List.all_eq_true.mp ok _ found)
-  have test : matchesOrder g (ws.map p) target c.2 = true := (Bool.and_eq_true_iff.mp pass).2
-  let pos := fun i => c.2.getD i root
+  let pos := fun i => order.getD i root
   let F := fun i => value v f ws (pos i)
   have each (i) (a : i < target.length) :=
     Bool.and_eq_true_iff.mp (List.all_eq_true.mp test i (List.mem_range.mpr a))
@@ -125,7 +122,8 @@ theorem extend (h : Thin G S (k+1)) (m : v ∈ S) (r : Layout G (dual G S v) g f
   · have distinct : Set.InjOn F ↑(range target.length) :=
       fun i a j b => inj i (mem_range.mp a) j (mem_range.mp b)
     have full : (range target.length).image F = S := by
-      apply eq_of_subset_of_card_le (image_subset_iff.mpr (fun i a => one i (mem_range.mp a)))
+      refine eq_of_subset_of_card_le ?_ ?_
+      · exact image_subset_iff.mpr (fun i a => one i (mem_range.mp a))
       simp only [card_image_of_injOn distinct,card_range,n,le_refl]
     intro x u
     obtain ⟨i,a,e⟩ := mem_image.mp (full.symm ▸ u : x ∈ (range target.length).image F)
@@ -133,6 +131,16 @@ theorem extend (h : Thin G S (k+1)) (m : v ∈ S) (r : Layout G (dual G S v) g f
   intro i a j b
   rw [(cells i a j b).2]
   exact link_correct h m r allW enc (each i a).1 (each j b).1
+
+theorem extend (h : Thin G S (k+1)) (m : v ∈ S) (r : Layout G (dual G S v) g f)
+    (n : S.card = target.length) (num : (neighborsIn G S v).card = d)
+    (budget : mass G S = mass G (dual G S v) + 2*(d+t))
+    {cert : List (List ℕ × List Slot)} (ok : certifies g k d t target cert = true) :
+    ∃ F, Layout G S target F := by
+  obtain ⟨ws,p,nd,allW,enc,found⟩ := complete h m r num budget
+  obtain ⟨c,_,pass⟩ := List.any_eq_true.mp (List.all_eq_true.mp ok _ found)
+  have test : matchesOrder g (ws.map p) target c.2 = true := (Bool.and_eq_true_iff.mp pass).2
+  exact realize h m r n nd allW enc test
 
 end
 end Erdos151.ActiveCuts.RowMasks.CutSearch
