@@ -16,6 +16,18 @@ def screened (σ : PrimeTable.Screening) (o : Order (Fin n)) (M p : ℕ)
     (WordSieve.wide n M p) (WordSieve.bound n M p) u
 
 open WordSieve in
+theorem screened_width (α : ℕ) (e : Ready o N v) (M p q : ℕ)
+    (hq : q ∈ moduli (divisors (depth o) o.vertices (boards α o v)) (bound n M p)) :
+    Nat.clog 2 q ≤ WordSieve.bits n M p := by
+  let D := divisors (depth o) o.vertices (boards α o v)
+  have hD : Nat.clog 2 D ≤ Route.height n * Sparse.perRow (Fin n) * n := by
+    simpa only [Arena.length_eq,Arena.depth_eq] using! (capture_bounds α e.tree).2
+  have ht := Nat.succ_le_succ (Nat.add_le_add (rounds_le n M p) hD)
+  have h := prime_bound D (Nat.clog 2 (2*bound n M p+1)) q hq
+  exact Nat.clog_mono_right 2 (h.trans (Nat.mul_le_mul (Nat.mul_le_mul_left 8 ht)
+    (Nat.succ_le_succ (Nat.clog_mono_right 2 ht))))
+
+open WordSieve in
 theorem screened_priced (σ : PrimeTable.Screening) (α : ℕ) (e : Ready o N v)
     (M p : ℕ) (u : Radix.Oracle) (z : ℤ) (c : ℕ → ℕ) (hz : |z| ≤ (bound n M p : ℤ))
     (hu : ∀ q (hp : Nat.Prime q), q.Coprime (divisors (depth o) o.vertices (boards α o v)) →
@@ -24,18 +36,12 @@ theorem screened_priced (σ : PrimeTable.Screening) (α : ℕ) (e : Ready o N v)
     screened σ o M p (boards α o v) u =
       (z,((moduli D (bound n M p)).map c).sum + setupColumns σ n D M p) := by
   let D := divisors (depth o) o.vertices (boards α o v)
-  obtain ⟨hd,hd'⟩ := capture_bounds α e.tree
-  have hD : Nat.clog 2 D ≤ Route.height n * Sparse.perRow (Fin n) * n := by
-    simpa only [Arena.length_eq,Arena.depth_eq] using! hd'
+  have hd := (capture_bounds α e.tree).1
   let B := bound n M p
   let b := WordSieve.bits n M p
   let qs := moduli D B
   obtain ⟨hl,_,hp,_⟩ := moduli_spec D B hd
-  have hw (q : ℕ) (hq : q ∈ qs) : Nat.clog 2 q ≤ b := by
-    have ht := Nat.succ_le_succ (Nat.add_le_add (rounds_le n M p) hD)
-    have h := prime_bound D (Nat.clog 2 (2*B+1)) q hq
-    exact Nat.clog_mono_right 2 (h.trans (Nat.mul_le_mul (Nat.mul_le_mul_left 8 ht)
-      (Nat.succ_le_succ (Nat.clog_mono_right 2 ht))))
+  have hw (q : ℕ) (hq : q ∈ qs) : Nat.clog 2 q ≤ b := screened_width α e M p q hq
   have hq (q : ℕ) (h : q ∈ qs) : q ≤ 2^b :=
     (Nat.le_pow_clog (by decide) _).trans (Nat.pow_le_pow_right (by decide) (hw q h))
   have hk : qs.prod < 2^wide n M p := by
