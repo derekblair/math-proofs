@@ -57,7 +57,7 @@ def oneWrite (E : Shared.Engine × Shared.Ram.Driver) (B q α : ℕ) (mem : Arra
   let k := bits (limit (Fin n))
   let M := viewCounts mem a
   let expected := fun (_ : Unit) => Shared.projectBlock E.1 B q (B+α+1) k s M
-  ⟨Shared.Ram.projectOn E.1 E.2 B q (B+α+1) k a.base.val mem.size s M,
+  ⟨Shared.Ram.projectOn E.2 B q (B+α+1) k a.base.val mem.size s M,
     fun b => Shared.Ram.residues xs.toFinset s q a.base.val b = (expected ()).1,
     fun _ => (expected ()).2⟩
 
