@@ -54,7 +54,7 @@ theorem runOpened_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin 
     (opening n b w α r (depth o) n + inputTraffic n b M p α + c) hz ?_
   dsimp only
   intro q h hg hw
-  letI : Fact q.Prime := ⟨h⟩
+  let : Fact q.Prime := ⟨h⟩
   have hb : q ≤ 2^b := (Nat.le_pow_clog (by decide) _).trans
     (Nat.pow_le_pow_right (by decide) hw)
   obtain ⟨he,hf,ht⟩ := decodeBoards_spec (compiled o N).1 hb w α hr hg
@@ -81,7 +81,7 @@ theorem measuredPaths_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (
   dsimp only [measuredPaths]
   apply runOpened_spec σ A α o N hr hp M (internal ks) _ (masked diag N ks u z) _ hb
   intro q h hq t ht he
-  letI : Fact q.Prime := ⟨h⟩
+  let : Fact q.Prime := ⟨h⟩
   exact WordSieve.pathStore_spec (o := o) _ M hq t ht hp he diag ks u z hu hz hk
 
 def measuredInject (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
@@ -110,7 +110,7 @@ theorem measuredInject_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order 
   rw [← WordSieve.target_eq o N 0 M u z w hm hu hz hw]
   apply runOpened_spec σ A α o N hr hp M p _ _ _ hb
   intro q h hq t ht he
-  letI : Fact q.Prime := ⟨h⟩
+  let : Fact q.Prime := ⟨h⟩
   obtain ⟨ha,hc⟩ := WordSieve.injectStore_spec (o := o) _ M hq t ht hp he u z w hu hz hw
   exact ⟨ha,Nat.add_le_add hc (Nat.mul_le_mul_right _ (WordSieve.sieveTransfers_le n p))⟩
 

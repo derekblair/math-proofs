@@ -74,7 +74,7 @@ theorem solve_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) 
     exact (writeTape_spec addr f (snapshot_fits o v e)).2.2.2.trans_le (writerFee_mono _ _ _ _ hs)
   have hq (q : ℕ) (h : q.Prime) (hg : q.Coprime (divisors d o.vertices (boards 0 o v)))
       (hw : Nat.clog 2 q ≤ b) : (u q h).1 = (z : ZMod q).val ∧ (u q h).2 ≤ C := by
-    letI : Fact q.Prime := ⟨h⟩
+    let : Fact q.Prime := ⟨h⟩
     have hb : q ≤ 2^b := (Nat.le_pow_clog (by decide) _).trans
       (Nat.pow_le_pow_right (by decide) hw)
     obtain ⟨t,fee,he,hh,hf,ht⟩ := ramOpen_spec e hb w addr hr hg

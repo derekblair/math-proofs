@@ -44,9 +44,9 @@ theorem applyGrid_spec (S B t out base : ℕ) (U : Input J J q) (a : Mem)
     have ht := grid_fits base _ _ hd hx
     obtain ⟨⟨b,eb,ew⟩,r⟩ := execute_spec S B t out z hd (residues I J q base)
       U a (residues_ready hz) hc (ho.trans hl) (ht.trans hs)
-    simp only [applyGrid,dif_pos hd]
+    simp only [applyGrid,dite_eq_left hd]
     exact ⟨⟨b,eb.widen hl ht,ew⟩,r⟩
-  · simp only [applyGrid,dif_neg hd,blocked]
+  · simp only [applyGrid,dite_eq_right hd,blocked]
     refine ⟨⟨a,Change.refl _ _ _,Change.refl _ _ _⟩,Prod.ext ?_ rfl⟩
     funext i j
     exact (hd (Fintype.card_pos_iff.mpr ⟨j⟩)).elim

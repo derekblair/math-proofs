@@ -62,7 +62,7 @@ theorem dot48 (B p : ℕ) (c v : ℕ → ℕ) :
     have hi := h i (by simp)
     have ht := ih (fun j hj => h j (List.mem_cons_of_mem _ hj))
     rw [dot,dot,ht]
-    simp only [entry,dif_pos hi]
+    simp only [entry,dite_eq_left hi]
 
 def finish (B p : ℕ) (T : Bank) (z : Fin 48 → Sq ℕ n) : Grid ℕ n :=
   hold (of fun (i j : Fin 4 × Fin n) => dot B p (entry fun r => T.P r (i.1,j.1))
@@ -130,9 +130,9 @@ def cropCost (B t d : ℕ) := squareCost B t (Nat.clog 4 d) + 2*d^2*t
 theorem prepare_eq (S B q t d : ℕ) (A C : Sq ℕ d) :
     prepare S B q t d A C = (MomentGrid.square S B q A C,cropCost B t d) := by
   by_cases h : q = 2
-  · simp only [prepare,if_pos h,crop,multiply_eq,hold_eq,decide_eq_true_eq,MomentGrid.square,
+  · simp only [prepare,ite_eq_left h,crop,multiply_eq,hold_eq,decide_eq_true_eq,MomentGrid.square,
       Rank48.binary,Rank48.square,cropCost]
-  · simp only [prepare,if_neg h,crop,multiply_eq,hold_eq,decide_eq_true_eq,MomentGrid.square,
+  · simp only [prepare,ite_eq_right h,crop,multiply_eq,hold_eq,decide_eq_true_eq,MomentGrid.square,
       Rank48.square,cropCost]
 
 end DyadicRank.Shared

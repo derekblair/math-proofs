@@ -62,7 +62,7 @@ theorem copyLoop_spec (α : ℕ) (src : Array (Word k)) (m : Word L) (hm : m.val
     have hs : src.size < 2^L := by rw [← hm]; exact m.isLt
     simp only [copyLoop,before_spec,hm,decide_eq_true_eq]
     by_cases h : i.val < src.size
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       have ha := advance_spec (L := L) (x := i.val) (y := 1) (by omega)
       have hb := advance_spec (L := L) (x := t.pos.val) (y := 1) (by omega)
       have hlen : src.size-i.val = src.size-(i.val+1)+1 := by omega
@@ -83,7 +83,7 @@ theorem copyLoop_spec (α : ℕ) (src : Array (Word k)) (m : Word L) (hm : m.val
         simp only [v,ha.1,hb.1,copyRate]
         ring
     · have he : src.toList.drop i.val = [] := List.drop_eq_nil_of_le (by simpa using (le_of_not_gt h))
-      rw [if_neg h,he,show i.val = src.size by omega]
+      rw [ite_eq_right h,he,show i.val = src.size by omega]
       simp
 
 def copyArray (α : ℕ) (src : Array (Word k)) (t : Tape k L) :=

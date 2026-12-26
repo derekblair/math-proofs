@@ -25,12 +25,12 @@ theorem panelTrial_spec (b k p : ℕ) (hp : p.Prime) (ho : p.Coprime 2)
     (hk : ∀ x y : s, (gram R s x y).natAbs < 2^k) :
     panelTrial b k R s p hp =
       (((gram R s).det : ZMod p).val,PanelDet.trialCost b k s.card) := by
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   have hn : p ≠ 2 := by
     intro h
     exact hp.coprime_iff_not_dvd.mp ho (by simp [h])
   have ht : SevenWords.Correct (Rank48.kernel b p (Rank48.generate b p)) p := by
-    simpa only [PanelVote.engine,if_neg hn] using (PanelVote.engine_ok (n := s.card) hb)
+    simpa only [PanelVote.engine,ite_eq_right hn] using (PanelVote.engine_ok (n := s.card) hb)
   let e : Fin s.card ≃ s := (Fintype.equivFinOfCardEq (Fintype.card_coe s)).symm
   let A := Gram.reduce p (gram R s)
   obtain ⟨hg,hc⟩ := gramWords_spec b k hp hb R s hk

@@ -124,7 +124,7 @@ theorem laneSum_spec (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
     rw [← padded_dot hd A C i j,Fintype.sum_prod_type]
     refine Finset.sum_congr rfl ?_
     intro k _
-    exact Matrix.mul_apply (piece hd A x.1 k) (piece hd C k y.1) x.2 y.2
+    exact Matrix.mul_apply (M := piece hd A x.1 k) (N := piece hd C k y.1) (i := x.2) (k := y.2)
   have h := WordSieve.collect_spec B hq f 0 g (fun _ => rfl) (List.ofFn id)
   simp only [List.map_ofFn,Function.comp_id,List.length_ofFn,Fin.sum_ofFn,e,
     zero_add,WordSieve.addCost] at h

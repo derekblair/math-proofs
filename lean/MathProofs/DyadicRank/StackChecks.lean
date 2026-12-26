@@ -23,9 +23,9 @@ theorem reserve_spec (hc : cap < 2^L) (hx : x < 2^L) (hn : n < 2^L) :
   simp only [reserve,Bits.adc_spec L x n 0 hx hn (by decide),Nat.add_zero]
   by_cases h : x+n < 2^L
   · have he : 2^L ≤ cap+(2^L-1-(x+n))+1 ↔ x+n ≤ cap := by omega
-    simp only [if_pos h,Bits.adc_spec L cap (2^L-1-(x+n)) 1 hc (by omega) (by decide),
+    simp only [ite_eq_left h,Bits.adc_spec L cap (2^L-1-(x+n)) 1 hc (by omega) (by decide),
       he,two_mul]
-  · rw [if_neg h,if_neg (show ¬ x+n ≤ cap by omega)]
+  · rw [ite_eq_right h,ite_eq_right (show ¬ x+n ≤ cap by omega)]
 
 theorem release_spec (hx : x < 2^L) (hn : n < 2^L) :
     release L x n = if n ≤ x then some (x-n,L+2) else none := by
@@ -68,10 +68,10 @@ theorem inspect_spec (hc : cap < 2^L) (p : Plan) (hx : x + peak p ≤ cap) :
   | frame n p ih =>
     rw [peak] at hx
     have hu : reserve L cap x n = some (x+n,2*L+3) := by
-      rw [reserve_spec (x := x) (n := n) hc (by omega) (by omega),if_pos (show x+n ≤ cap by omega)]
+      rw [reserve_spec (x := x) (n := n) hc (by omega) (by omega),ite_eq_left (show x+n ≤ cap by omega)]
     have hw : release L (x+n) n = some (x,L+2) := by
       rw [release_spec (L := L) (x := x+n) (n := n) (by omega) (by omega),
-        if_pos (show n ≤ x+n by omega),Nat.add_sub_cancel]
+        ite_eq_left (show n ≤ x+n by omega),Nat.add_sub_cancel]
     simp only [inspect,hu,ih (x := x+n) (by omega),hw,bill]
 
 theorem bill_le (L : ℕ) (p : Plan) : bill L p ≤ steps p*(2*L+3) := by

@@ -54,8 +54,8 @@ theorem blocked_eq (S B t d : ℕ) (A : I → D → ZMod q) (C : D → J → ZMo
   by_cases h : 0 < d
   · apply Prod.ext
     · funext i j
-      simp only [blocked,dif_pos h,tiles_eq,hold_eq,of_apply,MomentGrid.product,laneSum]
-    · simp only [blocked,dif_pos h,tiles_eq]
+      simp only [blocked,dite_eq_left h,tiles_eq,hold_eq,of_apply,MomentGrid.product,laneSum]
+    · simp only [blocked,dite_eq_left h,tiles_eq]
   · rw [show d = 0 by omega]
     apply Prod.ext
     · funext i j

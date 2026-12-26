@@ -76,10 +76,10 @@ theorem interpret_code (hc : cap < 2^L) (p : Plan) (l : List Move) (x c : ℕ)
   | frame n p ih =>
     rw [peak] at hx
     have hu : reserve L cap x n = some (x+n,2*L+3) := by
-      rw [reserve_spec (x := x) (n := n) hc (by omega) (by omega),if_pos (show x+n ≤ cap by omega)]
+      rw [reserve_spec (x := x) (n := n) hc (by omega) (by omega),ite_eq_left (show x+n ≤ cap by omega)]
     have hw : release L (x+n) n = some (x,L+2) := by
       rw [release_spec (L := L) (x := x+n) (n := n) (by omega) (by omega),
-        if_pos (show n ≤ x+n by omega),Nat.add_sub_cancel]
+        ite_eq_left (show n ≤ x+n by omega),Nat.add_sub_cancel]
     rw [code,List.cons_append,List.append_assoc,interpret,hu]
     simp only [List.cons_append,List.nil_append]
     rw [ih _ (x+n) _ (by omega),interpret,hw]

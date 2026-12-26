@@ -29,7 +29,7 @@ theorem tiledPaths_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin
   dsimp only [tiledPaths]
   apply runOpened_spec σ A α o N hr hp M (internal ks) _ (masked diag N ks u z) _ hb
   intro q h hq t ht he
-  letI : Fact q.Prime := ⟨h⟩
+  let : Fact q.Prime := ⟨h⟩
   exact MomentGrid.pathsAt_spec (o := o) _ M α hq t ht hp he diag ks u z hu hz hk
 
 def tiledInject (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
@@ -55,7 +55,7 @@ theorem tiledInject_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fi
   rw [← WordSieve.target_eq o N 0 M u z w hm hu hz hw]
   apply runOpened_spec σ A α o N hr hp M p _ _ _ hb
   intro q h hq t ht he
-  letI : Fact q.Prime := ⟨h⟩
+  let : Fact q.Prime := ⟨h⟩
   exact MomentGrid.injectAt_spec (o := o) _ M α hq t ht hp he u z w hu hz hw
 
 def tiledCopies (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n) (p : ℕ) :=

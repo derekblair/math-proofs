@@ -19,7 +19,7 @@ theorem covered (n B q a j : ℕ) (ha : a ≤ n)
   rw [Original.depth,max_self] at hj
   have h := Nat.pow_le_pow_right (by decide : 0 < 2) (hj.trans (Nat.clog_mono_right 2 ha))
   unfold kernel
-  exact if_pos h
+  exact ite_eq_left h
 
 variable [Fact q.Prime]
 

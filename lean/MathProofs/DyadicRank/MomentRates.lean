@@ -62,14 +62,14 @@ private theorem pair_grid {d X Y : ℕ} (hd : 0 < d) (hx : X ≤ d) (hy : Y ≤ 
 private theorem short_price (hr : 1 ≤ R) (hs : 0 < S) (hc : S < R^(p/2)) :
     ((if S < R then grid B S R S else grid B S S R : ℕ) : ℝ) ≤
       2 * tileCharge S R p w * rate B := by
-  simp only [tileCharge,← Nat.cast_pow,Nat.cast_lt,if_pos hc]
+  simp only [tileCharge,← Nat.cast_pow,Nat.cast_lt,ite_eq_left hc]
   by_cases h : S < R
-  · simp only [if_pos h]
+  · simp only [ite_eq_left h]
     exact (grid_le B S R S hs).trans (by
       rw [mul_assoc]
       exact le_mul_of_one_le_left (mul_nonneg (by unfold tiled; positivity) (rate_nonneg _))
         (by norm_num))
-  · simp only [if_neg h]
+  · simp only [ite_eq_right h]
     exact (grid_le B S S R hr).trans (by
       rw [mul_assoc]
       exact le_mul_of_one_le_left (mul_nonneg (by unfold tiled; positivity) (rate_nonneg _))
@@ -80,7 +80,7 @@ private theorem long_price (hr : 1 ≤ R) (hp : 2 ≤ p) (hc : R^(p/2) ≤ S) :
   have hu : R ≤ R^(p/2) := by simpa using Nat.pow_le_pow_right hr (show 1 ≤ p/2 by omega)
   have h₁ := not_lt.mpr (hu.trans hc)
   have h₂ := not_lt.mpr hc
-  simp only [tileCharge,← Nat.cast_pow,Nat.cast_lt,if_neg h₁,if_neg h₂]
+  simp only [tileCharge,← Nat.cast_pow,Nat.cast_lt,ite_eq_right h₁,ite_eq_right h₂]
   refine (grid_le _ _ _ _ (hr.trans hu)).trans ?_
   rw [mul_assoc]
   exact le_mul_of_one_le_left (mul_nonneg (by unfold tiled; positivity) (rate_nonneg _))
@@ -97,7 +97,7 @@ theorem stripFee_le (a : Rect V K) (hr : 1 ≤ R) (ha : ∀ z ∈ a, z.length �
   rw [Nat.cast_mul] at hu
   have hv := hu.trans (mul_le_mul_of_nonneg_left hg (Nat.cast_nonneg _))
   refine (add_le_add hv (mul_le_mul_of_nonneg_left (op_le B) (by positivity))).trans_eq ?_
-  simp only [rectCost,if_neg (not_le.mpr hs),if_pos hc]
+  simp only [rectCost,ite_eq_right (not_le.mpr hs),ite_eq_left hc]
   push_cast
   ring
 
@@ -117,7 +117,7 @@ theorem pairFee_le (a : Rect V K) (hr : 1 ≤ R) (ha : ∀ z ∈ a, z.length ≤
   rw [he,Nat.cast_add,Nat.cast_add,Nat.cast_mul (_ + _)]
   refine (add_le_add (add_le_add h₁ h₂)
     (mul_le_mul_of_nonneg_left (op_le B) (by positivity))).trans_eq ?_
-  simp only [rectCost,if_neg (not_le.mpr hs),if_neg (not_lt.mpr hc),k]
+  simp only [rectCost,ite_eq_right (not_le.mpr hs),ite_eq_right (not_lt.mpr hc),k]
   push_cast
   ring
 
@@ -132,7 +132,7 @@ private theorem many_le (n B : ℕ) (s t : Finset V) (u v : V → ZMod q) (a : R
     (hp : 2 ≤ a.length) :
     ((cross n B s t u v a).2 : ℝ) ≤ rectCost (span a) (s.card+t.card) w a * rate B := by
   obtain ⟨hr,ha⟩ := span_spec a
-  simp only [cross,if_neg (not_lt.mpr hp)]
+  simp only [cross,ite_eq_right (not_lt.mpr hp)]
   split
   next hs => simp [rectCost,hs]
   next hs =>
@@ -148,7 +148,7 @@ theorem cross_le (n B : ℕ) (s t : Finset V) (u v : V → ZMod q) (a : Rect V (
   · have h := blockT_ops_at R 1 hr u v hr a s t ha
     have e : exponent a.length w = (a.length : ℝ) := by
       simp [exponent,show a.length/2 = 0 by omega]
-    simp only [cross,if_pos hp,Nat.cast_mul,e,Real.rpow_natCast]
+    simp only [cross,ite_eq_left hp,Nat.cast_mul,e,Real.rpow_natCast]
     have ht := h.trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hs))
     refine mul_le_mul ?_ (op_le B) (by positivity) (by unfold overhead; positivity)
     exact ((Nat.cast_le (α := ℝ)).mpr ht).trans_eq (by unfold overhead; push_cast; ring)

@@ -50,7 +50,7 @@ theorem feedAt_spec (hb : q ≤ 2^b) (t : Index h p (panel N xs ys).1) (a : Pane
   let s := keys a.z.ids
   let k := bits (limit (Fin n))
   have he : feedAt b q (retainCounts h p xs a) = Bits.uniformFeed b k q R s := by
-    simp only [feedAt,retainCounts,rectangleWords_eq t,Bits.uniformFeed,dif_pos hq.out]
+    simp only [feedAt,retainCounts,rectangleWords_eq t,Bits.uniformFeed,dite_eq_left hq.out]
     rfl
   dsimp only
   rw [he]
@@ -60,7 +60,7 @@ theorem feedAt_spec (hb : q ≤ 2^b) (t : Index h p (panel N xs ys).1) (a : Pane
     have ha := (Bits.uniformAdjW_spec b k hb (Gram.reduce q (gram R s))).1
     have hm := Bits.feed_val b k q hq.out hb R s (Gram.reduce q (gram R s)).adjugate
       (Bits.cross_lt R s)
-    simp only [Bits.uniformFeed,dif_pos hq.out,Bits.uniformStep,hg,ha,hm]
+    simp only [Bits.uniformFeed,dite_eq_left hq.out,Bits.uniformStep,hg,ha,hm]
     exact congrArg ZMod.val (Bits.reduce_numerator q R s i j)
   · have hc := (Bits.uniformFeed_spec b q hq.out hb R s).2
     rw [Fintype.card_coe] at hc

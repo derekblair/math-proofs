@@ -37,7 +37,7 @@ theorem visit_ok [Fact q.Prime] (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^
     rw [visit]
     split
     next h =>
-      simp only [← countT_val,countT,if_pos h]
+      simp only [← countT_val,countT,ite_eq_left h]
     next =>
       have he : (left vs).length + (right vs).length = vs.length := by
         rw [← List.length_append,join]

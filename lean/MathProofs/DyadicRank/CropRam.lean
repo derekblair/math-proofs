@@ -58,9 +58,9 @@ theorem driver_spec (S B q t d : ℕ) :
   change Correct (driver S B q t d) (fun X Y => MomentGrid.square S B q X Y)
     (peak (cropPlan d)) (cropCost B t d)
   by_cases h : q = 2
-  · simp only [driver,MomentGrid.square,if_pos h,show decide (q = 2) = true by simp [h]]
+  · simp only [driver,MomentGrid.square,ite_eq_left h,show decide (q = 2) = true by simp [h]]
     exact cropped_spec B (Rank48.auxiliary S) t true (Rank48.generate B (Rank48.auxiliary S)) d
-  · simp only [driver,MomentGrid.square,if_neg h,show decide (q = 2) = false by simp [h]]
+  · simp only [driver,MomentGrid.square,ite_eq_right h,show decide (q = 2) = false by simp [h]]
     exact cropped_spec B q t false (Rank48.generate B q) d
 
 theorem driver_read (S B q t : ℕ) (A C : View d) (out z : ℕ) (a : Mem)

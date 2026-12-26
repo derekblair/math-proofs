@@ -29,7 +29,7 @@ theorem putRect_spec {z : ℕ} {a : Mem} (A : Mem → I → J → ℕ) (X : I �
   refine ⟨e,?_⟩
   funext i j
   have hi : (Cache.index I J (i,j)).val < area I J := (Cache.index I J (i,j)).isLt
-  simp only [getRect,putRect,r _ hi,Option.getD_some,linear,dif_pos hi,
+  simp only [getRect,putRect,r _ hi,Option.getD_some,linear,dite_eq_left hi,
     Fin.eta,Equiv.symm_apply_apply]
 
 def residues (I J : Type) [Fintype I] [Fintype J] (q z : ℕ) : Input I J q :=
@@ -82,7 +82,7 @@ theorem execute_spec (S B t out z : ℕ) (hd : 0 < d) (A : Input I D q) (C : Inp
     change (getRect I J out (putRect out (accumulate I D J B q z hd) v.1) i j : ZMod q) =
       MomentGrid.product S B d (A a) (C a) i j
     rw [r]
-    simp only [accumulate,v,ht,MomentGrid.product,dif_pos hd,MomentGrid.laneSum]
+    simp only [accumulate,v,ht,MomentGrid.product,dite_eq_left hd,MomentGrid.laneSum]
   · exact hw
 
 end DyadicRank.Shared.Ram

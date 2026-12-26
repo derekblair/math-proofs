@@ -29,7 +29,7 @@ theorem runPaths_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n
   dsimp only [runPaths]
   apply solve_spec σ A α o N hr hp M (internal ks) _ (masked diag N ks u z) _ hb
   intro q h hq t ht he
-  letI : Fact q.Prime := ⟨h⟩
+  let : Fact q.Prime := ⟨h⟩
   exact MomentGrid.pathsAt_spec (o := o) _ M α hq t ht hp he diag ks u z hu hz hk
 
 def runInject (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
@@ -55,7 +55,7 @@ theorem runInject_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin 
   rw [← WordSieve.target_eq o N 0 M u z w hm hu hz hw]
   apply solve_spec σ A α o N hr hp M p _ _ _ hb
   intro q h hq t ht he
-  letI : Fact q.Prime := ⟨h⟩
+  let : Fact q.Prime := ⟨h⟩
   exact MomentGrid.injectAt_spec (o := o) _ M α hq t ht hp he u z w hu hz hw
 
 def runCopies (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n) (p : ℕ) :=

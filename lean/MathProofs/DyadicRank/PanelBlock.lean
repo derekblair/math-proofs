@@ -59,7 +59,7 @@ theorem blockTable_eq (α : ℕ) (R : I → Finset (Fin n)) (s : Finset I) (hs :
   have he : (qs.map fun q => (q,f q)) = qs.map fun q => (q,Bits.uniformFeed b k q R s) := by
     apply List.map_congr_left
     intro q hq
-    rw [Bits.uniformFeed,dif_pos ((moduli_spec 1 _ Nat.one_pos).2.2.1 q hq).1]
+    rw [Bits.uniformFeed,dite_eq_left ((moduli_spec 1 _ Nat.one_pos).2.2.1 q hq).1]
     rfl
   simp only [blockTable,Bits.uniformTable,projection_prefix hs]
   change Bits.tableUsing α b _ s qs f = Bits.tableUsing α b _ s qs (fun q => Bits.uniformFeed b k q R s)

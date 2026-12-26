@@ -69,12 +69,12 @@ theorem emit_spec (f : Mem → ℕ → ℕ) (g : ℕ → ℕ) (k : ℕ)
     refine ⟨⟨by rw [Array.size_setIfInBounds,e.size],?_⟩,?_⟩
     · intro i hi
       have h₂ := e.same i (by omega)
-      rw [Array.getElem?_setIfInBounds,if_pos hw]
+      rw [Array.getElem?_setIfInBounds,ite_eq_left hw]
       split <;> first | exact h₂ | omega
     · intro i hi
       rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hi) with rfl|hlt
       · simp [Array.getElem?_setIfInBounds,hw,he]
-      · rw [Array.getElem?_setIfInBounds,if_pos hw]
+      · rw [Array.getElem?_setIfInBounds,ite_eq_left hw]
         split <;> first | exact r i hlt | omega
 
 def cell (M : Sq ℕ d) (i : ℕ) :=
@@ -94,7 +94,7 @@ theorem store_spec (A : View d) (M : Sq ℕ d) (hc : z+d^2 ≤ a.size)
   refine ⟨e,?_⟩
   ext i j
   have hi := (index d (i,j)).isLt
-  simp only [load,of_apply,store,r _ hi,Option.getD_some,cell,dif_pos hi,
+  simp only [load,of_apply,store,r _ hi,Option.getD_some,cell,dite_eq_left hi,
     Fin.eta,Equiv.symm_apply_apply]
 
 /-- A recursive job first uses scratch and then writes its destination.

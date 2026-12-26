@@ -27,7 +27,7 @@ theorem prefix_size (α : ℕ) (src : Array (Word k)) (m : Word L) (hm : m.val =
     have hs : v.data.size = t.data.size+1 := by simp [v]
     obtain ⟨hd,hp⟩ := ih (advance L i.val 1).1 v
       (by rw [ha]; omega) (by rw [hv]; omega)
-    simp only [copyLoop,before_spec,hm,decide_eq_true_eq,if_pos h]
+    simp only [copyLoop,before_spec,hm,decide_eq_true_eq,ite_eq_left h]
     exact ⟨hd.trans (by rw [hs]; omega),hp.trans (by rw [hv]; omega)⟩
 
 def Within (α cap : ℕ) (src : Array (Word k)) (t : Tape k L) : Prop :=

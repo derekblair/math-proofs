@@ -18,7 +18,7 @@ def blockMul (E : Engine) (m : ℕ) (A X : Block ℕ (2^m)) :=
 theorem blockMul_eq (B q t : ℕ) (h : 2^(m+1) ≤ S) (A X : Block ℕ (2^m)) :
     blockMul (prepare S B q t) m A X =
       (Quadrants.liftOp m (kernel S B q (m+1)) A X,cropCost B t (2^(m+1))) := by
-  simp only [blockMul,prepare_eq,Quadrants.liftOp,kernel,if_pos h]
+  simp only [blockMul,prepare_eq,Quadrants.liftOp,kernel,ite_eq_left h]
 
 def combineCost (B t d : ℕ) := d^2*(price B + 6*t)
 

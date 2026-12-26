@@ -90,7 +90,7 @@ theorem loop_spec {K : Job d} {f : Op d} {space cost : ℕ} (hk : Correct K f sp
     obtain ⟨ec,rc,tc⟩ := dispatch_spec hk (show k < n from h) z (X i) (Y i)
       (loop K fee z X Y a k).1 (hx i) (hy i) (by rw [e.size]; exact hs)
     rw [hx i e,hy i e] at rc
-    simp only [loop,dif_pos (show k < n from h)]
+    simp only [loop,dite_eq_left (show k < n from h)]
     refine ⟨e.trans (ec.widen (slot_ge d z k) le_rfl),?_,?_⟩
     · intro j hj
       rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hj) with he|hl

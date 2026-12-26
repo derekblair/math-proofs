@@ -65,7 +65,7 @@ theorem solve_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) 
     exact passFee_mono _ _ _ ((dataSize _ _ f).trans_le hs)
   have hq (q : ℕ) (h : q.Prime) (hg : q.Coprime (divisors (depth o) o.vertices (boards 0 o v)))
       (hw : Nat.clog 2 q ≤ b) : (u q h).1 = (z : ZMod q).val ∧ (u q h).2 ≤ C := by
-    letI : Fact q.Prime := ⟨h⟩
+    let : Fact q.Prime := ⟨h⟩
     have hb : q ≤ 2^b := (Nat.le_pow_clog (by decide) _).trans
       (Nat.pow_le_pow_right (by decide) hw)
     obtain ⟨he,hf,ht⟩ := openSnapshot_spec e hb w α hr hg
