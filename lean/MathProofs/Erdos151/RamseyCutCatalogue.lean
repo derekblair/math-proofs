@@ -33,8 +33,9 @@ theorem coversCuts_of_screen {g : List ℕ} {k d t n : ℕ} {graphs : List (List
   unfold recordsValid at ok
   have good := List.all_eq_true.mp ok c j
   refine List.any_eq_true.mpr ⟨c,j,?_⟩
-  simp only [Bool.and_eq_true,decide_eq_true_eq] at good ⊢
-  exact ⟨⟨⟨rfl,good.1.1⟩,good.1.2⟩,good.2⟩
+  -- Substitution has already made the row comparison reflexive.
+  simp only [Bool.and_eq_true, decide_eq_true_eq, true_and] at good ⊢
+  exact good
 
 noncomputable section
 open scoped Classical
