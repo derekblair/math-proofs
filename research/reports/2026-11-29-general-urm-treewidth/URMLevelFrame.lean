@@ -14,8 +14,7 @@ def Frame (M : Finset (Sym2 V)) (td : NiceTD V) (f : V → Fin (t+1))
 
 theorem shift_reads {b n m : ℕ} (s : Row b n m) (φ α : ℚ ↪o ℚ) :
     (readRanks s φ).image α = readRanks s (φ.trans α) := by
-  rw [readRanks,image_image]
-  rfl
+  rw [readRanks,image_image] <;> rfl
 
 theorem Frame.relabel (fr : Frame M td f x p) (h : td.SubtreeValid G t)
     (fit : InjectiveOnBag td.bag f) (s : Same (Graph.ground M td) p q) : Frame M td f x q := by

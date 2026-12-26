@@ -80,7 +80,7 @@ theorem cross_eq (p q : Bundle b) :
       simpa only [List.flatMap_cons,List.filterMap_cons,hz,Option.map_none,
         F,joinEmit,choices,empty_blocks,List.nil_append] using ih
     | some z =>
-      rw [List.flatMap_cons,List.filterMap_cons,hz,Option.map_some]
+      simp only [List.flatMap_cons,List.filterMap_cons,hz,Option.map_some]
       unfold points at ih ⊢
       rw [List.flatMap_cons]
       refine List.Perm.append ?_ ih

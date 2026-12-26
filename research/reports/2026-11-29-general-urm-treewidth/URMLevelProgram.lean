@@ -12,6 +12,14 @@ variable {V : Type} [LinearOrder V] [Fintype V] {G : SimpleGraph V}
 def startAt (M : Finset (Sym2 V)) (u : V) (i : Fin (t+1)) (x : Point (t+1)) :=
   if u ∈ satVerts M then rise i x else [x]
 
+theorem keep_yes {X : Type} {P : X → Prop} {x : X} (xs : List X) (yes : P x) :
+    Blocks.keep P (x::xs) = x :: Blocks.keep P xs := by
+  simp [Blocks.keep,yes]
+
+theorem keep_no {X : Type} {P : X → Prop} {x : X} (xs : List X) (no : ¬ P x) :
+    Blocks.keep P (x::xs) = Blocks.keep P xs := by
+  simp [Blocks.keep,no]
+
 theorem start_eq (z : Bundle (t+1)) (a : Ready M td f z.state.2.2)
     (h : (NiceTD.introV u td).SubtreeValid G t) (fit : InjectiveOnBag (insert u td.bag) f) :
     (z.levels.flatMap fun l => startAt M u (f u) (z,l)).Perm
@@ -35,9 +43,8 @@ theorem start_eq (z : Bundle (t+1)) (a : Ready M td f z.state.2.2)
       obtain ⟨c,_,rfl⟩ := List.mem_map.mp hy
       exact iff_of_true (act c) hit)
     have no : ¬ test z := fun e => old (e.mpr hit)
-    unfold Blocks.keep at yes ⊢
-    simp only [startAt,if_pos hit,List.filter_cons,decide_eq_false no,Bool.false_eq_true,
-      if_false,yes]
+    rw [keep_no _ no,yes]
+    simp only [startAt,if_pos hit]
     exact rise_eq _ _
   · have off : Blocks.keep test (cs.map (Bundle.activate (f u) z)) = [] := by
       generalize cs = ds
@@ -45,16 +52,15 @@ theorem start_eq (z : Bundle (t+1)) (a : Ready M td f z.state.2.2)
       | nil => rfl
       | cons c ds ih =>
         have no : ¬ test (Bundle.activate (f u) z c) := fun e => hit (e.mp (act c))
-        unfold Blocks.keep at ih ⊢
-        simp [no,ih]
+        rw [List.map_cons,keep_no _ no,ih]
     have ok : test z := iff_of_false old hit
-    unfold Blocks.keep at off ⊢
+    rw [keep_yes _ ok,off]
     have single (ls : Family) : (ls.flatMap fun l => [(z,l)]) = ls.map (Prod.mk z) := by
       induction ls with
       | nil => rfl
       | cons l ls ih => simp [ih]
-    simp only [startAt,if_neg hit,List.filter_cons,decide_eq_true ok,if_true,off,
-      single,points,List.flatMap_cons,List.flatMap_nil,List.append_nil] <;> exact List.Perm.refl _
+    simp only [startAt,if_neg hit,single,points,List.flatMap_cons,List.flatMap_nil,List.append_nil] <;>
+      exact List.Perm.refl _
 
 theorem start_book (h : (NiceTD.introV u td).SubtreeValid G t)
     (fit : InjectiveOnBag (insert u td.bag) f) (a : Ready M td f x.1.state.2.2)
@@ -173,6 +179,8 @@ theorem guided_book (hm : IsMatching G M) (h : td.SubtreeValid G t)
       (guided_bits hm hr cr locR other (listed hy)) fr gr
 
 end URMForestLift.Reduction.Cut.Census
+#print axioms URMForestLift.Reduction.Cut.Census.keep_yes
+#print axioms URMForestLift.Reduction.Cut.Census.keep_no
 #print axioms URMForestLift.Reduction.Cut.Census.start_eq
 #print axioms URMForestLift.Reduction.Cut.Census.start_book
 #print axioms URMForestLift.Reduction.Cut.Census.perm_eq
