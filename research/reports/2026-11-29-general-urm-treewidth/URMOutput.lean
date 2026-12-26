@@ -57,7 +57,7 @@ def row (d : V → Bool) (u : V → R) (w : E → R ×ₗ Bool) :
   (mask B b,d ∘ B.orderEmbOfFin rfl,endpoints B t,selected t w,indexRank (ranks B t u w))
 
 theorem row_read (d : V → Bool) (u : V → R) (w : E → R ×ₗ Bool) :
-    (decode (row B b t d u w)).read =
+    (Summary.Bits.decode (row B b t d u w)).read =
       pack (fun i => mask B b i = true) (fun i => d (B.orderEmbOfFin rfl i) = true)
         (endpoints B t) (fun i => selected t w i = true) (ranks B t u w) := by
   exact read_indexRank (mask B b) (d ∘ B.orderEmbOfFin rfl)
@@ -134,7 +134,8 @@ theorem emit_iff :
     (emit B b p w old X H d u hb inside).isSome = true ↔
     ∀ i ∈ H, (ofLex (w i)).2 = false → i ∈ accepted p w (fun e => e ∈ H) := by
   unfold emit
-  rw [Option.isSome_map,transition_ok (rank := u)]
+  rw [Option.isSome_map, transition_ok p w (fun i => i ∈ H) X b
+    (fun x => !(ofLex x).2) hb inside u]
   change (∀ i ∈ H, (!(ofLex (w i)).2) = true →
     i ∈ accepted p w (fun e => e ∈ H)) ↔ _
   have selected_iff (z : Bool) : (!z) = true ↔ z = false := by
