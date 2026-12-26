@@ -88,6 +88,30 @@ class PhaseTests(TestCase):
 
 
 class ReceiptTests(TestCase):
+    def test_combined_audit(self):
+        # Use all current declaration names to exercise the same spelling
+        # and namespace patterns as the Lean driver, with synthetic results.
+        requests = re.findall(r"^#print axioms (\S+)", driver["AUDIT"].read_text(), re.M)
+        reports = [f"'{name}' does not depend on any axioms" for name in requests]
+        reports[0] = f"'{requests[0]}' depends on axioms: [propext, Classical.choice]"
+        totals = "2 modules, 8000 stored entries, 7000 declarations, 5000 theorem entries"
+        union = "Axiom union [Classical.choice, Quot.sound, propext]"
+        check = driver["check_audit"]
+        with redirect_stdout(StringIO()):
+            check("\n".join([totals, union, *reports]), requests, 2)
+        for header in ([totals], [union], [totals, totals, union], [totals, union, union],
+                       [totals.replace("2 modules", "1 modules"), union],
+                       [totals.replace("8000", "1000"), union],
+                       [totals, "Axiom union [propext]"],
+                       [totals, "Axiom union [propext, Classical.choice, sorryAx]"]):
+            with self.subTest(header=header), self.assertRaises(ValueError):
+                check("\n".join([*header, *reports]), requests, 2)
+        for replacement in ([], [reports[0], reports[0]],
+                            [reports[0].replace("propext", "sorryAx")],
+                            ["'Unexpected' does not depend on any axioms"]):
+            with self.subTest(first=replacement), self.assertRaises(ValueError):
+                check("\n".join([totals, union, *replacement, *reports[1:]]), requests, 2)
+
     def test_missing_or_duplicate_check(self):
         messages = re.findall(r'^  IO[.]println "([^"]+)"$', driver["CHECKS"].read_text(), re.M)
         self.assertEqual(len(messages), 27)

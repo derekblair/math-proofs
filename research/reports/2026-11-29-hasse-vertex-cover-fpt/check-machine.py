@@ -152,9 +152,13 @@ def plan():
 
 def check_audit(output, requests, count):
     """Check the combined driver's output alone, excluding per-module print commands."""
-    if not re.search(rf"^{count} modules, \d+ stored entries, \d+ declarations, "
-                     r"\d+ theorem entries$", output, re.M):
-        raise ValueError("missing combined module totals")
+    totals = re.findall(r"^(\d+) modules, (\d+) stored entries, (\d+) declarations, "
+                        r"(\d+) theorem entries$", output, re.M)
+    if len(totals) != 1:
+        raise ValueError("missing or repeated combined module totals")
+    modules, entries, declarations, theorems = map(int, totals[0])
+    if modules != count or not entries >= declarations >= theorems > 0:
+        raise ValueError(f"inconsistent combined module totals: {totals[0]}")
     reports = Counter()
     used = set()
     for name, deps in re.findall(
@@ -166,7 +170,7 @@ def check_audit(output, requests, count):
         raise ValueError(f"unexpected or repeated axiom reports: {diff}")
     if missing := set(requests) - reports.keys():
         raise ValueError(f"missing axiom reports: {sorted(missing)}")
-    union = re.findall(r"^Axiom union \[([^]]*)\]", output, re.M)
+    union = re.findall(r"^Axiom union \[([^]]*)\]$", output, re.M)
     if len(union) != 1:
         raise ValueError("missing or repeated declaration audit")
     all_used = {a.strip() for a in union[0].split(",") if a.strip()}
