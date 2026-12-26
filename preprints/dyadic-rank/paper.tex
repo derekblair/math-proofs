@@ -4527,8 +4527,8 @@ opening price by
  \mathcal O_{\rm RAM}=\mathcal O_{\rm dir}+2+
               (Hnr+1+256nr)T_{\alpha'}(B).
 \]
-Section 88 adds the copy. Section 91 switches the three signed
-queries to a reservation shared across primes. The proposed per-row projection
+Section 88 adds the copy. Section 91 shares the reservation
+across primes and Section 95 shares the array. The proposed per-row projection
 rate remains $\soft(r^{9/5})$ at polylogarithmic widths.
 
 \head{Scope.}
@@ -4870,7 +4870,7 @@ costs $\lambda+1$. For the returned copy charge,
 \]
 This follows by induction from any already copied prefix
 (\code{answerLoop\_spec}, \code{packAnswers\_spec}).
-Each prime in the signed computation pays once for this copy.
+In the compact variant each prime pays once for this copy.
 Every branch at the prime reads the same packed answers.
 
 \head{Rate.}
@@ -4999,13 +4999,14 @@ the same tape and guide (\code{reserveTape\_spec}).
 \page{Sharing the reservation across primes}
 \begingroup\small
 \head{The oracle.}
-The signed solver stores $Z$ with the count tape. Each screened
+The compact variant stores $Z$ with the count tape. Each screened
 prime fetches the size and initializes $Z$ words to zero.
 The matrix pass starts its scratch region at $t$ as before.
-The signed path, injection and normalized copy computations
-now use \code{openSized} with zero survey charge. There is no
+The path, injection and normalized copy queries can all use
+\code{openSized} with zero survey charge. There is no
 rejection branch for an undersized continuation stack in this
 oracle. The exact survey remains available in \code{ramOpen}.
+Sections 93--96 keep the reservation and reuse the array.
 
 \head{Why spare words are harmless.}
 For a ready host and a screened prime, take any length $z$ with
@@ -5062,7 +5063,7 @@ and answer copy satisfies
 \]
 Here $F',L',P$ use the revised widths and factor $256$ in
 Sections 80, 83 and 88. The bound keeps the earlier allowance
-for control (\code{reserved\_exponent}). In \code{solve\_spec}
+for control (\code{reserved\_exponent}). In this variant
 the number of requests multiplies the per-prime bound, input
 traffic and query charge. The writer and $C_{\rm size}$ occur
 outside that product.
@@ -5085,5 +5086,195 @@ oracle. The data pass still needs control and address accounting.
 Temporary word widths, physical sharing and allocation, selection
 and traversal workspace, role profiles and end-to-end bit time
 remain open. The finite checks give no timing guarantee.
+\endgroup
+
+\page{Reading the current projection}
+\begingroup\small
+\head{Lifetime of a query.}
+For signed reconstruction the only outputs needed from a
+prime are a residue and its charge. All branches of the sieve
+at this prime finish before the next projection. This permits
+one matrix array to serve the entire run. Keep the reservation
+$Z=t+1+256M$ of Section 90. Use the completed prefix $[0,t)$
+directly for the left factors. The heap and count tape are
+separate, as before.
+
+\head{Independence of old contents.}
+Let $P$ be the directory plan and $h(P)$ its exact scratch
+peak. Give the pass any array $a$ of length $z\ge t+h(P)$.
+It returns $a'$ of the same length and a charge depending
+only on the plan and the arithmetic parameters. The directory
+invariant of Section 76 allows any reader agreeing with $a'$
+on the completed interval. In particular it allows the reader
+$i\mapsto a'[i]$ itself. Applying the stored hierarchy identity
+with this reader gives the reference hierarchy exactly.
+Hence the pair of hierarchy and charge is independent of the
+contents of $a$ (\code{liveOpen\_eq}). This argument imposes
+no condition on the preceding modulus.
+
+Now let $z=Z$ and take a prime $q\le 2^b$ at the width $B$
+of Section 66. By the raw word invariant, for each $i<t$,
+\[
+        i<Z<2^{\alpha'},\qquad a'[i]<q\le 2^B .
+\]
+For $t+h(P)\le i<Z$ the change bound gives $a'[i]=a[i]$.
+The entire reservation, including this slack, stays live
+while the query runs (\code{liveOpen\_space}).
+
+\head{Exact comparison.}
+Write $T=T_{\alpha'}(B)$. If the direct reader returns
+$(K,c_q)$, then \code{openSized} at the same length with
+zero survey charge returns
+\[
+             (K,c_q+ZT+C(t)).
+\]
+Indeed, start that pass with zeros and apply Section 86 to
+its prefix. Both readers now give the reference hierarchy.
+The pass charge is the same and the copy costs $C(t)$ of
+Section 88 (\code{liveOpen\_compact}). The size fetch is
+external to this equality.
+\endgroup
+
+\page{One initialization and a stateful reconstruction}
+\begingroup\small
+\head{A bounded cursor.}
+Write $a=\alpha'$ for the address width and $D=2a+1$ for the
+size transfer. Fetch $Z$ once. Starting with the empty array
+and cursor $i=0$, test for no carry in
+\[
+                 i+(2^a-1-Z)+1 .
+\]
+No carry means $i<Z$. Append zero at $i$ and advance the
+cursor by one. After $j\le Z$ successful iterations the array
+contains $j$ zeros and the cursor equals $j$. For the next
+write $j<Z$ gives $j+1\le Z<2^a$, so narrowing the increment
+is exact. Induction from an arbitrary starting cursor also
+gives the charge for every prefix (\code{fillLoop\_prefix},
+\code{fill\_addresses}).
+
+Use $Z+1$ as a termination bound. At $i=Z$ the last test
+takes the exit branch. The comparison and increment each
+cost $a$ columns, with one branch per test. Thus the initial
+array costs
+\[
+              I(Z)=D+Z(T+2a+1)+a+1
+\]
+including each transfer and the final test
+(\code{seedWorkspace\_spec}). The same formula covers a
+zero length. The reservation itself is at least one.
+
+\head{Threading the array through the prime list.}
+Allow an oracle to take a workspace $w$ and return
+$((y,c),w')$. Suppose that whenever a predicate $E(w)$
+holds the pair $(y,c)$ equals the ordinary oracle's reply
+and $E(w')$ holds. Process the tail of the certified list
+first, as in Section 17. On the empty list the state is
+$(1,0)$ for modulus and shifted value, the charge is zero
+and the workspace is unchanged. For a head $q$ use the
+tail's returned workspace. The induction hypothesis gives
+the same partial CRT state and charge. The premise supplies
+the same next residue and price, so both the mixed-radix
+update and the accumulated charge agree. Finishing the
+signed reconstruction and adding the screen charge preserve
+this equality (\code{consumeWith\_spec}, \code{generateWith\_spec}).
+\endgroup
+
+\page{The signed run on one workspace}
+\begingroup\small
+\head{Invariant.}
+Use $E(w)$ given by $|w|=Z$. Section 94 establishes it before
+the first prime. Section 93 preserves it for every call.
+Apply the query to the current hierarchy and return its
+residue, the sum of the opening, input and query charges,
+and the resulting workspace. Equality of the input hierarchy
+justifies equality of both query outputs even for a query
+whose price depends on its argument (\code{oracle\_refines}).
+
+For the screened list the divisor condition gives the edge
+kernel at width at most $r$. Thus the signed path and injection
+identities still apply. The division by $2p!$ for unweighted
+copies with $p\ge3$ remains outside the prime loop. Let $k$
+be the number of requests. With $Z_*=Hnr+1+256nr$, the part
+of the budget following the writer and $C_{\rm size}$ is
+\[
+ I(Z_*)+k\bigl(\mathcal O_{\rm live}+C_{\rm input}
+                   +C_{\rm query}\bigr)+C_{\rm screen+CRT}.
+\]
+The input and query terms are the bounds for one prime.
+The last term includes final decoding. The solver pays
+$I(Z)$ even when $k=0$ (\code{solve\_spec}).
+
+\head{Rank dependence.}
+Here $\mathcal O_{\rm live}$ is the opening allowance of
+Section 80 before initialization, including the two extra
+units of control. In Section 83 retain $P$ and take
+\[
+ \begin{aligned}
+ F_0&=U+Y_B+H T_{\alpha'}(H)+4(I_B+\tau)+2,\\
+ L_0&=H(K_B+Y_B).
+ \end{aligned}
+\]
+The count reduction and right factors are still linear in
+$r$. The fill is paid once and the answer copy has disappeared.
+Summing the split and row bounds as in Section 83 gives,
+for $r\ge1$,
+\[
+ c_q\le\mathcal O_{\rm live}\le(n+1)(F_0+rL_0+g_rP)
+ \le(n+1)\bigl(F_0+rL_0+(2r)^{9/5}P\bigr).
+\]
+This estimate in \code{liveOpen\_exponent} keeps the
+assumptions of Section 84.
+\endgroup
+
+\page{When reuse lowers the charge}
+\begingroup\small
+\head{Comparison at the same reservation.}
+Since $T=B+a+1$, we have $T+2a+1\le3T$. Also
+$D+a+1<3D$. Hence for $k\ge3$ and every length $z$,
+\[
+                    I(z)< k(zT+D).
+\]
+Three size reads and fills alone cover initialization with
+its cursor. For the budget use $z=Z_*$ and include the
+compact copy on the right. This gives
+\[
+ I(Z_*)+k\mathcal O_{\rm live}
+      < k\bigl(\mathcal O_{\rm compact}+D\bigr)
+\]
+by \code{fillFee\_lt} and \code{reuse\_lt}. Screening, input,
+query and reconstruction charges are common to both sides.
+There is no assertion of a saving for shorter lists.
+
+\head{Independent checks.}
+The same 27 signed inputs as in Section 92 gave 367 openings,
+including nine at two and 21 with empty prefixes. Three runs
+requested no primes. A separate implementation consumed the
+primes in reverse list order, read the current columns by
+address and extended the CRT state immediately. It checked
+the results by assignment enumeration and the normalized
+counts by edge sets. The maximum matrix length was $3\,101$
+words. All $5\,008$ answer words were checked. The suffix
+above the exact requirement stayed unchanged. Six further
+runs started with nonzero test values and agreed over
+43 openings. The fill cursor passed all 255 representable
+lengths at widths zero through seven.
+
+\begin{center}
+\begin{tabular}{lrr}
+ & Compact & Reused\\ \hline
+Size reads & 367 & 27\\
+Words initialized & $465\,663$ & $25\,135$\\
+Answer copy transfers & $10\,016$ & 0\\
+Size, fill and copy charges & $14\,635\,836$ & $1\,596\,724$
+\end{tabular}
+\end{center}
+
+\head{Scope.}
+Sections 93--96 are \textbf{PARTIAL} and the Lean sources
+are \textbf{UNVERIFIED}. The table gives logical charges
+and excludes common work. Physical allocation and sharing,
+temporary bit widths, remaining addresses and control,
+selection and traversal storage, role profiles and the
+end-to-end bit time remain open.
 \endgroup
 \end{document}
