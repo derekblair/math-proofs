@@ -38,6 +38,20 @@ noncomputable section
 variable {V : Type} [LinearOrder V] [Fintype V] [LinearOrder (Sym2 V)]
     {G : SimpleGraph V} {t n m : ℕ} {td : NiceTD V} {M : Finset (Sym2 V)} {ρ : V → ℚ} {u : V}
 
+theorem RowMap.partial_injection {L : Source M ρ td} {g : V → Fin (t+1)}
+    {x : Row (t+1) n m} (A : RowMap L x g) (fit : Program.InjectiveOnBag td.bag g) :
+    PartialInjection (inRow (boundary M td) g (fun i => (A.priv i).val)) := by
+  have bag : Program.InjectiveOnBag (boundary M td) g :=
+    fun a ha b hb => fit a (mem_inter.mp ha).1 b (mem_inter.mp hb).1
+  refine separate_slots (l := fromBag (boundary M td) g)
+    (r := fun i => some (A.priv i).val) ?_ ?_ ?_
+  · exact fun a b v ha hb =>
+      ((fromBag_iff bag a v).mp ha).2.symm.trans ((fromBag_iff bag b v).mp hb).2
+  · exact fun a b _ ha hb => A.priv.injective (Subtype.ext (Option.some.inj (ha.trans hb.symm)))
+  · intro a i v ha hi
+    have mem := ((fromBag_iff bag a v).mp ha).1
+    exact (mem_sdiff.mp (A.priv i).property).2 ((Option.some.inj hi).symm ▸ mem)
+
 def forget_view (L : Source M ρ td) {g : V → Fin (t+1)}
     (fit : Program.InjectiveOnBag td.bag g) (x : Row (t+1) n m) (A : RowMap L x g)
     (j : Fin (t+1)) (φ : ℚ ↪o ℚ)
@@ -45,17 +59,7 @@ def forget_view (L : Source M ρ td) {g : V → Fin (t+1)}
     Presentation (Forget.pairs x j) (segment x) L.reduced.tree.ends (data M ρ).weight
       ↑L.reduced.tree.edges := by
   let read := inRow (boundary M td) g (fun i => (A.priv i).val)
-  have bag : Program.InjectiveOnBag (boundary M td) g :=
-    fun a ha b hb => fit a (mem_inter.mp ha).1 b (mem_inter.mp hb).1
-  have inj : PartialInjection read := by
-    refine separate_slots (l := fromBag (boundary M td) g)
-      (r := fun i => some (A.priv i).val) ?_ ?_ ?_
-    · exact fun a b v ha hb =>
-        ((fromBag_iff bag a v).mp ha).2.symm.trans ((fromBag_iff bag b v).mp hb).2
-    · exact fun a b _ ha hb => A.priv.injective (Subtype.ext (Option.some.inj (ha.trans hb.symm)))
-    · intro a i v ha hi
-      have mem := ((fromBag_iff bag a v).mp ha).1
-      exact (mem_sdiff.mp (A.priv i).property).2 ((Option.some.inj hi).symm ▸ mem)
+  have inj := A.partial_injection fit
   refine ⟨A.name,movedSlots j read,moved_inj j inj,?_,?_,?_⟩
   · intro i
     have pair : (Forget.pairs x j i).map (movedSlots j read) (movedSlots j read) =
@@ -103,4 +107,5 @@ theorem forget_incidence (h : (NiceTD.forgetV u td).SubtreeValid G t)
 end
 end URMForestLift.Reduction.Graph
 #print axioms URMForestLift.Reduction.Incidence.lift_restrict
+#print axioms URMForestLift.Reduction.Graph.RowMap.partial_injection
 #print axioms URMForestLift.Reduction.Graph.forget_incidence
