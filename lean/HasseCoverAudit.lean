@@ -198,6 +198,7 @@ import HasseResumeHalt
 import HasseLagrangeFormula
 import HasseLagrangeSigns
 import HasseReconstructionTime
+import HasseRecordClock
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -295,7 +296,7 @@ open Lean
     `HasseSegmentSearch,
     `HasseSegmentValues, `HasseSegmentSeek, `HasseSearchCutoff,
     `HasseAutomaticReplay, `HasseReplayTimes, `HasseFlowReplay, `HasseCallClock, `HasseFlowCheckpoint, `HasseCallCheckpoint,
-    `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns, `HasseReconstructionTime]
+    `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns, `HasseReconstructionTime, `HasseRecordClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2756,3 +2757,14 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.reconstructionTicks
 #print axioms HasseCounting.Stack.SampleSweep.reconstruction_eq
 #print axioms HasseCounting.Stack.SampleSweep.reconstruction_bounds
+#print axioms HasseCounting.Stack.SampleSweep.Segment.recordFlow
+#print axioms HasseCounting.Stack.SampleSweep.Segment.reconstruct
+#print axioms HasseCounting.Stack.SampleSweep.Segment.suffixTicks
+#print axioms HasseCounting.Stack.SampleSweep.Segment.observeRecords
+#print axioms HasseCounting.Stack.SampleSweep.Segment.recordDuration
+#print axioms HasseCounting.Stack.SampleSweep.Segment.record_split
+#print axioms HasseCounting.Stack.SampleSweep.Segment.record_reaches
+#print axioms HasseCounting.Stack.SampleSweep.Segment.observeRecords_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.record_clock
+#print axioms HasseCounting.Stack.SampleSweep.Segment.literalCost_split
+#print axioms HasseCounting.Stack.SampleSweep.Segment.record_times
