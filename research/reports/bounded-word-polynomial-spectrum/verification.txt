@@ -1,0 +1,55 @@
+{
+  positive: 1920,
+  rejected: 2880,
+  exhaustive: 59046,
+  summaries: [
+    {
+      q: [Array],
+      states: 27,
+      alpha: 2,
+      C: 1,
+      minAt360: 128164,
+      relativeAt360: 0.9889197530864198
+    },
+    {
+      q: [Array],
+      states: 81,
+      alpha: 1.3333333333333333,
+      C: 1.8898815748423097,
+      minAt360: 3534,
+      relativeAt360: 0.7301777918488853
+    },
+    {
+      q: [Array],
+      states: 156,
+      alpha: 1.1428571428571428,
+      C: 2.6004900059896596,
+      minAt360: 1000,
+      relativeAt360: 0.460740340182067
+    },
+    {
+      q: [Array],
+      states: 153,
+      alpha: 2,
+      C: 2,
+      minAt360: 148103,
+      relativeAt360: 0.5713850308641976
+    },
+    {
+      q: [Array],
+      states: 273,
+      alpha: 2.5000000000000004,
+      C: 1.9999999999999998,
+      minAt360: 2827342,
+      relativeAt360: 0.5748997199238531
+    },
+    {
+      q: [Array],
+      states: 228,
+      alpha: 1.3333333333333333,
+      C: 2.9999999999999996,
+      minAt360: 2054,
+      relativeAt360: 0.26734732940274597
+    }
+  ]
+}

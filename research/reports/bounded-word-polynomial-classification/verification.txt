@@ -1,0 +1,2 @@
+643 idempotent types; heavy/light context cases [3924, 3484]
+unspaced comparison counterexample verified; light power exact entry checks: 33820

@@ -1,0 +1,2 @@
+{'threshold': 2000, 'degree lower bound': 33441, 'matrices': 500, 'positive witnesses': 110}
+300 DFA intersection exact differential reductions

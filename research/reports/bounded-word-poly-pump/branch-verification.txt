@@ -1,0 +1,1 @@
+31750 literal words, max-plus scores and exact runs; 8752 accepted words with a greedy-record multiplicity audit
