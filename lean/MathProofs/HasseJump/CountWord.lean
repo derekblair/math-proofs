@@ -130,13 +130,37 @@ private theorem digit_size (k : ℕ) (x ds : Word) :
   (csize_bools (ds.foldl (digit k x) [])).trans
     (Nat.succ_le_succ (Nat.mul_le_mul_left 3 (digit_bound k x ds)))
 
-set_option maxHeartbeats 800000 in
+/-- Convert the tupled machine step to a curried fold before substituting
+the arithmetic operation. The prefix obligation then has the same fold
+under `csize` as the size lemma. -/
+theorem pts_fold {γ β δ : Type} [Code γ] [Code β] [Code δ] (op : γ → β → δ → β)
+    (step : PTS M fun q : γ × β × δ => op q.1 q.2.1 q.2.2)
+    {E : A → γ} {I : A → β} {L : A → List δ} {S : A → ℕ}
+    (env : PTS M E) (init : PTS M I) (items : PTS M L) (size : PolyIn S csize)
+    (bound : ∀ i j, j ≤ (L i).length →
+      csize (((L i).take j).foldl (op (E i)) (I i)) ≤ S i) :
+    PTS M fun i => (L i).foldl (op (E i)) (I i) :=
+  pts_foldl_gen step env init items size bound
+
+/-- The second environment component is the multiplicand or the memory. -/
+theorem pts_fold_pair {γ β δ : Type} [Code γ] [Code β] [Code δ]
+    (op : ℕ → γ → β → δ → β)
+    (step : PTS M fun q : (ℕ × γ) × β × δ => op q.1.1 q.1.2 q.2.1 q.2.2)
+    {E : A → γ} {I : A → β} {L : A → List δ} {S : A → ℕ}
+    (p : PTS M K) (u : PTS M E) (init : PTS M I) (items : PTS M L)
+    (size : PolyIn S csize)
+    (bound : ∀ i j, j ≤ (L i).length →
+      csize (((L i).take j).foldl (op (K i) (E i)) (I i)) ≤ S i) :
+    PTS M fun i => (L i).foldl (op (K i) (E i)) (I i) :=
+  pts_fold (fun q : ℕ × γ => op q.1 q.2) step (p.pair u) init items size bound
+
 theorem pts_times (p : PTS M K) (u : PTS M X) (v : PTS M Y) :
     PTS M fun i => times (K i) (X i) (Y i) := by
   have pk : PolyIn K csize := p.2.mono fun i => Nat.le_succ (K i)
+  have size : PolyIn (fun i => 3*K i+1) csize :=
+    ((PolyIn.const 3).mul pk).add (PolyIn.const 1)
   unfold times
-  exact pts_foldl_gen pts_digit (p.pair u) (PTS.const ([] : Word)) (Frontier.pts_reverse v)
-    (((PolyIn.const 3).mul pk).add (PolyIn.const 1))
+  exact pts_fold_pair digit pts_digit p u (PTS.const ([] : Word)) (Frontier.pts_reverse v) size
     (fun i j _ => digit_size (K i) (X i) ((Y i).reverse.take j))
 
 end Cost

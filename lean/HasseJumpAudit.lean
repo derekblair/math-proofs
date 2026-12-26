@@ -1780,6 +1780,8 @@ section CountAudit
 #print axioms CountWord.times_spec
 #print axioms CountWord.pts_plus
 #print axioms CountWord.pts_minusOne
+#print axioms CountWord.pts_fold
+#print axioms CountWord.pts_fold_pair
 #print axioms CountWord.pts_times
 #check CountProgram.run_exact
 #check CountProgram.pts_run

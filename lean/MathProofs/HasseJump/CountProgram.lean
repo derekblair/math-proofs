@@ -118,7 +118,7 @@ theorem pts_line : PTS M fun q : ℕ × List Word × Line => line q.1 q.2.1 q.2.
   have n : PTS M fun q : ℕ × List Word × Line => q.1 := PTS.fst
   have pk : PolyIn (fun q : ℕ × List Word × Line => q.1) csize := n.2.mono fun q => Nat.le_succ q.1
   unfold line
-  refine pts_foldl_gen pts_accumulate (n.pair PTS.snd.fst')
+  refine pts_fold_pair accumulate pts_accumulate n PTS.snd.fst'
     (pts_takeB n (PTS.const ([] : Word))) PTS.snd.snd'
     (((PolyIn.const 3).mul pk).add (PolyIn.const 1)) ?_
   intro q i _
@@ -136,7 +136,7 @@ theorem pts_memory : PTS M fun q : ℕ × Plan => memory q.1 q.2 := by
     PolyIn.self.mono fun q => (length_le_csize _).trans (csize_snd_le q)
   have width := ((PolyIn.const 3).mul pk).add (PolyIn.const 2)
   unfold memory
-  refine pts_foldl_gen step n init PTS.snd
+  refine pts_fold push step n init PTS.snd
     (((len.add (PolyIn.const 2)).mul width).add (PolyIn.const 1)) ?_
   intro q i _
   refine (memory_size q.1 (q.2.take i)).trans ?_

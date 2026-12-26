@@ -73,26 +73,44 @@ theorem minimumJumps_size : PolyIn (fun p : Poset => csize (minimumJumps p))
     exact i.isLt
   exact size.trans (by unfold listBudget; nlinarith)
 
+/-- Charge a final pass on the input and a small witness. Keep the witness
+function abstract while rewriting the size of the pair. -/
+private theorem postprocess {α β γ : Type} [Code α] [Code β] [Code γ] {M : CostModel}
+    {f : α → β} {g : α × β → γ} {U D : α → ℕ}
+    (run : ∃ t, M.Runs f t ∧ PolyIn t (fun x => U x + D x))
+    (input : PolyIn csize D) (output : PolyIn (fun x => csize (f x)) D) (post : PTS M g) :
+    ∃ t, M.Runs (fun x => g (x,f x)) t ∧ PolyIn t (fun x => U x + D x) := by
+  obtain ⟨tr,r,pr⟩ := run
+  obtain ⟨c,ident⟩ := M.ident (α := α)
+  obtain ⟨ts,scan,ps⟩ := post.1
+  have size : PolyIn (fun x => csize (x,f x)) D := by
+    simp only [csize_prod]
+    exact (input.add output).add (PolyIn.const 1)
+  have d : PolyIn D (fun x => U x + D x) :=
+    PolyIn.self.mono fun _ => Nat.le_add_left _ _
+  have cost := PolyIn.comp (f := fun x => (x,f x)) ps size
+  exact ⟨_,M.comp (M.pair ident r) scan,
+    ((PolyIn.const c).add pr).add (PolyIn.comp (f := fun x : α => x) cost d)⟩
+
+private theorem minimumJumps_poly (M : CostModel) :
+    ∃ t, M.Runs minimumJumps t ∧
+      PolyIn t (fun p => Q (universeIndex (treewidth (HasseAdj p.code.rel))) + p.code.N) :=
+  recovery_poly (M := M) (P := fun p : Poset => p)
+    (W := fun p => units p.code.N) (D := fun p => p.code.N) PTS.ident
+    ((pts_posetCode.comp pts_N).comp pts_units) polyIn_csize_posets
+
 /-- The cost includes the final scan of the order matrix. -/
 theorem jumpResult_time (M : CostModel) :
     ∃ (time : Poset → ℕ) (C E : ℕ), M.Runs jumpResult time ∧
       ∀ p, time p ≤ C * ((Q (universeIndex (treewidth (HasseAdj p.code.rel))) + 1) *
-        (p.code.N + 1))^E := by
-  obtain ⟨tr,run,pr⟩ := recovery_poly (M := M) (P := fun p : Poset => p)
-    (W := fun p => units p.code.N) (D := fun p => p.code.N) PTS.ident
-    ((pts_posetCode.comp pts_N).comp pts_units) polyIn_csize_posets
-  obtain ⟨c,ident⟩ := M.ident (α := Poset)
-  obtain ⟨ts,scan,ps⟩ := (pts_report (M := M)).1
-  have input : PolyIn (fun p : Poset => csize (p,minimumJumps p)) (fun p => p.code.N) :=
-    (polyIn_csize_posets.add minimumJumps_size).add (PolyIn.const 1)
-  have post := PolyIn.comp (f := fun p => (p,minimumJumps p)) ps input
-  let s := fun p : Poset => Q (universeIndex (treewidth (HasseAdj p.code.rel))) + p.code.N
-  have n : PolyIn (fun p : Poset => p.code.N) s :=
-    (show PolyIn s s from PolyIn.self).mono fun _ => Nat.le_add_left _ _
-  refine product_time (U := fun p => Q (universeIndex (treewidth (HasseAdj p.code.rel))))
-    (D := fun p => p.code.N) ?_
-  exact ⟨_,M.comp (M.pair ident run) scan,
-    ((PolyIn.const c).add pr).add (PolyIn.comp (f := fun p : Poset => p) post n)⟩
+        (p.code.N + 1))^E :=
+  product_time (F := jumpResult)
+    (U := fun p => Q (universeIndex (treewidth (HasseAdj p.code.rel))))
+    (D := fun p => p.code.N)
+    (postprocess (f := minimumJumps) (g := report)
+      (U := fun p => Q (universeIndex (treewidth (HasseAdj p.code.rel))))
+      (D := fun p => p.code.N) (minimumJumps_poly M) polyIn_csize_posets
+      minimumJumps_size pts_report)
 
 /-- Value and witness, with the parameter dependence written out explicitly. -/
 theorem jumpResult_bound (M : CostModel) :

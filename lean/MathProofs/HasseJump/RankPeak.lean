@@ -33,7 +33,9 @@ theorem model_peak (A : Finset V) (E : Arcs V) (b : List V) :
   refine sum_congr rfl fun a _ => congrArg (fun x => charge a * x) ?_
   by_cases t : Legal p E (rank a)
   · have r := ((legal_iff p).mp t).1
-    rw [cell,cell,ite_eq_left t,ite_eq_left t,(h _ _ r _ (score_le w _)).1]
+    simp only [cell,t,ite_true]
+    exact congrArg (fun z => polarity (cardRel (tied E (rank a))) * z)
+      (h _ _ r _ (score_le w _)).1
   · simp [cell,t]
 
 def targets (T : Table) : Finset Row :=

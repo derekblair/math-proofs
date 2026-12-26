@@ -94,11 +94,11 @@ noncomputable def feedback (x : Instance) := dfvs x.graph
 theorem answer_size : PolyIn (fun x : Instance => csize (x.raw,jumpValue x.reduce)) Instance.n := by
   have hj : PolyIn (fun x : Instance => csize (jumpValue x.reduce)) Instance.n := by
     refine ⟨5,2,fun x => ?_⟩
-    have h := output_size x
     change jumpValue x.reduce + 1 ≤ 5 * (x.n + 1)^2
     unfold jumpValue jumpNumber
-    have : x.reduce.val.code.N + 1 ≤ 5 * (x.n + 1)^2 := by nlinarith
-    omega
+    have le := (Nat.sub_le x.reduce.val.code.N 1).trans (output_size x)
+    refine le_trans ?_ (le_of_eq (Nat.succ_mul 4 ((x.n + 1)^2)).symm)
+    exact Nat.add_le_add ((Nat.sub_le _ _).trans le) (one_le_succ_pow x.n 2)
   exact (input_size.add hj).add (PolyIn.const 1)
 
 /-- One call on the exact matrix. The polynomial overhead includes
