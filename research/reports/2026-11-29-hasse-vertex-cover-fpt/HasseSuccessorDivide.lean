@@ -37,6 +37,21 @@ structure CellScratch (v : Store Reg) : Prop where
   temp : v tmp = []
   dest : v total = []
 
+theorem transferQuotient (v : Store Reg) (hv : CellScratch v) (w y : ℕ)
+    (num divisor : ℤ) :
+    let u := v[a ↦ enc (w+1) num][b ↦ enc (w+1) divisor]
+    RunsLE (divFlow alu) u (u[a ↦ []][b ↦ []][c ↦ enc (w+1) y])
+      (15*(w+2) + Div.ticks (w+1) (w+1)) →
+    RunsLE finishCell u (v[total ↦ enc (w+1) y]) (finishCellCost w) := by
+  intro u run
+  let t := u[a ↦ List.nil][b ↦ List.nil][c ↦ enc (w+1) y]
+  have mv := moveWord_runs (A := c) (B := total) (T := tmp) (by decide)
+    (enc (w+1) y) (s := t) rfl hv.temp
+  refine (run.seq (mv.le le_rfl)).congr rfl ?_ (by rw [enc_length]; exact le_rfl)
+  rw [show t total = [] from hv.dest, List.append_nil]
+  funext q
+  cases q <;> first | rfl | exact hv.left.symm | exact hv.right.symm | exact hv.out.symm
+
 /-- The two supplied determinant words are consumed. The only change to
 the pre-assembly store is the numerator expected by successorBank_runs. -/
 theorem finishCell_runs (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B)
@@ -66,12 +81,6 @@ theorem finishCell_runs (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M)
     unfold N
     rw [FrameSolve.run_cells h, hy, Rat.num_natCast]
   rw [ey]
-  let t := u[a ↦ List.nil][b ↦ List.nil][c ↦ enc (w+1) y]
-  have mv := moveWord_runs (A := c) (B := total) (T := tmp) (by decide)
-    (enc (w+1) y) (s := t) rfl hv.temp
-  refine (run.seq (mv.le le_rfl)).congr rfl ?_ (by rw [enc_length]; exact le_rfl)
-  rw [show t total = [] from hv.dest, List.append_nil]
-  funext q
-  cases q <;> first | rfl | exact hv.left.symm | exact hv.right.symm | exact hv.out.symm
+  exact transferQuotient v hv w y num divisor run
 
 end HasseCounting.Stack.SampleSweep
