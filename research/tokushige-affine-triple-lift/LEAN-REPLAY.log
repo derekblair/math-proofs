@@ -1,0 +1,4 @@
+Lean 4.34.1, lean --stdin, exit 0
+'TernaryAffineTriple.simultaneous_of_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TernaryAffineTriple.fixed_order_iff' depends on axioms: [propext]
+'TernaryAffineTriple.lift_residual_band' depends on axioms: [propext, Classical.choice, Quot.sound]
