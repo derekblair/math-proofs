@@ -231,10 +231,11 @@ sequential record scans therefore suffice for fixed-parameter bit time.
 The stack proofs await verification. For $L=n^2+n+1$ input bits the
 proposed bound is $C(k)(L+1)^4$, with $285xL^2$ at $h=0$ and
 $(51+238(2k)^{2k})L^3$ at $h=n>0$ after shortcuts.
-For $0<h<n$, each of $q$ compatible orders uses $a\ge x$ samples.
-Here $h\ge2$ and the pair width $W\ge8(2^{400}x)^3$, so $a^2$ pair
-products cost at least $4a^2W^2\ge 2^{2408}L^4\ge 2^{2422}$ steps.
-One edge with arbitrarily many isolated labels rules out cubic time at
-$k=1$ for both programs. The tests add $q(3h+5)$ steps. A proposed
-replay skips interpolation at the same orders and subtotals in both runs.}
+For $0<h<n$, $h\ge2$ and each of $q$ compatible orders uses $a\ge x$
+samples. At width $W\ge8(2^{400}x)^3$, pair products cost at least
+$4a^2W^2\ge2^{2408}L^4\ge2^{2422}$ steps per order. One edge and
+isolated labels exclude cubic time at $k=1$ for both programs.
+Replacing interpolation by convolution leaves $s$ ordinary steps through
+halt. The proposed minimum replay budgets are $s$ for the original
+program and $s+q(3h+5)$ with the two extra tests per call.}
 \end{document}

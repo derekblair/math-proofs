@@ -233,7 +233,7 @@ The later bundles below establish the support-layer link. Run the historical rep
 `bash research/reports/2026-11-29-hasse-vertex-cover-fpt/check.sh`
 from the repository root. The report checks are separate from the default
 Lean package CI. The full machine check requires `check.sh --full NEW_DIR`
-on a build host. See the [standalone verification instructions](../../../VERIFY-187.md#tranche-38-halt-times-and-the-quartic-exponent).
+on a build host. See the [standalone verification instructions](../../../VERIFY-187.md#tranche-40-search-cutoffs-and-literal-clocks).
 
 The latest verification bundle checks the actual polynomial restriction
 coefficients and concrete station dual kernel, multinomial CE contraction,
@@ -459,7 +459,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 39 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 40 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -609,14 +609,33 @@ are fixed, the entry stores agree. Two different times to the same
 entry would give two different halt times after appending the same
 terminating suffix. This gives uniqueness of the entire record.
 
-The [search](HasseSegmentSearch.lean) observes the compiled labels and
-reads the accumulator. It requires no proposed answer or segment times.
-Its success implies acceptance by the canonical checker. A general
-proof of success given enough fuel remains open. The [Lean driver](../../../lean/HasseCoverChecks.lean)
-requests separate searches in both programs on seven examples. The
-[Python model](check_segments.py) and [record checks](check-system-records.py)
-matched 13,120 subtotals and contributions on all 4,474 labelled posets
-through five labels.
+### Finding the schedule without a clock
+
+The [search](HasseSegmentSearch.lean) computes the next tuple's
+expected subtotal once, then looks for both the entry label and its
+complete store. It records the actual distance and reads back the
+accumulator. Even with no fuel left, it tests the current configuration
+before taking a step. An earlier match would revisit exactly the same
+configuration on a terminating run. Appending the same suffix to both
+visits would give two different halt times. This is the main step in
+the [proof for one cut](HasseSegmentSeek.lean).
+
+Let $s$ be the sum of the recorded distances and the last segment
+through halt. The [proposed proof for the entire search](HasseSearchCutoff.lean)
+gives the same unique schedule at every budget of at least $s$ for the
+original controller or $s+q(3h+5)$ for the adaptive one. Smaller
+budgets give a timeout. The first search checks its result in both
+programs. The fuel counts ordinary transitions in the indicated program.
+It excludes validation, retries and the convolution replacing each call.
+
+The [automatic observer](HasseAutomaticReplay.lean) tries powers of
+two from one. For a proper nonempty core it uses the original search.
+Otherwise it runs the adaptive program without cuts. The proposed
+`automatic_spec` identifies its output on every input with the binary
+count and gives the least successful exponent. For example, one edge
+and an isolated label take 4,810 ordinary steps in the original
+controller and 4,821 in the adaptive one. The first successful power
+of two is 8,192. These are [Python predictions](check_segments.py).
 
 ### Cost of literal replay
 
@@ -628,9 +647,18 @@ $2^{2408}L^4\ge2^{2422}$. Even without a proper core the original
 program always interpolates and remains live at $2^{104}$ steps.
 The cuts avoid measuring these durations.
 
-The coordinator's tranche 38 receipt covers 40 modules. See the
-[verification record](../../../VERIFY-187.md#tranche-39-canonical-replay-schedules)
-for the pending 326-module audit, executable checks and kernel replay.
+The [literal observers](HasseReplayTimes.lean) use the same doubling
+procedure on unmodified code. The [flow clock](HasseFlowReplay.lean)
+gives the original interpolation a fresh halt label and discounts
+exactly that step. The [call observer](HasseCallClock.lean) constructs
+the nine entry stacks from the input, tuple and accumulator. It gets the
+return store from the flow. If $c_i$ is its duration on cut $i$, the
+proposed literal clocks are $s+\sum_i c_i$ and $s+\sum_i c_i+q(3h+5)$.
+Neither the search nor the Python checks computed the $c_i$.
+
+The coordinator's tranche 39 receipt covers 40 modules. See the
+[verification record](../../../VERIFY-187.md#tranche-40-search-cutoffs-and-literal-clocks)
+for the pending 332-module audit, executable checks and kernel replay.
 Literal execution of unmodified interpolation through halt remains open.
 
 ## Near-optimal jump score histograms
