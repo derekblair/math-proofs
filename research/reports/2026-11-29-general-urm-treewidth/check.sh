@@ -72,6 +72,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMIncLineage \
         URMIncIntro \
         URMIncVertices \
+        URMIncEdges \
+        URMIncMerge \
         URMLevelOrder \
         URMLevelRoute \
         URMLevelMix \
