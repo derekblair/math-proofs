@@ -142,6 +142,65 @@ def guided(program, maps, width, m, stats):
     return sum((-1)**(len(m) + len(mask)) for _, mask in points.values())
 
 
+def indices(program, maps, width, edges, weights, req, ban, winners, top, stats):
+    """Extra masks intersect the original constraints. Fix the original top."""
+    allowed = frozenset(edges) - ban
+    # A nonedge and a repeated decision exercise both degenerate branches.
+    extra = (-2, -1)
+    decisions = [extra, *edges, *edges[:1]]
+    initial = allowed | {extra}
+
+    @cache
+    def probe(q, d):
+        forced = req | q
+        if not forced <= set(edges):
+            stats["absent_edges"] += 1
+            return Counter()
+        forbidden = set(edges) - (allowed & d)
+        row = list(slots.evaluate(program, maps, width, weights, forced, forbidden, Counter()))[-1]
+        stats["table_probes"] += 1
+        if not row:
+            return Counter()
+        (score, histogram), = row.values()
+        assert score <= top
+        if score < top:
+            stats["lower_optima"] += 1
+            return Counter()
+        return histogram
+
+    for k in [None, *sorted({len(m) for m in winners})]:
+        family = [m for m in winners if k is None or len(m) == k]
+        family.sort(key=lambda m: tuple(e in m for e in decisions))
+
+        def count(q, d):
+            poly = probe(q, d)
+            answer = poly.total() if k is None else poly[k]
+            assert answer == sum(q <= m <= d for m in family)
+            return answer
+
+        assert count(frozenset(), initial) == len(family)
+        assert count(frozenset({extra}), initial) == 0
+        for i, m in enumerate(family):
+            q, d, rank = frozenset(), initial, 0
+            for e in decisions:
+                if e in m:
+                    rank += count(q, d - {e})
+                    q = q | {e}
+                else:
+                    d = d - {e}
+            assert rank == i and q == m
+            q, d = frozenset(), initial
+            for e in decisions:
+                skip = count(q, d - {e})
+                if rank < skip:
+                    d = d - {e}
+                else:
+                    q = q | {e}
+                    rank -= skip
+            assert rank == 0 and q == m
+            stats["size_indices" if k is not None else "all_indices"] += 1
+
+
 def check(n, edges, bags, parents, stats):
     program = normalize(n, edges, bags, parents)
     width = max(1, max(len(node.bag) for node in program))
@@ -161,6 +220,11 @@ def check(n, edges, bags, parents, stats):
             actual = list(slots.evaluate(program, maps, width, weights, req, ban, Counter()))[-1]
             assert actual == expected
             stats["histograms"] += 1
+            if actual:
+                (top, _), = actual.values()
+                winners = [m for m, count in mass.items() if count and req <= m and not ban & m
+                           and sum(weights[e] for e in m) == top]
+                indices(program, maps, width, edges, weights, req, ban, winners, top, stats)
     stats["graphs"] += 1
 
 
@@ -184,7 +248,7 @@ def main():
     ]:
         check(*args, stats)
     assert all(stats[k] for k in ("repeats_in_block", "hidden_ties", "mixed_ties",
-                                  "shared_vertices", "rejected"))
+                                  "shared_vertices", "rejected", "lower_optima", "absent_edges"))
     print(stats)
 
 
