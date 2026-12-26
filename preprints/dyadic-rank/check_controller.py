@@ -1,7 +1,7 @@
 """Finite checks for the reverse CRT controller. Run with python3 -B.
 
-Compare a read-only prime tape with an overlay whose two growing CRT
-fields overwrite each spent prime. Both thread a one-word workspace.
+Compare a read-only prime tape with two overlays whose growing CRT
+fields overwrite each spent prime. All thread a one-word workspace.
 """
 from collections import Counter
 from dataclasses import dataclass
@@ -152,6 +152,107 @@ class Overlay:
         return i, new, work
 
 
+class RoutedOverlay:
+    """State is (field width, payload, workspace). Counters observe the schedule."""
+
+    def __init__(self, b, k, radius):
+        self.b, self.k, self.radius = b, k, radius
+        self.a, self.n = c(k+1), 2*k
+        self.muxes = self.columns = self.traffic = 0
+
+    def add(self, width, x, y, carry=0):
+        self.columns += width
+        return adc(width, x, y, carry)
+
+    def shift(self, d, y, *, left):
+        assert 0 <= d < 1 << self.a and 0 <= y < 1 << self.n
+        mask = (1 << self.n)-1
+        for j in range(self.a):
+            stride = 1 << j
+            other = y << stride if left else y >> stride
+            select = mask if d & stride else 0
+            assert not select or other <= mask
+            y = (y & (mask ^ select)) | (other & select)
+            self.muxes += self.n
+        return y
+
+    def split(self, d, y):
+        high = self.shift(d, y, left=False)
+        aligned = self.shift(d, high, left=True)
+        carry, low = divmod(self.add(self.n, y, (1 << self.n)-1-aligned, 1), 1 << self.n)
+        assert carry == 1
+        return low, high
+
+    def join(self, d, low, high):
+        assert 0 <= low < 1 << d
+        y = self.add(self.n, low, self.shift(d, high, left=True))
+        assert y < 1 << self.n
+        return y
+
+    def write(self, qs, work):
+        d, stack = self.k, 0
+        for q in qs:
+            assert 2 <= q <= 1 << self.b
+            carry, d = divmod(self.add(self.a, d, (1 << self.a)-1-self.b, 1), 1 << self.a)
+            assert carry == 1 and d > 0
+            stack = (stack << (2*self.b)) | q
+            self.traffic += 2*self.n
+        self.traffic += 2*self.n
+        return d, self.join(d, 0, self.join(d, 1, stack)), work
+
+    def tick(self, live, read):
+        d, payload, work = live
+        if self.add(self.a, d, (1 << self.a)-1-self.k, 1) >= 1 << self.a:
+            assert d == self.k
+            self.traffic += self.k
+            return None
+        nxt = self.add(self.a, d, self.b)
+        assert d < nxt <= self.k
+        x, upper = self.split(d, payload)
+        m, stack = self.split(d, upper)
+        stack, q = divmod(stack, 1 << (2*self.b))
+        assert 2 <= q <= 1 << self.b
+        value, work = read(q, work)
+        m, x = update(self.b, self.k, self.radius, m, x, q, value)
+        self.traffic += 2*self.n
+        return nxt, self.join(nxt, x, self.join(nxt, m, stack)), work
+
+
+def check_routed(qs, overlay, saved, target, read, reads, stats):
+    """Match every bit of the earlier overlay, replacing its cursor by a width."""
+    b, k, radius = overlay.b, overlay.k, overlay.radius
+    route = RoutedOverlay(b, k, radius)
+    a, n, t = route.a, route.n, len(qs)
+    assert a+n <= 3*k
+    reads.clear()
+    live = route.write(qs, 1)
+    cuts = []
+    for i, payload, work in saved:
+        assert live == (k-b*i, payload, work)
+        cuts.append(live)
+        live = route.tick(live, read)
+    assert live is None and reads == list(reversed(qs))
+    assert route.muxes == n*a*(6*t+2)
+    assert route.columns == n*(4*t+2)+a*(3*t+1)
+    assert route.traffic == n*(4*t+2)+k
+    stats.update(routed_bits=n+a, routed_muxes=route.muxes, routed_columns=route.columns,
+                 routed_traffic=route.traffic)
+    for j, live in enumerate(cuts):
+        reads.clear()
+        resumed = RoutedOverlay(b, k, radius)
+        for expected in cuts[j+1:]:
+            live = resumed.tick(live, read)
+            assert live == expected
+        assert resumed.tick(live, read) is None
+        assert finish(k, radius, live[1] % (1 << k)) == target
+        i = t-j
+        assert reads == list(reversed(qs[:i]))
+        assert resumed.muxes == 6*n*a*i
+        assert resumed.columns == 4*n*i+a*(2*i+1)
+        assert resumed.traffic == 2*n*i+k
+        stats.update(routed_restarts=1, routed_replay_advances=len(reads))
+
+
 def check_overlay(qs, machine, cuts, target, read, reads, stats):
     """Restart with just the cursor, payload and workspace at every cut."""
     L, b, k = machine.L, machine.b, machine.k
@@ -182,6 +283,9 @@ def check_overlay(qs, machine, cuts, target, read, reads, stats):
     assert transferred == t*(4*k+4*b)+3*k
     stats.update(overlay_advances=t, overlay_bits=2*k+L, saved_bits=t*(b+1),
                  payload_traffic=transferred, padded=k > b*t+1, one_bit=b == 1 and t > 0)
+    check_routed(qs, overlay, saved, target, read, reads, stats)
+    assert stats['routed_restarts'] == stats['overlay_restarts']
+    assert stats['routed_replay_advances'] == stats['overlay_replay_advances']
 
 
 def check_run(qs, b, k, radius, target, residues, stats, *, replay=False):
@@ -240,6 +344,14 @@ def check_run(qs, b, k, radius, target, residues, stats, *, replay=False):
 
 def main():
     stats = Counter()
+    for k in range(1, 6):
+        route = RoutedOverlay(0, k, 0)
+        for d in range(1 << route.a):
+            for y in range(1 << route.n):
+                low, high = route.split(d, y)
+                assert (high, low) == divmod(y, 1 << d)
+                assert route.join(d, low, high) == y
+                stats.update(split_join_tests=1)
     for L in range(9):
         for i in range(1 << L):
             assert retreat(L, i) == (i-1 if i else None)
