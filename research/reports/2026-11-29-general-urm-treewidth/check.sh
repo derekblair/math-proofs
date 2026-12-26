@@ -26,7 +26,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMInsertRanks URMProfileHistory URMProfileBranches URMProfileProgram \
         URMContributions URMCoverage URMSelection \
         URMHistory URMHistorySize URMEmptyScan URMActivity URMArithmetic URMBitBounds \
-        URMCollectionCost URMTermBudget URMPartialBuckets URMTemporary URMStorage URMSearchCost URMBatches \
+        URMCollectionCost URMTermBudget URMPartialBuckets URMTemporary URMStorage URMValueCalls \
+        URMSearchCost URMBatches \
         URMBatchCount URMRootMass URMScoreCells URMRootReduction URMProfileCensus URMCensusSolver \
         URMOracle URMIndex \
         URMBestOracle; do
