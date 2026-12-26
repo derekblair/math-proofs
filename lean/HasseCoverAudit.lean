@@ -173,6 +173,7 @@ import HasseInterpolationSite
 import HasseSegmentClock
 import HasseFlowComparison
 import HasseOrderVisits
+import HasseOrderPositive
 import HasseOrderComparison
 import HasseProperClock
 import HasseMachineDegree
@@ -281,7 +282,7 @@ open Lean
     `HasseCoreProbe, `HasseCoreDispatch, `HasseDispatchTime, `HasseStackReplay, `HasseControllerReplay,
     `HasseConvolutionReplay, `HasseReplayCutoff, `HasseInterpolationReplay, `HasseInputClock,
     `HasseMachineCutoff, `HasseFlowSite, `HasseInterpolationSite, `HasseSparseReplay, `HasseSegmentReplay, `HasseSegmentClock,
-    `HasseFlowComparison, `HasseOrderVisits, `HasseOrderComparison,
+    `HasseFlowComparison, `HasseOrderVisits, `HasseOrderPositive, `HasseOrderComparison,
     `HasseControllerComparison, `HasseProperClock, `HasseMachineDegree, `HasseLiveReplay,
     `HasseFlowHistory,
     `HasseReplayBarrier,
@@ -2735,3 +2736,8 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.next_entry
 #print axioms HasseCounting.Stack.SampleSweep.Segment.adjacent_returns
 #print axioms HasseCounting.Stack.SampleSweep.Segment.resume_available
+#print axioms HasseCounting.Stack.Loop.fixedExt_nonempty
+#print axioms HasseCounting.Stack.Loop.fixedExt_pos
+#print axioms HasseCounting.Stack.Loop.visits_le_count
+#print axioms HasseCounting.Stack.Points.fixedNat_pos
+#print axioms HasseCounting.Stack.Points.interpNat_pos
