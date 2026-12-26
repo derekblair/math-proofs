@@ -118,9 +118,9 @@ variable {X : Point → Finset Point}
 set_option synthInstance.maxSize 2048 in
 /-- Retain the exact floor surplus and charge at rate nine. The layer
 test imposes d+i ≥ 6, bounding the missing degree at three. -/
-theorem pair_bound (p : ActiveCuts.Inputs World)
+theorem pair_bound_with (f : ℕ → ℕ) (valid : ValidSurplus f)
     (ok : layerTest 9 6 30 118 134 X L false = true) (g : ResidualGraph 118 134 X) :
-    2 * (2589 + 9*(blank L).card + 3*(once L).card) + (∑ K ∈ pairs, pairSurplus L K) ≤
+    2 * (2589 + 9*(blank L).card + 3*(once L).card) + (∑ K ∈ pairs, f (restoredOrder L K)) ≤
       14 * mass g.graph univ + 44 * (∑ x, (L x).card) +
       18 * (306 - (mass g.graph univ + (∑ x, (L x).card) + (blank L).card)) +
       2 * (blank L).card + weighted g.graph (fun x => extra (L x).card) := by
@@ -135,10 +135,19 @@ theorem pair_bound (p : ActiveCuts.Inputs World)
     rw [decide_eq_true_eq] at ok
     exact (ok.1 x).2.2.1
   have edge := contact_bound h (covers_blanks ok)
-  have lines := sum_lines_surplus p ok g
+  have lines := sum_lines_with f valid ok g
   have vertex := vertex_bound_flex h (r := 9) fun x => Or.inr (Or.inr ⟨rfl,low x⟩)
   have := h.budget
   omega
+
+set_option synthInstance.maxSize 2048 in
+theorem pair_bound (p : ActiveCuts.Inputs World)
+    (ok : layerTest 9 6 30 118 134 X L false = true) (g : ResidualGraph 118 134 X) :
+    2 * (2589 + 9*(blank L).card + 3*(once L).card) + (∑ K ∈ pairs, pairSurplus L K) ≤
+      14 * mass g.graph univ + 44 * (∑ x, (L x).card) +
+      18 * (306 - (mass g.graph univ + (∑ x, (L x).card) + (blank L).card)) +
+      2 * (blank L).card + weighted g.graph (fun x => extra (L x).card) :=
+  pair_bound_with surplus (fun h => lower_line_surplus p h) ok g
 
 set_option synthInstance.maxSize 2048 in
 set_option maxHeartbeats 800000 in

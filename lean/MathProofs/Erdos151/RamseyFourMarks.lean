@@ -65,8 +65,14 @@ variable {X : Point → Finset Point} {L : Point → Label}
 /-- Ordered incidences available above the supporting line. -/
 def surplus (n : ℕ) := 2 * ActiveCuts.seven n + 374 - 20 * n
 
-def pairSurplus (L : Point → Label) (K : Label) :=
-  surplus ((Frozen.inside L (univ \ K)).card + 4)
+def restoredOrder (L : Point → Label) (K : Label) :=
+  (Frozen.inside L (univ \ K)).card + 4
+
+def pairSurplus (L : Point → Label) (K : Label) := surplus (restoredOrder L K)
+
+def ValidSurplus (f : ℕ → ℕ) : Prop :=
+  ∀ {G : SimpleGraph World} {T : Finset World}, Thin G T 7 →
+    20 * T.card + f T.card ≤ mass G T + 374
 
 theorem lower_line_surplus (p : ActiveCuts.Inputs World) {G : SimpleGraph World} {T : Finset World}
     (h : Thin G T 7) : 20 * T.card + surplus T.card ≤ mass G T + 374 := by
@@ -82,22 +88,22 @@ theorem lower_line (p : ActiveCuts.Inputs World) {G : SimpleGraph World} {T : Fi
   (Nat.le_add_right _ _).trans (lower_line_surplus p h)
 
 set_option synthInstance.maxSize 2048 in
-theorem sum_lines_surplus (p : ActiveCuts.Inputs World)
+theorem sum_lines_with (f : ℕ → ℕ) (valid : ValidSurplus f)
     (ok : layerTest 9 6 30 118 134 X L false = true) (r : ResidualGraph 118 134 X) :
-    20 * (∑ x, copies (L x).card) + (∑ K ∈ pairs, pairSurplus L K) ≤
+    20 * (∑ x, copies (L x).card) + (∑ K ∈ pairs, f (restoredOrder L K)) ≤
       edgeTotal r.graph L + 2 * (∑ x, copies (L x).card * (L x).card) + 4410 := by
   have one (K) (u : K ∈ pairs) :
-      20 * (∑ _x ∈ Frozen.inside L (univ \ K), 1) + pairSurplus L K ≤
+      20 * (∑ _x ∈ Frozen.inside L (univ \ K), 1) + f (restoredOrder L K) ≤
         mass r.graph (Frozen.inside L (univ \ K)) +
           2 * (∑ x ∈ Frozen.inside L (univ \ K), (L x).card) + 294 := by
     have n : (univ \ K).card = 4 := by
       rw [card_sdiff_of_subset (subset_univ _),card_univ,Fintype.card_fin,(mem_powersetCard.mp u).2]
     have h := Frozen.rebuild_thin_inside ok r (univ \ K)
     rw [n] at h
-    have z := lower_line_surplus p h
+    have z := valid h
     rw [Frozen.rebuild_mass_inside,Frozen.lifted,card_union_of_disjoint Frozen.lifted_disjoint,
       card_image_of_injective _ Sum.inl_injective,card_image_of_injective _ Frozen.mark_injective,n] at z
-    rw [sum_const,smul_eq_mul,mul_one,pairSurplus]
+    rw [sum_const,smul_eq_mul,mul_one,restoredOrder]
     omega
   have total := sum_le_sum one
   rw [sum_add_distrib,← mul_sum,sum_add_distrib,sum_add_distrib,← mul_sum,count_edges,
@@ -105,6 +111,13 @@ theorem sum_lines_surplus (p : ActiveCuts.Inputs World)
   have n : pairs.card = 15 := by rw [pairs,card_powersetCard,card_univ,Fintype.card_fin]
   rw [n] at total
   simpa only [mul_one] using total
+
+set_option synthInstance.maxSize 2048 in
+theorem sum_lines_surplus (p : ActiveCuts.Inputs World)
+    (ok : layerTest 9 6 30 118 134 X L false = true) (r : ResidualGraph 118 134 X) :
+    20 * (∑ x, copies (L x).card) + (∑ K ∈ pairs, pairSurplus L K) ≤
+      edgeTotal r.graph L + 2 * (∑ x, copies (L x).card * (L x).card) + 4410 :=
+  sum_lines_with surplus (fun h => lower_line_surplus p h) ok r
 
 set_option synthInstance.maxSize 2048 in
 theorem sum_lines (p : ActiveCuts.Inputs World)
