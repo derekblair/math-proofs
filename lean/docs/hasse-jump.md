@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions at height two
 
-[Tranche 22 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
+[Tranche 30 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 30.** [Tranche 30](#tranche-30-drafts) gives a signed recurrence for exact covers on supplied clique-width expressions. The [separator tables](#tranche-29-drafts) address the distinct treewidth problem. The bakkie check at tranche 25 failed in [SixCycle](../MathProofs/HasseJump/SixCycle.lean). [Tranche 27](#tranche-27-drafts) addresses those sites in source. Tranches 23 through 30 await a fresh build, axiom queries and kernel replay. The last completed library audit covers tranche 21.
+**PARTIAL and UNVERIFIED, tranche 31.** [Tranche 31](#tranche-31-drafts) removes redundant arcs in supplied directed expressions and uses the [signed tables](#tranche-30-drafts) for conditioned size counts, indexing and an optimal vertex list. The last completed library audit on record covers tranche 21. The six-cycle repairs and tranches 23 through 31 need a fresh coordinator build, axiom audit and kernel replay on bakkie. The new PDF is pending.
 
 ```lean
 import MathProofs.HasseJump
@@ -436,3 +436,40 @@ A horizontal cover is forced into the required subset. At each occupied colour r
 | [ExtremaBounds](../MathProofs/HasseJump/ExtremaBounds.lean) | `merged_pins` allows up to 4k tokens before coalescence. `candidate_bound` gives at most M³(4k+1)^(4k) combinations for a scan over parent rows, both child rows and merged orders. `product_bound` bounds each product of two stored coefficients. |
 
 These are noncomputable finite definitions. The quantitative argument takes an expression of the **actual covers**. A shortcut in a general DAG could invalidate the degree test on an otherwise feasible path. The more general [annotation theorem](#tranche-26-drafts) still uses an exhaustive counter. The algorithm here addresses the unweighted histogram and jump value. It does not return a vertex list, index annotated subsets or find an expression. Binary implementation and machine costs remain open.
+
+## Tranche 31 drafts
+
+**PARTIAL and UNVERIFIED.** The [audit](../HasseJumpAudit.lean) imports the following 17 modules through [SlotWitness](../MathProofs/HasseJump/SlotWitness.lean). The [verification record](../../VERIFY-196.md#tranche-31) separates the finite checks from the pending coordinator build.
+
+### From a directed presentation to exact covers
+
+The namespace is `HasseJump.Clique.Dag`. A strict comparison uses a nonempty path in the full graph. A cut may omit some intermediate vertices of that path.
+
+| Module | Draft result |
+|---|---|
+| [DagReach](../MathProofs/HasseJump/DagReach.lean) | `path_iff` requires one actual arc followed by a backwards flood allowing waits. It detects nonempty closed walks. `strict` uses acyclicity. |
+| [DagProfile](../MathProofs/HasseJump/DagProfile.lean) | `outside` copies paths and preserves the existence of an intermediate vertex in both directions. The key consists of a base colour and the sets of colours on strict successors and predecessors inside the cut. |
+| [DagBanks](../MathProofs/HasseJump/DagBanks.lean) | `route_spec` stages new names in a spare bank before moving to the destination. `used_length` bounds a scan by both the listing length and palette size. [CliqueBatch](../MathProofs/HasseJump/CliqueBatch.lean) now exposes `Term.paint_scan` for these partial scans. |
+| [DagStable](../MathProofs/HasseJump/DagStable.lean) | `stable` shows that no child class splits when computing a parent key. `label_card` gives $p=3k4^k$ names. |
+| [DagJoin](../MathProofs/HasseJump/DagJoin.lean) | `split_fork` separates child banks. `Split.cross` justifies a full directed rectangle for every cross cover. `Split.join` finishes the induced graph before routing the names. |
+| [DagCompile](../MathProofs/HasseJump/DagCompile.lean) | `assemble_spec` uses the final induced covers throughout. `reduce_correct` gives the directed and symmetric readings. `assemble_cuts` and `assemble_linear` preserve the cut tree and linearity. |
+| [DagAnswer](../MathProofs/HasseJump/DagAnswer.lean) | `fromTerm_correct` and `fromTerm_size` take only syntax and a listing. For a permutation of n vertices the length bound is $L(1+\min(n,p))^2$. `answers` and `coded` apply the signed recurrence at the root. |
+
+### Indexing required subsets with ordinary histograms
+
+The namespace is `HasseJump.Clique.Slots`. In vertex order, ask for an incoming slot and then an outgoing slot. A bit is set precisely when a **required** arc uses it. The caller can select any cardinality j, including the maximum. Each valid index denotes one subset.
+
+| Module | Draft result |
+|---|---|
+| [SlotIndex](../MathProofs/HasseJump/SlotIndex.lean) | `decode_eq` and `recover_eq` use at most n rounds of reserving columns of singleton rows. `inverse` also applies to integer-weight winners via the older exhaustive counter. |
+| [SlotLeaves](../MathProofs/HasseJump/SlotLeaves.lean) | `feasible_attach`, `representation` and `card_attach` separate the old selection from an injective choice of private leaves at free slots. |
+| [SlotProduct](../MathProofs/HasseJump/SlotProduct.lean) | `product_value` groups enlarged selections by old arcs. A free slot with m leaves contributes $1+mz$. An occupied slot contributes 1. |
+| [SlotGrid](../MathProofs/HasseJump/SlotGrid.lean) | `Grid.power` constructs rational weights for prescribed moments on distinct nodes by eliminating the last node. |
+| [SlotExtract](../MathProofs/HasseJump/SlotExtract.lean) | `conditioned` extracts the maximum free count in the empty mask, zero free count in the occupied mask and size j from a family satisfying the displayed expansion. |
+| [SlotCopies](../MathProofs/HasseJump/SlotCopies.lean) | `expansion_sample` supplies that expansion from the leaf product. `card_leafCopies_le` allows at most $4n^2$ added vertices on the grid. |
+| [SlotStar](../MathProofs/HasseJump/SlotStar.lean) | `star_edges` checks the leaf replacement with one temporary and one retired colour. `star_nodes` charges four nodes per new vertex. |
+| [SlotTerm](../MathProofs/HasseJump/SlotTerm.lean) | `decorate_correct` extends the replacement over the entire syntax. `decorate_nodes` gives a length bound of $L(1+4m)$ for m supplied leaf names. |
+| [SlotTables](../MathProofs/HasseJump/SlotTables.lean) | `probe_value` uses [ExtremaAnswer](../MathProofs/HasseJump/ExtremaAnswer.lean)'s generalized `histogram_ranked`. `query_eq` identifies the result with the size-j prefix count. Inconsistent requests give zero. |
+| [SlotWitness](../MathProofs/HasseJump/SlotWitness.lean) | `indices` inverts ranking and returns arcs. `listAt_correct` realizes a maximum set at any valid index. `nonempty_top` and `dag_witness` supply an optimal list from a directed DAG at index zero, even on the empty order. |
+
+The reference families in the specifications range over Boolean matrices. The new size queries use decorated syntax and signed tables. For a DAG with shortcuts first use `Dag.fromTerm`. Applying the ranked histogram directly to the shortcut arcs would count a different family. The binary time estimate, including interpolation with shared values, remains written only. Finding an expression, the separate annotation automaton and fast arbitrary-weight expression queries remain open.

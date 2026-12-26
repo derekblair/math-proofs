@@ -130,3 +130,12 @@ Run `python3 -B jump_extrema_tables_replay.py` here. This [replay](jump_extrema_
 With seed 19630 it takes every naturally labelled Hasse digraph through five vertices, once as a directed term and once by converting an undirected term. A separate three-vertex example repeats only part of a rectangle after a paint. At each node it compares all nonzero rows with direct enumeration on the processed graph. At each root it compares the histogram with subsets obtained from literal extensions. The large cases use closed forms and a separate interpreter for the final graph. They include four disjoint chains with 140 covers, whose histogram has coefficients given by the expansion of (1+z)^140.
 
 The [proof map](../../../lean/docs/hasse-jump.md#tranche-30-drafts) and [verification record](../../../VERIFY-196.md#tranche-30-checks) give the draft statements and finite results. Lean verification and the PDF render are pending on bakkie.
+
+## Tranche 31 replays
+
+Run both scripts here with `python3 -B`. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-31-drafts) and [verification record](../../../VERIFY-196.md#tranche-31-checks). The new Lean drafts are **UNVERIFIED**.
+
+* [jump_dag_covers_replay.py](jump_dag_covers_replay.py) takes all 1,100 forward DAGs through five vertices and checks all 33,867 cuts. It uses the coarsest colours allowed by outside contacts for the cut check. A separate seeded expression pass includes repeated links and colour mergers. It compares the converted graph with an independent transitive reduction and compares signed histograms with literal extensions. A two-colour transitive tournament on 24 vertices supplies the larger case.
+* [jump_slot_leaves_replay.py](jump_slot_leaves_replay.py) checks the two-colour leaf replacement and counts completions under prefixes. It compares rational interpolation on the three grids of the Lean draft with coefficient extraction in the two copy counts using factorial-scaled Lagrange polynomials. It checks forced matching both sequentially and by parallel column reservations. The combined case starts with a three-vertex DAG with a shortcut. The two stress cases use a 42-vertex augmented cover and a triangular bipartite graph on 128 vertices.
+
+The indices here use incoming and outgoing slot bits in vertex order. The script also tests suppressing slots with no incident cover, whose bits are constant. The earlier annotation order includes child-label matrices.

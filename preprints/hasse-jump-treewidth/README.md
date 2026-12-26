@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[PDF from tranche 22](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[PDF from tranche 30](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 30 is PARTIAL and UNVERIFIED.** The [current TeX](paper.tex) and [Lean drafts](#tranche-30-drafts) give a signed recurrence for a supplied clique-width expression of the covers. Machine costs remain open. The bakkie build of tranche 25 failed in `SixCycle.lean`. Its [source repairs](../../VERIFY-196.md#tranche-27) and tranches 23 through 30 await a fresh coordinator build and kernel audit. The last completed library audit covers tranche 21. The tracked PDF is the 22-page tranche 22 render.
+**Tranche 31 is PARTIAL and UNVERIFIED.** The [TeX](paper.tex) and [Lean drafts](#tranche-31-drafts) now treat directed presentations with shortcuts and indexing within each cardinality. The last completed library audit on record covers tranche 21. The [six-cycle repairs](../../VERIFY-196.md#tranche-27) and tranches 23 through 31 await a fresh coordinator build and kernel audit on bakkie. The coordinator supplied the 35-page tranche 30 PDF in `ff5a0fada`. Rendering tranche 31 is pending.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,8 +68,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 30 draft) | `96ca032712f085b628e911c85fb0d06f373e4954437b23c65df635998601ae1f` |
-| [paper.pdf](paper.pdf) (tranche 22) | `61c27e9c67d1b01ce6d3b76ae6aeb8b64ffb874bcdf5e10f94bba2a05d9ea07b` |
+| [paper.tex](paper.tex) (tranche 31 draft) | `7a6d6ad69775fdc0648d2e195275b840b807653b04249d24452c9bd0db0f64bf` |
+| [paper.pdf](paper.pdf) (tranche 30) | `d1fc236bbfeecd771d7a79ddc95690b55496ae65dd9b89306ec0db28f5e7b1b0` |
 
 ## Citation
 
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 26 December 2026, tranche 30 draft, math-proofs PR \#196},
+  note = {Preprint, 26 December 2026, tranche 31 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -176,3 +176,11 @@ The [finite replay and source checks](../../VERIFY-196.md#tranche-29-checks) lea
 Each occupied colour contributes two ranks. For a fresh complete rectangle of covers only the greatest source and least target can tie. Equality is possible precisely when the two attaining vertices are unique and the corresponding outgoing and incoming slots are free. A tie adds one arc, closes those two slots and changes the sign. The recurrence counts each cover at the highest link that supplies it, even if recolouring causes later rectangles to overlap earlier ones.
 
 The [proof map](../../lean/docs/hasse-jump.md#tranche-30-drafts) gives the signed product and finite row bounds. The [replay](../../VERIFY-196.md#tranche-30-checks) includes exact intermediate sums on small orders and six larger examples. These drafts assume the actual covers. The machine time estimate is written only. Finding an expression, handling redundant DAG arcs in a fast algorithm and the bakkie verification remain open.
+
+## Tranche 31 drafts
+
+**PARTIAL and UNVERIFIED.** A directed expression for a DAG can contain redundant arcs. On a three-chain the shortcut would prevent the signed recurrence from selecting both true covers. [DagAnswer](../../lean/MathProofs/HasseJump/DagAnswer.lean) first computes strict reachability and converts the syntax to exact covers. The draft uses $p=3k4^k$ colours and at most $L(1+\min(n,p))^2$ nodes for a $k$-expression of length $L$ on $n$ vertices. The cut tree and linearity are preserved.
+
+[SlotWitness](../../lean/MathProofs/HasseJump/SlotWitness.lean) uses two bits per vertex to rank and recover feasible required subsets of any fixed size. Attach private leaves at slots mentioned in a prefix, then use interpolation of ordinary signed histograms to count its completions. The queries need two additional colours. At the largest size, index zero gives a minimum-jump vertex list. Different extensions realizing the same subset still contribute just one index.
+
+The [proof map](../../lean/docs/hasse-jump.md#tranche-31-drafts) and [replays](../../VERIFY-196.md#tranche-31-checks) cover the construction and the finite checks. The machine time argument is written only. The drafts assume a supplied expression and the new indexing algorithm uses cardinality.
