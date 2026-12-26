@@ -10,6 +10,123 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 50c2f988a740 (math-formalize21-197)
+
+**PARTIAL. Lean UNVERIFIED, including the repair and pending tranches
+11–20. TeX updated, PDF pending coordinator build.** The clean xanthe
+worktree and `research/general-urm-treewidth-ethtight` started at
+`50c2f988a740d7ee35e3743860126a5211ce3c0f`. Changes went to
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+No Lean invocation, installation, build or PDF render ran on xanthe.
+
+### Repair before the extension
+
+The coordinator reported `check_rc=1`. I inspected the existing
+`bakkie:~/projects/math/verify-20261226d/197.log`. It recorded
+194 axiom dependency lines, two containing `sorryAx`. The unsolved
+goal at [URMOutput.lean](research/reports/2026-11-29-general-urm-treewidth/URMOutput.lean)
+135:76 followed two instance errors.
+
+* At 60:5 `Output.row_read` required `LinearOrder (Row …)`. The
+  enclosing [vertex decoder](research/reports/2026-11-29-general-urm-treewidth/URMVertexLift.lean)
+  takes an ordered vertex. The statement now explicitly applies
+  [Summary.Bits.decode](research/reports/2026-11-29-general-urm-treewidth/URMRows.lean)
+  to the numbered row. This also applies to both children in
+  [Graph.join_incidence](research/reports/2026-11-29-general-urm-treewidth/URMIncJoin.lean).
+* At 137:24 the `transition_ok` rewrite in `Output.emit_iff` required
+  `DecidablePred a✝`. The remaining goal in the log still contained
+  the transition. The call now supplies `fun i => i ∈ H` before
+  instance synthesis, the two containment proofs, selector and rank.
+  Both Boolean implications remain explicit. No theorem assumption
+  was added.
+
+The first push addressed these two diagnostics. Before extending
+the solver, a follow-up named the section proofs and local arguments
+and a source review qualified the other uses of `Program.restore`,
+`URMChoice.extend` and `URMSignedRank.Fiber.project` that shared
+names with enclosing declarations. These are source changes.
+Resolution of both errors and removal of both axiom dependencies
+require fresh bakkie evidence.
+
+### New statements pending verification
+
+* [Routing.evalBits_value](research/reports/2026-11-29-general-urm-treewidth/URMRoutingTape.lean)
+  compares a flat program string and edge input string with the
+  register evaluator. A full-cell switch costs three binary gates
+  per bit. Every instruction selects both operands, computes both
+  arithmetic results, reads a skip bit and selects the output.
+  The [exact gate formula](research/reports/2026-11-29-general-urm-treewidth/URMRoutingCost.lean)
+  holds on arbitrary strings of the given dimensions.
+* [Routing.routed_histogram](research/reports/2026-11-29-general-urm-treewidth/URMRoutingSolver.lean)
+  chooses one program before the masks or weights, given a valid nice
+  decomposition, a numbering of its $m$ introduced edges and a bound
+  $2^B$ on their weight magnitudes. Requirements must lie in the graph.
+  With $G_*,s,k$ as in the fixed program, put $P=10s+11k^2+1$,
+  $A'=21s+13k+1$ and $c=1+s+k$. With $r\le G_*$
+  instructions there are $m(2+s)$ input bits and
+  $U(r)=r^2+2r+(2r+1)(c+m)$ program bits. The price including the
+  final read is $F(r)=r(P+A'+1)+3c(r^2+(3m+2)r+m)$ gates.
+* [Routing.routed_indices](research/reports/2026-11-29-general-urm-treewidth/URMRoutingIndex.lean)
+  includes both inverse laws and the gate cost of the initial solve,
+  one [conditioned count](research/reports/2026-11-29-general-urm-treewidth/URMRoutingCount.lean)
+  per decision, mask switches and index arithmetic. For $d=m+1$ a
+  probe costs $C(r)=2m+F(r)+12s+2+6d^2+d$. For $\ell$ fixed edge
+  positions the two prices are $F(r)+\ell(C(r)+6m+ad)$, where
+  $a=9$ for unranking and $a=6$ for ranking. The initial result
+  must be feasible. Extra requirements use introduced edges and
+  the list covers the remaining allowed positions. Repetitions are
+  permitted. The [signed report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+  gives the model and boundaries.
+
+These are gate counts with free constants, wires and fan-out.
+The existence argument for the tape starts with the earlier
+program construction. **Uniform assembly and end-to-end bit time
+remain written only.** The proofs do not price parsing the graph,
+rejecting required nonedges, generating branches, canonical keys
+and wiring, or implementing the resulting circuits on a tape machine.
+
+| Pushed checkpoints | Change |
+|---|---|
+| `9577c2448`, `49a6eee1e`, `50aa871c6`, `1c8b42512` | Reported failures and related name resolution |
+| `28925bc21`, `33344d88b`, `7cbf92b21` | Pin selection, binary layouts, evaluator, histogram and routing replay |
+| `d3a8aa4cb`, `e21bee24f`, `37ef677cf` | Scalar queries, both index maps, inverse laws and replay |
+| `37a11b11d`, `91d39b06d`, `82214789e` | TeX, source review and both reports |
+
+### Xanthe checks and coordinator handoff
+
+* All 23 audits in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+  passed individually with Python 3.14.4 and `-B`. The inherited
+  static replay again checked 13,008 tables and 680 round trips.
+  The [binary replay](research/reports/2026-11-29-general-urm-treewidth/urm-routing-audit.py)
+  compared all 438,678 intermediate cells including 238,108 disabled
+  cells and all 924 outputs across twelve trees at $B=7$. It also
+  checked 511 selector patterns. Program lengths sum to 2,521,512
+  bits and the gate counts to 203,396,244, once per tree.
+* The [index replay](research/reports/2026-11-29-general-urm-treewidth/urm-routing-index-audit.py)
+  matched literal enumeration on the 924 initial queries and
+  tested 208,332 additional mask and size combinations from the
+  264 feasible results. With 58,688 decisions across 6,532 round
+  trips there were 267,020 probes, including 199,438 infeasible
+  and 3,225 lower-optimum results. The audit caches routed answers
+  and counts each logical use at full gate price. The replays share
+  the Python structure and arithmetic routines.
+* Shell syntax, `git diff --check 50c2f988a740`, local links and
+  TeX delimiter and environment nesting passed. All 236 local Lean
+  modules occur once after their imports. The 17 new modules have
+  53 theorems and matching axiom queries, giving 1,198 queries in
+  the dossier. No whole-word `sorry`, `sorryAx`, `admit`,
+  `native_decide` or `axiom` occurs in the Lean sources.
+* On bakkie, run a fresh `bash check.sh /path/to/math-proofs/lean`
+  in the dossier and keep the full log with the exact commit.
+  Inspect `Output.row_read` and `Output.emit_iff` first. Continue
+  through `URMRoutingIndex` and `URMBestOracle`. Require exit zero,
+  trust zero, kernel replay, zero placeholders or `sorryAx` and
+  only `propext`, `Classical.choice` and `Quot.sound` dependencies.
+  Source counts establish none of these build results.
+* Rebuild and inspect the [TeX](preprints/general-urm-treewidth/paper.tex)
+  on the coordinator side. The inherited PDF is unchanged at SHA-256
+  `0dc4ba3df7210dbbca85f3db678005f050daf5ee14bb141b6c91e50b1c0b74ab`.
+
 ## Successor from ee8637cad332 (math-formalize20-197)
 
 **PARTIAL. Lean UNVERIFIED, including tranches 11–19. Updated
@@ -1400,8 +1517,8 @@ in the pending tranche 19 source. Independent greedy choices can
 change even the terminal incidences. The numbered solver argument
 uses terminal tests and the live set from the actual scan.
 
-The modular evaluator, fixed circuits, register interpreter and
-local work bounds need the same checks. Uniform assembly and
+The modular evaluator, fixed circuits, register interpreter, binary
+program and index maps need the same checks. Uniform assembly and
 end-to-end bit time remain open in Lean. Generating uniform random
 bits, finding and normalizing a decomposition, linear witness recovery
 and ETH transfer also remain outside this proof. The external lower bound
