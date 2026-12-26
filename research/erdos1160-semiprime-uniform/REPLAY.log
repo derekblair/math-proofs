@@ -1,0 +1,7 @@
+{"bad":[],"minimum":7,"exponents":12,"first":3,"mapRows":508,"fRows":218,"baseRows":2532}
+generic semiprime tiny exact 3..14 PASS
+{"bad":[],"minimum":1,"exponents":305,"first":15,"mapRows":2768880,"fRows":52920520,"baseRows":223906080}
+semiprime uniform finite 15..319 PASS
+semiprime generic analytic PASS 3/5 6219/128000 329490263/604800000 2151529/32000000 154095569/86400000
+semiprime generic tiny 0..2 PASS
+low 3001688911657/41271951360000 (293, 293)

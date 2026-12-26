@@ -1,0 +1,7 @@
+# Explicit full near-dyadic tail for Erdős #1160
+
+The exact-order comparison is proved for every integer exponent a at or above 4,194,304, by an explicit effective analysis. It is not an end-to-end Lean proof or a claim to solve the interval from 43 to 4,194,303, the cumulative version, or the full problem. The previously known eventual result is due to [Li–Qiao](https://arxiv.org/html/2610.14509v3); no overall priority claim is made.
+
+Start with [latest/proof.md](latest/proof.md). The retained [baseline derivation](benchmark/proof.md), [3/250 low-range refinement](refinement/proof.md), and [rank-mark proof](low-linear-rank-marks.md) supply the companion arguments, not additional assumptions about the cutoff. The named relative-cohomology and classical presentation derivations are in [the prior effective tail folder](../erdos1160-near-dyadic-effective-tail/). The explicit high-defect branch and short faithful-core bound are in [the high-defect folder](../erdos1160-high-defect-quarter/). See [the scoped analytic packet](../erdos1160-explicit-scoped-defect-tails/) for the prior weighted reserve and marked receiver context. Earlier proof documents quote book lemmas or inequalities, not a hidden modern asymptotic constant.
+
+Run `sh run-cold-check.sh` to replay the three exact arithmetic controls and verify source digests. This checks the numerical bounds, not the group-theoretic proof in a theorem prover.

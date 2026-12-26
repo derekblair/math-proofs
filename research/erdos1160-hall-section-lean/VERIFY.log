@@ -1,0 +1,18 @@
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+OddHallSection.section_over_subgroup.{u_1, u_2} {Γ : Type u_1} {Q : Type u_2} [Group Γ] [Group Q] (q : Γ →* Q)
+  (hq : Function.Surjective ⇑q) (S : Subgroup Q) (hc : (Nat.card ↥q.ker).Coprime (Nat.card ↥S)) :
+  ∃ s, ∀ (x : ↥S), q (s x) = ↑x
+OddHallSection.lift_mixed_generators.{u_1, u_2, u_3, u_4, u_5} {G : Type u_1} {Γ : Type u_2} {Q : Type u_3}
+  {A : Type u_4} {B : Type u_5} [Group G] [Group Γ] [Group Q] (π : G →* Γ) (hπ : Function.Surjective ⇑π) (q : Γ →* Q)
+  (hq : Function.Surjective ⇑q) (S : Subgroup Q) (hc : (Nat.card ↥q.ker).Coprime (Nat.card ↥S)) (inS : A → ↥S)
+  (others : B → Q) :
+  ∃ lift,
+    (∀ (i : A ⊕ B), q (π (lift i)) = Sum.elim (fun a => ↑(inS a)) others i) ∧
+      ∀ (w : FreeGroup A), (FreeGroup.lift inS) w = 1 → (FreeGroup.lift lift) ((FreeGroup.map Sum.inl) w) ∈ π.ker
+'OddHallSection.section_of_coprime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddHallSection.section_over_subgroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddHallSection.lift_section_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddHallSection.lift_mixed_generators' depends on axioms: [propext, Classical.choice, Quot.sound]
+aaff0c24c88baf702656eea0d97057352d82ac1ec266afb388ee7cf4ca9a95b6  OddHallSection.lean
+0d47dedbb80e1e44e8c78c045e4f6fb7fe546de307248dd3dd51ab00cfd26539  Audit.lean

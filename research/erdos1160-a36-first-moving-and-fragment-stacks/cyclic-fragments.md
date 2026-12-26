@@ -1,0 +1,25 @@
+# Length-independent cyclic stacks over elementary-factor fragments
+
+Let Q=E×B be a finite 2-group with E elementary of dimension ell, pointwise fixed by an order-three automorphism σ preserving B. In a sequence of σ-fixed central Frattini lines over Q, assume that each continuation after the first uses a class nonzero on the immediate previous central line. As in the elementary cyclic-stack theorem, the total kernel K over Q is cyclic of the prescribed order 2^r: induction on the cyclic preimage uses the nonsplit extension detected on its unique involution. Every continuation has injective degree-one multiplication by the LHS restriction argument, hence no further degree-two growth after the first line. In this general base the first line itself may have linear syzygies or cause growth. This note bounds top-group-and-action types, not flags, without requiring later moving layers to inflate.
+
+## Action and kernel decomposition
+
+The conjugation action is a homomorphism ρ:Q→Aut(K), σ-invariant because Aut(K) is a 2-group and σ is trivial on K. Its image lies in abelian rank at most two. Put |B|=2^b. The E part lands in Aut(K)[2]. If b≥1, the whole image A lies in the 2^b-torsion of the automorphism group of cyclic 2-power order, of size at most 2^(b+1). (Use the usual C₂×C_(2^(r−2)) structure for r≥3 and the smaller cases directly.) If b=0, replace the latter bound by four. Normalize the action on E up to GL(E) when marking permits; at most five image types occur, with GL(E) transitive on surjections to each image. For each B action count literally, at most 2^[(b+1)d(B)] choices with the b≥1 bound; or replace d(B) by a generating number of its σ-coinvariant abelianization. This is independent of r. When E is literally marked, use at most 2^(2ell) action maps there instead.
+
+Let E₀=E∩ker ρ, with codimension at most two in E. Choose a complement E′ to E₀ in E, which is σ-invariant since σ is identity on E. Then L=ker ρ is E₀×C, where C=L∩(E′×B) and |C|≤4|B|. It is σ-stable. Put f=dim E₀, d_C=d(C_ab), u=log₂|C_ab|, and v=log₂|H₂(C,Z)|. These are bounded by the small fragment, independently of the length r. In particular the integral Schur multiplier of a finite group is finite, either by finite bar groups and the usual averaging torsion argument, or by direct finite Smith computation on those bounded fragments.
+
+## Coefficient count for any fixed action
+
+Trivial action on L and the UCT give Ext¹(H₁(L,Z),K) and Hom(H₂(L,Z),K) as the two degree-two sections. Künneth writes H₂(L,Z) as Λ²E₀, E₀⊗C_ab, and H₂(C,Z). It follows that
+  log₂|H²(L;K)| ≤ f(f+1)/2 + f d_C + u + v.
+The E₀ and tensor summands have exponent two, so each binary dimension costs only one bit even if K is arbitrarily large. The remaining sections are bounded by the orders of C_ab and its Schur multiplier. Similarly |H¹(L;K)|≤2^(f+u).
+
+LHS for L→Q→A bounds H²(Q;K) by the three total-degree-two terms. H⁰(A,H²(L;K)) can only decrease the first estimate. H¹(A,H¹(L;K)) has size at most |H¹(L;K)|² since a cocycle is determined by values on at most two generators of A. Finally H²(A;K) is bounded by |A|³: split A into at most two cyclic factors and use periodic cyclic cohomology, in which degree-one and degree-two groups on a cyclic coefficient module are cyclic subquotients killed by the order of the acting factor. The invariant coefficient group for the other factor is still cyclic. Taking σ-invariants can only decrease any coarse whole-count bound. Thus the logarithmic coefficient contribution is bounded by
+  f(f+1)/2 + f d_C + u + v + 2(f+u) + 3 log₂|A|.
+Together with the marked or normalized action counts, this is ell(ell+1)/2+O_B(ell), with explicit fragment-dependent constants and no dependence on r. Relative order-three lifts are unique up to conjugacy in the 2-group of extension derivations (as for the earlier elementary stack). This is an upper bound for all cyclic extensions of the indicated form and may overcount those not realizing the stated tower.
+
+## Sharper action regime after the initial moving layer
+
+If Q is itself the first central moving W extension of an elementary head V=S⊕W^t, before any fixed extension, the action on K kills the W kernel. One direct argument is that its restriction from the irreducible moving kernel to the trivial σ-module Aut(K) must be zero; a homomorphism from that kernel has elementary image, and the irreducible nontrivial C₃ representation has no trivial quotient. Equivalently, the exact odd fixed parts of the abelianization sequence identify Q_ab^σ with the elementary S, because the kernel W/(W∩Q′) is moving or zero. Therefore A is elementary of rank at most two in this situation, and its literal B maps cost at most 2^[2 d_σ(B)] where d_σ(B) is the fixed abelianized rank (which is elementary in this factor split). The degree-two A term then has size at most eight, not the general crude bound. The C-dependent UCT terms still refer to the actual bounded fragment; this argument does not give the sharper elementary-base m₀ count by itself.
+
+This provides a length-independent structural bound, not the complete a36 comparison or a Lean result.

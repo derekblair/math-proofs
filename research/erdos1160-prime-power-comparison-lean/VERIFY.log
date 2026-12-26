@@ -1,0 +1,32 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+f5a2fb8a75d941f70e8742b8673092dc8e72e85e3b4e9b6f3621eb4bc1ba1ccb  Audit.lean
+940d43a28de590fb9894d3a77605495c8035afa8e90944c4e7faa81cfef96898  CentralFrattini.lean
+95c80252fbc9b8e892b44a07a6a03325606737530038b7a526b9fb07e103ac03  CentralReverse.lean
+ce51561d0a8a35f305cba56d3ca47f528f23b0f9e83414518c90dcb6208b9639  FixedQuotient.lean
+a11a4f19d1bca4902358101a2ae9573e320f5ece78892e61f4ad53e4cd34725f  FixedQuotientCounting.lean
+db5b5498d4a5fe7bb4f97ef7b2c7002f1d5d38c55466225f537dfb783f5435f7  FrattiniRank.lean
+d7c0ed66443be9acbae8fafb8cd529c9e4dd51f6198859e6cf0fd00ee928fe9a  HigmanCocycle.lean
+24ce468716fd3fbe2aae260a4edb431294ce1587367d4d5024c5830d0842034c  HigmanOrbits.lean
+1a92cb515985fb2ddceeb5f8549a3cc9c4eef7e3ee3b0c81cc817b52b51652c3  PrimePowerComparison.lean
+cd7a272b5ae1f40a2d2d2a4476bbee3d2a5ada390893c26f59fa4c911fcf5299  RankedPresentation.lean
+829975e6e8bc7c421d3acbae1f4c0cc95e98fdf874a6273aa0a90d93466bd25e  RankedTypeCount.lean
+PrimePowerComparison.allRank.{u_1, u_2} {p : ℕ} [Fact (Nat.Prime p)] (a : ℕ) {I : Type u_1} (G : I → Type u_2)
+  [(i : I) → Group (G i)] [∀ (i : I), Finite (G i)] (different : ∀ {i j : I}, Nonempty (G i ≃* G j) → i = j)
+  (hc : ∀ (i : I), Nat.card (G i) = p ^ a) : Finite I ∧ Nat.card I ≤ (a + 1) * p ^ (a ^ 3 / 8)
+PrimePowerComparison.expo_strict {p a m : ℕ} (hp : 3 ≤ p) (hm : p ^ a ≤ 2 ^ m) (h21 : 21 ≤ m) :
+  m * a ^ 2 + 8 * m < 8 * PrimePowerComparison.expo (PrimePowerComparison.largeRank m) (PrimePowerComparison.lowRank m)
+PrimePowerComparison.DyadicOrder (m : ℕ) (i : PrimePowerComparison.DyadicTypes m) :
+  Nat.card (PrimePowerComparison.DyadicGroup m i) = 2 ^ m
+PrimePowerComparison.DyadicDistinct (m : ℕ) {i j : PrimePowerComparison.DyadicTypes m}
+  (e : PrimePowerComparison.DyadicGroup m i ≃* PrimePowerComparison.DyadicGroup m j) : i = j
+PrimePowerComparison.oddPrimePowerComparison.{u_1, u_2} {p a m : ℕ} [Fact (Nat.Prime p)] (hp : 3 ≤ p)
+  (hm : p ^ a ≤ 2 ^ m) (h21 : 21 ≤ m) {I : Type u_1} (G : I → Type u_2) [(i : I) → Group (G i)]
+  [∀ (i : I), Finite (G i)] (different : ∀ {i j : I}, Nonempty (G i ≃* G j) → i = j)
+  (hc : ∀ (i : I), Nat.card (G i) = p ^ a) : Finite I ∧ Nat.card I < Nat.card (PrimePowerComparison.DyadicTypes m)
+'PrimePowerComparison.allRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimePowerComparison.expo_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimePowerComparison.DyadicOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimePowerComparison.DyadicDistinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimePowerComparison.oddPrimePowerComparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+COLD_PASS

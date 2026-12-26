@@ -1,0 +1,23 @@
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+OddRelatorControl.controlled_lifts.{u_1, u_2, u_3, u_4, u_5} {G : Type u_1} {Γ : Type u_2} {Q : Type u_3} {A : Type u_4}
+  {B : Type u_5} [Group G] [Group Γ] [Group Q] [Finite Q] {p : ℕ} [pp : Fact (Nat.Prime p)] (π : G →* Γ)
+  (hπ : Function.Surjective ⇑π) (q : Γ →* Q) (hq : Function.Surjective ⇑q) (hcop : ¬p ∣ Nat.card ↥q.ker)
+  (T W : Subgroup Q) [W.Normal] (hTW : T ≤ W) (hT : IsPGroup p ↥T) (hindex : ¬p ∣ T.relIndex W) (u : ℕ)
+  (hcard : Nat.card (Q ⧸ W) = p ^ u) [IsCyclic (Q ⧸ W)] (lower : A → ↥T) (outside : B → Q) :
+  ∃ S g,
+    ∃ (hTS : T ≤ ↑S) (hgS : g ∈ ↑S),
+      ∃ lift,
+        ↑S ⊓ W = T ∧
+          (∀ (x : Q ⧸ W), x ∈ Subgroup.zpowers ((QuotientGroup.mk' W) g)) ∧
+            g ^ p ^ u ∈ T ∧
+              (∀ t ∈ T, g * t * g⁻¹ ∈ T) ∧
+                have gen := Sum.elim (fun a => ⟨↑(lower a), ⋯⟩) fun x => ⟨g, hgS⟩;
+                (∀ (i : (A ⊕ Unit) ⊕ B), q (π (lift i)) = Sum.elim (fun a => ↑(gen a)) outside i) ∧
+                  ∀ (w : FreeGroup (A ⊕ Unit)),
+                    (FreeGroup.lift gen) w = 1 → (FreeGroup.lift lift) ((FreeGroup.map Sum.inl) w) ∈ π.ker
+'OddRelatorControl.controlled_lifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+aaff0c24c88baf702656eea0d97057352d82ac1ec266afb388ee7cf4ca9a95b6  OddHallSection.lean
+cbc954d983cfbc9c61f5bbe71ab7924ebbd62b9c7aa2bd75c260dd73fe2cad62  OddSylowPlacement.lean
+bf712bc6bd2765793c04b17a6ec51e0f3b04ebbc653274f2b6b97d5dd8b961dd  OddRelatorControl.lean
+78abe71b4495529a025385b4ebffbe4152962d7fe272c6839de9878675088e7e  Audit.lean

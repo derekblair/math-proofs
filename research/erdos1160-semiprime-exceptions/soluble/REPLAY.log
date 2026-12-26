@@ -1,0 +1,13 @@
+{"bad":[],"minimum":4,"exponents":33,"first":8,"mapRows":8878,"fRows":18535,"baseRows":109319}
+soluble15 exact tiny 8..40 PASS
+{"bad":[],"minimum":36,"exponents":18,"first":7,"mapRows":1898,"fRows":1841,"baseRows":14287}
+soluble21 tiny 7..24 PASS
+{"bad":[],"minimum":361,"exponents":343,"first":41,"mapRows":4773664,"fRows":110317040,"baseRows":462409664}
+soluble15 finite 41..383 PASS
+{"bad":[],"minimum":16,"exponents":359,"first":25,"mapRows":4773664,"fRows":110317040,"baseRows":462409664}
+soluble21 finite 25..383 PASS
+soluble15 analytic PASS 3/5 109313/2304000 2524111489/4032000000 2151529/32000000 1027615927/576000000
+cofactor15 full small catalogue PASS
+soluble21 analytic PASS 3/5 437377/9216000 227638639/268800000 1617553/24000000 373205309/192000000
+cofactor21 full small catalogue PASS
+low 2683020908219/37144756224000 (293, 293)

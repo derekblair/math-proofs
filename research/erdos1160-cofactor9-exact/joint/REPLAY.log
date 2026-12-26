@@ -1,0 +1,27 @@
+SD16 total subgroups 15
+cofactor9 complete catalogue a0..7 PASS
+E9 exact signed mover cap fixture PASS 21
+{"bad":[],"minimum":1,"exponents":43,"first":8,"mapRows":12000,"fRows":28678,"baseRows":162825}
+E9 exact finite 8..50 PASS
+{"bad":[],"minimum":895,"exponents":269,"first":51,"mapRows":2768880,"fRows":52920520,"baseRows":223906080}
+E9 finite 51..319 PASS
+E9 analytic PASS 16563/25600 45091/2048000 501087/10240000 39745519/302400000 2151529/32000000 64326097/43200000
+low 87305100296137/1188632199168000 (292, 292)
+6 1 31 True
+7 5 46 True
+8 9 65 True
+9 15 90 True
+10 21 118 True
+11 30 152 True
+12 44 193 True
+13 62 238 True
+14 86 291 True
+15 116 352 True
+16 149 418 True
+17 190 494 True
+18 249 579 True
+19 310 670 True
+20 381 773 True
+21 463 886 True
+22 555 1006 True
+C9 faithful small 6..22 stronger joint share PASS

@@ -1,0 +1,6 @@
+import CentralReverse
+#check CentralReverse.reverse_step_surjective
+#print axioms CentralReverse.some_relator_nontrivial
+#print axioms CentralReverse.reverse_presentation
+#print axioms CentralReverse.reverseRelations_card
+#print axioms CentralReverse.reverse_step_surjective

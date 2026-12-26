@@ -1,0 +1,4 @@
+{"bad":[],"minimum":31,"exponents":29,"first":7,"mapRows":12000,"fRows":28678,"baseRows":162825}
+exceptional E0 exact finite 7..35 PASS
+{"bad":[],"minimum":511,"exponents":412,"first":36,"mapRows":7567952,"fRows":205146648,"baseRows":854179424}
+exceptional E0 finite 36..447 PASS

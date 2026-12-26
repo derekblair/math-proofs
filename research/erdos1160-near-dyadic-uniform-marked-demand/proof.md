@@ -1,0 +1,23 @@
+# A uniform bound for the weighted marked near-dyadic demand
+
+For every exponent a≥33, the marked-source part of the comparison at orders 3·2^a and 2^(a+2) can be paid for by the previously constructed target reservoirs, with the same factor-four accounting as in the finite whole-group rows. More precisely, use the existing individual rank funding rule, allowing the derived-marker split below. After individually funded portions are removed, the remaining weighted demand L satisfies 4LZ≤Y, with the same exact clean class-two reservoir numerator Y and denominator Z. The weighted side includes the competing split-marker sources and the defect-two sources accounted together in the earlier construction. This removes the need to change low-demand arguments at each future finite row. It does not bound the separate unrestricted nontrivial moving demand U, prove any new complete comparison beyond the preceding finite checkpoints, or provide a Lean proof.
+
+## Direct finite rows, 33≤a≤206
+
+Use precisely the funding and remaining-core formulas of the previous [whole a=32 proof and controller](../erdos1160-near-dyadic-full-32/README.md), with b=a−2 and e=b−d. For each base rank d choose the smaller of the old unsubdivided bound and any tested derived-marker variant. This is permissible separately at each d: the targets retain Frattini rank d, so different ranks do not share target isotypes.
+
+For a derived-marker cutoff z, the [derived-marker construction](../erdos1160-near-dyadic-29-low-reserve/README.md) keeps W≤H′ and removes at most 15·2^(4N+e−A) ordered tuples, for N=d(d+1)/2 and A=d(d−1)/2. The same argument works at arbitrary b,d (including when subtracting the loss makes the provisional count negative, in which case no funding test can pass). A rank-d target arising from a low source has at most Gaussian(z+4,4) available markers in the intrinsic elementary central part of its derived group. The unfunded low-z terms may conservatively be bounded by the earlier entire core-type terms. Charge every remaining high-z source directly: its central elementary derived part has dimension e−δ with 0≤δ<e−z. The quotient has a δ-step central Frattini tower, giving at most 2^[δN+d·binomial(δ,2)] quotient types, with each extension bounded by 2^[(e−δ)(N+dδ)]. Use the full weight 2^(2d)+2^d(2^e+1). Possible double upper-counts are harmless. The script chooses which ranks to try by a deterministic bit-length threshold, but asserts the final unrounded integer inequality on each row.
+
+## Uniform funding at large ranks
+
+Whenever d≥5 and N−e≥6, the two elementary rejected fractions in the unmodified four-inflated construction are at most 2^(7−2d) and 15·2^(−N+e); their sum is less than 1/2. Its good-tuple count is thus at least 2^(4N−1). The total power-of-two funding cost for any refined core type is at most 2^[d²+9e+22]: bound the overlap factor by 2, |GL(4,2)| by 2^15, Gaussian(e+4,4) by 2^(4e+2), the action factor alpha by 2·2^(d²), the other weight 2^(e+1)+3 by 2^(e+3), and the inflation-fiber factor 2^(4c) by 2^(4e). Consequently every such rank is fully funded if d²+11d−9b−23≥0.
+
+For any rank not so funded, one may bound all rank-d bases by 2^[db(b−d)/2]: the e central Frattini steps starting from an elementary rank-d group cost at most 2^(N+di) at each level i, as in the earlier general allocation. The full weight is at most 2^[max(2d,b)+2]. Add the resulting estimates over ranks, or use their maximum multiplied by the number of ranks. For 207≤a≤325 the controller does the latter in exact integer exponents. The group-theory input remains the same rank allocation.
+
+## Analytic tail for a≥326
+
+Now b≥324. For any d>b/6, d²>b²/36≥9b, and d≥55. This gives N−e≥6 and d²+11d−9b−23>0, so all those ranks are fully funded. For d≤b/6, the tower exponent db(b−d)/2 is increasing in d and at most 5b³/72. The full weight costs at most b+2 and there are at most 2^b such ranks. Thus log₂ L≤5b³/72+2b+2, with the assertion immediate if there is no remaining demand.
+
+At m=b+4 set l=(m−z₀)/3, k=m−l and z₀∈{−3,−2,−1} selected by m mod 3 as in the old reserve. Put E=k(k+1)l/2−k²−l². The exact clean-reserve losses are at most 2^(2m−1−kl) and 2^(l−k(k+1)/2), each at most 1/4 since k≥m/2 and m/3≤l≤m/2 here. Thus Y/Z≥2^(E−1). On expansion, E−Q(m) for Q(m)=2m³/27−4m²/9 is respectively m/3−2, m/3−26/27, or 2m/9−7/27 for z₀=−3,−2,−1, so E≥Q(m). The difference Q(b+4)−3−(5b³/72+2b+2), multiplied by 216, is b³+96b²−432b−1592, strictly positive for b≥324. This pays the factor four in the full tail.
+
+These bounds say that the original comparison's weighted marked demand can always be handled. They intentionally leave the other reservoir condition 4UZ≤Y to a separate proof. No catalogue input is used.

@@ -1,0 +1,11 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+BNVCorrection.all (n : ℕ) : BNVCorrection.P (n + 1) < 192 * 2 ^ n
+BNVCorrection.partition (L : List (ℕ × ℕ)) (h : ∀ x ∈ L, 2 ^ x.2 ≤ x.1) :
+  (List.map (fun x => BNVCorrection.P (x.2 + 1)) L).sum ≤ 192 * (List.map Prod.fst L).sum
+'BNVCorrection.difference' depends on axioms: [propext]
+'BNVCorrection.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BNVCorrection.tail' depends on axioms: [propext, Quot.sound]
+'BNVCorrection.all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BNVCorrection.partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+5df98766e009dedccd6f0a3c260a15e496229fbe9510899ccd3beba0e8b3df22  BNVCorrection.lean
+36a82034668fbf0e4fefddc159a74c08794c736e354e143199b85b5566bc9244  Audit.lean

@@ -1,0 +1,7 @@
+import PrimeFittingComparison
+#check PrimeFittingComparison.primeQ_bound
+#check PrimeFittingComparison.strict_primeFitting
+#check PrimeFittingComparison.strict_prime_index
+#print axioms PrimeFittingComparison.primeQ_bound
+#print axioms PrimeFittingComparison.strict_primeFitting
+#print axioms PrimeFittingComparison.strict_prime_index

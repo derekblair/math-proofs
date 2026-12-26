@@ -1,0 +1,8 @@
+import CentralFrattini
+#check CentralFrattini.central_frattini_step
+#check CentralFrattini.frattini_automorphism_kernel_bound
+#print axioms CentralFrattini.central_prime_subgroup
+#print axioms CentralFrattini.generating_size_iff
+#print axioms CentralFrattini.central_frattini_step
+#print axioms CentralFrattini.automorphism_kernel_bound
+#print axioms CentralFrattini.frattini_automorphism_kernel_bound

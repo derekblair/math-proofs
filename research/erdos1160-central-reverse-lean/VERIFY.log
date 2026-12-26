@@ -1,0 +1,14 @@
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+CentralReverse.reverse_step_surjective.{u_1, u_2} {G : Type u_1} {X : Type u_2} [Group G] (R : Set (FreeGroup X))
+  {p : ℕ} [Fact (Nat.Prime p)] [Finite G] [Finite X] [Finite ↑R] (q : G →* PresentedGroup R)
+  (hq : Function.Surjective ⇑q) (hfrat : q.ker ≤ frattini G) (hcentral : q.ker ≤ Subgroup.center G)
+  (hcard : Nat.card ↥q.ker = p) :
+  ∃ R', R'.Finite ∧ R'.ncard ≤ Nat.card ↑R + Nat.card X ∧ Nonempty (PresentedGroup R' ≃* G)
+'CentralReverse.some_relator_nontrivial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CentralReverse.reverse_presentation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CentralReverse.reverseRelations_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CentralReverse.reverse_step_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+d4fd93a94be74047916127b2f72d30cc3f3e94b077cfbacbda91cd7ecbfbce98  Audit.lean
+95c80252fbc9b8e892b44a07a6a03325606737530038b7a526b9fb07e103ac03  CentralReverse.lean
+ce51561d0a8a35f305cba56d3ca47f528f23b0f9e83414518c90dcb6208b9639  FixedQuotient.lean

@@ -1,0 +1,32 @@
+Erdos1160OddScalars.coarse_gap_identity (m : ℚ) :
+  2 * m ^ 3 / 27 - 4 * m ^ 2 / 9 - (m ^ 3 / (8 * rho ^ 2) + 8 / rho * m ^ 2 + 280 * m) =
+    m * (4117 * m * m - 930048 * m - 47416320) / 169344
+Erdos1160OddScalars.tail_forward_diff (m : ℤ) : tail (m + 1) - tail m = 4117 * (2 * m + 1) - 930048
+Erdos1160OddScalars.tail_strict_step {m : ℤ} (h : 269 ≤ m) : tail m < tail (m + 1)
+Erdos1160OddScalars.tail_positive {m : ℤ} (h : 269 ≤ m) : 0 < tail m
+Erdos1160OddScalars.finite_window (m : ℤ) (ha : 248 ≤ m) (hb : m ≤ 268) : checks m
+Erdos1160OddScalars.power_controls :
+  2 ^ 84 < 3 ^ 53 ∧
+    3 ^ 5 < 2 ^ 8 ∧
+      3 ^ 306 < 2 ^ 485 ∧
+        2 ^ 23 < 5 ^ 10 ∧ 2 ^ 14 < 7 ^ 5 ∧ 7 ^ 100 < 2 ^ 281 ∧ 3 ^ 155 * 7 < 2 ^ 249 ∧ 2 ^ 249 < 3 ^ 155 * 11
+Erdos1160OddScalars.family_tail_identity (a : ℚ) :
+  (a - 2) * (2 * ((rho * a) ^ 3 - 12 * (rho * a) - 16) / 27 - 8 / 5 * a) - a ^ 4 / 5 = familyNumerator a / 20098395
+Erdos1160OddScalars.family_tail_positive {a : ℚ} (ha : 10 ≤ a) :
+  0 < (a - 2) * (2 * ((rho * a) ^ 3 - 12 * (rho * a) - 16) / 27 - 8 / 5 * a) - a ^ 4 / 5
+Erdos1160OddScalars.family_small_bounds :
+  3 * 3 ^ (3 ^ 3 / 8) < 2 ^ 9 ∧
+    4 * 3 ^ (4 ^ 3 / 8) + 1 < 2 ^ 18 ∧
+      familySum 5 < 2 ^ 44 ∧
+        familySum 6 < 2 ^ 66 ∧ familySum 7 < 2 ^ 116 ∧ familySum 8 < 2 ^ 189 ∧ familySum 9 < 2 ^ 235
+Erdos1160OddScalars.exceptional_family_exponent : higman 12 = 66 ∧ 66 ≤ 2 * 13 ^ 3 / 27 - 4 * 13 ^ 2 / 9
+'Erdos1160OddScalars.coarse_gap_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1160OddScalars.tail_forward_diff' depends on axioms: [propext]
+'Erdos1160OddScalars.tail_strict_step' depends on axioms: [propext, Quot.sound]
+'Erdos1160OddScalars.tail_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1160OddScalars.finite_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1160OddScalars.power_controls' depends on axioms: [propext]
+'Erdos1160OddScalars.family_tail_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1160OddScalars.family_tail_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1160OddScalars.family_small_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1160OddScalars.exceptional_family_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,5 @@
+C3-MOVING-JOINT-SCALAR-ORBITS 1 [((0, False), 1), ((0, True), 1), ((1, False), 1), ((1, True), 3)]
+C3-MOVING-JOINT-SCALAR-ORBITS 2 [((0, False), 1), ((0, True), 1), ((1, False), 1), ((1, True), 3), ((2, False), 1), ((2, True), 1)]
+C3-MOVING-JOINT-SCALAR-ORBITS 3 [((0, False), 1), ((0, True), 1), ((1, False), 1), ((1, True), 3), ((2, False), 1), ((2, True), 1)]
+C3-MOVING-JOINT-SCALAR-ORBITS 4 [((0, False), 1), ((0, True), 1), ((1, False), 1), ((1, True), 3), ((2, False), 1), ((2, True), 1)]
+C3-MOVING-JOINT-SCALAR-ORBITS 5 [((0, False), 1), ((0, True), 1), ((1, False), 1), ((1, True), 3), ((2, False), 1), ((2, True), 1)]
