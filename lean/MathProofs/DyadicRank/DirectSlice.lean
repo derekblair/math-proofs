@@ -102,7 +102,8 @@ theorem openSlice_spec (hb : q ≤ 2^B) (hl : searchLimit (side n+18) ≤ 2^B)
     dsimp only [s,R] at he hm hd
     change (openSlice (opener n B q α) B q w α h p xs ys mem
       (locate L start (retainCounts h p xs a))).1 = reopen (ZMod q) h p xs a
-    simp only [openSlice,projectSlice_eq,hv]
+    simp only [openSlice,projectSlice_eq]
+    rw [hv]
     simp only [locate,retainCounts,he,reopen,hm,hd,render,wordProbe_spec,indicator]
   · simp only [openSlice,projectSlice_eq]
     exact sliceFee_le w α L hB xs ys s.card hx (chosen_rank t hr)
