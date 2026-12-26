@@ -1,0 +1,171 @@
+"""Finite checks for the reverse CRT controller. Run with python3 -B.
+
+Only the cursor, modulus and shifted value cross a tick in the packed
+integer. The oracle threads a separate one-word workspace.
+"""
+from collections import Counter
+from dataclasses import dataclass
+from itertools import permutations
+from math import prod
+
+from check_archive import bank, c
+from check_direct import adc
+
+
+def digit(b, k, radius, m, x, q, y):
+    """Reduce three wide operands and take the reciprocal by powering."""
+    limit = 1 << (b+1)
+
+    def plus(u, v):
+        assert 0 <= u < q and 0 <= v < q
+        s = adc(b+1, u, v)
+        t = adc(b+1, s, limit-q)
+        return s if t < limit else t & (limit-1)
+
+    def times(u, width, v):
+        assert 0 <= v < 1 << width
+        z = 0
+        for i in reversed(range(width)):
+            z = plus(plus(z, z), u if v >> i & 1 else 0)
+        return z
+
+    a, r, z = (times(1, k, v) for v in (radius, m, x))
+    d = plus(plus(y, a), times(z, b, q-1))
+    inv = 1
+    for i in reversed(range(b)):
+        inv = times(times(inv, b, inv), b, r if (q-2) >> i & 1 else 1)
+    assert r*inv % q == 1
+    return times(d, b, inv)
+
+
+def wide(k, x, width, y):
+    assert 0 <= y < 1 << width
+    z = 0
+    for i in reversed(range(width)):
+        z = adc(k, adc(k, z, z), x if y >> i & 1 else 0)
+        assert z < 1 << k
+    return z
+
+
+def retreat(L, pos):
+    carry, i = divmod(adc(L, pos, (1 << L)-1), 1 << L)
+    return i if carry else None
+
+
+def finish(k, radius, x):
+    return adc(k, x, (1 << k)-1-radius, 1) - (1 << k)
+
+
+@dataclass(frozen=True)
+class Controller:
+    tape: int
+    L: int
+    b: int
+    k: int
+    radius: int
+
+    def encode(self, pos, m, x):
+        assert 0 <= pos < 1 << self.L and 0 <= x < m < 1 << self.k
+        mask = (1 << self.k)-1
+        return (pos << (2*self.k)) | ((m & mask) << self.k) | (x & mask)
+
+    def decode(self, state):
+        assert 0 <= state < 1 << (self.L+2*self.k)
+        upper, x = divmod(state, 1 << self.k)
+        pos, m = divmod(upper, 1 << self.k)
+        return pos, m, x
+
+    def tick(self, live, read):
+        state, work = live
+        pos, m, x = self.decode(state)
+        i = retreat(self.L, pos)
+        if i is None:
+            return None
+        q = (self.tape >> ((self.b+1)*i)) & ((1 << (self.b+1))-1)
+        assert 2 <= q <= 1 << self.b
+        value, work = read(q, work)
+        d = digit(self.b, self.k, self.radius, m, x, q, value)
+        assert 0 <= d < q
+        y = adc(self.k, x, wide(self.k, m, self.b, d))
+        return self.encode(i, wide(self.k, m, self.b+1, q), y), work
+
+    def result(self, live):
+        pos, _, x = self.decode(live[0])
+        assert pos == 0
+        return finish(self.k, self.radius, x)
+
+
+def check_run(qs, b, k, radius, target, residues, stats, *, replay=False):
+    """Compare every cut to exact division, independently of mixed radix."""
+    t = len(qs)
+    assert abs(target) <= radius and 2*radius < prod(qs) and b*t+1 <= k
+    tape = sum(q << ((b+1)*i) for i, q in enumerate(qs))
+    machine = Controller(tape, c(t+1), b, k, radius)
+    reads = []
+
+    def read(q, work):
+        # The affine updates need not commute. Inspect their order at every cut.
+        reads.append(q)
+        assert residues[q] == target % q
+        return residues[q], (257*work+q) % 65536
+
+    live = machine.encode(t, 1, 0), 1
+    cuts = []
+    for i in reversed(range(t+1)):
+        m = prod(qs[i:])
+        assert m < 1 << (b*(t-i)+1)
+        assert machine.decode(live[0]) == (i, m, (target+radius) % m)
+        assert live[1] == (257**(t-i)+sum(q*257**j for j, q in enumerate(qs[i:]))) % 65536
+        cuts.append(live)
+        nxt = machine.tick(live, read)
+        assert len(reads) == t-i+(i > 0)
+        if i == 0:
+            assert nxt is None and machine.result(live) == target
+        else:
+            assert nxt is not None
+            live = nxt
+    assert reads == list(reversed(qs))
+    stats.update(runs=1, negative=target < 0, zero=target == 0, positive=target > 0,
+                 endpoints=abs(target) == radius, empty=not qs, advances=t, cuts=t+1)
+    if replay:
+        for j, saved in enumerate(cuts):
+            reads.clear()
+            for expected in cuts[j+1:]:
+                saved = machine.tick(saved, read)
+                assert saved == expected
+            assert machine.tick(saved, read) is None
+            assert machine.result(saved) == target
+            assert reads == list(reversed(qs[:t-j]))
+            stats.update(restarts=1, replay_advances=len(reads))
+
+
+def main():
+    stats = Counter()
+    for L in range(9):
+        for i in range(1 << L):
+            assert retreat(L, i) == (i-1 if i else None)
+            stats.update(cursor_tests=1)
+    for k in range(1, 9):
+        hi = (1 << k)-1
+        assert wide(k, hi, 1, 1) == wide(k, 1, k, hi) == hi
+        for radius in range(1 << k):
+            for x in (0, radius, hi):
+                assert finish(k, radius, x) == x-radius
+                stats.update(finish_tests=1)
+    for t in (0, 1, 2, 3, 4, 7, 8, 9):
+        tables = permutations((2, 3, 5), t) if t <= 3 else [bank(1)[:t]]
+        for qs in tables:
+            assert len(qs) == t
+            b = c(max(qs, default=1))
+            radius = (prod(qs)-1)//2
+            targets = range(-radius, radius+1) if t <= 3 else (-radius, -1, 0, 1, radius)
+            for z in targets:
+                check_run(qs, b, b*t+1, radius, z, {q: z % q for q in qs}, stats, replay=True)
+    assert stats['restarts'] == stats['cuts']
+    print('packed controller', stats)
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Run with assertions enabled')
+    main()

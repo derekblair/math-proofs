@@ -6,6 +6,7 @@ from math import factorial, prod
 from random import Random
 
 from check_archive import bank, c, search
+from check_controller import check_run
 from check_deferred import invert, stream
 from check_direct import adc, before, costs, write
 from check_measured import contract, sieve
@@ -428,7 +429,7 @@ def check_prime_stream():
     print('prime cursor', stats)
 
 
-def reuse(graph, order, rng, mode, tensor, stats, *, dirty=False):
+def reuse(graph, order, rng, mode, tensor, stats, *, dirty=False, controller=None):
     n, p, alpha = len(order), 3, 16
     H, copies = c(n), mode == 'copies'
     inject, diag, M = copies or mode == 'inject', mode == 'diagonal', 1 if copies else 2
@@ -441,7 +442,8 @@ def reuse(graph, order, rng, mode, tensor, stats, *, dirty=False):
     radius = (M*n)**(p+2)
     qs = [q for q in bank(n) if D % q][:c(2*radius+1)]
     assert len(qs) == c(2*radius+1)
-    b = c(search(2+(H+c(M))*(2+p)+2*H**2*n))
+    rounds = 2+(H+c(M))*(2+p)
+    b = c(search(rounds+2*H**2*n))
     B = max(b, c(search((1 << H)+18)))
     a = max(alpha, c(H*n*n+2+256*n*n))
     ram = Ram(c(2+256*n*n), len(tape), size-len(tape))
@@ -455,6 +457,7 @@ def reuse(graph, order, rng, mode, tensor, stats, *, dirty=False):
     slack = data[top:]
     stats.update(runs=1, no_primes=not qs)
     stats['peak_words'] = max(stats['peak_words'], size)
+    residues = {}
     x, m = 0, 1
     for j, q in enumerate(prime_stream(qs, b, stats), 1):
         engine = Engine(n, q, b, tensor, stats)
@@ -469,6 +472,7 @@ def reuse(graph, order, rng, mode, tensor, stats, *, dirty=False):
             return contract(order, A, edge, u, v, [[z] for z in zs], diag, q, r, stats)
 
         value = (sieve(rows, leaf, q, b, n) if inject else leaf(rows))[0]
+        residues[q] = value
         x += m*((value+radius-x)*pow(m, -1, q) % q)
         m *= q
         assert m == prod(qs[-j:]) and 0 <= x < m < 1 << (b*j+1)
@@ -485,6 +489,8 @@ def reuse(graph, order, rng, mode, tensor, stats, *, dirty=False):
             if copies:
                 images.add(frozenset(tuple(sorted((t, k))) for t in (i, j) for k in ks))
     assert total == expected
+    if controller is not None:
+        check_run(qs, b, b*rounds+1, radius, expected, residues, controller)
     if copies:
         assert divmod(total, 2*factorial(p)) == (len(images), 0)
     return total
@@ -498,10 +504,10 @@ def check_reuse(tensor, compact):
             fill(ram, width, 1, cursor)
             assert ram.data[:size] == [0]*size and ram.data[size] == 2**31+size
     print('fill cursor', cursor)
-    stats, poison = Counter(), Counter()
+    stats, poison, controller = Counter(), Counter(), Counter()
     for graph, order, rng, mode in stream_cases():
         saved = rng.getstate()
-        total = reuse(graph, order, rng, mode, tensor, stats)
+        total = reuse(graph, order, rng, mode, tensor, stats, controller=controller)
         if mode == 'copies' or not order:
             other = Random(0)
             other.setstate(saved)
@@ -510,6 +516,8 @@ def check_reuse(tensor, compact):
     assert stats['prime_tables'] == stats['runs']
     assert stats['prime_writes'] == stats['prime_reads'] == stats['openings']
     assert stats['prime_tests'] == stats['openings']+stats['runs']
+    assert controller['advances'] == stats['openings']
+    assert controller['cuts'] == stats['prime_tests']
     assert stats['no_primes'] and not poison['initialized']
     for key in ('openings', 'at_two', 'empty_prefix'):
         assert stats[key] == compact[key]
@@ -517,6 +525,7 @@ def check_reuse(tensor, compact):
     assert stats['prior_initializations'] == compact['initial_words']
     assert stats['prior_copy_transfers'] == compact['copy_transfers']
     print('reused streams', stats)
+    print('signed controller', controller)
     print('poison starts', poison['runs'], 'openings', poison['openings'])
     # On the only positive input scale with fewer than three requests,
     # both primes read an empty prefix from the same one-slot array.
