@@ -1,0 +1,5 @@
+v24.21.0
+48cc2fccffe916feb6769340f5b78d7734bea0e4eacdc06ed0d56104ecde08c2  -
+{"overflow":[[11,5,12,0],[12,3,12,1],[12,4,12,0],[13,1,12,2],[13,2,12,1],[13,3,13,0],[14,1,13,1],[14,2,13,0],[15,1,14,0]],"classes":32,"cover":335962,"boundary":12,"extreme":2,"protectedRows":5,"qLimited":6,"middles":445,"large":809,"minGap":23,"minLimited":13,"minBoundary":1}
+D18-N29-DIRECT-OVERFLOW-ARITHMETIC-PASS
+EXIT=0

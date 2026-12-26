@@ -1,0 +1,5 @@
+n=29: 676 exact partitions, centered exceptions [(13, (14,)), (14, (15,)), (15, (15, 2))]
+n=30: 680 exact partitions, centered exceptions [(14, (15,))]
+n=31: 682 exact partitions, centered exceptions []
+n=32: 683 exact partitions, centered exceptions []
+Exact order-14 and order-15 score-deficit cases: PASS

@@ -1,0 +1,26 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),{execFileSync}=require("node:child_process");
+const J=f=>JSON.parse(fs.readFileSync(f,"utf8"));
+const S=f=>fs.readFileSync(f,"utf8").trimEnd().split("\n");
+const pin=fs.readFileSync("checks/leaf-refined.js","utf8"), raw=pin.replace(".slice(0,15)","");
+assert.notEqual(pin,raw);assert.equal(execFileSync(process.execPath,["-"],{input:raw,encoding:"utf8"}),fs.readFileSync("checks/PINNED-SHAPES.log","utf8"));
+const ledger=J("checks/PINNED-SHAPES.log");assert.equal(ledger.open,"93114621");
+const u=J("checks/SOLE16-H6.log"),v=J("checks/SOLE16-LITERAL.log"), w=S("checks/SOLE16-H7.log").join(" ");
+assert.ok(w.includes("weight: 121179")&&w.includes("passWeight: 118448"));
+assert.equal(+u.counts[0]-118448,v.all);assert.equal(v.width3to7.pass+v.width8.pass,v.all);assert.equal(v.open,0);
+const a=J("checks/MIXED412-H6.log"),b=J("checks/MIXED412-H7.log"), l=S("checks/MIXED412-LITERAL.log").map(JSON.parse);
+assert.equal(b.raw,a.counts[0]);assert.equal(BigInt(b.pass)+BigInt(b.rawOpen),BigInt(b.raw));
+assert.equal(l[0].count,+b.rawOpen);assert.equal(l[0].open,l[1].count);assert.equal(l[1].open,l[2].count);assert.equal(l[2].open,0);
+assert.equal(l.reduce((v,x)=>v+x.pass,0),l[0].count);
+const c=J("checks/MIXED610-H6.log"),e=J("checks/MIXED610-H7.log");
+assert.equal(c.counts[0],e.raw);assert.equal(e.raw,e.pass);assert.equal(e.open,0);
+const f=JSON.parse(S("pair79/GROUP-REPLAY.log").at(-1));assert.equal(f.residual,f.gTotal);assert.equal(f.open,0);assert.equal(f.canonicalHash,S("pair79/INDEPENDENT-ROSTER.log")[0].split(" ").at(-1));
+const g=J("checks/PAIR.log");assert.equal(g.open,0);
+const y=J("checks/OTHER.log"), z=J("checks/LITERAL.log");assert.equal(BigInt(y.miss),BigInt(z.pass));assert.equal(z.open,0);
+const counts={"16":u.total,"4+12":a.total,"6+10":c.total,"7+9":f.residual,"8+8":g.total};
+for(const [k,v] of Object.entries(y.stat)){assert.equal(counts[k],undefined);counts[k]=v.weight;}
+for(const [k,v] of ledger.largest)if(BigInt(v)>0n)assert.equal(v,counts[k],k);
+assert.equal(Object.keys(counts).length,ledger.largest.filter(([,v])=>BigInt(v)>0n).length);
+const close=Object.values(counts).reduce((p,q)=>p+BigInt(q),0n);
+assert.equal(close,93114621n);assert.equal(155016755632n+close,155109870253n);
+console.log("SUMNER-D18-COMPLETE-STABLE-LEDGER-PASS",Object.keys(counts).length,String(close),"155109870253");
