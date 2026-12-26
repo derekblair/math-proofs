@@ -28,9 +28,12 @@ and weights, with gate and register access bounds. A binary encoding
 of that program gives gate counts through both index maps for a
 fixed list of edge positions. A further draft constructs the actual
 instruction sequence from the nice tree, orders the edge inputs and
-serializes the records. It bounds the number of writes, collection
-comparisons, program bits and evaluation gates. The formalization
-is partial and the drafts are \textbf{unverified}. Compilation, axiom
+serializes the records. A list interpreter reads those bits, scans
+the input and register strings, and writes the answer. The drafts
+count these transfers through both index maps and charge gates for
+comparing encoded keys and detecting requirements outside the graph.
+The formalization is partial and the drafts are
+\textbf{unverified}. Compilation, axiom
 checks and kernel replay are pending. The full bit-time bound
 remains a written argument.
 
@@ -1997,6 +2000,110 @@ generation of the local jobs, sorting the edge list, the preliminary
 requirement test and the cost of implementing the gates and memory
 accesses on a sequential machine.
 
+\paragraph{Reading the emitted bit list (unverified Lean draft).}
+Use three lists of bits for the program, the socket bank and a stack
+of registers, newest first. A reader returns the decoded record,
+the unused suffix and a count of the bits read. For every record
+width and every suffix, reading a serialized record followed by that
+suffix returns the record and leaves the suffix intact. The reader
+is total by padding short inputs with zeros. The comparisons below
+supply complete records, so no padding is needed.
+
+To read a pin, visit the sockets from the head of the bank and apply
+each switch on return from the recursive call. This gives priority
+to the least selected index even when several selectors are set.
+Repeat on the stack using the bank result as the default. Read
+both operands this way. A third pass over the bank supplies the
+skip result. Prepend the new cell to the stack by writing its $c$
+bits, leaving the earlier cells in place.
+
+Induct on the number $j$ of records before an arbitrary suffix.
+After these records the program reader is at the suffix and the
+stack consists of exactly the $j$ cells of the wired evaluator, in
+reverse chronological order. The induction step takes the next
+record from the suffix. The two pin scans and the skip scan supply
+the same three inputs to the final switches as in the circuit.
+The last pin needs one pass over each list of data, and its result
+is written separately. Thus the final cell, including its payload
+even when disabled, agrees for any program string of the stated
+length and any encoded bank.
+
+Put $h=m(2+s)$. The counts of bit reads and writes in one solve are
+\[
+ R(r)=U(r)+(3r+1)h+r^2c,\qquad T(r)=(r+1)c .
+\]
+Indeed, each program bit is read once and the register scans visit
+$2\sum_{j<r}j+r=r^2$ cells. For a conditioned call, read the original
+bank once and write the changed bank once before the solve. With
+one initial solve and $\ell$ decisions the two counts become
+\[
+ R_\ell(r)=(\ell+1)R(r)+\ell h,\qquad
+ T_\ell(r)=(\ell+1)T(r)+\ell h .
+\]
+This charges even a repeated decision. The scalar filter uses the
+answer wires directly. The solver also writes the answer string.
+An external consumer reading it again would pay an additional $c$
+reads. The sum $X_\ell=R_\ell+T_\ell$ is quadratic in $r$ with
+nonnegative coefficients and leading coefficient $(\ell+1)(1+c)$.
+
+For unrestricted initial requirements, prefix the socket array with
+one required bit for each unordered pair outside the introduced
+edge set, including diagonal pairs. Use the same sorted endpoint
+order within this block. The block length $g$ is at most $|V|^2$,
+since all pairs are images of ordered pairs. Read all $g$ bits
+and OR them starting at false. The result is true exactly when
+some required pair lies outside the bank. A rejection costs $g$
+reads and $g$ gates and writes one disabled cell without reading
+the program. Otherwise the suffix is the ordinary bank. This test
+is needed only once for the initial query when the subsequent
+requirements are confined to introduced edges.
+
+\paragraph{Bit comparisons during assembly (unverified Lean draft).}
+For a key with $b$ bag slots, $u$ private names and $v$ occurrences,
+write $u$ ones and a zero, then $v$ ones and a zero. Follow these
+fields by the two bag masks, the ordered pairs of endpoints, the
+occurrence flags and the ranks of all bag and occurrence tokens.
+Encode each endpoint and rank as an unsigned little-endian word.
+Number the private names after the bag slots. With
+$w=1+\lfloor\log_2\max(7b+1,b+u+v+1)\rfloor$, all these values fit.
+The two unary fields determine every subsequent field boundary.
+Reading the two dimensions, then using injectivity of the fixed
+width digits at each position, proves injectivity on the actual
+rows. This preserves endpoint orientations and inactive ranks.
+The length is
+\[
+ u+2v+2b+2+(b+3v)w
+ \le K_b=11b+2+10b(1+\lfloor\log_2(7b+1)\rfloor)
+\]
+when $u,v\le 3b$.
+
+Compare the common positions by one XOR and one OR per position.
+At the first list end initialize the mismatch flag according to
+whether the other list continues. Complement the final flag.
+For strings of lengths $i,j$ this costs $2\min(i,j)+1$ gates,
+with list-end tests counted as control. Hence a bounded incoming
+row alone suffices for the limit $L_b=2K_b+1$. At each insertion
+the suffix table has the ordered keys of the unrestricted table,
+so the first hit and every comparison before it are the same.
+The final lookup of the initial key costs at most $SL_b$ gates.
+If $P_{\rm key}$ counts these gate operations over all insertions
+and that lookup, $P_{\rm key}\le(p+S)L_b$.
+
+Using the preceding scaling argument for both quadratics gives
+\[
+\begin{aligned}
+ 2g+P_{\rm key}+\Phi_a(r)+X_\ell(r)
+ &\le 2|V|^2 + \bigl((D+1)L_b+\Phi_a(3D)+X_\ell(3D)\bigr)2^{2A}.
+\end{aligned}
+\]
+Here the initial check is followed by one index walk, including
+its initial solve. The estimate counts gates, one copy of the
+program and the indicated list transfers. It assumes the input
+layout and the key strings are available. It excludes generating
+and testing candidate rows, constructing canonical keys and the
+layout, and the control, temporary storage, head movement and
+wiring costs of a bit machine.
+
 \paragraph{Bit implementation on a supplied decomposition (written only).}
 Let $N$ be the binary input length including the explicit graph,
 valid nice decomposition, masks, weights and decision list. Use
@@ -2060,10 +2167,10 @@ costs only a polynomial in $G_*+N+b$. This also gives the claimed
 exponent. Alternatively, expand each reference into the selector
 arrays above. Even a scan of the edge list per reference and a
 full pass over each selector array takes polynomial time in
-$G_*+N+b$. The draft compiler above counts the instructions it
-writes and the key tests during collection. Pricing the construction
-loops in bits and implementing the wiring on a sequential bit
-machine remain open in Lean.
+$G_*+N+b$. The preceding transfer counts apply to the latter
+representation. Pricing the remaining construction loops in bits
+and implementing the wiring on a sequential bit machine remain
+open in Lean.
 
 \section{Count exact binary-weight optima without interpolating weights}
 
@@ -2248,6 +2355,20 @@ missing edges, including 594 cases with a feasible answer before
 the extra requirement. The assemblers share the Python transition
 generator. These tests give no Lean verification.
 
+A list replay read these thirteen programs from the front and
+compared all 450,582 intermediate cells and 1,052 answers with
+the wired replay, using integer arithmetic modulo the field widths.
+It reran the programs without caching for 110 index round trips on
+the fixtures with at most two edges. The transfer formulas agreed
+on every call. A further 450 arbitrary program strings gave 16,200
+cell and 3,600 output comparisons. Of 1,586 requirement prefixes,
+1,560 were rejected, including 1,458 with a required diagonal pair.
+A separate bit comparison replay recovered all 17,826 small raw
+rows tested. It matched the order of every collected table on
+the thirteen trees and charged 7,339,603 comparison gates across
+81,990 insertion tests and thirteen root tests. These finite checks
+share the Python assembler and slot transitions.
+
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
 given per-matching cancellation. Exact conditioned counts give an
@@ -2264,8 +2385,9 @@ projection signs: for nested sets of values the two successive losses
 are disjoint and their union is the total loss. The link to actual
 numbered positions and the resulting histogram and indexing statements
 are unverified drafts, as are the schedule-wide incidence maps and
-the fixed circuits, register programs, direct assembly, serialization
-and binary evaluation and indexing bounds. A uniform bit-time proof, construction of a nice
+the fixed circuits, register programs, direct assembly, serialization,
+key comparisons and binary evaluation and indexing bounds.
+A uniform bit-time proof, construction of a nice
 decomposition from a general decomposition and generation of random
 bits remain open in Lean.
 We make no priority or arbitrary binary-weight exact counting claim.
