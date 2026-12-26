@@ -46,17 +46,23 @@ theorem pairedRound_labels (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
 
 /-- The number of round invocations depends on the cover parameter.
 The cover search itself contributes a fifth power in labels. -/
-theorem pairedOrders_labels (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
-    Loop.ordersCost I (pairedConsumer.roundCost I) ≤
-      Ctrl.ordFactor k (pairedRoundFactor k) * (I.n+1)^8 := by
+theorem ordersCost_labels (I : Input) {k c f : ℕ} (hk : hasCoverAtMost I k)
+    (roundCost : c ≤ f * (I.n+1)^8) :
+    Loop.ordersCost I c ≤
+      Ctrl.ordFactor k f * (I.n+1)^8 := by
   have scan : (I.n+1)^5 ≤ (I.n+1)^8 := Nat.pow_le_pow_right (Nat.succ_pos _) (by decide)
   refine (Ctrl.ordersCost_le I hk).trans ?_
   calc
     _ ≤ ((2*k)^(2*k)+1) * (2^31 *
-          ((2*k+1)^6 * (I.n+1)^8 + pairedRoundFactor k * (I.n+1)^8)) :=
+          ((2*k+1)^6 * (I.n+1)^8 + f * (I.n+1)^8)) :=
       Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _
-        (Nat.add_le_add (Nat.mul_le_mul_left _ scan) (pairedRound_labels I hk)))
+        (Nat.add_le_add (Nat.mul_le_mul_left _ scan) roundCost))
     _ = _ := by unfold Ctrl.ordFactor; ring
+
+theorem pairedOrders_labels (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
+    Loop.ordersCost I (pairedConsumer.roundCost I) ≤
+      Ctrl.ordFactor k (pairedRoundFactor k) * (I.n+1)^8 :=
+  ordersCost_labels I hk (pairedRound_labels I hk)
 
 /-- Expand the actual controller budget, retaining the order loop as a
 single summand. The outer scans include the false delimiter and halt. -/

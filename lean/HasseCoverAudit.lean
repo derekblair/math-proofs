@@ -159,6 +159,7 @@ import HassePairedController
 import HassePairedTime
 import HasseEmptyOrder
 import HasseCoreDispatch
+import HasseDispatchTime
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -241,7 +242,7 @@ open Lean
     `HasseScaledRow, `HasseScaledTime, `HasseDigitMatch, `HasseOffsetMatch,
     `HasseCoefficientWord, `HasseConvolutionScan, `HasseOrdinaryRow, `HasseOrdinaryTime,
     `HassePairedEntry, `HassePairedRun, `HasseFramedTime, `HassePairedController, `HassePairedTime,
-    `HasseEmptyOrder, `HasseCoreDispatch]
+    `HasseEmptyOrder, `HasseCoreDispatch, `HasseDispatchTime]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2408,3 +2409,17 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.adaptiveBody_eq
 #print axioms HasseCounting.Stack.SampleSweep.adaptiveBudget
 #print axioms HasseCounting.Stack.SampleSweep.adaptiveTrace
+#print axioms HasseCounting.Stack.SampleSweep.ordersCost_labels
+#print axioms HasseCounting.Stack.SampleSweep.emptyBudget
+#print axioms HasseCounting.Stack.SampleSweep.emptyBudget_eq
+#print axioms HasseCounting.Stack.SampleSweep.emptyBudget_le
+#print axioms HasseCounting.Stack.SampleSweep.adaptiveMachine_empty
+#print axioms HasseCounting.Stack.SampleSweep.adaptiveRoundFactor
+#print axioms HasseCounting.Stack.SampleSweep.adaptiveRound_labels
+#print axioms HasseCounting.Stack.SampleSweep.adaptiveFactor
+#print axioms HasseCounting.Stack.SampleSweep.adaptiveFactor_prim
+#print axioms HasseCounting.Stack.SampleSweep.adaptiveBudget_labels
+#print axioms HasseCounting.Stack.SampleSweep.adaptiveBudget_bits
+#print axioms HasseCounting.Stack.SampleSweep.adaptiveMachine_raw
+#print axioms HasseCounting.Stack.SampleSweep.adaptiveCountingTime
+#print axioms HasseCounting.Stack.SampleSweep.adaptiveCountingFPT
