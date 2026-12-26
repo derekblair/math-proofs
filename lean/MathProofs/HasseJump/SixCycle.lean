@@ -72,7 +72,7 @@ theorem chosen_dag (ok : Feasible (coversB (rel D)) S) : IsInducedDAG D (chosen 
     have e := out _ _ _ du hit
     exact D.loopless (u,v) arc (Sum.inl.inj (congrArg Prod.fst e))
   have h := cov D (i := .inl u) (j := .inl v) (.inr ⟨⟨(u,v),arc⟩,.inl ⟨rfl,rfl⟩⟩)
-  exact lt_of_lt_of_eq ((hf _ _ h).2 miss) ((hf _ _ (cov D (.inl rfl))).1 dv).symm
+  exact lt_of_lt_of_eq ((hf _ _ h).2 miss) ((hf _ _ (cov D (i := .inl v) (.inl rfl))).1 dv).symm
 
 /-- A matching with three edges would alternate around the cycle. -/
 private theorem six_bits : ∀ a b c d e f : Bool,
@@ -164,5 +164,139 @@ theorem upper (ok : Feasible (coversB (rel D)) S) :
     _ ≤ ∑ e : ↥D.arcs, (selectedEdges D S e).card := card_biUnion_le
     _ ≤ ∑ _e : ↥D.arcs, 2 := sum_le_sum fun e _ => cycle_bound D S ok e
     _ = 2 * D.arcs.card := by simp [Nat.mul_comm]
+
+/-- Select a diagonal exactly where the two endpoint ranks coincide. -/
+def paired (lo hi : Index D → ℕ) (x y : Vertex D) :=
+  decide (x.2 = false ∧ y.2 = true ∧ x.1 = y.1 ∧ lo x.1 = hi y.1)
+
+omit [Fintype V] in
+private theorem paired_iff {lo hi : Index D → ℕ} {x y : Vertex D} :
+    paired D lo hi x y = true ↔
+      x.2 = false ∧ y.2 = true ∧ x.1 = y.1 ∧ lo x.1 = hi y.1 := by
+  simp [paired]
+
+private theorem paired_ok (lo hi : Index D → ℕ) (le : ∀ i, lo i ≤ hi i)
+    (lt : ∀ i j, cross D i j → lo i < hi j) :
+    Feasible (coversB (rel D)) (paired D lo hi) := by
+  refine ⟨?_,?_,?_,fun x => if x.2 then hi x.1 else lo x.1,?_⟩
+  · intro x y h
+    obtain ⟨hx,hy,e,_⟩ := (paired_iff D).mp h
+    exact (coversB_eq_true _).mpr ((covers_lift _).mpr ⟨hx,hy,.inl e⟩)
+  · intro x y z h k
+    obtain ⟨_,hy,ey,_⟩ := (paired_iff D).mp h
+    obtain ⟨_,hz,ez,_⟩ := (paired_iff D).mp k
+    exact Prod.ext (ey.symm.trans ez) (hy.trans hz.symm)
+  · intro x y z h k
+    obtain ⟨hy,_,ey,_⟩ := (paired_iff D).mp h
+    obtain ⟨hz,_,ez,_⟩ := (paired_iff D).mp k
+    exact Prod.ext (ey.trans ez.symm) (hy.trans hz.symm)
+  · intro x y h
+    obtain ⟨hx,hy,e⟩ := (covers_lift _).mp ((coversB_eq_true _).mp h)
+    simp only [hx,hy,Bool.false_eq_true,if_false,if_true]
+    constructor
+    · exact fun hs => ((paired_iff D).mp hs).2.2.2
+    · intro hs
+      rcases e with eq | edge'
+      · have ne : lo x.1 ≠ hi y.1 := by
+          intro hit
+          have yes : paired D lo hi x y = true := (paired_iff D).mpr ⟨hx,hy,eq,hit⟩
+          rw [hs] at yes
+          contradiction
+        exact lt_of_le_of_ne (by rw [eq]; exact le _) ne
+      · exact lt _ _ edge'
+
+private def pick (U : Finset V) : (↥U ⊕ (↥D.arcs × Bool)) → Index D
+  | .inl v => .inl v.val
+  | .inr p => .inr p
+
+omit [Fintype V] in
+private theorem pick_inj (U : Finset V) : Function.Injective (pick D U) := by
+  rintro (u|u) (v|v) h
+  · exact congrArg Sum.inl (Subtype.ext (Sum.inl.inj h))
+  · simp [pick] at h
+  · simp [pick] at h
+  · exact congrArg Sum.inr (Sum.inr.inj h)
+
+private theorem paired_size (U : Finset V) (lo hi : Index D → ℕ)
+    (same : ∀ i, lo (pick D U i) = hi (pick D U i)) :
+    U.card + 2 * D.arcs.card ≤ cardRel (paired D lo hi) := by
+  let f := fun i => edge D (pick D U i) (pick D U i)
+  have inj : Function.Injective f := by
+    intro i j h
+    apply pick_inj D U
+    exact congrArg (fun e : Vertex D × Vertex D => e.1.1) h
+  have sub : univ.image f ⊆ arcsOf (paired D lo hi) := by
+    intro e he
+    obtain ⟨i,_,rfl⟩ := mem_image.mp he
+    exact mem_arcsOf.mpr ((paired_iff D).mpr ⟨rfl,rfl,rfl,same i⟩)
+  have bound := card_le_card sub
+  rw [card_image_of_injective _ inj,card_univ,Fintype.card_sum,Fintype.card_prod,
+    Fintype.card_bool,Fintype.card_coe,Fintype.card_coe,Nat.mul_comm] at bound
+  exact bound
+
+/-- Put the two private levels in the gap after the lower endpoint of an arc.
+Unchosen original vertices straddle every selected level. -/
+theorem lower (U : Finset V) (dag : IsInducedDAG D U) :
+    U.card + 2 * D.arcs.card ≤ maxBumps (R := rel D) univ := by
+  obtain ⟨f,hf⟩ := isInducedDAG_iff_exists_topoOrder.mp dag
+  let l := fun u => if u ∈ U then 4*f u+4 else 0
+  let r := fun u => if u ∈ U then 4*f u+4 else 4*(univ.sup f)+8
+  have gap (e : ↥D.arcs) : l e.val.1 + 2 < r e.val.2 := by
+    have top : f e.val.1 ≤ univ.sup f := le_sup (f := f) (mem_univ _)
+    have inc (hu : e.val.1 ∈ U) (hv : e.val.2 ∈ U) := hf _ _ ⟨hu,hv,e.property⟩
+    by_cases hu : e.val.1 ∈ U <;> by_cases hv : e.val.2 ∈ U
+    · have := inc hu hv
+      simp only [l,r,if_pos hu,if_pos hv]
+      omega
+    · simp only [l,r,if_pos hu,if_neg hv]
+      omega
+    · simp only [l,r,if_neg hu,if_pos hv]
+      omega
+    · simp only [l,r,if_neg hu,if_neg hv]
+      omega
+  let aux := fun p : ↥D.arcs × Bool => l p.1.val.1 + (if p.2 then 2 else 1)
+  let lo : Index D → ℕ := Sum.elim l aux
+  let hi : Index D → ℕ := Sum.elim r aux
+  have le (i : Index D) : lo i ≤ hi i := by
+    cases i with
+    | inl u =>
+      change l u ≤ r u
+      by_cases h : u ∈ U <;> simp [l,r,h]
+    | inr p => exact le_rfl
+  have lt (i j : Index D) (e : cross D i j) : lo i < hi j := by
+    obtain ⟨e,h⟩ := e
+    have := gap e
+    rcases h with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    · change l e.val.1 < r e.val.2
+      omega
+    · exact Nat.lt_succ_self _
+    · exact Nat.lt_succ_self _
+    · exact gap e
+  have same (i : ↥U ⊕ (↥D.arcs × Bool)) : lo (pick D U i) = hi (pick D U i) := by
+    cases i with
+    | inl u =>
+      change l u.val = r u.val
+      rw [show l u.val = 4*f u.val+4 from if_pos u.property,
+        show r u.val = 4*f u.val+4 from if_pos u.property]
+    | inr p => rfl
+  exact (paired_size D U lo hi same).trans
+    (cardRel_le_maxBumps (lt := rel D) (paired_ok D lo hi le lt))
+
+theorem max_bumps :
+    maxBumps (R := rel D) univ = maxInducedDAG D + 2 * D.arcs.card := by
+  obtain ⟨S,ok,eq⟩ := exists_feasible_of_maxBumps (lt := rel D)
+  obtain ⟨U,dag,size⟩ := exists_inducedDAG_eq_maxInducedDAG D
+  exact le_antisymm (eq.symm.le.trans (upper D S ok)) (by rw [← size]; exact lower D U dag)
+
+/-- Truncated subtraction includes the empty digraph. -/
+theorem jumps_optimal {w : List (Vertex D)} (hw : w ∈ minJumpExts (R := rel D) univ) :
+    jumps (R := rel D) w = Fintype.card V + 2 * D.arcs.card + dfvs D - 1 := by
+  have ext := (mem_minJumpExts.mp hw).1
+  rw [(mem_minJumpExts_iff_jumps ext).mp hw,card_univ,order_size,max_bumps,dfvs]
+  have le : maxInducedDAG D ≤ Fintype.card V := by
+    obtain ⟨U,_,eq⟩ := exists_inducedDAG_eq_maxInducedDAG D
+    rw [← eq]
+    exact card_le_univ U
+  omega
 
 end HasseJump.SixCycle

@@ -763,6 +763,9 @@ example (x : Input) :
 #print axioms SignedBags.glue
 #print axioms SignedBags.insert_pins
 #print axioms SignedBags.forget_sign
+#print axioms SixCycle.height
+#print axioms SixCycle.max_bumps
+#print axioms SixCycle.jumps_optimal
 
 #eval show IO Unit from do
   let p : PosetCode := ⟨3, fun i j => decide (i.val = 0 ∧ j.val ≠ 0)⟩
