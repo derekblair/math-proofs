@@ -21,7 +21,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMIntroduce URMClean URMSlots URMForget URMEdge URMNumbering URMNumberedSafe \
         URMVisibleMerge URMClassMerge URMPinnedChains URMCodeFibers URMRankLoss \
         URMClassProjection URMChoice URMRecurrence URMReadout URMProgram URMReachable \
-        URMSize URMVisits URMSchedule URMSlotRead URMPinTransport URMContributions URMCoverage URMSelection \
+        URMSize URMVisits URMSchedule URMSlotRead URMPinTransport URMSurvivors \
+        URMInsertRanks URMContributions URMCoverage URMSelection \
         URMHistory URMHistorySize URMEmptyScan URMActivity URMArithmetic URMBitBounds \
         URMCollectionCost URMTermBudget URMPartialBuckets URMSearchCost URMBatches \
         URMBatchCount URMRootMass URMScoreCells URMRootReduction URMOracle URMIndex \
