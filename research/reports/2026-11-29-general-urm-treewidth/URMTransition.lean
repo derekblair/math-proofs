@@ -4,7 +4,7 @@ import URMDouble
 
 namespace URMForestLift.Reduction
 variable {E V W : Type} [Fintype V] [DecidableEq V] [DecidableEq E] [LinearOrder W]
-    (p : E → V × V) (w : E → W) (a : E → Prop) [DecidablePred a]
+    (p : E → V × V) (w : E → W) (a : E → Prop) [DecidablePred a] [Fintype (Subtype a)]
 
 /-- Run on the live occurrence names only, then extend by false. -/
 def masked (l : List (Subtype a)) (i : E) : Bool :=
