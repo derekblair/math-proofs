@@ -118,7 +118,9 @@ private theorem idle (l : List ℕ) (c : Graph) (k i : ℕ) (b : Bool) :
     (advance l c k)^[i] (b,[]) = (b,[]) := by
   induction i with
   | zero => rfl
-  | succ i ih => simp only [Function.iterate_succ_apply',ih,advance,List.length_nil,if_pos rfl]
+  | succ i ih =>
+    rw [Function.iterate_succ_apply',ih]
+    rfl
 
 private theorem cons_step (l : List ℕ) (c : Graph) (k : ℕ) (d a : List ℕ) (tail : Work) :
     advance l c k (true,(d,a) :: tail) =

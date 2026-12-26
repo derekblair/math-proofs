@@ -50,7 +50,8 @@ private theorem limited_step {n i : ℕ} {s : Store} (g : Graph) (k : ℕ)
     have len : tail.length+1 ≤ i+1 := ok.1
     have rest := (List.forall_mem_cons.mp ok.2).2
     have leaf : Limited n (i+1) (true,tail) := ⟨by change tail.length ≤ _; omega,rest⟩
-    simp only [advance,List.length_cons,Nat.succ_ne_zero,ite_false,List.tail_cons]
+    change Limited n (i+1) (if p.1.length ≤ 5*k+1 then (true,tail)
+      else expand (List.range n) g k p.1 p.2 tail)
     split
     · exact leaf
     simp only [expand,regions]
@@ -118,7 +119,9 @@ theorem pts_test {G : α → Graph} {N T U : α → ℕ}
   refine (pts_foldl_gen op PTS.ident init steps (space_poly pn) ?_).fst'
   intro a i hi
   simp only [List.length_range] at hi
-  simp only [fold_ticks,List.length_take,List.length_range,min_eq_left hi]
+  change csize (((List.range (2*(List.range (N a)).length+1)).take i).foldl
+    (fun s _ => advance (List.range (N a)) (G a) (T a+1) s) (start (List.range (N a)))) ≤ _
+  rw [fold_ticks,List.length_take,List.length_range,List.length_range,min_eq_left hi]
   exact prefix_size (N a) (G a) (T a+1) hi
 
 end Probe
