@@ -88,7 +88,7 @@ theorem lift_extra (tr : Trace w b g l r)
     have under : (↑g.edges : Set E) ⊆ a := fun i hi => child.sub i hi
     rw [present_net view scores small.sub copy,split_scan apart small.sub,
       split_full under run.sub (fun i hi ht => ((R i hi).mp ht).1) old,same,
-      ← part_congr (w := w) (f := original V U) (rep.copy tr child)]
+      ← part_congr (g := r) (w := w) (f := original V U) (rep.copy tr child)]
     apply Related.symm
     refine replay tr inl_inj ?_ (fun x _ => off_label inl_inj x) ?_
     · intro x hx off

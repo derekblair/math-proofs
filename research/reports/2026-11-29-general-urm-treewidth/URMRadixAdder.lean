@@ -47,7 +47,7 @@ def ripple : (n : ℕ) → Bus n → Bus n → Bool → Output (Bus n × Bool)
 theorem ripple_spec (n : ℕ) (x y : Bus n) (c : Bool) :
     number n (ripple n x y c).value.1 + 2^n * bit (ripple n x y c).value.2 =
       number n x + number n y + bit c := by
-  induction n with
+  induction n generalizing c with
   | zero => simp [number,ripple]
   | succ n ih =>
     have lo := cell_spec (x 0) (y 0) c
@@ -58,7 +58,7 @@ theorem ripple_spec (n : ℕ) (x y : Bus n) (c : Bool) :
 
 theorem ripple_gates (n : ℕ) (x y : Bus n) (c : Bool) :
     (ripple n x y c).gates = 5*n := by
-  induction n with
+  induction n generalizing c with
   | zero => rfl
   | succ n ih =>
     simp only [ripple,ih,cell,Nat.mul_succ,Nat.add_comm]

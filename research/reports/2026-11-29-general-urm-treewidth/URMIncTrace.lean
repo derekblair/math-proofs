@@ -75,9 +75,9 @@ theorem replay_join {a c : Set E} {h z : Tree E V} {t : E → Prop} {d : List (V
       exact part_free (fun y hy => inj.ne (by rintro rfl; exact off (sep _ (tr.vertices_subset hy) hx)))
     · intro i hi miss
       exact (R _ (right.sub i hi)).mpr ⟨hi,fun hit => (miss hit).elim⟩
-  rw [part_congr (w := w) (f := f) (L.copy tr left),
-    part_congr (w := w) (f := f) (R.copy ts right)] at two
-  rw [part_congr (w := w) (f := f) (L.copy tr left)] at one
+  rw [part_congr (g := r) (w := w) (f := f) (L.copy tr left),
+    part_congr (g := z) (w := w) (f := f) (R.copy ts right)] at two
+  rw [part_congr (g := r) (w := w) (f := f) (L.copy tr left)] at one
   exact one.trans ((Related.plus_comm _ _ _).trans (two.trans (Related.plus_comm _ _ _)))
 
 end URMForestLift.Reduction.Incidence

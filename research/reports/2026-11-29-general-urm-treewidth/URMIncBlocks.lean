@@ -28,7 +28,7 @@ theorem split_scan {g : Tree E V} [LinearOrder E]
       plus (part g w s f) (net p w (fun i => i ∈ c ∧ s i) f) := by
   apply split_net
   · intro i
-    exact ⟨fun hi => (sub i hi).imp (fun h => ⟨h,hi⟩) (fun h => ⟨h,hi⟩),
+    exact ⟨fun hi => Or.imp (fun h => ⟨h,hi⟩) (fun h => ⟨h,hi⟩) (sub i hi),
       fun h => h.elim And.right And.right⟩
   · exact fun i hi => if_pos hi.1
   · exact fun i hi => if_neg (fun hit => Set.disjoint_left.mp dis hit hi.1)
@@ -39,7 +39,7 @@ theorem split_full {g : Tree E V} (old : (↑g.edges : Set E) ⊆ a)
     net q w t f = plus (part g w t f) (net q w (fun i => i ∈ c ∧ t i) f) := by
   apply split_net
   · intro i
-    exact ⟨fun hi => (sub i hi).imp (fun h => ⟨ret i h hi,hi⟩) (fun h => ⟨h,hi⟩),
+    exact ⟨fun hi => Or.imp (fun h => ⟨ret i h hi,hi⟩) (fun h => ⟨h,hi⟩) (sub i hi),
       fun h => h.elim And.right And.right⟩
   · exact fun i hi => pairs i (old hi.1)
   · exact fun _ _ => rfl
