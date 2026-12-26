@@ -4182,4 +4182,174 @@ descriptors, scalar scratch, stack instruction generation,
 capacity comparisons, remaining setup and control, selection,
 traversal storage, profiles and the full bit time of Section 6.
 \endgroup
+\page{Writing a square into live memory}
+\begingroup\small
+\head{Why a cursor is insufficient.}
+A child can return the correct pointer and still corrupt an earlier
+product. To rule this out, consider one array of words. Each job
+receives its current contents, a destination $o$ and the first
+scratch address $z$. The array may contain data from earlier jobs.
+Indices below are zero based, with half-open intervals.
+
+\head{The write rule.}
+Write $a\sim_{[l,h)} b$ if $a,b$ have the same length and agree
+at every address outside $[l,h)$. An input view is stable below
+$z$ if changing $[z,h)$ for any $h$ leaves its value unchanged.
+To emit $k$ cells at $z$, start at $a_0=a$ and use
+\[
+       a_{i+1}=a_i[z+i\gets f(a_i,i)]\qquad(0\le i<k).
+\]
+Suppose $z+k\le |a|$ and whenever $a\sim_{[z,z+k)} b$,
+$f(b,i)=g(i)$ for $i<k$. By induction $a\sim_{[z,z+i)} a_i$
+and $a_i[z+j]=g(j)$ for $j<i$. The next write is in bounds,
+and $z+i$ differs from every earlier address.
+This gives \code{emit\_spec}. Decoding a cell number by the inverse
+of the finite pair bijection gives \code{store\_spec} for a square
+and \code{putRect\_spec} for a rectangle. Both writers evaluate
+each cell on the current array.
+
+\head{Composing jobs.}
+For a square of side $d$, suppose $o+d^2\le z$ and $z+H\le |a|$.
+Require that the returned array $b$ have the claimed answer at
+$o$ and that for some intermediate $u$,
+\[
+       a\sim_{[z,z+H)}u,\qquad u\sim_{[o,o+d^2)}b .
+\]
+This protects even the gap from $o+d^2$ to $z$. The contract
+\code{Correct} also specifies the returned charge. These are
+properties of an array computation on natural numbers. Address
+generation, the representation of a view and the cost of the
+underlying array implementation are separate questions.
+\endgroup
+
+\page{Reusing the two input slots}
+\begingroup\small
+\head{A batch.}
+Let $N$ jobs have common side $h$ and let $w=h^2$.
+At base $z$ use the addresses
+\[
+ \underbrace{z+iw}_{0\le i<N\ \text{for answers}},\qquad
+ z+Nw,\quad z+(N+1)w,\qquad z'=z+(N+2)w .
+\]
+The middle pair holds only the current inputs. Fill the two slots
+in order and pass the two load functions to job $i$ with destination
+$z+iw$ and scratch base $z'$. A change to the second input cannot
+affect the first. By Section 73 the whole call, including the two
+fills, preserves every address below $z+iw$. Thus, after $k$ jobs,
+all $k$ answers are readable and the charge is $k(C+F)$ for a
+returned price $C$ and a gathering allowance $F$. This is
+\code{loop\_spec}. No later reader invokes a completed job.
+
+\head{Specialization to the tensor.}
+At side $4h$ set $N=48$. The two input views are the mixtures
+in Section 69. The next scratch address is exactly $z+50h^2$.
+For a parent output word, gather one lane from each product slot
+and use the post-combination row of the bank. The parent output
+ends at or below $z$, so writing it leaves these 48 reads stable.
+With $h=4^j$ the two allowances are
+\[
+   F=32h^2(P_B+6\eta),\qquad
+   F_{\rm post}=16\cdot48h^2(P_B+6\eta).
+\]
+Starting with the scalar word product, the returned charge is
+$48(D_j+F)+F_{\rm post}=D_{j+1}$. The destination and charge
+agree with \code{multiply} (\code{tensor\_read}).
+
+\head{Cropped squares.}
+Place the padded destination first in the frame and start the
+tensor immediately above it. The final write reads that square
+and takes the low bit at two. For instance, side five pads to
+sixteen, requiring $256+50\cdot16+50=1\,106$ scratch words.
+For positive side $d$ the bound is $80d^2$. Under the field,
+side and word hypotheses of Section 66, \code{product\_spec}
+gives the product of two stored inputs and the charge $K_d$.
+\endgroup
+
+\page{One answer array for the directory}
+\begingroup\small
+\head{Tile slots.}
+Apply the same batch rule to the triples of Section 70. With
+$a,b,c$ blocks on the three axes, number $(i,k,j)$ by
+$(ib+k)c+j$. Gather into the two reusable slots, including zero
+lanes, and write the crop into the numbered slot. For a fixed
+output position read the corresponding lanes as $k$ varies.
+The result is the earlier blocked sum with the earlier charge,
+including the reserved additions on padded lanes
+(\code{grid\_spec}, \code{execute\_spec}). Partial tiles and
+multiple contracted blocks use the same rule.
+
+\head{A directed rectangle.}
+Let $T$ be the length of the count tape. Reserve the first $T$
+words in a separate writable array for the answers. The tape
+supplies the base and the area of each answer. The internal
+pair bijection for the answer may differ from the tape's.
+At $x$ rows and $s$ winners, reduce the counts starting at $T$.
+Use the selected rows of that rectangle to form the Gram view.
+The quadrant inverse still returns a separately stored view.
+Both square engines use one prepared coefficient bank.
+For $s>0$ the tile bank starts at
+\[
+               T+2xs+\bigl(2^{c(s)}\bigr)^2 .
+\]
+This keeps the allowances of Section 71 even though the final
+addition writes directly into the persistent destination. The
+empty case skips the grid. The inverse and grid together return
+the charge of \code{projectBlock} (\code{projectOn\_spec}).
+
+\head{Later writes.}
+For an answer interval $[i,j)$ require its readback to survive
+every subsequent change confined to $[j,U)$, where $U$ bounds
+the writable region. This condition composes at adjacent endpoints.
+Apply it first to the two child passes and then to both local
+directions in directory order. Since $T\le Hnr$, the retained
+answers, reduced rectangles and grid scratch fit in
+$Hnr+1+522nr$ words (\code{written\_pass}). This excludes the
+separate inverse storage. At a screened prime the final array
+supplies the left factors. The original heap supplies the right
+factors and leaves. Together they give the edge store of width at
+most $r$ (\code{stored\_opening}).
+\endgroup
+
+\page{Checking the stack capacity}
+\begingroup\small
+\head{Three carries per frame.}
+Use the relative cursor width $\ell$ of Section 72, with
+$M=2^\ell$. For cursor $x$, frame size $w$ and capacity $C$,
+all less than $M$, add $x+w$ and reject a carry. With the remaining
+word $y=x+w$, add
+\[
+                   C+(M-1-y)+1 .
+\]
+Its carry is set exactly when $y\le C$. For a pop at $y$, the
+carry of $y+(M-1-w)+1$ is set exactly when $w\le y$ and then
+the low word is $y-w$. Charge each observed carry one test and
+each move one dispatch. The push costs $2\ell+3$ and the pop
+$\ell+2$. For a supplied plan that fits, induction on frames and
+sequential composition returns the original cursor and charges
+$3\ell+5$ per frame (\code{inspect\_spec}).
+
+\head{Effect on the row estimate.}
+Put $\rho=2\ell+3$. By Section 72 the projection uses at most
+$2+P$ moves for $P$ logical operands. Thus the previous product
+charge plus the checks fits
+\[
+         2\rho+\mathrm{arithmetic}+P(B+\alpha+\rho+1).
+\]
+In Section 68 use $\alpha+\rho$ in $\Phi$ and add $2\rho$ to the
+fixed term. The three signed budgets now reserve these checks.
+The returned product charges plus the check bill and opening setup
+fit the revised opening (\code{checked\_pass}). The proposed
+projection rate per source row remains $\soft(r^{9/5})$ for
+polylogarithmic widths.
+
+\head{Scope.}
+Sections 73--76 are \textbf{PARTIAL}. The Lean sources remain
+\textbf{UNVERIFIED}. Independent checks exercised $916$ directed
+slices, then read $770$ retained words after overwriting scratch.
+The flat pass is a refinement of the projection part of the opening.
+It assumes finite index maps as wiring and a supplied plan.
+The physical placement of inverse intermediates, generation of
+the plan, descriptor and loop costs, other selection and traversal
+storage, profiles and the end-to-end bit time remain open.
+\endgroup
 \end{document}
