@@ -61,7 +61,8 @@ class Poly(dict):
             return var("U")
         # For degree checks alone, powers depending only on core length
         # h count as parameters. Reject either a label or a width here.
-        if all(set(key) <= {"h"} for p in (self, exponent) for key in p):
+        # H itself can occur, e.g. the determinant exponent uses orderCap.
+        if all(set(key) <= {"h", "H"} for p in (self, exponent) for key in p):
             return var("H")
         raise ValueError(f"unexpected power {self} ^ {exponent}")
 
@@ -94,7 +95,7 @@ SOURCES = {
     "ResumeOffsets": "digitCost testCost offsetScanCost", "OffsetTraversal": "offsetCharge",
     "ResumeShift": "traversalCost", "SignedOffsets": "shiftCost", "ShiftSweep": "callTime",
     "SlotReturn": "issueCost", "RecursiveCall": "descentCost", "SlotTraversal": "slotCharge",
-    "InitialBank": "blockTime", "BankReturn": "bankTime", "BankClock": "frameCharge",
+    "InitialBank": "blockTime", "BankReturn": "bankTime", "BankClock": "frameCharge branchFactor",
     "Intervals": "types", "CoMoMParameterDegree": "degreeBound",
     "Sampling": "gridSize gridFactor", "BitBudget": "entryFactor bitFactor",
     "FrameWidth": "scale pairWidth",
@@ -107,21 +108,23 @@ SOURCES = {
     "MinorSweep": "Minor.splitCost testsCost Minor.roundCost Minor.minorsCost",
     "MinorBuild": ("entryCost Minor.columnCost Minor.buildCost checkCost rawCost augCost "
                    "augsCost"),
-    "SweepMount": "cleanCost", "Points": "interpWidth interpWidthCost widthExp pointsExp",
+    "SweepMount": "cleanCost",
+    "Points": "interpWidth interpWidthCost widthExp pointsExp Points.expl Points.gridFactor",
     "DotRead": "multiplicityCost originCost", "DotTerm": "productCost",
-    "DotTime": "entryCap major cap", "BlockWindow": "exposeCost",
-    "OffsetRank": "rankCost", "RowDotTime": "access", "CellOperand": "extraCost",
+    "DotTime": "entryCap major cap Dot.sizeCap Dot.factor", "BlockWindow": "exposeCost",
+    "OffsetRank": "rankCost", "RowDotTime": "access rowFactor", "CellOperand": "extraCost",
     "SystemOperands": "levelWordCost positionCost finishCost",
     "SystemDet": "clearCost", "ConvolutionWord": "levelProductCost",
     "Determinant": "Det.stepCost Det.productCost signCost Det.termCost Det.detCost",
     "PopulationWord": "targetCost diffCost", "RowBranch": "branchCost",
-    "ScaledTime": "sampleCap restCost", "OrdinaryTime": "ordinaryCap",
+    "ScaledTime": "sampleCap restCost scaledFactor", "OrdinaryTime": "ordinaryCap",
     "OffsetMatch": "copyDigitsCost matchCost shiftMatchCost", "OrdinaryRow": "slotCost",
     "MarkColumn": "keepCost compareCost markCost", "EmitPair": "pairCost",
     "SystemCount": "measureCost", "RecordBuild": "populateCost",
+    "ScalarSolver": "pairFactor", "RecordTime": "traversalFactor",
     "GridLayout": ("buildCost powCost divCost Layout.decodeCost Layout.slotCost checksCost "
                    "coreCost Layout.emitCost acceptCost countsCost tablesCost gridMaskCost"),
-    "Stages": "HasseCounting.width", "SystemTime": "orderCap",
+    "Stages": "HasseCounting.width", "SystemTime": "orderCap SystemTables.factor",
     "BlockDecode": "splitCost decodeCost columnCost", "RowDecode": "Row.setupCost",
     "FindBlock": "findStepCost findCost", "ReadIndices": "saveCost",
     "IndexTime": "suspendCost indexCap indexFactor",
@@ -138,7 +141,7 @@ def body(module, local):
     filename = module if module.startswith(("CoMoM", "VertexCover")) else "Hasse" + module
     text = Path(__file__).with_name(filename + ".lean").read_text(encoding="utf-8")
     (args, expr), = re.findall(
-        rf"^(?:private )?(?:noncomputable )?def {local} (.+?) :=(.*(?:\n  .*)*)", text, re.M)
+        rf"^(?:private )?(?:noncomputable )?def {re.escape(local)} (.+?) :=(.*(?:\n  .*)*)", text, re.M)
     return args, expr.strip()
 
 
@@ -150,6 +153,8 @@ def qualify(module, expr):
             expr = re.sub(rf"(?<!\.)\b{local}\b", name, expr)
     if module == "IndexTime":
         expr = expr.replace("setupCost", "Row.setupCost")
+    if module == "RowDotTime":
+        expr = re.sub(r"(?<!\.)\b(sizeCap|factor)\b", r"Dot.\1", expr)
     expr = re.sub(r"\bDot\.(multiplicityCost|productCost)\b", r"\1", expr)
     expr = re.sub(r"\bLayout\.(buildCost|mulUCost|width)\b", r"\1", expr)
     return re.sub(r"(?<!\.)\breadCost\b", "Records.readCost", expr)
@@ -284,8 +289,16 @@ def evaluate(defs, name, *args):
 # In particular a polynomial in a free variable called n is insufficient
 # evidence if a caller could have supplied the encoded length for n.
 TABLE = "(List.ofFn fun i : Fin I.n => List.ofFn (I.ltTable i)).flatten"
+TARGET = ("Nat.Primrec f ∧ ∀ (I : Input) (k : ℕ), hasCoverAtMost I k → "
+          "Nonempty (TM2OutputsInTime M.tm ((encodeInput I).map M.inputAlphabet.symm) "
+          "(some ((encodeCount (count I)).map M.outputAlphabet.symm)) "
+          "(f k * ((encodeInput I).length + 1)^d))")
 SIZE_BINDINGS = {
     ("VertexCoverFPTTarget", "encodeInput"): "List.replicate I.n true ++ [false] ++ " + TABLE,
+    ("VertexCoverFPTTarget", "HasseCoverCountingFPT"): (
+        "∃ M : TM2ComputableAux Bool Bool, ∃ (f : ℕ → ℕ) (d : ℕ), " + TARGET),
+    ("FiniteTarget", "BooleanTime"): (
+        "∃ M : TM2ComputableAux Bool Bool, (∀ i, Nonempty (M.tm.Γ i ≃ Bool)) ∧ ∃ f : ℕ → ℕ, " + TARGET),
     ("OutputTrace", "comparisonBits"): TABLE,
     ("OutputTrace", "start"): "slots (comparisonBits I) (List.replicate I.n true) [] []",
     ("SweepBound", "context"): "⟨(Exec.core I).length,I.n,Loop.roundCensus I j⟩",
@@ -295,6 +308,33 @@ SIZE_BINDINGS = {
         "kept (gridBit (Exec.core I) (Fintype.card (Vertex I))) "
         "(Layout.points (Exec.core I).length (Fintype.card (Vertex I)))"),
     ("Scale", "prepTime"): "scaleCost (Exec.core I).length + 12 * width I",
+    ("IndexTime", "indexFactor"): "indexCap (4*h+2) (types (2*h)) (orderCap h)",
+    ("DotTime", "sizeCap"): "4*h+2 + types (2*h)",
+    ("DotTime", "factor"): "2^14*(sizeCap h+2)^6",
+    ("RowDotTime", "rowFactor"): "access (sizeCap h) (sizeCap h) 0 + factor h",
+    ("ScaledTime", "scaledFactor"): "extraCost (Dot.sizeCap h) (Dot.sizeCap h) 1 + Dot.factor h",
+    ("ScalarSolver", "pairFactor"): "markCost (4*h+2) (types (2*h)) + 11",
+    ("RecordTime", "traversalFactor"): "measureCost (4*h+2) (types (2*h)) + populateCost (orderCap h) 1",
+    ("SystemTime", "orderCap"): "HasseCounting.width (types (2*h)) (4*h+2)",
+    ("SystemTime", "factor"): "2^14 * (Points.expl (orderCap h) + (orderCap h+1)^2)",
+    ("SystemOperands", "finishCost"): (
+        "Det.detCost n w + Det.detCost n w + (clearCost n w + (levelWordCost w l + positionCost w))"),
+    ("DotTime", "budget"): ("LocalBudget.quadratic factor factor_prim (by "
+                            "intro i j le unfold factor sizeCap types gcongr)"),
+    ("RowDotTime", "rowBudget"): "LocalBudget.quadratic rowFactor rowFactor_prim rowFactor_mono",
+    ("ScaledTime", "scaledBudget"): (
+        "LocalBudget.quadratic scaledFactor scaledFactor_prim scaledFactor_mono"),
+    ("ScalarSolver", "pairBudget"): (
+        "(a.combine b).combine (LocalBudget.quadratic pairFactor pairFactor_prim pairFactor_mono)"),
+    ("SystemTime", "budget"): "LocalBudget.quadratic factor factor_prim factor_mono",
+    ("PairedEntry", "pairedRecords"): "indexedPrograms.scalars.records",
+    ("RecordSolver", "RecordProgram.seeded"): "p.tables.seeded",
+    ("SystemSolver", "TableProgram.seeded"): "p.cells.seeded",
+    ("CellSolver", "CellProgram.seeded"): "p.operands.seeded",
+    ("OperandSolver", "OperandPrograms.seeded"): "a.levels.seeded",
+    ("LocalLevels", "LocalLevels.seeded"): "p.positive.complete.complete",
+    ("OperandTime", "operandBudget"): (
+        "let c := operandTime_bound b ⟨operandTime b,c.factor,c.degree,c.prim,c.bound⟩"),
     ("OperandTime", "operandTime"): (
         "let h := (Exec.core I).length operandCap (4*h+2) (types (2*h)) (width I) I.n (b.time I)"),
     ("BankClock", "bankClock"): "(branchFactor h)^r * base",
@@ -315,11 +355,44 @@ SIZE_BINDINGS = {
 }
 
 
+# Follow the actual solver projections from indexedPrograms to LocalLevels.
+# Compare full field assignments, including any continuation lines. In
+# particular, a factor evaluated on I.n instead of the core is not constant.
+LEVEL_FIELDS = {
+    "WordBudget": (
+        "time I := a.time I + b.time I",
+        "factor k := a.factor k + b.factor k",
+        "degree := max a.degree b.degree",
+        "time I := f (Exec.core I).length * (width I - 1 + 2)^2",
+        "factor k := f (2*k) * (8*Reader.scale (2*k)^3+2)^2",
+        "degree := 6"),
+    "IndexTime": ("time I := indexFactor (Exec.core I).length",
+                  "degree := 0", "factor k := indexFactor (2*k)"),
+    "RecordTime": ("time I := traversalFactor (Exec.core I).length * (b.time I + 1)",
+                   "factor k := traversalFactor (2*k) * (b.factor k + 1)", "degree := b.degree"),
+    "PairedEntry": ("ordinaryBudget := Dot.budget", "rightBudget := SystemTables.scaledBudget"),
+    "IndexedSolver": ("ordinaryBudget := SystemTables.indexBudget.combine p.ordinaryBudget",
+                      "rightBudget := (SystemTables.indexBudget.combine Dot.rowBudget).combine p.rightBudget"),
+    "ScalarSolver": ("budget := SystemTables.pairBudget p.ordinaryBudget p.rightBudget",),
+    "RecordSolver": ("budget := SystemTables.traversalBudget p.budget",),
+    "SystemSolver": ("budget := p.budget.combine SystemTables.budget",),
+    "CellSolver": ("budget := p.budget.combine Dot.budget",),
+    "OperandSolver": ("budget := operandBudget a.budget",),
+}
+
+
 def check_bindings():
     for (module, name), expected in SIZE_BINDINGS.items():
         _, expr = body(module, name)
         if expr.split() != expected.split():
             raise ValueError(f"review size binding {module}.{name}: {expr}")
+    for module, expected in LEVEL_FIELDS.items():
+        text = Path(__file__).with_name(f"Hasse{module}.lean").read_text(encoding="utf-8")
+        matches = re.findall(
+            r"^  ((?:time I|factor k|degree|ordinaryBudget|rightBudget|budget) :=.*(?:\n   .*)*)",
+            text, re.M)
+        if tuple(" ".join(line.split()) for line in matches) != expected:
+            raise ValueError(f"review local budget fields in {module}: {matches}")
     # Check the header and stack wiring alongside the cardinality identities.
     # The loop calls the unary label count "width" and the core count "size".
     # The layout reads those as Nv and H, respectively.
@@ -348,6 +421,11 @@ def check_bindings():
                        "(interpWidth I.n) scratch := e.scratch"),
         "LocalLevels": ("apply positiveOfLevels p.prepare p.kernel p.close b.recursiveTime "
                         "b.recursiveFactor (max 3 b.degree) b.recursiveFactor_prim b.recursive_bound"),
+        "OperandSolver": "have hl : l ≤ I.n := (Nat.sub_le _ _).trans (ready.limit _)",
+        "OperandTime": ("let pw : PolynomialCost width := ⟨_,3,Reader.width_primitive,"
+                        "fun I _ hk => Reader.width_labels I hk⟩ "
+                        "let pn : PolynomialCost (fun I => I.n) := by "
+                        "refine ⟨_,1,Nat.Primrec.const 1,?_⟩"),
         "PairedRun": "def pairedPrograms : Programs := pairedRecords.seeded.complete.complete.programs",
         "PointSolver": "prepTime := prepTime solveTime := s.time prep := prepare_correct point := s.point "
                        "multiplier := fun k => prepFactor k + s.multiplier k",
@@ -371,7 +449,7 @@ def check_bindings():
                          ("degree", "max 7 s.degree")):
             if re.findall(rf"^  {lhs} := (.*)$", text, re.M) != [rhs]:
                 raise ValueError(f"review {module}.{lhs}")
-    return len(SIZE_BINDINGS) + len(fields) + 3*len(wrappers)
+    return len(SIZE_BINDINGS) + sum(map(len, LEVEL_FIELDS.values())) + len(fields) + 3*len(wrappers)
 
 
 def check_sizes(defs, h, n):
@@ -379,9 +457,9 @@ def check_sizes(defs, h, n):
     # Check the widths before using them as weights for larger polynomials.
     degrees = {"scale": 0, "scaleCost": 0, "pairWidth": 3, "points": 1, "width": 1,
                "sizesCost": 1, "gridOfCost": 3, "cleanCost": 1,
-               "interpWidth": 2, "interpWidthCost": 2, "indexFactor": 0}
+               "interpWidth": 2, "interpWidthCost": 2}
     for name, degree in degrees.items():
-        args = {"scale": (h,), "scaleCost": (h,), "indexFactor": (h,), "interpWidth": (n,),
+        args = {"scale": (h,), "scaleCost": (h,), "interpWidth": (n,),
                 "interpWidthCost": (n,)}.get(name, (h, n))
         assert evaluate(defs, name, *args).degree(h=0, H=0, n=1) == degree, name
     build = evaluate(defs, "Builder.finishCost", evaluate(defs, "scale", h), n)
@@ -405,11 +483,60 @@ def check_entries(defs, w, M, r):
     finish = evaluate(defs, "finishCost", var("h")+1, w, var("n"))
     for p in [dot, ordinary, rest, pair, measure+population, finish]:
         assert p.degree(w=3, T=0, M=0, r=0, X=0, h=0, H=0, n=1) == 6
+    c, d = var("c"), var("d")
+    pair_bound = c+d + (evaluate(defs, "markCost", M, r)+11)*(w+2)**2
+    # Condition on the single determinant bound at order T. As in
+    # SystemTables.finish_bound the level counter is at most w.
+    E = var("E")
+    system_bound = 2**14*(E+(T+1)**2)*(w+2)**2
+    finish_cap = (2*(2**12*E*(w+2)**2) + evaluate(defs, "clearCost", T, w)
+                  + evaluate(defs, "levelWordCost", w, w) + evaluate(defs, "positionCost", w))
     return [cap-dot, cap-ordinary, cap-rest,
+            pair_bound - evaluate(defs, "pairCost", M, r, w+1, c, d),
+            system_bound - finish_cap,
             evaluate(defs, "extraCost", M, r, polynomial(1))*(w+2)**2 - extra,
             evaluate(defs, "access", M, r, polynomial(0))*(w+2)**2 - access,
             (measure+evaluate(defs, "populateCost", T, polynomial(1)))*(var("c")+1)
             - (measure+evaluate(defs, "populateCost", T, var("c")))]
+
+
+def check_levels(defs, n, width, width_factor):
+    """Check the local continuation before treating it as a degree-seven term.
+
+    Only h and powers depending on h may occur in the seven local factors.
+    Then use independent symbols for their upper bounds at h=2k. M, r and
+    X=(M+1)^r similarly denote parameter bounds on the two dimensions and
+    offset count. No value of either dimension is inferred from n.
+    """
+    factors = ("indexFactor", "Dot.factor", "rowFactor", "scaledFactor",
+               "pairFactor", "traversalFactor", "SystemTables.factor")
+    for name in (*factors, "branchFactor", "Points.gridFactor"):
+        expr = evaluate(defs, name, var("h"))
+        assert all(set(key) <= {"h", "H"} for key in expr), name
+    index, dot, row, scaled, pair, traversal, system = map(var, "iDRYPTZ")
+    M, r = var("M"), var("r")
+
+    def costs(w, count):
+        # Replace the truncated (width-1)+2 by width+2. The two decoders
+        # run separately. Only the right side also reads the old row.
+        q = (w+2)**2
+        entry = (index + dot*q) + (index + (row+scaled)*q) + pair*q
+        tables = traversal*(entry+1)
+        operands = tables + (system+dot)*q
+        return operands, evaluate(defs, "operandCap", M, r, w, count, operands)
+
+    operands, levels = costs(width, n)
+    # The bound propagates coefficients through sums and products.
+    # Evaluate the same expression using width_factor for the width
+    # and 1 for the active population.
+    operand_factor, level_factor = costs(width_factor, polynomial(1))
+    assert all("n" not in key for key in level_factor)
+    T = var("u")+1
+    frame = evaluate(defs, "frameCharge", M, var("S"), T, T, r, T)
+    unit = polynomial(1)
+    charge = evaluate(defs, "frameCharge", M, var("S"), unit, unit, r, unit)
+    return levels, level_factor, [operand_factor*(n+1)**6-operands,
+                                  level_factor*(n+1)**7-levels, charge*T-frame]
 
 
 def controller_parts(defs, h, n, interp):
@@ -516,13 +643,13 @@ def check_dispatch(defs, n):
 
 
 def check_composition(defs, n):
-    """Follow independent parameter factors from a local level budget to halt.
+    """Follow independent parameter factors from each local operand to halt.
 
-    Assume monotonicity in h, the level and grid bounds, and the cap on
+    Assume monotonicity in h, the population and grid bounds, and the cap on
     recursion depth. Keep the source exponents at each multiplication.
     No parameter symbol below absorbs a factor of n or input length.
     """
-    k, C, scale, setup, depth, levels, grid = map(var, "kCsadbg")
+    k, C, scale, setup, depth, grid = map(var, "kCsadg")
     N, L = n+1, n*n+n+1
     # At h=2k the point and grid-width exponents fit countFactor.
     limit = 16*(2*k+1)**2
@@ -536,8 +663,10 @@ def check_composition(defs, n):
     # The differences in the two length ratios are (n-1)^2 and (n-3)^2.
     for a, b, offset, root in [(3, 4, 0, 1), (7, 8, 1, 3)]:
         assert b*(L+offset) + 2*root*n == a*N**2 + n**2 + root**2
-    recursive = depth*(width + levels*N**7 + 1) + 3
-    rec_bound = evaluate(defs, "recursiveFactor", depth, scale, levels)
+    levels, level_factor, local_slack = check_levels(defs, n, width, W)
+    slack.extend(local_slack)
+    recursive = depth*(width + levels + 1) + 3
+    rec_bound = evaluate(defs, "recursiveFactor", depth, scale, level_factor)
     prep = setup + 12*width
     prep_bound = evaluate(defs, "prepFactor", setup, scale)
     empty = 4096*width**2*N
@@ -565,7 +694,7 @@ def check_composition(defs, n):
     paired = evaluate(defs, "pairedRoundFactor", k, grid, point)
     f = evaluate(defs, "adaptiveFactor", k, evaluate(defs, "adaptiveRoundFactor", paired))
     assert all("n" not in key for key in f)
-    assert total.degree(**{c: int(c == "n") for c in "kCsadbgnQ"}) == 8
+    assert total.degree(**{c: int(c == "n") for c in "kCsadgnQMrXiDRYPTZ"}) == 8
     return slack + [f*N**8-total, 4*f*L**4-total, 2*f*(L+1)**4-total]
 
 
@@ -632,6 +761,8 @@ def check():
           "Original pair width at h=n=0: 2329680994297496.")
     print(f"Analyzed {len(defs)} source definitions. Checked {len(slack)} polynomial differences "
           f"({sum(map(len, slack))} nonzero coefficients).")
+    print("Composed all seven local factors through the paired tables, levels and controller. "
+          "The final multiplier contains no label-count term.")
     print("Degrees in n+1: grid size 1, grid stage 3, pair width 3, output width 2, "
           "index 0, entries 6, determinants 6, levels 7, "
           "frame 7, empty 7, sweep 8, interpolation 8, cover 5, factorials 5, controller 8.")
