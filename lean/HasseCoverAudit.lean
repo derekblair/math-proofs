@@ -84,6 +84,23 @@ import HasseOffsetRead
 import HasseSuccessorBlock
 import HasseSuccessorBank
 import HassePositiveSolver
+import HasseBankReady
+import HasseSampleDet
+import HasseSuccessorDivide
+import HasseReplaceBank
+import HasseLevelLoop
+import HasseLevelCell
+import HasseSampleDivide
+import HasseLevelCount
+import HasseDiscardBank
+import HasseActiveDivide
+import HasseLevelSolver
+import HasseCloseLevel
+import HasseOperandPlan
+import HasseBankClock
+import HasseLocalLevels
+import HasseOperandTime
+import HasseOperandSolver
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -145,7 +162,12 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames, `HasseSeededSolver, `HasseBankSweep, `HasseTupleFrames, `HasseShiftSweep, `HasseRootCount, `HasseActiveFrames, `HasseSlotLoop, `HasseChildSchedule, `HasseRootReturn, `HasseSuspendedSolver, `HasseActiveRoute, `HasseDimensionRoute, `HasseZeroChain, `HasseContinuation, `HasseRecursiveCall, `HasseScalarReturn, `HasseReturnInduction, `HasseCellBank, `HasseCellIndex, `HasseSlotReturn, `HasseSlotTraversal, `HasseRankedCells, `HasseResumeOffsets, `HasseOffsetTraversal, `HasseResumeShift, `HasseInitialBank, `HasseBankOrder, `HasseBankFrame, `HasseBankReturn, `HasseBankRoot, `HasseOffsetRank, `HasseOffsetRead, `HasseSuccessorBlock, `HasseSuccessorBank, `HassePositiveSolver]
+    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames, `HasseSeededSolver, `HasseBankSweep, `HasseTupleFrames, `HasseShiftSweep, `HasseRootCount, `HasseActiveFrames, `HasseSlotLoop, `HasseChildSchedule, `HasseRootReturn, `HasseSuspendedSolver, `HasseActiveRoute, `HasseDimensionRoute, `HasseZeroChain, `HasseContinuation, `HasseRecursiveCall, `HasseScalarReturn, `HasseReturnInduction, `HasseCellBank, `HasseCellIndex, `HasseSlotReturn, `HasseSlotTraversal, `HasseRankedCells, `HasseResumeOffsets, `HasseOffsetTraversal, `HasseResumeShift, `HasseInitialBank, `HasseBankOrder, `HasseBankFrame, `HasseBankReturn, `HasseBankRoot, `HasseOffsetRank, `HasseOffsetRead, `HasseSuccessorBlock, `HasseSuccessorBank, `HassePositiveSolver,
+    `HasseBankReady, `HasseSampleDet, `HasseSuccessorDivide, `HasseReplaceBank,
+    `HasseLevelLoop, `HasseLevelCell, `HasseSampleDivide, `HasseLevelCount,
+    `HasseDiscardBank, `HasseActiveDivide, `HasseLevelSolver, `HasseCloseLevel,
+    `HasseOperandPlan, `HasseBankClock, `HasseLocalLevels, `HasseOperandTime,
+    `HasseOperandSolver]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1678,3 +1700,58 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.emitBank_runs
 #print axioms HasseCounting.Stack.SampleSweep.levelCell_succ
 #print axioms HasseCounting.Stack.SampleSweep.successorBank_runs
+#print axioms HasseCounting.Stack.SampleSweep.FrameReady.descend
+#print axioms HasseCounting.Stack.SampleSweep.BankReach.ready
+#print axioms HasseCounting.Stack.SampleSweep.sampleFrameReady
+#print axioms HasseCounting.Stack.SampleSweep.activeWidth
+#print axioms HasseCounting.Stack.SampleSweep.integer_det_bound
+#print axioms HasseCounting.Stack.SampleSweep.sampleWidth_ok
+#print axioms HasseCounting.Stack.SampleSweep.SampleWidth.det
+#print axioms HasseCounting.Stack.SampleSweep.levelCell_cast
+#print axioms HasseCounting.Stack.SampleSweep.transferQuotient
+#print axioms HasseCounting.Stack.SampleSweep.finishCell_runs
+#print axioms HasseCounting.Stack.SampleSweep.replaceBank_runs
+#print axioms HasseCounting.Stack.SampleSweep.cellWords_size
+#print axioms HasseCounting.Stack.SampleSweep.levelBits_length
+#print axioms HasseCounting.Stack.SampleSweep.levelLoop_runs
+#print axioms HasseCounting.Stack.SampleSweep.fetchLevel_runs
+#print axioms HasseCounting.Stack.SampleSweep.assembledCell_runs
+#print axioms HasseCounting.Stack.SampleSweep.cramerInputs
+#print axioms HasseCounting.Stack.SampleSweep.sampleDivide_runs
+#print axioms HasseCounting.Stack.SampleSweep.CellScratch.clear
+#print axioms HasseCounting.Stack.SampleSweep.prepareLevels_runs
+#print axioms HasseCounting.Stack.SampleSweep.discardBank_runs
+#print axioms HasseCounting.Stack.SampleSweep.discardScalar_runs
+#print axioms HasseCounting.Stack.SampleSweep.activeDivide_runs
+#print axioms HasseCounting.Stack.SampleSweep.levelBits_zero
+#print axioms HasseCounting.Stack.SampleSweep.LevelPlan.run
+#print axioms HasseCounting.Stack.SampleSweep.positiveOfLevels
+#print axioms HasseCounting.Stack.SampleSweep.releaseLevel_runs
+#print axioms HasseCounting.Stack.SampleSweep.closeLevel_runs
+#print axioms HasseCounting.Stack.SampleSweep.thenLoop_of_run
+#print axioms HasseCounting.Stack.SampleSweep.BankReach.free
+#print axioms HasseCounting.Stack.SampleSweep.BankFrame.cellScratch
+#print axioms HasseCounting.Stack.SampleSweep.CellScratch.visit
+#print axioms HasseCounting.Stack.SampleSweep.operandPlan
+#print axioms HasseCounting.Stack.SampleSweep.frameCharge_scale
+#print axioms HasseCounting.Stack.SampleSweep.frameCharge_le
+#print axioms HasseCounting.Stack.SampleSweep.branchFactor_prim
+#print axioms HasseCounting.Stack.SampleSweep.branchFactor_mono
+#print axioms HasseCounting.Stack.SampleSweep.bankClock_mono
+#print axioms HasseCounting.Stack.SampleSweep.bankClock_step
+#print axioms HasseCounting.Stack.SampleSweep.LocalBudget.base
+#print axioms HasseCounting.Stack.SampleSweep.LocalBudget.recursiveTime
+#print axioms HasseCounting.Stack.SampleSweep.LocalBudget.recursiveFactor_prim
+#print axioms HasseCounting.Stack.SampleSweep.LocalBudget.recursive_bound
+#print axioms HasseCounting.Stack.SampleSweep.LocalLevels.positive
+#print axioms HasseCounting.Stack.SampleSweep.LocalLevels.seeded
+#print axioms HasseCounting.Stack.SampleSweep.LocalLevels.evaluation
+#print axioms HasseCounting.Stack.SampleSweep.headline_of_localLevels
+#print axioms HasseCounting.Stack.SampleSweep.bankOrder_length
+#print axioms HasseCounting.Stack.SampleSweep.operandCap_bound
+#print axioms HasseCounting.Stack.SampleSweep.operandTime
+#print axioms HasseCounting.Stack.SampleSweep.operandBudget
+#print axioms HasseCounting.Stack.SampleSweep.OperandPrograms.levels
+#print axioms HasseCounting.Stack.SampleSweep.OperandPrograms.seeded
+#print axioms HasseCounting.Stack.SampleSweep.OperandPrograms.evaluation
+#print axioms HasseCounting.Stack.SampleSweep.headline_of_operands

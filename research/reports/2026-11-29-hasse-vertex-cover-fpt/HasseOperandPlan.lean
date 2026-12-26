@@ -85,8 +85,7 @@ theorem operandPlan (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤
     cost + (finishCellCost w + releaseCost M r (w+1) l),hp,le,shape.sweep,emit,empty,?_,?_,?_⟩
   · let t := filled v m (inactiveD D) (subTarget (⇑p)) w ((M+1)^r)
     have top : t (work 20) = enc (w+1) (↑(l+1:ℕ)) ++ s (work 20) := by
-      rw [← hp]
-      rfl
+      rw [← hp] <;> rfl
     have small : (l:ℤ) < 2^w := by
       have e := (layout.range (active (Alphabet r))).2
       omega

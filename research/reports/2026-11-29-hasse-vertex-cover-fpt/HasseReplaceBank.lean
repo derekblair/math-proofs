@@ -27,7 +27,8 @@ private theorem peelBank_runs (x y tail : List Bool) (len : x.length = y.length)
       · simp [allCode,execute,hx]
         <;> rw [← hx,Function.update_eq_self]
       · change s (work 25) = tail at hy
-        simp only [List.reverse_nil,List.nil_append,← hx,← hy,Function.update_eq_self]
+        simp only [List.reverse_nil,List.nil_append]
+        rw [← hx,Function.update_eq_self,← hy,Function.update_eq_self,Function.update_eq_self]
   | cons b x ih =>
     cases y with
     | nil => simp at len

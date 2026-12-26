@@ -48,11 +48,18 @@ theorem levelLoop_runs (f : ℕ → (Alphabet r → ℕ) → Fin M → ℤ)
   | zero =>
     rw [Nat.zero_mul,Nat.zero_add,Nat.add_zero]
     apply RunsLE.exit
-    simp [unitTop,execute,atLevel]
+    have eq : atLevel s W f l 0 (work 36) = [] := rfl
+    simp [unitTop,execute,eq] <;> rw [← eq,Function.update_eq_self]
   | succ t ih =>
     let v := atLevel s W f l t
     have test : execute (unitTop (work 36)) (atLevel s W f l (t+1)) = (some true,v) := by
-      simp [unitTop,execute,v,atLevel,unary_succ]
+      have top : atLevel s W f l (t+1) (work 36) = true :: unary t := unary_succ t
+      simp only [unitTop,execute,top,List.head?_cons,List.tail_cons]
+      congr 1
+      funext q
+      by_cases hq : q = work 36
+      · subst q; rfl
+      simp [v,atLevel,Function.update_apply,hq]
     have ready : SweepReady M r v := by
       refine ⟨h.empty,h.bound,h.count,?_⟩
       intro i lo hi

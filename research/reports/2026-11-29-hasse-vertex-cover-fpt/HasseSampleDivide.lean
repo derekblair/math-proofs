@@ -59,7 +59,8 @@ theorem sampleDivide_runs (room : SampleWidth R B n w u)
     exact lt_of_le_of_lt (le_mul_of_one_le_left (abs_nonneg _) one) bound
   have value : levelCell D m N (l+1) i.2.val i.1 = (y:ℤ) := by
     apply Int.cast_injective (α := ℚ)
-    exact (levelCell_cast h (l+1) hl i).symm.trans (eq.trans (Int.cast_natCast y).symm)
+    rw [Int.cast_natCast]
+    exact (levelCell_cast h (l+1) hl i).symm.trans eq
   rw [value]
   apply transferQuotient v hv w y num den
   exact (divFlow_runs alu (by decide) w num den y ey nz (abs_lt.mp hn).1.le

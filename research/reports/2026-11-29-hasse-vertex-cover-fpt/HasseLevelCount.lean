@@ -115,9 +115,10 @@ private theorem countLevels_runs (h : CellScratch s) (ha : s aux = []) (ho : s o
       (by simp [v,counting,inspectCount]) h.saved (by simpa using dropOne)
     have stop : RunsLE countLevels z z 1 := by
       apply RunsLE.exit
-      simp [peekCode,execute,show z one = [] from ho]
+      have e : z one = [] := ho
+      simp [peekCode,execute,e] <;> rw [← e,Function.update_eq_self]
     refine (RunsLE.again (peekOne (counting s w (0+1) j) w rfl) (((inc 0 j).seq test).le le_rfl) stop).mono ?_
-    unfold countLevelCost
+    simp only [countLevelCost,Nat.zero_add,Nat.one_mul]
     omega
   | succ i ih =>
     let v := counting s w (i+1) j

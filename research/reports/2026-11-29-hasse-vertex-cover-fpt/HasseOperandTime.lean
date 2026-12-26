@@ -57,7 +57,7 @@ private theorem mulCostBound {t v : Input → ℕ} (a : PolynomialCost t) (b : P
   obtain ⟨g,e,q,j⟩ := b
   refine ⟨_,d+e,HasseCounting.times p q,?_⟩
   intro I k hk
-  rw [pow_add,mul_mul_mul_comm]
+  rw [pow_add,Nat.mul_mul_mul_comm]
   exact Nat.mul_le_mul (h I k hk) (j I k hk)
 
 private theorem coreCost {f : ℕ → ℕ} (p : Nat.Primrec f) (mono : Monotone f) :
@@ -65,6 +65,7 @@ private theorem coreCost {f : ℕ → ℕ} (p : Nat.Primrec f) (mono : Monotone 
   refine ⟨_,0,p.comp (HasseCounting.times (Nat.Primrec.const 2) Nat.Primrec.id),?_⟩
   intro I k hk
   rw [pow_zero,Nat.mul_one]
+  change f (Exec.core I).length ≤ f (2*k)
   apply mono
   rw [(Exec.core_perm I).length_eq,Finset.length_toList]
   exact chosen_le hk
@@ -85,7 +86,7 @@ private theorem operandTime_bound (b : LocalBudget) : PolynomialCost (operandTim
   have h := HasseCounting.times (Nat.Primrec.const 2) Nat.Primrec.id
   have a := plus h (Nat.Primrec.const 1)
   have r := plus h (HasseCounting.times a a)
-  have pm := coreCost m (by intro i j hij; dsimp; omega)
+  have pm := coreCost m (by intro i j hij; omega)
   have pr : PolynomialCost (fun I => types (2*(Exec.core I).length)) :=
     coreCost (f := fun k => types (2*k)) r (by intro i j hij; unfold types; gcongr)
   have po : PolynomialCost (fun I => (4*(Exec.core I).length+2+1)^(types (2*(Exec.core I).length))) :=

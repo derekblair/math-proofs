@@ -15,7 +15,7 @@ though the raw offset enumeration can be exponential in the dimension. -/
 theorem frameCharge_scale (M S r T : ℕ) (ht : 1 ≤ T) :
     frameCharge M S T T r T ≤ frameCharge M S 1 1 r 1 * T := by
   let a := frameCharge M S 0 0 r 0
-  have eq : frameCharge M S T T r T + a = frameCharge M S 1 1 r 1 * T + a*T := by
+  have eq : frameCharge M S T T r T + a*T = frameCharge M S 1 1 r 1 * T + a := by
     unfold a frameCharge bankTime traversalCost offsetCharge callTime shiftCost
       blockTime slotCharge descentCost
     ring
@@ -64,7 +64,8 @@ theorem bankClock_step {M S w h base r n : ℕ} (hm : M ≤ 4*h+2)
     simpa [bankClock] using bankClock_mono h base (Nat.zero_le r)
   refine (frameCharge_le hm hs (hw.trans le) le_rfl hr (hn.trans le)).trans ?_
   refine (frameCharge_scale _ _ _ _ (hb.trans le)).trans ?_
-  rw [bankClock,bankClock,pow_succ',Nat.mul_assoc]
+  unfold bankClock
+  rw [pow_succ',Nat.mul_assoc]
   exact Nat.mul_le_mul_right _ (Nat.le_succ _)
 
 /-- An absolute exponent for a local flow also suffices for all descents
