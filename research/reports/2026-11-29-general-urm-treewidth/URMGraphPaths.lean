@@ -74,10 +74,13 @@ theorem bypass_iff (sub : E ⊆ G.edgeSet) {i : Sym2 V} (hi : i ∈ M)
       ReachAt G (E \ {i}) A r (r (ends i).1) (ends i).1 (ends i).2 := by
   unfold Bypass
   rw [selected_score M r hi eq]
-  have rel := funext fun x => funext fun y =>
-    propext (step_iff M r G E A sub i (r (ends i).1) x y)
-  unfold Path
-  rw [rel] <;> rfl
+  unfold Path ReachAt
+  have step := step_iff M r G E A sub i (r (ends i).1)
+  constructor
+  · intro h
+    exact Relation.ReflTransGen.mono (fun x y => (step x y).mp) _ _ h
+  · intro h
+    exact Relation.ReflTransGen.mono (fun x y => (step x y).mpr) _ _ h
 
 end URMForestLift.Reduction.Graph
 #print axioms URMForestLift.Reduction.Graph.orientable
