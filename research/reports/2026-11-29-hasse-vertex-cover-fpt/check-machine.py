@@ -1,7 +1,9 @@
 """Check the standalone PR 187 source set. Only --build invokes Lean.
 
 Run from a checkout with the pinned Lean dependencies already present.
-Supply a new directory on a build host for the fresh objects and replay.
+Supply a new directory on a build host for the fresh objects. Its logs/
+subdirectory records compilation, the axiom audit, kernel replay, executable
+checks and the status of each phase. All phases must pass for success.
 """
 import argparse
 from collections import Counter
@@ -11,7 +13,9 @@ from runpy import run_path
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
+import traceback
 
 
 REPORT = Path(__file__).resolve().parent
@@ -227,44 +231,107 @@ def compile_reports(order, graph, compile_one):
                          "Combined audit, execution checks and replay skipped.")
 
 
+def run_logged(args, env, log, capture=False):
+    """Stream even the drivers' output, keeping just their text for the parsers."""
+    lines = []
+    with log.open("a", encoding="utf-8") as out:
+        def emit(text):
+            print(text, end="", file=out, flush=True)
+            print(text, end="", flush=True)
+
+        emit("$ " + shlex.join(map(os.fspath, args)) + "\n")
+        with subprocess.Popen(args, env=env, cwd=LEAN, text=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as proc:
+            for line in proc.stdout:
+                emit(line)
+                if capture:
+                    lines.append(line)
+        if proc.returncode:
+            raise subprocess.CalledProcessError(proc.returncode, args)
+    return "".join(lines)
+
+
+def replay_kernel(order, env, log):
+    """Limit the peak memory of a large Mathlib replay. Visit every batch."""
+    single = {**env, "LEAN_NUM_THREADS": "1"}
+    failed = []
+    batch = 16
+    for start in range(0, len(order), batch):
+        names = [file.stem for file in order[start:start + batch]]
+        try:
+            run_logged(["leanchecker", "-v", *names], single, log)
+        except subprocess.CalledProcessError as error:
+            failed.append((error.returncode, names))
+    if failed:
+        raise RuntimeError(f"Failed replay batches (exit code, modules): {failed}")
+
+
 def build(order, graph, requests, work):
     """Preserve the new outputs for inspection. Never reuse a report object."""
     work.mkdir()
+    logs = work / "logs"
+    logs.mkdir()
+
+    def status(message):
+        with (logs / "summary.log").open("a", encoding="utf-8") as summary:
+            print(message, file=summary)
+        print(message, flush=True)
+
     env = os.environ.copy()
     env["ELAN_TOOLCHAIN"] = (LEAN / "lean-toolchain").read_text().strip()
     manifest = json.loads((LEAN / "lake-manifest.json").read_text())
     rev = next(p["rev"] for p in manifest["packages"] if p["name"] == "mathlib")
-    print(f"Pins: {env['ELAN_TOOLCHAIN']}, Mathlib {rev}", flush=True)
+    status(f"Pins: {env['ELAN_TOOLCHAIN']}, Mathlib {rev}")
     deps = subprocess.check_output(["lake", "env", "printenv", "LEAN_PATH"],
                                    cwd=LEAN, env=env, text=True)
     env["LEAN_PATH"] = str(work) + os.pathsep + deps.strip()
     flags = ["lean", "-j2", "--trust=0", "-DwarningAsError=true"]
 
-    def run(*args, capture=False):
-        print(*args, flush=True)
-        result = subprocess.run(args, env=env, cwd=LEAN, text=True,
-                                stdout=subprocess.PIPE if capture else None)
-        if capture:
-            print(result.stdout, end="", flush=True)
-        result.check_returncode()
-        return result.stdout
-
+    compile_log = logs / "compile.log"
     if (LEAN.parent / ".git").exists():
-        run("git", "rev-parse", "HEAD")
-        run("git", "status", "--short", "--", *TREES, AUDIT, CHECKS)
-    run("lean", "--version")
+        run_logged(["git", "rev-parse", "HEAD"], env, compile_log)
+        run_logged(["git", "status", "--short", "--", *TREES, AUDIT, CHECKS], env, compile_log)
+    run_logged(["lean", "--version"], env, compile_log)
+
     def compile_one(file):
         obj = work / (file.stem + ".olean")
-        run(*flags, f"--root={file.parent}", "-o", obj, file)
+        run_logged([*flags, f"--root={file.parent}", "-o", obj, file], env, compile_log)
         if not obj.is_file():
             raise FileNotFoundError(obj)
 
-    compile_reports(order, graph, compile_one)
-    check_audit(run(*flags, AUDIT, capture=True), requests, len(order))
-    check_replays(run(*flags, CHECKS, capture=True))
-    env["LEAN_NUM_THREADS"] = "1"
-    run("leanchecker", "-v", *(file.stem for file in order))
-    print("Fresh compilation, audit, executable checks and kernel replay passed.")
+    status(f"compile START ({len(order)} modules)")
+    try:
+        compile_reports(order, graph, compile_one)
+    except (Exception, SystemExit) as error:
+        status(f"compile FAILED ({error})")
+        raise
+    status("compile PASSED")
+
+    def audit(log):
+        check_audit(run_logged([*flags, AUDIT], env, log, capture=True), requests, len(order))
+
+    def execute(log):
+        check_replays(run_logged([*flags, CHECKS], env, log, capture=True))
+
+    # Each needs fresh objects, but no phase consumes a preceding driver's
+    # output. Replay first so a slow simulation cannot delay its evidence.
+    failed = []
+    for name, action in [("audit", audit), ("kernel", lambda log: replay_kernel(order, env, log)),
+                         ("execution", execute)]:
+        log = logs / f"{name}.log"
+        status(f"{name} START")
+        try:
+            action(log)
+        except Exception as error:
+            failed.append(name)
+            with log.open("a", encoding="utf-8") as out:
+                traceback.print_exc(file=out)
+            status(f"{name} FAILED ({error})")
+        else:
+            status(f"{name} PASSED")
+    if failed:
+        raise SystemExit(f"Failed phases: {', '.join(failed)}. See {logs}.")
+    status("Fresh compilation, audit, executable checks and kernel replay passed.")
 
 
 if __name__ == "__main__":

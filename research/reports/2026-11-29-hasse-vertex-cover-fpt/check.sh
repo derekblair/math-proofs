@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 report="$(cd -- "$(dirname -- "$0")" && pwd)"
+if [[ "${1:-}" == --full ]]; then
+  if [[ $# -ne 2 || -z "${2:-}" ]]; then
+    printf '%s\n' 'Usage: check.sh --full NEW_DIR' >&2
+    exit 2
+  fi
+  exec python3 -B "$report/check-machine.py" --build "$2"
+fi
+
+printf '%s\n' 'Scoped check of 40 modules and reference scripts. Use check.sh --full NEW_DIR for the machine audit and replay.'
 lean_root="${1:-$report/../../../lean}"
 work="$(mktemp -d)"
 trap 'rm -rf -- "${work}"' EXIT

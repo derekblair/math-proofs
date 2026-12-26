@@ -1,0 +1,89 @@
+"""Exercise the machine verification driver with synthetic processes only."""
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+from runpy import run_path
+from tempfile import TemporaryDirectory
+from unittest import TestCase, main
+from unittest.mock import patch
+
+
+build = run_path(str(Path(__file__).with_name("check-machine.py")))["build"]
+
+
+class PhaseTests(TestCase):
+    def simulate(self, failures=(), *, invalid=()):
+        order = [Path(f"M{i}.lean") for i in range(17)]
+        graph = {file.stem: [] for file in order}
+        graph["M1"] = ["M0"]
+        calls = []
+
+        def process(args, **kwargs):
+            cmd = args[0]
+            if cmd == "leanchecker":
+                self.assertEqual(kwargs["env"]["LEAN_NUM_THREADS"], "1")
+                cmd = "kernel-" + args[2]
+            elif cmd == "lean" and args[-1] != "--version":
+                cmd = args[-1].stem
+            calls.append(cmd)
+            proc = popen.return_value.__enter__.return_value
+            proc.stdout = [f"fixture {cmd}\n"]
+            proc.returncode = int(cmd in failures)
+            return popen.return_value
+
+        def validate(output, *_):
+            if output.strip() in invalid:
+                raise ValueError("invalid fixture")
+
+        # Even the environment query is mocked. No Lean tools, dependency
+        # checkout, or fake compiled files are needed for these tests.
+        with TemporaryDirectory(prefix="hasse-check-") as tmp, \
+                patch("subprocess.check_output", return_value="/fixture"), \
+                patch("subprocess.Popen") as popen, patch.object(Path, "is_file", return_value=True), \
+                patch.dict(build.__globals__, check_audit=validate, check_replays=validate), \
+                redirect_stdout(StringIO()):
+            popen.side_effect = process
+            work = Path(tmp) / "objects"
+            if failures or invalid:
+                with self.assertRaises(SystemExit):
+                    build(order, graph, [], work)
+            else:
+                build(order, graph, [], work)
+            logs = {path.stem: path.read_text() for path in (work / "logs").glob("*.log")}
+        return calls, logs
+
+    def test_success(self):
+        calls, logs = self.simulate()
+        self.assertEqual(set(logs), {"summary", "compile", "audit", "kernel", "execution"})
+        self.assertEqual(calls[-4:], ["HasseCoverAudit", "kernel-M0", "kernel-M16", "HasseCoverChecks"])
+        self.assertIn("kernel replay passed.", logs["summary"])
+
+    def test_kernel_failure_still_runs_next_batch_and_execution(self):
+        _, logs = self.simulate(["kernel-M0"])
+        self.assertIn("fixture kernel-M16", logs["kernel"])
+        self.assertIn("kernel FAILED", logs["summary"])
+        self.assertIn("execution PASSED", logs["summary"])
+
+    def test_execution_failure_preserves_kernel_evidence(self):
+        _, logs = self.simulate(["HasseCoverChecks"])
+        self.assertIn("kernel PASSED", logs["summary"])
+        self.assertIn("execution FAILED", logs["summary"])
+        self.assertIn("fixture HasseCoverChecks", logs["execution"])
+
+    def test_bad_audit_and_replay_logs(self):
+        _, logs = self.simulate(invalid=["fixture HasseCoverAudit", "fixture HasseCoverChecks"])
+        self.assertIn("audit FAILED", logs["summary"])
+        self.assertIn("kernel PASSED", logs["summary"])
+        self.assertIn("execution FAILED", logs["summary"])
+        self.assertNotIn("kernel replay passed.", logs["summary"])
+
+    def test_failed_dependency(self):
+        calls, logs = self.simulate(["M0"])
+        self.assertNotIn("M1", calls)
+        self.assertIn("M16", calls)
+        self.assertIn("compile FAILED", logs["summary"])
+        self.assertEqual(set(logs), {"summary", "compile"})
+
+
+if __name__ == "__main__":
+    main()
