@@ -1,0 +1,6 @@
+integer radius scale certificates 3000
+cohort tensor/read-k tests 240 grid tuples 173988
+exact count and portfolio tests 40
+actual intermediate family 15 1 2 15
+actual intermediate family 31 2 4 62
+actual intermediate family 63 3 6 189
