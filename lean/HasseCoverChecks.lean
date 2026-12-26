@@ -26,7 +26,7 @@ import HasseInputClock
 import HasseReplayBarrier
 import HasseCallClock
 import HasseResumeHalt
-import HasseRecordResume
+import HasseReconstructionTime
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/

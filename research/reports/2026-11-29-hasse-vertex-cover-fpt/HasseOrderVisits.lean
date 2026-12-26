@@ -60,7 +60,7 @@ label preserves the projection onto the initial list at every step. -/
 theorem fixedExt_nonempty {V : Type} [PartialOrder V] [DecidableEq V] [Fintype V]
     (c : List V) (nd : c.Nodup) (ok : c.Pairwise (fun a b => ¬ b < a)) :
     Nonempty (FixedExt c) := by
-  let keep := fun x => decide (x ∈ Core c)
+  let keep := fun (x : V) => decide (x ∈ Core c)
   have build (xs : List V) : ∃ ys, ys.Nodup ∧ (∀ x ∈ xs, x ∈ ys) ∧
       ys.Pairwise (fun a b => ¬ b < a) ∧ ys.filter keep = c := by
     induction xs with
@@ -92,6 +92,7 @@ theorem fixedExt_nonempty {V : Type} [PartialOrder V] [DecidableEq V] [Fintype V
 theorem fixedExt_pos {V : Type} [PartialOrder V] [DecidableEq V] [Fintype V]
     (c : List V) (nd : c.Nodup) (ok : c.Pairwise (fun a b => ¬ b < a)) :
     0 < Nat.card (FixedExt c) := by
+  classical
   let forget : FixedExt c → Extensions V := fun x =>
     ⟨x.val, x.property.1, x.property.2.1, x.property.2.2.1⟩
   letI : Finite (FixedExt c) := Finite.of_injective forget

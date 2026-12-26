@@ -39,12 +39,15 @@ theorem denominator_step (t : ℕ → ℕ) (a : ℕ → ℤ) (k : ℕ) :
 
 private theorem triangular_step (k : ℕ) :
     (k+1)*((k+1)-1)/2 = k*(k-1)/2 + k := by
-  cases k with
-  | zero => rfl
-  | succ k =>
-    simp only [Nat.add_sub_cancel]
-    ring_nf
-    omega
+  have grow : (k+1)*((k+1)-1) = k*(k-1) + 2*k := by
+    cases k with
+    | zero => rfl
+    | succ k =>
+      change (k+1+1)*((k+1+1)-1) = (k+1)*((k+1)-1) + 2*(k+1)
+      rw [Nat.add_sub_cancel, Nat.add_sub_cancel]
+      ring
+  rw [grow]
+  omega
 
 /-- One negative factor per unordered pair. -/
 def denominatorNegative (k : ℕ) : Bool := decide (k*(k-1)/2 % 2 = 1)

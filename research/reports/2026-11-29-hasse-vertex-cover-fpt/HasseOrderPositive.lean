@@ -11,7 +11,7 @@ theorem Points.fixedNat_pos (I : Input) (j : ℕ) (hv : Loop.valid I j = true) :
   have compat := (Loop.valid_iff I j).mp hv
   rw [violations_nil] at compat
   have ok : (Points.order I j).Pairwise (fun a b => ¬ b < a) :=
-    pick_pairwise _ (compat.imp fun h => h.2)
+    pick_pairwise (Exec.core I) (compat.imp fun h => h.2)
   have perm : (Points.order I j).Perm (chosen I).toList :=
     (pick_perm _ (core_nodup I) (Loop.tuple_nodup hv) (Loop.tuple_lt I j)
       (Loop.length_tuple I j)).trans (Exec.core_perm I)

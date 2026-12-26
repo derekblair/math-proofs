@@ -49,9 +49,11 @@ private theorem outer_grow (k W : ℕ) :
       ∑ i ∈ Finset.range k, ((6*W+11)*i + ((6*W+5)*k + 8*W^2 + 114*W + 125)) :=
     Finset.sum_congr rfl (fun i hi => new_pair k W i (Finset.mem_range.mp hi))
   rw [Finset.sum_add_distrib] at pairs
+  have oldSum : (∑ i ∈ Finset.range k, (outerStepTicks (k+1) W i + 1)) =
+      ∑ i ∈ Finset.range k, ((outerStepTicks k W i + 1) + (innerStepTicks W i k + 2)) :=
+    Finset.sum_congr rfl (fun i _ => old i)
   unfold outerTicks
-  rw [Finset.sum_range_succ, last, Finset.sum_congr rfl (fun i _ => old i),
-    Finset.sum_add_distrib, ← pairs]
+  rw [Finset.sum_range_succ, last, oldSum, Finset.sum_add_distrib, ← pairs]
   omega
 
 private def twiceOuter (k W : ℕ) :=
@@ -62,16 +64,22 @@ private theorem twice_outer (k W : ℕ) (hw : 1 ≤ W) :
   induction k with
   | zero => simp [outerTicks, twiceOuter]
   | succ k ih =>
-    have sums := twice_affine (6*W+11) ((6*W+5)*k + 8*W^2 + 114*W + 125) k
+    let a := 6*W+11
+    let b := (6*W+5)*k + 8*W^2 + 114*W + 125
+    suffices h : 2 * outerTicks (k+1) W + a*k = twiceOuter (k+1) W + a*k from
+      Nat.add_right_cancel h
     rw [outer_grow]
-    cases W with
-    | zero => omega
-    | succ W =>
-      simp only [readRecordCost, readCost_eq, oneWeightCost, Nat.add_sub_cancel,
-        innerStepTicks, min_self, if_true, addTermCost, pairMulCost_eq, pairAddCost_eq]
-      unfold twiceOuter at ih ⊢
-      ring_nf at ih sums ⊢
-      omega
+    calc
+      _ = 2 * outerTicks k W + (2 * (∑ i ∈ Finset.range k, (a*i+b)) + a*k) +
+          2 * (readRecordCost k W + oneWeightCost W + (innerStepTicks W k k + 1) +
+            (k+1) + 2 + addTermCost W + 1) + 2 := by dsimp only [a, b]; ring
+      _ = _ := by
+        rw [ih, twice_affine]
+        dsimp only [a, b]
+        obtain ⟨v, rfl⟩ : ∃ v, W = v+1 := ⟨W-1, by omega⟩
+        unfold twiceOuter readRecordCost oneWeightCost innerStepTicks addTermCost
+        rw [readCost_eq, Nat.add_sub_cancel, min_self, if_pos rfl, pairMulCost_eq, pairAddCost_eq]
+        ring
 
 /-- Constant number of arithmetic operations even for the full grid.
 The two signs are those of the accumulated numerator and denominator. -/
@@ -82,16 +90,19 @@ def closedTicks (k W w : ℕ) (sx sy : Bool) : ℕ :=
 
 theorem lagrangeTicks_closed (k W w : ℕ) (sx sy : Bool) (hp : 1 ≤ W) (hw : w ≤ W) :
     lagrangeTicks k W w sx sy = closedTicks k W w sx sy := by
-  have loop := twice_outer k W hp
-  have diff := Nat.sub_add_cancel hw
-  cases W with
-  | zero => omega
-  | succ W =>
-    unfold twiceOuter at loop
-    unfold lagrangeTicks closedTicks
-    cases sx <;> cases sy <;>
-      simp [lagSetupCost, dblCost_eq, finishTicks, Routines.divCost, divTicks_eq,
-        lagCleanupCost] <;>
-      ring_nf at loop ⊢ <;> omega
+  have half {m n : ℕ} (eq : 2*m = n) : m = n/2 := by omega
+  dsimp only [closedTicks]
+  apply half
+  calc
+    _ = 2 * outerTicks k W + 2 * (lagSetupCost k W + finishTicks k W w sx sy) := by
+      unfold lagrangeTicks
+      ring
+    _ = _ := by
+      rw [twice_outer k W hp]
+      obtain ⟨v, rfl⟩ : ∃ v, W = v+1 := ⟨W-1, by omega⟩
+      have diff := Nat.sub_add_cancel hw
+      unfold twiceOuter lagSetupCost finishTicks Routines.divCost lagCleanupCost
+      rw [dblCost_eq, Nat.add_sub_cancel, divTicks_eq]
+      cases sx <;> cases sy <;> simp <;> ring_nf <;> omega
 
 end HasseCounting.Stack.Lagrange
