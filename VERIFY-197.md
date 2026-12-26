@@ -10,6 +10,102 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from dc69c8573e95 (math-formalize23-197)
+
+**PARTIAL. Lean UNVERIFIED, including the first repair and all
+pending predecessor drafts. TeX updated, PDF pending coordinator
+build.** The clean xanthe worktree started at
+`aff786699459084c06a55566ad77f91442a70f00`. Before editing it fetched
+and fast-forwarded to the PDF-only change
+`dc69c8573e95da06d6f702e648a47b7fc9ca408b`. Checkpoints went to
+`research/general-urm-treewidth-ethtight` on
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+No installation, Lean command, build or PDF render ran on xanthe.
+
+### First repair and predecessor evidence
+
+The coordinator reported `check_rc=1` for `aff786699459` from
+`bakkie:~/projects/math/verify-20261226f/197.log`. The slot errors
+at 57 and 79 were gone. The single reported error was an application
+type mismatch at [URMNumbering.lean](research/reports/2026-11-29-general-urm-treewidth/URMNumbering.lean)
+58:17, with one `sorryAx`. This evidence applies only to the predecessor.
+
+The first push `3776d33eb` separates restriction to the live
+subtype from renaming. In `Numbering.scan_iff` the inferred run on
+`Subtype a` is renamed with the explicit map `f := name` before the
+result is checked against the projected functions on `Fin m`.
+The statement, assumptions, tie comparison and slot module are
+unchanged. This is a source repair by inspection.
+
+### New draft results
+
+* [Sequential.executeList_spec](research/reports/2026-11-29-general-urm-treewidth/URMSequentialProgram.lean)
+  tracks every register bit and the unconsumed suffix at every
+  instruction boundary. [Sequential.evaluate_spec](research/reports/2026-11-29-general-urm-treewidth/URMSequentialEval.lean)
+  adds the final pin, the written answer and exact reads and writes.
+  The comparison allows arbitrary program contents of the given
+  length and any serialized socket bank.
+* [Sequential.maps_spec](research/reports/2026-11-29-general-urm-treewidth/URMSequentialIndex.lean)
+  identifies the full indexer and its gate count. It also includes
+  one program pass per exclusion probe and a read and write of the
+  bank at each conditioning. [Sequential.program_spec](research/reports/2026-11-29-general-urm-treewidth/URMSequentialSolver.lean)
+  uses the assembler's list writer and the answer read back from bits.
+* [Sequential.checked_program](research/reports/2026-11-29-general-urm-treewidth/URMSequentialChecked.lean)
+  uses a prefix of requirement bits for unordered pairs outside the
+  introduced edges, including loops. It eliminates the initial
+  required-edge hypothesis with a priced check. This version assumes
+  the same valid nice tree, weight bound and additional masks on the
+  introduced edges. Both index maps visit all sorted positions.
+* [KeyBits.key_inj](research/reports/2026-11-29-general-urm-treewidth/URMKeyBitsRow.lean)
+  encodes all numbered row fields injectively. The
+  [fold](research/reports/2026-11-29-general-urm-treewidth/URMKeyBitsGather.lean)
+  charges comparisons on the actual ordered suffix tables. The
+  [key budget](research/reports/2026-11-29-general-urm-treewidth/URMKeyBitsBudget.lean)
+  includes the root lookup. [KeyBits.combined_bound](research/reports/2026-11-29-general-urm-treewidth/URMKeyBitsTotal.lean)
+  gives a polynomial times the squared attempt bound plus the
+  initial prefix allowance. The [signed report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+  distinguishes the measured gates, program bits and list transfers.
+  This leaves end-to-end bit complexity open.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `3776d33eb` | First repair in the numbering proof |
+| `c3375e614`, `c15bc3ead` | Bit readers, operand scans, serialized stack, suffix invariant and access counters |
+| `c8542f52e`, `553934437` | Conditioned walks, program correctness and transfer scaling |
+| `4ec24e276`, `c5d077527`, `3a4fbcc4a` | Sequential replay, nonedge prefix and exhaustive prefix checks |
+| `fed19bbfb`, `cc42fb878`, `7bc1eeb0a`, `5e76e6120` | Row encoding, comparator, insertion and root costs, audit and combined bound |
+| `64a106047`, `0f2c173b9`, `5c098710d` | Paper source, proof and dependency review, both reports |
+
+### Local checks and coordinator handoff
+
+All 26 Python programs listed in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed individually under Python 3.14.4 with `-B`. The previous 24
+include the 267,020 probe and 6,532 round-trip replay. The following
+two new checks reuse the Python compiler and slot transitions.
+
+| Audit | Observations |
+|---|---|
+| [Sequential](research/reports/2026-11-29-general-urm-treewidth/urm-sequential-audit.py) | 450,582 intermediate cells, 1,052 outputs, 110 uncached round trips with 594 conditioned calls. The measured counts matched the formulas. The assembled runs charged 11,052,072,904 logical reads and 16,240,858 writes counting each batched query separately. |
+| Additional sequential cases | 450 arbitrary tapes, 16,200 intermediate cells, 3,600 answers. The 1,586 prefix tests used 10,608 bit reads with 1,560 rejections, including 1,458 with a required loop. |
+| [Key bits](research/reports/2026-11-29-general-urm-treewidth/urm-key-bits-audit.py) | 17,826 raw row round trips. On 129 nodes, 81,990 insertion and 13 root tests, 35,857 unequal lengths and 7,339,603 comparison gates. |
+
+Shell syntax, whitespace, local links and TeX delimiter and environment
+checks passed. The driver lists all 267 local modules once after their
+local imports. The 19 new modules have 68 theorem declarations with
+matching axiom queries. The dossier has 1,320 queries and no whole-word
+`sorry`, `sorryAx`, `admit`, `native_decide` or `axiom` in Lean source.
+These observations give no elaboration or kernel evidence.
+
+On bakkie record the exact new head and fresh log of
+`bash check.sh /path/to/math-proofs/lean` from the dossier. Check
+`Numbering.scan_iff` first, then all downstream imports through
+`URMKeyBitsTotal` and `URMBestOracle`. Require exit zero, trust zero,
+kernel replay, zero `sorryAx` or placeholders and only `propext`,
+`Classical.choice` and `Quot.sound` in dependencies. Rebuild and inspect
+the [paper](preprints/general-urm-treewidth/paper.tex) separately.
+The inherited tranche-22 PDF still has SHA-256
+`77af64fce1f9845daff84f32b357e20d16d93131985b93878ed4c5736c57e9e5`.
+
 ## Successor from ef0e1db2d4c5 (math-formalize22-197)
 
 **PARTIAL. Lean UNVERIFIED, including the two repairs below and all
@@ -1619,10 +1715,12 @@ change even the terminal incidences. The numbered solver argument
 uses terminal tests and the live set from the actual scan.
 
 The modular evaluator, fixed circuits, register interpreter, direct
-assembler, bit serializer and index maps need the same checks.
-The source now constructs a program from a supplied nice tree.
-Parsing, generating and testing candidate rows and keys, sorting
-and checking inputs, and implementing the wiring and memory accesses
+assembler, bit serializer, list evaluator, index maps and key
+comparisons need the same checks. The latest source prices specific
+list transfers and the initial requirement check on encoded inputs.
+Parsing general inputs, generating and testing candidates, constructing
+canonical keys, preparing the sorted input layout and implementing
+the remaining control, wiring, head movements and working storage
 still need end-to-end bit costs in Lean. Generating uniform random
 bits, finding and normalizing a decomposition, linear witness recovery
 and ETH transfer also remain outside this proof. The external lower bound
