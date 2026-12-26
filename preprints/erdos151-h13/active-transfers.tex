@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--213}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--219}
 \author{Math Proofs project}
 \date{26 December 2026}
 
@@ -20,7 +20,8 @@ using the smaller cutoffs and a graph on $60$ vertices. Sections
 196--213 extend the bound to hosts with restrictions on the links
 at four-cliques. In particular, two vertices of live degree at most
 six in each undetermined four-clique suffice. These proofs use none
-of the four layer tests.
+of the four layer tests. Sections 216--219 sharpen the separate
+long-row test at eight blanks.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -1999,7 +2000,109 @@ only $b$ pass with that edge as well.
 Each program adds a pendant edge at every center and checks every
 maximal clique meeting the centers with all outside edges retained.
 
+\section*{Shorter cut certificates (Sections 214--215)}
+
+In both versions of the rooted reduction let $\ell(q)$ be the lower
+edge bound for the cut, with $\ell(16)=32$, and let $u(q)$ be the
+first edge count beyond the test. For $q<18$ enumerate
+$\ell(q)+i$ for $0\le i<\max(u(q)-\ell(q),0)$. A required count
+$b$ occurs at $i=b-\ell(q)$. This gives thirteen ordinary entries
+on each route. The isolated-edge case is separate.
+
+For a fixed numbered cut $g$ of independence cap $k$, let $R$ be
+the list of row tuples surviving the budget and pair tests of
+Section 142. For a family $\mathcal I$ of independent sets of $g$,
+retain a tuple $(A_1,\ldots,A_d)$ in $R(\mathcal I)$ when
+\[
+   |I|+\bigl|\{j:A_j\cap I=\varnothing\}\bigr|\le k+1
+   \qquad(I\in\mathcal I).
+\]
+If $\mathcal A$ is the enumeration of all independent sets,
+$\mathcal I\subseteq\mathcal A$ implies
+$R(\mathcal A)\subseteq R(\mathcal I)$. Check each proposed mask
+and size against $\mathcal A$, then number every member of
+$R(\mathcal I)$. A poor choice of $\mathcal I$ may leave extra
+tuples to number. It cannot remove a required one.
+
+For the four last branches at $51$ and $52$ edges, compare the
+ordered surviving tuples with the projection of the certificate
+onto its row fields. Check each record once for target membership,
+order and all adjacency bits. There are $63$ independent-set
+entries across $21$ inputs. For the larger packed families, one
+can further partition $R$ by the first mask in half-open intervals.
+Only the first choice is restricted. The remaining masks still
+range over the full compatible pool, including repetitions.
+Each interval may use its own family $\mathcal I$. Joining adjacent
+intervals proves coverage of their union. The largest numbers of
+codes in one check for the families in
+\texttt{RamseyPackFourteen} and \texttt{RamseyPackTwenty} fall
+from $1{,}950$ and $4{,}648$ to $96$ and $117$, respectively.
+These counts measure the work assigned to one check. Peak memory
+still needs a fresh build.
+
+\section*{Eight blanks (Sections 216--219)}
+
+\begin{proposition}
+If a layer passes with all six rows of size at least six and with
+eight blank labels, the rows have at least forty incidences in total.
+\end{proposition}
+\begin{proof}
+Section 166 gives $s\ge39$. Suppose $s=39$. Give a label of
+size $i$ weight $w=(i-1)_+$, and write $H$ for the sum of weight
+products over unordered residual edges. Let $D$ be the eight blanks,
+$d=e(D)$, $F$ their degree sum and $P$ the sum of the label sizes
+of all their neighbors, counting each incidence. There are $F-2d$
+edges leaving $D$. Thus the exact contribution from the blanks in
+Section 180 is
+\[
+  J^*=d-\bigl(P-(F-2d)\bigr)=F-P-d\le64-48-10=6.
+\]
+Here every blank meets all six rows, and Section 55 gives $d\ge10$.
+Keeping the signed products in Sections 165--166 yields
+\[
+ H+J^*\ge520+9\cdot8-14\cdot39=46,\qquad H\ge40.
+\]
+The positive support $U$ has total weight $39+8-34=13$.
+Each weight on $U$ is between one and three by Section 166.
+Sections 55--56 give at most eighteen singleton labels, with at
+most two doubles in the case of eighteen. That case requires at
+least $18+2\cdot2+6\cdot3=40$ incidences. Thus $|U|\ge9$.
+
+Let $B$ be the neighbors in $U$ of a vertex in $U$ of largest
+neighbor weight, and $C=U\setminus B$. Put
+$T(X)=\sum_{v\in X} w(v)\sum_{u\sim v} w(u)$. First take
+$X=B$, $Y=C$ with weights $x,y$. Then $T(X)+T(Y)=2H\ge80$.
+Independence of $B$ and maximality of its weight among neighborhoods
+give $T(B),T(C)\le xy$. Thus $x+y=13$, $xy\ge40$, and
+$x\in\{5,6,7,8\}$. In every case
+\[
+ xy-T(X)\le 2xy-80 < x-1 .
+\]
+All positive neighbors from $X$ lie in $Y$. Some $a\in X$ sees all
+of $Y$, since missing at least one vertex per row would cost at
+least $x$. In particular $Y$ is independent.
+
+Write $q=w(a)$. If $|Y|\ge5$, each other $v\in X$ has at most
+$6-q-w(v)\le5-q$ neighbors in $Y$ by Section 189, since they are
+common neighbors with $a$. Thus it misses weight at least $q$.
+This gives $xy-T(X)\ge q(x-q)\ge x-1$, a contradiction.
+We have $|C|\le4$. Since $C$ is independent, the same argument
+with the sides interchanged gives $|B|\le4$, contradicting $|U|\ge9$.
+\end{proof}
+
+The independent enumeration fixes nondecreasing weights on each
+side, up to exchange of sides, with nine or more positive vertices.
+An edge inside $C$ would cost at least the weight of $B$ in missing
+cross products, exceeding $2xy-80$. The bipartite graphs have at
+most $xy-40\le2$ missing pairs. None of the $3{,}827$ patterns
+meeting the weight threshold satisfies all common-neighbor bounds.
+
+At $126$ through $130$ edges the new restriction removes respectively
+$5,5,5,4,0$ scalar triples. The external counts are now
+$598,504,374,232,109$. These are necessary conditions only.
+The endpoint lists are unchanged.
+
 \medskip
 \noindent The general problem and the four layer tests remain open.
-Tranche 46 Lean is UNVERIFIED. Both updated PDFs await the coordinator.
+Tranche 47 Lean is UNVERIFIED. Both updated PDFs await the coordinator.
 \end{document}

@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 narrow the four separate tests of §169. All four and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–219 narrow the separate tests of §169. All four and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -2375,6 +2375,66 @@ For example, in the line graph of K₅ add a vertex adjacent just to two members
 In four_split.py the pairs of Q are partitioned by their contacts into six single pairs or a triangle and three pairs. Complete each D(x) with private outsiders and try every optional edge among outsiders. On 16,392 graphs all 73,752 choices of split and eligible spokes passed.
 
 In two_centers.py the two triples of outsiders intersect just in w. Both orientations passed on each of 1,088 graphs. All 512 choices permitting the optional edge in §211 also passed with that edge present. The checks inspect every maximal clique touching the centers and test loneness with all edges off the centers present. The new Lean sources are UNVERIFIED. The four layer tests and the general problem remain open.
+
+---
+
+# Shorter cut certificates
+
+## Two reductions in the finite checks
+
+### 214   Start at the lower endpoint
+
+Return to the six windows of §§138–139. For each cut order q below 18 let l be its edge floor, using 32 at order sixteen. Let u be the first edge count beyond the required interval. Check the entries l + i with 0 ≤ i < max(u − l,0). Every required b occurs at i = b − l. There are thirteen entries on each route. Nine use the tight graphs, three use (15,26) and the last uses (15,27) or (16,32). The isolated-edge test of §139 remains separate.
+
+### 215   Fewer tests at a leaf
+
+In §142 one may retain any list of independent sets of the cut for the final rejection test. For every entry check both its mask and its cardinality against the enumeration. Each retained set gives a necessary inequality. Shortening the list can only enlarge the family still requiring numberings. Even the empty list works if every candidate has a numbering.
+
+In the four final searches with 51 or 52 edges, 63 such entries across 21 inputs suffice. Match the ordered list of surviving tuples to the first fields of the records and check every proposed numbering once. In §150 one may also split by the first row mask. Use consecutive intervals covering all masks, leaving the pool for the later choices unchanged. Equal rows remain possible. Number each interval separately and join the results at the shared endpoints.
+
+The independent replay cut_screens.py uses the independence numbers of induced subgraphs, first testing only pairs of rows and then applying the selected inequalities. In all eight affected files the resulting tuples agree in order with the full test on every subset of rows. This comparison is an external check. The coverage proof requires just the inclusion above.
+
+---
+
+# Eight blanks
+
+## A sharper contact count at 39 incidences
+
+### 216   Count from both ends
+
+Suppose a long layer passes with t = 8. By §166 it suffices to exclude s = 39 to prove s ≥ 40. Give a vertex of label size i weight w = max(i − 1,0). Use H and J* from §180. The eight blanks D span d ≥ 10 edges by §55. Write F for their full degree sum and P for the sum, over blanks, of the label sizes of their neighbors.
+
+Each blank sees every mark, so P ≥ 48, while F ≤ 64. The edges leaving D contribute P − (F − 2d) to the sum of weights charged against d in §180. Hence
+
+> J* = F − P − d ≤ 64 − 48 − 10 = 6.
+
+Keeping the exact products in §§165–166 gives H + J* ≥ 520 + 9t − 14s = 46. Thus H ≥ 40.
+
+### 217   At least nine positive vertices
+
+The positive weights sum to 39 + 8 − 34 = 13. All lie between one and three by the degree bounds in §166, and a positive vertex of weight q has degree at most 8 − q.
+
+There are at most eighteen singleton labels by §55. At eighteen, §56 allows only two doubles among the eight positive labels, so these labels need at least 22 marks besides the eighteen singleton marks. Hence at most seventeen labels are singletons. The positive support U has at least nine vertices.
+
+The remaining argument uses only these weight and degree bounds, triangle freedom and the common neighbor estimate of §189.
+
+---
+
+# Splitting the positive support
+
+## The support is too large
+
+### 218   At most four on each side
+
+Let B be the positive neighbors of a vertex of maximum load in U and let C be the rest of U. Write T(X) for the sum over X of weight times load. Then T(B) + T(C) = 2H ≥ 80. Both terms are bounded by the product of the side weights, by independence of B and maximality of the chosen load respectively.
+
+First take X = B and Y = C, of weights x and y. Every positive neighbor from X lies in Y. Since x + y = 13 and xy ≥ 40, the possible x are 5, 6, 7 and 8. Hence xy − T(X) ≤ 2xy − 80 < x − 1. Some a in X sees all of Y, as otherwise every vertex loses at least its weight. In particular Y is independent.
+
+Put q = w(a). If Y has at least five vertices, each other v in X sees at most 6 − q − w(v) ≤ 5 − q members of Y by §189. Thus v misses weight at least q. The loss is at least q(x − q) ≥ x − 1, a contradiction. So |C| ≤ 4. Since C is now independent we can interchange the sides to get |B| ≤ 4, contrary to §217.
+
+### 219   The smaller long test
+
+For 126 through 130 edges this removes respectively 5, 5, 5, 4 and 0 count triples, leaving 598, 504, 374, 232 and 109 in the external count. The check sparse_eight.py tests all 3,827 bipartite patterns of weight at least 40 on the two sides of §218 with at least nine positive vertices and fixed weight order on each side. None passes §189. The endpoint lists are unchanged. Lean is UNVERIFIED. The four layer tests and the general problem remain open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
