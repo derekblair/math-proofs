@@ -55,7 +55,9 @@ theorem ground_score (h : td.SubtreeValid G t) (θ : ℚ ↪o ℚ)
     (eq : ∀ i ∈ ground M td, θ (ρ i) = σ i) (e) (he : e ∈ inputsAt M td) :
     Piece.move θ ((data M ρ).weight e) = (data M σ).weight e := by
   obtain ⟨a,b⟩ := inputs_inside h e he
-  simp [data,Piece.move,Piece.scored,θ.monotone.map_min,eq _ a,eq _ b]
+  change toLex (θ (min (ρ (ends e).1) (ρ (ends e).2)),!flag M e) =
+    toLex (min (σ (ends e).1) (σ (ends e).2),!flag M e)
+  rw [θ.monotone.map_min,eq _ a,eq _ b]
 
 /-- Keep the actual forest, contraction log, reduced endpoints and both
 bijections. Only ranks on active original vertices are constrained. -/

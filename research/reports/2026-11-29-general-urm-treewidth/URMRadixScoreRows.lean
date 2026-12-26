@@ -92,8 +92,9 @@ theorem readPut (k : K) (x : Wires n m) (xs : WireRows K n m) :
   | nil => rfl
   | cons p xs ih =>
     obtain ⟨j,y⟩ := p
-    by_cases h : k = j <;>
-      simp only [wirePut,List.map_cons,readRow,put,h,if_true,if_false,bestValue_spec,ih]
+    by_cases h : k = j
+    · simp only [wirePut,List.map_cons,readRow,put,if_pos h,bestValue_spec]
+    · simp only [wirePut,List.map_cons,readRow,put,if_neg h,ih]
 
 theorem readCollect (xs : WireRows K n m) :
     (wireCollect xs).map readRow = collect (xs.map readRow) := by

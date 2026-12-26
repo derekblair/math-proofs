@@ -23,30 +23,35 @@ All nodes use the same matching, objective and rational assignment. -/
 inductive Lineage (G : SimpleGraph V) (t : ℕ) (M : Finset (Sym2 V))
     (w : Sym2 V → ℤ) (ρ : V → ℚ) :
     NiceTD V → (V → Fin (t+1)) → Bundle (t+1) → Finset (Sym2 V) → Prop
-  | leaf (f) : Lineage G t M w ρ .leaf f (Bundle.start _) ∅
-  | idle {td f p u} (a : Named (t := t) M ρ td f (Bundle.state p).2.2)
+  | leaf (f : V → Fin (t+1)) : Lineage G t M w ρ .leaf f (Bundle.start _) ∅
+  | idle {td : NiceTD V} {f : V → Fin (t+1)} {p : Bundle (t+1)} {u : V}
+      (a : Named M ρ td f p.state.2.2)
       (below : Lineage G t M w ρ td f p a.src.g.edges)
       (miss : u ∉ satVerts M) (free : p.state.2.2.1 (f u) = false) :
       Lineage G t M w ρ (.introV u td) f p a.src.g.edges
-  | add {td f p u} (a : Named (t := t) M ρ td f (Bundle.state p).2.2)
+  | add {td : NiceTD V} {f : V → Fin (t+1)} {p : Bundle (t+1)} {u : V}
+      (a : Named M ρ td f p.state.2.2)
       (below : Lineage G t M w ρ td f p a.src.g.edges)
       (hit : u ∈ satVerts M) (free : p.state.2.2.1 (f u) = false)
       (c : ↥(Introduce.cells p.state.2.2)) (η : ℚ ↪o ℚ)
       (pin : FitsCode p.state.2.2 a.scale p.state.2.2.1 some c.val η)
       (fresh : Cut.scale η (Introduce.value p.state.2.2 (f u) c (.inl (f u))) = ρ u) :
       Lineage G t M w ρ (.introV u td) f (Bundle.activate (f u) p c) a.src.g.edges
-  | drop {td f g p u z} (a : Named (t := t) M ρ td g (Bundle.state p).2.2)
+  | drop {td : NiceTD V} {f g : V → Fin (t+1)} {p : Bundle (t+1)} {u : V}
+      {z : Output.Entry (t+1)} (a : Named M ρ td g p.state.2.2)
       (below : Lineage G t M w ρ td g p a.src.g.edges)
       (slots : g = restore (td.bag.erase u) f u)
       (pass : Forget.branch p.state.2.2 (g u) = some z) :
       Lineage G t M w ρ (.forgetV u td) f
         (Bundle.shrink p (Forget.remaining p.state.2.2 (g u)) 0 0 z) a.src.g.edges
-  | skip {td f p q u v} (a : Named (t := t) M ρ td f (Bundle.state p).2.2)
+  | skip {td : NiceTD V} {f : V → Fin (t+1)} {p q : Bundle (t+1)} {u v : V}
+      (a : Named M ρ td f p.state.2.2)
       (below : Lineage G t M w ρ td f p a.src.g.edges)
       (off : ¬ Edge.Active p.state.2.2 (f u) (f v))
       (step : q ∈ Bundle.insertEdge (f u) (f v) (flag M s(u,v)) (flag M s(u,v)) (w s(u,v)) p) :
       Lineage G t M w ρ (.introE u v td) f q a.src.g.edges
-  | edge {td f p q u v z} {H : Finset (Sym2 V)} (a : Named (t := t) M ρ td f (Bundle.state p).2.2)
+  | edge {td : NiceTD V} {f : V → Fin (t+1)} {p q : Bundle (t+1)} {u v : V}
+      {z : Output.Entry (t+1)} {H : Finset (Sym2 V)} (a : Named M ρ td f p.state.2.2)
       (below : Lineage G t M w ρ td f p a.src.g.edges)
       (h : (NiceTD.introE u v td).SubtreeValid G t)
       (act : Edge.Active p.state.2.2 (f u) (f v))
@@ -59,8 +64,9 @@ inductive Lineage (G : SimpleGraph V) (t : ℕ) (M : Finset (Sym2 V))
       (play : Replays a.src.g a.src.reduced.tree (inputsAt M td) bits (fun e => e ∈ H))
       (fresh : s(u,v) ∈ H ↔ bits s(u,v)) :
       Lineage G t M w ρ (.introE u v td) f q H
-  | join {l r f p q z} {H : Finset (Sym2 V)} (a : Named (t := t) M ρ l f (Bundle.state p).2.2)
-      (d : Named (t := t) M ρ r f (Bundle.state q).2.2)
+  | join {l r : NiceTD V} {f : V → Fin (t+1)} {p q : Bundle (t+1)}
+      {z : Output.Entry (t+1)} {H : Finset (Sym2 V)}
+      (a : Named M ρ l f p.state.2.2) (d : Named M ρ r f q.state.2.2)
       (left : Lineage G t M w ρ l f p a.src.g.edges)
       (right : Lineage G t M w ρ r f q d.src.g.edges)
       (h : (NiceTD.join l r).SubtreeValid G t)
@@ -96,10 +102,10 @@ theorem Lineage.rebase (tree : Lineage G t M w ρ td f p H)
   induction tree with
   | leaf => exact .leaf _
   | @idle td f p u a _ miss free ih =>
-    have sub := fun i hi => eq i (Cut.intro_ground M u td hi)
+    have sub (i) (hi : i ∈ ground M td) := eq i (Cut.intro_ground M u td hi)
     exact .idle (a.rebase h.2.2 θ sub) (ih h.2.2 sub) miss free
   | @add td f p u a _ hit free c η pin fresh ih =>
-    have sub := fun i hi => eq i (Cut.intro_ground M u td hi)
+    have sub (i) (hi : i ∈ ground M td) := eq i (Cut.intro_ground M u td hi)
     exact .add (a.rebase h.2.2 θ sub) (ih h.2.2 sub) hit free c (η.trans θ)
       (pin.shift θ) ((congrArg θ fresh).trans (eq u (mem_inter.mpr ⟨mem_insert_self _ _,hit⟩)))
   | drop a _ slots pass ih =>

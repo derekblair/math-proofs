@@ -29,8 +29,9 @@ theorem insert_linked (h : (NiceTD.introV u td).SubtreeValid G t)
     obtain ⟨θ,pin⟩ := fit_pins p.state.2.2 a.scale _ rfl some c.val (mem_filter.mp c.property).2.2
     let y := Cut.scale Cut.unitScale (Introduce.value p.state.2.2 (f u) c (.inl (f u)))
     let σ := fun i => if i = u then y else θ (ρ i)
-    have eq (i) (hi : i ∈ ground M td) : θ (ρ i) = σ i :=
-      (if_neg (fun e => h.1 (e ▸ (mem_inter.mp hi).1)) : σ i = θ (ρ i)).symm
+    have eq (i) (hi : i ∈ ground M td) : θ (ρ i) = σ i := by
+      have ne : i ≠ u := fun e => h.1 (e ▸ (mem_inter.mp hi).1)
+      exact (if_neg ne).symm
     exact ⟨σ,linked_add h fit ready (a.rebase h.2.2 θ eq) (below.rebase h.2.2 θ eq)
       hit free c Cut.unitScale pin (show y = σ u by simp [σ])⟩
 
