@@ -25,16 +25,19 @@ theorem directed_cost : ∀ i ≤ 6, ∀ j ≤ 6, i+j ≤ 6 →
       14 + extra i * extra j + zeroWt i := by
   decide +kernel
 
-theorem contact_bound (h : Rows A L) (c : CoversBlanks A L) :
-    edgeTotal A L + 2 * fees A L ≤ 14 * mass A univ +
-      weighted A (fun x => extra (L x).card) + 2 * (blank L).card := by
+/-- Keep the entire cost of the marks seen from blank vertices.
+Different applications give different lower bounds for this sum. -/
+theorem contact_ledger (h : Rows A L) :
+    edgeTotal A L + 2 * fees A L + (∑ x ∈ blank L, ∑ y ∈ neighborsIn A univ x, (L y).card) ≤
+      14 * mass A univ + weighted A (fun x => extra (L x).card) + 8 * (blank L).card := by
   have each (x : Point) (_ : x ∈ (univ : Finset Point)) :
       (∑ y ∈ neighborsIn A univ x, copies (L x ∪ L y).card) +
       (neighborsIn A univ x).card * charge (L x).card +
-      (∑ y ∈ neighborsIn A univ x, charge (L y).card) ≤
+      (∑ y ∈ neighborsIn A univ x, charge (L y).card) +
+      (if (L x).card = 0 then ∑ y ∈ neighborsIn A univ x, (L y).card else 0) ≤
       (neighborsIn A univ x).card * 14 +
       (∑ y ∈ neighborsIn A univ x, extra (L x).card * extra (L y).card) +
-      2 * zeroWt (L x).card := by
+      8 * zeroWt (L x).card := by
     have edge (y) (u : y ∈ neighborsIn A univ x) :
         copies (L x ∪ L y).card + charge (L x).card + charge (L y).card +
         zeroWt (L x).card * (L y).card ≤ 14 + extra (L x).card * extra (L y).card +
@@ -46,19 +49,25 @@ theorem contact_bound (h : Rows A L) (c : CoversBlanks A L) :
     simp only [sum_add_distrib,sum_const,smul_eq_mul] at t
     simp only [← mul_sum] at t ⊢
     by_cases z : (L x).card = 0
-    · have := six_contacts c (x := x) (mem_filter.mpr ⟨mem_univ _,z⟩)
-      have := h.thin.deg (mem_univ x)
-      rw [show zeroWt (L x).card = 1 by simp [zeroWt,z]] at t ⊢
-      simp only [one_mul,mul_one] at t ⊢
+    · have := h.thin.deg (mem_univ x)
+      simp only [zeroWt,if_pos z,one_mul,mul_one] at t ⊢
       omega
     simpa only [zeroWt,if_neg z,zero_mul,mul_zero,add_zero] using t
   have t := sum_le_sum each
   simp only [sum_add_distrib] at t
-  have blanks : (∑ x, 2 * zeroWt (L x).card) = 2 * (blank L).card := by
+  have blanks : (∑ x, 8 * zeroWt (L x).card) = 8 * (blank L).card := by
     rw [← mul_sum,empty_weight]
-  rw [charge_flip,fourteen_mass,blanks] at t
+  rw [charge_flip,fourteen_mass,blanks,← sum_filter] at t
   rw [two_mul,← add_assoc]
   exact t
+
+theorem contact_bound (h : Rows A L) (c : CoversBlanks A L) :
+    edgeTotal A L + 2 * fees A L ≤ 14 * mass A univ +
+      weighted A (fun x => extra (L x).card) + 2 * (blank L).card := by
+  have low := sum_le_sum (s := blank L) fun _ m => six_contacts c m
+  rw [sum_const,smul_eq_mul] at low
+  have := contact_ledger h
+  omega
 
 def ContactPass (m t p s : ℕ) : Prop :=
   4 * (2589 + 9*t + 3*p) ≤
