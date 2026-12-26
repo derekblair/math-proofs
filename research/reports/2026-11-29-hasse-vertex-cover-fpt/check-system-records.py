@@ -380,10 +380,12 @@ def degree_bounds():
     count = 0
     for n, d in product([*range(257), 1023, 1024, 10**6], range(65)):
         length = n+1+n*n
-        e = max(5, (d+2)//2)
-        assert max(9, d+1) <= 2*e
-        assert (n+1)**max(9, d+1) <= 2**e*(length+1)**e
-        assert (length+1)**5 <= 2**5*(n+1)**10
+        e = max(4, (d+2)//2)
+        assert max(8, d+1) <= 2*e
+        assert (n+1)**max(8, d+1) <= 2**e*(length+1)**e
+        assert (n+1)**(2*d+1) <= (length+1)**max(1, 2*d)
+        assert (length+1)**4 <= 2**4*(n+1)**8
+        assert e == 4 if d <= 7 else e > 4
         count += 1
     return count
 

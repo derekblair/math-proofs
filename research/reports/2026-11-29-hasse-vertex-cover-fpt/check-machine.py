@@ -20,7 +20,11 @@ AUDIT = LEAN / "HasseCoverAudit.lean"
 CHECKS = LEAN / "HasseCoverChecks.lean"
 SWEEP = "HasseCounting.Stack.SampleSweep"
 TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedSweep_runs",
-           "countingFPT", "countingTime", "countingTime_labels", "finiteCountingFPT"}
+           "pairedInterpolation_runs", "countingFPT", "countingTime_four", "countingTime",
+           "countingTime_labels", "finiteCountingFPT"}
+COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.BooleanTime.mono",
+               "HasseCounting.Stack.Lagrange.lagrangeCost_mixed",
+               "HasseCounting.Stack.Points.gridOfCost_labels"}
 FORBIDDEN = re.compile(r"\b(sorry|admit|native_decide|axiom|unsafe|sorryAx|implemented_by)\b")
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -98,7 +102,7 @@ def plan():
     requests = re.findall(r"^#print axioms (\S+)", audit, re.M)
     if len(requests) != len(set(requests)):
         raise ValueError("duplicate axiom request")
-    if missing := (proofs | {f"{SWEEP}.{key}" for key in TARGETS}) - set(requests):
+    if missing := (proofs | COST_PROOFS | {f"{SWEEP}.{key}" for key in TARGETS}) - set(requests):
         raise ValueError(f"missing axiom requests for {sorted(missing)}")
     order = list(TopologicalSorter(graph).static_order())
     print(f"Static checks passed for {len(order)} report modules and both drivers. "
