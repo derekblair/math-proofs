@@ -1,6 +1,6 @@
 import MathProofs.Erdos151.RamseyFloorExamples
 
-/-! Positive controls for the order-23 exclusion and the two sharp cap-seven floors. -/
+/-! Positive controls for the order-23 exclusion and sharp floors at caps five and seven. -/
 open Finset
 namespace Erdos151.FloorExamples
 
@@ -13,12 +13,12 @@ theorem attained22 : ∃ G : SimpleGraph (Fin 22), Thin G univ 6 ∧ mass G univ
      1065608, 2130244, 329762, 656401, 3932352, 3932208, 426306, 606849,
      1213464, 2181156, 29708, 47114, 78085, 143875]) (by decide +kernel)
 
-theorem witness_seven {n e : ℕ} {E : Fin n → Fin n → Bool}
+theorem witness_of_checks {n e k : ℕ} {E : Fin n → Fin n → Bool}
     (edges : (∀ x, E x x = false) ∧ (∀ x y, E x y = E y x) ∧
       (∑ x, (univ.filter fun y => E x y = true).card) = 2 * e)
     (tri : ∀ x y z, E x y = true → E x z = true → E y z = false)
-    (cap : capCheck E 7 (List.finRange n) = true) :
-    ∃ G : SimpleGraph (Fin n), Thin G univ 7 ∧ mass G univ = 2 * e := by
+    (cap : capCheck E k (List.finRange n) = true) :
+    ∃ G : SimpleGraph (Fin n), Thin G univ k ∧ mass G univ = 2 * e := by
   obtain ⟨loop,symm,total⟩ := edges
   let G : SimpleGraph (Fin n) := {
     Adj := fun x y => E x y = true
@@ -36,6 +36,21 @@ theorem witness_seven {n e : ℕ} {E : Fin n → Fin n → Bool}
     congr 1
     ext y
     simp [mem_neighbors,G]
+
+theorem witness_seven {n e : ℕ} {E : Fin n → Fin n → Bool}
+    (edges : (∀ x, E x x = false) ∧ (∀ x y, E x y = E y x) ∧
+      (∑ x, (univ.filter fun y => E x y = true).card) = 2 * e)
+    (tri : ∀ x y z, E x y = true → E x z = true → E y z = false)
+    (cap : capCheck E 7 (List.finRange n) = true) :
+    ∃ G : SimpleGraph (Fin n), Thin G univ 7 ∧ mass G univ = 2 * e :=
+  witness_of_checks edges tri cap
+
+/-- A four-regular witness for the bound in Thin.sixteen. -/
+theorem attained16 : ∃ G : SimpleGraph (Fin 16), Thin G univ 5 ∧ mass G univ = 2 * 32 :=
+  witness_of_checks (E := bitGraph 16
+    [61440, 49728, 37024, 41232, 18952, 10500, 6274, 9284,
+     17448, 5138, 2944, 1136, 581, 169, 275, 15]) (e := 32) (k := 5)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 def example25 := bitGraph 25
   [10494592, 15733056, 1067024, 2114592, 4456484, 8519704, 854018,
