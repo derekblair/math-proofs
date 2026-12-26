@@ -359,8 +359,8 @@ They await a fresh build, axiom queries and replay.
   and computes the sign from distinct lost values.
 * `URMJoinForest` separately compares the compressed verdict with every
   full run given two safe child forests, containment and bag separation.
-  Identifying the numbered runs with these semantic forests and proving
-  the full recurrence across all four node types remain open.
+  The numbered comparison below assumes explicit incidence and score
+  agreement after alignment.
 * `URMOracle`, `URMIndex` and `URMBestOracle` give an exponential subset
   reference for ranking and unranking, including signed optima under
   original required and allowed masks. The complexity bound for the
@@ -369,9 +369,45 @@ They await a fresh build, axiom queries and replay.
 Run `python3 -B urm-transition-audit.py` for the small Python comparison
 of join codes, signed outputs and conditioned indices. The audit includes
 synthetic rows and makes no claim that every row is reachable.
-No priority assertion:
-indexed searches were repeated, but live Google results were not
-inspectable in the research environment.
+
+### Fixed slots and complete instruction trees (PARTIAL, UNVERIFIED)
+
+The new entry point is `Program.solve` in [URMProgram](URMProgram.lean).
+Supply the coefficient variable and a tree of empty, add, drop, edge
+and join instructions. Use the indeterminate in the integer polynomial
+ring for histograms. Set all objective weights to zero for unfiltered
+counts. Slots are chosen from a fixed set of size $b$, the maximum bag
+size. A valid schedule preserves shared slots on every arc and uses
+each graph edge exactly once. Constructing and validating this schedule
+in Lean is still open.
+
+* [URMIntroduce](URMIntroduce.lean) adds one rank pin to the live pins.
+  [URMForget](URMForget.lean) moves an old slot to a fresh private
+  vertex before recompression. The old rank is exposed for projection.
+  [URMEdge](URMEdge.lean) scans active edges even if selection is banned.
+* [URMReachable](URMReachable.lean) propagates acyclicity, canonical
+  form, isolation of unused slots and both size bounds. Its
+  `forget_reachable` needs only the coverage test on an active slot.
+* [URMNumberedSafe](URMNumberedSafe.lean) compares the actual edge and
+  join tests to full greedy runs given the safe child traces, live
+  numberings, padded vertex injection and aligned scores. Deriving
+  those maps and full witnesses at successive nodes remains open.
+* [URMRecurrence](URMRecurrence.lean) and [URMReadout](URMReadout.lean)
+  compare the aggregated table with every numbered branch history.
+  The [signed report](SIGNED-COUNTING.md) distinguishes this algebraic
+  identity from the remaining rank-cell cancellation argument.
+* [URMSize](URMSize.lean) bounds stored keys by $S=(4b+2)^{15b+2}$.
+  [URMVisits](URMVisits.lean) charges at most $DS^2(1+(7b+2)^{7b+1})$
+  raw candidate visits over $D$ nodes. This excludes the cost of
+  processing a candidate, including canonicalization and bit operations.
+
+Run `python3 -B urm-slot-audit.py` to compare the fixed-slot Python model
+with histories, numeric cells and literal roots. The 5,254 table and
+394 root checks passed. No Lean or PDF build ran on xanthe. The TeX
+source is newer than the PDF.
+
+We make no priority assertion. Indexed searches were repeated, but live
+Google results were not inspectable in the research environment.
 
 ## 7. Signed optimization via a canonical table
 

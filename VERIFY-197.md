@@ -10,6 +10,74 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 2801a196ca3d (math-formalize11-197)
+
+**PARTIAL. Lean UNVERIFIED. PDF pending coordinator build.** The
+worktree was clean at `2801a196ca3d59c8983064ac52b344e981b69f8b`.
+No Lean invocation, build or install ran on xanthe. There is no
+coordinator build receipt here for this tranche or for the preceding
+drafts. Verification on bakkie still requires a fresh trust-zero
+build, inspection of every axiom query (only subsets of `propext`,
+`Classical.choice`, `Quot.sound`) and kernel replay. The checked-in PDF
+is unchanged at SHA-256
+`52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+The TeX source now explains fixed slots, safety transport, history
+aggregation, candidate counts and the new finite checks.
+
+### Source scope
+
+The 15 new modules contain 97 theorem drafts and 97 matching
+`#print axioms` commands. These are static counts. None of the
+commands was executed here.
+
+| Modules | Draft result |
+|---|---|
+| `URMRowForest`, `URMIntroduce` | Reflect acyclicity through occurrence renaming and readback. Preserve the forest and unused slots under canonicalization. Enumerate one extra live pin and align every rational representative. |
+| `URMClean`, `URMSlots` | Contractions preserve endpoint predicates. Pass acyclicity, isolation, uncovered inactive slots and size bounds through the shared numbered scan and join. |
+| `URMForget`, `URMEdge` | Move a forgotten vertex to a fresh private name and project from the old pins. Insert the edge on active endpoints even on the unselected branch. Guard selection by both coverage bits and rank equality. |
+| `URMNumbering`, `URMNumberedSafe` | Transport the actual scan to rational scores and compare its verdict with full edge and join runs. Requires safe child traces, incidence and aligned score agreement, an ambient vertex injection and occurrence bijections. |
+| `URMChoice`, `URMRecurrence`, `URMReadout` | For a commutative coefficient ring, collect equal keys at each node while preserving evaluation against every continuation. Characterize empty fibers, attainment, optimality and mass over all histories. |
+| `URMProgram`, `URMReachable` | Compile a supplied tree of numbered instructions with required and allowed edge masks. Query the empty root key. Inductively maintain canonical acyclic rows and the slot and dimension invariants. On a stored row the forget guard suffices. |
+| `URMSize`, `URMVisits` | For maximum bag size $b$, bound every table by $S=(4b+2)^{15b+2}$ keys and charge at most $DS^2(1+(7b+2)^{7b+1})$ candidate visits over $D$ nodes. The charge includes incompatible raw orders and excludes cost per visit. |
+
+The main statements to check are `RowJoin.full_iff`, `Edge.full_iff`,
+`URMChoice.table_exact`, `Program.solve_spec`, `Program.table_good`,
+`Program.forget_reachable`, `Program.table_exponent` and
+`Program.visits_bound`. Except for `URMChoice`, the namespace prefix here
+is `URMForestLift.Reduction.Summary.Bits`.
+
+### Checks run on xanthe
+
+* `bash -n check.sh` and `git diff --check 2801a196ca3d` passed.
+  A static driver check found all 60 local modules listed exactly once
+  after their local dependencies. A word scan of the 60 files found
+  zero occurrences of `sorry`, `admit`, `native_decide` or `axiom`.
+* All nine Python programs listed in the driver passed individually
+  with Python 3.14.4 and bytecode writes disabled. The eight existing
+  comparisons reproduced their previous totals.
+* From the dossier, run `python3 -B urm-slot-audit.py`. It checks the
+  empty graph, all 64 single-bag four-vertex graphs, all 32 subsets
+  of two triangles sharing an edge, slot reuse above a degree-three
+  forget, two private branch vertices and parallel paths with private
+  interiors. Cases include zero weights, signed weights with a 101-bit
+  value, required and forbidden edges and conflicting masks.
+
+The fixed-slot model uses Boolean cuts, explicit contraction and the
+previous Python audit's canonical numbering. For each node it compares
+the aggregated table to expansion without intermediate filtering,
+preserving multiplicity by key, score, degree and sign. This comparison
+shares the local branches. A second reference enumerates numeric rank
+cells, uses union-find and path suppression for the key, tests safety
+on the full piece and computes the hidden sign once. It shares the
+numbering and supplied schedule. The final independent comparison
+enumerates induced perfect matchings at the root.
+
+All 5,254 tables (134 joins, 169,865 entries) and 394 roots agreed.
+The audit examined 181,753 numeric cells and 174,487 successful local
+history occurrences summed over nodes, with 2,728 scan rejections,
+668 forget branches at degree at least three and 63 attainable zero
+polynomials. These tests exercise Python implementations only.
+
 ## Successor from 9b40e24e42af
 
 **PARTIAL. Lean UNVERIFIED.** The starting tree was clean at
@@ -448,22 +516,21 @@ custom axiom declarations. Two cached Tectonic renders produced the same
 
 ## Remaining scope
 
-First verify the source drafts listed above. Connect the numbered join
-to the full-piece comparison by transporting the vertex and occurrence
-maps, scores and coverage through the child numberings. Prove that
-reachable rows meet the input conditions, including inactivity of
-unused labels. Complete the introduce-vertex, introduce-edge and forget
-operations on numbered rows and prove the induction over nice trees.
-The local equality of canonical join sums leaves the global replacement
-and optimality argument open. The canonical optimizer uses different
-boundary tables.
+First verify the predecessor and successor source drafts. Show that
+a valid decomposition supplies the slot schedule and that the actual
+numbered transitions maintain a full-piece witness. In particular,
+construct the aligned child numberings for the conditional safety
+theorems, transport the coverage bits and produce the next full
+forest and summary after tie breaking and recompression. The existing
+canonical optimizer uses different boundary tables.
 
-Construct the signed DP cells with their join and projection maps.
-Identify the generated root fibers with the recursive bridge histories
-and prove that the DP computes the conditioned sums, including equal-best
-filtering. The bridge sum uses classical predicates and the new
-executable reference enumerates subsets. The unranking proof does not
-generate random bits. Finding a decomposition from the graph,
-verifying normalization, end-to-end bit costs, linear backtracking and ETH transfer also remain
-outside this proof. The external lower bound and general-graph question
-are in [Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).
+The new recurrence concerns lists of accepted branch histories.
+Relate those histories, including projection and interleaving
+multiplicities, to numeric rank cells and then to the signed bridge
+recursion per matching under every edge mask. This is needed to
+derive true optimal weights and conditioned counts for the numbered
+program. The independent subset oracle remains exponential. Generating
+uniform random bits, finding and normalizing a decomposition, bounding
+time and bit costs per candidate, linear witness recovery and ETH
+transfer also remain outside this proof. The external lower bound
+and general-graph question are in [Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).

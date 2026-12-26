@@ -577,9 +577,82 @@ full greedy run under child safety, containment and bag separation.
 The first exterior uses the other child's live inputs. The second
 uses surviving incidences of the first child, whose vertices remain
 a subset of its original vertices. This supplies both exterior
-conditions. Transporting the safety comparison to the numbered join,
-proving the remaining node transitions on reachable rows and proving
-the global signed recurrence are open steps.
+conditions.
+
+\paragraph{Numbered operations with fixed slots (unverified Lean draft).}
+Let $b$ now denote maximum bag size. Reserve $b$ numbered positions
+at every node. Assign positions downwards from the root, keeping
+all common vertices fixed and choosing unused positions for the
+remaining vertices of each child. This is possible by the size bound.
+Connectedness ensures that a vertex keeps one position throughout
+its occurrence subtree. Assignments in different subtrees agree on
+the shared vertices. The instruction schedule distinguishes absent
+vertices from present inactive vertices. Both have an inactive,
+uncovered slot with no incidence and no rank pin.
+
+At introduction retain the old row for the inactive choice. For
+the active choice use the previous occurrence pins and active bag
+pins together with one extra pin. Enumerate the fixed points of the
+index code preserving all previous comparisons. Each represents a
+possible placement of the new rank, with equalities permitted.
+The new vertex is isolated and uncovered. At edge introduction with
+two active endpoints, append a separate occurrence scored at the
+minimum endpoint rank. Selection requires equal ranks and unused
+coverage bits. A prohibition disables only that selection. With an
+inactive endpoint only the unchanged, unselected branch is possible.
+
+Forgetting a covered vertex of degree three illustrates why simply
+clearing a bit would fail. The old vertex can remain in the summary
+after its slot is reused. First send all its incidences to a fresh
+private name. The inverse map on old names shows that the renamed
+graph is still a forest, so the scan retains every occurrence. Clear
+the two bits, then compress with the smaller terminal set. Include
+the old rank in the exposed values when computing the projection.
+It contributes a minus sign exactly when no output pin copies it.
+
+The draft inductive invariant is that each stored row is canonical
+and acyclic, with at most $3b$ private vertices and $3b$ occurrences,
+and all inactive slots are uncovered and isolated. To see the last
+property, a contraction redirects endpoints only to an endpoint of
+the contracted edge. Thus it cannot introduce an incidence at an
+isolated slot. To see acyclicity after packing, a path avoiding one
+numbered occurrence decodes to a path avoiding the corresponding
+original occurrence. The occurrence map is injective. The argument
+survives canonicalization because equality of the two endpoint sets
+determines a pair up to reversal.
+
+For each active edge or join branch, suppose we have safe child
+forests and traces, an injection of the padded vertex names into the
+ambient type and bijections onto the surviving child occurrences.
+Require agreement of unordered endpoints and of scores after aligning
+the child ranks to the code. Rename the occurrences of an independent
+compressed run by these bijections, swapping the two tagged blocks
+in the double lift. The numbered scan, with integer codes embedded
+in the rationals, gives a greedy certificate on the same input.
+Tie independence equates the two safety tests. The exterior argument
+then equates the numbered verdict with full safety under containment
+and separation. For an inserted edge its two terminal endpoints give
+the exterior condition directly. The matching guard is separate.
+Constructing these maps and the next full witness inductively on a
+valid decomposition remains open.
+
+\paragraph{Candidate count (unverified Lean draft).}
+For $n,m\le 3b$ the row count above is bounded by
+$(4b+2)^{3b+4m}\le(4b+2)^{15b}$, counting the two endpoint coordinates
+separately. Summing over both dimensions and allowing one additional
+pin at introduction gives bounds
+\[
+ S=(4b+2)^{15b+2},\qquad C=1+(7b+2)^{7b+1}.
+\]
+There are at most $S$ stored keys, since each appears only once.
+A join has at most $b+6b$ pins. Introduction has at most $b+3b+1$,
+plus the separate inactive choice. Charging all raw code functions,
+including those failing the filters, therefore costs at most $C$
+candidate visits per key or pair. The two edge choices, one forget
+and one leaf also fit this budget. With one table per node the total
+for $D$ instructions is at most $DS^2C$. This counts attempts only.
+Constructing the codes, testing cuts, searching for the canonical
+row and operating on the coefficients require separate work.
 
 \section{Signed optimization via a canonical table}
 
@@ -731,6 +804,36 @@ absorbed in the parameter factor and polynomial graph-size bound.
 
 For ranking and unranking, impose membership or nonmembership on a sequence of input edges, by forbidding the appropriate branch at their introduce-edge node. An edge forbidden as a matching edge must remain present as an unselected edge when both of its endpoints are active. With that proviso the same histogram proof holds, since restricting edge selections does not affect the rank witnesses of any admissible matching. Use successively conditioned counts to rank a target edge indicator in lexicographic order or unrank a specified integer. Each call is within the same width bound and there are only polynomially many calls. Drawing a uniform integer of the desired range and unranking gives exact uniform sampling. At the largest nonzero degree this samples maximum-cardinality matchings without any conditioning on a weight encoded in binary.
 
+\paragraph{Table recurrence over numbered histories (unverified Lean draft).}
+A history chooses an accepted local branch at each instruction.
+Two codes giving identical outputs still give two list positions.
+For coefficients in a commutative ring store a pair $(w,p)$ or an
+absent value. Combining independent contributions multiplies their
+coefficients and adds weights. An edge choice of weight $w$ contributes
+$(w,-z)$ if selected and $(0,1)$ otherwise. Multiply the coefficient
+by the projection sign. Alternatives use the operation
+\[
+ (u,p)\oplus(v,q)
+ =\left(k,\mathbf 1[u=k]p+\mathbf 1[v=k]q\right),\qquad k=\max(u,v).
+\]
+Absence is the identity for alternatives and annihilates a product.
+A present pair with zero coefficient stays present.
+
+For any function assigning a continuation pair or absence to each
+key, evaluate a list by multiplying each position by its continuation
+and taking the sum under $\oplus$. Combining equal keys preserves
+every such evaluation by distributivity. Expanding a unary instruction
+amounts to replacing the continuation at each key by the evaluation
+of its branch list. At a join do this twice, first fixing the left
+key and evaluating the right table, then evaluating the left table
+with that result as continuation. Induction therefore permits
+aggregation at every node. Taking the continuation $(0,1)$ only at
+the all-inactive empty-forest key gives absence exactly when no history
+ends there. Otherwise it gives the attained maximum and the signed
+sum over all histories at that maximum. This argument establishes
+the algebraic reduction for histories. The identification of their
+mass with the signed rank cells above is a separate obligation.
+
 \section{Count exact binary-weight optima without interpolating weights}
 
 For each deterministic optimization state retain its maximum feasible numeric weight independently of its signed polynomial. In a second signed pass, keep only transitions whose local objective plus the maxima of their child states equals the stored optimum at the destination. Equivalently, carry a pair (best feasible weight, signed polynomial) and add the polynomials of all equal-best contributions. A zero polynomial does not invalidate a feasible weight and must not be used to fall back to a lower weight.
@@ -761,7 +864,17 @@ private branch vertices and parallel segments. Of 779 codes, 388
 fail the selected-loss test. On all graphs on four labelled vertices
 it checks 729 unit probes, 1,458 required-mask and weight combinations
 and 873 ranking round trips. These comparisons exercise Python models.
-The new Lean drafts still require compilation and kernel replay.
+
+A fixed-slot Python model compares 5,254 whole node tables, including
+134 joins, both to expansion without intermediate filtering and to
+direct enumeration of 181,753 numeric rank cells. The latter tests
+safety by full-piece threshold reachability and computes the total
+hidden sign once. Both computations use the same canonical numbering.
+The comparison retains 63 attainable entries of zero mass and exercises
+668 forget branches with at least three incident edges. All 394 roots
+agree with literal induced perfect-matching enumeration. These are
+finite Python checks. The Lean drafts still require compilation,
+axiom checks and kernel replay.
 
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
@@ -777,7 +890,7 @@ family without assuming a pairing. Lean also verifies the anchor sum,
 multiplication of interleaving totals across gaps, and composition of
 projection signs: for nested sets of values the two successive losses
 are disjoint and their union is the total loss. Connecting the actual
-DP cells to the reference family, proving the filtered recurrence across
-the decomposition and generating random bits remain unverified.
+DP cells to the reference family, verifying the instruction schedule
+against a decomposition and generating random bits remain open.
 We make no priority or arbitrary binary-weight exact counting claim.
 \end{document}

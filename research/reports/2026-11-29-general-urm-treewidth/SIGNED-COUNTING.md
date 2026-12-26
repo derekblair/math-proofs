@@ -47,6 +47,31 @@ For each deterministic optimization state retain its maximum feasible numeric we
 
 For any complete maximum-weight matching and any of its successful rank certificates, each partial witness must attain the recorded maximum in its deterministic abstract state. Otherwise substitute a better witness of that same state, reparameterizing its ranks to agree with the pinned numeric tokens. Future deterministic transitions depend only on those tokens and the summary, so they would produce a heavier complete matching, a contradiction. This holds for **each** rank certificate of each true optimum. Conversely a successful root witness retained by the filter attains the correct root maximum. Thus the filter does not delete any term needed for the exact signed cancellation of an optimal matching, and consequently counts every optimum once. The polynomial may still track cardinality within the maximizing set. Conditioning edge selections gives lexicographic unranking and exact uniform sampling among weighted optima: when the restricted maximum is below the initial global maximum, its branch contributes zero. Weight arithmetic needs only polynomial bit length; in particular the algorithm never tries to interpolate at arbitrary binary score degrees.
 
+### Equal-best tables on numbered trees (UNVERIFIED Lean draft)
+
+In `URMChoice`, a value is absent or a pair of an integer and a
+coefficient in a commutative ring. Alternative branches compete by
+weight, adding coefficients at equality. Thus even $(w,0)$ defeats
+every smaller weight. Independent choices add weights and multiply
+coefficients. These operations distribute, including in the case of
+cancellation.
+
+The theorem `URMChoice.table_exact` in [URMRecurrence](URMRecurrence.lean) evaluates the stored list and the
+list of all histories against the same arbitrary continuation on keys.
+Equal keys can be combined before extending a list. For a join,
+fix the left key, evaluate the right table against the branch list,
+then use this as the continuation on the left. The induction compares
+both child tables with their unfiltered histories.
+
+[URMProgram](URMProgram.lean) instantiates this recurrence with the
+numbered transitions. Projection contributes a sign, selection a
+further factor $-z$. The root probe accepts just the all-inactive
+empty-forest key. The draft `solve_spec` compares the result to the
+maximum and signed mass over accepting histories, with multiplicity.
+To derive the matching count, one must still identify those histories
+with the appropriate signed decomposition of numeric cells and prove
+the root identity with bridge histories for each admissible matching.
+
 ## 5. Subset reference (UNVERIFIED Lean draft)
 
 Fix required edges $R$ and allowed edges $A$. For any candidate $M$,
@@ -72,5 +97,12 @@ sum. The link from the forest table to that sum remains open.
 ## 6. Checks and limits
 
 The companion Python replay implements the signed merge and projection on the same canonical, join-capable tree-decomposition states as the optimizer. It directly compares cardinality histograms, rank/unrank branches, and nonbipartite witnesses against literal induced-perfect-matching enumeration. The independent signed audit checks the tied-cohort equivalence and cancellation separately. The canonical replay verifies 137 cardinality histograms and 113 cardinality unrank queries, plus 32 binary-weight optimal histograms and 62 weighted-optimum unrank queries. The independent signed replay checks 4,241 endpoint graphs and 250 path-order histograms; a separate glue replay checks 120 two-child histograms and 3,913 compatible merged weak orders.
+
+The fixed-slot Python audit keeps multiplicities of all histories by key,
+weight, degree and sign. It also enumerates concrete rank cells using
+a separate union-find scan, suppression routine and full threshold test.
+Both routes share the canonical numbering. All 5,254 node comparisons
+passed, including 63 attainable entries with zero polynomial. The 394
+roots include conflicting masks and signed objectives.
 
 Lean file URMSignedRank.lean verifies the signed Delannoy identity and the available-bridge nonempty-subset identity. The full signed dynamic program and reduction to compactly supported fibers are written/computational, not verified end to end in Lean. No literature priority or arbitrary binary-weight exact counting claim.
