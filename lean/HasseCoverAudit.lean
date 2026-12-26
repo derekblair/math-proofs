@@ -169,6 +169,7 @@ import HasseConvolutionReplay
 import HasseReplayCutoff
 import HasseInterpolationReplay
 import HasseInputClock
+import HasseInterpolationSite
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -253,7 +254,8 @@ open Lean
     `HassePairedEntry, `HassePairedRun, `HasseFramedTime, `HassePairedController, `HassePairedTime,
     `HasseEmptyOrder, `HasseFullOrder, `HasseFullTime,
     `HasseCoreProbe, `HasseCoreDispatch, `HasseDispatchTime, `HasseStackReplay, `HasseControllerReplay,
-    `HasseConvolutionReplay, `HasseReplayCutoff, `HasseInterpolationReplay, `HasseInputClock]
+    `HasseConvolutionReplay, `HasseReplayCutoff, `HasseInterpolationReplay, `HasseInputClock,
+    `HasseFlowSite, `HasseInterpolationSite]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2508,3 +2510,8 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.adaptiveReplayBound
 #print axioms HasseCounting.Stack.SampleSweep.round_with
 #print axioms HasseCounting.Stack.SampleSweep.factor
+#print axioms HasseCounting.Stack.Site.atTest_eq
+#print axioms HasseCounting.Stack.SampleSweep.controllerSite
+#print axioms HasseCounting.Stack.SampleSweep.pairedSite
+#print axioms HasseCounting.Stack.SampleSweep.adaptiveSite
+#print axioms HasseCounting.Stack.SampleSweep.atInterpolation_eq
