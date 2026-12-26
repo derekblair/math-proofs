@@ -5680,4 +5680,195 @@ bit selection as wiring. Physical allocation, sharing, the
 remaining scratch and control costs, role profiles and
 end-to-end bit time are open.
 \endgroup
+
+\page{Reusing the bits of a spent prime}
+\begingroup\small
+\head{A smaller checkpoint.}
+Section 103 needs the original prime table to restart.
+We now put the unread primes inside the same $2K$ bits
+as the two CRT registers. Keep the $\lambda$-bit cursor
+and the workspace separately. The key observation is that
+the next prime can occupy exactly the space by which the
+two register fields will grow at the next call.
+
+Use $k,b,K,\lambda$ from Sections 97--99. At cursor $i$
+put $d_i=K-bi$. By $bk+1\le K$ and Section 99,
+\[
+  b(k-i)+1\le d_i,\qquad 0\le x_i<P_i<2^{d_i}.
+\]
+Thus the two fields need only $2d_i$ bits between them.
+There are $2bi$ bits left. Divide these into $i$ slots of
+$2b$ bits, one for each unread prime. If a slot is needed
+then $b\ge1$, so $q_j\le 2^b<2^{2b}$ even at $b=1$.
+
+\head{Writing the stack.}
+Let $Q=2^{2b}$ and push the screen outputs in order by
+\[
+              U_0=0,\qquad U_{j+1}=q_j+Q U_j .
+\]
+Induction gives $U_j<Q^j$. Each push preserves all earlier
+entries even if the result is narrowed to $2K$ bits
+(\code{stack\_lt}, \code{load\_take}). On completion,
+use the requested length $k$ for the initial cursor.
+The initial registers are $P_k=1$ and $x_k=0$.
+
+\head{Combined word.}
+At each cut the intended payload has the form
+\[
+             Y_i=x_i+2^{d_i}P_i+2^{2d_i}U_i .
+\]
+The low two fields together are less than $2^{2d_i}$.
+Since $2d_i+2bi=2K$, the whole word is less than $2^{2K}$.
+Division and remainder by $2^{2d_i}$ recover the stack
+and the register block. Splitting the latter at bit $d_i$
+recovers the two registers (\code{read\_store}).
+When $k=0$, the stack and cursor are empty and the two
+registers have their full widths from the start.
+\endgroup
+
+\page{The low block of a reverse step}
+\begingroup\small
+\head{From cursor $i+1$ to cursor $i$.}
+Let $d=d_{i+1}$, so $d_i=d+b$. Expand the top of the stack
+in the word of Section 105 to get
+\[
+ \begin{aligned}
+ Y_{i+1}
+  &= x_{i+1}+2^d P_{i+1}+2^{2d}q_i+2^{2(d+b)}U_i,\\
+ Y_i
+  &= x_i+2^{d+b}P_i+2^{2(d+b)}U_i .
+ \end{aligned}
+\]
+The bottom $2(d+b)$ bits of the old word supply the two
+old fields and $q_i$. Above them the two words agree.
+Thus only the low block needs to be read and replaced
+(\code{window\_read}, \code{fixed\_prefix}). In particular
+the last step may use all $2K$ bits.
+
+\head{The transition.}
+The remainder of $U_{i+1}$ modulo $Q$ is the same prime
+as cell $i$ of Section 97, and its quotient is $U_i$.
+Primality follows from that equality and the certificate
+of the screen. The query receives the extracted prime
+and the incoming workspace. Use its answer to perform
+the update of Section 102 at full arithmetic width $K$.
+Then retain just $d_i$ bits of each result. Section 105
+at the new cursor shows that both still fit.
+
+\head{Restart.}
+Let $w_i$ denote the reference workspace at cursor $i$.
+The preceding equalities and Section 103 give
+\[
+    (i+1,Y_{i+1},w_{i+1})\longmapsto(i,Y_i,w_i).
+\]
+At cursor zero the controller decodes both fields and
+stops. Induction on the cursor shows that every such cut
+returns the same two final registers and the same final
+workspace (\code{move\_image}, \code{restart\_word}).
+The proof supplies the primality evidence for every future
+step. With the query and parameters fixed, no array of
+primes or length of an already consumed suffix is required
+for this restart. The claim concerns words produced by
+the stated writer and transitions.
+\endgroup
+
+\page{Counting transfers of the shared word}
+\begingroup\small
+\head{Access model.}
+Count one bit for each bit of the payload read or written.
+Allow a read or replacement of a specified low block with
+the high bits left in place. The count below is for this
+logical schedule. Computing the block boundary, routing
+bits, addressing, control and external delivery from the
+screen have separate costs.
+
+\head{Pairing accesses.}
+On push $i$, read the $2bi$ occupied bits and write the
+$2b(i+1)$ bits of the enlarged stack. On the call that
+consumes this prime, Section 106 needs one read and one
+write of $2d_i$ bits each. Pairing these operations at
+the same index cancels the dependence on $i$,
+\[
+        2bi+2b(i+1)+4(K-bi)=4K+2b .
+\]
+There are $k$ such pairs. After the last push, read the
+$2bk$ stack bits and write the initial $2K$-bit word.
+At exit read the low $K$ bits for the signed decoder.
+The total is therefore
+\[
+   V_b(K,k)=k(4K+2b)+2bk+2K+K=k(4K+4b)+3K
+\]
+(\code{paired}, \code{traffic\_eq}). At zero requests
+this schedule still initializes and reads the registers.
+
+\head{Comparison with arithmetic.}
+If $F$ denotes the adder columns for one CRT step as in
+Section 17, then $F\ge 12(b+1)K\ge 4K+4b$ since $K\ge1$.
+Hence $V_b(K,k)\le kF+3K$ (\code{traffic\_le}).
+This numerical comparison leaves the two units distinct.
+In particular the array fee $J_b(k)$ of Section 98 prices
+a different transport schedule.
+
+\head{Example.}
+With $k=3$, $b=3$ and $K=10$, the pushes transfer
+$6+18+30=54$ bits. Placing the registers costs $18+20=38$
+bits. The three calls transfer $16+28+40=84$ bits and
+the final read costs ten. The sum is $186$ bits.
+\endgroup
+
+\page{A signed run without a separate prime table}
+\begingroup\small
+\head{The storage bound.}
+The same prepared divisor, count tape, workspace and query
+as in Section 104 give all width conditions of Section 105
+(\code{prepared\_layout}). The writer and reverse steps
+therefore return the same shifted value and workspace.
+Applying the signed decoder gives $z$ for a query satisfying
+the hypotheses of Section 95 (\code{solveOverlay\_spec}).
+The reference solver retains its previous budget.
+
+Between calls the controller and its unread primes occupy
+$2K+\lambda$ logical bits. As $\lambda\le k$ and any
+nonempty stack has $b\ge1$, this is at most $3K$.
+The saving over the separate array of Section 100 is
+exactly $k(b+1)$ bits (\code{controller\_bits}).
+
+\head{Four cuts.}
+For the example of Section 99 with $K=10$, the payloads
+below use twenty bits each. The cursor takes two more.
+\begin{center}
+\begin{tabular}{rrrrrr}
+$i$ & $d_i$ & $U_i$ & $P_i$ & $x_i$ & $Y_i$\\ \hline
+3 & 1 & $8\,389$ & 1 & 0 & $33\,558$\\
+2 & 4 & 131 & 5 & 1 & $33\,617$\\
+1 & 7 & 2 & 15 & 6 & $34\,694$\\
+0 & 10 & 0 & 30 & 6 & $30\,726$
+\end{tabular}
+\end{center}
+For instance, at cursor one the top six bits encode $2$.
+After that call the low ten bits give the final $6$.
+
+\head{Independent checks.}
+The checker read each low block, preserved the high bits
+and replayed every cut with an order-sensitive workspace.
+The last three rows sum the respective counts over runs.
+\begin{center}
+\begin{tabular}{lrr}
+ & Synthetic & Graph runs\\ \hline
+Runs & 262 & 27\\
+Restarts & $1\,049$ & 394\\
+Steps during replay & $1\,822$ & $3\,200$\\
+Controller and prime bits & $6\,219$ & $10\,772$\\
+Bits saved & $3\,363$ & $4\,968$\\
+Payload transfers in bits & $63\,830$ & $382\,459$
+\end{tabular}
+\end{center}
+
+\head{Scope.}
+Sections 105--108 are \textbf{PARTIAL} and the Lean sources
+are \textbf{UNVERIFIED}. The subtotal excludes the screen,
+workspace and temporary storage inside a call. Physical
+allocation, routing and control, role profiles and the
+end-to-end bit time remain open.
+\endgroup
 \end{document}
