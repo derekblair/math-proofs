@@ -87,7 +87,6 @@ theorem sweep_eq (b k B t : ℕ) (f : WorkingOracle W) (w : W)
     (qs : List ℕ) (h : ∀ q ∈ qs, q.Prime) (ht : qs.length = t) :
     sweep b k B t f w qs h = (consumeWith b k B f w qs h,fee b t) := by
   subst t
-  let L := cursorWidth qs.length
   let u := pack b qs.length qs h
   obtain ⟨hd,_,hp,hc⟩ := pack_spec b qs h le_rfl
   have hi : u.pos.val = 0+qs.length := hp.trans (Nat.zero_add _).symm
@@ -95,10 +94,11 @@ theorem sweep_eq (b k B t : ℕ) (f : WorkingOracle W) (w : W)
     intro j hj
     rw [zero_add]
     exact (fetch_eq hd j hj).2
-  have hz : (narrow L 0).val = 0 := narrow_ok _ _ (by positivity)
+  have hz := narrow_ok (cursorWidth qs.length) 0 (by positivity)
+  have hcost : u.cost = qs.length*writeRate b (cursorWidth qs.length)+1 := hc
   dsimp only [sweep]
   rw [drain_split b k B f u.data w u.cost qs h 0 1 u.pos hi hr,drain]
-  simp only [retreat_zero _ hz,u,hc,fee,L]
+  simp only [retreat_zero _ hz,hcost,fee]
 
 def generateTape (σ : PrimeTable.Screening) (D : ℕ) (hd : 0 < D) (b k B : ℕ)
     (f : WorkingOracle W) (w : W) :=
