@@ -158,6 +158,6 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-profile-audit.py urm-original-audit.py urm-cut-audit.py urm-level-audit.py urm-incidence-audit.py \
     urm-lineage-audit.py urm-radix-audit.py \
     urm-gate-audit.py urm-score-audit.py urm-static-audit.py urm-routing-audit.py \
-    urm-routing-index-audit.py; do
+    urm-routing-index-audit.py urm-assembly-audit.py; do
   python3 "$dir/$file"
 done
