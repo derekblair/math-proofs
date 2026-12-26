@@ -1,0 +1,7 @@
+matching3 [0, -117, 47, -106, -145, -11]
+triangle_bridge [0, -96, -15, -9, -149, -138]
+two_triangles [0, -338, 336, -173, -965, -1118]
+diamond_with_isolate [0, -46, 65, 58, -164, 1]
+two_blocks_at_cut [0, -1288, -737, -2079, 1914, 421]
+degree2_not_a_path [0, -1875, 282, -1630, 2715, 841]
+SIGNED-PARTITION-CONTROLS-PASS 36

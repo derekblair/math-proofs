@@ -1,0 +1,7 @@
+Independent all-mask signed ten-edge controls
+Runtime: hosted isolated JavaScript, with seed 1955927
+Scope: nine eight-vertex host supports (three complete, six seeded sparse); distinct directional integer weights in [-3,3] per role edge; all 64 low/high masks per support and motif. Secondary small/large branches are exercised by synthetic parity labels, not by asymptotic degree thresholds. The pinned branch verifies the neighbor-domain reduction by direct local evaluation. This is neither a computational speed test nor a Lean check.
+Original hosted result, verbatim:
+{"k33":{"checks":576,"nonzero":427,"negative":208},"k24":{"checks":576,"nonzero":405,"negative":212},"prism":{"checks":576,"nonzero":398,"negative":187}}
+All 1,728 comparisons agreed with direct enumeration.
+The standalone source's run function is preserved exactly; its thin driver uses console.log rather than the hosted text helper.

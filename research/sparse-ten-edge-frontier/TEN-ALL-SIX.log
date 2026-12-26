@@ -1,0 +1,40 @@
+K5 10 ((0, 1), (0, 9), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8), (8, 9)) HOM True bad 1 bad_other []
+K5 8 ((0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 7), (4, 5), (5, 6), (6, 7)) HOM True bad 1 bad_other []
+K5 8 ((0, 1), (0, 2), (0, 3), (0, 5), (1, 2), (1, 4), (1, 7), (3, 4), (5, 6), (6, 7)) HOM True bad 1 bad_other []
+EAR 8 ((0, 1), (0, 2), (0, 3), (1, 2), (1, 4), (3, 4), (3, 5), (4, 7), (5, 6), (6, 7)) ordinary: False bad 2 K5 False
+EAR 8 ((0, 1), (0, 2), (0, 3), (1, 2), (1, 5), (3, 4), (3, 6), (4, 5), (4, 7), (6, 7)) ordinary: False bad 2 K5 False
+EAR 8 ((0, 1), (0, 2), (0, 3), (1, 2), (1, 5), (3, 4), (3, 6), (4, 5), (5, 7), (6, 7)) ordinary: False bad 2 K5 False
+K5 8 ((0, 1), (0, 3), (0, 4), (0, 6), (1, 2), (1, 5), (1, 7), (2, 3), (4, 5), (6, 7)) HOM True bad 1 bad_other []
+EAR 8 ((0, 1), (0, 3), (0, 4), (1, 2), (1, 5), (2, 3), (2, 6), (3, 7), (4, 5), (6, 7)) ordinary: False bad 2 K5 False
+EAR 8 ((0, 1), (0, 3), (0, 4), (1, 2), (2, 3), (2, 5), (4, 5), (4, 6), (5, 7), (6, 7)) ordinary: False bad 1 K5 False
+EAR 7 ((0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (2, 4), (3, 6), (5, 6)) ordinary: True bad 0 K5 False
+K5 7 ((0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 5), (2, 4), (2, 6), (5, 6)) HOM True bad 1 bad_other []
+EAR 7 ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 4), (2, 5), (3, 4), (4, 6), (5, 6)) ordinary: True bad 0 K5 False
+EAR 8 ((0, 1), (0, 2), (0, 3), (1, 2), (1, 6), (3, 4), (3, 7), (4, 5), (4, 7), (5, 6)) ordinary: False bad 1 K5 False
+EAR 8 ((0, 1), (0, 2), (0, 3), (1, 2), (1, 6), (3, 4), (3, 7), (4, 5), (5, 6), (5, 7)) ordinary: False bad 1 K5 False
+EAR 8 ((0, 1), (0, 2), (0, 3), (1, 2), (1, 6), (3, 4), (4, 5), (4, 7), (5, 6), (5, 7)) ordinary: False bad 1 K5 False
+EAR 7 ((0, 1), (0, 2), (0, 3), (0, 4), (0, 6), (1, 2), (1, 3), (2, 5), (4, 5), (4, 6)) ordinary: True bad 0 K5 False
+EAR 7 ((0, 1), (0, 2), (0, 3), (0, 4), (0, 6), (1, 2), (1, 3), (2, 5), (4, 5), (5, 6)) ordinary: True bad 0 K5 False
+EAR 7 ((0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (2, 5), (4, 5), (4, 6), (5, 6)) ordinary: True bad 0 K5 False
+EAR 7 ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 4), (2, 6), (3, 5), (4, 5), (4, 6)) ordinary: True bad 0 K5 False
+EAR 7 ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 4), (3, 5), (4, 5), (4, 6), (5, 6)) ordinary: True bad 0 K5 False
+EAR 7 ((0, 1), (0, 2), (0, 3), (0, 5), (0, 6), (1, 2), (1, 4), (3, 4), (3, 5), (4, 6)) ordinary: True bad 0 K5 False
+EAR 7 ((0, 1), (0, 2), (0, 3), (0, 5), (1, 2), (1, 4), (2, 6), (3, 4), (3, 5), (4, 6)) ordinary: True bad 0 K5 False
+EAR 7 ((0, 1), (0, 2), (0, 3), (0, 5), (1, 2), (1, 4), (3, 4), (3, 6), (4, 5), (5, 6)) ordinary: True bad 0 K5 False
+EAR 7 ((0, 1), (0, 2), (0, 3), (1, 2), (1, 4), (2, 5), (3, 4), (3, 5), (3, 6), (4, 6)) ordinary: True bad 0 K5 False
+EAR 6 ((0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5), (2, 3)) ordinary: True bad 0 K5 False
+EAR 6 ((0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (2, 3), (4, 5)) ordinary: True bad 0 K5 False
+K5 6 ((0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 3), (2, 5), (3, 5)) HOM True bad 1 bad_other []
+EAR 6 ((0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 5), (2, 4), (3, 4)) ordinary: True bad 0 K5 False
+K5 5 ((0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4)) HOM False bad 1 bad_other []
+BY ORDER {5: Counter({'biconnected': 1, 'K5_quotient': 1}), 6: Counter({'biconnected': 12, 'hom': 12, 'count': 11, 'ear': 6, 'known_pre_wheel': 5, 'new_ear': 3, 'new_ear_count': 3, 'K5_quotient': 1}), 7: Counter({'biconnected': 50, 'hom': 38, 'count': 37, 'ear': 34, 'known_pre_wheel': 27, 'new_ear': 11, 'new_ear_count': 11, 'K5_quotient': 1}), 8: Counter({'biconnected': 40, 'hom': 28, 'ear': 24, 'known_pre_wheel': 20, 'count': 17, 'new_ear': 8, 'K5_quotient': 3}), 9: Counter({'biconnected': 7, 'known_pre_wheel': 7, 'hom': 7, 'count': 7, 'ear': 3}), 10: Counter({'biconnected': 1, 'known_pre_wheel': 1, 'hom': 1, 'K5_quotient': 1})}
+TOTAL Counter({'biconnected': 111, 'hom': 86, 'count': 72, 'ear': 67, 'known_pre_wheel': 60, 'new_ear': 22, 'new_ear_count': 14, 'K5_quotient': 7})
+TEN LABELLED ORBIT SUM PASS: [(5, 1), (6, 2697), (7, 133581), (8, 835800), (9, 997920), (10, 181440)]
+K5 RELATION 5 ((0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4)) aut 120 partitions 1 coefficient 1
+K5 RELATION 6 ((0, 2), (0, 3), (1, 4), (1, 5), (2, 3), (2, 4), (2, 5), (3, 4), (3, 5), (4, 5)) aut 8 partitions 1 coefficient -15
+K5 RELATION 7 ((0, 1), (0, 4), (1, 5), (2, 4), (2, 6), (3, 5), (3, 6), (4, 5), (4, 6), (5, 6)) aut 2 partitions 1 coefficient 60
+K5 RELATION 8 ((0, 1), (0, 2), (1, 6), (2, 7), (3, 4), (3, 6), (4, 7), (5, 6), (5, 7), (6, 7)) aut 2 partitions 1 coefficient -60
+K5 RELATION 8 ((0, 1), (0, 2), (1, 3), (2, 6), (3, 7), (4, 6), (4, 7), (5, 6), (5, 7), (6, 7)) aut 4 partitions 2 coefficient -60
+K5 RELATION 8 ((0, 1), (0, 6), (1, 7), (2, 3), (2, 6), (3, 7), (4, 5), (4, 6), (5, 7), (6, 7)) aut 12 partitions 2 coefficient -20
+K5 RELATION 10 ((0, 1), (0, 2), (1, 3), (2, 4), (3, 5), (4, 6), (5, 7), (6, 8), (7, 9), (8, 9)) aut 20 partitions 22 coefficient -132
+TEN QUOTIENT INDEPENDENT PASS 111

@@ -1,0 +1,7 @@
+# Ten-edge frontier: three new unrestricted kernels
+
+The [apex–rim proof](apex-proof.md) adds three biconnected ten-edge homomorphism kernels with deterministic exact signed time (O(m^{1.902+\varepsilon})) on arbitrary (m)-edge hosts. With the [prior frontier](../sparse-ten-edge-frontier/README.md), there are now **89 of 111** weighted homomorphism kernels and **78 of 111** labelled injective/ordinary kernels below quadratic, the latter at (O(m^{1.999+\varepsilon})). A reusable ingredient is the fixed-length weighted path-transfer algorithm for arbitrary subquadratic masks.
+
+The [dense-active dispatch](dense-proof.md) covers all **110 non-`K₅` homomorphism kernels** and all **104 injective kernels without `K₅` quotients** under the explicit host promise (n_{\rm active} \le m^{0.639}), where active ignores isolated labels. This is not a density-free bound. It uses the all-field rectangular exponent (25/8) from Amanov, van den Berg and Zuiddam and counts signed arithmetic exactly. No new result for the unrestricted five-clique problem is claimed.
+
+Run `bash replay.sh` in this directory. It checks 450 weighted path masks and 180 independent weighted apex-rim cases, 96 independent signed dense folds, and regenerates the entire open-ear and quotient census against the pinned baseline. The controls test exact identities, not practical fast-multiplication timings. None of these algorithms is Lean-verified, and there is no claim to have settled all ten-edge patterns or global literature priority.
