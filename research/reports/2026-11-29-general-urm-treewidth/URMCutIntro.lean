@@ -39,7 +39,8 @@ theorem Rep.add_paths (rep : Rep M td f x ρ φ) (ready : Ready M td f x)
     exact ⟨fun eq => h.1 (eq ▸ (mem_inter.mp l).1),fun eq => h.1 (eq ▸ (mem_inter.mp r).1)⟩
   have atNew (v) (hv : v ∈ insert u td.bag) :
       reaches (rowNet x φ) w (.inl (f u)) (.inl (f v)) ↔ reaches (original M ρ td) w u v := by
-    rw [isolated_iff _ _ _ _ left,isolated_iff _ _ _ _ right]
+    rw [isolated_iff (rowNet x φ) w (.inl (f u)) (.inl (f v)) left,
+      isolated_iff (original M ρ td) w u v right]
     exact ⟨fun e => fit u (mem_insert_self _ _) v hv (Sum.inl.inj e),
       fun e => by rw [e]⟩
   obtain ⟨ha,sa⟩ := mem_inter.mp a.property

@@ -39,7 +39,7 @@ theorem rename_cuts (N : Net I V) (M : Net J U) (p : B → V) (q : B → U)
 
 variable {b n m : ℕ}
 
-def rowNet (x : Row b n m) (φ : ℚ ↪o ℚ) :=
+noncomputable def rowNet (x : Row b n m) (φ : ℚ ↪o ℚ) :=
   all x.2.2.1 (scaled φ ∘ segment x)
 
 def readRanks (x : Row b n m) (φ : ℚ ↪o ℚ) :=
@@ -66,7 +66,7 @@ theorem canonical_scale (x : Row b n m) (φ : ℚ ↪o ℚ) :
   have h := canonical_label x
   unfold label at h
   obtain ⟨f,g,eq⟩ := (key_eq _ _ _ _ _ _).mp h
-  have same := (agrees_iff (decode (canonical x)) (decode x) f g).mpr eq
+  have same := (agrees_iff (Summary.Bits.decode (canonical x)) (Summary.Bits.decode x) f g).mpr eq
   let y := canonical x
   let e := reindexPins (canonical_flags x).1.symm g
   let raw := fun i : Pins x.1 (Fin m) => ((y.2.2.2.2 (token y.1 (e i))).val : ℚ)
@@ -74,11 +74,11 @@ theorem canonical_scale (x : Row b n m) (φ : ℚ ↪o ℚ) :
   have cmp (i j) : raw i ≤ raw j ↔ val i ≤ val j := by
     unfold raw val
     rw [φ.le_iff_le,Nat.cast_le,Nat.cast_le]
-    change y.2.2.2.2 _ ≤ y.2.2.2.2 _ ↔ x.2.2.2.2 _ ≤ x.2.2.2.2 _
+    change y.2.2.2.2 (token y.1 (e i)) ≤ y.2.2.2.2 (token y.1 (e j)) ↔
+      x.2.2.2.2 (token x.1 i) ≤ x.2.2.2.2 (token x.1 j)
     rw [← pin_le y,← pin_le x]
     unfold e
-    rw [reindex_token,reindex_token]
-    exact iff_of_eq (congrArg (fun b => b = true) (same.2.2.2.2 _ _))
+    rw [reindex_token,reindex_token,same.2.2.2.2]
   obtain ⟨ψ,hψ⟩ := Piece.align raw val cmp
   have pin (i : Pins x.1 (Fin m)) :
       ψ ((y.2.2.2.2 ((token x.1 i).map id g)).val : ℚ) = val i := by

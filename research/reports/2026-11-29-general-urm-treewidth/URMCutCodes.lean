@@ -12,7 +12,7 @@ theorem respects {I : Type} (x : Row b n m) (φ : ℚ ↪o ℚ)
     (a : Fin b → Bool) (ha : a = x.1) (f : Fin m → I)
     (u : Pins a I → ℚ)
     (eq : ∀ i, u (expose a f i) = readPin x φ (token a i)) :
-    Respects a (decode x) f u := by
+    Respects a (Summary.Bits.decode x) f u := by
   subst a
   intro i j
   apply Bool.eq_iff_iff.mpr
@@ -46,7 +46,7 @@ theorem intro_code (x : Row b n m) (φ : ℚ ↪o ℚ) (i : Fin b) (r : ℚ) :
 /-- The two occurrence blocks keep their own numeric scores. Their
 only common pins are active slots, whose values must already agree. -/
 theorem join_code (x : Row b n m) (y : Row b k j) (φ ψ : ℚ ↪o ℚ)
-    (ok : Summary.Bits.Compatible x.1 (decode x) (decode y))
+    (ok : Summary.Bits.Compatible x.1 (Summary.Bits.decode x) (Summary.Bits.decode y))
     (same : ∀ i, x.1 i = true → scale φ (vertexRank x i) = scale ψ (vertexRank y i)) :
     ∃ (c : ↥(RowJoin.orders x y)) (θ : ℚ ↪o ℚ),
       (∀ i : Pins x.1 (Fin m), readPin x φ (token x.1 i) =
@@ -63,7 +63,7 @@ theorem join_code (x : Row b n m) (y : Row b k j) (φ ψ : ℚ ↪o ℚ)
     cases i with
     | inl a => exact same _ a.property
     | inr i => rfl
-  obtain ⟨c,⟨mem,cmp⟩,_⟩ := join_unique x.1 (decode x) (decode y) u ok
+  obtain ⟨c,⟨mem,cmp⟩,_⟩ := join_unique x.1 (Summary.Bits.decode x) (Summary.Bits.decode y) u ok
     (respects x φ _ rfl Sum.inl u l)
     (respects y ψ _ (funext fun i => (ok i).2.1.symm) Sum.inr u r)
   obtain ⟨θ,pin⟩ := code_scale c u cmp

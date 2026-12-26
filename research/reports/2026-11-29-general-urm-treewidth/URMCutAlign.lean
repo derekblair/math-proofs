@@ -12,7 +12,7 @@ def unitScale : ℚ ↪o ℚ := OrderEmbedding.ofStrictMono id (fun _ _ h => h)
 of every old live pin. Off-bag padding need not obey the code. -/
 theorem Realized.on_code (a : Realized M td f x) (fit : Program.InjectiveOnBag td.bag f)
     {I : Type} [Fintype I] (mask : Fin (t+1) → Bool) (eq : mask = x.1)
-    (j : Fin m → I) (c : Code (Pins mask I)) (ok : Respects mask (decode x) j c) :
+    (j : Fin m → I) (c : Code (Pins mask I)) (ok : Respects mask (Summary.Bits.decode x) j c) :
     ∃ ρ φ, Rep M td f x ρ φ ∧
       ∀ i : Pins mask (Fin m), scale φ (x.2.2.2.2 (token mask i)).val =
         ((c (expose mask j i)).val : ℚ) := by

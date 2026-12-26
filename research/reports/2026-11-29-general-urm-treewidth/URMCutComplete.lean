@@ -2,6 +2,7 @@ import URMCutFollow
 
 namespace URMForestLift.Reduction.Cut
 open Finset Summary.Bits Summary.Bits.Program URMTreewidth
+open scoped Classical
 variable {V : Type} [LinearOrder V] [Fintype V] {G : SimpleGraph V}
     {t : ℕ} {td : NiceTD V} {M : Finset (Sym2 V)} {ρ : V → ℚ}
 

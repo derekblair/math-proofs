@@ -54,7 +54,7 @@ theorem Ready.compatible (a : Ready M l f x) (d : Ready M r f y)
     (h : (NiceTD.join l r).SubtreeValid G t) (fit : InjectiveOnBag l.bag f)
     (lc : Covers l.bag f (M ∩ l.introEdges) x.2.1)
     (rc : Covers r.bag f (M ∩ r.introEdges) y.2.1)
-    (hm : IsMatching G M) : Summary.Bits.Compatible x.1 (decode x) (decode y) := by
+    (hm : IsMatching G M) : Summary.Bits.Compatible x.1 (Summary.Bits.decode x) (Summary.Bits.decode y) := by
   intro i
   refine ⟨rfl,Bool.eq_iff_iff.mpr ?_,?_⟩
   · constructor

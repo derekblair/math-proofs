@@ -16,7 +16,7 @@ theorem solid (t : Score) (f : V → Bool) :
       ∀ i, N.used i → t ≤ N.score i → f (N.pair i).1 = f (N.pair i).2 := by
   simp only [Paint,ite_self,delta,flip_zero]
 
-def reaches (t : Score) := Path N.pair (fun i => N.used i ∧ t ≤ N.score i)
+abbrev reaches (t : Score) := Path N.pair (fun i => N.used i ∧ t ≤ N.score i)
 
 theorem cuts_iff (t : Score) (a : B → Bool) :
     cuts N p t a ↔ ∀ x y, reaches N t (p x) (p y) → a x = a y := by
@@ -97,7 +97,9 @@ theorem above_iff {t : Score} (sel : (ofLex t).2 = false) (w : Score) :
     above t ≤ w ↔ t < w := by
   rw [Prod.Lex.le_iff',Prod.Lex.lt_iff]
   change ((ofLex t).1 ≤ (ofLex w).1 ∧
-    ((ofLex t).1 = (ofLex w).1 → true ≤ (ofLex w).2)) ↔ _
+    ((ofLex t).1 = (ofLex w).1 → true ≤ (ofLex w).2)) ↔
+      (ofLex t).1 < (ofLex w).1 ∨
+        (ofLex t).1 = (ofLex w).1 ∧ (ofLex t).2 < (ofLex w).2
   rw [sel]
   rcases lt_trichotomy (ofLex t).1 (ofLex w).1 with h|h|h
   · exact iff_of_true ⟨h.le,fun e => (h.ne e).elim⟩ (.inl h)

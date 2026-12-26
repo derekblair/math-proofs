@@ -38,8 +38,8 @@ theorem Glue.free (g : Glue L l R r P p i j) {t : Score} (sel : (ofLex t).2 = fa
     obtain ⟨d,left,right⟩ := g.labels u v
     obtain ⟨f,hf⟩ := free d
     obtain ⟨hl,hr⟩ := (g.patch t d (f ∘ p)).mp ⟨f,hf,fun _ => rfl⟩
-    exact ⟨_,(translate L l hu _).mp (fibre_congr left hl),
-      (translate R r hv _).mp (fibre_congr right hr)⟩
+    exact ⟨_,(translate L l hu _).mp (fibre_congr (d := d ∘ i) left hl),
+      (translate R r hv _).mp (fibre_congr (d := d ∘ j) right hr)⟩
   · intro compat d
     obtain ⟨f,hf⟩ := ok (d ∘ i)
     obtain ⟨h,hh⟩ := good (d ∘ j)

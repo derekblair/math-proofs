@@ -66,6 +66,7 @@ theorem solve_optimal (X : R) (h : td.RootValid G t)
   obtain ⟨empty,present⟩ := solve_all a X h
   constructor
   · refine empty.trans ?_
+    change histories (compile X (instructions a t td)) = [] ↔ _
     constructor
     · intro nil w hw
       obtain ⟨p,hp,_⟩ := (attainable_iff X h req w).mpr hw

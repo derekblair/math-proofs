@@ -68,8 +68,10 @@ theorem edge_glue (h : (URMTreewidth.NiceTD.introE u v td).SubtreeValid G t)
   let q : Fin 1 → Vertex (t+1) 0 × Vertex (t+1) 0 := fun _ => (.inl (f u),.inl (f v))
   let R := all q (fun _ => w e)
   let D : Net (Sym2 V) V := ⟨g,w,({e} : Set (Sym2 V))⟩
-  have pair : Same (u,v) (g e) :=
-    (Graph.orientation u v).imp (fun h => Prod.ext h.1 h.2) (fun h => Prod.ext h.1 h.2)
+  have pair : Same (u,v) (g e) := by
+    rcases Graph.orientation u v with ⟨a,b⟩|⟨a,b⟩
+    · exact .inl (Prod.ext a b)
+    · exact .inr (Prod.ext a b)
   have inside : (g e).1 ∈ A ∧ (g e).2 ∈ A := by
     rcases pair with p|p
     · rw [← p]; exact ⟨hu,hv⟩
@@ -78,7 +80,9 @@ theorem edge_glue (h : (URMTreewidth.NiceTD.introE u v td).SubtreeValid G t)
   have extra : Graph.inputsAt M (.introE u v td) =
       Graph.inputsAt M td ∪ ({e} : Set (Sym2 V)) := by
     simp only [Graph.inputsAt,URMTreewidth.NiceTD.introEdges,coe_insert,Graph.live]
-    rw [Piece.activeEdge _ _ _ _ ⟨(mem_inter.mp inside.1).2,(mem_inter.mp inside.2).2⟩]
+    rw [Piece.activeEdge Graph.ends (↑(URMTreewidth.satVerts M) : Set V)
+      (↑td.introEdges : Set (Sym2 V)) s(u,v)
+      ⟨(mem_inter.mp inside.1).2,(mem_inter.mp inside.2).2⟩]
     ext z
     simp [e,or_comm]
   have full : Glue (original M ρ td) port D port (original M ρ (.introE u v td)) port id id := by
@@ -105,7 +109,8 @@ theorem edge_glue (h : (URMTreewidth.NiceTD.introE u v td).SubtreeValid G t)
       constructor
       · simp only [Edge.pairs,Edge.appendOne,second,Equiv.symm_apply_apply] <;> rfl
       · rw [Function.comp_apply,second,Edge.score_new]
-        exact (Graph.edge_pin φ _ _ (a.ranks _ hu).symm (a.ranks _ hv).symm).symm
+        exact (Graph.edge_pin (M := M) (ρ := ρ) (x := u) (y := v) φ
+          (vertexRank x (f u)) (vertexRank x (f v)) (a.ranks _ hu).symm (a.ranks _ hv).symm).symm
     · exact fun _ => ⟨⟨⟨u,hu⟩,rfl⟩,⟨⟨v,hv⟩,rfl⟩⟩
   have ne : f u ≠ f v := fun eq => G.ne_of_adj h.1 (fit u h.2.1 v h.2.2.1 eq)
   have nj : (g e).1 ≠ (g e).2 := by

@@ -48,7 +48,8 @@ theorem follow_drop {g : V → Fin (t+1)} (h : (NiceTD.forgetV u td).SubtreeVali
       ⟨_,mem_inter.mpr ⟨hy,localEdge _ hy⟩,by simp⟩)
   obtain ⟨z,hz⟩ := present_option good
   obtain ⟨η,parent,_⟩ := rep.forget a fit h.1 stay hz
-  exact ⟨_,List.mem_map.mpr ⟨z,by rw [hz] <;> simp,rfl⟩,η,parent⟩
+  refine ⟨Bundle.shrink p (Forget.remaining p.state.2.2 (g u)) 0 0 z,?_,η,parent⟩
+  exact List.mem_map.mpr ⟨z,by rw [hz] <;> simp,rfl⟩
 
 theorem offer_mem (i j : Fin (t+1)) (take : Bool) (v : ℤ)
     {z} (hz : Edge.branch p.state.2.2 i j take = some z) :

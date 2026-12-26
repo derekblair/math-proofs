@@ -44,14 +44,14 @@ theorem join_step (h : (NiceTD.join l r).SubtreeValid G t)
     (forest_safe _ L.clean.forest) (forest_safe _ R.clean.forest)
     left.safe right.safe left.view view
   have test : (RowJoin.combine x y c).isSome = true ↔ Safe (original M ρ (.join l r)) := by
-    change (RowJoin.scanSlots x.1 (unionCover (decode x) (decode y)) (RowJoin.rank x y c)
+    change (RowJoin.scanSlots x.1 (unionCover (Summary.Bits.decode x) (Summary.Bits.decode y)) (RowJoin.rank x y c)
       (RowJoin.weights x y c) (RowJoin.ends x y) (RowJoin.terminals n k x.1)).isSome = true ↔ _
     rw [RowJoin.scanSlots_iff]
     exact (verdict _ _ θ).symm.trans ok
   refine ⟨test,?_⟩
   intro z hz
   have safe := test.mp (by rw [hz] <;> rfl)
-  have shown := scan_shows θ s x.1 (unionCover (decode x) (decode y)) (RowJoin.rank x y c)
+  have shown := scan_shows θ s x.1 (unionCover (Summary.Bits.decode x) (Summary.Bits.decode y)) (RowJoin.rank x y c)
     (RowJoin.weights x y c) (RowJoin.ends x y) (RowJoin.terminals n k x.1) L.hit hz
   have pin : (fun v => scale θ (RowJoin.rank x y c (common s n k v))) = fun v => ρ v.val := by
     funext v
