@@ -228,12 +228,12 @@ Factorials and the final sum fit this bound. Schoolbook arithmetic and
 sequential record scans therefore suffice for fixed-parameter bit time.
 
 \boxnote{{\bf Formal scope.} Lean checks the count and algebraic bounds.
-The full stack proof awaits verification. For $L=n^2+n+1$ input bits,
-the proposed transition bounds through halt are $285xL^2$ for $h=0$,
-$(51+238(2k)^{2k})L^3$ for $h=n>0$ and $C(k)x^8$ in general.
-Since $8(L+1)-7x^2=(n-3)^2$, the last bound is quartic in $L+1$.
-For $0<h<n$, reconstruction uses $a\ge x$ samples of width $W\ge8x^3$.
-Each sample needs $a-1$ pair multiplications for its weight and one
-for its term. At $4W^2$ steps or more per multiplication this stage
-alone costs at least $4a^2W^2\ge256L^4$ in this implementation.}
+The stack proofs await verification. For $L=n^2+n+1$ bits the proposed
+bound through halt is $C(k)(L+1)^4$. Skipping interpolation gives
+$285xL^2$ at $h=0$ and $(51+238(2k)^{2k})L^3$ at $h=n>0$.
+For $0<h<n$, each of the $q$ compatible orders uses $a\ge x$ samples
+of width $W\ge8x^3$. Its $a(a-1)$ weight products and $a$ term products
+cost at least $4a^2W^2\ge256L^4$ steps. Testing for shortcuts adds exactly
+$q(3h+5)$ steps to the original run. One edge with arbitrarily many isolated
+labels forces this path at $k=1$, ruling out cubic time for both programs.}
 \end{document}

@@ -232,8 +232,8 @@ adjugate iteration, and the deterministic interpolation/sample count.
 The later bundles below establish the support-layer link. Run the historical report checks as
 `bash research/reports/2026-11-29-hasse-vertex-cover-fpt/check.sh`
 from the repository root. The report checks are separate from the default
-Lean package CI. For the additional modules and the combined axiom audit
-see the [standalone verification instructions](../../../VERIFY-187.md).
+Lean package CI. The full machine check requires `check.sh --full NEW_DIR`
+on a build host. See the [standalone verification instructions](../../../VERIFY-187.md#tranche-38-halt-times-and-the-quartic-exponent).
 
 The latest verification bundle checks the actual polynomial restriction
 coefficients and concrete station dual kernel, multinomial CE contraction,
@@ -459,7 +459,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 37 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 38 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -528,13 +528,38 @@ The checker changes only the output stack and resumes at the compiled
 continuation. The final segment must halt on its last transition with
 every other stack empty.
 
-The proposed [comparison](HasseSegmentClock.lean) uses one duration
-for each shared interpolation call. If both checks succeed with $q$
-calls, the first accepting budgets are $t$ and $t+q(3h+5)$ for the
-original and adaptive controllers. [Reflection of compiled steps](HasseMachineCutoff.lean)
-transfers the cutoffs to Mathlib's TM2 interface. This is conditional
-on successful checks. No interpolation duration is measured by the
-checker.
+The [segment comparison](HasseSegmentClock.lean) assumes two successful
+checks. It infers the difference in the two first accepting budgets from
+the number of cuts. The checker never measures a skipped duration.
+
+### Comparing the full runs without a schedule
+
+For $0<h<n$, the [proposed comparison](HasseProperClock.lean) starts from
+the input alone. Let $q$ be the number of compatible permutations of the
+greedy core. For every word $y$ and fuel supply $b$, the original machine
+accepts exactly when $y$ is the binary count and $b\ge t$. The adaptive
+machine accepts exactly when $y$ is the same count and $b\ge t+q(3h+5)$.
+Both times include all original interpolation calls and the halt.
+
+1. [Count the visits](HasseOrderVisits.lean) by ranking the $h^h$ index
+   tuples in sweep order. The valid ones biject with compatible core
+   orders. Inserting each label before its first strict successor gives
+   at least one order, also for the empty core.
+2. [Compare the two flows](HasseFlowComparison.lean) between common stores.
+   A fresh exit label followed by halt makes the final store unique.
+   This lets both runs reuse the same suffix once two calls have agreed
+   on every stack. The loop adds the actual durations pass by pass.
+3. The [order sweep](HasseOrderComparison.lean) adds no difference on a
+   rejection. On success the [controller](HasseControllerComparison.lean)
+   takes the empty test, compares two counters and consumes the flag.
+   With $h<n$ these operations take $1+(3h+3)+1$ steps. The same
+   interpolation, factorials and addition then run on the same stores.
+4. [Reflection of compiled steps](HasseMachineCutoff.lean) excludes earlier
+   TM2 outputs. Since $3h+5$ is positive, any successful pair of segment
+   checks must therefore contain exactly $q$ cuts. The [uncut runs](HasseLiveReplay.lean)
+   are still live after spending the entire ordinary budget, including
+   cleanup. This conclusion uses neither a guessed solver duration nor a
+   shortened grid.
 
 For $a$ retained nodes, the [exact reconstruction clock](HasseLagrange.lean)
 counts the record reads at their actual indices, the diagonal drops,
@@ -547,15 +572,25 @@ $256\,\mathrm{scale}(h)^6 L^4$. It applies to this implementation.
 The [cost audit](check-time-bounds.py) follows the seven local factors
 to the controller before converting label count to input bits.
 
-The [Python model](check_segments.py) also tests two disjoint chains of
-lengths three and two, and three and three. Each has six calls and a
-predicted dispatch difference of 102 transitions. The [clock calculation](check_lagrange.py)
-matches the two earlier small Lagrange timings. The [Lean driver](../../../lean/HasseCoverChecks.lean)
-requests six paired schedules, nine invalid witnesses and inspection
-of the emitted records in a shortened proper-core run. These tests
-await bakkie. The coordinator's tranche 36 receipt covers 40 modules.
-See the [verification record](../../../VERIFY-187.md#tranche-37-replay-and-transition-counts)
-for the pending 311-module audit and the limits of each model.
+Thus $t>q\cdot256\,\mathrm{scale}(h)^6 L^4\ge(L+1)^4$. Consider one
+edge and $m+1$ isolated labels. The minimum cover has size one, and the
+greedy cover is nonempty with at most two labels out of $m+3$. For any
+proposed factor $f$, take $m=f(1)$. Then $f(1)\le L+1$, so all natural
+exponents $d\le3$ give $f(1)(L+1)^d\le(L+1)^4$. The [candidate proofs](HasseMachineDegree.lean)
+give a sufficient and necessary condition $d\ge4$ separately for each
+named machine, with the input and output maps of the original target.
+A faster algorithm for the counting problem remains possible.
+
+The [Python model](check_segments.py) and [record checks](check-system-records.py)
+compared tuple ranks, compatible permutations and projected full extensions
+on all 4,474 labelled posets through five labels. On the two larger
+two-chain examples with six calls the predicted overhead is 102 steps.
+The [Lean driver](../../../lean/HasseCoverChecks.lean) additionally requests
+the live prefixes with no cuts, all valid indices and the bit length of
+the skipped lower bound. Literal execution of a full interpolation call
+through halt remains open. The coordinator's tranche 37 receipt covers
+40 modules. See the [verification record](../../../VERIFY-187.md#tranche-38-halt-times-and-the-quartic-exponent)
+for the pending 318-module audit, executable checks and kernel replay.
 
 ## Near-optimal jump score histograms
 
