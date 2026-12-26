@@ -13,10 +13,10 @@ def oracle (o : Order (Fin n)) (w α M p : ℕ) (query : StoreQuery o)
     (v : Image n) (mem : Array (CellWord n))
     (g : Guide (tapeWidth n (depth o)) (depth o) o.vertices) : Radix.Oracle :=
   fun q hp =>
-    letI : Fact q.Prime := ⟨hp⟩
     let b := WordSieve.bits n M p
     let B := MomentGrid.bits (side n) b
-    let t := openTape B q w α v mem (depth o) o.vertices v.root g
+    let E := opener n B q α
+    let t := openTape E B q w α v mem (depth o) o.vertices v.root g
     let z := query q hp t.1
     (z.1,MomentGrid.setup (side n) B + t.2 + inputTraffic n b M p α + z.2)
 

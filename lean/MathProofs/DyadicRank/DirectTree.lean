@@ -7,7 +7,7 @@ namespace DyadicRank.Cache.Slots.Deferred.Direct
 open Arena Route Sparse Hier Finset
 variable {n B q L p d r start : ℕ} {vs : List (Fin n)} {N : Input n}
 
-def openTape (B q w α : ℕ) [Fact q.Prime] (v : Image n) (mem : Array (CellWord n)) :
+def openTape (E : Shared.Engine) (B q w α : ℕ) (v : Image n) (mem : Array (CellWord n)) :
     (d : ℕ) → (vs : List (Fin n)) → ℕ → Guide L d vs → Store (Fin n) (ZMod q) d × ℕ
   | 0, vs, _, _ =>
     let f := wordProbe v.mem v.host
@@ -16,10 +16,10 @@ def openTape (B q w α : ℕ) [Fact q.Prime] (v : Image n) (mem : Array (CellWor
   | d+1, vs, p, g =>
     let a := v.mem.read (p-1)
     let e := v.mem.read p
-    let l := openTape B q w α v mem d (left vs) a.1 g.1
-    let u := openTape B q w α v mem d (right vs) a.2 g.2.1
-    let x := openSlice B q w α v.mem e.1 (left vs) (right vs) mem g.2.2.1
-    let y := openSlice B q w α v.mem e.2 (right vs) (left vs) mem g.2.2.2
+    let l := openTape E B q w α v mem d (left vs) a.1 g.1
+    let u := openTape E B q w α v mem d (right vs) a.2 g.2.1
+    let x := openSlice E B q w α v.mem e.1 (left vs) (right vs) mem g.2.2.1
+    let y := openSlice E B q w α v.mem e.2 (right vs) (left vs) mem g.2.2.2
     (⟨l.1,u.1,x.1,y.1⟩,l.2+u.2+x.2+y.2+2*traffic w)
 
 def treeLimit (n B w α L r d a : ℕ) :=
@@ -35,7 +35,7 @@ theorem openTape_spec (hb : q ≤ 2^B) (hlift : searchLimit (side n+18) ≤ 2^B)
     (hd : vs.length ≤ 2^d) {mem : Array (CellWord n)}
     (hs : Segment L mem start (flatten d vs (snapshot v.mem d vs p))) :
     let g := guide L d vs start (snapshot v.mem d vs p)
-    let z := openTape B q w α v mem d vs p g
+    let z := openTape (opener n B q α) B q w α v mem d vs p g
     z.1 = factors (ZMod q) v d vs p (capture 0 v.mem d vs p) ∧
       z.2 ≤ treeLimit n B w α L r d vs.length := by
   induction d generalizing vs p start with
@@ -88,7 +88,7 @@ theorem openWritten_spec {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
     let B := MomentGrid.bits (side n) b
     let a := writeTape α (tapeWidth n (depth o)) (depth o) o.vertices
       (snapshot v.mem (depth o) o.vertices v.root)
-    let z := openTape B q w α v a.1 (depth o) o.vertices v.root a.2.1
+    let z := openTape (opener n B q α) B q w α v a.1 (depth o) o.vertices v.root a.2.1
     Holds (edge (ZMod q) N) (depth o) o.vertices z.1 ∧ Fits r (depth o) z.1 ∧
     MomentGrid.setup (side n) B + z.2 ≤ opening n b w α r (depth o) := by
   let B := MomentGrid.bits (side n) b

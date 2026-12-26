@@ -1,4 +1,4 @@
-import MathProofs.DyadicRank.ProjectionRate
+import MathProofs.DyadicRank.SharedProjection
 
 /-! Open one directed slice without constructing an intermediate array
 of counts or loading its signed divisor. The reduced rectangle is shared
@@ -14,9 +14,12 @@ def cellFee (n B α L : ℕ) :=
   let k := bits (limit (Fin n))
   L + transfer L k + 4*(B+1)*k + transfer α B
 
-def sliceFee (n B w α L x y s : ℕ) :=
-  calculation B α x s + 2*transfer α L + x*s*cellFee n B α L +
+def sliceCharge (n B w α L x y s products : ℕ) :=
+  products + 2*transfer α L + x*s*cellFee n B α L +
     s*transfer α (height n) + s*(y*binaryFee n B w α)
+
+def sliceFee (n B w α L x y s : ℕ) :=
+  sliceCharge n B w α L x y s (Shared.projectCost B (B+α+1) x s)
 
 def constantFee (B α L : ℕ) := fixedWork B α + 2*transfer α L
 
@@ -28,7 +31,7 @@ theorem sliceFee_le (w α L : ℕ) (hb : 1 ≤ B) (xs ys : List (Fin n))
     sliceFee n B w α L xs.toFinset.card ys.toFinset.card s ≤
       constantFee B α L + xs.length*sourceFee n B α L r + ys.length*targetFee n B w α r := by
   have ha := xs.toFinset_card_le
-  have hc := (calculation_rows B α _ _ _ hb hx hr).trans
+  have hc := (Shared.project_rows B α _ _ _ hb hx hr).trans
     (Nat.add_le_add_left (Nat.mul_le_mul_right _ ha) _)
   refine (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add_right hc _)
     (Nat.mul_le_mul_right _ (Nat.mul_le_mul ha hr))) (Nat.mul_le_mul_right _ (hx.trans ha)))
@@ -36,15 +39,17 @@ theorem sliceFee_le (w α L : ℕ) (hb : 1 ≤ B) (xs ys : List (Fin n))
   unfold constantFee sourceFee targetFee
   ring
 
-def openSlice (B q w α : ℕ) [Fact q.Prime] (h : Heap n) (p : ℕ)
+def opener (n B q α : ℕ) := Shared.prepare (side n) B q (B+α+1)
+
+def openSlice (E : Shared.Engine) (B q w α : ℕ) (h : Heap n) (p : ℕ)
     (xs ys : List (Fin n)) (mem : Array (CellWord n)) (a : Slice L xs) :
     Strip (Fin n) (ZMod q) × ℕ :=
   let s := keys a.z.ids
-  let z := project (side n) B q (bits (limit (Fin n))) s (viewCounts mem a)
+  let z := Shared.projectBlock E B q (B+α+1) (bits (limit (Fin n))) s (viewCounts mem a)
   let cols := (univ : Finset s).toList.map fun j =>
-    (fun x => if hx : x ∈ xs.toFinset then z ⟨x,hx⟩ j else 0,
+    (fun x => if hx : x ∈ xs.toFinset then z.1 ⟨x,hx⟩ j else 0,
      fun y => ((wordProbe h p j.val.val y).1 : ZMod q))
-  (cols,sliceFee n B w α L xs.toFinset.card ys.toFinset.card s.card)
+  (cols,sliceCharge n B w α L xs.toFinset.card ys.toFinset.card s.card z.2)
 
 variable [hq : Fact q.Prime]
 
@@ -54,7 +59,7 @@ theorem openSlice_spec (hb : q ≤ 2^B) (hl : searchLimit (side n+18) ≤ 2^B)
     (hr : (cut (host N) xs.toFinset ys.toFinset).rank ≤ r)
     (hg : q.Coprime (readInt (chosenRun 0 h p xs).1.divisor).natAbs)
     {mem : Array (CellWord n)} (hs : Segment L mem start (reference h p xs).counts.toList) :
-    let z := openSlice B q w α h p xs ys mem (locate L start (reference h p xs))
+    let z := openSlice (opener n B q α) B q w α h p xs ys mem (locate L start (reference h p xs))
     z.1 = reopen (ZMod q) h p xs (chosenRun 0 h p xs).1 ∧
     z.2 ≤ constantFee B α L + xs.length*sourceFee n B α L r + ys.length*targetFee n B w α r := by
   let a := (chosenRun 0 h p xs).1
@@ -62,9 +67,12 @@ theorem openSlice_spec (hb : q ≤ 2^B) (hl : searchLimit (side n+18) ≤ 2^B)
   let R := support N xs.toFinset ys.toFinset
   have hx : s.card ≤ xs.toFinset.card := by
     simpa only [Fintype.card_coe] using card_le_univ s
-  have hS : s.card ≤ side n := by
-    have hn : xs.toFinset.card ≤ n := by simpa using card_le_univ xs.toFinset
-    exact (hx.trans hn).trans (Nat.le_pow_clog (by decide) _)
+  have hnrows : xs.toFinset.card ≤ n := by simpa using card_le_univ xs.toFinset
+  have hS : s.card ≤ side n := (hx.trans hnrows).trans (Nat.le_pow_clog (by decide) _)
+  have hpad : 2^Nat.clog 2 s.card ≤ side n :=
+    Nat.pow_le_pow_right (by decide) (Nat.clog_mono_right 2 (hx.trans hnrows))
+  have hproj := Shared.projectBlock_eq (q := q) B (B+α+1) (bits (limit (Fin n))) s
+    (viewCounts mem (locate L start (retainCounts h p xs a))) hpad
   have hB : 1 ≤ B := by
     by_contra! he
     rw [show B = 0 by omega,pow_zero] at hb
@@ -80,11 +88,14 @@ theorem openSlice_spec (hb : q ≤ 2^B) (hl : searchLimit (side n+18) ≤ 2^B)
     have hv := viewCounts_eq (start := start) (L := L) (mem := mem) t a hs
     have he := project_ok hb hl R s hS hn
     dsimp only [s,R] at he hm hd
-    change (openSlice B q w α h p xs ys mem (locate L start (retainCounts h p xs a))).1 =
-      reopen (ZMod q) h p xs a
-    dsimp only [openSlice]
-    rw [hv]
+    change (openSlice (opener n B q α) B q w α h p xs ys mem
+      (locate L start (retainCounts h p xs a))).1 = reopen (ZMod q) h p xs a
+    dsimp only [openSlice,opener]
+    rw [hproj,hv]
+    dsimp only [s]
     simp only [locate,retainCounts,he,reopen,hm,hd,render,wordProbe_spec,indicator]
-  · exact sliceFee_le w α L hB xs ys s.card hx (chosen_rank t hr)
+  · dsimp only [openSlice,opener,reference]
+    rw [hproj,Fintype.card_coe]
+    exact sliceFee_le w α L hB xs ys s.card hx (chosen_rank t hr)
 
 end DyadicRank.Cache.Slots.Deferred.Direct
