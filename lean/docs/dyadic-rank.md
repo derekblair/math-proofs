@@ -4,7 +4,19 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
-**PARTIAL · Tranches 37–40 UNVERIFIED.** The coordinator reports a fresh bakkie build and standard axioms through tranche 36 at `4cd2936def4a`. The check at `486635b8fbb2` failed in `PanelEngine.lean`. Tranche 40 replaces the last tactic in `PanelVote.voteFee_mono` with inequalities on the two overhead terms and the comparison. [Sections 49–64](../../preprints/dyadic-rank/paper.tex) await a fresh build, axiom audit and kernel replay. The checked-in PDF covers tranche 33.
+**PARTIAL · Tranches 37–41 UNVERIFIED.** The coordinator reports a fresh bakkie build and standard axioms through tranche 36 at `4cd2936def4a`. The check at `486635b8fbb2` failed in `PanelEngine.lean`. Tranche 40 replaces the last tactic in `PanelVote.voteFee_mono` with inequalities on the two overhead terms and the comparison. [Sections 49–68](../../preprints/dyadic-rank/paper.tex) await a fresh build, axiom audit and kernel replay. The checked-in PDF covers tranche 33.
+
+For Sections 65–68 start at [DirectQuery](../MathProofs/DyadicRank/DirectQuery.lean). In `DyadicRank.Cache.Slots.Deferred.Direct`, `runPaths_spec`, `runInject_spec` and `runCopies_spec` specialize [DirectStream](../MathProofs/DyadicRank/DirectStream.lean)'s `solve_spec`. The algorithm keeps the graph order and raw neighbor lists as inputs. The rank estimate appears only in the hypotheses and cost bound.
+
+| Step | Where to read | Main invariant or bound |
+|---|---|---|
+| Place the rectangles | [CountCursor](../MathProofs/DyadicRank/CountCursor.lean), [CountWriter](../MathProofs/DyadicRank/CountWriter.lean) | `writeTape_spec` relates the sizing scan to the final array size, contents, offsets and charge. |
+| Check each push and lookup | [CountCapacity](../MathProofs/DyadicRank/CountCapacity.lean), [CountView](../MathProofs/DyadicRank/CountView.lean) | `capacity_spec` bounds every proper copy prefix. `viewCounts_eq` identifies the matrix read by base addition. `jointBits_le` allows both copies of the counts. |
+| Solve at a screened prime | [ScreenedInverse](../MathProofs/DyadicRank/ScreenedInverse.lean) | `invert_ok` crops an inner inverse and restores the original indices. `project_ok` connects the blocked product to each signed coefficient divided by the determinant. |
+| Price the products | [ProjectionMoves](../MathProofs/DyadicRank/ProjectionMoves.lean), [ProjectionRate](../MathProofs/DyadicRank/ProjectionRate.lean) | `calculation_rows` and `growth_le` give the proposed $9/5$ projection exponent per row including logical operand transfers. |
+| Open the hierarchy | [DirectSlice](../MathProofs/DyadicRank/DirectSlice.lean), [DirectTree](../MathProofs/DyadicRank/DirectTree.lean) | `openWritten_spec` supplies an edge store and a width bound using the same tape for all primes. |
+
+The schedule assumes shared modular products and treats finite index maps as wiring. The cursor bound does not settle physical allocation, peak workspace, remaining control or the bit time from the input lists.
 
 For the count array, start with `countPaths_spec`, `countInject_spec` and `countCopies_spec` in `DyadicRank.Cache.Slots.Deferred`. Read `solve_spec` for the common bound. The builder computes the integer determinants needed for screening and stores the overlap rectangles in a single array. Each output prime gets one projection and one traversal hierarchy shared by all signed branches. The key inequality in `feedFee_le` is $s^3\le xr^2$ for $s$ winners among $x$ source rows. This removes the cubic per-row projection term from the new schedule. The logical transfer reservations omit construction of the offsets and physical sharing of temporary products.
 
