@@ -57,7 +57,6 @@ theorem invert_ok [Fintype I] [DecidableEq I] (hq : q ≤ 2^B)
     invert S B q e (words A) = words (A⁻¹) := by
   have h := congrArg (fun M : Sq (ZMod q) a => M.submatrix e.symm e.symm)
     (Original.back_ok (A.submatrix e e)).1
-  dsimp only at h
   rw [submatrix_mul _ _ _ e.symm _ e.symm.bijective,
     submatrix_mul _ _ _ e.symm _ e.symm.bijective] at h
   simp only [submatrix_submatrix,Equiv.self_comp_symm,submatrix_id_id] at h

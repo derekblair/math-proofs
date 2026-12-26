@@ -101,12 +101,19 @@ decreasing_by exact tick_decreases h
 
 theorem runLive_stop (h : tick b B ask a s = none) : runLive b B ask a s = s := by
   rw [runLive]
-  simp only [h]
+  split
+  · rfl
+  · rename_i v hv
+    cases h.symm.trans hv
 
 theorem runLive_next (h : tick b B ask a s = some u) :
     runLive b B ask a s = runLive b B ask a u := by
   rw [runLive]
-  simp only [h]
+  split
+  · rename_i he
+    cases h.symm.trans he
+  · rename_i v hv
+    exact congrArg (runLive b B ask a) (Option.some.inj (hv.symm.trans h))
 
 /-- Projection from the charged specification, used only in proofs. -/
 def projectLive (k : ℕ) (i : Word L) (z : Acc W) : Live W L k :=
