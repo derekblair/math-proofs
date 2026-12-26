@@ -13,7 +13,7 @@ trap 'rm -rf "$olean_dir"' EXIT
     for file in URMSignedRank URMCohort URMBridgeVerifier URMRankCertificate URMRankExistence \
         URMKotzigTransfer URMThresholdCompression URMForestLift URMRecompression URMReduction URMKruskal URMExterior URMVertexLift URMTraceNames URMSlotLift URMStateKey URMPieceWitness URMInduced URMAlignment URMFiniteKey URMParent URMProject URMDouble \
         URMOptimumFilter URMUnrank URMConditioned \
-        URMSigns URMRows URMPins URMCells URMJoinCells URMRun URMTransition URMRescale URMJoinForest URMOutput URMRowJoin URMTable URMBatches URMBatchCount URMOracle; do
+        URMSigns URMRows URMPins URMCells URMJoinCells URMRun URMTransition URMRescale URMJoinForest URMOutput URMRowJoin URMTable URMBatches URMBatchCount URMOracle URMIndex URMBestOracle; do
       lean --trust=0 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
   ' _ "$olean_dir" "$dir"
