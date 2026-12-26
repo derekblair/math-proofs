@@ -1,7 +1,7 @@
 import MathProofs.Erdos151.RamseyWingPair
 import MathProofs.Erdos151.RamseyDoubleTransfer
 
-/-! In a failed transfer at order 41 there are at most two active
+/-! In a failed transfer at order 40 or 41 there are at most two active
 vertices. Remove the one possible active vertex besides the retained
 center neighbor, then insert a new pair for the leaves. -/
 noncomputable section
@@ -13,12 +13,15 @@ variable {V : Type*} {G F : SimpleGraph V} {R S W : Finset V} {a b c z : V}
 
 variable [Fintype V]
 
+variable {offset : ℕ}
+
 set_option maxHeartbeats 800000 in
-theorem three_active (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
-    (n : 41 ≤ R.card) (many : 3 ≤ (active F R).card) : FreeIn G R 10 := by
+theorem StarCutoffs.three_active (cuts : StarCutoffs V offset)
+    (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
+    (n : 40+offset ≤ R.card) (many : 3 ≤ (active F R).card) : FreeIn G R 10 := by
   by_contra bad
   have clique {x y} (i : x ∈ active F R) (j : y ∈ active F R) (ne : x ≠ y) : G.Adj x y :=
-    Classical.byContradiction fun f => bad (double41 core hk bd n i j ne f)
+    Classical.byContradiction fun f => bad (cuts.double_ten core hk bd n i j ne f)
   obtain ⟨T,s,t⟩ := exists_subset_card_eq many
   obtain ⟨x,y,w,xy,xw,yw,rfl⟩ := card_eq_three.mp t
   have i := s (mem_insert_self _ _)
@@ -39,17 +42,17 @@ theorem three_active (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
     (singleton_subset_iff.mpr u) (by
       intro d r l g h _ f
       exact (f.ne ((mem_singleton.mp g).trans (mem_singleton.mp h).symm)).elim)
-    (fun d g _ => low41 hk n bad d g)
-  have := quiet_degree (k := 8) bad ramsey_nine u p
+    (fun d g _ => cuts.low_ten hk n bad d g)
+  have := quiet_degree (k := 8) bad cuts.nine u p
   have pos : 0 < (liveLink G R x).card := by
     have m := active_sub F R j
     exact card_pos.mpr ⟨y,mem_sdiff.mpr ⟨mem_neighbors.mpr ⟨m,clique i j xy⟩,
       fun f => (mem_filter.mp f).2.2 ⟨w,clique i k xw,clique j k yw⟩⟩⟩
   have := live_size G R x
   have := active_degree core hk bd e R
-  exact bad (descend (m := 35) (k := 9) core hk bd u e (by decide) (by omega)
+  exact bad (descend (m := 34+offset) (k := 9) core hk bd u e (by omega) (by omega)
     (by omega) (by omega) (by omega) fun _ _ sz act =>
-      active_nine core hk bd ramsey_eight_counting (by omega) (by omega) act)
+      cuts.single_nine core hk bd sz.ge act)
 
 omit [Fintype V] in
 theorem leaf_after {A : Finset V} (l : Legal G A R) (i : a ∈ A) (sub : S ⊆ R)
@@ -140,15 +143,26 @@ theorem replace_wings (core : Core G F) (hk : G.CliqueFree 4)
   · exact leaf_after l ia sub (old ia ba.ne.symm left) ex p
   exact leaf_after l ic sub (old ic bc.ne.symm right) ex q
 
+theorem StarCutoffs.star (cuts : StarCutoffs V offset)
+    (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
+    (ba : F.Adj b a) (bc : F.Adj b c) (l : Legal G {b,a,c} R) (m : z ∈ R) (bz : F.Adj b z)
+    (left : ∀ w ∈ R, G.Adj a w → F.Adj a w)
+    (right : ∀ w ∈ R, G.Adj c w → F.Adj c w) (n : 40+offset ≤ R.card) :
+    ∃ U, Legal G {b,a,c} U ∧ FreeIn G U 10 := by
+  by_cases big : 3 ≤ (active F R).card
+  · exact ⟨R,l,cuts.three_active core hk bd n big⟩
+  obtain ⟨U,j,t,h⟩ := replace_wings core hk ba bc l m bz left right (by omega)
+  exact ⟨U,j,cuts.single_ten core hk bd (by omega) h⟩
+
+theorem three_active (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
+    (n : 41 ≤ R.card) (many : 3 ≤ (active F R).card) : FreeIn G R 10 :=
+  StarCutoffs.three_active .counting core hk bd n many
+
 theorem star41 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
     (ba : F.Adj b a) (bc : F.Adj b c) (l : Legal G {b,a,c} R) (m : z ∈ R) (bz : F.Adj b z)
     (left : ∀ w ∈ R, G.Adj a w → F.Adj a w)
     (right : ∀ w ∈ R, G.Adj c w → F.Adj c w) (n : 41 ≤ R.card) :
-    ∃ U, Legal G {b,a,c} U ∧ FreeIn G U 10 := by
-  by_cases big : 3 ≤ (active F R).card
-  · exact ⟨R,l,three_active core hk bd n big⟩
-  obtain ⟨U,j,t,h⟩ := replace_wings core hk ba bc l m bz left right (by omega)
-  exact ⟨U,j,active_ten core hk bd ramsey_nine ramsey_eight_counting
-    (by omega) (by omega) (by omega) h⟩
+    ∃ U, Legal G {b,a,c} U ∧ FreeIn G U 10 :=
+  StarCutoffs.star .counting core hk bd ba bc l m bz left right n
 
 end Erdos151.ActiveCuts

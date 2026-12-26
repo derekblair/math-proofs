@@ -68,9 +68,12 @@ theorem cross_choice {P Q : Finset V} (hk : G.CliqueFree 4)
   exact .inl ⟨{c,d},insert_subset k (singleton_subset_iff.mpr l),
     card_pair_eq_two_iff.mpr cd,nonedge_pair e⟩
 
+variable {offset : ℕ}
+
 set_option maxHeartbeats 1000000 in
-theorem pair_second (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
-    (n : 48 ≤ R.card) (u : x ∈ R) (d : (neighborsIn G R x).card ≤ 9)
+theorem StarCutoffs.second_anchor (cuts : StarCutoffs V offset)
+    (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
+    (n : 47+offset ≤ R.card) (u : x ∈ R) (d : (neighborsIn G R x).card ≤ 9)
     (many : 5 ≤ (neighborsIn F R x).card)
     (no : ¬ ∃ I ⊆ neighborsIn F R x, I.card = 3 ∧ Independent G I) :
     FreeIn G R 11 := by
@@ -118,7 +121,7 @@ theorem pair_second (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
   let S := U ∪ {v,w}
   obtain ⟨s,l,size⟩ := whole_anchor core u sub (nonedge_pair f)
   rw [card_pair_eq_two_iff.mpr ne.symm] at size
-  have big : 40 ≤ S.card := by change 40 ≤ (dual G R x ∪ {v,w}).card; omega
+  have big : 39+offset ≤ S.card := by change 39+offset ≤ (dual G R x ∪ {v,w}).card; omega
   have m : v ∈ S := mem_union_right _ (mem_insert_self _ _)
   have b : w ∈ S := mem_union_right _ (by simp)
   have e := (mem_neighbors.mp i).2
@@ -131,9 +134,9 @@ theorem pair_second (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
   apply bad
   apply free_anchor u s l
   by_cases low : (neighborsIn G S v).card ≤ 5
-  · exact descend_pair (k := 9) (m := 35) core hk bd m e.symm live (by decide)
+  · exact descend_pair (k := 9) (m := 34+offset) core hk bd m e.symm live (by omega)
       (by omega) (by omega) (by omega) fun _ _ sz a =>
-        active_nine core hk bd ramsey_eight_counting (by omega) (by omega) a
+        cuts.single_nine core hk bd sz.ge a
   have eq : neighborsIn F S v = Q := by
     ext r
     change r ∈ neighborsIn F (U ∪ {v,w}) v ↔ r ∈ neighborsIn F U v
@@ -151,9 +154,9 @@ theorem pair_second (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
   have keepPair (a : ∃ I ⊆ Q, I.card = 2 ∧ Independent G I) : FreeIn G S 10 := by
     obtain ⟨I,t,r,g⟩ := a
     rw [← eq] at t
-    obtain ⟨T,o,h,sz,c⟩ := anchor_residual (m := 34) core m t g (by omega) (by omega)
+    obtain ⟨T,o,h,sz,c⟩ := anchor_residual (m := 33+offset) core m t g (by omega) (by omega)
     obtain ⟨y,i',z,j',d',no'⟩ := active_pair_of_keep t g (by omega) h
-    exact free_anchor m o c (double34 core hk bd sz.ge i' j' d' no')
+    exact free_anchor m o c (cuts.double_nine core hk bd sz.ge i' j' d' no')
   rcases choice (by omega) with a|⟨r,t,g⟩
   · exact keepPair a
   by_cases high : 3 ≤ Q.card
@@ -165,26 +168,27 @@ theorem pair_second (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
   obtain ⟨h,c,rsize⟩ := whole_anchor core m (singleton_subset_iff.mpr t) (one_independent G r)
   rw [card_singleton] at rsize
   have wr : w ≠ r := by rintro rfl; exact f (core.1 (mem_neighbors.mp t).2)
-  exact free_anchor m h c (double34 core hk bd (by omega)
+  exact free_anchor m h c (cuts.double_nine (R := dual G S v ∪ {r}) core hk bd (by omega)
     (mem_active.mpr ⟨mem_union_left _ (mem_dual.mpr ⟨b,ne,f⟩),x,ew.symm⟩)
     (mem_active.mpr ⟨mem_union_right _ (mem_singleton_self _),v,(mem_neighbors.mp t).2.symm⟩)
     wr g)
 
-/-- At degree at most seven the old 42-vertex step works. At eight
+/-- At degree at most seven retain a single active vertex. At eight
 or nine retain two or three vertices, or use the second anchor. -/
-theorem pair48 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
-    (n : 48 ≤ R.card) (u : x ∈ R) (e : F.Adj x y) (other : ActiveIn F (dual G R x))
+theorem StarCutoffs.pair (cuts : StarCutoffs V offset)
+    (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
+    (n : 47+offset ≤ R.card) (u : x ∈ R) (e : F.Adj x y) (other : ActiveIn F (dual G R x))
     (d : (neighborsIn G R x).card ≤ 9) : FreeIn G R 11 := by
   by_cases low : (neighborsIn G R x).card ≤ 7
-  · exact descend_pair (k := 10) (m := 42) core hk bd u e other (by decide) (by omega)
+  · exact descend_pair (k := 10) (m := 41+offset) core hk bd u e other (by omega) (by omega)
       (by omega) (by omega) fun _ _ sz a =>
-        active_ten core hk bd ramsey_nine ramsey_eight_counting (by omega) (by omega) (by omega) a
+        cuts.single_ten core hk bd sz.ge a
   have step (I) (i : I ⊆ neighborsIn F R x) (f : Independent G I)
       (big : 2 ≤ I.card) (small : I.card ≤ 3) (save : (neighborsIn G R x).card ≤ 6 + I.card) :
       FreeIn G R 11 := by
-    obtain ⟨S,s,j,t,l⟩ := anchor_residual (m := 41) core u i f (by omega) (by omega)
+    obtain ⟨S,s,j,t,l⟩ := anchor_residual (m := 40+offset) core u i f (by omega) (by omega)
     obtain ⟨v,a,w,b,ne,no⟩ := active_pair_of_keep i f big j
-    exact free_anchor u s l (double41 core hk bd t.ge a b ne no)
+    exact free_anchor u s l (cuts.double_ten core hk bd t.ge a b ne no)
   have := active_degree core hk bd e R
   by_cases eight : (neighborsIn G R x).card ≤ 8
   · obtain ⟨I,i,t,f⟩ := pair_of_three (link core.1 hk R x) (by omega)
@@ -192,6 +196,18 @@ theorem pair48 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
   by_cases triple : ∃ I ⊆ neighborsIn F R x, I.card = 3 ∧ Independent G I
   · obtain ⟨I,i,t,f⟩ := triple
     exact step I i f (by omega) (by omega) (by omega)
-  exact pair_second core hk bd n u d (by omega) triple
+  exact cuts.second_anchor core hk bd n u d (by omega) triple
+
+theorem pair_second (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
+    (n : 48 ≤ R.card) (u : x ∈ R) (d : (neighborsIn G R x).card ≤ 9)
+    (many : 5 ≤ (neighborsIn F R x).card)
+    (no : ¬ ∃ I ⊆ neighborsIn F R x, I.card = 3 ∧ Independent G I) :
+    FreeIn G R 11 :=
+  StarCutoffs.second_anchor .counting core hk bd n u d many no
+
+theorem pair48 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
+    (n : 48 ≤ R.card) (u : x ∈ R) (e : F.Adj x y) (other : ActiveIn F (dual G R x))
+    (d : (neighborsIn G R x).card ≤ 9) : FreeIn G R 11 :=
+  StarCutoffs.pair .counting core hk bd n u e other d
 
 end Erdos151.ActiveCuts
