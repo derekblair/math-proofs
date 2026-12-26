@@ -1,0 +1,2615 @@
+import Lean.Util.CollectAxioms
+import MathProofs.DyadicRank
+
+/-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
+open DyadicRank
+open scoped Classical
+#print axioms DyadicRank.BufferStack.observe_spec
+#print axioms DyadicRank.BufferStack.pending_copies
+#print axioms DyadicRank.BufferStack.walk_spec
+#print axioms DyadicRank.BufferStack.survey_spec
+#print axioms DyadicRank.BufferStack.walk_reject
+#print axioms DyadicRank.BufferStack.survey_reject_iff
+#print axioms DyadicRank.Shared.tensor_pending
+#print axioms DyadicRank.Shared.crop_pending
+#print axioms DyadicRank.Shared.inverse_pending
+#print axioms DyadicRank.Shared.projection_pending
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.continuations_depth
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.frame_limits
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.layout_limits
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.surveyDirectory_spec
+#print axioms DyadicRank.BufferStack.payload_le
+#print axioms DyadicRank.BufferStack.emitPlan_spec
+#print axioms DyadicRank.BufferStack.interpret_code
+#print axioms DyadicRank.BufferStack.control_spec
+#print axioms DyadicRank.BufferStack.control_le
+#print axioms DyadicRank.BufferStack.visits_copies
+#print axioms DyadicRank.Shared.tensor_visits
+#print axioms DyadicRank.Shared.crop_visits
+#print axioms DyadicRank.Shared.inverse_visits
+#print axioms DyadicRank.Shared.projection_visits
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.layout_visits
+#print axioms DyadicRank.Shared.Ram.Line.Sound.pre
+#print axioms DyadicRank.Shared.Ram.Line.Sound.link
+#print axioms DyadicRank.Shared.Ram.Line.point_sound
+#print axioms DyadicRank.Shared.Ram.Line.call_sound
+#print axioms DyadicRank.Shared.Ram.Line.product_sound
+#print axioms DyadicRank.Shared.Ram.Line.Sound.agree
+#print axioms DyadicRank.Shared.Ram.Pivot.parts_flat
+#print axioms DyadicRank.Shared.Ram.Pivot.reduceBlock_sound
+#print axioms DyadicRank.Shared.Ram.Pivot.complement_sound
+#print axioms DyadicRank.Shared.Ram.Pivot.joinBlock_sound
+#print axioms DyadicRank.Shared.Ram.Pivot.descend_sound
+#print axioms DyadicRank.Shared.Ram.Pivot.frameLine_sound
+#print axioms DyadicRank.Shared.Ram.Pivot.frame_words
+#print axioms DyadicRank.Shared.Ram.Pivot.frame_code
+#print axioms DyadicRank.Shared.Ram.Pivot.frame_peak
+#print axioms DyadicRank.Shared.Ram.Line.Sound.deliver
+#print axioms DyadicRank.Shared.Ram.invertOn_spec
+#print axioms DyadicRank.Shared.Ram.combine_transfers
+#print axioms DyadicRank.Shared.Ram.readInverse_eq
+#print axioms DyadicRank.Shared.Ram.solve_read
+#print axioms DyadicRank.Shared.Ram.inverse_room
+#print axioms DyadicRank.Shared.Ram.rect_stable
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.slice_split
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.tape_split
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramWidth_le
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramWidth_fits
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.control_directory
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.pass_total
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramOpen_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.side_bound
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.directory_bound_linear
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.setup_le_units
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramLimit_rows
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramLimit_exponent
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramOpen_exponent
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.storedSlice_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.storedTree_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.stored_opening
+#print axioms DyadicRank.BufferStack.reserve_spec
+#print axioms DyadicRank.BufferStack.release_spec
+#print axioms DyadicRank.BufferStack.inspect_spec
+#print axioms DyadicRank.BufferStack.bill_le
+#print axioms DyadicRank.Shared.with_moves
+#print axioms DyadicRank.Shared.checked_rows
+#print axioms DyadicRank.Shared.Ram.Change.refl
+#print axioms DyadicRank.Shared.Ram.Change.widen
+#print axioms DyadicRank.Shared.Ram.Change.trans
+#print axioms DyadicRank.Shared.Ram.Below.mono
+#print axioms DyadicRank.Shared.Ram.load_eq
+#print axioms DyadicRank.Shared.Ram.load_below
+#print axioms DyadicRank.Shared.Ram.emit_spec
+#print axioms DyadicRank.Shared.Ram.store_spec
+#print axioms DyadicRank.Shared.Ram.Produces.changes
+#print axioms DyadicRank.Shared.Ram.slot_next
+#print axioms DyadicRank.Shared.Ram.slot_ge
+#print axioms DyadicRank.Shared.Ram.slot_disjoint
+#print axioms DyadicRank.Shared.Ram.dispatch_spec
+#print axioms DyadicRank.Shared.Ram.loop_spec
+#print axioms DyadicRank.Shared.Ram.mix_below
+#print axioms DyadicRank.Shared.Ram.post_eq
+#print axioms DyadicRank.Shared.Ram.square_step
+#print axioms DyadicRank.Shared.Ram.tensor_top
+#print axioms DyadicRank.Shared.Ram.node_spec
+#print axioms DyadicRank.Shared.Ram.tensor_spec
+#print axioms DyadicRank.Shared.Ram.tensor_read
+#print axioms DyadicRank.Shared.Ram.extend_below
+#print axioms DyadicRank.Shared.Ram.cropped_spec
+#print axioms DyadicRank.Shared.Ram.driver_spec
+#print axioms DyadicRank.Shared.Ram.driver_read
+#print axioms DyadicRank.Shared.Ram.product_spec
+#print axioms DyadicRank.Shared.Ram.grid_charge
+#print axioms DyadicRank.Shared.Ram.grid_spec
+#print axioms DyadicRank.Shared.Ram.tiles_stable
+#print axioms DyadicRank.Shared.Ram.grid_fits
+#print axioms DyadicRank.Shared.Ram.putRect_spec
+#print axioms DyadicRank.Shared.Ram.residues_ready
+#print axioms DyadicRank.Shared.Ram.execute_spec
+#print axioms DyadicRank.Shared.Ram.room
+#print axioms DyadicRank.Shared.Ram.applyGrid_spec
+#print axioms DyadicRank.Shared.Ram.projectOn_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.Runs.join
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.oneWrite_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.reference_write
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.pass_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.write_charge
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.pass_charge
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.directory_bound
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.directory_pass
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.written_pass
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.checked_pass
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.frame_bound
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.layout_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.frame_price
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.layout_price
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.written_layout
+#print axioms DyadicRank.Shared.tensor_peak
+#print axioms DyadicRank.Shared.crop_peak
+#print axioms DyadicRank.Shared.inverse_peak
+#print axioms DyadicRank.Shared.tensor_steps
+#print axioms DyadicRank.Shared.crop_steps
+#print axioms DyadicRank.Shared.inverse_steps
+#print axioms DyadicRank.Shared.tile_area
+#print axioms DyadicRank.Shared.projection_peak
+#print axioms DyadicRank.Shared.projection_steps
+#print axioms DyadicRank.Shared.capacity_mono
+#print axioms DyadicRank.Shared.pointer_run
+#print axioms DyadicRank.Shared.with_cursor
+#print axioms DyadicRank.Shared.cursor_rows
+#print axioms DyadicRank.BufferStack.steps_frame
+#print axioms DyadicRank.BufferStack.steps_seq
+#print axioms DyadicRank.BufferStack.steps_copies
+#print axioms DyadicRank.BufferStack.peak_copies
+#print axioms DyadicRank.BufferStack.run_code
+#print axioms DyadicRank.BufferStack.run_eq
+#print axioms DyadicRank.BufferStack.address_lt
+#print axioms DyadicRank.BufferStack.address_lt_next
+#print axioms DyadicRank.Shared.tiles_eq
+#print axioms DyadicRank.Shared.blocked_eq
+#print axioms DyadicRank.Shared.solve_eq
+#print axioms DyadicRank.Shared.projectBlock_eq
+#print axioms DyadicRank.Shared.project_balance
+#print axioms DyadicRank.Shared.project_rows
+#print axioms DyadicRank.Shared.batch_eq
+#print axioms DyadicRank.Shared.hold_eq
+#print axioms DyadicRank.Shared.dot48
+#print axioms DyadicRank.Shared.finish_eq
+#print axioms DyadicRank.Shared.multiply_eq
+#print axioms DyadicRank.Shared.prepare_eq
+#print axioms DyadicRank.Shared.blockMul_eq
+#print axioms DyadicRank.Shared.residual_eq
+#print axioms DyadicRank.Shared.merge_eq
+#print axioms DyadicRank.Shared.inverse_eq
+#print axioms DyadicRank.Shared.inverse_balance
+#print axioms DyadicRank.Cache.Slots.Deferred.prefix_size
+#print axioms DyadicRank.Cache.Slots.Deferred.copy_within
+#print axioms DyadicRank.Cache.Slots.Deferred.emit_within
+#print axioms DyadicRank.Cache.Slots.Deferred.capacity_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.runPaths_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.runInject_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.runCopies_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.solve_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.openTape_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.openWritten_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.sliceFee_le
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.projectSlice_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.openSlice_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.budget_mono
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.oneLayer
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.gridLayer
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.tilesCover
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.scaleRows
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.growth_le
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.arithmetic_rows
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.calculation_rows
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.layerMoves_le
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.inverseMoves_le
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.calculation_le
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.covered
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.kernel_ok
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.cropped_ok
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.invert_ok
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.ratio
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.project_ok
+#print axioms DyadicRank.Cache.Slots.Deferred.look_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.viewCounts_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.jointBits_le
+#print axioms DyadicRank.Cache.Slots.Deferred.measureCounts_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.emit_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.writeTape_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.host_bound
+#print axioms DyadicRank.Cache.Slots.Deferred.snapshot_fits
+#print axioms DyadicRank.Cache.Slots.Deferred.writerFee_mono
+#print axioms DyadicRank.Cache.Slots.Deferred.advance_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.before_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.copyLoop_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.copyArray_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.segments
+#print axioms DyadicRank.Cache.Slots.Deferred.readSlice_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.fetchSlice_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.fetchTree_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.readCounts_writeCounts
+#print axioms DyadicRank.Cache.Slots.Deferred.blockSpace
+#print axioms DyadicRank.Cache.Slots.Deferred.space
+#print axioms DyadicRank.Cache.Slots.Deferred.dataSize
+#print axioms DyadicRank.Cache.Slots.Deferred.retained_le
+#print axioms DyadicRank.Cache.Slots.Deferred.passFee_mono
+#print axioms DyadicRank.Cache.Slots.Deferred.solve_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.countPaths_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.countInject_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.countCopies_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.feedFee_le
+#print axioms DyadicRank.Cache.Slots.Deferred.feedAt_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.scaleAt_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.openBlock_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.blockFee_le
+#print axioms DyadicRank.Cache.Slots.Deferred.openTree_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.openSnapshot_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.counts_size
+#print axioms DyadicRank.Cache.Slots.Deferred.payloadSize_le
+#print axioms DyadicRank.Cache.Slots.Deferred.saveBlock_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.determinant_le
+#print axioms DyadicRank.Cache.Slots.Deferred.saveBlock_le
+#print axioms DyadicRank.Cache.Slots.Deferred.build_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.save_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.headers_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.form_spec
+#print axioms DyadicRank.MomentGrid.leaf_traffic
+#print axioms DyadicRank.MomentGrid.addMoves
+#print axioms DyadicRank.MomentGrid.crossMoves_le
+#print axioms DyadicRank.MomentGrid.visitMoves_le
+#print axioms DyadicRank.MomentGrid.largest_spec
+#print axioms DyadicRank.MomentGrid.selectFee_mono
+#print axioms DyadicRank.MomentGrid.choose_spec
+#print axioms DyadicRank.MomentGrid.selected_eq
+#print axioms DyadicRank.MomentGrid.controls_le
+#print axioms DyadicRank.Cache.Slots.tiledPaths_spec
+#print axioms DyadicRank.Cache.Slots.tiledInject_spec
+#print axioms DyadicRank.Cache.Slots.tiledCopies_spec
+#print axioms DyadicRank.MomentGrid.pathsAt_spec
+#print axioms DyadicRank.MomentGrid.terminal_spec
+#print axioms DyadicRank.MomentGrid.branches_le
+#print axioms DyadicRank.MomentGrid.injectAt_spec
+#print axioms DyadicRank.MomentGrid.leaf_le
+#print axioms DyadicRank.MomentGrid.leaf_spec
+#print axioms DyadicRank.MomentGrid.bits_spec
+#print axioms DyadicRank.MomentGrid.moves_le
+#print axioms DyadicRank.MomentGrid.gridMoves_le
+#print axioms DyadicRank.MomentGrid.traffic_le
+#print axioms DyadicRank.MomentGrid.scalarMoves_le
+#print axioms DyadicRank.MomentGrid.visit_ok
+#print axioms DyadicRank.MomentGrid.visit_le
+#print axioms DyadicRank.MomentGrid.op_le
+#print axioms DyadicRank.MomentGrid.rate_nonneg
+#print axioms DyadicRank.MomentGrid.grid_le
+#print axioms DyadicRank.MomentGrid.stripFee_le
+#print axioms DyadicRank.MomentGrid.pairFee_le
+#print axioms DyadicRank.MomentGrid.exponent_nonneg
+#print axioms DyadicRank.MomentGrid.cross_le
+#print axioms DyadicRank.MomentGrid.span_le
+#print axioms DyadicRank.MomentGrid.span_spec
+#print axioms DyadicRank.MomentGrid.strip_ok
+#print axioms DyadicRank.MomentGrid.reconstruct_ok
+#print axioms DyadicRank.MomentGrid.table_ok
+#print axioms DyadicRank.MomentGrid.grouped_ok
+#print axioms DyadicRank.MomentGrid.cross_ok
+#print axioms DyadicRank.MomentGrid.setup_le
+#print axioms DyadicRank.MomentGrid.square_ok
+#print axioms DyadicRank.MomentGrid.slot_injective
+#print axioms DyadicRank.MomentGrid.fill_slot
+#print axioms DyadicRank.MomentGrid.padded_dot
+#print axioms DyadicRank.MomentGrid.laneSum_spec
+#print axioms DyadicRank.MomentGrid.product_ok
+#print axioms DyadicRank.MomentGrid.count_mono
+#print axioms DyadicRank.MomentGrid.single
+#print axioms DyadicRank.MomentGrid.columns_le
+#print axioms DyadicRank.WordSieve.mergeTransfers_eq
+#print axioms DyadicRank.WordSieve.sieveTransfers_le
+#print axioms DyadicRank.Cache.Slots.runOpened_spec
+#print axioms DyadicRank.Cache.Slots.measuredPaths_spec
+#print axioms DyadicRank.Cache.Slots.measuredInject_spec
+#print axioms DyadicRank.Cache.Slots.measuredCopies_spec
+#print axioms DyadicRank.WordSieve.mapCharged_spec
+#print axioms DyadicRank.WordSieve.signedRow_spec
+#print axioms DyadicRank.WordSieve.signedPaths_spec
+#print axioms DyadicRank.WordSieve.pathStore_spec
+#print axioms DyadicRank.Cache.Slots.decodeTree_spec
+#print axioms DyadicRank.Cache.Slots.decodeBoards_spec
+#print axioms DyadicRank.Cache.Slots.readInt_fits
+#print axioms DyadicRank.Cache.Slots.wordProbe_spec
+#print axioms DyadicRank.Cache.Slots.readRatio_spec
+#print axioms DyadicRank.Cache.Slots.openPanel_spec
+#print axioms DyadicRank.Cache.Slots.reopen_length
+#print axioms DyadicRank.Cache.Slots.panelCharge_le
+#print axioms DyadicRank.Cache.Slots.capture_fits
+#print axioms DyadicRank.Hier.chainSum_le
+#print axioms DyadicRank.Hier.blockT_ops_at
+#print axioms DyadicRank.Hier.countT_ops_at
+#print axioms DyadicRank.Hier.contractWords_le
+#print axioms DyadicRank.Hier.contractWords_spec
+#print axioms DyadicRank.WordSieve.injectionLeaves_le
+#print axioms DyadicRank.WordSieve.unpack_repr
+#print axioms DyadicRank.WordSieve.injectLeaf_spec
+#print axioms DyadicRank.WordSieve.evalRows_spec
+#print axioms DyadicRank.WordSieve.injectStore_spec
+#print axioms DyadicRank.Radix.generate_priced
+#print axioms DyadicRank.Cache.Slots.screened_priced
+#print axioms DyadicRank.Cache.Slots.screened_le
+#print axioms DyadicRank.Cache.Slots.pipeline_le
+#print axioms DyadicRank.WordSieve.collect_extra
+#print axioms DyadicRank.WordSieve.runWith_spec
+#print axioms DyadicRank.WordSieve.visit_le_leafSum
+#print axioms DyadicRank.WordSieve.leafSum_le
+#print axioms DyadicRank.Cache.Slots.pipeline_spec
+#print axioms DyadicRank.Cache.Slots.runPaths_spec
+#print axioms DyadicRank.Cache.Slots.runInject_spec
+#print axioms DyadicRank.Cache.Slots.runCopies_spec
+#print axioms DyadicRank.Cache.Slots.rectangleUnits_le
+#print axioms DyadicRank.Cache.Slots.packedBits_le
+#print axioms DyadicRank.Cache.Slots.buildPanel_spec
+#print axioms DyadicRank.Cache.Slots.buildTree_spec
+#print axioms DyadicRank.Cache.Slots.buildArchive_spec
+#print axioms DyadicRank.Cache.Slots.queryUnits_le
+#print axioms DyadicRank.Cache.Slots.panelBatch_le
+#print axioms DyadicRank.Cache.Slots.panelTree_le
+#print axioms DyadicRank.Cache.Slots.chosen_le
+#print axioms DyadicRank.Cache.panelBatch_spec
+#print axioms DyadicRank.PanelVote.engineWidth_spec
+#print axioms DyadicRank.PanelVote.inverseFee_covers
+#print axioms DyadicRank.PanelVote.voteFee_mono
+#print axioms DyadicRank.Sparse.reconstruction_count_nat
+#print axioms DyadicRank.Cache.Slots.chosen_rank
+#print axioms DyadicRank.Cache.Slots.packedRun_le
+#print axioms DyadicRank.Bits.wordWidth_mono
+#print axioms DyadicRank.Bits.uniformBudget_le
+#print axioms DyadicRank.Bits.oddSearch_mono
+#print axioms DyadicRank.Bits.boardRate_mono
+#print axioms DyadicRank.Bits.divisor_amortized
+#print axioms DyadicRank.Cache.Slots.projection_prefix
+#print axioms DyadicRank.Cache.Slots.blockTable_eq
+#print axioms DyadicRank.Cache.Slots.blockDivisor_eq
+#print axioms DyadicRank.Cache.Slots.packedRun_eq
+#print axioms DyadicRank.Gram.det_int_gram_le
+#print axioms DyadicRank.Bits.divisor_prime_count
+#print axioms DyadicRank.Radix.generate_fixed
+#print axioms DyadicRank.Bits.panelTrial_spec
+#print axioms DyadicRank.Bits.panelPrime_fits
+#print axioms DyadicRank.Bits.panelRun_spec
+#print axioms DyadicRank.Bits.panel_prime_count
+#print axioms DyadicRank.Bits.boardDivisor_spec
+#print axioms DyadicRank.Bits.oddSearch_le
+#print axioms DyadicRank.Bits.scalarCRT_le
+#print axioms DyadicRank.Bits.boardBudget_le
+#print axioms DyadicRank.Bits.boardDivisor_exponent
+#print axioms DyadicRank.Bits.divisor_radius
+#print axioms DyadicRank.Cache.Slots.capture_radius
+#print axioms DyadicRank.Sparse.BasisFor.factor
+#print axioms DyadicRank.Cache.Slots.capture_bounds
+#print axioms DyadicRank.Cache.Slots.capture_holds
+#print axioms DyadicRank.Cache.Slots.screened_spec
+#print axioms DyadicRank.Cache.Slots.panelPaths_spec
+#print axioms DyadicRank.Cache.Slots.panelInject_spec
+#print axioms DyadicRank.Cache.Slots.panelCopies_spec
+#print axioms DyadicRank.PanelDet.same_spec
+#print axioms DyadicRank.PanelDet.exchange_spec
+#print axioms DyadicRank.PanelDet.priced_le
+#print axioms DyadicRank.Rank48.prepare_spec
+#print axioms DyadicRank.PanelDet.trialCost_le
+#print axioms DyadicRank.PanelDet.side_sq_le
+#print axioms DyadicRank.PanelDet.scale_exponent
+#print axioms DyadicRank.PanelDet.trialCost_exponent
+#print axioms DyadicRank.Cache.gather_array
+#print axioms DyadicRank.Cache.Slots.chosenRun_spec
+#print axioms DyadicRank.Cache.Slots.chosenRun_read
+#print axioms DyadicRank.Original.rectangle_ok
+#print axioms DyadicRank.Original.back_ok
+#print axioms DyadicRank.Original.thin_solve
+#print axioms DyadicRank.Original.thin_back
+#print axioms DyadicRank.Original.discover_ok
+#print axioms DyadicRank.Original.tally_ok
+#print axioms DyadicRank.Original.counted_ok
+#print axioms DyadicRank.Original.search_ok
+#print axioms DyadicRank.Original.determinant_ok
+#print axioms DyadicRank.Original.binaryAll_ok
+#print axioms DyadicRank.Quadrants.bitAll_ok
+#print axioms DyadicRank.Quadrants.outer_ok
+#print axioms DyadicRank.Quadrants.joint_ok
+#print axioms DyadicRank.Quadrants.odd_joint
+#print axioms DyadicRank.Quadrants.binary_joint
+#print axioms DyadicRank.Quadrants.solve_ok
+#print axioms DyadicRank.Quadrants.inverse
+#print axioms DyadicRank.Quadrants.run_ok
+#print axioms DyadicRank.Quadrants.exact_rank
+#print axioms DyadicRank.Quadrants.total_work
+#print axioms DyadicRank.TileController.compileWords_spec
+#print axioms DyadicRank.TileController.compileBits_spec
+#print axioms DyadicRank.Rank48.generate_eq
+#print axioms DyadicRank.Rank48.auxiliary_spec
+#print axioms DyadicRank.Rank48.binaryProduct_ok
+#print axioms DyadicRank.Cache.Slots.parallel
+#print axioms DyadicRank.Cache.Slots.paths_eq
+#print axioms DyadicRank.GridMoments.paths
+#print axioms DyadicRank.Rank48.tensor
+#print axioms DyadicRank.Rank48.read
+#print axioms DyadicRank.Rank48.read_binary
+#print axioms DyadicRank.Rank48.grid_le
+#print axioms DyadicRank.Rank48.exponent
+#print axioms DyadicRank.SevenWords.analyze_ok
+#print axioms DyadicRank.SevenWords.analyzeCost_le
+#print axioms DyadicRank.Rank48.analyze48_ok
+#print axioms DyadicRank.Rank48.analysisCost_le
+#print axioms DyadicRank.RankCertificate.complete
+#print axioms DyadicRank.RankCertificate.check_iff
+#print axioms DyadicRank.RankCertificate.inspect_ok
+#print axioms DyadicRank.SevenWords.accepts_iff
+#print axioms DyadicRank.SevenWords.adaptive_ok
+#print axioms DyadicRank.Rank48.guardedCost_le
+#print axioms DyadicRank.Cache.Slots.saveRun_spec
+#print axioms DyadicRank.Cache.Slots.from_lists
+#print axioms DyadicRank.Cache.Slots.copies_spec
+#print axioms DyadicRank.Bits.uniformTable_spec
+#print axioms DyadicRank.Bits.uniformFeed_spec
+#print axioms DyadicRank.Bits.recoverAny_spec
+#print axioms DyadicRank.Cache.unpack_pack
+#print axioms DyadicRank.Cache.pack_total
+#print axioms DyadicRank.Cache.decode_pack
+#print axioms DyadicRank.Cache.retain
+#print axioms DyadicRank.Cache.batch_spec
+#print axioms DyadicRank.Cache.tree_spec
+#print axioms DyadicRank.Cache.tree_tests
+#print axioms DyadicRank.Cache.panel_result
+#print axioms DyadicRank.Cache.slotBoard_spec
+#print axioms DyadicRank.SevenWords.scalar
+#print axioms DyadicRank.SevenWords.add_ok
+#print axioms DyadicRank.SevenWords.sub_ok
+#print axioms DyadicRank.SevenWords.step_ok
+#print axioms DyadicRank.SevenWords.mul_ok
+#print axioms DyadicRank.SevenWords.padded_ok
+#print axioms DyadicRank.SevenWords.square_ok
+#print axioms DyadicRank.SevenWords.columns_le
+#print axioms DyadicRank.SevenWords.read_tile
+#print axioms DyadicRank.SevenWords.read_seven
+#print axioms DyadicRank.SevenWords.grid_bound
+#print axioms DyadicRank.SevenWords.seven_bound
+#print axioms DyadicRank.SevenProduct.stage_spec
+#print axioms DyadicRank.SevenProduct.run_spec
+#print axioms DyadicRank.SevenProduct.product_spec
+#print axioms DyadicRank.SevenProduct.rate
+#print axioms DyadicRank.SevenProduct.read_grid
+#print axioms DyadicRank.SevenProduct.grid_rate
+#print axioms DyadicRank.Cache.unique_spec
+#print axioms DyadicRank.Cache.merge_spec
+#print axioms DyadicRank.Cache.positions
+
+section
+variable {V : Type} [Fintype V] [DecidableEq V]
+
+example (o : Order V) (N : V → Finset V) (u v : V → ℚ) (ws : Fin 3 → List (V → ℚ)) :
+    parallel o (adj N) u v ws =
+      ∑ x, ∑ y, u x * v y *
+        ∑ f : (i : Fin 3) → Fin (ws i).length → V, ∏ i, walk (adj N) (ws i) x y (f i) :=
+  parallel_literal o _ _ _ _
+
+example (o : Order V) (N : V → Finset V) (h : ∀ x, x ∉ N x) (p : ℕ) :
+    biclique o N (fun _ => 1) (fun _ => 1) (fun _ : Fin p => fun _ => 1) =
+      ∑ x, ∑ y, if x ≠ y then
+        ∑ f : Fin p → V, if Function.Injective f ∧
+          ∀ i, f i ≠ x ∧ f i ≠ y ∧ f i ∈ N x ∧ y ∈ N (f i)
+          then (1 : ℚ) else 0 else 0 := by
+  rw [biclique_literal o N h]
+  simp
+end
+
+example : (discover [false, true] [false, true]
+    (Matrix.of fun i j => if i = j then 1 else 0)).length = 2 := by
+  simp [discover, DyadicRank.residual]
+
+example : Bits.plus 4 11 9 8 = (6, 10) := by decide
+example : Bits.times 4 11 9 4 8 = (6, 80) := by decide
+
+example : signedCRT [3,5] (by decide) 7 (fun p => ((-7 : ℤ) : ZMod p)) = -7 := by
+  apply signedCRT_exact _ _ _ _ _ _ _ _ (fun _ _ => rfl)
+  · simp
+  · decide
+  · decide
+
+/- The same integer diagonal loses one pivot modulo 2, and none modulo 3. -/
+example : (Pivot.scan [false, true] [false, true] (Matrix.of fun i j =>
+    if i = j then (if i then 1 else 2 : ZMod 2) else 0)).card = 1 := by decide
+
+example : (Pivot.scan [false, true] [false, true] (Matrix.of fun i j =>
+    if i = j then (if i then 1 else 2 : ZMod 3) else 0)).card = 2 := by
+  simp [Pivot.scan, DyadicRank.residual, show (2 : ZMod 3) ≠ 0 by decide]
+
+/- An edge listed twice in each direction, two parallel copies of that
+edge and signed endpoint weights. There are two ordered contributions. -/
+example (o : Order Bool) (R : ℕ) :
+    Hier.exactRun o (fun i => [!i,!i]) R 3 [[],[]] (fun _ => -3) (fun _ => 2) = -12 := by
+  rw [Hier.exactRun_eq]
+  · norm_num [Hier.total, Hier.kernel, Sparse.edge, Fintype.sum_bool]
+  · intro i; norm_num
+  · intro i; norm_num
+  · simp
+
+#check DyadicRank.Net.scalar_eq
+#check DyadicRank.Net.requests_width
+#check DyadicRank.Binary.eval_hist
+#check DyadicRank.Necklace.count_eq
+#check DyadicRank.raw_rank
+#check DyadicRank.Patch.apply_bound
+#check DyadicRank.Raw.output_exact
+#check DyadicRank.Raw.residue_count
+#check DyadicRank.Tape.conditioned
+#check DyadicRank.treeTiles_le
+#check DyadicRank.TileController.power_spec
+#check DyadicRank.TileController.below_spec
+#check DyadicRank.TileController.select_spec
+#check DyadicRank.TileController.schedule_spec
+#check DyadicRank.TileController.run_spec
+#check DyadicRank.TileController.measure_spec
+#check DyadicRank.TileController.width_spec
+#check DyadicRank.TileController.halves_spec
+#check DyadicRank.TileController.build_spec
+#check DyadicRank.TileController.compile_spec
+#check DyadicRank.TileController.compile_cost_le
+#check DyadicRank.TileGrid.count_eq
+#check DyadicRank.TileGrid.index_block
+#check DyadicRank.TileGrid.read_run
+#check DyadicRank.TileGrid.columns_run
+#check DyadicRank.TileGrid.price_run
+#check DyadicRank.TileGrid.execute_price
+#check DyadicRank.TileGrid.eval_price
+#check DyadicRank.TileGrid.eval_compile_le
+#check DyadicRank.TileGrid.eval_correct
+#check DyadicRank.path_width
+#check DyadicRank.cycles_literal
+#check DyadicRank.biclique_literal
+#check DyadicRank.parallel_literal
+#check DyadicRank.treeCharge_le
+#print axioms DyadicCycleCount.oneTaggedBlock
+#print axioms DyadicCycleCount.groupMixedTerm
+#print axioms DyadicCycleCount.occupiedMixedTrace
+#print axioms DyadicCycleCount.fourth_trace
+#print axioms DyadicRank.factor_exists
+#print axioms DyadicRank.coord_bound
+#print axioms DyadicRank.balanced_eq
+#print axioms DyadicRank.path_width
+#print axioms DyadicRank.dyadic_eq
+#print axioms DyadicRank.parallel_literal
+#print axioms DyadicRank.biclique_literal
+#print axioms DyadicRank.biclique_copies
+#print axioms DyadicRank.cycles_literal
+#print axioms DyadicRank.theta_exponent
+#print axioms DyadicRank.treeCharge_le
+
+#print axioms DyadicRank.residual_rank_lt
+#print axioms DyadicRank.recover_spec
+#print axioms DyadicRank.raw_rank
+#print axioms DyadicRank.Patch.apply_bound
+#print axioms DyadicRank.Patch.path_apply
+#print axioms DyadicRank.Raw.mem_maps
+#print axioms DyadicRank.treeTiles_le
+#print axioms DyadicRank.TileController.power_spec
+#print axioms DyadicRank.TileController.below_spec
+#print axioms DyadicRank.TileController.select_spec
+#print axioms DyadicRank.TileController.schedule_spec
+#print axioms DyadicRank.TileController.run_spec
+#print axioms DyadicRank.TileController.measure_spec
+#print axioms DyadicRank.TileController.width_spec
+#print axioms DyadicRank.TileController.halves_spec
+#print axioms DyadicRank.TileController.build_spec
+#print axioms DyadicRank.TileController.compile_spec
+#print axioms DyadicRank.TileController.compile_cost_le
+#print axioms DyadicRank.TileGrid.count_eq
+#print axioms DyadicRank.TileGrid.index_block
+#print axioms DyadicRank.TileGrid.read_run
+#print axioms DyadicRank.TileGrid.columns_run
+#print axioms DyadicRank.TileGrid.price_run
+#print axioms DyadicRank.TileGrid.execute_price
+#print axioms DyadicRank.TileGrid.eval_price
+#print axioms DyadicRank.TileGrid.eval_compile_le
+#print axioms DyadicRank.TileGrid.eval_correct
+#print axioms DyadicRank.enough_primes
+#print axioms DyadicRank.primes_spec
+#print axioms DyadicRank.prime_bound
+#print axioms DyadicRank.signedCRT_exact
+#print axioms DyadicRank.reconstruct_exact
+#print axioms DyadicRank.Tape.sweep_correct
+#print axioms DyadicRank.Tape.sweep_cost
+#print axioms DyadicRank.Tape.compile_correct
+#print axioms DyadicRank.Tape.conditioned
+#print axioms DyadicRank.Tape.profiles_eq
+#print axioms DyadicRank.Raw.mass_bound
+#print axioms DyadicRank.Raw.reverse_cost
+#print axioms DyadicRank.Raw.output_exact
+#print axioms DyadicRank.Raw.residue_count
+#print axioms DyadicRank.Bits.plus_spec
+#print axioms DyadicRank.Bits.times_spec
+#print axioms DyadicRank.Gram.cap_bits
+#print axioms DyadicRank.Gram.gram_rank
+#print axioms DyadicRank.Gram.scaled
+#print axioms DyadicRank.Gram.good_det
+#print axioms DyadicRank.Gram.crt_exact
+
+#print axioms DyadicRank.bicliqueCount_eq
+#print axioms DyadicRank.Necklace.orbit_size
+#print axioms DyadicRank.Necklace.normalization
+#print axioms DyadicRank.Necklace.count_eq
+#print axioms DyadicRank.lift_width
+#print axioms DyadicRank.Net.point_rank
+#print axioms DyadicRank.Net.kernel_eq
+#print axioms DyadicRank.Net.kernel_width
+#print axioms DyadicRank.Net.requests_width
+#print axioms DyadicRank.Net.scalar_eq
+#print axioms DyadicRank.Binary.tags
+#print axioms DyadicRank.Binary.occupied
+#print axioms DyadicRank.Binary.walsh_eq
+#print axioms DyadicRank.Binary.work_eq
+#print axioms DyadicRank.Binary.eval_hist
+
+#check DyadicRank.Pivot.modularRows_spec
+#check DyadicRank.Sparse.factor
+#check DyadicRank.Sparse.totalPrice
+#check DyadicRank.Hier.build_product
+#check DyadicRank.Sparse.raw_product
+#print axioms DyadicRank.Pivot.selected
+#print axioms DyadicRank.Pivot.witness
+#print axioms DyadicRank.Pivot.reduction_le
+#print axioms DyadicRank.Pivot.detects
+#print axioms DyadicRank.Pivot.modularRows_spec
+#print axioms DyadicRank.Sparse.gram_eq
+#print axioms DyadicRank.Sparse.keep_spec
+#print axioms DyadicRank.Sparse.merge
+#print axioms DyadicRank.Sparse.tree_basis
+#print axioms DyadicRank.Sparse.rounds_le
+#print axioms DyadicRank.Sparse.plan_bound
+#print axioms DyadicRank.Sparse.numerator_bound
+#print axioms DyadicRank.Sparse.table_eq
+#print axioms DyadicRank.Sparse.plan_det
+#print axioms DyadicRank.Sparse.factor
+#print axioms DyadicRank.Sparse.projection_le
+#print axioms DyadicRank.Sparse.factorPrice_le
+#print axioms DyadicRank.Hier.mv_ok
+#print axioms DyadicRank.Hier.update_ok
+#print axioms DyadicRank.Hier.product_ok
+#print axioms DyadicRank.Hier.product_width
+#print axioms DyadicRank.Hier.mulCost_le
+#print axioms DyadicRank.Hier.build_product
+#print axioms DyadicRank.Sparse.strip_ok
+#print axioms DyadicRank.Sparse.build_ok
+#print axioms DyadicRank.Sparse.build_fits
+#print axioms DyadicRank.Sparse.raw_product
+#print axioms DyadicRank.Sparse.arcs_split
+#print axioms DyadicRank.Sparse.cutPrice_le
+#print axioms DyadicRank.Sparse.totalPrice
+
+#check DyadicRank.Hier.raw_path
+#check DyadicRank.Hier.raw_parallel
+#check DyadicRank.Hier.raw_biclique
+#check DyadicRank.Sparse.common_bits
+#check DyadicRank.Hier.signed_schedule
+#print axioms DyadicRank.Hier.accumulate_eq
+#print axioms DyadicRank.Hier.flip_cost
+#print axioms DyadicRank.Hier.product_mixed
+#print axioms DyadicRank.Hier.scale_ok
+#print axioms DyadicRank.Hier.scaleCost_le
+#print axioms DyadicRank.Hier.chain_fits
+#print axioms DyadicRank.Hier.stored_kernel
+#print axioms DyadicRank.Hier.stored_ok
+#print axioms DyadicRank.Hier.chainCost_le
+#print axioms DyadicRank.Hier.raw_path
+#print axioms DyadicRank.Hier.point_eq
+#print axioms DyadicRank.Hier.dimensions
+#print axioms DyadicRank.Hier.pair_eq
+#print axioms DyadicRank.Hier.rectangle_eq
+#print axioms DyadicRank.Hier.count_eq
+#print axioms DyadicRank.Hier.run_eq
+#print axioms DyadicRank.Hier.raw_parallel
+#print axioms DyadicRank.Hier.inject_eq
+#print axioms DyadicRank.Hier.raw_biclique
+#print axioms DyadicRank.Hier.rectCost_le
+#print axioms DyadicRank.Hier.traversal_le
+#print axioms DyadicRank.Hier.work_le
+#print axioms DyadicRank.Sparse.asStrip_ok
+#print axioms DyadicRank.Sparse.over_fits
+#print axioms DyadicRank.Sparse.common_pos
+#print axioms DyadicRank.Sparse.common_bits
+#print axioms DyadicRank.Sparse.build_mod
+#print axioms DyadicRank.Hier.total_parallel
+#print axioms DyadicRank.Hier.total_bound
+#print axioms DyadicRank.Hier.fieldRun_eq
+#print axioms DyadicRank.Hier.exactRun_eq
+#print axioms DyadicRank.Hier.chosen_le
+#print axioms DyadicRank.Hier.price_le
+#print axioms DyadicRank.Hier.signed_schedule
+
+
+set_option maxRecDepth 4096 in
+example : Bits.reciprocal 3 7 3 = (5,288) := by decide
+example : Bits.reciprocal 1 2 1 = (1,16) := by decide
+example : Bits.divide 4 12 6 60 = (5,0,30) := by decide
+example : Bits.divide 4 12 6 59 = (4,11,30) := by decide
+example : (Route.mask ([3,1,3,1,3] : List (Fin 4))).keys = [1,3] := by decide
+example : Route.hits (Route.mask ([3,1,3] : List (Fin 4))) [2,1,0,3] = (2,12) := by decide
+
+#check DyadicRank.Route.routed_total
+#check DyadicRank.Route.trace_le
+#check DyadicRank.Route.order_selection
+#check DyadicRank.Bits.word_basis
+#check DyadicRank.Bits.multiplyAdd_spec
+#check DyadicRank.Sieve.literal
+#check DyadicRank.Sieve.finish_spec
+#check DyadicRank.Sieve.all_calls
+#print axioms DyadicRank.Route.Trie.read_put
+#print axioms DyadicRank.Route.Trie.put_size
+#print axioms DyadicRank.Route.pack_spec
+#print axioms DyadicRank.Route.pack_cost
+#print axioms DyadicRank.Route.pack_space
+#print axioms DyadicRank.Route.hits_spec
+#print axioms DyadicRank.Route.panel_spec
+#print axioms DyadicRank.Route.panel_cost
+#print axioms DyadicRank.Route.dot_spec
+#print axioms DyadicRank.Route.query_eq
+#print axioms DyadicRank.Route.route_cost
+#print axioms DyadicRank.Route.order_cost
+#print axioms DyadicRank.Route.support_eq
+#print axioms DyadicRank.Route.materialize_eq
+#print axioms DyadicRank.Route.batch_le
+#print axioms DyadicRank.Route.queries_le
+#print axioms DyadicRank.Route.order_access
+#print axioms DyadicRank.Route.addresses
+#print axioms DyadicRank.Route.trace_le
+#print axioms DyadicRank.Route.routed_total
+#print axioms DyadicRank.Route.selectPanel_spec
+#print axioms DyadicRank.Route.selection_le
+#print axioms DyadicRank.Route.order_selection
+#print axioms DyadicRank.Hier.masked_bound
+#print axioms DyadicRank.Hier.count_cast
+#print axioms DyadicRank.Hier.fieldOn_eq
+#print axioms DyadicRank.Hier.exactOn_eq
+#print axioms DyadicRank.Hier.price_at
+#print axioms DyadicRank.Bits.divide_spec
+#print axioms DyadicRank.Bits.times_aux
+#print axioms DyadicRank.Bits.power_spec
+#print axioms DyadicRank.Bits.reciprocal_spec
+#print axioms DyadicRank.Bits.reduce_spec
+#print axioms DyadicRank.Bits.cell_spec
+#print axioms DyadicRank.Bits.pivot_spec
+#print axioms DyadicRank.Bits.eliminate_spec
+#print axioms DyadicRank.Bits.select_spec
+#print axioms DyadicRank.Bits.trial_spec
+#print axioms DyadicRank.Bits.trials_spec
+#print axioms DyadicRank.Bits.cubic
+#print axioms DyadicRank.Bits.prime_fits
+#print axioms DyadicRank.Bits.gramTrials_spec
+#print axioms DyadicRank.Bits.tree_price
+#print axioms DyadicRank.Bits.word_basis
+#print axioms DyadicRank.Bits.dotAdd_spec
+#print axioms DyadicRank.Bits.multiplyAdd_spec
+#print axioms DyadicRank.Bits.tile_cubic
+#print axioms DyadicRank.Sieve.initial
+#print axioms DyadicRank.Sieve.merge_small
+#print axioms DyadicRank.Sieve.visit_eq
+#print axioms DyadicRank.Sieve.visit_const
+#print axioms DyadicRank.Sieve.visit_le
+#print axioms DyadicRank.Sieve.leaf_eq
+#print axioms DyadicRank.Sieve.labeled_eq
+#print axioms DyadicRank.Sieve.literal
+#print axioms DyadicRank.Sieve.normalized_eq
+#print axioms DyadicRank.Sieve.exponent_mono
+#print axioms DyadicRank.Sieve.overhead_le
+#print axioms DyadicRank.Sieve.terminal_le
+#print axioms DyadicRank.Sieve.all_calls
+#print axioms DyadicRank.Sieve.choices_card
+#print axioms DyadicRank.Sieve.edges_inj
+#print axioms DyadicRank.Sieve.normalized_edges
+#print axioms DyadicRank.Sieve.numerator_le
+#print axioms DyadicRank.Sieve.numerator_eq
+#print axioms DyadicRank.Sieve.finish_spec
+#print axioms DyadicRank.Sieve.subtotals
+#print axioms DyadicRank.Sieve.accumulator
+
+#check DyadicRank.Four.corrected
+#check DyadicRank.Tape.stacked_conditioned
+#check DyadicRank.Hier.dual_count
+#print axioms DyadicRank.Tape.replay
+#print axioms DyadicRank.Tape.storage
+#print axioms DyadicRank.Tape.stacked_spec
+#print axioms DyadicRank.Tape.stacked_conditioned
+#print axioms DyadicRank.Hier.map_holds
+#print axioms DyadicRank.Hier.dual_fits
+#print axioms DyadicRank.Hier.dual_count
+#print axioms DyadicRank.Four.trace_eq
+#print axioms DyadicRank.Four.injective_sum
+#print axioms DyadicRank.Four.first_eq
+#print axioms DyadicRank.Four.both_eq
+#print axioms DyadicRank.Four.corrected
+
+/- Identity labelings are injective; alternating ones are not. -/
+example : CycleKernel.pattern Six.shapes (fun i : ZMod 6 => i) = 12 := by decide +kernel
+example : CycleKernel.pattern Six.shapes ![(0 : Fin 2), 1, 0, 1, 0, 1] = 0 := by decide +kernel
+example : CycleKernel.pattern Seven.shapes (fun i : ZMod 7 => i) = 14 := by decide +kernel
+example : CycleKernel.pattern Seven.shapes ![(0 : Fin 3), 1, 0, 1, 0, 1, 2] = 0 := by
+  decide +kernel
+example : CycleKernel.pattern Eight.shapes (fun i : ZMod 8 => i) = 16 := by decide +kernel
+example : CycleKernel.pattern Eight.shapes ![(0 : Fin 3), 1, 2, 0, 1, 2, 0, 1] = 0 := by
+  decide +kernel
+
+#check DyadicRank.Six.corrected
+#check DyadicRank.Seven.corrected
+#check DyadicRank.Eight.corrected
+#print axioms DyadicRank.CycleKernel.mem_canon
+#print axioms DyadicRank.CycleKernel.canon_mem
+#print axioms DyadicRank.CycleKernel.pattern_eq
+#print axioms DyadicRank.CycleKernel.walk_turn
+#print axioms DyadicRank.CycleKernel.motion_sum
+#print axioms DyadicRank.CycleKernel.pattern_sum
+#print axioms DyadicRank.CycleKernel.labeled_sum
+#print axioms DyadicRank.CycleKernel.scaled
+#print axioms DyadicRank.CycleKernel.labeled_eq
+#print axioms DyadicRank.CycleKernel.sum_motions
+#print axioms DyadicRank.CycleKernel.turn_mul
+#print axioms DyadicRank.CycleKernel.pattern_turn
+#print axioms DyadicRank.CycleKernel.loopless_turn
+#print axioms DyadicRank.CycleKernel.distinct_turn
+#print axioms DyadicRank.CycleKernel.ofList_act
+#print axioms DyadicRank.CycleKernel.least_eq
+#print axioms DyadicRank.CycleKernel.covers_spec
+#print axioms DyadicRank.CycleKernel.walk_folds
+#print axioms DyadicRank.CycleKernel.hom_folds
+#print axioms DyadicRank.Six.table
+#print axioms DyadicRank.Six.hom_eq
+#print axioms DyadicRank.Six.hom_nil
+#print axioms DyadicRank.Six.hom_02
+#print axioms DyadicRank.Six.hom_03
+#print axioms DyadicRank.Six.hom_0213
+#print axioms DyadicRank.Six.hom_0235
+#print axioms DyadicRank.Six.hom_0214
+#print axioms DyadicRank.Six.hom_0314
+#print axioms DyadicRank.Six.hom_031425
+#print axioms DyadicRank.Six.hom_021435
+#print axioms DyadicRank.Six.hom_0224
+#print axioms DyadicRank.Six.hom_022413
+#print axioms DyadicRank.Six.hom_02241335
+#print axioms DyadicRank.Six.corrected
+#print axioms DyadicRank.Seven.table
+#print axioms DyadicRank.Seven.hom_eq
+#print axioms DyadicRank.Seven.pow_three_comm
+#print axioms DyadicRank.Seven.hom_nil
+#print axioms DyadicRank.Seven.hom_02
+#print axioms DyadicRank.Seven.hom_03
+#print axioms DyadicRank.Seven.hom_0213
+#print axioms DyadicRank.Seven.hom_0316
+#print axioms DyadicRank.Seven.hom_0224
+#print axioms DyadicRank.Seven.hom_0513
+#print axioms DyadicRank.Seven.hom_0514
+#print axioms DyadicRank.Seven.hom_0314
+#print axioms DyadicRank.Seven.hom_0315
+#print axioms DyadicRank.Seven.hom_023546
+#print axioms DyadicRank.Seven.hom_051326
+#print axioms DyadicRank.Seven.hom_031524
+#print axioms DyadicRank.Seven.hom_022413
+#print axioms DyadicRank.Seven.hom_022435
+#print axioms DyadicRank.Seven.hom_022436
+#print axioms DyadicRank.Seven.hom_031526
+#print axioms DyadicRank.Seven.hom_02241335
+#print axioms DyadicRank.Seven.hom_02251346
+#print axioms DyadicRank.Seven.hom_02251436
+#print axioms DyadicRank.Seven.corrected
+#print axioms DyadicRank.Eight.checked1
+#print axioms DyadicRank.Eight.checked2
+#print axioms DyadicRank.Eight.checked3
+#print axioms DyadicRank.Eight.table
+#print axioms DyadicRank.Eight.fold_nil
+#print axioms DyadicRank.Eight.fold_02
+#print axioms DyadicRank.Eight.fold_03
+#print axioms DyadicRank.Eight.fold_04
+#print axioms DyadicRank.Eight.fold_0204
+#print axioms DyadicRank.Eight.fold_0205
+#print axioms DyadicRank.Eight.fold_0213
+#print axioms DyadicRank.Eight.fold_0214
+#print axioms DyadicRank.Eight.fold_0215
+#print axioms DyadicRank.Eight.fold_0235
+#print axioms DyadicRank.Eight.fold_0236
+#print axioms DyadicRank.Eight.fold_0237
+#print axioms DyadicRank.Eight.fold_0246
+#print axioms DyadicRank.Eight.fold_0314
+#print axioms DyadicRank.Eight.fold_0315
+#print axioms DyadicRank.Eight.fold_0316
+#print axioms DyadicRank.Eight.fold_0347
+#print axioms DyadicRank.Eight.fold_0415
+#print axioms DyadicRank.Eight.fold_0426
+#print axioms DyadicRank.Eight.fold_020406
+#print axioms DyadicRank.Eight.fold_020413
+#print axioms DyadicRank.Eight.fold_020415
+#print axioms DyadicRank.Eight.fold_020416
+#print axioms DyadicRank.Eight.fold_020417
+#print axioms DyadicRank.Eight.fold_020457
+#print axioms DyadicRank.Eight.fold_020513
+#print axioms DyadicRank.Eight.fold_020514
+#print axioms DyadicRank.Eight.fold_020536
+#print axioms DyadicRank.Eight.fold_020537
+#print axioms DyadicRank.Eight.fold_020546
+#print axioms DyadicRank.Eight.fold_021346
+#print axioms DyadicRank.Eight.fold_021347
+#print axioms DyadicRank.Eight.fold_021435
+#print axioms DyadicRank.Eight.fold_021436
+#print axioms DyadicRank.Eight.fold_021437
+#print axioms DyadicRank.Eight.fold_021457
+#print axioms DyadicRank.Eight.fold_021536
+#print axioms DyadicRank.Eight.fold_021537
+#print axioms DyadicRank.Eight.fold_021546
+#print axioms DyadicRank.Eight.fold_023647
+#print axioms DyadicRank.Eight.fold_023746
+#print axioms DyadicRank.Eight.fold_031425
+#print axioms DyadicRank.Eight.fold_031426
+#print axioms DyadicRank.Eight.fold_031526
+#print axioms DyadicRank.Eight.fold_031547
+#print axioms DyadicRank.Eight.fold_031625
+#print axioms DyadicRank.Eight.fold_041526
+#print axioms DyadicRank.Eight.fold_02040613
+#print axioms DyadicRank.Eight.fold_02040615
+#print axioms DyadicRank.Eight.fold_02041315
+#print axioms DyadicRank.Eight.fold_02041316
+#print axioms DyadicRank.Eight.fold_02041357
+#print axioms DyadicRank.Eight.fold_02041517
+#print axioms DyadicRank.Eight.fold_02041536
+#print axioms DyadicRank.Eight.fold_02041537
+#print axioms DyadicRank.Eight.fold_02041635
+#print axioms DyadicRank.Eight.fold_02041657
+#print axioms DyadicRank.Eight.fold_02041735
+#print axioms DyadicRank.Eight.fold_02051316
+#print axioms DyadicRank.Eight.fold_02051346
+#print axioms DyadicRank.Eight.fold_02051347
+#print axioms DyadicRank.Eight.fold_02051416
+#print axioms DyadicRank.Eight.fold_02051436
+#print axioms DyadicRank.Eight.fold_02051437
+#print axioms DyadicRank.Eight.fold_02053647
+#print axioms DyadicRank.Eight.fold_02053746
+#print axioms DyadicRank.Eight.fold_02134657
+#print axioms DyadicRank.Eight.fold_02143657
+#print axioms DyadicRank.Eight.fold_02153647
+#print axioms DyadicRank.Eight.fold_02153746
+#print axioms DyadicRank.Eight.fold_03152647
+#print axioms DyadicRank.Eight.fold_03162547
+#print axioms DyadicRank.Eight.fold_04152637
+#print axioms DyadicRank.Eight.fold_0204061315
+#print axioms DyadicRank.Eight.fold_0204061357
+#print axioms DyadicRank.Eight.fold_0204061537
+#print axioms DyadicRank.Eight.fold_0204131657
+#print axioms DyadicRank.Eight.fold_0204151736
+#print axioms DyadicRank.Eight.fold_0205131647
+#print axioms DyadicRank.Eight.fold_0205141637
+#print axioms DyadicRank.Eight.fold_020406131517
+#print axioms DyadicRank.Eight.corrected
+
+#check DyadicRank.Binary.capped_spec
+#check DyadicRank.Binary.prune_le
+#print axioms DyadicRank.Binary.early_spec
+#print axioms DyadicRank.Binary.capped_spec
+#print axioms DyadicRank.Binary.retained
+#print axioms DyadicRank.Binary.prune_step
+#print axioms DyadicRank.Binary.prune_le
+
+/- Two repeated hits and an excluded key. Both rows share the same array. -/
+set_option maxRecDepth 4096 in
+example :
+    let u := Arena.writePanel (fun _ => [2,2,0]) [0,1] [2] (Arena.Heap.start 3)
+    let t := Arena.query u.1 u.2 0 1
+    (t.value,t.reads,t.columns) = (1,9,3) := by decide
+
+example : Wide.multiply 6 7 3 5 = (35,36) := by decide
+
+/- Both ends of the signed interval, in opposite prime orders. -/
+set_option maxRecDepth 4096 in
+example : (Radix.recover 2 4 2 (fun q => if q = 2 then 0 else 1) [2,3]).1 = -2 := by decide
+set_option maxRecDepth 4096 in
+example : (Radix.recover 2 4 2 (fun q => if q = 2 then 0 else 2) [3,2]).1 = 2 := by decide
+
+#check DyadicRank.Arena.query_eq
+#check DyadicRank.Arena.assemble_eq
+#check DyadicRank.Arena.compiled
+#check DyadicRank.Arena.directed_spec
+#check DyadicRank.Arena.from_lists
+#print axioms DyadicRank.Arena.Heap.push_ext
+#print axioms DyadicRank.Arena.Heap.put_effect
+#print axioms DyadicRank.Arena.Heap.seek_put
+#print axioms DyadicRank.Arena.addr_set
+#print axioms DyadicRank.Arena.get_set
+#print axioms DyadicRank.Arena.row_spec
+#print axioms DyadicRank.Arena.panel_written
+#print axioms DyadicRank.Arena.directory_fee
+#print axioms DyadicRank.Arena.tree_written
+#print axioms DyadicRank.Arena.unpack_eq
+#print axioms DyadicRank.Arena.query_eq
+#print axioms DyadicRank.Arena.ready
+#print axioms DyadicRank.Arena.assemble_eq
+#print axioms DyadicRank.Arena.exclusions_eq
+#print axioms DyadicRank.Arena.evaluate_eq
+#print axioms DyadicRank.Arena.signed
+#print axioms DyadicRank.Arena.copies_spec
+#print axioms DyadicRank.Arena.decode_encode
+#print axioms DyadicRank.Arena.array_restore
+#print axioms DyadicRank.Arena.roundtrip
+#print axioms DyadicRank.Arena.compiled
+#print axioms DyadicRank.Arena.execute_word
+#print axioms DyadicRank.Arena.execute_reads
+#print axioms DyadicRank.Arena.directed_spec
+#print axioms DyadicRank.Arena.visit_spec
+#print axioms DyadicRank.Arena.measured_le
+#print axioms DyadicRank.Arena.from_lists
+
+#print axioms DyadicRank.Wide.multiply_spec
+#print axioms DyadicRank.Wide.finish_spec
+
+#check DyadicRank.Radix.recover_spec
+#print axioms DyadicRank.Radix.reduceNat_spec
+#print axioms DyadicRank.Radix.digit_spec
+#print axioms DyadicRank.Radix.corrected
+#print axioms DyadicRank.Radix.step_spec
+#print axioms DyadicRank.Radix.accumulate_spec
+#print axioms DyadicRank.Radix.recover_spec
+#print axioms DyadicRank.Radix.product_fits
+#print axioms DyadicRank.Radix.stream_eq
+#print axioms DyadicRank.Radix.output_eq
+
+#print axioms DyadicRank.Sieve.price_list_le
+
+#check DyadicRank.WordSieve.run_spec
+#check DyadicRank.WordSieve.radius
+#check DyadicRank.WordSieve.solve_eq
+#check DyadicRank.WordSieve.from_lists
+#check DyadicRank.WordSieve.divideCopies_spec
+#check DyadicRank.WordSieve.leaves_le
+#print axioms DyadicRank.WordSieve.subtract_spec
+#print axioms DyadicRank.WordSieve.collect_spec
+#print axioms DyadicRank.WordSieve.combine_spec
+#print axioms DyadicRank.WordSieve.run_spec
+#print axioms DyadicRank.WordSieve.price_bound
+#print axioms DyadicRank.WordSieve.target_eq
+#print axioms DyadicRank.WordSieve.radius
+#print axioms DyadicRank.WordSieve.input_spec
+#print axioms DyadicRank.WordSieve.leaf_spec
+#print axioms DyadicRank.WordSieve.evaluate_spec
+#print axioms DyadicRank.WordSieve.rounds_le
+#print axioms DyadicRank.WordSieve.length_le
+#print axioms DyadicRank.WordSieve.bits_le
+#print axioms DyadicRank.WordSieve.trial_spec
+#print axioms DyadicRank.WordSieve.answer_eq
+#print axioms DyadicRank.WordSieve.charged_eq
+#print axioms DyadicRank.WordSieve.fits
+#print axioms DyadicRank.WordSieve.solve_eq
+#print axioms DyadicRank.WordSieve.solve_spec
+#print axioms DyadicRank.WordSieve.from_lists
+#print axioms DyadicRank.WordSieve.divideCopies_spec
+#print axioms DyadicRank.WordSieve.leaves_le
+
+/- Mark six twice. At N = 8 there are five writes, eight initial
+doubles, five increments and thirteen comparisons of five bits each. -/
+set_option maxRecDepth 4096 in
+example : PrimeTable.enumerate 8 = ([2,3,5,7],130) := by decide
+example : (PrimeTable.layers 8 8).writes = 5 := by decide
+example : PrimeTable.enumerate 0 = ([],0) := by decide
+example : PrimeTable.enumerate 1 = ([],6) := by decide
+example : PrimeTable.screen 3 4 10 [2,3,5,7] = ([3,7],64) := by decide
+/- The remainder tree on the same table gives the residues of 10, and the
+survivors agree with the direct screen. -/
+example : (Batch.ModTree.node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 5) (.leaf 7))).residues 10 =
+    [0,1,0,3] := by decide
+example : PrimeTable.survivors [2,3,5,7] [0,1,0,3] = [3,7] := by decide
+/- Its preorder arrays of products and residues, and the 35 logged
+accesses of the build, the root reduction and the descent. -/
+example : (Batch.ModTree.node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 5) (.leaf 7))).prods =
+    [210,6,2,3,35,5,7] := by decide
+example : (Batch.ModTree.node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 5) (.leaf 7))).resids 10 =
+    [10,4,0,1,10,0,3] := by decide
+example : ((Batch.ModTree.node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 5) (.leaf 7))).accessLog
+    10).length = 35 ∧
+    ((Batch.ModTree.node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 5) (.leaf 7))).accessLog
+      10).sum = 105 := by decide
+example : Cache.readInt (Cache.bias 4 (-15)) = -15 := by decide
+example : Cache.readInt (Cache.bias 4 15) = 15 := by decide
+
+#check DyadicRank.PrimeTable.scan_sorted
+#check DyadicRank.PrimeTable.writes_le
+#check DyadicRank.PrimeTable.enumerate_eq
+#check DyadicRank.PrimeTable.bank_eq
+#check DyadicRank.PrimeTable.find_spec
+#print axioms DyadicRank.PrimeTable.strike_size
+#print axioms DyadicRank.PrimeTable.strike_mem
+#print axioms DyadicRank.PrimeTable.strike_cost
+#print axioms DyadicRank.PrimeTable.cross_mem
+#print axioms DyadicRank.PrimeTable.layers_size
+#print axioms DyadicRank.PrimeTable.layers_mem
+#print axioms DyadicRank.PrimeTable.accept_iff
+#print axioms DyadicRank.PrimeTable.scan_eq
+#print axioms DyadicRank.PrimeTable.scan_sorted
+#print axioms DyadicRank.PrimeTable.block
+#print axioms DyadicRank.PrimeTable.dyadic
+#print axioms DyadicRank.PrimeTable.layers_cost
+#print axioms DyadicRank.PrimeTable.writes_le
+#print axioms DyadicRank.PrimeTable.transfers_le
+#print axioms DyadicRank.PrimeTable.scan_prefix
+#print axioms DyadicRank.PrimeTable.filtered
+#print axioms DyadicRank.PrimeTable.first
+#print axioms DyadicRank.PrimeTable.take_eq
+#print axioms DyadicRank.PrimeTable.request_le
+#print axioms DyadicRank.PrimeTable.supply_eq
+#print axioms DyadicRank.PrimeTable.advance_spec
+#print axioms DyadicRank.PrimeTable.runRow_spec
+#print axioms DyadicRank.PrimeTable.runTable_spec
+#print axioms DyadicRank.PrimeTable.columns_le
+#print axioms DyadicRank.PrimeTable.enumerate_eq
+#print axioms DyadicRank.PrimeTable.bank_eq
+#print axioms DyadicRank.PrimeTable.screen_eq
+#print axioms DyadicRank.PrimeTable.find_spec
+
+#check DyadicRank.Batch.remainders_spec
+#check DyadicRank.PrimeTable.batch_spec
+#check DyadicRank.PrimeTable.batch_quasi
+#check DyadicRank.Cache.exclusion_le
+#print axioms DyadicRank.Batch.lt_two_pow
+#print axioms DyadicRank.Batch.bits_mono
+#print axioms DyadicRank.Batch.bits_le
+#print axioms DyadicRank.Batch.bits_mul
+#print axioms DyadicRank.Batch.quasi
+#print axioms DyadicRank.Batch.ModTree.bits_prod
+#print axioms DyadicRank.Batch.ModTree.prod_pos
+#print axioms DyadicRank.Batch.ModTree.down_mod
+#print axioms DyadicRank.Batch.ModTree.residues_eq
+#print axioms DyadicRank.Batch.ModTree.mulCost_le
+#print axioms DyadicRank.Batch.ModTree.modCost_le
+#print axioms DyadicRank.Batch.ModTree.cost_le
+#print axioms DyadicRank.Batch.balanced_toList
+#print axioms DyadicRank.Batch.balanced_height
+#print axioms DyadicRank.Batch.balanced_weight
+#print axioms DyadicRank.Batch.balanced_weight_le
+#print axioms DyadicRank.Batch.remainders_spec
+#print axioms DyadicRank.PrimeTable.survivors_eq
+#print axioms DyadicRank.PrimeTable.scan_pos
+#print axioms DyadicRank.PrimeTable.scan_length
+#print axioms DyadicRank.PrimeTable.scan_bits
+#print axioms DyadicRank.PrimeTable.batch_spec
+#print axioms DyadicRank.PrimeTable.batch_eq_find
+#print axioms DyadicRank.PrimeTable.batch_quasi
+#print axioms DyadicRank.PrimeTable.direct
+#print axioms DyadicRank.PrimeTable.tree
+#print axioms DyadicRank.Cache.bits_product
+#print axioms DyadicRank.Cache.exclusionCost_le
+#print axioms DyadicRank.Cache.divisor_bits
+#print axioms DyadicRank.Cache.exclusionWeight_le
+#print axioms DyadicRank.Cache.exclusion_le
+
+#check DyadicRank.Batch.laidCost_le
+#check DyadicRank.Batch.laid_words
+#check DyadicRank.PrimeTable.laid_spec
+#check DyadicRank.PrimeTable.laid_quasi
+#check DyadicRank.Cache.exclusion_laid
+#print axioms DyadicRank.Batch.wordsFor_le
+#print axioms DyadicRank.Batch.wordsFor_sum
+#print axioms DyadicRank.Batch.bits_mod
+#print axioms DyadicRank.Batch.ModTree.length_prods
+#print axioms DyadicRank.Batch.ModTree.length_resids
+#print axioms DyadicRank.Batch.ModTree.prods_bits
+#print axioms DyadicRank.Batch.ModTree.resids_bits
+#print axioms DyadicRank.Batch.ModTree.buildLog_sum
+#print axioms DyadicRank.Batch.ModTree.buildLog_length
+#print axioms DyadicRank.Batch.ModTree.descentLog_sum
+#print axioms DyadicRank.Batch.ModTree.descentLog_length
+#print axioms DyadicRank.Batch.ModTree.accessLog_sum
+#print axioms DyadicRank.Batch.ModTree.accessLog_length
+#print axioms DyadicRank.Batch.balanced_nodes
+#print axioms DyadicRank.Batch.laidCost_le
+#print axioms DyadicRank.Batch.laid_words
+#print axioms DyadicRank.PrimeTable.laid_spec
+#print axioms DyadicRank.PrimeTable.laid_quasi
+#print axioms DyadicRank.PrimeTable.laidTree
+#print axioms DyadicRank.Cache.exclusionLog_sum
+#print axioms DyadicRank.Cache.exclusionLog_length
+#print axioms DyadicRank.Cache.exclusionLaid_le
+#print axioms DyadicRank.Cache.exclusion_laid
+
+/- Modulo `2^16+1` the word `2^16` is `-1`, so its products are negations
+at 36 adder cells. Integers below `2^3` are multiplied by the schoolbook
+routine at level three. -/
+example : Fermat.mulMod 4 (2^16) 12345 = (53192, 36) := by decide
+example : Fermat.mulMod 4 777 (2^16) = (64760, 36) := by decide
+example : Fermat.natMul 3 5 7 = (35, 360) := by decide +kernel
+
+#check DyadicRank.Transform.fft_spec
+#check DyadicRank.Transform.nconv_eq
+#check DyadicRank.Fermat.step_value
+#check DyadicRank.Fermat.mulMod_spec
+#check DyadicRank.Fermat.natMul_spec
+#check DyadicRank.Batch.products_run
+#check DyadicRank.Cache.exclusion_fermat
+#print axioms DyadicRank.Transform.dft_split
+#print axioms DyadicRank.Transform.fft_spec
+#print axioms DyadicRank.Transform.fft_cost
+#print axioms DyadicRank.Transform.sum_pow_eq_zero
+#print axioms DyadicRank.Transform.dft_mul
+#print axioms DyadicRank.Transform.cconv_twist
+#print axioms DyadicRank.Transform.nconv_eq
+#print axioms DyadicRank.Transform.dft_congr
+#print axioms DyadicRank.Transform.nconv_mul
+#print axioms DyadicRank.Transform.nconv_cast
+#print axioms DyadicRank.Transform.lowSum_add_highSum
+#print axioms DyadicRank.Fermat.minus_spec
+#print axioms DyadicRank.Fermat.fermat_le
+#print axioms DyadicRank.Fermat.two_pow_eq
+#print axioms DyadicRank.Fermat.two_pow_mod
+#print axioms DyadicRank.Fermat.fold_spec
+#print axioms DyadicRank.Fermat.shiftLow_spec
+#print axioms DyadicRank.Fermat.shift_spec
+#print axioms DyadicRank.Fermat.butterfly_spec
+#print axioms DyadicRank.Fermat.half_add_inner
+#print axioms DyadicRank.Fermat.pieces_len
+#print axioms DyadicRank.Fermat.wid_eq
+#print axioms DyadicRank.Fermat.tw_pieces
+#print axioms DyadicRank.Fermat.pieces_wid
+#print axioms DyadicRank.Fermat.entry_room
+#print axioms DyadicRank.Fermat.wid_le
+#print axioms DyadicRank.Fermat.place_lt
+#print axioms DyadicRank.Fermat.digits_sum
+#print axioms DyadicRank.Fermat.gather_spec
+#print axioms DyadicRank.Fermat.decode
+#print axioms DyadicRank.Fermat.fermat_fft
+#print axioms DyadicRank.Fermat.root_neg
+#print axioms DyadicRank.Fermat.fwd_spec
+#print axioms DyadicRank.Fermat.pointwise_spec
+#print axioms DyadicRank.Fermat.bwd_spec
+#print axioms DyadicRank.Fermat.split_spec
+#print axioms DyadicRank.Fermat.combine_spec
+#print axioms DyadicRank.Fermat.step_cost
+#print axioms DyadicRank.Fermat.recombine
+#print axioms DyadicRank.Fermat.conv_value
+#print axioms DyadicRank.Fermat.step_value
+#print axioms DyadicRank.Fermat.base_spec
+#print axioms DyadicRank.Fermat.neg_one_of_val
+#print axioms DyadicRank.Fermat.mulAt_spec
+#print axioms DyadicRank.Fermat.over_le
+#print axioms DyadicRank.Fermat.cellsAt_four
+#print axioms DyadicRank.Fermat.cellsAt_le
+#print axioms DyadicRank.Fermat.mulMod_spec
+#print axioms DyadicRank.Fermat.rate_spec
+#print axioms DyadicRank.Fermat.two_pow_clog_lt
+#print axioms DyadicRank.Fermat.natMul_spec
+#print axioms DyadicRank.Fermat.multiplier
+#print axioms DyadicRank.Batch.Multiplier.mul_spec
+#print axioms DyadicRank.Batch.ModTree.prod_eq
+#print axioms DyadicRank.Batch.ModTree.prodRun_spec
+#print axioms DyadicRank.Batch.products_run
+#print axioms DyadicRank.Batch.products_fermat
+#print axioms DyadicRank.Cache.exclusionRun_spec
+#print axioms DyadicRank.Cache.exclusionRun_laid
+#print axioms DyadicRank.Cache.exclusion_fermat
+
+/- Newton division with an exact multiplication charged one cell per
+operand bit. The reciprocal of 200 at eight bits is `⌊4^8/200⌋ = 327`.
+The quotient of 1000 by 7 is exact after the shift, and the quotient of
+1002 by 3 needs the final correction. The remainder tree on the table
+2, 3, 5, 7 gives the residues of 10 by these divisions. -/
+example : (Newton.recip (M := id) ⟨fun N x y => (x * y, N), fun _ _ _ _ _ => ⟨rfl, le_rfl⟩⟩
+    8 200).1 = 327 := by decide
+example : Newton.divmod (M := id) ⟨fun N x y => (x * y, N), fun _ _ _ _ _ => ⟨rfl, le_rfl⟩⟩
+    1000 7 = (142, 6, 363) := by decide
+example : Newton.divmod (M := id) ⟨fun N x y => (x * y, N), fun _ _ _ _ _ => ⟨rfl, le_rfl⟩⟩
+    1002 3 = (334, 0, 363) := by decide
+example : ((Batch.ModTree.node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 5) (.leaf 7))).run
+    (M := id) ⟨fun N x y => (x * y, N), fun _ _ _ _ _ => ⟨rfl, le_rfl⟩⟩
+    (Newton.divider ⟨fun N x y => (x * y, N), fun _ _ _ _ _ => ⟨rfl, le_rfl⟩⟩
+      ⟨fun _ _ h => h, fun _ _ => le_rfl⟩) 10).1 = [0,1,0,3] := by decide
+
+#check DyadicRank.Newton.recip_spec
+#check DyadicRank.Newton.divmod_spec
+#check DyadicRank.Newton.rate_spec
+#check DyadicRank.Batch.ModTree.run_spec
+#check DyadicRank.Batch.remainders_fermat
+#check DyadicRank.PrimeTable.laidRun_le
+#check DyadicRank.PrimeTable.laid_rate
+#check DyadicRank.PrimeTable.fermat_spec
+#print axioms DyadicRank.Newton.core
+#print axioms DyadicRank.Newton.top
+#print axioms DyadicRank.Newton.step
+#print axioms DyadicRank.Newton.fix_spec
+#print axioms DyadicRank.Newton.newton_spec
+#print axioms DyadicRank.Newton.recipAt_spec
+#print axioms DyadicRank.Newton.recip_spec
+#print axioms DyadicRank.Newton.bits_lo
+#print axioms DyadicRank.Newton.approx
+#print axioms DyadicRank.Newton.divmod_spec
+#print axioms DyadicRank.Newton.rate_spec
+#print axioms DyadicRank.Newton.le_rate
+#print axioms DyadicRank.Newton.divider
+#print axioms DyadicRank.Batch.ModTree.modRun_spec
+#print axioms DyadicRank.Batch.ModTree.mulCost_mono
+#print axioms DyadicRank.Batch.ModTree.run_spec
+#print axioms DyadicRank.Batch.remaindersRun_spec
+#print axioms DyadicRank.PrimeTable.table_pos
+#print axioms DyadicRank.PrimeTable.batchRun_le
+#print axioms DyadicRank.PrimeTable.laidRun_le
+#print axioms DyadicRank.PrimeTable.batchTree
+#print axioms DyadicRank.PrimeTable.laidTreeRun
+#print axioms DyadicRank.PrimeTable.laid_rate
+#print axioms DyadicRank.Fermat.divider
+#print axioms DyadicRank.Fermat.quasi_le
+#print axioms DyadicRank.Batch.remainders_fermat
+#print axioms DyadicRank.PrimeTable.fermatTree
+#print axioms DyadicRank.PrimeTable.fermat_spec
+
+/- The frames of the two recursions. The layout of the schoolbook routine at
+level three is 63, that of level four is 7746 for any budget, and its frame
+at level two is 18 bits. The framed product of 5 and 7 at three bits adds the
+63 of its base frame to the 360 cells. The frames of a division of total
+length thirteen add 11160 to its 363 cells, and those of length ten come to
+9768. -/
+example : Fermat.layoutAt 5 3 = 63 := by decide
+example : Fermat.spaceAt 2 2 = 18 := by decide
+example : Newton.divLayout 10 = 9768 := by decide
+set_option maxRecDepth 8000 in
+example : Fermat.layoutAt 5 4 = 7746 := by decide
+set_option maxRecDepth 8000 in
+example : Fermat.framedMul 3 5 7 = (35, 423) := by decide +kernel
+set_option maxRecDepth 8000 in
+example : (Newton.framed (M := id) ⟨fun N x y => (x * y, N), fun _ _ _ _ _ => ⟨rfl, le_rfl⟩⟩
+    ⟨fun _ _ h => h, fun _ _ => le_rfl⟩).run 1000 7 = (6, 11523) := by decide
+
+#check DyadicRank.Fermat.level_le
+#check DyadicRank.Fermat.layoutMod_le
+#check DyadicRank.Fermat.framedMul_spec
+#check DyadicRank.Fermat.framedRate_spec
+#check DyadicRank.Fermat.natMul_space
+#check DyadicRank.Newton.layoutAt_le
+#check DyadicRank.Newton.divLayout_le
+#check DyadicRank.Newton.framedRate_spec
+#check DyadicRank.Newton.framed
+#check DyadicRank.Fermat.framed_quasi_le
+#check DyadicRank.Batch.remainders_framed
+#check DyadicRank.PrimeTable.framed_spec
+#check DyadicRank.Batch.products_framed
+#check DyadicRank.Cache.exclusion_framed
+#print axioms DyadicRank.Fermat.cellsMod_le
+#print axioms DyadicRank.Fermat.levelSpace_le
+#print axioms DyadicRank.Fermat.spaceAt_lt
+#print axioms DyadicRank.Fermat.levelLog_sum
+#print axioms DyadicRank.Fermat.levelLog_length
+#print axioms DyadicRank.Fermat.poly_le
+#print axioms DyadicRank.Fermat.addr_le
+#print axioms DyadicRank.Fermat.level_le
+#print axioms DyadicRank.Fermat.layoutAt_three
+#print axioms DyadicRank.Fermat.layoutAt_four
+#print axioms DyadicRank.Fermat.layoutAt_le
+#print axioms DyadicRank.Fermat.layoutMod_le
+#print axioms DyadicRank.Fermat.framedMul_spec
+#print axioms DyadicRank.Fermat.framedRate_spec
+#print axioms DyadicRank.Fermat.rate_le_framed
+#print axioms DyadicRank.Fermat.framed
+#print axioms DyadicRank.Fermat.natMul_space
+#print axioms DyadicRank.Newton.bits_le_self
+#print axioms DyadicRank.Newton.frameAt_le
+#print axioms DyadicRank.Newton.frameAt_lt
+#print axioms DyadicRank.Newton.charge_level
+#print axioms DyadicRank.Newton.layoutAt_le
+#print axioms DyadicRank.Newton.divSpace_lt
+#print axioms DyadicRank.Newton.divLayout_le
+#print axioms DyadicRank.Newton.framedRate_spec
+#print axioms DyadicRank.Newton.le_framedRate
+#print axioms DyadicRank.Newton.framed
+#print axioms DyadicRank.Fermat.framedDivider
+#print axioms DyadicRank.Fermat.framed_rate_eq
+#print axioms DyadicRank.Fermat.framed_quasi_le
+#print axioms DyadicRank.Batch.remainders_framed
+#print axioms DyadicRank.PrimeTable.framedTree
+#print axioms DyadicRank.PrimeTable.framed_spec
+#print axioms DyadicRank.Batch.products_framed
+#print axioms DyadicRank.Cache.exclusion_framed
+
+/- The tallied leaf contraction. A cross block of one strip of two features on
+two shores of two vertices each is evaluated as the products of its two
+weighted columns: 15 ring operations for the value 28. Two strips of one
+feature take 23 operations in the small regime at width five, each entry
+being reconstructed at each of the four pairs, and 11 in the paired regime at
+width three. Both give 24. Two strips of two features take 39 operations in
+the paired regime and give 168. An empty group takes three operations, the
+two column sums and their product. A leaf on two vertices with no paths takes
+11 operations and gives 4. -/
+private def unitWeights : Fin 2 → ℤ := fun _ => 1
+private def strip12 : Hier.Strip (Fin 2) ℤ := [(fun _ => 1, fun _ => 1), (fun _ => 2, fun _ => 3)]
+private def strip1 : Hier.Strip (Fin 2) ℤ := [(fun _ => 1, fun _ => 1)]
+private def strip23 : Hier.Strip (Fin 2) ℤ := [(fun _ => 2, fun _ => 3)]
+private def strip121 : Hier.Strip (Fin 2) ℤ := [(fun _ => 1, fun _ => 1), (fun _ => 2, fun _ => 1)]
+private def strip1234 : Hier.Strip (Fin 2) ℤ := [(fun _ => 1, fun _ => 2), (fun _ => 3, fun _ => 4)]
+private def noKernel : Unit → Fin 2 → Fin 2 → ℤ := fun _ _ _ => 0
+
+example : (Hier.blockT 2 unitWeights unitWeights [strip12] Finset.univ Finset.univ).val = 28 ∧
+    ((Hier.blockT 2 unitWeights unitWeights [strip12] Finset.univ Finset.univ : Hier.Tallied ℤ).ops = 15) := by decide
+example : (Hier.blockT 5 unitWeights unitWeights [strip1, strip23] Finset.univ Finset.univ).val = 24 ∧
+    ((Hier.blockT 5 unitWeights unitWeights [strip1, strip23] Finset.univ Finset.univ : Hier.Tallied ℤ).ops = 23) := by decide
+example : (Hier.blockT 3 unitWeights unitWeights [strip1, strip23] Finset.univ Finset.univ).val = 24 ∧
+    ((Hier.blockT 3 unitWeights unitWeights [strip1, strip23] Finset.univ Finset.univ : Hier.Tallied ℤ).ops = 11) := by decide
+example : (Hier.blockT 3 unitWeights unitWeights [strip121, strip1234] Finset.univ Finset.univ).val = 168 ∧
+    ((Hier.blockT 3 unitWeights unitWeights [strip121, strip1234] Finset.univ Finset.univ : Hier.Tallied ℤ).ops = 39) := by decide
+example : (Hier.blockT 3 unitWeights unitWeights [] Finset.univ Finset.univ).val = 4 ∧
+    ((Hier.blockT 3 unitWeights unitWeights [] Finset.univ Finset.univ : Hier.Tallied ℤ).ops = 3) := by decide
+example : (Hier.countT 2 true [] unitWeights unitWeights 0 [0, 1] noKernel).val = 4 ∧
+    ((Hier.countT 2 true [] unitWeights unitWeights 0 [0, 1] noKernel : Hier.Tallied ℤ).ops = 11) := by decide
+
+#check DyadicRank.Hier.sumT_sumT_ops
+#check DyadicRank.Hier.sumT_mul_pure_ops
+#check DyadicRank.Hier.entryT_val
+#check DyadicRank.Hier.entryT_ops
+#check DyadicRank.Hier.pointT_ops
+#check DyadicRank.Hier.leafT_val
+#check DyadicRank.Hier.leafT_ops_le
+#check DyadicRank.Hier.factorT_val
+#check DyadicRank.Hier.factorT_ops_le
+#check DyadicRank.Hier.directT_val
+#check DyadicRank.Hier.directT_ops_le
+#check DyadicRank.Hier.weightedT_ops
+#check DyadicRank.Hier.pairT_val
+#check DyadicRank.Hier.pairT_ops_le
+#check DyadicRank.Hier.blockT_val
+#check DyadicRank.Hier.blockT_ops_le
+#check DyadicRank.Hier.countT_val
+#check DyadicRank.Hier.countT_ops_le
+#check DyadicRank.Hier.countT_ops_rate
+#check DyadicRank.Hier.opColumns
+#check DyadicRank.Hier.plus_le_columns
+#check DyadicRank.Hier.times_le_columns
+#check DyadicRank.Hier.countT_columns_le
+#check DyadicRank.Hier.storedT_val
+#check DyadicRank.Hier.storedT_ops_le
+#check DyadicRank.Hier.storedT_ops_rate
+#print axioms DyadicRank.Hier.sumT_sumT_ops
+#print axioms DyadicRank.Hier.sumT_mul_pure_ops
+#print axioms DyadicRank.Hier.prodT_pure_ops
+#print axioms DyadicRank.Hier.factor_sum
+#print axioms DyadicRank.Hier.entryT_val
+#print axioms DyadicRank.Hier.entryT_ops
+#print axioms DyadicRank.Hier.pointT_val
+#print axioms DyadicRank.Hier.pointT_ops
+#print axioms DyadicRank.Hier.pointT_ops_le
+#print axioms DyadicRank.Hier.leafT_val
+#print axioms DyadicRank.Hier.leafT_ops_le
+#print axioms DyadicRank.Hier.factorT_val
+#print axioms DyadicRank.Hier.factorT_ops_le
+#print axioms DyadicRank.Hier.directT_val
+#print axioms DyadicRank.Hier.directT_ops_le
+#print axioms DyadicRank.Hier.featureT_val
+#print axioms DyadicRank.Hier.featureT_ops
+#print axioms DyadicRank.Hier.weightedT_val
+#print axioms DyadicRank.Hier.weightedT_ops
+#print axioms DyadicRank.Hier.momentT_val
+#print axioms DyadicRank.Hier.momentT2_val
+#print axioms DyadicRank.Hier.pairingT_val
+#print axioms DyadicRank.Hier.pairT_val
+#print axioms DyadicRank.Hier.pairT_ops_le
+#print axioms DyadicRank.Hier.blockT_val
+#print axioms DyadicRank.Hier.blockT_ops_le
+#print axioms DyadicRank.Hier.countT_val
+#print axioms DyadicRank.Hier.countT_ops_le
+#print axioms DyadicRank.Hier.countT_rate
+#print axioms DyadicRank.Hier.countT_ops_rate
+#print axioms DyadicRank.Hier.opColumns
+#print axioms DyadicRank.Hier.plus_le_columns
+#print axioms DyadicRank.Hier.times_le_columns
+#print axioms DyadicRank.Hier.countT_columns_le
+#print axioms DyadicRank.Hier.storedT_val
+#print axioms DyadicRank.Hier.storedT_ops_le
+#print axioms DyadicRank.Hier.storedT_ops_rate
+
+#check DyadicRank.Radix.generate_eq
+#print axioms DyadicRank.Radix.consume_eq
+#print axioms DyadicRank.Radix.certified
+#print axioms DyadicRank.Radix.generate_eq
+#print axioms DyadicRank.Radix.generate_fst
+
+#check DyadicRank.Cache.matrix_eq
+#check DyadicRank.Cache.vote_eq
+#check DyadicRank.Cache.choose_eq
+#check DyadicRank.Cache.run_slots
+#check DyadicRank.Cache.grab_ids
+#check DyadicRank.Cache.project_eq
+#check DyadicRank.Cache.load_eq
+#check DyadicRank.Cache.prepare_bill
+#check DyadicRank.Cache.openTree_eq
+#check DyadicRank.Cache.retained
+#check DyadicRank.Cache.charge_le
+#check DyadicRank.Cache.parallel
+#check DyadicRank.Cache.from_lists
+#check DyadicRank.Cache.divideCopies_spec
+#print axioms DyadicRank.Cache.fetch_size
+#print axioms DyadicRank.Cache.matrix_eq
+#print axioms DyadicRank.Cache.total_eq
+#print axioms DyadicRank.Cache.vote_eq
+#print axioms DyadicRank.Cache.vote_size
+#print axioms DyadicRank.Cache.box_ge
+#print axioms DyadicRank.Cache.process_eq
+#print axioms DyadicRank.Cache.slots_le
+#print axioms DyadicRank.Cache.choose_eq
+#print axioms DyadicRank.Cache.choose_slots
+#print axioms DyadicRank.Cache.run_eq
+#print axioms DyadicRank.Cache.run_slots
+#print axioms DyadicRank.Cache.payload
+#print axioms DyadicRank.Cache.field_valid
+#print axioms DyadicRank.Cache.grab_eq
+#print axioms DyadicRank.Cache.grab_ids
+#print axioms DyadicRank.Cache.grab_matrix
+#print axioms DyadicRank.Cache.bias_ok
+#print axioms DyadicRank.Cache.save_size
+#print axioms DyadicRank.Cache.read_save
+#print axioms DyadicRank.Cache.span_mono
+#print axioms DyadicRank.Cache.det_lt
+#print axioms DyadicRank.Cache.num_lt
+#print axioms DyadicRank.Cache.project_eq
+#print axioms DyadicRank.Cache.indicator_eq
+#print axioms DyadicRank.Cache.board_eq
+#print axioms DyadicRank.Cache.divisor_eq
+#print axioms DyadicRank.Cache.load_eq
+#print axioms DyadicRank.Cache.prepare_bill
+#print axioms DyadicRank.Cache.prepare_slots
+#print axioms DyadicRank.Cache.product_eq
+#print axioms DyadicRank.Cache.openTree_eq
+#print axioms DyadicRank.Cache.dimension
+#print axioms DyadicRank.Cache.boardBits_le
+#print axioms DyadicRank.Cache.storage_le
+#print axioms DyadicRank.Cache.retained
+#print axioms DyadicRank.Cache.bank_le
+#print axioms DyadicRank.Cache.charge_le
+#print axioms DyadicRank.Cache.divisor_spec
+#print axioms DyadicRank.Cache.fieldStore_eq
+#print axioms DyadicRank.Cache.oracle_eq
+#print axioms DyadicRank.Cache.solve_eq
+#print axioms DyadicRank.Cache.pathOracle_eq
+#print axioms DyadicRank.Cache.paths_eq
+#print axioms DyadicRank.Cache.parallel
+#print axioms DyadicRank.Cache.from_lists
+#print axioms DyadicRank.Cache.divideCopies_spec
+
+/- The word plan of the sparse factors. The overlap of the row {false, true}
+with the row {true} is one. A dot product of 1 and 2 modulo 5 on two explicit
+positions accumulates 4 in 112 columns, two products and two sums of 56. -/
+example : DyadicRank.Sparse.cross (fun i : Bool => if i then {true} else {false, true})
+    Finset.univ false ⟨true, by decide⟩ = 1 := by decide
+example : DyadicRank.Bits.dotAdd 3 5 0 (fun _ : Bool => 1) (fun _ => 2) [false, true] = (4, 112) := by
+  decide
+#check DyadicRank.Bits.cross_bound
+#check DyadicRank.Bits.cross_lt
+#check DyadicRank.Bits.prime_fits_of
+#check DyadicRank.Bits.feed_val
+#check DyadicRank.Bits.feed_cost
+#check DyadicRank.Bits.feed_numerator
+#check DyadicRank.Bits.reduce_numerator
+#check DyadicRank.Bits.feed_le
+#check DyadicRank.Bits.projectWords
+#check DyadicRank.Bits.projectWords_le
+#check DyadicRank.Bits.projectWords_feeds_le
+#check DyadicRank.Bits.projectWords_adjugates_le
+#check DyadicRank.Bits.projectWords_residue
+#check DyadicRank.Bits.wordTable_eq
+#check DyadicRank.Bits.wordTable_table
+#check DyadicRank.Bits.merge_elim
+#check DyadicRank.Bits.tree_elim_price
+#check DyadicRank.Sparse.factorWords_spec
+#check DyadicRank.Sparse.factorWords_columns
+#check DyadicRank.Sparse.factorWords_feeds_le
+#check DyadicRank.Sparse.factorWords_adjugates_le
+#check DyadicRank.Sparse.cutWordTable_eq
+#check DyadicRank.Sparse.cutWords_columns
+#check DyadicRank.Sparse.cutWords_le
+#check DyadicRank.Sparse.pricesWords_le
+#check DyadicRank.Hier.traversalRate_three
+#check DyadicRank.Hier.runColumns_le_budget
+#check DyadicRank.Hier.residueColumns_le
+#check DyadicRank.Hier.residueTally_val
+#check DyadicRank.Hier.signed_schedule_words
+#print axioms DyadicRank.Bits.cross_nonneg
+#print axioms DyadicRank.Bits.cross_bound
+#print axioms DyadicRank.Bits.cross_lt
+#print axioms DyadicRank.Bits.prime_fits_of
+#print axioms DyadicRank.Bits.feed_val
+#print axioms DyadicRank.Bits.feed_cost
+#print axioms DyadicRank.Bits.feed_numerator
+#print axioms DyadicRank.Bits.reduce_numerator
+#print axioms DyadicRank.Bits.feed_le
+#print axioms DyadicRank.Bits.projectWords
+#print axioms DyadicRank.Bits.projectWords_le
+#print axioms DyadicRank.Bits.projectWords_feeds_le
+#print axioms DyadicRank.Bits.projectWords_adjugates_le
+#print axioms DyadicRank.Bits.projectWords_residue
+#print axioms DyadicRank.Bits.wordTable_eq
+#print axioms DyadicRank.Bits.wordTable_table
+#print axioms DyadicRank.Bits.merge_elim
+#print axioms DyadicRank.Bits.merge_price
+#print axioms DyadicRank.Bits.tree_elim_price
+#print axioms DyadicRank.Bits.tree_price
+#print axioms DyadicRank.Sparse.charge_nonneg
+#print axioms DyadicRank.Sparse.bill_nonneg
+#print axioms DyadicRank.Sparse.tests
+#print axioms DyadicRank.Sparse.elim
+#print axioms DyadicRank.Sparse.elimBill
+#print axioms DyadicRank.Sparse.charge_eq
+#print axioms DyadicRank.Sparse.bill_eq
+#print axioms DyadicRank.Sparse.probes_le
+#print axioms DyadicRank.Sparse.elim_le
+#print axioms DyadicRank.Sparse.elim_nonneg
+#print axioms DyadicRank.Sparse.elimBill_nonneg
+#print axioms DyadicRank.Sparse.tree_tests
+#print axioms DyadicRank.Sparse.tree_elim
+#print axioms DyadicRank.Sparse.plan_tests
+#print axioms DyadicRank.Sparse.plan_elim
+#print axioms DyadicRank.Sparse.factorPrice_eq
+#print axioms DyadicRank.Sparse.factorElim
+#print axioms DyadicRank.Sparse.factorElim_nonneg
+#print axioms DyadicRank.Sparse.factorElim_le
+#print axioms DyadicRank.Sparse.projectionPrice_nonneg
+#print axioms DyadicRank.Sparse.factorPrice_nonneg
+#print axioms DyadicRank.Sparse.factorWords_spec
+#print axioms DyadicRank.Sparse.factorWords_columns
+#print axioms DyadicRank.Sparse.factorWords_feeds_le
+#print axioms DyadicRank.Sparse.factorWords_adjugates_le
+#print axioms DyadicRank.Sparse.cutWordTable_eq
+#print axioms DyadicRank.Sparse.cutWords_columns
+#print axioms DyadicRank.Sparse.cutWords_le
+#print axioms DyadicRank.Sparse.pricesWords_le
+#print axioms DyadicRank.Sparse.cutTests
+#print axioms DyadicRank.Sparse.cutElim
+#print axioms DyadicRank.Sparse.cutPrice_eq
+#print axioms DyadicRank.Sparse.cutElim_le
+#print axioms DyadicRank.Sparse.prices_eq
+#print axioms DyadicRank.Sparse.cutTests_le
+#print axioms DyadicRank.Sparse.testsWords_le
+#print axioms DyadicRank.Sparse.testsWords_total
+#print axioms DyadicRank.Sparse.totalElimPrice
+#print axioms DyadicRank.Hier.traversalRate_three
+#print axioms DyadicRank.Hier.runColumns_le_budget
+#print axioms DyadicRank.Hier.liftPath_length
+#print axioms DyadicRank.Hier.residueTally_val
+#print axioms DyadicRank.Hier.residueColumns_le
+#print axioms DyadicRank.Hier.signed_schedule_words
+
+/- The support probes of the sparse plan. The column price of a count at most
+2 is 3, and the sum of two such counts takes 2 columns. The tallied overlap of
+the row {false, true} with the row {true} has value 1 in 3 operations, and of
+the row {true} with the row {false, true} in 1 operation. The Gram entries of
+the batch of both rows take 8 operations for 6 membership tests, the plan of
+that batch and the singleton batch takes 9 operations for 7 tests. -/
+example : DyadicRank.Sparse.probes (fun i : Bool => if i then {true} else {false, true})
+    {true} = 1 := by decide
+example : DyadicRank.Sparse.tests (fun i : Bool => if i then {true} else {false, true})
+    ⟨∅, [Finset.univ]⟩ = 6 := by decide
+example : DyadicRank.Sparse.countColumns 2 = 3 := by decide
+example : DyadicRank.Bits.adc 2 1 1 0 = (2, 2) := by decide
+example : (DyadicRank.Sparse.overlapT (fun i : Bool => if i then {true} else {false, true})
+    false true).val = 1 := by decide
+example : (DyadicRank.Sparse.overlapT (fun i : Bool => if i then {true} else {false, true})
+    false true).ops = 3 := by decide
+example : (DyadicRank.Sparse.overlapT (fun i : Bool => if i then {true} else {false, true})
+    true false).ops = 1 := by decide
+example : DyadicRank.Sparse.gramOps (fun i : Bool => if i then {true} else {false, true})
+    Finset.univ = 8 := by decide
+example : DyadicRank.Sparse.tests (fun i : Bool => if i then {true} else {false, true})
+    ⟨∅, [Finset.univ, {true}]⟩ = 7 := by decide
+example : DyadicRank.Sparse.gramBill (fun i : Bool => if i then {true} else {false, true})
+    ⟨∅, [Finset.univ, {true}]⟩ = 9 := by decide
+#check DyadicRank.Sparse.countColumns
+#check DyadicRank.Sparse.adc_columns
+#check DyadicRank.Sparse.overlapT_val
+#check DyadicRank.Sparse.overlapT_ops
+#check DyadicRank.Sparse.overlapT_ops_le
+#check DyadicRank.Sparse.gramT_val
+#check DyadicRank.Sparse.gramOps_le
+#check DyadicRank.Sparse.gramBill_le
+#check DyadicRank.Sparse.plan_tests_card
+#check DyadicRank.Sparse.gramBill_plan_le
+#check DyadicRank.Sparse.gramBill_columns_le
+#check DyadicRank.Sparse.wordWidth_pos
+#check DyadicRank.Sparse.gramRate_two
+#check DyadicRank.Sparse.cutProbes_le
+#check DyadicRank.Sparse.probesWords_le_tests
+#check DyadicRank.Sparse.probesWords_columns
+#check DyadicRank.Sparse.probeColumns_le
+#check DyadicRank.Sparse.probesWords_columns_le
+#check DyadicRank.Sparse.probeLine_le
+#check DyadicRank.Sparse.readColumns_le
+#check DyadicRank.Sparse.lookupColumns
+#check DyadicRank.Sparse.testsWords_lookups
+#check DyadicRank.Sparse.gramRate_probes
+#check DyadicRank.Sparse.probesColumns_le
+#check DyadicRank.Sparse.probesColumns_le_plan
+#check DyadicRank.Hier.planColumns
+#check DyadicRank.Hier.pricesWords_line
+#check DyadicRank.Hier.runColumns_le_budget
+#check DyadicRank.Hier.residueColumns_le
+#check DyadicRank.Hier.residueTally_val
+#check DyadicRank.Hier.signed_schedule_words
+#print axioms DyadicRank.Sparse.countColumns
+#print axioms DyadicRank.Sparse.adc_columns
+#print axioms DyadicRank.Sparse.overlapT_val
+#print axioms DyadicRank.Sparse.overlapT_ops
+#print axioms DyadicRank.Sparse.overlapT_ops_le
+#print axioms DyadicRank.Sparse.gramT_val
+#print axioms DyadicRank.Sparse.gramOps_le
+#print axioms DyadicRank.Sparse.gramBill_le
+#print axioms DyadicRank.Sparse.plan_tests_card
+#print axioms DyadicRank.Sparse.gramBill_plan_le
+#print axioms DyadicRank.Sparse.gramBill_columns_le
+#print axioms DyadicRank.Sparse.wordWidth_pos
+#print axioms DyadicRank.Sparse.gramRate_two
+#print axioms DyadicRank.Sparse.cutProbes_le
+#print axioms DyadicRank.Sparse.probesWords_le_tests
+#print axioms DyadicRank.Sparse.probesWords_columns
+#print axioms DyadicRank.Sparse.probeColumns_le
+#print axioms DyadicRank.Sparse.probesWords_columns_le
+#print axioms DyadicRank.Sparse.probeLine_le
+#print axioms DyadicRank.Sparse.readColumns_le
+#print axioms DyadicRank.Sparse.lookupColumns
+#print axioms DyadicRank.Sparse.testsWords_lookups
+#print axioms DyadicRank.Sparse.gramRate_probes
+#print axioms DyadicRank.Sparse.probesColumns_le
+#print axioms DyadicRank.Sparse.probesColumns_le_plan
+#print axioms DyadicRank.Hier.planColumns
+#print axioms DyadicRank.Hier.liftPath_length
+#print axioms DyadicRank.Hier.residueTally_val
+#print axioms DyadicRank.Hier.pricesWords_line
+#print axioms DyadicRank.Hier.residueColumns_le
+#print axioms DyadicRank.Hier.signed_schedule_words
+
+/- The plan of the host is charged once. The plan `Hier.planColumnsOf` is the
+sum of the Gram entries of the plans at the column price of a count, the trie
+lookups of their membership bits and the plans in words; the shared reduction
+`Hier.sharedColumns` reduces the stored strips to the words of the chosen
+primes once for the whole run, per stored entry by the cheaper of a
+remainder tree and the direct reduction on words; one residue
+`Hier.residueColumns` is the words of the stored strips formed from the
+shared reduction when there are paths, the path construction and the tallied
+traversal, `Hier.residueBudget` bounds it, and the signed run
+`Hier.runColumns`, the plan once, the shared reduction once and every residue
+of the chosen primes, stays within the plan, the shared reduction and the
+prime count bound times the residue budget. For at least two primes the run
+stays within their number times the abstract budget at the schoolbook
+exponent times any rate above the word rate of the plan and the residue cube
+rate at the magnitude of the stored entries: the direct reduction is one
+cube of the word rate per stored entry and per prime, so the shared
+reduction is at most a quarter of the row rate for every prime
+(`Hier.sharedColumns_direct_le`); with the remainder tree alone the same
+bound needs a third rate, twice the rank bound times `treeCube` over the row
+rate (`Hier.sharedColumns_le`, `Hier.runColumns_le_budget_tree`). The prime
+count bound at n = 3, W = 5 and two roles is 12, and it is never below two. A
+composite modulus costs nothing: on the two-vertex order without lists, the
+residue at the modulus 4 is 0; without paths the stored strips are not
+converted. Without the sharing every residue reduces the stored strips
+directly as it reads them, with the traffic, addresses and control of the
+direct reduction (`Hier.residueDirectColumns`), within a direct residue
+budget (`Hier.residueDirectColumns_le`), and the run without a shared
+reduction (`Hier.runDirectColumns`) is within `T` times the abstract budget
+at any rate above the word rate of the plan and three cubes of the word rate
+plus twice the address width and two (`Hier.runDirectColumns_le_budget`),
+since that conversion is within a quarter of the row rate
+(`Hier.directConversionBudget_le`); its residue at the modulus 4 is 0 too.
+With the layout of both routes the shared reduction of the stored strips is
+charged per stored entry at the cheaper laid cube (`Hier.laidSharedColumns`,
+`Hier.laidSharedColumns_cube_le`), within a quarter of the row rate per prime
+at any rate above two cubes of the word rate and twice the address width plus
+two (`Hier.laidSharedColumns_direct_le`), and the run with that layout
+(`Hier.runLaidColumns`, `Hier.runLaidColumns_le`) stays within `T` times the
+abstract budget at the larger of that price and the plan's word rate
+(`Hier.runLaidColumns_le_budget`, `Hier.signed_schedule_words_budget_laid`). -/
+example : DyadicRank.Hier.primeCountBound 3 5 2 = 12 := by decide
+example : DyadicRank.Hier.primeCountBound 0 0 0 = 2 := by decide
+example : DyadicRank.Hier.residueColumns 4 ⟨[false, true], by decide, by decide⟩
+    (fun _ : Bool => []) ([] : List (Hier.Weights Bool)) 1 1 4 (fun _ => 0) (fun _ => 0) = 0 := by decide
+example : DyadicRank.Hier.conversionBudget 4 ⟨[false, true], by decide, by decide⟩
+    ([] : List (Hier.Weights Bool)) 1 = 0 := by decide
+example : DyadicRank.Hier.residueDirectColumns 4 3 ⟨[false, true], by decide, by decide⟩
+    (fun _ : Bool => []) ([] : List (Hier.Weights Bool)) 1 1 4 (fun _ => 0) (fun _ => 0) = 0 := by
+  decide
+example : DyadicRank.Hier.directConversionBudget 4 3 ⟨[false, true], by decide, by decide⟩
+    ([] : List (Hier.Weights Bool)) 1 = 0 := by decide
+#check DyadicRank.Hier.planColumnsOf
+#check DyadicRank.Hier.planColumnsOf_le
+#check DyadicRank.Hier.conversionBudget
+#check DyadicRank.Hier.residueBudget
+#check DyadicRank.Hier.residueBudget_nonneg
+#check DyadicRank.Hier.perCube_le_opColumns
+#check DyadicRank.Hier.primeCountBound_two
+#check DyadicRank.Hier.residueColumns
+#check DyadicRank.Hier.residueColumns_le
+#check DyadicRank.Hier.residueColumns_sum_le
+#check DyadicRank.Hier.sharedColumns
+#check DyadicRank.Hier.sharedColumns_cube_le
+#check DyadicRank.Hier.sharedColumns_le
+#check DyadicRank.Hier.sharedColumns_direct_le
+#check DyadicRank.Hier.rowRate_pos
+#check DyadicRank.Hier.runColumns
+#check DyadicRank.Hier.runColumns_le
+#check DyadicRank.Hier.conversionBudget_le
+#check DyadicRank.Hier.runColumns_le_budget
+#check DyadicRank.Hier.runColumns_le_budget_tree
+#check DyadicRank.Hier.primeCountBound_pos
+#check DyadicRank.Hier.signed_schedule_words
+#check DyadicRank.Hier.signed_schedule_words_budget
+#check DyadicRank.Hier.signed_schedule_words_budget_tree
+#check DyadicRank.Hier.pathPart
+#check DyadicRank.Hier.pathPart_nonneg
+#check DyadicRank.Hier.laidColumns
+#check DyadicRank.Hier.laidColumns_le
+#check DyadicRank.Hier.directConversionBudget
+#check DyadicRank.Hier.residueDirectBudget
+#check DyadicRank.Hier.residueDirectBudget_nonneg
+#check DyadicRank.Hier.residueDirectColumns
+#check DyadicRank.Hier.residueDirectColumns_le
+#check DyadicRank.Hier.residueDirectColumns_sum_le
+#check DyadicRank.Hier.runDirectColumns
+#check DyadicRank.Hier.runDirectColumns_le
+#check DyadicRank.Hier.directConversionBudget_le
+#check DyadicRank.Hier.runDirectColumns_le_budget
+#check DyadicRank.Hier.signed_schedule_direct_budget
+#check DyadicRank.Hier.laidSharedColumns
+#check DyadicRank.Hier.laidSharedColumns_cube_le
+#check DyadicRank.Hier.laidSharedColumns_direct_le
+#check DyadicRank.Hier.runLaidColumns
+#check DyadicRank.Hier.runLaidColumns_le
+#check DyadicRank.Hier.runLaidColumns_le_budget
+#check DyadicRank.Hier.signed_schedule_words_budget_laid
+#print axioms DyadicRank.Hier.planColumnsOf
+#print axioms DyadicRank.Hier.planColumnsOf_le
+#print axioms DyadicRank.Hier.conversionBudget
+#print axioms DyadicRank.Hier.residueBudget
+#print axioms DyadicRank.Hier.residueBudget_nonneg
+#print axioms DyadicRank.Hier.perCube_le_opColumns
+#print axioms DyadicRank.Hier.primeCountBound_two
+#print axioms DyadicRank.Hier.residueColumns
+#print axioms DyadicRank.Hier.residueColumns_le
+#print axioms DyadicRank.Hier.residueColumns_sum_le
+#print axioms DyadicRank.Hier.sharedColumns
+#print axioms DyadicRank.Hier.sharedColumns_cube_le
+#print axioms DyadicRank.Hier.sharedColumns_le
+#print axioms DyadicRank.Hier.sharedColumns_direct_le
+#print axioms DyadicRank.Hier.rowRate_pos
+#print axioms DyadicRank.Hier.runColumns
+#print axioms DyadicRank.Hier.runColumns_le
+#print axioms DyadicRank.Hier.conversionBudget_le
+#print axioms DyadicRank.Hier.runColumns_le_budget
+#print axioms DyadicRank.Hier.runColumns_le_budget_tree
+#print axioms DyadicRank.Hier.primeCountBound_pos
+#print axioms DyadicRank.Hier.signed_schedule_words
+#print axioms DyadicRank.Hier.signed_schedule_words_budget
+#print axioms DyadicRank.Hier.signed_schedule_words_budget_tree
+#print axioms DyadicRank.Hier.pathPart
+#print axioms DyadicRank.Hier.pathPart_nonneg
+#print axioms DyadicRank.Hier.laidColumns
+#print axioms DyadicRank.Hier.laidColumns_le
+#print axioms DyadicRank.Hier.directConversionBudget
+#print axioms DyadicRank.Hier.residueDirectBudget
+#print axioms DyadicRank.Hier.residueDirectBudget_nonneg
+#print axioms DyadicRank.Hier.residueDirectColumns
+#print axioms DyadicRank.Hier.residueDirectColumns_le
+#print axioms DyadicRank.Hier.residueDirectColumns_sum_le
+#print axioms DyadicRank.Hier.runDirectColumns
+#print axioms DyadicRank.Hier.runDirectColumns_le
+#print axioms DyadicRank.Hier.directConversionBudget_le
+#print axioms DyadicRank.Hier.runDirectColumns_le_budget
+#print axioms DyadicRank.Hier.signed_schedule_direct_budget
+#print axioms DyadicRank.Hier.laidSharedColumns
+#print axioms DyadicRank.Hier.laidSharedColumns_cube_le
+#print axioms DyadicRank.Hier.laidSharedColumns_direct_le
+#print axioms DyadicRank.Hier.runLaidColumns
+#print axioms DyadicRank.Hier.runLaidColumns_le
+#print axioms DyadicRank.Hier.runLaidColumns_le_budget
+#print axioms DyadicRank.Hier.signed_schedule_words_budget_laid
+
+/- An implemented determinant on residue words. The sign of the exponent 3 at
+the prime 7 is the word 6, and of the exponent 4 the word 1. The zero test of
+the words 5 and 0 on 3 bits is false and true in 3 columns each; the pivot
+scan on 3 bits of the words [0, 5] finds the second pivot in 6 columns, of
+the words [0, 0] finds none in 6 columns, and of the words [5, 0] finds the
+first pivot in 3 columns. The negated reciprocal of 3 modulo 5 on words of 3
+bits is the word 3 in 336 columns, and the step of the determinant at the
+pivot word 3 with the empty minor and a search of 3 columns takes 435
+columns, the level `detCost` of dimension 1; the level of dimension 2 is
+542, so `detCost` at 1 and 2 is 435 and 977. -/
+example : DyadicRank.Bits.signWord 7 3 = 6 := by decide
+example : DyadicRank.Bits.signWord 7 4 = 1 := by decide
+example : DyadicRank.Bits.zeroTest 3 5 = (false, 3) := by decide
+example : DyadicRank.Bits.zeroTest 3 0 = (true, 3) := by decide
+example : DyadicRank.Bits.pivotScan 3 [0, 1] (fun i => if i = 0 then 0 else 5) = (some 1, 6) := by
+  decide
+example : DyadicRank.Bits.pivotScan 3 [0, 1] (fun _ => 0) = (none, 6) := by decide
+example : DyadicRank.Bits.pivotScan 3 [0, 1] (fun _ => 5) = (some 0, 3) := by decide
+set_option maxRecDepth 8000 in
+example : DyadicRank.Bits.negRecip 3 5 3 = (3, 7 * 48) := by decide +kernel
+set_option maxRecDepth 8000 in
+example : DyadicRank.Bits.detStep 3 5 0
+    (DyadicRank.Bits.words (Matrix.of fun _ _ : Fin 1 => (3 : ZMod 5))) 0 (3 * 1)
+    (DyadicRank.Bits.negRecip 3 5 3) (1, 0) = (3, 435) := by decide +kernel
+set_option maxRecDepth 8000 in
+example : DyadicRank.Bits.detW 3 5 0 (Matrix.of fun _ _ : Fin 0 => (0 : ℕ)) = (1, 0) := by
+  decide +kernel
+example : DyadicRank.Bits.detCost 3 1 = 435 := by decide
+example : DyadicRank.Bits.detCost 3 2 = 977 := by decide
+#check DyadicRank.Bits.words_apply
+#check DyadicRank.Bits.signWord_val
+#check DyadicRank.Bits.plus_cost
+#check DyadicRank.Bits.times_cost
+#check DyadicRank.Bits.cell_cost
+#check DyadicRank.Bits.zeroTest
+#check DyadicRank.Bits.zeroTest_spec
+#check DyadicRank.Bits.pivotScan
+#check DyadicRank.Bits.pivotScan_value
+#check DyadicRank.Bits.pivotScan_cost_le
+#check DyadicRank.Bits.pivotScan_mem
+#check DyadicRank.Bits.negRecip_spec
+#check DyadicRank.Bits.clearedWords_cost
+#check DyadicRank.Bits.clearedWords_spec
+#check DyadicRank.Bits.cleared_det
+#check DyadicRank.Bits.det_eq_cleared
+#check DyadicRank.Bits.detW_spec
+#check DyadicRank.Bits.detCost_succ
+#check DyadicRank.Bits.productCost_le_perCube
+#check DyadicRank.Bits.detCost_le
+#print axioms DyadicRank.Bits.words_apply
+#print axioms DyadicRank.Bits.signWord_val
+#print axioms DyadicRank.Bits.plus_cost
+#print axioms DyadicRank.Bits.times_cost
+#print axioms DyadicRank.Bits.cell_cost
+#print axioms DyadicRank.Bits.zeroTest
+#print axioms DyadicRank.Bits.zeroTest_spec
+#print axioms DyadicRank.Bits.pivotScan
+#print axioms DyadicRank.Bits.pivotScan_value
+#print axioms DyadicRank.Bits.pivotScan_cost_le
+#print axioms DyadicRank.Bits.pivotScan_mem
+#print axioms DyadicRank.Bits.negRecip_spec
+#print axioms DyadicRank.Bits.clearedWords_cost
+#print axioms DyadicRank.Bits.clearedWords_spec
+#print axioms DyadicRank.Bits.cleared_det
+#print axioms DyadicRank.Bits.det_eq_cleared
+#print axioms DyadicRank.Bits.detW_spec
+#print axioms DyadicRank.Bits.detCost_succ
+#print axioms DyadicRank.Bits.productCost_le_perCube
+#print axioms DyadicRank.Bits.detCost_le
+
+/- The inverse on words. On words of 3 bits a step at two rows takes 608
+columns, 192 for the scaled row and 416 for the cleared row, and at one row 96;
+the inverse cost at two rows is 1228 and at one row 99. Over `ZMod 5` the
+matrix [[1, 2], [3, 4]] has determinant 3 and inverse [[3, 1], [4, 2]]: the
+run on the rows [0, 1] returns the inverse in `3·1 + 608 + 3·1 + 608 = 1222`
+columns, each row finding its pivot at the first pending column it tests; the
+permutation matrix [[0, 1], [1, 0]] is its own inverse through a pivot in the
+second column; and the singular matrix of ones stops after one step with the
+words [1, 1 | 1, 0] and [0, 0 | 4, 1] in `3·1 + 608 + 3·1` columns. The
+inverse of [2] over `ZMod 5` is [3]. -/
+private def matA2 : Matrix (Fin 2) (Fin 2) (ZMod 5) :=
+  Matrix.of fun x y => if x = 0 then (if y = 0 then 1 else 2) else (if y = 0 then 3 else 4)
+
+private def matS2 : Matrix (Fin 2) (Fin 2) (ZMod 5) :=
+  Matrix.of fun _ _ => (1 : ZMod 5)
+
+private def matP2 : Matrix (Fin 2) (Fin 2) (ZMod 5) :=
+  Matrix.of fun x y => if x = y then (0 : ZMod 5) else 1
+
+private def matA2i : Matrix (Fin 2) (Fin 2) (ZMod 5) :=
+  Matrix.of fun x y => if x = 0 then (if y = 0 then 3 else 1) else (if y = 0 then 4 else 2)
+
+private def wordsS1 : Matrix (Fin 2) (Fin 2 ⊕ Fin 2) ℕ :=
+  Matrix.of fun x y =>
+    if x = 0 then
+      (match y with
+      | .inl 0 => 1 | .inl 1 => 1 | .inr 0 => 1 | .inr 1 => 0)
+    else
+      (match y with
+      | .inl 0 => 0 | .inl 1 => 0 | .inr 0 => 4 | .inr 1 => 1)
+
+example : DyadicRank.Bits.gjStepCost 3 2 = 192 + 416 := by decide
+example : DyadicRank.Bits.gjStepCost 3 1 = 96 := by decide
+example : DyadicRank.Bits.invertCost 3 2 = 12 + 2 * 608 := by decide
+example : DyadicRank.Bits.invertCost 3 1 = 3 + 96 := by decide
+example : matA2.det = (3 : ZMod 5) := by decide
+set_option maxRecDepth 40000 in
+example : (DyadicRank.Bits.gjW 3 5 [0, 1] [0, 1]
+    (DyadicRank.Bits.augWords (DyadicRank.Bits.words matA2)) id).2 =
+    3 * 1 + 608 + 3 * 1 + 608 := by decide +kernel
+set_option maxRecDepth 40000 in
+example : DyadicRank.Bits.gjOutW (DyadicRank.Bits.gjW 3 5 [0, 1] [0, 1]
+    (DyadicRank.Bits.augWords (DyadicRank.Bits.words matA2)) id).1 = DyadicRank.Bits.words matA2i := by
+  decide +kernel
+set_option maxRecDepth 40000 in
+example : DyadicRank.Bits.gjOutW (DyadicRank.Bits.gjW 3 5 [0, 1] [0, 1]
+    (DyadicRank.Bits.augWords (DyadicRank.Bits.words matP2)) id).1 = DyadicRank.Bits.words matP2 := by
+  decide +kernel
+set_option maxRecDepth 40000 in
+example : (DyadicRank.Bits.gjW 3 5 [0, 1] [0, 1]
+    (DyadicRank.Bits.augWords (DyadicRank.Bits.words matS2)) id).1 = ((wordsS1, id, [1])) := by
+  decide +kernel
+set_option maxRecDepth 40000 in
+example : (DyadicRank.Bits.gjW 3 5 [0, 1] [0, 1]
+    (DyadicRank.Bits.augWords (DyadicRank.Bits.words matS2)) id).2 = 3 * 1 + 608 + 3 * 1 := by
+  decide +kernel
+set_option maxRecDepth 40000 in
+example : DyadicRank.Bits.gjOutW (DyadicRank.Bits.gjW 3 5 [0] [0]
+    (DyadicRank.Bits.augWords (DyadicRank.Bits.words (Matrix.of fun _ _ : Fin 1 => (2 : ZMod 5)))) id).1 =
+    DyadicRank.Bits.words (Matrix.of fun _ _ : Fin 1 => (3 : ZMod 5)) := by
+  decide +kernel
+set_option maxRecDepth 40000 in
+example : (DyadicRank.Bits.gjW 3 5 [0] [0]
+    (DyadicRank.Bits.augWords (DyadicRank.Bits.words (Matrix.of fun _ _ : Fin 1 => (2 : ZMod 5)))) id).2 =
+    3 + 96 := by decide +kernel
+#check DyadicRank.Bits.gjStep_apply
+#check DyadicRank.Bits.gjStep_det
+#check DyadicRank.Bits.gjStep_prod
+#check DyadicRank.Bits.augment_inv
+#check DyadicRank.Bits.GJInv.pivot
+#check DyadicRank.Bits.GJInv.step
+#check DyadicRank.Bits.gj_inv
+#check DyadicRank.Bits.GJInv.out
+#check DyadicRank.Bits.gj_out
+#check DyadicRank.Bits.gjStepW_columns
+#check DyadicRank.Bits.gjStepW_spec
+#check DyadicRank.Bits.gjW_spec
+#check DyadicRank.Bits.gjW_cost
+#check DyadicRank.Bits.invertCost_le
+#check DyadicRank.Bits.invert_cost
+#check DyadicRank.Bits.invert_val
+#print axioms DyadicRank.Bits.gjStep_apply
+#print axioms DyadicRank.Bits.gjStep_det
+#print axioms DyadicRank.Bits.gjStep_prod
+#print axioms DyadicRank.Bits.augment_inv
+#print axioms DyadicRank.Bits.GJInv.pivot
+#print axioms DyadicRank.Bits.GJInv.step
+#print axioms DyadicRank.Bits.gj_inv
+#print axioms DyadicRank.Bits.GJInv.out
+#print axioms DyadicRank.Bits.gj_out
+#print axioms DyadicRank.Bits.gjStepW_columns
+#print axioms DyadicRank.Bits.gjStepW_spec
+#print axioms DyadicRank.Bits.gjW_spec
+#print axioms DyadicRank.Bits.gjW_cost
+#print axioms DyadicRank.Bits.invertCost_le
+#print axioms DyadicRank.Bits.invert_cost
+#print axioms DyadicRank.Bits.invert_val
+
+/- The adjugates on words. The width parameter of the plan of size 6 is 12.
+On words of 3 bits with three magnitude bits the adjugate cost is 598 at one
+row, 16 for the reduced Gram entry, 435 for the determinant, 99 for the inverse
+and 48 for the scaling, and 2461 at two rows; with one magnitude bit it is
+2589 at two rows. Over `ZMod 5` the reduced Gram entry of a one-vertex host is
+the word 1 in 48 columns, and the Gram matrix of the row {0} on the basis of
+both rows of a two-vertex host is [[1, 1], [1, 2]]; scaling the words of [1]
+by the word 3 gives the words of [3] in 48 columns. -/
+example : DyadicRank.Bits.planWidth 6 = 12 := by decide
+example : DyadicRank.Bits.adjugateCost 3 1 1 = 16 + 435 + 99 + 48 := by decide
+example : DyadicRank.Bits.adjugateCost 3 1 2 = 64 + 977 + 1228 + 192 := by decide
+example : DyadicRank.Bits.adjugateCost 3 3 2 = 192 + 977 + 1228 + 192 := by decide
+example : (DyadicRank.Bits.gramWords 3 3 5 (by decide)
+    (fun _i : Fin 1 => (Finset.univ : Finset (Fin 1))) Finset.univ).2 = 48 := by decide
+example : (DyadicRank.Bits.gramWords 3 3 5 (by decide)
+    (fun _i : Fin 1 => (Finset.univ : Finset (Fin 1))) Finset.univ).1 =
+    DyadicRank.Bits.words
+      (Matrix.of fun _x _y : ↥(Finset.univ : Finset (Fin 1)) => (1 : ZMod 5)) := by decide
+example : (DyadicRank.Bits.gramWords 3 3 5 (by decide)
+    (fun i : Fin 2 => if i = 0 then ({0} : Finset (Fin 2)) else Finset.univ) Finset.univ).1 =
+    DyadicRank.Bits.words (Matrix.of fun i j : ↥(Finset.univ : Finset (Fin 2)) =>
+      if (i : Fin 2) = 1 ∧ (j : Fin 2) = 1 then (2 : ZMod 5) else 1) := by decide
+example : DyadicRank.Bits.scaleWords 3 5 3
+    (DyadicRank.Bits.words (Matrix.of fun _x _y : Fin 1 => (1 : ZMod 5))) =
+    (DyadicRank.Bits.words (Matrix.of fun _x _y : Fin 1 => (3 : ZMod 5)), 48) := by decide
+#check DyadicRank.Bits.adjugate_eq_det_smul_inv
+#check DyadicRank.Bits.planWidth
+#check DyadicRank.Bits.searchLimit_mono
+#check DyadicRank.Bits.moduli_zero
+#check DyadicRank.Bits.moduli_prime
+#check DyadicRank.Bits.prime_fits_det
+#check DyadicRank.Bits.gram_lt
+#check DyadicRank.Bits.gramWords_spec
+#check DyadicRank.Bits.gramDetWords_spec
+#check DyadicRank.Bits.gramInvWords_spec
+#check DyadicRank.Bits.scaleWords_spec
+#check DyadicRank.Bits.adjugateWords_spec
+#check DyadicRank.Bits.adjugateCost_le
+#check DyadicRank.Bits.feed_columns
+#check DyadicRank.Bits.feed_adjugateWords
+#check DyadicRank.Bits.cofactorW_spec
+#check DyadicRank.Bits.cofactorWords_spec
+#check DyadicRank.Bits.gramCofactorWords_spec
+#check DyadicRank.Bits.feed_gramCofactorWords
+#check DyadicRank.Bits.characteristic_le
+#check DyadicRank.Bits.projectWords_le
+#check DyadicRank.Sparse.reconstruction_count
+#check DyadicRank.Sparse.adjugatePrice_le
+#check DyadicRank.Sparse.factorPrice_le
+#check DyadicRank.Sparse.factorElim_le
+#check DyadicRank.Sparse.factorWords_spec
+#check DyadicRank.Sparse.cutElim_le
+#check DyadicRank.Sparse.pricesWords_le
+#check DyadicRank.Sparse.probesColumns_le_plan
+#check DyadicRank.Hier.pricesWords_line
+#check DyadicRank.Hier.runColumns_le_budget
+#check DyadicRank.Hier.signed_schedule_words
+#print axioms DyadicRank.Bits.adjugate_eq_det_smul_inv
+#print axioms DyadicRank.Bits.planWidth
+#print axioms DyadicRank.Bits.searchLimit_mono
+#print axioms DyadicRank.Bits.moduli_zero
+#print axioms DyadicRank.Bits.moduli_prime
+#print axioms DyadicRank.Bits.prime_fits_det
+#print axioms DyadicRank.Bits.gram_lt
+#print axioms DyadicRank.Bits.gramWords_spec
+#print axioms DyadicRank.Bits.gramDetWords_spec
+#print axioms DyadicRank.Bits.gramInvWords_spec
+#print axioms DyadicRank.Bits.scaleWords_spec
+#print axioms DyadicRank.Bits.adjugateWords_spec
+#print axioms DyadicRank.Bits.adjugateCost_le
+#print axioms DyadicRank.Bits.feed_columns
+#print axioms DyadicRank.Bits.feed_adjugateWords
+#print axioms DyadicRank.Bits.cofactorW_spec
+#print axioms DyadicRank.Bits.adj_relation
+#print axioms DyadicRank.Bits.singular_outer
+#print axioms DyadicRank.Bits.gj_stops
+#print axioms DyadicRank.Bits.dependencyW_spec
+#print axioms DyadicRank.Bits.dependencyW_cost
+#print axioms DyadicRank.Bits.outerW_spec
+#print axioms DyadicRank.Bits.singularW_spec
+#print axioms DyadicRank.Bits.uniformAdjW_spec
+#print axioms DyadicRank.Hier.singletonLaidColumns_le_budget
+#print axioms DyadicRank.Bits.cofactorWords_spec
+#print axioms DyadicRank.Bits.gramCofactorWords_spec
+#print axioms DyadicRank.Bits.feed_gramCofactorWords
+#print axioms DyadicRank.Bits.characteristic_le
+#print axioms DyadicRank.Bits.projectWords_le
+#print axioms DyadicRank.Sparse.reconstruction_count
+#print axioms DyadicRank.Sparse.adjugatePrice_le
+#print axioms DyadicRank.Sparse.factorPrice_le
+#print axioms DyadicRank.Sparse.factorElim_le
+#print axioms DyadicRank.Sparse.factorWords_spec
+#print axioms DyadicRank.Sparse.cutElim_le
+#print axioms DyadicRank.Sparse.pricesWords_le
+#print axioms DyadicRank.Sparse.probesColumns_le_plan
+#print axioms DyadicRank.Hier.pricesWords_line
+#print axioms DyadicRank.Hier.runColumns_le_budget
+#print axioms DyadicRank.Hier.signed_schedule_words
+
+/- The value of the projection in words. The projection `Bits.projectWords`
+returns, with its columns, the pairs of each reconstruction prime and the
+words fed at it; `Bits.projectWords_residue` proves that the fed words are the
+residues of the integer numerator, and `Bits.wordTable_eq` that the signed CRT
+of these residues over the reconstruction characteristics is the stored
+integer table of the plan (`Bits.wordTable_table`, `Sparse.cutWordTable_eq`).
+The columns split into the tile products, the adjugates and the reconstruction
+of the stored table from the fed words (`Sparse.factorWords_columns`,
+`Sparse.cutWords_columns`), bounded separately by the projection price, by the
+adjugate price and by the CRT price, once per factor. The reconstruction of
+one entry is the mixed-radix signed CRT of Section 17 over the fed words
+(`Bits.entryTable`, `Bits.tableWords`), the stored table at a plan
+(`Bits.tableWords_val`, `Sparse.cutTableWords`), at `23ℓ² + 25ℓ + 1` cubes of
+the plan's rate for `ℓ` characteristics (`Bits.tableEntryColumns_le`), within
+the CRT price (`Bits.projectWords_tables_le`); over two characteristics on
+words of 3 bits at the width 7, one step costs 12·4·7 + 4·4 + 8·48 + 2·7·3 +
+7 + 2·7·4 = 841 columns and one entry 2·841 + 7 = 1689. On an explicit
+list of pairs, the residue at the prime of a pair is the word of the first
+pair at that prime, and zero at a prime without a pair. The accesses of the
+reconstruction are charged as in Section 24: per characteristic the read of
+the fed word and the read and the write of the partial residue, then the
+write of the entry (`Bits.tableLog`, `Bits.tableLog_sum`,
+`Bits.tableLog_length`), so that one laid entry over two characteristics on
+words of 3 bits costs 1689 + 41 + 35 = 1765 columns at an address width of 4
+(`Bits.tableEntryLaid`), at most twice the columns of its steps and decode
+plus an address and a control step per access (`Bits.tableEntryLaid_le`), and
+the laid reconstruction of a stored table stays within twice the CRT price
+times the word rate of the plan plus the addresses and the control of its
+accesses (`Bits.tableWordsLaid`, `Bits.crtAddressPrice`,
+`Bits.projectWords_tables_laid_le`). -/
+example : DyadicRank.Radix.fee 3 7 = 12 * 4 * 7 + 4 * 4 + 8 * 48 + 2 * 7 * 3 + 7 + 2 * 7 * 4 := by
+  decide
+example : DyadicRank.Bits.tableEntryColumns 3 2 = 2 * 841 + 7 := by decide
+example : DyadicRank.Bits.tableLog 3 7 2 = [3, 7, 7, 3, 7, 7, 7] := by decide
+example : DyadicRank.Bits.tableEntryLaid 3 2 4 = 1689 + 41 + 35 := by decide
+example : DyadicRank.Bits.entryResidue (s := (Finset.univ : Finset (Fin 1))) 0 ⟨0, by decide⟩
+    [(5, Matrix.of fun (_x : Fin 1) (_y : ↥(Finset.univ : Finset (Fin 1))) => 3),
+      (7, Matrix.of fun _ _ => 2)] 5 = ((3 : ℕ) : ZMod 5) := by decide
+example : DyadicRank.Bits.entryResidue (s := (Finset.univ : Finset (Fin 1))) 0 ⟨0, by decide⟩
+    [(5, Matrix.of fun (_x : Fin 1) (_y : ↥(Finset.univ : Finset (Fin 1))) => 3),
+      (7, Matrix.of fun _ _ => 2)] 7 = ((2 : ℕ) : ZMod 7) := by decide
+example : DyadicRank.Bits.entryResidue (s := (Finset.univ : Finset (Fin 1))) 0 ⟨0, by decide⟩
+    [(5, Matrix.of fun (_x : Fin 1) (_y : ↥(Finset.univ : Finset (Fin 1))) => 3)] 11 =
+      (0 : ZMod 11) := by decide
+#check DyadicRank.Bits.characteristics
+#check DyadicRank.Bits.characteristics_length
+#check DyadicRank.Bits.characteristics_mem
+#check DyadicRank.Bits.charWords
+#check DyadicRank.Bits.WordProjection
+#check DyadicRank.Bits.WordProjection.columns
+#check DyadicRank.Bits.projectWords
+#check DyadicRank.Bits.projectWords_mem
+#check DyadicRank.Bits.projectWords_exists
+#check DyadicRank.Bits.projectWords_residue
+#check DyadicRank.Bits.charWords_le
+#check DyadicRank.Bits.characteristic_le
+#check DyadicRank.Bits.projectWords_feeds_le
+#check DyadicRank.Bits.projectWords_adjugates_le
+#check DyadicRank.Bits.projectWords_tables_le
+#check DyadicRank.Bits.projectWords_le
+#check DyadicRank.Bits.recover_columns
+#check DyadicRank.Bits.tableEntryColumns
+#check DyadicRank.Bits.tableEntryColumns_le
+#check DyadicRank.Bits.entryTable
+#check DyadicRank.Bits.entryTable_cost
+#check DyadicRank.Bits.entryTable_value
+#check DyadicRank.Bits.tableWords
+#check DyadicRank.Bits.tableWords_cost
+#check DyadicRank.Bits.tableWords_val
+#check DyadicRank.Bits.tableLog
+#check DyadicRank.Bits.tableLog_sum
+#check DyadicRank.Bits.tableLog_length
+#check DyadicRank.Bits.tableEntryLaid
+#check DyadicRank.Bits.tableEntryLaid_eq
+#check DyadicRank.Bits.tableEntryLaid_le
+#check DyadicRank.Bits.tableWordsLaid
+#check DyadicRank.Bits.tableWordsLaid_table
+#check DyadicRank.Bits.tableWordsLaid_le
+#check DyadicRank.Bits.crtAddressPrice
+#check DyadicRank.Bits.crtAddressPrice_nonneg
+#check DyadicRank.Bits.projectWords_tables_laid_le
+#check DyadicRank.Sparse.crtPrice
+#check DyadicRank.Sparse.crtPrice_le
+#check DyadicRank.Sparse.cutTableWords
+#check DyadicRank.Bits.entryResidue
+#check DyadicRank.Bits.entryResidue_eq
+#check DyadicRank.Bits.wordTable
+#check DyadicRank.Bits.wordTable_eq
+#check DyadicRank.Bits.wordTable_table
+#check DyadicRank.Sparse.factorWords_columns
+#check DyadicRank.Sparse.factorWords_feeds_le
+#check DyadicRank.Sparse.factorWords_adjugates_le
+#check DyadicRank.Sparse.cutWordTable_eq
+#check DyadicRank.Sparse.cutWords_columns
+#check DyadicRank.Hier.planColumnsOf
+#check DyadicRank.Hier.planColumnsOf_le
+#print axioms DyadicRank.Bits.characteristics
+#print axioms DyadicRank.Bits.characteristics_length
+#print axioms DyadicRank.Bits.characteristics_mem
+#print axioms DyadicRank.Bits.charWords
+#print axioms DyadicRank.Bits.WordProjection
+#print axioms DyadicRank.Bits.WordProjection.columns
+#print axioms DyadicRank.Bits.projectWords
+#print axioms DyadicRank.Bits.projectWords_mem
+#print axioms DyadicRank.Bits.projectWords_exists
+#print axioms DyadicRank.Bits.projectWords_residue
+#print axioms DyadicRank.Bits.charWords_le
+#print axioms DyadicRank.Bits.characteristic_le
+#print axioms DyadicRank.Bits.projectWords_feeds_le
+#print axioms DyadicRank.Bits.projectWords_adjugates_le
+#print axioms DyadicRank.Bits.projectWords_tables_le
+#print axioms DyadicRank.Bits.projectWords_le
+#print axioms DyadicRank.Bits.recover_columns
+#print axioms DyadicRank.Bits.tableEntryColumns
+#print axioms DyadicRank.Bits.tableEntryColumns_le
+#print axioms DyadicRank.Bits.entryTable
+#print axioms DyadicRank.Bits.entryTable_cost
+#print axioms DyadicRank.Bits.entryTable_value
+#print axioms DyadicRank.Bits.tableWords
+#print axioms DyadicRank.Bits.tableWords_cost
+#print axioms DyadicRank.Bits.tableWords_val
+#print axioms DyadicRank.Bits.tableLog
+#print axioms DyadicRank.Bits.tableLog_sum
+#print axioms DyadicRank.Bits.tableLog_length
+#print axioms DyadicRank.Bits.tableEntryLaid
+#print axioms DyadicRank.Bits.tableEntryLaid_eq
+#print axioms DyadicRank.Bits.tableEntryLaid_le
+#print axioms DyadicRank.Bits.tableWordsLaid
+#print axioms DyadicRank.Bits.tableWordsLaid_table
+#print axioms DyadicRank.Bits.tableWordsLaid_le
+#print axioms DyadicRank.Bits.crtAddressPrice
+#print axioms DyadicRank.Bits.crtAddressPrice_nonneg
+#print axioms DyadicRank.Bits.projectWords_tables_laid_le
+#print axioms DyadicRank.Sparse.crtPrice
+#print axioms DyadicRank.Sparse.crtPrice_le
+#print axioms DyadicRank.Sparse.cutTableWords
+#print axioms DyadicRank.Bits.entryResidue
+#print axioms DyadicRank.Bits.entryResidue_eq
+#print axioms DyadicRank.Bits.wordTable
+#print axioms DyadicRank.Bits.wordTable_eq
+#print axioms DyadicRank.Bits.wordTable_table
+#print axioms DyadicRank.Sparse.factorWords_columns
+#print axioms DyadicRank.Sparse.factorWords_feeds_le
+#print axioms DyadicRank.Sparse.factorWords_adjugates_le
+#print axioms DyadicRank.Sparse.cutWordTable_eq
+#print axioms DyadicRank.Sparse.cutWords_columns
+#print axioms DyadicRank.Hier.planColumnsOf
+#print axioms DyadicRank.Hier.planColumnsOf_le
+
+/- The stored strips as words. The magnitude bits at rank bound r are the
+ceiling log of the radius at r plus one, 6 at r = 2 for a host of at most two
+vertices, whose radius is 32. Over `ZMod 5`, on words of 3 bits, the entry
+word of the stored entry −3 formed from its residue 3 at that prime and the
+reciprocal 3 of the determinant 2 is the word 1 in 96 columns, two products;
+the reciprocal word of the determinant 2 at two magnitude bits is the word 3
+in 320 columns. The words of the strips of a hierarchy at depth 0 cost
+nothing, and the stored entries of a hierarchy at depth 0 number 0. The
+direct reduction on words of 3 bits of the entry −3 of 6 magnitude bits at
+the primes 5 and 7 has the words [3, 3] of its magnitude, the sign true, in
+2 times 96 columns, one pass of 4(b+1) = 16 columns over the 6 magnitude
+bits per prime, and 96 is within one cube of the word rate at that magnitude.
+One remainder tree over 12 moduli of 4 bits and an entry of 6 magnitude bits
+costs, at most, the framed rate at 55 plus twelve times the framed rate at
+110, above the 12 cubes of the direct reduction; so the cheaper cube of 12
+primes is 12 times 96, and the shared reduction of the entry 3 at the primes
+5 and 7 takes the direct route. The remainder tree itself is run by the
+framed recursions and is not evaluated here. The layout of the direct
+reduction reads the magnitude of 6 bits and writes the word of 3 bits per
+prime, so the entry −3 at the primes 5 and 7 is laid out in 192 columns plus
+18 bits of traffic plus two addresses of 4 bits and two control steps per
+prime, 230 in all, and the laid reduction of a hierarchy at depth 0 is 0. The
+tree route is laid out too: per entry the read of the magnitude of 6 bits
+and, per modulus, the read of the modulus of 4 bits and the write of its
+residue word of 3 bits (`Sparse.treeLog`, `Sparse.treeLog_sum`,
+`Sparse.treeLog_length`), so that over two moduli its laid cube is the tree
+plus 20 bits of traffic and five accesses, 1860229236 + 20 + 25
+(`Sparse.treeLaidCube`), against 230 for the laid direct route
+(`Sparse.directLaidCube`); the cheaper laid cube is therefore 230
+(`Sparse.laidCube`) and the laid shared reduction of the entry −3 at the
+primes 5 and 7 takes the direct route (`Sparse.entrySharedLaid`), with the
+laid reduction of a hierarchy at depth 0 again 0
+(`Sparse.laidSharedColumnsOf`). -/
+example : DyadicRank.Sparse.entryBits Bool 2 = 6 := by decide
+set_option maxRecDepth 8000 in
+example : DyadicRank.Sparse.inverseWord 3 2 5 (by decide) 2 = (3, 32 + 288) := by decide
+set_option maxRecDepth 8000 in
+example : DyadicRank.Sparse.entryWordOf 3 5 (by decide) (-3) 3 3 = (1, 96) := by decide
+example : DyadicRank.Sparse.stripEntries (fun _ : Bool => [true]) 0 [false, true] = 0 := by
+  decide
+example : DyadicRank.Sparse.stripColumns 3 2 (fun _ : Bool => [true]) 0 [false, true] = 0 := by
+  decide
+example : DyadicRank.Sparse.treeCube 3 6 12 =
+    DyadicRank.Newton.framedRate DyadicRank.Fermat.framedRate (6 + (12 * 4 + 1)) +
+      12 * DyadicRank.Newton.framedRate DyadicRank.Fermat.framedRate (2 * (12 * 4 + 1)) := by
+  decide
+set_option maxRecDepth 8000 in
+example : DyadicRank.Sparse.directWord 3 6 5 (-3) = 3 := by decide
+set_option maxRecDepth 8000 in
+example : DyadicRank.Sparse.entryDirect 3 6 [5, 7] (-3) = ([3, 3], true, 192) := by decide
+example : DyadicRank.Sparse.reduceCube 3 6 = 96 := by decide
+example : DyadicRank.Sparse.sharedCube 3 6 12 = 12 * 96 := by decide
+set_option maxRecDepth 8000 in
+example : DyadicRank.Sparse.entryShared 3 6 [5, 7] 3 = ([3, 3], false, 192) := by decide
+example : DyadicRank.Sparse.directLog 3 6 [5, 7] = [6, 3, 6, 3] := by decide
+set_option maxRecDepth 8000 in
+example : DyadicRank.Sparse.entryLaid 3 6 4 [5, 7] (-3) = ([3, 3], true, 192 + 18 + 20) := by
+  decide
+example : DyadicRank.Sparse.laidColumnsOf 3 6 4 [5] (fun _ : Bool => [true]) 0 [false, true] = 0 := by
+  decide
+example : DyadicRank.Sparse.treeLog 3 6 2 = [6, 4, 3, 4, 3] := by decide
+example : DyadicRank.Sparse.directLaidCube 3 6 4 2 = 230 := by decide
+example : DyadicRank.Sparse.treeLaidCube 3 6 4 2 = DyadicRank.Sparse.treeCube 3 6 2 + 20 + 25 := by
+  decide
+example : DyadicRank.Sparse.laidCube 3 6 4 2 = 230 := by decide
+set_option maxRecDepth 8000 in
+example : DyadicRank.Sparse.entrySharedLaid 3 6 4 [5, 7] (-3) = ([3, 3], true, 230) := by decide
+example : DyadicRank.Sparse.laidSharedColumnsOf 3 6 4 [5] (fun _ : Bool => [true]) 0
+    [false, true] = 0 := by decide
+example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [false, true] = 0 := by
+  decide
+#check DyadicRank.Sparse.entryBits
+#check DyadicRank.Sparse.radius_mono
+#check DyadicRank.Sparse.entryBits_mono
+#check DyadicRank.Sparse.numerator_lt_entryBits
+#check DyadicRank.Sparse.det_lt_entryBits
+#check DyadicRank.Sparse.int_cast_ne_zero
+#check DyadicRank.Sparse.inverseWord
+#check DyadicRank.Sparse.inverseWord_spec
+#check DyadicRank.Sparse.inverseWord_columns
+#check DyadicRank.Sparse.entryWordOf
+#check DyadicRank.Sparse.entryWordOf_spec
+#check DyadicRank.Sparse.entryWordOf_columns
+#check DyadicRank.Sparse.entryResidues
+#check DyadicRank.Sparse.entryResidues_words
+#check DyadicRank.Sparse.entryResidues_sign
+#check DyadicRank.Sparse.entryResidues_columns
+#check DyadicRank.Sparse.treeCube
+#check DyadicRank.Sparse.treeCube_pos
+#check DyadicRank.Sparse.treeCube_mono
+#check DyadicRank.Sparse.entryResidues_le
+#check DyadicRank.Sparse.reduceCube
+#check DyadicRank.Sparse.reduceCube_le_perCube
+#check DyadicRank.Sparse.directWord
+#check DyadicRank.Sparse.directWord_eq
+#check DyadicRank.Sparse.entryDirect
+#check DyadicRank.Sparse.entryDirect_words
+#check DyadicRank.Sparse.entryDirect_sign
+#check DyadicRank.Sparse.entryDirect_columns
+#check DyadicRank.Sparse.sharedCube
+#check DyadicRank.Sparse.sharedCube_le_tree
+#check DyadicRank.Sparse.sharedCube_le_direct
+#check DyadicRank.Sparse.sharedCube_le_cube
+#check DyadicRank.Sparse.sharedCube_mono
+#check DyadicRank.Sparse.entryShared
+#check DyadicRank.Sparse.entryShared_words
+#check DyadicRank.Sparse.entryShared_sign
+#check DyadicRank.Sparse.entryShared_le
+#check DyadicRank.Sparse.residueAt
+#check DyadicRank.Sparse.residueAt_eq
+#check DyadicRank.Sparse.entryWordAt
+#check DyadicRank.Sparse.entryWordAt_columns
+#check DyadicRank.Sparse.asStrip_entry
+#check DyadicRank.Sparse.asStrip_entry_words
+#check DyadicRank.Sparse.directLog
+#check DyadicRank.Sparse.directLog_sum
+#check DyadicRank.Sparse.directLog_length
+#check DyadicRank.Sparse.entryLaid
+#check DyadicRank.Sparse.entryLaid_words
+#check DyadicRank.Sparse.entryLaid_sign
+#check DyadicRank.Sparse.entryLaid_columns
+#check DyadicRank.Sparse.entryLaid_le
+#check DyadicRank.Sparse.cutLaidColumns
+#check DyadicRank.Sparse.cutLaidColumns_le
+#check DyadicRank.Sparse.laidColumnsOf
+#check DyadicRank.Sparse.laidColumnsOf_le
+#check DyadicRank.Sparse.treeLog
+#check DyadicRank.Sparse.treeLog_sum
+#check DyadicRank.Sparse.treeLog_length
+#check DyadicRank.Sparse.treeLaidCube
+#check DyadicRank.Sparse.directLaidCube
+#check DyadicRank.Sparse.laidCube
+#check DyadicRank.Sparse.laidCube_le_tree
+#check DyadicRank.Sparse.laidCube_le_direct
+#check DyadicRank.Sparse.laidCube_le_cube
+#check DyadicRank.Sparse.treeLaidCube_mono
+#check DyadicRank.Sparse.directLaidCube_mono
+#check DyadicRank.Sparse.laidCube_mono
+#check DyadicRank.Sparse.entryTreeLaid
+#check DyadicRank.Sparse.entryTreeLaid_words
+#check DyadicRank.Sparse.entryTreeLaid_sign
+#check DyadicRank.Sparse.entryTreeLaid_le
+#check DyadicRank.Sparse.entrySharedLaid
+#check DyadicRank.Sparse.entrySharedLaid_words
+#check DyadicRank.Sparse.entrySharedLaid_sign
+#check DyadicRank.Sparse.entrySharedLaid_le
+#check DyadicRank.Sparse.cutLaidSharedColumns
+#check DyadicRank.Sparse.cutLaidSharedColumns_le
+#check DyadicRank.Sparse.laidSharedColumnsOf
+#check DyadicRank.Sparse.laidSharedColumnsOf_le
+#check DyadicRank.Sparse.laidSharedColumnsOf_le_cube
+#check DyadicRank.Sparse.laidSharedColumnsOf_le_tree
+#check DyadicRank.Sparse.cut_basis_le
+#check DyadicRank.Sparse.stripEntries
+#check DyadicRank.Sparse.stripEntries_le
+#check DyadicRank.Sparse.cutResidues
+#check DyadicRank.Sparse.cutSharedColumns
+#check DyadicRank.Sparse.cutSharedColumns_le
+#check DyadicRank.Sparse.sharedColumnsOf
+#check DyadicRank.Sparse.sharedColumnsOf_le
+#check DyadicRank.Sparse.sharedColumnsOf_le_tree
+#check DyadicRank.Sparse.sharedColumnsOf_le_cube
+#check DyadicRank.Sparse.cutStripColumns
+#check DyadicRank.Sparse.cutStripColumns_le
+#check DyadicRank.Sparse.stripColumns
+#check DyadicRank.Sparse.stripColumns_le
+#check DyadicRank.Sparse.cutEntriesColumns_le
+#check DyadicRank.Sparse.entriesColumnsOf_le
+#print axioms DyadicRank.Sparse.entryBits
+#print axioms DyadicRank.Sparse.radius_mono
+#print axioms DyadicRank.Sparse.entryBits_mono
+#print axioms DyadicRank.Sparse.numerator_lt_entryBits
+#print axioms DyadicRank.Sparse.det_lt_entryBits
+#print axioms DyadicRank.Sparse.int_cast_ne_zero
+#print axioms DyadicRank.Sparse.inverseWord
+#print axioms DyadicRank.Sparse.inverseWord_spec
+#print axioms DyadicRank.Sparse.inverseWord_columns
+#print axioms DyadicRank.Sparse.entryWordOf
+#print axioms DyadicRank.Sparse.entryWordOf_spec
+#print axioms DyadicRank.Sparse.entryWordOf_columns
+#print axioms DyadicRank.Sparse.entryResidues
+#print axioms DyadicRank.Sparse.entryResidues_words
+#print axioms DyadicRank.Sparse.entryResidues_sign
+#print axioms DyadicRank.Sparse.entryResidues_columns
+#print axioms DyadicRank.Sparse.treeCube
+#print axioms DyadicRank.Sparse.treeCube_pos
+#print axioms DyadicRank.Sparse.treeCube_mono
+#print axioms DyadicRank.Sparse.entryResidues_le
+#print axioms DyadicRank.Sparse.reduceCube
+#print axioms DyadicRank.Sparse.reduceCube_le_perCube
+#print axioms DyadicRank.Sparse.directWord
+#print axioms DyadicRank.Sparse.directWord_eq
+#print axioms DyadicRank.Sparse.entryDirect
+#print axioms DyadicRank.Sparse.entryDirect_words
+#print axioms DyadicRank.Sparse.entryDirect_sign
+#print axioms DyadicRank.Sparse.entryDirect_columns
+#print axioms DyadicRank.Sparse.sharedCube
+#print axioms DyadicRank.Sparse.sharedCube_le_tree
+#print axioms DyadicRank.Sparse.sharedCube_le_direct
+#print axioms DyadicRank.Sparse.sharedCube_le_cube
+#print axioms DyadicRank.Sparse.sharedCube_mono
+#print axioms DyadicRank.Sparse.entryShared
+#print axioms DyadicRank.Sparse.entryShared_words
+#print axioms DyadicRank.Sparse.entryShared_sign
+#print axioms DyadicRank.Sparse.entryShared_le
+#print axioms DyadicRank.Sparse.residueAt
+#print axioms DyadicRank.Sparse.residueAt_eq
+#print axioms DyadicRank.Sparse.entryWordAt
+#print axioms DyadicRank.Sparse.entryWordAt_columns
+#print axioms DyadicRank.Sparse.asStrip_entry
+#print axioms DyadicRank.Sparse.asStrip_entry_words
+#print axioms DyadicRank.Sparse.directLog
+#print axioms DyadicRank.Sparse.directLog_sum
+#print axioms DyadicRank.Sparse.directLog_length
+#print axioms DyadicRank.Sparse.entryLaid
+#print axioms DyadicRank.Sparse.entryLaid_words
+#print axioms DyadicRank.Sparse.entryLaid_sign
+#print axioms DyadicRank.Sparse.entryLaid_columns
+#print axioms DyadicRank.Sparse.entryLaid_le
+#print axioms DyadicRank.Sparse.cutLaidColumns
+#print axioms DyadicRank.Sparse.cutLaidColumns_le
+#print axioms DyadicRank.Sparse.laidColumnsOf
+#print axioms DyadicRank.Sparse.laidColumnsOf_le
+#print axioms DyadicRank.Sparse.treeLog
+#print axioms DyadicRank.Sparse.treeLog_sum
+#print axioms DyadicRank.Sparse.treeLog_length
+#print axioms DyadicRank.Sparse.treeLaidCube
+#print axioms DyadicRank.Sparse.directLaidCube
+#print axioms DyadicRank.Sparse.laidCube
+#print axioms DyadicRank.Sparse.laidCube_le_tree
+#print axioms DyadicRank.Sparse.laidCube_le_direct
+#print axioms DyadicRank.Sparse.laidCube_le_cube
+#print axioms DyadicRank.Sparse.treeLaidCube_mono
+#print axioms DyadicRank.Sparse.directLaidCube_mono
+#print axioms DyadicRank.Sparse.laidCube_mono
+#print axioms DyadicRank.Sparse.entryTreeLaid
+#print axioms DyadicRank.Sparse.entryTreeLaid_words
+#print axioms DyadicRank.Sparse.entryTreeLaid_sign
+#print axioms DyadicRank.Sparse.entryTreeLaid_le
+#print axioms DyadicRank.Sparse.entrySharedLaid
+#print axioms DyadicRank.Sparse.entrySharedLaid_words
+#print axioms DyadicRank.Sparse.entrySharedLaid_sign
+#print axioms DyadicRank.Sparse.entrySharedLaid_le
+#print axioms DyadicRank.Sparse.cutLaidSharedColumns
+#print axioms DyadicRank.Sparse.cutLaidSharedColumns_le
+#print axioms DyadicRank.Sparse.laidSharedColumnsOf
+#print axioms DyadicRank.Sparse.laidSharedColumnsOf_le
+#print axioms DyadicRank.Sparse.laidSharedColumnsOf_le_cube
+#print axioms DyadicRank.Sparse.laidSharedColumnsOf_le_tree
+#print axioms DyadicRank.Sparse.cut_basis_le
+#print axioms DyadicRank.Sparse.stripEntries
+#print axioms DyadicRank.Sparse.stripEntries_le
+#print axioms DyadicRank.Sparse.cutResidues
+#print axioms DyadicRank.Sparse.cutSharedColumns
+#print axioms DyadicRank.Sparse.cutSharedColumns_le
+#print axioms DyadicRank.Sparse.sharedColumnsOf
+#print axioms DyadicRank.Sparse.sharedColumnsOf_le
+#print axioms DyadicRank.Sparse.sharedColumnsOf_le_tree
+#print axioms DyadicRank.Sparse.sharedColumnsOf_le_cube
+#print axioms DyadicRank.Sparse.cutStripColumns
+#print axioms DyadicRank.Sparse.cutStripColumns_le
+#print axioms DyadicRank.Sparse.stripColumns
+#print axioms DyadicRank.Sparse.stripColumns_le
+#print axioms DyadicRank.Sparse.cutEntriesColumns_le
+#print axioms DyadicRank.Sparse.entriesColumnsOf_le
+
+#print axioms DyadicRank.PanelDet.pivot
+#print axioms DyadicRank.PanelDet.compute_ok
+#print axioms DyadicRank.PanelDet.detW_ok
+#print axioms DyadicRank.PanelDet.analyze_ok
+#print axioms DyadicRank.PanelDet.odd_ok
+#print axioms DyadicRank.PanelDet.allCost_le
+
+#print axioms DyadicRank.PanelVote.trial_ok
+#print axioms DyadicRank.PanelVote.rational
+#print axioms DyadicRank.PanelVote.flags_eq
+#print axioms DyadicRank.PanelVote.flags_cost
+#print axioms DyadicRank.PanelVote.compareRows_ok
+#print axioms DyadicRank.PanelDet.halves_spec
+#print axioms DyadicRank.PanelDet.shuffle_sign
+#print axioms DyadicRank.PanelDet.combined_le
+#print axioms DyadicRank.PanelVote.run_ok
+#print axioms DyadicRank.Cache.slotVote_spec
+#print axioms DyadicRank.Cache.panelTree_basis
+#print axioms DyadicRank.Cache.Slots.store_spec
+
+#print axioms DyadicRank.Bits.divisorRun_spec
+#print axioms DyadicRank.Cache.Slots.chosenRun_spec
+
+#print axioms DyadicRank.Cache.Slots.formProduct_spec
+#print axioms DyadicRank.Cache.Slots.formAndScreen_spec
+
+open Lean
+
+#eval show CoreM Unit from do
+  let allowed := [`propext, `Classical.choice, `Quot.sound]
+  let env ← getEnv
+  let mut modules : Nat := 0
+  let mut checked : Nat := 0
+  let mut theorems : Nat := 0
+  let mut used : NameSet := {}
+  for m in env.header.moduleNames, data in env.header.moduleData do
+    if (`MathProofs.DyadicRank).isPrefixOf m then
+      modules := modules + 1
+      for n in data.constNames do
+        let some info := env.find? n | throwError "Missing declaration {n} in {m}"
+        if info.isTheorem then theorems := theorems + 1
+        for ax in ← collectAxioms n do
+          unless allowed.contains ax do
+            throwError "{n} in {m} relies on {ax}"
+          used := used.insert ax
+        checked := checked + 1
+      IO.println s!"{m} {data.constNames.size}"
+  unless modules == 246 && checked > 0 do
+    throwError "Unexpected scope: {modules} modules with {checked} declarations"
+  IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
+  IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

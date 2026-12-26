@@ -1,0 +1,2 @@
+PASS 150 true C6 and 150 signed injection controls; exact signed denominator 2
+PASS dense strict distinct-type fixture: occupied 16 / 16 rational rank 9

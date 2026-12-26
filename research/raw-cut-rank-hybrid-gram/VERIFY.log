@@ -1,0 +1,4 @@
+PASS 270 heavy-light exact Gram controls
+PASS 220 rational-basis pivot layouts and failed-mapped-minor adversaries
+PASS Gram-isotropic prime accepted via valid pivot minor
+PASS actual rank-dropping prime rejected without rational denominator

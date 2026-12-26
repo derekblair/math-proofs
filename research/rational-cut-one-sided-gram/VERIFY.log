@@ -1,0 +1,6 @@
+PASS 96 raw matrices; 957 reused-block Grams against literal all-pair intersections
+PASS connected twin-free fixture 16 rows 87 edges 14 rank
+PASS connected twin-free fixture 256 rows 14986 edges 52 rank
+PASS cumulative pair conservation on all 98 inputs
+PASS 100 exact one-sided trace Gram blocks including shared rows
+PASS twin-free stride-split fixture tokens 26575 vs all-posting 71631
