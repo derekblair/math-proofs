@@ -1,6 +1,6 @@
-import MathProofs.Erdos151.RamseyTwoStars
+import MathProofs.Erdos151.RamseyStarCutoffs
 
-/-! At order 41, a triangle of vertices with eight live neighbors
+/-! At orders 40 and 41, a triangle of vertices with eight live neighbors
 would permit a single edge switch. The two endpoint degrees in the
 old color after switching are too small for the second deletion. -/
 noncomputable section
@@ -66,14 +66,17 @@ theorem drop_edge (m : x ∈ R) (u : y ∈ R) (xy : A.Adj x y) (live : ¬ Lone G
 
 variable [Fintype V]
 
-theorem opposite_eleven (c : GoodOn G R A B) (bad : ¬ FreeIn G R 10) (n : 41 ≤ R.card)
+variable {offset : ℕ}
+
+theorem StarCutoffs.opposite_eleven (cuts : StarCutoffs V offset)
+    (c : GoodOn G R A B) (bad : ¬ FreeIn G R 10) (n : 40+offset ≤ R.card)
     (i : x ∈ R) (j : y ∈ R) (xy : A.Adj x y) (live : ¬ Lone G x y)
     (a : (neighborsIn (augment G A) R x).card + (neighborsIn (augment G B) R x).card ≤ 10)
     (b : (neighborsIn (augment G A) R y).card + (neighborsIn (augment G B) R y).card ≤ 10) :
     11 ≤ (neighborsIn (augment G B) R x).card + (neighborsIn (augment G B) R y).card := by
   have away : y ∈ dual (augment G B) R x := mem_dual.mpr
     ⟨j,xy.ne.symm,fun e => c.disjoint i j xy (e.resolve_right live)⟩
-  have h := (c.flip.augmented_thin (k := 9) bad).second_bound i away ramsey_eight_counting
+  have h := (c.flip.augmented_thin (k := 9) bad).second_bound i away cuts.eight
   by_contra! low
   have clear (w) (m : w ∈ R) (e : B.Adj x w) (f : B.Adj y w) : False := by
     have pos : 0 < (label (augment G B) R x y).card :=
@@ -82,13 +85,14 @@ theorem opposite_eleven (c : GoodOn G R A B) (bad : ¬ FreeIn G R 10) (n : 41 �
   have t := move_edge c clear
   have other : y ∈ dual (augment G (withoutPair A x y)) R x :=
     mem_dual.mpr ⟨j,xy.ne.symm,fun e => (e.resolve_right live).2 (.inl ⟨rfl,rfl⟩)⟩
-  have := (t.augmented_thin (k := 9) bad).second_bound i other ramsey_eight_counting
+  have := (t.augmented_thin (k := 9) bad).second_bound i other cuts.eight
   obtain ⟨l,r⟩ := drop_edge i j xy live
   omega
 
 set_option maxHeartbeats 800000 in
-theorem exceptional_tf (hk : G.CliqueFree 4) (col : ColorableOn G R)
-    (bad : ¬ FreeIn G R 10) (n : 41 ≤ R.card)
+theorem StarCutoffs.exceptional_tf (cuts : StarCutoffs V offset)
+    (hk : G.CliqueFree 4) (col : ColorableOn G R)
+    (bad : ¬ FreeIn G R 10) (n : 40+offset ≤ R.card)
     (s : T ⊆ R) (high : ∀ x ∈ T, 8 ≤ (liveLink G R x).card) :
     TriangleFreeOn G T := by
   have bound {C D} (c : GoodOn G R C D) {v} (m : v ∈ T) :
@@ -101,13 +105,13 @@ theorem exceptional_tf (hk : G.CliqueFree 4) (col : ColorableOn G R)
   have fork {C D} (c : GoodOn G R C D) {v w r} (i : v ∈ T) (j : w ∈ T) (l : r ∈ T)
       (a : C.Adj v w) (b : C.Adj v r) (e : G.Adj w r) : False := by
     have d := (c.cover (s j) (s l) e).resolve_left (c.redFree (s i) (s j) (s l) a b)
-    have := opposite_eleven c bad n (s i) (s j) a
+    have := cuts.opposite_eleven c bad n (s i) (s j) a
       (fun f => f.2 ⟨r,c.red b,e⟩) (bound c i) (bound c j)
-    have := opposite_eleven c bad n (s i) (s l) b
+    have := cuts.opposite_eleven c bad n (s i) (s l) b
       (fun f => f.2 ⟨w,c.red a,e.symm⟩) (bound c i) (bound c l)
-    have := opposite_eleven c.flip bad n (s j) (s l) d
+    have := cuts.opposite_eleven c.flip bad n (s j) (s l) d
       (fun f => f.2 ⟨v,(c.red a).symm,(c.red b).symm⟩) (bound c.flip j) (bound c.flip l)
-    have := ((c.augmented_thin (k := 9) bad).away (s i)).excludes (ramsey_nine _)
+    have := ((c.augmented_thin (k := 9) bad).away (s i)).excludes (cuts.nine _)
     have := dual_size (G := augment G C) (s i)
     have := bound c i
     have := bound c j
@@ -121,5 +125,18 @@ theorem exceptional_tf (hk : G.CliqueFree 4) (col : ColorableOn G R)
     first | exact fork c i j l ab ac d | exact fork c.flip i j l ab ac d |
       exact fork c j i l ab.symm bc b | exact fork c.flip j i l ab.symm bc b |
       exact fork c l i j ac.symm bc.symm a | exact fork c.flip l i j ac.symm bc.symm a
+
+theorem opposite_eleven (c : GoodOn G R A B) (bad : ¬ FreeIn G R 10) (n : 41 ≤ R.card)
+    (i : x ∈ R) (j : y ∈ R) (xy : A.Adj x y) (live : ¬ Lone G x y)
+    (a : (neighborsIn (augment G A) R x).card + (neighborsIn (augment G B) R x).card ≤ 10)
+    (b : (neighborsIn (augment G A) R y).card + (neighborsIn (augment G B) R y).card ≤ 10) :
+    11 ≤ (neighborsIn (augment G B) R x).card + (neighborsIn (augment G B) R y).card :=
+  StarCutoffs.opposite_eleven .counting c bad n i j xy live a b
+
+theorem exceptional_tf (hk : G.CliqueFree 4) (col : ColorableOn G R)
+    (bad : ¬ FreeIn G R 10) (n : 41 ≤ R.card)
+    (s : T ⊆ R) (high : ∀ x ∈ T, 8 ≤ (liveLink G R x).card) :
+    TriangleFreeOn G T :=
+  StarCutoffs.exceptional_tf .counting hk col bad n s high
 
 end Erdos151.ActiveCuts

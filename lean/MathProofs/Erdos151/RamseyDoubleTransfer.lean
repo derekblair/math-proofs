@@ -1,7 +1,8 @@
 import MathProofs.Erdos151.RamseyLiveTriangle
 
-/-! Two nonadjacent active vertices suffice at both 34 and 41.
-With only one active vertex the sole remaining cutoff is 36. -/
+/-! Two nonadjacent active vertices suffice at 33 and 40 with the
+sharper cutoffs and at 34 and 41 with the counting cutoffs.
+A single active vertex suffices with one additional vertex. -/
 noncomputable section
 open Finset
 open scoped Classical
@@ -39,16 +40,22 @@ theorem small_live (hk : G.CliqueFree 4) (bad : ¬ FreeIn G R (k+2))
   have := degree_cap (k := k+1) hk bad w
   omega
 
-theorem low41 (hk : G.CliqueFree 4) (n : 41 ≤ R.card) (bad : ¬ FreeIn G R 10) :
+variable {offset : ℕ}
+
+theorem StarCutoffs.low_ten (cuts : StarCutoffs V offset)
+    (hk : G.CliqueFree 4) (n : 40+offset ≤ R.card) (bad : ¬ FreeIn G R 10) :
     ∀ w ∈ R, (liveLink G R w).card ≤ 7 := by
-  have col : ColorableOn G R := Classical.byContradiction fun c => bad (ten_of_uncolored hk n c)
-  exact small_live (k := 8) hk bad ramsey_nine n (by decide)
-    (exceptional_tf hk col bad n (filter_subset _ _) (fun _ i => (mem_filter.mp i).2))
+  have col : ColorableOn G R := Classical.byContradiction fun c =>
+    bad (uncolored_pair hk (by decide : 8 ≤ 8) cuts.eight (by omega) c)
+  exact small_live (k := 8) hk bad cuts.nine (by omega) (by decide)
+    (cuts.exceptional_tf hk col bad n (filter_subset _ _) (fun _ i => (mem_filter.mp i).2))
 
 set_option maxHeartbeats 800000 in
-theorem low34 (hk : G.CliqueFree 4) (n : 34 ≤ R.card) (bad : ¬ FreeIn G R 9) :
+theorem StarCutoffs.low_nine (cuts : StarCutoffs V offset)
+    (hk : G.CliqueFree 4) (n : 33+offset ≤ R.card) (bad : ¬ FreeIn G R 9) :
     ∀ w ∈ R, (liveLink G R w).card ≤ 7 := by
-  have col : ColorableOn G R := Classical.byContradiction fun c => bad (uncolored34 hk n c)
+  have col : ColorableOn G R := Classical.byContradiction fun c =>
+    bad (uncolored_pair hk (by decide : 7 ≤ 8) cuts.seven (by omega) c)
   obtain ⟨A,B,c⟩ := col
   let T := R.filter fun w => 8 ≤ (liveLink G R w).card
   have s : T ⊆ R := filter_subset _ _
@@ -58,22 +65,30 @@ theorem low34 (hk : G.CliqueFree 4) (n : 34 ≤ R.card) (bad : ¬ FreeIn G R 9) 
     have := live_size G R v
     have := degree_cap (k := 8) hk bad v
     have := combined_degree h (s i)
-    have := ((h.flip.augmented_thin (k := 8) bad).away (s i)).excludes (ramsey_eight_counting _)
+    have := ((h.flip.augmented_thin (k := 8) bad).away (s i)).excludes (cuts.eight _)
     have := dual_size (G := augment G D) (s i)
     omega
   have meet {C D} (h : GoodOn G R C D) {v w} (i : v ∈ T) (j : w ∈ T) (ne : v ≠ w) :
       (augment G C).Adj v w := by
     by_contra no
     have a : w ∈ dual (augment G C) R v := mem_dual.mpr ⟨s j,ne.symm,no⟩
-    have := (h.augmented_thin (k := 8) bad).second_bound (s i) a ramsey_seven
+    have := (h.augmented_thin (k := 8) bad).second_bound (s i) a cuts.seven
     have := four h i
     have := four h j
     omega
-  apply small_live (k := 7) hk bad ramsey_eight_counting n (by decide)
+  apply small_live (k := 7) hk bad cuts.eight (by omega) (by decide)
   intro v w z i j _ a b d
   have live : ¬ Lone G v w := fun f => f.2 ⟨z,b,d⟩
   exact c.disjoint (s i) (s j) ((meet c i j a.ne).resolve_right live)
     ((meet c.flip i j a.ne).resolve_right live)
+
+theorem low41 (hk : G.CliqueFree 4) (n : 41 ≤ R.card) (bad : ¬ FreeIn G R 10) :
+    ∀ w ∈ R, (liveLink G R w).card ≤ 7 :=
+  StarCutoffs.low_ten .counting hk n bad
+
+theorem low34 (hk : G.CliqueFree 4) (n : 34 ≤ R.card) (bad : ¬ FreeIn G R 9) :
+    ∀ w ∈ R, (liveLink G R w).card ≤ 7 :=
+  StarCutoffs.low_nine .counting hk n bad
 
 theorem double_transfer (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
     (u : x ∈ active F R) (v : y ∈ active F R) (ne : x ≠ y) (no : ¬ G.Adj x y)
@@ -105,15 +120,37 @@ theorem double_transfer (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
   have := small v (by simp)
   omega
 
+theorem StarCutoffs.double_nine (cuts : StarCutoffs V offset)
+    (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G) (n : 33+offset ≤ R.card)
+    (u : x ∈ active F R) (v : y ∈ active F R) (ne : x ≠ y) (no : ¬ G.Adj x y) :
+    FreeIn G R 9 :=
+  double_transfer (k := 6) core hk bd u v ne no cuts.seven (by omega) (cuts.low_nine hk n)
+
+theorem StarCutoffs.double_ten (cuts : StarCutoffs V offset)
+    (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G) (n : 40+offset ≤ R.card)
+    (u : x ∈ active F R) (v : y ∈ active F R) (ne : x ≠ y) (no : ¬ G.Adj x y) :
+    FreeIn G R 10 :=
+  double_transfer (k := 7) core hk bd u v ne no cuts.eight (by omega) (cuts.low_ten hk n)
+
+theorem StarCutoffs.single_nine (cuts : StarCutoffs V offset)
+    (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G) (n : 34+offset ≤ R.card)
+    (a : ActiveIn F R) : FreeIn G R 9 :=
+  active_nine core hk bd cuts.eight (by omega) (by omega) a
+
+theorem StarCutoffs.single_ten (cuts : StarCutoffs V offset)
+    (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G) (n : 41+offset ≤ R.card)
+    (a : ActiveIn F R) : FreeIn G R 10 :=
+  active_ten core hk bd cuts.nine cuts.eight (by omega) (by omega) (by omega) a
+
 theorem double34 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G) (n : 34 ≤ R.card)
     (u : x ∈ active F R) (v : y ∈ active F R) (ne : x ≠ y) (no : ¬ G.Adj x y) :
     FreeIn G R 9 :=
-  double_transfer (k := 6) core hk bd u v ne no ramsey_seven n (low34 hk n)
+  StarCutoffs.double_nine .counting core hk bd n u v ne no
 
 theorem double41 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G) (n : 41 ≤ R.card)
     (u : x ∈ active F R) (v : y ∈ active F R) (ne : x ≠ y) (no : ¬ G.Adj x y) :
     FreeIn G R 10 :=
-  double_transfer (k := 7) core hk bd u v ne no ramsey_eight_counting (by omega) (low41 hk n)
+  StarCutoffs.double_ten .counting core hk bd n u v ne no
 
 theorem single41 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
     (nine : ∀ S : Finset V, RamseyOn S 36 9) (n : 41 ≤ R.card)
