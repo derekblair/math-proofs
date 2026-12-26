@@ -36,6 +36,10 @@ def complete(adj, s):
     return all(y in adj[x] for x, y in pairs(s))
 
 
+def live_degree(adj, x):
+    return sum(bool(adj[x] & adj[y]) for y in adj[x])
+
+
 def check(adj):
     cliques = maximal_cliques(adj)
     choices = {}
@@ -52,6 +56,8 @@ def check(adj):
             unique |= len(through) == 1
             if local:
                 good.append((x, y))
+        if any(live_degree(adj, x) <= 4 for x in q):
+            assert good
         if not good:
             return None
         private &= unique
@@ -75,6 +81,21 @@ def check(adj):
 
 
 def main():
+    # K6 minus an edge, padded with an isolate. The shared four-clique
+    # has no edge private to one maximal clique.
+    overlap = [set(range(6)) - {x} for x in range(6)] + [set()]
+    overlap[4].remove(5)
+    overlap[5].remove(4)
+    assert check(overlap)[0] is False
+    # Three independent outsiders, each missing a different vertex of Q.
+    # Live degree five in every four-clique no longer suffices.
+    limit = [set(Q) - {x} for x in Q] + [set(Q) - {x} for x in range(3)]
+    for y in range(4, 7):
+        for x in limit[y]:
+            limit[x].add(y)
+    assert all(min(live_degree(limit, x) for x in q) <= 5
+               for q in FOURS if complete(limit, q))
+    assert check(limit) is None
     rest = [(x, y) for x, y in PAIRS if not {x, y} <= Q]
     passed = private = steps = 0
     for mask in range(1 << len(rest)):
