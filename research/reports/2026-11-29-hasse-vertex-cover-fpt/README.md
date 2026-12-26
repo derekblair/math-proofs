@@ -198,8 +198,8 @@ The independent analytic proof/replay is included as a cross-check,
 not a dependency of this elementary recurrence proof.
 
 The result answers the stated parameterized algorithm question at
-the level of a written theorem. The uniform machine implementation
-and its running time remain open in Lean. No new theorem is asserted for bounded Hasse treewidth
+the level of a written theorem. The [proposed machine and transition bound](HassePairedRun.lean)
+await Lean verification. No new theorem is asserted for bounded Hasse treewidth
 alone. Live Google was not accessible; the primary paper and
 indexed related work were examined, so no literature priority is
 claimed.
@@ -220,8 +220,8 @@ claimed.
   does not prove**, that proposition.
 
 All audited Lean statements above passed with only the standard axioms
-`propext`, `Classical.choice`, and `Quot.sound`. The full complexity theorem,
-including the construction of an executing machine, remains unformalized.
+`propext`, `Classical.choice`, and `Quot.sound`. This earlier audit covers
+the target definition. The [machine proof](HassePairedEntry.lean) came later.
 
 The next verification bundle additionally covers the converse gap extraction,
 the actual fixed-type-word fiber labeling equivalence, concrete homogeneous
@@ -254,8 +254,8 @@ coefficient matrix is nonsingular and its rational inverse solves any
 right-hand side (`CoMoMSquareSystem`). `CoMoMGenericMinors` supplies a
 concrete integer matrix with all required minors and proves that bad
 perturbations are exactly the roots of one nonzero rational polynomial.
-The complete executing machine and its end-to-end polynomial bit bound
-remain unformalized. No research priority is asserted.
+The complete machine and its end-to-end bound are outside this bundle.
+No research priority is asserted.
 
 Run the separate jump and exact-reward replays with
 `bash research/reports/2026-11-29-hasse-vertex-cover-fpt/check-jump.sh`.
@@ -378,11 +378,12 @@ and one; a bound by the cover bound alone is impossible, because the pair width
 grows with the number of labels (`pwidth_unbounded`). [HassePointReader](HassePointReader.lean)
 reads the grid's membership bits in a round and leaves the retained grid points and
 their number on stacks; they are distinct, positive and enumerate the evaluator's
-grid, and their number and the reader's cost are bounded. A checked point
-evaluation with array solves on stacks remains open.
+grid, and their number and the reader's cost are bounded. The proposed
+point evaluation includes the [recursive solver](HasseLocalLevels.lean)
+and [array solves](HasseOperandPlan.lean).
 [HasseUniform](HasseUniform.lean)
 supplies input and output handling. [HasseBitAddress](HasseBitAddress.lean)
-states the remaining obligation `Stack.Computes` and proves it suffices
+states the body specification `Stack.Computes` and proves it suffices
 for the original machine theorem with a primitive-recursive multiplier.
 The proposed stack implementation and its overall transition bound
 await [verification](../../../VERIFY-187.md).
@@ -411,11 +412,26 @@ the parked frame. Both [ordinary](HasseOrdinaryTime.lean) and
 [right-side](HasseScaledTime.lean) budgets are quadratic in word width
 with a parameter-dependent factor.
 
-The source now applies the reduction to these flows in
-`HasseCounting.Stack.SampleSweep.countingFPT` without a program hypothesis.
-The unconditional theorem remains open as a checked result. The
-[verification record](../../../VERIFY-187.md#tranche-29-paired-entry-program)
-lists the three earlier compiler repairs, module order and pending checks.
+[HassePairedRun](HassePairedRun.lean) connects the executable program
+to two bounds for encoded length $L$ and cover bound $k$. On a reachable
+frame, `pairedFlow_runs` obtains the integer columns from the sample and
+charges $f(k)(L+1)^6$ per pair, including both writes. From the filled
+level-zero bank, `pairedFinish_runs` charges $g(k)(L+1)^7$ for the loop,
+final quotient and restoration of the caller's banks.
+
+[HasseSweepStage](HasseSweepStage.lean) bounds interpolation separately.
+The retained count is at most linear and the word width at most cubic in
+$L+1$ for fixed $k$. Their third and second powers give exponent nine.
+The sample sweep allows exponent ten. [HasseUniform](HasseUniform.lean)
+preserves that exponent through the input, output and halt protocol.
+
+The candidates `countingTime`, `finiteCountingFPT` and `countingFPT` in
+`HasseCounting.Stack.SampleSweep` require no supplied program. The first
+specifies binary alphabets on every stack and a primitive-recursive
+multiplier. Verification of all three remains open. The
+[verification record](../../../VERIFY-187.md#tranche-30-binary-machine-bound)
+describes the [full audit driver](check-machine.py) and the scope of the
+earlier checks.
 
 ## Near-optimal jump score histograms
 
