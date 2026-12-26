@@ -1,3 +1,4 @@
+import HasseMachineCutoff
 import HasseSegmentReplay
 
 /-! Compare the two full clocks without evaluating their common
@@ -65,5 +66,26 @@ theorem both_cutoffs {I : Input} {y : List Bool} {last : ℕ} {ds : List Cut}
   intro k hk
   exact ⟨tp.le.trans (pbound k hk).2.2,
     ta.le.trans (abound.trans (adaptiveBudget_bits I hk).2)⟩
+
+/-- The same two cutoffs at the TM2 interface of the counting target.
+In particular no smaller TM2 witness can evade the per-call floor. -/
+theorem both_machines {I : Input} {y : List Bool} {last : ℕ} {ds : List Cut}
+    (ok : both I y last ds = true) :
+    y = encodeCount (count I) ∧ ∃ t, outside last ds + ds.length * callFloor I ≤ t ∧
+      (∀ fuel word, Nonempty (Turing.TM2OutputsInTime pairedMachine.tm
+        (encodeInput I) (some word) fuel) ↔ t ≤ fuel ∧ word = y) ∧
+      (∀ fuel word, Nonempty (Turing.TM2OutputsInTime adaptiveMachine.tm
+        (encodeInput I) (some word) fuel) ↔ t + ds.length * offset I ≤ fuel ∧ word = y) ∧
+      ∀ k, hasCoverAtMost I k →
+        t ≤ pairedFactor k * 2 * ((encodeInput I).length+1)^4 ∧
+        t + ds.length * offset I ≤ adaptiveFactor k * 2 * ((encodeInput I).length+1)^4 := by
+  obtain ⟨answer, t, low, left, right, high⟩ := both_cutoffs ok
+  refine ⟨answer, t, low, ?_, ?_, high⟩
+  · intro fuel word
+    exact (Replay.machine_iff (controllerEntry pairedInterpolation) pairedBody.body
+      (encodeInput I) word fuel).trans (left fuel word)
+  · intro fuel word
+    exact (Replay.machine_iff (controllerEntry adaptiveInterpolation) adaptiveBody.body
+      (encodeInput I) word fuel).trans (right fuel word)
 
 end HasseCounting.Stack.SampleSweep.Segment

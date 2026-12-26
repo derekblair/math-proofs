@@ -256,7 +256,7 @@ open Lean
     `HasseEmptyOrder, `HasseFullOrder, `HasseFullTime,
     `HasseCoreProbe, `HasseCoreDispatch, `HasseDispatchTime, `HasseStackReplay, `HasseControllerReplay,
     `HasseConvolutionReplay, `HasseReplayCutoff, `HasseInterpolationReplay, `HasseInputClock,
-    `HasseFlowSite, `HasseInterpolationSite, `HasseSparseReplay, `HasseSegmentReplay, `HasseSegmentClock]
+    `HasseMachineCutoff, `HasseFlowSite, `HasseInterpolationSite, `HasseSparseReplay, `HasseSegmentReplay, `HasseSegmentClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2539,3 +2539,6 @@ open Lean
 #print axioms HasseCounting.Stack.Lagrange.lagrangeFlow_exact
 #print axioms HasseCounting.Stack.Lagrange.outerStepTicks_lower
 #print axioms HasseCounting.Stack.Lagrange.lagrangeTicks_lower
+#print axioms HasseCounting.Stack.Trace.of_steps
+#print axioms HasseCounting.Stack.Replay.machine_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.both_machines
