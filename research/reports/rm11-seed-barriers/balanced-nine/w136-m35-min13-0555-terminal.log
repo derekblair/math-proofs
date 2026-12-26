@@ -1,0 +1,5 @@
+ordinary 3523 orbit rows 5187068 tests 5936153 live 0
+chart 454 p 0 shards 16 rows 6534 tests 32 live 0
+chart 454 p 1 shards 16 rows 6534 tests 1902 live 0
+chart 454 p 2 shards 16 rows 6534 tests 6534 live 0
+terminal 3524 orbit rows 5193602 tests 5944621 survivors 0

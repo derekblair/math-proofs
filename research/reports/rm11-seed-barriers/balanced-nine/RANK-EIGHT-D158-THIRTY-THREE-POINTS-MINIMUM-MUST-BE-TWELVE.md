@@ -1,0 +1,9 @@
+# A 33-point candidate must have minimum cut twelve
+
+The full 33-point minimum-eleven case is excluded in the weight-136, rank-eight, distance-158 reduction of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). With the [smaller-cut exclusions](RANK-EIGHT-D158-THIRTY-THREE-POINTS-MINIMUM-AT-LEAST-ELEVEN.md) and the [unsigned upper bound](RANK-EIGHT-D158-THIRTY-THREE-POINTS-MINIMUM-AT-MOST-TWELVE.md), minimum cut twelve is now the only remaining possibility on 33 points. The other sizes and the original balanced-nonlinearity conjecture are not settled here.
+
+The [short-rank restriction](RANK-EIGHT-D158-THIRTY-THREE-POINT-ELEVEN-CUT-FULL-RANK.md) has already excluded all affine ranks below seven. In full rank, the eleven-point short half has an even relation code of dimension three. Its exact normalization gives 24 unsigned relation shapes, 111 signed syndrome representatives, and 102 centered short rows. The joint Walsh-moment screen yields 272 local scopes. An independently rebuilt source-only intake reproduced the entire rank-seven scope list.
+
+Enumerate the exact local Walsh palettes, the necessary signed pins and their orbits, and test the opposite means and occupancy conditions for the true 33-point eleven-cut. The [terminal audit](w136-m33-min11-r7-0755-terminal.log) records **4,544,451 exact opposite tests on 4,026,390 oriented orbit rows** across all 272 scopes, with zero survivors. This count excludes the earlier deficient-rank checks; no double counting is needed.
+
+Decode and unpack the [source replay](w136-m33-min11-r7-0755.tar.gz.b64) (compressed SHA-256 `82e53cea6a62e42812599acc858568513111cb92fcdb96188d6fb93371f9d227`). Run `bash replay.sh` for the whole calculation, or `bash replay.sh --intake-only` to regenerate the scope list. The full opposite census is the recorded original replay. This is exact integer verification, not Lean or a priority claim.

@@ -1,0 +1,4 @@
+distinct within residues 65536
+union 58809
+repeated 6727
+residue-multiplicity histogram [(1, 52657), (2, 5628), (3, 475), (4, 47), (5, 2)]

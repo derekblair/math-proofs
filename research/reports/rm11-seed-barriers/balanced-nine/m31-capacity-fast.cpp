@@ -1,0 +1,436 @@
+#include <cstdint>
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cassert>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+#include <numeric>
+using namespace std;
+using V=array<int,128>;
+using U=__uint128_t;
+using W=array<U,7>;
+int chi(int x,int y){return __builtin_parity(unsigned(x&y))?-1:1;}
+int sig(int v){for(int p:{6,-2,-10,-18}){if(v==p)return 1;if(v==-p)return -1;}return 0;}
+void H(V&v){for(int b=1;b<128;b*=2)for(int y=0;y<128;y++)if(!(y&b)){int u=v[y],w=v[y|b];v[y]=u+w;v[y|b]=u-w;}}
+int polar_rank(V q){
+ for(int b=1;b<128;b*=2)for(int y=0;y<128;y++)if(y&b)q[y]^=q[y^b];
+ for(int y=0;y<128;y++)if(popcount(unsigned(y))>2&&q[y])return -1;
+ array<int,7>R{};int rank=0;
+ for(int i=0;i<7;i++){
+  int z=0;for(int j=0;j<7;j++)if(i!=j)z|=q[(1<<i)|(1<<j)]<<j;
+  while(z){int a=countr_zero(unsigned(z));if(R[a])z^=R[a];else{R[a]=z;++rank;break;}}
+ }
+ return rank;
+}
+
+struct Row{array<unsigned char,6>x{};unsigned char neg=0,q=0;uint32_t hi=0;};
+static_assert(sizeof(Row)==12);
+int main(int ac,char**av){
+ assert(ac==6);
+ const int dim=atoi(av[1]),n=1<<dim,k=atoi(av[2]),budget=atoi(av[3]),sh=atoi(av[4]),mod=atoi(av[5]);
+ assert(5<=dim&&dim<=7&&0<=k&&k<=budget&&budget<=12&&mod>0&&128%mod==0&&0<=sh&&sh<mod);
+ V F{},A{};char buf[8];assert(scanf("%7s",buf)==1);
+ for(int x=0;x<n;x++)assert(scanf("%d",&F[x])==1);
+ for(int x=n;x<128;x++)F[x]=F[x&(n-1)];
+ for(int y=0;y<n;y++)assert(scanf("%d",&A[y])==1);
+ V verify=F;H(verify);assert(A==verify);
+ if((A[0]-k)&1){puts("terminal 0 0 0 0 0 0 0");return 0;}
+ assert(6<=dim&&dim<=7&&(budget==8||budget==10||budget==12));
+ vector<int> sp;
+ for(int x=0;x<n;x++)if(A[x]%3)sp.push_back(x);
+ V coord{},M{};
+ bool old[128]{true};
+ int span=1;
+ vector<int>B0;
+ for(int x:sp)if(!old[x]){
+  B0.push_back(x);
+  for(int i=0;i<span;i++){coord[i+span]=coord[i]^x;old[coord[i+span]]=true;}
+  span*=2;
+ }
+ assert(span==n&&int(B0.size())==dim);
+ vector<V> G;
+ auto positions=[&](auto self,int i)->void{
+  if(i==dim){
+   for(int x=0;x<n;x++)if(A[coord[x]]!=A[M[x]])return;
+   V inv{},dual{};
+   for(int y=0;y<n;y++){
+    int t=0;for(int j=0;j<dim;j++)if(chi(y,M[1<<j])<0)t|=1<<j;
+    inv[t]=y;
+   }
+   for(int x=0;x<128;x++){
+    int t=0;for(int j=0;j<dim;j++)if(chi(x,B0[j])<0)t|=1<<j;
+    dual[x]=inv[t]|(x&~(n-1));assert(F[x]==F[dual[x]]);
+   }
+   G.push_back(dual);return;
+  }
+  int d=1<<i;
+  for(int x:sp)if(A[x]==A[B0[i]]&&find(M.begin(),M.begin()+d,x)==M.begin()+d){
+   for(int j=0;j<d;j++)M[d+j]=x^M[j];
+   self(self,i+1);
+  }
+ };
+ positions(positions,0);
+ fprintf(stderr,"stabilizer %zu\n",G.size());
+ assert(!G.empty());
+ const int qmax=budget-k,l=getenv("ORIGINAL_SPLIT")?(k+1)/2:k/2,r=k-l;
+ const int u=count_if(F.begin(),F.end(),[](int f){return f!=0;});
+ const int sz=count_if(A.begin(),A.end(),[](int x){return x%3!=0;}); assert(sz==9||sz==11||sz==12||sz==13);
+ const int threshold=2*k-2*((43-budget+20+4*budget-sz-u)/3);
+ unsigned peakOK=0;
+ for(int e=0;e<=k;e++)if(sig(A[0]-3*(k-2*e)))peakOK|=1u<<e;
+ auto peakExtend=[&](int e,int d){return peakOK&(((1u<<(k-d+1))-1)<<e);};
+ array<U,128>C{};vector<int>S;
+ for(int x=0;x<128;x++){
+  if(F[x]||qmax)S.push_back(x);
+  for(int y=0;y<128;y++)if(chi(x,y)<0)C[x]|=U(1)<<y;
+ }
+ array<U,13>bad{};
+ for(int b=0;b<=k;b++)for(int y=0;y<128;y++)if(!sig(A[y]-3*(k-2*b)))bad[b]|=U(1)<<y;
+ int target=0;
+ for(int i=0;i<7;i++){int d=A[1<<i]-A[0];assert(!(d&1));if(d&2)target|=1<<i;}
+ for(int y=0;y<128;y++)if(((A[y]-A[0])&3)!=2*__builtin_parity(unsigned(target&y))){puts("terminal 0 0 0 0 0 0 0");return 0;}
+ auto include=[](W v,U m,int len){
+  for(int i=len;i>=0;--i)v[i]=(v[i]&~m)|(i?v[i-1]&m:U(0));
+  return v;
+ };
+ using X=array<unsigned char,6>;
+ X P{};
+ const W init{~U(0),0,0,0,0,0};
+ long long Lcnt=0,Rcnt=0,paired=0,scalar=0,phase=0,pins=0,cap=0;
+ array<vector<Row>,128> B;
+ constexpr int Piv=24;
+ struct Bucket{size_t words=0;vector<uint64_t> okay;vector<uint32_t> counts;};
+ array<int,128> ord{};
+ for(int y=0;y<128;y++)ord[y]=y;
+ static constexpr int choose[7][7]={{1},{1,1},{1,2,1},{1,3,3,1},{1,4,6,4,1},{1,5,10,10,5,1},{1,6,15,20,15,6,1}};
+ auto score=[&](int y){int t=0;for(int i=0;i<=l;i++)for(int j=0;j<=r;j++)
+   if(!(bad[i+j]>>y&1))t+=choose[l][i]*choose[r][j];return t;};
+ stable_sort(ord.begin()+1,ord.end(),[&](int a,int b){return score(a)<score(b);});
+ assert(qmax<=5);
+ // The phase of a genuine palette row is quadratic. Obtain its
+ // value at 0, the seven axes and their 21 pair sums from n mod 4
+ // without reconstructing any of the other Walsh coordinates.
+ array<unsigned,29> lowChart{};
+ array<array<int,7>,7> pos{};
+ int pp=0;lowChart[pp++]=0;
+ for(int i=0;i<7;i++)lowChart[pp++]=1<<i;
+ for(int i=0;i<7;i++)for(int j=i+1;j<7;j++){
+  pos[i][j]=pos[j][i]=pp;
+  lowChart[pp++]=(1<<i)|(1<<j);
+ }
+ assert(pp==29);
+ constexpr uint32_t fullLow=(1u<<29)-1;
+ array<uint32_t,128> lowCharacters{};
+ uint32_t q0bits=0,q1bits=0;
+ for(int i=0;i<29;i++){
+  int y=lowChart[i];int b=A[y]-3*k;
+  q0bits|=uint32_t((b&7)==2)<<i;
+  q1bits|=uint32_t(((b+6)&7)==2)<<i;
+  for(int x=0;x<128;x++)if(chi(x,y)<0)lowCharacters[x]|=1u<<i;
+ }
+ // The smaller sorted set contains the least point of the symmetric
+ // difference. Store least point in the most significant bit.
+ const bool useOrbitMasks=getenv("ORBIT_MASKS")!=nullptr;
+ const bool validateOrbitMasks=getenv("VALIDATE_ORBIT_MASKS")!=nullptr;
+ vector<array<U,128>> gm;
+ if(useOrbitMasks){
+  gm.resize(G.size());
+  for(size_t gi=0;gi<G.size();gi++)
+   for(int x=0;x<128;x++)gm[gi][x]=U(1)<<(127-G[gi][x]);
+ }
+ long long maskComparisons=0;
+ auto left=[&](auto self,int i,int d,int Xr,int q,int neg,W a)->void{
+  if(!peakExtend(popcount(unsigned(neg)),d))return;
+  if(d>0&&G.size()>1){
+   U p=0;
+   if(useOrbitMasks)for(int j=0;j<d;j++)p|=U(1)<<(127-P[j]);
+   for(size_t gi=0;gi<G.size();gi++){
+    bool smaller=false;
+    if(useOrbitMasks){
+     const auto &m=gm[gi];U image=0;
+     for(int j=0;j<d;j++)image|=m[P[j]];
+     smaller=image>p;
+     if(validateOrbitMasks)++maskComparisons;
+    }
+    if(!useOrbitMasks||validateOrbitMasks){
+     const auto &g=G[gi];
+     X q{};for(int j=0;j<d;j++)q.at(j)=g[P.at(j)];
+     for(int j=1;j<d;j++)for(int h=j;h>0&&q[h]<q[h-1];h--)swap(q[h],q[h-1]);
+     bool check=lexicographical_compare(q.begin(),q.begin()+d,P.begin(),P.begin()+d);
+     if(useOrbitMasks)assert(smaller==check);
+     else smaller=check;
+    }
+    if(smaller)return;
+   }
+  }
+  if(d==l){
+   if(Xr%mod!=sh)return;
+   Row p{};p.x=P;p.neg=neg;p.q=q;
+   uint32_t lo=0;
+   for(int j=0;j<l;j++){
+    const uint32_t bit=lowCharacters[P[j]]^((neg>>j&1)?fullLow:0);
+    p.hi^=lo&bit;lo^=bit;
+   }
+   assert(lo==(lowCharacters[Xr]^((popcount(unsigned(neg))&1)?fullLow:0)));
+   bool viable=false;
+   for(int e=0;e<=r;e++)if(sig(A[0]-3*(k-2*(popcount(unsigned(neg))+e)))){viable=true;break;}
+   if(viable){B[Xr].push_back(p);++Lcnt;}
+   return;
+  }
+  for(;i<=int(S.size())-(l-d);i++){
+   int x=S[i],w=q+!F[x];if(w>qmax)continue;
+   P.at(d)=x;
+   if(F[x]>=0)self(self,i+1,d+1,Xr^x,w,neg,include(a,C[x],d+1));
+   if(F[x]<=0)self(self,i+1,d+1,Xr^x,w,neg|(1<<d),include(a,~C[x],d+1));
+  }
+ };
+ left(left,0,0,0,0,0,init);
+ if(validateOrbitMasks)fprintf(stderr,"orbit-mask-exact-comparisons %lld\n",maskComparisons);
+ array<Bucket,128> filter;
+ for(int x=0;x<128;x++){
+  auto &L=B[x]; if(L.empty())continue;
+  if(l)stable_sort(L.begin(),L.end(),[&](const Row& a,const Row& b){return a.x[l-1]<b.x[l-1];});
+  auto &T=filter[x];T.words=(L.size()+63)/64;T.okay.resize(Piv*(r+1)*T.words);
+  if(qmax)T.counts.resize((L.size()+1)*qmax);
+  for(size_t i=0;i<L.size();i++){
+   const auto &row=L[i];
+   for(int q=0;q<qmax;q++)T.counts[(i+1)*qmax+q]=T.counts[i*qmax+q]+(row.q<=q);
+   W la=init;
+   for(int u=0;u<l;u++)
+    la=include(la,(row.neg>>u&1)?~C[row.x[u]]:C[row.x[u]],u+1);
+   for(int b=0;b<=r;b++){
+    U badfreq=0;
+    for(int j=0;j<=l;j++)badfreq|=la[j]&bad[b+j];
+    for(int j=0;j<Piv;j++)if(!(badfreq>>ord[j+1]&1))
+     T.okay[(j*(r+1)+b)*T.words+i/64]|=uint64_t(1)<<(i%64);
+   }
+  }
+ }
+ array<array<int,2>,128> halfZeros{};
+ for(int z=1;z<128;z++)for(int x=0;x<128;x++)if(!F[x])++halfZeros[z][chi(x,z)<0];
+ const bool auditCache=getenv("VALIDATE_CACHE")!=nullptr;
+ const bool capacityFast=getenv("CAPACITY_FAST")!=nullptr;
+ const bool capacityCheck=getenv("VALIDATE_CAPACITY_FAST")!=nullptr;
+ const bool phaseTable=getenv("PHASE_TABLE")!=nullptr;
+ const bool validatePhaseTable=getenv("VALIDATE_PHASE_TABLE")!=nullptr;
+ vector<uint8_t> rank6Table;
+ array<uint32_t,256> quadOffset{};
+ long long checkedPhaseTable=0;
+ if(phaseTable){
+  for(unsigned x=0;x<256;x++){
+   for(int i=0;i<7;i++)for(int j=i+1;j<7;j++)
+    quadOffset[x]|=uint32_t(((x^(x>>(i+1))^(x>>(j+1)))&1))<<(pos[i][j]-8);
+  }
+  rank6Table.resize(1u<<21);
+  for(uint32_t a=0;a<rank6Table.size();a++){
+   array<unsigned,7>M{},basis{};
+   for(int i=0;i<7;i++)for(int j=i+1;j<7;j++)if(a>>(pos[i][j]-8)&1){
+    M[i]|=1u<<j;M[j]|=1u<<i;
+   }
+   int width=0;
+   for(auto row:M)while(row){
+    int i=countr_zero(row);
+    if(basis[i])row^=basis[i];else{basis[i]=row;++width;break;}
+   }
+   if(width!=6)continue;
+   unsigned z=0;
+   for(int i=6;i>=0;i--)if(!basis[i]||(popcount(basis[i]&z)&1))z|=1u<<i;
+   assert(z);
+   bool h=false;
+   for(int i=0;i<7;i++)if(z>>i&1)h^=popcount(M[i]&z&((1u<<i)-1))&1;
+   rank6Table[a]=uint8_t(2*z+h);
+  }
+ }
+ auto necessaryPhase=[&](const Row& t,const X& right,int rightNeg,int leftX,uint32_t rlo,uint32_t rhi,int qtotal){
+  const uint32_t llo=lowCharacters[leftX]^((popcount(unsigned(t.neg))&1)?fullLow:0);
+  const uint32_t lo=llo^rlo,hi=t.hi^rhi^(llo&rlo);
+  if(auditCache){
+   uint32_t beforeLo=0,beforeHi=0;
+   for(int i=0;i<k;i++){
+    const int x=i<l?t.x[i]:right[i-l];
+    const bool neg=i<l?(t.neg>>i&1):(rightNeg>>(i-l)&1);
+    const uint32_t bit=lowCharacters[x]^(neg?fullLow:0);
+    beforeHi^=beforeLo&bit;beforeLo^=bit;
+   }
+   assert(beforeLo==lo&&beforeHi==hi);
+  }
+  const uint32_t q=((q0bits&~lo)|(q1bits&lo))^hi;
+  const int q0=q&1;
+  const int packed=phaseTable?rank6Table[(q>>8)^quadOffset[q&255]]:0;
+  const int zFast=packed>>1;
+  const unsigned axes=(q>>1)&127;
+  const unsigned lFast=axes^(q0?127u:0u);
+  const int hFast=(packed&1)^(popcount(lFast&unsigned(zFast))&1);
+  auto capOK=[&](int z,int h){
+   const int ceiling=halfZeros[z][h^1]-threshold-4*qtotal;
+   bool success=ceiling>=0;
+   if(capacityFast&&success&&ceiling<k-qtotal){
+    int budget=ceiling;
+    const U off=h?~C[z]:C[z];
+    for(int i=0;i<k;i++){
+     const int x=i<l?t.x[i]:right[i-l];
+     if(F[x]&&(off>>x&1)&&--budget<0){success=false;break;}
+    }
+   }
+   if(!capacityFast||capacityCheck){
+    int up=halfZeros[z][h^1],np=0;
+    for(int i=0;i<k;i++){
+     const int x=i<l?t.x[i]:right[i-l];
+     const bool off=(chi(x,z)<0)!=h;
+     if(!F[x])++np;
+     else if(off)--up;
+    }
+    assert(qtotal==np);
+    const bool val=up>=threshold+4*np;
+    if(capacityFast)assert(success==val);
+    else success=val;
+   }
+   return success;
+  };
+  if(phaseTable&&!validatePhaseTable)return zFast&&capOK(zFast,hFast);
+  if(phaseTable)++checkedPhaseTable;
+  int linear=0;
+  array<int,7> M{},reduced{};
+  for(int i=0;i<7;i++)linear|=(q0^int(q>>(i+1)&1))<<i;
+  for(int i=0;i<7;i++)for(int j=i+1;j<7;j++)
+   if((q>>pos[i][j]&1)^q0^(linear>>i&1)^(linear>>j&1)){
+    M[i]|=1<<j;M[j]|=1<<i;
+   }
+  int width=0;
+  for(int row:M){
+   while(row){
+    const int i=countr_zero(unsigned(row));
+    if(reduced[i])row^=reduced[i];
+    else{reduced[i]=row;width++;break;}
+   }
+  }
+  if(phaseTable)assert((width==6)==bool(zFast));
+  if(width!=6)return false;
+  int z=0;
+  for(int i=6;i>=0;i--){
+   if(!reduced[i])z|=1<<i;
+   else if(popcount(unsigned(reduced[i]&z))&1)z|=1<<i;
+  }
+  assert(z);
+  int h=popcount(unsigned(z&linear))&1;
+  for(int i=0;i<7;i++)if(z>>i&1)h^=popcount(unsigned(M[i]&z&((1<<i)-1)))&1;
+  if(phaseTable)assert(z==zFast&&h==hFast);
+  return capOK(z,h);
+ };
+ // For a given first right point and residual outside budget, mark
+ // XOR buckets with at least one feasible earlier left row.
+ const bool xorGate=getenv("RIGHT_XOR_GATE")!=nullptr;
+ array<array<U,6>,128> avail{};
+ using Reach=array<U,128>;
+ vector<Reach> reach;
+ auto ix=[&](int i,int n,int q){return ((size_t(i)*(r+1)+n)*(qmax+1)+q);};
+ if(xorGate){
+  for(int x=0;x<128;x++){
+   array<int,6> first{};first.fill(128);
+   for(const auto& p:B[x])first[p.q]=min(first[p.q],int(p.x[l-1]));
+   for(int q=1;q<=qmax;q++)first[q]=min(first[q],first[q-1]);
+   for(int q=0;q<=qmax;q++)
+    for(int pos=first[q]+1;pos<128;pos++)avail[pos][q]|=U(1)<<x;
+  }
+  reach.resize((S.size()+1)*(r+1)*(qmax+1));
+  for(int i=int(S.size());i>=0;i--){
+   for(int x=0;x<128;x++)reach[ix(i,0,0)][x]=U(1)<<x;
+   if(i==int(S.size()))continue;
+   const int pos=S[i],q=!F[pos];
+   for(int n=1;n<=r;n++)for(int s=0;s<=qmax;s++)
+    for(int x=0;x<128;x++)
+     reach[ix(i,n,s)][x]=reach[ix(i+1,n,s)][x]|
+       (s<q?U(0):reach[ix(i+1,n-1,s-q)][x^pos]);
+  }
+ }
+ long long xorRejected=0;
+ long long earlyPhaseRejected=0;
+ const bool usePhasePrefix=getenv("PHASE_PREFIX")!=nullptr;
+ auto right=[&](auto self,int i,int d,int Xr,int q,int neg,W a)->void{
+  if(!peakExtend(popcount(unsigned(neg)),d))return;
+  if(xorGate&&d>0&&d<r){
+   bool viable=false;
+   for(int s=0;s<=qmax-q;s++)
+    if(reach[ix(i,r-d,s)][Xr^target] & avail[P[0]][qmax-q-s]){viable=true;break;}
+   if(!viable){++xorRejected;return;}
+  }
+  if(d==r){
+   if((Xr^target)%mod!=sh)return;
+   ++Rcnt;
+   const auto &L=B[Xr^target];
+   const auto &I=filter[Xr^target];
+   if(L.empty())return;
+   const size_t lim=(l&&r)?(lower_bound(L.begin(),L.end(),P[0],
+      [&](const Row& a,unsigned char x){return a.x[l-1]<x;})-L.begin()):L.size();
+   if(!lim)return;
+   paired+=q?I.counts[lim*qmax+qmax-q]:lim;
+   uint32_t rlo=0,rhi=0;
+   if(usePhasePrefix)for(int j=0;j<r;j++){
+    const uint32_t bit=lowCharacters[P[j]]^((neg>>j&1)?fullLow:0);
+    rhi^=rlo&bit;rlo^=bit;
+   }
+   array<const uint64_t*,Piv> masks{};
+   for(int j=0;j<Piv;j++){
+    int b=0;while(b<=r&&!(a[b]>>ord[j+1]&1))b++;
+    assert(b<=r);masks[j]=I.okay.data()+(j*(r+1)+b)*I.words;
+   }
+   for(size_t w=0;w<(lim+63)/64;w++){
+    uint64_t bits=(w+1==(lim+63)/64&&lim%64)?((uint64_t(1)<<(lim%64))-1):~uint64_t(0);
+    for(auto p:masks){bits&=p[w];if(!bits)break;}
+    for(;bits;bits&=bits-1){
+    const auto &p=L[w*64+countr_zero(bits)];
+    if(p.q+q>qmax)continue;
+    if(usePhasePrefix&&!necessaryPhase(p,P,neg,Xr^target,rlo,rhi,p.q+q)){++earlyPhaseRejected;continue;}
+    bool ok=true;
+    W la=init;
+    for(int u=0;u<l;u++)
+     la=include(la,(p.neg>>u&1)?~C[p.x[u]]:C[p.x[u]],u+1);
+    for(int b=0;b<=r&&ok;b++)for(int j=0;j<=l;j++)if(a[b]&la[j]&bad[b+j]){
+     ok=false;break;
+    }
+    if(!ok)continue;++scalar;
+    V f{},T{},W{},Q{};
+    for(int i=0;i<l;i++)f[p.x[i]]=1-2*(p.neg>>i&1);
+    for(int i=0;i<r;i++)f[P[i]]=1-2*(neg>>i&1);
+    T=f;H(T);
+    for(int y=0;y<128;y++){int s=sig(A[y]-3*T[y]);assert(s);W[y]=s;Q[y]=s<0;}
+    if(polar_rank(Q)!=6)continue;++phase;H(W);
+    for(int y=0;y<128;y++)if(f[y]&&W[y]&&W[y]!=16*f[y]){ok=false;break;}
+    if(!ok)continue;
+    int z=0,h=!W[0];
+    for(int v=1;v<128;v++){
+     bool good=true;for(int y=0;y<128;y++)if(bool(W[y])!=(chi(y,v)==(h?-1:1))){good=false;break;}
+     if(good){z=v;break;}
+    }
+    assert(z);++pins;
+    int up=0;for(int y=0;y<128;y++)if(!W[y]){if(!F[y])++up;else if(f[y])--up;}
+    if(up<threshold+4*(p.q+q))continue;
+    ++cap;
+    printf("pin %d %d %d",k,z,h);for(int y=0;y<128;y++)if(f[y])printf(" %d:%d",y,f[y]);puts("");
+    }
+   }
+   return;
+  }
+  for(;i<=int(S.size())-(r-d);i++){
+   int x=S[i],w=q+!F[x];if(w>qmax)continue;
+   P.at(d)=x;
+   if(F[x]>=0)self(self,i+1,d+1,Xr^x,w,neg,include(a,C[x],d+1));
+   if(F[x]<=0)self(self,i+1,d+1,Xr^x,w,neg|(1<<d),include(a,~C[x],d+1));
+  }
+ };
+ // A complete right half needs a disjoint, strictly earlier left half.
+ // Each bucket is sorted by its last position before the right traversal.
+ int cut=0;
+ if(l&&r&&getenv("RIGHT_START_GATE")){
+  int firstPossible=128;
+  for(const auto &v:B)if(!v.empty())firstPossible=min(firstPossible,int(v.front().x[l-1]));
+  cut=upper_bound(S.begin(),S.end(),firstPossible)-S.begin();
+ }
+ right(right,cut,0,0,0,0,init);
+ if(phaseTable&&validatePhaseTable)fprintf(stderr,"phase-table-exact-comparisons %lld\n",checkedPhaseTable);
+ if(xorGate)fprintf(stderr,"xor-prefix-rejections %lld\n",xorRejected);
+ if(usePhasePrefix)fprintf(stderr,"phase-prefix-rejections %lld\n",earlyPhaseRejected);
+ printf("terminal %lld %lld %lld %lld %lld %lld %lld\n",Lcnt,Rcnt,paired,scalar,phase,pins,cap);
+}

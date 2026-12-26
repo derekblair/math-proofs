@@ -1,0 +1,33 @@
+chart-k 82-11
+residue 0
+terminal 2923556 115367398 74276526781 0 0 0 0
+terminal sym 12 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 1
+terminal 2742603 107224548 69135861859 0 0 0 0
+terminal sym 12 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 2
+terminal 2472036 100822996 58001603226 0 0 0 0
+terminal sym 12 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 3
+terminal 2662431 103408723 64548177653 0 0 0 0
+terminal sym 12 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 4
+terminal 2655978 117383075 67030792591 0 0 0 0
+terminal sym 12 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 5
+terminal 2479159 107954156 61750639288 0 0 0 0
+terminal sym 12 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 6
+terminal 2727028 107546742 67631137662 0 0 0 0
+terminal sym 12 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 7
+terminal 2923600 120578335 74344997625 0 0 0 0
+terminal sym 12 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0

@@ -1,0 +1,12 @@
+chart 65 correction count 10 residue 0 of 8
+063ee4fa48b53493fb51d3012042140027112d850a4247444cbb07a9c1700d48  publish-1422/ctrl-65-10-old.out
+063ee4fa48b53493fb51d3012042140027112d850a4247444cbb07a9c1700d48  publish-1422/ctrl-65-10-new.out
+terminal 7876 2437763 29157798 0 0 0 0
+radical-split-rejections 0
+pins 0
+chart 69 correction count 11 residue 0 of 8
+43722fe89dc6b64d8ce141c1ced8696108b4ab55b30cc7e908a72090abb5e0df  publish-1422/ctrl-69-11-old.out
+43722fe89dc6b64d8ce141c1ced8696108b4ab55b30cc7e908a72090abb5e0df  publish-1422/ctrl-69-11-new.out
+terminal 142555 37770250 1489662681 810450 810450 36251 36251
+radical-split-rejections 124847
+pins 36251

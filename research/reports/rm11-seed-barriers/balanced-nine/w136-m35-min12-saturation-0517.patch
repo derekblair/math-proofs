@@ -1,0 +1,107 @@
+--- mean-witness.inc
++++ mean-exact-p1.inc
+@@ -629,6 +629,86 @@
+     if(full!=allowed)auxiliary.emplace_back(mask,allowed);
+    }
+   }
++  // With every collapsed pair accounted for in the fixed half, a short
++  // zero or short ordinary pin gives opposite magnitude one outside it.
++  // All other coefficients vanish or are opposite ordinary corrections.
++  auto saturatedLift=[&](U in,int occupiedPairs)->bool{
++   if(!(TOTAL==8&&SIZ==12&&p==1&&np==0&&occupiedPairs==1))return true;
++   const int nOrd=freeCorr-pc(in&ordinarySites);
++   if(nOrd<0||nOrd>3)return true;
++   vector<int> fixed,optional;
++   for(int x=0;x<128;x++)if(W[x]){
++    (a[x]==0||find(X.begin(),X.end(),x)!=X.end()?fixed:optional).push_back(x);
++   }
++   const int energy=4*(int(fixed.size())+4*nOrd);
++   int emax=0;
++   vector<int> F,amp;
++   for(int b=0;b<64;b++){
++    int mu=cuts[b].root-2*loss+4*pc(cuts[b].neg&in),A=0;
++    for(int a:{6,-2,-10,-18})for(int b:{6,-2,-10,-18})if(a+b==2*mu)A=max(A,abs(a-b)/8);
++    if(A){F.push_back(ys[b]);amp.push_back(A);}
++    emax+=A*A;
++   }
++   if(energy>emax)return false;
++   if(energy<emax)return true; // only the saturation case is handled
++   const int n=int(F.size()),mod=17;
++   auto m17=[](int x){int r=x%17;return r<0?r+17:r;};
++   array<int,17> inverses{};
++   for(int a=1;a<17;a++)for(int b=1;b<17;b++)if(a*b%17==1)inverses[a]=b;
++   vector<int> support;
++   auto can=[&]()->bool{
++    vector<array<int,64>> A;
++    for(int x:optional)if(find(support.begin(),support.end(),x)==support.end()){
++     array<int,64> row{};
++     for(int j=0;j<n;j++)row[j]=m17(chi(x,F[j]));
++     A.push_back(row);
++    }
++    int rank=0;vector<int>P,C;
++    for(int j=0;j<n;j++){
++     int q=rank;
++     while(q<int(A.size())&&!A[q][j])++q;
++     if(q==int(A.size())){C.push_back(j);continue;}
++     swap(A[q],A[rank]);const int iv=inverses[A[rank][j]];
++     for(int k=j;k<n;k++)A[rank][k]=A[rank][k]*iv%mod;
++     for(int r=0;r<int(A.size());r++)if(r!=rank&&A[r][j]){
++      const int b=A[r][j];
++      for(int k=j;k<n;k++)A[r][k]=m17(A[r][k]-b*A[rank][k]);
++     }
++     ++rank;P.push_back(j);
++    }
++    if(C.size()>10)return true;
++    for(int mask=0;mask<(1<<C.size());mask++){
++     array<int,64>D{};
++     for(size_t k=0;k<C.size();k++)D[C[k]]=amp[C[k]]*(mask>>k&1?-1:1);
++     bool ok=true;
++     for(int r=0;r<rank;r++){
++      int v=0;for(int j:C)v-=A[r][j]*D[j];v=m17(v);int u=amp[P[r]];
++      if(v!=u&&v!=17-u){ok=false;break;}
++      D[P[r]]=v==u?u:-u;
++     }
++     if(!ok)continue;
++     for(auto& L:{fixed,support}){
++      const int magnitude=L==fixed?16:32;
++      for(int x:L){
++       int v=0;for(int j=0;j<n;j++)v+=D[j]*chi(x,F[j]);v=m17(v);
++       if(v!=m17(magnitude)&&v!=m17(-magnitude)){ok=false;break;}
++      }
++      if(!ok)break;
++     }
++     if(ok)return true;
++    }
++    return false;
++   };
++   auto choose=[&](auto&& self,int off,int remaining)->bool{
++    if(!remaining)return can();
++    for(int i=off;i+remaining<=int(optional.size());i++){
++     support.push_back(optional[i]);bool ok=self(self,i+1,remaining-1);support.pop_back();
++     if(ok)return true;
++    }
++    return false;
++   };
++   return choose(choose,0,nOrd);
++  };
+   auto rec=[&](auto&& self,U in,U avail)->bool{
+    if(benchTrace&&((++mnodes&0xFFFFF)==0))fprintf(stderr,"meanNodes=%llu outerNodes=%lld scalar=%lld pins=%lld budget0=%lld budget1=%lld\n",(unsigned long long)mnodes,nodes,scalar,pin,pBudget[0],pBudget[1]);
+    for(;;){
+@@ -702,15 +782,9 @@
+       }
+       if(lo>m)return false;
+      }
+-     const bool ok=hi>=m&&enHi>=hTarget&&js==J&&occ.test(m)&&geometryOK(gOne,gTwo,gForced)&&
++     return hi>=m&&enHi>=hTarget&&js==J&&occ.test(m)&&geometryOK(gOne,gTwo,gForced)&&
++            saturatedLift(in,oppositeOccupied)&&
+             (p||(orientedOccupancy?orientationOccupancyOK(allowedOrientation,actualParity,evenOcc,oddOcc,tripleOcc):linearOK(allowedOrientation,actualParity,true)));
+-     if(ok){
+-      fprintf(stderr,"witness p %d np %d jc %d radical %d translate %d loss %d\n",p,np,oppositeOccupied,radical,j,loss);
+-      for(int b=0;b<64;b++)fprintf(stderr,"value %d %d %d\n",ys[b],cuts[b].root-2*loss+4*pc(cuts[b].neg&in),outphase[ys[b]]);
+-      for(auto [x,amount]:mod)fprintf(stderr,"special %d %d\n",x,amount);
+-      for(U v=in;v;v&=v-1)fprintf(stderr,"ordinary %d\n",L[tz(v)]);
+-     }
+-     return ok;
+     }
+     U add=0,drop=(corr==freeCorr?avail&ordinarySites:0),best=avail;
+ 

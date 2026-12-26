@@ -1,0 +1,8 @@
+Pin: Lean 4.35.0, Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+Source SHA-256: 88fccac1b908c818e0d88b80791b087b98f54573a6b21e66046234aa9048ed38
+Command: lake env lean --trust=0 -DwarningAsError=true <path-to-WalshParseval.lean>
+Exit status: 0
+'Mathproofs.BalancedNine.walsh_parseval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.BalancedNine.walsh_indicator_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.BalancedNine.walsh_indicator_as_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.BalancedNine.cannot_have_cap' depends on axioms: [propext, Classical.choice, Quot.sound]

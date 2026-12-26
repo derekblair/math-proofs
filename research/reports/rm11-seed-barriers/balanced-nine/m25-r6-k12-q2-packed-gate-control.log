@@ -1,0 +1,7 @@
+terminal 799082 40887842 14904836278 534025 534025 33546 33546
+stabilizer 144
+left-xor-prefix-rejections 2798694
+xor-prefix-rejections 115837430
+phase-prefix-rejections 6851858
+packed-full-exact-comparisons 23120836
+elapsed 80.165 user 79.608 system 0.335

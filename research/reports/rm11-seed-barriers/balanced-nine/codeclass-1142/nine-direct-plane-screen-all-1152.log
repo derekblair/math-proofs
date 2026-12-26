@@ -1,0 +1,6 @@
+exception rank 7 c9 14 code 330520 [39, 55, 61, 94, 187, 199, 213, 218, 234, 239, 245, 247, 248, 255]
+exception rank 7 c9 12 code 339370 [95, 116, 126, 186, 199, 215, 221, 222, 239, 243, 249, 252]
+exception rank 7 c9 12 code 402624 [1, 47, 62, 93, 106, 119, 126, 179, 204, 231, 243, 255]
+exception rank 7 c9 16 code 433439 [1, 31, 91, 110, 118, 125, 175, 183, 189, 213, 216, 223, 237, 243, 245, 249]
+full-rank size10–12 [((10, False), 19), ((11, False), 33), ((12, False), 112)] exception candidates 4
+79 independent-four-plane subset controls

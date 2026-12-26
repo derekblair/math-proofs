@@ -1,0 +1,9 @@
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=203440 partition=-1 triple-dir=-1 two-e23=1
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10

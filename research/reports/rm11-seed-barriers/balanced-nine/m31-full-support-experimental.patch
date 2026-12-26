@@ -1,0 +1,40 @@
+--- m31-right-three-planes.cpp
++++ m31-full-support-experimental.cpp
+@@ -140,6 +140,9 @@
+   for(size_t gi=0;gi<G.size();gi++)
+    for(int x=0;x<128;x++)gm[gi][x]=U(1)<<(127-G[gi][x]);
+  }
++ const bool fullSupport=getenv("ORBIT_FULL_SUPPORT_EXPERIMENTAL")!=nullptr;
++ if(fullSupport&&!useOrbitMasks){fputs("full support experiment requires ORBIT_MASKS\n",stderr);exit(2);}
++ long long fullSupportRejected=0;
+  long long maskComparisons=0;
+  auto left=[&](auto self,int i,int d,int Xr,int q,int neg,W a)->void{
+   if(!peakExtend(popcount(unsigned(neg)),d))return;
+@@ -404,6 +407,19 @@
+     assert(z);++pins;
+     int up=0;for(int y=0;y<128;y++)if(!W[y]){if(!F[y])++up;else if(f[y])--up;}
+     if(up<threshold+4*(p.q+q))continue;
++    if(fullSupport){
++     U support=0;X sortedLeft=p.x;
++     for(int i=0;i<l;i++)support|=U(1)<<(127-sortedLeft[i]);
++     for(int i=0;i<r;i++)support|=U(1)<<(127-P[i]);
++     bool canonical=true;
++     for(const auto &mp:gm){
++      U mapped=0;
++      for(int i=0;i<l;i++)mapped|=mp[sortedLeft[i]];
++      for(int i=0;i<r;i++)mapped|=mp[P[i]];
++      if(mapped>support){canonical=false;break;}
++     }
++     if(!canonical){++fullSupportRejected;continue;}
++    }
+     ++cap;
+     printf("pin %d %d %d",k,z,h);for(int y=0;y<128;y++)if(f[y])printf(" %d:%d",y,f[y]);puts("");
+     }
+@@ -428,6 +444,7 @@
+  right(right,cut,0,0,0,0,RCounts{});
+  if(phaseTable&&validatePhaseTable)fprintf(stderr,"phase-table-exact-comparisons %lld\n",checkedPhaseTable);
+  if(xorGate)fprintf(stderr,"xor-prefix-rejections %lld\n",xorRejected);
++ if(fullSupport)fprintf(stderr,"full-support-rejections %lld\n",fullSupportRejected);
+  if(usePhasePrefix)fprintf(stderr,"phase-prefix-rejections %lld\n",earlyPhaseRejected);
+  printf("terminal %lld %lld %lld %lld %lld %lld %lld\n",Lcnt,Rcnt,paired,scalar,phase,pins,cap);
+ }

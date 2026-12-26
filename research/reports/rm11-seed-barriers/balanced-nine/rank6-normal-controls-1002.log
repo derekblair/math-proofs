@@ -1,0 +1,5 @@
+classes [12] permutations 479001600
+accepted partial maps 2029
+normal orbits 669 sizes [(1, 537), (2, 118), (4, 12), (8, 2)]
+affine rank/availability controls 420 feasible 402 rank-budget refinements 5
+saturated relation controls 2000 valid nonterminal saturations 1107

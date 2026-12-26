@@ -1,0 +1,9 @@
+side 11 half counts 3 7 rank 9 nullity 1 denom 1
+side 12 half counts 24 1 rank 9 nullity 1 denom 1
+side 13 half counts 5 7 rank 9 nullity 1 denom 1
+cut size 10 feasible {'coupled': 8, 'anchored': 8} excluded profiles []
+cut size 11 feasible {'coupled': 4, 'anchored': 3} excluded profiles [((0, 60, 111, 48, 36), 0), ((0, 64, 107, 36, 48), 0), ((0, 68, 87, 72, 28), 1), ((0, 68, 103, 24, 60), 0), ((0, 84, 71, 24, 76), 1)]
+cut size 12 feasible {'coupled': 5, 'anchored': 4} excluded profiles [((0, 60, 111, 48, 36), 0), ((0, 64, 107, 36, 48), 0), ((0, 68, 103, 24, 60), 0), ((0, 84, 71, 24, 76), 1)]
+cut size 13 feasible {'coupled': 8, 'anchored': 6} excluded profiles [((0, 64, 107, 36, 48), 0), ((0, 68, 103, 24, 60), 0)]
+intersection 3 short minimum 72
+intersection rows [((0, 72, 83, 60, 40), 1), ((0, 76, 79, 48, 52), 1), ((0, 80, 75, 36, 64), 1)]

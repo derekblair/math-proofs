@@ -1,0 +1,5 @@
+candidate counts (p, off-support collapsed short corrections):
+mean {(1, 0): 36, (2, 1): 2, (4, 2): 32}
+residual {(1, 0): 12, (2, 1): 2, (4, 2): 32}
+pin-valid residual 12
+terminal 10 0 rows 36 tests 36 live 0

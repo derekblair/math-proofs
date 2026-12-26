@@ -1,0 +1,11 @@
+equal ordered pins 3 semantic terminal (205, 205, 3, 3)
+nominal right leaves / pairs (106460067, 3137048148) -> (88434635, 2817962620)
+stabilizer 144
+xor-prefix-rejections 3231533
+signed-pivot-prefix-rejections 23691
+phase-prefix-rejections 264300
+
+real	0m13.271s
+user	0m13.106s
+sys	0m0.162s
+terminal 150024 88434635 2817962620 205 205 3 3

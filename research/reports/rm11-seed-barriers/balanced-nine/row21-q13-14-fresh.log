@@ -1,0 +1,4 @@
+generic-21 weight 71 basis [6, 10, 1, 2, 16, 32, 64] targets [9, 16, 16, 16] groups 2 symmetries 48
+generic-21 number of profiles [(21, 7), (20, 48), (19, 137), (18, 319), (17, 740), (16, 883), (15, 1005), (14, 1082), (13, 510), (12, 197), (11, 82), (10, 27), (9, 13), (8, 1), (7, 0), (6, 0)]
+blocked 23
+VERIFIED 1592 indexed profiles; fresh solver runs: 4

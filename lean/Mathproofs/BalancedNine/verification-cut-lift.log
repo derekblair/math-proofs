@@ -1,0 +1,13 @@
+Pinned verification on Lean 4.35.0, Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679.
+Command: lake env lean --trust=0 -DwarningAsError=true CutLift.lean
+Exit: 0
+'Mathproofs.BalancedNine.CutLift.affine_minimum_thirteen_obstruction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.BalancedNine.CutLift.twelve_thirteen_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.BalancedNine.CutLift.affine_cut_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.BalancedNine.CutLift.zero_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.BalancedNine.CutLift.one_small_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.BalancedNine.CutLift.no_size_thirteen_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.BalancedNine.CutLift.final_two_bit_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+45e0dcd95266010ec5131b5f725f5041dbbb5484ee2b0fdff11ae7af2dc3ec6e   CutLift.lean

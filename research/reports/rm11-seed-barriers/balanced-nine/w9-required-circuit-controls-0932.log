@@ -1,0 +1,7 @@
+exhaustive controls 3200 [((0, False), 574), ((0, True), 1026), ((6, False), 840), ((6, True), 760)]
+extras [9, 14, 57, 119] small cuts [6, 48, 64, 126] linear span rank 4
+extras [57, 86, 115, 124] small cuts [] linear span rank 0
+extras [15, 28, 51, 83] small cuts [3, 12, 32, 64, 125, 126] linear span rank 5
+extras [23, 94, 111, 113] small cuts [6, 126] linear span rank 2
+signed half-Parseval controls 32
+nine admissible plane representatives [9, 17, 18, 19, 34, 41, 42, 43, 59] all parallel-pair spans <=3

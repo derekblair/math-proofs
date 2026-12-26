@@ -1,0 +1,9 @@
+# Distance 156: the minimum-five affine-basis cut is impossible at eighteen corrections
+
+This excludes the remaining transverse radical when a 23-point spectrum at distance 156 in the weight-136, rank-eight residue of Lou–Xu–Wang Open Problem 1 has a minimum five-point cut of affine rank four and 18 centered corrections. The [interior radical was excluded separately](RANK-EIGHT-D156-TWENTY-THREE-POINT-FIVE-BASIS-EIGHTEEN-INTERIOR-EXCLUDED.md). The claim here does not address larger correction counts.
+
+Start with the signed mate and capacity calculation in the interior report. The remaining transverse low rows have support-half counts six or ten. Their 1,920 and 5,610 low projections reduce to 69 signed occupancy representatives under verified pure linear symmetries preserving the centered row. The lift is over the remaining two high coordinates. For a nontrivial high character, the paired low Fourier values have the form U+V, U−V, are in {−6,−2,2,6}, and must give the same sign in the palette. The allowed pairs have U in {−6,−2,2,6}; V is zero when |U|=6, and V is in {−4,0,4} when |U|=2. This gives an exact pruning rule, followed by a direct full transform, rank and signed-pin test. The lift accepts only zero XOR in both halves.
+
+The 40,974 completed lifts produce 432 pinned rows. Exact changes of high basis compress them to 72. All 72 remaining opposite-mean tests fail, with ambient spectrum size 23, minimum cut five and target correction budget 23. Every accepted representative is an original signed row, not a synthetic witness.
+
+Decode and extract [the replay](w136-m23-min5-r4-k18-d156-transverse-0014.tar.gz.b64), then run `bash replay.sh` with Python 3 and C++20. This is an exact computer-assisted exclusion, not a Lean certificate or a solution of the original problem.

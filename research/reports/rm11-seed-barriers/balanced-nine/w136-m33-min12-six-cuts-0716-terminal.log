@@ -1,0 +1,17 @@
+terminal lower bounds 1..5 0 0 0 248 0
+terminal 4 profiles 248 spectra 3147990 survivors 0
+terminal 4 profiles 248 spectra 0 survivors 0
+failure 1 2173298
+failure 2 695586
+failure 3 150640
+failure 4 92968
+failure 5 16068
+failure 6 8746
+failure 8 8604
+failure 9 1372
+failure 10 468
+failure 12 192
+failure 16 28
+failure 17 4
+failure 24 8
+failure 28 8

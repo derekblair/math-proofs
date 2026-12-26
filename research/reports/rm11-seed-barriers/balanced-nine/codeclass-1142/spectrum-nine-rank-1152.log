@@ -1,0 +1,39 @@
+total 35257 min c9 10 min c10 54 min short 72
+span rank 7 count 4
+span rank 8 count 35253
+rank/c9 7 12 count 2
+rank/c9 7 14 count 1
+rank/c9 7 16 count 1
+rank/c9 8 10 count 19
+rank/c9 8 11 count 33
+rank/c9 8 12 count 112
+rank/c9 8 13 count 496
+rank/c9 8 14 count 1132
+rank/c9 8 15 count 2916
+rank/c9 8 16 count 5693
+rank/c9 8 17 count 5268
+rank/c9 8 18 count 9980
+rank/c9 8 19 count 3021
+rank/c9 8 20 count 5433
+rank/c9 8 21 count 492
+rank/c9 8 22 count 624
+rank/c9 8 23 count 19
+rank/c9 8 24 count 14
+rank/c9 8 26 count 1
+hyperplane complement minimum 0 count 4
+hyperplane complement minimum 1 count 260
+hyperplane complement minimum 2 count 2760
+hyperplane complement minimum 3 count 10754
+hyperplane complement minimum 4 count 14239
+hyperplane complement minimum 5 count 6245
+hyperplane complement minimum 6 count 956
+hyperplane complement minimum 7 count 38
+hyperplane complement minimum 10 count 1
+all correction spans rank 0 miss a nine-direction for 35257 spectra
+all correction spans rank 1 miss a nine-direction for 35257 spectra
+all correction spans rank 2 miss a nine-direction for 35257 spectra
+all correction spans rank 3 miss a nine-direction for 35257 spectra
+all correction spans rank 4 miss a nine-direction for 35257 spectra
+all correction spans rank 5 miss a nine-direction for 35257 spectra
+all correction spans rank 6 miss a nine-direction for 35257 spectra
+all correction spans rank 7 miss a nine-direction for 35253 spectra

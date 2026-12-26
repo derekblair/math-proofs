@@ -1,0 +1,401 @@
+circuits=1 key=9
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=514
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=1 key=17
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=14007
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=1 key=18
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=90778
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=1 key=19
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=1475
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=1 key=34
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=692
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=1 key=41
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=112471
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=1 key=42
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=12532
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=1 key=43
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=1602
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=1 key=59
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=1
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=906 partition=-1 triple-dir=1
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=2
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=2302 partition=-1 triple-dir=2
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=3
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=1047 partition=-1 triple-dir=3
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=8
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=8
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=9
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=9
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=10
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=984 partition=-1 triple-dir=10
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=11
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=11
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=16
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=367 partition=-1 triple-dir=16
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=17
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=17
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=18
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=18
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=19
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=19
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=24
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=24
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=25
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=1024 partition=-1 triple-dir=25
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=26
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=26
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=27
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=27
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=32
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=32
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=33
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=976 partition=-1 triple-dir=33
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=34
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=34
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=35
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=35
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=40
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=389 partition=-1 triple-dir=40
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=41
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=41
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=42
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=42
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=43
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=417 partition=-1 triple-dir=43
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=48
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=48
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=49
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=49
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=50
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=1040 partition=-1 triple-dir=50
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=51
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=51
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=56
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=338 partition=-1 triple-dir=56
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=57
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=906 partition=-1 triple-dir=57
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=58
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=2302 partition=-1 triple-dir=58
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+circuits=3 key=59
+total=9 size=12 k=5 e1=23 e2=94 signs=-1,-1 weight=75 nodes=4618 scalar=2545 rank=2257 pins=338
+circuit-prune=1045 partition=-1 triple-dir=59
+early-rejected=0 e3=111 e4=113
+p=0 budget=338 means=0
+upper=22 count=112
+upper=24 count=176
+upper=26 count=32
+upper=28 count=8
+upper=32 count=10
+9 one-circuit and 31 three-circuit conditional lanes terminal

@@ -1,0 +1,11 @@
+# A modulo-four certificate for the 32 chart 481 lifts
+
+This independently rechecks the final signed layer of the [chart 481 six-correction exclusion](RANK-EIGHT-D158-THIRTY-THREE-POINTS-TWELVE-CUT-SIX-CORRECTIONS-CHART481.md). It rules out the 32 retained means without factoring a matrix modulo 17. It is not a new exclusion of the parent open problem.
+
+For the unknown six-cube spatial row `C`, put `D = H(C)/4`. Divisibility by four makes the constant and linear coefficients of the multilinear polynomial for `D` integral: evaluate at zero and at each basis point. The coefficient of degree `j ≥ 2` is `(-2)^j / 4` times the sum of the spatial coefficients whose support contains the monomial. Thus modulo four the terms of degree four and higher vanish, and the cubic coefficient is determined modulo four by the odd spatial support.
+
+The paired palette fixes `D mod 2`. Use its degree-two Boolean polynomial as an integer polynomial `L` with coefficients 0 or 1. The difference `(D−L)/2 mod 2` is a known cubic contribution plus an unknown Boolean quadratic. At a frequency with even `D`, its absolute value fixes `D mod 4` independently of its sign. These frequencies give linear equations on the 22 unknown quadratic coefficients. For each emitted contradiction, a subset of the equations has zero incidence in all 22 columns and odd right-hand side.
+
+The 32 means admit 632 magnitude rows at the required energy. The independent Python implementation rejects every row by this parity contradiction. There are 36 distinct contradiction witnesses; [Lean 4.34.1](Chart481EvenLift.lean) checks their zero monomial incidence and odd right-hand sides. The integer generation, connection to all 632 rows, and the underlying chart coverage remain external exact checks. On 4,096 synthetic exact divisible Walsh spectra the stronger filter retained every input and rejected 131,052 one-frequency even-digit perturbations.
+
+Concatenate [part 0](w136-m33-chart481-even-part-00.b64) and [part 1](w136-m33-chart481-even-part-01.b64), decode, and check gzip SHA-256 `4b37817114f9057bc25407facf9a3ea0fab7173966712cd339b9a4d1b6959205`. Extract, then run `bash replay.sh` to reproduce the [terminal checks](w136-m33-chart481-even-terminal.log). The previous chart census is unchanged.

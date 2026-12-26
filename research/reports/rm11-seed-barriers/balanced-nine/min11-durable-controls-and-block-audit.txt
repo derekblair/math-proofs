@@ -1,0 +1,24 @@
+terminal 321861 391788948 34351002422 135998 135998 741 741
+terminal sym 576 rows 741 capacity 741 orbits 30
+terminal 12 0 rows 30 tests 31 live 0
+terminal exact seven-pin block comparison
+terminal 35635 160979189 1641023372 0 0 0 0
+terminal sym 2304 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+terminal 0 blocks; rows 0 tests 0 live 0
+[15-10-0-8-m31-orbit-mask] terminal 1 blocks; rows 249 tests 253 live 0
+[15-10-1-8-m31-orbit-mask] terminal 1 blocks; rows 278 tests 284 live 0
+[15-10-2-8-m31-orbit-mask] terminal 1 blocks; rows 271 tests 276 live 0
+[15-10-3-8-m31-orbit-mask] terminal 1 blocks; rows 248 tests 254 live 0
+[15-10-4-8-m31-orbit-mask] terminal 1 blocks; rows 297 tests 301 live 0
+[15-10-5-8-m31-orbit-mask] terminal 1 blocks; rows 274 tests 280 live 0
+[15-10-6-8-m31-orbit-mask] terminal 1 blocks; rows 281 tests 282 live 0
+[15-10-7-8-m31-orbit-mask] terminal 1 blocks; rows 284 tests 290 live 0
+[15-12-0-8-m31-orbit-mask] terminal 1 blocks; rows 236 tests 236 live 0
+[15-12-1-8-m31-orbit-mask] terminal 1 blocks; rows 259 tests 259 live 0
+[15-12-2-8-m31-orbit-mask] terminal 1 blocks; rows 226 tests 226 live 0
+[15-12-3-8-m31-orbit-mask] terminal 1 blocks; rows 279 tests 279 live 0
+[15-12-4-8-m31-orbit-mask] terminal 1 blocks; rows 255 tests 255 live 0
+[15-12-5-8-m31-orbit-mask] terminal 1 blocks; rows 272 tests 272 live 0
+[15-12-6-8-m31-orbit-mask] terminal 1 blocks; rows 251 tests 251 live 0
+[15-12-7-8-m31-orbit-mask] terminal 1 blocks; rows 270 tests 270 live 0

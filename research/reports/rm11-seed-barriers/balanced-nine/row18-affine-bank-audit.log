@@ -1,0 +1,6 @@
+MATCH 15563ffc 5 3 192
+MATCH 15563ffc 7 1 320
+MATCH 03c01291 7 5 512
+MATCH 03c01291 5 3 0
+MATCH 03c01291 6 3 32
+VERIFIED 5 complete affine spatial-bank set comparisons

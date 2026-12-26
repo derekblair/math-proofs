@@ -1,0 +1,10 @@
+generic-18 weight 62 basis [6, 10, 1, 2, 16, 32, 64] targets [9, 19, 19, 19] groups 2 symmetries 144
+generic-18 number of profiles [(21, 7), (20, 48), (19, 137), (18, 319), (17, 740), (16, 1056), (15, 1782), (14, 2555), (13, 2090), (12, 1549), (11, 1119), (10, 341), (9, 101), (8, 48), (7, 25), (6, 1)]
+blocked 561
+physical-cache records 0 repeated 0
+physical-cache records 0 repeated 0
+physical-cache records 0 repeated 0
+physical-cache records 0 repeated 0
+physical-cache records 0 repeated 0
+physical-cache records 300000 repeated 1871712
+VERIFIED 564 indexed profiles; fresh solver runs: 6

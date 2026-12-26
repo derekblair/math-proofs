@@ -1,0 +1,11 @@
+# Two first relaxed twelve-cut leaves cannot lift
+
+This is a scoped exact check for the 33-point, weight-136, rank-eight distance-158 branch of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4), with budget ten. It does not exclude the twelve-cut, or even all lifts of the two listed local pins.
+
+For a short centered row of weight 75, the opposite-mean relaxation accepts a leaf with one collapsed pair at each of two signed three-correction pins: radical 48 with sites 1, 3, 10, and radical 6 with sites 9, 22, 23, all positive. Independent narrow and wider searches reproduce the same first leaf in each case.
+
+In each leaf the only collapsed pair is already placed in the fixed spatial half. The remaining half has 24 prescribed positions of magnitude one, exactly five other positions of magnitude two, and zeros elsewhere. For each radical frequency pair, let D be its two palette entries' difference divided by eight with the phase sign absorbed. The unnormalized six-variable Walsh identity is H(D) = 16 C for the unknown spatial coefficients C. Parseval requires sum(D²) = 176. The per-slot maximum sums to 184, so the deficit eight can only lower one of sixteen modulus-three entries to one, or two of seven modulus-two entries to zero. This gives 37 magnitude patterns.
+
+For each pattern, row-reduce the optional-site Walsh block modulo 17. Its left nullspace gives necessary conditions on the sparse vector of five signed optional coefficients. Enumerate the two smaller and three larger sites and their signs separately, joining the exact nullspace residues. Then solve the pivot and free spectrum signs. The two leaves give 2,252,678 and 1,344,318 checked sparse assignments, respectively, and no permitted spectrum signs. Every integer lift would reduce to a checked assignment, so neither first leaf can lift.
+
+The [recorded terminals](w136-m33-min12-first-lifts-0605-terminal.log) contain the exact counts. Decode and extract the [source replay](w136-m33-min12-first-lifts-0605.tar.gz.b64) (compressed SHA-256 `139788bada0657cfc6b93b7f7c9e193abfc056493f6a41cf02a0f9de7ac1bd81`) and run `bash replay.sh` with Python and NumPy. The optional `--regenerate` reproduces the initial leaves with C++20. This is not Lean verification or a result on the original conjecture.

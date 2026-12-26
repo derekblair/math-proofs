@@ -1,0 +1,11 @@
+('synthetic', 'phase-test 2 shared-parity 1 full 1')
+('17-370.ok', 'phase-test 3776 shared-parity 3 full 0')
+('17-391.ok', 'phase-test 484 shared-parity 0 full 0')
+('17-420.ok', 'phase-test 6056 shared-parity 17 full 0')
+('18-111.ok', 'phase-test 2636 shared-parity 0 full 0')
+('18-112.ok', 'phase-test 2860 shared-parity 14 full 0')
+('18-134.ok', 'phase-test 36 shared-parity 0 full 0')
+('19-0.ok', 'phase-test 0 shared-parity 0 full 0')
+('19-1.ok', 'phase-test 0 shared-parity 0 full 0')
+('19-100.ok', 'phase-test 368 shared-parity 6 full 0')
+VERIFIED 10 exact spatial-translation comparisons

@@ -1,0 +1,28 @@
+moment jobs 473
+stage-1732/case-8-4-0.base
+mass 0 1
+terminal parity 1 vectors 66 energy 66 palette 5 mass 1 phase 1 radicals 1
+stage-1732/case-8-5-0.base
+mass 0 28
+terminal parity 3918 vectors 1179994 energy 1179994 palette 76 mass 28 phase 28 radicals 28
+stage-1732/case-8-5-1.base
+mass 0 6
+terminal parity 3918 vectors 1179994 energy 1179994 palette 39 mass 6 phase 6 radicals 6
+stage-1732/case-8-5-2.base
+mass 0 1
+terminal parity 64 vectors 31276 energy 31276 palette 49 mass 1 phase 0 radicals 0
+stage-1732/case-8-5-3.base
+mass 0 1320
+terminal parity 506 vectors 223992 energy 223992 palette 1560 mass 1320 phase 1320 radicals 1320
+stage-1732/case-9-5-0.base
+terminal parity 14263 vectors 3178972 energy 3178972 palette 0 mass 0 phase 0 radicals 0
+stage-1732/case-9-5-1.base
+positive 32 2:1 4:1 5:1 7:1 10:1 14:1 18:1 22:1 24:1 25:1 27:1 30:1
+mass 0 204
+mass 32 1
+terminal parity 256 vectors 114908 energy 114908 palette 439 mass 205 phase 204 radicals 204
+stage-1732/case-9-5-2.base
+mass 0 32
+terminal parity 1988 vectors 702904 energy 702904 palette 56 mass 32 phase 32 radicals 32
+terminal count 57344 scalar 14336 phase 0 pin 0 cap 0
+{'patterns': 256, 'scalar': 64} obstructions {'rank 2': 64}

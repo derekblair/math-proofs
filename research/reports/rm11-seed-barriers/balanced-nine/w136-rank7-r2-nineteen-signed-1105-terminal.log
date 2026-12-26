@@ -1,0 +1,25 @@
+completion 212 0 84 95 97 107 120 122
+completion 212 0 87 92 98 104 121 123
+completion 239 0 41 63 69 82 116 118
+completion 239 0 42 60 70 81 117 119
+terminal 212 1 40 575757 60532 2
+terminal 239 1 24 33649 2126 2
+terminal (1, 2, 3, 4, 5, 8, 9, 16, 17, 28, 29, 32, 33, 46, 47, 64, 65, 78, 79) gauge choices 2048 exterior palette 4 quadratic 4
+terminal (1, 4, 5, 8, 9, 12, 13, 16, 17, 22, 23, 32, 33, 38, 39, 64, 65, 66, 67) gauge choices 2048 exterior palette 4 quadratic 4
+terminal exteriors 8
+shape-00.log count 40 8 terminal 16777216 ten 0
+shape-01.log count 40 8 terminal 16777216 ten 0
+shape-02.log count 40 8 terminal 16777216 ten 0
+shape-03.log count 40 8 terminal 16777216 ten 0
+shape-04.log count 40 8 terminal 16777216 ten 0
+shape-05.log count 40 8 terminal 16777216 ten 0
+shape-06.log count 40 8 terminal 16777216 ten 0
+shape-07.log count 40 8 terminal 16777216 ten 0
+shape-08.log count 37 18 terminal 16777216 ten 0
+shape-09.log count 37 10 terminal 16777216 ten 0
+shape-10.log count 37 10 terminal 16777216 ten 0
+shape-11.log count 37 18 terminal 16777216 ten 0
+shape-12.log count 37 18 terminal 16777216 ten 0
+shape-13.log count 37 10 terminal 16777216 ten 0
+shape-14.log count 37 10 terminal 16777216 ten 0
+shape-15.log count 37 18 terminal 16777216 ten 0

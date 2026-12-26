@@ -1,0 +1,11 @@
+# The rank-five seven-cut at weight 92 cannot use 18 corrections
+
+In the [23-point, distance-158 minimum-seven branch](RANK-EIGHT-D158-TWENTY-THREE-POINT-MINIMUM-MUST-BE-SEVEN.md) of Lou–Xu–Wang Open Problem 1, an affine-rank-five seven-point minimum cut whose centered row has weight 92 cannot have 18 corrections. This is an exact finite exclusion, not Lean verification or a resolution of the conjecture.
+
+The [phase-budget table](RANK-EIGHT-D156-D158-TWENTY-THREE-POINT-SEVEN-CUT-PHASE-BUDGET.md) leaves ten support and eight ordinary corrections at this weight and count. Normalize six affinely independent sites to a basis and choose the seventh from the remaining 26 labels, with its two invariant signs. Only the positive orientation with extra-label Hamming weight two or three gives centered weight 92. All 20 such labels are rechecked separately; no assumed equivalence is used to discard any.
+
+Center the Walsh peak 60. The peak scalar palette and congruence allow signed total 14 or 18. The transverse case fails capacity: even before subtracting the ordinary corrections there are only 18 zero centered cells on its ordinary half, while the required capacity is at least 20. For an interior radical use the peak's radical mate, the signed spatial capacity, and the loss budget of two. In all 20 charts this leaves exactly three radical choices, support bit one, negative peak phase, ten positive support corrections, two negative ordinary corrections, and no correction at a zero centered cell.
+
+Enumerate the ordinary low counts with this sign total and XOR zero. The necessary difference of the two paired scalar values has absolute value at most 24, giving 63 low ordinary rows per chart. The exact paired low palettes give 1,044 complete projected rows per chart. An affine high shear fixes the selected occupied basis cells; all high characters, the rank-six condition and signed pins are checked directly. Across 20,880 low projections the complete replay examines 2,984,720 high lifts and 1,552,832 rank-six phases, with zero signed pins.
+
+Decode and unpack the [exact replay](w136-m23-min7-r5-u92-k18-2349.tar.gz.b64), then run `bash replay.sh` with Python 3 and C++20. The other seven-point cases remain open.

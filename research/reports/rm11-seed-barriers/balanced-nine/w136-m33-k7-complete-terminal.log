@@ -1,0 +1,8 @@
+230 other charts: 306283 oriented rows, 491363 opposite tests, no survivors
+330 {'rows': 11092, 'tests': 28396, 'stage1 flags': 1032, 'stage2 tests': 1032, 'stage2 flags': 4, 'stage3 tests': 4, 'still unfinished': 0}
+330 excluded
+478 {'rows': 214071, 'tests': 408824, 'stage1 flags': 936, 'stage2 tests': 936, 'stage2 flags': 10, 'stage3 tests': 10, 'still unfinished': 0}
+478 excluded
+0 explicit outstanding tests
+both final seven-correction charts excluded
+all 232 seven-correction chart scopes excluded

@@ -1,0 +1,23 @@
+stabilizer 144
+phase-table-exact-comparisons 265084
+xor-prefix-rejections 4117923
+phase-prefix-rejections 264300
+
+real	0m17.592s
+user	0m17.552s
+sys	0m0.039s
+pin 9 122 0 3:-1 13:1 28:1 49:1 73:1 75:1 81:1 90:1 106:1
+pin 9 70 0 3:-1 11:1 25:1 41:1 74:1 78:1 82:1 92:1 114:1
+pin 9 70 0 3:-1 11:1 25:1 41:1 74:1 78:1 98:1 108:1 114:1
+terminal 150024 106460067 3137048148 205 205 3 3
+stabilizer 2
+xor-prefix-rejections 8174947
+phase-prefix-rejections 403303505
+
+real	1m44.635s
+user	1m43.404s
+sys	0m1.194s
+terminal sym 2 rows 448464 capacity 448464 orbits 443253
+terminal 8709642 4741081 30187966123 3084517 3084517 448464 448464
+a97df97ab5cb69f4d79a2c109245376f48a5f710fa4d3b14cd2b6c39a689d9ef  k10-12/diagnostics/phase-table-21-10-shard0.pins
+a97df97ab5cb69f4d79a2c109245376f48a5f710fa4d3b14cd2b6c39a689d9ef  k10-12/checkpoints/21-10-0-32-m31-orbit-mask/sealed/pins

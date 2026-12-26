@@ -1,0 +1,19 @@
+
+[cube-cache-7-12-0-of8.mean31-cube-cached.out]
+terminal 12 0 rows 48136 tests 48136 live 0
+
+[cube-cache-7-12-0-of8.mean31-quotient.out]
+terminal 12 0 rows 48136 tests 48136 live 0
+
+[cube-cache-7-12-0-of8.mean31-cube-cached.err]
+
+real	0m0.494s
+user	0m0.485s
+sys	0m0.009s
+
+[cube-cache-7-12-0-of8.mean31-quotient.err]
+
+real	0m0.457s
+user	0m0.452s
+sys	0m0.004s
+2400af54e4d492868ab527ebc16913f7b01be86615d3a8b544148a2db5a1adf2  cube-cache-7-12-0-of8.pins

@@ -1,0 +1,21 @@
+Four-dimensional chart templates inside the putative five-dimensional span:
+stabilizer 0 20160
+orbit 0 raw 1045704 covered 1045704 reps 155
+stabilizer 60 192
+orbit 60 raw 181491 covered 181491 reps 1366
+stabilizer 1020 48
+orbit 1020 raw 14734 covered 14734 reps 447
+stabilizer 854 72
+orbit 854 raw 64358 covered 64358 reps 1044
+stabilizer 6014 120
+orbit 6014 raw 3222 covered 3222 reps 60
+Independent direct palette comparisons:
+exact differential profile 0 gauge type 16 accepted 0
+exact differential profile 155 gauge type 0 accepted 1846
+exact differential profile 1521 gauge type 16 accepted 748
+exact differential profile 1968 gauge type 0 accepted 2173
+exact differential profile 3012 gauge type 16 accepted 1995
+terminal five distinct quadratic classes
+Exact joins:
+terminal profiles 3072 residue pairs 493361066 kept 57943306
+terminal profiles 3072 residue pairs 493361066 quotient 57943306 kept 25378647

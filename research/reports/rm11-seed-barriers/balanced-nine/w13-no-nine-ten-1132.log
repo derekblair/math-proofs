@@ -1,0 +1,8 @@
+full profiles with no nine-site side 13 opposite residual profiles 17 ten-site types [((4, 6, 10), (21, 0, 106, 0)), ((4, 8, 8), (17, 24, 46, 40)), ((6, 6, 8), (13, 32, 50, 32))]
+residual (0, 54, 58, 15)
+residual (2, 44, 76, 5)
+rank 9 free columns [(8, 5)] denominator 1
+no-coloop type (4, 6, 10) surviving full profiles []
+no-coloop type (4, 8, 8) surviving full profiles [((0, 60, 111, 48, 36), 0), ((0, 64, 107, 36, 48), 0), ((0, 68, 87, 72, 28), 1), ((0, 68, 103, 24, 60), 0), ((0, 72, 83, 60, 40), 1), ((0, 76, 79, 48, 52), 1), ((0, 80, 75, 36, 64), 1), ((0, 84, 71, 24, 76), 1)]
+no-coloop type (6, 6, 8) surviving full profiles [((0, 60, 111, 48, 36), 0), ((0, 64, 107, 36, 48), 0), ((0, 68, 87, 72, 28), 1), ((0, 68, 103, 24, 60), 0), ((0, 72, 83, 60, 40), 1), ((0, 76, 79, 48, 52), 1), ((0, 80, 75, 36, 64), 1), ((0, 84, 71, 24, 76), 1)]
+total survivor profiles 8 min count10 if any 60

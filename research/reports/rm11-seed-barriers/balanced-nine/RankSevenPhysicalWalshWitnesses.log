@@ -1,0 +1,4 @@
+Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'BalancedNine.PhysicalWalshWitnesses.all_explicit_witnesses_fail' depends on axioms: [propext]
+'BalancedNine.PhysicalWalshWitnesses.explicit_candidate_illegal' depends on axioms: [propext, Quot.sound]
+Lean compiler exit: 0

@@ -1,0 +1,2 @@
+'CutCountModFour.parity_expansion_mod8' depends on axioms: [propext, Quot.sound]
+'CutCountModFour.parity_expansion' depends on axioms: [propext, Quot.sound]

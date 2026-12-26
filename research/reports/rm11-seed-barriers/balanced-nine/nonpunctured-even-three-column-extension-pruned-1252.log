@@ -1,0 +1,35 @@
+cover 29110 p,q 8,163 child 158,204,249 c9 22 rank 7 flags 2
+cover 435671 p,q 239,169 child 111,215,254 c9 18 rank 7 flags 2
+cover 551232 p,q 1,193 child 10,46,228 c9 22 rank 7 flags 2
+parent pairs 11460175 impossible surviving old weight18 geometry 6646637
+parent codes 35323 eligible 2-to-3 split occurrences 149388538 literal controls 551250
+C9 rank 7 count 3
+C9 rank 8 count 149388535
+C9 size 14 count 1
+C9 size 15 count 23
+C9 size 16 count 375
+C9 size 17 count 3884
+C9 size 18 count 24048
+C9 size 19 count 91026
+C9 size 20 count 500704
+C9 size 21 count 1085686
+C9 size 22 count 4156571
+C9 size 23 count 6929782
+C9 size 24 count 16088937
+C9 size 25 count 20552479
+C9 size 26 count 28774477
+C9 size 27 count 25294785
+C9 size 28 count 22239753
+C9 size 29 count 12741949
+C9 size 30 count 7067344
+C9 size 31 count 2595590
+C9 size 32 count 935571
+C9 size 33 count 225901
+C9 size 34 count 69286
+C9 size 35 count 8474
+C9 size 36 count 1715
+C9 size 37 count 169
+C9 size 38 count 7
+C9 size 39 count 1
+flags 0 count 149388535
+flags 2 count 3

@@ -1,0 +1,6 @@
+q18 scope 2: matched support layouts 5376, unsigned layouts 0, sign-pair work 0, compatible phases 0
+q18 scope 57: matched support layouts 506880, unsigned layouts 18432, sign-pair work 38400, compatible phases 0
+phase-test 0 shared-parity 0 full 0
+q 14 w 12 12 12 12 cost 3 3 3 3 order 0123 topology 58 layouts 15499548 pair 15499548 triple 736 needed 0 four 0
+phase-test 64 shared-parity 0 full 0
+q 17 w 15 15 15 15 cost 3 3 3 3 order 0123 topology 6 layouts 37056600 pair 2642548 triple 123277 needed 0 four 0

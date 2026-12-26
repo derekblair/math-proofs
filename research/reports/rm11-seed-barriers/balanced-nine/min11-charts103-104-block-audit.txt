@@ -1,0 +1,51 @@
+chart-k 103-12
+residue 0
+terminal 14 blocks; rows 109600 tests 109600 live 0
+residue 1
+terminal 14 blocks; rows 111791 tests 111791 live 0
+residue 2
+terminal 14 blocks; rows 112463 tests 112463 live 0
+residue 3
+terminal 14 blocks; rows 107869 tests 107869 live 0
+residue 4
+terminal 14 blocks; rows 113960 tests 113960 live 0
+residue 5
+terminal 14 blocks; rows 113791 tests 113791 live 0
+residue 6
+terminal 14 blocks; rows 114411 tests 114411 live 0
+residue 7
+terminal 14 blocks; rows 108967 tests 108967 live 0
+chart-k 104-10
+residue 0
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 1
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 2
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 3
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 4
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 5
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 6
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 7
+terminal 0 blocks; rows 0 tests 0 live 0
+chart-k 104-12
+residue 0
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 1
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 2
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 3
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 4
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 5
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 6
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 7
+terminal 0 blocks; rows 0 tests 0 live 0

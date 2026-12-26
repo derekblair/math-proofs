@@ -1,0 +1,64 @@
+chart 25 budget 10 shard 0
+terminal 2076072 22462892 16928978467 2149 2149 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 25 budget 10 shard 1
+terminal 1905994 21866909 15842672059 1775 1775 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 25 budget 10 shard 2
+terminal 1875243 21374303 14991839048 1930 1930 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 25 budget 10 shard 3
+terminal 1704757 21673627 13507168963 1650 1650 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 25 budget 10 shard 4
+terminal 1700062 21792606 14143100377 2062 2062 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 25 budget 10 shard 5
+terminal 1864376 22906146 15269118450 2114 2114 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 25 budget 10 shard 6
+terminal 1899430 22310260 15422030641 2680 2680 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 25 budget 10 shard 7
+terminal 2076098 22436031 16920118841 2634 2634 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 25 budget 12 shard 0
+terminal 1738181 13096622 13905970245 4059 4059 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 25 budget 12 shard 1
+terminal 1662421 14138505 13428386706 4761 4761 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 25 budget 12 shard 2
+terminal 1618596 13520519 12857923954 4045 4045 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 25 budget 12 shard 3
+terminal 1546512 11815530 11979313048 3638 3638 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 25 budget 12 shard 4
+terminal 1542187 14373819 12067116724 4389 4389 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 25 budget 12 shard 5
+terminal 1614352 14139519 12693683731 4650 4650 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 25 budget 12 shard 6
+terminal 1662706 14388197 13158151242 4523 4523 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 25 budget 12 shard 7
+terminal 1738105 13100440 13888754105 5393 5393 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0

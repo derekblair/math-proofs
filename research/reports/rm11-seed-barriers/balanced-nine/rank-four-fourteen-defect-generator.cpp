@@ -1,0 +1,101 @@
+// Enumerate support weights of F3-Walsh transforms with small prescribed
+// support. After selecting an affine basis and factoring one character, the
+// support is 0,e_1,...,e_r and E extra points. Signs on the affine basis can
+// all be made positive by a frequency-affine phase. For large r, quotient
+// the E extra columns further by permutations of the r spatial coordinates.
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cassert>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <set>
+#include <map>
+
+using U=std::uint64_t;
+struct Vec { std::array<U,4> p{},m{}; };
+int K,r,E,words,N,cols[16];
+Vec chr[256],base;
+std::set<int> weights;
+long long leaves;
+U mask_last;
+std::map<std::pair<int,int>,long long> energies;
+
+long long shortlist=0;
+Vec add(Vec a,const Vec& b,bool neg){
+ for(int z=0;z<words;z++){
+  const U full=(z+1==words)?mask_last:~U(0);
+  const U zero=full&~(a.p[z]|a.m[z]);
+  const U p=neg?b.m[z]:b.p[z],m=neg?b.p[z]:b.m[z];
+  const auto pos=(a.m[z]&m)|(zero&p);
+  const auto minus=(a.p[z]&p)|(zero&m);
+  a.p[z]=pos;a.m[z]=minus;
+ }
+ return a;
+}
+void signs(int j,const Vec& w,int negative=0){
+ if(j==E){
+  int s=0;for(int i=0;i<words;i++)s+=std::popcount(w.p[i]|w.m[i]);
+  weights.insert(s*(256/N));++leaves;
+  if(r==8&&s==149){
+   int e=0;
+   for(int x=0;x<256;x++){
+    int v=1+r-2*std::popcount(unsigned(x));
+    for(int i=0;i<E;i++)v+=1-2*((std::popcount(unsigned(cols[i]&x))^(negative>>i))&1);
+    int h=(v%3+4)%3-1;
+    e+=h*v;
+   }
+   energies[{s,e}]++;
+   if(e>=-154&&e<=266){
+     ++shortlist;
+     printf("candidate %d %d",s,e);
+     for(int i=0;i<E;i++)printf(" %d",cols[i]);
+     printf(" %d\n",negative);
+   }
+  }
+  return;
+ }
+ signs(j+1,add(w,chr[cols[j]],false),negative);signs(j+1,add(w,chr[cols[j]],true),negative|(1<<j));
+}
+void by_columns(int j,int x){
+ if(j==E){signs(0,base);return;}
+ for(;x<N;x++)if(std::popcount(unsigned(x))>=2){cols[j]=x;by_columns(j+1,x+1);}
+}
+void by_rows(int j,int prev,unsigned ties){
+ if(j==r){
+  for(int i=0;i<E;i++)if(std::popcount(unsigned(cols[i]))<2||(std::find(cols,cols+i,cols[i])!=cols+i))return;
+  signs(0,base);return;
+ }
+ for(int row=prev;row<(1<<E);row++){
+  if((unsigned(row)&~(unsigned(row)<<1))&ties)continue;
+  for(int i=0;i<E;i++)if(row>>i&1)cols[i]|=1<<j;
+  unsigned diff=unsigned(row)^(unsigned(row)<<1);
+  by_rows(j+1,row,ties&~diff);
+  for(int i=0;i<E;i++)cols[i]&=~(1<<j);
+ }
+}
+int main(int argc,char** argv){
+ assert(argc==3);
+ K=std::atoi(argv[1]);assert(K==14&&std::atoi(argv[2])==8);
+ for(r=0;r<=8&&r<K;r++){
+  if(argc>=3&&r!=std::atoi(argv[2]))continue;
+  E=K-r-1;N=1<<r;words=(N+63)/64;mask_last=N<64?(U(1)<<N)-1:~U(0);
+  if(N<K)continue;
+  for(int a=0;a<N;a++){
+   chr[a]={};
+   for(int x=0;x<N;x++) {
+    auto &b=(std::popcount(unsigned(a&x))&1)?chr[a].m:chr[a].p;
+    b[x/64]|=U(1)<<(x%64);
+   }
+  }
+  base=chr[0];for(int i=0;i<r;i++)base=add(base,chr[1<<i],false);
+  leaves=0;
+  for(auto& x:cols)x=0;
+  assert(r==8&&E==5);by_rows(0,0,((1u<<E)-1)^1);
+  std::printf("rank %d leaves %lld shortlist %lld\n",r,leaves,shortlist);
+ }
+ assert(leaves==166102528 && shortlist==713426);
+ for(auto x:weights)std::printf("%d ",x);puts("");
+ for(auto [k,n]:energies)std::printf("energy %d %d %lld\n",k.first,k.second,n);
+}

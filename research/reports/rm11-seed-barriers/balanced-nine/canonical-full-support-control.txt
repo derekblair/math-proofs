@@ -1,0 +1,4 @@
+signed correction records 5264
+exact signed orbits 1156
+old per-residue canonical keys 1562
+new per-residue canonical keys 1156

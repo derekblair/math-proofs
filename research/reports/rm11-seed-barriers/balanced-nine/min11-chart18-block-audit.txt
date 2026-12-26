@@ -1,0 +1,16 @@
+[18-10-0-8-m31-orbit-mask] terminal 4 blocks; rows 26323 tests 28867 live 0
+[18-10-1-8-m31-orbit-mask] terminal 4 blocks; rows 26091 tests 28609 live 0
+[18-10-2-8-m31-orbit-mask] terminal 4 blocks; rows 25078 tests 27615 live 0
+[18-10-3-8-m31-orbit-mask] terminal 4 blocks; rows 26592 tests 29226 live 0
+[18-10-4-8-m31-orbit-mask] terminal 4 blocks; rows 27782 tests 30508 live 0
+[18-10-5-8-m31-orbit-mask] terminal 4 blocks; rows 28188 tests 31065 live 0
+[18-10-6-8-m31-orbit-mask] terminal 4 blocks; rows 26860 tests 29399 live 0
+[18-10-7-8-m31-orbit-mask] terminal 4 blocks; rows 26546 tests 29143 live 0
+[18-12-0-8-m31-orbit-mask] terminal 2 blocks; rows 12709 tests 12709 live 0
+[18-12-1-8-m31-orbit-mask] terminal 2 blocks; rows 13018 tests 13018 live 0
+[18-12-2-8-m31-orbit-mask] terminal 2 blocks; rows 12582 tests 12582 live 0
+[18-12-3-8-m31-orbit-mask] terminal 2 blocks; rows 12903 tests 12903 live 0
+[18-12-4-8-m31-orbit-mask] terminal 2 blocks; rows 12971 tests 12971 live 0
+[18-12-5-8-m31-orbit-mask] terminal 2 blocks; rows 12578 tests 12578 live 0
+[18-12-6-8-m31-orbit-mask] terminal 2 blocks; rows 11127 tests 11127 live 0
+[18-12-7-8-m31-orbit-mask] terminal 2 blocks; rows 12440 tests 12440 live 0

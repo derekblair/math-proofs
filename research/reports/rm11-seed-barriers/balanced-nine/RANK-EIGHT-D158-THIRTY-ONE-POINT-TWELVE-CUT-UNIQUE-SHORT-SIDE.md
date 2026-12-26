@@ -1,0 +1,11 @@
+# A 31-point twelve-cut has a unique unsigned short-side code
+
+This is a structural reduction in the weight-136, rank-eight, distance-158 branch of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4), not a classification of the 31-point branch.
+
+For 31 distinct points of affine rank eight, Parseval gives nonconstant Walsh energy `256·31−31²=6,975`. If the smallest affine cut were at least thirteen, all 255 nonconstant Walsh magnitudes would be at most five, giving energy at most `255·25=6,375`. Thus the minimum is at most twelve.
+
+Now split a twelve-cut into sets of sizes twelve and nineteen. Write U and V for their unsigned Walsh rows on the seven-dimensional tangent cube. The two ambient lifts of each nonconstant tangent direction give `|U|+|V| ≤ 7`. The row V is odd, so `|U| ≤ 6`. Hence the short side has full affine rank seven, and its affine evaluation code A has dimension eight and minimum three. Its orthogonal relation code D is four-dimensional and even, since A contains the all-ones word.
+
+Take the twelve columns of a generator of D. No column is zero and no two are equal: either event would put a word of weight one or two into A. Thus the generator columns are twelve distinct nonzero points of the four-cube. Their XOR is zero because D is even. The XOR of all fifteen nonzero four-cube points is zero, so the missing three also have XOR zero. They are precisely the nonzero points of a two-dimensional subspace. All such triples are equivalent under an invertible linear map. Therefore D is the binary four-dimensional simplex code punctured at a line, and this determines the short affine point set up to affine equivalence.
+
+The [integer check](w136-m31-min12-unique-side-0622.py) verifies a convenient representative and its Walsh histogram. In that representative there are 16 directions with short magnitude six; the nineteen-point opposite row must have magnitude one on every one of them. Because the opposite support has odd size, an independent translation of that half normalizes its XOR to zero. The opposite Walsh value is then exactly −1 on those sixteen directions. This specifies a concrete small reconstruction problem, not an existence or nonexistence result for the opposite side. The original conjecture and Lean verification remain open.

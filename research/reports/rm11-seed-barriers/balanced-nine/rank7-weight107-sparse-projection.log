@@ -1,0 +1,61 @@
+peripheral 0 (16, 2)
+peripheral 1 (24, 120)
+peripheral 2 (8, 60) (20, 3360) (32, 62)
+peripheral 3 (16, 5720) (22, 53760) (28, 5600)
+peripheral 4 (0, 1) (12, 17640) (18, 201600) (21, 430080) (24, 217680) (30, 13440)
+principal exact [(12, 192), (18, 2880), (21, 8672), (24, 4320), (30, 320)]
+q=18 profiles 18
+q=18 arithmetic survivors [(16, 18, 16, 16), (17, 17, 16, 16), (17, 18, 18, 16), (18, 16, 16, 16), (18, 18, 17, 16), (18, 18, 18, 18)]
+q=18 modes 8
+q=17 profiles 36
+q=17 arithmetic survivors [(14, 16, 16, 14), (14, 17, 16, 16), (15, 16, 16, 16), (17, 16, 16, 14), (17, 17, 16, 16)]
+q=17 modes 5
+q=16 profiles 65
+q=16 arithmetic survivors [(11, 16, 16, 11), (12, 16, 14, 12), (12, 16, 16, 13), (13, 16, 16, 12), (14, 16, 12, 12), (14, 16, 16, 14), (15, 16, 16, 16)]
+q=16 modes 7
+q=15 profiles 111
+q=15 arithmetic survivors [(12, 12, 12, 12)]
+q=15 modes 1
+q 18 w 16 18 16 16 cost 2 4 3 3 order 2310 topology 1 layouts 7756800 pair 0 triple 0 needed 0 four 0
+q 18 w 17 17 16 16 cost 1 5 3 3 order 2301 topology 3 layouts 19392000 pair 3878400 triple 3840 needed 3840 four 0
+q 18 w 17 18 18 16 cost 1 4 4 3 order 3012 topology 1 layouts 484800 pair 0 triple 0 needed 0 four 0
+q 18 w 18 16 16 16 cost 0 3 3 3 order 0123 topology 1 layouts 14100480 pair 0 triple 0 needed 0 four 0
+q 18 w 18 16 16 16 cost 0 6 3 3 order 0231 topology 1 layouts 14100480 pair 0 triple 0 needed 0 four 0
+q 18 w 18 16 16 16 cost 3 3 3 3 order 1230 topology 1 layouts 7756800 pair 0 triple 0 needed 0 four 0
+q 18 w 18 18 17 16 cost 0 4 5 3 order 0312 topology 1 layouts 881280 pair 0 triple 0 needed 0 four 0
+q 18 w 18 18 18 18 cost 0 4 4 4 order 0123 topology 1 layouts 51840 pair 0 triple 0 needed 0 four 0
+q 18 w 16 18 16 16 cost 2 4 3 3 order 3210 topology 1 layouts 7756800 pair 0 triple 0 needed 0 four 0
+q 18 w 17 17 16 16 cost 1 5 3 3 order 3201 topology 3 layouts 19392000 pair 3878400 triple 3840 needed 3840 four 0
+q 18 w 17 18 18 16 cost 1 4 4 3 order 3021 topology 1 layouts 484800 pair 0 triple 0 needed 0 four 0
+q 18 w 18 16 16 16 cost 0 3 3 3 order 0321 topology 1 layouts 14100480 pair 0 triple 0 needed 0 four 0
+q 18 w 18 16 16 16 cost 0 6 3 3 order 0321 topology 1 layouts 14100480 pair 0 triple 0 needed 0 four 0
+q 18 w 18 16 16 16 cost 3 3 3 3 order 3210 topology 1 layouts 7756800 pair 0 triple 0 needed 0 four 0
+q 18 w 18 18 17 16 cost 0 4 5 3 order 0312 topology 1 layouts 881280 pair 0 triple 0 needed 0 four 0
+q 18 w 18 18 18 18 cost 0 4 4 4 order 0321 topology 1 layouts 51840 pair 0 triple 0 needed 0 four 0
+q 17 w 14 16 16 14 cost 1 3 3 5 order 1203 topology 3 layouts 126694400 pair 18099200 triple 0 needed 0 four 0
+q 17 w 14 17 16 16 cost 1 5 3 3 order 2301 topology 1 layouts 7756800 pair 0 triple 0 needed 0 four 0
+q 17 w 15 16 16 16 cost 3 3 3 3 order 1230 topology 9 layouts 48092160 pair 8273920 triple 0 needed 0 four 0
+q 17 w 17 16 16 14 cost 1 3 3 5 order 1203 topology 1 layouts 7756800 pair 0 triple 0 needed 0 four 0
+q 17 w 17 17 16 16 cost 1 5 3 3 order 2301 topology 2 layouts 1034240 pair 517120 triple 0 needed 0 four 0
+q 17 w 14 16 16 14 cost 1 3 3 5 order 2103 topology 3 layouts 126694400 pair 18099200 triple 0 needed 0 four 0
+q 17 w 14 17 16 16 cost 1 5 3 3 order 3201 topology 1 layouts 7756800 pair 0 triple 0 needed 0 four 0
+q 17 w 15 16 16 16 cost 3 3 3 3 order 3210 topology 9 layouts 48092160 pair 8273920 triple 0 needed 0 four 0
+q 17 w 17 16 16 14 cost 1 3 3 5 order 2103 topology 1 layouts 7756800 pair 0 triple 0 needed 0 four 0
+q 17 w 17 17 16 16 cost 1 5 3 3 order 3201 topology 2 layouts 1034240 pair 517120 triple 0 needed 0 four 0
+q 16 w 11 16 16 11 cost 1 3 3 5 order 1203 topology 1 layouts 8823360 pair 8823360 triple 0 needed 0 four 0
+q 16 w 12 16 14 12 cost 0 3 5 4 order 0132 topology 1 layouts 44651520 pair 0 triple 0 needed 0 four 0
+q 16 w 12 16 16 13 cost 0 3 3 6 order 0123 topology 1 layouts 3720960 pair 0 triple 0 needed 0 four 0
+q 16 w 13 16 16 12 cost 2 3 3 4 order 1230 topology 1 layouts 14705600 pair 14705600 triple 38080 needed 38080 four 0
+q 16 w 14 16 12 12 cost 1 3 4 4 order 1023 topology 1 layouts 176467200 pair 0 triple 0 needed 0 four 0
+q 16 w 14 16 16 14 cost 1 3 3 5 order 1203 topology 2 layouts 10180800 pair 10180800 triple 0 needed 0 four 0
+q 16 w 15 16 16 16 cost 3 3 3 3 order 1230 topology 1 layouts 484800 pair 484800 triple 484800 needed 32320 four 0
+q 16 w 11 16 16 11 cost 1 3 3 5 order 2103 topology 1 layouts 8823360 pair 8823360 triple 0 needed 0 four 0
+q 16 w 12 16 14 12 cost 0 3 5 4 order 0132 topology 1 layouts 44651520 pair 0 triple 0 needed 0 four 0
+q 16 w 12 16 16 13 cost 0 3 3 6 order 0213 topology 1 layouts 3720960 pair 0 triple 0 needed 0 four 0
+q 16 w 13 16 16 12 cost 2 3 3 4 order 2130 topology 1 layouts 14705600 pair 14705600 triple 38080 needed 38080 four 0
+q 16 w 14 16 12 12 cost 1 3 4 4 order 1032 topology 1 layouts 176467200 pair 0 triple 0 needed 0 four 0
+q 16 w 14 16 16 14 cost 1 3 3 5 order 2103 topology 2 layouts 10180800 pair 10180800 triple 0 needed 0 four 0
+q 16 w 15 16 16 16 cost 3 3 3 3 order 3210 topology 1 layouts 484800 pair 484800 triple 484800 needed 32320 four 0
+q 15 w 12 12 12 12 cost 0 4 4 4 order 0123 topology 10 layouts 0 pair 0 triple 0 needed 0 four 0
+q 15 w 12 12 12 12 cost 0 4 4 4 order 0321 topology 10 layouts 0 pair 0 triple 0 needed 0 four 0
+COMPLETE: 21 exact cost profiles, each in two orientations, zero four-support matches

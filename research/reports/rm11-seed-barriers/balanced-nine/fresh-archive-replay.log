@@ -1,0 +1,18 @@
+source.gz: OK
+In file included from stage-1752/low-cut-mean.cpp:2:
+stage-1752/mean31-quotient.inc: In function ‘int OldInputDriver(int, char**)’:
+stage-1752/mean31-quotient.inc:1814:1: warning: control reaches end of non-void function [-Wreturn-type]
+ 1814 | }
+      | ^
+stabilizer 5040
+xor-prefix-rejections 6
+phase-prefix-rejections 0
+terminal sym 5040 rows 0 capacity 0 orbits 0
+terminal sym 5040 rows 0 capacity 0 orbits 0
+stabilizer 5040
+xor-prefix-rejections 4445
+phase-prefix-rejections 0
+terminal sym 5040 rows 420 capacity 420 orbits 2
+terminal sym 5040 rows 36 capacity 36 orbits 2
+coverage 60 9 53 51 60 0
+independent-chosen-shard-ok

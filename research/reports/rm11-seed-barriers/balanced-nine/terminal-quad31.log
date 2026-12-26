@@ -1,0 +1,2 @@
+terminal {'quadratics': 4096, 'profiles': 9, 'spectra': 7020}
+terminal quadratics 4096 profiles 9 spectra 7020 witnesses 0 failures 5880,1056,84

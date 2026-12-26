@@ -1,0 +1,7 @@
+clean slice 0 candidate tuples 0 unsigned survivors 0
+clean slice 3 candidate tuples 0 unsigned survivors 0
+cost 0 rows 2
+cost 6 rows 90
+cost 9 rows 640
+cost 12 rows 15732
+summed signed tuples 0 unsigned survivors 0

@@ -1,0 +1,1 @@
+{"bands": {"10": [58, 58, 7475805648236, 26560381, 0], "11": [49, 49, 10171000485443, 41894162, 0], "12": [60, 60, 6559930681124, 9617492, 0]}, "columns": ["jobs", "closed", "nominal_pairs", "mean_calls", "live"], "missing": [], "selected_manifest_sha256": "f97e792a80e6626d6a73a4db25ec805885c540d7b2cf7b777775577dd4d0de9b"}

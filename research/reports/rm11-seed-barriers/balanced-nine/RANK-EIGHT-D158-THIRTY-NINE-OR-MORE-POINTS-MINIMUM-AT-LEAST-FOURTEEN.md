@@ -1,0 +1,11 @@
+# Distance 158, 39 or more spectral points: minimum cut at least fourteen
+
+This is an exact exclusion in the weight-136, rank-eight residue of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). The [budget-four rank obstruction](RANK-EIGHT-D158-FOUR-CORRECTION-RANK-OBSTRUCTION-AND-TWELVE-CUT.md) gives rank seven and minimum cut thirteen. [The budget-two argument](RANK-EIGHT-D158-FORTY-ONE-OR-MORE-POINTS-MINIMUM-AT-LEAST-FOURTEEN.md) excludes size thirteen at m≥41. Here we exclude size thirteen at w=4, m=39. This is not Lean verification or a full solution.
+
+Use the same affine relation-code extension and then eliminate equivalent extensions. Two relation-code column multisets are equivalent precisely when a linear bijection on their dual coefficient spaces takes one complete word-weight function to the other. Indeed, the word weights determine the character sums of the column multiset at every coefficient vector, and Walsh inversion recovers its multiplicities. To handle signs, the bijection must also preserve the sign parity on each relation. The search extends a basis vector by vector and tests the complete labels on the span at each step. A cheaper invariant only partitions possible comparisons; it is never used to identify two codes.
+
+The 7,298 extended forms reduce to 241 unsigned classes and 3,405 signed representatives. After explicit scalar bounds and deduplication of centered ternary rows, 1,056 rows remain. Exact local search across 2,853 scopes checks 3,729,234 signed assignments, 58,835 scalar palettes, 42,731 quadratic rank-six phases, and 18,868 signed pins. At count four, the signs on all correction sites are fixed by their nonzero centers; more generally free signs are enumerated only on zero centers. This change was cross-checked on all local scope outputs of the prior size-ten and size-eleven calculations.
+
+There are 8,495 opposite-side mean tests at m=39 with the established minimum cut thirteen. All fail. This completes the size-thirteen exclusion for m≥39 without making any claim at larger cuts.
+
+Decode and extract [the source-only replay](w136-large-d158-min13-w4-complete-0202.tar.gz.b64) and run `bash replay.sh` using Python 3 and C++20.

@@ -1,0 +1,11 @@
+generic-9 weight 80 basis [22, 42, 1, 2, 4, 8, 64] targets [12, 12, 12, 12] groups 4 symmetries 1
+generic-9 number of profiles [(21, 70), (20, 90), (19, 640), (18, 1290), (17, 1491), (16, 1413), (15, 1912), (14, 2207), (13, 724), (12, 216), (11, 97), (10, 67), (9, 1), (8, 0), (7, 0), (6, 0)]
+blocked 36
+physical-cache records 0 repeated 0
+physical-cache records 0 repeated 0
+physical-cache records 0 repeated 0
+physical-cache records 0 repeated 0
+physical-cache records 0 repeated 0
+physical-cache records 0 repeated 0
+physical-cache records 0 repeated 0
+VERIFIED 862 indexed profiles; fresh solver runs: 7

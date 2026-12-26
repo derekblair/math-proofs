@@ -1,0 +1,75 @@
+orthogonal complement q 0 core 0 allowed cross 16
+quadratic templates 0 6485
+bank q 0 rows 1048576 parity classes 32
+orthogonal complement q 60 core 2 allowed cross 4
+quadratic templates 60 98
+bank q 60 rows 262144 parity classes 32
+terminal 826 representative profiles
+profiles 65 labeled states 28673
+cross ranks, before [(0, 28), (1, 1408), (2, 9209), (3, 14497)] after [(0, 28), (1, 791), (2, 152)]
+verified profile 24 minimum cuts 8 independent exact certificates 131
+verified profile 25 minimum cuts 8 independent exact certificates 101
+verified profile 26 minimum cuts 8 independent exact certificates 83
+verified profile 38 minimum cuts 8 independent exact certificates 11
+verified profile 40 minimum cuts 8 independent exact certificates 32
+verified profile 41 minimum cuts 8 independent exact certificates 89
+verified profile 58 minimum cuts 8 independent exact certificates 70
+verified profile 59 minimum cuts 8 independent exact certificates 87
+verified profile 60 minimum cuts 8 independent exact certificates 68
+verified profile 61 minimum cuts 8 independent exact certificates 51
+verified profile 62 minimum cuts 8 independent exact certificates 57
+verified profile 83 minimum cuts 8 independent exact certificates 145
+verified profile 85 minimum cuts 8 independent exact certificates 20
+verified profile 86 minimum cuts 8 independent exact certificates 21
+verified profile 89 minimum cuts 8 independent exact certificates 5
+verified profile 122 minimum cuts 8 independent exact certificates 43
+verified profile 180 minimum cuts 8 independent exact certificates 42
+verified profile 181 minimum cuts 8 independent exact certificates 60
+verified profile 223 minimum cuts 8 independent exact certificates 57
+verified profile 230 minimum cuts 8 independent exact certificates 73
+verified profile 231 minimum cuts 8 independent exact certificates 65
+verified profile 243 minimum cuts 8 independent exact certificates 62
+verified profile 253 minimum cuts 8 independent exact certificates 44
+verified profile 271 minimum cuts 8 independent exact certificates 81
+verified profile 306 minimum cuts 8 independent exact certificates 41
+verified profile 308 minimum cuts 8 independent exact certificates 68
+verified profile 309 minimum cuts 8 independent exact certificates 67
+verified profile 334 minimum cuts 8 independent exact certificates 94
+verified profile 337 minimum cuts 8 independent exact certificates 65
+verified profile 343 minimum cuts 8 independent exact certificates 81
+verified profile 344 minimum cuts 8 independent exact certificates 81
+verified profile 376 minimum cuts 8 independent exact certificates 49
+verified profile 382 minimum cuts 8 independent exact certificates 81
+verified profile 385 minimum cuts 8 independent exact certificates 75
+verified profile 387 minimum cuts 8 independent exact certificates 75
+verified profile 388 minimum cuts 8 independent exact certificates 84
+verified profile 389 minimum cuts 8 independent exact certificates 25
+verified profile 406 minimum cuts 8 independent exact certificates 67
+verified profile 430 minimum cuts 8 independent exact certificates 61
+verified profile 431 minimum cuts 8 independent exact certificates 79
+verified profile 449 minimum cuts 8 independent exact certificates 67
+verified profile 459 minimum cuts 8 independent exact certificates 81
+verified profile 464 minimum cuts 8 independent exact certificates 100
+verified profile 467 minimum cuts 8 independent exact certificates 84
+verified profile 468 minimum cuts 8 independent exact certificates 72
+verified profile 472 minimum cuts 8 independent exact certificates 55
+verified profile 480 minimum cuts 8 independent exact certificates 73
+verified profile 481 minimum cuts 8 independent exact certificates 79
+verified profile 485 minimum cuts 8 independent exact certificates 73
+verified profile 491 minimum cuts 8 independent exact certificates 94
+verified profile 493 minimum cuts 8 independent exact certificates 46
+verified profile 494 minimum cuts 8 independent exact certificates 78
+verified profile 495 minimum cuts 8 independent exact certificates 72
+verified profile 512 minimum cuts 8 independent exact certificates 61
+verified profile 516 minimum cuts 8 independent exact certificates 75
+verified profile 526 minimum cuts 8 independent exact certificates 61
+verified profile 527 minimum cuts 8 independent exact certificates 82
+verified profile 528 minimum cuts 8 independent exact certificates 82
+verified profile 535 minimum cuts 8 independent exact certificates 70
+verified profile 543 minimum cuts 8 independent exact certificates 86
+verified profile 544 minimum cuts 8 independent exact certificates 82
+verified profile 545 minimum cuts 8 independent exact certificates 61
+verified profile 557 minimum cuts 8 independent exact certificates 69
+verified profile 565 minimum cuts 8 independent exact certificates 99
+verified profile 566 minimum cuts 8 independent exact certificates 109
+terminal 65 profiles; 4502 independently checked exact separators
