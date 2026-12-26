@@ -19,7 +19,8 @@ LEAN = REPORT.parents[2] / "lean"
 AUDIT = LEAN / "HasseCoverAudit.lean"
 CHECKS = LEAN / "HasseCoverChecks.lean"
 SWEEP = "HasseCounting.Stack.SampleSweep"
-TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "countingFPT", "countingTime", "finiteCountingFPT"}
+TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedSweep_runs",
+           "countingFPT", "countingTime", "countingTime_labels", "finiteCountingFPT"}
 FORBIDDEN = re.compile(r"\b(sorry|admit|native_decide|axiom|unsafe|sorryAx|implemented_by)\b")
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 

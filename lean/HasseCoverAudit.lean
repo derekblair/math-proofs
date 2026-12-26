@@ -2321,7 +2321,17 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.pairedLevels_degree
 #print axioms HasseCounting.Stack.SampleSweep.pairedLevels_prim
 #print axioms HasseCounting.Stack.SampleSweep.pairedFinish_runs
+#print axioms HasseCounting.Stack.SampleSweep.pairedRecursive
+#print axioms HasseCounting.Stack.SampleSweep.pairedSample
+#print axioms HasseCounting.Stack.SampleSweep.pairedSweep
+#print axioms HasseCounting.Stack.SampleSweep.pairedPrograms
+#print axioms HasseCounting.Stack.SampleSweep.pairedSample_eq
+#print axioms HasseCounting.Stack.SampleSweep.pairedPrograms_prim
 #print axioms HasseCounting.Stack.SampleSweep.pairedPrograms_degree
+#print axioms HasseCounting.Stack.SampleSweep.pairedSample_runs
+#print axioms HasseCounting.Stack.SampleSweep.pairedSweep_prim
+#print axioms HasseCounting.Stack.SampleSweep.pairedSweep_runs
 #print axioms HasseCounting.Stack.SampleSweep.pairedEvaluation_degree
 #print axioms HasseCounting.Stack.SampleSweep.countingTime
+#print axioms HasseCounting.Stack.SampleSweep.countingTime_labels
 #print axioms HasseCounting.Stack.SampleSweep.finiteCountingFPT

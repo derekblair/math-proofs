@@ -99,26 +99,91 @@ theorem pairedFinish_runs (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
   rw [pairedLevels_degree] at bound
   exact plan.trace.mono bound
 
+/-- Executable projections of the solver. In particular the simulator can
+start before the scalar descent and recursive bank construction. -/
+def pairedRecursive : Flow Reg :=
+  recursive (handlers (bankHandlers SystemTables.pairedFinish))
+
+def pairedSample : Flow Reg :=
+  dispatch (.seq initSlots (.seq rootCount (.seq (withActive (routed pairedRecursive)) releaseRoot)))
+
+def pairedSweep : Flow Reg := fromMask pairedSample
+
+noncomputable def pairedPrograms : Programs := pairedRecords.seeded.complete.complete.programs
+
+theorem pairedSample_eq : pairedPrograms.solve = pairedSample := rfl
+
+theorem pairedPrograms_prim : Nat.Primrec pairedPrograms.multiplier := pairedPrograms.prim
+
 /-- The other branches and sample preparation already allow degree nine. -/
-theorem pairedPrograms_degree :
-    pairedRecords.seeded.complete.complete.programs.degree = 9 := by
+theorem pairedPrograms_degree : pairedPrograms.degree = 9 := by
   let d := pairedRecords.tables.cells.operands.levels.budget.degree
   change max 3 (max 9 (max 9 (max 9 (max 9 (max 3 d))))) = 9
   have hd : d = 7 := pairedLevels_degree
   rw [hd]
   <;> rfl
 
+/-- Any retained point, including the empty-core branch, with arbitrary
+samples and completed records left on their respective stacks. -/
+theorem pairedSample_runs (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
+    (j : ℕ) (hj : j < Loop.rounds I) (hv : Loop.valid I j = true) :
+    Kernel pairedSample (context I j) (width I) (Reader.retained I).length
+      (Reader.retained I) (numerator I j) (pairedPrograms.multiplier k * (I.n+1)^9) := by
+  have bound : pairedPrograms.solveTime I ≤
+      pairedPrograms.multiplier k * (I.n+1)^pairedPrograms.degree :=
+    (Nat.le_add_left _ _).trans (pairedPrograms.bound I k hk)
+  rw [pairedPrograms_degree] at bound
+  rw [← pairedSample_eq]
+  intro t ht rest out
+  exact (pairedPrograms.point I j hj hv t ht rest out).mono bound
+
+theorem pairedSweep_prim : Nat.Primrec (factor pairedPrograms.multiplier) :=
+  factor_primitive pairedPrograms_prim
+
+/-- The reader, all recursive sample calls, and the common denominator.
+The records are in the order consumed by interpolation. -/
+theorem pairedSweep_runs (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
+    (j : ℕ) (hj : j < Loop.rounds I) (hv : Loop.valid I j = true) :
+    RunsLE pairedSweep
+      (masked (context I j) (width I) (limit I)
+        (Reader.gridBit (Points.order I j) (Fintype.card (Vertex I))))
+      (output (context I j) (width I) (Reader.retained I) (numerator I j))
+      (factor pairedPrograms.multiplier k * (I.n+1)^10) :=
+  (round_runs I j _ pairedSample (pairedSample_runs I k hk j hj hv)).mono
+    (round_bound I hk pairedPrograms.multiplier 9 _ le_rfl)
+
 theorem pairedEvaluation_degree : pairedEvaluation.exponent = 5 := by
-  change evaluationDegree pairedRecords.seeded.complete.complete.programs.degree = 5
+  change evaluationDegree pairedPrograms.degree = 5
   rw [pairedPrograms_degree]
   <;> rfl
 
 /-- One binary-stack machine, including the header, output and halt,
 with no supplied program, cover, samples or matrix witnesses. -/
 theorem countingTime : BooleanTime 5 := by
-  have run := programTime pairedRecords.seeded.complete.complete.programs
+  have run := programTime pairedPrograms
   rw [pairedPrograms_degree] at run
   exact run
+
+/-- The corresponding statement in the label count of the paper, with
+the same input format, binary alphabets and canonical output word. -/
+theorem countingTime_labels :
+    ∃ M : Turing.TM2ComputableAux Bool Bool, (∀ i, Nonempty (M.tm.Γ i ≃ Bool)) ∧
+      ∃ f : ℕ → ℕ, Nat.Primrec f ∧
+        ∀ (I : Input) (k : ℕ), hasCoverAtMost I k →
+          Nonempty (Turing.TM2OutputsInTime M.tm ((encodeInput I).map M.inputAlphabet.symm)
+            (some ((encodeCount (HasseVertexCoverFPT.count I)).map M.outputAlphabet.symm))
+            (f k * (I.n+1)^10)) := by
+  obtain ⟨M,alph,f,prim,run⟩ := countingTime
+  refine ⟨M,alph,(fun k => f k * 2^5),HasseCounting.times prim (Nat.Primrec.const (2^5)),?_⟩
+  intro I k hk
+  obtain ⟨⟨out,le⟩⟩ := run I k hk
+  refine ⟨⟨out,le.trans ?_⟩⟩
+  have size : (encodeInput I).length+1 ≤ 2*(I.n+1)^2 := by
+    rw [input_length]
+    nlinarith
+  calc
+    _ ≤ f k * (2*(I.n+1)^2)^5 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left size _)
+    _ = _ := by ring
 
 theorem finiteCountingFPT : FiniteAlphabetFPT := countingTime.finite
 
