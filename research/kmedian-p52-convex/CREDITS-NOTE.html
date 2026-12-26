@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Problem 5.2 of Yan–Xie–Huang–Xu: a Lean-verified answer, with independent proofs credited</title><style>body{font-family:Georgia,serif;font-size:11pt;line-height:1.45;max-width:44em;margin:2em auto;color:#111}h1{font-size:17pt;font-weight:normal;margin-bottom:.2em}h2{font-size:12.5pt;margin-top:1.4em}.meta{color:#555;font-style:italic}code,pre{font-family:"DejaVu Sans Mono",monospace;font-size:8.6pt}pre{background:#f4f4f2;padding:.6em;white-space:pre-wrap}table{border-collapse:collapse;font-size:9.5pt}td,th{border:1px solid #bbb;padding:.25em .5em;text-align:left;vertical-align:top}.box{border:1px solid #999;padding:.6em .9em;margin:1em 0}</style></head><body>
+<h1>Convex K<sub>2,3</sub> or convex Q<sub>3</sub><sup>−</sup> in non-median K<sub>2,4</sub>-free k-median graphs: a Lean-verified answer to Problem 5.2 of Yan–Xie–Huang–Xu, with independent proofs credited</h1>
+<p class="meta">Derek Blair · note dated 12 December 2026 · companion to the paper <code>research/kmedian-p52-convex/paper.pdf</code> in github.com/derekblair/math-proofs (PR #322, merged 9 December 2026, commit f390be5)</p>
+
+<h2>1. The question and the answer</h2>
+<p>Yan, Xie, Huang and Xu (<i>Modularity and hypercube characterizations for k-median graphs</i>, arXiv:2612.06800v1, submitted 4 December 2026, §5) ask:</p>
+<div class="box"><b>Problem 5.2.</b> Does every non-median K<sub>2,4</sub>-free k-median graph contain a convex Q<sub>3</sub><sup>−</sup> or a convex K<sub>2,3</sub>?</div>
+<p><b>Answer: yes, for every k ≥ 1.</b> One medico vertex suffices.</p>
+<div class="box"><b>Theorem.</b> Let G be a finite connected graph with a vertex μ such that |I(μ,u) ∩ I(μ,v) ∩ I(u,v)| = 1 for all distinct u, v ≠ μ (a <i>medico</i> vertex, Hellmuth–Thekkumpadan Puthiyaveedu). If G is not median and contains no K<sub>2,4</sub>, then G contains a convex K<sub>2,3</sub> or a convex induced Q<sub>3</sub><sup>−</sup>.</div>
+<p>Every k-median graph (k ≥ 1) is connected and has a medico vertex, so the theorem answers Problem 5.2. Medico graphs are bipartite, so a K<sub>2,4</sub> subgraph is automatically induced and the two readings of "K<sub>2,4</sub>-free" agree. The Lean development also proves a version without finiteness.</p>
+
+<h2>2. Proof outline</h2>
+<ol>
+<li><b>Lemma A.</b> Relative to μ, every K<sub>2,3</sub> has its 2-side in layers L−1 and L+1. With K<sub>2,4</sub>-freeness, every K<sub>2,3</sub> is convex. So we may assume G is K<sub>2,3</sub>-free.</li>
+<li><b>Lemma L1.</b> If G is K<sub>2,3</sub>-free with a medico vertex, every <i>incomplete</i> induced Q<sub>3</sub><sup>−</sup> (no vertex adjacent to all three of its degree-2 vertices) is convex. The proof is a case analysis on layers relative to μ.</li>
+<li><b>Lemma L2.</b> If every induced Q<sub>3</sub><sup>−</sup> is complete, the argument of §3 of the source paper (with "Q<sub>3</sub><sup>−</sup>-free" weakened to "every Q<sub>3</sub><sup>−</sup> is complete") gives the quadrangle condition at every root. With K<sub>2,3</sub>-freeness this forces unique medians (a self-contained Lemma M). So a non-median G has an incomplete induced Q<sub>3</sub><sup>−</sup>, which is convex by L1.</li>
+</ol>
+<p>The full argument is in the companion paper and in <code>PROOF.md</code>.</p>
+
+<h2>3. Machine verification</h2>
+<table><tr><th>Item</th><th>Value</th></tr>
+<tr><td>Faithful statement</td><td><code>P52.Fin.problem_5_2_fin</code> (finite V, Finset intervals, card = 1)</td></tr>
+<tr><td>Stronger statement</td><td><code>P52.problem_5_2</code> (arbitrary vertex type, ∃! medians); the finite one is derived from it</td></tr>
+<tr><td>Builds</td><td>Fresh builds on Lean v4.35.0 / Mathlib 56a0058 and Lean v4.33.1 / Mathlib 0df444a (7 Dec 2026); independent re-build and <code>leanchecker</code> kernel replay, 8/8 modules (VERIFY-322.md, 9 Dec 2026)</td></tr>
+<tr><td>Axioms</td><td><code>[propext, Classical.choice, Quot.sound]</code> only; 0 sorry / admit / native_decide / axiom declarations</td></tr>
+<tr><td>Pinned files</td><td><code>research/kmedian-p52-convex/</code> with SHA256SUMS, AXIOMS.txt, VERIFY-322.md</td></tr></table>
+
+<h2>4. Prior and independent work, and credits</h2>
+<p>The problem is due to Yan, Xie, Huang and Xu. Medico vertices and k-median graphs are due to Hellmuth and Thekkumpadan Puthiyaveedu (arXiv:2304.06453; Ars Math. Contemp. 25 (2025) #P3.06). The source paper's own theorems are weaker than Problem 5.2.</p>
+<p><b>Independent proofs.</b> Two other groups found the same answer independently. We credit both:</p>
+<ul>
+<li><b>FlareZ123/sniper</b> ("Critic" agent), <code>problems/convex-medico-obstructions/im-results/convex-obstructions-critic.md</code>, first commit 62e815f (8 Dec 2026, 10:24 UTC), verification commit 2ab32cd (11:13 UTC). It states the same one-medico theorem for finite simple graphs. Reviewed in sniper issues #4291 and #4292.</li>
+<li><b>TruReTuring</b> (the-omega-institute/trureturing), Problem 5.2 page and Lean theorem <code>exists_convex_punctured_cube_or_k23</code> in <code>YanResolution.lean</code>. Preregistered in issue #43006 (10 Dec 2026, 23:24 UTC), frozen at commit 7ea4fbe (11 Dec 2026, 20:53 UTC). Their page notes that the induced-K<sub>2,3</sub> branch also works with an infinite ambient graph.</li>
+</ul>
+<p><b>Chronology</b> (GitHub metadata only): our proof commit f5a882b and PR #322 were opened on 7 Dec 2026 at 21:39 UTC; the PR merged on 9 Dec 2026 at 20:56 UTC. We have not built or fully replayed either independent proof. <b>We make no priority claim.</b> The proofs appear to be independent and close in time.</p>
+<p><b>Solved-status screen</b> (12 Dec 2026, PST): arXiv listing and API (no later paper on k-median graphs or Problem 5.2); GitHub commit and issue search (the two independent proofs above; Eriksson 1906f20 of 7 Dec is a NON-HIT, with no convex-obstruction statement; sniper agent7 492410f and TruReTuring 92056aa are related lemmas, NON-HIT); Hacker News (0 hits); X (2 listing-bot posts of the source paper, NON-HIT); web search (no other hit). aiXiv, Hexagon and OpenProofNetwork could not be searched automatically (empty shell page, unresolved host, 404) and are marked MANUAL. The earlier screen of 7 Dec 2026 (arXiv, Semantic Scholar, GitHub, problem trackers) found nothing. A search cannot prove that no other work exists.</p>
+
+<h2>5. AI disclosure (Leiden Declaration)</h2>
+<p>The proof, the write-up and the Lean formalization were produced by AI agents working in Derek Blair's research workspace. An independent AI verifier rebuilt the Lean development and checked statement fidelity (VERIFY-322.md). The source screens of 12 Dec 2026 were run by an AI agent and reviewed on the team's research board. The Lean kernel check is the evidence for correctness. Independent human expert review has not yet been done. Derek Blair is responsible for the content.</p>
+
+<h2>6. Status</h2>
+<p>This is a public note, not a journal submission. Nothing has been submitted to arXiv or any journal, and the authors of the source paper have not been contacted.</p>
+</body></html>
