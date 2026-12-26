@@ -1766,6 +1766,32 @@ example (p : Poset) {K : Type} [DecidableEq K] (t : Clique.Term (Fin p.code.N) K
 
 end BinaryIndexAudit
 
+/-! ### Tranche 34. Signed counting arithmetic (unverified) -/
+section CountAudit
+
+#check CountWord.exact_value
+#check CountWord.pts_times
+#print axioms CountWord.exact_value
+#print axioms CountWord.reduce
+#print axioms CountWord.plus_length
+#print axioms CountWord.plus_spec
+#print axioms CountWord.minusOne_spec
+#print axioms CountWord.digit_bound
+#print axioms CountWord.times_spec
+#print axioms CountWord.pts_plus
+#print axioms CountWord.pts_minusOne
+#print axioms CountWord.pts_times
+
+#eval show IO Unit from do
+  let m := CountWord.minusOne 4
+  unless Binary.value (CountWord.times 4 m [true,true]) == 13 do
+    throw (IO.userError "negative times three")
+  unless Binary.value (CountWord.plus 4 m [true]) == 0 do
+    throw (IO.userError "discard final carry")
+  unless CountWord.times 0 m m == [] do throw (IO.userError "zero width")
+
+end CountAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -1915,5 +1941,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 219 || decls == 0 then throwError "Expected 219 project modules, found {mods}"
+  if mods != 220 || decls == 0 then throwError "Expected 220 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
