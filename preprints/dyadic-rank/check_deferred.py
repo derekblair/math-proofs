@@ -151,14 +151,14 @@ def open_counts(graph, archive, old, q, b, alpha, stats):
     return edges
 
 
-def stream(graph, order, tensor, rng, stats, mode, alpha):
+def stream(graph, order, tensor, rng, stats, mode, alpha, *, prepare=store, opening=open_counts):
     n = len(order)
     inject, copies = mode in ('inject', 'copies'), mode == 'copies'
     p = 3
     M = 1 if copies else 2
     u, v, *rows = [[1 if copies else rng.randint(-M, M) for _ in order] for _ in range(p+2)]
     A = [[int(j in row) for j in range(n)] for row in graph]
-    archive, old = store(graph, order, alpha, stats)
+    archive, old = prepare(graph, order, alpha, stats)
     D = prod(row[2] for row in archive[0])
     radius = (M*n)**(p+2)
     qs = [q for q in bank(n) if D % q][:c(2*radius+1)]
@@ -168,7 +168,7 @@ def stream(graph, order, tensor, rng, stats, mode, alpha):
     residues = []
     for q in qs:
         assert q <= 2**b
-        edge = open_counts(graph, archive, old, q, b, alpha, stats)
+        edge = opening(graph, archive, old, q, b, alpha, stats)
         field = Field(n, q, b, alpha, tensor, stats)
 
         def leaf(zs):
