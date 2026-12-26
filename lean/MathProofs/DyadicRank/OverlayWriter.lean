@@ -43,8 +43,9 @@ theorem writePort_take {qs : List ℕ} (hc : Cells b qs) (i : ℕ) (hi : i ≤ q
     have hd : (boundary b k i).val = room b k (i+1)+b := by rw [boundary_val,grow hk]
     have hsub : Barrel.subtractWord (cursorWidth k) (boundary b k i).val b =
         (boundary b k (i+1),cursorWidth k) := by
-      rw [Barrel.subtractWord_spec (y := b) (boundary b k i).isLt (by omega),hd,Nat.add_sub_cancel]
-      <;> rfl
+      have hs : (boundary b k i).val-b = room b k (i+1) := by omega
+      exact (Barrel.subtractWord_spec (y := b) (boundary b k i).isLt (by omega)).trans
+        (congrArg (fun x => (narrow (cursorWidth k) x,cursorWidth k)) hs)
     have hp := ih (Nat.le_of_lt hi) hle
     unfold writePort at hp ⊢
     rw [List.take_succ_eq_append_getElem hi,List.foldl_append,hp,stack_succ b hi]

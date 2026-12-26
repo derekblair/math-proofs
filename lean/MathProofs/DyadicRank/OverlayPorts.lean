@@ -63,6 +63,7 @@ theorem port_store (s : Live W L k) (d : Word a) {u : ℕ} (hd : d.val = room b 
   have hp := port_pair (k := k) (u := u) d (hd.symm ▸ hx : s.value.val < 2^d.val)
     (hd.symm ▸ hm : s.modulus.val < 2^d.val) (hw.trans_lt ht)
   rw [hw] at hp
+  unfold j at he hp
   simpa only [store,Arena.encode,narrow_ok _ _ he] using hp
 
 /-- One address denotes the current field width. It replaces the

@@ -25,8 +25,7 @@ theorem pairStep_eq (b B : ℕ) (ask : Query W) (q : Entry) (s : Live W L k) (j 
       (v.value.val,v.modulus.val,v.work) := by
   have hm : narrow k s.modulus.val = s.modulus := Fin.ext (narrow_ok _ _ s.modulus.isLt)
   have hx : narrow k s.value.val = s.value := Fin.ext (narrow_ok _ _ s.value.isLt)
-  rw [pairStep,hm,hx]
-  <;> rfl
+  simp only [pairStep,hm,hx,updateLive]
 
 /-- The stack splits at a fixed offset. The query uses the cell
 read by the two cuts. The evidence of primality has no data bits. -/
@@ -80,8 +79,7 @@ theorem advance_boundary (hk : b*(i+1) ≤ k) :
   have he : (boundary b k (i+1)).val+b = room b k i := by rw [boundary_val,grow hk]
   have hw : k < 2^cursorWidth k := Nat.le_pow_clog (by decide : 1 < 2) (k+1)
   have hu := he.trans_lt ((show room b k i ≤ k from Nat.sub_le _ _).trans_lt hw)
-  rw [(advance_spec hu).1,he]
-  <;> rfl
+  exact (advance_spec hu).1.trans (congrArg (fun x => (narrow (cursorWidth k) x,cursorWidth k)) he)
 
 theorem portStep_eq (e : Layout b k B t f w qs h) (i : ℕ) (hi : i < t)
     (hp : (portPrime b (portAt b k B t f w qs h (i+1))).Prime) :

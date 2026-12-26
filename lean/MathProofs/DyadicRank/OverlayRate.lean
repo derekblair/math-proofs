@@ -4,6 +4,7 @@ import MathProofs.DyadicRank.PrimeSpace
 /-! Unit-weight comparison of the routed transport schedule with
 the CRT arithmetic. This also charges the b+1 delivered bits per
 prime. Fixed wiring, fan-out and physical storage remain separate. -/
+noncomputable section
 namespace DyadicRank.Radix.PrimeTape.Overlay
 open Cache.Slots.Deferred
 
