@@ -22,7 +22,8 @@ theorem join_slots (h : (NiceTD.join l d).SubtreeValid G t)
     (fit : Program.InjectiveOnBag l.bag f)
     (u : Fin n ≃ ↥L.privateSet) (v : Fin k ≃ ↥R.privateSet) :
     PartialInjection (decodeSlots (boundary M l) f (fun i => (u i).val) (fun i => (v i).val)) := by
-  refine decode_inj (f := f) (B := boundary M l) (fun i hi j hj => fit i (mem_inter.mp hi).1 j (mem_inter.mp hj).1)
+  refine decode_inj (f := f) (B := boundary M l)
+    (fun i hi j hj => fit i (mem_inter.mp hi).1 j (mem_inter.mp hj).1)
     (fun _ _ eq => u.injective (Subtype.ext eq)) (fun _ _ eq => v.injective (Subtype.ext eq))
     ?_ ?_ ?_
   · exact fun i => (mem_sdiff.mp (u i).property).2
@@ -37,8 +38,9 @@ theorem join_slots (h : (NiceTD.join l d).SubtreeValid G t)
 theorem edge_slots (L : Source M ρ td) {f : V → Fin (t+1)}
     (fit : Program.InjectiveOnBag td.bag f) (u : Fin n ≃ ↥L.privateSet) :
     PartialInjection (decodeSlots (boundary M td) f (fun i => (u i).val) (Fin.elim0 : Fin 0 → V)) := by
-  exact decode_inj (f := f) (B := boundary M td) (fun i hi j hj => fit i (mem_inter.mp hi).1 j (mem_inter.mp hj).1)
-    (fun _ _ eq => u.injective (Subtype.ext eq)) (fun i => Fin.elim0 i)
+  exact decode_inj (f := f) (B := boundary M td)
+    (fun i hi j hj => fit i (mem_inter.mp hi).1 j (mem_inter.mp hj).1)
+    (fun _ _ eq => u.injective (Subtype.ext eq)) (by intro i; exact Fin.elim0 i)
     (fun i => (mem_sdiff.mp (u i).property).2) (fun i => Fin.elim0 i) (fun _ j => Fin.elim0 j)
 
 theorem join_names (h : (NiceTD.join l d).SubtreeValid G t)

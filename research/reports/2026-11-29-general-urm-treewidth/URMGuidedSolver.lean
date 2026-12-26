@@ -22,7 +22,7 @@ theorem guided_census (h : td.RootValid G t)
 theorem exact_of_census (h : td.RootValid G t) (hm : IsMatching G M)
     (same : SameCensus (fixedInput (fun _ => 0) M) t td G) : ExactLevels td t M := by
   let a := fixedInput (fun _ => 0) M
-  have req : (↑a.required : Set (Sym2 V)) ⊆ G.edgeSet := hm.1
+  have req : (↑a.required : Set (Sym2 V)) ⊆ G.edgeSet := fun _ he => hm.1 _ he
   have one : candidatesAt G a 0 = {M} := by
     ext N
     rw [mem_singleton]
@@ -47,7 +47,7 @@ theorem all_censuses_iff (h : td.RootValid G t) :
     ∀ M, IsMatching G M → ExactLevels td t M := by
   constructor
   · intro N M hm
-    exact exact_of_census h hm (N (fixedInput (fun _ => 0) M) hm.1)
+    exact exact_of_census h hm (N (fixedInput (fun _ => 0) M) (fun _ he => hm.1 _ he))
   · intro step a req
     exact guided_census h req (fun N hn => step N (masked_mem.mp hn).1)
 

@@ -31,9 +31,13 @@ theorem zero_merge (p q : Bundle b) :
   induction joinCodes p.state.2.2 q.state.2.2 with
   | nil => rfl
   | cons c cs ih =>
-    cases hz : RowJoin.combine p.state.2.2 q.state.2.2 c <;>
-      simp only [List.filterMap_cons,hz,Option.map_none,Option.map_some,List.map_cons,ih,
-        combine,zeroWeight,add_zero] <;> rfl
+    cases hz : RowJoin.combine p.state.2.2 q.state.2.2 c with
+    | none => simpa only [List.filterMap_cons,hz,Option.map_none] using ih
+    | some z =>
+      have head : zeroWeight (combine p q c z) =
+          combine (zeroWeight p) (zeroWeight q) c z := by
+        simp only [combine,zeroWeight,add_zero] <;> rfl
+      simp only [List.filterMap_cons,hz,Option.map_some,List.map_cons,head,ih]
 
 theorem after_map {A B C : Type} (xs : List A) (f : A → B) (g : B → List C) :
     (xs.map f).flatMap g = xs.flatMap (fun x => g (f x)) := by
