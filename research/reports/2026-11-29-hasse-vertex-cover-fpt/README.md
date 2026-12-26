@@ -390,23 +390,25 @@ for scope and reproduction.
 
 ### Positive frames in the proposed stack implementation
 
-**PARTIAL, UNVERIFIED.** The proposed [record interface](HasseRecordSolver.lean)
-reduces the bounded evaluation stage and the seeded solver to one fixed
-stack routine. At a given row and column it must prepend the ordinary
-system entry and the corresponding entry after column replacement. The
-two tables must use the same enumerations. The orders and entries in
-the specification describe the output, and the machine has to derive
-them from its counters and the current frame.
+**PARTIAL, UNVERIFIED.** The proposed [paired traversal](HasseRecordBuild.lean)
+counts the system order and visits each entry. The two Cramer tables
+share the same [column order](HasseColumnIndex.lean) and [row order](HasseRowIndex.lean).
+The [index readers](HasseReadIndices.lean) recover offsets, slots and row
+tags from the two unary counters. The [column test](HasseMarkColumn.lean)
+selects the requested cell. The [record writer](HasseEmitPair.lean) copies
+the ordinary entry to both tables except in that column, where it uses
+the scaled right side for the second table. The [determinant passes](HasseSystemOperands.lean)
+supply the operands for exact division.
 
-The [paired traversal](HasseRecordBuild.lean) counts the system order and
-visits the entries. The [determinant passes](HasseSystemOperands.lean)
-supply the two operands for exact division. The [last population sum](HasseDotNumerator.lean)
-reads the first block of the bank. For the right side of an equation,
-[a second flow](HasseRowDot.lean) reads a possibly shifted block once
-the row's offset has been supplied. Decoding the indices, generating the
-entries and proving the routine's time bound remain open, as does the
-unconditional machine theorem. The [verification record](../../../VERIFY-187.md#tranche-27-paired-system-entries)
-lists the proposed module order and pending checks.
+The conditional [solver](HasseIndexedSolver.lean) still needs two fixed
+stack routines satisfying [IndexedAtCell](HasseIndexedCell.lean). The
+ordinary entry depends on a slot test and [sparse offset matches](HasseSparseEntry.lean).
+The right side starts with the [population sum](HasseRowDot.lean) over
+the decoded block of the previous level. It still needs the convolution
+term or multiplication by the signed target difference. Each routine
+must return one word, restore the frame and meet a uniform time bound.
+The unconditional machine theorem remains open. The [verification record](../../../VERIFY-187.md#tranche-28-compiler-repairs)
+lists the three proposed compiler repairs, module order and pending checks.
 
 ## Near-optimal jump score histograms
 

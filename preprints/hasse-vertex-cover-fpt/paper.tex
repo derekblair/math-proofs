@@ -227,9 +227,9 @@ fixed-parameter time bound.
 stages. Checked stack routines cover core orders, the census, arithmetic,
 determinants, grid filtering, interpolation and exact division. Recursive
 descent and initial array construction assume a bounded continuation.
-An unchecked extension sums (P) on stacks and builds both Cramer
-tables from pairs of entries. A bounded routine to produce each pair
-from its row and column indices is still missing. The full machine
-time theorem remains open.
+An unchecked extension decodes both indices, selects the replacement
+column and sums (P). Bounded routines for the matrix entry and the
+rest of the scaled right side are missing. The full machine time
+theorem remains open.
 The recurrence follows G. Casale's class-oriented method of moments.}
 \end{document}
