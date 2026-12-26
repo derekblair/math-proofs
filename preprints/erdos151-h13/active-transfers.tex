@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--187}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--203}
 \author{Math Proofs project}
 \date{26 December 2026}
 
@@ -16,9 +16,9 @@
 The new Lean sources await verification. The kernel-checked unconditional
 range begins at $65$. Proposition 2 gives a written proof from $63$
 using the counting cutoffs. Section 179 removes the order restriction
-using the smaller cutoffs and a graph on $60$ vertices. The last
-proposition extends the result to hosts satisfying a local condition
-on four-cliques. Neither argument uses the four layer tests.
+using the smaller cutoffs and a graph on $60$ vertices. Sections
+196--203 extend the bound to hosts with restrictions on the links
+at four-cliques. Neither argument uses the four layer tests.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -1494,7 +1494,343 @@ a private edge in each four-clique. It checks all original maximal
 cliques after each of $76{,}980$ edge deletions. This computation
 is independent of the proof.
 
-\noindent The saving above is fixed at thirteen.
-The general problem and the four separate layer tests remain open.
-Lean verification and both PDF builds are pending.
+\section*{A hand proof for 22 private vertices (Sections 188--191)}
+
+Use the notation of Sections 180--183. Take $e=131$, five blanks
+$D$, $p=22$ private vertices and 39 incidences. For each mark with
+private group of size $g$, its entire row has at least $g+2$ contacts
+from $D$. Indeed each blank sees the row and a group of four needs
+six contacts by Section 35. Summing counts a neighbor with multiplicity
+equal to its label size. If $d$ counts edges within $D$ and $h_z$ counts
+blank neighbors of each positive vertex $z$, subtract this contact
+count from the degree sum at $D$ to get
+\[
+  2J^*=2d-2\sum_z w_z h_z
+     \le 2d-\sum_z w_z h_z\le 40-(22+12)=6.
+\]
+Thus $H+J^*\ge25$ requires $H\ge22$.
+
+\begin{lemma}\label{lem:lowpair}
+Two distinct positive vertices of weights $i,j$ have at most
+$6-i-j$ common neighbors.
+\end{lemma}
+\begin{proof}
+Each weight is at most three by Section 166. Adjacent vertices
+have no common neighbor. Otherwise, deleting both closed neighborhoods
+leaves independence number at most six and hence at most 22 vertices
+by Section 149. If the common neighborhood has size $c$, then
+$34-22\le 2+(8-i)+(8-j)-c$.
+\end{proof}
+
+\begin{proposition}
+The triple $(5,22,39)$ is impossible at 131 edges.
+\end{proposition}
+\begin{proof}
+The seven positive vertices have total weight ten. If one has weight
+three, its positive neighbors all have the complementary pair of
+marks. Adding them to either private group gives at most five vertices
+by Section 35. Each group has size at least two since the other five
+have total size at most twenty. There are at most three such neighbors.
+The remaining weight seven gives $H\le 9+\lfloor49/4\rfloor=21$.
+
+Otherwise there are three triples and four doubles. Let $x,y,z$
+count edges on triples, between triples and doubles, and on doubles.
+Then $H=4x+2y+z$, with $z\le4$. A triple seeing $k$ doubles satisfies
+$2k+z\le9$. For $k\le2$ this follows directly, for $k=3$ the
+three independent neighbors give $z\le3$, and for $k=4$ we have $z=0$.
+
+If $x=0$, each pair of triples sees at most six doubles counting
+multiplicities by Lemma~\ref{lem:lowpair}. Thus $y\le9$, and at
+nine some triple sees at least three doubles so $z\le3$. If $x=1$,
+the adjacent triples together see at most four doubles. Use the
+bound on $2k+z$ at the other triple. Both cases give $H\le21$.
+
+If $x=2$, the ends of the path already share the middle. They can
+share at most one double. No double sees the middle and an end,
+so $y\le5$. To reach 22 we need $y=5,z=4$, with every double
+seeing a triple and one double $v$ seeing both ends. Any double
+adjacent to $v$ must see the middle. By Lemma~\ref{lem:lowpair}
+the middle and $v$ share at most three neighbors including the
+two ends. So $v$ sees at most one double. The other three doubles
+span at most two edges, a contradiction.
+\end{proof}
+
+The check \texttt{low\_pairs.py} independently generates all
+$133{,}501$ triangle-free graphs on seven labeled vertices. The
+maxima of $H$ after testing the common neighbor bounds are
+$18,20,21$ for $x=0,1,2$, respectively.
+
+\section*{Two external exclusions (Sections 192--195)}
+
+Both calculations have $e=131$ and $s=39$. Let $Z$ consist of
+the vertices carrying at least two marks. For a vertex $x$ write
+$i_x$ for label size and $d_x$ for residual degree. The sum of
+the deficits from $9-i_x-[i_x=0]$ is $5-t$. At $t=4$ write $v$
+for the one vertex with deficit one. At $t=5$ interpret every
+indicator of membership of $v$ as zero.
+
+Let $U$ be the union of the rows for marks $a,b$. The number
+$M_{ab}$ of edges between the rows equals the edge count inside
+$U$ since vertices in the intersection have no neighbors in the
+union. In the restoration of Section 164 the order and edge count are
+\[
+  n=38-|U|,\qquad E=170-9|U|+[v\in U]+M_{ab}.
+\]
+Indeed, the 131 original edges and 39 mark edges lose the degrees
+in $U$, with each internal edge counted twice. The rows have size
+at most eight, so $n\ge22$. Reject $n>28$. For $22\le n\le28$
+use the floors $42,49,56,65,74,83,93$ of Sections 155 and 164.
+Write $\gamma_{ab}$ for the floor minus $9n-160$. Thus
+\[
+  M_{ab}\ge m_{ab}=12+\gamma_{ab}-[v\in U].
+\]
+Over unordered pairs the total surplus is
+\[
+ R=\sum_{a<b}(M_{ab}-m_{ab})
+   =H+J^*+\sum_x i_x d_x-131-\sum_{a<b}m_{ab}.
+\]
+In fact every edge $xy$ contributes $i_x i_y$ to the row counts.
+Expand this product around one and use Section 180.
+
+\subsection*{The six private groups}
+
+Let $P_a$ have size $g_a$ and let $Z_a$ be the positive part of
+row $a$. Write $c_a=e(P_a,D)$ and $b_{az}=e(P_a,\{z\})$.
+In all cases reaching this step $v$, if present, lies in $Z$.
+Count neighbor label sizes over the vertices of row $a$. With
+$\ell_z$ the sum of weights on neighbors of $z$ in $Z$, this gives
+\begin{align*}
+ r_a&=\sum_{j\ne a}(M_{aj}-m_{aj})\\
+    &=8g_a-c_a+\sum_{z\in Z}w_z b_{az}
+      +\sum_{z\in Z_a}(d_z-h_z+\ell_z)-\sum_{j\ne a}m_{aj}.
+\end{align*}
+Require $0\le r_a\le R$ and $\sum_a r_a=2R$.
+Enumerate $0\le b_{az}\le g_a$, zero on $Z_a$ and at least
+one if $z\notin Z_a$ misses $Z_a$ by coverage of the row. For
+each edge $xy$ in $Z$ require $b_{ax}+b_{ay}\le g_a$. Also require
+\[
+  \sum_a b_{az}=d_z-h_z-\deg_Z(z),\qquad
+  \sum_a c_a=8t-2d-\sum_z h_z .
+\]
+
+Put $B=e(P_a,P_b)$. Always $B\ge g_a+g_b-5$ by Section 38.
+For a double $z$ labeled $ab$, set $q=t+g_a+g_b-h_z$ and
+$u=h_z([g_a=4]+[g_b=4])$. Delete the blank neighbors of $z$.
+The remaining blanks with these two groups have independence cap
+four. They need at least $F_4(q)$ edges from Section 22 and each
+remaining blank needs degree at least $q-9$. Each removed blank
+met each full group. Therefore
+\begin{align*}
+ B&\ge F_4(q)-d-c_a-c_b+u,\\
+ 2d+c_a+c_b-u&\ge(t-h_z)(q-9).
+\end{align*}
+For $g_a=4$ require $B\ge2(t+g_b)-4-h_z-c_a$ by Section 66,
+and likewise with $a,b$ reversed. Add the strongest lower bound
+for $B$ to
+\[
+  e(Z_a,Z_b)+\sum_{z\in Z_b}b_{az}+\sum_{z\in Z_a}b_{bz}.
+\]
+The result cannot exceed $m_{ab}+\min(r_a,r_b)$. The program
+\texttt{private\_rows.py} applies these tests as each row is chosen,
+trying the rows with fewest possibilities first. For each column,
+summing the separate minima and maxima over remaining rows gives
+valid bounds on its missing sum.
+
+\subsection*{Exhaustion and scope}
+
+For $(4,24,39)$ all six groups are full. By the degree bounds the
+six labels in $Z$ have sizes $4,3,2,2,2,2$ or $3,3,3,2,2,2$.
+Use the ordering and slot constraints of Section 183, then identify
+inventories up to permutations of the marks by taking the least
+sorted list under all $6!$ permutations. Enumerate all triangle-free
+edge sets on disjoint labels. The two families give respectively
+141 and 174 inventories and $4{,}658$ and $5{,}499$ graphs. The
+maxima of $H$ are 12 and 14. The program checks $R<0$ even at
+$J^*=4$ if the deficit lies on a blank or singleton.
+
+A double cannot repeat by Section 35. If a triple repeats then
+its two copies lower the independence cap on their three groups
+and the blanks missed by both to four. At most thirteen vertices
+remain, so at least three blanks meet a copy. This costs at least
+six in $J^*$, enough to give $R<0$ in every such case.
+For each remaining deficit location in $Z$ with $d_v\ge5$,
+try $1\le d\le4$ and all nonnegative $h_z$ with
+$\sum h_z\le8-2d$ and $R\ge0$. This leaves one and $1{,}092$
+assignments respectively before choosing $c_a\ge4$.
+
+For $(5,20,39)$ there is one triple and there are eight doubles.
+Section 183 gives $11{,}767$ profiles. Here
+\[
+ R=H+d-\sum_z w_z h_z-21-\sum_{a<b}\gamma_{ab}.
+\]
+Use the threshold of Section 183 increased by the sum of the gains.
+Start with the graph on all disjoint pairs. Branch on deleting
+one edge of a triangle, or, for a pair exceeding the common neighbor
+bound by at least one, choose one more common neighbor than allowed
+and branch on deleting any one of the edges from the pair to these
+chosen neighbors. When both tests pass, record the graph and still
+recurse on each possible deletion. Discard repetitions within a profile.
+This gives $1{,}676$ graphs.
+
+Each $h_z\le3$ by independence in $D$. Count the at least $30+f$
+row contacts of Section 182 to get $2d\le10-f+\sum_z w_z h_z$.
+Together with $R\ge0$ this bounds $\sum_z w_z h_z$ from above by
+$10-f+2(H-21-\sum_{a<b}\gamma_{ab})$.
+For two copies of a double $ab$, at least $g_a+g_b-3$ blank
+contacts are needed by Section 182. Try $2\le d\le6$ with $R\ge0$.
+Require $c_a+\sum_{z\in Z_a}h_z\ge5$, and $c_a$ at least three or
+six at group sizes three or four respectively. There are $4{,}746$
+assignments including the $c_a$.
+
+Neither search gives compatible private counts. These two exclusions
+and the earlier exclusion at $(5,21,39)$ are external to Lean.
+The necessary lists at 131 and 132 edges now have 28 and three
+entries externally and 31 and three in the new Lean source.
+
+\section*{Vertex restoration (Sections 196--199)}
+
+Call an independent set in the link of $x$ strong if it meets all
+maximal cliques there, including isolated vertices.
+\begin{lemma}\label{lem:restore}
+Suppose that each induced subgraph failing the pair condition of
+Section 184 has a vertex whose link contains a strong independent
+set. Then the spanning reduction in Lemma~\ref{lem:spanning} holds.
+\end{lemma}
+\begin{proof}
+Use a smallest induced subgraph without a reduction. By
+Lemma~\ref{lem:spanning} it fails the pair condition. Isolate the
+indicated vertex $x$ and reduce the remainder. Restore the edges
+from $x$ to the strong independent set. These are lone, so no new
+triangle arises and no old lone edge is lost. Every original
+nonsingleton maximal clique through $x$ contains a restored edge,
+because removing $x$ from it gives a maximal clique in the link.
+Every original maximal clique avoiding $x$ was still maximal after
+isolating $x$. Thus all required obstructions survive.
+\end{proof}
+
+\begin{proposition}\label{prop:link}
+Suppose every four-clique $Q$ has a determining pair or an ordered
+pair $x,y$ in $Q$ for which $N(x)\setminus N(y)$ is independent.
+If $H(n)\ge13$, then $\tau(G)\le n-13$.
+\end{proposition}
+\begin{proof}
+Both conditions persist under induced restrictions retaining $Q$.
+The independent set contains $y$. A maximal clique in the link
+missing this set could be extended by $y$. Thus
+Lemma~\ref{lem:restore} applies and Section 179 supplies thirteen
+vertices in the reduced graph whose complement suffices.
+In fact we need check these conditions only for maximum degree at
+most twelve. An open neighborhood never contains a maximal clique
+since its center extends any clique inside it.
+\end{proof}
+
+Fix $x$ in an undetermined $Q$ and write $K=Q\setminus\{x\}$.
+Every $y\in K$ has a neighbor among the live neighbors of $x$
+outside $Q$, since otherwise $xy$ would determine $Q$.
+If the ordered pair test fails for $x,y$, then $y$ misses an edge
+of the link. Neither end equals $y$ since the other end misses $y$.
+Both ends are therefore outside $Q$. This requires three outsiders,
+so live degree at most five suffices. With exactly three outsiders,
+choose one seen by each $y$. The other two must be adjacent.
+A repeated choice gives a second four-clique through $x$ and the
+two vertices choosing it. Three distinct choices give a triangle
+of outsiders, again a second four-clique through $x$. Thus live
+degree six also suffices if $Q$ is the unique four-clique through $x$.
+
+The program \texttt{clique\_links.py} checks all $32{,}768$ hosts of
+Section 187. Each of the $1{,}452$ hosts missed there needs just
+one restoration in this check. The program verifies containment in
+the original graph, absence of four-cliques, and a triangle or lone
+edge in each nonsingleton original maximal clique.
+
+\section*{All four-clique vertices of live degree at most six (Sections 200--203)}
+
+The next extension is a written argument only. It removes the
+uniqueness condition at six when the degree bound holds at
+\emph{every} vertex on a four-clique.
+
+\begin{lemma}\label{lem:exception}
+Let a graph contain a triangle and have at most six nonisolated
+vertices. If it has no strong independent set, deleting its isolates
+leaves a triangular prism or a five-cycle with one vertex replaced by
+two adjacent twins.
+\end{lemma}
+\begin{proof}
+Include all isolates and put them aside. Fix a triangle $K$ and
+let $D$ consist of the other vertices. If for some $y\in K$ all vertices
+outside $N(y)$ are independent, take that set, which includes $y$.
+Any missed maximal clique could be extended by $y$. Thus each
+$y\in K$ misses an edge within $D$ and sees at most one vertex there.
+
+Let $r$ be the number of vertices of $D$ seeing $K$. If $r\le1$,
+choose a strong independent set of $D$ containing its one attachment
+if present. On at most three vertices such a set through any specified
+vertex exists. In a two-edge path take the center or both ends,
+and the cases of zero, one or three edges are immediate. Add a
+member of $K$ missing the attachment if possible, or any member
+if $r=0$. This hits every mixed clique and hits $K$ if it is maximal.
+
+For $r=2$ call the attachments $a,b$. Each sees a member of $K$
+missing the other two outsiders. Thus there is a third outsider
+$z$ and it sees both $a,b$. If $ab$ is present, choose $b$ and
+a member of $K$ seeing $a$. These are independent. Any missed
+clique containing $z$ extends by $b$ and one avoiding $z$ extends
+by the chosen member of $K$. If $ab$ is absent and some member
+of $K$ misses both, take that member and $a,b$. In the remaining
+case the two attachments see two and one members of $K$ respectively,
+the doubled five-cycle. Finally $r=3$ gives a matching to $K$ and
+each missed pair in $D$ must be adjacent, giving the prism.
+\end{proof}
+
+\begin{proposition}
+If $H(n)\ge13$ and every vertex on a four-clique has live degree
+at most six, then $\tau(G)\le n-13$.
+\end{proposition}
+\begin{proof}
+This condition is hereditary. Use the restoration step of
+Lemma~\ref{lem:restore} as long as a vertex on a four-clique has
+a strong independent set in its link. Nonisolated vertices of the
+link correspond to live neighbors. Every remaining four-clique
+vertex therefore has one of the two links of Lemma~\ref{lem:exception}.
+Both have exactly two triangles, so such a vertex lies in exactly
+two four-cliques. In particular there is no five-clique.
+
+For each pair of four-cliques sharing a triangle $T$, erase one
+edge of $T$. At each member of $T$ the link must have the doubled
+cycle form because the prism triangles are disjoint. At one end
+of the erased edge the other two members of $T$ are adjacent
+twins in the link. Thus any triangle through the erased edge
+either is $T$ or extends by the third member of $T$. None is
+maximal. No other four-clique uses the edge and neither affected
+four-clique is paired again. Each retains a triangle.
+
+Now an unpaired four-clique $Q$ has only prism links. For $v\in Q$
+the second four-clique $Q_v$ meets $Q$ just at $v$. The matching
+in the prism gives each pair $u,v\in Q$ a unique common neighbor
+outside $Q$. It belongs to both $Q_u$ and $Q_v$. All six such
+neighbors are distinct since none can belong to three four-cliques.
+They fill the four cliques $Q_v$ together with the original vertices
+of $Q$. The ten vertices are exactly the pairwise intersections
+of five stars $Q,Q_v$ and span the line graph of $K_5$. Indeed,
+each already has six neighbors in its two stars, all live.
+No additional live edge is possible. Thus these copies are
+disjoint from each other and from the paired four-cliques.
+
+Number the stars modulo five. Color intersection $ij$ by $i+j$
+modulo five. Adjacent vertices have different colors. Keep the
+edges whose colors differ by $\pm1$. This graph is triangle-free
+and each original triangle has a retained edge since a five-cycle
+has independence number two. No outside triangle meets this copy,
+so each retained edge is lone. All original lone edges are left
+intact. This completes the spanning reduction. Restore the vertices
+and apply Section 179 as before.
+\end{proof}
+
+The external check enumerates all $2^{12}$ links on six vertices
+with a fixed triangle. Exactly six prisms and eighteen doubled
+cycles lack a strong independent set. In the line graph the
+program checks all fifteen maximal cliques.
+
+\noindent The general problem and the four layer tests remain open.
+Tranche 45 Lean is UNVERIFIED. Both updated PDFs await the coordinator.
 \end{document}
