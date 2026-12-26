@@ -17,7 +17,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMFiniteKey URMParent URMProject URMDouble URMOptimumFilter URMUnrank \
         URMConditioned URMSigns URMFiber URMRows URMPins URMCells URMJoinCells URMRun \
         URMTransition URMGraphPaths URMGraphSafety URMSubtreeWitness URMEndpointOrders URMRescale URMJoinForest URMOutput URMRowJoin URMTable URMCanonical \
-        URMRowForest URMIntroduce URMClean URMSlots URMForget URMEdge URMNumbering URMNumberedSafe URMVisibleMerge \
+        URMRowForest URMIntroduce URMClean URMSlots URMForget URMEdge URMNumbering URMNumberedSafe URMVisibleMerge URMClassMerge \
         URMChoice URMRecurrence URMReadout URMProgram URMReachable URMSize URMVisits URMSchedule URMSlotRead URMContributions URMCoverage \
         URMSelection URMHistory URMHistorySize URMArithmetic URMBitBounds \
         URMBatches URMBatchCount URMRootMass URMOracle URMIndex URMBestOracle; do
