@@ -91,9 +91,13 @@ theorem scanShifts_runs (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
         · exact ⟨j,num.ge,hit⟩
         · exact ⟨l,by omega,hit⟩
     have update : (if shiftedMatch x y j then value else acc i) = acc (i+1) := by
-      unfold acc
-      rw [next]
-      by_cases hit : shiftedMatch x y j = true <;> simp [hit]
+      by_cases hit : shiftedMatch x y j = true
+      · rw [if_pos hit]
+        unfold acc
+        rw [if_pos (next.mpr (.inl hit))]
+      · have same : seen (i+1) ↔ seen i := next.trans (or_iff_right hit)
+        rw [if_neg hit]
+        simp only [acc,same]
     have tag : borrowed s (work 11) (work 63) (i+1) n (work 11) =
         unary (Exec.number r j).val := by rw [num] <;> rfl
     have run := tryShift_runs (p.indexed (i+1) n) hm hd j tag (acc i)

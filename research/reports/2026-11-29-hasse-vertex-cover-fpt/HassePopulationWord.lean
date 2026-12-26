@@ -57,7 +57,7 @@ theorem readTarget_runs (p : Dot.Workspace s w) (N : Alphabet r → ℤ) (j : Al
   rw [get,show v targetTable.io = [] from hd,List.append_nil,back] at read
   refine (cp.seq ((dec.le le_rfl).seq (sub.seq (read.le le_rfl)))).mono ?_
   unfold targetCost readCost
-  gcongr
+  gcongr <;> omega
 
 def readDigit : Flow Reg :=
   .seq (nth (work 54) (work 55) den (work 6) (work 7) tmp)
