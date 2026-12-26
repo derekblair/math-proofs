@@ -12,7 +12,7 @@ def drive (n : ℕ) (g : Graph) (t : ℕ) (w : Matrix) : Store :=
   (List.range (3*n+1)).foldl (fun s _ => tick (List.range n) g (t+1) w s)
     (beginStore n g)
 
-private theorem fold_ticks (F : Store → Store) (l : List ℕ) (s : Store) :
+theorem fold_ticks {α : Type} (F : α → α) (l : List ℕ) (s : α) :
     l.foldl (fun a _ => F a) s = F^[l.length] s := by
   induction l generalizing s with
   | nil => rfl

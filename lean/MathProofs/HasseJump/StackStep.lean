@@ -54,7 +54,7 @@ def tick (xs : List ℕ) (g : Graph) (k : ℕ) (w : Matrix) (s : Store) : Store 
 variable {α β : Type} [Code α] [Code β] {M : CostModel}
 
 /-- Rebuild a tail with indexed reads, without assuming a tail instruction. -/
-private theorem pts_tail {L : α → List β} (l : PTS M L) (d : β) :
+theorem pts_tail {L : α → List β} (l : PTS M L) (d : β) :
     PTS M fun a => (L a).tail := by
   have r := PTS.range' ((PTS.length' l).sub (PTS.const 1))
   refine (PTS.map₂ (F := fun a i => (L a).getD (i+1) d) r
