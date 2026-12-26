@@ -93,7 +93,7 @@ def crtPrice (J : Type) [Fintype J] (a d : ℕ) : ℝ :=
 theorem crtPrice_nonneg (J : Type) [Fintype J] (a d : ℕ) : 0 ≤ crtPrice J a d :=
   Nat.cast_nonneg _
 
-private theorem reconstruction_count_nat (J : Type) [Fintype J] (n d : ℕ) (hn : d ≤ n) :
+theorem reconstruction_count_nat (J : Type) [Fintype J] (n d : ℕ) (hn : d ≤ n) :
     (moduli 1 (radius J d)).length ≤ 2 * d * logs (n+1) (limit J) := by
   rcases Nat.eq_zero_or_pos d with h0 | hpos
   · subst d
