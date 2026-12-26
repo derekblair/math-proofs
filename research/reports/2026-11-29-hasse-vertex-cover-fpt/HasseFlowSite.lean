@@ -84,7 +84,7 @@ def atTest (s : Site P (.loop c p)) (pc : Option L) : Bool :=
 theorem atTest_eq (s : Site P (.loop c p)) (pc : Option L) :
     s.atTest pc = true ↔ pc = some (s.addr (.inl ())) := by
   cases pc with
-  | none => simp [atTest]
+  | none => simp [atTest, left?]
   | some i =>
     change (left? (s.read i)).isSome = true ↔ some i = some (s.addr (.inl ()))
     rw [Option.some.injEq, ← s.read_eq, ← left_eq]

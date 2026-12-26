@@ -31,6 +31,7 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "fullFactor_prim", "fullBudget_bits", "adaptiveMachine_full", "adaptiveReplay_full",
            "directValue_eq", "directKernel", "directSweep", "directInterpolation",
            "lag_budget_range", "pairedReplayBound", "adaptiveReplayBound",
+           "Segment.check_trace", "Segment.both_traces", "Segment.both_cutoffs",
            "pairedReplay", "adaptiveReplay_empty", "adaptiveReplay_bits", "adaptiveReplay_outputs"}
 COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.BooleanTime.mono",
                "HasseVertexCoverFPT.labels_eight_raw", "HasseVertexCoverFPT.labels_eight_input",
@@ -38,6 +39,8 @@ COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.Boolean
                "HasseCounting.Stack.Ctrl.ordFactor_primitive",
                "HasseCounting.Stack.Lagrange.lagrangeCost_mixed",
                "HasseCounting.Stack.Points.gridOfCost_labels",
+               "HasseCounting.Stack.Site.atTest_eq", "HasseCounting.ConvolutionReplay.words_cast",
+               "HasseCounting.ConvolutionReplay.sparseValue_eq", "HasseCounting.ConvolutionReplay.sparseValue_num",
                "HasseCounting.ConvolutionReplay.coeff_exact", "HasseCounting.ConvolutionReplay.sample_point",
                "HasseCounting.ConvolutionReplay.recover_on", "HasseCounting.ConvolutionReplay.recover_subset",
                "HasseCounting.ConvolutionReplay.recover_eq", "HasseCounting.ConvolutionReplay.bits_eq",
@@ -163,10 +166,17 @@ def check_replays(output):
     expected = run_path(str(REPORT / "check_flow.py"))["predictions"]()
     if actual != expected:
         raise ValueError(f"replay log differs from Python model: {actual!r}, expected {expected!r}")
-    for message in ("Passed the proper-core prefix comparison at the eleven-transition offset.",
+    for message in ("Rejected nine altered segment witnesses.",
+                    "Passed the proper-core prefix comparison at the eleven-transition offset.",
                     "Passed the original 49-point grid and reached the unary square of 66283."):
         if output.count(message) != 1:
             raise ValueError(f"missing or repeated prefix comparison: {message}")
+
+    segments = [line for line in output.splitlines() if line.startswith("Segments ")]
+    predictions = list(run_path(str(REPORT / "check_segments.py"))["predictions"]())
+    if segments != predictions:
+        raise ValueError(f"unexpected controller segments: {segments!r}, expected {predictions!r}")
+    print(f"Matched {len(segments)} segment schedules for both controllers.", flush=True)
 
     conv = re.findall(r"^Convolution (.+?) grid (\d+) width bits (\d+) last (\d+) "
                       r"coefficient (\d+) count (\d+)\.$", output, re.M)

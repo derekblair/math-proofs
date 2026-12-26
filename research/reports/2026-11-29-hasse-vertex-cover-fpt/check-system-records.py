@@ -412,6 +412,7 @@ def proper_answer(pop):
 def core_dispatch():
     """Enumerate all labelled strict orders through five labels, in either orientation."""
     from check_interpolation import check_wiring, proper_replay
+    import check_segments
     check_wiring()
     flow = run_path(str(Path(__file__).with_name("check_flow.py")))
     body, original = flow["program"]("adaptiveBody"), flow["program"]("pairedBody")
@@ -457,6 +458,9 @@ def core_dispatch():
                 if branch == "proper":
                     assert len(core) == 2 and proper_answer(pop) == extensions
                     proper_replay(body, original, pred, extensions, pop)
+                    rel = {(i, j) for i, j in product(range(n), repeat=2) if pred[j] >> i & 1}
+                    answer, _, cuts = check_segments.compare(n, rel)
+                    assert answer == extensions and len(cuts) == 1
             count += 1
         counts.append(count)
     assert counts == [1, 1, 3, 19, 219, 4231]

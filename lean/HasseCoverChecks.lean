@@ -23,6 +23,7 @@ import HasseIndexedSolver
 import HasseSparseEntry
 import HasseControllerReplay
 import HasseInputClock
+import HasseSegmentClock
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -1060,6 +1061,55 @@ def convolution (name : String) (I : Input) (answer : ℕ) : IO Unit := do
     throw <| IO.userError s!"{name} sample, coefficient or encoded answer"
   IO.println s!"Convolution {name} grid {G} width bits {W.log2+1} last {point.num} coefficient {value.num} count {answer}."
 
+/-- Reverse the only comparison. Its surviving tuple has index two. -/
+def reverseIsolated : Input where
+  n := 3
+  ltTable i j := decide (j < i ∧ i.val < 2)
+  irrefl i := by simp
+  trans := by
+    intro i j k hij hjk
+    simp only [decide_eq_true_eq] at *
+    exact ⟨lt_trans hjk.1 hij.1, hij.2⟩
+
+/-- The same cuts must work in both original programs. Each ordinary
+segment includes any rejected trials since the previous call. -/
+def segments (name : String) (I : Input) (answer last : ℕ) (ds : List Segment.Cut) : IO Unit := do
+  let h := (Exec.core I).length
+  unless decide (0 < h ∧ h < I.n) && ds.length == (Exec.candidates I).card &&
+      Segment.both I (encodeCount answer) last ds do
+    throw <| IO.userError s!"failed segmented replay for {name}"
+  let details := String.intercalate "," (ds.map fun d => s!"{d.steps}/{d.index}/{d.acc}")
+  let a := Segment.outside last ds
+  let b := a + ds.length * Segment.offset I
+  IO.println s!"Segments {name} cuts {details} last {last} outside {a}/{b} count {answer}."
+
+/-- Test the label separately from the store. In particular a copy
+of the exact entry store paired with the wrong label must fail. -/
+def rejectCuts : Bool :=
+  let I := twoChains 2 1
+  let d : Segment.Cut := ⟨2154,1,0⟩
+  let r := Replay.run pairedCode d.steps (some .header) (Replay.initial Private (encodeInput I))
+  let cut := Segment.atCall pairedSite I
+  let dirty := Replay.write (slot (.work 511)) [true] r.2.2
+  let go := Segment.check pairedSite I (encodeCount 3) 0
+  cut d r && !(cut d (0,some .header,r.2.2)) && !(cut d (0,r.2.1,dirty)) &&
+    !(cut { d with acc := 1 } r) && !(cut { d with index := 2 } r) &&
+    !(go 2656 [{ d with steps := 2153 }]) && !(go 2656 [{ d with steps := 2155 }]) &&
+    !(go 2655 [d]) && !(go 2657 [d]) && !(Segment.check pairedSite I (encodeCount 2) 0 2656 [d])
+
+def compareSegments : IO Unit := do
+  segments "isolated" (twoChains 2 1) 3 2656 [⟨2154,1,0⟩]
+  segments "reverse" reverseIsolated 3 2545 [⟨2292,2,0⟩]
+  segments "chain" (chain 3) 1 2712 [⟨2969,1,0⟩]
+  segments "twins" twins 12 5897 [⟨3426,1,0⟩]
+  segments "three-two" (twoChains 3 2) 10 91824
+    [⟨58653,27,0⟩,⟨39983,39,1⟩,⟨30373,45,2⟩,⟨140496,135,4⟩,⟨30150,141,5⟩,⟨63713,177,7⟩]
+  segments "three-three" (twoChains 3 3) 20 114925
+    [⟨77009,27,0⟩,⟨60345,39,4⟩,⟨48671,45,7⟩,⟨180419,135,10⟩,⟨48211,141,13⟩,⟨85813,177,16⟩]
+  unless rejectCuts do
+    throw <| IO.userError "segmented replay accepted an invalid witness"
+  IO.println "Rejected nine altered segment witnesses."
+
 /-- One proper core through halt. Replace just the grid and width builders.
 The first point fails the mask. Four points remain for a cubic. Keep the
 recursive sample solver, Lagrange flow and both dispatch tests. -/
@@ -1297,6 +1347,7 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   Positive.convolution "isolated" (twoChains 2 1) 3
   Positive.convolution "chain" (chain 3) 1
   Positive.convolution "twins" Positive.twins 12
+  Positive.compareSegments
   Positive.shortProper
 
 end HasseCoverChecks
