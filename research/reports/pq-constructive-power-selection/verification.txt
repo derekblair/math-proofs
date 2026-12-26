@@ -1,0 +1,2 @@
+746 rational single-crossing kernels; 101132 exact forward/reverse probability bounds and balance checks.
+Three scalar Lean theorems checked; axioms propext, Classical.choice, Quot.sound.

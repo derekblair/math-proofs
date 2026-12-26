@@ -1,0 +1,3 @@
+6886 exhaustive rational flow comparisons; 1000 seeded larger searches; 97 family witnesses
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Lean scalar theorems all checked; axioms propext, Classical.choice, Quot.sound.
