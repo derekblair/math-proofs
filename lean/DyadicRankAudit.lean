@@ -12,6 +12,12 @@ open scoped Classical
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.liveOpen_eq
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.modelOpen_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.liveOpen_space
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.liveOpen_compact
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.opening_rows
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.opening_exponent
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.liveOpen_exponent
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.fillFee_lt
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.reuse_lt
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.oracle_refines
 #print axioms DyadicRank.Cache.Slots.Deferred.longest_le
 #print axioms DyadicRank.Cache.Slots.Deferred.Sizing.add_spec

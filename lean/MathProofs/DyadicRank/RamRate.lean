@@ -1,4 +1,5 @@
-import MathProofs.DyadicRank.ProjectionReserve
+import MathProofs.DyadicRank.ProjectionReuse
+import MathProofs.DyadicRank.WorkspaceInit
 
 /-! Separate the rank dependence of the complete opening charge.
 The three coefficients depend on widths and logarithms of the host
@@ -46,25 +47,32 @@ theorem setup_le_units (n B : ℕ) :
       dsimp only [setupUnit,N,u,v,w]
       ring
 
-def fixedUnit (n B w α : ℕ) :=
+def liveFixed (n B w α : ℕ) :=
   let d := Nat.clog 2 n
   setupUnit n B + binaryFee n B w α + d*transfer α (height n) +
-    4*(constantFee n B α (tapeWidth n d) + traffic w) + 2 + transfer α B + (tapeWidth n d+1)
+    4*(constantFee n B α (tapeWidth n d) + traffic w) + 2
+
+def liveLinear (n B w α : ℕ) :=
+  let d := Nat.clog 2 n
+  d*(cellFee n B α (tapeWidth n d) + binaryFee n B w α)
+
+def fixedUnit (n B w α : ℕ) :=
+  liveFixed n B w α + transfer α B + (tapeWidth n (Nat.clog 2 n)+1)
 
 def linearUnit (n B w α : ℕ) :=
   let d := Nat.clog 2 n
-  d*(cellFee n B α (tapeWidth n d) + binaryFee n B w α) + (d+256)*transfer α B +
+  liveLinear n B w α + (d+256)*transfer α B +
     d*answerRate B α (tapeWidth n d)
 
 def productUnit (n B α : ℕ) :=
   Nat.clog 2 n * (4*(8*B+148000)*SevenWords.price B * MomentGrid.factor B (α+Shared.checkedRate n))
 
-/-- Count reduction, right-factor probes, array initialization and
-answer copying are linear in r. Only products use the rank-48 factor. -/
-theorem ramLimit_rows (n b w α r : ℕ) :
+/-- The signed loop pays for the pass and probes at each prime.
+Initialization is now outside this estimate. -/
+theorem opening_rows (n b w α r : ℕ) :
     let B := MomentGrid.bits (side n) b
-    ramLimit n b w α r (Nat.clog 2 n) ≤ (n+1) *
-      (fixedUnit n B w α + r*linearUnit n B w α + growth r*productUnit n B α) := by
+    opening n b w α r (Nat.clog 2 n) ≤ (n+1) *
+      (liveFixed n B w α + r*liveLinear n B w α + growth r*productUnit n B α) := by
   let d := Nat.clog 2 n
   let B := MomentGrid.bits (side n) b
   let L := tapeWidth n d
@@ -75,18 +83,44 @@ theorem ramLimit_rows (n b w α r : ℕ) :
     Nat.add_le_add (Nat.add_le_add (Nat.mul_le_mul_right _ hn)
       (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left d hn)))
       (Nat.mul_le_mul_right _ (directory_bound_linear n))
+  have h₂ : 2 ≤ (n+1)*2 := Nat.le_mul_of_pos_left _ (Nat.succ_pos n)
+  refine (Nat.add_le_add (Nat.add_le_add (setup_le_units n B) ht) h₂).trans_eq ?_
+  dsimp only [liveFixed,liveLinear,productUnit,sourceFee,targetFee,rowWork,L,d,B]
+  ring
+
+/-- The compact variant adds the initialization and answer copy. -/
+theorem ramLimit_rows (n b w α r : ℕ) :
+    let B := MomentGrid.bits (side n) b
+    ramLimit n b w α r (Nat.clog 2 n) ≤ (n+1) *
+      (fixedUnit n B w α + r*linearUnit n B w α + growth r*productUnit n B α) := by
+  let d := Nat.clog 2 n
+  let B := MomentGrid.bits (side n) b
+  let L := tapeWidth n d
+  have hn := Nat.le_succ n
   have hi : d*n*r+Shared.capacity n r ≤ d*(n+1)*r+((n+1)+256*(n+1)*r) :=
     Nat.add_le_add (Nat.mul_le_mul_right r (Nat.mul_le_mul_left d hn))
       (Nat.add_le_add (Nat.succ_pos n) (Nat.mul_le_mul_right r (Nat.mul_le_mul_left 256 hn)))
-  have h₂ : 2 ≤ (n+1)*2 := Nat.le_mul_of_pos_left _ (Nat.succ_pos n)
   have hc : answerFee B α L (d*n*r) ≤ d*(n+1)*r*answerRate B α L + (n+1)*(L+1) :=
     Nat.add_le_add (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right r (Nat.mul_le_mul_left d hn)))
       (Nat.le_mul_of_pos_left _ (Nat.succ_pos n))
-  have hbase := Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (setup_le_units n B) ht) h₂)
+  have hbase := Nat.add_le_add (opening_rows n b w α r)
     (Nat.mul_le_mul_right (transfer α B) hi)
   refine (Nat.add_le_add hbase hc).trans_eq ?_
-  dsimp only [fixedUnit,linearUnit,productUnit,sourceFee,targetFee,rowWork,L,d,B]
+  dsimp only [fixedUnit,linearUnit,L,d,B]
   ring
+
+def liveRate (n b w α r : ℕ) : ℝ :=
+  let B := MomentGrid.bits (side n) b
+  (n+1 : ℝ) * ((liveFixed n B w α : ℝ) + r*(liveLinear n B w α : ℝ) +
+    (2*(r:ℝ))^(9/5:ℝ)*(productUnit n B α : ℝ))
+
+theorem opening_exponent (n b w α r : ℕ) (hr : 0 < r) :
+    (opening n b w α r (Nat.clog 2 n) : ℝ) ≤ liveRate n b w α r := by
+  have h := (Nat.cast_le (α := ℝ)).mpr (opening_rows n b w α r)
+  simp only [Nat.cast_add,Nat.cast_mul,Nat.cast_one] at h
+  dsimp only [liveRate]
+  refine h.trans (mul_le_mul_of_nonneg_left (add_le_add le_rfl ?_) (by positivity))
+  exact mul_le_mul_of_nonneg_right (growth_le r hr) (Nat.cast_nonneg _)
 
 def openingRate (n b w α r : ℕ) : ℝ :=
   let B := MomentGrid.bits (side n) b
@@ -128,8 +162,7 @@ theorem reservationFee_le (n α L : ℕ) :
   refine (Nat.add_le_add (Nat.add_le_add h ha) ht).trans_eq ?_
   ring
 
-/-- The signed oracle uses this reservation at each screened prime.
-Include one read of the size word, separately from the one-time store. -/
+/-- The separate compact opening reads the reservation once per prime. -/
 theorem reserved_exponent {n : ℕ} {o : Order (Fin n)} {N : Input n} {v : Image n}
     (e : Ready o N v) {r b q : ℕ} [Fact q.Prime] (hb : q ≤ 2^b) (w α : ℕ)
     (hr : bounded (host N) r (depth o) o.vertices) (hp : 0 < r)
@@ -155,5 +188,57 @@ theorem reserved_exponent {n : ℕ} {o : Order (Fin n)} {N : Input n} {v : Image
   refine ⟨hh,hf,hl,s.2.1.isLt,?_⟩
   rw [Nat.cast_add]
   exact add_le_add hcost le_rfl
+
+/-- Apply the smaller coefficients to any previous workspace of the
+reserved length. No dependence on the preceding prime is needed. -/
+theorem liveOpen_exponent {n : ℕ} {o : Order (Fin n)} {N : Input n} {v : Image n}
+    (e : Ready o N v) {r b q : ℕ} [Fact q.Prime] (hb : q ≤ 2^b) (w α : ℕ)
+    (hr : bounded (host N) r (depth o) o.vertices) (hp : 0 < r)
+    (hg : q.Coprime (divisors (depth o) o.vertices (boards 0 o v))) (a : Shared.Ram.Mem) :
+    let d := depth o
+    let B := MomentGrid.bits (side n) b
+    let addr := ramWidth n d α
+    let s := reserveTape addr (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
+    let z := liveOpen B q w addr v s.1.1 s.1.2.1 a
+    a.size = s.2.1.val →
+      Holds (edge (ZMod q) N) d o.vertices z.1.1 ∧ Fits r d z.1.1 ∧
+      (z.1.2 : ℝ) ≤ liveRate n b w addr r := by
+  intro d B addr s z ha
+  obtain ⟨he,_,_,hl,_⟩ := reserveTape_spec e hr α
+  let u := writeTape addr (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
+  have hs : s.1 = u := he
+  have hz : z.1 = modelOpen B q w addr v u.1 u.2.1 := by
+    dsimp only [z]
+    rw [hs]
+    exact (liveOpen_eq e B q w addr a (hl.trans_eq ha.symm)).1
+  obtain ⟨hh,hf,hc⟩ := modelOpen_spec e hb w addr hr hg
+  have hd : d = Nat.clog 2 n := by unfold d; rw [depth,length_eq]
+  have ht := hc.trans_eq (congrArg (opening n b w addr r) hd)
+  rw [hz]
+  exact ⟨hh,hf,((Nat.cast_le (α := ℝ)).mpr ht).trans (opening_exponent n b w addr r hp)⟩
+
+/-- Three old size reads and fills already cover the new single fill,
+including the cursor. This estimate does not use the saved copies. -/
+theorem fillFee_lt (B α z k : ℕ) (hk : 3 ≤ k) :
+    fillFee B α z < k*(z*transfer α B+transfer α α) := by
+  have ht : fillRate B α ≤ 3*transfer α B := by unfold fillRate transfer; omega
+  have hr := Nat.mul_le_mul_left z ht
+  rw [← mul_assoc z 3,mul_comm z 3,mul_assoc 3] at hr
+  have hd : transfer α α + (α+1) < 3*transfer α α := by unfold transfer; omega
+  refine lt_of_lt_of_le ?_ (Nat.mul_le_mul_right _ hk)
+  rw [fillFee,mul_add 3]
+  omega
+
+theorem reuse_lt (n b w α r d k : ℕ) (hk : 3 ≤ k) :
+    let B := MomentGrid.bits (side n) b
+    fillFee B α (d*n*r+Shared.capacity n r) + k*opening n b w α r d <
+      k*(ramLimit n b w α r d + transfer α α) := by
+  intro B
+  have h := fillFee_lt B α (d*n*r+Shared.capacity n r) k hk
+  refine lt_of_lt_of_le (Nat.add_lt_add_right h (k*opening n b w α r d)) ?_
+  rw [← mul_add]
+  apply Nat.mul_le_mul_left
+  dsimp only [ramLimit,B]
+  omega
 
 end DyadicRank.Cache.Slots.Deferred.Direct

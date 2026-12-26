@@ -75,12 +75,13 @@ theorem liveOpen_space (e : Ready o N v) {r b q : ℕ} [Fact q.Prime] (hb : q �
       z.2.size = s.2.1.val ∧ z.2.size ≤ d*n*r+Shared.capacity n r ∧ z.2.size < 2^addr ∧
       (∀ i < s.1.1.size, i < z.2.size ∧ rawWord z.2 i < q ∧ rawWord z.2 i < 2^B) ∧
       ∀ i, required s.1.1 s.1.2.1 ≤ i → z.2[i]? = a[i]? := by
-  intro d B addr s
+  intro d B addr s result ha
   let u := writeTape addr (tapeWidth n d) d o.vertices (snapshot v.mem d o.vertices v.root)
+  let z := liveOpen B q w addr v u.1 u.2.1 a
   obtain ⟨he,_,_,hl,hu⟩ := reserveTape_spec e hr α
   have hs : s.1 = u := he
+  dsimp only [result]
   rw [hs]
-  intro z ha
   have hfit : required u.1 u.2.1 ≤ a.size := hl.trans_eq ha.symm
   obtain ⟨hc,hraw,_,_⟩ := (directory_pass e B q addr).2 a hfit
   have hz : z.2.size = s.2.1.val := hc.size.trans ha
@@ -92,5 +93,29 @@ theorem liveOpen_space (e : Ready o N v) {r b q : ℕ} [Fact q.Prime] (hb : q �
   have hq : rawWord z.2 i < q := hraw i (Nat.zero_le _) hi (Fact.out : q.Prime) hw hp
   have hm : u.1.size ≤ s.2.1.val := (Nat.le_add_right _ _).trans hl
   exact ⟨hi.trans_le (hm.trans_eq hz.symm),hq,hq.trans_le hw⟩
+
+/-- Exact comparison with a fresh zero array followed by a compact
+copy. The old opening's size fetch is external to openSized. -/
+theorem liveOpen_compact (e : Ready o N v) {b q : ℕ} [Fact q.Prime] (hb : q ≤ 2^b)
+    (w α : ℕ) (a : Mem) :
+    let d := depth o
+    let B := MomentGrid.bits (side n) b
+    let L := tapeWidth n d
+    let u := writeTape α L d o.vertices (snapshot v.mem d o.vertices v.root)
+    let x := liveOpen B q w α v u.1 u.2.1 a
+    required u.1 u.2.1 ≤ a.size →
+      openSized B q w α v u.1 u.2.1 a.size 0 =
+        (x.1.1,x.1.2+a.size*transfer α B+answerFee B α L u.1.size) := by
+  intro d B L u x ha
+  let fresh : Mem := Array.replicate a.size 0
+  have hf : required u.1 u.2.1 ≤ fresh.size := by simpa [fresh] using ha
+  obtain ⟨_,_,hc,ht,hw⟩ := directory_answers e hb α fresh hf
+  have he := storedTree_eq (engines n B q α) B q w α v u.1 v.root u.2.1 _ hc
+  have hx : x.1 = modelOpen B q w α v u.1 u.2.1 := (liveOpen_eq e B q w α a ha).1
+  rw [hx]
+  apply Prod.ext
+  · exact he
+  · dsimp only [openSized,modelOpen]
+    rw [ht,hw]
 
 end DyadicRank.Cache.Slots.Deferred.Direct
