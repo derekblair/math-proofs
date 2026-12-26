@@ -91,7 +91,7 @@ def openBlock (b q w α : ℕ) [Fact q.Prime] (h : Heap n) (p : ℕ)
      fun y => ((u j y).1 : ZMod q))
   let reads := (s.card*s.card + xs.toFinset.card*s.card)*transfer α (bits (limit (Fin n)))
   (cols,m.2 + reads + (inv.2+transfer α (spanBits n s.card+1)) +
-    s.card*transfer α (height n) + (∑ i, ∑ j, (l i j).2) +
+    s.card*transfer α (height n) + (∑ i : xs.toFinset, ∑ j : s, (l i j).2) +
     ∑ j, ∑ y ∈ ys.toFinset, ((u j y).2*traffic w + transfer α b))
 
 def blockFee (n b w α x y s : ℕ) :=
