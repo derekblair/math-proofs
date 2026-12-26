@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-The kernel-checked range begins at 65. Sections 118–125 give a written proof from 63 using two prescribed stars and an exchange at the leaves. It uses only the cutoffs of §22. The new Lean sources are UNVERIFIED. Sections 126–133 reduce two separate finite tests. Their remaining inputs are open. No particular value of H(63) or H(64) is assumed known.
+The kernel-checked range begins at 65. Sections 118–125 give a written proof from 63 using two prescribed stars and an exchange at the leaves. It uses only the cutoffs of §22. The new Lean sources are UNVERIFIED. Sections 126–139 reduce two separate finite tests. Their remaining inputs are open. No particular value of H(63) or H(64) is assumed known.
 
 ### 1   From a free set to a transversal
 
@@ -1481,6 +1481,66 @@ Adjacent labels are disjoint. Hence x omits a. For each mark b on x the rows of 
 Apply §§104 and 127 and remove both cases in §132. At 131 edges this leaves 42 triples, distributed as 1, 3, 6, 10, 12, 9 and 1 for t from zero to six. At 132 edges there remain one, three and three for t from two to four. RamseyEndpointLists records the triples. Membership is necessary for the long rows under the stated hypotheses. Whether any listed case passes the layer test remains open.
 
 Neither these lists nor the rooted classification is used in §§118–125. The new Lean sources are UNVERIFIED. The kernel-checked range starts at 65 and the checked lists still have 58 and eleven triples.
+
+---
+
+# A sharp bound on sixteen vertices
+
+## A low vertex forces a second low vertex
+
+### 134   A pair of degree three
+
+We return to §129. In a triangle-free graph with independence cap five on sixteen vertices we claim that at least 32 edges are necessary. Section 22 gives 31. Suppose there are exactly 31. Write R(v) for the sum of the degrees of the neighbors of v. Removing v and its neighbors loses exactly R(v) edges.
+
+Every degree is at least two since the cut has cap four and order at most thirteen. At degree two the cut needs at least 26 edges, so R(v) ≤ 5. A neighbor w has degree two. Its other neighbor x has degree at most three, since R(w) ≤ 5. But x survives in the cut at v by triangle freedom. There it loses w, while in a cap-four graph of order thirteen every degree is at least four by the cutoff nine. This excludes degree two.
+
+The degree sum is 62 so take a vertex v of degree three. Two degree-three vertices cannot share a neighbor. They would be nonadjacent with at least nine common nonneighbors outside the pair, giving four independent vertices to add to the pair. Now the cut at v has twelve vertices and needs twenty edges. Thus R(v) ≤ 11. Its neighbors have degrees 3, 4, 4. Call the first w. The same rule applies at w with partner v.
+
+### 135   Inside the cut
+
+Write T for the cut at v. It has twenty edges and degrees three or four by the cutoff nine and cap four. Each degree-three vertex of T sees at most one vertex of degree four there. Indeed its cut in T has eight vertices with cap three, requiring ten edges. Its neighbor sum in T is at most ten.
+
+Label a vertex of T by the neighbors of v it sees. The sum of label sizes is 11 − 3 = 8. Thus the set D of vertices with empty label has size at least four. For a neighbor a of v its row consists of the neighbors of a in T. They are independent. Any row whose members have original degree at most four has only singleton labels, since each member still has degree at least three in T. Such a row together with D has cap three, since we can add the other two neighbors of v.
+
+---
+
+# Accounting for distant vertices
+
+## The partner row leaves no room for degree five
+
+### 136   The two contacts
+
+Apply §135 to the row of w. It has two members and both have original degree four. Each neighbor of either member in D has original degree at least four. Otherwise it and w would be degree-three vertices sharing a neighbor. Its degree stays unchanged in T. Thus each row member sees at most one vertex of D by §135.
+
+At most two vertices of D miss both members. Three would contain a nonadjacent pair, violating the cap of three with the row. Consequently D has exactly four vertices and each member of the row sees one of them. This uses up its one possible neighbor of degree four in T. The eight nonempty labels in T are all singletons.
+
+Suppose z has degree five. It sees neither v nor w, so lies in both cuts. In each it must lose a neighbor and can lose only one by the singleton conclusion. Choose its contact x among the neighbors of v. Since x differs from w, it is in the row of v in the cut at w. In that cut x sees z of degree four with a nonempty label. This contradicts the conclusion just proved for the partner row, now with v and w interchanged.
+
+### 137   A row of three
+
+The sum 62 now forces all vertices except v and w to have degree four. In particular every vertex of D has degree four in T. A degree-four neighbor of v has a row of three. It has only singleton labels by §135, and its members have degree three in T. At most three edges go from this row to D.
+
+But every vertex of D must see the row by the cap of three. This already requires four edges. In fact §35 requires at least 2 · 4 − 3 = 5, as used in the Lean source. This proves the lower bound of 32. The four-regular graph in RamseyActiveExamples attains it. The external check tests all 8,008 six-sets directly.
+
+---
+
+# Smaller families for the row tests
+
+## Two choices of rooted hypotheses
+
+### 138   Thirteen cases by averaging
+
+In §129 remove (16,31) at 52 edges by §137. At 51 edges take (a,b) = (8,64) and keep only (15,25) and (15,26). For degrees three through six the lower bounds for 2c + 2d² in an unlisted graph are 94, 96, 104 and 112. Each is at least 8d + 64, and 13 · 102 < 21 · 64. These two changes give the thirteen cases in RootCoverage.
+
+### 139   Replacing the largest family
+
+Only (21,52) uses the 101 graphs at (15,27). Instead keep (14,20) and (15,25–26), add (16,32), and test (14,22) only for a cut containing an isolated edge in a graph with a unique degree-six vertex. Assume an unlisted graph. Degrees range from three to six. Avoiding the four ordinary cuts gives R(v) at most 14, 19, 25 and 31 respectively.
+
+Sum 2R(v) + 10d ≤ 50 + 2d² over all vertices. The total slack is 50 · 21 − 10 · 104 = 10 since the sums of R(v) and d² agree. A three costs ten and a four costs four. A three would be the only vertex below five and would have neighbor sum at least fifteen. So there are at most two fours and no threes.
+
+There is a four by the degree sum. It needs another four next to it by the limit 19, so the two fours are adjacent. Their other neighbors have degree five. The degree sum forces a unique six z. Each of its six neighbors has degree five and must see a four by the limit 25. This uses all six outgoing edges of the pair. Deleting z and its neighbors leaves fourteen vertices, 52 − 30 = 22 edges and the pair isolated, as required.
+
+FocusedCoverage has thirteen ordinary cases and the special one. The smaller graphs number 1, 1, 7, 5 and 2 at (14,20), (15,25), (15,26), (16,32) and the restricted (14,22). The external search recovers all 89 graphs. Both coverage hypotheses remain open in Lean. The new sources are UNVERIFIED.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--133}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--139}
 \author{Math Proofs project}
 \date{26 December 2026}
 
@@ -243,9 +243,8 @@ cases, including the windows with empty catalogues.
 In the order $(14,20),(15,25),(15,26),(15,27),(16,31)$ the
 external search found $1,1,7,101,0$ smaller graphs up to isomorphism.
 All resulting completions matched listed masks and together they
-reached all $89$. The classification hypothesis
-\texttt{RootCoverage} in \texttt{bound\_from\_rooted\_rows} remains
-open in Lean.
+reached all $89$. Sections 134--139 below reduce the classification
+hypothesis further.
 
 \section*{A direct argument from order 63}
 
@@ -504,6 +503,140 @@ $t=0,\ldots,6$ are $1,3,6,10,12,9,1$. At $132$ the counts for
 $t=2,3,4$ are $1,3,3$. These are necessary conditions under the
 earlier floor hypotheses. Whether any listed triple passes the
 layer test remains open. Neither finite route enters Proposition 2.
+
+\section*{The cap-five floor at sixteen (Sections 134--137)}
+
+\begin{proposition}
+A triangle-free graph on sixteen vertices with independence number
+at most five has at least $32$ edges. This bound is attained.
+\end{proposition}
+
+\begin{proof}
+For a vertex $v$ let $T_v$ be the graph remaining after deleting
+$v$ and its neighbors. The number of edges removed is
+$R(v)=\sum_{x\sim v}d(x)$ by triangle freedom. The cap on $T_v$
+is four. We use the floors of Section 22. In particular we need
+only exclude $31$ edges. Suppose the graph has that many.
+
+Since $|T_v|\le13$, every degree is at least two. If $d(v)=2$,
+then $T_v$ needs $26$ edges, giving $R(v)\le5$. Hence some
+neighbor $w$ has degree two. Its other neighbor $x$ has degree
+at most three by $R(w)\le5$. But $x$ survives in $T_v$ with
+degree at most two. There the minimum is at least four, since
+deleting a closed neighborhood must leave fewer than nine vertices
+at cap three. This excludes degree two.
+
+The degree sum $62$ gives a vertex $v$ of degree three.
+Two vertices of degree three cannot have a common neighbor.
+They would be nonadjacent with at least $16-2-5=9$ common
+nonneighbors outside the pair, so four independent vertices could
+be added to the pair. Now $T_v$ needs at least $20$ edges on
+twelve vertices. Thus $R(v)\le11$, forcing neighbor degrees
+$3,4,4$. Write $w$ for the degree-three partner of $v$.
+The same reasoning applies at $w$.
+
+Write $T=T_v$. It has $20$ edges. Its degrees are three or four
+by the cutoff nine and the cap four. A vertex of degree three
+in $T$ has at most one neighbor of degree four in $T$, since
+its own deletion leaves eight vertices at cap three and thus at
+least ten edges.
+
+Label each vertex of $T$ by its neighbors in $N(v)$. The sum
+of the label sizes is $11-3=8$. Let $D$ be the vertices of $T$
+with empty label, so $|D|\ge4$. For $a\in N(v)$ write
+$P_a=N(a)\cap T$, identifying $T$ with its vertex set.
+The row $P_a$ is independent. If its members have original
+degree at most four, each has label $\{a\}$ and degree three
+in $T$. Then $D\cup P_a$ has cap three since we can add
+$N(v)\setminus\{a\}$ to any independent set in this union.
+
+In particular $P_w$ consists of two vertices of original degree
+four. Any neighbor in $D$ of either one has degree four in $T$.
+Indeed it lost no neighbor and cannot have degree three, since it
+shares a neighbor with $w$. Hence each member of $P_w$ sees at
+most one vertex of $D$. At most two vertices of $D$ can miss both
+members, since three would supply a nonadjacent pair. Therefore
+$|D|=4$ and each member of $P_w$ sees one vertex of $D$.
+This is its only degree-four neighbor in $T$. All eight nonempty
+labels are singletons.
+
+If $d(z)=5$, then $z$ is in both $T_v$ and $T_w$. In each cut
+it must lose a neighbor, and the singleton conclusion at each root
+shows it loses exactly one. Choose $x\in N(z)\cap N(v)$.
+Then $x\ne w$, so $x$ belongs to the partner row in $T_w$.
+In that cut $x$ sees $z$ of degree four with nonempty label,
+contrary to the partner row conclusion.
+
+By the degree sum all vertices except $v,w$ now have degree four.
+Choose $a\in N(v)\setminus\{w\}$. Its row $P_a$ has size three
+and each member sees at most one vertex of $D$, whose vertices all
+have degree four in $T$. But all four vertices of $D$ must see this
+row by the cap of three on $D\cup P_a$. In fact the maximum
+independent set inequality of Section 35 requires at least
+$2|D|-3=5$ edges across. This contradiction proves the floor.
+
+For sharpness, read the bits of these masks starting at bit zero
+as neighborhoods of vertices $0,\ldots,15$ in order.
+\[
+\begin{array}{rrrrrrrr}
+61440&49728&37024&41232&18952&10500&6274&9284\\
+17448&5138&2944&1136&581&169&275&15
+\end{array}
+\]
+The masks are symmetric with zero diagonal and four bits each.
+Adjacent masks have disjoint supports. Checking all $8008$ six-sets
+gives an edge in each. This last calculation is external, with a
+separate Lean calculation pending for \texttt{attained16}.
+\end{proof}
+
+\section*{Reducing the catalogue search (Sections 138--139)}
+
+First delete $(16,31)$ from Section 129. At $(21,51)$ use
+$(a,b)=(8,64)$ and require only $(15,25)$ and $(15,26)$.
+For an unlisted graph the lower bounds on $2c+2d^2$ for
+$d=3,4,5,6$ are now $94,96,104,112$, meeting $8d+64$.
+Since $13\cdot102<21\cdot64$, this gives the thirteen cases
+of the revised \texttt{RootCoverage} hypothesis.
+
+The following alternative replaces the $101$ graphs of type
+$(15,27)$. At $(21,52)$ take the four ordinary cuts
+\[
+ (14,20),\quad (15,25),\quad (15,26),\quad (16,32)
+\]
+and a special cut $(14,22)$ with an isolated edge, required only
+when the full graph has a unique degree-six vertex. As before,
+assume each such cut implies a catalogue numbering of the full graph.
+
+Suppose an unlisted graph exists. Its degrees lie between three
+and six. For these degrees in order the four ordinary exclusions
+and the floors give $R(v)\le14,19,25,31$ respectively. Summing
+over all vertices gives
+\[
+ \sum_v (50+2d(v)^2-10d(v)-2R(v))=50\cdot21-10\cdot104=10,
+\]
+since $\sum_v R(v)=\sum_v d(v)^2$. Each summand is nonnegative,
+at least ten at degree three and at least four at degree four.
+A vertex of degree three would be the only vertex below degree
+five and hence have neighbor sum at least fifteen. Thus the minimum
+is four and there are at most two vertices of that degree.
+
+A vertex of degree four needs another such neighbor by the bound
+$19$. These two vertices form an edge and their remaining neighbors
+all have degree five. The degree sum forces a unique vertex $z$ of
+degree six. Each of its six neighbors has degree five and sees
+a vertex of degree four by the bound $25$. These contacts exhaust
+all six edges leaving the pair. Hence $T_z$ has fourteen vertices
+and $52-30=22$ edges, with the pair isolated. This is the special
+cut, a contradiction.
+
+In total \texttt{FocusedCoverage} uses thirteen ordinary cases and
+one special case. The external search found $1,1,7,5,2$ smaller
+graphs at $(14,20),(15,25),(15,26),(16,32)$ and the restricted
+$(14,22)$ respectively. The isolated-edge case can also be generated
+by adjoining an isolated edge to the two graphs at $(12,21)$ with
+cap four. None of its $140$ completions had a unique degree-six
+vertex. The ordinary cases reached all $89$ listed graphs.
+Both coverage hypotheses remain open in Lean.
 
 \paragraph{Verification status.}
 The new Lean sources, including \texttt{Erdos151.bound\_from\_63},
