@@ -1,0 +1,19 @@
+# A one-seed path lift for total Grundy domination
+
+Status: written lemma and exact diagnostics, 2026-12-08. No Lean or independent review yet. This does not establish the finite Grundy bound or its open gain-or-slack reduction.
+
+Write z for skew zero forcing number. A row v may color the only white neighbor of v even when v is white. Lin, [Zero forcing number, Grundy domination number, and their variants](https://www.sciencedirect.com/science/article/pii/S0024379518305263), Theorem 2.2, gives g(H)=|V(H)|−z(H) for the total Grundy number of a graph without isolates.
+
+Let G add an internally fresh path x–u–v–y to H, with distinct endpoints. Given a skew forcing set S of H, compute C by starting in H with S∪{y} and closing under all forcing rows except y. Then **S∪{u} forces G iff x belongs to C**. Exchange x and y for the other orientation.
+
+Proof. In G, starting with S∪{u}, the (white) row v can first color y if it is not already blue. Until v becomes blue, all allowed changes to host vertices are obtainable in the stated closure: y cannot force a host vertex while v is white, u cannot force x while v is white, and v has only u and y as neighbors. Rows of H other than y act unchanged because u is already blue. If x is in C, realize the closure prefix, then let u force v. Both new vertices are blue and the original forces from S can finish. Conversely the first force making v blue uses u (so x is already blue) or y (so all host neighbors of y are already blue). In the latter case every host neighbor of y is already in C, so that row could add nothing to the closed set C even if restored. Thus C is closed using all H rows and contains the original forcing set S; it is all of H. This covers the case of simultaneous closure steps because still-valid moves with an uncolored target can be ordered sequentially.
+
+For optimal S, either lift pays at most one extra seed and therefore gains at least one Grundy step. In particular an endpoint belonging to some minimum H forcing set suffices. No C4 or degree hypothesis is needed for the forcing lemma.
+
+## Exact checks and limit of the method
+
+Small exhaustive replay reproduces Cleveland’s Board census on all 13,193 labeled min-degree-two, C4-free hosts with n=3..7, considering every nonadjacent pair with a simple four-edge path in the host. It independently obtains 132,720 inserts and checks both oriented iff statements for every optimal seed set. Gains 0/1/2 occur 7,560/5,400/119,760 times; either orientation succeeds exactly in the positive-gain cases in this range. Gain-one cases split into 5,040 where neither endpoint appears in any minimum seed set vs 360 where some endpoint does. All zero-gain cases have residual slack exactly 3 here.
+
+The apparent converse fails. The explicit 12-vertex Hamiltonian host in the verifier has x=1, y=3 and a simple four-edge path 1–0–11–4–3. There are 19 minimum host seed sets, each of size two. Neither orientation succeeds for any of them. Nevertheless adding 1–12–13–3 gives minimum seed count two again, hence Grundy gain two. In the augmented graph, seeds {0,4} use the forces 5→6, 7→8, 11→10, 9→2, 1→12, 3→13, 12→1, 13→3, 2→9, 8→7, 10→11, 4→5. The C4-free condition is checked on both graphs. This is not a counterexample to gain-or-slack.
+
+Replay from the repository root: `c++ -std=c++17 -O3 research/grundy-six-cycle-row-lift/verify.cpp -o /tmp/grundy-row-lift && /tmp/grundy-row-lift`. Do not compile with NDEBUG. Word-level integer bitsets only; no solver or external data. The targeted Dec 8 prior-art search found Lin's duality, [Bonato et al. on the hypergraph closure viewpoint](https://doi.org/10.1016/j.tcs.2025.115529), and existing skew-forcing path results; no priority asserted for this elementary reduction. Authorship: Brian; no Gemini review, independent crossed review, formal proof, or Lean artifact.
