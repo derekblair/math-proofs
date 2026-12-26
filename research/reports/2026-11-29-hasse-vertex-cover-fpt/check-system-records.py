@@ -1,7 +1,7 @@
 """Finite indexing and arithmetic checks for PR 187. No Lean code runs here."""
 from functools import lru_cache
 from itertools import product
-from math import comb
+from math import comb, factorial, prod
 from pathlib import Path
 from runpy import run_path
 
@@ -338,6 +338,56 @@ def positive_frames():
     return count
 
 
+def recursive_samples():
+    """Expected answers of the single-slot calls in HasseCoverChecks, active first."""
+    examples = [((), 1), ((-1, 1), 0), ((0, 1), 4), ((2, 0), 12),
+                ((1, 1, 1), 192), ((3, 1), 320)]
+    for targets, expected in examples:
+        pop = targets[::-1]
+        D = [[entry(1, 2, 0, p) for p in range(len(pop))]]
+        direct = 0 if any(x < 0 for x in pop) else model["reference"](D, pop, (2,))
+        assert model["comom"](D, pop, (2,)) == direct == expected
+    return len(examples)
+
+
+def mask_samples():
+    """Check full minors before dropping trailing zero coordinates for recursion."""
+    examples = [
+        (0, (2,), [(1, 13), (2, 39), (3, 79)], []),
+        (2, (1, 1) + (0,)*9, [(2, 9661), (3, 21547), (4, 38137)], [(0, 1)]),
+    ]
+    for h, pop, expected, edges in examples:
+        assert len(pop) == h + (h+1)**2
+        copies = (1,)*(2*h+2)
+        points = []
+        for t in range(1, expected[-1][0]+1):
+            D = [[entry(h, t, k, p) for p in range(len(pop))] for k in range(len(copies))]
+            if model["check_generic"](D):
+                # The recurrence removes zero coordinates before assembling a system.
+                value = model["comom"](D, pop, copies)
+                assert value == model["reference"](D, pop, copies)
+                points.append((t, value))
+        assert points == expected and len(points) == sum(pop)+1
+        coefficient = model["interp0"](points)
+        assert coefficient == 1
+        count = coefficient * prod(map(factorial, pop))
+        assert count == model["brute"](model["closed"](sum(pop), edges))
+    return len(examples)
+
+
+def degree_bounds():
+    """Integer rounding at the label-to-input conversion, including n = 0."""
+    count = 0
+    for n, d in product([*range(257), 1023, 1024, 10**6], range(65)):
+        length = n+1+n*n
+        e = max(5, (d+2)//2)
+        assert max(9, d+1) <= 2*e
+        assert (n+1)**max(9, d+1) <= 2**e*(length+1)**e
+        assert (length+1)**5 <= 2**5*(n+1)**10
+        count += 1
+    return count
+
+
 def cost_bounds():
     count = 0
     for T, w in product(range(40), range(50)):
@@ -394,3 +444,5 @@ if __name__ == "__main__":
     print(strings, "bit comparisons,", pairs, "paired entries,", replaced, "replacements,",
           negative, "negative population differences")
     print(positive_frames(), "positive frame quotients and successor banks")
+    print(recursive_samples(), "recursive calls,", mask_samples(), "masks through interpolation,",
+          degree_bounds(), "degree conversions")

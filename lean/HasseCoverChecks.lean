@@ -675,27 +675,26 @@ def testPairs (w : ℕ) (x y z v k : ℤ) : Bool :=
     out (Arith.pairMove a o 14) (4*w+4) sa x y [] &&
     out (Arith.pairCopy a o 14 15) (6*w+6) sa x y [7,8]
 
-/-- The Lagrange stage on `k` pairs `(t i, a i)` over the common denominator `c` at pair
-width `Wp`, with the output at width `w`: the number of pairs on `cnt`, the records on `tab`,
-the word of the denominator on `den`, the width on `pw` and the bit length on a stack of its
-own, every other stack empty. The stage must stay within its cost bound (the division's cost
-depends on the signs of the accumulated pair), leave the word of the value on `out`, keep the
-bit length and empty every other stack. -/
-def testLagrange (k Wp w : ℕ) (t : ℕ → ℕ) (a : ℕ → ℤ) (c v : ℤ) : Bool :=
+/-- Feed the four input stacks directly to interpolation. Check its time,
+output word and preserved bit length, and require every other stack empty. -/
+def testLagrangeOn (k Wp w : ℕ) (cnt tab den pw : List Bool) (v : ℤ) : Bool :=
   let l : Lagrange.Lag ℕ := fun x => Lagrange.Reg.all.idxOf x
   let wd : ℕ := Lagrange.Reg.all.length
   let out : ℕ := Lagrange.Reg.all.length + 1
   let ks : List ℕ := List.range (out + 1)
   let F : Flow ℕ := Lagrange.lagrangeFlow l wd out
   let start : Store ℕ := storeOf
-    [(l Lagrange.Reg.cnt, unary k), (l Lagrange.Reg.tab, (Lagrange.lagRecords Wp t a k).flatten),
-     (l Lagrange.Reg.den, enc Wp c), (l Lagrange.Reg.pw, unary Wp), (wd, unary w)]
+    [(l Lagrange.Reg.cnt, cnt), (l Lagrange.Reg.tab, tab),
+     (l Lagrange.Reg.den, den), (l Lagrange.Reg.pw, pw), (wd, unary w)]
   let cost : ℕ := Lagrange.lagrangeCost k Wp w
   match simulateC ks 32 (flowProg F) (cost / 32 + 2) 0
       (some (F.entry some none),(ks.map start).toArray) with
   | some (s, m) => m ≤ cost && s out == enc w v &&
       ks.all fun i => i == out || (if i == wd then s i == unary w else s i == [])
   | none => false
+
+def testLagrange (k Wp w : ℕ) (t : ℕ → ℕ) (a : ℕ → ℤ) (c v : ℤ) : Bool :=
+  testLagrangeOn k Wp w (unary k) (Lagrange.lagRecords Wp t a k).flatten (enc Wp c) (unary Wp) v
 
 /-- The point reader on the bits `f` of the grid points `1, …, G`, the last on top, with the
 current point `G` in unary and a list of points and a count already holding entries. It must
@@ -720,15 +719,19 @@ open SampleSweep
 
 /-- Simulate on the scalar ports and every work stack through the last
 determinant temporary. Check the bound and the entire observed store. -/
-def check (F : Flow SampleSweep.Reg) (cost : ℕ) (s target : Store SampleSweep.Reg) : Bool :=
+def checkThen (F : Flow SampleSweep.Reg) (cost : ℕ) (s target : Store SampleSweep.Reg)
+    (next : Store SampleSweep.Reg → Bool) : Bool :=
   let ports : List SampleSweep.Reg :=
     [.a,.b,.c,.d,.e,.f,.g,.pw,.base,.point,.save,.one,.z,.tmp,.aux,.total,
       .source,.idx,.den,.tab,.samples,.mask,.grid,.size,.core,.counts]
   let ks := ports ++ (List.finRange 73).map fun i => SampleSweep.Reg.work ⟨i.val,by omega⟩
   match simulateC ks 64 (flowProg F) (cost / 64 + 2) 0
       (some (F.entry some none),(ks.map s).toArray) with
-  | some (v,ticks) => ticks ≤ cost && ks.all (fun k => v k == target k)
+  | some (v,ticks) => ticks ≤ cost && ks.all (fun k => v k == target k) && next v
   | none => false
+
+def check (F : Flow SampleSweep.Reg) (cost : ℕ) (s target : Store SampleSweep.Reg) : Bool :=
+  checkThen F cost s target (fun _ => true)
 
 def initial (l : List (SampleSweep.Reg × List Bool)) : Store SampleSweep.Reg :=
   fun k => ((l.find? (·.1 == k)).map (·.2)).getD []
@@ -869,6 +872,33 @@ def finishedFrame (steps : ℕ) (answer : ℤ) : Bool :=
   let cost := max (build + SystemTables.finishCost 2 11 steps) (Dot.cost 11 1 1 1 2)
   check SystemTables.pairedFinish (operandCap 1 1 11 steps cost) s
     (Function.update base .total (enc 12 answer))
+
+/-- A one-slot recursive call with active-first targets. No initial
+scalar or bank is supplied for this call. Preserve older stack suffixes.
+The fixed limits here and in the sweep tests are simulator fuel. -/
+def recursiveFrame (targets : List ℤ) (answer : ℤ) : Bool :=
+  let s := initial [(.pw,unary 12),(.core,unary 1),(.z,enc 12 2),(.work 4,ulist [2]),
+    (.work 0,cellWords 12 targets),(.work 10,unary 1),(.work 11,unary targets.length),
+    (.work 19,ulist [3]),(.work 20,cellWords 12 [-5]),(.work 22,[true,false]),
+    (.work 24,cellWords 12 [-13]),(.work 25,cellWords 12 [7,-1])]
+  check (childRoute pairedRecursive) 10000000 s (Function.update s .total (enc 12 answer))
+
+/-- Check the emitted pairs independently of lagRecords, then pass the
+actual stacks to the interpolation flow. Both constant coefficients are
+one, before weighting by the factorials of the census entries. -/
+def maskToCoefficient (u : SampleSweep.Context) (G : ℕ) (keep : ℕ → Bool)
+    (pairs : List ℤ) : Bool :=
+  let s := masked u 24 G keep
+  let target := Function.update (SampleSweep.bank u 24 3 [] (cellWords 24 pairs)) .den (enc 24 1)
+  checkThen pairedSweep 20000000 s target fun v =>
+    testLagrangeOn 3 24 8 (v .idx) (v .tab) (v .den) (v .pw) 1
+
+def emptyCoreSweep : Bool :=
+  maskToCoefficient ⟨0,2,[2]⟩ 3 (fun _ => true) [1,13,2,39,3,79]
+
+def chainSweep : Bool :=
+  maskToCoefficient ⟨2,2,[1,1] ++ List.replicate 9 0⟩ 4 (fun i => decide (0 < i))
+    [2,9661,3,21547,4,38137]
 
 /-- No inactive digits and no population rows. -/
 def scalarCell : Bool :=
@@ -1021,5 +1051,13 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless Positive.finishedFrame 0 24 && Positive.finishedFrame 2 320 do
     throw <| IO.userError "positive frame, quotient or restoration of older banks"
   IO.println "Passed paired entries, both tables, a successor cell and zero- and two-step frames."
+  unless Positive.recursiveFrame [] 1 && Positive.recursiveFrame [-1,1] 0 &&
+      Positive.recursiveFrame [0,1] 4 && Positive.recursiveFrame [2,0] 12 &&
+      Positive.recursiveFrame [1,1,1] 192 && Positive.recursiveFrame [3,1] 320 do
+    throw <| IO.userError "recursive descent, bank construction or return"
+  IO.println "Passed recursive calls including negative, zero, nested and multi-level targets."
+  unless Positive.emptyCoreSweep && Positive.chainSweep do
+    throw <| IO.userError "mask, sample sweep or interpolation of the emitted records"
+  IO.println "Passed mask through interpolation for a two-label antichain and chain."
 
 end HasseCoverChecks
