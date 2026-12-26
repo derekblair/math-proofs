@@ -1,12 +1,12 @@
 # Erdős #151 at H = 13
 
-## A written proof for K₄-free graphs at H = 13
+## K₄-free graphs and a local condition on four-cliques
 
 For a finite simple graph G, a clique transversal meets every inclusion-maximal clique with at least two vertices. Write τ(G) for its minimum size. Let H(n) be the minimum independence number among triangle-free graphs on n vertices.
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written argument reaches 63 by §§118–125, then 62 using three sharper cutoffs. Sections 172–178 reach 61 by prescribing colors away from a triangle and rebuilding a star. The 60-vertex graph in §179 removes the order restriction without assuming H(61) = 13. The new Lean sources are UNVERIFIED. The four separate layer tests of §169 and the general problem remain open.
+The last kernel-checked range begins at 65. The written argument reaches 63 in §§118–125, then 62 with three sharper cutoffs and 61 by rebuilding a star. Section 179 removes the order restriction. Sections 184–187 extend the bound to graphs in which each four-clique has a pair that forces the whole four-clique in every maximal clique through that pair. Lean is UNVERIFIED for these extensions. The four separate tests of §§169–183 and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -2009,6 +2009,104 @@ Use the triangle-free graph of Nagda, Raghavan and Thakurta [7]. RamseyWitness60
 To bound independent sets, split on a vertex. Exclude it, or count it and exclude its closed neighborhood. At each leaf cover the remaining vertices with edges and singletons. Each covers at most one member. Starting with budget twelve, decrease by one on inclusion. The tree in RamseyWitness60Tree has 6,350 splits and 6,351 covers within budget. An independent search also found no independent thirteen.
 
 For n ≤ 60 pull this graph back by any injection. It remains triangle-free with independence number at most twelve. Thus H(n) = 13 implies n ≥ 61. This proves the stated K₄-free case in writing. Lean verification remains pending.
+
+---
+
+# Equality in the weighted bound
+
+## Five blanks at 131 edges
+
+### 180   Keeping the blank edges
+
+Return to the long rows in §§164–169 with t = 5, s = 39 and e = 131. The slack L is zero. Give a vertex with i marks weight w = max(i − 1,0). The total weight is ten. Write H for the sum of products of weights over unordered edges. With D the set of blanks, put
+
+> J* = e(D) − Σ w(y) over edges xy with x in D and y outside D.
+
+In §102 the sum of (i − 1)(j − 1) is exactly H + J*. Hence §167 gives H + J* ≥ 2p − 19. At p = 23 the internal degree sum of D is four by §61, so H ≥ 25.
+
+Define the load of a vertex as the total weight of its neighbors. Choose a positive vertex of largest load b among positive vertices. Its positive neighbors form an independent set of weight b. Their weighted sum of loads is at most b(10 − b). All other vertices contribute at most (10 − b)b by maximality. Thus
+
+> 50 ≤ 2H ≤ 2b(10 − b) ≤ 50.
+
+Now b = 5 and every positive vertex has load five. Any smaller load would lower the weighted sum below fifty.
+
+### 181   A label that cannot have load five
+
+Six nonsingletons carry sixteen incidences, so one has at least three marks. All its positive neighbors have labels in the complementary set K of at most three marks. Write g(a) for the size of private group a. For a in K the nonsingleton labels within K containing a occur at most 3 + |K| − g(a) times. Indeed their vertices and the private group form an independent set using only K, so §35 applies.
+
+Ignore the one mark with g(a) = 3 if present, otherwise any one mark of K. If K is empty the load is zero. At most two marks remain and each has g(a) = 4, allowing at most two occurrences. A neighbor of size i still contributes at least i − 1 occurrences. The load is at most four, a contradiction. The Lean source list at 131 now has 32 triples.
+
+---
+
+# Counting the remaining labels
+
+## An independent finite check at five blanks
+
+### 182   The cost of repeated pairs
+
+Keep the parameters of §180 and let f count full private groups. Let c count edges from D to positive vertices. The sum of neighbor label sizes over D is at least 30 + f by §§35 and 127. Each blank sees every mark, and each full group alone costs six contacts. Subtract this sum from the degree sum over D, at most forty. Each internal edge contributes two and each positive contact costs its weight. Subtract these weights once more to obtain
+
+> 2J* ≤ 10 − f − c.
+
+Suppose the label {a,b} occurs k times. The k vertices are independent and miss both private groups. Those groups together with the blanks missed by all k have independence cap 5 − k, by adding the k vertices and applying §35. In order of caps zero to four the order bounds are 0, 2, 5, 8 and 13. Subtract the applicable bound from 5 + g(a) + g(b), replacing a negative answer by zero. At least this many blanks meet a copy. Sum over distinct pairs for a lower bound on c.
+
+### 183   Enumerating the profiles
+
+Sort the six group sizes from zero to four, totaling p. The 29 − p positive labels have sizes two to four by §166, totaling 39 − p. Sort by decreasing size. In the incidence matrix sort equal-size rows and equal-group columns lexicographically, ones first. The greatest row-major word in each orbit has both properties. Keep row lengths of the six marks between six and eight and impose §181 for every K and a in K.
+
+| p | Profiles | Disjoint pairs suffice in weight | Survive |
+| 24 | 671 | 0 | 0 |
+| 23 | 5245 | 0 | 0 |
+| 22 | 16498 | 0 | 0 |
+| 21 | 20292 | 45 | 0 |
+| 20 | 11767 | 2482 | 300 |
+| 19 | 6613 | 6431 | 4714 |
+
+Start with all pairs of disjoint positive labels. Drop branches below the weight required by §§180 and 182. For a triangle try deleting each edge in turn. Every triangle-free subgraph survives in some branch until rejected by weight. The program five_load.py thus excludes p = 22 and 21 externally, leaving 30 triples at 131 and three at 132. A surviving profile need not occur.
+
+---
+
+# Beyond K₄-free hosts
+
+## A pair in each four-clique
+
+### 184   Which pairs can be used?
+
+Let G be any finite graph. Impose the following condition on each four-clique Q of G. There are two vertices x,y in Q such that every common neighbor outside Q is adjacent to every vertex of Q.
+
+Equivalently, every maximal clique through xy contains Q. Indeed, a missing member of Q could be added to such a clique. Conversely, extend the triangle on x,y and any common neighbor outside Q to a maximal clique. It contains Q and so that common neighbor sees every member of Q.
+
+One sufficient condition is that each Q have an edge belonging to a unique maximal clique. The pair condition also allows more overlap. Take a complete graph on six vertices with just one edge missing. The four vertices off that edge belong to both maximal cliques, as does every pair among the four. Any such pair works for this Q. In every other four-clique an edge incident to an end of the missing edge belongs to a unique maximal clique.
+
+### 185   Preserving the original maximal cliques
+
+Among spanning subgraphs F of G choose one minimal under edge deletion such that every nonsingleton maximal clique of G contains a triangle of F or an edge lone in F. The graph G itself qualifies by §1.
+
+If F contains a four-clique Q, use its pair xy from §184 in G. Erase xy in F. Every original maximal clique containing both ends contains Q and hence still contains the triangle on the three vertices other than x. Inside any other original maximal clique no edge has changed. An edge there that was lone remains lone since deletion cannot create a common neighbor. This contradicts minimality.
+
+Thus F is K₄-free. The complement of any free set in F meets each original nonsingleton maximal clique. We need no assertion that this same set is free in G. For any target k, it suffices to find a free k-set in every K₄-free spanning subgraph of G.
+
+---
+
+# The transversal bound
+
+## A sufficient condition in terms of live edges
+
+### 186   At most four live neighbors
+
+Suppose each four-clique Q has a vertex x with at most four live neighbors in G. Three are already in Q. Every common neighbor of x and a partner in Q is live at x, since the three vertices form a triangle. There is room for at most one such neighbor outside Q. If that vertex misses some member y of Q, take y as the partner. Otherwise any partner works. This proves §184.
+
+Five would fail for this criterion. Add three independent vertices to a four-clique, each seeing all but one of the four, with three different omissions. The original four have live degrees 5, 5, 5 and 6, and each new vertex has live degree three. For every pair in the original four at least one of the three omissions lies outside the pair. The corresponding outsider sees both ends but misses that vertex.
+
+### 187   The conclusion at thirteen
+
+> If H(n) ≥ 13 and G satisfies §184, then τ(G) ≤ n − 13.
+
+Indeed the argument through §179 uses only the lower bound on H(n) and supplies a free thirteen-set in the K₄-free graph F of §185. Take its complement in the unchanged vertex set. The saving here is thirteen even when H(n) is larger.
+
+The program clique_reduction.py checks all 32,768 graphs on seven labeled vertices with a fixed four-clique. Of these 31,316 pass §184 and 29,647 have an edge private to one maximal clique in each four-clique. The program checks the original cliques after each of 76,980 deletions. The argument itself requires no enumeration.
+
+This is a partial result. Lean verification is pending. All four layer tests and the general Erdős problem remain open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
