@@ -748,9 +748,8 @@ version visit all positions once. Additional masks are subsets of
 the introduced edges. The same magnitude bound and valid nice tree
 are required. [Assembly.generate_cost](URMAssemblyCost.lean) bounds
 collection comparisons, program length in bits and index gates.
-Branch and key generation, the initial subset test and a sequential
-implementation still need bit costs. The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-is updated. The PDF awaits the coordinator's build.
+The next step prices the comparison of encoded keys, the initial
+subset test on a specified input layout and list access during execution.
 
 The coordinator's bakkie run `verify-20261226e` at `e2383db91aed`
 passed the old failure in [URMOutput](URMOutput.lean) and stopped
@@ -759,7 +758,48 @@ directly in the active case and obtains the child activity agreement
 from [RowJoin.order_spec](URMRowJoin.lean). The [verification record](../../../VERIFY-197.md)
 gives both diagnostics and the scope of the pending recheck.
 
+### Bit lists and key comparisons (PARTIAL, Lean UNVERIFIED)
+
+The subsequent bakkie check `verify-20261226f` at `aff786699459`
+passed the two slot diagnostics. The coordinator reported one error
+at [URMNumbering.lean](URMNumbering.lean), line 58, and one
+`sorryAx`. The first change after the PDF rebuild `dc69c8573e95`
+applies `renameGreedy` to the live subtype with the equivalence
+explicit before reducing the endpoint and score projections.
+The theorem statement is unchanged. The repair and everything
+after it await a fresh bakkie run.
+
+[Sequential.executeList_spec](URMSequentialProgram.lean) relates
+each prefix of the program to the entire stack of serialized cells
+and the untouched suffix. [Sequential.program_spec](URMSequentialSolver.lean)
+uses the actual list writer, decodes the answer and supplies the
+optimum, size histogram and both index maps. It retains the original
+validity, weight, requirement and decision coverage hypotheses.
+[Sequential.checked_program](URMSequentialChecked.lean) uses sorted
+edge positions and a prefix containing the requirement bits of all
+unintroduced pairs, loops included. The [prefix check](URMSequentialGuard.lean)
+uses at most $|V|^2$ OR gates. Failure leaves the program unread.
+
+[KeyBits.key_inj](URMKeyBitsRow.lean) records both dimensions and
+all fields, including inactive ranks. The [comparison](URMKeyBitsEquality.lean)
+uses one XOR and one OR for each common position and one final XOR.
+[KeyBits.combined_bound](URMKeyBitsTotal.lean) includes collection,
+the final root lookup, the initial test, the tape and one index walk.
+The [signed report](SIGNED-COUNTING.md) gives the separate counters.
+Construction of the sorted layout, row generation, canonicalization
+and the remaining control and wiring costs still need bit bounds.
+The [TeX](../../../preprints/general-urm-treewidth/paper.tex) is
+updated. The PDF awaits the coordinator's build.
+
 ### Finite checks
+
+[urm-sequential-audit.py](urm-sequential-audit.py) compared 450,582
+registers and 1,052 answers against the routed evaluator. On fixtures
+with at most two edges it ran 110 index round trips without caching.
+It also checked 450 arbitrary tapes and 1,586 requirement prefixes.
+[urm-key-bits-audit.py](urm-key-bits-audit.py) recovered 17,826 raw
+rows and checked the comparison order at 129 nodes. These replays
+share the Python assembler and slot model. They give no Lean evidence.
 
 [urm-assembly-audit.py](urm-assembly-audit.py) writes the instructions
 in right-fold order and tests two edge numberings. On thirteen trees

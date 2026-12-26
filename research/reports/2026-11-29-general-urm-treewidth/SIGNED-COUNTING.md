@@ -688,13 +688,114 @@ uses the nonnegative coefficients of this quadratic in $r$ to give
 $$
   p+\Phi_a(r)\le (D+\Phi_a(3D))2^{2A}.
 $$
-The three counters measure comparisons, bits and gates. They omit
-the final key lookup, input parsing, edge sorting and the preliminary
-subset test. Pricing branch generation, canonicalization and wiring
-in bit operations and implementing the evaluator on a sequential
-machine remain open. End-to-end time is still a written argument.
+The three counters measure comparisons, bits and gates. The following
+draft refines the key costs and counts specific list accesses.
+
+### Interpreting the serialized records (PARTIAL, Lean UNVERIFIED)
+
+The [reader](URMSequentialBits.lean) consumes a fixed number of bits
+and returns the unused tail. On a serialized record followed by any
+suffix, the result recovers both. [Sequential.sweep](URMSequentialSweep.lean)
+visits the head first and applies the switch after the recursive call.
+This implements the least-index priority of the selector circuit for
+arbitrary controls. Each operand makes a complete pass over sockets
+and then over stored cells. The skip path makes one further socket
+pass. Each instruction prepends one cell, newest first.
+
+[Sequential.executeList_spec](URMSequentialProgram.lean) identifies
+the stack bits after every prefix and the exact unused program suffix.
+The [final pass](URMSequentialEval.lean) consumes the output pin and
+writes the answer. For bank length $h=m(2+s)$ the measured reads
+and writes are
+$$
+ R(r)=U(r)+(3r+1)h+r^2c,\qquad T(r)=(r+1)c .
+$$
+There are $2\sum_{j<r}j+r=r^2$ cell reads from the stack.
+The formulas include $r=0$. The emitted answer and the answer
+wires agree, including all data of disabled cells.
+
+Each [conditioned call](URMSequentialProbe.lean) also reads the
+original bank and writes the changed bank. [Both walks](URMSequentialWalk.lean)
+accumulate the actual call counters. [Sequential.maps_spec](URMSequentialIndex.lean)
+recovers the wired indexer, including its gate counts, and gives
+$(\ell+1)R(r)+\ell h$ reads and $(\ell+1)T(r)+\ell h$ writes.
+Write $X_\ell(r)$ for their sum. The scalar filter uses the answer
+wires directly. [Sequential.program_spec](URMSequentialSolver.lean)
+decodes the emitted answer on the generated list and gives both
+inverse laws for the same family and coverage hypotheses as above.
+
+The [extended bank](URMSequentialInput.lean) begins with $g$ bits,
+one requirement for each unordered pair outside the introduced edge
+set, including diagonal pairs. The [test](URMSequentialGuard.lean)
+costs $g\le |V|^2$ reads and $g$ OR gates. On a hit it writes one
+disabled cell without reading the program. Otherwise the unused
+suffix is the original bank. [Sequential.checked_program](URMSequentialChecked.lean)
+uses the sorted edge order with no initial subset premise. The
+additional masks are subsets of the introduced edges. All the
+graph conclusions assume the supplied valid nice tree and weight bound.
+
+### Comparing encoded keys (PARTIAL, Lean UNVERIFIED)
+
+The [fields](URMKeyBitsFields.lean) preserve endpoint orientations
+and every token rank. For $b$ slots, $u$ private names and $v$
+occurrences, the [key](URMKeyBitsRow.lean) starts with the two
+dimensions in unary, each terminated by a zero. Then come both bag
+masks, the endpoint pairs, occurrence flags and token ranks. With
+$w=1+\lfloor\log_2\max(7b+1,b+u+v+1)\rfloor$ the length is
+$u+2v+2b+2+(b+3v)w$. For $u,v\le 3b$ this is at most
+$$
+ K_b=11b+2+10b(1+\lfloor\log_2(7b+1)\rfloor).
+$$
+The [equality predicate](URMKeyBitsEquality.lean) uses
+$2\min(i,j)+1$ gates for strings of lengths $i,j$. It combines
+the XORs with the mismatch at the first list end. The final XOR
+complements that result. The incoming key alone suffices to bound
+the gates by $L_b=2K_b+1$.
+
+The [right fold](URMKeyBitsGather.lean) accepts this decision
+procedure and retains the same book, ordered rows and comparison
+count. The counter uses the ordered keys of the actual suffix table
+at each insertion. The [root scan](URMKeyBitsScan.lean) returns the
+original source and adds at most one full table scan. Thus the
+[comparison gates](URMKeyBitsBudget.lean) satisfy
+$P_{\rm key}\le (p+S)L_b$. The [transfer sum](URMSequentialCost.lean)
+is quadratic with leading coefficient $(\ell+1)(1+c)$. Applying
+the same scaling estimate as for $\Phi_a$ yields the
+[combined bound](URMKeyBitsTotal.lean)
+$$
+ 2g+P_{\rm key}+\Phi_a(r)+X_\ell(r)
+ \le 2|V|^2+\big((D+1)L_b+\Phi_a(3D)+X_\ell(3D)\big)2^{2A}.
+$$
+This prices one initial prefix check and one index walk, including
+its initial solve. It aggregates gates, tape length and specified
+list transfers. The input and key encodings are assumed available.
+Generating the candidates, constructing canonical keys, preparing
+the layout and accounting for list control, temporary storage, head
+movement and wiring on a bit machine remain open. End-to-end time
+is still a written argument.
 
 ## 6. Checks and limits
+
+[urm-sequential-audit.py](urm-sequential-audit.py) evaluated the
+thirteen assembled programs by reading flat lists and using modular
+integer arithmetic. All 450,582 intermediate cells and 1,052 outputs
+agreed with the wired Python replay. On trees with at most two edges,
+110 all-size round trips used 594 conditioned calls without caching
+and agreed with sorted literal families. The formulas matched each
+pass and walk. Counting each query in a batch separately, the
+assembled tests charged 11,052,072,904 reads and 16,240,858 writes
+before the optional prefix. The 1,586 prefix tests read 10,608 bits
+and rejected 1,560 cases, including 1,458 with a required diagonal.
+For 450 further tapes with zero, all-one or seeded random bits,
+16,200 intermediate cells and 3,600 answers agreed.
+
+[urm-key-bits-audit.py](urm-key-bits-audit.py) recovered all 17,826
+raw rows at bag and private dimensions zero or one and occurrence
+counts zero through two. On the same thirteen trees it recovered
+the ordered table at each of 129 nodes. The 81,990 insertion tests
+and thirteen root tests included 35,857 unequal lengths. They used
+7,339,603 gates under the comparison rule. Both replays share the
+Python assembler and slot transitions. These are finite checks only.
 
 [urm-assembly-audit.py](urm-assembly-audit.py) ran on the twelve
 earlier fixtures and a star split over a nested join. On 129 nodes
