@@ -1,0 +1,17 @@
+seed 1148
+start 1148
+it=10 best=1149 (AG(10,3) doubling 2298) t=0s
+it=24 best=1152 (AG(10,3) doubling 2304) t=0s
+it=50 best=1153 (AG(10,3) doubling 2306) t=0s
+it=161 best=1154 (AG(10,3) doubling 2308) t=0s
+it=180 best=1155 (AG(10,3) doubling 2310) t=0s
+it=190 best=1158 (AG(10,3) doubling 2316) t=0s
+it=191 best=1159 (AG(10,3) doubling 2318) t=0s
+it=218 best=1160 (AG(10,3) doubling 2320) t=0s
+it=220 best=1161 (AG(10,3) doubling 2322) t=0s
+it=261 best=1165 (AG(10,3) doubling 2330) t=0s
+it=332 best=1167 (AG(10,3) doubling 2334) t=0s
+it=397 best=1169 (AG(10,3) doubling 2338) t=0s
+it=462 best=1173 (AG(10,3) doubling 2346) t=0s
+it=554 best=1175 (AG(10,3) doubling 2350) t=0s
+it=1228 best=1184 (AG(10,3) doubling 2368) t=0s
