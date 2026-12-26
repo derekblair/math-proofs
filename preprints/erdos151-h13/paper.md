@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–219 narrow the separate tests of §169. All four and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–227 narrow the separate tests of §169. All four and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -2435,6 +2435,96 @@ Put q = w(a). If Y has at least five vertices, each other v in X sees at most 6 
 ### 219   The smaller long test
 
 For 126 through 130 edges this removes respectively 5, 5, 5, 4 and 0 count triples, leaving 598, 504, 374, 232 and 109 in the external count. The check sparse_eight.py tests all 3,827 bipartite patterns of weight at least 40 on the two sides of §218 with at least nine positive vertices and fixed weight order on each side. None passes §189. The endpoint lists are unchanged. Lean is UNVERIFIED. The four layer tests and the general problem remain open.
+
+---
+
+# Seven blanks
+
+## The cost of a triple
+
+### 220   Retaining the degree term
+
+In the long-row test suppose t = 7 and s = 39. The positive weights of §216 sum to twelve. Give a vertex a charge q of three for a label of size four, one for a label of size three at residual degree six, and zero otherwise. Let b be the sum of q. The left side in §166 exceeds its stated lower bound by at least 2q. Indeed for four marks the difference is six, and for three it is twice the degree minus ten.
+
+Using J ≤ 7 in §165 gives H + 7 ≥ 520 + 63 − 546 + 2b. Hence
+
+> 60 + 4b ≤ 2H ≤ 72.
+
+Thus b ≤ 3. A four-mark label would force H ≥ 36. It has degree at most five and all its positive neighbors are doubles by disjointness. The remaining weight is nine, so H ≤ 15 + 81/4 < 36 by §103.
+
+### 221   The size of the support
+
+Let U consist of the doubles and triples and T of the triples. Write u and r for their sizes. Then u + r = 12. For y in U let d(y) and n(y) count neighbors in U and T. Write M for twice the edge count in U, k for twice that in T, and l for the sum of d over T, also the sum of n over U. Expanding the weights gives
+
+> 2H = M + 2l + k,     l ≤ 5r + b,     2k ≤ r².
+
+The last bound is Mantel's inequality. Every vertex of U has degree at most seven in Q. Repeat §158 with 34 − u in place of 24. For the sum B of internal degrees over the d neighbors, the same cutoff table gives B + 7d ≤ d² + u + 19. Summing cancels the squares against the sum of B. Thus 7M ≤ u(u + 19).
+
+---
+
+# Counting walks from triples
+
+## Two bounds on the same degrees
+
+### 222   The other endpoint
+
+Put S = Σ n² and P = Σ nd over U. These count ordered walks of length two in U from T to T and from T to U respectively. For distinct endpoints §189 bounds their common neighbors by the sum of their residual degrees minus ten. Adjacent endpoints have none.
+
+In S the diagonal costs l. Off the diagonal each pair x,y in T allows at most q(x) + q(y) walks. For P, starting at x in T, the diagonal costs d(x). Each of the u − 1 − d(x) other nonneighbors allows at most 2 + q(x). Hence
+
+> S ≤ l + 2(r − 1)b,     P ≤ (u − 1)(2r + b) − l.
+
+### 223   A short arithmetic check
+
+For integers n,d from zero to seven, n² + 2 ≥ 3n and n² + 6 ≥ 5n. Also 2d + 21n ≤ 2nd + 14 + 7n², by considering n = 0, n = 1 and n ≥ 2. Sum to obtain
+
+> 3l ≤ S + 2u,     5l ≤ S + 6u,     2M + 21l ≤ 2P + 14u + 7S.
+
+For each r from zero to six set u = 12 − r. Try b from zero to three and l from zero to 5r + b. Substitute the upper bounds in §222 for S and P and discard failures of the first two tests. Take the smaller integer upper bound for M from §221 and the last test above. With k at most the integer part of r²/2, the maxima of M + 2l + k − 4b in order are
+
+> 53, 57, 59, 58, 58, 58, 59.
+
+All are below sixty, contradicting §220. By §§166 and 216–218, every passing long layer with at least seven blanks has forty or more incidences.
+
+---
+
+# Reserving one row
+
+## Singleton bounds independent of the incidence sum
+
+### 224   Two degrees of three
+
+In a triangle-free graph on seven vertices of independence number at most three, two vertices of degree three force at least eight edges. If they are nonadjacent, deleting them removes six edges and leaves at least two by §22. Otherwise write xy for their edge. Their neighborhoods cover at most six vertices. Choose w outside both neighborhoods.
+
+The nonneighbors of w other than w have independence number at most two and thus induce maximum degree at most two. Each of x,y therefore has a neighbor in common with w. These neighbors differ by triangle freedom. Deleting x,y,w costs at least five plus two edges and leaves at least one on four vertices.
+
+Now suppose t = 7 and p ≥ 20. By §55 the groups have sizes 3,3,3,3,4,4. Reserve a row with three private vertices. The other groups cost at least 35 contacts in total, so x in §55 is at most 56 − 7 − 35 = 14. Any group of three costing only five misses two blanks of internal degree three by §55, impossible by the preceding argument. Thus the budget requires at least 12 + 7 + 3 · 6 + 2 · 10 = 57. Hence p ≤ 19.
+
+### 225   Two classes of blanks
+
+Suppose t = 8 and p ≥ 17. Reserve a row with fewest private vertices. The other five groups together have at least fifteen. By §55 they cost at least 4 · 15 − 25 = 35. Thus 20 ≤ x ≤ 64 − 8 − 35 = 21 and x is even. Each internal degree is two or three, since the nonneighbors have independence cap two and hence size at most five. So four blanks X have degree two and four Y have degree three.
+
+---
+
+# Counting contacts twice
+
+## Eight blanks permit at most sixteen singletons
+
+### 226   The cost on X
+
+For one group of size g write C for its contacts from all blanks and A for those from X. Each member of Y has at most one neighbor in the group by §35. Thus C − A ≤ 4. We claim
+
+> 17g ≤ 2(C + A) + 28.
+
+For g ≤ 2 use C ≥ 4g − 5. For g = 4 use C ≥ 12. For g = 3 we have C ≥ 7, and C ≥ 8 suffices. At seven contacts some blank y misses the group. Every such blank belongs to Y by §55.
+
+The four blanks nonadjacent to y other than y, together with the group, have independence cap three. The group is an independent triple. As in §35, the four blanks send at least five contacts to it. Thus at most two contacts come from the three blank neighbors of y. A second blank misses the group, so C − A ≤ 2 and A ≥ 5.
+
+Summed over the five groups, C is at most 64 − 20 − 8 = 36. Reserving the same row on X gives a sum of A at most 32 − 8 − 4 = 20. Thus 17 · 15 ≤ 2 · 56 + 5 · 28 = 252, impossible.
+
+### 227   Remaining counts
+
+At 126 through 130 edges the new bounds remove 28, 22, 16, 10 and 4 count triples respectively. The external check sparse_seven.py leaves 570, 482, 358, 222 and 105. These are necessary conditions. The endpoint lists are unchanged. Lean is UNVERIFIED. The four tests and the general problem remain open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

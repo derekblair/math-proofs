@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--219}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--227}
 \author{Math Proofs project}
 \date{26 December 2026}
 
@@ -20,8 +20,9 @@ using the smaller cutoffs and a graph on $60$ vertices. Sections
 196--213 extend the bound to hosts with restrictions on the links
 at four-cliques. In particular, two vertices of live degree at most
 six in each undetermined four-clique suffice. These proofs use none
-of the four layer tests. Sections 216--219 sharpen the separate
-long-row test at eight blanks.
+of the four layer tests. Sections 216--227 require forty incidences
+in the separate long-row test with seven or eight blanks and bound
+the singleton counts in both cases.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -2102,7 +2103,172 @@ $5,5,5,4,0$ scalar triples. The external counts are now
 $598,504,374,232,109$. These are necessary conditions only.
 The endpoint lists are unchanged.
 
+\section*{Seven blanks (Sections 220--223)}
+
+\begin{proposition}
+A passing layer with all six rows of size at least six and at least
+seven blanks has at least forty incidences.
+\end{proposition}
+\begin{proof}
+There are at most eight blanks. By the preceding proposition and
+Section 166, only $t=7$, $s=39$ needs to be excluded. As before,
+$w=(i-1)_+$ on a label of size $i$. The total weight is twelve.
+
+For residual degree $d$ let $q=3$ if $i=4$, $q=1$ if $i=3$ and
+$d=6$, and $q=0$ otherwise. Put $b=\sum q$. With
+$C(i)=\binom{6-i}{2}$ and $a(i)=i(9-i)/2$, the vertex bound of
+Section 166 sharpens to
+\[
+ (9-i)C(i)+d(a(i)-7)\ \ge\ 70+9\mathbf1_{i=0}-14i+2q .
+\]
+Indeed the surplus for $i=4$ is six, and for $i=3$ it is $2d-10$.
+In Section 165 the blank allowance is at most seven. Consequently
+\[
+ H+7\ge520+9\cdot7-14\cdot39+2b,\qquad 60+4b\le2H\le72 .
+\]
+In particular $b\le3$. A four-mark vertex would force $H\ge36$.
+Its positive neighbors are doubles by label disjointness, and its
+degree is at most five. The remaining vertices have total weight
+nine. By Section 103 we would have $H\le3\cdot5+9^2/4<36$.
+
+Let $U$ consist of all doubles and triples, $T$ of the triples.
+Set $u=|U|$, $r=|T|$, $M=2e(U)$ and $k=2e(T)$. Write $d_y,n_y$
+for the degrees of $y\in U$ into $U,T$, respectively. Put
+$\ell=\sum_{x\in T}d_x=\sum_{y\in U}n_y$. Expansion of
+$w=\mathbf1_U+\mathbf1_T$, the degree bounds and Mantel's inequality
+give
+\[
+ u+r=12,\qquad 2H=M+2\ell+k,\qquad
+ \ell\le5r+b,\qquad 2k\le r^2 .
+\]
+To bound $M$, use the outside count of Section 158 at arbitrary
+$u$. A vertex of internal degree $d$ has an independent set of $d$
+neighbors in $U$. Let $B$ sum their internal degrees. They have
+at most $7d-B$ contacts outside $U$. The missed vertices there
+have independence number at most $8-d$. Thus
+$34-u+B<R_d+7d$ for the cutoffs
+\[
+ (R_0,\ldots,R_7)=(37,30,24,18,14,9,6,3).
+\]
+Since $R_d+14d\le d^2+54$, we have $B+7d\le d^2+u+19$.
+Summing cancels $\sum B=\sum d_y^2$ and gives $7M\le u(u+19)$.
+
+Now $S=\sum_{y\in U}n_y^2$ counts walks of length two in $U$ from
+$T$ to $T$, and $P=\sum_{y\in U}n_yd_y$ counts such walks from $T$
+to $U$. The diagonal contributes $\ell$ to each. By the deletion in
+Section 189, distinct endpoints have at most the sum of their
+residual degrees minus ten common neighbors. Adjacent endpoints
+have none. For $S$ each ordered pair $x,z$ of distinct triples
+therefore allows at most $q_x+q_z$ walks. For $P$ the other
+$u-1-d_x$ nonneighbors of $x\in T$ allow at most $2+q_x$ each.
+It follows that
+\[
+ S\le\ell+2(r-1)b,\qquad P\le(u-1)(2r+b)-\ell .
+\]
+For integers $0\le n,d\le7$ we have $3n\le n^2+2$,
+$5n\le n^2+6$ and $2d+21n\le2nd+14+7n^2$. For the last inequality
+consider $n=0$, $n=1$ and $n\ge2$ separately. Summing yields
+\[
+ 3\ell\le S+2u,\qquad 5\ell\le S+6u,\qquad
+ 2M+21\ell\le2P+14u+7S.
+\]
+For each $r=0,\ldots,6$ set $u=12-r$. Try $0\le b\le3$ and
+$0\le\ell\le5r+b$. Use the upper bounds on $S,P$ and discard
+failures of the first two tests above. Set
+\[
+ M_0=\min\left\{\left\lfloor\frac{u(u+19)}7\right\rfloor,
+ \left\lfloor\frac{2P+14u+7S-21\ell}2\right\rfloor\right\}.
+\]
+The maxima of $M_0+2\ell+\lfloor r^2/2\rfloor-4b$ are, in order,
+$53,57,59,58,58,58,59$. Each is below sixty, a contradiction.
+\end{proof}
+
+\section*{Singleton bounds (Sections 224--227)}
+
+\begin{lemma}
+In a triangle-free graph of order seven and independence number at
+most three, two vertices of degree three force at least eight edges.
+\end{lemma}
+\begin{proof}
+If the two vertices are nonadjacent, deleting both removes six
+edges and leaves at least two by Section 22. Otherwise write $xy$
+for their edge. Choose $w$ outside both open neighborhoods, which
+together cover at most six vertices. The nonneighbors of $w$ other
+than $w$ have independence number at most two, hence induce maximum
+degree at most two. Each of $x,y$ has a neighbor in common with $w$,
+and these neighbors differ by triangle freedom. Deleting $x,y,w$
+removes at least $5+2$ edges and leaves at least one on four vertices.
+\end{proof}
+
+\begin{proposition}
+In a passing layer, seven blanks imply $p\le19$ and eight blanks
+imply $p\le16$, where $p$ counts singleton labels. Neither assertion
+needs a bound on $s$ or a lower bound on row lengths.
+\end{proposition}
+\begin{proof}
+Let $D$ be the blanks, $x=2e(D)$ and $g_i$ the sizes of the six
+private groups. Let $C_i$ count edges from $D$ to group $i$. Each
+blank sees every row. For any mark $a$, reserving its full row gives
+\[
+ x+t+\sum_{i\ne a}C_i\le8t.
+\]
+First take $t=7$ and $p\ge20$. By Section 55 the groups have sizes
+$3,3,3,3,4,4$. Reserve a row with three private vertices.
+The other groups cost at least $3\cdot5+2\cdot10=35$, so
+$x\le56-7-35=14$. A group of three with only five contacts misses
+at least two blanks. By Section 55 each missed blank has internal
+degree three, contrary to the lemma. The left side of the budget
+is therefore at least $12+7+3\cdot6+2\cdot10=57$, impossible.
+
+Take $t=8$ and $p\ge17$. Reserve a row with fewest private vertices.
+The remaining groups have at least fifteen vertices between them.
+Since $C_i\ge4g_i-5$ by Section 55, we get
+$20\le x\le64-8-35=21$, hence $x=20$. In $D$ every vertex has
+degree at most three and at least two, since its nonneighbors other
+than itself have independence number at most two and order at most
+five. There are four blanks $X$ of degree two and four $Y$ of
+degree three.
+
+Write $A_i$ for the contacts from $X$ to group $i$. Dropping
+subscripts, we claim
+\[
+ 17g\le2(C+A)+28 .
+\]
+By Section 35 the graph on $D$ and this group has independence
+number at most four and hence maximum degree at most four.
+Thus each member of $Y$ contributes at most one contact and
+$C-A\le4$. For $g\le2$ use $C\ge4g-5$, and for $g=4$ use
+$C\ge12$. For $g=3$ we have $C\ge7$, and $C\ge8$ suffices.
+
+Suppose $g=3$, $C=7$. Some blank $y$ misses the group. Every
+missed blank belongs to $Y$ by Section 55. The four nonneighbors
+of $y$ in $D$ other than $y$, together with the private group,
+have independence number at most three. The group is an independent
+triple. Each of the four must see it, and no two may have the same
+unique neighbor in it by the exchange of Section 35. Thus the four
+send at least five contacts, leaving at most two for the three
+blank neighbors of $y$. A second blank misses the group, so
+$C-A\le2$ and $A\ge5$.
+
+The five groups outside the reserved row have $\sum C_i\le36$.
+Reserving the same row just on $X$ gives $\sum A_i\le32-8-4=20$.
+Summing our claim gives the contradiction
+$255\le2(36+20)+5\cdot28=252$.
+\end{proof}
+
+The external check \texttt{sparse\_seven.py} independently maximizes
+the walk bound over multisets of the $n_y$. It also inspects all
+$198{,}440$ labeled graphs on seven vertices with at most seven
+edges. For the ten-edge graph on eight blanks it enumerates
+private neighborhoods with repetition. The minima of $C+A$ at
+$g=0,\ldots,4$ are $0,0,4,12,20$.
+
+At $126$ through $130$ edges, the three restrictions together remove
+$28,22,16,10,4$ scalar triples respectively. The remaining counts
+are $570,482,358,222,105$. These are upper bounds on the numbers
+of realizable triples. The endpoint lists are unchanged.
+
 \medskip
 \noindent The general problem and the four layer tests remain open.
-Tranche 47 Lean is UNVERIFIED. Both updated PDFs await the coordinator.
+Tranche 48 Lean is UNVERIFIED. Both updated PDFs await the coordinator.
 \end{document}
