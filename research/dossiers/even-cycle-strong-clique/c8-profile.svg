@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="812" height="446" viewBox="0 0 812 446" role="img" aria-labelledby="title desc">
+  <title id="title">Largest strong clique without an eight-cycle</title>
+  <desc id="desc">The maxima for degree caps zero to ten are 0, 1, 5, 10, 14, 19, 23, 28, 35, 42, 49. At six the maximum exceeds the predicted 21 by two. At every integer from seven on it equals 7d minus 21.</desc>
+  <rect width="812" height="446" fill="#fff"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#183449" font-size="15">
+    <text x="74" y="34" font-size="19" font-weight="bold">Strong edges</text>
+    <g stroke="#d9e2e7">
+      <path d="M74 67H752 M74 127H752 M74 187H752 M74 247H752 M74 307H752"/>
+    </g>
+    <path d="M74 57V367H752" fill="none" stroke="#476072" stroke-width="1.5"/>
+    <g text-anchor="end">
+      <text x="60" y="72">50</text><text x="60" y="132">40</text><text x="60" y="192">30</text>
+      <text x="60" y="252">20</text><text x="60" y="312">10</text><text x="60" y="372">0</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="74" y="393">0</text><text x="140" y="393">1</text><text x="206" y="393">2</text>
+      <text x="272" y="393">3</text><text x="338" y="393">4</text><text x="404" y="393">5</text>
+      <text x="470" y="393" font-weight="bold" fill="#ac3818">6</text><text x="536" y="393">7</text>
+      <text x="602" y="393">8</text><text x="668" y="393">9</text><text x="734" y="393">10</text>
+      <text x="404" y="428" font-size="17">Degree cap d</text>
+    </g>
+    <path d="M272 367L734 73 M118 144H154" stroke="#58677b" stroke-dasharray="7 5" stroke-width="2.5" fill="none"/>
+    <g fill="#006b69" stroke="white" stroke-width="1.5">
+      <circle cx="136" cy="106" r="6"/>
+      <circle cx="74" cy="367" r="6"/><circle cx="140" cy="361" r="6"/><circle cx="206" cy="337" r="6"/>
+      <circle cx="272" cy="307" r="6"/><circle cx="338" cy="283" r="6"/><circle cx="404" cy="253" r="6"/>
+      <circle cx="536" cy="199" r="6"/><circle cx="602" cy="157" r="6"/>
+      <circle cx="668" cy="115" r="6"/><circle cx="734" cy="73" r="6"/>
+    </g>
+    <text x="166" y="111">Exact maximum</text>
+    <text x="166" y="149">7d − 21</text>
+    <path d="M470 246V367" stroke="#ac3818" stroke-dasharray="2 4"/>
+    <circle cx="470" cy="241" r="4" stroke="#58677b" stroke-width="2" fill="white"/>
+    <circle cx="470" cy="229" r="6" stroke="white" stroke-width="1.5" fill="#ac3818"/>
+    <path d="M466 223L430 185H380" stroke="#ac3818" stroke-width="1.5" fill="none"/>
+    <text x="378" y="173" fill="#ac3818" font-size="18" font-weight="bold">23 edges</text>
+    <text x="485" y="258" fill="#46586c">21 predicted</text>
+    <text x="614" y="206" font-size="15" fill="#006b69">Equal for d ≥ 7</text>
+  </g>
+</svg>
