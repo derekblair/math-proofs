@@ -8,6 +8,7 @@ checks and the status of each phase. All phases must pass for success.
 import argparse
 from collections import Counter
 from graphlib import TopologicalSorter
+from hashlib import sha256
 import json
 from runpy import run_path
 import os
@@ -36,6 +37,8 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "directValue_eq", "directKernel", "directSweep", "directInterpolation",
            "lag_budget_range", "pairedReplayBound", "adaptiveReplayBound",
            "Segment.check_trace", "Segment.both_traces", "Segment.both_cutoffs", "Segment.both_machines",
+           "Segment.complete", "Segment.accepts_iff", "Segment.canonical_existsUnique",
+           "Segment.search_exact", "Segment.search_agrees", "paired_barrier", "proper_barrier",
            "proper_live", "Segment.outside_live", "stillRunning_iff",
            "oneEdge_lower", "degree_lower", "paired_degree", "adaptive_degree",
            "proper_traces", "proper_machines", "paired_floor", "Segment.calls_eq",
@@ -43,6 +46,8 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
 COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.BooleanTime.mono",
                "HasseVertexCoverFPT.labels_eight_raw", "HasseVertexCoverFPT.labels_eight_input",
                "HasseCounting.Stack.Trace.same_end", "HasseCounting.Stack.Runs.same_end",
+               "HasseCounting.Stack.Trace.halt_length", "HasseCounting.Stack.Tracks.loop_of",
+               "HasseCounting.Stack.Loop.track_orders", "HasseCounting.Stack.Loop.track_loop",
                "HasseCounting.Stack.Compared.loop_of", "HasseCounting.Stack.Odometer.sweep_control",
                "HasseCounting.Stack.Loop.visits_eq", "HasseCounting.Stack.Loop.visits_pos",
                "HasseCounting.Stack.Loop.compare_trial", "HasseCounting.Stack.Loop.compare_loop",
@@ -292,7 +297,65 @@ def replay_kernel(order, env, log):
         raise RuntimeError(f"Failed replay batches (exit code, modules): {failed}")
 
 
-def build(order, graph, requests, work):
+def git_head(root):
+    """A source export or a prebuilt library may have no checkout metadata."""
+    if (root / ".git").exists():
+        return subprocess.check_output(["git", "rev-parse", "--verify", "HEAD"],
+                                       cwd=root, text=True).strip()
+    return None
+
+
+def source_state():
+    """Hash the same scope before planning and again after the last phase."""
+    paths = [path for tree in TREES for path in tree.glob("*.lean")]
+    paths.extend([AUDIT, CHECKS, LEAN / "lean-toolchain", LEAN / "lakefile.lean",
+                  LEAN / "lake-manifest.json"])
+    paths.extend(REPORT / name for name in (
+        "check.sh", "check-machine.py", "check_flow.py", "check_segments.py",
+        "check_interpolation.py", "check_lagrange.py", "check-time-bounds.py",
+        "le-vertex-cover-fpt.py"))
+    root = LEAN.parent
+    return {"HEAD": git_head(root),
+            "sources": {str(p.relative_to(root)): sha256(p.read_bytes()).hexdigest()
+                        for p in paths}}
+
+
+def package_state(manifest, search):
+    """Inspect Git checkouts backing Lake's library paths, including symlinks."""
+    libs = [(LEAN / p).resolve() for p in search.split(os.pathsep) if p]
+    packages = {}
+    for pkg in manifest["packages"]:
+        if pkg["type"] != "git":
+            continue
+        name = pkg["name"]
+        if name == "mathlib":
+            # Match the library that supplies the report's `import Mathlib`.
+            lib = next((p for p in libs if (p / "Mathlib.olean").is_file()), None)
+        else:
+            expected = (LEAN / manifest["packagesDir"] / name / ".lake/build/lib/lean").resolve()
+            lib = expected if expected in libs else None
+        head = dirty = None
+        if lib and lib.parts[-4:] == (".lake", "build", "lib", "lean"):
+            root = lib.parents[3]
+            head = git_head(root)
+            if head:
+                dirty = bool(subprocess.check_output(
+                    ["git", "--no-optional-locks", "status", "--porcelain", "--untracked-files=no"],
+                    cwd=root, text=True).strip())
+        packages[name] = {"pin": pkg["rev"], "HEAD": head, "tracked_changes": dirty,
+                          "library": str(lib) if lib else None}
+    return packages
+
+
+def changed_inputs(before, after):
+    changed = ["HEAD"] if before["HEAD"] != after["HEAD"] else []
+    for field in ("sources", "packages"):
+        a, b = before[field], after[field]
+        changed.extend(sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k)))
+    return changed
+
+
+def build(order, graph, requests, work, *, initial=None):
     """Preserve the new outputs for inspection. Never reuse a report object."""
     work.mkdir()
     logs = work / "logs"
@@ -303,14 +366,42 @@ def build(order, graph, requests, work):
             print(message, file=summary)
         print(message, flush=True)
 
+    before = initial if initial is not None else source_state()
     env = os.environ.copy()
+    env.pop("LEAN_PATH", None)
     env["ELAN_TOOLCHAIN"] = (LEAN / "lean-toolchain").read_text().strip()
     manifest = json.loads((LEAN / "lake-manifest.json").read_text())
     rev = next(p["rev"] for p in manifest["packages"] if p["name"] == "mathlib")
     status(f"Pins: {env['ELAN_TOOLCHAIN']}, Mathlib {rev}")
     deps = subprocess.check_output(["lake", "env", "printenv", "LEAN_PATH"],
-                                   cwd=LEAN, env=env, text=True)
-    env["LEAN_PATH"] = str(work) + os.pathsep + deps.strip()
+                                   cwd=LEAN, env=env, text=True).strip()
+    env["LEAN_PATH"] = str(work) + os.pathsep + deps
+    before["packages"] = package_state(manifest, deps)
+    (logs / "inputs-before.json").write_text(json.dumps(before, indent=2, sort_keys=True) + "\n",
+                                            encoding="utf-8")
+    status(f"Inputs: {len(before['sources'])} files, HEAD {before['HEAD'] or 'unavailable'}")
+    for name, info in before["packages"].items():
+        if info["HEAD"] is None:
+            status(f"{name}: pin unconfirmed (no checkout for resolved library)")
+        elif info["HEAD"] != info["pin"]:
+            status(f"{name}: FAILED, checkout {info['HEAD']} differs from pin {info['pin']}")
+            raise SystemExit(f"Dependency revision mismatch: {name}")
+        else:
+            status(f"{name}: HEAD {info['HEAD']}, tracked changes: {info['tracked_changes']}")
+    try:
+        run_phases(order, graph, requests, work, env, logs, status)
+    finally:
+        after = source_state()
+        after["packages"] = package_state(manifest, deps)
+        (logs / "inputs-after.json").write_text(json.dumps(after, indent=2, sort_keys=True) + "\n",
+                                               encoding="utf-8")
+        if changed := changed_inputs(before, after):
+            status(f"Inputs FAILED, changed during verification: {changed}")
+            raise SystemExit("Discard the results and rerun on unchanged inputs.")
+    status("Fresh compilation, audit, executable checks and kernel replay passed.")
+
+
+def run_phases(order, graph, requests, work, env, logs, status):
     flags = ["lean", "-j2", "--trust=0", "-DwarningAsError=true"]
 
     compile_log = logs / "compile.log"
@@ -357,7 +448,6 @@ def build(order, graph, requests, work):
             status(f"{name} PASSED")
     if failed:
         raise SystemExit(f"Failed phases: {', '.join(failed)}. See {logs}.")
-    status("Fresh compilation, audit, executable checks and kernel replay passed.")
 
 
 if __name__ == "__main__":
@@ -365,10 +455,11 @@ if __name__ == "__main__":
     parser.add_argument("--order", action="store_true", help="print dependency order")
     parser.add_argument("--build", type=Path, metavar="NEW_DIR", help="build and replay on a Lean host")
     args = parser.parse_args()
+    initial = source_state() if args.build else None
     modules, dependencies, requested = plan()
     if args.order:
         print(*(file.stem for file in modules), flush=True)
     if args.build:
-        build(modules, dependencies, requested, args.build.resolve())
+        build(modules, dependencies, requested, args.build.resolve(), initial=initial)
     else:
         print("Static checks only. No Lean verification performed.")

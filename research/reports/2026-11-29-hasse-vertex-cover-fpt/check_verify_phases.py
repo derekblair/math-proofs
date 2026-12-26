@@ -1,6 +1,9 @@
 """Exercise the machine verification driver with synthetic processes only."""
 from contextlib import redirect_stdout
+from hashlib import sha256
 from io import StringIO
+import json
+import os
 from pathlib import Path
 import re
 from runpy import run_path
@@ -14,13 +17,28 @@ build = driver["build"]
 
 
 class PhaseTests(TestCase):
-    def simulate(self, failures=(), *, invalid=()):
+    def simulate(self, failures=(), *, invalid=(), drift=None, bad_pin=False):
         order = [Path(f"M{i}.lean") for i in range(17)]
         graph = {file.stem: [] for file in order}
         graph["M1"] = ["M0"]
         calls = []
 
+        def inputs():
+            return {"HEAD": "new" if drift == "HEAD" and calls else "old",
+                    "sources": {"M0.lean": "new" if drift == "M0.lean" and calls else "old"}}
+
+        def packages(_, search):
+            self.assertEqual(search, "/fixture")
+            head = "new" if bad_pin or (drift == "mathlib" and calls) else "old"
+            return {"mathlib": {"HEAD": head, "pin": "old", "tracked_changes": False}}
+
+        def lake(args, **kwargs):
+            self.assertEqual(args, ["lake", "env", "printenv", "LEAN_PATH"])
+            self.assertNotIn("LEAN_PATH", kwargs["env"])
+            return "/fixture\n"
+
         def process(args, **kwargs):
+            self.assertEqual(kwargs["env"]["LEAN_PATH"], str(work) + os.pathsep + "/fixture")
             cmd = args[0]
             if cmd == "leanchecker":
                 self.assertEqual(kwargs["env"]["LEAN_NUM_THREADS"], "1")
@@ -40,18 +58,24 @@ class PhaseTests(TestCase):
         # Even the environment query is mocked. No Lean tools, dependency
         # checkout, or fake compiled files are needed for these tests.
         with TemporaryDirectory(prefix="hasse-check-") as tmp, \
-                patch("subprocess.check_output", return_value="/fixture"), \
+                patch.dict(os.environ, LEAN_PATH="/ambient"), \
+                patch("subprocess.check_output", side_effect=lake), \
                 patch("subprocess.Popen") as popen, patch.object(Path, "is_file", return_value=True), \
-                patch.dict(build.__globals__, check_audit=validate, check_replays=validate), \
+                patch.dict(build.__globals__, check_audit=validate, check_replays=validate,
+                           source_state=inputs, package_state=packages), \
                 redirect_stdout(StringIO()):
             popen.side_effect = process
             work = Path(tmp) / "objects"
-            if failures or invalid:
+            if failures or invalid or drift or bad_pin:
                 with self.assertRaises(SystemExit):
                     build(order, graph, [], work)
             else:
                 build(order, graph, [], work)
             logs = {path.stem: path.read_text() for path in (work / "logs").glob("*.log")}
+            before = json.loads((work / "logs/inputs-before.json").read_text())
+            if not bad_pin:
+                after = json.loads((work / "logs/inputs-after.json").read_text())
+                self.assertEqual(driver["changed_inputs"](before, after), [drift] if drift else [])
         return calls, logs
 
     def test_success(self):
@@ -85,6 +109,60 @@ class PhaseTests(TestCase):
         self.assertIn("M16", calls)
         self.assertIn("compile FAILED", logs["summary"])
         self.assertEqual(set(logs), {"summary", "compile"})
+
+    def test_changed_inputs_invalidate_completed_run(self):
+        for item in ["HEAD", "M0.lean", "mathlib"]:
+            with self.subTest(item=item):
+                _, logs = self.simulate(drift=item)
+                self.assertIn("execution PASSED", logs["summary"])
+                self.assertIn(f"changed during verification: ['{item}']", logs["summary"])
+                self.assertNotIn("kernel replay passed.", logs["summary"])
+
+    def test_wrong_checkout_blocks_compilation(self):
+        calls, logs = self.simulate(bad_pin=True)
+        self.assertEqual(calls, [])
+        self.assertIn("mathlib: FAILED", logs["summary"])
+
+
+class InputTests(TestCase):
+    def test_source_scope_and_membership(self):
+        with patch.dict(build.__globals__, git_head=lambda _: "commit"):
+            state = driver["source_state"]()
+        self.assertEqual(state["HEAD"], "commit")
+        sources = state["sources"]
+        for path in [driver["AUDIT"], driver["CHECKS"], driver["REPORT"] / "check-machine.py",
+                     driver["LEAN"] / "lake-manifest.json",
+                     *(p for tree in driver["TREES"] for p in tree.glob("*.lean"))]:
+            key = str(path.relative_to(driver["LEAN"].parent))
+            self.assertEqual(sources[key], sha256(path.read_bytes()).hexdigest())
+        before = {**state, "packages": {}}
+        after = {**before, "sources": dict(sources)}
+        del after["sources"]["lean/HasseCoverAudit.lean"]
+        after["sources"]["new.lean"] = "added"
+        self.assertEqual(driver["changed_inputs"](before, after),
+                         ["lean/HasseCoverAudit.lean", "new.lean"])
+
+    def test_resolved_library_precedence_and_missing_metadata(self):
+        manifest = {"packagesDir": ".lake/packages", "packages": [
+            {"type": "git", "name": "mathlib", "rev": "expected"}]}
+        with TemporaryDirectory(prefix="hasse-libs-") as tmp, \
+                patch("subprocess.check_output", side_effect=["actual\n", " M file\n"]):
+            lib = Path(tmp) / "shared/.lake/build/lib/lean"
+            lib.mkdir(parents=True)
+            (lib / "Mathlib.olean").touch()
+            (lib.parents[3] / ".git").touch()
+            link = Path(tmp) / "link"
+            link.symlink_to(lib, target_is_directory=True)
+            external = Path(tmp) / "external"
+            external.mkdir()
+            (external / "Mathlib.olean").touch()
+            resolve = driver["package_state"]
+            info = resolve(manifest, os.pathsep.join(map(str, [link, external])))["mathlib"]
+            self.assertEqual(info, {"pin": "expected", "HEAD": "actual", "tracked_changes": True,
+                                    "library": str(lib.resolve())})
+            other = resolve(manifest, os.pathsep.join(map(str, [external, link])))["mathlib"]
+            self.assertIsNone(other["HEAD"])
+            self.assertEqual(other["library"], str(external.resolve()))
 
 
 class ReceiptTests(TestCase):
