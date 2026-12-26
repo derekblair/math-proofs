@@ -53,6 +53,7 @@ theorem answers (h : Supplies P v make) :
     simpa only [Selection,Fintype.card_fun,Fintype.card_fin,Fintype.card_bool,pow_mul] using bound
   have fits := CountWord.reduce (P.code.N*P.code.N+1) (finish P.code.N (make w).2.1 (make w).2.2)
   rw [ok] at fits
+  change value (reply (make w)) = Sheets.counter P v d
   rw [reply,size]
   refine CountWord.exact_value fits (by simp [takeB]) ?_
   rw [pow_succ]

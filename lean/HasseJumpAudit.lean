@@ -1830,7 +1830,8 @@ example (n : ℕ) (p : CountProgram.Plan) (f : CountProgram.Flags) :
   -- The integer memory is now [16,4,2,1,-1]. At width three the
   -- leading cell has wrapped to zero. Add its negation and cancel 16.
   let q := p ++ [[(0,4)]]
-  let ans := CountProgram.run 3 q [(1,4),(0,4),(2,3),(50,0)]
+  -- In q the cell for 1 has moved to address 4. Read 16 - 16 + 4 + 0.
+  let ans := CountProgram.run 3 q [(1,4),(0,4),(2,4),(50,0)]
   unless ans == [false,false,true] do throw (IO.userError "wrapped table products")
   unless CountProgram.run 3 p [] == [false,false,false] do
     throw (IO.userError "empty signed sum")

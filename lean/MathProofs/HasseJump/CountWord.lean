@@ -42,6 +42,7 @@ theorem reduce (k : ℕ) (x : Word) : Represents k (takeB k x) (value x) := by
     rw [List.take_append_drop,List.length_take,min_eq_left (le_of_not_ge h)] at split
     apply Int.modEq_iff_add_fac.mpr
     refine ⟨(value (x.drop k) : ℤ),?_⟩
+    unfold Binary.low
     exact_mod_cast split
 
 def plus (k : ℕ) (x y : Word) : Word := takeB k (Binary.add x y)
@@ -53,7 +54,7 @@ theorem plus_spec (hx : Represents k x a) (hy : Represents k y b) :
     Represents k (plus k x y) (a+b) := by
   have h := reduce k (Binary.add x y)
   rw [Binary.value_add,Nat.cast_add] at h
-  exact h.trans (hx.add hy)
+  exact Int.ModEq.trans h (Int.ModEq.add hx hy)
 
 def minusOne (k : ℕ) : Word := (List.range k).map fun _ => true
 
@@ -82,7 +83,7 @@ theorem digit_bound (k : ℕ) (x ds : Word) :
   induction ds using List.reverseRecOn with
   | nil => exact Nat.zero_le _
   | append_singleton ds d _ =>
-    rw [List.foldl_append,List.foldl_cons,List.foldl_nil,digit,plus_length]
+    simp only [List.foldl_append,List.foldl_cons,List.foldl_nil,digit,plus_length,le_refl]
 
 private theorem horner (k : ℕ) (x y : Word) :
     Represents k (times k x y) ((value x : ℤ) * value y) := by
@@ -91,7 +92,7 @@ private theorem horner (k : ℕ) (x y : Word) :
   | cons d y ih =>
     have dbl : Represents k (false :: times k x y) (2 * ((value x : ℤ) * value y)) := by
       simp only [Represents,Binary.value,Bool.toNat_false,zero_add,Nat.cast_mul,Nat.cast_ofNat]
-      exact ih.mul_left 2
+      exact Int.ModEq.mul_left 2 ih
     have bit : Represents k (bif d then x else []) ((value x : ℤ) * d.toNat) := by
       cases d <;> simp [Represents,Binary.value]
     have e : (value x : ℤ) * value (d :: y) =
@@ -103,7 +104,7 @@ private theorem horner (k : ℕ) (x y : Word) :
 
 theorem times_spec (hx : Represents k x a) (hy : Represents k y b) :
     Represents k (times k x y) (a*b) :=
-  (horner k x y).trans (hx.mul hy)
+  Int.ModEq.trans (horner k x y) (Int.ModEq.mul hx hy)
 
 section Cost
 variable {A : Type} [Code A] {M : CostModel} {K : A → ℕ} {X Y : A → Word}
