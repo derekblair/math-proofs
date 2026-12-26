@@ -41,7 +41,8 @@ theorem restored_total (t : (blank L).card = 6) (p : (once L).card = 18)
   simp only [sum_const,smul_eq_mul,mul_one] at eq
   have num : pairs.card = 15 := by rw [pairs,card_powersetCard,card_univ,Fintype.card_fin]
   unfold restoredOrder
-  rw [sum_add_distrib,sum_const,smul_eq_mul,num,eq,total] <;> decide
+  rw [sum_add_distrib,sum_const,smul_eq_mul,num,eq]
+  omega
 
 def Restored (L : Point → Label) : Prop :=
   (∑ K ∈ pairs, restoredOrder L K) = 390 ∧
@@ -85,7 +86,8 @@ theorem restored_of_sum (totalOrder : (∑ K ∈ pairs, restoredOrder L K) = 390
     rw [(mem_filter.mp i).2]
     decide
   have sub : D ⊆ pairs := filter_subset _ _
-  have total := (sum_le_sum each).trans (sum_le_sum_of_subset sub)
+  have bound := sum_le_sum_of_subset (f := fun K => improved (restoredOrder L K)) sub
+  have total := (sum_le_sum each).trans bound
   rw [sum_const,smul_eq_mul] at total
   change D.card ≤ 2
   omega
