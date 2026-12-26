@@ -122,12 +122,13 @@ SOURCES = {
     "CoverFlow": ("interCost Cover.readCost bumpCost Cover.markCost Cover.pairCost rowCost "
                   "scanCost listCost Cover.initCost coverCost"),
     "CensusFlow": "Census.stepCost labelCost initCost censusCost",
+    "CoreDispatch": "shortcutCost", "DispatchTime": "emptyBudget",
     "OrderSetup": "setupCost", "OrderLoop": "sweepCost", "Controller": "ordFactor",
 }
 
 
 def body(module, local):
-    filename = module if module.startswith("CoMoM") else "Hasse" + module
+    filename = module if module.startswith(("CoMoM", "VertexCover")) else "Hasse" + module
     text = Path(__file__).with_name(filename + ".lean").read_text(encoding="utf-8")
     (args, expr), = re.findall(
         rf"^(?:private )?(?:noncomputable )?def {local} (.+?) :=(.*(?:\n  .*)*)", text, re.M)
@@ -164,6 +165,11 @@ VIEWS = {
         "Points.gridFactor k": "grid", "pointFactor pairedPrograms k": "point"}),
     "pairedFactor": ("PairedTime", "k round", {
         "Ctrl.ordFactor": "ordFactor", "(pairedRoundFactor k)": "round"}),
+    "adaptiveRoundFactor": ("DispatchTime", "round", {"pairedRoundFactor k": "round"}),
+    "adaptiveFactor": ("DispatchTime", "k round", {
+        "Ctrl.ordFactor": "ordFactor", "(adaptiveRoundFactor k)": "round"}),
+    "adaptiveBudget": ("CoreDispatch", "n orders", {
+        "Loop.ordersCost I (adaptiveConsumer.roundCost I)": "orders"}),
 }
 
 
@@ -251,6 +257,58 @@ def evaluate(defs, name, *args):
     return expression(lines[-1])
 
 
+# Check the size bindings at the boundaries of the arithmetic fragment.
+# In particular a polynomial in a free variable called n is insufficient
+# evidence if a caller could have supplied the encoded length for n.
+TABLE = "(List.ofFn fun i : Fin I.n => List.ofFn (I.ltTable i)).flatten"
+SIZE_BINDINGS = {
+    ("VertexCoverFPTTarget", "encodeInput"): "List.replicate I.n true ++ [false] ++ " + TABLE,
+    ("OutputTrace", "comparisonBits"): TABLE,
+    ("OutputTrace", "start"): "slots (comparisonBits I) (List.replicate I.n true) [] []",
+    ("SweepBound", "context"): "⟨(Exec.core I).length,I.n,Loop.roundCensus I j⟩",
+    ("SweepBound", "width"): "Reader.pairWidth (Exec.core I).length I.n",
+    ("SweepBound", "limit"): "Layout.points (Exec.core I).length I.n",
+    ("PointEvaluation", "retained"): (
+        "kept (gridBit (Exec.core I) (Fintype.card (Vertex I))) "
+        "(Layout.points (Exec.core I).length (Fintype.card (Vertex I)))"),
+    ("Scale", "prepTime"): "scaleCost (Exec.core I).length + 12 * width I",
+    ("OperandTime", "operandTime"): (
+        "let h := (Exec.core I).length operandCap (4*h+2) (types (2*h)) (width I) I.n (b.time I)"),
+    ("BankClock", "base"): "width I + b.time I + 1",
+    ("BankClock", "recursiveTime"): (
+        "bankClock (Exec.core I).length (b.base I) (types (Exec.core I).length) + 3"),
+    ("EmptyTime", "emptyTime"): "4096 * (width I)^2 * (I.n+1)",
+    ("SweepBound", "roundCost"): "Reader.readerCost (limit I) + cost (width I - 1) (limit I) B",
+    ("SweepStage", "totalCost"): (
+        "cleanCost (Exec.core I).length I.n + (P.prepTime I + roundCost I (P.solveTime I))"),
+    ("CoreDispatch", "adaptiveInterpCost"): (
+        "if (Exec.core I).length = 0 then shortcutCost I.n else pairedInterpStage.cost I + 1"),
+}
+
+
+def check_bindings():
+    for (module, name), expected in SIZE_BINDINGS.items():
+        _, expr = body(module, name)
+        if expr.split() != expected.split():
+            raise ValueError(f"review size binding {module}.{name}: {expr}")
+    # The two cardinality identities and the fields joining the stages
+    # are theorem statements and structure fields, not simple definitions.
+    fields = {
+        "FiniteTarget": "(encodeInput I).length = I.n + 1 + I.n * I.n := by",
+        "Input": "Fintype.card (Vertex I) = I.n :=",
+        "SweepStage": ("count := fun I => (Reader.retained I).length pwidth := width "
+                       "flow := mounted P.prepare P.solve cost := totalCost P scratch := scratch"),
+        "Evaluation": ("cost I := e.cost I + lagrangeCost (e.count I) (e.pwidth I) "
+                       "(interpWidth I.n) scratch := e.scratch"),
+        "Points": "fun I => Layout.gridOfCost (Exec.core I).length I.n + p.cost I, p.scratch,",
+    }
+    for module, field in fields.items():
+        text = Path(__file__).with_name(f"Hasse{module}.lean").read_text(encoding="utf-8")
+        if " ".join(text.split()).count(field) != 1:
+            raise ValueError(f"review size field in {module}: {field}")
+    return len(SIZE_BINDINGS) + len(fields)
+
+
 def check_sizes(defs, h, n):
     # These arguments are labels and core length, never encoded bits.
     # Check the widths before using them as weights for larger polynomials.
@@ -329,9 +387,36 @@ def check_multiplier(defs, n):
     return [per_round*N**8 - consumer, order_factor*N**8 - orders, factor*N**8 - total]
 
 
+def check_dispatch(defs, n):
+    zero = polynomial(0)
+    N, L = n+1, n*n+n+1
+    cheap = evaluate(defs, "shortcutCost", n)
+    assert cheap == 3*n*n+11
+    _, _, orders, total = controller_parts(defs, zero, n, cheap)
+    budget = evaluate(defs, "emptyBudget", n)
+    assert total == evaluate(defs, "adaptiveBudget", n, orders) == budget
+    assert budget.degree(n=1) == 5
+    assert evaluate(defs, "pairWidth", zero, zero) == polynomial(2329680994297496)
+    # For either branch, add at most the cost of the short branch to
+    # the old round allowance. Keep the two stage factors independent.
+    k, grid, point = map(var, "kgp")
+    _, consumer, orders, total = controller_parts(defs, 2*k, n, grid*N**3 + point*N**8 + cheap)
+    assert total == evaluate(defs, "adaptiveBudget", n, orders)
+    old = evaluate(defs, "pairedRoundFactor", k, grid, point)
+    per_round = evaluate(defs, "adaptiveRoundFactor", old)
+    order_factor = evaluate(defs, "ordFactor", k, per_round)
+    factor = evaluate(defs, "adaptiveFactor", k, per_round)
+    # Check each allowance separately as well. Slack in the old round
+    # must not hide an undercharge in the proof of the new branch.
+    return [(per_round-old)*N**2 - cheap, 285*N*L**2 - budget,
+            (factor-order_factor)*N**2 - (total-orders), per_round*N**8 - consumer,
+            order_factor*N**8 - orders, factor*N**8 - total]
+
+
 def check():
     if not __debug__:
         raise RuntimeError("enable Python assertions for the degree checks")
+    bindings = check_bindings()
     defs = definitions()
     # Regression values from the two small Lagrange runs in VERIFY-187.md.
     for args, expected in [((2, 24, 8), 37527), ((3, 44, 8), 186065)]:
@@ -368,6 +453,9 @@ def check():
     slack.extend(check_entries(defs, w, M, r))
     slack.extend(check_controller(defs, var("h"), n))
     slack.extend(check_multiplier(defs, n))
+    slack.extend(check_dispatch(defs, n))
+    print(f"Checked {bindings} size bindings and fields. Empty core: 285(n+1)L². "
+          "Original pair width at h=n=0: 2329680994297496.")
     print(f"Analyzed {len(defs)} source definitions. Checked {len(slack)} polynomial differences "
           f"({sum(map(len, slack))} nonzero coefficients).")
     print("Degrees in n+1: grid size 1, grid stage 3, pair width 3, output width 2, "
