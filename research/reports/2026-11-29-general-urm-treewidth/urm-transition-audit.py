@@ -11,6 +11,45 @@ spec.loader.exec_module(signed)
 core = signed.K
 
 
+def least(row):
+    """Enumerate private labels and edge IDs, minimizing orientations and rank slots."""
+    bag, edges = row
+    names = sorted({x for e in edges for x in e[:2] if x < 0})
+    values = sorted(signed.values(bag, edges))
+    shift = {x: i for i, x in enumerate(values)}
+    verts = tuple((shift.get(x, -1), d) for x, d in bag)
+
+    def candidates():
+        for perm in permutations(range(len(bag), len(bag) + len(names))):
+            f = dict(zip(names, perm))
+            for order in permutations(edges):
+                ends = tuple(tuple(sorted((f.get(x, x), f.get(y, y)))) for x, y, _, _ in order)
+                yield ends, tuple(1 - e[3] for e in order), tuple(shift[e[2]] for e in order)
+
+    def label(x):
+        return x if x < len(bag) else len(bag) - 1 - x
+
+    ends, flags, ranks = min(candidates())
+    return verts, tuple((label(x), label(y), r, 1 - f)
+                        for (x, y), f, r in zip(ends, flags, ranks))
+
+
+def all_codes(left, right):
+    """Translate the older two-chain enumerator to token-count codes."""
+    lv, le = left
+    rv, re = right
+    if any((x < 0) != (y < 0) or d + e > 1
+           for (x, d), (y, e) in zip(lv, rv)):
+        return
+    for a, b in core.all_merges(core.ranks(*left), core.ranks(*right)):
+        if any(x >= 0 and a[x] != b[y] for (x, _), (y, _) in zip(lv, rv)):
+            continue
+        values = [a[x] for x, _ in lv if x >= 0]
+        values.extend(a[r] for _, _, r, _ in le)
+        values.extend(b[r] for _, _, r, _ in re)
+        yield tuple(sum(y < x for y in values) for x in values)
+
+
 def join_codes(left, right):
     """Insert each live token once. Check the child tables on every prefix."""
     lv, le = left
@@ -97,10 +136,13 @@ def branch(left, right, code, stats):
     if tree is None:
         stats["rejected"] += 1
         return None
+    kept = {x for x, _ in bag if x >= 0} | {x for _, _, x, _ in tree.values()}
     contract(vertices, live, tree, stats)
     assert len(tree) <= len(vertices) <= 3 * len(live)
     seen = {x for x, _ in bag if x >= 0} | {x for _, _, x, _ in tree.values()}
     sign = (-1)**len(set(code) - seen)
+    assert seen <= kept <= set(code)
+    assert sign == (-1)**len(set(code) - kept) * (-1)**len(kept - seen)
     stats["negative"] += sign < 0
     ranks = {x: i for i, x in enumerate(sorted(seen))}
     verts = tuple((ranks.get(x, -1), d) for x, d in bag)
@@ -117,10 +159,22 @@ def branch(left, right, code, stats):
 
 
 def audit_join(rows, stats):
-    for left, right in product(rows, repeat=2):
+    canonical = []
+    for row in rows:
+        v, e = row
+        # Change anonymous names, reverse orientations and IDs, and move all live ranks.
+        rename = lambda x: -10 - x if x < 0 else x
+        other = (tuple((2 * x + 1, d) for x, d in v),
+                 tuple((rename(y), rename(x), 2 * r + 1, f) for x, y, r, f in reversed(e)))
+        rep = least(row)
+        assert rep == least(rep) == least(other)
+        canonical.append(rep)
+        stats["presentations"] += 1
+    for left, right in product(canonical, repeat=2):
         stats["pairs"] += 1
         codes = list(join_codes(left, right))
         assert len(set(codes)) == len(codes)
+        assert Counter(codes) == Counter(all_codes(left, right))
         bag = tuple(range(len(left[0])))
         reference = signed.join(bag, {left: (0, (1,))}, {right: (0, (1,))})
         actual = Counter()
@@ -211,6 +265,9 @@ def main():
                            [(i, -1, r, f) for i, r in enumerate(rs)])
              for rs in ((0, 1, 2), (1, 1, 1), (2, 1, 0)) for f in (0, 1)]
     audit_join(stars, stats)
+    double = [(0, -1), (1, -1), (-1, -2), (2, -2), (3, -2)]
+    audit_join([(((1, 0),) * 4, tuple((x, y, int(x >= 0), f) for x, y in double))
+                for f in (0, 1)], stats)
     for edges in subsets(tuple(combinations(range(4), 2))):
         audit_probe(sorted(edges), stats)
     print(stats)

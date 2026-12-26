@@ -2,7 +2,7 @@
 set -euo pipefail
 dir="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$1" && pwd)"
-(cd "$repo" && lake build MathProofs.URMTreewidth.Mandatory && lake env lean "$dir/URMRankRefinement.lean")
+(cd "$repo" && lake build MathProofs.URMTreewidth.Mandatory)
 olean_dir="$(mktemp -d)"
 trap 'rm -rf "$olean_dir"' EXIT
 (
@@ -10,15 +10,21 @@ trap 'rm -rf "$olean_dir"' EXIT
   lake env bash -c '
     set -euo pipefail
     export LEAN_PATH="$1:$LEAN_PATH"
-    for file in URMSignedRank URMCohort URMBridgeVerifier URMRankCertificate URMRankExistence \
-        URMKotzigTransfer URMThresholdCompression URMForestLift URMRecompression URMReduction URMKruskal URMExterior URMVertexLift URMTraceNames URMSlotLift URMStateKey URMPieceWitness URMInduced URMAlignment URMFiniteKey URMParent URMProject URMDouble \
-        URMOptimumFilter URMUnrank URMConditioned \
-        URMSigns URMRows URMPins URMCells URMJoinCells URMRun URMTransition URMRescale URMJoinForest URMOutput URMRowJoin URMTable URMCanonical URMBatches URMBatchCount URMOracle URMIndex URMBestOracle; do
-      lean --trust=0 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
+    for file in URMRankRefinement URMSignedRank URMCohort URMBridgeVerifier \
+        URMRankCertificate URMRankExistence URMKotzigTransfer URMThresholdCompression \
+        URMForestLift URMRecompression URMReduction URMKruskal URMExterior URMVertexLift \
+        URMTraceNames URMSlotLift URMStateKey URMPieceWitness URMInduced URMAlignment \
+        URMFiniteKey URMParent URMProject URMDouble URMOptimumFilter URMUnrank \
+        URMConditioned URMSigns URMRows URMPins URMCells URMJoinCells URMRun \
+        URMTransition URMRescale URMJoinForest URMOutput URMRowJoin URMTable URMCanonical \
+        URMBatches URMBatchCount URMOracle URMIndex URMBestOracle; do
+      lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
   ' _ "$olean_dir" "$dir"
 )
 export PYTHONDONTWRITEBYTECODE=1
-for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundary-dp-audit.py urm-signed-count-replay.py urm-signed-euler-audit.py urm-signed-join-tiny.py urm-nice-audit.py urm-transition-audit.py; do
+for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundary-dp-audit.py \
+    urm-signed-count-replay.py urm-signed-euler-audit.py urm-signed-join-tiny.py \
+    urm-nice-audit.py urm-transition-audit.py; do
   python3 "$dir/$file"
 done

@@ -7,7 +7,7 @@ open Finset URMUnrank
 variable {V : Type} [LinearOrder V]
 
 /-- Fix the score and both original masks once. Later branches can only
-filter this family. An infeasible original requirement admits no member. -/
+filter this family. An infeasible original requirement leaves the family empty. -/
 def bestMask (td : NiceTD V) (w : Sym2 V → ℤ) (R A : Finset (Sym2 V)) :
     Finset (Sym2 V) → Bool :=
   let k := signedOptimizer (forceWeight w A R) td A
