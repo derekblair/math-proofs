@@ -64,8 +64,6 @@ theorem drop_edge (m : x ∈ R) (u : y ∈ R) (xy : A.Adj x y) (live : ¬ Lone G
   · exact Nat.succ_le_of_lt (card_lt_card ⟨sub y,fun j => no
       (mem_neighbors.mp (j (mem_neighbors.mpr ⟨m,.inl xy.symm⟩))).2.symm⟩)
 
-variable [Fintype V]
-
 variable {offset : ℕ}
 
 theorem StarCutoffs.opposite_eleven (cuts : StarCutoffs V offset)
@@ -125,6 +123,8 @@ theorem StarCutoffs.exceptional_tf (cuts : StarCutoffs V offset)
     first | exact fork c i j l ab ac d | exact fork c.flip i j l ab ac d |
       exact fork c j i l ab.symm bc b | exact fork c.flip j i l ab.symm bc b |
       exact fork c l i j ac.symm bc.symm a | exact fork c.flip l i j ac.symm bc.symm a
+
+variable [Fintype V]
 
 theorem opposite_eleven (c : GoodOn G R A B) (bad : ¬ FreeIn G R 10) (n : 41 ≤ R.card)
     (i : x ∈ R) (j : y ∈ R) (xy : A.Adj x y) (live : ¬ Lone G x y)
