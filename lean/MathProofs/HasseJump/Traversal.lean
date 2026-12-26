@@ -186,10 +186,7 @@ def allowance (k : ℕ) :=
   powF (b+5) (2*b+6)
 
 theorem allowance_eq : allowance k = Q (5*k+1+1) := by
-  unfold allowance Q
-  dsimp only
-  rw [powF_eq]
-  congr 1 <;> omega
+  exact powF_eq (5*k+1+5) (2*(5*k+1)+6)
 
 theorem padding {a : ℕ} (ha : a ≤ 5*k+1) :
     3^(4*k+1) ≤ allowance k ∧ Q a ≤ allowance k := by

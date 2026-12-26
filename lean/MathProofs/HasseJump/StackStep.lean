@@ -41,11 +41,10 @@ def tick (xs : List ℕ) (g : Graph) (k : ℕ) (w : Matrix) (s : Store) : Store 
   let H := j.2.2.2.2
   let b := d.take (5*k+1)
   let z := s.2
-  let leaf := (s.1.tail,answer w (.tip b) H :: z)
   if s.1.length = 0 then s else
   bif j.1 then
-    if h = 0 then leaf else
-    if d.length ≤ 5*k+1 then leaf else
+    if h = 0 then (s.1.tail,answer w (.tip b) H :: z) else
+    if d.length ≤ 5*k+1 then (s.1.tail,answer w (.tip b) H :: z) else
     (children xs g k h d j.2.2.2.1 H s.1.tail,z)
   else
     if 2 ≤ z.length then

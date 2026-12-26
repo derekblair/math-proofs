@@ -738,6 +738,65 @@ open HasseJump.Frontier in
   | .fork _ _ (.tip _) (.tip _) => pure ()
   | _ => throw (IO.userError "indexed separator")
 
+section TraversalChecks
+open HasseJump.Frontier.Transfer.Traversal
+
+example (M : CostModel) :
+    ∃ (time : Input → ℕ) (C E : ℕ), M.Runs solve time ∧
+      ∀ x, time x ≤ C * ((Q (5*(x.val.2.1+1)+1+1) + 1) *
+        (x.val.1.code.N + csize x.val.2.2 + 1))^E :=
+  solve_width_time M
+
+example (x : Input) :
+    let p := x.val.1.code
+    ∃ v ∈ exts p.rel univ, solve x = v.map Fin.val ∧
+      ∀ z ∈ exts p.rel univ, bumpWeight p.rel (Binary.scores p.N x.val.2.2) z ≤
+        bumpWeight p.rel (Binary.scores p.N x.val.2.2) v :=
+  solve_correct x
+
+#print axioms visit_spec
+#print axioms tick_spec
+#print axioms prefix_size
+#print axioms solve_correct
+#print axioms solve_width_time
+#print axioms fpt_solve
+#print axioms SignedBags.glue
+#print axioms SignedBags.insert_pins
+#print axioms SignedBags.forget_sign
+
+#eval show IO Unit from do
+  let p : PosetCode := ⟨3, fun i j => decide (i.val = 0 ∧ j.val ≠ 0)⟩
+  let w : Binary.Matrix := [[[],[true],[false,true]]]
+  let g := coverRows p
+  let out := drive 3 g 1 (Binary.tagged 3 w)
+  unless out.1.isEmpty && out.2.length == 1 &&
+      Frontier.Transfer.output p (out.2.getD 0 ([],[])).2 == [0,2,1] do
+    throw (IO.userError "coded weighted recovery and idle padding")
+  unless drive 0 [] 0 [] = ([],[answer [] (.tip []) []]) do
+    throw (IO.userError "empty traversal")
+  let xs := List.range 7
+  let fork := tick xs [] 1 [] (beginStore 7 [])
+  unless fork.1.length == 3 && fork.2.isEmpty &&
+      (fork.1.getD 0 (joinCode [])).1 && (fork.1.getD 1 (joinCode [])).1 &&
+      !(fork.1.getD 2 (joinCode [])).1 do
+    throw (IO.userError "expected two visits and a join")
+  let left := answer w (.tip [1,0]) (Frontier.Transfer.routeMatrix g [0,1] true)
+  let right := answer w (.tip [0,2]) (Frontier.Transfer.routeMatrix g [0,1] false)
+  let bottom : Result := ([4],[])
+  let rest := [joinCode []]
+  let top := answer w (.fork [0] [0,1] (.tip [1,0]) (.tip [0,2])) g
+  unless tick [0,1,2] g 2 w (joinCode [0] :: rest,[right,left,bottom]) =
+      (rest,[top,bottom]) do
+    throw (IO.userError "routed join failed to preserve tails")
+  let stuck : Store := ([joinCode [0]],[left])
+  unless tick [0,1,2] g 2 w stuck = stuck do
+    throw (IO.userError "join with a missing result")
+  unless SignedBags.forgetFactor ⟨[2,2],[false,false],[false,false]⟩ == 1 &&
+      SignedBags.forgetFactor ⟨[1,2],[false,false],[false,false]⟩ == -1 do
+    throw (IO.userError "tied and singleton pin signs")
+
+end TraversalChecks
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij

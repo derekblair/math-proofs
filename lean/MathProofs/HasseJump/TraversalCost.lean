@@ -75,7 +75,8 @@ theorem solve_eq (x : Input) :
   rw [← recoverList_eq _ _ _ x.property]
   unfold solve recoverList
   dsimp only
-  simp only [drive_eq (tagged x.val.1.code.N x.val.2.2) (shape_cover x.val.1.code) fit,List.length_range,encodeStacks]
+  simp only [drive_eq (tagged x.val.1.code.N x.val.2.2) (shape_cover x.val.1.code) fit,
+    List.length_range,encodeStacks]
 
 theorem solve_correct (x : Input) :
     let p := x.val.1.code
@@ -112,18 +113,39 @@ theorem solve_time (M : CostModel) :
   exact unpadPower (f := solve) (d.add (PTS.const 4))
     (((PTS.const 2).mul d).add (PTS.const 4)) pts_solve_padded
 
+/-- A width factor times a polynomial in vertex count and raw weight size.
+The unary width field itself is absorbed by the width factor. -/
+theorem solve_width_time (M : CostModel) :
+    ∃ (time : Input → ℕ) (C E : ℕ), M.Runs solve time ∧
+      ∀ x, time x ≤ C * ((Q (universeIndex x.val.2.1) + 1) *
+        (x.val.1.code.N + csize x.val.2.2 + 1))^E := by
+  obtain ⟨time,run,poly⟩ := solve_time M
+  let size := fun x : Input =>
+    Q (universeIndex x.val.2.1) + (x.val.1.code.N + csize x.val.2.2)
+  have s : PolyIn size size := PolyIn.self
+  have n : PolyIn (fun x : Input => x.val.1.code.N) size :=
+    s.mono fun x => by unfold size; omega
+  have p := PolyIn.comp (f := fun x : Input => x.val.1) polyIn_csize_posets n
+  have measure : PolyIn (fun x : Input => Q (universeIndex x.val.2.1) + csize x) size := by
+    refine (((s.add p).add s).add (PolyIn.const 3)).mono fun x => ?_
+    change Q (universeIndex x.val.2.1) + csize (x.val.1,x.val.2.1,x.val.2.2) ≤ _
+    have large := le_Q (universeIndex x.val.2.1)
+    simp only [size,csize_prod,csize_nat,universeIndex] at large ⊢
+    omega
+  obtain ⟨C,E,h⟩ := PolyIn.comp (f := fun x : Input => x) poly measure
+  refine ⟨time,C,E,run,fun x => (h x).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ?_ _))⟩
+  unfold size
+  rw [Nat.add_mul,Nat.one_mul,Nat.mul_add,Nat.mul_one]
+  omega
+
 def problem : Parameterized where
   I := Input
-  size x := csize x
+  size x := x.val.1.code.N + csize x.val.2.2
   param x := x.val.2.1
 
 theorem fpt_solve (M : CostModel) : FPTComputable M problem solve := by
-  obtain ⟨time,run,C,E,bound⟩ := solve_time M
+  obtain ⟨time,C,E,run,bound⟩ := solve_width_time M
   refine ⟨time,run,fun t => C * (Q (universeIndex t) + 1)^E,E,fun x => ?_⟩
-  change time x ≤ C * (Q (universeIndex x.val.2.1) + 1)^E * (csize x + 1)^E
-  rw [Nat.mul_assoc,← mul_pow]
-  exact (bound x).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by
-    rw [Nat.add_mul,Nat.one_mul,Nat.mul_add,Nat.mul_one]
-    omega) _))
+  simpa only [problem,mul_pow,Nat.mul_assoc] using bound x
 
 end HasseJump.Frontier.Transfer.Traversal
