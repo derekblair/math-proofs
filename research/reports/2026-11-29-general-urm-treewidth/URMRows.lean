@@ -46,13 +46,21 @@ theorem decode_read (a d : Fin b → Bool) (p : Fin m → Vertex b n × Vertex b
   · funext i v; simp [decode, read, pack]
   · funext i j; cases i <;> cases j <;> simp [decode,read,pack,live]
 
+/-- Dense indices retain the comparisons of any ordered rank type. -/
+theorem read_indexRank {R : Type} [LinearOrder R]
+    (a d : Fin b → Bool) (p : Fin m → Vertex b n × Vertex b n)
+    (s : Fin m → Bool) (r : Token b m → R) :
+    (decode (a,d,p,s,indexRank r)).read =
+      pack (fun i => a i) (fun i => d i) p (fun i => s i) r := by
+  rw [decode_read]
+  exact pack_eq (fun i => a i) (fun i => d i) p p (fun i => s i) (indexRank r) r
+    (fun _ => Or.inl rfl) (fun i j _ _ => indexRank_le r i j)
+
 theorem rows_complete (a d : Fin b → Bool) (p : Fin m → Vertex b n × Vertex b n)
     (s : Fin m → Bool) (r : Token b m → ℚ) :
     ∃ x ∈ rows b n m, (decode x).read =
       pack (fun i => a i) (fun i => d i) p (fun i => s i) r := by
-  refine ⟨(a,d,p,s,indexRank r),Finset.mem_univ _,?_⟩
-  rw [decode_read]
-  exact pack_eq _ _ _ _ _ _ _ (fun _ => Or.inl rfl) (fun i j _ _ => indexRank_le r i j)
+  exact ⟨(a,d,p,s,indexRank r),Finset.mem_univ _,read_indexRank a d p s r⟩
 
 theorem rows_card (b n m : ℕ) :
     (rows b n m).card = 2^b * (2^b * (((b+n)*(b+n))^m * (2^m * (b+m+1)^(b+m)))) := by
@@ -61,5 +69,6 @@ theorem rows_card (b n m : ℕ) :
 end URMForestLift.Reduction.Summary.Bits
 #print axioms URMForestLift.Reduction.Summary.Bits.indexRank_le
 #print axioms URMForestLift.Reduction.Summary.Bits.decode_read
+#print axioms URMForestLift.Reduction.Summary.Bits.read_indexRank
 #print axioms URMForestLift.Reduction.Summary.Bits.rows_complete
 #print axioms URMForestLift.Reduction.Summary.Bits.rows_card

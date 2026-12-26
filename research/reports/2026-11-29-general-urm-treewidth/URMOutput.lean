@@ -60,10 +60,8 @@ theorem row_read (d : V → Bool) (u : V → R) (w : E → R ×ₗ Bool) :
     (decode (row B b t d u w)).read =
       pack (fun i => mask B b i = true) (fun i => d (B.orderEmbOfFin rfl i) = true)
         (endpoints B t) (fun i => selected t w i = true) (ranks B t u w) := by
-  unfold row
-  rw [decode_read]
-  exact pack_eq _ _ _ _ _ _ _ (fun _ => Or.inl rfl)
-    (fun i j _ _ => indexRank_le _ i j)
+  exact read_indexRank (mask B b) (d ∘ B.orderEmbOfFin rfl)
+    (endpoints B t) (selected t w) (ranks B t u w)
 
 /-- Only active pins count, and repeated values contribute just once. -/
 def values (b : Finset V) (H : Finset E) (u : V → R) (w : E → R ×ₗ Bool) :=
@@ -137,7 +135,12 @@ theorem emit_iff :
     ∀ i ∈ H, (ofLex (w i)).2 = false → i ∈ accepted p w (fun e => e ∈ H) := by
   unfold emit
   rw [Option.isSome_map,transition_ok (rank := u)]
-  simp [Piece.Safe]
+  change (∀ i ∈ H, (!(ofLex (w i)).2) = true →
+    i ∈ accepted p w (fun e => e ∈ H)) ↔ _
+  have selected_iff (z : Bool) : (!z) = true ↔ z = false := by
+    cases z <;> simp
+  exact ⟨fun ok i hi h => ok i hi ((selected_iff (ofLex (w i)).2).mpr h),
+    fun ok i hi h => ok i hi ((selected_iff (ofLex (w i)).2).mp h)⟩
 
 end Output
 end URMForestLift.Reduction

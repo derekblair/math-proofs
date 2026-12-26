@@ -66,9 +66,8 @@ theorem read_activate :
     (decode (activate s x c)).read =
       pack (fun i => (decide (i = x) || s.1 i) = true) (fun i => s.2.1 i = true)
         s.2.2.1 (fun e => s.2.2.2.1 e = true) (value s x c) := by
-  unfold activate
-  rw [decode_read]
-  exact pack_eq _ _ _ _ _ _ _ (fun _ => Or.inl rfl) (fun i j _ _ => indexRank_le _ i j)
+  exact read_indexRank (fun i => decide (i = x) || s.1 i) s.2.1
+    s.2.2.1 s.2.2.2.1 (value s x c)
 
 theorem old_pin (free : s.1 x = false) (i : Pins s.1 (Fin m)) :
     value s x c (token s.1 i) = (c.val (expose s.1 some i)).val := by
