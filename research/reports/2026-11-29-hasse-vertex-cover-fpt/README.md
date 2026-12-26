@@ -412,26 +412,31 @@ the parked frame. Both [ordinary](HasseOrdinaryTime.lean) and
 [right-side](HasseScaledTime.lean) budgets are quadratic in word width
 with a parameter-dependent factor.
 
-[HassePairedRun](HassePairedRun.lean) connects the executable program
-to two bounds for encoded length $L$ and cover bound $k$. On a reachable
-frame, `pairedFlow_runs` obtains the integer columns from the sample and
-charges $f(k)(L+1)^6$ per pair, including both writes. From the filled
-level-zero bank, `pairedFinish_runs` charges $g(k)(L+1)^7$ for the loop,
-final quotient and restoration of the caller's banks.
+[HassePairedRun](HassePairedRun.lean) gives the following candidate bounds for
+$n$ labels. Each row allows its own primitive-recursive factor in the cover
+bound $k$.
 
-[HasseSweepStage](HasseSweepStage.lean) bounds interpolation separately.
-The retained count is at most linear and the word width at most cubic in
-$L+1$ for fixed $k$. Their third and second powers give exponent nine.
-The sample sweep allows exponent ten. [HasseUniform](HasseUniform.lean)
-preserves that exponent through the input, output and halt protocol.
+| Declaration | Starting state and result | Power of $n+1$ |
+| --- | --- | ---: |
+| `pairedFlow_runs` | A reachable frame supplies both integer columns. Write both entries and preserve the partial tables. | 6 |
+| `pairedFinish_runs` | From a filled level-zero bank, return the final quotient and restore the caller's banks. | 7 |
+| `pairedSample_runs` | From one retained sample, compute its numerator, including recursive calls and empty-core dispatch. | 9 |
+| `pairedSweep_runs` | Read the mask and return the ordered records and denominator for interpolation. | 10 |
 
-The candidates `countingTime`, `finiteCountingFPT` and `countingFPT` in
-`HasseCounting.Stack.SampleSweep` require no supplied program. The first
-specifies binary alphabets on every stack and a primitive-recursive
-multiplier. Verification of all three remains open. The
-[verification record](../../../VERIFY-187.md#tranche-30-binary-machine-bound)
-describes the [full audit driver](check-machine.py) and the scope of the
-earlier checks.
+[HasseSweepStage](HasseSweepStage.lean) charges interpolation separately.
+For fixed $k$ the sample count is at most linear and the word width at most
+cubic in $n+1$. Their third and second powers give degree nine. The encoded
+length is $L=n^2+n+1$. Applying $(n+1)^2\le 2(L+1)$ to the degree-ten
+sweep gives degree five in $L+1$, which also covers the controller and
+[input and output protocol](HasseUniform.lean).
+
+In `HasseCounting.Stack.SampleSweep`, the candidate `countingTime : BooleanTime 5`
+requires binary alphabets on every stack. The corresponding bound in
+`countingTime_labels` has degree ten in $n+1$. Neither this machine nor
+the candidates `finiteCountingFPT` and `countingFPT` require a supplied
+cover or program. The [verification record](../../../VERIFY-187.md#tranche-31-label-and-input-bounds)
+lists the Python checks, pending [Lean simulations](../../../lean/HasseCoverChecks.lean)
+and [full audit procedure](check-machine.py).
 
 ## Near-optimal jump score histograms
 
