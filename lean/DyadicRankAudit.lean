@@ -57,6 +57,11 @@ open scoped Classical
 #print axioms DyadicRank.Radix.PrimeTape.Overlay.controller_bits
 #print axioms DyadicRank.Radix.PrimeTape.Overlay.fixed_prefix
 #print axioms DyadicRank.Radix.PrimeTape.Overlay.restart_word
+#print axioms DyadicRank.Radix.PrimeTape.Overlay.start_word
+#print axioms DyadicRank.Radix.PrimeTape.Overlay.start_safe
+#print axioms DyadicRank.Radix.PrimeTape.Overlay.execute_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.solveOverlay_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.solveOverlay_spec
 #print axioms DyadicRank.Radix.PrimeTape.generateLive_eq
 #print axioms DyadicRank.Radix.PrimeTape.atCut_eq
 #print axioms DyadicRank.Radix.PrimeTape.product_bits
@@ -64,6 +69,7 @@ open scoped Classical
 #print axioms DyadicRank.Cache.Slots.screened_width
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.controller_bound
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.prime_space
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.prepared_layout
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.solveLive_eq
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.solveLive_spec
 #print axioms DyadicRank.Radix.consumeWith_spec
@@ -2710,7 +2716,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 264 && checked > 0 do
+  unless modules == 265 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
