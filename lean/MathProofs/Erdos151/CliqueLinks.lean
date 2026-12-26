@@ -32,33 +32,43 @@ theorem inside_four (q : (inside G U).IsNClique 4 Q) : G.IsNClique 4 Q ∧ Q ⊆
 
 variable [Fintype V]
 
-/-- Isolating a vertex keeps the type fixed even for the base case.
-Minimality is on the set of vertices still in use. -/
-theorem HasReduction.of_induced
+/-- Isolate any nonempty part of the vertices still in use. The
+recursive result is on the same type, so the ambient order is unchanged. -/
+theorem HasReduction.of_blocks
     (step : ∀ U : Finset V, ¬ FourCliqueCondition (inside G U) →
-      ∃ x ∈ U, ∃ I, LinkChoice (inside G U) x I) : HasReduction G := by
+      (∀ D : Finset V, ∀ x ∈ U, x ∈ D →
+        HasReduction (inside (inside G U) (univ \ D))) → HasReduction (inside G U)) :
+    HasReduction G := by
   by_contra bad
   have full : inside G univ = G :=
     le_antisymm inside_le (fun _ _ e => ⟨e,mem_univ _,mem_univ _⟩)
   have base : ¬ HasReduction (inside G univ) := by rw [full]; exact bad
   obtain ⟨U,_,minimal⟩ := exists_minimal_le_of_wellFoundedLT
     (fun S : Finset V => ¬ HasReduction (inside G S)) univ base
-  obtain ⟨x,i,I,choice⟩ := step U (fun p => minimal.1 p.reduce)
   apply minimal.1
-  apply HasReduction.restore choice
-  have eq : inside (inside G U) (univ.erase x) = inside G (U.erase x) := by
+  apply step U (fun p => minimal.1 p.reduce)
+  intro D x i j
+  have eq : inside (inside G U) (univ \ D) = inside G (U \ D) := by
     apply le_antisymm
     · intro u v e
-      exact ⟨e.1.1,mem_erase.mpr ⟨(mem_erase.mp e.2.1).1,e.1.2.1⟩,
-        mem_erase.mpr ⟨(mem_erase.mp e.2.2).1,e.1.2.2⟩⟩
+      exact ⟨e.1.1,mem_sdiff.mpr ⟨e.1.2.1,(mem_sdiff.mp e.2.1).2⟩,
+        mem_sdiff.mpr ⟨e.1.2.2,(mem_sdiff.mp e.2.2).2⟩⟩
     intro u v e
-    obtain ⟨a,j⟩ := mem_erase.mp e.2.1
-    obtain ⟨b,k⟩ := mem_erase.mp e.2.2
-    exact ⟨⟨e.1,j,k⟩,mem_erase.mpr ⟨a,mem_univ _⟩,mem_erase.mpr ⟨b,mem_univ _⟩⟩
+    obtain ⟨a,m⟩ := mem_sdiff.mp e.2.1
+    obtain ⟨b,n⟩ := mem_sdiff.mp e.2.2
+    exact ⟨⟨e.1,a,b⟩,mem_sdiff.mpr ⟨mem_univ _,m⟩,mem_sdiff.mpr ⟨mem_univ _,n⟩⟩
   rw [eq]
   by_contra fail
-  have sub : U ⊆ U.erase x := minimal.2 fail (erase_subset x U)
-  exact notMem_erase x U (sub i)
+  have sub : U ⊆ U \ D := minimal.2 fail sdiff_subset
+  exact (mem_sdiff.mp (sub i)).2 j
+
+theorem HasReduction.of_induced
+    (step : ∀ U : Finset V, ¬ FourCliqueCondition (inside G U) →
+      ∃ x ∈ U, ∃ I, LinkChoice (inside G U) x I) : HasReduction G := by
+  apply HasReduction.of_blocks
+  intro U bad smaller
+  obtain ⟨x,i,I,choice⟩ := step U bad
+  exact HasReduction.restore_block choice.block (smaller {x} x i (mem_singleton_self _))
 
 theorem PairOrLink.reduce (p : PairOrLink G) : HasReduction G := by
   apply HasReduction.of_induced
