@@ -2479,6 +2479,8 @@ open Lean
 #print axioms HasseCounting.ConvolutionReplay.sample_eq
 #print axioms HasseCounting.ConvolutionReplay.sample_point
 #print axioms HasseCounting.ConvolutionReplay.recover
+#print axioms HasseCounting.ConvolutionReplay.recover_on
+#print axioms HasseCounting.ConvolutionReplay.recover_subset
 #print axioms HasseCounting.ConvolutionReplay.recover_eq
 #print axioms HasseCounting.ConvolutionReplay.term
 #print axioms HasseCounting.ConvolutionReplay.term_eq

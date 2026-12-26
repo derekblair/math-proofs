@@ -39,6 +39,7 @@ COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.Boolean
                "HasseCounting.Stack.Lagrange.lagrangeCost_mixed",
                "HasseCounting.Stack.Points.gridOfCost_labels",
                "HasseCounting.ConvolutionReplay.coeff_exact", "HasseCounting.ConvolutionReplay.sample_point",
+               "HasseCounting.ConvolutionReplay.recover_on", "HasseCounting.ConvolutionReplay.recover_subset",
                "HasseCounting.ConvolutionReplay.recover_eq", "HasseCounting.ConvolutionReplay.bits_eq",
                "HasseCounting.Stack.Replay.halt_unique", "HasseCounting.Stack.Replay.cutoff",
                "HasseCounting.Stack.Replay.store_write", "HasseCounting.Stack.Replay.issue_eq",

@@ -40,7 +40,8 @@ theorem coeff_exact (D : K → J → ℚ) (f : ℕ) (l : List K) (N : J →₀ �
   have empty (u : ℕ) (P : J →₀ ℕ) : coeff D u [] P = G D (copies []) P := by
     have z : (∀ j, P j = 0) ↔ P = 0 :=
       ⟨fun h => Finsupp.ext h, fun h => by subst P; simp⟩
-    simp [coeff, z, G, moments, copies, MvPowerSeries.coeff_one]
+    rw [coeff]
+    simp [z, G, moments, copies, MvPowerSeries.coeff_one]
   induction f generalizing l N with
   | zero =>
     cases l with
@@ -55,12 +56,14 @@ theorem coeff_exact (D : K → J → ℚ) (f : ℕ) (l : List K) (N : J →₀ �
       rw [coeff, ih l N hl (by omega), copies_cons i l hi, ceCoeff, ← copies_cons i l hi]
       congr 1
       refine Finset.sum_congr rfl fun j _ => ?_
-      rw [prev, GapWordCoefficients.admissible_iff]
       by_cases h : 0 < N j
-      · have dec := predecessorDegree N j ((GapWordCoefficients.admissible_iff N j).mpr h)
-        rw [if_pos h, if_pos h, ← GapWordCoefficients.decrement_eq]
-        exact congrArg (D i j * ·) (ih (i :: l) _ nd (by rw [List.length_cons]; omega))
-      · rw [if_neg h, if_neg h]
+      · have ok := (GapWordCoefficients.admissible_iff N j).mpr h
+        have dec := predecessorDegree N j ok
+        rw [prev, if_pos h, if_pos ok, ← GapWordCoefficients.decrement_eq]
+        exact congrArg (D i j * ·) (ih (i :: l) (N - Finsupp.single j 1) nd
+          (by rw [List.length_cons]; omega))
+      · have bad := mt (GapWordCoefficients.admissible_iff N j).mp h
+        rw [prev, if_neg h, if_neg bad]
 
 end Recurrence
 
@@ -93,13 +96,12 @@ applies when the perturbation is zero or some columns coincide. -/
 def recover (D B : Fin m → J → ℚ) (n : ℕ) (N : J → ℕ) : ℚ :=
   Exec.interpolate (ExactPerturbation.grid (n+1)) (sample D B n N)
 
-theorem recover_eq (D B : Fin m → J → ℚ) (N : J →₀ ℕ) :
-    recover D B (populationDegree N) N = G D (fun _ => 1) N := by
+/-- The convolution values can be used on any sufficiently large
+set, even if some or all of its points fail the production filter. -/
+theorem recover_on (D B : Fin m → J → ℚ) (N : J →₀ ℕ) (s : Finset ℚ)
+    (hs : populationDegree N < s.card) :
+    Exec.interpolate s (sample D B (populationDegree N) N) = G D (fun _ => 1) N := by
   obtain ⟨P, hd, ev⟩ := existsCoefficientPolynomial D B (fun _ => 1) N
-  let s := ExactPerturbation.grid (populationDegree N+1)
-  have hs : populationDegree N < s.card := by
-    rw [show s.card = populationDegree N+1 from ExactPerturbation.grid_card _]
-    omega
   have values : sample D B (populationDegree N) N = fun t => P.eval t :=
     funext fun t => (sample_eq D B N t).trans (ev t).symm
   change atZero s (sample D B (populationDegree N) N) = _
@@ -107,6 +109,25 @@ theorem recover_eq (D B : Fin m → J → ℚ) (N : J →₀ ℕ) :
   congr 1
   funext i j
   simp [perturb]
+
+theorem recover_eq (D B : Fin m → J → ℚ) (N : J →₀ ℕ) :
+    recover D B (populationDegree N) N = G D (fun _ => 1) N := by
+  unfold recover
+  apply recover_on
+  rw [ExactPerturbation.grid_card]
+  exact Nat.lt_succ_self _
+
+/-- Replacing a retained grid by a subset preserves the value as
+long as the subset still contains more points than the total mass.
+This version uses the production evaluator at the selected points. -/
+theorem recover_subset {r n : ℕ} (D B : Fin m → Alphabet r → ℚ) (N : Alphabet r →₀ ℕ)
+    (s : Finset ℚ) (sub : s ⊆ Exec.grid D B n) (hs : populationDegree N < s.card) :
+    Exec.interpolate s (fun t => Exec.point r (perturb D B t) (fun _ => 1) (signed N)) =
+      recover D B (populationDegree N) N := by
+  rw [recover_eq, ← recover_on D B N s hs]
+  unfold Exec.interpolate
+  refine Finset.sum_congr rfl fun t ht => ?_
+  rw [sample_point D B N t (sub ht)]
 
 end Interpolation
 
@@ -128,13 +149,16 @@ theorem orderValue_eq (c : List V) :
   have p : (fun j => (N j : ℤ)) = ⇑(signed N) := by funext j; simp [signed]
   have ex : Function.Injective (Exec.exponent (types c.length)) :=
     fun _ _ h => (Exec.number _).injective (Fin.ext h)
+  have good := recursiveBad_nonzero (fun i : Slot c => i.val) (fun _ _ h => Fin.ext h)
+    (types c.length) (matrix (Exec.accept c)) (Exec.exponent (types c.length)) ex
+  have enough := recursiveGoodSamples_enough _ _ _ (populationDegree N) good
+  rw [← Exec.grid_eq] at enough
   unfold orderValue
-  rw [tall, ← census_mass (Exec.kind c), p, recover_eq, Exec.recover_eq]
-  have h := interpolateIntegerPerturbedEvaluator _ (matrix (Exec.accept c))
-    (fun i : Slot c => i.val) (Exec.exponent (types c.length))
-    (fun _ _ h => Fin.ext h) ex (fun _ => 1) (by simp) (signed N)
-  rw [signed_nat, signedG_at_nonneg _ _ _ (by simp [signed]), signed_nat] at h
-  rw [h]
+  rw [tall, ← census_mass (Exec.kind c), p, Exec.recover]
+  symm
+  exact recover_subset (n := populationDegree N) (matrix (Exec.accept c))
+    (integerMatrix (fun i : Slot c => i.val) (Exec.exponent (types c.length)))
+    N _ (Finset.Subset.refl _) enough
 
 /-- Recompute one whole order contribution, including labelings. -/
 def term (c : List V) : ℚ :=
