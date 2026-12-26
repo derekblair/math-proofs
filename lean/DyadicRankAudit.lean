@@ -6,6 +6,12 @@ open DyadicRank
 open scoped Classical
 #print axioms DyadicRank.Gram.det_int_gram_le
 #print axioms DyadicRank.Bits.divisor_prime_count
+#print axioms DyadicRank.Radix.generate_fixed
+#print axioms DyadicRank.Bits.panelTrial_spec
+#print axioms DyadicRank.Bits.panelPrime_fits
+#print axioms DyadicRank.Bits.panelRun_spec
+#print axioms DyadicRank.Bits.panel_prime_count
+#print axioms DyadicRank.Bits.boardDivisor_spec
 #print axioms DyadicRank.Bits.divisor_radius
 #print axioms DyadicRank.Cache.Slots.capture_radius
 #print axioms DyadicRank.Sparse.BasisFor.factor
@@ -2251,7 +2257,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 176 && checked > 0 do
+  unless modules == 177 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

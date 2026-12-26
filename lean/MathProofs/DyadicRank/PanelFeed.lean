@@ -1,5 +1,6 @@
 import MathProofs.DyadicRank.PanelSlots
 import MathProofs.DyadicRank.GramRadius
+import MathProofs.DyadicRank.PanelDivisor
 
 /-! Uniform feeds for the panel ballot, including the signed determinant. -/
 noncomputable section
@@ -92,6 +93,22 @@ theorem divisorRun_spec (R : I → Finset J) (s : Finset I) :
     exact Nat.add_le_add (ih (fun _ hm => hl (List.mem_cons_of_mem _ hm)))
       (ht p (hl List.mem_cons_self)).2
 
+/-- The panel route keeps the row-energy count and generates its own primes. -/
+theorem panel_prime_count (L d : ℕ) :
+    (moduli 2 (L ^ d)).length ≤ Nat.clog 2 L * d + 2 := by
+  rw [(moduli_spec 2 _ (by decide)).1,← (moduli_spec 1 _ Nat.one_pos).1]
+  exact divisor_prime_count L d
+
+def boardDivisor (R : I → Finset J) (s : Finset I) :=
+  panelRun (limit J ^ s.card) (Nat.clog 2 (limit J+1)) R s
+
+def boardBudget (J : Type) [Fintype J] (d : ℕ) :=
+  panelBudget (limit J ^ d) (Nat.clog 2 (limit J+1)) d
+
+theorem boardDivisor_spec (R : I → Finset J) (s : Finset I) :
+    (boardDivisor R s).1 = (gram R s).det ∧ (boardDivisor R s).2 ≤ boardBudget J s.card :=
+  panelRun_spec _ _ R s (divisor_radius R s) (gram_lt R s)
+
 end DyadicRank.Bits
 
 namespace DyadicRank.Cache.Slots
@@ -101,7 +118,7 @@ variable {n : ℕ} {h : Heap n} {p : ℕ} {N : Input n} {xs ys : List (Fin n)}
 def chosenRun (α : ℕ) (h : Heap n) (p : ℕ) (xs : List (Fin n)) : Panel xs × ℕ :=
   let z := chosen h p xs
   let s := keys z.ids
-  let g := Bits.divisorRun (supports h p xs) s
+  let g := Bits.boardDivisor (supports h p xs) s
   let b := spanBits n s.card
   let u := Bits.uniformTable α (supports h p xs) s
   (⟨z,bias b g.1,pack (rowOrder xs) (winnerOrder z) (fun i j => bias b (u.1 i j))⟩,u.2 + g.2)
@@ -114,13 +131,13 @@ theorem chosenRun_spec (α : ℕ) (t : Index h p (panel N xs ys).1) :
     let qs := moduli 1 (radius (Fin n) s.card)
     (chosenRun α h p xs).1 = store h p xs ∧
     (chosenRun α h p xs).2 ≤ Bits.uniformBudget xs.toFinset.card s.card b k qs.length α +
-      Bits.divisorBudget (Fin n) s.card := by
+      Bits.boardBudget (Fin n) s.card := by
   simp only [chosenRun,store,supports_eq t]
   generalize chosen h p xs = z
   let R := support N xs.toFinset ys.toFinset
   have hm := rectangleWords_eq t z
   obtain ⟨he,hc⟩ := Bits.uniformTable_spec α R (keys z.ids)
-  obtain ⟨hv,hd⟩ := Bits.divisorRun_spec R (keys z.ids)
+  obtain ⟨hv,hd⟩ := Bits.boardDivisor_spec R (keys z.ids)
   refine ⟨?_,by simpa only [Fintype.card_coe] using Nat.add_le_add hc hd⟩
   unfold R at he hv
   simp only [slotBoard,he,hm,hv]

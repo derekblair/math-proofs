@@ -60,6 +60,7 @@ import MathProofs.DyadicRank.PanelOrder
 import MathProofs.DyadicRank.PanelSlots
 import MathProofs.DyadicRank.PanelTraffic
 import MathProofs.DyadicRank.PanelSchedule
+import MathProofs.DyadicRank.PanelDivisor
 import MathProofs.DyadicRank.PanelFeed
 import MathProofs.DyadicRank.PanelArchive
 import MathProofs.DyadicRank.PanelSolve
