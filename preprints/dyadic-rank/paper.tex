@@ -4525,9 +4525,9 @@ opening price by
  \mathcal O_{\rm RAM}=\mathcal O_{\rm dir}+2+
               (Hnr+1+522nr)T_{\alpha'}(B).
 \]
-All three queries use this opening. Initialization is linear
-in $r$ at fixed host size. The proposed per-row projection rate
-remains $\soft(r^{9/5})$ at polylogarithmic widths.
+This prices the pass before copying the answers. Section 88
+adds the copy for all three queries. The proposed per-row projection
+rate remains $\soft(r^{9/5})$ at polylogarithmic widths.
 
 \head{Scope.}
 Sections 77--80 are \textbf{PARTIAL} and the Lean source is
@@ -4672,14 +4672,12 @@ Substitution into Section 80 gives
 where the second inequality uses Section 67 for $r\ge1$.
 
 \head{Returned charge.}
-For a ready host at a screened prime $q\le2^b$,
-\code{ramOpen\_exponent} states this last bound for the fee
-returned by the opening, together with the edge identity, width
-at most $r$ and the strict address bound of Section 80.
-The coefficients are independent of $r$ at fixed widths.
-For polylogarithmic widths this gives a proposed
-$\soft((n+1)r^{9/5})$ charge for one opening under the
-assumptions of Section 84.
+At a screened prime $q\le2^b$ this bounds the opening that
+reads the full array. Section 88 updates $F$ and $L$ for the
+compact reader used in \code{ramOpen\_exponent}. The coefficients
+are independent of $r$ at fixed widths. For polylogarithmic
+widths the proposed charge for one opening is
+$\soft((n+1)r^{9/5})$ under the assumptions of Section 84.
 \endgroup
 
 \page{Auditing reuse in the opening}
@@ -4725,5 +4723,185 @@ no bound on copies made by a persistent runtime. Constructing
 and addressing the plan, implementing the continuation stack,
 general loop control, selection and traversal storage, role
 profiles and the end-to-end bit-time theorem remain open.
+\endgroup
+
+\page{What the grid writes before reduction}
+\begingroup\small
+\head{Which words must survive.}
+Let $t$ be the number of overlap counts on the tape. The
+projection pass uses the interval $[0,t)$ for the answers and
+$[t,t+h(P))$ for scratch. The reader in Section 80 can use the
+whole array. To release it before evaluating a query, copy
+just the first $t$ cells to a separate array of $B$-bit words.
+
+A field identity alone does not justify this operation. The
+integers $x$ and $x+q$ give the same element of $\mathbb Z/q$.
+Truncating the latter to $B$ bits can change the element.
+For example, $2$ and $12$ agree modulo five, but keeping the
+low three bits of $12$ gives $4$. We need a bound before the
+cast to the field.
+
+\head{The last write.}
+Fix a grid of side $d>0$ with inputs $A,C$. For each output
+position $(i,j)$ the materialized tiles in Section 74 give the
+same list of partial products as the lane sum in Section 57.
+Writing earlier output positions leaves all these tiles intact.
+For a prime $q$, $q\le 2^B$, $d\le S_0$ and
+$\code{searchLimit}(S_0+18)\le 2^B$, the accumulator therefore
+writes the natural number
+\[
+       \operatorname{val}\Bigl(\sum_k A_{ik} C_{kj}\Bigr)<q.
+\]
+Here $S_0=2^H$ and $\operatorname{val}$ takes the least
+nonnegative representative. At two the low bit of each cropped
+product enters the accumulator before addition.
+This is the pre-cast part of \code{execute\_spec}.
+
+\head{Every address.}
+The equivalence used by the writer maps the row and column
+indices bijectively onto the offsets $0,\ldots,xs-1$ for $x$
+rows and $s$ winners. Apply its inverse to each offset to
+obtain the bound on the entire interval (\code{rect\_range}).
+The projection chooses $d=s\le x\le n\le S_0$ when $s>0$.
+When $s=0$ the interval is empty. No condition on the raw
+contents of the scratch suffix is needed.
+\endgroup
+
+\page{One cursor for both answer arrays}
+\begingroup\small
+\head{Replacing the reader.}
+For an interval $[i,j)$ of completed answers, require the
+readback identity for every function that agrees with the
+written words there. In a join at $j$, the second pass leaves
+all addresses below $j$ unchanged. Hence a reader agreeing on
+$[i,k)$ agrees separately with each pass on its own interval.
+The same split at $j$ propagates the raw word bound of
+Section 85 (\code{Runs.join}). At the root the interval is
+$[0,t)$ because each answer rectangle has exactly as many cells
+as its count rectangle. Neither the reader's length outside
+this interval nor its representation enters the argument.
+
+\head{Copying.}
+Take $\lambda=c(Hn^2+1)$, the width already used by the count
+tape. The tape length satisfies
+\[
+                 t\le Hnr,\qquad t<2^\lambda .
+\]
+The second inequality uses the host bound $n$ on each rank
+even when the supplied $r$ exceeds $n$. Reserve $t$ slots and
+start the cursor $i$ at zero. Compute
+\[
+                      i+(2^\lambda-1-t)+1 .
+\]
+A carry stops the copy. Otherwise read the source at $i$,
+append its $B$ low bits and increment $i$ with the same width
+adder. The test passed, so $i+1\le t<2^\lambda$.
+
+\head{Invariant.}
+After $j\le t$ increments the cursor and destination length
+are both $j$ (\code{answerLoop\_prefix}). For $j<t$ the next
+read lies in the original array and the next push lies inside
+the reservation (\code{answer\_addresses}). The existing
+prefix survives the push. The appended value is exact since
+the source is below $q\le2^B$. Induction gives equality at
+every copied index. The test at $i=t$ ends the loop, including
+when $t=\lambda=0$. The fuel $t+1$ makes the definition total.
+The new reader takes only the copy as its matrix input
+(\code{directory\_answers}).
+\endgroup
+
+\page{Storage across the copy}
+\begingroup\small
+\head{Simultaneous sizes.}
+The writable projection array still has $t+h(P)$ slots after
+the last grid write. The second array has $t$ slots. Count
+both during copying. Their total number of matrix words is
+bounded by
+\[
+              2t+h(P)\le 2Hnr+1+522nr .
+\]
+The arrays have separate base addresses. Each length is
+strictly below $2^{\alpha'}$ by Section 80. This assertion
+does not place their concatenation in that address range.
+After copying, the left factors occupy exactly $Bt$ payload
+bits. Right factors and leaves continue to use the host heap.
+
+\head{Other retained fields.}
+Let $m_0$ count the input list entries, including repetitions.
+Write $U_0$ for the arena construction allowance and $w_0$
+for the corresponding word width. With $J=2(2^H-1)$,
+\[
+ \begin{aligned}
+ U_0&=(H+1)\bigl((n+m_0)(4H+2)+n(2H+1)\bigr)+J,\\
+ w_0&=c(n+U_0+1).
+ \end{aligned}
+\]
+The packed heap, roots and construction counter fit
+$(2U_0+3)w_0$ bits by Section 16. Set $k=c(\max(1,n)+1)$
+and $B_r=(c(r+1)+H)(r+1)+2$ as in Section 51. Allow the count
+rectangles to coexist with their common tape. Share winner
+identifiers and signed divisors and include both directory
+fields for every slice. Combining Section 65 with the copy
+bounds the retained payload at one prime by
+\[
+ (2U_0+3)w_0+Hn(H+2rk)+J(B_r+2\lambda)+HnrB .
+\]
+
+\head{Scope of storage.}
+The statement \code{answer\_space} counts these encodings. It excludes temporary
+selection data, the coefficient bank, the representation of
+the plan and its continuations, runtime metadata and subsequent
+traversal storage. The transient array bound is in logical
+words. Only the completed answer interval has the raw
+representative bound proved in Section 85.
+\endgroup
+
+\page{Charging the compact opening}
+\begingroup\small
+\head{Loop cost.}
+Put $A=T_{\alpha'}(B)$. A successful iteration uses two
+transfers, $\lambda$ columns in the comparison, one branch
+and $\lambda$ columns in the increment. The terminal test
+costs $\lambda+1$. For the returned copy charge,
+\[
+   C(t)=t(2A+2\lambda+1)+\lambda+1 .
+\]
+This follows by induction from any already copied prefix
+(\code{answerLoop\_spec}, \code{packAnswers\_spec}).
+Each prime in the signed computation pays once for this copy.
+Every branch at the prime reads the same packed answers.
+
+\head{Rate.}
+Add $C(Hnr)$ to Section 80. With $F,L,P$ from Section 83
+the new coefficients are
+\[
+ F'=F+\lambda+1,\qquad L'=L+H(2A+2\lambda+1).
+\]
+For a ready host and a screened prime $q\le 2^b$, the opening
+returns the edge kernel at width at most $r$. For $r\ge1$
+the proposed fee satisfies
+\[
+ \mathcal O_{\rm compact}
+       \le(n+1)\bigl(F'+rL'+(2r)^{9/5}P\bigr).
+\]
+The copy changes the fixed and linear coefficients. The
+product bound in \code{ramOpen\_exponent} keeps the same
+assumptions as Section 84.
+
+\head{Checks and limits.}
+An independent run copied $5\,008$ words in $367$ openings,
+including $21$ empty prefixes. It checked the raw representatives,
+packed the fields and overwrote the entire source array before
+reading any answers. The run used $10\,016$ transfers and
+$79\,645$ units of cursor control. The largest combined
+matrix size in these examples was $818$ logical words.
+All $255$ representable lengths across widths zero through
+seven passed a separate cursor check. The revised inequality
+passed $35\,700$ parameter checks with integer fifth powers.
+
+Sections 85--88 are \textbf{PARTIAL}. Their Lean sources are
+\textbf{UNVERIFIED}. The checks give finite examples.
+The full storage and control costs, physical sharing, role
+profiles and the bit time from raw lists remain open.
 \endgroup
 \end{document}
