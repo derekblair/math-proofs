@@ -84,7 +84,9 @@ theorem exitPort_eq (e : Layout b k B t f w qs h) :
   let p := (imageAt b k B t f w qs h 0).1
   have hh := (image_ports e 0 (Nat.zero_le _)).1
   have hx := congrArg (fun z : (ℕ × ℕ × ℕ) × ℕ × ℕ => z.1.1) hh
-  simp only [unpackPort,Barrel.cut_spec (boundary b k 0) p.isLt,boundary_val,room,
+  change (Barrel.cut (2*k) (boundary b k 0) p.val).1.1 =
+    (liveAt b k B t f w qs h 0).value.val at hx
+  simp only [Barrel.cut_spec (boundary b k 0) p.isLt,boundary_val,room,
     mul_zero,Nat.sub_zero] at hx
   exact Prod.ext (Fin.ext hx) rfl
 

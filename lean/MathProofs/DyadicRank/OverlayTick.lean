@@ -102,6 +102,7 @@ theorem portStep_eq (e : Layout b k B t f w qs h) (i : ℕ) (hi : i < t)
   rw [eq]
   simp only [portBody,s,portAt,hw,(image_ports e (i+1) hi).1,ha,hm,
     (unstack e.cells (hi.trans_eq e.length.symm)).1,(image_ports e i hi.le).2,stepCost]
-  congr 2 <;> ring
+  refine Prod.ext rfl ?_
+  congr 1 <;> ring
 
 end DyadicRank.Radix.PrimeTape.Overlay

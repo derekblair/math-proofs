@@ -157,6 +157,7 @@ import MathProofs.DyadicRank.WorkspaceInit
 import MathProofs.DyadicRank.ProjectionReuse
 import MathProofs.DyadicRank.DirectStream
 import MathProofs.DyadicRank.PrimeSpace
+import MathProofs.DyadicRank.OverlayRate
 import MathProofs.DyadicRank.LiveSolver
 import MathProofs.DyadicRank.OverlaySolver
 import MathProofs.DyadicRank.DirectQuery

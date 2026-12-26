@@ -8,6 +8,20 @@ namespace DyadicRank.Cache.Slots.Deferred.Direct
 open Arena Route Sparse Hier
 variable {n r : ℕ} {o : Order (Fin n)} {N : Input n} {v : Image n}
 
+/-- The prime width holds the round bound, including its last cursor. -/
+theorem round_capacity (n M p : ℕ) :
+    0 < WordSieve.rounds n M p ∧ WordSieve.rounds n M p + 1 ≤ 2^WordSieve.bits n M p := by
+  let m := WordSieve.rounds n M p
+  let x := m+height n*Sparse.perRow (Fin n)*n
+  have hm : 0 < m := by
+    dsimp only [m,WordSieve.rounds,Hier.primeCountBound]
+    omega
+  have hn : m+1 ≤ searchLimit x := by
+    have hx : m ≤ x := Nat.le_add_right _ _
+    exact (show m+1 ≤ 8*(x+1) by omega).trans
+      (Nat.le_mul_of_pos_right _ (Nat.succ_pos (Nat.clog 2 (x+1))))
+  exact ⟨hm,hn.trans (Nat.le_pow_clog (by decide : 1 < 2) (searchLimit x))⟩
+
 /-- Count the prime array, one address register and two long words
 between calls. Neither the workspace nor arithmetic scratch is in
 this subtotal. The second bound is the entire prime transport fee. -/
@@ -18,20 +32,13 @@ theorem controller_bound (n M p : ℕ) :
     t*(b+1)+cursorWidth t+2*k ≤ 5*k ∧ Radix.PrimeTape.fee b t ≤ 15*k := by
   intro t b k
   let m := WordSieve.rounds n M p
-  let x := m+height n*Sparse.perRow (Fin n)*n
   have ht : t ≤ m := WordSieve.rounds_le n M p
-  have hm : 0 < m := by
-    dsimp only [m,WordSieve.rounds,Hier.primeCountBound]
-    omega
-  have hn : m+1 ≤ searchLimit x := by
-    have hx : m ≤ x := Nat.le_add_right _ _
-    exact (show m+1 ≤ 8*(x+1) by omega).trans
-      (Nat.le_mul_of_pos_right _ (Nat.succ_pos (Nat.clog 2 (x+1))))
-  have hc : cursorWidth t ≤ b := Nat.clog_mono_right 2 ((Nat.succ_le_succ ht).trans hn)
+  obtain ⟨hm,hpow⟩ := round_capacity n M p
+  have hc : cursorWidth t ≤ b := Nat.clog_le_of_le_pow ((Nat.succ_le_succ ht).trans hpow)
   have hb : 0 < b := by
-    have hpow : m+1 ≤ 2^b := hn.trans (Nat.le_pow_clog (by decide) _)
+    have hu : m+1 ≤ 2^b := hpow
     by_contra! h
-    rw [show b = 0 by omega,pow_zero] at hpow
+    rw [show b = 0 by omega,pow_zero] at hu
     omega
   have htb : t*b ≤ b*m := (Nat.mul_comm t b).le.trans (Nat.mul_le_mul_left b ht)
   have htl : t*cursorWidth t ≤ b*m := (Nat.mul_le_mul_left t hc).trans htb

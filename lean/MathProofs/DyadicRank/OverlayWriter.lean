@@ -49,7 +49,7 @@ theorem writePort_take {qs : List ℕ} (hc : Cells b qs) (i : ℕ) (hi : i ≤ q
     unfold writePort at hp ⊢
     rw [List.take_succ_eq_append_getElem hi,List.foldl_append,hp,stack_succ b hi]
     simp only [List.foldl_cons,List.foldl_nil,hsub,narrow_ok _ _ hu,Meter.plus,
-      Nat.add_mul,Nat.one_mul,Nat.zero_add]
+      Nat.succ_mul,Nat.zero_add]
 
 /-- The end tag transfers control to the two joins. -/
 def beginPort (b k : ℕ) (w : W) (qs : List ℕ) : PortState W k × Meter :=
