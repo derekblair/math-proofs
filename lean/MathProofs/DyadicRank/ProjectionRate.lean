@@ -24,7 +24,7 @@ theorem oneLayer (B s : ℕ) :
     ((Nat.pow_le_pow_left hs 2).trans (by omega)) hp)
 
 theorem gridLayer (B x s : ℕ) (hs : 0 < s) :
-    columns B s x s s ≤ count x s * Rank48.layer B (Nat.clog 2 s) := by
+    MomentGrid.columns B s x s s ≤ count x s * Rank48.layer B (Nat.clog 2 s) := by
   have h := single hs (le_refl s)
   have ht : count x s * count s s * count s s ≤ count x s := by
     simpa only [mul_one] using Nat.mul_le_mul (Nat.mul_le_mul (le_refl (count x s)) h) h
@@ -103,7 +103,7 @@ theorem calculation_rows (B α x s r : ℕ) (hb : 1 ≤ B) (hx : s ≤ x) (hr : 
   refine (calculation_le B α x s hb).trans ?_
   by_cases h : s = 0
   · subst s
-    simp [arithmetic,columns,TileGrid.count,fixedWork]
+    simp [arithmetic,MomentGrid.columns,TileGrid.count,fixedWork]
   · rw [← mul_assoc x]
     exact (Nat.mul_le_mul_right _ (arithmetic_rows B x s r (Nat.pos_of_ne_zero h) hx hr)).trans
       (Nat.le_add_left _ _)

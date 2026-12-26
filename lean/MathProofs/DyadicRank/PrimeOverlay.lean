@@ -74,13 +74,13 @@ theorem unstack (hc : Cells b qs) (hi : i < qs.length) :
 abbrev Payload (W : Type) (k : ℕ) := Word (2*k) × W
 
 def store (d u : ℕ) (s : Live W L k) : Payload W k :=
-  let z := encode d (s.value.val,s.modulus.val)
+  let z := Arena.encode d (s.value.val,s.modulus.val)
   (narrow (2*k) (z.val + 2^(2*d)*u),s.work)
 
 def upper (d : ℕ) (p : Payload W k) := p.1.val / 2^(2*d)
 
 def readLive (d : ℕ) (j : Word L) (p : Payload W k) : Live W L k :=
-  let z := decode d (narrow (2*d) p.1.val)
+  let z := Arena.decode d (narrow (2*d) p.1.val)
   ⟨j,narrow k z.2,narrow k z.1,p.2⟩
 
 theorem read_store (s : Live W L k) {u : ℕ} (hk : b*i ≤ k) (hu : u < 2^(2*(b*i)))
@@ -88,7 +88,7 @@ theorem read_store (s : Live W L k) {u : ℕ} (hk : b*i ≤ k) (hu : u < 2^(2*(b
     let d := room b k i
     upper d (store d u s) = u ∧ readLive d s.pos (store d u s) = s := by
   intro d
-  let z := encode d (s.value.val,s.modulus.val)
+  let z := Arena.encode d (s.value.val,s.modulus.val)
   have ht : z.val + 2^(2*d)*u < 2^(2*k) := by
     have he := block_lt z.isLt hu
     rw [partition hk] at he
@@ -99,13 +99,14 @@ theorem read_store (s : Live W L k) {u : ℕ} (hk : b*i ≤ k) (hu : u < 2^(2*(b
   have hl : narrow (2*d) (store d u s).1.val = z := Fin.ext (by rw [hv]; exact hd.2)
   have em : narrow k s.modulus.val = s.modulus := Fin.ext (narrow_ok _ _ s.modulus.isLt)
   have ex : narrow k s.value.val = s.value := Fin.ext (narrow_ok _ _ s.value.isLt)
-  have ez : decode d z = (s.value.val,s.modulus.val) := decode_encode _ _ hx hm
+  have ez : Arena.decode d z = (s.value.val,s.modulus.val) :=
+    Arena.decode_encode d (s.value.val,s.modulus.val) hx hm
   refine ⟨?_,?_⟩
   · rw [upper,hv,hd.1]
-  · have ec : decode d (narrow (2*d) (store d u s).1.val) =
+  · have ec : Arena.decode d (narrow (2*d) (store d u s).1.val) =
         (s.value.val,s.modulus.val) := by rw [hl,ez]
-    change (⟨s.pos,narrow k (decode d (narrow (2*d) (store d u s).1.val)).2,
-      narrow k (decode d (narrow (2*d) (store d u s).1.val)).1,s.work⟩ : Live W L k) = s
+    change (⟨s.pos,narrow k (Arena.decode d (narrow (2*d) (store d u s).1.val)).2,
+      narrow k (Arena.decode d (narrow (2*d) (store d u s).1.val)).1,s.work⟩ : Live W L k) = s
     rw [ec,em,ex]
 
 end DyadicRank.Radix.PrimeTape.Overlay

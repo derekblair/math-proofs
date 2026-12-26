@@ -35,7 +35,7 @@ theorem inverseMoves_le (B m : ℕ) (hb : 1 ≤ B) :
     linarith only [ih,layerMoves_le B (m+1) hb]
 
 def arithmetic (B x s : ℕ) :=
-  Quadrants.work B (Nat.clog 2 s) + columns B s x s s
+  Quadrants.work B (Nat.clog 2 s) + MomentGrid.columns B s x s s
 
 def operands (B x s : ℕ) :=
   inverseMoves B (Nat.clog 2 s) + gridMoves s x s s
