@@ -30,22 +30,22 @@ variable {p q : E → V × V} {w : E → W} {s : E → Prop} {u : E ⊕ ↥c →
 def unionData {A : Type} (p q : E → A) (c : Set E) : E ⊕ ↥c → A :=
   Sum.elim p (fun j => q j.val)
 
-theorem tag_run (dis : Disjoint a c) (run : On p w (a ∪ c : Set E) s)
-    (eq : ∀ i ∈ a, p i = q i) :
-    ∃ u, On (unionData q p c) (unionData w w c) (inputs a) u ∧
+theorem tag_run {d : E → V × V} (dis : Disjoint a c) (run : On p w (a ∪ c : Set E) s)
+    (eq : ∀ i ∈ a, p i = q i) (outside : ∀ i ∈ c, p i = d i) :
+    ∃ u, On (unionData q d c) (unionData w w c) (inputs a) u ∧
       (∀ i ∈ a, u (.inl i) ↔ s i) ∧ (∀ j : ↥c, u (.inr j) ↔ s j.val) := by
   let e := Equiv.ofBijective (forgetTag a c) (forgetTag_bij dis)
-  have ends (i : ↥(a ∪ c)) : p i.val = unionData q p c (e.symm i).val := by
+  have ends (i : ↥(a ∪ c)) : p i.val = unionData q d c (e.symm i).val := by
     obtain ⟨j,rfl⟩ := e.surjective i
     rw [Equiv.symm_apply_apply]
     rcases j with ⟨i|j,hj⟩
     · exact eq i hj
-    · rfl
+    · exact outside j.val j.property
   have wt (i : ↥(a ∪ c)) : w i.val = unionData w w c (e.symm i).val := by
     obtain ⟨j,rfl⟩ := e.surjective i
     rw [Equiv.symm_apply_apply]
     rcases j with ⟨i|j,hj⟩ <;> rfl
-  obtain ⟨t,good,copy⟩ := run.relabel (q := unionData q p c) (v := unionData w w c) e.symm ends wt
+  obtain ⟨t,good,copy⟩ := run.relabel (q := unionData q d c) (v := unionData w w c) e.symm ends wt
   have get (j : Subtype (inputs a : E ⊕ ↥c → Prop)) : t j.val ↔ s (e j).val := by
     simpa only [Equiv.symm_apply_apply] using copy (e j)
   exact ⟨t,good,fun i hi => get ⟨.inl i,hi⟩,fun j => get ⟨.inr j,trivial⟩⟩
