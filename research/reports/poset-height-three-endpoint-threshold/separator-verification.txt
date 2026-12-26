@@ -1,0 +1,6 @@
+'PosetSeparatorSwap.swapForward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSeparatorSwap.Separator.ABEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSeparatorSwap.Separator.CBEmbedding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSeparatorSwap.Separator.partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSeparatorSwap.Separator.count_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSeparatorSwap.Separator.probability_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
