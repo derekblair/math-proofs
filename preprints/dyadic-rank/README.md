@@ -2,7 +2,9 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
-**PARTIAL · Tranches 37–49 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. The bakkie build at `fb156d802705` reported two errors. Commit `4eb733759` addresses both by inspection. A fresh build, axiom audit and kernel replay are pending. The [source](paper.tex) runs through Section 100. The coordinator’s [PDF](paper.pdf) covers Section 96. Regeneration is pending.
+**PARTIAL · Tranches 37–50 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. The bakkie build at `ce0109cc5593` failed with seven diagnostics. Commit `300a6376e` addresses all seven by inspection. A fresh build, axiom audit and kernel replay are pending. The [source](paper.tex) runs through Section 104. The coordinator’s [PDF](paper.pdf) covers Section 100. Regeneration is pending.
+
+Sections 101–104 give a prime writer and reverse loop that carry no cumulative charges. The cursor proves termination. Between queries, the cursor and two CRT registers fit one word of $2K+\lambda$ bits. With the prime array and workspace retained, reloading this word at any cursor gives the same final answer and workspace. The [finite checks](../../VERIFY-182.md#tranche-50-checks) replay all 1,049 synthetic cuts and check 394 cuts against residues from signed graph runs. The storage subtotal excludes the workspace and temporary storage inside queries.
 
 Sections 97–100 store the screened primes in an array and visit them from the last address to the first. One carry bit determines whether to stop and the low bits give the next address. At CRT width $K$, the prime array, cursor and two registers together require at most $5K$ logical bits between calls. Prime delivery, reads, writes and cursor control add at most $15K$ charge units per signed run. The [finite checks](../../VERIFY-182.md#tranche-49-checks) include all lengths from 0 through 255 and 367 signed openings. These bounds exclude storage inside the screen and queries, physical allocation and arithmetic scratch.
 
@@ -48,7 +50,7 @@ The [main research packet](../../research/rational-parallel-path-homs/PROOF.md) 
 
 ## Reproduction
 
-The coordinator supplied the tranche 48 PDF at `b4af42c65954` from the source at `fb156d802705`. Its 100 pages cover 96 sections. For the current source, compare two fresh renders before replacing the PDF. Compare with the checked-in file only when reproducing its own revision and toolchain. The following recipe uses Tectonic 0.17.0 with cached resources, as in tranche 33. Run it from this directory with a fresh absolute scratch directory `S` on a volume with at least 100 GiB available.
+The coordinator supplied the tranche 49 PDF at `86e943e6833b` from the source at `ce0109cc5593`. Its 104 pages cover 100 sections. For the current source, compare two fresh renders before replacing the PDF. Compare with the checked-in file only when reproducing its own revision and toolchain. The following recipe uses Tectonic 0.17.0 with cached resources, as in tranche 33. Run it from this directory with a fresh absolute scratch directory `S` on a volume with at least 100 GiB available.
 
 ```bash
 set -euo pipefail
@@ -71,8 +73,8 @@ sha256sum paper.tex "$S/runA/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 49) | `37ead67298d336d73e0af34bb3831a21ee19eff8533ddb522759ca1c1a4178be` |
-| [paper.pdf](paper.pdf) (tranche 48) | `25fa880f9fe7c868e1923b2daa52c271a8af41883dcc2be8e185bb948531647d` |
+| [paper.tex](paper.tex) (tranche 50) | `d40ce4aca091268c7719d17e8246abe3ab61bc237ed56dde0558e1e5e8504a71` |
+| [paper.pdf](paper.pdf) (tranche 49) | `bae7c32436ef594c3f4e8b3f2f45b3c567489dd71ae1ea1e036c42afe063c07e` |
 
 ## Citation
 

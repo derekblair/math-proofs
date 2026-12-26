@@ -4,7 +4,19 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
-**PARTIAL · Tranches 37–49 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. The bakkie build at `fb156d802705` reported two errors. Commit `4eb733759` addresses both by inspection. A fresh build, axiom audit and kernel replay are pending. [Sections 49–100](../../preprints/dyadic-rank/paper.tex) await verification. The PDF covers Section 96.
+**PARTIAL · Tranches 37–50 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. The bakkie build at `ce0109cc5593` failed with seven diagnostics. Commit `300a6376e` addresses all seven by inspection. A fresh build, axiom audit and kernel replay are pending. [Sections 49–104](../../preprints/dyadic-rank/paper.tex) await verification. The PDF covers Section 100.
+
+For Sections 101–104, [DirectStream](../MathProofs/DyadicRank/DirectStream.lean) supplies the same prepared inputs to the charged solver and the new bounded loop. The [tranche 50 checks](../../VERIFY-182.md#tranche-50-checks) include a packed controller and an order-sensitive workspace.
+
+| Step | Main statements | What to check |
+|---|---|---|
+| [PrimeController](../MathProofs/DyadicRank/PrimeController.lean) | `writeLive_eq`, `packLive_eq`, `tick_decreases`, `updateLive_eq` | Pass the last write cursor to the reverse loop. Its strict decrease proves termination. Both new registers use the old modulus. |
+| [PrimeResume](../MathProofs/DyadicRank/PrimeResume.lean) | `atCut_step`, `liveAt_fields`, `tick_liveAt`, `resume_liveAt`, `sweepLive_spec` | A read extends the suffix by one prime. Check the initial and empty suffixes and agreement of the workspace as well as both CRT values. |
+| [PrimeWidths](../MathProofs/DyadicRank/PrimeWidths.lean) | `products_fit`, `products_liveAt`, `remaining_fee` | The two adjacent products bound both wide outputs and the sum before narrowing. The remaining fee includes the stop test at zero. |
+| [PrimeImage](../MathProofs/DyadicRank/PrimeImage.lean) | `reload_checkpoint`, `pulse_liveAt`, `pulse_exit`, `restart_checkpoint` | Save the shifted value in the low field, the product above it and the cursor at the top. Retain the same workspace and prime table. |
+| [LiveSolver](../MathProofs/DyadicRank/LiveSolver.lean) | `generateLive_eq`, `solveLive_eq`, `solveLive_spec` | Use `prime_space` to discharge all width hypotheses in the signed solver. The schedule charge belongs to the reference computation. |
+
+The $5K$ subtotal still counts only the prime table and the three control fields between calls. Physical copies, internal arithmetic scratch, storage within a query and the remaining control costs need separate bounds.
 
 For Sections 97–100, [DirectStream](../MathProofs/DyadicRank/DirectStream.lean) passes the seeded workspace to `generateTape`. The screen delivers primes in order and the cursor reads them in reverse. The [tranche 49 checks](../../VERIFY-182.md#tranche-49-checks) compare the address sequence and both registers with an independent bit-packed implementation.
 
