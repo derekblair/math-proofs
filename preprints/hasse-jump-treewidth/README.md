@@ -1,0 +1,192 @@
+# Counting minimum-jump extensions is W[1]-hard already at height two
+
+[PDF from tranche 30](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+
+**Tranche 32 is PARTIAL and UNVERIFIED.** The [TeX](paper.tex) and [Lean drafts](#tranche-32-drafts) give a time bound for decoding an order matrix and a supplied slot word. The tranche 31 build failed on bakkie. The [proposed repairs](../../VERIFY-196.md#tranche-32) and subsequent work await a fresh coordinator build, axiom audit and kernel replay. The last completed library audit on record covers tranche 21. The tracked 35-page PDF is the coordinator's tranche 30 render from `ff5a0fada`. Rendering and inspecting the current paper on bakkie are pending.
+
+A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
+
+Every finite strict order has a two-level lift: a poset of height two on a lower and an upper copy of each element, whose order relates a lower copy to an upper copy when they are copies of one element or when the original element of the upper copy covers that of the lower copy. Lean proves:
+
+* the lift is a strict order of height two for every relation, and every comparability of the lift is a cover;
+* an order of the lift has at most one bump per element; the orders with that many bumps are exactly the packed orders, whose private pairs are consecutive, and reading the positions of the lower copies of a packed order recovers exactly the dense position maps that respect the covers of the order;
+* so the minimum-jump extensions of the lift are as many as the linear extensions of the order (`minJumpCount_lift`). Every minimum-jump extension of the lift has one jump less than the order has elements, and bumps exactly the private pairs (`jumps_minJumpExts_lift`, `nextOf_minJumpExts_lift`);
+* the lift of a relation inside a graph of treedepth at most $d$ has Hasse treedepth at most $2d$ (`treedepthLE_lift`), and the lift of a coded poset is computed in polynomial time in every cost model (`pts_liftCode`, `pts_liftPoset`);
+* in every cost model, a computation of the number of minimum-jump extensions of height-two posets in time $f(t)\,(|P|+1)^c$, with $t$ the treedepth of the Hasse diagram, gives a computation of the number of linear extensions of every poset in time $g(\operatorname{td}+h)\,(|P|+1)^{c'}$, so every problem of W[1] is FPT (`fpt_of_w1_of_minJump`; on the tree machine, `fpt_of_w1_of_minJump_tree`). The cost model of the Hasse-treedepth paper of PR #191 is imported unchanged and gains no law.
+
+Since treewidth is bounded by treedepth, the same hardness holds with the treewidth of the Hasse diagram as the parameter. Lean proves this implication in every cost model (`fpt_of_w1_of_minJump_tw`).
+
+A second tranche began the algorithmic side of the note. Lean proves the objective of the note's preorder dynamic programme: the bump arcs of a dense position map are a feasible selection (a selection inside the covers with degrees at most one and a labeling equal on the selected arcs and strictly increasing on the others, `selOf_feasible`); every feasible selection is below the bumps of a linear extension (`feasible_realized`); so the greatest size of a feasible selection is the greatest number of bumps (`exists_feasible_of_maxBumps`, `cardRel_le_maxBumps`). This is the path-block lemma in its labeling form. Two labelings with the same levels on a bag glue (`exists_glue`): the join step of the recurrence. The states of the programme (`State`, `allStates`), its recurrence (`init`, `forgetTab`, `join`, `arcStep`, `nodeTab`, `store`, `run`) and the bridge between its positions and the elements (`cnt_codeL`, `stateOf_mem_allStates`, `codeL_mono`) are in Lean, and the invariant of the tables is stated (`Correct`).
+
+A third tranche proves the programme correct as a procedure. The four steps of the recurrence preserve the invariant of the tables (`init_correct`, `forgetTab_correct`, `arcStep_correct`, `join_correct`); the table at every position of a schedule of an elimination forest is correct for the arcs introduced in its tree (`store_correct`); and the programme's value on a schedule of an elimination forest of the covers of a finite strict order is the greatest number of bumps of a linear extension:
+
+```lean
+theorem HasseJump.run_eq_maxBumps {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt]
+    (hcomp : ∀ x y, coversB lt x y = true → Anc parent x y ∨ Anc parent y x)
+    (hS : IsSched parent S) (v0 : V) :
+    run allStates (coversB lt) v0 S = maxBumps (R := lt) univ
+```
+
+The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and proves the hypotheses of the last on six small schedules, so that the values the programme computes there (2, 0, 1, 1, 2, 3) are the greatest numbers of bumps of the three-chain, the antichain, the V, the three-star, the diamond and the four-chain. A fourth tranche bounds the number of states and the running time. A bag of `b` positions has at most `b^b 4^b` states (`length_allStates_le`), and every table on a schedule whose vertices have at most `d` ancestors has at most `(d+1)^(d+1) 4^(d+1)` entries (`length_store_le`). The programme on a coded input (the rows of the covers and a schedule of an elimination forest, as numbers), with its universes of states computed, is the greatest number of bumps (`runSched_eq_maxBumps`) and in every cost model runs in at most `C ((Q (d+2) + 1)(s+1))^E` steps, `Q (d+2) = (d+6)^(2d+8)`, where `d` is the depth of the schedule and `s` the size of the input (`runSched_time`); it is FPT in that depth (`fpt_runSched`). The audit evaluates it on the coded four-chain (value 3) and proves that instance of the theorem.
+
+Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
+
+The last audited time bound above uses the supplied depth. The full treewidth bound, efficient decomposition search, signed bag counting, clique-width extensions and both ETH lower bounds remain outside the verified claims. See Section 12 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
+
+## Lean statement
+
+```lean
+import MathProofs.HasseJump
+
+open HasseJump HasseTreedepth Param in
+example (M : CostModel)
+    (hmin : FPTComputable M heightTwoTd fun q : {Q : Poset // Q.code.height ≤ 2} =>
+      minJumpCountCode q.1.code) :
+    ∀ P, W1 M P → FPT M P :=
+  fpt_of_w1 M (fpt_of_w1_of_minJump M hmin)
+```
+
+## Rebuilding the paper
+
+On an authorized build host with Tectonic 0.17.0 and its cached bundle, use a fresh absolute scratch directory `S` on the project volume. Compare two renders of the current source, inspect the logs and PDF, then refresh the tracked PDF and hashes together.
+
+```bash
+set -euo pipefail
+src="$PWD"
+export SOURCE_DATE_EPOCH=1797907200
+export FONTCONFIG_FILE="$S/fonts.conf"
+printf '%s\n' '<fontconfig/>' > "$FONTCONFIG_FILE"
+for run in one two; do
+  mkdir "$S/$run"
+  cp "$src/paper.tex" "$S/$run/"
+  (cd "$S/$run" && tectonic --only-cached --untrusted --keep-logs paper.tex)
+  pdfinfo "$S/$run/paper.pdf" > /dev/null
+done
+cmp "$S/one/paper.pdf" "$S/two/paper.pdf"
+sha256sum "$src/paper.tex" "$S/one/paper.pdf"
+```
+
+| File | SHA-256 |
+|---|---|
+| [paper.tex](paper.tex) (tranche 32 draft) | `c03463d429a58facaeedf077767ac8418c33577afc6df2d0512d5b7dbb0ef90b` |
+| [paper.pdf](paper.pdf) (tranche 30) | `d1fc236bbfeecd771d7a79ddc95690b55496ae65dd9b89306ec0db28f5e7b1b0` |
+
+## Citation
+
+```bibtex
+@misc{mathproofs2026minjumphard,
+  author = {{Math Proofs project}},
+  title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
+  year = {2026},
+  note = {Preprint, 26 December 2026, tranche 32 draft, math-proofs PR \#196},
+  url = {https://github.com/derekblair/math-proofs/pull/196}
+}
+```
+
+
+## Path blocks and weights (tranche 6)
+
+For a subset of covers, `path_block` in `MathProofs.HasseJump.Contraction` characterizes simultaneous realization by the degree bounds and acyclicity of the contracted digraph. The blocks include isolated vertices. `feasible_iff_realized` permits extra bumps, and `labels_iff_rat` relates natural and rational levels. For natural weights, `weighted_optimum` gives an extension whose bump set maximizes both objectives. At tranche 6 the programme and its cost bound concerned the unweighted value.
+
+## Computing the covers (tranche 7)
+
+Given the order matrix and a valid schedule of depth d, `runOrder` computes the greatest number of bumps, including on the empty order. Its time bound in every cost model is `C ((Q(d+2)+1)(n+1))^E` for n vertices. This includes cover extraction and state generation. Constructing the schedule remains outside the bound.
+
+## Tranche 8
+
+`HasseJump.runAutomatic` (in namespace `HasseJump`, file `Automatic.lean`) computes the maximum bump count from the order alone. The polynomial-time chain schedule can have depth n−1. `Validation.lean` checks arbitrary supplied parent maps and schedules. `Witness.lean` finds a weighted optimal extension by permutation search and bounds accumulator size. At tranche 8 the weighted table algorithm, table reconstruction and width-only runtime were open.
+
+`Cancellation.lean` proves the signed source-batch identity and `signed_count` on finite families. `Ranking.lean` proves `decision_inverse` and `cover_separates` for ranking by conditional counts. The signed treewidth algorithm remains open. `Treewidth.lean` adds `pw_liftCode` with bound 2t+1. In `StarLift.lean`, `star_modulator_lift` doubles a supplied deletion set to stars, leaving a forest of component diameter at most five.
+
+
+## Weighted tables and recovery (tranche 9)
+
+`weightedRun_optimal` proves that the scheduled recurrence maximizes natural bump weight. Unit weights give the original programme. `recoverBumps_correct` reads the exact bump set of an optimal extension from one run with refined weights. `weightedStore_bits` bounds stored scores and `runs_bestSum_bits` costs addition and maximization on filtered pairs. At tranche 9 the binary runtime, vertex recovery and validation cost were open.
+
+`meetsAll_iff` recognizes feasible requests by maximizing intersection. `optimalTest_iff`, `signed_optimal` and `rank_optimal` connect the weighted optimum to membership, signed counts and ranking for supplied families. `coded_modulator` transfers the deletion theorem to the coded lift, and `pts_liftWithDeletion` costs the matrix and doubled list together.
+
+
+## Binary recovery on a supplied schedule (tranche 10)
+
+In namespace `HasseJump.Binary`, `answer_correct` and `answer_time` concern the same executable function. Given a coded order, a valid schedule and a binary matrix, `answer` returns the row-major bump vector of a maximum-weight extension in time at most C ((Q(d+2)+1)(s+1))^E. Here d counts strict ancestors and s includes the weights. Scores are Boolean lists in increasing order of significance. Missing matrix cells default to zero.
+
+`Binary` and `BinaryCost` implement and cost the simultaneous comparison and addition scan. `BinaryTable`, `BinaryRun` and `BinaryRecovery` transfer the four operations, schedule and priority bits to this representation. `BinaryBounds`, `BinaryNode` and `BinarySchedule` control padding and bound the complete machine on explicit universes. `BinaryOrder` includes input preparation and universe generation. `BinaryCorrect` transfers the result back to finite vertices, including the empty order. At tranche 10 validation cost, efficient vertex-list realization and a width-only bound were open.
+
+
+## Vertex lists and supplied decompositions (tranche 11)
+
+`Binary.vertices_correct` and `vertices_time` extend binary recovery to an optimal vertex list. `Refinement`, `Realization`, `RealizationCost` and `VertexOrder` implement and prove the two stable partition passes. The first orders strict predecessors. The second makes the selected chains contiguous using reverse arcs and reachability. `Certificate.test_eq` and `pts_test` separately prove validation and its polynomial cost for encoded schedules and parent maps.
+
+`ForestSchedule`, `BuildSchedule`, `ScheduleCost` and `FromBags` construct the forest and schedule from supplied highest bags, bag identifiers and the bag parent matrix. `ForestSchedule.solve_correct` and `solve_time` include construction and vertex recovery with depth bounded by max(h(t+1)−1,0). Finding the decomposition and eliminating height from the time bound remain open.
+
+## Binary recovery from a width bound (Theorem 11.16)
+
+[Transfer.run](../../lean/MathProofs/HasseJump/Transfer.lean) takes a coded order, a width bound and a binary weight matrix. Under the width promise, it constructs a binary schedule by terminal cuts and returns an optimal vertex list. No decomposition is supplied. The paper gives separate cost bounds for one separator search, routing, padded leaf evaluation and child transfer, and vertex reconstruction. Tranche 21 adds costs for forming the child regions and bounds retained tables. Tranche 22 describes how to combine these operations with a stack.
+
+## Tranche 23 drafts
+
+[TraversalCost](../../lean/MathProofs/HasseJump/TraversalCost.lean) targets an optimal vertex list in time `C ((Q(5(t+1)+2)+1)(n+D+1))^E`, with `D` the raw weight code size. The input promises successful splits for the guess `t`. Every valid width bound suffices. Terminal search and table evaluation share one fold. [ScheduleSearch](../../lean/MathProofs/HasseJump/ScheduleSearch.lean) tries guesses starting at zero and uses the first success to return an optimal extension from the order and weights alone. The tranche 23 time bound excludes the guess tests. Exact width determination and returning an explicit decomposition lie outside this statement.
+
+[SignedBags](../../lean/MathProofs/HasseJump/SignedBags.lean) treats join, pin insertion and forgetting for fixed orders. [SixCycle](../../lean/MathProofs/HasseJump/SixCycle.lean) and [SixCycleWidth](../../lean/MathProofs/HasseJump/SixCycleWidth.lean) target the objective and a width bound of `max(2t+1,7)`. The [proof map](../../lean/docs/hasse-jump.md#tranche-23-drafts) identifies the remaining steps.
+
+## Tranche 24 drafts
+
+[GuessCheck](../../lean/MathProofs/HasseJump/GuessCheck.lean) tests a guess in at most 2n+1 stack steps. A failure anywhere discards all pending work. [SeekCost](../../lean/MathProofs/HasseJump/SeekCost.lean) and [GuessCost](../../lean/MathProofs/HasseJump/GuessCost.lean) charge all trials, including unary padding and repeated tests of the first successful guess. The proof uses the actual Hasse treewidth w only to bound the computation.
+
+[AutomaticCost](../../lean/MathProofs/HasseJump/AutomaticCost.lean) targets the running time `C ((u+1)(n+D+1))^E` for the same weighted vertex list as `automatic_correct`, where `u = (5w+11)^(10w+18)` and D is the raw weight code size. [JumpResult](../../lean/MathProofs/HasseJump/JumpResult.lean) returns the unweighted optimum and a witnessing extension in proposed time `C ((w+2)^(73(w+1)) (n+1))^E`. This includes construction of unit weights and the final scan. Exact width computation and output of a decomposition are separate questions. See the [proof map](../../lean/docs/hasse-jump.md#tranche-24-drafts).
+
+## Tranche 25 drafts
+
+[ModulatorReduction](../../lean/MathProofs/HasseJump/ModulatorReduction.lean) asks one counting question on a height-two order with the optimum supplied. Every even index must be followed by its odd partner in each optimum. Deleting the supplied 2K indices leaves a forest with component diameters at most five. An FPT counter for these queries gives an FPT counter for extensions of orders supplied with K deletions to stars. The source hardness theorem from #194 remains open in this development.
+
+[SignedDecisions](../../lean/MathProofs/HasseJump/SignedDecisions.lean) uses the nonnegative parts of integer weights to find the greatest possible score of a required subset. The original weights determine membership at that level. The signed sum specifies every prefix count. [PrefixRank](../../lean/MathProofs/HasseJump/PrefixRank.lean) uses those counts to rank optimal subsets and return their incidence vectors. Efficient evaluation on bags remains open.
+
+[SixCycleTime](../../lean/MathProofs/HasseJump/SixCycleTime.lean) transfers a hypothetical faster jump algorithm to Directed Feedback Vertex Set. The draft charges the coded construction, one call on the height-two order and the final subtraction. Its lower bound assumes the source lower bound in the same cost model. The [proof map](../../lean/docs/hasse-jump.md#tranche-25-drafts) gives the definitions and scope.
+
+## Tranche 26 drafts
+
+[CliqueOrient](../../lean/MathProofs/HasseJump/CliqueOrient.lean) takes an order and an undirected k-expression of length L for its cover graph. The proposed output presents the directed covers with 4k labels and at most L(4k+1)² instructions. Each label stores the original name, a child palette and one bit for an outgoing cover beyond the cut. The [cut tree](../../lean/MathProofs/HasseJump/CliqueShape.lean) is preserved.
+
+[CliqueAnnotation](../../lean/MathProofs/HasseJump/CliqueAnnotation.lean) uses the incoming and outgoing flags at each leaf and two matrices of label pairs at each union. These questions distinguish required subsets even in a directed presentation with redundant arcs. [CliqueIndex](../../lean/MathProofs/HasseJump/CliqueIndex.lean) uses signed prefix counts to index the optimal subsets in this order. Its reference sum is exhaustive. The [proof map](../../lean/docs/hasse-jump.md#tranche-26-drafts) describes the open costs and algorithms.
+
+## Tranche 27 drafts
+
+[SixCycleWidth](../../lean/MathProofs/HasseJump/SixCycleWidth.lean) doubles the source bags and attaches four bags of size three per arc. The width stays at most 2t+1. When t is zero there are no arcs. [SixCycleWitness](../../lean/MathProofs/HasseJump/SixCycleWitness.lean) projects optimal extensions onto all maximum induced DAGs. The excess size of the deletion set read from any extension is at most its excess number of jumps.
+
+[SixCycleOrder](../../lean/MathProofs/HasseJump/SixCycleOrder.lean) charges the extraction of a minimum deletion list from a returned optimal extension. [SixCycleExponent](../../lean/MathProofs/HasseJump/SixCycleExponent.lean) restates the conditional lower bounds for the value and for the list with a binary exponent and integer logarithms. The source implication from ETH remains outside the library. See the [draft proof map](../../lean/docs/hasse-jump.md#tranche-27-drafts).
+
+## Tranche 28 drafts
+
+[ThinGraph](../../lean/MathProofs/HasseJump/ThinGraph.lean) uses a row vertex per row, q+1 ordered marks and two local vertices per row in each thin set. An induced DAG meets the upper bound 2q+1+2m precisely when all m sets can be hit. [ThinDecision](../../lean/MathProofs/HasseJump/ThinDecision.lean) gives a test on the jump number and reads a hitting word from any optimal extension on a yes-instance.
+
+[ThinPath](../../lean/MathProofs/HasseJump/ThinPath.lean) gives Hasse treewidth at most 8q+1 and pathwidth at most 8q+5. [ThinExpression](../../lean/MathProofs/HasseJump/ThinExpression.lean) constructs a linear expression on 8q+7 labels of length at most (N+1)² for N target vertices. Reading the same links symmetrically presents the undirected cover graph. [ThinBounds](../../lean/MathProofs/HasseJump/ThinBounds.lean) tracks the polynomial size and the exponent assuming polynomial overhead. See the [proof map](../../lean/docs/hasse-jump.md#tranche-28-drafts) and [finite checks](../../VERIFY-196.md#tranche-28).
+
+## Tranche 29 drafts
+
+**PARTIAL and UNVERIFIED.** The [proof map](../../lean/docs/hasse-jump.md#tranche-29-drafts) follows the new signed recurrence on the separator schedule chosen by the optimizer. For a bag of size b and n vertices the conditioned size histogram uses at most (n+1)b^b 4^b rows. [RankQueries](../../lean/MathProofs/HasseJump/RankQueries.lean) also counts optimal required subsets with arbitrary integer weights and uses the counts to rank and recover their incidence vectors. One subset counts once even when many extensions realize it.
+
+The optimum counter uses at most b^b 4^b rows. Unconditioned numerical optimization with negative weights clipped to zero chooses the score at each state. The signed table uses the original weights and keeps the chosen score even when its coefficient vanishes. For example, a single negative cover makes the empty subset the only winner. Requiring that cover leaves zero winners despite both subsets having clipped score zero.
+
+The [finite replay and source checks](../../VERIFY-196.md#tranche-29-checks) leave the Lean proofs and PDF pending on bakkie. The binary time estimate for the signed algorithms is a written argument.
+
+## Tranche 30 drafts
+
+**PARTIAL and UNVERIFIED.** Given a directed k-expression for the covers, [ExtremaAnswer](../../lean/MathProofs/HasseJump/ExtremaAnswer.lean) counts feasible required subsets by size. The largest size with a positive count gives the maximum number of bumps and hence the jump number. An undirected expression and the order suffice via the earlier conversion to 4k colours.
+
+Each occupied colour contributes two ranks. For a fresh complete rectangle of covers only the greatest source and least target can tie. Equality is possible precisely when the two attaining vertices are unique and the corresponding outgoing and incoming slots are free. A tie adds one arc, closes those two slots and changes the sign. The recurrence counts each cover at the highest link that supplies it, even if recolouring causes later rectangles to overlap earlier ones.
+
+The [proof map](../../lean/docs/hasse-jump.md#tranche-30-drafts) gives the signed product and finite row bounds. The [replay](../../VERIFY-196.md#tranche-30-checks) includes exact intermediate sums on small orders and six larger examples. These drafts assume the actual covers. The machine time estimate is written only. Finding an expression, handling redundant DAG arcs in a fast algorithm and the bakkie verification remain open.
+
+## Tranche 31 drafts
+
+**PARTIAL and UNVERIFIED.** A directed expression for a DAG can contain redundant arcs. On a three-chain the shortcut would prevent the signed recurrence from selecting both true covers. [DagAnswer](../../lean/MathProofs/HasseJump/DagAnswer.lean) first computes strict reachability and converts the syntax to exact covers. The draft uses $p=3k4^k$ colours and at most $L(1+\min(n,p))^2$ nodes for a $k$-expression of length $L$ on $n$ vertices. The cut tree and linearity are preserved.
+
+[SlotWitness](../../lean/MathProofs/HasseJump/SlotWitness.lean) uses two bits per vertex to rank and recover feasible required subsets of any fixed size. Attach private leaves at slots mentioned in a prefix, then use interpolation of ordinary signed histograms to count its completions. The queries need two additional colours. At the largest size, index zero gives a minimum-jump vertex list. Different extensions realizing the same subset still contribute just one index.
+
+The [proof map](../../lean/docs/hasse-jump.md#tranche-31-drafts) and [replays](../../VERIFY-196.md#tranche-31-checks) cover the construction and the finite checks. The machine time argument is written only. The drafts assume a supplied expression and the new indexing algorithm uses cardinality.
+
+## Tranche 32 drafts
+
+**PARTIAL and UNVERIFIED.** Suppose the incoming and outgoing bits of a feasible required subset are given in vertex order. [SlotMachine](../../lean/MathProofs/HasseJump/SlotMachine.lean) computes the covers, decodes the bits into an arc matrix and returns a vertex list by stable refinement. The proposed time bound is $C(n+1)^e$ in every cost model for words of length at most $2n$.
+
+[SlotCorrect](../../lean/MathProofs/HasseJump/SlotCorrect.lean) relates this computation to the preceding indexing procedure. At maximum cardinality a valid index gives a minimum-jump list. Computing the word from an expression and index remains outside this bound. The [proof map](../../lean/docs/hasse-jump.md#tranche-32-drafts) describes the hypotheses and the [verification record](../../VERIFY-196.md#tranche-32-checks) reports the finite checks.

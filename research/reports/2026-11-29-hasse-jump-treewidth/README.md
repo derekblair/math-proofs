@@ -1,0 +1,149 @@
+# Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
+
+**Draft research handoff.** For the jump number of an arbitrary poset with Hasse treewidth $t$, we give a deterministic $2^{O(t\log(t+2))}\operatorname{poly}(n)$ algorithm that outputs an optimal extension. In contrast, even on **height-two** posets, counting optimal extensions is #W[1]-hard under deterministic FPT Turing reductions, with a known optimum and a supplied Hasse modulator to a forest whose components have diameter at most five. The optimization and counting proofs below are written; the supplied Lean files check named structural lemmas, not whole complexity theorems.
+
+## 1. Representing consecutive comparisons
+
+Write $H$ for the Hasse digraph, from lower to upper. A bump is a comparable consecutive pair in an extension; it must be a cover, since an intermediate element would have to occur between the pair. On a nonempty $n$-element poset the jump count is $n-1$ minus the bump count; on the empty poset both are zero.
+
+**Path-block lemma.** Let $S\subseteq E(H)$. The following are equivalent:
+1. Some linear extension realizes every edge of $S$ as a bump, not necessarily exactly these bumps.
+2. Each vertex has $S$-indegree and $S$-outdegree at most one, and contraction of every $S$-path (including singletons) results in an acyclic block digraph.
+3. The same degree constraints hold and there exist rational labels $\lambda$ with $\lambda(u)=\lambda(v)$ for $uv\in S$ and $\lambda(u)<\lambda(v)$ for every $uv\in E(H)\setminus S$.
+
+Indeed, the selected arcs form directed paths since $H$ is acyclic. Contiguous required bumps force the paths to be blocks, so any realizing extension provides a topological order of the blocks. Conversely, expand topologically sorted blocks internally in their path order. Every Hasse arc is respected: an arc between blocks is respected by the ordering, and an arc inside one block can only be a selected edge. In fact, a forward nonadjacent internal arc would skip an intermediate element of its selected path and could not be a cover; reverse arcs contradict acyclicity. Topological indices give labels in (3); strict labels around a quotient cycle would be impossible.
+
+Consequently maximizing the sum of nonnegative integer weights on a realizable selected subset is equivalent to maximizing the total weight of actual bumps. Every realized bump set is feasible, and any realizing extension of a chosen subset has at least its weight. This argument does not claim the analogous equivalence for signed weights.
+
+## 2. Explicit preorder algorithm
+
+Use a rooted nice tree decomposition of the underlying undirected Hasse graph, with an empty root and leaves and an introduce-edge node for each edge, introduced exactly once. For a bag $B$, let its processed graph consist of the vertices appearing in the subtree and edges introduced there. Store:
+- one total preorder of $B$, represented as an ordered partition into label equality classes;
+- one selected incoming bit and one selected outgoing bit per bag vertex;
+- the maximum selected weight compatible with those data and the degree/label constraints of the processed graph.
+
+An empty leaf has value zero, with empty data. At introduce-vertex, insert the new vertex in a class or an ordered gap, with zero degree bits. Every such new position is realizable, since a child labeling can be mapped increasingly to new ranks, and the new vertex has no processed incident edges. At forget, restrict the preorder, compress class indices, and drop the two bits. Retain the maximum over all predecessor states. At introduce-edge $u\to v$, omit it only if the $u$-class strictly precedes the $v$-class; select it only if their classes coincide and the outgoing bit of $u$ and incoming bit of $v$ are both zero. In the latter case set both bits and add the edge weight.
+
+At a join, require identical bag preorders and sums ≤1 for the corresponding degree bits. The child interiors are disjoint, and edges are assigned to exactly one introduce node. Child labelings can be reparameterized by strictly increasing maps so corresponding bag classes receive the same rational numbers, including when the bag is empty. For example, send each bag level to an even rank and map each open gap monotonically into a disjoint rational interval. This preserves every comparison within each child, so union their labels and add their weights. Conversely, any parent witness restricts to child witnesses whose bag preorders agree. This proves the recurrence by induction. `JumpPreorderGlue.lean` formalizes the reparameterization and the union witness on overlapping domains.
+
+For a bag of size $b\ge1$, there are at most $b^b4^b$ states: encode the class position of each vertex by an integer in $[b]$, then two bits per vertex. Even a quadratic join scan satisfies the stated bound. Scores use $O(\log n+\max\text{ weight-bit-length})$ bits. Trace choices back to a selected edge subset and topologically order path blocks to get an optimal extension. Without a supplied decomposition, try increasing guesses with the [Bodlaender et al. constant-factor treewidth algorithm](https://arxiv.org/abs/1304.6321); the returned width is $O(t+1)$, within the same bound. Covers can be computed by transitive reduction in polynomial time if the input is the entire poset.
+
+Do not use the preorder DP to count extensions. Different preorders or label choices can encode identical selected subsets, and a single subset can have multiple realizing extensions. For example, the two-element antichain has one selected subset and two extensions.
+
+## 3. Counting stays hard when every optimal block is known
+
+Given a poset $Q$ with $n$ elements and Hasse digraph $D$, make a two-level poset $P$ with distinct elements $L_v,R_v$ for every $v$. Put $L_v<R_v$ privately, and $L_u<R_v$ for every old cover $uv\in D$. All displayed edges go from the first level to the second, so all are covers, with no other strict comparabilities.
+
+An extension has at most $n$ bumps since each bump uses a distinct lower vertex and a distinct upper one. For each extension of $Q$ put the consecutive pairs $L_v,R_v$ in that order. The cross covers are respected and the resulting extension attains $n$ bumps. In any optimum, its $n$ bumps form a perfect matching of the two levels. Write the matching as $L_v,R_{\sigma(v)}$ for a permutation $\sigma$. If $\sigma$ is not the identity, a nontrivial permutation cycle uses only cross edges and gives a directed cycle in the Hasse digraph of $Q$. That is impossible. Thus every optimum packs exactly the private pairs, and the optimal bump set is unique. Contract them: the cover constraints between the pairs are exactly $D$, so this inverts the construction and proves the **parsimonious equality**
+$$
+\#\operatorname{MinJumpExtensions}(P)=\#\operatorname{LinearExtensions}(Q).
+$$
+The minimum jump count is $n-1$ for $n>0$, given for free. For $n=0$ the unique empty extension has zero jumps.
+
+Duplicating each vertex of an old tree or path decomposition in each bag gives width at most $2t+1$. If an old FVS or star-forest modulator $A$ is supplied, delete both copies of every vertex of $A$. The residual graph is obtained from each old tree by replacing each vertex with an edge and each old edge by one edge between its respective copies. It is a tree: it is connected and has exactly one fewer edges than vertices. When the old tree is a star, old routes have at most two edges and the lifted routes have at most five. In particular, from a star modulator of size $K$ we get a supplied modulator of size $2K$ to forests of diameter at most five. For the specific consistently oriented residual stars in #194 this drops to four: each leaf arm is subdivided once and the former center has one new direct leaf. Treewidth, pathwidth, and treedepth are all $O(K+1)$ simultaneously on these outputs (keep the anchors in each bag or place them above each residual component). Using the explicit [interval-star counting reduction, companion draft #194](https://github.com/derekblair/math-proofs/pull/194), this proves the #W[1] lower claim under the same FPT Turing reductions, not an unconditional non-FPT assertion. The equality uses the ordinary exact integer count, not an oracle for selected block sets.
+
+## 4. Bounds, attribution and scope
+
+Kratsch–Kratsch [IPEC 2013](https://doi.org/10.1007/978-3-319-03898-8_20) give parameterized algorithms for jump number including poset width (maximum antichain size, a different parameter). The complete primary text was not available through the routes checked here; we do not quote or attribute a specific open question to it. Jung [Contemporary Mathematics, 1999](https://doi.org/10.1090/conm/224/03187) studies counts of jump-optimal extensions for selected poset classes. Eiben et al. [ESA 2016](https://doi.org/10.4230/LIPIcs.ESA.2016.39) study ordinary linear-extension counting, not minimum jump optimization.
+
+For two levels the feasible selected edges are precisely acyclic/uniquely restricted bipartite matchings. The order-based strategy has important prior results: [Burton et al.](https://arxiv.org/abs/1303.7037) give prior bipartite algorithms; [Chaudhary, Sau and Zehavi](https://arxiv.org/abs/2508.12004) give an algorithm on general graphs; [Philip and Vågset, SoCG 2026, §5 and Table 1](https://arxiv.org/html/2603.05406v2#S5) explicitly give **both** the corresponding $2^{O(t\log(t+2))}$ upper and ETH lower for bipartite acyclic matching, even a bounded-degree lower. The bipartite complexity classification here is not new. Their problem permits at most one matching edge incident to a vertex, whereas arbitrary-height jump paths can select one in and one out. Our simple [six-cycle reduction](JUMP-ETH-LOWER.md) supplies a separate proof of that already-known ETH lower, so this draft's general-height exponent is conditionally optimal as well. We do not infer a faster algorithm for general nonbipartite uniquely restricted matching.
+
+The distinct contributions in this draft are the explicit jump algorithm for general posets (including nonnegative binary weights), and the counting contrast via a parsimonious two-level lift. Indexed searches included jump number, Hasse/treewidth and optimal-extension counting, and found the cited 2026 overlap. A separate attempt to use live Google did not return inspectable results; no firstness is asserted. The counting-hardness direction is now Lean-verified end to end in the project library (Section 8); no theorem about the running time of the algorithm is.
+
+## 5. Reproducibility
+
+Run `bash check.sh /path/to/math-proofs` from an environment with the repository Lean toolchain. Python replays can also run without Lean using Python 3. The actual DP checks weighted and unweighted objectives against literal extension enumeration for 2,280 inputs, including 100-bit weights and relabelings, plus 70 C6 gadget optimization cases and 76 literal pair-lift count checks; the separate structural replay checks 5,450 required-edge subsets across 408 posets. The audit reports theorem axioms. The pair-lift Lean theorem `JumpPairLift.orderEquiv` checks the exact bijection between dense original extensions and dense maximum-bump orders of the lift. The hardness consequence and treewidth and bit-time bounds are arguments in prose. The prototype is intended as a standalone reference on small inputs, not a benchmark or an optimized decomposition finder.
+
+## 6. Count feasible bump subsets, not their extensions
+
+The [signed preorder extension](COUNT-FEASIBLE-BUMP-SUBSETS.md) counts realizable required-edge subsets by size, and counts and samples maximum-weight subsets in the same treewidth time. It does not count their realizing linear extensions. The reference replay checks 1,172 cardinality and weighted-optimum histograms against literal orders, and a separate replay checks 408 Hasse graphs and a nontrivial join.
+
+## 7. Clique-width of the cover graph
+
+The [clique-width extension](DIRECTED-CLIQUE-WIDTH-JUMP.md) optimizes and counts feasible bump sets in FPT time by Hasse clique-width, with no supplied decomposition needed. Its orientation lemma converts a k-label undirected Hasse expression into a directed expression with at most 4k labels. Lean verifies the two-profile property and directed port obstruction; the replay verifies 481 directed terms.
+
+The [explicit extrema algorithm](FAST-JUMP-CLIQUE-WIDTH.md) gives the sharp 2^O(k log k) dependence on a supplied undirected or directed Hasse expression, with matching ETH lower even for linear expressions and height two. It includes exact required-subset histograms, not counts of realizing orders.
+
+## 8. Verified status (verification tranches 1 and 2 on 20 December 2026, tranche 3 on 21 December 2026, tranches 4 and 5 on 22 December 2026, UTC)
+
+The five Lean files of this note build from scratch with `--trust=0 -DwarningAsError=true`, each as a module under this directory as root, and replay into an empty kernel through the audit `Jump196Audit.lean`; their axioms are `propext`, `Classical.choice` and `Quot.sound`. One linter warning in `JumpCountingLift.lean` (`packedPos`) was silenced by replacing a `<;>` with `;`; no proof changed.
+
+The counting direction is re-proved in the project library, with the library's definitions of linear extensions (lists) and of cost models, and is the subject of the [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) and the [proof map](../../../lean/docs/hasse-jump.md):
+
+* the two-level lift of the cover relation of a strict order is a strict order of height two whose covers are its steps;
+* its minimum-jump extensions are in exact bijection with the linear extensions of the order (`HasseJump.minJumpCount_lift`); the lift has the known optimum of one jump fewer than elements, and every minimum-jump extension bumps exactly the private pairs;
+* the Hasse diagram of the lift has treedepth at most twice that of the order, and the lift of a coded poset is computed in polynomial time in every cost model;
+* hence, in every cost model, counting minimum-jump extensions of height-two posets in FPT time in the Hasse treedepth makes every problem of W[1] FPT (`HasseJump.fpt_of_w1_of_minJump`). Treewidth is at most treedepth, so the treewidth formulation of Section 3 follows in Lean (`HasseJump.fpt_of_w1_of_minJump_tw`).
+
+The algorithm half (verification tranche 2 on 20 December 2026, tranche 3 on 21 December 2026 and tranches 4 and 5 on 22 December 2026, UTC):
+
+* the objective of the preorder dynamic programme is proved: the bump arcs of a dense position map are a feasible selection (`HasseJump.selOf_feasible`), every feasible selection is below the bumps of a linear extension (`HasseJump.feasible_realized`), and the greatest size of a feasible selection is the greatest number of bumps (`HasseJump.exists_feasible_of_maxBumps`, `cardRel_le_maxBumps`): the path-block lemma in its labeling form;
+* two labelings with the same levels on a bag glue (`HasseJump.exists_glue`), which is the join step of the recurrence;
+* the states and the recurrence are defined (`HasseJump.State`, `allStates`, `init`, `forgetTab`, `join`, `arcStep`, `nodeTab`, `run`), with the bridge between the programme's positions and the elements (`cnt_codeL`, `stateOf_mem_allStates`, `codeL_mono`), and the invariant of the tables is stated (`HasseJump.Correct`);
+* the four steps preserve the invariant of the tables (`HasseJump.init_correct`, `forgetTab_correct`, `arcStep_correct`, `join_correct`); the table at every position of a schedule of an elimination forest is correct for the arcs introduced in its tree (`store_correct`); and without weights the programme computes the greatest number of bumps of a linear extension on such a schedule of the covers (`HasseJump.run_eq_maxBumps`: `run allStates (coversB lt) v0 S = maxBumps (R := lt) univ`);
+* a bag of `b` positions has at most `b^b 4^b` states (`HasseJump.length_allStates_le`), and every table on a schedule whose vertices have at most `d` ancestors has at most `(d+1)^(d+1) 4^(d+1)` entries (`length_store_le`);
+* on a coded input (the rows of the covers and a schedule of an elimination forest, as numbers), the programme with its universes of states computed is the greatest number of bumps (`HasseJump.runSched_eq_maxBumps`) and in every cost model runs in at most `C ((d+6)^(2d+8) + 1)^E (s+1)^E` steps, with `d` the depth of the schedule and `s` the size of the input (`runSched_time`); it is FPT in that depth (`fpt_runSched`). The parameter is the depth of the supplied schedule, not the treewidth of Section 2.
+
+Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
+
+At tranche 5 the following were still written only: the running time `2^{O(t log t)} poly(n)` in the treewidth `t`, the weighted implementation and witness reconstruction, the forest-modulator structure, the signed counting of Section 6, the clique-width extensions of Section 7, and both ETH lower bounds. See [VERIFY-196.md](../../../VERIFY-196.md).
+
+
+## Path blocks and weights (tranche 6)
+
+For a subset of covers, `path_block` in `MathProofs.HasseJump.Contraction` characterizes simultaneous realization by the degree bounds and acyclicity of the contracted digraph. The blocks include isolated vertices. `feasible_iff_realized` permits extra bumps, and `labels_iff_rat` relates natural and rational levels. For natural weights, `weighted_optimum` gives an extension whose bump set maximizes both objectives. At tranche 6 the programme and its cost bound concerned the unweighted value.
+
+## Status through tranche 11
+
+The binary programme now outputs an optimal vertex list on a supplied schedule. The formal cost includes construction of a forest and schedule from supplied highest bags and bag parents with depth bounded by max(h(t+1)−1,0). Schedule validation has a separate polynomial bound. The width-only algorithm, efficient signed bag counts and ranking, clique-width algorithms and ETH bounds remain open in Lean. See [VERIFY-196.md](../../../VERIFY-196.md).
+
+## Tranche 25 replays
+
+Run each script with `python3 -B` in this directory. The [verification record](../../../VERIFY-196.md#tranche-25) has the full replay table. These tests compare finite computations. The Lean drafts in tranches 23 through 25 are **UNVERIFIED**.
+
+* [jump_modulator_replay.py](jump_modulator_replay.py) checks the supplied optimum, forced numerical pairs, count equality and every deletion to stars on labelled orders through five vertices.
+* [jump_prefix_replay.py](jump_prefix_replay.py) compares signed weak-order sums against subsets of literal bump sets, including negative and zero weights, contradictory decisions and incidence vector recovery.
+* [jump_c6_code_replay.py](jump_c6_code_replay.py) compares numerical matrices across arc orders and checks the offset by exhaustive matching and a separate order-ideal recurrence on small cases.
+
+## Tranche 26 replay
+
+Run `python3 -B jump_orientation_replay.py` here. The [replay](jump_orientation_replay.py) tests the two-pass recolouring construction of [tranche 26](../../../VERIFY-196.md#tranche-26), including repeated and delayed links. It evaluates the emitted directed syntax one instruction at a time. It checks ports on directed DAG presentations, derives required subsets independently from linear extensions, and checks signed prefix ranks on the converted terms. The earlier [profile replay](directed_hasse_profile_replay.py) instead uses representatives and permutations of the whole child syntax. Both use four times the original label bound. The new library drafts are **UNVERIFIED**.
+
+## Tranche 27 replay
+
+Run `python3 -B jump_c6_projection_replay.py` here. The [replay](jump_c6_projection_replay.py) checks all 64 cycle patterns. On each loopless digraph through four vertices it selects a minimum-width elimination order by enumeration, doubles its bags and checks four size-three bags per arc. It checks vertex occurrences, every coded edge and the 2t+1 bound. For targets with at most 18 vertices a second computation extends order ideals, recording the minimum and maximum number of jumps for each set of consecutive original pairs. It compares the optimal projections with the full family of maximum induced DAGs and decodes a representative list for each projection. The [verification record](../../../VERIFY-196.md#tranche-27) lists the counts. The Lean drafts remain **UNVERIFIED**.
+
+## Tranche 28 replay
+
+Run `python3 -B jump_thin_replay.py` here. The [replay](jump_thin_replay.py) compares enumeration of hitting words with maximum induced DAGs by branching on directed cycles. It checks a decoded word, tests small target optima independently by peeling private columns of matchings, checks intervals and interprets every emitted instruction in directed and undirected modes. The [tranche 28 draft](../../../VERIFY-196.md#tranche-28) uses a direct pair of witnesses per candidate cell, retaining the interval interpretation of the earlier [written route](FAST-JUMP-CLIQUE-WIDTH.md#eth-lower-bound-with-an-explicitly-supplied-linear-expression). The Lean drafts are **UNVERIFIED**.
+
+## Tranche 29 replay
+
+Run `python3 -B jump_rank_tables_replay.py` here. The [replay](jump_rank_tables_replay.py) deduplicates transitive reductions of all forward-edge sets through five vertices. It uses seed 19629 to split at nonadjacent vertices, shuffle bag orders and vary overlaps. These schedules exercise joins independently of terminal search and can have more than n forks.
+
+Literal extensions give every feasible required subset by taking subsets of their bumps. The script compares the full signed histogram and the pruned optimum count with these families under prefixes, repeated bits and conflicts. It also compares internal tables at the empty prefix with direct dense-order sums. The clipped targets come from independent local enumeration ignoring the prefix. Zero coefficients remain eligible rows. Four weight assignments per order include large positive and negative integers. The [verification record](../../../VERIFY-196.md#tranche-29-checks) gives the counts. All Lean work in this tranche is **UNVERIFIED**.
+
+## Tranche 30 replay
+
+Run `python3 -B jump_extrema_tables_replay.py` here. This [replay](jump_extrema_tables_replay.py) evaluates the actual syntax, using two tokens per occupied colour. A later link suppresses earlier insertions of its arcs. The minimum carries an incoming availability bit, the maximum an outgoing one. This is a different recurrence from the [earlier replay](jump-clique-extrema-replay.py) with guessed open ports on a cut tree.
+
+With seed 19630 it takes every naturally labelled Hasse digraph through five vertices, once as a directed term and once by converting an undirected term. A separate three-vertex example repeats only part of a rectangle after a paint. At each node it compares all nonzero rows with direct enumeration on the processed graph. At each root it compares the histogram with subsets obtained from literal extensions. The large cases use closed forms and a separate interpreter for the final graph. They include four disjoint chains with 140 covers, whose histogram has coefficients given by the expansion of (1+z)^140.
+
+The [proof map](../../../lean/docs/hasse-jump.md#tranche-30-drafts) and [verification record](../../../VERIFY-196.md#tranche-30-checks) give the draft statements and finite results. Lean verification and the PDF render are pending on bakkie.
+
+## Tranche 31 replays
+
+Run both scripts here with `python3 -B`. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-31-drafts) and [verification record](../../../VERIFY-196.md#tranche-31-checks). The new Lean drafts are **UNVERIFIED**.
+
+* [jump_dag_covers_replay.py](jump_dag_covers_replay.py) takes all 1,100 forward DAGs through five vertices and checks all 33,867 cuts. It uses the coarsest colours allowed by outside contacts for the cut check. A separate seeded expression pass includes repeated links and colour mergers. It compares the converted graph with an independent transitive reduction and compares signed histograms with literal extensions. A two-colour transitive tournament on 24 vertices supplies the larger case.
+* [jump_slot_leaves_replay.py](jump_slot_leaves_replay.py) checks the two-colour leaf replacement and counts completions under prefixes. It compares rational interpolation on the three grids of the Lean draft with coefficient extraction in the two copy counts using factorial-scaled Lagrange polynomials. It checks forced matching both sequentially and by parallel column reservations. On all 408 naturally labelled orders through five vertices it decodes the slot words of all 2,812 feasible selections and realizes them by stable refinement. The combined case starts with a three-vertex DAG with a shortcut. The two stress cases use a 42-vertex augmented cover and a triangular bipartite graph on 128 vertices.
+
+The indices here use incoming and outgoing slot bits in vertex order. The script also tests suppressing slots with no incident cover, whose bits are constant. The earlier annotation order includes child-label matrices.
+
+## Tranche 32 replay
+
+Run `python3 -B jump_slot_machine_replay.py` here. The [replay](jump_slot_machine_replay.py) starts from the order matrix and writes a flat list in row order. After initialization and after each of the n passes, it compares all cells with a separate set computation starting from the covers. In a single pass that computation removes every candidate that conflicts with another row's sole candidate.
+
+The test covers every full word on every naturally labelled order through five vertices. Subsets of the bumps of literal extensions supply the feasible words. For each such word the replay checks exact recovery, a realizing list and equality of the bump set at maximum cardinality. It repeats the feasible cases under reversed vertex numbering, appends two bits and, for nonempty orders, drops the last bit in a separate test. A triangular order on 32 vertices needs 15 passes that change the matrix.
+
+See the [proof map](../../../lean/docs/hasse-jump.md#tranche-32-drafts) and [finite results](../../../VERIFY-196.md#tranche-32-checks). The Lean repairs and the new cost and correctness drafts are **UNVERIFIED**.

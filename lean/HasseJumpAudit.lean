@@ -1,0 +1,1867 @@
+import Lean.Util.CollectAxioms
+import MathProofs.HasseJump
+
+open HasseJump.Frontier in
+#eval show IO Unit from do
+  let xs := [0,1,2,3,4,5,6]
+  let w := markList xs 1 xs [6,2]
+  unless w == [0,1,2,3,6] do throw (IO.userError "mark order")
+  let c := [(0,false),(1,false),(1,true)]
+  unless readCut xs c == ([0],[1]) && sinkList w [2,3,6] == [(0,true),(1,true)] do
+    throw (IO.userError "terminal lists")
+  unless checkSplit [] 1 xs w [0] [1] && !checkSplit [] 1 xs w [0] [0] &&
+      !checkSplit [[false,true]] 1 xs w [6] [1] do
+    throw (IO.userError "split validation")
+  unless chooseSplit [] 1 xs w [([],[]),([1],[]),([2],[])]
+      (fun p => if p.1.isEmpty then [] else (0,false) :: p.1.flatMap fun x =>
+        [(x,false),(x,true)]) == ([0],[1]) do throw (IO.userError "first passing trial")
+  let answer := forkSplit xs [] 1 xs [6,2]
+  unless checkSplit [] 1 xs w answer.1 answer.2 &&
+      decodePair answer == terminalCut xs (fun _ _ => False) 1 xs.toFinset w.toFinset do
+    throw (IO.userError "coded fork")
+  let ps := assignments [0,1,2,3]
+  unless ps.length == 81 && (ps.filter (smallSides 4)).length == 79 do
+    throw (IO.userError "incorrect ternary screening")
+  let g := [[false,true],[]]
+  let E := network [0,1] (fun i j => HasseJump.entry g i j) 1 {0,1}
+  unless E.length == 6 && E.drop 2 ==
+      [((0,true),(1,false)),((1,true),(0,false)),((0,true),(1,false)),((1,true),(0,false))] do
+    throw (IO.userError "incorrect adjacency copies")
+
+#eval show IO Unit from do
+  let xs := List.finRange 12
+  let path := fun x y : Fin 12 => x.val + 1 = y.val
+  let D := xs.toFinset
+  let W := (xs.take 9).toFinset
+  let q := HasseJump.Frontier.terminalTrial xs path 2 D W (xs.take 4,(xs.drop 5).take 4)
+  unless HasseJump.Frontier.good path 2 D W q && q.1 == {4} do
+    throw (IO.userError "invalid split of the twelve-vertex path")
+  let E : HasseJump.Frontier.Residual.Network Nat :=
+    [(0,2),(2,4),(1,2),(0,3),(3,5)]
+  let C := HasseJump.Frontier.Residual.cut [0,1] {4,5} 3 E
+  unless HasseJump.Frontier.Residual.cap E C == 2 do
+    throw (IO.userError "residual cut failed")
+  let arcs := E.map fun e => ((e.1,false),(e.2,false))
+  let run := HasseJump.Frontier.Residual.cutList [(0,false),(1,false)] [(4,false),(5,false)]
+  unless run 2 arcs == [] && (run 3 arcs).toFinset == C.image (fun x => (x,false)) &&
+      run 5 arcs == run 3 arcs do throw (IO.userError "coded augmentation")
+  match HasseJump.Frontier.terminalSchedule xs path 1 with
+  | .fork b _ (.tip l) (.tip r) =>
+    unless b.length ≤ 11 && l.length ≤ 11 && r.length ≤ 11 &&
+        l.length + r.length > 12 do
+      throw (IO.userError "invalid split of the twelve-vertex path")
+  | _ => throw (IO.userError "expected a path split")
+
+#eval show IO Unit from do
+  let xs := List.finRange 7
+  let s := HasseJump.Frontier.construct xs (fun _ _ => False) 0
+  match s with
+  | .fork b _ (.tip l) (.tip r) =>
+    unless b.length ≤ 6 && l.length ≤ 6 && r.length ≤ 6 do
+      throw (IO.userError "oversized bag on seven isolated vertices")
+  | _ => throw (IO.userError "expected a split on seven isolated vertices")
+  let ys := List.finRange 3
+  let c := HasseJump.Frontier.construct ys (HasseTreedepth.Covers (· < ·)) 1
+  unless HasseJump.Frontier.recover (· < ·) c ys (fun _ => 1) = ys do
+    throw (IO.userError "constructed schedule on three-chain")
+
+#eval show IO Unit from do
+  let path := fun x y : Fin 3 => x.val + 1 = y.val
+  let xs := List.finRange 3
+  unless (HasseJump.Frontier.parentSearch path 0 xs).isNone &&
+      (HasseJump.Frontier.parentSearch path 1 xs).isSome &&
+      (HasseJump.Frontier.parentSearch (fun _ _ : Fin 0 => False) 0 []).isSome do
+    throw (IO.userError "parent search mismatch")
+  let g := [[false,true],[false,false,true]]
+  let r := [[true],[true,true],[true,true,true]]
+  unless HasseJump.Frontier.checkParentsWidth (3,1,g,[0,1,2]) &&
+      !HasseJump.Frontier.checkParentsWidth (3,1,g,[2,1,2]) do
+    throw (IO.userError "coded parent validation mismatch")
+  unless HasseJump.Frontier.checkWidth (3,1,g,r) &&
+      !HasseJump.Frontier.checkWidth (3,0,g,r) &&
+      !HasseJump.Frontier.checkWidth (3,1,g,[]) &&
+      !HasseJump.Frontier.checkWidth (3,2,g,[[true],[true,true],[false,true,true]]) do
+    throw (IO.userError "coded width validation mismatch")
+  IO.println "parent search and coded width checks passed"
+  unless (HasseJump.Frontier.search path 0 xs).isNone do
+    throw (IO.userError "path accepted at width zero")
+  unless (HasseJump.Frontier.search path 1 xs).isSome do
+    throw (IO.userError "path rejected at width one")
+  unless (HasseJump.Frontier.search (fun _ _ : Fin 0 => False) 0 []).isSome do
+    throw (IO.userError "empty graph rejected")
+  IO.println "frontier search: empty width zero, three-vertex path width one"
+
+/-! Check the definitions of bumps, jumps, dense position maps, the lift, packed orders, the
+minimum-jump extensions and the parameterized problem by `rfl` and `Iff.rfl`; restate the
+parsimonious lift, the known optimum, the unique optimal bump set, the treedepth and height
+bounds of the lift, its polynomial-time construction and the corollary with the definitions
+written out; restate the objective of the preorder dynamic programme (labelable selections),
+the gluing of two labelings along a bag, and the states and tables of the programme, the four steps preserving the invariant of the tables, the
+invariant along a schedule of an elimination forest and the value of the programme (the greatest
+number of bumps), and check that its hypotheses hold on six small schedules, so that the values
+the programme computes there are the greatest numbers of bumps; restate the bound `b^b 4^b` on the
+number of states and on the tables, the programme on coded inputs (the greatest number of bumps),
+its polynomial time on valid inputs with the universes of states as input, and its time with the
+universes computed in the cost model (`C ((Q (d + 2) + 1)(s + 1))^E`, FPT in the depth of the
+schedule), with an instance on the coded four-chain; run the computable constructions
+on small inputs, the programme on a small schedule among them; then
+inspect every declaration of the imported project modules, including private ones. -/
+
+open HasseJump HasseTreedepth Param Finset
+
+universe u
+
+/-! ### Definitions -/
+
+example {X : Type u} [DecidableEq X] (lt : X → X → Prop) [DecidableRel lt] (a b : X) (l : List X) :
+    bumps lt (a :: b :: l) = (if lt a b then 1 else 0) + bumps lt (b :: l) := rfl
+
+example {X : Type u} [DecidableEq X] (lt : X → X → Prop) [DecidableRel lt] (w : List X) :
+    @jumps X lt _ w = w.length - 1 - bumps lt w := rfl
+
+example {X : Type u} (n : ℕ) (f : X → ℕ) :
+    Dense n f ↔ Function.Injective f ∧ (∀ k < n, ∃ a, f a = k) ∧ ∀ a, f a < n := Iff.rfl
+
+example {X : Type u} [DecidableEq X] [Fintype X] {w : List X} (hw : w.Nodup) (x y : X)
+    (hx : x ∈ w) (hy : y ∈ w) :
+    nextOf w x = some y ↔ w.idxOf x + 1 = w.idxOf y := by
+  rw [nextOf_eq_some_iff hw]
+  exact ⟨fun h => h.2.2, fun h => ⟨hx, hy, h⟩⟩
+
+example {V : Type u} (P : V → V → Prop) (a b : Node V) :
+    LiftRel P a b ↔ (a.2 = false ∧ b.2 = true ∧ (a.1 = b.1 ∨ P a.1 b.1)) := Iff.rfl
+
+example {V : Type u} (pos : Node V → ℕ) :
+    Packed pos ↔ ∀ v, pos (v, false) + 1 = pos (v, true) := Iff.rfl
+
+example {X : Type u} [DecidableEq X] [Fintype X] (R : X → X → Prop) [DecidableRel R]
+    (pos : X → ℕ) :
+    bumpSet R pos = univ.filter (fun a => ∃ b, pos a + 1 = pos b ∧ R a b) := rfl
+
+example {X : Type u} [DecidableEq X] [Fintype X] {R : X → X → Prop} [DecidableRel R]
+    (S : Finset X) :
+    maxBumps (R := R) S = (exts R S).sup (bumps R) := rfl
+
+example {X : Type u} [DecidableEq X] [Fintype X] {R : X → X → Prop} [DecidableRel R]
+    (S : Finset X) :
+    minJumpExts (R := R) S = (exts R S).filter (fun w => bumps R w = maxBumps (R := R) S) := rfl
+
+example {X : Type u} [DecidableEq X] [Fintype X] {R : X → X → Prop} [DecidableRel R]
+    (S : Finset X) :
+    minJumpCount (R := R) S =
+      ((exts R S).filter (fun w => bumps R w = maxBumps (R := R) S)).card := rfl
+
+example (lt : X → X → Prop) (a b : X) :
+    Covers lt a b ↔ (lt a b ∧ ∀ z, lt a z → ¬ lt z b) := Iff.rfl
+
+example (P : PosetCode) : minJumpCountCode P = minJumpCount (R := P.rel) univ := rfl
+
+example (P : PosetCode) :
+    (liftCode P).N = 2 * P.N ∧
+      ∀ i j : Fin (2 * P.N), (liftCode P).lt i j =
+        decide (LiftRel (Covers P.rel) ((copyE P).symm i) ((copyE P).symm j)) :=
+  ⟨rfl, fun _ _ => rfl⟩
+
+example (q : {Q : Poset // Q.code.height ≤ 2}) :
+    heightTwoTd.I = {Q : Poset // Q.code.height ≤ 2} ∧ heightTwoTd.param q = q.1.code.td ∧
+      heightTwoTd.size q = q.1.code.N :=
+  ⟨rfl, rfl, rfl⟩
+
+example (M : CostModel) (P : Parameterized) {β : Type} [Code β] (F : P.I → β) :
+    FPTComputable M P F ↔ ∃ t, M.Runs F t ∧ ∃ (f : ℕ → ℕ) (e : ℕ),
+      ∀ x, t x ≤ f (P.param x) * (P.size x + 1) ^ e := Iff.rfl
+
+example (P : PosetCode) (hP : P.IsPoset) :
+    posets.param ⟨P, hP⟩ = P.td + P.height ∧ posets.size ⟨P, hP⟩ = P.N := ⟨rfl, rfl⟩
+
+/-! ### The parsimonious lift -/
+
+/-- **Parsimonious lift.** The minimum-jump extensions of the lift of the cover relation of a
+strict order are as many as the linear extensions of the order. -/
+example {V : Type u} [DecidableEq V] [Fintype V] {lt : V → V → Prop} [DecidableRel lt]
+    [Std.Irrefl lt] [IsTrans V lt] :
+    minJumpCount (X := Node V) (R := LiftRel (Covers lt)) univ = extCount lt univ :=
+  minJumpCount_lift
+
+/-- The same for coded posets. -/
+example (P : PosetCode) (hP : P.IsPoset) :
+    minJumpCountCode (liftCode P) = P.count :=
+  minJumpCountCode_lift P hP
+
+/-- **Known optimum.** Every minimum-jump extension of the lift has `|V| - 1` jumps. -/
+example {V : Type u} [DecidableEq V] [Fintype V] {lt : V → V → Prop} [DecidableRel lt]
+    [Std.Irrefl lt] [IsTrans V lt] {w : List (Node V)}
+    (h : w ∈ minJumpExts (R := LiftRel (Covers lt)) univ) :
+    jumps (X := Node V) (R := LiftRel (Covers lt)) w = Fintype.card V - 1 :=
+  jumps_minJumpExts_lift h
+
+/-- **Unique optimal bump set.** In every minimum-jump extension of the lift each lower copy
+is followed by its own upper copy. -/
+example {V : Type u} [DecidableEq V] [Fintype V] {lt : V → V → Prop} [DecidableRel lt]
+    [Std.Irrefl lt] [IsTrans V lt] {w : List (Node V)}
+    (h : w ∈ minJumpExts (R := LiftRel (Covers lt)) univ) (v : V) :
+    nextOf w (v, false) = some (v, true) :=
+  nextOf_minJumpExts_lift h v
+
+/-- **Height and treedepth of the lift.** -/
+example {V : Type u} (R : V → V → Prop) : HeightLE (LiftRel R) 2 := heightLE_lift R
+
+example {V : Type u} (R adj : V → V → Prop) (hR : ∀ x y, R x y → adj x y ∨ adj y x)
+    (hirr : ∀ x, ¬ R x x) (h : TreedepthLE adj d) :
+    TreedepthLE (HasseAdj (LiftRel R)) (2 * d) := treedepthLE_lift R hR hirr h
+
+example (P : PosetCode) : (liftCode P).height ≤ 2 := height_liftCode P
+
+example (P : PosetCode) (hP : P.IsPoset) : (liftCode P).td ≤ 2 * P.td := td_liftCode P hP
+
+/-- **The lift of a code is computed in polynomial time**, in every cost model. -/
+example (M : CostModel) :
+    ∃ t, M.Runs (fun P : PosetCode => liftCode P) t ∧ ∃ C e, ∀ P, t P ≤ C * (csize P + 1) ^ e := by
+  obtain ⟨⟨t, hrun, C, e, h⟩, -⟩ := pts_liftCode (M := M)
+  exact ⟨t, hrun, C, e, h⟩
+
+/-! ### The corollary -/
+
+/-- **Corollary.** In every cost model, if the number of minimum-jump extensions of a height-two
+poset is computable in FPT time in the treedepth of its Hasse diagram, then the number of
+linear extensions of every poset is computable in FPT time in the Hasse treedepth plus the
+height. -/
+example (M : CostModel)
+    (hmin : FPTComputable M heightTwoTd fun q : {Q : Poset // Q.code.height ≤ 2} =>
+      minJumpCountCode q.1.code) :
+    FPTComputable M posets (fun P : Poset => P.code.count) :=
+  fpt_of_w1_of_minJump M hmin
+
+/-- Hence every problem of W[1] is FPT in `M`: counting minimum-jump extensions is W[1]-hard
+under FPT Turing reductions, on posets of height two, in the Hasse treedepth. -/
+example (M : CostModel)
+    (hmin : FPTComputable M heightTwoTd fun q : {Q : Poset // Q.code.height ≤ 2} =>
+      minJumpCountCode q.1.code) :
+    ∀ P, W1 M P → FPT M P :=
+  fpt_of_w1 M (fpt_of_w1_of_minJump M hmin)
+
+/-- The same on the tree machine. -/
+example
+    (hmin : FPTComputable treeModel heightTwoTd fun q : {Q : Poset // Q.code.height ≤ 2} =>
+      minJumpCountCode q.1.code) :
+    ∀ P, W1 treeModel P → FPT treeModel P :=
+  fpt_of_w1_of_minJump_tree hmin
+
+/-! ### The objective of the programme and the states -/
+
+example {X : Type u} [DecidableEq X] [Fintype X] (R : X → X → Prop) [DecidableRel R] (S : Finset X) :
+    maxBumps (R := R) S = (exts R S).sup (bumps R) := rfl
+
+example {X : Type u} [DecidableEq X] [Fintype X] {cov S : X → X → Bool} {lam : X → ℕ} :
+    Real cov S lam ↔ (∀ x y, S x y = true → cov x y = true) ∧ OutOk S ∧ InOk S ∧ LabelOk cov S lam :=
+  Iff.rfl
+
+example {X : Type u} [DecidableEq X] [Fintype X] (S : X → X → Bool) (B : List X) (lam : X → ℕ) :
+    stateOf S B lam = ⟨codeL B lam, inBits S B, outBits S B⟩ := rfl
+
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) {cov : X → X → Bool} {B : List X} {T : Table}
+    (h : Correct wt cov B T) :
+    (∀ e ∈ T, ∃ S lam, Real cov S lam ∧ e.2 ≤ selectionWeight wt S ∧ e.1 = stateOf S B lam) ∧
+      (∀ S lam, Real cov S lam → ∃ w, (stateOf S B lam, w) ∈ T ∧ selectionWeight wt S ≤ w) :=
+  ⟨h.1, h.2⟩
+
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) {cov : X → X → Bool} {B : List X} {T : Table} :
+    Correct wt cov B T → (∀ e ∈ T, ∃ S lam, Real cov S lam ∧ e.2 ≤ selectionWeight wt S ∧ e.1 = stateOf S B lam) :=
+  fun h => h.1
+
+/-- **The objective.** For the covers of a strict order, the feasible selections are exactly the
+bump sets of dense position maps up to size, and the greatest size of a feasible selection is
+the greatest number of bumps. -/
+example {X : Type u} [DecidableEq X] [Fintype X] {lt : X → X → Prop} [DecidableRel lt]
+    [IsStrictOrder X lt] {pos : X → ℕ} {n : ℕ} (hinj : Function.Injective pos)
+    (hsurj : ∀ t < n, ∃ a, pos a = t) (hbnd : ∀ a, pos a < n)
+    (hres : ∀ a b, lt a b → pos a < pos b) :
+    Feasible (coversB lt) (selOf lt pos) :=
+  selOf_feasible hinj hsurj hbnd hres
+
+example {X : Type u} [DecidableEq X] [Fintype X] {lt : X → X → Prop} [DecidableRel lt]
+    [IsStrictOrder X lt] {S : X → X → Bool} (hF : Feasible (coversB lt) S) :
+    ∃ w, w ∈ exts lt univ ∧ cardRel S ≤ bumps lt w :=
+  feasible_realized hF
+
+example {X : Type u} [DecidableEq X] [Fintype X] {lt : X → X → Prop} [DecidableRel lt]
+    [IsStrictOrder X lt] :
+    ∃ S, Feasible (coversB lt) S ∧ cardRel S = maxBumps (R := lt) univ :=
+  exists_feasible_of_maxBumps (lt := lt)
+
+example {X : Type u} [DecidableEq X] [Fintype X] {lt : X → X → Prop} [DecidableRel lt]
+    [IsStrictOrder X lt] {S : X → X → Bool} (hF : Feasible (coversB lt) S) :
+    cardRel S ≤ maxBumps (R := lt) univ :=
+  cardRel_le_maxBumps hF
+
+/-- **Gluing along a bag.** -/
+example {X : Type u} [DecidableEq X] [Fintype X] (B R₁ R₂ : Finset X) (lam₁ lam₂ : X → ℕ)
+    (hB1 : B ⊆ R₁) (hB2 : B ⊆ R₂) (hcap : ∀ x ∈ R₁, x ∈ R₂ → x ∈ B)
+    (hcode : ∀ x ∈ B, lvl B lam₁ (lam₁ x) = lvl B lam₂ (lam₂ x)) :
+    ∃ lam : X → ℕ,
+      (∀ x ∈ B, ∀ y ∈ B, (lam x ≤ lam y ↔ lam₁ x ≤ lam₁ y) ∧ (lam x ≤ lam y ↔ lam₂ x ≤ lam₂ y)) ∧
+      (∀ x ∈ R₁, ∀ y ∈ R₁, (lam x ≤ lam y ↔ lam₁ x ≤ lam₁ y) ∧ (lam x = lam y ↔ lam₁ x = lam₁ y)) ∧
+      (∀ x ∈ R₂, ∀ y ∈ R₂, (lam x ≤ lam y ↔ lam₂ x ≤ lam₂ y) ∧ (lam x = lam y ↔ lam₂ x = lam₂ y)) :=
+  exists_glue B R₁ R₂ lam₁ lam₂ hB1 hB2 hcap hcode
+
+/-- **The states.** The code of a labeling on a bag without repetitions counts itself, so the
+state of a selection with a labeling is one of the programme's states; the code orders the bag
+elements as the labeling does. -/
+example {X : Type u} [DecidableEq X] [Fintype X] (B : List X) (lam : X → ℕ) (hb : B.Nodup)
+    {p : ℕ} (hp : p < B.length) : cnt (codeL B lam) B.length p = (codeL B lam).getD p 0 :=
+  cnt_codeL B lam hb hp
+
+example {X : Type u} [DecidableEq X] [Fintype X] (S : X → X → Bool) (B : List X) (lam : X → ℕ)
+    (hb : B.Nodup) : stateOf S B lam ∈ allStates B.length := stateOf_mem_allStates S B lam hb
+
+example {X : Type u} [DecidableEq X] [Fintype X] (B : List X) (lam : X → ℕ) (hb : B.Nodup)
+    {x y : X} (hx : x ∈ B) (hy : y ∈ B) :
+    ((codeL B lam).getD (B.idxOf x) 0 ≤ (codeL B lam).getD (B.idxOf y) 0 ↔ lam x ≤ lam y) ∧
+      ((codeL B lam).getD (B.idxOf x) 0 = (codeL B lam).getD (B.idxOf y) 0 ↔ lam x = lam y) :=
+  codeL_mono B lam hb hx hy
+
+example {X : Type u} [DecidableEq X] [Fintype X] {l : List ℕ} (b : ℕ) : (vecs b l.length).length = b ^ l.length :=
+  length_vecs b l.length
+
+example {s s' : State} (h : compat s s' = true) : s.g = s'.g := compat_eqN h
+
+/-! ### The steps of the programme -/
+
+/-- **The empty table is correct for the relation with no arcs.** -/
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) (B : List X) (hb : B.Nodup) {U : List State}
+    (hU : ∀ s, s ∈ U ↔ s ∈ allStates B.length) :
+    Correct wt noArcs B (init U) :=
+  init_correct wt B hb hU
+
+/-- **Forgetting the last position keeps the table correct.** -/
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) (B : List X) (c : X) (E : X → X → Bool) {T : Table}
+    (hT : Correct wt E (B ++ [c]) T) (hb : (B ++ [c]).Nodup) : Correct wt E B (forgetTab T) :=
+  forgetTab_correct wt B c E hT hb
+
+/-- **Introducing an arc keeps the table correct.** -/
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) (B : List X) (hb : B.Nodup) (E : X → X → Bool)
+    (u v : X) (pa pb : ℕ) (hpa : pa < B.length) (hpb : pb < B.length) (hu : B[pa] = u)
+    (hv : B[pb] = v) (hE : E u v = false) {U : List State}
+    (hU : ∀ s, s ∈ U ↔ s ∈ allStates B.length) {T : Table} (hT : Correct wt E B T) :
+    Correct wt (addArc E u v) B (weightedArcStep (wt (u, v)) U pa pb T) :=
+  arcStep_correct wt B hb E u v pa pb hpa hpb hu hv hE hU hT
+
+/-- **The join of two tables is correct for the union of two relations of arcs that are apart
+with respect to the bag.** -/
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) (B : List X) (hb : B.Nodup) (E₁ E₂ : X → X → Bool)
+    (hA : Apart B E₁ E₂) {U : List State} (hU : ∀ s, s ∈ U ↔ s ∈ allStates B.length)
+    {T₁ T₂ : Table} (h₁ : Correct wt E₁ B T₁) (h₂ : Correct wt E₂ B T₂) :
+    Correct wt (unionR E₁ E₂) B (join U T₁ T₂) :=
+  join_correct wt B hb E₁ E₂ hA hU h₁ h₂
+
+/-! ### The invariant along the schedule, and the value of the programme -/
+
+/-- **The table at every position of a schedule of an elimination forest is correct for the
+arcs introduced in its tree.** -/
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) {parent : X → Option X} {S : Schedule X}
+    (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s ∈ allStates b) (cov : X → X → Bool)
+    (hasym : ∀ x y, cov x y = true → cov y x = false) (hS : IsSched parent S) (v0 : X) :
+    ∀ i, i < S.length → Correct wt (arcsTree v0 S cov i) (bagp v0 S i)
+      ((weightedStore wt U cov v0 S).getD i []) :=
+  store_correct wt U hU cov hasym hS
+
+/-- **The programme computes the greatest weight of a realized selection**, for a relation of arcs
+with a labeling strictly increasing on all its arcs. -/
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) {parent : X → Option X} {S : Schedule X}
+    (hS : IsSched parent S) (cov : X → X → Bool)
+    (hasym : ∀ x y, cov x y = true → cov y x = false)
+    (hcomp : ∀ x y, cov x y = true → Anc parent x y ∨ Anc parent y x)
+    (l0 : X → ℕ) (hl0 : ∀ x y, cov x y = true → l0 x < l0 y)
+    (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s ∈ allStates b) (v0 : X) :
+    weightedRun wt U cov v0 S = maxSel wt cov :=
+  run_eq_maxSel wt hS cov hasym hcomp l0 hl0 U hU v0
+
+/-- **The programme computes the greatest number of bumps.** On a schedule of an elimination
+forest of the covers of a strict order, the programme's value is the greatest number of bumps
+of a linear extension. -/
+example {X : Type u} [DecidableEq X] [Fintype X] {lt : X → X → Prop} [DecidableRel lt]
+    [IsStrictOrder X lt] {parent : X → Option X} {S : Schedule X}
+    (hcomp : ∀ x y, coversB lt x y = true → Anc parent x y ∨ Anc parent y x)
+    (hS : IsSched parent S) (v0 : X) :
+    run allStates (coversB lt) v0 S = maxBumps (R := lt) univ :=
+  run_eq_maxBumps hcomp hS v0
+
+/-! ### The hypotheses of the main theorem hold on the schedules of the computable checks -/
+
+-- The computable checks below run the programme on six schedules. Each of them is a schedule
+-- (`IsSched`) of a forest in which the two ends of every cover of the check's order are ancestor
+-- and descendant, so the theorem applies to each: its value is the greatest number of bumps.
+
+/-- `y` is `x` or an ancestor of `x` when `y` is the parent of `x`. -/
+private theorem anc_of_parent {V : Type*} {parent : V → Option V} {x y : V} (h : parent x = some y) :
+    Anc parent x y := Relation.ReflTransGen.single h
+
+/-- The relations of arcs of the computable check, on the vertices `0`, `1`, `2`, `3`: the
+three-chain, the antichain, the V, the three-star and the diamond. -/
+private def chainC : ℕ → ℕ → Bool := fun a b => decide (a + 1 = b)
+private def anti : ℕ → ℕ → Bool := fun _ _ => false
+private def vsh : ℕ → ℕ → Bool := fun a b => decide (a = 0 ∧ (b = 1 ∨ b = 2))
+private def star3 : ℕ → ℕ → Bool := fun a b => decide (a = 0 ∧ 1 ≤ b ∧ b ≤ 3)
+private def diam : ℕ → ℕ → Bool := fun a b =>
+  decide ((a = 0 ∧ (b = 1 ∨ b = 2)) ∨ (a = 1 ∧ b = 3) ∨ (a = 2 ∧ b = 3))
+
+/-- The path `0 → 1 → 2` on `Fin 3`: each vertex points to its parent, the root is `2`. -/
+private def pathParent3 (v : Fin 3) : Option (Fin 3) :=
+  if v = 0 then some 1 else if v = 1 then some 2 else none
+
+/-- The schedule of the path on `Fin 3`. -/
+private def pathSched3 : Schedule (Fin 3) := [(0, [2, 1]), (1, [2]), (2, [])]
+
+/-- The schedule of the path is a schedule. -/
+private theorem isSched_path3 : IsSched pathParent3 pathSched3 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · decide
+  · intro p hp
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 1 0 [2] (by decide) (Chain.cons 2 1 [] (by decide) (Chain.root 2 (by decide)))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 2 1 [] (by decide) (Chain.root 2 (by decide))
+    rcases List.mem_singleton.1 hp with rfl
+    · exact Chain.root 2 (by decide)
+  · decide
+  · decide
+
+private theorem covers_chain3 : ∀ x y : Fin 3, coversB (· < ·) x y = true ↔ (x = 0 ∧ y = 1 ∨ x = 1 ∧ y = 2) := by
+  decide
+
+/-- The ends of every cover of `0 < 1 < 2` are ancestor and descendant in the path. -/
+private theorem hcomp_chain3 : ∀ x y, coversB (· < ·) x y = true → Anc pathParent3 x y ∨ Anc pathParent3 y x := by
+  intro x y hxy
+  rcases (covers_chain3 x y).1 hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact Or.inl (anc_of_parent (by decide))
+  · exact Or.inl (anc_of_parent (by decide))
+
+/-- The antichain on `Fin 3`. -/
+private abbrev antiLt : Fin 3 → Fin 3 → Prop := fun _ _ => False
+
+private instance : IsStrictOrder (Fin 3) antiLt where
+  irrefl := by decide
+  trans := by decide
+
+private theorem covers_anti : ∀ x y : Fin 3, coversB antiLt x y = false := by decide
+
+private theorem hcomp_anti : ∀ x y, coversB antiLt x y = true → Anc pathParent3 x y ∨ Anc pathParent3 y x := by
+  intro x y hxy
+  rw [covers_anti] at hxy
+  exact absurd hxy (by decide)
+
+/-- **Instance of the main theorem: the antichain.** -/
+private theorem antichain : run allStates (coversB antiLt) 0 pathSched3 = maxBumps (R := antiLt) Finset.univ :=
+  run_eq_maxBumps hcomp_anti isSched_path3 0
+
+/-- The root `0` with the leaves `1`, `2` on `Fin 3`. -/
+private def rootParent3 (v : Fin 3) : Option (Fin 3) := if v = 0 then none else some 0
+
+private def rootSched3 : Schedule (Fin 3) := [(1, [0]), (2, [0]), (0, [])]
+
+private theorem isSched_root3 : IsSched rootParent3 rootSched3 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · decide
+  · intro p hp
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 0 2 [] (by decide) (Chain.root 0 (by decide))
+    rcases List.mem_singleton.1 hp with rfl
+    · exact Chain.root 0 (by decide)
+  · decide
+  · decide
+
+/-- The V: `0` below `1` and `2`. -/
+private abbrev vLt : Fin 3 → Fin 3 → Prop := fun x y => x = 0 ∧ (y = 1 ∨ y = 2)
+
+private instance : IsStrictOrder (Fin 3) vLt where
+  irrefl := by decide
+  trans := by decide
+
+private theorem covers_vLt : ∀ x y : Fin 3, coversB vLt x y = true ↔ (x = 0 ∧ y = 1) ∨ (x = 0 ∧ y = 2) := by
+  decide
+
+private theorem hcomp_vLt : ∀ x y, coversB vLt x y = true → Anc rootParent3 x y ∨ Anc rootParent3 y x := by
+  intro x y hxy
+  rcases (covers_vLt x y).1 hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact Or.inr (anc_of_parent (by decide))
+  · exact Or.inr (anc_of_parent (by decide))
+
+/-- **Instance of the main theorem: the V.** -/
+private theorem theV : run allStates (coversB vLt) 0 rootSched3 = maxBumps (R := vLt) Finset.univ :=
+  run_eq_maxBumps hcomp_vLt isSched_root3 0
+
+/-- The root `0` with the leaves `1`, `2`, `3` on `Fin 4`. -/
+private def rootParent4 (v : Fin 4) : Option (Fin 4) := if v = 0 then none else some 0
+
+private def rootSched4 : Schedule (Fin 4) := [(1, [0]), (2, [0]), (3, [0]), (0, [])]
+
+private theorem isSched_root4 : IsSched rootParent4 rootSched4 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · decide
+  · intro p hp
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 0 2 [] (by decide) (Chain.root 0 (by decide))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 0 3 [] (by decide) (Chain.root 0 (by decide))
+    rcases List.mem_singleton.1 hp with rfl
+    · exact Chain.root 0 (by decide)
+  · decide
+  · decide
+
+/-- The three-star: `0` below `1`, `2`, `3`. -/
+private abbrev starLt : Fin 4 → Fin 4 → Prop := fun x y => x = 0 ∧ y ≠ 0
+
+private instance : IsStrictOrder (Fin 4) starLt where
+  irrefl := by decide
+  trans := by decide
+
+private theorem covers_starLt : ∀ x y : Fin 4, coversB starLt x y = true ↔
+    (x = 0 ∧ y = 1) ∨ (x = 0 ∧ y = 2) ∨ (x = 0 ∧ y = 3) := by decide
+
+private theorem hcomp_starLt : ∀ x y, coversB starLt x y = true → Anc rootParent4 x y ∨ Anc rootParent4 y x := by
+  intro x y hxy
+  rcases (covers_starLt x y).1 hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact Or.inr (anc_of_parent (by decide))
+  · exact Or.inr (anc_of_parent (by decide))
+  · exact Or.inr (anc_of_parent (by decide))
+
+/-- **Instance of the main theorem: the three-star.** -/
+private theorem theStar : run allStates (coversB starLt) 0 rootSched4 = maxBumps (R := starLt) Finset.univ :=
+  run_eq_maxBumps hcomp_starLt isSched_root4 0
+
+/-- The path `2 → 3 → 1 → 0` on `Fin 4`. -/
+private def diamParent (v : Fin 4) : Option (Fin 4) :=
+  if v = 2 then some 3 else if v = 3 then some 1 else if v = 1 then some 0 else none
+
+/-- The schedule of the path `2 → 3 → 1 → 0`: each vertex with its chain from the root. -/
+private def diamSched : Schedule (Fin 4) := [(2, [0, 1, 3]), (3, [0, 1]), (1, [0]), (0, [])]
+
+private theorem isSched_diam : IsSched diamParent diamSched := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · decide
+  · intro p hp
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 3 2 [0, 1] (by decide)
+        (Chain.cons 1 3 [0] (by decide) (Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide))))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 1 3 [0] (by decide) (Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide)))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide))
+    rcases List.mem_singleton.1 hp with rfl
+    · exact Chain.root 0 (by decide)
+  · decide
+  · decide
+
+/-- The diamond: `0` below `1` and `2`, both below `3`, and `0` below `3`. -/
+private abbrev diamLt : Fin 4 → Fin 4 → Prop := fun x y =>
+  (x = 0 ∧ y ≠ 0) ∨ ((x = 1 ∨ x = 2) ∧ y = 3)
+
+private instance : IsStrictOrder (Fin 4) diamLt where
+  irrefl := by decide
+  trans := by decide
+
+private theorem covers_diamLt : ∀ x y : Fin 4, coversB diamLt x y = true ↔
+    (x = 0 ∧ (y = 1 ∨ y = 2)) ∨ ((x = 1 ∨ x = 2) ∧ y = 3) := by decide
+
+private theorem hcomp_diamLt : ∀ x y, coversB diamLt x y = true → Anc diamParent x y ∨ Anc diamParent y x := by
+  intro x y hxy
+  rcases (covers_diamLt x y).1 hxy with ⟨rfl, rfl | rfl⟩ | ⟨rfl | rfl, rfl⟩
+  · exact Or.inr (anc_of_parent (by decide))
+  · exact Or.inr (show Anc diamParent 2 0 from
+      Relation.ReflTransGen.trans (anc_of_parent (show diamParent 2 = some 3 by decide))
+        (Relation.ReflTransGen.trans (anc_of_parent (show diamParent 3 = some 1 by decide))
+          (anc_of_parent (show diamParent 1 = some 0 by decide))))
+  · exact Or.inr (anc_of_parent (by decide))
+  · exact Or.inl (anc_of_parent (by decide))
+
+/-- **Instance of the main theorem: the diamond.** -/
+private theorem diamond : run allStates (coversB diamLt) 0 diamSched = maxBumps (R := diamLt) Finset.univ :=
+  run_eq_maxBumps hcomp_diamLt isSched_diam 0
+
+/-- The chain `3 → 2 → 1 → 0` on `Fin 4`: each vertex points to its parent, the root is `0`. -/
+private def pathParent4 (v : Fin 4) : Option (Fin 4) := if v = 0 then none else some (v - 1)
+
+private def pathSched4 : Schedule (Fin 4) := [(3, [0, 1, 2]), (2, [0, 1]), (1, [0]), (0, [])]
+
+private theorem isSched_path4 : IsSched pathParent4 pathSched4 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · decide
+  · intro p hp
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 2 3 [0, 1] (by decide)
+        (Chain.cons 1 2 [0] (by decide) (Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide))))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 1 2 [0] (by decide) (Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide)))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide))
+    rcases List.mem_singleton.1 hp with rfl
+    · exact Chain.root 0 (by decide)
+  · decide
+  · decide
+
+private theorem covers_chain4 : ∀ x y : Fin 4, coversB (· < ·) x y = true ↔
+    (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 3) := by decide
+
+private theorem hcomp_chain4 : ∀ x y, coversB (· < ·) x y = true → Anc pathParent4 x y ∨ Anc pathParent4 y x := by
+  intro x y hxy
+  rcases (covers_chain4 x y).1 hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact Or.inr (anc_of_parent (by decide))
+  · exact Or.inr (anc_of_parent (by decide))
+  · exact Or.inr (anc_of_parent (by decide))
+
+/-- **Instance of the main theorem: the four-chain.** -/
+private theorem fourChain : run allStates (coversB (· < ·)) 0 pathSched4 =
+    maxBumps (R := ((· < ·) : Fin 4 → Fin 4 → Prop)) Finset.univ :=
+  run_eq_maxBumps hcomp_chain4 isSched_path4 0
+
+/-- The covers of the six orders, decided from the orders, are the relations of arcs of the
+computable check. -/
+private theorem covers_chain3' : ∀ x y : Fin 3, coversB (· < ·) x y = chainC x.val y.val := by decide
+private theorem covers_anti' : ∀ x y : Fin 3, coversB antiLt x y = anti x.val y.val := by decide
+private theorem covers_v' : ∀ x y : Fin 3, coversB vLt x y = vsh x.val y.val := by decide
+private theorem covers_star' : ∀ x y : Fin 4, coversB starLt x y = star3 x.val y.val := by decide
+private theorem covers_diam' : ∀ x y : Fin 4, coversB diamLt x y = diam x.val y.val := by decide
+private theorem covers_chain4' : ∀ x y : Fin 4, coversB (· < ·) x y = chainC x.val y.val := by decide
+
+-- the six instances of the theorem, evaluated on their schedules: the values are the greatest
+-- numbers of bumps of the three-chain, the antichain, the V, the three-star, the diamond and
+-- the four-chain
+#eval show IO Unit from do
+  let vals : List ℕ :=
+    [run allStates (coversB (· < ·)) 0 pathSched3, run allStates (coversB antiLt) 0 pathSched3,
+     run allStates (coversB vLt) 0 rootSched3, run allStates (coversB starLt) 0 rootSched4,
+     run allStates (coversB diamLt) 0 diamSched, run allStates (coversB (· < ·)) 0 pathSched4]
+  unless vals = [2, 0, 1, 1, 2, 3] do throw (IO.userError s!"theorem on six schedules: {vals}")
+  IO.println s!"theorem on six schedules (values = greatest numbers of bumps): three-chain {vals.getD 0 0}, antichain {vals.getD 1 0}, V {vals.getD 2 0}, star {vals.getD 3 0}, diamond {vals.getD 4 0}, four-chain {vals.getD 5 0}"
+
+/-! ### The number of states and the running time (tranche 4) -/
+
+example (b : ℕ) : (allCodes b).length ≤ b ^ b := length_allCodes_le b
+
+example (b : ℕ) : (allStates b).length ≤ b ^ b * 4 ^ b := length_allStates_le b
+
+example {X : Type u} [DecidableEq X] (cov : X → X → Bool) (v0 : X) (S : Schedule X) (d : ℕ)
+    (hd : ∀ p ∈ S, p.2.length ≤ d) :
+    ∀ T ∈ store allStates cov v0 S, T.length ≤ (d + 1) ^ (d + 1) * 4 ^ (d + 1) :=
+  length_store_le cov v0 S d hd
+
+example (b : ℕ) : Q b = (b + 4) ^ (2 * b + 4) := rfl
+
+example (D : ℕ) : univBound D = D * (D ^ D * 4 ^ D * ((D + 4) ^ 2 + 1) + 1) + D + 1 := rfl
+
+example (q : List (List Bool) × Schedule ℕ) : depth q = maxList (q.2.map fun p => p.2.length) := rfl
+
+example (q : List (List Bool) × Schedule ℕ) : univOf q = (List.range (depth q + 2)).map allStates :=
+  rfl
+
+example (q : RunIn) : runIn q = run (fun b => q.1.getD b []) (entry q.2.1) 0 q.2.2 := rfl
+
+example (x : SchedIn) : runSched x = runIn (univOf x.1, x.1.1, x.1.2) := rfl
+
+example (q : List (List Bool) × Schedule ℕ) : ValidS q ↔
+    ∃ (n : ℕ) (parent : Fin n → Option (Fin n)) (S' : Schedule (Fin n)),
+      IsSched parent S' ∧ q.2 = S'.map (fun p => (p.1.val, p.2.map Fin.val)) ∧
+      (∀ x y : Fin n, entry q.1 x y = true → entry q.1 y x = false) := Iff.rfl
+
+example (x : SchedIn) : schedProblem.size x = csize x.1 ∧ schedProblem.param x = depth x.1 :=
+  ⟨rfl, rfl⟩
+
+example (M : CostModel) : PTS M fun x : ValidRunIn => runIn x.1 := pts_runIn
+
+example (M : CostModel) :
+    ∃ (t : ValidRunIn → ℕ) (C e : ℕ), M.Runs (fun x : ValidRunIn => runIn x.1) t ∧
+      ∀ x : ValidRunIn, t x ≤ C * (univBound x.1.1.length + 2) ^ e * (csize x.1.2 + 1) ^ e :=
+  runIn_time M
+
+example (M : CostModel) :
+    ∃ (t : SchedIn → ℕ) (C E : ℕ), M.Runs runSched t ∧
+      ∀ x : SchedIn, t x ≤ C * ((Q (depth x.1 + 2) + 1) * (csize x.1 + 1)) ^ E :=
+  runSched_time M
+
+example (M : CostModel) : FPTComputable M schedProblem runSched := fpt_runSched M
+
+example {n : ℕ} (hn : 0 < n) {lt : Fin n → Fin n → Prop} [DecidableRel lt]
+    [IsStrictOrder (Fin n) lt] {parent : Fin n → Option (Fin n)} {S' : Schedule (Fin n)}
+    (hcomp : ∀ x y, coversB lt x y = true → Anc parent x y ∨ Anc parent y x)
+    (hS : IsSched parent S') (x : SchedIn) (hSq : x.1.2 = mapS Fin.val S')
+    (hR : ∀ a b : Fin n, entry x.1.1 a b = coversB lt a b) :
+    runSched x = maxBumps (R := lt) Finset.univ :=
+  runSched_eq_maxBumps hn hcomp hS x hSq hR
+
+/-- The rows of the covers of the four-chain `0 < 1 < 2 < 3`. -/
+private def rows4 : List (List Bool) :=
+  [[false, true, false, false], [false, false, true, false], [false, false, false, true],
+    [false, false, false, false]]
+
+private theorem rows4_covers : ∀ a b : Fin 4, entry rows4 a b = coversB (· < ·) a b := by decide
+
+/-- The four-chain as a valid coded input: its schedule read as numbers and its cover rows. -/
+private def fourChainIn : SchedIn :=
+  ⟨(rows4, mapS Fin.val pathSched4), 4, pathParent4, pathSched4, isSched_path4, rfl, by decide⟩
+
+/-- **Instance of the end-to-end theorem**: the coded programme, with its universes computed,
+on the four-chain is the greatest number of bumps. -/
+private theorem fourChainCoded :
+    runSched fourChainIn = maxBumps (R := ((· < ·) : Fin 4 → Fin 4 → Prop)) Finset.univ :=
+  runSched_eq_maxBumps (by decide) hcomp_chain4 isSched_path4 fourChainIn rfl rows4_covers
+example (M : CostModel) : PTS M coverRows := pts_coverRows
+example (x : OrderIn) : runOrder x = maxBumps (R := x.val.1.code.rel) univ :=
+  runOrder_correct x
+example (M : CostModel) :
+    ∃ (time : OrderIn → ℕ) (C E : ℕ), M.Runs runOrder time ∧
+      ∀ x, time x ≤ C * ((Q (orderDepth x + 2) + 1) * (x.val.1.code.N + 1)) ^ E :=
+  runOrder_time M
+
+private def chainOrder : Poset :=
+  ⟨⟨4, fun i j => decide (i < j)⟩, by
+    show IsStrictOrder (Fin 4) (fun i j => decide (i < j) = true)
+    simp only [decide_eq_true_eq]
+    infer_instance⟩
+
+open HasseJump.Frontier in
+#eval show IO Unit from do
+  let p : PosetCode := ⟨3, fun i j => decide (i.val = 0 ∧ j.val ≠ 0)⟩
+  let r : Binary.Matrix := [[[],[true],[false,true]]]
+  unless Transfer.run p 1 r == [0,2,1] && Transport.optimize p 1 r == [0,2,1] do
+    throw (IO.userError "weighted branching order")
+  unless Transfer.run ⟨0,fun _ _ => false⟩ 0 [] == [] do
+    throw (IO.userError "empty indexed order")
+  let s : Frontier.Schedule ℕ := .fork [0] [0,1] (.tip [1,0]) (.tip [0,2])
+  let rows := Transfer.routed r s (coverRows p)
+  unless Binary.value (Transfer.top rows) == 2 do
+    throw (IO.userError "binary join with shared endpoint")
+  match Transport.plan [6,1,2,0,4,3,5] [] 0 with
+  | .fork _ _ (.tip _) (.tip _) => pure ()
+  | _ => throw (IO.userError "indexed separator")
+
+section TraversalChecks
+open HasseJump.Frontier.Transfer.Traversal
+
+example (M : CostModel) :
+    ∃ (time : Input → ℕ) (C E : ℕ), M.Runs solve time ∧
+      ∀ x, time x ≤ C * ((Q (5*(x.val.2.1+1)+1+1) + 1) *
+        (x.val.1.code.N + csize x.val.2.2 + 1))^E :=
+  solve_width_time M
+
+example (x : Input) :
+    let p := x.val.1.code
+    ∃ v ∈ exts p.rel univ, solve x = v.map Fin.val ∧
+      ∀ z ∈ exts p.rel univ, bumpWeight p.rel (Binary.scores p.N x.val.2.2) z ≤
+        bumpWeight p.rel (Binary.scores p.N x.val.2.2) v :=
+  solve_correct x
+
+example (M : CostModel) :
+    ∃ (time : Poset × Binary.Matrix → ℕ) (C E : ℕ),
+      M.Runs (fun x : Poset × Binary.Matrix => automatic x.1 x.2) time ∧
+      ∀ x, time x ≤ C * ((Q (5*(treewidth (HasseAdj x.1.code.rel)+1)+2) + 1) *
+        (x.1.code.N + csize x.2 + 1))^E :=
+  automatic_time M
+
+example (p : Poset) :
+    ∃ v ∈ minJumpExts (R := p.code.rel) univ, minimumJumps p = v.map Fin.val :=
+  minimumJumps_correct p
+
+example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps treeModel
+
+#print axioms Frontier.buildWith_checked
+#print axioms Frontier.accepts_of_width
+#print axioms guess_spec
+#print axioms automatic_fits
+#print axioms automatic_correct
+#print axioms selected_time
+#print axioms seek_fold
+#print axioms seek_time
+#print axioms Probe.expand_eq
+#print axioms Probe.visit
+#print axioms Probe.test_cover
+#print axioms Probe.prefix_size
+#print axioms Probe.pts_test
+#print axioms nextGuess_time
+#print axioms guess_time
+#print axioms recovery_poly
+#print axioms width_factor
+#print axioms recovery_time
+#print axioms automatic_time
+#print axioms fpt_automatic
+#print axioms scores_units
+#print axioms units_bumps
+#print axioms minimumJumps_correct
+#print axioms minimumJumps_time
+#print axioms fpt_minimumJumps
+#print axioms scanBumps_eq
+#print axioms jumpResult_correct
+#print axioms jumpResult_time
+#print axioms jumpResult_bound
+#print axioms visit_spec
+#print axioms tick_spec
+#print axioms prefix_size
+#print axioms solve_correct
+#print axioms solve_width_time
+#print axioms fpt_solve
+#print axioms SignedBags.glue
+#print axioms SignedBags.insert_pins
+#print axioms SignedBags.forget_sign
+#print axioms SixCycle.height
+#print axioms SixCycle.order_size
+#print axioms SixCycle.chosen_dag
+#print axioms SixCycle.cycle_bound
+#print axioms SixCycle.upper_chosen
+#print axioms SixCycle.upper
+#print axioms SixCycle.lift_induced
+#print axioms SixCycle.lower
+#print axioms SixCycle.max_bumps
+#print axioms SixCycle.jumps_optimal
+#print axioms TriangleBags.extend_symm
+#print axioms TriangleBags.extend_width
+#print axioms SixCycle.width
+#print axioms SixCycle.Instance.raw_injective
+#print axioms SixCycle.Instance.arc_count
+#print axioms SixCycle.Instance.arc_bound
+#print axioms SixCycle.Instance.position_lt
+#print axioms SixCycle.Instance.position_injective
+#print axioms SixCycle.Instance.slot_lt
+#print axioms SixCycle.Instance.slot_injective
+#print axioms SixCycle.Instance.number_bijective
+#print axioms SixCycle.Instance.target_eq
+#print axioms SixCycle.Instance.scan_iff
+#print axioms SixCycle.Instance.rel_number
+#print axioms SixCycle.Instance.rel_target
+#print axioms treewidthLE_comap
+#print axioms maxBumps_equiv
+#print axioms minJumpExts_equiv
+#print axioms jumpNumber_lift
+#print axioms knownPairs_lift
+#print axioms SixCycle.Instance.target_order
+#print axioms SixCycle.Instance.target_height
+#print axioms SixCycle.Instance.target_size
+#print axioms SixCycle.Instance.target_width
+#print axioms SixCycle.Instance.target_bumps
+#print axioms SixCycle.Instance.target_jump
+#print axioms SixCycle.Instance.decode_jump
+#print axioms SixCycle.mem_kept
+#print axioms SixCycle.project_extension
+#print axioms SixCycle.deletion_error
+#print axioms SixCycle.project_optimal
+#print axioms SixCycle.optimal_image
+#print axioms SixCycle.valid_deletions
+#print axioms SixCycle.Instance.read_kept
+#print axioms SixCycle.Instance.recover
+#print axioms SixCycle.pts_cell
+#print axioms SixCycle.pts_matrix
+#print axioms SixCycle.pts_raw
+#print axioms SixCycle.pts_reduce
+#print axioms SixCycle.pts_decode
+#print axioms SixCycle.input_size
+#print axioms SixCycle.output_size
+#print axioms SixCycle.answer_size
+#print axioms SixCycle.runs_decoded
+#print axioms SixCycle.runs_feedback
+#print axioms SixCycle.extract_correct
+#print axioms SixCycle.pts_deletions
+#print axioms SixCycle.order_size_bound
+#print axioms SixCycle.runs_extract
+#print axioms SixCycle.runs_feedback_of_order
+
+#eval show IO Unit from do
+  let p : PosetCode := ⟨3, fun i j => decide (i.val = 0 ∧ j.val ≠ 0)⟩
+  let w : Binary.Matrix := [[[],[true],[false,true]]]
+  let g := coverRows p
+  let complete := fun x y : Fin 7 => x ≠ y
+  let ok := Frontier.accepts (List.finRange 7) complete
+  unless !ok 0 && ok 1 && seek ok 7 0 == 1 do
+    throw (IO.userError "failed and successful guesses on a clique")
+  let clique := (List.range 7).map fun i => (List.range 7).map fun j => decide (i ≠ j)
+  unless !Probe.test (List.range 7) clique 0 && Probe.test (List.range 7) clique 1 &&
+      Probe.test [] [] 0 && Probe.test (List.range 7) [] 0 do
+    throw (IO.userError "bounded probes on a clique, empty graph and isolated vertices")
+  let partialGraph := (List.range 11).map fun i =>
+    (List.range 11).map fun j => decide (4 ≤ i ∧ 4 ≤ j ∧ i ≠ j)
+  let pending := Probe.advance (List.range 11) partialGraph 1 (Probe.start (List.range 11))
+  unless pending.2.length == 2 && !Probe.test (List.range 11) partialGraph 0 &&
+      Probe.test (List.range 11) partialGraph 1 do
+    throw (IO.userError "a failed descendant must reject the guess")
+  let nonmonotone := fun i : ℕ => decide (i = 2 ∨ i = 4)
+  unless (List.range 6).foldl (fun t _ => nextGuess nonmonotone t) 0 == 2 &&
+      minimumJumps ⟨PosetCode.empty,PosetCode.isPoset_empty⟩ == [] do
+    throw (IO.userError "stable first success and empty optimal extension")
+  unless guess p == 0 && guess ⟨0,fun _ _ => false⟩ == 0 do
+    throw (IO.userError "small regions should accept the first guess")
+  unless jumpResult ⟨PosetCode.empty,PosetCode.isPoset_empty⟩ == (0,[]) &&
+      report (chainOrder,[0,1,2,3]) == (0,[0,1,2,3]) &&
+      scanBumps [[false,true],[],[]] [0,1,2] == 1 do
+    throw (IO.userError "jump value and returned indices")
+  let out := drive 3 g 1 (Binary.tagged 3 w)
+  unless out.1.isEmpty && out.2.length == 1 &&
+      Frontier.Transfer.output p (out.2.getD 0 ([],[])).2 == [0,2,1] do
+    throw (IO.userError "coded weighted recovery and idle padding")
+  unless drive 0 [] 0 [] = ([],[answer [] (.tip []) []]) do
+    throw (IO.userError "empty traversal")
+  let xs := List.range 7
+  let fork := tick xs [] 1 [] (beginStore 7 [])
+  unless fork.1.length == 3 && fork.2.isEmpty &&
+      (fork.1.getD 0 (joinCode [])).1 && (fork.1.getD 1 (joinCode [])).1 &&
+      !(fork.1.getD 2 (joinCode [])).1 do
+    throw (IO.userError "expected two visits and a join")
+  let left := answer w (.tip [1,0]) (Frontier.Transfer.routeMatrix g [0,1] true)
+  let right := answer w (.tip [0,2]) (Frontier.Transfer.routeMatrix g [0,1] false)
+  let bottom : Result := ([4],[])
+  let rest := [joinCode []]
+  let top := answer w (.fork [0] [0,1] (.tip [1,0]) (.tip [0,2])) g
+  unless tick [0,1,2] g 2 w (joinCode [0] :: rest,[right,left,bottom]) =
+      (rest,[top,bottom]) do
+    throw (IO.userError "routed join failed to preserve tails")
+  let stuck : Store := ([joinCode [0]],[left])
+  unless tick [0,1,2] g 2 w stuck = stuck do
+    throw (IO.userError "join with a missing result")
+  unless SignedBags.forgetFactor ⟨[2,2],[false,false],[false,false]⟩ == 1 &&
+      SignedBags.forgetFactor ⟨[1,2],[false,false],[false,false]⟩ == -1 do
+    throw (IO.userError "tied and singleton pin signs")
+
+end TraversalChecks
+
+#print axioms PrefixRank.rank_eq
+#print axioms PrefixRank.read_rank
+#print axioms PrefixRank.inverse
+#print axioms SignedDecisions.score_le
+#print axioms SignedDecisions.score_trim
+#print axioms SignedDecisions.clipped_optimum
+#print axioms SignedDecisions.mem_winners
+#print axioms SignedDecisions.mass_eq
+#print axioms SignedDecisions.count_eq
+#print axioms SignedDecisions.count_scheduled
+#print axioms SignedDecisions.inverse
+
+example {V : Type} [DecidableEq V] [Fintype V] (lt : V → V → Prop)
+    [DecidableRel lt] [IsStrictOrder V lt] (w : V × V → ℤ) :
+    ∃ U, Feasible (coversB lt) U ∧
+      SignedDecisions.score w U = (maxSel (SignedDecisions.clip w) (coversB lt) : ℤ) ∧
+      ∀ T, Feasible (coversB lt) T →
+        SignedDecisions.score w T ≤ (maxSel (SignedDecisions.clip w) (coversB lt) : ℤ) :=
+  SignedDecisions.clipped_optimum w lt
+
+#eval show IO Unit from do
+  -- Three vectors in order, 00, 01 and 10. The prefix is stored newest first.
+  let vectors := [(false,false),(false,true),(true,false)]
+  let readBit := fun (e : Bool) (x : Bool × Bool) => if e then x.2 else x.1
+  let count := fun p : PrefixRank.Decisions Bool =>
+    (vectors.filter fun x => p.all fun q => readBit q.1 x == q.2).length
+  let es := [false,true]
+  unless PrefixRank.rank readBit count (true,false) es [] == 2 &&
+      PrefixRank.unrank count es [] 1 == [false,true] &&
+      PrefixRank.unrank count es [] 2 == [true,false] do
+    throw (IO.userError "conditioned ranking and unranking")
+
+section ModulatorChecks
+open HasseJump.Modulator
+
+example (x : Source) :
+    let y := query x
+    y.val.2.1.length = 2 * x.val.2.length ∧
+      jumpNumber y.val.1 = x.val.1.code.N - 1 ∧ KnownPairs y.val.1.code ∧
+      minJumpCountCode y.val.1.code = x.val.1.code.count :=
+  ⟨query_param x,jumpNumber_lift x.val.1,knownPairs_lift _ x.val.1.isPoset,query_count x⟩
+
+example (M : CostModel) (h : FPTComputable M forests fun y : Target =>
+    minJumpCountCode y.val.1.code) : FPTComputable M stars fun x : Source => x.val.1.code.count :=
+  extensions_of_minJump h
+
+#print axioms Modulator.length_double
+#print axioms Modulator.bounds_double
+#print axioms Modulator.query_count
+#print axioms Modulator.query_param
+#print axioms Modulator.query_size
+#print axioms Modulator.pts_query
+#print axioms Modulator.source_size
+#print axioms Modulator.extensions_of_minJump
+
+end ModulatorChecks
+
+section SixCycleChecks
+open HasseJump.SixCycle
+
+example {V : Type} [DecidableEq V] (D : URMTreewidth.Digraph V) :
+    DecidableRel (SixCycle.cross D) := inferInstance
+
+example {V : Type} [DecidableEq V] [Fintype V] (D : URMTreewidth.Digraph V)
+    (S : SixCycle.Vertex D → SixCycle.Vertex D → Bool)
+    (h : Feasible (coversB (SixCycle.rel D)) S) (e : ↥D.arcs) :
+    ((cycleEdges D e).filter fun p => S p.1 p.2).length ≤ 2 :=
+  cycle_bound D S h e
+
+example (x : Instance) :
+    treewidth (HasseAdj x.reduce.val.code.rel) ≤
+      2 * treewidth x.graph.underlying.Adj + 1 :=
+  x.target_width
+
+example (x : Instance) :
+    jumpNumber x.reduce.val - (x.n + 2*x.edges.length - 1) = URMTreewidth.dfvs x.graph := by
+  simpa only [decode,Instance.raw,List.length_map] using x.decode_jump
+
+example (x : Instance) (l : List (Fin x.target.N))
+    (hl : l ∈ minJumpExts (R := x.target.rel) univ) :
+    let d := deletions x.n (l.map Fin.val)
+    Modulator.ValidList x.n d ∧
+      URMTreewidth.IsInducedDAG x.graph (univ \ deletionSet x.n d) ∧
+      d.length = URMTreewidth.dfvs x.graph :=
+  ⟨valid_deletions _ _,x.recover hl⟩
+
+example (M : CostModel) : PTS M Instance.reduce := pts_reduce
+
+example (M : CostModel) (h : ¬ FastFeedback M) :
+    ¬ Fast M (fun p : ShortOrder => jumpNumber p.val) (fun p => p.val.code.N)
+      (fun p => treewidth (HasseAdj p.val.code.rel)) :=
+  jump_lower h
+
+example : FastJump treeModel → FastFeedback treeModel := feedback_of_jump
+example : FastOrder treeModel → FastFeedback treeModel := feedback_of_order
+
+example (M : CostModel) (solve : ShortOrder → List ℕ) (ok : ReturnsOptimal solve)
+    (t : ShortOrder → ℕ) (run : M.Runs solve t) :
+    ∃ p, PolyIn p Instance.n ∧
+      M.Runs (fun x : Instance => deletions x.n (solve x.reduce)) (fun x => p x + t x.reduce) :=
+  runs_extract ok run
+
+#print axioms le_peak
+#print axioms SmallFactor.peak
+#print axioms SmallFactor.affine
+#print axioms feedback_of_jump
+#print axioms feedback_of_order
+#print axioms jump_lower
+#print axioms order_lower
+#print axioms SmallFactor.eventual
+#print axioms SmallFactor.bits
+#print axioms SmallExponent.factor
+#print axioms fast_iff_binary
+#print axioms binary_lower
+
+example (e : ℕ → ℕ) :
+    SmallExponent e ↔ ∀ d : ℕ, ∃ n : ℕ, ∀ w ≥ n, e w * d ≤ Nat.log 2 (w+2) * (w+1) :=
+  Iff.rfl
+
+example (M : CostModel) (h : ¬ BinaryTime M feedback Instance.n Instance.sourceWidth)
+    (solve : ShortOrder → List ℕ) (ok : ReturnsOptimal solve) :
+    ¬ BinaryTime M solve (fun q => q.val.code.N) (fun q => treewidth (HasseAdj q.val.code.rel)) :=
+  (binary_lower h).2 solve ok
+
+#eval show IO Unit from do
+  unless deletions 0 [] == [] && deletions 2 [0,8,9,10,11,2,3,4,5,6,7,1] == [0] &&
+      deletions 2 [2,4,5,6,7,0,1,8,9,10,3,11] == [1] &&
+      deletions 2 [2,3,4,5,6,7,0,1] == [] do
+    throw (IO.userError "six-cycle diagonal positions")
+  let one : Raw := (2,[(1,0)])
+  let p := matrix one
+  let rows := rowsOf p.lt
+  let arcs := ((List.range p.N).product (List.range p.N)).filter fun ij =>
+    entry rows ij.1 ij.2
+  unless p.N == 8 && arcs == [(0,1),(2,1),(2,3),(2,5),(4,5),(4,7),(6,1),(6,7)] do
+    throw (IO.userError "six-cycle matrix for one decreasing arc")
+  let both : Raw := (2,[(1,0),(0,1)])
+  unless (matrix both).N == 12 && cell both 0 9 && cell both 10 3 &&
+      !cell both 2 9 && !cell both 10 1 && decode both 6 == 1 && decode one 3 == 0 do
+    throw (IO.userError "opposite arcs or jump offset")
+  unless (matrix (0,[])).N == 0 && decode (0,[]) 0 == 0 do
+    throw (IO.userError "empty digraph")
+
+end SixCycleChecks
+
+section CliqueChecks
+open HasseJump.Clique
+
+example {V : Type} [Fintype V] [DecidableEq V] {k : ℕ}
+    (lt : V → V → Prop) [DecidableRel lt] [IsStrictOrder V lt]
+    (t : Term V (Fin k)) (h : t.Presents false (HasseAdj lt)) :
+    Fintype.card (Hue (Fin k)) = 4*k ∧
+    (orient lt t).Presents true (Covers lt) ∧
+    (orient lt t).nodes ≤ t.nodes * (4*k+1)^2 := by
+  have result := orient_correct (lt := lt) h
+  exact ⟨palette_card k,result.1,result.2.2⟩
+
+example {V : Type} [Fintype V] [DecidableEq V] {k : ℕ}
+    (lt : V → V → Prop) [DecidableRel lt] [IsStrictOrder V lt]
+    (t : Term V (Fin k)) (h : t.Presents false (HasseAdj lt))
+    (s : Finset (V → V → Bool)) (ok : ∀ S ∈ s, Feasible (coversB lt) S) :
+    Separates (questions (palette k) (orient lt t)) s :=
+  questions_separate (lt := lt) (D := Covers lt) palette_all (fun _ _ e => e) (fun _ _ e => e.1)
+    (orient_correct (lt := lt) h).1 s ok
+
+#print axioms Clique.Term.edgeBit_iff
+#print axioms Clique.Term.Presents.context
+#print axioms Clique.Term.Context.paint
+#print axioms Clique.Term.Context.link
+#print axioms Clique.Term.Context.child
+#print axioms Clique.Term.Context.left
+#print axioms Clique.Term.Context.right
+#print axioms Clique.Term.nodes_links
+#print axioms Clique.Term.nodes_paints
+#print axioms Clique.Term.paints_spec
+#print axioms Clique.Term.links_spec
+#print axioms Clique.shortcut
+#print axioms Clique.sends_iff
+#print axioms Clique.profile
+#print axioms Clique.Tracks.twins
+#print axioms Clique.fork_ready
+#print axioms Clique.lower_idem
+#print axioms Clique.cross_ne
+#print axioms Clique.Ready.cross
+#print axioms Clique.Ready.bit
+#print axioms Clique.Ready.finish
+#print axioms Clique.finish_nodes
+#print axioms Clique.palette_all
+#print axioms Clique.palette_length
+#print axioms Clique.palette_card
+#print axioms Clique.change_idem
+#print axioms Clique.convert_tracks
+#print axioms Clique.convert_nodes
+#print axioms Clique.orient_correct
+#print axioms Clique.Below.context
+#print axioms Clique.port_unique
+#print axioms Clique.port_bound
+#print axioms Clique.dag_ports
+#print axioms Clique.oriented_ports
+#print axioms Clique.read_cross
+#print axioms Clique.questions_agree
+#print axioms Clique.questions_separate
+#print axioms Clique.cuts_links
+#print axioms Clique.cuts_paints
+#print axioms Clique.convert_cuts
+#print axioms Clique.slots_le
+#print axioms Clique.questions_slots
+#print axioms Clique.questions_length
+#print axioms Clique.orient_length
+#print axioms Clique.annotationCount_eq
+#print axioms Clique.annotation_inverse
+
+-- The bottom and top share one undirected label. Both directions are needed
+-- across the root cut. The final recolouring forgets the original split.
+#eval show IO Unit from do
+  let t : Term (Fin 4) (Fin 2) := .paint 1 0 (.link 0 1
+    (.fork (.fork (.leaf 0 0) (.leaf 3 0)) (.fork (.leaf 1 1) (.leaf 2 1))))
+  let lt := fun x y : Fin 4 => (x = 0 ∧ y ≠ 0) ∨ (x ≠ 3 ∧ y = 3)
+  let u := orient lt t
+  let xs := List.finRange 4
+  let arcs := (xs.product xs).filter fun e => u.edgeBit true e.1 e.2
+  unless arcs == [(0,1),(0,2),(1,3),(2,3)] &&
+      xs.all (fun x => u.color x == (0,false,false)) && decide (u.nodes ≤ t.nodes * 81) do
+    throw (IO.userError "incorrect orientation of a two-label diamond")
+  let S := fun x y : Fin 4 => decide ((x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 3))
+  let qs := questions (palette 2) u
+  unless qs.length == 392 && (qs.filter (fun q => q S)).length == 6 do
+    throw (IO.userError "diamond path must set four flags and two pairings")
+  let zero : Term (Fin 0) (Fin 1) := .empty 0
+  let emptyTerm := orient (fun _ _ : Fin 0 => False) zero
+  unless emptyTerm.nodes == 1 && (questions (palette 1) emptyTerm).isEmpty do
+    throw (IO.userError "empty expression")
+
+end CliqueChecks
+
+section ThinChecks
+open HasseJump.Thin
+
+example {q m : ℕ} (I : Input q m) :
+    Hits I ↔ ∃ f : Fin q → Fin q, ∀ c : Fin m, ∃ r, I c r = some (f r) := Iff.rfl
+
+example {q m : ℕ} (I : Input q m) :
+    (Hits I ↔ URMTreewidth.maxInducedDAG (graph I) = 2*q + 1 + 2*m) ∧
+    TreewidthLE (HasseAdj (SixCycle.rel (graph I))) (8*q+1) ∧
+    PathwidthLE (HasseAdj (SixCycle.rel (graph I))) (8*q+5) :=
+  ⟨hits_iff_max I,target_tree I,target_path I⟩
+
+example {q m : ℕ} (I : Input q m) (w : List (SixCycle.Vertex (graph I)))
+    (h : w ∈ minJumpExts (R := SixCycle.rel (graph I)) univ) :
+    Hits I ↔ jumps (R := SixCycle.rel (graph I)) w + 1 + (2*q+1+2*m) =
+      2 * (2*q+1+m*(q*2)) + 2 * (graph I).arcs.card := by
+  rw [← card_point]
+  exact hits_iff_jumps h
+
+example {q m : ℕ} (I : Input q m) :
+    Fintype.card (Palette q) = 8*q+7 ∧
+    ∃ t : Clique.Term (SixCycle.Vertex (graph I)) (Palette q),
+      Clique.Linear t ∧ t.nodes ≤ (Fintype.card (SixCycle.Vertex (graph I))+1)^2 ∧
+      t.Presents true (Covers (SixCycle.rel (graph I))) ∧
+      t.Presents false (HasseAdj (SixCycle.rel (graph I))) :=
+  ⟨card_palette q,(reduction I).2.2.2.2⟩
+
+#print axioms Thin.arc
+#print axioms Thin.card_slot
+#print axioms Thin.card_point
+#print axioms Thin.dag_iff
+#print axioms Thin.compatible
+#print axioms Thin.slot_inj
+#print axioms Thin.dag_bound
+#print axioms Thin.full
+#print axioms Thin.dag_of_hits
+#print axioms Thin.read_gaps
+#print axioms Thin.assign_hits
+#print axioms Thin.hits_of_dag
+#print axioms Thin.max_le
+#print axioms Thin.hits_iff_max
+#print axioms Thin.hits_iff_bumps
+#print axioms Thin.hits_iff_jumps
+#print axioms Thin.hits_iff_kept
+#print axioms Thin.hits_iff_assignment
+#print axioms Intervals.meet_self
+#print axioms Intervals.swap
+#print axioms Intervals.path
+#print axioms SixCycle.card_keys
+#print axioms SixCycle.stamp_inj
+#print axioms SixCycle.layout_rel
+#print axioms SixCycle.layout_hasse
+#print axioms Thin.card_names
+#print axioms Thin.source_step
+#print axioms Thin.source_graph
+#print axioms Thin.source_path
+#print axioms Thin.target_tree
+#print axioms Thin.target_path
+#print axioms Clique.Linear.batch
+#print axioms Clique.symmetric_read
+#print axioms Clique.Sweep.introduce_pins
+#print axioms Clique.Sweep.contacts_length
+#print axioms Clique.Sweep.mem_contacts
+#print axioms Clique.Sweep.contacts_ne
+#print axioms Clique.Sweep.linked
+#print axioms Clique.Sweep.linear
+#print axioms Clique.Sweep.length_bound
+#print axioms Clique.Sweep.compile_correct
+#print axioms Clique.Sweep.emit_spec
+#print axioms Thin.card_palette
+#print axioms Thin.expression_spec
+#print axioms Thin.reduction
+#print axioms Thin.vertex_bound
+#print axioms Thin.query_bound
+#print axioms Thin.factor_bound
+#print axioms Thin.one_call
+
+private def sweepPath : Intervals (Fin 4) ℕ where
+  lo := Fin.val
+  hi i := i.val+1
+  key i := i.val % 2
+  nonempty i := Nat.le_succ i.val
+  separate := by
+    intro i j a b h
+    apply Fin.ext
+    change i.val ≤ j.val+1 at a
+    change j.val ≤ i.val+1 at b
+    change i.val % 2 = j.val % 2 at h
+    omega
+
+#eval show IO Unit from do
+  let I : Thin.Input 2 2 := fun _ r => if r = 0 then some 1 else none
+  let U : Finset (Thin.Point 2 2) :=
+    {.inr (0,0,false),.inr (0,0,true),.inr (1,0,false),.inr (1,0,true)}
+  unless Thin.assign I U 0 == 1 && Thin.assign I U 1 == 1 && Thin.assign I ∅ 0 == 0 do
+    throw (IO.userError "repeated column and free row")
+  let t := Clique.Sweep.emit sweepPath (fun i j => i.val+1 = j.val) [2,0,3,1]
+  unless t.nodes == 16 do throw (IO.userError "linear path length")
+  for i in List.finRange 4 do
+    for j in List.finRange 4 do
+      unless t.edgeBit true i j == decide (i.val+1 = j.val) &&
+          t.edgeBit false i j == decide (i.val+1 = j.val ∨ j.val+1 = i.val) do
+        throw (IO.userError "linear path after reusing a colour")
+
+end ThinChecks
+
+section SignedTableAudit
+open scoped Classical
+
+/-! ### Tranche 29. Signed separator tables (unverified) -/
+
+#check Sheets.statistics
+#check Sheets.attach_model
+#check Sheets.attach_peak
+#check Sheets.selected_size
+#check Sheets.optimal_entry
+#check Sheets.indices
+
+example (P : Poset) (p : PrefixRank.Decisions (Fin P.code.N × Fin P.code.N)) (j : ℕ) :
+    Sheets.query P (fun _ => 1) p (Sheets.sizes P.code.N) j =
+      ((univ.filter fun T : Sheets.Arcs (Fin P.code.N) =>
+        Feasible (coversB P.code.rel) T ∧ cardRel T = j ∧
+          PrefixRank.accepts SignedDecisions.bit p T).card : ℤ) := by
+  classical
+  exact Sheets.histogram P p j
+
+example (P : Poset) (w : Sheets.Weight (Fin P.code.N))
+    (p : PrefixRank.Decisions (Fin P.code.N × Fin P.code.N)) :
+    Sheets.counter P w p =
+      (PrefixRank.fiber SignedDecisions.bit (SignedDecisions.winners w P.code.rel) p).card :=
+  Sheets.counter_eq P w p
+
+example (P : Poset) (w : Sheets.Weight (Fin P.code.N)) (p : Sheets.Rule (Fin P.code.N)) :
+    let s := Sheets.selected P
+    let b := s.root.length
+    (Sheets.optimal p w s (coversB P.code.rel)).length ≤ b^b * 4^b :=
+  Sheets.optimal_bound p w _ _
+
+#print axioms Sheets.Same.symm
+#print axioms Sheets.Same.trans
+#print axioms Sheets.Same.sub
+#print axioms Sheets.Same.eq
+#print axioms Sheets.Same.lt
+#print axioms Sheets.Same.code
+#print axioms Sheets.same_of_code
+#print axioms Sheets.compressed
+#print axioms Sheets.image_rank
+#print axioms Sheets.lower_card
+#print axioms Sheets.Same.card
+#print axioms Sheets.unique
+#print axioms Sheets.compress_eq
+#print axioms Sheets.levels
+#print axioms Sheets.splitSum
+#print axioms Sheets.gluing
+#print axioms Sheets.polarity_add
+#print axioms Sheets.polarity_sq
+#print axioms Sheets.pair_charge
+#print axioms Sheets.slice
+#print axioms Sheets.integrate_union
+#print axioms Sheets.pin
+#print axioms Sheets.first_iff
+#print axioms Sheets.pin_charge
+#print axioms Sheets.source_slice
+#print axioms Sheets.peel
+#print axioms Sheets.source_factor
+#print axioms Sheets.integral_empty
+#print axioms Sheets.block_integral
+#print axioms Sheets.respects_iff
+#print axioms Sheets.blocks_add_arcs
+#print axioms Sheets.tied_eq
+#print axioms Sheets.indicator
+#print axioms Sheets.observe_sum
+#print axioms Sheets.statistics
+#print axioms Sheets.legal_iff
+#print axioms Sheets.tied_union
+#print axioms Sheets.tied_local
+#print axioms Sheets.legal_local
+#print axioms Sheets.slots_of_union
+#print axioms Sheets.tied_disjoint
+#print axioms Sheets.legal_union
+#print axioms Sheets.score_add
+#print axioms Sheets.cell_local
+#print axioms Sheets.pass_cell
+#print axioms Sheets.pair_cell
+#print axioms Sheets.cell_integral
+#print axioms Sheets.attach_model
+#print axioms Sheets.store_length
+#print axioms Sheets.read_store
+#print axioms Sheets.sizes_bound
+#print axioms Sheets.unit_score
+#print axioms Sheets.sizes_span
+#print axioms Sheets.window_span
+#print axioms Sheets.cell_expansion
+#print axioms Sheets.read_model
+#print axioms Sheets.model_peak
+#print axioms Sheets.prune_length
+#print axioms Sheets.read_prune
+#print axioms Sheets.target_test
+#print axioms Sheets.target_expansion
+#print axioms Sheets.prune_peak
+#print axioms Sheets.transfer_test
+#print axioms Sheets.model_zero
+#print axioms Sheets.attach_peak
+#print axioms Sheets.rows_bound
+#print axioms Sheets.local_bound
+#print axioms Sheets.optimal_bound
+#print axioms Sheets.sound_leaf
+#print axioms Sheets.make_seam
+#print axioms Sheets.sound_fork
+#print axioms Sheets.build_sound
+#print axioms Sheets.accepted_sound
+#print axioms Sheets.selected_sound
+#print axioms Sheets.selected_size
+#print axioms Sheets.split_prefix
+#print axioms Sheets.output_cell
+#print axioms Sheets.root_count
+#print axioms Sheets.query_eq
+#print axioms Sheets.histogram
+#print axioms Sheets.baseline_eq
+#print axioms Sheets.optimumMass_eq
+#print axioms Sheets.counter_eq
+#print axioms Sheets.indices
+#print axioms Sheets.order_bound
+#print axioms Sheets.coefficient
+#print axioms Sheets.single_max
+#print axioms Sheets.single_local
+#print axioms Sheets.single_eval
+#print axioms Sheets.top_point
+#print axioms Sheets.prune_row
+#print axioms Sheets.optimal_entry
+
+end SignedTableAudit
+
+section ExtremaAudit
+open HasseJump.Clique
+open scoped Classical
+
+/-! ### Tranche 30. Two extrema per colour (unverified) -/
+
+#check Extrema.named_bridge
+#check Extrema.fork_total
+#check Extrema.connect_total
+#check Extrema.shadow_fill
+#check Extrema.table_total
+#check Extrema.candidate_bound
+#check Extrema.undirected
+
+example (P : Poset) {k : ℕ} (t : Term (Fin P.code.N) (Fin k))
+    (h : t.Presents true (Covers P.code.rel)) :
+    Extrema.jumps t = jumpNumber P :=
+  Extrema.jump_eq (P := P) h
+
+example {V : Type} [DecidableEq V] [Fintype V] (lt : V → V → Prop)
+    [DecidableRel lt] [IsStrictOrder V lt] {k : ℕ} (t : Term V (Fin k))
+    (h : t.Presents false (und (Covers lt))) (j : ℕ) :
+    Extrema.histogram (orient lt t) j =
+      ((univ.filter fun S : Sheets.Arcs V => Feasible (coversB lt) S ∧ cardRel S = j).card : ℤ) :=
+  (Extrema.undirected h).2 j
+
+example {V K : Type} [DecidableEq V] [Fintype V] [Nonempty V]
+    [DecidableEq K] [Fintype K] [Nonempty K] (t : Term V K) (F : Extrema.Later K) (b : Bool) :
+    (Extrema.table t F b).length ≤ Extrema.capacity (Fintype.card V) (Fintype.card K) :=
+  Extrema.table_length t F b
+
+#print axioms Extrema.bridge
+#print axioms Extrema.same_image
+#print axioms Extrema.descend
+#print axioms Extrema.named_bridge
+#print axioms Extrema.weave_congr
+#print axioms Extrema.weave_pair
+#print axioms Extrema.weave_integral
+#print axioms Extrema.chain
+#print axioms Extrema.coincide
+#print axioms Extrema.Best.eq
+#print axioms Extrema.Best.of_eq
+#print axioms Extrema.best_same
+#print axioms Extrema.ready_same
+#print axioms Extrema.attained
+#print axioms Extrema.picked
+#print axioms Extrema.best_group
+#print axioms Extrema.ready_group
+#print axioms Extrema.norm_eq
+#print axioms Extrema.present
+#print axioms Extrema.within
+#print axioms Extrema.witness_best
+#print axioms Extrema.witness_mem
+#print axioms Extrema.view_order
+#print axioms Extrema.view_slot
+#print axioms Extrema.view_order_of
+#print axioms Extrema.view_eq
+#print axioms Extrema.group_cover
+#print axioms Extrema.group_separate
+#print axioms Extrema.paint_view
+#print axioms Extrema.good_iff
+#print axioms Extrema.tie
+#print axioms Extrema.good_sub
+#print axioms Extrema.filled
+#print axioms Extrema.old
+#print axioms Extrema.strict_fill
+#print axioms Extrema.clear_of_fill
+#print axioms Extrema.clear_fill
+#print axioms Extrema.added_card
+#print axioms Extrema.close_view
+#print axioms Extrema.active_link
+#print axioms Extrema.connect_total
+#print axioms Extrema.paint_total
+#print axioms Extrema.pins_eq
+#print axioms Extrema.total_eq
+#print axioms Extrema.pins_union
+#print axioms Extrema.Separate.swap
+#print axioms Extrema.Separate.group_eq
+#print axioms Extrema.apart_nil
+#print axioms Extrema.good_union
+#print axioms Extrema.vacant_union
+#print axioms Extrema.slot_side
+#print axioms Extrema.fuse_view
+#print axioms Extrema.pair_move
+#print axioms Extrema.fork_total
+#print axioms Extrema.view_mem
+#print axioms Extrema.row_bound
+#print axioms Extrema.read_record
+#print axioms Extrema.expand_entry
+#print axioms Extrema.read_total
+#print axioms Extrema.magnitude
+#print axioms Extrema.active_iff
+#print axioms Extrema.active_ends
+#print axioms Extrema.active_paint
+#print axioms Extrema.shadow_skip
+#print axioms Extrema.ink_group
+#print axioms Extrema.shadow_fresh
+#print axioms Extrema.shadow_fill
+#print axioms Extrema.active_fork
+#print axioms Extrema.banks_left
+#print axioms Extrema.banks_right
+#print axioms Extrema.banks_sep
+#print axioms Extrema.banks_color
+#print axioms Extrema.paint_color
+#print axioms Extrema.combine_total
+#print axioms Extrema.expose_total
+#print axioms Extrema.build_total
+#print axioms Extrema.table_total
+#print axioms Extrema.pins_bound
+#print axioms Extrema.table_length
+#print axioms Extrema.entry_bound
+#print axioms Extrema.active_root
+#print axioms Extrema.root_entry
+#print axioms Extrema.histogram_eq
+#print axioms Extrema.positive
+#print axioms Extrema.best_eq
+#print axioms Extrema.jump_eq
+#print axioms Extrema.undirected
+#print axioms Extrema.merged_pins
+#print axioms Extrema.merged_orders
+#print axioms Extrema.candidate_bound
+#print axioms Extrema.product_bound
+
+end ExtremaAudit
+
+section DagAudit
+open HasseJump.Clique
+open scoped Classical
+
+/-! ### Tranche 31. General directed presentations and slot indices (unverified) -/
+
+#check Dag.outside
+#check Dag.assemble_linear
+#check Dag.fromTerm_correct
+#check Dag.fromTerm_size
+#check Dag.answers
+#check Slots.product_value
+#check Slots.conditioned
+#check Slots.query_eq
+#check Slots.indices
+#check Slots.dag_witness
+
+example (P : Poset) {K : Type} [DecidableEq K] (t : Term (Fin P.code.N) K)
+    (valid : t.Valid) (full : ∀ x, x ∈ t.verts)
+    (reach : ∀ x y, P.code.rel x y ↔ Relation.TransGen (t.edge true) x y) :
+    Extrema.jumps (Dag.fromTerm (List.finRange P.code.N) t) = jumpNumber P :=
+  Dag.coded (P := P) valid full reach
+
+example {V K : Type} [DecidableEq V] [Fintype V] [DecidableEq K]
+    (lt : V → V → Prop) [DecidableRel lt] [IsStrictOrder V lt]
+    (t : Term V K) (h : t.Presents true (Covers lt)) (xs : List V)
+    (nd : xs.Nodup) (all : ∀ x, x ∈ xs) :
+    Slots.listAt xs lt t 0 ∈ minJumpExts (R := lt) univ :=
+  (Slots.listAt_correct nd all h (Slots.nonempty_top h)).1
+
+example {V K : Type} [DecidableEq V] [Fintype V] [DecidableEq K]
+    (t : Term V K) (C : V → V → Bool) (h : t.Presents true (fun x y => C x y = true))
+    (f : V → ℕ) (inc : ∀ x y, C x y = true → f x < f y) (j : ℕ) (p : Slots.Request V) :
+    Slots.query t j p = (PrefixRank.fiber Slots.bit (Slots.atSize C j) p).card :=
+  Slots.query_eq h f inc j p
+
+#eval show IO Unit from do
+  let t : Term (Fin 3) Bool := .link false true
+    (.fork (.paint true false (.link false true (.fork (.leaf 0 false) (.leaf 1 true))))
+      (.leaf 2 true))
+  let xs := List.finRange 3
+  let u := Dag.fromTerm xs t
+  unless t.edgeBit true 0 2 && u.edgeBit true 0 1 && u.edgeBit true 1 2 &&
+      !u.edgeBit true 0 2 && !Dag.path xs t 0 0 do
+    throw (IO.userError "transitive triangle")
+  let c := u.edgeBit true
+  let b := [false,true,true,true,true,false]
+  let s := Slots.recover c xs b
+  unless s 0 1 && s 1 2 && !s 0 2 do throw (IO.userError "slot decoding")
+  let grid : Slots.Samples := fun a b i =>
+    Slots.monomial 0 1 1 a b i + Slots.monomial 1 1 0 a b i
+  unless Slots.extract 2 1 1 1 grid == 1 && Slots.extract 2 1 1 0 grid == 0 do
+    throw (IO.userError "slot coefficient extraction")
+
+#print axioms Clique.Term.paint_scan
+#print axioms Extrema.histogram_ranked
+#print axioms Dag.fromTerm_correct
+#print axioms Dag.fromTerm_size
+#print axioms Dag.answers
+#print axioms Dag.coded
+#print axioms Dag.rows
+#print axioms Dag.mem_used
+#print axioms Dag.used_length
+#print axioms Dag.pass_nodes
+#print axioms Dag.route_nodes
+#print axioms Dag.route_cuts
+#print axioms Dag.lookup_eq
+#print axioms Dag.pass_spec
+#print axioms Dag.route_spec
+#print axioms Dag.route_color
+#print axioms Dag.assemble_spec
+#print axioms Dag.assemble_cuts
+#print axioms Dag.assemble_linear
+#print axioms Dag.assemble_nodes
+#print axioms Dag.reduce_correct
+#print axioms Dag.split_fork
+#print axioms Dag.rectangles_ne
+#print axioms Dag.rectangles_length
+#print axioms Dag.Split.cross
+#print axioms Dag.Split.join
+#print axioms Dag.profile_eq
+#print axioms Dag.outside
+#print axioms Dag.path_iff
+#print axioms Dag.strict
+#print axioms Dag.label_card
+#print axioms Dag.stable
+#print axioms Dag.Pending.assign_spec
+#print axioms Dag.Compiled.paint_pending
+#print axioms Slots.card_leafCopies
+#print axioms Slots.card_leafCopies_le
+#print axioms Slots.multiplicity_copyOwner
+#print axioms Slots.free_iff_bit
+#print axioms Slots.copies_product
+#print axioms Slots.expansion_sample
+#print axioms Slots.point_injective
+#print axioms Slots.copies_injective
+#print axioms Slots.extract_one
+#print axioms Slots.extract_sum
+#print axioms Slots.mem_marks
+#print axioms Slots.vacant_iff
+#print axioms Slots.conditioned
+#print axioms Slots.Grid.power
+#print axioms Slots.Grid.factor
+#print axioms Slots.Grid.distribute
+#print axioms Slots.questions_length
+#print axioms Slots.questions_mem
+#print axioms Slots.bit_out
+#print axioms Slots.bit_in
+#print axioms Slots.decode_eq
+#print axioms Slots.eq_of_bits
+#print axioms Slots.questions_separate
+#print axioms Slots.recover_eq
+#print axioms Slots.count_eq
+#print axioms Slots.inverse
+#print axioms Slots.extend_label
+#print axioms Slots.feasible_attach
+#print axioms Slots.old_attach
+#print axioms Slots.chosen_attach
+#print axioms Slots.reassemble
+#print axioms Slots.representation
+#print axioms Slots.card_attach
+#print axioms Slots.product_value
+#print axioms Slots.star_nodes
+#print axioms Slots.add_verts
+#print axioms Slots.star_center
+#print axioms Slots.star_leaf
+#print axioms Slots.star_valid
+#print axioms Slots.star_color
+#print axioms Slots.star_edges
+#print axioms Slots.degree_le
+#print axioms Slots.evaluate_eq
+#print axioms Slots.probe_value
+#print axioms Slots.query_eq
+#print axioms Slots.decorate_nodes
+#print axioms Slots.Decorated.fork_spec
+#print axioms Slots.Decorated.paint_spec
+#print axioms Slots.Decorated.link_spec
+#print axioms Slots.decorate_spec
+#print axioms Slots.decorate_correct
+#print axioms Slots.indices
+#print axioms Slots.nonempty_top
+#print axioms Slots.listAt_correct
+#print axioms Slots.dag_witness
+
+end DagAudit
+
+/-! ### Tranche 32. Coded slot decoding (unverified) -/
+section SlotMachineAudit
+open HasseJump.Clique.Slots
+
+#check Machine.run_eq
+#check Machine.realize_flags
+#check Machine.vertices_index
+#check Machine.vertices_time
+
+#print axioms Binary.product_cell
+#print axioms PrefixRank.unrank_length
+#print axioms Machine.square_length
+#print axioms Machine.prefix_length
+#print axioms Machine.prefix_size
+#print axioms Machine.pts_seed
+#print axioms Machine.pts_advance
+#print axioms Machine.pts_run
+#print axioms Machine.pts_vertices
+#print axioms Machine.vertices_time
+#print axioms Machine.relation_square
+#print axioms Machine.relation_advance
+#print axioms Machine.question_index
+#print axioms Machine.run_eq
+#print axioms Machine.run_flags
+#print axioms Machine.vertices_eq
+#print axioms Machine.realize_flags
+#print axioms Machine.word_length
+#print axioms Machine.query_bound
+#print axioms Machine.run_index
+#print axioms Machine.vertices_index
+
+example (M : CostModel) : PTS M (fun q : PosetCode × List Bool => Machine.run q) := Machine.pts_run
+example (M : CostModel) : PTS M (fun q : PosetCode × List Bool => Machine.vertices q) := Machine.pts_vertices
+
+example (p : PosetCode) (S : Fin p.N → Fin p.N → Bool) (h : Feasible (coversB p.rel) S)
+    (x y : Fin p.N) :
+    (Machine.run (p,(questions (List.finRange p.N)).map fun q => bit q S)).getD
+      (x.val * p.N + y.val) false = S x y :=
+  congrFun (congrFun (Machine.run_flags p h) x) y
+
+#eval show IO Unit from do
+  let p : PosetCode := ⟨4, fun i j => decide (i.val < 2 ∧ 2 ≤ j.val ∧ i.val + 2 ≤ j.val)⟩
+  let q := (p,[false,true,false,true,true,false,true,false])
+  let a := Machine.run q
+  unless a == [false,false,true,false, false,false,false,true,
+      false,false,false,false, false,false,false,false] do
+    throw (IO.userError "row-major reservation")
+  unless Machine.vertices q == [0,2,1,3] do throw (IO.userError "slot realization")
+  unless Machine.vertices (PosetCode.empty,[]) == [] do throw (IO.userError "empty slot word")
+
+end SlotMachineAudit
+
+private def chainOrderIn : OrderIn :=
+  ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
+    intro i j hij
+    apply hcomp_chain4 i j
+    apply (coversB_eq_true ((· < ·) : Fin 4 → Fin 4 → Prop)).mpr
+    rw [coversB_eq_true] at hij
+    change Covers (fun a b : Fin 4 => decide (a < b) = true) i j at hij
+    simpa only [decide_eq_true_eq] using hij⟩
+
+private def emptyOrderIn : OrderIn :=
+  ⟨(⟨PosetCode.empty, PosetCode.isPoset_empty⟩, []), fun _ => none, [],
+    ⟨by simp, by simp, fun x => Fin.elim0 x, by simp⟩, rfl, fun x => Fin.elim0 x⟩
+
+#eval show IO Unit from do
+  let data : ForestSchedule.Data := ([0,0,0,0], [[false]], [0])
+  let made := ForestSchedule.build data
+  unless made.1 = [0,1,2,3] ∧ Certificate.test (chainOrder.code,made) do
+    throw (IO.userError "single bag schedule")
+  unless Binary.vertices (emptyOrderIn, []) = [] do throw (IO.userError "empty list")
+  unless Binary.vertices (chainOrderIn, []) = [0,1,2,3] do throw (IO.userError "chain list")
+  let cert := Certificate.encode pathParent4
+  unless Certificate.test (chainOrder.code, cert, chainOrderIn.val.2) do
+    throw (IO.userError "coded validation")
+  if Certificate.test (chainOrder.code, cert, chainOrderIn.val.2.reverse) then
+    throw (IO.userError "reversed certificate")
+  let forkCode : PosetCode := ⟨3, fun i j => decide (vLt i j)⟩
+  unless Refinement.finish forkCode [false,false,true] = [0,2,1] do
+    throw (IO.userError "fork list")
+  let lt := fun i j : Fin 3 => i < j
+  let w := fun e : Fin 3 × Fin 3 => if e.1 = 0 then 13 else 5
+  let u := weightedWitness lt w [2, 1, 0]
+  unless u = [0, 1, 2] ∧ bumpWeight lt w u = 18 do throw (IO.userError "weighted chain")
+  unless weightedRun w allStates (coversB lt) 0 pathSched3 = 18 do throw (IO.userError "weighted DP")
+  let bits := fun e : Fin 3 × Fin 3 => if e.2 = 2 then [true,true,true,false,true] else []
+  let vs : List (Fin 3) := [0,1,2]
+  unless Binary.recover bits vLt (vs.product vs) 0 rootSched3 =
+      [false,false,true,false,false,false,false,false,false] do
+    throw (IO.userError "binary fork incidence vector")
+  unless Binary.value (Binary.add [true,true,true] [true]) = 8 do
+    throw (IO.userError "binary carry")
+  let fork := fun e : Fin 3 × Fin 3 => if e.2 = 2 then 23 else 0
+  unless weightedRun fork allStates (coversB vLt) 0 rootSched3 = 23 do throw (IO.userError "weighted fork")
+  let R := recoverBumps fork vLt [0, 1, 2] 0 rootSched3
+  unless R 0 2 && !R 0 1 do throw (IO.userError "decoded fork")
+  unless optimalTest vLt fork 0 rootSched3 R do throw (IO.userError "optimal membership")
+  if meetsAll vLt 0 rootSched3 (coversB vLt) then throw (IO.userError "incompatible fork")
+  unless doubleList [0, 3] = [0, 1, 6, 7] do throw (IO.userError "deletion list")
+  unless runAutomatic chainOrder = 3 do throw (IO.userError "automatic chain")
+  unless validate pathParent4 pathSched4 (coversB ((· < ·) : Fin 4 → Fin 4 → Prop)) do
+    throw (IO.userError "rejected valid schedule")
+  if validate pathParent4 pathSched4.reverse (coversB ((· < ·) : Fin 4 → Fin 4 → Prop)) then
+    throw (IO.userError "accepted reversed schedule")
+  let tests := [fun x : Bool => x]
+  unless decisionRank tests univ true = 1 ∧ decisionUnrank tests univ 0 = {false} do
+    throw (IO.userError "conditioned decisions")
+  IO.println "weighted chain 18, fork 23 decoded, automatic chain 3, valid accepted, reversed rejected, ranks 0/1"
+
+#eval show IO Unit from do
+  unless coverRows chainOrder.code = rows4 do throw (IO.userError "computed cover rows")
+  unless runOrder chainOrderIn = 3 do throw (IO.userError "order matrix of four-chain")
+  unless runOrder emptyOrderIn = 0 do throw (IO.userError "empty order")
+  IO.println "order matrices with covers computed: four-chain 3, empty 0"
+
+
+#eval show IO Unit from do
+  let v := runSched fourChainIn
+  unless v = 3 do throw (IO.userError s!"coded programme on the four-chain: {v}")
+  unless depth fourChainIn.1 = 3 do throw (IO.userError "depth of the four-chain schedule")
+  unless powF 3 4 = 81 do throw (IO.userError "powF 3 4")
+  unless (allStates 3).length = 832 do throw (IO.userError "states on three positions")
+  unless (allStates 3).length ≤ 3 ^ 3 * 4 ^ 3 do throw (IO.userError "state bound on three positions")
+  IO.println s!"coded programme, universes computed, on the four-chain: {v} (depth {depth fourChainIn.1}); states 3: {(allStates 3).length} ≤ {3 ^ 3 * 4 ^ 3}; powF 3 4 = {powF 3 4}"
+
+/-! ### Computable checks -/
+
+-- The bump count of a list, its jumps, its successors, the built rows of a lift, and the
+-- cover bits read from a matrix.
+#eval show IO Unit from do
+  let r : ℕ → ℕ → Prop := fun a b => a < b
+  unless bumps r [1, 2, 3] = 2 do throw (IO.userError "bumps [1,2,3]")
+  unless bumps r [2, 1, 3] = 1 do throw (IO.userError "bumps [2,1,3]")
+  unless bumps r [3, 2, 1] = 0 do throw (IO.userError "bumps [3,2,1]")
+  unless jumps (R := r) [1, 2, 3] = 0 do throw (IO.userError "jumps [1,2,3]")
+  unless jumps (R := r) [2, 1, 3] = 1 do throw (IO.userError "jumps [2,1,3]")
+  unless jumps (R := r) [3, 2, 1] = 2 do throw (IO.userError "jumps [3,2,1]")
+  unless nextOf [3, 1, 2] 3 = some 1 do throw (IO.userError "successor of 3")
+  unless nextOf [3, 1, 2] 2 = none do throw (IO.userError "successor of 2")
+  unless nextOf [3, 1, 2] 1 = some 2 do throw (IO.userError "successor of 1")
+  unless bumps r [1, 2, 3] ≤ ([1, 2, 3] : List ℕ).length - 1 do throw (IO.userError "bump bound")
+  -- the rows of the lift of the two-element chain 0 < 1: the copies of `v` are `2v`, `2v + 1`;
+  -- the set entries are the private pairs (0, 1), (2, 3) and the lifted cover (0, 3)
+  let P : PosetCode := ⟨2, fun i j => decide (i.val < j.val)⟩
+  let rows := liftRows P
+  unless rows = [[false, true, false, true], [false, false, false, false],
+      [false, false, false, true], [false, false, false, false]] do
+    throw (IO.userError s!"lift rows {rows}")
+  unless rows.length = 2 * P.N do throw (IO.userError "lift rows length")
+  unless rows.all (fun r => r.length = 2 * P.N) do throw (IO.userError "lift rows shape")
+  -- the programme on elimination-forest schedules (children before parents; every vertex
+  -- with its ancestor chain from the root): the three-chain forces two bumps, the antichain
+  -- none, the V and the three-star one, the four-cycle diamond two, the four-chain three
+  let U : ℕ → List State := allStates
+  unless run U chainC 0 [(0, [2, 1]), (1, [2]), (2, [])] = 2 do
+    throw (IO.userError "programme on the three-chain")
+  unless run U anti 0 [(0, [2, 1]), (1, [2]), (2, [])] = 0 do
+    throw (IO.userError "programme on the antichain")
+  unless run U vsh 0 [(1, [0]), (2, [0]), (0, [])] = 1 do
+    throw (IO.userError "programme on the V")
+  unless run U star3 0 [(1, [0]), (2, [0]), (3, [0]), (0, [])] = 1 do
+    throw (IO.userError "programme on the three-star")
+  unless run U diam 0 [(2, [0, 1, 3]), (3, [0, 1]), (1, [0]), (0, [])] = 2 do
+    throw (IO.userError "programme on the diamond")
+  unless run U chainC 0 [(3, [0, 1, 2]), (2, [0, 1]), (1, [0]), (0, [])] = 3 do
+    throw (IO.userError "programme on the four-chain")
+  unless (allStates 1).length = 4 do throw (IO.userError "four states on one position")
+  unless (allStates 2).length = 48 do throw (IO.userError "forty-eight states on two positions")
+  unless (allCodes 2).length = 3 do throw (IO.userError "three codes on two positions")
+  IO.println s!"programme: three-chain {run U chainC 0 [(0, [2, 1]), (1, [2]), (2, [])]}, antichain {run U anti 0 [(0, [2, 1]), (1, [2]), (2, [])]}, V {run U vsh 0 [(1, [0]), (2, [0]), (0, [])]}, star {run U star3 0 [(1, [0]), (2, [0]), (3, [0]), (0, [])]}, diamond {run U diam 0 [(2, [0, 1, 3]), (3, [0, 1]), (1, [0]), (0, [])]}, four-chain {run U chainC 0 [(3, [0, 1, 2]), (2, [0, 1]), (1, [0]), (0, [])]}; states 1: {(allStates 1).length}, 2: {(allStates 2).length}; codes 2: {(allCodes 2).length}"
+  -- covers of the chain 0 < 1 < 2 read from its rows
+  let Q : PosetCode := ⟨3, fun i j => decide (i.val < j.val)⟩
+  unless isCoverB (rowsOf Q.lt) 3 0 1 = true do throw (IO.userError "cover 0<1")
+  unless isCoverB (rowsOf Q.lt) 3 1 2 = true do throw (IO.userError "cover 1<2")
+  unless isCoverB (rowsOf Q.lt) 3 0 2 = false do throw (IO.userError "0<2 is not a cover")
+  unless isCoverB (rowsOf Q.lt) 3 1 0 = false do throw (IO.userError "1<0")
+  unless (liftRows Q).length = 6 do throw (IO.userError "lift of the three-chain")
+  IO.println s!"bumps [1,2,3] = {bumps r [1,2,3]}, [2,1,3] = {bumps r [2,1,3]}, [3,2,1] = {bumps r [3,2,1]}; lift rows of 0 < 1: {rows.length} rows of {rows.head?.map (·.length) |>.getD 0}; cover bits of 0 < 1 < 2: {isCoverB (rowsOf Q.lt) 3 0 1} {isCoverB (rowsOf Q.lt) 3 1 2} {isCoverB (rowsOf Q.lt) 3 0 2}"
+
+open Lean
+#eval show CoreM Unit from do
+  let env ← getEnv
+  let mut seen : Array Name := #[]
+  let mut decls := 0
+  let mut thms := 0
+  let mut mods := 0
+  for name in env.header.moduleNames, data in env.header.moduleData do
+    if (`MathProofs).isPrefixOf name then
+      mods := mods + 1
+      let before := thms
+      for n in data.constNames do
+        decls := decls + 1
+        if (← getConstInfo n).isTheorem then thms := thms + 1
+        if (← getConstInfo n) matches .axiomInfo _ then
+          throwError "Project axiom {n}"
+        for a in (← collectAxioms n) do
+          unless [`propext,`Classical.choice,`Quot.sound].contains a do
+            throwError "Nonstandard dependency {a} from {n}"
+          unless seen.contains a do seen := seen.push a
+      if (`MathProofs.HasseJump).isPrefixOf name then
+        IO.println s!"checked {name} {data.constNames.size} {thms - before}"
+  if mods != 216 || decls == 0 then throwError "Expected 216 project modules, found {mods}"
+  IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

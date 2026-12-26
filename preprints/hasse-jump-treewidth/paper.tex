@@ -1,0 +1,1834 @@
+% Build instructions are in README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareRobustCommand{\lean}[1]{\ifmmode\text{\ttfamily\def\_{\textunderscore\allowbreak}#1}\else\begingroup\ttfamily\def\_{\textunderscore\allowbreak}#1\endgroup\fi}
+\newcommand{\td}{\operatorname{td}}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\dfvs}{\operatorname{dfvs}}
+\newcommand{\LE}{\operatorname{LinExt}}
+\newcommand{\MJ}{\operatorname{MinJump}}
+
+\title{Counting minimum-jump extensions is W[1]-hard already at height two}
+\author{Math Proofs project}
+\date{Preprint, 26 December 2026 \quad (math-proofs PR \#196, tranche 32 draft)}
+\hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
+  pdfauthor={Math Proofs project}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The \emph{jump number} of a poset is the least number of jumps, incomparable consecutive pairs, in a linear extension. The research note of PR~\#196 separates finding from counting: an algorithm finds a minimum-jump extension at bounded Hasse treewidth, while counting the minimum-jump extensions is hard. This paper records what is proved in Lean~4 with Mathlib for the counting side. Every poset $Q$ has a \emph{two-level lift}: a poset $L(Q)$ of height two on a lower and an upper copy of each element, whose covers are the private pairs and the lifted covers of $Q$. The minimum-jump extensions of $L(Q)$ are in exact bijection with the linear extensions of $Q$; the lift has the known optimum $\max\{|Q|-1,0\}$ and every minimum-jump extension bumps exactly the private pairs. The Hasse diagram of $L(Q)$ has treedepth at most twice that of $Q$, and $L(Q)$ is computed in polynomial time. Consequently, in every cost model, if the number of minimum-jump extensions of a height-two poset is computable in time $f(t)\cdot(|P|+1)^c$ with $t$ the treedepth of its Hasse diagram, then counting the linear extensions of every poset is fixed-parameter tractable in the Hasse treedepth plus the height, and so every problem of W[1] is FPT. Since treewidth is bounded by treedepth, the same holds with the treewidth of the Hasse diagram as parameter. A second tranche proves the objective of the note's preorder dynamic programme, the path-block lemma in its labeling form, and the gluing of two labelings along a bag (the join step of the recurrence), and defines the states and the recurrence. A third tranche proves that the four steps of the recurrence preserve the invariant of the tables and that the programme computes the greatest number of bumps on every schedule of an elimination forest of the cover graph: the programme is a correct procedure for the jump number at bounded Hasse treedepth. A fourth tranche bounds the number of states on a bag of $b$ positions by $b^b4^b$ and proves, in every cost model, that the programme on a coded input, with its universes of states computed, runs in time $C\,((d+6)^{2d+8}+1)^E(s+1)^E$, where $d$ is the depth of an elimination-forest schedule given with the input and $s$ the size of the input: it is fixed-parameter tractable in that depth. The same depth dependence holds starting with the order matrix, including cover construction, with $s$ replaced by the number of vertices. We also prove the contraction criterion for required bumps and equality of the two objectives for nonnegative integer weights. For binary weights the same depth dependence holds for recovery of an optimal vertex list, with the weight matrix included in the input size. We prove that a single binary schedule with at most $n$ internal nodes and bags of size at most $5(t+1)+1$ suffices for weighted vertex recovery at Hasse treewidth $t$. We construct this schedule using terminal cuts with $3^{4(t+1)+1}$ patterns per internal node. On the coded order we verify binary evaluation of this schedule through vertex recovery and bound local costs and retained table sizes. Tranches 23 and 24 give unverified Lean drafts for a running time of $2^{O((w+1)\log(w+2))}\operatorname{poly}(n+D_0+1)$ at Hasse treewidth $w$, including the search for a successful guess. Here $D_0$ is the input size of the binary weights. The unweighted version returns both the jump number and an optimal vertex list. Tranche 25 adds unverified drafts for three questions. A parsimonious reduction doubles the size of a supplied deletion set from stars to forests of diameter at most five per component. A signed sum specifies conditioned counts for optimal required subsets with integer weights. A coded six-cycle construction transfers a lower bound for directed feedback vertex set to the jump number at height two. Tranche 26 gives an unverified construction of a directed $4k$-expression from an undirected $k$-expression of the cover graph and the order, and shows how a sequence of label decisions identifies a feasible required subset. Tranche 27 sharpens the proposed six-cycle width bound to $2t+1$ and reads a minimum feedback vertex set directly from any optimal extension. Tranche 28 gives a direct reduction from thin Hitting Set on a $q$ by $q$ grid to a height-two order with a supplied linear expression on $8q+7$ labels. The same expression works for directed and undirected covers. Tranche 29 gives signed separator tables for conditioned size histograms and counts of optimal required subsets. A separate numerical table keeps the number of rows for the latter independent of the weight range. Tranche 30 gives a signed recurrence on a supplied Hasse expression using only the minimum and maximum ranks of each occupied colour. Its histogram counts feasible required subsets and its last positive entry gives the maximum bump count. Tranche 31 removes shortcuts from a directed expression on $k$ labels using $3k4^k$ labels. Two slot decisions per vertex and interpolation of private-leaf histograms give indices within each cardinality and an optimal vertex list. Tranche 32 bounds the time to recover a vertex list from the order matrix and a supplied slot word. These drafts remain unverified. The treewidth running time, efficient signed counting, clique-width algorithms and ETH lower bounds remain outside the verified claims.
+\end{abstract}
+
+\section{Introduction}
+
+A \emph{linear extension} of a finite poset is a total order containing the poset order. A \emph{bump} is a pair of consecutive comparable elements of an extension and a \emph{jump} a pair of consecutive incomparable elements; the jump number is the least number of jumps over all extensions. The note of PR~\#196 gives a deterministic $2^{O(t\log(t+2))}\operatorname{poly}(n)$ algorithm for the jump number when the Hasse diagram has treewidth $t$, and separates finding from counting: counting the minimum-jump extensions is hard already for posets of height two.
+
+The first tranche checked the five files of the research note and formalized the height-two hardness reduction end to end. Those files check named structural lemmas (Section~\ref{sec:note}). They passed a fresh trust-zero build and kernel replay. Sections~\ref{sec:lift}--\ref{sec:codes} give the reduction using the project library definitions. A second tranche formalizes the objective of the algorithm and the join step of its recurrence, and defines the states and the recurrence (Section~\ref{sec:objective}). A third tranche proves that the steps of the recurrence preserve the invariant of the tables and that the programme computes the greatest number of bumps on a schedule of an elimination forest (Section~\ref{sec:run}). A fourth tranche bounds the number of states and proves a running time in a cost model, parameterized by the depth of the schedule (Section~\ref{sec:time}); the bound extends to optimal vertex lists with binary weights, and the proposed treewidth bound in Section~\ref{sec:automatic} awaits verification.
+
+The last completed library audit is tranche 21 and uses only the three standard axioms. The tranche 31 build failed. The proposed repairs and the passages marked \emph{unverified} describe proposed proofs that still require a fresh build and kernel replay. Section~\ref{sec:open} lists the remaining gaps. The complexity-theoretic statement is relative to a cost model, as in the Hasse-treedepth paper of PR~\#191: a structure whose fields are laws of running time, satisfied by a concrete tree machine, with W[1] defined through weighted satisfiability of weft-one circuits. We use that development as given and import it; we add no law to the cost model.
+
+\subsection{The statements}
+
+Fix a finite strict order $lt$ on a set $V$; a linear extension is a list of the elements that never places a smaller element after a larger one, as in the library (\lean{HasseTreedepth.exts}, \lean{extCount}). A \emph{bump} of a list $w$ is a consecutive pair $(a,b)$ with $lt\,a\,b$, and \lean{bumps} counts them. The \emph{minimum-jump extensions} \lean{minJumpExts} are the extensions with the most bumps, which have the fewest jumps (\lean{mem\_minJumpExts\_iff\_jumps}), and \lean{minJumpCount} counts them.
+
+\begin{definition}[two-level lift]
+For a relation $P$ on $V$, the lift has the node set $V\times\{\mathrm{lo},\mathrm{hi}\}$ and the order
+\[
+(\text{$a$, lo}) <' (\text{$b$, hi}) \quad\Longleftrightarrow\quad a=b \ \text{or}\ P\,a\,b .
+\]
+\end{definition}
+
+The lift is a strict order of height at most two for every $P$ (\lean{liftIsStrictOrder}, \lean{liftHeightTwo}, \lean{heightLE\_lift}), and every comparability is a cover (\lean{covers\_lift}). For the reduction $P$ is the cover relation of $lt$.
+
+\begin{theorem}[parsimonious lift]\label{thm:parsimony}
+For every finite strict order $lt$,
+\[
+  \#\operatorname{MinJump}\bigl(L(\operatorname{Cov}(lt))\bigr) \;=\; \#\operatorname{LinExt}(lt).
+\]
+\end{theorem}
+
+\noindent (\lean{HasseJump.minJumpCount\_lift}; Theorem~\ref{thm:code} is the form on codes.)
+
+\begin{theorem}[known optimum and unique optimal bump set]\label{thm:optimum}
+Every minimum-jump extension of the lift of $\operatorname{Cov}(lt)$ has $|V|-1$ jumps, and in each of them every lower copy is followed by its own upper copy, so the bumps are exactly the private pairs.
+\end{theorem}
+
+\noindent (\lean{jumps\_minJumpExts\_lift}, \lean{nextOf\_minJumpExts\_lift}.)
+
+\begin{theorem}[structure of the lift]\label{thm:structure}
+The lift of a relation inside a graph of treedepth at most $d$ has Hasse treedepth at most $2d$; the lift has height at most two.
+\end{theorem}
+
+\noindent (\lean{treedepthLE\_lift}, \lean{heightLE\_lift}; on codes, \lean{td\_liftCode}, \lean{height\_liftCode}.)
+
+\begin{theorem}[codes and running time]\label{thm:code}
+For a poset given by its order matrix, the lift is computed in polynomial time in every cost model (\lean{pts\_liftCode}, \lean{pts\_liftPoset}), its code has twice as many elements, and its minimum-jump extensions are as many as the linear extensions of the original poset (\lean{minJumpCountCode\_lift}).
+\end{theorem}
+
+\begin{corollary}[hardness]\label{cor:hard}
+Let $M$ be a cost model. If the number of minimum-jump extensions of a poset of height at most two is computable in time $f(t)\cdot(|P|+1)^c$, where $t$ is the treedepth of its Hasse diagram, then the number of linear extensions of every poset is computable in time $g(\td+h)\cdot(|P|+1)^{c'}$, with $\td$ the Hasse treedepth and $h$ the height. Hence every problem of W[1] is FPT in $M$ (\lean{fpt\_of\_w1\_of\_minJump}, and \lean{fpt\_of\_w1\_of\_minJump\_tree} on the tree machine).
+\end{corollary}
+
+\begin{remark}[treewidth]
+A graph of treedepth $d$ has treewidth at most $\max(0,d-1)$. Put each vertex and all its ancestors in its bag. Every edge lies in the bag of its deeper end, and a vertex occurs throughout its subtree. Thus a counting algorithm with parameter factor $f(\tw)$ also has parameter factor $\max_{0\le i\le\td}f(i)$. The implication to W[1] in Corollary~\ref{cor:hard} holds for Hasse treewidth in Lean (\lean{tw\_le\_td}, \lean{fpt\_of\_w1\_of\_minJump\_tw}).
+\end{remark}
+
+\section{The note's Lean files}\label{sec:note}
+
+The note ships five standalone files, each importing all of Mathlib. They were built from scratch with \lean{--trust=0} and replayed into an empty kernel (the record \texttt{VERIFY-196.md} in the repository has the build and replay data). Their axioms are the three standard ones.
+
+\begin{itemize}
+\item \lean{JumpPreorderGlue.lean}: two rational labelings that agree by weak comparison on a common finite bag are carried, by strictly increasing reparametrizations of the rational line, to labelings that coincide on the bag and preserve exactly the comparisons of each side (\lean{glue\_two\_witnesses}, \lean{glue\_union\_witness}). This is the join step of the note's dynamic programme. The programme itself, its states and its running time are not in the file.
+\item \lean{JumpPairLift.lean}: on a partial order, the at most $|V|$ bumps of an order of the lift (\lean{bumpBound}), the equivalence of maximum bumps with packed orders (\lean{packedOfMax}, \lean{maxOfPacked}), the reading of packed orders (\lean{packedOrderIff}), and the exact bijection \lean{orderEquiv} between dense position maps respecting $P$ and dense maximum-bump orders of the lift.
+\item \lean{JumpCountingLift.lean}: the same for a three-level lift, without a bijection.
+\item \lean{HasseTwoProfiles.lean}: a three-cover chain has no cover between its extremities (\lean{noShortcut}); under complete cross adjacency the outgoing rows of a set use at most two profiles (\lean{twoProfiles}); two prescribed consecutive pairs with opposite crossing comparisons force equality (\lean{adjacencyPorts}).
+\item \lean{JumpCliqueExtrema.lean}: rank tests on a complete source--target rectangle reduce to one comparison of attained extrema (\lean{rectangle\_iff}, \lean{rectangle\_iff\_allow\_empty}, \lean{marked\_rectangle\_iff}), and extrema of unions (\lean{union\_high}, \lean{union\_low}).
+\end{itemize}
+
+The bijection \lean{orderEquiv} speaks about \emph{dense position maps}, injective maps onto $\{0,\dots,n-1\}$, not about the lists that the library counts. The library development begins by connecting the two.
+
+\section{Bumps, positions and extensions}\label{sec:positions}
+
+The library counts the extensions of a relation $lt$ on a finite type as lists (\lean{extCount}). A \emph{position map} of a list without repetitions is its index map (\lean{posUnder}); the list \emph{placed} by a dense position map lists the element of position $k$ for $k<n$ (\lean{listUnder}). The two constructions are inverse on extensions (\lean{listUnder\_posUnder}, \lean{posUnder\_listUnder}), so the dense position maps that respect $lt$ are as many as the extensions (\lean{card\_extPos}). The bumps of a list without repetitions are counted by the elements whose successor in the list is above them (\lean{bumps\_eq\_card\_filter}), and for an extension of the whole type this is the size of its \emph{bump set} $\{a : \exists b,\ \lambda(a)+1=\lambda(b)\wedge R\,a\,b\}$ (\lean{bumps\_eq\_card}), the object the note's files count with. Extensions with exactly $k$ bumps are in bijection with the dense position maps with $k$ bumps (\lean{bumpPosEquiv}).
+
+\section{The lift}\label{sec:lift}
+
+\subsection{Comparisons are chains of covers}
+
+In a finite strict order every comparison is a chain of covers (\lean{transGen\_covers}, by induction on the number of elements strictly between). Hence a list of the whole type without repetitions that never places a cover after the element it covers places every smaller element before every larger one (\lean{pairwise\_covers\_iff}), and the extensions of a strict order and of its cover relation coincide (\lean{exts\_covers}, \lean{extCount\_covers}). This is why the reduction may use the cover relation, which keeps the Hasse diagram small, in place of the order.
+
+\subsection{Bumps and packed orders}
+
+A dense order of the lift starts a step of the lift only at lower copies, each at one position, so it has at most $|V|$ bumps (\lean{bumpBound}). An order with $|V|$ bumps is \emph{packed}: every private pair is consecutive (\lean{packedOfMax}). The proof is the note's: the bumps match the lower copies to upper copies; a matching that is not the identity would give a nontrivial permutation cycle of comparisons, which a strict ranking along $P$ forbids (\lean{permutationIdentity}). Here the rank is the number of elements strictly below (\lean{predRank}), so no order instance on $V$ is needed. Conversely the packed orders have $|V|$ bumps (\lean{maxOfPacked}), and reading the positions of the lower copies of a packed order recovers exactly the dense position maps that respect $P$ (\lean{packedOrderIff}). Doubling the positions of a position map gives the packed orders (\lean{expandPair}, \lean{expandDense}, \lean{expandPairPacked}), and a packed dense order is the doubling of the positions of its lower copies (\lean{densePackedReconstruct}).
+
+\subsection{The bijection and parsimony}
+
+The note's bijection \lean{orderEquiv} is re-proved with the library's definitions: the dense position maps respecting $P$ are in bijection with the dense orders of the lift that respect it and have $|V|$ bumps. The lift has at most $|V|$ bumps and some extension attains them (\lean{maxBumps\_lift}), so the orders with $|V|$ bumps are exactly the minimum-jump extensions, and Theorem~\ref{thm:parsimony} follows: $\#\operatorname{MinJump}(L(\operatorname{Cov}(lt)))=\#\operatorname{LinExt}(\operatorname{Cov}(lt))=\#\operatorname{LinExt}(lt)$ (\lean{minJumpCount\_lift}).
+
+An extension of $2|V|$ elements has $2|V|-1$ consecutive pairs, so a minimum-jump extension of the lift has $|V|-1$ jumps (\lean{jumps\_minJumpExts\_lift}); the optimum is known before any counting. In a minimum-jump extension every lower copy is followed by its own upper copy (\lean{nextOf\_minJumpExts\_lift}): the optimal bump set is unique. These are the two extra properties of the note's headline.
+
+\subsection{Height and treedepth}
+
+The lift is a strict order for every relation $P$ (\lean{liftIsStrictOrder}): no two of its steps compose (\lean{liftHeightTwo}), so it is irreflexive and transitive, and it has height at most two (\lean{heightLE\_lift}, by the rank that is $0$ on lower and $1$ on upper copies). An elimination forest of depth $d$ for the Hasse diagram of $lt$ gives one of depth $2d$ for the lift of its covers (\lean{liftForest}, \lean{treedepthLE\_lift}): the upper copy of a vertex is the parent of its lower copy and the upper copy of the vertex's parent is the parent of its upper copy, with depth doubled on upper copies and one less on lower copies; a cover of $lt$ makes its two ends ancestor and descendant in the forest, and a step of the lift joins either the two copies of one vertex or copies of two vertices joined by a cover. Every graph on a finite type has treedepth at most its number of vertices (\lean{treedepthLE\_card}), so the treedepth of the lift is at most twice the treedepth of the original Hasse diagram (\lean{td\_liftCode}).
+
+\section{Codes and running time}\label{sec:codes}
+
+A poset is coded by its order matrix on $\{0,\dots,N-1\}$ (\lean{PosetCode}). The lift of a code has $2N$ elements, the copies of $v$ being $2v$ and $2v+1$ (\lean{liftCode}); its entries are decided by the parity of the indices and a cover bit read from the matrix (\lean{liftCode\_eq\_ofRows}, \lean{isCoverB\_eq}). Minimum-jump counts commute with relabeling (\lean{minJumpCount\_map}), so the coded lift is parsimonious too (\lean{minJumpCountCode\_lift}); it is a poset (\lean{liftCode\_isPoset}), has height at most two (\lean{height\_liftCode}) and Hasse treedepth at most twice the original (\lean{td\_liftCode}).
+
+The built rows are computed in polynomial time in every cost model from the laws of the cost model alone (\lean{pts\_liftRows}, \lean{pts\_liftCode}, \lean{pts\_liftPoset}): entries are read from the rows of the matrix with defaults (\lean{pts\_entry}), a cover bit is a conjunction with the negation of a disjunction over a range (\lean{pts\_anyB}), the rows are two mapped ranges (\lean{PTS.map\_2}), and a code is assembled from a list of rows (\lean{pts\_ofRows}).
+
+\section{The corollary}\label{sec:corollary}
+
+\lean{heightTwoTd} is the parameterized problem of the posets of height at most two, with the treedepth of the Hasse diagram as parameter and the number of elements as size, coded along \lean{Poset}. Its codes have polynomial size. The corollary is the composition of three facts in every cost model $M$:
+\begin{enumerate}
+\item the lift is computed in polynomial time and has polynomial-size codes (\lean{pts\_liftPoset}), its parameter is at most $2(\td+h)$ of the original (\lean{heightTwoTd\_param}) and its size is at most twice the original (\lean{heightTwoTd\_size});
+\item the count of the original poset is the count of the lift (\lean{minJumpCountCode\_lift});
+\item the time bound of a computation is carried along a map with polynomial time, bounded parameter and bounded size (as in \lean{FPTReduction.fpt} of PR~\#191, with a monotone majorant of the bound in place of the bound itself).
+\end{enumerate}
+This gives \lean{fpt\_of\_w1\_of\_minJump}: a computation of the minimum-jump count of height-two posets in time $f(t)\cdot(|P|+1)^c$ gives a computation of the extension count of all posets in time $(C'+\bar f(2k)\,3^c)\cdot(|P|+1)^{c'+c}$ with $k=\td+h$. Composed with \lean{HasseTreedepth.Param.fpt\_of\_w1}, which has no other input, every problem of W[1] is FPT in $M$; on the tree machine, \lean{fpt\_of\_w1\_of\_minJump\_tree}. The cost model gains no law.
+
+The reduction from linear-extension counting to minimum-jump counting is a many-one reduction of functions with a parameter- and size-preserving map, so the hardness holds a fortiori under FPT Turing reductions, the formulation of the note.
+
+\section{The objective of the programme, gluing, and the states}\label{sec:objective}
+
+The note's programme maximizes a set of required bumps. A \emph{selection} is a Boolean relation \lean{S} of arcs; it is \emph{feasible} for a relation \lean{cov} of arcs when it is inside \lean{cov}, at most one selected arc enters and at most one leaves every element, and some labeling \(\lambda\) of the elements by numbers is equal on the selected arcs and strictly increasing on the other arcs of \lean{cov} (\lean{Feasible}, \lean{LabelOk}).
+
+\begin{theorem}[objective]\label{thm:objective}
+For every finite strict order with covers \lean{coversB\_lt}: the bump arcs of a dense position map respecting the order form a feasible selection (\lean{selOf\_feasible}); every feasible selection is below the bumps of some linear extension (\lean{feasible\_realized}); hence the greatest size of a feasible selection is the greatest number of bumps (\lean{exists\_feasible\_of\_maxBumps}, \lean{cardRel\_le\_maxBumps}).
+\end{theorem}
+
+This is the path-block lemma of the note in its third form (labels with equalities on the set and strict inequalities off it). The first half is proved by the labeling that subtracts from every position the number of bump arcs ending at or before it: along an unselected cover the positions grow by more than that number, since otherwise the cover would contain an intermediate element or would itself be a bump. The second half builds the extension by listing the levels of a labeling in increasing order, each level by an induction that puts a minimal element first, alone or with its successor, each selected arc consecutive (\lean{chainList}).
+\begin{theorem}[path blocks]\label{thm:blocks}
+Let $S$ be any subset of the covers. A single linear extension realizes every arc of $S$ as a bump, possibly with additional bumps, if and only if each vertex has at most one incoming and one outgoing arc of $S$ and the digraph obtained by contracting the selected paths is acyclic (\lean{path\_block}). Equivalently, $S$ is feasible. The labels may be natural or rational (\lean{labels\_iff\_rat}).
+\end{theorem}
+\begin{proof}
+In the position argument above count only arcs in $S$ (\lean{subset\_selOf\_feasible}). The converse construction keeps each required pair consecutive (\lean{feasible\_witness}). To compare labels with contraction, identify the ends of every selected arc, taking the equivalence relation generated by these identifications. This includes singleton blocks. Under the degree bounds any two vertices of one block are comparable by directed reachability along selected arcs (\lean{block\_comparable}). Thus an unselected cover cannot lie inside a block. A reverse path contradicts strict order and a forward path of length at least two contradicts the cover property (\lean{blockEdge\_irrefl}).
+
+Every unselected cover induces a block edge. Feasible labels descend to the blocks and strictly increase along these edges. Conversely, in an acyclic quotient, label each block by the number of blocks reaching it by a nonempty directed walk. Along an edge the predecessor set grows strictly, since it gains at least the source. Pulling these ranks back gives the desired labels (\lean{labels\_iff\_block\_dag}). Rational levels can likewise be replaced by counts of vertices at strictly lower levels.
+\end{proof}
+
+\begin{theorem}[weighted objective]
+For nonnegative integer arc weights the greatest weight of a feasible selection equals the greatest total bump weight of a linear extension (\lean{weighted\_optimum}).
+\end{theorem}
+\begin{proof}
+Choose an extension maximizing total bump weight. Its bump set is feasible. Every feasible selection is contained in the bump set of some extension by Theorem~\ref{thm:blocks}, and the extra bumps have nonnegative weight.
+\end{proof}
+
+\begin{theorem}[gluing]\label{thm:glue}
+Let $B$ be a bag and $R_1$, $R_2$ regions meeting only in \lean{B}. If two labelings $\lambda_1$, $\lambda_2$ have the same number of bag elements weakly below every bag element, there is a labeling of everything that orders $R_1$ as $\lambda_1$ does and $R_2$ as $\lambda_2$ does, ties included (\lean{exists\_glue}).
+\end{theorem}
+
+The construction moves every value \lean{v} to \(M\cdot\textit{lvl}(v)+\textit{off}(v)\), where \textit{lvl}(v) counts the bag elements weakly below \lean{v} and \textit{off}(v) the elements above the greatest bag value weakly below \lean{v}, up to \lean{v}; the second side is shifted by \(N+1\) whenever its offset is positive, so that elements tied with a bag element stay tied. This is the join step of the recurrence: two labelings of the two regions that agree on the bag glue to a labeling of their union.
+
+\begin{definition}[states and recurrence]
+A state on a bag of \(b\) positions is a self-consistent code (\(g(p)\) counts the positions weakly below \(p\)) with one selected incoming and one selected outgoing bit per position; \lean{allStates} is the universe of states. On a schedule (every vertex with its ancestor chain, children before parents), \lean{nodeTab} joins the tables of the children, forgotten to the parent's bag (\lean{join}: for every state of the universe, the best sum of a compatible pair, with equal codes and no slot used twice) and introduces the arcs between the vertex and its ancestors (\lean{arcStep}: unselected when the code of the tail is below the code of the head, selected when the codes are equal and the slots are free); \lean{run} folds over the schedule and sums the maxima at the roots.
+\end{definition}
+
+The bridge between the programme's positions and the elements is proved: on a bag without repetitions the code of a labeling counts itself, so the state of a selection with a labeling is one of the programme's states (\lean{cnt\_codeL}, \lean{stateOf\_mem\_allStates}); the code orders the bag elements as the labeling does (\lean{codeL\_mono}); a code recomputed below a position is the code of the shorter bag (\lean{cnt\_codeL\_append}); the selected bits are the selected arcs. The invariant of the tables is stated (\lean{Correct}: each entry has a realizing selection of at least its value, and each realized selection has an entry of the same state worth at least its weight). The audit runs the programme on elimination-forest schedules of the three-chain, the antichain, the V, the three-star, the diamond and the four-chain, with the expected maxima.
+
+\section{The programme computes the greatest number of bumps}\label{sec:run}
+
+The invariant of the tables is preserved by the four steps of the recurrence. Two relations of arcs are \emph{apart} with respect to a bag when no arc is in both and no element outside the bag carries arcs of both.
+
+\begin{theorem}[the steps]\label{thm:steps}
+The empty table is correct for the relation with no arcs (\lean{init\_correct}). Restricting every entry to the first positions of the bag keeps a table correct (\lean{forgetTab\_correct}). If two tables are correct for two relations of arcs that are apart with respect to the bag, their join is correct for their union (\lean{join\_correct}). If a table is correct for a relation without the arc from \lean{B[pa]} to \lean{B[pb]}, the step that introduces the arc is correct for the relation with the arc (\lean{arcStep\_correct}). Consequently a fold of joins over the tables of the children of a vertex is correct for the union of their relations (\lean{joinFold\_correct}), and the fold that introduces the arcs between a vertex and its ancestors is correct for the arcs it introduces (\lean{arcsFold\_correct}).
+\end{theorem}
+
+The step that introduces an arc selects it when the labeling ties its ends and the two slots are free, and leaves it unselected when the labeling is strict on it; a new arc cannot have been introduced before. The join glues the two labelings by Theorem~\ref{thm:glue}: two states are compatible when their codes are equal and no slot is used twice, and the union of two selections realized on apart relations is realized for their union by the glued labeling, with the merged state.
+
+\begin{definition}[schedule]\label{def:schedule}
+A \emph{schedule} of a forest given by parent pointers lists every vertex once with its chain of ancestors from the root, and every vertex before each of its ancestors (\lean{IsSched}). The bag of a position is its chain followed by its vertex; the tree of a position consists of the positions whose bag extends that bag, and the children of a position are the earlier positions whose chain is that bag. The arcs introduced at a position are those between its vertex and its ancestors; the arcs of its tree are the arcs introduced in it (\lean{arcsTree}).
+\end{definition}
+
+\begin{theorem}[$\lean{run}=\lean{maxBumps}$]\label{thm:run}
+Let $<$ be a finite strict order and let a schedule of a forest have the property that the two ends of every cover of $<$ are ancestor and descendant. Then the value of the programme on the schedule, run over the universe of states, is the greatest number of bumps of a linear extension of $<$: \lean{run allStates (coversB lt) v0 S = maxBumps univ} (\lean{run\_eq\_maxBumps}).
+\end{theorem}
+
+The proof has three parts. First, the table at every position is correct for the arcs of its tree (\lean{store\_correct}, by induction on the position): the children come before their parent, the trees of two children are disjoint, their arcs are apart with respect to the parent's bag, and no arc of the children's trees joins the vertex of the position to one of its ancestors. Second, every realized selection is below the programme: its pieces along the trees of the roots are realized for the arcs of their trees, and the tables of the roots cover them. Third, the programme is below the greatest size of a realized selection: the selections attaining the maxima of the roots' tables are united, each vertex is labeled by the labeling of its own tree (the trees of distinct roots are disjoint), and every arc of the relation lies in a single tree, so the union is realized. For the covers of a strict order the realized selections are the feasible selections of Theorem~\ref{thm:objective}: the covers are asymmetric and are labeled strictly by the positions in a linear extension.
+
+The audit restates the theorem and proves its hypotheses for the six schedules of Section~\ref{sec:objective}: each is a schedule (Definition~\ref{def:schedule}) whose forest contains the ends of every cover, and the covers of each order are the arcs of the check. So the values computed there, 2, 0, 1, 1, 2 and 3, are the greatest numbers of bumps of those six orders.
+
+\section{The number of states and the running time}\label{sec:time}
+
+\begin{theorem}[the number of states]\label{thm:states}
+On a bag of $b$ positions there are at most $b^b$ codes and at most $b^b4^b$ states (\lean{length\_allCodes\_le}, \lean{length\_allStates\_le}). On a schedule whose vertices have at most $d$ ancestors, every table of the programme has at most $(d+1)^{d+1}4^{d+1}$ entries (\lean{length\_store\_le}).
+\end{theorem}
+
+A code counts itself, so each of its $b$ entries lies in $\{1,\dots,b\}$; a state is a code with two bit vectors of length $b$. No step of the programme creates two entries with the same state.
+
+The programme is then run on coded inputs: a list of universes of states, the rows of a relation of arcs and a schedule, all over the natural numbers. An input is \emph{valid} when its schedule is a schedule of a forest on $\{0,\dots,n-1\}$ (Definition~\ref{def:schedule}), the relation of its rows is asymmetric there, and its universes are the states of the bags. On valid inputs every value in a table is at most the length of the schedule, by the invariant of Theorem~\ref{thm:steps}, and every table is polynomial in the input; the values grow along the folds of the programme, so the time of a fold is bounded along its actual accumulators rather than by an inductive invariant.
+
+\begin{theorem}[running time]\label{thm:time}
+Let $Q(b)=(b+4)^{2b+4}$. The programme \lean{runSched} takes a valid input without universes, computes the depth $d$ of its schedule (the largest number of ancestors of a vertex), the states of all bags of fewer than $d+2$ positions, and runs. If the rows are the covers of a finite strict order and the two ends of every cover are ancestor and descendant in the forest, its value is the greatest number of bumps of a linear extension (\lean{runSched\_eq\_maxBumps}). In every cost model there are $C$ and $E$ such that on every valid input of size $s$ it runs in at most $C\,((Q(d+2)+1)(s+1))^E$ steps (\lean{runSched\_time}); hence it is fixed-parameter tractable in $d$ (\lean{fpt\_runSched}), with $f(d)=C\,(Q(d+2)+1)^E=2^{O(d\log d)}$.
+\end{theorem}
+
+The states of a bag are computed by enumerating vectors and filtering the codes; this is polynomial on inputs padded by $Q(b)$, which bounds the size of the universes, and the padding is computed by repeated multiplication. With the universes given as input instead, the time is $C\,(\lean{univBound}(D)+2)^e(s+1)^e$ with $D$ the number of universes (\lean{runIn\_time}).
+
+The parameter of Theorem~\ref{thm:time} is the depth of a schedule given with the input, and the rows of the covers are given with the input; neither is computed within the bound. The note's bound $2^{O(t\log t)}\operatorname{poly}(n)$ is in the treewidth $t$ of the Hasse diagram. Treedepth can exceed treewidth by a factor $\log n$, so Theorem~\ref{thm:time} does not imply it, even with the construction below. The audit proves an instance of \lean{runSched\_eq\_maxBumps} on the coded four-chain and evaluates its value, 3.
+
+\section{From bags to schedules}\label{sec:bags}
+
+A decomposition in \lean{Treewidth.lean} consists of a finite rooted forest of bags. Adding an empty common root would join its components. Every vertex has a highest bag, its \emph{home}, and occurs all the way from any bag containing it up to its home. Every edge has both ends in some bag. Width at most $t$ means that each bag has at most $t+1$ vertices. Height $h$ counts nodes on a longest root path, or may be any upper bound on that count.
+
+\begin{theorem}
+The coded two-level lift of an order of Hasse treewidth $t$ has Hasse treewidth at most $2t+1$ (\lean{tw\_liftCode}). The same bound holds for pathwidth (\lean{pw\_liftCode}).
+\end{theorem}
+\begin{proof}
+Put both copies of every bag member in that bag. Each copy inherits the original occurrences. Private pairs occur together at their home, and each lifted cover has a bag witnessing the original cover. The new bags have size at most $2(t+1)$. If the bag nodes form a single chain, doubling preserves that chain. A single bag containing all vertices ensures a path decomposition exists.
+\end{proof}
+
+\begin{theorem}[star deletion]
+Suppose deleting $K$ vertices from the cover graph leaves stars with designated centres, allowing isolated vertices. In the two-level lift, deleting both copies of those vertices removes $2K$ vertices and leaves a forest with component diameters at most five (\lean{star\_modulator\_lift}).
+\end{theorem}
+\begin{proof}
+Each surviving copy reaches a copy of its centre in at most two steps, using its private edge if needed to reach the end of the lifted spoke. Adjacent copies have the same designated centre after projection, hence so do connected copies. At most one private edge joins their two centre copies, giving a walk of length at most five.
+
+For the forest claim, take a nonempty subset of survivors and suppose every member has two distinct neighbours in the subset. Each member then has a nonprivate neighbour, so the subset contains a copy of a leaf distinct from its centre. Only one copy of this leaf can have a nonprivate neighbour, since the spoke has just one orientation. The other copy must therefore be absent. The remaining copy has at most one neighbour in the subset, a contradiction. Thus every nonempty induced subgraph has a vertex of degree at most one, the leaf characterization of a forest.
+
+For a coded order, replace each listed deletion index $i$ by $2i,2i+1$. Membership of either copy is equivalent to membership of $i$. The copy bijection preserves covers, so it transports the leaf witnesses and the walks of length at most five (\lean{coded\_modulator}). Mapping and concatenating the pairs alongside the matrix construction takes polynomial time in every cost model (\lean{pts\_liftWithDeletion}).
+\end{proof}
+
+\paragraph{Counting with a supplied deletion set (tranche 25, unverified).}
+Consider the problem of counting extensions of an $n$-element order
+given with a list of $K$ distinct valid indices whose deletion leaves
+stars in its cover graph. The centres need only exist. Form a single
+query consisting of the lifted order, the doubled list and the integer
+$\max\{n-1,0\}$. The order has height at most two and $2n$ elements.
+The $2K$ listed indices are distinct and valid, and the preceding
+theorem gives the forest and diameter promises. By transporting
+Theorem~\ref{thm:optimum} along the copy bijection, the supplied
+integer is the jump number and every optimal list has $2i+1$ immediately
+after $2i$ for each $0\le i<n$ (\lean{knownPairs\_lift}).
+The answer counting minimum-jump extensions equals the source count
+by Theorem~\ref{thm:code}.
+
+The input code has size at most $12(n+1)^2$, since $K\le n$ and
+every listed index is less than $n$. Constructing the query takes
+polynomial time, including writing the optimum in unary. Hence an
+algorithm for these forest queries taking time $f(k)(N+1)^e$ gives an
+extension counter taking time $\operatorname{poly}(n+1)+f(2K)(2n+1)^e$
+in the same cost model (\lean{Modulator.extensions\_of\_minJump}).
+The hardness of the source problem with a supplied deletion set is a
+separate step in the interval-star argument of PR~\#194.
+
+\begin{theorem}
+A decomposition of width at most $t$ and height at most $h$ gives an elimination forest of depth at most $B=h(t+1)$ and a schedule with at most $B$ positions per bag. For a coded strict order on $n$ elements there exists such a schedule on which \lean{runOrder} computes the greatest number of bumps from the order matrix within
+\[
+ C\big((Q(\max\{B-1,0\}+2)+1)(n+1)\big)^E
+\]
+steps in every cost model (\lean{runOrder\_of\_decomposition}). The bound includes computing the covers.
+\end{theorem}
+\begin{proof}
+Order the vertices at each home by index. The ancestors of a vertex are all vertices at strictly higher homes on its root path and the initial segment through itself at its own home. These sets are chains. Removing the vertex from a nonsingleton chain leaves exactly the chain of its parent, chosen to have the largest ancestor set among its strict ancestors (\lean{forest\_of\_order}). The homes of both ends of an edge lie on the path above a common bag, so the ends are comparable. Each chain lies in the union of at most $h$ bags of size at most $t+1$.
+
+Scheduling by decreasing depth puts every vertex before its strict ancestors (\lean{schedule\_of\_decomposition}). The number $d$ of strict ancestors at any position is at most $\max\{B-1,0\}$.
+
+For each ordered pair $i,j$, test $i<j$ and scan the vertices for a $k$ with $i<k<j$. Keep the pair exactly when the comparison holds and the scan finds no such $k$. Two maps over the vertex indices compute all rows in polynomial time (\lean{pts\_coverRows}). They agree entrywise with the covers (\lean{entry\_coverRows}), so Theorem~\ref{thm:time} gives the correct value for a nonempty order. For the empty order the schedule is empty and the maximum is zero (\lean{runOrder\_correct}).
+
+Each vertex occurs once as a scheduled vertex and its ancestor list has no repetitions. Thus at most $n$ entries each carry at most $n+1$ indices, each of encoded size at most $n$. Including list and pair overhead, the schedule has size at most $4(n+1)^3$ and the entire input at most $12(n+1)^3$ (\lean{csize\_schedule}, \lean{csize\_orderIn}). The time to prepare the rows and the size of the prepared input are therefore polynomial in $n+1$. Composing with Theorem~\ref{thm:time} gives $C((Q(d+2)+1)(n+1))^E$ for suitable constants (\lean{runOrder\_time}). Monotonicity of $Q$ gives the stated bound.
+\end{proof}
+
+The schedule is a promise on the input. The bound excludes constructing the decomposition, forest and schedule. The audit checks the computed cover matrix of the four-chain and evaluates the programme on that chain and the empty order, obtaining $3$ and $0$.
+
+\begin{theorem}[automatic schedule]
+From the coded order alone, \lean{runAutomatic} returns the greatest number of bumps in time polynomial in
+$(Q(\max\{n-1,0\}+2)+1)(n+1)$ in every cost model.
+\end{theorem}
+\begin{proof}
+Link each positive index to its predecessor. Visit indices $i$ in decreasing order, listing $0,\ldots,i-1$ as the ancestors of $i$. These lists follow the parent pointers by induction and every two vertices are comparable in this forest. To compute row $j$, set $i=n-1-j$ and generate the range of length $i$. This takes polynomial time for the entire schedule (\lean{pts\_automaticInput}). Its depth is at most $\max\{n-1,0\}$. Compose with the preceding order-matrix bound (\lean{runAutomatic\_correct}, \lean{runAutomatic\_time}).
+\end{proof}
+
+The chain can have linear depth even for an antichain. For a supplied parent map and schedule, \lean{validate\_iff} gives an alternative check. Read each ancestor list backwards, checking every parent up to the root. Check uniqueness, coverage and order, then look up the endpoints of each cover in the ancestor lists. For a nonempty order \lean{checkedRun} returns the optimum on valid certificates and rejects invalid ones. The time bound above concerns the automatic construction.
+
+\section{Weighted search and signed selection counts}
+
+\begin{theorem}
+Given a repetition-free listing of all vertices, \lean{weightedWitness} returns a linear extension whose bump weight dominates every feasible selection for natural weights. If every weight is below $2^b$ and $n<2^k$, every selection of outdegree at most one has weight below $2^{k+b}$.
+\end{theorem}
+\begin{proof}
+Filter the permutations of the listing by the order constraints. The surviving words are exactly the extensions. Take the first maximizer of the sum over its bump arcs and apply the weighted objective theorem (\lean{weightedWitness\_correct}). Projection to tails is injective on selected arcs under the degree condition, so the sum is at most $n2^b$ (\lean{selectionWeight\_bits}). This search enumerates permutations. The bit bound alone gives no cost for binary arithmetic.
+\end{proof}
+
+\begin{theorem}[weighted tables and recovery]
+Under the hypotheses of Theorem~\ref{thm:run}, give each ordered pair a natural weight. The programme \lean{weightedRun} returns the greatest total bump weight of an extension. Given a listing of all vertices, \lean{recoverBumps} returns the exact bump set of an extension attaining this weight.
+\end{theorem}
+\begin{proof}
+In the selected branch add the weight of the directed arc. All other transitions are unchanged. Insertion adds exactly that weight because the arc is new. The arc sets at a join are disjoint, so their weights add. The same additivity applies to the partition over the roots. This proves the weighted invariant and the equality with the greatest feasible weight. The weighted objective theorem gives the claim for actual bumps (\lean{weightedRun\_optimal}).
+
+List the ordered pairs. For each pair $a$, processing the list backwards, replace every weight $w(e)$ by $2w(e)+[e=a]$. For any selection $T$ this doubles its previous score and appends the bit $[a\in T]$. A strict advantage survives each refinement. Apply the programme once to the refined weights. Its value is the refined score of an actual bump set. Repeated remainder and division by two read its membership bits in list order (\lean{readDecision\_weight}). Every pair occurs, and the decoded set is optimal for the initial objective (\lean{recoverBumps\_correct}). This recovers arcs. The order of the blocks still has to be constructed.
+\end{proof}
+
+With $m$ refinements each arc weight is below $2^{b+m}$. Every stored score is below $2^{k+b+m}$ by the invariant and the outdegree bound (\lean{refineWeights\_bits}, \lean{weightedStore\_bits}). Consider the arithmetic for one state after filtering. For a join, take the compatible pairs of scores. For an arc, pair each eligible old score with zero or the weight gained. In both cases the entry value for a nonempty list is the maximum pair sum (\lean{bestSum\_join}, \lean{bestSum\_arc}). On $r$ pairs with maximum sum of bit length $L$, the additions and the maximum fold take $O((r+1)(L+1)^2)$ time in every cost model (\lean{runs\_bestSum\_bits}). Each operand and each running maximum is bounded by the largest sum. This estimate excludes constructing the lists.
+
+\pagebreak
+\begin{theorem}[binary recovery on a supplied schedule]\label{thm:binary}
+Let $s$ be the coded size of a strict order, a valid elimination-forest schedule of depth $d$ comparing the endpoints of each cover, and a matrix of nonnegative binary weights. In every cost model, \lean{Binary.answer} returns the $n^2$ bump indicators of one maximum-weight extension in row-major order in time at most
+\[
+ C\bigl(((d+6)^{2d+8}+1)(s+1)\bigr)^E .
+\]
+This includes the empty order. The constants depend only on the cost model.
+\end{theorem}
+\begin{proof}
+Write each weight as a list of bits, least significant first. The list may end in zeroes. After scanning $k$ positions, the low sum plus $2^k$ times the carry equals the sum of the two low parts. The comparison of the low parts changes when the next bits differ, in favour of the larger bit. These two invariants give binary addition and maximum (\lean{scan\_sum}, \lean{scan\_le}). The scan pads a shorter input with zeroes. Addition appends the final carry even when it is zero. Maximum returns one operand.
+
+Decoding commutes with initialization, forgetting, joining and introducing an arc. For the latter two operations the machine filters the entries, forms all eligible sums and takes their maximum, omitting the state if the list is empty. Transport through the child and arc folds, storage and summation over roots proves \lean{value\_compute}. Prefix each weight with its unit vector on ordered pairs. This gives exactly the refinements above. Relabeling the vertices by their indices preserves the tables. Reading the first $n^2$ bits of the answer, with missing bits read as zero, therefore gives the desired vector (\lean{answer\_correct}).
+
+A numerical bound alone would miss the padding. Each addition increases the longer length by one and taking maxima never increases the longest length. Let $N$ be the size of the input to the table machine, including explicit universes, cover rows and tagged weights. After $j$ rows of the schedule, each stored word has length at most
+$N+2+j(2N+3)$.
+Indeed, at most $N$ child tables are joined and at most $N+3$ arc positions processed in a row. A table has at most $N+1$ entries, each with state size at most $N+1$. These bounds on actual accumulators give polynomial time for the folds, including candidate generation and the final root sum (\lean{pts\_execute}). Computing covers and tagged rows and extracting the vector are polynomial. Generating the universes with the padding of Theorem~\ref{thm:time} gives the stated bound (\lean{Binary.answer\_time}). Validation and the ordering of the recovered blocks are outside this computation.
+\end{proof}
+
+\begin{theorem}[vertex recovery]\label{thm:vertices}
+Under the hypotheses of Theorem~\ref{thm:binary}, \lean{Binary.vertices} outputs a maximum-weight linear extension as a list of vertex indices with the same form of time bound.
+\end{theorem}
+\begin{proof}
+To realize a feasible selection, first put the vertices in a linear extension. For each vertex $a$ in turn, move all strict predecessors of $a$ before the other vertices, preserving relative order within each part. If $x<y$, the test at $y$ puts $x$ first and no test can reverse this pair.
+
+Add the reverse of every selected arc to the covers. Repeat the stable partitions, this time moving to the front all vertices that can reach $a$, including $a$. These sets are closed under predecessors, so covers remain ordered. Vertices mutually reachable have identical answers to all tests. Conversely, identical answers give mutual reachability by testing each endpoint. Each such class is contiguous, since the last test distinguishing two answer vectors separates their classes.
+
+A feasible labeling is nondecreasing along the augmented arcs and strictly increases on unselected covers. Hence mutual reachability uses only selected edges in either direction. By the degree bounds each class is a chain (\lean{block\_comparable}). A vertex between the ends of a selected cover would belong to that chain, contradicting the cover property (\lean{realize\_correct}). Apply this to the vector of Theorem~\ref{thm:binary}, reading pair $(i,j)$ at index $i n+j$. Nonnegative weights ensure optimality (\lean{vertices\_correct}).
+
+Compute each reachability set by starting at $a$ and adding predecessors for $n$ rounds. Until stable, its cardinality increases at each round (\lean{flood\_iff}). The scan stores a sublist of the vertex listing after each round. Each partition stores a permutation. These size bounds give polynomial time (\lean{pts\_finish}) and composition gives \lean{vertices\_time}.
+\end{proof}
+
+\begin{theorem}[supplied highest bags]
+Suppose a rooted decomposition of width at most $t$ and height $h$ is represented by the highest bag of each vertex, a listing of bag identifiers and the child-to-parent matrix of bags. Including these data, the order matrix and the binary weights in $s$, \lean{ForestSchedule.solve} outputs an optimal vertex list within the bound of Theorem~\ref{thm:binary} with $d=\max\{h(t+1)-1,0\}$.
+\end{theorem}
+\begin{proof}
+Compute ancestry by the preceding reachability scan. Order vertices by ancestry of their highest bags, breaking ties within a bag by index. This is precisely the forest order of \lean{forest\_of\_index}. Stable refinement by its principal sets orders descendants before ancestors. Applying the same construction to the reverse relation and filtering for the strict ancestors of each vertex gives its chain from the root. Its last entry gives the parent, with an empty chain indicating a root (\lean{build\_correct}). Both sorts and all filters take polynomial time (\lean{pts\_build}). The bag bound of Section~\ref{sec:bags} and Theorem~\ref{thm:vertices} now give \lean{solve\_correct} and \lean{solve\_time}.
+\end{proof}
+
+Separately, \lean{Certificate.test} runs in polynomial time on coded lists (\lean{pts\_test}). It encodes a root by zero and any parent by its index plus one. A forward scan compares each parent with the preceding vertex on the chain. Occurrence counts, first positions and ancestor membership check the remaining conditions. On encodings of typed schedules and parent maps this agrees with \lean{validate} even on rejection (\lean{test\_eq}). The decomposition theorem assumes correct highest-bag data. This check does not certify a decomposition.
+
+\begin{theorem}[width certificates]
+Let $G$ be a finite graph on $V$. A Boolean matrix $R$ on $V$ passes the following test for some choice of its entries if and only if $G$ has treewidth at most $t$. Require a reflexive, antisymmetric, transitive relation whose rows are chains, with comparable endpoints on every edge. Write $xRy$ when $y$ is an ancestor of $x$, allowing equality. Require $|B_x|\le t+1$ for every $x$, where
+\[
+ B_x=\{x\}\cup\{y:xRy,\ \exists z\ (zRx\text{ and }z\text{ is adjacent to }y)\}.
+\]
+For directed input, adjacency here allows either direction.
+\end{theorem}
+\begin{proof}
+Realize the forest order by parent pointers (\lean{forest\_of\_order}). Give $x$ home $x$. An edge occurs at its lower endpoint. If $y$ is in $B_x$ and $xRpRy$, the same descendant witnessing membership at $x$ works at $p$. When $x=y$, antisymmetry gives $p=y$. This proves running intersection (\lean{Frontier.sound}). In particular $B_x\setminus\{x\}\subseteq B_p$ for a parent $p$ (\lean{separator}).
+
+Conversely, order vertices by their highest bags, breaking ties by index as in \lean{forest\_of\_index}. Each $B_x$ lies inside the original highest bag of $x$. Indeed, a bag covering the edge $zy$ lies below the home of $z$, which lies below the home of $x$, itself below the home of $y$, allowing equality throughout. Running intersection puts $y$ in the home of $x$ (\lean{Frontier.complete}). Thus the width bound is independent of height.
+\end{proof}
+
+\begin{theorem}[search by parent choices and verification]
+On a complete listing of length $n$, \lean{Frontier.parentSearch} finds a passing matrix exactly when the graph has treewidth at most $t$. Its candidate list has length $(n+1)^n$. On vertices $0,\ldots,n-1$, either a matrix or a parent list suffices as a certificate. Each checker takes polynomial time in the coded input size in every cost model.
+\end{theorem}
+\begin{proof}
+At each position choose a listed vertex or no parent. Each step multiplies the number of assignments by $n+1$, starting with one empty assignment (\lean{candidates\_length}). Every parent map occurs, even with repeated vertices, by choosing consistently. For each target vertex, start with that vertex and repeatedly add vertices whose parent has been reached. After $n$ rounds this gives exactly the vertices reaching the target (\lean{closure\_iff}). Test this reflexive transitive closure as above. Every passing relation is the ancestry relation of some forest by \lean{forest\_of\_order}, so this search covers every witness (\lean{parentSearch\_none}). Its returned relation passes the test (\lean{parentSearch\_some}).
+
+Read missing matrix bits as false. Nested scans check the order and edge conditions. Filtering the vertex list counts each bag exactly once per member (\lean{keep\_length}). For a parent list, zero encodes absence and $j+1$ encodes parent $j$. The coded reachability scans on these encodings compute the same matrix (\lean{expandPointers\_encode}). The polynomial scan, filter and reachability bounds compose to give \lean{pts\_checkWidth} and \lean{pts\_checkParentsWidth}. Acceptance certifies the resulting relation, so even a noncanonical input cannot certify an impossible width.
+\end{proof}
+
+The original \lean{Frontier.search} lists $2^{n^2}$ matrices. Both searches remain exhaustive. The polynomial bound covers checking one certificate. The scheduled optimization tables still use full ancestor chains.
+
+\begin{corollary}[balanced separators]
+For any set $W$ of marked vertices and a passing matrix, there is a set $S$ of size at most $t+1$ such that every connected set disjoint from $S$ contains at most half the marks (\lean{balanced\_bag}).
+\end{corollary}
+\begin{proof}
+Call a subtree heavy if it contains more than half the marks. Every connected set containing more than half the marks has a vertex with a heavy subtree. Indeed, choose a vertex in the set with largest subtree. All vertices of the set descend from it, since the first edge leaving its subtree would lead to a strict ancestor with a larger subtree.
+
+If no subtree is heavy, take $S=\varnothing$. Otherwise choose a smallest heavy subtree rooted at $u$ and take $S=B_u$. A connected set with more than half the marks meets this subtree by counting marks. Any edge leaving the subtree has its outside endpoint in $B_u$ by comparability and the bag definition. Thus if the set avoids $B_u$, it lies entirely among strict descendants of $u$. Its vertex with a heavy subtree contradicts minimality.
+\end{proof}
+
+\begin{theorem}[joining across different bags]
+Let $P,T$ be correct weighted tables on lists $B,C$ without repetitions for arc sets $E,F$, respectively. Assume the arc sets are disjoint, their common endpoints lie in $B$, and every endpoint of $F$ in $B$ lies in $C$. Then \lean{Frontier.absorb} gives a correct table on $B$ for $E\cup F$, with at most $b^b4^b$ entries for $b=|B|$.
+\end{theorem}
+\begin{proof}
+List $A=B\cap C$ in the order of $B$. Project $T$ onto $A$ by looking up the two bits of each retained vertex and counting retained positions weakly below it in the old code. The old code compares labels exactly, so the projected state is the state of the same realization on $A$ (\lean{restrict\_correct}).
+
+For each projected entry try every preorder code on $B$. Copy the bits on $A$ and set all other bits to zero. Keep the result exactly when projection gives back the entry's state. Any realization on the child side has zero bits on $B\setminus A$ by the endpoint hypothesis, and its code on $B$ passes this test. Conversely, realize the proposed code by labels on $B$. Their order on $A$ agrees with the child labels. Glue on $A$ using the two regions $B$ and $A$ together with all endpoints of $F$ (\lean{relabel}). The glued labels preserve every constraint of $F$ and realize the proposed parent state with the same selection and score (\lean{extend\_correct}). The ordinary join now applies (\lean{absorb\_correct}). It outputs at most one entry per parent state (\lean{absorb\_length}). This bound concerns the output of one join. It does not bound execution time.
+\end{proof}
+
+\begin{theorem}[binary schedules at bounded width]
+Given a decomposition of the cover graph of width at most $t$, there exists a binary schedule with at most $n$ internal nodes and at most $5(t+1)+1$ vertices per bag. For every complete listing without repetitions and every nonnegative integer weight function, \lean{Frontier.recover} on this same schedule returns a maximum-weight linear extension (\lean{width\_recovery}).
+\end{theorem}
+\begin{proof}
+Put $k=t+1$. A region $D$ has a required root interface $B\subseteq D$ of size at most $4k$, initially empty. If $|D|\le 5k+1$, use $D$ as a leaf bag. Otherwise enlarge $B$ within $D$ to $4k+1$ marks $W$. Take a balanced separator $S$ as above and put $T=D\cap S$.
+
+Partition $D\setminus S$ into two sides with no edge between them and at most three quarters of the marks on either side. Indeed, maximize the size of a union of components subject to this mark bound. If the remainder had more than three quarters, the chosen side would have less than a quarter. Adding any remaining component would still fit, since it has at most half the marks (\lean{group\_components}).
+
+Use $X=W\cup T$ as the root bag. Each child region consists of one side together with $T$, and takes its intersection with $X$ as interface. Each interface has size at most $3k+k$. The two child interiors partition $D\setminus X$, strictly smaller than $D\setminus B$ because $|W|>|B|$. Thus induction bounds the number of internal nodes by $|D\setminus B|$ (\lean{plan\_exists}).
+
+At a fork send an arc left if both endpoints lie in the left region, and right otherwise. Separation guarantees that the right region contains both endpoints in the latter case. Each leaf introduces its assigned arcs once by filtering the Cartesian square of its bag. At a fork start with the empty relation on $X$ and absorb the two child tables in order. Shared endpoints belong to the overlap $T\subseteq X$. Any child endpoint in $X$ lies in the required child interface and hence in its root bag. The preceding join theorem therefore applies twice (\lean{compile\_plan}).
+
+The maximum table score equals the greatest feasible selection weight by the two directions of table correctness (\lean{score\_eq}). Apply the weighted objective identity, refine weights by all ordered pairs, read the decision bits and realize the selected arcs as in the earlier recovery proof. Additional bumps cannot decrease the weight.
+\end{proof}
+
+\begin{theorem}[constructing the schedule]
+Given a complete listing without repetitions and a bound $t$ on Hasse treewidth, \lean{Frontier.construct} computes a schedule with the preceding size and weighted recovery guarantees. With $k=t+1$, each fork generates a list of $\binom{n}{k}2^{4k+1}$ candidate pairs.
+\end{theorem}
+\begin{proof}
+Pad the interface with the first available vertices of the listing to obtain $4k+1$ marks $W$ (\lean{marks\_spec}). Enumerate all length-$k$ sublists of the full listing and all sublists of the marks, giving the stated product (\lean{guesses\_size}). For each pair $S,P$, flood from the seeds in $P$ within $D\setminus S$, following edges in either direction. Test the reached side and its complement there for separation and both mark bounds.
+
+To see that a pair passes, enlarge a balanced separator to size $k$. There are enough vertices at a fork, and enlarging preserves balance. Group the surviving components as above, with left side $A$. Take $P=A\cap W$. The reached side is closed under adjacency, contains $P$ and stays inside $A$ (\lean{side\_spec}). Thus its marks are exactly those of $A$, even if whole unmarked components change sides. This proves \lean{chooseCut\_good}.
+
+Use the first passing split. The preceding interior bound gives sufficient recursion fuel starting at $n$, and the same join argument proves table correctness (\lean{build\_spec}). Hence \lean{construct\_recovery} gives the weighted vertex list. The width witness enters only the proof.
+\end{proof}
+
+The binomial factor still depends on $n$ with a width-dependent exponent. The candidate count gives no bit-cost bound for construction or evaluation. A fork stores its entire left region for routing in addition to its bag.
+
+\begin{theorem}[search by terminal cuts]
+The procedure \lean{terminalSchedule} gives the same size bounds on bags and forks and the same weighted recovery result for the same input. Each fork uses $3^{4k+1}$ patterns. Each retained pattern gives a directed multigraph with at most $n+(k+1)n^2$ arcs and a cut search with fuel $k+1$.
+\end{theorem}
+\begin{proof}
+First consider a directed list of unit arcs, sources $P$ and sinks $Q$. For a set $C$ containing $P$ and disjoint from $Q$, count arcs leaving $C$ with multiplicity. Start with the sources reached. Remove one arc from the reached set to a new vertex and add that vertex to the reached set. Repeat until no such arc remains or a sink is reached. In the first case the reached set is a cut of capacity zero, since each removed arc is internal.
+
+In the second case trace the sink back to a source, reversing the corresponding arcs and restoring all other removed arcs unchanged. During this recursion, if the trace currently starts at $x$, the old capacity of any set disjoint from $Q$ equals its new capacity plus $\mathbf 1_{x\in C}$. Indeed, reversing $u\to x$ changes the difference by $\mathbf 1_{u\in C}-\mathbf 1_{x\in C}$ (\lean{Residual.grow\_spec}). At a source the difference is one for every separating cut. Thus if any separating cut has capacity at most $k$, within $k+1$ searches we obtain a minimum cut (\lean{Residual.cut\_spec}).
+
+Give each $x\in D$ an input and an output joined by one forward arc. For every ordered adjacent pair in $D$, put $k+1$ arcs from the first output to the second input. This gives the stated size bound (\lean{network\_length}). Assign each mark to $L$, to $R$ or to neither, discarding patterns in which either side exceeds the three-quarter bound (\lean{patterns\_length}). Use inputs of $W\setminus R$ as sources and outputs of $W\setminus L$ as sinks.
+
+Take the pattern given by the marks on the two sides $A,B$ of a balanced split from the preceding proof, leaving deleted marks in neither subset. The inputs of $D\setminus B$ together with the outputs of $A$ form a separating cut of capacity at most $k$. No adjacency arc leaves it. Hence none leaves the computed minimum cut either. Delete vertices with only their input in the cut, at most $k$ by \lean{capacity}. Put vertices with both copies in the cut on the left and the other survivors on the right. An edge from left to right would force the right input into the cut. Left marks belong to $L$ by the sink constraint, and right marks to $R$ by the source constraint. Both balance bounds follow (\lean{terminalTrial\_good}).
+
+Thus at least one pattern passes the split test. Stop at the first success. The common schedule induction \lean{buildWith\_spec} now gives \lean{terminalSchedule\_recovery}. The next result costs individual parts of this search.
+\end{proof}
+
+\begin{theorem}[costs of terminal search operations]
+Let $l$ list $m$ marks. Given $l$ and a unary integer $N\ge 3^m$, generating the patterns and discarding those with an oversized side takes polynomial time in the coded input in every cost model. This screening preserves the first successful trial when $m=|W|$.
+
+For natural vertex indices, a Boolean adjacency matrix, vertex and region lists and unary $k$, constructing the network takes polynomial time. Given lists of reached vertices, sinks and arcs, finding the first reached sink and the first crossing arc also takes polynomial time, as does erasing one copy of a specified arc.
+\end{theorem}
+\begin{proof}
+Write $s$ for code size. Each assignment is a pair of lists of total pair code size at most $s(l)+2$. Each new mark contributes to at most one list. Including the outer list gives
+\[
+ s(\lean{assignments}(l))\le 3^m(s(l)+3)+1.
+\]
+Fold over the reversed marks. Every intermediate list satisfies the same bound since it comes from a suffix. Thus the bounded fold rule applies with the supplied padding. A filter tests both lengths (\lean{pts\_trials}). Every removed trial would return no result at its first guard (\lean{tryPattern\_filter}).
+
+Filter ordered pairs by region membership and adjacency in either direction, then repeat the resulting list $k+1$ times after the private arcs (\lean{pts\_network}). For each search, filter in list order and return a presence bit and the first match, with a default for the empty list (\lean{pts\_sink}, \lean{pts\_crossing}). For erasure, scan with a bit recording whether a match has already been skipped. Reverse the accumulated list to restore order (\lean{pts\_eraseArc}).
+\end{proof}
+
+Removing a crossing arc and prepending its head to the reached list strictly decreases the sum of the two list code sizes (\lean{descent\_size}). Unwinding restores each arc, possibly reversed. Swapping endpoints preserves pair size, so a successful augmentation preserves the exact network code size (\lean{grow\_size}). We use both size estimates below.
+
+\begin{theorem}[ordered marks and split verification]
+At a fork with a complete repetition-free vertex listing and a repetition-free interface list, the list implementation generates the same ordered marks and screened patterns as the set construction. For natural indices this takes polynomial time given unary padding $N\ge 3^{4k+1}$. Given a list representing a residual cut, decoding and testing its split take polynomial time on repetition-free region and mark lists.
+\end{theorem}
+\begin{proof}
+Take the first $4k+1-|B|$ vertices of $D\setminus B$ in listing order. Append them to the interface list and filter the original vertex listing by membership in this union. This last pass restores the prescribed order even when the interface arrived in a different order (\lean{markList\_eq}). The fork hypotheses give exactly $4k+1$ marks. A prefix uses indexed reads up to the smaller of the requested and available lengths. The preceding theorem now applies (\lean{pts\_screenedMarks}).
+
+Filter marks by the opposite guess to obtain the source and sink lists, using input and output ports respectively. In the region list retain vertices with only the input port reached for deletion, and those with both ports reached for the first side. These filters preserve absence of repetitions. Check deletion size, containment in the surviving region, closure on the product of the first side and that region, and both mark bounds by filtered lengths (\lean{checkSplit\_spec}, \lean{pts\_checkSplit}).
+\end{proof}
+
+For marks listed in vertex order, mapping a correct cut routine over screened patterns, filtering decoded splits and taking the first, with the empty pair as default, agrees with \lean{terminalCut} (\lean{chooseSplit\_terminalCut}). Induction on the screened list gives the same first success even with several acceptable splits.
+\begin{theorem}[cost of a single separator search]
+On natural indices, let the vertex list have no repetitions and the interface list have length at most $4k$. Given these lists, the region list, the Boolean adjacency matrix and unary $k$, of total code size $s$, the search takes time polynomial in $3^{4k+1}+s$ in every cost model. With a repetition-free region and a repetition-free interface drawn from the vertex list, decoding its answer gives exactly \lean{terminalCut} on the prescribed marks.
+\end{theorem}
+\begin{proof}
+Write $s(X)$ for the size of a list. During descent keep remaining arcs $E$, reached ports $R$ and a stack $A$ of removed arcs. The quantity
+\[
+  2s(E)+s(R)+s(A)
+\]
+cannot increase. One copy of the decrease in $s(E)$ pays for the stack entry and the other pays for the new port. Run one step per original arc, leaving the state fixed once a sink is reached or no crossing remains. Test for a sink also at the end. By induction on the step list, unwinding the stack returns exactly the recursive result (\lean{down\_spec}). In the path case, each popped arc is reversed precisely when its head is the current endpoint. For any stack prefix the new pair of endpoint and network has size at most its initial size plus twice the prefix size.
+
+Repeat the search $k+1$ times, freezing the answer after a closed set is found. Successful augmentations preserve network size, and the descent estimate bounds the final reached list. Exhausting the budget before finding a closed set gives the empty default. The bounded fold rule therefore applies to all three loops (\lean{pts\_cutList}). The equality \lean{cutList\_eq} holds for every budget, independently of whether a small cut exists.
+
+The marks number at most $4k+1$ since the vertex filter cannot repeat an element. Compute unary $3^{4k+1}$ by repeated multiplication using \lean{runs\_powF}. Its cost and output size are polynomial in $3^{4k+1}+s$. Compose with the padded pattern generation, network and terminal construction, cut routine and first-success test (\lean{runFork\_time}). Restoring the ordered marks and applying the preceding first-success identity gives \lean{forkSplit\_eq}.
+\end{proof}
+
+\begin{theorem}[indexed schedules and binary recovery]
+Given a coded strict order on $n$ vertices, a valid upper bound $t$ on its Hasse treewidth and a matrix of nonnegative binary weights, \lean{Transfer.run} returns the indices of an optimal linear extension. It constructs a schedule with at most $n$ forks and bags of size at most $5(t+1)+1$.
+
+In every cost model, routing the adjacency matrix to either child and recovering the vertex list from the final binary table take polynomial time in their respective input sizes. The same holds for evaluating one leaf or absorbing one child table when the input includes a unary number at least $(b+4)^{2b+4}$ for a receiving bag of size $b$.
+\end{theorem}
+\begin{proof}
+An injection preserving and reflecting adjacency preserves the order of the residual search. The first reached sink and the first crossing arc correspond before and after renaming. Erasing the first copy of that arc commutes with renaming, as does the endpoint test on unwinding. Induction on search fuel and then on augmentation fuel gives corresponding cuts (\lean{grow\_map}, \lean{cut\_map}). Listing, assignment generation and both balance tests commute with the injection. Thus the first successful pattern gives corresponding sides, even when several cuts are possible.
+
+Apply this to the inclusion of the finite indices into the natural numbers. At each fork, list the region and interface in vertex order and use the preceding single-search result. Intersections, differences and unions commute with the injection, so induction on construction fuel gives exactly the renamed schedule, including its left regions (\lean{indexed\_eq}). Consequently the bag and fork bounds carry over. Positions in lists are unchanged. Projection preserves the comparison counts and both bit lists, so extension by every consistent code gives the same rows. The route test also agrees. Induction on the schedule gives equality of the entire weighted table (\lean{eval\_map}).
+
+Keep a binary word with each state. Projection and extension copy the word. The binary join and arc introduction decode to their weighted counterparts, so the whole table decodes correctly (\lean{decode\_table}). Tagging each weight with the row-major decision bits and taking the best word recovers an optimal bump vector. The vertex reconstruction theorem gives the result, including the empty order (\lean{run\_correct}).
+
+For routing, scan each row and mask each entry by the route test or its complement. Missing entries still read as false. For a leaf, generate the padded universe and fold over the filtered bag square in reverse order. Each step increases the maximum of the weight and accumulator word lengths by at most one (\lean{fits\_push}). For transfer, compute the overlap by filtering, project by index searches and comparison counts, and check each expanded row by projecting back. The padding pays for generating the codes and states. Finally scan for the best word, take the decision bits and apply the costed reconstruction (\lean{pts\_route}, \lean{pts\_leaf}, \lean{pts\_transfer}, \lean{pts\_output}).
+\end{proof}
+
+The padded fork search also pays for constructing both recursive inputs (\lean{pts\_regions}). More precisely, assume a duplicate-free interface list, at most $4k+1$ marks and unary padding at least $3^{4k+1}$. Write $D$ for the current region, $W$ for its marks and $(S,A)$ for the two sets returned by the search. Put
+\[
+ T=D\cap S,\quad X=W\cup T,\quad L=A\cup T,\quad
+ R=((D\setminus S)\setminus A)\cup T.
+\]
+In polynomial time return the lists for $X,L,L\cap X,R,R\cap X$ in the original vertex order. Indeed, the interface length equals its cardinality, so taking the prescribed prefix of fresh vertices computes the extra marks. Combine membership tests by Boolean operations and filter the original listing five times. This costs one fork, with no recursive calls included.
+
+\begin{theorem}[retained tables]
+Suppose a schedule has $f$ forks and bag lengths at most $b$. Put $u=Q(b+1)$ and let $d$ be the coded size of the binary weight matrix supplied to the evaluator. Each returned table has at most $u$ rows, each state has coded size at most $u$, and each word has length at most
+\[
+ m=d+2+b^2+2f.
+\]
+The coded table size is at most $u(u+3m+2)+u+1$.
+\end{theorem}
+\begin{proof}
+The state universe occurs in the list of universes for lengths zero through $b$, whose total size is at most $u$ (\lean{states\_budget}). A leaf performs at most $b^2$ introductions starting with empty words. A join only needs a length bound on the words of its expanded input. Projection and expansion copy those words, even when several rows arise from one child row. Addition increases the larger length by one, and taking a maximum preserves the bound. Each fork combines twice, so induction on the two subschedules gives the stated length (\lean{fits\_transfer}, \lean{fits\_routed}). Summing the row sizes gives the table bound.
+
+For the generated schedule use $b=5(t+1)+1$ and $f\le n$. Write $L(a,x)=ax+a+1$ for the size bound on a list of at most $a$ entries of size at most $x$. For raw input weights of coded size $D$, each tagged word has at most $n^2+D+2$ bits. Thus one may replace $d$ by $L(n,L(n,3(n^2+D+2)+1))$ (\lean{tagged\_size}, \lean{plan\_size}).
+\end{proof}
+
+\paragraph{A single traversal (tranche 23, unverified).}
+Here is a way to schedule the two recursions without storing a tree.
+Keep the original cover matrix $G$ and tagged weights fixed. Use a work
+stack of visits $(h,D,B,H)$ and joins $X$, and a result stack of pairs
+of a root bag and its table. Here $h$ is remaining construction fuel,
+$D,B$ are ordered region and interface lists, and $H$ is the current
+matrix for evaluation. Initially visit $(n,[0,\ldots,n-1],\varnothing,G)$
+with no other work or results. Set $k=t+1$ and $b=5k+1$.
+
+\begin{enumerate}
+\item At fuel zero or $|D|\le b$, replace the visit by a result for
+the leaf $D$ evaluated on $H$.
+\item Otherwise compute $X,L,L\cap X,R,R\cap X$ as above using $G$.
+Using $H$ and $L$, form the two routed matrices $H_l,H_r$. Replace the
+visit by the following work in execution order:
+\[
+ (h-1,L,L\cap X,H_l),\quad (h-1,R,R\cap X,H_r),\quad
+ \text{join }X .
+\]
+Using $H$ for separator search could change the schedule, since routing
+can remove edges between vertices still present in a child.
+\item At a join pop the right result, then the left. Starting with the
+initial table on $X$, transfer the left result first and the right
+second, using their respective root bags. Push $X$ and the final table.
+\end{enumerate}
+
+For any work and result stacks below a visit, let $s$ be the schedule
+built by \lean{indexed} for its $h,D,B$ and let $f$ count its forks.
+After exactly $3f+1$ operations the work below is exposed and the only
+new result is the root of $s$ paired with \lean{routed} on $s,H$.
+Indeed a leaf takes one operation. For child fork counts $i,j$, apply
+the assertion first with the right visit and join pending, then with
+the left result saved. The join implements precisely the two transfers
+in the recursion and the count is $1+(3i+1)+(3j+1)+1$.
+Thus $3n+1$ iterations suffice with an idle step on empty work, including
+the single leaf when $n=0$. Apply \lean{routed\_eq} and the same output
+routine as in \lean{Transfer.run}.
+
+\paragraph{Budgets for this traversal (tranche 23, unverified).}
+A fork increases the work length by two, and each other active step
+decreases it by one. Only leaves increase the result length. Hence
+$2n+1$ work records and $n+1$ results suffice. Each region, interface or
+bag is a sublist of the original listing, and masking preserves matrix
+dimensions. Every result satisfies the preceding table bound with
+$f$ replaced by $n$. The first transfer at a join also fits that bound:
+its left child has at most $n-1$ forks and the transfer adds at most
+one bit. These estimates allow copying every record in full.
+
+A subtlety arises in applying the cost model's bounded fold rule. Its step
+must be polynomial on \emph{every} coded accumulator, even a malformed one.
+A job consists of a Boolean tag, fuel, two lists and a matrix. The coded
+step \lean{tick} takes at most $b$ entries of a leaf or join bag. Before a
+fork it restores the interface in vertex order and takes at most $b$
+entries. Filling up to $4k+1$ marks can then leave at most $b$ marks.
+An empty work list or a join with fewer than two results leaves the store
+unchanged. On a reachable visit the interface lies in the region.
+At a fork every interface vertex is marked and hence lies in the
+scheduled bag $X$. Thus the bag bound alone ensures that these safeguards
+preserve the step. The same simulation maintains the matrix dimensions and
+the listing order at the next step (\lean{tick\_spec}, \lean{simulate}).
+
+Set $u=Q(b+1)=(b+5)^{2b+6}$. This single unary allowance dominates $3^b$
+and every $Q(a)$ for $a\le b$. With $d$ the tagged weight size and
+$m=d+2+b^2+2n$, put
+\[
+\begin{aligned}
+ R_0 &= n+2L(n,n)+L(n,3n+1)+7,\\
+ A_0 &= L(n,n)+L(u,u+3m+2)+1 .
+\end{aligned}
+\]
+The two ordered lists and the mask account for the list terms in the
+work record bound $R_0$. The root bag and table account for those in the
+result bound $A_0$. The entire accumulator after any prefix of the
+$3n+1$ iterations therefore has coded size at most
+\[
+ L(2n+1,R_0)+L(n+1,A_0)+1
+ \qquad\text{(\lean{prefix\_size}).}
+\]
+This bounds the data retained between iterations. Within a step the
+polynomial cost proofs for cuts, routing and transfers include intermediate
+lists. Applying the bounded fold rule gives \lean{pts\_drive} on padded
+inputs. The routine \lean{unpadPower} charges repeated multiplication
+for the padding. No intermediate power exceeds $u$ here.
+
+\paragraph{Scope of the proposed bound (unverified).}
+The input to \lean{Traversal.solve} contains the order, a unary guess
+$t$ and the raw binary weights of coded size $D_0$. A proof that every
+required split succeeds is erased. Any upper bound on Hasse treewidth
+satisfies this condition (\lean{accepts\_of\_width}). The equality \lean{solve\_eq}
+identifies the result with \lean{Transfer.run}. Including cover extraction,
+tagging and final vertex recovery, the proposed \lean{solve\_width\_time}
+bounds its cost in each model by
+\[
+ C\bigl((u+1)(n+D_0+1)\bigr)^E
+\]
+for constants $C,E$ independent of the input. As
+$\log u=O((t+1)\log(t+2))$, the expression has the desired parameter
+dependence. The traversal constructs its schedule as it runs.
+
+\paragraph{Searching for a successful guess (tranche 23, unverified).}
+For each integer $t$ starting at zero, run the separator recursion
+without tables. At a fork, test the actual split for separator size,
+containment, closure and both mark inequalities. Stop this trial upon
+a failure. If it succeeds, use that $t$ in the traversal above.
+The key observation is that the schedule proof uses a successful
+split only at the forks it actually visits (\lean{buildWith\_checked}).
+Induct on fuel. At a fork the usual split bounds keep the child
+interfaces small and strictly decrease the total number of vertices
+outside the interfaces. Thus the initial fuel $n$ suffices, including
+when the guess underestimates treewidth. Applying the same join
+argument gives correctness on every accepted input (\lean{run\_checked}).
+
+Write $w$ for the actual Hasse treewidth. The search uses $n$ as its
+fallback. Since $w\le n$ and the guess $w$ succeeds, the first success
+is at most $w$ (\lean{guess\_spec}). This uses no monotonicity of the
+test. For instance, any region of at most six vertices passes at
+$t=0$ without a split. The draft \lean{automatic\_correct} takes just
+the order and weights. By monotonicity of $Q$, \lean{selected\_time}
+bounds the final call to \lean{solve} with $w$ in place of $t$.
+We next account for the tests themselves.
+
+\subsection{Cost of automatic recovery (tranche 24, unverified)}\label{sec:automatic}
+The width guess used to bound a computation must be distinguished from
+the data needed to run it. The input contains the strict order matrix and,
+in the weighted case, the binary weights. The following argument uses $w$
+only in the analysis.
+
+\emph{One trial.}
+For guess $t$ put $k=t+1$. Keep a Boolean initially true and a stack
+initially holding the entire region with empty interface. An empty stack
+leaves the Boolean unchanged. Pop a region $D$ with interface $B$.
+If $|D|\le 5k+1$, continue with the tail. Otherwise restore $B$ in
+vertex order, retain its first $4k$ entries and compute the marks and
+the split. Check the split, including the default pair returned if the
+search failed. A failed check clears the stack and sets the Boolean to
+false. A successful one pushes the two child records, left first in
+execution order. Each record consists of just the two ordered lists.
+
+To see why this works on an unsuccessful trial, charge a pending record
+\[
+                   2|D\setminus B|+1 .
+\]
+For a successful split write $a,b$ for the two child interior sizes.
+The split bounds give $a+b<|D\setminus B|$ and preserve the interface
+bound $4k$. Thus the two charges sum to at most the old charge minus
+one. A leaf spends one step and a failed check ends all work. Starting
+with $n$ vertices, $2n+1$ iterations therefore suffice.
+
+More precisely, suppose that running the tail for any $i\ge m$ steps
+gives Boolean $v$. With the current record prefixed, any
+$i\ge 2|D\setminus B|+1+m$ steps give the conjunction of its recursive
+test and $v$ (\lean{Probe.visit}). Induct on the recursive test's fuel,
+which bounds the interior size. At zero fuel the whole region lies in
+the interface. At a successful fork apply the induction hypothesis to
+the right child with the original tail, then to the left child with
+the right one pending. The failed case uses the absorbing state with
+empty stack and Boolean false. The equality between the numerical and
+typed checks uses \lean{split\_eq} and preservation of the split
+predicate under injective renaming. The two lists decoded from a cut are
+duplicate-free filters of the region. The empty default also has no
+repetitions.
+Consequently \lean{Probe.test\_cover} compares the same Boolean with
+\lean{accepts} for \emph{every} guess.
+
+After $i$ steps at most $i+1$ records are pending. Each list is in the
+original vertex order, so with $L(a,x)=ax+a+1$ the coded accumulator
+throughout this test has size at most
+\[
+                   L(2n+2,2L(n,n)+1)+3 .
+\]
+The extra three units cover the Boolean and the pair constructor.
+On arbitrary accumulators the interface cap guarantees at most $4k+1$
+marks, since restoring the order first removes repetitions. Hence
+$3^{4k+1}$ pays for the search even when the step is given a malformed
+record. On reached forks the cap changes nothing. The bounded fold
+and the unary power computation give a cost polynomial in
+$3^{4k+1}$ plus the step input size, including the original order
+(\lean{Probe.pts\_test}, \lean{nextGuess\_time}).
+
+\emph{All trials.}
+A fold over $0,\ldots,n-1$ uses its accumulator as the guess. Starting
+at zero, it keeps the current guess on success and increments it on
+failure. It ignores the list element except as a clock tick. The result
+equals the first successful guess with fallback $n$ (\lean{seek\_fold}).
+In particular a strict implementation can repeat a successful test.
+Using the list element as the guess would risk paying for powers
+corresponding to guesses far above $w$.
+
+Let $t_*$ be the result. By \lean{guess\_spec}, it succeeds and
+$t_*\le w$. Every accumulator is at most $t_*$, because a step starting
+at $t_*$ stays there. The cost model charges the sum of the step bounds
+on those actual accumulators. Thus all $n$ tests together, including any
+repetitions, cost a polynomial in $3^{4(t_*+1)+1}+t_*+s$, where $s$ is
+the order code size (\lean{seek\_time}, \lean{guess\_time}). The clock
+and $n$ itself are polynomial in $s$. The same argument covers $n=0$,
+when no test is performed.
+
+\emph{Combining the costs.}
+Set $i=5(w+1)+2$ and $u=Q(i)=(5w+11)^{10w+18}$. This bounds both
+the search power and $Q(5(t_*+1)+2)$. Compute and package the order,
+$t_*$ and the weights, then run the accepted traversal. Since the order
+code size is polynomial in $n$, the proposed bound in each model for
+\lean{automatic} is
+\[
+                  C\bigl((u+1)(n+D_0+1)\bigr)^E
+                  \qquad\text{(\lean{automatic\_time}).}
+\]
+The constants are independent of the order and weights. This charges
+cover extraction during the tests as well as the final traversal.
+For an explicit estimate, $i+4\le(w+2)^4$ and $u+1\le u(w+2)$.
+The resulting exponent $4(2i+4)+1=40w+73$ is at most $73(w+1)$
+(\lean{width\_factor}).
+
+For the unweighted problem, form the $n$ by $n$ matrix of one-bit ones.
+The selected arcs of an extension are counted by their distinct tails,
+so its score equals its number of bumps (\lean{units\_bumps}). The
+matrix is computable in polynomial time. The returned list has coded
+size at most $(n+1)^2$. Scan its adjacent entries in the order matrix
+and subtract the number of comparisons from $n-1$, with subtraction
+truncated at zero. The draft \lean{jumpResult\_correct} identifies the
+pair as the jump number and an optimal extension. For this same function
+\lean{jumpResult\_bound} gives
+\[
+                  C\bigl((w+2)^{73(w+1)}(n+1)\bigr)^E
+\]
+with possibly different constants. This computation needs neither an
+exact width determination nor an explicit decomposition as output.
+
+\subsection{Signed counting and partial assignments}
+
+\begin{theorem}[source batches]
+For a finite family of required arc sets, discard sets failing containment in the covers or either degree bound. For each remaining set form its block digraph. Repeatedly remove a nonempty subset $A$ of the current sources, multiplying by $(-1)^{|A|+1}$. Sum over branches that exhaust the digraph, giving the empty digraph value one. The total over the family equals its number of feasible selections (\lean{signed\_count}).
+\end{theorem}
+\begin{proof}
+Removing a source batch preserves existence of strictly increasing natural ranks in both directions. To extend ranks, increase them by one and assign zero to the removed sources. Induct on a bound on the remaining vertex count. If ranks do not exist, every branch contributes zero. Otherwise a minimum rank gives a source whenever vertices remain. For the nonempty source set $B$, the induction hypothesis gives one after each possible removal. The sum is
+\[
+ \sum_{\varnothing\ne A\subseteq B}(-1)^{|A|+1}
+ =1-\prod_{x\in B}(1-1)=1 .
+\]
+This proves \lean{signedBatches\_eq}. The contraction criterion identifies the resulting indicator with feasibility. Each family member therefore counts at most once, regardless of its number of witnessing extensions.
+\end{proof}
+
+\begin{corollary}[conditioned decisions]
+For any finite family of feasible selections, testing every cover in a fixed order gives mutually inverse ranking and unranking on indices from zero through the family size minus one.
+\end{corollary}
+\begin{proof}
+Cover bits separate the members (\lean{cover\_separates}). At each test split the family by its bit. Add the size of the zero part to ranks in the one part. To unrank, compare with that size and subtract it on taking the one branch. The two index intervals are disjoint and exhaust the parent interval. Induction ends with at most one member because the tests separate the family (\lean{decision\_inverse}). This applies also to an explicitly supplied family of optimal selections. The proof uses cardinalities of filtered families and gives no efficient procedure for generating them.
+\end{proof}
+
+For a requested set $T$, use unit weight on $T$ and zero elsewhere. The optimum counts the largest intersection with an actual bump set. Equality with $|T|$ is equivalent to feasibility (\lean{meetsAll\_iff}). A second run with the original weights tests whether the feasible set attains the optimum (\lean{optimalTest\_iff}). Restricting the signed sum to sets of that weight counts the accepted members of any supplied family (\lean{signed\_optimal}). Cover tests rank this filtered family (\lean{rank\_optimal}). Zero weights can allow a proper subset of an actual bump set to pass this test.
+
+\paragraph{Local signs for bag codes (tranche 23, unverified).}
+Call a rank class meeting the bag a pin. For a weak order with $r$
+classes and $p$ pins write $\sigma(r,p)=(-1)^{r+p}$, equal to
+$(-1)^{r-p}$ for $p\le r$. On a duplicate-free bag the number of pins
+is the number of distinct entries of its comparison code. Two weak
+orders with $a$ and $b'$ classes and equal codes on their entire
+intersection agree there. If the intersection has $c$ pins, the signed
+gluing sum over all common extensions $w$ of those orders satisfies
+\[
+ \sum_w \sigma(r(w),p)=\sigma(a,c)\,\sigma(b',p).
+\]
+Indeed the weak-order gluing lemma of \lean{URMTreewidth} gives the sum of
+$(-1)^{r(w)}$ as $(-1)^{a+b'-c}$. Multiplying by $(-1)^p$ yields the
+display (\lean{SignedBags.glue}). Taking $p=c$ multiplies the two
+hidden signs. Taking $p=b'$ keeps all classes of the second order
+visible and preserves the first sign. Forgetting a vertex changes the
+sign precisely when its class disappears from the bag. Comparing the
+numbers of distinct entries before and after \lean{forget} detects this
+case (\lean{forget\_sign}). These calculations fix the local orders and
+discrete choices. Section~\ref{sec:signed-tables} sums over the choices
+and tracks feasibility and weight.
+
+\paragraph{Signed weights and partial assignments (tranche 25, unverified).}
+Let $C$ denote the covers, $w$ an integer weight function, and
+$w^+(e)=\max\{w(e),0\}$. Write $w(T)=\sum_{e\in T}w(e)$.
+For feasible required subsets the greatest $w$-score equals the
+greatest $w^+$-score $z_*$. Indeed $w(T)\le w^+(T)$ for every $T$.
+Take the bump set of an extension maximizing the nonnegative
+objective and discard its negative-weight edges. The same extension
+witnesses feasibility of the remaining set, whose score is $z_*$
+(\lean{SignedDecisions.clipped\_optimum}). This includes the empty
+order. The realizing extension may have additional negative bumps.
+
+For a list $p$ of required incidence bits, write $T\models p$ when
+all decisions agree with $T$. Let $a_C(T)$ be the signed source-batch
+contribution above, zero when containment or the degree tests fail.
+By cancellation, for each integer $z$,
+\[
+ \sum_{\substack{T\subseteq V\times V\\w(T)=z,\ T\models p}} a_C(T)
+   = \bigl|\{T\text{ feasible}\mid w(T)=z,\ T\models p\}\bigr|.
+\]
+The original weights select this level even at $z=z_*$. For instance,
+on a single cover of weight $-1$, clipping would give both subsets
+score zero, while only the empty subset is optimal. A zero decision
+constrains membership and leaves the cover in $C$. Inconsistent
+decisions give zero. One scheduled optimization with $w^+$ supplies
+the level for all queries (\lean{mass\_eq}, \lean{count\_scheduled}).
+
+With this count function the ranking procedure keeps only the
+decisions taken so far. At a one bit, add the count for the same
+prefix followed by zero. Unranking queries that count at every step
+and subtracts it when taking the one branch. The two child counts
+partition the parent interval. If the tests include every cover,
+the returned vector determines a unique optimal required subset at
+each index from zero up to the total count, exclusive
+(\lean{PrefixRank.inverse}, \lean{SignedDecisions.inverse}).
+The reference sum ranges over all Boolean matrices. The following
+recurrence evaluates it on a separator schedule.
+
+\subsection{Signed separator tables (tranche 29, unverified)}\label{sec:signed-tables}
+
+A required subset may occur in many extensions. To count it once we
+sum over weak orders of the vertices and give each occupied level a
+minus sign. The second ingredient is a separate numerical table that
+chooses which scores to retain when we want only optimal subsets.
+
+\begin{theorem}[conditioned subset counts, draft]
+Fix a coded poset on $n$ vertices with Hasse treewidth $t$, a list of
+incidence decisions $p$, and integer cover weights $w$. On the first
+accepted schedule of Section~\ref{sec:automatic}, one signed recurrence
+counts feasible required subsets satisfying $p$ by cardinality. A
+second counts those satisfying $p$ and attaining the unrestricted
+optimum $z_*$. At a bag of size $b$ the respective row bounds are
+\[
+  (n+1)b^b4^b \qquad\text{and}\qquad b^b4^b .
+\]
+There are at most $n$ forks and $b\le 5(t+1)+1$. These are bounds on
+the stored tables. The definitions in the draft are noncomputable
+finite sums.
+\end{theorem}
+
+\begin{proof}
+\emph{Cancellation on the vertices.}
+Represent a weak order $f$ by its dense ranks, starting at zero,
+and write $r(f)$ for the number of levels. Retain $f$ if it is
+nondecreasing along the covers and its set $T_f$ of tied covers has
+in- and outdegree at most one. For any integer statistic $F$ we have
+\[
+  \sum_{f\text{ retained}}(-1)^{n+r(f)+|T_f|}F(T_f)
+    = \sum_{T\text{ feasible}} F(T).
+\]
+Indeed, fix $T$. Its paths must be constant, with strict increase on
+every remaining cover. Infeasibility precludes any such retained order.
+Otherwise the contracted graph is acyclic. Remove one source block $U$
+and fix a weak order on the remaining vertices respecting the remaining
+constraints. If $U$ has outgoing neighbours, choose one of least rank
+and let $P$ consist of that vertex. Otherwise put $P=\varnothing$.
+The restriction to $U\cup P$ is uniquely prescribed, with
+$1+|P|$ levels. The intersection with the remainder has $|P|$ levels.
+By signed gluing, summing over all insertions of $U$, including ties
+with other vertices, multiplies the charge of the fixed order by
+$(-1)^{1+|P|+|P|}=-1$. The empty order has charge one. Each path,
+including a singleton, has one sink, so there are $n-|T|$ blocks.
+The two signs cancel (\lean{Sheets.peel}, \lean{block\_integral},
+\lean{blocks\_add\_arcs}, \lean{statistics}).
+
+\emph{Rows and attachment.}
+In a processed region $A$ use just the edges routed there and test
+the decisions on those edges. For each retained order of $A$ record
+the comparison code on the bag and the two incidence bits per bag
+vertex as state $s$. At $(s,w(T_f))$ add $(-1)^{r(f)+|T_f|}$.
+This sign includes visible levels. Projection of a row therefore
+requires no change of sign.
+
+At a tip enumerate the orders of its bag. At a fork start with all
+orders of the parent bag with no edges. Attach the left and then the
+right table, keeping the parent bag. Route an edge to the left when
+both ends are there, and to the right otherwise. At each attachment,
+the intersection of processed regions is exactly the intersection
+$I$ of the two exposed bags. Recompute both comparison codes on $I$
+in parent order. Reject unequal codes or two uses of the same
+incoming or outgoing slot. Extend the child's projected bits by zero
+on the rest of the parent bag and take the bitwise union. Keep the
+parent comparison code, add the scores, and multiply the coefficients
+with the extra factor $(-1)^c$, where $c$ counts the distinct entries
+of the common code.
+
+To see this, partition the orders on the union by their two dense
+restrictions. For matching restrictions with $r_1,r_2$ levels the
+sum of charges is $(-1)^{r_1+r_2+c}$ by signed gluing. The two edge
+sets are disjoint, so the tie counts and scores add. Only common
+vertices can violate a slot constraint across the join. Thus the
+recurrence preserves the stated sums even if some coefficients vanish
+(\lean{integrate\_union}, \lean{attach\_model}, \lean{selected\_sound}).
+At the root reject a true decision on a noncover, sum over all states
+at the requested score, and multiply by $(-1)^n$. A false decision on
+a noncover is automatic. Repeated contradictory decisions give zero.
+
+Any score set $H$ containing every local score suffices, with at most
+$|H|b^b4^b$ rows. Unit scores count distinct tails, so $H=\{0,\ldots,n\}$
+suffices (\lean{rows\_bound}, \lean{query\_eq}, \lean{histogram}).
+For general weights the entire interval $[-M,M]$ with
+$M=\sum_e |w(e)|$ may be exponentially long in the binary input.
+
+\emph{One score per state for the optimum.}
+Independently of $p$, compute the greatest attainable $w^+$-score
+$U(s)$ for each reachable state in the same routed subproblem.
+Keep the signed coefficient at $(s,U(s))$ using the \emph{original}
+weights and the decisions, even when this coefficient is zero.
+The numerical witness for $U(s)$ need not respect the decisions.
+
+Every local original score is bounded above by its clipped score,
+which is at most $U(s)$. If the original score is strictly smaller
+than $U(s)$, replace that part by a numerical witness. Its identical
+state allows the same joins, since the overlap ranks can be relabelled
+and the slots still agree. Against the original scores of the pieces
+this gives a strict improvement in the clipped objective, as clipping
+cannot decrease any other contribution. Thus a discarded contribution
+cannot reach a retained parent score or the global target $z_*$.
+The draft transports this strict inequality across each attachment
+(\lean{transfer\_test}, \lean{attach\_peak}) and proves equality with
+the full coefficient at every stored row (\lean{optimal\_entry}).
+The equality of the two unrestricted optima now gives the claimed
+count (\lean{counter\_eq}). The numerical table supplies the row
+bound (\lean{optimal\_bound}) and the accepted schedule supplies
+the bag and fork bounds (\lean{selected\_size}).
+\end{proof}
+
+Using these counts at successive prefixes gives zero-based ranking
+and unranking of the optimal required subsets whenever the questions
+include all covers (\lean{Sheets.indices}). The target remains fixed
+as the prefix changes, even when that prefix excludes every winner.
+
+\paragraph{Written cost argument.}
+For $a$ processed vertices there are at most $(a+1)^a$ dense orders
+by encoding their ranks. Each contributes at most one unit to a given
+row, so stored magnitudes have the same bound (\lean{coefficient},
+\lean{optimal\_entry}). A direct implementation can enumerate bag
+orders by filtering rank words. Each fork uses a fixed number of
+nested scans over bag orders and child rows per output row. Partial
+sums of these products still have polynomial bit length, as do
+original and clipped scores. Repeating the numerical traversal at
+each node or asking one count per cover costs only a polynomial
+factor. Together with the proposed search bound this gives the
+written estimate $2^{O((t+1)\log(t+2))}$ times a polynomial in input
+length for the two tasks and for indexing. Coding the signed tables
+and proving the bit and time costs in the machine model remain open.
+
+\subsection{The six-cycle construction}
+
+\paragraph{The six-cycle objective (tranches 23 and 27, unverified).}
+Let $D$ be a loopless digraph with $n$ vertices and $m$ arcs. Add two
+indices $a_e,b_e$ for each arc $e=(u,v)$ and take the two-level lift of
+the relation consisting of
+\[
+ u\to v,\qquad u\to a_e,\qquad a_e\to b_e,\qquad b_e\to v
+ \quad(e=(u,v)).
+\]
+There are $2n+4m$ vertices. The four displayed edges in the lift and
+the two private diagonals of $a_e,b_e$ form a six-cycle. A selection
+of three edges on this cycle would have to alternate by the degree
+bounds. In either alternation the equalities on selected edges and
+strict inequalities on the other three give a strict increase around
+a closed walk. Hence at most two edges per cycle are selected. The
+chosen original diagonals induce a DAG, since an arc between two of
+them forces a strict increase of their common endpoint ranks.
+
+Conversely, take any induced DAG on $U$ with topological ranks $f$,
+extended by zero off $U$. For $v\in U$ give both copies rank $4f(v)+4$.
+For other vertices use lower rank zero and upper rank $4\max f+8$
+(with empty maximum zero). Give the two private pairs of $e=(u,v)$
+the lower rank of $u$ plus one and plus two, respectively. All four
+displayed edges increase strictly, and exactly the desired diagonals
+have equal ranks. Thus the maximum bump count is $2m+n-\dfvs(D)$.
+With subtraction truncated at zero the jump number is
+$n+2m+\dfvs(D)-1$ (\lean{SixCycle.max\_bumps}, \lean{jumps\_optimal}).
+
+\begin{theorem}[projecting a witness, unverified]\label{thm:c6-projection}
+For an extension $w$ of the six-cycle order let $U(w)$ consist of
+the original indices whose two copies are consecutive. Then
+$D[U(w)]$ is acyclic. If $j_*$ denotes the jump number, then
+\[
+  0\le |V(D)\setminus U(w)|-\dfvs(D)
+       \le \operatorname{jumps}(w)-j_* .
+\]
+As $w$ ranges over the optimal extensions, the sets $U(w)$ range
+over \emph{all} maximum induced DAGs of $D$.
+\end{theorem}
+\begin{proof}
+Let $\alpha$ be the maximum size of an induced DAG. The argument
+above bounds the number of bumps of $w$ by $|U(w)|+2m$ before
+bounding $|U(w)|$ by $\alpha$. The difference from the optimum
+$\alpha+2m$ is at least $\alpha-|U(w)|$. This is exactly the
+excess size of the deletion set. The empty order gives zero on
+both sides (\lean{project\_extension}, \lean{deletion\_error}).
+
+Conversely, start with a maximum induced DAG on $U$. The rank
+construction and the path-block lemma give an extension $w$ with
+$U\subseteq U(w)$ and at least $|U|+2m$ bumps. This forces optimality
+and $U=U(w)$ by maximal size (\lean{lift\_induced}, \lean{optimal\_image}).
+This projection need not be injective. For example, with two isolated
+vertices the two private pairs can be ordered either way.
+\end{proof}
+
+\paragraph{Four bags per arc (tranche 27, unverified).}
+In a width-$t$ decomposition of the underlying graph of $D$, replace
+each vertex by both copies. Write $L_i,R_i$ for the lower and upper
+copies of index $i$. For each arc $e=(u,v)$ start at a doubled bag
+containing $L_u,R_v$. Abbreviate $a_e,b_e$ by $a,b$ and attach the
+following path of bags in the displayed order.
+\[
+  \{L_u,R_v,L_b\},\quad
+  \{L_u,L_b,R_b\},\quad
+  \{L_u,R_b,L_a\},\quad
+  \{L_u,L_a,R_a\}.
+\]
+Each step introduces one fresh vertex and repeats two vertices
+from the preceding bag. The old occurrences thus stay connected,
+and a fresh vertex starts with a single occurrence. In the draft
+\lean{TriangleBags.extend\_width} performs one step simultaneously
+for all arcs. The intermediate graph retains the chords from $L_u$
+to the new vertices so the next pair has a common bag. Restricting
+to the actual covers only removes edge obligations.
+
+The doubled bags have size at most $2(t+1)$. Whenever an arc exists
+its distinct endpoints require an original bag of size at least two,
+so $t\ge1$ and the new bags also fit. With no arcs there are no new
+bags. Thus the Hasse treewidth is at most $2t+1$ even for $t=0$
+(\lean{SixCycle.width}).
+
+\paragraph{Coding the reduction (tranches 25 and 27, unverified).}
+The input gives $n$ and a list of distinct loopless arcs on
+$\{0,\ldots,n-1\}$ in any order. Opposite arcs occupy different
+positions. Retain the original indices and set $a_e=n+2k$,
+$b_e=a_e+1$ for the arc at position $k$, starting at zero.
+Index $i$ has copies $2i,2i+1$. A matrix entry can be true only
+from an even row to an odd column. Divide both indices by two,
+rounding down, and accept equality or any of the four comparisons
+at a scanned position. Distinctness makes the position map bijective
+onto the list positions, so this test gives exactly the six-cycle
+order (\lean{scan\_iff}, \lean{rel\_target}).
+Transporting the bags and objective gives $N=2n+4m$,
+Hasse treewidth at most $2t+1$, and
+\[
+  \dfvs(D)=j-\max\{n+2m-1,0\}
+\]
+for the returned jump number $j$, including $n=0$.
+
+There are at most $n^2$ arcs. The unary input code has size at most
+$4(n+1)^3$, and $N\le4(n+1)^2$. Constructing the matrix costs
+polynomial time. Since $j\le N$, the input to the final subtraction
+also has polynomial size. In every cost model a jump algorithm of
+cost $T$ gives a feedback vertex algorithm of cost $p(D)+T(P_D)$
+for the constructed order $P_D$ and some $p$ polynomially bounded in
+$n+1$ (\lean{SixCycle.runs\_feedback}).
+
+An algorithm returning only an optimal vertex list also suffices.
+For $0\le i<n$, output $i$ precisely when the position of $2i+1$
+differs from the position of $2i$ plus one. The output is a list of
+distinct valid indices. Relabelling preserves positions, so
+Theorem~\ref{thm:c6-projection} makes this a minimum feedback vertex
+set (\lean{Instance.recover}). On the two opposite arcs between
+vertices zero and one, either singleton occurs as an answer.
+
+The returned list of $N$ vertices has code size at most $(N+1)^2$.
+Two searches per original vertex and filtering the first $n$ indices
+therefore cost polynomial time in $n+1$. The same one-call bound
+holds for writing the deletion list or computing its length
+(\lean{runs\_extract}, \lean{runs\_feedback\_of\_order}).
+
+\paragraph{Conditional time lower bound (tranches 25 and 27, unverified).}
+For a natural-valued factor $f$ the draft uses the power test
+\[
+ \forall d\in\mathbb N\ \exists C\in\mathbb N\ \forall w\in\mathbb N
+ \qquad (f(w)+1)^d\le C(w+2)^{w+1}.
+\]
+The draft \lean{fast\_iff\_binary} gives an equivalent time bound
+$2^{e(w)}(N+1)^c$ with a natural-valued exponent. Put
+$b(w)=\lfloor\log_2(w+2)\rfloor$. The condition on $e$ is
+\[
+ \forall d\in\mathbb N\ \exists n_0\ \forall w\ge n_0
+ \qquad d\,e(w)\le (w+1)b(w).
+\]
+This is the integer form of $e(w)=o((w+1)\log(w+2))$, since $b(w)$
+is positive and differs from the logarithm to base two by less than
+one. The identification with real asymptotic notation is on paper.
+
+To see the equivalence, first remove the constant in the power test
+on a tail. Test with $2d$, take $w\ge C$ so that
+$C\le(w+2)^{w+1}$, and take square roots. The power test survives
+replacing $f$ by $1+2f$, since the base $f+1$ just doubles.
+Choose $e(w)=1+\lfloor\log_2(f(w)+1)\rfloor$. Then $f(w)<2^{e(w)}$
+and eventually
+\[
+  2^{2d\,e(w)}
+   \le (2(f(w)+1))^{2d}
+   \le (w+2)^{w+1}
+   \le 2^{2b(w)(w+1)} .
+\]
+Conversely, for $f(w)=2^{e(w)}$ the exponent condition gives
+$f(w)^d\le 2^{b(w)(w+1)}\le(w+2)^{w+1}$ eventually.
+Replacing $f$ by $f+1$ costs a factor of at most $2^d$ in this
+inequality. A larger constant covers the finite prefix.
+
+Set $F(t)=\max_{0\le k\le 2t+1}f(k)$. In that range,
+$k+2\le(t+2)^2$ and $k+1\le2(t+1)$, so
+$(k+2)^{k+1}\le((t+2)^{t+1})^4$. Apply the power test with
+$4d$ at a maximizing $k$ and take fourth roots. Thus $F$ passes
+the same test with no monotonicity assumption on $f$. The test
+also survives adding a constant and multiplying by a constant.
+If $p(D)\le A(n+1)^b$ and $T(P)\le f(\tw(P))(N+1)^e$, with
+$\tw(P)$ measured on the Hasse diagram, the total time is bounded by
+\[
+  \bigl(A+5^e F(t)\bigr)(n+1)^{b+2e}.
+\]
+Thus a lower bound excluding such a feedback vertex algorithm in a
+given model excludes both a jump number algorithm and an algorithm
+returning any optimal extension in this time, even at height two
+(\lean{jump\_lower}, \lean{order\_lower}, \lean{binary\_lower}).
+
+In the usual algorithmic setting,
+\href{https://arxiv.org/pdf/1707.01470}{Bonamy et al., Theorem~2 and footnote~2}
+exclude $2^{o(t\log t)}n^{O(1)}$ time for Directed Feedback Vertex
+Set under ETH, using treewidth of the underlying undirected graph.
+An optimum answers the decision question by comparison with the
+budget. Parallel arcs can be coalesced, and vertices with loops are
+forced deletions whose number is added back. These operations do
+not increase treewidth, and the list conversion adds polynomial cost.
+This application of the external theorem is on paper. The Lean
+statement takes the feedback vertex lower bound in the chosen cost
+model as a hypothesis.
+
+\subsection{Orienting a supplied expression (tranche 26, unverified)}\label{sec:orientation}
+
+A clique-width expression here uses empty graphs, labelled vertices,
+disjoint union, recolouring every vertex of one label and joining two
+distinct labels. A directed join adds the first label's entire rectangle
+of arcs to the second. An undirected join adds both directions. Links
+may be repeated. We count one node per constructor, including unary
+operations. Each vertex has a distinct name throughout the expression.
+
+\begin{theorem}[orientation, unverified]\label{thm:orientation}
+Let a strict order and an undirected $k$-expression of length $L$ for
+its cover graph be given. There is a directed $4k$-expression of length
+at most $L(4k+1)^2$ for its covers. Erasing unary operations and colour
+names gives the same tree with the same vertex at each leaf.
+\end{theorem}
+\begin{proof}
+Write $D$ for the directed covers and $X$ for the vertices under a
+node. At each cut, vertices with the same current label have identical
+final undirected neighbours outside $X$. To see this by descent,
+keep a relation $F$ on current labels such that the final graph inside
+$X$ is the union of the current graph and the rectangles in $F$.
+At the root $F$ is empty. Descending through a link adds its rectangles
+to $F$, and descending through a recolouring pulls $F$ back along the
+colour map. At a union, restrict to a child. All contacts with the
+other child come from $F$, since the union itself has no cross edges.
+Contacts beyond the parent agree by the induction hypothesis.
+The argument works in both directions for directed inputs as well
+(\lean{Term.Context.child}).
+
+For $x\in X$ set $b_X(x)=1$ if some $D(x,z)$ has $z\notin X$,
+and zero otherwise. Suppose $a,b$ have the same label and bit.
+If $D(a,z)$ for an outside $z$ but $D(b,z)$ fails, then $D(z,b)$.
+The common bit is one, so there is an outside $y$ with $D(b,y)$.
+Now $a,z,b,y$ form a three-cover chain with adjacent ends, impossible
+in a strict order. Thus outgoing neighbours agree, and the undirected
+contacts determine the incoming ones as well (\lean{profile}).
+This is where the cover assumption enters. The order supplies its actual
+orientation.
+
+Compile a subterm into either requested palette $s\in\{0,1\}$.
+The invariant requires the induced directed graph $D[X]$ and final
+colours $(i,s,b_X(x))$ for vertices of original colour $i$.
+A singleton receives this colour directly. Ignore input links, since
+the invariant uses the final relation. An input recolouring changes
+just the base label $i$.
+
+At a union on $X=A\cup B$, compile the children in palettes zero and
+one. Scan ordered pairs of colours in opposite palettes. If some arc
+of $D$ has those endpoint colours, add the entire directed rectangle.
+Indeed, the source can be replaced by any vertex of its colour by the
+profile property in its child, and likewise for the target in the
+other child (\lean{Ready.cross}). All arcs within the children remain
+unchanged.
+
+Now clear the last bit of each colour with no outgoing arc beyond $X$.
+The old bit can only decrease, and all vertices of that colour agree
+on the new bit. Only then move both palettes to $s$. Each pass is
+idempotent, as is changing a single base label in a unary operation.
+For an idempotent map $f$, perform the recolourings $i\mapsto f(i)$
+with $i\ne f(i)$ in any order. Every destination is fixed, so no
+moved vertex moves twice in the pass (\lean{paints\_spec}).
+
+Writing $p=4k$, a union adds at most $p^2$ joins, $2p$ recolourings
+and the union itself. A unary node needs at most $p$ instructions.
+This gives the bound by induction. At the root the output palette is
+zero and all outgoing bits are zero (\lean{orient\_correct}).
+All new instructions other than the original unions and leaves are
+unary (\lean{convert\_cuts}). The bound counts emitted syntax.
+It does not charge the scans in the cost model.
+\end{proof}
+
+\paragraph{Which endpoints must be remembered?}
+Allow a directed expression for a relation $D$ containing all covers
+and contained in the strict order. This includes a DAG presenting the
+order by reachability, since a path witnessing a cover must be a single
+arc. For a feasible required subset $S$, an outgoing port at $X$ is
+a vertex of $X$ with a selected successor outside $X$. Incoming ports
+are defined dually. A vertex may be both.
+
+There is at most one port of each kind per label. Indeed, for selected
+pairs $(a,x),(b,y)$ leaving $X$ from a common label, the outside
+neighbourhoods give the comparisons $a<y$ and $b<x$. In a realizing
+extension with position map $\pi$,
+\[
+  \pi(a)<\pi(y)=\pi(b)+1,\qquad
+  \pi(b)<\pi(x)=\pi(a)+1.
+\]
+Thus $\pi(a)=\pi(b)$ and $\pi(x)=\pi(y)$. Injectivity identifies
+the two pairs. The incoming case exchanges the roles of the two
+sides (\lean{port\_unique}, \lean{dag\_ports}).
+
+\begin{lemma}[expression decisions, unverified]
+With $p$ labels in a fixed order, ask the following questions in
+postorder. At a vertex ask whether its incoming and outgoing slots
+are used, in that order. At a union ask for the two Boolean matrices
+of selected pairs of child labels, left to right and then right to
+left, each in row-major order. These bits distinguish all feasible
+required subsets.
+\end{lemma}
+\begin{proof}
+Inductively reconstruct the selected arcs inside each child and the
+vertices of its open slots. At a union a selected pair is recovered
+precisely when its tail is an outgoing port, its head is an incoming
+port in the other child and the corresponding matrix entry is set.
+Port uniqueness forces both endpoints (\lean{read\_cross}).
+An open slot survives exactly when no new pair used it, by the
+selected degree bounds. Unary operations change neither the internal
+selection nor the exposed vertices. The root contains every vertex,
+so the bits determine $S$ (\lean{questions\_separate}).
+
+There are two bits per vertex and $2p^2$ per union. For the output
+of Theorem~\ref{thm:orientation}, the original $L$ therefore bounds
+the question count by $L(2(4k)^2+2)$ (\lean{orient\_length}).
+\end{proof}
+
+Restrict the signed source-batch sum to the original integer optimum
+level and any prefix of these questions. Cancellation gives exactly
+the number of optimal required subsets in that prefix. The two
+branches partition the parent interval, and the lemma leaves
+at most one subset per complete answer vector. Thus ranking and
+unranking recover the vector at each valid index
+(\lean{annotationCount\_eq}, \lean{annotation\_inverse}).
+The reference sum still ranges over all Boolean matrices.
+This argument supplies neither a fast counter nor a test for arbitrary
+proposed annotations by a finite-state automaton.
+
+\subsection{Two extrema per colour (tranche 30, unverified)}\label{sec:extrema}
+
+A rank assignment selects precisely the horizontal covers.
+This lets us postpone every decision about an arc
+until the link that supplies it. A whole rectangle can then be tested
+using just two of its ranks.
+
+\begin{theorem}[supplied Hasse expression, draft]\label{thm:extrema}
+Given a directed $k$-expression for the covers of an $n$-element
+order, the recurrence below returns the histogram of feasible required
+subsets by cardinality and the jump number. With $p=2k$ there are
+at most
+\[
+  M(n,k)=(n+1)(p+1)^p 2^p
+\]
+stored rows per node. A union tests orders on at most $4k$ tokens.
+For an undirected expression and the order, substitute $4k$ for $k$
+using Theorem~\ref{thm:orientation}.
+\end{theorem}
+\begin{proof}
+\emph{Processing each arc once.}
+At a node keep a relation $F$ on current colours. A pair belongs to
+$F$ when a link strictly above the node will add the whole rectangle.
+Start with the empty relation. Going down through a paint with colour
+map $q$, pull $F$ back along $q$ on both arguments. Give both children
+of a union the same $F$. At a link $i\to j$ add $(i,j)$ to the
+relation passed down. The graph processed at a node consists of its
+syntactic arcs outside the rectangles in $F$.
+
+In particular, the child of a link has no processed arc in that
+rectangle. On the way up, skip the link if $(i,j)\in F$ and insert
+the entire fresh rectangle otherwise (\lean{shadow\_skip},
+\lean{shadow\_fresh}, \lean{shadow\_fill}). This also handles partial
+overlap. For example, link a single $a$ to $b$, then merge the colour
+of $a$ with that of a new vertex $c$ and repeat the link. The lower
+link is skipped and the upper one supplies both arcs.
+
+\emph{Rows.}
+On the current vertex set $A$ take each dense order $f$ nondecreasing
+on the processed arcs, with at most one incoming and one outgoing tied
+arc per vertex. Let $s$ count the tied arcs. As in
+Section~\ref{sec:signed-tables}, add $(-1)^{r(f)+s}$ to the row of
+degree $s$ and the following state. Give every occupied colour two
+tokens, its minimum and maximum. Store their joint weak order. Mark
+the minimum available if exactly one vertex attains it and that vertex
+has no incoming tied arc. Mark the maximum by the dual outgoing test.
+The flags refer to independent directions, even on a singleton.
+The set of occupied colours depends only on the syntax.
+
+On an empty graph with no vertices there is one contribution $+1$ in
+degree zero. A single vertex contributes $-1$ with equal ranks and
+both flags set. A paint takes the least of the old minima and the
+greatest of the old maxima in each new colour. A flag survives exactly
+when a single old colour attains that extreme and its flag was set.
+Compress the remaining order. Since all levels already carry signs,
+this projection has no extra factor (\lean{ready\_group}, \lean{paint\_view}).
+
+\emph{Fresh links.}
+An empty rectangle changes nothing. Otherwise let $u$ be the maximum
+of the source and $v$ the minimum of the target. If $u<v$, keep the
+row unchanged. If $u>v$, reject it. In the equality case every
+maximizer is tied to every minimizer. The two degree bounds force
+both sets to be singletons and both slots to be free. Conversely
+these conditions suffice, since all other arcs of the rectangle
+increase strictly. Clear exactly these two flags, raise the degree
+by one and negate the coefficient (\lean{clear\_of\_fill},
+\lean{clear\_fill}, \lean{connect\_total}).
+
+\emph{Unions.}
+Temporarily distinguish the child colours by a side bit. For two
+rows enumerate the weak orders on their combined tokens that induce
+the two stored orders. If the child tokens occupy $a,b$ distinct
+levels respectively and the combined tokens occupy $m$, add the
+degrees and multiply the coefficients with the correction
+\[
+                         (-1)^{a+b+m}.
+\]
+Carry over both sets of flags, then erase the side bit by the paint
+rule. No arcs are processed between the two sides at this step.
+
+To justify the correction, fix the full child orders on disjoint
+sets $A,B$. Choose an attaining vertex for each token, and let $C$
+be the set of chosen vertices. The choice is only for the proof.
+Tokens naming the same vertex already tie in their child, so a
+compatible merged order gives exactly one order on $C$ with $m$
+levels. First glue $C$ to $B$. Their overlap carries $b$ levels.
+Next glue $A$ to $B\cup C$. Here the overlap is $A\cap C$, with
+$a$ levels. The two applications of signed gluing sum over all
+possible hidden ranks and give exactly the displayed correction
+to the two child charges. Repeated representatives cause no
+additional factor. Disjointness makes the tied arc counts additive
+(\lean{named\_bridge}, \lean{weave\_integral}, \lean{fork\_total}).
+
+Induction now gives the signed sums at every node
+(\lean{build\_total}, \lean{table\_total}). Sum the root rows at
+each degree and multiply by $(-1)^n$. The cancellation in
+Section~\ref{sec:signed-tables} leaves one unit per feasible subset.
+In particular the two-element antichain contributes one unit in
+degree zero, although both permutations realize it. The greatest
+degree with a positive coefficient equals the maximum bump count by
+Theorem~\ref{thm:objective}. Subtract it from $\max(n-1,0)$
+(\lean{histogram\_eq}, \lean{best\_eq}, \lean{jump\_eq},
+\lean{undirected}).
+
+There are at most $p$ stored tokens and $n+1$ degrees. Dense ranks
+and flags give the stated row bound, including zero coefficients.
+Each absolute entry on $d$ vertices is at most $(d+1)^d$, by counting
+all dense orders. The rectangular scan over output rows, pairs of
+child rows and joint orders therefore tests at most
+$M(n,k)^3(4k+1)^{4k}$ combinations per union
+(\lean{table\_length}, \lean{entry\_bound}, \lean{candidate\_bound}).
+\end{proof}
+
+\paragraph{Example.}
+Take four disjoint chains of 36 vertices each. Three colours suffice.
+Keep one colour on the last vertex of a chain, one on the new vertex
+and one for all retired vertices. Link the last to the new, retire
+the last and recolour the new. Retire the final vertex of each chain
+before taking the unions. Concatenation realizes every one of the 140
+covers at once, so the histogram is $(1+z)^{140}$. Its central
+coefficient exceeds $2^{128}$ even though only six tokens per
+stored row are needed.
+
+\paragraph{Written time estimate.}
+Enumerate orders by assigning bounded ranks to the tokens and checking
+density. Each assignment is checked once. A direct scan takes polynomial
+work per combination, including testing agreement, comparing extrema
+and adding signed products. When adding $N$ signed products of
+absolute value at most $U$, every partial sum has magnitude at most
+$NU$. Its bit length is polynomial in $k$ and $n$. The future
+relations need only $k^2$ bits per node. For length $L$ this gives
+$2^{O(k\log(k+2))}(n+L+1)^{O(1)}$ time, including the conversion of
+Section~\ref{sec:orientation} when needed. The formal definitions use
+finite sums and classical choices. Machine costs remain open. The
+recurrence assumes exact covers. For instance, adding the transitive
+shortcut of a three-chain would reject the all-tied order at the
+degree test. The annotation result for general presentations in
+Section~\ref{sec:orientation} has a different scope.
+
+\subsection{Removing shortcuts from a directed presentation (tranche 31, unverified)}
+\label{sec:dag}
+
+Let $D$ be a finite acyclic digraph and write $x<y$ for existence
+of a nonempty directed path. The input in this section is a directed
+expression for $D$ with a listing of the vertices. The order and
+its covers can both be computed from these data. To test $x<y$,
+flood backwards from $y$ with waiting allowed, then test for an
+actual arc from $x$ into the flooded set. This also detects nonempty
+walks on the diagonal before acyclicity is assumed
+(\lean{Dag.path\_iff}, \lean{Dag.strict}).
+
+\begin{theorem}[directed transitive reduction, draft]\label{thm:dag}
+For a directed $k$-expression of length $L$ presenting $D$ on $n$
+vertices, put $p=3k4^k$. There is a directed expression for the
+covers of $<$ on $p$ labels with at most
+\[
+                       L(1+\min\{n,p\})^2
+\]
+nodes. It preserves the binary tree after deleting unary operations
+and preserves linearity. Its symmetric reading presents the
+undirected cover graph.
+\end{theorem}
+
+\begin{proof}
+At a cut $X$ of the original expression with current colours $c$,
+refine the colour of $x\in X$ to
+\[
+  \left(c(x),\ \{c(v):v\in X,\ x<v\},\
+                 \{c(v):v\in X,\ v<x\}\right).
+\]
+All comparisons use paths in the full $D$. For example, if the
+middle vertex of a three-chain lies outside $X$, its two ends
+can still be comparable inside the displayed sets.
+
+Suppose $x,y$ have equal refined colours and $z\notin X$.
+Copy a path from $x$ to $z$ to one from $y$ to $z$. A single arc
+copies by the outside neighbourhood property of
+Section~\ref{sec:orientation}. Otherwise let $v$ be the penultimate
+vertex. If $v\notin X$, copy the shorter path to $v$ by induction
+and keep the last arc. If $v\in X$, choose $v'\in X$ of its colour
+with $y<v'$. Then $v'\to z$ is an arc by the same neighbourhood
+property. In both cases the copied path still has an intermediate
+vertex. Swapping $x,y$ gives equality of both reachability and
+existence of an intermediate vertex, hence equality of outside
+covers. Reverse all arcs for the incoming assertion
+(\lean{Dag.outside}).
+
+Thus an entire child class takes one parent name. For vertices
+already in the child apply the base recolouring to both colour
+sets. For vertices added by a union use the equality of outside
+comparisons just proved (\lean{Dag.stable}). These are the only two
+sources of colours in a parent set.
+
+Use three banks of $k4^k$ names. Each compiled fragment represents
+the final covers induced by that cut. A leaf receives its refined
+name directly. Ignore input links, since the induced covers already
+account for their effect. At a union put the two children in separate
+banks and insert each ordered cross rectangle containing some final
+cover. Either endpoint can be replaced by any vertex of its child
+class, so these rectangles are exact (\lean{Dag.Split.cross}).
+For both unions and paints, send the occupied names to their parent
+names in the spare bank, then move them to the requested bank.
+The temporary bank prevents collisions even when a change of names
+contains a permutation. Each pass consists of ordinary idempotent
+recolourings (\lean{Dag.route\_spec}, \lean{Dag.assemble\_spec}).
+
+With a listing without repetitions, each pass sees at most
+$m=\min\{n,p\}$ names. Even a union emits at most $1+m^2+2m$
+nodes in addition to its children. All extra instructions are
+unary. This proves the bounds and the claims about the syntax
+(\lean{Dag.label\_card}, \lean{Dag.fromTerm\_size}).
+Reading both directions of every join gives the symmetric version
+(\lean{Dag.fromTerm\_correct}).
+\end{proof}
+
+Applying Theorem~\ref{thm:extrema} to this output gives the histogram,
+maximum bump count and jump number for the reachability order
+(\lean{Dag.answers}, \lean{Dag.coded}). For example, two colours
+suffice to introduce a new sink after every vertex of a transitive
+tournament and then merge all colours. On 24 vertices the conversion
+leaves 23 of 276 arcs. The resulting polynomial is $(1+z)^{23}$.
+
+\subsection{Indexing by two bits per vertex (tranche 31, unverified)}
+\label{sec:slots}
+
+Fix a listing of the vertices. Ask at each vertex whether an incoming
+arc is required, then whether an outgoing arc is required. These
+questions use the selected arcs alone. Extra bumps in a realizing
+extension do not change the answers.
+
+\begin{theorem}[indices from histograms, draft]\label{thm:slots}
+The $2n$ bits determine a feasible required subset. For each
+cardinality, the subsets can be ranked and recovered in lexicographic
+order of their bits using unconditioned histograms on expressions with
+two additional colours. Each prefix count uses at most $(2n+1)^2$
+different augmented expressions, each with at most $4n^2$ extra
+vertices. At the largest feasible cardinality every valid index
+also gives a minimum-jump extension.
+\end{theorem}
+
+\begin{proof}
+\emph{Decoding.}
+Make a bipartite candidate matrix of covers from occupied outgoing
+slots to occupied incoming slots. In parallel, every row with a
+single candidate reserves its column. Delete all other entries in
+those columns. For a promised selection $S$, all its entries survive,
+since a singleton row must have found its true match.
+
+Take a feasible labelling $f$ for $S$. Among rows with an extra
+candidate choose $x$ maximizing $f(x)$. For every extra entry
+$x\to y$, let $u\to y$ be the true match. Then $f(x)<f(y)=f(u)$,
+so $u$ has no extra candidate. It reserves $y$. Thus $x$ loses
+all its extra entries in this round. At most $n$ rounds leave
+precisely $S$ (\lean{Slots.decode\_eq}, \lean{Slots.recover\_eq}).
+This argument also works for any feasible selection in the labelling
+model. The matrices in the earlier expression questions can therefore
+be dropped when indexing complete solutions globally.
+
+\emph{Empty and occupied slots.}
+Let $A$ be the set of slots required empty and $B$ the set required
+occupied. A common slot makes the answer zero. Otherwise write
+$u=|A|$, $v=|B|$. For each slot in $A$ attach $a$ private leaves,
+and for each slot in $B$ attach $b$. For an incoming slot these
+are sources pointing to its vertex. For an outgoing slot they are
+sinks reached from it. Replace each old singleton in the syntax
+by its directed star. Introduce each leaf with a temporary colour,
+link in the requested direction and move it to a permanently retired
+colour. Both colours are distinct from all original colours.
+Each new vertex costs four nodes, including its own leaf and union
+(\lean{Slots.star\_nodes}, \lean{Slots.decorate\_correct}).
+No new leaf can be internal to a directed path, and each has one
+neighbour. Thus these are still covers.
+
+For any old selection $S$, each free slot can use at most one
+of its new leaves, and occupied slots can use none. All choices
+are independent. Raise every old level by one. Give each chosen leaf
+its owner's level and every unchosen leaf a level one lower or higher
+as its direction requires. Conversely restriction recovers $S$ and
+the chosen leaves uniquely. Each chosen leaf raises the degree by one
+(\lean{Slots.feasible\_attach}, \lean{Slots.representation},
+\lean{Slots.card\_attach}). Thus with $r(S),s(S)$ the numbers of
+free slots in $A,B$ respectively, the augmented histogram is
+\[
+ H_{a,b}(z)=\sum_{S\ \mathrm{feasible}}
+   z^{|S|}(1+az)^{r(S)}(1+bz)^{s(S)}
+\]
+(\lean{Slots.product\_value}, \lean{Slots.expansion\_sample}).
+For one cover with 17 extra sinks at its tail and 23 extra sources
+at its head this gives $(1+17z)(1+23z)+z=1+41z+391z^2$.
+
+\emph{Three grids.}
+Obtain the histograms for $0\le a\le u$ and $0\le b\le v$.
+This uses $(u+1)(v+1)$ expressions with $ua+vb\le (2n)^2$ extra
+vertices each. At a fixed $z\in\{1,\ldots,n+1\}$ view the displayed
+sum as a polynomial in $X=1+az$ and $Y=1+bz$. The two grids have
+distinct coordinates in their respective variables. Extract the
+coefficient of $X^uY^0$. Exactly the selections with every slot in
+$A$ free and none in $B$ free survive. Now extract the coefficient
+of $z^j$ from these $n+1$ values. This suffices because there are
+at most $n$ selected arcs before augmentation.
+
+For completeness, let the desired functional take $X^m$ to $w_m$
+for $0\le m\le d$ on distinct nodes $x_0,\ldots,x_d$. For $d=0$
+use weight $w_0$. Otherwise compute weights $b_i$ on the first $d$
+nodes for moments $w_{m+1}-x_dw_m$, $0\le m<d$. Set
+\[
+ a_i=b_i/(x_i-x_d)\quad(i<d),\qquad a_d=w_0-\sum_{i<d}a_i.
+\]
+The zeroth moment is correct by construction. Consecutive moments
+$M_m=\sum_i a_ix_i^m$ satisfy
+$M_{m+1}-x_dM_m=w_{m+1}-x_dw_m$, proving the claim by induction
+(\lean{Slots.Grid.power}). Taking $w_m$ to be the indicator of the
+wanted exponent gives the extractions above
+(\lean{Slots.conditioned}, \lean{Slots.query\_eq}).
+
+\emph{Recovery.}
+The two child counts partition each prefix interval, with the zero
+branch first. Decoding proves that every final nonempty interval
+contains one subset. The prefix procedure therefore returns the
+selection at each valid zero-based index and inverts its rank
+(\lean{Slots.indices}). At maximum cardinality, realize the subset
+by stable refinement. Any additional bump would contradict maximality.
+Index zero always exists, including on the empty input
+(\lean{Slots.nonempty\_top}, \lean{Slots.listAt\_correct}).
+Together with Theorem~\ref{thm:dag} this gives
+\lean{Slots.dag\_witness}.
+\end{proof}
+
+\paragraph{Written time estimate and scope.}
+In the extraction, store each grid of values and each vector of
+weights once. Equivalently, on integer nodes use the coefficients
+of the Lagrange basis polynomials
+$\prod_{\ell\ne i}(X-x_\ell)/(x_i-x_\ell)$.
+There are $O(n+1)$ factors with integer entries of magnitude
+$O((n+1)^2)$ per polynomial. The sum of absolute coefficients of
+the numerator is at most $\prod_{\ell\ne i}(1+|x_\ell|)$, and
+the denominator is a product of nonzero differences. Even taking
+a common denominator by multiplication over all three grids costs
+polynomially many bits. The augmented histograms also have polynomial
+bit length, since there are at most $n+4n^2$ vertices and every
+subset is a Boolean matrix. Evaluation at $z\le n+1$ preserves this
+bound. A rank or recovery needs at most $2n$ branch counts.
+
+For an exact directed cover expression take $p=k$, for an undirected
+cover expression with its order take $p=4k$, and for a directed DAG
+take $p=3k4^k$. Precompute reachability and covers and scan the
+vertices and pairs at each cut to obtain the needed colour classes.
+Section~\ref{sec:extrema} with $p+2$ colours gives the written
+bound $2^{O((p+1)\log(p+2))}(n+L+1)^{O(1)}$ for the unweighted
+tasks. In particular the dependence on $k$ for a general DAG is
+larger than for exact covers. The Lean drafts use finite sums and
+rational operations. They do not charge this implementation or
+claim the same reduction for arbitrary weights. The indices refer
+to required subsets. Many extensions can realize one subset.
+
+\subsection{Decoding a supplied slot word (tranche 32, unverified)}
+\label{sec:slot-machine}
+
+The last step of Section~\ref{sec:slots} can use the order matrix
+directly. Number the vertices from $0$ to $n-1$. In a Boolean word $b$,
+positions $2x$ and $2x+1$ describe the incoming and outgoing slots
+of $x$, respectively. Read a missing bit as false and ignore bits
+beyond the first $2n$.
+
+\begin{theorem}[time from a supplied word, draft]
+In every cost model there are constants $C,e$ such that on an order
+matrix and a word of length at most $2n$ the decoder returns a vertex
+list in at most $C(n+1)^e$ steps. If the word encodes a feasible
+required subset, the list is a linear extension containing all its
+arcs as bumps. In particular the word of any valid index at maximum
+cardinality gives a minimum-jump extension.
+\end{theorem}
+
+\begin{proof}
+Store the candidate matrix as a list, with cell $(x,y)$ at $xn+y$.
+Compute the covers from the order. Set a cell precisely for a cover
+$x\to y$ with $b_{2x+1}=b_{2y}=1$. These offsets agree with the
+positions in the list of questions (\lean{Machine.question\_index}).
+
+Each of $n$ passes writes a fresh matrix. Retain a set cell $(x,y)$
+if every row whose only set cell is in column $y$ is row $x$.
+All tests read the previous matrix. For example, if two singleton
+rows demand the same column, both cells disappear. This rule agrees
+cell by cell with the column reservations in Section~\ref{sec:slots}
+(\lean{Machine.relation\_advance}). Induction on the passes gives
+agreement with the abstract decoder on every word
+(\lean{Machine.run\_eq}). On a feasible word the matrix therefore
+recovers the required subset exactly. Stable refinement gives the
+claimed vertex list (\lean{Machine.realize\_flags}). A smaller
+subset may admit additional bumps. The procedure makes no promise
+to detect an infeasible word.
+
+For the cost, enumerate the pairs by a product of two lists of length
+$n$. Reading a cell and testing a whole row or column use list
+operations and bounded universal tests. The initial matrix and every
+pass result have length $n^2$, hence code size at most $3n^2+1$
+(\lean{Machine.prefix\_size}). This bounds the accumulator throughout
+the fold. The polynomial time rules for a bounded fold and for stable
+refinement now apply, including cover extraction
+(\lean{Machine.pts\_run}, \lean{Machine.pts\_vertices}). The size of
+the coded input plus one is at most $12(n+1)^2$ when $|b|\le 2n$.
+Substitution gives the asserted bound (\lean{Machine.vertices\_time}).
+
+For a supplied directed expression of the covers, each conditioned
+size class injects into the Boolean functions on the $2n$ slots,
+so each query answer is at most $2^{2n}$ (\lean{Machine.query\_bound}).
+Unranking emits one bit per question, hence exactly $2n$ bits
+(\lean{Machine.word\_length}). The decoded matrix is the indexed
+subset, and at a valid maximum index the output realizes that
+subset optimally (\lean{Machine.run\_index},
+\lean{Machine.vertices\_index}).
+\end{proof}
+
+The time bound starts with the word supplied. Computing it from
+the expression and index still uses the uncharged queries of
+Section~\ref{sec:slots}. The accumulator bound concerns the matrix
+alone. It gives no peak space estimate for the entire computation.
+
+\subsection{A linear expression for the lower bound (tranche 28, unverified)}
+\label{sec:thin}
+
+In thin Hitting Set we are given $m$ subsets of a $q$ by $q$ grid,
+each containing at most one cell in each row. Write $I(c,r)$ for the
+column specified by set $c$ in row $r$, or $\bot$ if there is none.
+We seek a function $f$ choosing one column per row such that every
+set $c$ has a row $r$ with $I(c,r)=f(r)$. We number rows, columns
+and sets from zero. The separator marks below use the interval idea
+of \href{https://arxiv.org/pdf/1707.01470}{Bonamy et al., \S6,
+Lemma~17}. We enforce the interval constraints directly by pairs of
+vertices in an induced DAG.
+
+\begin{theorem}[thin sets, unverified]\label{thm:thin}
+The construction below gives a height-two order on $N$ vertices
+whose jump number decides thin Hitting Set. From any optimal extension
+one can read a word that hits all the sets whenever a solution exists.
+The Hasse graph has treewidth at most $8q+1$ and pathwidth at most
+$8q+5$. A single linear expression on $8q+7$ labels with at most
+$(N+1)^2$ instructions presents the directed covers when links are
+directed and the Hasse graph when links are undirected.
+\end{theorem}
+
+\begin{proof}
+Make a digraph $D$ with a core of $q$ row vertices $R_r$ and $q+1$
+marks $B_0,\ldots,B_q$. Add $B_i\to B_j$ for all $i<j$.
+For each set $c$ and row $r$ add two vertices $u_{cr},v_{cr}$ and
+the four arcs of
+\[
+ B_j\longrightarrow u_{cr}\longrightarrow R_r
+     \longrightarrow v_{cr}\longrightarrow B_{j+1}.
+\]
+Use $j=I(c,r)$ for a present cell. For a missing cell take $j=r$
+and add both arcs between $u_{cr}$ and $v_{cr}$. Within a set, add
+both arcs between any two local vertices belonging to different rows.
+There are no other arcs. Put
+\[
+ n=|V(D)|=2q+1+2qm,\qquad a=|E(D)|,\qquad H=2q+1+2m.
+\]
+
+An induced DAG keeps at most two local vertices per set, since any
+two from distinct rows form a directed cycle. Map a retained local
+vertex to its set and its kind ($u$ or $v$), leaving each core
+vertex in a slot of its own. This map is injective. Thus $H$ is
+an upper bound, and equality forces the whole core and a complete
+pair at a present cell of each set (\lean{Thin.slot\_inj}, \lean{Thin.full}).
+
+For a hitting word $f$, retain the core and one witnessing pair
+per set. Give $B_i$ rank $4i$, $R_r$ rank $4f(r)+2$ and the retained
+$u_{cr},v_{cr}$ ranks $4f(r)+1,4f(r)+3$. All retained arcs increase.
+Conversely, at equality each retained pair puts its row strictly
+between two consecutive marks in every topological order. The marks
+increase, so pairs surviving in different sets for the same row
+specify the same column. Read the column of the first such set for
+each row, using $r$ itself if no pair survives for row $r$. This
+decoder uses the input table and the retained vertices (\lean{Thin.assign\_hits}).
+It follows that the largest induced DAG has size $H$ exactly on
+yes-instances. An empty set prevents equality, including when $q=0$.
+
+Apply the six-cycle construction to $D$. Now $N=2n+4a$. The greatest
+bump count reaches $H+2a$ precisely on yes-instances. Since $n\ge1$,
+the equivalent test for the jump number $J$ is
+\[
+ J+1+H=2n+2a .
+\]
+This form works even when $H>n$. Given just an optimal extension,
+apply Theorem~\ref{thm:c6-projection} and check the decoded word
+(\lean{Thin.hits\_iff\_jumps}, \lean{Thin.hits\_iff\_assignment}).
+
+To bound the widths, give each core vertex the integer interval
+$[0,m]$ and each local vertex of set $c$ the point $c$. Use one
+label per core vertex and two per row for the local vertices,
+reusing them across sets. At every time each of the $4q+1$ labels
+occurs at most once. The intervals of adjacent vertices overlap.
+The bags at successive times thus give a path decomposition of
+width at most $4q$ (\lean{Intervals.path}). The triangle bags
+of the six-cycle reduction give treewidth at most $8q+1$.
+
+For the path bound, expand each time to a block of $a+1$ times.
+Give both copies of each source vertex all the blocks of its interval
+and distinguish their labels by a bit. Number the arcs injectively
+from $0$ through $a-1$. Put the four private vertices of arc $e$
+at its index within the first common block of its endpoints.
+Distinct arcs receive distinct times even when they share endpoints.
+The same four labels therefore suffice for all private vertices.
+This gives $2(4q+1)+4$ labels and pathwidth at most $8q+5$
+(\lean{SixCycle.layout\_hasse}, \lean{Thin.target\_path}).
+
+Finally, sort vertices by increasing interval start. Reserve one
+more label for retired vertices. Before inserting a singleton,
+repaint the previous occupants of its label to the retired label.
+Any earlier neighbour still has an interval containing the new start.
+Its label therefore still identifies it uniquely, and differs from
+the new label. Insert both directions of contact as prescribed by
+the final digraph, using one link per arc to an earlier vertex.
+Previously inserted pairs are unaffected (\lean{Sweep.introduce\_pins},
+\lean{Sweep.linked}). Symmetric links add exactly the reverse arcs
+as well. Starting from the empty term, vertex number $i$ from zero
+costs a paint, a leaf, a union and at most $2i$ links. Hence
+$1+\sum_{i=0}^{N-1}(3+2i)=(N+1)^2$ bounds the length
+(\lean{Sweep.emit\_spec}, \lean{Thin.reduction}).
+\end{proof}
+
+\paragraph{Time accounting and its limits.}
+Put $s=q+m+1$. We have $n\le s^2$ and $a\le n^2$, hence
+$N+1\le 7s^4$. For the emitted length $L$, $N+L+1\le98s^8$.
+Write $Pf(t)=\max_{0\le k\le2t+1}f(k)$. Applying this operation three
+times covers every $k\le8q+7$ and preserves the power test above.
+For overhead at most $Cs^b$ and one call of cost $f(k)(N+L+1)^e$,
+the draft \lean{Thin.one\_call} gives the bound
+\[
+ \bigl(C+98^e(P^3f)(q)\bigr)s^{b+8e}.
+\]
+The arithmetic assumes the overhead bound. In the usual algorithmic
+setting one can enumerate the source arcs by scanning vertex pairs,
+number them in scan order, compute the intervals, sort by start,
+and scan earlier vertices for each new one. These operations and
+decoding take polynomial time. Thus Theorem~\ref{thm:thin} and the
+thin Hitting Set lower bound recalled in
+\href{https://arxiv.org/pdf/1707.01470}{Bonamy et al., Theorem~16}
+exclude $2^{o(k\log k)}(N+L+1)^{O(1)}$ time under ETH for either
+output with either supplied linear expression. A polynomial in $q$
+is absorbed in $2^{o(q\log q)}$. This last implication is a written
+argument. The Lean draft does not charge the thin input encoding,
+the expression compiler or the word decoder in the machine model,
+and does not derive the source lower bound from ETH.
+
+\section{Scope of verification and open problems}\label{sec:open}
+
+The following claims remain outside the verified results.
+\begin{enumerate}
+\item \textbf{The running time parameterized by treewidth.} The audited cost bound uses the depth of a supplied schedule (Theorem~\ref{thm:time}). The binary solver removes height from the bag bound. The coded cost proofs for the search and the final traversal in Section~\ref{sec:automatic} await verification. Exact width determination within this time bound and explicit decomposition output remain open.
+\item \textbf{Hardness with a supplied forest deletion set.} The draft counting transfer still needs the source hardness theorem for extension counting with deletion to stars.
+\item \textbf{The signed preorder dynamic programme.} The recurrence and row bounds in Section~\ref{sec:signed-tables} await verification. Machine implementations and binary time bounds for conditioned counts, ranking and unranking remain open.
+\item \textbf{The clique-width extensions.} Sections~\ref{sec:orientation} through~\ref{sec:slot-machine} await verification. The draft decoder charges the steps from a supplied word to a vertex list. The directed DAG reduction bypasses the proposed annotation automaton. Formal machine costs for conversion, signed tables, interpolation and indexing remain open, as do expression finding and the separate automaton construction.
+\item \textbf{Both ETH lower bounds.} The coded six-cycle reduction, witness projection and conditional time transfers for both output formats await verification. Deriving the source lower bound from ETH in the formal model remains open. The direct thin Hitting Set reduction in Section~\ref{sec:thin} and its expression and size bounds await verification. Its machine costs and the application of the source lower bound are written arguments.
+\item \textbf{Attribution and prior art.} Philip and V\r{a}gset (SoCG 2026, \S5 and Table~1) give the tight $2^{\Theta(w\log w)}$ dependence for bipartite alternating-cycle-free (uniquely restricted) matching, with a lower bound already at maximum degree four. The note's six-cycle reduction is a separate, shorter proof of that lower bound and no priority is claimed. No firstness is claimed for the two-level lift either. Two earlier results bound what the present corollary can mean: Dittmer and Pak proved that counting the linear extensions of posets of height two is \#P-complete, resolving the conjecture of Brightwell and Winkler (\href{https://arxiv.org/abs/1802.06312}{arXiv:1802.06312}, Electron.\ J.\ Combin.\ 27 (2020)), and Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph (\href{https://doi.org/10.4230/LIPIcs.ESA.2016.39}{ESA 2016}). The corollary transfers the second intractability from the extensions of a poset to the minimum-jump extensions of a poset of height two; it does not sharpen either result. Kratsch and Kratsch (IPEC 2013) give parameterized algorithms for the jump number in the poset width, a different parameter.
+\end{enumerate}
+
+\section*{Acknowledgements}
+
+The development imports the Hasse-treedepth development of PR~\#191 (cost models, the tree machine, W[1] and the corollary \lean{fpt\_of\_w1}) and keeps its conventions.
+
+\end{document}
