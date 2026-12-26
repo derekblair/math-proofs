@@ -52,7 +52,7 @@ private theorem project {i j : I ⊕ E} (h : Anc (parent F host) i j) :
     Anc F.parent (Sum.elim id host i) (Sum.elim id host j) := by
   induction h with
   | refl => exact .refl
-  | tail _ hp ih =>
+  | tail _prior hp ih =>
     rename_i k l
     cases k with
     | inl a =>

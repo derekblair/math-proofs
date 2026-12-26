@@ -93,7 +93,7 @@ private theorem visit_step (nd : xs.Nodup) (h : ℕ) (D B : Finset ℕ) (H : Gra
   | succ h =>
     rw [indexed] at fit
     rw [step]
-    simp only [Nat.succ_ne_zero,if_false,len]
+    simp only [Nat.succ_ne_zero,ite_false,len]
     by_cases small : D.card ≤ 5*k+1
     · rw [if_pos small,Schedule.Fits] at fit
       simp only [if_pos small,List.take_of_length_le fit.1]

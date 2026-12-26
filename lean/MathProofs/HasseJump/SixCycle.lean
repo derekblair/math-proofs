@@ -192,7 +192,7 @@ private theorem paired_ok (lo hi : Index D → ℕ) (le : ∀ i, lo i ≤ hi i)
     exact Prod.ext (ey.trans ez.symm) (hy.trans hz.symm)
   · intro x y h
     obtain ⟨hx,hy,e⟩ := (covers_lift _).mp ((coversB_eq_true _).mp h)
-    simp only [hx,hy,Bool.false_eq_true,if_false,if_true]
+    simp only [hx,hy,Bool.false_eq_true,ite_false,ite_true]
     constructor
     · exact fun hs => ((paired_iff D).mp hs).2.2.2
     · intro hs

@@ -169,6 +169,6 @@ theorem run_correct (p : Poset) (k : ℕ) (r : Matrix)
     ∃ u ∈ exts P.rel univ, run P k r = u.map Fin.val ∧
       ∀ v ∈ exts P.rel univ, bumpWeight P.rel (scores P.N r) v ≤ bumpWeight P.rel (scores P.N r) u := by
   exact run_checked p k r
-    (accepts_of_width _ _ (by simp) (List.nodup_finRange _) hw)
+    (accepts_of_width (List.finRange p.code.N) _ (by simp) (List.nodup_finRange _) hw)
 
 end HasseJump.Frontier.Transfer
