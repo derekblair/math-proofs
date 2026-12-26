@@ -132,7 +132,7 @@ def opener(tensor):
         ram.data[:size] = [0]*size
         for src, _, D, ids, code in directory:
             assert D % q and code >> L == len(src)*len(ids)
-            engine.place(ram, len(src), ids, tape, code % (1 << L))
+            engine.place(ram, len(src), ids, tape, code % (1 << L), alpha)
         replay(directory_plan(directory, c(n)), ram, stats)
         ram.data[len(tape):size] = [-1]*cap
         edges = {}
@@ -185,6 +185,13 @@ def main():
                 check(A, e, i % 2 == 0)
     assert stats['scalar_products'] == stats['crops']+47*stats['tensor_nodes']
     assert stats['crops'] == 18*stats['pivots']
+    for n in [*range(257), *(2**j+e for j in range(9, 65) for e in (-1, 0, 1))]:
+        H = c(n)
+        for alpha in (0, 16, 64):
+            width = max(alpha, c(H*n*n+2+522*n*n))
+            assert width <= max(alpha, 10+3*H)
+            assert H*n*n+1+522*n*n < 1 << width
+            stats['widths'] += 1
     print('inverse', stats)
     check_streams(tensor)
 

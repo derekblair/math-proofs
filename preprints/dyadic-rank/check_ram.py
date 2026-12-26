@@ -169,7 +169,7 @@ class Engine(Projection):
             self.stats.update(pivots=1, copy_words=d*d)
             return a.store(out, d, d, X)
 
-    def place(self, a, x, ids, tape, out):
+    def place(self, a, x, ids, tape, out, alpha=0):
         s, q = len(ids), self.q
         d = 1 << c(s)
         size, steps, cols, moves, frame = dimensions(self.B, x, s)
@@ -192,7 +192,8 @@ class Engine(Projection):
         assert a.steps-orig[2] == steps
         assert a.bill-orig[3] == steps//2*(3*a.L+5)
         w = 4*a.L+8
-        alpha = c(len(a.data))
+        alpha = max(alpha, c(c(self.n)*self.n*self.n+2+522*self.n*self.n))
+        assert a.base+a.cap < 1 << alpha
         factor = 1+5*(1+(alpha+w+self.B)//(self.B+1))
         growth = 12**(c(s)//2)
         rate = 4*(8*self.B+148000)*growth

@@ -4285,7 +4285,8 @@ supplies the base and the area of each answer. The internal
 pair bijection for the answer may differ from the tape's.
 At $x$ rows and $s$ winners, reduce the counts starting at $T$.
 Use the selected rows of that rectangle to form the Gram view.
-The quadrant inverse still returns a separately stored view.
+The first version used a separate inverse array. Sections 77--78
+place that view in the same frame as the reduced counts.
 Both square engines use one prepared coefficient bank.
 For $s>0$ the tile bank starts at
 \[
@@ -4305,8 +4306,8 @@ directions in directory order. The tape length plus the maximum
 planned scratch suffices, without knowing $r$ (\code{directory\_pass}).
 This sum is at most $Hnr+1+522nr$ words and fits in
 $c(Hn^2+2+522n^2)$ bits, by applying the same bound at $r=n$
-(\code{directory\_bound}). This excludes the separate inverse
-storage. At a screened prime the final array
+(\code{directory\_bound}). The original pass excluded inverse storage. Section 78
+uses the same bound including the inverse. At a screened prime the final array
 supplies the left factors. The original heap supplies the right
 factors and leaves. Together they give the edge store of width at
 most $r$ (\code{stored\_opening}).
@@ -4338,7 +4339,7 @@ charge plus the checks fits
          2\rho+\mathrm{arithmetic}+P(B+\alpha+\rho+1).
 \]
 In Section 68 use $\alpha+\rho$ in $\Phi$ and add $2\rho$ to the
-fixed term. The three signed budgets now reserve these checks.
+fixed term. Section 79 increases this allowance to include the instruction list.
 The returned product charges plus the check bill and opening setup
 fit the revised opening (\code{checked\_pass}). The proposed
 projection rate per source row remains $\soft(r^{9/5})$ for
@@ -4350,8 +4351,190 @@ Sections 73--76 are \textbf{PARTIAL}. The Lean sources remain
 slices, then read $770$ retained words after overwriting scratch.
 The flat pass is a refinement of the projection part of the opening.
 It assumes finite index maps as wiring and a supplied plan.
-The physical placement of inverse intermediates, generation of
-the plan, descriptor and loop costs, other selection and traversal
-storage, profiles and the end-to-end bit time remain open.
+Sections 77--80 place the inverse intermediates, generate moves
+from the plan and use the resulting pass in the stream.
+\endgroup
+
+\page{Passing addresses between inverse operations}
+\begingroup\small
+\head{Two cursors.}
+The residual and join of Section 70 need several products
+of the same order. To keep earlier products available, let $z$
+be the first unused slot of the current frame and $w$ the
+fixed start of nested scratch. These are absolute word indices.
+A straight-line computation $P$ appends $a_P$ words starting at
+$z$. Its last $d^2$ words hold its result. A plan $p$ records the
+nested calls. Write $h(p)$ for their peak. The input reader $A$
+is unchanged by any writes at or above $z$.
+
+\head{Contract.}
+Suppose $z+a_P\le w$ and $w+h(p)\le |b|$ for an initial array $b$.
+The execution returns $(b',c)$ satisfying
+\[
+ b\sim_{[z,w+h(p))} b',\qquad
+ (\operatorname{load}_d(b',z+a_P-d^2),c)=f(A(b)).
+\]
+Here $f$ is the reference value and charge. A pointwise operation
+writes just its result using Section 73. For a product, call the
+cropped multiplier with output $z$ and scratch $w$. The same
+rule accepts a recursive inverse as soon as its contract is known
+(\code{point\_sound}, \code{call\_sound}, \code{product\_sound}).
+
+\head{Composition.}
+For a second computation $Q$ with plan $q$, supply
+\[
+     b''\longmapsto g\bigl(A(b''),
+       \operatorname{load}_d(b'',z+a_P-d^2)\bigr).
+\]
+In this application $g$ selects, reindexes or embeds views.
+The read ends at $z+a_P$, so it is stable for $Q$ starting
+there. The old inputs are still stable as well. In $b'$ this
+reader gives the prescribed next argument. Apply the two
+contracts successively and widen both change intervals to
+$[z,w+\max(h(p),h(q)))$. The resulting length is $a_P+a_Q$
+and the charges add. This proves \code{Sound.link}.
+The continuation receives the address of the first result.
+No later read invokes $P$ or needs the old version of the array.
+\endgroup
+
+\page{All four pivots in one frame}
+\begingroup\small
+\head{Write order.}
+At side $d=2^{m+1}$ reserve $31d^2$ words before the nested
+scratch. For each of the first three pivots append the child
+answer of side $d/2$ and let $X$ denote its zero embedding.
+Given the current matrix $A$, append in order
+\[
+                  AX,\quad (AX)A,\quad A-(AX)A .
+\]
+The last square supplies the next pivot. Visit the quadrants in
+row order and embed each off-diagonal result on the opposite side.
+Append the fourth child and use its embedding as $Y$.
+For each earlier pivot in reverse order, append
+\[
+ XA,\quad L=1-XA,\quad AX,\quad R=1-AX,\quad
+ LY,\quad (LY)R,\quad X+(LY)R .
+\]
+Use the last square as the next $Y$. In particular $AX$ is
+computed twice for a pivot, once in each displayed list.
+The six-product charge includes both calls.
+
+\head{Return.}
+Four child answers and the thirty full squares use exactly
+$4(d/2)^2+3(3+7)d^2=31d^2$ words. Copy the last sum to the
+caller only after the last input read. Its destination may then
+overlap an input. For the twelve combinations, two input reads
+and one write per cell plus the return copy take at most
+$(12\cdot3+2)d^2\le12\cdot6d^2$ logical transfers. At side
+one read the scalar before writing zero or its reciprocal.
+Section 77 gives the inverse and charge of Section 70 by induction.
+The order of nested moves and peak agree with Section 71
+(\code{frame\_code}, \code{frame\_peak}, \code{invertOn\_spec}).
+
+\head{From inverse to tiles.}
+For $x$ rows, $s$ winners and $D=2^{c(s)}$, place the inverse
+at $T+2xs$, immediately before the grid slots. Start its nested
+work above the grid slots and both gather buffers. Read the
+Gram entries from the reduced counts at $T$. The grid now reads
+both operands below its own first slot. Neither operand changes
+during gathering. At $s=0$ the inverse writes one zero and
+there is no grid. The bound $Hnr+1+522nr$ on writable matrix
+words now includes the inverse (\code{solve\_read},
+\code{projectOn\_spec}).
+\endgroup
+
+\page{Emitting and checking the stack instructions}
+\begingroup\small
+\head{Generating a list.}
+Let $v(p)$ count constructors of the plan $p$, including empty
+plans, and $s(p)$ count its moves. To prepend $p$ to a given
+instruction list, an empty plan returns the list. A sequence
+prepends the second plan first, then the first plan. A frame
+prepends its pop, its body and finally its push.
+By induction the returned instructions are the code of $p$
+followed by the given list. This avoids copying prefixes.
+Each frame size is at most the peak, so the size field fits in
+$\ell$ bits when the peak is below $2^\ell$. Count one branch
+at each constructor. Allow $\ell+1$ bits including the tag
+both to write and to read each move (\code{emitPlan\_spec}).
+
+\head{Counting visits.}
+An arbitrary sequence of empty plans would defeat a bound
+by the number of moves. For $k$ copies of $p$ the count is
+$1+k(v(p)+1)$. For a tensor, crop, inverse or projection plan,
+\[
+                         v(p)+2\le 3s(p).
+\]
+At a scalar frame the two sides are four and six. For a tensor
+step the count is $2+48(v_{\rm child}+1)$. For an inverse step
+with child $i$ and crop $c$ it is $4v(i)+18v(c)+32$.
+The corresponding move count is $2+4s(i)+18s(c)$.
+A projection with $a$ triples has $3+v(i)+a(v(c)+1)$ visits.
+These formulas give the inequality by induction.
+For a directory plan $P$ there are three sequence nodes per split,
+two child plans and two projection plans. The empty leaf has one
+visit. Thus $v(P)\le3s(P)+1$ (\code{layout\_visits}).
+
+\head{Checking the emitted code.}
+Apply the carry tests of Section 76 to the list. Induction with
+an arbitrary suffix gives the original cursor and the same check
+bill $b(P)$. With one final termination test, the charge is
+\[
+ v(P)+2(\ell+1)s(P)+b(P)+1\le (4\ell+8)s(P)+2 .
+\]
+This is \code{control\_le}. The program checks the plan before
+the data pass. Computing the plan's dimensions and representing
+list links and addresses have separate costs.
+\endgroup
+
+\page{Signed queries from the completed pass}
+\begingroup\small
+\head{Capacity and initialization.}
+At a screened prime form the plan $P$ from the written directory.
+Check it with capacity $h(P)$ and initialize $T+h(P)$ words.
+Use the following address allowance for the count writer, opening
+and initial role transfers, with $H=c(n)$,
+\[
+ \alpha'=\max\{\alpha,c(Hn^2+2+522n^2)\}
+           \le\max\{\alpha,10+3H\}.
+\]
+Indeed $u=2^H$ bounds both $H$ and $n$, so the argument of
+$c$ is at most $525u^3$. Section 75 gives $T+h(P)<2^{\alpha'}$
+even without knowing $r$ (\code{ramWidth\_fits}).
+
+\head{Which computation runs.}
+Pass one coefficient bank through the directory. Each projection
+uses the same driver for inverse and grid products. Read the
+left factors only after the last write. The right factors and
+leaves still refer to the original heap. The remaining charges
+for directory fields, count reduction, heap reads and transfers
+are functions of the directory and dimensions. Adding them to
+the reference product and move allowances recovers the original
+tree ledger exactly (\code{tape\_split}). Thus the actual product
+charge and the checker's returned fee suffice without evaluating
+the reference projections. At screened primes the opening succeeds,
+recovers the edge kernel and has width at most $r$
+(\code{ramOpen\_spec}).
+
+\head{Revised allowance.}
+In Section 68 use $\alpha'$ in the transfers, $\alpha'+4\ell+8$
+in $\Phi$ and add $2(4\ell+8)$ to $I_B$. Replace the resulting
+opening price by
+\[
+ \mathcal O_{\rm RAM}=\mathcal O_{\rm dir}+2+
+              (Hnr+1+522nr)T_{\alpha'}(B).
+\]
+All three queries use this opening. Initialization is linear
+in $r$ at fixed host size. The proposed per-row projection rate
+remains $\soft(r^{9/5})$ at polylogarithmic widths.
+
+\head{Scope.}
+Sections 77--80 are \textbf{PARTIAL} and the Lean source is
+\textbf{UNVERIFIED}. Independent checks covered 138 inverse
+cases and 367 screened openings. The rate assumes index maps as
+wiring and reuse of stored words at the stated transfer price.
+Plan construction, physical allocation, general loop and address
+control, other selection and traversal storage, profiles and
+end-to-end bit time remain open.
 \endgroup
 \end{document}
