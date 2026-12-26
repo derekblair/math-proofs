@@ -66,7 +66,8 @@ def openPanel (b q w α : ℕ) [Fact q.Prime] (h : Heap n) (p : ℕ)
     (fun x => if hx : x ∈ xs.toFinset then (l ⟨x,hx⟩ j).1 else 0,
      fun y => ((u j y).1 : ZMod q))
   (cols,inv.2+transfer α (k+1) + s.card*transfer α (height n) +
-    (∑ i, ∑ j, (l i j).2) + ∑ j, ∑ y ∈ ys.toFinset, ((u j y).2*traffic w + transfer α b))
+    (∑ i : xs.toFinset, ∑ j : s, (l i j).2) +
+    ∑ j, ∑ y ∈ ys.toFinset, ((u j y).2*traffic w + transfer α b))
 
 def panelCharge (n b w α x y s : ℕ) :=
   let k := spanBits n s+1
