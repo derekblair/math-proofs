@@ -388,6 +388,19 @@ The executable definition still needs a single stack implementation
 and a bound on all of its transitions. See [verification](../../../VERIFY-187.md)
 for scope and reproduction.
 
+### Positive frames in the proposed stack implementation
+
+**PARTIAL, UNVERIFIED.** The [operand interface](HasseOperandSolver.lean)
+proposes a construction of both `SeededSolver` and `EvalStageBounded` from
+two fixed flows with a common time bound. [The local specifications](HasseOperandPlan.lean)
+give the exact input and output stores. `CellAssembly` must put both scaled
+Cramer operands on the register file for one visited cell. `DotNumerator`
+must put the active population equation's numerator at offset zero on the
+left operand. The constructed code reads the final divisor from the
+suspended target. Neither missing flow receives a matrix or a table as
+an extra input. The [verification record](../../../VERIFY-187.md#tranche-26-operand-programs)
+lists the outstanding checks and the module order.
+
 ## Near-optimal jump score histograms
 
 [Near-optimal and optimal counts, ranking and sampling by modular width](MODULAR-NEAR-OPTIMAL-JUMPS.md) uses local repair, signed seam inversion, and a [scalable prime cross-bump moment oracle](PRIME-CROSS-MOMENT-ORACLE.md). The stitched replay checks 4,608 exact profiles with every prime request served by the scalable oracle. Identified proof pieces and replay are not an end-to-end Lean complexity theorem.

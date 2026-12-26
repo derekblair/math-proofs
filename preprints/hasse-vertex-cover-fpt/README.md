@@ -6,6 +6,8 @@ The input is the strict comparison matrix of a finite labelled poset. The algori
 
 The paper gives a deterministic fixed-parameter bit-time argument for the exact count, parameterized by the minimum Hasse vertex-cover size. Lean proves that an executable Boolean-list evaluator returns the exact count. It bounds [algebraic stages](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCost.lean), coefficients and reconstruction fractions. The [TM2 translation](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStackCode.lean) preserves transition counts for Boolean stack code. Stack code with proved transition bounds covers the core orders, the type census, word arithmetic, determinants and the [grid filter](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGridFilter.lean). Its tables, grid size and width are [laid down](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGridSize.lean) from the core length and the number of labels. Implementing the entire evaluator in that code and proving its uniform time bound remain open.
 
+The [LaTeX source](paper.tex) describes the proposed reduction to two bounded operand computations. The [PDF](paper.pdf) still contains the earlier formal-scope note. The new Lean files await compilation and audit.
+
 ## Reproduction
 
 Built with Tectonic 0.17.0 using its locally cached bundle. From this directory run
