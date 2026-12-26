@@ -1,0 +1,14 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+8a14328e0a43d259c5f19ac5676bfe9fdb091e6af90cf3dc109e5c96a9d9a06f  -
+'OneFixedColor.family_align_parity' depends on axioms: [propext, Quot.sound]
+'OneFixedColor.perfect_length' depends on axioms: [propext, Quot.sound]
+'OneFixedColor.crossOne_count_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneFixedColor.vertical_count_all' depends on axioms: [propext, Quot.sound]
+'OneFixedColor.fixed_only_vertical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneFixedColor.double_chosen_crossOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneFixedColor.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneFixedColor.orderTwelve_crossOne_count' does not depend on any axioms
+'OneFixedColor.no_one_fixed_order_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneFixedColor.blocks_product_mod_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneFixedColor.no_one_fixed_order_twelve_of_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT=0

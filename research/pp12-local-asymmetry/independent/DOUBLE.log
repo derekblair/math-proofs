@@ -1,0 +1,5 @@
+0 full literal pool 1024 block stablizer 8 block exchanges 4 physical images checked 2560 stabilizers [(1, 2), (2, 2), (4, 2), (8, 4)] matched deposited roster 2
+1 full literal pool 2048 block stablizer 8 block exchanges 4 physical images checked 4352 stabilizers [(1, 5), (2, 2), (4, 6), (8, 4)] matched deposited roster 5
+2 full literal pool 2048 block stablizer 4 block exchanges 2 physical images checked 3584 stabilizers [(1, 12), (4, 16)] matched deposited roster 12
+3 full literal pool 2048 block stablizer 8 block exchanges 4 physical images checked 4352 stabilizers [(1, 5), (2, 2), (4, 6), (8, 4)] matched deposited roster 5
+two repeated C6 supports: 4 skeletons 24 free literal orbits 14848 checked physical images
