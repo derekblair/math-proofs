@@ -100,7 +100,7 @@ theorem matching_weave (l r : Profile) (u : List Move) :
     unfold matchingPaths at ih ⊢
     by_cases h : seen w = u
     · have a : picture (path w) = u := h
-      simp [a,h,ih,bits]
+      simp only [List.map_cons,List.filter_cons,a,h,decide_true,if_true,ih] <;> rfl
     · have a : picture (path w) ≠ u := h
       simp [a,h,ih]
 
