@@ -3,6 +3,7 @@
 from collections import Counter
 from functools import cache
 from itertools import combinations, product
+from math import comb
 from random import Random
 
 from jump_orientation_replay import convert, evaluate, feasible, source
@@ -99,7 +100,7 @@ def insert(table, i, j):
     return clean(result)
 
 
-def solve(t, later):
+def solve(t, later, audit=True):
     """later tests whether a higher link will supply the whole rectangle."""
     op, *args = t
     if op == "empty":
@@ -109,13 +110,13 @@ def solve(t, later):
         colors, edges = {x: i}, set()
         tab = {((((i, 0), 0, True), ((i, 1), 0, True)), 0): -1}
     elif op == "fork":
-        a, e, left = solve(args[0], later)
-        b, f, right = solve(args[1], later)
+        a, e, left = solve(args[0], later, audit)
+        b, f, right = solve(args[1], later, audit)
         colors, edges, tab = a | b, e | f, combine(left, right)
     elif op == "paint":
         i, j, child = args
         new = lambda k: j if k == i else k
-        colors, edges, old = solve(child, lambda u, v: later(new(u), new(v)))
+        colors, edges, old = solve(child, lambda u, v: later(new(u), new(v)), audit)
         colors = {x: new(k) for x, k in colors.items()}
         result = Counter()
         for (s, n), coeff in old.items():
@@ -124,7 +125,7 @@ def solve(t, later):
     else:
         i, j, child = args
         assert op == "link" and i != j
-        colors, edges, tab = solve(child, lambda u, v: (u, v) == (i, j) or later(u, v))
+        colors, edges, tab = solve(child, lambda u, v: (u, v) == (i, j) or later(u, v), audit)
         rect = {(x, y) for x in colors if colors[x] == i for y in colors if colors[y] == j}
         assert not edges & rect
         if later(i, j):
@@ -132,23 +133,72 @@ def solve(t, later):
         else:
             edges |= rect
             tab = insert(tab, i, j)
-    key = tuple(sorted(colors.items())), tuple(sorted(edges))
-    assert tab == reference(*key), (key, tab, reference(*key))
+    if audit:
+        key = tuple(sorted(colors.items())), tuple(sorted(edges))
+        assert tab == reference(*key), (key, tab, reference(*key))
     stats["tables"] += 1
     stats["rows"] += len(tab)
     return colors, edges, tab
+
+
+def coefficients(n, tab):
+    histogram = Counter()
+    for (_, j), coeff in tab.items():
+        histogram[j] += coeff*(-1)**n
+    return clean(histogram)
 
 
 def check(t, names, n, edges, family):
     _, actual, _ = evaluate(t, names, True)
     colors, live, tab = solve(t, lambda _i, _j: False)
     assert set(colors) == set(range(n)) and actual == live == edges
-    histogram = Counter()
-    for (_, j), coeff in tab.items():
-        histogram[j] += coeff*(-1)**n
-    assert clean(histogram) == Counter(map(len, family))
-    assert max(clean(histogram)) == max(map(len, family))
+    histogram = coefficients(n, tab)
+    assert histogram == Counter(map(len, family))
+    assert max(histogram) == max(map(len, family))
     stats["expressions"] += 1
+
+
+def union(ts):
+    if len(ts) == 1:
+        return ts[0]
+    mid = len(ts)//2
+    return "fork", union(ts[:mid]), union(ts[mid:])
+
+
+def path(first, length):
+    t = ("leaf", first, 0)
+    for x in range(first+1, first+length):
+        t = ("link", 0, 1, ("fork", t, ("leaf", x, 1)))
+        t = ("paint", 1, 0, ("paint", 0, 2, t))
+    return "paint", 0, 2, t
+
+
+def large():
+    """Closed forms, with a separate check of the final graph in each case."""
+    def verify(t, k, n, edges, expected):
+        _, actual, _ = evaluate(t, range(k), True)
+        colors, live, tab = solve(t, lambda _i, _j: False, audit=False)
+        assert set(colors) == set(range(n)) and actual == live == edges
+        assert coefficients(n, tab) == expected
+        print(f"n={n} k={k} subsets={sum(expected.values())} peak={max(expected.values())}")
+
+    # Each required subset can be realized by concatenating the chains.
+    for copies, length in [(1, 64), (4, 36)]:
+        n = copies*length
+        term = union([path(i, length) for i in range(0, n, length)])
+        graph = {(i-1, i) for i in range(n) if i % length}
+        verify(term, 3, n, graph, {j: comb(n-copies, j) for j in range(n-copies+1)})
+
+    def independent(ids, label):
+        return union([("leaf", i, label) for i in ids])
+
+    verify(independent(range(128), 0), 1, 128, set(), {0: 1})
+    # Only the last lower and first upper vertex can form a bump.
+    for a, b in [(1, 127), (127, 1), (64, 64)]:
+        bottom, top = range(a), range(a, a+b)
+        both = ("fork", independent(bottom, 0), independent(top, 1))
+        term = ("link", 0, 1, ("link", 0, 1, both))
+        verify(term, 2, a+b, set(product(bottom, top)), {0: 1, 1: a*b})
 
 
 def main():
@@ -175,6 +225,7 @@ def main():
     check(t, range(3), 3, edges, feasible(3, edges))
     print(dict(sorted(stats.items())))
     print(reference.cache_info())
+    large()
 
 
 if __name__ == "__main__":
