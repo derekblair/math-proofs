@@ -1,0 +1,11 @@
+CubefullNormalForm.prime_dvd_iff_unique_decomposition {n : ℕ} :
+  (0 < n ∧ ∀ (p : ℕ), Nat.Prime p → p ∣ n → p ^ 3 ∣ n) ↔ ∃! x, True
+CubefullNormalForm.threeFull_iff_unique {n : ℕ} : ThreeFull n ↔ ∃! x, True
+CubefullNormalForm.Decomposition.valuations {n : ℕ} (d : Decomposition n) (p : ℕ) :
+  d.a.factorization p = expA (n.factorization p) ∧
+    d.b.factorization p = expB (n.factorization p) ∧ d.c.factorization p = expC (n.factorization p)
+'CubefullNormalForm.prime_dvd_iff_unique_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullNormalForm.threeFull_iff_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullNormalForm.Decomposition.valuations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullNormalForm.expSplit' depends on axioms: [propext, Quot.sound]
+'CubefullNormalForm.expUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
