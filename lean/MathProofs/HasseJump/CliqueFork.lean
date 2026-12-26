@@ -82,7 +82,8 @@ theorem fork_ready (ctx : (fork l r).Context false (und (Covers lt)))
       apply ta x hx y hy e z
       intro h
       rcases hz with hz | hz
-      · exact hz (verts_eq.symm ▸ mem_union_left _ h)
+      · rw [verts_eq] at hz
+        exact hz (mem_union_left _ h)
       · exact hz ((ba z h).trans (ba x hx).symm)
     · exact (mixed x hx y hy e).elim
     · exact (mixed y hy x hx e.symm).elim
@@ -92,7 +93,8 @@ theorem fork_ready (ctx : (fork l r).Context false (und (Covers lt)))
       apply tb x hx y hy e z
       intro h
       rcases hz with hz | hz
-      · exact hz (verts_eq.symm ▸ mem_union_right _ h)
+      · rw [verts_eq] at hz
+        exact hz (mem_union_right _ h)
       · exact hz ((bb z h).trans (bb x hx).symm)
   · intro x hx z hz xz
     rw [verts_eq,mem_union] at hx hz

@@ -95,14 +95,15 @@ theorem convert_nodes (D : V → V → Prop) [DecidableRel D]
   | leaf x i => rw [directedTerm,nodes,nodes,one_mul]; omega
   | fork l r il ir =>
     rw [directedTerm]
-    apply (finish_nodes _ _ _ _).trans
+    apply (finish_nodes D ks s (.fork (directedTerm D ks l false)
+      (directedTerm D ks r true))).trans
     rw [nodes,nodes,Nat.add_mul,Nat.add_mul,one_mul]
     have left := il false
     have right := ir true
     omega
   | paint i j t ih =>
     rw [directedTerm]
-    apply (nodes_paints _ _ _).trans
+    apply (nodes_paints (changeName i j) ks (directedTerm D ks t s)).trans
     rw [nodes,Nat.add_mul,one_mul]
     have child := ih s
     omega

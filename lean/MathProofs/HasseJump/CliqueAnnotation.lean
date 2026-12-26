@@ -159,8 +159,8 @@ theorem questions_agree (ctx : t.Context true D)
     intro x hx side
     rw [verts,mem_union] at hx
     rcases hx with hx | hx
-    · exact agree_ports hs ht subset_union_left a same hx side
-    · exact agree_ports hs ht subset_union_right b same hx side
+    · exact agree_ports (u := l) (t := fork l r) hs ht subset_union_left a same hx side
+    · exact agree_ports (u := r) (t := fork l r) hs ht subset_union_right b same hx side
 
 include all lo hi in
 theorem questions_separate (term : t.Presents true D) (s : Finset (V → V → Bool))

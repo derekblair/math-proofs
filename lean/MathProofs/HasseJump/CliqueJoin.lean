@@ -103,8 +103,10 @@ theorem finish_nodes (D : V → V → Prop) [DecidableRel D]
     apply (List.length_filter_le _ _).trans
     rw [List.length_product]
   unfold finish
-  apply (nodes_paints _ _ _).trans
-  apply (Nat.add_le_add_right (nodes_paints _ _ _) _).trans
+  apply (nodes_paints (move s) ks (paints (lowerBit (remains D w)) ks
+    (links (crossPairs D ks w) w))).trans
+  apply (Nat.add_le_add_right (nodes_paints (lowerBit (remains D w)) ks
+    (links (crossPairs D ks w) w)) ks.length).trans
   rw [nodes_links]
   omega
 

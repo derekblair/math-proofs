@@ -85,8 +85,9 @@ theorem questions_slots (ks : List K) (t : Term V K) :
   | link i j t ih => exact ih
 
 theorem questions_length (ks : List K) (t : Term V K) :
-    (questions ks t).length ≤ t.nodes * (2 * ks.length * ks.length + 2) :=
-  (questions_slots ks t).trans_le (slots_le _ _)
+    (questions ks t).length ≤ t.nodes * (2 * ks.length * ks.length + 2) := by
+  rw [questions_slots]
+  exact slots_le _ _
 
 theorem orient_length {k : ℕ} (lt : V → V → Prop) [DecidableRel lt] (t : Term V (Fin k)) :
     (questions (palette k) (orient lt t)).length ≤ t.nodes * (2 * (4*k) * (4*k) + 2) := by
