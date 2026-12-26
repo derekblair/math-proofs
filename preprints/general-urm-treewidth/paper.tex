@@ -20,8 +20,9 @@ The input need not be bipartite. This is a draft written solution to the general
 \textbf{Status of the numbered solver.} For a supplied valid nice
 decomposition and graph-edge requirements, the Lean source now
 contains draft proofs of the optimum, its size histogram and
-exclusion-first indexing. Further drafts compare incidences for a
-fixed lift and encode the histogram in a bounded residue. The
+exclusion-first indexing. Further drafts construct incidence maps
+throughout a chosen derivation and evaluate the signed scores and
+histogram residues on bounded binary words. The
 formalization is partial and the drafts are \textbf{unverified}.
 Compilation, axiom checks and kernel replay are pending. The passage
 from local work counts to bit time is a written argument only.
@@ -756,8 +757,8 @@ This gives both bijections. Composing them with packing, resizing
 and the minimizing permutations for the key preserves the bag
 slots. The same increasing relabelling decodes the active bag ranks
 and every surviving edge score. This local statement assumes the
-child maps and alignment at the specified instruction. It does
-not construct a system of maps for an entire schedule.
+child maps and alignment at the specified instruction. We construct
+these inputs recursively below.
 
 Here the choice of the full forest matters. A stronger assertion
 allowing arbitrary independent greedy choices would be false.
@@ -985,6 +986,58 @@ same original ranks. Induction gives a forced root history.
 Thus a graph matching has a forced history exactly when it is uniquely
 restricted. This compares existence in both directions. Counting how
 many positions realize each number of levels requires more information.
+
+\paragraph{Incidence maps throughout the schedule (unverified Lean draft).}
+Fix linear orders on the original vertices and unordered pairs for
+the reductions. For each bundle before collection, we can choose a
+derivation and a single rational assignment on the original vertices
+with the following property. At every node the numbered row maps to
+the reduction of a safe forest on the original active vertices.
+The maps identify the private vertices and the exposed occurrences
+bijectively, preserve incidences up to reversal and decode both the
+active bag ranks and the segment scores on one increasing scale.
+The support passed to the next step is exactly the support produced
+at this node. In particular the two child supports at a join come
+with their actual scan decisions on the exposed occurrences.
+
+First fix a matching and use the list with prescribed activity.
+The empty leaf has empty support, and both bijections are empty
+by the reduction bounds. Introducing an inactive vertex leaves
+the active piece unchanged. A fresh active vertex is an isolated
+terminal. Adjoining it throughout the old contraction trace leaves
+the eligible vertices and the incident choices unchanged. Carry the
+maps through the permutation of the new row. At a forget step move
+the departing slot to the extra private position. Invert this move
+on its image only, leaving the vacated slot unused. All old segments
+survive the scan by acyclicity. The old contractions remain valid
+for the smaller terminal set, so the comparison by blocked colorings
+applies to the two final reductions. An inactive edge needs just the
+output permutation. For an active edge or a join use the fixed lift
+above on the child supports. In each case the matching guard supplies
+equality of the endpoint ranks for any newly selected edge.
+
+To align a child with a chosen code, extend the correspondence on
+its visible values to an increasing embedding of the rational line.
+Apply it throughout the child derivation, including hidden ranks.
+On each earlier support the scores change by this embedding on the
+first coordinate, preserving comparisons and the tie rule on names.
+The same trace and both maps therefore work with the new ranks.
+At introduction use the coded value for the fresh vertex. At a join
+the two assignments agree on the overlap because every shared active
+vertex is a bag pin. Patch them there. This induction constructs the
+maps without assuming any child decoding. At the root the resulting
+assignment is a rank certificate. The matching partition transfers
+the construction to a masked bundle with its weight and degree
+unchanged, provided the required edges belong to the graph.
+
+Conversely, with a certificate prescribed, take the codes of the
+actual rational values as in the terminal argument. The maps give
+the terminal tests by renaming and compression. Each segment rank
+comes from an active vertex, since its named occurrence has the
+minimum of its original endpoint ranks. Thus the tests give an
+accepted step at which we can construct the next maps, keeping the
+prescribed ranks throughout. This gives existence in both directions.
+Repeated equal bundle values need not identify a unique derivation.
 
 \paragraph{Candidate count (unverified Lean draft).}
 For $n,m\le 3b$ the row count above is bounded by
@@ -1635,6 +1688,39 @@ This covers the residue arithmetic in the binds, local factors and
 collection. It excludes the circuits providing the score flags,
 control, addressing and the final lookup.
 
+\paragraph{Signed scores and ordered tables (unverified Lean draft).}
+Let $h=\lfloor\log_2 m\rfloor+1+B$, with logarithm term zero at
+$m=0$, and $s=h+1$. Encode a signed objective $z$ as $z+2^h$ on
+$s$ bits. The sum of absolute weights in any subtree is less than
+$2^h$. The two inputs at a bind have disjoint weight allowances,
+including the intermediate product of the right child and the local
+factor at a join. Hence each required sum fits. Add the two encoded
+values, then add $2^h$ modulo $2^s$ to restore one bias. The two
+adders use $10s$ gates.
+
+For encoded values $x,y$, the carry of $x+(2^s-1-y)+1$ tests
+$x\ge y$. Complementing by XOR with one and adding costs $6s$.
+Test both directions, so both flags hold at equality. With the
+first flag $a$, select each score bit by
+$y_i\mathbin{\mathrm{xor}}(a\land(x_i\mathbin{\mathrm{xor}}y_i))$.
+This costs another $3s$. A product of values therefore costs
+$10s+11k^2$ and a competition $15s+7k$. With the same allowance
+for local residue factors the bound becomes
+\[
+  D\,2^{2J+H}(33k^2+7k+35s).
+\]
+
+Load the local branch rows in these encodings. Child values stay on
+wires through both binds and through right-to-left collection.
+Decoding commutes with each extension by the sum bound, and with
+each insertion by the two flags. Induction gives the same ordered
+lists, including repeated keys before collection. After collection
+keys are distinct, so the first matching entry decodes to the
+residue solver's answer, with absence preserved. The gate count
+prices the value calls. Encoding the inputs, generating branches,
+processing keys, control, addressing and final lookup still require
+the implementation argument below.
+
 \paragraph{Bit implementation on a supplied decomposition (written only).}
 Let $N$ be the binary input length including the explicit graph,
 valid nice decomposition, masks, weights and decision list. Use
@@ -1823,6 +1909,19 @@ These replays share the numbered Python transitions. A separate
 gate check covered all 21,845 ordered input pairs at widths zero
 through seven and 392 pairs at larger widths through 256 bits.
 
+On 165 inputs a Python replay built a rational assignment for
+each guided history, then restricted successful root orders back
+down the same choices. All 70,392 readbacks agreed on the named
+supports and maps, including 506 restrictions with a different
+order on hidden values. The 1,337 successful root orders covered
+all 1,205 root histories. This check shares the numbered branch
+and numeric replay routines. A signed circuit check compared
+87,764 ordered score pairs and 65,530 sums within range. In 33
+runs on 11 inputs all 297 node tables agreed with the integer
+calculation reduced modulo the root modulus, including ten tied
+competitions with zero output residue. These finite tests do not
+check the Lean proofs.
+
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
 given per-matching cancellation. Exact conditioned counts give an
@@ -1838,8 +1937,8 @@ multiplication of interleaving totals across gaps, and composition of
 projection signs: for nested sets of values the two successive losses
 are disjoint and their union is the total loss. The link to actual
 numbered positions and the resulting histogram and indexing statements
-are unverified drafts, as are the fixed-lift and modular arithmetic
-arguments. A bit-level implementation proof, construction of a nice
+are unverified drafts, as are the schedule-wide incidence maps and
+the bounded value circuits. A bit-level implementation proof, construction of a nice
 decomposition from a general decomposition and generation of random
 bits remain open in Lean.
 We make no priority or arbitrary binary-weight exact counting claim.
