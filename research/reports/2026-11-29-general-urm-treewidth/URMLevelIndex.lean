@@ -31,9 +31,14 @@ noncomputable def tableCount (a : Input V) (t : ℕ) (td : NiceTD V) (w : ℤ)
 theorem restricted_at (G : SimpleGraph V) (a : Input V) (w : ℤ) (Q D : Finset (Sym2 V)) :
     uniqueAt G (restrictInput a Q D) w = fiber (uniqueAt G a w) Q D := by
   ext M
-  simp only [uniqueAt,candidatesAt,fiber,mem_filter,restrictInput,union_subset_iff,
-    subset_inter_iff]
-  tauto
+  simp only [uniqueAt,candidatesAt,fiber,mem_filter,restrictInput]
+  constructor
+  · rintro ⟨⟨obj,lo,hi⟩,hu⟩
+    exact ⟨⟨⟨obj,fun _ h => lo (mem_union_left _ h),
+      fun _ h => (mem_inter.mp (hi h)).1⟩,hu⟩,
+      fun _ h => lo (mem_union_right _ h),fun _ h => (mem_inter.mp (hi h)).2⟩
+  · rintro ⟨⟨⟨obj,lo,hi⟩,hu⟩,q,d⟩
+    exact ⟨⟨obj,union_subset lo q,fun _ h => mem_inter.mpr ⟨hi h,d h⟩⟩,hu⟩
 
 theorem restricted_size (S : Finset (Finset (Sym2 V))) (k : Option ℕ) (Q D : Finset (Sym2 V)) :
     fiber (bySize S k) Q D = bySize (fiber S Q D) k := by

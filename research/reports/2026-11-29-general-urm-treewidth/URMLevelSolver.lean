@@ -11,13 +11,19 @@ theorem labelled_root (h : td.RootValid G t) (hm : IsMatching G M) (w : Sym2 V �
     ∃ ds : List (Point (t+1) × Ranks V),
       (ds.map Prod.fst).Perm (points (fixedRuns td t w M)) ∧
       (ds.map fun i => dense M i.2).Perm (Graph.cells td M).toList ∧
-      ∀ i ∈ ds, (dense M i.2).numLevels.val = i.1.2.length := by
+      (∀ i ∈ ds, (dense M i.2).numLevels.val = i.1.2.length) ∧
+      ∀ i ∈ ds, Frame M td (fun _ => (0 : Fin (t+1))) i.1 (Graph.ranks (dense M i.2)) := by
   obtain ⟨ds,perm,sep,good,cover⟩ := guided_book hm h.1 (NiceTD.ctxValid_root h)
     (by rw [h.2.2]; exact Set.subset_union_left) _ (root_fits h) w
   rw [guided_root h hm w] at perm
   rw [ground_root h hm] at sep cover
   have cell := fun i hi => (good i hi).cell h hm (root_fits h)
-  refine ⟨ds,perm,?_,fun i hi => (cell i hi).2⟩
+  have normalized (i) (hi : i ∈ ds) :
+      Frame M td (fun _ => (0 : Fin (t+1))) i.1 (Graph.ranks (dense M i.2)) := by
+    apply (good i hi).relabel h.1 (root_fits h)
+    rw [ground_root h hm]
+    exact dense_same M i.2
+  refine ⟨ds,perm,?_,fun i hi => (cell i hi).2,normalized⟩
   have nd : (ds.map fun i => dense M i.2).Nodup := by
     rw [List.Nodup,List.pairwise_map]
     refine sep.imp ?_
@@ -39,7 +45,7 @@ theorem labelled_root (h : td.RootValid G t) (hm : IsMatching G M) (w : Sym2 V �
 
 theorem exact_levels (h : td.RootValid G t) (hm : IsMatching G M) : ExactLevels td t M := by
   let w := fun _ : Sym2 V => (0 : ℤ)
-  obtain ⟨ds,left,right,sizes⟩ := labelled_root h hm w
+  obtain ⟨ds,left,right,sizes,_⟩ := labelled_root h hm w
   let count := fun x : Point (t+1) => x.2.length
   have l := left.symm.map count
   have r := right.map (fun ν => ν.numLevels.val)
