@@ -6,10 +6,11 @@ repeated links. Independently read back every emitted elementary instruction.
 """
 
 from collections import Counter
+from functools import lru_cache
 from itertools import combinations, permutations, product
 from random import Random
 
-from jump_required_subsets_signed_replay import cover_reduction
+from jump_required_subsets_signed_replay import cover_reduction, rank_choices
 
 
 def evaluate(term, names, directed, cuts=None):
@@ -165,6 +166,67 @@ def check_directed(term, names, arcs, family, stats):
     return c, size
 
 
+def pack(signature, index):
+    """Read the questions in postorder, including unoccupied label pairs."""
+    if not signature:
+        return 0, 0
+    if len(signature) == 2:
+        return (2*signature[0] + signature[1], 2)
+    left, right, lr, rl = signature
+    a, m = pack(left, index)
+    b, n = pack(right, index)
+    a = (a << n) | b
+    k = len(index)
+    for pairs in (lr, rl):
+        a <<= k*k
+        for i, j in pairs:
+            a |= 1 << (k*k - 1 - index[i]*k - index[j])
+    return a, m + n + 2*k*k
+
+
+@lru_cache(maxsize=1)
+def signed(n, covers):
+    masses = Counter()
+    for ranks, _, _, size in rank_choices(n, covers):
+        chosen = frozenset((x, y) for x, y in covers if ranks[x] == ranks[y])
+        masses[chosen] += (-1)**(n + size + len(set(ranks)))
+    return masses
+
+
+def check_indices(term, names, covers, family, n, stats):
+    masses = signed(n, tuple(sorted(covers)))
+    assert dict(masses) == dict.fromkeys(family, 1)
+    index = {q: i for i, q in enumerate(names)}
+    values = {}
+    for chosen in family:
+        value, width = pack(annotation(term, chosen)[1], index)
+        assert width == 2*n + 2*max(0, n-1)*len(names)**2
+        assert value not in values
+        values[value] = chosen
+
+    # Each query counts the zero branch by an interval in the fixed-width
+    # words. Only the reference answers use sorted order.
+    weights = {e: (-2**101, 0, 2**107+1)[i % 3] for i, e in enumerate(sorted(covers))}
+    for w in (dict.fromkeys(covers, 1), weights):
+        scores = {s: sum(w[e] for e in s) for s in family}
+        level = max(scores.values())
+        winners = {v: masses[s] for v, s in values.items() if scores[s] == level}
+        for i, expected in enumerate(sorted(winners)):
+            word = rank = 0
+            residual = i
+            for j in reversed(range(width)):
+                mid = word + (1 << j)
+                zeros = sum(m for v, m in winners.items() if word <= v < mid)
+                if expected & (1 << j):
+                    rank += zeros
+                if residual >= zeros:
+                    residual -= zeros
+                    word = mid
+            assert (word, rank, residual) == (expected, i, 0)
+            stats["indexed"] += 1
+            stats["prefix queries"] += width
+
+
 def check_conversion(t, k, arcs, family, stats):
     base, undirected, size = evaluate(t, range(k), False)
     assert undirected == arcs | {(y, x) for x, y in arcs}
@@ -173,6 +235,7 @@ def check_conversion(t, k, arcs, family, stats):
     colors, length = check_directed(u, names, arcs, family, stats)
     assert colors == target == {x: (i, False, False) for x, i in base.items()}
     assert length <= size * (4*k + 1)**2
+    check_indices(u, names, arcs, family, len(base), stats)
     stats["conversions"] += 1
     stats["instructions"] += length
 
