@@ -1,6 +1,31 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 43](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 46](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 47 · PARTIAL · Lean UNVERIFIED
+
+The [verification record](../../VERIFY-179.md#tranche-47-2026-12-26) gives the failed bakkie run at `c7d2cedf6000`, the six exit-137 modules and the coordinator queue. At H(n) = 13 the last kernel-checked unconditional K₄-free range starts at n = 65. The order-free source through Main remains UNVERIFIED.
+
+### Coverage of rooted cuts
+
+* [RamseyFocusedRows](../MathProofs/Erdos151/RamseyFocusedRows.lean) proves `checkIntervals_sound` by taking the offset b − l above the cut floor l. Both `ordinary_of_bounds` and [split_root](../MathProofs/Erdos151/RamseyTightRows.lean) use it before opening the classical scope.
+* In [RamseyCutSearch](../MathProofs/Erdos151/RamseyCutSearch.lean), `mem_screened` sends every genuine completion to the search using a subset of independent sets. [RamseyCutCatalogue](../MathProofs/Erdos151/RamseyCutCatalogue.lean) supplies `coversCuts_of_screen`. Check the projected list of rows once, then each numbering separately from the row search. The four large final branches still supply the same `coversCuts` results.
+* [RamseyPackedCuts](../MathProofs/Erdos151/RamseyPackedCuts.lean) expresses `Verified` as coverage of every completion by a numbering. `Verified.cons` accepts the old single list. For large inputs `verify_chunk` filters just the first choice, `NumberedBetween.join` joins adjacent ranges and `Verified.consChunks` requires coverage from zero to the unbounded end. The unrestricted tail allows repeated masks. The four split modules retain the same family, branch and coverage statements.
+
+### A smaller long-row test
+
+[RamseyBlankBalance](../MathProofs/Erdos151/RamseyBlankBalance.lean) charges contacts from both orientations. `balanced_ledger` keeps the blank mass, reducing the ordered allowance from 16 to 12 at eight blanks. In [RamseyEightSides](../MathProofs/Erdos151/RamseyEightSides.lean), `Heavy.small_side` bounds each side of the positive support by four. This uses `LowPairs.common` and the weighted total forced by the new allowance.
+
+[RamseySparseEight](../MathProofs/Erdos151/RamseySparseEight.lean) imports the endpoint result in [RamseyPairLoad](../MathProofs/Erdos151/RamseyPairLoad.lean). Its `long40_of_eight` needs neither an exact edge count nor a separate scalar inventory hypothesis. `SparseAfterEight.reduce` recovers `DeepSparse` by checking the extra condition whenever a long layer passes. The conditional theorem `Erdos151.bound_from_sparse_eight` needs the following **four open tests**.
+
+| Edges | Required test |
+| --- | --- |
+| 126–130, short rows | `OrientedShortFrom 126` |
+| 126–130, long rows | `MarkSums.SparseAfterEight` |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` |
+
+The external long-row counts at 126 through 130 edges become 598, 504, 374, 232 and 109. The endpoints still have 31 and three candidates in Lean source, 28 and three after the additional external exclusions. See the [checks](../../preprints/erdos151-h13/checks/README.md#screened-cuts-and-eight-blanks). General Erdős #151 remains open.
 
 ## Tranche 46 · PARTIAL · Lean UNVERIFIED
 

@@ -1,10 +1,18 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 105 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 43](paper.pdf) · [Supplement PDF through tranche 43](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 108 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 46](paper.pdf) · [Supplement PDF through tranche 46](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 46 · PARTIAL · Lean UNVERIFIED.** For H(n) ≥ 13 the written proof gives τ(G) ≤ n − 13 if each undetermined four-clique has two vertices each incident to at most six edges in triangles. The other two vertices can have arbitrary degrees. The last kernel-checked unconditional range for K₄-free hosts at H(n) = 13 begins at n = 65. The general Erdős #151 and the four alternative layer tests remain open. Both updated PDFs await the coordinator.
+**Tranche 47 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional range for K₄-free hosts at H(n) = 13 begins at n = 65. The written proof removes the order condition. All four alternative layer tests and the general problem remain open. Both PDFs cover tranche 46. The new sources through §219 await coordinator builds.
 
-## Two vertices suffice
+## Eight blanks require forty incidences
+
+In [§§216–219](paper.md) the long-row case with eight blanks and 39 incidences needs a weighted edge count of at least 40. Its positive support has at least nine vertices, but the common-neighbor bound permits at most four vertices on each side of a partition. The [new Lean target](../../lean/MathProofs/Erdos151/RamseySparseEight.lean) applies this exclusion to the 126–130 edge test. The [external checks](checks/README.md#screened-cuts-and-eight-blanks) remove 19 combinations of edge count and count triple. The endpoint lists are unchanged.
+
+Sections 214–215 describe the smaller certificate checks. The [verification record](../../VERIFY-179.md#tranche-47-2026-12-26) identifies the failed decision and six processes killed on bakkie, the changes to the search and the next build targets. The new source still needs a fresh build and axiom audit.
+
+## Two vertices suffice in tranche 46
+
+For H(n) ≥ 13 the written proof gives τ(G) ≤ n − 13 if each undetermined four-clique has two vertices each incident to at most six edges in triangles. The other two vertices can have arbitrary degrees.
 
 In [§§204–213](paper.md) first try a determining pair or the ordered pair test of §197. When both tests fail, a vertex x of live degree at most six has exactly three live neighbors outside the four-clique. Each partner of x sees just one of them. This makes it possible to isolate several vertices, reduce the rest of the graph and then restore edges that remain lone.
 
@@ -96,4 +104,4 @@ The original dossier treats [63](../../research/erdos151-order63-complete/README
 
 Copy only `paper.md` and `render.py` into an empty directory. Run `python3 -IB render.py` there. The tranche 34 renderer used Pycairo with Cairo 1.18.6, DejaVu Serif, Fira Sans and Fira Mono. It fixes both timestamps and reads no research files. The paired-link figure is drawn from the eight adjacency masks checked by `checks/mixed_links.py`. Font versions and renderer versions can affect PDF bytes. Two separate clean renders of the tranche 34 source on bakkie produced the [recorded hash](../../VERIFY-179.md#paper).
 
-For the tranche 43 [main PDF](paper.pdf) the coordinator used DejaVu Serif, Sans and Mono on bakkie with a copy of the renderer adjusted to shrink fixed lines and table cells. The [supplement PDF](active-transfers.pdf) used two passes of pdflatex. See [the coordinator record](../../VERIFY-179.md#tranche-44-2026-12-26) for the file digests. Neither PDF includes §§180–187.
+For the tranche 43 [main PDF](paper.pdf) the coordinator used DejaVu Serif, Sans and Mono on bakkie with a copy of the renderer adjusted to shrink fixed lines and table cells. The [supplement PDF](active-transfers.pdf) used two passes of pdflatex. See [the coordinator record](../../VERIFY-179.md#tranche-44-2026-12-26) for the file digests. The coordinator subsequently rebuilt both PDFs through §213. The [tranche 47 record](../../VERIFY-179.md#tranche-47-2026-12-26) identifies those files.

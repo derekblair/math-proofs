@@ -447,3 +447,24 @@ python3 -IB two_centers.py
 [two_centers.py](two_centers.py) fixes two centers x,y in Q. Their triples of live outsiders intersect only in the contact w of xy. Assign contacts to the four pairs from these centers to the other two vertices, then try every optional edge on the five outsiders. Of 2,176 choices on 1,088 distinct graphs, 1,152 use different vertices missed by w. In the remaining choices w misses only b. In 512 it sees the contact of xb and in 512 it misses that contact. The latter 512 also pass with the optional edge xy included, matching [SideChoice.select](../../../lean/MathProofs/Erdos151/CliqueTwo.lean). The program separately checks all five four-cliques of the example in §212 and the failure of both pair tests on its distinguished star.
 
 Both restoration checks append one pendant edge per center, enumerate maximal cliques meeting the centers and check that every such clique contains a chosen edge. They retain every original edge off the centers when testing that each chosen edge has no common neighbor. These checks concern the local constructions. Lean elaboration and the full reduction still await verification.
+
+## Screened cuts and eight blanks
+
+Run these from the checks directory. All use local files, the Python standard library and assertions. The generators compare committed sources by default. See [§§214–219](../paper.md) and the [verification record](../../../VERIFY-179.md#tranche-47-2026-12-26).
+
+```sh
+python3 -IB cut_families.py
+python3 -IB packed_cuts.py
+python3 -IB cut_replay.py
+python3 -IB packed_replay.py
+python3 -IB cut_screens.py
+python3 -IB replay26.py
+python3 -IB sparse_eight.py
+```
+
+* [cut_witnesses.py](cut_witnesses.py) takes the pair-compatible tuples from [tight_chain.py](tight_chain.py). A set of size i rejects a tuple if k + 2 − i rows miss it. For each unwanted tuple compute the masks that reject it, then greedily take a mask covering the most remaining tuples. The Lean source checks each mask and size against the enumeration. A missed rejection can only add a numbering obligation.
+* [cut_families.py](cut_families.py) orders records by the tuple of masks in the four branches at 51 and 52 edges. [packed_cuts.py](packed_cuts.py) splits the Fourteen, Fifteen, Nineteen and Twenty modules by the first mask, targeting 96 codes and 2,048 rejections per interval. Never split one first mask. This can exceed either target. The last upper endpoint zero means unbounded. Each interval has a separate witness list.
+* [cut_replay.py](cut_replay.py), [packed_replay.py](packed_replay.py) and [replay26.py](replay26.py) all permit equal masks on distinct spokes when pair compatibility permits it. The first two validate the new certificate data and the third checks the unchanged order-26 data. [cut_screens.py](cut_screens.py) checks the four-cycle with two identical rows, both lists of thirteen cut windows and all 1,050 screened intervals. It enumerates tuples by the pair test, applies the emitted masks and compares with a search testing every subset of spokes. The two lists must agree in order with multiplicity.
+* [sparse_eight.py](sparse_eight.py) checks the two-sided contact identity on all 729 ordered disjoint pairs of labels, the uniform vertex inequality and the minimum of ten edges on the blanks. With weights sorted on each side it finds 52 weight patterns and 3,827 bipartite graphs of weight at least 40 on nine or more positive vertices. None satisfies all common-neighbor bounds. The final count uses the same scalar tests as [deep_tests.py](deep_tests.py) before excluding eight blanks with 39 incidences.
+
+These checks do not establish Lean elaboration, kernel acceptance, peak memory or axiom dependencies.
