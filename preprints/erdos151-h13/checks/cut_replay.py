@@ -26,7 +26,7 @@ def induced(g):
     return alpha, sorted(masks, key=lambda a: (a.bit_count(), a))
 
 
-def search(g, k, d, t):
+def search(g, k, d, t, *, pairs_only=False):
     alpha, masks = induced(g)
     full = len(alpha)-1
     assert alpha[-1] <= k
@@ -52,8 +52,14 @@ def search(g, k, d, t):
                 return
             if (left-1)*k < budget-a.bit_count():
                 continue
-            eligible = pool & compatible[i]
+            # Distinct spokes can have equal rows. Keep the current mask
+            # available if the pair test also permits it after itself.
+            eligible = (pool | bit) & compatible[i]
             if left > 1 and not eligible:
+                continue
+            # For the screen audit retain every pair-compatible leaf.
+            if pairs_only:
+                yield from visit(eligible, chosen+(a,), budget-a.bit_count(), groups)
                 continue
             additions = [(unused & ~a, size+1) for unused, size in groups]
             if any(alpha[unused]+size > k+1 for unused, size in additions):
