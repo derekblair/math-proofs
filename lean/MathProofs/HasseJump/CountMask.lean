@@ -23,8 +23,8 @@ theorem allows_empty (bits : Word) : allows bits [] = true := by
   unfold allows
   rw [List.all_eq_true]
   intro i _
-  rw [getD_of_ge (l := ([] : Mask)) (true,true) (Nat.zero_le i)]
-  cases bits.getD i false <;> rfl
+  have ok (b : Bool) : (bif b then true else true) = true := by cases b <;> rfl
+  simp only [getD_of_ge (l := ([] : Mask)) (true,true) (Nat.zero_le i),ok]
 
 private theorem allows_cons (b : Bool) (bits : Word) (a : Bool × Bool) (m : Mask) :
     allows (b :: bits) (a :: m) = ((bif b then a.2 else a.1) && allows bits m) := by

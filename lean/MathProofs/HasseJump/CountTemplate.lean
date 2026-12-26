@@ -15,12 +15,12 @@ abbrev Template := ℕ × Mask × Program × Flags
 def screen (ok : Bool) (flags : Flags) : Flags :=
   flags.map fun e => (e.1,e.2 && ok)
 
-def specialize (t : Template) (bits : Word) : Job :=
+def instantiate (t : Template) (bits : Word) : Job :=
   (t.1,strip bits t.2.2.1,screen (allows bits t.2.1) t.2.2.2)
 
-def count (t : Template) (bits : Word) := reply (specialize t bits)
+def count (t : Template) (bits : Word) := reply (instantiate t bits)
 
-def index (t : Template) := walk t.1 (specialize t)
+def index (t : Template) := walk t.1 (instantiate t)
 
 open scoped Classical
 noncomputable section
@@ -104,10 +104,10 @@ def prepare : Template :=
     (b.1.length+1-(b.2 r).1,decide (r.2 = (baseline P v : ℤ))))
 
 theorem specialize_prepare (bits : Word) :
-    specialize (prepare P v) bits = make P v bits := by
+    instantiate (prepare P v) bits = make P v bits := by
   have eq := read_build (pairs P.code.N) v bits (selected P) (coversB P.code.rel) []
   rw [show strip bits [] = [] from rfl] at eq
-  simp only [specialize,prepare,make,job]
+  simp only [instantiate,prepare,make,job]
   rw [← eq]
   simp only [readBlock,screen,List.map_map,Function.comp_def,addr,strip,List.length_map]
   refine Prod.ext rfl (Prod.ext rfl ?_)
@@ -116,8 +116,8 @@ theorem specialize_prepare (bits : Word) :
   refine Prod.ext rfl (Bool.eq_iff_iff.mpr ?_)
   simp only [Bool.and_eq_true,decide_eq_true_eq,allows_root]
 
-theorem supplies_template : Supplies P v (specialize (prepare P v)) := by
-  rw [show specialize (prepare P v) = make P v from funext (specialize_prepare P v)]
+theorem supplies_template : Supplies P v (instantiate (prepare P v)) := by
+  rw [show instantiate (prepare P v) = make P v from funext (specialize_prepare P v)]
   exact supplies P v
 
 theorem count_eq (bits : Word) (h : bits.length ≤ P.code.N * P.code.N) :

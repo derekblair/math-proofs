@@ -69,7 +69,7 @@ theorem strip_store (bits : Word) (p : Program) (l : RowLine) :
     change (q ++ [shift q.length r]).map (resolve bits) = _
     rw [List.map_append,List.map_cons,List.map_nil,resolve_shift]
     rfl
-  unfold storePair
+  dsimp only [storePair]
   rw [append,append,resolve_mark,allows_empty]
   simp only [save,strip,List.length_map,Bool.cond_true]
 
