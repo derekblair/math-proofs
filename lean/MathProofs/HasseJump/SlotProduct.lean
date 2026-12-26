@@ -21,8 +21,9 @@ noncomputable def value {U : Type} [Fintype U] [DecidableEq U] (C : U → U → 
 
 variable {V W : Type} [Fintype W]
 
-private noncomputable def choices (owner : W → V × Bool) (A : Finset (V × Bool)) :=
-  (univ : Finset W).powerset.filter fun L =>
+private noncomputable def choices (owner : W → V × Bool) (A : Finset (V × Bool)) :
+    Finset (Finset W) :=
+  (univ : Finset W).powerset.filter fun (L : Finset W) =>
     (∀ w ∈ L, owner w ∈ A) ∧ Set.InjOn owner (↑L : Set W)
 
 variable {owner : W → V × Bool} {A : Finset (V × Bool)} {q : V × Bool} {L : Finset W}
@@ -101,15 +102,17 @@ private theorem split_choices (owner : W → V × Bool) (fresh : q ∉ A) (z : �
       have m : w ∈ insert u F := eq ▸ mem_insert_self w B
       have wu : w = u := (mem_insert.mp m).resolve_right (absent wd hF)
       subst u
-      have same := congrArg (fun s : Finset W => s.erase w) eq
-      exact Prod.ext rfl (by simpa only [erase_insert (absent wd hB),
-        erase_insert (absent wd hF)] using same)
+      have same : (insert w B).erase w = (insert w F).erase w :=
+        congrArg (fun s : Finset W => s.erase w) eq
+      rw [erase_insert (absent wd hB),erase_insert (absent wd hF)] at same
+      exact Prod.ext rfl same
     · intro B hB
       obtain ⟨h,w,hw,e⟩ := mem_filter.mp hB
       exact ⟨(w,B.erase w),mem_product.mpr
         ⟨mem_filter.mpr ⟨mem_univ _,e⟩,drop_leaf h hw e⟩,insert_erase hw⟩
     · intro p hp
       obtain ⟨hw,hL⟩ := mem_product.mp hp
+      change z ^ p.2.card * z = z ^ (insert p.1 p.2).card
       rw [card_insert_of_notMem (absent hw hL),pow_succ]
   rw [← sum_filter_add_sum_filter_not _ hit,skip,← used_sum,sum_product]
   change (∑ _w ∈ D, ∑ B ∈ choices owner A, z ^ B.card * z) +
@@ -184,6 +187,7 @@ theorem product_value (C : V → V → Bool) (owner : W → V × Bool) (z : ℚ)
     exact mem_filter.mpr ⟨mem_filter.mpr
       ⟨mem_univ _,(feasible_mask ok owner L).mpr hL⟩,old_attach owner S (mask L)⟩
   · intro L _ B _ e
+    change attach owner S (mask L) = attach owner S (mask B) at e
     have eq := congrArg (chosen owner) e
     rw [chosen_attach,chosen_attach] at eq
     rw [← marked L,eq,marked]
@@ -197,6 +201,7 @@ theorem product_value (C : V → V → Bool) (owner : W → V × Bool) (z : ℚ)
       exact reassemble h'
     exact ⟨L,(feasible_mask ok owner L).mp (by rw [eq]; exact h'),eq⟩
   · intro L _
+    change z ^ cardRel S * z ^ L.card = z ^ cardRel (attach owner S (mask L))
     rw [card_attach,marked,pow_add]
 
 end HasseJump.Clique.Slots

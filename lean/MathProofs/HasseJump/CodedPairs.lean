@@ -19,7 +19,8 @@ private theorem next_map {X Y : Type} [DecidableEq X] [DecidableEq Y]
     by_cases h : a = x
     · rw [ite_eq_left (congrArg e h),ite_eq_left h]
       cases l <;> rfl
-    · rw [ite_eq_right (mt e.injective h),ite_eq_right h,ih]
+    · have ne : e a ≠ e x := fun eq => h (e.injective eq)
+      rw [ite_eq_right ne,ite_eq_right h,ih]
 
 /-- An optimal list after renaming is the renaming of an optimal list. -/
 theorem minJumpExts_equiv {X Y : Type} [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y]
@@ -64,6 +65,7 @@ theorem knownPairs_lift (P : PosetCode) (hP : P.IsPoset) : KnownPairs (liftCode 
       omega
   subst b
   refine ⟨copyE P (v,true),rfl,(liftCode_relabel P _ _).mp ⟨rfl,rfl,Or.inl rfl⟩,?_⟩
-  simp only [next_map,nextOf_minJumpExts_lift hl,Option.map_some]
+  exact (next_map (copyE P) l (v,false)).trans
+    (congrArg (Option.map (copyE P)) (nextOf_minJumpExts_lift (lt := P.rel) hl v))
 
 end HasseJump
