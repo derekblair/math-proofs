@@ -43,7 +43,7 @@ theorem activeEntry_runs (p : Dot.Workspace s w) (slots : s (work 10) = unary M)
     (by decide) slots tag spare k.val
   have pv : Dot.Workspace v w :=
     (p.update (k := work 9) (by simp) _).update (k := work 10) (by simp) _
-  have run := Dot.entry_runs pv col rfl size point (k.isLt.trans_le hm) hs hd hv
+  have run := Dot.entry_runs (q := k.val) pv col rfl size point (k.isLt.trans_le hm) hs hd hv
   let val := enc (w+1) (sampleEntry h t k.val r)
   have back := repay_runs (X := work 10) (T := work 9) (s := s[save ↦ val])
     (x := M) (by decide) slots spare k.val
@@ -70,8 +70,12 @@ theorem product_runs {X Y Z : Reg} (h : (X :: Y :: Z :: tmp :: alu.list).Nodup)
   let v := s[X ↦ enc (w+1) x][Y ↦ enc (w+1) y]
   have clear : alu.Clear v :=
     (p.clear.upd (A := X) (by simp [alu,Wiring.list,*])).upd (A := Y) (by simp [alu,Wiring.list,*])
+  have temp : v tmp = [] := by
+    unfold v
+    rw [Function.update_of_ne (show tmp ≠ Y by assumption),
+      Function.update_of_ne (show tmp ≠ X by assumption),p.temp]
   have run := mulInto_runs alu h (w+1) x y (s := v)
-    (by simp [v,*]) (by simp [v]) clear (by simp [v,p.temp,*])
+    (by simp [v,*]) (by simp [v]) clear temp
   rw [show v Z = [] by simp [v,*],List.append_nil] at run
   refine (run.le le_rfl).congr rfl ?_ le_rfl
   funext b

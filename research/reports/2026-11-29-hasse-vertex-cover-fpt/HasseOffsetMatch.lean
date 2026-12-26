@@ -39,7 +39,8 @@ theorem copyDigits_runs (p : MatchPorts s x y) :
   let v := s[work 62 ↦ ulist (digitsOf y.val)]
   have a2 := copyWord_runs (A := work 54) (B := work 61) (T := work 50) (T' := work 51)
     (by decide) (s := v) p.t p.u
-  rw [show v (work 54) = _ from p.row,show v (work 61) = [] from p.first,List.append_nil] at a2
+  rw [show v (work 54) = ulist (digitsOf x.val) from p.row,
+    show v (work 61) = [] from p.first,List.append_nil] at a2
   have col := digitsSize (M := M) y.val (by simpa using y.property)
   have row := digitsSize (M := M) x.val (by simpa using x.property.le)
   exact (a1.seq a2).le (by unfold copyDigitsCost; omega)
@@ -92,7 +93,9 @@ theorem shiftMatch_runs (p : MatchPorts s x y) (j : Alphabet r)
     funext q
     by_cases h : q = work 59
     · subst q; exact p.index.symm
-    simp [u,v,pairBits,Function.update_apply,h]
+    by_cases g : q = work 61
+    · subst q; rfl
+    simp [u,v,pairBits,Function.update_apply,h,g]
   have cmp := compareDigits_runs (M := M) p.first p.second y.val (liftStep x j).val
     (by simpa using y.property) (by simpa using (liftStep x j).property)
   unfold shiftedMatch

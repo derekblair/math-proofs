@@ -68,19 +68,17 @@ noncomputable def scaledBudget : LocalBudget :=
 
 theorem scaled_bound {h M r : ℕ} (w : ℕ) (hm : M ≤ Dot.sizeCap h) (hr : r ≤ Dot.sizeCap h) :
     scaledCost w h M r ≤ scaledFactor h * (w+2)^2 := by
-  let T := Dot.sizeCap h
   have hs := sampleCap_le w (by unfold Dot.sizeCap; omega : h ≤ Dot.sizeCap h) hm hr
   have ex := (extra_le M r w).trans (Nat.mul_le_mul_right _ (extra_mono hm hr))
-  have diff : diffCost M r w ≤ diffCost T T w := by
+  have diff : diffCost M r w ≤ diffCost (Dot.sizeCap h) (Dot.sizeCap h) w := by
     unfold diffCost Dot.multiplicityCost targetCost readCost
     gcongr
-  have rest := rest_le w T
-  change restCost w T ≤ Dot.factor h * (w+2)^2 at rest
-  have branch : branchCost M ≤ branchCost T := by unfold branchCost; gcongr
+  have rest : restCost w (Dot.sizeCap h) ≤ Dot.factor h * (w+2)^2 :=
+    rest_le w (Dot.sizeCap h)
+  have branch : branchCost M ≤ branchCost (Dot.sizeCap h) := by unfold branchCost; gcongr
   rw [scaledFactor,Nat.add_mul]
   refine le_trans ?_ (Nat.add_le_add ex rest)
   unfold scaledCost termCost activeCost restCost
-  unfold T at *
   omega
 
 end HasseCounting.Stack.SampleSweep.SystemTables

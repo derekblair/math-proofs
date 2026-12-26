@@ -25,7 +25,11 @@ theorem cellPorts_of_reach (I : HasseVertexCoverFPT.Input) (j t : ℕ)
     (reach : BankReach (BankSeed I j t rest out) w d A l q v) : CellPorts v := by
   induction reach with
   | root h => cases h; exact ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
-  | zero _ _ ih | scalar _ _ ih | cell _ _ _ _ _ _ ih =>
+  | zero _ _ ih =>
+    exact ⟨ih.idx,ih.count,ih.buf,ih.scratch,ih.rank,ih.left,ih.right⟩
+  | scalar _ _ ih =>
+    exact ⟨ih.idx,ih.count,ih.buf,ih.scratch,ih.rank,ih.left,ih.right⟩
+  | cell _ _ _ _ _ _ ih =>
     exact ⟨ih.idx,ih.count,ih.buf,ih.scratch,ih.rank,ih.left,ih.right⟩
 
 def extraCell : Flow Reg :=

@@ -13,13 +13,17 @@ variable {s : Store Reg} {M r : ℕ}
 private theorem run_delimiter {n m : ℕ} {xs ys : List Bool}
     (eq : unary n ++ false :: xs = unary m ++ false :: ys) : n = m ∧ xs = ys := by
   induction n generalizing m with
-  | zero => cases m <;> simp [unary_succ] at eq ⊢ <;> assumption
+  | zero =>
+    cases m with
+    | zero => exact ⟨rfl,(List.cons.inj (show false :: xs = false :: ys from eq)).2⟩
+    | succ m => simp [unary_succ] at eq
   | succ n ih =>
     cases m with
     | zero => simp [unary_succ] at eq
     | succ m =>
-      simp only [unary_succ,List.cons_append,List.cons.injEq,true_and] at eq
-      exact ⟨congrArg Nat.succ (ih eq).1,(ih eq).2⟩
+      rw [unary_succ,unary_succ,List.cons_append,List.cons_append] at eq
+      obtain ⟨he,ht⟩ := ih (m := m) (List.cons.inj eq).2
+      exact ⟨congrArg Nat.succ he,ht⟩
 
 theorem ulist_injective : Function.Injective ulist := by
   intro xs
@@ -62,7 +66,9 @@ private theorem sameBit_step (s : Store Reg) (xs ys : List Bool) :
     funext k
     by_cases h : k = work 62
     · subst k; rfl
-    simp [pairBits,Function.update_apply,h]
+    by_cases g : k = work 61
+    · subst k; rfl
+    simp [pairBits,Function.update_apply,h,g]
   have left : pairBits s xs ys (work 62) = xs := rfl
   have right : (pairBits s xs ys)[work 62 ↦ xs.tail] (work 61) = ys := rfl
   simp only [sameBit,execute,left,right,e]
@@ -75,14 +81,14 @@ private theorem matchLoop_runs (s : Store Reg) (xs ys : List Bool) :
   induction xs generalizing ys with
   | nil =>
     cases ys with
-    | nil => exact ⟨[],[],le_rfl,le_rfl,.exit (by rw [sameBit_step]; rfl)⟩
+    | nil => exact ⟨[],[],le_rfl,le_rfl,.exit (by simp [sameBit_step])⟩
     | cons b ys =>
-      exact ⟨[],ys,le_rfl,Nat.le_succ _,.exit (by rw [sameBit_step]; rfl)⟩
+      exact ⟨[],ys,le_rfl,Nat.le_succ _,.exit (by simp [sameBit_step])⟩
   | cons b xs ih =>
     cases ys with
     | nil =>
       exact ⟨xs,[],Nat.le_succ _,le_rfl,
-        (RunsLE.exit (by rw [sameBit_step]; rfl)).mono (by omega)⟩
+        (RunsLE.exit (by simp [sameBit_step])).mono (by omega)⟩
     | cons c ys =>
       by_cases h : b = c
       · subst c
@@ -90,12 +96,14 @@ private theorem matchLoop_runs (s : Store Reg) (xs ys : List Bool) :
         refine ⟨us,vs,hu.trans (Nat.le_succ _),hv.trans (Nat.le_succ _),?_⟩
         have test : execute sameBit (pairBits s (b::xs) (b::ys)) = (some true,pairBits s xs ys) := by
           simp [sameBit_step]
-        simp only [List.cons.injEq,true_and,List.length_cons]
+        have eq : decide (b::xs = b::ys) = decide (xs = ys) :=
+          decide_eq_decide.mpr (by simp)
+        rw [eq,List.length_cons]
         exact (RunsLE.again test (Runs.nop.le le_rfl) run).mono (by omega)
       · have test : execute sameBit (pairBits s (b::xs) (c::ys)) =
             (some false,flag (pairBits s xs ys) false) := by simp [sameBit_step,h]
         refine ⟨xs,ys,Nat.le_succ _,Nat.le_succ _,?_⟩
-        simp only [List.cons.injEq,h,false_and,decide_false]
+        rw [decide_eq_false (by simp [h] : b::xs ≠ c::ys)]
         exact (RunsLE.exit test).mono (by omega)
 
 theorem matchBits_runs (a0 : s (work 61) = []) (b0 : s (work 62) = [])

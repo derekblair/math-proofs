@@ -81,7 +81,7 @@ theorem pairedEntry_runs (frame : BankFrame w m P s) (data : SampleData h t w D 
   have bank : v (work 25) = levelBits (w+1) (F i) ++ cellWords (w+1) old :=
     congrArg (levelBits (w+1) (F i) ++ ·) eq
   have target : v (work 0) = Child.packed (w+1) r (subTarget P) := (frame.afterScalar D).call.target
-  have ordinary := ordinaryWord_runs (m := m) ports frame.slots hm inactive col row
+  have ordinary := ordinaryWord_runs (m := m) (d := d) ports frame.slots hm inactive col row
   have scaled := scaledWord_runs ports (F i) old bank hm (by omega) (subTarget P) target
     m zeta (data.activeColumn hz) row
   exact ⟨ordinary.mono (ordinary_bound w mCap rCap hs),scaled.mono (scaled_bound w mCap rCap)⟩

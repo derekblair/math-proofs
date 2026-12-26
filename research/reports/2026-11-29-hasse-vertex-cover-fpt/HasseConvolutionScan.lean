@@ -95,7 +95,7 @@ theorem scanShifts_runs (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
       rw [next]
       by_cases hit : shiftedMatch x y j = true <;> simp [hit]
     have tag : borrowed s (work 11) (work 63) (i+1) n (work 11) =
-        unary (Exec.number r j).val := by rw [num]; rfl
+        unary (Exec.number r j).val := by rw [num] <;> rfl
     have run := tryShift_runs (p.indexed (i+1) n) hm hd j tag (acc i)
     change RunsLE tryShift _
       ((borrowed s (work 11) (work 63) (i+1) n)[total ↦ enc (w+1)
@@ -124,7 +124,7 @@ theorem scanShifts_runs (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
     · subst b; exact count.symm
     by_cases c : b = work 63
     · subst b; exact spare.symm
-    simp [S,borrowed,Function.update_apply,a0,c,finish,value]
+    simp [S,borrowed,Function.update_apply,a0,c,finish] <;> rfl
 
 def sameSlot : Flow Reg := .seq directMatch (.test (popCode (work 52)) writeOne scanShifts)
 
@@ -137,10 +137,11 @@ theorem sameSlot_runs (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
       (sameCost w h M r) := by
   unfold sameSlot sameCost
   refine (directMatch_runs p.digits).seq (selectFlag ?_)
+  simp only [decide_eq_true_eq]
   by_cases eq : digitsOf y.val = digitsOf x.val
-  · rw [if_pos (decide_eq_true eq),ce_same d m x y k eq]
+  · rw [if_pos eq,ce_same d m x y k eq]
     exact (writeOne_runs p).mono (Nat.le_add_right _ _)
-  · rw [if_neg (mt of_decide_eq_true eq)]
+  · rw [if_neg eq]
     exact scanShifts_runs p hm hd count spare eq
 
 def ordinaryCE : Flow Reg :=
@@ -166,12 +167,13 @@ theorem ordinaryCE_runs (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
   rw [length_unary] at clear
   unfold ordinaryCE ceCost
   refine (cmp.le (b := 3*M+3) (by omega)).seq (selectFlag ?_)
+  simp only [decide_eq_true_eq]
   by_cases eq : k = l
   · subst l
-    rw [if_pos (decide_eq_true (rfl : k.val = k.val))]
+    rw [if_pos (rfl : k.val = k.val)]
     exact (clear.seq (sameSlot_runs p hm hd count spare)).mono (by omega)
   · have ne : k.val ≠ l.val := fun e => eq (Fin.ext e)
-    rw [if_neg (mt of_decide_eq_true ne),ce_other d m x y k l eq]
+    rw [if_neg ne,ce_other d m x y k l eq]
     exact (clear.seq (writeZero_runs p)).mono (by unfold sameCost scanCost; omega)
 
 end HasseCounting.Stack.SampleSweep.SystemTables

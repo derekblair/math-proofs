@@ -47,7 +47,8 @@ theorem rowCase_ce (slots : s (work 10) = unary M) (t : s (work 50) = [])
   have test : execute (popCode (work 52)) (s[work 52 ↦ true :: s (work 52)]) =
       (some true,s) := by simp [popCode,execute]
   unfold rowCase
-  refine RunsLE.mono ((cmp.le le_rfl).seq (RunsLE.yes test run)) ?_
+  refine RunsLE.mono ((cmp.le le_rfl).seq (RunsLE.yes
+    (q := .seq (times (work 10) (work 50) (drop (work 55))) pc) test run)) ?_
   unfold branchCost
   omega
 
@@ -64,7 +65,7 @@ theorem rowCase_pc (slots : s (work 10) = unary M) (t : s (work 50) = [])
     (by decide) slots tag t
   rw [Nat.add_sub_cancel_left] at sub
   unfold rowCase
-  refine RunsLE.mono ((cmp.le le_rfl).seq (RunsLE.no test (sub.seq run))) ?_
+  refine RunsLE.mono ((cmp.le le_rfl).seq (RunsLE.no (p := ce) test (sub.seq run))) ?_
   unfold branchCost
   omega
 
