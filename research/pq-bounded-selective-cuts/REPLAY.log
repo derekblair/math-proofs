@@ -1,0 +1,1 @@
+{"cases":16384,"mismatch":8243,"attainable":6792,"strict":{"all":1,"retainedOnly":2},"two":{"r":2,"blocks":793,"states":42860,"edges":106416,"words":[306,87,44,18],"totals":[80928,73920,72544,71712]},"three":{"r":3,"blocks":793,"states":130053,"edges":371004,"words":[1170,266,132,48],"totals":[134816,105888,101600,98912]}}

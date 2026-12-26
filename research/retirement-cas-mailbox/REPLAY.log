@@ -1,0 +1,5 @@
+durable reference-CAS model 633 states; 1266 commit attempts, 18 wins, 1248 failures, 104 conflicting stale checks
+opaque/delivery cases 352 body-only states; 138 post-revoke historical reads of earlier publications
+same-depth alternate image and stale authentic root both rejected
+dummy pad trace 8 same joint distributions, 64 public pairs each
+detached-last-read countermodels 10 check counts; no physical once-only action without completion witness

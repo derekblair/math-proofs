@@ -1,0 +1,3 @@
+PASS: 6561 matrices; 77625 implication pairs; 61497 independently enumerated partitions
+PASS: 512 fixture supports; 372 classes; 12 chains of 31; width 12
+PASS: seed-byte optima 11904 / 3072 / 1536 / 384 at caps 1 / 4 / 8 / 31; r<height example width 2

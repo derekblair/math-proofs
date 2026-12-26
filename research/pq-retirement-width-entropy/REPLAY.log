@@ -1,0 +1,8 @@
+independent graph reachability 3600 DAGs 46736 seed capabilities 4753 collocated marker vertices 12447 genuinely paid changes
+laminar audit 339570 ordered token-set comparisons 3600 minimal marker antichains 8037 dictionary-width cases 163625 distinct live-set occurrences
+balanced online audit 91 parameter pairs 196610 full live sets 1196029 one-element retirements
+exact integer bound cross-check 8256 rows
+n=512 s=2 exact dictionary lower=81877371507464127617551201542979628307507432471243237061821853600756754781974 balanced upper=29411190666278313637587030192206728594730576105072703266022226338009934928543236
+n=512 s=3 exact dictionary lower=2158438511046726180437328081836165308495542847842775 balanced upper=631555779536528416237521919392021948717878817931132422
+n=512 s=8 exact dictionary lower=34720006056374667140 balanced upper=4574792530279968800272
+n=512 s=16 exact dictionary lower=14603890740 balanced upper=1030792150560

@@ -1,0 +1,4 @@
+normalized matching plus at most three arbitrary edges: 132598 nonbipartite: 11505 with at most two additions: 320
+triangle ordered-root ternary edge controls: 19683 feasible 27 minimum wrapped 3
+three-wrap construction n=3..13 odd: cuts 10920 single retire transitions 67356
+PASS bounded static graph and exact monotone transition checks

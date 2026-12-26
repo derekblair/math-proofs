@@ -1,0 +1,4 @@
+exact independent evidence 189 access structures; 13971 evidence pairs, 26657 literal new-release pairs, 13908 blind pending caps
+threshold ambiguity-band controls 21324
+asynchronous two-request interleavings [672,160,352,112] [648,136,376,72]
+two-gate pre-issued and late-body countermodels passed
