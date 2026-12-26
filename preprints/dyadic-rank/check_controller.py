@@ -1,7 +1,7 @@
 """Finite checks for the reverse CRT controller. Run with python3 -B.
 
-Only the cursor, modulus and shifted value cross a tick in the packed
-integer. The oracle threads a separate one-word workspace.
+Compare a read-only prime tape with an overlay whose two growing CRT
+fields overwrite each spent prime. Both thread a one-word workspace.
 """
 from collections import Counter
 from dataclasses import dataclass
@@ -56,6 +56,13 @@ def finish(k, radius, x):
     return adc(k, x, (1 << k)-1-radius, 1) - (1 << k)
 
 
+def update(b, k, radius, m, x, q, value):
+    d = digit(b, k, radius, m, x, q, value)
+    assert 0 <= d < q
+    y = adc(k, x, wide(k, m, b, d))
+    return wide(k, m, b+1, q), y
+
+
 @dataclass(frozen=True)
 class Controller:
     tape: int
@@ -84,15 +91,91 @@ class Controller:
         q = (self.tape >> ((self.b+1)*i)) & ((1 << (self.b+1))-1)
         assert 2 <= q <= 1 << self.b
         value, work = read(q, work)
-        d = digit(self.b, self.k, self.radius, m, x, q, value)
-        assert 0 <= d < q
-        y = adc(self.k, x, wide(self.k, m, self.b, d))
-        return self.encode(i, wide(self.k, m, self.b+1, q), y), work
+        return self.encode(i, *update(self.b, self.k, self.radius, m, x, q, value)), work
 
     def result(self, live):
         pos, _, x = self.decode(live[0])
         assert pos == 0
         return finish(self.k, self.radius, x)
+
+
+@dataclass(frozen=True)
+class Overlay:
+    L: int
+    b: int
+    k: int
+    radius: int
+
+    def encode(self, pos, stack, m, x):
+        d = self.k-self.b*pos
+        assert 0 <= pos < 1 << self.L and d >= 1
+        assert 0 <= stack < 1 << (2*self.b*pos) and 0 <= x < m < 1 << d
+        payload = (stack << (2*d)) | (m << d) | x
+        assert payload < 1 << (2*self.k)
+        return payload
+
+    def write(self, qs, work):
+        stack = pos = 0
+        for q in qs:
+            assert 2 <= q <= 1 << self.b
+            stack = (stack << (2*self.b)) | q
+            pos = adc(self.L, pos, 1)
+            assert pos < 1 << self.L and self.b*pos < self.k
+            assert stack < 1 << (2*self.b*pos)
+        return pos, self.encode(pos, stack, 1, 0), work
+
+    def decode(self, pos, payload):
+        d = self.k-self.b*pos
+        assert 0 <= pos < 1 << self.L and d >= 1 and 0 <= payload < 1 << (2*self.k)
+        upper, x = divmod(payload, 1 << d)
+        stack, m = divmod(upper, 1 << d)
+        assert x < m
+        return stack, m, x
+
+    def tick(self, live, read):
+        pos, payload, work = live
+        i = retreat(self.L, pos)
+        if i is None:
+            return None
+        stack, m, x = self.decode(pos, payload)
+        tail, q = divmod(stack, 1 << (2*self.b))
+        assert 2 <= q <= 1 << self.b
+        value, work = read(q, work)
+        m, x = update(self.b, self.k, self.radius, m, x, q, value)
+        new = self.encode(i, tail, m, x)
+        # The unread prefix occupies exactly the same high bit positions.
+        assert (payload ^ new) >> (2*(self.k-self.b*i)) == 0
+        return i, new, work
+
+
+def check_overlay(qs, machine, cuts, target, read, reads, stats):
+    """Restart with just the cursor, payload and workspace at every cut."""
+    L, b, k = machine.L, machine.b, machine.k
+    overlay = Overlay(L, b, k, machine.radius)
+    live = overlay.write(qs, 1)
+    saved = []
+    reads.clear()
+    for state, work in cuts:
+        i, m, x = machine.decode(state)
+        assert live[0] == i and live[2] == work
+        stack = sum(q << (2*b*j) for j, q in enumerate(reversed(qs[:i])))
+        assert overlay.decode(i, live[1]) == (stack, m, x)
+        saved.append(live)
+        live = overlay.tick(live, read)
+    assert live is None and reads == list(reversed(qs))
+    for j, start in enumerate(saved):
+        reads.clear()
+        live = start
+        for expected in saved[j+1:]:
+            live = overlay.tick(live, read)
+            assert live == expected
+        assert live[0] == 0 and overlay.tick(live, read) is None
+        assert finish(k, overlay.radius, live[1] % (1 << k)) == target
+        assert reads == list(reversed(qs[:start[0]]))
+        stats.update(overlay_restarts=1, overlay_replay_advances=len(reads))
+    t = len(qs)
+    stats.update(overlay_advances=t, overlay_bits=2*k+L, saved_bits=t*(b+1),
+                 padded=k > b*t+1, one_bit=b == 1 and t > 0)
 
 
 def check_run(qs, b, k, radius, target, residues, stats, *, replay=False):
@@ -134,6 +217,9 @@ def check_run(qs, b, k, radius, target, residues, stats, *, replay=False):
     assert reads == list(reversed(qs)) and paid == total
     stats.update(runs=1, negative=target < 0, zero=target == 0, positive=target > 0,
                  endpoints=abs(target) == radius, empty=not qs, advances=t, cuts=t+1, fee=paid)
+    check_overlay(qs, machine, cuts, target, read, reads, stats)
+    assert stats['overlay_restarts'] == stats['cuts']
+    assert stats['overlay_advances'] == stats['advances']
     if replay:
         for j, saved in enumerate(cuts):
             reads.clear()
@@ -169,6 +255,8 @@ def main():
             for z in targets:
                 check_run(qs, b, b*t+1, radius, z, {q: z % q for q in qs}, stats, replay=True)
     assert stats['restarts'] == stats['cuts']
+    assert stats['replay_advances'] == stats['overlay_replay_advances']
+    assert stats['one_bit'] and stats['empty']
     print('packed controller', stats)
 
 
