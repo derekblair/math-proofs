@@ -21,7 +21,7 @@ import HasseRecordSolver
 import HasseRowDotTime
 import HasseIndexedSolver
 import HasseSparseEntry
-import HassePairedTime
+import HasseControllerReplay
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -991,6 +991,42 @@ def shortAntichain (n : ℕ) : Bool :=
         ks.all fun x => x == Port.output || t x == []
   | none => false
 
+/-- Run the actual machine from its header, checking every stack.
+Replay one transition short and consume the last transition separately. -/
+def fullAntichain (n : ℕ) : IO Unit := do
+  let input := encodeInput (antichainInput n)
+  let expected := encodeCount n.factorial
+  let fuel := emptyBudget n
+  let start := Replay.initial Private input
+  let r := Replay.run adaptiveCode fuel (some .header) start
+  let used := fuel - r.1
+  unless input == antichain n && Replay.accepts r expected && decide (used > 0) do
+    throw <| IO.userError s!"antichain {n} failed within {fuel} transitions"
+  let last := Replay.run adaptiveCode (used-1) (some .header) start
+  let done := Replay.run adaptiveCode 1 last.2.1 last.2.2
+  unless last.1 == 0 && last.2.1.isSome && done.1 == 0 && Replay.accepts done expected do
+    throw <| IO.userError s!"antichain {n} failed at the halt boundary"
+  -- Wrong answers and writes to a distant scratch stack must be visible.
+  let dirty := Replay.write (slot (.work 511)) [true] r.2.2
+  if Replay.accepts r (false :: expected) || Replay.accepts (r.1,r.2.1,dirty) expected then
+    throw <| IO.userError "replay accepted a wrong word or a dirty stack"
+  IO.println s!"Full antichain {n} returned {n.factorial} in {used} of {fuel} transitions."
+
+/-- For a two-label chain the new test takes one extra transition.
+Both unmodified programs should then be inside the grid power builder
+with eleven types, six slots and the actual census on the shared bus. -/
+def chainPrefix : Bool :=
+  let input := encodeInput (chain 2)
+  let start := Replay.initial Private input
+  let a := Replay.run adaptiveCode 50000 (some .header) start
+  let b := Replay.run pairedCode 49999 (some .header) start
+  let s := Replay.store a.2.2
+  a.1 == 0 && b.1 == 0 && a.2.1.isSome && b.2.1.isSome &&
+    s (loop .size) == unary 2 && s (layout .R) == unary 11 && s (layout .Y) == unary 6 &&
+    s (loop .census) == ulist ([1,1] ++ List.replicate 9 0) &&
+    s (.work .wd) == unary 6 && s (.work .acc) == enc 6 0 &&
+    decide (∀ i, s i = Replay.store b.2.2 i)
+
 /-- No inactive digits and no population rows. -/
 def scalarCell : Bool :=
   let s := initial [(.pw,unary 6),(.z,enc 6 1),(.work 4,ulist [1,1]),(.work 10,unary 2),
@@ -1159,5 +1195,11 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless Positive.shortAntichain 0 && Positive.shortAntichain 3 do
     throw <| IO.userError "short-grid controller from the encoded input through halt"
   IO.println "Passed production entry and readout, and two short-grid controller runs."
+
+  for n in List.range 6 do
+    Positive.fullAntichain n
+  unless Positive.chainPrefix do
+    throw <| IO.userError "nonempty core failed to enter the production grid builder"
+  IO.println "Passed the nonempty-core prefix comparison at the one-transition offset."
 
 end HasseCoverChecks

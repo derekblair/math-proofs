@@ -7,6 +7,7 @@ import argparse
 from collections import Counter
 from graphlib import TopologicalSorter
 import json
+from math import factorial
 import os
 from pathlib import Path
 import re
@@ -23,13 +24,19 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "pairedInterpolation_runs", "countingFPT", "countingTime_four", "countingTime",
            "countingTime_labels", "finiteCountingFPT", "pairedMachine", "pairedBody_eq",
            "pairedBody_runs", "pairedTrace", "pairedCost_eq", "pairedCost_labels",
-           "pairedFactor_prim", "pairedTrace_bounds", "pairedMachine_raw", "pairedCountingTime"}
+           "pairedFactor_prim", "pairedTrace_bounds", "pairedMachine_raw", "pairedCountingTime",
+           "adaptiveMachine", "adaptiveCode", "adaptiveTrace", "adaptiveFactor_prim",
+           "adaptiveCountingTime", "adaptiveCountingFPT", "adaptiveMachine_empty",
+           "pairedReplay", "adaptiveReplay_empty", "adaptiveReplay_bits", "adaptiveReplay_outputs"}
 COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.BooleanTime.mono",
                "HasseVertexCoverFPT.labels_eight_raw", "HasseVertexCoverFPT.labels_eight_input",
                "HasseCounting.Stack.Flow.wrap_word", "HasseCounting.Stack.Trace.outputs",
                "HasseCounting.Stack.Ctrl.ordFactor_primitive",
                "HasseCounting.Stack.Lagrange.lagrangeCost_mixed",
-               "HasseCounting.Stack.Points.gridOfCost_labels"}
+               "HasseCounting.Stack.Points.gridOfCost_labels",
+               "HasseCounting.Stack.Replay.store_write", "HasseCounting.Stack.Replay.issue_eq",
+               "HasseCounting.Stack.Replay.run_trace", "HasseCounting.Stack.Replay.follow",
+               "HasseCounting.Stack.Replay.replay_iff", "HasseCounting.Stack.Replay.replay_outputs"}
 FORBIDDEN = re.compile(r"\b(sorry|admit|native_decide|axiom|unsafe|sorryAx|implemented_by)\b")
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -141,6 +148,20 @@ def check_audit(output, requests, count):
     print(f"Matched {len(reports)} axiom reports and checked the combined axiom union.", flush=True)
 
 
+def check_replays(output):
+    """Require actual clocks for the complete runs before recording build success."""
+    rows = re.findall(r"Full antichain (\d+) returned (\d+) in (\d+) of (\d+) transitions\.", output)
+    if [int(row[0]) for row in rows] != list(range(6)):
+        raise ValueError("expected exactly one full replay per size from 0 through 5")
+    for row in rows:
+        n, count, ticks, fuel = map(int, row)
+        bound = 44*n**5 + 79*n**4 + 147*n**3 + 160*n**2 + 157*n + 285
+        if count != factorial(n) or not 0 < ticks <= fuel == bound:
+            raise ValueError(f"inconsistent replay result {row}")
+    if output.count("Passed the nonempty-core prefix comparison at the one-transition offset.") != 1:
+        raise ValueError("missing or repeated nonempty-core comparison")
+
+
 def compile_reports(order, graph, compile_one):
     """Collect independent failures without importing stale objects for failed dependencies."""
     failed, blocked = set(), set()
@@ -194,7 +215,7 @@ def build(order, graph, requests, work):
 
     compile_reports(order, graph, compile_one)
     check_audit(run(*flags, AUDIT, capture=True), requests, len(order))
-    run(*flags, CHECKS)
+    check_replays(run(*flags, CHECKS, capture=True))
     env["LEAN_NUM_THREADS"] = "1"
     run("leanchecker", "-v", *(file.stem for file in order))
     print("Fresh compilation, audit, executable checks and kernel replay passed.")
