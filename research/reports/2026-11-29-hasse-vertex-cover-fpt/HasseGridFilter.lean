@@ -295,15 +295,15 @@ theorem addTable_runs (h : (I :: I' :: P :: Bt :: Out :: Bt' :: X :: T :: T' :: 
 
 /-- `times` with the counter stacks kept in the states of the body, so that the body
 need not avoid them. -/
-theorem times_loop {I I' : K} (hII : I ≠ I') {p : Flow K} (i : ℕ) (S : ℕ → Store K) (b : ℕ)
+theorem times_loop_exact {I I' : K} (hII : I ≠ I') {p : Flow K} (i : ℕ) (S : ℕ → Store K) (b : ℕ → ℕ)
     (hI : ∀ j ≤ i, S j I = unary (i-j)) (hI' : ∀ j ≤ i, S j I' = unary j)
-    (body : ∀ j < i, RunsLE p ((S j)[I ↦ unary (i-j-1)][I' ↦ unary (j+1)]) (S (j+1)) b) :
-    RunsLE (times I I' p) (S 0) ((S i)[I ↦ unary i][I' ↦ []]) (i*(b+1)+i+2) := by
-  have loop := RunsLE.loop_of (c := timesCode I I') (p := p) i S
+    (body : ∀ j < i, Runs p ((S j)[I ↦ unary (i-j-1)][I' ↦ unary (j+1)]) (S (j+1)) (b j)) :
+    Runs (times I I' p) (S 0) ((S i)[I ↦ unary i][I' ↦ []]) ((∑ j ∈ Finset.range i, (b j + 1)) + i + 2) := by
+  have loop := Runs.loop_of (c := timesCode I I') (p := p) i S
     (fun j => (S j)[I ↦ unary (i-j-1)][I' ↦ unary (j+1)]) b (T := (S i)[I ↦ []]) ?_ body ?_
   · have mv := moveAll_eq (s := (S i)[I ↦ []]) hII.symm (unary i)
       (by simp [Function.update_of_ne hII.symm,hI' i le_rfl])
-    refine (loop.seq (mv.le le_rfl)).congr rfl ?_ ?_
+    refine (loop.seq mv).congr ?_ ?_
     · funext k
       by_cases h1 : k = I
       · subst h1
@@ -322,6 +322,23 @@ theorem times_loop {I I' : K} (hII : I ≠ I') {p : Flow K} (i : ℕ) (S : ℕ �
     simp only [timesCode,execute,hI j hj.le,e,List.head?_cons,List.tail_cons,
       Function.update_of_ne hII.symm,hI' j hj.le,e2]
   · simp [timesCode,execute,hI i le_rfl]
+
+/-- Recover the uniform budget by summing a constant majorant. -/
+theorem times_loop {I I' : K} (hII : I ≠ I') {p : Flow K} (i : ℕ) (S : ℕ → Store K) (b : ℕ)
+    (hI : ∀ j ≤ i, S j I = unary (i-j)) (hI' : ∀ j ≤ i, S j I' = unary j)
+    (body : ∀ j < i, RunsLE p ((S j)[I ↦ unary (i-j-1)][I' ↦ unary (j+1)]) (S (j+1)) b) :
+    RunsLE (times I I' p) (S 0) ((S i)[I ↦ unary i][I' ↦ []]) (i*(b+1)+i+2) := by
+  choose ticks le run using body
+  let f (j : ℕ) := if h : j < i then ticks j h else 0
+  have tr := times_loop_exact hII i S f hI hI' (p := p)
+    (fun j hj => by simpa only [f, dif_pos hj] using run j hj)
+  have bound : (∑ j ∈ Finset.range i, (f j + 1)) ≤ ∑ _j ∈ Finset.range i, (b + 1) := by
+    refine Finset.sum_le_sum fun j hj => ?_
+    have lt := Finset.mem_range.mp hj
+    simp only [f, dif_pos lt]
+    exact Nat.add_le_add_right (le j lt) 1
+  rw [Finset.sum_const, Finset.card_range, smul_eq_mul] at bound
+  exact tr.le (by omega)
 
 /-! ### Tables at grid points -/
 

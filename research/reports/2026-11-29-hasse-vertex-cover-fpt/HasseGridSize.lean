@@ -54,23 +54,27 @@ def dbl (P D T : K) : Flow K := .seq (copyAll P D T) (.seq (copyAll D P T) (drop
 /-- A bound on doubling `p`. -/
 def dblCost (p : ℕ) : ℕ := (2*p+2) + ((2*p+2) + (p+1))
 
-theorem dbl_runs {P D T : K} (h : [P,D,T].Nodup) {p : ℕ} {s : Store K}
+theorem dbl_exact {P D T : K} (h : [P,D,T].Nodup) {p : ℕ} {s : Store K}
     (hP : s P = unary p) (hD : s D = []) (hT : s T = []) :
-    RunsLE (dbl P D T) s (s[P ↦ unary (2*p)]) (dblCost p) := by
+    Runs (dbl P D T) s (s[P ↦ unary (2*p)]) (dblCost p) := by
   have h' := h
   nodup_ne h'
   have r1 := (copyAll_runs (X := P) (Y := D) (T := T) (by assumption) (by assumption)
-    (by assumption) hT).le (b := 2*p+2) (by simp [hP])
+    (by assumption) hT)
   have r2 := (copyAll_runs (X := D) (Y := P) (T := T) (s := s[D ↦ (s P).reverse ++ s D])
-    (by assumption) (by assumption) (by assumption) (by simp [*])).le (b := 2*p+2)
-    (by simp [*])
+    (by assumption) (by assumption) (by assumption) (by simp [*]))
   have r3 := dropAll_eq (A := D) (unary p)
     (s := s[D ↦ (s P).reverse ++ s D][P ↦ (s[D ↦ (s P).reverse ++ s D] D).reverse ++
       s[D ↦ (s P).reverse ++ s D] P]) (by simp [*])
-  refine (r1.seq (r2.seq (r3.le le_rfl))).congr rfl ?_ (by simp [dblCost])
+  refine (r1.seq (r2.seq r3)).congr ?_ (by simp [dblCost, *])
   have e : unary p ++ unary p = unary (2*p) := by rw [← unary_add,two_mul]
   funext k
   chain_at k [P,D]
+
+theorem dbl_runs {P D T : K} (h : [P,D,T].Nodup) {p : ℕ} {s : Store K}
+    (hP : s P = unary p) (hD : s D = []) (hT : s T = []) :
+    RunsLE (dbl P D T) s (s[P ↦ unary (2*p)]) (dblCost p) :=
+  (dbl_exact h hP hD hT).le le_rfl
 
 /-- Lay `2^e` in unary on the empty stack `P`, with `e` on `E`. -/
 def pow2U (E E' P D T : K) : Flow K := .seq (put P true) (times E E' (dbl P D T))

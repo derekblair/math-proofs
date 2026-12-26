@@ -19,6 +19,43 @@ theorem pairMulCost_eq (w : ℕ) : pairMulCost w = 4*w*w + 26*w + 22 := by
   simp only [pairMulCost, mulCost_eq]
   ring
 
+/-- Each off-diagonal pass multiplies the weight pair. Charge the
+diagonal to the separate pair multiplication in the term update. -/
+theorem outerStepTicks_lower {i k : ℕ} (hi : i < k) (W : ℕ) :
+    k * (4*W^2) ≤ outerStepTicks k W i := by
+  have mul : 4*W^2 ≤ pairMulCost W := by
+    rw [pairMulCost_eq]
+    ring_nf
+    omega
+  have sum : (∑ _j ∈ Finset.range k, 4*W^2) ≤
+      (∑ j ∈ Finset.range k, (innerStepTicks W i j + 1)) +
+      ∑ j ∈ Finset.range k, (if i = j then 4*W^2 else 0) := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun j _ => ?_
+    by_cases e : i = j
+    · rw [if_pos e]
+      exact Nat.le_add_left _ _
+    · simp only [innerStepTicks, if_neg e, mulWeightCost]
+      omega
+  have diag : (∑ j ∈ Finset.range k, (if i = j then 4*W^2 else 0)) = 4*W^2 := by
+    simp [hi]
+  rw [Finset.sum_const, Finset.card_range, smul_eq_mul, diag] at sum
+  unfold outerStepTicks innerTicks addTermCost
+  omega
+
+/-- A lower bound on actual transitions of this implementation,
+including for a single retained node, independent of the signs. -/
+theorem lagrangeTicks_lower (k W w : ℕ) (sx sy : Bool) :
+    4*k^2*W^2 ≤ lagrangeTicks k W w sx sy := by
+  have sum : (∑ _i ∈ Finset.range k, k*(4*W^2)) ≤
+      ∑ i ∈ Finset.range k, (outerStepTicks k W i + 1) :=
+    Finset.sum_le_sum fun _ hi =>
+      (outerStepTicks_lower (Finset.mem_range.mp hi) W).trans (Nat.le_succ _)
+  rw [Finset.sum_const, Finset.card_range, smul_eq_mul,
+    show k*(k*(4*W^2)) = 4*k^2*W^2 by ring] at sum
+  unfold lagrangeTicks outerTicks
+  omega
+
 /-- The pair addition's cost at width `w`. -/
 theorem pairAddCost_eq (w : ℕ) : pairAddCost w = 6*w*w + 57*w + 51 := by
   simp only [pairAddCost, mulCost_eq]

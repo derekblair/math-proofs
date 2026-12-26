@@ -2528,3 +2528,11 @@ open Lean
 #print axioms HasseCounting.ConvolutionReplay.words_cast
 #print axioms HasseCounting.ConvolutionReplay.sparseValue_eq
 #print axioms HasseCounting.ConvolutionReplay.sparseValue_num
+#print axioms HasseCounting.Stack.Grid.times_loop_exact
+#print axioms HasseCounting.Stack.Layout.dbl_exact
+#print axioms HasseCounting.Stack.Lagrange.innerStepTicks_le
+#print axioms HasseCounting.Stack.Lagrange.outerTicks_le
+#print axioms HasseCounting.Stack.Lagrange.lagrangeTicks_le
+#print axioms HasseCounting.Stack.Lagrange.lagrangeFlow_exact
+#print axioms HasseCounting.Stack.Lagrange.outerStepTicks_lower
+#print axioms HasseCounting.Stack.Lagrange.lagrangeTicks_lower

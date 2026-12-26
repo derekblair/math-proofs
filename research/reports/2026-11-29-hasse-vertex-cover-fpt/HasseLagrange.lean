@@ -798,7 +798,7 @@ theorem Lag.readPoint_runs (l : Lag K) (hl : Function.Injective l) (P : Reg) (hP
     (htab : s (l .tab) = (lagRecords Wp t a k).flatten)
     (hio : s (l .io) = []) (htc : l.TClear s) (hP : s (l P) = []) (ht1 : s (l .t1) = [])
     (ht2 : s (l .t2) = []) :
-    RunsLE (l.readPoint P) s (s[(l .idx) ↦ []][l P ↦ enc Wp (t j)]) (readPointCost k Wp) := by
+    Runs (l.readPoint P) s (s[(l .idx) ↦ []][l P ↦ enc Wp (t j)]) (readPointCost j Wp) := by
   have hu' := Lag.update_ne' hl
   have hne := Lag.ne_all hl
   have hPw' : Reg.pw ≠ P := hPw.symm
@@ -829,12 +829,9 @@ theorem Lag.readPoint_runs (l : Lag K) (hl : Function.Injective l) (P : Reg) (hP
   have c3 := l.dropWord_runs (A := .io) (Wp := Wp) (a j)
     (s := s[(l .idx) ↦ []][(l .io) ↦ enc Wp (a j)][(l P) ↦ enc Wp (t j)]) (by
       rw [hu' P Reg.io hPio, Function.update_self])
-  refine ⟨_, ?_, (c1.seq (c2'.seq c3)).congr ?_ rfl⟩
-  · have hmo := readCost_mono (W := 2*Wp) hj.le
-    unfold readPointCost
-    omega
-  · funext k
-    chain_at k [(l .idx), (l .io), (l P)]
+  refine (c1.seq (c2'.seq c3)).congr ?_ (by unfold readPointCost; omega)
+  funext k
+  chain_at k [(l .idx), (l .io), (l P)]
 
 /-! #### The weight of a point -/
 
@@ -907,6 +904,14 @@ theorem Lag.mulWeight_runs (l : Lag K) (hl : Function.Injective l) {Wp : ℕ} (u
 def lagInnerCost (k Wp : ℕ) : ℕ :=
   (2*k+5) + (3*k+3) + 1 + (readPointCost k Wp + mulWeightCost Wp)
 
+/-- Charge the actual record index. The diagonal only drops its index. -/
+def innerStepTicks (Wp i j : ℕ) : ℕ :=
+  (2*j+5) + (3*min (i+1) (j+1)+3 +
+    ((if i = j then j+1 else readPointCost j Wp + mulWeightCost Wp) + 1))
+
+def innerTicks (k Wp i : ℕ) : ℕ :=
+  (∑ j ∈ Finset.range k, (innerStepTicks Wp i j + 1)) + k + 2
+
 /-- One pass of the inner loop: set the index; unless the pass is the outer pass, read
 the point and multiply the weight pair by it and its difference to the outer point;
 otherwise drop the index. -/
@@ -916,7 +921,7 @@ def Lag.innerStep (l : Lag K) : Flow K :=
       (.test (popCode (l .ne)) (.seq (l.readPoint .pj) l.mulWeight) (dropAll (l .idx))))
 
 theorem Lag.innerStep_runs (l : Lag K) (hl : Function.Injective l) {Wp k i j : ℕ}
-    (hik : i < k) (hjk : j < k) {t : ℕ → ℕ} {a : ℕ → ℤ} {x y : ℤ} {s : Store K}
+    (hjk : j < k) {t : ℕ → ℕ} {a : ℕ → ℤ} {x y : ℤ} {s : Store K}
     (hkc : s (l .kc) = unary (j+1)) (hc2 : s (l .c2) = unary (i+1))
     (hx : s (l .idx) = []) (hW : s (l .wid) = unary (2*Wp)) (hpw : s (l .pw) = unary Wp)
     (htab : s (l .tab) = (lagRecords Wp t a k).flatten)
@@ -926,10 +931,10 @@ theorem Lag.innerStep_runs (l : Lag K) (hl : Function.Injective l) {Wp k i j : �
     (htd : s (l .td) = []) (hon : s (l .on) = []) (hod : s (l .od) = [])
     (hcx : s (l .cx) = []) (hcxd : s (l .cxd) = []) (hne : s (l .ne) = [])
     (hu : l.u.Clear s) :
-    RunsLE (l.innerStep) s
+    Runs (l.innerStep) s
       (s[(l .idx) ↦ []][(l .wn) ↦ enc Wp (if i = j then x else x * (t j : ℤ))]
         [(l .wd) ↦ enc Wp (if i = j then y else y * ((t j : ℤ) - (t i : ℤ)))])
-      (lagInnerCost k Wp) := by
+      (innerStepTicks Wp i j) := by
   have hu' := Lag.update_ne' hl
   have hne := Lag.ne_all hl
   have c1 := l.setIndex_runs hl .kc (by decide) (by decide) (j := j) hkc hx ht1
@@ -961,21 +966,16 @@ theorem Lag.innerStep_runs (l : Lag K) (hl : Function.Injective l) {Wp k i j : �
         (some false, s[(l .idx) ↦ unary j]) := by
       rw [ebf]
       exact eio false
-    simp only [hij]
+    simp only [innerStepTicks, if_pos hij]
     have cd : Runs (dropAll (l .idx)) (s[(l .idx) ↦ unary j]) (s[(l .idx) ↦ []]) (j+1) :=
       (dropAll_eq (A := (l .idx)) (unary j) (s := s[(l .idx) ↦ unary j]) (by simp)).congr
         (by
           funext k
           chain_at k [(l .idx)]) (by simp)
-    refine ⟨_, ?_, (c1.seq (c2.seq (Runs.no e cd))).congr ?_ rfl⟩
-    · simp only [lagInnerCost]
-      have hmin : min (i+1) (j+1) ≤ k := by simp; omega
-      have hk3 : k ≤ k * (2*(2*Wp)+3) := Nat.le_mul_of_pos_right k (by omega)
-      unfold readPointCost Records.readCost
-      omega
-    · funext k
-      chain_at k [(l .idx), (l .ne), (l .wn), (l .wd)]
-  · simp only [hij]
+    refine (c1.seq (c2.seq (Runs.no e cd))).congr ?_ rfl
+    funext k
+    chain_at k [(l .idx), (l .ne), (l .wn), (l .wd)]
+  · simp only [innerStepTicks, if_neg hij]
     have ebt : decide (i ≠ j) = true := by simp [hij]
     have e : execute (popCode (l .ne))
         (s[(l .idx) ↦ unary j][(l .ne) ↦ decide (i ≠ j) :: s[(l .idx) ↦ unary j] (l .ne)]) =
@@ -990,21 +990,9 @@ theorem Lag.innerStep_runs (l : Lag K) (hl : Function.Injective l) {Wp k i j : �
       (s := s[(l .idx) ↦ unary j][(l .idx) ↦ []][(l .pj) ↦ enc Wp (t j)]) (by simp [*])
       (by simp [*]) (by simp [*]) (by simp [*]) (Lag.Clear.upd hl (Lag.Clear.upd hl (Lag.Clear.upd hl hu (x := Reg.idx) (by decide)) (x := Reg.idx) (by decide)) (x := Reg.pj) (by decide)) (by simp [*]) (by simp [*])
       (by simp [*]) (by simp [*]) (by simp [*]) (by simp [*]) (by simp [*])
-    have run : RunsLE (l.innerStep) s
-        (s[(l .idx) ↦ []][(l .wn) ↦ enc Wp (x * (t j : ℤ))][(l .wd) ↦ enc Wp (y * ((t j : ℤ) - (t i : ℤ)))])
-        (lagInnerCost k Wp) := by
-      refine ((c1.le le_rfl).seq ((c2.le le_rfl).seq
-          (RunsLE.yes (q := dropAll (l .idx)) e (c3.seq (c4.le le_rfl))))).congr rfl ?_ ?_
-      · funext k
-        chain_at k [(l .idx), (l .ne), (l .pj), (l .wn), (l .wd), (l .tn), (l .td), (l .pc), (l .on), (l .od)]
-      · simp only [lagInnerCost, readPointCost]
-        have hmin : min (i+1) (j+1) ≤ k := by simp; omega
-        have h1 : 3 * min (i+1) (j+1) + 3 ≤ 3*k+3 := by omega
-        have h2 := readCost_mono (W := 2*Wp) hjk.le
-        have hk3 : k ≤ k * (2*(2*Wp)+3) := Nat.le_mul_of_pos_right k (by omega)
-        unfold Records.readCost
-        omega
-    exact run
+    refine (c1.seq (c2.seq (Runs.yes (q := dropAll (l .idx)) e (c3.seq c4)))).congr ?_ rfl
+    funext k
+    chain_at k [(l .idx), (l .ne), (l .pj), (l .wn), (l .wd), (l .tn), (l .td), (l .pc), (l .on), (l .od)]
 
 /-- The transitions of the inner loop with at most `k` pairs at width `Wp`. -/
 def lagInnerLoopCost (k Wp : ℕ) : ℕ := k*(lagInnerCost k Wp+1)+k+2
@@ -1028,7 +1016,7 @@ theorem Lag.innerStore_ne (l : Lag K) (hl : Function.Injective l) (s : Store K) 
   rw [Lag.update_of_ne hl (fun e => hx (by simp [e])), Lag.update_of_ne hl (fun e => hx (by simp [e])),
     Lag.update_of_ne hl (fun e => hx (by simp [e])), Lag.update_of_ne hl (fun e => hx (by simp [e]))]
 
-theorem Lag.inner_runs (l : Lag K) (hl : Function.Injective l) {Wp k i : ℕ} (hik : i < k)
+theorem Lag.inner_runs (l : Lag K) (hl : Function.Injective l) {Wp k i : ℕ}
     {t : ℕ → ℕ} {a : ℕ → ℤ} {s : Store K}
     (hkn : s (l .kn) = unary k) (hkc : s (l .kc) = []) (hc2 : s (l .c2) = unary (i+1))
     (hx : s (l .idx) = []) (hW : s (l .wid) = unary (2*Wp)) (hpw : s (l .pw) = unary Wp)
@@ -1038,15 +1026,15 @@ theorem Lag.inner_runs (l : Lag K) (hl : Function.Injective l) {Wp k i : ℕ} (h
     (hpj : s (l .pj) = []) (hpc : s (l .pc) = []) (htn : s (l .tn) = []) (htd : s (l .td) = [])
     (hon : s (l .on) = []) (hod : s (l .od) = []) (hcx : s (l .cx) = []) (hcxd : s (l .cxd) = [])
     (hne : s (l .ne) = []) (hu : l.u.Clear s) :
-    RunsLE (l.inner) s (s[(l .wn) ↦ enc Wp (lagNum t k i)][(l .wd) ↦ enc Wp (lagDen t k i)])
-      (lagInnerLoopCost k Wp) := by
+    Runs (l.inner) s (s[(l .wn) ↦ enc Wp (lagNum t k i)][(l .wd) ↦ enc Wp (lagDen t k i)])
+      (innerTicks k Wp i) := by
   have hu' := Lag.update_ne' hl
   have hne := Lag.ne_all hl
   let S : ℕ → Store K := fun j => l.innerStore s k i j t Wp
-  have body : ∀ j < k, RunsLE (l.innerStep) ((S j)[(l .kn) ↦ unary (k-j-1)][(l .kc) ↦ unary (j+1)])
-      (S (j+1)) (lagInnerCost k Wp) := by
+  have body : ∀ j < k, Runs (l.innerStep) ((S j)[(l .kn) ↦ unary (k-j-1)][(l .kc) ↦ unary (j+1)])
+      (S (j+1)) (innerStepTicks Wp i j) := by
     intro j hj
-    have r := l.innerStep_runs hl hik hj (Wp := Wp) (t := t) (a := a)
+    have r := l.innerStep_runs hl hj (i := i) (Wp := Wp) (t := t) (a := a)
       (x := innerN t i j) (y := innerD t i j)
       (s := (S j)[(l .kn) ↦ unary (k-j-1)][(l .kc) ↦ unary (j+1)])
       (hkc := by simp [S, Lag.innerStore, *]) (hc2 := by simp [S, Lag.innerStore, *])
@@ -1070,7 +1058,7 @@ theorem Lag.inner_runs (l : Lag K) (hl : Function.Injective l) {Wp k i : ℕ} (h
         rw [Lag.update_ne' hl Reg.kc x (fun e => Reg.unit_disj_k x hx (by simp [e])),
           Lag.update_ne' hl Reg.kn x (fun e => Reg.unit_disj_k x hx (by simp [e])),
           Lag.innerStore_ne l hl s k i j t Wp (Reg.unit_disj_k x hx)]))
-    refine r.congr rfl ?_ le_rfl
+    refine r.congr ?_ rfl
     funext kk
     have e1 := innerN_step (t := t) (i := i) (j := j)
     have e2 := innerD_step (t := t) (i := i) (j := j)
@@ -1078,12 +1066,14 @@ theorem Lag.inner_runs (l : Lag K) (hl : Function.Injective l) {Wp k i : ℕ} (h
     simp only [S, Lag.innerStore, e1, e2]
     chain_at kk [(l .kn), (l .kc), (l .idx), (l .wn), (l .wd)]
   have hne : (l .kn) ≠ (l .kc) := l.ne' hl .kn .kc (by decide)
-  have loop := Grid.times_loop hne k S (lagInnerCost k Wp)
+  have loop := Grid.times_loop_exact hne k S (innerStepTicks Wp i)
     (fun j _ => by simp [S, Lag.innerStore, Lag.update_ne' hl]) (fun j _ => by simp [S, Lag.innerStore, Lag.update_ne' hl]) body
-  refine loop.congr ?_ ?_ le_rfl
-  · funext kk
+  have start : S 0 = s := by
+    funext kk
     simp only [S, Lag.innerStore, innerN_zero, innerD_zero]
     chain_at kk [(l .kn), (l .kc), (l .wn), (l .wd)]
+  rw [start] at loop
+  refine loop.congr ?_ rfl
   · funext kk
     simp only [S, Lag.innerStore, innerN_end, innerD_end]
     chain_at kk [(l .kn), (l .kc), (l .wn), (l .wd)]
@@ -1106,8 +1096,8 @@ theorem Lag.readRecord_runs (l : Lag K) (hl : Function.Injective l) {Wp k i : �
     (hpw : s (l .pw) = unary Wp) (htab : s (l .tab) = (lagRecords Wp t a k).flatten)
     (hio : s (l .io) = []) (htc : l.TClear s) (ht1 : s (l .t1) = []) (ht2 : s (l .t2) = [])
     (hpt : s (l .pt) = []) (hbn : s (l .bn) = []) :
-    RunsLE (l.readRecord) s
-      (s[(l .idx) ↦ []][(l .pt) ↦ enc Wp (t i)][(l .bn) ↦ enc Wp (a i)]) (readRecordCost k Wp) := by
+    Runs (l.readRecord) s
+      (s[(l .idx) ↦ []][(l .pt) ↦ enc Wp (t i)][(l .bn) ↦ enc Wp (a i)]) (readRecordCost i Wp) := by
   have hu' := Lag.update_ne' hl
   have hne := Lag.ne_all hl
   obtain ⟨hc, hb, hm⟩ := htc
@@ -1146,16 +1136,9 @@ theorem Lag.readRecord_runs (l : Lag K) (hl : Function.Injective l) {Wp k i : �
     c4.congr (by
       funext k
       chain_at k [(l .io), (l .bn)]) (by rw [enc_length])
-  have run : RunsLE (l.readRecord) s
-      (s[(l .idx) ↦ []][(l .pt) ↦ enc Wp (t i)][(l .bn) ↦ enc Wp (a i)]) (readRecordCost k Wp) := by
-    refine ((c1.le le_rfl).seq ((c2.le le_rfl).seq ((c3'.le le_rfl).seq (c4'.le le_rfl)))).congr rfl ?_ ?_
-    · funext k
-      chain_at k [(l .idx), (l .io), (l .pt), (l .bn)]
-    · have hmo := readCost_mono (W := 2*Wp) hik.le
-      unfold readRecordCost
-      have hset : 2 * i + 5 ≤ 2 * k + 5 := by omega
-      omega
-  exact run
+  refine (c1.seq (c2.seq (c3'.seq c4'))).congr ?_ (by unfold readRecordCost; omega)
+  funext k
+  chain_at k [(l .idx), (l .io), (l .pt), (l .bn)]
 
 /-- Start the weight pair at one. -/
 def Lag.oneWeight (l : Lag K) : Flow K :=
@@ -1272,6 +1255,12 @@ theorem Lag.addTerm_runs (l : Lag K) (hl : Function.Injective l) {Wp : ℕ} (p v
 def lagOuterCost (k Wp : ℕ) : ℕ :=
   readRecordCost k Wp + oneWeightCost Wp + lagInnerLoopCost k Wp + addTermCost Wp
 
+def outerStepTicks (k Wp i : ℕ) : ℕ :=
+  readRecordCost i Wp + (oneWeightCost Wp + (innerTicks k Wp i + addTermCost Wp))
+
+def outerTicks (k Wp : ℕ) : ℕ :=
+  (∑ i ∈ Finset.range k, (outerStepTicks k Wp i + 1)) + k + 2
+
 /-- One pass of the outer loop: read the record of the pass, start the weight pair at
 one, run the inner loop, and add the term to the accumulator. -/
 def Lag.outerStep (l : Lag K) : Flow K :=
@@ -1289,18 +1278,18 @@ theorem Lag.outerStep_runs (l : Lag K) (hl : Function.Injective l) {Wp k i : ℕ
     (hcd : s (l .cd) = []) (hwn : s (l .wn) = []) (hwd : s (l .wd) = []) (htn : s (l .tn) = [])
     (htd : s (l .td) = []) (hon : s (l .on) = []) (hod : s (l .od) = []) (hxx : s (l .xx) = [])
     (hcx : s (l .cx) = []) (hcxd : s (l .cxd) = []) (hne : s (l .ne) = []) (hu : l.u.Clear s) :
-    RunsLE (l.outerStep) s
+    Runs (l.outerStep) s
       (s[(l .cnt) ↦ unary (k-i-1)][(l .c2) ↦ unary (i+1)]
         [(l .an) ↦ enc Wp (N*(c*lagDen t k i) + a i * lagNum t k i * D)]
         [(l .ad) ↦ enc Wp (D*(c*lagDen t k i))])
-      (lagOuterCost k Wp) := by
+      (outerStepTicks k Wp i) := by
   have hu' := Lag.update_ne' hl
   have hne := Lag.ne_all hl
   have c1 := l.readRecord_runs hl hik hc2 hx hW hpw htab hio htc ht1 ht2 hpt hbn
   have c2 := l.oneWeight_runs hl hWp (Wp := Wp)
     (s := s[(l .idx) ↦ []][(l .pt) ↦ enc Wp (t i)][(l .bn) ↦ enc Wp (a i)])
     (by simp [*]) (by simp [*]) (by simp [*]) (by simp [*])
-  have c3 := l.inner_runs hl hik (Wp := Wp) (t := t) (a := a)
+  have c3 := l.inner_runs hl (i := i) (Wp := Wp) (t := t) (a := a)
     (s := s[(l .idx) ↦ []][(l .pt) ↦ enc Wp (t i)][(l .bn) ↦ enc Wp (a i)][(l .wn) ↦ enc Wp 1]
       [(l .wd) ↦ enc Wp 1])
     (hkn := by simp [*]) (hkc := by simp [*]) (hc2 := by simp [*]) (hx := by simp [*])
@@ -1324,17 +1313,9 @@ theorem Lag.outerStep_runs (l : Lag K) (hl : Function.Injective l) {Wp k i : ℕ
       (x := Reg.bn) (by decide)) (x := Reg.wn) (by decide)) (x := Reg.wd) (by decide)) (x := Reg.wn) (by decide))
       (x := Reg.wd) (by decide)))
     (ht1 := by simp [*]) (ht2 := by simp [*])
-  have run : RunsLE (l.outerStep) s
-      (s[(l .cnt) ↦ unary (k-i-1)][(l .c2) ↦ unary (i+1)]
-        [(l .an) ↦ enc Wp (N*(c*lagDen t k i) + a i * lagNum t k i * D)]
-        [(l .ad) ↦ enc Wp (D*(c*lagDen t k i))])
-      (lagOuterCost k Wp) := by
-    refine (c1.seq ((c2.le le_rfl).seq (c3.seq (c4.le le_rfl)))).congr rfl ?_ (by
-      unfold lagOuterCost
-      omega)
-    · funext k
-      chain_at k [(l .idx), (l .pt), (l .bn), (l .wn), (l .wd), (l .cnt), (l .c2), (l .an), (l .ad)]
-  exact run
+  refine (c1.seq (c2.seq (c3.seq c4))).congr ?_ rfl
+  funext k
+  chain_at k [(l .idx), (l .pt), (l .bn), (l .wn), (l .wd), (l .cnt), (l .c2), (l .an), (l .ad)]
 
 /-- The transitions of the outer loop with at most `k` pairs at width `Wp`. -/
 def lagOuterLoopCost (k Wp : ℕ) : ℕ := k*(lagOuterCost k Wp+1)+k+2
@@ -1370,13 +1351,13 @@ theorem Lag.outer_runs (l : Lag K) (hl : Function.Injective l) {Wp k : ℕ} (hWp
     (hcd : s (l .cd) = []) (hwn : s (l .wn) = []) (hwd : s (l .wd) = []) (htn : s (l .tn) = [])
     (htd : s (l .td) = []) (hon : s (l .on) = []) (hod : s (l .od) = []) (hxx : s (l .xx) = [])
     (hcx : s (l .cx) = []) (hcxd : s (l .cxd) = []) (hne : s (l .ne) = []) (hu : l.u.Clear s) :
-    RunsLE (l.outer) s (s[(l .an) ↦ enc Wp (lagAccN t a c k k)][(l .ad) ↦ enc Wp (lagAccD t a c k k)])
-      (lagOuterLoopCost k Wp) := by
+    Runs (l.outer) s (s[(l .an) ↦ enc Wp (lagAccN t a c k k)][(l .ad) ↦ enc Wp (lagAccD t a c k k)])
+      (outerTicks k Wp) := by
   have hu' := Lag.update_ne' hl
   have hne := Lag.ne_all hl
   let S : ℕ → Store K := fun i => l.outerStore s k i t a c Wp
-  have body : ∀ i < k, RunsLE (l.outerStep) ((S i)[(l .cnt) ↦ unary (k-i-1)][(l .c2) ↦ unary (i+1)])
-      (S (i+1)) (lagOuterCost k Wp) := by
+  have body : ∀ i < k, Runs (l.outerStep) ((S i)[(l .cnt) ↦ unary (k-i-1)][(l .c2) ↦ unary (i+1)])
+      (S (i+1)) (outerStepTicks k Wp i) := by
     intro i hi
     have r := l.outerStep_runs hl hi hWp (Wp := Wp) (t := t) (a := a) (c := c)
       (N := lagAccN t a c k i)
@@ -1407,18 +1388,20 @@ theorem Lag.outer_runs (l : Lag K) (hl : Function.Injective l) {Wp k : ℕ} (hWp
         rw [Lag.update_ne' hl Reg.c2 x (fun e => Reg.unit_disj_c x hx (by simp [e])),
           Lag.update_ne' hl Reg.cnt x (fun e => Reg.unit_disj_c x hx (by simp [e])),
           Lag.outerStore_ne l hl s k i t a c Wp (Reg.unit_disj_c x hx)]))
-    refine r.congr rfl ?_ le_rfl
+    refine r.congr ?_ rfl
     funext kk
     have ek : k - i - 1 = k - (i+1) := by omega
     simp only [S, Lag.outerStore, lagAccN, lagAccD]
     chain_at kk [(l .cnt), (l .c2), (l .an), (l .ad)]
   have hne : (l .cnt) ≠ (l .c2) := l.ne' hl .cnt .c2 (by decide)
-  have loop := Grid.times_loop hne k S (lagOuterCost k Wp)
+  have loop := Grid.times_loop_exact hne k S (outerStepTicks k Wp)
     (fun i _ => by simp [S, Lag.outerStore, Lag.update_ne' hl]) (fun i _ => by simp [S, Lag.outerStore, Lag.update_ne' hl]) body
-  refine loop.congr ?_ ?_ le_rfl
-  · funext kk
+  have start : S 0 = s := by
+    funext kk
     simp only [S, Lag.outerStore, lagAccN, lagAccD, Nat.sub_zero]
     chain_at kk [(l .cnt), (l .c2), (l .an), (l .ad)]
+  rw [start] at loop
+  refine loop.congr ?_ rfl
   · funext kk
     simp only [S, Lag.outerStore]
     chain_at kk [(l .cnt), (l .c2), (l .an), (l .ad)]
@@ -1441,7 +1424,7 @@ theorem Lag.setup_runs (l : Lag K) (hl : Function.Injective l) {Wp k : ℕ} (hWp
     {s : Store K} (hcnt : s (l .cnt) = unary k) (hpw : s (l .pw) = unary Wp)
     (hqw : s (l .qw) = []) (han : s (l .an) = []) (had : s (l .ad) = []) (hkn : s (l .kn) = [])
     (hwid : s (l .wid) = []) (hkc : s (l .kc) = []) (ht1 : s (l .t1) = []) (ht2 : s (l .t2) = []) :
-    RunsLE (l.setup) s
+    Runs (l.setup) s
       (s[(l .qw) ↦ unary (Wp-1)][(l .an) ↦ enc Wp 0][(l .ad) ↦ enc Wp 1][(l .kn) ↦ unary k]
         [(l .wid) ↦ unary (2*Wp)]) (lagSetupCost k Wp) := by
   have hne := Lag.ne_all hl
@@ -1488,27 +1471,21 @@ theorem Lag.setup_runs (l : Lag K) (hl : Function.Injective l) {Wp k : ℕ} (hWp
       (n := Wp)
       (s := s[(l .qw) ↦ unary (Wp-1)][(l .an) ↦ enc Wp 0][(l .ad) ↦ enc Wp 1][(l .kn) ↦ unary k])
       (by simp [*]) (by simp [*]) (by simp [*])
-  have c8 := dbl_runs (P := (l .wid)) (D := (l .kc)) (T := (l .t1)) (by lag_nodup) (p := Wp)
+  have c8 := dbl_exact (P := (l .wid)) (D := (l .kc)) (T := (l .t1)) (by lag_nodup) (p := Wp)
     (s := s[(l .qw) ↦ unary (Wp-1)][(l .an) ↦ enc Wp 0][(l .ad) ↦ enc Wp 1][(l .kn) ↦ unary k]
       [(l .wid) ↦ unary Wp]) (by simp [*]) (by simp [*]) (by simp [*])
-  have c8' : RunsLE (dbl (l .wid) (l .kc) (l .t1))
+  have c8' : Runs (dbl (l .wid) (l .kc) (l .t1))
       (s[(l .qw) ↦ unary (Wp-1)][(l .an) ↦ enc Wp 0][(l .ad) ↦ enc Wp 1][(l .kn) ↦ unary k]
         [(l .wid) ↦ unary Wp])
       (s[(l .qw) ↦ unary (Wp-1)][(l .an) ↦ enc Wp 0][(l .ad) ↦ enc Wp 1][(l .kn) ↦ unary k]
         [(l .wid) ↦ unary (2*Wp)]) (dblCost Wp) :=
-    c8.congr rfl (by
+    c8.congr (by
       funext k
-      chain_at k [(l .wid)]) le_rfl
-  have run : RunsLE (l.setup) s
-      (s[(l .qw) ↦ unary (Wp-1)][(l .an) ↦ enc Wp 0][(l .ad) ↦ enc Wp 1][(l .kn) ↦ unary k]
-        [(l .wid) ↦ unary (2*Wp)]) (lagSetupCost k Wp) := by
-    refine ((c1.le le_rfl).seq ((c2.le le_rfl).seq ((c3.le le_rfl).seq ((c4.le le_rfl).seq
-      ((c5.le le_rfl).seq ((c6.le le_rfl).seq ((c7.le le_rfl).seq c8'))))))).congr rfl ?_ ?_
-    · funext k
-      chain_at k [(l .qw), (l .an), (l .ad), (l .kn), (l .wid), (l .kc)]
-    · unfold lagSetupCost
-      omega
-  exact run
+      chain_at k [(l .wid)]) rfl
+  refine (c1.seq (c2.seq (c3.seq (c4.seq (c5.seq (c6.seq (c7.seq c8'))))))).congr ?_
+    (by unfold lagSetupCost; omega)
+  funext k
+  chain_at k [(l .qw), (l .an), (l .ad), (l .kn), (l .wid), (l .kc)]
 
 /-- Drop the inputs of the stage and what it derived from them. -/
 def Lag.cleanup (l : Lag K) : Flow K :=
@@ -1609,6 +1586,11 @@ def Lag.finish (l : Lag K) (wd out : K) : Flow K :=
 def lagFinishCost (k Wp w : ℕ) : ℕ :=
   (6*Wp+6+lagDivCost Wp) + (4*w+3) + (2*w+2) + (Wp-w+1) + lagCleanupCost k Wp
 
+/-- Only the two sign passes depend on the values in the final pair. -/
+def finishTicks (k Wp w : ℕ) (sx sy : Bool) : ℕ :=
+  (6*Wp+6+Routines.divCost (Wp-1) sx sy) + (4*w+3) + (2*w+2) + (Wp-w+1) +
+    lagCleanupCost k Wp
+
 theorem Lag.finish_runs (l : Lag K) (hl : Function.Injective l) {Wp k w : ℕ} (hWp : 1 ≤ Wp)
     (hw : w ≤ Wp) {t : ℕ → ℕ} {a : ℕ → ℤ} {c N D v : ℤ}
     (hv : ((N : ℚ)) / ((D : ℚ)) = ((v : ℤ) : ℚ)) (hD : D ≠ 0) (hv0 : 0 ≤ v) (hvw : v < 2^w)
@@ -1620,10 +1602,10 @@ theorem Lag.finish_runs (l : Lag K) (hl : Function.Injective l) {Wp k w : ℕ} (
     (hcnt : s (l .cnt) = unary k) (htab : s (l .tab) = (lagRecords Wp t a k).flatten)
     (hden : s (l .den) = enc Wp c) (hpw : s (l .pw) = unary Wp) (hqw : s (l .qw) = unary (Wp-1))
     (hwid : s (l .wid) = unary (2*Wp)) (hkn : s (l .kn) = unary k) :
-    RunsLE (l.finish wd out) s
+    Runs (l.finish wd out) s
       (s[(l .an) ↦ []][(l .ad) ↦ []][(l .q) ↦ []][(l .vo) ↦ []][out ↦ enc w v]
         [(l .cnt) ↦ []][(l .tab) ↦ []][(l .den) ↦ []][(l .pw) ↦ []][(l .qw) ↦ []][(l .wid) ↦ []]
-        [(l .kn) ↦ []]) (lagFinishCost k Wp w) := by
+        [(l .kn) ↦ []]) (finishTicks k Wp w (decide (N < 0)) (decide (D < 0))) := by
   have hu' := Lag.update_ne' hl
   have hne := Lag.ne_all hl
   have hnd : [wd, (l .t2), (l .q), (l .vo), (l .t1)].Nodup := by
@@ -1646,16 +1628,16 @@ theorem Lag.finish_runs (l : Lag K) (hl : Function.Injective l) {Wp k w : ℕ} (
     exact_mod_cast h
   have hvD : D ∣ N := ⟨v, hvN.trans (mul_comm v D)⟩
   have hvD' : N / D = v := mul_right_cancel₀ hD (by rw [Int.ediv_mul_cancel hvD, hvN])
-  have c1 : RunsLE (Arith.binInto l.u (l .an) (l .ad) (l .q) (l .t1) (Arith.divFlow l.u)) s
-      (s[(l .an) ↦ []][(l .ad) ↦ []][(l .q) ↦ enc Wp v]) (lagDivCost Wp + 3*(2*Wp+2)) := by
+  have c1 : Runs (Arith.binInto l.u (l .an) (l .ad) (l .q) (l .t1) (Arith.divFlow l.u)) s
+      (s[(l .an) ↦ []][(l .ad) ↦ []][(l .q) ↦ enc Wp v])
+      (Routines.divCost (Wp-1) (decide (N < 0)) (decide (D < 0)) + 3*(2*Wp+2)) := by
     have c1' := binInto_runs l.u (A := (l .an)) (B := (l .ad)) (C := (l .q)) (T := (l .t1)) (by lag_nodup)
       Wp N D (fun x y => x / y) _ han had hu ht1
       (l.divUnit hl hWp N D hD hvD hNo hDo)
-    refine (c1'.congr ?_ rfl).le ?_
-    · funext k
-      simp only [hvD']
-      chain_at k [(l .q)]
-    · exact Nat.add_le_add_right (lagDivCost_le hWp _ _) _
+    refine c1'.congr ?_ rfl
+    funext k
+    simp only [hvD']
+    chain_at k [(l .q)]
   have c2 : Runs (Grid.popWord wd (l .t2) (l .q) (l .vo) (l .t1)) (s[(l .an) ↦ []][(l .ad) ↦ []][(l .q) ↦ enc Wp v])
       (s[(l .an) ↦ []][(l .ad) ↦ []][(l .q) ↦ (enc Wp v).drop w][(l .vo) ↦ enc w v]) (4*w+3) := by
     refine (popWord_runs hnd ((enc Wp v).take w) ((enc Wp v).drop w)
@@ -1690,23 +1672,56 @@ theorem Lag.finish_runs (l : Lag K) (hl : Function.Injective l) {Wp k w : ℕ} (
   have c5 := l.cleanup_runs hl (Wp := Wp) (k := k) (t := t) (a := a) (c := c)
     (s := s[(l .an) ↦ []][(l .ad) ↦ []][(l .q) ↦ []][(l .vo) ↦ []][out ↦ enc w v])
     (by simp [*]) (by simp [*]) (by simp [*]) (by simp [*]) (by simp [*]) (by simp [*]) (by simp [*])
-  have run : RunsLE (l.finish wd out) s
-      (s[(l .an) ↦ []][(l .ad) ↦ []][(l .q) ↦ []][(l .vo) ↦ []][out ↦ enc w v]
-        [(l .cnt) ↦ []][(l .tab) ↦ []][(l .den) ↦ []][(l .pw) ↦ []][(l .qw) ↦ []][(l .wid) ↦ []]
-        [(l .kn) ↦ []]) (lagFinishCost k Wp w) := by
-    refine (c1.seq ((c2.le le_rfl).seq ((c3.le le_rfl).seq ((c4.le le_rfl).seq (c5.le le_rfl))))).congr
-      rfl ?_ ?_
-    · funext k
-      rfl
-    · unfold lagFinishCost lagCleanupCost
-      omega
-  exact run
+  exact (c1.seq (c2.seq (c3.seq (c4.seq c5)))).congr rfl (by unfold finishTicks; omega)
 
 /-! #### The stage -/
 
 /-- The transitions of the Lagrange stage. -/
 def lagrangeCost (k Wp w : ℕ) : ℕ :=
   lagSetupCost k Wp + lagOuterLoopCost k Wp + lagFinishCost k Wp w
+
+/-- Exact transitions, from the first width copy through the last
+cleanup test. The loop counts are independent of the sample values. -/
+def lagrangeTicks (k Wp w : ℕ) (sx sy : Bool) : ℕ :=
+  lagSetupCost k Wp + (outerTicks k Wp + finishTicks k Wp w sx sy)
+
+theorem innerStepTicks_le (Wp i : ℕ) {j k : ℕ} (hj : j < k) :
+    innerStepTicks Wp i j ≤ lagInnerCost k Wp := by
+  have cmp : min (i+1) (j+1) ≤ k := (min_le_right _ _).trans hj
+  unfold innerStepTicks lagInnerCost
+  split
+  · have big : k ≤ k * (2*(2*Wp)+3) := Nat.le_mul_of_pos_right k (by omega)
+    unfold readPointCost Records.readCost
+    omega
+  · have read := readCost_mono (W := 2*Wp) hj.le
+    unfold readPointCost
+    omega
+
+theorem outerTicks_le (k Wp : ℕ) : outerTicks k Wp ≤ lagOuterLoopCost k Wp := by
+  have inner (i : ℕ) : innerTicks k Wp i ≤ lagInnerLoopCost k Wp := by
+    have h : (∑ j ∈ Finset.range k, (innerStepTicks Wp i j + 1)) ≤
+        ∑ _j ∈ Finset.range k, (lagInnerCost k Wp + 1) :=
+      Finset.sum_le_sum fun _ hj =>
+        Nat.add_le_add_right (innerStepTicks_le Wp i (Finset.mem_range.mp hj)) 1
+    rw [Finset.sum_const, Finset.card_range, smul_eq_mul] at h
+    exact Nat.add_le_add_right (Nat.add_le_add_right h _) _
+  have h : (∑ i ∈ Finset.range k, (outerStepTicks k Wp i + 1)) ≤
+      ∑ _i ∈ Finset.range k, (lagOuterCost k Wp + 1) := by
+    refine Finset.sum_le_sum fun i hi => ?_
+    have lt := Finset.mem_range.mp hi
+    have read := readCost_mono (W := 2*Wp) lt.le
+    have loop := inner i
+    unfold outerStepTicks lagOuterCost readRecordCost
+    omega
+  rw [Finset.sum_const, Finset.card_range, smul_eq_mul] at h
+  exact Nat.add_le_add_right (Nat.add_le_add_right h _) _
+
+theorem lagrangeTicks_le (k Wp w : ℕ) (sx sy : Bool) (hp : 1 ≤ Wp) :
+    lagrangeTicks k Wp w sx sy ≤ lagrangeCost k Wp w := by
+  have div := lagDivCost_le hp sx sy
+  have loop := outerTicks_le k Wp
+  unfold lagrangeTicks lagrangeCost finishTicks lagFinishCost
+  omega
 
 /-- The Lagrange stage. -/
 def lagrangeFlow (l : Lag K) (wd out : K) : Flow K :=
@@ -1716,7 +1731,7 @@ def lagrangeFlow (l : Lag K) (wd out : K) : Flow K :=
 denominator and the width of the pairs on their stacks, every other stack of the stage
 empty, the bit length on `wd` and `out` empty. It leaves the word of the value of the
 accumulated pair on `out`, every stack of the stage empty, and changes no other stack. -/
-theorem lagrangeFlow_runs (l : Lag K) (hl : Function.Injective l) {Wp k w : ℕ} (hWp : 1 ≤ Wp)
+theorem lagrangeFlow_exact (l : Lag K) (hl : Function.Injective l) {Wp k w : ℕ} (hWp : 1 ≤ Wp)
     (hw : w ≤ Wp) {t : ℕ → ℕ} {a : ℕ → ℤ} {c v : ℤ}
     (hv : ((lagAccN t a c k k : ℚ)) / ((lagAccD t a c k k : ℚ)) = ((v : ℤ) : ℚ))
     (hD : lagAccD t a c k k ≠ 0) (hv0 : 0 ≤ v) (hvw : v < 2^w)
@@ -1726,8 +1741,9 @@ theorem lagrangeFlow_runs (l : Lag K) (hl : Function.Injective l) {Wp k w : ℕ}
     (hden : s (l .den) = enc Wp c) (hpw : s (l .pw) = unary Wp)
     (hempty : ∀ x : Reg, x ∉ Reg.input → s (l x) = [])
     (hwd' : s wd = unary w) (hout' : s out = []) :
-    RunsLE (lagrangeFlow l wd out) s
-      (s[(l .cnt) ↦ []][(l .tab) ↦ []][(l .den) ↦ []][(l .pw) ↦ []][out ↦ enc w v]) (lagrangeCost k Wp w) := by
+    Runs (lagrangeFlow l wd out) s
+      (s[(l .cnt) ↦ []][(l .tab) ↦ []][(l .den) ↦ []][(l .pw) ↦ []][out ↦ enc w v])
+        (lagrangeTicks k Wp w (decide (lagAccN t a c k k < 0)) (decide (lagAccD t a c k k < 0))) := by
   have hu' := Lag.update_ne' hl
   have hne := Lag.ne_all hl
   have he : ∀ x : Reg, x ∉ [Reg.cnt, Reg.tab, Reg.den, Reg.pw] → s (l x) = [] := hempty
@@ -1775,15 +1791,26 @@ theorem lagrangeFlow_runs (l : Lag K) (hl : Function.Injective l) {Wp k w : ℕ}
     (hden := by simp [*]) (hpw := by simp [*]) (hqw := by simp [*]) (hwid := by simp [*])
     (hkn := by simp [*])
   have hout' : ∀ x : Reg, out ≠ (l x) := fun x e => hout x e.symm
-  have run : RunsLE (lagrangeFlow l wd out) s
-      (s[(l .cnt) ↦ []][(l .tab) ↦ []][(l .den) ↦ []][(l .pw) ↦ []][out ↦ enc w v]) (lagrangeCost k Wp w) := by
-    refine (c0.seq (c1.seq c2)).congr rfl ?_ ?_
-    · funext k
-      chain_at k [(l .qw), (l .an), (l .ad), (l .kn), (l .wid), (l .cnt), (l .tab), (l .den), (l .pw), out,
-        (l .q), (l .vo)]
-    · unfold lagrangeCost
-      omega
-  exact run
+  refine (c0.seq (c1.seq c2)).congr ?_ rfl
+  funext k
+  chain_at k [(l .qw), (l .an), (l .ad), (l .kn), (l .wid), (l .cnt), (l .tab), (l .den), (l .pw), out,
+    (l .q), (l .vo)]
+
+/-- The previous uniform interface follows by forgetting the exact clock. -/
+theorem lagrangeFlow_runs (l : Lag K) (hl : Function.Injective l) {Wp k w : ℕ} (hWp : 1 ≤ Wp)
+    (hw : w ≤ Wp) {t : ℕ → ℕ} {a : ℕ → ℤ} {c v : ℤ}
+    (hv : ((lagAccN t a c k k : ℚ)) / ((lagAccD t a c k k : ℚ)) = ((v : ℤ) : ℚ))
+    (hD : lagAccD t a c k k ≠ 0) (hv0 : 0 ≤ v) (hvw : v < 2^w)
+    (hNo : |lagAccN t a c k k| < 2^(Wp-1)) (hDo : |lagAccD t a c k k| < 2^(Wp-1))
+    {s : Store K} {wd out : K} (hwd : ∀ x, l x ≠ wd) (hout : ∀ x, l x ≠ out)
+    (hcnt : s (l .cnt) = unary k) (htab : s (l .tab) = (lagRecords Wp t a k).flatten)
+    (hden : s (l .den) = enc Wp c) (hpw : s (l .pw) = unary Wp)
+    (hempty : ∀ x : Reg, x ∉ Reg.input → s (l x) = [])
+    (hwd' : s wd = unary w) (hout' : s out = []) :
+    RunsLE (lagrangeFlow l wd out) s
+      (s[(l .cnt) ↦ []][(l .tab) ↦ []][(l .den) ↦ []][(l .pw) ↦ []][out ↦ enc w v]) (lagrangeCost k Wp w) :=
+  (lagrangeFlow_exact l hl hWp hw hv hD hv0 hvw hNo hDo hwd hout hcnt htab hden hpw
+    hempty hwd' hout').le (lagrangeTicks_le _ _ _ _ _ hWp)
 
 end Flows
 
