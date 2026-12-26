@@ -39,7 +39,7 @@ theorem columnIndex_val {M r : ℕ} (x : Unknown (Alphabet r) (Fin M)) :
 
 theorem column_test {M r : ℕ} (p : Fin (order M r)) (x : Unknown (Alphabet r) (Fin M)) :
     p.val = (blocks M r).idxOf x.2.val * M + x.1.val ↔ (columnIndex M r).symm p = x := by
-  rw [← columnIndex_val]
+  rw [← columnIndex_val x]
   constructor
   · intro e
     rw [show p = columnIndex M r x from Fin.ext e,Equiv.symm_apply_apply]
