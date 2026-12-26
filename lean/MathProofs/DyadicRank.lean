@@ -92,6 +92,8 @@ import MathProofs.DyadicRank.DeferredBlock
 import MathProofs.DyadicRank.DeferredTree
 import MathProofs.DyadicRank.DeferredFeed
 import MathProofs.DyadicRank.DeferredOpen
+import MathProofs.DyadicRank.DeferredStream
+import MathProofs.DyadicRank.DeferredQuery
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
