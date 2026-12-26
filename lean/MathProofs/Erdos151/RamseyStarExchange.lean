@@ -13,6 +13,7 @@ variable {V : Type*} {G F : SimpleGraph V} {R S W : Finset V} {a b c z : V}
 
 variable [Fintype V]
 
+set_option maxHeartbeats 800000 in
 theorem three_active (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
     (n : 41 ≤ R.card) (many : 3 ≤ (active F R).card) : FreeIn G R 10 := by
   by_contra bad
@@ -70,6 +71,7 @@ theorem leaf_after {A : Finset V} (l : Legal G A R) (i : a ∈ A) (sub : S ⊆ R
   · exact mem_insert.mpr (.inl (mem_singleton.mp (old (mem_neighbors.mpr ⟨r,f⟩))))
   exact mem_insert_of_mem (mem_neighbors.mpr ⟨r,f⟩)
 
+set_option maxHeartbeats 800000 in
 theorem replace_wings (core : Core G F) (hk : G.CliqueFree 4)
     (ba : F.Adj b a) (bc : F.Adj b c) (l : Legal G {b,a,c} R) (m : z ∈ R) (bz : F.Adj b z)
     (left : ∀ w ∈ R, G.Adj a w → F.Adj a w)

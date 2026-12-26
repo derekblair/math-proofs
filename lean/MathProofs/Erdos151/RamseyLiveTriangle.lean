@@ -30,7 +30,7 @@ theorem move_edge (c : GoodOn G R A B)
         (orig b a.ne.symm b.ne.symm)).elim
     exact (clear _ i (orig b b.ne.symm a.ne.symm)
       (orig a b.ne.symm a.ne.symm)).elim
-  refine ⟨withoutPair_le.trans c.red,spokes_le c.blue,
+  refine ⟨(withoutPair_le (x := x) (y := y)).trans c.red,spokes_le c.blue,
     fun _ _ _ i j k a b d => c.redFree i j k a.1 b.1 d.1,
     fun _ _ _ i j k a b d => c.blueFree i j k (old k a b d)
       (old j b a d.symm) (old i d a.symm b.symm),?_,?_⟩
@@ -86,6 +86,7 @@ theorem opposite_eleven (c : GoodOn G R A B) (bad : ¬ FreeIn G R 10) (n : 41 �
   obtain ⟨l,r⟩ := drop_edge i j xy live
   omega
 
+set_option maxHeartbeats 800000 in
 theorem exceptional_tf (hk : G.CliqueFree 4) (col : ColorableOn G R)
     (bad : ¬ FreeIn G R 10) (n : 41 ≤ R.card)
     (s : T ⊆ R) (high : ∀ x ∈ T, 8 ≤ (liveLink G R x).card) :

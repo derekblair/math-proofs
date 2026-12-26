@@ -46,6 +46,7 @@ theorem pool_edge {X Y : SimpleGraph V} (core : Core G F) (hk : G.CliqueFree 4)
   exact (neighborhood_free G hk univ a).1 (mem_N.mpr (core.1 ba.symm))
     (rest i).1 (rest j).1 (rest i).2 (rest j).2 (core.1 (h.blue e).1)
 
+set_option maxHeartbeats 800000 in
 theorem shared_pair (core : Core G F) (hk : G.CliqueFree 4) (ba : F.Adj b a)
     (all : ∀ v ∈ pool G F univ a b, G.Adj c v) :
     ∃ W ⊆ pool G F univ a b, W.card = 2 ∧ SafeAt G a W ∧ SafeAt G c W := by

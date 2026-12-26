@@ -12,6 +12,7 @@ variable {V : Type*} {G : SimpleGraph V} {R P Q Z : Finset V} {x y : V}
 
 variable [Fintype V]
 
+set_option maxHeartbeats 800000 in
 theorem quiet_blocks (hk : G.CliqueFree 4) (p : TriangleFreeOn G P)
     (q : TriangleFreeOn G Q) (s : Z ∪ (P ∪ Q) ⊆ R)
     (out : ∀ x ∈ Z, x ∉ P ∪ Q)
@@ -55,7 +56,7 @@ theorem quiet_blocks (hk : G.CliqueFree 4) (p : TriangleFreeOn G P)
     ⟨A,B,⟨fun _ _ e => ⟨e.1,mem_union_right _ (onPart e),mem_union_right _ (onPart e.symm)⟩,
       fun _ _ e => e.1,red,blue,fun _ _ _ _ e => or_iff_not_imp_left.mpr fun h => ⟨e,h⟩,
       fun _ _ _ _ e f => f.2 e⟩,fun v i _ e => out v i (onPart e)⟩
-  apply start.grow hk subset_union_left s _ low
+  refine start.grow hk subset_union_left s ?_ low
   intro v i
   rcases links v i with a|a
   · exact (a.trans subset_union_left).trans subset_union_right
@@ -63,9 +64,9 @@ theorem quiet_blocks (hk : G.CliqueFree 4) (p : TriangleFreeOn G P)
 
 theorem quiet_two (hk : G.CliqueFree 4) (u : x ∈ R) (v : y ∈ R) (no : ¬ G.Adj x y)
     (low : ∀ w ∈ R, (liveLink G R w).card ≤ 7) : QuietAt G R {x,y} := by
-  apply quiet_blocks hk (neighborhood_free G hk R x).1 (neighborhood_free G hk R y).1
+  refine quiet_blocks (Z := {x,y}) hk (neighborhood_free G hk R x).1 (neighborhood_free G hk R y).1
     (union_subset (insert_subset u (singleton_subset_iff.mpr v))
-      (union_subset (filter_subset _ _) (filter_subset _ _))) _ _ (fun w i _ => low w i)
+      (union_subset (filter_subset _ _) (filter_subset _ _))) ?_ ?_ (fun w i _ => low w i)
   · intro w i j
     simp only [mem_insert,mem_singleton] at i
     rcases i with rfl|rfl <;> rcases mem_union.mp j with a|a

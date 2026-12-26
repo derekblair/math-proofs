@@ -45,6 +45,7 @@ theorem low41 (hk : G.CliqueFree 4) (n : 41 ≤ R.card) (bad : ¬ FreeIn G R 10)
   exact small_live (k := 8) hk bad ramsey_nine n (by decide)
     (exceptional_tf hk col bad n (filter_subset _ _) (fun _ i => (mem_filter.mp i).2))
 
+set_option maxHeartbeats 800000 in
 theorem low34 (hk : G.CliqueFree 4) (n : 34 ≤ R.card) (bad : ¬ FreeIn G R 9) :
     ∀ w ∈ R, (liveLink G R w).card ≤ 7 := by
   have col : ColorableOn G R := Classical.byContradiction fun c => bad (uncolored34 hk n c)

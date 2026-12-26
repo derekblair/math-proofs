@@ -125,7 +125,7 @@ theorem pair_second (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
   have ew := (mem_neighbors.mp k).2
   have live : ActiveIn F (dual G S v) := ⟨w,mem_dual.mpr ⟨b,ne,f⟩,x,ew.symm⟩
   have bound : (neighborsIn G S v).card ≤ 7 := by
-    have := lost_neighbors core.1 u s l m e
+    have := lost_neighbors (S := S) core.1 u s l m e
     have := degree_cap (k := 10) hk bad v
     omega
   apply bad
@@ -138,8 +138,9 @@ theorem pair_second (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
     ext r
     change r ∈ neighborsIn F (U ∪ {v,w}) v ↔ r ∈ neighborsIn F U v
     rw [mem_neighbors,mem_neighbors]
-    refine ⟨fun h => ⟨(mem_union.mp h.1).resolve_right ?_,h.2⟩,
-      fun h => ⟨mem_union_left _ h.1,h.2⟩⟩
+    refine ⟨?_,fun h => ⟨mem_union_left _ h.1,h.2⟩⟩
+    intro h
+    refine ⟨(mem_union.mp h.1).resolve_right ?_,h.2⟩
     intro a
     simp only [mem_insert,mem_singleton] at a
     rcases a with rfl|rfl
@@ -147,19 +148,19 @@ theorem pair_second (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
     exact f (core.1 h.2)
   have enough := active_degree core hk bd e.symm S
   rw [eq] at enough
-  have take (a : ∃ I ⊆ Q, I.card = 2 ∧ Independent G I) : FreeIn G S 10 := by
+  have keepPair (a : ∃ I ⊆ Q, I.card = 2 ∧ Independent G I) : FreeIn G S 10 := by
     obtain ⟨I,t,r,g⟩ := a
     rw [← eq] at t
     obtain ⟨T,o,h,sz,c⟩ := anchor_residual (m := 34) core m t g (by omega) (by omega)
     obtain ⟨y,i',z,j',d',no'⟩ := active_pair_of_keep t g (by omega) h
     exact free_anchor m o c (double34 core hk bd sz.ge i' j' d' no')
   rcases choice (by omega) with a|⟨r,t,g⟩
-  · exact take a
+  · exact keepPair a
   by_cases high : 3 ≤ Q.card
   · rw [← eq] at high
     obtain ⟨I,a,h,o⟩ := pair_of_three (link core.1 hk S v) high
     rw [eq] at a
-    exact take ⟨I,a,h,o⟩
+    exact keepPair ⟨I,a,h,o⟩
   rw [← eq] at t
   obtain ⟨h,c,rsize⟩ := whole_anchor core m (singleton_subset_iff.mpr t) (one_independent G r)
   rw [card_singleton] at rsize

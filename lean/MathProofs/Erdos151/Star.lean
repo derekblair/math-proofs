@@ -143,6 +143,7 @@ theorem wing_legal (t : Tight G F) (ba : F.Adj b a)
   · exact t.core.not_lone ba.symm l
   · exact t.core.not_lone (mem_N.mp (mem_sdiff.mp (mem_erase.mp (k h)).2).1) l
 
+set_option maxHeartbeats 800000 in
 theorem Tight.star (t : Tight G F) {J K L : Finset V}
     (j : J ⊆ N F b) (ij : Independent G J) (ja : a ∈ J) (jc : c ∈ J)
     (ac : a ≠ c) (k : K ⊆ pool G F univ a b) (ik : Independent G K)

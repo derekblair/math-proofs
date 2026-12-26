@@ -122,6 +122,15 @@ theorem QuietAt.extend (p : QuietAt G S Z) (hk : G.CliqueFree 4)
   have nz : z ≠ w := by rintro rfl; exact miss v i (ca f).1
   exact no v i z (spokes_away ne nz f)
 
+theorem Quiet.extend (p : Quiet G S x) (hk : G.CliqueFree 4)
+    (out : w ∉ S) (u : x ∈ S) (miss : ¬ G.Adj x w)
+    (small : (liveLink G S w).card ≤ 7) : Quiet G (insert w S) x := by
+  obtain ⟨A,B,h,no⟩ := p
+  have a : QuietAt G S {x} := ⟨A,B,h,fun v i => by rw [mem_singleton.mp i]; exact no⟩
+  obtain ⟨C,D,c,n⟩ := a.extend hk out (singleton_subset_iff.mpr u)
+    (fun v i => by rw [mem_singleton.mp i]; exact miss) small
+  exact ⟨C,D,c,n x (mem_singleton_self _)⟩
+
 theorem QuietAt.grow (hk : G.CliqueFree 4) {P : Finset V}
     (start : QuietAt G P Z) (u : Z ⊆ P) (inc : P ⊆ R)
     (seen : ∀ x ∈ Z, neighborsIn G R x ⊆ P)
