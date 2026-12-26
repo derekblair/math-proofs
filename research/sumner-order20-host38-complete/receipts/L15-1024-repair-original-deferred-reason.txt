@@ -1,0 +1,1 @@
+width6 raw cap 25000: preserve exact range and split later
