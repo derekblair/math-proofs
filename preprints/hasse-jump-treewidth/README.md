@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[PDF from tranche 30](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[PDF from tranche 32](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 32 is PARTIAL and UNVERIFIED.** The [TeX](paper.tex) and [Lean drafts](#tranche-32-drafts) give a time bound for decoding an order matrix and a supplied slot word. The tranche 31 build failed on bakkie. The [proposed repairs](../../VERIFY-196.md#tranche-32) and subsequent work await a fresh coordinator build, axiom audit and kernel replay. The last completed library audit on record covers tranche 21. The tracked 35-page PDF is the coordinator's tranche 30 render from `ff5a0fada`. Rendering and inspecting the current paper on bakkie are pending.
+**Tranche 33 is PARTIAL and UNVERIFIED.** The [source repairs](../../VERIFY-196.md#tranche-33) address eight failed targets in the tranche 32 bakkie log. The [new draft](#tranche-33-drafts) bounds the cost of binary indexing in terms of the time for a prefix count. A fresh coordinator build, axiom audit and kernel replay are required. Tranche 21 remains the last completed library audit on record. The [TeX](paper.tex) includes tranche 33. The tracked 39-page PDF is the coordinator's tranche 32 render from `11d878b4bc71`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,8 +68,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 32 draft) | `c03463d429a58facaeedf077767ac8418c33577afc6df2d0512d5b7dbb0ef90b` |
-| [paper.pdf](paper.pdf) (tranche 30) | `d1fc236bbfeecd771d7a79ddc95690b55496ae65dd9b89306ec0db28f5e7b1b0` |
+| [paper.tex](paper.tex) (tranche 33 draft) | `ac64b059bdf033a542dad9a6d63ed3baeedc76c5de8a78513e2bce9a22502b62` |
+| [paper.pdf](paper.pdf) (tranche 32) | `50c467f4038aab8dbb5e51013b124c5a2d2d214a761be9be5e1916a7b72532cd` |
 
 ## Citation
 
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 26 December 2026, tranche 32 draft, math-proofs PR \#196},
+  note = {Preprint, 26 December 2026, tranche 33 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -190,3 +190,11 @@ The [proof map](../../lean/docs/hasse-jump.md#tranche-31-drafts) and [replays](.
 **PARTIAL and UNVERIFIED.** Suppose the incoming and outgoing bits of a feasible required subset are given in vertex order. [SlotMachine](../../lean/MathProofs/HasseJump/SlotMachine.lean) computes the covers, decodes the bits into an arc matrix and returns a vertex list by stable refinement. The proposed time bound is $C(n+1)^e$ in every cost model for words of length at most $2n$.
 
 [SlotCorrect](../../lean/MathProofs/HasseJump/SlotCorrect.lean) relates this computation to the preceding indexing procedure. At maximum cardinality a valid index gives a minimum-jump list. Computing the word from an expression and index remains outside this bound. The [proof map](../../lean/docs/hasse-jump.md#tranche-32-drafts) describes the hypotheses and the [verification record](../../VERIFY-196.md#tranche-32-checks) reports the finite checks.
+
+## Tranche 33 drafts
+
+**PARTIAL and UNVERIFIED.** [BinaryIndex](../../lean/MathProofs/HasseJump/BinaryIndex.lean) keeps the first index of the current prefix interval as a binary integer. Adding the number of completions of the zero child gives the first index of the one child. An index on that boundary goes right, including when the zero child is empty.
+
+[BinaryIndexCost](../../lean/MathProofs/HasseJump/BinaryIndexCost.lean) charges one call per decision. If each binary prefix count costs at most $T(x)$ on coded input $x$, ranking and unranking take at most $2nT(x)$ steps plus polynomial overhead. [SlotBinary](../../lean/MathProofs/HasseJump/SlotBinary.lean) includes recovery of an optimal vertex list at a valid maximum-size index, given polynomial access to the order matrix and index. The bound assumes the entire binary reply, including any work needed to determine the requested size. Implementing the signed tables and interpolation in the cost model remains open.
+
+See the [proof map](../../lean/docs/hasse-jump.md#tranche-33-drafts) and [finite checks](../../VERIFY-196.md#tranche-33-checks).

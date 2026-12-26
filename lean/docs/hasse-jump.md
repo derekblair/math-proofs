@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions at height two
 
-[Tranche 30 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
+[Tranche 32 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 32.** [Tranche 32](#tranche-32-drafts) costs decoding and vertex recovery from a supplied slot word. The tranche 31 build failed on bakkie. The [repairs by inspection](../../VERIFY-196.md#tranche-32), six-cycle work and tranches 23 through 32 need a fresh coordinator build, axiom audit and kernel replay. The last completed library audit on record covers tranche 21. Rendering the updated paper is pending on bakkie.
+**PARTIAL and UNVERIFIED, tranche 33.** [Tranche 33](#tranche-33-drafts) addresses the cost of ranking and recovering a slot word given a binary prefix counter. The tranche 32 build failed on bakkie. The [eight proposed repairs](../../VERIFY-196.md#tranche-33), their dependents and the new proofs require coordinator verification. The last completed library audit covers tranche 21. The TeX includes tranche 33 and the tracked PDF covers tranche 32.
 
 ```lean
 import MathProofs.HasseJump
@@ -486,3 +486,16 @@ The reference families in the specifications range over Boolean matrices. The ne
 | [PrefixRank](../MathProofs/HasseJump/PrefixRank.lean) and [SlotCorrect](../MathProofs/HasseJump/SlotCorrect.lean) | `unrank_length` and `word_length` give exactly $2n$ bits, even for an out-of-range index. For a directed expression of the covers, `query_bound` gives at most $2^{2n}$ completions under any request, by injection into slot words. `run_index` agrees with [subsetAt](../MathProofs/HasseJump/SlotWitness.lean). `vertices_index` gives a minimum-jump extension for a valid index at maximum size. |
 
 The accumulator bound concerns the matrix alone. The time bound begins with the supplied word. The definition `word` uses noncomputable queries. Costs for conversion, table evaluation, interpolation and producing the word are still open. The [audit](../HasseJumpAudit.lean) queues axiom queries and examples. The [Python replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_slot_machine_replay.py) checks finite instances independently of Lean.
+
+## Tranche 33 drafts
+
+**PARTIAL and UNVERIFIED.** In `HasseJump.BinaryIndex` the first component of a cursor is a chronological string of decisions. The second is the lower endpoint of the corresponding interval, written least significant bit first. The [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_binary_index_replay.py) tests equality at the boundary, zero counts, high zeroes and empty inputs.
+
+| Module | Draft result |
+|---|---|
+| [BinaryIndex](../MathProofs/HasseJump/BinaryIndex.lean) | `Answers` relates a prefix to the reverse of its zip with the keys. `seek_eq` compares the original index with the lower endpoint plus the zero count. `rank_eq` adds that count precisely on a one. Both agree with [PrefixRank](../MathProofs/HasseJump/PrefixRank.lean). |
+| [BinaryIndexCost](../MathProofs/HasseJump/BinaryIndexCost.lean) | For $m$ questions and replies of at most $m+1$ bits, `lower_length` permits $m+1+k$ bits after $k$ steps. `cursor_size` bounds the pair by $9m+6$. The step pairs the answer with the input before branching. `run_time` charges $mT(x)$ plus a polynomial in the input code size when each prefix count takes at most $T(x)$ steps. |
+| [SlotBinary](../MathProofs/HasseJump/SlotBinary.lean) | In `Clique.Slots.Machine`, `reply_correct` uses `query_bound` to justify $2n+1$ digits. `seek_word` and `rank_word` specialize the two directions. `rank_roundtrip` recovers the original arc matrix from the binary rank of any member of the requested size class. |
+| [SlotBinary](../MathProofs/HasseJump/SlotBinary.lean) | `indexed_optimal` returns a minimum-jump list containing the requested subset at a valid index in the largest class. `indexed_time` includes vertex recovery in the bound with $m=2n$. It assumes polynomial access to the index and order matrix and a machine running the entire binary reply in the stated time. |
+
+The count specification still uses noncomputable histogram queries. This draft does not supply a machine for them. See the [verification record](../../VERIFY-196.md#tranche-33) for the predecessor failures and the [audit](../HasseJumpAudit.lean) for the queued checks.
