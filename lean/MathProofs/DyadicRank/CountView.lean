@@ -39,8 +39,9 @@ theorem viewCounts_eq {mem : Array (CellWord n)} (t : Index h p (panel N xs ys).
   have hu : u.val < (rectangleWords h p xs a.z).size := by
     simp only [rectangleWords,encode,Array.size_map,rectangleCells,pack,Array.size_ofFn]
     exact u.isLt
-  simp only [viewCounts,locate,retainCounts,Matrix.of_apply,look_spec hs u.val hu,
-    decode,Matrix.map_apply,unpack,Array.getElem?_eq_getElem hu,Option.getD_some]
+  change ((look mem (narrow L start) u.val).1.val : ℤ) =
+    (((rectangleWords h p xs a.z)[u.val]?.getD (narrow (bits (limit (Fin n))) 0)).val : ℤ)
+  simp only [look_spec hs u.val hu,Array.getElem?_eq_getElem hu,Option.getD_some]
 
 /-- At the end of packing the individual rectangles and the common
 array can coexist. Count the identifiers and divisors once by sharing

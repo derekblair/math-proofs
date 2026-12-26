@@ -14,7 +14,7 @@ def advance (L x y : ℕ) :=
 
 theorem advance_spec {x y : ℕ} (h : x+y < 2^L) :
     advance L x y = (narrow L (x+y),L) ∧ (advance L x y).1.val = x+y := by
-  rw [advance,Bits.adc_spec _ _ _ _ (by omega) (by omega) (by decide)]
+  rw [advance,Bits.adc_spec L x y 0 (by omega) (by omega) (by decide)]
   exact ⟨rfl,narrow_ok _ _ h⟩
 
 def before (i m : Word L) :=
@@ -24,7 +24,7 @@ def before (i m : Word L) :=
 theorem before_spec (i m : Word L) :
     before i m = (decide (i.val < m.val),L) := by
   have hm := m.isLt
-  rw [before,Bits.adc_spec _ _ _ _ i.isLt (by omega) (by decide)]
+  rw [before,Bits.adc_spec L i.val (2^L-1-m.val) 1 i.isLt (by omega) (by decide)]
   exact Prod.ext (decide_eq_decide.mpr (by omega)) rfl
 
 def copyRate (α L k : ℕ) := transfer α k + transfer L k + 3*L + 1
