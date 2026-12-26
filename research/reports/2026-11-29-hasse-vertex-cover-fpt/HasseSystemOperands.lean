@@ -18,19 +18,20 @@ def levelWord : Flow Reg :=
 
 def levelWordCost (w l : ℕ) := 1 + ((l+1)*(9*(w+1)+10) + (l+1) + 7*w + 16 + 1)
 
-theorem levelWord_runs (h : Scratch s w l) (x y : ℤ) :
-    let v := s[den ↦ enc (w+1) x][save ↦ enc (w+1) y]
+theorem levelWordAt_runs {v : Store Reg} (level : v (work 37) = unary l)
+    (width : v pw = unary (w+1)) (wide : v base = []) (spare : v (work 6) = [])
+    (unit : v one = []) (src : v source = []) (clear : alu.Clear v)
+    (temp : v tmp = []) (extra : v aux = []) :
     Runs levelWord v (v[source ↦ enc (w+1) (l+1 : ℤ)]) (levelWordCost w l) := by
-  intro v
   have r1 := put_runs (work 37) true v
-  rw [show v (work 37) = unary l from h.level,← unary_succ] at r1
+  rw [show v (work 37) = unary l from level,← unary_succ] at r1
   let t := v[work 37 ↦ unary (l+1)]
   have clean : alu.Clear t :=
-    ((h.cell.clear.upd (A := den) (by decide)).upd (A := save) (by decide)).upd
+    clear.upd
       (A := work 37) (by decide)
   have r2 := natWordFlow_runs alu (W := pw) (W' := base) (N := work 37) (N' := work 6)
     (One := one) (C := source) (T := tmp) (T' := aux) (by decide) w (l+1) (s := t)
-    h.width h.wide rfl h.spare h.unit h.src clean h.cell.temp h.temp
+    width wide rfl spare unit src clean temp extra
   rw [Nat.cast_add,Nat.cast_one] at r2
   let u := t[source ↦ enc (w+1) (l+1 : ℤ)]
   have r3 := drop_runs (work 37) u
@@ -38,8 +39,15 @@ theorem levelWord_runs (h : Scratch s w l) (x y : ℤ) :
   rw [show u (work 37) = unary (l+1) from rfl,unary_succ,List.tail_cons]
   funext i
   by_cases hi : i = work 37
-  · subst i; exact h.level.symm
+  · subst i; exact level.symm
   simp [u,t,Function.update_apply,hi]
+
+theorem levelWord_runs (h : Scratch s w l) (x y : ℤ) :
+    let v := s[den ↦ enc (w+1) x][save ↦ enc (w+1) y]
+    Runs levelWord v (v[source ↦ enc (w+1) (l+1 : ℤ)]) (levelWordCost w l) := by
+  intro v
+  exact levelWordAt_runs (v := v) h.level h.width h.wide h.spare h.unit h.src
+    ((h.cell.clear.upd (A := den) (by decide)).upd (A := save) (by decide)) h.cell.temp h.temp
 
 def position : Flow Reg :=
   .seq (mulInto alu source den total tmp)
