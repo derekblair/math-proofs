@@ -5,14 +5,19 @@ every completed table against literal weak orders on its entire region.
 The input uses sign and magnitude. Clip negative weights to zero before
 the integer stack calculation, then pad binary scores for deduplication.
 This checks numerical keys, not the order of Lean's universe of states.
+Separately compare the signed compiler to products generated from just the
+target code on small randomized schedules independent of terminal splits.
 """
 
 from collections import Counter
 from itertools import accumulate, combinations, product, zip_longest
 
+from random import Random
+
 from jump_automatic_replay import dp, probe, split
-from jump_rank_tables_replay import code, direct, targets
-from jump_required_subsets_signed_replay import cover_reduction
+from jump_rank_tables_replay import code, direct, pair, schedule, targets
+from jump_required_subsets_signed_replay import cover_reduction, weak_orders
+from jump_separator_program_replay import joins, tips
 
 
 def word(x, zeros):
@@ -197,6 +202,101 @@ def clipped(n, edges, raw):
     return out
 
 
+def dense(g):
+    levels = {v: i for i, v in enumerate(sorted(set(g)))}
+    return tuple(levels[v] for v in g)
+
+
+def check_codes():
+    cases = 0
+    for n in range(8):
+        seen = set()
+        for ranks in weak_orders(n):
+            g = code(ranks)
+            assert g not in seen and dense(g) == ranks
+            seen.add(g)
+            cases += 1
+    return cases
+
+
+def tip_product(bag, edges, weights, fixed, target):
+    (g, ins, outs), score = target
+    ranks = dict(zip(bag, dense(g)))
+    assert code(tuple(ranks.values())) == g
+    if any(ranks[u] > ranks[v] for u, v in edges):
+        return []
+    tied = {(u, v) for u, v in edges if ranks[u] == ranks[v]}
+    if any((e in tied) != b for e, b in fixed):
+        return []
+    if len(ins) != len(tied) or len(outs) != len(tied):
+        return []
+    if ins != {v for _, v in tied} or outs != {u for u, _ in tied}:
+        return []
+    if sum(weights[e] for e in tied) != score:
+        return []
+    return [(1 - (len(set(g)) + len(tied)) % 2, 1)]
+
+
+def fork_products(bag, children, left, right, target):
+    (g, ins, outs), score = target
+    ranks = dict(zip(bag, dense(g)))
+    assert code(tuple(ranks.values())) == g
+
+    def compatible(child, rows):
+        overlap = [x for x in bag if x in child]
+        order = dense([ranks[x] for x in overlap])
+        for ((labels, heads, tails), x), address in rows.items():
+            if dense([labels[child.index(v)] for v in overlap]) == order:
+                yield heads.intersection(bag), tails.intersection(bag), x, address
+
+    parity = len(set(g))
+    for child in children:
+        parity += len({ranks[x] for x in child[0] if x in ranks})
+    rhs = list(compatible(children[1][0], right))
+    for a, b, x, i in compatible(children[0][0], left):
+        for c, d, y, j in rhs:
+            if x+y == score and not (a & c or b & d) and a | c == ins and b | d == outs:
+                yield i + parity % 2, j
+
+
+def check_products(node, weights, offset, stats):
+    bag, edges, children = node
+    assert len(bag) == len(set(bag))
+    vertices = set(bag)
+    if children:
+        a, left, offset = check_products(children[0], weights, offset, stats)
+        b, right, offset = check_products(children[1], weights, offset, stats)
+        vertices.update(a, b)
+    keys = targets(tuple(sorted(vertices)), bag, edges, tuple(max(0, weights[e]) for e in edges))
+    rows = {r: offset+2*i for i, r in enumerate(keys)}
+    if children:
+        groups = {r: [] for r in keys}
+        for r, term in joins(bag, children, left, right):
+            if r in groups:
+                groups[r].append(term)
+        for r in keys:
+            got = list(fork_products(bag, children, left, right, r))
+            assert got == groups[r] and len(got) <= len(left)*len(right)
+            stats["fork target checks"] += 1
+            stats["fork products"] += len(got)
+            stats["negative fork products"] += sum(i % 2 for i, _ in got)
+    else:
+        for i in range(len(edges)+1):
+            for bits in product((False, True), repeat=i):
+                fixed = tuple(zip(edges, bits))
+                groups = {r: [] for r in keys}
+                for r, term in tips(bag, edges, weights, fixed):
+                    if r in groups:
+                        groups[r].append(term)
+                for r in keys:
+                    got = tip_product(bag, edges, weights, fixed, r)
+                    assert got == groups[r] and len(got) <= 1
+                    stats["tip target checks"] += 1
+                    stats["tip products"] += len(got)
+                    stats["negative tip products"] += int(got == [(0, 1)])
+    return vertices, rows, offset+2*len(keys)
+
+
 def instances():
     for n in range(6):
         pairs = tuple(combinations(range(n), 2))
@@ -212,14 +312,20 @@ def instances():
 
 
 def main():
-    stats = Counter({"duplicate cases": check_duplicates()})
+    rng = Random(19637)
+    stats = Counter({"duplicate cases": check_duplicates(), "dense orders": check_codes()})
     for n, edges in instances():
         graph = set(edges) | {(v, u) for u, v in edges}
         t = next(i for i in range(n+1) if probe(n, graph, i)[0])
         stats["orders"] += 1
         stats["later guesses"] += int(t > 0)
+        if n <= 5:
+            tree = schedule(set(range(n)), edges, set(), rng)
         mixed = tuple((-2**101, 0, 2**107+1)[i % 3] for i in range(len(edges)))
         for raw in ((1,)*len(edges), (0,)*len(edges), (-1,)*len(edges), mixed):
+            if n <= 5:
+                check_products(tree, dict(zip(edges, raw)), 2, stats)
+                stats["signed schedules"] += 1
             weights = {e: max(0, x) for e, x in zip(edges, raw)}
             expected = reference(n, graph, t+1, weights, stats)
             binary = clipped(n, edges, raw)
@@ -230,6 +336,7 @@ def main():
             assert len(actual) == 2*probe(n, graph, t)[2]+1
             stats["traces"] += 1
             stats["nested"] += int(len(actual) > 3)
+        pair.cache_clear()
         targets.cache_clear()
         direct.cache_clear()
     assert stats["later guesses"] and stats["both sides"] and stats["nested"]

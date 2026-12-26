@@ -70,12 +70,12 @@ theorem orders_length {b : List V} (hb : b.length ≤ k) :
   exact (Nat.pow_le_pow_left (Nat.add_le_add_right h 1) _).trans
     (Nat.pow_le_pow_right (by omega) h)
 
-private theorem select_length (a b : Names) (r u : Row) (d : ℤ) :
+theorem select_length (a b : Names) (r u : Row) (d : ℤ) :
     (selectTerm a b r u d).length ≤ 1 := by
   unfold selectTerm
   split <;> simp [term]
 
-private theorem visit_length (b c : List V) (xs : List Row) (f : Row → Sink)
+theorem visit_length (b c : List V) (xs : List Row) (f : Row → Sink)
     (h : ∀ t u d, (f t u d).length ≤ m) (s : Row) (z : ℤ) :
     (visit b c xs f s z).length ≤ xs.length * m := by
   simp only [visit,via]

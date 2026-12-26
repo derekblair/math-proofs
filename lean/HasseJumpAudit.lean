@@ -2028,6 +2028,17 @@ open CountProgram.Targets
 #check CountProgram.Targets.generate_root
 #check CountProgram.Targets.complete_eq
 #check CountProgram.Targets.generate_time
+#check CountProgram.Guarded.tip_single
+#check CountProgram.Guarded.fork_single
+#check CountProgram.Guarded.tip_one
+#check CountProgram.Guarded.fork_pairs
+#print axioms CountProgram.Builder.select_length
+#print axioms CountProgram.Builder.visit_length
+#print axioms CountProgram.Guarded.readOrder_eq
+#print axioms CountProgram.Guarded.tip_single
+#print axioms CountProgram.Guarded.tip_one
+#print axioms CountProgram.Guarded.fork_single
+#print axioms CountProgram.Guarded.fork_pairs
 #print axioms Sheets.mem_targetList
 #print axioms Sheets.targetList_nodup
 #print axioms Frontier.Transfer.Traversal.pts_beginStore
@@ -2242,5 +2253,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 241 || decls == 0 then throwError "Expected 241 project modules, found {mods}"
+  if mods != 242 || decls == 0 then throwError "Expected 242 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

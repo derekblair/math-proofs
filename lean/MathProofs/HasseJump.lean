@@ -61,6 +61,7 @@ import MathProofs.HasseJump.CountTargetList
 import MathProofs.HasseJump.CountTargetInput
 import MathProofs.HasseJump.CountTargetSpec
 import MathProofs.HasseJump.CountTargetFlags
+import MathProofs.HasseJump.CountTargetOrder
 import MathProofs.HasseJump.CountTargetCost
 import MathProofs.HasseJump.SignedDecisions
 import MathProofs.HasseJump.OptimalFamily
