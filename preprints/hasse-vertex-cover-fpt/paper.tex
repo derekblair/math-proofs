@@ -224,11 +224,12 @@ sequential scans of the polynomial-length records give the claimed
 fixed-parameter time bound.
 
 \boxnote{{\bf Formal scope.} Lean checks the count and algebraic bounds.
-Put $x=n+1$. The proposed binary stack program takes at most $C(k)x$
-samples per order at cost $C(k)x^7$ each. Cover search, all orders,
-interpolation and factorials together fit $C(k)x^8$ transitions.
-Setup, cleanup and the input and output scans add $9n^2+9n+27$.
-For $L=n^2+n+1$ input bits, $x^8\le 4L^4$. The resulting $C(k)L^4$
-bound through halt awaits Lean verification.
+Put $x=n+1$. The input has $L=n^2+n+1$ bits.
+The proposed stack program tests the core before building the grid.
+For an empty core it writes one and applies the census factorial,
+using at most $285xL^2$ transitions through halt. Otherwise $C(k)x$
+samples per order at $C(k)x^7$ each give $C(k)x^8$ overall, including
+all scans. Since $x^8\le 4L^4$, the uniform bound is quartic in bits.
+Both machine bounds await Lean verification.
 The recurrence follows G. Casale's class-oriented method of moments.}
 \end{document}

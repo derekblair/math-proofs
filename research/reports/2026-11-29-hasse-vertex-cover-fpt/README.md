@@ -198,7 +198,7 @@ The independent analytic proof/replay is included as a cross-check,
 not a dependency of this elementary recurrence proof.
 
 The result answers the stated parameterized algorithm question at
-the level of a written theorem. The [proposed machine](HassePairedController.lean) and [transition bound](HassePairedTime.lean)
+the level of a written theorem. The [proposed machine](HasseCoreDispatch.lean) and [transition bound](HasseDispatchTime.lean)
 await Lean verification. No new theorem is asserted for bounded Hasse treewidth
 alone. Live Google was not accessible; the primary paper and
 indexed related work were examined, so no literature priority is
@@ -456,6 +456,35 @@ Using $(n+1)^8\le 2(L+1)^4$ instead gives `pairedCountingTime : BooleanTime 4`
 for the same machine. The [verification record](../../../VERIFY-187.md#tranche-33-full-machine-trace)
 lists the [polynomial checks](check-time-bounds.py), pending [Lean simulations](../../../lean/HasseCoverChecks.lean)
 and [full audit procedure](check-machine.py).
+
+### Testing for an empty core before interpolation
+
+**Tranche 34 is PARTIAL, UNVERIFIED.** The original grid controller
+would allocate $8\cdot 66283^3$ unary width cells even on the one-bit
+input for the empty poset. The new [adaptiveMachine](HasseCoreDispatch.lean)
+tests the core length already on the order loop's stack before building
+the grid. It takes no extra input. A nonempty core costs one test and
+uses the original interpolation stage.
+
+An [empty cover](HasseEmptyOrder.lean) excludes every strict comparison
+because the first step of any saturated chain is a Hasse edge. All $n!$
+permutations are extensions. The single order has census $[n]$, so
+cancelling its nonzero factorial gives coefficient one. The machine
+writes that one in $n^2+2$ bits and rejoins the common factorial,
+accumulation and output stages.
+
+The [proposed budget](HasseDispatchTime.lean) for this branch including
+cover search and halt is at most $285(n+1)L^2$. For the full machine
+`adaptiveCountingTime` keeps the quartic exponent by increasing the
+per-round multiplier by 11 before applying the order bound.
+`adaptiveCountingFPT` targets the original proposition.
+
+[Replay](HasseStackReplay.lean) records writes to every stack and charges
+the last transition to halt. The [controller lemmas](HasseControllerReplay.lean)
+relate the resulting checks to both programs. The [new Lean cases](../../../lean/HasseCoverChecks.lean)
+specify complete runs on six antichains and two prefix checks of the
+costly grid path. They await execution. See the [current verification record](../../../VERIFY-187.md#tranche-34-empty-core-dispatch-and-replay)
+for the size audit, finite checks and bakkie procedure.
 
 ## Near-optimal jump score histograms
 
