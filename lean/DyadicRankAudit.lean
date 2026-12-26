@@ -4,6 +4,56 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.BufferStack.reserve_spec
+#print axioms DyadicRank.BufferStack.release_spec
+#print axioms DyadicRank.BufferStack.inspect_spec
+#print axioms DyadicRank.BufferStack.bill_le
+#print axioms DyadicRank.Shared.with_moves
+#print axioms DyadicRank.Shared.checked_rows
+#print axioms DyadicRank.Shared.Ram.Change.refl
+#print axioms DyadicRank.Shared.Ram.Change.widen
+#print axioms DyadicRank.Shared.Ram.Change.trans
+#print axioms DyadicRank.Shared.Ram.Below.mono
+#print axioms DyadicRank.Shared.Ram.load_eq
+#print axioms DyadicRank.Shared.Ram.load_below
+#print axioms DyadicRank.Shared.Ram.emit_spec
+#print axioms DyadicRank.Shared.Ram.store_spec
+#print axioms DyadicRank.Shared.Ram.Produces.changes
+#print axioms DyadicRank.Shared.Ram.slot_next
+#print axioms DyadicRank.Shared.Ram.slot_ge
+#print axioms DyadicRank.Shared.Ram.slot_disjoint
+#print axioms DyadicRank.Shared.Ram.dispatch_spec
+#print axioms DyadicRank.Shared.Ram.loop_spec
+#print axioms DyadicRank.Shared.Ram.mix_below
+#print axioms DyadicRank.Shared.Ram.post_eq
+#print axioms DyadicRank.Shared.Ram.square_step
+#print axioms DyadicRank.Shared.Ram.tensor_top
+#print axioms DyadicRank.Shared.Ram.node_spec
+#print axioms DyadicRank.Shared.Ram.tensor_spec
+#print axioms DyadicRank.Shared.Ram.tensor_read
+#print axioms DyadicRank.Shared.Ram.extend_below
+#print axioms DyadicRank.Shared.Ram.cropped_spec
+#print axioms DyadicRank.Shared.Ram.driver_spec
+#print axioms DyadicRank.Shared.Ram.driver_read
+#print axioms DyadicRank.Shared.Ram.product_spec
+#print axioms DyadicRank.Shared.Ram.grid_charge
+#print axioms DyadicRank.Shared.Ram.grid_spec
+#print axioms DyadicRank.Shared.Ram.tiles_stable
+#print axioms DyadicRank.Shared.Ram.grid_fits
+#print axioms DyadicRank.Shared.Ram.putRect_spec
+#print axioms DyadicRank.Shared.Ram.residues_ready
+#print axioms DyadicRank.Shared.Ram.execute_spec
+#print axioms DyadicRank.Shared.Ram.room
+#print axioms DyadicRank.Shared.Ram.applyGrid_spec
+#print axioms DyadicRank.Shared.Ram.projectOn_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.Runs.join
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.oneWrite_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.reference_write
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.pass_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.write_charge
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.pass_charge
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.written_pass
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.checked_pass
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.frame_bound
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.layout_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.frame_price
@@ -2494,7 +2544,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 225 && checked > 0 do
+  unless modules == 235 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

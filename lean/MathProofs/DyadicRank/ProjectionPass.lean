@@ -48,14 +48,14 @@ theorem pass_spec (B q α L start : ℕ) (mem : Array (CellWord n))
 
 theorem write_charge (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ) (h : Heap n)
     (p : ℕ) (xs ys : List (Fin n)) (mem : Array (CellWord n)) (a : Slice L xs) :
-    (oneWrite E B q α mem a).price + steps (frames a)*Shared.checkedRate n ≤
+    (oneWrite E B q α mem a).price () + steps (frames a)*Shared.checkedRate n ≤
       (openSlice E.1 B q w α h p xs ys mem a).2 := by
   dsimp only [oneWrite,openSlice,sliceCharge,Shared.checkedCharge,frames]
   omega
 
 theorem pass_charge (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ) (v : Image n)
     (mem : Array (CellWord n)) (p : ℕ) (g : Guide L d vs) :
-    (pass E B q α mem d vs g).price + steps (layout d vs g).1*Shared.checkedRate n ≤
+    (pass E B q α mem d vs g).price () + steps (layout d vs g).1*Shared.checkedRate n ≤
       (openTape E.1 B q w α v mem d vs p g).2 := by
   induction d generalizing vs p with
   | zero => simp [pass,skipWork,layout,steps,BufferStack.code]
@@ -80,7 +80,7 @@ theorem written_pass {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
     let u := writeTape α (tapeWidth n d) d o.vertices f
     let p := pass (engines n B q α) B q α u.1 d o.vertices u.2.1
     let b := p.run a
-    b.1.size = a.size ∧ p.check b.1 ∧ b.2 = p.price ∧
+    b.1.size = a.size ∧ p.check b.1 ∧ b.2 = p.price () ∧
       b.2 + steps (layout d o.vertices u.2.1).1*Shared.checkedRate n ≤
         (openTape (opener n B q α) B q w α v u.1 d o.vertices v.root u.2.1).2 := by
   let d := depth o

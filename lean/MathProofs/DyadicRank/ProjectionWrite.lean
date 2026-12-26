@@ -11,10 +11,12 @@ open Arena Route Sparse Finset
 open Shared.Ram (Mem Change)
 open BufferStack (peak)
 
+/-- Only run is the data computation. Both reference projections are
+delayed so that constructing a Work never runs the reference solve. -/
 structure Work where
   run : Mem → Mem × ℕ
   check : Mem → Prop
-  price : ℕ
+  price : Unit → ℕ
 
 def Work.join (p q : Work) : Work where
   run a :=
@@ -22,14 +24,14 @@ def Work.join (p q : Work) : Work where
     let c := q.run b.1
     (c.1,b.2+c.2)
   check a := p.check a ∧ q.check a
-  price := p.price+q.price
+  price _ := p.price () + q.price ()
 
-def skipWork : Work := ⟨fun a => (a,0),fun _ => True,0⟩
+def skipWork : Work := ⟨fun a => (a,0),fun _ => True,fun _ => 0⟩
 
 def Runs (p : Work) (i j top : ℕ) : Prop :=
   i ≤ j ∧ ∀ a : Mem, top ≤ a.size →
     Change i top a (p.run a).1 ∧
-    (∀ b, Change j top (p.run a).1 b → p.check b) ∧ (p.run a).2 = p.price
+    (∀ b, Change j top (p.run a).1 b → p.check b) ∧ (p.run a).2 = p.price ()
 
 theorem Runs.join {p q : Work} {i j k top : ℕ} (hp : Runs p i j top) (hq : Runs q j k top) :
     Runs (p.join q) i k top := by
@@ -54,9 +56,10 @@ def oneWrite (E : Shared.Engine × Shared.Ram.Driver) (B q α : ℕ) (mem : Arra
   let s := keys a.z.ids
   let k := bits (limit (Fin n))
   let M := viewCounts mem a
-  let ref := Shared.projectBlock E.1 B q (B+α+1) k s M
+  let expected := fun (_ : Unit) => Shared.projectBlock E.1 B q (B+α+1) k s M
   ⟨Shared.Ram.projectOn E.1 E.2 B q (B+α+1) k a.base.val mem.size s M,
-    fun b => Shared.Ram.residues xs.toFinset s q a.base.val b = ref.1,ref.2⟩
+    fun b => Shared.Ram.residues xs.toFinset s q a.base.val b = (expected ()).1,
+    fun _ => (expected ()).2⟩
 
 theorem oneWrite_spec (B q α : ℕ) (mem : Array (CellWord n)) (a : Slice L xs)
     (ho : a.base.val + retained a ≤ mem.size) (hs : peak (frames a) ≤ Shared.capacity n r) :
