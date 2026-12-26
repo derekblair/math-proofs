@@ -10,10 +10,6 @@ namespace Erdos151
 
 variable {V : Type*} {G : SimpleGraph V} {U Q : Finset V} {x y : V}
 
-/-- The neighbors of x not joined to y form an independent set. -/
-def MissedIndependent (G : SimpleGraph V) (x y : V) : Prop :=
-  ∀ u v, G.Adj x u → G.Adj x v → ¬ G.Adj y u → ¬ G.Adj y v → ¬ G.Adj u v
-
 def PairOrLink (G : SimpleGraph V) : Prop :=
   ∀ Q : Finset V, G.IsNClique 4 Q → Determined G Q ∨
     ∃ x ∈ Q, ∃ y ∈ Q, x ≠ y ∧ MissedIndependent G x y
@@ -44,8 +40,9 @@ theorem HasReduction.of_induced
   by_contra bad
   have full : inside G univ = G :=
     le_antisymm inside_le (fun _ _ e => ⟨e,mem_univ _,mem_univ _⟩)
+  have base : ¬ HasReduction (inside G univ) := by rw [full]; exact bad
   obtain ⟨U,_,minimal⟩ := exists_minimal_le_of_wellFoundedLT
-    (fun S : Finset V => ¬ HasReduction (inside G S)) univ (by rw [full]; exact bad)
+    (fun S : Finset V => ¬ HasReduction (inside G S)) univ base
   obtain ⟨x,i,I,choice⟩ := step U (fun p => minimal.1 p.reduce)
   apply minimal.1
   apply HasReduction.restore choice
@@ -60,7 +57,8 @@ theorem HasReduction.of_induced
     exact ⟨⟨e.1,j,k⟩,mem_erase.mpr ⟨a,mem_univ _⟩,mem_erase.mpr ⟨b,mem_univ _⟩⟩
   rw [eq]
   by_contra fail
-  exact notMem_erase x U (minimal.2 fail (erase_subset x U) i)
+  have sub : U ⊆ U.erase x := minimal.2 fail (erase_subset x U)
+  exact notMem_erase x U (sub i)
 
 theorem PairOrLink.reduce (p : PairOrLink G) : HasReduction G := by
   apply HasReduction.of_induced

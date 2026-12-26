@@ -25,6 +25,9 @@ def KeepsCliques (G H : SimpleGraph V) : Prop :=
   ∀ C : Finset V, 2 ≤ C.card → G.IsClique (C : Set V) →
     (∀ z, (∀ w ∈ C, G.Adj z w) → z ∈ C) → ¬ Free H C
 
+def HasReduction (G : SimpleGraph V) : Prop :=
+  ∃ H : SimpleGraph V, H ≤ G ∧ H.CliqueFree 4 ∧ KeepsCliques G H
+
 theorem keeps_self [Fintype V] (G : SimpleGraph V) : KeepsCliques G G := by
   intro C n clique maximal free
   obtain ⟨x,i,j⟩ := transversal_of_free G free C n clique maximal
@@ -94,7 +97,7 @@ theorem KeepsCliques.erase (keep : KeepsCliques G H) (sub : H ≤ G)
 variable [Fintype V]
 
 theorem FourCliqueCondition.reduce (p : FourCliqueCondition G) :
-    ∃ H : SimpleGraph V, H ≤ G ∧ H.CliqueFree 4 ∧ KeepsCliques G H := by
+    HasReduction G := by
   obtain ⟨H,sub,minimal⟩ := exists_minimal_le_of_wellFoundedLT (KeepsCliques G) G (keeps_self G)
   refine ⟨H,sub,?_,minimal.1⟩
   intro Q h
@@ -105,13 +108,18 @@ theorem FourCliqueCondition.reduce (p : FourCliqueCondition G) :
   exact edge.2 (.inl ⟨rfl,rfl⟩)
 
 /-- The reduction is independent of the size of the sought free set. -/
-theorem FourCliqueCondition.transfer {k : ℕ} (p : FourCliqueCondition G)
+theorem HasReduction.transfer {k : ℕ} (r : HasReduction G)
     (free : ∀ H : SimpleGraph V, H ≤ G → H.CliqueFree 4 → HasFree H k) :
     ∃ T : Finset V, T.card ≤ Fintype.card V - k ∧ Transversal G T := by
-  obtain ⟨H,sub,hk,keep⟩ := p.reduce
+  obtain ⟨H,sub,hk,keep⟩ := r
   obtain ⟨S,size,safe⟩ := free H sub hk
   refine ⟨univ \ S,?_,keep.transversal safe⟩
   rw [card_sdiff_of_subset (subset_univ _),card_univ]
   omega
+
+theorem FourCliqueCondition.transfer {k : ℕ} (p : FourCliqueCondition G)
+    (free : ∀ H : SimpleGraph V, H ≤ G → H.CliqueFree 4 → HasFree H k) :
+    ∃ T : Finset V, T.card ≤ Fintype.card V - k ∧ Transversal G T :=
+  p.reduce.transfer free
 
 end Erdos151

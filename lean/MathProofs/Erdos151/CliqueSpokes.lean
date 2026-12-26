@@ -10,8 +10,9 @@ namespace Erdos151
 
 variable {V : Type*} {G : SimpleGraph V} {x : V} {I : Finset V}
 
-def HasReduction (G : SimpleGraph V) : Prop :=
-  ∃ H : SimpleGraph V, H ≤ G ∧ H.CliqueFree 4 ∧ KeepsCliques G H
+/-- The neighbors of x not joined to y form an independent set. -/
+def MissedIndependent (G : SimpleGraph V) (x y : V) : Prop :=
+  ∀ u v, G.Adj x u → G.Adj x v → ¬ G.Adj y u → ¬ G.Adj y v → ¬ G.Adj u v
 
 /-- It suffices to test the cliques of the host through x. -/
 def LinkChoice (G : SimpleGraph V) (x : V) (I : Finset V) : Prop :=
@@ -34,7 +35,7 @@ theorem transversal_of_neighborhood (G : SimpleGraph V) (x : V) :
 /-- If the neighbors of x missed by y are independent, take all
 of them. This includes y itself. A missed clique would extend by y. -/
 theorem LinkChoice.of_pair {y : V} (e : G.Adj x y)
-    (sep : ∀ u v, G.Adj x u → G.Adj x v → ¬ G.Adj y u → ¬ G.Adj y v → ¬ G.Adj u v) :
+    (sep : MissedIndependent G x y) :
     ∃ I, LinkChoice G x I := by
   refine ⟨(neighborsIn G univ x).filter fun u => ¬ G.Adj y u,?_,?_⟩
   · intro u v i j
@@ -87,14 +88,5 @@ theorem HasReduction.restore (choice : LinkChoice G x I)
   · subst z
     exact (lone a.symm).2 ⟨v,b.symm,old edge.1⟩
   exact edge.2 ⟨z,spokes_away (away j) eq a,spokes_away (away k) eq b⟩
-
-theorem HasReduction.transfer {k : ℕ} (r : HasReduction G)
-    (free : ∀ H : SimpleGraph V, H ≤ G → H.CliqueFree 4 → HasFree H k) :
-    ∃ T : Finset V, T.card ≤ Fintype.card V - k ∧ Transversal G T := by
-  obtain ⟨H,sub,hk,keep⟩ := r
-  obtain ⟨S,size,safe⟩ := free H sub hk
-  refine ⟨univ \ S,?_,keep.transversal safe⟩
-  rw [card_sdiff_of_subset (subset_univ _),card_univ]
-  omega
 
 end Erdos151
