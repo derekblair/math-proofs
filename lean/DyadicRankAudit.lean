@@ -8,6 +8,8 @@ open scoped Classical
 #print axioms DyadicRank.BufferStack.pending_copies
 #print axioms DyadicRank.BufferStack.walk_spec
 #print axioms DyadicRank.BufferStack.survey_spec
+#print axioms DyadicRank.BufferStack.walk_reject
+#print axioms DyadicRank.BufferStack.survey_reject_iff
 #print axioms DyadicRank.Shared.tensor_pending
 #print axioms DyadicRank.Shared.crop_pending
 #print axioms DyadicRank.Shared.inverse_pending

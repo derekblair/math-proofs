@@ -30,7 +30,7 @@ theorem pending_copies (p : Plan) (k : ℕ) : pending (copies p k) ≤ pending p
   | succ k ih => exact max_le le_rfl ih
 
 /-- The three registers are the current top, high-water mark and bill.
-The fuel bounds pending continuations, not the total number of visits.
+The slot counter bounds pending continuations.
 Reserve one tag and size on entry and again on return from a frame. -/
 def walk (L cap : ℕ) : Plan → ℕ → ℕ → ℕ → ℕ → Option (ℕ × ℕ × ℕ)
   | .empty, _, x, high, c => some (x,high,c+1)
@@ -108,5 +108,61 @@ theorem survey_spec {L cap t : ℕ} (hc : cap < 2^L) (p : Plan) (ht : pending p 
     survey L cap t p = some (peak p,controlCost L p) := by
   have h := walk_spec hc p t 0 0 0 ht ((zero_add _).trans_le hp) le_rfl (Nat.zero_le _)
   simp only [survey,h,zero_add,max_eq_right (Nat.zero_le _),walkCost,controlCost]
+
+/-- On a negative test the peak need not fit. Require each individual
+size to fit so a bad input cannot masquerade as its low bits. -/
+theorem walk_reject {L cap : ℕ} (hc : cap < 2^L) (p : Plan) (t x high c : ℕ)
+    (hf : ∀ m ∈ code p, payload m < 2^L) (hh : x ≤ high) (hu : high ≤ cap)
+    (bad : t < pending p ∨ cap < x+peak p) :
+    walk L cap p t x high c = none := by
+  induction p generalizing t x high c with
+  | empty =>
+    rw [pending,peak] at bad
+    omega
+  | seq p q ih jh =>
+    rw [pending,peak] at bad
+    cases t with
+    | zero => rfl
+    | succ t =>
+      have fp : ∀ m ∈ code p, payload m < 2^L := fun m h =>
+        hf m (by rw [code,List.mem_append]; exact Or.inl h)
+      have fq : ∀ m ∈ code q, payload m < 2^L := fun m h =>
+        hf m (by rw [code,List.mem_append]; exact Or.inr h)
+      by_cases b : t < pending p ∨ cap < x+peak p
+      · have a := ih t x high (c+1) fp hh hu b
+        simp only [walk,a]
+      · have a := walk_spec hc p t x high (c+1) (by omega) (by omega) hh hu
+        have z := jh (t+1) x (max high (x+peak p)) (c+1+walkCost L p) fq
+          (by omega) (by omega) (by omega)
+        simp only [walk,a,z]
+  | frame n p ih =>
+    rw [pending,peak] at bad
+    cases t with
+    | zero => rfl
+    | succ t =>
+      have hn : n < 2^L := hf (.push n) (by rw [code]; exact List.mem_cons_self)
+      have fp : ∀ m ∈ code p, payload m < 2^L := fun m h =>
+        hf m (by rw [code,List.mem_cons,List.mem_append]; exact Or.inr (Or.inl h))
+      have a := reserve_spec (x := x) hc ((hh.trans hu).trans_lt hc) hn
+      by_cases h : x+n ≤ cap
+      · rw [ite_eq_left h] at a
+        have b := observe_spec (hu.trans_lt hc) (h.trans_lt hc)
+        have z := ih t (x+n) (max high (x+n)) (c+1+(2*L+3)+(L+1)+2*(L+1)) fp
+          (by omega) (by omega) (by omega)
+        simp only [walk,a,b,z]
+      · rw [ite_eq_right h] at a
+        simp only [walk,a]
+
+theorem survey_reject_iff {L cap t : ℕ} (hc : cap < 2^L) (p : Plan)
+    (hf : ∀ m ∈ code p, payload m < 2^L) :
+    survey L cap t p = none ↔ t < pending p ∨ cap < peak p := by
+  constructor
+  · intro h
+    by_contra ok
+    rw [survey_spec (t := t) hc p (by omega) (by omega)] at h
+    contradiction
+  · intro h
+    have e := walk_reject hc p t 0 0 0 hf le_rfl (Nat.zero_le _) (by omega)
+    simp only [survey,e]
 
 end DyadicRank.BufferStack

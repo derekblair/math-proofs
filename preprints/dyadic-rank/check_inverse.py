@@ -7,6 +7,7 @@ from random import Random
 from check_archive import c
 from check_deferred import invert, stream
 from check_direct import adc, costs, write
+from check_opening import check_fee
 from check_ram import Engine, Ram, pop, push
 from check_shared import dimensions, inverse
 from check_tiled import coefficients
@@ -200,10 +201,26 @@ def opener(tensor):
         r = max((len(row[3]) for row in directory), default=0)
         assert size <= c(n)*n*r+1+522*n*r
         ram.data[:size] = [0]*size
+        # The caller also uses 'tiles' for the later moment traversal.
+        # Compare the increments within this pass to the directory alone.
+        before = stats.copy()
+        tiles = pivots = 0
         for src, _, D, ids, code in directory:
+            s = len(ids)
+            pivots += (4**c(s)-1)//3
+            tiles += (len(src)+s-1)//s if s else 0
             assert D % q and code >> L == len(src)*len(ids)
             engine.place(ram, len(src), ids, tape, code % (1 << L), alpha)
+        delta = stats-before
+        assert delta['pivots'] == pivots and delta['tiles'] == tiles
+        assert delta['crops'] == 18*pivots+tiles
+        assert delta['scalar_products'] == delta['crops']+47*delta['tensor_nodes']
+        stats.update(projection_tiles=tiles)
         assert (cap, charge) == replay(p, ram, stats)
+        # The opening theorem allows any heap transfer width. Exercise two.
+        cheap, wide = (check_fee(n, b, w, alpha, directory, ram, charge) for w in (1, 64))
+        assert cheap <= wide
+        stats.update(opening_fees=2)
         ram.data[len(tape):size] = [-1]*cap
         edges = {}
         for (src, dst, D, ids, code), ref in zip(directory, old, strict=True):
@@ -234,6 +251,7 @@ def check_streams(tensor):
         graph = [[j for j in range(n) if j != i] for i in range(n)]
         stream(graph, tuple(range(n)), tensor, rng, stats, 'copies', 16, prepare=write, opening=opening)
     assert stats['banks'] == stats['openings']
+    assert stats['crops'] == 18*stats['pivots']+stats['projection_tiles']
     assert stats['scalar_products'] == stats['crops']+47*stats['tensor_nodes']
     assert all(stats[k] for k in ('negative', 'at_two', 'two_excluded', 'empty', 'edge_sets'))
     print('addressed streams', stats)

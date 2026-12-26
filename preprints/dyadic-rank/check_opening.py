@@ -1,0 +1,86 @@
+"""Integer checks for the screened opening bound. Run with python3 -B.
+
+The live pass in check_inverse supplies the matrix counters and survey bill.
+The large boundary cases below only evaluate formulas, without a host array.
+"""
+from itertools import product
+
+from check_archive import c, marking, search, setup
+
+
+def opening_bound(n, b, w, alpha, r):
+    """Compare the original tree ledger with three rank-independent coefficients."""
+    H = c(n)
+    S = 1 << H
+    N = search(S+18)
+    B = max(b, c(N))
+    L, k, ell = c(H*n*n+1), c(max(1, n)+1), c(2+522*n*n)
+    assert 1+522*n*n < 1 << ell
+    T, move = B+alpha+1, 4*ell+8
+    traffic = 1+3*w
+    probe = (2*H+1)*traffic+T
+    cell = L+(k+L+1)+4*(B+1)*k+T
+    price = 4*(B+1)*B+2*(B+1)
+    factor = 1+5*(1+(alpha+move+B)//(B+1))
+    growth = 12**(c(r)//2)
+    row = 4*(8*B+148000)*growth*price
+    constant = 2*move+(2*B+1)*price*factor+2*(L+alpha+1)
+    source = row*factor+r*cell+H+alpha+1
+    target = r*probe
+    startup = marking(N)+(N+1)*(B+1)+setup(B)
+    tree = n*probe+H*n*(source+target)+2*(S-1)*(constant+traffic)
+    limit = startup+tree+2+(H*n*r+1+522*n*r)*T
+
+    search_unit = 168*(c(S+19)+1)*(2*c(2*N+3)*(c(N)+2)+B+1)+B+1+setup(B)
+    fixed = search_unit+probe+H*(H+alpha+1)+4*(constant+traffic)+2+T
+    linear = H*(cell+probe)+(H+522)*T
+    products = H*4*(8*B+148000)*price*factor
+    assert startup <= (n+1)*search_unit
+    assert limit <= (n+1)*(fixed+r*linear+growth*products)
+    if r:
+        # Check the real-exponent bound without rounding either side.
+        residual = max(0, limit-(n+1)*(fixed+r*linear))
+        assert growth**5 <= (2*r)**9
+        assert residual**5 <= ((n+1)*products)**5*(2*r)**9
+    return limit
+
+
+def check_fee(n, b, w, alpha, directory, ram, charge):
+    """Reconstruct otherWork from the written slices and add actual pass charges."""
+    H = c(n)
+    N = search((1 << H)+18)
+    B, L = max(b, c(N)), c(H*n*n+1)
+    k = c(max(1, n)+1)
+    alpha = max(alpha, c(H*n*n+2+522*n*n))
+    assert ram.base+ram.cap < 1 << alpha
+    assert len(directory) == 2*((1 << H)-1)
+    T = B+alpha+1
+    probe = (2*H+1)*(1+3*w)+T
+    other = n*probe+len(directory)*(1+3*w)
+    r = 1
+    for src, dst, _, ids, _ in directory:
+        s = len(ids)
+        r = max(r, s)
+        other += 2*(L+alpha+1)+len(src)*s*(L+(k+L+1)+4*(B+1)*k+T)
+        other += s*(H+alpha+1)+s*len(dst)*probe
+    fee = marking(N)+(N+1)*(B+1)+setup(B)
+    fee += ram.cols+ram.moves*T+charge+other+(ram.base+ram.cap)*T
+    assert fee <= opening_bound(n, b, w, alpha, r)
+    return fee
+
+
+def main():
+    checks = 0
+    hosts = [*range(257), *(2**j+e for j in range(9, 65) for e in (-1, 0, 1))]
+    for n in hosts:
+        for b, w, alpha, r in product((1, 31, 256), (0, 64), (0, 128),
+                                      (0, 1, 2, max(1, n-1), n, n+1, 2*n+3)):
+            opening_bound(n, b, w, alpha, r)
+            checks += 1
+    print('opening bounds', checks)
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Run with assertions enabled')
+    main()
