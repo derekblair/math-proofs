@@ -1,8 +1,61 @@
 # PR #179 · Erdős #151 at H = 13
 
-**PARTIAL · Lean UNVERIFIED for tranches 35–38.** The last kernel-checked unconditional range begins at n ≥ 65. The written argument in §§118–125 reaches n ≥ 63 under the original K₄-free and H(n) = 13 assumptions. Its Lean source has no additional finite hypotheses. A fresh build, replay and axiom audit on bakkie are pending.
+**PARTIAL · Lean UNVERIFIED for tranches 35–39.** The last kernel-checked unconditional range begins at n ≥ 65. The written argument in §§118–125 reaches n ≥ 63 under the original K₄-free and H(n) = 13 assumptions. Its Lean source has no additional finite hypotheses. A fresh build, replay and axiom audit on bakkie are pending.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [PDF through tranche 34](preprints/erdos151-h13/paper.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md)
+
+## Tranche 39 (2026-12-26)
+
+**PARTIAL · Lean UNVERIFIED.** Starting head `6bce5b744e35`. The new [proof map](lean/docs/erdos151-h13.md#tranche-39--partial--lean-unverified) covers the sharp cap-five floor at sixteen and two ways to reduce the rooted classification. Neither classification is needed by the direct [order-63 argument](lean/MathProofs/Erdos151/RamseyActive63.lean). The last kernel-checked unconditional range starts at 65. Erdős #151 remains open.
+
+The reported failure at `RamseyActiveBasic.lean:66:22` on `98983856e1ab` was addressed in source by tranche 38 commit `68f213fbb`. The diff against the failing head confirms that [mem_active](lean/MathProofs/Erdos151/RamseyActiveBasic.lean) occurs before the finite instance and that `budget` now uses `mem_active.mp`. This checks the edit only. The repair and every successor still require a bakkie build.
+
+### A sharp cap-five floor
+
+[RamseySixteenLocal](lean/MathProofs/Erdos151/RamseySixteenLocal.lean), [RamseySixteenRows](lean/MathProofs/Erdos151/RamseySixteenRows.lean) and [RamseySixteen](lean/MathProofs/Erdos151/RamseySixteen.lean) give a written and Lean-source proof of `Thin.sixteen` with no catalogue hypothesis. The degree sum is at least 64. At 62 a degree-three vertex has a unique degree-three partner. Its cut leaves twelve vertices with twenty edges. The partner's row forces four distant vertices and uses up the possible contacts with degree-four vertices in the cut. Interchanging the partners excludes degree five in the original graph. A row of size three can now send at most three edges to the distant vertices and must send at least five. The separate [witness](lean/MathProofs/Erdos151/RamseyActiveExamples.lean) attains 32 edges in the external calculation.
+
+### What still needs a proof of coverage
+
+In [RamseyRowCuts](lean/MathProofs/Erdos151/RamseyRowCuts.lean), `RootCoverage` falls from fifteen cases to thirteen. The new floor excludes the cut (16,31) at 52 edges. At 51 edges the line with coefficients 8 and 64 removes the need for (14,20). This option still uses the 101 smaller graphs at (15,27).
+
+[RamseyIsolatedCut](lean/MathProofs/Erdos151/RamseyIsolatedCut.lean) and [RamseyFocusedRows](lean/MathProofs/Erdos151/RamseyFocusedRows.lean) offer a different option. The 101-graph family is replaced by two cases involving seven smaller graphs. The following table gives **all** cases of `FocusedCoverage`. Every cut listed must imply a layout of the full graph by one of the masks. The last column counts distinct full graphs in the union of the external searches for that row.
+
+| Order | Edges | Ordinary cuts (order, edges) | Special cut | Images |
+| --- | --- | --- | --- | --- |
+| 19 | 36 | (14,20) | — | 0 |
+| 20 | 43 | (14,20), (15,25) | — | 0 |
+| 20 | 44 | (14,20), (15,25), (15,26) | — | 15 |
+| 21 | 50 | (15,25) | — | 0 |
+| 21 | 51 | (15,25), (15,26) | — | 4 |
+| 21 | 52 | (14,20), (15,25), (15,26), (16,32) | (14,22) | 70 |
+
+At the special cut the smaller graph must contain an isolated edge and the full graph must have a unique degree-six vertex. Of 140 completions before imposing the unique degree-six condition, none met it. At (14,20), (15,25), (15,26), (16,32) and the restricted (14,22) the external counts are 1, 1, 7, 5 and 2. Hence the **13 ordinary cases and one special case use 16 smaller graphs**, down from 110. All 89 masks were reached. The Lean theorem `bound_from_focused_rows` remains conditional on `FocusedCoverage`. The long-row candidate counts remain 42 and seven under the tranche 38 assumptions, 58 and eleven in the last checked work.
+
+### Reproduction on xanthe
+
+The [checks](preprints/erdos151-h13/checks/README.md#sixteen-vertices-and-focused-coverage) ran with Python 3.14.4 and assertions enabled, using `python3 -IB FILE` from `preprints/erdos151-h13/checks`. Both runs for each final script gave the same SHA-256 digest of stdout.
+
+| File | SHA-256 |
+| --- | --- |
+| [sixteen.py](preprints/erdos151-h13/checks/sixteen.py) | `925bbb2583221ae8ce271391c4e86f5aa2bf9abf15d0684e5a3ab5e1742f03f5` |
+| [focused_rows.py](preprints/erdos151-h13/checks/focused_rows.py) | `1605817b3c8435a4bb9cb38f5a3c219e71563a86a61ac6172164dfd33f79bd89` |
+| [row_cuts.py](preprints/erdos151-h13/checks/row_cuts.py) | `ac6e116257d181ebfd9fcb5820cde6fd47368925d7a27d83b6a5c2fce1929758` |
+| [active_examples.py](preprints/erdos151-h13/checks/active_examples.py) | `75f8b169640e072e84b5eb34343af8935f250f886a04b716a13bfdd4833464a1` |
+| [row_masks.py](preprints/erdos151-h13/checks/row_masks.py) | `e285ff08fc572aa485fc00133c195d39a14d209c43a9661e7dcf70d81659c039` |
+
+The first script checked 5,724 labeled contact patterns, the original minimum-degree generator at 31 and 32 edges, and all 8,008 six-sets of the attaining masks. The second compared the explicit Lean list of ordinary cases with the lines and checked every completion using the same smaller-graph generator and canonical numbering as the original rooted search. It also checked the cut sizes directly on every catalogue input. The last three scripts reproduced the earlier outputs.
+
+### Pending coordinator work
+
+No Lean invocation, build, install, kernel replay, axiom audit or PDF generation ran on xanthe. Five new and two modified Lean modules since the starting head give 52 changed modules since `f35c48766613`. Static inspection resolved local imports without cycles. The 1,773 local sources in the combined dependency closure of the 52 had balanced delimiters and no matches for `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by` or `extern`. These source checks cannot establish elaboration or kernel acceptance.
+
+For bakkie use the [direct build order](#coordinator-verification-on-bakkie), the pinned Lean 4.35.0 and Mathlib `56a00585`, and the [tranche 38 audit](#pending-bakkie-audit). Retest `ActiveCuts.mem_active` and `ActiveCuts.budget` first. Continue the outstanding direct, catalogue and endpoint audits with the following dependency changes. The names below are under `Erdos151`.
+
+1. After `RamseyDegreeTwo` build `RamseySixteenLocal`, `RamseySixteenRows` and separately `RamseyIsolatedCut`. Build `RamseySixteen` after both `RamseySixteenRows` and `RamseyPrivate`. Audit `Thin.high12`, `Tight16.partner`, `Thin.pair_contacts`, `Tight16.mate_counts`, `Tight16.maximum`, `Tight16.impossible`, `Thin.sixteen`, `Cut52.Narrow.slack`, `Cut52.Narrow.numbers` and `Cut52.Narrow.isolated`.
+2. Refresh `RamseyActiveExamples` after `RamseyFloorExamples`. Audit `FloorExamples.witness_of_checks`, `witness_seven` and `attained16` along with the three earlier examples.
+3. Build `RamseyRowCuts` after both `RamseySixteen` and `RamseyRowCatalogue`, then `RamseyFocusedRows` after `RamseyIsolatedCut` and `RamseyRowCuts`. Audit `cut_minimum`, `lines`, `RootCoverage.covers`, `limit52`, `ordinary_of_bounds`, `FocusedCoverage.last`, `FocusedCoverage.root` and `FocusedCoverage.noSix` in `ActiveCuts.RowMasks`, then `bound_from_rooted_rows` and `bound_from_focused_rows`. Keep the hypotheses visible.
+
+Record fresh build logs, `leanchecker -v` replay, `Lean.collectAxioms` on all entries and `#print axioms` for named results. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. The [manuscript](preprints/erdos151-h13/paper.md) has 68 page blocks through §139. The [TeX supplement](preprints/erdos151-h13/active-transfers.tex) includes the proof and masks. Section numbering and TeX delimiters were checked as text. Both PDF builds and page-fit checks are pending. The committed PDF is still the 45-page tranche 34 version.
 
 ## Tranche 38 (2026-12-26)
 
