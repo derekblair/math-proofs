@@ -893,6 +893,34 @@ end TraversalChecks
 #print axioms PrefixRank.rank_eq
 #print axioms PrefixRank.read_rank
 #print axioms PrefixRank.inverse
+#print axioms SignedDecisions.score_le
+#print axioms SignedDecisions.score_trim
+#print axioms SignedDecisions.clipped_optimum
+#print axioms SignedDecisions.mem_winners
+#print axioms SignedDecisions.mass_eq
+#print axioms SignedDecisions.count_eq
+#print axioms SignedDecisions.count_scheduled
+#print axioms SignedDecisions.inverse
+
+example {V : Type} [DecidableEq V] [Fintype V] (lt : V → V → Prop)
+    [DecidableRel lt] [IsStrictOrder V lt] (w : V × V → ℤ) :
+    ∃ U, Feasible (coversB lt) U ∧
+      SignedDecisions.score w U = (maxSel (SignedDecisions.clip w) (coversB lt) : ℤ) ∧
+      ∀ T, Feasible (coversB lt) T →
+        SignedDecisions.score w T ≤ (maxSel (SignedDecisions.clip w) (coversB lt) : ℤ) :=
+  SignedDecisions.clipped_optimum w lt
+
+#eval show IO Unit from do
+  -- Three vectors in order, 00, 01 and 10. The prefix is stored newest first.
+  let vectors := [(false,false),(false,true),(true,false)]
+  let readBit := fun (e : Bool) (x : Bool × Bool) => if e then x.2 else x.1
+  let count := fun p : PrefixRank.Decisions Bool =>
+    (vectors.filter fun x => p.all fun q => readBit q.1 x == q.2).length
+  let es := [false,true]
+  unless PrefixRank.rank readBit count (true,false) es [] == 2 &&
+      PrefixRank.unrank count es [] 1 == [false,true] &&
+      PrefixRank.unrank count es [] 2 == [true,false] do
+    throw (IO.userError "conditioned ranking and unranking")
 
 section ModulatorChecks
 open HasseJump.Modulator
@@ -1107,5 +1135,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 143 || decls == 0 then throwError "Expected 143 project modules, found {mods}"
+  if mods != 144 || decls == 0 then throwError "Expected 144 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
