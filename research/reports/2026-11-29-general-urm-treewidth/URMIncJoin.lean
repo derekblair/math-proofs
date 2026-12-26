@@ -53,7 +53,7 @@ theorem join_incidence (h : (NiceTD.join l d).SubtreeValid G t)
   have tr : Trace (data M ρ).weight (boundary M l) R.g R.reduced.log R.reduced.tree := by
     rw [show boundary M l = boundary M d by simp only [boundary,h.1]]
     exact R.reduced.trace
-  let cover := unionCover (decode x) (decode y)
+  let cover := unionCover (Summary.Bits.decode x) (Summary.Bits.decode y)
   have scan : RowJoin.scanSlots x.1 cover (RowJoin.rank x y code)
       (RowJoin.weights x y code) (RowJoin.ends x y) (RowJoin.terminals n k x.1) = some out := hz
   have test := (RowJoin.scanSlots_iff ..).mp (show (RowJoin.scanSlots x.1 cover
