@@ -1,0 +1,2 @@
+{"fixtures":224,"leftPins":1360,"pinNonzero":42,"lowRight":739,"highRight":1089,"tagTuples":5825,"liveZeros":24598,"injectiveChecks":36,"lowLowTags":14567,"lowLowNonzero":8}
+exact apex(K2,t) signed branch budgets PASS (t=3..9)
