@@ -84,3 +84,4 @@ import MathProofs.HasseJump.AutomaticCost
 import MathProofs.HasseJump.JumpResult
 import MathProofs.HasseJump.CliqueIndex
 import MathProofs.HasseJump.ThinBounds
+import MathProofs.HasseJump.RankQueries
