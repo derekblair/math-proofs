@@ -41,7 +41,7 @@ def postFee (B t m : ℕ) := 16*48*(4^m)^2*(price B + 6*t)
 theorem square_step (B t m : ℕ) :
     48*(squareCost B t m + gatherFee B t m) + postFee B t m = squareCost B t (m+1) := by
   unfold squareCost gatherFee postFee
-  rw [Rank48.budget B (m+1),MomentGrid.moves (m+1)]
+  conv_rhs => rw [Rank48.budget,MomentGrid.moves]
   ring
 
 def node (B p t m : ℕ) (T : Bank) (K : Job (4^m)) : Job (4^(m+1)) :=

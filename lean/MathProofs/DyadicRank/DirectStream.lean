@@ -3,8 +3,8 @@ import MathProofs.DyadicRank.PanelMeasured
 
 /-! One sizing pass and one write, independent of the number of
 moduli. Each oracle call takes only the host, the directory and the
-common tape as graph data. A rejected stack program returns a dummy
-answer. On every screened call the program succeeds and the query
+common tape as graph data. A rejected survey returns a dummy
+answer. On every screened call the survey succeeds and the query
 reads the stored left factors from the completed pass. -/
 noncomputable section
 namespace DyadicRank.Cache.Slots.Deferred.Direct
