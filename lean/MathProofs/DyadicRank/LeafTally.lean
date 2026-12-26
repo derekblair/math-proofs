@@ -671,9 +671,9 @@ private theorem pair_bound (R : ℕ) (u v : V → K) (a : Rect V K) (s t : Finse
     _ = (10 * a.length + 20) * (s.card + t.card) * R ^ a.length := by ring
 
 omit [DecidableEq V] in
-theorem blockT_ops_le (R : ℕ) (u v : V → K) (hR : 1 ≤ R) :
+theorem blockT_ops_at (R T : ℕ) (hT : T ≤ R) (u v : V → K) (hR : 1 ≤ R) :
     ∀ (a : Rect V K) (s t : Finset V), (∀ w ∈ a, w.length ≤ R) →
-      (blockT R u v a s t).ops ≤ (10 * a.length + 20) * (s.card + t.card) * R ^ a.length
+      (blockT T u v a s t).ops ≤ (10 * a.length + 20) * (s.card + t.card) * R ^ a.length
   | [], s, t, _ => by
     rw [blockT]
     split
@@ -713,8 +713,15 @@ theorem blockT_ops_le (R : ℕ) (u v : V → K) (hR : 1 ≤ R) :
       have hS : 1 ≤ s.card + t.card := by omega
       have hp : 2 ≤ (w :: z :: c).length := by simp
       split
-      · next hlt => exact direct_bound R u v (w :: z :: c) s t hR hp hw hlt
+      · next hlt => exact direct_bound R u v (w :: z :: c) s t hR hp hw
+          (hlt.trans_le (Nat.pow_le_pow_left hT _))
       · next _ => exact pair_bound R u v (w :: z :: c) s t hR hp hw hS
+
+omit [DecidableEq V] in
+theorem blockT_ops_le (R : ℕ) (u v : V → K) (hR : 1 ≤ R) :
+    ∀ (a : Rect V K) (s t : Finset V), (∀ w ∈ a, w.length ≤ R) →
+      (blockT R u v a s t).ops ≤ (10 * a.length + 20) * (s.card + t.card) * R ^ a.length :=
+  blockT_ops_at R R le_rfl u v hR
 
 /-- The traversal of `count` on tallied values. An empty vertex list returns
 the constant zero without charging the three additions of a split. -/
@@ -748,12 +755,12 @@ theorem countT_val (R : ℕ) (diag : Bool) (ks : List I) (u v : V → K)
       simp [count_nil, left, right, rectangle_eq]
     · simp only [addT, ih, blockT_val, rectangle_eq]
 
-/-- The operations of the tallied traversal: the natural-number form of
-`traversalRate` at the schoolbook exponent, under the stored width bound. -/
-theorem countT_ops_le (R : ℕ) (diag : Bool) (ks : List I) (u v : V → K) (hR : 1 ≤ R) :
+/-- The width used in the estimate need not be known at run time.
+Any smaller cutoff base is valid, including one for unconditional pairing. -/
+theorem countT_ops_at (R T : ℕ) (hT : T ≤ R) (diag : Bool) (ks : List I) (u v : V → K) (hR : 1 ≤ R) :
     ∀ (d : ℕ) (vs : List V) (a : I → Store V K d), vs.length ≤ 2 ^ d →
       (∀ i ∈ ks, Fits R d (a i)) →
-      (countT R diag ks u v d vs a).ops ≤
+      (countT T diag ks u v d vs a).ops ≤
         vs.length * (ks.length + 3 + d * (2 * (10 * ks.length + 20) * R ^ ks.length + 3)) := by
   intro d
   induction d with
@@ -788,10 +795,10 @@ theorem countT_ops_le (R : ℕ) (diag : Bool) (ks : List I) (u v : V → K) (hR 
       have hr := ih (right vs) (fun i => (a i).rr)
         (by rw [right, List.length_drop]; omega)
         (fun i hi => (hf i hi).2.2.2)
-      have hlr := blockT_ops_le R u v hR (ks.map fun i => (a i).lr)
+      have hlr := blockT_ops_at R T hT u v hR (ks.map fun i => (a i).lr)
         (left vs).toFinset (right vs).toFinset
         (fun w hw => by obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hw; exact (hf i hi).1)
-      have hrl := blockT_ops_le R u v hR (ks.map fun i => (a i).rl)
+      have hrl := blockT_ops_at R T hT u v hR (ks.map fun i => (a i).rl)
         (right vs).toFinset (left vs).toFinset
         (fun w hw => by obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hw; exact (hf i hi).2.1)
       simp only [List.length_map] at hlr hrl
@@ -802,10 +809,10 @@ theorem countT_ops_le (R : ℕ) (diag : Bool) (ks : List I) (u v : V → K) (hR 
       have hcross : (10 * ks.length + 20) * ((left vs).toFinset.card + (right vs).toFinset.card) *
           R ^ ks.length ≤ (10 * ks.length + 20) * vs.length * R ^ ks.length :=
         Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hLT)
-      have hZ : (blockT R u v (ks.map fun i => (a i).lr)
+      have hZ : (blockT T u v (ks.map fun i => (a i).lr)
           (left vs).toFinset (right vs).toFinset).ops ≤
           (10 * ks.length + 20) * vs.length * R ^ ks.length := hlr.trans hcross
-      have hW : (blockT R u v (ks.map fun i => (a i).rl)
+      have hW : (blockT T u v (ks.map fun i => (a i).rl)
           (right vs).toFinset (left vs).toFinset).ops ≤
           (10 * ks.length + 20) * vs.length * R ^ ks.length := by
         have e : (right vs).toFinset.card + (left vs).toFinset.card =
@@ -819,16 +826,16 @@ theorem countT_ops_le (R : ℕ) (diag : Bool) (ks : List I) (u v : V → K) (hR 
           (ks.length + 3 + d * (2 * (10 * ks.length + 20) * R ^ ks.length + 3)) =
           vs.length * (ks.length + 3 + d * (2 * (10 * ks.length + 20) * R ^ ks.length + 3)) := by
         rw [← add_mul, hlen]
-      have key : (countT R diag ks u v d (left vs) (fun i => (a i).ll)).ops +
-          (countT R diag ks u v d (right vs) (fun i => (a i).rr)).ops +
-          (blockT R u v (ks.map fun i => (a i).lr) (left vs).toFinset (right vs).toFinset).ops +
-          (blockT R u v (ks.map fun i => (a i).rl) (right vs).toFinset (left vs).toFinset).ops + 3 ≤
+      have key : (countT T diag ks u v d (left vs) (fun i => (a i).ll)).ops +
+          (countT T diag ks u v d (right vs) (fun i => (a i).rr)).ops +
+          (blockT T u v (ks.map fun i => (a i).lr) (left vs).toFinset (right vs).toFinset).ops +
+          (blockT T u v (ks.map fun i => (a i).rl) (right vs).toFinset (left vs).toFinset).ops + 3 ≤
           vs.length *
             (ks.length + 3 + (d + 1) * (2 * (10 * ks.length + 20) * R ^ ks.length + 3)) := by
-        have hstep : (countT R diag ks u v d (left vs) (fun i => (a i).ll)).ops +
-            (countT R diag ks u v d (right vs) (fun i => (a i).rr)).ops +
-            (blockT R u v (ks.map fun i => (a i).lr) (left vs).toFinset (right vs).toFinset).ops +
-            (blockT R u v (ks.map fun i => (a i).rl) (right vs).toFinset (left vs).toFinset).ops + 3 ≤
+        have hstep : (countT T diag ks u v d (left vs) (fun i => (a i).ll)).ops +
+            (countT T diag ks u v d (right vs) (fun i => (a i).rr)).ops +
+            (blockT T u v (ks.map fun i => (a i).lr) (left vs).toFinset (right vs).toFinset).ops +
+            (blockT T u v (ks.map fun i => (a i).rl) (right vs).toFinset (left vs).toFinset).ops + 3 ≤
             (left vs).length *
               (ks.length + 3 + d * (2 * (10 * ks.length + 20) * R ^ ks.length + 3)) +
               (right vs).length *
@@ -845,6 +852,15 @@ theorem countT_ops_le (R : ℕ) (diag : Bool) (ks : List I) (u v : V → K) (hR 
               ring
       simp only [addT]
       omega
+
+/-- The operations of the tallied traversal: the natural-number form of
+`traversalRate` at the schoolbook exponent, under the stored width bound. -/
+theorem countT_ops_le (R : ℕ) (diag : Bool) (ks : List I) (u v : V → K) (hR : 1 ≤ R) :
+    ∀ (d : ℕ) (vs : List V) (a : I → Store V K d), vs.length ≤ 2 ^ d →
+      (∀ i ∈ ks, Fits R d (a i)) →
+      (countT R diag ks u v d vs a).ops ≤
+        vs.length * (ks.length + 3 + d * (2 * (10 * ks.length + 20) * R ^ ks.length + 3)) :=
+  countT_ops_at R R le_rfl diag ks u v hR
 
 /-- The tallied traversal bound is the natural-number cast of the abstract
 `traversalRate` at the schoolbook exponent three. -/

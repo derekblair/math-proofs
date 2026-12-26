@@ -82,16 +82,16 @@ def work (o : Order V) (N : V → List V) (ks : List (List (V → K))) (R : ℕ)
 
 def internal (ks : List (List (V → K))) := (ks.map List.length).sum
 
-private theorem paths_le (o : Order V) (N : V → List V) (ks : List (List (V → K))) (r R : ℕ)
-    (h : bounded (Sparse.host N) r (depth o) o.vertices)
+theorem chainSum_le (o : Order V) (a : Store V K (depth o)) (ks : List (List (V → K))) (r R : ℕ)
+    (h : Fits r (depth o) a)
     (hf : ∀ ws ∈ ks, width (depth o) r ws.length ≤ R) :
-    (ks.map (chainCost o (Sparse.buildOver K N (depth o) o.vertices))).sum ≤
+    (ks.map (chainCost o a)).sum ≤
       internal ks * o.vertices.length * pathRate (depth o) r R := by
   induction ks with
   | nil => simp [internal]
   | cons ws ks ih =>
     have ht := ih (fun z hz => hf _ (List.mem_cons_of_mem _ hz))
-    have he := chainCost_le _ _ ws r R (Sparse.over_fits K _ _ _ _ h) (hf _ (by simp))
+    have he := chainCost_le _ _ ws r R h (hf _ (by simp))
     simp only [internal, List.map_cons, List.sum_cons, add_mul] at *
     exact Nat.add_le_add he ht
 
@@ -107,7 +107,7 @@ theorem work_le (o : Order V) (N : V → List V) (ks : List (List (V → K))) (r
       ((internal ks * o.vertices.length * pathRate (depth o) r R : ℕ) : ℝ) +
       o.vertices.length * traversalRate (depth o) ks.length R w := by
   refine add_le_add (add_le_add (Sparse.totalPrice N o r w hw hr h)
-    (Nat.cast_le.mpr (paths_le o N ks r R h hf)))
+    (Nat.cast_le.mpr (chainSum_le o _ ks r R (Sparse.over_fits K _ _ _ _ h) hf)))
     (traversal_le _ _ _ _ _ _ hR hw (Nat.le_pow_clog (by decide) _) ?_)
   exact fun ws hm => weaken (flip_fits (chain_fits o _ ws r
     (Sparse.over_fits K _ _ _ _ h))) (hf ws hm)
