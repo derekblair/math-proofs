@@ -188,11 +188,11 @@ def check_replays(output):
         if output.count(message) != 1:
             raise ValueError(f"missing or repeated replay check: {message}")
 
-    segments = [line for line in output.splitlines() if line.startswith("Segments ")]
+    segments = [line for line in output.splitlines() if line.startswith(("Segments ", "Clock "))]
     predictions = list(run_path(str(REPORT / "check_segments.py"))["predictions"]())
     if segments != predictions:
         raise ValueError(f"unexpected controller segments: {segments!r}, expected {predictions!r}")
-    print(f"Matched {len(segments)} segment schedules for both controllers.", flush=True)
+    print(f"Matched {len(segments)//2} paired schedules, offsets and floor bit lengths.", flush=True)
 
     conv = re.findall(r"^Convolution (.+?) grid (\d+) width bits (\d+) last (\d+) "
                       r"coefficient (\d+) count (\d+)\.$", output, re.M)

@@ -1073,17 +1073,48 @@ def reverseIsolated : Input where
     simp only [decide_eq_true_eq] at *
     exact ⟨lt_trans hjk.1 hij.1, hij.2⟩
 
-/-- The same cuts must work in both original programs. Each ordinary
-segment includes any rejected trials since the previous call. -/
-def segments (name : String) (I : Input) (answer last : ℕ) (ds : List Segment.Cut) : IO Unit := do
+/-- Enumerate the entire tuple sweep independently of the proposed cuts.
+Check the omitted cost in terms of the original pair width W, using
+W² = 64·scale(h)⁶·(n+1)⁶ without allocating the unary width stack. -/
+def checkClock (name : String) (I : Input) (ds : List Segment.Cut)
+    (expectedDelta expectedBits : ℕ) : IO Unit := do
   let h := (Exec.core I).length
-  unless decide (0 < h ∧ h < I.n) && ds.length == (Exec.candidates I).card &&
-      Segment.both I (encodeCount answer) last ds do
+  let indices := (List.range (Loop.rounds I)).filter (Loop.valid I)
+  let q := (Exec.candidates I).card
+  unless decide (0 < h ∧ h < I.n) && ds.map Segment.Cut.index == indices &&
+      indices.length == q do
+    throw <| IO.userError s!"wrong order or number of interpolation calls for {name}"
+  let delta := ds.length * Segment.offset I
+  let omitted := ds.length * callFloor I
+  let bits := omitted.log2 + 1
+  let W := Reader.pairWidth h I.n
+  let L := I.n*I.n + I.n + 1
+  unless delta == expectedDelta && bits == expectedBits &&
+      omitted * (I.n+1)^6 == 4*q*W^2*L^4 do
+    throw <| IO.userError s!"wrong dispatch delta or interpolation floor for {name}"
+  IO.println s!"Clock {name} calls {q} delta {delta} floor bits {bits}."
+
+/-- With all cuts omitted, the program must still be running when it
+has spent the budget for the ordinary segments, including the suffix. -/
+def stillRunning {L : Type} (p : Program Bus (Label L)) (I : Input) (fuel : ℕ) : Bool :=
+  let r := Replay.run p fuel (some .header) (Replay.initial Private (encodeInput I))
+  r.1 == 0 && r.2.1.isSome
+
+/-- The same cuts must work in both original programs. Each ordinary
+segment includes any rejected trials since the previous call. Without
+cuts, neither program may accept on its ordinary transitions alone. -/
+def segments (name : String) (I : Input) (answer last delta bits : ℕ)
+    (ds : List Segment.Cut) : IO Unit := do
+  let y := encodeCount answer
+  unless Segment.both I y last ds do
     throw <| IO.userError s!"failed segmented replay for {name}"
   let details := String.intercalate "," (ds.map fun d => s!"{d.steps}/{d.index}/{d.acc}")
   let a := Segment.outside last ds
   let b := a + ds.length * Segment.offset I
+  unless stillRunning pairedCode I a && stillRunning adaptiveCode I b do
+    throw <| IO.userError s!"halt without interpolation fuel for {name}"
   IO.println s!"Segments {name} cuts {details} last {last} outside {a}/{b} count {answer}."
+  checkClock name I ds delta bits
 
 /-- Test the label separately from the store. In particular a copy
 of the exact entry store paired with the wrong label must fail. -/
@@ -1100,13 +1131,13 @@ def rejectCuts : Bool :=
     !(go 2655 [d]) && !(go 2657 [d]) && !(Segment.check pairedSite I (encodeCount 2) 0 2656 [d])
 
 def compareSegments : IO Unit := do
-  segments "isolated" (twoChains 2 1) 3 2656 [⟨2154,1,0⟩]
-  segments "reverse" reverseIsolated 3 2545 [⟨2292,2,0⟩]
-  segments "chain" (chain 3) 1 2712 [⟨2969,1,0⟩]
-  segments "twins" twins 12 5897 [⟨3426,1,0⟩]
-  segments "three-two" (twoChains 3 2) 10 91824
+  segments "isolated" (twoChains 2 1) 3 2656 11 2423 [⟨2154,1,0⟩]
+  segments "reverse" reverseIsolated 3 2545 11 2423 [⟨2292,2,0⟩]
+  segments "chain" (chain 3) 1 2712 11 2423 [⟨2969,1,0⟩]
+  segments "twins" twins 12 5897 11 2426 [⟨3426,1,0⟩]
+  segments "three-two" (twoChains 3 2) 10 91824 102 7807
     [⟨58653,27,0⟩,⟨39983,39,1⟩,⟨30373,45,2⟩,⟨140496,135,4⟩,⟨30150,141,5⟩,⟨63713,177,7⟩]
-  segments "three-three" (twoChains 3 3) 20 114925
+  segments "three-three" (twoChains 3 3) 20 114925 102 7809
     [⟨77009,27,0⟩,⟨60345,39,4⟩,⟨48671,45,7⟩,⟨180419,135,10⟩,⟨48211,141,13⟩,⟨85813,177,16⟩]
   unless rejectCuts do
     throw <| IO.userError "segmented replay accepted an invalid witness"

@@ -419,9 +419,10 @@ def core_dispatch():
     costs = run_path(str(Path(__file__).with_name("check-time-bounds.py")))
     defs = costs["definitions"]()
     paths = Counter()
+    visits = Counter()
     counts = []
     for n in range(6):
-        # At n=5 only the matching and subset recurrence are checked.
+        # At n=5 check the matching, tuple indices, fibres and subset recurrence.
         # At proper cores fullBudget is a simulation cutoff for reaching
         # the first grid call. It is not a time claim for this branch.
         budgets = {mode: costs["evaluate"](defs, mode, costs["polynomial"](n))[""]
@@ -445,7 +446,11 @@ def core_dispatch():
                 if i not in core and j not in core:
                     core.update((i, j))
             assert all(i in core or j in core for i, j in edges)
+            rel = {(i, j) for i, j in product(range(n), repeat=2) if pred[j] >> i & 1}
+            q = check_segments.check_visits(n, sorted(core), rel)
+            visits[q] += 1
             extensions = model["brute"](pred)
+            assert 1 <= q <= extensions
             assert 0 < extensions <= factorial(n)
             assert bool(core) == any(pred) == (extensions < factorial(n))
             if len(core) == n:
@@ -458,13 +463,13 @@ def core_dispatch():
                 if branch == "proper":
                     assert len(core) == 2 and proper_answer(pop) == extensions
                     proper_replay(body, original, pred, extensions, pop)
-                    rel = {(i, j) for i, j in product(range(n), repeat=2) if pred[j] >> i & 1}
                     answer, _, cuts = check_segments.compare(n, rel)
                     assert answer == extensions and len(cuts) == 1
             count += 1
         counts.append(count)
     assert counts == [1, 1, 3, 19, 219, 4231]
     assert paths == {"empty": 5, "full": 102, "proper": 136}
+    print(dict(sorted(visits.items())), "compatible order counts and frequencies through five labels")
     print(dict(paths), "Python paths through four labels,",
           proper_answer.cache_info().currsize, "proper-core censuses, both controllers halted with algebraic interpolation")
     return sum(counts)

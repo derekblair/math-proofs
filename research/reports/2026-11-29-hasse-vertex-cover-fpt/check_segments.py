@@ -11,7 +11,7 @@ from itertools import permutations
 from math import factorial, prod
 
 import check_flow as flow
-from check_interpolation import check_wiring, entries, records
+from check_interpolation import check_wiring, dimensions, entries, records
 
 
 def unary_list(values):
@@ -52,6 +52,39 @@ def sparse(h, pop):
     count.cache_clear()
     assert value == records(h, pop)[0]
     return value
+
+
+def core_visits(core, edges):
+    """Rank compatible permutations without running the tuple sweep."""
+    h = len(core)
+    positions = {v: i for i, v in enumerate(core)}
+    trials = h**h
+    visits = {}
+    for order in permutations(core):
+        if all((y, x) not in edges for i, x in enumerate(order) for y in order[i+1:]):
+            rank = sum(positions[x] * h**i for i, x in enumerate(order))
+            j = trials-1-rank
+            assert 0 <= j < trials and j not in visits
+            visits[j] = order
+    assert visits
+    return dict(sorted(visits.items()))
+
+
+def check_visits(n, core, edges):
+    """Compare three ways to count calls, including the empty tuple."""
+    visits = core_visits(core, edges)
+    h = len(core)
+    accepted = []
+    for j in range(h**h):
+        rank = h**h-1-j
+        xs = tuple(core[rank // h**i % h] for i in range(h))
+        if all(x != y and (y, x) not in edges for i, x in enumerate(xs) for y in xs[i+1:]):
+            accepted.append((j, xs))
+    assert list(visits.items()) == accepted
+    fibres = {tuple(v for v in p if v in core) for p in permutations(range(n))
+              if all(p.index(x) < p.index(y) for x, y in edges)}
+    assert set(visits.values()) == fibres
+    return len(visits)
 
 
 def partition(n, edges):
@@ -119,6 +152,7 @@ def compare(n, edges):
     paired, adaptive = controllers()
     m = Segments(n, edges)
     answer, last, cuts = m.schedule(paired)
+    assert [j for _, j, _ in cuts] == list(core_visits(m.core, edges))
     offset = 3*len(m.core)+5
     expected = [(t+offset, j, acc) for t, j, acc in cuts]
     assert Segments(n, edges).schedule(adaptive) == (answer, last, expected)
@@ -138,11 +172,28 @@ def predictions():
                 ("three-two", 5, chains(3, 2)), ("three-three", 6, chains(3, 3))]
     for name, n, edges in examples:
         answer, last, cuts = compare(n, edges)
-        h = len(partition(n, edges)[0])
+        core, groups = partition(n, edges)
+        h, q = len(core), len(groups)
+        assert q == check_visits(n, core, edges) == len(cuts)
         paired = sum(t for t, _, _ in cuts) + last
-        adaptive = paired + (3*h+5)*len(cuts)
+        delta = (3*h+5)*q
+        adaptive = paired + delta
+        width = dimensions(h, n)[2]
+        floor, rem = divmod(4*q*width**2*len(flow.encode(n, edges))**4, (n+1)**6)
+        assert rem == 0 and floor > adaptive
+        # Omit every cut, spending only the total ordinary budget on
+        # the real program. Both executions are still in the first call.
+        uncut = []
+        for program, fuel in zip(controllers(), (paired, adaptive), strict=True):
+            machine = flow.Machine(flow.encode(n, edges), fuel)
+            assert not machine.framed(program) and machine.clock == fuel
+            assert len(machine.observed["pairedInterpolation"]) == 1
+            uncut.append(machine.contents())
+        if q == 1:
+            assert uncut[0] == uncut[1]
         details = ",".join(f"{t}/{j}/{acc}" for t, j, acc in cuts)
         yield f"Segments {name} cuts {details} last {last} outside {paired}/{adaptive} count {answer}."
+        yield f"Clock {name} calls {q} delta {delta} floor bits {floor.bit_length()}."
 
 
 if __name__ == "__main__":
