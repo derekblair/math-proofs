@@ -23,14 +23,15 @@ theorem rectangleUnits_le (w : ℕ) (t : Index h p (panel N xs ys).1)
   let m := fun (i : xs.toFinset) (j : keys z.ids) => a i j.val
   have he (f : Arena.Sum → ℕ) : total f (pack (rowOrder xs) (winnerOrder z) m) =
       box a f univ (keys z.ids) :=
-    (pack_total _ _ m f).trans ((total_eq m f).symm.trans (rectangle_total a _ f))
+    (pack_total (rowOrder xs) (winnerOrder z) m f).trans ((total_eq m f).symm.trans (rectangle_total a _ f))
   have hm : mass (support N xs.toFinset ys.toFinset) univ = arcs N xs.toFinset ys.toFinset :=
     sum_attach xs.toFinset (fun i => ((N i).toFinset ∩ ys.toFinset).card)
   have hq := queryUnits_le w t univ (keys z.ids)
   dsimp only at hq
   rw [card_univ,Fintype.card_coe,hm] at hq
-  change rectangleUnits w h p xs z ≤ _
-  unfold rectangleUnits
+  change queryUnits n w
+    (total Arena.Sum.reads (pack (rowOrder xs) (winnerOrder z) m))
+    (total Arena.Sum.columns (pack (rowOrder xs) (winnerOrder z) m)) ≤ _
   rw [he,he]
   exact hq.trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (chosen_rank t hr)))
 

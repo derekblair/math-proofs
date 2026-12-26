@@ -62,7 +62,7 @@ theorem panelBatch_le (w : ℕ) (t : Index h p (panel N xs ys).1)
       total f (pack (positions v hv) (positions v hv) (fun i j => a i.val j.val)) =
         box a f (keys v) (keys v) := by
     let m := fun i j : keys v => a i.val j.val
-    exact (pack_total _ _ m f).trans ((total_eq m f).symm.trans (square_total a _ f))
+    exact (pack_total (positions v hv) (positions v hv) m f).trans ((total_eq m f).symm.trans (square_total a _ f))
   have hq : queryUnits n w z.reads z.adder ≤ (2*s.card+mass R s)*(2*r)*probeUnit n w := by
     let m := fun i j : keys v => a i.val j.val
     let cells := pack (positions v hv) (positions v hv) m

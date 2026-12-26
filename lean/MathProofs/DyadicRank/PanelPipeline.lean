@@ -73,4 +73,27 @@ theorem runInject_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin 
   pipeline_spec σ A α o N hr hp M p (fun v f => injectOracle o v f M u z w) _ _
     (panelInject_spec σ α (compiled o N).1 hn M u z w hm hu hz hw)
 
+/-- Keep the injection charge when normalizing the unit-weight answer. -/
+def runCopies (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n) (p : ℕ) :=
+  let z := runInject σ A α o N 1 (fun _ => 1) (fun _ => 1) (fun _ : Fin p => fun _ => 1)
+  let y := Bits.divide (Nat.clog 2 (2*p.factorial)) (2*p.factorial) (inputBits n p) z.1.natAbs
+  (y.1,y.2.1,z.2+y.2.2)
+
+theorem runCopies_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
+    (hr : bounded (host N) r (depth o) o.vertices) (hr' : 1 ≤ r)
+    (hn : ∀ x, x ∉ N x) (hs : ∀ x y, x ∈ N y ↔ y ∈ N x) (p : ℕ) (hp : 3 ≤ p) :
+    let D := divisors (depth o) o.vertices (boards α o (restore n (Arena.compile o N)))
+    let t := runCopies σ A α o N p
+    t.1 = (edgeSets (fun x => (N x).toFinset) p).card ∧ t.2.1 = 0 ∧
+    t.2.2 ≤ preparation A α o N r +
+      (Radix.requests (WordSieve.bound n 1 p)*WordSieve.columns (WordSieve.bits n 1 p) n 1 p +
+        setupColumns σ n D 1 p) + inputBits n p*(Nat.clog 2 (2*p.factorial)+1) := by
+  have h : small 1 (fun _ : Fin n => 1) := by simp [small]
+  obtain ⟨he,hc⟩ := runInject_spec σ A α o N hr hr' hn 1 _ _
+    (fun _ : Fin p => fun _ => 1) le_rfl h h (fun _ => h)
+  have hd := Sieve.finish_spec o N hn hs 0 p hp
+  simp only [Sieve.finish,Sieve.numerator,Fintype.card_fin] at hd
+  simp only [runCopies,he,hd]
+  exact ⟨trivial,trivial,Nat.add_le_add_right hc _⟩
+
 end DyadicRank.Cache.Slots

@@ -1,7 +1,7 @@
 import MathProofs.DyadicRank.PanelOrder
 import MathProofs.DyadicRank.PanelSlots
 
-/-! Equality by opposite carries and stable filtering by positional flags.
+/-! Equality by opposite carries and permutation sweeps.
 Charges add adder columns, Boolean gates and payload bit transfers.
 Addresses, control and allocation are separate. -/
 namespace DyadicRank.PanelDet

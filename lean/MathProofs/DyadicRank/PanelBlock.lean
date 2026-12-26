@@ -74,7 +74,7 @@ def blockDivisor (n : ℕ) (s : Finset I) (M : Matrix I s ℤ) :=
   Radix.generate PrimeTable.direct 2 (by decide) b (b*Radix.requests B+1) B fun q hp =>
     Bits.panelStep b q hp s (Bits.blockWords b k q G)
 
-omit [Fintype I] in
+omit [Fintype I] [DecidableEq I] in
 theorem blockDivisor_eq (R : I → Finset (Fin n)) (s : Finset I) :
     blockDivisor n s (Sparse.cross R s) = Bits.boardDivisor R s := by rfl
 

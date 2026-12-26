@@ -7,6 +7,7 @@ open scoped Classical
 #print axioms DyadicRank.Cache.Slots.pipeline_spec
 #print axioms DyadicRank.Cache.Slots.runPaths_spec
 #print axioms DyadicRank.Cache.Slots.runInject_spec
+#print axioms DyadicRank.Cache.Slots.runCopies_spec
 #print axioms DyadicRank.Cache.Slots.rectangleUnits_le
 #print axioms DyadicRank.Cache.Slots.packedBits_le
 #print axioms DyadicRank.Cache.Slots.buildPanel_spec

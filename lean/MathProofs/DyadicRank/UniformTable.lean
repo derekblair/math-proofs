@@ -11,7 +11,7 @@ def tableUsing (α b B : ℕ) (s : Finset I) (qs : List ℕ)
     (run : ℕ → Matrix I s ℕ × ℕ) : Matrix I s ℤ × ℕ :=
   let runs := qs.map fun p => (p,run p)
   let feeds := runs.map fun r => (r.1,r.2.1)
-  let entries := fun x y => Radix.recover b (b*qs.length+1) B
+  let entries := fun (x : I) (y : s) => Radix.recover b (b*qs.length+1) B
     (fun p => (entryResidue x y feeds p).val) qs
   (Matrix.of fun x y => (entries x y).1,
     (runs.map fun r => r.2.2).sum + Fintype.card I*s.card*tableEntryLaid b qs.length α)
