@@ -1541,6 +1541,7 @@ Sum 2R(v) + 10d ≤ 50 + 2d² over all vertices. The total slack is 50 · 21 −
 There is a four by the degree sum. It needs another four next to it by the limit 19, so the two fours are adjacent. Their other neighbors have degree five. The degree sum forces a unique six z. Each of its six neighbors has degree five and must see a four by the limit 25. This uses all six outgoing edges of the pair. Deleting z and its neighbors leaves fourteen vertices, 52 − 30 = 22 edges and the pair isolated, as required.
 
 FocusedCoverage has thirteen ordinary cases and the special one. The smaller graphs number 1, 1, 7, 5 and 2 at (14,20), (15,25), (15,26), (16,32) and the restricted (14,22). The external search recovers all 89 graphs. We next supply the focused cases, which also imply RootCoverage. All new sources are UNVERIFIED.
+
 ---
 
 # A common chain of cuts

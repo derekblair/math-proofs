@@ -2,6 +2,30 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 34](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Formal statements](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 40 · PARTIAL · Lean UNVERIFIED
+
+See the [verification record](../../VERIFY-179.md#tranche-40-2026-12-26), [independent replay](../../preprints/erdos151-h13/checks/README.md#checking-coverage-from-the-emitted-masks) and [manuscript](../../preprints/erdos151-h13/paper.md), §§140–147. The last kernel-checked unconditional range starts at 65. All newer sources, including the [direct proof](#direct-argument) and the separate [catalogue proof](../MathProofs/Erdos151/RamseyCompleteRows.lean), await the coordinator audit. Neither proof imports the other.
+
+### How a cut gets a numbering
+
+Except where indicated, the names in this section are under `Erdos151.ActiveCuts.RowMasks.CutSearch`. The smaller graph has cap k. Adding a root and d neighbors gives cap k + 1. The budget t counts the edges between those neighbors and the smaller graph.
+
+1. In the parent namespace, [RamseyRowMasks](../MathProofs/Erdos151/RamseyRowMasks.lean) keeps the original maximal rows and adds `Layout.all_sound` and `Layout.all_complete` for all independent sets. [RamseyRowCheck](../MathProofs/Erdos151/RamseyRowCheck.lean) supplies `signatureAt` and `common_bit_at` at arbitrary size, retaining `signature` at six.
+2. [RamseyCutSearch](../MathProofs/Erdos151/RamseyCutSearch.lean) orders rows by size and mask. The theorem `chooseRows_complete` finds an ordering of the actual neighbors. Ties may repeat. [RamseyCutComplete](../MathProofs/Erdos151/RamseyCutComplete.lean) bounds how many neighbors may miss an independent set via `missed`. This gives `disjoint_hits` for pairs and `respects_rows` for the final test. The theorem `complete` puts the actual masks into `completions`.
+3. In [RamseyCutNumbering](../MathProofs/Erdos151/RamseyCutNumbering.lean), `realize` checks a target numbering using the root, the old positions and the ordered list of neighbors. The map is injective and the cardinalities agree. The theorem `extend` handles a single target. [RamseyCutCatalogue](../MathProofs/Erdos151/RamseyCutCatalogue.lean) provides `coversCuts_sound` when each surviving list can use a different target. The check requires target membership, the right length and all ordered adjacency bits.
+
+### The three floors and the first nine cases
+
+* [RamseyTightDescent](../MathProofs/Erdos151/RamseyTightDescent.lean) gives `Erdos151.Thin.chain_cut` and `Thin.cut15_at25`. [RamseyTightOrders](../MathProofs/Erdos151/RamseyTightOrders.lean) supplies 23 numberings in six stages. [RamseyTightChain](../MathProofs/Erdos151/RamseyTightChain.lean) starts at the empty cut of an edge and concludes with `layout14` and `layout15`.
+* [RamseyTightFloors](../MathProofs/Erdos151/RamseyTightFloors.lean) uses four empty searches in `Erdos151.tight_six_floors` for `SixFloor 19 37 ∧ SixFloor 20 44 ∧ SixFloor 21 51`. The earlier [examples](../MathProofs/Erdos151/RamseyFloorExamples.lean) attain those counts. The three `FloorCascade` bounds now have no floor parameters. [RamseyTightTests](../MathProofs/Erdos151/RamseyTightTests.lean) gives `Thin.bound121` at cap eight on 34 vertices and `bound_from_121_tests`. The latter still needs the four layer tests.
+* [RamseyTightImages](../MathProofs/Erdos151/RamseyTightImages.lean) includes the 144 numberings over (14,20) at 44 edges. With four further empty searches, [RamseyTightRows](../MathProofs/Erdos151/RamseyTightRows.lean) supplies `RowMasks.tight_ordinary` and leaves the choice between `FiveCases` and `FourCases`. The next step takes the first option.
+
+### Completing the focused route
+
+* [RamseyCutFamily](../MathProofs/Erdos151/RamseyCutFamily.lean) defines `Known` for a whole family and `Branch` for a particular deletion. The theorem `branch_of_checks` uses one decision per smaller graph. The theorem `assemble` selects a deletion below a supporting line. [RamseyCutSmall](../MathProofs/Erdos151/RamseyCutSmall.lean) and [RamseyCutFive](../MathProofs/Erdos151/RamseyCutFive.lean) implement §145, culminating in `known15_26`, `known16_32` and the isolated-edge branch `branch14_22_12_21`.
+* The final inputs are [44 from 15](../MathProofs/Erdos151/RamseyCutTo44From15.lean), [51 from 15](../MathProofs/Erdos151/RamseyCutTo51From15.lean), [52 from 15](../MathProofs/Erdos151/RamseyCutTo52From15.lean), [52 from 16](../MathProofs/Erdos151/RamseyCutTo52From16.lean) and [52 from 14](../MathProofs/Erdos151/RamseyCutTo52From14.lean). Together they contain 1,351 numberings. [RamseyCompleteRows](../MathProofs/Erdos151/RamseyCompleteRows.lean) uses `Erdos151.IsolatedPair.cut` to enter the last family, using all 140 completions without requiring a unique degree-six vertex.
+* In `Erdos151.ActiveCuts.RowMasks`, follow `five_cases`, `focused_coverage`, `root_coverage`, `catalogue_covers`, `window_tests` and `no_six`. The final three results under `Erdos151` are `ramsey_eight29`, `ramsey_nine36` and `bound_from_catalogue63`. They have no extra finite hypotheses in source. This supplies the inputs to the earlier two-floor proof. The stronger `ActiveCuts.Inputs` and the endpoint tests remain separate.
+
 ## Tranche 39 · PARTIAL · Lean UNVERIFIED
 
 See the [audit plan](../../VERIFY-179.md#tranche-39-2026-12-26) and [external checks](../../preprints/erdos151-h13/checks/README.md#sixteen-vertices-and-focused-coverage). The direct theorem [bound_from_63](../MathProofs/Erdos151/RamseyActive63.lean) and the repair of `ActiveCuts.budget` remain unverified. Neither depends on the reductions here. The kernel-checked unconditional range still starts at 65.

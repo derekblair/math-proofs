@@ -1,8 +1,8 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 68 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [45-page PDF through tranche 34](paper.pdf) · [Order-63 source](../../lean/MathProofs/Erdos151/RamseyActive63.lean) · [Main](../../lean/MathProofs/Erdos151/Main.lean) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 72 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [45-page PDF through tranche 34](paper.pdf) · [Order-63 source](../../lean/MathProofs/Erdos151/RamseyActive63.lean) · [Main](../../lean/MathProofs/Erdos151/Main.lean) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 39 · PARTIAL · Lean UNVERIFIED for tranches 35–39.** The last kernel-checked unconditional range begins at 65. The [new statement](../../lean/MathProofs/Erdos151/RamseyActive63.lean) is for a K₄-free graph of order n ≥ 63 under H(n) = 13. It has no further hypotheses. A fresh build, replay and axiom audit are pending on bakkie. See the [verification record](../../VERIFY-179.md#tranche-39-2026-12-26).
+**Tranche 40 · PARTIAL · Lean UNVERIFIED for tranches 35–40.** The last kernel-checked unconditional range begins at 65. The [new statement](../../lean/MathProofs/Erdos151/RamseyActive63.lean) is for a K₄-free graph of order n ≥ 63 under H(n) = 13. It has no further hypotheses. A fresh build, replay and axiom audit are pending on bakkie. See the [verification record](../../VERIFY-179.md#tranche-40-2026-12-26).
 
 The earlier bakkie build failed at `RamseyActiveBasic.lean:66:22` on head `98983856e1ab`. The [revised source](../../lean/MathProofs/Erdos151/RamseyActiveBasic.lean) isolates the membership rule for active vertices before introducing a finite enumeration. The coordinator still needs to retest it.
 
@@ -10,11 +10,19 @@ Sections 118–125 give the written proof. At orders 34 and 41 two nonadjacent a
 
 The [TeX supplement](active-transfers.tex) includes this argument in Proposition 2. Both the updated PDF from Markdown and compilation of the supplement are pending a coordinator build. The checked-in PDF still covers tranche 34. The [tranche 37 checks](checks/README.md#two-centers-and-blank-contacts) exercise the constructions and arithmetic only.
 
+## Coverage of the six windows in tranche 40
+
+Sections 140–147 give a second argument from 63. The new [catalogue route](../../lean/MathProofs/Erdos151/RamseyCompleteRows.lean) supplies the six-row condition used in §111. Its Lean statements include both Ramsey cutoffs, 29 for eight and 36 for nine, and `bound_from_catalogue63` with just the original assumptions. All of these results await kernel verification. The [direct argument](../../lean/MathProofs/Erdos151/RamseyActive63.lean) remains independent.
+
+The [tight descent](../../lean/MathProofs/Erdos151/RamseyTightDescent.lean) reduces the four exclusions of §91 to extensions of two graphs. The [three edge floors](../../lean/MathProofs/Erdos151/RamseyTightFloors.lean) are 37, 44 and 51 on 19, 20 and 21 vertices with independence number at most six. The earlier examples attain them. This supplies the lower bound of 121 in the [34-vertex tests](../../lean/MathProofs/Erdos151/RamseyTightTests.lean) in source. The layer tests remain open.
+
+The [external replay](checks/README.md#checking-coverage-from-the-emitted-masks) checked every surviving list in 73 searches against 2,031 explicit numberings. It reached all 89 catalogue entries. The [proof map](../../lean/docs/erdos151-h13.md#tranche-40--partial--lean-unverified) distinguishes the coverage argument from the two maximal-row tests. Both PDF builds remain pending.
+
 ## A sharp small floor and fewer graphs in tranche 39
 
 Sections 134–137 give a written proof that a triangle-free graph on sixteen vertices with independence number at most five needs **32 edges**. The [lower bound](../../lean/MathProofs/Erdos151/RamseySixteen.lean) uses a pair of degree-three vertices and a twelve-vertex cut. A [four-regular example](../../lean/MathProofs/Erdos151/RamseyActiveExamples.lean) attains it. The [external checks](checks/README.md#sixteen-vertices-and-focused-coverage) also test every six-set of that example.
 
-Sections 138–139 give two alternatives for the catalogue proof. [RootCoverage](../../lean/MathProofs/Erdos151/RamseyRowCuts.lean) now has 13 cases, down from 15. [FocusedCoverage](../../lean/MathProofs/Erdos151/RamseyFocusedRows.lean) replaces the largest of these by two cases. It needs 13 ordinary cases and one with an isolated edge, but only **16 smaller graphs** in the external search, down from 110. All 89 catalogue entries were recovered. Either coverage proof would suffice for the older row argument. Both remain open in Lean. Neither enters the direct proof from 63.
+Sections 138–139 give two alternatives for the catalogue proof. [RootCoverage](../../lean/MathProofs/Erdos151/RamseyRowCuts.lean) now has 13 cases, down from 15. [FocusedCoverage](../../lean/MathProofs/Erdos151/RamseyFocusedRows.lean) replaces the largest of these by two cases. It needs 13 ordinary cases and one with an isolated edge, but only **16 smaller graphs** in the external search, down from 110. All 89 catalogue entries were recovered. Either coverage proof would suffice for the older row argument. Tranche 40 supplies both in unverified source. Neither enters the direct proof from 63.
 
 ## Separate finite tests in tranche 38
 
@@ -25,7 +33,7 @@ The [three checks](checks/README.md#row-masks-rooted-cuts-and-endpoint-lists) ar
 
 ## Earlier route in tranche 36
 
-Sections 106–109 and 114–117 give two written proofs from order 64 without extra finite hypotheses. At 63 the first method uses R(3,8) ≤ 29 and R(3,9) ≤ 36. Sections 110–113 reduce them to a test on independent sets in triangle-free graphs of orders 19–21. Two catalogue generators agreed on the same 89 graphs. Section 126 separates the maximal-row test into a condition on one row and another on six distinct rows in six exact windows. The Lean input `ActiveCuts.WindowTests` is still open. See the [tranche 36 verification record](../../VERIFY-179.md#tranche-36-2026-12-26) and [reproduction instructions](checks/README.md#prescribed-stars-and-six-rows).
+Sections 106–109 and 114–117 give two written proofs from order 64 without extra finite hypotheses. At 63 the first method uses R(3,8) ≤ 29 and R(3,9) ≤ 36. Sections 110–113 reduce them to a test on independent sets in triangle-free graphs of orders 19–21. Two catalogue generators agreed on the same 89 graphs. Section 126 separates the maximal-row test into a condition on one row and another on six distinct rows in six exact windows. Tranche 40 supplies `ActiveCuts.WindowTests` in unverified source. See the [tranche 36 verification record](../../VERIFY-179.md#tranche-36-2026-12-26) and [reproduction instructions](checks/README.md#prescribed-stars-and-six-rows).
 
 ## Earlier route in tranche 35
 
