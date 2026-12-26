@@ -34,6 +34,7 @@ def inverse(B, d):
         return 0, 2, 0, 0
     space, steps, cols, moves = inverse(B, d//2)
     area, jump = square(d)
+    assert area <= 20*d*d
     price = 2*(B+1)*(2*B+1)
     work, traffic = tile_cost(B, d)
     return (31*d*d+max(space, area), 2+4*steps+18*jump,
@@ -45,7 +46,7 @@ def dimensions(B, x, s):
     assert 0 <= s <= x
     d, tiles = 2**c(s), (x+s-1)//s if s else 0
     area, steps, spare, unused = inverse(B, d)
-    assert area <= 128*d*d and tiles*s <= 2*x
+    assert area <= 51*d*d and tiles*s <= 2*x
     work, moves = costs(B, c(s))
     size = 2*x*s + d*d + (tiles+2)*s*s
     if s:
@@ -53,13 +54,13 @@ def dimensions(B, x, s):
         area, steps = max(area, buf), steps+tiles*jumps
         charge, transfers = tile_cost(B, s)
         work, moves = work+tiles*charge, moves+tiles*transfers
-    assert steps <= moves and area+size <= 1+522*x*s
+    assert steps <= moves and area+size <= 1+256*x*s
     return area+size, steps+2, work-spare, moves-unused, size
 
 
 class Stack:
     def __init__(self, n, size):
-        self.L = c(2+522*n*n)
+        self.L = c(2+256*n*n)
         self.data = [None]*size
         self.top = self.high = self.steps = 0
         self.cols = self.moves = 0

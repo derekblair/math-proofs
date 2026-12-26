@@ -227,7 +227,7 @@ def pack_answers(ram, q, B, H, n, r, stats):
     assert words <= H*n*r
     # The two arrays have separate address spaces and coexist during copying.
     live = words+ram.cap+words
-    assert live <= 2*H*n*r+1+522*n*r
+    assert live <= 2*H*n*r+1+256*n*r
     packed, transfers, control = copy_prefix(ram, q, B, c(H*n*n+1))
     ram.data[:] = [-1]*len(ram.data)
     stats.update(packed_words=words, packed_bits=words*B, copy_transfers=transfers,
@@ -245,7 +245,7 @@ def opener(tensor):
         n = len(graph)
         directory, tape, L = archive
         engine = Engine(n, q, b, tensor, stats)
-        depth, bound = c(n), 1+522*n*n
+        depth, bound = c(n), 1+256*n*n
         p = directory_plan(directory, depth)
         cap, charge = survey(p, c(bound+1), bound, 2*depth+4*c(n)+6)
         assert cap == max((dimensions(engine.B, len(src), len(ids))[0]
@@ -253,7 +253,7 @@ def opener(tensor):
         ram = Ram(c(bound+1), len(tape), cap)
         size = len(tape)+cap
         r = max((len(row[3]) for row in directory), default=0)
-        assert size <= c(n)*n*r+1+522*n*r
+        assert size <= c(n)*n*r+1+256*n*r
         ram.data[:size] = [0]*size
         # The caller also uses 'tiles' for the later moment traversal.
         # Compare the increments within this pass to the directory alone.
@@ -338,9 +338,9 @@ def main():
     for n in [*range(257), *(2**j+e for j in range(9, 65) for e in (-1, 0, 1))]:
         H = c(n)
         for alpha in (0, 16, 64):
-            width = max(alpha, c(H*n*n+2+522*n*n))
-            assert width <= max(alpha, 10+3*H)
-            assert H*n*n+1+522*n*n < 1 << width
+            width = max(alpha, c(H*n*n+2+256*n*n))
+            assert width <= max(alpha, 9+3*H)
+            assert H*n*n+1+256*n*n < 1 << width
             stats['widths'] += 1
     print('inverse', stats)
     check_streams(tensor)

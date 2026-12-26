@@ -49,7 +49,7 @@ array, without requiring the rank as part of the input. -/
 def ramWidth (n d α : ℕ) := max α (addressWidth n d)
 
 theorem ramWidth_le (o : Order (Fin n)) (α : ℕ) :
-    ramWidth n (depth o) α ≤ max α (10+3*Nat.clog 2 n) := by
+    ramWidth n (depth o) α ≤ max α (9+3*Nat.clog 2 n) := by
   unfold ramWidth
   apply max_le_max le_rfl
   rw [depth,length_eq,addressWidth]
@@ -63,8 +63,8 @@ theorem ramWidth_le (o : Order (Fin n)) (α : ℕ) :
   have h₂ : u*u ≤ u*u*u := Nat.le_mul_of_pos_right _ hu
   have h₃ : Nat.clog 2 n*n*n ≤ u*u*u := Nat.mul_le_mul (Nat.mul_le_mul hd hn) hn
   have h₄ : n*n ≤ u*u := Nat.mul_le_mul hn hn
-  rw [pow_add,mul_comm 3,pow_mul,Shared.capacity,mul_assoc 522]
-  change _ ≤ 1024*u^3
+  rw [pow_add,mul_comm 3,pow_mul,Shared.capacity,mul_assoc 256]
+  change _ ≤ 512*u^3
   rw [pow_succ u 2,sq]
   omega
 

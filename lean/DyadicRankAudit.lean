@@ -136,6 +136,7 @@ open scoped Classical
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.written_layout
 #print axioms DyadicRank.Shared.tensor_peak
 #print axioms DyadicRank.Shared.crop_peak
+#print axioms DyadicRank.Shared.dyadic_crop_peak
 #print axioms DyadicRank.Shared.inverse_peak
 #print axioms DyadicRank.Shared.tensor_steps
 #print axioms DyadicRank.Shared.crop_steps

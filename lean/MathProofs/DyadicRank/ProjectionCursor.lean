@@ -6,7 +6,7 @@ according to its actual dimensions, including zero winners. -/
 namespace DyadicRank.Shared
 open BufferStack Cache.Slots.Deferred.Direct
 
-def capacity (x s : ℕ) := 1 + 522*x*s
+def capacity (x s : ℕ) := 1 + 256*x*s
 def pointer (n : ℕ) := Nat.clog 2 (capacity n n + 1)
 def cursorColumns (n x s : ℕ) := steps (projectionPlan x s) * pointer n
 

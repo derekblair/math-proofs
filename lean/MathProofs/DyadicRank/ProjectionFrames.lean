@@ -52,14 +52,32 @@ theorem crop_peak {d : ℕ} (hd : 0 < d) : peak (cropPlan d) ≤ 80*d^2 := by
   rw [cropPlan,peak]
   omega
 
-theorem inverse_peak (m : ℕ) : peak (inversePlan m) ≤ 128*(2^m)^2 := by
+/-- A dyadic side needs at most one further doubling for a tensor
+square. Arbitrary crop sides can require nearly a factor of four. -/
+theorem dyadic_crop_peak (m : ℕ) : peak (cropPlan (2^m)) ≤ 20*(2^m)^2 := by
+  let k := (m+1)/2
+  have he : (4:ℕ)^k = 2^(2*k) := by rw [pow_mul,show (2:ℕ)^2 = 4 by decide]
+  have hm : (2:ℕ)^m ≤ 4^k := by
+    rw [he]
+    exact Nat.pow_le_pow_right (by decide) (by unfold k; omega)
+  have hp : (4:ℕ)^Nat.clog 4 (2^m) ≤ 2^m*2 := by
+    refine (Nat.pow_le_pow_right (by decide : 0 < 4) (Nat.clog_le_of_le_pow hm)).trans ?_
+    rw [he,← pow_succ]
+    exact Nat.pow_le_pow_right (by decide) (by unfold k; omega)
+  have hu := Nat.pow_le_pow_left hp 2
+  rw [mul_pow,show (2:ℕ)^2 = 4 by decide] at hu
+  have ht := tensor_peak (Nat.clog 4 (2^m))
+  rw [cropPlan,peak]
+  omega
+
+theorem inverse_peak (m : ℕ) : peak (inversePlan m) ≤ 51*(2^m)^2 := by
   induction m with
   | zero => simp [inversePlan,peak]
   | succ m ih =>
-    have h : peak (inversePlan m) ≤ 80*(2^(m+1))^2 := by
+    have h : peak (inversePlan m) ≤ 20*(2^(m+1))^2 := by
       rw [pow_succ (2:ℕ) m,mul_pow,show (2:ℕ)^2 = 4 by decide]
       omega
-    have hc := crop_peak (show 0 < 2^(m+1) by positivity)
+    have hc := dyadic_crop_peak (m+1)
     have hp := (peak_copies (.seq (inversePlan m) (copies (cropPlan (2^(m+1))) 2)) 3).trans
       (max_le h ((peak_copies (cropPlan (2^(m+1))) 2).trans hc))
     have hq := max_le h ((peak_copies (cropPlan (2^(m+1))) 12).trans hc)
@@ -106,8 +124,10 @@ theorem tile_area {x s : ℕ} (hs : 0 < s) (hx : s ≤ x) :
   rw [sq,← mul_assoc]
   exact Nat.mul_le_mul_right _ ((Nat.mul_le_mul_right _ ht).trans (tilesCover x s hs hx).2)
 
+/-- Round the coefficient up to a power of two so the reservation
+can be computed from a rectangle length by one fixed shift. -/
 theorem projection_peak {x s : ℕ} (hx : s ≤ x) :
-    peak (projectionPlan x s) ≤ 1 + 522*x*s := by
+    peak (projectionPlan x s) ≤ 1 + 256*x*s := by
   by_cases hs : s = 0
   · subst s
     simp [projectionPlan,triples,count,copies,peak,inversePlan]

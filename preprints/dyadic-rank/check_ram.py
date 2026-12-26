@@ -192,7 +192,7 @@ class Engine(Projection):
         assert a.steps-orig[2] == steps
         assert a.bill-orig[3] == steps//2*(3*a.L+5)
         w = 4*a.L+8
-        alpha = max(alpha, c(c(self.n)*self.n*self.n+2+522*self.n*self.n))
+        alpha = max(alpha, c(c(self.n)*self.n*self.n+2+256*self.n*self.n))
         assert a.base+a.cap < 1 << alpha
         factor = 1+5*(1+(alpha+w+self.B)//(self.B+1))
         growth = 12**(c(s)//2)
@@ -208,9 +208,9 @@ def check_pass(graph, order, tensor, stats):
     r = max((len(row[3]) for row in directory), default=0)
     cap = max((dimensions(1, len(src), len(ids))[0]
                for src, _, _, ids, _ in directory), default=0)
-    assert len(tape)+cap <= c(n)*n*r+1+522*n*r
-    assert len(tape)+cap < 1 << c(c(n)*n*n+2+522*n*n)
-    a = Ram(c(2+522*n*n), len(tape), cap)
+    assert len(tape)+cap <= c(n)*n*r+1+256*n*r
+    assert len(tape)+cap < 1 << c(c(n)*n*n+2+256*n*n)
+    a = Ram(c(2+256*n*n), len(tape), cap)
     for q in (2, 3, 7, 101):
         if any(row[2] % q == 0 for row in directory):
             stats['excluded'] += 1

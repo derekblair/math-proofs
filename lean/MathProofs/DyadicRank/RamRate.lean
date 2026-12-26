@@ -53,7 +53,7 @@ def fixedUnit (n B w α : ℕ) :=
 
 def linearUnit (n B w α : ℕ) :=
   let d := Nat.clog 2 n
-  d*(cellFee n B α (tapeWidth n d) + binaryFee n B w α) + (d+522)*transfer α B +
+  d*(cellFee n B α (tapeWidth n d) + binaryFee n B w α) + (d+256)*transfer α B +
     d*answerRate B α (tapeWidth n d)
 
 def productUnit (n B α : ℕ) :=
@@ -75,9 +75,9 @@ theorem ramLimit_rows (n b w α r : ℕ) :
     Nat.add_le_add (Nat.add_le_add (Nat.mul_le_mul_right _ hn)
       (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left d hn)))
       (Nat.mul_le_mul_right _ (directory_bound_linear n))
-  have hi : d*n*r+Shared.capacity n r ≤ d*(n+1)*r+((n+1)+522*(n+1)*r) :=
+  have hi : d*n*r+Shared.capacity n r ≤ d*(n+1)*r+((n+1)+256*(n+1)*r) :=
     Nat.add_le_add (Nat.mul_le_mul_right r (Nat.mul_le_mul_left d hn))
-      (Nat.add_le_add (Nat.succ_pos n) (Nat.mul_le_mul_right r (Nat.mul_le_mul_left 522 hn)))
+      (Nat.add_le_add (Nat.succ_pos n) (Nat.mul_le_mul_right r (Nat.mul_le_mul_left 256 hn)))
   have h₂ : 2 ≤ (n+1)*2 := Nat.le_mul_of_pos_left _ (Nat.succ_pos n)
   have hc : answerFee B α L (d*n*r) ≤ d*(n+1)*r*answerRate B α L + (n+1)*(L+1) :=
     Nat.add_le_add (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right r (Nat.mul_le_mul_left d hn)))
