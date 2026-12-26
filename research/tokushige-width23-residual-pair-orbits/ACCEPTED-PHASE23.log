@@ -1,0 +1,8 @@
+PIVOT 0 pending 0 reusable 151034995 literal 726927245 total 877962240 partials 508080 skip 1
+PIVOT 1 pending 0 reusable 326690829 literal 76097722 total 402788551 partials 302621 skip 1
+PIVOT 10 pending 0 reusable 160 literal 0 total 160 partials 20 skip 1
+PIVOT 2 pending 0 reusable 157121021 literal 14578979 total 171700000 partials 171700 skip 1
+PIVOT 4 pending 0 reusable 17473991 literal 5955129 total 23429120 partials 45760 skip 1
+PIVOT 5 pending 0 reusable 4211011 literal 2931964 total 7142975 partials 20825 skip 1
+PIVOT 7 pending 0 reusable 250910 literal 114715 total 365625 partials 2925 skip 1
+PIVOT 8 pending 0 reusable 4455 literal 0 total 4455 partials 165 skip 1

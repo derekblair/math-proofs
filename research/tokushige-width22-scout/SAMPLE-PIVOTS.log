@@ -1,0 +1,10 @@
+PIVOT 0 pending 837 reusable 3114 literal 29799 total 33750 partials 10 skip 200000
+PIVOT 1 pending 220 reusable 11855 literal 7133 total 19208 partials 7 skip 200000
+PIVOT 10 pending 39 reusable 18 literal 68 total 125 partials 1 skip 200000
+PIVOT 12 pending 27 reusable 0 literal 0 total 27 partials 1 skip 200000
+PIVOT 13 pending 1 reusable 0 literal 0 total 1 partials 1 skip 200000
+PIVOT 2 pending 0 reusable 10985 literal 0 total 10985 partials 5 skip 200000
+PIVOT 4 pending 63 reusable 2203 literal 396 total 2662 partials 2 skip 200000
+PIVOT 5 pending 45 reusable 781 literal 174 total 1000 partials 1 skip 200000
+PIVOT 7 pending 218 reusable 151 literal 143 total 512 partials 1 skip 200000
+PIVOT 8 pending 68 reusable 112 literal 36 total 216 partials 1 skip 200000

@@ -1,0 +1,25 @@
+{
+  bannedTriples: 63,
+  distinctSix: 296010,
+  lineFreeSix: 182034,
+  balancedLineFreeSix: 6858,
+  anchored: [
+        1,    26,   318,
+     2376, 11835, 38928,
+    70476, 45648,  4194,
+        0
+  ],
+  canonical789: [ 10068, 5706, 474 ]
+}
+{
+  length: 10,
+  total: 616281,
+  removals: { '6': 559597, '9': 14302, '12': 0 },
+  survivors: 42382
+}
+{
+  length: 11,
+  total: 727980,
+  removals: { '6': 719274, '9': 8634, '12': 0 },
+  survivors: 72
+}

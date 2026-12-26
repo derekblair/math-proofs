@@ -1,0 +1,3 @@
+'TokushigeFiveBlocks.diagonalDistance_add_hue' depends on axioms: [propext, Quot.sound]
+'TokushigeFiveBlocks.distance_band_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TokushigeFiveBlocks.tokushige_first_five_distances' depends on axioms: [propext, Classical.choice, Quot.sound]

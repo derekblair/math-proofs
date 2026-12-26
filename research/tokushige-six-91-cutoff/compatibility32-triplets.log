@@ -1,0 +1,21 @@
+{
+  length: 32,
+  profiles10: 42382,
+  orbits10: 1144314,
+  keys10: 53622,
+  pairs11: 139968,
+  rowsCompatible: 480,
+  bucketProbes: 12960,
+  candidates: 3794304,
+  survivors: 2112,
+  triplesRemoved: 2016,
+  tripleTests: 2712554,
+  tripleFree: 96,
+  keep: [
+    [ 3098, 0, 0, 0, 26 ],
+    [ 7583, 5, 0, 0, 26 ],
+    [ 34685, 2, 0, 41, 16 ],
+    [ 36445, 15, 0, 41, 16 ],
+    [ 34518, 2, 0, 41, 16 ]
+  ]
+}
