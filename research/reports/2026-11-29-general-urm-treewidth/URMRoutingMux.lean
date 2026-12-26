@@ -44,7 +44,7 @@ theorem route_empty (x : Cell n m) (d : ℕ) (xs : Fin d → Cell n m) :
   induction d with
   | zero => rfl
   | succ d ih =>
-    rw [route,blend_value,if_neg (show zero (d+1) 0 ≠ true from Bool.false_ne_true)]
+    simp only [route,blend_value,if_neg (show zero (d+1) 0 ≠ true from Bool.false_ne_true)]
     exact ih (fun i => xs i.succ)
 
 def hot (i : Fin d) : Bus d := fun j => decide (j = i)
@@ -61,7 +61,7 @@ theorem route_hot (x : Cell n m) (xs : Fin d → Cell n m) (i : Fin d) :
         funext j
         simp [hot]
       have no : hot i.succ 0 ≠ true := by simp [hot]
-      rw [route,blend_value,if_neg no,eq]
+      simp only [route,blend_value,if_neg no,eq]
       exact ih (fun j => xs j.succ) i
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Routing

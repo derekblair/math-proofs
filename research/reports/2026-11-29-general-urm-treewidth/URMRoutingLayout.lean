@@ -35,10 +35,10 @@ def Layout.pair (p : Layout α d) (q : Layout β e) : Layout (α × β) (d+e) wh
   parse z := (p.parse (front d e z),q.parse (back d e z))
   recover x := by simp only [front_concat,back_concat,p.recover,q.recover,Prod.mk.eta]
 
-def Layout.via (p : Layout α d) (out : β → α) (into : α → β)
-    (ok : ∀ x, into (out x) = x) : Layout β d where
+def Layout.via (p : Layout α d) (out : β → α) (rebuild : α → β)
+    (ok : ∀ x, rebuild (out x) = x) : Layout β d where
   write x := p.write (out x)
-  parse z := into (p.parse z)
+  parse z := rebuild (p.parse z)
   recover x := by rw [p.recover,ok]
 
 def raw (d : ℕ) : Layout (Bus d) d := ⟨id,id,fun _ => rfl⟩

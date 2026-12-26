@@ -38,7 +38,8 @@ theorem accumulate_value (d : ℕ) (a : ℕ → Bool) (x : ℕ → Bus d) (k : �
     have prev := ih (by omega)
     have step := add_exact (accumulate d a x j).value (mask d (a j) (x j)).value
       (by rw [prev,mask_spec]; exact fit)
-    rw [accumulate,step,prev,mask_spec]
+    change number d (add d (accumulate d a x j).value (mask d (a j) (x j)).value).value = _
+    rw [step,prev,mask_spec]
 
 def fields (m : ℕ) (x : Bus (width m)) (i : ℕ) : Bus (m+1) :=
   if h : i < m+1 then fieldBits m x ⟨i,h⟩ else zero (m+1)
@@ -62,7 +63,8 @@ theorem selected_sum (m : ℕ) (x : Bus (width m)) (k : Option ℕ) :
   | none =>
     rw [Radix.read]
     refine sum_congr rfl fun i hi => ?_
-    simp [paddedBits,mem_range.mp hi,sizeBits,bit,fields_value]
+    rw [paddedBits,dif_pos (mem_range.mp hi),fields_value]
+    simp [sizeBits,bit]
   | some j =>
     have eq : (∑ i ∈ range (m+1), if i = j then field m (decode m x) i else 0) =
         field m (decode m x) j := by
@@ -72,7 +74,8 @@ theorem selected_sum (m : ℕ) (x : Bus (width m)) (k : Option ℕ) :
       next h => rw [field,if_neg (show ¬ j ≤ m by omega)]
     rw [Radix.read,← eq]
     refine sum_congr rfl fun i hi => ?_
-    by_cases e : i = j <;> simp [paddedBits,mem_range.mp hi,sizeBits,bit,fields_value,e]
+    rw [paddedBits,dif_pos (mem_range.mp hi),fields_value]
+    by_cases e : i = j <;> simp [sizeBits,bit,e]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Routing
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Routing.add_exact

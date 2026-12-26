@@ -25,21 +25,30 @@ theorem probe_gates (n m r : ℕ) (z : Bus (tapeBits n m r)) (x : Bus (spanBits 
     (probe n m r z x w k q d).gates = probePrice n m r := by
   simp only [probe,evalBits_gates,scalar_gates,condition,probePrice]
 
-variable {V : Type} [DecidableEq V] {E : Finset (Sym2 V)}
-
-def flags (f : Fin E.card ≃ ↥E) (Q : Finset (Sym2 V)) : Bus E.card :=
+def flags {V : Type} [DecidableEq V] {E : Finset (Sym2 V)}
+    (f : Fin E.card ≃ ↥E) (Q : Finset (Sym2 V)) : Bus E.card :=
   fun i => decide ((f i).val ∈ Q)
 
-theorem condition_load (f : Fin E.card ≃ ↥E) (a : Input V) (n : ℕ)
+theorem condition_load {V : Type} [LinearOrder V] {E : Finset (Sym2 V)}
+    (f : Fin E.card ≃ ↥E) (a : Input V) (n : ℕ)
     (Q D : Finset (Sym2 V)) :
     (condition (loadBank f a n) (flags f Q) (flags f D)).value =
       loadBank f (restrictInput a Q D) n := by
   funext i
-  simp [condition,loadBank,flags,restrictInput]
+  have req : (decide ((f i).val ∈ a.required) || flags f Q i) =
+      decide ((f i).val ∈ a.required ∪ Q) := by
+    apply Bool.eq_iff_iff.mpr
+    simp only [flags,Bool.or_eq_true,decide_eq_true_eq,mem_union]
+  have allow : (decide ((f i).val ∈ a.allowed) && flags f D i) =
+      decide ((f i).val ∈ a.allowed ∩ D) := by
+    apply Bool.eq_iff_iff.mpr
+    simp only [flags,Bool.and_eq_true,decide_eq_true_eq,mem_inter]
+  simp only [condition,loadBank,restrictInput,req,allow]
 
 /-- Only extra requirements on introduced edges are admitted.
 The allowed mask can be arbitrary. -/
-def Represents (f : Fin E.card ≃ ↥E) (p : Probe E.card)
+def Represents {V : Type} [DecidableEq V] {E : Finset (Sym2 V)}
+    (f : Fin E.card ≃ ↥E) (p : Probe E.card)
     (c : Finset (Sym2 V) → Finset (Sym2 V) → ℕ) :=
   ∀ Q D, Q ⊆ E → number (E.card+1) (p (flags f Q) (flags f D)).value = c Q D
 

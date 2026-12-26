@@ -43,8 +43,8 @@ theorem scalar_value (w : Bus (n+1)) (k : Option ℕ) (y : Cell n m)
     have total := selected_sum m y.data.residue k
     have exactSum := accumulate_value (m+1) (paddedBits (sizeBits m k))
       (fields m y.data.residue) (m+1) (total.trans_lt small)
-    by_cases eq : score n y.data.objective = score n w <;>
-      simp [readCell,h,equal_wins,exactSum,total,readValue,eq]
+    simp only [h,Bool.true_and,equal_wins,readCell,if_true,exactSum,total,readValue]
+    by_cases eq : score n y.data.objective = score n w <;> simp [eq]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Routing
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Routing.equal_wins
