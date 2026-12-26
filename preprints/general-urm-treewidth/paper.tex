@@ -26,10 +26,13 @@ histogram residues on bounded binary words. For each such tree and
 weight width a further draft gives one fixed program for all masks
 and weights, with gate and register access bounds. A binary encoding
 of that program gives gate counts through both index maps for a
-fixed list of edge positions. The formalization is partial and the
-drafts are \textbf{unverified}. Compilation, axiom checks and kernel
-replay are pending. Uniform assembly and the full bit-time bound
-remain written arguments.
+fixed list of edge positions. A further draft constructs the actual
+instruction sequence from the nice tree, orders the edge inputs and
+serializes the records. It bounds the number of writes, collection
+comparisons, program bits and evaluation gates. The formalization
+is partial and the drafts are \textbf{unverified}. Compilation, axiom
+checks and kernel replay are pending. The full bit-time bound
+remains a written argument.
 
 A matching is \emph{uniquely restricted} if it is the unique perfect matching
 of its induced endpoint graph. The weighted version maximizes the sum
@@ -1826,7 +1829,8 @@ the evaluator has $m(2+s)$ input bits in addition to the program.
 For pairs outside this list use two false bits and biased zero.
 The schedule reads exactly the masks and weights at introduced
 edges, so this restriction leaves the instructions unchanged.
-As before, a required nonedge must be rejected externally.
+The bank alone cannot see a required nonedge. Below we give a
+preliminary test on the full set of requirements.
 
 Put $c=1+s+k$. After $j$ results, encode a pin by a $c$-bit
 literal followed by $m$ edge selectors and $j$ register selectors.
@@ -1913,6 +1917,86 @@ vectors are inverse images in both directions. The empty family
 has no valid index. The formulas charge binary gates with fixed
 wires, constants and fan-out free.
 
+\paragraph{Constructing the program (unverified Lean draft).}
+The preceding existence proof records available expressions in a
+set. We can also produce the instruction list directly. Give the
+compiler the nice tree, $t$ and $B$. A table entry holds a key and
+either a literal, an edge input with its local residue, or the
+absolute number of a result. The first result has number zero.
+With $j$ instructions already written, a reference $i<j$ becomes
+register $j-1-i$. Writing one more instruction increases this
+distance by one, exactly the change in position of the old result.
+The invariant for a reference asserts its validity and equality
+with its expression on \emph{every} port assignment. The distance
+calculation preserves this invariant for all old references.
+
+Visit each node after its children, left before right. At a join the
+right traversal extends the instruction list left by the first child.
+Consequently both tables are available without rebuilding either one.
+Enumerate local outputs in the order of the unrestricted table. A
+local job consists of a constant, a take input or a skip, preceded
+by zero, one or two child references. Traverse the jobs from the
+right. First issue the skip if present, then multiply by the child
+references from right to left. A join with local factor $z$ thus
+uses $x(yz)$. Insert the result into the suffix table by scanning
+for the first equal key. At a hit write one competition and replace
+the reference there. At a miss append the new entry as it stands.
+This gives exactly the ordered key tests of the unrestricted
+recurrence. Induction on the suffix gives a reference satisfying
+the invariant at every collected position. Induction on the tree
+then identifies the final lookup with the fixed circuit output,
+using a disabled literal for a missing key.
+
+For edge input order, sort the unordered pairs lexicographically by
+their smaller and larger endpoints. This pair of coordinates
+determines the edge. Reject a query if its required set is not
+contained in this list, since a matching can use only graph edges.
+Otherwise use its bank as above. The full list of positions covers
+any two additional masks contained in the list. The same generated
+program supplies the histogram and both inverse maps. The version
+with a supplied numbering also permits a shorter covering decision
+list or repeated decisions.
+
+The serializer needs only the forward edge array. At an edge pin,
+compare each array entry with the requested edge. The resulting bits
+equal the single-position selector, with all zeros for a missing edge.
+Start with the output pin and prepend the instruction records from
+newest to oldest. Concatenation of buses gives concatenation of their
+bit lists, so the resulting list agrees position by position with
+the evaluator input. The number of selector positions is
+\[
+  2\sum_{j=0}^{r-1}(m+j)+(m+r)=(2r+1)m+r^2 .
+\]
+The other positions consist of $2r$ opcode bits and $(2r+1)c$
+literal bits. These counts include all padding and the output pin.
+
+Write $W=S^2C$ for the raw bound of Section~6 and $A=2J+H$, so
+$S\le W\le 2^A$. Each job writes at most two instructions before
+insertion. Only an edge can require a skip, and then there is only
+one child. Insertion adds at most one instruction. For $D$ nodes
+the actual instruction count $r$ and the number $p$ of collection
+comparisons therefore satisfy
+\[
+  r\le 3DW,\qquad p\le DWS.
+\]
+This permits $3DW$ in place of $G_*$ as the instruction limit in
+the preceding tape and gate estimates. For $a=9$ or $6$, set
+\[
+  \Phi_a(r)=U(r)+F(r)+\ell\bigl(C(r)+6m+ad\bigr).
+\]
+Here $C(r)$ is the probe cost and $C$ without an argument is the
+branch bound. For fixed dimensions $\Phi_a$ is quadratic in $r$
+with nonnegative coefficients. Its leading coefficient is
+$1+3c(\ell+1)$. Scaling $3D$ by $2^A$ thus gives
+\[
+  p+\Phi_a(r)\le \bigl(D+\Phi_a(3D)\bigr)2^{2A}.
+\]
+This bounds a sum of three counters in different units. A key test
+can inspect many bits. The estimate excludes the final key lookup,
+generation of the local jobs, sorting the edge list, the preliminary
+requirement test and the cost of implementing the gates and memory
+accesses on a sequential machine.
+
 \paragraph{Bit implementation on a supplied decomposition (written only).}
 Let $N$ be the binary input length including the explicit graph,
 valid nice decomposition, masks, weights and decision list. Use
@@ -1976,9 +2060,10 @@ costs only a polynomial in $G_*+N+b$. This also gives the claimed
 exponent. Alternatively, expand each reference into the selector
 arrays above. Even a scan of the edge list per reference and a
 full pass over each selector array takes polynomial time in
-$G_*+N+b$. The gate bounds start with the bit inputs and an
-assembled program. Pricing the construction loops and implementing
-the wiring on a sequential bit machine remain open in Lean.
+$G_*+N+b$. The draft compiler above counts the instructions it
+writes and the key tests during collection. Pricing the construction
+loops in bits and implementing the wiring on a sequential bit
+machine remain open in Lean.
 
 \section{Count exact binary-weight optima without interpolating weights}
 
@@ -2149,6 +2234,20 @@ maps. This includes repeated decision positions and checks on
 empty families. The replays share the structural compiler and
 elementary arithmetic gates.
 
+A separate Python assembler visited 129 nodes on thirteen trees,
+including a nested join and a tree with no instructions to write.
+It inserted 2,042 jobs with 81,990 key tests and 59 collisions.
+The programs had 3,099 instructions and 2,535,957 bits in total.
+With the edge array reversed and 3,057 instructions in different
+positions from the forward compiler, all 450,582 intermediate
+cells and 1,052 outputs agreed after matching the instructions by
+node and local operation. With sorted inputs, literal enumeration
+agreed on the same 1,052 queries, of which 304 were feasible.
+The preliminary test rejected 2,070 additional requirements on
+missing edges, including 594 cases with a feasible answer before
+the extra requirement. The assemblers share the Python transition
+generator. These tests give no Lean verification.
+
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
 given per-matching cancellation. Exact conditioned counts give an
@@ -2165,8 +2264,8 @@ projection signs: for nested sets of values the two successive losses
 are disjoint and their union is the total loss. The link to actual
 numbered positions and the resulting histogram and indexing statements
 are unverified drafts, as are the schedule-wide incidence maps and
-the fixed circuits, register programs and binary evaluation and
-indexing bounds. A uniform bit-time proof, construction of a nice
+the fixed circuits, register programs, direct assembly, serialization
+and binary evaluation and indexing bounds. A uniform bit-time proof, construction of a nice
 decomposition from a general decomposition and generation of random
 bits remain open in Lean.
 We make no priority or arbitrary binary-weight exact counting claim.
