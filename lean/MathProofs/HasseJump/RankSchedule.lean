@@ -1,4 +1,4 @@
-import MathProofs.HasseJump.RankCache
+import MathProofs.HasseJump.RankPeakJoin
 import MathProofs.HasseJump.Terminal
 
 /-! # Evaluating signed tables on the binary separator schedules -/
@@ -25,6 +25,38 @@ theorem rows_bound (s : Frontier.Schedule V) (E : Arcs V) :
     (evaluate p w H s E).length ≤ s.root.length^s.root.length * 4^s.root.length * H.card := by
   cases s <;> rw [evaluate] <;> exact store_length _ _ _
 
+/-- The weighted variant asks only for the scores in the numerical
+optimizer's table at the current node. No interval of scores occurs. -/
+def optimal : Frontier.Schedule V → Arcs V → Data
+  | .tip b, E => prune ((tip b).eval (SignedDecisions.clip w) E)
+      (model p w b.toFinset b E)
+  | .fork b ls l r, E =>
+    let left := read (optimal l fun x y => E x y && route ls x y)
+    let right := read (optimal r fun x y => E x y && !route ls x y)
+    let first := attach b l.root (overlap b l.root) (model p w b.toFinset b noArcs) left
+    prune ((fork b ls l r).eval (SignedDecisions.clip w) E)
+      (attach b r.root (overlap b r.root) first right)
+
+omit [Fintype V] in
+theorem local_bound (wt : V × V → ℕ) (b : List V) (es : List (V × V)) :
+    (localTable wt b es).length ≤ (allStates b.length).length := by
+  cases es with
+  | nil => exact length_init_le _
+  | cons e es =>
+    unfold localTable
+    rw [List.foldr_cons]
+    exact length_flatMap_le_one _ _ fun _ _ => length_cond_le_one _ _
+
+theorem optimal_bound (s : Frontier.Schedule V) (E : Arcs V) :
+    (optimal p w s E).length ≤ s.root.length^s.root.length * 4^s.root.length := by
+  cases s with
+  | tip b =>
+    rw [optimal]
+    exact (prune_length _ _).trans ((local_bound _ _ _).trans (length_allStates_le _))
+  | fork b ls l r =>
+    rw [optimal]
+    exact (prune_length _ _).trans (absorb_length _ _ _ _)
+
 variable {G : V → V → Prop} {D X L R : Finset V} {b ls : List V}
   {l r : Frontier.Schedule V}
 
@@ -33,11 +65,18 @@ structure Sound (G : V → V → Prop) (s : Frontier.Schedule V) (D : Finset V) 
   inside : s.root.toFinset ⊆ D
   correct : ∀ E, Supported G D E →
     read (evaluate p w H s E) = model p w D s.root E
+  numeric : ∀ E, Supported G D E →
+    Correct (SignedDecisions.clip w) E s.root (s.eval (SignedDecisions.clip w) E)
+  peak : ∀ E, Supported G D E → Peak w p D E s.root (read (optimal p w s E))
 
 theorem sound_leaf (span : Spans w H) (nd : b.Nodup) (eq : b.toFinset = D) :
     Sound p w H G (.tip b) D := by
   subst D
-  exact ⟨nd,Subset.refl _,fun E _ => read_model w H p span nd _ E⟩
+  have ok (E : Arcs V) (h : Supported G b.toFinset E) :=
+    tip_correct (SignedDecisions.clip w) b nd E (fun x y e =>
+      ⟨List.mem_toFinset.mp (h x y e).1,List.mem_toFinset.mp (h x y e).2.1⟩)
+  exact ⟨nd,Subset.refl _,fun E _ => read_model w H p span nd _ E,ok,
+    fun E h => prune_peak w p (ok E h) (model_peak w p _ _ _)⟩
 
 theorem make_seam {A B : Finset V} {c : List V} {E F : Arcs V}
     (le : endsOf E ⊆ A) (ri : endsOf F ⊆ B) (lb : b.toFinset ⊆ A) (rb : c.toFinset ⊆ B)
@@ -63,7 +102,13 @@ theorem sound_fork (span : Spans w H)
     (sr : Sound p w H G r R) (br : ∀ x ∈ R ∩ X, x ∈ r.root) :
     Sound p w H G (.fork b ls l r) D := by
   subst X
-  refine ⟨nb,xd,fun E h => ?_⟩
+  let s := fork b ls l r
+  let wt := SignedDecisions.clip w
+  suffices full : ∀ E, Supported G D E →
+      read (evaluate p w H s E) = model p w D b E ∧
+      Correct wt E b (s.eval wt E) ∧ Peak w p D E b (read (optimal p w s E)) from
+    ⟨nb,xd,fun E h => (full E h).1,fun E h => (full E h).2.1,fun E h => (full E h).2.2⟩
+  intro E h
   let U := fun x y => E x y && route ls x y
   let W := fun x y => E x y && !route ls x y
   have u : Supported G L U := by
@@ -95,11 +140,29 @@ theorem sound_fork (span : Spans w H)
     funext x y
     unfold unionR U W
     cases route ls x y <;> simp
-  change read (store b.length H (attach b r.root (overlap b r.root)
+  have num : Correct wt E b (s.eval wt E) := by
+    have start : Correct wt noArcs b (init (allStates b.length)) :=
+      init_correct wt b nb (fun _ => Iff.rfl)
+    have ln := absorb_correct nb sl.nd m.apart
+      (fun x a h' => bl _ (mem_inter.mpr ⟨u.ends a,List.mem_toFinset.mpr h'⟩))
+      start (sl.numeric U u)
+    rw [skip] at ln
+    have rn := absorb_correct nb sr.nd n.apart
+      (fun x a h' => br _ (mem_inter.mpr ⟨v.ends a,List.mem_toFinset.mpr h'⟩))
+      ln (sr.numeric W v)
+    rw [both] at rn
+    exact rn
+  refine ⟨?_,num,?_⟩
+  · change read (store b.length H (attach b r.root (overlap b r.root)
     (attach b l.root (overlap b l.root) (model p w b.toFinset b noArcs)
       (read (evaluate p w H l U))) (read (evaluate p w H r W)))) = model p w D b E
-  rw [sl.correct U u,sr.correct W v,← attach_model p w m rfl,skip,
-    ← attach_model p w n total,both,read_model w H p span nb]
+    rw [sl.correct U u,sr.correct W v,← attach_model p w m rfl,skip,
+      ← attach_model p w n total,both,read_model w H p span nb]
+  · have lp := attach_peak w p m rfl (model_peak w p _ _ _) (sl.peak U u)
+    rw [skip] at lp
+    have rp := attach_peak w p n total lp (sr.peak W v)
+    rw [both] at rp
+    exact prune_peak w p num rp
 
 end
 end HasseJump.Sheets
