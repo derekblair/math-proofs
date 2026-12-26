@@ -4,11 +4,12 @@ import MathProofs.Erdos151.RamseySilentClasses
 import MathProofs.Erdos151.RamseyProfiles
 import MathProofs.Erdos151.RamseyCountEnum
 import MathProofs.Erdos151.RamseyCountLabels
-import MathProofs.Erdos151.RamseyCliqueLinks
+import MathProofs.Erdos151.RamseyLiveSix
 
 /-!
 The order-free results bound_h13, bound_of_pair_or_link and
-bound_of_live_five are imported through RamseyCliqueLinks. The
+bound_of_live_five, together with bound_of_four_split and
+bound_of_live_six, are imported through RamseyLiveSix. The
 alternative finite tests are independent of these results.
 -/
 
