@@ -69,9 +69,27 @@ def choices(adj):
                 yield 'shared, nonadjacent', common | {(x, u)}
 
 
+def example():
+    # Add one triangle on two members of a star in the line graph of K5.
+    edges = list(pairs(range(5)))
+    assert all(0 in edges[i] for i in Q)
+    base = {(i, j) for i, j in pairs(range(10)) if set(edges[i]) & set(edges[j])}
+    adj = adjacencies(11, base | {(2, 10), (3, 10)})
+    live = [sum(bool(adj[x] & adj[y]) for y in adj[x]) for x in range(11)]
+    assert live == [6, 6, 7, 7]+[6]*6+[2]
+    for x in Q:
+        for y in Q-{x}:
+            # Neither the determining pair test nor the ordered pair test passes.
+            assert any(not Q <= adj[z] for z in (adj[x] & adj[y])-Q)
+            assert any(v in adj[u] for u, v in pairs(adj[x]-adj[y]))
+    assert len(adj[10]) == 2
+    print('example, live degrees on the star', live[:4])
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('checks require assertions')
+    example()
     counts = Counter()
     seen = set()
     for edges in hosts():

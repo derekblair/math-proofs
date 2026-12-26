@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–203 extend the bound to other hosts, including those in which each four-clique has a vertex incident to at most five edges in triangles. The new Lean source is UNVERIFIED. Sections 188–195 narrow the four separate tests of §169. All four and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 narrow the four separate tests of §169. All four and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -2273,6 +2273,106 @@ An unpaired four-clique Q has prism links at each member v. Its other four-cliqu
 This gives the line graph of K₅. The five four-cliques are its stars and each vertex belongs to two stars. All six live edges at every vertex are used, so no further triangle touches it. Index the stars modulo five. Give their intersection ij the color i + j modulo five. Adjacent vertices differ in color. Keep edges whose colors differ by one in either direction. The retained graph is triangle-free and each original triangle contains a retained edge since a five-cycle has independence number two.
 
 These components are disjoint on live edges from all other triangles. Leave lone edges unchanged. The retained edges here are lone and §202 handles the other four-cliques. Restoring the deleted vertices proves the saving at thirteen. The general problem and all four layer tests remain open.
+
+---
+
+# Restoring several vertices
+
+## A local proof for live degree six
+
+### 204   A set of centers
+
+The conclusion of §203 admits a proof that only examines one undetermined four-clique at a time. We first restore all four vertices. In §§208–211 we reduce the requirement to two small vertices, leaving the degrees of the others unrestricted.
+
+Isolate a nonempty set B, retaining the vertex type. Reduce the graph off B as in §185. Select some original edges touching B, including all original lone edges touching it. Require that each selected edge is lone even in the presence of every original edge off B, and that each original maximal clique of size at least two meeting B contains a selected edge.
+
+Add the selected edges to the reduction. No new triangle arises, so old lone edges remain lone and no four-clique appears. Each original maximal clique avoiding B remains maximal off B and retains its obstruction. This is the same reduction as in §185. We can work in a smallest failing induced subgraph, applying §185 when all four-cliques are determined and otherwise choosing B within an undetermined one.
+
+### 205   The unique common outsider
+
+Fix an undetermined four-clique Q failing every ordered pair test of §197. At x in Q of live degree at most six let D(x) be the live neighbors outside Q. For each y in Q other than x, §§198–199 give one member of D(x) seen by y and an edge on two members missed by y. Thus D(x) has exactly three members. The pair xy has a unique common neighbor outside Q, called its contact. This vertex misses some member of Q, since otherwise xy determines Q.
+
+If two partners of x have distinct contacts, the third outsider sees both contacts by the two missed edges. Neither partner sees this third outsider.
+
+---
+
+# Splitting the four-clique
+
+## The four edges between two pairs
+
+### 206   Choosing four spokes
+
+First assume all four live degrees are at most six. Split Q arbitrarily into two pairs. For each x choose f(x) in D(x) missed by both vertices of the opposite pair and adjacent to the other two members of D(x).
+
+Indeed if the two opposite vertices have distinct contacts at x, take the third outsider of §205. If they have the same contact, it misses the partner of x on its own side. Use that partner to get a second contact and again take the third outsider.
+
+Use B = Q in §204. Besides original lone edges keep the four crossing edges and the four spokes from x to f(x). There is no triangle within the split, and opposite vertices cannot select a common outsider. No triangle can use two outside vertices since x selects only one live outsider. Thus the selected edges are lone.
+
+### 207   No missed maximal clique
+
+Suppose a maximal clique C through x misses all selected edges. Its vertices in Q are on the side of x. If x alone lies in C from Q, all other vertices of C are live outsiders at x. Then f(x) could be added. So C contains the whole near pair x,y.
+
+Write c,d for the opposite pair. The only possible outsider in C is the contact w of xy. Both c and d must miss a vertex of C by maximality. Thus w belongs to C and both miss it.
+
+The contact of cd misses a vertex r of the near pair. But c,d both miss w and f(r), two distinct members of D(r). They must see the same third member. This gives a common outsider of cd adjacent to r, contradicting uniqueness. Hence §204 applies.
+
+---
+
+# Leaving two vertices in place
+
+## Independent choices at adjacent centers
+
+### 208   The smaller set of centers
+
+Now assume only x,y in Q have live degree at most six. Set B = {x,y}. Write w for their contact. At each center we choose an independent set of neighbors off B. Keep the spokes to these sets and all original lone edges at B.
+
+Each set must cover the maximal cliques through its center avoiding the other center, apart from those already covered by lone edges. If the sets are disjoint we may also keep xy. If they intersect we must cover the shared cliques by the spokes. Under either rule no triangle uses a selected edge.
+
+### 209   Choosing a vertex missed by w
+
+Suppose w misses a in Q. At x use the contact u of xa, different from w. Take a and the third member z of D(x) besides w,u. These are independent, and z misses y. We show that the spokes to a,z work for every maximal clique C through x avoiding y.
+
+Suppose C misses both spokes and contains no original lone edge at x. If x is its only member of Q then z could be added as in §207. Otherwise C contains a second member of Q. There is then at most one outsider in C, the contact for these two members.
+
+Both y and a must miss a vertex of C. They see all of C inside Q, so there must be one outsider, missed by both. It can be neither w nor u. It is z, contrary to the missed spoke.
+
+---
+
+# Covering the shared cliques
+
+## The two possibilities for the common neighbor
+
+### 210   When w misses both remaining vertices
+
+Call them a and b. Use §209 at x with a and at y with b. The chosen sets are disjoint. In fact their members in Q differ, and the outsider chosen at x misses y. Keep xy as well. All the conditions of §204 hold.
+
+### 211   When w misses only b
+
+At y use §209 with b. At x let u be the contact of xb. Select w, and also b if w sees u, or u if w misses u. The two vertices selected at x are independent. Every maximal clique through x,y contains b or w, since otherwise it lies in Q without b and could be extended by b. The spokes yb and xw cover these cliques.
+
+Suppose a maximal clique through x avoiding y misses the selected edges. It omits w, so contains a vertex v missed by w. If v is in Q it is b. Then the clique must contain u too, since it omits y and its only possible outsider is the contact of xb. One of b,u was selected.
+
+Otherwise v lies in D(x). Apart from w and u, the only member of D(x) sees w by the missed edge for b. Thus v = u and w misses u. This is precisely when u was selected, a contradiction.
+
+These cases exhaust the possibilities by §205. Neither the construction nor the verification uses a degree bound at the two vertices left in place.
+
+---
+
+# Two vertices suffice
+
+## The conclusion and finite checks
+
+### 212   The host condition
+
+Suppose that in every four-clique at least one of the following holds. There is a determining pair, an ordered pair passing §197, or two distinct vertices of live degree at most six. Each option persists under induced restriction retaining the clique. For the last, every edge still in a triangle was already in a triangle. Sections 185, 196 and 204–211 give the reduction, and §179 gives the saving of thirteen under H(n) ≥ 13.
+
+For example, in the line graph of K₅ add a vertex adjacent just to two members of a single star. Their live degrees rise to seven, leaving two at six in that star. Each pair still has a common outsider missing part of the star. Every ordered pair still fails by the missed edge in its original prism link. No new four-clique appears. This distinguishes the conditions even after padding the graph with isolates.
+
+### 213   Independent checks
+
+In four_split.py the pairs of Q are partitioned by their contacts into six single pairs or a triangle and three pairs. Complete each D(x) with private outsiders and try every optional edge among outsiders. On 16,392 graphs all 73,752 choices of split and eligible spokes passed.
+
+In two_centers.py the two triples of outsiders intersect just in w. Both orientations passed on each of 1,088 graphs. The checks inspect every maximal clique touching the centers and test loneness with all edges off the centers present. The new Lean sources are UNVERIFIED. The four layer tests and the general problem remain open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
