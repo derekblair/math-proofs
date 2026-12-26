@@ -814,6 +814,8 @@ example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps t
 #print axioms SixCycle.lower
 #print axioms SixCycle.max_bumps
 #print axioms SixCycle.jumps_optimal
+#print axioms TriangleBags.extend_symm
+#print axioms TriangleBags.extend_width
 #print axioms SixCycle.width
 #print axioms SixCycle.Instance.number_bijective
 #print axioms SixCycle.Instance.scan_iff
@@ -964,6 +966,11 @@ example {V : Type} [DecidableEq V] [Fintype V] (D : URMTreewidth.Digraph V)
     (h : Feasible (coversB (SixCycle.rel D)) S) (e : ↥D.arcs) :
     ((cycleEdges D e).filter fun p => S p.1 p.2).length ≤ 2 :=
   cycle_bound D S h e
+
+example (x : Instance) :
+    treewidth (HasseAdj x.reduce.val.code.rel) ≤
+      2 * treewidth x.graph.underlying.Adj + 1 :=
+  x.target_width
 
 example (x : Instance) :
     jumpNumber x.reduce.val - (x.n + 2*x.edges.length - 1) = URMTreewidth.dfvs x.graph := by
@@ -1240,5 +1247,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 154 || decls == 0 then throwError "Expected 154 project modules, found {mods}"
+  if mods != 155 || decls == 0 then throwError "Expected 155 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

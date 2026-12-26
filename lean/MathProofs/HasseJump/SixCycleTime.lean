@@ -20,41 +20,36 @@ def Fast (M : CostModel) {α : Type} [Code α] (value size param : α → ℕ) :
     ∀ x, t x ≤ f (param x) * (size x + 1)^e
 
 def peak (f : ℕ → ℕ) (w : ℕ) :=
-  (range (max (2*w+1) 7 + 1)).sup f
+  (range (2*w+1 + 1)).sup f
 
-theorem le_peak (f : ℕ → ℕ) {k w : ℕ} (h : k ≤ max (2*w+1) 7) :
+theorem le_peak (f : ℕ → ℕ) {k w : ℕ} (h : k ≤ 2*w+1) :
     f k ≤ peak f w :=
   Finset.le_sup (f := f) (mem_range.mpr (Nat.lt_succ_of_le h))
 
-private theorem scale {k w : ℕ} (h : k ≤ max (2*w+1) 7) :
-    (k+2)^(k+1) ≤ ((w+2)^(w+1))^32 := by
-  have base : k+2 ≤ (w+2)^4 := by
-    have big : 8 ≤ (w+2)^3 := Nat.pow_le_pow_left (show 2 ≤ w+2 by omega) 3
-    have := Nat.mul_le_mul_right (w+2) big
-    change k+2 ≤ (w+2)^(3+1)
-    rw [pow_succ]
-    omega
+private theorem scale {k w : ℕ} (h : k ≤ 2*w+1) :
+    (k+2)^(k+1) ≤ ((w+2)^(w+1))^4 := by
+  have base : k+2 ≤ (w+2)^2 := by nlinarith
   calc
-    _ ≤ ((w+2)^4)^(k+1) := Nat.pow_le_pow_left base _
-    _ = (w+2)^(4*(k+1)) := (pow_mul _ _ _).symm
-    _ ≤ (w+2)^((w+1)*32) := Nat.pow_le_pow_right (by omega) (by omega)
+    _ ≤ ((w+2)^2)^(k+1) := Nat.pow_le_pow_left base _
+    _ = (w+2)^(2*(k+1)) := (pow_mul _ _ _).symm
+    _ ≤ (w+2)^((w+1)*4) := Nat.pow_le_pow_right (by omega) (by omega)
     _ = _ := pow_mul _ _ _
 
 /-- A nonmonotone factor is allowed. The maximum is achieved, so the
 constant in the growth test does not depend on the number of candidates. -/
 theorem SmallFactor.peak {f : ℕ → ℕ} (hf : SmallFactor f) : SmallFactor (peak f) := by
   intro d
-  obtain ⟨C,bound⟩ := hf (d * 32)
+  obtain ⟨C,bound⟩ := hf (d * 4)
   refine ⟨C+1,fun w => ?_⟩
-  have ne : (range (max (2*w+1) 7 + 1)).Nonempty :=
+  have ne : (range (2*w+1 + 1)).Nonempty :=
     ⟨0,mem_range.mpr (Nat.succ_pos _)⟩
   obtain ⟨k,hk,eq⟩ := Finset.exists_mem_eq_sup _ ne f
-  have h : k ≤ max (2*w+1) 7 := Nat.le_of_lt_succ (mem_range.mp hk)
+  have h : k ≤ 2*w+1 := Nat.le_of_lt_succ (mem_range.mp hk)
   unfold peak
   rw [eq]
-  apply (Nat.pow_le_pow_iff_left (by decide : 32 ≠ 0)).mp
+  apply (Nat.pow_le_pow_iff_left (by decide : 4 ≠ 0)).mp
   rw [← pow_mul,mul_pow]
-  have c : C ≤ (C+1)^32 :=
+  have c : C ≤ (C+1)^4 :=
     (show C ≤ (C+1)^1 by simp).trans (succ_pow_le (by decide))
   exact (bound k).trans (Nat.mul_le_mul c (scale h))
 

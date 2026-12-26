@@ -30,7 +30,7 @@ theorem target_size : x.reduce.val.code.N = 2 * x.n + 4 * x.edges.length := by
 noncomputable def sourceWidth := treewidth x.graph.underlying.Adj
 
 theorem target_width :
-    treewidth (HasseAdj x.reduce.val.code.rel) ≤ max (2 * x.sourceWidth + 1) 7 := by
+    treewidth (HasseAdj x.reduce.val.code.rel) ≤ 2 * x.sourceWidth + 1 := by
   apply Nat.sInf_le (s := {t | TreewidthLE (HasseAdj x.target.rel) t})
   refine treewidthLE_comap (H := HasseAdj x.target.rel) x.numbering.symm ?_ (width x.graph (treewidth_attained _))
   intro a b h

@@ -1,162 +1,96 @@
 import MathProofs.HasseJump.SixCycle
-import MathProofs.HasseJump.Treewidth
+import MathProofs.HasseJump.Relabel
+import MathProofs.HasseJump.TriangleBags
 
 /-! # Width of the six-cycle construction
 
-Attach one bag with both endpoints and both private indices per arc,
-then double all bags. This suffices for a linear parameter bound.
+Double the source bags first. For each arc add the four private vertices
+one at a time, triangulating the cycle from its original lower endpoint.
+The chords are used only to locate bags.
 -/
+
 namespace HasseJump.SixCycle
-open Finset HasseTreedepth URMTreewidth
-
-section Leaves
-variable {I E : Type} {d : ℕ} (F : ElimForest I (fun _ _ => False) d) (host : E → I)
-
-private def parent : I ⊕ E → Option (I ⊕ E)
-  | .inl i => (F.parent i).map .inl
-  | .inr e => some (.inl (host e))
-
-private def attach : ElimForest (I ⊕ E) (fun _ _ => False) (d+1) where
-  parent := parent F host
-  depth := Sum.elim F.depth (fun e => F.depth (host e) + 1)
-  depth_root := by
-    rintro (i|e) h
-    · exact F.depth_root i (by simpa [parent] using h)
-    · simp [parent] at h
-  depth_parent := by
-    rintro (i|e) j h
-    · rw [parent] at h
-      obtain ⟨p,hp,rfl⟩ := Option.map_eq_some_iff.mp h
-      exact F.depth_parent i p hp
-    · rw [parent] at h
-      cases Option.some.inj h
-      rfl
-  depth_le := by
-    rintro (i|e)
-    · exact Nat.le_succ_of_le (F.depth_le i)
-    · exact Nat.succ_le_succ (F.depth_le _)
-  comparable := fun _ _ h => False.elim h
-
-private theorem leaf {i : I ⊕ E} {e : E} (h : Anc (parent F host) i (.inr e)) :
-    i = .inr e := by
-  rcases h.cases_tail with he | ⟨j,_,hj⟩
-  · exact he
-  · cases j with
-    | inl k =>
-      rw [parent] at hj
-      obtain ⟨_,_,he⟩ := Option.map_eq_some_iff.mp hj
-      contradiction
-    | inr f => simp [parent] at hj
-
-private theorem project {i j : I ⊕ E} (h : Anc (parent F host) i j) :
-    Anc F.parent (Sum.elim id host i) (Sum.elim id host j) := by
-  induction h with
-  | refl => exact .refl
-  | tail _prior hp ih =>
-    rename_i k l
-    cases k with
-    | inl a =>
-      rw [parent] at hp
-      obtain ⟨b,hb,rfl⟩ := Option.map_eq_some_iff.mp hp
-      exact Relation.ReflTransGen.tail ih hb
-    | inr e =>
-      rw [parent] at hp
-      cases Option.some.inj hp
-      exact ih
-
-private theorem ascend (i : I ⊕ E) (j : I) (h : Anc F.parent (Sum.elim id host i) j) :
-    Anc (parent F host) i (.inl j) := by
-  have lift {a b : I} (p : Anc F.parent a b) : Anc (parent F host) (.inl a) (.inl b) :=
-    Relation.ReflTransGen.lift (p := fun x y => parent F host x = some y) Sum.inl
-      (fun x y hxy => by simp [Function.onFun,parent,hxy]) _ _ p
-  cases i with
-  | inl a => exact lift h
-  | inr e => exact Relation.ReflTransGen.head (b := Sum.inl (host e)) rfl (lift h)
-
-end Leaves
+open Finset HasseTreedepth URMTreewidth TriangleBags
 
 variable {V : Type} [DecidableEq V] (D : Digraph V) {t : ℕ}
 
-private def bags (T : Decomposition D.underlying.Adj t) :
-    T.Node ⊕ ↥D.arcs → Finset (Index D)
-  | .inl i => (T.bag i).image .inl
-  | .inr e => {.inl e.val.1, .inl e.val.2, .inr (e,false), .inr (e,true)}
+private abbrev Stages :=
+  ((((V × Bool) ⊕ ↥D.arcs) ⊕ ↥D.arcs) ⊕ ↥D.arcs) ⊕ ↥D.arcs
 
-private theorem priv (T : Decomposition D.underlying.Adj t) (i : T.Node ⊕ ↥D.arcs)
-    (e : ↥D.arcs) (b : Bool) :
-    Sum.inr (e,b) ∈ bags D T i ↔ i = .inr e := by
-  cases i <;> cases b <;> simp [bags,eq_comm]
-
-private theorem small (T : Decomposition D.underlying.Adj t) (i : T.Node ⊕ ↥D.arcs) :
-    (bags D T i).card ≤ max t 3 + 1 := by
-  cases i with
-  | inl k =>
-    exact card_image_le.trans ((T.small k).trans (Nat.add_le_add_right (le_max_left _ _) 1))
-  | inr e =>
-    have h : (bags D T (.inr e)).card ≤ 4 := by
-      apply (card_insert_le _ _).trans
-      apply Nat.succ_le_succ
-      apply (card_insert_le _ _).trans
-      apply Nat.succ_le_succ
-      exact (card_insert_le _ _).trans (by simp)
-    omega
-
-private theorem base_width (T : Decomposition D.underlying.Adj t) :
-    TreewidthLE (fun i j => cross D i j ∨ cross D j i) (max t 3) := by
-  classical
-  letI : Finite T.Node := T.finite
-  have anchor (e : ↥D.arcs) : ∃ i, e.val.1 ∈ T.bag i ∧ e.val.2 ∈ T.bag i :=
-    T.edge _ _ (Or.inl e.property)
-  choose host both using anchor
-  let home : Index D → T.Node ⊕ ↥D.arcs :=
-    Sum.elim (fun v => .inl (T.home v)) (fun p => .inr p.1)
-  have orig (i : T.Node ⊕ ↥D.arcs) (v : V) (h : Sum.inl v ∈ bags D T i) :
-      v ∈ T.bag (Sum.elim id host i) := by
-    cases i with
-    | inl k => simpa [bags] using h
-    | inr e =>
-      simp [bags] at h
-      rcases h with rfl | rfl
-      · exact (both e).1
-      · exact (both e).2
-  have inside (x y : Index D) (h : cross D x y) :
-      ∃ i, x ∈ bags D T i ∧ y ∈ bags D T i := by
-    obtain ⟨e,h⟩ := h
-    refine ⟨.inr e,?_⟩
-    rcases h with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> simp [bags]
-  refine ⟨⟨T.Node ⊕ ↥D.arcs,inferInstance,T.height+1,attach T.forest host,bags D T,
-    small D T,home,?_,?_,?_,?_⟩⟩
-  · rintro (v|⟨e,b⟩)
-    · exact mem_image_of_mem _ (T.occurs v)
-    · exact (priv D T _ e b).mpr rfl
-  · rintro i (v|⟨e,b⟩) hx
-    · exact ascend T.forest host i _ (T.above _ _ (orig i v hx))
-    · rw [(priv D T i e b).mp hx]
-      exact .refl
-  · rintro i j x hx hij hj
-    cases j with
-    | inr e =>
-      rw [← leaf T.forest host hij]
-      exact hx
-    | inl k =>
-      rcases x with v | ⟨e,b⟩
-      · exact mem_image_of_mem _ (T.connected _ k v (orig i v hx)
-          (project T.forest host hij) (project T.forest host hj))
-      · exact absurd (leaf T.forest host (e := e) hj) (by simp)
-  · rintro x y (h|h)
-    · exact inside x y h
-    · obtain ⟨i,hy,hx⟩ := inside y x h
-      exact ⟨i,hx,hy⟩
+/-- Walking back from the original upper endpoint, the new vertices
+are the lower and upper copies of b, then the lower and upper copies of a. -/
+private def place : Vertex D ≃ Stages D where
+  toFun
+    | (.inl v,c) => .inl (.inl (.inl (.inl (v,c))))
+    | (.inr (e,true),false) => .inl (.inl (.inl (.inr e)))
+    | (.inr (e,true),true) => .inl (.inl (.inr e))
+    | (.inr (e,false),false) => .inl (.inr e)
+    | (.inr (e,false),true) => .inr e
+  invFun
+    | .inl (.inl (.inl (.inl (v,c)))) => (.inl v,c)
+    | .inl (.inl (.inl (.inr e))) => (.inr (e,true),false)
+    | .inl (.inl (.inr e)) => (.inr (e,true),true)
+    | .inl (.inr e) => (.inr (e,false),false)
+    | .inr e => (.inr (e,false),true)
+  left_inv := by
+    rintro ⟨i,c⟩
+    rcases i with v | ⟨e,b⟩
+    · rfl
+    · cases b <;> cases c <;> rfl
+  right_inv := by
+    rintro ((((⟨v,c⟩|e)|e)|e)|e) <;> rfl
 
 theorem width (h : TreewidthLE D.underlying.Adj t) :
-    TreewidthLE (HasseAdj (rel D)) (max (2*t+1) 7) := by
+    TreewidthLE (HasseAdj (rel D)) (2*t+1) := by
   obtain ⟨T⟩ := h
-  obtain ⟨U⟩ := base_width D T
-  rw [show max (2*t+1) 7 = 2 * max t 3 + 1 by omega]
-  refine ⟨doubleBags U (Equiv.refl _) _ ?_⟩
-  intro x y hxy
-  rcases hxy with hxy | hxy
-  · exact hxy.1.2.2.imp_right Or.inl
-  · exact hxy.1.2.2.imp Eq.symm Or.inr
+  have room (e : ↥D.arcs) : 2 ≤ 2*t+1 := by
+    obtain ⟨i,hu,hv⟩ := T.edge e.val.1 e.val.2 (Or.inl e.property)
+    have big : ¬ (T.bag i).card ≤ 1 :=
+      fun small => D.loopless _ e.property (card_le_one.mp small _ hu _ hv)
+    have := T.small i
+    omega
+  let G : (V × Bool) → (V × Bool) → Prop := fun x y =>
+    x.1 = y.1 ∨ D.underlying.Adj x.1 y.1
+  let l := fun e : ↥D.arcs => (e.val.1,false)
+  let r := fun e : ↥D.arcs => (e.val.2,true)
+  let l₁ : ↥D.arcs → (V × Bool) ⊕ ↥D.arcs := fun e => .inl (l e)
+  let l₂ : ↥D.arcs → ((V × Bool) ⊕ ↥D.arcs) ⊕ ↥D.arcs := fun e => .inl (l₁ e)
+  let l₃ : ↥D.arcs → (((V × Bool) ⊕ ↥D.arcs) ⊕ ↥D.arcs) ⊕ ↥D.arcs :=
+    fun e => .inl (l₂ e)
+  have w₀ : TreewidthLE G (2*t+1) :=
+    ⟨doubleBags T (Equiv.refl _) G (fun _ _ hxy => hxy)⟩
+  have w₁ := extend_width l r w₀ (fun e => Or.inr (Or.inl e.property)) room
+  have w₂ := extend_width l₁ Sum.inr w₁ (fun _ => Or.inl rfl) room
+  have w₃ := extend_width l₂ Sum.inr w₂ (fun _ => Or.inl rfl) room
+  have w₄ := extend_width l₃ Sum.inr w₃ (fun _ => Or.inl rfl) room
+  let H : Stages D → Stages D → Prop :=
+    TriangleBags.extend (TriangleBags.extend (TriangleBags.extend
+      (TriangleBags.extend G l r) l₁ Sum.inr) l₂ Sum.inr) l₃ Sum.inr
+  have sym₀ : ∀ x y, G x y → G y x := by
+    rintro x y (eq|hxy)
+    · exact Or.inl eq.symm
+    · exact Or.inr hxy.symm
+  have sym : ∀ x y, H x y → H y x :=
+    extend_symm l₃ Sum.inr (extend_symm l₂ Sum.inr (extend_symm l₁ Sum.inr
+      (extend_symm l r sym₀)))
+  have hit (x y : Vertex D) (hxy : rel D x y) : H (place D x) (place D y) := by
+    rcases x with ⟨i,c⟩
+    rcases y with ⟨j,d⟩
+    change c = false ∧ d = true ∧ (i = j ∨ cross D i j) at hxy
+    obtain ⟨rfl,rfl,hij⟩ := hxy
+    rcases hij with eq | ⟨e,via⟩
+    · subst j
+      rcases i with v | ⟨e,b⟩
+      · exact Or.inl rfl
+      · cases b <;> exact Or.inr rfl
+    · rcases via with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+      · exact Or.inr (Or.inl e.property)
+      · exact Or.inl rfl
+      · exact Or.inr rfl
+      · exact Or.inr rfl
+  refine treewidthLE_comap (G := H) (place D) ?_ w₄
+  rintro x y (hxy|hyx)
+  · exact hit x y hxy.1
+  · exact sym _ _ (hit y x hyx.1)
 
 end HasseJump.SixCycle
