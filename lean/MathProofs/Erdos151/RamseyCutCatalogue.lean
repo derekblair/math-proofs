@@ -1,0 +1,34 @@
+import MathProofs.Erdos151.RamseyCutNumbering
+
+/-! Allow different targets for different leaves of a single search.
+Membership in the supplied catalogue and the target order are checked
+along with the numbering. -/
+open Finset
+namespace Erdos151.ActiveCuts.RowMasks.CutSearch
+
+abbrev Record := List ℕ × List ℕ × List Slot
+
+def coversCuts (g : List ℕ) (k d t n : ℕ) (graphs : List (List ℕ))
+    (cert : List Record) : Bool :=
+  (completions g k d t).all fun xs =>
+    cert.any fun c => ((decide (xs = c.1) && decide (c.2.1 ∈ graphs)) &&
+      decide (c.2.1.length = n)) && matchesOrder g xs c.2.1 c.2.2
+
+noncomputable section
+open scoped Classical
+
+theorem coversCuts_sound {V : Type*} {G : SimpleGraph V} {S : Finset V} {v : V}
+    {g : List ℕ} {f : ℕ → V} {k d t n : ℕ} {graphs : List (List ℕ)} {cert : List Record}
+    (h : Thin G S (k+1)) (m : v ∈ S) (r : Layout G (dual G S v) g f)
+    (ok : coversCuts g k d t n graphs cert = true) (size : S.card = n)
+    (num : (neighborsIn G S v).card = d)
+    (budget : mass G S = mass G (dual G S v) + 2*(d+t)) :
+    ∃ a ∈ graphs, ∃ F, Layout G S a F := by
+  obtain ⟨ws,p,nd,allW,enc,found⟩ := complete h m r num budget
+  unfold coversCuts at ok
+  obtain ⟨c,_,pass⟩ := List.any_eq_true.mp (List.all_eq_true.mp ok _ found)
+  simp only [Bool.and_eq_true,decide_eq_true_eq] at pass
+  exact ⟨c.2.1,pass.1.1.2,realize h m r (size.trans pass.1.2.symm) nd allW enc pass.2⟩
+
+end
+end Erdos151.ActiveCuts.RowMasks.CutSearch

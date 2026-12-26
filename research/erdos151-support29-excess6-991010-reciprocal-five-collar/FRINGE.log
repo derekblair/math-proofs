@@ -1,0 +1,6 @@
+fringe interval multiset covers 31
+300000 {"words":31,"extras":31,"graphs":1372,"pass":0} []
+000030 {"words":31,"extras":42,"graphs":662,"pass":0} []
+200030 {"words":31,"extras":42,"graphs":266,"pass":0} []
+003030 {"words":31,"extras":59,"graphs":476,"pass":0} []
+PASS identity-collar witness interval probes

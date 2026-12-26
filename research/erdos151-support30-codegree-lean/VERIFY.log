@@ -1,0 +1,11 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Support30.incidence (H L h I B : ℕ) (lo : 4 * H ≤ I + 2 * h) (hi : I ≤ 2 * L + B) (mean : L ≤ H) (spokes : 2 * h ≤ H)
+  (links : B ≤ 2 * h) : H = 2 * h ∧ L = H ∧ B = 2 * h ∧ I = 6 * h
+'Support30.incidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Support30.zeroExceptional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Support30.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Support30.r53_thresholds' depends on axioms: [propext, Quot.sound]
+'Support30.r53_nondominant31' depends on axioms: [propext, Quot.sound]
+'Support30.r54_threshold' depends on axioms: [propext, Quot.sound]
+35fb73d2501e9b31e26c9d595e30adc813c204ecdf1fa7256f5e44ca4cadb2cf  Support30Scalars.lean
+b7a56960b88aaf8ae596260fe0af96e6611c0f90a645a6d268dcd0a48c29b38f  Audit.lean

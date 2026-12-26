@@ -1,0 +1,389 @@
+# Independent finite checks
+
+Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets) the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold) and the [tranche 43 checks](#order-61-and-the-60-vertex-witness). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
+
+* `python3 -IB mixed_links.py`
+* `python3 -IB wagner.py`
+* `python3 -IB short_rows.py`
+* `python3 -IB edge_floors.py`
+* `python3 -IB boundary.py`
+* `python3 -IB frozen_extensions.py`
+* `python3 -IB base_coverage.py`
+* `python3 -IB floor_cascade.py`
+* `python3 -IB label_classes.py`
+* `python3 -IB silent_classes.py`
+* `python3 -IB count_triples.py`
+* `python3 -IB base_refutations.py`
+* `python3 -IB hit_floor.py`
+
+## Edge minima and contact counts
+
+[Finite cross-check](edge_floors.py) · [Lean proof](../../../lean/MathProofs/Erdos151/RamseyFortyThreeEdges.lean) · [Paper, §§47–57](../paper.pdf)
+
+The program checks all five lines of the exact-deletion table and the five slack values in the 119-edge argument. It also reproduces the counts of 22, 17 and 15 scalar triples at 132 edges. These counts impose successive necessary inequalities. They do not certify that any of the triples can occur.
+
+Two enumerations test the combinatorial steps at order twenty.
+
+* With three independent groups of four, renumber along two perfect matchings. The third matching is a permutation on four letters. Exactly nine choices avoid triangles, and all nine give an independent six.
+* With the two squares of §53 fixed, label each side's three matching edges by the opposite middle pair they meet, or by the absence of a middle contact. Each of the four pair-to-edge assignments has two orientations. On each side the six cluster vertices still need degrees 1, 1, 2, 1, 1, 2 across to the other side. Generate every simple bipartite graph with these two degree lists, including possibilities that violate additional restrictions of the proof. Of the 34,752 labeled completions, 8,704 avoid triangles. A direct search for seven independent vertices succeeds for each of these. These counts precede any isomorphism reduction beyond the fixed numbering.
+
+## Short rows
+
+[Independent enumeration](short_rows.py) · [Lean classification](../../../lean/MathProofs/Erdos151/RamseyFour.lean) · [Paper, §43](../paper.pdf)
+
+For each choice of the short mark w, enumerate every choice of the possible deficient private group, every triple away from w or none, and every set of distinct pairs of the required size. Check the incidence total and the six row lengths. For each mark on a triple, at most six vertices with that mark can have their labels contained in the triple. Compare the resulting set with the four constructions in §43, including the names of the marks.
+
+| Pattern | Inventories for fixed w |
+| --- | ---: |
+| One pair omitted | 20 |
+| Two pairs at w | 10 |
+| All ten long pairs | 5 |
+| One triple | 30 |
+
+Both constructions give the same 65 inventories for each w. The check counts multiplicities of labels before assigning them to vertices. It tests neither the edges of Q nor existence of a valid graph. Lean proves the necessary classification independently.
+
+## Frozen extensions of the 129-edge base
+
+[Coverage table](../../../VERIFY-179.md#additional-frozen-certificates) · [Independent replay](frozen_extensions.py)
+
+For each of the 23 additional inputs, start with the 34 masks from [Ramsey34](../../../lean/MathProofs/Erdos151/Ramsey34.lean) and add the specified edges. Check triangle freedom and the degree bound at each step. A pair demand requires two distinct nonadjacent vertices with no common neighbor. The initial demands conflict pairwise, so a permutation can name their marks. In the five-mark checks, start the last row empty. For a further pair try all six marks. For an independent eight-set try placing each member into each of the two specified rows, since the set must meet at least one of them. Discard a branch only when a row would contain adjacent vertices. Every final list of possible states is empty.
+
+For a separate coverage calculation, enumerate all choices of two or three additional edges from the 13 positions, retaining triangle freedom and maximum degree eight. Compare each candidate with the corresponding certificates by simultaneous color refinement and branching on tied classes. At a discrete coloring, check the resulting bijection on every neighborhood. The counts are for sets of added edges on this fixed vertex numbering. At 131 edges the eleven certificates match 54 of 66 candidates. At 132 the twelve certificates match 66 of 166. These counts refer to the original 23 certificates alone.
+
+[Base coverage](base_coverage.py) replays the 30 further proofs with ordinary sets and the actual degree at each vertex. It reconstructs all 15 initial choices up to permutation for the largest tree. An independent eight-set must meet at least one of each two distinct marks. Every closed neighborhood must meet every mark. A binary split considers both possible answers about one incidence. A pair demand tries all viable names including one fresh name if available. Closed branches are checked against these rules.
+
+The script verifies the six permutations on all neighborhoods of the base and applies them to the 53 representatives. Their images give exactly the 66 and 166 admissible sets of extra edges. The corresponding Lean coverage proofs are independent of both Python programs. This still leaves the graphs without a spanning copy of the base.
+
+## Mixed links at order 63
+
+[Mixed proof](../../../research/erdos151-order63-complete/MIXED_FINISH.md) · [Independent enumeration](mixed_links.py)
+
+Deleting the last vertex preserves triangle freedom and the upper degree bound four. From a smaller representative we try each independent neighborhood of at most four vertices with spare degree. We drop a graph if even reaching order ten would leave a degree below two. To identify isomorphic outputs, refine a partition by the number of neighbors in each cell and branch over individualizations in a smallest nonsingleton cell. Equal open neighborhoods allow swapping the corresponding vertices. Taking the minimum adjacency word over the remaining branches gives the same representative for isomorphic inputs. Equal words exhibit an isomorphism.
+
+For a link at b, mark x by its F-codegree with b, which equals its degree in the link. Degrees two, three and four are low, middle and high. The dossier's deletion arguments forbid two configurations.
+
+* Two nonadjacent high marks and a third vertex nonadjacent to both.
+* An independent four-set containing a high mark and another high or middle mark, where every pair touches a high mark or has a shared link neighbor. Under the ambient codegree cap and K₄ exclusion, every such pair is also an ambient nonedge.
+
+| Link order | Generated | Passing both tests | Negative deficit |
+| ---: | ---: | ---: | ---: |
+| 8 | 71 | 44 | 0 |
+| 9 | 305 | 122 | 2 |
+| 10 | 1,853 | 392 | 0 |
+
+The two negative links each have one high mark and no lows. At orders nine and ten, a link containing a high mark adjacent to three or more lows has deficit strictly greater than the number of such marks. To turn this into the Lean capacity condition one still needs the overlap argument. A source has four middle neighbors at its high mark. At the receiving endpoint their other neighbor sets are nonempty and pairwise disjoint. These sets lie outside the sending mark and its four neighbors because the link is triangle-free. At order eight there are only three available places, which is impossible. At orders nine and ten there are at most five, so at least three sets must be singletons. Each incoming charge thus identifies a distinct high mark with at least three low neighbors. The checked strict bound on their number would then give capacity.
+
+In the balanced links, mark a chosen high vertex in every way. The ten resulting objects give 100 ordered pairs. The dossier identifies a pair with its reversal, giving 55 pairs including self-pairs and 1,320 matchings. Here both orientations are tested. Match the four common vertices in all 24 ways. Reject a pair of middle vertices on either side only when their non-root neighborhoods on the opposite side intersect. Of 2,400 matchings, 64 survive, distributed across four ordered pairs, with one link type. Every surviving matching has exactly one vertex low on both sides. The two low vertices within the surviving link are nonadjacent. The checker compares this link to the specific drawing on page 9.
+
+## Locally Wagner cores
+
+[Order-63 argument](../../../research/erdos151-order63-complete/PROOF.md) · [Rooted square argument](../../../research/erdos151-h13-remaining/SQUARE34.md) · [Independent enumeration](wagner.py)
+
+The dossier credits the [earlier locally Wagner classification](https://erdosproblemaday.com/day/151-k10-the-core-is-locally-wagner). This check uses a distance-two construction. It needs neither a graph-order cutoff nor a uniqueness assertion for a cone over a square.
+
+Choose an active vertex p. Its eight neighbors induce W, the cycle on 0,…,7 with opposite chords. Every vertex y at distance two gives a nonempty mask B of neighbors in W. For x in B, consider the link at x, labeling p by 0. The three W-neighbors of x occupy positions 1, 4 and 7 in some order. Each remaining position has a different set of neighbors among those three positions. Two sets have size one and two have size two. These sets are precisely the possible intersections of B with the W-neighborhood of x. Thus two masked vertices cannot have identical masks.
+
+Exactly 90 masks pass this size test. At each x demand two witnesses of each size. For each of the 12 edges of W demand two masks containing it, since that edge has three common neighbors, one of them p. For each pair of masks intersect the allowable adjacency decisions over their shared positions x, trying all six labelings of the three W-neighbors. Disjoint masks impose no decision. Reject incompatible pairs. At any unmet demand, every completion has a first remaining contributing mask in numerical order. Branch on that mask and remove earlier contributors only from that branch. This gives 4,510 distinct covers.
+
+Keep forced edges and forced nonedges separately. At a vertex with s known neighbors compare their induced partial graph with the first s positions of all 2,520 labeled Wagner graphs. These include every placement because all permutations were used. Discard an empty domain. Otherwise decide only pairs on which all remaining graphs agree. A vertex with eight neighbors is saturated. Repeat to stability.
+
+* **4,505** covers contradict these necessary conditions.
+* **Two** have a completely decided graph on 17 vertices, with the eight vertices at distance two each of degree seven. They induce a connected cubic graph which is not Wagner. A further neighbor z of any one of them must lie outside this ball. The edge to z needs three common neighbors, none in W. This forces z adjacent to all three of that vertex's neighbors in the outer layer. By connectedness and the unique missing neighbor at each vertex, z must see the entire outer layer. It would have a non-Wagner link.
+* **Three** covers are saturated throughout, giving two labeled graphs on 17 vertices and one on 21. No other vertex can lie in the root component. The supplied binary color strings index edges in lexicographic order. The checker verifies every link, the string length and both colors on every triangle. Each component therefore admits a good coloring. This excludes the locally Wagner alternative for a minimal noncolorable core.
+
+For the order-64 square calculation, a rotation puts the chosen square at positions 0, 1, 4, 5. An additional cone must have mask 51, since no larger admissible mask contains it. There are **1,361** such covers. The deleted core vertices are the square, p and every masked vertex touching the square. A witness outside this set must lose at least five neighbors into it. At each anchor the witness is either a retained neighbor or a forced nonneighbor joined by a known two-edge path. In the second case an ambient edge would violate the assumed equality of ambient and core codegrees on the path. There are 1,342 direct witnesses. Propagation using only saturated links rejects 18 further covers and produces a witness in the last one. The ambient justification of the deletion and the residual transfer are distinct from this finite calculation.
+
+## Endpoint counts
+
+[Arithmetic check](boundary.py) · [Lean reduction](../../../lean/MathProofs/Erdos151/RamseyBoundary.lean) · [Paper, §§58–65](../paper.pdf)
+
+The new check enumerates histograms for the 26-vertex graph at 70 edges. It subtracts the least possible costs of all second deletions from the available sum. Spending each remaining unit on one of the two tight degrees leaves at least 14 tight cuts across each of the 43 histograms. The orientation check independently compares the two residual edge counts. There are 33 ordered choices of the smaller edge count and the two incidence totals after requiring 120–130 edges at the chosen end.
+
+The five-blank check distributes at most 36 incidences among the six private groups and doubles, then tries every subset of silent partners. The six-blank check reserves one whole smaller row. A silent pair can survive the numerical budget in 99 combinations of costs and indices, all of which fail the final full-row inequality at 36 incidences. The seven-blank check varies the internal degree sum and private costs. It finds no silent double and leaves at most two incidences to doubles. The last check independently lists the 13 remaining triples at 132 edges. These are tests of the inequalities alone. Graph existence and nonexistence outside the proved cases remain open.
+
+### Two smaller groups
+
+Run `python3 -IB partners.py` to check the additional exclusion in [§§68–71](../paper.pdf). At (t,p,s) = (5,22,36) the smaller groups are named 0 and 1. There are 82 possible multisets of pairs with the required row lengths and multiplicity limits. Distributing the blank contacts leaves 285,064 budgets before pricing the edges between private groups. None passes the degree inequalities. The last step lists the twelve remaining triples at 132 edges. The earlier `boundary.py` check stops one exclusion earlier. Lean proves the exclusion separately in [RamseyPartnerTests](../../../lean/MathProofs/Erdos151/RamseyPartnerTests.lean).
+
+## Floor cascade
+
+[Arithmetic check](floor_cascade.py) · [Lean floors](../../../lean/MathProofs/Erdos151/RamseyEdges.lean) · [Lean improvements](../../../lean/MathProofs/Erdos151/RamseyFortyThreeEdges.lean)
+
+Lean proves at least 119 edges on 34 vertices, which excludes 118. This check reads the floor tables, cutoffs and separately proved floors from the Lean sources. It repeats the neighborhood-deletion averaging that `checkLine` certifies. The tables alone give 118, and the proved floors of 70 edges at 26 vertices and 78 at 27 give 119, as in `Thin.no118`.
+
+[RamseyFifty](../../../lean/MathProofs/Erdos151/RamseyFifty.lean) raises the 21-vertex floor to 50. The script recomputes the eight lifted bounds of §87 and five counts of tight cuts. With these bounds, the 44-edge floor on 20 vertices alone would give 121 edges on 34 vertices. The script also checks the earlier pairs of sufficient hypotheses. [RamseyCutFloors](../../../lean/MathProofs/Erdos151/RamseyCutFloors.lean) proves the single-floor implication independently of the script.
+
+## Limits of label-class counts
+
+[Exact check](label_classes.py) · [Witnesses](label_classes.json) · [Lean inventory](../../../lean/MathProofs/Erdos151/RamseyPartnerTests.lean) · [Paper, §§60–72](../paper.pdf)
+
+Count the residual vertices carrying each set of marks, and treat the numbers of edges between two such classes and inside the blanks as unknowns. The check states necessary conditions on these numbers: the edge total, the degree caps, disjoint labels at adjacent vertices, and Lean's cutoffs and edge floors for the vertices with labels inside each of the 64 sets of marks, together with those marks. It adds the blank contacts at private groups, the edges between two private groups, a blank neighbor for each double with fourteen vertices in its graph, and a neighbor in every other row at each vertex. For short rows it adds the degree sum of at least 38 and the orientation bound. Each witness is a list of nonnegative integers satisfying every condition exactly.
+
+* At 132 edges each of the twelve remaining triples has a label configuration satisfying `PartnerInventory`, conjunct by conjunct, with a witness.
+* Each of the four short patterns of §43 has a witness at every order from 120 to 130 edges.
+* Witnesses also exist for (5,23,36), (5,23,37) and (5,22,36) at 132 edges and for (4,24,36) at 133. Lean excludes these four by the five-blank and four-blank arguments, which follow single blanks and doubles. Each configuration satisfies every other conjunct.
+
+These counts alone therefore cannot close any open field, and they do not recover all the exclusions already proved. A witness is not a graph and says nothing about realizability. A further exclusion needs structure at single vertices, as in §§60–71, or a search over graphs. The next section adds one such condition.
+
+## One alternative at each class
+
+[Exact check](silent_classes.py) · [Certificates and witnesses](silent_classes.json) · [Lean group sizes](../../../lean/MathProofs/Erdos151/RamseyTwinRows.lean) · [Paper, §§60–72](../paper.pdf)
+
+Take a class of residual vertices with the same nonempty label. Either every member has a blank neighbor, or some member z has none. In the second case z has no neighbor among the vertices whose labels lie inside its own, since each of those labels meets the label of z. Every independent set of the other vertices extends by z, so the others have independence number at most two more than the size of the label. The check adds this alternative to every condition of the previous section. Either at least one edge per member joins the class to the blanks, or the vertices other than z with labels inside the label meet Lean's cutoff and edge floor for independence number two more than the label size. Since z is isolated among them, the floor also counts the edges with z included. The edge counts are integers, so a split into x ≤ k and x ≥ k + 1 is also exhaustive.
+
+* For (t,p,s) = (6,20,36) at 132 edges, Lean proves that the private groups have sizes 4, 4, 3, 3, 3 and 3. The eight remaining labels are doubles, and all six rows have length six. Their pairs form one of 352 multigraphs with degrees 2, 2, 3, 3, 3, 3 on the marks, or 21 up to renaming within the groups of equal size. For each of the 21 the file gives a tree of cases. The trees have 127 leaves in all. Each leaf is a Farkas certificate, a list of rational multipliers that combine the conditions into a contradiction for nonnegative unknowns. The trees use 104 alternatives at double classes and two integer splits. The check verifies every certificate in exact arithmetic and confirms that the representatives cover all 21 classes.
+* Each of the other eleven triples has a configuration satisfying `PartnerInventory` and integer counts meeting every condition, with one case of the alternative at every nonblank class.
+
+These conditions therefore exclude (6,20,36) and no other remaining triple. The next two sections describe how Lean proves this exclusion from the same 21 trees.
+
+## The trees in Lean
+
+[Generator](gen_trees.py) · [Trees](../../../lean/MathProofs/Erdos151/RamseySilentTrees.lean) · [Soundness](../../../lean/MathProofs/Erdos151/RamseyClassSound.lean) · [Paper, §§76–77](../paper.pdf)
+
+The generator converts the 21 trees of `silent_classes.json` into the Lean modules `RamseySilentTree00d` to `RamseySilentTree20`, and checks every certificate again in exact arithmetic on the way. The unknowns are the ordered pairs of label classes with disjoint labels, and their values are the numbers `links` of edges from one class to another. Each unordered pair of classes therefore appears twice, and the pair of the blanks carries the degree sum of the blanks. Every Python row is doubled and normalized to `coeff · val ≥ bound`: a lower bound `x ≥ q` becomes `2x ≥ 2q`, an upper bound `x ≤ q` becomes `−2x ≥ −2q`, and the total becomes its two inequalities. The rational multipliers of each leaf are scaled to integers.
+
+* The `d` module of a configuration holds the configuration, its unknowns and the rows and multipliers of every leaf. The kernel also checks there that the configuration lists the blank, the six singletons and its double labels, each once, and that its labels are distinct.
+* The `p` modules hold the kernel checks of the leaves in groups. Each leaf is checked in parts: the entries are well-formed base rows or rows on the path of the leaf, the combined coefficients are nonpositive on every unknown in chunks of 32, and the multipliers are nonnegative with a positive combined bound. `Leaf.check_of` joins the parts, and the last module of a configuration assembles its tree from the checked leaves. The unused-argument linter is off for that assembly, because whether `simp` uses `List.mem_singleton` varies between runs.
+* [RamseyClassSound](../../../lean/MathProofs/Erdos151/RamseyClassSound.lean) proves that each kind of row follows from the frozen layer conditions and that a tree with checked leaves refutes its configuration. [RamseyFarkas](../../../lean/MathProofs/Erdos151/RamseyFarkas.lean) proves the refutation rule.
+
+The generator writes the 89 files of the trees byte for byte as committed:
+
+```
+python3 -IB gen_trees.py <empty directory>
+```
+
+## The 352 multigraphs in Lean
+
+[Generator](double_graphs.py) · [Enumeration](../../../lean/MathProofs/Erdos151/RamseyDoubleGraphs.lean) · [Pieces](../../../lean/MathProofs/Erdos151/RamseyDoublePieceA.lean) · [Cover](../../../lean/MathProofs/Erdos151/RamseyDoubleCover.lean) · [Exclusion](../../../lean/MathProofs/Erdos151/RamseySilentClasses.lean) · [Paper, §§75–79](../paper.pdf)
+
+Lean enumerates the multigraphs by the pairs of marks (a, b) with a < b in lexicographic order. The remaining degrees of the marks form a state. The multiplicity of the first pair runs from zero to the smaller remaining degree of its two marks, and a state is dropped when a mark has fewer pairs to come than a third of its remaining degree. `Multi.mem_enum` proves the enumeration complete. The first five pairs, those of the mark 0, split it into 21 pieces with at most 29 multigraphs.
+
+The generator repeats the recursion and checks the result against `multigraphs` of the previous section. For every multigraph it finds a permutation of the marks that maps {0, 1} onto itself and carries the multigraph to the multigraph of double labels of one of the 21 configurations. It writes seven piece modules with three pieces each, and the cover module with the encodings of the 352 multigraphs, the totals and the case analysis over the five pairs of the mark 0. The kernel checks every piece: its length, its encodings, and the permutation and representative of each of its multigraphs. `Multi.covered_all` joins the pieces.
+
+[RamseySilentClasses](../../../lean/MathProofs/Erdos151/RamseySilentClasses.lean) proves the exclusion. With six blanks, twenty singletons and 36 incidences every other label is a double, and exactly two rows have four private vertices. After one renaming the doubles form a multigraph of the list, after a second renaming they are the double labels of a representative, and the tree of that representative refutes the labeling. Lean renames the marks of the labeling by the inverse of the listed permutation.
+
+The generator writes the eight files byte for byte as committed:
+
+```
+python3 -IB double_graphs.py <path for RamseyDoubleCover.lean>
+```
+
+## The count triples at 131 edges
+
+[Arithmetic check](count_triples.py) · [Lean inventory](../../../lean/MathProofs/Erdos151/RamseyPartnerTests.lean) · [Paper, §80](../paper.pdf)
+
+The first open long-row test concerns 131 edges. The check repeats the scalar restrictions of `PartnerInventory` at 262 ordered edges: the row lengths, the three bounds with the ordered edge count, the incidence bound, the caps at six and more blanks, the contact bounds at the smallest private group, the restrictions at six, seven and eight blanks with 21, 20 and 18 private vertices, and the exclusions of the single-blank arguments. A triple (t, p, s) remains when some sizes of the six private groups, at most four each, and some numbers of double labels meet all of them together. The non-singleton labels have two to six marks. At 132 edges the result is the twelve triples of the earlier sections. At 131 edges 62 triples remain: 4 with zero or one blank, 6, 10, 15, 12, 8, 5 and 2 with 2, 3, 4, 5, 6, 7 and 8 blanks. The list does not place the labels on the marks, so it is a superset of the triples with a configuration satisfying `PartnerInventory`.
+
+## Three triples refuted at the level of the classes
+
+[Exact check](base_refutations.py) · [Certificates](base_refutations.json) · [Paper, §81](../paper.pdf)
+
+Take the three triples with the most blanks: (8, 16, 36), (8, 17, 36) and (7, 19, 36). A configuration of a triple gives the size of each private group and the labels of the other vertices, with rows of six to eight vertices. The check enumerates every multiset of labels with the incidences of the triple and the degrees allowed by the rows. It keeps one configuration per class under the renamings of the marks, as the least sorted multiset over the renamings that keep the nonincreasing vector of the group sizes: 932, 2834 and 731 classes. These are all the classes of the three triples. The earlier revision kept only the 656, 895 and 482 classes whose configurations satisfy `PartnerInventory` at the level of the classes; the other 2464 classes fail a scalar restriction of that inventory, and their configurations are refuted by the same rows.
+
+For every class the file lists its least member and rational multipliers for rows of `label_classes.system` at 131 edges. Each certificate is a Farkas certificate: the multipliers are nonnegative on lower bounds and nonpositive on upper bounds, their combination has coefficients at most zero on every unknown, and their combined bound is positive. The rows are the upper bound of 262 on the edge total, the degree caps, the caps between two classes and inside the blanks, the cutoffs and edge floors inside the 64 sets of marks with their marks, the blank contacts of private groups, the edges between two private groups, a blank neighbor for a double with fourteen vertices in its graph, and a neighbor in every other row. No certificate uses the lower bound on the edge total, and no other row depends on it, so each class is refuted at every total of at most 131 edges. Class 35 of (8, 16, 36) needs one alternative of `silent_classes.py`, at the double (0, 4); its entry is a tree with two leaves. The check verifies all 4498 certificates in exact arithmetic and confirms that the listed members are exactly the classes of renamings. So no nonnegative counts of edges between the classes satisfy the rows for any configuration of these three triples.
+
+These are the rows whose counterparts `Tree.sound` proves sound. Since the present revision a configuration of Lean carries the class sizes and the ordered edge total as data, the contact rows cover private groups of two, three and four vertices, and two further kinds of rows give the edge floor of the labeled vertices inside a set of marks without the marks, or note that they reach the cutoff; the 21 trees of (6, 20, 36) at 132 edges are unchanged except for their 21 configuration modules. Lean also proves that a labeling whose classes have the sizes of a representative's labels is refuted by a checked leaf of the representative, and that the enumeration of the profiles of the labels of two or three marks is complete. Lean checks the certificates and proves that the representatives cover every labeling with these counts (the next two sections). The certificates were found with the linear solver `lp_solve` and the exact rational simplex of the search tools; only the verification needs the standard library.
+
+The search tools also built trees of cases, as in the previous section and with the refinement of the next section, for six more triples at 131 edges. They refuted every configuration of (7, 19, 37): 10,488 classes, 10,446 by one certificate and 42 by a tree. They left 5, 281, 100, 4 and 314 configurations at (7, 18, 36), (7, 17, 37), (7, 18, 37), (6, 20, 36) and (6, 19, 37). These trees are not in the repository, since the files would be too large. The triples (6, 18, 38), (6, 19, 38), (6, 20, 37), (6, 21, 37) and (6, 21, 38), the triples with at most five blanks, and the edge counts from 119 to 130 were not enumerated.
+
+## The 4497 leaves in Lean
+
+[Generator](gen_leaves.py) · [Certificates](base_refutations.json) · [First module](../../../lean/MathProofs/Erdos151/RamseyBase131T0M000.lean) · [Last module](../../../lean/MathProofs/Erdos151/RamseyBase131T2M036.lean) · [Fast check](../../../lean/MathProofs/Erdos151/RamseyClassFast.lean) · [Match](../../../lean/MathProofs/Erdos151/RamseyClassMatch.lean)
+
+The generator reads `base_refutations.json` and writes one representative per class of renamings: a configuration with a leaf whose certificate the kernel has checked, or for class 35 of (8, 16, 36) a tree with two leaves. A configuration lists the blank, the singletons of the private groups that are not empty and the distinct labels of two or three marks with the sizes of their classes, and the ordered edge total 262. The singleton of an empty private group is not listed, as for 834 of the 4497 representatives: its class has no vertices, no unknowns and no rows, exactly as in the check's system of rows. The representatives fill 226 modules of at most twenty: `RamseyBase131T0M000` to `RamseyBase131T0M046` for (8, 16, 36), `RamseyBase131T1M000` to `RamseyBase131T1M141` for (8, 17, 36) and `RamseyBase131T2M000` to `RamseyBase131T2M036` for (7, 19, 36), in the order of the file.
+
+Every Python row is doubled and normalized as for the trees. The kernel checks each leaf in parts, since a leaf has up to 185 unknowns: the unknowns are listed once as the ordered pairs of positions with disjoint labels; the combined coefficients are checked nonpositive in chunks of 32 unknowns, with the coefficients of a row read from the bit masks of its lists of positions (`RamseyClassFast`); the multipliers are checked nonnegative with a positive combined bound; and `Leaf.check_ofM` joins the parts. In the fresh build a leaf module compiled in 9 to 37 seconds; the largest resident size of a leaf compile in the lane was 2.9 GB. In all the leaves have 75,231 rows.
+
+`Main` does not import the 226 modules: their objects take 1.7 GB, more than a lane holds next to Mathlib. The audit and the census of [VERIFY-179.md](../../../VERIFY-179.md) cover them in chunks.
+
+The generator writes the 226 files byte for byte as committed, in about two minutes:
+
+```
+python3 -IB gen_leaves.py base_refutations.json <empty directory>
+```
+
+## The match of the profiles
+
+[Generator](gen_cover.py) · [Match](../../../lean/MathProofs/Erdos151/RamseyCountMatch.lean) · [First module](../../../lean/MathProofs/Erdos151/RamseyCover131T0V00.lean) · [Last module](../../../lean/MathProofs/Erdos151/RamseyCover131T2V05.lean) · [Conclusion](../../../lean/MathProofs/Erdos151/RamseyBase131.lean)
+
+With 36 incidences every row has six entries, no label has more than three marks, and at most one vertex carries three marks. After a renaming the sizes of the private groups do not increase. The sizes and the label of three marks then fix the degrees of the multigraph of the doubles. For each of the 29 sorted vectors and each label of three marks, `gen_cover.py` enumerates the multigraphs in the order of `Cnt.enum` and finds a representative and a renaming for each: 7,218, 28,585 and 10,102 profiles for the three triples, 45,905 in all. The kernel repeats the enumeration, in pieces of at most 6,000 states, and checks every match. Listing the images of the representatives under all 720 renamings would give 2.3 million profiles; one witness for each profile of the enumeration avoids that list.
+
+The generator writes the 29 files byte for byte as committed:
+
+```
+python3 -IB gen_cover.py <empty directory>
+```
+
+## The refined alternative at 132 edges
+
+[Exact check](hit_floor.py) · [Witnesses](hit_floor.json) · [Paper, §82](../paper.pdf)
+
+The alternative of `silent_classes.py` asks whether every member of a class has a blank neighbor. Refine the first case by the number v of edges between the blanks and the class. With v blank edges some member has at most ⌊v/|C|⌋ blank neighbors. For this member z the vertices with labels inside the label of z, apart from z and its blank neighbors, have independence number at most two more than the label and need Lean's floor for their order; the floor is impossible when the order reaches the cutoff. The removed blanks had an edge to z and one to each full private group of the label. In the edge counts of `label_classes.py` this gives a lower bound on the edges inside the label: the least, over the numbers d of blank neighbors at most ⌊v/|C|⌋ with the order below the cutoff, of the floor for the order n − 1 − d plus d times one more than the number of full groups. The case d = 0 is the silent row.
+
+For each of the eleven triples that remain at 132 edges the file gives a configuration satisfying `PartnerInventory` with integer counts that meet every row of `label_classes.system` and, at every class of two or more marks, the rows of one case: the silent row when the number of blank edges allows a member without one, or the equality with a number v ≥ 1 of blank edges together with the row above at ⌊v/|C|⌋. A tree of cases splits at the alternative of a class and at integer values. For these counts it follows one path, and the rows of its leaf hold, so no certificate can refute them.
+
+The refinement therefore excludes none of the eleven triples at 132 edges. At (4, 24, 37), (4, 24, 38) and (5, 22, 37) the configurations of the earlier witnesses are refuted, and the file lists other configurations of the same triples. A further exclusion needs a condition beyond the classes and their blank edges, or a search over graphs. Nothing in this section describes a graph, and Lean proves nothing from it.
+
+## The first groups of (7,19,37)
+
+Run `python3 -IB count_seven.py` for the six private-size vectors and their unrestricted counts. The script treats the two triples as a multiset. Run `python3 -IB gen_seven.py OUTPUT_DIRECTORY` to regenerate 789 leaf modules, 324 cover modules and RamseySevenPending from `seven_groups.json`, `seven_distinct.json`, `seven_equal_quad.json`, `seven_overlap.json`, `seven_repeated.json`, `seven_last.json`, `seven_shifted.json`, `seven_disjoint.json`, `seven_quad.json`, `seven_outer.json`, `seven_middle.json`, `seven_anchor.json`, `seven_sixth.json`, `seven_twins.json`, `seven_fours.json`, `seven_zero.json`, `seven_one.json`, `seven_three.json`, `seven_long.json`, `seven_tail.json` and `seven_remaining.json`. Each batch starts at a new module boundary, so the representative indices contain gaps. The generator writes 8,670 enumerations and matches. The order lemma supplies the other 6,270 ordered groups. The last batches cover 26 orbits at 444322, 19 at 443332 and 16 at 433333. At 433333 a permutation moves the long mark too. The final matches take the 105 fields of `Cnt.ContactCases` in the order of the contact trees in `seven_remaining.json`.
+
+Run `python3 -IB gen_contact.py OUTPUT_DIRECTORY` to regenerate RamseyContactProof00 through RamseyContactProof104 and their assembly RamseyContactProofs. A four-way split on a singleton class uses three binary splits at 0, 1 and 2. Its endpoints use nonnegativity and the degree bound. Every supporting line is checked against all four possible degrees below the cutoff. The kernel checks all 211 leaves of these trees. Import RamseySevenComplete for the exclusion without any coverage hypotheses.
+
+### Independent cover through 131 edges
+
+Run `python3 -IB check_seven.py` here. The check reads all twenty-one batches listed above. It expands disjoint orbits of valid profiles, compares their sizes and counts with `count_seven.py`, and checks 15,761 leaves over all 15,647 classes. The total row is an upper bound throughout. The additional file supplies 6,709 classes, including 105 using §84. For those entries `contacts` adds the supporting lines in mark-label order. A `split` enumerates all counts of edges to blanks from zero to three per member in aggregate. A `var` node separates two consecutive integer values. Each leaf indexes the rows on its path starting at zero. The independent checker and both generators read the same certificates.
+
+## Three cap-six floors
+
+Run `python3 -IB floor_extensions.py` for §§90–93. It lists one core each on 14 vertices with 20 edges and 15 vertices with 25 edges. It checks all four tight extensions, repeats the full 19-, 20- and 21-vertex exclusions by minimum-degree deletion, and prints adjacency masks of positive witnesses at 37, 44 and 51 edges. The code needs the Python standard library and uses the cap-zero through cap-five floors and cutoffs of RamseyEdges.lean. Use normal assertion checking. The formal reductions and the scope of the external computation are in [VERIFY-179](../../../VERIFY-179.md#tranche-34-2026-12-25).
+
+Run `python3 -IB floor_witnesses.py` to check the strengthened floors on all subsets of marks in each of the eleven stored 132-edge witnesses. Ten witnesses violate a floor, and the witness at (3,23,39) passes. The output counts violated inequalities per stored witness. It does not enumerate all configurations or alternative edge counts of a triple.
+
+## Active vertices and four marks
+
+Run these standard-library checks from this directory with assertions enabled. They use no external graph data. See [§§94–105](../paper.md) and the [recorded stdout digests](../../../VERIFY-179.md#tranche-35-2026-12-26).
+
+```sh
+python3 -IB tight_catalogue.py
+python3 -IB seven_extensions.py
+python3 -IB check_active.py
+python3 -IB active_examples.py
+python3 -IB mark_sums.py
+```
+
+1. `tight_catalogue.py` chooses a root at or below the deletion average. It uses `floor_extensions.py` for the smaller graphs and extensions. It excludes order 23 at cap six and checks nine catalog sizes at orders 19–21, including three empty families.
+2. `seven_extensions.py` builds the catalogs in memory and tests all required extensions through the budgets at orders 25–29. It maintains the independent sets missed by at least a given number of selected rows.
+3. `check_active.py` uses the same catalogs and independent-set list but tests subsets of rows directly. It also checks the deletion lines, the two active-vertex limits, the remaining space in each case and positive and negative controls on an edgeless six-set.
+4. `active_examples.py` reads the masks in [RamseyActiveExamples](../../../lean/MathProofs/Erdos151/RamseyActiveExamples.lean). It inspects symmetry, degrees, triangles and every forbidden-size subset without the recursive independent-set generator.
+5. `mark_sums.py` checks all disjoint pairs of labels against the fifteen mark choices, the per-vertex inequality and the cap-seven line. It applies the result to the lists from `count_triples.py` at 125 through 132 edges. It compares the two endpoint exclusion lists with [RamseyMarkSums](../../../lean/MathProofs/Erdos151/RamseyMarkSums.lean). A separate check of `hit_floor.json` rejects all eleven stored examples using the individual four-mark floors. The sum inequality excludes five of the original twelve count triples at 132, including the one excluded in Lean before tranche 35.
+
+The enumerations are external. The eight new Lean modules are **UNVERIFIED**. The proposed reductions expose the six finite hypotheses explicitly.
+
+## Prescribed stars and six rows
+
+Run the four standard-library checks from this directory with assertions enabled. They create the catalogues in memory. The [verification record](../../../VERIFY-179.md#tranche-36-2026-12-26) gives stdout hashes. See also [§§106–117](../paper.md).
+
+```sh
+python3 -IB quiet_stars.py
+python3 -IB six_rows.py
+python3 -IB row_cores.py
+python3 -IB two_floors.py
+```
+
+* `quiet_stars.py` exercises the construction on all labeled K₄-free graphs of orders one through six. For each center it tries the singleton and every pair containing the center with no live edge. It checks every final edge and both colors. It also checks the degree cases, anchor costs and two deletion lines. These small examples do not establish the general coloring lemma.
+* `six_rows.py` uses `tight_catalogue.py` for the six families. Bron–Kerbosch search in the complement gives all maximal independent sets, including every independent six-set. Enlarge each row to a maximal one. Each still misses some six-set, so duplicate rows fail. Two distinct rows are compatible if the lists of six-sets they miss are disjoint. An exact maximum clique search gives size four on 70 graphs and five on 19.
+* `row_cores.py` reads the small edge table from [RamseyEdges](../../../lean/MathProofs/Erdos151/RamseyEdges.lean) and regenerates all six families by averaged deletions at every level. For each independent core set I it allows up to k − |I| misses by the new rows at cap k. It lists subsets by combinations and tracks the remaining capacities as it grows the graph. The two generators share the canonical relabeling in `floor_extensions.py`. The comparison uses the full sorted lists of adjacency masks.
+* `two_floors.py` enumerates every cut at or below the deletion average for each total through 80 edges at order 27 and 101 at order 29. It reuses the two earlier extension algorithms and the first catalogue. Both algorithms reject all 89 cores even after enlarging rows. They also search all 15 cores at order 27 with the edge budget. The script checks the numerical bounds at orders 36 and 42.
+
+The two extension checks and the pair test share catalogue data. None of these outputs supplies a proof term for `ActiveCuts.NoSix`.
+
+## Two centers and blank contacts
+
+Run both checks here with assertions enabled. Neither writes files. The [verification record](../../../VERIFY-179.md#tranche-37-2026-12-26) gives the output hashes.
+
+* `python3 -IB active63.py` tries the construction of §§118–125. On every labeled K₄-free graph through order six it prescribes two nonadjacent centers in every possible way. Through order five it also tries each triangle-free exceptional set with each of its vertices as center. It extends the block coloring in decreasing vertex order and checks the resulting edge partition, both triangle conditions and the absence of red spokes. It exercises the pool and first-link choices through order six, the two possible cross choices on four vertices and the anchor budgets. The scalar check tries all high degree types at the two thresholds. At 41 five ordered degree assignments for a red fork survive the two-deletion bounds before switching, and none survive afterward.
+* `python3 -IB blank_charge.py` counts the four-mark supersets of every disjoint pair of labels. It checks the directed inequality of §127 and compares both necessary conditions on the lists from `count_triples.py`, using `mark_sums.py` for the first margin. At 131 edges only (6,20,38) drops out of the previous 45. At 132 all seven remain. These counts assume the cap-seven floors in §102 and only impose necessary restrictions.
+
+These are finite checks of individual arguments. Only the earlier proof route uses the 89-graph catalogue. Neither check verifies any Lean declaration.
+
+## Row masks, rooted cuts and endpoint lists
+
+Run these from this directory. The default commands check the committed files without writing. See the [tranche 38 record](../../../VERIFY-179.md#tranche-38-2026-12-26) for stdout hashes. The new Lean calculations are UNVERIFIED.
+
+```sh
+python3 -IB row_masks.py
+python3 -IB row_cuts.py
+python3 -IB endpoint_lists.py
+```
+
+* [row_masks.py](row_masks.py) compares the two catalogue generators of §113, which share a canonical relabeling routine. It enumerates independent dominating sets by descending vertex index and compares each full row list, including sizes, with the Bron–Kerbosch search. It rejects zero signatures and searches for six pairwise disjoint signatures. The maxima agree with the older clique search. The signature bit order may be reversed without changing either test. It checks the nine batches and [combined catalogue](../../../lean/MathProofs/Erdos151/RamseyRowCatalogue.lean) byte for byte. To regenerate just those ten sources in an existing empty scratch directory use `python3 -IB row_masks.py --write OUTPUT_DIRECTORY`. The only input data in the batches are the adjacency masks.
+* [row_cuts.py](row_cuts.py) reads the masks from the Lean batches and derives the 15 cut cases from the six supporting lines in §129. It uses the minimum-degree recursion in `floor_extensions.py` to generate the smaller graphs. The completion at the distinguished root has no minimum-degree restriction. Each completion is renumbered and looked up in the catalogue. Images from different cuts may overlap. The union is all 89 graphs. This reproduces the original version of §129. The [later check](#sixteen-vertices-and-focused-coverage) uses the revised intervals.
+* [endpoint_lists.py](endpoint_lists.py) checks §130 by replacing each vertex of positive integer weight by that many independent copies, with all edges between the copies of adjacent vertices. This preserves triangle freedom and the weighted edge sum. An independent triple of original vertices without a common positive neighbor would still give such a triple after expansion. Fix a maximum-degree vertex and its neighbor set. Enumerate the triangle-free graphs on the remaining vertices and all independent choices of neighbors there for each neighbor of the root. At 9 and 10 vertices the thresholds of 19 and 24 edges leave 16 and 22 graphs respectively with this fixed numbering convention. The check tries every independent set of size at least three and includes counterexamples one edge below both thresholds.
+* The same check reads the four-mark floors, tests rate nine on the layer degree range and tries 936 choices of row lengths, large mark and avoiding label. It compares the [two Lean lists](../../../lean/MathProofs/Erdos151/RamseyEndpointLists.lean) with both the older scalar search and a search using only the bounds required by `MarkSums.Fits`. These 42 and seven triples are necessary candidates under the floor assumptions. The calculation does not establish feasibility.
+
+## Sixteen vertices and focused coverage
+
+Run both checks here with assertions enabled. They use the standard library and the existing in-memory generator. The [tranche 39 record](../../../VERIFY-179.md#tranche-39-2026-12-26) lists output hashes. No script writes Lean files.
+
+* `python3 -IB sixteen.py` checks the neighbor-degree possibilities in §§134–135, the tight twelve-vertex core, and all 5,724 labeled choices of a triangle-free distant set of order four or five with cap two and a row of size two or three sending at most one edge per member to that set. Only 108 pass the cap-three test on their union. All have four distant vertices and a two-member row with two different contacts. The check uses the original 31-edge floor in `floor_extensions.py` to enumerate the empty family at 31 and five graphs at 32. It reads the witness from [RamseyActiveExamples](../../../lean/MathProofs/Erdos151/RamseyActiveExamples.lean), checks the adjacency masks and tests all 8,008 six-sets by combinations.
+* `python3 -IB focused_rows.py` reads the six supporting lines from [RamseyRowCuts](../../../lean/MathProofs/Erdos151/RamseyRowCuts.lean), derives the 13 cases of §138, then computes the list of ordinary cuts in §139 and compares it with [ordinaryCuts](../../../lean/MathProofs/Erdos151/RamseyFocusedRows.lean). It checks all degree multisets and the local neighbor sums for the exception. For the isolated edge it compares two generations of the smaller cores, first by filtering the order-14 family and then by adjoining the edge to the order-12 family at cap four. The completion search tests the unique degree-six restriction only in this special case. The union of ordinary images is the full 89-graph catalogue. The script also checks the ordinary cut sizes directly on every listed mask.
+
+The smaller graph generation and canonical numbering use `floor_extensions.py`, as in `row_cuts.py`. These are external checks. Tranche 40 adds Lean source for coverage. The coordinator audit is pending.
+
+## Checking coverage from the emitted masks
+
+Run the following checks with assertions enabled from this directory. Each default command reads the committed sources and writes only to stdout. See the [verification record](../../../VERIFY-179.md#tranche-40-2026-12-26) for hashes. These computations do not run Lean.
+
+```sh
+python3 -IB tight_chain.py
+python3 -IB cut_families.py
+python3 -IB cut_replay.py
+```
+
+* [tight_chain.py](tight_chain.py) checks §§140–144. It checks the four distant-set bounds, the line at order fifteen and the 23 small numberings. The four floor searches and four further empty searches have no surviving lists. At 44 edges the 144 lists over (14,20) map to twelve entries. The script compares [RamseyTightOrders](../../../lean/MathProofs/Erdos151/RamseyTightOrders.lean) and [RamseyTightImages](../../../lean/MathProofs/Erdos151/RamseyTightImages.lean) with generated text. The flags `--lean` and `--catalogue` print those sources respectively.
+* [cut_families.py](cut_families.py) selects the pairs in §145 with the deletion lines, then enumerates each extension by the row search from the first script and the earlier routine in [floor_extensions.py](floor_extensions.py). Those routines share the smaller graphs and independent sets. They must agree on labeled completions before renumbering. The generator looks up the target under canonical relabeling, finds a bijection by a separate adjacency search, and checks every pair of positions. At tranche 40 it compared seven Lean files for the smaller families and the last five branches. Tranche 41 adds `RamseyCutSixteen` to the byte comparisons. For regeneration use `python3 -IB cut_families.py --write OUTPUT_DIRECTORY` in an existing empty scratch directory. The isolated-edge case includes all 140 completions. The unique-six restriction in the earlier check would reject them all.
+* [cut_replay.py](cut_replay.py) imports none of those routines. It reads the masks, budgets, family lists, empty claims and certificates from Lean. On the vertex subsets of each input graph it tabulates the independence number by branching on a vertex of the subset. For every group of rows it checks the independence number outside their union. It removes the corresponding row tuple once per certificate, requires no tuples left and checks each numbering directly against the target adjacency masks. At tranche 40 it checked 73 searches, 28 empty, and 2,031 numberings. See below for the expanded run. The 1,495 numberings at cap six reach all 89 targets. This replay checks the emitted data and the finite searches. The structural selection of roots, the logical implication to coverage and the Lean decisions require separate verification.
+
+The [maximal-row checks](#row-masks-rooted-cuts-and-endpoint-lists) are still needed on the 89 graphs. The generalization in [RamseyRowMasks](../../../lean/MathProofs/Erdos151/RamseyRowMasks.lean) retains that search and allows all independent sets when constructing extensions.
+
+## Cutoff 23 and upper budgets
+
+Run from this directory with Python 3 and assertions enabled. Each default run works in memory and reads the checked-in files. These are external calculations. The [verification record](../../../VERIFY-179.md#tranche-41-2026-12-26) describes the pending Lean and PDF builds.
+
+```sh
+python3 -IB tight_chain.py
+python3 -IB cut_families.py
+python3 -IB cut_replay.py
+python3 -IB spokes16.py
+python3 -IB packed_cuts.py
+python3 -IB packed_replay.py
+python3 -IB budget_rows.py
+python3 -IB budget_rows.py --earlier
+python3 -IB floor_extensions.py
+python3 -IB active_examples.py
+python3 -IB endpoint_lists.py
+python3 -IB restored_orders.py
+```
+
+* The first three checks now cover 83 searches, including 29 empty searches, with 2,987 numberings. The additional 956 are eight at (12,20) and 948 at (16,33). [spokes16.py](spokes16.py) reads the families of five and 39 graphs in §§148–149. It compares the mask traversal against maximal clique enumeration in the complement. Two searches on disjoint signatures agree on the largest compatible sets. It also compares the generated statements with [RamseySpokes16](../../../lean/MathProofs/Erdos151/RamseySpokes16.lean).
+* [packed_cuts.py](packed_cuts.py) emits seven modules for §§150–152. It uses [floor_extensions.py](floor_extensions.py) to adjoin rows and return a canonical order along with the graph. Each ordered tuple of masks gets one natural number, in lexicographic order across tuples. [packed_replay.py](packed_replay.py) instead uses the induced independence numbers from [cut_replay.py](cut_replay.py), matches each search against the ordered sequence, decodes its targets and checks every entry of the adjacency matrix. It read 53,499 numberings in 428 searches, of which 124 were empty. The empty family at (17,24) is intentional. The family at (14,22) has 177 graphs here. The isolated-edge search of §146 needed just two.
+* [budget_rows.py](budget_rows.py) derives all cuts of §154 from the lines and reads the actual masks. It uses the two search routines of [seven_extensions.py](seven_extensions.py) and [check_active.py](check_active.py). Both use the same independent sets. One counts how often each set is missed, the other checks subsets of the chosen rows. They agree on the pass used for every graph and exclude every extension. The default compares the five `RamseyBlock` files for orders 25–28. The `--earlier` run compares the five `RamseyEarlier` files named by order and size for orders 22–24. Both keep the order of the families. Four cuts use the earlier six-row bound directly and two have zero input graphs.
+* [active_examples.py](active_examples.py) checks loops, symmetry, triangle freedom, degree sums and every subset one above the cap, using the three old witnesses and five [additional examples](../../../lean/MathProofs/Erdos151/RamseyEarlierExamples.lean). The 22-vertex examples have different caps. [restored_orders.py](restored_orders.py) reads the old coefficients and count list, checks the new gains and tests every multiset of fifteen orders left by the arithmetic of §§156–157. It uses the common-neighbor implication checked in [endpoint_lists.py](endpoint_lists.py). None of the four surviving histograms proves that a layer exists.
+
+For regeneration append `--write OUTPUT_DIRECTORY` to the commands for `cut_families.py`, `spokes16.py`, `packed_cuts.py` and both modes of `budget_rows.py`. Use an existing scratch directory. The generators always read their smaller inputs from the repository. The two replay programs likewise read the committed sources in place.
+
+## The 73-edge family and the 126-edge threshold
+
+[Manuscript, §§158–169](../paper.md) · [Proof map](../../../lean/docs/erdos151-h13.md#tranche-42--partial--lean-unverified) · [Verification record](../../../VERIFY-179.md#tranche-42-2026-12-26)
+
+Run from this directory with Python 3 and assertions enabled. The default commands read the committed sources without changing them.
+
+* `python3 -IB twenty_six.py`
+* `python3 -IB replay26.py`
+* `python3 -IB spokes26.py`
+* `python3 -IB deep_tests.py`
+
+[twenty_six.py](twenty_six.py) starts from the cap-six families of orders 18–20. The four pairs (order, edges) are (20,44), (19,37), (18,30) and (19,38). For degree d and cut size c it enumerates rows of exact total size 73 − d − c. It keeps repeated rows when a row hits every independent six. For each j from three to d an independent set of size 8 − j cannot be missed by j rows. Canonical numbering gives the list of targets and the position codes. The program compares the generated [RamseyPackTwentySix](../../../lean/MathProofs/Erdos151/RamseyPackTwentySix.lean) byte for byte.
+
+[replay26.py](replay26.py) reads the smaller graphs and independently recomputes the survivors by bounding independence numbers on induced subsets. It sorts by the traversal order, decodes each certificate and tests distinctness, range and every ordered adjacency. No canonical numbering routine is used in the replay. Of 444 searches, 420 are empty. The remaining 24 give 320 numberings at (20,44) and 458 at (19,38), reaching all 62 targets.
+
+[spokes26.py](spokes26.py) reads those targets, checks their orders, edge counts, symmetry, triangle and independence constraints, and compares the two enumerations of maximal independent sets. The 51,096 sets are all sevens. Two searches agree that four is the maximum number of rows whose missed-seven families are pairwise disjoint, on every graph. Each family is nonempty. The program also compares the generated [RamseySpokes26](../../../lean/MathProofs/Erdos151/RamseySpokes26.lean) byte for byte. For either generator, `--write DIRECTORY` instead writes its module to an existing directory.
+
+[deep_tests.py](deep_tests.py) checks the ten-vertex bound, forced cuts, sixteen lines, the order after the first deletion, the two vertex inequalities and the complementary triples. For the endpoint tables it evaluates the slope-nine condition on the old lists separately from the uniform 39-incidence bound. Both routes leave 33 and three candidates. None of these checks shows that any candidate is realizable. All new Lean sources remain UNVERIFIED.
+
+## Order 61 and the 60-vertex witness
+
+These four commands read the committed sources or work entirely in memory. They test the finite steps in [§§170–179](../paper.md). The [verification record](../../../VERIFY-179.md#tranche-43-2026-12-26) distinguishes these results from the pending Lean audit.
+
+```sh
+python3 -IB active63.py
+python3 -IB active61.py
+python3 -IB witness60.py
+python3 -IB replay60.py
+```
+
+* [active63.py](active63.py) checks the two scales (33,40) and (34,41). The augmented degree and switch tests leave no triangle of high vertices. It checks the sizes at both anchors and exhausts the labeled K₄-free hosts on at most six vertices for the two-center construction. As before, the single-center tests run through order five.
+* [active61.py](active61.py) checks the three rows in §174 on all 244 triples of possible host and live degrees. For a fixed link edge it assigns each other vertex to at most one of its endpoint neighborhoods. It checks all 9,477 assignments at orders eight through ten, then every triangle-free edge pattern on three chosen nonneighbors at each eligible end. The final test uses X and Y for exclusive candidates and C for a common core candidate. With the center, leaves, retained vertex and displayed candidates fixed, enumerate all candidate edges and contacts with the retained vertex. Among K₄-free completions, exactly one each on XY and XYC forces every safe pair to form a triangle. None does on XXY, XYY or XYCC. These patterns test uniqueness and the common-pool bound. They assume an exclusive candidate on each side, supplied by §124 under the failed-exchange hypothesis. The noncore contacts enter separately in the count of at most 24 vertices.
+* [witness60.py](witness60.py) reads the matrix in [RamseyWitness60](../../../lean/MathProofs/Erdos151/RamseyWitness60.lean). The source is [Nagda, Raghavan and Thakurta, §1.1](https://arxiv.org/abs/2603.09172) and their [graph file](https://github.com/google-research/google-research/blob/master/ramsey_number_bounds/improved_bounds/R%283%2C%2013%29%20%3E%3D%2061.txt), Git blob `679cfa6be993281e74844c2e0fd82d9b2e1cfd0d`. Bit 60i + j gives entry (i,j) with indices from zero. The script tests symmetry, the diagonal and disjoint links along edges. It excludes thirteen independent vertices by branching on the largest remaining index and pruning only by cardinality. A different search branches on maximum degree and uses a greedy matching to cover the remaining vertices by edges and singletons. It reproduces [RamseyWitness60Tree](../../../lean/MathProofs/Erdos151/RamseyWitness60Tree.lean) byte for byte. The optional `--write` flag regenerates just that module.
+* [replay60.py](replay60.py) imports neither search. It parses all 209 emitted statements and the 105 trees, uses ordinary sets for the available vertices and checks both children of every split. Two base-60 digits are consumed per cover entry, least significant first. Equal digits denote a singleton. Each leaf must cover every available vertex within the remaining budget. The sole root must exclude no vertices and allow twelve.

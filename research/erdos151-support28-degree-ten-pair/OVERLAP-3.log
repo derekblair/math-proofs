@@ -1,0 +1,14 @@
+ordinary and exceptional chart counts 7 567
+done c 5 rows so far 45328 leaves 776998
+done c 6 rows so far 45328 leaves 835505
+done c 7 rows so far 45328 leaves 838004
+done c 8 rows so far 45328 leaves 838067
+numeric rows [
+  [ '3,0,0,2,5,6,6', 728 ],
+  [ '3,2,0,2,5,9,9', 11419 ],
+  [ '3,2,1,2,5,10,10', 11419 ],
+  [ '3,4,0,2,5,12,12', 33181 ]
+]
+all have low exception spokes? true
+p=3 rows 45328 canonical 9747 q0 canonical 396 q0 cross survivors 7
+all seven have low exceptional spokes; written terminals close all p=3

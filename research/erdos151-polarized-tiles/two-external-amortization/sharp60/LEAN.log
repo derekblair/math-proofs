@@ -1,0 +1,2 @@
+'Erdos151TileAmortization.two_integrals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151TileAmortization.margins' depends on axioms: [propext, Classical.choice, Quot.sound]

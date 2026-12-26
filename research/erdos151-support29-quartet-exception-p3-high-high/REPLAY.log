@@ -1,0 +1,9 @@
+F-link types at degree 8 7
+F-link types at degree 9 49
+high/high P3 packet-order mode 0 raw 2635 {"d0/0/0/2":18,"d0/2/0/1":0,"d0/2/1/0":0,"d0/4/0/0":4,"d1/0/0/3":134,"d1/2/0/2":40,"d1/2/1/1":2,"d1/2/2/0":8,"d1/4/1/0":14,"d1/4/0/1":0,"d1/0/0/0":0} unique 220
+high/high P3 packet-order mode 1 raw 2635 {"d0/0/0/2":18,"d0/2/0/1":0,"d0/2/1/0":0,"d0/4/0/0":4,"d1/0/0/3":134,"d1/2/0/2":40,"d1/2/1/1":2,"d1/2/2/0":8,"d1/4/1/0":14,"d1/4/0/1":0,"d1/0/0/0":0} unique 220
+P3 high/high signed completion mode 0 {"nodes":201615,"max":22,"cap":0,"whole":0}
+P3 high/high signed completion mode 1 {"nodes":438555,"max":22,"cap":0,"whole":0}
+Fano flag positive signed typed-completion passes mode 0
+Fano flag positive signed typed-completion passes mode 1
+PASS adjacent high/high P3 exact packet coverage and replay

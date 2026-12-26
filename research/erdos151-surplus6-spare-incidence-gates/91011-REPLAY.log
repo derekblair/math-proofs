@@ -1,0 +1,3 @@
+F-link types at degree 8 7 {"2,6":1,"2,4":1,"2,2":1,"0,4":2,"0,2":1,"0,0":1}
+F-link types at degree 9 4 {"2,1":2,"2,3":1,"3,0":1}
+PASS ordinary receiver facts and degree-nine terminal {"2:6":1,"2:4":1,"2:2":1,"0:4":2,"0:2":1,"0:0":1} [[1,1],[3,2],[1,1]]

@@ -1,0 +1,1700 @@
+import MathProofs.Erdos151.RamseyClassFast
+
+/-! Representatives 1680 to 1699 of the count triple (7, 19, 37) at 131 edges.
+Every representative is a configuration with one leaf whose certificate the kernel
+checks in parts: the entries, the unknowns in chunks (by the values of their positions and
+the bit masks of their lists), and the remaining conditions. The unknowns are listed once;
+the chunks are cuts of that list. -/
+
+open Erdos151
+
+namespace Erdos151
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1680. A private group that is empty is not listed. -/
+def base3_1680 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {1, 5}, {2, 4}, {4, 5}, {0, 2, 3}, {3, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 1, 3, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1680_nz : NeZero base3_1680.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1680_U : List (Fin base3_1680.n × Fin base3_1680.n) :=
+  [((0 : Fin 13), (0 : Fin 13)), ((0 : Fin 13), (1 : Fin 13)), ((0 : Fin 13), (2 : Fin 13)), ((0 : Fin 13), (3 : Fin 13)), ((0 : Fin 13), (4 : Fin 13)), ((0 : Fin 13), (5 : Fin 13)), ((0 : Fin 13), (6 : Fin 13)), ((0 : Fin 13), (7 : Fin 13)), ((0 : Fin 13), (8 : Fin 13)), ((0 : Fin 13), (9 : Fin 13)), ((0 : Fin 13), (10 : Fin 13)), ((0 : Fin 13), (11 : Fin 13)), ((0 : Fin 13), (12 : Fin 13)), ((1 : Fin 13), (0 : Fin 13)), ((1 : Fin 13), (2 : Fin 13)), ((1 : Fin 13), (3 : Fin 13)), ((1 : Fin 13), (4 : Fin 13)), ((1 : Fin 13), (5 : Fin 13)), ((1 : Fin 13), (6 : Fin 13)), ((1 : Fin 13), (8 : Fin 13)), ((1 : Fin 13), (9 : Fin 13)), ((1 : Fin 13), (10 : Fin 13)), ((1 : Fin 13), (12 : Fin 13)), ((2 : Fin 13), (0 : Fin 13)), ((2 : Fin 13), (1 : Fin 13)), ((2 : Fin 13), (3 : Fin 13)), ((2 : Fin 13), (4 : Fin 13)), ((2 : Fin 13), (5 : Fin 13)), ((2 : Fin 13), (6 : Fin 13)), ((2 : Fin 13), (9 : Fin 13)), ((2 : Fin 13), (10 : Fin 13)), ((2 : Fin 13), (11 : Fin 13)), ((2 : Fin 13), (12 : Fin 13)), ((3 : Fin 13), (0 : Fin 13)), ((3 : Fin 13), (1 : Fin 13)), ((3 : Fin 13), (2 : Fin 13)), ((3 : Fin 13), (4 : Fin 13)), ((3 : Fin 13), (5 : Fin 13)), ((3 : Fin 13), (6 : Fin 13)), ((3 : Fin 13), (7 : Fin 13)), ((3 : Fin 13), (8 : Fin 13)), ((3 : Fin 13), (10 : Fin 13)), ((3 : Fin 13), (12 : Fin 13)), ((4 : Fin 13), (0 : Fin 13)), ((4 : Fin 13), (1 : Fin 13)), ((4 : Fin 13), (2 : Fin 13)), ((4 : Fin 13), (3 : Fin 13)), ((4 : Fin 13), (5 : Fin 13)), ((4 : Fin 13), (6 : Fin 13)), ((4 : Fin 13), (7 : Fin 13)), ((4 : Fin 13), (8 : Fin 13)), ((4 : Fin 13), (9 : Fin 13)), ((4 : Fin 13), (10 : Fin 13)), ((5 : Fin 13), (0 : Fin 13)), ((5 : Fin 13), (1 : Fin 13)), ((5 : Fin 13), (2 : Fin 13)), ((5 : Fin 13), (3 : Fin 13)), ((5 : Fin 13), (4 : Fin 13)), ((5 : Fin 13), (6 : Fin 13)), ((5 : Fin 13), (7 : Fin 13)), ((5 : Fin 13), (8 : Fin 13)), ((5 : Fin 13), (11 : Fin 13)), ((6 : Fin 13), (0 : Fin 13)), ((6 : Fin 13), (1 : Fin 13)), ((6 : Fin 13), (2 : Fin 13)), ((6 : Fin 13), (3 : Fin 13)), ((6 : Fin 13), (4 : Fin 13)), ((6 : Fin 13), (5 : Fin 13)), ((6 : Fin 13), (7 : Fin 13)), ((6 : Fin 13), (9 : Fin 13)), ((6 : Fin 13), (11 : Fin 13)), ((7 : Fin 13), (0 : Fin 13)), ((7 : Fin 13), (3 : Fin 13)), ((7 : Fin 13), (4 : Fin 13)), ((7 : Fin 13), (5 : Fin 13)), ((7 : Fin 13), (6 : Fin 13)), ((7 : Fin 13), (9 : Fin 13)), ((7 : Fin 13), (10 : Fin 13)), ((7 : Fin 13), (12 : Fin 13)), ((8 : Fin 13), (0 : Fin 13)), ((8 : Fin 13), (1 : Fin 13)), ((8 : Fin 13), (3 : Fin 13)), ((8 : Fin 13), (4 : Fin 13)), ((8 : Fin 13), (5 : Fin 13)), ((8 : Fin 13), (9 : Fin 13)), ((8 : Fin 13), (11 : Fin 13)), ((9 : Fin 13), (0 : Fin 13)), ((9 : Fin 13), (1 : Fin 13)), ((9 : Fin 13), (2 : Fin 13)), ((9 : Fin 13), (4 : Fin 13)), ((9 : Fin 13), (6 : Fin 13)), ((9 : Fin 13), (7 : Fin 13)), ((9 : Fin 13), (8 : Fin 13)), ((10 : Fin 13), (0 : Fin 13)), ((10 : Fin 13), (1 : Fin 13)), ((10 : Fin 13), (2 : Fin 13)), ((10 : Fin 13), (3 : Fin 13)), ((10 : Fin 13), (4 : Fin 13)), ((10 : Fin 13), (7 : Fin 13)), ((10 : Fin 13), (11 : Fin 13)), ((11 : Fin 13), (0 : Fin 13)), ((11 : Fin 13), (2 : Fin 13)), ((11 : Fin 13), (5 : Fin 13)), ((11 : Fin 13), (6 : Fin 13)), ((11 : Fin 13), (8 : Fin 13)), ((11 : Fin 13), (10 : Fin 13)), ((12 : Fin 13), (0 : Fin 13)), ((12 : Fin 13), (1 : Fin 13)), ((12 : Fin 13), (2 : Fin 13)), ((12 : Fin 13), (3 : Fin 13)), ((12 : Fin 13), (7 : Fin 13))]
+
+theorem base3_1680_unknowns : base3_1680.unknownList = base3_1680_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1680_leaf : List (Row 13 × ℤ) :=
+  [
+    (.pos (.cap 0), 1), (.pos (.floor {1} [0, 2]), 1), (.pos (.floor {4} [0, 5]), 1),
+    (.pos (.impossibleFloor {0, 1} [0, 1, 2, 7]), 1), (.pos (.contact 0 1), 1), (.pos (.contact 0 3), 1),
+    (.pos (.contact 0 4), 1), (.pos (.nosilent 0 7 1 2), 1), (.pos (.sees 0 5 [6, 8, 10, 12]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1680_leafM : List (List ℕ) :=
+  [[], [5], [33], [], [], [], [], [], [5440]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1680_leafM_ok : base3_1680_leafM = base3_1680_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1680_plainE : base3_1680.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1680_inj : Function.Injective base3_1680.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1680_ok : Leaf.okPart base3_1680 [] base3_1680_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1680_chunk0 : Leaf.unkPartM base3_1680_leaf base3_1680_leafM (List.take 32 base3_1680_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1680_chunk1 : Leaf.unkPartM base3_1680_leaf base3_1680_leafM (List.take 32 (List.drop 32 base3_1680_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1680_chunk2 : Leaf.unkPartM base3_1680_leaf base3_1680_leafM (List.take 32 (List.drop 64 base3_1680_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1680_chunk3 : Leaf.unkPartM base3_1680_leaf base3_1680_leafM (List.take 32 (List.drop 96 base3_1680_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1680_rest : Leaf.restPart base3_1680 base3_1680_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1680_checked : Leaf.check base3_1680 [] base3_1680_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1680) (ok := base3_1680_leaf) (chunks := [(List.take 32 base3_1680_U), (List.take 32 (List.drop 32 base3_1680_U)), (List.take 32 (List.drop 64 base3_1680_U)), (List.take 32 (List.drop 96 base3_1680_U))]) base3_1680_ok rfl ?_ base3_1680_leafM_ok ?_ base3_1680_rest
+  · rw [base3_1680_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1680_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1680_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1680_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1680_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1681. A private group that is empty is not listed. -/
+def base3_1681 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {1, 5}, {3, 5}, {4, 5}, {0, 2, 3}, {2, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 1, 3, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1681_nz : NeZero base3_1681.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1681_U : List (Fin base3_1681.n × Fin base3_1681.n) :=
+  [((0 : Fin 13), (0 : Fin 13)), ((0 : Fin 13), (1 : Fin 13)), ((0 : Fin 13), (2 : Fin 13)), ((0 : Fin 13), (3 : Fin 13)), ((0 : Fin 13), (4 : Fin 13)), ((0 : Fin 13), (5 : Fin 13)), ((0 : Fin 13), (6 : Fin 13)), ((0 : Fin 13), (7 : Fin 13)), ((0 : Fin 13), (8 : Fin 13)), ((0 : Fin 13), (9 : Fin 13)), ((0 : Fin 13), (10 : Fin 13)), ((0 : Fin 13), (11 : Fin 13)), ((0 : Fin 13), (12 : Fin 13)), ((1 : Fin 13), (0 : Fin 13)), ((1 : Fin 13), (2 : Fin 13)), ((1 : Fin 13), (3 : Fin 13)), ((1 : Fin 13), (4 : Fin 13)), ((1 : Fin 13), (5 : Fin 13)), ((1 : Fin 13), (6 : Fin 13)), ((1 : Fin 13), (8 : Fin 13)), ((1 : Fin 13), (9 : Fin 13)), ((1 : Fin 13), (10 : Fin 13)), ((1 : Fin 13), (12 : Fin 13)), ((2 : Fin 13), (0 : Fin 13)), ((2 : Fin 13), (1 : Fin 13)), ((2 : Fin 13), (3 : Fin 13)), ((2 : Fin 13), (4 : Fin 13)), ((2 : Fin 13), (5 : Fin 13)), ((2 : Fin 13), (6 : Fin 13)), ((2 : Fin 13), (9 : Fin 13)), ((2 : Fin 13), (10 : Fin 13)), ((2 : Fin 13), (11 : Fin 13)), ((2 : Fin 13), (12 : Fin 13)), ((3 : Fin 13), (0 : Fin 13)), ((3 : Fin 13), (1 : Fin 13)), ((3 : Fin 13), (2 : Fin 13)), ((3 : Fin 13), (4 : Fin 13)), ((3 : Fin 13), (5 : Fin 13)), ((3 : Fin 13), (6 : Fin 13)), ((3 : Fin 13), (7 : Fin 13)), ((3 : Fin 13), (8 : Fin 13)), ((3 : Fin 13), (9 : Fin 13)), ((3 : Fin 13), (10 : Fin 13)), ((4 : Fin 13), (0 : Fin 13)), ((4 : Fin 13), (1 : Fin 13)), ((4 : Fin 13), (2 : Fin 13)), ((4 : Fin 13), (3 : Fin 13)), ((4 : Fin 13), (5 : Fin 13)), ((4 : Fin 13), (6 : Fin 13)), ((4 : Fin 13), (7 : Fin 13)), ((4 : Fin 13), (8 : Fin 13)), ((4 : Fin 13), (10 : Fin 13)), ((4 : Fin 13), (12 : Fin 13)), ((5 : Fin 13), (0 : Fin 13)), ((5 : Fin 13), (1 : Fin 13)), ((5 : Fin 13), (2 : Fin 13)), ((5 : Fin 13), (3 : Fin 13)), ((5 : Fin 13), (4 : Fin 13)), ((5 : Fin 13), (6 : Fin 13)), ((5 : Fin 13), (7 : Fin 13)), ((5 : Fin 13), (8 : Fin 13)), ((5 : Fin 13), (9 : Fin 13)), ((5 : Fin 13), (11 : Fin 13)), ((6 : Fin 13), (0 : Fin 13)), ((6 : Fin 13), (1 : Fin 13)), ((6 : Fin 13), (2 : Fin 13)), ((6 : Fin 13), (3 : Fin 13)), ((6 : Fin 13), (4 : Fin 13)), ((6 : Fin 13), (5 : Fin 13)), ((6 : Fin 13), (7 : Fin 13)), ((6 : Fin 13), (11 : Fin 13)), ((7 : Fin 13), (0 : Fin 13)), ((7 : Fin 13), (3 : Fin 13)), ((7 : Fin 13), (4 : Fin 13)), ((7 : Fin 13), (5 : Fin 13)), ((7 : Fin 13), (6 : Fin 13)), ((7 : Fin 13), (9 : Fin 13)), ((7 : Fin 13), (10 : Fin 13)), ((7 : Fin 13), (12 : Fin 13)), ((8 : Fin 13), (0 : Fin 13)), ((8 : Fin 13), (1 : Fin 13)), ((8 : Fin 13), (3 : Fin 13)), ((8 : Fin 13), (4 : Fin 13)), ((8 : Fin 13), (5 : Fin 13)), ((8 : Fin 13), (11 : Fin 13)), ((9 : Fin 13), (0 : Fin 13)), ((9 : Fin 13), (1 : Fin 13)), ((9 : Fin 13), (2 : Fin 13)), ((9 : Fin 13), (3 : Fin 13)), ((9 : Fin 13), (5 : Fin 13)), ((9 : Fin 13), (7 : Fin 13)), ((10 : Fin 13), (0 : Fin 13)), ((10 : Fin 13), (1 : Fin 13)), ((10 : Fin 13), (2 : Fin 13)), ((10 : Fin 13), (3 : Fin 13)), ((10 : Fin 13), (4 : Fin 13)), ((10 : Fin 13), (7 : Fin 13)), ((10 : Fin 13), (11 : Fin 13)), ((11 : Fin 13), (0 : Fin 13)), ((11 : Fin 13), (2 : Fin 13)), ((11 : Fin 13), (5 : Fin 13)), ((11 : Fin 13), (6 : Fin 13)), ((11 : Fin 13), (8 : Fin 13)), ((11 : Fin 13), (10 : Fin 13)), ((12 : Fin 13), (0 : Fin 13)), ((12 : Fin 13), (1 : Fin 13)), ((12 : Fin 13), (2 : Fin 13)), ((12 : Fin 13), (4 : Fin 13)), ((12 : Fin 13), (7 : Fin 13))]
+
+theorem base3_1681_unknowns : base3_1681.unknownList = base3_1681_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1681_leaf : List (Row 13 × ℤ) :=
+  [
+    (.pos (.cap 0), 1), (.pos (.floor (∅ : Finset (Fin 6)) [0]), 1), (.pos (.floor {0} [0, 1]), 1),
+    (.pos (.impossibleFloor {0, 1} [0, 1, 2, 7]), 1), (.pos (.contact 0 2), 1), (.pos (.contact 0 3), 1),
+    (.pos (.contact 0 4), 1), (.pos (.contact 0 5), 1), (.pos (.nosilent 0 7 1 2), 1),
+    (.pos (.sees 0 5 [6, 8, 9, 10, 12]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1681_leafM : List (List ℕ) :=
+  [[], [1], [3], [], [], [], [], [], [], [5952]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1681_leafM_ok : base3_1681_leafM = base3_1681_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1681_plainE : base3_1681.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1681_inj : Function.Injective base3_1681.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1681_ok : Leaf.okPart base3_1681 [] base3_1681_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1681_chunk0 : Leaf.unkPartM base3_1681_leaf base3_1681_leafM (List.take 32 base3_1681_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1681_chunk1 : Leaf.unkPartM base3_1681_leaf base3_1681_leafM (List.take 32 (List.drop 32 base3_1681_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1681_chunk2 : Leaf.unkPartM base3_1681_leaf base3_1681_leafM (List.take 32 (List.drop 64 base3_1681_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1681_chunk3 : Leaf.unkPartM base3_1681_leaf base3_1681_leafM (List.take 32 (List.drop 96 base3_1681_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1681_rest : Leaf.restPart base3_1681 base3_1681_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1681_checked : Leaf.check base3_1681 [] base3_1681_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1681) (ok := base3_1681_leaf) (chunks := [(List.take 32 base3_1681_U), (List.take 32 (List.drop 32 base3_1681_U)), (List.take 32 (List.drop 64 base3_1681_U)), (List.take 32 (List.drop 96 base3_1681_U))]) base3_1681_ok rfl ?_ base3_1681_leafM_ok ?_ base3_1681_rest
+  · rw [base3_1681_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1681_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1681_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1681_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1681_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1682. A private group that is empty is not listed. -/
+def base3_1682 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 4}, {2, 5}, {3, 5}, {4, 5}, {0, 1, 2}, {1, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 2, 1, 2, 1, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1682_nz : NeZero base3_1682.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1682_U : List (Fin base3_1682.n × Fin base3_1682.n) :=
+  [((0 : Fin 13), (0 : Fin 13)), ((0 : Fin 13), (1 : Fin 13)), ((0 : Fin 13), (2 : Fin 13)), ((0 : Fin 13), (3 : Fin 13)), ((0 : Fin 13), (4 : Fin 13)), ((0 : Fin 13), (5 : Fin 13)), ((0 : Fin 13), (6 : Fin 13)), ((0 : Fin 13), (7 : Fin 13)), ((0 : Fin 13), (8 : Fin 13)), ((0 : Fin 13), (9 : Fin 13)), ((0 : Fin 13), (10 : Fin 13)), ((0 : Fin 13), (11 : Fin 13)), ((0 : Fin 13), (12 : Fin 13)), ((1 : Fin 13), (0 : Fin 13)), ((1 : Fin 13), (2 : Fin 13)), ((1 : Fin 13), (3 : Fin 13)), ((1 : Fin 13), (4 : Fin 13)), ((1 : Fin 13), (5 : Fin 13)), ((1 : Fin 13), (6 : Fin 13)), ((1 : Fin 13), (8 : Fin 13)), ((1 : Fin 13), (9 : Fin 13)), ((1 : Fin 13), (10 : Fin 13)), ((1 : Fin 13), (12 : Fin 13)), ((2 : Fin 13), (0 : Fin 13)), ((2 : Fin 13), (1 : Fin 13)), ((2 : Fin 13), (3 : Fin 13)), ((2 : Fin 13), (4 : Fin 13)), ((2 : Fin 13), (5 : Fin 13)), ((2 : Fin 13), (6 : Fin 13)), ((2 : Fin 13), (7 : Fin 13)), ((2 : Fin 13), (8 : Fin 13)), ((2 : Fin 13), (9 : Fin 13)), ((2 : Fin 13), (10 : Fin 13)), ((3 : Fin 13), (0 : Fin 13)), ((3 : Fin 13), (1 : Fin 13)), ((3 : Fin 13), (2 : Fin 13)), ((3 : Fin 13), (4 : Fin 13)), ((3 : Fin 13), (5 : Fin 13)), ((3 : Fin 13), (6 : Fin 13)), ((3 : Fin 13), (7 : Fin 13)), ((3 : Fin 13), (9 : Fin 13)), ((3 : Fin 13), (10 : Fin 13)), ((3 : Fin 13), (12 : Fin 13)), ((4 : Fin 13), (0 : Fin 13)), ((4 : Fin 13), (1 : Fin 13)), ((4 : Fin 13), (2 : Fin 13)), ((4 : Fin 13), (3 : Fin 13)), ((4 : Fin 13), (5 : Fin 13)), ((4 : Fin 13), (6 : Fin 13)), ((4 : Fin 13), (7 : Fin 13)), ((4 : Fin 13), (8 : Fin 13)), ((4 : Fin 13), (10 : Fin 13)), ((4 : Fin 13), (11 : Fin 13)), ((4 : Fin 13), (12 : Fin 13)), ((5 : Fin 13), (0 : Fin 13)), ((5 : Fin 13), (1 : Fin 13)), ((5 : Fin 13), (2 : Fin 13)), ((5 : Fin 13), (3 : Fin 13)), ((5 : Fin 13), (4 : Fin 13)), ((5 : Fin 13), (6 : Fin 13)), ((5 : Fin 13), (8 : Fin 13)), ((5 : Fin 13), (9 : Fin 13)), ((5 : Fin 13), (11 : Fin 13)), ((6 : Fin 13), (0 : Fin 13)), ((6 : Fin 13), (1 : Fin 13)), ((6 : Fin 13), (2 : Fin 13)), ((6 : Fin 13), (3 : Fin 13)), ((6 : Fin 13), (4 : Fin 13)), ((6 : Fin 13), (5 : Fin 13)), ((6 : Fin 13), (7 : Fin 13)), ((6 : Fin 13), (11 : Fin 13)), ((7 : Fin 13), (0 : Fin 13)), ((7 : Fin 13), (2 : Fin 13)), ((7 : Fin 13), (3 : Fin 13)), ((7 : Fin 13), (4 : Fin 13)), ((7 : Fin 13), (6 : Fin 13)), ((7 : Fin 13), (8 : Fin 13)), ((7 : Fin 13), (9 : Fin 13)), ((8 : Fin 13), (0 : Fin 13)), ((8 : Fin 13), (1 : Fin 13)), ((8 : Fin 13), (2 : Fin 13)), ((8 : Fin 13), (4 : Fin 13)), ((8 : Fin 13), (5 : Fin 13)), ((8 : Fin 13), (7 : Fin 13)), ((9 : Fin 13), (0 : Fin 13)), ((9 : Fin 13), (1 : Fin 13)), ((9 : Fin 13), (2 : Fin 13)), ((9 : Fin 13), (3 : Fin 13)), ((9 : Fin 13), (5 : Fin 13)), ((9 : Fin 13), (7 : Fin 13)), ((9 : Fin 13), (11 : Fin 13)), ((10 : Fin 13), (0 : Fin 13)), ((10 : Fin 13), (1 : Fin 13)), ((10 : Fin 13), (2 : Fin 13)), ((10 : Fin 13), (3 : Fin 13)), ((10 : Fin 13), (4 : Fin 13)), ((10 : Fin 13), (11 : Fin 13)), ((11 : Fin 13), (0 : Fin 13)), ((11 : Fin 13), (4 : Fin 13)), ((11 : Fin 13), (5 : Fin 13)), ((11 : Fin 13), (6 : Fin 13)), ((11 : Fin 13), (9 : Fin 13)), ((11 : Fin 13), (10 : Fin 13)), ((12 : Fin 13), (0 : Fin 13)), ((12 : Fin 13), (1 : Fin 13)), ((12 : Fin 13), (3 : Fin 13)), ((12 : Fin 13), (4 : Fin 13))]
+
+theorem base3_1682_unknowns : base3_1682.unknownList = base3_1682_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1682_leaf : List (Row 13 × ℤ) :=
+  [
+    (.pos (.cap 0), 1), (.pos (.cap 1), 1), (.pos (.floor {0, 2} [0, 1, 3]), 1),
+    (.pos (.floor {0, 4} [0, 1, 5, 7]), 1), (.pos (.contact 0 2), 1), (.pos (.contact 0 4), 1),
+    (.pos (.pair 1 2 (none : Option (Fin 13))), 1), (.pos (.pair 1 4 (none : Option (Fin 13))), 1), (.pos (.sees 0 5 [6, 8, 9, 10, 12]), 1),
+    (.pos (.sees 1 5 [6, 8, 9, 10, 12]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1682_leafM : List (List ℕ) :=
+  [[], [], [11], [163], [], [], [], [], [5952], [5952]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1682_leafM_ok : base3_1682_leafM = base3_1682_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1682_plainE : base3_1682.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1682_inj : Function.Injective base3_1682.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1682_ok : Leaf.okPart base3_1682 [] base3_1682_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1682_chunk0 : Leaf.unkPartM base3_1682_leaf base3_1682_leafM (List.take 32 base3_1682_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1682_chunk1 : Leaf.unkPartM base3_1682_leaf base3_1682_leafM (List.take 32 (List.drop 32 base3_1682_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1682_chunk2 : Leaf.unkPartM base3_1682_leaf base3_1682_leafM (List.take 32 (List.drop 64 base3_1682_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1682_chunk3 : Leaf.unkPartM base3_1682_leaf base3_1682_leafM (List.take 32 (List.drop 96 base3_1682_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1682_rest : Leaf.restPart base3_1682 base3_1682_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1682_checked : Leaf.check base3_1682 [] base3_1682_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1682) (ok := base3_1682_leaf) (chunks := [(List.take 32 base3_1682_U), (List.take 32 (List.drop 32 base3_1682_U)), (List.take 32 (List.drop 64 base3_1682_U)), (List.take 32 (List.drop 96 base3_1682_U))]) base3_1682_ok rfl ?_ base3_1682_leafM_ok ?_ base3_1682_rest
+  · rw [base3_1682_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1682_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1682_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1682_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1682_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1683. A private group that is empty is not listed. -/
+def base3_1683 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 4}, {1, 4}, {2, 5}, {3, 5}, {4, 5}, {0, 1, 2}, {0, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 1, 2, 1, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1683_nz : NeZero base3_1683.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1683_U : List (Fin base3_1683.n × Fin base3_1683.n) :=
+  [((0 : Fin 14), (0 : Fin 14)), ((0 : Fin 14), (1 : Fin 14)), ((0 : Fin 14), (2 : Fin 14)), ((0 : Fin 14), (3 : Fin 14)), ((0 : Fin 14), (4 : Fin 14)), ((0 : Fin 14), (5 : Fin 14)), ((0 : Fin 14), (6 : Fin 14)), ((0 : Fin 14), (7 : Fin 14)), ((0 : Fin 14), (8 : Fin 14)), ((0 : Fin 14), (9 : Fin 14)), ((0 : Fin 14), (10 : Fin 14)), ((0 : Fin 14), (11 : Fin 14)), ((0 : Fin 14), (12 : Fin 14)), ((0 : Fin 14), (13 : Fin 14)), ((1 : Fin 14), (0 : Fin 14)), ((1 : Fin 14), (2 : Fin 14)), ((1 : Fin 14), (3 : Fin 14)), ((1 : Fin 14), (4 : Fin 14)), ((1 : Fin 14), (5 : Fin 14)), ((1 : Fin 14), (6 : Fin 14)), ((1 : Fin 14), (8 : Fin 14)), ((1 : Fin 14), (9 : Fin 14)), ((1 : Fin 14), (10 : Fin 14)), ((1 : Fin 14), (11 : Fin 14)), ((2 : Fin 14), (0 : Fin 14)), ((2 : Fin 14), (1 : Fin 14)), ((2 : Fin 14), (3 : Fin 14)), ((2 : Fin 14), (4 : Fin 14)), ((2 : Fin 14), (5 : Fin 14)), ((2 : Fin 14), (6 : Fin 14)), ((2 : Fin 14), (7 : Fin 14)), ((2 : Fin 14), (9 : Fin 14)), ((2 : Fin 14), (10 : Fin 14)), ((2 : Fin 14), (11 : Fin 14)), ((2 : Fin 14), (13 : Fin 14)), ((3 : Fin 14), (0 : Fin 14)), ((3 : Fin 14), (1 : Fin 14)), ((3 : Fin 14), (2 : Fin 14)), ((3 : Fin 14), (4 : Fin 14)), ((3 : Fin 14), (5 : Fin 14)), ((3 : Fin 14), (6 : Fin 14)), ((3 : Fin 14), (7 : Fin 14)), ((3 : Fin 14), (8 : Fin 14)), ((3 : Fin 14), (10 : Fin 14)), ((3 : Fin 14), (11 : Fin 14)), ((3 : Fin 14), (13 : Fin 14)), ((4 : Fin 14), (0 : Fin 14)), ((4 : Fin 14), (1 : Fin 14)), ((4 : Fin 14), (2 : Fin 14)), ((4 : Fin 14), (3 : Fin 14)), ((4 : Fin 14), (5 : Fin 14)), ((4 : Fin 14), (6 : Fin 14)), ((4 : Fin 14), (7 : Fin 14)), ((4 : Fin 14), (8 : Fin 14)), ((4 : Fin 14), (9 : Fin 14)), ((4 : Fin 14), (11 : Fin 14)), ((4 : Fin 14), (12 : Fin 14)), ((4 : Fin 14), (13 : Fin 14)), ((5 : Fin 14), (0 : Fin 14)), ((5 : Fin 14), (1 : Fin 14)), ((5 : Fin 14), (2 : Fin 14)), ((5 : Fin 14), (3 : Fin 14)), ((5 : Fin 14), (4 : Fin 14)), ((5 : Fin 14), (6 : Fin 14)), ((5 : Fin 14), (9 : Fin 14)), ((5 : Fin 14), (10 : Fin 14)), ((5 : Fin 14), (12 : Fin 14)), ((6 : Fin 14), (0 : Fin 14)), ((6 : Fin 14), (1 : Fin 14)), ((6 : Fin 14), (2 : Fin 14)), ((6 : Fin 14), (3 : Fin 14)), ((6 : Fin 14), (4 : Fin 14)), ((6 : Fin 14), (5 : Fin 14)), ((6 : Fin 14), (7 : Fin 14)), ((6 : Fin 14), (8 : Fin 14)), ((6 : Fin 14), (12 : Fin 14)), ((7 : Fin 14), (0 : Fin 14)), ((7 : Fin 14), (2 : Fin 14)), ((7 : Fin 14), (3 : Fin 14)), ((7 : Fin 14), (4 : Fin 14)), ((7 : Fin 14), (6 : Fin 14)), ((7 : Fin 14), (9 : Fin 14)), ((7 : Fin 14), (10 : Fin 14)), ((8 : Fin 14), (0 : Fin 14)), ((8 : Fin 14), (1 : Fin 14)), ((8 : Fin 14), (3 : Fin 14)), ((8 : Fin 14), (4 : Fin 14)), ((8 : Fin 14), (6 : Fin 14)), ((8 : Fin 14), (9 : Fin 14)), ((8 : Fin 14), (10 : Fin 14)), ((9 : Fin 14), (0 : Fin 14)), ((9 : Fin 14), (1 : Fin 14)), ((9 : Fin 14), (2 : Fin 14)), ((9 : Fin 14), (4 : Fin 14)), ((9 : Fin 14), (5 : Fin 14)), ((9 : Fin 14), (7 : Fin 14)), ((9 : Fin 14), (8 : Fin 14)), ((10 : Fin 14), (0 : Fin 14)), ((10 : Fin 14), (1 : Fin 14)), ((10 : Fin 14), (2 : Fin 14)), ((10 : Fin 14), (3 : Fin 14)), ((10 : Fin 14), (5 : Fin 14)), ((10 : Fin 14), (7 : Fin 14)), ((10 : Fin 14), (8 : Fin 14)), ((10 : Fin 14), (12 : Fin 14)), ((11 : Fin 14), (0 : Fin 14)), ((11 : Fin 14), (1 : Fin 14)), ((11 : Fin 14), (2 : Fin 14)), ((11 : Fin 14), (3 : Fin 14)), ((11 : Fin 14), (4 : Fin 14)), ((11 : Fin 14), (12 : Fin 14)), ((12 : Fin 14), (0 : Fin 14)), ((12 : Fin 14), (4 : Fin 14)), ((12 : Fin 14), (5 : Fin 14)), ((12 : Fin 14), (6 : Fin 14)), ((12 : Fin 14), (10 : Fin 14)), ((12 : Fin 14), (11 : Fin 14)), ((13 : Fin 14), (0 : Fin 14)), ((13 : Fin 14), (2 : Fin 14)), ((13 : Fin 14), (3 : Fin 14)), ((13 : Fin 14), (4 : Fin 14))]
+
+theorem base3_1683_unknowns : base3_1683.unknownList = base3_1683_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1683_leaf : List (Row 14 × ℤ) :=
+  [
+    (.pos (.cap 0), 2), (.pos (.cap 1), 1), (.pos (.cap 2), 1),
+    (.pos (.floor {0, 3} [0, 1, 4]), 1), (.pos (.floor {1, 3} [0, 2, 4]), 1), (.pos (.floor {0, 1, 2} [0, 1, 2, 3, 12]), 1),
+    (.pos (.floor {0, 1, 4} [0, 1, 2, 5, 7, 8]), 1), (.pos (.contact 0 3), 1), (.pos (.contact 0 5), 1),
+    (.pos (.sees 0 5 [6, 9, 10, 11, 13]), 2), (.pos (.sees 1 5 [6, 9, 10, 11, 13]), 1), (.pos (.sees 2 5 [6, 9, 10, 11, 13]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1683_leafM : List (List ℕ) :=
+  [[], [], [], [19], [21], [4111], [423], [], [], [11840], [11840], [11840]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1683_leafM_ok : base3_1683_leafM = base3_1683_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1683_plainE : base3_1683.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1683_inj : Function.Injective base3_1683.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1683_ok : Leaf.okPart base3_1683 [] base3_1683_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1683_chunk0 : Leaf.unkPartM base3_1683_leaf base3_1683_leafM (List.take 32 base3_1683_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1683_chunk1 : Leaf.unkPartM base3_1683_leaf base3_1683_leafM (List.take 32 (List.drop 32 base3_1683_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1683_chunk2 : Leaf.unkPartM base3_1683_leaf base3_1683_leafM (List.take 32 (List.drop 64 base3_1683_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1683_chunk3 : Leaf.unkPartM base3_1683_leaf base3_1683_leafM (List.take 32 (List.drop 96 base3_1683_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1683_rest : Leaf.restPart base3_1683 base3_1683_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1683_checked : Leaf.check base3_1683 [] base3_1683_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1683) (ok := base3_1683_leaf) (chunks := [(List.take 32 base3_1683_U), (List.take 32 (List.drop 32 base3_1683_U)), (List.take 32 (List.drop 64 base3_1683_U)), (List.take 32 (List.drop 96 base3_1683_U))]) base3_1683_ok rfl ?_ base3_1683_leafM_ok ?_ base3_1683_rest
+  · rw [base3_1683_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1683_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1683_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1683_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1683_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1684. A private group that is empty is not listed. -/
+def base3_1684 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 4}, {1, 5}, {2, 5}, {3, 4}, {3, 5}, {4, 5}, {0, 1, 2}, {0, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1684_nz : NeZero base3_1684.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1684_U : List (Fin base3_1684.n × Fin base3_1684.n) :=
+  [((0 : Fin 15), (0 : Fin 15)), ((0 : Fin 15), (1 : Fin 15)), ((0 : Fin 15), (2 : Fin 15)), ((0 : Fin 15), (3 : Fin 15)), ((0 : Fin 15), (4 : Fin 15)), ((0 : Fin 15), (5 : Fin 15)), ((0 : Fin 15), (6 : Fin 15)), ((0 : Fin 15), (7 : Fin 15)), ((0 : Fin 15), (8 : Fin 15)), ((0 : Fin 15), (9 : Fin 15)), ((0 : Fin 15), (10 : Fin 15)), ((0 : Fin 15), (11 : Fin 15)), ((0 : Fin 15), (12 : Fin 15)), ((0 : Fin 15), (13 : Fin 15)), ((0 : Fin 15), (14 : Fin 15)), ((1 : Fin 15), (0 : Fin 15)), ((1 : Fin 15), (2 : Fin 15)), ((1 : Fin 15), (3 : Fin 15)), ((1 : Fin 15), (4 : Fin 15)), ((1 : Fin 15), (5 : Fin 15)), ((1 : Fin 15), (6 : Fin 15)), ((1 : Fin 15), (8 : Fin 15)), ((1 : Fin 15), (9 : Fin 15)), ((1 : Fin 15), (10 : Fin 15)), ((1 : Fin 15), (11 : Fin 15)), ((1 : Fin 15), (12 : Fin 15)), ((2 : Fin 15), (0 : Fin 15)), ((2 : Fin 15), (1 : Fin 15)), ((2 : Fin 15), (3 : Fin 15)), ((2 : Fin 15), (4 : Fin 15)), ((2 : Fin 15), (5 : Fin 15)), ((2 : Fin 15), (6 : Fin 15)), ((2 : Fin 15), (7 : Fin 15)), ((2 : Fin 15), (9 : Fin 15)), ((2 : Fin 15), (10 : Fin 15)), ((2 : Fin 15), (11 : Fin 15)), ((2 : Fin 15), (12 : Fin 15)), ((2 : Fin 15), (14 : Fin 15)), ((3 : Fin 15), (0 : Fin 15)), ((3 : Fin 15), (1 : Fin 15)), ((3 : Fin 15), (2 : Fin 15)), ((3 : Fin 15), (4 : Fin 15)), ((3 : Fin 15), (5 : Fin 15)), ((3 : Fin 15), (6 : Fin 15)), ((3 : Fin 15), (7 : Fin 15)), ((3 : Fin 15), (8 : Fin 15)), ((3 : Fin 15), (10 : Fin 15)), ((3 : Fin 15), (11 : Fin 15)), ((3 : Fin 15), (12 : Fin 15)), ((3 : Fin 15), (14 : Fin 15)), ((4 : Fin 15), (0 : Fin 15)), ((4 : Fin 15), (1 : Fin 15)), ((4 : Fin 15), (2 : Fin 15)), ((4 : Fin 15), (3 : Fin 15)), ((4 : Fin 15), (5 : Fin 15)), ((4 : Fin 15), (6 : Fin 15)), ((4 : Fin 15), (7 : Fin 15)), ((4 : Fin 15), (8 : Fin 15)), ((4 : Fin 15), (9 : Fin 15)), ((4 : Fin 15), (12 : Fin 15)), ((4 : Fin 15), (13 : Fin 15)), ((4 : Fin 15), (14 : Fin 15)), ((5 : Fin 15), (0 : Fin 15)), ((5 : Fin 15), (1 : Fin 15)), ((5 : Fin 15), (2 : Fin 15)), ((5 : Fin 15), (3 : Fin 15)), ((5 : Fin 15), (4 : Fin 15)), ((5 : Fin 15), (6 : Fin 15)), ((5 : Fin 15), (8 : Fin 15)), ((5 : Fin 15), (9 : Fin 15)), ((5 : Fin 15), (11 : Fin 15)), ((5 : Fin 15), (13 : Fin 15)), ((6 : Fin 15), (0 : Fin 15)), ((6 : Fin 15), (1 : Fin 15)), ((6 : Fin 15), (2 : Fin 15)), ((6 : Fin 15), (3 : Fin 15)), ((6 : Fin 15), (4 : Fin 15)), ((6 : Fin 15), (5 : Fin 15)), ((6 : Fin 15), (7 : Fin 15)), ((6 : Fin 15), (10 : Fin 15)), ((6 : Fin 15), (13 : Fin 15)), ((7 : Fin 15), (0 : Fin 15)), ((7 : Fin 15), (2 : Fin 15)), ((7 : Fin 15), (3 : Fin 15)), ((7 : Fin 15), (4 : Fin 15)), ((7 : Fin 15), (6 : Fin 15)), ((7 : Fin 15), (8 : Fin 15)), ((7 : Fin 15), (9 : Fin 15)), ((7 : Fin 15), (11 : Fin 15)), ((8 : Fin 15), (0 : Fin 15)), ((8 : Fin 15), (1 : Fin 15)), ((8 : Fin 15), (3 : Fin 15)), ((8 : Fin 15), (4 : Fin 15)), ((8 : Fin 15), (5 : Fin 15)), ((8 : Fin 15), (7 : Fin 15)), ((8 : Fin 15), (10 : Fin 15)), ((9 : Fin 15), (0 : Fin 15)), ((9 : Fin 15), (1 : Fin 15)), ((9 : Fin 15), (2 : Fin 15)), ((9 : Fin 15), (4 : Fin 15)), ((9 : Fin 15), (5 : Fin 15)), ((9 : Fin 15), (7 : Fin 15)), ((9 : Fin 15), (10 : Fin 15)), ((10 : Fin 15), (0 : Fin 15)), ((10 : Fin 15), (1 : Fin 15)), ((10 : Fin 15), (2 : Fin 15)), ((10 : Fin 15), (3 : Fin 15)), ((10 : Fin 15), (6 : Fin 15)), ((10 : Fin 15), (8 : Fin 15)), ((10 : Fin 15), (9 : Fin 15)), ((10 : Fin 15), (13 : Fin 15)), ((11 : Fin 15), (0 : Fin 15)), ((11 : Fin 15), (1 : Fin 15)), ((11 : Fin 15), (2 : Fin 15)), ((11 : Fin 15), (3 : Fin 15)), ((11 : Fin 15), (5 : Fin 15)), ((11 : Fin 15), (7 : Fin 15)), ((11 : Fin 15), (13 : Fin 15)), ((12 : Fin 15), (0 : Fin 15)), ((12 : Fin 15), (1 : Fin 15)), ((12 : Fin 15), (2 : Fin 15)), ((12 : Fin 15), (3 : Fin 15)), ((12 : Fin 15), (4 : Fin 15)), ((12 : Fin 15), (13 : Fin 15)), ((13 : Fin 15), (0 : Fin 15)), ((13 : Fin 15), (4 : Fin 15)), ((13 : Fin 15), (5 : Fin 15)), ((13 : Fin 15), (6 : Fin 15)), ((13 : Fin 15), (10 : Fin 15)), ((13 : Fin 15), (11 : Fin 15)), ((13 : Fin 15), (12 : Fin 15)), ((14 : Fin 15), (0 : Fin 15)), ((14 : Fin 15), (2 : Fin 15)), ((14 : Fin 15), (3 : Fin 15)), ((14 : Fin 15), (4 : Fin 15))]
+
+theorem base3_1684_unknowns : base3_1684.unknownList = base3_1684_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1684_leaf : List (Row 15 × ℤ) :=
+  [
+    (.pos (.cap 0), 1), (.pos (.floor {2} [0, 3]), 1), (.pos (.floor {4} [0, 5]), 1),
+    (.pos (.contact 0 1), 1), (.pos (.contact 0 2), 1), (.pos (.contact 0 4), 1),
+    (.pos (.sees 0 5 [6, 8, 9, 11, 12, 14]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1684_leafM : List (List ℕ) :=
+  [[], [9], [33], [], [], [], [23360]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1684_leafM_ok : base3_1684_leafM = base3_1684_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1684_plainE : base3_1684.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1684_inj : Function.Injective base3_1684.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1684_ok : Leaf.okPart base3_1684 [] base3_1684_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1684_chunk0 : Leaf.unkPartM base3_1684_leaf base3_1684_leafM (List.take 32 base3_1684_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1684_chunk1 : Leaf.unkPartM base3_1684_leaf base3_1684_leafM (List.take 32 (List.drop 32 base3_1684_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1684_chunk2 : Leaf.unkPartM base3_1684_leaf base3_1684_leafM (List.take 32 (List.drop 64 base3_1684_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1684_chunk3 : Leaf.unkPartM base3_1684_leaf base3_1684_leafM (List.take 32 (List.drop 96 base3_1684_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 4. -/
+theorem base3_1684_chunk4 : Leaf.unkPartM base3_1684_leaf base3_1684_leafM (List.take 32 (List.drop 128 base3_1684_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1684_rest : Leaf.restPart base3_1684 base3_1684_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1684_checked : Leaf.check base3_1684 [] base3_1684_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1684) (ok := base3_1684_leaf) (chunks := [(List.take 32 base3_1684_U), (List.take 32 (List.drop 32 base3_1684_U)), (List.take 32 (List.drop 64 base3_1684_U)), (List.take 32 (List.drop 96 base3_1684_U)), (List.take 32 (List.drop 128 base3_1684_U))]) base3_1684_ok rfl ?_ base3_1684_leafM_ok ?_ base3_1684_rest
+  · rw [base3_1684_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1684_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1684_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1684_chunk2
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1684_chunk3
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1684_chunk4
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1685. A private group that is empty is not listed. -/
+def base3_1685 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 4}, {0, 5}, {1, 4}, {3, 5}, {4, 5}, {0, 1, 2}, {2, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 1, 2, 1, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1685_nz : NeZero base3_1685.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1685_U : List (Fin base3_1685.n × Fin base3_1685.n) :=
+  [((0 : Fin 14), (0 : Fin 14)), ((0 : Fin 14), (1 : Fin 14)), ((0 : Fin 14), (2 : Fin 14)), ((0 : Fin 14), (3 : Fin 14)), ((0 : Fin 14), (4 : Fin 14)), ((0 : Fin 14), (5 : Fin 14)), ((0 : Fin 14), (6 : Fin 14)), ((0 : Fin 14), (7 : Fin 14)), ((0 : Fin 14), (8 : Fin 14)), ((0 : Fin 14), (9 : Fin 14)), ((0 : Fin 14), (10 : Fin 14)), ((0 : Fin 14), (11 : Fin 14)), ((0 : Fin 14), (12 : Fin 14)), ((0 : Fin 14), (13 : Fin 14)), ((1 : Fin 14), (0 : Fin 14)), ((1 : Fin 14), (2 : Fin 14)), ((1 : Fin 14), (3 : Fin 14)), ((1 : Fin 14), (4 : Fin 14)), ((1 : Fin 14), (5 : Fin 14)), ((1 : Fin 14), (6 : Fin 14)), ((1 : Fin 14), (9 : Fin 14)), ((1 : Fin 14), (10 : Fin 14)), ((1 : Fin 14), (11 : Fin 14)), ((1 : Fin 14), (13 : Fin 14)), ((2 : Fin 14), (0 : Fin 14)), ((2 : Fin 14), (1 : Fin 14)), ((2 : Fin 14), (3 : Fin 14)), ((2 : Fin 14), (4 : Fin 14)), ((2 : Fin 14), (5 : Fin 14)), ((2 : Fin 14), (6 : Fin 14)), ((2 : Fin 14), (7 : Fin 14)), ((2 : Fin 14), (8 : Fin 14)), ((2 : Fin 14), (10 : Fin 14)), ((2 : Fin 14), (11 : Fin 14)), ((2 : Fin 14), (13 : Fin 14)), ((3 : Fin 14), (0 : Fin 14)), ((3 : Fin 14), (1 : Fin 14)), ((3 : Fin 14), (2 : Fin 14)), ((3 : Fin 14), (4 : Fin 14)), ((3 : Fin 14), (5 : Fin 14)), ((3 : Fin 14), (6 : Fin 14)), ((3 : Fin 14), (7 : Fin 14)), ((3 : Fin 14), (8 : Fin 14)), ((3 : Fin 14), (9 : Fin 14)), ((3 : Fin 14), (10 : Fin 14)), ((3 : Fin 14), (11 : Fin 14)), ((4 : Fin 14), (0 : Fin 14)), ((4 : Fin 14), (1 : Fin 14)), ((4 : Fin 14), (2 : Fin 14)), ((4 : Fin 14), (3 : Fin 14)), ((4 : Fin 14), (5 : Fin 14)), ((4 : Fin 14), (6 : Fin 14)), ((4 : Fin 14), (7 : Fin 14)), ((4 : Fin 14), (8 : Fin 14)), ((4 : Fin 14), (9 : Fin 14)), ((4 : Fin 14), (11 : Fin 14)), ((4 : Fin 14), (12 : Fin 14)), ((4 : Fin 14), (13 : Fin 14)), ((5 : Fin 14), (0 : Fin 14)), ((5 : Fin 14), (1 : Fin 14)), ((5 : Fin 14), (2 : Fin 14)), ((5 : Fin 14), (3 : Fin 14)), ((5 : Fin 14), (4 : Fin 14)), ((5 : Fin 14), (6 : Fin 14)), ((5 : Fin 14), (8 : Fin 14)), ((5 : Fin 14), (10 : Fin 14)), ((5 : Fin 14), (12 : Fin 14)), ((6 : Fin 14), (0 : Fin 14)), ((6 : Fin 14), (1 : Fin 14)), ((6 : Fin 14), (2 : Fin 14)), ((6 : Fin 14), (3 : Fin 14)), ((6 : Fin 14), (4 : Fin 14)), ((6 : Fin 14), (5 : Fin 14)), ((6 : Fin 14), (7 : Fin 14)), ((6 : Fin 14), (9 : Fin 14)), ((6 : Fin 14), (12 : Fin 14)), ((7 : Fin 14), (0 : Fin 14)), ((7 : Fin 14), (2 : Fin 14)), ((7 : Fin 14), (3 : Fin 14)), ((7 : Fin 14), (4 : Fin 14)), ((7 : Fin 14), (6 : Fin 14)), ((7 : Fin 14), (10 : Fin 14)), ((8 : Fin 14), (0 : Fin 14)), ((8 : Fin 14), (2 : Fin 14)), ((8 : Fin 14), (3 : Fin 14)), ((8 : Fin 14), (4 : Fin 14)), ((8 : Fin 14), (5 : Fin 14)), ((8 : Fin 14), (9 : Fin 14)), ((9 : Fin 14), (0 : Fin 14)), ((9 : Fin 14), (1 : Fin 14)), ((9 : Fin 14), (3 : Fin 14)), ((9 : Fin 14), (4 : Fin 14)), ((9 : Fin 14), (6 : Fin 14)), ((9 : Fin 14), (8 : Fin 14)), ((9 : Fin 14), (10 : Fin 14)), ((10 : Fin 14), (0 : Fin 14)), ((10 : Fin 14), (1 : Fin 14)), ((10 : Fin 14), (2 : Fin 14)), ((10 : Fin 14), (3 : Fin 14)), ((10 : Fin 14), (5 : Fin 14)), ((10 : Fin 14), (7 : Fin 14)), ((10 : Fin 14), (9 : Fin 14)), ((10 : Fin 14), (12 : Fin 14)), ((11 : Fin 14), (0 : Fin 14)), ((11 : Fin 14), (1 : Fin 14)), ((11 : Fin 14), (2 : Fin 14)), ((11 : Fin 14), (3 : Fin 14)), ((11 : Fin 14), (4 : Fin 14)), ((11 : Fin 14), (12 : Fin 14)), ((12 : Fin 14), (0 : Fin 14)), ((12 : Fin 14), (4 : Fin 14)), ((12 : Fin 14), (5 : Fin 14)), ((12 : Fin 14), (6 : Fin 14)), ((12 : Fin 14), (10 : Fin 14)), ((12 : Fin 14), (11 : Fin 14)), ((13 : Fin 14), (0 : Fin 14)), ((13 : Fin 14), (1 : Fin 14)), ((13 : Fin 14), (2 : Fin 14)), ((13 : Fin 14), (4 : Fin 14))]
+
+theorem base3_1685_unknowns : base3_1685.unknownList = base3_1685_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1685_leaf : List (Row 14 × ℤ) :=
+  [
+    (.pos (.cap 0), 2), (.pos (.cap 1), 1), (.pos (.cap 2), 1),
+    (.pos (.floor {0, 3} [0, 1, 4]), 1), (.pos (.floor {1, 3} [0, 2, 4]), 1), (.pos (.floor {0, 1, 2} [0, 1, 2, 3, 12]), 1),
+    (.pos (.floor {0, 1, 4} [0, 1, 2, 5, 7, 9]), 1), (.pos (.contact 0 3), 1), (.pos (.contact 0 5), 1),
+    (.pos (.sees 0 5 [6, 8, 10, 11, 13]), 2), (.pos (.sees 1 5 [6, 8, 10, 11, 13]), 1), (.pos (.sees 2 5 [6, 8, 10, 11, 13]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1685_leafM : List (List ℕ) :=
+  [[], [], [], [19], [21], [4111], [679], [], [], [11584], [11584], [11584]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1685_leafM_ok : base3_1685_leafM = base3_1685_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1685_plainE : base3_1685.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1685_inj : Function.Injective base3_1685.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1685_ok : Leaf.okPart base3_1685 [] base3_1685_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1685_chunk0 : Leaf.unkPartM base3_1685_leaf base3_1685_leafM (List.take 32 base3_1685_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1685_chunk1 : Leaf.unkPartM base3_1685_leaf base3_1685_leafM (List.take 32 (List.drop 32 base3_1685_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1685_chunk2 : Leaf.unkPartM base3_1685_leaf base3_1685_leafM (List.take 32 (List.drop 64 base3_1685_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1685_chunk3 : Leaf.unkPartM base3_1685_leaf base3_1685_leafM (List.take 32 (List.drop 96 base3_1685_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1685_rest : Leaf.restPart base3_1685 base3_1685_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1685_checked : Leaf.check base3_1685 [] base3_1685_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1685) (ok := base3_1685_leaf) (chunks := [(List.take 32 base3_1685_U), (List.take 32 (List.drop 32 base3_1685_U)), (List.take 32 (List.drop 64 base3_1685_U)), (List.take 32 (List.drop 96 base3_1685_U))]) base3_1685_ok rfl ?_ base3_1685_leafM_ok ?_ base3_1685_rest
+  · rw [base3_1685_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1685_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1685_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1685_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1685_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1686. A private group that is empty is not listed. -/
+def base3_1686 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 4}, {0, 5}, {2, 5}, {3, 4}, {3, 5}, {4, 5}, {0, 1, 2}, {1, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1686_nz : NeZero base3_1686.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1686_U : List (Fin base3_1686.n × Fin base3_1686.n) :=
+  [((0 : Fin 15), (0 : Fin 15)), ((0 : Fin 15), (1 : Fin 15)), ((0 : Fin 15), (2 : Fin 15)), ((0 : Fin 15), (3 : Fin 15)), ((0 : Fin 15), (4 : Fin 15)), ((0 : Fin 15), (5 : Fin 15)), ((0 : Fin 15), (6 : Fin 15)), ((0 : Fin 15), (7 : Fin 15)), ((0 : Fin 15), (8 : Fin 15)), ((0 : Fin 15), (9 : Fin 15)), ((0 : Fin 15), (10 : Fin 15)), ((0 : Fin 15), (11 : Fin 15)), ((0 : Fin 15), (12 : Fin 15)), ((0 : Fin 15), (13 : Fin 15)), ((0 : Fin 15), (14 : Fin 15)), ((1 : Fin 15), (0 : Fin 15)), ((1 : Fin 15), (2 : Fin 15)), ((1 : Fin 15), (3 : Fin 15)), ((1 : Fin 15), (4 : Fin 15)), ((1 : Fin 15), (5 : Fin 15)), ((1 : Fin 15), (6 : Fin 15)), ((1 : Fin 15), (9 : Fin 15)), ((1 : Fin 15), (10 : Fin 15)), ((1 : Fin 15), (11 : Fin 15)), ((1 : Fin 15), (12 : Fin 15)), ((1 : Fin 15), (14 : Fin 15)), ((2 : Fin 15), (0 : Fin 15)), ((2 : Fin 15), (1 : Fin 15)), ((2 : Fin 15), (3 : Fin 15)), ((2 : Fin 15), (4 : Fin 15)), ((2 : Fin 15), (5 : Fin 15)), ((2 : Fin 15), (6 : Fin 15)), ((2 : Fin 15), (7 : Fin 15)), ((2 : Fin 15), (8 : Fin 15)), ((2 : Fin 15), (9 : Fin 15)), ((2 : Fin 15), (10 : Fin 15)), ((2 : Fin 15), (11 : Fin 15)), ((2 : Fin 15), (12 : Fin 15)), ((3 : Fin 15), (0 : Fin 15)), ((3 : Fin 15), (1 : Fin 15)), ((3 : Fin 15), (2 : Fin 15)), ((3 : Fin 15), (4 : Fin 15)), ((3 : Fin 15), (5 : Fin 15)), ((3 : Fin 15), (6 : Fin 15)), ((3 : Fin 15), (7 : Fin 15)), ((3 : Fin 15), (8 : Fin 15)), ((3 : Fin 15), (10 : Fin 15)), ((3 : Fin 15), (11 : Fin 15)), ((3 : Fin 15), (12 : Fin 15)), ((3 : Fin 15), (14 : Fin 15)), ((4 : Fin 15), (0 : Fin 15)), ((4 : Fin 15), (1 : Fin 15)), ((4 : Fin 15), (2 : Fin 15)), ((4 : Fin 15), (3 : Fin 15)), ((4 : Fin 15), (5 : Fin 15)), ((4 : Fin 15), (6 : Fin 15)), ((4 : Fin 15), (7 : Fin 15)), ((4 : Fin 15), (8 : Fin 15)), ((4 : Fin 15), (9 : Fin 15)), ((4 : Fin 15), (12 : Fin 15)), ((4 : Fin 15), (13 : Fin 15)), ((4 : Fin 15), (14 : Fin 15)), ((5 : Fin 15), (0 : Fin 15)), ((5 : Fin 15), (1 : Fin 15)), ((5 : Fin 15), (2 : Fin 15)), ((5 : Fin 15), (3 : Fin 15)), ((5 : Fin 15), (4 : Fin 15)), ((5 : Fin 15), (6 : Fin 15)), ((5 : Fin 15), (8 : Fin 15)), ((5 : Fin 15), (9 : Fin 15)), ((5 : Fin 15), (11 : Fin 15)), ((5 : Fin 15), (13 : Fin 15)), ((6 : Fin 15), (0 : Fin 15)), ((6 : Fin 15), (1 : Fin 15)), ((6 : Fin 15), (2 : Fin 15)), ((6 : Fin 15), (3 : Fin 15)), ((6 : Fin 15), (4 : Fin 15)), ((6 : Fin 15), (5 : Fin 15)), ((6 : Fin 15), (7 : Fin 15)), ((6 : Fin 15), (10 : Fin 15)), ((6 : Fin 15), (13 : Fin 15)), ((7 : Fin 15), (0 : Fin 15)), ((7 : Fin 15), (2 : Fin 15)), ((7 : Fin 15), (3 : Fin 15)), ((7 : Fin 15), (4 : Fin 15)), ((7 : Fin 15), (6 : Fin 15)), ((7 : Fin 15), (9 : Fin 15)), ((7 : Fin 15), (11 : Fin 15)), ((8 : Fin 15), (0 : Fin 15)), ((8 : Fin 15), (2 : Fin 15)), ((8 : Fin 15), (3 : Fin 15)), ((8 : Fin 15), (4 : Fin 15)), ((8 : Fin 15), (5 : Fin 15)), ((8 : Fin 15), (10 : Fin 15)), ((9 : Fin 15), (0 : Fin 15)), ((9 : Fin 15), (1 : Fin 15)), ((9 : Fin 15), (2 : Fin 15)), ((9 : Fin 15), (4 : Fin 15)), ((9 : Fin 15), (5 : Fin 15)), ((9 : Fin 15), (7 : Fin 15)), ((9 : Fin 15), (10 : Fin 15)), ((10 : Fin 15), (0 : Fin 15)), ((10 : Fin 15), (1 : Fin 15)), ((10 : Fin 15), (2 : Fin 15)), ((10 : Fin 15), (3 : Fin 15)), ((10 : Fin 15), (6 : Fin 15)), ((10 : Fin 15), (8 : Fin 15)), ((10 : Fin 15), (9 : Fin 15)), ((10 : Fin 15), (13 : Fin 15)), ((11 : Fin 15), (0 : Fin 15)), ((11 : Fin 15), (1 : Fin 15)), ((11 : Fin 15), (2 : Fin 15)), ((11 : Fin 15), (3 : Fin 15)), ((11 : Fin 15), (5 : Fin 15)), ((11 : Fin 15), (7 : Fin 15)), ((11 : Fin 15), (13 : Fin 15)), ((12 : Fin 15), (0 : Fin 15)), ((12 : Fin 15), (1 : Fin 15)), ((12 : Fin 15), (2 : Fin 15)), ((12 : Fin 15), (3 : Fin 15)), ((12 : Fin 15), (4 : Fin 15)), ((12 : Fin 15), (13 : Fin 15)), ((13 : Fin 15), (0 : Fin 15)), ((13 : Fin 15), (4 : Fin 15)), ((13 : Fin 15), (5 : Fin 15)), ((13 : Fin 15), (6 : Fin 15)), ((13 : Fin 15), (10 : Fin 15)), ((13 : Fin 15), (11 : Fin 15)), ((13 : Fin 15), (12 : Fin 15)), ((14 : Fin 15), (0 : Fin 15)), ((14 : Fin 15), (1 : Fin 15)), ((14 : Fin 15), (3 : Fin 15)), ((14 : Fin 15), (4 : Fin 15))]
+
+theorem base3_1686_unknowns : base3_1686.unknownList = base3_1686_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1686_leaf : List (Row 15 × ℤ) :=
+  [
+    (.pos (.cap 0), 1), (.pos (.cap 5), 1), (.pos (.floor {0, 4} [0, 1, 5, 7]), 1),
+    (.pos (.floor {3, 4} [0, 4, 5, 10]), 1), (.pos (.contact 0 2), 1), (.pos (.contact 0 3), 1),
+    (.pos (.pair 3 5 (none : Option (Fin 15))), 1), (.pos (.sees 0 5 [6, 8, 9, 11, 12, 14]), 1), (.pos (.sees 5 1 [2, 13, 14]), 1),
+    (.pos (.sees 5 5 [6, 8, 9, 11, 12, 14]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1686_leafM : List (List ℕ) :=
+  [[], [], [163], [1073], [], [], [], [23360], [24580], [23360]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1686_leafM_ok : base3_1686_leafM = base3_1686_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1686_plainE : base3_1686.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1686_inj : Function.Injective base3_1686.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1686_ok : Leaf.okPart base3_1686 [] base3_1686_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1686_chunk0 : Leaf.unkPartM base3_1686_leaf base3_1686_leafM (List.take 32 base3_1686_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1686_chunk1 : Leaf.unkPartM base3_1686_leaf base3_1686_leafM (List.take 32 (List.drop 32 base3_1686_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1686_chunk2 : Leaf.unkPartM base3_1686_leaf base3_1686_leafM (List.take 32 (List.drop 64 base3_1686_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1686_chunk3 : Leaf.unkPartM base3_1686_leaf base3_1686_leafM (List.take 32 (List.drop 96 base3_1686_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 4. -/
+theorem base3_1686_chunk4 : Leaf.unkPartM base3_1686_leaf base3_1686_leafM (List.take 32 (List.drop 128 base3_1686_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1686_rest : Leaf.restPart base3_1686 base3_1686_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1686_checked : Leaf.check base3_1686 [] base3_1686_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1686) (ok := base3_1686_leaf) (chunks := [(List.take 32 base3_1686_U), (List.take 32 (List.drop 32 base3_1686_U)), (List.take 32 (List.drop 64 base3_1686_U)), (List.take 32 (List.drop 96 base3_1686_U)), (List.take 32 (List.drop 128 base3_1686_U))]) base3_1686_ok rfl ?_ base3_1686_leafM_ok ?_ base3_1686_rest
+  · rw [base3_1686_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1686_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1686_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1686_chunk2
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1686_chunk3
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1686_chunk4
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1687. A private group that is empty is not listed. -/
+def base3_1687 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 4}, {1, 4}, {2, 5}, {3, 5}, {4, 5}, {0, 1, 2}, {2, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 1, 2, 1, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1687_nz : NeZero base3_1687.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1687_U : List (Fin base3_1687.n × Fin base3_1687.n) :=
+  [((0 : Fin 14), (0 : Fin 14)), ((0 : Fin 14), (1 : Fin 14)), ((0 : Fin 14), (2 : Fin 14)), ((0 : Fin 14), (3 : Fin 14)), ((0 : Fin 14), (4 : Fin 14)), ((0 : Fin 14), (5 : Fin 14)), ((0 : Fin 14), (6 : Fin 14)), ((0 : Fin 14), (7 : Fin 14)), ((0 : Fin 14), (8 : Fin 14)), ((0 : Fin 14), (9 : Fin 14)), ((0 : Fin 14), (10 : Fin 14)), ((0 : Fin 14), (11 : Fin 14)), ((0 : Fin 14), (12 : Fin 14)), ((0 : Fin 14), (13 : Fin 14)), ((1 : Fin 14), (0 : Fin 14)), ((1 : Fin 14), (2 : Fin 14)), ((1 : Fin 14), (3 : Fin 14)), ((1 : Fin 14), (4 : Fin 14)), ((1 : Fin 14), (5 : Fin 14)), ((1 : Fin 14), (6 : Fin 14)), ((1 : Fin 14), (8 : Fin 14)), ((1 : Fin 14), (9 : Fin 14)), ((1 : Fin 14), (10 : Fin 14)), ((1 : Fin 14), (11 : Fin 14)), ((1 : Fin 14), (13 : Fin 14)), ((2 : Fin 14), (0 : Fin 14)), ((2 : Fin 14), (1 : Fin 14)), ((2 : Fin 14), (3 : Fin 14)), ((2 : Fin 14), (4 : Fin 14)), ((2 : Fin 14), (5 : Fin 14)), ((2 : Fin 14), (6 : Fin 14)), ((2 : Fin 14), (7 : Fin 14)), ((2 : Fin 14), (9 : Fin 14)), ((2 : Fin 14), (10 : Fin 14)), ((2 : Fin 14), (11 : Fin 14)), ((2 : Fin 14), (13 : Fin 14)), ((3 : Fin 14), (0 : Fin 14)), ((3 : Fin 14), (1 : Fin 14)), ((3 : Fin 14), (2 : Fin 14)), ((3 : Fin 14), (4 : Fin 14)), ((3 : Fin 14), (5 : Fin 14)), ((3 : Fin 14), (6 : Fin 14)), ((3 : Fin 14), (7 : Fin 14)), ((3 : Fin 14), (8 : Fin 14)), ((3 : Fin 14), (10 : Fin 14)), ((3 : Fin 14), (11 : Fin 14)), ((4 : Fin 14), (0 : Fin 14)), ((4 : Fin 14), (1 : Fin 14)), ((4 : Fin 14), (2 : Fin 14)), ((4 : Fin 14), (3 : Fin 14)), ((4 : Fin 14), (5 : Fin 14)), ((4 : Fin 14), (6 : Fin 14)), ((4 : Fin 14), (7 : Fin 14)), ((4 : Fin 14), (8 : Fin 14)), ((4 : Fin 14), (9 : Fin 14)), ((4 : Fin 14), (11 : Fin 14)), ((4 : Fin 14), (12 : Fin 14)), ((4 : Fin 14), (13 : Fin 14)), ((5 : Fin 14), (0 : Fin 14)), ((5 : Fin 14), (1 : Fin 14)), ((5 : Fin 14), (2 : Fin 14)), ((5 : Fin 14), (3 : Fin 14)), ((5 : Fin 14), (4 : Fin 14)), ((5 : Fin 14), (6 : Fin 14)), ((5 : Fin 14), (9 : Fin 14)), ((5 : Fin 14), (10 : Fin 14)), ((5 : Fin 14), (12 : Fin 14)), ((6 : Fin 14), (0 : Fin 14)), ((6 : Fin 14), (1 : Fin 14)), ((6 : Fin 14), (2 : Fin 14)), ((6 : Fin 14), (3 : Fin 14)), ((6 : Fin 14), (4 : Fin 14)), ((6 : Fin 14), (5 : Fin 14)), ((6 : Fin 14), (7 : Fin 14)), ((6 : Fin 14), (8 : Fin 14)), ((6 : Fin 14), (12 : Fin 14)), ((7 : Fin 14), (0 : Fin 14)), ((7 : Fin 14), (2 : Fin 14)), ((7 : Fin 14), (3 : Fin 14)), ((7 : Fin 14), (4 : Fin 14)), ((7 : Fin 14), (6 : Fin 14)), ((7 : Fin 14), (9 : Fin 14)), ((7 : Fin 14), (10 : Fin 14)), ((8 : Fin 14), (0 : Fin 14)), ((8 : Fin 14), (1 : Fin 14)), ((8 : Fin 14), (3 : Fin 14)), ((8 : Fin 14), (4 : Fin 14)), ((8 : Fin 14), (6 : Fin 14)), ((8 : Fin 14), (9 : Fin 14)), ((8 : Fin 14), (10 : Fin 14)), ((9 : Fin 14), (0 : Fin 14)), ((9 : Fin 14), (1 : Fin 14)), ((9 : Fin 14), (2 : Fin 14)), ((9 : Fin 14), (4 : Fin 14)), ((9 : Fin 14), (5 : Fin 14)), ((9 : Fin 14), (7 : Fin 14)), ((9 : Fin 14), (8 : Fin 14)), ((10 : Fin 14), (0 : Fin 14)), ((10 : Fin 14), (1 : Fin 14)), ((10 : Fin 14), (2 : Fin 14)), ((10 : Fin 14), (3 : Fin 14)), ((10 : Fin 14), (5 : Fin 14)), ((10 : Fin 14), (7 : Fin 14)), ((10 : Fin 14), (8 : Fin 14)), ((10 : Fin 14), (12 : Fin 14)), ((11 : Fin 14), (0 : Fin 14)), ((11 : Fin 14), (1 : Fin 14)), ((11 : Fin 14), (2 : Fin 14)), ((11 : Fin 14), (3 : Fin 14)), ((11 : Fin 14), (4 : Fin 14)), ((11 : Fin 14), (12 : Fin 14)), ((12 : Fin 14), (0 : Fin 14)), ((12 : Fin 14), (4 : Fin 14)), ((12 : Fin 14), (5 : Fin 14)), ((12 : Fin 14), (6 : Fin 14)), ((12 : Fin 14), (10 : Fin 14)), ((12 : Fin 14), (11 : Fin 14)), ((13 : Fin 14), (0 : Fin 14)), ((13 : Fin 14), (1 : Fin 14)), ((13 : Fin 14), (2 : Fin 14)), ((13 : Fin 14), (4 : Fin 14))]
+
+theorem base3_1687_unknowns : base3_1687.unknownList = base3_1687_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1687_leaf : List (Row 14 × ℤ) :=
+  [
+    (.pos (.cap 0), 2), (.pos (.cap 1), 1), (.pos (.cap 2), 1),
+    (.pos (.floor {0, 3} [0, 1, 4]), 1), (.pos (.floor {1, 3} [0, 2, 4]), 1), (.pos (.floor {0, 1, 2} [0, 1, 2, 3, 12]), 1),
+    (.pos (.floor {0, 1, 4} [0, 1, 2, 5, 7, 8]), 1), (.pos (.contact 0 3), 1), (.pos (.contact 0 5), 1),
+    (.pos (.sees 0 5 [6, 9, 10, 11, 13]), 2), (.pos (.sees 1 5 [6, 9, 10, 11, 13]), 1), (.pos (.sees 2 5 [6, 9, 10, 11, 13]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1687_leafM : List (List ℕ) :=
+  [[], [], [], [19], [21], [4111], [423], [], [], [11840], [11840], [11840]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1687_leafM_ok : base3_1687_leafM = base3_1687_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1687_plainE : base3_1687.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1687_inj : Function.Injective base3_1687.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1687_ok : Leaf.okPart base3_1687 [] base3_1687_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1687_chunk0 : Leaf.unkPartM base3_1687_leaf base3_1687_leafM (List.take 32 base3_1687_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1687_chunk1 : Leaf.unkPartM base3_1687_leaf base3_1687_leafM (List.take 32 (List.drop 32 base3_1687_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1687_chunk2 : Leaf.unkPartM base3_1687_leaf base3_1687_leafM (List.take 32 (List.drop 64 base3_1687_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1687_chunk3 : Leaf.unkPartM base3_1687_leaf base3_1687_leafM (List.take 32 (List.drop 96 base3_1687_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1687_rest : Leaf.restPart base3_1687 base3_1687_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1687_checked : Leaf.check base3_1687 [] base3_1687_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1687) (ok := base3_1687_leaf) (chunks := [(List.take 32 base3_1687_U), (List.take 32 (List.drop 32 base3_1687_U)), (List.take 32 (List.drop 64 base3_1687_U)), (List.take 32 (List.drop 96 base3_1687_U))]) base3_1687_ok rfl ?_ base3_1687_leafM_ok ?_ base3_1687_rest
+  · rw [base3_1687_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1687_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1687_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1687_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1687_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1688. A private group that is empty is not listed. -/
+def base3_1688 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 4}, {1, 4}, {3, 5}, {4, 5}, {0, 1, 2}, {2, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 3, 1, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1688_nz : NeZero base3_1688.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1688_U : List (Fin base3_1688.n × Fin base3_1688.n) :=
+  [((0 : Fin 13), (0 : Fin 13)), ((0 : Fin 13), (1 : Fin 13)), ((0 : Fin 13), (2 : Fin 13)), ((0 : Fin 13), (3 : Fin 13)), ((0 : Fin 13), (4 : Fin 13)), ((0 : Fin 13), (5 : Fin 13)), ((0 : Fin 13), (6 : Fin 13)), ((0 : Fin 13), (7 : Fin 13)), ((0 : Fin 13), (8 : Fin 13)), ((0 : Fin 13), (9 : Fin 13)), ((0 : Fin 13), (10 : Fin 13)), ((0 : Fin 13), (11 : Fin 13)), ((0 : Fin 13), (12 : Fin 13)), ((1 : Fin 13), (0 : Fin 13)), ((1 : Fin 13), (2 : Fin 13)), ((1 : Fin 13), (3 : Fin 13)), ((1 : Fin 13), (4 : Fin 13)), ((1 : Fin 13), (5 : Fin 13)), ((1 : Fin 13), (6 : Fin 13)), ((1 : Fin 13), (8 : Fin 13)), ((1 : Fin 13), (9 : Fin 13)), ((1 : Fin 13), (10 : Fin 13)), ((1 : Fin 13), (12 : Fin 13)), ((2 : Fin 13), (0 : Fin 13)), ((2 : Fin 13), (1 : Fin 13)), ((2 : Fin 13), (3 : Fin 13)), ((2 : Fin 13), (4 : Fin 13)), ((2 : Fin 13), (5 : Fin 13)), ((2 : Fin 13), (6 : Fin 13)), ((2 : Fin 13), (7 : Fin 13)), ((2 : Fin 13), (9 : Fin 13)), ((2 : Fin 13), (10 : Fin 13)), ((2 : Fin 13), (12 : Fin 13)), ((3 : Fin 13), (0 : Fin 13)), ((3 : Fin 13), (1 : Fin 13)), ((3 : Fin 13), (2 : Fin 13)), ((3 : Fin 13), (4 : Fin 13)), ((3 : Fin 13), (5 : Fin 13)), ((3 : Fin 13), (6 : Fin 13)), ((3 : Fin 13), (7 : Fin 13)), ((3 : Fin 13), (8 : Fin 13)), ((3 : Fin 13), (9 : Fin 13)), ((3 : Fin 13), (10 : Fin 13)), ((4 : Fin 13), (0 : Fin 13)), ((4 : Fin 13), (1 : Fin 13)), ((4 : Fin 13), (2 : Fin 13)), ((4 : Fin 13), (3 : Fin 13)), ((4 : Fin 13), (5 : Fin 13)), ((4 : Fin 13), (6 : Fin 13)), ((4 : Fin 13), (7 : Fin 13)), ((4 : Fin 13), (8 : Fin 13)), ((4 : Fin 13), (10 : Fin 13)), ((4 : Fin 13), (11 : Fin 13)), ((4 : Fin 13), (12 : Fin 13)), ((5 : Fin 13), (0 : Fin 13)), ((5 : Fin 13), (1 : Fin 13)), ((5 : Fin 13), (2 : Fin 13)), ((5 : Fin 13), (3 : Fin 13)), ((5 : Fin 13), (4 : Fin 13)), ((5 : Fin 13), (6 : Fin 13)), ((5 : Fin 13), (9 : Fin 13)), ((5 : Fin 13), (11 : Fin 13)), ((6 : Fin 13), (0 : Fin 13)), ((6 : Fin 13), (1 : Fin 13)), ((6 : Fin 13), (2 : Fin 13)), ((6 : Fin 13), (3 : Fin 13)), ((6 : Fin 13), (4 : Fin 13)), ((6 : Fin 13), (5 : Fin 13)), ((6 : Fin 13), (7 : Fin 13)), ((6 : Fin 13), (8 : Fin 13)), ((6 : Fin 13), (11 : Fin 13)), ((7 : Fin 13), (0 : Fin 13)), ((7 : Fin 13), (2 : Fin 13)), ((7 : Fin 13), (3 : Fin 13)), ((7 : Fin 13), (4 : Fin 13)), ((7 : Fin 13), (6 : Fin 13)), ((7 : Fin 13), (9 : Fin 13)), ((8 : Fin 13), (0 : Fin 13)), ((8 : Fin 13), (1 : Fin 13)), ((8 : Fin 13), (3 : Fin 13)), ((8 : Fin 13), (4 : Fin 13)), ((8 : Fin 13), (6 : Fin 13)), ((8 : Fin 13), (9 : Fin 13)), ((9 : Fin 13), (0 : Fin 13)), ((9 : Fin 13), (1 : Fin 13)), ((9 : Fin 13), (2 : Fin 13)), ((9 : Fin 13), (3 : Fin 13)), ((9 : Fin 13), (5 : Fin 13)), ((9 : Fin 13), (7 : Fin 13)), ((9 : Fin 13), (8 : Fin 13)), ((9 : Fin 13), (11 : Fin 13)), ((10 : Fin 13), (0 : Fin 13)), ((10 : Fin 13), (1 : Fin 13)), ((10 : Fin 13), (2 : Fin 13)), ((10 : Fin 13), (3 : Fin 13)), ((10 : Fin 13), (4 : Fin 13)), ((10 : Fin 13), (11 : Fin 13)), ((11 : Fin 13), (0 : Fin 13)), ((11 : Fin 13), (4 : Fin 13)), ((11 : Fin 13), (5 : Fin 13)), ((11 : Fin 13), (6 : Fin 13)), ((11 : Fin 13), (9 : Fin 13)), ((11 : Fin 13), (10 : Fin 13)), ((12 : Fin 13), (0 : Fin 13)), ((12 : Fin 13), (1 : Fin 13)), ((12 : Fin 13), (2 : Fin 13)), ((12 : Fin 13), (4 : Fin 13))]
+
+theorem base3_1688_unknowns : base3_1688.unknownList = base3_1688_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1688_leaf : List (Row 13 × ℤ) :=
+  [
+    (.pos (.cap 0), 1), (.pos (.paircap 4 6), 1), (.pos (.floor {0} [0, 1]), 1),
+    (.pos (.floor {3, 5} [0, 4, 6, 9]), 1), (.pos (.contact 0 2), 1), (.pos (.contact 0 3), 1),
+    (.pos (.sees 0 4 [5, 7, 8, 10, 12]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1688_leafM : List (List ℕ) :=
+  [[], [], [3], [593], [], [], [5536]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1688_leafM_ok : base3_1688_leafM = base3_1688_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1688_plainE : base3_1688.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1688_inj : Function.Injective base3_1688.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1688_ok : Leaf.okPart base3_1688 [] base3_1688_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1688_chunk0 : Leaf.unkPartM base3_1688_leaf base3_1688_leafM (List.take 32 base3_1688_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1688_chunk1 : Leaf.unkPartM base3_1688_leaf base3_1688_leafM (List.take 32 (List.drop 32 base3_1688_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1688_chunk2 : Leaf.unkPartM base3_1688_leaf base3_1688_leafM (List.take 32 (List.drop 64 base3_1688_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1688_chunk3 : Leaf.unkPartM base3_1688_leaf base3_1688_leafM (List.take 32 (List.drop 96 base3_1688_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1688_rest : Leaf.restPart base3_1688 base3_1688_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1688_checked : Leaf.check base3_1688 [] base3_1688_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1688) (ok := base3_1688_leaf) (chunks := [(List.take 32 base3_1688_U), (List.take 32 (List.drop 32 base3_1688_U)), (List.take 32 (List.drop 64 base3_1688_U)), (List.take 32 (List.drop 96 base3_1688_U))]) base3_1688_ok rfl ?_ base3_1688_leafM_ok ?_ base3_1688_rest
+  · rw [base3_1688_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1688_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1688_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1688_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1688_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1689. A private group that is empty is not listed. -/
+def base3_1689 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 4}, {1, 4}, {3, 5}, {4, 5}, {0, 1, 2}, {2, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 2, 2, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1689_nz : NeZero base3_1689.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1689_U : List (Fin base3_1689.n × Fin base3_1689.n) :=
+  [((0 : Fin 13), (0 : Fin 13)), ((0 : Fin 13), (1 : Fin 13)), ((0 : Fin 13), (2 : Fin 13)), ((0 : Fin 13), (3 : Fin 13)), ((0 : Fin 13), (4 : Fin 13)), ((0 : Fin 13), (5 : Fin 13)), ((0 : Fin 13), (6 : Fin 13)), ((0 : Fin 13), (7 : Fin 13)), ((0 : Fin 13), (8 : Fin 13)), ((0 : Fin 13), (9 : Fin 13)), ((0 : Fin 13), (10 : Fin 13)), ((0 : Fin 13), (11 : Fin 13)), ((0 : Fin 13), (12 : Fin 13)), ((1 : Fin 13), (0 : Fin 13)), ((1 : Fin 13), (2 : Fin 13)), ((1 : Fin 13), (3 : Fin 13)), ((1 : Fin 13), (4 : Fin 13)), ((1 : Fin 13), (5 : Fin 13)), ((1 : Fin 13), (6 : Fin 13)), ((1 : Fin 13), (8 : Fin 13)), ((1 : Fin 13), (9 : Fin 13)), ((1 : Fin 13), (10 : Fin 13)), ((1 : Fin 13), (12 : Fin 13)), ((2 : Fin 13), (0 : Fin 13)), ((2 : Fin 13), (1 : Fin 13)), ((2 : Fin 13), (3 : Fin 13)), ((2 : Fin 13), (4 : Fin 13)), ((2 : Fin 13), (5 : Fin 13)), ((2 : Fin 13), (6 : Fin 13)), ((2 : Fin 13), (7 : Fin 13)), ((2 : Fin 13), (9 : Fin 13)), ((2 : Fin 13), (10 : Fin 13)), ((2 : Fin 13), (12 : Fin 13)), ((3 : Fin 13), (0 : Fin 13)), ((3 : Fin 13), (1 : Fin 13)), ((3 : Fin 13), (2 : Fin 13)), ((3 : Fin 13), (4 : Fin 13)), ((3 : Fin 13), (5 : Fin 13)), ((3 : Fin 13), (6 : Fin 13)), ((3 : Fin 13), (7 : Fin 13)), ((3 : Fin 13), (8 : Fin 13)), ((3 : Fin 13), (9 : Fin 13)), ((3 : Fin 13), (10 : Fin 13)), ((4 : Fin 13), (0 : Fin 13)), ((4 : Fin 13), (1 : Fin 13)), ((4 : Fin 13), (2 : Fin 13)), ((4 : Fin 13), (3 : Fin 13)), ((4 : Fin 13), (5 : Fin 13)), ((4 : Fin 13), (6 : Fin 13)), ((4 : Fin 13), (7 : Fin 13)), ((4 : Fin 13), (8 : Fin 13)), ((4 : Fin 13), (10 : Fin 13)), ((4 : Fin 13), (11 : Fin 13)), ((4 : Fin 13), (12 : Fin 13)), ((5 : Fin 13), (0 : Fin 13)), ((5 : Fin 13), (1 : Fin 13)), ((5 : Fin 13), (2 : Fin 13)), ((5 : Fin 13), (3 : Fin 13)), ((5 : Fin 13), (4 : Fin 13)), ((5 : Fin 13), (6 : Fin 13)), ((5 : Fin 13), (9 : Fin 13)), ((5 : Fin 13), (11 : Fin 13)), ((6 : Fin 13), (0 : Fin 13)), ((6 : Fin 13), (1 : Fin 13)), ((6 : Fin 13), (2 : Fin 13)), ((6 : Fin 13), (3 : Fin 13)), ((6 : Fin 13), (4 : Fin 13)), ((6 : Fin 13), (5 : Fin 13)), ((6 : Fin 13), (7 : Fin 13)), ((6 : Fin 13), (8 : Fin 13)), ((6 : Fin 13), (11 : Fin 13)), ((7 : Fin 13), (0 : Fin 13)), ((7 : Fin 13), (2 : Fin 13)), ((7 : Fin 13), (3 : Fin 13)), ((7 : Fin 13), (4 : Fin 13)), ((7 : Fin 13), (6 : Fin 13)), ((7 : Fin 13), (9 : Fin 13)), ((8 : Fin 13), (0 : Fin 13)), ((8 : Fin 13), (1 : Fin 13)), ((8 : Fin 13), (3 : Fin 13)), ((8 : Fin 13), (4 : Fin 13)), ((8 : Fin 13), (6 : Fin 13)), ((8 : Fin 13), (9 : Fin 13)), ((9 : Fin 13), (0 : Fin 13)), ((9 : Fin 13), (1 : Fin 13)), ((9 : Fin 13), (2 : Fin 13)), ((9 : Fin 13), (3 : Fin 13)), ((9 : Fin 13), (5 : Fin 13)), ((9 : Fin 13), (7 : Fin 13)), ((9 : Fin 13), (8 : Fin 13)), ((9 : Fin 13), (11 : Fin 13)), ((10 : Fin 13), (0 : Fin 13)), ((10 : Fin 13), (1 : Fin 13)), ((10 : Fin 13), (2 : Fin 13)), ((10 : Fin 13), (3 : Fin 13)), ((10 : Fin 13), (4 : Fin 13)), ((10 : Fin 13), (11 : Fin 13)), ((11 : Fin 13), (0 : Fin 13)), ((11 : Fin 13), (4 : Fin 13)), ((11 : Fin 13), (5 : Fin 13)), ((11 : Fin 13), (6 : Fin 13)), ((11 : Fin 13), (9 : Fin 13)), ((11 : Fin 13), (10 : Fin 13)), ((12 : Fin 13), (0 : Fin 13)), ((12 : Fin 13), (1 : Fin 13)), ((12 : Fin 13), (2 : Fin 13)), ((12 : Fin 13), (4 : Fin 13))]
+
+theorem base3_1689_unknowns : base3_1689.unknownList = base3_1689_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1689_leaf : List (Row 13 × ℤ) :=
+  [
+    (.pos (.cap 0), 3), (.pos (.cap 1), 1), (.pos (.cap 2), 1),
+    (.pos (.floor {0, 1} [0, 1, 2]), 1), (.pos (.floor {0, 3} [0, 1, 4]), 1), (.pos (.floor {0, 4} [0, 1, 5, 7]), 1),
+    (.pos (.floor {1, 3} [0, 2, 4]), 1), (.pos (.floor {1, 4} [0, 2, 5, 8]), 1), (.pos (.floor {0, 1, 2} [0, 1, 2, 3, 11]), 1),
+    (.pos (.contact 0 3), 2), (.pos (.contact 0 4), 1), (.pos (.contact 0 5), 1),
+    (.pos (.sees 0 5 [6, 9, 10, 12]), 3), (.pos (.sees 1 5 [6, 9, 10, 12]), 1), (.pos (.sees 2 5 [6, 9, 10, 12]), 1),
+    (.pos (.sees 7 1 [2, 8, 11]), 1), (.pos (.sees 8 0 [1, 7, 11]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1689_leafM : List (List ℕ) :=
+  [[], [], [], [7], [19], [163], [21], [293], [2063], [], [], [], [5696], [5696], [5696], [2308], [2178]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1689_leafM_ok : base3_1689_leafM = base3_1689_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1689_plainE : base3_1689.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1689_inj : Function.Injective base3_1689.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1689_ok : Leaf.okPart base3_1689 [] base3_1689_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1689_chunk0 : Leaf.unkPartM base3_1689_leaf base3_1689_leafM (List.take 32 base3_1689_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1689_chunk1 : Leaf.unkPartM base3_1689_leaf base3_1689_leafM (List.take 32 (List.drop 32 base3_1689_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1689_chunk2 : Leaf.unkPartM base3_1689_leaf base3_1689_leafM (List.take 32 (List.drop 64 base3_1689_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1689_chunk3 : Leaf.unkPartM base3_1689_leaf base3_1689_leafM (List.take 32 (List.drop 96 base3_1689_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1689_rest : Leaf.restPart base3_1689 base3_1689_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1689_checked : Leaf.check base3_1689 [] base3_1689_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1689) (ok := base3_1689_leaf) (chunks := [(List.take 32 base3_1689_U), (List.take 32 (List.drop 32 base3_1689_U)), (List.take 32 (List.drop 64 base3_1689_U)), (List.take 32 (List.drop 96 base3_1689_U))]) base3_1689_ok rfl ?_ base3_1689_leafM_ok ?_ base3_1689_rest
+  · rw [base3_1689_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1689_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1689_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1689_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1689_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1690. A private group that is empty is not listed. -/
+def base3_1690 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 4}, {1, 5}, {2, 5}, {3, 4}, {3, 5}, {4, 5}, {0, 1, 2}, {1, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1690_nz : NeZero base3_1690.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1690_U : List (Fin base3_1690.n × Fin base3_1690.n) :=
+  [((0 : Fin 15), (0 : Fin 15)), ((0 : Fin 15), (1 : Fin 15)), ((0 : Fin 15), (2 : Fin 15)), ((0 : Fin 15), (3 : Fin 15)), ((0 : Fin 15), (4 : Fin 15)), ((0 : Fin 15), (5 : Fin 15)), ((0 : Fin 15), (6 : Fin 15)), ((0 : Fin 15), (7 : Fin 15)), ((0 : Fin 15), (8 : Fin 15)), ((0 : Fin 15), (9 : Fin 15)), ((0 : Fin 15), (10 : Fin 15)), ((0 : Fin 15), (11 : Fin 15)), ((0 : Fin 15), (12 : Fin 15)), ((0 : Fin 15), (13 : Fin 15)), ((0 : Fin 15), (14 : Fin 15)), ((1 : Fin 15), (0 : Fin 15)), ((1 : Fin 15), (2 : Fin 15)), ((1 : Fin 15), (3 : Fin 15)), ((1 : Fin 15), (4 : Fin 15)), ((1 : Fin 15), (5 : Fin 15)), ((1 : Fin 15), (6 : Fin 15)), ((1 : Fin 15), (8 : Fin 15)), ((1 : Fin 15), (9 : Fin 15)), ((1 : Fin 15), (10 : Fin 15)), ((1 : Fin 15), (11 : Fin 15)), ((1 : Fin 15), (12 : Fin 15)), ((1 : Fin 15), (14 : Fin 15)), ((2 : Fin 15), (0 : Fin 15)), ((2 : Fin 15), (1 : Fin 15)), ((2 : Fin 15), (3 : Fin 15)), ((2 : Fin 15), (4 : Fin 15)), ((2 : Fin 15), (5 : Fin 15)), ((2 : Fin 15), (6 : Fin 15)), ((2 : Fin 15), (7 : Fin 15)), ((2 : Fin 15), (9 : Fin 15)), ((2 : Fin 15), (10 : Fin 15)), ((2 : Fin 15), (11 : Fin 15)), ((2 : Fin 15), (12 : Fin 15)), ((3 : Fin 15), (0 : Fin 15)), ((3 : Fin 15), (1 : Fin 15)), ((3 : Fin 15), (2 : Fin 15)), ((3 : Fin 15), (4 : Fin 15)), ((3 : Fin 15), (5 : Fin 15)), ((3 : Fin 15), (6 : Fin 15)), ((3 : Fin 15), (7 : Fin 15)), ((3 : Fin 15), (8 : Fin 15)), ((3 : Fin 15), (10 : Fin 15)), ((3 : Fin 15), (11 : Fin 15)), ((3 : Fin 15), (12 : Fin 15)), ((3 : Fin 15), (14 : Fin 15)), ((4 : Fin 15), (0 : Fin 15)), ((4 : Fin 15), (1 : Fin 15)), ((4 : Fin 15), (2 : Fin 15)), ((4 : Fin 15), (3 : Fin 15)), ((4 : Fin 15), (5 : Fin 15)), ((4 : Fin 15), (6 : Fin 15)), ((4 : Fin 15), (7 : Fin 15)), ((4 : Fin 15), (8 : Fin 15)), ((4 : Fin 15), (9 : Fin 15)), ((4 : Fin 15), (12 : Fin 15)), ((4 : Fin 15), (13 : Fin 15)), ((4 : Fin 15), (14 : Fin 15)), ((5 : Fin 15), (0 : Fin 15)), ((5 : Fin 15), (1 : Fin 15)), ((5 : Fin 15), (2 : Fin 15)), ((5 : Fin 15), (3 : Fin 15)), ((5 : Fin 15), (4 : Fin 15)), ((5 : Fin 15), (6 : Fin 15)), ((5 : Fin 15), (8 : Fin 15)), ((5 : Fin 15), (9 : Fin 15)), ((5 : Fin 15), (11 : Fin 15)), ((5 : Fin 15), (13 : Fin 15)), ((6 : Fin 15), (0 : Fin 15)), ((6 : Fin 15), (1 : Fin 15)), ((6 : Fin 15), (2 : Fin 15)), ((6 : Fin 15), (3 : Fin 15)), ((6 : Fin 15), (4 : Fin 15)), ((6 : Fin 15), (5 : Fin 15)), ((6 : Fin 15), (7 : Fin 15)), ((6 : Fin 15), (10 : Fin 15)), ((6 : Fin 15), (13 : Fin 15)), ((7 : Fin 15), (0 : Fin 15)), ((7 : Fin 15), (2 : Fin 15)), ((7 : Fin 15), (3 : Fin 15)), ((7 : Fin 15), (4 : Fin 15)), ((7 : Fin 15), (6 : Fin 15)), ((7 : Fin 15), (8 : Fin 15)), ((7 : Fin 15), (9 : Fin 15)), ((7 : Fin 15), (11 : Fin 15)), ((8 : Fin 15), (0 : Fin 15)), ((8 : Fin 15), (1 : Fin 15)), ((8 : Fin 15), (3 : Fin 15)), ((8 : Fin 15), (4 : Fin 15)), ((8 : Fin 15), (5 : Fin 15)), ((8 : Fin 15), (7 : Fin 15)), ((8 : Fin 15), (10 : Fin 15)), ((9 : Fin 15), (0 : Fin 15)), ((9 : Fin 15), (1 : Fin 15)), ((9 : Fin 15), (2 : Fin 15)), ((9 : Fin 15), (4 : Fin 15)), ((9 : Fin 15), (5 : Fin 15)), ((9 : Fin 15), (7 : Fin 15)), ((9 : Fin 15), (10 : Fin 15)), ((10 : Fin 15), (0 : Fin 15)), ((10 : Fin 15), (1 : Fin 15)), ((10 : Fin 15), (2 : Fin 15)), ((10 : Fin 15), (3 : Fin 15)), ((10 : Fin 15), (6 : Fin 15)), ((10 : Fin 15), (8 : Fin 15)), ((10 : Fin 15), (9 : Fin 15)), ((10 : Fin 15), (13 : Fin 15)), ((11 : Fin 15), (0 : Fin 15)), ((11 : Fin 15), (1 : Fin 15)), ((11 : Fin 15), (2 : Fin 15)), ((11 : Fin 15), (3 : Fin 15)), ((11 : Fin 15), (5 : Fin 15)), ((11 : Fin 15), (7 : Fin 15)), ((11 : Fin 15), (13 : Fin 15)), ((12 : Fin 15), (0 : Fin 15)), ((12 : Fin 15), (1 : Fin 15)), ((12 : Fin 15), (2 : Fin 15)), ((12 : Fin 15), (3 : Fin 15)), ((12 : Fin 15), (4 : Fin 15)), ((12 : Fin 15), (13 : Fin 15)), ((13 : Fin 15), (0 : Fin 15)), ((13 : Fin 15), (4 : Fin 15)), ((13 : Fin 15), (5 : Fin 15)), ((13 : Fin 15), (6 : Fin 15)), ((13 : Fin 15), (10 : Fin 15)), ((13 : Fin 15), (11 : Fin 15)), ((13 : Fin 15), (12 : Fin 15)), ((14 : Fin 15), (0 : Fin 15)), ((14 : Fin 15), (1 : Fin 15)), ((14 : Fin 15), (3 : Fin 15)), ((14 : Fin 15), (4 : Fin 15))]
+
+theorem base3_1690_unknowns : base3_1690.unknownList = base3_1690_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1690_leaf : List (Row 15 × ℤ) :=
+  [
+    (.pos (.cap 0), 1), (.pos (.floor (∅ : Finset (Fin 6)) [0]), 1), (.pos (.floor {1} [0, 2]), 1),
+    (.pos (.contact 0 1), 1), (.pos (.contact 0 3), 1), (.pos (.contact 0 4), 1),
+    (.pos (.contact 0 5), 1), (.pos (.sees 0 5 [6, 8, 9, 11, 12, 14]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1690_leafM : List (List ℕ) :=
+  [[], [1], [5], [], [], [], [], [23360]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1690_leafM_ok : base3_1690_leafM = base3_1690_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1690_plainE : base3_1690.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1690_inj : Function.Injective base3_1690.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1690_ok : Leaf.okPart base3_1690 [] base3_1690_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1690_chunk0 : Leaf.unkPartM base3_1690_leaf base3_1690_leafM (List.take 32 base3_1690_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1690_chunk1 : Leaf.unkPartM base3_1690_leaf base3_1690_leafM (List.take 32 (List.drop 32 base3_1690_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1690_chunk2 : Leaf.unkPartM base3_1690_leaf base3_1690_leafM (List.take 32 (List.drop 64 base3_1690_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1690_chunk3 : Leaf.unkPartM base3_1690_leaf base3_1690_leafM (List.take 32 (List.drop 96 base3_1690_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 4. -/
+theorem base3_1690_chunk4 : Leaf.unkPartM base3_1690_leaf base3_1690_leafM (List.take 32 (List.drop 128 base3_1690_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1690_rest : Leaf.restPart base3_1690 base3_1690_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1690_checked : Leaf.check base3_1690 [] base3_1690_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1690) (ok := base3_1690_leaf) (chunks := [(List.take 32 base3_1690_U), (List.take 32 (List.drop 32 base3_1690_U)), (List.take 32 (List.drop 64 base3_1690_U)), (List.take 32 (List.drop 96 base3_1690_U)), (List.take 32 (List.drop 128 base3_1690_U))]) base3_1690_ok rfl ?_ base3_1690_leafM_ok ?_ base3_1690_rest
+  · rw [base3_1690_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1690_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1690_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1690_chunk2
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1690_chunk3
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1690_chunk4
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1691. A private group that is empty is not listed. -/
+def base3_1691 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 4}, {2, 5}, {3, 4}, {3, 5}, {4, 5}, {0, 1, 2}, {1, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 2, 1, 1, 1, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1691_nz : NeZero base3_1691.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1691_U : List (Fin base3_1691.n × Fin base3_1691.n) :=
+  [((0 : Fin 14), (0 : Fin 14)), ((0 : Fin 14), (1 : Fin 14)), ((0 : Fin 14), (2 : Fin 14)), ((0 : Fin 14), (3 : Fin 14)), ((0 : Fin 14), (4 : Fin 14)), ((0 : Fin 14), (5 : Fin 14)), ((0 : Fin 14), (6 : Fin 14)), ((0 : Fin 14), (7 : Fin 14)), ((0 : Fin 14), (8 : Fin 14)), ((0 : Fin 14), (9 : Fin 14)), ((0 : Fin 14), (10 : Fin 14)), ((0 : Fin 14), (11 : Fin 14)), ((0 : Fin 14), (12 : Fin 14)), ((0 : Fin 14), (13 : Fin 14)), ((1 : Fin 14), (0 : Fin 14)), ((1 : Fin 14), (2 : Fin 14)), ((1 : Fin 14), (3 : Fin 14)), ((1 : Fin 14), (4 : Fin 14)), ((1 : Fin 14), (5 : Fin 14)), ((1 : Fin 14), (6 : Fin 14)), ((1 : Fin 14), (8 : Fin 14)), ((1 : Fin 14), (9 : Fin 14)), ((1 : Fin 14), (10 : Fin 14)), ((1 : Fin 14), (11 : Fin 14)), ((1 : Fin 14), (13 : Fin 14)), ((2 : Fin 14), (0 : Fin 14)), ((2 : Fin 14), (1 : Fin 14)), ((2 : Fin 14), (3 : Fin 14)), ((2 : Fin 14), (4 : Fin 14)), ((2 : Fin 14), (5 : Fin 14)), ((2 : Fin 14), (6 : Fin 14)), ((2 : Fin 14), (7 : Fin 14)), ((2 : Fin 14), (8 : Fin 14)), ((2 : Fin 14), (9 : Fin 14)), ((2 : Fin 14), (10 : Fin 14)), ((2 : Fin 14), (11 : Fin 14)), ((3 : Fin 14), (0 : Fin 14)), ((3 : Fin 14), (1 : Fin 14)), ((3 : Fin 14), (2 : Fin 14)), ((3 : Fin 14), (4 : Fin 14)), ((3 : Fin 14), (5 : Fin 14)), ((3 : Fin 14), (6 : Fin 14)), ((3 : Fin 14), (7 : Fin 14)), ((3 : Fin 14), (9 : Fin 14)), ((3 : Fin 14), (10 : Fin 14)), ((3 : Fin 14), (11 : Fin 14)), ((3 : Fin 14), (13 : Fin 14)), ((4 : Fin 14), (0 : Fin 14)), ((4 : Fin 14), (1 : Fin 14)), ((4 : Fin 14), (2 : Fin 14)), ((4 : Fin 14), (3 : Fin 14)), ((4 : Fin 14), (5 : Fin 14)), ((4 : Fin 14), (6 : Fin 14)), ((4 : Fin 14), (7 : Fin 14)), ((4 : Fin 14), (8 : Fin 14)), ((4 : Fin 14), (11 : Fin 14)), ((4 : Fin 14), (12 : Fin 14)), ((4 : Fin 14), (13 : Fin 14)), ((5 : Fin 14), (0 : Fin 14)), ((5 : Fin 14), (1 : Fin 14)), ((5 : Fin 14), (2 : Fin 14)), ((5 : Fin 14), (3 : Fin 14)), ((5 : Fin 14), (4 : Fin 14)), ((5 : Fin 14), (6 : Fin 14)), ((5 : Fin 14), (8 : Fin 14)), ((5 : Fin 14), (10 : Fin 14)), ((5 : Fin 14), (12 : Fin 14)), ((6 : Fin 14), (0 : Fin 14)), ((6 : Fin 14), (1 : Fin 14)), ((6 : Fin 14), (2 : Fin 14)), ((6 : Fin 14), (3 : Fin 14)), ((6 : Fin 14), (4 : Fin 14)), ((6 : Fin 14), (5 : Fin 14)), ((6 : Fin 14), (7 : Fin 14)), ((6 : Fin 14), (9 : Fin 14)), ((6 : Fin 14), (12 : Fin 14)), ((7 : Fin 14), (0 : Fin 14)), ((7 : Fin 14), (2 : Fin 14)), ((7 : Fin 14), (3 : Fin 14)), ((7 : Fin 14), (4 : Fin 14)), ((7 : Fin 14), (6 : Fin 14)), ((7 : Fin 14), (8 : Fin 14)), ((7 : Fin 14), (10 : Fin 14)), ((8 : Fin 14), (0 : Fin 14)), ((8 : Fin 14), (1 : Fin 14)), ((8 : Fin 14), (2 : Fin 14)), ((8 : Fin 14), (4 : Fin 14)), ((8 : Fin 14), (5 : Fin 14)), ((8 : Fin 14), (7 : Fin 14)), ((8 : Fin 14), (9 : Fin 14)), ((9 : Fin 14), (0 : Fin 14)), ((9 : Fin 14), (1 : Fin 14)), ((9 : Fin 14), (2 : Fin 14)), ((9 : Fin 14), (3 : Fin 14)), ((9 : Fin 14), (6 : Fin 14)), ((9 : Fin 14), (8 : Fin 14)), ((9 : Fin 14), (12 : Fin 14)), ((10 : Fin 14), (0 : Fin 14)), ((10 : Fin 14), (1 : Fin 14)), ((10 : Fin 14), (2 : Fin 14)), ((10 : Fin 14), (3 : Fin 14)), ((10 : Fin 14), (5 : Fin 14)), ((10 : Fin 14), (7 : Fin 14)), ((10 : Fin 14), (12 : Fin 14)), ((11 : Fin 14), (0 : Fin 14)), ((11 : Fin 14), (1 : Fin 14)), ((11 : Fin 14), (2 : Fin 14)), ((11 : Fin 14), (3 : Fin 14)), ((11 : Fin 14), (4 : Fin 14)), ((11 : Fin 14), (12 : Fin 14)), ((12 : Fin 14), (0 : Fin 14)), ((12 : Fin 14), (4 : Fin 14)), ((12 : Fin 14), (5 : Fin 14)), ((12 : Fin 14), (6 : Fin 14)), ((12 : Fin 14), (9 : Fin 14)), ((12 : Fin 14), (10 : Fin 14)), ((12 : Fin 14), (11 : Fin 14)), ((13 : Fin 14), (0 : Fin 14)), ((13 : Fin 14), (1 : Fin 14)), ((13 : Fin 14), (3 : Fin 14)), ((13 : Fin 14), (4 : Fin 14))]
+
+theorem base3_1691_unknowns : base3_1691.unknownList = base3_1691_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1691_leaf : List (Row 14 × ℤ) :=
+  [
+    (.pos (.cap 0), 4), (.pos (.cap 1), 1), (.pos (.cap 3), 1),
+    (.pos (.cap 4), 1), (.pos (.floor {0} [0, 1]), 1), (.pos (.floor {0, 2} [0, 1, 3]), 1),
+    (.pos (.floor {0, 3} [0, 1, 4]), 1), (.pos (.floor {1, 3} [0, 2, 4]), 1), (.pos (.floor {2, 3} [0, 3, 4]), 1),
+    (.pos (.floor {0, 1, 2} [0, 1, 2, 3, 12]), 1), (.pos (.floor {0, 3, 4} [0, 1, 4, 5, 7, 9]), 1), (.pos (.floor {2, 3, 5} [0, 3, 4, 6, 8, 10]), 1),
+    (.pos (.contact 0 2), 2), (.pos (.contact 0 3), 1), (.pos (.contact 0 5), 2),
+    (.pos (.sees 0 4 [5, 7, 9, 11, 13]), 1), (.pos (.sees 0 5 [6, 8, 10, 11, 13]), 3), (.pos (.sees 1 5 [6, 8, 10, 11, 13]), 1),
+    (.pos (.sees 3 4 [5, 7, 9, 11, 13]), 1), (.pos (.sees 11 3 [4, 9, 10]), 1), (.pos (.sees 13 3 [4, 9, 10]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1691_leafM : List (List ℕ) :=
+  [[], [], [], [], [3], [11], [19], [21], [25], [4111], [691], [1369], [], [], [], [10912], [11584], [11584], [10912], [1552], [1552]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1691_leafM_ok : base3_1691_leafM = base3_1691_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1691_plainE : base3_1691.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1691_inj : Function.Injective base3_1691.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1691_ok : Leaf.okPart base3_1691 [] base3_1691_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1691_chunk0 : Leaf.unkPartM base3_1691_leaf base3_1691_leafM (List.take 32 base3_1691_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1691_chunk1 : Leaf.unkPartM base3_1691_leaf base3_1691_leafM (List.take 32 (List.drop 32 base3_1691_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1691_chunk2 : Leaf.unkPartM base3_1691_leaf base3_1691_leafM (List.take 32 (List.drop 64 base3_1691_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1691_chunk3 : Leaf.unkPartM base3_1691_leaf base3_1691_leafM (List.take 32 (List.drop 96 base3_1691_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1691_rest : Leaf.restPart base3_1691 base3_1691_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1691_checked : Leaf.check base3_1691 [] base3_1691_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1691) (ok := base3_1691_leaf) (chunks := [(List.take 32 base3_1691_U), (List.take 32 (List.drop 32 base3_1691_U)), (List.take 32 (List.drop 64 base3_1691_U)), (List.take 32 (List.drop 96 base3_1691_U))]) base3_1691_ok rfl ?_ base3_1691_leafM_ok ?_ base3_1691_rest
+  · rw [base3_1691_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1691_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1691_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1691_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1691_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1692. A private group that is empty is not listed. -/
+def base3_1692 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 4}, {2, 5}, {3, 4}, {3, 5}, {4, 5}, {0, 1, 2}, {1, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 1, 2, 1, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1692_nz : NeZero base3_1692.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1692_U : List (Fin base3_1692.n × Fin base3_1692.n) :=
+  [((0 : Fin 14), (0 : Fin 14)), ((0 : Fin 14), (1 : Fin 14)), ((0 : Fin 14), (2 : Fin 14)), ((0 : Fin 14), (3 : Fin 14)), ((0 : Fin 14), (4 : Fin 14)), ((0 : Fin 14), (5 : Fin 14)), ((0 : Fin 14), (6 : Fin 14)), ((0 : Fin 14), (7 : Fin 14)), ((0 : Fin 14), (8 : Fin 14)), ((0 : Fin 14), (9 : Fin 14)), ((0 : Fin 14), (10 : Fin 14)), ((0 : Fin 14), (11 : Fin 14)), ((0 : Fin 14), (12 : Fin 14)), ((0 : Fin 14), (13 : Fin 14)), ((1 : Fin 14), (0 : Fin 14)), ((1 : Fin 14), (2 : Fin 14)), ((1 : Fin 14), (3 : Fin 14)), ((1 : Fin 14), (4 : Fin 14)), ((1 : Fin 14), (5 : Fin 14)), ((1 : Fin 14), (6 : Fin 14)), ((1 : Fin 14), (8 : Fin 14)), ((1 : Fin 14), (9 : Fin 14)), ((1 : Fin 14), (10 : Fin 14)), ((1 : Fin 14), (11 : Fin 14)), ((1 : Fin 14), (13 : Fin 14)), ((2 : Fin 14), (0 : Fin 14)), ((2 : Fin 14), (1 : Fin 14)), ((2 : Fin 14), (3 : Fin 14)), ((2 : Fin 14), (4 : Fin 14)), ((2 : Fin 14), (5 : Fin 14)), ((2 : Fin 14), (6 : Fin 14)), ((2 : Fin 14), (7 : Fin 14)), ((2 : Fin 14), (8 : Fin 14)), ((2 : Fin 14), (9 : Fin 14)), ((2 : Fin 14), (10 : Fin 14)), ((2 : Fin 14), (11 : Fin 14)), ((3 : Fin 14), (0 : Fin 14)), ((3 : Fin 14), (1 : Fin 14)), ((3 : Fin 14), (2 : Fin 14)), ((3 : Fin 14), (4 : Fin 14)), ((3 : Fin 14), (5 : Fin 14)), ((3 : Fin 14), (6 : Fin 14)), ((3 : Fin 14), (7 : Fin 14)), ((3 : Fin 14), (9 : Fin 14)), ((3 : Fin 14), (10 : Fin 14)), ((3 : Fin 14), (11 : Fin 14)), ((3 : Fin 14), (13 : Fin 14)), ((4 : Fin 14), (0 : Fin 14)), ((4 : Fin 14), (1 : Fin 14)), ((4 : Fin 14), (2 : Fin 14)), ((4 : Fin 14), (3 : Fin 14)), ((4 : Fin 14), (5 : Fin 14)), ((4 : Fin 14), (6 : Fin 14)), ((4 : Fin 14), (7 : Fin 14)), ((4 : Fin 14), (8 : Fin 14)), ((4 : Fin 14), (11 : Fin 14)), ((4 : Fin 14), (12 : Fin 14)), ((4 : Fin 14), (13 : Fin 14)), ((5 : Fin 14), (0 : Fin 14)), ((5 : Fin 14), (1 : Fin 14)), ((5 : Fin 14), (2 : Fin 14)), ((5 : Fin 14), (3 : Fin 14)), ((5 : Fin 14), (4 : Fin 14)), ((5 : Fin 14), (6 : Fin 14)), ((5 : Fin 14), (8 : Fin 14)), ((5 : Fin 14), (10 : Fin 14)), ((5 : Fin 14), (12 : Fin 14)), ((6 : Fin 14), (0 : Fin 14)), ((6 : Fin 14), (1 : Fin 14)), ((6 : Fin 14), (2 : Fin 14)), ((6 : Fin 14), (3 : Fin 14)), ((6 : Fin 14), (4 : Fin 14)), ((6 : Fin 14), (5 : Fin 14)), ((6 : Fin 14), (7 : Fin 14)), ((6 : Fin 14), (9 : Fin 14)), ((6 : Fin 14), (12 : Fin 14)), ((7 : Fin 14), (0 : Fin 14)), ((7 : Fin 14), (2 : Fin 14)), ((7 : Fin 14), (3 : Fin 14)), ((7 : Fin 14), (4 : Fin 14)), ((7 : Fin 14), (6 : Fin 14)), ((7 : Fin 14), (8 : Fin 14)), ((7 : Fin 14), (10 : Fin 14)), ((8 : Fin 14), (0 : Fin 14)), ((8 : Fin 14), (1 : Fin 14)), ((8 : Fin 14), (2 : Fin 14)), ((8 : Fin 14), (4 : Fin 14)), ((8 : Fin 14), (5 : Fin 14)), ((8 : Fin 14), (7 : Fin 14)), ((8 : Fin 14), (9 : Fin 14)), ((9 : Fin 14), (0 : Fin 14)), ((9 : Fin 14), (1 : Fin 14)), ((9 : Fin 14), (2 : Fin 14)), ((9 : Fin 14), (3 : Fin 14)), ((9 : Fin 14), (6 : Fin 14)), ((9 : Fin 14), (8 : Fin 14)), ((9 : Fin 14), (12 : Fin 14)), ((10 : Fin 14), (0 : Fin 14)), ((10 : Fin 14), (1 : Fin 14)), ((10 : Fin 14), (2 : Fin 14)), ((10 : Fin 14), (3 : Fin 14)), ((10 : Fin 14), (5 : Fin 14)), ((10 : Fin 14), (7 : Fin 14)), ((10 : Fin 14), (12 : Fin 14)), ((11 : Fin 14), (0 : Fin 14)), ((11 : Fin 14), (1 : Fin 14)), ((11 : Fin 14), (2 : Fin 14)), ((11 : Fin 14), (3 : Fin 14)), ((11 : Fin 14), (4 : Fin 14)), ((11 : Fin 14), (12 : Fin 14)), ((12 : Fin 14), (0 : Fin 14)), ((12 : Fin 14), (4 : Fin 14)), ((12 : Fin 14), (5 : Fin 14)), ((12 : Fin 14), (6 : Fin 14)), ((12 : Fin 14), (9 : Fin 14)), ((12 : Fin 14), (10 : Fin 14)), ((12 : Fin 14), (11 : Fin 14)), ((13 : Fin 14), (0 : Fin 14)), ((13 : Fin 14), (1 : Fin 14)), ((13 : Fin 14), (3 : Fin 14)), ((13 : Fin 14), (4 : Fin 14))]
+
+theorem base3_1692_unknowns : base3_1692.unknownList = base3_1692_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1692_leaf : List (Row 14 × ℤ) :=
+  [
+    (.pos (.cap 0), 4), (.pos (.cap 1), 1), (.pos (.cap 3), 1),
+    (.pos (.cap 4), 1), (.pos (.floor {0} [0, 1]), 1), (.pos (.floor {0, 2} [0, 1, 3]), 1),
+    (.pos (.floor {0, 3} [0, 1, 4]), 1), (.pos (.floor {1, 3} [0, 2, 4]), 1), (.pos (.floor {2, 3} [0, 3, 4]), 1),
+    (.pos (.floor {0, 1, 2} [0, 1, 2, 3, 12]), 1), (.pos (.floor {0, 3, 4} [0, 1, 4, 5, 7, 9]), 1), (.pos (.floor {2, 3, 5} [0, 3, 4, 6, 8, 10]), 1),
+    (.pos (.contact 0 2), 2), (.pos (.contact 0 3), 1), (.pos (.contact 0 5), 2),
+    (.pos (.sees 0 4 [5, 7, 9, 11, 13]), 1), (.pos (.sees 0 5 [6, 8, 10, 11, 13]), 3), (.pos (.sees 1 5 [6, 8, 10, 11, 13]), 1),
+    (.pos (.sees 3 4 [5, 7, 9, 11, 13]), 1), (.pos (.sees 11 3 [4, 9, 10]), 1), (.pos (.sees 13 3 [4, 9, 10]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1692_leafM : List (List ℕ) :=
+  [[], [], [], [], [3], [11], [19], [21], [25], [4111], [691], [1369], [], [], [], [10912], [11584], [11584], [10912], [1552], [1552]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1692_leafM_ok : base3_1692_leafM = base3_1692_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1692_plainE : base3_1692.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1692_inj : Function.Injective base3_1692.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1692_ok : Leaf.okPart base3_1692 [] base3_1692_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1692_chunk0 : Leaf.unkPartM base3_1692_leaf base3_1692_leafM (List.take 32 base3_1692_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1692_chunk1 : Leaf.unkPartM base3_1692_leaf base3_1692_leafM (List.take 32 (List.drop 32 base3_1692_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1692_chunk2 : Leaf.unkPartM base3_1692_leaf base3_1692_leafM (List.take 32 (List.drop 64 base3_1692_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1692_chunk3 : Leaf.unkPartM base3_1692_leaf base3_1692_leafM (List.take 32 (List.drop 96 base3_1692_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1692_rest : Leaf.restPart base3_1692 base3_1692_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1692_checked : Leaf.check base3_1692 [] base3_1692_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1692) (ok := base3_1692_leaf) (chunks := [(List.take 32 base3_1692_U), (List.take 32 (List.drop 32 base3_1692_U)), (List.take 32 (List.drop 64 base3_1692_U)), (List.take 32 (List.drop 96 base3_1692_U))]) base3_1692_ok rfl ?_ base3_1692_leafM_ok ?_ base3_1692_rest
+  · rw [base3_1692_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1692_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1692_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1692_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1692_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1693. A private group that is empty is not listed. -/
+def base3_1693 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 4}, {2, 5}, {3, 4}, {3, 5}, {4, 5}, {0, 1, 2}, {1, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 1, 1, 2, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1693_nz : NeZero base3_1693.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1693_U : List (Fin base3_1693.n × Fin base3_1693.n) :=
+  [((0 : Fin 14), (0 : Fin 14)), ((0 : Fin 14), (1 : Fin 14)), ((0 : Fin 14), (2 : Fin 14)), ((0 : Fin 14), (3 : Fin 14)), ((0 : Fin 14), (4 : Fin 14)), ((0 : Fin 14), (5 : Fin 14)), ((0 : Fin 14), (6 : Fin 14)), ((0 : Fin 14), (7 : Fin 14)), ((0 : Fin 14), (8 : Fin 14)), ((0 : Fin 14), (9 : Fin 14)), ((0 : Fin 14), (10 : Fin 14)), ((0 : Fin 14), (11 : Fin 14)), ((0 : Fin 14), (12 : Fin 14)), ((0 : Fin 14), (13 : Fin 14)), ((1 : Fin 14), (0 : Fin 14)), ((1 : Fin 14), (2 : Fin 14)), ((1 : Fin 14), (3 : Fin 14)), ((1 : Fin 14), (4 : Fin 14)), ((1 : Fin 14), (5 : Fin 14)), ((1 : Fin 14), (6 : Fin 14)), ((1 : Fin 14), (8 : Fin 14)), ((1 : Fin 14), (9 : Fin 14)), ((1 : Fin 14), (10 : Fin 14)), ((1 : Fin 14), (11 : Fin 14)), ((1 : Fin 14), (13 : Fin 14)), ((2 : Fin 14), (0 : Fin 14)), ((2 : Fin 14), (1 : Fin 14)), ((2 : Fin 14), (3 : Fin 14)), ((2 : Fin 14), (4 : Fin 14)), ((2 : Fin 14), (5 : Fin 14)), ((2 : Fin 14), (6 : Fin 14)), ((2 : Fin 14), (7 : Fin 14)), ((2 : Fin 14), (8 : Fin 14)), ((2 : Fin 14), (9 : Fin 14)), ((2 : Fin 14), (10 : Fin 14)), ((2 : Fin 14), (11 : Fin 14)), ((3 : Fin 14), (0 : Fin 14)), ((3 : Fin 14), (1 : Fin 14)), ((3 : Fin 14), (2 : Fin 14)), ((3 : Fin 14), (4 : Fin 14)), ((3 : Fin 14), (5 : Fin 14)), ((3 : Fin 14), (6 : Fin 14)), ((3 : Fin 14), (7 : Fin 14)), ((3 : Fin 14), (9 : Fin 14)), ((3 : Fin 14), (10 : Fin 14)), ((3 : Fin 14), (11 : Fin 14)), ((3 : Fin 14), (13 : Fin 14)), ((4 : Fin 14), (0 : Fin 14)), ((4 : Fin 14), (1 : Fin 14)), ((4 : Fin 14), (2 : Fin 14)), ((4 : Fin 14), (3 : Fin 14)), ((4 : Fin 14), (5 : Fin 14)), ((4 : Fin 14), (6 : Fin 14)), ((4 : Fin 14), (7 : Fin 14)), ((4 : Fin 14), (8 : Fin 14)), ((4 : Fin 14), (11 : Fin 14)), ((4 : Fin 14), (12 : Fin 14)), ((4 : Fin 14), (13 : Fin 14)), ((5 : Fin 14), (0 : Fin 14)), ((5 : Fin 14), (1 : Fin 14)), ((5 : Fin 14), (2 : Fin 14)), ((5 : Fin 14), (3 : Fin 14)), ((5 : Fin 14), (4 : Fin 14)), ((5 : Fin 14), (6 : Fin 14)), ((5 : Fin 14), (8 : Fin 14)), ((5 : Fin 14), (10 : Fin 14)), ((5 : Fin 14), (12 : Fin 14)), ((6 : Fin 14), (0 : Fin 14)), ((6 : Fin 14), (1 : Fin 14)), ((6 : Fin 14), (2 : Fin 14)), ((6 : Fin 14), (3 : Fin 14)), ((6 : Fin 14), (4 : Fin 14)), ((6 : Fin 14), (5 : Fin 14)), ((6 : Fin 14), (7 : Fin 14)), ((6 : Fin 14), (9 : Fin 14)), ((6 : Fin 14), (12 : Fin 14)), ((7 : Fin 14), (0 : Fin 14)), ((7 : Fin 14), (2 : Fin 14)), ((7 : Fin 14), (3 : Fin 14)), ((7 : Fin 14), (4 : Fin 14)), ((7 : Fin 14), (6 : Fin 14)), ((7 : Fin 14), (8 : Fin 14)), ((7 : Fin 14), (10 : Fin 14)), ((8 : Fin 14), (0 : Fin 14)), ((8 : Fin 14), (1 : Fin 14)), ((8 : Fin 14), (2 : Fin 14)), ((8 : Fin 14), (4 : Fin 14)), ((8 : Fin 14), (5 : Fin 14)), ((8 : Fin 14), (7 : Fin 14)), ((8 : Fin 14), (9 : Fin 14)), ((9 : Fin 14), (0 : Fin 14)), ((9 : Fin 14), (1 : Fin 14)), ((9 : Fin 14), (2 : Fin 14)), ((9 : Fin 14), (3 : Fin 14)), ((9 : Fin 14), (6 : Fin 14)), ((9 : Fin 14), (8 : Fin 14)), ((9 : Fin 14), (12 : Fin 14)), ((10 : Fin 14), (0 : Fin 14)), ((10 : Fin 14), (1 : Fin 14)), ((10 : Fin 14), (2 : Fin 14)), ((10 : Fin 14), (3 : Fin 14)), ((10 : Fin 14), (5 : Fin 14)), ((10 : Fin 14), (7 : Fin 14)), ((10 : Fin 14), (12 : Fin 14)), ((11 : Fin 14), (0 : Fin 14)), ((11 : Fin 14), (1 : Fin 14)), ((11 : Fin 14), (2 : Fin 14)), ((11 : Fin 14), (3 : Fin 14)), ((11 : Fin 14), (4 : Fin 14)), ((11 : Fin 14), (12 : Fin 14)), ((12 : Fin 14), (0 : Fin 14)), ((12 : Fin 14), (4 : Fin 14)), ((12 : Fin 14), (5 : Fin 14)), ((12 : Fin 14), (6 : Fin 14)), ((12 : Fin 14), (9 : Fin 14)), ((12 : Fin 14), (10 : Fin 14)), ((12 : Fin 14), (11 : Fin 14)), ((13 : Fin 14), (0 : Fin 14)), ((13 : Fin 14), (1 : Fin 14)), ((13 : Fin 14), (3 : Fin 14)), ((13 : Fin 14), (4 : Fin 14))]
+
+theorem base3_1693_unknowns : base3_1693.unknownList = base3_1693_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1693_leaf : List (Row 14 × ℤ) :=
+  [
+    (.pos (.cap 0), 1), (.pos (.cap 5), 1), (.pos (.floor {0, 4} [0, 1, 5, 7]), 1),
+    (.pos (.floor {3, 4} [0, 4, 5, 9]), 1), (.pos (.contact 0 2), 1), (.pos (.contact 0 3), 1),
+    (.pos (.pair 3 5 (none : Option (Fin 14))), 1), (.pos (.sees 0 5 [6, 8, 10, 11, 13]), 1), (.pos (.sees 5 1 [2, 12, 13]), 1),
+    (.pos (.sees 5 5 [6, 8, 10, 11, 13]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1693_leafM : List (List ℕ) :=
+  [[], [], [163], [561], [], [], [], [11584], [12292], [11584]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1693_leafM_ok : base3_1693_leafM = base3_1693_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1693_plainE : base3_1693.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1693_inj : Function.Injective base3_1693.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1693_ok : Leaf.okPart base3_1693 [] base3_1693_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1693_chunk0 : Leaf.unkPartM base3_1693_leaf base3_1693_leafM (List.take 32 base3_1693_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1693_chunk1 : Leaf.unkPartM base3_1693_leaf base3_1693_leafM (List.take 32 (List.drop 32 base3_1693_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1693_chunk2 : Leaf.unkPartM base3_1693_leaf base3_1693_leafM (List.take 32 (List.drop 64 base3_1693_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1693_chunk3 : Leaf.unkPartM base3_1693_leaf base3_1693_leafM (List.take 32 (List.drop 96 base3_1693_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1693_rest : Leaf.restPart base3_1693 base3_1693_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1693_checked : Leaf.check base3_1693 [] base3_1693_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1693) (ok := base3_1693_leaf) (chunks := [(List.take 32 base3_1693_U), (List.take 32 (List.drop 32 base3_1693_U)), (List.take 32 (List.drop 64 base3_1693_U)), (List.take 32 (List.drop 96 base3_1693_U))]) base3_1693_ok rfl ?_ base3_1693_leafM_ok ?_ base3_1693_rest
+  · rw [base3_1693_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1693_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1693_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1693_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1693_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1694. A private group that is empty is not listed. -/
+def base3_1694 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 4}, {2, 5}, {3, 5}, {4, 5}, {0, 1, 2}, {1, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 2, 2, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1694_nz : NeZero base3_1694.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1694_U : List (Fin base3_1694.n × Fin base3_1694.n) :=
+  [((0 : Fin 13), (0 : Fin 13)), ((0 : Fin 13), (1 : Fin 13)), ((0 : Fin 13), (2 : Fin 13)), ((0 : Fin 13), (3 : Fin 13)), ((0 : Fin 13), (4 : Fin 13)), ((0 : Fin 13), (5 : Fin 13)), ((0 : Fin 13), (6 : Fin 13)), ((0 : Fin 13), (7 : Fin 13)), ((0 : Fin 13), (8 : Fin 13)), ((0 : Fin 13), (9 : Fin 13)), ((0 : Fin 13), (10 : Fin 13)), ((0 : Fin 13), (11 : Fin 13)), ((0 : Fin 13), (12 : Fin 13)), ((1 : Fin 13), (0 : Fin 13)), ((1 : Fin 13), (2 : Fin 13)), ((1 : Fin 13), (3 : Fin 13)), ((1 : Fin 13), (4 : Fin 13)), ((1 : Fin 13), (5 : Fin 13)), ((1 : Fin 13), (6 : Fin 13)), ((1 : Fin 13), (8 : Fin 13)), ((1 : Fin 13), (9 : Fin 13)), ((1 : Fin 13), (10 : Fin 13)), ((1 : Fin 13), (12 : Fin 13)), ((2 : Fin 13), (0 : Fin 13)), ((2 : Fin 13), (1 : Fin 13)), ((2 : Fin 13), (3 : Fin 13)), ((2 : Fin 13), (4 : Fin 13)), ((2 : Fin 13), (5 : Fin 13)), ((2 : Fin 13), (6 : Fin 13)), ((2 : Fin 13), (7 : Fin 13)), ((2 : Fin 13), (8 : Fin 13)), ((2 : Fin 13), (9 : Fin 13)), ((2 : Fin 13), (10 : Fin 13)), ((3 : Fin 13), (0 : Fin 13)), ((3 : Fin 13), (1 : Fin 13)), ((3 : Fin 13), (2 : Fin 13)), ((3 : Fin 13), (4 : Fin 13)), ((3 : Fin 13), (5 : Fin 13)), ((3 : Fin 13), (6 : Fin 13)), ((3 : Fin 13), (7 : Fin 13)), ((3 : Fin 13), (9 : Fin 13)), ((3 : Fin 13), (10 : Fin 13)), ((3 : Fin 13), (12 : Fin 13)), ((4 : Fin 13), (0 : Fin 13)), ((4 : Fin 13), (1 : Fin 13)), ((4 : Fin 13), (2 : Fin 13)), ((4 : Fin 13), (3 : Fin 13)), ((4 : Fin 13), (5 : Fin 13)), ((4 : Fin 13), (6 : Fin 13)), ((4 : Fin 13), (7 : Fin 13)), ((4 : Fin 13), (8 : Fin 13)), ((4 : Fin 13), (10 : Fin 13)), ((4 : Fin 13), (11 : Fin 13)), ((4 : Fin 13), (12 : Fin 13)), ((5 : Fin 13), (0 : Fin 13)), ((5 : Fin 13), (1 : Fin 13)), ((5 : Fin 13), (2 : Fin 13)), ((5 : Fin 13), (3 : Fin 13)), ((5 : Fin 13), (4 : Fin 13)), ((5 : Fin 13), (6 : Fin 13)), ((5 : Fin 13), (8 : Fin 13)), ((5 : Fin 13), (9 : Fin 13)), ((5 : Fin 13), (11 : Fin 13)), ((6 : Fin 13), (0 : Fin 13)), ((6 : Fin 13), (1 : Fin 13)), ((6 : Fin 13), (2 : Fin 13)), ((6 : Fin 13), (3 : Fin 13)), ((6 : Fin 13), (4 : Fin 13)), ((6 : Fin 13), (5 : Fin 13)), ((6 : Fin 13), (7 : Fin 13)), ((6 : Fin 13), (11 : Fin 13)), ((7 : Fin 13), (0 : Fin 13)), ((7 : Fin 13), (2 : Fin 13)), ((7 : Fin 13), (3 : Fin 13)), ((7 : Fin 13), (4 : Fin 13)), ((7 : Fin 13), (6 : Fin 13)), ((7 : Fin 13), (8 : Fin 13)), ((7 : Fin 13), (9 : Fin 13)), ((8 : Fin 13), (0 : Fin 13)), ((8 : Fin 13), (1 : Fin 13)), ((8 : Fin 13), (2 : Fin 13)), ((8 : Fin 13), (4 : Fin 13)), ((8 : Fin 13), (5 : Fin 13)), ((8 : Fin 13), (7 : Fin 13)), ((9 : Fin 13), (0 : Fin 13)), ((9 : Fin 13), (1 : Fin 13)), ((9 : Fin 13), (2 : Fin 13)), ((9 : Fin 13), (3 : Fin 13)), ((9 : Fin 13), (5 : Fin 13)), ((9 : Fin 13), (7 : Fin 13)), ((9 : Fin 13), (11 : Fin 13)), ((10 : Fin 13), (0 : Fin 13)), ((10 : Fin 13), (1 : Fin 13)), ((10 : Fin 13), (2 : Fin 13)), ((10 : Fin 13), (3 : Fin 13)), ((10 : Fin 13), (4 : Fin 13)), ((10 : Fin 13), (11 : Fin 13)), ((11 : Fin 13), (0 : Fin 13)), ((11 : Fin 13), (4 : Fin 13)), ((11 : Fin 13), (5 : Fin 13)), ((11 : Fin 13), (6 : Fin 13)), ((11 : Fin 13), (9 : Fin 13)), ((11 : Fin 13), (10 : Fin 13)), ((12 : Fin 13), (0 : Fin 13)), ((12 : Fin 13), (1 : Fin 13)), ((12 : Fin 13), (3 : Fin 13)), ((12 : Fin 13), (4 : Fin 13))]
+
+theorem base3_1694_unknowns : base3_1694.unknownList = base3_1694_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1694_leaf : List (Row 13 × ℤ) :=
+  [
+    (.pos (.cap 0), 4), (.pos (.cap 1), 1), (.pos (.cap 3), 1),
+    (.pos (.cap 4), 1), (.pos (.floor {2} [0, 3]), 1), (.pos (.floor {0, 2} [0, 1, 3]), 1),
+    (.pos (.floor {0, 3} [0, 1, 4]), 1), (.pos (.floor {0, 4} [0, 1, 5, 7]), 1), (.pos (.floor {1, 3} [0, 2, 4]), 1),
+    (.pos (.floor {2, 3} [0, 3, 4]), 1), (.pos (.floor {0, 1, 2} [0, 1, 2, 3, 11]), 1), (.pos (.floor {2, 3, 5} [0, 3, 4, 6, 8, 9]), 1),
+    (.pos (.contact 0 1), 1), (.pos (.contact 0 2), 2), (.pos (.contact 0 4), 1),
+    (.pos (.contact 0 5), 2), (.pos (.pair 4 5 (none : Option (Fin 13))), 1), (.pos (.sees 0 4 [5, 7, 10, 12]), 1),
+    (.pos (.sees 0 5 [6, 8, 9, 10, 12]), 3), (.pos (.sees 1 5 [6, 8, 9, 10, 12]), 1), (.pos (.sees 3 4 [5, 7, 10, 12]), 1),
+    (.pos (.sees 4 0 [1, 7, 11]), 1), (.pos (.sees 10 3 [4, 9]), 1), (.pos (.sees 12 3 [4, 9]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1694_leafM : List (List ℕ) :=
+  [[], [], [], [], [9], [11], [19], [163], [21], [25], [2063], [857], [], [], [], [], [], [5280], [5952], [5952], [5280], [2178], [528], [528]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1694_leafM_ok : base3_1694_leafM = base3_1694_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1694_plainE : base3_1694.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1694_inj : Function.Injective base3_1694.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1694_ok : Leaf.okPart base3_1694 [] base3_1694_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1694_chunk0 : Leaf.unkPartM base3_1694_leaf base3_1694_leafM (List.take 32 base3_1694_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1694_chunk1 : Leaf.unkPartM base3_1694_leaf base3_1694_leafM (List.take 32 (List.drop 32 base3_1694_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1694_chunk2 : Leaf.unkPartM base3_1694_leaf base3_1694_leafM (List.take 32 (List.drop 64 base3_1694_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1694_chunk3 : Leaf.unkPartM base3_1694_leaf base3_1694_leafM (List.take 32 (List.drop 96 base3_1694_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1694_rest : Leaf.restPart base3_1694 base3_1694_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1694_checked : Leaf.check base3_1694 [] base3_1694_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1694) (ok := base3_1694_leaf) (chunks := [(List.take 32 base3_1694_U), (List.take 32 (List.drop 32 base3_1694_U)), (List.take 32 (List.drop 64 base3_1694_U)), (List.take 32 (List.drop 96 base3_1694_U))]) base3_1694_ok rfl ?_ base3_1694_leafM_ok ?_ base3_1694_rest
+  · rw [base3_1694_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1694_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1694_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1694_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1694_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1695. A private group that is empty is not listed. -/
+def base3_1695 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 5}, {1, 5}, {2, 5}, {3, 4}, {4, 5}, {0, 1, 2}, {0, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 1, 2, 1, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1695_nz : NeZero base3_1695.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1695_U : List (Fin base3_1695.n × Fin base3_1695.n) :=
+  [((0 : Fin 14), (0 : Fin 14)), ((0 : Fin 14), (1 : Fin 14)), ((0 : Fin 14), (2 : Fin 14)), ((0 : Fin 14), (3 : Fin 14)), ((0 : Fin 14), (4 : Fin 14)), ((0 : Fin 14), (5 : Fin 14)), ((0 : Fin 14), (6 : Fin 14)), ((0 : Fin 14), (7 : Fin 14)), ((0 : Fin 14), (8 : Fin 14)), ((0 : Fin 14), (9 : Fin 14)), ((0 : Fin 14), (10 : Fin 14)), ((0 : Fin 14), (11 : Fin 14)), ((0 : Fin 14), (12 : Fin 14)), ((0 : Fin 14), (13 : Fin 14)), ((1 : Fin 14), (0 : Fin 14)), ((1 : Fin 14), (2 : Fin 14)), ((1 : Fin 14), (3 : Fin 14)), ((1 : Fin 14), (4 : Fin 14)), ((1 : Fin 14), (5 : Fin 14)), ((1 : Fin 14), (6 : Fin 14)), ((1 : Fin 14), (8 : Fin 14)), ((1 : Fin 14), (9 : Fin 14)), ((1 : Fin 14), (10 : Fin 14)), ((1 : Fin 14), (11 : Fin 14)), ((2 : Fin 14), (0 : Fin 14)), ((2 : Fin 14), (1 : Fin 14)), ((2 : Fin 14), (3 : Fin 14)), ((2 : Fin 14), (4 : Fin 14)), ((2 : Fin 14), (5 : Fin 14)), ((2 : Fin 14), (6 : Fin 14)), ((2 : Fin 14), (7 : Fin 14)), ((2 : Fin 14), (9 : Fin 14)), ((2 : Fin 14), (10 : Fin 14)), ((2 : Fin 14), (11 : Fin 14)), ((2 : Fin 14), (13 : Fin 14)), ((3 : Fin 14), (0 : Fin 14)), ((3 : Fin 14), (1 : Fin 14)), ((3 : Fin 14), (2 : Fin 14)), ((3 : Fin 14), (4 : Fin 14)), ((3 : Fin 14), (5 : Fin 14)), ((3 : Fin 14), (6 : Fin 14)), ((3 : Fin 14), (7 : Fin 14)), ((3 : Fin 14), (8 : Fin 14)), ((3 : Fin 14), (10 : Fin 14)), ((3 : Fin 14), (11 : Fin 14)), ((3 : Fin 14), (13 : Fin 14)), ((4 : Fin 14), (0 : Fin 14)), ((4 : Fin 14), (1 : Fin 14)), ((4 : Fin 14), (2 : Fin 14)), ((4 : Fin 14), (3 : Fin 14)), ((4 : Fin 14), (5 : Fin 14)), ((4 : Fin 14), (6 : Fin 14)), ((4 : Fin 14), (7 : Fin 14)), ((4 : Fin 14), (8 : Fin 14)), ((4 : Fin 14), (9 : Fin 14)), ((4 : Fin 14), (11 : Fin 14)), ((4 : Fin 14), (12 : Fin 14)), ((4 : Fin 14), (13 : Fin 14)), ((5 : Fin 14), (0 : Fin 14)), ((5 : Fin 14), (1 : Fin 14)), ((5 : Fin 14), (2 : Fin 14)), ((5 : Fin 14), (3 : Fin 14)), ((5 : Fin 14), (4 : Fin 14)), ((5 : Fin 14), (6 : Fin 14)), ((5 : Fin 14), (7 : Fin 14)), ((5 : Fin 14), (8 : Fin 14)), ((5 : Fin 14), (9 : Fin 14)), ((5 : Fin 14), (12 : Fin 14)), ((6 : Fin 14), (0 : Fin 14)), ((6 : Fin 14), (1 : Fin 14)), ((6 : Fin 14), (2 : Fin 14)), ((6 : Fin 14), (3 : Fin 14)), ((6 : Fin 14), (4 : Fin 14)), ((6 : Fin 14), (5 : Fin 14)), ((6 : Fin 14), (10 : Fin 14)), ((6 : Fin 14), (12 : Fin 14)), ((7 : Fin 14), (0 : Fin 14)), ((7 : Fin 14), (2 : Fin 14)), ((7 : Fin 14), (3 : Fin 14)), ((7 : Fin 14), (4 : Fin 14)), ((7 : Fin 14), (5 : Fin 14)), ((7 : Fin 14), (10 : Fin 14)), ((8 : Fin 14), (0 : Fin 14)), ((8 : Fin 14), (1 : Fin 14)), ((8 : Fin 14), (3 : Fin 14)), ((8 : Fin 14), (4 : Fin 14)), ((8 : Fin 14), (5 : Fin 14)), ((8 : Fin 14), (10 : Fin 14)), ((9 : Fin 14), (0 : Fin 14)), ((9 : Fin 14), (1 : Fin 14)), ((9 : Fin 14), (2 : Fin 14)), ((9 : Fin 14), (4 : Fin 14)), ((9 : Fin 14), (5 : Fin 14)), ((9 : Fin 14), (10 : Fin 14)), ((10 : Fin 14), (0 : Fin 14)), ((10 : Fin 14), (1 : Fin 14)), ((10 : Fin 14), (2 : Fin 14)), ((10 : Fin 14), (3 : Fin 14)), ((10 : Fin 14), (6 : Fin 14)), ((10 : Fin 14), (7 : Fin 14)), ((10 : Fin 14), (8 : Fin 14)), ((10 : Fin 14), (9 : Fin 14)), ((10 : Fin 14), (12 : Fin 14)), ((11 : Fin 14), (0 : Fin 14)), ((11 : Fin 14), (1 : Fin 14)), ((11 : Fin 14), (2 : Fin 14)), ((11 : Fin 14), (3 : Fin 14)), ((11 : Fin 14), (4 : Fin 14)), ((11 : Fin 14), (12 : Fin 14)), ((12 : Fin 14), (0 : Fin 14)), ((12 : Fin 14), (4 : Fin 14)), ((12 : Fin 14), (5 : Fin 14)), ((12 : Fin 14), (6 : Fin 14)), ((12 : Fin 14), (10 : Fin 14)), ((12 : Fin 14), (11 : Fin 14)), ((13 : Fin 14), (0 : Fin 14)), ((13 : Fin 14), (2 : Fin 14)), ((13 : Fin 14), (3 : Fin 14)), ((13 : Fin 14), (4 : Fin 14))]
+
+theorem base3_1695_unknowns : base3_1695.unknownList = base3_1695_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1695_leaf : List (Row 14 × ℤ) :=
+  [
+    (.pos (.cap 0), 1), (.pos (.cap 4), 1), (.pos (.floor {1, 3} [0, 2, 4]), 1),
+    (.pos (.floor {3, 4} [0, 4, 5, 10]), 1), (.pos (.contact 0 1), 1), (.pos (.contact 0 3), 1),
+    (.pos (.pair 1 4 (none : Option (Fin 14))), 1), (.pos (.pair 3 4 (none : Option (Fin 14))), 1), (.pos (.sees 0 5 [6, 7, 8, 9, 11, 13]), 1),
+    (.pos (.sees 4 5 [6, 7, 8, 9, 11, 13]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1695_leafM : List (List ℕ) :=
+  [[], [], [21], [1073], [], [], [], [], [11200], [11200]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1695_leafM_ok : base3_1695_leafM = base3_1695_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1695_plainE : base3_1695.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1695_inj : Function.Injective base3_1695.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1695_ok : Leaf.okPart base3_1695 [] base3_1695_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1695_chunk0 : Leaf.unkPartM base3_1695_leaf base3_1695_leafM (List.take 32 base3_1695_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1695_chunk1 : Leaf.unkPartM base3_1695_leaf base3_1695_leafM (List.take 32 (List.drop 32 base3_1695_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1695_chunk2 : Leaf.unkPartM base3_1695_leaf base3_1695_leafM (List.take 32 (List.drop 64 base3_1695_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1695_chunk3 : Leaf.unkPartM base3_1695_leaf base3_1695_leafM (List.take 32 (List.drop 96 base3_1695_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1695_rest : Leaf.restPart base3_1695 base3_1695_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1695_checked : Leaf.check base3_1695 [] base3_1695_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1695) (ok := base3_1695_leaf) (chunks := [(List.take 32 base3_1695_U), (List.take 32 (List.drop 32 base3_1695_U)), (List.take 32 (List.drop 64 base3_1695_U)), (List.take 32 (List.drop 96 base3_1695_U))]) base3_1695_ok rfl ?_ base3_1695_leafM_ok ?_ base3_1695_rest
+  · rw [base3_1695_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1695_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1695_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1695_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1695_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1696. A private group that is empty is not listed. -/
+def base3_1696 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {1, 5}, {2, 5}, {3, 4}, {4, 5}, {0, 1, 2}, {0, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 2, 1, 2, 1, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1696_nz : NeZero base3_1696.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1696_U : List (Fin base3_1696.n × Fin base3_1696.n) :=
+  [((0 : Fin 13), (0 : Fin 13)), ((0 : Fin 13), (1 : Fin 13)), ((0 : Fin 13), (2 : Fin 13)), ((0 : Fin 13), (3 : Fin 13)), ((0 : Fin 13), (4 : Fin 13)), ((0 : Fin 13), (5 : Fin 13)), ((0 : Fin 13), (6 : Fin 13)), ((0 : Fin 13), (7 : Fin 13)), ((0 : Fin 13), (8 : Fin 13)), ((0 : Fin 13), (9 : Fin 13)), ((0 : Fin 13), (10 : Fin 13)), ((0 : Fin 13), (11 : Fin 13)), ((0 : Fin 13), (12 : Fin 13)), ((1 : Fin 13), (0 : Fin 13)), ((1 : Fin 13), (2 : Fin 13)), ((1 : Fin 13), (3 : Fin 13)), ((1 : Fin 13), (4 : Fin 13)), ((1 : Fin 13), (5 : Fin 13)), ((1 : Fin 13), (6 : Fin 13)), ((1 : Fin 13), (7 : Fin 13)), ((1 : Fin 13), (8 : Fin 13)), ((1 : Fin 13), (9 : Fin 13)), ((1 : Fin 13), (10 : Fin 13)), ((2 : Fin 13), (0 : Fin 13)), ((2 : Fin 13), (1 : Fin 13)), ((2 : Fin 13), (3 : Fin 13)), ((2 : Fin 13), (4 : Fin 13)), ((2 : Fin 13), (5 : Fin 13)), ((2 : Fin 13), (6 : Fin 13)), ((2 : Fin 13), (8 : Fin 13)), ((2 : Fin 13), (9 : Fin 13)), ((2 : Fin 13), (10 : Fin 13)), ((2 : Fin 13), (12 : Fin 13)), ((3 : Fin 13), (0 : Fin 13)), ((3 : Fin 13), (1 : Fin 13)), ((3 : Fin 13), (2 : Fin 13)), ((3 : Fin 13), (4 : Fin 13)), ((3 : Fin 13), (5 : Fin 13)), ((3 : Fin 13), (6 : Fin 13)), ((3 : Fin 13), (7 : Fin 13)), ((3 : Fin 13), (9 : Fin 13)), ((3 : Fin 13), (10 : Fin 13)), ((3 : Fin 13), (12 : Fin 13)), ((4 : Fin 13), (0 : Fin 13)), ((4 : Fin 13), (1 : Fin 13)), ((4 : Fin 13), (2 : Fin 13)), ((4 : Fin 13), (3 : Fin 13)), ((4 : Fin 13), (5 : Fin 13)), ((4 : Fin 13), (6 : Fin 13)), ((4 : Fin 13), (7 : Fin 13)), ((4 : Fin 13), (8 : Fin 13)), ((4 : Fin 13), (10 : Fin 13)), ((4 : Fin 13), (11 : Fin 13)), ((4 : Fin 13), (12 : Fin 13)), ((5 : Fin 13), (0 : Fin 13)), ((5 : Fin 13), (1 : Fin 13)), ((5 : Fin 13), (2 : Fin 13)), ((5 : Fin 13), (3 : Fin 13)), ((5 : Fin 13), (4 : Fin 13)), ((5 : Fin 13), (6 : Fin 13)), ((5 : Fin 13), (7 : Fin 13)), ((5 : Fin 13), (8 : Fin 13)), ((5 : Fin 13), (11 : Fin 13)), ((6 : Fin 13), (0 : Fin 13)), ((6 : Fin 13), (1 : Fin 13)), ((6 : Fin 13), (2 : Fin 13)), ((6 : Fin 13), (3 : Fin 13)), ((6 : Fin 13), (4 : Fin 13)), ((6 : Fin 13), (5 : Fin 13)), ((6 : Fin 13), (9 : Fin 13)), ((6 : Fin 13), (11 : Fin 13)), ((7 : Fin 13), (0 : Fin 13)), ((7 : Fin 13), (1 : Fin 13)), ((7 : Fin 13), (3 : Fin 13)), ((7 : Fin 13), (4 : Fin 13)), ((7 : Fin 13), (5 : Fin 13)), ((7 : Fin 13), (9 : Fin 13)), ((8 : Fin 13), (0 : Fin 13)), ((8 : Fin 13), (1 : Fin 13)), ((8 : Fin 13), (2 : Fin 13)), ((8 : Fin 13), (4 : Fin 13)), ((8 : Fin 13), (5 : Fin 13)), ((8 : Fin 13), (9 : Fin 13)), ((9 : Fin 13), (0 : Fin 13)), ((9 : Fin 13), (1 : Fin 13)), ((9 : Fin 13), (2 : Fin 13)), ((9 : Fin 13), (3 : Fin 13)), ((9 : Fin 13), (6 : Fin 13)), ((9 : Fin 13), (7 : Fin 13)), ((9 : Fin 13), (8 : Fin 13)), ((9 : Fin 13), (11 : Fin 13)), ((10 : Fin 13), (0 : Fin 13)), ((10 : Fin 13), (1 : Fin 13)), ((10 : Fin 13), (2 : Fin 13)), ((10 : Fin 13), (3 : Fin 13)), ((10 : Fin 13), (4 : Fin 13)), ((10 : Fin 13), (11 : Fin 13)), ((11 : Fin 13), (0 : Fin 13)), ((11 : Fin 13), (4 : Fin 13)), ((11 : Fin 13), (5 : Fin 13)), ((11 : Fin 13), (6 : Fin 13)), ((11 : Fin 13), (9 : Fin 13)), ((11 : Fin 13), (10 : Fin 13)), ((12 : Fin 13), (0 : Fin 13)), ((12 : Fin 13), (2 : Fin 13)), ((12 : Fin 13), (3 : Fin 13)), ((12 : Fin 13), (4 : Fin 13))]
+
+theorem base3_1696_unknowns : base3_1696.unknownList = base3_1696_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1696_leaf : List (Row 13 × ℤ) :=
+  [
+    (.pos (.cap 0), 1), (.pos (.paircap 4 5), 1), (.pos (.floor {1} [0, 2]), 1),
+    (.pos (.floor {3, 4} [0, 4, 5, 9]), 1), (.pos (.contact 0 1), 1), (.pos (.contact 0 3), 1),
+    (.pos (.sees 0 5 [6, 7, 8, 10, 12]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1696_leafM : List (List ℕ) :=
+  [[], [], [5], [561], [], [], [5568]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1696_leafM_ok : base3_1696_leafM = base3_1696_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1696_plainE : base3_1696.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1696_inj : Function.Injective base3_1696.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1696_ok : Leaf.okPart base3_1696 [] base3_1696_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1696_chunk0 : Leaf.unkPartM base3_1696_leaf base3_1696_leafM (List.take 32 base3_1696_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1696_chunk1 : Leaf.unkPartM base3_1696_leaf base3_1696_leafM (List.take 32 (List.drop 32 base3_1696_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1696_chunk2 : Leaf.unkPartM base3_1696_leaf base3_1696_leafM (List.take 32 (List.drop 64 base3_1696_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1696_chunk3 : Leaf.unkPartM base3_1696_leaf base3_1696_leafM (List.take 32 (List.drop 96 base3_1696_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1696_rest : Leaf.restPart base3_1696 base3_1696_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1696_checked : Leaf.check base3_1696 [] base3_1696_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1696) (ok := base3_1696_leaf) (chunks := [(List.take 32 base3_1696_U), (List.take 32 (List.drop 32 base3_1696_U)), (List.take 32 (List.drop 64 base3_1696_U)), (List.take 32 (List.drop 96 base3_1696_U))]) base3_1696_ok rfl ?_ base3_1696_leafM_ok ?_ base3_1696_rest
+  · rw [base3_1696_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1696_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1696_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1696_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1696_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1697. A private group that is empty is not listed. -/
+def base3_1697 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {1, 5}, {2, 5}, {3, 4}, {3, 5}, {4, 5}, {0, 1, 2}, {0, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 2, 1, 1, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1697_nz : NeZero base3_1697.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1697_U : List (Fin base3_1697.n × Fin base3_1697.n) :=
+  [((0 : Fin 14), (0 : Fin 14)), ((0 : Fin 14), (1 : Fin 14)), ((0 : Fin 14), (2 : Fin 14)), ((0 : Fin 14), (3 : Fin 14)), ((0 : Fin 14), (4 : Fin 14)), ((0 : Fin 14), (5 : Fin 14)), ((0 : Fin 14), (6 : Fin 14)), ((0 : Fin 14), (7 : Fin 14)), ((0 : Fin 14), (8 : Fin 14)), ((0 : Fin 14), (9 : Fin 14)), ((0 : Fin 14), (10 : Fin 14)), ((0 : Fin 14), (11 : Fin 14)), ((0 : Fin 14), (12 : Fin 14)), ((0 : Fin 14), (13 : Fin 14)), ((1 : Fin 14), (0 : Fin 14)), ((1 : Fin 14), (2 : Fin 14)), ((1 : Fin 14), (3 : Fin 14)), ((1 : Fin 14), (4 : Fin 14)), ((1 : Fin 14), (5 : Fin 14)), ((1 : Fin 14), (6 : Fin 14)), ((1 : Fin 14), (7 : Fin 14)), ((1 : Fin 14), (8 : Fin 14)), ((1 : Fin 14), (9 : Fin 14)), ((1 : Fin 14), (10 : Fin 14)), ((1 : Fin 14), (11 : Fin 14)), ((2 : Fin 14), (0 : Fin 14)), ((2 : Fin 14), (1 : Fin 14)), ((2 : Fin 14), (3 : Fin 14)), ((2 : Fin 14), (4 : Fin 14)), ((2 : Fin 14), (5 : Fin 14)), ((2 : Fin 14), (6 : Fin 14)), ((2 : Fin 14), (8 : Fin 14)), ((2 : Fin 14), (9 : Fin 14)), ((2 : Fin 14), (10 : Fin 14)), ((2 : Fin 14), (11 : Fin 14)), ((2 : Fin 14), (13 : Fin 14)), ((3 : Fin 14), (0 : Fin 14)), ((3 : Fin 14), (1 : Fin 14)), ((3 : Fin 14), (2 : Fin 14)), ((3 : Fin 14), (4 : Fin 14)), ((3 : Fin 14), (5 : Fin 14)), ((3 : Fin 14), (6 : Fin 14)), ((3 : Fin 14), (7 : Fin 14)), ((3 : Fin 14), (9 : Fin 14)), ((3 : Fin 14), (10 : Fin 14)), ((3 : Fin 14), (11 : Fin 14)), ((3 : Fin 14), (13 : Fin 14)), ((4 : Fin 14), (0 : Fin 14)), ((4 : Fin 14), (1 : Fin 14)), ((4 : Fin 14), (2 : Fin 14)), ((4 : Fin 14), (3 : Fin 14)), ((4 : Fin 14), (5 : Fin 14)), ((4 : Fin 14), (6 : Fin 14)), ((4 : Fin 14), (7 : Fin 14)), ((4 : Fin 14), (8 : Fin 14)), ((4 : Fin 14), (11 : Fin 14)), ((4 : Fin 14), (12 : Fin 14)), ((4 : Fin 14), (13 : Fin 14)), ((5 : Fin 14), (0 : Fin 14)), ((5 : Fin 14), (1 : Fin 14)), ((5 : Fin 14), (2 : Fin 14)), ((5 : Fin 14), (3 : Fin 14)), ((5 : Fin 14), (4 : Fin 14)), ((5 : Fin 14), (6 : Fin 14)), ((5 : Fin 14), (7 : Fin 14)), ((5 : Fin 14), (8 : Fin 14)), ((5 : Fin 14), (10 : Fin 14)), ((5 : Fin 14), (12 : Fin 14)), ((6 : Fin 14), (0 : Fin 14)), ((6 : Fin 14), (1 : Fin 14)), ((6 : Fin 14), (2 : Fin 14)), ((6 : Fin 14), (3 : Fin 14)), ((6 : Fin 14), (4 : Fin 14)), ((6 : Fin 14), (5 : Fin 14)), ((6 : Fin 14), (9 : Fin 14)), ((6 : Fin 14), (12 : Fin 14)), ((7 : Fin 14), (0 : Fin 14)), ((7 : Fin 14), (1 : Fin 14)), ((7 : Fin 14), (3 : Fin 14)), ((7 : Fin 14), (4 : Fin 14)), ((7 : Fin 14), (5 : Fin 14)), ((7 : Fin 14), (9 : Fin 14)), ((8 : Fin 14), (0 : Fin 14)), ((8 : Fin 14), (1 : Fin 14)), ((8 : Fin 14), (2 : Fin 14)), ((8 : Fin 14), (4 : Fin 14)), ((8 : Fin 14), (5 : Fin 14)), ((8 : Fin 14), (9 : Fin 14)), ((9 : Fin 14), (0 : Fin 14)), ((9 : Fin 14), (1 : Fin 14)), ((9 : Fin 14), (2 : Fin 14)), ((9 : Fin 14), (3 : Fin 14)), ((9 : Fin 14), (6 : Fin 14)), ((9 : Fin 14), (7 : Fin 14)), ((9 : Fin 14), (8 : Fin 14)), ((9 : Fin 14), (12 : Fin 14)), ((10 : Fin 14), (0 : Fin 14)), ((10 : Fin 14), (1 : Fin 14)), ((10 : Fin 14), (2 : Fin 14)), ((10 : Fin 14), (3 : Fin 14)), ((10 : Fin 14), (5 : Fin 14)), ((10 : Fin 14), (12 : Fin 14)), ((11 : Fin 14), (0 : Fin 14)), ((11 : Fin 14), (1 : Fin 14)), ((11 : Fin 14), (2 : Fin 14)), ((11 : Fin 14), (3 : Fin 14)), ((11 : Fin 14), (4 : Fin 14)), ((11 : Fin 14), (12 : Fin 14)), ((12 : Fin 14), (0 : Fin 14)), ((12 : Fin 14), (4 : Fin 14)), ((12 : Fin 14), (5 : Fin 14)), ((12 : Fin 14), (6 : Fin 14)), ((12 : Fin 14), (9 : Fin 14)), ((12 : Fin 14), (10 : Fin 14)), ((12 : Fin 14), (11 : Fin 14)), ((13 : Fin 14), (0 : Fin 14)), ((13 : Fin 14), (2 : Fin 14)), ((13 : Fin 14), (3 : Fin 14)), ((13 : Fin 14), (4 : Fin 14))]
+
+theorem base3_1697_unknowns : base3_1697.unknownList = base3_1697_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1697_leaf : List (Row 14 × ℤ) :=
+  [
+    (.pos (.cap 0), 2), (.pos (.cap 4), 2), (.pos (.floor {1, 3} [0, 2, 4]), 1),
+    (.pos (.floor {2, 3} [0, 3, 4]), 1), (.pos (.floor {3, 4} [0, 4, 5, 9]), 2), (.pos (.contact 0 1), 2),
+    (.pos (.contact 0 2), 1), (.pos (.contact 0 3), 1), (.pos (.pair 1 4 (none : Option (Fin 14))), 2),
+    (.pos (.pair 4 6 (some 10 : Option (Fin 14))), 1), (.pos (.sees 0 5 [6, 7, 8, 10, 11, 13]), 2), (.pos (.sees 4 1 [2, 7, 12]), 1),
+    (.pos (.sees 4 2 [3, 8, 12]), 1), (.pos (.sees 4 5 [6, 7, 8, 10, 11, 13]), 1), (.pos (.sees 11 3 [4, 9, 10]), 1),
+    (.pos (.sees 13 3 [4, 9, 10]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1697_leafM : List (List ℕ) :=
+  [[], [], [21], [25], [561], [], [], [], [], [], [11712], [4228], [4360], [11712], [1552], [1552]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1697_leafM_ok : base3_1697_leafM = base3_1697_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1697_plainE : base3_1697.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1697_inj : Function.Injective base3_1697.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1697_ok : Leaf.okPart base3_1697 [] base3_1697_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1697_chunk0 : Leaf.unkPartM base3_1697_leaf base3_1697_leafM (List.take 32 base3_1697_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1697_chunk1 : Leaf.unkPartM base3_1697_leaf base3_1697_leafM (List.take 32 (List.drop 32 base3_1697_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1697_chunk2 : Leaf.unkPartM base3_1697_leaf base3_1697_leafM (List.take 32 (List.drop 64 base3_1697_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1697_chunk3 : Leaf.unkPartM base3_1697_leaf base3_1697_leafM (List.take 32 (List.drop 96 base3_1697_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1697_rest : Leaf.restPart base3_1697 base3_1697_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1697_checked : Leaf.check base3_1697 [] base3_1697_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1697) (ok := base3_1697_leaf) (chunks := [(List.take 32 base3_1697_U), (List.take 32 (List.drop 32 base3_1697_U)), (List.take 32 (List.drop 64 base3_1697_U)), (List.take 32 (List.drop 96 base3_1697_U))]) base3_1697_ok rfl ?_ base3_1697_leafM_ok ?_ base3_1697_rest
+  · rw [base3_1697_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1697_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1697_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1697_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1697_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1698. A private group that is empty is not listed. -/
+def base3_1698 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {1, 5}, {2, 5}, {3, 4}, {4, 5}, {0, 1, 2}, {0, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 2, 2, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1698_nz : NeZero base3_1698.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1698_U : List (Fin base3_1698.n × Fin base3_1698.n) :=
+  [((0 : Fin 13), (0 : Fin 13)), ((0 : Fin 13), (1 : Fin 13)), ((0 : Fin 13), (2 : Fin 13)), ((0 : Fin 13), (3 : Fin 13)), ((0 : Fin 13), (4 : Fin 13)), ((0 : Fin 13), (5 : Fin 13)), ((0 : Fin 13), (6 : Fin 13)), ((0 : Fin 13), (7 : Fin 13)), ((0 : Fin 13), (8 : Fin 13)), ((0 : Fin 13), (9 : Fin 13)), ((0 : Fin 13), (10 : Fin 13)), ((0 : Fin 13), (11 : Fin 13)), ((0 : Fin 13), (12 : Fin 13)), ((1 : Fin 13), (0 : Fin 13)), ((1 : Fin 13), (2 : Fin 13)), ((1 : Fin 13), (3 : Fin 13)), ((1 : Fin 13), (4 : Fin 13)), ((1 : Fin 13), (5 : Fin 13)), ((1 : Fin 13), (6 : Fin 13)), ((1 : Fin 13), (7 : Fin 13)), ((1 : Fin 13), (8 : Fin 13)), ((1 : Fin 13), (9 : Fin 13)), ((1 : Fin 13), (10 : Fin 13)), ((2 : Fin 13), (0 : Fin 13)), ((2 : Fin 13), (1 : Fin 13)), ((2 : Fin 13), (3 : Fin 13)), ((2 : Fin 13), (4 : Fin 13)), ((2 : Fin 13), (5 : Fin 13)), ((2 : Fin 13), (6 : Fin 13)), ((2 : Fin 13), (8 : Fin 13)), ((2 : Fin 13), (9 : Fin 13)), ((2 : Fin 13), (10 : Fin 13)), ((2 : Fin 13), (12 : Fin 13)), ((3 : Fin 13), (0 : Fin 13)), ((3 : Fin 13), (1 : Fin 13)), ((3 : Fin 13), (2 : Fin 13)), ((3 : Fin 13), (4 : Fin 13)), ((3 : Fin 13), (5 : Fin 13)), ((3 : Fin 13), (6 : Fin 13)), ((3 : Fin 13), (7 : Fin 13)), ((3 : Fin 13), (9 : Fin 13)), ((3 : Fin 13), (10 : Fin 13)), ((3 : Fin 13), (12 : Fin 13)), ((4 : Fin 13), (0 : Fin 13)), ((4 : Fin 13), (1 : Fin 13)), ((4 : Fin 13), (2 : Fin 13)), ((4 : Fin 13), (3 : Fin 13)), ((4 : Fin 13), (5 : Fin 13)), ((4 : Fin 13), (6 : Fin 13)), ((4 : Fin 13), (7 : Fin 13)), ((4 : Fin 13), (8 : Fin 13)), ((4 : Fin 13), (10 : Fin 13)), ((4 : Fin 13), (11 : Fin 13)), ((4 : Fin 13), (12 : Fin 13)), ((5 : Fin 13), (0 : Fin 13)), ((5 : Fin 13), (1 : Fin 13)), ((5 : Fin 13), (2 : Fin 13)), ((5 : Fin 13), (3 : Fin 13)), ((5 : Fin 13), (4 : Fin 13)), ((5 : Fin 13), (6 : Fin 13)), ((5 : Fin 13), (7 : Fin 13)), ((5 : Fin 13), (8 : Fin 13)), ((5 : Fin 13), (11 : Fin 13)), ((6 : Fin 13), (0 : Fin 13)), ((6 : Fin 13), (1 : Fin 13)), ((6 : Fin 13), (2 : Fin 13)), ((6 : Fin 13), (3 : Fin 13)), ((6 : Fin 13), (4 : Fin 13)), ((6 : Fin 13), (5 : Fin 13)), ((6 : Fin 13), (9 : Fin 13)), ((6 : Fin 13), (11 : Fin 13)), ((7 : Fin 13), (0 : Fin 13)), ((7 : Fin 13), (1 : Fin 13)), ((7 : Fin 13), (3 : Fin 13)), ((7 : Fin 13), (4 : Fin 13)), ((7 : Fin 13), (5 : Fin 13)), ((7 : Fin 13), (9 : Fin 13)), ((8 : Fin 13), (0 : Fin 13)), ((8 : Fin 13), (1 : Fin 13)), ((8 : Fin 13), (2 : Fin 13)), ((8 : Fin 13), (4 : Fin 13)), ((8 : Fin 13), (5 : Fin 13)), ((8 : Fin 13), (9 : Fin 13)), ((9 : Fin 13), (0 : Fin 13)), ((9 : Fin 13), (1 : Fin 13)), ((9 : Fin 13), (2 : Fin 13)), ((9 : Fin 13), (3 : Fin 13)), ((9 : Fin 13), (6 : Fin 13)), ((9 : Fin 13), (7 : Fin 13)), ((9 : Fin 13), (8 : Fin 13)), ((9 : Fin 13), (11 : Fin 13)), ((10 : Fin 13), (0 : Fin 13)), ((10 : Fin 13), (1 : Fin 13)), ((10 : Fin 13), (2 : Fin 13)), ((10 : Fin 13), (3 : Fin 13)), ((10 : Fin 13), (4 : Fin 13)), ((10 : Fin 13), (11 : Fin 13)), ((11 : Fin 13), (0 : Fin 13)), ((11 : Fin 13), (4 : Fin 13)), ((11 : Fin 13), (5 : Fin 13)), ((11 : Fin 13), (6 : Fin 13)), ((11 : Fin 13), (9 : Fin 13)), ((11 : Fin 13), (10 : Fin 13)), ((12 : Fin 13), (0 : Fin 13)), ((12 : Fin 13), (2 : Fin 13)), ((12 : Fin 13), (3 : Fin 13)), ((12 : Fin 13), (4 : Fin 13))]
+
+theorem base3_1698_unknowns : base3_1698.unknownList = base3_1698_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1698_leaf : List (Row 13 × ℤ) :=
+  [
+    (.pos (.cap 0), 2), (.pos (.cap 4), 2), (.pos (.floor {0, 3} [0, 1, 4]), 2),
+    (.pos (.floor {3, 4} [0, 4, 5, 9]), 2), (.pos (.contact 0 2), 2), (.pos (.contact 0 3), 2),
+    (.pos (.pair 2 4 (none : Option (Fin 13))), 1), (.pos (.pair 3 4 (none : Option (Fin 13))), 1), (.pos (.pair 4 6 (none : Option (Fin 13))), 1),
+    (.pos (.sees 0 5 [6, 7, 8, 10, 12]), 2), (.pos (.sees 4 1 [2, 7, 11]), 1), (.pos (.sees 4 2 [3, 8, 11]), 1),
+    (.pos (.sees 4 5 [6, 7, 8, 10, 12]), 1), (.pos (.sees 10 3 [4, 9]), 1), (.pos (.sees 12 3 [4, 9]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1698_leafM : List (List ℕ) :=
+  [[], [], [19], [561], [], [], [], [], [], [5568], [2180], [2312], [5568], [528], [528]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1698_leafM_ok : base3_1698_leafM = base3_1698_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1698_plainE : base3_1698.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1698_inj : Function.Injective base3_1698.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1698_ok : Leaf.okPart base3_1698 [] base3_1698_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1698_chunk0 : Leaf.unkPartM base3_1698_leaf base3_1698_leafM (List.take 32 base3_1698_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1698_chunk1 : Leaf.unkPartM base3_1698_leaf base3_1698_leafM (List.take 32 (List.drop 32 base3_1698_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1698_chunk2 : Leaf.unkPartM base3_1698_leaf base3_1698_leafM (List.take 32 (List.drop 64 base3_1698_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1698_chunk3 : Leaf.unkPartM base3_1698_leaf base3_1698_leafM (List.take 32 (List.drop 96 base3_1698_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1698_rest : Leaf.restPart base3_1698 base3_1698_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1698_checked : Leaf.check base3_1698 [] base3_1698_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1698) (ok := base3_1698_leaf) (chunks := [(List.take 32 base3_1698_U), (List.take 32 (List.drop 32 base3_1698_U)), (List.take 32 (List.drop 64 base3_1698_U)), (List.take 32 (List.drop 96 base3_1698_U))]) base3_1698_ok rfl ?_ base3_1698_leafM_ok ?_ base3_1698_rest
+  · rw [base3_1698_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1698_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1698_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1698_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1698_chunk3
+
+/-- The labels, the sizes of their classes and the ordered edge total of
+representative 1699. A private group that is empty is not listed. -/
+def base3_1699 : Config :=
+  ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {1, 5}, {2, 5}, {3, 4}, {3, 5}, {4, 5}, {0, 1, 2}, {0, 4, 5}],
+   [7, 4, 4, 4, 4, 2, 1, 1, 1, 1, 1, 2, 1, 1], 262⟩
+
+/-- The numerals of the statements below refer to this order. -/
+instance base3_1699_nz : NeZero base3_1699.n := ⟨by decide⟩
+
+/-- The unknowns: the pairs of positions with disjoint labels. -/
+def base3_1699_U : List (Fin base3_1699.n × Fin base3_1699.n) :=
+  [((0 : Fin 14), (0 : Fin 14)), ((0 : Fin 14), (1 : Fin 14)), ((0 : Fin 14), (2 : Fin 14)), ((0 : Fin 14), (3 : Fin 14)), ((0 : Fin 14), (4 : Fin 14)), ((0 : Fin 14), (5 : Fin 14)), ((0 : Fin 14), (6 : Fin 14)), ((0 : Fin 14), (7 : Fin 14)), ((0 : Fin 14), (8 : Fin 14)), ((0 : Fin 14), (9 : Fin 14)), ((0 : Fin 14), (10 : Fin 14)), ((0 : Fin 14), (11 : Fin 14)), ((0 : Fin 14), (12 : Fin 14)), ((0 : Fin 14), (13 : Fin 14)), ((1 : Fin 14), (0 : Fin 14)), ((1 : Fin 14), (2 : Fin 14)), ((1 : Fin 14), (3 : Fin 14)), ((1 : Fin 14), (4 : Fin 14)), ((1 : Fin 14), (5 : Fin 14)), ((1 : Fin 14), (6 : Fin 14)), ((1 : Fin 14), (7 : Fin 14)), ((1 : Fin 14), (8 : Fin 14)), ((1 : Fin 14), (9 : Fin 14)), ((1 : Fin 14), (10 : Fin 14)), ((1 : Fin 14), (11 : Fin 14)), ((2 : Fin 14), (0 : Fin 14)), ((2 : Fin 14), (1 : Fin 14)), ((2 : Fin 14), (3 : Fin 14)), ((2 : Fin 14), (4 : Fin 14)), ((2 : Fin 14), (5 : Fin 14)), ((2 : Fin 14), (6 : Fin 14)), ((2 : Fin 14), (8 : Fin 14)), ((2 : Fin 14), (9 : Fin 14)), ((2 : Fin 14), (10 : Fin 14)), ((2 : Fin 14), (11 : Fin 14)), ((2 : Fin 14), (13 : Fin 14)), ((3 : Fin 14), (0 : Fin 14)), ((3 : Fin 14), (1 : Fin 14)), ((3 : Fin 14), (2 : Fin 14)), ((3 : Fin 14), (4 : Fin 14)), ((3 : Fin 14), (5 : Fin 14)), ((3 : Fin 14), (6 : Fin 14)), ((3 : Fin 14), (7 : Fin 14)), ((3 : Fin 14), (9 : Fin 14)), ((3 : Fin 14), (10 : Fin 14)), ((3 : Fin 14), (11 : Fin 14)), ((3 : Fin 14), (13 : Fin 14)), ((4 : Fin 14), (0 : Fin 14)), ((4 : Fin 14), (1 : Fin 14)), ((4 : Fin 14), (2 : Fin 14)), ((4 : Fin 14), (3 : Fin 14)), ((4 : Fin 14), (5 : Fin 14)), ((4 : Fin 14), (6 : Fin 14)), ((4 : Fin 14), (7 : Fin 14)), ((4 : Fin 14), (8 : Fin 14)), ((4 : Fin 14), (11 : Fin 14)), ((4 : Fin 14), (12 : Fin 14)), ((4 : Fin 14), (13 : Fin 14)), ((5 : Fin 14), (0 : Fin 14)), ((5 : Fin 14), (1 : Fin 14)), ((5 : Fin 14), (2 : Fin 14)), ((5 : Fin 14), (3 : Fin 14)), ((5 : Fin 14), (4 : Fin 14)), ((5 : Fin 14), (6 : Fin 14)), ((5 : Fin 14), (7 : Fin 14)), ((5 : Fin 14), (8 : Fin 14)), ((5 : Fin 14), (10 : Fin 14)), ((5 : Fin 14), (12 : Fin 14)), ((6 : Fin 14), (0 : Fin 14)), ((6 : Fin 14), (1 : Fin 14)), ((6 : Fin 14), (2 : Fin 14)), ((6 : Fin 14), (3 : Fin 14)), ((6 : Fin 14), (4 : Fin 14)), ((6 : Fin 14), (5 : Fin 14)), ((6 : Fin 14), (9 : Fin 14)), ((6 : Fin 14), (12 : Fin 14)), ((7 : Fin 14), (0 : Fin 14)), ((7 : Fin 14), (1 : Fin 14)), ((7 : Fin 14), (3 : Fin 14)), ((7 : Fin 14), (4 : Fin 14)), ((7 : Fin 14), (5 : Fin 14)), ((7 : Fin 14), (9 : Fin 14)), ((8 : Fin 14), (0 : Fin 14)), ((8 : Fin 14), (1 : Fin 14)), ((8 : Fin 14), (2 : Fin 14)), ((8 : Fin 14), (4 : Fin 14)), ((8 : Fin 14), (5 : Fin 14)), ((8 : Fin 14), (9 : Fin 14)), ((9 : Fin 14), (0 : Fin 14)), ((9 : Fin 14), (1 : Fin 14)), ((9 : Fin 14), (2 : Fin 14)), ((9 : Fin 14), (3 : Fin 14)), ((9 : Fin 14), (6 : Fin 14)), ((9 : Fin 14), (7 : Fin 14)), ((9 : Fin 14), (8 : Fin 14)), ((9 : Fin 14), (12 : Fin 14)), ((10 : Fin 14), (0 : Fin 14)), ((10 : Fin 14), (1 : Fin 14)), ((10 : Fin 14), (2 : Fin 14)), ((10 : Fin 14), (3 : Fin 14)), ((10 : Fin 14), (5 : Fin 14)), ((10 : Fin 14), (12 : Fin 14)), ((11 : Fin 14), (0 : Fin 14)), ((11 : Fin 14), (1 : Fin 14)), ((11 : Fin 14), (2 : Fin 14)), ((11 : Fin 14), (3 : Fin 14)), ((11 : Fin 14), (4 : Fin 14)), ((11 : Fin 14), (12 : Fin 14)), ((12 : Fin 14), (0 : Fin 14)), ((12 : Fin 14), (4 : Fin 14)), ((12 : Fin 14), (5 : Fin 14)), ((12 : Fin 14), (6 : Fin 14)), ((12 : Fin 14), (9 : Fin 14)), ((12 : Fin 14), (10 : Fin 14)), ((12 : Fin 14), (11 : Fin 14)), ((13 : Fin 14), (0 : Fin 14)), ((13 : Fin 14), (2 : Fin 14)), ((13 : Fin 14), (3 : Fin 14)), ((13 : Fin 14), (4 : Fin 14))]
+
+theorem base3_1699_unknowns : base3_1699.unknownList = base3_1699_U := by
+  decide +kernel
+
+/-- The rows and integer multipliers of the leaf. -/
+def base3_1699_leaf : List (Row 14 × ℤ) :=
+  [
+    (.pos (.cap 0), 1), (.pos (.floor {1} [0, 2]), 1), (.pos (.floor {4} [0, 5]), 1),
+    (.pos (.contact 0 1), 1), (.pos (.contact 0 3), 1), (.pos (.contact 0 4), 1),
+    (.pos (.sees 0 5 [6, 7, 8, 10, 11, 13]), 1)
+  ]
+
+/-- The bit masks of the lists of positions of the entries of the leaf. -/
+def base3_1699_leafM : List (List ℕ) :=
+  [[], [5], [33], [], [], [], [11712]]
+
+/-- The masks are those of the entries. -/
+theorem base3_1699_leafM_ok : base3_1699_leafM = base3_1699_leaf.map (fun e => e.1.kind.masksN) := by
+  decide +kernel
+
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
+theorem base3_1699_plainE : base3_1699.plainE := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem base3_1699_inj : Function.Injective base3_1699.lab := by
+  decide +kernel
+
+/-- The entries of the leaf are well formed. -/
+theorem base3_1699_ok : Leaf.okPart base3_1699 [] base3_1699_leaf = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
+theorem base3_1699_chunk0 : Leaf.unkPartM base3_1699_leaf base3_1699_leafM (List.take 32 base3_1699_U) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
+theorem base3_1699_chunk1 : Leaf.unkPartM base3_1699_leaf base3_1699_leafM (List.take 32 (List.drop 32 base3_1699_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
+theorem base3_1699_chunk2 : Leaf.unkPartM base3_1699_leaf base3_1699_leafM (List.take 32 (List.drop 64 base3_1699_U)) = true := by
+  decide +kernel
+
+/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
+theorem base3_1699_chunk3 : Leaf.unkPartM base3_1699_leaf base3_1699_leafM (List.take 32 (List.drop 96 base3_1699_U)) = true := by
+  decide +kernel
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+theorem base3_1699_rest : Leaf.restPart base3_1699 base3_1699_leaf = true := by
+  decide +kernel
+
+/-- The kernel has checked the certificate of the leaf. -/
+theorem base3_1699_checked : Leaf.check base3_1699 [] base3_1699_leaf = true := by
+  refine Leaf.check_ofM (cfg := base3_1699) (ok := base3_1699_leaf) (chunks := [(List.take 32 base3_1699_U), (List.take 32 (List.drop 32 base3_1699_U)), (List.take 32 (List.drop 64 base3_1699_U)), (List.take 32 (List.drop 96 base3_1699_U))]) base3_1699_ok rfl ?_ base3_1699_leafM_ok ?_ base3_1699_rest
+  · rw [base3_1699_unknowns]
+    decide
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1699_chunk0
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1699_chunk1
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact base3_1699_chunk2
+    rcases List.mem_singleton.mp hc with rfl
+    exact base3_1699_chunk3
+
+end Erdos151

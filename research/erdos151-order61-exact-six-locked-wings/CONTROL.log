@@ -1,0 +1,28 @@
+P3 profiles 8 labels 3584 interfaces 937 relabeled 6973
+EI profiles 5 labels 896 interfaces 122 relabeled 812
+EE profiles 32 labels 19968 interfaces 4016 relabeled 47254
+P4 profiles 1 labels 512 interfaces 135 relabeled 3361
+P3 P3 6533701 types 0
+P3 EI 760844 types 0
+P3 EE 44276998 types 3
+  0 0 3 0 24
+  1 0 3 0 84
+  4 0 2 0 24
+P3 P4 3149257 types 0
+EI EI 99064 types 0
+EI EE 5764988 types 0
+EI P4 410042 types 0
+EE EE 189772064 types 10
+  0 0 3 0 8
+  1 0 3 0 180
+  2 0 2 0 8
+  2 0 3 0 340
+  2 0 4 0 8
+  3 0 0 0 12
+  3 0 1 0 180
+  3 0 2 0 468
+  3 0 3 0 2330
+  4 0 2 0 16
+EE P4 13497776 types 1
+  3 0 0 0 12
+P4 P4 453735 types 0

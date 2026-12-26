@@ -1,0 +1,5 @@
+F-link types at degree 8 7
+F-link types at degree 10 189
+overlap correspondences 15500 canonical 44 cross survivors {"2":[1,1],"10":[1,124]}
+q=2 final gates {"unknown":10,"checked":1024,"rolesets":15750,"local":0,"ac":0,"survive":0}
+PASS exact f10+f10 p=5 atlas and q=2 terminal; q=10 and p>=6 excluded by written proof

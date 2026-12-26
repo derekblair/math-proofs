@@ -1,0 +1,82 @@
+sha256sum MathProofs/Erdos151/RamseyDegreeTwo.lean
+0e5fac4eb9ea5a3a7c0b4a6fcb6d55f984b69fb16ecf90bd1608d0473393b67e  MathProofs/Erdos151/RamseyDegreeTwo.lean
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --trust=0 -j1 -t0 -M 49152 -DwarningAsError=true -DElab.async=false -R . -o /home/derekblair/projects/math/scratch/verify34-179/fresh/MathProofs/Erdos151/RamseyDegreeTwo.olean MathProofs/Erdos151/RamseyDegreeTwo.lean
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/leanchecker -v MathProofs.Erdos151.RamseyDegreeTwo
+replaying MathProofs.Erdos151.RamseyDegreeTwo
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --trust=0 -j1 -t0 -M 49152 -DwarningAsError=true -DElab.async=false -R . /home/derekblair/projects/math/scratch/verify34-179/fresh/RamseyDegreeTwoAudit.lean
+'Erdos151.rowsum_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.rowsum_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Thin.deletion_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Thin.exclude_degree_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Thin.min20_at43' depends on axioms: [propext, Classical.choice, Quot.sound]
+AUDIT MathProofs.Erdos151.RamseyDegreeTwo 14 entries
+PASS RamseyDegreeTwo 5 named declarations
+sha256sum MathProofs/Erdos151/RamseyMinimum.lean
+21c9fd987e5f7096fd3851eff8844990dffb8e74a55ebbc582afbc4b7fbc81c8  MathProofs/Erdos151/RamseyMinimum.lean
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --trust=0 -j1 -t0 -M 49152 -DwarningAsError=true -DElab.async=false -R . -o /home/derekblair/projects/math/scratch/verify34-179/fresh/MathProofs/Erdos151/RamseyMinimum.olean MathProofs/Erdos151/RamseyMinimum.lean
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/leanchecker -v MathProofs.Erdos151.RamseyMinimum
+replaying MathProofs.Erdos151.RamseyMinimum
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --trust=0 -j1 -t0 -M 49152 -DwarningAsError=true -DElab.async=false -R . /home/derekblair/projects/math/scratch/verify34-179/fresh/RamseyMinimumAudit.lean
+'Erdos151.Thin.min15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Thin.range15' depends on axioms: [propext, Classical.choice, Quot.sound]
+AUDIT MathProofs.Erdos151.RamseyMinimum 10 entries
+PASS RamseyMinimum 2 named declarations
+sha256sum MathProofs/Erdos151/RamseyMark119.lean
+9e459c4076a8ef93a664c8e2627bbbfc19f69670e5fa0b9e2ddca5c00c43b98c  MathProofs/Erdos151/RamseyMark119.lean
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --trust=0 -j1 -t0 -M 49152 -DwarningAsError=true -DElab.async=false -R . -o /home/derekblair/projects/math/scratch/verify34-179/fresh/MathProofs/Erdos151/RamseyMark119.olean MathProofs/Erdos151/RamseyMark119.lean
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/leanchecker -v MathProofs.Erdos151.RamseyMark119
+replaying MathProofs.Erdos151.RamseyMark119
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --trust=0 -j1 -t0 -M 49152 -DwarningAsError=true -DElab.async=false -R . /home/derekblair/projects/math/scratch/verify34-179/fresh/RamseyMark119Audit.lean
+'Erdos151.Frozen.mark119' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Frozen.incidence119' depends on axioms: [propext, Classical.choice, Quot.sound]
+AUDIT MathProofs.Erdos151.RamseyMark119 12 entries
+PASS RamseyMark119 2 named declarations
+sha256sum MathProofs/Erdos151/RamseyFloorWitness.lean
+e23bdd49f556646a971e31432869bbb47d6aa619a5696fe279e5d2d266ab5e9e  MathProofs/Erdos151/RamseyFloorWitness.lean
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --trust=0 -j1 -t0 -M 49152 -DwarningAsError=true -DElab.async=false -R . -o /home/derekblair/projects/math/scratch/verify34-179/fresh/MathProofs/Erdos151/RamseyFloorWitness.olean MathProofs/Erdos151/RamseyFloorWitness.lean
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/leanchecker -v MathProofs.Erdos151.RamseyFloorWitness
+replaying MathProofs.Erdos151.RamseyFloorWitness
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --trust=0 -j1 -t0 -M 49152 -DwarningAsError=true -DElab.async=false -R . /home/derekblair/projects/math/scratch/verify34-179/fresh/RamseyFloorWitnessAudit.lean
+'Erdos151.Thin.cuts19_at36' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Thin.cuts21_at50' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Thin.cuts20_at43' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.sixFloor20_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.NoFloorExtension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.six_floors_of_extensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+AUDIT MathProofs.Erdos151.RamseyFloorWitness 13 entries
+PASS RamseyFloorWitness 6 named declarations
+sha256sum MathProofs/Erdos151/RamseyFloorCascade.lean
+4d83e27cdfce653dabf9501d6bf6ecb9977ea732dc2e17dfc31524340a22852a  MathProofs/Erdos151/RamseyFloorCascade.lean
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --trust=0 -j1 -t0 -M 49152 -DwarningAsError=true -DElab.async=false -R . -o /home/derekblair/projects/math/scratch/verify34-179/fresh/MathProofs/Erdos151/RamseyFloorCascade.olean MathProofs/Erdos151/RamseyFloorCascade.lean
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/leanchecker -v MathProofs.Erdos151.RamseyFloorCascade
+replaying MathProofs.Erdos151.RamseyFloorCascade
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --trust=0 -j1 -t0 -M 49152 -DwarningAsError=true -DElab.async=false -R . /home/derekblair/projects/math/scratch/verify34-179/fresh/RamseyFloorCascadeAudit.lean
+'Erdos151.FloorCascade.Line' does not depend on any axioms
+'Erdos151.FloorCascade.bound' depends on axioms: [propext]
+'Erdos151.FloorCascade.checks' depends on axioms: [propext]
+'Erdos151.FloorCascade.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.FloorCascade.six' depends on axioms: [propext]
+'Erdos151.FloorCascade.seven' does not depend on any axioms
+'Erdos151.FloorCascade.eight' does not depend on any axioms
+'Erdos151.FloorCascade.nine' does not depend on any axioms
+'Erdos151.FloorCascade.atSix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.FloorCascade.atSeven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.FloorCascade.atEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.FloorCascade.atNine' depends on axioms: [propext, Classical.choice, Quot.sound]
+AUDIT MathProofs.Erdos151.RamseyFloorCascade 42 entries
+PASS RamseyFloorCascade 12 named declarations
+sha256sum MathProofs/Erdos151/RamseyFloorExamples.lean
+4d63769dd39bccdeeb46aa549a12f86ff4859cfd419cfbb52ddca5718bc75166  MathProofs/Erdos151/RamseyFloorExamples.lean
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --trust=0 -j1 -t0 -M 49152 -DwarningAsError=true -DElab.async=false -R . -o /home/derekblair/projects/math/scratch/verify34-179/fresh/MathProofs/Erdos151/RamseyFloorExamples.olean MathProofs/Erdos151/RamseyFloorExamples.lean
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/leanchecker -v MathProofs.Erdos151.RamseyFloorExamples
+replaying MathProofs.Erdos151.RamseyFloorExamples
+/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --trust=0 -j1 -t0 -M 49152 -DwarningAsError=true -DElab.async=false -R . /home/derekblair/projects/math/scratch/verify34-179/fresh/RamseyFloorExamplesAudit.lean
+'Erdos151.FloorExamples.capCheck' does not depend on any axioms
+'Erdos151.FloorExamples.cap_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.FloorExamples.check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.FloorExamples.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.FloorExamples.attained19' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.FloorExamples.attained20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.FloorExamples.attained21' depends on axioms: [propext, Classical.choice, Quot.sound]
+AUDIT MathProofs.Erdos151.RamseyFloorExamples 23 entries
+PASS RamseyFloorExamples 7 named declarations

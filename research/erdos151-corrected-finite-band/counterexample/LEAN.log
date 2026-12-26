@@ -1,0 +1,2 @@
+'FanoDoubleCone.all_locally_wagner' depends on axioms: [propext]
+'FanoDoubleCone.two_cones' depends on axioms: [propext]

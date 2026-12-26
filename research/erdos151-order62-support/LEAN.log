@@ -1,0 +1,7 @@
+'Erdos151Order62.r40Range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151Order62.r40Flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151Order62.r40Tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151Order62.r55Force' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151Order62.r55Mantel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151Order62.r47Pair' depends on axioms: [propext, Quot.sound]
+'Erdos151Order62.supportStar' depends on axioms: [propext, Quot.sound]

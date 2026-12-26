@@ -1,0 +1,17 @@
+P3 profiles 8 labels 3584 interfaces 573 relabeled 3921
+EI profiles 5 labels 896 interfaces 111 relabeled 571
+EE profiles 32 labels 19968 interfaces 2211 relabeled 24823
+P4 profiles 1 labels 512 interfaces 135 relabeled 3361
+P3 P3 2246733 0
+P3 EI 327183 0
+witness P3 EE 1,1,2,2,2,4, 193 1,2,5,6,8,8, 929 0,1,3,2,4,5,
+P3 EE 14223579 120
+P3 P4 1925853 0
+EI EI 63381 0
+EI EE 2755353 0
+EI P4 373071 0
+witness EE EE 1,2,5,6,8,8, 929 1,2,5,6,8,8, 929 0,1,3,2,4,5,
+EE EE 54883653 3062
+witness EE P4 1,1,4,6,8,10, 721 1,1,2,4,8,8, 410 2,5,0,1,3,4,
+EE P4 7431171 12
+P4 P4 453735 0

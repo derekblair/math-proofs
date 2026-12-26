@@ -1,0 +1,183 @@
+F-link types at degree 8 7 {"2,6":1,"2,4":1,"2,2":1,"0,4":2,"0,2":1,"0,0":1}
+F-link types at degree 9 4 {"2,1":2,"2,3":1,"3,0":1}
+F-link types at degree 10 19 {"3,1":4,"4,0":6,"10,0":1,"6,0":1,"4,2":6,"5,3":1}
+F-link types at degree 11 61 {"1,2":1,"0,1":1,"6,1":22,"5,0":17,"7,0":7,"9,0":5,"11,0":1,"3,2":1,"4,1":4,"5,2":1,"2,1":1}
+F-link types at degree 12 86 {"4,0":1,"3,1":1,"2,0":1,"4,2":2,"6,0":8,"6,2":2,"8,0":43,"7,1":5,"8,2":1,"10,0":7,"9,1":13,"12,0":2}
+9-9-9-9-10 statuses 0000000000 packet mode 0 raw 134 {"d0/0/c0/0":408} unique 408 sha256 6719402a757e2b6db484fe6a5c6b3aec518e5e0b319468d8f0d83f077718c705
+9-9-9-9-10 statuses 0000000000 packet mode 1 raw 134 {"d0/0/c0/0":408} unique 408 sha256 6719402a757e2b6db484fe6a5c6b3aec518e5e0b319468d8f0d83f077718c705
+9-9-9-9-10 statuses 0000000000 degree-preserving signed-isomorphism reps 6
+9-9-9-9-10 statuses 0000000000 completion mode 0 {"nodes":6,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000000000 completion mode 1 {"nodes":6,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010100000 packet mode 0 raw 854 {"d0/4/0,0c0/0":5623,"d0/2/0c0/1":5688,"d0/2/1c0/0":1600,"d0/0/c0/2":6480} unique 19391 sha256 e7a80bdfed43351561839c181c1d9de354b71f9c490afbd4d331a012db527fbe
+9-9-9-9-10 statuses 0010100000 packet mode 1 raw 854 {"d0/4/0,0c0/0":5623,"d0/2/0c0/1":5688,"d0/2/1c0/0":1600,"d0/0/c0/2":6480} unique 19391 sha256 e7a80bdfed43351561839c181c1d9de354b71f9c490afbd4d331a012db527fbe
+9-9-9-9-10 statuses 0010100000 degree-preserving signed-isomorphism reps 740
+9-9-9-9-10 statuses 0010100000 completion mode 0 {"nodes":2110,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010100000 completion mode 1 {"nodes":2101,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0110110000 packet mode 0 raw 606 {"d0/8/0,0,0,0c0/0":1,"d0/4/0,0c0/2":252,"d0/6/0,0,1c0/0":164,"d0/2/0c0/3":436,"d0/4/0,2c0/0":582,"d0/4/1,1c0/0":36,"d0/0/c0/4":600,"d0/2/2c0/1":742,"d0/2/3c0/0":300,"d0/0/c4/0":282} unique 3395 sha256 635f1b18ecfcdcbe4147a485932dd0d1c59d6f1ff91f75a0be2293f991329980
+9-9-9-9-10 statuses 0110110000 packet mode 1 raw 606 {"d0/8/0,0,0,0c0/0":1,"d0/4/0,0c0/2":252,"d0/6/0,0,1c0/0":164,"d0/2/0c0/3":436,"d0/4/0,2c0/0":582,"d0/4/1,1c0/0":36,"d0/0/c0/4":600,"d0/2/2c0/1":742,"d0/2/3c0/0":300,"d0/0/c4/0":282} unique 3395 sha256 635f1b18ecfcdcbe4147a485932dd0d1c59d6f1ff91f75a0be2293f991329980
+9-9-9-9-10 statuses 0110110000 degree-preserving signed-isomorphism reps 347
+9-9-9-9-10 statuses 0110110000 completion mode 0 {"nodes":7674,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0110110000 completion mode 1 {"nodes":7997,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000000100 packet mode 0 raw 456 {"d0/2/0c0/0":4922,"d0/0/c0/1":6220} unique 11142 sha256 4be3c5d8a3d2cd2807501fe4757d1aaade0a896e37658d674f0b262f86613754
+9-9-9-9-10 statuses 0000000100 packet mode 1 raw 456 {"d0/2/0c0/0":4922,"d0/0/c0/1":6220} unique 11142 sha256 4be3c5d8a3d2cd2807501fe4757d1aaade0a896e37658d674f0b262f86613754
+9-9-9-9-10 statuses 0000000100 degree-preserving signed-isomorphism reps 761
+9-9-9-9-10 statuses 0000000100 completion mode 0 {"nodes":761,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000000100 completion mode 1 {"nodes":761,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010100100 packet mode 0 raw 874 {"d0/6/0,0,0c0/0":449,"d0/2/0c0/2":2433,"d0/4/0,0c0/1":1096,"d0/4/0,1c0/0":1386,"d0/2/1c0/1":1691,"d0/2/2c0/0":1528,"d0/0/c0/3":100} unique 8683 sha256 bf6f774e41df2877eaa55e685cbc9b6e1125c85c2c1bbf6ac75a0bb6f0b28191
+9-9-9-9-10 statuses 0010100100 packet mode 1 raw 874 {"d0/6/0,0,0c0/0":449,"d0/2/0c0/2":2433,"d0/4/0,0c0/1":1096,"d0/4/0,1c0/0":1386,"d0/2/1c0/1":1691,"d0/2/2c0/0":1528,"d0/0/c0/3":100} unique 8683 sha256 bf6f774e41df2877eaa55e685cbc9b6e1125c85c2c1bbf6ac75a0bb6f0b28191
+9-9-9-9-10 statuses 0010100100 degree-preserving signed-isomorphism reps 2161
+9-9-9-9-10 statuses 0010100100 completion mode 0 {"nodes":4420,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010100100 completion mode 1 {"nodes":4456,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000010100 packet mode 0 raw 776 {"d0/4/0,0c0/0":2699,"d0/2/0c0/1":3150,"d0/2/1c0/0":1342,"d0/0/c0/2":1030} unique 8221 sha256 3cd38010bf9b8adcb6b5263f1056d9b82250af638733919c837076895d6b3070
+9-9-9-9-10 statuses 0000010100 packet mode 1 raw 776 {"d0/4/0,0c0/0":2699,"d0/2/0c0/1":3150,"d0/2/1c0/0":1342,"d0/0/c0/2":1030} unique 8221 sha256 3cd38010bf9b8adcb6b5263f1056d9b82250af638733919c837076895d6b3070
+9-9-9-9-10 statuses 0000010100 degree-preserving signed-isomorphism reps 1545
+9-9-9-9-10 statuses 0000010100 completion mode 0 {"nodes":4036,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000010100 completion mode 1 {"nodes":4072,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010010100 packet mode 0 raw 656 {"d0/6/0,0,0c0/0":9,"d0/4/0,1c0/0":162,"d0/2/1c0/1":882,"d0/2/2c0/0":1026} unique 2079 sha256 a0178aecaa0a316bdbc8071ca402e06b4732d9305ac07c9fe2fe150d772c23fc
+9-9-9-9-10 statuses 0010010100 packet mode 1 raw 656 {"d0/6/0,0,0c0/0":9,"d0/4/0,1c0/0":162,"d0/2/1c0/1":882,"d0/2/2c0/0":1026} unique 2079 sha256 a0178aecaa0a316bdbc8071ca402e06b4732d9305ac07c9fe2fe150d772c23fc
+9-9-9-9-10 statuses 0010010100 degree-preserving signed-isomorphism reps 115
+9-9-9-9-10 statuses 0010010100 completion mode 0 {"nodes":115,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010010100 completion mode 1 {"nodes":115,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0001010100 packet mode 0 raw 1170 {"d0/6/0,0,0c0/0":2260,"d0/2/0c0/2":2887,"d0/4/0,1c0/0":4995,"d0/2/1c0/1":1826,"d0/2/2c0/0":1760,"d0/4/0,0c0/1":2440,"d0/0/c0/3":1069} unique 17237 sha256 188500792f7df6e7f95eecf303995bcb9f5c2c30457b903a6f01224e28c9e75e
+9-9-9-9-10 statuses 0001010100 packet mode 1 raw 1170 {"d0/6/0,0,0c0/0":2260,"d0/2/0c0/2":2887,"d0/4/0,1c0/0":4995,"d0/2/1c0/1":1826,"d0/2/2c0/0":1760,"d0/4/0,0c0/1":2440,"d0/0/c0/3":1069} unique 17237 sha256 188500792f7df6e7f95eecf303995bcb9f5c2c30457b903a6f01224e28c9e75e
+9-9-9-9-10 statuses 0001010100 degree-preserving signed-isomorphism reps 5249
+9-9-9-9-10 statuses 0001010100 completion mode 0 {"nodes":105304,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0001010100 completion mode 1 {"nodes":124889,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000001100 packet mode 0 raw 994 {"d0/4/0,0c0/0":7837,"d0/2/1c0/0":7668,"d0/0/c0/2":2150,"d0/2/0c0/1":6395} unique 24050 sha256 8518982c857b5c454d0ff5bb8525429dff3a5206029329f9bdad26c5bdb836bf
+9-9-9-9-10 statuses 0000001100 packet mode 1 raw 994 {"d0/4/0,0c0/0":7837,"d0/2/1c0/0":7668,"d0/0/c0/2":2150,"d0/2/0c0/1":6395} unique 24050 sha256 8518982c857b5c454d0ff5bb8525429dff3a5206029329f9bdad26c5bdb836bf
+9-9-9-9-10 statuses 0000001100 degree-preserving signed-isomorphism reps 5592
+9-9-9-9-10 statuses 0000001100 completion mode 0 {"nodes":142472,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000001100 completion mode 1 {"nodes":163561,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0001001100 packet mode 0 raw 1593 {"d0/6/0,0,0c0/0":8655,"d0/4/0,0c0/1":12343,"d0/2/0c0/2":14612,"d0/4/0,1c0/0":23833,"d0/2/1c0/1":20168,"d0/2/2c0/0":6796,"d0/0/c0/3":5190} unique 91597 sha256 da7fe70d584800f8b784984e1dd5b63c31f7f422fdb8ed3d19d23eb9e6f9ea83
+9-9-9-9-10 statuses 0001001100 packet mode 1 raw 1593 {"d0/6/0,0,0c0/0":8655,"d0/4/0,0c0/1":12343,"d0/2/0c0/2":14612,"d0/4/0,1c0/0":23833,"d0/2/1c0/1":20168,"d0/2/2c0/0":6796,"d0/0/c0/3":5190} unique 91597 sha256 da7fe70d584800f8b784984e1dd5b63c31f7f422fdb8ed3d19d23eb9e6f9ea83
+9-9-9-9-10 statuses 0001001100 degree-preserving signed-isomorphism reps 15218
+9-9-9-9-10 statuses 0001001100 completion mode 0 {"nodes":1149851,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0001001100 completion mode 1 {"nodes":1338971,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010101100 packet mode 0 raw 1084 {"d0/8/0,0,0,0c0/0":583,"d0/4/0,0c0/2":2929,"d0/6/0,0,0c0/1":266,"d0/6/0,0,1c0/0":3422,"d0/4/0,1c0/1":4152,"d0/2/0c0/3":3377,"d0/2/1c0/2":2414,"d0/4/0,2c0/0":3163,"d0/4/1,1c0/0":1809,"d0/0/c0/4":3768,"d0/2/2c0/1":1810,"d0/2/3c0/0":575,"d0/0/c4/0":564} unique 28832 sha256 225684a6cdf7d9802dc67128fb254f13941a1c97c5a1360689ead07c2ce10dc2
+9-9-9-9-10 statuses 0010101100 packet mode 1 raw 1084 {"d0/8/0,0,0,0c0/0":583,"d0/4/0,0c0/2":2929,"d0/6/0,0,0c0/1":266,"d0/6/0,0,1c0/0":3422,"d0/4/0,1c0/1":4152,"d0/2/0c0/3":3377,"d0/2/1c0/2":2414,"d0/4/0,2c0/0":3163,"d0/4/1,1c0/0":1809,"d0/0/c0/4":3768,"d0/2/2c0/1":1810,"d0/2/3c0/0":575,"d0/0/c4/0":564} unique 28832 sha256 225684a6cdf7d9802dc67128fb254f13941a1c97c5a1360689ead07c2ce10dc2
+9-9-9-9-10 statuses 0010101100 degree-preserving signed-isomorphism reps 19260
+9-9-9-9-10 statuses 0010101100 completion mode 0 {"nodes":1921187,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010101100 completion mode 1 {"nodes":2122648,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0011101100 packet mode 0 raw 985 {"d0/2/0c0/4":7606,"d0/4/0,0c0/3":7732,"d0/4/0,1c0/2":17902,"d0/6/0,0,0c0/2":3012,"d0/6/0,0,1c0/1":6772,"d0/6/0,0,2c0/0":2696,"d0/6/0,1,1c0/0":5351,"d0/0/c0/5":2906,"d0/2/1c0/3":13806,"d0/2/2c0/2":2695,"d0/4/0,2c0/1":5531,"d0/4/0,3c0/0":1214,"d0/4/1,1c0/1":7718,"d0/4/1,2c0/0":4842,"d0/2/0c4/0":1410,"d0/2/3c0/1":1036,"d0/2/4c0/0":479,"d0/0/c4/1":198} unique 92906 sha256 1dc2bf87daa5a34fdc8984b09c3fa1ccc9960e75212ef883b27d559570354df7
+9-9-9-9-10 statuses 0011101100 packet mode 1 raw 985 {"d0/2/0c0/4":7606,"d0/4/0,0c0/3":7732,"d0/4/0,1c0/2":17902,"d0/6/0,0,0c0/2":3012,"d0/6/0,0,1c0/1":6772,"d0/6/0,0,2c0/0":2696,"d0/6/0,1,1c0/0":5351,"d0/0/c0/5":2906,"d0/2/1c0/3":13806,"d0/2/2c0/2":2695,"d0/4/0,2c0/1":5531,"d0/4/0,3c0/0":1214,"d0/4/1,1c0/1":7718,"d0/4/1,2c0/0":4842,"d0/2/0c4/0":1410,"d0/2/3c0/1":1036,"d0/2/4c0/0":479,"d0/0/c4/1":198} unique 92906 sha256 1dc2bf87daa5a34fdc8984b09c3fa1ccc9960e75212ef883b27d559570354df7
+9-9-9-9-10 statuses 0011101100 degree-preserving signed-isomorphism reps 35770
+9-9-9-9-10 statuses 0011101100 completion mode 0 {"nodes":1662673,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0011101100 completion mode 1 {"nodes":2731286,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000010110 packet mode 0 raw 1224 {"d0/6/0,0,0c0/0":3054,"d0/4/0,1c0/0":7323,"d0/4/0,0c0/1":6544,"d0/2/0c0/2":7935,"d0/2/1c0/1":4318,"d0/2/2c0/0":2147,"d0/0/c0/3":1433} unique 32754 sha256 a62a34453ea0bc904b75336d7f07f54a8746799e1f7fb70fafcfb73425d3f5d0
+9-9-9-9-10 statuses 0000010110 packet mode 1 raw 1224 {"d0/6/0,0,0c0/0":3054,"d0/4/0,1c0/0":7323,"d0/4/0,0c0/1":6544,"d0/2/0c0/2":7935,"d0/2/1c0/1":4318,"d0/2/2c0/0":2147,"d0/0/c0/3":1433} unique 32754 sha256 a62a34453ea0bc904b75336d7f07f54a8746799e1f7fb70fafcfb73425d3f5d0
+9-9-9-9-10 statuses 0000010110 degree-preserving signed-isomorphism reps 17748
+9-9-9-9-10 statuses 0000010110 completion mode 0 {"nodes":162011,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000010110 completion mode 1 {"nodes":300566,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010010110 packet mode 0 raw 739 {"d0/8/0,0,0,0c0/0":312,"d0/4/0,0c0/2":1328,"d0/6/0,0,0c0/1":1258,"d0/6/0,0,1c0/0":2479,"d0/2/0c0/3":1302,"d0/2/1c0/2":1610,"d0/4/0,1c0/1":5998,"d0/4/0,2c0/0":2475,"d0/4/1,1c0/0":2469,"d0/0/c0/4":870,"d0/2/3c0/0":444,"d0/2/2c0/1":1181,"d0/0/c4/0":564} unique 22290 sha256 63baf14a1a91cd5b3e184f2275e43725a3e5bfdd4689ae072c854223c1337c11
+9-9-9-9-10 statuses 0010010110 packet mode 1 raw 739 {"d0/8/0,0,0,0c0/0":312,"d0/4/0,0c0/2":1328,"d0/6/0,0,0c0/1":1258,"d0/6/0,0,1c0/0":2479,"d0/2/0c0/3":1302,"d0/2/1c0/2":1610,"d0/4/0,1c0/1":5998,"d0/4/0,2c0/0":2475,"d0/4/1,1c0/0":2469,"d0/0/c0/4":870,"d0/2/3c0/0":444,"d0/2/2c0/1":1181,"d0/0/c4/0":564} unique 22290 sha256 63baf14a1a91cd5b3e184f2275e43725a3e5bfdd4689ae072c854223c1337c11
+9-9-9-9-10 statuses 0010010110 degree-preserving signed-isomorphism reps 6148
+9-9-9-9-10 statuses 0010010110 completion mode 0 {"nodes":170833,"max":22,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010010110 completion mode 1 {"nodes":201467,"max":22,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0001010110 packet mode 0 raw 1408 {"d0/8/0,0,0,0c0/0":1353,"d0/4/0,0c0/2":8676,"d0/6/0,0,0c0/1":3661,"d0/6/0,0,1c0/0":10337,"d0/2/0c0/3":16326,"d0/2/1c0/2":14054,"d0/4/0,1c0/1":19962,"d0/4/0,2c0/0":8898,"d0/4/1,1c0/0":7308,"d0/2/2c0/1":4719,"d0/2/3c0/0":1050,"d0/0/c0/4":5163,"d0/2/0c0/0":4,"d0/0/c4/0":564} unique 102075 sha256 05beaf6c622bcbf11db7514322760422ef458e71e6f80dd14c28a514bb5bea8b
+9-9-9-9-10 statuses 0001010110 packet mode 1 raw 1408 {"d0/8/0,0,0,0c0/0":1353,"d0/4/0,0c0/2":8676,"d0/6/0,0,0c0/1":3661,"d0/6/0,0,1c0/0":10337,"d0/2/0c0/3":16326,"d0/2/1c0/2":14054,"d0/4/0,1c0/1":19962,"d0/4/0,2c0/0":8898,"d0/4/1,1c0/0":7308,"d0/2/2c0/1":4719,"d0/2/3c0/0":1050,"d0/0/c0/4":5163,"d0/2/0c0/0":4,"d0/0/c4/0":564} unique 102075 sha256 05beaf6c622bcbf11db7514322760422ef458e71e6f80dd14c28a514bb5bea8b
+9-9-9-9-10 statuses 0001010110 degree-preserving signed-isomorphism reps 73955
+9-9-9-9-10 statuses 0001010110 completion mode 0 {"nodes":2667772,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0001010110 completion mode 1 {"nodes":4713973,"max":24,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000011110 packet mode 0 raw 1336 {"d0/6/0,0,0c0/1":5136,"d0/8/0,0,0,0c0/0":1376,"d0/4/0,0c0/2":25305,"d0/4/0,1c0/1":19444,"d0/6/0,0,1c0/0":6979,"d0/2/1c0/2":13307,"d0/4/0,2c0/0":10067,"d0/4/1,1c0/0":4222,"d0/2/0c0/3":23057,"d0/2/2c0/1":5542,"d0/2/3c0/0":852,"d0/0/c0/4":1528,"d0/0/c4/0":564} unique 117379 sha256 af0d0187da14cf0dd389bf17ceabbaf29f74531bd6d43769c87a44ae7d768a05
+9-9-9-9-10 statuses 0000011110 packet mode 1 raw 1336 {"d0/6/0,0,0c0/1":5136,"d0/8/0,0,0,0c0/0":1376,"d0/4/0,0c0/2":25305,"d0/4/0,1c0/1":19444,"d0/6/0,0,1c0/0":6979,"d0/2/1c0/2":13307,"d0/4/0,2c0/0":10067,"d0/4/1,1c0/0":4222,"d0/2/0c0/3":23057,"d0/2/2c0/1":5542,"d0/2/3c0/0":852,"d0/0/c0/4":1528,"d0/0/c4/0":564} unique 117379 sha256 af0d0187da14cf0dd389bf17ceabbaf29f74531bd6d43769c87a44ae7d768a05
+9-9-9-9-10 statuses 0000011110 degree-preserving signed-isomorphism reps 32519
+9-9-9-9-10 statuses 0000011110 completion mode 0 {"nodes":294865,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000011110 completion mode 1 {"nodes":376712,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010011110 packet mode 0 raw 612 {"d0/2/0c0/4":12901,"d0/4/0,0c0/3":11047,"d0/4/0,1c0/2":15366,"d0/6/0,0,0c0/2":2847,"d0/6/0,0,1c0/1":6753,"d0/6/0,0,2c0/0":3073,"d0/6/0,1,1c0/0":5023,"d0/2/1c0/3":9839,"d0/2/2c0/2":2393,"d0/4/0,2c0/1":7094,"d0/4/0,3c0/0":1333,"d0/4/1,1c0/1":8035,"d0/4/1,2c0/0":3790,"d0/0/c0/5":2218,"d0/2/0c4/0":1128,"d0/2/3c0/1":1003,"d0/2/4c0/0":386,"d0/2/0c0/1":12,"d0/0/c4/1":198} unique 94439 sha256 369a3ce0b1a8edbb08fecf007b94bafbfb88c83f02ccd8b4d759e178fd8ed031
+9-9-9-9-10 statuses 0010011110 packet mode 1 raw 612 {"d0/2/0c0/4":12901,"d0/4/0,0c0/3":11047,"d0/4/0,1c0/2":15366,"d0/6/0,0,0c0/2":2847,"d0/6/0,0,1c0/1":6753,"d0/6/0,0,2c0/0":3073,"d0/6/0,1,1c0/0":5023,"d0/2/1c0/3":9839,"d0/2/2c0/2":2393,"d0/4/0,2c0/1":7094,"d0/4/0,3c0/0":1333,"d0/4/1,1c0/1":8035,"d0/4/1,2c0/0":3790,"d0/0/c0/5":2218,"d0/2/0c4/0":1128,"d0/2/3c0/1":1003,"d0/2/4c0/0":386,"d0/2/0c0/1":12,"d0/0/c4/1":198} unique 94439 sha256 369a3ce0b1a8edbb08fecf007b94bafbfb88c83f02ccd8b4d759e178fd8ed031
+9-9-9-9-10 statuses 0010011110 degree-preserving signed-isomorphism reps 31696
+9-9-9-9-10 statuses 0010011110 completion mode 0 {"nodes":1565737,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010011110 completion mode 1 {"nodes":2417171,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0001011110 packet mode 0 raw 1193 {"d0/2/0c0/4":9483,"d0/4/0,0c0/3":27989,"d0/4/0,1c0/2":39542,"d0/6/0,0,0c0/2":9820,"d0/6/0,0,1c0/1":24706,"d0/6/0,0,2c0/0":10058,"d0/6/0,1,1c0/0":18947,"d0/8/0,0,0,0c0/1":326,"d0/8/0,0,0,1c0/0":4853,"d0/2/1c0/3":12121,"d0/2/2c0/2":4842,"d0/4/0,2c0/1":16933,"d0/4/0,3c0/0":2179,"d0/4/1,1c0/1":12506,"d0/4/1,2c0/0":10982,"d0/2/3c0/1":878,"d0/0/c0/5":2664,"d0/4/0,0c0/0":6,"d0/2/0c4/0":1692,"d0/2/4c0/0":602,"d0/0/c4/1":198} unique 211327 sha256 bd69db4122a57b3a51b22fbfd52c5aa2468acaf493302760566f9462139ada65
+9-9-9-9-10 statuses 0001011110 packet mode 1 raw 1193 {"d0/2/0c0/4":9483,"d0/4/0,0c0/3":27989,"d0/4/0,1c0/2":39542,"d0/6/0,0,0c0/2":9820,"d0/6/0,0,1c0/1":24706,"d0/6/0,0,2c0/0":10058,"d0/6/0,1,1c0/0":18947,"d0/8/0,0,0,0c0/1":326,"d0/8/0,0,0,1c0/0":4853,"d0/2/1c0/3":12121,"d0/2/2c0/2":4842,"d0/4/0,2c0/1":16933,"d0/4/0,3c0/0":2179,"d0/4/1,1c0/1":12506,"d0/4/1,2c0/0":10982,"d0/2/3c0/1":878,"d0/0/c0/5":2664,"d0/4/0,0c0/0":6,"d0/2/0c4/0":1692,"d0/2/4c0/0":602,"d0/0/c4/1":198} unique 211327 sha256 bd69db4122a57b3a51b22fbfd52c5aa2468acaf493302760566f9462139ada65
+9-9-9-9-10 statuses 0001011110 degree-preserving signed-isomorphism reps 90342
+9-9-9-9-10 statuses 0001011110 completion mode 0 {"nodes":2298146,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0001011110 completion mode 1 {"nodes":2898500,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0011011110 packet mode 0 raw 383 {"d0/0/c0/6":1991,"d0/2/0c0/5":4212,"d0/2/1c0/4":2583,"d0/2/2c0/3":1827,"d0/2/3c0/2":45,"d0/4/0,0c0/4":16116,"d0/4/0,0c0/1":36,"d0/4/0,0c4/0":846,"d0/4/0,1c0/3":25797,"d0/4/0,2c0/2":10077,"d0/4/0,3c0/1":1542,"d0/4/0,4c0/0":1044,"d0/4/1,1c0/2":7716,"d0/4/1,2c0/1":7779,"d0/4/1,3c0/0":1140,"d0/4/2,2c0/0":2322,"d0/6/0,0,0c0/3":67,"d0/6/0,0,1c0/2":7437,"d0/6/0,0,2c0/1":2943,"d0/6/0,0,3c0/0":384,"d0/6/0,1,1c0/1":19872,"d0/6/0,1,2c0/0":9078,"d0/6/1,1,1c0/0":2505,"d0/0/c0/3":12,"d0/2/0c4/1":594,"d0/2/1c4/0":846,"d0/2/4c0/1":816,"d0/2/5c0/0":240} unique 129867 sha256 a291d2d883fb9c70e7a5cb6e8c30dc8bf3ebcff6765455555b449273488d2857
+9-9-9-9-10 statuses 0011011110 packet mode 1 raw 383 {"d0/0/c0/6":1991,"d0/2/0c0/5":4212,"d0/2/1c0/4":2583,"d0/2/2c0/3":1827,"d0/2/3c0/2":45,"d0/4/0,0c0/4":16116,"d0/4/0,0c0/1":36,"d0/4/0,0c4/0":846,"d0/4/0,1c0/3":25797,"d0/4/0,2c0/2":10077,"d0/4/0,3c0/1":1542,"d0/4/0,4c0/0":1044,"d0/4/1,1c0/2":7716,"d0/4/1,2c0/1":7779,"d0/4/1,3c0/0":1140,"d0/4/2,2c0/0":2322,"d0/6/0,0,0c0/3":67,"d0/6/0,0,1c0/2":7437,"d0/6/0,0,2c0/1":2943,"d0/6/0,0,3c0/0":384,"d0/6/0,1,1c0/1":19872,"d0/6/0,1,2c0/0":9078,"d0/6/1,1,1c0/0":2505,"d0/0/c0/3":12,"d0/2/0c4/1":594,"d0/2/1c4/0":846,"d0/2/4c0/1":816,"d0/2/5c0/0":240} unique 129867 sha256 a291d2d883fb9c70e7a5cb6e8c30dc8bf3ebcff6765455555b449273488d2857
+9-9-9-9-10 statuses 0011011110 degree-preserving signed-isomorphism reps 16457
+9-9-9-9-10 statuses 0011011110 completion mode 0 {"nodes":632062,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0011011110 completion mode 1 {"nodes":691485,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000000001 packet mode 0 raw 513 {"d0/2/0c0/0":3723,"d0/0/c0/1":1494} unique 5217 sha256 db097c3b6f0fcb97935a133cbfc82de3b7e07d03ed8040fe456aa198ab073c3d
+9-9-9-9-10 statuses 0000000001 packet mode 1 raw 513 {"d0/2/0c0/0":3723,"d0/0/c0/1":1494} unique 5217 sha256 db097c3b6f0fcb97935a133cbfc82de3b7e07d03ed8040fe456aa198ab073c3d
+9-9-9-9-10 statuses 0000000001 degree-preserving signed-isomorphism reps 309
+9-9-9-9-10 statuses 0000000001 completion mode 0 {"nodes":17224,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000000001 completion mode 1 {"nodes":17224,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010100001 packet mode 0 raw 1449 {"d0/6/0,0,0c0/0":2826,"d0/2/0c0/2":8896,"d0/4/0,0c0/1":5365,"d0/4/0,1c0/0":7074,"d0/2/1c0/1":4382,"d0/2/2c0/0":2696,"d0/0/c0/3":1180} unique 32419 sha256 96e8192fb02982590abcaa955a1bfb4336ee4d6cd5a7534ca534954852e7dee3
+9-9-9-9-10 statuses 0010100001 packet mode 1 raw 1449 {"d0/6/0,0,0c0/0":2826,"d0/2/0c0/2":8896,"d0/4/0,0c0/1":5365,"d0/4/0,1c0/0":7074,"d0/2/1c0/1":4382,"d0/2/2c0/0":2696,"d0/0/c0/3":1180} unique 32419 sha256 96e8192fb02982590abcaa955a1bfb4336ee4d6cd5a7534ca534954852e7dee3
+9-9-9-9-10 statuses 0010100001 degree-preserving signed-isomorphism reps 9851
+9-9-9-9-10 statuses 0010100001 completion mode 0 {"nodes":98574,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010100001 completion mode 1 {"nodes":174746,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0110110001 packet mode 0 raw 449 {"d0/4/0,0c0/3":2497,"d0/4/0,1c0/2":2153,"d0/6/0,0,0c0/2":42,"d0/6/0,0,1c0/1":1614,"d0/6/0,0,2c0/0":556,"d0/6/0,1,1c0/0":485,"d0/2/0c0/4":5196,"d0/4/0,2c0/1":2310,"d0/4/0,3c0/0":834,"d0/4/1,1c0/1":787,"d0/4/1,2c0/0":1137,"d0/2/1c0/3":144,"d0/2/2c0/2":2373,"d0/0/c0/5":2305,"d0/2/0c4/0":846,"d0/2/3c0/1":1032,"d0/2/4c0/0":242,"d0/0/c4/1":198} unique 24751 sha256 c42b916ed12d05de5c9a27679a8193bf7f29efe947ba98afbb769cc673287383
+9-9-9-9-10 statuses 0110110001 packet mode 1 raw 449 {"d0/4/0,0c0/3":2497,"d0/4/0,1c0/2":2153,"d0/6/0,0,0c0/2":42,"d0/6/0,0,1c0/1":1614,"d0/6/0,0,2c0/0":556,"d0/6/0,1,1c0/0":485,"d0/2/0c0/4":5196,"d0/4/0,2c0/1":2310,"d0/4/0,3c0/0":834,"d0/4/1,1c0/1":787,"d0/4/1,2c0/0":1137,"d0/2/1c0/3":144,"d0/2/2c0/2":2373,"d0/0/c0/5":2305,"d0/2/0c4/0":846,"d0/2/3c0/1":1032,"d0/2/4c0/0":242,"d0/0/c4/1":198} unique 24751 sha256 c42b916ed12d05de5c9a27679a8193bf7f29efe947ba98afbb769cc673287383
+9-9-9-9-10 statuses 0110110001 degree-preserving signed-isomorphism reps 7872
+9-9-9-9-10 statuses 0110110001 completion mode 0 {"nodes":699576,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0110110001 completion mode 1 {"nodes":859231,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000000101 packet mode 0 raw 1057 {"d0/4/0,0c0/0":6511,"d0/2/1c0/0":2670,"d0/0/c0/2":3562,"d0/2/0c0/1":6910} unique 19653 sha256 03d7cbeeb52c58cbfd3596a21facf6eeac81b6219ff7bcae63355ec196c56066
+9-9-9-9-10 statuses 0000000101 packet mode 1 raw 1057 {"d0/4/0,0c0/0":6511,"d0/2/1c0/0":2670,"d0/0/c0/2":3562,"d0/2/0c0/1":6910} unique 19653 sha256 03d7cbeeb52c58cbfd3596a21facf6eeac81b6219ff7bcae63355ec196c56066
+9-9-9-9-10 statuses 0000000101 degree-preserving signed-isomorphism reps 3477
+9-9-9-9-10 statuses 0000000101 completion mode 0 {"nodes":155460,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000000101 completion mode 1 {"nodes":175564,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010100101 packet mode 0 raw 856 {"d0/8/0,0,0,0c0/0":326,"d0/4/0,0c0/2":7156,"d0/6/0,0,0c0/1":1873,"d0/6/0,0,1c0/0":2303,"d0/2/0c0/3":6049,"d0/2/1c0/2":5747,"d0/4/0,1c0/1":5631,"d0/4/0,2c0/0":2860,"d0/4/1,1c0/0":622,"d0/2/2c0/1":1929,"d0/2/3c0/0":625,"d0/0/c0/4":1835,"d0/0/c4/0":564} unique 37520 sha256 81a151ba4b81b76bd2d3d442e8611d2ab68880380d1184ea9518884b87d2b524
+9-9-9-9-10 statuses 0010100101 packet mode 1 raw 856 {"d0/8/0,0,0,0c0/0":326,"d0/4/0,0c0/2":7156,"d0/6/0,0,0c0/1":1873,"d0/6/0,0,1c0/0":2303,"d0/2/0c0/3":6049,"d0/2/1c0/2":5747,"d0/4/0,1c0/1":5631,"d0/4/0,2c0/0":2860,"d0/4/1,1c0/0":622,"d0/2/2c0/1":1929,"d0/2/3c0/0":625,"d0/0/c0/4":1835,"d0/0/c4/0":564} unique 37520 sha256 81a151ba4b81b76bd2d3d442e8611d2ab68880380d1184ea9518884b87d2b524
+9-9-9-9-10 statuses 0010100101 degree-preserving signed-isomorphism reps 21743
+9-9-9-9-10 statuses 0010100101 completion mode 0 {"nodes":270987,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010100101 completion mode 1 {"nodes":382085,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000010101 packet mode 0 raw 1052 {"d0/6/0,0,0c0/0":976,"d0/4/0,1c0/0":1539,"d0/2/2c0/0":715,"d0/2/0c0/2":142,"d0/4/0,0c0/1":1180,"d0/2/1c0/1":507} unique 5059 sha256 01f828c45e40581ee47c4f549c04a0548f508fa18f9ae6e02194918a2dec7f88
+9-9-9-9-10 statuses 0000010101 packet mode 1 raw 1052 {"d0/6/0,0,0c0/0":976,"d0/4/0,1c0/0":1539,"d0/2/2c0/0":715,"d0/2/0c0/2":142,"d0/4/0,0c0/1":1180,"d0/2/1c0/1":507} unique 5059 sha256 01f828c45e40581ee47c4f549c04a0548f508fa18f9ae6e02194918a2dec7f88
+9-9-9-9-10 statuses 0000010101 degree-preserving signed-isomorphism reps 1113
+9-9-9-9-10 statuses 0000010101 completion mode 0 {"nodes":21269,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000010101 completion mode 1 {"nodes":42907,"max":21,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010010101 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-9-9-9-10 statuses 0010010101 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-9-9-9-10 statuses 0010010101 degree-preserving signed-isomorphism reps 0
+9-9-9-9-10 statuses 0010010101 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010010101 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0001010101 packet mode 0 raw 1108 {"d0/8/0,0,0,0c0/0":506,"d0/4/0,0c0/2":9185,"d0/6/0,0,0c0/1":1981,"d0/6/0,0,1c0/0":5374,"d0/2/0c0/3":4414,"d0/2/1c0/2":9722,"d0/4/0,2c0/0":3993,"d0/4/1,1c0/0":3446,"d0/4/0,1c0/1":5973,"d0/2/2c0/1":7037,"d0/2/3c0/0":1898,"d0/0/c0/4":1628,"d0/0/c4/0":846} unique 56003 sha256 9df4dadadb25cde587757d046048216f227a013cd080963bb7aff2ecd7de30fa
+9-9-9-9-10 statuses 0001010101 packet mode 1 raw 1108 {"d0/8/0,0,0,0c0/0":506,"d0/4/0,0c0/2":9185,"d0/6/0,0,0c0/1":1981,"d0/6/0,0,1c0/0":5374,"d0/2/0c0/3":4414,"d0/2/1c0/2":9722,"d0/4/0,2c0/0":3993,"d0/4/1,1c0/0":3446,"d0/4/0,1c0/1":5973,"d0/2/2c0/1":7037,"d0/2/3c0/0":1898,"d0/0/c0/4":1628,"d0/0/c4/0":846} unique 56003 sha256 9df4dadadb25cde587757d046048216f227a013cd080963bb7aff2ecd7de30fa
+9-9-9-9-10 statuses 0001010101 degree-preserving signed-isomorphism reps 15275
+9-9-9-9-10 statuses 0001010101 completion mode 0 {"nodes":408036,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0001010101 completion mode 1 {"nodes":771274,"max":24,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000001101 packet mode 0 raw 1588 {"d0/6/0,0,0c0/0":8009,"d0/4/0,0c0/1":17316,"d0/4/0,1c0/0":14798,"d0/2/1c0/1":12546,"d0/2/0c0/2":18633,"d0/2/2c0/0":3658,"d0/0/c0/3":6014} unique 80974 sha256 249997a58093e88c6b169085541d0c0700e6657b537ee1d6a8d6d3c5230077a9
+9-9-9-9-10 statuses 0000001101 packet mode 1 raw 1588 {"d0/6/0,0,0c0/0":8009,"d0/4/0,0c0/1":17316,"d0/4/0,1c0/0":14798,"d0/2/1c0/1":12546,"d0/2/0c0/2":18633,"d0/2/2c0/0":3658,"d0/0/c0/3":6014} unique 80974 sha256 249997a58093e88c6b169085541d0c0700e6657b537ee1d6a8d6d3c5230077a9
+9-9-9-9-10 statuses 0000001101 degree-preserving signed-isomorphism reps 41148
+9-9-9-9-10 statuses 0000001101 completion mode 0 {"nodes":344069,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000001101 completion mode 1 {"nodes":486747,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0001001101 packet mode 0 raw 1848 {"d0/8/0,0,0,0c0/0":3675,"d0/4/0,0c0/2":31312,"d0/6/0,0,0c0/1":17107,"d0/6/0,0,1c0/0":28534,"d0/2/0c0/3":25041,"d0/2/1c0/2":14295,"d0/4/0,1c0/1":36682,"d0/4/0,2c0/0":15547,"d0/4/1,1c0/0":10394,"d0/2/2c0/1":6249,"d0/2/3c0/0":1014,"d0/0/c0/4":3410,"d0/2/0c0/0":2,"d0/0/c4/0":564} unique 193826 sha256 3497de5f70d5446c83c6eb0633af0d8b81a5ec6db8a25433191d584e10a2ae02
+9-9-9-9-10 statuses 0001001101 packet mode 1 raw 1848 {"d0/8/0,0,0,0c0/0":3675,"d0/4/0,0c0/2":31312,"d0/6/0,0,0c0/1":17107,"d0/6/0,0,1c0/0":28534,"d0/2/0c0/3":25041,"d0/2/1c0/2":14295,"d0/4/0,1c0/1":36682,"d0/4/0,2c0/0":15547,"d0/4/1,1c0/0":10394,"d0/2/2c0/1":6249,"d0/2/3c0/0":1014,"d0/0/c0/4":3410,"d0/2/0c0/0":2,"d0/0/c4/0":564} unique 193826 sha256 3497de5f70d5446c83c6eb0633af0d8b81a5ec6db8a25433191d584e10a2ae02
+9-9-9-9-10 statuses 0001001101 degree-preserving signed-isomorphism reps 75374
+9-9-9-9-10 statuses 0001001101 completion mode 0 {"nodes":2500833,"max":24,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0001001101 completion mode 1 {"nodes":2968617,"max":24,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010101101 packet mode 0 raw 711 {"d0/2/0c0/4":10433,"d0/4/0,0c0/3":9816,"d0/4/0,1c0/2":18257,"d0/6/0,0,0c0/2":2275,"d0/6/0,0,1c0/1":9157,"d0/6/0,0,2c0/0":2127,"d0/6/0,1,1c0/0":2649,"d0/8/0,0,0,1c0/0":572,"d0/2/1c0/3":7950,"d0/2/2c0/2":5041,"d0/4/0,2c0/1":5840,"d0/4/0,3c0/0":1322,"d0/4/1,1c0/1":2494,"d0/4/1,2c0/0":2560,"d0/0/c0/5":2310,"d0/2/0c4/0":1410,"d0/2/3c0/1":867,"d0/2/4c0/0":762,"d0/4/0,0c0/0":2,"d0/0/c4/1":198} unique 86042 sha256 9087a42a2eb640c1457a1562e17f3605844d31d49cbbe8fcfad5ae0174f0f890
+9-9-9-9-10 statuses 0010101101 packet mode 1 raw 711 {"d0/2/0c0/4":10433,"d0/4/0,0c0/3":9816,"d0/4/0,1c0/2":18257,"d0/6/0,0,0c0/2":2275,"d0/6/0,0,1c0/1":9157,"d0/6/0,0,2c0/0":2127,"d0/6/0,1,1c0/0":2649,"d0/8/0,0,0,1c0/0":572,"d0/2/1c0/3":7950,"d0/2/2c0/2":5041,"d0/4/0,2c0/1":5840,"d0/4/0,3c0/0":1322,"d0/4/1,1c0/1":2494,"d0/4/1,2c0/0":2560,"d0/0/c0/5":2310,"d0/2/0c4/0":1410,"d0/2/3c0/1":867,"d0/2/4c0/0":762,"d0/4/0,0c0/0":2,"d0/0/c4/1":198} unique 86042 sha256 9087a42a2eb640c1457a1562e17f3605844d31d49cbbe8fcfad5ae0174f0f890
+9-9-9-9-10 statuses 0010101101 degree-preserving signed-isomorphism reps 56949
+9-9-9-9-10 statuses 0010101101 completion mode 0 {"nodes":1702074,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010101101 completion mode 1 {"nodes":2879610,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000000011 packet mode 0 raw 1157 {"d0/4/0,0c0/0":19012,"d0/2/1c0/0":11248,"d0/0/c0/2":14045,"d0/2/0c0/1":28053} unique 72358 sha256 5d158b6001ab05800964242f6b75c2c644dd126bf50879ee8316729a8aa54507
+9-9-9-9-10 statuses 0000000011 packet mode 1 raw 1157 {"d0/4/0,0c0/0":19012,"d0/2/1c0/0":11248,"d0/0/c0/2":14045,"d0/2/0c0/1":28053} unique 72358 sha256 5d158b6001ab05800964242f6b75c2c644dd126bf50879ee8316729a8aa54507
+9-9-9-9-10 statuses 0000000011 degree-preserving signed-isomorphism reps 7566
+9-9-9-9-10 statuses 0000000011 completion mode 0 {"nodes":108452,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000000011 completion mode 1 {"nodes":125318,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010100011 packet mode 0 raw 1731 {"d0/8/0,0,0,0c0/0":1769,"d0/4/0,0c0/2":7810,"d0/6/0,0,0c0/1":4263,"d0/6/0,0,1c0/0":10709,"d0/2/0c0/3":8534,"d0/2/1c0/2":12313,"d0/4/0,1c0/1":16331,"d0/4/0,2c0/0":6720,"d0/4/1,1c0/0":2853,"d0/2/2c0/1":4707,"d0/2/3c0/0":949,"d0/0/c0/4":3453,"d0/2/0c0/0":2,"d0/0/c4/0":564} unique 80977 sha256 bc31ba4caff42456d25c8085e955767c27072135034e6dc541852ad9ab019f86
+9-9-9-9-10 statuses 0010100011 packet mode 1 raw 1731 {"d0/8/0,0,0,0c0/0":1769,"d0/4/0,0c0/2":7810,"d0/6/0,0,0c0/1":4263,"d0/6/0,0,1c0/0":10709,"d0/2/0c0/3":8534,"d0/2/1c0/2":12313,"d0/4/0,1c0/1":16331,"d0/4/0,2c0/0":6720,"d0/4/1,1c0/0":2853,"d0/2/2c0/1":4707,"d0/2/3c0/0":949,"d0/0/c0/4":3453,"d0/2/0c0/0":2,"d0/0/c4/0":564} unique 80977 sha256 bc31ba4caff42456d25c8085e955767c27072135034e6dc541852ad9ab019f86
+9-9-9-9-10 statuses 0010100011 degree-preserving signed-isomorphism reps 29951
+9-9-9-9-10 statuses 0010100011 completion mode 0 {"nodes":1385759,"max":24,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0010100011 completion mode 1 {"nodes":2990355,"max":24,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0110110011 packet mode 0 raw 238 {"d0/2/0c0/5":4154,"d0/2/1c0/4":2800,"d0/2/3c0/2":1612,"d0/4/0,0c0/4":6475,"d0/4/0,0c0/1":5,"d0/4/0,0c4/0":282,"d0/4/0,1c0/3":5918,"d0/4/0,2c0/2":8507,"d0/4/0,3c0/1":1562,"d0/4/0,4c0/0":238,"d0/4/1,1c0/2":2780,"d0/4/1,2c0/1":1704,"d0/4/1,3c0/0":779,"d0/4/2,2c0/0":1231,"d0/6/0,0,2c0/1":1188,"d0/0/c0/6":2357,"d0/0/c0/3":12,"d0/2/0c4/1":396,"d0/2/1c4/0":846,"d0/2/2c0/3":7476,"d0/2/4c0/1":480,"d0/2/5c0/0":856,"d0/0/c4/2":150,"d0/0/c6/0":27} unique 51835 sha256 fd25aa758ddf7f6e7281967f0535bb25655d482f5753f253f7e9ae8a45c22ee3
+9-9-9-9-10 statuses 0110110011 packet mode 1 raw 238 {"d0/2/0c0/5":4154,"d0/2/1c0/4":2800,"d0/2/3c0/2":1612,"d0/4/0,0c0/4":6475,"d0/4/0,0c0/1":5,"d0/4/0,0c4/0":282,"d0/4/0,1c0/3":5918,"d0/4/0,2c0/2":8507,"d0/4/0,3c0/1":1562,"d0/4/0,4c0/0":238,"d0/4/1,1c0/2":2780,"d0/4/1,2c0/1":1704,"d0/4/1,3c0/0":779,"d0/4/2,2c0/0":1231,"d0/6/0,0,2c0/1":1188,"d0/0/c0/6":2357,"d0/0/c0/3":12,"d0/2/0c4/1":396,"d0/2/1c4/0":846,"d0/2/2c0/3":7476,"d0/2/4c0/1":480,"d0/2/5c0/0":856,"d0/0/c4/2":150,"d0/0/c6/0":27} unique 51835 sha256 fd25aa758ddf7f6e7281967f0535bb25655d482f5753f253f7e9ae8a45c22ee3
+9-9-9-9-10 statuses 0110110011 degree-preserving signed-isomorphism reps 13224
+9-9-9-9-10 statuses 0110110011 completion mode 0 {"nodes":857573,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0110110011 completion mode 1 {"nodes":955677,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000001011 packet mode 0 raw 1816 {"d0/4/0,0c0/1":33288,"d0/2/1c0/1":5757,"d0/4/0,1c0/0":27384,"d0/6/0,0,0c0/0":26985,"d0/2/0c0/2":28242,"d0/2/2c0/0":4185,"d0/0/c0/3":6834} unique 132675 sha256 2abcff955865e7d2ef6e815eef2ceb6a5cb85ac2463af328f61e5db7ee3a4aa1
+9-9-9-9-10 statuses 0000001011 packet mode 1 raw 1816 {"d0/4/0,0c0/1":33288,"d0/2/1c0/1":5757,"d0/4/0,1c0/0":27384,"d0/6/0,0,0c0/0":26985,"d0/2/0c0/2":28242,"d0/2/2c0/0":4185,"d0/0/c0/3":6834} unique 132675 sha256 2abcff955865e7d2ef6e815eef2ceb6a5cb85ac2463af328f61e5db7ee3a4aa1
+9-9-9-9-10 statuses 0000001011 degree-preserving signed-isomorphism reps 14737
+9-9-9-9-10 statuses 0000001011 completion mode 0 {"nodes":127079,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0000001011 completion mode 1 {"nodes":159231,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0001001011 packet mode 0 raw 2069 {"d0/8/0,0,0,0c0/0":25347,"d0/4/0,0c0/2":75516,"d0/6/0,0,0c0/1":31470,"d0/6/0,0,1c0/0":67296,"d0/2/0c0/3":72210,"d0/2/1c0/2":40920,"d0/4/0,2c0/0":18174,"d0/4/1,1c0/0":22923,"d0/4/0,1c0/1":50898,"d0/2/2c0/1":9168,"d0/2/3c0/0":3108,"d0/0/c0/4":39714,"d0/2/0c0/0":12,"d0/0/c0/1":60,"d0/0/c4/0":1692} unique 458508 sha256 2ba02744075b8006f9e0c2e56ab2452faff2ace8f7cc50896a34d19a15d70bf2
+9-9-9-9-10 statuses 0001001011 packet mode 1 raw 2069 {"d0/8/0,0,0,0c0/0":25347,"d0/4/0,0c0/2":75516,"d0/6/0,0,0c0/1":31470,"d0/6/0,0,1c0/0":67296,"d0/2/0c0/3":72210,"d0/2/1c0/2":40920,"d0/4/0,2c0/0":18174,"d0/4/1,1c0/0":22923,"d0/4/0,1c0/1":50898,"d0/2/2c0/1":9168,"d0/2/3c0/0":3108,"d0/0/c0/4":39714,"d0/2/0c0/0":12,"d0/0/c0/1":60,"d0/0/c4/0":1692} unique 458508 sha256 2ba02744075b8006f9e0c2e56ab2452faff2ace8f7cc50896a34d19a15d70bf2
+9-9-9-9-10 statuses 0001001011 degree-preserving signed-isomorphism reps 16644
+9-9-9-9-10 statuses 0001001011 completion mode 0 {"nodes":683587,"max":23,"cap":0,"whole":0}
+9-9-9-9-10 statuses 0001001011 completion mode 1 {"nodes":788498,"max":23,"cap":0,"whole":0}
+Fano flag positive signed typed-completion passes mode 0
+Fano flag positive signed typed-completion passes mode 1
+PASS scoped packet and typed completion replay 9-9-9-9-10

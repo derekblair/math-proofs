@@ -1,0 +1,4 @@
+mode 0 high skeletons 34719 signed words 2355889 nodes 22172587 width 24 cap prunes 0 closed smaller 0
+mode 1 high skeletons 34719 signed words 2355889 nodes 31877821 width 24 cap prunes 0 closed smaller 0
+signed isomorphism representatives 670862
+PASS independently matched 388 labelled triangle-free high masks and all 35 degree-preserving projected orbits
