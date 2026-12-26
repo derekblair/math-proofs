@@ -1,12 +1,12 @@
 # Erdős #151 at H = 13
 
-## A conditional reduction for K₄-free graphs
+## A written proof for K₄-free graphs at H = 13
 
 For a finite simple graph G, a clique transversal meets every inclusion-maximal clique with at least two vertices. Write τ(G) for its minimum size. Let H(n) be the minimum independence number among triangle-free graphs on n vertices.
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-Lean proves the target for n ≥ 65. Sections 106–109 give a written proof from 64 without extra inputs. At 63 the same method uses two smaller Ramsey bounds. Sections 110–113 reduce them to a test on 89 graphs, checked externally. The new Lean sources are unverified. The earlier 34-vertex tests remain open. No particular value of H(63) or H(64) is assumed known.
+The kernel-checked range begins at 65. Sections 118–125 give a written proof from 63 using two prescribed stars and an exchange at the leaves. It uses only the cutoffs of §22. The new Lean sources are UNVERIFIED. The separate tests on 89 graphs and on 34 vertices remain open. No particular value of H(63) or H(64) is assumed known.
 
 ### 1   From a free set to a transversal
 
@@ -1311,6 +1311,106 @@ At least thirty vertices remain. An independent eight in the enlarged color is f
 The s active vertices now induce a 5-regular core graph. Each edge belongs to exactly two triangles there. Counting oriented edges and ordered triangles makes 5s even and 10s divisible by six. The two neighborhoods of any edge have union of size eight, so s ≥ 12.
 
 In §22 use the line 13d + 241 at order 42, using 109 edges at order 33 and the original table elsewhere. Each augmented color needs at least 175 edges. Section 99 now gives 700 + 5s ≤ 756, impossible. This second written route to 64 uses §109 to finish. Both new Lean proofs at 64 await verification.
+
+---
+
+# Two centers at order 63
+
+## A switch removes the need for stronger Ramsey bounds
+
+### 118   Two degree tests
+
+In a residual R of order N seek nine free vertices for N ≥ 34, or ten for N ≥ 41. Write k = 8 or 9 respectively. Suppose there is no free (k + 1)-set. By §§20 and 108 we can take a good coloring. As before all residual degrees q are at most k. Every augmented color has independence number at most k, so deleting a vertex and its neighbors in this color leaves fewer than 30 or 37 vertices by §22. Thus its minimum degree is at least four.
+
+For two distinct nonadjacent vertices in that color, write d and d′ for their degrees and c for the number of their common neighbors. Deleting both closed neighborhoods leaves fewer than t vertices, with t = 24 or 30. An independent (k − 1)-set there would extend by the two vertices. Hence
+
+> N + c ≤ d + d′ + t + 1.
+
+### 119   A triangle would allow a switch
+
+Let T consist of the vertices with at least eight live neighbors in R. At k = 8 every vertex of T has q = 8, lone degree zero and both augmented degrees four. By §118 two such vertices must be adjacent in both colors, impossible.
+
+At k = 9 the lone degree on T is at most one. The two augmented degrees sum to at most ten. For a live red edge xy within T, the blue degree sum is at least ten by §118. Equality forces no common blue neighbor. Switch xy to blue. This gives another good coloring. Now xy is absent from augmented red and the red degree sum is at most 20 − 10 − 2 = 8, contradicting §118.
+
+Thus the opposite degree sum on each live edge within T is at least eleven. In a triangle take xy and xz red and yz blue, exchanging colors if necessary. The blue degree at x is at most six, so both y and z have blue degree at least five. Their red degrees sum to at most ten, impossible. Hence T is triangle-free.
+
+---
+
+## Prescribing blue at one vertex or two
+
+### 120   Two triangle-free sets
+
+Begin on a set of centers Z together with two triangle-free vertex sets P and Q. The sets P and Q may overlap. The centers lie outside their union and each center has its entire neighborhood in R contained in one of the two sets. Suppose every vertex still outside the starting set has at most seven live neighbors in R.
+
+Color edges within P or within Q red and all other initial edges blue. In a red triangle two edges would come from the same set, putting all three vertices there. A blue triangle through a center would have its opposite edge red. In a triangle avoiding the centers two vertices must lie together in one set. Thus the coloring is good. Extend by §106. No center has a red spoke.
+
+If T is nonempty take x in T, with Z = {x}, P = T minus x and Q the neighborhood of x in R. Section 119 and K₄-freedom give the two triangle conditions. The augmented red degree at x is now at most one, contradicting §118. Hence every vertex has at most seven live neighbors.
+
+### 121   Two active vertices suffice if nonadjacent
+
+We can now prescribe blue at any one vertex. Thus every vertex has at least four lone edges by §118. Given two nonadjacent active vertices, use both as centers with their neighborhoods as P and Q. Both augmented red degrees are at most four, since an active vertex has at most four incident edges outside F. Section 118 would give N ≤ 33 or N ≤ 39. This proves both transfers.
+
+At N ≥ 41 three active vertices also suffice. In a failure all active vertices form a clique. At a vertex x of an active triangle the degree is at least five by the lone bound and at most six, since at most two neighbors are in its F-link. Retain one such neighbor at x. At least 35 vertices remain with an active one. Sections 107–108 at r = 42 give nine, and x gives ten.
+
+---
+
+# The residual of a pair
+
+## Choose the partner before the second deletion
+
+### 122   Keeping an active pair
+
+Take n ≥ 63 and the original pair cut of §21. At least 48 vertices remain in R, including nonadjacent active vertices x and y. The degree q of x in R is at most nine. Assume there is no free eleven in R, so its degree cap is ten.
+
+Anchor at x. Keep all nonneighbors distinct from x and a G-independent set of F-neighbors. For q ≤ 7 the choices in §109 cost at most six and preserve an active vertex. Find ten on at least 42 by §§107–108. For q = 8 keep two F-neighbors. For q = 9 keep three if possible. In both cases §121 gives ten on at least 41. Restoring x suffices.
+
+### 123   The link without an independent triple
+
+Otherwise q = 9. The F-neighbors of x in R form a set L of at least five vertices. In G on L each v has at least two neighbors by §100 and at most two since its neighbors are independent. Its nonneighbors P in L other than v form a clique of size at least two. Put U equal to the nonneighbors of x in R except x, and Q equal to the F-neighbors of v in U.
+
+Keep v and a partner w in P at x, leaving S = U together with v and w, of size at least 40. The F-neighbors of v in S are exactly Q, independently of w. Its degree d in S is at most seven since x and two link neighbors were lost.
+
+For d ≤ 5 anchor at v as in §109, keeping w at low degree or one F-neighbor at five. Find nine on at least 35. Otherwise |Q| ≥ d − 4. If Q contains a nonadjacent pair, retain it at v and use §121 on at least 34. Otherwise Q is a clique in a triangle-free link, so it is an edge and d = 6. Some w in P misses some z in Q, since two complete cross-linked edges give a K₄. Choose this w and keep z at v. Both survive on at least 34. Apply §121 and restore v, x and the original pair.
+
+---
+
+# Replacing the leaf neighbors
+
+## The residual of a star can gain a vertex
+
+### 124   Two choices outside the center
+
+In the star cut on page 7 let b be the center and a and c the leaves. For each leaf its pool consists of its F-neighbors outside the closed G-neighborhood of b. We want two active vertices W outside that neighborhood. At each leaf the edges to W must be live and its neighbors in W independent.
+
+If each pool has a vertex missing the opposite leaf, use these two distinct vertices. Each leaf then sees only its own choice in W. Otherwise suppose the entire pool of a sees c. Delete the edges of F incident to a and take a good coloring by minimality. The pool of a contains an edge of each color. Indeed, if there is no red edge, color the spokes from a to the pool and b red. Color its other F-spokes blue. The latter neighbors all see b and hence are independent by K₄-freedom. Since b misses the pool this extends the coloring to F, a contradiction.
+
+The two colored edges have at least three distinct endpoints. Choose two nonadjacent ones in this triangle-free link. Both are active. Each edge to c is live because the other end of an incident pool edge also sees c. This gives W.
+
+### 125   The exchange
+
+The star leaves at least 41 vertices and retains an F-neighbor z of b. With three or more active vertices use §121. Otherwise remove all active vertices except z, losing at most one. Neither leaf sees z by legality at b. Every retained neighbor of either leaf was an F-neighbor by the construction on page 7. Thus each leaf now sees only b among the anchors and remaining vertices.
+
+Insert W. Its members are active and miss b, so neither is still present or an anchor. Nothing changes at b. Each leaf sees b and an independent subset of W by live edges. The cut is legal and leaves at least 42 with z active. Sections 107–108 give ten. Restore the star to obtain thirteen.
+
+This completes the written argument at H = 13 from order 63. The Lean statement bound_from_63 awaits verification.
+
+---
+
+## Two independent refinements of the earlier tests
+
+### 126   Only maximal rows
+
+The direct argument above uses neither of the following tests. For §111 the previous lower bounds and parity leave precisely the six order and edge-count pairs in §112. In each graph enlarge all six rows to maximal independent sets. Require each maximal row to miss an independent six-set. If two enlargements agree, this already gives the conclusion. Otherwise there are six distinct maximal rows. Require two to miss a common six-set. This witness still works for the original rows, which proves the reduction. The hypothesis WindowTests packages these two tests. It remains unproved.
+
+### 127   Charging the blank contacts
+
+In §§102–105 keep track of the direction of each edge. Put b(i) = 1 for i = 0 and zero otherwise, and w(i) = max(i − 1,0). The identity in §102 gives
+
+> C(i + j) + a(i) + a(j) + b(i)j ≤ 14 + w(i)w(j) + b(i).
+
+At each blank the sum of j over its neighbors is at least six since it sees all marks. Its degree is at most eight. Thus the net allowance for blanks is at most 2t over ordered edges. In §104 replace t² by 4t, retaining the older bound as well. At 131 edges the old margin for (6,20,38) is four. The new margin is minus eight. Under the same floor assumptions 44 triples remain at 131 edges and seven at 132. The checked lists still have 58 and eleven.
+
+The Lean changes are UNVERIFIED. The kernel-checked range still begins at 65.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

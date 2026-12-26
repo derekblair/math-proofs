@@ -4,17 +4,18 @@
 \newtheorem{lemma}{Lemma}
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
-\title{Prescribing a star in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113}
+\title{Prescribing two stars in the $H=13$ reduction\\
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--127}
 \author{Math Proofs project}
 \date{26 December 2026}
 
 \begin{document}
 \maketitle
 
-\noindent\textbf{Partial result.}
+\noindent\textbf{Partial result. Lean UNVERIFIED.}
 The new Lean sources await verification. The kernel-checked unconditional
-range begins at $65$. The finite check at $63$ is external.
+range begins at $65$. The second proposition gives a written proof
+from $63$ that does not use the external finite check.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -177,4 +178,205 @@ Here $\omega$ refers to the graph on rows. Two catalogue searches
 agree after shared canonical relabeling. The Lean statement
 \texttt{bound\_from\_six\_rows} still assumes \NS{}. A formal proof of
 that input remains open.
+
+\paragraph{Precise finite input.}
+Section 126 isolates two requirements on the six rows of the table
+above, with the second column counting edges. For every graph in
+each window, every maximal independent row misses a six-set, and
+among every six distinct maximal rows some two miss a common six-set.
+Here and below in this test the six-sets must be independent.
+The earlier lower bounds and parity of the degree sum suffice to
+restrict the input to these windows. If two maximal enlargements
+coincide the first requirement suffices. Otherwise apply the second.
+A missed set stays missed when shrinking either row. This is the
+separate reduction \texttt{WindowTests.noSix}.
+
+\section*{A direct argument from order 63}
+
+\begin{proposition}
+Let $G$ be $K_4$-free of order $n\ge63$ with $H(n)=13$.
+There is a transversal of size at most $n-13$ for its maximal
+cliques of size at least two.
+\end{proposition}
+
+Keep the conventions and the minimal core $F$ from the beginning
+of this supplement. In particular every active vertex has at most
+four incident edges outside $F$. We shall use Lemma 2 only for
+$r=42$, where its cutoffs follow from Section 22. The two smaller
+orders require more information about the active vertices.
+
+\begin{lemma}
+Let $R$ be a residual set in $G$. If it contains two distinct
+nonadjacent active vertices then it has a free nine-set for
+$|R|\ge34$ and a free ten-set for $|R|\ge41$. Three active vertices
+also suffice for the second assertion.
+\end{lemma}
+
+\begin{proof}
+Suppose a free $(k+1)$-set is absent. Use the corresponding row of
+the following table, writing $N=|R|$.
+\[
+\begin{array}{c|c|cc}
+ k & N & \R(3,k)\text{ upper bound }m & \R(3,k-1)\text{ upper bound }t\\ \hline
+ 8 & \ge34 & 30 & 24\\
+ 9 & \ge41 & 37 & 30
+\end{array}
+\]
+The uncolorable cases follow as in Lemma 2. Take a good coloring.
+Each residual degree $q$ is at most $k$, and each augmented color
+has independence number at most $k$. In either augmented color the
+minimum degree is at least $N-m\ge4$ by one deletion. For distinct
+nonadjacent vertices in that color of degrees $d,d'$ with $c$
+common neighbors, two deletions give
+\begin{equation}\label{eq:double}
+ N+c\le d+d'+t+1 .
+\end{equation}
+Indeed the complement of the union of the two closed neighborhoods
+has fewer than $t$ vertices. An independent $(k-1)$-set in that
+complement would extend by the two vertices.
+
+\paragraph{The exceptional set.}
+Let $T$ consist of the vertices having at least eight live neighbors
+in $R$. If $k=8$ these vertices have $q=8$, no lone edges in $R$ and
+both augmented degrees four. Two of them would have to be adjacent
+in both colors by \eqref{eq:double}, which is impossible.
+
+Let $k=9$. On $T$ the lone degree $\ell$ is at most one, so the
+augmented degree sum $q+\ell$ at each vertex is at most ten.
+Consider a live red edge $xy$ within $T$. Its ends are nonadjacent
+in augmented blue, so their blue degrees sum to at least ten by
+\eqref{eq:double}. Equality leaves no common blue neighbor. In
+this case switch $xy$ to blue. This preserves a good coloring.
+As $xy$ is live, its ends are now nonadjacent in augmented red
+with degrees summing to at most $20-10-2=8$, a contradiction.
+
+Thus on every live edge within $T$ the degree sum in the opposite
+augmented color is at least eleven. In a triangle, after renaming,
+let $xy,xz$ be red and $yz$ blue. The blue degree of $x$ is at most
+six, so the blue degrees of $y,z$ are both at least five. Their
+red degrees sum to at most ten. This proves that $G[T]$ is
+triangle-free in both rows of the table.
+
+\paragraph{Two prescribed stars.}
+Start on $Z\cup P\cup Q$, where $G[P]$ and $G[Q]$ are triangle-free.
+Allow overlap of $P,Q$, but take $Z$ disjoint from both. Require
+that each center in $Z$ has all its $R$-neighbors in one of $P,Q$
+and that $T\subseteq Z\cup P\cup Q$. Color edges within either
+$P$ or $Q$ red. Color the other initial edges blue. Two edges of
+a red triangle would have come from the same set. A triangle
+through a center has its opposite edge red. A triangle avoiding
+the centers has two vertices in the same set. Thus the coloring
+is good. Extend as in Lemma 1. No center acquires a red spoke.
+
+If $x\in T$, take $Z=\{x\}$, $P=T\setminus\{x\}$ and $Q=N_R(x)$.
+The augmented red degree of $x$ is at most one, impossible. Thus
+$T$ is empty. Prescribing a single center now shows that every
+vertex has lone degree at least four. For two nonadjacent active
+centers take their respective neighborhoods as $P,Q$. Both
+augmented red degrees are at most four. Inequality \eqref{eq:double}
+would give $N\le33$ or $N\le39$, proving the first two assertions.
+
+Finally, for $k=9$ suppose at least three active vertices remain.
+They must induce a clique. A vertex $x$ of their triangle has
+degree at least five by the lone bound, and at most six since
+at most two of its neighbors belong to its $F$-link. Anchor at
+$x$ retaining one of these $F$-neighbors. There remain at least
+$41-6=35$ vertices with an active one. Lemma 2 gives nine free
+vertices, and restoring $x$ gives ten.
+\end{proof}
+
+\begin{proof}[Proof of Proposition 2]
+Use the same pair and star cuts as in Proposition 1, retaining
+the full residual and the identities of the star leaves.
+
+\paragraph{The pair.}
+The residual $R$ has at least $48$ vertices including nonadjacent
+active vertices $x,y$ with $q=d_R(x)\le9$. If there is no free
+eleven-set then the degree cap is ten. Anchoring at $x$ as in
+Proposition 1 costs at most six for $q\le7$, so Lemma 2 applies
+at order $42$. If $q=8$ retain two nonadjacent $F$-neighbors,
+and if $q=9$ retain three independent $F$-neighbors if possible.
+These choices leave at least $41$ with a nonadjacent active pair.
+Use Lemma 3, then restore $x$.
+
+In the remaining case $q=9$ and $L=N_F(x)\cap R$ has at least
+five vertices with no independent triple. In $G[L]$ each vertex
+$v$ has exactly two neighbors. Three neighbors are independent,
+and among three other nonneighbors two must miss each other.
+Hence $P=L\setminus N_G[v]$ is a clique of size at least two.
+Set
+\[
+ U=R\setminus N_G[x],\qquad Q=U\cap N_F(v).
+\]
+Retaining $v$ and $w\in P$ at $x$ leaves $S=U\cup\{v,w\}$ with
+$|S|\ge40$. The $F$-neighbors of $v$ in $S$ are precisely $Q$,
+independently of $w$. Its degree $d$ in $S$ is at most seven,
+since it lost $x$ and both link neighbors.
+
+If $d\le5$, anchor at $v$ keeping $w$ at low degree or one
+$F$-neighbor at degree five. This leaves at least $35$ with
+an active vertex, so Lemma 2 gives nine. Otherwise $|Q|\ge d-4$.
+If $Q$ contains an independent pair retain it at $v$. The cost
+is at most six. Otherwise $Q$ is an edge by triangle-freeness
+and $d=6$. Since $P,Q$ are disjoint and each spans an edge,
+some $w\in P$ misses some $z\in Q$ by $K_4$-freeness.
+Choose this $w$ at the first step and retain $z$ at $v$.
+Both survive. In either case Lemma 3 gives nine on at least
+$34$ vertices. Restoring $v,x$ gives eleven as required.
+The original anchors give thirteen.
+
+\paragraph{The star.}
+Write $b$ for the center, $a,c$ for the leaves and $z$ for the
+retained $F$-neighbor of $b$. The construction on page 7 of the
+manuscript leaves at least $41$ vertices, and every residual
+neighbor of either leaf is an $F$-neighbor of that leaf.
+With at least three active vertices use Lemma 3.
+
+Otherwise retain $z$ and remove the other active vertex if present.
+The leaves miss $z$ by legality at $b$. Thus in the remaining
+set together with the anchors they see only $b$. We shall insert
+two active vertices outside $N_G[b]$. At each leaf the new spokes
+must be live and the new neighbors independent.
+
+For each leaf take its pool of $F$-neighbors outside $N_G[b]$.
+If each pool has a vertex missing the opposite leaf, use these
+two distinct vertices. Otherwise suppose the entire pool of $a$
+sees $c$. Color $F$ with the edges incident to $a$ deleted,
+using minimality. There is an edge of each color in this pool.
+Indeed if red is absent, color all $F$-spokes from $a$ to the
+pool and to $b$ red. Give the remaining spokes blue. The blue
+neighbors are common $G$-neighbors of $a,b$ and thus independent.
+The red neighbors span no red edge because $b$ misses the pool.
+This contradicts the choice of $F$.
+
+The two differently colored edges have at least three distinct
+endpoints. Choose two nonadjacent ones in this triangle-free link.
+Both are active. Their spokes to $c$ are live, witnessed in
+each case by the other end of an incident pool edge. This gives
+the required vertices. They miss $b$, so neither is $z$ or an
+anchor. The center stays legal and each leaf sees $b$ and an
+independent subset of the two new vertices by live edges.
+We have gained at least one vertex. Lemma 2 gives ten on at least
+$42$ with $z$ active. Restoring the three anchors finishes.
+\end{proof}
+
+\section*{A separate refinement at 131 edges}
+Use the notation and the floor assumptions of Sections 102--105.
+For disjoint endpoint labels of sizes $i,j$, let $b(i)$ be the
+indicator of $i=0$ and $w(i)=\max(i-1,0)$. Orient each edge both
+ways. The formula for the multiplicity $C(i+j)$ gives
+\[
+ C(i+j)+a(i)+a(j)+b(i)j\le 14+w(i)w(j)+b(i).
+\]
+At each blank the neighboring labels cover all six marks. Its
+outgoing contribution from $b(i)(1-j)$ is therefore at most
+$8-6=2$. After summing, the term $t^2$ in Section 104 may be
+replaced by $4t$. At $(t,p,s)=(6,20,38)$ the former margin $4$
+becomes $-8$. Together the two bounds leave $44$ triples at
+$131$ edges and seven at $132$, conditional on the earlier floors.
+Neither test is used in Proposition 2.
+
+\paragraph{Verification status.}
+The new Lean sources, including \texttt{Erdos151.bound\_from\_63},
+are unverified. The earlier kernel-checked range starts at $65$.
 \end{document}
