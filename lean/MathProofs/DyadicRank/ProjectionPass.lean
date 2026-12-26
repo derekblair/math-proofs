@@ -1,0 +1,105 @@
+import MathProofs.DyadicRank.ProjectionWrite
+
+/-! One pass over the written directory. Every left factor is readable
+from the final array at the offset of the corresponding count rectangle.
+The tape size gives the scratch base without a rank parameter. -/
+noncomputable section
+namespace DyadicRank.Cache.Slots.Deferred.Direct
+open Arena Route Sparse Finset
+open BufferStack (steps)
+
+variable {n L d p r : ℕ} {vs : List (Fin n)} {N : Input n} {h : Heap n}
+
+def pass (E : Shared.Engine × Shared.Ram.Driver) (B q α : ℕ) (mem : Array (CellWord n)) :
+    (d : ℕ) → (vs : List (Fin n)) → Guide L d vs → Work
+  | 0, _, _ => skipWork
+  | d+1, vs, g =>
+    let l := pass E B q α mem d (left vs) g.1
+    let u := pass E B q α mem d (right vs) g.2.1
+    let x := oneWrite E B q α mem g.2.2.1
+    let y := oneWrite E B q α mem g.2.2.2
+    ((l.join u).join x).join y
+
+set_option maxHeartbeats 800000 in
+theorem pass_spec (B q α L start : ℕ) (mem : Array (CellWord n))
+    (t : Represents h d p (route N d vs).1) (hr : bounded (host N) r d vs)
+    (hs : start+(flatten d vs (snapshot h d vs p)).length ≤ mem.size)
+    (hl : start+(flatten d vs (snapshot h d vs p)).length < 2^L) :
+    let f := snapshot h d vs p
+    Runs (pass (engines n B q α) B q α mem d vs (guide L d vs start f))
+      start (start+(flatten d vs f).length) (mem.size+Shared.capacity n r) := by
+  induction d generalizing vs p start with
+  | zero => exact ⟨le_rfl,fun a _ => ⟨Shared.Ram.Change.refl _ _ a,fun _ _ => trivial,rfl⟩⟩
+  | succ d ih =>
+    simp only [Represents,route] at t
+    obtain ⟨hx,hy,ha,hb⟩ := split_bounds hr
+    let a := h.read (p-1)
+    let b := h.read p
+    let j := start+(flatten d (left vs) (snapshot h d (left vs) a.1)).length
+    let k := j+(flatten d (right vs) (snapshot h d (right vs) a.2)).length
+    let m := k+(reference h b.1 (left vs)).counts.toList.length
+    simp only [snapshot,flatten,List.length_append] at hs hl
+    have l := ih start t.2.1 ha (by omega) (by omega)
+    have u := ih j t.2.2.1 hb (by omega) (by omega)
+    have x := reference_write B q α L k mem t.2.2.2.1 hx (by omega) (by omega)
+    have y := reference_write B q α L m mem t.2.2.2.2 hy (by omega) (by omega)
+    simp only [snapshot,guide,pass,flatten,List.length_append,← Nat.add_assoc]
+    exact ((l.join u).join x).join y
+
+theorem write_charge (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ) (h : Heap n)
+    (p : ℕ) (xs ys : List (Fin n)) (mem : Array (CellWord n)) (a : Slice L xs) :
+    (oneWrite E B q α mem a).price + steps (frames a)*Shared.pointer n ≤
+      (openSlice E.1 B q w α h p xs ys mem a).2 := by
+  dsimp only [oneWrite,openSlice,sliceCharge,Shared.cursorColumns,frames]
+  omega
+
+theorem pass_charge (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ) (v : Image n)
+    (mem : Array (CellWord n)) (p : ℕ) (g : Guide L d vs) :
+    (pass E B q α mem d vs g).price + steps (layout d vs g).1*Shared.pointer n ≤
+      (openTape E.1 B q w α v mem d vs p g).2 := by
+  induction d generalizing vs p with
+  | zero => simp [pass,skipWork,layout,steps,BufferStack.code]
+  | succ d ih =>
+    let a := v.mem.read (p-1)
+    let b := v.mem.read p
+    have hl := ih a.1 g.1
+    have hu := ih a.2 g.2.1
+    have hx := write_charge E B q w α v.mem b.1 (left vs) (right vs) mem g.2.2.1
+    have hy := write_charge E B q w α v.mem b.2 (right vs) (left vs) mem g.2.2.2
+    simp only [pass,Work.join,layout,BufferStack.steps_seq,add_mul,openTape]
+    omega
+
+/-- The predicate is a conjunction over every directed slice. The
+price sums the inverse and grid charges, excluding count preparation
+and right factors, which the opening charges separately. -/
+theorem written_pass {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
+    (hr : bounded (host N) r (depth o) o.vertices) (B q w α : ℕ) (a : Shared.Ram.Mem)
+    (ha : depth o*n*r + Shared.capacity n r ≤ a.size) :
+    let d := depth o
+    let f := snapshot v.mem d o.vertices v.root
+    let u := writeTape α (tapeWidth n d) d o.vertices f
+    let p := pass (engines n B q α) B q α u.1 d o.vertices u.2.1
+    let b := p.run a
+    b.1.size = a.size ∧ p.check b.1 ∧ b.2 = p.price ∧
+      b.2 + steps (layout d o.vertices u.2.1).1*Shared.pointer n ≤
+        (openTape (opener n B q α) B q w α v u.1 d o.vertices v.root u.2.1).2 := by
+  let d := depth o
+  let L := tapeWidth n d
+  let f := snapshot v.mem d o.vertices v.root
+  let u := writeTape α L d o.vertices f
+  have hf := snapshot_fits o v e
+  obtain ⟨ht,_,hg,_⟩ := writeTape_spec α _ hf
+  have hs := (space e.tree hr).1
+  rw [length_eq] at hs
+  have he : 0+(flatten d o.vertices f).length = u.1.size :=
+    (measureCounts_spec (L := L) f 0 (by rw [zero_add]; exact hf)).symm.trans ht
+  have hrun := pass_spec B q α L 0 u.1 e.tree hr he.le (by rw [zero_add]; exact hf)
+  have hu : u.1.size ≤ d*n*r := he.symm.trans_le (by rw [zero_add]; exact hs)
+  obtain ⟨eb,rb,cb⟩ := hrun.2 a ((Nat.add_le_add_right hu _).trans ha)
+  dsimp only
+  rw [hg]
+  exact ⟨eb.size,rb _ (Shared.Ram.Change.refl _ _ _),cb,
+    (congrArg (· + steps (layout d o.vertices (guide L d o.vertices 0 f)).1*Shared.pointer n)
+      cb).trans_le (pass_charge (engines n B q α) B q w α v u.1 v.root _)⟩
+
+end DyadicRank.Cache.Slots.Deferred.Direct
