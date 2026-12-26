@@ -809,6 +809,9 @@ example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps t
 #print axioms SixCycle.max_bumps
 #print axioms SixCycle.jumps_optimal
 #print axioms SixCycle.width
+#print axioms SixCycle.Instance.number_bijective
+#print axioms SixCycle.Instance.scan_iff
+#print axioms SixCycle.Instance.rel_target
 
 #eval show IO Unit from do
   let p : PosetCode := ⟨3, fun i j => decide (i.val = 0 ∧ j.val ≠ 0)⟩
@@ -1016,5 +1019,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 135 || decls == 0 then throwError "Expected 135 project modules, found {mods}"
+  if mods != 136 || decls == 0 then throwError "Expected 136 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
