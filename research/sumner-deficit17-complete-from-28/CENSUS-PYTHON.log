@@ -1,0 +1,12 @@
+28 uncorrected 23724665731 slots 6064 higher 1466 duplicates 3538 strict 23724654663 predecessor 5536583808 total 29261238471
+  forbidden incoming (e,q) weights [((12, 12), 130), ((13, 12), 252), ((13, 13), 42), ((14, 12), 620), ((14, 13), 91), ((14, 14), 15), ((15, 12), 4126), ((15, 13), 674), ((15, 14), 98), ((15, 15), 16)]
+29 uncorrected 23724665731 slots 936 higher 244 duplicates 596 strict 23724663955 predecessor 5536584033 total 29261247988
+  forbidden incoming (e,q) weights [((13, 13), 42), ((14, 13), 91), ((14, 14), 15), ((15, 13), 674), ((15, 14), 98), ((15, 15), 16)]
+30 uncorrected 23724665731 slots 129 higher 40 duplicates 98 strict 23724665464 predecessor 5536584066 total 29261249530
+  forbidden incoming (e,q) weights [((14, 14), 15), ((15, 14), 98), ((15, 15), 16)]
+31 uncorrected 23724665731 slots 16 higher 6 duplicates 15 strict 23724665694 predecessor 5536584069 total 29261249763
+  forbidden incoming (e,q) weights [((15, 15), 16)]
+32 uncorrected 23724665731 slots 0 higher 1 duplicates 2 strict 23724665728 predecessor 5536584069 total 29261249797
+  forbidden incoming (e,q) weights []
+INDEPENDENT-DEFICIT17-DOWN-TO-N28-SIGNED-ORBITS-PASS
+INDEPENDENT-DEFICIT17-FINITE-INWARD-CENTERED-QUEUE-PASS

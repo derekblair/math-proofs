@@ -1,0 +1,3 @@
+import MixedStar
+#check HubEmbedding.mixed_star_two_n_sub_three
+#print axioms HubEmbedding.mixed_star_two_n_sub_three

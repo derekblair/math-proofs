@@ -1,0 +1,11 @@
+h=3: 2 whole-model words independently agree with direct permutation optimum
+h=4: 4 whole-model words independently agree with direct permutation optimum
+h=5: 17 whole-model words independently agree with direct permutation optimum
+h=6: 108 whole-model words independently agree with direct permutation optimum
+h=7: 1343 whole-model words independently agree with direct permutation optimum
+Independent direct queue over 522 negative type multisets verifies every one of 55 mass/leaf offsets.
+width7 modelcount 1343
+{"phase":"progress","profiles":25000,"open":0,"checks":139919}
+{"phase":"progress","profiles":50000,"open":0,"checks":248111}
+{"phase":"progress","profiles":75000,"open":0,"checks":404856}
+{"raw":"92500926","center":"58205400","residual":"17820404","gTotal":"17820404","idx":23,"profiles":76048,"checks":413278,"canonicalHash":"d8ed74422b66c4e604e8c189acbaab4b3ee810297ebe71c4de1e539a27edafc8","count":{"3":"61865","4":"16805334","5":"892048","6":"58295","7":"2862"},"groupCount":{"3":4347,"4":66128,"5":5292,"6":265,"7":16},"open":0,"openW":"0","digest":"0cc8486893347b32519767d2142bc57b6a37180548f06a8350d67ba72a274460","openDigest":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","relevant":[[20,36,6,4,"24"],[20,37,6,42,"804"],[20,38,6,115,"8358"],[20,39,6,150,"35550"],[20,40,6,77,"64392"],[20,43,6,4,"28128"],[21,36,46,4,"364"],[21,37,46,42,"12194"],[21,38,46,115,"126763"],[21,39,46,150,"539175"],[21,40,46,77,"976612"],[21,43,46,4,"426608"],[22,36,120,4,"1720"],[22,37,120,42,"57620"],[22,38,120,115,"598990"],[22,39,120,150,"2547750"],[22,40,120,77,"4614760"],[22,43,120,4,"2015840"],[25,36,22,4,"1008"],[25,37,22,42,"33768"],[25,38,22,115,"351036"],[25,39,22,150,"1493100"],[25,40,22,77,"2704464"],[25,43,22,4,"1181376"]]}

@@ -1,0 +1,12 @@
+# Order-27 positive replay receipts
+
+- Normalized branch partition controls: 839 valid integer partitions, exact 22 queue exceptions.
+- Host-score pipeline: 20,258 coarse overapproximation tuples, 1,634 pending unsigned star-anchor tuples. Exact connected-core replay exit 0; B13/B14/B16/B17 checked 170/1,020/6,277/57,224 distinct relevant marked underlying shells, all zero. This was rerun after restricting generic outward degree to Q−1−m (rather than assuming a nonsaturated excluded low-outdegree set is dominated). The e10 mode defers the outward body, caps the trimmed count by Q−1−m−11, and has no coarse survivor.
+- Plentiful-inward high hull exit 0: only the (m,ℓ)=(34,8) row needs a stronger cap, with 155 numeric surrogates at Q50 and 49 at Q51. The independent weighted-path theorem proves arbitrary B17 with eight leaves fits actual branch host34.
+- Sparse-inward high orientation shell: all 26 applicable (m,ℓ) rows cleared; 22 width-four adaptive cases (8 at m35/ℓ10, 1 at m37/ℓ12, 13 at m39/ℓ11); 88 model checks; no open. This uses pinned adaptive15.js SHA-256 1a20332a682a84ee284f5a05069d73d277e7e89d421c3406c5d1440d8c73bf1a with explicit branch caps through order16.
+- Independent finite stress control for B17/34, eight leaves: reversing branch if necessary permits at most four inward original leaves; source-gamma-resistant reconstruction used 81,354 oriented-core instances before restoration, 5,702,529 raw restored-spoke constructions, and 1,558,206 oriented codes under this sign convention. 1,544,265 direct and 13,941 adaptive, none open. This is not a premise of the weighted theorem and isn't reversal-deduplicated on the equal-polarity slice.
+- Signed census: raw 125,848,620,453; excess slots 1,350,767; prior collisions 289,499; surplus aliases 684,407. Strict increment 125,846,295,780, verified deficit-17 prior 29,261,181,789, distinct union 155,107,477,569. Positive-first strict new 120,237,213,818; strict zero 5,609,081,962. Correction table 973,906, 462 higher signature types and 2,419 within-cutoff alias signature types.
+- Separate weighted γ identity and derived floor bound: 70,214 orientations of all unsigned orders 2..10 checked at all roots; exact control exit0. The proof is analytic and cites Dross–Havet Lemma 15 and the Ai–Lian heart bounds.
+
+No claim of a Lean reconstruction, no mutable external source operations, and no claim about orders below 27 in the deficit-18 family.
+

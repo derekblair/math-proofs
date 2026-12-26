@@ -1,0 +1,3 @@
+Exact independent inward {2: 4, 3: 10, 4: 81, 5: 402, 6: 2197, 7: 11244} joined {2: 1134656, 3: 144550, 4: 116235, 5: 57486, 6: 32955, 7: 33732} patterns {3: 2, 4: 4, 5: 17, 6: 108}
+Independent raw/accepted ledger PASS 64 shards; 3300443 comparisons; {3: 1401649, 4: 116027, 5: 1937, 6: 1} 0 open
+DEFICIT17-EXACT-DOWNSHIFT-OFFSET-ARITHMETIC-PASS 9865

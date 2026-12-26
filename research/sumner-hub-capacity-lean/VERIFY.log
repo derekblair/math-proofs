@@ -1,0 +1,12 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'SumnerHub.order28_at_least22_safe_predecessors' depends on axioms: [propext, Quot.sound]
+'SumnerHub.safe_predecessors_bound' depends on axioms: [propext, Quot.sound]
+'SumnerHub.low_vertices_charge' depends on axioms: [propext, Quot.sound]
+'SumnerHub.score_cap_cardinality' depends on axioms: [propext, Quot.sound]
+'SumnerHub.score_sum' depends on axioms: [propext, Quot.sound]
+'SumnerHub.low_count_bound' depends on axioms: [propext]
+'SumnerHub.order28_core_seats' depends on axioms: [propext, Quot.sound]
+'SumnerHub.five_low_crossing' depends on axioms: [propext, Quot.sound]
+'SumnerHub.torso_linear_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SumnerHub.branched_credit_budget' depends on axioms: [propext, Quot.sound]
+SUMNER-HUB-ARITHMETIC-LEAN-PASS

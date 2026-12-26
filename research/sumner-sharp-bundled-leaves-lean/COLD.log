@@ -1,0 +1,74 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+'HubEmbedding.mixed_star_embeds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.mixed_star_two_n_sub_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.one_satellite_two_n_sub_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.two_satellites_two_n_sub_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+BundledSatellites.lean:19:0: warning: automatically included section variable(s) unused in theorem `HubEmbedding.cross_flip`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+BundledSatellites.lean:24:0: warning: automatically included section variable(s) unused in theorem `HubEmbedding.disjoint_scores_partition`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+BundledSatellites.lean:316:0: warning: automatically included section variable(s) unused in theorem `HubEmbedding.of_disjoint_bundles`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+BundledSatellites.lean:335:0: warning: automatically included section variable(s) unused in theorem `HubEmbedding.root_assemble`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'HubEmbedding.bundled_satellites_two_n_sub_s_sub_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.bundled_satellites_two_n_sub_two_s_sub_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+@HubEmbedding.bundled_satellites_two_n_sub_s_sub_three : ∀ {V : Type u_1} [DecidableEq V] (a : V → V → Prop)
+  [DecidableRel a] [inst : Fintype V],
+  HubEmbedding.IsTournament a →
+    ∀ {ι : Type u_2} [inst_1 : Fintype ι] (m : ι → ℕ) {d s : ℕ},
+      0 < s →
+        ∑ i, m i = s →
+          s ≤ Fintype.card ι →
+            2 * s - 1 ≤ d →
+              2 * Fintype.card (HubEmbedding.BundledSatelliteVertex d m) - s - 3 ≤ Fintype.card V →
+                ∃ f,
+                  ∀ {u v : HubEmbedding.BundledSatelliteVertex d m},
+                    HubEmbedding.BundledSatelliteArc m u v → a (f u) (f v)
+@HubEmbedding.bundled_satellites_two_n_sub_two_s_sub_three : ∀ {V : Type u_1} [DecidableEq V] (a : V → V → Prop)
+  [DecidableRel a] [inst : Fintype V],
+  HubEmbedding.IsTournament a →
+    ∀ {ι : Type u_2} [inst_1 : Fintype ι] (m : ι → ℕ) {d s : ℕ},
+      0 < s →
+        ∑ i, m i = s →
+          2 * s - 1 ≤ Fintype.card ι →
+            2 * s - 1 ≤ d →
+              2 ≤ d →
+                2 * Fintype.card (HubEmbedding.BundledSatelliteVertex d m) - 2 * s - 3 ≤ Fintype.card V →
+                  ∃ f,
+                    ∀ {u v : HubEmbedding.BundledSatelliteVertex d m},
+                      HubEmbedding.BundledSatelliteArc m u v → a (f u) (f v)
+def HubEmbedding.BundledSatelliteArc.{u_2} : {ι : Type u_2} →
+  {d : ℕ} → (m : ι → ℕ) → HubEmbedding.BundledSatelliteVertex d m → HubEmbedding.BundledSatelliteVertex d m → Prop :=
+fun {ι} {d} m x x_1 =>
+  match x, x_1 with
+  | some (Sum.inl val), none => True
+  | none, some (Sum.inr ⟨fst, none⟩) => True
+  | some (Sum.inr ⟨i, some val⟩), some (Sum.inr ⟨j, none⟩) => i = j
+  | x, x_2 => False
+'HubEmbedding.bundled_satellites_two_n_sub_s_sub_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.bundled_satellites_two_n_sub_two_s_sub_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.bundled_forest_of_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.cross_sum_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+aa87b920fc3b8d5fb7c180911fe42070f063f4e4a0322cafc4b8aeed0ebf3cb8  Audit.lean
+ded3f958a3ad0fbb0ed9631def95da1f1664eccaeeb3e2873363938b50ab6284  BundledSatellites.lean
+29451ef1ad2636957a1f0c3c4d74a8a29d2ecbd55c673107cbc8dd3f5c76704d  MixedStar.lean
+7ba6ef27ed58e2b2d5f802c42d450ba137a5589670907ea1f4afaca164dada58  OneSatellite.lean
+58c753ac0d517fa9f17b3d298e8ea958faf48fa5a3b665f78480d299e711e8aa  TwoSatellites.lean

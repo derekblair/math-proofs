@@ -1,0 +1,83 @@
+SCORE
+tested {(12, 11): 0, (13, 12): 4, (13, 13): 0, (14, 13): 170, (14, 14): 0, (15, 14): 169, (14, 15): 0, (15, 15): 0, (16, 15): 1046, (15, 16): 0, (16, 16): 0, (17, 16): 8032} survivors 6754
+uncleared states 216
+(17, 16, 52, 28, 15, 4, 6) 1 3 [((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True)), ((1, 1, False), (1, 1, False), (1, 1, False), (1, 2, True))]
+(17, 16, 52, 28, 15, 4, 7) 1 3 [((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True)), ((1, 1, False), (1, 1, False), (1, 1, False), (1, 2, True))]
+(17, 16, 52, 28, 15, 4, 8) 1 3 [((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True)), ((1, 1, False), (1, 1, False), (1, 1, False), (1, 2, True))]
+(17, 16, 52, 28, 15, 4, 9) 1 3 [((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True)), ((1, 1, False), (1, 1, False), (1, 1, False), (1, 2, True))]
+(17, 16, 52, 28, 15, 4, 10) 1 3 [((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True)), ((1, 1, False), (1, 1, False), (1, 1, False), (1, 2, True))]
+(17, 16, 52, 29, 15, 5, 11) 15 3 [((1, 1, False), (1, 1, False), (1, 1, True), (2, 1, False)), ((1, 1, False), (1, 1, False), (1, 2, True), (2, 1, False))]
+(17, 16, 52, 29, 15, 5, 12) 15 12 [((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True), (1, 2, False)), ((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True), (1, 3, False))]
+(17, 16, 52, 29, 15, 5, 13) 1 12 [((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True), (1, 2, False)), ((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True), (1, 3, False))]
+(17, 16, 52, 30, 15, 5, 10) 10 4 [((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True)), ((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, False), (1, 2, True))]
+(17, 16, 52, 30, 15, 5, 11) 10 4 [((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True)), ((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, False), (1, 2, True))]
+(17, 16, 52, 30, 15, 5, 12) 10 4 [((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True)), ((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, False), (1, 2, True))]
+(17, 16, 52, 30, 15, 5, 13) 40 3 [((1, 1, False), (1, 1, False), (1, 1, True), (2, 1, False)), ((1, 1, False), (1, 1, False), (1, 2, True), (2, 1, False))]
+(17, 16, 52, 30, 15, 5, 14) 25 12 [((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True), (1, 2, False)), ((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True), (1, 3, False))]
+(17, 16, 52, 30, 15, 5, 15) 10 16 [((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True)), ((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, False), (1, 2, True))]
+(17, 16, 52, 30, 15, 6, 15) 10 6 [((1, 1, False), (1, 1, False), (1, 1, True), (3, 1, False)), ((1, 1, False), (1, 1, False), (1, 2, True), (3, 1, False))]
+(17, 16, 52, 31, 15, 6, 17) 15 6 [((1, 1, False), (1, 1, False), (1, 1, True), (3, 1, False)), ((1, 1, False), (1, 1, False), (1, 2, True), (3, 1, False))]
+(17, 16, 52, 32, 15, 7, 19) 16 9 [((1, 1, False), (1, 1, False), (1, 1, True), (4, 1, False)), ((1, 1, False), (1, 1, False), (1, 2, True), (4, 1, False))]
+(17, 16, 52, 33, 15, 7, 21) 13 9 [((1, 1, False), (1, 1, False), (1, 1, True), (4, 1, False)), ((1, 1, False), (1, 1, False), (1, 2, True), (4, 1, False))]
+(17, 16, 53, 30, 15, 5, 13) 18 3 [((1, 1, False), (1, 1, False), (1, 1, True), (2, 1, False)), ((1, 1, False), (1, 1, False), (1, 2, True), (2, 1, False))]
+(17, 16, 53, 30, 15, 5, 14) 3 12 [((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True), (1, 2, False)), ((1, 1, False), (1, 1, False), (1, 1, False), (1, 1, True), (1, 3, False))]
+ANCHOR residual 12 [((17, 16, 52, 30, 15, 5, 15), 10), ((17, 16, 52, 31, 15, 6, 17), 1), ((17, 16, 52, 32, 15, 7, 19), 1)]
+LAST 52 30 5 15 0 ((1, 1, False), (1, 1, False), (1, 1, True), (2, 1, False))
+LAST 52 30 5 15 0 ((1, 1, False), (1, 1, False), (1, 2, True), (2, 1, False))
+LAST 52 30 5 15 0 ((1, 1, False), (1, 1, False), (1, 3, True), (2, 1, False))
+LAST 52 30 5 15 1 ((1, 1, False), (1, 1, False), (1, 1, True), (2, 1, False))
+LAST 52 30 5 15 1 ((1, 1, False), (1, 1, False), (1, 2, True), (2, 1, False))
+LAST 52 30 5 15 1 ((1, 1, False), (1, 1, False), (1, 3, True), (2, 1, False))
+LAST 52 30 5 15 2 ((1, 1, False), (1, 1, False), (1, 1, True), (2, 1, False))
+LAST 52 30 5 15 2 ((1, 1, False), (1, 1, False), (1, 2, True), (2, 1, False))
+LAST 52 30 5 15 2 ((1, 1, False), (1, 1, False), (1, 3, True), (2, 1, False))
+LAST 52 30 5 15 3 ((1, 1, False), (1, 1, False), (1, 1, True), (2, 1, False))
+LAST 52 30 5 15 3 ((1, 1, False), (1, 1, False), (1, 2, True), (2, 1, False))
+LAST 52 30 5 15 3 ((1, 1, False), (1, 1, False), (1, 3, True), (2, 1, False))
+LAST 52 30 5 15 4 ((1, 1, False), (1, 1, False), (1, 1, True), (2, 1, False))
+LAST 52 30 5 15 4 ((1, 1, False), (1, 1, False), (1, 2, True), (2, 1, False))
+LAST 52 30 5 15 4 ((1, 1, False), (1, 1, False), (1, 3, True), (2, 1, False))
+LAST 52 30 5 15 5 ((1, 1, False), (1, 1, False), (1, 1, True), (2, 1, False))
+LAST 52 30 5 15 5 ((1, 1, False), (1, 1, False), (1, 2, True), (2, 1, False))
+LAST 52 30 5 15 5 ((1, 1, False), (1, 1, False), (1, 3, True), (2, 1, False))
+LAST 52 30 5 15 6 ((1, 1, False), (1, 1, False), (1, 1, True), (2, 1, False))
+LAST 52 30 5 15 6 ((1, 1, False), (1, 1, False), (1, 2, True), (2, 1, False))
+LAST 52 30 5 15 6 ((1, 1, False), (1, 1, False), (1, 3, True), (2, 1, False))
+LAST 52 30 5 15 7 ((1, 1, False), (1, 1, False), (1, 1, True), (2, 1, False))
+LAST 52 30 5 15 7 ((1, 1, False), (1, 1, False), (1, 2, True), (2, 1, False))
+LAST 52 30 5 15 7 ((1, 1, False), (1, 1, False), (1, 3, True), (2, 1, False))
+LAST 52 30 5 15 8 ((1, 1, False), (1, 1, False), (1, 1, True), (2, 1, False))
+LAST 52 30 5 15 8 ((1, 1, False), (1, 1, False), (1, 2, True), (2, 1, False))
+LAST 52 30 5 15 8 ((1, 1, False), (1, 1, False), (1, 3, True), (2, 1, False))
+LAST 52 30 5 15 9 ((1, 1, False), (1, 1, False), (1, 1, True), (2, 1, False))
+LAST 52 30 5 15 9 ((1, 1, False), (1, 1, False), (1, 2, True), (2, 1, False))
+LAST 52 30 5 15 9 ((1, 1, False), (1, 1, False), (1, 3, True), (2, 1, False))
+LAST 52 31 6 17 14 ((1, 1, False), (1, 1, False), (1, 1, True), (3, 1, False))
+LAST 52 31 6 17 14 ((1, 1, False), (1, 1, False), (1, 2, True), (3, 1, False))
+LAST 52 31 6 17 14 ((1, 1, False), (1, 1, False), (1, 3, True), (3, 1, False))
+LAST 52 32 7 19 15 ((1, 1, False), (1, 1, True), (2, 1, False), (3, 1, False))
+LAST 52 32 7 19 15 ((1, 1, False), (1, 2, True), (2, 1, False), (3, 1, False))
+LAST 52 32 7 19 15 ((1, 1, False), (1, 3, True), (2, 1, False), (3, 1, False))
+queue rows 869 [(11, (12,)), (12, (13,)), (13, (2, 13)), (13, (14,)), (14, (2, 14)), (14, (15,)), (15, (2, 2, 14)), (15, (2, 15)), (15, (3, 14)), (15, (16,)), (16, (2, 2, 15)), (16, (2, 16)), (16, (3, 15)), (16, (17,))]
+D18-N28-SCORE-ANCHOR-EXTENSION-PASS
+HIGH
+{"M":36,"L":9,"cores":1,"pseudo":64,"unique":2,"passed":2,"missing":0,"S":[]}
+{"M":36,"L":10,"cores":1,"pseudo":588,"unique":7,"passed":7,"missing":0,"S":[]}
+{"M":36,"L":11,"cores":0,"pseudo":0,"unique":0,"passed":0,"missing":0,"S":[]}
+{"M":36,"L":12,"cores":0,"pseudo":0,"unique":0,"passed":0,"missing":0,"S":[]}
+{"M":36,"L":13,"cores":0,"pseudo":0,"unique":0,"passed":0,"missing":0,"S":[]}
+{"M":37,"L":10,"cores":1,"pseudo":784,"unique":4,"passed":4,"missing":0,"S":[]}
+{"M":37,"L":11,"cores":1,"pseudo":2646,"unique":12,"passed":12,"missing":0,"S":[]}
+{"M":37,"L":12,"cores":0,"pseudo":0,"unique":0,"passed":0,"missing":0,"S":[]}
+{"M":37,"L":13,"cores":0,"pseudo":0,"unique":0,"passed":0,"missing":0,"S":[]}
+{"M":38,"L":11,"cores":1,"pseudo":3136,"unique":7,"passed":7,"missing":0,"S":[]}
+{"M":38,"L":12,"cores":1,"pseudo":4410,"unique":18,"passed":18,"missing":0,"S":[]}
+{"M":39,"L":11,"cores":13,"pseudo":24892,"unique":82,"passed":82,"missing":0,"S":[]}
+{"M":39,"L":12,"cores":1,"pseudo":4900,"unique":12,"passed":12,"missing":0,"S":[]}
+D18-N28-B17-HIGH-SCORE-DH-CORE-CONTROL-PASS
+SMALL
+{"n":7,"census":180,"hist":{"7":1,"8":4,"9":25,"10":59,"11":74,"12":17},"max":12}
+{"n":8,"census":701,"hist":{"8":1,"9":4,"10":30,"11":122,"12":251,"13":243,"14":50},"max":14}
+{"n":9,"host":16,"census":2891,"hist":{"0":2889,"4":2},"checks":8,"open":[]}
+{"n":10,"host":18,"census":12371,"hist":{"0":12345,"3":3,"4":22,"6":1},"checks":202,"open":[]}
+D18-N28-POSITIVE-COLD-COMPLETE

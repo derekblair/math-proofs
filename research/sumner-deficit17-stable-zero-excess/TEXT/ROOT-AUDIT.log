@@ -1,0 +1,4 @@
+first compressed stage {3: 46210, 4: 11227188, 5: 2465339} group/model checks 336907
+refined group/model checks 168048 disjoint entire literal remainder 255 {'15': 9324, '4+11': 2697, '5+10': 285, '6+9': 230}
+actual host63 literals {3: 3721, 4: 4381, 5: 2154, 6: 1702, 7: 578} model checks 1021654 final outstanding 0
+e=0 exact closure

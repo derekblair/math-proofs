@@ -1,0 +1,15 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+d13f23b723b8a846827a245b89c10fc7d3f11612
+'HubEmbedding.mixed_star_embeds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.mixed_star_two_n_sub_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.one_satellite_two_n_sub_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+HubEmbedding.one_satellite_two_n_sub_four.{u_1} {V : Type u_1} [DecidableEq V] (a : V → V → Prop) [DecidableRel a]
+  [Fintype V] (ha : HubEmbedding.IsTournament a) {d k : ℕ} (hd : 0 < d)
+  (hm : 2 * Fintype.card (HubEmbedding.SatelliteVertex d k) - 4 ≤ Fintype.card V) :
+  ∃ f, ∀ {u v : HubEmbedding.SatelliteVertex d k}, HubEmbedding.SatelliteArc u v → a (f u) (f v)
+'HubEmbedding.one_satellite_two_n_sub_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.satellite_seats' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HubEmbedding.score_saturation' depends on axioms: [propext, Classical.choice, Quot.sound]
+825f78c509be38abb54e38fa615a2437ca3cb570f4f1f147e5ee2e614473ee39  Audit.lean
+a6cd8682a7ab424229af1f3fa9d584a6e83ea436b28b6e824a52f7810fb1871c  MixedStar.lean
+9088412fb46c204f4c909850e9d450dbd5bb06c97bfebfffe4dcf7f46cd214ab  OneSatellite.lean
