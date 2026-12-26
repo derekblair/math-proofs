@@ -200,6 +200,7 @@ import HasseLagrangeSigns
 import HasseReconstructionTime
 import HasseRecordClock
 import HasseRecordResume
+import HasseSweepTime
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -297,7 +298,7 @@ open Lean
     `HasseSegmentSearch,
     `HasseSegmentValues, `HasseSegmentSeek, `HasseSearchCutoff,
     `HasseAutomaticReplay, `HasseReplayTimes, `HasseFlowReplay, `HasseCallClock, `HasseFlowCheckpoint, `HasseCallCheckpoint,
-    `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns, `HasseReconstructionTime, `HasseRecordClock, `HasseRecordResume]
+    `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns, `HasseReconstructionTime, `HasseRecordClock, `HasseRecordResume, `HasseSweepTime]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2778,3 +2779,21 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.resume_records
 #print axioms HasseCounting.Stack.SampleSweep.Segment.records_jump
 #print axioms HasseCounting.Stack.SampleSweep.Segment.final_records
+#print axioms HasseCounting.Stack.SampleSweep.solveLog_length
+#print axioms HasseCounting.Stack.SampleSweep.sweep_exact
+#print axioms HasseCounting.Stack.SampleSweep.evaluate_exact
+#print axioms HasseCounting.Stack.SampleSweep.fromMask_exact
+#print axioms HasseCounting.Stack.Layout.mulU_exact
+#print axioms HasseCounting.Stack.Layout.pow2Ticks_le
+#print axioms HasseCounting.Stack.Layout.pow2U_exact
+#print axioms HasseCounting.Stack.Layout.copyU_exact
+#print axioms HasseCounting.Stack.Layout.putU_exact
+#print axioms HasseCounting.Stack.Layout.dropU_exact
+#print axioms HasseCounting.Stack.Layout.mulU_exact'
+#print axioms HasseCounting.Stack.Layout.advance_exact
+#print axioms HasseCounting.Stack.Layout.powerTicks_le
+#print axioms HasseCounting.Stack.Layout.powerU_exact
+#print axioms HasseCounting.Stack.SampleSweep.finish_exact
+#print axioms HasseCounting.Stack.SampleSweep.buildScale_exact
+#print axioms HasseCounting.Stack.SampleSweep.scaleTicks_le
+#print axioms HasseCounting.Stack.SampleSweep.prepare_exact

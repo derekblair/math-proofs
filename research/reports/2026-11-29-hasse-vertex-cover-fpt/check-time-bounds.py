@@ -102,7 +102,8 @@ SOURCES = {
     "GridSize": ("dblCost mulUCost points width pow2Cost typesCost slotsCost pointsCost "
                  "widthCost sizesCost gridOfCost"),
     "WidthBuilder": "Builder.finishCost", "UnaryPower": "advanceCost powerCost",
-    "Scale": ("rows cols dimensionsCost sampleFactorFlowCost degreeFlowCost entryFlowCost "
+    "Scale": ("rows cols dimensionsCost sampleFactorCharge degreeCharge entryCharge "
+              "sampleFactorFlowCost degreeFlowCost entryFlowCost "
               "scaleFlowCost scaleCost"),
     "GridFilter": "gridRoundCost Grid.filterCost",
     "MinorSweep": "Minor.splitCost testsCost Minor.roundCost Minor.minorsCost",

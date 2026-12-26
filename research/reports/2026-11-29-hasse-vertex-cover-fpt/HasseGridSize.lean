@@ -20,25 +20,28 @@ def mulU (X X' Y Z T : K) : Flow K := times X X' (copyAll Y Z T)
 /-- A bound on `mulU` for `x` and `y`. -/
 def mulUCost (x y : ℕ) : ℕ := x*((2*y+2)+1)+x+2
 
-theorem mulU_runs {X X' Y Z T : K} (h : [X,X',Y,Z,T].Nodup) {x y : ℕ} {s : Store K}
+theorem mulU_exact {X X' Y Z T : K} (h : [X,X',Y,Z,T].Nodup) {x y : ℕ} {s : Store K}
     (hX : s X = unary x) (hX' : s X' = []) (hY : s Y = unary y) (hT : s T = []) :
-    RunsLE (mulU X X' Y Z T) s (s[Z ↦ unary (x*y) ++ s Z]) (mulUCost x y) := by
+    Runs (mulU X X' Y Z T) s (s[Z ↦ unary (x*y) ++ s Z]) (mulUCost x y) := by
   have h' := h
   nodup_ne h'
   let S : ℕ → Store K := fun j => s[X ↦ unary (x-j)][X' ↦ unary j][Z ↦ unary (j*y) ++ s Z]
-  have t := Grid.times_loop (I := X) (I' := X') (p := copyAll Y Z T) (by assumption) x S
-    (2*y+2) (fun j _ => by simp [S, *]) (fun j _ => by simp [S, *]) ?_
-  · refine t.congr ?_ ?_ (by unfold mulUCost; exact le_rfl)
-    · have u0 : unary 0 = [] := rfl
+  have t := Grid.times_loop_exact (I := X) (I' := X') (p := copyAll Y Z T) (by assumption) x S
+    (fun _ => 2*y+2) (fun j _ => by simp [S, *]) (fun j _ => by simp [S, *]) ?_
+  · have init : S 0 = s := by
+      have u0 : unary 0 = [] := rfl
       funext k
       simp only [S,Nat.sub_zero,Nat.zero_mul,u0,List.nil_append]
       chain_at k [Z,X',X]
+    rw [init] at t
+    refine t.congr ?_ ?_
     · funext k
       simp only [S]
       chain_at k [Z,X',X]
+    · simp only [Finset.sum_const, Finset.card_range, smul_eq_mul, mulUCost]
   · intro j hj
-    refine ((copyAll_runs (X := Y) (Y := Z) (T := T) (by assumption) (by assumption)
-      (by assumption) (by simp [S, *])).le (by simp [S, *])).congr rfl ?_ le_rfl
+    refine (copyAll_runs (X := Y) (Y := Z) (T := T) (by assumption) (by assumption)
+      (by assumption) (by simp [S, *])).congr ?_ (by simp [S, *])
     have e1 : unary y ++ (unary (j*y) ++ s Z) = unary ((j+1)*y) ++ s Z := by
       rw [unary_append_unary]
       congr 2
@@ -47,6 +50,11 @@ theorem mulU_runs {X X' Y Z T : K} (h : [X,X',Y,Z,T].Nodup) {x y : ℕ} {s : Sto
     funext k
     simp only [S,e2]
     chain_at k [Z,X',X]
+
+theorem mulU_runs {X X' Y Z T : K} (h : [X,X',Y,Z,T].Nodup) {x y : ℕ} {s : Store K}
+    (hX : s X = unary x) (hX' : s X' = []) (hY : s Y = unary y) (hT : s T = []) :
+    RunsLE (mulU X X' Y Z T) s (s[Z ↦ unary (x*y) ++ s Z]) (mulUCost x y) :=
+  (mulU_exact h hX hX' hY hT).le le_rfl
 
 /-- Double the unary number on `P`. -/
 def dbl (P D T : K) : Flow K := .seq (copyAll P D T) (.seq (copyAll D P T) (dropAll D))
@@ -82,62 +90,99 @@ def pow2U (E E' P D T : K) : Flow K := .seq (put P true) (times E E' (dbl P D T)
 /-- A bound on `pow2U` for the exponent `e`. -/
 def pow2Cost (e : ℕ) : ℕ := 1 + (e*(dblCost (2^e)+1)+e+2)
 
-theorem pow2U_runs {E E' P D T : K} (h : [E,E',P,D,T].Nodup) {e : ℕ} {s : Store K}
+/-- The current power before pass `j` is `2^j`. Count the initial push,
+the successful tests, the return scan and both terminating tests. -/
+def pow2Ticks (e : ℕ) :=
+  1 + ((∑ j ∈ Finset.range e, (dblCost (2^j) + 1)) + e + 2)
+
+theorem pow2Ticks_le (e : ℕ) : pow2Ticks e ≤ pow2Cost e := by
+  have bound : (∑ j ∈ Finset.range e, (dblCost (2^j) + 1)) ≤
+      ∑ _j ∈ Finset.range e, (dblCost (2^e) + 1) := by
+    apply Finset.sum_le_sum
+    intro j hj
+    have he := Nat.pow_le_pow_right (show 0 < (2 : ℕ) by decide) (Finset.mem_range.mp hj).le
+    unfold dblCost
+    omega
+  rw [Finset.sum_const, Finset.card_range, smul_eq_mul] at bound
+  unfold pow2Ticks pow2Cost
+  omega
+
+theorem pow2U_exact {E E' P D T : K} (h : [E,E',P,D,T].Nodup) {e : ℕ} {s : Store K}
     (hE : s E = unary e) (hE' : s E' = []) (hP : s P = []) (hD : s D = []) (hT : s T = []) :
-    RunsLE (pow2U E E' P D T) s (s[P ↦ unary (2^e)]) (pow2Cost e) := by
+    Runs (pow2U E E' P D T) s (s[P ↦ unary (2^e)]) (pow2Ticks e) := by
   have h' := h
   nodup_ne h'
   let S : ℕ → Store K := fun j => s[E ↦ unary (e-j)][E' ↦ unary j][P ↦ unary (2^j)]
-  have r1 : RunsLE (put P true) s (S 0) 1 := by
-    refine ((put_runs P true s).le le_rfl).congr rfl ?_ le_rfl
+  have r1 : Runs (put P true) s (S 0) 1 := by
+    refine (put_runs P true s).congr ?_ rfl
     have u0 : unary 0 = [] := rfl
     have u1 : unary 1 = [true] := rfl
     funext k
     simp only [S,Nat.sub_zero,pow_zero,u0,u1]
     chain_at k [P,E',E]
-  have t := Grid.times_loop (I := E) (I' := E') (p := dbl P D T) (by assumption) e S
-    (dblCost (2^e)) (fun j _ => by simp [S, *]) (fun j _ => by simp [S, *]) ?_
-  · refine (r1.seq t).congr rfl ?_ (by unfold pow2Cost; exact le_rfl)
+  have t := Grid.times_loop_exact (I := E) (I' := E') (p := dbl P D T) (by assumption) e S
+    (fun j => dblCost (2^j)) (fun j _ => by simp [S, *]) (fun j _ => by simp [S, *]) ?_
+  · refine (r1.seq t).congr ?_ rfl
     funext k
     simp only [S]
     chain_at k [P,E',E]
   · intro j hj
-    have hm : dblCost (2^j) ≤ dblCost (2^e) := by
-      have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) hj.le
-      unfold dblCost
-      omega
-    refine ((dbl_runs (P := P) (D := D) (T := T) (by nodup_intro) (p := 2^j) (by simp [S, *])
-      (by simp [S, *]) (by simp [S, *])).mono hm).congr rfl ?_ le_rfl
+    refine (dbl_exact (P := P) (D := D) (T := T) (by nodup_intro) (p := 2^j) (by simp [S, *])
+      (by simp [S, *]) (by simp [S, *])).congr ?_ rfl
     have e1 : 2*2^j = 2^(j+1) := by ring
     have e2 : e - j - 1 = e - (j+1) := by omega
     funext k
     simp only [S,e1,e2]
     chain_at k [P,E',E]
 
+theorem pow2U_runs {E E' P D T : K} (h : [E,E',P,D,T].Nodup) {e : ℕ} {s : Store K}
+    (hE : s E = unary e) (hE' : s E' = []) (hP : s P = []) (hD : s D = []) (hT : s T = []) :
+    RunsLE (pow2U E E' P D T) s (s[P ↦ unary (2^e)]) (pow2Cost e) :=
+  (pow2U_exact h hE hE' hP hD hT).le (pow2Ticks_le e)
+
 /-! ### Unary moves with explicit values -/
+
+theorem copyU_exact {X Y T : K} (h : [X,Y,T].Nodup) {x y v : ℕ} {s : Store K}
+    (hX : s X = unary x) (hY : s Y = unary y) (hT : s T = []) (hv : x + y = v) :
+    Runs (copyAll X Y T) s (s[Y ↦ unary v]) (2*x+2) := by
+  have h' := h
+  nodup_ne h'
+  refine (copyAll_runs (X := X) (Y := Y) (by assumption) (by assumption) (by assumption) hT).congr
+    ?_ (by simp [hX])
+  rw [hX,hY,reverse_unary,← unary_add,hv]
 
 theorem copyU_runs {X Y T : K} (h : [X,Y,T].Nodup) {x y v : ℕ} {s : Store K}
     (hX : s X = unary x) (hY : s Y = unary y) (hT : s T = []) (hv : x + y = v) :
-    RunsLE (copyAll X Y T) s (s[Y ↦ unary v]) (2*x+2) := by
-  have h' := h
-  nodup_ne h'
-  refine ((copyAll_runs (by assumption) (by assumption) (by assumption) hT).le
-    (by simp [hX])).congr rfl ?_ le_rfl
-  rw [hX,hY,reverse_unary,← unary_add,hv]
+    RunsLE (copyAll X Y T) s (s[Y ↦ unary v]) (2*x+2) :=
+  (copyU_exact h hX hY hT hv).le le_rfl
+
+theorem putU_exact {A : K} {a : ℕ} {s : Store K} (hA : s A = unary a) :
+    Runs (put A true) s (s[A ↦ unary (a+1)]) 1 :=
+  (put_runs A true s).congr (by rw [hA,unary_succ]) rfl
 
 theorem putU_runs {A : K} {a : ℕ} {s : Store K} (hA : s A = unary a) :
     RunsLE (put A true) s (s[A ↦ unary (a+1)]) 1 :=
-  ((put_runs A true s).le le_rfl).congr rfl (by rw [hA,unary_succ]) le_rfl
+  (putU_exact hA).le le_rfl
+
+theorem dropU_exact {A : K} {a : ℕ} {s : Store K} (hA : s A = unary a) :
+    Runs (dropAll A) s (s[A ↦ []]) (a+1) :=
+  (dropAll_eq (unary a) hA).congr rfl (by simp)
 
 theorem dropU_runs {A : K} {a : ℕ} {s : Store K} (hA : s A = unary a) :
     RunsLE (dropAll A) s (s[A ↦ []]) (a+1) :=
-  (dropAll_eq (unary a) hA).le (by simp)
+  (dropU_exact hA).le le_rfl
+
+theorem mulU_exact' {X X' Y Z T : K} (h : [X,X',Y,Z,T].Nodup) {x y z v : ℕ} {s : Store K}
+    (hX : s X = unary x) (hX' : s X' = []) (hY : s Y = unary y) (hZ : s Z = unary z)
+    (hT : s T = []) (hv : x*y + z = v) :
+    Runs (mulU X X' Y Z T) s (s[Z ↦ unary v]) (mulUCost x y) :=
+  (mulU_exact h hX hX' hY hT).congr (by rw [hZ,← unary_add,hv]) rfl
 
 theorem mulU_runs' {X X' Y Z T : K} (h : [X,X',Y,Z,T].Nodup) {x y z v : ℕ} {s : Store K}
     (hX : s X = unary x) (hX' : s X' = []) (hY : s Y = unary y) (hZ : s Z = unary z)
     (hT : s T = []) (hv : x*y + z = v) :
     RunsLE (mulU X X' Y Z T) s (s[Z ↦ unary v]) (mulUCost x y) :=
-  (mulU_runs h hX hX' hY hT).congr rfl (by rw [hZ,← unary_add,hv]) le_rfl
+  (mulU_exact' h hX hX' hY hZ hT hv).le le_rfl
 
 /-! ### The sizes of the grid -/
 
