@@ -109,8 +109,9 @@ is zero. The converse [constructs a history](URMCutComplete.lean)
 for any supplied successful assignment. Consequently
 [`solve_optimal`](URMCutOptimum.lean) needs neither balance nor a
 nonzero coefficient to obtain feasibility and the optimum weight.
-[`solve_of_balance`](URMCutWitness.lean) still needs the second
-statement for the size histogram. The source is **UNVERIFIED**.
+[`solve_of_balance`](URMCutWitness.lean) uses the second statement
+for the size histogram. [`numbered_balance`](URMLevelSolver.lean)
+now supplies it in draft. The source is **UNVERIFIED**.
 
 ### One visible merge at a time (UNVERIFIED Lean draft)
 
@@ -191,7 +192,7 @@ At a valid root there are no ones. [URMProfileCensus](URMProfileCensus.lean)
 forms the multiset of pairs $(d,g)$ at each weight, reading $g$ as
 the profile length. Summing $(-1)^g(-X)^d$ gives the expanded polynomial
 at that weight. The reference reads the same statistics from full
-endpoint orders. The open hypothesis `SameCensus` requires a permutation
+endpoint orders. The predicate `SameCensus` requires a permutation
 between the two lists at every weight.
 
 [URMCensusSolver](URMCensusSolver.lean) uses this comparison to get
@@ -240,29 +241,63 @@ to $M$, taking zero weights and projecting onto the level count.
 For a particular query `solve_guided` needs the comparison only for
 its admissible matchings.
 
-### Which level counts still need a proof (PARTIAL, Lean UNVERIFIED)
+### The labelled census (PARTIAL, Lean UNVERIFIED)
 
-[`forced_nonempty_iff`](URMCutOptimum.lean) compares existence
-for a fixed graph matching in both directions. If the matching
-fails uniqueness, the forced list is empty and so is `Graph.cells`.
-Thus `exact_of_rejected` proves `ExactLevels` in that case.
-By `census_of_successes` it now suffices to prove the length
-permutation for admissible uniquely restricted matchings.
+[`labelled_root`](URMLevelSolver.lean) states the comparison before
+forgetting the labels. For any graph matching and any weight function
+there is a list of triples consisting of a bundle, one of its profiles
+and a rational vertex assignment. The bundle/profile projection is a
+permutation of all the forced positions. Mapping the assignments to
+dense endpoint orders gives a permutation of `Graph.cells`. At each
+position the number of levels is the length of that profile. In
+particular the draft `exact_levels` covers every successful matching
+as well as the empty and rejected cases.
 
-For a successful matching [the scan proof](URMCutScan.lean) supplies
-the exact set of decoded surviving values as well as the bag ranks
-and terminal tests. This uses the particular output of the numbered
-trace. [Pin lifting](URMCutSource.lean) supplies an original active
-vertex of the right rank for each live pin. Such choices can repeat
-and need not cover a whole level. The [two program inductions](README.md)
-allow a choice of
-hidden ranks and of a position representing a given assignment.
-They do not identify the length of every position with that of a
-particular input order. The outstanding comparison must keep the
-original labels on each level, restrict them to recover the child
-orders and the merge path, then prove reconstruction is inverse.
-Ties with invisible levels and repeated copies of one profile both
-matter. Equal signed sums would suffice for `Balanced` alone.
+The intermediate comparison [`Book`](URMLevelBook.lean) only needs to
+cover restrictions of global successful ranks. It also requires that
+two different positions have different orders on the full active
+ground of the piece. [`Frame`](URMLevelFrame.lean) identifies each
+profile with the membership bits of the actual live set in the sorted
+full value set, including all private levels. The terminal proof
+ensures the former is a subset of the latter. Relabelling by any
+assignment with the same comparisons preserves the profile.
+
+[`matching_weave`](URMLevelMix.lean) recovers the list of paths as
+a projection of distinct words, with a direction and the consumed
+child bits at each step. For given child lists, the directions alone
+determine the word. Consider two placements of the full levels with
+the same direction list. Match the two sorted unions in order.
+[`route_align`](URMLevelRoute.lean) shows that this maps both side
+sets simultaneously. Its restriction to either side is the only
+increasing bijection between the respective value sets. Thus every
+vertex rank is forced up to the same common relabelling. Conversely
+the full labelled order recovers the two restrictions and the word.
+For the visible word the same argument fixes every code comparison
+on the pins. Indexing by counts of smaller tokens makes the two
+[codes](URMLevelCodes.lean) identical, even with shared bag slots.
+
+In the [join](URMLevelJoin.lean), give full steps increasing rational
+coordinates, rescale the two children to those coordinates and align
+the visible code. Both assignments agree on the overlap because every
+shared active vertex supplies a bag pin. Patch and apply the scan
+comparison. [Projection](URMLevelOrder.lean) updates the ones by
+membership in the retained set. For the reverse direction the child
+labels can be moved to the actual global certificate. Its ranks
+determine the full directions, its visible code is listed and the
+certificate passes the branch guards. An active introduction uses
+the same calculation with a singleton. At edge and forget nodes
+the order is unchanged and a fixed child position has at most one
+output. [`guided_book`](URMLevelProgram.lean) composes these facts
+on the actual lists. Disjointness is proved on labelled orders even
+when histories or profiles repeat.
+
+At the root, [`dense_unique`](URMLevelDense.lean) uses surjectivity
+onto the initial interval of levels. Agreement in all comparisons
+then implies equality of orders. The labelled permutation gives
+`numbered_census` and hence `numbered_balance` at every weight.
+[`solve_histogram`](URMLevelSolver.lean) applies this identity to
+the maximum score. These statements are draft source claims pending
+the coordinator's fresh build, axiom checks and kernel replay.
 
 ### Integer sizes (UNVERIFIED Lean draft)
 
@@ -319,7 +354,22 @@ in order and add the number of completions excluding each edge that
 the member includes, updating the masks at every decision. With a
 list covering $A\setminus R$, this inverts exclusion-first unranking.
 The draft in `URMBestOracle.lean` relates these counts to the bridge
-sum. The link from the forest table to that sum remains open.
+sum.
+
+### Queries using the numbered table (PARTIAL, Lean UNVERIFIED)
+
+[`tableCount`](URMLevelIndex.lean) uses the polynomial returned by
+the numbered solver. Fix the original masks $R,A$ and optimum $w$.
+Intersect an additional query $Q,D$ by using $R\cup Q,A\cap D$.
+A requirement missing from the introduced edge set gives zero.
+An infeasible query or a smaller restricted optimum also gives zero.
+Otherwise use one coefficient for a prescribed size, or evaluate at
+one for all sizes. `tableCount_card` proves the corresponding fiber
+cardinality in draft whenever $w$ bounds all original feasible
+weights. `table_indices` gets that bound from the original result
+and applies the exclusion-first bijection and both inverse laws.
+The Lean definition uses the noncomputable polynomial interface.
+It supplies no implementation cost or source of random bits.
 
 ## 6. Checks and limits
 
@@ -373,4 +423,21 @@ The [terminal cut audit](urm-cut-audit.py) checks 57,264 gluings and
 the terminal invariant and retained values independently of profile
 multiplicities. It gives no additional comparison of signed sums.
 
-Lean file URMSignedRank.lean verifies the signed Delannoy identity and the available-bridge nonempty-subset identity. The full signed dynamic program and reduction to compactly supported fibers are written/computational, not verified end to end in Lean. No literature priority or arbitrary binary-weight exact counting claim.
+The [labelled replay](urm-level-audit.py) reconstructs a full
+direction word for each guided profile position, including 999
+repetitions of a mask within a fixed input and branch. It recovers
+both child orders and all 14,378 paths by restriction. Of the tied
+steps, 683 involved two hidden levels and eight involved exactly
+one. On 165 inputs it compared 33,174 positions and 2,224 root orders
+for 855 matchings with direct enumeration, including 27 rejected
+matchings. It uses the earlier Python normalization, profile branch
+lists, numeric scan, safety test and table evaluator.
+
+The 660 masked optimum histograms agreed. The indexing pass made
+5,068 table probes, including 181 lower optima, and separately
+returned zero on 660 requirements containing a nonedge. It compared
+1,433 all-size and 1,433 size-restricted rank and unrank round trips
+with sorted optimum lists. The decision lists included a repeated
+edge whenever the graph had one. These are finite Python checks.
+
+Lean file URMSignedRank.lean verifies the signed Delannoy identity and the available-bridge nonempty-subset identity. The draft proof uses finite lists. Verification of the full signed program and the bit bound is pending. No literature priority or arbitrary binary-weight exact counting claim.

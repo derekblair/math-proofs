@@ -403,8 +403,9 @@ and normalizing a general decomposition are separate tasks.
 * [URMSelection](URMSelection.lean) and [URMHistory](URMHistory.lean)
   project every history to a matching on introduced edges with exactly
   its objective, cardinality exponent and coverage. A present root
-  weight is attained by a matching satisfying the masks. Unique
-  restriction of this matching and completeness remain open.
+  weight is attained by a matching satisfying the masks. The
+  terminal comparison below supplies unique restriction and
+  completeness in draft.
 * [URMEmptyScan](URMEmptyScan.lean) and [URMActivity](URMActivity.lean)
   track the other bag vector. Only slots in the current bag can be
   active. At an empty bag both compressed dimensions vanish and the
@@ -449,12 +450,12 @@ and normalizing a general decomposition are separate tasks.
 * [URMRecurrence](URMRecurrence.lean) and [URMReadout](URMReadout.lean)
   compare the aggregated table with every numbered branch history.
   The [signed report](SIGNED-COUNTING.md) distinguishes this algebraic
-  identity from the remaining rank-cell cancellation argument.
+  identity from the comparison with labelled endpoint orders.
 * [URMRootReduction](URMRootReduction.lean) gives a conditional readout
   for signed integer histograms with graph-edge requirements. The
-  terminal argument supplies `Witnessed` in draft. The hypothesis
-  `Balanced` still asks for equality with the full endpoint sum at
-  every score. See [the signed report](SIGNED-COUNTING.md) for the
+  terminal argument supplies `Witnessed` in draft. The position
+  comparison below supplies `Balanced`, equality with the full
+  endpoint sum at every score. See [the signed report](SIGNED-COUNTING.md) for the
   reference identity, including masks.
 * [URMPinTransport](URMPinTransport.lean), [URMSurvivors](URMSurvivors.lean)
   and [URMInsertRanks](URMInsertRanks.lean) track distinct live values
@@ -463,16 +464,15 @@ and normalizing a general decomposition are separate tasks.
   keeping all levels and multiplicities. The new draft recovers its
   signed term from these lists. [URMCensusSolver](URMCensusSolver.lean)
   reduces both root conditions to one unsigned multiset comparison
-  by weight, selection count and number of levels. This comparison
-  with full endpoint orders is still open. The expansion is a proof
-  reference and can have exponentially many positions.
+  by weight, selection count and number of levels. The expansion
+  is a proof reference and can have exponentially many positions.
 * [URMPartition](URMPartition.lean) partitions the full expansion
   by masked graph matching, preserving repeated positions.
   [URMGuided](URMGuided.lean) prescribes all introductions by that
   matching. [URMGuidedSolver](URMGuidedSolver.lean) reduces the general
   comparison in both directions to profile lengths versus full order
   lengths for one matching at zero objective. The [signed report](SIGNED-COUNTING.md)
-  gives the quantifiers and the remaining hypothesis.
+  gives the quantifiers and the new draft proof.
 * [URMSize](URMSize.lean) bounds stored keys by $S=(4b+2)^{15b+2}$.
   [URMVisits](URMVisits.lean) charges at most $DS^2(1+(7b+2)^{7b+1})$
   raw candidate visits over $D$ nodes. This excludes the cost of
@@ -502,8 +502,9 @@ valid nice decomposition with required edges in the graph.
 The score is attained and maximal whenever the answer is present.
 Absence is equivalent to infeasibility. This uses signed integer
 weights, any commutative coefficient ring and any value of the
-indeterminate. There is no census premise. The histogram, full bit
-complexity and a fresh Lean replay are outstanding.
+indeterminate. There is no census premise. The histogram uses
+the separate argument below. Bit complexity and fresh Lean replay
+remain outstanding.
 
 * [URMCutSafety](URMCutSafety.lean) considers a selected score
   $q=(r,0)$. Require zero Boolean difference across strictly stronger
@@ -557,6 +558,50 @@ complexity and a fresh Lean replay are outstanding.
   recovers its weak order, allowing repeated labels. The proof does
   not identify the two forests occurrence by occurrence.
 
+### Labelled orders and histogram (PARTIAL, Lean UNVERIFIED)
+
+[URMLevelSolver](URMLevelSolver.lean) contains the new draft
+`Program.solve_histogram`. Given the same decomposition and
+graph-edge requirements, the coefficient of degree $i$ in a
+present answer counts exactly the size-$i$ matchings attaining the
+maximum. With zero weights it counts the entire masked family by
+size. [URMLevelIndex](URMLevelIndex.lean) uses the numbered table
+to implement the exclusion counts in `table_indices`, with or
+without a size restriction. The earlier subset oracle is separate.
+
+* [URMLevelOrder](URMLevelOrder.lean), [URMLevelRoute](URMLevelRoute.lean)
+  and [URMLevelMix](URMLevelMix.lean) distinguish a full merge
+  direction from the visible part of a step. For example a tie
+  with a hidden right class contributes a visible left step.
+* [URMLevelSame](URMLevelSame.lean) recovers the weak order on all
+  original labels from two restrictions and the full directions.
+  [URMLevelCodes](URMLevelCodes.lean) shows that the visible word
+  identifies at most one code for the given rows.
+* [URMLevelBook](URMLevelBook.lean) and [URMLevelChoices](URMLevelChoices.lean)
+  keep a separate order for each position. [URMLevelPoints](URMLevelPoints.lean)
+  interchanges the profile and branch loops by list permutations.
+  [URMLevelFrame](URMLevelFrame.lean) compares each bit with the
+  decoded set on the full vertex rank scale.
+* [URMLevelIntro](URMLevelIntro.lean) places a new singleton.
+  [URMLevelJoin](URMLevelJoin.lean) aligns both children with the
+  actual code and patches on the bag. [URMLevelUnary](URMLevelUnary.lean)
+  updates visibility at edge and forget instructions.
+* [URMLevelProgram](URMLevelProgram.lean) proves separation on
+  the active ground and coverage of every global certificate by
+  induction. [URMLevelDense](URMLevelDense.lean) compresses labels
+  onto consecutive ranks. Distinct positions then give distinct
+  elements of `Graph.cells`, and every element occurs. This is
+  the permutation used for `ExactLevels`.
+
+An incidence comparison is still open for recompressing the
+**same lifted forest** on original names. Allowing arbitrary new
+greedy choices makes such a statement false. On three active
+terminals joined by an unselected equal-score triangle, any two
+edges form a reduced greedy tree. Different trees cannot be related
+by renaming occurrences with the terminals fixed. Give each
+terminal an external pendant partner at the same rank to extend
+this example to a successful matching.
+
 ### Finite checks
 
 Run `python3 -B urm-slot-audit.py` to compare the fixed-slot Python model
@@ -605,6 +650,14 @@ original active graph with numeric replay. All 64,169 successes
 agreed on terminal bottlenecks and the origin of live values.
 See the [verification record](../../../VERIFY-197.md) for scope and
 the pending coordinator checks.
+
+Run `python3 -B urm-level-audit.py` for the labelled replay.
+It recovers each full merge and both restricted orders before
+comparing all 33,174 positions against direct enumeration. All
+660 masked histogram comparisons and both sets of 1,433 index
+round trips passed. The [signed report](SIGNED-COUNTING.md)
+details the shared routines and scope. Lean remains **UNVERIFIED**.
+The updated TeX awaits the coordinator's PDF build.
 
 We make no priority assertion. Indexed searches were repeated, but live
 Google results were not inspectable in the research environment.
