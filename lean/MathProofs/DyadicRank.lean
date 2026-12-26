@@ -110,6 +110,7 @@ import MathProofs.DyadicRank.BufferStack
 import MathProofs.DyadicRank.StackChecks
 import MathProofs.DyadicRank.ProjectionFrames
 import MathProofs.DyadicRank.StackProgram
+import MathProofs.DyadicRank.StackSurvey
 import MathProofs.DyadicRank.ProjectionControl
 import MathProofs.DyadicRank.ProjectionCursor
 import MathProofs.DyadicRank.DirectSlice
