@@ -13,7 +13,7 @@ trap 'rm -rf "$olean_dir"' EXIT
     for file in URMRankRefinement URMSignedRank URMCohort URMBridgeVerifier \
         URMRankCertificate URMRankExistence URMKotzigTransfer URMThresholdCompression \
         URMForestLift URMRecompression URMReduction URMKruskal URMExterior URMVertexLift \
-        URMTraceNames URMSlotLift URMStateKey URMPieceWitness URMInduced URMAlignment \
+        URMTraceNames URMSlotLift URMStateKey URMPieceWitness URMInduced URMObstruction URMAlignment \
         URMFiniteKey URMParent URMProject URMDouble URMOptimumFilter URMUnrank \
         URMConditioned URMSigns URMFiber URMRows URMPins URMCells URMJoinCells URMRun \
         URMTransition URMRescale URMJoinForest URMOutput URMRowJoin URMTable URMCanonical \
