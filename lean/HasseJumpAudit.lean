@@ -1719,9 +1719,15 @@ section BinaryIndexAudit
 
 #check BinaryIndex.seek_eq
 #check BinaryIndex.rank_eq
+#check BinaryIndex.run_time
 #print axioms BinaryIndex.leBits_iff
 #print axioms BinaryIndex.seek_eq
 #print axioms BinaryIndex.rank_eq
+#print axioms BinaryIndex.prefix_length
+#print axioms BinaryIndex.run_length
+#print axioms BinaryIndex.lower_length
+#print axioms BinaryIndex.cursor_size
+#print axioms BinaryIndex.run_time
 
 #eval show IO Unit from do
   let ask := fun p : List Bool => if p.length = 1 then [false,true] else [true]
@@ -1886,5 +1892,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 217 || decls == 0 then throwError "Expected 217 project modules, found {mods}"
+  if mods != 218 || decls == 0 then throwError "Expected 218 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

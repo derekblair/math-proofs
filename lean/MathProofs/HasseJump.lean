@@ -39,6 +39,7 @@ import MathProofs.HasseJump.Cancellation
 import MathProofs.HasseJump.Ranking
 import MathProofs.HasseJump.PrefixRank
 import MathProofs.HasseJump.BinaryIndex
+import MathProofs.HasseJump.BinaryIndexCost
 import MathProofs.HasseJump.SignedDecisions
 import MathProofs.HasseJump.OptimalFamily
 import MathProofs.HasseJump.StarLift
