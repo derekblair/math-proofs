@@ -5479,4 +5479,205 @@ only to record costs, and temporary storage within a call.
 The remaining control costs, role profiles and end-to-end
 bit time are open.
 \endgroup
+\page{A prime loop with bounded registers}
+\begingroup\small
+\head{What has to survive a call?}
+The loop of Section 98 has an allowance of $k+1$ attempts.
+Its state also records three running charges, for arithmetic,
+queries and prime transport. A bound on the cursor and the
+two CRT registers alone would leave a question about these
+four integers. We give a second loop whose transition has
+no input for any of them.
+
+Keep $k,b,K,\lambda,R$ as in Sections 97--100. The screen
+still supplies the same ordered list. On a list cell the
+writer appends its prime and advances the $\lambda$-bit
+address. On the end tag it returns just the array and the
+address. Induction on the remaining list, starting with any
+prefix and any previous charge, gives the same two outputs
+as the priced writer (\code{writeLive\_eq}). In particular
+the last address register contains $k$, including when
+$k=0$.
+
+\head{Reverse transition.}
+The mutable state at a call boundary is
+\[
+       (i,P,x,w)\in [0,2^\lambda)\times[0,2^K)^2
+                  \times\mathcal W .
+\]
+Here $\mathcal W$ is the workspace type. The table and the
+parameters of the calculation are held fixed. Start at
+$(k,1,0,w_0)$. Apply the carry test of Section 98 to $i$.
+With no carry return the current state. With a carry let
+$j$ be the low bits and load $q_j$. Give the query only
+$q_j$, its proof of primality and $w$. Obtain a residue $y$
+and the next workspace $w'$. Form the digit $d$ of Section 17.
+The next state consists of
+\[
+        j,\quad [Pq_j]_K,\quad [x+Pd]_K,\quad w',
+        \qquad [a]_K=a\bmod 2^K .
+\]
+The two products read the same old $P$.
+
+Every successful transition has $j=i-1<i$, independently of
+the query result. This proves termination by the cursor itself
+(\code{tick\_decreases}, \code{runLive}). At zero the branch
+exits before any array read. When the old two words fit,
+projecting the charged update onto these fields gives this
+transition by substitution (\code{updateLive\_eq}). The next
+section checks the widths before truncation.
+\endgroup
+
+\page{Widths inside one reverse step}
+\begingroup\small
+\head{Two adjacent suffixes.}
+Suppose the loop is about to read address $i$. Its old
+cursor is $i+1$. Put $q=q_i$, $P=P_{i+1}$ and $x=x_{i+1}$
+in the notation of Section 99. The screen gives
+$\gcd(P,q)=1$ and $q\le 2^b$. The two suffix invariants give
+\[
+       x<P,\qquad Pq=P_i<2^K .
+\]
+Thus even the product with the prime, which can require
+one more multiplier bit than a residue, has room.
+
+Let $y$ be the canonical residue supplied by the query on
+the incoming workspace. The digit circuit gives the
+representative in $[0,q)$ of
+\[
+                 (y+R-x)P^{-1}\pmod q .
+\]
+In particular $d<2^b$. For the two wide products and the
+adder we have
+\[
+       Pd\le x+Pd<P(d+1)\le Pq<2^K .
+\]
+The strict inequality uses $x<P$. Apply the ripple product
+identity of Section 17 twice, with multiplier widths $b$
+and $b+1$, and the $K$-column sum identity once. The
+outputs $Pd$, $x+Pd$ and $Pq$ all fit before either new
+register is narrowed. Their computation together with the
+digit takes exactly
+\[
+      \operatorname{digitCost}(b,K)+2Kb+K+2K(b+1)
+\]
+adder columns (\code{products\_fit}).
+
+\head{Using the current workspace.}
+The proof for a call uses the workspace returned by its
+predecessor. Its invariant makes the query agree with the
+reference oracle. The adjacent suffix products are the
+products of the actual lists after dropping $i+1$ and $i$
+entries. Pairwise coprimality of the latter list supplies
+the inverse condition for the former product. This yields
+the bounds for the actual read (\code{products\_liveAt}),
+including a last read at the prime two.
+
+The inequalities concern the outputs of the digit, product
+and addition circuits. They give no bound on the total
+scratch space internal to those circuits or to the query.
+\endgroup
+
+\page{Restarting from a packed state}
+\begingroup\small
+\head{The cut at $i$.}
+For $0\le i\le k$, take the charged computation after
+$k-i$ reads and keep only $i,P_i,x_i,w_i$. Call this
+state $s_i$. Section 99 ensures exact readback of all
+three integers. At $i=k$ it is the initial state.
+For $i<k$ the suffix starting at $i$ is the prime in
+array cell $i$ followed by the suffix starting at $i+1$.
+Since the recursion consumes the tail first, it extends
+the latter state by precisely the call at $i$
+(\code{atCut\_step}). Hence
+\[
+      \operatorname{tick}(s_{i+1})=s_i,\qquad
+      \operatorname{tick}(s_0)=\text{stop}.
+\]
+The first equality includes the returned workspace.
+Induction on $i$ now shows that starting at $s_i$ gives
+$s_0$ for every $i$ (\code{resume\_liveAt}). The proof
+requires no exchange of two calls.
+
+\head{Bit layout.}
+Let $U=2^K$. Keep the workspace separately and encode the
+three registers in the single integer
+\[
+               C_i=x_i+U P_i+U^2i<2^{2K+\lambda}.
+\]
+Two low fields of $K$ bits give $x_i$ and $P_i$. The
+remaining $\lambda$ bits give $i$. Quotient and remainder
+by powers of two prove the readback identity even for
+arbitrary field contents (\code{reload\_checkpoint}).
+The packed transition reloads the fields, applies the
+carry test and packs a successful result. Thus a saved
+pair $(C_i,w_i)$ with the same table and parameters is
+sufficient to resume (\code{restart\_checkpoint}).
+The definition of $s_i$ is used in the proof only.
+
+\head{Example.}
+In the three-prime example of Section 99 take $K=10$ and
+$\lambda=2$. After reading $5$ and $3$ the saved word is
+\[
+         6+15\cdot 2^{10}+2^{20}=1\,063\,942 .
+\]
+The high field is one. The next carry reads address zero,
+so the sole remaining prime is two. The new product is
+$30$, the shifted answer is still $6$ and the next test
+stops. This restores the signed result $6-3=3$.
+\endgroup
+
+\page{Remaining charge and the signed solver}
+\begingroup\small
+\head{Resume with the table retained.}
+With $T=(b+1)+\lambda+1$, set $U_r=T+\lambda+1$ for
+one successful read. Let $A_i$ be the transport charge
+through the writer and the first $k-i$ reads. By Section 98,
+\[
+  A_i+iU_r+\lambda+1=J_b(k).
+\]
+In particular $i=0$ still owes the exit test. In Section 103
+the writer costs $43$, the first two reads $20$, and the
+remaining charge is $10+3=13$, for a total of $76$.
+The equality in \code{remaining\_fee} excludes copying
+a checkpoint or saving a workspace to external storage.
+
+\head{Signed queries.}
+Both solvers use the same preparation, including the
+exclusion product, the count tape and the initialized
+workspace. The screened list has the requested length.
+Section 99 supplies the register bounds at every cut,
+so Sections 101--103 give the final product, shifted answer
+and workspace of the charged computation. The same
+complementary addition decodes the signed answer.
+Thus \code{solveLive\_spec} gives the answer for a query
+satisfying Section 95 and bounds the corresponding charged
+schedule by its existing budget. The control word together
+with the prime payload still takes at most $5K$ logical
+bits between calls. The workspace is separate.
+
+\head{Independent checks.}
+A bit-level implementation compared each saved pair with
+the exact suffix product, the remainder of $z+R$ and an
+order-sensitive workspace update. It replayed all synthetic
+cuts, making $1\,822$ further successful steps. The graph
+checks used the recorded query residues and compared the
+signed results with assignment counts.
+\begin{center}
+\begin{tabular}{lrr}
+ & Synthetic & Graph runs\\ \hline
+Runs & 262 & 27\\
+Successful steps & 787 & 367\\
+Cuts including exits & $1\,049$ & 394\\
+Transport charge & $21\,464$ & $23\,284$
+\end{tabular}
+\end{center}
+
+\head{Scope.}
+Sections 101--104 are \textbf{PARTIAL} and the Lean sources
+are \textbf{UNVERIFIED}. Logical field layout assumes fixed
+bit selection as wiring. Physical allocation, sharing, the
+remaining scratch and control costs, role profiles and
+end-to-end bit time are open.
+\endgroup
 \end{document}
