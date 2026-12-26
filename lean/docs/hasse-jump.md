@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions at height two
 
-[Tranche 36 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
+[Tranche 37 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 37.** [Tranche 37](#tranche-37-drafts) drafts numerical generation for the shared separator program and identifies one candidate weak order per target. The tranche 36 build on bakkie failed in two modules. The [four source repairs](../../VERIFY-196.md#tranche-37) and subsequent changes await a fresh coordinator build, audit and kernel replay. The last completed library audit covers tranche 21. The TeX includes tranche 37 and the PDF covers tranche 36.
+**PARTIAL and UNVERIFIED, tranche 38.** [Tranche 38](#tranche-38-drafts) drafts the signed instructions and the cost of preparing and using a shared separator program. The tranche 37 build failed at two sites in [RankQueries](../MathProofs/HasseJump/RankQueries.lean). [Both repairs](../../VERIFY-196.md#tranche-38) and the new work await a fresh coordinator build, audit and kernel replay. The last completed library audit covers tranche 21. The TeX includes tranche 38 and the PDF covers tranche 37.
 
 ```lean
 import MathProofs.HasseJump
@@ -563,4 +563,20 @@ See the [audit](../HasseJumpAudit.lean), [compiler replay](../../research/report
 | [CountTargetCost](../MathProofs/HasseJump/CountTargetCost.lean) and [AutomaticCost](../MathProofs/HasseJump/AutomaticCost.lean) | `Traversal.accepted_poly` charges the search and an arbitrary routine on its accepted input. `generate_time` gives $C((w+2)^{73(w+1)}(n+\lvert W\rvert+1))^e$ including padding and search. |
 | [CountTargetOrder](../MathProofs/HasseJump/CountTargetOrder.lean) | On duplicate-free bags, `Guarded.tip_single` and `fork_single` replace the weak-order enumeration by compression of the target code. `tip_one` bounds a tip line by one product. `fork_pairs` bounds a fork line by the product of the child row counts. |
 
-The single-order equalities still use mathematical compression. Computing the local legality and masks, comparing original signed scores, combining child rows and emitting the paired instructions need a coded implementation and time bound. See the [audit](../HasseJumpAudit.lean), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_target_trace_replay.py) and [verification record](../../VERIFY-196.md#tranche-37-checks).
+The single-order equalities use mathematical compression. This stage left the tests on the original weights, masks, child products and paired writes to the next tranche. See the [audit](../HasseJumpAudit.lean), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_target_trace_replay.py) and [verification record](../../VERIFY-196.md#tranche-37-checks).
+
+## Tranche 38 drafts
+
+**PARTIAL and UNVERIFIED.** The algorithm starts with a coded poset and a pair of matrices encoding sign bits and binary magnitudes. A true sign negates the magnitude. Missing entries contribute zero. Each target in the numerical traversal has an exact witness. This permits a test of the original signed score at a tip using only sign bits, zero tests and the equalities of positions in the target code.
+
+| Module | Role in the draft |
+|---|---|
+| [RankSchedule](../MathProofs/HasseJump/RankSchedule.lean) and [CountSeed](../MathProofs/HasseJump/CountSeed.lean) | `Sheets.Ready` propagates numerical correctness and bag conditions to both routed children. `exact_target` uses the one-score invariant to obtain an attaining witness. `seed_code` recovers its weak order and sign. `unclipped_iff` detects equality with the clipped score. |
+| [CountTip](../MathProofs/HasseJump/CountTip.lean) and [CountTipCost](../MathProofs/HasseJump/CountTipCost.lean) | `leafLine_eq` identifies the masked product or empty sum at a tip. `pts_leafLine` charges the lookups, sign checks, permissions and parity, including signed representations of zero. |
+| [CountFork](../MathProofs/HasseJump/CountFork.lean) and [CountForkCost](../MathProofs/HasseJump/CountForkCost.lean) | `joinLine_eq` preserves the ordered product list. `pts_joinLine` costs the nested scans, projections, degree checks, addition and the sign from projected classes. |
+| [CountWrites](../MathProofs/HasseJump/CountWrites.lean) | With $m$ earlier instructions and $j$ rows following a target, its names are $(m+2j+2,m+2j+3)$. `writes_eq` gives both the appended instructions and the lookup invariant. `pts_writes` costs the two writes per row, including empty sums. |
+| [CountEmission](../MathProofs/HasseJump/CountEmission.lean) and [CountEmissionSpec](../MathProofs/HasseJump/CountEmissionSpec.lean) | The postorder log stores offsets and child sheets. `emitAll_eq` identifies the instruction sequence. `template_eq` includes the root fields. `count_template` gives the exact number of winners with a given prefix of at most $n^2$ bits. |
+| [CountEmissionCost](../MathProofs/HasseJump/CountEmissionCost.lean) | `pts_log` bounds the combined stack and log on arbitrary inputs. `pts_compile` gives a polynomial emitter on a supplied catalog with the original weights and vertex count. |
+| [CountPreparationTime](../MathProofs/HasseJump/CountPreparationTime.lean) | `template_time`, `prefix_time` and `indexed_time` include the search and generation of the catalog. `indexed_spec` gives both inverse laws on winners and valid binary indices. |
+
+For Hasse treewidth $w$, order size $n$, weights $W$ and argument $u$ the proposed bound is $C((w+2)^{73(w+1)}(n+|W|+|u|+1))^e$. The size estimate for the intermediate catalog uses the padded traversal. A single template serves every prefix in an indexing run. The objects are distinct maximum-score feasible required subsets, represented by row-major decision matrices. The draft leaves the implementation of the full score window open. See the [audit](../HasseJumpAudit.lean), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_emission_replay.py) and [verification record](../../VERIFY-196.md#tranche-38-checks).
