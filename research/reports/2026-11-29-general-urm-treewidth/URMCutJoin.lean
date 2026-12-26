@@ -6,8 +6,6 @@ variable {V : Type} [LinearOrder V] [Fintype V] {t n m k j : ℕ} {G : SimpleGra
     {M : Finset (Sym2 V)} {l r : NiceTD V} {f : V → Fin (t+1)}
     {x : Row (t+1) n m} {y : Row (t+1) k j} {ρ σ : V → ℚ} {φ ψ : ℚ ↪o ℚ}
 
-def unitScale : ℚ ↪o ℚ := OrderEmbedding.ofStrictMono id (fun _ _ h => h)
-
 /-- A single aligned code determines both the verdict and the rational
 interpretation of every surviving rank in the canonical parent. -/
 theorem join_step (h : (NiceTD.join l r).SubtreeValid G t)

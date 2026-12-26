@@ -6,6 +6,8 @@ variable {V : Type} [LinearOrder V] [Fintype V] {t n m : ℕ}
     {M : Finset (Sym2 V)} {td : NiceTD V} {f : V → Fin (t+1)}
     {x : Row (t+1) n m} {ρ : V → ℚ} {φ : ℚ ↪o ℚ}
 
+def unitScale : ℚ ↪o ℚ := OrderEmbedding.ofStrictMono id (fun _ _ h => h)
+
 /-- The branch code prescribes the *new* common rational coordinates
 of every old live pin. Off-bag padding need not obey the code. -/
 theorem Realized.on_code (a : Realized M td f x) (fit : Program.InjectiveOnBag td.bag f)
