@@ -798,7 +798,7 @@ two tagged exterior names failed. The three axiom reports for
 The first change after the PDF rebuild `99fb4f5e329e` explicitly
 projects the equality in the union to the ambient occurrence
 type before applying subtype extensionality to the two exterior
-names. This source repair awaits rechecking on bakkie.
+names. The next bakkie check passed this line.
 
 [Canon.writeKey_spec](URMCanonKey.lean) starts with dimensions
 and the payload of an arbitrary raw row. It returns the exact
@@ -819,13 +819,58 @@ includes gates for every key construction and the root query.
 The [signed report](SIGNED-COUNTING.md) gives the exact costs.
 
 The key circuits use fixed wiring for each set of dimensions.
-Producing the raw fields and operations, generating the fixed
-lists, preparing the sorted edge layout and implementing control
-and memory accesses still need bit-time bounds. The
+The next construction supplies the sorted edge layout and the
+selector bits.
+
+### Preparing the edge inputs and program (PARTIAL, Lean UNVERIFIED)
+
+The coordinator's bakkie check `verify-20261226j` at `b2334ca7d99a`
+reported one application type mismatch in
+[Trace.inflate](URMInflateRun.lean) at line 50 and one `sorryAx`
+in that theorem's dependencies. The first push after the PDF rebuild
+`89dc2fe545ca` simplifies [reopen](URMExterior.lean) on exterior
+names before composing the two equivalences. Every exterior name
+is active both before and after compression, so the added disjunct
+is false. The statement is unchanged. The fix needs a fresh check.
+
+[Dense.prepareBits](URMDensePrepare.lean) takes the endpoint words
+in introduction order, a record per unordered vertex pair in a
+fixed order, and binary instruction operands. The dimensions give
+the sizes of the two output arrays. The
+[carry test](URMDenseEndpoint.lean) and [switches](URMDenseIntroductions.lean)
+put each smaller endpoint first. A [membership test](URMDenseMembership.lean)
+marks each possible pair, loops included. A [right fold](URMDenseCompact.lean)
+keeps the marked records in the [numbering order](URMDenseOrder.lean).
+The [columns](URMDenseColumns.lean) give both masks, all weights and
+the guard for missing edges from [the same marks](URMDenseBank.lean).
+
+[Dense.arrange_spec](URMDenseLayout.lean) identifies the result
+with the sorted input bank, prefix, tags and extra masks. The
+[selector decoder](URMSelectorCodes.lean) uses the forward tags
+and binary register indices. It expands [both operands](URMSelectorPins.lean)
+of every record and the output pin into the
+[complete tape](URMSelectorStream.lean).
+[Dense.encoded_spec](URMDenseStream.lean) recovers both streams
+and [Dense.solver](URMDenseSolver.lean) transfers the guarded
+optimum, size counts and inverse laws under the earlier graph
+and weight hypotheses. [Dense.prepared_bounds](URMDensePrepare.lean)
+includes orientation, [selector costs](URMSelectorCost.lean)
+and the [measured counters](URMDenseTotal.lean) for one index
+direction. See the [signed report](SIGNED-COUNTING.md) for the formulas.
+
+Generating the fixed lists, raw fields, branch operations and
+binary operands, and implementing control and memory access still
+need bit-time bounds. Lean verification remains pending. The
 [TeX](../../../preprints/general-urm-treewidth/paper.tex) is
 updated. The PDF awaits the coordinator's build.
 
 ### Finite checks
+
+[urm-layout-audit.py](urm-layout-audit.py) compared bit operations
+with direct sorting on 90 introduction lists and 22,282,497 input
+assignments. On thirteen assembly fixtures it checked 1,052 layouts
+and reproduced 2,535,957 program bits, including the final pins.
+The writers share the schedule, literals and transition generator.
 
 [urm-canonical-bits-audit.py](urm-canonical-bits-audit.py)
 compared the circuit with direct orbit minimization on 27,386

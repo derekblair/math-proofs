@@ -836,12 +836,97 @@ $$
 The reference recurrence supplies the raw fields and the assembler
 supplies the operations. The sum covers one local key circuit per
 emission. It does not charge for evaluating the reference functions,
-generating and testing local branches, constructing the constant
-lists or preparing the input layout. Wiring, list control, temporary
-storage and head movements on a bit machine remain open. End-to-end
-time is still a written argument.
+generating and testing local branches or constructing the constant
+lists. The following draft adds input layout and selector gates.
+
+### Edge layout and binary operands (PARTIAL, Lean UNVERIFIED)
+
+Let $Z=|V|^2$, $v_*=1+\lfloor\log_2\max(1,|V|)\rfloor$ and
+$w_*=2v_*$. Use the increasing vertex index. For each of the
+$f\le D$ introductions compare both endpoint words and select
+the smaller-first concatenation. The [carry test](URMDenseEndpoint.lean)
+costs $6v_*$ and switching the two words costs another $6v_*$.
+The [list of occurrences](URMDenseIntroductions.lean) retains
+duplicates. The graph has $m$ distinct introduced pairs.
+
+Use $P\le Z$ input records, one per possible unordered pair
+including the diagonal, in [sorted order](URMDenseOrder.lean).
+Each supplies a code, a socket of $2+s$ bits and two additional
+mask bits. The shape gives the lengths $m$ and $g$ of the present
+and absent arrays. For each record [compare](URMDenseMembership.lean)
+its code to all $f$ introductions and OR the answers. Each trial
+uses $2w_*+1$ equality gates and one OR. Share the resulting
+membership bit among all fields.
+
+The [compaction circuit](URMDenseCompact.lean) uses fixed switches
+from right to left. Given a buffer of capacity $k$, select at
+every position between the previous buffer and the one obtained
+by prepending this record and dropping the last entry. The first
+$k$ matches in the suffix stay in order, also when fewer than $k$
+matches occur. The [column lemmas](URMDenseColumns.lean) apply this
+to the introduced pairs and, after one XOR per record, to the
+required bits of absent pairs. [Partitioning](URMDenseBank.lean)
+and [packing](URMDenseLayout.lean) recover the ordered tags, guard
+prefix, original bank and extra masks. Excluding orientation, the
+cost is
+$$
+\Lambda(P,f,g)=P\bigl(f(2w_*+2)+1+3(m(w_*+2+s+2)+g)\bigr).
+$$
+
+Use $\eta=1+\lfloor\log_2(3D)\rfloor+A$ bits per register address.
+The [capacity bound](URMSelectorCost.lean) uses $r\le 3D2^A$.
+For each [binary operand](URMSelectorPins.lean) take a literal,
+two enable bits and the two addresses. A [decoder](URMSelectorCodes.lean)
+compares each address to every candidate and ANDs with its
+enable. The edge candidates come from the packed array. The
+register candidates are the numbers below the current instruction
+count. An unused address contributes zeros regardless of its value.
+The [stream proof](URMSelectorStream.lean) reconstructs the whole
+tape with two operands per instruction and one final operand.
+The exact selector cost is
+$$
+\Sigma(r)=(2r+1)m(2w_*+2)+r^2(2\eta+2).
+$$
+
+[Dense.encoded_spec](URMDenseStream.lean) gives both streams and
+[Dense.solver](URMDenseSolver.lean) gives the same conclusions
+as `checked_program`. For $\ell=m$, the [combined bound](URMDenseTotal.lean)
+and [orientation cost](URMDensePrepare.lean) give
+$$
+\begin{aligned}
+ &12v_*f+\Lambda(P,f,g)+\Sigma(r)+P_{\rm can}+2g+P_{\rm key}
+   +\Phi_a(r)+X_m(r)\\
+ &\quad\le 12v_*D+\Lambda(Z,D,Z)+2Z\\
+ &\qquad+\bigl(\Sigma(3D)+(D+1)(Y_b+L_b)
+    +\Phi_a(3D)+X_m(3D)\bigr)2^{2A}.
+\end{aligned}
+$$
+The gate count includes unused selectors and repeated trials.
+The list charges cover one tape, the guard and one walk with its
+initial solve. These circuits start from encoded inputs of the
+specified shape. Producing the binary operands from the assembler,
+generating the fixed arrays and raw branch data, and implementing
+control, wiring and head movements still need time bounds in Lean.
+End-to-end bit time remains a written argument.
 
 ## 6. Checks and limits
+
+The [layout replay](urm-layout-audit.py) exhausts all endpoint
+lists of length zero through three on zero through two vertices.
+Of 90 lists, 60 repeat an unordered edge and 45 reverse at least
+one endpoint pair. All 22,282,497 assignments of the required,
+allowed, two weight and two extra mask bits per pair agreed with
+direct sorting, including 10,977,312 guard rejections. The circuit
+prices matched for every case. On thirteen trees the 1,052 layouts
+also matched, with 118,080 orientation, 439,200 membership and
+2,162,708 compaction gates. The two writers reproduced the same
+2,535,957 bits across 3,099 instructions and 6,211 pins. The replay
+uses $\max(1,\operatorname{bitlength}(r))$ register bits per program,
+which suffices for that actual length. It counted 216,968 edge gates
+and 54,576,636 register gates, including disabled positions. The
+writers share the assembly schedule, transition generator, literal
+fields and basic bit helpers. These finite checks give no Lean
+verification.
 
 The [canonicalization replay](urm-canonical-bits-audit.py) ran
 the gates in parallel across all raw rows of each shape. It used
