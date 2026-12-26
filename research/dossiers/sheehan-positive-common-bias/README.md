@@ -1,0 +1,17 @@
+# A common-bias Harris certificate for the degree-16 fixture
+
+**Scoped positive result, 2026-12-08.** On the explicit 384-vertex degree-16 construction in draft [#385](https://github.com/derekblair/math-proofs/pull/385), the atomic Harris criterion succeeds, with nonuniform per-atom weights and a common Bernoulli bias in **[0.2999, 0.3001]**, for **every** removed root. In contrast #385 rules out arbitrary positive weights on [0.3249,0.3251]. Thus the latter obstruction cannot be generalized from its certified interval to arbitrary common biases. This proves feasibility of the particular certificate method on this fixture only, not for all Hamiltonian 16-regular graphs or a solution to Sheehan.
+
+## A single certificate per parity of the removed root
+
+Use the finite simple red cycle and disjoint green 14-regular graph, rebuilt literally in the checker. Fix a prospective root parity A and let B be the opposite parity. In the circular model on the full cycle, encode every closed green neighborhood: every member in B must be zero and each member in A must have a red neighbor in B set to one. Deduplicate the resulting atoms with minimal transversals, omitting inconsistent ones. These are all neighborhoods before removing a root. For any particular root in A, the ordinary family D0 (neighborhoods avoiding the root) is a subset with identical atom encodings: root deletion changes none of the two cyclic B neighbors of any remaining A vertex. Thus positive weights satisfying the product inequality for the circular collection remain valid when restricted to D0 (loads only decrease).
+
+For the whole bias interval an atom with z zeros and y ones has probability at most (7001/10000)^z (3001/10000)^y. These separate endpoint maxima are conservative, not independent biases. Write this upper probability as n/d. On weights W_i/Q with Q=2^52, compute the opposite-atom sums on the integer W scale, and write L_i for the product of Q plus each relevant sum. The sufficient inequality for the ordinary family is exactly checked via n*L_i < (d-n)*W_i*Q^(z+y-1). Candidate weights come from 20 deterministic iterations with a slight upward inflation. Validity is entirely from the final exact inequalities, not from assuming convergence.
+
+## The removed-root neighborhoods are also covered
+
+For each actual root, rebuild the terminal atoms for neighborhoods containing it after deleting it, using identical B bits. At a Harris terminal assignment for D0 a terminal atom already resampled has probability zero; for every other atom, Corollary 2.6 of [Liu–Liu–Ning, arXiv:2611.06985v1](https://arxiv.org/pdf/2611.06985) bounds its probability by P_i times the conflict product. We sum an upper bound for **all** those atoms, even ones that might already be resampled. The product uses the larger parity-wide ordinary loads, so no root-specific underestimate is possible. The checker evaluates the union-bound numerator and denominator exactly. Below 17.5% for every root, so a terminal assignment meeting all neighborhoods exists with positive probability.
+
+## Reproduction
+
+Run `node check.cjs`. Parity-wide ordinary atom counts 13,388 and 13,384; 192 roots each. Smallest ordinary relative slack, rounded down, 1,997 and 2,358 parts per million. Largest terminal failure bound, rounded up, 174,617 and 174,336 parts per million, attained as computed upper bounds at roots 208 and 111. No author programs, actual randomized resampling, Lean, or independent review of this draft have been run. This is a separate draft; #385 remains frozen.
