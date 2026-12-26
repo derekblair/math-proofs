@@ -108,9 +108,9 @@ def through (r : Raw) (i j k : ℕ) : Bool :=
   let e := r.2.getD k (0,0)
   let a := r.1 + 2*k
   let b := a + 1
-  (decide (i = e.1) && decide (j = e.2)) ||
-  (decide (i = e.1) && decide (j = a)) ||
-  (decide (i = a) && decide (j = b)) ||
+  (((decide (i = e.1) && decide (j = e.2)) ||
+    (decide (i = e.1) && decide (j = a))) ||
+    (decide (i = a) && decide (j = b))) ||
   (decide (i = b) && decide (j = e.2))
 
 def cell (r : Raw) (i j : ℕ) : Bool :=

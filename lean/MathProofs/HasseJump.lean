@@ -64,6 +64,7 @@ import MathProofs.HasseJump.SixCycle
 import MathProofs.HasseJump.SixCycleWidth
 import MathProofs.HasseJump.SixCycleCode
 import MathProofs.HasseJump.SixCycleReduction
+import MathProofs.HasseJump.SixCycleCost
 import MathProofs.HasseJump.ScheduleSearch
 import MathProofs.HasseJump.SeekCost
 import MathProofs.HasseJump.GuessCheck
