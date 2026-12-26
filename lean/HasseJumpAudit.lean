@@ -890,6 +890,31 @@ example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps t
 
 end TraversalChecks
 
+section ModulatorChecks
+open HasseJump.Modulator
+
+example (x : Source) :
+    let y := query x
+    y.val.2.1.length = 2 * x.val.2.length ∧
+      jumpNumber y.val.1 = x.val.1.code.N - 1 ∧ KnownPairs y.val.1.code ∧
+      minJumpCountCode y.val.1.code = x.val.1.code.count :=
+  ⟨query_param x,jumpNumber_lift x.val.1,knownPairs_lift _ x.val.1.isPoset,query_count x⟩
+
+example (M : CostModel) (h : FPTComputable M forests fun y : Target =>
+    minJumpCountCode y.val.1.code) : FPTComputable M stars fun x : Source => x.val.1.code.count :=
+  extensions_of_minJump h
+
+#print axioms Modulator.length_double
+#print axioms Modulator.bounds_double
+#print axioms Modulator.query_count
+#print axioms Modulator.query_param
+#print axioms Modulator.query_size
+#print axioms Modulator.pts_query
+#print axioms Modulator.source_size
+#print axioms Modulator.extensions_of_minJump
+
+end ModulatorChecks
+
 section SixCycleChecks
 open HasseJump.SixCycle
 
@@ -1078,5 +1103,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 141 || decls == 0 then throwError "Expected 141 project modules, found {mods}"
+  if mods != 142 || decls == 0 then throwError "Expected 142 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
