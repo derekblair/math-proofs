@@ -120,11 +120,12 @@ theorem buildTree_spec (α w : ℕ) (t : Represents h d p (route N d vs).1)
       rw [← Sparse.partition vs,arcs_split N hj,card_union_of_disjoint hj,directoryFee]
       ring
 
-def buildArchive (α : ℕ) (o : Order (Fin n)) (N : Input n) :=
-  let v := restore n (Arena.compile o N)
-  let w := word n (Arena.entries N)
+def buildResident (α w : ℕ) (o : Order (Fin n)) (v : Image n) :=
   let z := buildTree α w v.mem (depth o) o.vertices v.root
   (z.1,v.mem.ticks*traffic w + bankCharge n + z.2)
+
+def buildArchive (α : ℕ) (o : Order (Fin n)) (N : Input n) :=
+  buildResident α (word n (Arena.entries N)) o (restore n (Arena.compile o N))
 
 def archiveBudget (n m r α : ℕ) :=
   let w := word n m
