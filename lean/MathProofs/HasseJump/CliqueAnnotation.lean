@@ -71,7 +71,8 @@ def questions (ks : List K) : Term V K → List (Test V)
   | .fork a b =>
     (questions ks a ++ questions ks b) ++
       ((ks.product ks).map (paired a b) ++ (ks.product ks).map (paired b a))
-  | .paint _ _ a | .link _ _ a => questions ks a
+  | .paint _ _ a => questions ks a
+  | .link _ _ a => questions ks a
 
 variable {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt] {D : V → V → Prop}
 

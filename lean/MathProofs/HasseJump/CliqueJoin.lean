@@ -29,14 +29,8 @@ variable [DecidableEq V] [DecidableEq K] [Fintype V]
 
 def crossPairs (ks : List (Hue K)) (w : Term V (Hue K)) :=
   (ks.product ks).filter fun p => decide
-    (p.1.2.1 ≠ p.2.2.1 ∧ ∃ x ∈ w.verts, ∃ y ∈ w.verts,
+    (p.1.2.1 ≠ p.2.2.1 ∧ ∃ x y, x ∈ w.verts ∧ y ∈ w.verts ∧
       w.color x = p.1 ∧ w.color y = p.2 ∧ D x y)
-
-def remains (w : Term V (Hue K)) (i : Hue K) :=
-  decide (∃ x ∈ w.verts, w.color x = i ∧ sends D w.verts x = true)
-
-def finish (ks : List (Hue K)) (s : Bool) (w : Term V (Hue K)) :=
-  paints (move s) ks (paints (lowerBit (remains D w)) ks (links (crossPairs D ks w) w))
 
 variable {D} {t : Term V K} {w : Term V (Hue K)} {ks : List (Hue K)}
 
@@ -44,12 +38,22 @@ theorem cross_ne (p : Hue K × Hue K) (hp : p ∈ crossPairs D ks w) : p.1 ≠ p
   have h := (of_decide_eq_true (List.mem_filter.mp hp).2).1
   exact fun e => h (congrArg (fun q : Hue K => q.2.1) e)
 
+variable (D)
+
+def remains (w : Term V (Hue K)) (i : Hue K) :=
+  decide (∃ x ∈ w.verts, w.color x = i ∧ sends D w.verts x = true)
+
+def finish (ks : List (Hue K)) (s : Bool) (w : Term V (Hue K)) :=
+  paints (move s) ks (paints (lowerBit (remains D w)) ks (links (crossPairs D ks w) w))
+
+variable {D}
+
 theorem Ready.cross (h : Ready D t w) (all : ∀ a, a ∈ ks)
     {x y : V} (hx : x ∈ w.verts) (hy : y ∈ w.verts) :
     (w.color x,w.color y) ∈ crossPairs D ks w ↔ bank w x ≠ bank w y ∧ D x y := by
   simp only [crossPairs,List.mem_filter,List.mem_product,all,true_and,decide_eq_true_eq]
   constructor
-  · rintro ⟨ne,a,ha,b,hb,ea,eb,ab⟩
+  · rintro ⟨ne,a,b,ha,hb,ea,eb,ab⟩
     have diff : bank w x ≠ bank w y := ne
     have ax : bank w a = bank w x := congrArg (fun q : Hue K => q.2.1) ea
     have by' : bank w b = bank w y := congrArg (fun q : Hue K => q.2.1) eb
@@ -58,7 +62,7 @@ theorem Ready.cross (h : Ready D t w) (all : ∀ a, a ∈ ks)
     have xy : bank w x ≠ bank w b := by rw [by']; exact diff
     exact ⟨diff,(h.copies b hb y hy eb x (Or.inr xy)).2.mp xb⟩
   · rintro ⟨ne,xy⟩
-    exact ⟨ne,x,hx,y,hy,rfl,rfl,xy⟩
+    exact ⟨ne,x,y,hx,hy,rfl,rfl,xy⟩
 
 theorem Ready.bit (h : Ready D t w) {x : V} (hx : x ∈ w.verts) :
     ((w.color x).2.2 && remains D w (w.color x)) = sends D w.verts x := by

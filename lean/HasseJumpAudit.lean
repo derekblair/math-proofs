@@ -986,6 +986,90 @@ example : FastJump treeModel → FastFeedback treeModel := feedback_of_jump
 
 end SixCycleChecks
 
+section CliqueChecks
+open HasseJump.Clique
+
+example {V : Type} [Fintype V] [DecidableEq V] {k : ℕ}
+    (lt : V → V → Prop) [DecidableRel lt] [IsStrictOrder V lt]
+    (t : Term V (Fin k)) (h : t.Presents false (HasseAdj lt)) :
+    Fintype.card (Hue (Fin k)) = 4*k ∧
+    (orient lt t).Presents true (Covers lt) ∧
+    (orient lt t).nodes ≤ t.nodes * (4*k+1)^2 := by
+  have result := orient_correct (lt := lt) h
+  exact ⟨palette_card k,result.1,result.2.2⟩
+
+example {V : Type} [Fintype V] [DecidableEq V] {k : ℕ}
+    (lt : V → V → Prop) [DecidableRel lt] [IsStrictOrder V lt]
+    (t : Term V (Fin k)) (h : t.Presents false (HasseAdj lt))
+    (s : Finset (V → V → Bool)) (ok : ∀ S ∈ s, Feasible (coversB lt) S) :
+    Separates (questions (palette k) (orient lt t)) s :=
+  questions_separate (lt := lt) (D := Covers lt) palette_all (fun _ _ e => e) (fun _ _ e => e.1)
+    (orient_correct (lt := lt) h).1 s ok
+
+#print axioms Clique.Term.edgeBit_iff
+#print axioms Clique.Term.Presents.context
+#print axioms Clique.Term.Context.paint
+#print axioms Clique.Term.Context.link
+#print axioms Clique.Term.Context.child
+#print axioms Clique.Term.Context.left
+#print axioms Clique.Term.Context.right
+#print axioms Clique.Term.nodes_links
+#print axioms Clique.Term.nodes_paints
+#print axioms Clique.Term.paints_spec
+#print axioms Clique.Term.links_spec
+#print axioms Clique.shortcut
+#print axioms Clique.sends_iff
+#print axioms Clique.profile
+#print axioms Clique.Tracks.twins
+#print axioms Clique.fork_ready
+#print axioms Clique.lower_idem
+#print axioms Clique.cross_ne
+#print axioms Clique.Ready.cross
+#print axioms Clique.Ready.bit
+#print axioms Clique.Ready.finish
+#print axioms Clique.finish_nodes
+#print axioms Clique.palette_all
+#print axioms Clique.palette_length
+#print axioms Clique.palette_card
+#print axioms Clique.change_idem
+#print axioms Clique.convert_tracks
+#print axioms Clique.convert_nodes
+#print axioms Clique.orient_correct
+#print axioms Clique.Below.context
+#print axioms Clique.port_unique
+#print axioms Clique.port_bound
+#print axioms Clique.dag_ports
+#print axioms Clique.oriented_ports
+#print axioms Clique.read_cross
+#print axioms Clique.questions_agree
+#print axioms Clique.questions_separate
+#print axioms Clique.questions_length
+#print axioms Clique.annotationCount_eq
+#print axioms Clique.annotation_inverse
+
+-- The bottom and top share one undirected label. Both directions are needed
+-- across the root cut. The final recolouring forgets the original split.
+#eval show IO Unit from do
+  let t : Term (Fin 4) (Fin 2) := .paint 1 0 (.link 0 1
+    (.fork (.fork (.leaf 0 0) (.leaf 3 0)) (.fork (.leaf 1 1) (.leaf 2 1))))
+  let lt := fun x y : Fin 4 => (x = 0 ∧ y ≠ 0) ∨ (x ≠ 3 ∧ y = 3)
+  let u := orient lt t
+  let xs := List.finRange 4
+  let arcs := (xs.product xs).filter fun e => u.edgeBit true e.1 e.2
+  unless arcs == [(0,1),(0,2),(1,3),(2,3)] &&
+      xs.all (fun x => u.color x == (0,false,false)) && decide (u.nodes ≤ t.nodes * 81) do
+    throw (IO.userError "incorrect orientation of a two-label diamond")
+  let S := fun x y : Fin 4 => decide ((x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 3))
+  let qs := questions (palette 2) u
+  unless qs.length == 392 && (qs.filter (fun q => q S)).length == 6 do
+    throw (IO.userError "diamond path must set four flags and two pairings")
+  let zero : Term (Fin 0) (Fin 1) := .empty 0
+  let emptyTerm := orient (fun _ _ : Fin 0 => False) zero
+  unless emptyTerm.nodes == 1 && (questions (palette 1) emptyTerm).isEmpty do
+    throw (IO.userError "empty expression")
+
+end CliqueChecks
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -1135,5 +1219,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 144 || decls == 0 then throwError "Expected 144 project modules, found {mods}"
+  if mods != 153 || decls == 0 then throwError "Expected 153 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

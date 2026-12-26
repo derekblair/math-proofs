@@ -41,26 +41,26 @@ theorem change_idem (i j : K) (q : Hue K) :
 
 variable [DecidableEq V] [Fintype V]
 
-def convert (D : V → V → Prop) [DecidableRel D] (ks : List (Hue K)) :
+def directedTerm (D : V → V → Prop) [DecidableRel D] (ks : List (Hue K)) :
     Term V K → Bool → Term V (Hue K)
   | .empty i, s => .empty (i,s,false)
   | .leaf x i, s => .leaf x (i,s,sends D {x} x)
-  | .fork l r, s => finish D ks s (.fork (convert D ks l false) (convert D ks r true))
-  | .paint i j t, s => paints (changeName i j) ks (convert D ks t s)
-  | .link _ _ t, s => convert D ks t s
+  | .fork l r, s => finish D ks s (.fork (directedTerm D ks l false) (directedTerm D ks r true))
+  | .paint i j t, s => paints (changeName i j) ks (directedTerm D ks t s)
+  | .link _ _ t, s => directedTerm D ks t s
 
 theorem convert_tracks {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt]
     {ks : List (Hue K)} (all : ∀ a, a ∈ ks) (t : Term V K)
     (ctx : t.Context false (und (Covers lt))) (s : Bool) :
-    Tracks (Covers lt) t s (convert (Covers lt) ks t s) := by
+    Tracks (Covers lt) t s (directedTerm (Covers lt) ks t s) := by
   induction t generalizing s with
   | empty i =>
-    rw [convert]
+    rw [directedTerm]
     refine ⟨trivial,rfl,?_,?_⟩
     · simp [verts]
     · simp [verts]
   | leaf x i =>
-    rw [convert]
+    rw [directedTerm]
     refine ⟨trivial,rfl,?_,?_⟩
     · simp [verts,color]
     · intro a ha b hb
@@ -69,49 +69,49 @@ theorem convert_tracks {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder 
       subst b
       exact iff_of_false id (fun h => irrefl_of lt x h.1)
   | fork l r il ir =>
-    rw [convert]
+    rw [directedTerm]
     exact (fork_ready ctx (il (s := false) ctx.left) (ir (s := true) ctx.right)).finish all s
   | paint i j t ih =>
     have child := ih (s := s) ctx.paint
     have step := paints_spec _ (change_idem i j) ks all _ child.valid
-    rw [convert]
+    rw [directedTerm]
     refine ⟨step.valid,step.support.trans child.support,?_,?_⟩
     · intro x hx
       exact (step.colors x).trans (congrArg (changeName i j) (child.colors x hx))
     · intro x hx y hy
       exact (step.arcs x y).trans (child.arcs x hx y hy)
   | link i j t ih =>
-    rw [convert]
+    rw [directedTerm]
     have child := ih (s := s) ctx.link
     exact ⟨child.valid,child.support,child.colors,child.arcs⟩
 
 theorem convert_nodes (D : V → V → Prop) [DecidableRel D]
     (ks : List (Hue K)) (t : Term V K) (s : Bool) :
-    (convert D ks t s).nodes ≤ t.nodes * (ks.length + 1)^2 := by
+    (directedTerm D ks t s).nodes ≤ t.nodes * (ks.length + 1)^2 := by
   have factor : (ks.length + 1)^2 = ks.length * ks.length + 2 * ks.length + 1 := by ring
   rw [factor]
   induction t generalizing s with
-  | empty i => rw [convert,nodes,nodes,one_mul]; omega
-  | leaf x i => rw [convert,nodes,nodes,one_mul]; omega
+  | empty i => rw [directedTerm,nodes,nodes,one_mul]; omega
+  | leaf x i => rw [directedTerm,nodes,nodes,one_mul]; omega
   | fork l r il ir =>
-    rw [convert]
+    rw [directedTerm]
     apply (finish_nodes _ _ _ _).trans
     rw [nodes,nodes,Nat.add_mul,Nat.add_mul,one_mul]
     have left := il false
     have right := ir true
     omega
   | paint i j t ih =>
-    rw [convert]
+    rw [directedTerm]
     apply (nodes_paints _ _ _).trans
     rw [nodes,Nat.add_mul,one_mul]
     have child := ih s
     omega
   | link i j t ih =>
-    rw [convert,nodes,Nat.add_mul]
+    rw [directedTerm,nodes,Nat.add_mul]
     exact (ih s).trans (Nat.le_add_right _ _)
 
 def orient {k : ℕ} (lt : V → V → Prop) [DecidableRel lt] (t : Term V (Fin k)) :=
-  convert (Covers lt) (palette k) t false
+  directedTerm (Covers lt) (palette k) t false
 
 /-- The resulting syntax has the original vertex names and base colours.
 Every operation is an ordinary clique-width instruction. -/

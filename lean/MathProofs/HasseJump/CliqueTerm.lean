@@ -22,45 +22,73 @@ namespace Term
 variable {V K : Type}
 
 def nodes : Term V K → ℕ
-  | .empty _ | .leaf _ _ => 1
-  | .fork l r => l.nodes + r.nodes + 1
-  | .paint _ _ t | .link _ _ t => t.nodes + 1
+  | .empty _ => 1
+  | .leaf _ _ => 1
+  | .fork l r => nodes l + nodes r + 1
+  | .paint _ _ t => nodes t + 1
+  | .link _ _ t => nodes t + 1
 
 variable [DecidableEq V]
 
 def verts : Term V K → Finset V
   | .empty _ => ∅
   | .leaf x _ => {x}
-  | .fork l r => l.verts ∪ r.verts
-  | .paint _ _ t | .link _ _ t => t.verts
+  | .fork l r => verts l ∪ verts r
+  | .paint _ _ t => verts t
+  | .link _ _ t => verts t
 
 def Valid : Term V K → Prop
-  | .empty _ | .leaf _ _ => True
-  | .fork l r => l.Valid ∧ r.Valid ∧ ∀ x ∈ l.verts, x ∉ r.verts
-  | .paint _ _ t => t.Valid
-  | .link i j t => t.Valid ∧ i ≠ j
+  | .empty _ => True
+  | .leaf _ _ => True
+  | .fork l r => Valid l ∧ Valid r ∧ ∀ x ∈ l.verts, x ∉ r.verts
+  | .paint _ _ t => Valid t
+  | .link i j t => Valid t ∧ i ≠ j
 
 variable [DecidableEq K]
 
 def recode (i j a : K) := if a = i then j else a
 
 def color : Term V K → V → K
-  | .empty i, _ | .leaf _ i, _ => i
-  | .fork l r, x => if x ∈ l.verts then l.color x else r.color x
-  | .paint i j t, x => recode i j (t.color x)
-  | .link _ _ t, x => t.color x
+  | .empty i, _ => i
+  | .leaf _ i, _ => i
+  | .fork l r, x => if x ∈ l.verts then color l x else color r x
+  | .paint i j t, x => recode i j (color t x)
+  | .link _ _ t, x => color t x
 
 def rect (directed : Bool) (i j a b : K) : Prop :=
   (a = i ∧ b = j) ∨ (directed = false ∧ a = j ∧ b = i)
 
 def edge (directed : Bool) : Term V K → V → V → Prop
-  | .empty _, _, _ | .leaf _ _, _, _ => False
+  | .empty _, _, _ => False
+  | .leaf _ _, _, _ => False
   | .fork l r, x, y =>
-    (x ∈ l.verts ∧ y ∈ l.verts ∧ l.edge directed x y) ∨
-    (x ∈ r.verts ∧ y ∈ r.verts ∧ r.edge directed x y)
-  | .paint _ _ t, x, y => t.edge directed x y
+    (x ∈ l.verts ∧ y ∈ l.verts ∧ edge directed l x y) ∨
+    (x ∈ r.verts ∧ y ∈ r.verts ∧ edge directed r x y)
+  | .paint _ _ t, x, y => edge directed t x y
   | .link i j t, x, y =>
-    t.edge directed x y ∨ rect directed i j (t.color x) (t.color y)
+    edge directed t x y ∨ rect directed i j (t.color x) (t.color y)
+
+/-- Boolean interpreter for inspecting the emitted instructions. -/
+def edgeBit (d : Bool) : Term V K → V → V → Bool
+  | .empty _, _, _ => false
+  | .leaf _ _, _, _ => false
+  | .fork l r, x, y =>
+    (decide (x ∈ l.verts ∧ y ∈ l.verts) && edgeBit d l x y) ||
+    (decide (x ∈ r.verts ∧ y ∈ r.verts) && edgeBit d r x y)
+  | .paint _ _ t, x, y => edgeBit d t x y
+  | .link i j t, x, y =>
+    edgeBit d t x y || decide ((t.color x = i ∧ t.color y = j) ∨
+      (d = false ∧ t.color x = j ∧ t.color y = i))
+
+theorem edgeBit_iff (t : Term V K) (d : Bool) (x y : V) :
+    t.edgeBit d x y = true ↔ t.edge d x y := by
+  induction t with
+  | empty i => simp [edgeBit,edge]
+  | leaf z i => simp [edgeBit,edge]
+  | fork l r il ir =>
+    simp only [edgeBit,edge,Bool.or_eq_true,Bool.and_eq_true,decide_eq_true_eq,il,ir,and_assoc]
+  | paint i j t ih => exact ih
+  | link i j t ih => simp only [edgeBit,edge,rect,Bool.or_eq_true,decide_eq_true_eq,ih]
 
 def Presents (t : Term V K) (d : Bool) (G : V → V → Prop) : Prop :=
   t.Valid ∧ (∀ x, x ∈ t.verts) ∧ ∀ x y, t.edge d x y ↔ G x y
