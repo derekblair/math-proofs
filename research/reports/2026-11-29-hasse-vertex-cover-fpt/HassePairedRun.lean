@@ -81,4 +81,13 @@ theorem pairedEvaluation_degree : pairedEvaluation.exponent = 10 := by
   rw [pairedPrograms_degree]
   <;> rfl
 
+/-- One binary-stack machine, including the header, output and halt,
+with no supplied program, cover, samples or matrix witnesses. -/
+theorem countingTime : BooleanTime 10 := by
+  have run := programTime pairedRecords.seeded.complete.complete.programs
+  rw [pairedPrograms_degree] at run
+  exact run
+
+theorem finiteCountingFPT : FiniteAlphabetFPT := countingTime.finite
+
 end HasseCounting.Stack.SampleSweep

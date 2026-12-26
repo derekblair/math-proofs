@@ -1643,6 +1643,12 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.loop_inj
 #print axioms HasseCounting.Stack.SampleSweep.stage
 #print axioms HasseCounting.Stack.SampleSweep.bounded
+#print axioms HasseCounting.Stack.SampleSweep.retained_succ_le
+#print axioms HasseCounting.Stack.SampleSweep.lagFactor
+#print axioms HasseCounting.Stack.SampleSweep.lagFactor_prim
+#print axioms HasseCounting.Stack.SampleSweep.lag_bound
+#print axioms HasseCounting.Stack.SampleSweep.pointCost_bound
+#print axioms HasseCounting.Stack.SampleSweep.programTime
 #print axioms HasseCounting.Stack.SampleSweep.headline
 #print axioms HasseCounting.Stack.SampleSweep.finish_runs
 #print axioms HasseCounting.Stack.SampleSweep.finish_bound
@@ -2297,3 +2303,5 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.pairedLevels_degree
 #print axioms HasseCounting.Stack.SampleSweep.pairedPrograms_degree
 #print axioms HasseCounting.Stack.SampleSweep.pairedEvaluation_degree
+#print axioms HasseCounting.Stack.SampleSweep.countingTime
+#print axioms HasseCounting.Stack.SampleSweep.finiteCountingFPT

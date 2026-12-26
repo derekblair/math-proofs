@@ -108,6 +108,13 @@ theorem cleanup_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
 theorem raise {x a L d D : ℕ} (h : x ≤ a*L^d) (hl : 1 ≤ L) (hd : d ≤ D) :
     x ≤ a*L^D := h.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hl hd))
 
+theorem retained_succ_le (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
+    (Reader.retained I).length + 1 ≤ Reader.countFactor k * ((encodeInput I).length+1) := by
+  refine le_trans ?_ (limit_bound I hk)
+  unfold Reader.retained limit
+  rw [vertex_card]
+  exact Nat.add_le_add_right (Reader.kept_length_le _ _) _
+
 noncomputable def bounded (P : Programs) : Points.EvalStageBounded Bus loop layout lag (.work .wd) (.work .out) where
   stage := stage P
   bcount := Reader.countFactor
@@ -119,13 +126,9 @@ noncomputable def bounded (P : Programs) : Points.EvalStageBounded Bus loop layo
   hcount := by
     intro I k hk
     change (Reader.retained I).length ≤ _
-    have h : (Reader.retained I).length ≤ limit I + 1 := by
-      unfold Reader.retained limit
-      rw [vertex_card]
-      exact (Reader.kept_length_le _ _).trans (Nat.le_succ _)
     apply raise (d := 1) _ (by omega) (by omega)
     rw [pow_one]
-    exact h.trans (limit_bound I hk)
+    exact (Nat.le_succ _).trans (retained_succ_le I hk)
   hpwidth := fun I _ hk => raise (Reader.width_bound I hk) (by omega) (by omega)
   hcost := by
     intro I k hk
@@ -152,11 +155,51 @@ theorem loop_inj : Function.Injective loop := by
     | _ => .width
   exact Function.LeftInverse.injective (g := back) (by intro u; cases u <;> rfl)
 
-/-- The port obligations are discharged on this fixed bank. -/
-theorem headline (P : Programs) : HasseCoverCountingFPT := by
-  refine Points.headline_of_eval (bounded P) unit (slot z) (slot tmp) (slot aux) (slot save)
+/-- Charge count and width separately. The Lagrange routine is cubic in
+the number of retained samples and quadratic in their word width. -/
+def lagFactor (k : ℕ) :=
+  2^12 * (Reader.countFactor k)^3 * (8 * Reader.scale (2*k)^3 + 1)^2
+
+theorem lagFactor_prim : Nat.Primrec lagFactor :=
+  HasseCounting.times
+    (HasseCounting.times (Nat.Primrec.const (2^12))
+      (power Reader.countFactor_primitive (Nat.Primrec.const 3)))
+    (power (plus Reader.width_primitive (Nat.Primrec.const 1)) (Nat.Primrec.const 2))
+
+theorem lag_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
+    Lagrange.lagrangeCost (Reader.retained I).length (width I) (Points.interpWidth I.n) ≤
+      lagFactor k * ((encodeInput I).length+1)^9 := by
+  let L := (encodeInput I).length+1
+  let W := 8 * Reader.scale (2*k)^3
+  have wide : Points.interpWidth I.n ≤ width I := Reader.width_output _ _
+  have hw : width I + 1 ≤ (W+1)*L^3 := by
+    rw [Nat.add_mul,Nat.one_mul]
+    exact Nat.add_le_add (Reader.width_bound I hk) (Nat.one_le_pow _ _ (Nat.succ_pos _))
+  refine (Lagrange.lagrangeCost_bound _ _ _ ((Points.interpWidth_pos _).trans wide) wide).trans ?_
+  calc
+    _ ≤ 2^12 * (Reader.countFactor k * L)^3 * ((W+1)*L^3)^2 :=
+      Nat.mul_le_mul (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (retained_succ_le I hk) _))
+        (Nat.pow_le_pow_left hw _)
+    _ = _ := by unfold lagFactor W L; ring
+
+theorem pointCost_bound (P : Programs) (I : Input) (k : ℕ) (hk : hasCoverAtMost I k) :
+    (Points.pointOf (stage P)).cost I ≤
+      ((bounded P).bcost k + lagFactor k) * ((encodeInput I).length+1)^max 9 (P.degree+1) := by
+  have le : (bounded P).exponent ≤ max 9 (P.degree+1) := by
+    change max 5 (P.degree+1) ≤ _
+    omega
+  rw [Nat.add_mul]
+  exact Nat.add_le_add (raise ((bounded P).hcost I k hk) (Nat.succ_pos _) le)
+    (raise (lag_bound I hk) (Nat.succ_pos _) (le_max_left _ _))
+
+/-- The fixed wiring adds no further power of input length. -/
+theorem programTime (P : Programs) : BooleanTime (max 9 (P.degree+1)) := by
+  rw [show max 9 (P.degree+1) = max 5 (max 9 (P.degree+1)) by omega]
+  refine Points.time_of_points (Points.pointOf (stage P)) unit (slot z) (slot tmp) (slot aux) (slot save)
     (slot one) (slot point) (slot base) (slot total) (by decide) ?_
     (.work .spare) (.work .acc) (slot tmp) loop_inj rfl rfl ?_ ?_ (by decide) ?_ ?_
+    (fun k => (bounded P).bcost k + lagFactor k) (max 9 (P.degree+1))
+    (plus (bounded P).primrec.2.2 lagFactor_prim) (pointCost_bound P)
   · intro x hx
     change x ∈ scratch
     simp only [unit,Arith.Wiring.list,List.mem_cons,List.not_mem_nil,or_false] at hx
@@ -175,5 +218,8 @@ theorem headline (P : Programs) : HasseCoverCountingFPT := by
     change x ∈ scratch
     simp only [unit,Arith.Wiring.list,List.mem_cons,List.not_mem_nil,or_false] at hx
     rcases hx with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> simp [scratch_mem,slot]
+
+theorem headline (P : Programs) : HasseCoverCountingFPT :=
+  (programTime P).original
 
 end HasseCounting.Stack.SampleSweep
