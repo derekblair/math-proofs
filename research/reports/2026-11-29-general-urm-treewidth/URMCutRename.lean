@@ -57,12 +57,14 @@ theorem forest_safe {p : I → V × V} [Finite I] (w : I → Score)
   intro i _ _ path
   exact h i trivial (transport id (fun j hj => direct j ⟨trivial,hj.2.2⟩) path)
 
-theorem canonical_scale (x : Row b n m) (φ : ℚ ↪o ℚ) :
+theorem canonical_maps (x : Row b n m) (φ : ℚ ↪o ℚ) :
     ∃ ψ : ℚ ↪o ℚ,
       (∀ i, x.1 i = true → ψ (vertexRank (canonical x) i : ℚ) = φ (vertexRank x i : ℚ)) ∧
       readRanks (canonical x) ψ = readRanks x φ ∧
-      ∀ s : B → Fin b, cuts (rowNet (canonical x) ψ) (side s n) =
-        cuts (rowNet x φ) (side s n) := by
+      ∃ (f : Equiv.Perm (Fin n)) (g : Equiv.Perm (Fin m)),
+        (∀ i, Same ((x.2.2.1 i).map (Sum.map id f) (Sum.map id f))
+          ((canonical x).2.2.1 (g i))) ∧
+        ∀ i, scaled ψ (segment (canonical x) (g i)) = scaled φ (segment x i) := by
   have h := canonical_label x
   unfold label at h
   obtain ⟨f,g,eq⟩ := (key_eq _ _ _ _ _ _).mp h
@@ -93,8 +95,6 @@ theorem canonical_scale (x : Row b n m) (φ : ℚ ↪o ℚ) :
       exact iff_of_true (mem_image.mpr ⟨e.symm i,mem_univ _,e.apply_symm_apply _⟩) (mem_univ _)
     rw [← image,image_image]
     exact image_congr (fun i _ => hψ i)
-  intro s
-  symm
   let a : Vertex b n → Vertex b n := Sum.map id f
   have inj : Function.Injective a := by
     rintro (i|i) (j|j) h <;> simp [a] at h ⊢ <;> assumption
@@ -102,8 +102,7 @@ theorem canonical_scale (x : Row b n m) (φ : ℚ ↪o ℚ) :
     rintro (i|i)
     · exact ⟨.inl i,rfl⟩
     · exact ⟨.inr (f.symm i),by simp [a]⟩
-  refine rename_cuts _ _ _ _ a g inj (fun _ => rfl) (fun _ _ => trivial)
-    (fun j _ => ⟨g.symm j,trivial,g.apply_symm_apply _⟩) ?_ ?_
+  refine ⟨f,g,?_,?_⟩
   · intro i
     apply same_of_incidence
     intro z
@@ -119,8 +118,24 @@ theorem canonical_scale (x : Row b n m) (φ : ℚ ↪o ℚ) :
       toLex (φ ((x.2.2.2.2 (.inr i)).val : ℚ),!x.2.2.2.1 i)
     rw [bit,rank]
 
+theorem canonical_scale (x : Row b n m) (φ : ℚ ↪o ℚ) :
+    ∃ ψ : ℚ ↪o ℚ,
+      (∀ i, x.1 i = true → ψ (vertexRank (canonical x) i : ℚ) = φ (vertexRank x i : ℚ)) ∧
+      readRanks (canonical x) ψ = readRanks x φ ∧
+      ∀ s : B → Fin b, cuts (rowNet (canonical x) ψ) (side s n) =
+        cuts (rowNet x φ) (side s n) := by
+  obtain ⟨ψ,bag,image,f,g,ends,score⟩ := canonical_maps x φ
+  refine ⟨ψ,bag,image,fun s => ?_⟩
+  symm
+  let a : Vertex b n → Vertex b n := Sum.map id f
+  have inj : Function.Injective a := by
+    rintro (i|i) (j|j) h <;> simp [a] at h ⊢ <;> assumption
+  exact rename_cuts _ _ _ _ a g inj (fun _ => rfl) (fun _ _ => trivial)
+    (fun j _ => ⟨g.symm j,trivial,g.apply_symm_apply _⟩) ends score
+
 end URMForestLift.Reduction.Cut
 #print axioms URMForestLift.Reduction.Cut.rename_cuts
 #print axioms URMForestLift.Reduction.Cut.readRanks_eq
 #print axioms URMForestLift.Reduction.Cut.forest_safe
+#print axioms URMForestLift.Reduction.Cut.canonical_maps
 #print axioms URMForestLift.Reduction.Cut.canonical_scale

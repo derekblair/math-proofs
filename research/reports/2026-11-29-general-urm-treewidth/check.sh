@@ -56,6 +56,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMIncTrace \
         URMIncBranch \
         URMIncUnique \
+        URMIncNames \
+        URMIncPack \
+        URMIncScan \
         URMLevelOrder \
         URMLevelRoute \
         URMLevelMix \
