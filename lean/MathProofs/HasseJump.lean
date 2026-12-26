@@ -43,6 +43,7 @@ import MathProofs.HasseJump.BinaryIndexCost
 import MathProofs.HasseJump.CountWord
 import MathProofs.HasseJump.CountProgram
 import MathProofs.HasseJump.CountOutput
+import MathProofs.HasseJump.CountIndex
 import MathProofs.HasseJump.SignedDecisions
 import MathProofs.HasseJump.OptimalFamily
 import MathProofs.HasseJump.StarLift

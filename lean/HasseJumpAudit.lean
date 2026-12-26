@@ -1802,6 +1802,13 @@ section CountAudit
 #print axioms CountProgram.finish_eq
 #print axioms CountProgram.separator
 #print axioms CountProgram.expression
+#check CountProgram.answers
+#check CountProgram.inverse
+#check CountProgram.walk_time
+#print axioms CountProgram.pts_reply
+#print axioms CountProgram.answers
+#print axioms CountProgram.inverse
+#print axioms CountProgram.walk_time
 
 example (M : CostModel) :
     PTS M fun q : ℕ × CountProgram.Plan × CountProgram.Flags =>
@@ -1831,6 +1838,11 @@ example (n : ℕ) (p : CountProgram.Plan) (f : CountProgram.Flags) :
     throw (IO.userError "odd root sign")
   unless CountProgram.finish 0 [] [(0,true)] == [true] do
     throw (IO.userError "empty order count")
+  let one : CountProgram.Job := (1,[],[(1,true)])
+  unless CountProgram.reply one == [true,false] do
+    throw (IO.userError "one matrix question")
+  unless (CountProgram.walk 1 (fun _ => one) true []).1 == [false] do
+    throw (IO.userError "one-vertex matrix index")
 
 end CountAudit
 
@@ -1983,5 +1995,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 222 || decls == 0 then throwError "Expected 222 project modules, found {mods}"
+  if mods != 223 || decls == 0 then throwError "Expected 223 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
