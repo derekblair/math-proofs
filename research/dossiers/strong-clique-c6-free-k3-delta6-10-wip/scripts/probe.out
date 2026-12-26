@@ -1,0 +1,11 @@
+{"n": 13, "r0": 5, "D": 5, "T": 16, "vars": 1677, "clauses": 3542, "status": "UNSAT", "iters": 3, "cuts": 100, "s": 0.01}
+{"n": 18, "r0": 6, "D": 5, "T": 16, "vars": 3233, "clauses": 8085, "status": "UNSAT", "iters": 1, "cuts": 0, "s": 0.01}
+{"n": 15, "r0": 9, "D": 6, "T": 20, "vars": 3306, "clauses": 8751, "status": "SAT", "iters": 53, "cuts": 2542, "s": 3.37}
+{"n": 7, "r0": 6, "D": 6, "T": 21, "vars": 539, "clauses": 987, "status": "UNSAT", "iters": 1, "cuts": 0, "s": 0.0}
+{"n": 8, "r0": 6, "D": 6, "T": 21, "vars": 842, "clauses": 1610, "status": "UNSAT", "iters": 2, "cuts": 50, "s": 0.0}
+{"n": 10, "r0": 6, "D": 6, "T": 21, "vars": 1364, "clauses": 2782, "status": "UNSAT", "iters": 6, "cuts": 250, "s": 0.01}
+{"n": 12, "r0": 6, "D": 6, "T": 21, "vars": 1902, "clauses": 4096, "status": "UNSAT", "iters": 14, "cuts": 638, "s": 0.12}
+{"n": 9, "r0": 9, "D": 6, "T": 21, "vars": 1296, "clauses": 2619, "status": "UNSAT", "iters": 5, "cuts": 200, "s": 0.01}
+{"n": 12, "r0": 12, "D": 6, "T": 21, "vars": 2394, "clauses": 5706, "status": "UNSAT", "iters": 14, "cuts": 650, "s": 0.85}
+{"n": 16, "r0": 8, "D": 6, "T": 21, "vars": 3631, "clauses": 9447, "status": "UNSAT", "iters": 67, "cuts": 3300, "s": 10.24}
+PROBE_DONE
