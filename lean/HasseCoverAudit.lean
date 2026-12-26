@@ -194,6 +194,7 @@ import HasseCallClock
 import HasseFlowCheckpoint
 import HasseCallCheckpoint
 import HasseResumeHalt
+import HasseLagrangeFormula
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -291,7 +292,7 @@ open Lean
     `HasseSegmentSearch,
     `HasseSegmentValues, `HasseSegmentSeek, `HasseSearchCutoff,
     `HasseAutomaticReplay, `HasseReplayTimes, `HasseFlowReplay, `HasseCallClock, `HasseFlowCheckpoint, `HasseCallCheckpoint,
-    `HasseResumeHalt]
+    `HasseResumeHalt, `HasseLagrangeFormula]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2574,6 +2575,8 @@ open Lean
 #print axioms HasseCounting.Stack.Lagrange.lagrangeFlow_exact
 #print axioms HasseCounting.Stack.Lagrange.outerStepTicks_lower
 #print axioms HasseCounting.Stack.Lagrange.lagrangeTicks_lower
+#print axioms HasseCounting.Stack.Lagrange.closedTicks
+#print axioms HasseCounting.Stack.Lagrange.lagrangeTicks_closed
 #print axioms HasseCounting.Stack.Trace.of_steps
 #print axioms HasseCounting.Stack.Replay.machine_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.both_machines

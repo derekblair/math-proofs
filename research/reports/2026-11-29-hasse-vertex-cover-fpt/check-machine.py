@@ -73,6 +73,7 @@ COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.Boolean
                "HasseCounting.Stack.Ctrl.ordFactor_primitive",
                "HasseCounting.Stack.Grid.times_loop_exact", "HasseCounting.Stack.Layout.dbl_exact",
                "HasseCounting.Stack.Lagrange.lagrangeFlow_exact", "HasseCounting.Stack.Lagrange.lagrangeTicks_le",
+               "HasseCounting.Stack.Lagrange.lagrangeTicks_closed",
                "HasseCounting.Stack.Lagrange.lagrangeTicks_lower", "HasseCounting.Stack.Points.pointsOf_clock",
                "HasseCounting.Stack.Trace.of_steps", "HasseCounting.Stack.Replay.machine_iff",
                "HasseCounting.Stack.Lagrange.lagrangeCost_mixed",
