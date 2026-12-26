@@ -1272,8 +1272,8 @@ proposed annotations by a finite-state automaton.
 
 \subsection{Two extrema per colour (tranche 30, unverified)}\label{sec:extrema}
 
-A rank assignment determines the selected arcs: they are precisely the
-horizontal covers. This lets us postpone every decision about an arc
+A rank assignment selects precisely the horizontal covers.
+This lets us postpone every decision about an arc
 until the link that supplies it. A whole rectangle can then be tested
 using just two of its ranks.
 
@@ -1383,14 +1383,24 @@ $M(n,k)^3(4k+1)^{4k}$ combinations per union
 (\lean{table\_length}, \lean{entry\_bound}, \lean{candidate\_bound}).
 \end{proof}
 
+\paragraph{Example.}
+Take four disjoint chains of 36 vertices each. Three colours suffice.
+Keep one colour on the last vertex of a chain, one on the new vertex
+and one for all retired vertices. Link the last to the new, retire
+the last and recolour the new. Retire the final vertex of each chain
+before taking the unions. Concatenation realizes every one of the 140
+covers at once, so the histogram is $(1+z)^{140}$. Its central
+coefficient exceeds $2^{128}$ even though only six tokens per
+stored row are needed.
+
 \paragraph{Written time estimate.}
 Enumerate orders by assigning bounded ranks to the tokens and checking
 density. Each assignment is checked once. A direct scan takes polynomial
 work per combination, including testing agreement, comparing extrema
-and adding signed products. Intermediate sums have polynomial bit
-length: the logarithm of the number of summands adds to the bit length
-of a product of two entries. The future relations need only $k^2$
-bits per node. For length $L$ this gives
+and adding signed products. When adding $N$ signed products of
+absolute value at most $U$, every partial sum has magnitude at most
+$NU$. Its bit length is polynomial in $k$ and $n$. The future
+relations need only $k^2$ bits per node. For length $L$ this gives
 $2^{O(k\log(k+2))}(n+L+1)^{O(1)}$ time, including the conversion of
 Section~\ref{sec:orientation} when needed. The formal definitions use
 finite sums and classical choices. Machine costs remain open. The
