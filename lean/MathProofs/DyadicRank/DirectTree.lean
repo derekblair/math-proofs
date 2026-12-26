@@ -80,7 +80,7 @@ theorem openTape_spec (hb : q ≤ 2^B) (hlift : searchLimit (side n+18) ≤ 2^B)
 
 def opening (n b w α r d : ℕ) :=
   let B := MomentGrid.bits (side n) b
-  MomentGrid.setup (side n) B + treeLimit n B w α (tapeWidth n d) r d n
+  MomentGrid.setup (side n) B + treeLimit n B w α (tapeWidth n d) r d n + 2
 
 theorem openWritten_spec {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
     {b : ℕ} (hb : q ≤ 2^b) (w α : ℕ) (hr : bounded (host N) r (depth o) o.vertices)
@@ -90,7 +90,7 @@ theorem openWritten_spec {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
       (snapshot v.mem (depth o) o.vertices v.root)
     let z := openTape (opener n B q α) B q w α v a.1 (depth o) o.vertices v.root a.2.1
     Holds (edge (ZMod q) N) (depth o) o.vertices z.1 ∧ Fits r (depth o) z.1 ∧
-    MomentGrid.setup (side n) B + z.2 ≤ opening n b w α r (depth o) := by
+    MomentGrid.setup (side n) B + z.2 + 2 ≤ opening n b w α r (depth o) := by
   let B := MomentGrid.bits (side n) b
   have hB : q ≤ 2^B := hb.trans (Nat.pow_le_pow_right (by decide) (le_max_left _ _))
   have hl : searchLimit (side n+18) ≤ 2^B :=
@@ -101,6 +101,6 @@ theorem openWritten_spec {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
   dsimp only
   rw [hd,he]
   exact ⟨capture_holds 0 e e.tree hg,capture_fits (ZMod q) 0 v e.tree hr,
-    Nat.add_le_add_left hc _⟩
+    Nat.add_le_add_right (Nat.add_le_add_left hc _) _⟩
 
 end DyadicRank.Cache.Slots.Deferred.Direct

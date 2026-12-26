@@ -63,7 +63,7 @@ theorem stored_opening {o : Order (Fin n)} {N : Input n} {v : Image n} (e : Read
     let t := storedTree q v z.1 d o.vertices v.root u.2.1
     Holds (edge (ZMod q) N) d o.vertices t ∧ Fits r d t ∧
       MomentGrid.setup (side n) B +
-        (z.2+BufferStack.bill (Shared.pointer n) (layout d o.vertices u.2.1).1) ≤
+        (z.2+BufferStack.controlCost (Shared.pointer n) (layout d o.vertices u.2.1).1) ≤
         opening n b w α r d := by
   let d := depth o
   let B := MomentGrid.bits (side n) b

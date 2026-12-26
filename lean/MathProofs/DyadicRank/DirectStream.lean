@@ -18,7 +18,7 @@ def oracle (o : Order (Fin n)) (w α M p : ℕ) (query : StoreQuery o)
     let E := opener n B q α
     let t := openTape E B q w α v mem (depth o) o.vertices v.root g
     let z := query q hp t.1
-    (z.1,MomentGrid.setup (side n) B + t.2 + inputTraffic n b M p α + z.2)
+    (z.1,MomentGrid.setup (side n) B + t.2 + 2 + inputTraffic n b M p α + z.2)
 
 def solve (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
     (M p : ℕ) (query : StoreQuery o) :=

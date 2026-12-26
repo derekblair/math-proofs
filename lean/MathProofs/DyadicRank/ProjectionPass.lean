@@ -147,9 +147,9 @@ theorem checked_pass {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
     let u := writeTape α (tapeWidth n d) d o.vertices f
     let p := pass (engines n B q α) B q α u.1 d o.vertices u.2.1
     let z := (layout d o.vertices u.2.1).1
-    let c := BufferStack.bill (Shared.pointer n) z
+    let c := BufferStack.controlCost (Shared.pointer n) z
     p.check (p.run a).1 ∧
-      BufferStack.inspect (Shared.pointer n) (BufferStack.peak z) z 0 = some (0,c) ∧
+      BufferStack.control (Shared.pointer n) (BufferStack.peak z) z = some (0,c) ∧
       MomentGrid.setup (side n) B + ((p.run a).2+c) ≤ opening n b w α r d := by
   let d := depth o
   let L := tapeWidth n d
@@ -166,8 +166,13 @@ theorem checked_pass {o : Order (Fin n)} {v : Image n} (e : Ready o N v)
     Nat.le_pow_clog (by decide) (Shared.capacity n n + 1)
   obtain ⟨_,hc,_,ht⟩ := written_pass e hr B q w α a ha
   have hu := (openWritten_spec e hb w α hr hg).2.2
-  exact ⟨hc,BufferStack.inspect_spec (hp.trans_lt hw) z (Nat.zero_add _).le,
-    (Nat.add_le_add_left ((Nat.add_le_add_left
-      (BufferStack.bill_le (Shared.pointer n) z) _).trans ht) _).trans hu⟩
+  have hcost : BufferStack.controlCost (Shared.pointer n) z ≤ steps z*Shared.checkedRate n+2 :=
+    BufferStack.control_le _ z (layout_visits u.2.1)
+  refine ⟨hc,BufferStack.control_spec (hp.trans_lt hw) z le_rfl,?_⟩
+  refine le_trans ?_ hu
+  rw [add_assoc _ _ 2]
+  apply Nat.add_le_add_left
+  exact (Nat.add_le_add_left hcost _).trans
+    ((add_assoc _ _ _).symm.trans_le (Nat.add_le_add_right ht _))
 
 end DyadicRank.Cache.Slots.Deferred.Direct

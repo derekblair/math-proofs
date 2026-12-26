@@ -1,5 +1,4 @@
-import MathProofs.DyadicRank.ProjectionFrames
-import MathProofs.DyadicRank.StackChecks
+import MathProofs.DyadicRank.ProjectionControl
 
 /-! Width and cost of the cursor on the projection scratch area.
 The width uses only the host size. A particular block reserves space
@@ -47,9 +46,9 @@ theorem cursor_rows (n B α x s r : ℕ) (hb : 1 ≤ B) (hx : s ≤ x) (hr : s �
   exact (with_cursor n B α x s).trans
     (Nat.add_le_add_left (calculation_rows B _ x s r hb hx hr) _)
 
-/-- A push needs a second adder for the capacity comparison. Reserve
-the push price for each move, including each cheaper pop. -/
-def checkedRate (n : ℕ) := 2*pointer n + 3
+/-- Include the plan visits and both transfers of each instruction.
+Two fixed tests per complete program are paid at the opening. -/
+def checkedRate (n : ℕ) := 4*pointer n + 8
 def checkedCharge (n x s : ℕ) := steps (projectionPlan x s) * checkedRate n
 
 theorem checked_rows (n B α x s r : ℕ) (hb : 1 ≤ B) (hx : s ≤ x) (hr : s ≤ r) :

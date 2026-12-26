@@ -22,6 +22,18 @@ def layout : (d : ℕ) → (vs : List (Fin n)) → Guide L d vs → Plan × ℕ
     let y := g.2.2.2
     (.seq (.seq l.1 u.1) (.seq (frames x) (frames y)),l.2+u.2+retained x+retained y)
 
+theorem layout_visits (g : Guide L d vs) :
+    BufferStack.visits (layout d vs g).1 ≤ 3*steps (layout d vs g).1+1 := by
+  induction d generalizing vs with
+  | zero => exact le_refl 1
+  | succ d ih =>
+    have hl := ih g.1
+    have hu := ih g.2.1
+    have hx := Shared.projection_visits (left vs).toFinset.card (keys g.2.2.1.z.ids).card
+    have hy := Shared.projection_visits (right vs).toFinset.card (keys g.2.2.2.z.ids).card
+    simp only [layout,BufferStack.visits,BufferStack.steps_seq,frames]
+    omega
+
 theorem frame_bound (L start : ℕ) (t : Index h p (panel N xs ys).1)
     (hr : (cut (host N) xs.toFinset ys.toFinset).rank ≤ r) :
     let b := reference h p xs
