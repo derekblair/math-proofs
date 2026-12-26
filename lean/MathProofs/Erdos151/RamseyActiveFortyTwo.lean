@@ -62,7 +62,8 @@ theorem Rigid.twelve_active (r : Rigid G F R 5) (sub : F ≤ G) (live : ActiveIn
       have u := active_sub F R a
       have eq : neighborsIn H univ v = neighborsIn F R v := by
         ext z
-        simp [mem_neighbors,H,inside,u,and_comm]
+        rw [mem_neighbors,mem_neighbors]
+        exact ⟨fun h => ⟨h.2.2.2,h.2.1⟩,fun h => ⟨mem_univ _,h.2,u,h.1⟩⟩
       rw [eq,r.degree v a]
     next a =>
       apply card_eq_zero.mpr
@@ -75,7 +76,9 @@ theorem Rigid.twelve_active (r : Rigid G F R 5) (sub : F ≤ G) (live : ActiveIn
     rw [← sum_filter,filter_mem_eq_inter,univ_inter,sum_const,smul_eq_mul]
   have each (v : V) :
       (∑ w ∈ neighborsIn H univ v, codegree H v w) = (neighborsIn H univ v).card * 2 := by
-    rw [sum_congr rfl (fun _ i => r.internal sub (mem_neighbors.mp i).2),sum_const,smul_eq_mul]
+    have eq (w) (i : w ∈ neighborsIn H univ v) : codegree H v w = 2 :=
+      r.internal sub (mem_neighbors.mp i).2
+    rw [sum_congr rfl eq,sum_const,smul_eq_mul]
   have edges := edge_count_twice H
   have tri := triangle_count_six H
   simp_rw [each] at tri

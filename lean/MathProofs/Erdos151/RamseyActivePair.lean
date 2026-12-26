@@ -1,4 +1,4 @@
-import MathProofs.Erdos151.RamseyActiveLinks
+import MathProofs.Erdos151.RamseyActiveSmall
 
 /-! The pair has two nonadjacent survivors. Use one as the next
 anchor, keeping the second available even when the first has low degree. -/

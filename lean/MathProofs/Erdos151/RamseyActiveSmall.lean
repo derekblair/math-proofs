@@ -93,6 +93,32 @@ theorem descend (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
   obtain ⟨S,s,keep,size,l⟩ := anchor_residual core u i f small cost
   exact free_anchor u s l (step S s size (retained i keep pos))
 
+/-- Below degree five there may be no surviving core neighbor to keep.
+A second active vertex missing the first one suffices in this case. -/
+theorem descend_pair (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
+    (u : x ∈ R) (e : F.Adj x y) (other : ActiveIn F (dual G R x))
+    (room : 2 ≤ m) (gap : m + 5 ≤ R.card)
+    (hi : m + (neighborsIn G R x).card ≤ R.card + 1)
+    (tight : m + 6 ≤ R.card ∨ m + (neighborsIn G R x).card ≤ R.card)
+    (step : ∀ T ⊆ R, T.card = m → ActiveIn F T → FreeIn G T k) :
+    FreeIn G R (k + 1) := by
+  by_cases lo : 5 ≤ (neighborsIn G R x).card
+  · exact descend core hk bd u e room gap lo hi tight step
+  have := dual_size (G := G) u
+  have legal : Legal G {x} (dual G R x) := by
+    refine ⟨disjoint_singleton_left.mpr (fun a => (mem_dual.mp a).2.1 rfl),?_⟩
+    intro v a
+    rw [mem_singleton] at a
+    subst v
+    have none (w) (i : w ∈ {x} ∪ dual G R x) : ¬ G.Adj x w := by
+      rcases mem_union.mp i with h|h
+      · exact fun g => g.ne (mem_singleton.mp h).symm
+      exact (mem_dual.mp h).2.2
+    exact ⟨fun w i l => none w i l.1,fun _ _ i _ _ =>
+      none _ (mem_neighbors.mp i).1 (mem_neighbors.mp i).2⟩
+  exact free_anchor u sdiff_subset legal (trim_active (m := m) other (by omega) (by omega)
+    fun T i => step T (i.trans sdiff_subset))
+
 theorem free29 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
     (n : R.card = 29) (live : ActiveIn F R) : FreeIn G R 8 := by
   by_cases col : ColorableOn G R

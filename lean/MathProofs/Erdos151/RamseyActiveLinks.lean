@@ -51,32 +51,6 @@ theorem off_pair (tf : TriangleFreeOn G J) (u : y ∈ J) (many : 4 ≤ J.card)
 
 variable [Fintype V]
 
-/-- Below degree five there may be no surviving core neighbor to keep.
-A second active vertex missing the first one suffices in this case. -/
-theorem descend_pair (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
-    (u : x ∈ R) (e : F.Adj x y) (other : ActiveIn F (dual G R x))
-    (room : 2 ≤ m) (gap : m + 5 ≤ R.card)
-    (hi : m + (neighborsIn G R x).card ≤ R.card + 1)
-    (tight : m + 6 ≤ R.card ∨ m + (neighborsIn G R x).card ≤ R.card)
-    (step : ∀ T ⊆ R, T.card = m → ActiveIn F T → FreeIn G T k) :
-    FreeIn G R (k + 1) := by
-  by_cases lo : 5 ≤ (neighborsIn G R x).card
-  · exact descend core hk bd u e room gap lo hi tight step
-  have := dual_size (G := G) u
-  have legal : Legal G {x} (dual G R x) := by
-    refine ⟨disjoint_singleton_left.mpr (fun a => (mem_dual.mp a).2.1 rfl),?_⟩
-    intro v a
-    rw [mem_singleton] at a
-    subst v
-    have none (w) (i : w ∈ {x} ∪ dual G R x) : ¬ G.Adj x w := by
-      rcases mem_union.mp i with h|h
-      · exact fun g => g.ne (mem_singleton.mp h).symm
-      exact (mem_dual.mp h).2.2
-    exact ⟨fun w i l => none w i l.1,fun _ _ i _ _ =>
-      none _ (mem_neighbors.mp i).1 (mem_neighbors.mp i).2⟩
-  exact free_anchor u sdiff_subset legal (trim_active (m := m) other (by omega) (by omega)
-    fun T i => step T (i.trans sdiff_subset))
-
 /-- Both successive single-anchor steps have failed. -/
 structure Rigid (G F : SimpleGraph V) (R : Finset V) (d : ℕ) : Prop where
   degree : ∀ x ∈ active F R, (neighborsIn F R x).card = d
@@ -85,11 +59,12 @@ structure Rigid (G F : SimpleGraph V) (R : Finset V) (d : ℕ) : Prop where
   closed : ∀ ⦃x y z⦄, x ∈ R → y ∈ R → z ∈ R → F.Adj x y →
     G.Adj x z → G.Adj y z → F.Adj x z
 
+set_option maxHeartbeats 800000 in
 /-- For (k,m,t) equal to (7,29,23) or (8,35,29), failure forces
 core degree k-3 and host codegree k-6 throughout the active part. -/
 theorem rigid_of_failure (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
     (bad : ¬ FreeIn G R (k + 2)) (base : 7 ≤ k) (size : R.card + 1 = m + k)
-    (next : t + 6 = m) (room : 2 ≤ t)
+    (spacing : t + 6 = m) (room : 2 ≤ t)
     (lower : ∀ x ∈ active F R, 5 ≤ (neighborsIn G R x).card)
     (first : ∀ S ⊆ R, S.card = m → ActiveIn F S → FreeIn G S (k+1))
     (second : ∀ S ⊆ R, S.card = t → ActiveIn F S → FreeIn G S k) :
@@ -121,7 +96,7 @@ theorem rigid_of_failure (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G
     have sub : ({w,z} : Finset V) ⊆ neighborsIn F R v :=
       insert_subset b (singleton_subset_iff.mpr j)
     have ind : Independent G {w,z} :=
-      (one_independent G z).insert_of fun r h => (mem_singleton.mp h).symm ▸ no
+      (one_independent G z).insert_of fun r h => by rw [mem_singleton.mp h]; exact no
     have := cap v
     obtain ⟨S,s,keep,sz,l⟩ := anchor_residual (m := m-1) core u sub ind
       (by rw [card_pair_eq_two_iff.mpr ne.symm]; omega)
