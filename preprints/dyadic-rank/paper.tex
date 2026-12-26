@@ -2263,7 +2263,9 @@ them gives the original field hierarchy and divisor product. Use this
 traversal at odd primes and the original count at two. Screening and
 signed recovery then return the parallel-path total from the compiled
 lists (\code{Cache.Slots.parallel}). The counter covers setup and CRT.
-The three-regime traversal cost and archive traffic remain open.
+Sections 53--56 charge a schoolbook traversal. Sections 57--60
+block the inner dimension as well and charge all three regimes.
+Physical archive traffic remains open.
 \endgroup
 
 \page{Block elimination and the numerator budget}
@@ -3337,7 +3339,223 @@ shared intermediate products and given address widths. Physical
 layout, repeated accesses during construction and contraction,
 index computation, control, the outstanding selection costs of
 Section 52 and final encoding remain open. In particular, the
-bounds do not price the rank-48 moment implementation or prove
-the bit times of Section 6.
+bounds apply to schoolbook moments. Sections 57--60 give a
+separate schedule using the rank-48 squares of Section 36.
+\endgroup
+
+\page{Blocking the summation axis}
+\begingroup\small
+\head{Why another grid is needed.}
+Section 36 takes the entire inner dimension as the side of one
+square. In a moment product that dimension is the size of a shore.
+Even a single output coordinate could then require a square as wide
+as the host. Here the side can be smaller than any of the three
+dimensions. Throughout Sections 57--60 take $w=14/5$ and use the
+rank-48 arithmetic of Section 36.
+
+\head{The product.}
+For an $x$ by $k$ matrix $A$ and a $k$ by $y$ matrix $C$, put
+$h(a,d)=\lceil a/d\rceil$ for $d>0$. Number each axis from zero,
+sending index $i$ to $(\lfloor i/d\rfloor,i\bmod d)$. This map
+is injective. Fill all unused positions with zero. With $A_{ij}$
+and $C_{jl}$ denoting the resulting $d$ by $d$ tiles, return
+\[
+     Z_{il}=\sum_{j<h(k,d)} A_{ij} C_{jl}.
+\]
+An unused inner lane gives a zero summand, and every original
+index occurs once (\code{padded\_dot}). For each output lane,
+\code{laneSum\_spec} adds the canonical product words to zero,
+including the first addition. An empty inner axis therefore gives
+a zero matrix at no arithmetic cost. Empty output axes need no
+tiles. Read only the occupied output lanes (\code{product\_ok}).
+
+\head{One auxiliary prime.}
+Every side used below is at most $n$. Set
+$N_*=\code{searchLimit}(n+18)$ and $B=\max(b,c(N_*))$.
+At odd $q$ use the generated coefficients modulo $q$. At two,
+take the first prime $q_*>n+16$ up to $N_*$
+(\code{auxiliary\_spec}, using the sieve's list of primes).
+An integer tile dot product of bits is at most $d<q_*$.
+Take the low bit of each product entry \emph{before} adding
+it to the binary accumulator (\code{square\_ok}). The same
+$q_*$ works at every split, regardless of the length of the
+full dot product.
+
+\head{Columns.}
+Write $P=2(B+1)(2B+1)$, $m_d=\lceil\log_4 d\rceil$ and let
+$V$ be the Section 36 recurrence at width $B$. The schedule
+shares each tile over its output lanes. It reserves
+\[
+  G_d(x,k,y)=h(x,d)h(k,d)h(y,d)
+       [V_{m_d}+2d^2(B+1)] .
+\]
+This includes accumulation on all $d^2$ lanes. Whenever one
+axis is at most $d$, its factor is at most one. If the other
+two have bounds $a,c'$, Section 36 gives the upper bound
+$73\cdot4^wP\,h(a,d)h(c',d)d^w$.
+\endgroup
+
+\page{Which axis fits in one tile}
+\begingroup\small
+\head{Local width.}
+Fix one direction on shores of sizes $x,y$, let $S=x+y$, and
+let $j$ strips have lengths $r_i$. Set
+$\rho=\max(\{1\}\cup\{r_i\})$, $s=\lfloor j/2\rfloor$, $t=j-s$.
+For $j<2$ use the scalar rule of Section 54. For $j\ge2$ and
+$S\le1$ the cross sum is zero. Otherwise use the following
+products, where $X,Y$ are the actual numbers of coordinates
+in the two groups.
+\[
+\begin{array}{llll}
+\text{Condition} & d & \text{Products} & \text{Axes bounded by }d\\ \hline
+S<\rho & S & (x,r_i,y)\text{ for each }i & x,y\\
+\rho\le S<\rho^s & \rho & (x,r_i,y)\text{ for each }i & r_i\\
+\rho^s\le S & \rho^s & (X,x,Y),\ (X,y,Y) & X
+\end{array}
+\]
+In the first two cases reconstruct each strip on the two shores
+and multiply the entries at each pair. The total column charge is
+\[
+   \sum_i G_d(x,r_i,y)+(j+3)S^2P .
+\]
+The second term allows the entry products, endpoint weights and
+summation. A strip of length zero contributes a zero matrix. In
+the last case $X\le\rho^s$ and $Y\le\rho^t$. Weight the first
+feature group on each shore and take the two products of
+Section 3. Pairing their entries gives the identical sum
+(\code{cross\_ok}). The charge is
+\[
+  G_d(X,x,Y)+G_d(X,y,Y)+[(j+1)S(X+Y)+2XY]P .
+\]
+This allows both feature tables, the two weightings and the
+final products and additions.
+
+\head{Comparison with Section 6.}
+Set $K=(73\cdot4^w+1)P$ and $e_j=j-s(3-w)$. In the three
+rows use $(a,c')=(S,\rho),(S,S),(S,\rho^t)$ respectively
+in Section 57. The first two rows need $j$ grids and the last
+needs two. Thus the two displayed costs fit $K$ times
+\code{rectCost} at $\rho$ (\code{stripFee\_le},
+\code{pairFee\_le}). For any $R\ge\rho$, Section 6 and
+$e_j\ge0$ give the common bound
+\[
+     (10j+20) S R^{e_j} K .
+\]
+It includes the scalar cases where $e_j=j$ (\code{cross\_le}).
+
+\head{Example.}
+With $x=y=5$ and three strips of length three, $X=3,Y=9$
+and $d=3$. Each shore uses $1\cdot2\cdot3=6$ tiles, including
+the partial inner block. At $B=12$ the twelve tiles cost
+$12\cdot1\,527\,786$ columns and the scalar term adds $534\cdot650$.
+\endgroup
+
+\page{Choosing the side and moving operands}
+\begingroup\small
+\head{Local decisions.}
+Write $\ell$ for binary length, with $\ell(0)=0$. Given the
+length-field width $\ell(\rho)$, use
+$L=\ell(n)+(j+1)\ell(\rho)$. Starting at one, take a maximum
+over the $j$ lengths by carry comparisons. Compute $\rho^s$
+by $s$ word products and compare $S$ against $\rho$ and $\rho^s$.
+Both $S$ and $\rho^{j+1}$ are below $2^L$. The mode and side
+agree with Section 58 (\code{choose\_spec}, \code{selected\_eq}).
+The controller costs
+\[
+    D(n,\rho,j)=jL+2sL^2+2L .
+\]
+This includes both tests at equality. Reserve the charge for both
+directions even at padded splits. It is nondecreasing in $\rho,j$,
+so depth $H$ costs at most $2(2^H-1)D(n,R,j)$
+(\code{controls\_le}). Obtaining header widths, deciding the
+trivial cases and enumerating tiles are separate.
+
+\head{A logical transfer count.}
+Allow two reads and one write per scalar operation. A term in a
+linear combination takes six transfers, including coefficient
+and temporary accesses. With shared recursive results the count
+for a square at depth $i$ satisfies
+\[
+ M_0=3,\qquad M_{i+1}=48M_i+6\cdot2304\cdot16^i .
+\]
+For $B\ge1$, induction gives $(B+1)M_i\le3V_i$. The base uses
+$4B(B+1)$ multiplication columns, and the step uses
+$6(B+1)\le3P$. In each tile triple add $9d^2$ transfers.
+Gathering the two inputs costs four per lane, reading and
+writing the cropped result costs two and adding it to the
+accumulator costs three. Padding to powers of four and
+submatrix views are wiring. Hence a grid with $m$ transfers
+satisfies $(B+1)m\le5G_d(x,k,y)$ (\code{gridMoves\_le}).
+
+\head{Composing transfers.}
+The same inequality holds with $P$ columns per scalar operation.
+Sum over the two regimes of reconstruction, the paired products,
+the scalar cases, the recursive joins and the path construction.
+If $a$ is the resulting column charge, the transfer count $m$
+obeys
+\[
+  a+m(B+\alpha+1)\le a\,F,\qquad
+  F=1+5\left(1+\left\lceil{\alpha\over B+1}\right\rceil\right).
+\]
+Indeed the expression in parentheses times $B+1$ covers the cost
+of one transfer. This is the allowance in \code{leaf\_traffic}.
+It counts logical operand accesses with a supplied address width
+$\alpha$. It does not allocate the arrays or verify physical reuse.
+\endgroup
+
+\page{The signed stream with blocked moments}
+\begingroup\small
+\head{One leaf.}
+Use $m$ internal roles, at most $k$ per path, $j$ paths,
+$R=r+kHr$ and the path rate $U$ of Section 54. Summing the
+Section 58 bound over both directions costs at most
+$2n(10j+20)R^{e_j}K$ per level. There are at most $n$ nonempty
+nodes at each level with three additions each. At depth zero
+charge at most $j+3$ operations per vertex, with the chosen
+diagonal rule. Thus \code{visit\_le} and the controller bound give
+the following allowance (\code{leaf\_spec}).
+\[
+\begin{aligned}
+  A_j&=j+3+H[2(10j+20)R^{e_j}+3],\\
+  L_*(k,m,j)&=F\,[mnUP+\lceil n A_j K\rceil]+2(2^H-1)D(n,R,j).
+\end{aligned}
+\]
+The real exponent and ceiling enter the estimate alone.
+At $j=3$ the traversal has exponent $e_3=14/5$ in $R$.
+The large constants can favor the schoolbook schedule on small
+inputs.
+
+\head{One setup per selected prime.}
+Reserve
+\[
+ C_0=\code{searchColumns}(N_*)+(N_*+1)(B+1)+\code{Rank48.setupCost}(B).
+\]
+This allows marking and a scan even at odd primes. Use the
+coefficient table across all tile sides and all signed branches.
+In Section 56 keep the preparation, opening, original row transfers
+and reconstruction. Replace the query charge $C$ as follows.
+\begin{itemize}
+\item For arbitrary signed paths, $C=C_0+(2+m)J+L_*(m,m,j)$
+with either mask (\code{tiledPaths\_spec}).
+\item For signed labeled injections on a loopless host, $M\ge1$,
+use the Section 55 functional $B_p$ at $f(j)=L_*(1,j,j)$.
+Then \code{tiledInject\_spec} uses
+\[
+ C=C_0+\code{WordSieve.columns}(b,n,M,p)+B_p(f)+3E_pT(b).
+\]
+Here $B_p(f)\le p!f(p)$ by monotonicity (\code{branches\_le}).
+\item With symmetry, unit weights and $p\ge3$ the same final
+division as in Section 56 counts distinct edge sets with zero
+remainder (\code{tiledCopies\_spec}).
+\end{itemize}
+
+\head{Status.}
+Sections 57--60 are \textbf{PARTIAL} and the Lean source is
+\textbf{UNVERIFIED}. Independent checks included $22\,493$ grids
+and $66$ signed totals. The uniform projection still costs cubic
+work per source row up to logarithms. Finite indexing, physical
+sharing, allocation, control beyond the stated tests, the open
+selection costs and output encoding still prevent the full
+bit-time conclusion of Section 6.
 \endgroup
 \end{document}
