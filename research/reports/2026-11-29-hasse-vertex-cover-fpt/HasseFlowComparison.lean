@@ -71,18 +71,18 @@ the common endpoint, so its exact duration cancels in the difference. -/
 theorem extend (h : Compared floor extra p q s t calls) (whole : RunsLE (.seq p r) s u b) :
     Compared floor extra (.seq p r) (.seq q r) s u calls := by
   obtain ⟨v, ⟨_, _, first⟩, last⟩ := whole.splitSeq
-  have run := Exists.choose_spec h
-  rw [first.same_end run.2.1] at last
-  exact h.append last
+  obtain ⟨a, lo, left, right⟩ := h
+  rw [first.same_end left] at last
+  exact append ⟨a, lo, left, right⟩ last
 
 theorem within {pre post : Flow K} {v : Store K} {c : ℕ}
     (h : Compared floor extra p q t u calls) (first : RunsLE pre s t c)
     (whole : RunsLE (.seq pre (.seq p post)) s v b) :
     Compared floor extra (.seq pre (.seq p post)) (.seq pre (.seq q post)) s v calls := by
   obtain ⟨_, ⟨_, _, start⟩, rest⟩ := whole.splitSeq
-  have run := Exists.choose_spec first
-  rw [start.same_end run.2] at rest
-  exact (h.extend rest).prepend first
+  obtain ⟨_, bound, run⟩ := first
+  rw [start.same_end run] at rest
+  exact (h.extend rest).prepend (run.le bound)
 
 /-- Both executions take the same tests, including the last failed test.
 The body costs need not be constant or even computable. -/

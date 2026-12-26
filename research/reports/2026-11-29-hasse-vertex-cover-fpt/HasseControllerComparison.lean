@@ -24,8 +24,8 @@ theorem proper_delay (I : Input) (pos : 0 < (Exec.core I).length)
   have test := Layout.emptyCode_unary (A := loop .size) (n := (Exec.core I).length)
     (s := rest I j B) rfl
   rw [decide_eq_false pos.ne'] at test
-  have first : rest I j B (slot .a) = [] := clear _ (by simp [scratch_mem, slot])
-  have second : rest I j B (slot .b) = [] := clear _ (by simp [scratch_mem, slot])
+  have first : rest I j B (slot .a) = [] := clear (slot .a) (by simp [scratch_mem, slot])
+  have second : rest I j B (slot .b) = [] := clear (slot .b) (by simp [scratch_mem, slot])
   have branch := ifFull_exact (s := rest I j B) (t := t) (c := a)
     (h := (Exec.core I).length) (n := I.n) (yes := unitCoefficient) (no := pairedInterpolation)
     rfl rfl first second (by rw [if_neg lt.ne]; exact run)
@@ -60,7 +60,8 @@ theorem compare_round (I : Input) {q : Flow Bus} {extra : ℕ} (delay : CallDela
       [loop .census ↦ ulist (Loop.roundCensus I j)][.work .acc ↦ enc w x]) = rest I j B :=
     Cons.roundStore_base loop_inj rfl rfl hj Private.wd Private.acc
       (w := w) (x := x) (C := ulist (Loop.roundCensus I j))
-      (controller_disjoint _ (by simp)) (controller_disjoint _ (by simp)) (by decide)
+      (controller_disjoint (.work .wd) (by simp))
+      (controller_disjoint (.work .acc) (by simp)) (by decide)
   obtain ⟨a, lo, _, run⟩ := directInterpolation_clock I I.n (hasseCover_at_most_n I)
     j hj hv B clear rfl
   have next := delay j B clear _ _ run
