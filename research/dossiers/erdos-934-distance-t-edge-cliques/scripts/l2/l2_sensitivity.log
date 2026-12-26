@@ -1,0 +1,7 @@
+baseline eps0 = 10^-10.573
+DS-3 constant 132 (x3): eps0 = 10^-11.017
+DS-5 constant 6000 (x3): eps0 = 10^-10.574
+theta 0.1 : eps0 = 10^-10.862
+theta 0.25 : eps0 = 10^-10.483
+DS-3 132 at eps=10^-11: best bound = 0.025769
+DS-3 132 at eps=10^-11.1: best bound = -0.118801

@@ -1,0 +1,19 @@
+residual41 41 lines 41 matched 41 multi 2
+alive 186962 after per-root exclusions 182513
+HSPLIT columns 182600 cp2=2 profiles with no feasible h (killed per root): 355
+MUBPOS applied to 6 profiles
+HMUB applied to 438 columns
+labels ['c6', 'e'] split 1 nL 21 groups 740 y vars 15540
+LP rows 3369 cols 198140 nnz 2933402 sym rows 210
+KILLFILE per-root kills applied: 164
+TYPEX per-root type exclusions applied: 6288
+status 0 Optimization terminated successfully. (HiGHS Status 7: Optimal) 7s
+PAIR41 [c6,e split=1] max sum pi Mub = 20.2294
+  0.3529 Mub 0.0 220384 (1, 0, 0, 0) 0 7 (((2, 3, 3, 0), 1), ((3, 2, 3, 1), 1), ((4, 3, 4, 1), 3), ((4, 4, 4, 0), 11)) lab (1, 0, None, None, -1)
+  0.3529 Mub 53.0 71638 (0, 0, 0, 0) 0 3 (((2, 3, 3, 0), 1), ((3, 4, 4, 0), 3), ((4, 4, 4, 0), 12)) lab (0, 0, None, None, -1)
+  0.2059 Mub 0.0 131455 (0, 0, 3, 0) 0 6 (((4, 4, 4, 0), 12),) lab (0, 3, None, None, -1)
+  0.0392 Mub -2.0 275989 (2, 0, 0, 0) 0 0 (((3, 2, 3, 1), 6), ((3, 3, 4, 1), 2)) lab (2, 0, None, None, 1)
+  0.0294 Mub -20.9 132466 (0, 0, 6, 0) 0 0 () lab (0, 6, None, None, -1)
+  0.0196 Mub 113.0 275989 (2, 0, 0, 0) 0 0 (((3, 2, 3, 1), 6), ((3, 3, 4, 1), 2)) lab (2, 0, None, None, 2)
+SUPPORT_MUPOS 71638,275989
+SUPPORT_C6POS 220384,275989,275989

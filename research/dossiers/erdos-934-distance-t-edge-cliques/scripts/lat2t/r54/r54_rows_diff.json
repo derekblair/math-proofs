@@ -1,0 +1,20 @@
+{
+ "roster_sha": "762fe8dc9627717338559238f42308859df1ca02aba9a98a84eb60416165b581",
+ "export_sha": "4409870d2f4fc25dfef33f23335c1f6c090c4a61b82601ca96e620c27612cf93",
+ "n_pi": 182600,
+ "n_labels": 21,
+ "n_groups": 740,
+ "NV_regen": 198140,
+ "NV_r52": 198140,
+ "n_rows_regen": 3369,
+ "n_cons_regen": 3369,
+ "n_cons_r52": 3369,
+ "nnz_regen": 2922480,
+ "nnz_r52": 2922480,
+ "explicit_zero_entries_r52": 10922,
+ "ordered_identical": true,
+ "n_ordered_diffs": 0,
+ "first_diffs": [],
+ "multiset_identical": true,
+ "rows_digest_regen": "59bc250013900b431e7853e010010ce41b753732c2d4ef0399caf10030004d3d"
+}

@@ -1,0 +1,11 @@
+T_STAB zeta=eps^(2/3): eps0=10^-43.706, total at 1e-44 = -0.0916
+T_STAB zeta=eps^0.832: eps0=10^-35.477, total at 1e-36 = -0.1997
+T_STAB 1e-36 DS-3 break-even: 106.73
+WEIGHTED theta=1/5 at 1e-17: -0.3379; eps0=10^-16.595
+WEIGHTED K3=132 at 1e-17: -0.0226
+L2 eta1=1/20 K3=44 at 1e-11: -0.4696
+L2 eta1=1/20 K3=20.01 at 1e-11: -0.7077
+L2 eta1=1/20 K3=60.03 at 1e-11: -0.3450
+L2 eta1=1/20 K3=132 at 1e-11: 0.0796
+L2 eps0=10^-10.607
+L2 K3 break-even at 1e-11: 116.51

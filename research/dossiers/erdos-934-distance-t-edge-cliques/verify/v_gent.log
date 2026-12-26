@@ -1,0 +1,42 @@
+t | max rel err of moment formulas p=0..t+3 | Phi(h_t) vs -9*4^(t-2) | even-t Phi(u^t(1-u)) vs -6*4^(t-2) | mu(D), mu(-D/2) vs claims | min deg check
+3 | 1.91e-17 | -36.0 vs -36 | - | 32.0 vs 32 ; 128.0 vs 128 | min h_t on grid 0.0 | m_s/2^(2t-1)= 1.0
+4 | 3.38e-17 | -144.0 vs -144 | -96.0 vs -96 | 128.0 vs 128 ; -1024.0 vs -1024 | min h_t on grid 0.0 | m_s/2^(2t-1)= 1.0
+5 | 4.86e-17 | -576.0 vs -576 | - | 512.0 vs 512 ; 8192.0 vs 8192 | min h_t on grid 0.0 | m_s/2^(2t-1)= 1.0
+6 | 6.33e-17 | -2304.0 vs -2304 | -1536.0 vs -1536 | 2048.0 vs 2048 ; -65536.0 vs -65536 | min h_t on grid 0.0 | m_s/2^(2t-1)= 1.0
+7 | 7.81e-17 | -9216.0 vs -9216 | - | 8192.0 vs 8192 ; 524288.0 vs 524288 | min h_t on grid -0.0 | m_s/2^(2t-1)= 1.0
+8 | 9.28e-17 | -36864.0 vs -36864 | -24576.0 vs -24576 | 32768.0 vs 32768 ; -4194304.0 vs -4194304 | min h_t on grid -0.0 | m_s/2^(2t-1)= 1.0
+
+per-root formal (D=2^30): a_h vs 1/3+(2/3)(-1/2)^h ; x(h) vs 6(-1/2)^h ; S_j vs 36*4^-j (j<=t), 90*4^-t ; and S_j computed from true G_psi
+3 max|a err| 9.31e-10 max|x err| 7.45e-09 max rel S err (x-def) 2.55e-08 (true G) 3.04e-08
+4 max|a err| 1.86e-09 max|x err| 1.30e-08 max rel S err (x-def) 2.83e-08 (true G) 4.07e-08
+5 max|a err| 2.79e-09 max|x err| 1.86e-08 max rel S err (x-def) 5.34e-08 (true G) 5.09e-08
+6 max|a err| 3.73e-09 max|x err| 2.42e-08 max rel S err (x-def) 5.15e-08 (true G) 6.12e-08
+7 max|a err| 4.66e-09 max|x err| 2.98e-08 max rel S err (x-def) 1.04e-07 (true G) 7.14e-08
+8 max|a err| 5.59e-09 max|x err| 3.54e-08 max rel S err (x-def) 1.02e-07 (true G) 8.16e-08
+t | max rel err of moment formulas p=0..t+3 | Phi(h_t) vs -9*4^(t-2) | even-t Phi(u^t(1-u)) vs -6*4^(t-2) | mu(D), mu(-D/2) vs claims | min deg check
+3 | 1.91e-17 | -36.0 vs -36 | - | 32.0 vs 32 ; 128.0 vs 128 | min h_t on grid 0.0 | m_s/2^(2t-1)= 1.0
+4 | 3.38e-17 | -144.0 vs -144 | -96.0 vs -96 | 128.0 vs 128 ; -1024.0 vs -1024 | min h_t on grid 0.0 | m_s/2^(2t-1)= 1.0
+5 | 4.86e-17 | -576.0 vs -576 | - | 512.0 vs 512 ; 8192.0 vs 8192 | min h_t on grid 0.0 | m_s/2^(2t-1)= 1.0
+6 | 6.33e-17 | -2304.0 vs -2304 | -1536.0 vs -1536 | 2048.0 vs 2048 ; -65536.0 vs -65536 | min h_t on grid 0.0 | m_s/2^(2t-1)= 1.0
+7 | 7.81e-17 | -9216.0 vs -9216 | - | 8192.0 vs 8192 ; 524288.0 vs 524288 | min h_t on grid -0.0 | m_s/2^(2t-1)= 1.0
+8 | 9.28e-17 | -36864.0 vs -36864 | -24576.0 vs -24576 | 32768.0 vs 32768 ; -4194304.0 vs -4194304 | min h_t on grid -0.0 | m_s/2^(2t-1)= 1.0
+
+per-root formal (D=2^30): a_h vs 1/3+(2/3)(-1/2)^h ; x(h) vs 6(-1/2)^h ; S_j vs 36*4^-j (j<=t), 90*4^-t ; and S_j computed from true G_psi
+3 max|a err| 9.31e-10 max|x err| 7.45e-09 max rel S err (x-def) 2.55e-08 (true G) 3.04e-08
+4 max|a err| 1.86e-09 max|x err| 1.30e-08 max rel S err (x-def) 2.83e-08 (true G) 4.07e-08
+5 max|a err| 2.79e-09 max|x err| 1.86e-08 max rel S err (x-def) 5.34e-08 (true G) 5.09e-08
+6 max|a err| 3.73e-09 max|x err| 2.42e-08 max rel S err (x-def) 5.15e-08 (true G) 6.12e-08
+7 max|a err| 4.66e-09 max|x err| 2.98e-08 max rel S err (x-def) 1.04e-07 (true G) 7.14e-08
+8 max|a err| 5.59e-09 max|x err| 3.54e-08 max rel S err (x-def) 1.02e-07 (true G) 8.16e-08
+t 9 moment max rel err 1.03e-22 Phi(h_t) -147456.0 claim -147456
+t 10 moment max rel err 4.36e-18 Phi(h_t) -589824.0 claim -589824
+t 11 moment max rel err 1.69e-6 Phi(h_t) -2824331.742 claim -2359296
+t 12 moment max rel err 4.4e+5 Phi(h_t) 1.933673117e+18 claim -9437184
+t=3 D= 8  Phi_D(h_3)= 3.71558
+t=3 D= 16  Phi_D(h_3)= -1.44529
+t=3 D= 32  Phi_D(h_3)= -13.0125
+t=3 D= 64  Phi_D(h_3)= -22.9714
+t 11 (dps600, D=2^60) moment max rel err 1.37e-16 Phi(h_t) -2359296.0 claim -2359296
+t 11 (dps600, D=2^80) moment max rel err 1.31e-22 Phi(h_t) -2359296.0 claim -2359296
+t 12 (dps600, D=2^60) moment max rel err 1.52e-16 Phi(h_t) -9437184.0 claim -9437184
+t 12 (dps600, D=2^80) moment max rel err 1.45e-22 Phi(h_t) -9437184.0 claim -9437184

@@ -1,0 +1,3 @@
+    Params: a2=40, a3=240, beta=15 | Proved globals: K6=87 (Pmax_c6=16, worst_x1=21), Nge4_c6=16
+    Profiles=276472 -> S1_surv=5441 -> S2(infeas=4407, killed=635, SURVIVORS=399)
+beta 15 survivors 399

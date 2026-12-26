@@ -1,0 +1,27 @@
+---
+pid: 583001
+cwd: "/var/tmp/e934/r18"
+command: "cd /var/tmp/e934/r18 && cat > reg7_exact.py <<'EOF'\n# Girth-7 regular (my own): exact maximisation of E_bad for the reg7_b survivors. The balance condition is\n# spread(B_i - A_i + m5_i - n1_i - lam_i) <= D, where lam ranges over degree sequences of loopless\n# multigraphs on 6 branches with e edges (lam_i <= e).\nfrom reg7_try import profiles\nfrom reg7_b import margin as mb\nfrom reg8_exact import GM, PAIRS, compositions, placements, L, parts, minL\nfrom fractions import Fraction as F\nimport itertools, sys\ndef latseqs(e):\n    out=set()\n    for edges in itertools.combinations_with_replacement(PAIRS,e):\n        d=[0]*6\n        for a,b in edges: d[a]+=1; d[b]+=1\n        out.add(tuple(d))\n    return sorted(out)\ndef maxF(p):\n    n1,n2,n4,n5,e25,D,e=p['n1'],p['n2'],p['n4'],p['n5'],p['e25'],p['T']//3,p['e']\n    shifts=set()\n    for m in compositions(n5,6):\n        for o in compositions(n1,6):\n            for l in latseqs(e):\n                shifts.add(tuple(m[i]-o[i]-l[i] for i in range(6)))\n    shifts=list(shifts)\n    best=None\n    for part in parts(n2):\n        if len(part)>15 or minL(part,e25)>n4: continue\n        for pl in placements(part):\n            qs=sorted(pl)\n            for dv in (compositions(e25,len(qs)) if qs else [()]):\n                if any(dv[t]>4*pl[q] for t,q in enumerate(qs)): continue\n                Lb=[0]*15\n                for t,q in enumerate(qs): Lb[q]=L(pl[q],dv[t])\n                slack=n4-sum(Lb)\n                if slack<0: continue\n                a=[pl.get(q,0) for q in range(15)]\n                A=[sum(a[q] for q in range(15) if i in PAIRS[q]) for i in range(6)]\n                for s in compositions(slack,15):\n                    b=[Lb[q]+s[q] for q in range(15)]\n                    B=[sum(b[q] for q in range(15) if i in PAIRS[q]) for i in range(6)]\n                    base=[B[i]-A[i] for i in range(6)]\n                    if not any(max(base[i]+sh[i] for i in range(6))-min(base[i]+sh[i] for i in range(6))<=D for sh in shifts): continue\n                    c=[a[q]+b[q] for q in range(15)]\n                    Fv=sum(c[q]*GM[q][r]*c[r] for q in range(15) for r in range(15) if c[q] and c[r])\n                    if best is None or Fv>best: best=Fv\n    return best\ndef margin_exact(p,lam,MP,MQ,Fb):\n    S=p['n2']+p['n4']\n    return mb(p,lam,MP,MQ)-(1+lam)*F(6*S*S,5)+(1+lam)*Fb\nif __name__==\"__main__\":\n    lams=[F(1),F(5,4),F(3,2),F(8,5),F(2),F(5,2),F(3)]\n    for k in (2,3,4):\n        P=profiles(k); MP=max(p['n4']+2*p['n5']+3*p['n6'] for p in P); MQ=max(2*p['n1']+p['n2'] for p in P)\n        cand=[p for p in P if any(mb(p,l,MP,MQ)>=0 for l in lams)]\n        Fb={id(p):maxF(p) for p in cand}\n        res=[]\n        for lam in lams:\n            surv=[p for p in P if mb(p,lam,MP,MQ)>=0 and Fb[id(p)] is not None and margin_exact(p,lam,MP,MQ,Fb[id(p)])>=0]\n            res.append((len(surv),lam,surv))\n        res.sort(key=lambda r:r[0])\n        n,lam,surv=res[0]\n        print(\"k\",k,\"profiles\",len(P),\"cand\",len(cand),\"infeasible\",sum(1 for p in cand if Fb[id(p)] is None),\"best lam\",lam,\"survivors\",n); sys.stdout.flush()\n        for p in surv[:8]: print(\"   \",p,float(margin_exact(p,lam,MP,MQ,Fb[id(p)])))\nEOF\n(ulimit -v 4000000; timeout 900 nice python3 reg7_exact.py) 2>&1 | grep -v Counter | grep -v \"^[34] {\" "
+status: succeeded
+started_at: 2026-12-07T08:16:41.751Z
+running_for_ms: 785565   
+---
+k 2 profiles 154 cand 0 infeasible 0 best lam 1 survivors 0
+k 3 profiles 788 cand 32 infeasible 21 best lam 3 survivors 2
+    {'e': 4, 'n1': 0, 'n2': 0, 'n3': 246, 'n4': 1, 'n5': 0, 'n6': 0, 'e25': 0, 'e34': 2, 'e35': 0, 'e44': 0, 'e45': 0, 'e55': 0, 'T': 2} 1400.8
+    {'e': 4, 'n1': 0, 'n2': 0, 'n3': 246, 'n4': 1, 'n5': 0, 'n6': 0, 'e25': 0, 'e34': 0, 'e35': 0, 'e44': 1, 'e45': 0, 'e55': 0, 'T': 0} 1296.8
+k 4 profiles 3038 cand 811 infeasible 542 best lam 3 survivors 88
+    {'e': 2, 'n1': 0, 'n2': 0, 'n3': 238, 'n4': 8, 'n5': 0, 'n6': 0, 'e25': 0, 'e34': 16, 'e35': 0, 'e44': 0, 'e45': 0, 'e55': 0, 'T': 16} 118.13333333333334
+    {'e': 2, 'n1': 0, 'n2': 1, 'n3': 236, 'n4': 9, 'n5': 0, 'n6': 0, 'e25': 0, 'e34': 14, 'e35': 0, 'e44': 0, 'e45': 0, 'e55': 0, 'T': 14} 165.15555555555557
+    {'e': 2, 'n1': 0, 'n2': 1, 'n3': 236, 'n4': 9, 'n5': 0, 'n6': 0, 'e25': 0, 'e34': 12, 'e35': 0, 'e44': 1, 'e45': 0, 'e55': 0, 'T': 12} 61.15555555555556
+    {'e': 2, 'n1': 0, 'n2': 2, 'n3': 234, 'n4': 10, 'n5': 0, 'n6': 0, 'e25': 0, 'e34': 12, 'e35': 0, 'e44': 0, 'e45': 0, 'e55': 0, 'T': 12} 281.68888888888887
+    {'e': 2, 'n1': 0, 'n2': 2, 'n3': 234, 'n4': 10, 'n5': 0, 'n6': 0, 'e25': 0, 'e34': 10, 'e35': 0, 'e44': 1, 'e45': 0, 'e55': 0, 'T': 10} 147.6888888888889
+    {'e': 2, 'n1': 0, 'n2': 3, 'n3': 232, 'n4': 11, 'n5': 0, 'n6': 0, 'e25': 0, 'e34': 10, 'e35': 0, 'e44': 0, 'e45': 0, 'e55': 0, 'T': 10} 264.22222222222223
+    {'e': 2, 'n1': 0, 'n2': 2, 'n3': 235, 'n4': 8, 'n5': 1, 'n6': 0, 'e25': 1, 'e34': 9, 'e35': 0, 'e44': 0, 'e45': 0, 'e55': 0, 'T': 9} 76.28888888888889
+    {'e': 2, 'n1': 0, 'n2': 2, 'n3': 235, 'n4': 8, 'n5': 1, 'n6': 0, 'e25': 0, 'e34': 8, 'e35': 1, 'e44': 0, 'e45': 0, 'e55': 0, 'T': 9} 76.28888888888889
+
+---
+exit_code: 0
+elapsed_ms: 785565
+ended_at: 2026-12-07T08:29:47.316Z
+---

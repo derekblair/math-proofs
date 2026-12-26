@@ -1,0 +1,23 @@
+-80 bound= -1.2655122 eta 1.478e-9 rho 7.392e-8 True
+-60 bound= -1.246807 eta 2.466e-7 rho 1.233e-5 True
+-50 bound= -1.0225815 eta 3.185e-6 rho 0.0001593 True
+-45 bound= -0.39216957 eta 1.145e-5 rho 0.0005724 True
+-44 bound= -0.13751267 eta 1.478e-5 rho 0.0007392 True
+-43.55 bound= 0.0001386223 eta 1.659e-5 rho 0.0008294 True
+-43.5 bound= 0.016434546 eta 1.68e-5 rho 0.0008401 True
+-43 bound= 0.19139022 eta 1.909e-5 rho 0.0009547 True
+threshold log10(eps0) = -43.5504
+threshold with DS constants x10: -43.5504
+-80 bound= -1.2655122 eta 1.478e-9 rho 7.392e-8 True
+-60 bound= -1.246807 eta 2.466e-7 rho 1.233e-5 True
+-50 bound= -1.0225815 eta 3.185e-6 rho 0.0001593 True
+-45 bound= -0.39216957 eta 1.145e-5 rho 0.0005724 True
+-44 bound= -0.13751267 eta 1.478e-5 rho 0.0007392 True
+-43.55 bound= 0.0001386223 eta 1.659e-5 rho 0.0008294 True
+-43.5 bound= 0.016434546 eta 1.68e-5 rho 0.0008401 True
+-43 bound= 0.19139022 eta 1.909e-5 rho 0.0009547 True
+threshold log10(eps0) = -43.5504
+threshold with DS constants x10: -43.5504
+DS/beta constants x 1 -> log10 eps0 threshold -43.5504
+DS/beta constants x 1000.0 -> log10 eps0 threshold -43.5504
+DS/beta constants x 1000000.0 -> log10 eps0 threshold -43.5518

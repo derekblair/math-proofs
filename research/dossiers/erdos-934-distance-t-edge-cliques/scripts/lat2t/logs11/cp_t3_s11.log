@@ -1,0 +1,3 @@
+C-prime A.2/A.5/A.6 audit t 3 seed 11 instances 46 checks 160679 NO VIOLATION
+worst lhs/rhs: {'A2_6.1(1)': 0.5, 'A2_6.1(3)': 0.0388, 'A5_iv/Markov': 0.0053, 'A6_6.3(1)': 0.5}
+stats: {'A2_pieces': 2340, 'A2_s_i>1': 1630, 'A5_chain_nontrivial': 0, 'A5_iv_checked': 824, 'A5_assembled_nontrivial': 0, 'A6_pieces_Eb>0': 2006}
