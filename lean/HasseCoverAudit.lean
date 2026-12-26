@@ -256,7 +256,7 @@ open Lean
     `HasseEmptyOrder, `HasseFullOrder, `HasseFullTime,
     `HasseCoreProbe, `HasseCoreDispatch, `HasseDispatchTime, `HasseStackReplay, `HasseControllerReplay,
     `HasseConvolutionReplay, `HasseReplayCutoff, `HasseInterpolationReplay, `HasseInputClock,
-    `HasseFlowSite, `HasseInterpolationSite, `HasseSegmentReplay, `HasseSegmentClock]
+    `HasseFlowSite, `HasseInterpolationSite, `HasseSparseReplay, `HasseSegmentReplay, `HasseSegmentClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2525,3 +2525,6 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.both
 #print axioms HasseCounting.Stack.SampleSweep.Segment.both_traces
 #print axioms HasseCounting.Stack.SampleSweep.Segment.both_cutoffs
+#print axioms HasseCounting.ConvolutionReplay.words_cast
+#print axioms HasseCounting.ConvolutionReplay.sparseValue_eq
+#print axioms HasseCounting.ConvolutionReplay.sparseValue_num

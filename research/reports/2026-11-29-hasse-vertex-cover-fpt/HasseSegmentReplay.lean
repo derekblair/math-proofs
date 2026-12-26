@@ -1,4 +1,5 @@
 import HasseInterpolationSite
+import HasseSparseReplay
 
 /-! Replay the actual code between calls. A proposed cut gives an
 ordinary step count, a tuple index and the current accumulator. Check
@@ -23,7 +24,7 @@ def before (I : Input) (d : Cut) : Store Bus :=
   Cons.staged loop I d.index (.work .wd) (Points.interpWidth I.n) (parked I d)
 
 def resultWord (I : Input) (d : Cut) : List Bool :=
-  enc (Points.interpWidth I.n) (ConvolutionReplay.orderValue (Points.order I d.index)).num
+  enc (Points.interpWidth I.n) (ConvolutionReplay.sparseValue (Points.order I d.index))
 
 def afterCall (I : Input) (d : Cut) : Store Bus :=
   Function.update (before I d) (.work .out) (resultWord I d)
@@ -51,6 +52,7 @@ theorem clock_exists (I : Input) (k : ℕ) (hk : hasCoverAtMost I k) :
         intro x hx
         rcases (scratch_mem x).mp hx with ⟨u, _, rfl⟩ | ⟨u, rfl⟩ | ⟨u, rfl⟩ <;> rfl
       obtain ⟨t, le, run⟩ := directInterpolation I k hk d.index h.1 h.2 (parked I d) clear rfl
+      rw [ConvolutionReplay.sparseValue_num] at run
       exact ⟨t, le, fun _ => run⟩
     · exact ⟨0, Nat.zero_le _, fun hd => (h hd).elim⟩
   choose cost le run using one
