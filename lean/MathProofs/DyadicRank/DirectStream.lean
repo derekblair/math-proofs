@@ -1,11 +1,11 @@
 import MathProofs.DyadicRank.ProjectionReuse
-import MathProofs.DyadicRank.RadixWorkspace
+import MathProofs.DyadicRank.PrimeLoop
 import MathProofs.DyadicRank.WorkspaceInit
 import MathProofs.DyadicRank.PanelMeasured
 
 /-! One sizing pass, one write and one initialization per signed run.
-Each query consumes the current left factors before the certified
-reconstruction loop passes the workspace to the next modulus. -/
+Each query consumes the current left factors before the reverse
+prime cursor passes the workspace to the next modulus. -/
 noncomputable section
 namespace DyadicRank.Cache.Slots.Deferred.Direct
 open Arena Route Sparse Hier Sieve
@@ -53,7 +53,7 @@ def solve (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Inpu
   let addr := ramWidth n (depth o) α
   let a := reserveTape addr (tapeWidth n (depth o)) (depth o) o.vertices f.1
   let init := seedWorkspace (MomentGrid.bits (side n) (WordSieve.bits n M p)) a.2.1
-  let z := Radix.generateWith σ (max 1 g.1) (Nat.lt_of_succ_le (le_max_left _ _))
+  let z := Radix.PrimeTape.generateTape σ (max 1 g.1) (Nat.lt_of_succ_le (le_max_left _ _))
     (WordSieve.bits n M p) (WordSieve.wide n M p) (WordSieve.bound n M p)
     (oracle o w addr M p query v a.1.1 a.1.2.1) init.1
   (z.1.1,f.2+g.2+a.1.2.2+a.2.2+init.2+z.1.2)
@@ -69,7 +69,8 @@ def budget (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Inp
   saveFee n (Arena.entries N) r + productFee n A d o.vertices.length +
     writerFee n addr (tapeWidth n d) d (d*n*r) + reservationFee addr (tapeWidth n d) d +
     fillFee (MomentGrid.bits (side n) b) addr (d*n*r+Shared.capacity n r) +
-    (Radix.requests (WordSieve.bound n M p)*C + setupColumns σ n D M p)
+    (Radix.requests (WordSieve.bound n M p)*C + setupColumns σ n D M p +
+      Radix.PrimeTape.fee b (Radix.requests (WordSieve.bound n M p)))
 
 set_option maxHeartbeats 1000000 in
 theorem solve_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
@@ -114,11 +115,12 @@ theorem solve_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) 
     hf.trans_le (Nat.add_le_add_right (Nat.add_le_add_left (Nat.mul_le_mul_right _ hhi) _) _)
   let D := divisors d o.vertices (boards 0 o v)
   have hwork := oracle_refines e w addr M p query s.2.1.val hlo
-  have he := (Radix.generateWith_spec σ (max 1 D) (Nat.lt_of_succ_le (le_max_left _ _))
+  have he := (Radix.PrimeTape.generateTape_spec σ (max 1 D) (Nat.lt_of_succ_le (le_max_left _ _))
     b (WordSieve.wide n M p) (WordSieve.bound n M p) hwork
-    (a := (seedWorkspace B s.2.1).1) hi).1
+    (w := (seedWorkspace B s.2.1).1) hi).1
   have hprep := Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add cs cg) cp) ec.le) cf
   simp only [solve,es,eg,ea]
-  exact ⟨(congrArg Prod.fst he).trans ez,Nat.add_le_add hprep ((congrArg Prod.snd he).trans_le cz)⟩
+  exact ⟨(congrArg Prod.fst he).trans ez,
+    Nat.add_le_add hprep ((congrArg Prod.snd he).trans_le (Nat.add_le_add_right cz _))⟩
 
 end DyadicRank.Cache.Slots.Deferred.Direct
