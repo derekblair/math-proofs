@@ -241,4 +241,54 @@ theorem reuse_lt (n b w α r d k : ℕ) (hk : 3 ≤ k) :
   dsimp only [ramLimit,B]
   omega
 
+private theorem short_requests {n M : ℕ} (hn : 0 < n) (hm : 0 < M) (p : ℕ)
+    (hk : Radix.requests (WordSieve.bound n M p) < 3) :
+    n = 1 ∧ 2 ≤ Radix.requests (WordSieve.bound n M p) := by
+  let R := WordSieve.bound n M p
+  let k := Radix.requests R
+  have hR : n ≤ R := by
+    have h := Nat.pow_le_pow_right (Nat.mul_pos hn hm) (show 1 ≤ 2+p by omega)
+    rw [pow_one] at h
+    exact (Nat.le_mul_of_pos_right n hm).trans h
+  have h : 2*R+1 ≤ 2^k := Nat.le_pow_clog (by decide) _
+  have hu : 2*R+1 ≤ 2^2 := h.trans (Nat.pow_le_pow_right (by decide) (Nat.le_of_lt_succ hk))
+  refine ⟨by omega,?_⟩
+  by_contra! hs
+  have hl : 2*R+1 ≤ 2^1 := h.trans (Nat.pow_le_pow_right (by decide) (Nat.le_of_lt_succ hs))
+  omega
+
+/-- At the actual reservation even the two-request case saves work.
+Its host has just one vertex, so the workspace consists of a single
+slot. The loose rank-based budget need not reflect that fact. -/
+theorem signed_fill_lt {n : ℕ} {o : Order (Fin n)} {N : Input n} {v : Image n}
+    (e : Ready o N v) {M : ℕ} (hn : 0 < n) (hm : 0 < M) (p B α : ℕ) :
+    let d := depth o
+    let L := tapeWidth n d
+    let addr := ramWidth n d α
+    let s := reserveTape addr L d o.vertices (snapshot v.mem d o.vertices v.root)
+    let k := Radix.requests (WordSieve.bound n M p)
+    fillFee B addr s.2.1.val <
+      k*(s.2.1.val*transfer addr B + transfer addr addr + answerFee B addr L s.1.1.size) := by
+  intro d L addr s k
+  by_cases hk : 3 ≤ k
+  · exact (fillFee_lt B addr s.2.1.val k hk).trans_le
+      (Nat.mul_le_mul_left k (Nat.le_add_right _ _))
+  obtain ⟨hn',hk'⟩ := short_requests hn hm p (lt_of_not_ge hk)
+  have hd : d = 0 :=
+    (Arena.depth_eq o).trans ((congrArg Route.height hn').trans (by simp [Route.height]))
+  let f := snapshot v.mem d o.vertices v.root
+  let u := writeTape addr L d o.vertices f
+  have hzero : d*n*n = 0 := by rw [hd,zero_mul,zero_mul]
+  have hr := host_bound N d o.vertices
+  have ht : u.1.size ≤ 0 := (answer_length e hr addr).1.trans_eq hzero
+  have hl : longest d o.vertices f ≤ 0 :=
+    (longest_le f).trans ((space e.tree hr).1.trans_eq (by rw [length_eq]; exact hzero))
+  have hs : s.2.1.val = u.1.size + (1+256*longest d o.vertices f) :=
+    (reserveTape_spec e hr α).2.2.1
+  have hz : s.2.1.val = 1 := by omega
+  refine lt_of_lt_of_le ?_ (Nat.mul_le_mul_right _ hk')
+  simp only [hz,fillFee,one_mul]
+  unfold fillRate transfer answerFee
+  omega
+
 end DyadicRank.Cache.Slots.Deferred.Direct

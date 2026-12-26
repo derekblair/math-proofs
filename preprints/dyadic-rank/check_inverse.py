@@ -471,6 +471,14 @@ def check_reuse(tensor, compact):
     assert stats['prior_copy_transfers'] == compact['copy_transfers']
     print('reused streams', stats)
     print('poison starts', poison['runs'], 'openings', poison['openings'])
+    # On the only positive input scale with fewer than three requests,
+    # both primes read an empty prefix from the same one-slot array.
+    short = Counter()
+    assert reuse([[]], (0,), Random(0), 'copies', tensor, short) == 0
+    assert short['openings'] == short['empty_prefix'] == 2
+    assert short['initialized'] == short['size_reads'] == 1
+    assert short['fill_fee'] < short['prior_fee']
+    print('two primes', short['fill_fee'], 'previous', short['prior_fee'])
 
 
 def main():

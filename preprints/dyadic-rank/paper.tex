@@ -5241,23 +5241,28 @@ compact copy on the right. This gives
  I(Z_*)+k\mathcal O_{\rm live}
       < k\bigl(\mathcal O_{\rm compact}+D\bigr)
 \]
-by \code{fillFee\_lt} and \code{reuse\_lt}. Screening, input,
-query and reconstruction charges are common to both sides.
-There is no assertion of a saving for shorter lists.
+by \code{fillFee\_lt} and \code{reuse\_lt}.
+
+\head{Two requests.}
+For host size $n>0$ and weight bound $W>0$ the signed radius
+$R=(nW)^{2+p}$ satisfies $n\le R$. If $k=c(2R+1)<3$,
+then $3\le2R+1\le4$. Hence $k=2$, $n=1$ and $H=t=0$.
+The actual reservation is $Z=1$, even for a loose rank bound.
+Now $I(1)<2(T+D+C(0))$, since $C(0)\ge1$. Thus the actual
+fill costs less than the former size reads, fills and copies
+at every positive input scale (\code{signed\_fill\_lt}).
+The claim excludes the empty prime list.
 
 \head{Independent checks.}
-The same 27 signed inputs as in Section 92 gave 367 openings,
-including nine at two and 21 with empty prefixes. Three runs
-requested no primes. A separate implementation consumed the
-primes in reverse list order, read the current columns by
-address and extended the CRT state immediately. It checked
-the results by assignment enumeration and the normalized
-counts by edge sets. The maximum matrix length was $3\,101$
-words. All $5\,008$ answer words were checked. The suffix
-above the exact requirement stayed unchanged. Six further
-runs started with nonzero test values and agreed over
-43 openings. The fill cursor passed all 255 representable
-lengths at widths zero through seven.
+The 27 runs of Section 92 gave 367 openings. Three runs
+requested no primes. A separate implementation read all
+$5\,008$ current answers in reverse prime order and extended
+the CRT state after each query. Assignment enumeration and
+edge sets confirmed the totals. The maximum array length
+was $3\,101$ words. The unused suffix stayed unchanged.
+Additional checks covered six nonzero starts, a one-vertex
+host with two requests and all 255 cursor lengths at widths
+zero through seven.
 
 \begin{center}
 \begin{tabular}{lrr}
