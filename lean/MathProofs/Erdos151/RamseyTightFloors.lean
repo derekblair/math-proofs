@@ -25,7 +25,7 @@ variable {V : Type*} [Fintype V] {G : SimpleGraph V} {S : Finset V} {v : V}
     {g : List ℕ} {d t : ℕ}
 
 omit [Fintype V] in
-theorem exclude (h : Thin G S 6) (m : v ∈ S) (layout : ∃ f, Layout G (dual G S v) g f)
+theorem exclude_cut (h : Thin G S 6) (m : v ∈ S) (layout : ∃ f, Layout G (dual G S v) g f)
     (empty : completions g 5 d t = [])
     (num : (neighborsIn G S v).card = d)
     (budget : mass G S = mass G (dual G S v) + 2*(d+t)) : False := by
@@ -37,22 +37,22 @@ theorem exclude (h : Thin G S 6) (m : v ∈ S) (layout : ∃ f, Layout G (dual G
 theorem no19 (h : Thin G S 6) (n : S.card = 19) (e : mass G S = 72)
     (m : v ∈ S) (q : (dual G S v).card = 14) (c : mass G (dual G S v) = 40) : False := by
   have := dual_size (G := G) m
-  exact exclude h m (layout14 (h.away m) q c) empty19 (by omega) (by omega)
+  exact exclude_cut h m (layout14 (h.away m) q c) empty19 (by omega) (by omega)
 
 theorem no20a (h : Thin G S 6) (n : S.card = 20) (e : mass G S = 86)
     (m : v ∈ S) (q : (dual G S v).card = 14) (c : mass G (dual G S v) = 40) : False := by
   have := dual_size (G := G) m
-  exact exclude h m (layout14 (h.away m) q c) empty20a (by omega) (by omega)
+  exact exclude_cut h m (layout14 (h.away m) q c) empty20a (by omega) (by omega)
 
 theorem no20b (h : Thin G S 6) (n : S.card = 20) (e : mass G S = 86)
     (m : v ∈ S) (q : (dual G S v).card = 15) (c : mass G (dual G S v) = 50) : False := by
   have := dual_size (G := G) m
-  exact exclude h m (layout15 (h.away m) q c) empty20b (by omega) (by omega)
+  exact exclude_cut h m (layout15 (h.away m) q c) empty20b (by omega) (by omega)
 
 theorem no21 (h : Thin G S 6) (n : S.card = 21) (e : mass G S = 100)
     (m : v ∈ S) (q : (dual G S v).card = 15) (c : mass G (dual G S v) = 50) : False := by
   have := dual_size (G := G) m
-  exact exclude h m (layout15 (h.away m) q c) empty21 (by omega) (by omega)
+  exact exclude_cut h m (layout15 (h.away m) q c) empty21 (by omega) (by omega)
 
 end ActiveCuts.RowMasks.CutSearch
 
