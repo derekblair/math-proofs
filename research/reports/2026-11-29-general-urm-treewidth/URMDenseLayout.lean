@@ -36,7 +36,7 @@ theorem arrange_spec (p : BitField (Sym2 V) w) (n : ℕ) (td : NiceTD V)
   let es := (occurrences td).map p.bits
   let xs := inputRows p n a Q D
   have hit : (markRows es PairData.tag xs).value = marked E (pairData p n a Q D) :=
-    markRows_spec td p PairData.tag (pairData p n a Q D) (fun _ => rfl) _
+    markRows_spec td p PairData.tag (pairData p n a Q D) (fun _ => rfl) (ordered (allPairs V))
   have val : (arrange E.card g es xs).value = referenceBank p n E a Q D := by
     simp only [arrange,hit]
     exact partitionRows_value p n E a Q D

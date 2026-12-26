@@ -19,6 +19,14 @@ def tag(v, pair):
     return gate.wires(v, min(pair)) + gate.wires(v, max(pair))
 
 
+def orient(circuit, v, pair):
+    x, y = (gate.wires(v, a) for a in pair)
+    _, keep = circuit.ripple(y, [circuit.xor(b, 1) for b in x], 1)
+    code = push(circuit, keep, x+y, y+x)
+    assert code == tag(v, pair)
+    return code
+
+
 def equal(circuit, x, y, ones):
     miss = 0
     for a, b in zip(x, y, strict=True):
@@ -36,8 +44,11 @@ def push(circuit, enable, row, array):
 def layout(vertices, raw, m, s, dense, lanes, stats):
     v, ones = max(1, vertices.bit_length()), (1 << lanes)-1
     w, g = 2*v, len(dense)-m
-    codes = [[b*ones for b in tag(v, e)] for e in raw]
     circuit = gate.Gates()
+    codes = [[b*ones for b in orient(circuit, v, e)] for e in raw]
+    assert circuit.count == len(raw)*12*v
+    stats["orientation gates"] += lanes*circuit.count
+    before = circuit.count
     rows = []
     for e in combinations_with_replacement(range(vertices), 2):
         code = [b*ones for b in tag(v, e)]
@@ -45,8 +56,8 @@ def layout(vertices, raw, m, s, dense, lanes, stats):
         for candidate in codes:
             hit = circuit.either(hit, equal(circuit, code, candidate, ones))
         rows.append((hit, code, dense[e]))
-    assert circuit.count == len(dense)*len(raw)*(2*w+2)
-    stats["membership gates"] += lanes*circuit.count
+    assert circuit.count-before == len(dense)*len(raw)*(2*w+2)
+    stats["membership gates"] += lanes*(circuit.count-before)
     before = circuit.count
     tags, bank, q, d, prefix = [0]*(m*w), [0]*(m*(s+2)), [0]*m, [0]*m, [0]*g
     for hit, code, row in reversed(rows):
