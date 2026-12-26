@@ -1,4 +1,4 @@
-# PR 197 verification, 22 December 2026
+# PR 197 verification, updated 26 December 2026
 
 **PARTIAL.** The starting head was `831441d671e54197eec6c94b83e96ee97e0da404`.
 It contained two Markdown reports, seven Lean files, six Python programs
@@ -9,6 +9,69 @@ The new proofs use that development. The [paper](preprints/general-urm-treewidth
 and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
+
+## Successor from 9b40e24e42af
+
+**PARTIAL. Lean UNVERIFIED.** The starting tree was clean at
+`9b40e24e42af6cfa65baff1528abe478a46b3f00`. That head already contained
+the unverified subset probes, compression data and masked transition
+from `3b3d7ef92697`, `cdc420f7e7f0` and `9b40e24e42af`.
+No local builds were permitted. No approved remote verification route
+was available for this revision. The earlier build results below do
+not cover these drafts. A fresh trust-zero build, standard-axiom check
+and kernel replay of the import closure are pending. The PDF still
+has the 14-page hash recorded in the next section. The TeX source
+includes the new material and needs a fresh render.
+
+### Lean source changes
+
+Eight new files contain 40 theorem statements and 40 matching
+`#print axioms` directives. These are source counts only. The changes
+also supply the finite live-occurrence type needed by `masked` in
+`URMTransition`.
+
+| Module | Scope of the draft |
+|---|---|
+| `URMJoinCells` | Share active bag tokens and tag the two occurrence sets. Check both child orders and coverage, give uniqueness of the code for a compatible assignment and extend the two finite pin assignments to the rational line. |
+| `URMRescale` | Preserve the deterministic scan, compression trace and full-piece matching conditions under increasing changes of rank. |
+| `URMJoinForest` | Derive the two exterior conditions from separation and containment. Compare the compressed join verdict with every full run for safe child forests. |
+| `URMOutput` | Read contracted endpoints back through local vertex and edge numberings. Pack the resulting row and compute the sign on distinct lost rank values. |
+| `URMRowJoin` | Run the scan and signed emission from two numbered rows and one compatible code. The local verdict refers to occurrences in that numbered union. |
+| `URMCanonical` | Take the least presentation of each key in fixed dimensions. The sum of any fixed function of the emitted entries then depends only on the two input keys. |
+| `URMIndex` | Give an exclusion-first index and prove both inverse identities for exact conditioned counts, allowing repeated decisions. |
+| `URMBestOracle` | Fix the original masks and bonus optimum through subsequent queries. Relate subset probes to bridge counts and give ranking and unranking for signed optima. This reference enumerates the powerset. |
+
+### Checks run
+
+The shell driver passed `bash -n check.sh`. A static check found all
+45 dossier modules listed once with every local import earlier in the
+driver. A source scan of those files found zero occurrences of the
+words `sorry`, `admit`, `native_decide` or `axiom`. No axiom query was
+executed. The driver now uses `--trust=0 -M 49152` for each dossier
+file.
+
+All eight Python programs in the driver passed individually with
+Python 3.12.15 and bytecode writes disabled. The six older replays
+reproduced the figures in the original verification table below.
+The nice-tree audit reproduced the 3,982 node and 297 root comparisons
+in the next section. Both the nice-tree and new transition audits
+also passed with Python 3.14.4.
+
+Run `python3 -B urm-transition-audit.py` from the forest dossier.
+It checked 58 presentations under changes of private names, occurrence
+order, orientation and rank scale. Across 2,442 ordered pairs of
+synthetic rows it compared the full code multisets with the two-chain
+enumerator and the signed output buckets with the existing Python join.
+There were 779 codes, 388 selected-loss rejections and 120 negative
+projection signs. The second implementation uses Boolean cuts and
+explicit strongest-edge contraction. The comparison includes two
+private branch vertices per child and retains zero-sum buckets.
+
+Across all 64 labelled four-vertex graphs, 729 unit-mask probes
+matched literal enumeration of unique perfect matchings. Two weight
+assignments per required mask gave 1,458 cases, 892 infeasible, and
+873 index round trips including repeated decisions. The audit uses
+the Python optimizer for values. It does not run the Lean implementation.
 
 ## Successor from e00053e9bd2a
 
@@ -385,20 +448,22 @@ custom axiom declarations. Two cached Tectonic renders produced the same
 
 ## Remaining scope
 
-In Lean, connect the candidate enumeration to valid reachable rows, build the
-actual exposed token sets and child maps, and implement the complete
-node transitions including deterministic compression, tie conventions,
-canonical naming, matching, coverage, selection and projected incidence.
-Use the executable scan to supply the specific full and intermediate
-runs, and derive the exterior conditions at each node. Prove continuation
-invariance under key equality and global optimality of the generated
-table. The canonical optimizer uses different boundary tables.
+First verify the source drafts listed above. Connect the numbered join
+to the full-piece comparison by transporting the vertex and occurrence
+maps, scores and coverage through the child numberings. Prove that
+reachable rows meet the input conditions, including inactivity of
+unused labels. Complete the introduce-vertex, introduce-edge and forget
+operations on numbered rows and prove the induction over nice trees.
+The local equality of canonical join sums leaves the global replacement
+and optimality argument open. The canonical optimizer uses different
+boundary tables.
 
 Construct the signed DP cells with their join and projection maps.
 Identify the generated root fibers with the recursive bridge histories
 and prove that the DP computes the conditioned sums, including equal-best
-filtering. The reference count enumerates matchings classically. The
-unranking proof does not generate random bits. Finding a decomposition from the graph,
+filtering. The bridge sum uses classical predicates and the new
+executable reference enumerates subsets. The unranking proof does not
+generate random bits. Finding a decomposition from the graph,
 verifying normalization, end-to-end bit costs, linear backtracking and ETH transfer also remain
 outside this proof. The external lower bound and general-graph question
 are in [Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).

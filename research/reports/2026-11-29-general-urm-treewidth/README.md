@@ -1,6 +1,6 @@
 # Uniquely restricted matching in single-log-exponential treewidth time
 
-**Theorem.** On an arbitrary simple undirected graph of treewidth $t$,
+**Draft theorem (written proof, partial formalization).** On an arbitrary simple undirected graph of treewidth $t$,
 a maximum uniquely restricted matching can be found deterministically
 in $2^{O(t\log(t+2))}n^{O(1)}$ time. The same bound, polynomial in
 weight bit length, holds for binary signed integer edge weights.
@@ -337,9 +337,38 @@ threshold paths on the original vertices. At a join on a common vertex
 set, a parent forest passing the bridge test and spanning the retained
 child edges at their scores also spans every original child edge at
 its score. The inverse recovers the original
-decisions given the reduction history. This leaves the construction of
-that history from a terminal forest and its use in the four transitions
-outside the proof. The full bit bound also remains open in Lean.
+decisions given the reduction history. The separate finite-set development
+constructs a deterministic reduction trace and bounds its final size.
+For checks by revision see [the PR verification record](../../../VERIFY-197.md).
+
+### Numbered join and signed output (PARTIAL, UNVERIFIED)
+
+The new Lean sources extend the existing trace and count interfaces.
+They await a fresh build, axiom queries and replay.
+
+* `URMCanonical` minimizes over all numbered presentations with the same
+  key and dimensions. Its join sums a function of the outputs over the
+  compatible codes. Equal child keys give equal sums by construction.
+* `URMJoinCells` shares only the active bag pins. It checks activity and
+  coverage, enumerates codes on those pins and the two occurrence blocks,
+  and aligns the full rational lines of both child representatives.
+  `URMRescale` transports the scan, contraction log and matching conditions.
+* `URMRowJoin` reads the two endpoint lists and constructs the tagged
+  union for one code. `URMTransition` tests loss on the live occurrences.
+  `URMOutput` reads back the contracted endpoints, packs a numbered row
+  and computes the sign from distinct lost values.
+* `URMJoinForest` separately compares the compressed verdict with every
+  full run given two safe child forests, containment and bag separation.
+  Identifying the numbered runs with these semantic forests and proving
+  the full recurrence across all four node types remain open.
+* `URMOracle`, `URMIndex` and `URMBestOracle` give an exponential subset
+  reference for ranking and unranking, including signed optima under
+  original required and allowed masks. The complexity bound for the
+  forest counting program remains outside this argument.
+
+Run `python3 -B urm-transition-audit.py` for the small Python comparison
+of join codes, signed outputs and conditioned indices. The audit includes
+synthetic rows and makes no claim that every row is reachable.
 No priority assertion:
 indexed searches were repeated, but live Google results were not
 inspectable in the research environment.

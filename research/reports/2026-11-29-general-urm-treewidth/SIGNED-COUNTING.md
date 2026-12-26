@@ -1,6 +1,6 @@
 # Count and sample uniquely restricted matchings at the same treewidth bound
 
-The [optimization algorithm](README.md) extends to computing the entire cardinality histogram of uniquely restricted matchings in $2^{O(t\log(t+2))}\operatorname{poly}(N)$ bit time on general graphs. This includes the number of maximum-cardinality such matchings, exact lexicographic ranking and unranking, and uniform sampling at any given cardinality. The crucial point is to cancel rank witnesses rather than count a matching separately for every rank order. The same time also counts maximum signed binary-weight URMs by an optimum filter. This is not a count for an arbitrary binary weight target.
+**Written argument, partial formalization.** The [optimization algorithm](README.md) extends to computing the entire cardinality histogram of uniquely restricted matchings in $2^{O(t\log(t+2))}\operatorname{poly}(N)$ bit time on general graphs. This includes the number of maximum-cardinality such matchings, exact lexicographic ranking and unranking, and uniform sampling at any given cardinality. The sum cancels repeated rank witnesses. The same time also counts maximum signed binary-weight URMs by an optimum filter. Counting at an arbitrary binary weight target lies outside this claim.
 
 ## 1. Tied cohorts are simultaneous bridges
 
@@ -47,7 +47,29 @@ For each deterministic optimization state retain its maximum feasible numeric we
 
 For any complete maximum-weight matching and any of its successful rank certificates, each partial witness must attain the recorded maximum in its deterministic abstract state. Otherwise substitute a better witness of that same state, reparameterizing its ranks to agree with the pinned numeric tokens. Future deterministic transitions depend only on those tokens and the summary, so they would produce a heavier complete matching, a contradiction. This holds for **each** rank certificate of each true optimum. Conversely a successful root witness retained by the filter attains the correct root maximum. Thus the filter does not delete any term needed for the exact signed cancellation of an optimal matching, and consequently counts every optimum once. The polynomial may still track cardinality within the maximizing set. Conditioning edge selections gives lexicographic unranking and exact uniform sampling among weighted optima: when the restricted maximum is below the initial global maximum, its branch contributes zero. Weight arithmetic needs only polynomial bit length; in particular the algorithm never tries to interpolate at arbitrary binary score degrees.
 
-## 5. Checks and limits
+## 5. Subset reference (UNVERIFIED Lean draft)
+
+Fix required edges $R$ and allowed edges $A$. For any candidate $M$,
+give the optimizer unit weights with selectable mask $M$. A value of
+$|M|$ is equivalent to unique restriction of $M$, since only $M$ itself
+can attain that cardinality within the mask. The probe retains every
+input edge in the graph. For a query with masks $Q,D$, enumerate the
+subsets of $D$ containing $Q$ and apply the probe and a fixed filter.
+This reference incurs exponential cost in $|D|$.
+
+For weighted optima use the required-edge bonus from the optimization
+report. Keep the original constraint $R\subseteq M\subseteq A$ and the
+original optimum of the bonus objective fixed throughout all queries.
+An infeasible requirement gives an empty family. Otherwise the bonus
+is constant on the feasible family and the selected maximizers are
+exactly the signed optima. To rank a member, visit the decision list
+in order and add the number of completions excluding each edge that
+the member includes, updating the masks at every decision. With a
+list covering $A\setminus R$, this inverts exclusion-first unranking.
+The draft in `URMBestOracle.lean` relates these counts to the bridge
+sum. The link from the forest table to that sum remains open.
+
+## 6. Checks and limits
 
 The companion Python replay implements the signed merge and projection on the same canonical, join-capable tree-decomposition states as the optimizer. It directly compares cardinality histograms, rank/unrank branches, and nonbipartite witnesses against literal induced-perfect-matching enumeration. The independent signed audit checks the tied-cohort equivalence and cancellation separately. The canonical replay verifies 137 cardinality histograms and 113 cardinality unrank queries, plus 32 binary-weight optimal histograms and 62 weighted-optimum unrank queries. The independent signed replay checks 4,241 endpoint graphs and 250 path-order histograms; a separate glue replay checks 120 two-child histograms and 3,913 compatible merged weak orders.
 
