@@ -116,8 +116,10 @@ theorem descend_pair (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
       exact (mem_dual.mp h).2.2
     exact ⟨fun w i l => none w i l.1,fun _ _ i _ _ =>
       none _ (mem_neighbors.mp i).1 (mem_neighbors.mp i).2⟩
-  exact free_anchor u sdiff_subset legal (trim_active (m := m) other (by omega) (by omega)
-    fun T i => step T (i.trans sdiff_subset))
+  have sub : dual G R x ⊆ R := sdiff_subset
+  have enough : m ≤ (dual G R x).card := by omega
+  exact free_anchor u sub legal (trim_active other (by omega : 0 < m) enough
+    fun T i => step T (i.trans sub))
 
 theorem free29 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
     (n : R.card = 29) (live : ActiveIn F R) : FreeIn G R 8 := by

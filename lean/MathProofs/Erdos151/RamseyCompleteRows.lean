@@ -23,7 +23,7 @@ theorem IsolatedPair.cut (pair : IsolatedPair G S) (h : Thin G S 5) (m : mass G 
     (reg x i).symm.le.trans (card_le_card (filter_subset_filter _ sub))
   have one (x) (i : x ∈ B) : (neighborsIn G S x).card = 1 := by
     by_contra ne
-    have strict := sum_lt_sum low ⟨x,i,lt_of_le_of_ne (low x i) ne.symm⟩
+    have strict := sum_lt_sum low ⟨x,i,lt_of_le_of_ne (low x i) (fun eq => ne eq.symm)⟩
     rw [sum_const,smul_eq_mul,size] at strict
     omega
   obtain ⟨x,i⟩ := card_pos.mp (show 0 < B.card by omega)

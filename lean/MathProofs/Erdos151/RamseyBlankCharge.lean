@@ -56,10 +56,9 @@ theorem contact_bound (h : Rows A L) (c : CoversBlanks A L) :
   simp only [sum_add_distrib] at t
   have blanks : (∑ x, 2 * zeroWt (L x).card) = 2 * (blank L).card := by
     rw [← mul_sum,empty_weight]
-  rw [charge_flip,← sum_mul,blanks] at t
-  unfold edgeTotal fees weighted mass
-  unfold fees at t
-  omega
+  rw [charge_flip,fourteen_mass,blanks] at t
+  rw [two_mul,← add_assoc]
+  exact t
 
 def ContactPass (m t p s : ℕ) : Prop :=
   4 * (2589 + 9*t + 3*p) ≤

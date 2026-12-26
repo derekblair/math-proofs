@@ -108,7 +108,7 @@ theorem partner (h : Tight16 G S) (m : v ∈ S) (d : (neighborsIn G S v).card = 
   refine ⟨w,i,t,by omega,?_⟩
   intro x j
   by_contra ne
-  have strict := sum_lt_sum other ⟨x,j,lt_of_le_of_ne (other x j) ne.symm⟩
+  have strict := sum_lt_sum other ⟨x,j,lt_of_le_of_ne (other x j) (fun eq => ne eq.symm)⟩
   rw [sum_const,smul_eq_mul,card_erase_of_mem i,d] at strict
   omega
 

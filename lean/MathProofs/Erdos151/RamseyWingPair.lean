@@ -1,4 +1,4 @@
-import MathProofs.Erdos151.Transfer
+import MathProofs.Erdos151.RamseyActiveBasic
 
 /-! Two exterior vertices for a star. A leaf with no exclusive
 candidate has two independent core neighbors that are safe at *both*

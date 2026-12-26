@@ -76,6 +76,11 @@ theorem charge_flip (A : SimpleGraph Point) (L : Point → Label) :
   rw [← smul_eq_mul,← sum_const,sum_filter]
   exact sum_congr rfl fun y _ => by rw [A.adj_comm]
 
+theorem fourteen_mass (A : SimpleGraph Point) :
+    (∑ x, (neighborsIn A univ x).card * 14) = 14 * mass A univ := by
+  unfold mass
+  rw [← sum_mul, mul_comm]
+
 theorem edge_bound (h : Frozen.Rows A L) :
     edgeTotal A L + 2 * fees A L ≤ 14 * mass A univ +
       weighted A (fun x => zeroWt (L x).card) + weighted A (fun x => extra (L x).card) := by
@@ -87,9 +92,8 @@ theorem edge_bound (h : Frozen.Rows A L) :
     exact edge_inequality _ (by omega) _ (by omega) sz
   have t := sum_le_sum fun x m => sum_le_sum (each x m)
   simp only [sum_add_distrib,sum_const,smul_eq_mul] at t
-  rw [charge_flip,← sum_mul] at t
-  unfold edgeTotal fees weighted mass
-  unfold fees at t
-  omega
+  rw [charge_flip,fourteen_mass] at t
+  rw [two_mul,← add_assoc]
+  exact t
 
 end Erdos151.MarkSums
