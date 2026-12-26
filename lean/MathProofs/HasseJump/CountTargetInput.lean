@@ -33,7 +33,11 @@ theorem clipped_eq {n : ℕ} (w : Weights) (x y : Fin n) :
   unfold weight clipped
   rw [read _ _ x,read _ _ y]
   simp only [SignedDecisions.clip,signed,Binary.indices,weight]
-  cases entry w.1 x.val y.val <;> simp [Binary.value]
+  cases entry w.1 x.val y.val with
+  | false => rw [Bool.cond_false,Bool.cond_false,Int.toNat_natCast]
+  | true =>
+    rw [Bool.cond_true,Bool.cond_true,Binary.value]
+    omega
 
 def arcBits (n : ℕ) (g : Graph) : Word := (decisions n).map fun e => entry g e.1 e.2
 
@@ -99,7 +103,9 @@ theorem pts_flags : PTS M flags := by
   have j : PTS M fun q : Rows × ℕ => q.2 := PTS.snd
   have test := ((PTS.getD' (pts_up words) j []).pair
     (pts_up (words.comp Binary.pts_best))).comp pts_numericEq
-  exact PTS.map₂ (PTS.range' (PTS.length' words))
+  exact PTS.map₂ (F := fun (t : Rows) (j : ℕ) => (2*j+1,
+    numericEq ((t.map Prod.snd).getD j []) (Binary.best (t.map Prod.snd))))
+    (PTS.range' (PTS.length' words))
     ((((PTS.const 2).mul j).add (PTS.const 1)).pair test)
 
 theorem pts_collectRows :

@@ -17,25 +17,25 @@ def unpack (s : Sheet) : Description := (s.1,s.2.1,s.2.2.1,unpackRows s.2.2.2)
 
 variable {n : ℕ}
 
+private def number (n : ℕ) : Fin n ↪ ℕ := ⟨Fin.val,Fin.val_injective⟩
+
 /-- The exact row order used by the template, with the routed indicator
 vector at each tip and an empty vector at each fork. -/
 noncomputable def layouts (v : Weight (Fin n)) :
     Frontier.Schedule (Fin n) → Arcs (Fin n) → List Description
-  | .tip b, E => [(true,(Binary.pairs n).map (fun e => E e.1 e.2),b.map Fin.val,
+  | .tip b, E => [(true,(Binary.pairs n).map (fun e => E e.1 e.2),b.map (number n),
       layout v (.tip b) E)]
   | .fork b ls l r, E =>
     layouts v l (fun x y => E x y && Frontier.Schedule.route ls x y) ++
     layouts v r (fun x y => E x y && !Frontier.Schedule.route ls x y) ++
-    [(false,[],b.map Fin.val,layout v (.fork b ls l r) E)]
-
-private def number (n : ℕ) : Fin n ↪ ℕ := ⟨Fin.val,Fin.val_injective⟩
+    [(false,[],b.map (number n),layout v (.fork b ls l r) E)]
 
 private theorem numbered (n : ℕ) :
     (List.finRange n).map (number n) = List.range n := by
   apply List.ext_getElem <;> simp [number]
 
 theorem arcBits_eq (g : Graph) (E : Arcs (Fin n))
-    (h : ∀ x y, entry g x.val y.val = E x y) :
+    (h : ∀ x y : Fin n, entry g x.val y.val = E x y) :
     arcBits n g = (Binary.pairs n).map (fun e => E e.1 e.2) := by
   have eq : Binary.decisions n =
       (Binary.pairs n).map (Transport.edge (number n)) := by
@@ -56,28 +56,27 @@ theorem permissions_eq (P : Poset) :
 
 variable (w : Weights) (s : Frontier.Schedule (Fin n)) (g : Graph) (E : Arcs (Fin n))
 
-private theorem decoded (h : ∀ x y, entry g x.val y.val = E x y) :
+private theorem decoded (h : ∀ x y : Fin n, entry g x.val y.val = E x y) :
     Binary.decode (routed (clipped n w) (Transport.rename (number n) s) g) =
       s.eval (SignedDecisions.clip (signed n w)) E := by
   rw [routed_eq,decode_table]
   exact Transport.eval_map (number n) s (value ∘ Binary.weight (clipped n w))
     (SignedDecisions.clip (signed n w)) (fun e => clipped_eq w e.1 e.2) (entry g) E h
 
-private theorem rows_eq (h : ∀ x y, entry g x.val y.val = E x y) :
+private theorem rows_eq (h : ∀ x y : Fin n, entry g x.val y.val = E x y) :
     unpackRows (uniqueRows (routed (clipped n w) (Transport.rename (number n) s) g)) =
       layout (signed n w) s E := by
   rw [layout,unpackRows,unique_spec,decoded w s g E h]
 
-theorem postorder_layouts (h : ∀ x y, entry g x.val y.val = E x y) :
+theorem postorder_layouts (h : ∀ x y : Fin n, entry g x.val y.val = E x y) :
     ((postorder (clipped n w) (Transport.rename (number n) s) g).map (sheet n)).map unpack =
       layouts (signed n w) s E := by
-  have bag (b : List (Fin n)) : b.map Fin.val = b.map (number n) := rfl
   induction s generalizing g E with
   | tip b =>
     have row := rows_eq w (.tip b) g E h
     rw [Transport.rename] at row
     simp only [Transport.rename,postorder,List.map_cons,List.map_nil,sheet,answer,unpack,
-      Bool.cond_true,layouts,Frontier.Schedule.root,arcBits_eq _ _ h,row,bag]
+      Bool.cond_true,layouts,Frontier.Schedule.root,arcBits_eq _ _ h,row]
   | fork b ls l r il ir =>
     have test (x y : Fin n) : Frontier.Schedule.route (ls.map (number n)) x.val y.val =
         Frontier.Schedule.route ls x y := by
@@ -87,16 +86,16 @@ theorem postorder_layouts (h : ∀ x y, entry g x.val y.val = E x y) :
       (fun x y => E x y && Frontier.Schedule.route ls x y)
       (by
         intro x y
-        simpa only [h,test] using entry_route g (ls.map (number n)) true x.val y.val)
+        simpa [h,test] using entry_route g (ls.map (number n)) true x.val y.val)
     have right := ir (routeMatrix g (ls.map (number n)) false)
       (fun x y => E x y && !Frontier.Schedule.route ls x y)
       (by
         intro x y
-        simpa only [h,test] using entry_route g (ls.map (number n)) false x.val y.val)
+        simpa [h,test] using entry_route g (ls.map (number n)) false x.val y.val)
     have row := rows_eq w (.fork b ls l r) g E h
     rw [Transport.rename] at row
     simp only [Transport.rename,postorder,List.map_append,List.map_cons,List.map_nil,sheet,
-      answer,unpack,Bool.cond_false,layouts,Frontier.Schedule.root,left,right,row,bag]
+      answer,unpack,Bool.cond_false,layouts,Frontier.Schedule.root,left,right,row]
 
 private theorem last_table (m : Matrix) (a : Frontier.Schedule ℕ) (G : Graph) :
     rootRows ((postorder m a G).map (sheet n)) = uniqueRows (routed m a G) := by

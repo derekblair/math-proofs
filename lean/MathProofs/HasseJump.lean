@@ -55,6 +55,13 @@ import MathProofs.HasseJump.CountTemplate
 import MathProofs.HasseJump.CountTemplateSize
 import MathProofs.HasseJump.CountTemplateCost
 import MathProofs.HasseJump.CountTemplateWidth
+import MathProofs.HasseJump.CountTrace
+import MathProofs.HasseJump.CountTraceCost
+import MathProofs.HasseJump.CountTargetList
+import MathProofs.HasseJump.CountTargetInput
+import MathProofs.HasseJump.CountTargetSpec
+import MathProofs.HasseJump.CountTargetFlags
+import MathProofs.HasseJump.CountTargetCost
 import MathProofs.HasseJump.SignedDecisions
 import MathProofs.HasseJump.OptimalFamily
 import MathProofs.HasseJump.StarLift

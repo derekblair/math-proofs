@@ -26,7 +26,7 @@ theorem emit_address {α : Type} [DecidableEq α] (p : Program) (f : α → RowL
     obtain ⟨fresh,tail⟩ := List.nodup_cons.mp nd
     cases j with
     | zero =>
-      simp only [emit,List.getElem_cons_zero,ite_eq_left rfl,pair_length]
+      simp only [emit,List.getElem_cons_zero,ite_eq_left (rfl : x = x),pair_length]
       omega
     | succ j =>
       have lt : j < xs.length := Nat.lt_of_succ_lt_succ hj

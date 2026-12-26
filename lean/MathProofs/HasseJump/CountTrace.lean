@@ -110,7 +110,9 @@ private theorem record_simulation (xs : List ℕ) (x : Stacks)
   | zero => rfl
   | succ n ih =>
     have ticked : f (encodeStacks xs (F^[n] x)) = encodeStacks xs (F (F^[n] x)) := by
-      rw [← sim n,← Function.iterate_succ_apply',sim,Function.iterate_succ_apply']
+      have e := sim (n+1)
+      rw [Function.iterate_succ_apply',Function.iterate_succ_apply',sim n] at e
+      exact e
     rw [Function.iterate_succ_apply',ih,next_observation,Function.iterate_succ_apply']
     exact congrArg (fun s => (s,observations xs F x n ++ capture (encodeStacks xs (F^[n] x)) s))
       ticked
@@ -152,7 +154,9 @@ private theorem visit_records (h : ℕ) (D B : Finset ℕ) (H : Graph) (a : List
     let rest := visit h R (R ∩ X) V :: Job.join c :: a
     have first : Records xs (step xs g k w) 1
         (visit (h+1) D B H :: a,v) (visit h L (L ∩ X) U :: rest,v) [] :=
-      Records.one (by rw [step,ite_eq_right small]) (by simp [capture,encodeStacks,rest])
+      Records.one (by rw [step,ite_eq_right small]) (by
+        have hlen : ¬a.length + 1 + 1 + 1 < a.length + 1 := by omega
+        simp only [capture,encodeStacks,List.length_map,rest,List.length_cons,ite_eq_right hlen])
     have left := ih L (L ∩ X) U rest v hi
     have right := ih R (R ∩ X) V (Job.join c :: a) (answer w A U :: v) hj
     have last : Records xs (step xs g k w) 1

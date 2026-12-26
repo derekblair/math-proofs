@@ -2011,6 +2011,88 @@ example (M : CostModel) :
 
 end TemplateAudit
 
+section TargetAudit
+open CountProgram.Targets
+
+#check Frontier.Transfer.Traversal.journal_eq
+#check Frontier.Transfer.Traversal.pts_journal
+#check CountProgram.Targets.numericEq_iff
+#check CountProgram.Targets.unique_spec
+#check CountProgram.Targets.value_best_unique
+#check CountProgram.Targets.clipped_eq
+#check CountProgram.Targets.postorder_layouts
+#check CountProgram.Targets.generate_layouts
+#check CountProgram.Targets.generate_length
+#check CountProgram.Guarded.build_address
+#check CountProgram.Targets.root_spec
+#check CountProgram.Targets.generate_root
+#check CountProgram.Targets.complete_eq
+#check CountProgram.Targets.generate_time
+#print axioms Sheets.mem_targetList
+#print axioms Sheets.targetList_nodup
+#print axioms Frontier.Transfer.Traversal.pts_beginStore
+#print axioms Frontier.Transfer.Traversal.accepted_poly
+#print axioms Frontier.Transfer.Traversal.postorder_length
+#print axioms Frontier.Transfer.Traversal.observations_plan
+#print axioms Frontier.Transfer.Traversal.journal_eq
+#print axioms Frontier.Transfer.Traversal.pts_capture
+#print axioms Frontier.Transfer.Traversal.pts_journal
+#print axioms CountProgram.Targets.numericEq_iff
+#print axioms CountProgram.Targets.pts_numericEq
+#print axioms CountProgram.Targets.unique_spec
+#print axioms CountProgram.Targets.value_best_unique
+#print axioms CountProgram.Targets.pts_unique
+#print axioms CountProgram.Targets.clipped_eq
+#print axioms CountProgram.Targets.pts_clipped
+#print axioms CountProgram.Targets.pts_arcBits
+#print axioms CountProgram.Targets.pts_flags
+#print axioms CountProgram.Targets.pts_collectRows
+#print axioms CountProgram.Targets.arcBits_eq
+#print axioms CountProgram.Targets.permissions_eq
+#print axioms CountProgram.Targets.postorder_layouts
+#print axioms CountProgram.Targets.generate_layouts
+#print axioms CountProgram.Targets.generate_length
+#print axioms CountProgram.Targets.root_spec
+#print axioms CountProgram.Guarded.emit_address
+#print axioms CountProgram.Guarded.build_address
+#print axioms CountProgram.Targets.generate_root
+#print axioms CountProgram.Targets.complete_eq
+#print axioms CountProgram.Targets.pts_accepted
+#print axioms CountProgram.Targets.accepted_time
+#print axioms CountProgram.Targets.generate_time
+
+example (M : CostModel) : PTS M uniqueRows := pts_unique
+
+example (P : Poset) (w : Weights) (bits : Binary.Word) :
+    let v := signed P.code.N w
+    let prog := (CountProgram.Guarded.prepare P v).2.2.1
+    CountProgram.Guarded.instantiate (complete P.code.N (generate P w) prog) bits =
+      CountProgram.Builder.make P v bits := by
+  dsimp only
+  rw [show complete P.code.N (generate P w)
+    (CountProgram.Guarded.prepare P (signed P.code.N w)).2.2.1 =
+      CountProgram.Guarded.prepare P (signed P.code.N w) from complete_eq P w]
+  exact CountProgram.Guarded.specialize_prepare _ _ _
+
+#eval show IO Unit from do
+  let s : State := ⟨[],[],[]⟩
+  let t : Binary.Rows := [(s,[true]),(s,[]),(s,[true,false])]
+  let rows := uniqueRows t
+  unless rows.map Prod.snd == [[],[true,false]] &&
+      CountProgram.Targets.flags rows == [(1,false),(3,true)] do
+    throw (IO.userError "padded duplicate, row order and relative addresses")
+  let weights : Weights := ([[true]],[[[true],[true,false]]])
+  unless clipped 2 weights == [[[],[true,false]],[[],[]]] &&
+      permissions 2 [[false,true]] == [(true,false),(true,true),(true,false),(true,false)] do
+    throw (IO.userError "clipping, missing entries and cover permissions")
+  let p : Poset := ⟨PosetCode.empty, PosetCode.isPoset_empty⟩
+  let out := generate p ([],[])
+  unless out.1 == [] && out.2.1 == [(1,true)] &&
+      out.2.2.map Prod.fst == [true] && (rootRows out.2.2).map Prod.snd == [[]] do
+    throw (IO.userError "empty order has one completed tip and one zero score")
+
+end TargetAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -2160,5 +2242,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 234 || decls == 0 then throwError "Expected 234 project modules, found {mods}"
+  if mods != 241 || decls == 0 then throwError "Expected 241 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
