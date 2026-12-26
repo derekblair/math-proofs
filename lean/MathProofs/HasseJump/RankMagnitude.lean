@@ -32,8 +32,8 @@ theorem coefficient (A : Finset V) (b : List V) (E : Arcs V) (r : Row) :
     split
     · unfold point
       split
-    · simp [charge,polarity,abs_pow]
-    · simp
+      · rw [mul_one,charge,polarity,abs_pow,abs_neg,abs_one,one_pow]
+      · simp
     · simp
   unfold model integral
   refine (abs_sum_le_sum_abs _ _).trans ((sum_le_sum fun a _ => term a).trans ?_)

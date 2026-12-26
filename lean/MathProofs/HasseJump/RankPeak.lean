@@ -48,12 +48,12 @@ theorem prune_length (T : Table) (M : SumTable) : (prune T M).length ≤ T.lengt
 
 theorem read_prune (T : Table) (M : SumTable) (k : Test) :
     read (prune T M) k = ∑ r ∈ targets T, M (point r) * k r.1 r.2 := by
-  simp only [read,prune,List.map_map,← List.sum_toFinset _ (nodup_toList _),
-    toList_toFinset,Function.comp_apply]
+  rw [read,prune,List.map_map,← List.sum_toFinset _ (nodup_toList (targets T)),
+    toList_toFinset]
 
+omit [DecidableEq V] in
 /-- Any nonzero test on a stored row certifies that its point test
 vanishes on strictly dominated scores. -/
-omit [DecidableEq V] in
 theorem target_test (ok : Correct (clip w) E b T) {k l : Test}
     (h : Match w E b k l) {r : Row} (m : r ∈ targets T) (nz : k r.1 r.2 ≠ 0) :
     Match w E b (point r) (point r) := by
@@ -67,6 +67,7 @@ theorem target_test (ok : Correct (clip w) E b T) {k l : Test}
   unfold point
   split
   · next a =>
+    change (stateOf S b f,z) = (stateOf U b g,(n : ℤ)) at a
     obtain ⟨a₁,a₂⟩ := Prod.mk.inj a
     have v := (h S f hs z lt.le).2 lt
     rw [a₁,a₂] at v

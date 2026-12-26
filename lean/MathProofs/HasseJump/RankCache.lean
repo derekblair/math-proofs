@@ -28,8 +28,8 @@ theorem store_length (n : ℕ) (H : Finset ℤ) (T : SumTable) :
 theorem read_store (n : ℕ) (H : Finset ℤ) (T : SumTable) (k : Test) :
     read (store n H T) k =
       ∑ r ∈ keys n H, T (point r) * k r.1 r.2 := by
-  simp only [read,store,List.map_map,← List.sum_toFinset _ (nodup_toList _),
-    toList_toFinset,Function.comp_apply]
+  rw [read,store,List.map_map,← List.sum_toFinset _ (nodup_toList (keys n H)),
+    toList_toFinset]
 
 variable {V : Type} [Fintype V] (w : Weight V) (H : Finset ℤ)
 

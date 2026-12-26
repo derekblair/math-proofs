@@ -51,11 +51,13 @@ theorem optimal_bound (s : Frontier.Schedule V) (E : Arcs V) :
     (optimal p w s E).length ≤ s.root.length^s.root.length * 4^s.root.length := by
   cases s with
   | tip b =>
-    rw [optimal]
-    exact (prune_length _ _).trans ((local_bound _ _ _).trans (length_allStates_le _))
+    rw [optimal,Frontier.Schedule.eval]
+    apply (prune_length _ _).trans
+    exact (local_bound (SignedDecisions.clip w) b _).trans (length_allStates_le _)
   | fork b ls l r =>
-    rw [optimal]
-    exact (prune_length _ _).trans (absorb_length _ _ _ _)
+    rw [optimal,Frontier.Schedule.eval]
+    apply (prune_length _ _).trans
+    exact absorb_length b r.root _ _
 
 variable {G : V → V → Prop} {D X L R : Finset V} {b ls : List V}
   {l r : Frontier.Schedule V}

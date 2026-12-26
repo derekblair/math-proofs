@@ -39,7 +39,7 @@ theorem transfer_test (m : Seam A B b c i L R) {k l : Test}
         simp only [stateOf,co]
       rw [st,add,Nat.cast_add] at val
       simp only [ok,ite_true]
-      exact ⟨congrArg (fun z => polarity (codeL i g).toFinset.card * z) val.1,
+      exact ⟨congrArg (fun z => polarity (codeL i f).toFinset.card * z) val.1,
         fun strict => by rw [val.2 (by omega),mul_zero]⟩
     · simp [ok]
   · simp [e]
