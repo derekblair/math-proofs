@@ -96,6 +96,26 @@ private theorem Records.pad (a : Records xs F m x y l) (idle : F y = y) (h : m �
 
 end Segments
 
+abbrev Recorder := Store × List Event
+
+def recordStep (f : Store → Store) (s : Recorder) : Recorder :=
+  let next := f s.1
+  (next,s.2 ++ capture s.1 next)
+
+private theorem record_simulation (xs : List ℕ) (x : Stacks)
+    (f : Store → Store) (F : Stacks → Stacks)
+    (sim : ∀ i, f^[i] (encodeStacks xs x) = encodeStacks xs (F^[i] x)) (n : ℕ) :
+    (recordStep f)^[n] (encodeStacks xs x,[]) =
+      (encodeStacks xs (F^[n] x),observations xs F x n) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have ticked : f (encodeStacks xs (F^[n] x)) = encodeStacks xs (F (F^[n] x)) := by
+      rw [← sim n,← Function.iterate_succ_apply',sim,Function.iterate_succ_apply']
+    rw [Function.iterate_succ_apply',ih,next_observation,Function.iterate_succ_apply']
+    exact congrArg (fun s => (s,observations xs F x n ++ capture (encodeStacks xs (F^[n] x)) s))
+      ticked
+
 open Job
 variable (xs : List ℕ) (g : Graph) (k : ℕ) (w : Matrix)
 
@@ -148,5 +168,20 @@ theorem observations_plan {b f : ℕ} (hs : (plan xs g k).Fits b f) (hf : f ≤ 
       postorder w (plan xs g k) g := by
   have run := visit_records xs g (k+1) w xs.length xs.toFinset ∅ g [] [] (b := b) (f := f) hs
   exact run.pad rfl (by omega)
+
+def journal (n : ℕ) (G : Graph) (t : ℕ) (W : Matrix) : List Event :=
+  let op := recordStep (tick (List.range n) G (t+1) W)
+  ((List.range (3*n+1)).foldl (fun s _ => op s) (beginStore n G,[])).2
+
+theorem journal_eq {n t f : ℕ} {G : Graph} (W : Matrix) (shape : Shape n G)
+    (fit : (plan (List.range n) G t).Fits (5*(t+1)+1) f) (hf : f ≤ n) :
+    journal n G t W = postorder W (plan (List.range n) G t) G := by
+  have e := record_simulation (List.range n) (initial (List.range n) G)
+    (tick (List.range n) G (t+1) W) (step (List.range n) G (t+1) W)
+    (fun i => (simulate _ _ _ _ List.nodup_range _ (ready_initial shape fit) i).1)
+    (3*n+1)
+  have out := observations_plan (List.range n) G t W fit (by simpa using hf)
+  rw [List.length_range] at out
+  simp only [journal,fold_ticks,List.length_range,← encode_initial,e,out]
 
 end HasseJump.Frontier.Transfer.Traversal

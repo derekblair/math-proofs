@@ -28,7 +28,7 @@ theorem drive_eq {n t f : ℕ} {g : Graph} (w : Matrix) (shape : Shape n g)
 
 variable {α : Type} [Code α] {M : CostModel}
 
-private theorem pts_beginStore {N : α → ℕ} {G : α → Graph} (n : PTS M N) (g : PTS M G) :
+theorem pts_beginStore {N : α → ℕ} {G : α → Graph} (n : PTS M N) (g : PTS M G) :
     PTS M fun a => beginStore (N a) (G a) := by
   have j := (PTS.const true).pair (n.pair ((PTS.range' n).pair
     ((PTS.const ([] : List ℕ)).pair g)))
