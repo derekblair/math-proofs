@@ -26,12 +26,11 @@ private theorem guess_budget (p : Poset) :
 
 /-- Charge the input maps, search, packaging the accepted input, and the
 final traversal. The proof field of the accepted input has no code. -/
-theorem recovery_time {α : Type} [Code α] {M : CostModel}
+theorem recovery_poly {α : Type} [Code α] {M : CostModel}
     {P : α → Poset} {W : α → Matrix} {D : α → ℕ}
     (p : PTS M P) (w : PTS M W) (size : PolyIn csize D) :
-    ∃ (time : α → ℕ) (C E : ℕ), M.Runs (fun x => automatic (P x) (W x)) time ∧
-      ∀ x, time x ≤ C * ((Q (universeIndex (treewidth (HasseAdj (P x).code.rel))) + 1) *
-        (D x + 1))^E := by
+    ∃ time, M.Runs (fun x => automatic (P x) (W x)) time ∧
+      PolyIn time (fun x => Q (universeIndex (treewidth (HasseAdj (P x).code.rel))) + D x) := by
   obtain ⟨tp,rp,hp⟩ := p.1
   obtain ⟨tw,rwgt,hw⟩ := w.1
   obtain ⟨tg,rg,hg⟩ := guess_time M
@@ -59,12 +58,47 @@ theorem recovery_time {α : Type} [Code α] {M : CostModel}
     omega
   have init := PolyIn.comp (f := fun x : α => x) hp data
   have raw := PolyIn.comp (f := fun x : α => x) hw data
-  obtain ⟨C,E,h⟩ := (init.add ((init.add search).add raw)).add traversal
-  refine ⟨_,C,E,M.comp build rs,fun x => (h x).trans
+  exact ⟨_,M.comp build rs,(init.add ((init.add search).add raw)).add traversal⟩
+
+theorem product_time {α β : Type} [Code α] [Code β] {M : CostModel}
+    {F : α → β} {U D : α → ℕ}
+    (h : ∃ time, M.Runs F time ∧ PolyIn time (fun x => U x + D x)) :
+    ∃ (time : α → ℕ) (C E : ℕ), M.Runs F time ∧
+      ∀ x, time x ≤ C * ((U x + 1) * (D x + 1))^E := by
+  obtain ⟨time,run,C,E,bound⟩ := h
+  refine ⟨time,C,E,run,fun x => (bound x).trans
     (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ?_ _))⟩
-  unfold s
   rw [Nat.add_mul,Nat.one_mul,Nat.mul_add,Nat.mul_one]
   omega
+
+theorem recovery_time {α : Type} [Code α] {M : CostModel}
+    {P : α → Poset} {W : α → Matrix} {D : α → ℕ}
+    (p : PTS M P) (w : PTS M W) (size : PolyIn csize D) :
+    ∃ (time : α → ℕ) (C E : ℕ), M.Runs (fun x => automatic (P x) (W x)) time ∧
+      ∀ x, time x ≤ C * ((Q (universeIndex (treewidth (HasseAdj (P x).code.rel))) + 1) *
+        (D x + 1))^E :=
+  product_time (recovery_poly p w size)
+
+/-- A power of w+2 with exponent linear in w, also at width zero. -/
+theorem width_factor (w : ℕ) :
+    Q (universeIndex w) + 1 ≤ (w+2)^(73*(w+1)) := by
+  let i := universeIndex w
+  have base : i + 4 ≤ (w+2)^4 := by
+    have h : 8 ≤ (w+2)^3 := Nat.pow_le_pow_left (show 2 ≤ w+2 by omega) 3
+    have m := Nat.mul_le_mul_right (w+2) h
+    change i + 4 ≤ (w+2)^(3+1)
+    rw [pow_succ]
+    unfold i universeIndex
+    omega
+  have p : Q i ≤ (w+2)^(4*(2*i+4)) := by
+    rw [pow_mul]
+    exact Nat.pow_le_pow_left base _
+  have pos := le_Q i
+  calc
+    Q i + 1 ≤ Q i * 2 := by omega
+    _ ≤ (w+2)^(4*(2*i+4)) * (w+2) := Nat.mul_le_mul p (by omega)
+    _ = (w+2)^(4*(2*i+4)+1) := (pow_succ _ _).symm
+    _ ≤ _ := Nat.pow_le_pow_right (by omega) (by unfold i universeIndex; omega)
 
 noncomputable def weightedProblem : Parameterized where
   I := Poset × Matrix

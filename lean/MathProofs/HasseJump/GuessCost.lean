@@ -7,7 +7,7 @@ open HasseTreedepth Param Binary Transport
 
 variable {α β : Type} [Code α] [Code β] {M : CostModel}
 
-private theorem pts_switch {C : α → Bool} {F H : α → β}
+theorem pts_switch {C : α → Bool} {F H : α → β}
     (c : PTS M C) (f : PTS M F) (h : PTS M H) :
     PTS M fun x => if C x then F x else H x :=
   (PTS.cond' c f h).of_eq fun x => by cases C x <;> rfl

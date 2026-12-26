@@ -782,6 +782,8 @@ example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps t
 #print axioms Probe.pts_test
 #print axioms nextGuess_time
 #print axioms guess_time
+#print axioms recovery_poly
+#print axioms width_factor
 #print axioms recovery_time
 #print axioms automatic_time
 #print axioms fpt_automatic
@@ -790,6 +792,10 @@ example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps t
 #print axioms minimumJumps_correct
 #print axioms minimumJumps_time
 #print axioms fpt_minimumJumps
+#print axioms scanBumps_eq
+#print axioms jumpResult_correct
+#print axioms jumpResult_time
+#print axioms jumpResult_bound
 #print axioms visit_spec
 #print axioms tick_spec
 #print axioms prefix_size
@@ -828,6 +834,10 @@ example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps t
     throw (IO.userError "stable first success and empty optimal extension")
   unless guess p == 0 && guess ⟨0,fun _ _ => false⟩ == 0 do
     throw (IO.userError "small regions should accept the first guess")
+  unless jumpResult ⟨PosetCode.empty,PosetCode.isPoset_empty⟩ == (0,[]) &&
+      report (chainOrder,[0,1,2,3]) == (0,[0,1,2,3]) &&
+      scanBumps [[false,true],[],[]] [0,1,2] == 1 do
+    throw (IO.userError "jump value and returned indices")
   let out := drive 3 g 1 (Binary.tagged 3 w)
   unless out.1.isEmpty && out.2.length == 1 &&
       Frontier.Transfer.output p (out.2.getD 0 ([],[])).2 == [0,2,1] do
@@ -1006,5 +1016,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 134 || decls == 0 then throwError "Expected 134 project modules, found {mods}"
+  if mods != 135 || decls == 0 then throwError "Expected 135 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
