@@ -54,7 +54,7 @@ theorem pairedFlow_runs (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
     (l : ℕ) (hp : P (active (Alphabet r)) = ↑(l+1 : ℕ)) :
     let h := (Exec.core I).length
     SystemTables.RecordsAtCell SystemTables.pairedFlow
-      (pairedRecords.budget.factor k * ((encodeInput I).length+1)^6)
+      (pairedRecords.budget.factor k * (I.n+1)^6)
       (width I - 1) l D m P s
       (fun u v => sampleEntry h t u.val (Exec.number r v).val)
       (fun u => sampleEntry h t u.val r) := by
@@ -92,7 +92,7 @@ theorem pairedFinish_runs (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
       (filled (scalarStore s m D P w) m (inactiveD D) (subTarget P) w
         ((HasseFixedCoreCount.bound (Points.order I j)+1)^r))
       (answerWord (down s w P) w (Exec.point (r+1) D m P).num)
-      (pairedRecords.tables.cells.operands.levels.budget.factor k * ((encodeInput I).length+1)^7) := by
+      (pairedRecords.tables.cells.operands.levels.budget.factor k * (I.n+1)^7) := by
   intro w
   have plan := pairedRecords.tables.cells.operands.levels.plan I j hj hv ho t ht rest out r D m P s reach pos
   have bound := pairedRecords.tables.cells.operands.levels.budget.bound I k hk
@@ -108,14 +108,14 @@ theorem pairedPrograms_degree :
   rw [hd]
   <;> rfl
 
-theorem pairedEvaluation_degree : pairedEvaluation.exponent = 10 := by
-  change max 5 (pairedRecords.seeded.complete.complete.programs.degree + 1) = 10
+theorem pairedEvaluation_degree : pairedEvaluation.exponent = 5 := by
+  change evaluationDegree pairedRecords.seeded.complete.complete.programs.degree = 5
   rw [pairedPrograms_degree]
   <;> rfl
 
 /-- One binary-stack machine, including the header, output and halt,
 with no supplied program, cover, samples or matrix witnesses. -/
-theorem countingTime : BooleanTime 10 := by
+theorem countingTime : BooleanTime 5 := by
   have run := programTime pairedRecords.seeded.complete.complete.programs
   rw [pairedPrograms_degree] at run
   exact run

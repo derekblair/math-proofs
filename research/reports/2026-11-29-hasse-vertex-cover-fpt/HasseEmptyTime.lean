@@ -53,8 +53,8 @@ theorem emptyFactor_prim : Nat.Primrec emptyFactor :=
     (power Reader.width_primitive (Nat.Primrec.const 3))
 
 theorem emptyTime_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
-    emptyTime I ≤ emptyFactor k * ((encodeInput I).length+1)^9 := by
-  refine (Nat.mul_le_mul_left 4096 (Nat.pow_le_pow_left (Reader.width_bound I hk) 3)).trans ?_
+    emptyTime I ≤ emptyFactor k * (I.n+1)^9 := by
+  refine (Nat.mul_le_mul_left 4096 (Nat.pow_le_pow_left (Reader.width_labels I hk) 3)).trans ?_
   unfold emptyFactor
   rw [mul_pow, ← pow_mul, ← mul_assoc]
 

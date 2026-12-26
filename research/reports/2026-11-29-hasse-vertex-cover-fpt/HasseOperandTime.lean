@@ -40,7 +40,7 @@ private structure PolynomialCost (t : Input → ℕ) where
   factor : ℕ → ℕ
   degree : ℕ
   prim : Nat.Primrec factor
-  bound : ∀ I k, hasCoverAtMost I k → t I ≤ factor k * ((encodeInput I).length+1)^degree
+  bound : ∀ I k, hasCoverAtMost I k → t I ≤ factor k * (I.n+1)^degree
 
 private def fixedCost (n : ℕ) : PolynomialCost (fun _ => n) :=
   ⟨fun _ => n,0,Nat.Primrec.const n,fun _ _ _ => by simp⟩
@@ -76,11 +76,11 @@ noncomputable def operandTime (b : LocalBudget) (I : Input) :=
 
 private noncomputable def operandTime_bound (b : LocalBudget) : PolynomialCost (operandTime b) := by
   let pc : PolynomialCost b.time := ⟨b.factor,b.degree,b.prim,b.bound⟩
-  let pw : PolynomialCost width := ⟨_,3,Reader.width_primitive,fun I _ hk => Reader.width_bound I hk⟩
+  let pw : PolynomialCost width := ⟨_,3,Reader.width_primitive,fun I _ hk => Reader.width_labels I hk⟩
   let pn : PolynomialCost (fun I => I.n) := by
     refine ⟨_,1,Nat.Primrec.const 1,?_⟩
     intro I k _
-    rw [input_length,pow_one,Nat.one_mul]
+    rw [pow_one,Nat.one_mul]
     omega
   have m := plus (HasseCounting.times (Nat.Primrec.const 4) Nat.Primrec.id) (Nat.Primrec.const 2)
   have h := HasseCounting.times (Nat.Primrec.const 2) Nat.Primrec.id

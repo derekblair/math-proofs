@@ -1616,6 +1616,7 @@ open Lean
 #print axioms HasseCounting.Stack.Reader.sample_pair
 #print axioms HasseCounting.Stack.Reader.scale_primitive
 #print axioms HasseCounting.Stack.Reader.width_primitive
+#print axioms HasseCounting.Stack.Reader.width_labels
 #print axioms HasseCounting.Stack.Reader.width_bound
 #print axioms HasseCounting.Stack.Reader.width_output
 #print axioms HasseCounting.Stack.Reader.width_lag
@@ -1642,6 +1643,11 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.raise
 #print axioms HasseCounting.Stack.SampleSweep.loop_inj
 #print axioms HasseCounting.Stack.SampleSweep.stage
+#print axioms HasseCounting.Stack.SampleSweep.labels_to_input
+#print axioms HasseCounting.Stack.SampleSweep.evaluationDegree
+#print axioms HasseCounting.Stack.SampleSweep.degree_covers
+#print axioms HasseCounting.Stack.SampleSweep.sweepFactor_prim
+#print axioms HasseCounting.Stack.SampleSweep.totalCost_labels
 #print axioms HasseCounting.Stack.SampleSweep.bounded
 #print axioms HasseCounting.Stack.SampleSweep.retained_succ_le
 #print axioms HasseCounting.Stack.SampleSweep.lagFactor

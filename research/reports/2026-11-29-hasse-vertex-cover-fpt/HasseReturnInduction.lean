@@ -78,7 +78,7 @@ its depth budget may depend on a particular retained sample. -/
 noncomputable def positiveOfReturns (code : Bool → Flow Reg) (time : Input → ℕ) (multiplier : ℕ → ℕ)
     (degree : ℕ) (prim : Nat.Primrec multiplier)
     (bound : ∀ I k, hasCoverAtMost I k →
-      time I ≤ multiplier k * ((encodeInput I).length+1)^degree)
+      time I ≤ multiplier k * (I.n+1)^degree)
     (law : ∀ I j, j < Loop.rounds I → Loop.valid I j = true → Points.order I j ≠ List.nil →
       ∀ t ∈ Reader.retained I, ∀ rest out,
       ∃ (inv : FrameInv (Slot (Points.order I j))) (budget : ℕ → ℕ),

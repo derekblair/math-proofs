@@ -49,17 +49,15 @@ theorem bound (w G B : ℕ) :
   omega
 
 theorem limit_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
-    limit I + 1 ≤ Reader.countFactor k * ((encodeInput I).length + 1) := by
+    limit I + 1 ≤ Reader.countFactor k * (I.n + 1) := by
   have hh : (Exec.core I).length ≤ 2*k := by
     rw [(Exec.core_perm I).length_eq, Finset.length_toList]
     exact chosen_le hk
   have he : Points.pointsExp (Exec.core I).length ≤ 2^4*(2*k+1)^2 := by
     unfold Points.pointsExp types
     nlinarith
-  refine (Points.points_two_pow _ _).trans (Nat.mul_le_mul
-    (Nat.pow_le_pow_right (by decide) he) ?_)
-  rw [input_length]
-  omega
+  exact (Points.points_two_pow _ _).trans (Nat.mul_le_mul_right _
+    (Nat.pow_le_pow_right (by decide) he))
 
 def factor (b : ℕ → ℕ) (k : ℕ) :=
   128 * Reader.countFactor k ^ 2 * (8 * Reader.scale (2*k)^3) + Reader.countFactor k * b k
@@ -70,24 +68,24 @@ theorem factor_primitive {b : ℕ → ℕ} (hb : Nat.Primrec b) : Nat.Primrec (f
     (HasseCounting.times Reader.countFactor_primitive hb)
 
 theorem round_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k)
-    (b : ℕ → ℕ) (d B : ℕ) (hb : B ≤ b k * ((encodeInput I).length+1)^d) :
-    roundCost I B ≤ factor b k * ((encodeInput I).length+1)^max 5 (d+1) := by
-  let L := (encodeInput I).length+1
+    (b : ℕ → ℕ) (d B : ℕ) (hb : B ≤ b k * (I.n+1)^d) :
+    roundCost I B ≤ factor b k * (I.n+1)^max 5 (d+1) := by
+  let N := I.n+1
   let C := Reader.countFactor k
   let W := 8 * Reader.scale (2*k)^3
-  have hw : width I - 1 + 1 ≤ W*L^3 := by
+  have hw : width I - 1 + 1 ≤ W*N^3 := by
     have h : Points.interpWidth I.n ≤ width I := Reader.width_output _ _
     unfold Points.interpWidth at h
-    have h' : width I ≤ W*L^3 := Reader.width_bound I hk
+    have h' : width I ≤ W*N^3 := Reader.width_labels I hk
     omega
-  have hg : limit I + 1 ≤ C*L := limit_bound I hk
-  have hg' : limit I ≤ C*L := by omega
-  have hl : 1 ≤ L := Nat.succ_pos _
+  have hg : limit I + 1 ≤ C*N := limit_bound I hk
+  have hg' : limit I ≤ C*N := by omega
+  have hl : 1 ≤ N := Nat.succ_pos _
   refine (bound _ _ _).trans ?_
   calc
-    _ ≤ 128*(C*L)^2*(W*L^3) + C*L*(b k*L^d) := by gcongr
-    _ = 128*C^2*W*L^5 + C*b k*L^(d+1) := by ring
-    _ ≤ (128*C^2*W + C*b k)*L^max 5 (d+1) := by
+    _ ≤ 128*(C*N)^2*(W*N^3) + C*N*(b k*N^d) := by gcongr
+    _ = 128*C^2*W*N^5 + C*b k*N^(d+1) := by ring
+    _ ≤ (128*C^2*W + C*b k)*N^max 5 (d+1) := by
       rw [add_mul]
       exact Nat.add_le_add (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hl (le_max_left _ _)))
         (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hl (le_max_right _ _)))

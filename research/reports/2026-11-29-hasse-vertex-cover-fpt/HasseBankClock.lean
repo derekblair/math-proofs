@@ -68,15 +68,15 @@ theorem bankClock_step {M S w h base r n : ℕ} (hm : M ≤ 4*h+2)
   rw [pow_succ',Nat.mul_assoc]
   exact Nat.mul_le_mul_right _ (Nat.le_succ _)
 
-/-- An absolute exponent for a local flow also suffices for all descents
-after raising it to at least the exponent for computing the sample width. -/
+/-- Count in powers of the number of labels plus one throughout the
+recursion. Only the evaluation stage converts to encoded input length. -/
 structure LocalBudget where
   time : Input → ℕ
   factor : ℕ → ℕ
   degree : ℕ
   prim : Nat.Primrec factor
   bound : ∀ I k, hasCoverAtMost I k →
-    time I ≤ factor k * ((encodeInput I).length+1)^degree
+    time I ≤ factor k * (I.n+1)^degree
 
 namespace LocalBudget
 
@@ -96,19 +96,19 @@ theorem recursiveFactor_prim (b : LocalBudget) : Nat.Primrec b.recursiveFactor :
     (plus (plus Reader.width_primitive b.prim) (Nat.Primrec.const 1))) (Nat.Primrec.const 3)
 
 theorem recursive_bound (b : LocalBudget) (I : Input) (k : ℕ) (hk : hasCoverAtMost I k) :
-    b.recursiveTime I ≤ b.recursiveFactor k * ((encodeInput I).length+1)^(max 3 b.degree) := by
+    b.recursiveTime I ≤ b.recursiveFactor k * (I.n+1)^(max 3 b.degree) := by
   let h := (Exec.core I).length
-  let L := (encodeInput I).length+1
+  let N := I.n+1
   let d := max 3 b.degree
   have hh : h ≤ 2*k := by
     rw [show h = _ from (Exec.core_perm I).length_eq,Finset.length_toList]
     exact chosen_le hk
-  have hl : 1 ≤ L := Nat.succ_pos _
-  have one : 1 ≤ L^d := Nat.succ_le_of_lt (pow_pos hl _)
-  have upper : b.base I ≤ (8 * Reader.scale (2*k)^3 + b.factor k + 1) * L^d := by
+  have hl : 1 ≤ N := Nat.succ_pos _
+  have one : 1 ≤ N^d := Nat.succ_le_of_lt (pow_pos hl _)
+  have upper : b.base I ≤ (8 * Reader.scale (2*k)^3 + b.factor k + 1) * N^d := by
     rw [Nat.add_mul,Nat.add_mul,Nat.one_mul]
     exact Nat.add_le_add (Nat.add_le_add
-      (raise (Reader.width_bound I hk) hl (le_max_left _ _))
+      (raise (Reader.width_labels I hk) hl (le_max_left _ _))
       (raise (b.bound I k hk) hl (le_max_right _ _))) one
   have exp : branchFactor h ^ types h ≤ branchFactor (2*k) ^ types (2*k) :=
     (Nat.pow_le_pow_left (branchFactor_mono hh) _).trans

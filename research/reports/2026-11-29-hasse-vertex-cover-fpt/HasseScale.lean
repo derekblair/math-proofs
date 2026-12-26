@@ -313,13 +313,13 @@ theorem prepFactor_prim : Nat.Primrec prepFactor :=
     (HasseCounting.times (Nat.Primrec.const 12) Reader.width_primitive)
 
 theorem prep_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
-    prepTime I ≤ prepFactor k * ((encodeInput I).length+1)^3 := by
+    prepTime I ≤ prepFactor k * (I.n+1)^3 := by
   have hh : (Exec.core I).length ≤ 2*k := by
     rw [(Exec.core_perm I).length_eq, Finset.length_toList]
     exact chosen_le hk
   unfold prepTime prepFactor
   rw [Nat.add_mul, Nat.mul_assoc 12]
   exact Nat.add_le_add ((scaleCost_mono hh).trans (Nat.le_mul_of_pos_right _ (by positivity)))
-    (Nat.mul_le_mul_left 12 (Reader.width_bound I hk))
+    (Nat.mul_le_mul_left 12 (Reader.width_labels I hk))
 
 end HasseCounting.Stack.SampleSweep

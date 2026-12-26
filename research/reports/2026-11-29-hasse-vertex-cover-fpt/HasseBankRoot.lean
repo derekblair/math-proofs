@@ -68,7 +68,7 @@ initial banks, within a monotone budget for each sample. -/
 noncomputable def positiveOfBanks (finish : Flow Reg) (time : Input → ℕ) (multiplier : ℕ → ℕ)
     (degree : ℕ) (prim : Nat.Primrec multiplier)
     (bound : ∀ I k, hasCoverAtMost I k →
-      time I ≤ multiplier k * ((encodeInput I).length+1)^degree)
+      time I ≤ multiplier k * (I.n+1)^degree)
     (solve : ∀ I j, j < Loop.rounds I → Loop.valid I j = true → Points.order I j ≠ List.nil →
       ∀ t ∈ Reader.retained I, ∀ rest out,
       let M := HasseFixedCoreCount.bound (Points.order I j)

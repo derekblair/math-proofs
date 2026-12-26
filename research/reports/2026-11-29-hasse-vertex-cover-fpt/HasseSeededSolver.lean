@@ -81,7 +81,7 @@ structure SeededSolver where
   prim : Nat.Primrec multiplier
   degree : ℕ
   bound : ∀ I k, hasCoverAtMost I k →
-    time I ≤ multiplier k * ((encodeInput I).length+1)^degree
+    time I ≤ multiplier k * (I.n+1)^degree
 
 noncomputable def SeededSolver.complete (s : SeededSolver) : NonemptySolver where
   solve := .seq initSlots s.solve
@@ -94,7 +94,7 @@ noncomputable def SeededSolver.complete (s : SeededSolver) : NonemptySolver wher
   bound := by
     intro I k hk
     rw [Nat.add_mul]
-    have pos : 0 < (encodeInput I).length + 1 := Nat.succ_pos _
+    have pos : 0 < I.n + 1 := Nat.succ_pos _
     exact Nat.add_le_add
       ((emptyTime_bound I hk).trans (Nat.mul_le_mul_left _
         (Nat.pow_le_pow_right pos (le_max_left _ _))))

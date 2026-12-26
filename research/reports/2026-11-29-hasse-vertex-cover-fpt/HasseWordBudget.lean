@@ -29,15 +29,15 @@ noncomputable def quadratic (f : ℕ → ℕ) (prim : Nat.Primrec f) (mono : Mon
     have hh : (Exec.core I).length ≤ 2*k := by
       rw [(Exec.core_perm I).length_eq,Finset.length_toList]
       exact chosen_le hk
-    let L := (encodeInput I).length+1
+    let N := I.n+1
     let W := 8*Reader.scale (2*k)^3
-    have hw : width I - 1 + 2 ≤ (W+2)*L^3 := by
-      have le : width I ≤ W*L^3 := Reader.width_bound I hk
-      have pos : 1 ≤ L^3 := Nat.one_le_pow _ _ (Nat.succ_pos _)
+    have hw : width I - 1 + 2 ≤ (W+2)*N^3 := by
+      have le : width I ≤ W*N^3 := Reader.width_labels I hk
+      have pos : 1 ≤ N^3 := Nat.one_le_pow _ _ (Nat.succ_pos _)
       rw [Nat.add_mul]
       omega
     calc
-      _ ≤ f (2*k) * ((W+2)*L^3)^2 := Nat.mul_le_mul (mono hh) (Nat.pow_le_pow_left hw _)
-      _ = f (2*k) * (W+2)^2 * L^6 := by ring
+      _ ≤ f (2*k) * ((W+2)*N^3)^2 := Nat.mul_le_mul (mono hh) (Nat.pow_le_pow_left hw _)
+      _ = f (2*k) * (W+2)^2 * N^6 := by ring
 
 end HasseCounting.Stack.SampleSweep.LocalBudget

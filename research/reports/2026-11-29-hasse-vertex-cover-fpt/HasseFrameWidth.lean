@@ -15,18 +15,23 @@ theorem width_primitive : Nat.Primrec (fun k => 8 * (scale (2*k))^3) :=
   HasseCounting.times (Nat.Primrec.const 8)
     (power (scale_primitive.comp (HasseCounting.times (Nat.Primrec.const 2) Nat.Primrec.id)) (Nat.Primrec.const 3))
 
-theorem width_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
+theorem width_labels (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
     pairWidth (Exec.core I).length I.n ≤
-      8 * (scale (2*k))^3 * ((encodeInput I).length+1)^3 := by
+      8 * (scale (2*k))^3 * (I.n+1)^3 := by
   have hh : (Exec.core I).length ≤ 2*k := by
     rw [(Exec.core_perm I).length_eq, Finset.length_toList]
     exact chosen_le hk
   have hs : scale (Exec.core I).length ≤ scale (2*k) := by
     unfold scale countFactor bitFactor entryFactor gridFactor degreeBound types
     gcongr; omega
-  have hl : I.n + 1 ≤ (encodeInput I).length + 1 := by rw [input_length]; omega
   rw [pairWidth, mul_pow, ← mul_assoc]
-  gcongr
+  exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hs _))
+
+theorem width_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
+    pairWidth (Exec.core I).length I.n ≤
+      8 * (scale (2*k))^3 * ((encodeInput I).length+1)^3 := by
+  exact (width_labels I hk).trans (Nat.mul_le_mul_left _
+    (Nat.pow_le_pow_left (by rw [input_length]; omega) _))
 
 theorem width_output (h n : ℕ) : Points.interpWidth n ≤ pairWidth h n := by
   have e : 1 ≤ scale h := by unfold scale; omega
