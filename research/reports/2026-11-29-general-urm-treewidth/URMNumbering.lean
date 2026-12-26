@@ -54,8 +54,10 @@ theorem scan_iff {q : E → U × U} {v : E → ℚ ×ₗ Bool} {a s : E → Prop
     have eq : W = rational ∘ w := funext score
     rw [eq]
     exact (reframe (p := p) (q := P) _ vertex.injective ends).greedy _ (rational_scan p w)
-  have other : Greedy P W (fun i => s (name i).val) :=
-    renameGreedy name.bijective ((on_iff run.sub).mp run)
+  -- Rename on the live subtype before reducing the projections in P and W.
+  have live := (on_iff run.sub).mp run
+  have numbered := renameGreedy (f := name) name.bijective live
+  have other : Greedy P W (fun i => s (name i).val) := numbered
   have loss := tieLoss localRun other (fun z => (ofLex z).2 = false)
   constructor
   · intro ok e he sel
