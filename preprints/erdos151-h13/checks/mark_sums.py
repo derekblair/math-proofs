@@ -96,6 +96,10 @@ def main():
         if e == 132:
             assert (6, 20, 36) in rejected
         if e >= 131:
+            source = (HERE.parents[2]/'lean/MathProofs/Erdos151/RamseyMarkSums.lean').read_text()
+            block = source.split(f'def rejected{e} :', 1)[1].split(']', 1)[0]
+            listed = [tuple(map(int, m)) for m in re.findall(r'\((\d+),(\d+),(\d+)\)', block)]
+            assert len(listed) == len(rejected) and set(listed) == rejected.keys()
             print('negative margins', rejected)
 
 
