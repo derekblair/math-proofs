@@ -193,5 +193,89 @@ import MathProofs.EvenCycleSharp
 -- Sharp strong-clique size in C₁₆-free graphs at degree caps at least 30, the PR #193 statement from 42 (PR #193).
 import MathProofs.C16Sharp
 
+-- #W[1]-hardness of exact linear-extension counting near Hasse star forests (PR #194), pieces:
+-- the star-forest modulator of the oracle poset, cut loads versus conservation, the serial tag
+-- balance, endpoint consistency, ordered monomial integration, the prime-local filter, and the
+-- oracle size with its exact factorial valuation.
+import MathProofs.HasseStarForest.IntervalStarHasse
+import MathProofs.HasseStarForest.IntervalStarConstruction
+import MathProofs.HasseStarForest.IntervalPrimeFilter
+import MathProofs.HasseStarForest.Cut
+import MathProofs.HasseStarForest.SignedFilter
+import MathProofs.HasseStarForest.IntervalStarOracleSize
+import MathProofs.HasseStarForest.OrderedStarVolume
+import MathProofs.HasseStarForest.SelectableFlowMoments
+import MathProofs.HasseStarForest.SerialFlowConservation
+import MathProofs.HasseStarForest.IntervalFactorClique
+import MathProofs.HasseStarForest.FiniteFieldQuadrature
+-- The assembled analytic step (PR #194): the ordered anchor-simplex integral, the item
+-- polynomial with its subset expansion and prefix-exponent identity, the ordered moment equal to
+-- the signed sum, the order polytope and its volume evaluated by Fubini's theorem as that
+-- moment over the product of the item sizes, Stanley's identity for a finite poset, and the
+-- one-query oracle residue, unconditional.
+import MathProofs.HasseStarForest.OrderedIntegral
+import MathProofs.HasseStarForest.FiberedIntegral
+import MathProofs.HasseStarForest.OrderPolytope
+import MathProofs.HasseStarForest.ItemPolynomial
+import MathProofs.HasseStarForest.OraclePolytope
+import MathProofs.HasseStarForest.OracleResidue
+import MathProofs.HasseStarForest.StanleyIdentity
+-- The combinatorial half (PR #194): k-partite graphs and multicolored cliques, the injector network
+-- of the reduction with its tags, payloads and anchors, conserving subsets against multicolored
+-- cliques (each of 4m + k + 1 items), the signed count as (-1)^(4m + k + 1) times the number of
+-- cliques, and Theorem E for every network.
+import MathProofs.HasseStarForest.PartiteClique
+import MathProofs.HasseStarForest.CliqueNetwork
+import MathProofs.HasseStarForest.CliqueNetworkBijection
+import MathProofs.HasseStarForest.CliqueNetworkResidue
+-- The reconstruction (PR #194): k primes above a threshold by Bertrand's postulate, the Chinese
+-- remainder lift, the count of multicolored cliques determined by k residues, the decoder reading
+-- it off the oracle's answer, the item families with their bounds, the explicit radices and the
+-- network of every k-partite graph, the bounds as f(k) poly(N), the passage from k-cliques (k! per
+-- clique), and the reduction assembled.
+import MathProofs.HasseStarForest.PrimeSearch
+import MathProofs.HasseStarForest.ChineseRemainder
+import MathProofs.HasseStarForest.PartiteCard
+import MathProofs.HasseStarForest.McliqueOfCliques
+import MathProofs.HasseStarForest.McliqueReconstruction
+import MathProofs.HasseStarForest.CliqueNetworkReconstruction
+import MathProofs.HasseStarForest.CliqueNetworkFamilies
+import MathProofs.HasseStarForest.CliqueNetworkRadix
+import MathProofs.HasseStarForest.CliqueNetworkScale
+import MathProofs.HasseStarForest.CliqueCountReduction
+import MathProofs.HasseStarForest.CliqueNetworkQuerySize
+import MathProofs.HasseStarForest.IntervalGrouping
+import MathProofs.HasseStarForest.CoefficientTable
+import MathProofs.HasseStarForest.AnchorPartition
+import MathProofs.HasseStarForest.WindowOracle
+import MathProofs.HasseStarForest.FactorResidues
+import MathProofs.HasseStarForest.BoundedChain
+import MathProofs.HasseStarForest.ResidualMatching
+import MathProofs.HasseStarForest.IntervalResidue
+import MathProofs.HasseStarForest.IntervalRecovery
+import MathProofs.HasseStarForest.ChainFactors
+import MathProofs.HasseStarForest.FactorGraph
+import MathProofs.HasseStarForest.IntervalSchedule
+import MathProofs.HasseStarForest.IntervalGraph
+import MathProofs.HasseStarForest.PrimeWindow
+import MathProofs.HasseStarForest.IntervalCRT
+import MathProofs.HasseStarForest.QueryDepth
+import MathProofs.HasseStarForest.QueryBags
+import MathProofs.HasseStarForest.RatioGrid
+import MathProofs.HasseStarForest.BucketOrder
+import MathProofs.HasseStarForest.GapPartition
+import MathProofs.HasseStarForest.GapOracle
+import MathProofs.HasseStarForest.TrialSearch
+import MathProofs.HasseStarForest.BlockShuffle
+import MathProofs.HasseStarForest.AnchorSkeleton
+import MathProofs.HasseStarForest.ChainCode
+import MathProofs.HasseStarForest.FactorEnumeration
+import MathProofs.HasseStarForest.ScanLift
+import MathProofs.HasseStarForest.ScanRecovery
+import MathProofs.HasseStarForest.RatioRecovery
+import MathProofs.HasseStarForest.ForestPieces
+import MathProofs.HasseStarForest.ForestField
+import MathProofs.HasseStarForest.ForestMoment
+import MathProofs.HasseStarForest.GridWitness
 -- Hasse-treedepth reduction for counting linear extensions (PR #191).
 import MathProofs.HasseTreedepth

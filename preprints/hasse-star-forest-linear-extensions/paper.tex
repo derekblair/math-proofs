@@ -1,0 +1,827 @@
+% Build instructions are in README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\setlength{\textwidth}{6.42in}
+\setlength{\textheight}{8.95in}
+\setlength{\oddsidemargin}{.04in}
+\setlength{\topmargin}{-28pt}
+\setlength{\headheight}{12pt}
+\setlength{\headsep}{16pt}
+\setlength{\footskip}{29pt}
+\def\titlefont{\fontsize{20}{24}\selectfont\bfseries}
+\def\bighead{\fontsize{15}{18}\selectfont\bfseries}
+\def\smallhead{\bfseries}
+\def\noteformat{\fontsize{9}{11}\selectfont\rmfamily}
+\def\foliofont{\fontsize{9}{11}\selectfont\bfseries}
+\def\code{\fontsize{10}{11}\selectfont\ttfamily}
+\def\ink{\special{color push rgb 0.07 0.19 0.29}}
+\def\teal{\special{color push rgb 0.02 0.37 0.39}}
+\def\black{\special{color pop}}
+\makeatletter
+\def\@oddhead{\teal\smallhead COMPLEXITY\quad /\quad COUNTING\hfil
+  \normalfont\noteformat LINEAR EXTENSIONS\quad 22 DECEMBER 2026\black}
+\def\@oddfoot{\ink\noteformat Counting linear extensions near Hasse star forests\hfil\normalfont\foliofont\thepage\black}
+\makeatother
+\begin{document}
+\fontsize{10}{14}\selectfont
+\special{pdf:docinfo << /Title (Counting linear extensions near Hasse star forests) /Subject (Parameterized counting complexity) >>}
+\parindent=0pt \parskip=5.5pt \baselineskip=14pt
+\abovedisplayskip=6pt plus 1pt minus 2pt
+\belowdisplayskip=6pt plus 1pt minus 2pt
+\abovedisplayshortskip=4pt \belowdisplayshortskip=5pt
+\emergencystretch=2em \tolerance=1800
+\def\section#1#2{\par\teal\hrule height1.1pt\black\vskip13pt\nobreak
+  \hbox{\teal\bighead #1\quad\black\ink #2\black}\vskip6pt\nobreak}
+\def\sub#1{\par\vskip5pt{\teal\smallhead #1\black}\par\nobreak}
+\def\nextpage{\par\vfill\newpage}
+\def\tagline#1{\par\vfill\teal\hrule height.5pt\black
+  \vskip5pt\noindent{\noteformat #1}\par\newpage}
+\def\taglinekeep#1{\par\vskip7pt\teal\hrule height.5pt\black
+  \vskip4pt\noindent{\noteformat #1}\par\nobreak\vskip4pt\nobreak}
+
+\def\oraclediag{\hbox to 214bp{\vrule width0pt height66bp depth16bp\special{pdf:content q 0.02 0.37 0.39 RG 0.02 0.37 0.39 rg 0.7 w 32.500 0.000 m 77.500 0.000 l S 82.500 0.000 m 127.500 0.000 l S 132.500 0.000 m 177.500 0.000 l S 27.500 -2.500 5.000 5.000 re f 77.500 -2.500 5.000 5.000 re f 127.500 -2.500 5.000 5.000 re f 177.500 -2.500 5.000 5.000 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w 30.000 2.500 m 40.000 22.000 l S 40.000 22.000 m 80.000 2.500 l S 38.000 22.000 4.000 4.000 re f Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 35.500 14.000 m 40.000 22.000 l S 34.650 13.150 1.700 1.700 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 44.500 14.000 m 40.000 22.000 l S 43.650 13.150 1.700 1.700 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w 30.000 2.500 m 105.000 38.000 l S 105.000 38.000 m 130.000 2.500 l S 103.000 38.000 4.000 4.000 re f Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 105.000 30.000 m 105.000 38.000 l S 104.150 29.150 1.700 1.700 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w 130.000 2.500 m 157.000 22.000 l S 157.000 22.000 m 180.000 2.500 l S 155.000 22.000 4.000 4.000 re f Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 152.500 14.000 m 157.000 22.000 l S 151.650 13.150 1.700 1.700 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 161.500 14.000 m 157.000 22.000 l S 160.650 13.150 1.700 1.700 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w 80.000 2.500 m 150.000 62.000 l S 148.000 62.000 4.000 4.000 re f Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 145.500 54.000 m 150.000 62.000 l S 144.650 53.150 1.700 1.700 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 154.500 54.000 m 150.000 62.000 l S 153.650 53.150 1.700 1.700 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 21.000 -12.000 m 30.000 -2.500 l S 20.150 -12.850 1.700 1.700 re f 30.000 -12.000 m 30.000 -2.500 l S 29.150 -12.850 1.700 1.700 re f 39.000 -12.000 m 30.000 -2.500 l S 38.150 -12.850 1.700 1.700 re f 71.000 -12.000 m 80.000 -2.500 l S 70.150 -12.850 1.700 1.700 re f 80.000 -12.000 m 80.000 -2.500 l S 79.150 -12.850 1.700 1.700 re f 89.000 -12.000 m 80.000 -2.500 l S 88.150 -12.850 1.700 1.700 re f 121.000 -12.000 m 130.000 -2.500 l S 120.150 -12.850 1.700 1.700 re f 130.000 -12.000 m 130.000 -2.500 l S 129.150 -12.850 1.700 1.700 re f 139.000 -12.000 m 130.000 -2.500 l S 138.150 -12.850 1.700 1.700 re f 171.000 -12.000 m 180.000 -2.500 l S 170.150 -12.850 1.700 1.700 re f 180.000 -12.000 m 180.000 -2.500 l S 179.150 -12.850 1.700 1.700 re f 189.000 -12.000 m 180.000 -2.500 l S 188.150 -12.850 1.700 1.700 re f Q}\hfil}}
+
+\teal\hrule height1.1pt\black
+\vskip15pt
+{\ink\titlefont\hbox{Counting linear extensions}\vskip2pt
+\hbox{near Hasse star forests}\black}
+\vskip10pt
+{\it A written reduction makes the exact counting of linear extensions
+\#W[1]-hard even for posets whose Hasse diagram is a disjoint union of stars
+once $O(k^2)$ anchors are deleted. Its analytic step is checked in Lean:
+the order-polytope volume is evaluated by Fubini's theorem as one iterated
+integral, which expands into the oracle polynomial, and the signed prime
+filter turns that volume into a residue modulo~$p$. Stanley's identity,
+which connects the volume to the number of linear extensions, is proved
+too, so that no analytic step rests on a hypothesis. The combinatorial
+half is checked as well: the network of the reduction is defined in Lean,
+its conserving subsets are exactly the subsets of the multicolored cliques,
+all of them with $4m+k+1$ items, and the number of linear extensions of a
+query poset is, modulo a prime, a unit times the number of cliques. So is
+the reconstruction: for every graph, $k$ queries of $k^2+1$ anchors and
+$f(k)\,\mathrm{poly}(n)$ labels at $k$ primes from a Bertrand search
+determine $k!$ times its number of $k$-cliques by the Chinese remainder
+theorem. That the reduction runs in FPT time, and the treedepth of its
+queries, are written, not checked.}
+
+\sub{1\quad The query posets}
+Counting the linear extensions of a finite poset is \#P-complete
+[1]. Parameterized by the treewidth of its cover graph, the problem has no
+fixed-parameter algorithm unless W[1]${}={}$FPT [4], by a Turing reduction
+from a decision problem. The research record of PR~\#194 [8] writes a
+different reduction. It starts from the \#W[1]-complete problem of counting
+$k$-cliques [5], and its query posets have a Hasse diagram that is a
+disjoint union of stars and isolated vertices after deleting $O(k^2)$
+anchors. This note records what is checked of that proof.
+
+Fix a finite set of {\it items}. An item $e$ starts at an anchor $i_e$, ends
+at an anchor $j_e>i_e$ or at the virtual cap, and has a positive size $d_e$.
+The query poset $P$ has $K$ anchors $x_1<\cdots<x_K$ in a chain. An item
+contributes one root $z_e$ with $d_e-1$ private predecessors below it, and
+the relations $x_{i_e}<z_e<x_{j_e}$, or only $x_{i_e}<z_e$ when the item ends
+at the cap. An anchor $t$ carries $D_t$ private padding labels below it,
+and $x_{K+1}=1$ is notation, not a label. After the $K$ anchors are deleted,
+the cover relations that remain are exactly the private ones, from a
+predecessor to its root: {\code IntervalStarHasse.deletedHasse\_exact}.
+Every directed path of the Hasse graph alternates anchors and item roots and
+carries at most one private leaf, so the height is at most $2K+2$ and the
+treedepth of the Hasse graph at most $K+2$ [8]. In the reduction
+$K=1+2m+k$ for $k$ colors and $m=\binom k2$ color pairs, and every item
+size has the value $f(k)\,\mathrm{poly}(N)$, with $N$ the number of source
+vertices (Theorem~K).
+
+\noindent\hbox to \textwidth{%
+\hbox{\oraclediag\kern-214bp\raise-22bp\hbox{\kern30bp\makebox(0,0){$x_1$}\kern50bp
+  \makebox(0,0){$x_2$}\kern50bp\makebox(0,0){$x_3$}\kern50bp\makebox(0,0){$x_4$}}}\hfil
+\parbox[c]{3.5in}{\begin{sloppypar}%
+{\bf A query poset with four anchors and four items.}\par
+Teal squares are anchors $x_1<x_2<x_3<x_4$; dark squares are item roots,
+joined to their start anchor below and to their end anchor above them;
+grey squares are private predecessors and padding labels. One item ends at
+the cap and has no upper anchor. Two items cross, as items may. Deleting
+the four anchors leaves four stars and twelve isolated labels.\par\end{sloppypar}}}
+
+\sub{The volume of the order polytope}
+In the order polytope of $P$, fix the anchors with $0<x_1<\cdots<x_K<1$. A
+padding label of anchor $t$ is free in $[0,x_t]$. The root of an item is
+free in $[x_{i_e},x_{j_e}]$, or in $[x_{i_e},1]$, and each predecessor of
+that item in $[0,z_e]$. Integrating the private labels first [8],
+\[ V(P)\,\prod d\ =\ \int_{0<x_1<\cdots<x_K<1}
+\Bigl(\prod_t x_t^{D_t}\Bigr)\,\prod_e\bigl(x_{j_e}^{d_e}-x_{i_e}^{d_e}\bigr)\,dx,
+\]
+using $\int_{x_i}^{x_j}z^{d-1}\,dz=(x_j^d-x_i^d)/d$
+({\code OrderedStarVolume.one\_star}). The integrand is the {\it oracle
+polynomial} {\code oraclePoly} of Lean. The order polytope $\mathcal O(P)$
+of $P$, the $x$ with $0\le x_v\le1$ and $x_u\le x_v$ for $u\le_Pv$, has this
+integral for its volume; each root contributes $1/d_e$, so the factor is
+the product $\prod d$.
+
+{\bf Theorem F.} {\it For forward items and positive sizes, the order polytope
+of the oracle poset is compact, and its volume $V(\mathcal O(P))$ satisfies
+$V(\mathcal O(P))\,\prod d={\rm orderedMoment}$, the ordered moment of the
+oracle polynomial.}\enspace
+The padding labels, the private predecessors and the roots are integrated out
+by Fubini's theorem, each over its interval, and the anchors carry the
+ordered-simplex integral; the valuation of the nodes is read by kind of node
+through a map that preserves Lebesgue measure.
+
+\section{2}{The signed volume step}
+Everything in this section is checked in Lean for every finite item set.
+
+\sub{The expansion}
+Expanding the product chooses for each item its end anchor or, with a minus
+sign, its start anchor. Record the negative choices in a subset $S$ of the
+items. The term of $S$ is the monomial whose exponent at anchor $t$ is
+${\rm termExp}(S,t)$, the total size of the items of $S$ at their start
+anchors plus that of the other items at their end anchors
+({\code oraclePoly\_expand}, in any commutative ring). Summing over anchors
+$t'\le t$, this exponent is $\beta_t+L_t(S)$: the total size $\beta_t$ of the
+items ending at or before $t$, plus the load $L_t(S)$ of $S$ across the cut
+behind $t$ ({\code prefixSum\_termExp}). The items are required to point
+forward, from an anchor to a later anchor or to the cap.
+
+\sub{The ordered moment}
+For an exponent vector $a$ the ordered simplex contributes
+$\prod_t\bigl(t+\sum_{i\le t}a_i\bigr)^{-1}$, integrating $x_1$ first
+({\code iterIntegral\_eval}: an iterated Bochner integral, evaluated for
+every real polynomial; at the constant it gives the simplex volume $1/K!$).
+The same functional on a rational polynomial is the exact rational
+{\code orderedMoment}, and the two agree under $\mathbb{Q}\to\mathbb{R}$
+({\code iterIntegral\_eval\_cast}). With the padding of the record,
+\[ D_1=p-T-1-\beta_1,\qquad D_t=p-1-(\beta_t-\beta_{t-1}),\]
+the prefix exponent of the $S$-term is $tp+\bigl(L_t(S)-T\bigr)$
+({\code IntervalStarConstruction.prefix\_pad}, {\code cast\_prefix\_padded}).
+
+{\bf Theorem A.} {\it For forward items and this padding, the ordered moment
+of the oracle polynomial is
+\[ {\rm signedSum}\ =\ \sum_S(-1)^{|S|}\prod_{t=1}^K\frac1{tp+\bigl(L_t(S)-T\bigr)}.\]}
+\taglinekeep{Lean\quad /\quad {\code ItemPolynomial.orderedMoment\_oraclePoly}}
+
+\sub{The prime filter}
+Call a rational with denominator coprime to $p$ {\it reduced} by $z$ in
+$\mathbb{Z}/p$ when $z$ is its numerator times the inverse of its
+denominator; the value is unique ({\code IntervalPrimeFilter.Reduces}).
+
+{\bf Theorem B.} {\it If $p$ is prime, $K<p$, $T\ge0$ and $T+1+\sum d<p$,
+then $K!\,p^K$ times the signed sum reduces to the signed number of subsets
+$S$ with $L_t(S)=T$ for every $t$.}\enspace
+A term with a load condition missing has a factor $tp+\bigl(L_t(S)-T\bigr)$
+divisible by $p$ exactly once and reduces to $0$; a term meeting every
+condition contributes $p^K\prod_t(tp)^{-1}=1/K!$, hence its sign.
+\taglinekeep{Lean\quad /\quad {\code SignedFilter.signedSum\_reduces}}
+
+The subsets counted are the conserving selections of the record: load $T$ on
+every cut is equivalent to supply $T$ at the first node and conservation at
+every internal node ({\code Cut.exact\_load\_iff}).
+
+\sub{The oracle size}
+{\bf Theorem C.} {\it Let $0<K$, $K<p$ and all sizes positive. The poset
+has $n=Kp-T+S$ labels, where $S$ is the total size of the items ending at
+the cap. If moreover $T\le S<T+p$, then $v_p(n!)=K$ and $n!=p^Ku$ with $u$
+invertible modulo $p$.}
+\taglinekeep{Lean\quad /\quad {\code IntervalStarOracleSize.exactOracleCard},
+{\code \ldots.factorialValue}, {\code \ldots.factorialUnit}}
+
+\sub{The residue}
+{\bf Theorem D.} {\it For forward items, under the hypotheses of Theorems B
+and C, with $n=|P|$: $K!\,n!$ times the ordered moment of the oracle
+polynomial reduces to $u$ times the signed count.}
+\taglinekeep{Lean\quad /\quad {\code OracleResidue.normalizedMoment\_reduces}}
+
+The number of linear extensions $e(P)$ is the number of order-preserving
+bijections of $P$ with $\{1,\dots,n\}$ ({\code LinearExtensions},
+{\code extensionCount}); the oracle order is a partial order
+({\code oracleLe\_partialOrder}).
+
+{\bf Theorem S (Stanley [7]).} {\it For every finite poset, the volume of
+its order polytope is $e(P)/n!$.}\enspace
+For a labelling $f:P\to\{1,\dots,n\}$ the chamber $\mathcal C_f$ of the
+valuations whose coordinates do not decrease along $f$ is the ordered
+simplex in the coordinates of $f$, so of volume $1/n!$. The chamber of a
+linear extension lies in $\mathcal O(P)$, and every point of $\mathcal O(P)$
+lies in the chamber of a linear extension: rank the labels by the value of
+the point, breaking ties by a linear order extending $P$ (Szpilrajn). The
+chambers of two distinct labellings meet only where two coordinates
+coincide, a proper subspace, which has volume zero; so the volumes of the
+chambers add up to $e(P)/n!$.
+\taglinekeep{Lean\quad /\quad {\code StanleyIdentity.volume\_orderPolytope\_eq}}
+
+{\bf Theorem E.} {\it For forward items under the hypotheses of Theorems B
+and C, $K!\,\bigl(\prod d\bigr)\,e(P)$ reduces to $u$ times the signed count;
+and since the sizes are positive,
+$e(P)\equiv(K!\prod d)^{-1}\,u\,{\rm signedCount}\pmod p$.}\enspace
+By Theorems B, F and S. The first version of this note had $\sum d$ in
+place of $\prod d$ and stated this theorem under two hypotheses; the
+product is forced by the $1/d_e$ of each root integral, and the smallest
+fixture, with one unit item, cannot tell the two apart.
+\taglinekeep{Lean\quad /\quad {\code StanleyIdentity.oracleResidue\_zmod}}
+
+\sub{The smallest fixture}
+For one anchor, one unit item to the cap, $T=1$ and $p=5$ the padding is $3$.
+The signed sum is $\tfrac14-\tfrac15=\tfrac1{20}$ and the signed count $-1$;
+the poset has five labels, the anchor, three padding labels and the root, and
+its linear extensions number $3!=6$, which the audit derives from
+Theorem~S and the volume $\tfrac1{20}$ rather than by enumeration. The audit evaluates all of this and
+instantiates Theorem~D with $n!=120=5\cdot24$: $K!\,n!\,\tfrac1{20}=6$ and
+$24\,(-1)\equiv6\equiv1\pmod 5$.
+
+\section{3}{The combinatorial half}
+Everything in this section is checked in Lean for every $k$-partite graph
+with $k\ge2$.
+
+\sub{The network}
+A {\it $k$-partite graph} $G$ has finite color classes $V_i$, $i<k$, each
+vertex carrying a positive code, distinct on its class and at most $N$, and
+an edge set between every two classes ({\code PartiteGraph}). A {\it
+multicolored clique} picks $v_i\in V_i$ with $(v_i,v_j)$ an edge for $i<j$
+({\code IsMClique}). There are $m=\binom k2$ injectors, one per pair of
+colors. The items are the source item, one per real edge of each pair, one
+carry per injector for each label $q\in[0,U]$, one candidate per endpoint
+color of each pair and one selector per vertex. Their anchors are the
+source, the injectors, the pair nodes and the color nodes, so $K=1+2m+k$;
+every item points forward ({\code CliqueNetwork.forward}). The size of an
+item is $W\cdot\mathrm{tag}+\mathrm{payload}$ with the tags and payloads of
+the record, $T=W(H+2m)+U$, and the radices satisfy $kN^2<B$,
+$k\,\mathrm{Amax}<C$, $m(1+C)\,\mathrm{Amax}\le U$, $2m+2<H$,
+$2\,\#{\rm edges}+2<H$ and $\sum\mathrm{payload}<W$ for
+$\mathrm{Amax}=BN+N^2$ ({\code Network}). A subset $S$ of the items {\it
+conserves} when its load is $T$ on every one of the $K$ cuts ({\code
+Conserves}); by {\code Cut.exact\_load\_iff} it then supplies $T$ at the
+source and conserves size at every internal node.
+
+{\bf Theorem G.} {\it For every network, the conserving subsets are exactly
+the subsets ${\rm subsetOf}(v)$ of the multicolored cliques $v$, and each
+has $4m+k+1$ items: the source item; for every injector, its real edge
+$(v_i,v_j)$, its carry of label $U$ minus the payloads of the edges chosen
+at the injectors up to it, and the two candidates of that pair; and the
+$k$ selectors.}\enspace
+At an injector the tag balance, with $H>2m+2$, forces one real edge and
+one carry, the residual of the record ({\code injector\_nf}, from {\code
+injector\_normal\_form} and {\code residual\_exists\_unique}). At a pair
+node the radix $C>2\,\mathrm{Amax}$ separates the two endpoint codes and
+forces the two candidates ({\code pair\_nf}, from {\code
+pair\_role\_one\_of\_pointwise}). At a color node the selector is unique
+and carries the code of every endpoint the node receives, so it is their
+common vertex, codes being injective on a class ({\code color\_nf}, from
+{\code color\_selector\_one} and {\code color\_roles\_extract}). The chosen
+edges make $v$ a multicolored clique. Conversely the subset of a clique
+conserves, and two cliques give two subsets ({\code
+conserves\_eq\_subsetOf}, {\code subsetOf\_conserves}, {\code
+subsetOf\_injective}, {\code conserves\_iff}, {\code card\_conserves}).
+\taglinekeep{Lean\quad /\quad {\code CliqueNetwork}, {\code CliqueNetworkBijection}}
+
+\sub{The count}
+{\bf Theorem H.} {\it For every network the signed count is
+\[ {\rm signedCount}\ =\ (-1)^{4m+k+1}\,\#\{\text{multicolored cliques of }G\}.\]}
+Every conserving subset has $4m+k+1$ items, so the sign is constant and the
+signed sum runs once over the multicolored cliques ({\code signedCount\_eq}).
+The record counts $k!\,$times the number of $k$-cliques; that is this count
+for a $k$-partite graph whose multicolored cliques are the $k$-cliques with
+their vertices ordered by color (Theorem~J below).
+\taglinekeep{Lean\quad /\quad {\code CliqueNetwork.signedCount\_eq}}
+
+{\bf Theorem I.} {\it For every network with $1\le U$ and every prime $p$
+with $K<p$ and $T+1+\sum d<p$, there is a $u$ with $n!=p^Ku$, $u$ a unit,
+and
+$e(P)\equiv(K!\prod d)^{-1}u\,(-1)^{4m+k+1}\,\#\{\text{multicolored
+cliques}\}\pmod p$.}\enspace
+The items point forward and have positive sizes, and the sink mass, at
+least that of the last injector's carries, $(U+1)WH+\binom{U+1}{2}$, lies
+in $[T,T+p)$ ({\code CliqueNetworkResidue}: {\code d\_pos}, {\code
+T\_le\_sinkMass}, {\code sinkMass\_lt}). So Theorem~E holds for every
+network, and Theorem~H gives the count ({\code extensionCount\_residue\_zmod}).
+\taglinekeep{Lean\quad /\quad {\code CliqueNetworkResidue}}
+
+\sub{The reconstruction}
+{\bf Theorem J.} {\it For a simple graph $H$ on $n$ vertices, the
+$k$-partite graph with $k$ labeled copies of its vertices, codes $1,\dots,n$
+and, between any two copies, the pairs of distinct adjacent vertices, has
+exactly $k!$ times as many multicolored cliques as $H$ has $k$-cliques.}\enspace
+A multicolored clique is an injective tuple of pairwise adjacent vertices,
+its image is a $k$-clique, and above a fixed $k$-clique the multicolored
+cliques are its enumerations by the colors, $k!$ of them ({\code
+isMClique\_ofSimpleGraph\_iff}, {\code fiberEquiv}, {\code card\_fiber},
+{\code mcliqueCount\_ofSimpleGraph}).
+\taglinekeep{Lean\quad /\quad {\code McliqueOfCliques}}
+
+{\bf Theorem K.} {\it Let $k\ge2$ and $S=2(k+1)(N+1)^2$. The radices
+$B=kN^2+1$, ${\rm Amax}=BN+N^2$, $C=k\,{\rm Amax}+1$,
+$U=k^2(1+C)\,{\rm Amax}+1$, $H=2k^2N^2+2k^2+3$ and $W=QP+1$, with $Q$ and
+$P$ explicit bounds on the number of items and on a payload, give a network
+of every $k$-partite graph with code bound $N$. It has at most $S^{16}$
+items, every size is at most $S^{38}$, the total size at most $S^{54}$, and
+its query posets have $K=k^2+1$ anchors. For every simple graph $H$ on $n$
+vertices there are $k$ distinct primes $p_i$, each above the prime bound of
+that network for the graph of Theorem~J and at most $2^kS^{56}$ with $N=n$,
+such that every query poset $P_i$ has fewer than $2^kS^{59}$ labels and
+$k!$ times the number of $k$-cliques of $H$ is the Chinese remainder lift
+of the residues $(-1)^{4m+k+1}u_i^{-1}K!\,(\prod d)\,e(P_i)\bmod p_i$,
+$u_i=n_i!/p_i^K$.}\enspace
+Each radix is a polynomial in $k$ and $N$ with nonnegative coefficients,
+below a power of $S=2(k+1)(N+1)^2$ ({\code CliqueNetworkScale}). Above the
+prime bound $2+K+T+1+\sum d+N$ Theorem~I applies, so the decoder reads the
+count's residue off $e(P_i)$ ({\code decoder\_eq}); Bertrand's postulate,
+iterated, gives $k$ primes in $(t,2^kt]$; the at most $N^k$ multicolored
+cliques lie below their product, so the lift recovers the count ({\code
+eq\_crtLift}); a query has fewer than $(K+1)p$ labels by Theorem~C
+({\code oracleSize\_lt}); Theorem~J converts the count.
+\taglinekeep{Lean\quad /\quad {\code CliqueNetworkReconstruction}, {\code CliqueNetworkQuerySize}}
+
+\sub{The smallest network}
+For two colors with one vertex each, joined by one edge, the smallest
+network of the record has $47$ items ($B=3$, $C=9$, $U=40$, $H=5$,
+$W=1000$). The audit decides its inequalities, derives that its signed
+count is $-1$ from Theorem~G rather than by enumerating its $2^{47}$
+subsets, and instantiates Theorem~I for $p=1000003$, where the decoder
+returns the clique count~$1$. For the one-edge graph on two vertices it
+instantiates Theorems J and K: one $2$-clique, $2=2!$ multicolored cliques,
+and two queries of five anchors each.
+
+\section{4}{The record as written, and what is checked}
+The record [8] proves three things on paper. None is a Lean theorem.
+
+{\bf Hardness.}\enspace A deterministic FPT Turing reduction from exact multicolored
+clique counting to exact linear-extension counting for the query posets
+above, with $K=1+2m+k$ anchors for $k$ colors and $m=\binom k2$ color pairs.
+A network of serial injectors, pair nodes and color nodes encodes the cliques
+as conserving subsets of items of one fixed size, each clique giving one
+subset and conversely; every conserving subset has $4m+k+1$ items, so the
+signs agree; $k$ primes and the Chinese remainder theorem recover the exact
+count. Consequently counting is \#W[1]-hard by the size of a supplied
+Hasse-graph modulator to a star forest, by the Hasse feedback vertex number,
+by the Hasse treedepth and by the Hasse treewidth. Lean checks the network
+of the encoding and the combinatorial step (Section~3, Theorems G, H and
+I), with the local lemmas: the injector normal form with its unique carry
+({\code SerialFlowConservation.injector\_normal\_form}, {\code
+residual\_exists\_unique}), the pair and color selections ({\code
+pair\_role\_one\_of\_pointwise}, {\code color\_selector\_one}, {\code
+color\_roles\_extract}) and the moment identity forcing equal endpoint codes
+({\code SelectableFlowMoments.encoded\_moments\_constant}). The explicit
+radices, the bounds on the items, sizes and queries, the prime search, the
+Chinese remainder reconstruction and the passage from $k$-cliques are
+checked too (Theorems J and K). Lean checks a depth-$K+2$ elimination
+forest and connected bags of size at most $K+2$. The running time of
+construction, search and lifting remains open in Lean, as does the
+hardness statement.
+{\bf Completeness of the promised normal form.}\enspace The query family is
+\#W[1]-complete under FPT Turing reductions, by a reverse reduction to
+weighted multicolored clique counting modulo $p$. For supplied endpoint
+pairs $i$, Lean groups the moment by the selected size $h_i$ on each pair.
+The signed coefficient sums $(-1)^{|S|}$ over local subsets of size sum
+$h_i$. Each pair contributes $h_i$ at its start and its remaining mass
+at its real end, if any. Lean also checks the weight-copy identity.
+For $r$ items of mass $M$ in total, Lean replaces the subset sums by integer rows.
+Start at $c(h)=[h=0]$ and update by $c(h)-c(h-w)$ for size $w$, with zero
+below degree zero. Entries after $j$ items have magnitude at most $2^j$.
+The rows cost $(r+1)(M+1)$ cell writes including initialization.
+{\bf An upper bound.}\enspace With a supplied Hasse feedback set of size $K$,
+counting is FPT Turing reducible to weighted circuit satisfiability, hence
+in \#W[P] in that sense, by a forest recurrence and tensor quadrature over a
+finite field. Lean splits the count by anchor order. Each label lies after
+its last lower anchor neighbour and before its first upper one, when present.
+Only covers outside the anchors remain to test. Adding the smaller colour
+class of the remaining forest eliminates those tests but may add up to
+$\lfloor(n-K)/2\rfloor$ anchors. This gives no FPT bound.
+
+For a supplied Hasse vertex cover of size $K$, Lean reduces each of the
+$K!$ orders to zero or one interval query on $n+1$ labels. Insert a bottom
+anchor before the $K$ anchors. Each other label is a unit root, using the
+bottom for a missing lower endpoint and the cap for a missing upper one.
+Reject orders violating anchor windows or forwardness. The bottom is
+forced first, so deleting it recovers the original extension uniquely.
+Lean checks polynomial quadrature. For a cube polynomial of individual degrees below $n<p$,
+Lean counts one witness per copy of the weighted grid value modulo $p$.
+The one-hot encoding is injective and has weight $K+1$.
+
+Checked in Lean, unconditionally, are the star-forest deletion, the cut-load
+identity, Theorems A, B, C and~D, the partial order of the oracle poset,
+the volume of the order polytope (Theorem~F), Stanley's identity (Theorem~S),
+Theorem~E, the combinatorial half (Theorems G, H and~I) and the
+reconstruction (Theorems J and~K). The record's replays are exact
+rational arithmetic in Python: all 4\,096 two-vertex-per-color tripartite
+graphs, 120 exact grouped counts with 60 independently literal ones, seven
+further fixtures, 96 interval-factor and 100 forest-quadrature comparisons.
+They are computation, not certified by the kernel, and supply no premise.
+
+\section{5}{Prior work}
+Brightwell and Winkler proved \#LE \#P-complete [1]; Dittmer and Pak
+extended this to posets of height two, of dimension two and to incidence
+posets [3]. Kangas, Hankala, Niinim\"aki and Koivisto gave an
+$O(n^{t+4})$ algorithm for cover-graph treewidth $t$ and asked whether an
+FPT algorithm exists for that or another poset parameter [6]. Eiben, Ganian,
+Kangas and Ordyniak answered negatively for the treewidth of the cover graph
+[4]: by an FPT Turing reduction from the {\it decision} problem Equitable
+Coloring, using primes between $n$ and $n^2$ and a divisibility filter, they
+show that \#LE admits no FPT algorithm by cover-graph treewidth unless
+W[1]${}={}$FPT. They note that this does not give \#W[1]-hardness, since
+their source problem is not known to be \#W[1]-hard for counting, and they
+pose the sharpening to \#W[1]-hardness, the matching membership, and the
+status of stronger parameters such as the treedepth or the vertex cover
+number of the cover graph as questions [4, Section~5]. The 2025 survey of
+Chan and Pak [2] records the polynomial cases and Stanley's volume identity,
+and no parameterized hardness result beyond [4].
+
+The incoming draft describes [4] as a decision lower bound that left the
+counting level open. Read directly, [4] proves the counting level in the
+sense of fixed-parameter intractability; what it leaves open is the
+\#W[1]-hardness of counting and the larger parameters. The record's
+reduction, from the \#W[1]-complete clique counting problem [5], is
+addressed to exactly those two questions.
+
+\section{6}{The Lean verification}
+The entry modules, under {\code MathProofs.HasseStarForest}, are
+\par\noindent\hbox{\small\code ItemPolynomial,\enspace OraclePolytope,\enspace OracleResidue\enspace and\enspace StanleyIdentity\hfil}\par\noindent
+\hbox{\small\code for the combinatorial half, CliqueNetworkBijection\enspace and\enspace CliqueNetworkResidue,\hfil}\par\noindent
+\hbox{\small\code and for the reconstruction, McliqueOfCliques\enspace and\enspace CliqueNetworkQuerySize.\hfil}\par\noindent
+With {\code Reduces p q z} the reduction defined above, Theorem~D is
+\par\vskip2pt\noindent{\small\code\raggedright
+theorem orderedMoment\_reduces (src : E $\to$ Fin K) (dst : E $\to$ Option (Fin K))\par
+\noindent\hskip1.5em (d : E $\to$ $\mathbb{N}$) (T : $\mathbb{Z}$) (p : $\mathbb{N}$) [Fact p.Prime] (D : Fin K $\to$ $\mathbb{N}$)\par
+\noindent\hskip1.5em (hD : $\forall$ i, ((D i : $\mathbb{N}$) : $\mathbb{Z}$) = pad ((p : $\mathbb{N}$) : $\mathbb{Z}$) T (beta dst d) i.val)\par
+\noindent\hskip1.5em (hpT : 0 $\le$ T) (hKp : K $<$ p) (hfwd : Cut.Forward src dst)\par
+\noindent\hskip1.5em (hp : T + 1 + $\sum$ e, ((d e : $\mathbb{N}$) : $\mathbb{Z}$) $<$ ((p : $\mathbb{N}$) : $\mathbb{Z}$)) :\par
+\noindent\hskip3em Reduces p ((K.factorial : $\mathbb{Q}$) * (p : $\mathbb{Q}$) \^{} K *\par
+\noindent\hskip4.5em orderedMoment (oraclePoly $\mathbb{Q}$ src dst d D)) (signedCount src dst d T)\par}\vskip4pt\noindent
+Theorem~F, with {\code oracleVolume} the ordered moment over $\prod d$, is
+\par\vskip2pt\noindent{\small\code\raggedright
+theorem volume\_oraclePolytope (hd : $\forall$ e, 0 $<$ d e) (hfwd : Cut.Forward src dst) :\par
+\noindent\hskip3em (volume (orderPolytope (oracleLe src dst (starLeaves d) (dummyLeaves p T dst d))))\par
+\noindent\hskip4.5em .toReal = ((oracleVolume src dst d T p : $\mathbb{Q}$) : $\mathbb{R}$)\par}\vskip4pt\noindent
+Stanley's identity, for every finite poset, is {\code StanleyIdentity.volume\_orderPolytope\_eq}:
+the real volume of {\code orderPolytope X (· <= ·)} is the cardinality of
+{\code LinearExtensions X (· <= ·)} over the factorial of the cardinality
+of {\code X}. Theorem~E, without hypotheses beyond those of Theorems B and
+C, is
+\par\vskip2pt\noindent{\small\code\raggedright
+theorem oracleResidue\_zmod (src dst d T p) [Fact p.Prime] $\ldots$ (hd : $\forall$ e, 0 $<$ d e) $\ldots$ :\par
+\noindent\hskip3em $\exists$ u : $\mathbb{N}$, (Fintype.card (Oracle p T dst d)).factorial = p \^{} K * u $\land$\par
+\noindent\hskip4.5em ((u : $\mathbb{N}$) : ZMod p) $\ne$ 0 $\land$ ((extensionCount src dst d T p : $\mathbb{N}$) : ZMod p) =\par
+\noindent\hskip6em (((K.factorial * ($\prod$ e, d e) : $\mathbb{N}$) : ZMod p)) \^{} (-1) *\par
+\noindent\hskip7.5em ((u : $\mathbb{N}$) : ZMod p) * (signedCount src dst d T : ZMod p)\par}\vskip4pt\noindent
+For a network {\code net} of a $k$-partite graph $G$, with {\code mcliqueCount G}
+the number of multicolored cliques, Theorems H and I are
+\par\vskip2pt\noindent{\small\code\raggedright
+theorem signedCount\_eq :\par
+\noindent\hskip3em signedCount net.src net.dst net.d net.T = (-1 : $\mathbb{Z}$) \^{} (4 * net.m + k + 1) * (mcliqueCount G : $\mathbb{Z}$)\par
+\noindent
+theorem extensionCount\_residue\_zmod (net) (p) [Fact p.Prime] (hU : 1 $\le$ net.U) (hKp : 1 + 2 * net.m + k $<$ p)\par
+\noindent\hskip3em (hp : net.T + 1 + $\sum$ e $\in$ univ, ((net.d e : $\mathbb{N}$) : $\mathbb{Z}$) $<$ p) :\par
+\noindent\hskip3em $\exists$ u : $\mathbb{N}$, (Fintype.card (Oracle p net.T net.dst net.d)).factorial = p \^{} (1 + 2 * net.m + k) * u $\land$\par
+\noindent\hskip4.5em ((u : $\mathbb{N}$) : ZMod p) $\ne$ 0 $\land$ ((extensionCount net.src net.dst net.d net.T p : $\mathbb{N}$) : ZMod p) =\par
+\noindent\hskip6em (((Nat.factorial (1 + 2 * net.m + k) * ($\prod$ e, net.d e) : $\mathbb{N}$) : ZMod p)) \^{} (-1) *\par
+\noindent\hskip7.5em ((u : $\mathbb{N}$) : ZMod p) * ((((-1 : $\mathbb{Z}$) \^{} (4 * net.m + k + 1) * (mcliqueCount G : $\mathbb{Z}$) : $\mathbb{Z}$) : ZMod p)\par}\vskip4pt\noindent
+For a simple graph {\code H} on the vertices {\code V}, with {\code net}
+abbreviating {\code mkNetwork (ofSimpleGraph H k) hk} and {\code S} the
+scale {\code scale k (Fintype.card V)}, Theorem~K is
+\par\vskip2pt\noindent{\small\code\raggedright
+theorem cliqueCount\_reduction (H : SimpleGraph V) (hk : 2 $\le$ k) :\par
+\noindent\hskip1.5em $\exists$ (p : Fin k $\to$ $\mathbb{N}$) (hp : $\forall$ i, (p i).Prime) (hinj : Function.Injective p),\par
+\noindent\hskip3em ($\forall$ i, primeBound net $<$ p i) $\land$ ($\forall$ i, p i $\le$ 2 \^{} k * S \^{} 56) $\land$\par
+\noindent\hskip3em 1 + 2 * net.m + k = k \^{} 2 + 1 $\land$ ($\forall$ i, oracleSize net (p i) $<$ 2 \^{} k * S \^{} 59) $\land$\par
+\noindent\hskip3em k.factorial * kcliqueCount H k = crtLift p (fun i $\mapsto$ @decoder k \_ net (p i) $\langle$hp i$\rangle$\par
+\noindent\hskip4.5em (extensionCount net.src net.dst net.d net.T (p i))) hp hinj\par}\vskip4pt\noindent
+The audit instantiates the theorems on the smallest fixture, including the
+volume $1/20$ of its order polytope and its six linear extensions, and the
+combinatorial half on the smallest network and the reconstruction on
+the one-edge graph, prints the axioms of 275 key statements and inspects
+every declaration of the sixty-six imported project modules: 2283
+declarations, 1656 of them theorems, depending only on
+{\code propext}, {\code Classical.choice} and {\code Quot.sound}. Earlier runs checked 56 modules. A fresh trust-zero
+build and kernel replay cover the seven new modules.
+
+\sub{Module map}
+{\noteformat
+\vskip-3pt\halign{\hbox to 126bp{#\hfil}\quad&\hbox to 46bp{\hfil#}\quad&\hbox to 40bp{\hfil#}\quad&
+  \vtop{\hsize=204bp\raggedright\strut#}\cr
+{\bf Module}&{\bf decl.}&{\bf thm.}&{\bf Content}\cr
+\noalign{\vskip2pt}
+OrderedIntegral&37&29&ordered-simplex integral, exact ordered moment, their agreement\cr
+IntervalStarHasse&87&41&anchor chain, generators, covers; stars after deleting anchors\cr
+IntervalStarConstruction&16&13&padding and its prefix identity\cr
+IntervalPrimeFilter&19&17&reduction of $p$-integral rationals, the filter\cr
+IntervalStarOracleSize&38&27&oracle size, factorial valuation\cr
+Cut&40&34&cut loads versus conservation\cr
+SignedFilter&12&9&signed sum and signed count of the actual cut loads\cr
+ItemPolynomial&44&36&oracle polynomial, expansion, prefix exponents, Theorem~A\cr
+OrderPolytope&13&12&order polytope of a finite relation: closed, compact, volume\cr
+FiberedIntegral&30&28&Fubini for fibered products, interval and simplex integrals\cr
+OraclePolytope&41&26&split of a valuation, oracle region, Fubini evaluation, Theorem~F\cr
+OracleResidue&28&18&partial order, linear extensions, volume identity, Theorem~D\cr
+StanleyIdentity&33&29&chambers, hyperplanes, Stanley's identity, Theorems~S and~E\cr
+OrderedStarVolume&25&15&single-star integral, prefix monomial integral\cr
+SelectableFlowMoments&4&4&endpoint moment identity\cr
+SerialFlowConservation&39&39&injector, pair and color selections\cr
+IntervalFactorClique&22&15&weighted compatibility counts\cr
+FiniteFieldQuadrature&17&14&univariate and tensor quadrature over $\mathbb{Z}/p$\cr
+PartiteClique&35&10&$k$-partite graphs, multicolored cliques, their count\cr
+CliqueNetwork&406&296&the network: items, tags, payloads, anchors, sums over item families\cr
+CliqueNetworkBijection&200&178&conserving subsets against multicolored cliques, Theorems G and H\cr
+CliqueNetworkResidue&27&27&Theorem E for every network, Theorem I\cr
+PrimeSearch&30&24&$k$ distinct primes in $(t,2^kt]$, Bertrand iterated\cr
+ChineseRemainder&7&6&the Chinese remainder lift and its uniqueness\cr
+PartiteCard&4&4&at most $N$ vertices per class, $N^k$ cliques\cr
+McliqueReconstruction&4&4&the count from its residues\cr
+CliqueNetworkReconstruction&28&24&the decoder, the prime bound, the lift\cr
+CliqueNetworkFamilies&72&66&sums over the item families, their bounds\cr
+CliqueNetworkRadix&38&28&the explicit radices, the network of every graph\cr
+CliqueNetworkScale&69&68&the bounds as powers of $S$, $f(k)\,\mathrm{poly}(N)$\cr
+McliqueOfCliques&31&26&$k$-cliques to multicolored cliques, Theorem J\cr
+CliqueCountReduction&1&1&the count of $k$-cliques from the oracle\cr
+CliqueNetworkQuerySize&22&22&anchors, prime bound, query sizes, Theorem K\cr
+IntervalGrouping&16&9&grouped polynomial and ordered moment\cr
+CoefficientTable&33&25&integer rows, cell count and magnitude bound\cr
+AnchorPartition&33&22&anchor orders and interval constraints\cr
+WindowOracle&45&29&vertex cover conversion with one extra anchor\cr
+BoundedChain&6&4&bounded ternary sums and unique witnesses\cr
+FactorResidues&6&4&modular factor counts and vertex bound\cr
+GridWitness&9&4&grid multiplicities and one-hot encoding\cr
+\noalign{\vskip2pt}
+{\bf Subtotal}&{\bf 1667}&{\bf 1287}&first forty modules\cr}
+\nextpage
+\sub{Module map continued}
+{\noteformat
+\vskip-3pt\halign{\hbox to 126bp{#\hfil}\quad&\hbox to 46bp{\hfil#}\quad&\hbox to 40bp{\hfil#}\quad&
+  \vtop{\hsize=204bp\raggedright\strut#}\cr
+{\bf Module}&{\bf decl.}&{\bf thm.}&{\bf Content}\cr
+\noalign{\vskip2pt}
+ResidualMatching&9&6&matching bound for residual covers\cr
+ChainFactors&31&21&weighted sums with register constraints\cr
+FactorGraph&10&6&partite graph and clique count\cr
+IntervalResidue&9&6&denominator bound and table residue\cr
+IntervalRecovery&11&3&extension count for arbitrary padding\cr
+IntervalSchedule&54&40&quadratic schedule and prefix sums\cr
+IntervalGraph&16&11&legal traces and clique residue\cr
+PrimeWindow&4&4&quadratic prime bound\cr
+IntervalCRT&18&5&exact count from clique queries\cr
+QueryDepth&41&29&elimination forest for the queries\cr
+QueryBags&9&7&connected bags and width bound\cr
+RatioGrid&8&7&ordered moments on a grid\cr
+BucketOrder&16&9&restriction and ordered concatenation\cr
+GapPartition&26&18&partition by anchor comparisons\cr
+GapOracle&15&10&weighted counts within gaps\cr
+TrialSearch&35&21&trial division and scan cost\cr
+BlockShuffle&20&13&uniform blocks and local orders\cr
+FactorEnumeration&20&16&tuple and edge enumeration\cr
+ScanLift&4&3&list CRT and output width\cr
+ScanRecovery&32&8&both reductions with scanned primes\cr
+RatioRecovery&17&9&fixed weight and conditional recovery\cr
+ForestPieces&111&50&expanded terms and divisor bounds\cr
+ForestField&30&18&field degree and ticket count\cr
+AnchorSkeleton&25&17&blocks from anchor comparisons\cr
+ChainCode&22&15&packed local assignments and copies\cr
+ForestMoment&23&17&real integrals and modular recovery\cr
+\noalign{\vskip2pt}
+{\bf Total}&{\bf 2283}&{\bf 1656}&sixty-six modules\cr}
+\par\vskip2pt
+\sub{Scope}
+{\bf Residual edges.}\enspace
+Suppose every matching of covers outside the $K$ supplied anchors has
+size at most $b$. Take a largest matching and adjoin both endpoints of
+each of its edges. Any uncovered edge could be added to the matching,
+contradicting maximality. The vertex cover conversion therefore uses at
+most $(K+2b)!$ orders and $K+2b+1$ query anchors. This is a bound in two
+parameters. A disjoint union of edges already has feedback number zero
+and unbounded matching number.
+
+{\bf Interval residues.}\enspace
+Write $n=K+\sum_t D_t+\sum_e d_e$ for arbitrary padding $D_t$ and
+positive forward items. For a slot of mass $M$, a legal selection $h$
+contributes $h$ at its start and $M-h$ at a real end. A cap discards the
+second contribution. The sum of the exponents $E_t$, including padding,
+is at most $n-K$. Hence $Q_t=t+1+\sum_{i\le t}E_i$ lies in $[1,n]$,
+with indices starting at zero. For a prime $p>n$, the table formula
+reduces termwise. Multiply its value in the field by the factorial of
+the number of labels and divide by $\prod_e d_e$ to recover the
+extension count modulo $p$. Lean checks this identity by Stanley and
+Fubini without requiring the special padding of the hardness construction.
+
+{\bf The graph.}\enspace
+Use $K$ blocks of $2K+1$ additions. At anchor $t$ add the $K+1$
+outgoing selected masses, charging $1+D_t$ on the cap slot, and the
+$K$ incoming unselected masses. Start the register at zero. Each step
+tests the old register, one slot and the new register. Give each
+variable a unary factor. There are $K(K+1)$ slots and one more
+register than additions, giving $r=5K^2+3K+1$ factors in total.
+
+Give a slot its signed row entry for a legal value and zero otherwise.
+An illegal assignment contributes zero for every register assignment,
+even if the sum would overflow. A legal assignment has a unique trace
+on $[0,n]$, with register $Q_t$ at the end of block $t$. Weight this
+register by its reciprocal and all other registers by one, subject to
+the initial zero test. For each factor make one colour class, with as
+many copies of a local tuple as the least residue of its weight.
+Join copies of different colours when they agree on their overlap.
+The resulting multicoloured clique count modulo $p$ is exactly the
+table sum. The copy bound gives at most $r(n+1)^3(p-1)$ vertices.
+
+\nextpage
+\sub{Recovery and graph bounds}
+Write $N$ for the cardinality of the node type. Chebyshev's bounds
+on $\psi$ give $\pi((8m)^2)\ge m$ for $m\ge1$. Indeed, put $q=(8m)^2$.
+If $\pi(q)+1\le m$, then
+\[
+q\log 2\le \psi(q)+\log(q+1)\le m\log q+1\le m(16m-2)+1,
+\]
+contradicting $\log 2>1/2$. Take $m=b+k+1$. Discarding integers
+through $b$ leaves $k$ distinct primes above $b$ and at most
+$64(b+k+1)^2$. Take $b=n+N+1$ and $k=N+1$. Their product exceeds
+$N!$, even for $N=0$. Thus the Chinese remainder lift of the scaled
+clique counts gives the exact number of extensions.
+
+For the hardness queries, put the anchors on a single path, attach
+all roots and padding labels below its last vertex, and attach each
+private predecessor below its root. With no anchors, roots start new
+trees. Every Hasse edge has comparable ends in this forest of depth
+at most $K+2$. A vertex's bag consists of itself and its ancestors.
+Each occurrence of a vertex connects to its own bag through bags
+containing it. The bags cover all edges and have size at most $K+2$,
+giving width at most $K+1$.
+
+{\bf Ordered grid.}\enspace
+Over the prime field put $X_i=\prod_{t\ge i}u_t$. Including
+$\prod_t u_t^t$, the exponent of $u_t$ for a monomial $X^a$ is
+$t+\sum_{i\le t}a_i$. If $K+\sum_i a_i\le n<p$, this is below $n$.
+Tensor quadrature therefore gives the ordered moment directly from
+grid evaluations. This argument assumes the polynomial and degree bound.
+
+\sub{Trial division}
+For $M=64(b+k+1)^2$, scan $0,\ldots,M$. At $n$ test every $d<n$,
+rejecting $n$ if $n<2$ or any $d\ge2$ divides $n$. Keep only primes
+above $b$. Charging one visit per candidate and one per trial gives
+at most $(M+1)^2$ visits. The first $k$ entries exist and are distinct.
+This charge excludes the bit cost of divisibility and list indexing.
+
+\nextpage
+\sub{Decomposition by anchor gaps}
+For a labelling $f$, define $b(x)$ by adding the number of anchors
+strictly before $x$ to the number at or before $x$. The odd blocks
+are single anchors. The even blocks are the gaps, including the two
+outer gaps. Consider the distinct maps $b$ attained by labellings,
+retaining those weakly increasing on every original cover.
+
+Fix such a map. A labelling has profile $b$ exactly when it places
+every earlier block before every later one. Indeed this ordering
+fixes both comparisons with each anchor, hence both counts. Restrict
+a labelling to each block and compress the ranks. Conversely order
+the labels lexicographically by block and local rank. These operations
+are inverse. With $n_i$ labels in block $i$, let $E_i$ count orders
+respecting the original covers internal to that block with neither
+endpoint anchored. Cross-block covers hold automatically, so the
+contribution is $\prod_i E_i$.
+
+If we forget the internal tests, the resulting order compares all
+pairs in different blocks. Every cover touches an anchor since two
+distinct nonempty gaps have an anchor between them. The vertex cover
+construction thus gives an interval query sum $Q_b$ with $K+1$ anchors
+per query and $Q_b=\prod_i n_i!$. The exact weighted identity is
+\[
+ e(P)=\sum_b Q_b\,\frac{\prod_i E_i}{\prod_i n_i!}.
+\]
+The query supplies only the normalization. At $K=0$ the unique gap
+still requires the original count. Even with one isolated anchor and
+$n$ other isolated labels there are $2^n$ profiles. This decomposition
+therefore gives no FPT reduction.
+
+\sub{Uniform blocks}
+Suppose a base order $P_0$ has a supplied Hasse vertex cover of size
+$K$. Partition the labels into blocks such that each strict comparison
+holds for all replacements of its endpoints within their blocks.
+Add arbitrary internal constraints with local extension counts $E_i$
+on the $n_i$ labels of block $i$. For the resulting relation $P$,
+\[
+ e(P)\prod_i n_i! = e(P_0)\prod_i E_i .
+\]
+Indeed, start with an extension of $P_0$ and one legal order per block.
+In each block, keep its occupied positions, save their old order and
+fill them in the new order. Uniformity preserves every strict base
+comparison. Restoring the saved orders inverts this operation.
+The base count uses at most $K!$ interval queries with $K+1$ anchors
+each. This avoids profile enumeration when the partition is supplied
+and the internal counts are known. For example, disjoint pairs with
+one internal edge each divide the base count by two per pair. Different
+external comparisons inside a block can invalidate the argument.
+
+\nextpage
+\sub{From the prime scan to the two lifts}
+Use the first $k$ primes from the scan and combine residues in list
+order. The result equals the finite-set lift by uniqueness and fits
+in $k$ times the binary length of $M$ bits. For the clique reduction
+use the network threshold. With $M_*=64(S^{56}+k+1)^2$, the scan
+visits at most $(M_*+1)^2$ cells and each query has fewer than
+$(k^2+2)M_*$ labels. This is an alternative to the prime choice in
+Theorem K. The interval reduction uses the threshold and number of
+primes above, with the same list algorithm.
+
+For supplied finite domains with decidable equality, scopes and
+multiplicities, enumerate the local tuples with their copy indices.
+Check each pair by comparing values on the first scope wherever
+the variable belongs to the second. The resulting edge sets are
+exactly those of the factor graph. For $r$ factors of arity at most
+three the number of candidate pairs across all ordered colour pairs
+is at most $[r(n+1)^3(p-1)]^2$ under the domain and residue bounds.
+
+\sub{Expanded forest messages}
+Consider expressions built from the empty product, products of
+independent subexpressions, and vertices supplied with allowed pieces
+and a direction to the parent, or marked as roots. A term records
+a sign, a list of divisors, endpoint factors and a free power $z^d$.
+Products concatenate lists and add powers. In piece $h$, a child
+below its parent uses all allowed pieces $i<h$ and the part up to $z$
+of piece $h$ if allowed. A child above uses the complementary suffix.
+A root uses all allowed pieces in full. Each upper primitive contributes
+with positive sign and each lower primitive with negative sign.
+
+For $s$ vertices, each expanded term has degree at most $s$ counting
+endpoint factors and the free power together. It has at most $s$
+divisors, each between one and $s$. Indeed integration appends $d+1$
+and raises the power by one. Substitution exchanges that power for
+as many endpoint factors. Thus each signed coefficient reduces at
+every prime above $s$. The expansion can be exponentially large.
+
+In a product of roots the free power vanishes. Interpret the outer
+endpoints as zero and one and the others as anchor variables. The
+resulting field polynomial has total degree at most $s$. Hence for
+$K+s\le n<p$ the ordered grid formula applies. At the grid,
+give each point as many copies as the least residue of its weighted
+evaluation including the Jacobian. Their count reduces to the ordered
+moment. Each copy maps injectively to a set of $K+1$ bits in $K+1$
+blocks of width $n+p$. If $c\le N!$ and $c$ agrees with $N!$ times the moment
+modulo each scanned prime, the list lift of the scaled counts gives $c$.
+
+\sub{Constructing the blocks from the anchors}
+For a supplied anchor set $A$, give each label $x$ the signature
+\[
+ (\{a\in A:a\le x\},\{a\in A:x\le a\}).
+\]
+Use only signatures that occur. Define $x\le_0 y$ by equality or
+the existence of an anchor $a$ with $x\le a\le y$. This is a partial
+order. Every strict comparison has an anchor witness, which must be
+an endpoint if the comparison is a cover. Replacing either label by
+one with the same signature preserves the witness. The comparison
+stays strict since equality would force both original labels to equal
+the witness. Thus the base order satisfies the uniform block hypothesis.
+
+Suppose every original cover outside $A$ has endpoints of equal
+signature. Restoring the original order inside each block then restores
+all covers, hence all extension constraints. The uniform block formula
+applies with the original $K=|A|$. The local counts are still required.
+For $A$ empty there is just one block on any nonempty input. Even a
+single residual edge can fail the hypothesis, as in $a<y$ and $x<y$
+with $x$ incomparable to the sole anchor $a$.
+
+\sub{Coding the interval graph}
+Number optional endpoints with the cap first. Use product indices for
+slots, then successive ranges for the slot tests, register tests and
+additions. In a unary test record its value and two zeros. In an addition
+record the old register, input and new register in that order. The three
+digits determine the entire local assignment. Packing them with the
+copy index gives distinct positive codes within each colour bounded by
+$(n+1)^3p$, with the same compatibility tests and clique count.
+
+\nextpage
+\sub{From real integrals to tickets}
+For a finite family of closed expressions $a_j$, let $Q_j$ be the
+rational polynomial obtained by multiplying each signed fraction by
+its endpoint monomial and summing. The endpoint products are defined
+over the integers, so their coefficients map to both fields. At every
+prime $p>n\ge K+\max_j s_j$, where $s_j$ is the expression size,
+each rational coefficient reduces to the corresponding field coefficient.
+A zero rational coefficient must reduce to zero. Thus we may sum over
+the rational support even if terms disappear modulo $p$. All moment
+denominators are positive and at most $n$ by the rational degree bound.
+The ordered moment of $Q_j$ therefore reduces to its ticket count.
+
+Write $I_j$ for the iterated integral of $Q_j$ over the ordered unit
+simplex. Suppose $c\le N!$ and
+\[
+ c=N!\sum_j I_j.
+\]
+The polynomial integral theorem turns this single real equality into
+a rational equality. Reduction at the scanned primes now gives all
+residues needed for the list lift, using $N!$ times the sum of ticket
+counts at each prime. This permits different expressions for different
+anchor orders. It leaves the displayed identity to prove for the input
+poset.
+
+\sub{Remaining steps}
+An efficient feedback-only conversion for arbitrary forests remains
+open. Construction of expressions from actual forests and the proof of
+their conditional volumes remain to be done. Boolean compilation,
+circuit size, unconditional forest recovery, full graph and query
+construction, bit costs and FPT running times remain open in Lean.
+The search of 17 December 2026 has not been repeated. No priority is claimed.
+\sub{References}
+{\noteformat\raggedright\parskip=2pt
+[1] G. Brightwell, P. Winkler. Counting linear extensions. Order 8 (1991) 225--242.\par
+[2] S.~H. Chan, I. Pak. Linear extensions of finite posets. EMS Surveys in the Mathematical Sciences (2025); arXiv:2311.02743v2. \S12.1, (2.10).\par
+[3] S. Dittmer, I. Pak. Counting linear extensions of restricted posets. Electron. J. Combin. (2020), doi:10.37236/8552.\par
+[4] E. Eiben, R. Ganian, K. Kangas, S. Ordyniak. Counting linear extensions: parameterizations by treewidth. ESA 2016, LIPIcs 57, 39:1--39:18, doi:10.4230/LIPIcs.ESA.2016.39; Algorithmica 81 (2019) 1657--1683, doi:10.1007/s00453-018-0496-4.\par
+[5] J. Flum, M. Grohe. The parameterized complexity of counting problems. SIAM J. Comput. 33 (2004) 892--922.\par
+[6] K. Kangas, T. Hankala, T. Niinim\"aki, M. Koivisto. Counting linear extensions of sparse posets. IJCAI 2016, pp. 603--609.\par
+[7] R. Stanley. Two poset polytopes. Discrete Comput. Geom. 1 (1986) 9--23.\par
+[8] Math Proofs project. Counting linear extensions is \#W[1]-hard even near disjoint stars. Research record, PR~\#194: README, INTERVAL-STAR-MEMBERSHIP, HASSE-FOREST-UPPER; VERIFY-194.\par}
+
+\end{document}
