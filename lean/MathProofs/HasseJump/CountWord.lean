@@ -34,7 +34,8 @@ private theorem pad (k : ℕ) (x : Word) : value (takeB k x) = Binary.low x k :=
       Binary.value_append,List.length_map,List.length_range,Binary.value,mul_zero,add_zero]
 
 theorem reduce (k : ℕ) (x : Word) : Represents k (takeB k x) (value x) := by
-  rw [Represents,pad]
+  unfold Represents
+  rw [pad]
   by_cases h : x.length ≤ k
   · simp only [Binary.low,List.take_of_length_le h,Int.ModEq.refl]
   · have split := Binary.value_append (x.take k) (x.drop k)

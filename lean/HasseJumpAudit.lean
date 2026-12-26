@@ -1781,6 +1781,16 @@ section CountAudit
 #print axioms CountWord.pts_plus
 #print axioms CountWord.pts_minusOne
 #print axioms CountWord.pts_times
+#check CountProgram.run_exact
+#check CountProgram.pts_run
+#print axioms CountProgram.line_length
+#print axioms CountProgram.line_spec
+#print axioms CountProgram.memory_spec
+#print axioms CountProgram.run_exact
+#print axioms CountProgram.memory_size
+#print axioms CountProgram.pts_line
+#print axioms CountProgram.pts_memory
+#print axioms CountProgram.pts_run
 
 #eval show IO Unit from do
   let m := CountWord.minusOne 4
@@ -1789,6 +1799,14 @@ section CountAudit
   unless Binary.value (CountWord.plus 4 m [true]) == 0 do
     throw (IO.userError "discard final carry")
   unless CountWord.times 0 m m == [] do throw (IO.userError "zero width")
+  let p : CountProgram.Plan := [[(0,0),(1,1)],[(0,0)],[(0,0)]]
+  -- The integer memory is now [16,4,2,1,-1]. At width three the
+  -- leading cell has wrapped to zero. The last two products cancel 16.
+  let q := p ++ [[(0,4)]]
+  let ans := CountProgram.run 3 q [(1,4),(0,4),(2,3),(50,0)]
+  unless ans == [false,false,true] do throw (IO.userError "wrapped table products")
+  unless CountProgram.run 3 p [] == [false,false,false] do
+    throw (IO.userError "empty signed sum")
 
 end CountAudit
 
@@ -1941,5 +1959,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 220 || decls == 0 then throwError "Expected 220 project modules, found {mods}"
+  if mods != 221 || decls == 0 then throwError "Expected 221 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
