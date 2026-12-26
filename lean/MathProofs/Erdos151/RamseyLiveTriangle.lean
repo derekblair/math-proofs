@@ -37,14 +37,14 @@ theorem move_edge (c : GoodOn G R A B)
   · intro a b i j e
     rcases c.cover i j e with f|f
     · by_cases p : a = x ∧ b = y ∨ a = y ∧ b = x
-      · exact .inr (.inr ⟨e,by simp only [mem_singleton]; exact p.imp_right (fun g => g.symm)⟩)
+      · exact .inr (.inr ⟨e,by simp only [mem_singleton]; exact p.imp_right (fun g => ⟨g.2,g.1⟩)⟩)
       exact .inl ⟨f,p⟩
     exact .inr (.inl f)
   intro a b i j e f
   rcases f with f|⟨_,f⟩
   · exact c.disjoint i j e.1 f
   simp only [mem_singleton] at f
-  exact e.2 (f.imp_right (fun g => g.symm))
+  exact e.2 (f.imp_right (fun g => ⟨g.2,g.1⟩))
 
 theorem drop_edge (m : x ∈ R) (u : y ∈ R) (xy : A.Adj x y) (live : ¬ Lone G x y) :
     (neighborsIn (augment G (withoutPair A x y)) R x).card + 1 ≤
@@ -59,10 +59,10 @@ theorem drop_edge (m : x ∈ R) (u : y ∈ R) (xy : A.Adj x y) (live : ¬ Lone G
   have no : ¬ (augment G (withoutPair A x y)).Adj x y :=
     fun e => (e.resolve_right live).2 (.inl ⟨rfl,rfl⟩)
   constructor
-  · exact card_lt_card ⟨sub x,fun j => no
-      (mem_neighbors.mp (j (mem_neighbors.mpr ⟨u,.inl xy⟩))).2⟩
-  · exact card_lt_card ⟨sub y,fun j => no
-      (mem_neighbors.mp (j (mem_neighbors.mpr ⟨m,.inl xy.symm⟩))).2.symm⟩
+  · exact Nat.succ_le_of_lt (card_lt_card ⟨sub x,fun j => no
+      (mem_neighbors.mp (j (mem_neighbors.mpr ⟨u,.inl xy⟩))).2⟩)
+  · exact Nat.succ_le_of_lt (card_lt_card ⟨sub y,fun j => no
+      (mem_neighbors.mp (j (mem_neighbors.mpr ⟨m,.inl xy.symm⟩))).2.symm⟩)
 
 variable [Fintype V]
 

@@ -21,7 +21,7 @@ theorem quiet_blocks (hk : G.CliqueFree 4) (p : TriangleFreeOn G P)
   let H := inside G (Z ∪ (P ∪ Q))
   let A : SimpleGraph V := {
     Adj u v := G.Adj u v ∧ ((u ∈ P ∧ v ∈ P) ∨ (u ∈ Q ∧ v ∈ Q))
-    symm := ⟨fun _ _ e => ⟨e.1.symm,e.2.imp (fun h => h.symm) (fun h => h.symm)⟩⟩
+    symm := ⟨fun _ _ e => ⟨e.1.symm,e.2.imp (fun h => ⟨h.2,h.1⟩) (fun h => ⟨h.2,h.1⟩)⟩⟩
     loopless := ⟨fun _ e => e.1.ne rfl⟩ }
   let B : SimpleGraph V := {
     Adj u v := H.Adj u v ∧ ¬ A.Adj u v
@@ -31,12 +31,12 @@ theorem quiet_blocks (hk : G.CliqueFree 4) (p : TriangleFreeOn G P)
     mem_union.mpr (e.2.imp And.left And.left)
   have red : TriangleFreeOn A univ := by
     intro a b d _ _ _ ab ad bd
-    have l := p (x := a) (y := b) (z := d)
-    have r := q (x := a) (y := b) (z := d)
+    have l (i : a ∈ P) (j : b ∈ P) (k : d ∈ P) := p i j k ab.1 ad.1 bd.1
+    have r (i : a ∈ Q) (j : b ∈ Q) (k : d ∈ Q) := q i j k ab.1 ad.1 bd.1
     rcases ab.2 with i|i <;> rcases ad.2 with j|j <;> rcases bd.2 with k|k <;>
-      first | exact l i.1 i.2 j.2 ab.1 ad.1 bd.1 | exact r i.1 i.2 j.2 ab.1 ad.1 bd.1 |
-        exact l i.1 i.2 k.2 ab.1 ad.1 bd.1 | exact r i.1 i.2 k.2 ab.1 ad.1 bd.1 |
-        exact l j.1 k.1 j.2 ab.1 ad.1 bd.1 | exact r j.1 k.1 j.2 ab.1 ad.1 bd.1
+      first | exact l i.1 i.2 j.2 | exact r i.1 i.2 j.2 |
+        exact l i.1 i.2 k.2 | exact r i.1 i.2 k.2 |
+        exact l j.1 k.1 j.2 | exact r j.1 k.1 j.2
   have outside {a b d} (ab : B.Adj a b) (ad : B.Adj a d) (bd : B.Adj b d) :
       a ∈ P ∪ Q := by
     refine (mem_union.mp ab.1.2.1).resolve_left fun i => bd.2 ⟨bd.1.1,?_⟩
