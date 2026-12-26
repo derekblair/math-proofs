@@ -85,11 +85,15 @@ and two directory stores per rectangle in addition to the copy loop. -/
 def writerFee (n α L d t : ℕ) :=
   loopFee n α L d t + directoryFee d*(4*transfer α L + L)
 
-def writeTape (α L d : ℕ) (vs : List (Fin n)) (f : Archive d vs) :=
-  let cap := measureCounts L d vs f 0
+/-- Both sizing policies supply the exact capacity. The price includes
+the length addition on the sizing pass and the common writer. -/
+def writeWithCapacity (α L d : ℕ) (vs : List (Fin n)) (f : Archive d vs) (cap : ℕ) :=
   let t : CountTape n L := ⟨Array.emptyWithCapacity cap,narrow L 0,0⟩
   let u := emit α d vs f t
   (u.1.data,u.2,u.1.cost + directoryFee d*(4*transfer α L + L))
+
+def writeTape (α L d : ℕ) (vs : List (Fin n)) (f : Archive d vs) :=
+  writeWithCapacity α L d vs f (measureCounts L d vs f 0)
 
 theorem writeTape_spec (α : ℕ) (f : Archive d vs) (ht : (flatten d vs f).length < 2^L) :
     let u := writeTape α L d vs f

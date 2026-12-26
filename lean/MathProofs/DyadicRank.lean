@@ -118,6 +118,7 @@ import MathProofs.DyadicRank.DirectTree
 import MathProofs.DyadicRank.ProjectionTree
 import MathProofs.DyadicRank.ProjectionSurvey
 import MathProofs.DyadicRank.CountCapacity
+import MathProofs.DyadicRank.CountSizing
 import MathProofs.DyadicRank.SquareMemory
 import MathProofs.DyadicRank.SquareJobs
 import MathProofs.DyadicRank.TensorRam
@@ -133,6 +134,7 @@ import MathProofs.DyadicRank.ProjectionWrite
 import MathProofs.DyadicRank.ProjectionPass
 import MathProofs.DyadicRank.ProjectionRead
 import MathProofs.DyadicRank.RamOpening
+import MathProofs.DyadicRank.ProjectionReserve
 import MathProofs.DyadicRank.RamRate
 import MathProofs.DyadicRank.DirectStream
 import MathProofs.DyadicRank.DirectQuery
