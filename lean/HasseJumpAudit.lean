@@ -766,6 +766,7 @@ example (x : Input) :
 #print axioms SixCycle.height
 #print axioms SixCycle.max_bumps
 #print axioms SixCycle.jumps_optimal
+#print axioms SixCycle.width
 
 #eval show IO Unit from do
   let p : PosetCode := ⟨3, fun i j => decide (i.val = 0 ∧ j.val ≠ 0)⟩
@@ -949,5 +950,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 128 || decls == 0 then throwError "Expected 128 project modules, found {mods}"
+  if mods != 129 || decls == 0 then throwError "Expected 129 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

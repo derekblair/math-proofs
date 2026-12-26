@@ -61,3 +61,4 @@ import MathProofs.HasseJump.StackSize
 import MathProofs.HasseJump.TraversalCost
 import MathProofs.HasseJump.SignedBags
 import MathProofs.HasseJump.SixCycle
+import MathProofs.HasseJump.SixCycleWidth
