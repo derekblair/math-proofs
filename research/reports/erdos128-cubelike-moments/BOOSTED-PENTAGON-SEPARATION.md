@@ -1,0 +1,20 @@
+# One majority class strictly strengthens the five-anchor pentagon filter
+
+**Scope.** This separates two proof filters for Erdős #128. It is not a counterexample to the sparse-half conjecture, a new general upper bound, or a Lean-verified result.
+
+Fix five independent sets in a cyclic order and cover all vertices lying in at least one intersection of consecutive sets. The covered set maps to C₅: give a vertex a label corresponding to any consecutive pair containing it. Pair labels of the same or consecutive positions cannot have an edge between them, because they share an independent set. The complement of the five-cycle on pair positions is again a five-cycle. A single vertex neighborhood is independent. The strict majority of three vertex neighborhoods is independent as well, since two accepted pairs of witness positions intersect. Thus replacing just one of five single-neighborhood references by a strict majority of three produces an eight-position filter: seven references plus a covered-vertex probe.
+
+## Strict separation
+
+Take five equal vertex classes in a cycle, retain each possible edge between neighboring classes independently with probability p = 47/50, and add no other edges. Triangle-freeness is deterministic. Five virtual anchors may have arbitrary types and may repeat vertices; the five anchors do not have to form a pentagon. For any fixed virtual anchor tuple, excluding the anchors themselves, the average expected covered fraction is at most p² = 2209/2500. The [exact 2,576-case replay](check-boosted-pentagon-separation.py) verifies this maximum. It enumerates all equality partitions of the five positions and the five class types of each distinct vertex, up to global rotation. A probe has independent Bernoulli(p) edges to distinct references in neighboring classes, and no edges to the other references. Repeated occurrences of the same vertex share one Bernoulli variable. For each class and each neighbor mask the replay tests whether the mask contains an entire consecutive reference pair, then sums the exact probabilities.
+
+For the boosted recipe, place four single-neighborhood references in four different classes, and place the three majority witnesses in the fifth class. In the cyclic order of the five independent sets, put anchor types 0,2,4,1,3; the missing type is the majority block. The five pair intersections then correspond bijectively to the five probe classes. For three probe classes, both relevant tests have probability p and are independent. For the two other classes, one test is a one-neighbor test at rate p and the other is a majority test at rate 3p²−2p³, also independent of the first. For a non-reference probe of uniformly random type, expected coverage is consequently
+
+    p² + (2/5)p(3p² − 2p³ − p)
+    = 7048919/7812500 = 0.902261632.
+
+For each fixed recipe the cover indicators of vertices outside the anchor tuple are independent: different non-anchor vertices query disjoint random edges to the anchors. The omitted anchors affect the normalized mass by at most 7/N, where N is the total number of vertices. Apply [Hoeffding’s inequality](https://doi.org/10.1080/01621459.1963.10500830) to bound deviations greater than any fixed positive margin by exp(−Ω(N)), and union bound over the at most N⁵ single-anchor tuples. Use the lower-tail bound for one fixed boosted tuple. For arbitrarily large N divisible by five there is a triangle-free graph in which **every** single-anchor virtual filter covers less than 449/500 but the boosted filter covers more than 449/500. Thus replacing one reference matters even if the original method was permitted all five-tuples and repetitions.
+
+## Numerical status
+
+The one-boost bank has 709,835 distinct rooted coverage predicates before global row deduplication. It separated some older numerical iterations, but not the most recent checked signed-Gram iterate. The finite-model separation above is a statement about the filters, not evidence that the new family suffices at the 253/10000 target.
