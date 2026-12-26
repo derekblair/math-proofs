@@ -190,6 +190,7 @@ def check_markers(output):
     anchors = {
         "Matched the exact Lagrange clocks for one to three pairs, including zero over a negative denominator.",
         "Rejected nine altered segment witnesses.",
+        "Matched both search budgets and rejected the accumulator alias at width eleven.",
         "Passed the proper-core prefix comparison at the eleven-transition offset.",
         "Passed the original 49-point grid and reached the unary square of 66283.",
     }

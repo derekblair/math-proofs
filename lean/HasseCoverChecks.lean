@@ -23,7 +23,8 @@ import HasseIndexedSolver
 import HasseSparseEntry
 import HasseControllerReplay
 import HasseInputClock
-import HasseLiveReplay
+import HasseReplayBarrier
+import HasseSegmentSearch
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -1094,14 +1095,20 @@ def checkClock (name : String) (I : Input) (ds : List Segment.Cut)
     throw <| IO.userError s!"wrong dispatch delta or interpolation floor for {name}"
   IO.println s!"Clock {name} calls {q} delta {delta} floor bits {bits}."
 
-/-- The same cuts must work in both original programs. Each ordinary
-segment includes any rejected trials since the previous call. Without
-cuts, neither program may accept on its ordinary transitions alone. -/
-def segments (name : String) (I : Input) (answer last delta bits : ℕ)
-    (ds : List Segment.Cut) : IO Unit := do
-  let y := encodeCount answer
-  unless Segment.both I y last ds do
-    throw <| IO.userError s!"failed segmented replay for {name}"
+/-- Discover both schedules from the input. Neither search is given
+the answer, tuple numbers, accumulator values or segment durations.
+The original search also validates its result in both programs. -/
+def segments (name : String) (I : Input) (answer delta bits : ℕ) : IO Unit := do
+  let some found := Segment.search I 1000000
+    | throw <| IO.userError s!"failed segment search for {name}"
+  let some other := Segment.discover adaptiveSite I (Segment.offset I) 1000000
+    | throw <| IO.userError s!"failed adaptive search for {name}"
+  let triples (ds : List Segment.Cut) := ds.map fun d => (d.steps, d.index, d.acc)
+  unless found.word == encodeCount answer && other.word == found.word &&
+      found.last == other.last && triples found.cuts == triples other.cuts do
+    throw <| IO.userError s!"inconsistent schedules or wrong answer for {name}"
+  let ds := found.cuts
+  let last := found.last
   let details := String.intercalate "," (ds.map fun d => s!"{d.steps}/{d.index}/{d.acc}")
   let a := Segment.outside last ds
   let b := a + ds.length * Segment.offset I
@@ -1124,18 +1131,33 @@ def rejectCuts : Bool :=
     !(go 2656 [{ d with steps := 2153 }]) && !(go 2656 [{ d with steps := 2155 }]) &&
     !(go 2655 [d]) && !(go 2657 [d]) && !(Segment.check pairedSite I (encodeCount 2) 0 2656 [d])
 
+/-- At width eleven, both 0 and 2048 encode to the same accumulator.
+The canonical check must distinguish these natural numbers. Also test
+both search budgets one transition below and exactly at the final halt. -/
+def searchBoundary : Bool :=
+  let I := twoChains 2 1
+  let aliasCut : Segment.Cut := ⟨2154, 1, 2048⟩
+  let aliasWord := encodeCount 3
+  Segment.both I aliasWord 2656 [aliasCut] &&
+    !(Segment.canonical I ⟨aliasWord, 2656, [aliasCut]⟩) &&
+    (Segment.search I 4809).isNone && (Segment.search I 4810).isSome &&
+    (Segment.discover adaptiveSite I (Segment.offset I) 4820).isNone &&
+    (Segment.discover adaptiveSite I (Segment.offset I) 4821).isSome
+
 def compareSegments : IO Unit := do
-  segments "isolated" (twoChains 2 1) 3 2656 11 2423 [⟨2154,1,0⟩]
-  segments "reverse" reverseIsolated 3 2545 11 2423 [⟨2292,2,0⟩]
-  segments "chain" (chain 3) 1 2712 11 2423 [⟨2969,1,0⟩]
-  segments "twins" twins 12 5897 11 2426 [⟨3426,1,0⟩]
-  segments "three-two" (twoChains 3 2) 10 91824 102 7807
-    [⟨58653,27,0⟩,⟨39983,39,1⟩,⟨30373,45,2⟩,⟨140496,135,4⟩,⟨30150,141,5⟩,⟨63713,177,7⟩]
-  segments "three-three" (twoChains 3 3) 20 114925 102 7809
-    [⟨77009,27,0⟩,⟨60345,39,4⟩,⟨48671,45,7⟩,⟨180419,135,10⟩,⟨48211,141,13⟩,⟨85813,177,16⟩]
+  segments "isolated" (twoChains 2 1) 3 11 2423
+  segments "reverse" reverseIsolated 3 11 2423
+  segments "chain" (chain 3) 1 11 2423
+  segments "twins" twins 12 11 2426
+  segments "divisors" (divisors 5) 12 51 7806
+  segments "three-two" (twoChains 3 2) 10 102 7807
+  segments "three-three" (twoChains 3 3) 20 102 7809
   unless rejectCuts do
     throw <| IO.userError "segmented replay accepted an invalid witness"
   IO.println "Rejected nine altered segment witnesses."
+  unless searchBoundary do
+    throw <| IO.userError "segment search boundary or canonical accumulator"
+  IO.println "Matched both search budgets and rejected the accumulator alias at width eleven."
 
 /-- Locate the first Lagrange test. Its first transition writes qw,
 which stays live throughout setup. Re-enter the final block one step
@@ -1415,6 +1437,8 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   Positive.convolution "chain" (chain 3) 1
   Positive.convolution "twins" Positive.twins 12
   Positive.compareSegments
-  Positive.shortProper
+
+-- Keep the long simulation separate so earlier check output survives a failure here.
+#eval Positive.shortProper
 
 end HasseCoverChecks

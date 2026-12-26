@@ -70,8 +70,8 @@ def core_visits(core, edges):
     return dict(sorted(visits.items()))
 
 
-def check_visits(n, core, edges):
-    """Compare three ways to count calls, including the empty tuple."""
+def check_visits(n, core, edges, cuts=None):
+    """Compare every subtotal and tuple with the literal extension fibres."""
     visits = core_visits(core, edges)
     h = len(core)
     accepted = []
@@ -81,9 +81,21 @@ def check_visits(n, core, edges):
         if all(x != y and (y, x) not in edges for i, x in enumerate(xs) for y in xs[i+1:]):
             accepted.append((j, xs))
     assert list(visits.items()) == accepted
-    fibres = {tuple(v for v in p if v in core) for p in permutations(range(n))
-              if all(p.index(x) < p.index(y) for x, y in edges)}
-    assert set(visits.values()) == fibres
+    fibres = Counter(tuple(v for v in p if v in core) for p in permutations(range(n))
+                     if all(p.index(x) < p.index(y) for x, y in edges))
+    assert set(visits.values()) == fibres.keys()
+    assert h % 2 == 0
+    canonical = []
+    subtotal = 0
+    for j, order in accepted:
+        canonical.append((j, subtotal))
+        pop = census(n, edges, order)
+        term = sparse(h, pop) * prod(map(factorial, pop))
+        assert term == fibres[order]
+        subtotal += term
+    assert subtotal == sum(fibres.values()) < 2**(n*n+2)
+    if cuts is not None:
+        assert [(j, acc) for _, j, acc in cuts] == canonical
     return len(visits)
 
 
@@ -152,7 +164,7 @@ def compare(n, edges):
     paired, adaptive = controllers()
     m = Segments(n, edges)
     answer, last, cuts = m.schedule(paired)
-    assert [j for _, j, _ in cuts] == list(core_visits(m.core, edges))
+    assert check_visits(n, m.core, edges, cuts) == len(cuts)
     offset = 3*len(m.core)+5
     expected = [(t+offset, j, acc) for t, j, acc in cuts]
     assert Segments(n, edges).schedule(adaptive) == (answer, last, expected)
@@ -167,20 +179,22 @@ def predictions():
     if not __debug__:
         raise RuntimeError("enable assertions for segment checks")
     check_wiring()
+    divisors = {(i, j) for j in range(5) for i in range(j) if (j+1) % (i+1) == 0}
     examples = [("isolated", 3, {(0, 1)}), ("reverse", 3, {(1, 0)}),
                 ("chain", 3, chains(3, 0)), ("twins", 4, {(0, 1)}),
-                ("three-two", 5, chains(3, 2)), ("three-three", 6, chains(3, 3))]
+                ("divisors", 5, divisors), ("three-two", 5, chains(3, 2)), ("three-three", 6, chains(3, 3))]
     for name, n, edges in examples:
         answer, last, cuts = compare(n, edges)
         core, groups = partition(n, edges)
         h, q = len(core), len(groups)
-        assert q == check_visits(n, core, edges) == len(cuts)
+        assert q == len(cuts)
         paired = sum(t for t, _, _ in cuts) + last
         delta = (3*h+5)*q
         adaptive = paired + delta
         width = dimensions(h, n)[2]
         floor, rem = divmod(4*q*width**2*len(flow.encode(n, edges))**4, (n+1)**6)
-        assert rem == 0 and floor > adaptive
+        assert rem == 0 and floor >= q * 2**2422 > adaptive
+        assert floor >= q * 2**(8 + 96*(2*h+1)**2) * len(flow.encode(n, edges))**4
         # Omit every cut, spending only the total ordinary budget on
         # the real program. Both executions are still in the first call.
         uncut = []

@@ -192,7 +192,7 @@ class ReceiptTests(TestCase):
 
     def test_missing_or_duplicate_check(self):
         messages = re.findall(r'^  IO[.]println "([^"]+)"$', driver["CHECKS"].read_text(), re.M)
-        self.assertEqual(len(messages), 27)
+        self.assertEqual(len(messages), 28)
         check = driver["check_markers"]
         check("\n".join(messages))
         for i, message in enumerate(messages):
@@ -204,7 +204,7 @@ class ReceiptTests(TestCase):
     def test_segment_and_clock_pairs(self):
         predict = run_path(str(Path(__file__).with_name("check_segments.py")))["predictions"]
         expected = list(predict())
-        self.assertEqual(len(expected), 12)
+        self.assertEqual(len(expected), 14)
         check = driver["check_schedules"]
         check("\n".join(expected), expected)
         for i, line in enumerate(expected):

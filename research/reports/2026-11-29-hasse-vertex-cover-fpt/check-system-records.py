@@ -470,6 +470,8 @@ def core_dispatch():
     assert counts == [1, 1, 3, 19, 219, 4231]
     assert paths == {"empty": 5, "full": 102, "proper": 136}
     print(dict(sorted(visits.items())), "compatible order counts and frequencies through five labels")
+    print(sum(q * cases for q, cases in visits.items()),
+          "subtotals and fibre sizes checked by sparse convolution and literal enumeration")
     print(dict(paths), "Python paths through four labels,",
           proper_answer.cache_info().currsize, "proper-core censuses, both controllers halted with algebraic interpolation")
     return sum(counts)
