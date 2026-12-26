@@ -2,6 +2,26 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 34](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Formal statements](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 41 · PARTIAL · Lean UNVERIFIED
+
+See the [verification record](../../VERIFY-179.md#tranche-41-2026-12-26), [external checks](../../preprints/erdos151-h13/checks/README.md#cutoff-23-and-upper-budgets) and §§148–157 of the [manuscript](../../preprints/erdos151-h13/paper.md). The direct source theorem [bound_from_63](../MathProofs/Erdos151/RamseyActive63.lean) does not import these results. The kernel-checked unconditional range starts at 65.
+
+### A third small Ramsey cutoff
+
+[RamseyCutSixteen](../MathProofs/Erdos151/RamseyCutSixteen.lean) extends the previous families with `known12_20` and `known16_33`. [RamseySpokeBound](../MathProofs/Erdos151/RamseySpokeBound.lean) gives `ActiveCuts.RowMasks.Layout.spoke_bound` at any cap. It enlarges the rows and maps the neighbors into the signatures, using the missed-set bound on each pair. [RamseySpokes16](../MathProofs/Erdos151/RamseySpokes16.lean) tests the 44 masks individually. In [RamseySeven23](../MathProofs/Erdos151/RamseySeven23.lean), `cut16_lower` raises the cut size to 34 at degree six, so the line (13,61) gives `floor23` and `Erdos151.ramsey_seven23`. The older example `FloorExamples.attained22` has cap six.
+
+### Completing the active inputs
+
+The following coverage and floor statements use the namespace `Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts`.
+
+1. [RamseyPackedCuts](../MathProofs/Erdos151/RamseyPackedCuts.lean) links the two lists in `aligned`. The theorem `lookup` gives an actual member of the target family and a successful `matchesOrder` test for any completion. The theorem `branch` applies `realize` to that numbering. The earlier `assemble` then proves coverage. Start with [PackSmall](../MathProofs/Erdos151/RamseyPackSmall.lean). [PackFirst](../MathProofs/Erdos151/RamseyPackFirst.lean) reaches (19,37), [PackFifteen](../MathProofs/Erdos151/RamseyPackFifteen.lean) and [PackTwenty](../MathProofs/Erdos151/RamseyPackTwenty.lean) reach (20,45), [PackFourteen](../MathProofs/Erdos151/RamseyPackFourteen.lean) and [PackNineteen](../MathProofs/Erdos151/RamseyPackNineteen.lean) reach (19,38). [BudgetCatalogue](../MathProofs/Erdos151/RamseyBudgetCatalogue.lean) uses `read_layout` and the earlier coverage of 89 masks to obtain (20,44) and (21,51).
+2. In the parent `CutSearch` namespace [CutComplete](../MathProofs/Erdos151/RamseyCutComplete.lean) now uses `CoversRows` for the pair and miss bounds. It still requires exact rows in the numbering theorem. [BudgetRows](../MathProofs/Erdos151/RamseyBudgetRows.lean) proves `within_of_exact` for an upper budget and `budget_survivor` for either the true rows or maximal enlargements. `Blocked.exclude` allows different passes on different graphs.
+3. [BudgetFloor](../MathProofs/Erdos151/RamseyBudgetFloor.lean) selects a forced cut in `from_cuts` and proves `floor26`. [ActiveInputs](../MathProofs/Erdos151/RamseyActiveInputs.lean) supplies `floor25`, `floor27` and `floor28`. The five `RamseyBlock` modules supply ten cases via `via_budget`. The other four use `via_window`. With `NoSix.floor29` this gives `Erdos151.active_inputs` for any `V : Type` with a finite enumeration. It yields `ramsey_ten43` and `Thin.bound125`. [BudgetTests](../MathProofs/Erdos151/RamseyBudgetTests.lean) gives `MarkSums.listed131`, `listed132` and `Erdos151.bound_from_125_tests` with no floor assumptions.
+
+### A restriction on the last six-blank triple
+
+[PackLower](../MathProofs/Erdos151/RamseyPackLower.lean) gives the four smaller cap-six families at 17 and 18 vertices. [EarlierFloors](../MathProofs/Erdos151/RamseyEarlierFloors.lean) uses the five earlier budget modules for `sixAt17`, `sevenAt22`, `sevenAt23` and `sevenAt24`. [EarlierExamples](../MathProofs/Erdos151/RamseyEarlierExamples.lean) gives the matching examples and one at 18. Under `MarkSums`, [FourMarks](../MathProofs/Erdos151/RamseyFourMarks.lean) and [PairSurplus](../MathProofs/Erdos151/RamseyPairSurplus.lean) allow any valid surplus function. [RestoredOrders](../MathProofs/Erdos151/RamseyRestoredOrders.lean) uses the new sharp floors to prove `six_restored`. The fifteen orders sum to 390, none is below 25 and at most two equal 25. These imply the four histograms of §157. The theorem `bound_from_restored_tests` still takes `OrientedShortFrom 125`, `MarkSums.Test 125 130`, `RestoredTest` and `EndpointTest 132 at132`. The endpoint lists retain 42 and seven entries in source, with 58 and eleven in the last kernel-checked result.
+
 ## Tranche 40 · PARTIAL · Lean UNVERIFIED
 
 See the [verification record](../../VERIFY-179.md#tranche-40-2026-12-26), [independent replay](../../preprints/erdos151-h13/checks/README.md#checking-coverage-from-the-emitted-masks) and [manuscript](../../preprints/erdos151-h13/paper.md), §§140–147. The last kernel-checked unconditional range starts at 65. All newer sources, including the [direct proof](#direct-argument) and the separate [catalogue proof](../MathProofs/Erdos151/RamseyCompleteRows.lean), await the coordinator audit. Neither proof imports the other.

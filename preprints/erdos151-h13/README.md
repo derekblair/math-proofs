@@ -1,14 +1,22 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 72 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [45-page PDF through tranche 34](paper.pdf) · [Order-63 source](../../lean/MathProofs/Erdos151/RamseyActive63.lean) · [Main](../../lean/MathProofs/Erdos151/Main.lean) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 77 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [45-page PDF through tranche 34](paper.pdf) · [Order-63 source](../../lean/MathProofs/Erdos151/RamseyActive63.lean) · [Main](../../lean/MathProofs/Erdos151/Main.lean) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 40 · PARTIAL · Lean UNVERIFIED for tranches 35–40.** The last kernel-checked unconditional range begins at 65. The [new statement](../../lean/MathProofs/Erdos151/RamseyActive63.lean) is for a K₄-free graph of order n ≥ 63 under H(n) = 13. It has no further hypotheses. A fresh build, replay and axiom audit are pending on bakkie. See the [verification record](../../VERIFY-179.md#tranche-40-2026-12-26).
+**Tranche 41 · PARTIAL · Lean UNVERIFIED for tranches 35–41.** The last kernel-checked unconditional range begins at 65. The [new statement](../../lean/MathProofs/Erdos151/RamseyActive63.lean) is for a K₄-free graph of order n ≥ 63 under H(n) = 13. It has no further hypotheses. A fresh build, replay and axiom audit are pending on bakkie. See the [verification record](../../VERIFY-179.md#tranche-41-2026-12-26).
 
 The earlier bakkie build failed at `RamseyActiveBasic.lean:66:22` on head `98983856e1ab`. The [revised source](../../lean/MathProofs/Erdos151/RamseyActiveBasic.lean) isolates the membership rule for active vertices before introducing a finite enumeration. The coordinator still needs to retest it.
 
 Sections 118–125 give the written proof. At orders 34 and 41 two nonadjacent active vertices suffice. A single-edge switch eliminates triangles among vertices where the coloring would be hard to extend. Prescribing both stars then gives the two low degrees needed for a contradiction. In the pair cut, choosing the partner with the second anchor in mind preserves such a pair. In the star cut, if fewer than three active vertices survive we replace at most one of them with two vertices compatible with both leaves.
 
 The [TeX supplement](active-transfers.tex) includes this argument in Proposition 2. Both the updated PDF from Markdown and compilation of the supplement are pending a coordinator build. The checked-in PDF still covers tranche 34. The [tranche 37 checks](checks/README.md#two-centers-and-blank-contacts) exercise the constructions and arithmetic only.
+
+## The six numerical inputs in tranche 41
+
+Sections 148–157 and the [TeX supplement](active-transfers.tex) give the written argument. [RamseySeven23](../../lean/MathProofs/Erdos151/RamseySeven23.lean) uses 44 graphs on sixteen vertices to reach the cutoff 23. [RamseyActiveInputs](../../lean/MathProofs/Erdos151/RamseyActiveInputs.lean) supplies all six fields of `ActiveCuts.Inputs` for finite vertex types in `Type`. These include the cap-seven edge bounds of 65, 73, 83, 93 and 102 on 25 through 29 vertices. The source also gives R(3,10) ≤ 43. The alternative route via 41 remains open.
+
+The [reduction](../../lean/MathProofs/Erdos151/RamseyBudgetTests.lean) now starts at **125 edges** and supplies the lists of 42 and seven triples at 131 and 132 without separate floor hypotheses. [Three smaller bounds](../../lean/MathProofs/Erdos151/RamseyEarlierFloors.lean) give 42, 49 and 56 edges on 22, 23 and 24 vertices. [RamseyRestoredOrders](../../lean/MathProofs/Erdos151/RamseyRestoredOrders.lean) uses them to restrict the only six-blank triple at 131 to four possible distributions of the fifteen restored orders. No additional triple is excluded. The short test, the long test at 125–130 and both endpoints remain open.
+
+The [external checks](checks/README.md#cutoff-23-and-upper-budgets) replayed 56,486 numberings, checked 1,951 final searches and tested every forbidden subset size on eight example graphs. These are separate from Lean verification. The last kernel-checked endpoint counts are 58 and eleven. See the [proof map](../../lean/docs/erdos151-h13.md#tranche-41--partial--lean-unverified) for the order of dependencies. Both updated PDFs are pending on bakkie.
 
 ## Coverage of the six windows in tranche 40
 
