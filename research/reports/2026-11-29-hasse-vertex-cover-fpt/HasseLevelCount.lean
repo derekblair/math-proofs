@@ -146,7 +146,7 @@ private theorem countLevels_runs (h : CellScratch s) (ha : s aux = []) (ho : s o
     have test := signFlow_runs inspectCount (by decide) w (-((i+1:ℕ):ℤ))
       (by omega) (by omega) (p := put (work 36) true) (q := dropAll one)
       (s := v) (t := counting s w (i+1) (j+1)) (c := 1)
-      rfl h.saved (by simpa [neg] using push)
+      rfl h.saved (by rw [if_pos (decide_eq_true neg)]; exact push)
     have rest := ih (j+1) (by omega)
     rw [show j+1+i = j+(i+1) by omega] at rest
     refine (RunsLE.again (peekOne (counting s w (i+1+1) j) w rfl) (((inc (i+1) j).seq test).le le_rfl) rest).mono ?_

@@ -35,9 +35,7 @@ private theorem peelBank_runs (x y tail : List Bool) (len : x.length = y.length)
     | cons a y =>
       let u := s[work 26 ↦ x][tmp ↦ b :: s tmp]
       have test : execute (allCode (work 26) tmp) s = (some true,u) := by
-        simp only [allCode,execute,hx,List.head?_cons,List.tail_cons]
-        congr 1
-        store_eq
+        simp [allCode,execute,hx,u]
       have step := drop_runs (work 25) u
       have he : u (work 25) = (a :: y) ++ tail := hy
       rw [he,List.cons_append,List.tail_cons] at step

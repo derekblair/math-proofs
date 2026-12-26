@@ -18,11 +18,11 @@ theorem integer_det_bound {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix 
   have fac : (Fintype.card ι).factorial ≤ (2^u)^u :=
     (Nat.factorial_le size).trans ((Nat.factorial_le_pow u).trans
       (Nat.pow_le_pow_left u.lt_two_pow_self.le _))
+  have powers : (2^(6*u^2) : ℕ)^Fintype.card ι ≤ (2^(6*u^2) : ℕ)^u :=
+    Nat.pow_le_pow_right (by positivity) size
   refine h.trans ?_
-  rw [detBits,pow_add,pow_mul,pow_mul]
-  exact mul_le_mul (by exact_mod_cast fac)
-    (pow_le_pow_right₀ (one_le_pow₀ (by decide : (1:ℤ) ≤ 2)) size)
-    (by positivity) (by positivity)
+  rw [detBits,pow_add,pow_mul (2:ℤ) u u,pow_mul (2:ℤ) (6*u^2) u]
+  exact_mod_cast Nat.mul_le_mul fac powers
 
 structure SampleWidth (R B n w u : ℕ) : Prop where
   large : 4 ≤ u
