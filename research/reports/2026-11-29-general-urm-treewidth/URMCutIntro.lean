@@ -54,16 +54,62 @@ theorem Rep.add_paths (rep : Rep M td f x ρ φ) (ready : Ready M td f x)
       fun p => reversePath ((atNew _ (mem_insert_of_mem ha)).mpr (reversePath p))⟩
   · exact rep.paths w (mem_inter.mpr ⟨ha,sa⟩) (mem_inter.mpr ⟨hb,sb⟩)
 
-theorem Realized.inactive (a : Realized M td f x) (off : u ∉ satVerts M) :
-    Realized M (.introV u td) f x := by
-  obtain ⟨σ,ψ,rep⟩ := a
+theorem Rep.inactive (rep : Rep M td f x ρ φ) (off : u ∉ satVerts M) :
+    Rep M (.introV u td) f x ρ φ := by
   have sub : Graph.boundary M (.introV u td) ⊆ Graph.boundary M td := by
     intro i hi
     obtain ⟨mem,sat⟩ := mem_inter.mp hi
     exact mem_inter.mpr ⟨(mem_insert.mp mem).resolve_left (fun eq => off (eq ▸ sat)),sat⟩
-  refine ⟨σ,ψ,rep.safe,rep.paired,fun v hv => rep.ranks v (sub hv),?_⟩
+  refine ⟨rep.safe,rep.paired,fun v hv => rep.ranks v (sub hv),?_⟩
   apply (cuts_eq ..).mpr
   exact fun w i j => rep.paths w (sub i.property) (sub j.property)
+
+theorem Rep.activate (h : (NiceTD.introV u td).SubtreeValid G t)
+    (fit : Program.InjectiveOnBag (insert u td.bag) f) (ready : Ready M td f x)
+    (rep : Rep M td f x ρ φ) (free : x.1 (f u) = false)
+    (c : ↥(Introduce.cells x)) (θ : ℚ ↪o ℚ)
+    (pin : ∀ i : Pins x.1 (Fin m), scale φ (x.2.2.2.2 (token x.1 i)).val =
+      scale θ (c.val (expose x.1 some i)).val)
+    (fresh : scale θ (Introduce.value x (f u) c (.inl (f u))) = ρ u) :
+    ∃ ψ, Rep M (.introV u td) f (canonical (Introduce.activate x (f u) c)) ρ ψ ∧
+      readRanks (canonical (Introduce.activate x (f u) c)) ψ =
+        (Introduce.oldValues x c ∪ {Introduce.newValue x c}).image (scale θ) := by
+  let val := Introduce.value x (f u) c
+  let y := Introduce.activate x (f u) c
+  obtain ⟨β,hβ⟩ := unpack_scale val θ
+  have copied (i : Pins x.1 (Fin m)) :
+      scale β (y.2.2.2.2 (token x.1 i)).val = scale φ (x.2.2.2.2 (token x.1 i)).val := by
+    refine (hβ (token x.1 i)).trans ?_
+    rw [pin i]
+    unfold val
+    rw [Introduce.old_pin _ _ _ free] <;> rfl
+  have rows : rowNet y β = rowNet x φ := by
+    have score : scaled β ∘ segment y = scaled φ ∘ segment x := by
+      funext i
+      exact congrArg (fun z : ℚ => toLex (z,!x.2.2.2.1 i)) (copied (.inr i))
+    rw [rowNet,rowNet,score] <;> rfl
+  let parent := NiceTD.introV u td
+  have ranks (v) (hv : v ∈ Graph.boundary M parent) :
+      y.1 (f v) = true ∧ scale β (vertexRank y (f v)) = ρ v := by
+    obtain ⟨mem,sat⟩ := mem_inter.mp hv
+    rcases mem_insert.mp mem with eq|here
+    · subst v
+      refine ⟨by simp [y,Introduce.activate],?_⟩
+      rw [← fresh]
+      exact hβ (.inl (f u))
+    · have bit := (ready.active v here).mpr sat
+      exact ⟨by simp [y,Introduce.activate,bit],
+        (copied (.inl ⟨f v,bit⟩)).trans (rep.ranks _ (mem_inter.mpr ⟨here,sat⟩))⟩
+  obtain ⟨ψ,agree,image,eq⟩ := canonical_scale (B := ↥(Graph.boundary M parent)) y β
+  refine ⟨ψ,⟨rep.safe,rep.paired,?_,?_⟩,?_⟩
+  · intro v hv
+    exact (agree _ (ranks v hv).1).trans (ranks v hv).2
+  · refine (eq (slots M parent f)).trans ?_
+    rw [rows]
+    exact rep.add_paths ready h fit free
+  · refine image.trans ((unpack_ranks y val rfl θ β hβ).trans ?_)
+    exact congrArg (fun A : Finset ℕ => A.image (scale θ))
+      (Introduce.active_values x (f u) c free)
 
 theorem Realized.activate (h : (NiceTD.introV u td).SubtreeValid G t)
     (fit : Program.InjectiveOnBag (insert u td.bag) f) (ready : Ready M td f x)
@@ -76,47 +122,16 @@ theorem Realized.activate (h : (NiceTD.introV u td).SubtreeValid G t)
     fit i (mem_insert_of_mem hi) j (mem_insert_of_mem hj)
   obtain ⟨r,α,old,pin⟩ := a.on_code sub x.1 rfl some c.val (mem_filter.mp c.property).2.2
   let val := Introduce.value x (f u) c
-  let y := Introduce.activate x (f u) c
   let σ := fun v => if v = u then (val (.inl (f u)) : ℚ) else r v
   have rep : Rep M td f x σ α := old.replace h.2.2 (fun _ hv =>
     if_neg (fun eq => h.1 (eq ▸ (mem_inter.mp hv).1)))
-  obtain ⟨β,hβ⟩ := unpack_scale val unitScale
-  have copied (i : Pins x.1 (Fin m)) :
-      scale β (y.2.2.2.2 (token x.1 i)).val = scale α (x.2.2.2.2 (token x.1 i)).val := by
-    refine (hβ (token x.1 i)).trans ?_
-    rw [pin]
-    unfold val
-    rw [Introduce.old_pin _ _ _ free] <;> rfl
-  have rows : rowNet y β = rowNet x α := by
-    have score : scaled β ∘ segment y = scaled α ∘ segment x := by
-      funext i
-      exact congrArg (fun z : ℚ => toLex (z,!x.2.2.2.1 i)) (copied (.inr i))
-    rw [rowNet,rowNet,score] <;> rfl
-  let parent := NiceTD.introV u td
-  have ranks (v) (hv : v ∈ Graph.boundary M parent) :
-      y.1 (f v) = true ∧ scale β (vertexRank y (f v)) = σ v := by
-    obtain ⟨mem,sat⟩ := mem_inter.mp hv
-    rcases mem_insert.mp mem with eq|here
-    · subst v
-      refine ⟨by simp [y,Introduce.activate],?_⟩
-      rw [show σ u = (val (.inl (f u)) : ℚ) by simp [σ]]
-      exact hβ (.inl (f u))
-    · have bit := (ready.active v here).mpr sat
-      exact ⟨by simp [y,Introduce.activate,bit],
-        (copied (.inl ⟨f v,bit⟩)).trans (rep.ranks _ (mem_inter.mpr ⟨here,sat⟩))⟩
-  obtain ⟨ψ,agree,image,eq⟩ := canonical_scale (B := ↥(Graph.boundary M parent)) y β
-  refine ⟨σ,ψ,⟨rep.safe,rep.paired,?_,?_⟩,?_⟩
-  · intro v hv
-    exact (agree _ (ranks v hv).1).trans (ranks v hv).2
-  · refine (eq (slots M parent f)).trans ?_
-    rw [rows]
-    exact rep.add_paths ready h fit free
-  · refine image.trans ((unpack_ranks y val rfl unitScale β hβ).trans ?_)
-    exact congrArg (fun A : Finset ℕ => A.image (scale unitScale))
-      (Introduce.active_values x (f u) c free)
+  obtain ⟨ψ,parent,values⟩ := rep.activate h fit ready free c unitScale pin
+    (by simp [σ,val,unitScale,scale])
+  exact ⟨σ,ψ,parent,values⟩
 
 end URMForestLift.Reduction.Cut
 #print axioms URMForestLift.Reduction.Cut.isolated_iff
 #print axioms URMForestLift.Reduction.Cut.Rep.add_paths
-#print axioms URMForestLift.Reduction.Cut.Realized.inactive
+#print axioms URMForestLift.Reduction.Cut.Rep.inactive
+#print axioms URMForestLift.Reduction.Cut.Rep.activate
 #print axioms URMForestLift.Reduction.Cut.Realized.activate

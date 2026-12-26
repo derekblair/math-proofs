@@ -53,22 +53,21 @@ theorem edge_step (h : (NiceTD.introE u v td).SubtreeValid G t)
     · exact same.symm
   · exact a.paired _ _ old hm
 
-theorem Realized.edge (h : (NiceTD.introE u v td).SubtreeValid G t)
+theorem Rep.edge (h : (NiceTD.introE u v td).SubtreeValid G t)
     (fit : Program.InjectiveOnBag td.bag f) (L : Ready M td f x)
-    (a : Realized M td f x) {z}
+    (rep : Rep M td f x ρ φ) {z}
     (hz : Edge.branch x (f u) (f v) (Graph.flag M s(u,v)) = some z) :
-    Realized M (.introE u v td) f (canonical z.2.2.1) := by
-  obtain ⟨σ,ψ,rep⟩ := a
+    ∃ η, Rep M (.introE u v td) f (canonical z.2.2.1) ρ η := by
   by_cases act : Edge.Active x (f u) (f v)
   · obtain ⟨η,good,_⟩ := (edge_step h fit L rep act).2 z hz
-    exact ⟨σ,η,good⟩
+    exact ⟨η,good⟩
   have no : ¬ (u ∈ satVerts M ∧ v ∈ satVerts M) := fun hit =>
     act ⟨(L.active _ h.2.1).mpr hit.1,(L.active _ h.2.2.1).mpr hit.2⟩
   have off : s(u,v) ∉ M := fun hit => no
     ⟨mem_satVerts.mpr ⟨_,hit,by simp⟩,mem_satVerts.mpr ⟨_,hit,by simp⟩⟩
   simp only [Edge.inactive _ _ _ _ act,Graph.flag,decide_eq_true_eq,if_neg off] at hz
   cases hz
-  have equal : original M σ (.introE u v td) = original M σ td := by
+  have equal : original M ρ (.introE u v td) = original M ρ td := by
     have miss : ¬ ((Graph.ends s(u,v)).1 ∈ satVerts M ∧ (Graph.ends s(u,v)).2 ∈ satVerts M) := by
       rcases Graph.orientation u v with ⟨p,q⟩|⟨p,q⟩
       · rw [← p,← q]; exact no
@@ -80,8 +79,8 @@ theorem Realized.edge (h : (NiceTD.introE u v td).SubtreeValid G t)
       exact ⟨fun ⟨he,hx⟩ => ⟨he.resolve_left (fun eq => miss (eq ▸ hx)),hx⟩,
         fun ⟨he,hx⟩ => ⟨.inr he,hx⟩⟩
     rw [original,original,unchanged]
-  obtain ⟨η,rank,_,view⟩ := canonical_scale (B := ↥(Graph.boundary M td)) x ψ
-  refine ⟨σ,η,?_,?_,?_,?_⟩
+  obtain ⟨η,rank,_,view⟩ := canonical_scale (B := ↥(Graph.boundary M td)) x φ
+  refine ⟨η,?_,?_,?_,?_⟩
   · rw [equal]; exact rep.safe
   · intro i j he hm
     exact rep.paired i j ((mem_insert.mp he).resolve_left (fun eq => off (eq ▸ hm))) hm
@@ -92,4 +91,4 @@ theorem Realized.edge (h : (NiceTD.introE u v td).SubtreeValid G t)
 
 end URMForestLift.Reduction.Cut
 #print axioms URMForestLift.Reduction.Cut.edge_step
-#print axioms URMForestLift.Reduction.Cut.Realized.edge
+#print axioms URMForestLift.Reduction.Cut.Rep.edge

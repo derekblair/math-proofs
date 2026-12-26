@@ -76,7 +76,9 @@ theorem guided_realized (hm : IsMatching G M) (h : td.SubtreeValid G t)
     | false =>
       simp only [free,Bool.false_eq_true,if_false] at add
       rcases List.mem_cons.mp add with rfl|mem
-      · exact a.inactive (fun hit => Bool.false_ne_true (free.symm.trans (decideBit.mpr hit)))
+      · obtain ⟨σ,ψ,rep⟩ := a
+        exact ⟨σ,ψ,rep.inactive (fun hit =>
+          Bool.false_ne_true (free.symm.trans (decideBit.mpr hit)))⟩
       · obtain ⟨code,_,rfl⟩ := List.mem_map.mp mem
         obtain ⟨σ,ψ,rep,_⟩ := Realized.activate h fit ready a free code
         exact ⟨σ,ψ,rep⟩
@@ -107,7 +109,8 @@ theorem guided_realized (hm : IsMatching G M) (h : td.SubtreeValid G t)
       h.2.2.2.2 (NiceTD.ctxValid_introE h ctx) loc fit hq
     obtain ⟨z,hz,eq⟩ := offer_state _ _ _ _ mem
     rw [eq]
-    exact Realized.edge h fit ready a (z := z) hz
+    obtain ⟨σ,ψ,rep⟩ := a
+    exact ⟨σ,rep.edge h fit ready (z := z) hz⟩
   | join l r il ir =>
     refine ⟨guided_ready hm h ctx outside fit hp,?_⟩
     have fit' : InjectiveOnBag r.bag f := by rw [← h.1]; exact fit
