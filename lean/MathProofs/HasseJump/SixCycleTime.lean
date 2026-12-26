@@ -46,7 +46,7 @@ theorem SmallFactor.peak {f : ℕ → ℕ} (hf : SmallFactor f) : SmallFactor (p
     ⟨0,mem_range.mpr (Nat.succ_pos _)⟩
   obtain ⟨k,hk,eq⟩ := Finset.exists_mem_eq_sup _ ne f
   have h : k ≤ 2*w+1 := Nat.le_of_lt_succ (mem_range.mp hk)
-  unfold peak
+  unfold HasseJump.SixCycle.peak
   rw [eq]
   apply (Nat.pow_le_pow_iff_left (by decide : 4 ≠ 0)).mp
   rw [← pow_mul,mul_pow]
@@ -82,7 +82,9 @@ private theorem transfer {M : CostModel} {Y : Type} [Code Y] {solve : ShortOrder
   obtain ⟨t,f,e,run,hf,bound⟩ := fast
   obtain ⟨p,⟨A,b,poly⟩,machine⟩ := reduce run
   refine ⟨_,_,b + 2*e,machine,hf.peak.affine A (5^e),fun x => ?_⟩
-  have sz : x.reduce.val.code.N + 1 ≤ 5 * (x.n + 1)^2 := by nlinarith [output_size x]
+  have sz : x.reduce.val.code.N + 1 ≤ 5 * (x.n + 1)^2 :=
+    (Nat.add_le_add (output_size x) (one_le_succ_pow x.n 2)).trans_eq
+      (Nat.succ_mul 4 ((x.n + 1)^2)).symm
   have q : t x.reduce ≤ (5^e * peak f x.sourceWidth) * (x.n+1)^(2*e) := by
     refine (bound x.reduce).trans ((Nat.mul_le_mul (le_peak f x.target_width)
       (Nat.pow_le_pow_left sz e)).trans ?_)
