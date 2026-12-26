@@ -3986,4 +3986,200 @@ temporary space, index maps, general control, the other selection
 costs, profiles and output encoding remain open. The bit-time
 claim of Section 6 does not follow.
 \endgroup
+
+\page{Which products are shared}
+\begingroup\small
+\head{A lookup can hide a product.}
+In Section 67 the charge for a square covers all its output
+entries. For example, at one rank-48 node each of the sixteen
+output blocks uses the same list of 48 products. If each output
+entry calls a function that recomputes such a product, the count
+of 48 child calls does not apply. The direct opening now stores
+the values at each of these boundaries.
+
+\head{Arrays and charges.}
+For $f(i)=(a_i,c_i)$ on $0\le i<k$, build an array of pairs in
+index order. Its first projection supplies a reader and its second
+projection supplies the sum of charges. When $c_i=c$ throughout,
+the returned pair is $(i\mapsto a_i,kc)$, including $k=0$
+(\code{batch\_eq}). The operation \code{hold} stores a matrix
+in a flat array and returns its read view. The identity
+\code{hold\_eq} uses the finite index equivalences of Section 50.
+Charges are accounting fields outside the matrix payload.
+
+\head{Coefficient bank.}
+Prepare one multiplier before descending into the two orientations
+and both children. At $q=2$ its working prime is the auxiliary
+prime of Section 66. Otherwise it is $q$. Pack the three coefficient
+arrays, each with 48 rows of 16 words, once for this opening.
+The sum over the natural numbers $0,\ldots,47$ reads exactly the
+entries indexed by $\{0,\ldots,47\}$ in the bank
+(\code{dot48}). There are no lookups into a recursive generator
+of the coefficients while forming the products.
+
+\head{One tensor node.}
+At side $4h$, $h=4^j$, form the two $h$ by $h$ input mixtures
+for child $i$ and store both. Compute that child once. Keep all
+48 results until the parent output array is complete.
+Write $\eta=B+\alpha+1$ for one logical operand transfer and
+$D_j=U_j+V_j\eta$. With $P_B$ as in Section 67 the sum is
+\[
+ 48\bigl(D_j+32h^2(P_B+6\eta)\bigr)
+       +16\cdot48h^2(P_B+6\eta)=D_{j+1}.
+\]
+At a scalar leaf it is $4(B+1)B+3\eta$. Induction gives both
+the output and this sum (\code{multiply\_eq}). At side $d$,
+write the cropped array, taking the low bit on that write at
+two. Its total charge is
+$K_d=D_{\lceil\log_4 d\rceil}+2d^2\eta$ for $d>0$
+(\code{prepare\_eq}).
+\endgroup
+
+\page{Balancing the projection charge}
+\begingroup\small
+\head{Four children in order.}
+At side $d=2^{m+1}$ take the first quadrant inverse, embed it,
+and compute the residual. Use its upper right block for the next
+inverse. Repeat on the lower left and then the lower right.
+An off-diagonal inverse goes in the opposite quadrant.
+Retain the three residuals and the four child answers.
+Perform three joins in reverse order. The stored combinations
+and cropped products implement the word recurrence of
+Section 39 (\code{inverse\_eq}).
+
+\head{Six square calls.}
+A residual $A-(AX)A$ takes two products and one difference.
+A join $X+((1-XA)Y)(1-AX)$ takes four products, two
+differences and a sum. Put $Z_d=d^2(P_B+6\eta)$.
+The new inverse charge $I'_m$ satisfies
+\[
+ \begin{aligned}
+ I'_0&=(2B+1)(P_B+6\eta),\\
+ I'_{m+1}&=4I'_m+3(6K_d+4Z_d).
+ \end{aligned}
+\]
+The constant at zero still reserves a reciprocal even for a
+zero entry. In the notation of Section 67 the difference is exact,
+\[
+ A_m+F_m\eta=I'_m+E_m,\qquad
+ E_0=0,\quad E_{m+1}=4E_m+3(K_d+P_B+6\eta).
+\]
+Indeed the old layer includes one extra cropped product and
+one extra scalar allowance (\code{inverse\_balance}).
+
+\head{From tiles to the whole rectangle.}
+Reduce $C$ into one array and select $G_q$ from its rows.
+Crop the inverse as a view. Build an array of squares indexed by
+the three block numbers of Section 57. For each triple, gather
+both operands, form the cropped square once, then use the stored
+lanes for the sums over the middle blocks. The final sum gives
+the output word. The charge per triple at side $s>0$ is
+\[
+                   K_s+s^2\bigl(2(B+1)+7\eta\bigr).
+\]
+Four transfers gather the operands and three serve the
+accumulation. Apply the batch identity on all three axes.
+This gives the previous grid charge even for a partial tile
+(\code{tiles\_eq}, \code{blocked\_eq}). At $s=0$ skip the grid.
+The whole result agrees with Section 66, and its charge for
+the inverse and grid is the Section 67 calculation less
+$E_{c(s)}$ (\code{projectBlock\_eq}, \code{project\_balance}).
+\endgroup
+
+\page{A stack of temporary squares}
+\begingroup\small
+\head{Storage convention.}
+Count words of matrix data. A caller provides a destination.
+Padded inputs, permutations and the four embeddings are views.
+Lay out consecutive buffers of $w$ words starting at $z$.
+Slot $i$ uses $z+iw+j$, $0\le j<w$, below $z+(i+1)w$.
+Nested work starts past the whole reservation. Sequential
+jobs reuse that region, so their peaks combine by maximum.
+This specifies a depth-first allocation schedule.
+
+\head{Tensor and crop.}
+A scalar needs no temporary matrix. At side $4h$ keep the
+48 product slots and two slots for the current mixtures,
+each of area $h^2$. Thus $T_0=0$ and
+\[
+        T_{j+1}=50h^2+T_j\le4(4h)^2,\qquad h=4^j.
+\]
+For the crop at $d>0$, allocate a full padded destination
+of side $u=4^{\lceil\log_4 d\rceil}\le4d$.
+The peak $u^2+T_{\lceil\log_4 d\rceil}$ is at most $80d^2$.
+
+\head{Inverse.}
+At $d=2^{m+1}$ the four child answers fill one full square.
+Even retaining all six products and four combinations for
+each residual and join pair requires only 30 more squares.
+The frame encloses four child calls interleaved with six
+products for the residuals, then twelve products for the joins.
+Starting with $J_0=0$, induction gives
+\[
+ J_{m+1}\le31d^2+\max\{128(d/2)^2,80d^2\}\le128d^2 .
+\]
+
+\head{Projection.}
+Write $d=2^{c(s)}$, $a=\lceil x/s\rceil$ for $s>0$.
+Reserve the reduced and output rectangles, the padded inverse,
+all the tile answers and two gathered inputs. The stack above
+them serves the inverse or one crop. The total is at most
+\[
+ 2xs+d^2+(a+2)s^2+\max\{128d^2,80s^2\}\le522xs .
+\]
+Here $d\le2s$, $as\le2x$ and $s\le x$. At $s=0$ the
+padded inverse has side one and there are no tiles.
+Thus $1+522xs$ covers every case
+(\code{projection\_peak}). This bound describes the stated
+reservations. Connecting every array access to its assigned
+word in one machine memory remains open.
+\endgroup
+
+\page{Pointer columns in the signed stream}
+\begingroup\small
+\head{Checking the cursor.}
+Use $\ell=c(2+522n^2)$ bits for the scratch cursor.
+On entry to a frame of size $w$, add $w$ to the cursor $z$
+and check the result against capacity. On exit, add
+$(2^\ell-1-w)+1$ using the incoming carry. Check the outgoing
+carry and discard it. Each move takes $\ell$ adder columns.
+For any start with room for the peak and a capacity below
+$2^\ell$, the program returns to that start, adding exactly
+its number of moves times $\ell$ to the counter.
+Induction allows an arbitrary continuation
+(\code{BufferStack.run\_code}).
+
+\head{How many moves.}
+Include a push and pop even at a scalar call.
+The tensor recursion takes $v_0=2$, $v_{j+1}=2+48v_j$ moves,
+so $v_j\le V_j$. A crop adds two. An inverse step adds two
+to the counts of its four children and eighteen crops.
+Consequently the inverse takes at most $F_m$ moves.
+The tile charges cover their crop moves too. If $P$ is
+Section 67's total operand count for one projection, at most
+$2+P$ moves suffice (\code{projection\_steps}).
+
+\head{Cost and space.}
+Add the pointer columns to the new charge of Section 70.
+Dropping the saving $E_m$ gives an upper bound of the previous
+calculation with $\alpha+\ell$ in place of $\alpha$, plus
+$2\ell$ (\code{cursor\_rows}). In Section 68 replace $\alpha$
+only in $\Phi$, then add $2\ell$ to the fixed term $I_B$.
+The projection rate per source row remains $\soft(r^{9/5})$
+at polylogarithmic address widths. The actual directory orders
+the frames. Their cursor columns are included in the opening.
+The retained left factors have as many entries as the count
+array. Together with scratch they fit $Hnr+1+522nr$ words
+(\code{layout\_price}, \code{written\_layout}).
+The bank adds $2\,304$ coefficient words.
+
+\head{Status.}
+Sections 69--72 are \textbf{PARTIAL} and the Lean source is
+\textbf{UNVERIFIED}. A separate flat-buffer check exercised
+$3\,686$ projections and $1\,277\,688$ pointer moves.
+Still open are the machine realization of the arrays and views,
+descriptors, scalar scratch, stack instruction generation,
+capacity comparisons, remaining setup and control, selection,
+traversal storage, profiles and the full bit time of Section 6.
+\endgroup
 \end{document}
