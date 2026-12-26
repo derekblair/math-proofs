@@ -171,6 +171,8 @@ import HasseInterpolationReplay
 import HasseInputClock
 import HasseInterpolationSite
 import HasseSegmentClock
+import HasseFlowComparison
+import HasseOrderVisits
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -256,7 +258,8 @@ open Lean
     `HasseEmptyOrder, `HasseFullOrder, `HasseFullTime,
     `HasseCoreProbe, `HasseCoreDispatch, `HasseDispatchTime, `HasseStackReplay, `HasseControllerReplay,
     `HasseConvolutionReplay, `HasseReplayCutoff, `HasseInterpolationReplay, `HasseInputClock,
-    `HasseMachineCutoff, `HasseFlowSite, `HasseInterpolationSite, `HasseSparseReplay, `HasseSegmentReplay, `HasseSegmentClock]
+    `HasseMachineCutoff, `HasseFlowSite, `HasseInterpolationSite, `HasseSparseReplay, `HasseSegmentReplay, `HasseSegmentClock,
+    `HasseFlowComparison, `HasseOrderVisits]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2542,3 +2545,13 @@ open Lean
 #print axioms HasseCounting.Stack.Trace.of_steps
 #print axioms HasseCounting.Stack.Replay.machine_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.both_machines
+#print axioms HasseCounting.Stack.Trace.same_end
+#print axioms HasseCounting.Stack.Runs.same_end
+#print axioms HasseCounting.Stack.RunsLE.splitSeq
+#print axioms HasseCounting.Stack.Compared.prepend
+#print axioms HasseCounting.Stack.Compared.append
+#print axioms HasseCounting.Stack.Compared.extend
+#print axioms HasseCounting.Stack.Compared.within
+#print axioms HasseCounting.Stack.Compared.loop_of
+#print axioms HasseCounting.Stack.Loop.visits_eq
+#print axioms HasseCounting.Stack.Loop.visits_pos
