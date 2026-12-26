@@ -1,4 +1,4 @@
-import MathProofs.DyadicRank.SharedProjection
+import MathProofs.DyadicRank.ProjectionCursor
 
 /-! Open one directed slice without constructing an intermediate array
 of counts or loading its signed divisor. The reduced rectangle is shared
@@ -15,23 +15,24 @@ def cellFee (n B α L : ℕ) :=
   L + transfer L k + 4*(B+1)*k + transfer α B
 
 def sliceCharge (n B w α L x y s products : ℕ) :=
-  products + 2*transfer α L + x*s*cellFee n B α L +
+  products + Shared.cursorColumns n x s + 2*transfer α L + x*s*cellFee n B α L +
     s*transfer α (height n) + s*(y*binaryFee n B w α)
 
 def sliceFee (n B w α L x y s : ℕ) :=
   sliceCharge n B w α L x y s (Shared.projectCost B (B+α+1) x s)
 
-def constantFee (B α L : ℕ) := fixedWork B α + 2*transfer α L
+def constantFee (n B α L : ℕ) :=
+  2*Shared.pointer n + fixedWork B (α+Shared.pointer n) + 2*transfer α L
 
 def sourceFee (n B α L r : ℕ) :=
-  rowWork B r * MomentGrid.factor B α + r*cellFee n B α L + transfer α (height n)
+  rowWork B r * MomentGrid.factor B (α+Shared.pointer n) + r*cellFee n B α L + transfer α (height n)
 
 theorem sliceFee_le (w α L : ℕ) (hb : 1 ≤ B) (xs ys : List (Fin n))
     (s : ℕ) (hx : s ≤ xs.toFinset.card) (hr : s ≤ r) :
     sliceFee n B w α L xs.toFinset.card ys.toFinset.card s ≤
-      constantFee B α L + xs.length*sourceFee n B α L r + ys.length*targetFee n B w α r := by
+      constantFee n B α L + xs.length*sourceFee n B α L r + ys.length*targetFee n B w α r := by
   have ha := xs.toFinset_card_le
-  have hc := (Shared.project_rows B α _ _ _ hb hx hr).trans
+  have hc := (Shared.cursor_rows n B α _ _ _ hb hx hr).trans
     (Nat.add_le_add_left (Nat.mul_le_mul_right _ ha) _)
   refine (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add_right hc _)
     (Nat.mul_le_mul_right _ (Nat.mul_le_mul ha hr))) (Nat.mul_le_mul_right _ (hx.trans ha)))
@@ -61,7 +62,7 @@ theorem openSlice_spec (hb : q ≤ 2^B) (hl : searchLimit (side n+18) ≤ 2^B)
     {mem : Array (CellWord n)} (hs : Segment L mem start (reference h p xs).counts.toList) :
     let z := openSlice (opener n B q α) B q w α h p xs ys mem (locate L start (reference h p xs))
     z.1 = reopen (ZMod q) h p xs (chosenRun 0 h p xs).1 ∧
-    z.2 ≤ constantFee B α L + xs.length*sourceFee n B α L r + ys.length*targetFee n B w α r := by
+    z.2 ≤ constantFee n B α L + xs.length*sourceFee n B α L r + ys.length*targetFee n B w α r := by
   let a := (chosenRun 0 h p xs).1
   let s := keys a.z.ids
   let R := support N xs.toFinset ys.toFinset
@@ -92,8 +93,7 @@ theorem openSlice_spec (hb : q ≤ 2^B) (hl : searchLimit (side n+18) ≤ 2^B)
       (locate L start (retainCounts h p xs a))).1 = reopen (ZMod q) h p xs a
     dsimp only [openSlice,opener]
     rw [hproj,hv]
-    dsimp only [s]
-    simp only [locate,retainCounts,he,reopen,hm,hd,render,wordProbe_spec,indicator]
+    simp only [s,locate,retainCounts,he,reopen,hm,hd,render,wordProbe_spec,indicator]
   · dsimp only [openSlice,opener,reference]
     rw [hproj,Fintype.card_coe]
     exact sliceFee_le w α L hB xs ys s.card hx (chosen_rank t hr)

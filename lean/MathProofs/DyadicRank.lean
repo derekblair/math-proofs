@@ -107,6 +107,8 @@ import MathProofs.DyadicRank.SharedInverse
 import MathProofs.DyadicRank.SharedGrid
 import MathProofs.DyadicRank.SharedProjection
 import MathProofs.DyadicRank.BufferStack
+import MathProofs.DyadicRank.ProjectionFrames
+import MathProofs.DyadicRank.ProjectionCursor
 import MathProofs.DyadicRank.DirectSlice
 import MathProofs.DyadicRank.DirectTree
 import MathProofs.DyadicRank.DirectStream

@@ -24,7 +24,7 @@ def openTape (E : Shared.Engine) (B q w α : ℕ) (v : Image n) (mem : Array (Ce
 
 def treeLimit (n B w α L r d a : ℕ) :=
   a*binaryFee n B w α + d*a*(sourceFee n B α L r + targetFee n B w α r) +
-    directoryFee d*(constantFee B α L + traffic w)
+    directoryFee d*(constantFee n B α L + traffic w)
 
 variable [Fact q.Prime]
 
