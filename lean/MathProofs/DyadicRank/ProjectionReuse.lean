@@ -115,7 +115,8 @@ theorem liveOpen_compact (e : Ready o N v) {b q : ℕ} [Fact q.Prime] (hb : q �
   rw [hx]
   apply Prod.ext
   · exact he
-  · dsimp only [openSized,modelOpen]
-    rw [ht,hw]
+  · exact congrArg₂ Nat.add (congrArg (fun k : ℕ =>
+      MomentGrid.setup (side n) B + (k+otherWork B w α d o.vertices u.2.1) +
+        a.size*transfer α B) ht) hw
 
 end DyadicRank.Cache.Slots.Deferred.Direct

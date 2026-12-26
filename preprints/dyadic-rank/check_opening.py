@@ -29,21 +29,28 @@ def opening_bound(n, b, w, alpha, r):
     target = r*probe
     startup = marking(N)+(N+1)*(B+1)+setup(B)
     tree = n*probe+H*n*(source+target)+2*(S-1)*(constant+traffic)
-    # Include both copy transfers, the cursor update and all tests through the last failure.
-    limit = startup+tree+2+(3*H*n*r+1+256*n*r)*T+H*n*r*(2*L+1)+L+1
+    live = startup+tree+2
+    size = H*n*r+1+256*n*r
+    limit = live+size*T+H*n*r*(2*T+2*L+1)+L+1
 
     search_unit = 168*(c(S+19)+1)*(2*c(2*N+3)*(c(N)+2)+B+1)+B+1+setup(B)
-    fixed = search_unit+probe+H*(H+alpha+1)+4*(constant+traffic)+2+T+L+1
-    linear = H*(cell+probe)+(3*H+256)*T+H*(2*L+1)
+    fixed = search_unit+probe+H*(H+alpha+1)+4*(constant+traffic)+2
+    linear = H*(cell+probe)
     products = H*4*(8*B+148000)*price*factor
     assert startup <= (n+1)*search_unit
-    assert limit <= (n+1)*(fixed+r*linear+growth*products)
-    if r:
-        # Check the real-exponent bound without rounding either side.
-        residual = max(0, limit-(n+1)*(fixed+r*linear))
-        assert growth**5 <= (2*r)**9
-        assert residual**5 <= ((n+1)*products)**5*(2*r)**9
-    return limit
+    for fee, F, R in ((live, fixed, linear),
+                      (limit, fixed+T+L+1, linear+(3*H+256)*T+H*(2*L+1))):
+        assert fee <= (n+1)*(F+r*R+growth*products)
+        if r:
+            residual = max(0, fee-(n+1)*(F+r*R))
+            assert growth**5 <= (2*r)**9
+            assert residual**5 <= ((n+1)*products)**5*(2*r)**9
+    read = 2*alpha+1
+    fill = read+size*(T+2*alpha+1)+alpha+1
+    assert fill < 3*(size*T+read)
+    for calls in (3, 4, 257):
+        assert fill+calls*live < calls*(limit+read)
+    return live, limit
 
 
 def check_fee(n, b, w, alpha, directory, ram, charge, copy_transfers, copy_control):
@@ -69,7 +76,8 @@ def check_fee(n, b, w, alpha, directory, ram, charge, copy_transfers, copy_contr
     copy_fee = copy_transfers*T+copy_control
     assert copy_fee == ram.base*(2*T+2*L+1)+L+1
     common = marking(N)+(N+1)*(B+1)+setup(B)+ram.cols+ram.moves*T+other+copy_fee
-    limit = opening_bound(n, b, w, alpha, r)
+    live, limit = opening_bound(n, b, w, alpha, r)
+    assert common-copy_fee <= live
     assert common+charge+(ram.base+ram.high)*T <= limit
     # The reserved run pays for all unused words and fetches the size once.
     fetch = 2*alpha+1

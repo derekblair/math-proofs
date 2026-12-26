@@ -1,12 +1,14 @@
-"""Finite inverse, stack and answer packing checks. Run with python3 -B and assertions."""
+"""Finite inverse, stack, answer packing and reuse checks. Run with python3 -B and assertions."""
 from collections import Counter, deque
 from functools import cache, partial
-from itertools import product
+from itertools import permutations, product
+from math import factorial, prod
 from random import Random
 
-from check_archive import c
+from check_archive import bank, c, search
 from check_deferred import invert, stream
-from check_direct import adc, costs, write
+from check_direct import adc, before, costs, write
+from check_measured import contract, sieve
 from check_opening import check_fee
 from check_ram import Engine, Ram, pop, push
 from check_shared import dimensions, inverse
@@ -301,18 +303,24 @@ def opener(tensor):
     return open_tape
 
 
-def check_streams(tensor):
-    stats, rng = Counter(), Random(18245)
-    opening, prepare = opener(tensor), partial(write, reserve=True)
+def stream_cases():
+    rng = Random(18245)
     for n in range(8):
         order = tuple(rng.sample(range(n), n))
         graph = [[j for j in order if i != j and rng.randrange(3)
                   for _ in range(1+rng.randrange(2))] for i in range(n)]
         for mode in ('off_diagonal', 'diagonal', 'inject'):
-            stream(graph, order, tensor, rng, stats, mode, 16, prepare=prepare, opening=opening)
+            yield graph, order, rng, mode
     for n in (5, 6, 7):
         graph = [[j for j in range(n) if j != i] for i in range(n)]
-        stream(graph, tuple(range(n)), tensor, rng, stats, 'copies', 16, prepare=prepare, opening=opening)
+        yield graph, tuple(range(n)), rng, 'copies'
+
+
+def check_streams(tensor):
+    stats = Counter()
+    opening, prepare = opener(tensor), partial(write, reserve=True)
+    for graph, order, rng, mode in stream_cases():
+        stream(graph, order, tensor, rng, stats, mode, 16, prepare=prepare, opening=opening)
     assert stats['banks'] == stats['openings']
     assert stats['crops'] == 18*stats['pivots']+stats['projection_tiles']
     assert stats['scalar_products'] == stats['crops']+47*stats['tensor_nodes']
@@ -323,6 +331,146 @@ def check_streams(tensor):
     assert stats['size_reads'] == stats['openings']
     assert stats['comparisons']*2 == stats['fields']
     print('addressed streams', stats)
+    return stats
+
+
+def fill(ram, a, B, stats):
+    """Charge the size fetch, all zero writes and the terminating comparison."""
+    size = ram.base+ram.cap
+    assert size < 1 << a
+    i = control = 0
+    while before(a, i, size):
+        assert i < size and ram.data[i] >= 2**31
+        ram.data[i] = 0
+        i = adc(a, i, 1)
+        control += 2*a+1
+    control += a+1
+    assert i == size
+    charge = 2*a+1 + i*(B+a+1) + control
+    assert charge == 2*a+1 + size*(B+3*a+2) + a+1
+    stats.update(size_reads=1, initialized=i, fill_control=control, fill_fee=charge)
+
+
+class CurrentColumn:
+    """A view invalidated by the next write. Tags are checker metadata."""
+    def __init__(self, ram, src, addr, stride):
+        self.ram, self.src, self.addr, self.stride = ram, src, addr, stride
+        self.tag = ram.tags[addr]
+        assert self.tag is not None
+
+    def __getitem__(self, vertex):
+        i = self.addr+self.src.index(vertex)*self.stride
+        assert i < self.ram.base and self.ram.tags[i] is self.tag
+        return self.ram.data[i]
+
+
+def current_edges(graph, archive, old, ram, engine, a):
+    directory, tape, L, size = archive
+    q = engine.q
+    ram.trace.clear()
+    for src, _, _, ids, code in directory:
+        engine.place(ram, len(src), ids, tape, code % (1 << L), a)
+    assert ram.top == 0 and ram.base+ram.cap == size
+    edges = {}
+    for (src, dst, D, ids, code), ref in zip(directory, old, strict=True):
+        offset, s = code % (1 << L), len(ids)
+        columns = []
+        for j, key in enumerate(ids):
+            f = CurrentColumn(ram, src, offset+j, s)
+            for i, v in enumerate(src):
+                assert 0 <= f[v] < q and f[v]*D % q == ref[3][1][i][j] % q
+            columns.append((f, {v: int(v in graph[src[key]]) for v in dst}))
+        edges[src, dst] = columns
+    return edges
+
+
+def reuse(graph, order, rng, mode, tensor, stats, *, dirty=False):
+    n, p, alpha = len(order), 3, 16
+    H, copies = c(n), mode == 'copies'
+    inject, diag, M = copies or mode == 'inject', mode == 'diagonal', 1 if copies else 2
+    u, v, *rows = [[1 if copies else rng.randint(-M, M) for _ in order] for _ in range(p+2)]
+    A = [[int(j in row) for j in range(n)] for row in graph]
+    archive, old = write(graph, order, alpha, stats, reserve=True)
+    directory, tape, L, size = archive
+    r = max([1]+[len(row[3]) for row in directory])
+    D = prod(row[2] for row in directory)
+    radius = (M*n)**(p+2)
+    qs = [q for q in bank(n) if D % q][:c(2*radius+1)]
+    assert len(qs) == c(2*radius+1)
+    b = c(search(2+(H+c(M))*(2+p)+2*H**2*n))
+    B = max(b, c(search((1 << H)+18)))
+    a = max(alpha, c(H*n*n+2+256*n*n))
+    ram = Ram(c(2+256*n*n), len(tape), size-len(tape))
+    data = ram.data
+    peak = max((dimensions(B, len(src), len(ids))[0]
+                for src, _, _, ids, _ in directory), default=0)
+    assert peak <= ram.cap
+    top = len(tape)+peak
+    if not dirty:
+        fill(ram, a, B, stats)
+    slack = data[top:]
+    stats.update(runs=1, no_primes=not qs)
+    stats['peak_words'] = max(stats['peak_words'], size)
+    x, m = 0, 1
+    for q in reversed(qs):  # Radix.consume processes the tail first.
+        engine = Engine(n, q, b, tensor, stats)
+        assert q <= 1 << b and engine.B == B
+        tags = ram.tags[:ram.base]
+        edge = current_edges(graph, archive, old, ram, engine, a)
+        assert ram.data is data and len(data) == size+3  # Three trailing canaries in Ram.
+        assert ram.high == peak and data[top:] == slack
+        assert all(ram.tags[i] is not tag for i, tag in enumerate(tags))
+
+        def leaf(zs):
+            return contract(order, A, edge, u, v, [[z] for z in zs], diag, q, r, stats)
+
+        value = (sieve(rows, leaf, q, b, n) if inject else leaf(rows))[0]
+        x += m*((value+radius-x)*pow(m, -1, q) % q)
+        m *= q
+        assert 0 <= x < m
+        stats.update(openings=1, at_two=q == 2, raw_words=ram.base, empty_prefix=not ram.base,
+                     prior_initializations=size, prior_copy_transfers=2*ram.base,
+                     prior_fee=2*a+1 + (size+2*ram.base)*(B+a+1) + ram.base*(2*L+1)+L+1)
+    assert m > 2*radius
+    total = x-radius
+    tuples = permutations(order, 2+p) if inject else product(order, repeat=2+p)
+    expected, images = 0, set()
+    for i, j, *ks in tuples:
+        if (diag or i != j) and all(A[i][k]*A[k][j] for k in ks):
+            expected += u[i]*v[j]*prod(row[k] for row, k in zip(rows, ks, strict=True))
+            if copies:
+                images.add(frozenset(tuple(sorted((t, k))) for t in (i, j) for k in ks))
+    assert total == expected
+    if copies:
+        assert divmod(total, 2*factorial(p)) == (len(images), 0)
+    return total
+
+
+def check_reuse(tensor, compact):
+    cursor = Counter()
+    for width in range(8):
+        for size in range(1 << width):
+            ram = Ram(0, size, 0)
+            fill(ram, width, 1, cursor)
+            assert ram.data[:size] == [0]*size and ram.data[size] == 2**31+size
+    print('fill cursor', cursor)
+    stats, poison = Counter(), Counter()
+    for graph, order, rng, mode in stream_cases():
+        saved = rng.getstate()
+        total = reuse(graph, order, rng, mode, tensor, stats)
+        if mode == 'copies' or not order:
+            other = Random(0)
+            other.setstate(saved)
+            assert total == reuse(graph, order, other, mode, tensor, poison, dirty=True)
+    assert stats['runs'] == stats['size_reads'] == compact['reservations']
+    assert stats['no_primes'] and not poison['initialized']
+    for key in ('openings', 'at_two', 'empty_prefix'):
+        assert stats[key] == compact[key]
+    assert stats['raw_words'] == compact['packed_words']
+    assert stats['prior_initializations'] == compact['initial_words']
+    assert stats['prior_copy_transfers'] == compact['copy_transfers']
+    print('reused streams', stats)
+    print('poison starts', poison['runs'], 'openings', poison['openings'])
 
 
 def main():
@@ -353,7 +501,7 @@ def main():
             assert adc(width, H*n*n, (n*n) << 8, 1) == H*n*n+1+256*n*n
             stats['widths'] += 1
     print('inverse', stats)
-    check_streams(tensor)
+    check_reuse(tensor, check_streams(tensor))
 
 
 if __name__ == '__main__':
