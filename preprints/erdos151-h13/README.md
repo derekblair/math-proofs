@@ -1,10 +1,16 @@
 # Erdős #151 at H = 13
 
-[51-page manuscript](paper.md) · [45-page PDF through tranche 34](paper.pdf) · [Lean](../../lean/MathProofs/Erdos151/Main.lean) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 57 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [45-page PDF through tranche 34](paper.pdf) · [Lean](../../lean/MathProofs/Erdos151/Main.lean) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 35 · PARTIAL · new Lean source UNVERIFIED.** The last kernel-checked range begins at 65. Sections 94–101 give a written argument for 64 using six finite inputs checked in Python. The proof counts the vertices of the original core surviving in each residual and extends a small independent set among them. Order 63 remains open.
+**Tranche 36 · PARTIAL · Lean UNVERIFIED for tranches 35 and 36.** The last kernel-checked range begins at 65. Sections 106–109 and 114–117 give two written proofs from order 64 without extra finite hypotheses. Both keep an active vertex of the original core in the residual. The first prescribes a coloring at one vertex. The second counts common neighbors after two successive deletions.
 
-Sections 102–105 sum the fifteen choices of four marks. With the new floors the 34-vertex tests start at 125 edges, and the count lists at 131 and 132 edges shrink to 45 and seven triples. The unconditional Lean counts are still 58 and eleven. See the [verification record](../../VERIFY-179.md#tranche-35-2026-12-26) and [reproduction commands](checks/README.md#active-vertices-and-four-marks). The current manuscript has 51 page blocks. A new PDF is pending a coordinator build.
+At order 63 the first proof needs R(3,8) ≤ 29 and R(3,9) ≤ 36. Sections 110–113 reduce both to one test on independent sets in triangle-free graphs of orders 19–21. Two catalogue generators agreed on the same 89 graphs. A search found at most five compatible rows in each. The Lean theorem `bound_from_six_rows` still assumes this finite input. See the [verification record](../../VERIFY-179.md#tranche-36-2026-12-26) and [reproduction instructions](checks/README.md#prescribed-stars-and-six-rows).
+
+The [TeX supplement](active-transfers.tex) gives the first argument and its finite hypothesis. The main PDF uses `paper.md` and still covers tranche 34. The PDF update and TeX build are pending coordinator verification.
+
+## Earlier route in tranche 35
+
+Sections 94–101 use six computational inputs for order 64. The new order-63 reduction needs only two of those floors, one weakened. Sections 102–105 sum the fifteen choices of four marks. With the earlier inputs the 34-vertex tests start at 125 edges, and the count lists at 131 and 132 edges shrink to 45 and seven triples. The unconditional Lean counts are still 58 and eleven. These tests remain open. See the [tranche 35 record](../../VERIFY-179.md#tranche-35-2026-12-26).
 
 ## Results through tranche 34
 

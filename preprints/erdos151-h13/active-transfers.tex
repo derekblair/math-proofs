@@ -1,0 +1,180 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newcommand{\R}{\mathrm{R}}
+\newcommand{\NS}{\textsc{NoSix}}
+\title{Prescribing a star in the $H=13$ reduction\\
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113}
+\author{Math Proofs project}
+\date{26 December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Partial result.}
+The new Lean sources await verification. The kernel-checked unconditional
+range begins at $65$. The finite check at $63$ is external.
+Section references below refer to the main manuscript.
+
+\begin{proposition}
+Let $G$ be a $K_4$-free graph on $n$ vertices. Suppose every triangle-free
+graph of order $n$ has an independent set of size $13$. For
+$r\in\{41,42\}$ assume
+\[
+  \R(3,8)\le r-12,\qquad \R(3,9)\le r-5.
+\]
+If $n\ge r+22$, a set of at most $n-13$ vertices meets every maximal
+clique of $G$ of size at least two.
+\end{proposition}
+
+An edge is \emph{lone} if it belongs to no triangle in the original $G$.
+Call all other edges live. A \emph{free} set spans neither a triangle
+nor a lone edge. Its complement is a transversal. Every open
+neighborhood is free, so we may assume maximum degree at most $12$.
+
+A good red-blue coloring has no monochromatic triangle. Augment each
+color with all lone edges. Both augmented graphs are triangle-free,
+and an independent set in either is free. Thus we may assume $G$
+has no good coloring. Fix a minimal uncolorable subgraph $F$.
+Call vertices incident to its edges active, even after deletions.
+By Sections 4--5, every active vertex has at least eight $F$-neighbors.
+All $F$-edges are live. An active vertex therefore has at most four
+incident edges outside $F$.
+
+\begin{lemma}
+Let $T\subseteq S\subseteq V(G)$, with $x\in T$. Suppose all edges in
+$T$ are lone and each vertex of $S\setminus T$ has at most seven live
+neighbors in $S$. There is a good coloring on $S$ with no red edge at $x$.
+\end{lemma}
+\begin{proof}
+Start on $T\cup N_S(x)$. Color the edges inside $N_S(x)$ red and all
+others blue. A red triangle would give a $K_4$ with $x$. A blue
+triangle would use at least two vertices of $T$ and hence a lone edge.
+Insert the remaining vertices in any order. At each insertion the
+already present live neighbors form a triangle-free link on at most
+seven vertices. By the splitting lemma of Section 4, partition them
+into a red-independent and a blue-independent set. Color each spoke
+accordingly and color lone spokes blue. All neighbors of $x$ were
+present at the start.
+\end{proof}
+
+\begin{lemma}
+In a residual set containing an active vertex there are nine free
+vertices at order $r-7$ and ten at order $r$.
+\end{lemma}
+\begin{proof}
+Write $k=8,9$ respectively and suppose there is no free $(k+1)$-set.
+Each residual degree $q$ is at most $k$. If a good coloring exists,
+both augmented colors have independence number at most $k$.
+Their minimum degrees are at least five. Indeed, deleting a vertex
+and at most four neighbors in one color leaves enough vertices for
+an independent $k$-set by the corresponding cutoff of the proposition.
+
+At a vertex with $\ell$ lone edges the two augmented degrees sum to
+$q+\ell$. If $q-\ell\ge8$, then $q=9$, $\ell=1$, and both augmented
+degrees are five. This can occur only at order $r$. Two such vertices
+must be adjacent in each augmented color. Otherwise deleting both
+closed neighborhoods there leaves at least $r-12$ vertices, with
+an independent eight that extends to ten. Thus all edges among these
+exceptional vertices are lone.
+
+Take the exceptional vertices as $T$, or a singleton active vertex if
+there are none. The preceding lemma gives a coloring with augmented
+red degree at most four at the chosen center, a contradiction.
+
+Without a good coloring the order-$r$ case follows from Section 20.
+At order $r-7\ge34$, take an edge of a minimal uncolorable subgraph
+of the residual with at least three common neighbors (Section 6).
+The pair construction of Section 5 leaves at least
+$34+4+3-2\cdot8=25$ vertices. These contain seven free vertices
+by $\R(3,7)\le24$ if colorable, or by the open neighborhood of
+an active vertex of a new minimal uncolorable subgraph otherwise.
+Restore the two anchors.
+\end{proof}
+
+\begin{proof}[Proof of the proposition]
+Use the cuts in Sections 20--21. A star leaves at least $r$ vertices
+with an active one. Trim to $r$ keeping it and restore the three
+anchors after applying Lemma 2.
+
+A pair leaves at least $r+7$ vertices with two nonadjacent active
+vertices $x,y$, where $x$ has residual degree $q\le9$. We seek eleven
+free vertices. Suppose they are absent, so every degree is at most ten.
+Anchor at $x$, deleting $x$ and all its neighbors except an independent
+set of $F$-neighbors. At $q\le4$ retain none and keep $y$. At $q=5,6$
+retain one. At $q=7,8$ retain two, possible since the link on at least
+$q-4$ core neighbors is triangle-free. At $q=9$ retain three if possible.
+In all these cases at least $r$ vertices remain with an active one. Apply
+Lemma 2 after trimming and restore $x$.
+
+In the remaining case the link on at least five core neighbors has
+no independent triple. Each link vertex has at least two neighbors,
+since among three nonneighbors two would be nonadjacent. Retain a
+nonadjacent pair and trim to $r-1$ keeping both. One retained vertex
+now has degree at most $10-1-2=7$. Anchor there by the same rule,
+using the other retained vertex when the degree is at most four.
+This costs at most six vertices and preserves an active one.
+Trim to $r-7$, find nine, and restore both new anchors. In either
+case the original pair then gives thirteen.
+\end{proof}
+
+Section 22 gives the required cutoffs $30,37$ for $r=42$.
+Sections 114--117 give a second proof at this order.
+
+\section*{A sufficient test at order 63}
+A cap bounds the independence number from above. For a triangle-free
+graph $Q$ of cap six on $19\le q\le21$ vertices with at most $8q-116$
+edges, consider six independent subsets called rows, with repetitions
+allowed. Condition \NS{} requires that some two distinct indices have
+rows whose union misses an independent six-set, for every such choice.
+
+In a triangle-free graph of cap seven delete a vertex and its $d$
+neighbors. The remaining graph has cap six. If $d\ge6$, take the
+neighborhoods of six deleted neighbors in this graph as the rows.
+They are independent. A missed six-set would extend by the two
+corresponding neighbors to an independent eight. Hence \NS{} gives
+deletion floors of $37,45,53$ edges at $q=19,20,21$ when $d\ge6$.
+
+For clarity, write $M$ for twice the edge count and $M'_v$ for the
+corresponding count after deletion at $v$. The identity of Section 22
+is $\sum_v(M'_v+2d_v^2)=nM$. A lower bound $ad_v+b$ on each summand
+gives $(n-a)M\ge nb$. The following rows list lower bounds on
+$M'_v/2$ in order of increasing $d_v$.
+\[
+\begin{array}{c|c|c|c|c|c}
+ n & \text{cap} & d_v & M'_v/2\text{ floors} & (a,b) & M/2\text{ floor}\\ \hline
+ 27&7&3,\ldots,7&66,57,50,45,37&(11,95)&81\\
+ 29&7&5,\ldots,7&66,57,53&(17,84)&102\\
+ 36&8&6,\ldots,8&98,88,81&(16,162)&145
+\end{array}
+\]
+The degree ranges follow from the earlier cutoffs $24$ and $30$.
+At $27$ and $d=5$ we keep the old floor $50$ of Section 86.
+The floors $88,98$ follow by the same count with $(12,100)$ and
+$(12,114)$ at orders $28,29$ of cap seven. As $204>7\cdot29$
+and $290>8\cdot36$, the last two rows give the cutoffs $29,36$
+required for $r=41$.
+
+\paragraph{External evidence.}
+Enlarge every row to a maximal independent set. For each such set
+list the independent six-sets it misses. All lists in the catalogues
+are nonempty, so repeating a row cannot evade the test. Join rows
+with disjoint lists. A failure of \NS{} would give a clique of size six.
+The maximum clique sizes computed in Section 112 are as follows.
+\[
+\begin{array}{cc|r|rr}
+q & |E(Q)| & \text{graphs} & \omega=4 & \omega=5\\ \hline
+19&36&0&0&0\\
+20&43&0&0&0\\
+20&44&15&3&12\\
+21&50&0&0&0\\
+21&51&4&4&0\\
+21&52&70&63&7
+\end{array}
+\]
+Here $\omega$ refers to the graph on rows. Two catalogue searches
+agree after shared canonical relabeling. The Lean statement
+\texttt{bound\_from\_six\_rows} still assumes \NS{}. A formal proof of
+that input remains open.
+\end{document}

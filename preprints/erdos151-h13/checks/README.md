@@ -1,6 +1,6 @@
 # Independent finite checks
 
-Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. The [tranche 35 checks](#active-vertices-and-four-marks) are below. The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
+Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks) and the [tranche 36 checks](#prescribed-stars-and-six-rows). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
@@ -259,3 +259,21 @@ python3 -IB mark_sums.py
 5. `mark_sums.py` checks all disjoint pairs of labels against the fifteen mark choices, the per-vertex inequality and the cap-seven line. It applies the result to the lists from `count_triples.py` at 125 through 132 edges. It compares the two endpoint exclusion lists with [RamseyMarkSums](../../../lean/MathProofs/Erdos151/RamseyMarkSums.lean). A separate check of `hit_floor.json` rejects all eleven stored examples using the individual four-mark floors. The sum inequality excludes five of the original twelve count triples at 132, including the one excluded in Lean before tranche 35.
 
 The enumerations are external. The eight new Lean modules are **UNVERIFIED**. The proposed reductions expose the six finite hypotheses explicitly.
+
+## Prescribed stars and six rows
+
+Run the four standard-library checks from this directory with assertions enabled. They create the catalogues in memory. The [verification record](../../../VERIFY-179.md#tranche-36-2026-12-26) gives stdout hashes. See also [§§106–117](../paper.md).
+
+```sh
+python3 -IB quiet_stars.py
+python3 -IB six_rows.py
+python3 -IB row_cores.py
+python3 -IB two_floors.py
+```
+
+* `quiet_stars.py` exercises the construction on all labeled K₄-free graphs of orders one through six. For each center it tries the singleton and every pair containing the center with no live edge. It checks every final edge and both colors. It also checks the degree cases, anchor costs and two deletion lines. These small examples do not establish the general coloring lemma.
+* `six_rows.py` uses `tight_catalogue.py` for the six families. Bron–Kerbosch search in the complement gives all maximal independent sets, including every independent six-set. Enlarge each row to a maximal one. Each still misses some six-set, so duplicate rows fail. Two distinct rows are compatible if the lists of six-sets they miss are disjoint. An exact maximum clique search gives size four on 70 graphs and five on 19.
+* `row_cores.py` reads the small edge table from [RamseyEdges](../../../lean/MathProofs/Erdos151/RamseyEdges.lean) and regenerates all six families by averaged deletions at every level. For each independent core set I it allows up to k − |I| misses by the new rows at cap k. It lists subsets by combinations and tracks the remaining capacities as it grows the graph. The two generators share the canonical relabeling in `floor_extensions.py`. The comparison uses the full sorted lists of adjacency masks.
+* `two_floors.py` enumerates every cut at or below the deletion average for each total through 80 edges at order 27 and 101 at order 29. It reuses the two earlier extension algorithms and the first catalogue. Both algorithms reject all 89 cores even after enlarging rows. They also search all 15 cores at order 27 with the edge budget. The script checks the numerical bounds at orders 36 and 42.
+
+The two extension checks and the pair test share catalogue data. None of these outputs supplies a proof term for `ActiveCuts.NoSix`.
