@@ -2,7 +2,7 @@
 
 [Tranche 32 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 33.** [Tranche 33](#tranche-33-drafts) addresses the cost of ranking and recovering a slot word given a binary prefix counter. The tranche 32 build failed on bakkie. The [eight proposed repairs](../../VERIFY-196.md#tranche-33), their dependents and the new proofs require coordinator verification. The last completed library audit covers tranche 21. The TeX includes tranche 33 and the tracked PDF covers tranche 32.
+**PARTIAL and UNVERIFIED, tranche 34.** [Tranche 34](#tranche-34-drafts) drafts fixed-width arithmetic on supplied signed programs and a conditional cost bound for indexing with integer weights. The tranche 33 build failed on bakkie. The [seven proposed repairs](../../VERIFY-196.md#tranche-34), their dependents and the new proofs need a fresh coordinator build and audit. The last completed library audit covers tranche 21. The TeX includes tranche 34 and the tracked PDF covers tranche 32.
 
 ```lean
 import MathProofs.HasseJump
@@ -499,3 +499,19 @@ The accumulator bound concerns the matrix alone. The time bound begins with the 
 | [SlotBinary](../MathProofs/HasseJump/SlotBinary.lean) | `indexed_optimal` returns a minimum-jump list containing the requested subset at a valid index in the largest class. `indexed_time` includes vertex recovery in the bound with $m=2n$. It assumes polynomial access to the index and order matrix and a machine running the entire binary reply in the stated time. |
 
 The count specification still uses noncomputable histogram queries. This draft does not supply a machine for them. See the [verification record](../../VERIFY-196.md#tranche-33) for the predecessor failures and the [audit](../HasseJumpAudit.lean) for the queued checks.
+
+## Tranche 34 drafts
+
+**PARTIAL and UNVERIFIED.** Signed counts can be evaluated modulo a power of two. The residue is exact at the root because the surviving family injects into short words. The program and the tests selecting root rows are inputs.
+
+| Module | Draft result |
+|---|---|
+| [CountWord](../MathProofs/HasseJump/CountWord.lean) | `Represents` relates a word to an integer modulo $2^k$. `plus_spec` and `times_spec` preserve this relation. Multiplication folds over the multiplier from its highest digit. `exact_value` recovers a nonnegative result below the modulus. |
+| [CountProgram](../MathProofs/HasseJump/CountProgram.lean) | Each instruction sums products of earlier entries and prepends the sum. `memory_spec` relates every cell to integer evaluation. After $s$ instructions `memory_size` bounds the code by $(s+2)(3k+2)+1$. `pts_run` costs the entire supplied program in every cost model. |
+| [SlotIndex](../MathProofs/HasseJump/SlotIndex.lean) | `Clique.Slots.family_bound` uses the slot injection for an arbitrary finite family of feasible selections. The existing query bound is a special case. |
+| [CountOutput](../MathProofs/HasseJump/CountOutput.lean) | `Reads` specifies the address of each root coefficient and the result of its row test. `sign_address` locates $(-1)^n$ among the original constants. At $k=2n+1$, `separator` handles arbitrary decisions under integer weights and `expression` handles one unconditioned histogram bin on a nonempty ranked presentation. `pts_finish` includes the final test-based selection and sign. |
+| [CountIndex](../MathProofs/HasseJump/CountIndex.lean) | Under `Supplies`, `answers` resizes each count to $n^2+1$ digits using an independent matrix bound. `inverse` gives both directions for the $n^2$ row-major decisions, including noncovers. `walk_time` charges each prefix once for generation and once for arithmetic. |
+
+If a prefix job takes time $T(x)$ and has code size at most $B(x)$, the time bound is $P(|x|)+n^2(T(x)+C(B(x)+1)^e)$ with polynomial access to the vertex count, mode and argument. The job includes the vertex count, instructions and flagged addresses. Computing the addresses, scores and flags remains part of generation. The bound leaves the cost of generating the signed tables and the separate interpolation procedure open.
+
+See the [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_count_program_replay.py), [queued audit](../HasseJumpAudit.lean) and [verification record](../../VERIFY-196.md#tranche-34-checks).

@@ -2,7 +2,7 @@
 
 [PDF from tranche 32](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 33 is PARTIAL and UNVERIFIED.** The [source repairs](../../VERIFY-196.md#tranche-33) address eight failed targets in the tranche 32 bakkie log. The [new draft](#tranche-33-drafts) bounds the cost of binary indexing in terms of the time for a prefix count. A fresh coordinator build, axiom audit and kernel replay are required. Tranche 21 remains the last completed library audit on record. The [TeX](paper.tex) includes tranche 33. The tracked 39-page PDF is the coordinator's tranche 32 render from `11d878b4bc71`.
+**Tranche 34 is PARTIAL and UNVERIFIED.** The [source repairs](../../VERIFY-196.md#tranche-34) address 18 diagnostics in seven targets from the failed tranche 33 build on bakkie. The [new draft](#tranche-34-drafts) bounds the cost of evaluating supplied signed count programs and using them for indexing. A fresh coordinator build, axiom audit and kernel replay are pending. Tranche 21 remains the last completed library audit on record. The [TeX](paper.tex) includes tranche 34. The tracked 39-page PDF is the coordinator’s tranche 32 render from `11d878b4bc71`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 33 draft) | `ac64b059bdf033a542dad9a6d63ed3baeedc76c5de8a78513e2bce9a22502b62` |
+| [paper.tex](paper.tex) (tranche 34 draft) | `48da3931e3ea98d6102a0a40002f22d2dbbd8633b099be4866a0d7212a705eb2` |
 | [paper.pdf](paper.pdf) (tranche 32) | `50c467f4038aab8dbb5e51013b124c5a2d2d214a761be9be5e1916a7b72532cd` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 26 December 2026, tranche 33 draft, math-proofs PR \#196},
+  note = {Preprint, 26 December 2026, tranche 34 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -198,3 +198,11 @@ The [proof map](../../lean/docs/hasse-jump.md#tranche-31-drafts) and [replays](.
 [BinaryIndexCost](../../lean/MathProofs/HasseJump/BinaryIndexCost.lean) charges one call per decision. If each binary prefix count costs at most $T(x)$ on coded input $x$, ranking and unranking take at most $2nT(x)$ steps plus polynomial overhead. [SlotBinary](../../lean/MathProofs/HasseJump/SlotBinary.lean) includes recovery of an optimal vertex list at a valid maximum-size index, given polynomial access to the order matrix and index. The bound assumes the entire binary reply, including any work needed to determine the requested size. Implementing the signed tables and interpolation in the cost model remains open.
 
 See the [proof map](../../lean/docs/hasse-jump.md#tranche-33-drafts) and [finite checks](../../VERIFY-196.md#tranche-33-checks).
+
+## Tranche 34 drafts
+
+**PARTIAL and UNVERIFIED.** A signed table can contain large terms that cancel. If a program of sums of products computes the signed coefficients, [the evaluator](../../lean/MathProofs/HasseJump/CountProgram.lean) can keep just the low $2n+1$ bits of each cell. The final answer counts a family of feasible subsets, each identified by $2n$ incoming and outgoing flags. This gives the precision bound even if a single intermediate value exceeds the modulus.
+
+[CountOutput](../../lean/MathProofs/HasseJump/CountOutput.lean) applies this argument to conditioned maximum-score counts on the separator schedule and to individual size classes on a nonempty ranked directed expression. [CountIndex](../../lean/MathProofs/HasseJump/CountIndex.lean) ranks and recovers the decision matrices of maximum-score required subsets. It charges one program generation and one evaluation for each of $n^2$ decisions. Building the programs, computing exact score comparisons and supplying the row tests still require separate bounds. The modular argument does not handle division in interpolation.
+
+See the [proof map](../../lean/docs/hasse-jump.md#tranche-34-drafts) and [finite checks](../../VERIFY-196.md#tranche-34-checks).

@@ -153,3 +153,11 @@ See the [proof map](../../../lean/docs/hasse-jump.md#tranche-32-drafts) and [fin
 Run `python3 -B jump_binary_index_replay.py` here. The [replay](jump_binary_index_replay.py) sorts the slot words of the distinct subsets obtained from literal extensions. For each cardinality it ranks every member and recovers every valid index with both compact and padded counts. It also tries the excluded upper endpoint of every class, including empty classes. Each step checks the carry and comparison against integer arithmetic, counts the calls and checks the bit-length bound.
 
 On a 145-vertex chain, choosing 72 of the 144 covers gives a family with a 141-bit count. Binomial coefficients supply the prefix counts. Reflecting the selected positions gives a separate formula for the rank in colexicographic order. The six test indices include both sides of the first split into equal nonempty halves. See the [results](../../../VERIFY-196.md#tranche-33-checks) and [proof map](../../../lean/docs/hasse-jump.md#tranche-33-drafts). The Lean drafts are **UNVERIFIED**.
+
+## Tranche 34 replay
+
+Run `python3 -B jump_count_program_replay.py` here. The [replay](jump_count_program_replay.py) compares fixed-width words with unbounded integers after each instruction. It includes zero width, padded operands, missing addresses and empty instructions. Two large cases cancel opposite 65,537-bit terms at width five and recover the central binomial coefficient for a 145-vertex chain.
+
+For every naturally labelled order through five vertices the script groups weak orders by tied subset to construct a signed program. Literal extensions supply an independent family of feasible selections. The script compares every cardinality bin and every cover prefix for four weight assignments, then ranks and recovers each winning subset using full decision matrices. These small programs test the arithmetic and indexing. Deriving efficient programs from the separator and extrema recurrences remains open.
+
+See the [results](../../../VERIFY-196.md#tranche-34-checks) and [proof map](../../../lean/docs/hasse-jump.md#tranche-34-drafts). The Lean drafts are **UNVERIFIED**.
