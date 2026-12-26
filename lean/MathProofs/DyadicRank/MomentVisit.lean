@@ -89,8 +89,10 @@ theorem visit_le (n B : ℕ) (diag : Bool) (ks : List I) (u v : V → ZMod q)
         rw [Nat.cast_mul,Nat.cast_ofNat]
         exact mul_le_mul (le_mul_of_one_le_right (by norm_num) hs)
           (op_le B) (by positivity) (by positivity)
+      have hlen : ((left vs).length : ℝ) + (right vs).length = vs.length := by
+        rw [← Nat.cast_add,← List.length_append,join]
       have hxy := add_le_add hx hy
-      rw [← add_mul,← add_mul,← Nat.cast_add,← List.length_append,join] at hxy
+      rw [← add_mul,← add_mul,hlen] at hxy
       simp only [Nat.cast_add]
       refine (add_le_add (add_le_add (add_le_add hxy hf) hg) h3).trans_eq ?_
       unfold traversalRate

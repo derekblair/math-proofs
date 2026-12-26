@@ -34,6 +34,12 @@ theorem rectangleUnits_le (w : ℕ) (t : Index h p (panel N xs ys).1)
   rw [he,he]
   exact hq.trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (chosen_rank t hr)))
 
+theorem rowOrder_size (xs : List (Fin n)) :
+    (uniqueIds xs).1.toArray.size = xs.toFinset.card := by
+  have e := List.toFinset_card_of_nodup (unique_spec xs).1
+  rw [(unique_spec xs).2.1] at e
+  simpa using e.symm
+
 theorem packedBits_le (α : ℕ) (t : Index h p (panel N xs ys).1)
     (hr : (cut (host N) xs.toFinset ys.toFinset).rank ≤ r) :
     boardBits (payload (packedRun α h p xs).1) ≤
@@ -44,10 +50,8 @@ theorem packedBits_le (α : ℕ) (t : Index h p (panel N xs ys).1)
   have hi : z.ids.size ≤ xs.toFinset.card := by
     rw [he]
     simpa only [Fintype.card_coe] using card_le_univ (keys z.ids)
-  have ha : (uniqueIds xs).1.toArray.size = xs.toFinset.card := by
-    simpa only [Fintype.card_fin,Fintype.card_coe] using Fintype.card_congr (rowOrder xs)
   have hc : b.coeffs.size = xs.toFinset.card * z.ids.size := by
-    simp only [b,payload,packedRun,packOutputs,pack,Array.size_ofFn,ha,z]
+    simp only [b,payload,packedRun,packOutputs,pack,Array.size_ofFn,rowOrder_size,z]
   have hd : (keys z.ids).card ≤ r := chosen_rank t hr
   have hm := hc.le.trans (Nat.mul_le_mul_left _ (he.le.trans hd))
   change z.ids.size*height n + (b.coeffs.size+1)*(spanBits n (keys z.ids).card+1) ≤ _
@@ -75,9 +79,16 @@ theorem buildPanel_spec (α w : ℕ) (t : Index h p (panel N xs ys).1)
     (buildPanel α w h p xs).1 = (chosenRun α h p xs).1 ∧
     (buildPanel α w h p xs).2 ≤ arcs N xs.toFinset ys.toFinset * arcRate n w r +
       xs.toFinset.card * vertexRate n w r α + fixedFee n r := by
-  refine ⟨congrArg Prod.fst (packedRun_eq α t),?_⟩
+  have he := packedRun_eq α t
+  have hc := packedRun_le α t hr
+  have hb := packedBits_le α t hr
+  dsimp only [packedRun,rectangleWords] at he hc hb
+  dsimp only [buildPanel]
+  constructor
+  · have e := congrArg Prod.fst he
+    exact e
   refine (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (chosen_le w t hr hp)
-    (rectangleUnits_le w t hr)) (packedRun_le α t hr)) (packedBits_le α t hr)).trans_eq ?_
+    (rectangleUnits_le w t hr)) hc) hb).trans_eq ?_
   unfold vertexRate arcRate fixedFee
   ring
 
@@ -113,7 +124,9 @@ theorem buildTree_spec (α w : ℕ) (t : Represents h d p (route N d vs).1)
     obtain ⟨ex,cx⟩ := buildPanel_spec α w t.2.2.2.1 hx hp
     obtain ⟨ey,cy⟩ := buildPanel_spec α w t.2.2.2.2 hy hp
     constructor
-    · simp only [buildTree,capture,el,eu,ex,ey]
+    · rw [buildTree,capture]
+      have e := congrArg₂ Prod.mk el (congrArg₂ Prod.mk eu (congrArg₂ Prod.mk ex ey))
+      exact e
     · rw [buildTree]
       refine (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add cl cu) cx) cy)
         (le_refl (2*traffic w))).trans_eq ?_

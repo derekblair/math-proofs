@@ -29,10 +29,8 @@ def rowBits (n r : ℕ) := height n + r*bits (limit (Fin n))
 
 theorem counts_size (h : Heap n) (p : ℕ) (xs : List (Fin n)) (z : Selected xs.toFinset) :
     (rectangleWords h p xs z).size = xs.toFinset.card * (keys z.ids).card := by
-  have ha : (uniqueIds xs).1.toArray.size = xs.toFinset.card := by
-    simpa only [Fintype.card_fin,Fintype.card_coe] using Fintype.card_congr (rowOrder xs)
   simp only [rectangleWords,encode,Array.size_map,rectangleCells,pack,Array.size_ofFn,
-    ha,key_count z.ids z.nodup]
+    rowOrder_size,key_count z.ids z.nodup]
 
 theorem payloadSize_le (t : Index h p (panel N xs ys).1)
     (hr : (cut (host N) xs.toFinset ys.toFinset).rank ≤ r) :

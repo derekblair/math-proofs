@@ -46,7 +46,9 @@ theorem build_spec (w : ℕ) (t : Represents h d p (route N d vs).1)
     obtain ⟨el,cl⟩ := ih t.2.1 hl nl
     obtain ⟨eu,cu⟩ := ih t.2.2.1 hu nu
     constructor
-    · simp only [build,snapshot,el,eu,saveBlock_eq w t.2.2.2.1,saveBlock_eq w t.2.2.2.2]
+    · rw [build,snapshot]
+      have e := congrArg₂ Prod.mk (saveBlock_eq w t.2.2.2.1) (saveBlock_eq w t.2.2.2.2)
+      exact congrArg₂ Prod.mk el (congrArg₂ Prod.mk eu e)
     · rw [build]
       have cx := saveBlock_le w t.2.2.2.1 hx hp
       have cy := saveBlock_le w t.2.2.2.2 hy hp
