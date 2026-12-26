@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.ProjectionRead
+import MathProofs.DyadicRank.ProjectionSurvey
 
 /-! Pass the final array to a signed query. The fee for counts, right
 factors and leaves depends only on the dimensions and directory. No
@@ -6,7 +7,7 @@ reference projection is evaluated to obtain a cost. -/
 noncomputable section
 namespace DyadicRank.Cache.Slots.Deferred.Direct
 open Arena Route Sparse Hier Finset
-open BufferStack (steps peak controlCost)
+open BufferStack (steps controlCost)
 
 variable {n L d : ℕ} {xs vs : List (Fin n)}
 
@@ -80,16 +81,14 @@ theorem ramWidth_fits {o : Order (Fin n)} {N : Input n} {v : Image n}
 def ramLimit (n b w α r d : ℕ) :=
   opening n b w α r d + (d*n*r+Shared.capacity n r)*transfer α (MomentGrid.bits (side n) b)
 
-/-- The directory gives the exact capacity before initialization.
-On a rejected program there is no store to pass to the query. -/
+/-- Survey the directory plan once under the host bound. The same
+traversal returns the actual capacity and the charge for checking it. -/
 def ramOpen (B q w α : ℕ) (v : Image n) (mem : Array (CellWord n))
     (g : Guide L d vs) : Option (Store (Fin n) (ZMod q) d × ℕ) :=
-  let plan := (layout d vs g).1
-  let cap := peak plan
-  match BufferStack.control (Shared.pointer n) cap plan with
+  match surveyDirectory g with
   | none => none
   | some c =>
-    let size := mem.size+cap
+    let size := mem.size+c.1
     let a := Array.replicate size 0
     let u := (pass (engines n B q α) B q α mem d vs g).run a
     let t := storedTree q v u.1 d vs v.root g
@@ -131,9 +130,8 @@ theorem ramOpen_spec {o : Order (Fin n)} {N : Input n} {v : Image n} (e : Ready 
     (hc _ (Shared.Ram.Change.refl _ _ _))
   have hfee := pass_total E B q w α v u.1 u.2.1 a hcost
   obtain ⟨hh,hf,ht⟩ := openWritten_spec e hb w α hr hg
-  have hctrl := (control_directory e α).1
   dsimp only [ramOpen]
-  rw [hctrl]
+  rw [surveyDirectory_spec]
   refine ⟨_,_,rfl,?_,?_,?_⟩
   · change Holds (edge (ZMod q) N) d o.vertices (storedTree q v (p.run a).1 d o.vertices v.root u.2.1)
     rw [he]

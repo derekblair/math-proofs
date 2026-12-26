@@ -6,7 +6,7 @@ from random import Random
 
 from check_archive import c
 from check_deferred import invert, stream
-from check_direct import costs, write
+from check_direct import adc, costs, write
 from check_ram import Engine, Ram, pop, push
 from check_shared import dimensions, inverse
 from check_tiled import coefficients
@@ -41,6 +41,71 @@ def plan(d):
                        seq(sub, copies(square, 12)))
 
 
+def survey(p, L, cap, slots):
+    """Visit the plan directly, retaining only right branches and frame sizes."""
+    limit = 1 << L
+    assert 0 <= cap < limit and slots >= 0
+    pending = []
+    x = high = charge = 0
+    while True:
+        charge += 1
+        if p:
+            if len(pending) == slots:
+                return None
+            n = p[0]
+            if n is None:
+                pending.append((None, p[2]))
+            else:
+                assert 0 <= n < limit
+                step = push(L, cap, x, n)
+                if step is None:
+                    return None
+                x, fee = step
+                if adc(L, high, limit-1-x, 1) < limit:
+                    high = x
+                charge += fee + (2*L+2) + (L+1)
+                pending.append((n, ()))
+            p = p[1]
+            continue
+        while pending:
+            n, p = pending.pop()
+            if n is None:
+                break  # The right branch reuses the sequence's slot.
+            step = pop(L, x, n)
+            if step is None:
+                return None
+            x, fee = step
+            charge += fee + (L+1)
+        else:
+            assert x == 0
+            return high, charge+1
+
+
+def check_survey():
+    stats = Counter()
+    assert survey((), 0, 0, 0) == (0, 2)
+    assert survey((0, ()), 0, 0, 0) is None
+    assert survey(seq((), ()), 0, 0, 0) is None
+    for L in range(4):
+        for a, b, t, cap in product(range(1 << L), repeat=4):
+            # Same numbers of visits and moves, different live continuations.
+            for p, slots, peak in (
+                (seq((a, (b, ())), (t, ())), 3, max(a+b, t)),
+                (seq((a, ()), (b, (t, ()))), 2, max(a, b+t)),
+            ):
+                got = survey(p, L, cap, slots)
+                if peak > cap:
+                    assert got is None
+                    stats['overflow' if peak >= 1 << L else 'capacity'] += 1
+                else:
+                    assert got == (peak, 7+3*(7*L+9))
+                    assert survey(p, L, cap, slots-1) is None
+                    stats.update(accepted=1, short_stack=1)
+    # No continuation accumulates along this right spine.
+    assert survey(copies((1, ()), 4096), 1, 1, 2) == (1, 2+4096*19)
+    print('survey', stats)
+
+
 def compile_plan(p, stream):
     if not p:
         return 1
@@ -61,10 +126,12 @@ def replay(p, ram, stats):
         x, fee = push(ram.L, ram.cap, x, n) if action == "push" else pop(ram.L, x, n)
         high = max(x, high)
         bill += fee
-    assert (x, high, bill, len(stream)) == (0, ram.cap, ram.bill, ram.steps)
+    assert (x, high, bill, len(stream)) == (ram.top, ram.high, ram.bill, ram.steps)
+    assert (x, high) == (0, ram.cap)
     charge = visits+2*(ram.L+1)*len(stream)+bill+1
     assert charge <= 2+(4*ram.L+8)*ram.steps
     stats.update(control=charge, visits=visits, instructions=len(stream))
+    return high, charge
 
 
 def check(A, engine, alias):
@@ -83,7 +150,7 @@ def check(A, engine, alias):
     assert stats['crops']-crops == 18*(stats['pivots']-pivots)
     assert before[:out] == a.data[:out] and before[out+d*d:a.base] == a.data[out+d*d:a.base]
     assert before[a.base+space:] == a.data[a.base+space:]
-    replay(plan(d), a, stats)
+    assert survey(plan(d), a.L, space, 4*c(d)+6) == replay(plan(d), a, stats)
     a.data[a.base:a.base+space] = [-1]*space
     X = [[read(i, j) for j in range(d)] for i in range(d)]
 
@@ -123,9 +190,12 @@ def opener(tensor):
         n = len(graph)
         directory, tape, L = archive
         engine = Engine(n, q, b, tensor, stats)
-        cap = max((dimensions(engine.B, len(src), len(ids))[0]
-                   for src, _, _, ids, _ in directory), default=0)
-        ram = Ram(c(2+522*n*n), len(tape), cap)
+        depth, bound = c(n), 1+522*n*n
+        p = directory_plan(directory, depth)
+        cap, charge = survey(p, c(bound+1), bound, 2*depth+4*c(n)+6)
+        assert cap == max((dimensions(engine.B, len(src), len(ids))[0]
+                           for src, _, _, ids, _ in directory), default=0)
+        ram = Ram(c(bound+1), len(tape), cap)
         size = len(tape)+cap
         r = max((len(row[3]) for row in directory), default=0)
         assert size <= c(n)*n*r+1+522*n*r
@@ -133,7 +203,7 @@ def opener(tensor):
         for src, _, D, ids, code in directory:
             assert D % q and code >> L == len(src)*len(ids)
             engine.place(ram, len(src), ids, tape, code % (1 << L), alpha)
-        replay(directory_plan(directory, c(n)), ram, stats)
+        assert (cap, charge) == replay(p, ram, stats)
         ram.data[len(tape):size] = [-1]*cap
         edges = {}
         for (src, dst, D, ids, code), ref in zip(directory, old, strict=True):
@@ -170,6 +240,7 @@ def check_streams(tensor):
 
 
 def main():
+    check_survey()
     stats, tensor, rng = Counter(), coefficients(), Random(18244)
     for q in (2, 3, 7, 101):
         e = Engine(8, q, 7, tensor, stats)

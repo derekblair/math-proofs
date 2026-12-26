@@ -116,6 +116,7 @@ import MathProofs.DyadicRank.ProjectionCursor
 import MathProofs.DyadicRank.DirectSlice
 import MathProofs.DyadicRank.DirectTree
 import MathProofs.DyadicRank.ProjectionTree
+import MathProofs.DyadicRank.ProjectionSurvey
 import MathProofs.DyadicRank.CountCapacity
 import MathProofs.DyadicRank.SquareMemory
 import MathProofs.DyadicRank.SquareJobs

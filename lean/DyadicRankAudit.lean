@@ -8,7 +8,14 @@ open scoped Classical
 #print axioms DyadicRank.BufferStack.pending_copies
 #print axioms DyadicRank.BufferStack.walk_spec
 #print axioms DyadicRank.BufferStack.survey_spec
-#print axioms DyadicRank.Cache.panelBatch_spec
+#print axioms DyadicRank.Shared.tensor_pending
+#print axioms DyadicRank.Shared.crop_pending
+#print axioms DyadicRank.Shared.inverse_pending
+#print axioms DyadicRank.Shared.projection_pending
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.continuations_depth
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.frame_limits
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.layout_limits
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.surveyDirectory_spec
 #print axioms DyadicRank.BufferStack.payload_le
 #print axioms DyadicRank.BufferStack.emitPlan_spec
 #print axioms DyadicRank.BufferStack.interpret_code
@@ -2594,7 +2601,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 244 && checked > 0 do
+  unless modules == 245 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
