@@ -5,7 +5,7 @@ gate router. Here products and comparisons use ordinary modular arithmetic.
 """
 from collections import Counter
 from importlib.util import module_from_spec, spec_from_file_location
-from itertools import chain, combinations, islice, product
+from itertools import chain, combinations, combinations_with_replacement, islice, product
 from pathlib import Path
 from random import Random
 
@@ -172,6 +172,26 @@ class Interpreter:
         return total if target is not None else tuple(q)
 
 
+def check_guard(n, edges, engine, bank, stats):
+    pairs = list(combinations_with_replacement(range(n), 2))
+    outside = [e for e in pairs if e not in edges]
+    assert len(outside) <= n*n and len(bank) == engine.bank_size
+    for mask in product(range(2), repeat=len(outside)):
+        required = {e for e, bit in zip(outside, mask, strict=True) if bit}
+        required.update(e for i, e in enumerate(edges) if bank[i*(engine.s+2)])
+        x = Reader(chain(mask, bank))
+        reject = gates = 0
+        for bit in x.pull(len(outside)):
+            reject |= bit
+            gates += 1
+        assert x.reads == gates == len(outside)
+        assert list(x.source) == bank and bool(reject) == (not required.issubset(edges))
+        stats["prefixes"] += 1
+        stats["prefix rejections"] += reject
+        stats["prefix reads"] += x.reads
+        stats["diagonal rejections"] += any(i == j for i, j in required)
+
+
 def check(edges, bags, stats):
     n = max((v for bag in bags for v in bag), default=-1)+1
     tree = radix.normalize(n, edges, bags, [None]+[0]*(len(bags)-1))
@@ -186,6 +206,8 @@ def check(edges, bags, stats):
               (req[i], allow[i], *gate.wires(s, (1 << (s-1))+w[i]))]
              for w in weights for req, allow in masks]
     engine.compare(batch)
+    for bank in (batch[0], batch[-1]):
+        check_guard(n, edges, engine, bank, stats)
     stats["trees"] += 1
     # Small programs exercise actual repeated reads without a solve cache.
     if m > 2:
