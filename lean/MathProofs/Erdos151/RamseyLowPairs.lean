@@ -114,7 +114,7 @@ private theorem two (h : Thin A univ 8) (n : D.card = 4) (ne : a ≠ b)
       (mem_neighbors.mp (mem_inter.mp m).2).2⟩
   have both : neighborsIn A D a ∪ neighborsIn A D b ⊆ D :=
     union_subset (filter_subset _ _) (filter_subset _ _)
-  have := common h ne da db (by decide)
+  have := LowPairs.common h ne da db (by decide)
   have := card_le_card sub
   have := card_le_card both
   have := card_union_add_card_inter (neighborsIn A D a) (neighborsIn A D b)
@@ -144,7 +144,7 @@ theorem path_cost (h : Thin A univ 8) (n : D.card = 4)
   have one := card_le_card overlap
   rw [card_insert_of_notMem (show b ∉ X ∩ Z from
     fun m => ob (mem_neighbors.mp (mem_inter.mp m).1).1)] at one
-  have := common h ac da dc (by decide)
+  have := LowPairs.common h ac da dc (by decide)
   have cover : (X ∪ Z) ∪ Y ⊆ D :=
     union_subset (union_subset (filter_subset _ _) (filter_subset _ _)) (filter_subset _ _)
   have dis : Disjoint (X ∪ Z) Y :=
@@ -173,7 +173,7 @@ theorem path_cost (h : Thin A univ 8) (n : D.card = 4)
       · exact (h.tf (mem_univ _) (mem_univ _) (mem_univ _) av (mem_neighbors.mp x).2 e).elim
       exact (h.tf (mem_univ _) (mem_univ _) (mem_univ _) cv (mem_neighbors.mp z).2 e).elim
     exact mem_label.mpr ⟨mem_univ _,(mem_neighbors.mp r).2,e⟩
-  have pairs := common h (show b ≠ v from fun e => ob (e.symm ▸ dv)) db (low v dv) (by decide)
+  have pairs := LowPairs.common h (show b ≠ v from fun e => ob (e.symm ▸ dv)) db (low v dv) (by decide)
   have card := card_le_card back
   have ua : a ∉ insert c (neighborsIn A D v) := fun k =>
     (mem_insert.mp k).elim ac (fun r => oa (mem_neighbors.mp r).1)

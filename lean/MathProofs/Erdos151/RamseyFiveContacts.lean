@@ -23,7 +23,7 @@ theorem row_contacts (A : SimpleGraph Point) (L : Point → Label) (D : Finset P
     simp only [mem_neighbors,row,mem_filter,mem_univ,true_and,and_comm]
   simp only [eq,card_filter]
   rw [sum_comm]
-  simp
+  simp only [← card_filter,filter_mem_eq_inter,univ_inter]
 
 theorem five_contacts (h : Rows A L) (c : CoversBlanks A L) (t : (blank L).card = 5) :
     (once L).card + 12 ≤ ∑ x ∈ blank L, ∑ y ∈ neighborsIn A univ x, (L y).card := by
