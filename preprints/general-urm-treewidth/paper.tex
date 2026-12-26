@@ -31,7 +31,10 @@ instruction sequence from the nice tree, orders the edge inputs and
 serializes the records. A list interpreter reads those bits, scans
 the input and register strings, and writes the answer. The drafts
 count these transfers through both index maps and charge gates for
-comparing encoded keys and detecting requirements outside the graph.
+detecting requirements outside the graph. Starting with the fields
+of each raw row, a further circuit constructs the canonical key.
+The gate count covers this construction, comparisons during
+collection and the final lookup.
 The formalization is partial and the drafts are
 \textbf{unverified}. Compilation, axiom
 checks and kernel replay are pending. The full bit-time bound
@@ -692,7 +695,13 @@ $F$ at its score. Replace each step of that path by the spanning
 path after opening the trace. The decisions on the exterior are
 unchanged. At a join open the right trace against the left summary,
 then the left trace against all right inputs. Disjointness of the
-original edge sets permits erasing the temporary tags.
+original edge sets permits erasing the temporary tags. In detail,
+the forgetting map sends both a child name and a tagged exterior
+name to the underlying edge in the union. Two different tags
+cannot have the same image by disjointness. For equal exterior
+tags, project the equality in the union to equality of edge names.
+The two exterior elements are then equal by subtype extensionality.
+Membership in the union supplies a preimage in either case.
 
 Thus the full run agrees with the numbered decisions on every
 exposed occurrence, including ties. At a join acceptance is
@@ -2098,11 +2107,98 @@ Using the preceding scaling argument for both quadratics gives
 \]
 Here the initial check is followed by one index walk, including
 its initial solve. The estimate counts gates, one copy of the
-program and the indicated list transfers. It assumes the input
-layout and the key strings are available. It excludes generating
-and testing candidate rows, constructing canonical keys and the
-layout, and the control, temporary storage, head movement and
-wiring costs of a bit machine.
+program and the indicated list transfers. This estimate starts
+with the input layout and key strings. We next account for the
+construction of those strings.
+
+\paragraph{Canonical keys from raw fields (unverified Lean draft).}
+Fix the dimensions $b,u,v$ and word width $w$ above. The input
+is the payload of a row before canonicalization. Its length is
+$d_{uv}=2b+v+(b+3v)w$. First compute two Boolean tables.
+For each occurrence and possible vertex, compare both endpoints
+with the vertex. Each comparison uses $w$ XORs and $w$ ORs for a
+mismatch flag. Complement the conjunction of the two flags to
+obtain incidence, including for coincident ends. For each ordered
+pair of tokens, test whether the second rank is at least the first
+by a carry comparison. The common bias cancels. Conjoin the result
+with both activity bits, taking every occurrence to be active.
+Together with the unchanged masks and selection flags, this is
+exactly the decoded summary. Its gate cost is
+\[
+ R_{uv}=v(b+u)(4w+2)+(b+v)^2(6w+2).
+\]
+
+List the $N_{uv}$ raw rows of these dimensions in the
+lexicographic order of their fields, using numeric order for the
+indices. The list depends only on the dimensions. It contains
+no precomputed canonical labels. Decode each candidate once.
+For each pair of permutations of the private vertices and
+occurrences, compare the candidate pulled back along the two
+permutations with the input summary. The bag positions stay fixed.
+The number of compared bits and the cost per pair are
+\[
+ I_{uv}=2b+v(b+u)+v+(b+v)^2,\qquad T_{uv}=2I_{uv}+9 .
+\]
+Indeed, in each of the five fields OR the bitwise XORs starting
+at false and complement the result. Four ANDs combine the fields.
+OR the $u!v!$ answers starting at false. The candidate passes
+exactly when it presents the input summary up to renaming.
+
+Scan the candidates backwards, replacing the output payload at
+every hit by a switch costing $3d_{uv}$ gates. The input itself
+passes, so the first passing row in forward order determines the
+result. This is the minimum defining the canonical row, even for
+reversed endpoints, unused ranks and ties. Attach the two unary
+dimensions as constants. The number of gates, including all failed
+tests and switches, is
+\[
+ \Gamma_{uv}=R_{uv}+N_{uv}
+ \bigl(R_{uv}+u!v!(T_{uv}+1)+3d_{uv}\bigr).
+\]
+The formula also holds for arbitrary bits of the stated width.
+The identification of the result with a key uses a row encoding.
+
+At a node take the raw outputs of its local branches on the
+completed child tables. Canonicalizing them recovers the ordered
+incoming list, including duplicates. At an introduction the
+unchanged child row is already canonical. The other branches
+use the row before the final application of the key map. Extending
+a list by a child factor changes only its values, so this argument
+also applies to both extensions at a join.
+
+Pair the raw fields with the operations of the assembler in order.
+The list lengths agree by the preceding correspondence. In the
+right fold, store keys as bit strings. At each insertion the
+comparison with each stored key has the same outcome as equality
+of the canonical rows. Thus the first hit issues the very same
+competition on the same registers. A miss appends the same
+reference. Induction gives the full instruction list, the ordered
+table of references and the comparison count for the node.
+The five cases of the assembler supply the ordered operations.
+The final query constructs the initial key and reads back the same
+output reference, including the disabled default on a miss.
+
+For $u,v\le 3b$, the raw row count and the permutation count
+are each at most $S$. Their product is at most $S^2\le 2^A$.
+Let $Y_b$ be $2R_{uv}+T_{uv}+1+3d_{uv}$ at $u=v=3b$.
+The width $w$ is constant throughout this range, so
+$\Gamma_{uv}\le Y_b2^A$. Price one construction per emission,
+including every carried row, and one more for the root query.
+With at most $2^A$ emissions per node, this adds a total
+$P_{\rm can}\le (D+1)Y_b2^{2A}$. Hence
+\[
+\begin{aligned}
+ &P_{\rm can}+2g+P_{\rm key}+\Phi_a(r)+X_\ell(r)\\
+ &\qquad\le 2|V|^2+
+ \bigl((D+1)(Y_b+L_b)+\Phi_a(3D)+X_\ell(3D)\bigr)2^{2A}.
+\end{aligned}
+\]
+This counts gates with fixed wiring, constants and fan-out free.
+The per-node comparison uses the existing assembler for the
+operation order and the recurrence for raw fields. It does not
+charge for producing those inputs, generating the fixed lists
+or preparing the sorted edge layout. Control, working storage,
+head movement and wiring on a bit machine also remain to be priced.
 
 \paragraph{Bit implementation on a supplied decomposition (written only).}
 Let $N$ be the binary input length including the explicit graph,
@@ -2369,6 +2465,19 @@ the thirteen trees and charged 7,339,603 comparison gates across
 81,990 insertion tests and thirteen root tests. These finite checks
 share the Python assembler and slot transitions.
 
+A further replay evaluated the canonicalization circuit on all
+27,386 raw rows of fourteen nonempty small dimension triples.
+For a separate minimum calculation, sort each endpoint pair,
+set inactive ranks to zero, replace live ranks by their indices
+among the distinct live values and minimize over both renamings.
+This gives the least presentation for each naming because the
+$j$th distinct live value in increasing order must be at least
+$j-1$. The circuit and the direct calculation agreed on all rows,
+with 1,356 distinct outputs. The formula for the number of gates
+agreed in every dimension. Across 1,061 batches the two insertion
+procedures agreed on every collision, operand and stored reference.
+The replay shares the earlier Python writer and elementary gates.
+
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
 given per-matching cancellation. Exact conditioned counts give an
@@ -2386,7 +2495,8 @@ are disjoint and their union is the total loss. The link to actual
 numbered positions and the resulting histogram and indexing statements
 are unverified drafts, as are the schedule-wide incidence maps and
 the fixed circuits, register programs, direct assembly, serialization,
-key comparisons and binary evaluation and indexing bounds.
+canonicalization, key comparisons and binary evaluation and indexing
+bounds.
 A uniform bit-time proof, construction of a nice
 decomposition from a general decomposition and generation of random
 bits remain open in Lean.
