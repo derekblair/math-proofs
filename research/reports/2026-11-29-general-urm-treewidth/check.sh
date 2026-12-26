@@ -50,6 +50,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCutComplete \
         URMCutOptimum \
         URMCutSource \
+        URMIncTests \
         URMLevelOrder \
         URMLevelRoute \
         URMLevelMix \
