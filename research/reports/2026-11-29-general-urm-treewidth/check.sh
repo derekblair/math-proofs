@@ -19,12 +19,13 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTransition URMGraphPaths URMGraphSafety URMSubtreeWitness URMEndpointOrders \
         URMRescale URMJoinForest URMOutput URMRowJoin URMTable URMCanonical URMRowForest \
         URMIntroduce URMClean URMSlots URMForget URMEdge URMNumbering URMNumberedSafe \
-        URMVisibleMerge URMClassMerge URMPinnedChains URMCodeFibers URMChoice URMRecurrence \
-        URMReadout URMProgram URMReachable URMSize URMVisits URMSchedule URMSlotRead \
-        URMContributions URMCoverage URMSelection URMHistory URMHistorySize URMEmptyScan \
-        URMActivity URMArithmetic URMBitBounds URMCollectionCost URMTermBudget \
-        URMPartialBuckets URMSearchCost URMBatches URMBatchCount URMRootMass URMScoreCells \
-        URMRootReduction URMOracle URMIndex URMBestOracle; do
+        URMVisibleMerge URMClassMerge URMPinnedChains URMCodeFibers URMRankLoss \
+        URMClassProjection URMChoice URMRecurrence URMReadout URMProgram URMReachable \
+        URMSize URMVisits URMSchedule URMSlotRead URMContributions URMCoverage URMSelection \
+        URMHistory URMHistorySize URMEmptyScan URMActivity URMArithmetic URMBitBounds \
+        URMCollectionCost URMTermBudget URMPartialBuckets URMSearchCost URMBatches \
+        URMBatchCount URMRootMass URMScoreCells URMRootReduction URMOracle URMIndex \
+        URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
   ' _ "$olean_dir" "$dir"
