@@ -31,12 +31,37 @@ def pick (g : List ℕ) (k : ℕ) (z : ℕ × ℕ) : Pick :=
 def candidates (g : List ℕ) (k d t : ℕ) :=
   chooseRows k d t ((allRows g).map (pick g k))
 
-def respects (g : List ℕ) (k : ℕ) (xs : List ℕ) : Bool :=
-  (allRows g).all fun z =>
+def passes (tests : List (ℕ × ℕ)) (k : ℕ) (xs : List ℕ) : Bool :=
+  tests.all fun z =>
     decide (z.2 + (xs.filter fun a => z.1 &&& a == 0).length ≤ k+1)
+
+def respects (g : List ℕ) (k : ℕ) (xs : List ℕ) : Bool :=
+  passes (allRows g) k xs
 
 def completions (g : List ℕ) (k d t : ℕ) :=
   (candidates g k d t).filter (respects g k)
+
+/-- For a coverage proof it suffices to number a superset of the completions.
+Require both the mask and its size to occur in the independent-set search. -/
+def validTests (g : List ℕ) (tests : List (ℕ × ℕ)) : Bool :=
+  tests.all fun z => decide (z ∈ allRows g)
+
+def screened (g : List ℕ) (k d t : ℕ) (tests : List (ℕ × ℕ)) :=
+  (candidates g k d t).filter (passes tests k)
+
+theorem mem_screened {g xs : List ℕ} {k d t : ℕ} {tests : List (ℕ × ℕ)}
+    (sub : validTests g tests = true) (mem : xs ∈ completions g k d t) :
+    xs ∈ screened g k d t tests := by
+  unfold completions at mem
+  obtain ⟨i,ok⟩ := List.mem_filter.mp mem
+  unfold respects passes at ok
+  unfold validTests at sub
+  unfold screened
+  refine List.mem_filter.mpr ⟨i,?_⟩
+  unfold passes
+  apply List.all_eq_true.mpr
+  intro z j
+  exact List.all_eq_true.mp ok z (of_decide_eq_true (List.all_eq_true.mp sub z j))
 
 noncomputable section
 open scoped Classical

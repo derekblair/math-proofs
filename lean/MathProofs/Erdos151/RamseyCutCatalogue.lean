@@ -14,6 +14,28 @@ def coversCuts (g : List ℕ) (k d t n : ℕ) (graphs : List (List ℕ))
     cert.any fun c => ((decide (xs = c.1) && decide (c.2.1 ∈ graphs)) &&
       decide (c.2.1.length = n)) && matchesOrder g xs c.2.1 c.2.2
 
+/-- Check an ordered certificate once, independently of the row search.
+This avoids scanning the record list again for every surviving tuple. -/
+def recordsValid (g : List ℕ) (n : ℕ) (graphs : List (List ℕ)) (cert : List Record) :=
+  cert.all fun c => (decide (c.2.1 ∈ graphs) && decide (c.2.1.length = n)) &&
+    matchesOrder g c.1 c.2.1 c.2.2
+
+theorem coversCuts_of_screen {g : List ℕ} {k d t n : ℕ} {graphs : List (List ℕ)}
+    {cert : List Record} (tests : List (ℕ × ℕ)) (sub : validTests g tests = true)
+    (rows : screened g k d t tests = cert.map Prod.fst)
+    (ok : recordsValid g n graphs cert = true) : coversCuts g k d t n graphs cert = true := by
+  unfold coversCuts
+  apply List.all_eq_true.mpr
+  intro xs i
+  have hit := mem_screened sub i
+  rw [rows] at hit
+  obtain ⟨c,j,rfl⟩ := List.mem_map.mp hit
+  unfold recordsValid at ok
+  have good := List.all_eq_true.mp ok c j
+  refine List.any_eq_true.mpr ⟨c,j,?_⟩
+  simp only [Bool.and_eq_true,decide_eq_true_eq] at good ⊢
+  exact ⟨⟨⟨rfl,good.1.1⟩,good.1.2⟩,good.2⟩
+
 noncomputable section
 open scoped Classical
 

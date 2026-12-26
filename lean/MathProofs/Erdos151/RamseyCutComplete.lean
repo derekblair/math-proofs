@@ -63,7 +63,7 @@ theorem respects_rows (h : Thin G S (k+1)) (m : v ∈ S)
     (r : Layout G (dual G S v) g f) {bits : V → ℕ} (enc : CoversRows G S v g f bits)
     {ws : List V} (nd : ws.Nodup) (allW : ws.toFinset = neighborsIn G S v) :
     respects g k (ws.map bits) = true := by
-  unfold respects
+  unfold respects passes
   apply List.all_eq_true.mpr
   intro z l
   obtain ⟨T,sub,ind,card,c⟩ := r.all_sound l

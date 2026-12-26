@@ -22,9 +22,8 @@ EMPTY = [(19, 36, 14, 14), (20, 43, 14, 80), (20, 43, 15, 0),
          (21, 52, 14, 1264)]
 
 
-def candidates(g, k, d, t):
+def pair_leaves(sets, k, d, t):
     """Use the same mask order within each size, allowing equal masks."""
-    sets = independent_sets(g, k)
     options = [(i, a) for i, group in enumerate(sets) for a in sorted(group)]
     hits = {a: sum(1 << i for i, x in enumerate(sets[k]) if not a & x)
             for _, a in options}
@@ -43,7 +42,12 @@ def candidates(g, k, d, t):
             for rest in visit(tail, slots-1, budget-size):
                 yield (a,) + rest
 
-    for rows in visit(options, d, t):
+    yield from visit(options, d, t)
+
+
+def candidates(g, k, d, t):
+    sets = independent_sets(g, k)
+    for rows in pair_leaves(sets, k, d, t):
         assert sum(x.bit_count() for x in rows) == t
         # Count all misses of each independent set directly.
         excess = max(i + sum(not x & a for a in rows) - (k+1)

@@ -12,6 +12,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from cut_witnesses import witnesses
 from tight_chain import FAMILY, build, candidates, numbering
 from floor_extensions import FLOORS, canonical, extensions, graphs, valid
 
@@ -63,7 +64,7 @@ def define(lines, n, e, group):
 
 
 def branch(lines, base, k, n, e, q, c, target, number, special=False):
-    """One kernel decision per input graph. A numbering lists target slots in order."""
+    """Use ordered certificates for the large final branches."""
     family, smaller = base
     group, names = target
     d = n-q-1
@@ -71,9 +72,10 @@ def branch(lines, base, k, n, e, q, c, target, number, special=False):
     label = f'{tag(n,e)}_{tag(q,c)}'
     checks = []
     images = set()
+    ordered = k == 6 and e >= 51
     leaves = total = 0
     for j, (g, name) in enumerate(smaller.items()):
-        records, full = [], set()
+        records, full = {}, set()
         for rows, excess in candidates(g, k-1, d, t):
             leaves += 1
             if excess > 0:
@@ -88,15 +90,22 @@ def branch(lines, base, k, n, e, q, c, target, number, special=False):
             images.add(key)
             slots = ['root' if x == n-1 else f'inner {x}' if x < q else f'spoke {x-q}'
                      for x in order]
-            records.append(f'({list(rows)}, {names[key]}, [{", ".join(slots)}])')
+            records[rows] = f'({list(rows)}, {names[key]}, [{", ".join(slots)}])'
         assert full == set(extensions(g, k, d, t, 0))
         total += len(records)
         cert = f'orders{label}_{j}'
         ck = f'check{label}_{j}'
         checks.append(ck)
-        lines.extend([f'def {cert} : List Record :=', '  ['+',\n   '.join(records)+']', '',
+        proof = '  by decide +kernel'
+        entries = records.values()
+        if ordered:
+            tests = witnesses(g, k-1, d, t, records)
+            entries = [records[x] for x in sorted(records)]
+            lines.extend([f'def tests{label}_{j} : List (ℕ × ℕ) := {tests}', ''])
+            proof = f'  by apply coversCuts_of_screen tests{label}_{j} <;> decide +kernel'
+        lines.extend([f'def {cert} : List Record :=', '  ['+',\n   '.join(entries)+']', '',
                       f'theorem {ck} : coversCuts {name} {k-1} {d} {t} {n} {group} {cert} = true :=',
-                      '  by decide +kernel', ''])
+                      proof, ''])
     proof = 'Checked.nil'
     for ck in reversed(checks):
         proof = f'Checked.cons {ck} ({proof})'
@@ -188,6 +197,8 @@ def main():
     seen = set()
     for n, e, q, c, expected in FINAL:
         lines = header('CutFive', 'RowCatalogue')
+        if e >= 51:
+            lines.extend(['set_option Elab.async false', ''])
         num, images = branch(lines, groups[q, c], 6, n, e, q, c, ('catalogue', catalogue),
                              known.get((q, c)), special=q == 14)
         assert num == expected
