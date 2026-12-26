@@ -133,6 +133,7 @@ import MathProofs.DyadicRank.ProjectionWrite
 import MathProofs.DyadicRank.ProjectionPass
 import MathProofs.DyadicRank.ProjectionRead
 import MathProofs.DyadicRank.RamOpening
+import MathProofs.DyadicRank.RamRate
 import MathProofs.DyadicRank.DirectStream
 import MathProofs.DyadicRank.DirectQuery
 

@@ -56,6 +56,12 @@ open scoped Classical
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.control_directory
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.pass_total
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramOpen_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.side_bound
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.directory_bound_linear
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.setup_le_units
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramLimit_rows
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramLimit_exponent
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.ramOpen_exponent
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.storedSlice_eq
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.storedTree_eq
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.stored_opening
@@ -2601,7 +2607,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 245 && checked > 0 do
+  unless modules == 246 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
