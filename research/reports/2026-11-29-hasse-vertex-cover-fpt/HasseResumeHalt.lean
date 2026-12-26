@@ -70,8 +70,14 @@ private theorem header_halt (prior : List Cut) (d : Cut) (rest : List Cut)
   rw [← Replay.initial_eq (K := Private)] at tr
   rw [fromHeader, if_pos live, Option.some.injEq, Replay.view_halt_iff tr]
   refine and_congr ?_ Iff.rfl
-  simp only [entryTime, remaining, outside, List.map_append, List.sum_append,
-    List.length_append, List.map_cons, List.sum_cons, List.length_cons, Nat.add_mul, Nat.one_mul]
+  have splitTime : outside last (prior ++ d :: rest) +
+      ((prior ++ d :: rest).map (literalCost I)).sum + (prior ++ d :: rest).length * extra =
+      entryTime I extra prior d + literalCost I d + outside last rest +
+        (rest.map (literalCost I)).sum + rest.length * extra := by
+    simp only [entryTime, outside, List.map_append, List.sum_append,
+      List.length_append, List.map_cons, List.sum_cons, List.length_cons]
+    ring
+  rw [splitTime, remaining]
   omega
 
 /-- The two sharp thresholds measure fuel *after* the selected

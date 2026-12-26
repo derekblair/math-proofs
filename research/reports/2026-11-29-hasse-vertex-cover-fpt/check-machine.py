@@ -49,7 +49,7 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "Segment.check_trace", "Segment.both_traces", "Segment.both_cutoffs", "Segment.both_machines",
            "Segment.complete", "Segment.accepts_iff", "Segment.canonical_existsUnique",
            "Segment.literalCall_spec", "Segment.literalCost_clock", "Segment.literal_decomposition",
-           "Segment.checked_entry", "Segment.resumeNth", "Segment.resume_both",
+           "Segment.checked_entry", "Segment.resumeNth", "Segment.resume_both", "Segment.resume_available",
            "Segment.next_entry", "Segment.adjacent_returns",
            "Segment.resume_halt", "Segment.resume_return", "Segment.last_return",
            "Segment.automatic_spec", "Segment.literal_times", "Segment.literal_delay",

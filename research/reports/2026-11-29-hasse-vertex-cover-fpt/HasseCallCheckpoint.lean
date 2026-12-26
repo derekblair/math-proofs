@@ -134,5 +134,38 @@ theorem resume_both (I : Input) (pos : 0 < (Exec.core I).length)
   exact ⟨valid, lower, resume_checked prior d rest ok.1 elapsed fuel,
     resume_checked prior d rest ok.2 elapsed fuel⟩
 
+/-- Throughout the common lower bound, availability depends only on
+the branch and the visit index. A halted caller is still a successful
+observation. Missing calls and expired checkpoints are rejected. -/
+theorem resume_available (site : Site P pairedInterpolation) (I : Input)
+    (i elapsed fuel : ℕ) (small : elapsed ≤ 2^2422) :
+    (resumeNth site I i elapsed fuel).isSome = true ↔
+      0 < (Exec.core I).length ∧ (Exec.core I).length < I.n ∧ i < (Exec.candidates I).card := by
+  have size := (automatic_spec I).2.2
+  have len : ((automatic I).result.cuts.drop i).length =
+      (automatic I).result.cuts.length - i := by rw [List.length_drop]
+  cases atIndex : (automatic I).result.cuts.drop i with
+  | nil =>
+    rw [atIndex, List.length_nil] at len
+    have miss : ¬ (0 < (Exec.core I).length ∧ (Exec.core I).length < I.n ∧
+        i < (Exec.candidates I).card) := by
+      rintro ⟨pos, lt, index⟩
+      rw [if_pos (And.intro pos lt)] at size
+      omega
+    rw [resumeNth, atIndex]
+    exact iff_of_false Bool.false_ne_true miss
+  | cons d rest =>
+    rw [atIndex, List.length_cons] at len
+    have proper : 0 < (Exec.core I).length ∧ (Exec.core I).length < I.n := by
+      by_contra bad
+      rw [if_neg bad] at size
+      omega
+    rw [if_pos proper] at size
+    obtain ⟨valid, bound, _, _⟩ := resume_both I proper.1 proper.2 i d rest atIndex elapsed fuel
+    have live := (Replay.checkpoint_live (literalCost_clock I d valid) (callCells_eq I d)
+      elapsed).mpr (small.trans bound)
+    simp only [resumeNth, atIndex, Replay.resume, if_pos live]
+    exact iff_of_true rfl ⟨proper.1, proper.2, by omega⟩
+
 end SampleSweep.Segment
 end HasseCounting.Stack
