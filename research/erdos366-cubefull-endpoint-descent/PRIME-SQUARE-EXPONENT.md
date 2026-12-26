@@ -1,0 +1,7 @@
+# A sharper condition on odd-prime square exponents
+
+For any globally least hypothetical positive consecutive cube-full pair, suppose its upper member is a perfect p²-th power a^(p²), with p an odd prime. Then a≡1 mod p but a≠1 mod p². Likewise if its lower member is a perfect p²-th power a^(p²), then a≡−1 mod p but a≠−1 mod p². This restricts the base a of the p²-th power; it does not conclude that such an endpoint cannot occur.
+
+For the upper-member case set v=a^p. Its positive prime valuations are all at least p≥3, so v is cube-full. The factor v−1 divides the adjacent old member v^p−1. Each prime of v−1 other than p has the same valuation in the old member (its cofactor is congruent to p). If p does not divide v−1, the pair v−1,v is smaller and cube-full. If p does divide v−1 then a≡1 mod p, and v_p(v−1)=v_p(a−1)+1 by LTE. If v_p(a−1)≥2, again v−1 is cube-full and gives a smaller pair. Only v_p(a−1)=1 can remain. For the lower member use v+1 as the divisor of v^p+1, then apply the same facts to −a to obtain v_p(a+1)=1. For a possible upper perfect fourth power a⁴, if a is square-full then v=a² is cube-full; either v−1 is odd or v₂(v−1)≥3, so the same p=2 minus-branch argument excludes that case from any globally least pair.
+
+These restrictions strengthen the cube-prime-exponent descent in one explicitly stated family. No claimed results for arbitrary endpoints or the existence question; no Lean or listing speedup. The numerical replay is illustrative of the exact prime-valuation identity, not a search for actual consecutive cube-full integers.

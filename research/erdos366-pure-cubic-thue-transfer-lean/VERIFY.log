@@ -1,0 +1,40 @@
+CubefullThue.Normalization.quot_eq (N : Normalization) : N.r / N.d = N.c
+CubefullThue.Normalization.J_quot_eq (N : Normalization) : N.r ^ 2 / N.d ^ 3 = N.J
+CubefullThue.Normalization.original_parameter (N : Normalization) : N.q * N.r ^ 2 = N.d ^ 3 * N.D₀
+CubefullThue.Normalization.forward {N : Normalization} {s a b : ℤ} (h : N.CubePair s a b) : N.ThuePoint s (N.c * b) a
+CubefullThue.Normalization.reverse {N : Normalization} {s X Y : ℤ} (h : N.ThuePoint s X Y) :
+  N.CubePair s Y (X / N.c) ∧ N.c * (X / N.c) = X
+CubefullThue.Normalization.consecutive_endpoints {N : Normalization} {s X Y : ℤ} (hs : s = 1 ∨ s = -1)
+  (h : N.ThuePoint s X Y) :
+  have U := N.q * Y ^ 3;
+  have V := N.r * (X / N.c) ^ 3;
+  0 < U ∧ 0 < V ∧ (V = U + 1 ∨ U = V + 1)
+CubefullThue.Normalization.exists_iff (N : Normalization) (s : ℤ) : (∃ a b, N.CubePair s a b) ↔ ∃ X Y, N.ThuePoint s X Y
+CubefullThue.Normalization.signed_iff (N : Normalization) (s X Y : ℤ) :
+  X ^ 3 - N.D₀ * Y ^ 3 = s * N.J ↔ (-X) ^ 3 - N.D₀ * (-Y) ^ 3 = -s * N.J
+CubefullThue.ofResidual (q B C : ℤ) (hq : 0 < q) (hB : 0 < B) (hC : 0 < C) : Normalization
+CubefullThue.radical_of_residual {B C : ℕ} (hB : Squarefree B) (hC : Squarefree C) (hBC : B.Coprime C) :
+  UniqueFactorizationMonoid.radical (B * C ^ 2) = B * C
+CubefullThue.signed_cube_neighbor_iff {C n : ℤ} (hC : 0 < C) :
+  (|C ^ 3 - 1| = n ↔ n + 1 = C ^ 3) ∧ (|(-C) ^ 3 - 1| = n ↔ n = C ^ 3 + 1)
+CubefullThue.eisen_coeff_cubic (u v a b : ℤ) :
+  (eisenMul (u, v) (eisenCube a b)).2 = v * a ^ 3 + 3 * (u - v) * a ^ 2 * b - 3 * u * a * b ^ 2 + v * b ^ 3
+CubefullThue.eisen_norm_mul (x y : ℤ × ℤ) : eisenNorm (eisenMul x y) = eisenNorm x * eisenNorm y
+CubefullThue.eisen_thue_recover {u v a b : ℤ}
+  (h : v * a ^ 3 + 3 * (u - v) * a ^ 2 * b - 3 * u * a * b ^ 2 + v * b ^ 3 = -1) :
+  have t := (eisenMul (u, v) (eisenCube a b)).1;
+  eisenMul (u, v) (eisenCube a b) = (t, -1) ∧ t ^ 3 - 1 = (t - 1) * (eisenNorm (u, v) * eisenNorm (a, b) ^ 3)
+'CubefullThue.Normalization.quot_eq' depends on axioms: [propext]
+'CubefullThue.Normalization.J_quot_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullThue.Normalization.original_parameter' depends on axioms: [propext]
+'CubefullThue.Normalization.forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullThue.Normalization.reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullThue.Normalization.consecutive_endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullThue.Normalization.exists_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullThue.Normalization.signed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullThue.ofResidual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullThue.radical_of_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullThue.signed_cube_neighbor_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubefullThue.eisen_coeff_cubic' depends on axioms: [propext, Quot.sound]
+'CubefullThue.eisen_norm_mul' depends on axioms: [propext, Quot.sound]
+'CubefullThue.eisen_thue_recover' depends on axioms: [propext, Classical.choice, Quot.sound]
