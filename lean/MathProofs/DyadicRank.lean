@@ -102,6 +102,7 @@ import MathProofs.DyadicRank.CountView
 import MathProofs.DyadicRank.ScreenedInverse
 import MathProofs.DyadicRank.ProjectionMoves
 import MathProofs.DyadicRank.ProjectionRate
+import MathProofs.DyadicRank.SharedSquare
 import MathProofs.DyadicRank.DirectSlice
 import MathProofs.DyadicRank.DirectTree
 import MathProofs.DyadicRank.DirectStream
