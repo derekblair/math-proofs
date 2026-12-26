@@ -1373,6 +1373,7 @@ open Lean
 #print axioms HasseCounting.Stack.Points.gridExp_le
 #print axioms HasseCounting.Stack.Points.bound_gridOfCost
 #print axioms HasseCounting.Stack.Points.gridFactor_primitive
+#print axioms HasseCounting.Stack.Points.gridOfCost_labels
 #print axioms HasseCounting.Stack.Points.gridOfCost_bound
 #print axioms HasseCounting.Stack.Points.two_pow_le
 #print axioms HasseCounting.Stack.Points.interpCost_bound
@@ -2337,6 +2338,10 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.pairedSample_runs
 #print axioms HasseCounting.Stack.SampleSweep.pairedSweep_prim
 #print axioms HasseCounting.Stack.SampleSweep.pairedSweep_runs
+#print axioms HasseCounting.Stack.SampleSweep.pairedInterpolation
+#print axioms HasseCounting.Stack.SampleSweep.pairedInterpolation_eq
+#print axioms HasseCounting.Stack.SampleSweep.pairedInterpolation_prim
+#print axioms HasseCounting.Stack.SampleSweep.pairedInterpolation_runs
 #print axioms HasseCounting.Stack.SampleSweep.pairedEvaluation_degree
 #print axioms HasseCounting.Stack.SampleSweep.countingTime_four
 #print axioms HasseCounting.Stack.SampleSweep.countingTime

@@ -152,6 +152,35 @@ theorem pairedSweep_runs (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
   (round_runs I j _ pairedSample (pairedSample_runs I k hk j hj hv)).mono
     (round_bound I hk pairedPrograms.multiplier 7 _ le_rfl)
 
+/-- A full interpolation round on the controller's stacks. The grid
+and width builders run before any calls to the retained-sample kernel. -/
+def pairedInterpolation : Flow Bus :=
+  .seq (Layout.gridOf layout)
+    (.seq (mounted prepare pairedSample) (Lagrange.lagrangeFlow lag (.work .wd) (.work .out)))
+
+theorem pairedInterpolation_eq :
+    Flow.seq (Layout.gridOf layout) (Points.pointOf (stage pairedPrograms)).flow =
+      pairedInterpolation := rfl
+
+theorem pairedInterpolation_prim :
+    Nat.Primrec (fun k => Points.gridFactor k + pointFactor pairedPrograms k) :=
+  plus Points.gridFactor_primitive (pointFactor_prim pairedPrograms)
+
+/-- Start with the census and output word length. No mask, pair width
+or list of points is supplied. Only the output stack changes. -/
+theorem pairedInterpolation_runs (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
+    (j : ℕ) (hj : j < Loop.rounds I) (hv : Loop.valid I j = true)
+    (B : Store Bus) (hb : ∀ x ∈ scratch, B x = []) (ho : B (.work .out) = []) :
+    RunsLE pairedInterpolation (rest I j B)
+      (Function.update (rest I j B) (.work .out)
+        (enc (Points.interpWidth I.n) (Cons.interpNat (Points.order I j))))
+      ((Points.gridFactor k + pointFactor pairedPrograms k) * (I.n+1)^8) := by
+  have bound := pointCost_labels pairedPrograms I k hk
+  rw [pairedPrograms_degree] at bound
+  rw [← pairedInterpolation_eq, Nat.add_mul]
+  exact (Points.interpOf_runs (Points.pointOf (stage pairedPrograms)) loop_inj I j hj hv B hb ho).mono
+    (Nat.add_le_add (raise (Points.gridOfCost_labels I hk) (Nat.succ_pos _) (show 3 ≤ 8 by decide)) bound)
+
 theorem pairedEvaluation_degree : pairedEvaluation.exponent = 4 := by
   change evaluationDegree pairedPrograms.degree = 4
   rw [pairedPrograms_degree]

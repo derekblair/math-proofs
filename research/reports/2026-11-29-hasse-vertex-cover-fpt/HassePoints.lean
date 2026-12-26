@@ -1400,26 +1400,29 @@ theorem gridFactor_primitive : Nat.Primrec gridFactor :=
       (HasseCounting.power (HasseCounting.plus (HasseCounting.times (Nat.Primrec.const 2)
         Nat.Primrec.id) (Nat.Primrec.const 1)) (Nat.Primrec.const 4)))
 
-/-- For a core of at most `2k` entries, the grid stage costs at most `gridFactor k`
-times the cube of the input length and one. -/
-theorem gridOfCost_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
-    Layout.gridOfCost (Exec.core I).length I.n ≤ gridFactor k * ((encodeInput I).length + 1)^3 := by
+/-- The grid setup, tables and all minor tests in the number of labels. -/
+theorem gridOfCost_labels (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
+    Layout.gridOfCost (Exec.core I).length I.n ≤ gridFactor k * (I.n+1)^3 := by
   have hl : (Exec.core I).length = (chosen I).card := by
     rw [(Exec.core_perm I).length_eq,Finset.length_toList]
   have hh : (Exec.core I).length ≤ 2*k := hl ▸ chosen_le hk
   have h1 : gridExp (Exec.core I).length + 2 ≤ 2^8*((Exec.core I).length+1)^4 := gridExp_le _
   have h2 : 2^8*((Exec.core I).length+1)^4 ≤ 2^8*(2*k+1)^4 :=
     Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 4)
-  have hL : I.n + 1 ≤ (encodeInput I).length + 1 := by
-    rw [HasseVertexCoverFPT.input_length]
-    omega
   calc Layout.gridOfCost (Exec.core I).length I.n
       ≤ 2^(gridExp (Exec.core I).length + 2) * (I.n+1)^3 := bound_gridOfCost _ _
     _ ≤ 2^(2^8*(2*k+1)^4) * (I.n+1)^3 :=
       Nat.mul_le_mul_right _ (two_pow_mono (h1.trans h2))
-    _ ≤ 2^(2^8*(2*k+1)^4) * ((encodeInput I).length + 1)^3 :=
-      Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hL 3)
-    _ = gridFactor k * ((encodeInput I).length + 1)^3 := rfl
+    _ = gridFactor k * (I.n+1)^3 := rfl
+
+/-- For a core of at most `2k` entries, the grid stage costs at most `gridFactor k`
+times the cube of the input length and one. -/
+theorem gridOfCost_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
+    Layout.gridOfCost (Exec.core I).length I.n ≤ gridFactor k * ((encodeInput I).length + 1)^3 := by
+  have hL : I.n + 1 ≤ (encodeInput I).length + 1 := by
+    rw [HasseVertexCoverFPT.input_length]
+    omega
+  exact (gridOfCost_labels I hk).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hL 3))
 
 end GridBound
 
