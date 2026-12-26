@@ -65,7 +65,7 @@ theorem Rep.forget {u : V} {g : V → Fin (t+1)} (rep : Rep M td g x ρ φ)
       exact rep.ranks _ (old v)
     have shift : cuts (rowNet x φ) (side s n) =
         cuts (all (Forget.pairs x (g u)) (Numbering.scaled φ ∘ segment x)) (common s n 1) := by
-      refine rename _ _ _ _ (Forget.move (g u)) id
+      refine rename_cuts _ _ _ _ (Forget.move (g u)) id
         (Function.LeftInverse.injective (Forget.undo_move (g u))) ?_
         (fun _ _ => trivial) (fun i _ => ⟨i,trivial,rfl⟩) (fun _ => .inl rfl) (fun _ => rfl)
       intro v

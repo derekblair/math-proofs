@@ -16,10 +16,10 @@ theorem shows_of_raw (x : Row b n m) (s : B → Fin b) {v : B → ℚ}
     {K : Finset ℚ} {F : Signature B} (φ : ℚ ↪o ℚ)
     (active : ∀ a, x.1 (s a) = true)
     (rank : ∀ a, φ (vertexRank x (s a) : ℚ) = v a)
-    (set : readRanks x φ = K) (view : cuts (rowNet x φ) (side s n) = F) :
+    (read : readRanks x φ = K) (view : cuts (rowNet x φ) (side s n) = F) :
     Shows x s v K F := by
   obtain ⟨ψ,agree,image,eq⟩ := canonical_scale (B := B) x φ
-  exact ⟨ψ,fun a => (agree _ (active a)).trans (rank a),image.trans set,(eq s).trans view⟩
+  exact ⟨ψ,fun a => (agree _ (active a)).trans (rank a),image.trans read,(eq s).trans view⟩
 
 def scale (φ : ℚ ↪o ℚ) (x : ℕ) := φ (x : ℚ)
 
@@ -73,7 +73,7 @@ theorem pack (D A : Finset V) (t : Tree I V) (d : V → Bool) (u : V → ℕ)
     (fun a => hψ (.inl (s a))) ?_ ?_
   · rw [unpack_ranks x r rfl φ ψ hψ]
     exact congrArg (fun S : Finset ℕ => S.image (scale φ)) (Output.pin_values D A t sub u w)
-  refine rename _ _ _ _ (Output.unpack D t) (t.edges.orderEmbOfFin rfl) (unpack_inj D t)
+  refine rename_cuts _ _ _ _ (Output.unpack D t) (t.edges.orderEmbOfFin rfl) (unpack_inj D t)
     (fun _ => rfl) (fun i _ => t.edges.orderEmbOfFin_mem rfl i) ?_
     (fun i => .inl (Output.endpoints_spec D t i)) ?_
   · intro j hj

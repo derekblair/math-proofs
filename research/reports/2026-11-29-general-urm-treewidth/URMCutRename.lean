@@ -5,7 +5,7 @@ namespace URMForestLift.Reduction.Cut
 open Finset Summary Summary.Bits Numbering
 variable {B I V J U : Type}
 
-theorem rename (N : Net I V) (M : Net J U) (p : B → V) (q : B → U)
+theorem rename_cuts (N : Net I V) (M : Net J U) (p : B → V) (q : B → U)
     (v : V → U) (e : I → J) (inj : Function.Injective v)
     (ports : ∀ x, v (p x) = q x) (live : ∀ i, N.used i → M.used (e i))
     (onto : ∀ j, M.used j → ∃ i, N.used i ∧ e i = j)
@@ -102,7 +102,7 @@ theorem canonical_scale (x : Row b n m) (φ : ℚ ↪o ℚ) :
     rintro (i|i)
     · exact ⟨.inl i,rfl⟩
     · exact ⟨.inr (f.symm i),by simp [a]⟩
-  refine rename _ _ _ _ a g inj (fun _ => rfl) (fun _ _ => trivial)
+  refine rename_cuts _ _ _ _ a g inj (fun _ => rfl) (fun _ _ => trivial)
     (fun j _ => ⟨g.symm j,trivial,g.apply_symm_apply _⟩) ?_ ?_
   · intro i
     apply same_of_incidence
@@ -120,7 +120,7 @@ theorem canonical_scale (x : Row b n m) (φ : ℚ ↪o ℚ) :
     rw [bit,rank]
 
 end URMForestLift.Reduction.Cut
-#print axioms URMForestLift.Reduction.Cut.rename
+#print axioms URMForestLift.Reduction.Cut.rename_cuts
 #print axioms URMForestLift.Reduction.Cut.readRanks_eq
 #print axioms URMForestLift.Reduction.Cut.forest_safe
 #print axioms URMForestLift.Reduction.Cut.canonical_scale
