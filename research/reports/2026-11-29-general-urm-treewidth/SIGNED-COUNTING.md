@@ -634,14 +634,82 @@ may repeat edges and must cover $D'\setminus Q$. A further
 restriction can have no solutions, in which case there is no
 legal index. Only introduced edges supply decision positions.
 
-The model allows free constants, wires and fan-out. The draft
-gives existence of a tape for the supplied decomposition. Uniform
-generation of branches, keys, blocks and wiring, parsing an
-external graph representation, testing requirements for nonedges,
-and a sequential bit-machine implementation remain outside the
-gate theorems. The end-to-end time argument is written only.
+The model allows free constants, wires and fan-out. The following
+construction supplies the tape used by the evaluator.
+
+### Direct assembly and serialization (PARTIAL, Lean UNVERIFIED)
+
+[Assembly.build](URMAssemblyTree.lean) threads one instruction
+sequence through the supplied nice tree in postorder. The induction
+invariant relates every table entry to its expression in the fixed
+network for all settings of the ports. A [source](URMAssemblyRef.lean)
+can be a literal, a take input or a result identified by its absolute
+instruction number. Before instruction $j$, number $i<j$ becomes
+register $j-1-i$. A push shifts the register by one and preserves
+the value. The left table at a join therefore survives the whole
+right traversal without a copy of the expressions.
+
+Each [job](URMAssemblyJobs.lean) consists of a local factor and at
+most two child references. The [expansion](URMAssemblyExpand.lean)
+preserves the unrestricted key order, including duplicate emissions.
+The [fold](URMAssemblyCollect.lean) processes the suffix first.
+Emit a skip if needed, then multiply from right to left. A join
+uses two products and has no skip. An edge uses one product and
+at most one skip. [Insertion](URMAssemblyInsert.lean) emits a
+competition at the first equal key or appends the reference on a
+miss. The number of probes equals the earlier `collectionTests`
+counter summed over the unrestricted schedule.
+
+[Assembly.prepare](URMAssemblyMachine.lean) selects the root source.
+[Assembly.generate_spec](URMAssemblyTape.lean) applies the histogram
+and both inverse laws to the resulting program string for any edge
+numbering. [Assembly.checked_spec](URMAssemblyOrder.lean) chooses
+the lexicographic numbering of the sorted endpoint pairs. It tests
+the initial requirements against the introduced edges. A failure
+implies no matching at any weight. Otherwise all positions in order
+suffice for any extra mask pair on those edges.
+
+The [edge selectors](URMAssemblySelectors.lean) can be generated
+by comparing against the forward edge array. [Assembly.serialize](URMAssemblyStream.lean)
+starts with the output pin and prepends the records from newest to
+oldest. It produces the same bit list as the tape layout, with
+$(2r+1)m+r^2$ selector positions, $2r$ opcode bits and $(2r+1)c$
+literal bits.
+
+Write $W=S^2C$ for the per-node bound on incoming rows and
+$A=2J+H$, so $S\le W\le 2^A$. With $D$ nodes the generated
+program has $r\le 3DW$ instructions. Its collection counter is
+$p\le DWS$. With $a=9$ for unranking or $6$ for ranking, put
+$$
+  \Phi_a(r)=U(r)+F(r)+\ell(C(r)+6m+ad).
+$$
+Here $C(r)$ denotes the probe price. The [combined estimate](URMAssemblyCost.lean)
+uses the nonnegative coefficients of this quadratic in $r$ to give
+$$
+  p+\Phi_a(r)\le (D+\Phi_a(3D))2^{2A}.
+$$
+The three counters measure comparisons, bits and gates. They omit
+the final key lookup, input parsing, edge sorting and the preliminary
+subset test. Pricing branch generation, canonicalization and wiring
+in bit operations and implementing the evaluator on a sequential
+machine remain open. End-to-end time is still a written argument.
 
 ## 6. Checks and limits
+
+[urm-assembly-audit.py](urm-assembly-audit.py) ran on the twelve
+earlier fixtures and a star split over a nested join. On 129 nodes
+it processed 2,042 jobs with 81,990 collection comparisons, 59
+competitions and 3,099 instructions. There were 2,372,067 selector
+positions in 2,535,957 bits. Counts are summed once per tree.
+With inputs reversed, 3,057 instructions changed position relative
+to the forward compiler. Matching by node, emission and operation
+gave agreement on all 1,983 table references, 450,582 intermediate
+cells and 1,052 outputs. With sorted inputs the full root results
+agreed with literal enumeration, including 304 feasible answers.
+The guard rejected 2,070 added nonedge requirements. In 594 cases
+the bank alone would have indicated feasibility. The compilers
+share the Python transition generator and the replay uses the
+earlier binary evaluator. These are finite comparisons only.
 
 [urm-routing-audit.py](urm-routing-audit.py) used $B=7$ on the
 twelve static fixtures. The 3,006 instructions yielded 2,521,512

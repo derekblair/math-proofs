@@ -707,7 +707,8 @@ the order of collection. The compiler resolves the root key once.
 with backward register references, a gate bound and a separate
 bound for sequential register reads. The [signed report](SIGNED-COUNTING.md)
 gives the formula, the indexing application and the costs still open.
-Uniform bit time including assembly remains a written argument.
+The direct compiler below makes the program explicit. The cost of
+assembly in bit operations remains a written argument.
 
 ### Bit inputs and index maps (PARTIAL, Lean UNVERIFIED)
 
@@ -725,18 +726,48 @@ the same weight and requirement hypotheses as the fixed program.
 solve, one [count probe](URMRoutingCount.lean) per decision, both mask
 updates and index arithmetic. The decision list consists of fixed
 edge positions and may repeat them. The [signed report](SIGNED-COUNTING.md)
-gives the coverage condition, cost formulas and remaining uniformity
-gap. The new [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-awaits the coordinator's PDF build.
+gives the coverage condition and cost formulas.
 
-The bakkie log for `50c2f988a740` reports two instance errors before
-the unsolved goal in [URMOutput](URMOutput.lean). The source now names
-the row decoder explicitly and supplies the live predicate and proofs
-to [transition_ok](URMTransition.lean). The [verification record](../../../VERIFY-197.md)
-lists the other namespace repairs. A fresh bakkie run must check both
-affected proofs and all downstream declarations.
+### Direct assembly from a nice tree (PARTIAL, Lean UNVERIFIED)
+
+[Assembly.prepare](URMAssemblyMachine.lean) returns code with a
+numbered output pin and a count of the key tests during collection.
+[Assembly.build](URMAssemblyTree.lean) visits each child once. At
+a join it compiles the right subtree after the left and can still
+address every result of the left subtree. Tables contain sources,
+so repeated uses of a child do not expand its expression. The
+[right fold](URMAssemblyCollect.lean) emits at most three instructions
+per incoming row, including a possible competition.
+
+[Assembly.generate](URMAssemblyTape.lean) produces the actual program
+bits for any numbering of the introduced edges. The [serializer](URMAssemblyStream.lean)
+uses just the forward array of edges. [Assembly.checked_spec](URMAssemblyOrder.lean)
+orders edges by their sorted endpoints and checks the initial required
+set before discarding unnumbered positions. The index maps in this
+version visit all positions once. Additional masks are subsets of
+the introduced edges. The same magnitude bound and valid nice tree
+are required. [Assembly.generate_cost](URMAssemblyCost.lean) bounds
+collection comparisons, program length in bits and index gates.
+Branch and key generation, the initial subset test and a sequential
+implementation still need bit costs. The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
+is updated. The PDF awaits the coordinator's build.
+
+The coordinator's bakkie run `verify-20261226e` at `e2383db91aed`
+passed the old failure in [URMOutput](URMOutput.lean) and stopped
+in [URMSlots](URMSlots.lean). The draft now proves terminal membership
+directly in the active case and obtains the child activity agreement
+from [RowJoin.order_spec](URMRowJoin.lean). The [verification record](../../../VERIFY-197.md)
+gives both diagnostics and the scope of the pending recheck.
 
 ### Finite checks
+
+[urm-assembly-audit.py](urm-assembly-audit.py) writes the instructions
+in right-fold order and tests two edge numberings. On thirteen trees
+all 450,582 intermediate cells and 1,052 outputs agreed with the
+forward Boolean compiler after renumbering. In sorted order all
+1,052 outputs agreed with literal enumeration. The initial mask
+test rejected 2,070 additional nonedge requirements. The compilers
+share the Python slot transitions.
 
 [urm-routing-audit.py](urm-routing-audit.py) compared 438,678
 intermediate cells and 924 outputs with the original fixed circuits.
