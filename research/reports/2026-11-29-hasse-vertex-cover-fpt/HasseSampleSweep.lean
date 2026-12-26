@@ -58,7 +58,8 @@ local macro "clear_unit" : tactic => `(tactic| (
 /-- The two moves and the conversion to a word add an exact charge
 around a kernel invocation in its actual table context. -/
 theorem emit_exact (t : ℕ) (rest : List ℕ) (out : List Bool) {ticks : ℕ}
-    (run : let v := bank u (w+1) k rest out
+    (run :
+      let v := bank u (w+1) k rest out
       Runs p (v[point ↦ unary t][z ↦ enc (w+1) t])
         (v[z ↦ enc (w+1) t][total ↦ enc (w+1) (num t)]) ticks) :
     Runs (emit p) (bank u (w+1) k (t::rest) out)
