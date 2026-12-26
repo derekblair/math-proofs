@@ -309,20 +309,18 @@ def sweepCost (h S n cp : ℕ) : ℕ :=
   h^h*((h*(5*h+12+h*(10*h+(2*(2*(h*(2*S+3+1)+h+2)+(2*S+3)) + (5*n*n+3*n+4) + 1)+19))+1+
     (h*(2*h+4)+1)+(cp+2+2*h*h))+h*(2*h+6)+5)+1
 
-/-- The order loop folds the consumer over the core orders. Started on a ready
-store with the tuple at its start, it ends with the consumer's stack after
-every round and every other stack restored. In round `j` on a core order the
-consumer `k` finds the census of the order on `census`, and turns its stack
-`Acc` into `f j` of itself. -/
-theorem loop_runs (hr : Function.Injective r) {I : Input} {s : Store K}
-    (hs : Ready r I (tuple I 0) s) {k : Flow K} {Acc : K} (hA : ∀ x, r x ≠ Acc)
-    (f : ℕ → List Bool → List Bool) {ck : ℕ}
-    (hk : ∀ j < rounds I, valid I j = true →
-      RunsLE k ((stage r I s Acc f j)[r .census ↦ ulist (roundCensus I j)])
-        (((stage r I s Acc f j)[r .census ↦ ulist (roundCensus I j)])
-          [Acc ↦ f j (acc I f (s Acc) j)]) ck) :
-    RunsLE (loopFlow r k) s (s[Acc ↦ acc I f (s Acc) (rounds I)])
-      (sweepCost (Exec.core I).length (ids (Exec.core I)).sum I.n (bodyCost I ck)) := by
+/-- The stores used by both the upper bound and the comparison of
+durations. The word wraps even when the sole tuple is empty. -/
+theorem stage_invariants (hr : Function.Injective r) {I : Input} {s : Store K}
+    (hs : Ready r I (tuple I 0) s) {Acc : K} (hA : ∀ x, r x ≠ Acc)
+    (f : ℕ → List Bool → List Bool) :
+    (∀ j, Ready r I (if j < rounds I then tuple I j else tuple I 0) (stage r I s Acc f j)) ∧
+    (∀ j < rounds I, Ready r I (tuple I j) (stage r I s Acc f j)) ∧
+    (∀ j, stage r I s Acc f j Acc = acc I f (s Acc) j) ∧
+    (∀ j, (stage r I s Acc f (j+1))[r .word ↦ stage r I s Acc f j (r .word)] =
+      (stage r I s Acc f j)[Acc ↦ acc I f (s Acc) (j+1)]) ∧
+    stage r I s Acc f 0 = s ∧
+    stage r I s Acc f (rounds I) = s[Acc ↦ acc I f (s Acc) (rounds I)] := by
   have hA' : ∀ x, Acc ≠ r x := fun x e => hA x e.symm
   have hG : ∀ j, Ready r I (if j < rounds I then tuple I j else tuple I 0)
       (stage r I s Acc f j) := fun j => (hs.word_update hr _).other hA _
@@ -345,6 +343,23 @@ theorem loop_runs (hr : Function.Injective r) {I : Input} {s : Store K}
     funext x
     simp only [stage,ite_eq_right (lt_irrefl (rounds I)),← hs.word]
     chain_at x [r .word,Acc]
+  exact ⟨hG, hG', hGA, hstep, h0, hN⟩
+
+/-- The order loop folds the consumer over the core orders. Started on a ready
+store with the tuple at its start, it ends with the consumer's stack after
+every round and every other stack restored. In round `j` on a core order the
+consumer `k` finds the census of the order on `census`, and turns its stack
+`Acc` into `f j` of itself. -/
+theorem loop_runs (hr : Function.Injective r) {I : Input} {s : Store K}
+    (hs : Ready r I (tuple I 0) s) {k : Flow K} {Acc : K} (hA : ∀ x, r x ≠ Acc)
+    (f : ℕ → List Bool → List Bool) {ck : ℕ}
+    (hk : ∀ j < rounds I, valid I j = true →
+      RunsLE k ((stage r I s Acc f j)[r .census ↦ ulist (roundCensus I j)])
+        (((stage r I s Acc f j)[r .census ↦ ulist (roundCensus I j)])
+          [Acc ↦ f j (acc I f (s Acc) j)]) ck) :
+    RunsLE (loopFlow r k) s (s[Acc ↦ acc I f (s Acc) (rounds I)])
+      (sweepCost (Exec.core I).length (ids (Exec.core I)).sum I.n (bodyCost I ck)) := by
+  obtain ⟨hG, hG', hGA, hstep, h0, hN⟩ := stage_invariants hr hs hA f
   have hs1 : [r .word,r .E,r .bound,r .T,r .F,r .P,r .P',r .X,r .Y,r .X',r .Y',r .R,
       r .Bad].Nodup :=
     List.Nodup.map hr (by decide : [Reg.word,.E,.bound,.T,.F,.P,.P',.X,.Y,.X',.Y',.R,

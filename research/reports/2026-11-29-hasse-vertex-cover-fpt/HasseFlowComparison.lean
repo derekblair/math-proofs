@@ -65,11 +65,8 @@ the common endpoint, so its exact duration cancels in the difference. -/
 theorem extend (h : Compared floor extra p q s t calls) (whole : RunsLE (.seq p r) s u b) :
     Compared floor extra (.seq p r) (.seq q r) s u calls := by
   obtain ⟨v, ⟨_, _, first⟩, last⟩ := whole.splitSeq
-  have left : ∃ a, Runs p s t a := by
-    obtain ⟨a, _, run, _⟩ := h
-    exact ⟨a, run⟩
-  obtain ⟨_, run⟩ := left
-  rw [first.same_end run] at last
+  have run := Exists.choose_spec h
+  rw [first.same_end run.2.1] at last
   exact h.append last
 
 theorem within {pre post : Flow K} {v : Store K} {c : ℕ}
