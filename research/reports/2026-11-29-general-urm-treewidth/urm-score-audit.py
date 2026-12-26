@@ -62,6 +62,7 @@ def replay(program, maps, width, weights, req, ban, stats):
     bias, modulus = 1 << (s-1), 1 << k
     scratch, pending = Counter(), {}
     ref = radix.tables(program, maps, width, weights, req, ban, Counter())
+    signed = radix.slots.evaluate(program, maps, width, weights, req, ban, Counter())
 
     def load(score, residue):
         assert abs(score) < bias
@@ -103,13 +104,16 @@ def replay(program, maps, width, weights, req, ban, stats):
             tab[out] = val
         assert g.count == (len(children)*len(raw)*(10*s+11*k*k)
                            + (len(raw)-len(tab))*(15*s+7*k))
-        assert {key: read(val) for key, val in tab.items()} == next(ref)
+        exact = {key: (w, sum(c << ((m+1)*j) for j, c in poly.items()) % modulus)
+                 for key, (w, poly) in next(signed).items()}
+        assert {key: read(val) for key, val in tab.items()} == next(ref) == exact
         stats["gates"] += g.count
         stats["tables"] += 1
         stats["rows"] += len(tab)
         pending[i] = tab
-    assert next(ref, None) is None
+    assert next(ref, None) is None and next(signed, None) is None
     stats["runs"] += 1
+    return tab.get(((radix.slots.OFF,)*width, ()))
 
 
 def check(edges, bags, stats):
@@ -118,9 +122,27 @@ def check(edges, bags, stats):
     width = max(1, max(len(x.bag) for x in program))
     maps = radix.fiber.schedule(program, width)
     signed = {e: (2**111, -2**111, 7, -9)[i % 4] for i, e in enumerate(edges)}
+    feasible = [s for s in radix.slots.core.matchings(edges)
+                if radix.slots.core.unique_matching(edges, s)]
+    d = len(edges)+1
     for weights, req, ban in [(dict.fromkeys(edges, 0), set(), set()),
-                              (signed, set(), set()), (signed, set(edges[:1]), set(edges[1:2]))]:
-        replay(program, maps, width, weights, req, ban, stats)
+                              (signed, set(), set()), (signed, set(edges[:1]), set(edges[1:2])),
+                              (signed, set(edges[:1]), set(edges[:1]))]:
+        answer = replay(program, maps, width, weights, req, ban, stats)
+        family = {s: sum(weights[e] for e in s) for s in feasible if req <= s and not s & ban}
+        if not family:
+            assert answer is None
+            stats["absent"] += 1
+            continue
+        objective, residue = answer
+        optimum = max(family.values())
+        assert gate.value(objective) - (1 << (len(objective)-1)) == optimum
+        counts = Counter(len(s) for s, w in family.items() if w == optimum)
+        assert len(residue) == d*d
+        for i in range(d):
+            assert gate.value(residue[i*d:(i+1)*d]) == counts[i]
+            stats["fields"] += 1
+        stats["histograms"] += 1
     stats["inputs"] += 1
 
 
@@ -139,7 +161,8 @@ def main():
         check([e for i, e in enumerate(pairs) if mask >> i & 1], [range(3)], stats)
     check([(0, 1), (2, 3)], [(), (0, 1), (2, 3)], stats)
     check([(0, 2), (1, 2), (0, 3), (1, 3)], [(0, 1), (0, 1, 2), (0, 1, 3)], stats)
-    assert all(stats[k] for k in ("products", "join emissions", "competitions", "ties", "cancelled"))
+    assert all(stats[k] for k in ("products", "join emissions", "competitions", "ties", "cancelled",
+                                  "fields", "absent"))
     print(stats)
 
 

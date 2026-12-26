@@ -1029,6 +1029,12 @@ maps without assuming any child decoding. At the root the resulting
 assignment is a rank certificate. The matching partition transfers
 the construction to a masked bundle with its weight and degree
 unchanged, provided the required edges belong to the graph.
+In reverse, forgetting the maps leaves a member of the program
+list. Each stored code occurs in the enumeration, each edge step
+belongs to the forced list and each forget step uses the scheduled
+slot. Induct up the list operations and apply the partition in
+reverse. Thus masked membership of a specified bundle is equivalent
+to existence of such a derivation for a matching obeying the masks.
 
 Conversely, with a certificate prescribed, take the codes of the
 actual rational values as in the terminal argument. The maps give
@@ -1716,7 +1722,13 @@ Decoding commutes with each extension by the sum bound, and with
 each insertion by the two flags. Induction gives the same ordered
 lists, including repeated keys before collection. After collection
 keys are distinct, so the first matching entry decodes to the
-residue solver's answer, with absence preserved. The gate count
+residue solver's answer, with absence preserved. At a feasible root
+wire bits $i(m+1)$ through $(i+1)(m+1)-1$, numbered from zero at
+the low end, give the count for size $i$, for $0\le i\le m$.
+Indeed, splitting a bus after $d$ places expresses its value as
+the low value plus $2^d$ times the remaining value. Apply this
+twice and use the digit formula. No division gates are needed for
+these fixed output fields. The gate count
 prices the value calls. Encoding the inputs, generating branches,
 processing keys, control, addressing and final lookup still require
 the implementation argument below.
@@ -1916,11 +1928,12 @@ supports and maps, including 506 restrictions with a different
 order on hidden values. The 1,337 successful root orders covered
 all 1,205 root histories. This check shares the numbered branch
 and numeric replay routines. A signed circuit check compared
-87,764 ordered score pairs and 65,530 sums within range. In 33
-runs on 11 inputs all 297 node tables agreed with the integer
+87,764 ordered score pairs and 65,530 sums within range. In 44
+runs on 11 inputs all 396 node tables agreed with the integer
 calculation reduced modulo the root modulus, including ten tied
-competitions with zero output residue. These finite tests do not
-check the Lean proofs.
+competitions with zero output residue. All 89 output fields at
+35 feasible roots and nine absent answers agreed with literal
+enumeration. These finite tests do not check the Lean proofs.
 
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
