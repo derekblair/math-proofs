@@ -55,14 +55,15 @@ theorem edge_step (h : (NiceTD.introE u v td).SubtreeValid G t)
     · exact same.symm
   · exact a.paired _ _ old hm
 
-theorem Rep.edge (h : (NiceTD.introE u v td).SubtreeValid G t)
+theorem Rep.edge_values (h : (NiceTD.introE u v td).SubtreeValid G t)
     (fit : Program.InjectiveOnBag td.bag f) (L : Ready M td f x)
     (rep : Rep M td f x ρ φ) {z}
     (hz : Edge.branch x (f u) (f v) (Graph.flag M s(u,v)) = some z) :
-    ∃ η, Rep M (.introE u v td) f (canonical z.2.2.1) ρ η := by
+    ∃ η, Rep M (.introE u v td) f (canonical z.2.2.1) ρ η ∧
+      readRanks (canonical z.2.2.1) η =
+        (Edge.remaining x (f u) (f v) (Graph.flag M s(u,v))).image (scale φ) := by
   by_cases act : Edge.Active x (f u) (f v)
-  · obtain ⟨η,good,_⟩ := (edge_step h fit L rep act).2 z hz
-    exact ⟨η,good⟩
+  · exact (edge_step h fit L rep act).2 z hz
   have no : ¬ (u ∈ satVerts M ∧ v ∈ satVerts M) := fun hit =>
     act ⟨(L.active _ h.2.1).mpr hit.1,(L.active _ h.2.2.1).mpr hit.2⟩
   have off : s(u,v) ∉ M := fun hit => no
@@ -82,7 +83,7 @@ theorem Rep.edge (h : (NiceTD.introE u v td).SubtreeValid G t)
         fun ⟨he,hx⟩ => ⟨.inr he,hx⟩⟩
     rw [original,original,unchanged]
   obtain ⟨η,rank,values,view⟩ := canonical_scale (B := ↥(Graph.boundary M td)) x φ
-  refine ⟨η,?_,?_,?_,?_,?_⟩
+  refine ⟨η,⟨?_,?_,?_,?_,?_⟩,?_⟩
   · rw [equal]; exact rep.safe
   · intro i j he hm
     exact rep.paired i j ((mem_insert.mp he).resolve_left (fun eq => off (eq ▸ hm))) hm
@@ -93,7 +94,18 @@ theorem Rep.edge (h : (NiceTD.introE u v td).SubtreeValid G t)
   · change readRanks (canonical x) η ⊆ _
     rw [values]
     exact rep.origin
+  · rw [Edge.remaining,if_neg act]
+    exact values
+
+theorem Rep.edge (h : (NiceTD.introE u v td).SubtreeValid G t)
+    (fit : Program.InjectiveOnBag td.bag f) (L : Ready M td f x)
+    (rep : Rep M td f x ρ φ) {z}
+    (hz : Edge.branch x (f u) (f v) (Graph.flag M s(u,v)) = some z) :
+    ∃ η, Rep M (.introE u v td) f (canonical z.2.2.1) ρ η := by
+  obtain ⟨η,good,_⟩ := rep.edge_values h fit L hz
+  exact ⟨η,good⟩
 
 end URMForestLift.Reduction.Cut
 #print axioms URMForestLift.Reduction.Cut.edge_step
+#print axioms URMForestLift.Reduction.Cut.Rep.edge_values
 #print axioms URMForestLift.Reduction.Cut.Rep.edge
