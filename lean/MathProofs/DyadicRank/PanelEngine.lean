@@ -73,7 +73,15 @@ theorem voteFee_mono (W : ℕ) : Monotone (fun d => voteFee d W) := by
   have hi : inverseFee d W ≤ inverseFee r W := by
     dsimp only [inverseFee, Rank48.setupCost, SevenWords.price, Bits.productCost]
     gcongr
-  unfold voteFee overhead
-  gcongr
+  have hu' := Nat.succ_le_succ hu
+  have ho : overhead d (Bits.wordWidth d W) (Nat.clog 2 (W+1)) ≤
+      overhead r (Bits.wordWidth r W) (Nat.clog 2 (W+1)) :=
+    Nat.add_le_add
+      (Nat.mul_le_mul h (Nat.mul_le_mul h
+        (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 4 hu'))))
+      (Nat.mul_le_mul h (Nat.mul_le_mul h hu'))
+  have hc : (2*d+1)*width d ≤ (2*r+1)*width r :=
+    Nat.mul_le_mul (Nat.succ_le_succ (Nat.mul_le_mul_left 2 h)) hz
+  exact Nat.add_le_add (Nat.add_le_add ho hc) hi
 
 end DyadicRank.PanelVote
