@@ -1,10 +1,12 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Paper](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[PDF from tranche 22](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+
+**Tranche 23 is PARTIAL and UNVERIFIED.** The current [source](paper.tex) describes draft Lean proofs for the traversal under a supplied width bound, local signs for counting and the six-cycle reduction. The [verification record](../../VERIFY-196.md#tranche-23) separates the new finite checks from the last completed library audit in tranche 21. The 22-page PDF represents tranche 22. Rendering the new source is pending a coordinator build.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
-Every finite strict order has a two-level lift: a poset of height two on a lower and an upper copy of each element, whose order relates a lower copy to an upper copy when they are copies of one element or when the lower element covers the upper one in the order. Lean proves:
+Every finite strict order has a two-level lift: a poset of height two on a lower and an upper copy of each element, whose order relates a lower copy to an upper copy when they are copies of one element or when the original element of the upper copy covers that of the lower copy. Lean proves:
 
 * the lift is a strict order of height two for every relation, and every comparability of the lift is a cover;
 * an order of the lift has at most one bump per element; the orders with that many bumps are exactly the packed orders, whose private pairs are consecutive, and reading the positions of the lower copies of a packed order recovers exactly the dense position maps that respect the covers of the order;
@@ -29,7 +31,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-Not proved: the running time `2^{O(t log t)} poly(n)` in the treewidth `t` (the parameter above is the depth of a supplied schedule, which can exceed the treewidth by a factor `log n`) and finding a suitable decomposition within that bound. Signed bag counting, the clique-width extensions and both ETH lower bounds are written only; see Section 12 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
+The last audited time bound above uses the supplied depth. The full treewidth bound, efficient decomposition search, signed bag counting, clique-width extensions and both ETH lower bounds remain outside the verified claims. See Section 12 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
 
 ## Lean statement
 
@@ -46,7 +48,7 @@ example (M : CostModel)
 
 ## Rebuilding the paper
 
-The source is LaTeX for Tectonic and uses only packages in its cached bundle. Two fresh builds with Tectonic 0.17.0 and a fixed timestamp produced identical PDFs (11 pages). From this directory, let `S` be a fresh absolute scratch directory on the project volume.
+On an authorized build host with Tectonic 0.17.0 and its cached bundle, use a fresh absolute scratch directory `S` on the project volume. Compare two renders of the current source, inspect the logs and PDF, then refresh the tracked PDF and hashes together.
 
 ```bash
 set -euo pipefail
@@ -61,14 +63,13 @@ for run in one two; do
   pdfinfo "$S/$run/paper.pdf" > /dev/null
 done
 cmp "$S/one/paper.pdf" "$S/two/paper.pdf"
-cmp "$S/one/paper.pdf" "$src/paper.pdf"
-sha256sum "$src/paper.tex" "$src/paper.pdf"
+sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 ```
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `998cfb5f2b1e8ea5e6af9c60fec889e2a369a6d24aafc51a494153737204bbe9` |
-| [paper.pdf](paper.pdf) | `9a394a902346be6ef7b5bd6577c6178b510f9167b2c2398b7cf17a0b2885248e` |
+| [paper.tex](paper.tex) (tranche 23 draft) | `2830ca691bbfe076f88b3fa9d7a92042c032724c819474fc20ada6b4101f4c1c` |
+| [paper.pdf](paper.pdf) (tranche 22) | `61c27e9c67d1b01ce6d3b76ae6aeb8b64ffb874bcdf5e10f94bba2a05d9ea07b` |
 
 ## Citation
 
@@ -77,7 +78,7 @@ sha256sum "$src/paper.tex" "$src/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 22 December 2026, math-proofs PR \#196},
+  note = {Preprint, 26 December 2026, tranche 23 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -120,4 +121,10 @@ In namespace `HasseJump.Binary`, `answer_correct` and `answer_time` concern the 
 
 ## Binary recovery from a width bound (Theorem 11.16)
 
-[Transfer.run](../../lean/MathProofs/HasseJump/Transfer.lean) takes a coded order, a width bound and a binary weight matrix. Under the width promise, it constructs a binary schedule by terminal cuts and returns an optimal vertex list. No decomposition is supplied. The paper gives separate cost bounds for one separator search, routing, padded leaf evaluation and child transfer, and vertex reconstruction. The combined time bound in Hasse treewidth remains open. See the [proof map](../../lean/docs/hasse-jump.md#from-one-cut-to-binary-vertex-recovery-tranches-1720).
+[Transfer.run](../../lean/MathProofs/HasseJump/Transfer.lean) takes a coded order, a width bound and a binary weight matrix. Under the width promise, it constructs a binary schedule by terminal cuts and returns an optimal vertex list. No decomposition is supplied. The paper gives separate cost bounds for one separator search, routing, padded leaf evaluation and child transfer, and vertex reconstruction. Tranche 21 adds costs for forming the child regions and bounds retained tables. Tranche 22 describes how to combine these operations with a stack.
+
+## Tranche 23 drafts
+
+[TraversalCost](../../lean/MathProofs/HasseJump/TraversalCost.lean) targets an optimal vertex list in time `C ((Q(5(t+1)+2)+1)(n+D+1))^E`, with `D` the raw weight code size. The input promises a valid upper bound `t`. Terminal search and table evaluation share one fold. Finding or validating the bound and returning a decomposition lie outside this statement.
+
+[SignedBags](../../lean/MathProofs/HasseJump/SignedBags.lean) treats join, pin insertion and forgetting for fixed orders. [SixCycle](../../lean/MathProofs/HasseJump/SixCycle.lean) and [SixCycleWidth](../../lean/MathProofs/HasseJump/SixCycleWidth.lean) target the objective and a width bound of `max(2t+1,7)`. The [proof map](../../lean/docs/hasse-jump.md#tranche-23-drafts) identifies the remaining steps.

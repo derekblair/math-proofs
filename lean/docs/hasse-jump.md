@@ -1,6 +1,8 @@
 # Counting minimum-jump extensions at height two
 
-[Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
+[Tranche 22 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
+
+**PARTIAL, tranche 23.** The [drafts below](#tranche-23-drafts) await a fresh Lean build and kernel replay. The latest completed library audit covers tranche 21.
 
 ```lean
 import MathProofs.HasseJump
@@ -210,4 +212,29 @@ For the binary solver start at [Transfer.run_correct](../MathProofs/HasseJump/Tr
 | Compute a padded split, bag, child regions and interfaces | [Transport.pts_regions](../MathProofs/HasseJump/Regions.lean) |
 | Bound retained rows, state sizes and word lengths | [Transfer.fits_routed and plan_size](../MathProofs/HasseJump/Storage.lean) |
 
-The leaf and transfer steps require a unary bound at least Q(b) for bag size b. They charge the tables as part of the input. A time theorem for the whole recursion must control the sizes of temporary workspaces and stored regions, generate sufficient padding and account for both traversals.
+The leaf and transfer steps require a unary bound at least Q(b) for bag size b. They charge the tables as part of the input. Tranche 21 bounds the retained tables and costs the child region update. Tranche 22 gives the written stack algorithm.
+
+## Tranche 23 drafts
+
+**UNVERIFIED.** The following entries describe the Lean source. The [verification record](../../VERIFY-196.md#tranche-23) lists the independent finite checks and the outstanding build.
+
+### Recovery with a width promise
+
+In `HasseJump.Frontier.Transfer.Traversal`, the input consists of a coded order, a unary bound `t` and raw binary weights. The subtype erases the proof of `TreewidthLE` on covers. The implementation interleaves terminal searches and evaluation. Search always uses the original cover matrix. Each visit also carries its routed matrix, and a join pops right before left and transfers left before right.
+
+| File | Role in the proposed proof |
+|---|---|
+| [Traversal](../MathProofs/HasseJump/Traversal.lean) | `visit_spec` preserves arbitrary stack tails in 3f+1 steps for f forks. `execute` allows the remaining iterations to idle. |
+| [StackStep](../MathProofs/HasseJump/StackStep.lean) | `pts_tick` charges one coded step even on malformed accumulators. It caps bag and restored interface lengths before exponential operations. |
+| [StackInvariant](../MathProofs/HasseJump/StackInvariant.lean) | `simulate` relates every reachable step to the specification. The guards preserve scheduled bags, and at a fork the boundary is contained in the marked bag. |
+| [StackSize](../MathProofs/HasseJump/StackSize.lean) | `prefix_size` charges both stacks, including pending masks, ordered lists, fuel, root bags and all retained binary tables. |
+| [ForkCost](../MathProofs/HasseJump/ForkCost.lean) | `unpadPower` computes a unary power from a variable base and exponent. |
+| [TraversalCost](../MathProofs/HasseJump/TraversalCost.lean) | `pts_drive` applies the bounded fold rule. `solve_eq` and `solve_correct` identify the output with the verified recursive solver. `solve_width_time` and `fpt_solve` concern the same function. |
+
+For `b = 5(t+1)+1`, a single `u = Q(b+1)` covers both the guarded ternary search and all receiving bag universes. The target cost is `C ((u+1)(n+D+1))^E` for raw weight code size D. The procedure takes a promised upper bound and returns an optimal vertex list. It does not compute the minimum valid width or output a tree decomposition.
+
+### Signed counts and the ETH reduction
+
+[SignedBags](../MathProofs/HasseJump/SignedBags.lean) links the distinct entries of `codeL` to shared classes of weak orders. `glue` applies `URMTreewidth.signedGlue_weakOrder` to two orders with matching bag codes. `insert_pins` keeps all levels of the second order visible. `forget_sign` detects loss of the last representative of a class using the actual projected state. A signed table invariant, implicit conditioned counts, ranking costs and clique-width extensions remain open.
+
+[SixCycle](../MathProofs/HasseJump/SixCycle.lean) uses the loopless digraph and induced-DAG definitions from `URMTreewidth.Reduction`. The new lift has two private indices per arc. `chosen_dag` and `cycle_bound` give the upper estimate. `lower` assigns two private levels between endpoint ranks. `jumps_optimal` uses truncated subtraction at the empty graph. [SixCycleWidth](../MathProofs/HasseJump/SixCycleWidth.lean) attaches one leaf per arc before doubling, targeting `max(2t+1,7)`. The note obtains `max(2t+1,2)` with four smaller bags per arc. Coded construction, its cost and the ETH implications remain open.
