@@ -1,0 +1,136 @@
+"""Finite indexing and arithmetic checks for PR 187. No Lean code runs here."""
+from itertools import product
+from math import comb
+from pathlib import Path
+from runpy import run_path
+
+model = run_path(str(Path(__file__).with_name("le-vertex-cover-fpt.py")))
+
+
+def offsets(M, r):
+    """Descending odometer, with each accepted block pushed on the front."""
+    blocks = []
+    for rank in reversed(range((M + 1)**r)):
+        a = tuple(rank // (M + 1)**j % (M + 1) for j in range(r))
+        if sum(a) <= M:
+            blocks.insert(0, a)
+    assert blocks[0] == (0,)*r
+    assert len(blocks) == len(set(blocks)) == comb(M+r, r)
+    assert set(blocks) == set(model["idx"](r, M))
+    return blocks
+
+
+def entry(h, t, k, p):
+    a, b = divmod(p-h, h+1)
+    fits = k == 2*(p+1) if p < h else k % 2 == 1 and a <= k//2 <= h-b
+    return int(fits) + t*(k+1)**(p+1)
+
+
+def word_dots():
+    count = 0
+    for h in range(5):
+        M = 2*h+2
+        slots = [[2*(p+1)] for p in range(h)]
+        slots += [[2*j+1 for j in range(a, h-b+1)]
+                  for a, b in product(range(h+1), repeat=2)]
+        for (p, accepted), t, W, seed in product(enumerate(slots), range(5), range(1, 10), range(4)):
+            m = [1 + (k+seed) % 3 for k in range(M)]
+            x = [(-1)**(k+seed)*(k+seed+1) for k in range(M)]
+            raw = sum(m[k]*(int(k in accepted) + t*(k+1)**(p+1))*x[k] for k in range(M))
+            bank = [v % 2**W for v in x + [-7, 12, -1]]
+            acc = 0
+            for k in reversed(range(M)):
+                z = entry(h, t, k, p) % 2**W
+                acc = (acc + (m[k]*z % 2**W)*bank[k]) % 2**W
+            assert acc == raw % 2**W
+            count += 1
+    return count
+
+
+def check_system(h, M, r, t, v):
+    # Permit shorter station lists as additional algebraic checks.
+    D = [[entry(h, t, k, j) for j in range(r+1)] for k in range(M)]
+    assert model["check_generic"]([row[:r] for row in D])
+    m = tuple(1 + k % 2 for k in range(M))
+    target = tuple(1 + j % 2 for j in range(r))
+    z = [row[r] for row in D]
+    blocks = offsets(M, r)
+    cols = [(k, a) for a in blocks for k in range(M)]
+    rows = [(q, a) for a in blocks if sum(a) < M for q in range(M+r)]
+    n = len(cols)
+    assert n == len(rows) == M*comb(M+r, r)
+
+    def coefficient(mult, offset, level):
+        pop = model["sub"](target, offset) + (level,)
+        if min(pop) < 0:
+            return 0
+        return model["reference"](D, pop, mult)
+
+    old = {(k, a): coefficient(model["bump"](m, k), a, v-1) for k, a in cols}
+    new = [coefficient(model["bump"](m, k), a, v) for k, a in cols]
+    dot = {a: sum(m[k]*z[k]*old[k, a] for k in range(M)) for a in blocks}
+    assert all(dot[a] == v*coefficient(m, a, v) for a in blocks)
+    A, rhs = [], []
+    for q, a in rows:
+        row = [0]*n
+        if q < M:
+            row[cols.index((q, a))] = 1
+            for j in range(r):
+                row[cols.index((q, model["bump"](a, j)))] = -D[q][j]
+            rhs.append(dot[a] + v*z[q]*old[q, a])
+        else:
+            j = q-M
+            for k in range(M):
+                row[cols.index((k, model["bump"](a, j)))] = m[k]*D[k][j]
+            rhs.append(dot[a]*(target[j]-a[j]))
+        assert rhs[-1] == v*sum(c*x for c, x in zip(row, new))
+        A.append(row)
+    det = model["det"]
+    base = det(A)
+    assert base != 0
+    # Rotate equations and reverse unknowns. Prepend records in descending
+    # column, then descending row, and decode the two tables independently.
+    rr = list(range(1, n)) + [0]
+    cc = list(reversed(range(n)))
+    sign = (-1)**(n-1+n*(n-1)//2)
+    cells = range(n) if n <= 20 else [0, n//2, n-1]
+    for cell in cells:
+        ordinary, replaced = [], []
+        for p in reversed(cc):
+            for q in reversed(rr):
+                ordinary.insert(0, A[q][p])
+                replaced.insert(0, rhs[q] if p == cell else A[q][p])
+        def unpack(table):
+            return [[table[i+n*j] for j in range(n)] for i in range(n)]
+        assert unpack(ordinary) == [[A[q][p] for p in cc] for q in rr]
+        assert det(unpack(replaced)) == new[cell]*v*sign*base
+    assert det(unpack(ordinary)) == sign*base
+    return len(cells)
+
+
+def cost_bounds():
+    count = 0
+    for T, w in product(range(40), range(50)):
+        W = w+1
+        mul = 4*(W+1) + W*(2*W+3)+1
+        entry_cap = (2**11*(T+2)**2*(T+1)**3 + 2**8*(T+1)**4)*(W+1)**2 + 15*W+15+mul
+        mult = 2*(T*(2*T+4)+T+2)+2*T+3 + T*(9*W+10)+T+7*w+16 + T+1
+        read = 2*T+2 + T*(2*W+3)+1 + 3*(W+1) + (T+1)*W+1
+        step = entry_cap + mult + read + 2*(6*W+6+mul) + 10*W+10
+        assert 5*W+4 + T*(step+1)+T+2 <= 2**14*(T+2)**6*(W+1)**2
+        cleanup = 2*(T*T*W+1)+T+1
+        level = 1+W*(9*W+10)+W+7*w+16+1
+        assert cleanup+level+10*W+10+mul <= 2**14*(T+1)**2*(W+1)**2
+        count += 1
+    return count
+
+
+if __name__ == "__main__":
+    for M, r in product(range(6), range(6)):
+        offsets(M, r)
+    cases = [(0, 2, 0), (1, 4, 0), (1, 4, 1), (1, 2, 2), (1, 3, 2)]
+    counts = [check_system(h, M, r, t, v) for h, M, r in cases
+              for t, v in product([2, 5], [1, 2, 3])]
+    counts.append(check_system(1, 4, 2, 2, 1))
+    print("36 offset domains,", word_dots(), "word sums,", len(counts), "systems,",
+          sum(counts), "Cramer cells,", cost_bounds(), "cost pairs")
