@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--147}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--157}
 \author{Math Proofs project}
 \date{26 December 2026}
 
@@ -847,4 +847,151 @@ which $28$ are empty.
 Both \texttt{bound\_from\_catalogue63} and the direct
 \texttt{bound\_from\_63} have no extra finite hypotheses in source.
 Both are UNVERIFIED. The earlier kernel-checked range starts at $65$.
+
+\section*{A cutoff at 23 (Sections 148--149)}
+A triangle-free graph of order $23$ with independence number at
+most six has degrees five and six by the cutoff at $18$. It has
+at most $69$ edges. Write $d$ for a degree and $c$ for the number
+of edges outside the corresponding closed neighborhood. The deletion
+identity gives a vertex with
+\[
+  2c+2d^2<13d+61,
+  \qquad (23-13)\cdot138<23\cdot61.
+\]
+At degree five we have $c\ge38$, giving at least $126$ on the
+left and exactly $126$ on the right. At degree six the remaining
+sixteen vertices have $32\le c\le33$ by Section 137.
+
+The five graphs at $32$ edges were used in Section 145. At $33$
+use slope $6$ and intercept $42$. This leaves cuts $(q,c)$ equal
+to $(12,20),(11,15),(11,16),(10,10)$, where $q$ is the order of
+the cut. The first family has one member by the line $(1,37)$
+and eight extensions of $(8,10)$. The four searches have
+$152,260,536,0$ surviving lists, all numbered by a family of
+$39$ graphs.
+
+Enlarge the six rows to maximal independent sets. Form the
+signatures of Section 128 with one bit for each missed independent
+five-set. Every five-set under consideration is already maximal.
+The following are the external counts. The last two columns count
+graphs according to the largest number of pairwise disjoint
+signatures.
+\[
+\begin{array}{c|r|rr|rr}
+ c&\text{graphs}&\text{maximal rows}&\text{five-sets}&4&5\\ \hline
+ 32&5&430&430&4&1\\
+ 33&39&3098&3079&26&13
+\end{array}
+\]
+Every signature is nonzero. Thus repetition gives a common bit,
+and the last two columns exclude six distinct disjoint signatures.
+Two neighbors can be combined with a missed five-set, a contradiction.
+This proves the upper bound of Section 95 by a smaller search.
+
+\section*{Sequential numberings (Sections 150--152)}
+For a graph of cap $k$, order $n$ and size $e$, the table gives
+the line $(a,b)$ and the possible cuts below it. In each row
+$(n-a)2e<nb$. At each cut use the exact budget and the two tests
+of Section 142. The last column gives the number of graphs used
+to number the outputs.
+{\small\setlength{\arraycolsep}{3pt}
+\[
+\begin{array}{ccc|rr|l|r}
+ k&n&e&a&b&(q,c)&\#\\ \hline
+ 3&6&3&1&6&(4,2)&1\\
+ 4&9&7&1&13&(6,3)&1\\
+ 4&10&11&1&20&(7,6)&2\\
+ 4&10&12&2&20&(7,6),(7,7),(6,3)&10\\
+ 5&13&15&2&26&(10,10)&1\\
+ 5&13&16&1&30&(10,10),(10,11),(9,7)&4\\
+ 5&14&21&3&34&(11,15),(10,10),(10,11),(10,12)&16\\
+ 5&14&22&2&38&(11,15),(11,16),(10,10),(10,11),(10,12)&177\\
+ 5&15&27&4&40&(11,15),(11,16),(10,10),(10,11)&101\\ \hline
+ 6&17&24&1&46&(13,15)&0\\
+ 6&17&25&3&42&(13,15),(13,16)&2\\
+ 6&18&30&2&54&(14,20)&1\\
+ 6&18&31&3&52&(14,20),(14,21),(13,15)&15\\
+ 6&19&37&5&55&(15,25),(14,20),(14,21)&11\\
+ 6&19&38&5&57&\begin{array}{@{}l@{}}(15,25),(15,26),(14,20),\\
+                 (14,21),(14,22),(13,15)\end{array}&417\\
+ 6&20&45&7&59&(15,25),(15,26),(15,27),(14,20),(14,21)&479
+\end{array}
+\]}
+At $(14,22)$ the family includes graphs without an isolated edge.
+For $(20,44)$ and $(21,51)$ filter the $89$ graphs of Section 147
+by order and degree sum, both preserved by a numbering.
+
+Inside each tuple the rows are sorted by cardinality, breaking ties
+by mask. Across tuples the traversal is lexicographic in the masks,
+since skipping the highest bit first visits the pool in numerical
+order. Read one natural number for each surviving tuple. Its low
+ten bits give an index in the target family. Subsequent groups
+of five bits give the positions of the target vertices among the
+$q$ old vertices, $d$ neighbors and the root, numbered from zero.
+Check the index, target length, positions, distinctness and adjacency
+on every ordered pair. Require the certificate and the traversal to
+end together. These checks give a numbering independently of the
+generator's choice of labels. The subset replay found $53\,499$
+numberings in $428$ searches, including $124$ empty searches.
+
+\section*{The cap-seven floors (Sections 153--155)}
+With at most $e$ edges, replace the exact budget by an upper
+budget $t=e-c-d$. In Section 142 retain $rs\le u$, the pair test
+and the bound on misses at each leaf. Alternatively, first enlarge
+every row to a maximal independent set and charge zero. The enlarged
+rows can be ordered just by mask. The missed sets of any enlarged
+row are still missed by its original row. Thus either empty search
+excludes a graph. Using the floors of Sections 22 and 143, the
+following lines suffice. Here the pairs are $(d,c)$, and $q=n-d-1$.
+The last two columns count tests using maximal and all rows.
+{\small\setlength{\arraycolsep}{3pt}
+\[
+\begin{array}{cc|cc|l|rr}
+ n&e&a&b&(d,c)&\text{max.}&\text{all}\\ \hline
+ 22&41&6&60&(4,24),(4,25)&0&2\\
+ 23&48&4&80&(4,30),(4,31),(5,24)&0&16\\
+ 24&55&4&92&(4,37),(5,30)&0&12\\
+ 25&64&4&108&(4,44),(4,45),(5,37),(5,38)&0&922\\
+ 26&72&8&100&(5,44),(6,37)&5&21\\
+ 27&82&10&104&(5,51),(6,44),(6,45),(7,37)&490&4\\
+ 28&92&13&99&(6,51),(6,52),(7,44),(7,45)&479&0
+\end{array}
+\]}
+The two cuts with $c=24$ have no graphs. Use \NS{} on $(6,44)$ at
+$27$ and on $(6,51),(6,52),(7,44)$ at $28$. All other searches
+are empty by the two external calculations of Section 97 applied
+to the masks in the new families. This gives floors
+$42,49,56,65,73,83,93$. The examples attain the first five.
+With Sections 147 and 149 this supplies the six inputs of Section 98.
+In particular $\R(3,10)\le43$ and the $34$-vertex tests begin
+at $125$ edges in the written argument.
+
+\section*{Six blanks at 131 edges (Sections 156--157)}
+Section 133 gives $(t,p,s)=(6,18,38)$ for a passing long layer
+with six blanks. All ten other vertices besides the blanks and
+private vertices carry double labels. The fifteen orders after
+restoring four marks sum to
+\[
+  15\cdot4+6\cdot15+18\cdot10+10\cdot6=390.
+\]
+Above $10n-187$ the new gains for $22\le n\le28$ are
+$9,6,3,2,0,0,0$. Below $22$ they are at least five. Write $D$
+for the sum of the gains. With $L=0$ the inequality in Section 131
+gives $21+D\le H\le25$, where $H$ counts edges among the doubles.
+An order below $25$ must therefore be $24$, leaving at most one
+unit of gain for all other pairs. All other orders must be at
+least $26$. The older gain at $24$ was one, so the old sum is
+one. But $H\ge24$ gives a common neighbor as in Section 132
+and forces two different pairs of positive old gain.
+
+Thus the least order is at least $25$, with at most two occurrences
+of $25$. The average is $26$, and the maximum is at most $28$.
+The counts in increasing order from $25$ through $28$ belong to
+\[
+ \{(0,15,0,0),(1,13,1,0),(2,11,2,0),(2,12,0,1)\}.
+\]
+This restricts the six-blank case without excluding the triple.
+The four layer tests and Erd\H{o}s \#151 remain open. The new Lean
+sources are UNVERIFIED. The last kernel-checked unconditional range
+still begins at $65$. Both PDF builds await the coordinator.
 \end{document}

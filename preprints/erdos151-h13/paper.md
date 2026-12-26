@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-The kernel-checked range begins at 65. Sections 118–125 give a written proof from 63 using two prescribed stars and an exchange at the leaves. It uses only the cutoffs of §22. The new Lean sources are UNVERIFIED. Sections 140–147 give a second route via 89 graphs and three sharp edge floors. The separate layer tests remain open. No particular value of H(63) or H(64) is assumed known.
+The kernel-checked range begins at 65. Sections 118–125 give a written proof from 63 using two prescribed stars and an exchange at the leaves. It uses only the cutoffs of §22. The new Lean sources are UNVERIFIED. Sections 140–147 give a second route via 89 graphs and three sharp edge floors. Sections 148–157 supply the stronger floors in source and narrow the separate layer tests, which remain open. No particular value of H(63) or H(64) is assumed known.
 
 ### 1   From a free set to a transversal
 
@@ -1642,6 +1642,129 @@ The union reaches all 89 graphs. Coverage follows in the other direction from th
 The separate replay cut_replay.py reads the masks and checks all 2,031 numberings across 73 searches. For every subset it computes the independence number by deleting a vertex or taking it and deleting its closed neighborhood. For each group of chosen neighbors this gives the exact number that can be added in the cut. The replay agrees on all lists, including 28 empty searches.
 
 The source bound_from_catalogue63 has no extra finite hypotheses. It and the direct argument await Lean verification. The kernel-checked range still begins at 65. The stronger layer tests of §§102–105 and 130–133 are separate. Erdős #151 remains open.
+
+---
+
+# The cutoff at twenty-three
+
+## Two cuts and one test on maximal rows
+
+### 148   Avoiding order seventeen
+
+Suppose a triangle-free graph on 23 vertices has independence number at most six. Write d for the degree of a root and c for the number of edges outside its closed neighborhood. Every degree is five or six by the cutoff at 18 for cap five. There are at most 69 edges. Use §94 with slope 13. Some root satisfies
+
+> 2c + 2d² < 13d + 61.
+
+Indeed (23 − 13) · 138 < 23 · 61. In degree five the remaining seventeen vertices need 38 edges by §22. This gives 126 on both sides, which is impossible. In degree six we have sixteen vertices with c ≤ 33. By §137 we have c ≥ 32.
+
+Section 145 gives the five graphs at 32 edges. To obtain the 39 graphs at 33 edges use (a,b) = (6,42) in §145. The smaller pairs are (12,20), (11,15), (11,16) and (10,10). At (12,20) the line (1,37) leaves only (8,10), giving eight lists and one graph. In order, the four searches for 33 edges give 152, 260, 536 and zero lists. The 948 numberings cover all of them.
+
+### 149   Six neighbors must miss a five-set twice
+
+Enlarge each of the six rows to a maximal independent set in the cut. Use §128 with signatures of missed five-sets. An independent five is already maximal. Every signature is nonzero, so equal signatures at two neighbors give a common missed five-set. Among distinct signatures the largest number with pairwise zero intersection is four on 30 graphs and five on 14 graphs. The two families have 430 and 3,098 maximal rows, including 430 and 3,079 five-sets.
+
+Thus two neighbors and five vertices of the cut are independent, a contradiction. With the witness on 22 vertices this gives the equality of §95. The source ramsey_seven23 states the upper bound.
+
+---
+
+# Numbering the larger families
+
+## A sequential certificate
+
+### 150   One integer per output
+
+For the larger searches use the same admissible lists as in §142. Traverse the pool in increasing mask order, as in the recursion that skips the highest remaining bit first. Along any branch the selected rows are ordered by size and then mask. Across completed branches the tuples are in lexicographic order of the masks themselves. The certificate supplies exactly one integer for each surviving tuple in this order.
+
+The low ten bits select a target graph. Starting just above them, successive groups of five bits give its vertices as positions in the extension. First come the q old positions, then the d neighbors, then the root, starting at zero. Check the target index and length, the validity and distinctness of the positions and every adjacency bit. Both lists must end together. A valid numbering gives an isomorphism regardless of how the integers were found.
+
+### 151   Smaller families used below
+
+Use the lines and the selection rule of §145. The type gives cap, order and edge count. At (14,22) we now need the full family, including graphs without an isolated edge.
+
+| Type | a, b | Pairs (q, c) | Graphs |
+| 3, 6, 3 | 1, 6 | (4,2) | 1 |
+| 4, 9, 7 | 1, 13 | (6,3) | 1 |
+| 4, 10, 11 | 1, 20 | (7,6) | 2 |
+| 4, 10, 12 | 2, 20 | (7,6), (7,7), (6,3) | 10 |
+| 5, 13, 15 | 2, 26 | (10,10) | 1 |
+| 5, 13, 16 | 1, 30 | (10,10), (10,11), (9,7) | 4 |
+| 5, 14, 21 | 3, 34 | (11,15), (10,10), (10,11), (10,12) | 16 |
+| 5, 14, 22 | 2, 38 | (11,15), (11,16), (10,10), (10,11), (10,12) | 177 |
+| 5, 15, 27 | 4, 40 | (11,15), (11,16), (10,10), (10,11) | 101 |
+
+---
+
+# Upper budgets
+
+## When a smaller sum is allowed
+
+### 152   The cap-six families
+
+Continue §151 with cap six. At (17,24) there are no completions. Hence the floor at seventeen increases from 24 to 25, attained by either member of the next family. At eighteen the unique graph attains the earlier bound of 30.
+
+| Type | a, b | Pairs (q, c) | Graphs |
+| 6, 17, 24 | 1, 46 | (13,15) | 0 |
+| 6, 17, 25 | 3, 42 | (13,15), (13,16) | 2 |
+| 6, 18, 30 | 2, 54 | (14,20) | 1 |
+| 6, 18, 31 | 3, 52 | (14,20), (14,21), (13,15) | 15 |
+| 6, 19, 37 | 5, 55 | (15,25), (14,20), (14,21) | 11 |
+| 6, 19, 38 | 5, 57 | (15,25), (15,26), (14,20), (14,21), (14,22), (13,15) | 417 |
+| 6, 20, 45 | 7, 59 | (15,25), (15,26), (15,27), (14,20), (14,21) | 479 |
+
+The external replay of §§151–152 checked 53,499 numberings across 428 searches. It uses the subset recursion of §147. For (20,44) and (21,51) take the fifteen and four entries of the earlier catalogue selected by order and degree sum. A layout preserves both quantities.
+
+### 153   Searching through a given edge count
+
+With at most e edges the sum of the row sizes is at most t = e − c − d. Use §142 with only the first inequality rs ≤ u. Retain multiplicity, the pair test and the test on every independent set at a leaf. Alternatively enlarge the rows first and charge zero for each, ordering the maximal rows by mask. Any missed set still misses the original rows. Failure of either search therefore rules out the cut. Which search to use can be decided separately for each graph.
+
+---
+
+# Seven edge bounds at cap seven
+
+## All six numerical inputs of the active argument
+
+### 154   The cuts below the lines
+
+For each order n suppose there are at most e edges. As in §148 choose a root with 2c + 2d² < ad + b. Apply §§22 and 143 to the cut. The entries here give degree and cut size. Its order q is n − d − 1.
+
+| Order | e | a, b | Pairs (d, c) |
+| 22 | 41 | 6, 60 | (4,24), (4,25) |
+| 23 | 48 | 4, 80 | (4,30), (4,31), (5,24) |
+| 24 | 55 | 4, 92 | (4,37), (5,30) |
+| 25 | 64 | 4, 108 | (4,44), (4,45), (5,37), (5,38) |
+| 26 | 72 | 8, 100 | (5,44), (6,37) |
+| 27 | 82 | 10, 104 | (5,51), (6,44), (6,45), (7,37) |
+| 28 | 92 | 13, 99 | (6,51), (6,52), (7,44), (7,45) |
+
+The two cuts with c = 24 have empty families. Apply §147 at order 27 to (6,44), and at 28 to (6,51), (6,52) and (7,44). Each has six neighbors whose rows would contradict NoSix. Use §153 everywhere else. In order from 22 to 28 the numbers of tests are 2, 16, 12, 922, 26, 494 and 479. The numbers using all rows are 2, 16, 12, 922, 21, 4 and zero. No list passes.
+
+### 155   Consequences
+
+The resulting floors are 42, 49, 56, 65, 73, 83 and 93. The examples in RamseyEarlierExamples and RamseyActiveExamples attain the first five. We make no claim of sharpness for the last two. Together with §§147 and 149 this supplies all of ActiveCuts.Inputs for finite vertex types in the first universe. The lifts in §98 now give the 125-edge threshold at 34 vertices and R(3,10) ≤ 43 in source. The separate 41-vertex question remains open here.
+
+---
+
+# Six blanks at 131 edges
+
+## Only four distributions of restored orders remain
+
+### 156   A stronger surplus
+
+Consider a passing long layer at 131 edges with six blanks. Section 133 leaves only (6,18,38). There are ten other vertices after removing blanks and private vertices, and their label sizes sum to twenty. Thus all ten have double labels. By §102 the fifteen restored orders sum to
+
+> 60 + 6 · 15 + 18 · 10 + 10 · 6 = 390.
+
+For each restored order n use the new floors in §155. Above the line 10n − 187 the gains at 22 to 28 are 9, 6, 3, 2, 0, 0 and 0. Below 22 the gain is at least five by §22. Let D sum the gains. In §131 the missing degree L is zero, and H counts edges among the ten doubles. Thus H ≥ 21 + D and H ≤ 25, so D ≤ 4.
+
+### 157   Excluding a restoration of order 24
+
+If any order is below 25 it must be 24. It uses three of the four available units. Every other order is at least 26, so the older gains of §131 sum to just one. But H ≥ 24. The common-neighbor argument of §132 applies to the ten doubles and forces two different pairs with positive older gain. This is impossible.
+
+There are at most two orders of 25. Since the average order is 26 and no order exceeds 28, the counts at 25, 26, 27 and 28 are one of
+
+> (0,15,0,0), (1,13,1,0), (2,11,2,0), (2,12,0,1).
+
+These are necessary conditions. The counts in §133 remain 42 and seven. All four layer tests from 125 edges are open. The direct argument does not use these tests. The Lean sources are UNVERIFIED, the last kernel-checked range begins at 65, and Erdős #151 remains open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
