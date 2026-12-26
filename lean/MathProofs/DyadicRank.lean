@@ -111,6 +111,7 @@ import MathProofs.DyadicRank.ProjectionFrames
 import MathProofs.DyadicRank.ProjectionCursor
 import MathProofs.DyadicRank.DirectSlice
 import MathProofs.DyadicRank.DirectTree
+import MathProofs.DyadicRank.ProjectionTree
 import MathProofs.DyadicRank.DirectStream
 import MathProofs.DyadicRank.DirectQuery
 import MathProofs.DyadicRank.CountCapacity
