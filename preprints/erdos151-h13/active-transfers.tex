@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--139}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--147}
 \author{Math Proofs project}
 \date{26 December 2026}
 
@@ -176,8 +176,7 @@ q & |E(Q)| & \text{graphs} & \omega=4 & \omega=5\\ \hline
 \]
 Here $\omega$ refers to the graph on rows. Two catalogue searches
 agree after shared canonical relabeling. The Lean statement
-\texttt{bound\_from\_six\_rows} still assumes \NS{}. A formal proof of
-that input remains open.
+\texttt{bound\_from\_six\_rows} still assumes \NS{}. Sections 140--147 supply that input in source, pending verification.
 
 \paragraph{Precise finite input.}
 Section 126 isolates two requirements on the six rows of the table
@@ -636,9 +635,216 @@ $(14,22)$ respectively. The isolated-edge case can also be generated
 by adjoining an isolated edge to the two graphs at $(12,21)$ with
 cap four. None of its $140$ completions had a unique degree-six
 vertex. The ordinary cases reached all $89$ listed graphs.
-Both coverage hypotheses remain open in Lean.
+We now address each case of the focused hypothesis.
+
+\section*{Classifying the two tight cuts (Sections 140--143)}
+
+Write $(k,n,e)$ for independence cap, order and size in edges.
+All graphs are triangle-free. We first explain why the two types
+$(5,14,20)$ and $(5,15,25)$ of Section 91 reduce to the same
+eleven-vertex problem.
+
+\begin{lemma}
+For each of the following types on the left, some root of degree
+two leaves the type on the right when its closed neighborhood is
+deleted.
+\[
+\begin{array}{ccc}
+ (2,5,5)&\longrightarrow&(1,2,1)\\
+ (3,8,10)&\longrightarrow&(2,5,5)\\
+ (4,11,15)&\longrightarrow&(3,8,10)\\
+ (5,14,20)&\longrightarrow&(4,11,15)
+\end{array}
+\]
+For $(5,15,25)$ a root of degree three leaves $(4,11,15)$.
+\end{lemma}
+\begin{proof}
+In the first four cases the average degree is below three.
+A vertex of degree at most one contradicts the preceding cutoff
+in the first three cases. At order fourteen it would leave thirteen
+vertices needing $26$ edges or twelve needing $20$ after losing
+at least one.
+
+At a vertex $v$ of degree two, the two neighbors can be added
+to any independent set in the distant set $D$. Thus $|D|$ is at
+most $0,2,5,8$ respectively. At most $R(v)-2$ vertices in the cut
+see a neighbor of $v$. If $c$ is the stated edge count on the right,
+the floor there and the distant count give
+\[
+ n-1-|D|\le R(v)\le e-c.
+\]
+The two bounds force $R(v)=e-c$ in each case.
+
+At order fifteen the cutoff and the floor of $26$ at thirteen give
+minimum degree at least two. Degree two would give $R(v)\le5$,
+hence a neighbor of degree two. Its other neighbor has degree at
+most three and loses a neighbor in the cut at $v$, contradicting
+the minimum three on twelve vertices of cap four. A vertex of
+degree five has neighbor sum at most $25-7=18$, so sees a three.
+At a three the neighbor sum is at most $25-15=10$, excluding a
+neighbor of degree five.
+
+If no three leaves exactly $15$ edges, then the cut size $c$ is
+at least $16$ in degree three and at least $10$ in degree four.
+Consequently $2c+2d^2\ge d+47$. Summing would give
+$14\cdot50\ge15\cdot47$.
+\end{proof}
+
+\paragraph{Checking one extension.}
+Let the cut have cap $k$ and $c$ edges, so the full cap is $k+1$.
+Start with a numbering of the cut. Generate all independent sets
+by the traversal of Section 128, allowing every leaf. Each neighbor
+of the root sees one such set, called its row. For root degree $d$
+the sum of the row sizes is $t=e-c-d$. Take the rows in order of
+increasing size, breaking ties by mask. With $r$ rows left,
+budget $u$ and next size $s$ require
+\[
+ rs\le u\le s+(r-1)k.
+\]
+Try each eligible row, retaining rows greater than or equal to it
+in the ordering. For each row make a bit mask of the independent
+$k$-sets it misses. Remove future rows sharing a bit with the chosen
+one. A common bit would give $k+2$ independent vertices with the
+two corresponding neighbors. Repetitions are allowed whenever
+they pass this test.
+
+At each complete list require for every independent set $I$ in the cut
+\[
+ |I|+\#\{j:\text{row }j\text{ misses } I\}\le k+1.
+\]
+All counted neighbors can be added to $I$. Conversely an independent
+set avoiding the root is bounded by the left side for its intersection
+with the cut. One containing the root has at most $k$ other members.
+
+The actual neighbors of any extension can be taken in the given
+order, so one branch survives for that graph. A certificate for a
+surviving list assigns each vertex of a target graph a distinct valid
+position among the cut vertices, the neighbors and the root. Compare
+all ordered adjacency bits. Equal orders make the injection surjective.
+No correctness property of an external canonical labeling procedure
+is needed for this implication.
+
+\begin{proposition}
+The computed minimum numbers of edges at cap six on $19,20,21$
+vertices are $37,44,51$ respectively.
+\end{proposition}
+\begin{proof}
+Begin with the empty cut at one endpoint of a single edge. The
+numbers of row lists at orders $2,5,8,11,14,15$ in the lemma and
+its base case are $1,1,5,4,4,8$. In each type one target suffices
+for every list. The two sets of neighborhood masks at the end of
+the chain, in decimal with positions starting at zero, are
+\[
+\begin{array}{rrrrrrr}
+2050&1025&520&260&8352&4176&3104\\
+784&4232&4228&8258&8257&8992&7184
+\end{array}
+\]
+and
+\[
+\begin{array}{rrrrr}
+16898&8449&2576&4384&16516\\
+8264&2208&4176&1034&1029\\
+25344&20548&10376&5154&3089
+\end{array}.
+\]
+Section 91 forces one of the following four extensions at the
+last edge counts below the claimed floors. The last two columns
+give the numbers of complete lists after the pair test and after
+the test on every independent set.
+\[
+\begin{array}{cc|cc|rr|rr}
+ n&e&q&c&d&t&\text{pairs}&\text{all}\\ \hline
+19&36&14&20&4&12&14&0\\
+20&43&14&20&5&18&80&0\\
+20&43&15&25&4&14&0&0\\
+21&50&15&25&5&20&0&0
+\end{array}
+\]
+Thus all four fail. The examples of Section 92 give attainment.
+The calculations are reproduced by \texttt{tight\_chain.py}.
+The separate Lean decisions are pending.
+\end{proof}
+
+In particular the three inputs of Section 93 are supplied by
+\texttt{tight\_six\_floors} in source. The lower bound of $121$
+on $34$ vertices of cap eight uses just the middle floor. The
+layer tests starting at that bound remain separate obligations.
+
+\section*{The remaining numberings (Sections 144--147)}
+
+Among the thirteen ordinary cases of Section 139, nine use the
+two graphs just classified. Four appear above. At $(15,25)$
+the budgets $15,21,22$ for the full sizes $44,51,52$ leave no
+lists after the pair test. At $(14,20)$ the budget $26$ at
+$52$ edges leaves $1264$ lists, all rejected at the final test.
+At $44$ edges the budget $19$ leaves $1516$ lists, of which
+$144$ survive. Their numberings use twelve catalogue graphs.
+
+For the remaining smaller types choose the following lines.
+The column of pairs is for the cut, with order $q$ and size $c$.
+The last column counts the targets at the full type in that row.
+\[
+\begin{array}{c|c|l|r}
+(k,n,e)&(a,b)&(q,c)&\#\\ \hline
+(2,4,2)&(0,5)&(2,1)&1\\
+(2,4,3)&(0,7)&(2,1)&1\\
+(3,7,6)&(1,11)&(4,2)&1\\
+(3,7,7)&(3,9)&(4,2),(4,3)&2\\
+(3,8,11)&(6,6)&(4,2)&1\\
+(4,10,10)&(0,21)&(7,6)&1\\
+(4,11,16)&(5,18)&(7,6),(7,7)&6\\
+(4,12,21)&(1,39)&(8,10),(8,11)&2\\
+(5,15,26)&(3,42)&(11,15),(11,16),(10,10)&7\\
+(5,16,32)&(7,37)&(11,15),(11,16),(10,10)&5
+\end{array}
+\]
+Indeed $(n-a)2e<nb$ in each row. By the deletion sum some
+vertex has $2c+2d^2<ad+b$. Substitute $q=n-1-d$ for $0\le d\le k$,
+use the cutoff and edge floor at cap $k-1$, and impose
+$2c\le q(k-1)$. This leaves exactly the displayed pairs.
+Each smaller family is available earlier in this table or from
+the preceding lemma and its extension checks.
+
+At the special $(14,22)$ cut, each of the adjacent vertices
+has degree one by the bound of two on their degree sum. Delete
+one endpoint and its neighbor to reach $(4,12,21)$. Restoring
+the edge gives two smaller graphs. We number every completion
+of either one, even when the full graph has several degree-six
+vertices.
+
+\[
+\begin{array}{cc|cc|rr|rr}
+ n&e&q&c&d&t&\text{lists}&\text{images}\\ \hline
+20&44&15&26&4&14&180&15\\
+21&51&15&26&5&20&72&4\\
+21&52&15&26&5&21&626&70\\
+21&52&16&32&4&16&333&70\\
+21&52&14&22&6&24&140&24
+\end{array}
+\]
+The images overlap. The union contains all $89$ graphs.
+For coverage it is the reverse inclusion that matters. Every
+graph in a window has a required cut by Sections 138--139, and
+every surviving list at that cut has a checked numbering among
+the $89$ in the external computation. Section 128 now supplies
+\NS{}, hence the cutoffs $\R(3,8)\le29$ and $\R(3,9)\le36$ and
+the conclusion of Proposition 1 for $r=41$.
+
+\paragraph{Independent replay.}
+The generator \texttt{cut\_families.py} compares the lists with
+the earlier extension routine before numbering. A separate reader
+\texttt{cut\_replay.py} uses only the emitted data. On each cut
+it computes $\alpha(U)$ for every vertex subset by taking the
+maximum of $\alpha(U\setminus\{x\})$ and
+$1+\alpha(U\setminus N[x])$ for $x\in U$, with empty value zero.
+For each subset of selected neighbors it checks how many vertices
+can be added outside the union of their rows. It verifies the
+surviving lists and all $2031$ numberings in $73$ searches, of
+which $28$ are empty.
 
 \paragraph{Verification status.}
-The new Lean sources, including \texttt{Erdos151.bound\_from\_63},
-are unverified. The earlier kernel-checked range starts at $65$.
+Both \texttt{bound\_from\_catalogue63} and the direct
+\texttt{bound\_from\_63} have no extra finite hypotheses in source.
+Both are UNVERIFIED. The earlier kernel-checked range starts at $65$.
 \end{document}
