@@ -19,6 +19,7 @@ import HasseLagrange
 import HassePointReader
 import HasseRecordSolver
 import HasseRowDotTime
+import HasseIndexedSolver
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -766,6 +767,49 @@ def determinants : Bool :=
   let result := Function.update (Function.update s .a (enc 7 (-20))) .b (enc 7 (-10))
   check SystemTables.finish (SystemTables.finishCost 2 6 1) v result
 
+def replacePrefix : Bool :=
+  let old := [true,false,true,true,false,false]
+  let fresh := [false,true,false,false,true,true]
+  let tail := [false,true,true]
+  let s := initial [(.work 25,old ++ tail),(.work 26,fresh),(.work 37,unary 2)]
+  check replaceBank (3*fresh.length+2) s
+    (Function.update (Function.update s (.work 25) (fresh ++ tail)) (.work 26) [])
+
+def levelCount (l : ℕ) : Bool :=
+  let s := initial [(.pw,unary 6),(.work 20,enc 6 (l+1 : ℤ) ++ enc 6 (-9))]
+  check prepareLevels (prepareLevelCost 5 l) s (Function.update s (.work 36) (unary l))
+
+/-- The compressed rank of [1,1] is four. Slot one gives column nine. -/
+def selected (p : ℕ) : Bool :=
+  let s := initial [(.work 3,ulist [1,1]),(.work 10,unary 2),(.work 11,unary 2),
+    (.work 19,ulist [3,1]),(.work 25,enc 5 (-4)),(.work 34,unary 1),
+    (.work 40,unary p),(.work 41,[false,true]),(.work 42,[true,false]),
+    (.work 43,unary 2),(.work 44,unary 7),(.work 45,unary 4),(.work 52,[false,true])]
+  let result := Function.update (Function.update s (.work 41) [true,false,true])
+    (.work 42) [decide (p ≠ 9),true,false]
+  check (SystemTables.emitPair (put .a true) (put .a false))
+    (SystemTables.pairCost 2 2 1 1 1) s result
+
+def indices (M r n p q : ℕ) (col row : List ℕ) (slot tag : ℕ) : Bool :=
+  let s := initial [(.work 10,unary M),(.work 11,unary r),(.work 19,ulist [1,3]),
+    (.work 40,unary p),(.work 41,enc 5 (-7)),(.work 42,enc 5 8),(.work 44,unary q)]
+  let v := Function.update (Function.update s (.work 57) (ulist col)) (.work 58) (unary slot)
+  let result := Function.update (Function.update v (.work 54) (ulist row)) (.work 55) (unary tag)
+  check SystemTables.readBoth (SystemTables.bothCost M r n) s result
+
+/-- The mock arithmetic body consumes the row and returns the dot word unchanged. -/
+def indexedSum : Bool :=
+  let bank : List ℤ := [5,-1,0,2,7,4,6,3,-2,4,1,-1,8,9,10,-3,1,1,1,1,-1,23]
+  let s := initial [(.pw,unary 7),(.core,unary 1),(.z,enc 7 3),(.work 4,ulist [1,1,2,1]),
+    (.work 3,ulist [4]),(.work 10,unary 4),(.work 11,unary 1),(.work 25,cellWords 7 bank),
+    (.work 19,ulist [3]),(.work 40,unary 1),(.work 41,enc 7 10),(.work 42,enc 7 (-4)),
+    (.work 44,unary 14)]
+  let body : Flow SampleSweep.Reg := .seq (dropAll (.work 54)) (dropAll (.work 55))
+  let cost := SystemTables.suspendCost 4 1 +
+    SystemTables.rightCost 4 1 20 (Dot.offsetCost 6 1 4 1 5) + 9
+  check (SystemTables.withIndices SystemTables.readRight body) cost s
+    (Function.update s .a (enc 7 51))
+
 end Positive
 
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
@@ -884,5 +928,17 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless Positive.determinants do
     throw <| IO.userError "scaled Cramer operands"
   IO.println "Passed the active dot product, paired table traversal and scaled determinant checks."
+  unless Positive.replacePrefix && Positive.levelCount 0 && Positive.levelCount 5 do
+    throw <| IO.userError "replacement prefix or suspended level counter"
+  unless [8,9,10].all Positive.selected do
+    throw <| IO.userError "target column selection"
+  unless Positive.indices 2 0 2 1 0 [] [] 1 0 &&
+      Positive.indices 1 2 3 1 2 [1,0] [0,0] 0 2 &&
+      Positive.indices 2 2 12 10 11 [0,2] [0,1] 0 3 &&
+      Positive.indices 2 2 12 9 5 [1,1] [1,0] 1 1 do
+    throw <| IO.userError "decoding system offsets and tags"
+  unless Positive.indexedSum do
+    throw <| IO.userError "decoded population sum and tuple restoration"
+  IO.println "Passed the bank, level, replacement, index and population sum checks."
 
 end HasseCoverChecks

@@ -1,4 +1,5 @@
 """Finite indexing and arithmetic checks for PR 187. No Lean code runs here."""
+from functools import lru_cache
 from itertools import product
 from math import comb
 from pathlib import Path
@@ -18,6 +19,69 @@ def offsets(M, r):
     assert len(blocks) == len(set(blocks)) == comb(M+r, r)
     assert set(blocks) == set(model["idx"](r, M))
     return blocks
+
+
+@lru_cache(None)
+def ranked_visits(bound, r):
+    """Rank a visit by the number of later accepted odometer rounds."""
+    accepted = [digits[::-1] for digits in product(range(bound, -1, -1), repeat=r)
+                if sum(digits) <= bound]
+    return [(len(accepted) - 1 - i, digits) for i, digits in enumerate(accepted)]
+
+
+def decode(p, stride, bound, r):
+    # The unary division loop repeatedly removes one complete stride.
+    assert stride > 0
+    rank = 0
+    while p >= stride:
+        p -= stride
+        rank += 1
+    (digits,) = [a for i, a in ranked_visits(bound, r) if rank == i]
+    return p, digits
+
+
+def index_checks():
+    addresses = comparisons = hits = 0
+    for M, r in product(range(1, 6), range(5)):
+        blocks = offsets(M, r)
+        cols = [(k, a) for a in blocks for k in range(M)]
+        rows = [(q, a) for a in blocks if sum(a) < M for q in range(M+r)]
+        assert len(cols) == len(rows)
+        for p, (col, row) in enumerate(zip(cols, rows)):
+            assert decode(p, M, M, r) == col
+            assert decode(p, M+r, M-1, r) == row
+            addresses += 2
+        for i, a in ranked_visits(M, r):
+            for k in range(M):
+                for p, col in enumerate(cols):
+                    test = p == i*M+k
+                    assert test == (col == (k, a))
+                    comparisons += 1
+                    hits += test
+    return addresses, comparisons, hits
+
+
+def pair_words():
+    """Model the two dispatch paths, including the live flag and table tails."""
+    count = 0
+    for W in [1, 2, 5, 9]:
+        def word(x):
+            return [(x >> i) & 1 for i in range(W)]
+
+        for x, y, hit in product(range(-8, 9), range(-8, 9), [False, True]):
+            a, first, second = word(x), [0, 1], [1, 1, 0]
+            flags = [int(hit), 0, 1]
+            if flags.pop(0):
+                first, a = a + first, word(y)
+                second, a = a + second, []
+            else:
+                second = a + second
+                first, a = a + first, []
+            assert not a and flags == [0, 1]
+            assert first == word(x) + [0, 1]
+            assert second == word(y if hit else x) + [1, 1, 0]
+            count += 1
+    return count
 
 
 def entry(h, t, k, p):
@@ -130,6 +194,31 @@ def check_system(h, M, r, t, v):
         assert unpack(ordinary) == [[A[q][p] for p in cc] for q in rr]
         assert det(unpack(replaced)) == new[cell]*v*sign*base
     assert det(unpack(ordinary)) == sign*base
+
+    # Now use the actual two numberings, including the smaller row odometer.
+    # Reconstruct entries from the decoded digits, independently of the
+    # scatter into A above.
+    by_index = [decode(p, M, M, r) for p in range(n)]
+    visits = dict((a, i) for i, a in ranked_visits(M, r))
+    for row_index in range(n):
+        tag, a = decode(row_index, M+r, M-1, r)
+        for p, (k, b) in enumerate(by_index):
+            diff = [j for j in range(r) if a[j] != b[j]]
+            bump = len(diff) == 1 and b[diff[0]] == a[diff[0]] + 1
+            if tag < M:
+                value = (int(not diff) - (D[k][diff[0]] if bump else 0)) if tag == k else 0
+                right = dot[a] + v*z[tag]*old[tag, a]
+            else:
+                j = tag-M
+                value = m[k]*D[k][j] if bump and diff[0] == j else 0
+                right = dot[a]*(target[j]-a[j])
+            assert value == A[row_index][p] and right == rhs[row_index]
+            assert visits[b]*M+k == p
+    for cell in cells:
+        k, a = cols[cell]
+        table = [[rhs[q] if p == visits[a]*M+k else A[q][p]
+                  for p in range(n)] for q in range(n)]
+        assert det(table) == new[cell]*v*base
     return len(cells)
 
 
@@ -159,4 +248,7 @@ if __name__ == "__main__":
     counts.append(check_system(1, 4, 2, 2, 1))
     print("36 offset domains,", word_dots(), "word sums,", shifted_sums(), "shifted sums,",
           len(counts), "systems,",
-          sum(counts), "Cramer cells,", cost_bounds(), "cost pairs")
+          sum(counts), "Cramer cells in each of two orders,", cost_bounds(), "cost pairs")
+    addresses, comparisons, hits = index_checks()
+    print(addresses, "decoded addresses,", comparisons, "column tests,", hits, "matches,",
+          pair_words(), "word pairs")
