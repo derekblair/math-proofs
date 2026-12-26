@@ -78,7 +78,8 @@ theorem FocusedCoverage.root (p : FocusedCoverage V) : RootCoverage V := by
     (by rw [if_neg last]; exact lt) lb
   exact p h window m v i b small eq (.inl entry)
 
-theorem FocusedCoverage.noSix (p : FocusedCoverage V) : NoSix V := p.root.noSix
+theorem FocusedCoverage.noSix (p : FocusedCoverage V) : NoSix V :=
+  RootCoverage.noSix (V := V) (FocusedCoverage.root p)
 
 end Erdos151.ActiveCuts.RowMasks
 

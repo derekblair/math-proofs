@@ -26,7 +26,7 @@ theorem via_window (order : n = q+d+1) (many : 6 ≤ d)
     Forbidden V n e d c := by
   intro G S h size _ v m num count
   have := dual_size (G := G) m
-  have low := (no_six (V := V)).lower h m (by omega) (by omega) (by omega)
+  have low := NoSix.lower (V := V) no_six h m (by omega) (by omega) (by omega)
   omega
 
 theorem from_cuts (a b : ℕ) (cuts : List (ℕ × ℕ))

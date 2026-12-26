@@ -54,7 +54,8 @@ open ActiveCuts.RowMasks.CutSearch.PackedCuts
 variable {V : Type} [Fintype V]
 
 theorem active_inputs : ActiveCuts.Inputs V :=
-  ⟨ramsey_seven23,floor25,floor26,floor27,floor28,(ActiveCuts.RowMasks.no_six (V := V)).floor29⟩
+  ⟨ramsey_seven23,floor25,floor26,floor27,floor28,
+    ActiveCuts.NoSix.floor29 (V := V) ActiveCuts.RowMasks.no_six⟩
 
 theorem ramsey_ten43 (S : Finset V) : RamseyOn S 43 10 :=
   (active_inputs (V := V)).ten43 S

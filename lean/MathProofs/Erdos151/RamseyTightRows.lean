@@ -105,6 +105,6 @@ theorem bound_from_remaining_cuts {V : Type*} [Fintype V] (G : SimpleGraph V)
     (hk : G.CliqueFree 4) (n : 63 ≤ Fintype.card V) (h : H13 V)
     (p : FiveCases V ∨ FourCases V) :
     ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T :=
-  bound_from_rooted_rows G hk n h (p.elim (fun a => a.focused.root) FourCases.root)
+  bound_from_rooted_rows G hk n h (p.elim (fun a => FocusedCoverage.root (FiveCases.focused a)) FourCases.root)
 
 end Erdos151
