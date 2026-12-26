@@ -146,6 +146,7 @@ import MathProofs.DyadicRank.PrimeWidths
 import MathProofs.DyadicRank.PrimeImage
 import MathProofs.DyadicRank.PrimeOverlay
 import MathProofs.DyadicRank.OverlayRun
+import MathProofs.DyadicRank.OverlaySpace
 import MathProofs.DyadicRank.WorkspaceInit
 import MathProofs.DyadicRank.ProjectionReuse
 import MathProofs.DyadicRank.DirectStream
