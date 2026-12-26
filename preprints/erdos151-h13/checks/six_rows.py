@@ -29,11 +29,11 @@ def maximal_sets(graph):
     return list(visit(0, full, 0))
 
 
-def pair_number(graph):
+def pair_number(graph, cap=6):
     rows = maximal_sets(graph)
     assert len(set(rows)) == len(rows)
-    assert max(row.bit_count() for row in rows) == 6
-    tests = [row for row in rows if row.bit_count() == 6]
+    assert max(row.bit_count() for row in rows) == cap
+    tests = [row for row in rows if row.bit_count() == cap]
     miss = [sum(1 << j for j, test in enumerate(tests) if not (row & test)) for row in rows]
     # No row meets all tests by itself, so repetitions cannot help.
     assert all(miss)
