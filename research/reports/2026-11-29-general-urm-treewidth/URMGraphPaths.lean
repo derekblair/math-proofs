@@ -34,7 +34,7 @@ theorem threshold (e : Sym2 V) (t : ℚ) :
   rw [Prod.Lex.le_iff']
   change (t ≤ min (r (ends e).1) (r (ends e).2) ∧
     (t = min (r (ends e).1) (r (ends e).2) → false ≤ !flag M e)) ↔ _
-  simp [le_min_iff]
+  cases flag M e <;> simp [le_min_iff]
 
 theorem selected_score {e : Sym2 V} (he : e ∈ M)
     (eq : r (ends e).1 = r (ends e).2) :

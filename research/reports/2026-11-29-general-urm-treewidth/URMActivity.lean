@@ -57,7 +57,7 @@ theorem join_active (u v : State b) (hp : p ∈ join u v) :
   intro off
   have clear : ∀ i, activity u i = false := by rw [← bits]; exact off
   exact RowJoin.empty_scan (z := e) u.2.2.1 (unionCover (decode u.2.2) (decode v.2.2))
-    (RowJoin.rank _ _ c) (RowJoin.weights _ _ c) (RowJoin.ends u.2.2 v.2.2)
+    (RowJoin.rank u.2.2 v.2.2 c) (RowJoin.weights u.2.2 v.2.2 c) (RowJoin.ends u.2.2 v.2.2)
     (RowJoin.terminals u.1 v.1 u.2.2.1) hc clear
 
 variable {V : Type} [DecidableEq V] {t : ℕ} {G : SimpleGraph V} {td : NiceTD V}

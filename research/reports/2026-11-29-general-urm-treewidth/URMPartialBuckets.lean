@@ -68,25 +68,26 @@ theorem incoming_cost (X : R) (t : Tree b) : Cheap X (budget t) (incoming (compi
     intro p hp
     have h := (table_cost X t).bind (m := 1) (g := introduce x)
       (fun u _ hu => unit_cost (intro_contribution x u hu))
-    exact (h p hp).grow (by rw [mul_one,budget,budget,total,pow_succ]; exact more_budget t)
+    exact (h p hp).grow (by simp only [mul_one,budget,total,pow_succ]; exact more_budget t)
   | drop x t =>
     rw [compile,incoming]
     intro p hp
     have h := (table_cost X t).bind (m := 1) (g := forget x)
       (fun u _ hu => unit_cost (drop_contribution x u hu))
-    exact (h p hp).grow (by rw [mul_one,budget,budget,total,pow_succ]; exact more_budget t)
+    exact (h p hp).grow (by simp only [mul_one,budget,total,pow_succ]; exact more_budget t)
   | edge x y r a w t =>
     rw [compile,incoming]
     intro p hp
     have h := (table_cost X t).bind (edge_cost X x y r a w)
-    exact (h p hp).grow (by rw [mul_one,budget,budget,total,pow_succ]; exact more_budget t)
+    exact (h p hp).grow (by simp only [mul_one,budget,total,pow_succ]; exact more_budget t)
   | join l r =>
     rw [compile,incoming]
     intro p hp
     have h := (table_cost X l).bind (g := fun u => bindRows (table (compile X r)) (join u))
       (fun u => (table_cost X r).bind (branch_cost X u))
     refine (h p hp).grow ?_
-    simp only [mul_one,budget,total,pow_succ,pow_add]
+    simp only [mul_one,budget,total]
+    rw [pow_succ,pow_add]
     exact le_mul_of_one_le_right (Nat.zero_le _) (le_trans (by decide : 1 ≤ 2) (two_branches b))
 
 def stateBits (b : ℕ) := (Nat.log 2 (b+1)+3)*(15*b+2)

@@ -13,14 +13,18 @@ trap 'rm -rf "$olean_dir"' EXIT
     for file in URMRankRefinement URMSignedRank URMCohort URMBridgeVerifier \
         URMRankCertificate URMRankExistence URMKotzigTransfer URMThresholdCompression \
         URMForestLift URMRecompression URMReduction URMKruskal URMExterior URMVertexLift \
-        URMTraceNames URMSlotLift URMStateKey URMPieceWitness URMInduced URMObstruction URMAlignment \
-        URMFiniteKey URMParent URMProject URMDouble URMOptimumFilter URMUnrank \
+        URMTraceNames URMSlotLift URMStateKey URMPieceWitness URMInduced URMObstruction \
+        URMAlignment URMFiniteKey URMParent URMProject URMDouble URMOptimumFilter URMUnrank \
         URMConditioned URMSigns URMFiber URMRows URMPins URMCells URMJoinCells URMRun \
-        URMTransition URMGraphPaths URMGraphSafety URMSubtreeWitness URMEndpointOrders URMRescale URMJoinForest URMOutput URMRowJoin URMTable URMCanonical \
-        URMRowForest URMIntroduce URMClean URMSlots URMForget URMEdge URMNumbering URMNumberedSafe URMVisibleMerge URMClassMerge URMPinnedChains URMCodeFibers \
-        URMChoice URMRecurrence URMReadout URMProgram URMReachable URMSize URMVisits URMSchedule URMSlotRead URMContributions URMCoverage \
-        URMSelection URMHistory URMHistorySize URMEmptyScan URMActivity URMArithmetic URMBitBounds URMCollectionCost URMTermBudget URMPartialBuckets URMSearchCost \
-        URMBatches URMBatchCount URMRootMass URMOracle URMIndex URMBestOracle; do
+        URMTransition URMGraphPaths URMGraphSafety URMSubtreeWitness URMEndpointOrders \
+        URMRescale URMJoinForest URMOutput URMRowJoin URMTable URMCanonical URMRowForest \
+        URMIntroduce URMClean URMSlots URMForget URMEdge URMNumbering URMNumberedSafe \
+        URMVisibleMerge URMClassMerge URMPinnedChains URMCodeFibers URMChoice URMRecurrence \
+        URMReadout URMProgram URMReachable URMSize URMVisits URMSchedule URMSlotRead \
+        URMContributions URMCoverage URMSelection URMHistory URMHistorySize URMEmptyScan \
+        URMActivity URMArithmetic URMBitBounds URMCollectionCost URMTermBudget \
+        URMPartialBuckets URMSearchCost URMBatches URMBatchCount URMRootMass URMOracle \
+        URMIndex URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
   ' _ "$olean_dir" "$dir"

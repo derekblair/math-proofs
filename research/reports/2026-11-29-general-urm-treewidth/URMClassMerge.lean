@@ -29,8 +29,8 @@ def weave : List A → List B → List (Chain A B)
   | a::l, [] => (weave l []).map (List.cons (.left a))
   | [], b::r => (weave [] r).map (List.cons (.right b))
   | a::l, b::r =>
-    (weave l (b::r)).map (List.cons (.left a)) ++
-    (weave (a::l) r).map (List.cons (.right b)) ++
+    ((weave l (b::r)).map (List.cons (.left a)) ++
+      (weave (a::l) r).map (List.cons (.right b))) ++
     (weave l r).map (List.cons (.tie a b))
 termination_by l r => l.length + r.length
 decreasing_by all_goals simp <;> omega
@@ -109,7 +109,7 @@ theorem mark_weave (p : A → Bool) (q : B → Bool) (l : List A) (r : List B) :
     | nil => rw [weave,push,left,List.map_cons,List.map_nil,paths,mark]
     | cons b r right =>
       rw [weave,List.map_append,List.map_append,push,push,push,left,right,left]
-      simp only [List.map_cons,paths,mark]
+      simp only [List.map_cons,paths,mark,List.append_assoc]
 
 /-- Count only chains inducing w. Each full chain is visited once,
 even if different chains have identical projected paths. -/

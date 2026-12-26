@@ -48,7 +48,7 @@ theorem expand_ranks (h : IsMatching G M) (ω : WeakOrder M) :
   funext x
   by_cases hx : x ∈ satVerts M
   · rw [ranks,dif_pos hx]
-    exact (peelRank_eq_of_mem h ω (mem_incident ⟨x,hx⟩)).symm
+    exact (peelRank_eq_of_mem h ω (mem_incident (M := M) ⟨x,hx⟩)).symm
   · have no : ¬ ∃ e : M, x ∈ e.val := by
       rintro ⟨e,he⟩
       exact hx (mem_satVerts.mpr ⟨_,e.property,he⟩)
@@ -61,7 +61,7 @@ theorem peel_agrees (h : IsMatching G M) (ω : WeakOrder M) : Agrees M (peelRank
 
 theorem expand_injective (h : IsMatching G M) : Function.Injective (expandOrder h) := by
   intro ω ν eq
-  refine WeakOrder.ext (Fin.ext (congrArg (fun a => a.numLevels.val) eq)) ?_
+  refine WeakOrder.ext (Fin.ext (congrArg (fun a : WeakOrder (satVerts M) => a.numLevels.val) eq)) ?_
   intro e
   have same := congrArg (fun a : WeakOrder (satVerts M) => (a.level (firstEnd e)).val) eq
   change (ω.level (incident (firstEnd e))).val = (ν.level (incident (firstEnd e))).val at same

@@ -16,8 +16,8 @@ def cells (td : NiceTD V) (M : Finset (Sym2 V)) :=
 
 theorem expand_mem (h : td.RootValid G t) (hm : IsMatching G M) (ω : WeakOrder M) :
     expandOrder hm ω ∈ cells td M ↔ IsValidPeelingOrder G M ω := by
-  simp only [cells,mem_filter,mem_univ,true_and,expand_ranks,peel_agrees hm,
-    full_iff h hm (peel_agrees hm ω),IsValidPeelingOrder]
+  simp only [cells,mem_filter,mem_univ,true_and,expand_ranks]
+  exact (and_iff_right (peel_agrees hm ω)).trans (full_iff h hm (peel_agrees hm ω))
 
 def cellMass (td : NiceTD V) (M : Finset (Sym2 V)) :=
   ∑ ν ∈ cells td M, (-1 : ℤ)^(M.card + ν.numLevels.val)

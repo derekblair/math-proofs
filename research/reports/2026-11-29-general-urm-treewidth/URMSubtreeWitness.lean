@@ -37,12 +37,13 @@ theorem valid_of_cert (cert : IsRankCert G M r) (h : td.SubtreeValid G t)
         ((touch i x).mp ti) ((touch j x).mp tj)
     · rintro x ⟨hx,active⟩ out
       obtain ⟨y,hm,_⟩ := cert.1.exists_partner active
+      have located : s(x,y) ∈ td.introEdges ∨ s(x,y) ∈ O := all (cert.1.1 _ hm)
       have here : s(x,y) ∈ td.introEdges :=
-        (all (cert.1.1 _ hm)).resolve_right (fun he => out ⟨ctx.boundary x y he hx,active⟩)
-      exact ⟨_,⟨here,saturated hm⟩,(chosen M r _).mpr hm,(touch _ x).mpr (by simp)⟩
+        located.resolve_right (fun he => out ⟨ctx.boundary x y he hx,active⟩)
+      exact ⟨_,⟨here,saturated hm⟩,(chosen M r _).mpr hm,(touch (M := M) (r := r) s(x,y) x).mpr (by simp)⟩
   refine ⟨fun i hi sel => ⟨hi,saturated (of_decide_eq_true sel)⟩,fits,?_⟩
   obtain ⟨_,g,ok⟩ := (pass_iff cert.1 ranks).mpr cert
-  apply childSafe (data M r) _ run g ok
+  refine childSafe (data M r) ?_ run g ok
   exact fun _ he => ⟨NiceTD.introEdges_subset_edgeSet h he.1,he.2⟩
 
 def nodes : NiceTD V → List (NiceTD V)

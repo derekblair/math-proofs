@@ -44,10 +44,10 @@ theorem root_safe_iff (h : IsMatching G M) (eq : Agrees M r)
   · intro clear
     refine ⟨h,eq,?_⟩
     intro x y hm path
-    apply clear s(x,y) ⟨h.1 _ hm,saturated hm⟩ hm
+    refine clear s(x,y) ⟨h.1 _ hm,saturated hm⟩ hm ?_
     rcases orientation x y with ⟨u,v⟩|⟨u,v⟩
     · rw [← u,← v]; exact path
-    · rw [← u,← v,← eq x y hm]; exact path.symm
+    · rw [← u,← v,← eq x y hm]; exact ReachAt.symm path
   · intro cert e _ he
     have hp : s((ends e).1,(ends e).2) ∈ M := by rw [pair]; exact he
     simpa only [pair] using cert.2.2 _ _ hp
