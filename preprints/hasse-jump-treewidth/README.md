@@ -2,7 +2,7 @@
 
 [PDF from tranche 22](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 29 is PARTIAL and UNVERIFIED.** The [current TeX](paper.tex) and [Lean drafts](#tranche-29-drafts) give signed separator tables for counting and indexing optimal required subsets. Their machine costs remain open. The bakkie build of tranche 25 failed in `SixCycle.lean`. Its [source repairs](../../VERIFY-196.md#tranche-27) and tranches 23 through 29 await a fresh coordinator build and kernel audit. The last completed library audit covers tranche 21. The tracked PDF is the 22-page tranche 22 render.
+**Tranche 30 is PARTIAL and UNVERIFIED.** The [current TeX](paper.tex) and [Lean drafts](#tranche-30-drafts) give a signed recurrence for a supplied clique-width expression of the covers. Machine costs remain open. The bakkie build of tranche 25 failed in `SixCycle.lean`. Its [source repairs](../../VERIFY-196.md#tranche-27) and tranches 23 through 30 await a fresh coordinator build and kernel audit. The last completed library audit covers tranche 21. The tracked PDF is the 22-page tranche 22 render.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 29 draft) | `1e91adce4868e50b405f706cfc80685988524a50e774780d710a0f93ecf0a0ba` |
+| [paper.tex](paper.tex) (tranche 30 draft) | `b7a9996825621a93b27ad1ebdcdf366864159271cba302a09e31a6242977e286` |
 | [paper.pdf](paper.pdf) (tranche 22) | `61c27e9c67d1b01ce6d3b76ae6aeb8b64ffb874bcdf5e10f94bba2a05d9ea07b` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 26 December 2026, tranche 29 draft, math-proofs PR \#196},
+  note = {Preprint, 26 December 2026, tranche 30 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -168,3 +168,11 @@ In namespace `HasseJump.Binary`, `answer_correct` and `answer_time` concern the 
 The optimum counter uses at most b^b 4^b rows. Unconditioned numerical optimization with negative weights clipped to zero chooses the score at each state. The signed table uses the original weights and keeps the chosen score even when its coefficient vanishes. For example, a single negative cover makes the empty subset the only winner. Requiring that cover leaves zero winners despite both subsets having clipped score zero.
 
 The [finite replay and source checks](../../VERIFY-196.md#tranche-29-checks) leave the Lean proofs and PDF pending on bakkie. The binary time estimate for the signed algorithms is a written argument.
+
+## Tranche 30 drafts
+
+**PARTIAL and UNVERIFIED.** Given a directed k-expression for the covers, [ExtremaAnswer](../../lean/MathProofs/HasseJump/ExtremaAnswer.lean) counts feasible required subsets by size. The largest size with a positive count gives the maximum number of bumps and hence the jump number. An undirected expression and the order suffice via the earlier conversion to 4k colours.
+
+Each occupied colour contributes two ranks. For a fresh complete rectangle of covers only the greatest source and least target can tie. Equality is possible precisely when the two attaining vertices are unique and the corresponding outgoing and incoming slots are free. A tie adds one arc, closes those two slots and changes the sign. The recurrence counts each cover at the highest link that supplies it, even if recolouring causes later rectangles to overlap earlier ones.
+
+The [proof map](../../lean/docs/hasse-jump.md#tranche-30-drafts) gives the signed product and finite row bounds. The [replay](../../VERIFY-196.md#tranche-30-checks) includes exact intermediate sums on small orders and six larger examples. These drafts assume the actual covers. The machine time estimate is written only. Finding an expression, handling redundant DAG arcs in a fast algorithm and the bakkie verification remain open.

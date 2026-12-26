@@ -2,7 +2,7 @@
 
 [Tranche 22 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 29.** [Tranche 29](#tranche-29-drafts) gives signed tables for conditioned counts and indices on the selected separator schedule. The bakkie check at tranche 25 failed in [SixCycle](../MathProofs/HasseJump/SixCycle.lean). [Tranche 27](#tranche-27-drafts) addresses those sites in source. Tranches 23 through 29 await a fresh build, axiom queries and kernel replay. The last completed library audit covers tranche 21.
+**PARTIAL and UNVERIFIED, tranche 30.** [Tranche 30](#tranche-30-drafts) gives a signed recurrence for exact covers on supplied clique-width expressions. The [separator tables](#tranche-29-drafts) address the distinct treewidth problem. The bakkie check at tranche 25 failed in [SixCycle](../MathProofs/HasseJump/SixCycle.lean). [Tranche 27](#tranche-27-drafts) addresses those sites in source. Tranches 23 through 30 await a fresh build, axiom queries and kernel replay. The last completed library audit covers tranche 21.
 
 ```lean
 import MathProofs.HasseJump
@@ -399,3 +399,40 @@ The paper uses the thin Hitting Set source lower bound in [Bonamy et al., §6, T
 The numerical targets ignore decisions and clip negative weights. The signed coefficients use the actual weights and decisions. A zero coefficient keeps its row. Off-cover true decisions give zero at the root and repeated inconsistent bits cannot pass. The target stays fixed for every prefix. These indices refer to required subsets, which may allow extra bumps in an extension.
 
 The definitions use finite types and classical predicates. There is no coded signed evaluator, proof of transient arithmetic costs or machine bound for prefix queries and indexing yet.
+
+## Tranche 30 drafts
+
+**PARTIAL and UNVERIFIED.** The new namespace is `HasseJump.Extrema`. The [audit](../HasseJumpAudit.lean) imports all 14 modules through [ExtremaBounds](../MathProofs/HasseJump/ExtremaBounds.lean). See the [finite checks and handoff](../../VERIFY-196.md#tranche-30-checks).
+
+### What an expression table stores
+
+A horizontal cover is forced into the required subset. At each occupied colour retain the minimum and maximum ranks in the joint weak order of all tokens. The minimum is available when one vertex attains it and that vertex has no incoming horizontal arc. The maximum uses the outgoing direction. The two flags are independent. A row of degree j receives sign (−1)^(r+j) for each admissible order on the current vertices with r levels and j horizontal arcs.
+
+| Module | Role |
+|---|---|
+| [ExtremaCaps](../MathProofs/HasseJump/ExtremaCaps.lean) | `best_group` characterizes all attaining vertices after coalescence. By `ready_group` an available extreme requires one winning group with its own extreme available. |
+| [ExtremaView](../MathProofs/HasseJump/ExtremaView.lean) | `view_order` and `view_slot` specify the normalized rank and availability functions. `view_eq` makes the normalization independent of rank gaps. |
+| [ExtremaPaint](../MathProofs/HasseJump/ExtremaPaint.lean) | `paint_view` takes extrema over the old tokens mapping to a new token. It handles arbitrary colour maps including merging the two child palettes. |
+| [ExtremaLink](../MathProofs/HasseJump/ExtremaLink.lean) | `strict_fill`, `clear_of_fill` and `clear_fill` test a previously absent rectangle. An equality at its two extremes adds one arc. `close_view` clears just the two affected directions. |
+| [ExtremaTable](../MathProofs/HasseJump/ExtremaTable.lean) | `entry` includes the sign of the selected arcs. `total` adds the sign of the levels. `connect_total` and `paint_total` act on arbitrary tests of state and degree. |
+| [ExtremaCache](../MathProofs/HasseJump/ExtremaCache.lean) | `read_total` tabulates the measure with every degree from zero through n, including zero values. `magnitude` bounds each coefficient by (d+1)^d on d processed vertices. |
+
+### Signed union
+
+| Module | Role |
+|---|---|
+| [ExtremaGlue](../MathProofs/HasseJump/ExtremaGlue.lean) | `bridge` glues the visible vertices first to one child and then to the other. `named_bridge` allows several tokens to name one actual vertex. Child agreement forces the corresponding ties. |
+| [ExtremaWeave](../MathProofs/HasseJump/ExtremaWeave.lean) | `weave_integral` chooses witnesses separately for each pair of full child orders. The transition enumerates only joint token orders. For a and b distinct child levels on tokens, and m on the joint tokens, the correction is (−1)^(a+b+m). |
+| [ExtremaSides](../MathProofs/HasseJump/ExtremaSides.lean) | `good_union` separates the degree and monotonicity checks. `fuse_view` combines the availability bits on disjoint palettes and records the merged order. |
+| [ExtremaFork](../MathProofs/HasseJump/ExtremaFork.lean) | `fork_total` replaces the signed integral over a disjoint union by two table reads and a sum over compatible orders. |
+
+### From syntax to answers
+
+| Module | Role |
+|---|---|
+| [ExtremaShadow](../MathProofs/HasseJump/ExtremaShadow.lean) | `active` excludes every pair supplied by a higher link. `active_paint` pulls the exclusion back through a colour map. `shadow_fresh`, `shadow_fill` and `shadow_skip` allow repeated links, including partial overlap after recolouring. `active_fork` gives the disjoint union of active child arcs. |
+| [ExtremaRun](../MathProofs/HasseJump/ExtremaRun.lean) | `build_total` and `table_total` induct on the actual expression with arbitrary future links and requested palette. Only empty and singleton terms use the defining integral directly. `table_length` bounds the stored rows by M = (n+1)(2k+1)^(2k) 2^(2k). |
+| [ExtremaAnswer](../MathProofs/HasseJump/ExtremaAnswer.lean) | `histogram_eq` uses `Sheets.statistics` at the root, with a separate empty-order case. `best_eq` reads the last positive degree and `jump_eq` returns the jump number. `undirected` applies the directed results to the 4k-colour conversion. |
+| [ExtremaBounds](../MathProofs/HasseJump/ExtremaBounds.lean) | `merged_pins` allows up to 4k tokens before coalescence. `candidate_bound` gives at most M³(4k+1)^(4k) combinations for a scan over parent rows, both child rows and merged orders. `product_bound` bounds each product of two stored coefficients. |
+
+These are noncomputable finite definitions. The quantitative argument takes an expression of the **actual covers**. A shortcut in a general DAG could invalidate the degree test on an otherwise feasible path. The more general [annotation theorem](#tranche-26-drafts) still uses an exhaustive counter. The algorithm here addresses the unweighted histogram and jump value. It does not return a vertex list, index annotated subsets or find an expression. Binary implementation and machine costs remain open.
