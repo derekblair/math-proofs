@@ -1,8 +1,8 @@
 import MathProofs.Erdos151.RamseyMarkWeights
 
-/-! Near equality in the weighted triangle-free bound. With total weight
-ten and at least 24 weighted edges, every independent set of at least
-three positive vertices has a common neighbor of positive weight. -/
+/-! At most one edge below the weighted triangle-free maximum, for
+total weight nine or ten, every independent set of at least three
+positive vertices has a common neighbor of positive weight. -/
 noncomputable section
 open Finset
 open scoped Classical
@@ -92,19 +92,27 @@ theorem loss (sub : ∀ x ∈ X, neighborsIn A U x ⊆ Y)
   exact t
 
 set_option maxHeartbeats 800000 in
-theorem common (tf : TriangleFreeOn A univ) (mass : (∑ x, w x) = 10)
-    (many : 48 ≤ weighted A w) (sub : S ⊆ supportOf w) (ind : Independent A S)
+theorem common {limit : ℕ} (tf : TriangleFreeOn A univ)
+    (level : ((∑ x, w x) = 10 ∧ limit = 25) ∨ ((∑ x, w x) = 9 ∧ limit = 20))
+    (many : 2 * limit ≤ weighted A w + 2) (sub : S ⊆ supportOf w) (ind : Independent A S)
     (size : 3 ≤ S.card) : ∃ x ∈ supportOf w, ∀ y ∈ S, A.Adj x y := by
   let U := supportOf w
   have pos (x) (m : x ∈ U) : 0 < w x := (mem_filter.mp m).2
-  have ten : (∑ x ∈ U, w x) = 10 := by
-    refine Eq.trans (sum_subset (subset_univ U) ?_) mass
+  have same : (∑ x ∈ U, w x) = ∑ x, w x := by
+    apply sum_subset (subset_univ U)
     intro x _ n
     have : ¬ 0 < w x := fun p => n (mem_filter.mpr ⟨mem_univ _,p⟩)
     omega
   rw [← restrict_total] at many
-  change 48 ≤ total A w U U at many
-  have live : U.Nonempty := card_pos.mp (by have := card_le_card sub; change S.card ≤ U.card at this; omega)
+  change 2 * limit ≤ total A w U U + 2 at many
+  have low : 20 ≤ limit := by omega
+  have top : (∑ x ∈ U, w x) ≤ 10 := by omega
+  have square : (∑ x ∈ U, w x)^2 ≤ 4 * limit + 1 := by
+    rw [same]
+    rcases level with ⟨a,b⟩|⟨a,b⟩ <;> rw [a,b] <;> decide
+  have live : U.Nonempty := card_pos.mp (by
+    have n : S.card ≤ U.card := card_le_card sub
+    omega)
   obtain ⟨v,_,mx⟩ := exists_max_image U (load A w U) live
   let B := neighborsIn A U v
   let C := U \ B
@@ -112,9 +120,8 @@ theorem common (tf : TriangleFreeOn A univ) (mass : (∑ x, w x) = 10)
   have cu : C ⊆ U := sdiff_subset
   have cover : C ∪ B = U := sdiff_union_of_subset bu
   have maxB (x) (i : x ∈ U) : load A w U x ≤ ∑ y ∈ B, w y := mx x i
-  have big := max_cost maxB
-  rw [ten] at big
-  have eq : (∑ x ∈ C, w x) + (∑ x ∈ B, w x) = 10 := (sum_sdiff (f := w) bu).trans ten
+  have big := (max_cost maxB).trans (Nat.mul_le_mul_right _ top)
+  have eq : (∑ x ∈ C, w x) + (∑ x ∈ B, w x) = ∑ x ∈ U, w x := sum_sdiff bu
   have cap := product_bound (∑ x ∈ C, w x) (∑ x ∈ B, w x)
   rw [eq] at cap
   have split : total A w U C + total A w U B = total A w U U :=
@@ -124,8 +131,8 @@ theorem common (tf : TriangleFreeOn A univ) (mass : (∑ x, w x) = 10)
   have bc (x) (i : x ∈ B) : neighborsIn A U x ⊆ C := fun y j =>
     mem_sdiff.mpr ⟨(mem_neighbors.mp j).1,fun k => ib i k (mem_neighbors.mp j).2⟩
   have highC := max_cost (X := C) (fun x i => maxB x (cu i))
-  have nearB : 23 ≤ total A w U B := by omega
-  have nearC : 23 ≤ total A w U C := by
+  have nearB : limit ≤ total A w U B + 2 := by omega
+  have nearC : limit ≤ total A w U C + 2 := by
     have h := max_cost (A := A) (U := U) (w := w) (X := B) (Y := C)
       (fun x i => sum_le_sum_of_subset (bc x i))
     rw [mul_comm] at h
@@ -139,7 +146,10 @@ theorem common (tf : TriangleFreeOn A univ) (mass : (∑ x, w x) = 10)
     exact ic i (mem_sdiff.mpr ⟨(mem_neighbors.mp j).1,n⟩) (mem_neighbors.mp j).2
   have cLarge : 3 ≤ ∑ y ∈ C, w y := by
     by_contra! small
-    have l := Nat.mul_le_mul_right (∑ y ∈ B, w y) (show (∑ y ∈ C, w y) ≤ 2 by omega)
+    have bound : ∀ c b : ℕ, c ≤ 2 → c + b ≤ 10 → c * b ≤ 16 := by
+      intro c b h t
+      interval_cases c <;> omega
+    have := bound (∑ y ∈ C, w y) (∑ y ∈ B, w y) (by omega) (by omega)
     omega
   obtain ⟨y,cy,allB⟩ := find_full cb (fun z i => pos z (bu i)) (by omega)
   have parts : (C ∩ S).card + (B ∩ S).card = S.card := by

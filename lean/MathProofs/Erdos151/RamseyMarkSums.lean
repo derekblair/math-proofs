@@ -61,15 +61,25 @@ theorem small_labels (eq : (∑ x, (L x).card) + 2*(blank L).card + (once L).car
   omega
 
 set_option maxHeartbeats 800000 in
-theorem vertex_table : ∀ i ≤ 6, ∀ d ≤ 8, d + i ≤ 9 → ∀ r ≤ 10,
-    (r = 10 ∨ (r = 7 ∧ i ≤ 2)) →
+theorem vertex_table_flex : ∀ i ≤ 6, ∀ d ≤ 8, d + i ≤ 9 → ∀ r ≤ 10,
+    (r = 10 ∨ (r = 7 ∧ i ≤ 2) ∨ (r = 9 ∧ 6 ≤ d+i)) →
     141 + 9 * zeroWt i + 3 * (if i = 1 then 1 else 0) + copies i * i +
         r * (d + i + zeroWt i) ≤
       10 * copies i + d * charge i + 22 * i + r * 9 := by
   decide +kernel
 
-theorem vertex_bound (h : Rows A L) {r : ℕ}
-    (choice : r = 10 ∨ (r = 7 ∧ ∀ x, (L x).card ≤ 2)) :
+set_option maxHeartbeats 800000 in
+theorem vertex_table : ∀ i ≤ 6, ∀ d ≤ 8, d + i ≤ 9 → ∀ r ≤ 10,
+    (r = 10 ∨ (r = 7 ∧ i ≤ 2)) →
+    141 + 9 * zeroWt i + 3 * (if i = 1 then 1 else 0) + copies i * i +
+        r * (d + i + zeroWt i) ≤
+      10 * copies i + d * charge i + 22 * i + r * 9 := by
+  intro i u d v lo r hi choice
+  exact vertex_table_flex i u d v lo r hi (choice.imp_right Or.inl)
+
+theorem vertex_bound_flex (h : Rows A L) {r : ℕ}
+    (choice : ∀ x, r = 10 ∨ (r = 7 ∧ (L x).card ≤ 2) ∨
+      (r = 9 ∧ 6 ≤ (neighborsIn A univ x).card + (L x).card)) :
     4794 + 9 * (blank L).card + 3 * (once L).card + (∑ x, copies (L x).card * (L x).card) +
       r * (mass A univ + (∑ x, (L x).card) + (blank L).card) ≤
     10 * (∑ x, copies (L x).card) + fees A L + 22 * (∑ x, (L x).card) + r * 306 := by
@@ -80,14 +90,20 @@ theorem vertex_bound (h : Rows A L) {r : ℕ}
       10 * copies (L x).card + (neighborsIn A univ x).card * charge (L x).card +
         22 * (L x).card + r * 9 := by
     simp only [mem_once]
-    exact vertex_table _ (by simpa using card_le_univ (L x)) _ (h.thin.deg (mem_univ _))
-      (h.degree x) r (by rcases choice with a|⟨a,_⟩ <;> omega)
-      (choice.imp_right fun a => ⟨a.1,a.2 x⟩)
+    exact vertex_table_flex _ (by simpa using card_le_univ (L x)) _ (h.thin.deg (mem_univ _))
+      (h.degree x) r (by have := choice x; omega) (choice x)
   have total := sum_le_sum each
   simp only [sum_add_distrib,← mul_sum,← card_filter,filter_mem_eq_inter,univ_inter,
     empty_weight,sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at total
   unfold fees mass
   omega
+
+theorem vertex_bound (h : Rows A L) {r : ℕ}
+    (choice : r = 10 ∨ (r = 7 ∧ ∀ x, (L x).card ≤ 2)) :
+    4794 + 9 * (blank L).card + 3 * (once L).card + (∑ x, copies (L x).card * (L x).card) +
+      r * (mass A univ + (∑ x, (L x).card) + (blank L).card) ≤
+    10 * (∑ x, copies (L x).card) + fees A L + 22 * (∑ x, (L x).card) + r * 306 :=
+  vertex_bound_flex h fun x => choice.imp_right fun a => Or.inl ⟨a.1,a.2 x⟩
 
 set_option synthInstance.maxSize 2048 in
 theorem necessary {X : Point → Finset Point} (p : ActiveCuts.Inputs World)

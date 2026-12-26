@@ -17,19 +17,19 @@ def at131 : List Counts :=
    (4,20,40), (4,21,39), (4,21,40), (4,22,38), (4,22,39), (4,22,40),
    (4,23,38), (4,23,39), (4,23,40), (4,24,38), (4,24,39), (4,24,40),
    (5,19,39), (5,20,38), (5,20,39), (5,21,38), (5,21,39), (5,22,38),
-   (5,22,39), (5,23,38), (5,23,39), (5,24,39),
+   (5,22,39), (5,23,39), (5,24,39),
    (6,18,38)]
 
 def at132 : List Counts :=
   [(2,24,40), (3,23,39), (3,24,38), (3,24,39), (4,22,38), (4,23,38), (4,24,38)]
 
-theorem list_sizes : at131.length = 43 ∧ at131.Nodup ∧ at132.length = 7 ∧ at132.Nodup := by
+theorem list_sizes : at131.length = 42 ∧ at131.Nodup ∧ at132.length = 7 ∧ at132.Nodup := by
   decide +kernel
 
 /-- Only these scalar restrictions are needed for the two lists. -/
 def Fits (m t p s : ℕ) : Prop :=
   m ≤ 238 + t + p ∧ m + s + t ≤ 306 ∧ 68 ≤ s + 2*t + p ∧
-    Pass m t p s ∧ ContactPass m t p s ∧ ¬ (m = 262 ∧ t = 6 ∧ p = 19 ∧ s = 38)
+    Pass m t p s ∧ ContactPass m t p s ∧ ¬ (m = 262 ∧ s = 38 ∧ ((t = 6 ∧ p = 19) ∨ (t = 5 ∧ p = 23)))
 
 def Complete (m : ℕ) (xs : List Counts) : Prop :=
   ∀ t ≤ 8, ∀ p ≤ 24, ∀ j ≤ 8, Fits m t p (36+j) ↔ (t,p,36+j) ∈ xs
@@ -69,8 +69,8 @@ theorem endpoint (p : ActiveCuts.Inputs World) (lo : 131 ≤ e) (table : Complet
   rw [m] at a b
   have fits : Fits (2*e) (blank L).card (once L).card (∑ x, (L x).card) := by
     refine ⟨privateBound,budget,single,a,b,?_⟩
-    rintro ⟨eq,i,j,k⟩
-    exact Bool.noConfusion (ok.symm.trans (exclude_six_nineteen p long (m.trans eq) i j k))
+    rintro ⟨eq,i,j⟩
+    exact Bool.noConfusion (ok.symm.trans (exclude_tight131 p long (m.trans eq) i j))
   obtain ⟨j,eq⟩ := Nat.exists_eq_add_of_le (show 36 ≤ ∑ x, (L x).card by omega)
   have small : j ≤ 8 := by omega
   rw [eq] at fits ⊢

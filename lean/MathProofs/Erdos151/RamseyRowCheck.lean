@@ -82,7 +82,7 @@ theorem excludes_sound {k : ℕ} {xs : List ℕ} {D : Finset ℕ}
   | succ k ih =>
     rw [excludes] at ok
     obtain ⟨x,m,ys,good,more⟩ := peel ok (D := D) (card_pos.mp (by omega)) sub
-    apply ih (D := D.erase x) good (by rw [card_erase_of_mem m,size]; omega)
+    apply ih (D := D.erase x) good (by rw [card_erase_of_mem m,size,Nat.add_sub_cancel])
     · intro y u
       obtain ⟨ne,n⟩ := mem_erase.mp u
       exact List.mem_filter.mpr ⟨more y u,by simp [apart x m y n ne.symm]⟩

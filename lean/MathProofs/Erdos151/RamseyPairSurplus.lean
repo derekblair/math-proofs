@@ -1,7 +1,8 @@
 import MathProofs.Erdos151.RamseyHeavyRows
 import MathProofs.Erdos151.RamseyBlankCharge
 
-/-! At (6,19,38) the weighted graph would have at least 24 edges.
+/-! At (6,19,38) or (5,23,38) the weighted graph would have at least
+24 or 19 edges respectively, one below the corresponding maximum.
 A common neighbor for the multiple labels of a long mark then
 forces two different omitted pairs to improve the supporting line. -/
 noncomputable section
@@ -70,9 +71,10 @@ theorem two_pairs (h : Rows A L) (long : ∀ i, 6 ≤ (row L i).card)
   omega
 
 set_option maxHeartbeats 800000 in
-theorem weighted_surplus (h : Rows A L) (long : ∀ i, 6 ≤ (row L i).card)
-    (t : (blank L).card = 6) (s : (∑ x, (L x).card) = 38)
-    (many : 48 ≤ weighted A (fun x => extra (L x).card)) :
+theorem weighted_surplus {limit : ℕ} (h : Rows A L) (long : ∀ i, 6 ≤ (row L i).card)
+    (level : ((blank L).card = 6 ∧ limit = 25) ∨ ((blank L).card = 5 ∧ limit = 20))
+    (s : (∑ x, (L x).card) = 38)
+    (many : 2 * limit ≤ weighted A (fun x => extra (L x).card) + 2) :
     4 ≤ ∑ K ∈ pairs, pairSurplus L K := by
   have high : ∃ a, 7 ≤ (row L a).card := by
     by_contra! low
@@ -105,17 +107,46 @@ theorem weighted_surplus (h : Rows A L) (long : ∀ i, 6 ≤ (row L i).card)
       exact mem_union_left _ (mem_sdiff.mpr ⟨m,n⟩)
     have := (card_le_card inc).trans (card_union_le _ _)
     omega
-  have ten : (∑ x, extra (L x).card) = 10 := by rw [extra_weight,t,s]
-  obtain ⟨x,i,p⟩ := Heavy.common h.thin.tf ten many sub ind size
+  have weight := extra_weight L
+  obtain ⟨x,i,p⟩ := Heavy.common (limit := limit) (w := fun x => extra (L x).card)
+    h.thin.tf (by omega) many sub ind size
   have n : 0 < (L x).card - 1 := (mem_filter.mp i).2
   exact two_pairs h long big (x := x) (by omega) p
 
+variable {X : Point → Finset Point}
+
+set_option synthInstance.maxSize 2048 in
+/-- Retain the exact floor surplus and charge at rate nine. The layer
+test imposes d+i ≥ 6, bounding the missing degree at three. -/
+theorem pair_bound (p : ActiveCuts.Inputs World)
+    (ok : layerTest 9 6 30 118 134 X L false = true) (g : ResidualGraph 118 134 X) :
+    2 * (2589 + 9*(blank L).card + 3*(once L).card) + (∑ K ∈ pairs, pairSurplus L K) ≤
+      14 * mass g.graph univ + 44 * (∑ x, (L x).card) +
+      18 * (306 - (mass g.graph univ + (∑ x, (L x).card) + (blank L).card)) +
+      2 * (blank L).card + weighted g.graph (fun x => extra (L x).card) := by
+  have h := of_layer g ok
+  have low (x) : 6 ≤ (neighborsIn g.graph univ x).card + (L x).card := by
+    have eq : neighborsIn g.graph univ x = X x := by
+      ext y
+      rw [mem_neighbors]
+      exact ⟨And.right,fun m => ⟨mem_univ _,m⟩⟩
+    rw [eq]
+    unfold layerTest at ok
+    rw [decide_eq_true_eq] at ok
+    exact (ok.1 x).2.2.1
+  have edge := contact_bound h (covers_blanks ok)
+  have lines := sum_lines_surplus p ok g
+  have vertex := vertex_bound_flex h (r := 9) fun x => Or.inr (Or.inr ⟨rfl,low x⟩)
+  have := h.budget
+  omega
+
 set_option synthInstance.maxSize 2048 in
 set_option maxHeartbeats 800000 in
-theorem exclude_six_nineteen {X : Point → Finset Point} (p : ActiveCuts.Inputs World)
-    (long : ∀ a, 6 ≤ (row L a).card)
-    (m : (∑ x, (X x).card) = 262) (t : (blank L).card = 6) (q : (once L).card = 19)
-    (s : (∑ x, (L x).card) = 38) : layerTest 9 6 30 118 134 X L false = false := by
+theorem exclude_tight131 (p : ActiveCuts.Inputs World) (long : ∀ a, 6 ≤ (row L a).card)
+    (m : (∑ x, (X x).card) = 262) (s : (∑ x, (L x).card) = 38)
+    (counts : ((blank L).card = 6 ∧ (once L).card = 19) ∨
+      ((blank L).card = 5 ∧ (once L).card = 23)) :
+    layerTest 9 6 30 118 134 X L false = false := by
   cases ok : layerTest 9 6 30 118 134 X L false with
   | false => rfl
   | true =>
@@ -123,15 +154,17 @@ theorem exclude_six_nineteen {X : Point → Finset Point} (p : ActiveCuts.Inputs
     let g := residual_of_layer ok
     have h := of_layer g ok
     have w := weighted_bound h.thin.tf (fun x => extra (L x).card)
-    rw [extra_weight,s,t] at w
-    have bound : 48 + (∑ K ∈ pairs, pairSurplus L K) ≤
-        weighted g.graph (fun x => extra (L x).card) := by
-      have edge := contact_bound h (covers_blanks ok)
-      have lines := sum_lines_surplus p ok g
-      have vertex := vertex_bound h (r := 10) (Or.inl rfl)
-      have massEq := g.mass_eq.trans m
+    have bound := pair_bound p ok g
+    rw [g.mass_eq,m,s] at bound
+    rw [extra_weight,s] at w
+    rcases counts with ⟨t,q⟩|⟨t,q⟩
+    · rw [t,q] at bound
+      rw [t] at w
+      have := weighted_surplus (limit := 25) h long (.inl ⟨t,rfl⟩) s (by omega)
       omega
-    have := weighted_surplus h long t s (by omega)
+    rw [t,q] at bound
+    rw [t] at w
+    have := weighted_surplus (limit := 20) h long (.inr ⟨t,rfl⟩) s (by omega)
     omega
 
 end Erdos151.MarkSums
