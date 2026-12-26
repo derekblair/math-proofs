@@ -68,9 +68,47 @@ numbered transitions. Projection contributes a sign, selection a
 further factor $-z$. The root probe accepts just the all-inactive
 empty-forest key. The draft `solve_spec` compares the result to the
 maximum and signed mass over accepting histories, with multiplicity.
-To derive the matching count, one must still identify those histories
-with the appropriate signed decomposition of numeric cells and prove
-the root identity with bridge histories for each admissible matching.
+The draft [`solve_all`](URMActivity.lean) removes the key condition
+at a valid root. Activity is supported on the bag, and an empty bag
+forces the canonical initial row.
+
+### Full endpoint cells and the solver (UNVERIFIED Lean draft)
+
+Fix a matching $M$. An endpoint cell in [URMRootMass](URMRootMass.lean)
+is a weak order on its saturated vertices, constant on pairs, that
+admits a full greedy witness at every node. Each order is counted
+once, with the witness existential inside the test. By
+[`full_iff`](URMSubtreeWitness.lean) the test is the rank certificate.
+[URMEndpointOrders](URMEndpointOrders.lean) expands an order on the
+edges of $M$ along the incident-edge map. Reading one endpoint per
+edge inverts this map on agreeing orders and preserves $g$, the
+number of levels. The resulting signed sum uses
+$(-1)^{|M|+g}=(-1)^{|M|-g}$. The canonical peeling indicator and
+the batch recursion thus give the same answer for each matching.
+The draft `conditioned_card` filters by any matching predicate and
+both masks.
+
+For a signed score $w$, [URMScoreCells](URMScoreCells.lean) sums
+$(-1)^g(-X)^{|M|}$ over full cells at that score satisfying the masks.
+Its coefficient of $X^i$ counts the uniquely restricted matchings
+of size $i$ at $w$. This is a mathematical reference sum. It can
+enumerate exponentially many matchings.
+
+[`solve_of_cells`](URMRootReduction.lean) assumes all requirements are
+graph edges and isolates two open obligations for the numbered program.
+
+1. `Witnessed` supplies agreeing ranks and a safe full run for the
+   same matching that explains each surviving position.
+2. `Balanced` identifies the unaggregated sum at every score with the
+   signed endpoint polynomial at that score.
+
+The first implication rules out spurious scores. For the converse,
+one true matching makes its size coefficient positive in the integer
+reference polynomial. By the second implication some position must
+then have that score. The conditional theorem gives absence exactly
+in the infeasible case, and otherwise gives attainment, maximality and
+every size count at the optimum. It does not assume a separate choice
+of a history for each successful order.
 
 ### One visible merge at a time (UNVERIFIED Lean draft)
 
@@ -96,8 +134,21 @@ sides containing it. These values are exactly the old terminals and
 occurrence ranks exposed by the join scan. Given chains with the
 corresponding pinned subsequences, `join_fiber` charges the projection
 sign of that branch, or zero on rejection, times the two child signs.
-The proof still needs to identify all full rank cells restricting to
-the specified children and code with precisely these merge positions.
+[URMClassMerge](URMClassMerge.lean) retains the labels of the classes.
+Every chain with the given two restrictions occurs once. A step
+records a left class, a right class or both. [URMPinnedChains](URMPinnedChains.lean)
+projects each step to its pinned numeric labels, deleting empty steps.
+The two projected restrictions and the step directions determine
+the whole visible list. Thus, when the child pin lists are the two
+restrictions of the sorted branch code, the visible-path test is
+equivalent to checking all numeric labels. A tie carrying unequal
+numbers fails this test.
+
+[URMCodeFibers](URMCodeFibers.lean) specializes the sum to the
+numbered join sign and to insertion of a singleton new pin, including
+a tie with a hidden child value. The scheduled induction must still
+derive the two pin lists, identify the labelled chains with the
+vertex-order cells, and track the ranks lost in projection.
 
 ### Integer sizes (UNVERIFIED Lean draft)
 
@@ -112,6 +163,17 @@ $m2^B$. At a join with children of sizes $d_1,d_2$, any $q$ products
 of their stored coefficients sum to magnitude at most $qC^{d_1+d_2}$.
 These statements do not require cancellation within a matching.
 They leave the full cost of table evaluation open.
+
+[URMTermBudget](URMTermBudget.lean) and [URMPartialBuckets](URMPartialBuckets.lean)
+also treat the temporary buckets. A signed monomial costs one term.
+Budgets add for sums and multiply for products. The raw contribution
+after combining the child tables with a branch costs at most $C^d$
+terms. A probe after collecting any suffix sums at most $S^2C$ such
+contributions, where $S=(4b+2)^{15b+2}$. Put
+$J=(\lfloor\log_2(b+1)\rfloor+3)(15b+2)$. Then $S\le 2^J$ and
+every coefficient of each partially collected entry has magnitude
+below $2^{2J+H+Hd+1}$. This estimate also covers losing scores that
+would disappear in the completed table.
 
 ## 5. Subset reference (UNVERIFIED Lean draft)
 
@@ -154,5 +216,14 @@ per history. All 820 per-matching checks across 175 roots passed.
 The separate mask check compared 127,241 full merges with 10,271
 visible merges for all 961 pairs of chains of length at most four
 marked pinned or free.
+
+The [class audit](urm-class-audit.py) fixes both child cells and one
+accepted branch. It compares the parent orders reconstructed by
+weaving with direct parent enumeration and restriction. Across 2,604
+nodes, all 82,018 accepted cells and 81,706 signed sums agreed. Of
+120 groups with multiple cells, 88 were joins. A group contained at
+most seven cells. All 832 per-matching membership and mass checks at
+175 roots agreed with literal uniqueness. The slot numbering, branch
+logic and numeric replay are shared with the other Python models.
 
 Lean file URMSignedRank.lean verifies the signed Delannoy identity and the available-bridge nonempty-subset identity. The full signed dynamic program and reduction to compactly supported fibers are written/computational, not verified end to end in Lean. No literature priority or arbitrary binary-weight exact counting claim.

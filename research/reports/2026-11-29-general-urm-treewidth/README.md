@@ -405,6 +405,22 @@ and normalizing a general decomposition are separate tasks.
   its objective, cardinality exponent and coverage. A present root
   weight is attained by a matching satisfying the masks. Unique
   restriction of this matching and completeness remain open.
+* [URMEmptyScan](URMEmptyScan.lean) and [URMActivity](URMActivity.lean)
+  track the other bag vector. Only slots in the current bag can be
+  active. At an empty bag both compressed dimensions vanish and the
+  decoded row ignores the padding. The draft `solve_all` thus reads
+  the maximum and mass over **all** surviving positions.
+* [URMObstruction](URMObstruction.lean), [URMGraphPaths](URMGraphPaths.lean)
+  and [URMGraphSafety](URMGraphSafety.lean) compare survival of selected
+  score classes to the canonical rational certificate on unordered graph
+  edges. For a fixed matching and agreeing ranks, an avoiding path at
+  the selected score is exactly a threshold path after deleting that
+  edge. All active-induced edges participate, whatever the selection mask.
+* [URMSubtreeWitness](URMSubtreeWitness.lean) descends a global certificate
+  to full witnesses on every original piece. A forgotten active vertex
+  has its partner edge inside by the outside-edge boundary condition.
+  Conversely the root piece recovers the certificate. This argument
+  uses the same matching and ranks throughout.
 * [URMNumberedSafe](URMNumberedSafe.lean) compares the actual edge and
   join tests to full greedy runs given the safe child traces, live
   numberings, padded vertex injection and aligned scores. Deriving
@@ -413,6 +429,14 @@ and normalizing a general decomposition are separate tasks.
   compare the aggregated table with every numbered branch history.
   The [signed report](SIGNED-COUNTING.md) distinguishes this algebraic
   identity from the remaining rank-cell cancellation argument.
+* [URMRootReduction](URMRootReduction.lean) gives a conditional readout
+  for signed integer histograms with graph-edge requirements. The open
+  hypotheses are `Witnessed` (matching projection with agreeing ranks
+  and a safe full run) and `Balanced` (equality with the full endpoint
+  sum at every score). Given balance, a positive size coefficient
+  forces a history at that score. The proof uses no sign test at a
+  child. See [the signed report](SIGNED-COUNTING.md) for the reference
+  identity, including masks.
 * [URMSize](URMSize.lean) bounds stored keys by $S=(4b+2)^{15b+2}$.
   [URMVisits](URMVisits.lean) charges at most $DS^2(1+(7b+2)^{7b+1})$
   raw candidate visits over $D$ nodes. This excludes the cost of
@@ -421,6 +445,14 @@ and normalizing a general decomposition are separate tasks.
   and [URMBitBounds](URMBitBounds.lean) bound the number of histories,
   the degrees and magnitudes in each stored bucket and partial sums of
   coefficient products at joins. The signed report gives the formulas.
+* [URMCollectionCost](URMCollectionCost.lean) and [URMSearchCost](URMSearchCost.lean)
+  count actual list key comparisons and budget one exhaustive cut
+  search per attempt and one full canonical search per emission.
+  With $C=1+(7b+2)^{7b+1}$ the total trial budget is
+  $DS^2C((7b+1)2^{7b+1}+(4b+2)^{21b}+S)$. This leaves the costs of
+  enumeration and individual predicates open. [URMTermBudget](URMTermBudget.lean)
+  and [URMPartialBuckets](URMPartialBuckets.lean) cover raw
+  polynomial products and every intermediate collection bucket.
 
 Run `python3 -B urm-slot-audit.py` to compare the fixed-slot Python model
 with histories, numeric cells and literal roots. The 5,254 table and
@@ -433,6 +465,13 @@ It also checks the projected weak merges of [URMFiber](URMFiber.lean)
 and [URMVisibleMerge](URMVisibleMerge.lean) for all visibility masks
 on two chains of up to four classes each. The [verification record](../../../VERIFY-197.md)
 lists the results, shared Python routines and pending Lean checks.
+
+Run `python3 -B urm-class-audit.py` to fix the actual numeric child
+cells before testing each accepted branch. It reconstructs all parent
+orders from labelled classes, compares each against direct enumeration
+and restriction, then compares the signed sums. All 82,018 accepted
+cells and 81,706 local sums agreed. These finite Python tests leave the
+Lean drafts **UNVERIFIED**.
 
 We make no priority assertion. Indexed searches were repeated, but live
 Google results were not inspectable in the research environment.
