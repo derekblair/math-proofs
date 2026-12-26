@@ -1716,10 +1716,14 @@ end SlotMachineAudit
 
 /-! ### Tranche 33. Binary prefix indexing (unverified) -/
 section BinaryIndexAudit
+open HasseJump.Clique.Slots
 
 #check BinaryIndex.seek_eq
 #check BinaryIndex.rank_eq
 #check BinaryIndex.run_time
+#check Machine.rank_roundtrip
+#check Machine.indexed_optimal
+#check Machine.indexed_time
 #print axioms BinaryIndex.leBits_iff
 #print axioms BinaryIndex.seek_eq
 #print axioms BinaryIndex.rank_eq
@@ -1728,6 +1732,25 @@ section BinaryIndexAudit
 #print axioms BinaryIndex.lower_length
 #print axioms BinaryIndex.cursor_size
 #print axioms BinaryIndex.run_time
+#print axioms Machine.reply_length
+#print axioms Machine.reply_correct
+#print axioms Machine.seek_word
+#print axioms Machine.rank_word
+#print axioms Machine.rank_roundtrip
+#print axioms Machine.indexed_optimal
+#print axioms Machine.indexed_time
+
+example (m : ℕ) (ask : Binary.Word → Binary.Word) (i : Binary.Word) :
+    (BinaryIndex.run ask m true i).1.length = m :=
+  BinaryIndex.run_length ask m true i
+
+example (p : Poset) {K : Type} [DecidableEq K] (t : Clique.Term (Fin p.code.N) K)
+    (h : t.Presents true (Covers p.code.rel)) :
+    ∃ w ∈ minJumpExts (R := p.code.rel) univ,
+      Machine.indexedVertices p.code t (Extrema.best t) [] = w.map Fin.val := by
+  have : IsStrictOrder _ p.code.rel := p.isPoset
+  obtain ⟨w,hw,eq,_⟩ := Machine.indexed_optimal (i := []) h (nonempty_top h)
+  exact ⟨w,hw,eq⟩
 
 #eval show IO Unit from do
   let ask := fun p : List Bool => if p.length = 1 then [false,true] else [true]
@@ -1892,5 +1915,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 218 || decls == 0 then throwError "Expected 218 project modules, found {mods}"
+  if mods != 219 || decls == 0 then throwError "Expected 219 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

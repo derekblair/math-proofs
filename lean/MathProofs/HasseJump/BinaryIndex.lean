@@ -117,7 +117,7 @@ private theorem rank_walk {A : Type} (bit : E → A → Bool) (x : A) (es : List
       let rest := es.map (fun a => bit a x)
       let arg := p ++ (bit e x :: rest)
       have read : arg.getD p.length false = bit e x := by
-        simp [arg,List.getD,List.getElem?_append_right]
+        simp [arg,List.getD,List.getElem?_append_right le_rfl]
       let edge := Binary.add lo (ask (p ++ [false]))
       have take : step ask false arg (p,lo) k =
           (p ++ [bit e x],bif bit e x then edge else lo) := by

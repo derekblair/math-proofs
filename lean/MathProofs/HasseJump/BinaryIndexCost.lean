@@ -11,13 +11,17 @@ namespace HasseJump.BinaryIndex
 open Binary (Word)
 open HasseTreedepth Param
 
+private theorem step_length (ask : Word → Word) (seek : Bool) (arg : Word) (s : Cursor) (k : ℕ) :
+    (step ask seek arg s k).1.length = s.1.length + 1 := by
+  simp only [step,move,List.length_append,List.length_singleton]
+
 theorem prefix_length (ask : Word → Word) (seek : Bool) (arg : Word) (l : List ℕ) :
     (l.foldl (step ask seek arg) ([],[])).1.length = l.length := by
   induction l using List.reverseRecOn with
   | nil => rfl
   | append_singleton l k ih =>
-    simp only [List.foldl_append,List.foldl_cons,List.foldl_nil,step,move,List.length_append,
-      List.length_singleton,ih]
+    rw [List.foldl_append,List.foldl_cons,List.foldl_nil,step_length,ih,
+      List.length_append,List.length_singleton]
 
 theorem run_length (ask : Word → Word) (m : ℕ) (seek : Bool) (arg : Word) :
     (run ask m seek arg).1.length = m := by
