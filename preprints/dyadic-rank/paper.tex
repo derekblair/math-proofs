@@ -4491,7 +4491,8 @@ list links and addresses have separate costs.
 \begingroup\small
 \head{Capacity and initialization.}
 At a screened prime form the plan $P$ from the written directory.
-Check it with capacity $h(P)$ and initialize $T+h(P)$ words.
+Section 79 checks it with capacity $h(P)$. Sections 81--82
+compute this peak during the check. Initialize $T+h(P)$ words.
 Use the following address allowance for the count writer, opening
 and initial role transfers, with $H=c(n)$,
 \[
@@ -4536,5 +4537,193 @@ wiring and reuse of stored words at the stated transfer price.
 Plan construction, physical allocation, general loop and address
 control, other selection and traversal storage, profiles and
 end-to-end bit time remain open.
+\endgroup
+\page{Measuring capacity during the check}
+\begingroup\small
+\head{One traversal.}
+The program in Section 79 needs a capacity before the first
+push. The signed opening can use a larger bound for the check
+and allocate exactly what the check saw. Put
+$C=1+522n^2$, $\ell=c(C+1)$ and $M=2^\ell$.
+Start both the cursor $x$ and its running maximum $y$ at zero.
+Visit the plan directly. At a sequence visit its two children
+in order. At a frame run the push of Section 76 against $C$.
+For the new top $z$ compute
+\[
+                   y+(M-1-z)+1.
+\]
+Keep $y$ on a carry and use $z$ otherwise. Since $y,z<M$, the
+carry is set exactly when $z\le y$ (\code{observe\_spec}).
+Visit the body and then release the frame. A pop cannot increase
+the maximum.
+
+\head{Invariant.}
+Suppose $x\le y\le C$, the plan $p$ satisfies $x+h(p)\le C$
+and the pending calls fit as in Section 82. The returned cursor
+and maximum are
+\[
+                    x,\qquad \max\{y,x+h(p)\}.
+\]
+An empty plan leaves both unchanged. For a sequence the first
+child restores $x$, so the two maxima combine by taking the
+larger child peak. A frame of size $a$ raises the cursor to
+$x+a$ and the maximum to at least that value. Induction on
+the body gives the peak $x+a+h(\mathrm{body})$ before taking
+the maximum with $y$. The release restores $x$
+(\code{walk\_spec}).
+
+\head{Price.}
+Allow one dispatch per constructor and $\ell+1$ each to save
+and recover the tagged size. Updating the maximum costs $\ell$
+columns, one carry test and $\ell+1$ for selection. Thus each
+frame adds $4(\ell+1)$ to its push and pop cost. With the
+terminal test, the total is exactly the charge of Section 79,
+\[
+           v(p)+2(\ell+1)s(p)+b(p)+1 .
+\]
+The opening uses \code{survey} to return both $h(p)$ and this
+charge. It builds no separate move list and calls no separate
+peak routine. The plan itself is still an input to the survey.
+\endgroup
+
+\page{Space for pending calls}
+\begingroup\small
+\head{Slots.}
+A frame saves its size for release. A sequence remembers the
+right child while visiting the left child. After this return
+the right child can use the vacated slot. Let $D$ count the
+slots required by this convention. Then
+\[
+ \begin{aligned}
+ D(\varnothing)&=0,\\
+ D(\mathrm{frame}(a,p))&=1+D(p),\\
+ D(\mathrm{seq}(p,q))&=\max\{1+D(p),D(q)\}.
+ \end{aligned}
+\]
+With capacity $C<M$ and every size below $M$, the survey
+rejects exactly if $D(p)$ exceeds the supplied slots or
+$h(p)>C$ (\code{survey\_reject\_iff}). For necessity use
+Section 81. For sufficiency, the first child either fails or
+restores the entering cursor. In the latter case any excess
+in the second child remains. At a frame, the entry test catches
+an excessive top and any remaining excess belongs to the body.
+A nonempty constructor with no available slot fails immediately.
+
+\head{Repetition.}
+Any number of right-associated copies of $p$ takes at most
+$D(p)+1$ slots by the sequence equation. In particular the 48
+tensor jobs add one pending suffix and the tensor frame adds
+one size. At side $4^j$ this gives $2j+1$ slots.
+A crop of side at most $2^m$ uses at most $2m+2$.
+For the inverse at side $2^{m+1}$, Section 71's frame and
+sequences add at most four slots to the larger of the child
+and crop requirements. Hence the inverse at side $2^m$ fits
+$4m+4$ by induction. A projection with $s$ winners fits
+$4c(s)+6$, independently of the number of tile triples.
+
+\head{Directory.}
+At remaining depth $d$ two more pending sequences suffice
+per split. Since $s\le n$, the allowance is $2d+4c(n)+6$.
+The root needs at most $6H+6$, even if the supplied rank
+exceeds $n$. Section 71 bounds each projection peak by $C$.
+Thus \code{surveyDirectory\_spec} applies before screening.
+At each screened opening initialize the matrix array to the
+size returned in Section 81 plus the tape length. The slot
+bound counts continuations. Their addresses and the representation
+of the plan still require separate space.
+\endgroup
+
+\page{A rank bound for a complete opening}
+\begingroup\small
+\head{Setup.}
+Keep the prices of Section 80, including $\alpha'$ and the
+increase in $\Phi$ and $I_B$. Write $T=T_{\alpha'}(B)$,
+$S_0=2^H$, $N=\code{searchLimit}(S_0+18)$ and $u=c(2N+3)$.
+The sieve allowance is $2u(c(N)+2)N$. Since $S_0\le2(n+1)$,
+\[
+ N=8(S_0+19)(c(S_0+19)+1)
+    \le168(n+1)(c(S_0+19)+1).
+\]
+Let $C_B$ be the coefficient setup of Section 66. Including
+the scan of $N+1$ positions, the setup fits $(n+1)U$ with
+\[
+ U=168(c(S_0+19)+1)\bigl(2u(c(N)+2)+B+1\bigr)+B+1+C_B.
+\]
+The extra one in $n+1$ also covers the empty host.
+
+\head{Collecting the terms.}
+Write $Y_B,K_B,I_B$ as in Sections 68 and 80. The number of
+directed slices is $J=2(2^H-1)\le4(n+1)$. Define
+\[
+ \begin{aligned}
+ F&=U+Y_B+H T_{\alpha'}(H)+4(I_B+\tau)+2+T,\\
+ L&=H(K_B+Y_B)+(H+522)T,\\
+ P&=4H(8B+148000)P_B\Phi .
+ \end{aligned}
+\]
+The leaf probes, identifiers and fixed costs enter $F$.
+Count reduction, right factors and the variable part of
+initialization enter $rL$. The inverse and grid enter $g_rP$.
+Substitution into Section 80 gives
+\[
+  \mathcal O_{\rm RAM}\le(n+1)(F+rL+g_rP)
+    \le(n+1)\bigl(F+rL+(2r)^{9/5}P\bigr)
+\]
+where the second inequality uses Section 67 for $r\ge1$.
+
+\head{Returned charge.}
+For a ready host at a screened prime $q\le2^b$,
+\code{ramOpen\_exponent} states this last bound for the fee
+returned by the opening, together with the edge identity, width
+at most $r$ and the strict address bound of Section 80.
+The coefficients are independent of $r$ at fixed widths.
+For polylogarithmic widths this gives a proposed
+$\soft((n+1)r^{9/5})$ charge for one opening under the
+assumptions of Section 84.
+\endgroup
+
+\page{Auditing reuse in the opening}
+\begingroup\small
+\head{What must be counted.}
+For one slice with $s$ winners and $x$ source rows put
+$m=c(s)$. The padded inverse has $(4^m-1)/3$ nonscalar
+nodes by the four-child recursion. Each needs three residuals
+of two products and three joins of four products, including
+the second computation of $AX$. The grid has
+$a=\lceil x/s\rceil$ tiles for $s>0$ and $a=0$ otherwise.
+The predicted number of cropped products is therefore
+\[
+                       18(4^m-1)/3+a .
+\]
+Each crop is the root of a tree with 48 children at every
+internal node. If $R$ is the total number of crops and $I$ the
+number of internal tensor nodes, counting edges gives $R+47I$
+scalar products. These counts exclude both the moment traversal
+and the separate work for scalar reciprocals.
+
+\head{Checks on the addressed pass.}
+In 367 screened openings the directory predicted 720 nonscalar
+inverse nodes and 3,442 grid tiles. The recorded calls gave
+$18\cdot720+3442=16402$ crops and
+$16402+47\cdot13383=645403$ scalar products. The check compares
+each opening separately, then overwrites scratch before reading
+the retained words. For each opening, two choices of heap transfer
+width gave fees within Section 83's allowance. A separate check
+tested 35,700 sets of parameters using integer fifth powers.
+The control check compared the survey with the emitted program
+and the actual stack trace. It also tested 8,738 small plans
+with their capacities and a sequence of 4,096 frames with two
+pending slots.
+
+\head{Limits of the claim.}
+Sections 81--84 are \textbf{PARTIAL}. The Lean sources remain
+\textbf{UNVERIFIED}. The count relies on reading stored results
+at the stated transfer price, keeping the bank resident and
+treating finite index maps as wiring. The mathematical array
+model bounds the words and specifies the changes. It gives
+no bound on copies made by a persistent runtime. Constructing
+and addressing the plan, implementing the continuation stack,
+general loop control, selection and traversal storage, role
+profiles and the end-to-end bit-time theorem remain open.
 \endgroup
 \end{document}
