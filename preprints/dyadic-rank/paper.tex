@@ -3775,4 +3775,215 @@ costs of Section 52, internal array traffic, physical sharing
 and scratch space, complete address and control operations,
 profiles and output encoding.
 \endgroup
+
+\page{Writing the count array with two cursors}
+\begingroup\small
+\head{Capacity before allocation.}
+The lengths in Section 62 describe the intended layout. To build
+it without concatenating lists, choose a width before reading any
+winner counts. Write $J=2(2^H-1)$ and
+\[
+             \lambda=c(Hn^2+1),\qquad t_* = Hnr .
+\]
+Every sibling rank is at most $n$, so Section 62 gives both
+$t\le Hn^2$ and $t\le t_*$, even if the supplied bound $r$ exceeds
+$n$. The first pass visits just the rectangle lengths in postorder.
+Add each into a $\lambda$-bit accumulator with zero incoming carry.
+All partial sums are at most $t<2^\lambda$. Request $t$ slots
+of $k=c(\max(1,n)+1)$ bits (\code{measureCounts\_spec}).
+
+\head{Copy loop.}
+At a rectangle of length $m$, save the current destination
+cursor $z$ as the base and start a local index $i$ at zero.
+Test the outgoing carry of
+\[
+                i+(2^\lambda-1-m)+1 .
+\]
+No carry means $i<m$. Read the local entry, append it to the
+destination, advance both cursors by one with the column adder
+and repeat. At $i=m$ the carry stops the loop. Even for
+$\lambda=0$ the sole test on an empty array returns a carry.
+The recursive definition allows $m+1$ tests. This fuel bounds
+the recursion without supplying the branch decision.
+
+After $j\le m$ successful iterations the cursor and destination
+size both equal $z+j$. At every proper prefix $z+j<t$.
+The final cursor $z+m$ fits even at an empty trailing slice.
+Induction gives this property across the whole tree
+(\code{capacity\_spec}). The copy appends the original list in
+order. Applying this identity twice after the two children gives
+the segments and directory of Section 62 at the chosen width,
+with final size equal to the first pass result
+(\code{writeTape\_spec}).
+
+\head{Data and transfer charges.}
+Keep $T_a(u)=u+a+1$. Count the two length reads, the sizing
+addition, two directory stores and the final test. Each test
+includes one branch. The two passes together cost
+\[
+ P_{\rm write}(t)=t[T_\alpha(k)+T_\lambda(k)+3\lambda+1]
+       +J[4T_\alpha(\lambda)+2\lambda+1].
+\]
+With shared identifiers and divisors, the two copies of the counts
+can coexist in a data budget of
+$Hn(H+2rk)+J(B_r+2\lambda)$ bits beyond the host
+(\code{jointBits\_le}). This counts fields. The capacity argument
+does not certify how a runtime allocates or shares an array.
+\endgroup
+
+\page{Solving directly at a screened prime}
+\begingroup\small
+\head{Read a rectangle once.}
+Fix an output prime $q\le 2^b$ and a directed block with $x$ rows
+and $s$ winners. Use the row and winner bijections of Section 50.
+For a local row-major position $u<xs$, add $u$ to the stored
+base in $\lambda$ columns. The sum is less than the segment end,
+so the array access returns the original overlap
+(\code{look\_spec}, \code{viewCounts\_eq}). Reduce the rectangle
+to canonical words once and take the selected rows of this
+modular rectangle as the Gram input. There is no per-prime copy
+of the integer counts.
+
+\head{Why the inverse suffices.}
+Write $C_q=C\bmod q$, $G_q=G\bmod q$ and $g=\det G$.
+The screen gives $g\bmod q\ne0$ since $|g|$ divides the exclusion
+product. Over the field we can therefore use
+\[
+        C_q G_q^{-1}
+        =\frac{C_q\operatorname{adj}(G_q)}{g\bmod q}
+        =\frac{(C\operatorname{adj}(G))\bmod q}{g\bmod q}.
+\]
+This identifies the answer with the coefficients of Section 63.
+The opening need not reduce $g$, form an adjugate or scale the
+entries by a separate reciprocal.
+
+\head{Computing the inverse.}
+Use the same bijection on both axes of $G_q$ and extend by
+zeros to side $2^m$, $m=c(s)$. Run the four-quadrant recursion
+of Section 39 without its rank tally. Padding can make the
+extended square singular. The restriction identity of Section 40
+gives $G_q X G_q=G_q$ after cropping and undoing both
+permutations. Multiplying by $G_q^{-1}$ shows $X=G_q^{-1}$
+(\code{invert\_ok}). For $s>0$ use Section 57 with tile side
+$s$ to multiply the $x$ by $s$ matrix by $X$. For $s=0$ there
+are no output entries. Both cases give the desired strip when
+paired with the binary support rows (\code{openSlice\_spec}).
+
+\head{One multiplier for the opening.}
+Set $S_0=2^H$ and
+$B=\max(b,c(\code{searchLimit}(S_0+18)))$.
+Every inverse side is at most $S_0$ because $s\le n$.
+Use the rank-48 square at odd $q$. At two, one auxiliary
+prime above $S_0+16$ suffices for all the binary products.
+Take the low bit after each such product. Zeros in the
+padding do not increase the number of nonzero summands.
+Reserve the marking, scan and coefficient setup once at
+$S_0$ for this opening. The traversal keeps its own setup.
+\endgroup
+
+\page{The projection rate per source row}
+\begingroup\small
+\head{Shared products.}
+Use $P_B=4(B+1)B+2(B+1)$. Write $U_j$ for the rank-48
+budget at side $4^j$ and $V_j$ for the operand transfers
+of Section 59. For a dyadic side $d=2^m$, let $j=\lceil\log_4 d\rceil$.
+One residual and one join fit the layer
+\[
+       L_m=7U_j+(4d^2+1)P_B,\qquad
+       M_m=7V_j+38d^2+6 .
+\]
+The residual needs two products and one subtraction. The join
+needs four products, two subtractions and one addition. Allow
+seven products in all, two transfers per cropped entry and six
+per scalar combination. With shared children, let $A_m$ count
+columns and $F_m$ count transfers for the inverse. Then
+\[
+\begin{aligned}
+ (A_0,F_0)&=(2B+1)(P_B,6),\\
+ (A_{m+1},F_{m+1})&=4(A_m,F_m)+3(L_{m+1},M_{m+1}).
+\end{aligned}
+\]
+The bound $V_j(B+1)\le3U_j$ gives $M_m(B+1)\le5L_m$,
+then $F_m(B+1)\le5A_m$. The same factor five covers the
+rectangular grid. Including addresses multiplies the combined
+column bound by at most
+$\Phi=1+5(1+\lceil\alpha/(B+1)\rceil)$
+(\code{calculation\_le}).
+
+\head{Spending one dimension on the source rows.}
+Suppose $1\le s\le\min(x,r)$, put $m=c(s)$ and
+$a=\lceil x/s\rceil$. There are $a$ tile triples. Each fits
+$L_m$ by monotonicity of the square budget and $s\le2^m$.
+Since $a\ge1$, the arithmetic of the projection fits
+\[
+ A_m+aL_m\le a(A_m+L_m)
+   \le a(8B+148000)\,48^{\lfloor m/2\rfloor}P_B .
+\]
+Set $g_r=12^{\lfloor c(r)/2\rfloor}$. We have
+$4^{\lfloor m/2\rfloor}\le2s$ and $as\le2x$.
+Factoring $48=4\cdot12$ now gives
+\[
+ a\,48^{\lfloor m/2\rfloor}\le4xg_r,\qquad
+ g_r\le(2r)^{9/5}
+\]
+because $12\le4^{9/5}$ follows from $48\le4^{14/5}$.
+Thus the per-row allowance is
+$R_B=4(8B+148000)g_rP_B$ before transfers
+(\code{arithmetic\_rows}, \code{growth\_le}). At $s=0$
+reserve $A_0$ and no tiles.
+\endgroup
+
+\page{Signed queries without a readback pass}
+\begingroup\small
+\head{Opening budget.}
+Use $B,\lambda,R_B,\Phi$ from Sections 65--67. Let $Y_B$
+be Section 53's binary probe allowance with residue width $B$.
+For each count, add the local offset, read the word, reduce it
+and store the residue. With both fields of the directory charged,
+the fixed and source-row allowances are
+\[
+\begin{aligned}
+ K_B &= \lambda+T_\lambda(k)+4(B+1)k+T_\alpha(B),\\
+ I_B &= A_0\Phi+2T_\alpha(\lambda),\\
+ X_B &= R_B\Phi+rK_B+T_\alpha(H).
+\end{aligned}
+\]
+Indeed $xs$ count accesses fit $xr$ and the $s$ identifier
+reads fit $x$. The target shore of size $y$ adds at most
+$yrY_B$. Include both directions and the leaf lookups.
+With the opening setup $C_0(S_0,B)$ of Section 60, the price is
+\[
+ \mathcal O_{\rm dir}=C_0(S_0,B)+nY_B
+     +Hn(X_B+rY_B)+J(I_B+\tau).
+\]
+Induct on the segment for the subtree. Split it into the two
+child segments and the two local rectangles. The field identity
+in Section 66 gives the two strips, and the child hypotheses
+give the two diagonal stores. This recovers the edge kernel with
+width at most $r$ (\code{openWritten\_spec}).
+
+\head{Whole stream.}
+Keep the notation and hypotheses of Section 64. The bound in
+the namespace \code{Deferred.Direct} becomes
+\[
+ \mathcal A_{\rm def}+\mathcal G+P_{\rm write}(Hnr)
+     +Q(\mathcal O_{\rm dir}+W_m+C)+S .
+\]
+Here $W_m$ denotes the original role transfers of Section 64.
+The two passes of Section 65 precede all requests. Every signed
+branch at a prime uses the same opened store. The three
+specializations are \code{runPaths\_spec} for either mask,
+\code{runInject\_spec} for loopless hosts and $M\ge1$, and
+\code{runCopies\_spec} with unit weights, symmetry and $p\ge3$.
+The last adds Section 52's final division once.
+
+\head{Status.}
+Sections 65--68 are \textbf{PARTIAL} and the Lean source is
+\textbf{UNVERIFIED}. The finite checks include $9\,800$ directed
+projections and $75$ signed streams. The $9/5$ exponent concerns
+projection per row. Physical sharing of products and arrays,
+temporary space, index maps, general control, the other selection
+costs, profiles and output encoding remain open. The bit-time
+claim of Section 6 does not follow.
+\endgroup
 \end{document}
