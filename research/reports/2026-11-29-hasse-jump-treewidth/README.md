@@ -116,3 +116,9 @@ Run `python3 -B jump_c6_projection_replay.py` here. The [replay](jump_c6_project
 ## Tranche 28 replay
 
 Run `python3 -B jump_thin_replay.py` here. The [replay](jump_thin_replay.py) compares enumeration of hitting words with maximum induced DAGs by branching on directed cycles. It checks a decoded word, tests small target optima independently by peeling private columns of matchings, checks intervals and interprets every emitted instruction in directed and undirected modes. The [tranche 28 draft](../../../VERIFY-196.md#tranche-28) uses a direct pair of witnesses per candidate cell, retaining the interval interpretation of the earlier [written route](FAST-JUMP-CLIQUE-WIDTH.md#eth-lower-bound-with-an-explicitly-supplied-linear-expression). The Lean drafts are **UNVERIFIED**.
+
+## Tranche 29 replay
+
+Run `python3 -B jump_rank_tables_replay.py` here. The [replay](jump_rank_tables_replay.py) deduplicates transitive reductions of all forward-edge sets through five vertices. It uses seed 19629 to split at nonadjacent vertices, shuffle bag orders and vary overlaps. These schedules exercise joins independently of terminal search and can have more than n forks.
+
+Literal extensions give every feasible required subset by taking subsets of their bumps. The script compares the full signed histogram and the pruned optimum count with these families under prefixes, repeated bits and conflicts. It also compares internal tables at the empty prefix with direct dense-order sums. The clipped targets come from independent local enumeration ignoring the prefix. Zero coefficients remain eligible rows. Four weight assignments per order include large positive and negative integers. The [verification record](../../../VERIFY-196.md#tranche-29-checks) gives the counts. All Lean work in this tranche is **UNVERIFIED**.

@@ -2,7 +2,7 @@
 
 [PDF from tranche 22](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 28 is PARTIAL and UNVERIFIED.** The [current TeX](paper.tex) gives a direct reduction from thin Hitting Set to a height-two order with a supplied linear expression. The [new drafts](#tranche-28-drafts) include a decoder for optimal lists. The machine costs of this reduction and the application of ETH remain written arguments. The bakkie build of tranche 25 failed in `SixCycle.lean`. Its [source repairs](../../VERIFY-196.md#tranche-27) and tranches 23 through 28 await a fresh coordinator build and kernel audit. The last completed library audit covers tranche 21. The tracked PDF is the 22-page tranche 22 render.
+**Tranche 29 is PARTIAL and UNVERIFIED.** The [current TeX](paper.tex) and [Lean drafts](#tranche-29-drafts) give signed separator tables for counting and indexing optimal required subsets. Their machine costs remain open. The bakkie build of tranche 25 failed in `SixCycle.lean`. Its [source repairs](../../VERIFY-196.md#tranche-27) and tranches 23 through 29 await a fresh coordinator build and kernel audit. The last completed library audit covers tranche 21. The tracked PDF is the 22-page tranche 22 render.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 28 draft) | `a8555c86576ecac3f5cc5c77f544ffb32fc4c6b9093c47e9c5621bec932b196b` |
+| [paper.tex](paper.tex) (tranche 29 draft) | `1e91adce4868e50b405f706cfc80685988524a50e774780d710a0f93ecf0a0ba` |
 | [paper.pdf](paper.pdf) (tranche 22) | `61c27e9c67d1b01ce6d3b76ae6aeb8b64ffb874bcdf5e10f94bba2a05d9ea07b` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 26 December 2026, tranche 28 draft, math-proofs PR \#196},
+  note = {Preprint, 26 December 2026, tranche 29 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -160,3 +160,11 @@ In namespace `HasseJump.Binary`, `answer_correct` and `answer_time` concern the 
 [ThinGraph](../../lean/MathProofs/HasseJump/ThinGraph.lean) uses a row vertex per row, q+1 ordered marks and two local vertices per row in each thin set. An induced DAG meets the upper bound 2q+1+2m precisely when all m sets can be hit. [ThinDecision](../../lean/MathProofs/HasseJump/ThinDecision.lean) gives a test on the jump number and reads a hitting word from any optimal extension on a yes-instance.
 
 [ThinPath](../../lean/MathProofs/HasseJump/ThinPath.lean) gives Hasse treewidth at most 8q+1 and pathwidth at most 8q+5. [ThinExpression](../../lean/MathProofs/HasseJump/ThinExpression.lean) constructs a linear expression on 8q+7 labels of length at most (N+1)² for N target vertices. Reading the same links symmetrically presents the undirected cover graph. [ThinBounds](../../lean/MathProofs/HasseJump/ThinBounds.lean) tracks the polynomial size and the exponent assuming polynomial overhead. See the [proof map](../../lean/docs/hasse-jump.md#tranche-28-drafts) and [finite checks](../../VERIFY-196.md#tranche-28).
+
+## Tranche 29 drafts
+
+**PARTIAL and UNVERIFIED.** The [proof map](../../lean/docs/hasse-jump.md#tranche-29-drafts) follows the new signed recurrence on the separator schedule chosen by the optimizer. For a bag of size b and n vertices the conditioned size histogram uses at most (n+1)b^b 4^b rows. [RankQueries](../../lean/MathProofs/HasseJump/RankQueries.lean) also counts optimal required subsets with arbitrary integer weights and uses the counts to rank and recover their incidence vectors. One subset counts once even when many extensions realize it.
+
+The optimum counter uses at most b^b 4^b rows. Unconditioned numerical optimization with negative weights clipped to zero chooses the score at each state. The signed table uses the original weights and keeps the chosen score even when its coefficient vanishes. For example, a single negative cover makes the empty subset the only winner. Requiring that cover leaves zero winners despite both subsets having clipped score zero.
+
+The [finite replay and source checks](../../VERIFY-196.md#tranche-29-checks) leave the Lean proofs and PDF pending on bakkie. The binary time estimate for the signed algorithms is a written argument.
