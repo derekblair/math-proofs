@@ -1,0 +1,13 @@
+K5-e 23/13 1.769230769231
+boat anchor 1244107139/625000000 1.990571422400
+boat low 199/100 1.990000000000
+colored cycles 9/5 1.800000000000
+inherited four-hub 1961/1000 1.961000000000
+theta high 19907/10000 1.990700000000
+theta no-direct masked 2593/1500 1.728666666667
+theta one residual heavy 7779/5000 1.555800000000
+theta one residual light 7779/5000 1.555800000000
+theta two residual heavy 14741/7500 1.965466666667
+theta two residual light 9529/5000 1.905800000000
+110 signed boat controls with variable thresholds and 90 signed near-clique controls
+partition-weighted walk inversion versus literal injective paths k=2 through 10

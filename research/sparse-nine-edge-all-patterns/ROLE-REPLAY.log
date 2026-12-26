@@ -1,0 +1,5 @@
+all 64 signed prism role masks, both subcut extremes {'all-high': 2, 'concentrated-pivot': 28, 'concentrated-small': 4, 'matched': 74, 'one-low': 12, 'same-side-mixed': 36, 'same-side-small': 12, 'scattered-mixed': 36, 'scattered-small': 12, 'two-cross': 12}
+signed literal 6-role comparisons 90 paths {'all-high': 92, 'concentrated-pivot': 1288, 'concentrated-small': 184, 'matched': 3404, 'one-low': 552, 'same-side-mixed': 1656, 'same-side-small': 552, 'scattered-mixed': 1656, 'scattered-small': 552, 'two-cross': 552}
+complete signed ordinary checks [-30720, -215040]
+prism exact exponent rational budgets 31043/15625 59349/31250 229/125 2483/1250 31037/15625 99/50 6191/3125
+PRISM-INDEPENDENT-SIGNED-MASKS-PASS

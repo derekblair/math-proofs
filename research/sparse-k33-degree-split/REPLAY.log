@@ -1,0 +1,8 @@
+all-64 signed role masks 64 nonzero: 64 routes {'fixed-edge': 1470, 'high-center': 21, 'low-center': 24}
+independent literal signed homomorphism/mask checks 150 routes {'fixed-edge': 4088, 'high-center': 2310, 'low-center': 2640}
+ordinary-copy partition and automorphism divisor checks 10
+rectangular exponent budgets 974993/500000 974787/500000 1801/1000 3597/2000
+K33-SIGNED-EXACT-CONTROLS-PASS
+proper smaller biclique direct controls 200
+signed complete-graph ordinary K3,3 fixture -5120
+K33-FULL-COLD-PASS

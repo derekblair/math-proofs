@@ -1,0 +1,16 @@
+{
+  logs: {
+    tiny: 48,
+    'pivot-mask': 1536,
+    'restricted-four-cycle': 192,
+    'global-tuple-groups': 192,
+    'skinny-matching-reduction': 30
+  },
+  nonzero: {
+    tiny: 19,
+    'pivot-mask': 110,
+    'restricted-four-cycle': 76,
+    'global-tuple-groups': 76,
+    'skinny-matching-reduction': 30
+  }
+}

@@ -1,0 +1,25 @@
+{
+  logs: {
+    lowD: 384,
+    threeTuples: 36,
+    threeCycleMeet: 36,
+    threeCyclePinned: 72,
+    threePromote: 12,
+    metaPrimary: 240,
+    twoKeyHeavy: 48,
+    twoKeyLight: 48,
+    twoPromote: 48
+  },
+  nz: {
+    lowD: 191,
+    twoKeyHeavy: 24,
+    twoKeyLight: 24,
+    twoPromote: 30,
+    threePromote: 7,
+    metaPrimary: 65,
+    threeTuples: 8,
+    threeCycleMeet: 8,
+    threeCyclePinned: 16
+  },
+  cyc: 108
+}

@@ -1,0 +1,18 @@
+P11-ALREADY-COVERED four-direct-five (4, ((0, 1, 1, 1), (0, 1, 2, 1), (0, 2, 1, 1), (0, 2, 2, 1), (0, 3, 1, 1), (1, 3, 1, 1), (2, 3, 1, 1)))
+P11-ALREADY-COVERED four-direct-four-disjoint (4, ((0, 1, 1, 1), (0, 1, 2, 1), (0, 2, 1, 1), (1, 3, 1, 1), (2, 3, 1, 1), (2, 3, 3, 1)))
+P11-ALREADY-COVERED four-direct-three (4, ((0, 1, 1, 1), (0, 1, 2, 1), (0, 2, 1, 1), (1, 3, 1, 1), (2, 3, 2, 2)))
+P11-ALREADY-COVERED four-direct-three (4, ((0, 1, 1, 1), (0, 1, 2, 1), (0, 2, 1, 1), (1, 3, 2, 1), (2, 3, 1, 1), (2, 3, 2, 1)))
+P11-ALREADY-COVERED four-direct-five (4, ((0, 1, 1, 1), (0, 2, 1, 1), (0, 3, 1, 1), (1, 2, 1, 1), (1, 3, 1, 1), (2, 3, 4, 1)))
+P11-ALREADY-COVERED four-direct-four-adjacent (4, ((0, 1, 1, 1), (0, 2, 1, 1), (0, 3, 1, 1), (1, 2, 1, 1), (1, 3, 2, 1), (2, 3, 3, 1)))
+P11-ALREADY-COVERED four-direct-three (4, ((0, 1, 1, 1), (0, 2, 1, 1), (0, 3, 1, 1), (1, 2, 2, 1), (1, 3, 2, 1), (2, 3, 2, 1)))
+P11-ALREADY-COVERED four-direct-three (4, ((0, 1, 1, 1), (0, 2, 1, 1), (0, 3, 2, 1), (1, 2, 1, 1), (1, 3, 2, 1), (2, 3, 2, 1)))
+P11-ALREADY-COVERED four-direct-three (4, ((0, 1, 1, 1), (0, 2, 1, 1), (0, 3, 2, 1), (1, 2, 2, 1), (1, 3, 1, 1), (2, 3, 2, 1)))
+P11-ALREADY-COVERED four-direct-four-disjoint (4, ((0, 1, 1, 1), (0, 2, 1, 1), (0, 3, 2, 1), (1, 2, 3, 1), (1, 3, 1, 1), (2, 3, 1, 1)))
+P11-ALREADY-COVERED parallel-fold-suppress (5, ((0, 1, 1, 1), (0, 1, 2, 1), (0, 2, 1, 1), (0, 3, 1, 1), (1, 4, 1, 1), (2, 3, 1, 1), (2, 4, 1, 1), (3, 4, 1, 1)))
+P11-ALREADY-COVERED universal-rim-wheel (5, ((0, 1, 1, 1), (0, 2, 1, 1), (0, 3, 1, 1), (0, 4, 1, 1), (1, 2, 1, 1), (1, 3, 1, 1), (2, 4, 1, 1), (3, 4, 2, 1)))
+P11-ALREADY-COVERED spoke-wheel (5, ((0, 1, 1, 1), (0, 2, 1, 1), (0, 3, 1, 1), (0, 4, 2, 1), (1, 2, 1, 1), (1, 3, 1, 1), (2, 4, 1, 1), (3, 4, 1, 1)))
+REMAINING prism aut 12 matchings9-coefficient 64 (6, ((0, 1, 1, 1), (0, 2, 1, 1), (0, 3, 1, 1), (1, 2, 1, 1), (1, 4, 1, 1), (2, 5, 1, 1), (3, 4, 1, 1), (3, 5, 1, 1), (4, 5, 1, 1)))
+REMAINING K3,3 aut 72 matchings9-coefficient 64 (6, ((0, 1, 1, 1), (0, 2, 1, 1), (0, 3, 1, 1), (1, 4, 1, 1), (1, 5, 1, 1), (2, 4, 1, 1), (2, 5, 1, 1), (3, 4, 1, 1), (3, 5, 1, 1)))
+COEFFICIENT K3,3 pure {'prism': 0, 'K3,3': 1} one-split {'prism': 0, 'K3,3': -1}
+COEFFICIENT prism pure {'prism': 1, 'K3,3': 0} one-split {'prism': -1, 'K3,3': 0}
+NINE-EDGE-TWO-OBSTRUCTIONS-PASS
