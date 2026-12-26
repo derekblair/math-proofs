@@ -152,11 +152,15 @@ theorem pairedSweep_runs (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
   (round_runs I j _ pairedSample (pairedSample_runs I k hk j hj hv)).mono
     (round_bound I hk pairedPrograms.multiplier 7 _ le_rfl)
 
+/-- Mount the solver on the same stacks from which Lagrange reads.
+Separating the width builder lets small simulations preload that stack. -/
+def pairedReconstruction (builder : Flow Reg) : Flow Bus :=
+  .seq (mounted builder pairedSample) (Lagrange.lagrangeFlow lag (.work .wd) (.work .out))
+
 /-- A full interpolation round on the controller's stacks. The grid
 and width builders run before any calls to the retained-sample kernel. -/
 def pairedInterpolation : Flow Bus :=
-  .seq (Layout.gridOf layout)
-    (.seq (mounted prepare pairedSample) (Lagrange.lagrangeFlow lag (.work .wd) (.work .out)))
+  .seq (Layout.gridOf layout) (pairedReconstruction prepare)
 
 theorem pairedInterpolation_eq :
     Flow.seq (Layout.gridOf layout) (Points.pointOf (stage pairedPrograms)).flow =

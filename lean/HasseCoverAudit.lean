@@ -2338,6 +2338,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.pairedSample_runs
 #print axioms HasseCounting.Stack.SampleSweep.pairedSweep_prim
 #print axioms HasseCounting.Stack.SampleSweep.pairedSweep_runs
+#print axioms HasseCounting.Stack.SampleSweep.pairedReconstruction
 #print axioms HasseCounting.Stack.SampleSweep.pairedInterpolation
 #print axioms HasseCounting.Stack.SampleSweep.pairedInterpolation_eq
 #print axioms HasseCounting.Stack.SampleSweep.pairedInterpolation_prim

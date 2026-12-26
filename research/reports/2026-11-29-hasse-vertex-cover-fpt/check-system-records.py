@@ -353,7 +353,9 @@ def recursive_samples():
 def mask_samples():
     """Check full minors before dropping trailing zero coordinates for recursion."""
     examples = [
+        (0, (0,), [(1, 1)], []),
         (0, (2,), [(1, 13), (2, 39), (3, 79)], []),
+        (0, (3,), [(1, 40), (2, 203), (3, 580), (4, 1261)], []),
         (2, (1, 1) + (0,)*9, [(2, 9661), (3, 21547), (4, 38137)], [(0, 1)]),
     ]
     for h, pop, expected, edges in examples:
@@ -369,7 +371,15 @@ def mask_samples():
                 points.append((t, value))
         assert points == expected and len(points) == sum(pop)+1
         coefficient = model["interp0"](points)
-        assert coefficient == 1
+        # Independently form the unreduced signed pair that reaches the
+        # 24-bit divider in the small Lean simulations.
+        num, den = 0, 1
+        for t, value in points:
+            top = value * prod(x for x, _ in points if x != t)
+            bottom = prod(x-t for x, _ in points if x != t)
+            num, den = num*bottom + top*den, den*bottom
+            assert max(abs(num), abs(den)) < 2**23
+        assert den and divmod(num, den) == (coefficient, 0) and coefficient == 1
         count = coefficient * prod(map(factorial, pop))
         assert count == model["brute"](model["closed"](sum(pop), edges))
     return len(examples)

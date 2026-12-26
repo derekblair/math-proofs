@@ -717,14 +717,17 @@ def testReader (G : ℕ) (f : ℕ → Bool) : Bool :=
 namespace Positive
 open SampleSweep
 
-/-- Simulate on the scalar ports and every work stack through the last
-determinant temporary. Check the bound and the entire observed store. -/
-def checkThen (F : Flow SampleSweep.Reg) (cost : ℕ) (s target : Store SampleSweep.Reg)
-    (next : Store SampleSweep.Reg → Bool) : Bool :=
+/-- Scalar ports and all work stacks through the last determinant temporary. -/
+def observed : List SampleSweep.Reg :=
   let ports : List SampleSweep.Reg :=
     [.a,.b,.c,.d,.e,.f,.g,.pw,.base,.point,.save,.one,.z,.tmp,.aux,.total,
       .source,.idx,.den,.tab,.samples,.mask,.grid,.size,.core,.counts]
-  let ks := ports ++ (List.finRange 73).map fun i => SampleSweep.Reg.work ⟨i.val,by omega⟩
+  ports ++ (List.finRange 73).map fun i => SampleSweep.Reg.work ⟨i.val,by omega⟩
+
+/-- Check the bound and the entire observed store. -/
+def checkThen (F : Flow SampleSweep.Reg) (cost : ℕ) (s target : Store SampleSweep.Reg)
+    (next : Store SampleSweep.Reg → Bool) : Bool :=
+  let ks := observed
   match simulateC ks 64 (flowProg F) (cost / 64 + 2) 0
       (some (F.entry some none),(ks.map s).toArray) with
   | some (v,ticks) => ticks ≤ cost && ks.all (fun k => v k == target k) && next v
@@ -900,6 +903,30 @@ def chainSweep : Bool :=
   maskToCoefficient ⟨2,2,[1,1] ++ List.replicate 9 0⟩ 4 (fun i => decide (0 < i))
     [2,9661,3,21547,4,38137]
 
+/-- No copying between the sample program and Lagrange. Supply a short
+all-pass mask and a 24-bit pair width. Include layout cleanup and leave
+the controller's source and accumulator sentinels intact. -/
+def wiredAntichain (n : ℕ) : Bool :=
+  let u : SampleSweep.Context := ⟨0,n,[n]⟩
+  let G := n+1
+  let w := Points.interpWidth n
+  let outer : Store Bus
+    | .source => [false,true,false]
+    | .work .wd => unary w
+    | .work .acc => [true,false]
+    | _ => []
+  let start := wire.embed outer (Function.update (loaded u G (fun _ => true)) .pw (unary 24))
+  let target := Function.update (wire.embed outer (SampleSweep.bank u 0 0 [] [])) (.work .out) (enc w 1)
+  let extra : List Bus := [.source,.work .wd,.work .out,.work .acc,.work .spare]
+  let ks := (extra ++ observed.map wire.map ++ Lagrange.Reg.all.map lag).eraseDups
+  let F := pairedReconstruction .nop
+  let budget := cleanCost 0 n + Reader.readerCost G +
+    SampleSweep.cost 23 G (emptyCost 23 n G + 1) + Lagrange.lagrangeCost G 24 w
+  match simulateC ks 64 (flowProg F) (budget / 64 + 2) 0
+      (some (F.entry some none),(ks.map start).toArray) with
+  | some (v,ticks) => ticks ≤ budget && ks.all fun x => v x == target x
+  | none => false
+
 /-- No inactive digits and no population rows. -/
 def scalarCell : Bool :=
   let s := initial [(.pw,unary 6),(.z,enc 6 1),(.work 4,ulist [1,1]),(.work 10,unary 2),
@@ -1059,5 +1086,8 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless Positive.emptyCoreSweep && Positive.chainSweep do
     throw <| IO.userError "mask, sample sweep or interpolation of the emitted records"
   IO.println "Passed mask through interpolation for a two-label antichain and chain."
+  unless Positive.wiredAntichain 0 && Positive.wiredAntichain 3 do
+    throw <| IO.userError "mounted sample sweep, interpolation or preservation of outer stacks"
+  IO.println "Passed the mounted sweep and interpolation on zero and three labels."
 
 end HasseCoverChecks
