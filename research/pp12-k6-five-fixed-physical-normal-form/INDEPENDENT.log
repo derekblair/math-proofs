@@ -1,0 +1,1784 @@
+skeleton 13 0 4 10 {1: 10, 2: 10, 4: 4}
+skeleton 13 1 1 64 {1: 64}
+skeleton 13 2 4 20 {1: 20, 2: 20, 4: 8}
+skeleton 13 3 2 48 {1: 48, 2: 32}
+skeleton 13 4 1 128 {1: 128}
+skeleton 13 5 4 24 {1: 24, 2: 16}
+skeleton 13 6 2 28 {1: 28, 2: 8}
+skeleton 13 7 2 28 {1: 28, 2: 8}
+skeleton 13 8 2 56 {1: 56, 2: 16}
+skeleton 13 9 2 56 {1: 56, 2: 16}
+skeleton 13 10 4 10 {1: 10, 2: 10, 4: 4}
+skeleton 13 11 4 10 {1: 10, 2: 10, 4: 4}
+skeleton 13 12 4 20 {1: 20, 2: 20, 4: 8}
+skeleton 13 13 2 56 {1: 56, 2: 16}
+skeleton 13 14 4 20 {1: 20, 2: 20, 4: 8}
+skeleton 13 15 2 56 {1: 56, 2: 16}
+support 13 1880 1880 14467 29 16 634 {1: 634, 2: 218, 4: 36}
+skeleton 14 0 12 4 {1: 4, 2: 10, 4: 6, 12: 2}
+skeleton 14 1 2 56 {1: 56, 2: 16}
+skeleton 14 2 4 20 {1: 20, 2: 20, 4: 8}
+skeleton 14 3 4 20 {1: 20, 2: 20, 4: 8}
+skeleton 14 4 4 28 {1: 28, 2: 8}
+skeleton 14 5 2 56 {1: 56, 2: 16}
+skeleton 14 6 4 24 {1: 24, 2: 16}
+skeleton 14 7 4 20 {1: 20, 2: 20, 4: 8}
+skeleton 14 8 4 20 {1: 20, 2: 20, 4: 8}
+skeleton 14 9 12 2 {1: 2, 2: 5, 4: 3, 12: 1}
+skeleton 14 10 4 10 {1: 10, 2: 10, 4: 4}
+skeleton 14 11 6 7 {1: 7, 2: 7, 6: 1}
+support 14 1880 1880 28707 37 12 267 {1: 267, 2: 168, 4: 45, 6: 1, 12: 3}
+skeleton 24 0 2 56 {1: 56, 2: 16}
+skeleton 24 1 2 56 {1: 56, 2: 16}
+skeleton 24 2 1 128 {1: 128}
+skeleton 24 3 2 56 {1: 56, 2: 16}
+skeleton 24 4 2 56 {1: 56, 2: 16}
+support 24 1880 1940 10412 6 5 352 {1: 352, 2: 64}
+skeleton 27 0 2 56 {1: 56, 2: 16}
+skeleton 27 1 1 128 {1: 128}
+skeleton 27 2 1 128 {1: 128}
+skeleton 27 3 1 128 {1: 128}
+skeleton 27 4 1 128 {1: 128}
+skeleton 27 5 1 128 {1: 128}
+skeleton 27 6 1 128 {1: 128}
+skeleton 27 7 2 56 {1: 56, 2: 16}
+skeleton 27 8 1 128 {1: 128}
+skeleton 27 9 2 56 {1: 56, 2: 16}
+skeleton 27 10 1 128 {1: 128}
+skeleton 27 11 1 128 {1: 128}
+skeleton 27 12 1 128 {1: 128}
+skeleton 27 13 2 56 {1: 56, 2: 16}
+skeleton 27 14 2 56 {1: 56, 2: 16}
+skeleton 27 15 2 56 {1: 56, 2: 16}
+skeleton 27 16 2 56 {1: 56, 2: 16}
+skeleton 27 17 1 128 {1: 128}
+skeleton 27 18 1 128 {1: 128}
+skeleton 27 19 2 56 {1: 56, 2: 16}
+skeleton 27 20 2 56 {1: 56, 2: 16}
+skeleton 27 21 2 56 {1: 56, 2: 16}
+skeleton 27 22 2 56 {1: 56, 2: 16}
+skeleton 27 23 1 128 {1: 128}
+skeleton 27 24 2 56 {1: 56, 2: 16}
+skeleton 27 25 2 56 {1: 56, 2: 16}
+support 27 1880 1940 14377 39 26 2392 {1: 2392, 2: 208}
+skeleton 28 0 4 4 {1: 4, 2: 20, 4: 8}
+skeleton 28 1 2 32 {1: 32, 2: 64}
+skeleton 28 2 1 64 {1: 64}
+skeleton 28 3 2 24 {1: 24, 2: 16}
+skeleton 28 4 1 128 {1: 128}
+skeleton 28 5 2 24 {1: 24, 2: 16}
+skeleton 28 6 4 4 {1: 4, 2: 20, 4: 8}
+skeleton 28 7 4 4 {1: 4, 2: 20, 4: 8}
+skeleton 28 8 4 8 {1: 8, 2: 40, 4: 16}
+skeleton 28 9 4 16 {1: 16, 2: 32}
+skeleton 28 10 2 48 {1: 48, 2: 32}
+skeleton 28 11 2 48 {1: 48, 2: 32}
+skeleton 28 12 4 8 {1: 8, 2: 40, 4: 16}
+skeleton 28 13 4 8 {1: 8, 2: 40, 4: 16}
+skeleton 28 14 2 48 {1: 48, 2: 32}
+skeleton 28 15 2 48 {1: 48, 2: 32}
+support 28 1880 1940 24682 29 16 516 {1: 516, 2: 436, 4: 72}
+skeleton 29 0 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 29 1 2 48 {1: 48, 2: 32}
+skeleton 29 2 1 128 {1: 128}
+skeleton 29 3 2 48 {1: 48, 2: 32}
+skeleton 29 4 2 48 {1: 48, 2: 32}
+skeleton 29 5 2 48 {1: 48, 2: 32}
+skeleton 29 6 1 128 {1: 128}
+skeleton 29 7 1 128 {1: 128}
+skeleton 29 8 2 48 {1: 48, 2: 32}
+skeleton 29 9 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 29 10 4 24 {1: 24, 2: 16}
+skeleton 29 11 2 48 {1: 48, 2: 32}
+skeleton 29 12 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 29 13 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 29 14 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 29 15 2 48 {1: 48, 2: 32}
+skeleton 29 16 2 48 {1: 48, 2: 32}
+skeleton 29 17 4 24 {1: 24, 2: 16}
+skeleton 29 18 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 29 19 2 48 {1: 48, 2: 32}
+support 29 1880 1940 28707 76 20 960 {1: 960, 2: 464, 4: 96}
+skeleton 36 0 2 64 {1: 64}
+skeleton 36 1 1 128 {1: 128}
+skeleton 36 2 2 64 {1: 64}
+skeleton 36 3 2 64 {1: 64}
+skeleton 36 4 2 64 {1: 64}
+support 36 1880 2956 6324 6 5 384 {1: 384}
+skeleton 37 0 2 56 {1: 56, 2: 16}
+skeleton 37 1 2 64 {1: 64}
+skeleton 37 2 4 28 {1: 28, 2: 8}
+skeleton 37 3 4 28 {1: 28, 2: 8}
+support 37 1880 2956 6354 6 4 176 {1: 176, 2: 32}
+skeleton 38 0 4 32 {1: 32}
+skeleton 38 1 1 128 {1: 128}
+skeleton 38 2 1 128 {1: 128}
+skeleton 38 3 1 128 {1: 128}
+skeleton 38 4 2 64 {1: 64}
+skeleton 38 5 2 64 {1: 64}
+skeleton 38 6 1 128 {1: 128}
+skeleton 38 7 2 64 {1: 64}
+skeleton 38 8 2 64 {1: 64}
+skeleton 38 9 2 64 {1: 64}
+skeleton 38 10 2 64 {1: 64}
+skeleton 38 11 2 64 {1: 64}
+skeleton 38 12 2 64 {1: 64}
+support 38 1880 2956 12466 33 13 1056 {1: 1056}
+skeleton 40 0 2 56 {1: 56, 2: 16}
+skeleton 40 1 1 128 {1: 128}
+skeleton 40 2 1 128 {1: 128}
+skeleton 40 3 1 128 {1: 128}
+skeleton 40 4 1 128 {1: 128}
+skeleton 40 5 1 128 {1: 128}
+skeleton 40 6 1 128 {1: 128}
+skeleton 40 7 2 56 {1: 56, 2: 16}
+skeleton 40 8 1 128 {1: 128}
+skeleton 40 9 2 56 {1: 56, 2: 16}
+skeleton 40 10 1 128 {1: 128}
+skeleton 40 11 1 128 {1: 128}
+skeleton 40 12 1 128 {1: 128}
+skeleton 40 13 2 56 {1: 56, 2: 16}
+skeleton 40 14 2 56 {1: 56, 2: 16}
+skeleton 40 15 2 56 {1: 56, 2: 16}
+skeleton 40 16 2 56 {1: 56, 2: 16}
+skeleton 40 17 1 128 {1: 128}
+skeleton 40 18 1 128 {1: 128}
+skeleton 40 19 2 56 {1: 56, 2: 16}
+skeleton 40 20 2 56 {1: 56, 2: 16}
+skeleton 40 21 2 56 {1: 56, 2: 16}
+skeleton 40 22 2 56 {1: 56, 2: 16}
+skeleton 40 23 1 128 {1: 128}
+skeleton 40 24 2 56 {1: 56, 2: 16}
+skeleton 40 25 2 56 {1: 56, 2: 16}
+support 40 1880 2956 13361 39 26 2392 {1: 2392, 2: 208}
+skeleton 42 0 6 14 {1: 14, 2: 14, 6: 2}
+skeleton 42 1 1 128 {1: 128}
+skeleton 42 2 2 56 {1: 56, 2: 16}
+skeleton 42 3 2 56 {1: 56, 2: 16}
+skeleton 42 4 2 56 {1: 56, 2: 16}
+skeleton 42 5 2 64 {1: 64}
+skeleton 42 6 2 56 {1: 56, 2: 16}
+skeleton 42 7 1 128 {1: 128}
+skeleton 42 8 2 56 {1: 56, 2: 16}
+skeleton 42 9 2 56 {1: 56, 2: 16}
+skeleton 42 10 2 56 {1: 56, 2: 16}
+skeleton 42 11 4 28 {1: 28, 2: 8}
+skeleton 42 12 2 56 {1: 56, 2: 16}
+skeleton 42 13 2 56 {1: 56, 2: 16}
+skeleton 42 14 4 28 {1: 28, 2: 8}
+skeleton 42 15 6 14 {1: 14, 2: 14, 6: 2}
+skeleton 42 16 4 28 {1: 28, 2: 8}
+skeleton 42 17 12 7 {1: 7, 2: 7, 6: 1}
+support 42 1880 2956 28707 98 18 943 {1: 943, 2: 203, 6: 5}
+skeleton 56 0 1 128 {1: 128}
+skeleton 56 1 1 128 {1: 128}
+skeleton 56 2 1 128 {1: 128}
+skeleton 56 3 1 128 {1: 128}
+skeleton 56 4 1 128 {1: 128}
+skeleton 56 5 1 128 {1: 128}
+skeleton 56 6 1 128 {1: 128}
+skeleton 56 7 1 128 {1: 128}
+skeleton 56 8 1 128 {1: 128}
+skeleton 56 9 1 128 {1: 128}
+skeleton 56 10 1 128 {1: 128}
+skeleton 56 11 1 128 {1: 128}
+skeleton 56 12 1 128 {1: 128}
+skeleton 56 13 1 128 {1: 128}
+skeleton 56 14 1 128 {1: 128}
+skeleton 56 15 1 128 {1: 128}
+skeleton 56 16 1 128 {1: 128}
+skeleton 56 17 1 128 {1: 128}
+skeleton 56 18 1 128 {1: 128}
+skeleton 56 19 1 128 {1: 128}
+skeleton 56 20 1 128 {1: 128}
+skeleton 56 21 1 128 {1: 128}
+skeleton 56 22 1 128 {1: 128}
+skeleton 56 23 1 128 {1: 128}
+skeleton 56 24 1 128 {1: 128}
+skeleton 56 25 1 128 {1: 128}
+skeleton 56 26 1 128 {1: 128}
+skeleton 56 27 1 128 {1: 128}
+skeleton 56 28 1 128 {1: 128}
+skeleton 56 29 1 128 {1: 128}
+skeleton 56 30 1 128 {1: 128}
+skeleton 56 31 1 128 {1: 128}
+skeleton 56 32 1 128 {1: 128}
+skeleton 56 33 1 128 {1: 128}
+skeleton 56 34 1 128 {1: 128}
+skeleton 56 35 1 128 {1: 128}
+skeleton 56 36 1 128 {1: 128}
+skeleton 56 37 1 128 {1: 128}
+skeleton 56 38 1 128 {1: 128}
+support 56 1880 4920 11397 39 39 4992 {1: 4992}
+skeleton 60 0 2 24 {1: 24, 2: 16}
+skeleton 60 1 1 64 {1: 64}
+skeleton 60 2 1 128 {1: 128}
+skeleton 60 3 1 64 {1: 64}
+skeleton 60 4 1 64 {1: 64}
+skeleton 60 5 2 24 {1: 24, 2: 16}
+skeleton 60 6 1 128 {1: 128}
+skeleton 60 7 2 48 {1: 48, 2: 32}
+skeleton 60 8 2 64 {1: 64}
+skeleton 60 9 1 128 {1: 128}
+skeleton 60 10 1 128 {1: 128}
+skeleton 60 11 1 128 {1: 128}
+skeleton 60 12 2 24 {1: 24, 2: 16}
+skeleton 60 13 2 24 {1: 24, 2: 16}
+skeleton 60 14 2 24 {1: 24, 2: 16}
+skeleton 60 15 2 48 {1: 48, 2: 32}
+skeleton 60 16 1 128 {1: 128}
+skeleton 60 17 2 48 {1: 48, 2: 32}
+skeleton 60 18 2 48 {1: 48, 2: 32}
+skeleton 60 19 2 48 {1: 48, 2: 32}
+support 60 1880 4920 19525 29 20 1384 {1: 1384, 2: 240}
+skeleton 61 0 2 48 {1: 48, 2: 32}
+skeleton 61 1 1 128 {1: 128}
+skeleton 61 2 1 128 {1: 128}
+skeleton 61 3 1 128 {1: 128}
+skeleton 61 4 1 128 {1: 128}
+skeleton 61 5 1 128 {1: 128}
+skeleton 61 6 1 128 {1: 128}
+skeleton 61 7 1 128 {1: 128}
+skeleton 61 8 2 48 {1: 48, 2: 32}
+skeleton 61 9 2 48 {1: 48, 2: 32}
+skeleton 61 10 2 48 {1: 48, 2: 32}
+skeleton 61 11 2 64 {1: 64}
+skeleton 61 12 1 128 {1: 128}
+skeleton 61 13 1 128 {1: 128}
+skeleton 61 14 1 128 {1: 128}
+skeleton 61 15 1 128 {1: 128}
+skeleton 61 16 2 64 {1: 64}
+skeleton 61 17 2 24 {1: 24, 2: 16}
+skeleton 61 18 1 64 {1: 64}
+skeleton 61 19 2 48 {1: 48, 2: 32}
+skeleton 61 20 2 24 {1: 24, 2: 16}
+skeleton 61 21 2 24 {1: 24, 2: 16}
+skeleton 61 22 2 24 {1: 24, 2: 16}
+skeleton 61 23 2 48 {1: 48, 2: 32}
+skeleton 61 24 2 48 {1: 48, 2: 32}
+support 61 1880 4920 22565 37 25 2032 {1: 2032, 2: 288}
+skeleton 62 0 2 64 {1: 64}
+skeleton 62 1 1 128 {1: 128}
+skeleton 62 2 1 128 {1: 128}
+skeleton 62 3 1 128 {1: 128}
+skeleton 62 4 1 128 {1: 128}
+skeleton 62 5 1 128 {1: 128}
+skeleton 62 6 1 128 {1: 128}
+skeleton 62 7 1 128 {1: 128}
+skeleton 62 8 2 64 {1: 64}
+skeleton 62 9 1 128 {1: 128}
+skeleton 62 10 1 128 {1: 128}
+skeleton 62 11 1 128 {1: 128}
+skeleton 62 12 1 128 {1: 128}
+skeleton 62 13 1 128 {1: 128}
+skeleton 62 14 1 128 {1: 128}
+skeleton 62 15 1 128 {1: 128}
+skeleton 62 16 2 64 {1: 64}
+support 62 1880 4920 22595 31 17 1984 {1: 1984}
+skeleton 73 0 2 64 {1: 64}
+skeleton 73 1 1 128 {1: 128}
+skeleton 73 2 1 128 {1: 128}
+skeleton 73 3 1 128 {1: 128}
+skeleton 73 4 1 128 {1: 128}
+skeleton 73 5 2 64 {1: 64}
+skeleton 73 6 2 64 {1: 64}
+skeleton 73 7 1 128 {1: 128}
+skeleton 73 8 2 64 {1: 64}
+skeleton 73 9 2 64 {1: 64}
+skeleton 73 10 1 128 {1: 128}
+skeleton 73 11 1 128 {1: 128}
+skeleton 73 12 1 128 {1: 128}
+skeleton 73 13 1 128 {1: 128}
+skeleton 73 14 1 128 {1: 128}
+skeleton 73 15 1 128 {1: 128}
+skeleton 73 16 1 128 {1: 128}
+skeleton 73 17 1 128 {1: 128}
+skeleton 73 18 1 128 {1: 128}
+support 73 1880 5010 10412 33 19 2112 {1: 2112}
+skeleton 74 0 2 32 {1: 32}
+skeleton 74 1 1 64 {1: 64}
+skeleton 74 2 1 128 {1: 128}
+skeleton 74 3 1 128 {1: 128}
+skeleton 74 4 2 64 {1: 64}
+skeleton 74 5 2 64 {1: 64}
+skeleton 74 6 1 64 {1: 64}
+skeleton 74 7 1 64 {1: 64}
+skeleton 74 8 1 64 {1: 64}
+skeleton 74 9 1 128 {1: 128}
+skeleton 74 10 1 128 {1: 128}
+skeleton 74 11 1 128 {1: 128}
+support 74 1880 5010 10442 21 12 1056 {1: 1056}
+skeleton 76 0 2 24 {1: 24, 2: 16}
+skeleton 76 1 1 64 {1: 64}
+skeleton 76 2 2 48 {1: 48, 2: 32}
+skeleton 76 3 2 48 {1: 48, 2: 32}
+skeleton 76 4 1 128 {1: 128}
+skeleton 76 5 2 48 {1: 48, 2: 32}
+skeleton 76 6 2 48 {1: 48, 2: 32}
+skeleton 76 7 1 64 {1: 64}
+skeleton 76 8 1 64 {1: 64}
+skeleton 76 9 1 64 {1: 64}
+skeleton 76 10 1 128 {1: 128}
+skeleton 76 11 1 128 {1: 128}
+skeleton 76 12 1 128 {1: 128}
+skeleton 76 13 2 24 {1: 24, 2: 16}
+skeleton 76 14 2 24 {1: 24, 2: 16}
+skeleton 76 15 2 48 {1: 48, 2: 32}
+skeleton 76 16 1 128 {1: 128}
+skeleton 76 17 2 48 {1: 48, 2: 32}
+skeleton 76 18 1 128 {1: 128}
+support 76 1880 5010 11337 29 19 1384 {1: 1384, 2: 240}
+skeleton 77 0 1 128 {1: 128}
+skeleton 77 1 1 128 {1: 128}
+skeleton 77 2 1 128 {1: 128}
+skeleton 77 3 1 128 {1: 128}
+skeleton 77 4 1 128 {1: 128}
+skeleton 77 5 1 128 {1: 128}
+skeleton 77 6 1 128 {1: 128}
+skeleton 77 7 1 128 {1: 128}
+skeleton 77 8 1 128 {1: 128}
+skeleton 77 9 1 128 {1: 128}
+skeleton 77 10 1 128 {1: 128}
+skeleton 77 11 1 128 {1: 128}
+skeleton 77 12 1 128 {1: 128}
+skeleton 77 13 1 128 {1: 128}
+skeleton 77 14 1 128 {1: 128}
+skeleton 77 15 1 128 {1: 128}
+skeleton 77 16 1 128 {1: 128}
+skeleton 77 17 1 128 {1: 128}
+skeleton 77 18 1 128 {1: 128}
+skeleton 77 19 1 128 {1: 128}
+skeleton 77 20 1 128 {1: 128}
+skeleton 77 21 1 128 {1: 128}
+skeleton 77 22 1 128 {1: 128}
+skeleton 77 23 1 128 {1: 128}
+skeleton 77 24 1 128 {1: 128}
+skeleton 77 25 1 128 {1: 128}
+skeleton 77 26 1 128 {1: 128}
+skeleton 77 27 1 128 {1: 128}
+skeleton 77 28 1 128 {1: 128}
+skeleton 77 29 1 128 {1: 128}
+skeleton 77 30 1 128 {1: 128}
+skeleton 77 31 1 128 {1: 128}
+skeleton 77 32 1 128 {1: 128}
+skeleton 77 33 1 128 {1: 128}
+skeleton 77 34 1 128 {1: 128}
+skeleton 77 35 1 128 {1: 128}
+skeleton 77 36 1 128 {1: 128}
+skeleton 77 37 1 128 {1: 128}
+skeleton 77 38 1 128 {1: 128}
+support 77 1880 5010 11397 39 39 4992 {1: 4992}
+skeleton 82 0 1 128 {1: 128}
+skeleton 82 1 1 128 {1: 128}
+skeleton 82 2 1 128 {1: 128}
+skeleton 82 3 1 128 {1: 128}
+skeleton 82 4 1 128 {1: 128}
+skeleton 82 5 1 128 {1: 128}
+skeleton 82 6 1 128 {1: 128}
+skeleton 82 7 1 128 {1: 128}
+skeleton 82 8 1 128 {1: 128}
+skeleton 82 9 1 128 {1: 128}
+skeleton 82 10 1 128 {1: 128}
+skeleton 82 11 1 128 {1: 128}
+skeleton 82 12 1 128 {1: 128}
+skeleton 82 13 1 128 {1: 128}
+skeleton 82 14 1 128 {1: 128}
+skeleton 82 15 1 128 {1: 128}
+skeleton 82 16 1 128 {1: 128}
+skeleton 82 17 1 128 {1: 128}
+skeleton 82 18 1 128 {1: 128}
+skeleton 82 19 1 128 {1: 128}
+skeleton 82 20 1 128 {1: 128}
+skeleton 82 21 1 128 {1: 128}
+skeleton 82 22 1 128 {1: 128}
+skeleton 82 23 1 128 {1: 128}
+skeleton 82 24 1 128 {1: 128}
+skeleton 82 25 1 128 {1: 128}
+skeleton 82 26 1 128 {1: 128}
+skeleton 82 27 1 128 {1: 128}
+skeleton 82 28 1 128 {1: 128}
+skeleton 82 29 1 128 {1: 128}
+skeleton 82 30 1 128 {1: 128}
+skeleton 82 31 1 128 {1: 128}
+skeleton 82 32 1 128 {1: 128}
+skeleton 82 33 1 128 {1: 128}
+skeleton 82 34 1 128 {1: 128}
+skeleton 82 35 1 128 {1: 128}
+skeleton 82 36 1 128 {1: 128}
+skeleton 82 37 1 128 {1: 128}
+skeleton 82 38 1 128 {1: 128}
+support 82 1880 5010 18540 39 39 4992 {1: 4992}
+skeleton 83 0 1 128 {1: 128}
+skeleton 83 1 1 128 {1: 128}
+skeleton 83 2 1 128 {1: 128}
+skeleton 83 3 1 128 {1: 128}
+skeleton 83 4 1 128 {1: 128}
+skeleton 83 5 1 128 {1: 128}
+skeleton 83 6 1 128 {1: 128}
+skeleton 83 7 1 128 {1: 128}
+skeleton 83 8 1 128 {1: 128}
+skeleton 83 9 1 128 {1: 128}
+skeleton 83 10 1 128 {1: 128}
+skeleton 83 11 1 128 {1: 128}
+skeleton 83 12 1 128 {1: 128}
+skeleton 83 13 1 128 {1: 128}
+skeleton 83 14 1 128 {1: 128}
+skeleton 83 15 1 128 {1: 128}
+skeleton 83 16 1 128 {1: 128}
+skeleton 83 17 1 128 {1: 128}
+skeleton 83 18 1 128 {1: 128}
+skeleton 83 19 1 128 {1: 128}
+skeleton 83 20 1 128 {1: 128}
+skeleton 83 21 1 128 {1: 128}
+skeleton 83 22 1 128 {1: 128}
+skeleton 83 23 1 128 {1: 128}
+skeleton 83 24 1 128 {1: 128}
+skeleton 83 25 1 128 {1: 128}
+skeleton 83 26 1 128 {1: 128}
+skeleton 83 27 1 128 {1: 128}
+skeleton 83 28 1 128 {1: 128}
+skeleton 83 29 1 128 {1: 128}
+skeleton 83 30 1 128 {1: 128}
+support 83 1880 5010 18630 31 31 3968 {1: 3968}
+skeleton 85 0 1 128 {1: 128}
+skeleton 85 1 1 128 {1: 128}
+skeleton 85 2 1 128 {1: 128}
+skeleton 85 3 1 128 {1: 128}
+skeleton 85 4 1 128 {1: 128}
+skeleton 85 5 1 128 {1: 128}
+skeleton 85 6 1 128 {1: 128}
+skeleton 85 7 1 128 {1: 128}
+skeleton 85 8 1 128 {1: 128}
+skeleton 85 9 1 128 {1: 128}
+skeleton 85 10 1 128 {1: 128}
+skeleton 85 11 1 128 {1: 128}
+skeleton 85 12 1 128 {1: 128}
+skeleton 85 13 1 128 {1: 128}
+skeleton 85 14 1 128 {1: 128}
+skeleton 85 15 1 128 {1: 128}
+skeleton 85 16 1 128 {1: 128}
+skeleton 85 17 1 128 {1: 128}
+skeleton 85 18 1 128 {1: 128}
+skeleton 85 19 1 128 {1: 128}
+skeleton 85 20 1 128 {1: 128}
+skeleton 85 21 1 128 {1: 128}
+skeleton 85 22 1 128 {1: 128}
+skeleton 85 23 1 128 {1: 128}
+skeleton 85 24 1 128 {1: 128}
+skeleton 85 25 1 128 {1: 128}
+skeleton 85 26 1 128 {1: 128}
+skeleton 85 27 1 128 {1: 128}
+skeleton 85 28 1 128 {1: 128}
+skeleton 85 29 1 128 {1: 128}
+skeleton 85 30 1 128 {1: 128}
+skeleton 85 31 1 128 {1: 128}
+skeleton 85 32 1 128 {1: 128}
+skeleton 85 33 1 128 {1: 128}
+skeleton 85 34 1 128 {1: 128}
+skeleton 85 35 1 128 {1: 128}
+skeleton 85 36 1 128 {1: 128}
+skeleton 85 37 1 128 {1: 128}
+skeleton 85 38 1 128 {1: 128}
+support 85 1880 5010 19525 39 39 4992 {1: 4992}
+skeleton 86 0 1 128 {1: 128}
+skeleton 86 1 1 128 {1: 128}
+skeleton 86 2 1 128 {1: 128}
+skeleton 86 3 1 128 {1: 128}
+skeleton 86 4 1 128 {1: 128}
+skeleton 86 5 1 128 {1: 128}
+skeleton 86 6 1 128 {1: 128}
+skeleton 86 7 1 128 {1: 128}
+skeleton 86 8 1 128 {1: 128}
+skeleton 86 9 1 128 {1: 128}
+skeleton 86 10 1 128 {1: 128}
+skeleton 86 11 1 128 {1: 128}
+skeleton 86 12 1 128 {1: 128}
+skeleton 86 13 1 128 {1: 128}
+skeleton 86 14 1 128 {1: 128}
+skeleton 86 15 1 128 {1: 128}
+skeleton 86 16 1 128 {1: 128}
+skeleton 86 17 1 128 {1: 128}
+skeleton 86 18 1 128 {1: 128}
+skeleton 86 19 1 128 {1: 128}
+skeleton 86 20 1 128 {1: 128}
+skeleton 86 21 1 128 {1: 128}
+skeleton 86 22 1 128 {1: 128}
+skeleton 86 23 1 128 {1: 128}
+skeleton 86 24 1 128 {1: 128}
+skeleton 86 25 1 128 {1: 128}
+skeleton 86 26 1 128 {1: 128}
+skeleton 86 27 1 128 {1: 128}
+skeleton 86 28 1 128 {1: 128}
+skeleton 86 29 1 128 {1: 128}
+skeleton 86 30 1 128 {1: 128}
+skeleton 86 31 1 128 {1: 128}
+skeleton 86 32 1 128 {1: 128}
+skeleton 86 33 1 128 {1: 128}
+skeleton 86 34 1 128 {1: 128}
+skeleton 86 35 1 128 {1: 128}
+skeleton 86 36 1 128 {1: 128}
+skeleton 86 37 1 128 {1: 128}
+skeleton 86 38 1 128 {1: 128}
+skeleton 86 39 1 128 {1: 128}
+skeleton 86 40 1 128 {1: 128}
+skeleton 86 41 1 128 {1: 128}
+skeleton 86 42 1 128 {1: 128}
+skeleton 86 43 1 128 {1: 128}
+skeleton 86 44 1 128 {1: 128}
+skeleton 86 45 1 128 {1: 128}
+skeleton 86 46 1 128 {1: 128}
+skeleton 86 47 1 128 {1: 128}
+skeleton 86 48 1 128 {1: 128}
+skeleton 86 49 1 128 {1: 128}
+skeleton 86 50 1 128 {1: 128}
+skeleton 86 51 1 128 {1: 128}
+skeleton 86 52 1 128 {1: 128}
+skeleton 86 53 1 128 {1: 128}
+skeleton 86 54 1 128 {1: 128}
+skeleton 86 55 1 128 {1: 128}
+skeleton 86 56 1 128 {1: 128}
+skeleton 86 57 1 128 {1: 128}
+skeleton 86 58 1 128 {1: 128}
+skeleton 86 59 1 128 {1: 128}
+skeleton 86 60 1 128 {1: 128}
+skeleton 86 61 1 128 {1: 128}
+skeleton 86 62 1 128 {1: 128}
+skeleton 86 63 1 128 {1: 128}
+skeleton 86 64 1 128 {1: 128}
+skeleton 86 65 1 128 {1: 128}
+skeleton 86 66 1 128 {1: 128}
+skeleton 86 67 1 128 {1: 128}
+skeleton 86 68 1 128 {1: 128}
+skeleton 86 69 1 128 {1: 128}
+skeleton 86 70 1 128 {1: 128}
+skeleton 86 71 1 128 {1: 128}
+skeleton 86 72 1 128 {1: 128}
+skeleton 86 73 1 128 {1: 128}
+skeleton 86 74 1 128 {1: 128}
+skeleton 86 75 1 128 {1: 128}
+support 86 1880 5010 22565 76 76 9728 {1: 9728}
+skeleton 87 0 1 128 {1: 128}
+skeleton 87 1 1 128 {1: 128}
+skeleton 87 2 1 128 {1: 128}
+skeleton 87 3 1 128 {1: 128}
+skeleton 87 4 1 128 {1: 128}
+skeleton 87 5 1 128 {1: 128}
+skeleton 87 6 1 128 {1: 128}
+skeleton 87 7 1 128 {1: 128}
+skeleton 87 8 1 128 {1: 128}
+skeleton 87 9 1 128 {1: 128}
+skeleton 87 10 1 128 {1: 128}
+skeleton 87 11 1 128 {1: 128}
+skeleton 87 12 1 128 {1: 128}
+skeleton 87 13 1 128 {1: 128}
+skeleton 87 14 1 128 {1: 128}
+skeleton 87 15 1 128 {1: 128}
+skeleton 87 16 1 128 {1: 128}
+skeleton 87 17 1 128 {1: 128}
+skeleton 87 18 1 128 {1: 128}
+skeleton 87 19 1 128 {1: 128}
+skeleton 87 20 1 128 {1: 128}
+skeleton 87 21 1 128 {1: 128}
+skeleton 87 22 1 128 {1: 128}
+skeleton 87 23 1 128 {1: 128}
+skeleton 87 24 1 128 {1: 128}
+skeleton 87 25 1 128 {1: 128}
+skeleton 87 26 1 128 {1: 128}
+skeleton 87 27 1 128 {1: 128}
+skeleton 87 28 1 128 {1: 128}
+skeleton 87 29 1 128 {1: 128}
+skeleton 87 30 1 128 {1: 128}
+support 87 1880 5010 22595 31 31 3968 {1: 3968}
+skeleton 97 0 2 56 {1: 56, 2: 16}
+skeleton 97 1 1 128 {1: 128}
+skeleton 97 2 1 128 {1: 128}
+skeleton 97 3 1 128 {1: 128}
+skeleton 97 4 1 128 {1: 128}
+skeleton 97 5 1 128 {1: 128}
+skeleton 97 6 1 128 {1: 128}
+skeleton 97 7 2 56 {1: 56, 2: 16}
+skeleton 97 8 1 128 {1: 128}
+skeleton 97 9 2 56 {1: 56, 2: 16}
+skeleton 97 10 1 128 {1: 128}
+skeleton 97 11 1 128 {1: 128}
+skeleton 97 12 1 128 {1: 128}
+skeleton 97 13 2 56 {1: 56, 2: 16}
+skeleton 97 14 2 56 {1: 56, 2: 16}
+skeleton 97 15 2 56 {1: 56, 2: 16}
+skeleton 97 16 2 56 {1: 56, 2: 16}
+skeleton 97 17 1 128 {1: 128}
+skeleton 97 18 1 128 {1: 128}
+skeleton 97 19 2 56 {1: 56, 2: 16}
+skeleton 97 20 2 56 {1: 56, 2: 16}
+skeleton 97 21 2 56 {1: 56, 2: 16}
+skeleton 97 22 2 56 {1: 56, 2: 16}
+skeleton 97 23 1 128 {1: 128}
+skeleton 97 24 2 56 {1: 56, 2: 16}
+skeleton 97 25 2 56 {1: 56, 2: 16}
+support 97 1880 5905 10412 39 26 2392 {1: 2392, 2: 208}
+skeleton 98 0 2 24 {1: 24, 2: 16}
+skeleton 98 1 1 64 {1: 64}
+skeleton 98 2 1 64 {1: 64}
+skeleton 98 3 2 48 {1: 48, 2: 32}
+skeleton 98 4 1 128 {1: 128}
+skeleton 98 5 1 128 {1: 128}
+skeleton 98 6 1 128 {1: 128}
+skeleton 98 7 2 64 {1: 64}
+skeleton 98 8 2 24 {1: 24, 2: 16}
+skeleton 98 9 1 64 {1: 64}
+skeleton 98 10 2 48 {1: 48, 2: 32}
+skeleton 98 11 2 48 {1: 48, 2: 32}
+skeleton 98 12 2 24 {1: 24, 2: 16}
+skeleton 98 13 2 48 {1: 48, 2: 32}
+skeleton 98 14 2 48 {1: 48, 2: 32}
+skeleton 98 15 2 24 {1: 24, 2: 16}
+skeleton 98 16 2 24 {1: 24, 2: 16}
+skeleton 98 17 2 48 {1: 48, 2: 32}
+skeleton 98 18 2 48 {1: 48, 2: 32}
+skeleton 98 19 2 48 {1: 48, 2: 32}
+skeleton 98 20 1 128 {1: 128}
+skeleton 98 21 2 48 {1: 48, 2: 32}
+support 98 1880 5905 10442 29 22 1320 {1: 1320, 2: 368}
+skeleton 102 0 2 56 {1: 56, 2: 16}
+skeleton 102 1 1 128 {1: 128}
+skeleton 102 2 1 128 {1: 128}
+skeleton 102 3 1 128 {1: 128}
+skeleton 102 4 1 128 {1: 128}
+skeleton 102 5 1 128 {1: 128}
+skeleton 102 6 1 128 {1: 128}
+skeleton 102 7 2 56 {1: 56, 2: 16}
+skeleton 102 8 1 128 {1: 128}
+skeleton 102 9 2 56 {1: 56, 2: 16}
+skeleton 102 10 1 128 {1: 128}
+skeleton 102 11 1 128 {1: 128}
+skeleton 102 12 2 56 {1: 56, 2: 16}
+skeleton 102 13 2 56 {1: 56, 2: 16}
+skeleton 102 14 2 56 {1: 56, 2: 16}
+skeleton 102 15 1 128 {1: 128}
+skeleton 102 16 2 56 {1: 56, 2: 16}
+skeleton 102 17 2 56 {1: 56, 2: 16}
+skeleton 102 18 2 56 {1: 56, 2: 16}
+support 102 1880 5905 14377 29 19 1784 {1: 1784, 2: 144}
+skeleton 103 0 2 24 {1: 24, 2: 16}
+skeleton 103 1 2 48 {1: 48, 2: 32}
+skeleton 103 2 1 64 {1: 64}
+skeleton 103 3 1 128 {1: 128}
+skeleton 103 4 2 48 {1: 48, 2: 32}
+skeleton 103 5 2 48 {1: 48, 2: 32}
+skeleton 103 6 2 48 {1: 48, 2: 32}
+skeleton 103 7 1 64 {1: 64}
+skeleton 103 8 1 128 {1: 128}
+skeleton 103 9 1 128 {1: 128}
+skeleton 103 10 1 128 {1: 128}
+skeleton 103 11 1 128 {1: 128}
+skeleton 103 12 1 128 {1: 128}
+skeleton 103 13 1 128 {1: 128}
+skeleton 103 14 1 128 {1: 128}
+skeleton 103 15 2 64 {1: 64}
+skeleton 103 16 1 128 {1: 128}
+skeleton 103 17 2 64 {1: 64}
+skeleton 103 18 1 128 {1: 128}
+skeleton 103 19 1 128 {1: 128}
+skeleton 103 20 1 128 {1: 128}
+skeleton 103 21 2 48 {1: 48, 2: 32}
+skeleton 103 22 2 48 {1: 48, 2: 32}
+skeleton 103 23 1 64 {1: 64}
+skeleton 103 24 2 24 {1: 24, 2: 16}
+skeleton 103 25 2 48 {1: 48, 2: 32}
+skeleton 103 26 2 24 {1: 24, 2: 16}
+skeleton 103 27 2 48 {1: 48, 2: 32}
+skeleton 103 28 2 24 {1: 24, 2: 16}
+skeleton 103 29 2 48 {1: 48, 2: 32}
+skeleton 103 30 2 48 {1: 48, 2: 32}
+skeleton 103 31 2 48 {1: 48, 2: 32}
+skeleton 103 32 2 24 {1: 24, 2: 16}
+skeleton 103 33 2 48 {1: 48, 2: 32}
+skeleton 103 34 2 48 {1: 48, 2: 32}
+skeleton 103 35 1 128 {1: 128}
+skeleton 103 36 2 48 {1: 48, 2: 32}
+skeleton 103 37 2 48 {1: 48, 2: 32}
+support 103 1880 5905 14467 54 38 2824 {1: 2824, 2: 560}
+skeleton 104 0 4 8 {1: 8, 2: 40, 4: 16}
+skeleton 104 1 2 48 {1: 48, 2: 32}
+skeleton 104 2 1 128 {1: 128}
+skeleton 104 3 2 32 {1: 32, 2: 64}
+skeleton 104 4 2 32 {1: 32, 2: 64}
+skeleton 104 5 2 64 {1: 64}
+skeleton 104 6 1 128 {1: 128}
+skeleton 104 7 2 48 {1: 48, 2: 32}
+skeleton 104 8 4 8 {1: 8, 2: 40, 4: 16}
+skeleton 104 9 4 24 {1: 24, 2: 16}
+skeleton 104 10 2 32 {1: 32, 2: 64}
+skeleton 104 11 4 8 {1: 8, 2: 40, 4: 16}
+skeleton 104 12 4 8 {1: 8, 2: 40, 4: 16}
+skeleton 104 13 4 8 {1: 8, 2: 40, 4: 16}
+skeleton 104 14 4 16 {1: 16, 2: 32}
+skeleton 104 15 2 32 {1: 32, 2: 64}
+skeleton 104 16 2 32 {1: 32, 2: 64}
+skeleton 104 17 4 4 {1: 4, 2: 20, 4: 8}
+skeleton 104 18 4 4 {1: 4, 2: 20, 4: 8}
+skeleton 104 19 2 16 {1: 16, 2: 32}
+skeleton 104 20 2 24 {1: 24, 2: 16}
+support 104 1880 5905 24682 37 21 704 {1: 704, 2: 720, 4: 96}
+skeleton 105 0 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 105 1 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 105 2 2 48 {1: 48, 2: 32}
+skeleton 105 3 2 48 {1: 48, 2: 32}
+skeleton 105 4 1 128 {1: 128}
+skeleton 105 5 1 128 {1: 128}
+skeleton 105 6 2 48 {1: 48, 2: 32}
+skeleton 105 7 2 48 {1: 48, 2: 32}
+skeleton 105 8 2 48 {1: 48, 2: 32}
+skeleton 105 9 2 48 {1: 48, 2: 32}
+skeleton 105 10 2 48 {1: 48, 2: 32}
+skeleton 105 11 1 128 {1: 128}
+skeleton 105 12 1 128 {1: 128}
+skeleton 105 13 2 48 {1: 48, 2: 32}
+skeleton 105 14 1 128 {1: 128}
+skeleton 105 15 2 48 {1: 48, 2: 32}
+skeleton 105 16 1 128 {1: 128}
+skeleton 105 17 2 48 {1: 48, 2: 32}
+skeleton 105 18 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 105 19 4 24 {1: 24, 2: 16}
+skeleton 105 20 2 48 {1: 48, 2: 32}
+skeleton 105 21 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 105 22 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 105 23 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 105 24 4 24 {1: 24, 2: 16}
+skeleton 105 25 2 48 {1: 48, 2: 32}
+skeleton 105 26 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 105 27 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 105 28 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 105 29 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 105 30 2 48 {1: 48, 2: 32}
+skeleton 105 31 2 48 {1: 48, 2: 32}
+skeleton 105 32 4 24 {1: 24, 2: 16}
+skeleton 105 33 4 24 {1: 24, 2: 16}
+skeleton 105 34 2 48 {1: 48, 2: 32}
+skeleton 105 35 2 48 {1: 48, 2: 32}
+skeleton 105 36 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 105 37 4 16 {1: 16, 2: 24, 4: 16}
+skeleton 105 38 2 48 {1: 48, 2: 32}
+skeleton 105 39 2 48 {1: 48, 2: 32}
+support 105 1880 5905 24742 76 40 1920 {1: 1920, 2: 928, 4: 192}
+skeleton 106 0 4 8 {1: 8, 2: 48}
+skeleton 106 1 4 4 {1: 4, 2: 24}
+skeleton 106 2 1 128 {1: 128}
+skeleton 106 3 1 64 {1: 64}
+skeleton 106 4 2 32 {1: 32, 2: 64}
+skeleton 106 5 2 32 {1: 32, 2: 64}
+skeleton 106 6 2 32 {1: 32, 2: 64}
+skeleton 106 7 2 48 {1: 48, 2: 32}
+skeleton 106 8 2 24 {1: 24, 2: 16}
+skeleton 106 9 2 48 {1: 48, 2: 32}
+skeleton 106 10 1 128 {1: 128}
+skeleton 106 11 2 64 {1: 64}
+skeleton 106 12 2 48 {1: 48, 2: 32}
+skeleton 106 13 1 128 {1: 128}
+skeleton 106 14 2 32 {1: 32, 2: 64}
+skeleton 106 15 2 16 {1: 16, 2: 32}
+skeleton 106 16 4 8 {1: 8, 2: 48}
+skeleton 106 17 4 16 {1: 16, 2: 32}
+skeleton 106 18 2 32 {1: 32, 2: 64}
+skeleton 106 19 4 4 {1: 4, 2: 24}
+skeleton 106 20 4 4 {1: 4, 2: 24}
+skeleton 106 21 4 8 {1: 8, 2: 48}
+skeleton 106 22 4 8 {1: 8, 2: 48}
+skeleton 106 23 2 32 {1: 32, 2: 64}
+skeleton 106 24 4 16 {1: 16, 2: 32}
+skeleton 106 25 4 24 {1: 24, 2: 16}
+skeleton 106 26 2 48 {1: 48, 2: 32}
+skeleton 106 27 4 8 {1: 8, 2: 48}
+skeleton 106 28 4 8 {1: 8, 2: 48}
+support 106 1880 5905 28707 54 29 1052 {1: 1052, 2: 1000}
+skeleton 107 0 1 128 {1: 128}
+skeleton 107 1 1 128 {1: 128}
+skeleton 107 2 1 128 {1: 128}
+skeleton 107 3 1 128 {1: 128}
+skeleton 107 4 1 128 {1: 128}
+skeleton 107 5 1 128 {1: 128}
+skeleton 107 6 1 128 {1: 128}
+skeleton 107 7 1 128 {1: 128}
+skeleton 107 8 1 128 {1: 128}
+skeleton 107 9 1 128 {1: 128}
+skeleton 107 10 1 128 {1: 128}
+skeleton 107 11 1 128 {1: 128}
+skeleton 107 12 1 128 {1: 128}
+skeleton 107 13 1 128 {1: 128}
+skeleton 107 14 1 128 {1: 128}
+skeleton 107 15 1 128 {1: 128}
+skeleton 107 16 1 128 {1: 128}
+skeleton 107 17 1 128 {1: 128}
+skeleton 107 18 1 128 {1: 128}
+skeleton 107 19 1 128 {1: 128}
+skeleton 107 20 1 128 {1: 128}
+skeleton 107 21 1 128 {1: 128}
+skeleton 107 22 1 128 {1: 128}
+skeleton 107 23 1 128 {1: 128}
+skeleton 107 24 1 128 {1: 128}
+skeleton 107 25 1 128 {1: 128}
+skeleton 107 26 1 128 {1: 128}
+skeleton 107 27 1 128 {1: 128}
+skeleton 107 28 1 128 {1: 128}
+skeleton 107 29 1 128 {1: 128}
+skeleton 107 30 1 128 {1: 128}
+support 107 1880 6324 6921 31 31 3968 {1: 3968}
+skeleton 108 0 4 32 {1: 32}
+skeleton 108 1 2 64 {1: 64}
+skeleton 108 2 2 64 {1: 64}
+skeleton 108 3 1 128 {1: 128}
+skeleton 108 4 1 128 {1: 128}
+skeleton 108 5 4 32 {1: 32}
+skeleton 108 6 2 64 {1: 64}
+skeleton 108 7 2 64 {1: 64}
+skeleton 108 8 4 32 {1: 32}
+skeleton 108 9 2 64 {1: 64}
+skeleton 108 10 2 64 {1: 64}
+skeleton 108 11 1 128 {1: 128}
+skeleton 108 12 2 64 {1: 64}
+skeleton 108 13 4 32 {1: 32}
+skeleton 108 14 2 64 {1: 64}
+skeleton 108 15 4 32 {1: 32}
+support 108 1880 6324 9098 33 16 1056 {1: 1056}
+skeleton 110 0 1 128 {1: 128}
+skeleton 110 1 1 128 {1: 128}
+skeleton 110 2 1 128 {1: 128}
+skeleton 110 3 1 128 {1: 128}
+skeleton 110 4 1 128 {1: 128}
+skeleton 110 5 1 128 {1: 128}
+skeleton 110 6 1 128 {1: 128}
+skeleton 110 7 1 128 {1: 128}
+skeleton 110 8 1 128 {1: 128}
+skeleton 110 9 1 128 {1: 128}
+skeleton 110 10 1 128 {1: 128}
+skeleton 110 11 1 128 {1: 128}
+skeleton 110 12 1 128 {1: 128}
+skeleton 110 13 1 128 {1: 128}
+skeleton 110 14 1 128 {1: 128}
+skeleton 110 15 1 128 {1: 128}
+skeleton 110 16 1 128 {1: 128}
+skeleton 110 17 1 128 {1: 128}
+skeleton 110 18 1 128 {1: 128}
+skeleton 110 19 1 128 {1: 128}
+skeleton 110 20 1 128 {1: 128}
+skeleton 110 21 1 128 {1: 128}
+skeleton 110 22 1 128 {1: 128}
+skeleton 110 23 1 128 {1: 128}
+skeleton 110 24 1 128 {1: 128}
+skeleton 110 25 1 128 {1: 128}
+skeleton 110 26 1 128 {1: 128}
+skeleton 110 27 1 128 {1: 128}
+skeleton 110 28 1 128 {1: 128}
+skeleton 110 29 1 128 {1: 128}
+skeleton 110 30 1 128 {1: 128}
+skeleton 110 31 1 128 {1: 128}
+skeleton 110 32 1 128 {1: 128}
+skeleton 110 33 1 128 {1: 128}
+skeleton 110 34 1 128 {1: 128}
+skeleton 110 35 1 128 {1: 128}
+skeleton 110 36 1 128 {1: 128}
+skeleton 110 37 1 128 {1: 128}
+skeleton 110 38 1 128 {1: 128}
+support 110 1880 6324 9606 39 39 4992 {1: 4992}
+skeleton 111 0 1 128 {1: 128}
+skeleton 111 1 1 128 {1: 128}
+skeleton 111 2 1 128 {1: 128}
+skeleton 111 3 1 128 {1: 128}
+skeleton 111 4 1 128 {1: 128}
+skeleton 111 5 1 128 {1: 128}
+skeleton 111 6 1 128 {1: 128}
+skeleton 111 7 1 128 {1: 128}
+skeleton 111 8 1 128 {1: 128}
+skeleton 111 9 1 128 {1: 128}
+skeleton 111 10 1 128 {1: 128}
+skeleton 111 11 1 128 {1: 128}
+skeleton 111 12 1 128 {1: 128}
+skeleton 111 13 1 128 {1: 128}
+skeleton 111 14 1 128 {1: 128}
+skeleton 111 15 1 128 {1: 128}
+skeleton 111 16 1 128 {1: 128}
+skeleton 111 17 1 128 {1: 128}
+skeleton 111 18 1 128 {1: 128}
+skeleton 111 19 1 128 {1: 128}
+skeleton 111 20 1 128 {1: 128}
+skeleton 111 21 1 128 {1: 128}
+skeleton 111 22 1 128 {1: 128}
+skeleton 111 23 1 128 {1: 128}
+skeleton 111 24 1 128 {1: 128}
+skeleton 111 25 1 128 {1: 128}
+skeleton 111 26 1 128 {1: 128}
+skeleton 111 27 1 128 {1: 128}
+skeleton 111 28 1 128 {1: 128}
+skeleton 111 29 1 128 {1: 128}
+skeleton 111 30 1 128 {1: 128}
+skeleton 111 31 1 128 {1: 128}
+skeleton 111 32 1 128 {1: 128}
+skeleton 111 33 1 128 {1: 128}
+skeleton 111 34 1 128 {1: 128}
+skeleton 111 35 1 128 {1: 128}
+skeleton 111 36 1 128 {1: 128}
+skeleton 111 37 1 128 {1: 128}
+skeleton 111 38 1 128 {1: 128}
+support 111 1880 6324 10889 39 39 4992 {1: 4992}
+skeleton 112 0 2 64 {1: 64}
+skeleton 112 1 1 128 {1: 128}
+skeleton 112 2 1 128 {1: 128}
+skeleton 112 3 1 128 {1: 128}
+skeleton 112 4 2 64 {1: 64}
+skeleton 112 5 1 128 {1: 128}
+skeleton 112 6 1 128 {1: 128}
+skeleton 112 7 1 128 {1: 128}
+skeleton 112 8 1 128 {1: 128}
+skeleton 112 9 2 64 {1: 64}
+skeleton 112 10 1 128 {1: 128}
+skeleton 112 11 1 128 {1: 128}
+skeleton 112 12 2 64 {1: 64}
+skeleton 112 13 2 64 {1: 64}
+skeleton 112 14 1 128 {1: 128}
+skeleton 112 15 2 64 {1: 64}
+skeleton 112 16 1 128 {1: 128}
+skeleton 112 17 1 128 {1: 128}
+skeleton 112 18 2 64 {1: 64}
+skeleton 112 19 2 64 {1: 64}
+skeleton 112 20 2 64 {1: 64}
+skeleton 112 21 2 64 {1: 64}
+skeleton 112 22 2 64 {1: 64}
+skeleton 112 23 1 128 {1: 128}
+skeleton 112 24 2 64 {1: 64}
+skeleton 112 25 2 64 {1: 64}
+support 112 1880 6324 11397 39 26 2496 {1: 2496}
+skeleton 113 0 2 56 {1: 56, 2: 16}
+skeleton 113 1 1 128 {1: 128}
+skeleton 113 2 1 128 {1: 128}
+skeleton 113 3 1 128 {1: 128}
+skeleton 113 4 1 128 {1: 128}
+skeleton 113 5 1 128 {1: 128}
+skeleton 113 6 1 128 {1: 128}
+skeleton 113 7 2 56 {1: 56, 2: 16}
+skeleton 113 8 1 128 {1: 128}
+skeleton 113 9 2 56 {1: 56, 2: 16}
+skeleton 113 10 1 128 {1: 128}
+skeleton 113 11 1 128 {1: 128}
+skeleton 113 12 1 128 {1: 128}
+skeleton 113 13 1 128 {1: 128}
+skeleton 113 14 2 56 {1: 56, 2: 16}
+skeleton 113 15 1 128 {1: 128}
+skeleton 113 16 2 56 {1: 56, 2: 16}
+skeleton 113 17 2 56 {1: 56, 2: 16}
+skeleton 113 18 2 56 {1: 56, 2: 16}
+skeleton 113 19 1 128 {1: 128}
+skeleton 113 20 2 56 {1: 56, 2: 16}
+skeleton 113 21 2 56 {1: 56, 2: 16}
+skeleton 113 22 2 56 {1: 56, 2: 16}
+skeleton 113 23 2 56 {1: 56, 2: 16}
+skeleton 113 24 2 56 {1: 56, 2: 16}
+skeleton 113 25 2 56 {1: 56, 2: 16}
+support 113 1880 6324 12586 39 26 2392 {1: 2392, 2: 208}
+skeleton 115 0 2 56 {1: 56, 2: 16}
+skeleton 115 1 2 56 {1: 56, 2: 16}
+skeleton 115 2 1 128 {1: 128}
+skeleton 115 3 1 128 {1: 128}
+skeleton 115 4 1 128 {1: 128}
+skeleton 115 5 1 128 {1: 128}
+skeleton 115 6 2 56 {1: 56, 2: 16}
+skeleton 115 7 2 56 {1: 56, 2: 16}
+skeleton 115 8 1 128 {1: 128}
+skeleton 115 9 1 128 {1: 128}
+skeleton 115 10 2 56 {1: 56, 2: 16}
+skeleton 115 11 2 56 {1: 56, 2: 16}
+skeleton 115 12 2 56 {1: 56, 2: 16}
+skeleton 115 13 1 128 {1: 128}
+skeleton 115 14 2 56 {1: 56, 2: 16}
+skeleton 115 15 2 64 {1: 64}
+skeleton 115 16 2 56 {1: 56, 2: 16}
+skeleton 115 17 1 128 {1: 128}
+skeleton 115 18 1 128 {1: 128}
+skeleton 115 19 1 128 {1: 128}
+skeleton 115 20 1 128 {1: 128}
+skeleton 115 21 1 128 {1: 128}
+skeleton 115 22 2 56 {1: 56, 2: 16}
+skeleton 115 23 2 56 {1: 56, 2: 16}
+skeleton 115 24 2 56 {1: 56, 2: 16}
+skeleton 115 25 2 56 {1: 56, 2: 16}
+skeleton 115 26 2 56 {1: 56, 2: 16}
+skeleton 115 27 2 64 {1: 64}
+skeleton 115 28 1 128 {1: 128}
+skeleton 115 29 1 128 {1: 128}
+skeleton 115 30 1 128 {1: 128}
+skeleton 115 31 2 56 {1: 56, 2: 16}
+skeleton 115 32 2 56 {1: 56, 2: 16}
+skeleton 115 33 1 128 {1: 128}
+skeleton 115 34 1 128 {1: 128}
+skeleton 115 35 2 56 {1: 56, 2: 16}
+skeleton 115 36 2 56 {1: 56, 2: 16}
+skeleton 115 37 1 128 {1: 128}
+skeleton 115 38 1 128 {1: 128}
+skeleton 115 39 2 56 {1: 56, 2: 16}
+skeleton 115 40 1 128 {1: 128}
+skeleton 115 41 2 56 {1: 56, 2: 16}
+skeleton 115 42 2 56 {1: 56, 2: 16}
+skeleton 115 43 2 56 {1: 56, 2: 16}
+skeleton 115 44 2 56 {1: 56, 2: 16}
+skeleton 115 45 2 56 {1: 56, 2: 16}
+skeleton 115 46 2 56 {1: 56, 2: 16}
+skeleton 115 47 2 64 {1: 64}
+skeleton 115 48 1 128 {1: 128}
+skeleton 115 49 1 128 {1: 128}
+skeleton 115 50 2 56 {1: 56, 2: 16}
+skeleton 115 51 2 56 {1: 56, 2: 16}
+skeleton 115 52 2 56 {1: 56, 2: 16}
+skeleton 115 53 2 56 {1: 56, 2: 16}
+support 115 1880 6324 13571 76 54 4632 {1: 4632, 2: 464}
+skeleton 116 0 2 56 {1: 56, 2: 16}
+skeleton 116 1 1 128 {1: 128}
+skeleton 116 2 1 128 {1: 128}
+skeleton 116 3 1 128 {1: 128}
+skeleton 116 4 1 128 {1: 128}
+skeleton 116 5 1 128 {1: 128}
+skeleton 116 6 2 56 {1: 56, 2: 16}
+skeleton 116 7 1 128 {1: 128}
+skeleton 116 8 1 128 {1: 128}
+skeleton 116 9 2 56 {1: 56, 2: 16}
+skeleton 116 10 1 128 {1: 128}
+skeleton 116 11 1 128 {1: 128}
+skeleton 116 12 1 128 {1: 128}
+skeleton 116 13 2 56 {1: 56, 2: 16}
+skeleton 116 14 2 56 {1: 56, 2: 16}
+skeleton 116 15 2 56 {1: 56, 2: 16}
+skeleton 116 16 2 56 {1: 56, 2: 16}
+skeleton 116 17 1 128 {1: 128}
+skeleton 116 18 1 128 {1: 128}
+skeleton 116 19 2 56 {1: 56, 2: 16}
+skeleton 116 20 2 56 {1: 56, 2: 16}
+skeleton 116 21 2 56 {1: 56, 2: 16}
+skeleton 116 22 1 128 {1: 128}
+skeleton 116 23 2 56 {1: 56, 2: 16}
+skeleton 116 24 2 56 {1: 56, 2: 16}
+skeleton 116 25 2 56 {1: 56, 2: 16}
+support 116 1880 6324 19525 39 26 2392 {1: 2392, 2: 208}
+skeleton 117 0 1 128 {1: 128}
+skeleton 117 1 1 128 {1: 128}
+skeleton 117 2 1 128 {1: 128}
+skeleton 117 3 1 128 {1: 128}
+skeleton 117 4 1 128 {1: 128}
+skeleton 117 5 1 128 {1: 128}
+skeleton 117 6 1 128 {1: 128}
+skeleton 117 7 1 128 {1: 128}
+skeleton 117 8 1 128 {1: 128}
+skeleton 117 9 1 128 {1: 128}
+skeleton 117 10 1 128 {1: 128}
+skeleton 117 11 1 128 {1: 128}
+skeleton 117 12 1 128 {1: 128}
+skeleton 117 13 1 128 {1: 128}
+skeleton 117 14 1 128 {1: 128}
+skeleton 117 15 1 128 {1: 128}
+skeleton 117 16 1 128 {1: 128}
+skeleton 117 17 1 128 {1: 128}
+skeleton 117 18 1 128 {1: 128}
+skeleton 117 19 1 128 {1: 128}
+skeleton 117 20 1 128 {1: 128}
+skeleton 117 21 1 128 {1: 128}
+skeleton 117 22 1 128 {1: 128}
+skeleton 117 23 1 128 {1: 128}
+skeleton 117 24 1 128 {1: 128}
+skeleton 117 25 1 128 {1: 128}
+skeleton 117 26 1 128 {1: 128}
+skeleton 117 27 1 128 {1: 128}
+skeleton 117 28 1 128 {1: 128}
+skeleton 117 29 1 128 {1: 128}
+skeleton 117 30 1 128 {1: 128}
+skeleton 117 31 1 128 {1: 128}
+skeleton 117 32 1 128 {1: 128}
+skeleton 117 33 1 128 {1: 128}
+skeleton 117 34 1 128 {1: 128}
+skeleton 117 35 1 128 {1: 128}
+skeleton 117 36 1 128 {1: 128}
+skeleton 117 37 1 128 {1: 128}
+skeleton 117 38 1 128 {1: 128}
+skeleton 117 39 1 128 {1: 128}
+skeleton 117 40 1 128 {1: 128}
+skeleton 117 41 1 128 {1: 128}
+skeleton 117 42 1 128 {1: 128}
+skeleton 117 43 1 128 {1: 128}
+skeleton 117 44 1 128 {1: 128}
+skeleton 117 45 1 128 {1: 128}
+skeleton 117 46 1 128 {1: 128}
+skeleton 117 47 1 128 {1: 128}
+skeleton 117 48 1 128 {1: 128}
+skeleton 117 49 1 128 {1: 128}
+skeleton 117 50 1 128 {1: 128}
+skeleton 117 51 1 128 {1: 128}
+skeleton 117 52 1 128 {1: 128}
+skeleton 117 53 1 128 {1: 128}
+skeleton 117 54 1 128 {1: 128}
+skeleton 117 55 1 128 {1: 128}
+skeleton 117 56 1 128 {1: 128}
+skeleton 117 57 1 128 {1: 128}
+skeleton 117 58 1 128 {1: 128}
+skeleton 117 59 1 128 {1: 128}
+skeleton 117 60 1 128 {1: 128}
+skeleton 117 61 1 128 {1: 128}
+skeleton 117 62 1 128 {1: 128}
+skeleton 117 63 1 128 {1: 128}
+skeleton 117 64 1 128 {1: 128}
+skeleton 117 65 1 128 {1: 128}
+skeleton 117 66 1 128 {1: 128}
+skeleton 117 67 1 128 {1: 128}
+skeleton 117 68 1 128 {1: 128}
+skeleton 117 69 1 128 {1: 128}
+skeleton 117 70 1 128 {1: 128}
+skeleton 117 71 1 128 {1: 128}
+skeleton 117 72 1 128 {1: 128}
+skeleton 117 73 1 128 {1: 128}
+skeleton 117 74 1 128 {1: 128}
+skeleton 117 75 1 128 {1: 128}
+support 117 1880 6324 21251 76 76 9728 {1: 9728}
+skeleton 118 0 3 40 {1: 40, 3: 8}
+skeleton 118 1 1 128 {1: 128}
+skeleton 118 2 1 128 {1: 128}
+skeleton 118 3 1 128 {1: 128}
+skeleton 118 4 1 128 {1: 128}
+skeleton 118 5 2 64 {1: 64}
+skeleton 118 6 1 128 {1: 128}
+skeleton 118 7 1 128 {1: 128}
+skeleton 118 8 1 128 {1: 128}
+skeleton 118 9 1 128 {1: 128}
+skeleton 118 10 1 128 {1: 128}
+skeleton 118 11 1 128 {1: 128}
+skeleton 118 12 1 128 {1: 128}
+skeleton 118 13 2 64 {1: 64}
+skeleton 118 14 1 128 {1: 128}
+skeleton 118 15 1 128 {1: 128}
+skeleton 118 16 2 64 {1: 64}
+skeleton 118 17 2 64 {1: 64}
+skeleton 118 18 2 64 {1: 64}
+skeleton 118 19 3 40 {1: 40, 3: 8}
+skeleton 118 20 6 20 {1: 20, 3: 4}
+support 118 1880 6324 25219 98 21 2084 {1: 2084, 3: 20}
+skeleton 119 0 2 56 {1: 56, 2: 16}
+skeleton 119 1 2 56 {1: 56, 2: 16}
+skeleton 119 2 1 128 {1: 128}
+skeleton 119 3 1 128 {1: 128}
+skeleton 119 4 1 128 {1: 128}
+skeleton 119 5 1 128 {1: 128}
+skeleton 119 6 1 128 {1: 128}
+skeleton 119 7 1 128 {1: 128}
+skeleton 119 8 1 128 {1: 128}
+skeleton 119 9 1 128 {1: 128}
+skeleton 119 10 1 128 {1: 128}
+skeleton 119 11 1 128 {1: 128}
+skeleton 119 12 2 56 {1: 56, 2: 16}
+skeleton 119 13 1 128 {1: 128}
+skeleton 119 14 2 56 {1: 56, 2: 16}
+skeleton 119 15 1 128 {1: 128}
+skeleton 119 16 1 128 {1: 128}
+skeleton 119 17 1 128 {1: 128}
+skeleton 119 18 1 128 {1: 128}
+skeleton 119 19 1 128 {1: 128}
+skeleton 119 20 1 128 {1: 128}
+skeleton 119 21 2 56 {1: 56, 2: 16}
+skeleton 119 22 1 128 {1: 128}
+skeleton 119 23 2 56 {1: 56, 2: 16}
+skeleton 119 24 1 128 {1: 128}
+skeleton 119 25 2 56 {1: 56, 2: 16}
+skeleton 119 26 2 56 {1: 56, 2: 16}
+skeleton 119 27 1 128 {1: 128}
+skeleton 119 28 1 128 {1: 128}
+skeleton 119 29 1 128 {1: 128}
+skeleton 119 30 1 128 {1: 128}
+skeleton 119 31 1 128 {1: 128}
+skeleton 119 32 1 128 {1: 128}
+skeleton 119 33 1 128 {1: 128}
+skeleton 119 34 1 128 {1: 128}
+skeleton 119 35 1 128 {1: 128}
+skeleton 119 36 1 128 {1: 128}
+skeleton 119 37 2 56 {1: 56, 2: 16}
+skeleton 119 38 1 128 {1: 128}
+skeleton 119 39 1 128 {1: 128}
+skeleton 119 40 2 56 {1: 56, 2: 16}
+skeleton 119 41 1 128 {1: 128}
+skeleton 119 42 1 128 {1: 128}
+skeleton 119 43 2 56 {1: 56, 2: 16}
+skeleton 119 44 2 56 {1: 56, 2: 16}
+skeleton 119 45 2 56 {1: 56, 2: 16}
+skeleton 119 46 2 56 {1: 56, 2: 16}
+skeleton 119 47 2 56 {1: 56, 2: 16}
+skeleton 119 48 2 56 {1: 56, 2: 16}
+skeleton 119 49 2 56 {1: 56, 2: 16}
+skeleton 119 50 1 128 {1: 128}
+skeleton 119 51 1 128 {1: 128}
+skeleton 119 52 2 56 {1: 56, 2: 16}
+skeleton 119 53 2 56 {1: 56, 2: 16}
+skeleton 119 54 2 56 {1: 56, 2: 16}
+skeleton 119 55 2 56 {1: 56, 2: 16}
+skeleton 119 56 2 56 {1: 56, 2: 16}
+skeleton 119 57 2 56 {1: 56, 2: 16}
+skeleton 119 58 1 128 {1: 128}
+skeleton 119 59 2 56 {1: 56, 2: 16}
+skeleton 119 60 2 56 {1: 56, 2: 16}
+skeleton 119 61 2 56 {1: 56, 2: 16}
+support 119 1880 6324 25667 98 62 6064 {1: 6064, 2: 416}
+skeleton 120 0 2 56 {1: 56, 2: 16}
+skeleton 120 1 2 56 {1: 56, 2: 16}
+skeleton 120 2 1 128 {1: 128}
+skeleton 120 3 1 128 {1: 128}
+skeleton 120 4 1 128 {1: 128}
+skeleton 120 5 1 128 {1: 128}
+skeleton 120 6 1 128 {1: 128}
+skeleton 120 7 1 128 {1: 128}
+skeleton 120 8 1 128 {1: 128}
+skeleton 120 9 1 128 {1: 128}
+skeleton 120 10 1 128 {1: 128}
+skeleton 120 11 1 128 {1: 128}
+skeleton 120 12 2 56 {1: 56, 2: 16}
+skeleton 120 13 1 128 {1: 128}
+skeleton 120 14 1 128 {1: 128}
+skeleton 120 15 2 56 {1: 56, 2: 16}
+skeleton 120 16 1 128 {1: 128}
+skeleton 120 17 1 128 {1: 128}
+skeleton 120 18 1 128 {1: 128}
+skeleton 120 19 1 128 {1: 128}
+skeleton 120 20 1 128 {1: 128}
+skeleton 120 21 2 56 {1: 56, 2: 16}
+skeleton 120 22 2 56 {1: 56, 2: 16}
+skeleton 120 23 1 128 {1: 128}
+skeleton 120 24 1 128 {1: 128}
+skeleton 120 25 2 56 {1: 56, 2: 16}
+skeleton 120 26 2 56 {1: 56, 2: 16}
+skeleton 120 27 1 128 {1: 128}
+skeleton 120 28 1 128 {1: 128}
+skeleton 120 29 1 128 {1: 128}
+skeleton 120 30 1 128 {1: 128}
+skeleton 120 31 1 128 {1: 128}
+skeleton 120 32 1 128 {1: 128}
+skeleton 120 33 1 128 {1: 128}
+skeleton 120 34 1 128 {1: 128}
+skeleton 120 35 1 128 {1: 128}
+skeleton 120 36 1 128 {1: 128}
+skeleton 120 37 1 128 {1: 128}
+skeleton 120 38 1 128 {1: 128}
+skeleton 120 39 2 56 {1: 56, 2: 16}
+skeleton 120 40 2 56 {1: 56, 2: 16}
+skeleton 120 41 1 128 {1: 128}
+skeleton 120 42 1 128 {1: 128}
+skeleton 120 43 2 56 {1: 56, 2: 16}
+skeleton 120 44 2 56 {1: 56, 2: 16}
+skeleton 120 45 2 56 {1: 56, 2: 16}
+skeleton 120 46 2 56 {1: 56, 2: 16}
+skeleton 120 47 2 56 {1: 56, 2: 16}
+skeleton 120 48 2 56 {1: 56, 2: 16}
+skeleton 120 49 2 56 {1: 56, 2: 16}
+skeleton 120 50 1 128 {1: 128}
+skeleton 120 51 1 128 {1: 128}
+skeleton 120 52 2 56 {1: 56, 2: 16}
+skeleton 120 53 2 56 {1: 56, 2: 16}
+skeleton 120 54 2 56 {1: 56, 2: 16}
+skeleton 120 55 1 128 {1: 128}
+skeleton 120 56 2 56 {1: 56, 2: 16}
+skeleton 120 57 2 56 {1: 56, 2: 16}
+skeleton 120 58 2 56 {1: 56, 2: 16}
+skeleton 120 59 2 56 {1: 56, 2: 16}
+skeleton 120 60 2 56 {1: 56, 2: 16}
+skeleton 120 61 2 56 {1: 56, 2: 16}
+support 120 1880 6324 28707 98 62 6064 {1: 6064, 2: 416}
+skeleton 122 0 2 64 {1: 64}
+skeleton 122 1 1 128 {1: 128}
+skeleton 122 2 1 128 {1: 128}
+skeleton 122 3 1 128 {1: 128}
+skeleton 122 4 1 128 {1: 128}
+skeleton 122 5 1 128 {1: 128}
+skeleton 122 6 1 128 {1: 128}
+skeleton 122 7 1 128 {1: 128}
+skeleton 122 8 2 64 {1: 64}
+skeleton 122 9 2 64 {1: 64}
+skeleton 122 10 1 128 {1: 128}
+skeleton 122 11 1 128 {1: 128}
+skeleton 122 12 1 128 {1: 128}
+skeleton 122 13 1 128 {1: 128}
+skeleton 122 14 1 128 {1: 128}
+skeleton 122 15 1 128 {1: 128}
+skeleton 122 16 1 128 {1: 128}
+support 122 1880 6354 6444 31 17 1984 {1: 1984}
+skeleton 123 0 2 32 {1: 32}
+skeleton 123 1 1 64 {1: 64}
+skeleton 123 2 1 64 {1: 64}
+skeleton 123 3 1 128 {1: 128}
+skeleton 123 4 2 64 {1: 64}
+skeleton 123 5 1 128 {1: 128}
+skeleton 123 6 1 128 {1: 128}
+skeleton 123 7 2 64 {1: 64}
+skeleton 123 8 2 32 {1: 32}
+skeleton 123 9 2 32 {1: 32}
+skeleton 123 10 2 64 {1: 64}
+skeleton 123 11 2 64 {1: 64}
+skeleton 123 12 2 32 {1: 32}
+skeleton 123 13 2 32 {1: 32}
+skeleton 123 14 2 64 {1: 64}
+skeleton 123 15 2 64 {1: 64}
+support 123 1880 6354 6921 21 16 1056 {1: 1056}
+skeleton 124 0 1 128 {1: 128}
+skeleton 124 1 1 128 {1: 128}
+skeleton 124 2 1 128 {1: 128}
+skeleton 124 3 1 128 {1: 128}
+skeleton 124 4 1 128 {1: 128}
+skeleton 124 5 1 128 {1: 128}
+skeleton 124 6 1 128 {1: 128}
+skeleton 124 7 1 128 {1: 128}
+skeleton 124 8 1 128 {1: 128}
+skeleton 124 9 1 128 {1: 128}
+skeleton 124 10 1 128 {1: 128}
+skeleton 124 11 1 128 {1: 128}
+skeleton 124 12 1 128 {1: 128}
+skeleton 124 13 1 128 {1: 128}
+skeleton 124 14 1 128 {1: 128}
+skeleton 124 15 1 128 {1: 128}
+skeleton 124 16 1 128 {1: 128}
+skeleton 124 17 1 128 {1: 128}
+skeleton 124 18 1 128 {1: 128}
+skeleton 124 19 1 128 {1: 128}
+skeleton 124 20 1 128 {1: 128}
+skeleton 124 21 1 128 {1: 128}
+skeleton 124 22 1 128 {1: 128}
+skeleton 124 23 1 128 {1: 128}
+skeleton 124 24 1 128 {1: 128}
+skeleton 124 25 1 128 {1: 128}
+skeleton 124 26 1 128 {1: 128}
+skeleton 124 27 1 128 {1: 128}
+skeleton 124 28 1 128 {1: 128}
+skeleton 124 29 1 128 {1: 128}
+skeleton 124 30 1 128 {1: 128}
+support 124 1880 6354 7429 31 31 3968 {1: 3968}
+skeleton 126 0 4 8 {1: 8, 2: 16}
+skeleton 126 1 1 64 {1: 64}
+skeleton 126 2 4 16 {1: 16, 2: 32}
+skeleton 126 3 2 48 {1: 48, 2: 32}
+skeleton 126 4 1 128 {1: 128}
+skeleton 126 5 4 24 {1: 24, 2: 16}
+skeleton 126 6 2 24 {1: 24, 2: 16}
+skeleton 126 7 2 32 {1: 32}
+skeleton 126 8 2 48 {1: 48, 2: 32}
+skeleton 126 9 2 48 {1: 48, 2: 32}
+skeleton 126 10 4 8 {1: 8, 2: 16}
+skeleton 126 11 4 8 {1: 8, 2: 16}
+skeleton 126 12 4 16 {1: 16, 2: 32}
+skeleton 126 13 2 64 {1: 64}
+skeleton 126 14 4 16 {1: 16, 2: 32}
+skeleton 126 15 2 48 {1: 48, 2: 32}
+support 126 1880 6354 10889 29 16 600 {1: 600, 2: 304}
+skeleton 128 0 4 12 {1: 12, 2: 40}
+skeleton 128 1 1 128 {1: 128}
+skeleton 128 2 4 12 {1: 12, 2: 40}
+skeleton 128 3 4 12 {1: 12, 2: 40}
+skeleton 128 4 2 48 {1: 48, 2: 32}
+skeleton 128 5 2 48 {1: 48, 2: 32}
+skeleton 128 6 2 48 {1: 48, 2: 32}
+skeleton 128 7 2 48 {1: 48, 2: 32}
+skeleton 128 8 4 24 {1: 24, 2: 16}
+skeleton 128 9 2 48 {1: 48, 2: 32}
+skeleton 128 10 2 64 {1: 64}
+skeleton 128 11 1 128 {1: 128}
+skeleton 128 12 2 48 {1: 48, 2: 32}
+skeleton 128 13 2 56 {1: 56, 2: 16}
+skeleton 128 14 4 28 {1: 28, 2: 8}
+skeleton 128 15 2 24 {1: 24, 2: 16}
+skeleton 128 16 4 6 {1: 6, 2: 20}
+skeleton 128 17 4 12 {1: 12, 2: 40}
+skeleton 128 18 2 24 {1: 24, 2: 16}
+skeleton 128 19 4 6 {1: 6, 2: 20}
+skeleton 128 20 4 12 {1: 12, 2: 40}
+support 128 1880 6354 13571 37 21 836 {1: 836, 2: 504}
+skeleton 129 0 2 56 {1: 56, 2: 16}
+skeleton 129 1 1 128 {1: 128}
+skeleton 129 2 1 128 {1: 128}
+skeleton 129 3 1 128 {1: 128}
+skeleton 129 4 2 56 {1: 56, 2: 16}
+skeleton 129 5 1 128 {1: 128}
+skeleton 129 6 1 128 {1: 128}
+skeleton 129 7 1 128 {1: 128}
+skeleton 129 8 1 128 {1: 128}
+skeleton 129 9 1 128 {1: 128}
+skeleton 129 10 2 56 {1: 56, 2: 16}
+skeleton 129 11 1 128 {1: 128}
+skeleton 129 12 1 128 {1: 128}
+skeleton 129 13 1 128 {1: 128}
+skeleton 129 14 2 56 {1: 56, 2: 16}
+skeleton 129 15 1 128 {1: 128}
+skeleton 129 16 2 56 {1: 56, 2: 16}
+skeleton 129 17 2 56 {1: 56, 2: 16}
+skeleton 129 18 2 56 {1: 56, 2: 16}
+skeleton 129 19 2 56 {1: 56, 2: 16}
+skeleton 129 20 2 56 {1: 56, 2: 16}
+skeleton 129 21 2 56 {1: 56, 2: 16}
+skeleton 129 22 1 128 {1: 128}
+skeleton 129 23 2 56 {1: 56, 2: 16}
+skeleton 129 24 2 56 {1: 56, 2: 16}
+skeleton 129 25 2 56 {1: 56, 2: 16}
+support 129 1880 6354 17196 39 26 2392 {1: 2392, 2: 208}
+skeleton 132 0 2 56 {1: 56, 2: 16}
+skeleton 132 1 2 56 {1: 56, 2: 16}
+skeleton 132 2 1 128 {1: 128}
+skeleton 132 3 1 128 {1: 128}
+skeleton 132 4 2 56 {1: 56, 2: 16}
+skeleton 132 5 2 56 {1: 56, 2: 16}
+skeleton 132 6 1 128 {1: 128}
+skeleton 132 7 1 128 {1: 128}
+skeleton 132 8 1 128 {1: 128}
+skeleton 132 9 1 128 {1: 128}
+skeleton 132 10 1 128 {1: 128}
+skeleton 132 11 1 128 {1: 128}
+skeleton 132 12 1 128 {1: 128}
+skeleton 132 13 1 128 {1: 128}
+skeleton 132 14 1 128 {1: 128}
+skeleton 132 15 1 128 {1: 128}
+skeleton 132 16 1 128 {1: 128}
+skeleton 132 17 2 56 {1: 56, 2: 16}
+skeleton 132 18 2 56 {1: 56, 2: 16}
+skeleton 132 19 2 56 {1: 56, 2: 16}
+skeleton 132 20 2 56 {1: 56, 2: 16}
+skeleton 132 21 2 56 {1: 56, 2: 16}
+skeleton 132 22 2 56 {1: 56, 2: 16}
+skeleton 132 23 1 128 {1: 128}
+skeleton 132 24 2 56 {1: 56, 2: 16}
+skeleton 132 25 1 128 {1: 128}
+skeleton 132 26 2 56 {1: 56, 2: 16}
+skeleton 132 27 2 56 {1: 56, 2: 16}
+skeleton 132 28 2 64 {1: 64}
+skeleton 132 29 2 56 {1: 56, 2: 16}
+skeleton 132 30 2 64 {1: 64}
+skeleton 132 31 1 128 {1: 128}
+skeleton 132 32 1 128 {1: 128}
+skeleton 132 33 1 128 {1: 128}
+skeleton 132 34 1 128 {1: 128}
+skeleton 132 35 1 128 {1: 128}
+skeleton 132 36 1 128 {1: 128}
+skeleton 132 37 1 128 {1: 128}
+skeleton 132 38 1 128 {1: 128}
+skeleton 132 39 2 56 {1: 56, 2: 16}
+skeleton 132 40 1 128 {1: 128}
+skeleton 132 41 1 128 {1: 128}
+skeleton 132 42 1 128 {1: 128}
+skeleton 132 43 1 128 {1: 128}
+skeleton 132 44 1 128 {1: 128}
+skeleton 132 45 2 56 {1: 56, 2: 16}
+skeleton 132 46 2 56 {1: 56, 2: 16}
+skeleton 132 47 2 56 {1: 56, 2: 16}
+support 132 1880 6354 22565 76 48 4720 {1: 4720, 2: 288}
+skeleton 133 0 2 48 {1: 48, 2: 32}
+skeleton 133 1 2 48 {1: 48, 2: 32}
+skeleton 133 2 1 128 {1: 128}
+skeleton 133 3 1 128 {1: 128}
+skeleton 133 4 1 128 {1: 128}
+skeleton 133 5 1 128 {1: 128}
+skeleton 133 6 2 48 {1: 48, 2: 32}
+skeleton 133 7 2 48 {1: 48, 2: 32}
+skeleton 133 8 2 48 {1: 48, 2: 32}
+skeleton 133 9 2 48 {1: 48, 2: 32}
+skeleton 133 10 1 128 {1: 128}
+skeleton 133 11 1 128 {1: 128}
+skeleton 133 12 2 64 {1: 64}
+skeleton 133 13 1 128 {1: 128}
+skeleton 133 14 1 128 {1: 128}
+skeleton 133 15 2 64 {1: 64}
+skeleton 133 16 1 128 {1: 128}
+skeleton 133 17 1 128 {1: 128}
+skeleton 133 18 1 128 {1: 128}
+skeleton 133 19 1 128 {1: 128}
+skeleton 133 20 2 48 {1: 48, 2: 32}
+skeleton 133 21 1 128 {1: 128}
+skeleton 133 22 2 48 {1: 48, 2: 32}
+skeleton 133 23 1 128 {1: 128}
+skeleton 133 24 1 128 {1: 128}
+skeleton 133 25 1 128 {1: 128}
+skeleton 133 26 1 128 {1: 128}
+skeleton 133 27 1 128 {1: 128}
+skeleton 133 28 1 128 {1: 128}
+skeleton 133 29 2 64 {1: 64}
+skeleton 133 30 2 48 {1: 48, 2: 32}
+skeleton 133 31 2 48 {1: 48, 2: 32}
+skeleton 133 32 1 128 {1: 128}
+skeleton 133 33 1 128 {1: 128}
+skeleton 133 34 2 48 {1: 48, 2: 32}
+skeleton 133 35 2 48 {1: 48, 2: 32}
+skeleton 133 36 2 48 {1: 48, 2: 32}
+skeleton 133 37 2 48 {1: 48, 2: 32}
+skeleton 133 38 2 48 {1: 48, 2: 32}
+skeleton 133 39 2 48 {1: 48, 2: 32}
+skeleton 133 40 2 48 {1: 48, 2: 32}
+skeleton 133 41 2 48 {1: 48, 2: 32}
+skeleton 133 42 2 48 {1: 48, 2: 32}
+skeleton 133 43 2 48 {1: 48, 2: 32}
+skeleton 133 44 2 48 {1: 48, 2: 32}
+skeleton 133 45 2 48 {1: 48, 2: 32}
+skeleton 133 46 2 48 {1: 48, 2: 32}
+skeleton 133 47 2 48 {1: 48, 2: 32}
+skeleton 133 48 2 48 {1: 48, 2: 32}
+skeleton 133 49 2 48 {1: 48, 2: 32}
+skeleton 133 50 1 128 {1: 128}
+skeleton 133 51 2 48 {1: 48, 2: 32}
+skeleton 133 52 2 48 {1: 48, 2: 32}
+skeleton 133 53 2 48 {1: 48, 2: 32}
+support 133 1880 6354 25129 76 54 4400 {1: 4400, 2: 928}
+skeleton 134 0 2 48 {1: 48, 2: 32}
+skeleton 134 1 2 48 {1: 48, 2: 32}
+skeleton 134 2 1 128 {1: 128}
+skeleton 134 3 1 128 {1: 128}
+skeleton 134 4 2 48 {1: 48, 2: 32}
+skeleton 134 5 2 48 {1: 48, 2: 32}
+skeleton 134 6 2 48 {1: 48, 2: 32}
+skeleton 134 7 2 48 {1: 48, 2: 32}
+skeleton 134 8 1 128 {1: 128}
+skeleton 134 9 1 128 {1: 128}
+skeleton 134 10 1 128 {1: 128}
+skeleton 134 11 1 128 {1: 128}
+skeleton 134 12 1 128 {1: 128}
+skeleton 134 13 1 128 {1: 128}
+skeleton 134 14 2 64 {1: 64}
+skeleton 134 15 1 128 {1: 128}
+skeleton 134 16 1 128 {1: 128}
+skeleton 134 17 1 128 {1: 128}
+skeleton 134 18 1 128 {1: 128}
+skeleton 134 19 1 128 {1: 128}
+skeleton 134 20 2 48 {1: 48, 2: 32}
+skeleton 134 21 1 128 {1: 128}
+skeleton 134 22 2 48 {1: 48, 2: 32}
+skeleton 134 23 1 128 {1: 128}
+skeleton 134 24 1 128 {1: 128}
+skeleton 134 25 1 128 {1: 128}
+skeleton 134 26 1 128 {1: 128}
+skeleton 134 27 2 64 {1: 64}
+skeleton 134 28 2 64 {1: 64}
+skeleton 134 29 1 128 {1: 128}
+skeleton 134 30 2 48 {1: 48, 2: 32}
+skeleton 134 31 2 48 {1: 48, 2: 32}
+skeleton 134 32 2 48 {1: 48, 2: 32}
+skeleton 134 33 2 48 {1: 48, 2: 32}
+skeleton 134 34 2 48 {1: 48, 2: 32}
+skeleton 134 35 2 48 {1: 48, 2: 32}
+skeleton 134 36 2 48 {1: 48, 2: 32}
+skeleton 134 37 1 128 {1: 128}
+skeleton 134 38 1 128 {1: 128}
+skeleton 134 39 2 48 {1: 48, 2: 32}
+skeleton 134 40 1 128 {1: 128}
+skeleton 134 41 2 48 {1: 48, 2: 32}
+skeleton 134 42 2 48 {1: 48, 2: 32}
+skeleton 134 43 2 48 {1: 48, 2: 32}
+skeleton 134 44 2 48 {1: 48, 2: 32}
+skeleton 134 45 2 48 {1: 48, 2: 32}
+skeleton 134 46 2 48 {1: 48, 2: 32}
+skeleton 134 47 2 48 {1: 48, 2: 32}
+skeleton 134 48 2 48 {1: 48, 2: 32}
+skeleton 134 49 2 48 {1: 48, 2: 32}
+skeleton 134 50 2 48 {1: 48, 2: 32}
+skeleton 134 51 2 48 {1: 48, 2: 32}
+skeleton 134 52 2 48 {1: 48, 2: 32}
+skeleton 134 53 2 48 {1: 48, 2: 32}
+support 134 1880 6354 28707 76 54 4400 {1: 4400, 2: 928}
+skeleton 135 0 4 28 {1: 28, 2: 8}
+skeleton 135 1 1 128 {1: 128}
+skeleton 135 2 1 128 {1: 128}
+skeleton 135 3 2 56 {1: 56, 2: 16}
+skeleton 135 4 2 64 {1: 64}
+skeleton 135 5 1 128 {1: 128}
+skeleton 135 6 2 64 {1: 64}
+skeleton 135 7 1 128 {1: 128}
+skeleton 135 8 2 56 {1: 56, 2: 16}
+skeleton 135 9 4 28 {1: 28, 2: 8}
+skeleton 135 10 4 28 {1: 28, 2: 8}
+skeleton 135 11 4 28 {1: 28, 2: 8}
+skeleton 135 12 4 28 {1: 28, 2: 8}
+support 135 1880 6801 7429 29 13 892 {1: 892, 2: 72}
+skeleton 137 0 4 6 {1: 6, 2: 20}
+skeleton 137 1 1 64 {1: 64}
+skeleton 137 2 4 12 {1: 12, 2: 40}
+skeleton 137 3 2 48 {1: 48, 2: 32}
+skeleton 137 4 1 128 {1: 128}
+skeleton 137 5 4 24 {1: 24, 2: 16}
+skeleton 137 6 2 28 {1: 28, 2: 8}
+skeleton 137 7 2 24 {1: 24, 2: 16}
+skeleton 137 8 2 56 {1: 56, 2: 16}
+skeleton 137 9 2 56 {1: 56, 2: 16}
+skeleton 137 10 4 6 {1: 6, 2: 20}
+skeleton 137 11 4 6 {1: 6, 2: 20}
+skeleton 137 12 4 12 {1: 12, 2: 40}
+skeleton 137 13 2 48 {1: 48, 2: 32}
+skeleton 137 14 4 12 {1: 12, 2: 40}
+skeleton 137 15 2 56 {1: 56, 2: 16}
+support 137 1880 6801 10442 29 16 586 {1: 586, 2: 332}
+skeleton 138 0 4 8 {1: 8, 2: 16}
+skeleton 138 1 4 16 {1: 16, 2: 32}
+skeleton 138 2 1 64 {1: 64}
+skeleton 138 3 1 128 {1: 128}
+skeleton 138 4 4 16 {1: 16, 2: 32}
+skeleton 138 5 4 16 {1: 16, 2: 32}
+skeleton 138 6 4 16 {1: 16, 2: 32}
+skeleton 138 7 2 48 {1: 48, 2: 32}
+skeleton 138 8 2 48 {1: 48, 2: 32}
+skeleton 138 9 2 48 {1: 48, 2: 32}
+skeleton 138 10 2 48 {1: 48, 2: 32}
+skeleton 138 11 1 128 {1: 128}
+skeleton 138 12 4 24 {1: 24, 2: 16}
+skeleton 138 13 2 48 {1: 48, 2: 32}
+skeleton 138 14 4 24 {1: 24, 2: 16}
+skeleton 138 15 2 48 {1: 48, 2: 32}
+skeleton 138 16 2 64 {1: 64}
+skeleton 138 17 1 128 {1: 128}
+skeleton 138 18 2 48 {1: 48, 2: 32}
+skeleton 138 19 2 48 {1: 48, 2: 32}
+skeleton 138 20 2 24 {1: 24, 2: 16}
+skeleton 138 21 4 8 {1: 8, 2: 16}
+skeleton 138 22 4 16 {1: 16, 2: 32}
+skeleton 138 23 2 24 {1: 24, 2: 16}
+skeleton 138 24 2 48 {1: 48, 2: 32}
+skeleton 138 25 4 8 {1: 8, 2: 16}
+skeleton 138 26 4 16 {1: 16, 2: 32}
+skeleton 138 27 2 48 {1: 48, 2: 32}
+skeleton 138 28 4 24 {1: 24, 2: 16}
+support 138 1880 6801 13571 54 29 1232 {1: 1232, 2: 640}
+skeleton 140 0 2 48 {1: 48, 2: 32}
+skeleton 140 1 2 48 {1: 48, 2: 32}
+skeleton 140 2 1 128 {1: 128}
+skeleton 140 3 1 128 {1: 128}
+skeleton 140 4 1 128 {1: 128}
+skeleton 140 5 1 128 {1: 128}
+skeleton 140 6 2 48 {1: 48, 2: 32}
+skeleton 140 7 2 48 {1: 48, 2: 32}
+skeleton 140 8 2 48 {1: 48, 2: 32}
+skeleton 140 9 2 48 {1: 48, 2: 32}
+skeleton 140 10 1 128 {1: 128}
+skeleton 140 11 1 128 {1: 128}
+skeleton 140 12 2 64 {1: 64}
+skeleton 140 13 1 128 {1: 128}
+skeleton 140 14 1 128 {1: 128}
+skeleton 140 15 2 64 {1: 64}
+skeleton 140 16 1 128 {1: 128}
+skeleton 140 17 1 128 {1: 128}
+skeleton 140 18 2 48 {1: 48, 2: 32}
+skeleton 140 19 2 48 {1: 48, 2: 32}
+skeleton 140 20 1 128 {1: 128}
+skeleton 140 21 1 128 {1: 128}
+skeleton 140 22 1 128 {1: 128}
+skeleton 140 23 1 128 {1: 128}
+skeleton 140 24 1 128 {1: 128}
+skeleton 140 25 2 48 {1: 48, 2: 32}
+skeleton 140 26 2 48 {1: 48, 2: 32}
+skeleton 140 27 2 48 {1: 48, 2: 32}
+skeleton 140 28 2 48 {1: 48, 2: 32}
+skeleton 140 29 2 48 {1: 48, 2: 32}
+skeleton 140 30 2 48 {1: 48, 2: 32}
+skeleton 140 31 1 128 {1: 128}
+skeleton 140 32 1 128 {1: 128}
+skeleton 140 33 2 48 {1: 48, 2: 32}
+skeleton 140 34 1 128 {1: 128}
+skeleton 140 35 2 64 {1: 64}
+skeleton 140 36 1 128 {1: 128}
+skeleton 140 37 1 128 {1: 128}
+skeleton 140 38 1 128 {1: 128}
+skeleton 140 39 2 48 {1: 48, 2: 32}
+skeleton 140 40 2 48 {1: 48, 2: 32}
+skeleton 140 41 2 48 {1: 48, 2: 32}
+skeleton 140 42 2 48 {1: 48, 2: 32}
+skeleton 140 43 2 48 {1: 48, 2: 32}
+skeleton 140 44 2 48 {1: 48, 2: 32}
+skeleton 140 45 2 48 {1: 48, 2: 32}
+skeleton 140 46 2 48 {1: 48, 2: 32}
+skeleton 140 47 2 48 {1: 48, 2: 32}
+skeleton 140 48 2 48 {1: 48, 2: 32}
+skeleton 140 49 2 48 {1: 48, 2: 32}
+skeleton 140 50 2 48 {1: 48, 2: 32}
+skeleton 140 51 2 48 {1: 48, 2: 32}
+skeleton 140 52 1 128 {1: 128}
+skeleton 140 53 2 48 {1: 48, 2: 32}
+support 140 1880 6801 24682 76 54 4400 {1: 4400, 2: 928}
+skeleton 143 0 2 24 {1: 24, 2: 16}
+skeleton 143 1 1 64 {1: 64}
+skeleton 143 2 2 48 {1: 48, 2: 32}
+skeleton 143 3 2 48 {1: 48, 2: 32}
+skeleton 143 4 1 128 {1: 128}
+skeleton 143 5 2 48 {1: 48, 2: 32}
+skeleton 143 6 2 48 {1: 48, 2: 32}
+skeleton 143 7 1 64 {1: 64}
+skeleton 143 8 1 64 {1: 64}
+skeleton 143 9 1 64 {1: 64}
+skeleton 143 10 1 128 {1: 128}
+skeleton 143 11 1 128 {1: 128}
+skeleton 143 12 1 128 {1: 128}
+skeleton 143 13 2 24 {1: 24, 2: 16}
+skeleton 143 14 2 24 {1: 24, 2: 16}
+skeleton 143 15 2 48 {1: 48, 2: 32}
+skeleton 143 16 1 128 {1: 128}
+skeleton 143 17 2 48 {1: 48, 2: 32}
+skeleton 143 18 1 128 {1: 128}
+support 143 1880 6921 9426 29 19 1384 {1: 1384, 2: 240}
+skeleton 144 0 4 28 {1: 28, 2: 8}
+skeleton 144 1 4 28 {1: 28, 2: 8}
+skeleton 144 2 1 128 {1: 128}
+skeleton 144 3 1 128 {1: 128}
+skeleton 144 4 1 128 {1: 128}
+skeleton 144 5 1 128 {1: 128}
+skeleton 144 6 2 64 {1: 64}
+skeleton 144 7 2 64 {1: 64}
+skeleton 144 8 1 128 {1: 128}
+skeleton 144 9 1 128 {1: 128}
+skeleton 144 10 2 56 {1: 56, 2: 16}
+skeleton 144 11 1 128 {1: 128}
+skeleton 144 12 1 128 {1: 128}
+skeleton 144 13 2 56 {1: 56, 2: 16}
+skeleton 144 14 1 128 {1: 128}
+skeleton 144 15 1 128 {1: 128}
+skeleton 144 16 2 56 {1: 56, 2: 16}
+skeleton 144 17 1 128 {1: 128}
+skeleton 144 18 1 128 {1: 128}
+skeleton 144 19 2 56 {1: 56, 2: 16}
+skeleton 144 20 1 128 {1: 128}
+skeleton 144 21 2 56 {1: 56, 2: 16}
+skeleton 144 22 2 56 {1: 56, 2: 16}
+skeleton 144 23 1 128 {1: 128}
+skeleton 144 24 2 64 {1: 64}
+skeleton 144 25 2 64 {1: 64}
+skeleton 144 26 2 64 {1: 64}
+skeleton 144 27 2 64 {1: 64}
+skeleton 144 28 4 28 {1: 28, 2: 8}
+skeleton 144 29 2 64 {1: 64}
+skeleton 144 30 4 28 {1: 28, 2: 8}
+skeleton 144 31 2 56 {1: 56, 2: 16}
+skeleton 144 32 4 28 {1: 28, 2: 8}
+skeleton 144 33 4 28 {1: 28, 2: 8}
+skeleton 144 34 2 56 {1: 56, 2: 16}
+skeleton 144 35 2 64 {1: 64}
+skeleton 144 36 4 28 {1: 28, 2: 8}
+skeleton 144 37 4 28 {1: 28, 2: 8}
+skeleton 144 38 4 28 {1: 28, 2: 8}
+skeleton 144 39 4 28 {1: 28, 2: 8}
+support 144 1880 6921 24742 98 40 3032 {1: 3032, 2: 208}
+skeleton 145 0 12 2 {1: 2, 2: 16, 6: 4}
+skeleton 145 1 12 1 {1: 1, 2: 8, 6: 2}
+skeleton 145 2 2 56 {1: 56, 2: 16}
+skeleton 145 3 2 28 {1: 28, 2: 8}
+skeleton 145 4 4 12 {1: 12, 2: 40}
+skeleton 145 5 4 12 {1: 12, 2: 40}
+skeleton 145 6 4 12 {1: 12, 2: 40}
+skeleton 145 7 6 14 {1: 14, 2: 12, 3: 2, 6: 4}
+skeleton 145 8 2 56 {1: 56, 2: 16}
+skeleton 145 9 4 28 {1: 28, 2: 8}
+skeleton 145 10 2 56 {1: 56, 2: 16}
+skeleton 145 11 4 12 {1: 12, 2: 40}
+skeleton 145 12 4 6 {1: 6, 2: 20}
+skeleton 145 13 4 16 {1: 16, 2: 32}
+skeleton 145 14 4 12 {1: 12, 2: 40}
+skeleton 145 15 12 1 {1: 1, 2: 8, 6: 2}
+skeleton 145 16 12 5 {1: 5, 2: 10, 3: 1, 6: 2}
+support 145 1880 13571 21041 54 17 329 {1: 329, 2: 370, 3: 3, 6: 14}
+skeleton 150 0 12 2 {1: 2, 2: 16, 6: 4}
+skeleton 150 1 2 56 {1: 56, 2: 16}
+skeleton 150 2 4 12 {1: 12, 2: 40}
+skeleton 150 3 4 12 {1: 12, 2: 40}
+skeleton 150 4 4 12 {1: 12, 2: 40}
+skeleton 150 5 4 12 {1: 12, 2: 40}
+skeleton 150 6 4 16 {1: 16, 2: 32}
+skeleton 150 7 4 28 {1: 28, 2: 8}
+skeleton 150 8 2 64 {1: 64}
+skeleton 150 9 4 6 {1: 6, 2: 20}
+skeleton 150 10 12 1 {1: 1, 2: 8, 6: 2}
+skeleton 150 11 6 10 {1: 10, 3: 2}
+support 150 5905 6354 9546 37 12 231 {1: 231, 2: 260, 3: 2, 6: 6}
+total 156954 physical-action-checks 233942

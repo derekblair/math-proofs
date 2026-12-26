@@ -1,0 +1,6 @@
+phases 0 repeated False pure-kernel 1 skeletons 977
+phases 0 repeated True pure-kernel 1 skeletons 16
+phases 1 repeated False pure-kernel 1 skeletons 590
+phases 1 repeated True pure-kernel 1 skeletons 12
+phases 2 repeated False pure-kernel 1 skeletons 116
+phases 3 repeated False pure-kernel 1 skeletons 12
