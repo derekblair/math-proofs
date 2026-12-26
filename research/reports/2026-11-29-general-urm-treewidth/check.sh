@@ -111,6 +111,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMRadixScoreFields \
         URMStaticGates \
         URMStaticTerm \
+        URMStaticRows \
+        URMStaticPlan \
         URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
