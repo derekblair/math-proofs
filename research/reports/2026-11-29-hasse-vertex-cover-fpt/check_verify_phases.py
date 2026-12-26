@@ -274,6 +274,41 @@ class InputTests(TestCase):
 
 
 class ReceiptTests(TestCase):
+    def test_scoped_logs(self):
+        script = (driver["REPORT"] / "check.sh").read_text()
+        modules = re.search(r"^modules=\(([^)]+)\)", script, re.M)[1].split()
+        check = driver["check_scoped_logs"]
+        with TemporaryDirectory(prefix="hasse-scoped-") as tmp:
+            root = Path(tmp)
+            count = 0
+            for name in modules:
+                src = driver["source"](driver["REPORT"] / f"{name}.lean")
+                rows = []
+                for proof in re.findall(r"^#print axioms (\S+)", src, re.M):
+                    # Exercise both report forms. The ratio is synthetic.
+                    full = proof if "." in proof else "Example." + proof
+                    answer = ("does not depend on any axioms" if count < 2
+                              else "depends on axioms: [propext, Quot.sound]")
+                    rows.append(f"'{full}' {answer}\n")
+                    count += 1
+                (root / f"{name}.log").write_text("".join(rows))
+            out = StringIO()
+            with redirect_stdout(out):
+                check(root, modules)
+            self.assertEqual(count, 209)
+            self.assertIn("209 reports across 40 modules (207 with dependencies, 2 without)", out.getvalue())
+            with self.assertRaises(ValueError):
+                check(root, modules[:-1])
+            first = root / f"{modules[0]}.log"
+            data = first.read_text()
+            for invalid in (data.split("\n", 1)[1], data + data,
+                            data.replace("propext", "sorryAx"),
+                            data.replace("Example.", "Unrelated"),
+                            data + "'Unexpected' does not depend on any axioms\n"):
+                first.write_text(invalid)
+                with self.assertRaises(ValueError):
+                    check(root, modules)
+
     def test_combined_audit(self):
         # Use all current declaration names to exercise the same spelling
         # and namespace patterns as the Lean driver, with synthetic results.

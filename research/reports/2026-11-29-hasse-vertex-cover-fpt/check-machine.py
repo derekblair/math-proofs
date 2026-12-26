@@ -185,13 +185,48 @@ def plan():
     return [paths[name] for name in order], graph, requests
 
 
+def axiom_rows(output):
+    """Keep Lean's two possible answers separate for the scoped receipt."""
+    return re.findall(
+        r"'([\w.']+)'\s+(?:does not depend on any axioms|depends on axioms:\s*\[([^]]*)\])",
+        output)
+
+
+def check_scoped_logs(work, modules):
+    """Match local #print names inside each module's own compilation log."""
+    if len(modules) != 40 or len(set(modules)) != len(modules):
+        raise ValueError("expected 40 distinct scoped modules")
+    total = independent = 0
+    for module in modules:
+        code = source(REPORT / f"{module}.lean")
+        requests = re.findall(r"^#print axioms (\S+)", code, re.M)
+        output = (work / f"{module}.log").read_text(encoding="utf-8")
+        rows = axiom_rows(output)
+        if not requests or len(requests) != len(set(requests)):
+            raise ValueError(f"{module}: missing or duplicate requests")
+        # A short request inside a namespace can be printed fully qualified.
+        # Require an unambiguous match, and still check the exact full names
+        # and dependencies with the same parser as the combined driver.
+        full = []
+        for req in requests:
+            matches = [name for name, _ in rows if name == req or name.endswith("." + req)]
+            if len(matches) != 1:
+                raise ValueError(f"{module}: expected one report for {req}, got {matches}")
+            full.append(matches[0])
+        if len(full) != len(set(full)):
+            raise ValueError(f"{module}: multiple requests matched the same report")
+        check_named_axioms(output, full)
+        total += len(rows)
+        independent += sum(not deps for _, deps in rows)
+    print(f"Scoped check matched {total} reports across {len(modules)} modules "
+          f"({total-independent} with dependencies, {independent} without).", flush=True)
+
+
 def check_named_axioms(output, requests):
     """Require one report per proof, including proofs without dependencies."""
     reports = Counter()
     used = set()
-    for name, deps in re.findall(
-            r"'([\w.']+)'\s+(?:does not depend on any axioms|depends on axioms:\s*\[([^]]*)\])",
-            output):
+    for name, deps in axiom_rows(output):
         reports[name] += 1
         used.update(a.strip() for a in deps.split(",") if a.strip())
     if diff := reports - Counter(requests):
@@ -580,8 +615,14 @@ def run_phases(order, graph, requests, work, env, logs, status):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--order", action="store_true", help="print dependency order")
-    parser.add_argument("--build", type=Path, metavar="NEW_DIR", help="build and replay on a Lean host")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--scoped-logs", nargs="+", metavar="PATH_OR_MODULE",
+                        help="validate the default check.sh logs (directory followed by module names)")
+    action.add_argument("--build", type=Path, metavar="NEW_DIR", help="build and replay on a Lean host")
     args = parser.parse_args()
+    if args.scoped_logs:
+        check_scoped_logs(Path(args.scoped_logs[0]), args.scoped_logs[1:])
+        raise SystemExit(0)
     initial = source_state() if args.build else None
     modules, dependencies, requested = plan()
     if args.order:
