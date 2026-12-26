@@ -1391,6 +1391,131 @@ example (P : Poset) (w : Sheets.Weight (Fin P.code.N)) (p : Sheets.Rule (Fin P.c
 
 end SignedTableAudit
 
+section ExtremaAudit
+open HasseJump.Clique
+open scoped Classical
+
+/-! ### Tranche 30. Two extrema per colour (unverified) -/
+
+#check Extrema.named_bridge
+#check Extrema.fork_total
+#check Extrema.connect_total
+#check Extrema.shadow_fill
+#check Extrema.table_total
+#check Extrema.candidate_bound
+#check Extrema.undirected
+
+example (P : Poset) {k : ℕ} (t : Term (Fin P.code.N) (Fin k))
+    (h : t.Presents true (Covers P.code.rel)) :
+    Extrema.jumps t = jumpNumber P :=
+  Extrema.jump_eq (P := P) h
+
+example {V : Type} [DecidableEq V] [Fintype V] (lt : V → V → Prop)
+    [DecidableRel lt] [IsStrictOrder V lt] {k : ℕ} (t : Term V (Fin k))
+    (h : t.Presents false (und (Covers lt))) (j : ℕ) :
+    Extrema.histogram (orient lt t) j =
+      ((univ.filter fun S : Sheets.Arcs V => Feasible (coversB lt) S ∧ cardRel S = j).card : ℤ) :=
+  (Extrema.undirected h).2 j
+
+example {V K : Type} [DecidableEq V] [Fintype V] [Nonempty V]
+    [DecidableEq K] [Fintype K] [Nonempty K] (t : Term V K) (F : Extrema.Later K) (b : Bool) :
+    (Extrema.table t F b).length ≤ Extrema.capacity (Fintype.card V) (Fintype.card K) :=
+  Extrema.table_length t F b
+
+#print axioms Extrema.bridge
+#print axioms Extrema.same_image
+#print axioms Extrema.descend
+#print axioms Extrema.named_bridge
+#print axioms Extrema.weave_congr
+#print axioms Extrema.weave_pair
+#print axioms Extrema.weave_integral
+#print axioms Extrema.chain
+#print axioms Extrema.coincide
+#print axioms Extrema.Best.eq
+#print axioms Extrema.Best.of_eq
+#print axioms Extrema.best_same
+#print axioms Extrema.ready_same
+#print axioms Extrema.attained
+#print axioms Extrema.picked
+#print axioms Extrema.best_group
+#print axioms Extrema.ready_group
+#print axioms Extrema.norm_eq
+#print axioms Extrema.present
+#print axioms Extrema.within
+#print axioms Extrema.witness_best
+#print axioms Extrema.witness_mem
+#print axioms Extrema.view_order
+#print axioms Extrema.view_slot
+#print axioms Extrema.view_order_of
+#print axioms Extrema.view_eq
+#print axioms Extrema.group_cover
+#print axioms Extrema.group_separate
+#print axioms Extrema.paint_view
+#print axioms Extrema.good_iff
+#print axioms Extrema.tie
+#print axioms Extrema.good_sub
+#print axioms Extrema.filled
+#print axioms Extrema.old
+#print axioms Extrema.strict_fill
+#print axioms Extrema.clear_of_fill
+#print axioms Extrema.clear_fill
+#print axioms Extrema.added_card
+#print axioms Extrema.close_view
+#print axioms Extrema.active_link
+#print axioms Extrema.connect_total
+#print axioms Extrema.paint_total
+#print axioms Extrema.pins_eq
+#print axioms Extrema.total_eq
+#print axioms Extrema.pins_union
+#print axioms Extrema.Separate.swap
+#print axioms Extrema.Separate.group_eq
+#print axioms Extrema.apart_nil
+#print axioms Extrema.good_union
+#print axioms Extrema.vacant_union
+#print axioms Extrema.slot_side
+#print axioms Extrema.fuse_view
+#print axioms Extrema.pair_move
+#print axioms Extrema.fork_total
+#print axioms Extrema.view_mem
+#print axioms Extrema.row_bound
+#print axioms Extrema.read_record
+#print axioms Extrema.expand_entry
+#print axioms Extrema.read_total
+#print axioms Extrema.magnitude
+#print axioms Extrema.active_iff
+#print axioms Extrema.active_ends
+#print axioms Extrema.active_paint
+#print axioms Extrema.shadow_skip
+#print axioms Extrema.ink_group
+#print axioms Extrema.shadow_fresh
+#print axioms Extrema.shadow_fill
+#print axioms Extrema.active_fork
+#print axioms Extrema.banks_left
+#print axioms Extrema.banks_right
+#print axioms Extrema.banks_sep
+#print axioms Extrema.banks_color
+#print axioms Extrema.paint_color
+#print axioms Extrema.combine_total
+#print axioms Extrema.expose_total
+#print axioms Extrema.build_total
+#print axioms Extrema.table_total
+#print axioms Extrema.pins_bound
+#print axioms Extrema.table_length
+#print axioms Extrema.entry_bound
+#print axioms Extrema.active_root
+#print axioms Extrema.root_entry
+#print axioms Extrema.histogram_eq
+#print axioms Extrema.positive
+#print axioms Extrema.best_eq
+#print axioms Extrema.jump_eq
+#print axioms Extrema.undirected
+#print axioms Extrema.merged_pins
+#print axioms Extrema.merged_orders
+#print axioms Extrema.candidate_bound
+#print axioms Extrema.product_bound
+
+end ExtremaAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -1540,5 +1665,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 183 || decls == 0 then throwError "Expected 183 project modules, found {mods}"
+  if mods != 197 || decls == 0 then throwError "Expected 197 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
