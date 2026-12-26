@@ -63,11 +63,11 @@ theorem wins_spec (n : ℕ) (x y : Bus (n+1)) :
   | false =>
     rw [e,show bit false = 0 from rfl,mul_zero] at h
     have lt : score n x < score n y := by unfold score; omega
-    simp [max_eq_right lt.le,lt.ne]
+    rw [max_eq_right lt.le] <;> simp [lt.ne]
   | true =>
     rw [e,show bit true = 1 from rfl,mul_one] at h
     have le : score n y ≤ score n x := by unfold score; omega
-    simp [max_eq_left le]
+    rw [max_eq_left le] <;> simp
 
 def selectBus (s : ℕ) (a : Bool) (x y : Bus s) : Output (Bus s) :=
   ⟨fun i => Bool.xor (y i) (a && Bool.xor (x i) (y i)),3*s⟩
@@ -82,12 +82,10 @@ theorem selectBus_spec (s : ℕ) (a : Bool) (x y : Bus s) :
 theorem maximum_score (n : ℕ) (x y : Bus (n+1)) :
     score n (selectBus (n+1) (wins n x y).value x y).value =
       max (score n x) (score n y) := by
-  rw [selectBus_spec,wins_spec,decide_eq_true_eq]
-  split
-  · assumption
-  · rename_i h
-    have lt : score n x < score n y := by omega
-    exact (max_eq_right lt.le).symm
+  rw [selectBus_spec,wins_spec]
+  rcases le_or_gt (score n y) (score n x) with h|h
+  · rw [max_eq_left h] <;> simp
+  · rw [max_eq_right h.le] <;> simp [h.ne]
 
 theorem add_range (s : ℕ) (x y : Bus s) :
     number s x + number s y = number s (add s x y).value ∨
