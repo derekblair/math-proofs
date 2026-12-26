@@ -233,7 +233,7 @@ theorem card_attach [Fintype V] [Fintype W] (owner : W → V × Bool)
     · rintro ⟨a,b⟩ h
       rcases a with x | w <;> rcases b with y | u
       · exact mem_union_left _ (mem_image.mpr
-          ⟨(x,y),mem_arcsOf.mpr (mem_arcsOf.mp h),rfl⟩)
+          ⟨(x,y),by simpa only [mem_arcsOf,attach] using h,rfl⟩)
       · have e : owner u = (x,true) ∧ J u = true := by
           simpa [attach] using mem_arcsOf.mp h
         exact mem_union_right _ (mem_image.mpr
@@ -247,7 +247,7 @@ theorem card_attach [Fintype V] [Fintype W] (owner : W → V × Bool)
       rcases mem_union.mp hp with a | b
       · obtain ⟨⟨x,y⟩,e,rfl⟩ := mem_image.mp a
         change (Sum.inl x,Sum.inl y) ∈ arcsOf (attach owner S J)
-        exact mem_arcsOf.mpr (mem_arcsOf.mp e)
+        simpa only [mem_arcsOf,attach] using e
       · obtain ⟨w,e,rfl⟩ := mem_image.mp b
         have j := (mem_filter.mp e).2
         rcases eq : owner w with ⟨x,d⟩

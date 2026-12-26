@@ -72,8 +72,9 @@ theorem integrate_union (cover : A ∪ B = D)
   rw [splitSum (fun w : WeakOrder D => compress B (rank w)),mul_sum]
   apply sum_congr rfl
   intro b _
+  dsimp only
   by_cases u : Same (A ∩ B) (rank a) (rank b)
-  · rw [if_pos u]
+  · rw [ite_eq_left u]
     calc
       _ = (∑ w : WeakOrder D,
             if Same A (rank w) (rank a) ∧ Same B (rank w) (rank b)
@@ -87,7 +88,7 @@ theorem integrate_union (cover : A ∪ B = D)
           · simp [compress_eq,r]
         · simp [l]
       _ = _ := by rw [pair_charge cover a b u]; ring
-  · rw [if_neg u,mul_zero,mul_zero]
+  · rw [ite_eq_right u,mul_zero,mul_zero]
     apply sum_eq_zero
     intro w _
     by_cases l : Same A (rank w) (rank a)

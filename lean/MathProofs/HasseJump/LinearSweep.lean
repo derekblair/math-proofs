@@ -18,7 +18,8 @@ def compile : List V → Term V (Option K)
 theorem linear (l : List V) : Linear (compile A G l) := by
   induction l with
   | nil => exact .seed _
-  | cons v l ih => exact ((ih.rename (some (A.key v)) none).add v (some (A.key v))).batch
+  | cons v l ih =>
+    exact ((ih.rename (some (A.key v)) none).add v (some (A.key v))).batch
       (contacts A G v l)
 
 theorem length_bound (l : List V) : (compile A G l).nodes ≤ (l.length+1)^2 := by
@@ -91,7 +92,7 @@ theorem compile_correct (meet : A.Supports G) (irr : ∀ x, ¬ G x x) (l : List 
     refine ⟨added.valid,?_,?_,?_⟩
     · intro x
       rw [added.support]
-      simp [u,introduce,verts,t,h.support,or_comm]
+      simp [u,introduce,verts,t,h.support]
     · intro x hx alive y hy
       rw [added.colors]
       exact pins x hx alive y hy

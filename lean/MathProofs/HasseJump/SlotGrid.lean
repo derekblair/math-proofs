@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
@@ -36,10 +37,10 @@ theorem power {x : ℕ → ℚ} (inj : Function.Injective x) (n : ℕ) (w : ℕ 
     let a := fun i => weights x n d i / (x i - x l)
     have row (i) (hi : i ∈ range l) : weights x (n+1) w i = a i := by
       rw [weights]
-      exact if_neg (mem_range.mp hi).ne
+      exact ite_eq_right (mem_range.mp hi).ne
     have last : weights x (n+1) w l = w 0 - ∑ i ∈ range l, a i := by
       rw [weights]
-      exact if_pos rfl
+      exact ite_eq_left rfl
     induction m with
     | zero =>
       simp only [applyGrid,pow_zero,mul_one]

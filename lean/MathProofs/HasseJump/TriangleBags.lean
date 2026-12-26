@@ -41,7 +41,7 @@ private def attach : ElimForest (I ⊕ E) (fun _ _ => False) (d+1) where
 private theorem leaf {i : I ⊕ E} {e : E} (h : Anc (parent F host) i (.inr e)) :
     i = .inr e := by
   rcases h.cases_tail with he | ⟨j,_,hj⟩
-  · exact he
+  · exact he.symm
   · cases j with
     | inl k =>
       rw [parent] at hj
@@ -99,7 +99,7 @@ theorem extend_width [Finite E] {G : X → X → Prop} (a b : E → X)
     TreewidthLE (extend G a b) t := by
   classical
   obtain ⟨T⟩ := h
-  letI : Finite T.Node := T.finite
+  let := T.finite
   have anchor (e : E) : ∃ i, a e ∈ T.bag i ∧ b e ∈ T.bag i := T.edge _ _ (edge e)
   choose host both using anchor
   let B : T.Node ⊕ E → Finset (X ⊕ E) :=

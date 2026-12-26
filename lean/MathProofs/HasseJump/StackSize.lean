@@ -90,8 +90,9 @@ theorem prefix_size {n t f : ℕ} {g : Graph} (w : Matrix) (shape : Shape n g)
     (ready_initial shape fit) i
   have run := execute (List.range n) g t w fit (by simpa using hf)
   rw [← encode_initial,sim.1]
-  exact stacks_size sim.2 (by simpa only [List.length_range] using
-    run.2 i (by simpa only [List.length_range] using hi))
+  have safe := run.2 i (by simpa only [List.length_range] using hi)
+  rw [List.length_range] at safe
+  exact stacks_size sim.2 safe
 
 section Polynomial
 variable {α : Type} {s a b u d : α → ℕ}

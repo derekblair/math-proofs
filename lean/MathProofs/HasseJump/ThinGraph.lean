@@ -99,7 +99,7 @@ theorem compatible {f : Point q m → ℕ} (h : Ranked I U f)
     r = s ∧ (b ≠ a → I c r ≠ none) := by
   have eq : r = s := by
     by_contra ne
-    exact (h _ u _ v ⟨rfl,Or.inl ne⟩).not_ge (h _ v _ u ⟨rfl,Or.inl ne.symm⟩).le
+    exact (h _ u _ v ⟨rfl,Or.inl ne⟩).not_ge (h _ v _ u ⟨rfl,Or.inl (Ne.symm ne)⟩).le
   subst s
   exact ⟨rfl,fun ne miss => (h _ u _ v ⟨rfl,Or.inr ⟨ne,miss⟩⟩).not_ge
     (h _ v _ u ⟨rfl,Or.inr ⟨ne.symm,miss⟩⟩).le⟩
