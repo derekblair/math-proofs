@@ -56,7 +56,7 @@ theorem Closed.shared (h : Closed G Q) (i : x ∈ Q) (p : Choice G Q color x z)
   have get {y} (t : y ∈ opposite Q color x) (no : ¬ G.Adj y w) :
       ∃ v ∈ outsiders G Q x \ {w,z}, G.Adj y v := by
     obtain ⟨r,diff⟩ := mem_filter.mp t
-    obtain ⟨v,l,e,_⟩ := h.pair i r (fun eq => diff (congrArg color eq.symm))
+    obtain ⟨v,l,e,_⟩ := (h.center i).pair r (fun eq => diff (congrArg color eq.symm))
     refine ⟨v,mem_sdiff.mpr ⟨l,?_⟩,e⟩
     rw [mem_insert,mem_singleton]
     exact fun s => s.elim (fun eq => no (eq ▸ e)) (fun eq => p.miss y t (eq ▸ e))
@@ -117,7 +117,7 @@ theorem Closed.block (h : Closed G Q) (bal : ∀ x, (opposite Q color x).card = 
   have cq : c ∈ Q := (mem_filter.mp cm).1
   have dq : d ∈ Q := (mem_filter.mp dm).1
   -- Any outsider in C is the unique common outside neighbor of x and y.
-  obtain ⟨w,t,_,unique,_⟩ := h.pair i j xy
+  obtain ⟨w,t,_,unique,_⟩ := (h.center i).pair j xy
   have must {a} (u : a ∈ opposite Q color x) : w ∈ C ∧ ¬ G.Adj a w := by
     obtain ⟨v,k,no⟩ : ∃ v ∈ C, ¬ G.Adj a v := by
       by_contra! all
@@ -131,8 +131,8 @@ theorem Closed.block (h : Closed G Q) (bal : ∀ x, (opposite Q color x).card = 
   obtain ⟨wc,cw⟩ := must cm
   have dw := (must dm).2
   -- The attachment of c,d misses one member r of the near pair.
-  obtain ⟨u,l,du,uniqueU,_⟩ := h.pair cq dq cd
-  obtain ⟨r,rq,ru⟩ := h.missing cq dq cd l du
+  obtain ⟨u,l,du,uniqueU,_⟩ := (h.center cq).pair dq cd
+  obtain ⟨r,rq,ru⟩ := (h.center cq).missing dq cd l du
   have near : r ∉ opposite Q color x := by
     rw [opp,mem_insert,mem_singleton]
     exact fun e => e.elim (fun rc => ru (rc.symm ▸ (mem_outsiders.mp l).1))

@@ -1,5 +1,5 @@
 import MathProofs.Erdos151.CliqueTwo
-import MathProofs.Erdos151.RamseyFourSplit
+import MathProofs.Erdos151.RamseySmallCenter
 
 /-! At one of two small centers, cover all maximal cliques that
 avoid the other center. The choices depend only on the three
@@ -7,25 +7,12 @@ outsiders of this center and their contacts with the four-clique. -/
 noncomputable section
 open Finset
 open scoped Classical
-namespace Erdos151.TwoCenters
+namespace Erdos151
 
 variable {V : Type*} [Fintype V] {G : SimpleGraph V} {Q C : Finset V} {x y a b w : V}
 
-structure Center (G : SimpleGraph V) (Q : Finset V) (x : V) : Prop where
-  four : G.IsNClique 4 Q
-  bad : ¬ Determined G Q
-  mem : x ∈ Q
-  low : (liveLink G univ x).card ≤ 6
-  fail : ∀ y ∈ Q, x ≠ y → ¬ MissedIndependent G x y
-
-theorem Center.pair (h : Center G Q x) (j : y ∈ Q) (ne : x ≠ y) :
-    ∃ u ∈ outsiders G Q x, G.Adj y u ∧
-      (∀ v ∈ outsiders G Q x, G.Adj y v → v = u) ∧ (outsiders G Q x).card = 3 ∧
-      G.IsClique (↑((outsiders G Q x).erase u) : Set V) :=
-  outside_pair h.four h.bad h.mem j ne h.low (h.fail y j ne)
-
 /-- A missing member of Q fails to see some outsider in C. -/
-theorem Center.missed (h : Center G Q x) (clique : G.IsClique (C : Set V))
+theorem SmallCenter.missed (h : SmallCenter G Q x) (clique : G.IsClique (C : Set V))
     (maximal : ∀ z, (∀ v ∈ C, G.Adj z v) → z ∈ C) (xc : x ∈ C)
     (live : ∀ v ∈ C, ¬ Lone G x v) (j : y ∈ Q) (yc : y ∉ C) :
     ∃ v ∈ C, v ∈ outsiders G Q x ∧ ¬ G.Adj y v := by
@@ -39,7 +26,7 @@ set_option maxHeartbeats 600000 in
 /-- Two different contacts at y and a leave one outsider z. Select
 a and z. A missed clique must have a second vertex of Q, hence at
 most one outsider. That outsider misses both y and a and must be z. -/
-theorem Center.separate (h : Center G Q x) (j : y ∈ Q) (xy : x ≠ y)
+theorem SmallCenter.separate (h : SmallCenter G Q x) (j : y ∈ Q) (xy : x ≠ y)
     (k : a ∈ Q) (xa : x ≠ a) (m : w ∈ outsiders G Q x) (yw : G.Adj y w)
     (aw : ¬ G.Adj a w) :
     ∃ z ∈ outsiders G Q x, ¬ G.Adj y z ∧ SideChoice G x y {a,z} := by
@@ -48,7 +35,7 @@ theorem Center.separate (h : Center G Q x) (j : y ∈ Q) (xy : x ≠ y)
   subst t
   obtain ⟨u,n,au,only,_,q⟩ := h.pair k xa
   have wu : w ≠ u := fun e => aw (e.symm ▸ au)
-  obtain ⟨z,r,zw,zu,sees⟩ := FourSplit.third m n wu size p q
+  obtain ⟨z,r,zw,zu,sees⟩ := third_outsider m n wu size p q
   have yz : ¬ G.Adj y z := fun e => zw (unique z r e)
   have az : ¬ G.Adj a z := fun e => zu (only z r e)
   have xz := (mem_outsiders.mp r).1
@@ -97,7 +84,7 @@ theorem Center.separate (h : Center G Q x) (j : y ∈ Q) (xy : x ≠ y)
 /-- The common outsider w sees all of Q except b. Select w. If
 its edge to the contact of b exists, take b as well. Otherwise
 take the contact. In either case the two choices are independent. -/
-theorem Center.shared (h : Center G Q x) (j : y ∈ Q)
+theorem SmallCenter.shared (h : SmallCenter G Q x) (j : y ∈ Q)
     (k : b ∈ Q) (xb : x ≠ b) (m : w ∈ outsiders G Q x) (yw : G.Adj y w)
     (bw : ¬ G.Adj b w) (all : ∀ v ∈ Q, ¬ G.Adj v w → v = b) :
     ∃ I, w ∈ I ∧ SideChoice G x y I := by
@@ -145,4 +132,4 @@ theorem Center.shared (h : Center G Q x) (j : y ∈ Q)
   have uz := no (vu ▸ miss)
   exact zc (vu.trans uz ▸ i)
 
-end Erdos151.TwoCenters
+end Erdos151

@@ -7,26 +7,14 @@ open Finset
 open scoped Classical
 namespace Erdos151
 
-variable {V : Type*} [Fintype V] {G : SimpleGraph V} {U : Finset V}
-
-theorem live_inside (G : SimpleGraph V) (U : Finset V) (x : V) :
-    liveLink (inside G U) univ x ⊆ liveLink G univ x := by
-  intro y m
-  obtain ⟨j,no⟩ := mem_sdiff.mp m
-  have e := (mem_neighbors.mp j).2
-  refine mem_sdiff.mpr ⟨mem_neighbors.mpr ⟨mem_univ _,e.1⟩,?_⟩
-  intro l
-  apply no
-  refine mem_filter.mpr ⟨mem_univ _,e,?_⟩
-  rintro ⟨z,a,b⟩
-  exact (mem_filter.mp l).2.2 ⟨z,a.1,b.1⟩
+variable {V : Type*} [Fintype V] {G : SimpleGraph V}
 
 def FourSplitCondition (G : SimpleGraph V) : Prop :=
   ∀ Q : Finset V, G.IsNClique 4 Q → ¬ Determined G Q →
     (∃ x ∈ Q, ∃ y ∈ Q, x ≠ y ∧ MissedIndependent G x y) ∨
     ∀ x ∈ Q, (liveLink G univ x).card ≤ 6
 
-theorem FourSplitCondition.restrict (p : FourSplitCondition G) :
+theorem FourSplitCondition.restrict {U : Finset V} (p : FourSplitCondition G) :
     FourSplitCondition (inside G U) := by
   intro Q q bad
   obtain ⟨host,sub⟩ := inside_four q
