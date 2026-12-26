@@ -1,6 +1,6 @@
 # Independent finite checks
 
-Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness) and the [tranche 44 checks](#five-blanks-and-four-cliques). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
+Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques) and the [tranche 45 checks](#two-low-degrees-and-vertex-restoration). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
@@ -396,3 +396,30 @@ Run these commands here with assertions enabled. Both programs use the Python st
 * `python3 -IB clique_reduction.py` fixes a four-clique on seven labeled vertices and tries all 32,768 choices for the remaining 15 edges. For each four-clique examined it compares the local pair rule with a direct maximal-clique calculation and checks the live-degree implication. Of the 31,316 passing inputs, 29,647 also have a private edge in every four-clique. It inspects every original maximal clique after each of 76,980 deletions and checks that no four-clique survives. The examples at the beginning of the check distinguish the two pair rules and show why live degree five can fail. [CliqueReduction](../../../lean/MathProofs/Erdos151/CliqueReduction.lean) uses no data from this run.
 
 The [tranche 44 record](../../../VERIFY-179.md#tranche-44-2026-12-26) also covers two historical replays. `label_classes.py` uses the named floor modules from `461aa3e3a` and `floor_cascade.py` those from `9d750b596`, alongside the floor tables in `RamseyEdges`. Searching all later modules had changed the inequalities used to check the archived witnesses and introduced the final 126-edge bound as an input to an earlier calculation. The original assertions and certificates are unchanged.
+
+## Two low degrees and vertex restoration
+
+Run in this directory with Python 3 and assertions enabled. These four checks have no downloads or generated outputs. They use the standard library and local modules. See [§§188–203](../paper.md), the [TeX inequalities](../active-transfers.tex) and the [verification record](../../../VERIFY-179.md#tranche-45-2026-12-26).
+
+```sh
+python3 -IB low_pairs.py
+python3 -IB four_full.py
+python3 -IB five_rows.py
+python3 -IB clique_links.py
+```
+
+[low_pairs.py](low_pairs.py) independently builds every labeled triangle-free graph on three triples and four doubles by trying each edge in order. After imposing the common neighbor bounds from §189, the maximum unordered product sums are 18, 20 and 21 for zero, one or two edges among the triples. The ordered lower bound for (5,22,39) is 44. [RamseyPairLoad](../../../lean/MathProofs/Erdos151/RamseyPairLoad.lean) gives a direct argument without invoking this enumeration.
+
+The two larger searches at 131 edges use [five_load.py](five_load.py) for the label ordering and slot restrictions. Both must match six rows of private contact counts using [private_rows.py](private_rows.py). Each column sum is prescribed by a positive vertex's remaining degree. Each row's incident surplus is computed from its contacts. Each pair is checked against the lower bounds on private edges for the two groups. Failing even these relaxed constraints excludes the inventory.
+
+| Program | Triple | Profiles or orbits | Positive graphs | Assignments | Compatible |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [four_full.py](four_full.py), 432222 | (4,24,39) | 141 | 4,658 | 1 | 0 |
+| [four_full.py](four_full.py), 333222 | (4,24,39) | 174 | 5,499 | 1,092 | 0 |
+| [five_rows.py](five_rows.py), 322222222 | (5,20,39) | 11,767 | 1,676 | 4,746 | 0 |
+
+The four-blank counts are orbits under mark permutations. Each assignment fixes the graph on positive vertices, the unique deficient vertex, the blank edge count and the counts from each positive vertex to the blanks. The private-to-blank counts are then tried. The five-blank counts are profiles as in §183, possibly with isomorphic copies. Graphs must also meet the common neighbor and weight bounds. Branch on the edges of a triangle or on the two edges to each of one too many common neighbors. After these tests pass, continue trying deletions down to the weight threshold. Assignments here include private-to-blank counts, and no vertex has a deficit.
+
+Together with (5,21,39) from §183 these two external exclusions leave **28** triples at 131 and **three** at 132. All three exclusions are outside Lean. The 31 and three in the new Lean source are UNVERIFIED.
+
+[clique_links.py](clique_links.py) revisits the seven-vertex inputs of [clique_reduction.py](clique_reduction.py), this time allowing vertex restoration. All original nonsingleton maximal cliques retain a triangle or lone edge, including in the 1,452 cases that previously failed the determining pair test. Among 4,096 six-vertex links containing a fixed triangle, the only ones without a strong independent set are six prisms and eighteen five-cycles with adjacent twins. The check also verifies the coloring and the lone edges in all fifteen maximal cliques of the line graph of K₅. This last argument in §§200–203 is written only.

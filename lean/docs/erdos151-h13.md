@@ -1,6 +1,44 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 43](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Earlier statements](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 43](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 45 · PARTIAL · Lean UNVERIFIED
+
+The [verification record](../../VERIFY-179.md#tranche-45-2026-12-26) lists the coordinator's successful build at `41dd5b048187` and the separate queue for this tranche. The last kernel-checked unconditional range for K₄-free hosts at H(n) = 13 still starts at 65. The two new roots serve different purposes.
+
+### Main and the host theorem
+
+[Main](../MathProofs/Erdos151/Main.lean) now imports [RamseyCliqueLinks](../MathProofs/Erdos151/RamseyCliqueLinks.lean), including the order-free `bound_h13`. The following statement uses only the lower bound H(n) ≥ 13. No layer test is required.
+
+```lean
+theorem Erdos151.bound_of_live_five {V : Type*} [Fintype V] (G : SimpleGraph V)
+    (low : ∀ Q : Finset V, G.IsNClique 4 Q →
+      ∃ x ∈ Q, (Erdos151.liveLink G Finset.univ x).card ≤ 5)
+    (h : Erdos151.Forces V 13) :
+    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Erdos151.Transversal G T
+```
+
+1. [CliqueReduction](../MathProofs/Erdos151/CliqueReduction.lean) names the local predicate `Determined` and the spanning conclusion `HasReduction`. Both edge deletion and vertex restoration now use `HasReduction.transfer` for an arbitrary target k.
+2. [CliqueSpokes](../MathProofs/Erdos151/CliqueSpokes.lean) defines `LinkChoice` by testing original maximal cliques through a center x. Restricting the chosen set to neighbors of x gives an independent set meeting every maximal clique of the link. `HasReduction.restore` isolates x by an induced restriction, then uses `spokes` to restore only lone edges. `LinkChoice.of_pair` uses the neighbors of x missing y.
+3. [CliqueLinks](../MathProofs/Erdos151/CliqueLinks.lean) proves `HasReduction.of_induced` by minimizing the set of vertices still in use. The vertex type never changes. Both halves of `PairOrLink` survive induced restriction, giving `PairOrLink.reduce`. The more general `bound_of_link_choices` in Main uses `transversal_of_neighborhood` whenever a degree exceeds twelve.
+4. In [RamseyCliqueLinks](../MathProofs/Erdos151/RamseyCliqueLinks.lean), `partner_of_low` and `PairOrLink.of_low` apply only to undetermined four-cliques. A vertex of live degree six in a unique four-clique also works. Combine with `bound_of_pair_or_link` to mix the conditions. See [§§196–199](../../preprints/erdos151-h13/paper.md). The degree-six result for **all** four-clique vertices in §§200–203 has a written proof and finite checks only.
+
+### RamseyPairLoad and the four open tests
+
+* [RamseyBlankCharge](../MathProofs/Erdos151/RamseyBlankCharge.lean) separates the directed sum in `MarkSums.contact_ledger` from its old consequence `contact_bound`. [RamseyFiveContacts](../MathProofs/Erdos151/RamseyFiveContacts.lean) sums contacts by marks. For five blanks each row needs at least its private size plus two contacts.
+* In [RamseyLowPairs](../MathProofs/Erdos151/RamseyLowPairs.lean), `MarkSums.LowPairs.common` applies `Thin.second_bound` with the cutoff 23. Two degree-six vertices have at most two common neighbors, and a degree-six and a degree-seven vertex have at most three. `four_cost`, `path_cost` and `three_cost` bound the ordered weight by 42 on three triples and four doubles.
+* [RamseyLowLoad](../MathProofs/Erdos151/RamseyLowLoad.lean) supplies the alternative at a four-mark label and proves `MarkSums.low_load22`. [RamseyPairLoad](../MathProofs/Erdos151/RamseyPairLoad.lean) combines it with the 44 required by the new contact bound and the fifteen restorations. `no_five22`, `pair_load_size`, `listed_pair_load` and `reduce_pair_load` implement §§188–191.
+
+The separate `Erdos151.bound_from_pair_load_tests` assumes a K₄-free host, H(n) = 13, n ≥ 63 and **all four** hypotheses below. As before the triple coordinates count blanks, private vertices and mark incidences.
+
+| Open hypothesis | Edges | Restriction |
+| --- | --- | --- |
+| `OrientedShortFrom 126` | 126–130 | Oriented short rows |
+| `MarkSums.DeepSparse` | 126–130 | Long rows, at least 39 incidences |
+| `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 131 | 31 triples, distributed 1, 3, 6, 9, 9, 3 by blank count |
+| `MarkSums.EndpointTest 132 MarkSums.deep132` | 132 | (2,24,40), (3,23,39), (3,24,39) |
+
+The [Python checks](../../preprints/erdos151-h13/checks/README.md#two-low-degrees-and-vertex-restoration) leave 28 and three. The extra exclusions (5,21,39), (5,20,39) and (4,24,39) remain in `pairLoad131`. No survivor is asserted realizable. Earlier sections below report their original status.
 
 ## Tranche 44 · PARTIAL · Lean UNVERIFIED
 

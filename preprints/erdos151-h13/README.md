@@ -1,15 +1,21 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 92 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 43](paper.pdf) · [Supplement PDF through tranche 43](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 100 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 43](paper.pdf) · [Supplement PDF through tranche 43](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 44 · PARTIAL · Lean UNVERIFIED for tranches 35–44.** The written proof gives τ(G) ≤ n − 13 when H(n) ≥ 13 and each four-clique has a pair contained only in maximal cliques that include the whole four-clique. This includes every K₄-free graph. The last kernel-checked unconditional range is still the K₄-free case at H(n) = 13 from order 65. The [verification record](../../VERIFY-179.md#tranche-44-2026-12-26) details the failed predecessor build and source repairs. Both PDFs cover §§1–179 of the main text or the corresponding supplement. New renders are pending. The general Erdős #151 remains open.
+**Tranche 45 · PARTIAL · Lean UNVERIFIED.** For H(n) ≥ 13 the written proof gives τ(G) ≤ n − 13 if every four-clique has a vertex incident to at most five edges in triangles. This includes all K₄-free hosts. The last kernel-checked unconditional range for K₄-free hosts at H(n) = 13 begins at n = 65. The general Erdős #151 remains open. Both updated PDFs await the coordinator.
+
+## Vertex restoration and two endpoint counts
+
+* **The host argument in §§196–199.** Isolate x and reduce the remaining graph. Restore only the edges from x to an independent set meeting every maximal clique of its link, including isolates. Those edges are lone. The [local test](../../lean/MathProofs/Erdos151/RamseyCliqueLinks.lean) allows different choices in each four-clique. A determining pair as in §184 suffices, as does a vertex of live degree at most five, or at most six if it belongs to no other four-clique. [Main](../../lean/MathProofs/Erdos151/Main.lean) imports this argument and handles any vertex of degree at least thirteen directly.
+* **The written extension in §§200–203.** If every vertex on a four-clique has live degree at most six, only two exceptional links can remain after restoration is applied wherever possible. The residual four-cliques occur in pairs sharing a triangle or in copies of the line graph of K₅. The proof of this extension is outside Lean.
+* **The separate tests in §§188–195.** [RamseyPairLoad](../../lean/MathProofs/Erdos151/RamseyPairLoad.lean) excludes (5,22,39) without a search, leaving **31** candidates at 131 edges and **three** at 132. The [external checks](checks/README.md#two-low-degrees-and-vertex-restoration) additionally exclude (5,21,39), (5,20,39) and (4,24,39), leaving **28 and three**. The four layer tests remain open.
+
+The [verification record](../../VERIFY-179.md#tranche-45-2026-12-26) separates the coordinator's successful predecessor build from the pending checks on these sources. The following entries describe earlier tranches at their respective checkpoints.
 
 ## Two advances in tranche 44
 
 * **The host graph.** In [§§184–187](paper.md) delete edges while preserving a triangle or lone edge inside every original nonsingleton maximal clique. The [spanning reduction](../../lean/MathProofs/Erdos151/CliqueReduction.lean) gives a K₄-free graph. [RamseyAllH13](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) supplies a free set of size at least thirteen there. Its complement is a transversal of the original host. The new [bound_of_four_cliques](../../lean/MathProofs/Erdos151/RamseyFourCliques.lean) also applies if each four-clique has a vertex incident to at most four edges in triangles. The saving is fixed at thirteen.
 * **The separate layer tests.** Sections 180–181 exclude (5,23,39) at 131 edges. One vertex would need neighbor weight at least five, but two full private groups allow at most four in total. [RamseyFiveLoad](../../lean/MathProofs/Erdos151/RamseyFiveLoad.lean) leaves **32** triples at 131 and **three** at 132. Sections 182–183 exclude (5,22,39) and (5,21,39) by [external enumeration](checks/README.md#five-blanks-and-four-cliques) only, leaving 30 and three. The last kernel-checked counts are 58 and eleven. All four tests remain open.
-
-The following entries describe earlier tranches at the time they were written.
 
 ## Removing the order restriction in tranche 43
 
