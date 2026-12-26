@@ -38,11 +38,11 @@ def regions (xs : List ℕ) (k : ℕ) (D B : Finset ℕ) (q : Pattern ℕ) :=
   let R := ((D \ q.1.toFinset) \ q.2.toFinset) ∪ T
   (listing xs X, listing xs L, listing xs (L ∩ X), listing xs R, listing xs (R ∩ X))
 
-theorem pts_regions {L D B : α → List ℕ} {G : α → List (List Bool)} {K N : α → ℕ}
+theorem pts_regions {J : α → ℕ} {L D B : α → List ℕ} {G : α → List (List Bool)} {K N : α → ℕ}
     (l : PTS M L) (g : PTS M G) (k : PTS M K) (d : PTS M D) (b : PTS M B)
     (nd : ∀ a, (B a).Nodup)
-    (bound : ∀ a, (markList (L a) (K a) (D a) (B a)).length ≤ 4*K a+1)
-    (n : PTS M N) (pad : ∀ a, 3^(4*K a+1) ≤ N a) :
+    (bound : ∀ a, (markList (L a) (K a) (D a) (B a)).length ≤ J a)
+    (n : PTS M N) (pad : ∀ a, 3^(J a) ≤ N a) :
     PTS M fun i => regions (L i) (K i) (D i).toFinset (B i).toFinset
       (forkSplit (L i) (G i) (K i) (D i) (B i)) := by
   have q := pts_forkSplit l g k d b bound n pad

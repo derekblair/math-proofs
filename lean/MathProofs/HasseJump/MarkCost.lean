@@ -58,9 +58,9 @@ theorem pts_markList (l : PTS M L) (k : PTS M K) (d : PTS M D) (b : PTS M B) :
   pts_listing l (PTS.append' b (pts_prefix (pts_difference l d b)
     ((((PTS.const 4).mul k).add (PTS.const 1)).sub (PTS.length' b))))
 
-theorem pts_screenedMarks (l : PTS M L) (k : PTS M K) (d : PTS M D) (b : PTS M B)
-    (bound : ∀ a, (markList (L a) (K a) (D a) (B a)).length ≤ 4*K a+1)
-    {N : α → ℕ} (n : PTS M N) (pad : ∀ a, 3^(4*K a+1) ≤ N a) :
+theorem pts_screenedMarks {J : α → ℕ} (l : PTS M L) (k : PTS M K) (d : PTS M D) (b : PTS M B)
+    (bound : ∀ a, (markList (L a) (K a) (D a) (B a)).length ≤ J a)
+    {N : α → ℕ} (n : PTS M N) (pad : ∀ a, 3^(J a) ≤ N a) :
     PTS M fun a => screened (markList (L a) (K a) (D a) (B a)) := by
   let q : α → Trials ℕ := fun a =>
     ⟨(markList (L a) (K a) (D a) (B a),N a),
