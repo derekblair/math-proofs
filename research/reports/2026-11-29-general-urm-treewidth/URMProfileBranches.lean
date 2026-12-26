@@ -60,7 +60,8 @@ theorem combine_spec (p q : Bundle b) (hp : p.Sound) (hq : q.Sound)
     (combine p q c z).Sound ∧ read X (combine p q c z) =
       ((finish 0 (1 : R) z).1,times (read X p).2 (times (read X q).2 (finish 0 1 z).2)) := by
   obtain ⟨l,r⟩ := RowJoin.side_counts p.state.2.2 q.state.2.2 c
-  obtain ⟨vis,mul⟩ := merge_spec (RowJoin.leftValues p.state.2.2 q.state.2.2 c) (RowJoin.rightValues p.state.2.2 q.state.2.2 c)
+  obtain ⟨vis,mul⟩ := merge_spec (RowJoin.leftValues p.state.2.2 q.state.2.2 c)
+    (RowJoin.rightValues p.state.2.2 q.state.2.2 c)
     p.levels q.levels (by rw [l]; exact hp.1) (by rw [r]; exact hq.1)
   have proj := RowJoin.projection p.state.2.2 q.state.2.2 c hz
   obtain ⟨fit,eq⟩ := trim_spec _ _ proj.subset _ vis
@@ -72,7 +73,8 @@ theorem combine_spec (p q : Bundle b) (hp : p.Sound) (hq : q.Sound)
       exact fit
     · obtain ⟨i,pi⟩ := hp.2
       obtain ⟨j,qj⟩ := hq.2
-      let A := RowJoin.leftValues p.state.2.2 q.state.2.2 c ∪ RowJoin.rightValues p.state.2.2 q.state.2.2 c
+      let A := RowJoin.leftValues p.state.2.2 q.state.2.2 c ∪
+        RowJoin.rightValues p.state.2.2 q.state.2.2 c
       let K := RowJoin.remaining p.state.2.2 q.state.2.2 c
       refine ⟨i+j+(A.card-K.card),?_⟩
       simp only [combine,eq,pi,qj,proj.sign,A,K,pow_add]

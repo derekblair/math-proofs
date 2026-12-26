@@ -123,16 +123,18 @@ theorem insertEdge_spec (x y : Fin b) (req allow : Bool) (w : ℤ) (p : Bundle b
     Tracks X (insertEdge x y req allow w p) (extend (read X p).2 (edge X x y req allow w p.state)) := by
   simp only [insertEdge,edge,extend,List.map_append]
   apply append X
-  · split
-    · exact nil X
-    · simpa only [pow_zero,offer,extend] using
+  · cases req with
+    | true => exact nil X
+    | false =>
+      simpa only [Bool.false_eq_true,if_false,pow_zero,offer,extend] using
         option_spec X p ok (Edge.remaining p.state.2.2 x y false) 0 0
           (Edge.branch p.state.2.2 x y false) (fun _ hz => Edge.projection _ _ _ _ hz)
-  · split
-    · simpa only [pow_one,offer,extend] using
+  · cases allow with
+    | true =>
+      simpa only [if_true,pow_one,offer,extend] using
         option_spec X p ok (Edge.remaining p.state.2.2 x y true) w 1
           (Edge.branch p.state.2.2 x y true) (fun _ hz => Edge.projection _ _ _ _ hz)
-    · exact nil X
+    | false => exact nil X
 
 end Bundle
 end URMForestLift.Reduction.Summary.Bits.Program
