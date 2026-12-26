@@ -47,7 +47,11 @@ theorem Trace.inflate (tr : Trace w b g l r)
   rw [active_eq] at krun
   have full := tr.extend_inputs out child krun
   obtain ⟨t,good,main,ext⟩ := untag_run dis full finalPairs
-  refine ⟨t,good,?_,fun i hi => (ext ⟨i,hi⟩).trans (other ⟨i,hi⟩)⟩
+  -- An exterior occurrence is active on both sides of the trace, so
+  -- reopening cannot add it to the decisions made by the smaller run.
+  have exterior_copy (j : ↥c) : t j.val ↔ k (.inr j) := by
+    simpa [reopen, active] using ext j
+  refine ⟨t,good,?_,fun i hi => (exterior_copy ⟨i,hi⟩).trans (other ⟨i,hi⟩)⟩
   intro i hi
   rw [main i hi]
   by_cases mem : i ∈ r.edges
