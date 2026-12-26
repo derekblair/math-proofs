@@ -1,4 +1,4 @@
-"""Finite inverse and stack checks. Run with python3 -B and assertions."""
+"""Finite inverse, stack and answer packing checks. Run with python3 -B and assertions."""
 from collections import Counter, deque
 from functools import cache
 from itertools import product
@@ -186,6 +186,60 @@ def directory_plan(directory, depth):
     return result
 
 
+def copy_prefix(ram, q, B, L):
+    """One tape-width cursor indexes both the source and the packed result."""
+    limit = 1 << L
+    assert 0 <= ram.base < limit and q <= 1 << B
+    i = packed = transfers = control = 0
+    while True:
+        control += L+1
+        if adc(L, i, limit-1-ram.base, 1) >= limit:
+            break
+        assert i < ram.base
+        assert ram.tags[i] is not None
+        value = ram.data[i]
+        assert 0 <= value < q  # Check the raw word before any masking or reduction.
+        packed |= value << (B*i)
+        transfers += 2
+        i = adc(L, i, 1, 0)
+        control += L
+        assert i <= ram.base
+    assert i == ram.base and packed.bit_length() <= i*B
+    return packed, transfers, control
+
+
+def check_copy():
+    stats = Counter()
+    for L in range(8):
+        for words in range(1 << L):
+            ram = Ram(0, words, 0)
+            ram.store(0, 1, words, lambda _, i: (i+1) % 2)
+            packed, transfers, control = copy_prefix(ram, 2, 1, L)
+            assert packed == sum(1 << i for i in range(0, words, 2))
+            assert transfers == 2*words and control == words*(2*L+1)+L+1
+            stats.update(lengths=1, words=words, tests=words+1, control=control)
+    print('copy cursor', stats)
+
+
+def pack_answers(ram, q, B, H, n, r, stats):
+    """Copy the prefix as fixed-width fields, then invalidate the pass array."""
+    words = ram.base
+    assert words <= H*n*r
+    # The two arrays have separate address spaces and coexist during copying.
+    live = words+ram.cap+words
+    assert live <= 2*H*n*r+1+522*n*r
+    packed, transfers, control = copy_prefix(ram, q, B, c(H*n*n+1))
+    ram.data[:] = [-1]*len(ram.data)
+    stats.update(packed_words=words, packed_bits=words*B, copy_transfers=transfers,
+                 copy_control=control, empty_prefix=words == 0, packed_at_two=words if q == 2 else 0)
+    stats['peak_words'] = max(stats['peak_words'], live)
+
+    def read(i):
+        assert 0 <= i < words
+        return (packed >> (B*i)) & ((1 << B)-1)
+    return read, transfers, control
+
+
 def opener(tensor):
     def open_tape(graph, archive, old, q, b, alpha, stats):
         n = len(graph)
@@ -204,30 +258,34 @@ def opener(tensor):
         # The caller also uses 'tiles' for the later moment traversal.
         # Compare the increments within this pass to the directory alone.
         before = stats.copy()
-        tiles = pivots = 0
+        tiles = pivots = covered = 0
         for src, _, D, ids, code in directory:
             s = len(ids)
             pivots += (4**c(s)-1)//3
             tiles += (len(src)+s-1)//s if s else 0
-            assert D % q and code >> L == len(src)*len(ids)
-            engine.place(ram, len(src), ids, tape, code % (1 << L), alpha)
+            length, offset = divmod(code, 1 << L)
+            assert D % q and length == len(src)*s and offset == covered
+            engine.place(ram, len(src), ids, tape, offset, alpha)
+            covered += length
+        assert covered == len(tape)
         delta = stats-before
         assert delta['pivots'] == pivots and delta['tiles'] == tiles
         assert delta['crops'] == 18*pivots+tiles
         assert delta['scalar_products'] == delta['crops']+47*delta['tensor_nodes']
         stats.update(projection_tiles=tiles)
         assert (cap, charge) == replay(p, ram, stats)
+        read, transfers, control = pack_answers(ram, q, engine.B, depth, n, r, stats)
         # The opening theorem allows any heap transfer width. Exercise two.
-        cheap, wide = (check_fee(n, b, w, alpha, directory, ram, charge) for w in (1, 64))
+        cheap, wide = (check_fee(n, b, w, alpha, directory, ram, charge, transfers, control)
+                       for w in (1, 64))
         assert cheap <= wide
         stats.update(opening_fees=2)
-        ram.data[len(tape):size] = [-1]*cap
         edges = {}
         for (src, dst, D, ids, code), ref in zip(directory, old, strict=True):
             offset, s = code % (1 << L), len(ids)
             columns = []
             for j, key in enumerate(ids):
-                f = {v: ram.data[offset+i*s+j] for i, v in enumerate(src)}
+                f = {v: read(offset+i*s+j) for i, v in enumerate(src)}
                 assert all(f[v]*D % q == ref[3][1][i][j] % q for i, v in enumerate(src))
                 columns.append((f, {v: int(v in graph[src[key]]) for v in dst}))
             for i, j in product(src, dst):
@@ -254,11 +312,14 @@ def check_streams(tensor):
     assert stats['crops'] == 18*stats['pivots']+stats['projection_tiles']
     assert stats['scalar_products'] == stats['crops']+47*stats['tensor_nodes']
     assert all(stats[k] for k in ('negative', 'at_two', 'two_excluded', 'empty', 'edge_sets'))
+    assert stats['empty_prefix'] and stats['packed_at_two']
+    assert stats['copy_transfers'] == 2*stats['packed_words']
     print('addressed streams', stats)
 
 
 def main():
     check_survey()
+    check_copy()
     stats, tensor, rng = Counter(), coefficients(), Random(18244)
     for q in (2, 3, 7, 101):
         e = Engine(8, q, 7, tensor, stats)

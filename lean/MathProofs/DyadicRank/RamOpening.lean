@@ -1,7 +1,7 @@
-import MathProofs.DyadicRank.ProjectionRead
+import MathProofs.DyadicRank.ProjectionAnswers
 import MathProofs.DyadicRank.ProjectionSurvey
 
-/-! Pass the final array to a signed query. The fee for counts, right
+/-! Pass the compact answer array to a signed query. The fee for counts, right
 factors and leaves depends only on the dimensions and directory. No
 reference projection is evaluated to obtain a cost. -/
 noncomputable section
@@ -79,10 +79,12 @@ theorem ramWidth_fits {o : Order (Fin n)} {N : Input n} {v : Image n}
     (Nat.pow_le_pow_right (by decide) (le_max_right α _))
 
 def ramLimit (n b w α r d : ℕ) :=
-  opening n b w α r d + (d*n*r+Shared.capacity n r)*transfer α (MomentGrid.bits (side n) b)
+  let B := MomentGrid.bits (side n) b
+  opening n b w α r d + (d*n*r+Shared.capacity n r)*transfer α B +
+    answerFee B α (tapeWidth n d) (d*n*r)
 
-/-- Survey the directory plan once under the host bound. The same
-traversal returns the actual capacity and the charge for checking it. -/
+/-- Survey once, then copy the answer interval. The query receives
+the packed reader, so no later lookup needs the projection workspace. -/
 def ramOpen (B q w α : ℕ) (v : Image n) (mem : Array (CellWord n))
     (g : Guide L d vs) : Option (Store (Fin n) (ZMod q) d × ℕ) :=
   match surveyDirectory g with
@@ -91,9 +93,10 @@ def ramOpen (B q w α : ℕ) (v : Image n) (mem : Array (CellWord n))
     let size := mem.size+c.1
     let a := Array.replicate size 0
     let u := (pass (engines n B q α) B q α mem d vs g).run a
-    let t := storedTree q v (rawWord u.1) d vs v.root g
+    let out := packAnswers B α L mem.size u.1
+    let t := storedTree q v (answerWord out.1) d vs v.root g
     let fee := MomentGrid.setup (side n) B + (u.2+c.2+otherWork B w α d vs g)
-    some (t,fee+size*transfer α B)
+    some (t,fee+size*transfer α B+out.2)
 
 theorem pass_total (E : Shared.Engine × Shared.Ram.Driver) (B q w α : ℕ)
     (v : Image n) (mem : Array (CellWord n)) (g : Guide L d vs) (a : Shared.Ram.Mem)
@@ -125,23 +128,26 @@ theorem ramOpen_spec {o : Order (Fin n)} {N : Input n} {v : Image n} (e : Ready 
   let a : Shared.Ram.Mem := Array.replicate (required u.1 u.2.1) 0
   let p := pass E B q α u.1 d o.vertices u.2.1
   have ha : required u.1 u.2.1 ≤ a.size := by simp [a]
-  obtain ⟨_,_,hc,hcost⟩ := (directory_pass e B q α).2 a ha
-  have he := storedTree_eq E B q w α v u.1 v.root u.2.1 (rawWord (p.run a).1)
-    (hc _ (fun _ _ _ => rfl))
+  let out := packAnswers B α (tapeWidth n d) u.1.size (p.run a).1
+  obtain ⟨_,_,hc,hcost,hcopy⟩ := directory_answers e hb α a ha
+  have he := storedTree_eq E B q w α v u.1 v.root u.2.1 (answerWord out.1) hc
   have hfee := pass_total E B q w α v u.1 u.2.1 a hcost
   obtain ⟨hh,hf,ht⟩ := openWritten_spec e hb w α hr hg
   dsimp only [ramOpen]
   rw [surveyDirectory_spec]
   refine ⟨_,_,rfl,?_,?_,?_⟩
   · change Holds (edge (ZMod q) N) d o.vertices
-      (storedTree q v (rawWord (p.run a).1) d o.vertices v.root u.2.1)
+      (storedTree q v (answerWord out.1) d o.vertices v.root u.2.1)
     rw [he]
     exact hh
   · change Fits r d
-      (storedTree q v (rawWord (p.run a).1) d o.vertices v.root u.2.1)
+      (storedTree q v (answerWord out.1) d o.vertices v.root u.2.1)
     rw [he]
     exact hf
-  refine Nat.add_le_add ?_ (Nat.mul_le_mul_right _ (directory_bound e hr α).1)
+  have hp : out.2 ≤ answerFee B α (tapeWidth n d) (d*n*r) :=
+    hcopy.trans_le (Nat.add_le_add_right
+      (Nat.mul_le_mul_right _ (answer_length e hr α).1) _)
+  refine Nat.add_le_add (Nat.add_le_add ?_ (Nat.mul_le_mul_right _ (directory_bound e hr α).1)) hp
   exact (Nat.add_le_add_left hfee _).trans ((add_assoc _ _ _).symm.trans_le ht)
 
 end DyadicRank.Cache.Slots.Deferred.Direct

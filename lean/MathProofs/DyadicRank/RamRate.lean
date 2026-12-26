@@ -49,17 +49,18 @@ theorem setup_le_units (n B : ℕ) :
 def fixedUnit (n B w α : ℕ) :=
   let d := Nat.clog 2 n
   setupUnit n B + binaryFee n B w α + d*transfer α (height n) +
-    4*(constantFee n B α (tapeWidth n d) + traffic w) + 2 + transfer α B
+    4*(constantFee n B α (tapeWidth n d) + traffic w) + 2 + transfer α B + (tapeWidth n d+1)
 
 def linearUnit (n B w α : ℕ) :=
   let d := Nat.clog 2 n
-  d*(cellFee n B α (tapeWidth n d) + binaryFee n B w α) + (d+522)*transfer α B
+  d*(cellFee n B α (tapeWidth n d) + binaryFee n B w α) + (d+522)*transfer α B +
+    d*answerRate B α (tapeWidth n d)
 
 def productUnit (n B α : ℕ) :=
   Nat.clog 2 n * (4*(8*B+148000)*SevenWords.price B * MomentGrid.factor B (α+Shared.checkedRate n))
 
-/-- Count reduction, right-factor probes and array initialization are
-linear in r. Only the product term uses the rank-48 growth factor. -/
+/-- Count reduction, right-factor probes, array initialization and
+answer copying are linear in r. Only products use the rank-48 factor. -/
 theorem ramLimit_rows (n b w α r : ℕ) :
     let B := MomentGrid.bits (side n) b
     ramLimit n b w α r (Nat.clog 2 n) ≤ (n+1) *
@@ -78,8 +79,12 @@ theorem ramLimit_rows (n b w α r : ℕ) :
     Nat.add_le_add (Nat.mul_le_mul_right r (Nat.mul_le_mul_left d hn))
       (Nat.add_le_add (Nat.succ_pos n) (Nat.mul_le_mul_right r (Nat.mul_le_mul_left 522 hn)))
   have h₂ : 2 ≤ (n+1)*2 := Nat.le_mul_of_pos_left _ (Nat.succ_pos n)
-  refine (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (setup_le_units n B) ht) h₂)
-    (Nat.mul_le_mul_right (transfer α B) hi)).trans_eq ?_
+  have hc : answerFee B α L (d*n*r) ≤ d*(n+1)*r*answerRate B α L + (n+1)*(L+1) :=
+    Nat.add_le_add (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right r (Nat.mul_le_mul_left d hn)))
+      (Nat.le_mul_of_pos_left _ (Nat.succ_pos n))
+  have hbase := Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (setup_le_units n B) ht) h₂)
+    (Nat.mul_le_mul_right (transfer α B) hi)
+  refine (Nat.add_le_add hbase hc).trans_eq ?_
   dsimp only [fixedUnit,linearUnit,productUnit,sourceFee,targetFee,rowWork,L,d,B]
   ring
 

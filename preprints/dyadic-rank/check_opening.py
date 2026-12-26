@@ -29,11 +29,12 @@ def opening_bound(n, b, w, alpha, r):
     target = r*probe
     startup = marking(N)+(N+1)*(B+1)+setup(B)
     tree = n*probe+H*n*(source+target)+2*(S-1)*(constant+traffic)
-    limit = startup+tree+2+(H*n*r+1+522*n*r)*T
+    # Include both copy transfers, the cursor update and all tests through the last failure.
+    limit = startup+tree+2+(3*H*n*r+1+522*n*r)*T+H*n*r*(2*L+1)+L+1
 
     search_unit = 168*(c(S+19)+1)*(2*c(2*N+3)*(c(N)+2)+B+1)+B+1+setup(B)
-    fixed = search_unit+probe+H*(H+alpha+1)+4*(constant+traffic)+2+T
-    linear = H*(cell+probe)+(H+522)*T
+    fixed = search_unit+probe+H*(H+alpha+1)+4*(constant+traffic)+2+T+L+1
+    linear = H*(cell+probe)+(3*H+522)*T+H*(2*L+1)
     products = H*4*(8*B+148000)*price*factor
     assert startup <= (n+1)*search_unit
     assert limit <= (n+1)*(fixed+r*linear+growth*products)
@@ -45,14 +46,14 @@ def opening_bound(n, b, w, alpha, r):
     return limit
 
 
-def check_fee(n, b, w, alpha, directory, ram, charge):
+def check_fee(n, b, w, alpha, directory, ram, charge, copy_transfers, copy_control):
     """Reconstruct otherWork from the written slices and add actual pass charges."""
     H = c(n)
     N = search((1 << H)+18)
     B, L = max(b, c(N)), c(H*n*n+1)
     k = c(max(1, n)+1)
     alpha = max(alpha, c(H*n*n+2+522*n*n))
-    assert ram.base+ram.cap < 1 << alpha
+    assert ram.base <= ram.base+ram.cap < 1 << alpha
     assert len(directory) == 2*((1 << H)-1)
     T = B+alpha+1
     probe = (2*H+1)*(1+3*w)+T
@@ -63,8 +64,12 @@ def check_fee(n, b, w, alpha, directory, ram, charge):
         r = max(r, s)
         other += 2*(L+alpha+1)+len(src)*s*(L+(k+L+1)+4*(B+1)*k+T)
         other += s*(H+alpha+1)+s*len(dst)*probe
+    assert copy_transfers == 2*ram.base
+    assert ram.base+ram.cap+copy_transfers <= 3*H*n*r+1+522*n*r
+    copy_fee = copy_transfers*T+copy_control
+    assert copy_fee == ram.base*(2*T+2*L+1)+L+1
     fee = marking(N)+(N+1)*(B+1)+setup(B)
-    fee += ram.cols+ram.moves*T+charge+other+(ram.base+ram.cap)*T
+    fee += ram.cols+ram.moves*T+charge+other+(ram.base+ram.cap)*T+copy_fee
     assert fee <= opening_bound(n, b, w, alpha, r)
     return fee
 
