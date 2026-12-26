@@ -17,8 +17,8 @@ private theorem by_middle (A : SimpleGraph Point) (U T : Finset Point) (f : Poin
   rw [sum_comm]
   apply sum_congr rfl
   intro y _
-  rw [← smul_eq_mul,← sum_const,sum_filter]
-  exact sum_congr rfl fun x _ => by rw [A.adj_comm]
+  simp_rw [show ∀ x, A.Adj x y ↔ A.Adj y x from fun x => A.adj_comm x y]
+  rw [← sum_filter,sum_const,smul_eq_mul]
 
 private theorem within_common (h : Thin A univ 8) {x y : Point} (ne : x ≠ y)
     {i j : ℕ} (dx : (neighborsIn A univ x).card ≤ 5+i)
@@ -48,13 +48,13 @@ theorem second_moment (h : Thin A univ 8) (U : Finset Point)
       · subst y
         have sub : label A U x x ⊆ neighborsIn A U x := filter_subset _ _
         have := card_le_card sub
-        rw [if_pos rfl,if_pos rfl]
+        simp only [if_pos (show x = x from rfl)]
         omega
-      rw [if_neg ne,if_neg ne,add_zero,zero_add]
+      simp only [if_neg ne,add_zero,zero_add]
       exact within_common h ne.symm (deg x i) (deg y j)
     have total := sum_le_sum pair
     simp only [sum_add_distrib,sum_ite_eq',if_pos i,sum_const,smul_eq_mul] at total
-    rw [← incidence_flip]
+    rw [incidence_flip A (neighborsIn A U x) T]
     exact total
   have total := sum_le_sum each
   rw [sum_add_distrib,sum_add_distrib,sum_add_distrib,by_middle,← mul_sum,← mul_sum,

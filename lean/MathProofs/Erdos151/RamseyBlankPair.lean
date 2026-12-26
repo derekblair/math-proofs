@@ -31,7 +31,8 @@ theorem Thin.seven_pair (h : Thin G S 3) (seven : S.card = 7)
   have sy : y ∈ S.erase x := mem_erase.mpr ⟨ne.symm,my⟩
   have sub : R ⊆ S := (erase_subset _ _).trans (erase_subset _ _)
   have five : R.card = 5 := by
-    rw [show R = (S.erase x).erase y from rfl,card_erase_of_mem sy,card_erase_of_mem mx,seven]
+    unfold R
+    rw [card_erase_of_mem sy,card_erase_of_mem mx,seven]
   have ex := mass_erase G mx
   have ey : mass G R + 2 * (neighborsIn G (S.erase x) y).card = mass G (S.erase x) :=
     mass_erase G sy
@@ -49,8 +50,8 @@ theorem Thin.seven_pair (h : Thin G S 3) (seven : S.card = 7)
     obtain ⟨w,m,out⟩ := exists_mem_notMem_of_card_lt_card more
     have nx : ¬ G.Adj x w := fun t => out (mem_union_left _ (mem_neighbors.mpr ⟨m,t⟩))
     have ny : ¬ G.Adj y w := fun t => out (mem_union_right _ (mem_neighbors.mpr ⟨m,t⟩))
-    have wx : w ≠ x := by rintro rfl; exact ny e.symm
-    have wy : w ≠ y := by rintro rfl; exact nx e
+    have wx : w ≠ x := fun a => ny (a.symm ▸ e.symm)
+    have wy : w ≠ y := fun a => nx (a.symm ▸ e)
     have wr : w ∈ R := mem_erase.mpr ⟨wy,mem_erase.mpr ⟨wx,m⟩⟩
     have into : neighborsIn G S w ⊆ neighborsIn G R w := by
       intro z j

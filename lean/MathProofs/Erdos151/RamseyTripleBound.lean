@@ -26,7 +26,7 @@ theorem expand (A : SimpleGraph Point) (sub : T ⊆ U)
       w x * load A w U x = (neighborsIn A U x).card + (neighborsIn A T x).card +
         if x ∈ T then (neighborsIn A U x).card + (neighborsIn A T x).card else 0 := by
     rw [inner,shape x i]
-    split <;> omega
+    split <;> simp <;> omega
   unfold total
   rw [sum_congr rfl each,sum_add_distrib,← sum_filter,filter_mem_eq_inter,
     inter_eq_right.mpr sub,sum_add_distrib,sum_add_distrib]
