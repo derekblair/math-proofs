@@ -99,6 +99,24 @@ def blockFee (n b w α x y s : ℕ) :=
   feedFee b k x s + (s*s+x*s)*transfer α k + openFixed n b α s +
     s*transfer α (height n) + x*(s*scaleFee b α) + s*(y*binaryFee n b w α)
 
+private theorem scaleAt_cost (b q α inv x : ℕ) :
+    (scaleAt b q α inv x).2 = scaleFee b α := by
+  simp only [scaleAt,Bits.times_cost,scaleFee,Bits.productCost]
+
+/-- Count both sums on the selected columns of the block itself, before
+specializing the block to the output of the selection algorithm. -/
+private theorem openBlock_cost (hb : q ≤ 2^b) (w α : ℕ) (h : Heap n) (p : ℕ)
+    (xs ys : List (Fin n)) (a : Block xs) (hg : q.Coprime (readInt a.divisor).natAbs)
+    (hc : (feedAt b q a).2 ≤
+      feedFee b (bits (limit (Fin n))) xs.toFinset.card (keys a.z.ids).card) :
+    (openBlock b q w α h p xs ys a).2 ≤
+      blockFee n b w α xs.toFinset.card ys.toFinset.card (keys a.z.ids).card := by
+  have hi := inverseWord_spec b _ q hb _ (readInt_fits a.divisor) (int_cast_ne_zero hq.out hg)
+  simp only [openBlock,hi,scaleAt_cost,wordProbe_spec,sum_const,card_univ,
+    Fintype.card_coe,Nat.nsmul_eq_mul,blockFee,openFixed,reciprocalFee,binaryFee]
+  exact Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add_right
+    (Nat.add_le_add_right (Nat.add_le_add_right hc _) _) _) _) _
+
 set_option maxHeartbeats 800000 in
 theorem openBlock_spec (hb : q ≤ 2^b) (w α : ℕ) (t : Index h p (panel N xs ys).1)
     (hg : q.Coprime (readInt (chosenRun 0 h p xs).1.divisor).natAbs) :
@@ -119,10 +137,7 @@ theorem openBlock_spec (hb : q ≤ 2^b) (w α : ℕ) (t : Index h p (panel N xs 
   constructor
   · simp only [openBlock,retainCounts,hi,hv,scaleAt_spec hb,wordProbe_spec,
       reopen,hm,render,indicator]
-  · simp only [openBlock,retainCounts,hi,hv,scaleAt_spec hb,wordProbe_spec,
-      sum_const,card_univ,Fintype.card_coe,Nat.nsmul_eq_mul,blockFee,openFixed,
-      reciprocalFee,binaryFee]
-    exact Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add_right
-      (Nat.add_le_add_right (Nat.add_le_add_right hc _) _) _) _) _
+    rfl
+  · exact openBlock_cost hb w α h p xs ys (retainCounts h p xs a) hg hc
 
 end DyadicRank.Cache.Slots.Deferred

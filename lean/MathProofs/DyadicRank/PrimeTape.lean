@@ -79,7 +79,11 @@ theorem pack_spec (b : ℕ) (qs : List ℕ) (h : ∀ q ∈ qs, q.Prime) (ht : qs
   obtain ⟨hd,hp,hc⟩ := write_spec b qs h a (by rw [hz,zero_add]; exact ht.trans_lt hf)
   have he : values (write b qs h a).data = qs := by simpa [a,values] using hd
   rw [hz,zero_add] at hp
-  exact ⟨he,by simpa [values] using congrArg List.length he,hp,by simpa [a] using hc⟩
+  have hs : (write b qs h a).data.size = qs.length := by
+    simpa [values] using congrArg List.length he
+  have hw : (write b qs h a).cost = qs.length*writeRate b L+1 :=
+    hc.trans (congrArg (· + 1) (Nat.zero_add _))
+  exact ⟨he,hs,hp,hw⟩
 
 theorem pack_space (b : ℕ) (qs : List ℕ) (h : ∀ q ∈ qs, q.Prime)
     (ht : qs.length = t) (hb : ∀ q ∈ qs, q ≤ 2^b) :

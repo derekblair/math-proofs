@@ -61,6 +61,7 @@ theorem decodeTree_spec (hb : q ≤ 2^b) (w α : ℕ) (v : Image n) (f : Tree d 
     have cy := panelCharge_le b w α (right vs) (left vs) f.2.2.2 hf.2.1
     constructor
     · simp only [decodeTree,factors,el,eu,ex,ey]
+      rfl
     · simp only [decodeTree,ex,ey]
       refine (Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add cl cu) cx) cy)
         (2*traffic w)).trans_eq ?_

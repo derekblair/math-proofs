@@ -57,7 +57,9 @@ theorem emit_spec (α : ℕ) (f : Archive d vs) (t : CountTape n L)
     u.1.cost = t.cost+loopFee n α L d (flatten d vs f).length ∧
     u.2 = guide L d vs t.pos.val f := by
   induction d generalizing vs t with
-  | zero => simp [emit,flatten,loopFee,directoryFee,guide]
+  | zero =>
+    simp [emit,flatten,loopFee,directoryFee,guide]
+    rfl
   | succ d ih =>
     simp only [flatten,List.length_append,countLength] at ht
     let l := emit α d (left vs) f.1 t
@@ -79,6 +81,7 @@ theorem emit_spec (α : ℕ) (f : Archive d vs) (t : CountTape n L)
     · simp only [emit,flatten,cy,cx,cu,cl,List.length_append,countLength,loopFee,directoryFee]
       ring
     · simp only [emit,guide,gu,gl,px,pu,pl,countLength]
+      rfl
 
 /-- Charge one descriptor length read on each pass, a sizing addition
 and two directory stores per rectangle in addition to the copy loop. -/
