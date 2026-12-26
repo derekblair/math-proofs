@@ -1009,7 +1009,8 @@ example : FastJump treeModel → FastFeedback treeModel := feedback_of_jump
 #print axioms jump_lower
 
 #eval show IO Unit from do
-  unless deletions 0 [] == [] && deletions 2 [0,4,5,6,7,2,3,1] == [0] &&
+  unless deletions 0 [] == [] && deletions 2 [0,8,9,10,11,2,3,4,5,6,7,1] == [0] &&
+      deletions 2 [2,4,5,6,7,0,1,8,9,10,3,11] == [1] &&
       deletions 2 [2,3,4,5,6,7,0,1] == [] do
     throw (IO.userError "six-cycle diagonal positions")
   let one : Raw := (2,[(1,0)])
