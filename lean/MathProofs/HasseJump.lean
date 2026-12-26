@@ -63,6 +63,16 @@ import MathProofs.HasseJump.CountTargetSpec
 import MathProofs.HasseJump.CountTargetFlags
 import MathProofs.HasseJump.CountTargetOrder
 import MathProofs.HasseJump.CountTargetCost
+import MathProofs.HasseJump.CountSeed
+import MathProofs.HasseJump.CountTip
+import MathProofs.HasseJump.CountTipCost
+import MathProofs.HasseJump.CountFork
+import MathProofs.HasseJump.CountForkCost
+import MathProofs.HasseJump.CountWrites
+import MathProofs.HasseJump.CountEmission
+import MathProofs.HasseJump.CountEmissionSpec
+import MathProofs.HasseJump.CountEmissionCost
+import MathProofs.HasseJump.CountPreparationTime
 import MathProofs.HasseJump.SignedDecisions
 import MathProofs.HasseJump.OptimalFamily
 import MathProofs.HasseJump.StarLift

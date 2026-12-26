@@ -9,7 +9,7 @@ for the unweighted problem is charged too.
 namespace HasseJump.Frontier.Transfer.Traversal
 open HasseTreedepth Param Binary Finset
 
-private theorem guess_budget (p : Poset) :
+theorem guess_budget (p : Poset) :
     let t := guess p.code
     let u := Q (universeIndex (treewidth (HasseAdj p.code.rel)))
     Q (universeIndex t) ≤ u ∧ trialBudget t ≤ u ∧ t ≤ u := by

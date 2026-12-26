@@ -28,9 +28,9 @@ theorem accepted_time (M : CostModel) :
 
 abbrev Source := Poset × Weights
 
-private def extent (x : Source) := x.1.code.N + csize x.2
+def extent (x : Source) := x.1.code.N + csize x.2
 
-private theorem input_size : PolyIn (fun x : Source => csize x) extent := by
+theorem input_size : PolyIn (fun x : Source => csize x) extent := by
   have self : PolyIn extent extent := PolyIn.self
   have n : PolyIn (fun x : Source => x.1.code.N) extent :=
     self.mono fun _ => Nat.le_add_right _ _

@@ -2104,6 +2104,85 @@ example (P : Poset) (w : Weights) (bits : Binary.Word) :
 
 end TargetAudit
 
+section EmissionAudit
+open CountProgram.Targets
+
+#check CountProgram.Targets.exact_target
+#check CountProgram.Targets.unclipped_iff
+#check CountProgram.Targets.leafLine_eq
+#check CountProgram.Targets.joinLine_eq
+#check CountProgram.Targets.writes_eq
+#check CountProgram.Targets.emitAll_eq
+#check CountProgram.Targets.template_eq
+#check CountProgram.Targets.count_template
+#check CountProgram.Targets.indexed_spec
+#check CountProgram.Targets.pts_compile
+#check CountProgram.Targets.template_time
+#check CountProgram.Targets.prefix_time
+#check CountProgram.Targets.indexed_time
+#print axioms Frontier.Transfer.Traversal.guess_budget
+#print axioms CountProgram.Targets.input_size
+#print axioms CountProgram.Targets.classCount_eq
+#print axioms CountProgram.Targets.pts_classCount
+#print axioms CountProgram.Targets.productTerm_eq
+#print axioms CountProgram.Targets.pts_productTerm
+#print axioms CountProgram.Targets.exact_target
+#print axioms CountProgram.Targets.seed_code
+#print axioms CountProgram.Targets.unclipped_iff
+#print axioms CountProgram.Targets.leafLine_eq
+#print axioms CountProgram.Targets.pts_mark
+#print axioms CountProgram.Targets.pts_leafLine
+#print axioms CountProgram.Targets.joinLine_eq
+#print axioms CountProgram.Targets.pts_joinLine
+#print axioms CountProgram.Targets.writes_eq
+#print axioms CountProgram.Targets.pts_labelRows
+#print axioms CountProgram.Targets.pts_writes
+#print axioms CountProgram.Targets.emitAll_eq
+#print axioms CountProgram.Targets.template_eq
+#print axioms CountProgram.Targets.count_template
+#print axioms CountProgram.Targets.pts_log
+#print axioms CountProgram.Targets.pts_compile
+#print axioms CountProgram.Targets.template_time
+#print axioms CountProgram.Targets.prefix_time
+#print axioms CountProgram.Targets.indexed_time
+#print axioms CountProgram.Targets.indexed_spec
+
+example (M : CostModel) : PTS M fun q : CompileInput => compile q.1 q.2.1 q.2.2 :=
+  pts_compile
+
+example (P : Poset) (w : Weights) :
+    Binary.value (prefixCount (P,w) []) =
+      (SignedDecisions.winners (signed P.code.N w) P.code.rel).card := by
+  change Binary.value (CountProgram.Guarded.count (template P w) []) = _
+  rw [count_template P w [] (Nat.zero_le _)]
+  simp [PrefixRank.fiber_nil]
+
+#eval show IO Unit from do
+  let s : State := ⟨[2,2],[false,true],[true,false]⟩
+  let bits := [false,true,false,false]
+  let empty : State := ⟨[],[],[]⟩
+  let w : Weights := ([[false,true]],[[[],[true,false]]])
+  let z : Weights := ([[false,true]],[[[],[false,false]]])
+  unless leafLine 2 w bits [0,1] (s,[]) == [] &&
+      leafLine 2 z bits [0,1] (s,[false]) ==
+        [([(true,true),(false,true),(true,true),(true,true)],1,1)] do
+    throw (IO.userError "negative edge and padded negative zero")
+  let x : CountProgram.Targets.Key := (empty,[])
+  let leaf : Sheet := (true,[],[],[x])
+  let join : Sheet := (false,[],[],[x])
+  let prog := emitAll 0 ([],[]) [leaf,leaf,join]
+  unless prog == [[([],0,0)],[([],2,0)],[([],2,2)],[([],4,0)],[([],3,1)],[([],6,0)]] do
+    throw (IO.userError "equal siblings, reversed stack and paired addresses")
+  unless joinLine [] [] [] [((empty,[true]),(2,3))] [((empty,[true,false]),(4,5))]
+      (empty,[false,true,false]) == [([],2,4)] do
+    throw (IO.userError "padded binary fork sum")
+  let p : Poset := ⟨PosetCode.empty, PosetCode.isPoset_empty⟩
+  unless prefixCount (p,([],[])) [] == [true] &&
+      CountProgram.Targets.indexed (p,([],[])) (true,[]) == ([],[]) do
+    throw (IO.userError "end-to-end empty query and recovery")
+
+end EmissionAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -2253,5 +2332,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 242 || decls == 0 then throwError "Expected 242 project modules, found {mods}"
+  if mods != 252 || decls == 0 then throwError "Expected 252 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
