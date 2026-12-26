@@ -54,7 +54,8 @@ theorem small_side {X Y : Finset Point}
     Y.card ≤ 4 ∧ Independent A Y := by
   have upper (v) (i : v ∈ X) : load A w (supportOf w) v ≤ ∑ y ∈ Y, w y :=
     sum_le_sum_of_subset (sub v i)
-  obtain ⟨four,margin⟩ := side_margin eq (max_cost upper) near
+  obtain ⟨four,margin⟩ := side_margin eq
+    (max_cost (A := A) (w := w) (U := supportOf w) (X := X) (Y := Y) upper) near
   obtain ⟨a,ha,full⟩ := find_full sub
     (fun y j => show 0 < w y from (mem_filter.mp (sy j)).2) (by omega)
   refine ⟨?_,(neighbors_independent h.tf (mem_univ a)).subset

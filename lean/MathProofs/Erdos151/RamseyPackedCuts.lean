@@ -93,6 +93,7 @@ theorem verify_chunk (tests : List (ℕ × ℕ)) (codes : List ℕ)
   obtain ⟨mem,pass⟩ := List.mem_filter.mp hit
   rw [chooseRows,List.mem_flatMap] at mem
   obtain ⟨a,i,tail⟩ := mem
+  unfold Numbered
   apply lookup ok
   unfold chunk
   refine List.mem_filter.mpr ⟨List.mem_flatMap.mpr ⟨a,?_,tail⟩,pass⟩

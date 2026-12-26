@@ -32,6 +32,7 @@ private theorem contact_sum (A : SimpleGraph Point) (L : Point → Label) :
   rw [← mul_sum]
   simp only [zeroWt,ite_mul,one_mul,zero_mul]
 
+set_option maxHeartbeats 800000 in
 /-- The weighted sum and the blank mass count both directions. -/
 theorem balanced_ledger (h : Rows A L) (c : CoversBlanks A L) :
     edgeTotal A L + 2 * fees A L + mass A (blank L) ≤
