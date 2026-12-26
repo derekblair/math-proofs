@@ -457,34 +457,47 @@ for the same machine. The [verification record](../../../VERIFY-187.md#tranche-3
 lists the [polynomial checks](check-time-bounds.py), pending [Lean simulations](../../../lean/HasseCoverChecks.lean)
 and [full audit procedure](check-machine.py).
 
-### Testing for an empty core before interpolation
+### When the core determines the coefficient
 
-**Tranche 34 is PARTIAL, UNVERIFIED.** The original grid controller
-would allocate $8\cdot 66283^3$ unary width cells even on the one-bit
-input for the empty poset. The new [adaptiveMachine](HasseCoreDispatch.lean)
-tests the core length already on the order loop's stack before building
-the grid. It takes no extra input. A nonempty core costs one test and
-uses the original interpolation stage.
+**Tranche 35 is PARTIAL, UNVERIFIED.** The original grid controller
+would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
+input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
+uses the core length $h$ from the greedy scan and the label count $n$
+from the input header. Neither a cover nor its size is supplied.
 
-An [empty cover](HasseEmptyOrder.lean) excludes every strict comparison
-because the first step of any saturated chain is a Hasse edge. All $n!$
-permutations are extensions. The single order has census $[n]$, so
-cancelling its nonzero factorial gives coefficient one. The machine
-writes that one in $n^2+2$ bits and rejoins the common factorial,
-accumulation and output stages.
+* If $h=0$, every permutation is an extension. A strict comparison
+  would start a saturated chain with a Hasse edge missed by the
+  [empty cover](HasseEmptyOrder.lean). The sole word has coefficient
+  one and the census $[n]$ contributes $n!$. This test runs first,
+  including at $n=0$.
+* If $h=n>0$, restricting an extension to the core keeps the whole
+  list. Each [valid order](HasseFullOrder.lean) therefore has exactly
+  one extension. Its coefficient and the product of its census
+  factorials are natural numbers with product one, so both equal one.
+* If $0<h<n$, the program runs the original paired interpolation.
+  The [comparison](HasseCoreProbe.lean) restores both unary counters
+  and consumes its flag. The two tests together cost $3h+5$ transitions.
 
-The [proposed budget](HasseDispatchTime.lean) for this branch including
-cover search and halt is at most $285(n+1)L^2$. For the full machine
-`adaptiveCountingTime` keeps the quartic exponent by increasing the
-per-round multiplier by 11 before applying the order bound.
-`adaptiveCountingFPT` targets the original proposition.
+Both shortcuts write one at width $n^2+2$. All three paths share the
+factorials, addition, cleanup and binary output. Put $L=n^2+n+1$.
+The proposed budgets through halt are $285(n+1)L^2$ for an empty core
+and [$(51+238(2k)^{2k})L^3$ for a full core](HasseFullTime.lean).
+In the second estimate $n=h\le 2k$ pays for all $n^n$ trials, including
+those rejected by the order filter. The [uniform estimate](HasseDispatchTime.lean)
+still allows $11(n+1)^2$ extra transitions per round. It gives
+`adaptiveCountingTime` at exponent four and `adaptiveCountingFPT` for the
+original target.
 
-[Replay](HasseStackReplay.lean) records writes to every stack and charges
-the last transition to halt. The [controller lemmas](HasseControllerReplay.lean)
-relate the resulting checks to both programs. The [new Lean cases](../../../lean/HasseCoverChecks.lean)
-specify complete runs on six antichains and two prefix checks of the
-costly grid path. They await execution. See the [current verification record](../../../VERIFY-187.md#tranche-34-empty-core-dispatch-and-replay)
-for the size audit, finite checks and bakkie procedure.
+The [Python interpreter](check_flow.py) checks all 243 labelled posets
+through four labels with the [record tests](check-system-records.py).
+It reaches halt on 5 empty cores and 102 nonempty full cores. On the 136
+remaining inputs it compares every stack with the original program at
+the first grid call. A separate coefficient calculation checks the census
+at that point. The [Lean driver](../../../lean/HasseCoverChecks.lean) specifies
+nine [complete runs](HasseControllerReplay.lean) and two grid prefixes.
+All Lean checks and a complete run through the original interpolation path
+remain pending. See the [verification record](../../../VERIFY-187.md#tranche-35-full-core-dispatch-and-clocks)
+for the size audit, predicted clocks and bakkie procedure.
 
 ## Near-optimal jump score histograms
 
