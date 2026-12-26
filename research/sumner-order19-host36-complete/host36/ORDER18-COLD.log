@@ -1,0 +1,23 @@
+START_CREATED_NS 1796169415861466621
+FINAL_WRITE_NS 1796170606224285101
+ELAPSED_S 1190.36281848
+WORK_DISK_BYTES 284093261
+COLD_MAX_RSS not instrumented for entire run
+SEPARATE STANDALONE EXACT 9-ROW WIDTH8 REPLAY host34width8 elapsed_s=32.477130 maxRSS_kB=453672
+8 open 1 exact-adaptive-passes 37829 model-checks 890550
+12 open 7 exact-adaptive-passes 77696 model-checks 401964
+13 open 0 exact-adaptive-passes 16245 model-checks 378636
+14 open 0 exact-adaptive-passes 2513 model-checks 12702
+15 open 0 exact-adaptive-passes 172 model-checks 688
+16 closed before adaptive
+checked actual host34 all leaf 8
+checked actual host34 all leaf 9
+checked actual host34 all leaf 10
+checked actual host34 all leaf 11
+checked actual host34 all leaf 12
+checked actual host34 all leaf 13
+checked actual host34 all leaf 14
+checked actual host34 all leaf 15
+Remaining 8 on excluded certificate ledger: verified L8 hand repair and L12 exact Hall by replay wrapper.
+First/last strata proved separately: 2–7 and 17.
+ORDER18-HOST34 COMPLETE

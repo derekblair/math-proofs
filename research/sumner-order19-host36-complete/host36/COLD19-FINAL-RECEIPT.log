@@ -1,0 +1,10 @@
+rows=26611 modulus=2 max=13493
+{"target":36,"raw":26611,"distinct":25549,"checked":100389,"open":7,"acc":{"3":[2066,4132],"4":[23295,93180],"5":[181,3077]}}
+COLD MATCH exact unbatched raw/score/Hall/open IDs all 138 shards, alternate signed re-key
+cold19-prefix elapsed_s=703.348965 maxRSS_kB=264804
+width 7 input 25 passed 20 checks 26860 open 5
+cold19-width7 elapsed_s=11.262048 maxRSS_kB=239796
+width 8 input 5 passed 5 checks 125480 open 0
+cold19-width8 elapsed_s=38.917651 maxRSS_kB=284048
+COLD_DATA_BYTES 1621833280
+ORDER19-HOST36 INDEPENDENT COLD MATCH, ZERO OPEN
