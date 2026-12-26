@@ -21,7 +21,7 @@ theorem quiet_blocks (hk : G.CliqueFree 4) (p : TriangleFreeOn G P)
   let H := inside G (Z ∪ (P ∪ Q))
   let A : SimpleGraph V := {
     Adj u v := G.Adj u v ∧ ((u ∈ P ∧ v ∈ P) ∨ (u ∈ Q ∧ v ∈ Q))
-    symm := ⟨fun _ _ e => ⟨e.1.symm,e.2.imp And.symm And.symm⟩⟩
+    symm := ⟨fun _ _ e => ⟨e.1.symm,e.2.imp (fun h => h.symm) (fun h => h.symm)⟩⟩
     loopless := ⟨fun _ e => e.1.ne rfl⟩ }
   let B : SimpleGraph V := {
     Adj u v := H.Adj u v ∧ ¬ A.Adj u v

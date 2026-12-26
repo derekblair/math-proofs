@@ -1,0 +1,131 @@
+import MathProofs.Erdos151.RamseyLiveTriangle
+
+/-! Two nonadjacent active vertices suffice at both 34 and 41.
+With only one active vertex the sole remaining cutoff is 36. -/
+noncomputable section
+open Finset
+open scoped Classical
+namespace Erdos151.ActiveCuts
+
+variable {V : Type*} [Fintype V] {G F : SimpleGraph V} {R : Finset V}
+  {x y : V} {k m : ℕ}
+
+theorem quiet_degree (bad : ¬ FreeIn G R (k+2)) (ram : ∀ S : Finset V, RamseyOn S m (k+1))
+    (u : x ∈ R) (p : Quiet G R x) : R.card ≤ m + (R.filter (Lone G x)).card := by
+  obtain ⟨A,B,c,no⟩ := p.on_set
+  have sub : neighborsIn (augment G A) R x ⊆ R.filter (Lone G x) := by
+    intro w i
+    obtain ⟨a,b⟩ := mem_neighbors.mp i
+    exact mem_filter.mpr ⟨a,b.resolve_left (no w)⟩
+  have := ((c.augmented_thin (k := k+1) bad).away u).excludes (ram _)
+  have := dual_size (G := augment G A) u
+  have := card_le_card sub
+  omega
+
+theorem small_live (hk : G.CliqueFree 4) (bad : ¬ FreeIn G R (k+2))
+    (ram : ∀ S : Finset V, RamseyOn S m (k+1)) (n : m + 4 ≤ R.card) (cap : k+1 ≤ 9)
+    (tf : TriangleFreeOn G (R.filter fun w => 8 ≤ (liveLink G R w).card)) :
+    ∀ w ∈ R, (liveLink G R w).card ≤ 7 := by
+  let T := R.filter fun w => 8 ≤ (liveLink G R w).card
+  intro w i
+  by_contra! many
+  have u : w ∈ T := mem_filter.mpr ⟨i,many⟩
+  have p := quiet_exceptional hk u (filter_subset _ _) tf (by
+    intro z j out
+    by_contra! a
+    exact out (mem_filter.mpr ⟨j,a⟩))
+  have := quiet_degree bad ram i p
+  have := live_size G R w
+  have := degree_cap (k := k+1) hk bad w
+  omega
+
+theorem low41 (hk : G.CliqueFree 4) (n : 41 ≤ R.card) (bad : ¬ FreeIn G R 10) :
+    ∀ w ∈ R, (liveLink G R w).card ≤ 7 := by
+  have col : ColorableOn G R := Classical.byContradiction fun c => bad (ten_of_uncolored hk n c)
+  exact small_live (k := 8) hk bad ramsey_nine n (by decide)
+    (exceptional_tf hk col bad n (filter_subset _ _) (fun _ i => (mem_filter.mp i).2))
+
+theorem low34 (hk : G.CliqueFree 4) (n : 34 ≤ R.card) (bad : ¬ FreeIn G R 9) :
+    ∀ w ∈ R, (liveLink G R w).card ≤ 7 := by
+  have col : ColorableOn G R := Classical.byContradiction fun c => bad (uncolored34 hk n c)
+  obtain ⟨A,B,c⟩ := col
+  let T := R.filter fun w => 8 ≤ (liveLink G R w).card
+  have s : T ⊆ R := filter_subset _ _
+  have four {C D} (h : GoodOn G R C D) {v} (i : v ∈ T) :
+      (neighborsIn (augment G C) R v).card ≤ 4 := by
+    have := (mem_filter.mp i).2
+    have := live_size G R v
+    have := degree_cap (k := 8) hk bad v
+    have := combined_degree h (s i)
+    have := ((h.flip.augmented_thin (k := 8) bad).away (s i)).excludes (ramsey_eight_counting _)
+    have := dual_size (G := augment G D) (s i)
+    omega
+  have meet {C D} (h : GoodOn G R C D) {v w} (i : v ∈ T) (j : w ∈ T) (ne : v ≠ w) :
+      (augment G C).Adj v w := by
+    by_contra no
+    have a : w ∈ dual (augment G C) R v := mem_dual.mpr ⟨s j,ne.symm,no⟩
+    have := (h.augmented_thin (k := 8) bad).second_bound (s i) a ramsey_seven
+    have := four h i
+    have := four h j
+    omega
+  apply small_live (k := 7) hk bad ramsey_eight_counting n (by decide)
+  intro v w z i j _ a b d
+  have live : ¬ Lone G v w := fun f => f.2 ⟨z,b,d⟩
+  exact c.disjoint (s i) (s j) ((meet c i j a.ne).resolve_right live)
+    ((meet c.flip i j a.ne).resolve_right live)
+
+theorem double_transfer (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
+    (u : x ∈ active F R) (v : y ∈ active F R) (ne : x ≠ y) (no : ¬ G.Adj x y)
+    (ram : ∀ S : Finset V, RamseyOn S m (k+1)) (n : m+10 ≤ R.card)
+    (low : ¬ FreeIn G R (k+3) → ∀ w ∈ R, (liveLink G R w).card ≤ 7) :
+    FreeIn G R (k+3) := by
+  by_contra bad
+  have i := active_sub F R u
+  have j := active_sub F R v
+  obtain ⟨A,B,c,quiet⟩ := quiet_two hk i j no (low bad)
+  have h : GoodOn G R A B :=
+    ⟨c.red.trans inside_le,c.blue.trans inside_le,
+      fun _ _ _ _ _ _ => c.redFree (mem_univ _) (mem_univ _) (mem_univ _),
+      fun _ _ _ _ _ _ => c.blueFree (mem_univ _) (mem_univ _) (mem_univ _),
+      fun _ _ a b e => c.cover (mem_univ _) (mem_univ _) ⟨e,a,b⟩,
+      fun _ _ _ _ => c.disjoint (mem_univ _) (mem_univ _)⟩
+  have small {w} (a : w ∈ active F R) (b : w ∈ ({x,y} : Finset V)) :
+      (neighborsIn (augment G A) R w).card ≤ 4 := by
+    obtain ⟨_,z,e⟩ := mem_filter.mp a
+    apply le_trans _ (lone_four core hk bd e R)
+    apply card_le_card
+    intro r t
+    obtain ⟨f,g⟩ := mem_neighbors.mp t
+    exact mem_filter.mpr ⟨f,g.resolve_left (quiet w b r)⟩
+  have away : y ∈ dual (augment G A) R x :=
+    mem_dual.mpr ⟨j,ne.symm,fun e => no (augment_le h.red e)⟩
+  have := (h.augmented_thin (k := k+2) bad).second_bound i away ram
+  have := small u (mem_insert_self _ _)
+  have := small v (by simp)
+  omega
+
+theorem double34 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G) (n : 34 ≤ R.card)
+    (u : x ∈ active F R) (v : y ∈ active F R) (ne : x ≠ y) (no : ¬ G.Adj x y) :
+    FreeIn G R 9 :=
+  double_transfer (k := 6) core hk bd u v ne no ramsey_seven n (low34 hk n)
+
+theorem double41 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G) (n : 41 ≤ R.card)
+    (u : x ∈ active F R) (v : y ∈ active F R) (ne : x ≠ y) (no : ¬ G.Adj x y) :
+    FreeIn G R 10 :=
+  double_transfer (k := 7) core hk bd u v ne no ramsey_eight_counting (by omega) (low41 hk n)
+
+theorem single41 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
+    (nine : ∀ S : Finset V, RamseyOn S 36 9) (n : 41 ≤ R.card)
+    (a : ActiveIn F R) : FreeIn G R 10 := by
+  obtain ⟨v,i,w,e⟩ := a
+  by_contra bad
+  have p := quiet_exceptional (Z := {v}) hk (mem_singleton_self _)
+    (singleton_subset_iff.mpr i) (by
+      intro x y z h j _ f
+      exact (f.ne ((mem_singleton.mp h).trans (mem_singleton.mp j).symm)).elim)
+    (fun z m _ => low41 hk n bad z m)
+  have := quiet_degree (k := 8) bad nine i p
+  have := lone_four core hk bd e R
+  omega
+
+end Erdos151.ActiveCuts
