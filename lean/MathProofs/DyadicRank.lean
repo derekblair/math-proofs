@@ -152,6 +152,7 @@ import MathProofs.DyadicRank.Barrel
 import MathProofs.DyadicRank.OverlayPorts
 import MathProofs.DyadicRank.OverlayWriter
 import MathProofs.DyadicRank.OverlayTick
+import MathProofs.DyadicRank.OverlayLoop
 import MathProofs.DyadicRank.WorkspaceInit
 import MathProofs.DyadicRank.ProjectionReuse
 import MathProofs.DyadicRank.DirectStream
