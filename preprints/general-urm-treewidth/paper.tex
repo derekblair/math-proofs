@@ -24,10 +24,12 @@ exclusion-first indexing. Further drafts construct incidence maps
 throughout a chosen derivation and evaluate the signed scores and
 histogram residues on bounded binary words. For each such tree and
 weight width a further draft gives one fixed program for all masks
-and weights, with gate and register access bounds. The formalization
-is partial and the drafts are \textbf{unverified}.
-Compilation, axiom checks and kernel replay are pending. The passage
-from local work counts to bit time is a written argument only.
+and weights, with gate and register access bounds. A binary encoding
+of that program gives gate counts through both index maps for a
+fixed list of edge positions. The formalization is partial and the
+drafts are \textbf{unverified}. Compilation, axiom checks and kernel
+replay are pending. Uniform assembly and the full bit-time bound
+remain written arguments.
 
 A matching is \emph{uniquely restricted} if it is the unique perfect matching
 of its induced endpoint graph. The weighted version maximizes the sum
@@ -1815,9 +1817,101 @@ The stack holds $r$ cells of $1+s+k$ bits at the end. Each access
 returns the same value as the numbered reference. The same program
 serves all the conditioned counts for ranking and unranking.
 The requirement test for nonedges, score filter, sum of fields and
-index arithmetic are separate. Cell visits count register reads.
-Input access, encoding the addresses, assembling the program and
-a full bit-time simulation remain part of the written argument.
+index arithmetic are separate from this register count.
+
+\paragraph{A program supplied in bits (unverified Lean draft).}
+Number the $m$ introduced edges once. Give each a required bit,
+an allowed bit and a biased $s$-bit weight, in that order. Thus
+the evaluator has $m(2+s)$ input bits in addition to the program.
+For pairs outside this list use two false bits and biased zero.
+The schedule reads exactly the masks and weights at introduced
+edges, so this restriction leaves the instructions unchanged.
+As before, a required nonedge must be rejected externally.
+
+Put $c=1+s+k$. After $j$ results, encode a pin by a $c$-bit
+literal followed by $m$ edge selectors and $j$ register selectors.
+Within the literal the presence bit precedes the objective and
+residue, each least significant bit first. Start with the literal,
+scan the edge selectors from last to first, then scan the register
+selectors in the same direction. An edge switch offers the allowed
+bit and weight together with the literal residue. A register switch
+offers its entire cell. A false control retains the previous value.
+All-zero selectors therefore give the literal, and a single set
+bit gives the named input or register. The newest result has index
+zero. This also defines a value for arbitrary selector strings.
+
+Write two opcode bits (skip, competition) and two such pins per
+instruction. A skip puts its constant data and edge selector on
+the left pin. Scan the left edge selectors a second time, now
+offering the required bit with those constant data. Complement
+the resulting presence bit. In parallel compute both the product
+and the competition of the ordinary pin values, select between
+them with the second opcode bit and select the skip result with
+the first. Induction on the records gives the same register contents
+as the indexed program. Append a single output pin, including when
+$r=0$. Splitting the bit string at these fixed offsets recovers
+each encoded field. No dynamic address calculation enters the circuit.
+
+Each full switch costs $3c$ gates. Instruction $j$ uses
+$3m+2j+2$ switches and $P+A'+1$ further gates. The last pin
+uses $m+r$ switches. Summing record lengths and gate counts gives
+\[
+\begin{aligned}
+ U(r)&=r^2+2r+(2r+1)(c+m) &&\text{program bits},\\
+ F(r)&=r(P+A'+1)+3c\bigl(r^2+(3m+2)r+m\bigr) &&\text{gates}.
+\end{aligned}
+\]
+These formulas count even inactive paths. The dimensions determine
+the wiring, so $F(r)$ holds for every program string of that length.
+For the compiled string the final cell supplies feasibility, the
+optimum and the histogram. Both costs are bounded by the respective
+formulas at $G_*$.
+
+\paragraph{Indexing on bit strings (unverified Lean draft).}
+Assume the initial query is feasible. Keep its score bus as a
+reference. Fix a decision list of $\ell$ positions in the edge
+numbering, with repetitions permitted. The extra requirements
+$Q$ are introduced edges and the extra allowed set $D'$
+is covered by $Q$ and the decision positions. Use $d=m+1$ bits
+for every count and index. To probe, combine the two masks with
+the initial masks by $m$ ORs and $m$ ANDs and run the encoded
+program. Compare its score with the reference in both directions.
+Two ANDs conjoin the comparisons with presence. Mask each of the
+$d$ fields by one size selector, add the masked fields starting
+from zero, and mask the sum by the conjunction. Use all selectors
+for the total, a single selector for a size, and none for a size
+above $m$. On a feasible result the sum and every partial sum
+are at most $2^m$, by containment in the powerset of the edges.
+An absent result is masked out regardless of the intermediate sums.
+The gate cost of a probe is
+\[
+ C(r)=2m+F(r)+12s+2+6d^2+d .
+\]
+
+For unranking let $x$ be the current index and $y$ the exclusion
+count. The low word and carry of $x+\overline y+1$ represent the
+integer $x+2^d-y$. A carry selects inclusion and the low word
+$x-y$. Otherwise retain $x$ and exclude the edge. Inversion,
+addition and selection cost $9d$ gates. For ranking the target
+membership bit selects inclusion. Mask the exclusion count by it
+and add to the suffix rank for $6d$ gates. Every suffix fits
+because the terms are nonnegative and a valid rank is below
+the family size. In either direction patch a fixed position of
+the mask wires and use two $m$-bit selections to update them.
+One branch continues and exactly one exclusion probe runs per
+position. Including the initial solve, the costs are
+\[
+ \begin{aligned}
+ \text{unranking}\quad & F(r)+\ell\bigl(C(r)+6m+9d\bigr),\\
+ \text{ranking}\quad & F(r)+\ell\bigl(C(r)+6m+6d\bigr).
+ \end{aligned}
+\]
+The probe returns the number in the original optimum family under
+the extra masks. Induction therefore identifies the two circuits
+with the exclusion-first maps. Valid indices and matching bit
+vectors are inverse images in both directions. The empty family
+has no valid index. The formulas charge binary gates with fixed
+wires, constants and fan-out free.
 
 \paragraph{Bit implementation on a supplied decomposition (written only).}
 Let $N$ be the binary input length including the explicit graph,
@@ -1879,8 +1973,12 @@ current length to obtain the backwards index. Operand indices need
 at most $O(1+\log(G_*+1))$ bits. For each later call even scanning
 the program and input as well as the stack for every instruction
 costs only a polynomial in $G_*+N+b$. This also gives the claimed
-exponent. A Lean refinement to bit operations, including the prices
-of these loops, is open.
+exponent. Alternatively, expand each reference into the selector
+arrays above. Even a scan of the edge list per reference and a
+full pass over each selector array takes polynomial time in
+$G_*+N+b$. The gate bounds start with the bit inputs and an
+assembled program. Pricing the construction loops and implementing
+the wiring on a sequential bit machine remain open in Lean.
 
 \section{Count exact binary-weight optima without interpolating weights}
 
@@ -2040,6 +2138,17 @@ the twelve programs agreed on every query, visiting 36,926,374
 cells across the replays. Cached answers gave 680 index round trips.
 The two implementations share the slot and branch generation.
 
+A binary program replay on these twelve trees used $B=7$.
+The programs occupied 2,521,512 bits in total and the evaluator
+charged 203,396,244 gates summed once per tree. All 438,678
+intermediate cells across 924 queries agreed with the fixed Boolean
+circuits, including the payloads of 238,108 disabled cells. A second
+replay used cached answers at full gate price. Literal enumeration
+agreed on 267,020 probes and 6,532 round trips through both index
+maps. This includes repeated decision positions and checks on
+empty families. The replays share the structural compiler and
+elementary arithmetic gates.
+
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
 given per-matching cancellation. Exact conditioned counts give an
@@ -2056,7 +2165,8 @@ projection signs: for nested sets of values the two successive losses
 are disjoint and their union is the total loss. The link to actual
 numbered positions and the resulting histogram and indexing statements
 are unverified drafts, as are the schedule-wide incidence maps and
-the fixed circuits and register programs. A bit-level implementation proof, construction of a nice
+the fixed circuits, register programs and binary evaluation and
+indexing bounds. A uniform bit-time proof, construction of a nice
 decomposition from a general decomposition and generation of random
 bits remain open in Lean.
 We make no priority or arbitrary binary-weight exact counting claim.
