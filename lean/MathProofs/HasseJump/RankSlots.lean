@@ -35,8 +35,7 @@ theorem legal_iff (p : Rule V) :
 theorem tied_union (L R : Arcs V) (f : V → ℕ) :
     tied (unionR L R) f = unionR (tied L f) (tied R f) := by
   funext x y
-  unfold tied unionR
-  cases L x y <;> cases R x y <;> simp
+  exact Bool.and_or_distrib_right (L x y) (R x y) (decide (f x = f y))
 
 variable [DecidableEq V] [Fintype V] {A : Finset V} {b : List V}
 
@@ -70,14 +69,16 @@ theorem slots_of_union {S T : Arcs V}
   simp only [stateOf,Bool.and_eq_true,Bool.not_eq_true']
   constructor
   · apply Bool.eq_false_iff.mpr
-    rw [Bool.and_eq_true,inBits_getD' hk',inBits_getD' hk',decide_eq_true_eq,decide_eq_true_eq]
-    rintro ⟨⟨y,a⟩,⟨z,c⟩⟩
+    intro both
+    simp only [Bool.and_eq_true,inBits_getD' hk',decide_eq_true_eq] at both
+    obtain ⟨⟨y,a⟩,⟨z,c⟩⟩ := both
     have e := hi b[k] y z (unionR_true.mpr (.inl a)) (unionR_true.mpr (.inr c))
     subst z
     exact Bool.eq_false_iff.mp (dis _ _ a) c
   · apply Bool.eq_false_iff.mpr
-    rw [Bool.and_eq_true,outBits_getD' hk',outBits_getD' hk',decide_eq_true_eq,decide_eq_true_eq]
-    rintro ⟨⟨y,a⟩,⟨z,c⟩⟩
+    intro both
+    simp only [Bool.and_eq_true,outBits_getD' hk',decide_eq_true_eq] at both
+    obtain ⟨⟨y,a⟩,⟨z,c⟩⟩ := both
     have e := ho b[k] y z (unionR_true.mpr (.inl a)) (unionR_true.mpr (.inr c))
     subst z
     exact Bool.eq_false_iff.mp (dis _ _ a) c
@@ -91,7 +92,10 @@ theorem legal_union (nd : b.Nodup) (apart : Apart b L R) (p : Rule V) :
     Legal p (unionR L R) f ↔ Legal p L f ∧ Legal p R f ∧
       compat (stateOf (tied L f) b f) (stateOf (tied R f) b f) = true := by
   have check : Checks p (unionR L R) f ↔ Checks p L f ∧ Checks p R f := by
-    simp only [Checks,unionR_true,or_imp,forall_and]
+    constructor
+    · exact fun h => ⟨fun x y a => h x y (unionR_true.mpr (.inl a)),
+        fun x y a => h x y (unionR_true.mpr (.inr a))⟩
+    · exact fun h x y a => (unionR_true.mp a).elim (h.1 x y) (h.2 x y)
   constructor
   · rintro ⟨c,o,i⟩
     rw [tied_union] at o i

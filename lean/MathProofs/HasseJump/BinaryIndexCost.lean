@@ -162,7 +162,7 @@ theorem run_time (n : PTS M m) (b : PTS M mode) (a : PTS M arg) (call : M.Runs a
       (time x _ w))
   have total : (path.map (fun p => t (x,p))).sum ≤
       (path.map (fun _ => budget x + T x)).sum := List.sum_le_sum each
-  have len : path.length = m x := (foldAccs_length _ _ _).trans (List.length_range _)
+  have len : path.length = m x := (foldAccs_length _ _ _).trans List.length_range
   rw [sum_map_const',len,Nat.mul_add] at total
   change u x + ((path.map (fun p => t (x,p))).sum + (List.range (m x)).length + 1) ≤
     u x + (m x * budget x + m x + 1) + m x * T x

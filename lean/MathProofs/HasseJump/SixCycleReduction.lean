@@ -48,10 +48,8 @@ theorem target_jump :
     obtain ⟨U,_,eq⟩ := exists_inducedDAG_eq_maxInducedDAG x.graph
     rw [← eq]
     simpa only [Fintype.card_fin] using card_le_univ U
-  unfold jumpNumber
-  rw [target_size]
-  change _ - maxBumps (R := x.target.rel) univ = _
-  rw [target_bumps,dfvs,Fintype.card_fin]
+  change x.reduce.val.code.N - 1 - maxBumps (R := x.target.rel) univ = _
+  rw [x.target_bumps,x.target_size,dfvs,Fintype.card_fin]
   omega
 
 theorem decode_jump : decode x.raw (jumpNumber x.reduce.val) = dfvs x.graph := by

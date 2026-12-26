@@ -1,6 +1,6 @@
 import MathProofs.HasseJump.SlotExtract
 import MathProofs.HasseJump.SlotProduct
-import Mathlib.Data.Fintype.Sigma
+import Mathlib.Data.Fintype.BigOperators
 
 /-! # Realizing the interpolation grid with private leaves
 
@@ -67,7 +67,7 @@ theorem multiplicity_copyOwner (A B : Finset (V × Bool)) (a b : ℕ) (q : V × 
 
 omit [DecidableEq V] in
 theorem free_iff_bit (S : V → V → Bool) (q : V × Bool) : Free S q ↔ bit q S = false := by
-  rw [Bool.eq_false_iff,bit,decide_eq_true_eq]
+  rw [bit,decide_eq_false_iff_not]
   constructor
   · rintro h ⟨y,e⟩
     exact Bool.eq_false_iff.mp (h y) e

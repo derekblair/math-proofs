@@ -108,9 +108,8 @@ theorem extensions_of_minJump {M : CostModel} (h : FPTComputable M forests count
   refine ⟨_,M.of_eq (M.comp make run) (fun x => (query_count x).symm),
     fun k => g k + f (2*k) * 2^e,b+e,fun x => ?_⟩
   have q : t (query x) ≤ f (2 * stars.param x) * 2^e * (stars.size x + 1)^e := by
-    have hv := bound (query x)
-    rw [query_param,query_size] at hv
-    refine hv.trans ?_
+    have hv := congrArg₂ (fun k n : ℕ => f k * (n+1)^e) (query_param x) (query_size x)
+    refine (bound (query x)).trans (hv.le.trans ?_)
     rw [mul_assoc,← mul_pow]
     exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) e)
   rw [add_mul]

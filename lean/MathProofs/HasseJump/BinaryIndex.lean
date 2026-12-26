@@ -117,7 +117,7 @@ private theorem rank_walk {A : Type} (bit : E → A → Bool) (x : A) (es : List
       let rest := es.map (fun a => bit a x)
       let arg := p ++ (bit e x :: rest)
       have read : arg.getD p.length false = bit e x := by
-        simp [arg,List.getD,List.getElem?_append_right le_rfl]
+        simp [arg,List.getD]
       let edge := Binary.add lo (ask (p ++ [false]))
       have take : step ask false arg (p,lo) k =
           (p ++ [bit e x],bif bit e x then edge else lo) := by
@@ -135,13 +135,13 @@ A family member is guaranteed only for an in-range index. -/
 theorem seek_eq (h : Answers ask es count) (i : Word) :
     (run ask es.length true i).1 = PrefixRank.unrank count es [] (value i) := by
   simpa [run,Binary.value] using
-    seek_walk i es (List.range es.length) (List.length_range _) [] [] [] (Rest.start h)
+    seek_walk i es (List.range es.length) List.length_range [] [] [] (Rest.start h)
       (Nat.zero_le _)
 
 theorem rank_eq {A : Type} (bit : E → A → Bool) (x : A) (h : Answers ask es count) :
     value (run ask es.length false (es.map fun e => bit e x)).2 =
       PrefixRank.rank bit count x es [] := by
   simpa [run,Binary.value] using
-    rank_walk bit x es (List.range es.length) (List.length_range _) [] [] [] (Rest.start h)
+    rank_walk bit x es (List.range es.length) List.length_range [] [] [] (Rest.start h)
 
 end HasseJump.BinaryIndex

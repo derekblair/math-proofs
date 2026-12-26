@@ -146,7 +146,9 @@ theorem nextGuess_time (M : CostModel) :
   have test := Probe.pts_test (p.comp pts_N) (p.comp pts_coverRows) t v.snd'
     (fun q => q.property)
   refine (pts_switch test t (t.add (PTS.const 1))).of_eq fun q => ?_
-  simp only [Probe.test_cover,nextGuess,checkGuess]
+  let t₀ := q.val.1.2.1
+  exact congrArg (fun ok : Bool => if ok then t₀ else t₀+1)
+    (Probe.test_cover q.val.1.1.code t₀).symm
 
 theorem guess_time (M : CostModel) :
     ∃ time, M.Runs (fun p : Poset => guess p.code) time ∧

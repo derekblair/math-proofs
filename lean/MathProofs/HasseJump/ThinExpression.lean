@@ -12,8 +12,14 @@ open Finset HasseTreedepth SixCycle Clique
 
 abbrev Palette (q : ℕ) := Option (Keys (Names q))
 
+-- Resolve equality on the two banks before instantiating K with the
+-- nested sums of row and separator names. Sweep uses this same instance.
+scoped instance keysDecidableEq (K : Type) [DecidableEq K] : DecidableEq (Keys K) :=
+  inferInstance
+
 theorem card_palette (q : ℕ) : Fintype.card (Palette q) = 8*q+7 := by
-  rw [Palette,Fintype.card_option,card_keys,card_names]
+  refine (Fintype.card_option (α := Keys (Names q))).trans ?_
+  rw [card_keys,card_names]
   omega
 
 variable {q m : ℕ} (I : Input q m)
@@ -29,11 +35,12 @@ theorem expression_spec {n : ℕ} (num : ↥((graph I).arcs) ↪ Fin n)
       t.Presents true (Covers (rel (graph I))) ∧
       t.Presents false (HasseAdj (rel (graph I))) := by
   have meet := layout_rel (graph I) (source q m) num (source_graph I)
-  obtain ⟨lin,len,d,u⟩ := Sweep.emit_spec _ _ meet (liftIrrefl _) l nd all
-  refine ⟨lin,len,⟨d.1,d.2.1,?_⟩,u.1,u.2.1,?_⟩
-  · exact fun x y => (d.2.2 x y).trans (covers_lift _).symm
-  · intro x y
-    exact (u.2.2 x y).trans (or_congr (covers_lift _).symm (covers_lift _).symm)
+  obtain ⟨lin,len,d,u⟩ := Sweep.emit_spec _ (rel (graph I)) meet
+    (liftIrrefl (cross (graph I))) l nd all
+  have cov (x y : Vertex (graph I)) : rel (graph I) x y ↔ Covers (rel (graph I)) x y :=
+    (covers_lift (cross (graph I))).symm
+  exact ⟨lin,len,⟨d.1,d.2.1,fun x y => (d.2.2 x y).trans (cov x y)⟩,
+    u.1,u.2.1,fun x y => (u.2.2 x y).trans (or_congr (cov x y) (cov y x))⟩
 
 /-- One query suffices for the two interpretations of the expression.
 The same target also has small pathwidth and treewidth. -/

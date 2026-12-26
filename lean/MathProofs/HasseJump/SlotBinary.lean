@@ -123,7 +123,7 @@ theorem indexed_time {A : Type} [Code A] {M : CostModel}
     have bound : csize (result x) ≤ 9*m x+6 :=
       BinaryIndex.cursor_size (m := m x) (ask := reply (term x) (j x))
         (fun w _ => (reply_length (term x) (j x) w).le) true (index x) (List.range (m x))
-        (List.length_range _).le
+        List.length_range.le
     exact Nat.add_le_add_right (Nat.add_le_add_left bound _) _
   have finish : PTS M fun q : PosetCode × BinaryIndex.Cursor => vertices (q.1,q.2.1) :=
     (PTS.fst.pair PTS.snd.fst').comp pts_vertices
