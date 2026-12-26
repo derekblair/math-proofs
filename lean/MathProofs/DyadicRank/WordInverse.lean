@@ -334,6 +334,7 @@ theorem clearedWords_spec (b : ℕ) (h : p ≤ 2^b) (A : Matrix (Fin (d+1)) (Fin
   rw [ite_eq_right hs, hq]
   simp only [cell_spec b h]
   rw [div_eq_mul_inv]
+  apply congrArg (ZMod.val : ZMod p → ℕ)
   ring
 
 /-- The words of the determinant: the value is the determinant and the cost
@@ -398,7 +399,7 @@ theorem detW_spec (b : ℕ) (h : p ≤ 2^b) : (d : ℕ) → (A : Matrix (Fin d) 
           A.det.val := by
         simp only [detStep]
         rw [words_apply, hu, hsign, times_spec b h _ _, hv2]
-        ring
+        exact congrArg (ZMod.val : ZMod p → ℕ) (mul_assoc _ _ _).symm
       have hcost' : (detStep b p d (words A) c fee (negRecip b p ((words A) c 0))
           (detW b p d (clearedWords b p d (words A) c (negRecip b p (A c 0).val).1))).2 ≤
           detCost b (d+1) := by

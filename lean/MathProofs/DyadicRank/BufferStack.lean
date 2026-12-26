@@ -72,10 +72,10 @@ theorem run_code {L cap : ℕ} (hc : cap < 2^L) (p : Plan) (l : List Move) (x c 
     have ha : x+n ≤ cap := by omega
     have hb : x+n+(2^L-1-n)+1 = 2^L+x := by omega
     rw [code,List.cons_append,List.append_assoc,run]
-    simp only [Bits.adc_spec L x n 0 (by omega) (by omega) (by decide),Nat.add_zero,if_pos ha]
+    simp only [Bits.adc_spec L x n 0 (by omega) (by omega) (by decide),Nat.add_zero,ite_eq_left ha]
     rw [ih _ (x+n) (c+L) (by omega),List.cons_append,List.nil_append,run]
     simp only [Bits.adc_spec L (x+n) (2^L-1-n) 1 (by omega) (by omega) (by decide),
-      hb,if_pos (Nat.le_add_right (2^L) x),Nat.add_sub_cancel_left,steps_frame]
+      hb,ite_eq_left (Nat.le_add_right (2^L) x),Nat.add_sub_cancel_left,steps_frame]
     rw [show c+L+steps p*L+L = c+(2+steps p)*L by ring]
 
 theorem run_eq {L cap : ℕ} (hc : cap < 2^L) (p : Plan) (x : ℕ)
@@ -96,7 +96,6 @@ theorem address_lt {i j n d : ℕ} (x : ℕ) (hi : i < n) (hj : j < d) :
 
 theorem address_lt_next {i j k : ℕ} (x d : ℕ) (hi : i < k) (hj : j < d) :
     address x d i j < address x d k 0 := by
-  rw [address x d k,Nat.add_zero]
   exact address_lt x hi hj
 
 end DyadicRank.BufferStack

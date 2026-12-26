@@ -120,7 +120,7 @@ open Route
 variable {n p : ℕ} {h : Heap n} {xs ys : List (Fin n)} {N : Input n}
 
 def panelBatch (h : Heap n) (p : ℕ) (xs : List (Fin n))
-    (v : Array xs.toFinset) (hv : v.toList.Nodup) :=
+    (v : Array xs.toFinset) (hv : v.toList.Nodup) : Selected xs.toFinset :=
   let e := positions v hv
   let z := pack e e (fun i j => field h p xs i.val j.val)
   let W := limit (Fin n)
@@ -128,8 +128,7 @@ def panelBatch (h : Heap n) (p : ℕ) (xs : List (Fin n))
     slotVote (shared n) W v hv (decode e e (encode (bits W) z))
   let fee := if v.size = 0 then 0 else
     ((shared n).take (request v.size W)).length * PanelVote.inverseFee v.size W
-  { t with reads := total Arena.Sum.reads z, adder := total Arena.Sum.columns z,
-    algebra := t.algebra + fee, tests := v.size }
+  ⟨t.ids,t.nodup,total Arena.Sum.reads z,total Arena.Sum.columns z,t.algebra + fee,v.size⟩
 
 theorem panelBatch_spec (t : Index h p (panel N xs ys).1)
     (v : Array xs.toFinset) (hv : v.toList.Nodup) :
@@ -157,15 +156,16 @@ theorem panelBatch_spec (t : Index h p (panel N xs ys).1)
       ext i
       exact ⟨fun hi => hb.subset hi,fun hi => by rw [hk] at hi; simp at hi⟩
     rw [hu] at hb
-    simp only [panelBatch,if_pos hz]
-    exact ⟨hb,rfl⟩
-  · simp only [panelBatch,if_neg hz]
+    constructor
+    · simpa only [panelBatch,ite_eq_left hz] using hb
+    · simp [panelBatch,hz]
+  · simp only [panelBatch,ite_eq_right hz]
     rw [he]
     obtain ⟨hb,hc⟩ := slotVote_spec (support N xs.toFinset ys.toFinset) v hv n hn
     refine ⟨hb,?_⟩
     unfold shared
-    rw [hc,bank_eq n _ _ hn,PanelVote.voteFee]
-    simp only [rounds,bits,mul_add]
+    rw [hc,bank_eq n _ _ hn]
+    exact (Nat.mul_add _ _ _).symm
 
 theorem panelBatch_basis (t : Index h p (panel N xs ys).1)
     (v : Array xs.toFinset) (hv : v.toList.Nodup) :

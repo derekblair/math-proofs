@@ -48,7 +48,7 @@ theorem square_ok [Fact q.Prime] (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2
   next h =>
     subst q
     obtain ⟨hp,hs,hu⟩ := Rank48.auxiliary_spec n
-    letI : Fact (Rank48.auxiliary n).Prime := ⟨hp⟩
+    let : Fact (Rank48.auxiliary n).Prime := ⟨hp⟩
     have hn := sixteen (q := Rank48.auxiliary n) (by omega)
     simp only [Rank48.generate_eq (hu.trans hl) hn]
     exact Rank48.binary_ok (hu.trans hl) hn (by omega) A C
@@ -79,7 +79,7 @@ def fill {K : Type} [Zero K] (hd : 0 < d) (f : I → K) (z : Slots I d) : K := b
 theorem fill_slot {K : Type} [Zero K] (hd : 0 < d) (f : I → K) (i : I) :
     fill hd f (slot hd i) = f i := by
   have h : slot hd i ∈ Set.range (slot (I := I) hd) := ⟨i,rfl⟩
-  rw [fill,dif_pos h,(slot_injective (I := I) hd) (Classical.choose_spec h)]
+  rw [fill,dite_eq_left h,(slot_injective (I := I) hd) (Classical.choose_spec h)]
 
 def pad (hd : 0 < d) (A : I → J → ZMod q) (i : Slots I d) (j : Slots J d) : ZMod q :=
   fill hd (fun x => fill hd (A x) j) i
@@ -91,7 +91,7 @@ theorem padded_dot (hd : 0 < d) (A : I → D → ZMod q) (C : D → J → ZMod q
   symm
   apply Fintype.sum_of_injective (slot (I := D) hd) (slot_injective hd)
   · intro z hz
-    rw [pad,fill_slot,fill,dif_neg hz,zero_mul]
+    rw [pad,fill_slot,fill,dite_eq_right hz,zero_mul]
   · intro k
     simp only [pad,fill_slot]
 
@@ -122,7 +122,9 @@ theorem laneSum_spec (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
   let g := fun k : Fin m => ((f k).val,0)
   have e : (∑ k, f k) = ∑ k, A i k * C k j := by
     rw [← padded_dot hd A C i j,Fintype.sum_prod_type]
-    simp only [f,piece,Matrix.mul_apply,of_apply,x,y,Prod.mk.eta]
+    refine Finset.sum_congr rfl ?_
+    intro k _
+    exact Matrix.mul_apply (piece hd A x.1 k) (piece hd C k y.1) x.2 y.2
   have h := WordSieve.collect_spec B hq f 0 g (fun _ => rfl) (List.ofFn id)
   simp only [List.map_ofFn,Function.comp_id,List.length_ofFn,Fin.sum_ofFn,e,
     zero_add,WordSieve.addCost] at h
@@ -135,7 +137,7 @@ def product (n B d : ℕ) (A : I → D → ZMod q) (C : D → J → ZMod q) (i :
 theorem product_ok (hq : q ≤ 2^B) (hl : searchLimit (n+18) ≤ 2^B)
     (hd : 0 < d) (hn : d ≤ n) (A : I → D → ZMod q) (C : D → J → ZMod q) (i : I) (j : J) :
     product n B d A C i j = ∑ k, A i k * C k j := by
-  simp only [product,dif_pos hd,laneSum_spec hq hl hd hn A C i j,ZMod.natCast_zmod_val]
+  simp only [product,dite_eq_left hd,laneSum_spec hq hl hd hn A C i j,ZMod.natCast_zmod_val]
 
 /-- One square and a complete tile of additions per triple of blocks. -/
 def columns (B d x k y : ℕ) :=
