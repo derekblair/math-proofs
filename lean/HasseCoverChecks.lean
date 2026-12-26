@@ -1027,6 +1027,19 @@ def chainPrefix : Bool :=
     s (.work .wd) == unary 6 && s (.work .acc) == enc 6 0 &&
     decide (∀ i, s i = Replay.store b.2.2 i)
 
+/-- Start the original controller on the one-bit encoding of the
+empty poset. Run past the real grid and scale builders, stopping in
+the unary square of 66283 before the cubic width is allocated. -/
+def pairedWidthPrefix : Bool :=
+  let r := Replay.run pairedCode 1700000 (some .header) (Replay.initial Private [false])
+  let s := Replay.store r.2.2
+  r.1 == 0 && r.2.1.isSome && s (slot .grid) == unary 49 && s (slot .mask) == unary 49 &&
+    s (slot .base) == unary 66283 && s (slot .a) == unary 1 &&
+    (s (slot .b)).length + (s (slot .save)).length == 66283 &&
+    (s (slot .c)).length + (s (slot .tmp)).length == 66283 &&
+    !(s (slot .d)).isEmpty && s (slot .pw) == [] &&
+    s (loop .census) == ulist [0] && s (.work .wd) == unary 2 && s (.work .acc) == enc 2 0
+
 /-- No inactive digits and no population rows. -/
 def scalarCell : Bool :=
   let s := initial [(.pw,unary 6),(.z,enc 6 1),(.work 4,ulist [1,1]),(.work 10,unary 2),
@@ -1201,5 +1214,9 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless Positive.chainPrefix do
     throw <| IO.userError "nonempty core failed to enter the production grid builder"
   IO.println "Passed the nonempty-core prefix comparison at the one-transition offset."
+
+  unless Positive.pairedWidthPrefix do
+    throw <| IO.userError "original grid, mask, scale or unary width preparation"
+  IO.println "Passed the original 49-point grid and reached the unary square of 66283."
 
 end HasseCoverChecks

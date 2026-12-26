@@ -158,8 +158,10 @@ def check_replays(output):
         bound = 44*n**5 + 79*n**4 + 147*n**3 + 160*n**2 + 157*n + 285
         if count != factorial(n) or not 0 < ticks <= fuel == bound:
             raise ValueError(f"inconsistent replay result {row}")
-    if output.count("Passed the nonempty-core prefix comparison at the one-transition offset.") != 1:
-        raise ValueError("missing or repeated nonempty-core comparison")
+    for message in ("Passed the nonempty-core prefix comparison at the one-transition offset.",
+                    "Passed the original 49-point grid and reached the unary square of 66283."):
+        if output.count(message) != 1:
+            raise ValueError(f"missing or repeated prefix comparison: {message}")
 
 
 def compile_reports(order, graph, compile_one):

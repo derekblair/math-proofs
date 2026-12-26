@@ -96,7 +96,9 @@ SOURCES = {
     "FrameWidth": "scale pairWidth",
     "GridSize": ("dblCost mulUCost points width pow2Cost typesCost slotsCost pointsCost "
                  "widthCost sizesCost gridOfCost"),
-    "WidthBuilder": "Builder.finishCost",
+    "WidthBuilder": "Builder.finishCost", "UnaryPower": "advanceCost powerCost",
+    "Scale": ("rows cols dimensionsCost sampleFactorFlowCost degreeFlowCost entryFlowCost "
+              "scaleFlowCost scaleCost"),
     "GridFilter": "gridRoundCost Grid.filterCost",
     "MinorSweep": "Minor.splitCost testsCost Minor.roundCost Minor.minorsCost",
     "MinorBuild": ("entryCost Minor.columnCost Minor.buildCost checkCost rawCost augCost "
@@ -181,7 +183,9 @@ def definitions():
             params, = re.fullmatch(r"\(([\w ]+) : ℕ\)(?: : ℕ)?", args).groups()
             if name in result:
                 raise ValueError(f"duplicate cost {name}")
-            result[name] = params.split(), re.split(r"\n  (?=\S)", qualify(module, expr))
+            expr = qualify(module, expr)
+            lines = re.split(r"\n  (?=\S)", expr) if expr.startswith("let ") else [expr]
+            result[name] = params.split(), lines
     for name, (module, params, replacements) in VIEWS.items():
         _, expr = body(module, "cost" if name == "controller" else name)
         for key, value in replacements.items():
@@ -312,11 +316,11 @@ def check_bindings():
 def check_sizes(defs, h, n):
     # These arguments are labels and core length, never encoded bits.
     # Check the widths before using them as weights for larger polynomials.
-    degrees = {"scale": 0, "pairWidth": 3, "points": 1, "width": 1,
+    degrees = {"scale": 0, "scaleCost": 0, "pairWidth": 3, "points": 1, "width": 1,
                "sizesCost": 1, "gridOfCost": 3, "cleanCost": 1,
                "interpWidth": 2, "interpWidthCost": 2, "indexFactor": 0}
     for name, degree in degrees.items():
-        args = {"scale": (h,), "indexFactor": (h,), "interpWidth": (n,),
+        args = {"scale": (h,), "scaleCost": (h,), "indexFactor": (h,), "interpWidth": (n,),
                 "interpWidthCost": (n,)}.get(name, (h, n))
         assert evaluate(defs, name, *args).degree(h=0, H=0, n=1) == degree, name
     build = evaluate(defs, "Builder.finishCost", evaluate(defs, "scale", h), n)
@@ -387,6 +391,37 @@ def check_multiplier(defs, n):
     return [per_round*N**8 - consumer, order_factor*N**8 - orders, factor*N**8 - total]
 
 
+def check_prefix_windows(defs):
+    """Sanity-check where the two finite prefix tests should stop.
+
+    These are arithmetic checks, conditional on the earlier recorded
+    grid clock and on the flow contracts. They do not simulate Lean.
+    """
+    def cost(name, *args):
+        value = evaluate(defs, name, *map(polynomial, args))
+        assert value.keys() <= {""}
+        return value.get("", 0)
+
+    # Even paying for the entire order sweep (without a consumer)
+    # suffices to reach the first valid order on a two-label chain.
+    front = cost("ordersCost", 2, 2, 4, 0) + 9*4 + 9*2 + 27
+    start = front + 1 + cost("typesCost", 2) + cost("slotsCost", 2)
+    assert start + (2*11+2) + (2*6+2) < 49999 < 50000 < 2**17
+
+    # The generic bound charges the last width for every doubling.
+    # In the 16 passes here, charge each current width instead.
+    actual_power = 1 + sum(cost("dblCost", 2**j)+1 for j in range(16)) + 16+2
+    scale = cost("scaleCost", 0) - cost("pow2Cost", 16) + actual_power
+    x = cost("scale", 0)
+    assert cost("points", 0, 0) == 49 and x == 66283
+    front = cost("ordersCost", 0, 0, 0, 0) + 27
+    # 758147 is the isolated grid measurement in VERIFY-187, not a
+    # fresh observation. The new run also includes layout cleanup.
+    start = front + 758147 + cost("cleanCost", 0, 0) + scale
+    square = start + 2 + 1 + cost("mulUCost", x, 1) + (2*x+2)
+    assert square + 2 < 1700000 < x*x
+
+
 def check_dispatch(defs, n):
     zero = polynomial(0)
     N, L = n+1, n*n+n+1
@@ -454,6 +489,7 @@ def check():
     slack.extend(check_controller(defs, var("h"), n))
     slack.extend(check_multiplier(defs, n))
     slack.extend(check_dispatch(defs, n))
+    check_prefix_windows(defs)
     print(f"Checked {bindings} size bindings and fields. Empty core: 285(n+1)L². "
           "Original pair width at h=n=0: 2329680994297496.")
     print(f"Analyzed {len(defs)} source definitions. Checked {len(slack)} polynomial differences "
