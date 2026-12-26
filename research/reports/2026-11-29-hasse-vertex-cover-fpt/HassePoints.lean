@@ -1472,8 +1472,8 @@ include p u X W2 N N' One Cn T' T'' hnd' hsub' W' Acc T hr hw ht hwork hne hnd h
 `pc` gives the headline. Its interpolation stage uses the bit length `interpWidth`, whose
 flow costs at most `2^4 (n+1)^2` transitions, and its rounds cost at most
 `(gridFactor k + pc k) (L+1)^max 3 pe`. -/
-theorem time_of_points : BooleanTime (max 5 pe) := by
-  have deg : max 5 pe = max 1 (exponent (max (max (max 3 pe) (2*2+1)) (2+1)) (max 2 2)) := by
+theorem time_of_points : BooleanTime (max 4 pe) := by
+  have deg : max 4 pe = max 1 (exponent (max (max (max 3 pe) (max 1 (2*2))) (2+1)) (max 2 2)) := by
     unfold exponent
     omega
   rw [deg]

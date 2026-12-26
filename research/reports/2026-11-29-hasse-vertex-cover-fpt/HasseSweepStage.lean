@@ -227,7 +227,7 @@ theorem pointCost_bound (P : Programs) (I : Input) (k : ℕ) (hk : hasCoverAtMos
 
 /-- The fixed wiring adds no further power of input length. -/
 theorem programTime (P : Programs) : BooleanTime (evaluationDegree P.degree) := by
-  have eq : evaluationDegree P.degree = max 5 (evaluationDegree P.degree) := by
+  have eq : evaluationDegree P.degree = max 4 (evaluationDegree P.degree) := by
     unfold evaluationDegree
     omega
   rw [eq]

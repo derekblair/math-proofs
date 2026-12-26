@@ -41,4 +41,22 @@ theorem input_length (I : Input) : (encodeInput I).length = I.n + 1 + I.n * I.n 
   simp [encodeInput, List.length_flatten,Function.comp_def,List.ofFn_const]
   omega
 
+/-- The order scan and the factorial product both have an odd power
+of the label count. Save one power in encoded length as soon as that
+power is at least three. At degree one the unary prefix suffices. -/
+theorem labels_odd_le (I : Input) (d : ℕ) :
+    (I.n+1)^(2*d+1) ≤ ((encodeInput I).length+1)^(max 1 (2*d)) := by
+  have h : I.n+1 ≤ (encodeInput I).length+1 := by rw [input_length]; omega
+  cases d with
+  | zero => simpa using h
+  | succ d =>
+    have cube : (I.n+1)^3 ≤ ((encodeInput I).length+1)^2 := by
+      rw [input_length]
+      ring_nf
+      omega
+    change (I.n+1)^(2*(d+1)+1) ≤ ((encodeInput I).length+1)^(max 1 (2*(d+1)))
+    rw [show 2*(d+1)+1 = 2*d+3 by omega, show max 1 (2*(d+1)) = 2*d+2 by omega,
+      pow_add, pow_add]
+    exact Nat.mul_le_mul (Nat.pow_le_pow_left h _) cube
+
 end HasseVertexCoverFPT

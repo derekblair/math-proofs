@@ -731,7 +731,7 @@ variable {K : Type} [DecidableEq K]
 
 /-- The exponent of the uniform bound for a consumer whose rounds cost at most
 `rc k (L+1)^e` and whose other parts and width cost at most `pf k (L+1)^pd`. -/
-def exponent (e pd : ℕ) : ℕ := max (max 5 e) (pd+2)
+def exponent (e pd : ℕ) : ℕ := max (max 4 e) (pd+2)
 
 /-- The factor of the uniform bound for such a consumer. -/
 def factor (rc pf : ℕ → ℕ) (k : ℕ) : ℕ := ordFactor k (rc k) + 7 * pf k + 2^7
@@ -774,22 +774,19 @@ theorem cost_bound (r : Reg → Port K) (Acc : Port K) (c : Consumer K r Acc)
     (hround : c.roundCost I ≤ rc k * ((encodeInput I).length + 1)^e)
     (hpre : c.preCost I + c.postCost I + c.width I.n ≤ pf k * ((encodeInput I).length + 1)^pd) :
     cost r Acc c I + c.width I.n ≤ factor rc pf k * ((encodeInput I).length + 1)^(exponent e pd) := by
-  have hL : (I.n + 1) ≤ (encodeInput I).length + 1 := by
-    rw [HasseVertexCoverFPT.input_length]; omega
   have hL1 : 1 ≤ (encodeInput I).length + 1 := by omega
-  have hE1 : 5 ≤ exponent e pd := by unfold exponent; omega
+  have hE1 : 4 ≤ exponent e pd := by unfold exponent; omega
   have hE2 : e ≤ exponent e pd := by unfold exponent; omega
   have hE3 : pd ≤ exponent e pd := by unfold exponent; omega
   have hE4 : 2 ≤ exponent e pd := by unfold exponent; omega
   have p5 : (I.n + 1)^5 ≤ ((encodeInput I).length + 1)^(exponent e pd) :=
-    (Nat.pow_le_pow_left hL 5).trans (Nat.pow_le_pow_right hL1 hE1)
+    (labels_odd_le I 2).trans (Nat.pow_le_pow_right hL1 hE1)
   have pe : rc k * ((encodeInput I).length + 1)^e ≤
       rc k * ((encodeInput I).length + 1)^(exponent e pd) :=
     Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hL1 hE2)
   have ppd : pf k * ((encodeInput I).length + 1)^pd ≤
       pf k * ((encodeInput I).length + 1)^(exponent e pd) :=
     Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hL1 hE3)
-  -- the order stage
   -- the order stage
   have inner : (2*k+1)^6 * (I.n+1)^5 + c.roundCost I ≤
       ((2*k+1)^6 + rc k) * ((encodeInput I).length + 1)^(exponent e pd) :=

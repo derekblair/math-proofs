@@ -402,7 +402,7 @@ theorem termCost_le (i : Interp K r Wd Out) (I : Input) {k : ℕ} (h : hasCoverA
     (hwidth : i.width I.n ≤ wf * (I.n+1)^ww) :
     termCost i.toStageData I ≤
       (tc k + (4 * (2*(wf+1)*(wf+1) + 23*(wf+1) + 28)) * (2*k+1)^2) *
-        ((encodeInput I).length + 1) ^ max te (2*ww+1) := by
+        ((encodeInput I).length + 1) ^ max te (max 1 (2*ww)) := by
   have hl : (Exec.core I).length = (chosen I).card := by
     rw [(Exec.core_perm I).length_eq, Finset.length_toList]
   have hh : (Exec.core I).length ≤ 2*k := hl ▸ chosen_le h
@@ -411,30 +411,24 @@ theorem termCost_le (i : Interp K r Wd Out) (I : Input) {k : ℕ} (h : hasCoverA
     hwidth.trans (Nat.mul_le_mul_right _ (by omega))
   have hf := factor_bound (n := I.n) (h := (Exec.core I).length)
     (k := k) (w := i.width I.n) (F := wf+1) (ww := ww) hh hT hW
-  have hLy : I.n + 1 ≤ (encodeInput I).length + 1 := by
-    rw [HasseVertexCoverFPT.input_length]
-    omega
   have hL0 : 0 < (encodeInput I).length + 1 := by omega
-  have hE1 : (I.n+1)^(2*ww+1) ≤ ((encodeInput I).length + 1)^(2*ww+1) := Nat.pow_le_pow_left hLy _
-  have hE2 : ((encodeInput I).length + 1)^(2*ww+1) ≤
-      ((encodeInput I).length + 1)^(max te (2*ww+1)) :=
-    Nat.pow_le_pow_right hL0 (Nat.le_max_right _ _)
+  have hE1 := labels_odd_le I ww
   have e1 : tc k * ((encodeInput I).length + 1)^te ≤
-      tc k * ((encodeInput I).length + 1) ^ max te (2*ww+1) :=
+      tc k * ((encodeInput I).length + 1) ^ max te (max 1 (2*ww)) :=
     mul_pow_le hL0 (Nat.le_max_left _ _)
   have e2 : (4*(2*k+1)^2*(2*(wf+1)*(wf+1) + 23*(wf+1) + 28)) * (I.n+1)^(2*ww+1) ≤
       (4*(2*k+1)^2*(2*(wf+1)*(wf+1) + 23*(wf+1) + 28)) *
-        ((encodeInput I).length + 1) ^ max te (2*ww+1) :=
-    (Nat.mul_le_mul_left _ hE1).trans (mul_pow_le hL0 (Nat.le_max_right te (2*ww+1)))
+        ((encodeInput I).length + 1) ^ max te (max 1 (2*ww)) :=
+    (Nat.mul_le_mul_left _ hE1).trans (mul_pow_le hL0 (Nat.le_max_right te (max 1 (2*ww))))
   simp only [termCost]
   calc i.cost I + (I.n + types (Exec.core I).length + 1) * (16 * i.width I.n + 23 + mulCost (i.width I.n))
       ≤ tc k * ((encodeInput I).length + 1)^te +
         (4*(2*k+1)^2*(2*(wf+1)*(wf+1) + 23*(wf+1) + 28)) * (I.n+1)^(2*ww+1) :=
         Nat.add_le_add hcost hf
-    _ ≤ tc k * ((encodeInput I).length + 1) ^ max te (2*ww+1) +
+    _ ≤ tc k * ((encodeInput I).length + 1) ^ max te (max 1 (2*ww)) +
         (4*(2*k+1)^2*(2*(wf+1)*(wf+1) + 23*(wf+1) + 28)) *
-          ((encodeInput I).length + 1) ^ max te (2*ww+1) := Nat.add_le_add e1 e2
+          ((encodeInput I).length + 1) ^ max te (max 1 (2*ww)) := Nat.add_le_add e1 e2
     _ = (tc k + (4 * (2*(wf+1)*(wf+1) + 23*(wf+1) + 28)) * (2*k+1)^2) *
-          ((encodeInput I).length + 1) ^ max te (2*ww+1) := by ring
+          ((encodeInput I).length + 1) ^ max te (max 1 (2*ww)) := by ring
 
 end HasseCounting.Stack.Cons

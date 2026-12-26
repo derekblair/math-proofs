@@ -91,11 +91,10 @@ theorem lagFinishCost_bound (k Wp w : ℕ) (hWp : 1 ≤ Wp) (hw : w ≤ Wp) :
   ring_nf
   omega
 
-/-- The Lagrange stage costs at most `2^12 (k+1)^3 (Wp+1)^2` transitions on `k` pairs of
-width `Wp ≥ 1` when the output's width is at most `Wp`: the loops dominate, and the
-preparation and the finish are below the same bound. -/
-theorem lagrangeCost_bound (k Wp w : ℕ) (hWp : 1 ≤ Wp) (hw : w ≤ Wp) :
-    lagrangeCost k Wp w ≤ 2^12 * (k+1)^3 * (Wp+1)^2 := by
+/-- In one inner pass the record scan costs O(k Wp) and the word
+arithmetic costs O(Wp²). Only the scan incurs the third factor of k. -/
+theorem lagrangeCost_mixed (k Wp w : ℕ) (hWp : 1 ≤ Wp) (hw : w ≤ Wp) :
+    lagrangeCost k Wp w ≤ 2^12 * (k+1)^2 * (Wp+1) * (Wp+k+1) := by
   obtain ⟨Wp, rfl⟩ := Nat.exists_eq_add_of_le hWp
   simp only [lagrangeCost, lagSetupCost, lagOuterLoopCost, lagFinishCost, lagOuterCost,
     lagInnerLoopCost, lagInnerCost, readPointCost, readRecordCost, mulWeightCost, oneWeightCost,
@@ -103,5 +102,15 @@ theorem lagrangeCost_bound (k Wp w : ℕ) (hWp : 1 ≤ Wp) (hw : w ≤ Wp) :
     dblCost_eq, divTicks_eq, Nat.add_sub_cancel_left]
   ring_nf
   omega
+
+/-- Coarser product form for a stage with a common exponent for
+the number of records and the width. -/
+theorem lagrangeCost_bound (k Wp w : ℕ) (hWp : 1 ≤ Wp) (hw : w ≤ Wp) :
+    lagrangeCost k Wp w ≤ 2^12 * (k+1)^3 * (Wp+1)^2 := by
+  refine (lagrangeCost_mixed k Wp w hWp hw).trans ?_
+  calc
+    _ ≤ 2^12 * (k+1)^2 * (Wp+1) * ((Wp+1)*(k+1)) :=
+      Nat.mul_le_mul_left _ (by nlinarith)
+    _ = _ := by ring
 
 end HasseCounting.Stack.Lagrange

@@ -284,6 +284,7 @@ open Lean
 #print axioms HasseVertexCoverFPT.BooleanTime.finite
 #print axioms HasseVertexCoverFPT.BooleanTime.original
 #print axioms HasseVertexCoverFPT.input_length
+#print axioms HasseVertexCoverFPT.labels_odd_le
 #print axioms HasseCounting.Stack.compile_exact
 #print axioms HasseCounting.Stack.Trace.append
 #print axioms HasseCounting.Stack.Trace.steps
@@ -1493,6 +1494,7 @@ open Lean
 #print axioms HasseCounting.Stack.Lagrange.lagOuterLoopCost_bound
 #print axioms HasseCounting.Stack.Lagrange.lagSetupCost_bound
 #print axioms HasseCounting.Stack.Lagrange.lagFinishCost_bound
+#print axioms HasseCounting.Stack.Lagrange.lagrangeCost_mixed
 #print axioms HasseCounting.Stack.Lagrange.lagrangeCost_bound
 #print axioms HasseCounting.Stack.Points.lagrangeFlow_runs_of
 #print axioms HasseCounting.Stack.Points.gridRegs_not_loop

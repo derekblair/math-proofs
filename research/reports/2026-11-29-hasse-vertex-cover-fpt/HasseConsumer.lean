@@ -546,20 +546,20 @@ include i u X W2 N N' One Cn T' T'' hnd' hsub' W' Acc T hr hw ht hwork hne hnd h
 
 /-- An interpolation stage with the same bounds gives the headline. Its term stage
 appends the factorial factor, which costs `(n + T + 1)` transitions per `(16w + 23 +
-mulCost w)`, so its rounds cost at most `(tc k + C (2k+1)^2) (L+1)^max te (2ww+1)` for
+mulCost w)`, so its rounds cost at most `(tc k + C (2k+1)^2) (L+1)^max te (max 1 (2ww))` for
 `C = 4(2(wf+1)² + 23(wf+1) + 28)`. -/
 theorem time_of_interp : BooleanTime
-    (max 1 (exponent (max (max te (2*ww+1)) (ww+1)) (max wd ww))) := by
+    (max 1 (exponent (max (max te (max 1 (2*ww))) (ww+1)) (max wd ww))) := by
   obtain ⟨t, e1, e2, e3, e5, e6, e4⟩ := termOf i u X W2 N N' One Cn T' T'' hnd' hsub'
   have hcost' : ∀ I k, hasCoverAtMost I k →
       t.cost I ≤ (fun k => tc k + (4 * (2*(wf+1)*(wf+1) + 23*(wf+1) + 28)) * (2*k+1)^2) k *
-        ((encodeInput I).length + 1) ^ max te (2*ww+1) := by
+        ((encodeInput I).length + 1) ^ max te (max 1 (2*ww)) := by
     intro I k hk
     rw [e4]
     exact termCost_le i I hk tc te wf ww (hcost I k hk) (hwidth I.n)
   refine time_of_stage (K := K) W' Acc T u hr hw ht t (by rw [e5]; exact hwork)
     (by rw [e5]; exact hne) hnd (by rw [e5]; exact hAs)
-    (by rw [e5]; exact hsub) _ (max te (2*ww+1)) wf ww wc wd ?_ hcost' ?_ ?_
+    (by rw [e5]; exact hsub) _ (max te (max 1 (2*ww))) wf ww wc wd ?_ hcost' ?_ ?_
   · exact HasseCounting.plus htc
       (HasseCounting.times (Nat.Primrec.const (4 * (2*(wf+1)*(wf+1) + 23*(wf+1) + 28)))
         (HasseCounting.power
