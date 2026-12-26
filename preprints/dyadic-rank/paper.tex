@@ -3005,7 +3005,10 @@ Add the reduction, flags and comparisons of Section 43 to get
 \[
  V(d)=d^2[4(b+1)k+b+1]+(2d+1)c(d+1)+I(d).
 \]
-This is nondecreasing. A leaf has at most one candidate and a
+This is nondecreasing (\code{voteFee\_mono}). Indeed both
+$d^2$ terms grow with $d$ and $b$, the comparison term grows
+with $d$ and $c(d+1)$, and every factor in $I$ is nondecreasing.
+A leaf has at most one candidate and a
 merge at most $2r$, since each child returns a basis. For
 $d>0$ there are at most $d[c(2r)+c(L)+2]$ trials.
 For $d=0$ skip the ballot entirely (\code{panelBatch\_spec}).
@@ -3552,10 +3555,224 @@ remainder (\code{tiledCopies\_spec}).
 \head{Status.}
 Sections 57--60 are \textbf{PARTIAL} and the Lean source is
 \textbf{UNVERIFIED}. Independent checks included $22\,493$ grids
-and $66$ signed totals. The uniform projection still costs cubic
-work per source row up to logarithms. Finite indexing, physical
+and $66$ signed totals. The integer-table route still costs cubic
+work per source row up to logarithms. Sections 61--64 change
+the retained data to avoid that cost. Finite indexing, physical
 sharing, allocation, control beyond the stated tests, the open
 selection costs and output encoding still prevent the full
 bit-time conclusion of Section 6.
+\endgroup
+
+\page{Deferring projection until after screening}
+\begingroup\small
+\head{Two different prime lists.}
+In Section 49, each numerator entry is reconstructed over
+$\ell=c(2B+1)$ primes. Section 56 then reduces that integer at
+each of the $Q=c(2(nM)^{2+m}+1)$ output primes. For fixed role
+count and polynomially bounded weights, $Q$ is logarithmic in
+the host size. In contrast, $\ell$ can grow linearly in the
+number of winners up to logarithms. Only the determinants are
+needed to select the output primes.
+
+\head{A different archive.}
+Keep the ordering and ballot of Sections 43 and 50. Use $x,y$
+for the two shore sizes, $A$ for the directed block, $U$ for the
+$s$ winning rows, $L=\max(1,n)$ and $k=c(L+1)$. Retain the
+identifiers and the $xs$ entries of
+\[
+                 C=AU^\top,\qquad 0\le C_{ij}\le L .
+\]
+Each entry fits in $k$ bits. Restrict $C$ to the winning rows
+to obtain $G=UU^\top$. Section 47 gives $g=\det G$ in a signed
+word of width $B_s$ from Section 51. Store this word even for
+$s=0$, when $g=1$. The result agrees with keeping the identifiers
+and divisor of Section 49 and retaining the original counts
+(\code{saveBlock\_eq}). The signed numerator table occurs only
+in this comparison.
+
+\head{Charge of the builder.}
+Keep $H,E,F,D_r,\tau$ and the fixed allowance
+$C_{\rm fix}=\code{boardBudget}(0)+B_r$ of Sections 49--51.
+The payload has $sH+xsk+B_s\le x(H+rk)+B_r$ bits.
+Selection and the overlap pass have the same prices as before.
+Using $s\le\min(x,r)$ to amortize the divisor gives
+\[
+ R_{\rm def}=2E+(H+1)F+D_r+H+rk.
+\]
+For crossing mass $m'$ the charge is at most
+$m'E+xR_{\rm def}+C_{\rm fix}$ (\code{saveBlock\_le}).
+Summing over the order as in Section 51 gives
+\[
+\begin{aligned}
+ \mathcal A_{\rm def}={}&\code{setup}(n,m_0)\tau+\code{bankBudget}(n)\\
+   &+m_0E+HnR_{\rm def}+2(2^H-1)(C_{\rm fix}+\tau).
+\end{aligned}
+\]
+The rank bound is used only in the estimate (\code{save\_spec}).
+
+\head{Screening.}
+Give the framed product a view of the identifiers and divisor
+with an empty coefficient array. Induction preserves both $D$ and
+the exclusion weight, since neither reads any coefficient
+(\code{headers\_spec}). Thus the same product allowance and
+prime screen as in Section 52 apply (\code{form\_spec}).
+\endgroup
+
+\page{A contiguous array of overlap counts}
+\begingroup\small
+\head{Addresses.}
+Visit the left subtree, the right subtree and then the two
+directions at the current split. Concatenate the row-major
+rectangles in this order. If the array contains $t$ words,
+let $\lambda(t)=c(t+1)$. Store the base and length of each
+rectangle as two $\lambda(t)$-bit words beside the identifiers
+and divisor. A rectangle of length zero may start at $t$.
+For $t=0$ both fields have width zero and value zero.
+
+\head{Readback.}
+Say a list $v$ occupies the segment at $j$ when
+$j+|v|<2^{\lambda(t)}$ and every array lookup at $j+i$,
+$0\le i<|v|$, returns the $i$th element. A segment containing
+$v$ followed by $w$ gives segments at $j$ and $j+|v|$ for the
+respective lists. Thus all bases, lengths and accessed indices
+fit. Narrowing the two fields preserves their values. Reading
+the indicated entries in order recovers each rectangle
+(\code{readSlice\_eq}). Apply the splitting rule three times per
+internal node. Induction gives the entire tree back, including
+its identifiers and signed divisors (\code{readCounts\_writeCounts}).
+
+\head{Retained bits.}
+Write $J_H=2(2^H-1)$ and $t_*=Hnr$. The source sizes at any
+one level sum to $n$ over the two directions of all splits.
+Hence $t\le t_*$. The payload bound of Section 61 summed in
+the same way, plus the two fields per rectangle, gives
+\[
+    Hn(H+rk)+J_H[B_r+2\lambda(t_*)].
+\]
+For the packed host add $(2\,\code{setup}(n,m_0)+3)w$ bits
+(\code{retained\_le}). This measures the data fields. It
+excludes the order, the representation of the tree shape,
+accounting counters, allocator metadata and temporary copies.
+
+\head{A transfer allowance.}
+For an address of $a$ bits put $T_a(u)=u+a+1$.
+With $\lambda=\lambda(t)$ reserve the following for one pass
+between the individual rectangles and the common array.
+\[
+ P(t)=t[T_\alpha(k)+T_\lambda(k)+2\lambda]
+           +J_H[2T_\alpha(\lambda)+\lambda].
+\]
+The first term allows the read and write and two cursor operations.
+The second allows both fields and a final test on each rectangle.
+The expression is nondecreasing (\code{passFee\_mono}). It is
+a logical schedule. Materializing concatenations, constructing
+the offsets and implementing the loop tests are separate costs.
+\endgroup
+
+\page{A quadratic projection rate at each output prime}
+\begingroup\small
+\head{Field identity.}
+Fix a screened $q\le2^b$. Reduce $G$ and $C$ from the count
+array. Use the word adjugate of Section 33 and a rectangular
+multiply-add into zero to compute
+\[
+                 Z_q=(C\bmod q)\,\operatorname{adj}(G\bmod q).
+\]
+Reduction commutes with the adjugate and matrix product. Thus
+each output word is the canonical representative of the
+corresponding integer numerator modulo $q$ (\code{feedAt\_spec}).
+Since $|g|$ divides $D$, Section 53 supplies the reciprocal.
+Multiply the words by this reciprocal. Pair the result with
+the original binary rows read from the trie. The strip is
+identical to the one obtained by opening the signed table
+(\code{openBlock\_spec}). This includes $q=2$ whenever $D$ is odd.
+
+For the winners $110,010$ in Section 49, the array entry for
+row $100$ is $(1,0)$. At two, $G$ has rows $(0,1),(1,1)$
+and its adjugate has first row $(1,1)$. The two winning rows
+sum to $100$ in this field. The coefficient $-1$ never needs
+an integer word.
+
+\head{Arithmetic.}
+Use $h=4(b+1)k$, $P_b=4(b+1)b+2(b+1)$ and
+$V=\code{perCube}(b,k)$. One square reduction, one adjugate,
+one rectangle reduction and one product cost at most
+\[
+\begin{aligned}
+ s^2h+b+22s^3V+x(sh+s^2P_b)&\le b+xF_q,\\
+ F_q&=2rh+r^2(22V+P_b).
+\end{aligned}
+\]
+Here $s^3\le xr^2$ and $s^2\le xr$ (\code{feedFee\_le}).
+The $b$ columns for the zero test remain at $s=0$.
+
+\head{Opening.}
+Use $T=T_\alpha$, $I$ and $Y$ from Section 53.
+Read $s^2+xs$ count words for the two reductions. Allow
+two reads and one write per scaling product. Put
+\[
+ X_q=F_q+2rT(k)+T(H)+r[4(b+1)b+3T(b)] .
+\]
+The directed charge fits $b+I(B_r)+xX_q+yrY$.
+Adding both directions, the two directory reads and the
+depth-zero adjacency probes gives
+\[
+ \mathcal O_{\rm def}=nY+Hn(X_q+rY)+J_H[b+I(B_r)+\tau].
+\]
+The opening supplies the edge kernel and width bound used
+by the traversal (\code{openSnapshot\_spec}).
+\endgroup
+
+\page{The signed stream from the count array}
+\begingroup\small
+\head{Composition.}
+Use the ordered input lists, the rational rank bound $r\ge1$
+in both sibling directions and the screening interface of
+Section 56. Let $\mathcal G$ be the framed product charge
+$\mathcal P-\mathcal A$ of Section 52. Put $P_*=P(Hnr)$ from
+Section 62. Pay for one packing pass before screening and
+one readback per output prime. For the same $Q,W_m,S$ and
+query charge $C$ as in Sections 56 and 60 the bound becomes
+\[
+ \mathcal A_{\rm def}+\mathcal G+P_*
+       +Q(P_*+\mathcal O_{\rm def}+W_m+C)+S .
+\]
+In \code{solve\_spec} the screen receives the product of the
+actual divisors. Section 62 recovers the stored tree at each
+selected prime, and Section 63 gives the query its two required
+invariants. Sum the charges on that list and use the original
+signed output reconstruction. When $Q=0$ there is no opening.
+
+\head{Outputs.}
+The following statements use the blocked products of Section 60.
+\begin{itemize}
+\item \code{countPaths\_spec} gives the signed path sum for
+either diagonal mask and arbitrary lists of internal weights
+of magnitude at most $M$, with the same bound on the endpoints.
+\item \code{countInject\_spec} gives the signed labeled count on
+a loopless host for $M\ge1$. All surviving lists at a prime
+share one projection of the count array.
+\item \code{countCopies\_spec} takes unit weights, symmetry and
+$p\ge3$ on the loopless host. Add the division charge of
+Section 52 once. The remainder is zero and the quotient counts
+distinct edge sets.
+\end{itemize}
+
+\head{What changes.}
+The per-row integer projection term $U_r$ of Section 49 is gone.
+For fixed roles and polynomially bounded weights the new
+projection costs $\soft(nr^2)$ across output primes at
+polylogarithmic address widths. The ballot and divisor schedules
+retain the $14/5$ dimension exponent. This interpretation of the
+displayed charges does not establish the bit time of Section 6.
+
+\head{Status.}
+Sections 61--64 are \textbf{PARTIAL} and the Lean source is
+\textbf{UNVERIFIED}. Independent tests compared $1\,964\,381$
+row evaluations with integer determinants and checked $75$
+signed streams. The remaining work includes the selection
+costs of Section 52, internal array traffic, physical sharing
+and scratch space, complete address and control operations,
+profiles and output encoding.
 \endgroup
 \end{document}

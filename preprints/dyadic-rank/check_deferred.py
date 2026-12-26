@@ -39,9 +39,14 @@ def span(n, s):
     return (c(s+1)+c(n))*(s+1)+2
 
 
-def store(graph, order, stats):
+def pass_fee(k, alpha, blocks, words):
+    L = c(words+1)
+    return words*(k+alpha+1+k+L+1+2*L) + blocks*(2*(L+alpha+1)+L)
+
+
+def store(graph, order, alpha, stats):
     old, headers, data = [], [], []
-    check(graph, list(order), 16, old)
+    check(graph, list(order), alpha, old)
     n = len(graph)
     H, k = c(n), c(max(1, n)+1)
     rank, used = 1, 0
@@ -63,13 +68,22 @@ def store(graph, order, stats):
     L = c(len(data)+1)
     tape = sum(x << (k*i) for i, x in enumerate(data))
     index, end = [], 0
+    moves = 0
     for src, dst, D, ids, start, size in headers:
         assert end == start and start+size < 2**L
         end = start+size
         code = start + (size << L)
         assert code < 2**(2*L)
         index.append((src, dst, D, ids, code))
+        offset, length = code % (1 << L), code >> L
+        moves += 2*(L+alpha+1) + L
+        for i in range(length):
+            assert offset+i < 2**L
+            assert (tape >> (k*(offset+i))) % (1 << k) == data[start+i]
+            moves += (k+alpha+1)+(k+L+1)+2*L
     assert end == len(data)
+    assert moves == pass_fee(k, alpha, count, end) <= pass_fee(k, alpha, count, H*n*rank)
+    assert used+2*L*count <= H*n*(H+rank*k)+count*(span(n, rank)+2*c(H*n*rank+1))
     stats.update(hosts=1, blocks=count, words=end, empty_tapes=not end)
     return (index, tape, L, k, rank), old
 
@@ -144,7 +158,7 @@ def stream(graph, order, tensor, rng, stats, mode, alpha):
     M = 1 if copies else 2
     u, v, *rows = [[1 if copies else rng.randint(-M, M) for _ in order] for _ in range(p+2)]
     A = [[int(j in row) for j in range(n)] for row in graph]
-    archive, old = store(graph, order, stats)
+    archive, old = store(graph, order, alpha, stats)
     D = prod(row[2] for row in archive[0])
     radius = (M*n)**(p+2)
     qs = [q for q in bank(n) if D % q][:c(2*radius+1)]
@@ -218,6 +232,15 @@ def exhaustive(stats):
 def main():
     stats, rng, tensor = Counter(), Random(18240), coefficients()
     exhaustive(stats)
+    for j in range(33):
+        for words in (2**j-1, 2**j, 2**j+1):
+            L = c(words+1)
+            for pos in {0, words//2, words}:
+                size = words-pos
+                code = pos + (size << L)
+                assert code < 2**(2*L) and divmod(code, 2**L) == (size, pos)
+                assert pass_fee(8, 16, 4, words) <= pass_fee(8, 16, 4, words+1)
+                stats['boundary'] += 1
     for n in range(1, 129):
         for d in range(n+1):
             assert vote(d, n) <= vote(d+1, n)
