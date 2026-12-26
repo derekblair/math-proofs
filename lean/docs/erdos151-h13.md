@@ -1,10 +1,49 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 34](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Earlier statements](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 43](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Earlier statements](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 44 · PARTIAL · Lean UNVERIFIED
+
+See [§§180–187](../../preprints/erdos151-h13/paper.md), the [supplement](../../preprints/erdos151-h13/active-transfers.tex), [external checks](../../preprints/erdos151-h13/checks/README.md#five-blanks-and-four-cliques) and [verification queue](../../VERIFY-179.md#tranche-44-2026-12-26). New PDFs are pending. The last unconditional kernel-checked range for K₄-free hosts still starts at 65. The new argument does not resolve the general problem.
+
+### From free sets to a larger class of hosts
+
+The order-free entry point in [RamseyFourCliques](../MathProofs/Erdos151/RamseyFourCliques.lean) is
+
+```lean
+theorem Erdos151.bound_of_four_cliques {V : Type*} [Fintype V] (G : SimpleGraph V)
+    (p : Erdos151.FourCliqueCondition G) (h : Erdos151.Forces V 13) :
+    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Erdos151.Transversal G T
+```
+
+1. [CliqueReduction](../MathProofs/Erdos151/CliqueReduction.lean) imports only `Core` directly. In each four-clique Q, `FourCliqueCondition` requires a pair whose common neighbors outside Q see all of Q. Equivalently every maximal clique containing the pair contains Q. `KeepsCliques G F` tests the nonsingleton maximal cliques of **G** for a triangle or lone edge in **F**. The deletion lemma `KeepsCliques.erase` uses the triangle on the other three vertices of Q for any clique affected by the deletion. `FourCliqueCondition.reduce` minimizes F under inclusion and `FourCliqueCondition.transfer` takes a generic free-set bound for K₄-free spanning subgraphs at any target k.
+2. [Transfer](../MathProofs/Erdos151/Transfer.lean) exposes `free_of_core_case` under `Forces V 13`. [RamseyActive61](../MathProofs/Erdos151/RamseyActive61.lean) proves `free_from_61` by the same pair and star argument as before. [RamseyAllH13](../MathProofs/Erdos151/RamseyAllH13.lean) uses `order_of_forces13` to obtain `free_of_forces13`. The previous public statements `transversal_of_core_case`, `bound_from_61` and `bound_h13` retain their signatures. Rebuild the shared `Transfer` dependency as well as the new roots.
+3. [RamseyFourCliques](../MathProofs/Erdos151/RamseyFourCliques.lean) combines the previous two steps. The free set belongs to F and its complement is a transversal of G. The saving remains thirteen when H(n) is larger. The lemma `FourCliqueCondition.of_live` suffices when each four-clique has a member with at most four live neighbors in the full graph. No layer test occurs in this route.
+
+### Equality at 131 edges
+
+[RamseyFullLoad](../MathProofs/Erdos151/RamseyFullLoad.lean) imports `RamseyHeavyRows` and `RamseyMarkSums`. In `MarkSums.Heavy.load_five`, total vertex weight ten and ordered product sum at least fifty force each positive vertex to see weight at least five. In `MarkSums.small_load` a label of size at least three leaves only three marks. Ignoring one mark leaves at most two full groups and `full_slots` bounds the total neighbor weight by four.
+
+[RamseyFiveLoad](../MathProofs/Erdos151/RamseyFiveLoad.lean) adds `RamseyDeepTests`. In `no_five23`, `blank_mass` and `FiveBudget.four` bound the ordered blank contribution by four. This retains enough information to force the extremal weight, and `large_label` supplies the contradiction. The list `load131` deletes (5,23,39) from `deep131`. Theorems `load_size`, `listed_load131` and `reduce_load131` give the size, necessity and reduction to the previous test.
+
+The alternative `Erdos151.bound_from_load_tests` still requires a K₄-free host, H(n) = 13, n ≥ 63 and **all four** of the following open hypotheses.
+
+| Test | Edges | Scope |
+| --- | --- | --- |
+| `OrientedShortFrom 126` | 126–130 | Oriented short rows |
+| `MarkSums.DeepSparse` | 126–130 | Long rows with at least 39 incidences |
+| `EndpointTest 131 load131` | 131 | 32 triples, distributed 1, 3, 6, 9, 9, 4 by blank count |
+| `EndpointTest 132 deep132` | 132 | (2,24,40), (3,23,39), (3,24,39) |
+
+The last kernel-checked lists have 58 and eleven entries. The Python exclusions (5,22,39) and (5,21,39) would leave 30 and three. Both triples are still in `load131`.
+
+### Repairs before the extension
+
+The [reported failures](../../VERIFY-179.md#tranche-44-2026-12-26) at [RamseyActiveThirtyFive](../MathProofs/Erdos151/RamseyActiveThirtyFive.lean) led to explicit edge inclusion functions and an intersection count in the same order as its upper bound. The [wing pair](../MathProofs/Erdos151/RamseyWingPair.lean) now supplies the existential witness in the exclusive case. [RamseyLiveTriangle](../MathProofs/Erdos151/RamseyLiveTriangle.lean) scopes the finite type instance to the counting specializations. These source changes await a fresh build.
 
 ## Tranche 43 · PARTIAL · Lean UNVERIFIED
 
-[RamseyAllH13](../MathProofs/Erdos151/RamseyAllH13.lean) is the new entry point. The written proof appears in [§§170–179](../../preprints/erdos151-h13/paper.md) and the final proposition of the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex). See the [checks](../../preprints/erdos151-h13/checks/README.md#order-61-and-the-60-vertex-witness) and [verification queue](../../VERIFY-179.md#tranche-43-2026-12-26). No kernel-checked claim below 65 is made. Both updated PDFs are pending.
+[RamseyAllH13](../MathProofs/Erdos151/RamseyAllH13.lean) is the new entry point. The written proof appears in [§§170–179](../../preprints/erdos151-h13/paper.md) and Section 179 of the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex). See the [checks](../../preprints/erdos151-h13/checks/README.md#order-61-and-the-60-vertex-witness) and [verification queue](../../VERIFY-179.md#tranche-43-2026-12-26). No kernel-checked claim below 65 is made.
 
 ```lean
 theorem Erdos151.bound_h13 {V : Type*} [Fintype V] (G : SimpleGraph V)

@@ -1,8 +1,15 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 88 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [45-page PDF through tranche 34](paper.pdf) · [Order-free statement](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../../lean/MathProofs/Erdos151/Main.lean) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 92 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 43](paper.pdf) · [Supplement PDF through tranche 43](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 43 · PARTIAL · Lean UNVERIFIED for tranches 35–43.** The written argument now covers every K₄-free host at H(n) = 13. In [RamseyAllH13](../../lean/MathProofs/Erdos151/RamseyAllH13.lean), `Erdos151.bound_h13` has no order bound or extra finite hypothesis. The last kernel-checked unconditional range still starts at 65. The [verification record](../../VERIFY-179.md#tranche-43-2026-12-26) lists the predecessor failures, source repairs and pending coordinator checks. The general Erdős #151 remains open.
+**Tranche 44 · PARTIAL · Lean UNVERIFIED for tranches 35–44.** The written proof gives τ(G) ≤ n − 13 when H(n) ≥ 13 and each four-clique has a pair contained only in maximal cliques that include the whole four-clique. This includes every K₄-free graph. The last kernel-checked unconditional range is still the K₄-free case at H(n) = 13 from order 65. The [verification record](../../VERIFY-179.md#tranche-44-2026-12-26) details the failed predecessor build and source repairs. Both PDFs cover §§1–179 of the main text or the corresponding supplement. New renders are pending. The general Erdős #151 remains open.
+
+## Two advances in tranche 44
+
+* **The host graph.** In [§§184–187](paper.md) delete edges while preserving a triangle or lone edge inside every original nonsingleton maximal clique. The [spanning reduction](../../lean/MathProofs/Erdos151/CliqueReduction.lean) gives a K₄-free graph. [RamseyAllH13](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) supplies a free set of size at least thirteen there. Its complement is a transversal of the original host. The new [bound_of_four_cliques](../../lean/MathProofs/Erdos151/RamseyFourCliques.lean) also applies if each four-clique has a vertex incident to at most four edges in triangles. The saving is fixed at thirteen.
+* **The separate layer tests.** Sections 180–181 exclude (5,23,39) at 131 edges. One vertex would need neighbor weight at least five, but two full private groups allow at most four in total. [RamseyFiveLoad](../../lean/MathProofs/Erdos151/RamseyFiveLoad.lean) leaves **32** triples at 131 and **three** at 132. Sections 182–183 exclude (5,22,39) and (5,21,39) by [external enumeration](checks/README.md#five-blanks-and-four-cliques) only, leaving 30 and three. The last kernel-checked counts are 58 and eleven. All four tests remain open.
+
+The following entries describe earlier tranches at the time they were written.
 
 ## Removing the order restriction in tranche 43
 
@@ -11,13 +18,13 @@
 * Sections 176–178 handle a [star leaving only 39](../../lean/MathProofs/Erdos151/RamseyStar39.lean). If every safe replacement forms a triangle, the union of the three closed neighborhoods has at most 24 vertices. Restoring its complement gives 40 vertices with three active ones. This finishes [order 61](../../lean/MathProofs/Erdos151/RamseyActive61.lean).
 * Section 179 uses the [Nagda–Raghavan–Thakurta graph](https://arxiv.org/abs/2603.09172). The [matrix and checker](../../lean/MathProofs/Erdos151/RamseyWitness60.lean) and [certificate](../../lean/MathProofs/Erdos151/RamseyWitness60Tree.lean) give a separate proof in source that H(n) = 13 requires n ≥ 61. They do not determine H(61).
 
-The [finite checks](checks/README.md#order-61-and-the-60-vertex-witness) include an independent search for thirteen and a replay of all 6,351 leaf covers. See the [proof map](../../lean/docs/erdos151-h13.md#tranche-43--partial--lean-unverified) and the final proposition of the [TeX supplement](active-transfers.tex). The two updated PDFs await bakkie. The four tests of §169 remain open on a separate route.
+The [finite checks](checks/README.md#order-61-and-the-60-vertex-witness) include an independent search for thirteen and a replay of all 6,351 leaf covers. See the [proof map](../../lean/docs/erdos151-h13.md#tranche-43--partial--lean-unverified) and Section 179 of the [TeX supplement](active-transfers.tex). The four tests of §169 remain open on a separate route.
 
 ## Direct argument from 63
 
 Sections 118–125 give the [direct proof from 63](../../lean/MathProofs/Erdos151/RamseyActive63.lean). At orders 34 and 41 two nonadjacent active vertices suffice. A single-edge switch eliminates triangles among vertices where the coloring would be hard to extend. Prescribing both stars then gives the two low degrees needed for a contradiction. In the pair cut, choosing the partner with the second anchor in mind preserves such a pair. In the star cut, if fewer than three active vertices survive we replace at most one of them with two vertices compatible with both leaves.
 
-The [TeX supplement](active-transfers.tex) includes this argument in Proposition 2. The [main PDF](paper.pdf) covers tranche 34 and the [supplement PDF](active-transfers.pdf) covers tranche 41. Both updates await coordinator builds. The [tranche 37 checks](checks/README.md#two-centers-and-blank-contacts) exercise the constructions and arithmetic only.
+The [TeX supplement](active-transfers.tex) includes this argument in Proposition 2. The [tranche 37 checks](checks/README.md#two-centers-and-blank-contacts) exercise the constructions and arithmetic only.
 
 ## The 126-edge threshold in tranche 42
 
@@ -33,7 +40,7 @@ Sections 148–157 and the [TeX supplement](active-transfers.tex) give the writt
 
 The [reduction](../../lean/MathProofs/Erdos151/RamseyBudgetTests.lean) now starts at **125 edges** and supplies the lists of 42 and seven triples at 131 and 132 without separate floor hypotheses. [Three smaller bounds](../../lean/MathProofs/Erdos151/RamseyEarlierFloors.lean) give 42, 49 and 56 edges on 22, 23 and 24 vertices. [RamseyRestoredOrders](../../lean/MathProofs/Erdos151/RamseyRestoredOrders.lean) uses them to restrict the only six-blank triple at 131 to four possible distributions of the fifteen restored orders. No additional triple is excluded. The short test, the long test at 125–130 and both endpoints remain open.
 
-The [external checks](checks/README.md#cutoff-23-and-upper-budgets) replayed 56,486 numberings, checked 1,951 final searches and tested every forbidden subset size on eight example graphs. These are separate from Lean verification. The last kernel-checked endpoint counts are 58 and eleven. See the [proof map](../../lean/docs/erdos151-h13.md#tranche-41--partial--lean-unverified) for the order of dependencies. Both updated PDFs are pending on bakkie.
+The [external checks](checks/README.md#cutoff-23-and-upper-budgets) replayed 56,486 numberings, checked 1,951 final searches and tested every forbidden subset size on eight example graphs. These are separate from Lean verification. The last kernel-checked endpoint counts are 58 and eleven. See the [proof map](../../lean/docs/erdos151-h13.md#tranche-41--partial--lean-unverified) for the order of dependencies.
 
 ## Coverage of the six windows in tranche 40
 
@@ -41,7 +48,7 @@ Sections 140–147 give a second argument from 63. The new [catalogue route](../
 
 The [tight descent](../../lean/MathProofs/Erdos151/RamseyTightDescent.lean) reduces the four exclusions of §91 to extensions of two graphs. The [three edge floors](../../lean/MathProofs/Erdos151/RamseyTightFloors.lean) are 37, 44 and 51 on 19, 20 and 21 vertices with independence number at most six. The earlier examples attain them. This supplies the lower bound of 121 in the [34-vertex tests](../../lean/MathProofs/Erdos151/RamseyTightTests.lean) in source. The layer tests remain open.
 
-The [external replay](checks/README.md#checking-coverage-from-the-emitted-masks) checked every surviving list in 73 searches against 2,031 explicit numberings. It reached all 89 catalogue entries. The [proof map](../../lean/docs/erdos151-h13.md#tranche-40--partial--lean-unverified) distinguishes the coverage argument from the two maximal-row tests. Both PDF builds remain pending.
+The [external replay](checks/README.md#checking-coverage-from-the-emitted-masks) checked every surviving list in 73 searches against 2,031 explicit numberings. It reached all 89 catalogue entries. The [proof map](../../lean/docs/erdos151-h13.md#tranche-40--partial--lean-unverified) distinguishes the coverage argument from the two maximal-row tests.
 
 ## A sharp small floor and fewer graphs in tranche 39
 
@@ -75,3 +82,5 @@ The original dossier treats [63](../../research/erdos151-order63-complete/README
 ## Paper reproduction
 
 Copy only `paper.md` and `render.py` into an empty directory. Run `python3 -IB render.py` there. The tranche 34 renderer used Pycairo with Cairo 1.18.6, DejaVu Serif, Fira Sans and Fira Mono. It fixes both timestamps and reads no research files. The paired-link figure is drawn from the eight adjacency masks checked by `checks/mixed_links.py`. Font versions and renderer versions can affect PDF bytes. Two separate clean renders of the tranche 34 source on bakkie produced the [recorded hash](../../VERIFY-179.md#paper).
+
+For the tranche 43 [main PDF](paper.pdf) the coordinator used DejaVu Serif, Sans and Mono on bakkie with a copy of the renderer adjusted to shrink fixed lines and table cells. The [supplement PDF](active-transfers.pdf) used two passes of pdflatex. See [the coordinator record](../../VERIFY-179.md#tranche-44-2026-12-26) for the file digests. Neither PDF includes §§180–187.
