@@ -61,8 +61,7 @@ theorem intro_incidence (h : (NiceTD.introV u td).SubtreeValid G t)
     exact fun a => h.1 (mem_inter.mp a).1
   have active (s : Finset V) : insert u s ∩ satVerts M = insert u (s ∩ satVerts M) := by
     ext v
-    simp only [mem_inter,mem_insert]
-    grind
+    by_cases eq : v = u <;> simp [eq,hit]
   have bag : boundary M parent = insert u (boundary M td) := active td.bag
   have vertices : (L.g.withTerminal u).vertices = ground M parent := by
     change insert u L.g.vertices = ground M parent
@@ -71,8 +70,9 @@ theorem intro_incidence (h : (NiceTD.introV u td).SubtreeValid G t)
   let R : Source M ρ parent :=
     ⟨L.g.withTerminal u,vertices,L.pairs,L.run,L.safe,L.reduced.withTerminal hu bag⟩
   have same : R.reduced.tree.vertices \ boundary M parent = L.privateSet := by
+    change (L.reduced.tree.withTerminal u).vertices \ boundary M parent = L.privateSet
     rw [bag]
-    exact Tree.terminal_private (g := L.reduced.tree)
+    exact Tree.terminal_private (g := L.reduced.tree) (u := u)
       (fun a => hu (L.reduced.trace.vertices_subset a)) (boundary M td)
   have inside : boundary M td ⊆ boundary M parent := by
     rw [bag]
