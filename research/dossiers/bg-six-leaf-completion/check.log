@@ -1,0 +1,35 @@
+{
+  "scope": "distinct mask supports with forced leaf-pairs 01 and 02; count controls, not proof",
+  "maskTypes": 20,
+  "maxCenters": 10,
+  "rows": {
+    "10:2": [
+      [
+        6,
+        11,
+        13,
+        19,
+        21,
+        25,
+        35,
+        37,
+        41,
+        49
+      ]
+    ],
+    "10:5": [
+      [
+        7,
+        11,
+        13,
+        19,
+        21,
+        25,
+        35,
+        37,
+        41,
+        49
+      ]
+    ]
+  }
+}
