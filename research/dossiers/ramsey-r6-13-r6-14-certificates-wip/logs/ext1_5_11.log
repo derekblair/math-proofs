@@ -1,0 +1,5 @@
+  it 20 clauses red 814 blue 735 t=1s
+  it 40 clauses red 1524 blue 1731 t=2s
+  it 60 clauses red 2294 blue 2728 t=4s
+  it 80 clauses red 3038 blue 3728 t=5s
+  it 100 clauses red 3773 blue 4724 t=15s

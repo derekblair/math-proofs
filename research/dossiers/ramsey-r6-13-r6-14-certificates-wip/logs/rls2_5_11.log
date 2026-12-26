@@ -1,0 +1,6 @@
+start conflicts=1366
+it=2000 conflicts=10449 best=10449 t=123s
+it=4000 conflicts=9148 best=9148 t=240s
+it=6000 conflicts=2150 best=2150 t=356s
+it=8000 conflicts=3457 best=2150 t=481s
+it=10000 conflicts=1681 best=1681 t=614s
