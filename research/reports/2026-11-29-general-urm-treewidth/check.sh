@@ -41,6 +41,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCutUnion URMCutBlocks \
         URMCutRename URMCutPack URMCutScan \
         URMCutMove URMCutRep \
+        URMCutAlign URMCutJoin \
         URMOracle URMIndex \
         URMBestOracle; do
       lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
