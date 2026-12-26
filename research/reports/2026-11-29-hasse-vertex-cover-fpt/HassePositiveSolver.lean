@@ -81,12 +81,12 @@ theorem routeBudget (I : Input) (j w B : ℕ) (hw : width I = w+1) :
     refine le_trans (b := types I.n) (by unfold types; gcongr) ?_
     unfold types
     nlinarith
-  have h2 := Nat.pow_le_pow_right (show 1 ≤ width I by omega) (show 2 ≤ 3 by decide)
-  have h3 : width I ≤ width I ^ 3 := Nat.le_self_pow (by decide) _
+  have h3 : width I ≤ width I ^ 2 := Nat.le_self_pow (by decide) _
   have h4 := Nat.mul_le_mul ht (show 22*w+47 ≤ 22*width I+47 by omega)
   have h5 : width I * (22*width I+47) = 22*(width I)^2+47*width I := by ring
   rw [h5] at h4
-  unfold chainCost emptyTime
+  refine le_trans ?_ (Nat.add_le_add_right (emptyTime_square I) B)
+  unfold chainCost
   omega
 
 structure PositiveSolver where
@@ -133,7 +133,7 @@ noncomputable def PositiveSolver.complete (s : PositiveSolver) : SuspendedSolver
     exact run.mono (routeBudget I j w (s.time I) hw)
   multiplier := fun k => emptyFactor k + s.multiplier k
   prim := plus emptyFactor_prim s.prim
-  degree := max 9 s.degree
+  degree := max 7 s.degree
   bound := by
     intro I k hk
     rw [Nat.add_mul]

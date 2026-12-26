@@ -65,8 +65,9 @@ theorem initSlots_runs (I : Input) (j t : ℕ) (rest : List ℕ) (out : List Boo
   have hn : h ≤ I.n := hh
   have hw : Points.interpWidth I.n ≤ width I := Reader.width_output _ _
   unfold Points.interpWidth at hw
-  have hc : width I ≤ (width I)^3 := Nat.le_self_pow (by decide) _
-  unfold emptyTime M
+  refine le_trans ?_ (emptyTime_square I)
+  have hc : width I ≤ (width I)^2 := Nat.le_self_pow (by decide) _
+  unfold M
   nlinarith [Nat.le_self_pow (by decide : 2 ≠ 0) I.n]
 
 structure SeededSolver where
@@ -90,7 +91,7 @@ noncomputable def SeededSolver.complete (s : SeededSolver) : NonemptySolver wher
     ((initSlots_runs I j t rest out).seq (s.point I j hj hv ho t ht rest out))
   multiplier := fun k => emptyFactor k + s.multiplier k
   prim := plus emptyFactor_prim s.prim
-  degree := max 9 s.degree
+  degree := max 7 s.degree
   bound := by
     intro I k hk
     rw [Nat.add_mul]

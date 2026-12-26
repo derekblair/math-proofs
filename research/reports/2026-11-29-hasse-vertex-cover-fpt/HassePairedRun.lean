@@ -115,10 +115,10 @@ theorem pairedSample_eq : pairedPrograms.solve = pairedSample := rfl
 
 theorem pairedPrograms_prim : Nat.Primrec pairedPrograms.multiplier := pairedPrograms.prim
 
-/-- The other branches and sample preparation already allow degree nine. -/
-theorem pairedPrograms_degree : pairedPrograms.degree = 9 := by
+/-- The two-slot branch and the recursive solver both have degree seven. -/
+theorem pairedPrograms_degree : pairedPrograms.degree = 7 := by
   let d := pairedRecords.tables.cells.operands.levels.budget.degree
-  change max 3 (max 9 (max 9 (max 9 (max 9 (max 3 d))))) = 9
+  change max 3 (max 7 (max 7 (max 7 (max 7 (max 3 d))))) = 7
   have hd : d = 7 := pairedLevels_degree
   rw [hd]
   <;> rfl
@@ -128,7 +128,7 @@ samples and completed records left on their respective stacks. -/
 theorem pairedSample_runs (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
     (j : ℕ) (hj : j < Loop.rounds I) (hv : Loop.valid I j = true) :
     Kernel pairedSample (context I j) (width I) (Reader.retained I).length
-      (Reader.retained I) (numerator I j) (pairedPrograms.multiplier k * (I.n+1)^9) := by
+      (Reader.retained I) (numerator I j) (pairedPrograms.multiplier k * (I.n+1)^7) := by
   have bound : pairedPrograms.solveTime I ≤
       pairedPrograms.multiplier k * (I.n+1)^pairedPrograms.degree :=
     (Nat.le_add_left _ _).trans (pairedPrograms.bound I k hk)
@@ -148,9 +148,9 @@ theorem pairedSweep_runs (I : Input) (k : ℕ) (hk : hasCoverAtMost I k)
       (masked (context I j) (width I) (limit I)
         (Reader.gridBit (Points.order I j) (Fintype.card (Vertex I))))
       (output (context I j) (width I) (Reader.retained I) (numerator I j))
-      (factor pairedPrograms.multiplier k * (I.n+1)^10) :=
+      (factor pairedPrograms.multiplier k * (I.n+1)^8) :=
   (round_runs I j _ pairedSample (pairedSample_runs I k hk j hj hv)).mono
-    (round_bound I hk pairedPrograms.multiplier 9 _ le_rfl)
+    (round_bound I hk pairedPrograms.multiplier 7 _ le_rfl)
 
 theorem pairedEvaluation_degree : pairedEvaluation.exponent = 5 := by
   change evaluationDegree pairedPrograms.degree = 5

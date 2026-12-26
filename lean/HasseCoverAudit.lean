@@ -1676,6 +1676,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.buildTwo_runs
 #print axioms HasseCounting.Stack.SampleSweep.emptySolve_runs
 #print axioms HasseCounting.Stack.SampleSweep.emptyCost_le
+#print axioms HasseCounting.Stack.SampleSweep.emptyTime_square
 #print axioms HasseCounting.Stack.SampleSweep.emptyKernel
 #print axioms HasseCounting.Stack.SampleSweep.emptyFactor_prim
 #print axioms HasseCounting.Stack.SampleSweep.emptyTime_bound

@@ -35,15 +35,15 @@ theorem pack_budget (I : Input) (w : ℕ) (hw : width I = w+1) :
     refine le_trans (b := types I.n) (by unfold types; gcongr) ?_
     unfold types
     nlinarith
+  refine le_trans ?_ (emptyTime_square I)
   let W := width I
   calc
     _ ≤ 3*(W+W)+3 + (W*(9*W+13) + W*(9*W+23) + 1) := by
       have : w+1 = W := hw.symm
       gcongr <;> omega
-    _ ≤ 4096 * W^3 := by
+    _ ≤ 4096 * W^2 := by
+      have h2 : W ≤ W^2 := Nat.le_self_pow (by decide) _
       have h1 : 1 ≤ W := by unfold W; omega
-      have h2 := Nat.pow_le_pow_right h1 (show 2 ≤ 3 by decide)
-      have h3 : W ≤ W^3 := Nat.le_self_pow (by decide) _
       ring_nf
       omega
 
@@ -78,7 +78,7 @@ noncomputable def NonemptySolver.complete (s : NonemptySolver) : Solver where
   point := dispatch_runs s
   multiplier := fun k => emptyFactor k + s.multiplier k + 1
   prim := plus (plus emptyFactor_prim s.prim) (Nat.Primrec.const 1)
-  degree := max 9 s.degree
+  degree := max 7 s.degree
   bound := by
     intro I k hk
     rw [Nat.add_mul,Nat.add_mul,one_mul]

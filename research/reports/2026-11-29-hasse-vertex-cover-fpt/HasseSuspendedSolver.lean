@@ -32,12 +32,12 @@ theorem rootOverhead (I : Input) {t : ℕ} (ht : t ∈ Reader.retained I) :
     refine le_trans (b := types I.n) (by unfold types l; gcongr) ?_
     unfold types
     nlinarith
-  have h2 := Nat.pow_le_pow_right (show 1 ≤ width I by omega) (show 2 ≤ 3 by decide)
-  have h3 : width I ≤ width I ^ 3 := Nat.le_self_pow (by decide) _
+  have h3 : width I ≤ width I ^ 2 := Nat.le_self_pow (by decide) _
   have h4 := Nat.mul_le_mul_right (width I) hr
   rw [← pow_two] at h4
   dsimp only
-  unfold releaseTime emptyTime
+  refine le_trans ?_ (emptyTime_square I)
+  unfold releaseTime
   unfold l at hr h4
   omega
 
@@ -69,7 +69,7 @@ noncomputable def SuspendedSolver.complete (s : SuspendedSolver) : SeededSolver 
       (b.seq ((release_runs I j t rest out (numerator I j t)).le le_rfl))).mono (by omega)
   multiplier := fun k => emptyFactor k + s.multiplier k
   prim := plus emptyFactor_prim s.prim
-  degree := max 9 s.degree
+  degree := max 7 s.degree
   bound := by
     intro I k hk
     rw [Nat.add_mul]
