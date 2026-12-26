@@ -52,13 +52,13 @@ def source(module):
     return Path(__file__).with_name(f"Hasse{module}.lean").read_text(encoding="utf-8")
 
 
-def definitions():
+def definitions(extra=()):
     result = {}
-    for group in (FLOWS, CODES):
+    for group in (FLOWS, CODES, dict(extra)):
         for module, names in group.items():
             for name in names.split():
                 (args, body), = re.findall(
-                    rf"^def {name}\b([^\n]*?) :=(.*(?:\n  .*)*)", source(module), re.M)
+                    rf"^(?:private )?def {name}\b([^\n]*?) :=(.*(?:\n  .*)*)", source(module), re.M)
                 params = re.findall(r"\(([\w' ]+) : ", args)
                 if re.search(r"\br\b", body) and module in (
                         "CensusFlow", "CoverFlow", "OrderLoop", "GridSize"):
@@ -146,9 +146,9 @@ def parse_code(text, env):
     return result
 
 
-def program(entry):
+def program(entry, *, extra=(), primitives=(), arguments=()):
     """Resolve the parenthesized applications, let bindings and stack arguments."""
-    defs = definitions()
+    defs = definitions(extra)
     unit = dict(zip(("lhs", "rhs", "out", "factor", "saved", "result", "quo"),
                     ("slot."+c for c in "abcdefg"), strict=True))
     assert "⟨slot a, slot b, slot c, slot d, slot e, slot f, slot g⟩" in source("SweepStage")
@@ -214,6 +214,8 @@ def program(entry):
         return tree
 
     def expand(name, args):
+        if name in primitives:
+            return name, *args
         params, body, code = defs[name]
         env = dict(zip(params, args, strict=True))
         if code:
@@ -224,7 +226,7 @@ def program(entry):
             return "observe", name, tree
         return tree
 
-    return expand(entry, [])
+    return expand(entry, arguments)
 
 
 class Cutoff(Exception):

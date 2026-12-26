@@ -353,6 +353,9 @@ def check_bindings():
                        "multiplier := fun k => prepFactor k + s.multiplier k",
         "DispatchTime": ("adaptiveBudget I ≤ adaptiveFactor k * 4 * (encodeInput I).length^4 ∧ "
                          "adaptiveBudget I ≤ adaptiveFactor k * 2 * ((encodeInput I).length+1)^4"),
+        "InputClock": ("t ≤ C k * ((Exec.header input).1+1)^8 ∧ "
+                       "81 * t ≤ C k * 256 * input.length^4 ∧ "
+                       "2401 * t ≤ C k * 4096 * (input.length+1)^4"),
         "Points": "fun I => Layout.gridOfCost (Exec.core I).length I.n + p.cost I, p.scratch,",
     }
     for module, field in fields.items():
@@ -526,6 +529,13 @@ def check_composition(defs, n):
     slack = [limit-evaluate(defs, key, 2*k) for key in ("pointsExp", "widthExp")]
     W = 8*scale**3
     width, count = W*N**3, C*N  # upper bounds on pair width and on grid size plus one
+    # The same cubic width is exact with scale evaluated at the actual h.
+    # Use a separate variable for the lower estimate, before replacing h by 2k.
+    actual = var("z")
+    slack.append(4*N**2*(8*actual**3*N**3)**2 - 256*actual**6*L**4)
+    # The differences in the two length ratios are (n-1)^2 and (n-3)^2.
+    for a, b, offset, root in [(3, 4, 0, 1), (7, 8, 1, 3)]:
+        assert b*(L+offset) + 2*root*n == a*N**2 + n**2 + root**2
     recursive = depth*(width + levels*N**7 + 1) + 3
     rec_bound = evaluate(defs, "recursiveFactor", depth, scale, levels)
     prep = setup + 12*width
@@ -606,6 +616,7 @@ def check():
     for out, width in [(polynomial(0), u+1), (w+1, w+1+u)]:
         lag = evaluate(defs, "lagrangeCost", k, width, out)
         assert lag.degree(k=1, u=3, w=3) == 8
+        slack.append(lag - 4*k**2*width**2)
         slack.append(2**12*(k+1)*(k+1)*(width+1)*(width+k+1) - lag)
     N, length = n+1, n*n+n+2
     slack.extend([length*length - N*N*N, 2*length - N*N, 2*N*N - length])
@@ -625,7 +636,7 @@ def check():
           "index 0, entries 6, determinants 6, levels 7, "
           "frame 7, empty 7, sweep 8, interpolation 8, cover 5, factorials 5, controller 8.")
     print("Joint recursive degree 1. Outside orders: 9n² + 9n + 27. "
-          "Checked (n+1)^8 against 4L^4 and 2(L+1)^4. No Lean verification performed.")
+          "Checked (n+1)^8 against (4L/3)^4 and (8(L+1)/7)^4. No Lean verification performed.")
 
 
 if __name__ == "__main__":

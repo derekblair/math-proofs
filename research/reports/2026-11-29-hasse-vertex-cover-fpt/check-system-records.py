@@ -411,6 +411,8 @@ def proper_answer(pop):
 
 def core_dispatch():
     """Enumerate all labelled strict orders through five labels, in either orientation."""
+    from check_interpolation import check_wiring, proper_replay
+    check_wiring()
     flow = run_path(str(Path(__file__).with_name("check_flow.py")))
     body, original = flow["program"]("adaptiveBody"), flow["program"]("pairedBody")
     costs = run_path(str(Path(__file__).with_name("check-time-bounds.py")))
@@ -454,12 +456,13 @@ def core_dispatch():
                 paths[branch] += 1
                 if branch == "proper":
                     assert len(core) == 2 and proper_answer(pop) == extensions
+                    proper_replay(body, original, pred, extensions, pop)
             count += 1
         counts.append(count)
     assert counts == [1, 1, 3, 19, 219, 4231]
     assert paths == {"empty": 5, "full": 102, "proper": 136}
     print(dict(paths), "Python paths through four labels,",
-          proper_answer.cache_info().currsize, "proper-core censuses interpolated")
+          proper_answer.cache_info().currsize, "proper-core censuses, both controllers halted with algebraic interpolation")
     return sum(counts)
 
 
