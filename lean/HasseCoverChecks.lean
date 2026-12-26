@@ -995,24 +995,43 @@ def shortAntichain (n : ℕ) : Bool :=
 
 /-- Run the actual machine from its header, checking every stack.
 Replay one transition short and consume the last transition separately. -/
-def fullAntichain (n : ℕ) : IO Unit := do
-  let input := encodeInput (antichainInput n)
-  let expected := encodeCount n.factorial
-  let fuel := emptyBudget n
+def checkHalt (name : String) (input : List Bool) (answer fuel : ℕ) : IO Unit := do
+  let expected := encodeCount answer
   let start := Replay.initial Private input
   let r := Replay.run adaptiveCode fuel (some .header) start
   let used := fuel - r.1
-  unless input == antichain n && Replay.accepts r expected && decide (used > 0) do
-    throw <| IO.userError s!"antichain {n} failed within {fuel} transitions"
+  unless Replay.accepts r expected && decide (used > 0) do
+    throw <| IO.userError s!"{name} failed within {fuel} transitions"
   let last := Replay.run adaptiveCode (used-1) (some .header) start
   let afterHalt := Replay.run adaptiveCode 1 last.2.1 last.2.2
   unless last.1 == 0 && last.2.1.isSome && afterHalt.1 == 0 && Replay.accepts afterHalt expected do
-    throw <| IO.userError s!"antichain {n} failed at the halt boundary"
+    throw <| IO.userError s!"{name} failed at the halt boundary"
   -- Wrong answers and writes to a distant scratch stack must be visible.
   let dirty := Replay.write (slot (.work 511)) [true] r.2.2
   if Replay.accepts r (false :: expected) || Replay.accepts (r.1,r.2.1,dirty) expected then
     throw <| IO.userError "replay accepted a wrong word or a dirty stack"
-  IO.println s!"Full antichain {n} returned {n.factorial} in {used} of {fuel} transitions."
+  IO.println s!"Full {name} returned {answer} in {used} of {fuel} transitions."
+
+def fullAntichain (n : ℕ) : IO Unit := do
+  let input := encodeInput (antichainInput n)
+  unless input == antichain n do
+    throw <| IO.userError s!"antichain {n} encoding"
+  checkHalt s!"antichain {n}" input n.factorial (emptyBudget n)
+
+/-- Reverse the comparison so that accepting the numerical ordering
+of the labels without reading the matrix would give the wrong order. -/
+def reverseEdge : Input where
+  n := 2
+  ltTable i j := decide (j < i)
+  irrefl i := by simp
+  trans := by simp only [decide_eq_true_eq]; exact fun h k => lt_trans k h
+
+/-- Each core must exhaust the labels. Compare the candidate count
+with a literal answer before running the program from the encoded bits. -/
+def fullCore (name : String) (I : Input) (answer : ℕ) : IO Unit := do
+  unless (Exec.core I).length == I.n && (Exec.candidates I).card == answer do
+    throw <| IO.userError s!"{name} core or reference answer"
+  checkHalt name (encodeInput I) answer (fullBudget I.n)
 
 /-- A single edge and an isolated label leave three possible gaps
 for the outsider. The new tests cost 1 + (3*2+3) + 1 transitions.
@@ -1214,6 +1233,9 @@ def censusWords (m : ℕ) : List (List ℕ) :=
 
   for n in List.range 6 do
     Positive.fullAntichain n
+  Positive.fullCore "edge" (chain 2) 1
+  Positive.fullCore "reverse" Positive.reverseEdge 1
+  Positive.fullCore "matching" (twoChains 2 2) 6
   unless Positive.partialPrefix do
     throw <| IO.userError "proper nonempty core failed to enter the production grid builder"
   IO.println "Passed the proper-core prefix comparison at the eleven-transition offset."

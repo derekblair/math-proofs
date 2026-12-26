@@ -7,7 +7,7 @@ import argparse
 from collections import Counter
 from graphlib import TopologicalSorter
 import json
-from math import factorial
+from runpy import run_path
 import os
 from pathlib import Path
 import re
@@ -27,6 +27,8 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "pairedFactor_prim", "pairedTrace_bounds", "pairedMachine_raw", "pairedCountingTime",
            "adaptiveMachine", "adaptiveCode", "adaptiveTrace", "adaptiveFactor_prim",
            "adaptiveCountingTime", "adaptiveCountingFPT", "adaptiveMachine_empty",
+           "fullCore_coefficient", "fullCore_count", "ifFull_runs", "adaptiveBudget_full",
+           "fullFactor_prim", "fullBudget_bits", "adaptiveMachine_full", "adaptiveReplay_full",
            "pairedReplay", "adaptiveReplay_empty", "adaptiveReplay_bits", "adaptiveReplay_outputs"}
 COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.BooleanTime.mono",
                "HasseVertexCoverFPT.labels_eight_raw", "HasseVertexCoverFPT.labels_eight_input",
@@ -150,14 +152,11 @@ def check_audit(output, requests, count):
 
 def check_replays(output):
     """Require actual clocks for the complete runs before recording build success."""
-    rows = re.findall(r"Full antichain (\d+) returned (\d+) in (\d+) of (\d+) transitions\.", output)
-    if [int(row[0]) for row in rows] != list(range(6)):
-        raise ValueError("expected exactly one full replay per size from 0 through 5")
-    for row in rows:
-        n, count, ticks, fuel = map(int, row)
-        bound = 44*n**5 + 79*n**4 + 147*n**3 + 160*n**2 + 157*n + 285
-        if count != factorial(n) or not 0 < ticks <= fuel == bound:
-            raise ValueError(f"inconsistent replay result {row}")
+    rows = re.findall(r"^Full (.+?) returned (\d+) in (\d+) of (\d+) transitions\.$", output, re.M)
+    actual = [(case, int(count), int(clock), int(fuel)) for case, count, clock, fuel in rows]
+    expected = run_path(str(REPORT / "check_flow.py"))["predictions"]()
+    if actual != expected:
+        raise ValueError(f"replay log differs from Python model: {actual!r}, expected {expected!r}")
     for message in ("Passed the proper-core prefix comparison at the eleven-transition offset.",
                     "Passed the original 49-point grid and reached the unary square of 66283."):
         if output.count(message) != 1:
