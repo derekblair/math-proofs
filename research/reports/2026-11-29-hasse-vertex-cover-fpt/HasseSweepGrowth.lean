@@ -15,8 +15,8 @@ theorem kept_sum_bounds (test : ℕ → Bool) (G : ℕ) :
   | succ G ih =>
     have len := kept_length_le test G
     obtain ⟨lo, hi⟩ := ih
-    by_cases ok : test G <;>
-      simp [kept_succ, ok, List.sum_append] <;> constructor <;> nlinarith
+    simp only [kept_succ, List.sum_append, List.length_append]
+    by_cases ok : test G <;> simp [ok] <;> constructor <;> nlinarith
 
 end HasseCounting.Stack.Reader
 

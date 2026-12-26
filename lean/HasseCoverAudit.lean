@@ -200,13 +200,13 @@ import HasseLagrangeSigns
 import HasseReconstructionTime
 import HasseRecordClock
 import HasseRecordResume
+import HasseSweepTime
+import HasseSweepGrowth
+import HassePointClock
+import HasseProductionTime
 import HasseRootSetup
 import HasseRootClock
 import HasseProductionGrowth
-import HasseSweepGrowth
-import HasseProductionTime
-import HassePointClock
-import HasseSweepTime
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -304,7 +304,9 @@ open Lean
     `HasseSegmentSearch,
     `HasseSegmentValues, `HasseSegmentSeek, `HasseSearchCutoff,
     `HasseAutomaticReplay, `HasseReplayTimes, `HasseFlowReplay, `HasseCallClock, `HasseFlowCheckpoint, `HasseCallCheckpoint,
-    `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns, `HasseReconstructionTime, `HasseRecordClock, `HasseRecordResume, `HasseRootSetup, `HasseRootClock, `HasseProductionGrowth, `HasseSweepGrowth, `HasseProductionTime, `HassePointClock, `HasseSweepTime]
+    `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns, `HasseReconstructionTime,
+    `HasseRecordClock, `HasseRecordResume, `HasseSweepTime, `HasseSweepGrowth,
+    `HassePointClock, `HasseProductionTime, `HasseRootSetup, `HasseRootClock, `HasseProductionGrowth]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0

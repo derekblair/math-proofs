@@ -193,8 +193,9 @@ theorem root_bounds (I : Input) (d : Cut) (valid : Valid I d)
   have grid := grid_padding I hk
   have up := (Nat.le_succ (limit I)).trans grid
   have small := (show (Reader.retained I).sum ≤ 2*(Reader.retained I).sum by omega).trans sum
-  have cap := (small.trans (Nat.mul_le_mul up grid))
-  rw [← pow_two] at cap
+  have cap : (Reader.retained I).sum ≤ (I.n+1+c)^2 := by
+    rw [pow_two]
+    exact small.trans (Nat.mul_le_mul up grid)
   have err : setupError (Reader.scale h ^ 3) c h ≤ setupError (Reader.scale (2*k)^3) c (2*k) := by
     unfold setupError types
     gcongr

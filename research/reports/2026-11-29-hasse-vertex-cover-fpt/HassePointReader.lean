@@ -309,8 +309,8 @@ theorem reader_exact {Mask G F P C T : K} (h : [Mask, G, F, P, C, T].Nodup) (f :
       simp only [hs2, Function.update_apply, kept_succ, ulist_append, List.length_append]
       split_ifs with h1 h2 h3 h4 <;> subst_vars <;>
         by_cases hf : f m <;> simp_all [unary_add, ulist, List.append_assoc]
-    · by_cases hf : f m <;>
-        simp [readerTicks, kept_succ, hf, List.sum_append] <;> omega
+    · simp only [readerTicks, kept_succ, List.sum_append, List.length_append]
+      by_cases hf : f m <;> simp [hf] <;> omega
 
 theorem readerTicks_le (f : ℕ → Bool) (m : ℕ) :
     readerTicks m (kept f m) ≤ readerCost m := by
@@ -318,7 +318,8 @@ theorem readerTicks_le (f : ℕ → Bool) (m : ℕ) :
   | zero => simp [readerTicks, readerCost]
   | succ m ih =>
     unfold readerTicks readerCost at ih ⊢
-    by_cases hf : f m <;> simp [kept_succ, hf, List.sum_append] <;> nlinarith
+    simp only [kept_succ, List.sum_append, List.length_append]
+    by_cases hf : f m <;> simp [hf] <;> nlinarith
 
 theorem reader_runs {Mask G F P C T : K} (h : [Mask, G, F, P, C, T].Nodup) (f : ℕ → Bool) :
     ∀ (m : ℕ) (s : Store K), s Mask = bits f m → s G = unary m → s F = [] → s T = [] →
