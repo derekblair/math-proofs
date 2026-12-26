@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions at height two
 
-[Tranche 32 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
+[Tranche 34 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 34.** [Tranche 34](#tranche-34-drafts) drafts fixed-width arithmetic on supplied signed programs and a conditional cost bound for indexing with integer weights. The tranche 33 build failed on bakkie. The [seven proposed repairs](../../VERIFY-196.md#tranche-34), their dependents and the new proofs need a fresh coordinator build and audit. The last completed library audit covers tranche 21. The TeX includes tranche 34 and the tracked PDF covers tranche 32.
+**PARTIAL and UNVERIFIED, tranche 35.** [Tranche 35](#tranche-35-drafts) constructs and bounds signed programs for optimal required subsets on the selected separator schedule. The tranche 34 build failed in five modules on bakkie. The [proposed repairs](../../VERIFY-196.md#tranche-35) and all dependent proofs need a fresh build and audit. The last completed library audit covers tranche 21. The TeX includes tranche 35. The tracked PDF covers tranche 34.
 
 ```lean
 import MathProofs.HasseJump
@@ -515,3 +515,19 @@ The count specification still uses noncomputable histogram queries. This draft d
 If a prefix job takes time $T(x)$ and has code size at most $B(x)$, the time bound is $P(|x|)+n^2(T(x)+C(B(x)+1)^e)$ with polynomial access to the vertex count, mode and argument. The job includes the vertex count, instructions and flagged addresses. Computing the addresses, scores and flags remains part of generation. The bound leaves the cost of generating the signed tables and the separate interpolation procedure open.
 
 See the [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_count_program_replay.py), [queued audit](../HasseJumpAudit.lean) and [verification record](../../VERIFY-196.md#tranche-34-checks).
+
+## Tranche 35 drafts
+
+**PARTIAL and UNVERIFIED.** The namespace is `HasseJump.CountProgram.Builder`. The finite compiler generates jobs for the maximum-score counter with integer weights. Its output is an ordinary program for the fixed-width evaluator from tranche 34.
+
+| Module | Draft result |
+|---|---|
+| [CountBatch](../MathProofs/HasseJump/CountBatch.lean) | A name is the index at creation, starting with 0 for minus one and 1 for one. After $s$ lines its relative address is $s+1-i$. `keep_write` preserves valid references. `batch_spec` gives two names per key with the required value and its negative. |
+| [CountTerms](../MathProofs/HasseJump/CountTerms.lean) | `seed_spec` scans legal orders of a bag. `tip_spec` emits signed units. `fork_spec` evaluates the two transfers by scanning the child keys and emitting one signed product per surviving triple. The line builder takes the keys and references only. |
+| [CountSchedule](../MathProofs/HasseJump/CountSchedule.lean) | `assemble_spec` builds the left child, the right child and the parent. `job_reads` supplies the coefficient addresses and flags from the clipped numerical targets, original scores and decisions. `job_count` counts the winners in any decision fiber. `supplies` and `indices` give both index laws with this generator. |
+| [CountLimits](../MathProofs/HasseJump/CountLimits.lean) | For bag bound $k$ and $A=(k+1)^k4^k$, both the target list and the set of weak bag orders have size at most $A$. `assemble_bounds` adds at most $2(2m+1)A$ lines over $m$ forks. A fork line has at most $A^3$ products, a tip line at most $A$, a negation line one. |
+| [CountJobCost](../MathProofs/HasseJump/CountJobCost.lean) | `job_size` sets $k=5(w+1)+1$ for Hasse treewidth $w$ and bounds the code including unary addresses and Boolean flags. `reply_time` bounds the evaluation of a generated reply. `index_time` charges $n^2$ calls, each costing the generation time plus a polynomial in the proved size bound. |
+
+The functions using `Finset.toList` and classical tests are noncomputable specifications. The draft leaves open the machine bound for generating the target lists, testing scores or emitting the instructions. It covers the pruned separator recurrence. The full score window, extrema program construction and rational interpolation remain separate.
+
+See the [audit](../HasseJumpAudit.lean), [compiler replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_separator_program_replay.py) and [verification record](../../VERIFY-196.md#tranche-35-checks).
