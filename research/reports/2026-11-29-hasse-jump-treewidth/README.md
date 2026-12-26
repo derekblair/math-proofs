@@ -104,3 +104,7 @@ Run each script with `python3 -B` in this directory. The [verification record](.
 * [jump_modulator_replay.py](jump_modulator_replay.py) checks the supplied optimum, forced numerical pairs, count equality and every deletion to stars on labelled orders through five vertices.
 * [jump_prefix_replay.py](jump_prefix_replay.py) compares signed weak-order sums against subsets of literal bump sets, including negative and zero weights, contradictory decisions and incidence vector recovery.
 * [jump_c6_code_replay.py](jump_c6_code_replay.py) compares numerical matrices across arc orders and checks the offset by exhaustive matching and a separate order-ideal recurrence on small cases.
+
+## Tranche 26 replay
+
+Run `python3 -B jump_orientation_replay.py` here. The [replay](jump_orientation_replay.py) tests the two-pass recolouring construction of [tranche 26](../../../VERIFY-196.md#tranche-26), including repeated and delayed links. It evaluates the emitted directed syntax one instruction at a time. It checks ports on directed DAG presentations, derives required subsets independently from linear extensions, and checks signed prefix ranks on the converted terms. The earlier [profile replay](directed_hasse_profile_replay.py) instead uses representatives and permutations of the whole child syntax. Both use four times the original label bound. The new library drafts are **UNVERIFIED**.

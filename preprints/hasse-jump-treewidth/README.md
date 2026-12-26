@@ -2,7 +2,7 @@
 
 [PDF from tranche 22](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 25 is PARTIAL and UNVERIFIED.** The [current TeX](paper.tex) adds two counting arguments and a conditional lower bound for finding the jump number. The [verification record](../../VERIFY-196.md#tranche-25) lists the 15 finite replays. Tranches 23 through 25 await Lean verification on bakkie. The last completed library audit covers tranche 21. The 22-page PDF represents tranche 22 and awaits a coordinator rebuild.
+**Tranche 26 is PARTIAL and UNVERIFIED.** The [current TeX](paper.tex) gives a construction of a directed cover expression with four times the supplied labels. It also gives a way to distinguish feasible required subsets by recording endpoint flags and pairs of labels. The [verification record](../../VERIFY-196.md#tranche-26) lists the finite checks. Tranches 23 through 26 await Lean verification on bakkie. The last completed library audit covers tranche 21. The 22-page PDF represents tranche 22 and awaits a coordinator rebuild.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 25 draft) | `abdf750885437e4015f41c844eb8d809b3ab2ad4974ba85e17733ddc7b0033a3` |
+| [paper.tex](paper.tex) (tranche 26 draft) | `5d8ced807a0e7ef41fdf9686216140de40405fbdc5013dfd5cf2539367286ae8` |
 | [paper.pdf](paper.pdf) (tranche 22) | `61c27e9c67d1b01ce6d3b76ae6aeb8b64ffb874bcdf5e10f94bba2a05d9ea07b` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 26 December 2026, tranche 25 draft, math-proofs PR \#196},
+  note = {Preprint, 26 December 2026, tranche 26 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -142,3 +142,9 @@ In namespace `HasseJump.Binary`, `answer_correct` and `answer_time` concern the 
 [SignedDecisions](../../lean/MathProofs/HasseJump/SignedDecisions.lean) uses the nonnegative parts of integer weights to find the greatest possible score of a required subset. The original weights determine membership at that level. The signed sum specifies every prefix count. [PrefixRank](../../lean/MathProofs/HasseJump/PrefixRank.lean) uses those counts to rank optimal subsets and return their incidence vectors. Efficient evaluation on bags remains open.
 
 [SixCycleTime](../../lean/MathProofs/HasseJump/SixCycleTime.lean) transfers a hypothetical faster jump algorithm to Directed Feedback Vertex Set. The draft charges the coded construction, one call on the height-two order and the final subtraction. Its lower bound assumes the source lower bound in the same cost model. The [proof map](../../lean/docs/hasse-jump.md#tranche-25-drafts) gives the definitions and scope.
+
+## Tranche 26 drafts
+
+[CliqueOrient](../../lean/MathProofs/HasseJump/CliqueOrient.lean) takes an order and an undirected k-expression of length L for its cover graph. The proposed output presents the directed covers with 4k labels and at most L(4k+1)² instructions. Each label stores the original name, a child palette and one bit for an outgoing cover beyond the cut. The [cut tree](../../lean/MathProofs/HasseJump/CliqueShape.lean) is preserved.
+
+[CliqueAnnotation](../../lean/MathProofs/HasseJump/CliqueAnnotation.lean) uses the incoming and outgoing flags at each leaf and two matrices of label pairs at each union. These questions distinguish required subsets even in a directed presentation with redundant arcs. [CliqueIndex](../../lean/MathProofs/HasseJump/CliqueIndex.lean) uses signed prefix counts to index the optimal subsets in this order. Its reference sum is exhaustive. The [proof map](../../lean/docs/hasse-jump.md#tranche-26-drafts) describes the open costs and algorithms.

@@ -2,7 +2,7 @@
 
 [Tranche 22 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 25.** The drafts in [tranche 23](#tranche-23-drafts), [tranche 24](#tranche-24-drafts) and [tranche 25](#tranche-25-drafts) await a fresh Lean build, axiom audit and kernel replay on bakkie. The latest completed library audit covers tranche 21.
+**PARTIAL and UNVERIFIED, tranche 26.** The drafts in [tranche 23](#tranche-23-drafts), [tranche 24](#tranche-24-drafts), [tranche 25](#tranche-25-drafts) and [tranche 26](#tranche-26-drafts) await a fresh Lean build, axiom audit and kernel replay on bakkie. The latest completed library audit covers tranche 21.
 
 ```lean
 import MathProofs.HasseJump
@@ -118,14 +118,9 @@ The audit restates these theorems with the definitions written out (`Q`, `univBo
 
 The homes above any vertex form a chain. Break ties by vertex index, then choose the strict ancestor with the largest ancestor set as parent (`forest_of_order`, `forest_of_decomposition`). The union of bags on a root path bounds the chain size (`home_path_bound`). Sorting by decreasing depth gives `schedule_of_decomposition`. For nonempty orders with supplied cover rows, `run_of_decomposition` combines this existence result with exactness and the execution bound, using `d ≤ h(t+1) - 1` for decomposition height `h` and width bound `t`.
 
-## Written only
-
-The remaining claims include time in treewidth alone, construction of a suitable decomposition, signed counting on bags, the clique-width algorithms and orientation lemma, and both ETH reductions. The note's five Lean files check the join step's gluing, the bump bound and the packed-order reading of the note's own definitions, the two-profile property and the extrema tests; see [VERIFY-196.md](../../VERIFY-196.md).
-
 ## Scope of the family
 
-Every declaration of the fifty modules is inside `namespace HasseJump`, so the family adds no name to a namespace of Mathlib and no root-level name. `Selection` and `Glue` are imported before `PairLift` in the umbrella; `Steps` imports `Correct`, `Run` imports `Steps` and `Treedepth`, `Bound` imports `Run`, `Cost` imports `Bound` and `Codes`, `Coded` imports `Cost`, `Universe` imports `Coded`, `Treewidth` imports `Hardness` and `Universe`, and `Preprocess` imports `Treewidth`. The modules use the three standard axioms only ([HasseJumpAudit.lean](../HasseJumpAudit.lean)).
-
+The umbrella imports the project modules under `HasseJump` and their HasseTreedepth and URMTreewidth dependencies. [HasseJumpAudit](../HasseJumpAudit.lean) checks every imported project declaration, including private helpers. The last completed audit covered the tranche 21 inputs. The [verification record](../../VERIFY-196.md#remaining-gaps) distinguishes the later drafts from the remaining written arguments. These include the efficient signed counting algorithm, clique-width optimization and counting, and the ETH derivations.
 
 ## Path blocks and weights (tranche 6)
 
@@ -291,3 +286,31 @@ The source contains an order matrix and a list of K distinct indices leaving sta
 | [SixCycleTime](../MathProofs/HasseJump/SixCycleTime.lean) | `SmallFactor.peak` and `SmallFactor.affine` give the closure properties for `feedback_of_jump`. Its contrapositive `jump_lower` assumes the DFVS lower bound in the same model. |
 
 For source width w the target width is at most max(2w+1,7). The proof takes a maximum over the entire allowed range, so no monotonicity of the time factor is required. `SmallFactor f` asks that every fixed power of f(w)+1 be bounded by a constant times (w+2)^(w+1). The [paper](../../preprints/hasse-jump-treewidth/paper.tex) gives the logarithmic interpretation and the application of the published ETH lower bound. The Lean implication starts with a bound on loopless digraphs measured by underlying treewidth. The formal derivation from ETH and the separate thin Hitting Set reduction remain open.
+
+## Tranche 26 drafts
+
+**PARTIAL and UNVERIFIED.** The new declarations are in `HasseJump.Clique`. [Tranche 26 checks](../../VERIFY-196.md#tranche-26) include finite comparisons and a static scan. The Lean audit is pending.
+
+### Converting a supplied expression
+
+| File | Role in the proposed proof |
+|---|---|
+| [CliqueTerm](../MathProofs/HasseJump/CliqueTerm.lean) | `Term.Presents` requires disjoint unions, distinct labels on links, coverage of every vertex and exact agreement on every ordered pair. `Term.edgeBit_iff` relates the Boolean interpreter to this semantics. `Context` carries final outside contacts and the label relation of later joins. |
+| [CliqueProfile](../MathProofs/HasseJump/CliqueProfile.lean) | `profile` uses the absence of a three-cover shortcut. The existence of an outgoing cover beyond the cut determines both directed profiles within a base label. `Tracks` requires exactly the induced digraph on the current vertices. |
+| [CliqueBatch](../MathProofs/HasseJump/CliqueBatch.lean) | `paints_spec` implements any idempotent name change by ordinary single-label recolourings. `links_spec` adds exactly the listed ordered rectangles. |
+| [CliqueFork](../MathProofs/HasseJump/CliqueFork.lean) | `fork_ready` combines the two child invariants. At this point only same-side arcs have been added. Equal colours agree on all contacts across the cut and beyond the parent. |
+| [CliqueJoin](../MathProofs/HasseJump/CliqueJoin.lean) | `Ready.cross` justifies a whole rectangle from one witness. `Ready.bit` justifies clearing an outgoing bit on all members of its colour. `Ready.finish` adds the rectangles, clears obsolete bits and merges palettes. |
+| [CliqueOrient](../MathProofs/HasseJump/CliqueOrient.lean) | `directedTerm` compiles into a specified side. `orient_correct` specializes to the two Boolean tags on each of k names, proves the directed presentation and restores the original labels with both tags false. `convert_nodes` counts the instructions. |
+
+The input supplies the order as well as an undirected expression for its Hasse graph. The output uses at most L(4k+1)² nodes for input length L. A unary link generates no output. Its effects are accounted for by the final cover tests when its endpoints first meet. No operation for a bulk relabelling or a parallel join is added to the language.
+
+### Expression order on required subsets
+
+| File | Role in the proposed proof |
+|---|---|
+| [CliquePorts](../MathProofs/HasseJump/CliquePorts.lean) | `Below.context` descends to any subterm. `port_unique` uses consecutive positions in a realizing extension. `dag_ports` applies to reachability orders, and `oriented_ports` bounds the ports per direction in an output subterm by 4k. |
+| [CliqueAnnotation](../MathProofs/HasseJump/CliqueAnnotation.lean) | `read_cross` identifies a selected arc from its two exposed endpoints and the corresponding label pair. `questions_agree` reconstructs both internal arcs and remaining ports by induction. `questions_separate` gives separation on any family of feasible selections. |
+| [CliqueShape](../MathProofs/HasseJump/CliqueShape.lean) | `convert_cuts` proves equality after erasing unary nodes and colour names. `questions_slots` counts two bits per vertex and two square matrices per union. `orient_length` bounds the number of questions by L(32k²+2) using the original length. |
+| [CliqueIndex](../MathProofs/HasseJump/CliqueIndex.lean) | `annotationCount_eq` identifies the signed sum at the original optimum with the size of the conditioned family. `annotation_inverse` applies `PrefixRank.inverse` to the expression questions. |
+
+The directed relation may contain extra comparisons provided it contains the covers and lies in the order. Keys are read in postorder with the incoming bit before the outgoing bit, then the left-to-right matrix before the reverse matrix at each union. Within a matrix the source label is the outer loop. The counter still sums over Boolean matrices. The conversion has no formal cost proof. The expression finder, MSO automaton, extrema algorithm, efficient signed evaluation and the running times of the indexing algorithms remain open.
