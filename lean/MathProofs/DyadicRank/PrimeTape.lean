@@ -107,8 +107,8 @@ def retreat (i : Word L) : Option (Word L) × ℕ :=
 theorem retreat_zero (i : Word L) (hi : i.val = 0) : retreat i = (none,L) := by
   have hp : 0 < 2^L := by positivity
   have hm : 2^L-1 < 2^L := by omega
-  simp only [retreat,Bits.adc_spec L _ _ 0 i.isLt hm (by decide),hi,zero_add,add_zero,
-    ite_eq_left hm]
+  rw [retreat,Bits.adc_spec L _ _ 0 i.isLt hm (by decide)]
+  simp only [hi,zero_add,add_zero,ite_eq_left hm]
 
 theorem retreat_succ (i : Word L) (j : ℕ) (hi : i.val = j+1) :
     retreat i = (some (narrow L j),L) := by
