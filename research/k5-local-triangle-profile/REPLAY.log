@@ -1,0 +1,3 @@
+1372 exact comparisons; counters independently reconstructed after each deletion
+dispatch totals: core=42, dense=124, empty=608, reject=42, sparse=125, zero=7849
+rational bounds: balanced=313/160; sparse=391/200; core=654481/334400 < 1.9572

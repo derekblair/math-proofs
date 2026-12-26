@@ -1,0 +1,5 @@
+{"lightBoxes":138,"heavyBoxes":76,"livePairZeros":595,"strictAxisShrinks":194,"axisMassChecks":1897}
+{"cases":405,"coarseLive":1133,"residLive":1384,"nonzero":265,"zeroLive":880421,"boxCount":1187}
+{"delCases":144,"deletedLive":556,"remainingLive":26,"partialCases":25}
+all-dimensional dense, local K4 and asymmetric sparse budget PASS (exact cross products)
+cross-axis occurrence core exact rational budget PASS
