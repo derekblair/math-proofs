@@ -7,6 +7,7 @@ from itertools import combinations, product
 from math import comb, factorial
 from random import Random
 
+from jump_automatic_replay import closure, realize
 from jump_dag_covers_replay import compile_covers, presentation
 from jump_extrema_tables_replay import coefficients, solve
 from jump_orientation_replay import evaluate, feasible
@@ -224,7 +225,40 @@ def check(n, edges, stats, full=False, stress=None, supplied=None):
     stats["orders"] += 1
 
 
+def decoder_audit():
+    """Check complete slot words and realizing lists independently of interpolation."""
+    stats = Counter()
+    for n in range(6):
+        pairs = list(combinations(range(n), 2))
+        graphs = {cover_reduction(n, [e for e, b in zip(pairs, bits) if b])
+                  for bits in product((0, 1), repeat=len(pairs))}
+        for graph in graphs:
+            edges, order = set(graph), closure(n, graph)
+            family = feasible(n, edges)
+            best = max(map(len, family))
+            catalog = set()
+            for chosen in family:
+                bits = frozenset({(x, True) for x, _ in chosen} |
+                                 {(y, False) for _, y in chosen})
+                assert bits not in catalog
+                catalog.add(bits)
+                result, rounds = parallel(n, edges, bits)
+                assert result == chosen and rounds <= n
+                vertices = realize(n, order, edges, result)
+                assert sorted(vertices) == list(range(n))
+                assert all(vertices.index(x) < vertices.index(y) for x, y in order)
+                bumps = set(zip(vertices, vertices[1:])) & order
+                assert chosen <= bumps
+                if len(chosen) == best:
+                    assert chosen == bumps
+                    stats["optimal"] += 1
+                stats["realized"] += 1
+            stats["graphs"] += 1
+    print("decoder", dict(sorted(stats.items())))
+
+
 def main():
+    decoder_audit()
     stats = Counter()
     for n in range(4):
         pairs = list(combinations(range(n), 2))
