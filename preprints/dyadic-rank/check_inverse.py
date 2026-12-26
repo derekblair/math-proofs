@@ -1,4 +1,4 @@
-"""Finite inverse, stack, answer packing and reuse checks. Run with python3 -B and assertions."""
+"""Finite inverse, stack, reuse and prime cursor checks. Run with python3 -B and assertions."""
 from collections import Counter, deque
 from functools import cache, partial
 from itertools import permutations, product
@@ -384,6 +384,50 @@ def current_edges(graph, archive, old, ram, engine, a):
     return edges
 
 
+def prime_stream(qs, b, stats):
+    """Pack screened primes in order. One carry both tests and decrements the cursor."""
+    t, width = len(qs), b+1
+    L = c(t+1)
+    limit, transfer = 1 << L, width+L+1
+    packed = pos = charge = 0
+    for i, q in enumerate(qs):
+        assert pos == i < t and 2 <= q <= 1 << b
+        packed |= q << (width*pos)
+        pos = adc(L, pos, 1)
+        assert pos < limit
+        charge += 1+width+transfer+L
+    charge += 1  # Empty list test.
+    assert pos == t and packed.bit_length() <= width*t
+    for reads in range(t+1):
+        carry, addr = divmod(adc(L, pos, limit-1), limit)
+        charge += L+1
+        if not carry:
+            assert pos == 0 and reads == t
+            break
+        assert addr == pos-1 == t-reads-1 and 0 <= addr < t
+        q = (packed >> (width*addr)) & ((1 << width)-1)
+        charge += transfer
+        assert q == qs[-reads-1]
+        pos = addr
+        yield q
+    else:
+        raise AssertionError('prime cursor did not stop')
+    assert charge == 1+t*(width+transfer+L+1)+t*(transfer+L+1)+L+1
+    stats.update(prime_tables=1, prime_bits=t*width, prime_writes=t, prime_reads=reads,
+                 prime_tests=reads+1, prime_fee=charge)
+    stats['peak_prime_bits'] = max(stats['peak_prime_bits'], t*width)
+
+
+def check_prime_stream():
+    stats = Counter()
+    for t in range(1 << 8):
+        qs = bank(16)[:t]
+        assert len(qs) == t
+        b = c(qs[-1]) if t else 0  # At t=1 the prime 2 needs both bits.
+        assert list(prime_stream(qs, b, stats)) == list(reversed(qs))
+    print('prime cursor', stats)
+
+
 def reuse(graph, order, rng, mode, tensor, stats, *, dirty=False):
     n, p, alpha = len(order), 3, 16
     H, copies = c(n), mode == 'copies'
@@ -412,7 +456,7 @@ def reuse(graph, order, rng, mode, tensor, stats, *, dirty=False):
     stats.update(runs=1, no_primes=not qs)
     stats['peak_words'] = max(stats['peak_words'], size)
     x, m = 0, 1
-    for q in reversed(qs):  # Radix.consume processes the tail first.
+    for j, q in enumerate(prime_stream(qs, b, stats), 1):
         engine = Engine(n, q, b, tensor, stats)
         assert q <= 1 << b and engine.B == B
         tags = ram.tags[:ram.base]
@@ -427,7 +471,7 @@ def reuse(graph, order, rng, mode, tensor, stats, *, dirty=False):
         value = (sieve(rows, leaf, q, b, n) if inject else leaf(rows))[0]
         x += m*((value+radius-x)*pow(m, -1, q) % q)
         m *= q
-        assert 0 <= x < m
+        assert m == prod(qs[-j:]) and 0 <= x < m < 1 << (b*j+1)
         stats.update(openings=1, at_two=q == 2, raw_words=ram.base, empty_prefix=not ram.base,
                      prior_initializations=size, prior_copy_transfers=2*ram.base,
                      prior_fee=2*a+1 + (size+2*ram.base)*(B+a+1) + ram.base*(2*L+1)+L+1)
@@ -463,6 +507,9 @@ def check_reuse(tensor, compact):
             other.setstate(saved)
             assert total == reuse(graph, order, other, mode, tensor, poison, dirty=True)
     assert stats['runs'] == stats['size_reads'] == compact['reservations']
+    assert stats['prime_tables'] == stats['runs']
+    assert stats['prime_writes'] == stats['prime_reads'] == stats['openings']
+    assert stats['prime_tests'] == stats['openings']+stats['runs']
     assert stats['no_primes'] and not poison['initialized']
     for key in ('openings', 'at_two', 'empty_prefix'):
         assert stats[key] == compact[key]
@@ -484,6 +531,7 @@ def check_reuse(tensor, compact):
 def main():
     check_survey()
     check_copy()
+    check_prime_stream()
     stats, tensor, rng = Counter(), coefficients(), Random(18244)
     for q in (2, 3, 7, 101):
         e = Engine(8, q, 7, tensor, stats)
