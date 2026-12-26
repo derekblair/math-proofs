@@ -57,8 +57,8 @@ theorem long40_of_eight (long : ∀ a, 6 ≤ (row L a).card)
   have := nine_positive h c t s
   omega
 
-/-- Restrict the sparse test by a condition on blanks, singletons and incidences. -/
-def SparseWith (keep : ℕ → ℕ → ℕ → Prop) : Prop :=
+/-- Restrict by the residual degree sum, blanks, singletons and incidences. -/
+def SparseWithMass (keep : ℕ → ℕ → ℕ → ℕ → Prop) : Prop :=
   ∀ X : Point → Finset Point, ResidualGraph 126 130 X → ¬ Contains34 X →
     ∀ L : Point → Label, PartnerInventory L (∑ i, (X i).card) →
     Pass (∑ x, (X x).card) (blank L).card (once L).card (∑ x, (L x).card) →
@@ -66,8 +66,10 @@ def SparseWith (keep : ℕ → ℕ → ℕ → Prop) : Prop :=
     39 ≤ (∑ x, (L x).card) →
     ((∑ x, (L x).card) ≤ 39 →
       NinePass (∑ x, (X x).card) (blank L).card (once L).card (∑ x, (L x).card)) →
-    keep (blank L).card (once L).card (∑ x, (L x).card) →
+    keep (∑ x, (X x).card) (blank L).card (once L).card (∑ x, (L x).card) →
     layerTest 9 6 30 118 134 X L false = false
+
+def SparseWith (keep : ℕ → ℕ → ℕ → Prop) : Prop := SparseWithMass (fun _ => keep)
 
 set_option synthInstance.maxSize 2048 in
 theorem SparseWith.reduce {keep : ℕ → ℕ → ℕ → Prop} (test : SparseWith keep)
