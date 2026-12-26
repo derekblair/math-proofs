@@ -378,15 +378,14 @@ and one; a bound by the cover bound alone is impossible, because the pair width
 grows with the number of labels (`pwidth_unbounded`). [HassePointReader](HassePointReader.lean)
 reads the grid's membership bits in a round and leaves the retained grid points and
 their number on stacks; they are distinct, positive and enumerate the evaluator's
-grid, and their number and the reader's cost are bounded. The point evaluation with
-its array solves on stacks remains open.
+grid, and their number and the reader's cost are bounded. A checked point
+evaluation with array solves on stacks remains open.
 [HasseUniform](HasseUniform.lean)
 supplies input and output handling. [HasseBitAddress](HasseBitAddress.lean)
 states the remaining obligation `Stack.Computes` and proves it suffices
 for the original machine theorem with a primitive-recursive multiplier.
-The executable definition still needs a single stack implementation
-and a bound on all of its transitions. See [verification](../../../VERIFY-187.md)
-for scope and reproduction.
+The proposed stack implementation and its overall transition bound
+await [verification](../../../VERIFY-187.md).
 
 ### Positive frames in the proposed stack implementation
 
@@ -400,15 +399,23 @@ the ordinary entry to both tables except in that column, where it uses
 the scaled right side for the second table. The [determinant passes](HasseSystemOperands.lean)
 supply the operands for exact division.
 
-The conditional [solver](HasseIndexedSolver.lean) still needs two fixed
-stack routines satisfying [IndexedAtCell](HasseIndexedCell.lean). The
-ordinary entry depends on a slot test and [sparse offset matches](HasseSparseEntry.lean).
-The right side starts with the [population sum](HasseRowDot.lean) over
-the decoded block of the previous level. It still needs the convolution
-term or multiplication by the signed target difference. Each routine
-must return one word, restore the frame and meet a uniform time bound.
-The unconditional machine theorem remains open. The [verification record](../../../VERIFY-187.md#tranche-28-compiler-repairs)
-lists the three proposed compiler repairs, module order and pending checks.
+[HassePairedEntry](HassePairedEntry.lean) supplies the two flows requested
+by [IndexedPrograms](HasseIndexedSolver.lean). [ordinaryWord](HasseOrdinaryRow.lean)
+tests the slot, compares copied digit lists and checks single-coordinate
+increments. [scaledWord](HasseScaledRow.lean) starts with the [population
+sum](HasseRowDot.lean) over the previous level. A convolution row adds
+the level-scaled contribution of one [old cell](HasseCellOperand.lean).
+A population row multiplies by the [signed target difference](HassePopulationWord.lean).
+The proposed [traces](HasseIndexedCell.lean) return one word and restore
+the parked frame. Both [ordinary](HasseOrdinaryTime.lean) and
+[right-side](HasseScaledTime.lean) budgets are quadratic in word width
+with a parameter-dependent factor.
+
+The source now applies the reduction to these flows in
+`HasseCounting.Stack.SampleSweep.countingFPT` without a program hypothesis.
+The unconditional theorem remains open as a checked result. The
+[verification record](../../../VERIFY-187.md#tranche-29-paired-entry-program)
+lists the three earlier compiler repairs, module order and pending checks.
 
 ## Near-optimal jump score histograms
 
