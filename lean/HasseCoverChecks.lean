@@ -17,6 +17,7 @@ import HassePoints
 import HassePairs
 import HasseLagrange
 import HassePointReader
+import HasseRecordSolver
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -710,6 +711,54 @@ def testReader (G : ℕ) (f : ℕ → Bool) : Bool :=
       s 4 == unary (Reader.kept f G).length ++ unary 2
   | none => false
 
+namespace Positive
+open SampleSweep
+
+/-- Simulate on the scalar ports and every work stack through the last
+determinant temporary. Check the bound and the entire observed store. -/
+def check (F : Flow SampleSweep.Reg) (cost : ℕ) (s target : Store SampleSweep.Reg) : Bool :=
+  let ports : List SampleSweep.Reg :=
+    [.a,.b,.c,.d,.e,.f,.g,.pw,.base,.point,.save,.one,.z,.tmp,.aux,.total,
+      .source,.idx,.den,.tab,.samples,.mask,.grid,.size,.core,.counts]
+  let ks := ports ++ (List.finRange 73).map fun i => SampleSweep.Reg.work ⟨i.val,by omega⟩
+  match simulateC ks 64 (flowProg F) (cost / 64 + 2) 0
+      (some (F.entry some none),(ks.map s).toArray) with
+  | some (v,ticks) => ticks ≤ cost && ks.all (fun k => v k == target k)
+  | none => false
+
+def initial (l : List (SampleSweep.Reg × List Bool)) : Store SampleSweep.Reg :=
+  fun k => ((l.find? (·.1 == k)).map (·.2)).getD []
+
+def dot (h p t : ℕ) (m : List ℕ) (x : List ℤ) (expected : ℤ) : Bool :=
+  let s := initial [(.pw,unary 7),(.core,unary h),(.z,enc 7 t),(.work 4,ulist m),
+    (.work 10,unary m.length),(.work 11,unary p),(.work 25,cellWords 7 (x ++ [-1,23]))]
+  check Dot.program (Dot.cost 6 h m.length p m.sum) s (Function.update s .a (enc 7 expected))
+
+/-- Distinguish rows from columns using one bit per record. -/
+def nonzeroBit (src dst : SampleSweep.Reg) : Flow SampleSweep.Reg :=
+  .step (.take src fun
+    | none => .put dst false (.jump ())
+    | some b => .put src b (.put dst true (.jump ())))
+
+def traversal : Bool :=
+  let s := initial [(.work 3,ulist [0,1]),(.work 10,unary 1),(.work 11,unary 2),
+    (.work 19,ulist [2,3]),(.work 25,cellWords 1 [1,0,1]),(.work 37,unary 1)]
+  let emit := Flow.seq (nonzeroBit (.work 44) (.work 41)) (nonzeroBit (.work 40) (.work 42))
+  let result := SystemTables.prepared s 3 0 (fun i _ => if i = 0 then 0 else 1)
+    (fun _ j => if j = 0 then 0 else 1)
+  check (SystemTables.produce emit)
+    (SystemTables.measureCost 1 2 + SystemTables.populateCost 3 2) s result
+
+/-- The two determinants are -5 and -20. Stack 37 holds the previous level 1. -/
+def determinants : Bool :=
+  let s := initial [(.pw,unary 7),(.work 3,ulist [0,1]),(.work 25,cellWords 7 [-2,4,7]),
+    (.work 26,cellWords 7 [6]),(.work 37,unary 1)]
+  let v := SystemTables.prepared s 2 6 (tableOf [[1,2],[3,1]]) (tableOf [[4,2],[12,1]])
+  let result := Function.update (Function.update s .a (enc 7 (-20))) .b (enc 7 (-10))
+  check SystemTables.finish (SystemTables.finishCost 2 6 1) v result
+
+end Positive
+
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
 positions before even ones. On two chains the words give different censuses. -/
 def censusWords (m : ℕ) : List (List ℕ) :=
@@ -815,5 +864,14 @@ def censusWords (m : ℕ) : List (List ℕ) :=
       testReader G (fun j => x.testBit j)) do
     throw <| IO.userError "point reader"
   IO.println "Passed the point reader on every bit pattern of up to six grid points."
+
+  unless Positive.dot 0 0 2 [2,1] [3,-4] (-8) &&
+      Positive.dot 1 1 3 [1,1,2,1] [-2,4,1,-1] 51 do
+    throw <| IO.userError "active dot product"
+  unless Positive.traversal do
+    throw <| IO.userError "paired table traversal"
+  unless Positive.determinants do
+    throw <| IO.userError "scaled Cramer operands"
+  IO.println "Passed the active dot product, paired table traversal and scaled determinant checks."
 
 end HasseCoverChecks
