@@ -1,6 +1,7 @@
 """Finite indexing and arithmetic checks for PR 187. No Lean code runs here."""
+from collections import Counter
 from functools import lru_cache
-from itertools import combinations, product
+from itertools import combinations, permutations, product
 from math import comb, factorial, prod
 from pathlib import Path
 from runpy import run_path
@@ -385,10 +386,43 @@ def mask_samples():
     return len(examples)
 
 
-def empty_core_dispatch():
+@lru_cache(None)
+def proper_matrix(t):
+    # A proper nonempty matching through four labels consists of one
+    # edge. The inactive ten columns contain every restricted test.
+    D = [[entry(2, t, i, p) for p in range(11)] for i in range(6)]
+    if t:
+        assert model["check_generic"]([row[:-1] for row in D])
+    return D
+
+
+@lru_cache(None)
+def proper_answer(pop):
+    """Use the actual census from the first grid call. There is one core order."""
+    assert len(pop) == 11 and pop[:2] == (1, 1)
+    def point(t):
+        return model["reference"](proper_matrix(t), pop, (1,)*6)
+    # A passing subset of size n+1 suffices for the degree-n polynomial.
+    points = [(t, point(t)) for t in range(2, sum(pop)+3)]
+    coeff = model["interp0"](points)
+    assert coeff == point(0)
+    return coeff * prod(map(factorial, pop))
+
+
+def core_dispatch():
     """Enumerate all labelled strict orders through five labels, in either orientation."""
+    flow = run_path(str(Path(__file__).with_name("check_flow.py")))
+    body, original = flow["program"]("adaptiveBody"), flow["program"]("pairedBody")
+    costs = run_path(str(Path(__file__).with_name("check-time-bounds.py")))
+    defs = costs["definitions"]()
+    paths = Counter()
     counts = []
     for n in range(6):
+        # At n=5 only the matching and subset recurrence are checked.
+        # At proper cores fullBudget is a simulation cutoff for reaching
+        # the first grid call. It is not a time claim for this branch.
+        budgets = {mode: costs["evaluate"](defs, mode, costs["polynomial"](n))[""]
+                   for mode in ("emptyBudget", "fullBudget")}
         pairs = list(combinations(range(n), 2))
         count = 0
         for choices in product(range(3), repeat=len(pairs)):
@@ -411,9 +445,21 @@ def empty_core_dispatch():
             extensions = model["brute"](pred)
             assert 0 < extensions <= factorial(n)
             assert bool(core) == any(pred) == (extensions < factorial(n))
+            if len(core) == n:
+                assert sum(all(not (pred[j] >> i & 1) for a, j in enumerate(order)
+                               for i in order[a+1:]) for order in permutations(core)) == extensions
+            if n <= 4:
+                fuel = budgets["fullBudget" if core else "emptyBudget"]
+                branch, pop = flow["check_order"](body, original, pred, core, extensions, fuel)
+                paths[branch] += 1
+                if branch == "proper":
+                    assert len(core) == 2 and proper_answer(pop) == extensions
             count += 1
         counts.append(count)
     assert counts == [1, 1, 3, 19, 219, 4231]
+    assert paths == {"empty": 5, "full": 102, "proper": 136}
+    print(dict(paths), "Python paths through four labels,",
+          proper_answer.cache_info().currsize, "proper-core censuses interpolated")
     return sum(counts)
 
 
@@ -492,6 +538,8 @@ def cost_bounds():
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("enable assertions for the finite checks")
     for M, r in product(range(6), range(6)):
         offsets(M, r)
     cases = [(0, 2, 0), (1, 4, 0), (1, 4, 1), (1, 2, 2), (1, 3, 2)]
@@ -510,5 +558,5 @@ if __name__ == "__main__":
     print(positive_frames(), "positive frame quotients and successor banks")
     print(recursive_samples(), "recursive calls,", mask_samples(), "masks through interpolation,",
           degree_bounds(), "degree conversions")
-    print(empty_core_dispatch(), "labelled posets,", full_empty_grids(),
+    print(core_dispatch(), "labelled posets,", full_empty_grids(),
           "samples across 13 full empty-core grids")

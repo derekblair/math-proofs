@@ -234,7 +234,8 @@ class Cutoff(Exception):
 class Machine:
     """Top is at the right of each Python list. Tests cost one tick, including exits."""
 
-    def __init__(self, bits, fuel):
+    def __init__(self, bits, fuel, stop_at_grid=False):
+        self.stop_at_grid = stop_at_grid
         self.stacks = defaultdict(list)
         self.stacks[".source"] = bits[::-1]
         self.fuel = fuel
@@ -334,6 +335,8 @@ class Machine:
                 self.run(args[1])
         elif op == "observe":
             self.observed[args[0]].append(self.clock)
+            if self.stop_at_grid and args[0] == "pairedInterpolation":
+                raise Cutoff
             self.run(args[1])
         elif op == "askTable":
             self.query(*(self.stacks[i] for i in args))
@@ -369,6 +372,39 @@ def encode(n, relation):
 
 def digits(count):
     return [c == "1" for c in bin(count)[:1:-1]]
+
+
+def check_order(body, original, pred, core, count, fuel):
+    """Check a halt or compare both programs at the first actual grid call."""
+    n, h = len(pred), len(core)
+    relation = {(i, j) for i in range(n) for j in range(n) if pred[j] >> i & 1}
+    bits = encode(n, relation)
+    m = Machine(bits, fuel, stop_at_grid=True)
+    if h == 0 or h == n:
+        assert m.framed(body)
+        assert m.contents() == {".output": digits(count)}
+        assert len(m.observed["ordered"]) == h**h
+        assert len(m.observed["unitCoefficient"]) == (count if h else 1)
+        return ("full" if h else "empty"), None
+    other = Machine(bits, fuel, stop_at_grid=True)
+    assert not m.framed(body) and not other.framed(original)
+    assert m.observed["pairedInterpolation"] == [m.clock]
+    assert other.observed["pairedInterpolation"] == [other.clock]
+    assert m.clock == other.clock + 3*h + 5 and m.contents() == other.contents()
+    assert m.contents()["slot.core"] == [True]*h
+    assert m.contents()["loop.core"] == [b for i in sorted(core) for b in [True]*i+[False]]
+    assert m.contents()[".size"] == [True]*n
+    assert m.contents()[".source"] == bits[n+1:]
+    pops = []
+    value = 0
+    for b in m.contents()["slot.counts"]:
+        if b:
+            value += 1
+        else:
+            pops.append(value)
+            value = 0
+    assert not value and sum(pops) == n and len(pops) == h + (h+1)**2
+    return "proper", tuple(pops)
 
 
 def check_prefix(body):
