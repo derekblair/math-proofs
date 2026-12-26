@@ -1,8 +1,49 @@
 # PR #179 · Erdős #151 at H = 13
 
-**PARTIAL · tranches 35 and 36 Lean UNVERIFIED.** The kernel-checked unconditional range remains n ≥ 65. Two written proofs now reach 64 without additional inputs. At 63 the new reduction has one unproved hypothesis about six independent rows. External checks support it on the 89 enumerated graphs.
+**PARTIAL · Lean UNVERIFIED for tranches 35–37.** The last kernel-checked unconditional range begins at n ≥ 65. The written argument in §§118–125 reaches n ≥ 63 under the original K₄-free and H(n) = 13 assumptions. Its Lean source has no additional finite hypotheses. A fresh build, replay and axiom audit on bakkie are pending.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [PDF through tranche 34](preprints/erdos151-h13/paper.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md)
+
+## Tranche 37 (2026-12-26)
+
+Starting head `98983856e1ab`. The [manuscript](preprints/erdos151-h13/paper.md) now has 62 page blocks. The [TeX supplement](preprints/erdos151-h13/active-transfers.tex) includes the direct argument in Proposition 2 and both finite refinements. The [PDF](preprints/erdos151-h13/paper.pdf) remains the 45-page tranche 34 version. Both PDF builds are pending the coordinator.
+
+### Written order-63 argument
+
+[RamseyActive63](lean/MathProofs/Erdos151/RamseyActive63.lean) states `Erdos151.bound_from_63` outside `Main`. This has the statement of `bound_from_65` with 63 in place of 65. The [proof map](lean/docs/erdos151-h13.md#direct-argument) lists the files and interfaces.
+
+* In a failed transfer at 34 or 41 the vertices with eight live neighbors induce a triangle-free graph. At 41 a live edge between two such vertices must have opposite augmented degree sum at least eleven. Equality at ten would allow a switch and violate the other color's two-deletion inequality.
+* Prescribe a blue star by coloring within two triangle-free sets red. This first excludes all exceptional vertices, then allows two nonadjacent active centers together. Their augmented red degrees are at most four each, impossible at both orders. At 41 three active vertices also suffice. The only Ramsey cutoffs needed here are 24, 30 and 37 from the earlier counting argument.
+* The pair cut leaves at least 48. At the second anchor a partner chosen in advance retains a nonadjacent active pair even at the tight order 34. The star cut leaves at least 41. If at most two active vertices remain, keep the center's saved neighbor and replace at most one other vertex with two vertices safe at both leaves. This gives at least 42 with an active vertex. These two cases supply eleven and ten free vertices respectively, giving thirteen with the original anchors.
+
+### Separate progress on open tests
+
+[RamseyMaximalRows](lean/MathProofs/Erdos151/RamseyMaximalRows.lean) reduces `ActiveCuts.NoSix V` to `ActiveCuts.WindowTests V` in §126. The earlier floors and parity restrict (order, edges) to (19,36), (20,43), (20,44), (21,50), (21,51) and (21,52). In each cap-six triangle-free graph every maximal independent row must miss an independent six-set. Among six distinct maximal rows two must miss a common independent six-set. The first condition covers repeated enlargements. The two conditions match the external checks below. Neither a certified catalogue nor a Lean proof of these conditions is supplied.
+
+[RamseyBlankCharge](lean/MathProofs/Erdos151/RamseyBlankCharge.lean) uses the coverage of each blank by all six marks. The resulting second inequality has 4t in place of t². In §127 the previous margin 4 for (6,20,38) at 131 edges becomes −8. `MarkSums.contact131` takes `ActiveCuts.Inputs MarkSums.World`. Combining both inequalities under these hypotheses leaves 44 triples at 131 and seven at 132. The kernel-checked lists remain 58 and eleven. The remaining triple tests, the stronger floors, the six-row test and the alternative Ramsey and census routes of tranche 36 remain open. None is a hypothesis of `bound_from_63`.
+
+### Reproduction and scope
+
+Both [checks](preprints/erdos151-h13/checks/README.md#two-centers-and-blank-contacts) passed twice with assertions enabled on xanthe using Python 3.14.4. Run `python3 -IB FILE` in `preprints/erdos151-h13/checks`. Each pair of runs gave identical SHA-256 digests of stdout.
+
+| File | SHA-256 |
+| --- | --- |
+| [active63.py](preprints/erdos151-h13/checks/active63.py) | `026f5d671beec291c8092c17e1cb06e8de55ed762a8d43ae7be9de0e02401142` |
+| [blank_charge.py](preprints/erdos151-h13/checks/blank_charge.py) | `98aa7de512b45a678589bd2235ae5563e203c5b42dee566a24477641e3a9d327` |
+
+The first check covers 224,865 nonadjacent pairs through order six and 66,846 choices of exceptional set and center through order five on labeled K₄-free graphs. At 41 the five possible assignments of high degree types to a two-color triangle after the initial deletion bounds all fail the switch. The check also exercises anchor costs and the two link choices. The second check uses the earlier scalar lists. The additional exclusions at 125 through 132 edges number 1, 3, 3, 2, 3, 3, 1 and 0 respectively. These are local checks only.
+
+### Coordinator verification on bakkie
+
+**UNVERIFIED.** No Lean invocation, build, installation, replay, axiom audit or PDF generation ran on xanthe. Nine modules were added and three changed. Against `f35c48766613` there are 31 pending or changed modules across the three tranches. Static checks resolved local imports without cycles, checked delimiters in those 31 files and found no `sorry`, `admit`, `native_decide` or axiom declaration in them or in the 41 local modules of the direct target. Manuscript section numbers and TeX environment pairs were checked as text. These checks do not establish elaboration, kernel acceptance or typesetting.
+
+**Check the direct target first.** Use pinned Lean 4.35.0 and Mathlib `56a00585` with the golden cache. The original `cut_plan` statement is preserved, but `Star` and `Transfer` changed upstream of `Main`. Refresh their transitive dependents before relying on them. Also refresh users of `RamseyQuiet`. The following is a complete local import order for `MathProofs.Erdos151.RamseyActive63`. Compile one module at a time with `--trust=0 -j1 -t0 -M 49152 -DwarningAsError=true -DElab.async=false`.
+
+1. Unchanged prerequisites through `WheelPaint` are `Graph`, `Colors`, `Mixed`, `Reduction`, `Links`, `Core`, `Residual`, `Mean`, `Anchors`, `Uncolored`, `Later`, `Small`, `Wheel`, `WheelCut`, `WheelMatch`, `WheelPaint`.
+2. Rebuild from `Star` through `Zone`, `Incidence`, `HighMarks`, `Balance`, `RamseyRoot`, `RamseyCount`, `RamseyLayers`, `RamseySix`, `RamseyEdges`, `Transfer`, `RamseyWingPair`, `Ramsey43`, `ColorSwitch`, `ProtectedCut`.
+3. Continue with `RamseyActiveBasic`, `RamseyQuiet`, `RamseyActiveSmall`, `RamseyQuietCuts`, `RamseyTwoStars`, `RamseyLiveTriangle`, `RamseyDoubleTransfer`, `RamseyStarExchange`, `RamseyRetainedPair`, `RamseyActive63`.
+
+Record a fresh build log, `leanchecker -v` replay and `Lean.collectAxioms` for every entry. Import the direct module and run `#print axioms Erdos151.bound_from_63`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. The new direct module does not import the older large census proofs. Separately complete the tranche 35–36 audits below, refresh `Main` and check `RamseyMaximalRows` after `RamseyQuietWindows` and `RamseyBlankCharge` after `RamseyMarkSums`, rebuilding their dependencies as needed. Include `#print axioms Erdos151.ActiveCuts.WindowTests.noSix`, `#print axioms Erdos151.MarkSums.contact_necessary` and `#print axioms Erdos151.MarkSums.contact131`. Even successful audits of these latter declarations would leave their stated inputs open.
 
 ## Tranche 36 (2026-12-26)
 

@@ -1,16 +1,20 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 57 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [45-page PDF through tranche 34](paper.pdf) · [Lean](../../lean/MathProofs/Erdos151/Main.lean) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 62 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [45-page PDF through tranche 34](paper.pdf) · [Order-63 source](../../lean/MathProofs/Erdos151/RamseyActive63.lean) · [Main](../../lean/MathProofs/Erdos151/Main.lean) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 36 · PARTIAL · Lean UNVERIFIED for tranches 35 and 36.** The last kernel-checked range begins at 65. Sections 106–109 and 114–117 give two written proofs from order 64 without extra finite hypotheses. Both keep an active vertex of the original core in the residual. The first prescribes a coloring at one vertex. The second counts common neighbors after two successive deletions.
+**Tranche 37 · PARTIAL · Lean UNVERIFIED for tranches 35–37.** The last kernel-checked unconditional range begins at 65. The [new statement](../../lean/MathProofs/Erdos151/RamseyActive63.lean) is for a K₄-free graph of order n ≥ 63 under H(n) = 13. It has no further hypotheses. A fresh build, replay and axiom audit are pending on bakkie. See the [verification record](../../VERIFY-179.md#tranche-37-2026-12-26).
 
-At order 63 the first proof needs R(3,8) ≤ 29 and R(3,9) ≤ 36. Sections 110–113 reduce both to one test on independent sets in triangle-free graphs of orders 19–21. Two catalogue generators agreed on the same 89 graphs. A search found at most five compatible rows in each. The Lean theorem `bound_from_six_rows` still assumes this finite input. See the [verification record](../../VERIFY-179.md#tranche-36-2026-12-26) and [reproduction instructions](checks/README.md#prescribed-stars-and-six-rows).
+Sections 118–125 give the written proof. At orders 34 and 41 two nonadjacent active vertices suffice. A single-edge switch eliminates triangles among vertices where the coloring would be hard to extend. Prescribing both stars then gives the two low degrees needed for a contradiction. In the pair cut, choosing the partner with the second anchor in mind preserves such a pair. In the star cut, if fewer than three active vertices survive we replace at most one of them with two vertices compatible with both leaves.
 
-The [TeX supplement](active-transfers.tex) gives the first argument and its finite hypothesis. The main PDF uses `paper.md` and still covers tranche 34. The PDF update and TeX build are pending coordinator verification.
+The [TeX supplement](active-transfers.tex) includes this argument in Proposition 2. Both the updated PDF from Markdown and compilation of the supplement are pending a coordinator build. The checked-in PDF still covers tranche 34. The [new checks](checks/README.md#two-centers-and-blank-contacts) exercise the constructions and arithmetic only.
+
+## Earlier route in tranche 36
+
+Sections 106–109 and 114–117 give two written proofs from order 64 without extra finite hypotheses. At 63 the first method uses R(3,8) ≤ 29 and R(3,9) ≤ 36. Sections 110–113 reduce them to a test on independent sets in triangle-free graphs of orders 19–21. Two catalogue generators agreed on the same 89 graphs. Section 126 separates the maximal-row test into a condition on one row and another on six distinct rows in six exact windows. The Lean input `ActiveCuts.WindowTests` is still open. See the [tranche 36 verification record](../../VERIFY-179.md#tranche-36-2026-12-26) and [reproduction instructions](checks/README.md#prescribed-stars-and-six-rows).
 
 ## Earlier route in tranche 35
 
-Sections 94–101 use six computational inputs for order 64. The new order-63 reduction needs only two of those floors, one weakened. Sections 102–105 sum the fifteen choices of four marks. With the earlier inputs the 34-vertex tests start at 125 edges, and the count lists at 131 and 132 edges shrink to 45 and seven triples. The unconditional Lean counts are still 58 and eleven. These tests remain open. See the [tranche 35 record](../../VERIFY-179.md#tranche-35-2026-12-26).
+Sections 94–101 use six computational inputs for order 64. The tranche 36 order-63 reduction uses two of those floors, one weakened. Sections 102–105 sum the fifteen choices of four marks. With the earlier inputs the 34-vertex tests start at 125 edges, and the count lists at 131 and 132 edges shrink to 45 and seven triples. Section 127 uses the same assumptions to exclude (6,20,38) at 131, leaving 44 and seven. The last kernel-checked counts are still 58 and eleven. These tests remain open. See the [tranche 35 record](../../VERIFY-179.md#tranche-35-2026-12-26).
 
 ## Results through tranche 34
 

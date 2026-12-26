@@ -2,6 +2,22 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 34](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Formal statements](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 37 · PARTIAL · Lean UNVERIFIED
+
+The kernel-checked range still begins at 65. Tranches 35–37 await the [coordinator audit](../../VERIFY-179.md#tranche-37-2026-12-26). Import [RamseyActive63](../MathProofs/Erdos151/RamseyActive63.lean) separately for `Erdos151.bound_from_63`. Its assumptions are `[Fintype V]`, `G.CliqueFree 4`, `63 ≤ Fintype.card V` and `H13 V`. It concludes that some transversal has size at most `Fintype.card V - 13`. Sections 118–125 of the [manuscript](../../preprints/erdos151-h13/paper.md) and Proposition 2 of the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) give the written argument. Neither PDF has been rebuilt.
+
+### Direct argument
+
+1. [Star](../MathProofs/Erdos151/Star.lean) retains the star center, leaves, saved neighbor and origin of each surviving leaf edge in `DetailedPlan`. The contradiction hypothesis of `Tight` and the conclusion of `cut_pair_of_pool` now use this stronger plan. [Transfer](../MathProofs/Erdos151/Transfer.lean) exposes `detailed_plan` and recovers the existing `cut_plan` via `DetailedPlan.forget`. Both modules are upstream of `Main`.
+2. [RamseyQuiet](../MathProofs/Erdos151/RamseyQuiet.lean) extends a coloring while keeping a set of centers free of red edges. [RamseyTwoStars](../MathProofs/Erdos151/RamseyTwoStars.lean) starts with two possibly overlapping triangle-free sets. [RamseyLiveTriangle](../MathProofs/Erdos151/RamseyLiveTriangle.lean) switches one edge when the opposite augmented degrees sum to ten. The resulting bound of eleven in `opposite_eleven` excludes exceptional triangles at 41.
+3. [RamseyDoubleTransfer](../MathProofs/Erdos151/RamseyDoubleTransfer.lean) combines the two starts and `Thin.second_bound` for `double34` and `double41`. These use the cutoffs 24, 30 and 37. The separate `single41` has a cutoff-36 hypothesis and is unused by the direct proof.
+4. [RamseyRetainedPair](../MathProofs/Erdos151/RamseyRetainedPair.lean) keeps the full nonneighborhood. At the second anchor, `cross_choice` finds a pair within the new link or across the two links. This gives `pair48`. [RamseyWingPair](../MathProofs/Erdos151/RamseyWingPair.lean) uses core minimality to find two exterior vertices safe at both leaves. [RamseyStarExchange](../MathProofs/Erdos151/RamseyStarExchange.lean) proves `three_active`, then `replace_wings` and `star41`. The final gluing is in RamseyActive63.
+
+### Separate conditional arguments
+
+* [RamseyMaximalRows](../MathProofs/Erdos151/RamseyMaximalRows.lean) proves the reduction `ActiveCuts.WindowTests.noSix` in the written source. The remaining tests are `MaxRowTests.single` and `MaxRowTests.six` at the six order and edge-count pairs of `SixWindow`. The singleton condition handles repeated maximal enlargements. The catalogue evidence is external.
+* [RamseyBlankCharge](../MathProofs/Erdos151/RamseyBlankCharge.lean) uses `Frozen.covers_blanks` to replace the blank term t² by 4t in a second necessary inequality. `MarkSums.contact131` excludes (6,20,38) given `ActiveCuts.Inputs MarkSums.World`. Applying both inequalities leaves 44 and seven candidate triples at 131 and 132 edges. The checked lists still have 58 and eleven. These hypotheses and the catalogue are absent from the direct statement.
+
 ## Tranche 36 · PARTIAL · Lean UNVERIFIED
 
 Both tranches 35 and 36 await coordinator verification. The kernel-checked unconditional range still starts at 65. All new modules are separate imports outside `Main`. The [verification record](../../VERIFY-179.md#tranche-36-2026-12-26) lists the build order and remaining hypotheses. The [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) details the first route.
@@ -12,7 +28,7 @@ Both tranches 35 and 36 await coordinator verification. The kernel-checked uncon
 * [RamseyQuiet](../MathProofs/Erdos151/RamseyQuiet.lean) colors the neighborhood of a prescribed center first and inserts the other vertices. [RamseyQuietCuts](../MathProofs/Erdos151/RamseyQuietCuts.lean) shows that a counterexample with a good coloring would force five incidences in each augmented color. The vertices with at least eight live neighbors can only be joined by lone edges. Prescribing a center then contradicts the degree floor. [RamseyQuiet63](../MathProofs/Erdos151/RamseyQuiet63.lean) uses r = 42 and the earlier cutoffs 30 and 37 in `bound_from_quiet64`.
 * A second route starts with `free23` and `free29` in RamseyActiveSmall. [RamseyActiveLinks](../MathProofs/Erdos151/RamseyActiveLinks.lean) forces exact core degrees and codegrees after two failed anchors. [RamseyActiveThirtyFive](../MathProofs/Erdos151/RamseyActiveThirtyFive.lean) adds the link to one augmented color after deleting its center. [RamseyActiveFortyTwo](../MathProofs/Erdos151/RamseyActiveFortyTwo.lean) counts ordered triangles to force at least twelve active vertices, incompatible with 175 edges per augmented color. [RamseyActive64](../MathProofs/Erdos151/RamseyActive64.lean) gives `bound_from_64`. Neither order-64 statement has a finite input beyond the original assumptions.
 
-### Order 63 remains conditional
+### The tranche 36 argument at 63 remains conditional
 
 With r = 41, `bound_from_quiet63` takes cutoffs 29 and 36. [RamseyTwoFloors](../MathProofs/Erdos151/RamseyTwoFloors.lean) gives `bound_from_two_floors` for cap-seven floors of 81 and 102 at orders 27 and 29. The earlier `Inputs V` implies these in `bound_from_active63`. [RamseyQuietWindows](../MathProofs/Erdos151/RamseyQuietWindows.lean) derives both from `ActiveCuts.NoSix V` in `bound_from_six_rows`. This condition quantifies over cap-six triangle-free graphs of orders q = 19–21 with at most 8q − 116 edges. Among any six independent rows, two must jointly miss an independent six-set. The [Python checks](../../preprints/erdos151-h13/checks/README.md#prescribed-stars-and-six-rows) support this claim on all 89 enumerated cores. Proving it in Lean remains open.
 
