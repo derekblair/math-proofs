@@ -848,7 +848,13 @@ example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps t
 #print axioms SixCycle.input_size
 #print axioms SixCycle.output_size
 #print axioms SixCycle.answer_size
+#print axioms SixCycle.runs_decoded
 #print axioms SixCycle.runs_feedback
+#print axioms SixCycle.extract_correct
+#print axioms SixCycle.pts_deletions
+#print axioms SixCycle.order_size_bound
+#print axioms SixCycle.runs_extract
+#print axioms SixCycle.runs_feedback_of_order
 
 #eval show IO Unit from do
   let p : PosetCode := ⟨3, fun i j => decide (i.val = 0 ∧ j.val ≠ 0)⟩
@@ -1001,12 +1007,21 @@ example (M : CostModel) (h : ¬ FastFeedback M) :
   jump_lower h
 
 example : FastJump treeModel → FastFeedback treeModel := feedback_of_jump
+example : FastOrder treeModel → FastFeedback treeModel := feedback_of_order
+
+example (M : CostModel) (solve : ShortOrder → List ℕ) (ok : ReturnsOptimal solve)
+    (t : ShortOrder → ℕ) (run : M.Runs solve t) :
+    ∃ p, PolyIn p Instance.n ∧
+      M.Runs (fun x : Instance => deletions x.n (solve x.reduce)) (fun x => p x + t x.reduce) :=
+  runs_extract ok run
 
 #print axioms le_peak
 #print axioms SmallFactor.peak
 #print axioms SmallFactor.affine
 #print axioms feedback_of_jump
+#print axioms feedback_of_order
 #print axioms jump_lower
+#print axioms order_lower
 
 #eval show IO Unit from do
   unless deletions 0 [] == [] && deletions 2 [0,8,9,10,11,2,3,4,5,6,7,1] == [0] &&
@@ -1268,5 +1283,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 157 || decls == 0 then throwError "Expected 157 project modules, found {mods}"
+  if mods != 158 || decls == 0 then throwError "Expected 158 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

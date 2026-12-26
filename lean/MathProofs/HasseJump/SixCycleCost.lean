@@ -101,21 +101,29 @@ theorem answer_size : PolyIn (fun x : Instance => csize (x.raw,jumpValue x.reduc
     omega
   exact (input_size.add hj).add (PolyIn.const 1)
 
-/-- One call on the exact matrix, with polynomial overhead in the original
-vertex count on both sides of that call. -/
-theorem runs_feedback {t : ShortOrder → ℕ} (run : M.Runs jumpValue t) :
-    ∃ p, PolyIn p Instance.n ∧ M.Runs feedback (fun x => p x + t x.reduce) := by
+/-- One call on the exact matrix. The polynomial overhead includes
+decoding a result of bounded code size, either a value or a list. -/
+theorem runs_decoded {Y Z : Type} [Code Y] [Code Z] {solve : ShortOrder → Y}
+    {readOut : Raw × Y → Z} {t : ShortOrder → ℕ} (run : M.Runs solve t)
+    (cost : PTS M readOut)
+    (size : PolyIn (fun x : Instance => csize (x.raw,solve x.reduce)) Instance.n) :
+    ∃ p, PolyIn p Instance.n ∧ M.Runs (fun x : Instance => readOut (x.raw,solve x.reduce))
+      (fun x => p x + t x.reduce) := by
   obtain ⟨a,read,ra⟩ := (pts_raw (M := M)).1
   obtain ⟨b,build,rb⟩ := (pts_reduce (M := M)).1
-  obtain ⟨c,post,rc⟩ := (pts_decode (M := M)).1
-  let data := fun x : Instance => (x.raw,jumpValue x.reduce)
+  obtain ⟨c,post,rc⟩ := cost.1
+  let data := fun x : Instance => (x.raw,solve x.reduce)
   have before := PolyIn.comp (f := fun x : Instance => x) (ra.add rb) input_size
-  have after := PolyIn.comp (f := data) rc answer_size
+  have after := PolyIn.comp (f := data) rc size
   refine ⟨_,before.add after,?_⟩
-  have all := M.comp (M.pair read (M.comp build run)) post
-  refine M.mono (M.of_eq all (g := feedback) (fun x => x.decode_jump.symm)) ?_
+  refine M.mono (M.comp (M.pair read (M.comp build run)) post) ?_
   intro x
   change a x + (b x + t x.reduce) + c (data x) ≤ a x + b x + c (data x) + t x.reduce
   omega
+
+theorem runs_feedback {t : ShortOrder → ℕ} (run : M.Runs jumpValue t) :
+    ∃ p, PolyIn p Instance.n ∧ M.Runs feedback (fun x => p x + t x.reduce) := by
+  obtain ⟨p,hp,machine⟩ := runs_decoded run pts_decode answer_size
+  exact ⟨p,hp,M.of_eq machine (fun x => x.decode_jump.symm)⟩
 
 end HasseJump.SixCycle

@@ -1,4 +1,4 @@
-import MathProofs.HasseJump.SixCycleCost
+import MathProofs.HasseJump.SixCycleOrder
 
 /-! # Transfer of a subfactorial parameter dependence
 
@@ -15,7 +15,8 @@ def SmallFactor (f : ℕ → ℕ) : Prop :=
   ∀ d : ℕ, ∃ C : ℕ, ∀ w : ℕ, (f w + 1)^d ≤ C * (w+2)^(w+1)
 
 /-- The size exponent is independent of the parameter. -/
-def Fast (M : CostModel) {α : Type} [Code α] (value size param : α → ℕ) : Prop :=
+def Fast (M : CostModel) {α β : Type} [Code α] [Code β] (value : α → β)
+    (size param : α → ℕ) : Prop :=
   ∃ (t : α → ℕ) (f : ℕ → ℕ) (e : ℕ), M.Runs value t ∧ SmallFactor f ∧
     ∀ x, t x ≤ f (param x) * (size x + 1)^e
 
@@ -69,11 +70,17 @@ def FastJump (M : CostModel) :=
 def FastFeedback (M : CostModel) :=
   Fast M feedback Instance.n Instance.sourceWidth
 
-/-- A faster value algorithm on height-two orders would give one on
-loopless digraphs parameterized by treewidth of the underlying graph. -/
-theorem feedback_of_jump {M : CostModel} (fast : FastJump M) : FastFeedback M := by
+def FastOrder (M : CostModel) :=
+  ∃ solve : ShortOrder → List ℕ, ReturnsOptimal solve ∧
+    Fast M solve (fun p => p.val.code.N) (fun p => treewidth (HasseAdj p.val.code.rel))
+
+private theorem transfer {M : CostModel} {Y : Type} [Code Y] {solve : ShortOrder → Y}
+    (fast : Fast M solve (fun p => p.val.code.N) (fun p => treewidth (HasseAdj p.val.code.rel)))
+    (reduce : ∀ {t}, M.Runs solve t →
+      ∃ p, PolyIn p Instance.n ∧ M.Runs feedback (fun x => p x + t x.reduce)) :
+    FastFeedback M := by
   obtain ⟨t,f,e,run,hf,bound⟩ := fast
-  obtain ⟨p,⟨A,b,poly⟩,machine⟩ := runs_feedback run
+  obtain ⟨p,⟨A,b,poly⟩,machine⟩ := reduce run
   refine ⟨_,_,b + 2*e,machine,hf.peak.affine A (5^e),fun x => ?_⟩
   have sz : x.reduce.val.code.N + 1 ≤ 5 * (x.n + 1)^2 := by nlinarith [output_size x]
   have q : t x.reduce ≤ (5^e * peak f x.sourceWidth) * (x.n+1)^(2*e) := by
@@ -86,9 +93,20 @@ theorem feedback_of_jump {M : CostModel} (fast : FastJump M) : FastFeedback M :=
     ((poly x).trans (Nat.mul_le_mul_left _ (succ_pow_le (Nat.le_add_right b (2*e)))))
     (q.trans (Nat.mul_le_mul_left _ (succ_pow_le (Nat.le_add_left (2*e) b))))
 
+/-- Either output format suffices for one call on a height-two order. -/
+theorem feedback_of_jump {M : CostModel} (fast : FastJump M) : FastFeedback M :=
+  transfer fast runs_feedback
+
+theorem feedback_of_order {M : CostModel} (fast : FastOrder M) : FastFeedback M := by
+  obtain ⟨solve,ok,bound⟩ := fast
+  exact transfer bound (runs_feedback_of_order ok)
+
 /-- The formal lower bound is relative to the DFVS lower bound in the same
 model. No hardness assumption is built into the cost model. -/
 theorem jump_lower {M : CostModel} (lower : ¬ FastFeedback M) : ¬ FastJump M :=
   fun fast => lower (feedback_of_jump fast)
+
+theorem order_lower {M : CostModel} (lower : ¬ FastFeedback M) : ¬ FastOrder M :=
+  fun fast => lower (feedback_of_order fast)
 
 end HasseJump.SixCycle
