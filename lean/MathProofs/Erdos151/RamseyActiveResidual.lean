@@ -1,5 +1,5 @@
 import MathProofs.Erdos151.RamseyActiveFloors
-import MathProofs.Erdos151.ProtectedCut
+import MathProofs.Erdos151.RamseyActiveBasic
 
 /-! In a colorable residual, count the surviving vertices of the original
 core in both augmented colors. An independent set among them costs at
@@ -11,66 +11,7 @@ namespace Erdos151.ActiveCuts
 
 variable {V : Type*} {G F A B : SimpleGraph V} {R I : Finset V} {x y : V} {k m t : ℕ}
 
-def active (F : SimpleGraph V) (R : Finset V) := R.filter fun v => ∃ w, F.Adj v w
-
-theorem active_sub (F : SimpleGraph V) (R : Finset V) : active F R ⊆ R :=
-  filter_subset _ _
-
-theorem active_pos (a : ActiveIn F R) : 0 < (active F R).card := by
-  obtain ⟨v,u,f⟩ := a
-  exact card_pos.mpr ⟨v,mem_filter.mpr ⟨u,f⟩⟩
-
-theorem one_independent (A : SimpleGraph V) (x : V) : Independent A {x} := by
-  intro u v i j e
-  exact e.ne ((mem_singleton.mp i).trans (mem_singleton.mp j).symm)
-
 variable [Fintype V]
-
-theorem outside_four (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
-    (e : F.Adj x y) :
-    ((neighborsIn G univ x) \ (neighborsIn F univ x)).card ≤ 4 := by
-  have sub : neighborsIn F univ x ⊆ neighborsIn G univ x :=
-    fun z i => mem_neighbors.mpr ⟨mem_univ z,core.1 (mem_neighbors.mp i).2⟩
-  rw [card_sdiff_of_subset sub]
-  have := core.degree_eight hk e
-  have := bd x
-  omega
-
-theorem active_degree (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
-    (e : F.Adj x y) (R : Finset V) :
-    (neighborsIn G R x).card ≤ (neighborsIn F R x).card + 4 := by
-  have sub : neighborsIn G R x ⊆ neighborsIn F R x ∪
-      (neighborsIn G univ x \ neighborsIn F univ x) := by
-    intro z u
-    obtain ⟨r,g⟩ := mem_neighbors.mp u
-    by_cases f : F.Adj x z
-    · exact mem_union_left _ (mem_neighbors.mpr ⟨r,f⟩)
-    exact mem_union_right _ (mem_sdiff.mpr ⟨mem_neighbors.mpr ⟨mem_univ _,g⟩,
-      fun i => f (mem_neighbors.mp i).2⟩)
-  exact (card_le_card sub).trans ((card_union_le _ _).trans
-    (Nat.add_le_add_left (outside_four core hk bd e) _))
-
-theorem lone_four (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
-    (e : F.Adj x y) (R : Finset V) : (R.filter (Lone G x)).card ≤ 4 := by
-  have := core.lone_bound hk e (subset_univ R) (fun _ _ _ => mem_univ _)
-  have := bd x
-  omega
-
-/-- Each active vertex saves at least k - 4 in the combined degree sum. -/
-theorem budget (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
-    (c : GoodOn G R A B) (bad : ¬ FreeIn G R (k + 1)) :
-    mass (augment G A) R + mass (augment G B) R + (active F R).card * k ≤
-      2 * (R.card * k) + (active F R).card * 4 := by
-  have a := (c.augmented_thin bad).outside (active_sub F R)
-  have b := (c.flip.augmented_thin bad).outside (active_sub F R)
-  have point (v) (u : v ∈ active F R) :
-      (neighborsIn (augment G A) R v).card + (neighborsIn (augment G B) R v).card ≤ k + 4 := by
-    obtain ⟨r,w,f⟩ := mem_filter.mp u
-    rw [combined_degree c r]
-    exact Nat.add_le_add (degree_cap hk bad v) (lone_four core hk bd f R)
-  have p := sum_le_sum point
-  rw [sum_add_distrib,sum_const,smul_eq_mul,Nat.mul_add] at p
-  omega
 
 /-- Complete an independent set of active vertices in the same color. -/
 theorem extend (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)

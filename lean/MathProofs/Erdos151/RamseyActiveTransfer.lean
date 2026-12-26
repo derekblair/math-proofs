@@ -10,66 +10,6 @@ namespace ActiveCuts
 
 variable {V : Type*} {G F A B : SimpleGraph V} {R S J : Finset V} {x y z : V}
 
-theorem link (coreSub : F ≤ G) (hk : G.CliqueFree 4) (R : Finset V) (x : V) :
-    TriangleFreeOn G (neighborsIn F R x) := by
-  have sub : neighborsIn F R x ⊆ neighborsIn G R x := fun _ u =>
-    mem_neighbors.mpr ⟨(mem_neighbors.mp u).1,coreSub (mem_neighbors.mp u).2⟩
-  exact fun _ _ _ a b c => (neighborhood_free G hk R x).1 (sub a) (sub b) (sub c)
-
-theorem retained (s : J ⊆ neighborsIn F R x) (keep : J ⊆ S)
-    (n : 0 < J.card) : ActiveIn F S := by
-  obtain ⟨v,m⟩ := card_pos.mp n
-  exact ⟨v,keep m,x,(mem_neighbors.mp (s m)).2.symm⟩
-
-theorem lower_sum {k m : ℕ} (c : GoodOn G R A B) (bad : ¬ FreeIn G R (k+2))
-    (ram : ∀ T : Finset V, RamseyOn T m (k+1)) (u : x ∈ R) :
-    2 * R.card ≤ 2 * m + (neighborsIn G R x).card + (R.filter (Lone G x)).card := by
-  have a := ((c.augmented_thin (k := k+1) bad).away u).excludes (ram _)
-  have b := ((c.flip.augmented_thin (k := k+1) bad).away u).excludes (ram _)
-  have := dual_size (G := augment G A) u
-  have := dual_size (G := augment G B) u
-  have := combined_degree c u
-  omega
-
-/-- Without an independent triple, a vertex in a link of size at least
-five has at least two neighbors in that link. -/
-theorem link_two (tf : TriangleFreeOn G J) (big : 5 ≤ J.card)
-    (no : ¬ ∃ I ⊆ J, I.card = 3 ∧ Independent G I) (u : y ∈ J) :
-    2 ≤ (neighborsIn G J y).card := by
-  by_contra! small
-  have := dual_size (G := G) u
-  have sub : dual G J y ⊆ J := sdiff_subset
-  obtain ⟨I,i,n,f⟩ := pair_of_three
-    (G := G) (R := dual G J y) (fun _ _ _ a b c => tf (sub a) (sub b) (sub c)) (by omega)
-  have out : y ∉ I := fun t => (mem_dual.mp (i t)).2.1 rfl
-  exact no ⟨insert y I,insert_subset u (i.trans sub),by rw [card_insert_of_notMem out,n],
-    f.insert_of fun _ t => (mem_dual.mp (i t)).2.2⟩
-
-theorem lost_neighbors (coreSub : F ≤ G) (u : x ∈ R) (sub : S ⊆ R)
-    (l : Legal G {x} S) (m : y ∈ S) (e : F.Adj x y) :
-    (neighborsIn G S y).card + ((neighborsIn G (neighborsIn F R x) y).card + 1) ≤
-      (neighborsIn G R y).card := by
-  let P := neighborsIn G (neighborsIn F R x) y
-  have out : x ∉ P := fun a => (mem_neighbors.mp (mem_neighbors.mp a).1).2.ne rfl
-  have dis : Disjoint (neighborsIn G S y) (insert x P) := by
-    apply disjoint_left.mpr
-    intro v a b
-    obtain ⟨s,g⟩ := mem_neighbors.mp a
-    rcases mem_insert.mp b with rfl|p
-    · exact disjoint_left.mp l.1 (mem_singleton_self _) s
-    have f := (mem_neighbors.mp (mem_neighbors.mp p).1).2
-    exact (l.2 x (mem_singleton_self _)).2
-      (mem_neighbors.mpr ⟨mem_union_right _ m,coreSub e⟩)
-      (mem_neighbors.mpr ⟨mem_union_right _ s,coreSub f⟩) g
-  have inc : neighborsIn G S y ∪ insert x P ⊆ neighborsIn G R y := by
-    apply union_subset (filter_subset_filter _ sub)
-    apply insert_subset (mem_neighbors.mpr ⟨u,(coreSub e).symm⟩)
-    intro v a
-    exact mem_neighbors.mpr ⟨(mem_neighbors.mp (mem_neighbors.mp a).1).1,(mem_neighbors.mp a).2⟩
-  have size := card_le_card inc
-  rw [card_union_of_disjoint dis,card_insert_of_notMem out] at size
-  exact size
-
 variable [Fintype V]
 
 theorem ten41 (p : Inputs V) (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
