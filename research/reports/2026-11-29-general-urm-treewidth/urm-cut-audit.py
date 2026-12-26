@@ -6,7 +6,7 @@ The scan and canonicalization under test come from the numbered Python model.
 from collections import Counter
 from functools import lru_cache
 from importlib.util import module_from_spec, spec_from_file_location
-from itertools import product
+from itertools import combinations, product
 from pathlib import Path
 
 spec = spec_from_file_location("slots", Path(__file__).with_name("urm-slot-audit.py"))
@@ -117,6 +117,68 @@ def check(width, left, right, stats):
             sum(e[2:] == t for e in full) > 1 for t in SCORES[::2])
 
 
+def terminal_scores(terminals, edges):
+    """Best bottleneck for each distinct pair, by threshold components."""
+    answer = {}
+    for score in sorted({e[2:] for e in edges}, reverse=True):
+        components = {v: v for v in terminals}
+        for u, v, r, bit in edges:
+            if (r, bit) >= score:
+                x, y = components.setdefault(u, u), components.setdefault(v, v)
+                components = {v: (x if k == y else k) for v, k in components.items()}
+        for a, b in combinations(terminals, 2):
+            if components[a] == components[b]:
+                answer.setdefault((a, b), score)
+    return answer
+
+
+def original_rows(n, edges, bags, parents, stats):
+    """Compare the numeric row at each piece with its full active graph."""
+    program = slots.normalize(n, edges, bags, parents)
+    width, maps = slots.slots(program)
+    pieces = []
+    for i, node in enumerate(program):
+        piece = set().union(*(pieces[j] for j in node.children))
+        if node.edge:
+            piece.add(node.edge)
+        pieces.append(piece)
+        for m in slots.core.matchings(piece):
+            for ranks in slots.reference.assignments(node.bag, m):
+                names = {v: maps[i].get(v, -1-v) for v in ranks}
+                full = tuple((names[u], names[v], min(ranks[u], ranks[v]), int((u, v) not in m))
+                             for u, v in piece if u in ranks and v in ranks)
+                outcome = slots.numeric(program, maps, width, i, m, ranks)
+                assert (outcome is not None) == safe(full)
+                if outcome is None:
+                    stats["unsafe_cells"] += 1
+                    continue
+                (bag, tree), pins = outcome
+                ports = {s: ranks[v] for v, s in maps[i].items() if v in ranks}
+                assert {s: pins[r] for s, (r, _) in enumerate(bag) if r >= 0} == ports
+                small = tuple((a, b, pins[r], bit) for a, b, r, bit in tree)
+                assert set(pins) == set(ports.values()) | {e[2] for e in small}
+                assert set(pins) <= set(ranks.values())
+                scores = terminal_scores(ports, full)
+                assert scores == terminal_scores(ports, small)
+                stats["original_cells"] += 1
+                stats["internal_pins"] += len(set(pins) - set(ports.values()))
+                stats["connected_pairs"] += len(scores)
+                stats["piece_joins"] += len(node.children) == 2
+
+
+def check_original(stats):
+    for bags in [[range(4)], [(0, 1), (0, 1, 2), (0, 1, 3)]]:
+        pairs = sorted(set().union(*(set(combinations(bag, 2)) for bag in bags)))
+        for mask in range(1 << len(pairs)):
+            edges = [e for i, e in enumerate(pairs) if mask >> i & 1]
+            original_rows(4, edges, bags, [None]+[0]*(len(bags)-1), stats)
+    original_rows(5, [(0, 3), (1, 3), (2, 3), (0, 4)],
+                  [(0, 1, 2, 4), (0, 1, 2, 3)], [None, 0], stats)
+    original_rows(6, [(0, 2), (2, 3), (1, 3), (0, 4), (4, 5), (1, 5)],
+                  [(0, 1), (0, 1, 2, 3), (0, 1, 4, 5)], [None, 0, 0], stats)
+    assert all(stats[k] for k in ("unsafe_cells", "piece_joins", "internal_pins", "connected_pairs"))
+
+
 def main():
     stats = Counter()
     check(0, [(-1, -1)], [], stats)
@@ -125,6 +187,7 @@ def main():
         star = [(i, -1) for i in range(width)]
         check(width, [*star, (0, 1)], [*star, (0, 1)] if width == 2 else star, stats)
     assert all(stats[k] for k in ("branch_points", "lost_values", "parallel", "tied_losses"))
+    check_original(stats)
     print(stats)
 
 
