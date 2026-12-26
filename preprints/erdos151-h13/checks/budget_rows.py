@@ -16,13 +16,19 @@ from cut_families import FAMILY, NS
 from seven_extensions import LINES, possible
 from check_active import alternative
 
-# The three 21-vertex and 20-vertex cuts with at least six neighbors
+# The four 21-vertex and 20-vertex cuts with at least six neighbors
 # already have a proof via NoSix. No row search is needed there.
 PREVIOUS = {(27, 20, 44), (28, 20, 44), (28, 21, 51), (28, 21, 52)}
-FLOORS = {17: 24, 18: 30, 19: 37, 20: 44, 21: 51, 22: 57, 23: 66}
+FLOORS = {14: 12, 15: 15, 16: 20, 17: 24, 18: 30, 19: 37, 20: 44, 21: 51, 22: 57, 23: 66}
 SOURCES = {(19, 37): 'First', (19, 38): 'Nineteen', (20, 45): 'Twenty',
            (20, 44): 'Catalogue', (21, 51): 'Catalogue'}
 EXPECTED = {(19, 37): 11, (19, 38): 417, (20, 44): 15, (20, 45): 479, (21, 51): 4}
+
+
+EARLIER = [(22, 41, 6), (23, 48, 4), (24, 55, 4)]
+LOWER = {(17, 24): 0, (17, 25): 2, (18, 30): 1, (18, 31): 15}
+SOURCES.update({key: 'Lower' for key in LOWER})
+EXPECTED.update(LOWER)
 
 
 def load(q, c):
@@ -42,10 +48,10 @@ def load(q, c):
     return found
 
 
-def tests():
+def tests(earlier=False):
     old = set()
     result = {}
-    for n, e, slope in LINES[:4]:
+    for n, e, slope in (EARLIER if earlier else LINES[:4]):
         b = (n-slope)*2*e//n + 1
         assert (n-slope)*2*e < n*b
         for d in range(8):
@@ -61,17 +67,20 @@ def tests():
                     old.add(key)
                     continue
                 result[key] = (d, e-c-d)
-    assert old == PREVIOUS
+    assert old == (set() if earlier else PREVIOUS)
     return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', type=Path, help='write Lean sources to an existing directory')
+    parser.add_argument('--earlier', action='store_true', help='check orders 22–24 separately')
     args = parser.parse_args()
-    plan = tests()
+    plan = tests(args.earlier)
     counts = Counter()
-    for q, c in [(19, 37), (20, 44), (21, 51), (20, 45), (19, 38)]:
+    inputs = list(LOWER)+[(19, 37)] if args.earlier else [(19, 37), (20, 44), (21, 51), (20, 45), (19, 38)]
+    assert set(inputs) == {(q, c) for _, q, c in plan}
+    for q, c in inputs:
         source = SOURCES[q, c]
         imp = 'BudgetCatalogue' if source == 'Catalogue' else 'Pack'+source
         lines = ['import MathProofs.Erdos151.RamseyBudgetRows',
@@ -107,7 +116,7 @@ def main():
                 batch = checks[i:i+32]
                 lines.extend(f'  Blocked.cons {ck} (' for ck in batch)
                 lines.extend(['  Blocked.nil'+')'*len(batch), ''])
-            proof = chunks[-1]
+            proof = chunks[-1] if chunks else 'Blocked.nil'
             for ch in reversed(chunks[:-1]):
                 proof = f'Blocked.append {ch} (\n    {proof})'
             lines.extend([f'theorem block{label} : Blocked family{q}_{c} 6 {d} {t} :=',
@@ -116,12 +125,13 @@ def main():
                   'all', full, flush=True)
             counts[n] += len(checks)
         text = '\n'.join(lines+[f'end {NS}.PackedCuts', ''])
-        path = (args.write or FAMILY)/f'RamseyBlock{q}E{c}.lean'
+        prefix = 'Earlier' if args.earlier else 'Block'
+        path = (args.write or FAMILY)/f'Ramsey{prefix}{q}E{c}.lean'
         if args.write:
             path.write_text(text, encoding='utf-8')
         else:
             assert path.read_bytes() == text.encode('utf-8'), path
-    assert counts == {25: 922, 26: 26, 27: 494, 28: 479}
+    assert counts == ({22: 2, 23: 16, 24: 12} if args.earlier else {25: 922, 26: 26, 27: 494, 28: 479})
     print('budget decisions', sum(counts.values()), 'by order', sorted(counts.items()))
 
 

@@ -32,12 +32,12 @@ def check(g, rows, n, group, code):
 
 def main():
     names = ('TightOrders', 'CutSmall', 'CutFive', 'PackSmall', 'PackFirst',
-             'PackFifteen', 'PackTwenty', 'PackFourteen', 'PackNineteen')
+             'PackFifteen', 'PackTwenty', 'PackFourteen', 'PackNineteen', 'PackLower')
     text = '\n'.join((FAMILY/f'Ramsey{name}.lean').read_text() for name in names)
     graphs = {s: tuple(map(int, row.split(','))) for s, row in re.findall(
         r'def ((?:mask|graph|tight)[\d_]+) : List ℕ :=\s*\[([\d, ]+)\]', text)}
-    groups = {tag: [graphs[g.strip()] for g in masks.split(',')] for tag, masks in re.findall(
-        r'def (family[\d_]+) : Family :=\s*\[([^\]]+)\]', text)}
+    groups = {tag: [graphs[g.strip()] for g in masks.split(',') if g] for tag, masks in re.findall(
+        r'def (family[\d_]+) : Family :=\s*\[([^\]]*)\]', text)}
     codes = {s: [int(c) for c in ns.split(',') if c] for s, ns in re.findall(
         r'def (codes[\d_]+) : List ℕ :=\s*\[([\d,\s]*)\]', text)}
     jobs = re.findall(r': verify (\w+) (\d+) (\d+) (\d+) (\d+) (\w+) (\w+) = true', text)
@@ -51,7 +51,7 @@ def main():
         for rows, code in zip(found, codes[key], strict=True):
             images[family].add(check(g, rows, int(n), groups[family], code))
             counts[int(k)+1] += 1
-    assert counts == {3: 1, 4: 210, 5: 11604, 6: 40707}
+    assert counts == {3: 1, 4: 213, 5: 11838, 6: 41447}
     for name, group in groups.items():
         assert len(group) == len(images[name]) and images[name] == set(group)
     print('packed searches', len(jobs), 'empty', empty, 'numberings', sum(counts.values()),
