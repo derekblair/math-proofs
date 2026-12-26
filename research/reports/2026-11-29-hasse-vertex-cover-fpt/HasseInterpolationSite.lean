@@ -8,15 +8,19 @@ namespace HasseCounting.Stack.SampleSweep
 set_option maxRecDepth 6000
 set_option maxHeartbeats 4000000
 
-/-- The free stage in controllerWith, inside the successful order test. -/
-def controllerSite (p : Flow Bus) :
-    Site (framed (controllerEntry p) (controllerWith p).body) p :=
+/-- The complete consumer, including weighting and accumulation. -/
+def roundSite (p : Flow Bus) :
+    Site (framed (controllerEntry p) (controllerWith p).body) (roundWith p) :=
   let root := Site.body (controllerWith p) (controllerEntry p)
   let sweep := root.right.left.right.left
   let ordered := sweep.loopBody.left
   let valid := ordered.right.left.yes
-  let consumer := valid.right.left
-  consumer.left.left
+  valid.right.left
+
+/-- The free stage in controllerWith, inside the successful order test. -/
+def controllerSite (p : Flow Bus) :
+    Site (framed (controllerEntry p) (controllerWith p).body) p :=
+  (roundSite p).left.left
 
 def pairedSite : Site pairedCode pairedInterpolation :=
   controllerSite pairedInterpolation
