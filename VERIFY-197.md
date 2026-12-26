@@ -10,6 +10,88 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from a9b385f80c71 (math-formalize14-197)
+
+**PARTIAL. Lean UNVERIFIED, including all outstanding predecessor
+drafts and repairs. PDF pending coordinator build.** The worktree was
+clean on entry and local and PR heads agreed at
+`a9b385f80c71aa35920987f8b5320dde76e2e461`. The checkpoints below
+were pushed to `research/general-urm-treewidth-ethtight`. PR #197
+remains a draft. No Lean command, build, installation or PDF rendering
+ran on xanthe.
+
+### Failed check and repair to verify first
+
+The coordinator reported that bakkie failed on `c6fa0e14cf49` at
+`URMRescale.lean:12:45` around 19:55 PST on 25 December 2026, with
+unsolved goals and downstream `sorryAx`. The same final simplification
+of `accepted_map` was present at this tranche's starting head. The
+first checkpoint `37cc20d9b` transports the Boolean comparator equality
+through merge sort and the scan by congruence. It splits the mask
+pointwise before comparing the filtered finsets. Only the coordinator
+build can confirm this repair. Recheck the earlier `d82c4c317`
+transition and forget repairs as well.
+
+### New source and its limits
+
+| Checkpoints | Draft results |
+|---|---|
+| `632f43d94`, `184a7bc3e` | Canonicalization bijects the live tokens preserving comparisons. The two code restrictions have the child pin counts. The scan supplies the surviving values on the exposed scale, their cardinality after canonicalization and the sign from lost values. Active insertion includes the new singleton. |
+| `e2b9a3c81`, `6c0507218` | List all full level profiles of each numbered history with multiplicity. Filter full paths by the visible code directions and update the bit at each exposed rank from the actual survivor set. `Bundle.expansion` recovers the history list position by position, with a unit sum of hidden signs per history. |
+| `7edf97124` | `census_sum` evaluates the expanded root polynomial from the unsigned pairs of selection count and total levels at each weight. `solve_of_census` reduces both `Witnessed` and `Balanced` to `SameCensus`, a permutation with the corresponding list of full endpoint orders. This hypothesis is open. Even support inclusion gives the existential matching at the empty root. It need not be the original sequence of private choices. |
+| `72f626863`, `d103f5c3b` | `Storage.temporary` bounds degree, weight and coefficient sizes in raw and partially collected rows. `scheduled_values` charges both nested products at joins and exactly one competition per duplicate key. The operation prices are parameters. |
+| `14966bb2d`, `248a0f30b` | Unsigned Python audit, paper TeX, README and signed report. The original-vertex lifting argument in the paper is written only. |
+| `3427e8a65`, `fb026b2fa` | Source review, including explicit length equalities, product components and mask cases. |
+
+The program declarations above use
+`URMForestLift.Reduction.Summary.Bits.Program`. The list identities are
+in `URMSignedRank.Fiber`. The profile expansion is an exponential proof
+reference, separate from table execution. Its sign calculation does
+not require a correspondence with graph cells.
+
+### Checks on xanthe
+
+* `bash -n check.sh` and `git diff --check a9b385f80c71` passed.
+  A static source scan found all 103 local Lean modules exactly once
+  in dependency order, no whole-word occurrences of `sorry`, `sorryAx`,
+  `admit`, `native_decide` or `axiom`, and 571 axiom queries. All
+  82 theorem declarations across the 13 new modules matched queries
+  by name and order. These counts do not establish elaboration or
+  the actual dependencies of any theorem.
+* All 12 Python programs in the driver passed individually with
+  Python 3.14.4 and `-B`. The three older slot, history and class
+  programs were also rerun after exposing the survivor sets in the
+  slot model. They reproduced 5,254 fixed-slot tables, 81,485 histories
+  and 82,018 accepted parent cells respectively.
+* In the dossier, `python3 -B urm-profile-audit.py` compares each
+  history's multiset of profiles against direct vertex orders and
+  checks the unit sum. The passes share the slot numbering, canonical
+  keys and history identification routines with earlier Python audits.
+  Across 2,697 nodes it compared 84,549 positions in 82,459 histories,
+  with 3,904 unsafe assignments excluded. There were 288 histories
+  with multiple positions, up to 541 in one history and 1,569 repeated
+  profiles within histories.
+* At 178 roots, including five infeasible inputs, a separate recursion
+  chose nonempty subsets of matching bridges in each remaining induced
+  graph. It used neither the rank enumeration nor the numbered scans.
+  The unsigned counts agreed by matching and number of batches for
+  878 masked matching checks and 2,266 root positions. The 356 grouped
+  comparisons used zero and signed weights with magnitudes up to
+  $2^{100}$. These are finite Python checks only.
+* Static TeX checks paired braces, math delimiters and environments.
+  All 90 local Markdown links in the three reports resolved. The
+  unchanged PDF has SHA-256
+  `52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+
+### Coordinator handoff on bakkie
+
+Run a fresh dossier `bash check.sh /path/to/math-proofs/lean` at the
+pushed revision and preserve the log. Verify the repairs first and
+check every module at trust zero. Require no proof placeholders or
+native shortcuts, review actual axiom outputs for subsets of
+`propext`, `Classical.choice`, `Quot.sound` and replay the kernel checks.
+Render and inspect the updated paper separately. All are pending.
+
 ## Successor from c6fa0e14cf49 (math-formalize13-197)
 
 **PARTIAL. Lean UNVERIFIED, including predecessor drafts. PDF pending
@@ -690,14 +772,14 @@ injections for the conditional safety theorems. Produce the next
 full witness and its compressed row after tie breaking and renaming.
 The existing canonical optimizer uses different boundary tables.
 
-For `Balanced`, identify parent vertex-order cells restricting to
-fixed child cells and a branch with the labelled chains. Derive
-their numeric pin lists, carry surviving ranks through canonical
-renaming, and prove the signed sum through all instructions under
-the masks. The draft reference identity already relates the full
-endpoint sum to bridge peeling. It does not identify the numbered
-histories with that sum. The independent subset oracle remains
-exponential.
+The new alternative is to prove `SameCensus`. Identify the positions
+of the profile expansion with the original vertex orders. Recover
+both child cells and the unique branch by restriction in one direction,
+and merge the labelled classes with agreement on the shared bag in the
+other. Track the actual surviving ranks of those cells through each
+recompression. The draft then gives the signed sum and the existential
+root condition. It leaves the stronger recovery of private decisions
+open. The independent subset oracle remains exponential.
 
 Bounding the cost of enumeration, each predicate, compression and
 arithmetic in bit operations remains open. Generating uniform random
