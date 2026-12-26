@@ -57,7 +57,7 @@ theorem checked_program_cost (t B : ℕ) (td : NiceTD V) (a : Input V) :
   intro E m n f r j y
   have cost := guarded_cost r (generate t B td f).bits (loadBank f a n) (extraBits E a.required)
   unfold y
-  rw [program_eq]
+  rw [program_eq,fullInput]
   by_cases sub : a.required ⊆ E <;>
     simpa only [extraBits_iff,sub,not_true_eq_false,not_false_eq_true,if_true,if_false] using cost
 

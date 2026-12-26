@@ -71,7 +71,10 @@ theorem executeList_spec (b : Bank n m) (j : ℕ) (t : Bus (codeBits n m j))
       change Bus 0 at t
       simp
     rw [empty,List.nil_append]
-    simp only [executeList,expected,steps,prefixReads,zero_mul,frames,record] <;> rfl
+    have nil : frames (cellLayout n m) (Fin.elim0 : Store n m 0) = [] := by
+      apply List.eq_nil_of_length_eq_zero
+      rw [frames_length,zero_mul]
+    simp only [executeList,expected,steps,prefixReads,zero_mul,nil]
   | succ j ih =>
     rw [executeList,split_bits (codeBits n m j) (blockBits n m j) t s,ih]
     exact advance_spec b j t s

@@ -1,4 +1,4 @@
-import URMSequentialChecked
+import URMRoutingLayout
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.KeyBits
 open Routing
@@ -14,6 +14,7 @@ def BitField.pair (p : BitField α d) (q : BitField β e) : BitField (α × β) 
   bits x := concatenate (p.bits x.1) (q.bits x.2)
   inj := by
     intro x y h
+    change concatenate (p.bits x.1) (q.bits x.2) = concatenate (p.bits y.1) (q.bits y.2) at h
     apply Prod.ext
     · apply p.inj
       simpa only [front_concat] using congrArg (front d e) h
@@ -24,8 +25,10 @@ def BitField.vector (p : BitField α d) (k : ℕ) : BitField (Fin k → α) (spa
   bits x := ((raw d).vector k).write (fun i => p.bits (x i))
   inj := by
     intro x y h
-    have eq := congrArg ((raw d).vector k).parse h
-    simp only [Layout.recover] at eq
+    let v := (raw d).vector k
+    have eq : (fun i => p.bits (x i)) = (fun i => p.bits (y i)) :=
+      (v.recover (fun i => p.bits (x i))).symm.trans
+        ((congrArg v.parse h).trans (v.recover (fun i => p.bits (y i))))
     exact funext fun i => p.inj (congrFun eq i)
 
 def BitField.via (p : BitField α d) (f : β → α) (h : Function.Injective f) : BitField β d :=
@@ -38,6 +41,7 @@ def small (w k : ℕ) (h : k ≤ 2^w) : BitField (Fin k) w where
   bits x := digits w x.val
   inj := by
     intro x y eq
+    change digits w x.val = digits w y.val at eq
     have same := congrArg (number w) eq
     rw [number_digits _ _ (x.isLt.trans_le h),number_digits _ _ (y.isLt.trans_le h)] at same
     exact Fin.ext same

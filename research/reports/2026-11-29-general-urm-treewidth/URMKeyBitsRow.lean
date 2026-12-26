@@ -1,4 +1,5 @@
 import URMKeyBitsFields
+import URMSequentialBits
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.KeyBits
 open Routing
@@ -31,7 +32,8 @@ theorem tag_inj (j k : ℕ) (xs ys : List Bool) (h : tag j xs = tag k ys) :
     cases k with
     | zero => simp [tag] at h
     | succ k =>
-      have a := ih k (List.cons.inj h).2
+      have eq : true::tag j xs = true::tag k ys := h
+      have a := ih k (List.cons.inj eq).2
       exact ⟨congrArg Nat.succ a.1,a.2⟩
 
 variable {b : ℕ}

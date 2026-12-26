@@ -1,4 +1,5 @@
 import URMKeyBitsBudget
+import URMSequentialGuard
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.KeyBits
 open Routing Assembly Sequential URMTreewidth
@@ -13,9 +14,10 @@ theorem combined_bound {V : Type} [LinearOrder V] [Fintype V]
     let z := generate t B td f
     let D := td.nodeCount
     let b := t+1
-    2*(outside td.introEdges).card + (keyGates t n td + budget n m z.steps len extra) ≤
+    2*(outside td.introEdges).card + (keyGates t n td + Sequential.budget n m z.steps len extra) ≤
       2*(Fintype.card V * Fintype.card V) +
-        ((D+1)*gateLimit b + budget n m (D*3) len extra) * 2^(attemptBits b + attemptBits b) := by
+        ((D+1)*gateLimit b + Sequential.budget n m (D*3) len extra) *
+          2^(attemptBits b + attemptBits b) := by
   intro m n z D b
   let q := 2^attemptBits b
   have pos : 1 ≤ q := by unfold q; positivity
@@ -34,8 +36,9 @@ theorem combined_bound {V : Type} [LinearOrder V] [Fintype V]
       _ ≤ (D*(q*q) + q*q)*gateLimit b :=
         Nat.mul_le_mul_right _ (Nat.add_le_add testsBound small)
       _ = _ := by ring
-  have data : budget n m z.steps len extra ≤ budget n m (D*3) len extra * (q*q) := by
-    unfold budget
+  have data : Sequential.budget n m z.steps len extra ≤
+      Sequential.budget n m (D*3) len extra * (q*q) := by
+    unfold Sequential.budget
     rw [add_mul]
     exact Nat.add_le_add (subtotal_scale n m len extra stepsBound pos)
       (transfers_scale n m len stepsBound pos)
