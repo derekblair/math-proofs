@@ -1,8 +1,62 @@
 # PR #179 · Erdős #151 at H = 13
 
-**PARTIAL · Lean UNVERIFIED for tranches 35–37.** The last kernel-checked unconditional range begins at n ≥ 65. The written argument in §§118–125 reaches n ≥ 63 under the original K₄-free and H(n) = 13 assumptions. Its Lean source has no additional finite hypotheses. A fresh build, replay and axiom audit on bakkie are pending.
+**PARTIAL · Lean UNVERIFIED for tranches 35–38.** The last kernel-checked unconditional range begins at n ≥ 65. The written argument in §§118–125 reaches n ≥ 63 under the original K₄-free and H(n) = 13 assumptions. Its Lean source has no additional finite hypotheses. A fresh build, replay and axiom audit on bakkie are pending.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [PDF through tranche 34](preprints/erdos151-h13/paper.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md)
+
+## Tranche 38 (2026-12-26)
+
+**PARTIAL · Lean UNVERIFIED.** Starting head `8202c4102c62`. The coordinator reported that the bakkie build of tranche 36, head `98983856e1ab`, failed at `RamseyActiveBasic.lean:66:22` on 2026-12-25 around 19:55 PST. The synthesized `Fintype.decidableExistsFintype` instance was not definitionally equal to the one in `active`. In `68f213fbb` the new [membership lemma](lean/MathProofs/Erdos151/RamseyActiveBasic.lean) exposes the witness before introducing `[Fintype V]`. The change replaces 21 uses of filter membership across eight files, including the reported site in `ActiveCuts.budget`. The repair needs a fresh build. There is no verification claim for the superseded head or any successor.
+
+The [proof map](lean/docs/erdos151-h13.md#tranche-38--partial--lean-unverified) records the new declarations. The direct [order-63 statement](lean/MathProofs/Erdos151/RamseyActive63.lean) uses neither finite route below. Its kernel acceptance remains open. The previous kernel-checked unconditional range still begins at 65.
+
+### Both row tests on the catalogue
+
+[RamseyRowMasks](lean/MathProofs/Erdos151/RamseyRowMasks.lean) and [RamseyRowCheck](lean/MathProofs/Erdos151/RamseyRowCheck.lean) implement the two tests of §126. One nonzero signature per row handles repeated maximal enlargements. Pairwise disjoint signatures in a failure on six distinct rows would give six distinct values and survive the suffix search. Each of the 89 graphs has a separate `decide +kernel` calculation in one of nine batches. [RamseyRowCatalogue](lean/MathProofs/Erdos151/RamseyRowCatalogue.lean) combines those statements. No timing, memory or stack bound has been measured for the kernel decisions.
+
+| Order | Edges | Graphs | Maximal rows | Six-sets | Maximum 4 | Maximum 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 19 | 36 | 0 | 0 | 0 | 0 | 0 |
+| 20 | 43 | 0 | 0 | 0 | 0 | 0 |
+| 20 | 44 | 15 | 3,696 | 3,696 | 3 | 12 |
+| 21 | 50 | 0 | 0 | 0 | 0 | 0 |
+| 21 | 51 | 4 | 1,132 | 1,132 | 4 | 0 |
+| 21 | 52 | 70 | 18,116 | 18,088 | 63 | 7 |
+| Total | | 89 | 22,944 | 22,916 | 70 | 19 |
+
+These are external results. The last columns count graphs by maximum number of pairwise disjoint row signatures. The two catalogue searches share a canonical renumbering procedure. The row calculations compare full sets of masks and sizes with a separate maximal clique enumeration.
+
+[RamseyRowCuts](lean/MathProofs/Erdos151/RamseyRowCuts.lean) leaves `ActiveCuts.RowMasks.RootCoverage V` open. Section 129 lists all 15 cases. A root deletion of one of the indicated sizes must imply a layout of the original graph by a catalogue entry. The cap-five core counts for (14,20), (15,25), (15,26), (15,27) and (16,31) are 1, 1, 7, 101 and 0 in the external search. Every completion was listed and the union reached all 89 graphs. Without a Lean proof of coverage, even successful kernel decisions on the batches would leave `bound_from_rooted_rows` conditional.
+
+### Long rows at the two endpoints
+
+Using the floor assumptions of §102, [RamseyPairSurplus](lean/MathProofs/Erdos151/RamseyPairSurplus.lean) removes (5,23,38) and (6,19,38) at 131 edges. The layer degree minimum permits charging at rate nine. In both cases at most one unit separates the required unordered weighted edge count from the triangle-free maximum. [RamseyHeavyRows](lean/MathProofs/Erdos151/RamseyHeavyRows.lean) forces a common neighbor of the nonprivate vertices of a large mark row. Its label forces two separate gains of at least one in the four-mark floors, contradicting the available unit.
+
+[RamseyEndpointLists](lean/MathProofs/Erdos151/RamseyEndpointLists.lean) restricts the candidate lists to 42 at 131 edges and seven at 132. The last kernel-checked sizes remain 58 and eleven. Both sets of floor inputs, the short and long tests at 125–130 edges and both long endpoint tests remain hypotheses of `bound_from_endpoint_lists`. No surviving triple has been proved feasible by these checks.
+
+### External checks and paper sources
+
+All three [checks](preprints/erdos151-h13/checks/README.md#row-masks-rooted-cuts-and-endpoint-lists) passed twice on xanthe with Python 3.14.4 and assertions enabled. Run `python3 -IB FILE` in `preprints/erdos151-h13/checks`. For each file both runs produced the same SHA-256 digest of stdout.
+
+| File | SHA-256 |
+| --- | --- |
+| [row_masks.py](preprints/erdos151-h13/checks/row_masks.py) | `e285ff08fc572aa485fc00133c195d39a14d209c43a9661e7dcf70d81659c039` |
+| [row_cuts.py](preprints/erdos151-h13/checks/row_cuts.py) | `ac6e116257d181ebfd9fcb5820cde6fd47368925d7a27d83b6a5c2fce1929758` |
+| [endpoint_lists.py](preprints/erdos151-h13/checks/endpoint_lists.py) | `7cf5a553a1131c979161190f1f8ad7a158c2adb29ed51b9e9c679a1bebc43308` |
+
+The first check also compares all ten generated source files byte for byte. The second enumerates rooted completions using the minimum-degree generator for smaller graphs. The third checks all independent sets of size at least three on 16 and 22 labeled graphs after fixing a vertex of maximum degree and its neighborhood at orders nine and ten. It tests the surplus on 936 choices of lengths, mark and label, and matches the two lists by two scalar searches.
+
+The [manuscript](preprints/erdos151-h13/paper.md) has 65 page blocks through §133. The [TeX supplement](preprints/erdos151-h13/active-transfers.tex) now gives the rooted and weighted arguments alongside the direct proof. Both PDF builds are pending the coordinator. The committed PDF still has the 45 pages of tranche 34.
+
+### Pending bakkie audit
+
+No Lean invocation, build, installation, replay, axiom audit or PDF generation ran on xanthe. Relative to the starting head 16 Lean modules were added and ten modified. Against `f35c48766613` there are 47 changed modules for tranches 35–38. Static checks resolved the local imports without cycles. The 47 modules and the 41-module direct closure comprise 75 distinct sources. Delimiter and source scans there found no unbalanced delimiters, `sorry`, `admit`, `native_decide` or axiom declarations. Section numbering, TeX environment pairs and braces were checked as text. These results do not establish elaboration, kernel acceptance or page fit.
+
+1. **Retest the failing dependency first.** Follow the [direct build order](#coordinator-verification-on-bakkie) below using Lean 4.35.0 and Mathlib `56a00585`. Rebuild through `RamseyActiveBasic` from fresh dependencies including `Star` and `Transfer`, then continue through `RamseyActive63`. Include `#print axioms Erdos151.ActiveCuts.mem_active`, `#print axioms Erdos151.ActiveCuts.budget` and `#print axioms Erdos151.bound_from_63`. Refresh dependents including `Main` and complete the earlier pending audits.
+2. After `RamseyMaximalRows`, build `RamseyRowMasks`, `RamseyRowCheck`, `RamseyRowBatch00` through `RamseyRowBatch08`, `RamseyRowCatalogue` and `RamseyRowCuts`. Audit `Layout.tests`, `catalogue_ok`, `catalogue_windows` and `RootCoverage.noSix` in `Erdos151.ActiveCuts.RowMasks`, then `Erdos151.bound_from_rooted_rows`.
+3. After `RamseyMarkWeights` and the dependencies of `RamseyActiveTests`, build `RamseyHeavyRows` and refresh `RamseyFourMarks`, `RamseyMarkSums` and `RamseyBlankCharge`. Continue with `RamseyPairSurplus` and `RamseyEndpointLists`. Audit `Heavy.common`, `sum_lines_surplus`, `pair_bound`, `exclude_tight131`, `list_sizes`, `complete131`, `complete132` and `endpoint` in `Erdos151.MarkSums`, then `Erdos151.bound_from_endpoint_lists`.
+
+Record the fresh build log, `leanchecker -v` replay and `Lean.collectAxioms` for all modules. Use `#print axioms` on the named theorems. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Keep the finite assumptions visible in any successful audit.
 
 ## Tranche 37 (2026-12-26)
 
