@@ -4,7 +4,19 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
-**PARTIAL · Tranches 37–50 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. The bakkie build at `ce0109cc5593` failed with seven diagnostics. Commit `300a6376e` addresses all seven by inspection. A fresh build, axiom audit and kernel replay are pending. [Sections 49–104](../../preprints/dyadic-rank/paper.tex) await verification. The PDF covers Section 100.
+**PARTIAL · Tranches 37–51 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. Bakkie reported three errors at `3471f3655916`. Commit `ab28e026c` addresses all three by inspection. A fresh build, axiom audit and kernel replay are pending. [Sections 49–108](../../preprints/dyadic-rank/paper.tex) await verification. The PDF covers Section 104.
+
+Sections 105–108 put the unread primes in the high bits of the CRT payload. In these modules Lean uses `t` for the paper’s request count $k$ and `k` for its wide register width $K$. The cursor and payload occupy $2K+\lambda\le 3K$ bits between calls. The screen, workspace and temporary fields inside a call are separate.
+
+| Step | Main statements | What to check |
+|---|---|---|
+| [PrimeOverlay](../MathProofs/DyadicRank/PrimeOverlay.lean) | `load_take`, `unstack`, `read_store` | Each push fits. The stack and both narrowed registers survive packing at width $K-bi$. |
+| [OverlayRun](../MathProofs/DyadicRank/OverlayRun.lean) | `read_image`, `firstPrime_image`, `move_image`, `restart`, `seed_eq` | The low slot gives the reference prime. At each cut the query gets the correct workspace. Only the writer needs the list. |
+| [OverlaySpace](../MathProofs/DyadicRank/OverlaySpace.lean) | `controller_bits`, `fixed_prefix`, `restart_word` | The unread high bits stay fixed through each update. The cursor uses $\lambda$ bits, including zero bits for an empty list. |
+| [OverlayTraffic](../MathProofs/DyadicRank/OverlayTraffic.lean) | `window_read`, `paired`, `traffic_eq`, `traffic_le` | Read and replace the low block. Each matched push and pop transfers $4K+2b$ bits before the separate placement and exit charges. |
+| [LiveSolver](../MathProofs/DyadicRank/LiveSolver.lean) and [OverlaySolver](../MathProofs/DyadicRank/OverlaySolver.lean) | `prepared_layout`, `execute_eq`, `solveOverlay_spec` | Derive the field widths from the signed query hypotheses. The budget in the conclusion still prices the reference run. |
+
+The [finite checks](../../VERIFY-182.md#tranche-51-checks) compare the low block implementation with the separate array and replay all 1,443 cuts. The transfer formula assumes access to the specified block. Routing, address computation and physical allocation remain open.
 
 For Sections 101–104, [DirectStream](../MathProofs/DyadicRank/DirectStream.lean) supplies the same prepared inputs to the charged solver and the new bounded loop. The [tranche 50 checks](../../VERIFY-182.md#tranche-50-checks) include a packed controller and an order-sensitive workspace.
 
