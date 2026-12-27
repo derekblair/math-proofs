@@ -1,8 +1,8 @@
-import MathProofs.Erdos151.RamseyForkBalance
+import MathProofs.Erdos151.RamseyMissedTripleLimit
 import MathProofs.Erdos151.RamseyRepeatTests
 
-/-! With three or more doubles at 127 edges the incidence
-count is at most 47. Above 46 only a fork or a missed triple
+/-! With two or more doubles at 127 edges the incidence
+count is at most 47. At 47 only a fork or a missed triple
 can remain. -/
 noncomputable section
 open Finset
@@ -12,7 +12,7 @@ namespace MarkSums
 open Frozen TripleBlocks
 
 def sparePass (A : SimpleGraph Point) (L : Point → Label) (m t p s : ℕ) : Prop :=
-  repeatPass A L m t p s ∧ (m = 254 → s+2*t+p = 75 → t+p ≤ 24 →
+  repeatPass A L m t p s ∧ (m = 254 → s+2*t+p = 75 → t+p ≤ 25 →
     s ≤ 47 ∧ (s = 47 → (∃ x, Fork A L x) ∨
       ∃ x ∈ triples L, ¬ (neighborsIn A (triples L) x).Nonempty))
 
@@ -32,23 +32,33 @@ theorem SparseAfterSpare.reduce (test : SparseAfterSpare) : SparseAfterRepeat :=
     obtain ⟨size,small⟩ := seven_triples h (by omega) (by omega) excess
     have p : Seven127 g.graph L := ⟨h,edge,size,small⟩
     have count := double_count L
-    have many : 3 ≤ (twice L).card := by omega
-    by_cases hit : ∀ z, 2 ≤ (L z).card → (neighborsIn g.graph (triples L) z).Nonempty
-    · obtain ⟨x,f⟩ := (split_seven ok g size floor hit).fork
-      have := p.fork_limit many f
-      exact ⟨by omega,fun _ => .inl ⟨x,f⟩⟩
-    push Not at hit
-    obtain ⟨x,big,miss⟩ := hit
+    have many : 2 ≤ (twice L).card := by omega
     by_cases low : (∑ z, (L z).card) ≤ 46
     · exact ⟨by omega,by intro; omega⟩
-    obtain ⟨a,b,c,d,_,cover⟩ := p.centers many (by omega) big miss
-    have limit := two_partitions_on (S := univ \ {x}) h
-      (fun z i => cover z (fun e => (mem_sdiff.mp i).2 (mem_singleton.mpr e)))
-      (mem_triple.mp c.mem) (mem_triple.mp d.mem)
-    have sum := sum_sdiff (f := fun z => (L z).card) (subset_univ {x})
-    rw [sum_singleton] at sum
-    have := small x
-    exact ⟨by omega,fun _ => .inr ⟨x,mem_triple.mpr (by omega),miss⟩⟩
+    by_cases hit : ∀ z, 2 ≤ (L z).card → (neighborsIn g.graph (triples L) z).Nonempty
+    · obtain ⟨x,f⟩ := (split_seven ok g size floor hit).fork
+      refine ⟨?_,fun _ => .inl ⟨x,f⟩⟩
+      by_cases three : 3 ≤ (twice L).card
+      · have := p.fork_limit three f
+        omega
+      have := f.two_limit many
+      omega
+    push Not at hit
+    obtain ⟨x,big,miss⟩ := hit
+    have k : x ∈ triples L := by
+      have ne : (L x).card ≠ 2 := fun two => low (p.double_limit many two miss)
+      exact mem_triple.mpr (by have := small x; omega)
+    refine ⟨?_,fun _ => .inr ⟨x,k,miss⟩⟩
+    by_cases three : 3 ≤ (twice L).card
+    · obtain ⟨a,b,c,d,_,cover⟩ := p.centers three (by omega) big miss
+      have limit := two_partitions_on (S := univ \ {x}) h
+        (fun z i => cover z (fun e => (mem_sdiff.mp i).2 (mem_singleton.mpr e)))
+        (mem_triple.mp c.mem) (mem_triple.mp d.mem)
+      have sum := sum_sdiff (f := fun z => (L z).card) (subset_univ {x})
+      rw [sum_singleton,mem_triple.mp k] at sum
+      omega
+    by_contra! large
+    exact (not_le.mpr large) (p.triple_limit many (by omega) k miss)
 
 end MarkSums
 open MarkSums
