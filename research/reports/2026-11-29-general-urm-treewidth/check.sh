@@ -325,6 +325,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableWordFrame \
         URMTableRawTags \
         URMTableRawFixed \
+        URMTableTagWriter \
         URMTableRawFetch \
         URMTableChildTurn \
         URMTableProbeSplit \
