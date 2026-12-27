@@ -1,18 +1,18 @@
 # Verification of PR #187
 
-**Tranche 50 is PARTIAL, UNVERIFIED.** The proposed
-[controller sum](#tranche-50-time-outside-interpolation) counts the
-transitions outside interpolation. Combined with the arithmetic call
-times it gives a proposed least fuel budget for each machine on every
-input. The [absolute predictions](research/reports/2026-11-29-hasse-vertex-cover-fpt/clock-predictions.json)
-remain Python calculations. No unmodified interpolation run through
-halt has been observed.
+**Tranche 51 is PARTIAL, UNVERIFIED.** The [new calculations](#tranche-51-numerical-fuel-thresholds)
+propose exact TM2 fuel thresholds and output words on antichains,
+including twelve concrete thresholds with no numerical hypotheses.
+The eight [one-edge predictions](research/reports/2026-11-29-hasse-vertex-cover-fpt/clock-predictions.json)
+now have conditional statements. The grid signs, absolute inspection
+sums and recursive point prices still need Lean certificates. No
+unmodified interpolation run through halt has been observed.
 
 The latest reported coordinator receipt is **VERIFIED PARTIAL** for
 the default [40-module check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check.sh)
 at tranche 47 head `be2717bac94b` on bakkie. The checks of tranches
-48 and 49 were queued behind PR #179 when this pass started. No later
-receipt is assumed. The full 384-module machine check and the
+48–50 were queued behind PR #179 when this pass started. No later
+receipt is assumed. The full 399-module machine check and the
 [paper source](preprints/hasse-vertex-cover-fpt/paper.tex) rebuild
 await bakkie. The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
 is still the coordinator's four-page tranche 47 build. Earlier status
@@ -403,6 +403,184 @@ The open question is whether the complete proofs check.
 3. The consumer is built from a term stage ([HasseConsumer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseConsumer.lean)), the term stage from an interpolation stage ([HasseStage](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStage.lean)), the interpolation stage from a points stage ([points stages](#points-stages-and-the-grid-stage-in-a-round)), and the points stage from an evaluation stage and the Lagrange stage ([evaluation stage](#pairs-the-lagrange-stage-and-the-evaluation-stage)). The remaining witness is exactly one **bounded evaluation stage** (`EvalStageBounded` in [HasseEvaluation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEvaluation.lean)). It is an evaluation stage: a flow that, in a round `j < rounds I` with `valid I j = true` on the core order `c = pick (Exec.core I) (tuple I j)`, starts from the store `gridded r ρ I j Wd (interpWidth I.n) b`: the round's store with the grid's bits, sizes, counts and tables of `c` on the layout stacks `ρ`, the bit length `n²+2` on `Wd`, and `Out` and the scratch stacks empty. It ends in the evaluated store within `cost I`: on the Lagrange stage's four input stacks, the number of retained points, a record per point holding the point and the numerator of its value over a common denominator, the denominator's word and the pair width; the grid's stacks empty again and every other stack restored. Its points must be the retained grid points of the order, and its pairs the evaluator's point values `Exec.point (perturb D B t) 1 (signed census)`, with `D` and `B` the round's tables. Its count, pair width and cost must be bounded by primitive-recursive factors of the cover bound times one power of the input length and one, as `bcount k (L+1)^e`, `bpwidth k (L+1)^e` and `bcost k (L+1)^e`. The [point reader](#the-point-reader) provides its points and their count on stacks, with `hinj`, `hpos` and `himage` and the bound on the count. The empty-core branch now has a concrete preparation, frame, width, magnitude estimates and uniform bound. For larger alphabets, supply a `PositiveSolver`. Supply the continuation from the completed initial bank in `positiveOfBanks`. It must compute the active base value, update successor levels, construct the scaled rows and determinant tables on stacks, and feed the bounded divider. Restore the suspended state with the numerator on `total`. The wrapper returns it to the sample traversal. Width preparation is proved. Bound the intermediate arithmetic and supply the uniform cost proof for one solver call. The general sweep uses denominator one even for empty cores. The empty branch now supplies that normalization on the shared bank. The Leibniz flow works on prepared tables. The recursive solves can normalize after each cell, while the Lagrange stage uses unreduced pairs. Its widths must come from the input, with every intermediate value bounded. The Lagrange stage, the points stage from the two stages, and the headline from a bounded evaluation stage are done.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
+
+## Tranche 51 numerical fuel thresholds
+
+**PARTIAL, UNVERIFIED.** The clean worktree on xanthe started at
+`3967cf55cf88`. Fetch and fast-forward left that head unchanged.
+The handoff identified no new build failure. The [tranche 47 receipt](#scope-of-the-tranche-47-receipt)
+covers its default 40 modules only. This tranche ran no Lean command,
+build, installation or PDF rendering on xanthe.
+
+### Antichains at the original widths
+
+The proposed [budget theorem](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseAntichainClock.lean)
+applies to any valid input whose greedy cover is empty, including the
+one-bit input. For each program the TM2 output proposition holds
+exactly when the fuel reaches the corresponding threshold and the
+word encodes $n!$. The [numerical instances](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseAntichainNumbers.lean)
+use ordinary `decide` on scalar expressions. None assumes a measured
+time or a supplied interpolant.
+
+| Labels | Paired threshold | Adaptive threshold | Count |
+| ---: | ---: | ---: | ---: |
+| 0 | 54806021878359603266699481585837885 | 168 | 1 |
+| 1 | 3926494886515128319412354868614393986 | 388 | 1 |
+| 2 | 49655135062785458132591290720731270409 | 994 | 2 |
+| 3 | 307583769284207730852508862778102062520 | 2577 | 6 |
+| 4 | 1285788187821335833685569005854817872153 | 6268 | 24 |
+| 5 | 4185243396679993687190825725708431330298 | 13978 | 120 |
+
+* `fd022ac8b`, `4c1c9de76` and `d94217f23` reduce the four row
+  masks to two unit visits per point. All $G=n+49$ points pass. The
+  [grid time](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseZeroGridCost.lean)
+  is $4n^3+688n^2+39572n+758147$.
+* `988f72451` uses the [two-slot recurrence](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseZeroSolver.lean)
+  to show both operands of each point division are nonnegative.
+  Write $C=8\cdot66283^3$ and $W=C(n+1)^3$. At point $t$ the charge
+  including dispatch is $4W^2+76W+89+n(16W^2+166W+154)+(9W+15)t$.
+  Summation uses just $G$ and $G(G+1)/2$.
+* `01035fb6d` counts every failed comparison and the reads of the
+  zero tally in the [cover scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseZeroCover.lean).
+  The one empty tuple gives a [total outside interpolation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseZeroOutside.lean)
+  of $(4n^5+5n^4+67n^3+84n^2+274n+314)/2$.
+* `07432205c` combines the clocks and records the twelve thresholds.
+  `50d1416fd` gives the [expanded identities](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseAntichainPolynomial.lean).
+  The paired time has leading term $20C^2n^8$. The point solves
+  contribute $16C^2n^8$ and reconstruction contributes $4C^2n^8$.
+  Both operands of the final division are negative exactly when
+  $n\bmod 4$ is 1 or 2, adding $4(W+1)$. Subtracting this surcharge
+  and doubling gives an integer polynomial of degree eight. The adaptive
+  time doubled is $4n^5+5n^4+67n^3+90n^2+274n+336$.
+
+### What the eight one-edge predictions still require
+
+`8e7c49f55` and `f1c5e07e5` propose a [sign certificate](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseMinorSigns.lean)
+for each tested orientation. An order-$d$ determinant $f$ of affine
+entries has zero difference of order $d+1$. A nonzero head $f(21)$
+and $f(21)\Delta^j f(21)\ge0$ for $0\le j\le d$ suffice to fix
+the sign from point 21 on. The [finite obligations](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeSigns.lean)
+also specify the initial failure and negative counts.
+
+The [Python check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_grid_signs.py) evaluated all 26,025
+visits at each of the first 28 points. Six rows fail the criterion
+at 20 and every row passes at 21. All five zeros occur at 1. The
+two vanishing minors in the sorted-column calculation have two and
+three choices of appended row respectively. There are 159,595 negative
+visits through point 20 and 7,926 at 21. On $G=n+60555265$ points this
+gives $7926G+1075$ negatives under the certificate. The increases in
+width cost eleven transitions per negative. The comparison with the
+grouped model also checks the new endpoint separately.
+
+| Labels | Widening | New point inspections |
+| --- | ---: | ---: |
+| 3 to 4 | 5279571607673 | 5279579042494 |
+| 4 to 5 | 5279571694859 | 5279579108930 |
+| 5 to 6 | 5279571782045 | 5279579217827 |
+
+`d5ef05be5` transfers the zero counts to the [actual word tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeNodes.lean).
+The nodes would be $2,\ldots,G$, with $k=G-1$ and sum $k(k+3)/2$.
+`183b06922` eliminates this list from the [common charges](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeShared.lean)
+for setup, cleanup, width, sample traffic and reconstruction.
+`808607f79` uses digit scans, partial tallies and the four trial
+words to compute the [controller costs](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeController.lean)
+4810, 9323, 18074 and 34024 for the paired machine.
+
+`6f47843f5` and `b7c5c922a` give a [pointwise reduction](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeReduction.lean)
+and [conditional numerical statements](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePredictions.lean)
+for $n=3,4,5,6$. The paired thresholds have 745, 1044, 1045 and
+1046 digits respectively. The adaptive thresholds add eleven.
+To instantiate each statement one must still establish all three
+fields of `EdgePrices` in Lean.
+
+1. Prove the shared sign rows and initial counts in `EdgeSigns`.
+2. Evaluate the absolute grid charge with the compact inspection sum.
+   The increment formula still requires a starting sum and its
+   endpoint charges.
+3. Prove the specified recursive base price $b$ at 2 and 4 and the
+   price $b+384(n-3)(W+1)$ at every other retained point, with $W$
+   the pair width. This extra charge is zero when $n=3$.
+
+The [saved predictions](research/reports/2026-11-29-hasse-vertex-cover-fpt/clock-predictions.json) remain model
+results. This pass reused the saved correction of 36,719,142,818,740.
+It did not repeat the large packed grid evaluation.
+
+### Checks run on xanthe
+
+`c2702333c` addresses a warning risk on the pinned toolchain.
+[PR 291](VERIFY-291.md#L779) and [PR 296](VERIFY-296.md#L287)
+record deprecations of the older conditional lemmas. The full driver
+treats warnings as errors. A file-by-file comparison against the parent
+of this commit confirmed exactly 259 renames across 81 sources,
+covering `if_pos`, `if_neg`, `dif_pos`, `dif_neg` and `if_false`.
+There was no other change in that commit.
+
+The following checks passed in the report directory.
+
+```bash
+bash -n check.sh
+python3 -B check-machine.py
+python3 -B check_verify_phases.py
+python3 -B check-time-bounds.py
+python3 -B check_empty_clock.py
+python3 -B check_flow.py
+python3 -B check_segments.py
+python3 -B check_outside_clock.py
+python3 -B check_grid_minors.py
+python3 -B check_grid.py
+python3 -B check_grid_growth.py
+python3 -B check_grid_signs.py
+python3 -B check_successor_clock.py --absolute
+git diff --check
+```
+
+* All 34 simulated driver tests passed. The static plan covers
+  399 report modules and both drivers, with 2,954 distinct axiom
+  requests including 945 public sample proofs. The source screen
+  found no forbidden proof tokens. There are no new Lean logs.
+* `4d2be0abb` adds the [antichain checks](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_empty_clock.py).
+  Python matched 33 decompositions, all nine coefficients of the
+  doubled degree-eight polynomial and 25 eighth differences.
+  It checked both identities at 0 through 32 and at 1,000,000
+  through 1,000,003. For the first six sizes it compared all
+  309 short-width Boolean assemblies to integer arithmetic and
+  convolution, reconstructed the unit coefficient, supplied it at
+  the paired call boundary, and ran the adaptive program through
+  halt and one tick short. The [Lean driver](lean/HasseCoverChecks.lean)
+  still needs to compare ten pairs of scalar and unsimplified clocks.
+* The outside comparison matched 32 posets and 36 proper-core
+  calls per controller. The [absolute calculation](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_successor_clock.py)
+  matched every digit of all four grid and eight halt predictions
+  and regenerated the four conditional statements with their
+  component prices. `7ecd0277e` also compares the scale construction,
+  the two zero multiplicities and the decomposition into root and
+  common charges. No full paired interpolation ran through halt.
+
+### Pending coordinator verification for tranche 51
+
+On bakkie, use the pinned dependencies, a private work directory
+without an existing `objects` child and one fresh build per worktree.
+The driver uses `-M49152`. Run once from the repository root.
+
+```bash
+report=research/reports/2026-11-29-hasse-vertex-cover-fpt
+bash "$report/check.sh" --full "$work/objects"
+```
+
+Keep the two snapshots of all 436 inputs and all phase logs. The
+six typed headline statements depend on 263 modules. Another 136
+modules complete the set. Require zero proof holes or forbidden
+tokens, the combined audit, only `propext`, `Classical.choice` and
+`Quot.sound` in axiom reports, all 25 kernel replay batches and
+the executable checks with their 355-module closure. Even a clean
+build would leave the hypotheses of the one-edge statements open.
+
+The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex) at
+`52680e19c` has SHA-256
+`fba8e2bf40a135ba52da2276729ef36e0e32e7750819f3737c6f8d24391d15f4`.
+The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) remains at
+`fb7c15f1e789199f2fdf30e7313cf0f41df630d388d12274e65b7ac2b421798a`.
+The coordinator rebuild and page check are pending.
 
 ## Tranche 50 time outside interpolation
 
