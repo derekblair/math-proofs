@@ -72,7 +72,7 @@ theorem packet_size (span : Spans v H) (zs : List ℤ) :
   obtain ⟨ok,len,small⟩ := plan_bound H P v span
   have prog := program_size narrow ok len
   have out : csize (zs.map (flags H P v)) ≤ listBudget zs.length (listBudget a (s+5)) := by
-    apply listBudget_bound (by rw [List.length_map])
+    apply listBudget_bound (by simp)
     intro f hf
     obtain ⟨z,_,rfl⟩ := List.mem_map.mp hf
     have sz := flag_size len (rows H (selected P) C) small b.2 (fun r => decide (r.2 = z))

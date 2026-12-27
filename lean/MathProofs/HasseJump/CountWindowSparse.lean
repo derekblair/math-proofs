@@ -32,6 +32,7 @@ private def subtotal (T : Arcs V) (xs : List V) : ℤ :=
 
 private theorem row_mem (x : V) (T : Arcs V) (ok : OutOk T) :
     rowValue w x (T x) ∈ choices w x := by
+  unfold choices
   by_cases h : ∃ y, T x y = true
   · obtain ⟨y,hy⟩ := h
     rw [rowValue,sum_eq_single_of_mem y (mem_univ _)]
@@ -40,7 +41,7 @@ private theorem row_mem (x : V) (T : Arcs V) (ok : OutOk T) :
     · intro z _ ne
       exact if_neg (fun hz => ne (ok x z y hz hy))
   · have off : ∀ y, T x y ≠ true := fun y a => h ⟨y,a⟩
-    simp [rowValue,off,choices]
+    simp [rowValue,off]
 
 private theorem subtotal_mem (T : Arcs V) (ok : OutOk T) (xs : List V) :
     subtotal w T xs ∈ sums w xs := by
@@ -55,6 +56,7 @@ variable [DecidableEq V]
 
 private theorem realize_row (x : V) {a : ℤ} (ha : a ∈ choices w x) :
     ∃ f : V → Bool, (∀ y z, f y = true → f z = true → y = z) ∧ rowValue w x f = a := by
+  unfold choices at ha
   rcases mem_insert.mp ha with rfl | h
   · exact ⟨fun _ => false,by simp,by simp [rowValue]⟩
   obtain ⟨y,_,rfl⟩ := mem_image.mp h
