@@ -39,7 +39,10 @@ private theorem endpoints {x : ℕ → ℚ} (inj : Function.Injective x) (d : �
   induction s using Finset.induction_on generalizing k with
   | empty =>
     rw [card_empty,Nat.add_zero] at h
-    simp only [test,prod_empty,mul_one,card_empty,Nat.add_zero]
+    have unit : test x ∅ k = fun i => x i ^ k := by
+      funext i
+      rw [test,prod_empty,mul_one]
+    rw [unit,card_empty,Nat.add_zero,prod_empty,mul_one]
     exact ⟨power inj d _ h,power inj d _ h⟩
   | @insert a s ha ih =>
     rw [card_insert_of_notMem ha] at h ⊢
@@ -58,8 +61,7 @@ theorem endpoint_delta {x : ℕ → ℚ} (inj : Function.Injective x) (d i : ℕ
   let s := (range (d+1)).erase i
   have size : s.card = d := by
     unfold s
-    rw [card_erase_of_mem hi,card_range]
-    omega
+    rw [card_erase_of_mem hi,card_range,Nat.add_sub_cancel]
   have isolate (w : ℕ → ℚ) :
       applyGrid x d w (test x s 0) = weights x d w i * delta x d i := by
     rw [applyGrid,sum_eq_single_of_mem i hi]

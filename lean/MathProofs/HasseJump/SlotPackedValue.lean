@@ -31,8 +31,7 @@ private theorem atom (i k : ℕ) {r s u v : ℕ} (hr : r ≤ u) (hs : s ≤ v) :
 def evaluateGrid (m : ℕ) (xs : Packets.Data) (a b : ℕ) :=
   Packets.polynomial ((xs.getD a []).getD b []) ((2^m : ℕ) : ℚ)
 
-variable {V K : Type} [DecidableEq V] [Fintype V] [DecidableEq K]
-  {C : V → V → Bool} {t : Term V K}
+variable {V : Type} [DecidableEq V] [Fintype V]
 
 noncomputable def count (C : V → V → Bool) (p : Request V) (j : ℕ) :=
   (fiber bit (atSize C j) p).card
@@ -88,6 +87,8 @@ private theorem group_sizes (C : V → V → Bool) (p : Request V) (z : ℚ) :
       intro S h
       rw [(mem_filter.mp h).2]
     _ = _ := by rw [same,sum_const,nsmul_eq_mul,count]
+
+variable {K : Type} [DecidableEq K] {C : V → V → Bool} {t : Term V K}
 
 theorem project_eq (h : t.Presents true (fun x y => C x y = true))
     (d : V → ℕ) (hd : ∀ x y, C x y = true → d x < d y) (p : Request V)

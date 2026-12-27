@@ -61,7 +61,8 @@ private theorem passes (l : List ℕ) (w : List Bool) :
   | nil => rfl
   | cons i l ih => rw [List.foldl_cons,ih,relation_advance,List.length_cons,prune]
 
-private theorem offset (x : Fin n) (b : Bool) (xs : List (Fin n)) (hx : x ∈ xs) :
+private theorem offset {V : Type} [BEq V] [LawfulBEq V] (x : V) (b : Bool)
+    (xs : List V) (hx : x ∈ xs) :
     (questions xs).idxOf (x,b) = xs.idxOf x * 2 + b.toNat := by
   induction xs with
   | nil => simp at hx
@@ -76,6 +77,12 @@ private theorem offset (x : Fin n) (b : Bool) (xs : List (Fin n)) (hx : x ∈ xs
       rw [List.idxOf_cons_ne _ (ne false),List.idxOf_cons_ne _ (ne true),
         List.idxOf_cons_ne _ h,ih mem]
       omega
+
+-- Use the same equality instances as the polymorphic definition of recover.
+private theorem question_at {V : Type} [DecidableEq V] (xs : List V) (nd : xs.Nodup)
+    (i : ℕ) (hi : i < xs.length) (b : Bool) :
+    (questions xs).idxOf (xs[i],b) = i * 2 + b.toNat := by
+  rw [offset _ b xs (List.getElem_mem hi),nd.idxOf_getElem _ hi]
 
 theorem question_index (x : Fin n) (b : Bool) :
     (questions (List.finRange n)).idxOf (x,b) = x.val * 2 + b.toNat := by
@@ -92,8 +99,13 @@ theorem run_eq (p : PosetCode) (bs : List Bool) :
   rw [passes,List.length_range,recover,decode,Fintype.card_fin]
   apply congrArg (prune (V := Fin p.N) p.N)
   funext x y
+  have atSlot (v : Fin p.N) (b : Bool) :=
+    question_at (List.finRange p.N) (List.nodup_finRange _) v.val (by simp) b
+  have outBit := atSlot x true
+  have inBit := atSlot y false
+  rw [List.getElem_finRange] at outBit inBit
   dsimp only [seed]
-  rw [relation_square,entry_coverRows p x y,question_index x true,question_index y false]
+  rw [relation_square,entry_coverRows p x y,outBit,inBit]
 
 theorem run_flags (p : PosetCode) {S : Fin p.N → Fin p.N → Bool}
     (ok : Feasible (coversB p.rel) S) :

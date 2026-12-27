@@ -18,7 +18,7 @@ theorem pts_atBase {W : A → List Word} (k : PTS M K) (m : PTS M R) (w : PTS M 
   have base := pts_up (β := ℕ) (pts_baseWord k m)
   have pow : PTS M fun q : A × ℕ =>
       CountWord.product (K q.1) q.2 fun _ => baseWord (K q.1) (R q.1) :=
-    pts_product (F := fun q _ => baseWord (K q.1) (R q.1)) (pts_up k) PTS.snd (pts_up base)
+    pts_product (F := fun (q : A × ℕ) _ => baseWord (K q.1) (R q.1)) (pts_up k) PTS.snd (pts_up base)
   exact pts_times (pts_up k) (PTS.getD' (pts_up w) PTS.snd []) pow
 
 private theorem pts_combine {F : A → ℕ → Word} (k : PTS M K) (m : PTS M R) (u : PTS M U)
@@ -59,7 +59,7 @@ theorem pts_packed : PTS M packed := by
 theorem pts_histogram : PTS M histogram := by
   have n : PTS M fun q : Job => q.1 := PTS.fst
   have m := ((PTS.const 2).mul n).add (PTS.const 1)
-  exact PTS.map₂ (F := fun q j => block (2*q.1+1) j (packed q)) (PTS.range' (n.add (PTS.const 1)))
+  exact PTS.map₂ (F := fun (q : Job) j => block (2*q.1+1) j (packed q)) (PTS.range' (n.add (PTS.const 1)))
     (pts_block (pts_up m) PTS.snd (pts_up pts_packed))
 
 end Cost

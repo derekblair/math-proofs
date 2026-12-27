@@ -44,7 +44,7 @@ theorem packed_eq (h : t.Presents true (fun x y => C x y = true))
   · have empty (j : ℕ) : count C p j = 0 := by
       rw [count,← query_eq h d hd j p,query,ite_eq_right dis]
     rw [prepare,ite_eq_right dis]
-    refine extractWord_eq ?_ bound
+    refine extractWord_eq (u := 0) (v := 0) (xs := []) ?_ bound
     simp [project,Grid.applyGrid,evaluateGrid,Packets.run,Packets.polynomial,empty]
 
 theorem field_eq (h : t.Presents true (fun x y => C x y = true))
