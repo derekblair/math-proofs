@@ -1,6 +1,6 @@
 # Independent finite checks
 
-Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques), the [tranche 45 checks](#two-low-degrees-and-vertex-restoration), the [tranche 46 checks](#cut-tables-and-block-restoration), the [tranche 47 checks](#screened-cuts-and-eight-blanks), the [tranche 48 checks](#walks-and-singleton-counts), the [tranche 49 checks](#degree-deficits-and-triple-contacts), the [tranche 50 checks](#intervals-and-the-126-edge-floor), the [tranche 51 checks](#four-pockets-and-the-order-22-minimum), the [tranche 52 checks](#numbering-batches-and-eight-blanks) and the [tranche 53 checks](#opposite-cuts-and-forty-incidences). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
+Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques), the [tranche 45 checks](#two-low-degrees-and-vertex-restoration), the [tranche 46 checks](#cut-tables-and-block-restoration), the [tranche 47 checks](#screened-cuts-and-eight-blanks), the [tranche 48 checks](#walks-and-singleton-counts), the [tranche 49 checks](#degree-deficits-and-triple-contacts), the [tranche 50 checks](#intervals-and-the-126-edge-floor), the [tranche 51 checks](#four-pockets-and-the-order-22-minimum), the [tranche 52 checks](#numbering-batches-and-eight-blanks), the [tranche 53 checks](#opposite-cuts-and-forty-incidences) and the [tranche 54 checks](#adjacent-leaves-and-five-triples). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
@@ -641,3 +641,26 @@ Three contacts would leave nine vertices with cap three. With at least four cont
 | 6 | 56, 51 | 50, 37 | 44, 33 |
 
 The census reconstructs the 1,526 prior combinations, checks the exact four removed and applies the separate eight-blank exclusions for a second count. The results are 1,522 and 1,502. These are counts of necessary scalar conditions. The [verification record](../../../VERIFY-179.md#tranche-53-2026-12-27) gives stdout digests and the pending Lean checks.
+
+## Adjacent leaves and five triples
+
+Run both scripts from this directory with assertions enabled.
+
+```sh
+python3 -IB pocket_leaves.py
+python3 -IB forty_cost.py
+```
+
+[pocket_leaves.py](pocket_leaves.py) checks §§274–277 using the eight possible size and contact counts in the concentrated case. For the 2,2,1 split it enumerates all 82,160 labeled graphs on seven vertices through six edges. Exactly 252 are triangle-free with independence number at most three. All have adjacent leaves. Testing every set of at most two contact endpoints gives 7,308 choices. In each graph only the two leaves together leave cap two. The two marked pairs occupy different pockets, forcing their common contacts into the third. This checks the local argument for a triple. The two searches over all four pockets are in [short_pockets.py](short_pockets.py).
+
+[forty_cost.py](forty_cost.py) checks §§278–281. It tests 294 ordered row lengths from six through eight with sum at most 41. Just 75 have a pair of eights. It checks the fourteen vertex cases, the private-group bounds and all 1,024 graphs on five vertices. The 378 triangle-free graphs with at most two common neighbors per pair have at most five edges.
+
+For each excluded combination the program generates degree multisets separately by label size, including four-mark labels. It uses degree sum 252, the deletion budget 18 and the original gain formula. The profiles satisfy necessary conditions only. The ordered weight floor shown omits the additional eight per four-mark label. The last column counts profiles meeting the weighted triangle-free bound before the internal walk test.
+
+| Blanks | Singletons | Profiles | Minimum gain less four per quad | Minimum contacts | Weight floor | Weight cap | Through cap |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 | 23 | 224 | 29 | 35 | 61 | 60 | 0 |
+| 6 | 21 | 257 | 26 | 42 | 72 | 72 | 1 |
+| 7 | 19 | 229 | 22 | 45 | 77 | 84 | 7 |
+
+All eight remaining profiles fail the internal weight bound. Replaying the preceding restrictions leaves 1,519 scalar combinations in source, or 1,499 with the separate eight-blank exclusions. The [verification record](../../../VERIFY-179.md#tranche-54-2026-12-27) includes stdout hashes and pending Lean targets.

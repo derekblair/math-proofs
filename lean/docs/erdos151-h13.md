@@ -1,6 +1,33 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 52](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 53](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 54 · PARTIAL · Lean UNVERIFIED
+
+The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free argument and two-small-vertex extension remain written. The PDFs cover §273. The sources through §281 await coordinator builds. The [verification record](../../VERIFY-179.md#tranche-54-2026-12-27) identifies the earlier diagnostics and the targets for bakkie.
+
+### Four Lean hypotheses after tranche 54
+
+[RamseyPocketGapTest](../MathProofs/Erdos151/RamseyPocketGapTest.lean) gives `Erdos151.bound_from_pocket_gap` for orders at least 63, assuming a K₄-free host, H13 and the four tests below. All four and the general problem remain open. The [Python checks](../../preprints/erdos151-h13/checks/README.md#adjacent-leaves-and-five-triples) provide independent arithmetic and finite searches.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Exclude the two local cuts of §255 with the gap inequality supplied for all four triples. |
+| 126–130, long | `MarkSums.SparseAfterFortyCost` | 1,519 scalar combinations in source, 1,499 with the external eight-blank exclusions. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 after earlier external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### The pocket gap
+
+1. [RamseyPocketTriple](../MathProofs/Erdos151/RamseyPocketTriple.lean) gives minimum degree two on the twelve vertices. [RamseyPocketCost](../MathProofs/Erdos151/RamseyPocketCost.lean) charges the neighbors of two pair vertices last when they use at most two contacts together. This handles four contacts and concentrated fifth contacts.
+2. In the remaining split 2,2,1, [RamseyPocketLeaves](../MathProofs/Erdos151/RamseyPocketLeaves.lean) finds adjacent leaves in a seven of cap three with at most six edges. Each leaf meets both marked pairs, so [RamseyPocketTraces](../MathProofs/Erdos151/RamseyPocketTraces.lean) puts both leaves in the same pocket. The proof needs no cycle classification.
+3. [RamseyPocketGap](../MathProofs/Erdos151/RamseyPocketGap.lean) gives `Frozen.PairShape.triple_gap`. Its left side is 48 since mass counts both orientations. `GapPocketTest.reduce` supplies the inequality to both searches. Their enumeration and final rejections still require formalization.
+
+### The long test at forty
+
+1. [RamseySlopeNine](../MathProofs/Erdos151/RamseySlopeNine.lean) separates the order of the two deletions from the sum over omitted pairs. [RamseyTallPairs](../MathProofs/Erdos151/RamseyTallPairs.lean) allows one lost edge through 41 incidences. [RamseyTallContacts](../MathProofs/Erdos151/RamseyTallContacts.lean) retains every additional contact required by a full private group.
+2. [RamseySupportCost](../MathProofs/Erdos151/RamseySupportCost.lean) counts degree-five vertices throughout the residual. With five extra units above the support size, the lower bounds on ordered weight are 61, 72 and 77. The first exceeds the upper bound of 60. The other two exclude four marks, forcing five triples.
+3. [RamseyFiveTriples](../MathProofs/Erdos151/RamseyFiveTriples.lean) bounds the edge count among these triples by five. The upper bounds 68 and 76 contradict the other two lower bounds. [RamseyFortyBudget](../MathProofs/Erdos151/RamseyFortyBudget.lean) gives `MarkSums.forty_private`, namely 2t + p ≤ 32 at 126 edges and forty incidences. [RamseyFortyTest](../MathProofs/Erdos151/RamseyFortyTest.lean) applies this to the long hypothesis.
 
 ## Tranche 53 · PARTIAL · Lean UNVERIFIED
 

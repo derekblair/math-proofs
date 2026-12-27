@@ -1,8 +1,16 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 135 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 52](paper.pdf) · [Supplement PDF through tranche 52](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 139 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 53 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at n = 65. The written proof removes the order restriction. The [four conditional tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-53) and the general problem remain open in Lean. Both PDFs cover §265. The sources through §273 await coordinator builds.
+**Tranche 54 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at n = 65. The written proof removes the order restriction. The [four conditional tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-54) and the general problem remain open in Lean. Both PDFs cover §273. The sources through §281 await coordinator builds.
+
+## Counting leaves and bounding the weight at forty incidences
+
+[Sections 274–277](paper.md) prove the gap inequality for each triple of pockets. When the five contacts split as 2,2,1, a violation forces adjacent leaves among the seven unmarked vertices. Both leaves must belong to the same independent pocket. [The new conditional theorem](../../lean/MathProofs/Erdos151/RamseyPocketGapTest.lean) supplies the gap to the two short-row searches of §255. Both searches remain external.
+
+[Sections 278–281](paper.md) allow for one lost edge in the fifteen restorations through 41 incidences. At 126 edges and forty incidences, the [support and walk bounds](../../lean/MathProofs/Erdos151/RamseyFortyBudget.lean) exclude the blank and singleton counts (5,23), (6,21) and (7,19). The long test retains 1,519 scalar combinations, or 1,499 with the external eight-blank exclusions. These counts give necessary conditions only.
+
+See the [independent checks](checks/README.md#adjacent-leaves-and-five-triples) and the [verification record](../../VERIFY-179.md#tranche-54-2026-12-27) for the new results. The following sections describe earlier stages.
 
 ## Opposite cuts and forty incidences
 
