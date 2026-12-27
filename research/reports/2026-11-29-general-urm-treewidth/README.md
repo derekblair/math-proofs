@@ -1035,16 +1035,23 @@ it increments or wraps to zero and passes the carry.
 The [suffix argument](URMCodeCycle.lean)
 gives a full run for each leading digit. The [trace](URMCodeTrace.lean)
 therefore agrees with the [product](URMCodeProduct.lean) in
-[Program.enumerate](URMProgram.lean) order. The first carry out
-ends the run, including on a completely blank layout.
+[Program.enumerate](URMProgram.lean) order. The [writer](URMCodeWriter.lean)
+checks the current phase flag. A clear flag contributes a one and
+the register words to the [raw stream](URMCodeRaw.lean). The first
+carry out contributes a zero and stops the run, including on a
+completely blank layout. The trace proves termination without
+supplying a step count to the writer.
 
-Each [stream](URMCodeStream.lean) starts every padded record with
-one and ends the list with zero. The [field decoder](URMCodeTape.lean)
-uses the inverse pin addresses. Reading preserves any suffix,
-including when the record width is zero. The [sweep](URMCodeSweep.lean)
-tests the raw stream and sends just the passing positions to a
-[second stream](URMCodeCompact.lean) in order. The reader recovers
-the membership proofs without a second test.
+The [filter](URMCodeFilter.lean) reads the marker and
+[fetches the payload](URMCodePacket.lean) once. The [pin wires](URMCodeWires.lean)
+carry the original words to the tests. On success the filter copies
+the entire padded record. On failure it writes nothing. It ends
+the second stream with a zero even when every test fails. The
+[compact reader](URMCodePassing.lean) uses the [range proof](URMCodeBounded.lean)
+to interpret the pin words directly and restore membership as
+it goes. Neither loop needs an input length or a record count.
+Even a zero-width record consumes a marker. Reading either stream
+preserves any suffix.
 
 The [rank test](URMCodeDensity.lean) counts strictly smaller pins
 with multiplicity and compares each result with the proposed
@@ -1058,8 +1065,11 @@ two codes produce the same destination.
 With $p$ pins in $h$ positions and $d$ bits per register,
 $N=(p+1)^p$ proposals cost $5hd+Nh(10d+6)$ generation gates.
 If $M$ pass, the two streams move $(N+M)(hd+1)+2$ bits each way.
-The [allowance](URMCodeAllowance.lean) covers both terminators,
-including on an empty admission list.
+The [sweep](URMCodeSweep.lean) also counts $N+1$ phase tests,
+$N+1$ raw markers, $N$ admission decisions and $M+1$ final markers.
+The [allowance](URMCodeAllowance.lean) is seven control observations
+per visit. A join with no pins and a single passing code consumes
+all seven.
 
 ### Projection, rank indices and local guards (PARTIAL, Lean UNVERIFIED)
 
@@ -1145,17 +1155,17 @@ identifies the complete result with `Allocation.run` on any input
 string. [Forest.scan_solver](URMForestSolver.lean) transfers the
 optimum, histogram and indexing results on valid encodings under
 the same weight and mask hypotheses. [Forest.prepare_bounds](URMForestInput.lean)
-bounds both counters accumulated in the producer. Alongside
-the per-visit allowance in `Forest.uniform_scans`, the new
+bounds all three counters accumulated in the producer. Alongside
+the per-visit allowance in `Forest.uniform_scans`,
 [Forest.uniform_metered](URMForestUniform.lean) uses the actual
-gate and transfer totals for both walks. The [signed report](SIGNED-COUNTING.md)
+gate, transfer and control totals for both walks. The [signed report](SIGNED-COUNTING.md)
 gives the formulas.
 
 The full bit-time proof remains written only. The model assumes
 fixed pin positions and free wiring and fan-out. Open costs include
-list control, routing other inputs, local values, the remaining
-constant banks, other variable-length transfers, storage and
-wire access.
+implementing lists and call stacks, other loops and branches,
+routing other inputs, local values, the remaining constant banks,
+other variable-length transfers, storage and wire access.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
 is updated. The 44-page PDF at `e4c75fa0895d` awaits a coordinator rebuild.
 
@@ -1174,12 +1184,17 @@ compared the columns with sorted indexing on 1,146 cases, including
 
 The [code audit](urm-code-audit.py) checked 62 mask and width
 combinations, nine final carries at maximum digits and 567
-framing cases. It compared 12,447 proposals with the Cartesian
-product and the passing lists with gap insertion and two-chain
-merging. It recovered all thirteen weak merges of two ordered
+framing cases with 1,323 pass patterns and suffixes. Across
+7,936 padded vectors, the wire test recovered all 315 fixed
+points and rejected every vector outside the digit alphabet.
+The audit compared 12,447 proposals with the Cartesian product
+and the passing lists with gap insertion and two-chain merging.
+It recovered all thirteen weak merges of two ordered
 pairs below one shared label. In the [combined replay](urm-trial-audit.py)
 on 13 trees, 461 of 38,541 proposals passed. The two streams used
-964,659 and 10,453 bits respectively in each direction. In 96 insertion
+964,659 and 10,453 bits respectively in each direction. The
+355 sweeps required 117,149 control observations per order.
+The other 1,805 groups used none for these loops. In 96 insertion
 groups array order differed from the older Python gap order.
 Both orders were checked through linking. The table pass used
 81,978 key comparisons in array order and 81,990 in gap order.

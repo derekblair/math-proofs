@@ -1391,19 +1391,28 @@ therefore visits $0,\ldots,p$ in order, one suffix run per
 digit. A leading blank simply prefixes zeroes. The empty suffix
 emits once. The resulting [trace](URMCodeTrace.lean) agrees with
 the strictly ordered [Cartesian product](URMCodeProduct.lean)
-position by position. The first carry out ends the run, so
-$(2^d)^h+1$ steps suffice including the stop check. The product
-and the earlier digit bank serve as references.
+position by position. The product, digit bank and generator with
+$(2^d)^h+1$ steps now serve as references.
 
-The [stream writer](URMCodeStream.lean) takes the register words
-directly. Each record has a one marker and $hd$ payload bits.
-A zero ends the list. The reader reuses the writer’s bit count
-as a recursion bound, consumes the terminator and preserves any
-suffix. The [field decoder](URMCodeTape.lean) recovers each pin
-at its inverse address. The record count is unnecessary even for
-$h=0$.
+The [stream writer](URMCodeWriter.lean) tests a phase flag that
+starts clear. A clear flag contributes a one and $hd$ payload bits.
+The first carry out contributes a zero and terminates the run.
+For a phase on the [actual trace](URMCodeRaw.lean) the least
+number of advances to the stop flag exists. With a clear flag
+this number is positive, and the tail of a shortest trace proves
+strict decrease. The measure occurs only in the proof.
 
-The [fixed point test](URMCodeDensity.lean) compares each digit
+The [filter](URMCodeFilter.lean) and the [compact reader](URMCodePassing.lean)
+take their next step from the marker. Each one consumes at least
+that bit even for $h=0$. A [single fetch](URMCodePacket.lean)
+provides both the original payload and the projections onto its
+words. Removing a marker strictly decreases the length and
+fetching the words cannot increase it. The lengths used to
+prove termination are absent from both loop inputs.
+
+For each pin, [fixed wiring](URMCodeWires.lean) selects the word
+at its inverse address. The [fixed point test](URMCodeDensity.lean)
+appends a high zero to that little-endian word and compares it
 with the count of strictly smaller pins. For example $(0,0,2)$
 is fixed. The [child test](URMCodeRestriction.lean) checks every
 ordered pair on its $l$ pins. Two carry comparisons, masking the
@@ -1429,12 +1438,30 @@ pays for all tests. [Admission](URMCodeAdmission.lean) gives
 exactly the reference lists in order by retaining every passing
 position. Equal trial outputs are still charged separately.
 
-The [sweep](URMCodeSweep.lean) transfers the passing codes on
-a [second stream](URMCodeCompact.lean) using the same format.
-The reader restores membership proofs without another admission
-test. With $M$ passing positions, the two streams cost
-$(N_p+M)(hd+1)+2$ writes and as many reads. This includes two
-terminators even for $M=0$.
+On each successful test the [sweep](URMCodeSweep.lean) copies the
+complete record to a second stream, including padding. It writes
+nothing for a failed record. The final zero on the input produces
+a single zero on the output. Induction on the record sequence
+gives precisely the framed passing list, including any repetitions,
+and preserves the unread suffix. The final reader therefore has
+a [range and membership proof](URMCodeBounded.lean) at each step.
+The digit already fits the alphabet. Reading its unsigned value
+needs no remainder, and its $d$-bit representation is the original
+word. Membership is restored in the same traversal. The final
+reader also leaves any following suffix untouched.
+
+With $M$ passing positions the streams cost $(N_p+M)(hd+1)+2$
+writes and as many reads, including both terminators even for
+$M=0$. Separately charge one unit to branch on a bit already
+produced or read. In order, the phase flag, raw marker, test
+result and compact marker contribute
+
+$$
+(N_p+1)+(N_p+1)+N_p+(M+1)=3N_p+M+3\le7N_p .
+$$
+
+This uses $M\le N_p$ and $N_p\ge1$. Equality holds for a
+compatible join with no pins.
 
 ### Common trial allowance (PARTIAL, Lean UNVERIFIED)
 
@@ -1481,21 +1508,22 @@ most $N_p(V_*d+2)$ bits since $M\le N_p$ and $N_p\ge 1$.
 
 [Summing over the tables](URMForestAcross.lean) preserves order
 and multiplicity. [Forest.build_bound](URMForestProducer.lean)
-bounds the extra gates by visits times $\Gamma_b+\Xi_b$ and
-stream transfers by visits times $4(V_*d+2)$. Leaves, forgets
-and edge groups contribute zero to this second counter.
-[Forest.prepare_bounds](URMForestInput.lean) carries both
+bounds the extra gates by visits times $\Gamma_b+\Xi_b$,
+stream transfers by visits times $4(V_*d+2)$ and code loop
+decisions by seven times visits. Leaves, forgets and edge
+groups contribute zero to the last two counters.
+[Forest.prepare_bounds](URMForestInput.lean) carries all three
 estimates to the named input and preserves the earlier result
 and [solver laws](URMForestSolver.lean). An initial solve and
-either walk pay at most $D2^A(\Gamma_b+\Xi_b)$ extra gates and
-$4D2^A(V_*d+2)$ transfers once. Both per-visit prices are polynomial
+either walk pay at most $D2^A(\Gamma_b+\Xi_b)$ extra gates,
+$4D2^A(V_*d+2)$ transfers and $7D2^A$ decisions once. All three per-visit prices are polynomial
 in $b$. The per-visit allowance in `Forest.uniform_scans`
-and the actual two totals in [Forest.uniform_metered](URMForestUniform.lean)
+and the actual three totals in [Forest.uniform_metered](URMForestUniform.lean)
 therefore fit $(L+B+2)^k2^{(k+270)b(\ell+1)}$ for a common $k$.
 
 A unit per visit remains. The counts assume fixed positions,
-supplied rank buses and enable bits, free constants and wiring.
-Open costs include list traversal, branching and recursion bounds,
+the child row fields and enables, free constants and wiring.
+Open costs include lists, call stacks, other branches and recursion bounds,
 routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only.
@@ -1527,18 +1555,27 @@ tests include synthetic data beyond the reached states.
 
 The [code tests](urm-code-audit.py) checked 2,120 rows over 62
 combinations of masks and widths plus nine final carries at
-maximum digits. The 567 stream tests included repeated records,
-empty lists and all suffixes through length five. In 311 groups
+maximum digits. The 567 stream cases included repeated records,
+empty lists and all suffixes through length five. All 1,323
+combinations with keep patterns preserved the suffix and copied
+the expected bits. A separate wire test covered 7,936 vectors
+over 81 mask and width combinations, including 6,411 vectors
+outside the digit alphabet. It accepted the expected 315 fixed
+points. In 311 groups
 the tests compared all 12,447 proposals with the product and
 the passing codes with independent gaps and merged orders.
-The two streams used 271,841 and 1,970 bits each way.
+The two streams used 271,841 and 1,970 bits each way and
+the three loops inspected 38,394 control bits.
 A synthetic join below a shared label admitted
 all thirteen weak merges of two ordered pairs, in a different
 order from the recursive insertion reference. The [combined replay](urm-trial-audit.py)
 tested 38,541 proposals in 140 insertion and 215 join groups.
 Each run wrote and read 964,659 raw and 10,453 filtered bits.
 These include 40,178 raw and 732 filtered padding words.
-There were 178 empty admission lists. In 96 insertion
+There were 178 empty admission lists. Each order used 38,896
+phase tests, 38,896 raw markers, 38,541 admission decisions
+and 816 compact markers, totaling 117,149 control observations.
+In 96 insertion
 groups the array and gap orders differed. The array replay sorted
 only the reference extensions and used 81,978 table comparisons.
 The older order used 81,990.
