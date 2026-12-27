@@ -42,7 +42,8 @@ theorem seek_under (b : ℕ) (key : List Bool) (older : Tally (List Bool)) (n : 
         simp only [seek,save_under]
         split
         · exact pop_under _ _ _
-        · exact ih _ small _
+        · apply ih
+          exact small
 
 def place (b : ℕ) (key xs : List Bool) := seek b key xs ⟨[],0,0,0⟩
 
