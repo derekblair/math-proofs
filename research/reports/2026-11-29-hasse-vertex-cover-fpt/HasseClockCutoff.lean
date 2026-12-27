@@ -76,21 +76,19 @@ private theorem levels_agree {W : ℕ} {f g : CellTicks M} (l left : ℕ)
     · simp only [if_neg ok]
       exact Agree.same
 
-/-- The only two local observations needed at a positive frame. -/
+/-- Only a successor cell can exhaust the local observation limit. -/
 theorem finish_agree {D : Fin M → Alphabet (r+1) → ℚ} {m : Fin M → ℕ}
     {p : Alphabet (r+1) → ℤ} {s : Store Reg} {l : ℕ}
     {coeff : Fin M → Alphabet r → ℤ} {zeta : Fin M → ℤ}
-    {assemble dot : Flow Reg}
-    (cells : CellAssembly assemble limit w l D m p s coeff zeta)
-    (last : DotNumerator dot limit w l D m p s zeta) :
+    {assemble : Flow Reg} {d : ℕ}
+    (cells : CellAssembly assemble limit w l D m p s coeff zeta) :
     let v := scalarStore s m D p w
     let F := levelCell D m (subTarget p)
-    Agree fuel (FinishClock.ticks assemble dot fuel w l v F)
-      (FinishClock.ticks assemble dot limit w l v F) := by
+    Agree fuel (FinishClock.ticks assemble d fuel w l v F)
+      (FinishClock.ticks assemble d limit w l v F) := by
   intro v F
   unfold FinishClock.ticks
-  refine Agree.same.add (Agree.add (levels_agree 0 l ?_)
-    (((observe_agree last (fun _ => 0)).add Agree.same).add Agree.same))
+  refine Agree.same.add (Agree.add (levels_agree 0 l ?_) Agree.same)
   intro i t _ hit j hj ok k
   rw [Nat.zero_add] at hit
   obtain ⟨_,run⟩ := cells i t hit j hj ok k

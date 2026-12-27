@@ -4,8 +4,8 @@ import HasseFinishClock
 
 /-! Reconstruct a root time by recursion on alphabet size. Both the
 scalar call and every shifted slot call have strictly smaller alphabet.
-The only observed flows are the assembler and final dot product inside
-pairedFinishTicks. The recursion never times a child by running it. -/
+The only observed flow is the successor assembler, including both
+determinants. The recursion never times a child by running it. -/
 namespace HasseCounting.Stack.SampleSweep.Clock
 open Reg Arith CoMoMRecursiveEvaluator CoMoMActualStep CoMoMContraction
 set_option maxRecDepth 6000
@@ -29,7 +29,7 @@ def cellTicks (w : ℕ) (sub : Timer M r) (v : Store Reg)
 def finishTicks (w limit : ℕ) (D : Fin M → Alphabet (r+1) → ℚ)
     (m : Fin M → ℕ) (p : Alphabet (r+1) → ℤ) (s : Store Reg) :=
   pairedFinishTicks limit w ((p (active (Alphabet r))).toNat - 1)
-    (scalarStore s m D p w) (levelCell D m (subTarget p))
+    (s Reg.core).length m (scalarStore s m D p w) (levelCell D m (subTarget p))
 
 def positiveTicks (w limit : ℕ) (sub : Timer M r)
     (D : Fin M → Alphabet (r+1) → ℚ) (m : Fin M → ℕ) (p : Alphabet (r+1) → ℤ) (s : Store Reg) :=

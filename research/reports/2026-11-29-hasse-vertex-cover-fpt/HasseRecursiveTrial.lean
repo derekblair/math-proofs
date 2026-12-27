@@ -61,9 +61,9 @@ private theorem frame_agree (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
   let z := fun (k : Slot (Points.order I j)) => sampleEntry h t k.val a
   have hd : ∀ k i, D k (.inl i) = d k i := fun k i => col.columns k (.inl i)
   have hz : ∀ k, D k (active (Alphabet a)) = z k := fun k => col.columns k (active (Alphabet a))
-  obtain ⟨cells,last⟩ := pairedRecords.tables.cells.operands.run I j hj hv ho t ht [] []
+  obtain ⟨cells,_⟩ := pairedRecords.tables.cells.operands.run I j hj hv ho t ht [] []
     a D b p v reach l hp d z hd hz
-  exact finish_agree cells last
+  exact finish_agree (d := Dot.ticks (width I - 1) (v Reg.core).length a b) cells
 
 end Clock
 

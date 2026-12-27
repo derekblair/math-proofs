@@ -54,11 +54,18 @@ def entryCost (w h q p : ℕ) :=
   Layout.acceptCost w h q p + (Layout.powCost w q p +
     (7*(w+1)+7+mulCost (w+1) + (8*(w+1)+8)))
 
-theorem entry_runs (u : Workspace s w) (hp : s (work 11) = unary p)
+def entryTicks (w h q p : ℕ) :=
+  Layout.acceptTicks w h q p + (Layout.powCost w q p +
+    (7*(w+1)+7+mulCost (w+1) + (8*(w+1)+8)))
+
+theorem entryTicks_le (w h q p : ℕ) : entryTicks w h q p ≤ entryCost w h q p :=
+  Nat.add_le_add (Layout.acceptTicks_le w h q p) le_rfl
+
+theorem entry_exact (u : Workspace s w) (hp : s (work 11) = unary p)
     (hq : s (work 10) = unary q) (hh : s core = unary h) (ht : s z = enc (w+1) t)
     (lt : q < 2*h+2) (hs : s source = []) (hd : s den = []) (hv : s save = []) :
-    RunsLE entry s (s[save ↦ enc (w+1) (sampleEntry h t q p)]) (entryCost w h q p) := by
-  have r1 := Layout.acceptEntry_runs (Pc := work 11) (Qc := work 10) (H := core)
+    Runs entry s (s[save ↦ enc (w+1) (sampleEntry h t q p)]) (entryTicks w h q p) := by
+  have r1 := Layout.acceptEntry_exact (Pc := work 11) (Qc := work 10) (H := core)
     (Out := source) (Wd := pw) (Wd' := base) (X := work 12) (D := work 13)
     (A := work 14) (Y := work 15) (N := work 16) (G := work 17) (S1 := work 6)
     (S2 := work 7) (R := work 8) (Bad := save) (Acc := one) (T := tmp)
@@ -69,7 +76,7 @@ theorem entry_runs (u : Workspace s w) (hp : s (work 11) = unary p)
   let b0 := Grid.powerZ q p
   let v := s[source ↦ enc (w+1) a0]
   have v0 : Workspace v w := u.update (.inl rfl) _
-  have r2 := Layout.powEntry_runs alu (Pc := work 11) (Qc := work 10) (Out := den)
+  have r2 := Layout.powEntry_exact alu (Pc := work 11) (Qc := work 10) (Out := den)
     (Wd := pw) (Wd' := base) (N := work 12) (N' := work 13) (One := one)
     (X := work 14) (Acc := work 15) (T := tmp) (T' := aux) (by decide) w q p
     (s := v) hp hq v0.width v0.wide v0.x v0.divisor v0.unit v0.quotient v0.parity
@@ -84,8 +91,14 @@ theorem entry_runs (u : Workspace s w) (hp : s (work 11) = unary p)
   have r4 := addInto_runs alu (A := source) (B := den) (C := save) (T := tmp)
     (by decide) (w+1) a0 (b0 * t) (s := x) rfl rfl x0.clear x0.temp
   rw [show x save = [] from hv,List.append_nil] at r4
-  refine (r1.seq (r2.seq ((r3.seq r4).le le_rfl))).congr rfl ?_ le_rfl
+  refine (r1.seq (r2.seq (r3.seq r4))).congr ?_ rfl
   funext i
   cases i <;> first | rfl | exact hs.symm | exact hd.symm
+
+theorem entry_runs (u : Workspace s w) (hp : s (work 11) = unary p)
+    (hq : s (work 10) = unary q) (hh : s core = unary h) (ht : s z = enc (w+1) t)
+    (lt : q < 2*h+2) (hs : s source = []) (hd : s den = []) (hv : s save = []) :
+    RunsLE entry s (s[save ↦ enc (w+1) (sampleEntry h t q p)]) (entryCost w h q p) := by
+  exact (entry_exact u hp hq hh ht lt hs hd hv).le (entryTicks_le w h q p)
 
 end HasseCounting.Stack.SampleSweep.Dot

@@ -3,9 +3,9 @@ import HasseFlowReplay
 
 /-! A positive frame, from the filled initial bank to the answer word.
 The observations are local. At each visited cell run just the assembler
-and read the signs of its two outputs. At the last level run just the
-dot product. The loop control, transfers, divisions and cleanup are
-computed from lengths. No postulated timings are needed. -/
+and read the signs of its two outputs. The final dot product uses the
+slot vector, column index, core size and width. No local runs remain
+on a frame whose active target is one. -/
 namespace HasseCounting.Stack.SampleSweep
 open Reg Arith HasseVertexCoverFPT CoMoMRecursiveEvaluator CoMoMActualStep
   CoMoMSquareSystem CoMoMContraction
@@ -66,18 +66,17 @@ def cellTimes (assemble : Flow Reg) (limit w : ℕ) (v : Store Reg)
   fun i t j k => observe assemble limit (quotientTicks w)
     (visitCell (atLevel v (w+1) F i t) (w+1) (F (i+1)) j k)
 
-def ticks (assemble dot : Flow Reg) (limit w l : ℕ) (v : Store Reg)
+def ticks (assemble : Flow Reg) (d limit w l : ℕ) (v : Store Reg)
     (F : ℕ → (Alphabet r → ℕ) → Fin M → ℤ) :=
   prepareLevelTicks w l +
     (levelTicks r (w+1) (cellTimes assemble limit w v F) 0 l +
-      (observe dot limit (fun _ => 0) (atLevel v (w+1) F l 0) + (7*w+13) +
+      (d + (7*w+13) +
         (finishCellTicks w false false + releaseTicks M r (w+1) l)))
 
-theorem ticks_zero (assemble dot : Flow Reg) (limit w : ℕ) (v : Store Reg)
+theorem ticks_zero (assemble : Flow Reg) (d limit w : ℕ) (v : Store Reg)
     (F : ℕ → (Alphabet r → ℕ) → Fin M → ℤ) :
-    ticks assemble dot limit w 0 v F =
-      observe dot limit (fun _ => 0) (atLevel v (w+1) F 0 0) +
-      (32*w+66 + finishCellTicks w false false + releaseTicks M r (w+1) 0) := by
+    ticks assemble d limit w 0 v F =
+      d + (32*w+66 + finishCellTicks w false false + releaseTicks M r (w+1) 0) := by
   unfold ticks prepareLevelTicks countLevelTicks
   rw [levelTicks]
   omega
@@ -87,16 +86,16 @@ theorem exact_run (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B
     (l : ℕ) (hp : p (active (Alphabet r)) = ↑(l+1 : ℕ))
     (coeff : Fin M → Alphabet r → ℤ) (zeta : Fin M → ℤ)
     (hd : ∀ k j, D k (.inl j) = coeff k j) (hz : ∀ k, D k (active (Alphabet r)) = zeta k)
-    {assemble dot : Flow Reg} {limit : ℕ}
+    {assemble dot : Flow Reg} {d limit : ℕ}
     (cells : CellAssembly assemble limit w l D m p s coeff zeta)
-    (last : DotNumerator dot limit w l D m p s zeta) :
+    (last : ExactDot dot d w l D m p s zeta) :
     let v := scalarStore s m D p w
     let F := levelCell D m (subTarget (⇑p))
     Runs (finishLevels prepareLevels (.seq assemble finishCell)
         (closeLevel (.seq dot (copyActive b))))
       (filled v m (inactiveD D) (subTarget (⇑p)) w ((M+1)^r))
       (answerWord (down s w p) w (Exec.point (r+1) D m p).num)
-      (ticks assemble dot limit w l v F) := by
+      (ticks assemble d limit w l v F) := by
   intro v F
   have shape : BankFrame w m (subTarget (⇑p)) v := layout.afterScalar D
   obtain ⟨empty,counter,spare,left,done⟩ := free
@@ -138,23 +137,19 @@ theorem exact_run (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B
     rw [hp,Nat.cast_add,Nat.cast_one]
   have load := copyActive_runs (s := z) (X := b) (.inr rfl) (l+1) _ activeTop
     layout.call.width layout.call.temp layout.call.scratch layout.cellScratch.right
-  obtain ⟨d,le,run⟩ := last
-  have dotTime : observe dot limit (fun _ => 0) (atLevel v (w+1) F l 0) = d :=
-    (observe_eq run le (fun _ => 0)).trans (Nat.add_zero d)
+  unfold ExactDot at last
   have post := closeLevel_exact h l hp zeta hz hw layout left done
-    (.seq dot (copyActive b)) (d + (7*w+13)) (run.seq load)
-  unfold ticks
-  rw [dotTime]
+    (.seq dot (copyActive b)) (d + (7*w+13)) (Runs.seq last load)
   exact pre.seq (levels.seq post)
 
 end FinishClock
 
-/-- Specialize the clock to the two original programs for producing
-operands. The bound supplies fuel only. Its size is never charged. -/
-def pairedFinishTicks {M r : ℕ} (limit w l : ℕ) (v : Store Reg)
+/-- Only assembly uses the simulation limit. The final dot product
+has the same duration for all point and bank values. -/
+def pairedFinishTicks {M r : ℕ} (limit w l h : ℕ) (m : Fin M → ℕ) (v : Store Reg)
     (F : ℕ → (Alphabet r → ℕ) → Fin M → ℤ) :=
   FinishClock.ticks (.seq (SystemTables.produce SystemTables.pairedFlow) SystemTables.finish)
-    Dot.program limit w l v F
+    (Dot.ticks w h r m) limit w l v F
 
 theorem pairedFinish_exact (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
     (hv : Loop.valid I j = true) (ho : Points.order I j ≠ List.nil)
@@ -170,7 +165,7 @@ theorem pairedFinish_exact (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
       (filled v m (inactiveD D) (subTarget P) w
         ((HasseFixedCoreCount.bound (Points.order I j)+1)^r))
       (answerWord (down s w P) w (Exec.point (r+1) D m P).num)
-      (pairedFinishTicks limit w l v (levelCell D m (subTarget P))) := by
+      (pairedFinishTicks limit w l (s core).length m v (levelCell D m (subTarget P))) := by
   let h := (Exec.core I).length
   have hk : Fintype.card (Slot (Points.order I j)) ≤ 4*h+2 := by
     rw [Fintype.card_fin]
@@ -194,8 +189,13 @@ theorem pairedFinish_exact (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
   let z := fun (k : Slot (Points.order I j)) => sampleEntry h t k.val r
   have hd : ∀ k i, D k (.inl i) = d k i := fun k i => data.columns k (.inl i)
   have hz : ∀ k, D k (active (Alphabet r)) = z k := fun k => data.columns k (active (Alphabet r))
-  obtain ⟨cells,last⟩ := pairedRecords.tables.cells.operands.run I j hj hv ho t ht rest out
+  obtain ⟨cells,_⟩ := pairedRecords.tables.cells.operands.run I j hj hv ho t ht rest out
     r D m _ s reach l hp d z hd hz
+  have hm : HasseFixedCoreCount.bound (Points.order I j) ≤ 2*h+2 := by
+    unfold HasseFixedCoreCount.bound
+    exact le_of_eq (by rw [show (Points.order I j).length = h from Points.pick_length I j])
+  have last := dotNumerator_exact layout data hm l z hz
+  rw [data.coreSize,length_unary]
   exact FinishClock.exact_run ready hk (sampleWidth_ok h I.n) layout free l hp d z hd hz cells last
 
 end HasseCounting.Stack.SampleSweep

@@ -28,11 +28,33 @@ def sumCost (w h M p S : ℕ) := M * (stepCost w h M p S + 1) + M + 2
 def value (h t p : ℕ) (m : Fin M → ℕ) (x : Fin M → ℤ) (k : Fin M) : ℤ :=
   (m k : ℤ) * sampleEntry h t k.val p * x k
 
-theorem sumSlots_runs (u : Inputs s w h t p m x) (hm : M ≤ 2*h+2)
+/-- Visit j uses slot M-j-1. The counters have already moved by
+the time the entry and multiplicity readers use this index. -/
+def iterationTicks (w h p : ℕ) (m : Fin M → ℕ) (j : ℕ) :=
+  if hj : j < M then stepTicks w h p m ⟨M-j-1,by omega⟩ else 0
+
+def sumTicks (w h p : ℕ) (m : Fin M → ℕ) :=
+  (∑ j ∈ Finset.range M, (iterationTicks w h p m j + 1)) + M + 2
+
+theorem sumTicks_le (w h p : ℕ) (m : Fin M → ℕ) :
+    sumTicks w h p m ≤ sumCost w h M p (List.ofFn m).sum := by
+  let cap := stepCost w h M p (List.ofFn m).sum
+  have bound : (∑ j ∈ Finset.range M, (iterationTicks w h p m j + 1)) ≤
+      ∑ _j ∈ Finset.range M, (cap + 1) := by
+    refine Finset.sum_le_sum fun j hj => ?_
+    have lt := Finset.mem_range.mp hj
+    rw [iterationTicks,dif_pos lt]
+    let k : Fin M := ⟨M-j-1,by omega⟩
+    exact Nat.add_le_add_right ((stepTicks_le w h p m k).trans
+      (stepCost_mono w h p _ k.isLt.le)) 1
+  rw [Finset.sum_const,Finset.card_range,smul_eq_mul] at bound
+  exact Nat.add_le_add_right (Nat.add_le_add_right bound M) 2
+
+theorem sumSlots_exact (u : Inputs s w h t p m x) (hm : M ≤ 2*h+2)
     (bound : s (work 10) = unary M) (spare : s (work 9) = []) :
-    RunsLE sumSlots (s[total ↦ enc (w+1) 0])
+    Runs sumSlots (s[total ↦ enc (w+1) 0])
       (s[total ↦ enc (w+1) (∑ k, value h t p m x k)])
-      (sumCost w h M p (List.ofFn m).sum) := by
+      (sumTicks w h p m) := by
   let f := fun i : ℕ => if hi : i < M then value h t p m x ⟨i,hi⟩ else 0
   let first := fun i : ℕ => ∑ q ∈ Finset.range i, f q
   let acc := fun j : ℕ => first M - first (M-j)
@@ -46,8 +68,8 @@ theorem sumSlots_runs (u : Inputs s w h t p m x) (hm : M ≤ 2*h+2)
   let S := fun j : ℕ =>
     s[total ↦ enc (w+1) (acc j)][work 10 ↦ unary (M-j)][work 9 ↦ unary j]
   have body (j : ℕ) (hj : j < M) :
-      RunsLE step ((S j)[work 10 ↦ unary (M-j-1)][work 9 ↦ unary (j+1)])
-        (S (j+1)) (stepCost w h M p (List.ofFn m).sum) := by
+      Runs step ((S j)[work 10 ↦ unary (M-j-1)][work 9 ↦ unary (j+1)])
+        (S (j+1)) (iterationTicks w h p m j) := by
     let k : Fin M := ⟨M-j-1,by omega⟩
     have next : acc j + value h t p m x k = acc (j+1) := by
       have e : first (M-j) = first k.val + value h t p m x k := by
@@ -61,8 +83,9 @@ theorem sumSlots_runs (u : Inputs s w h t p m x) (hm : M ≤ 2*h+2)
       rw [e,b]
       ring
     have v := (((u.acc (acc j)).counters (M-j) j).counters (M-j-1) (j+1))
-    have run := step_runs v k (k.isLt.trans_le hm) rfl (acc j) rfl
-    refine run.congr rfl ?_ (stepCost_mono _ _ _ _ k.isLt.le)
+    have run := step_exact v k (k.isLt.trans_le hm) rfl (acc j) rfl
+    rw [iterationTicks,dif_pos hj]
+    refine run.congr ?_ rfl
     change (S j)[work 10 ↦ unary (M-j-1)][work 9 ↦ unary (j+1)]
       [total ↦ enc (w+1) (acc j + value h t p m x k)] = S (j+1)
     rw [next]
@@ -76,37 +99,54 @@ theorem sumSlots_runs (u : Inputs s w h t p m x) (hm : M ≤ 2*h+2)
     by_cases ht : i = total
     · subst i; rfl
     simp [S,Function.update_apply,h10,h9,ht]
-  have loop := Grid.times_loop (I := work 10) (I' := work 9) (p := step)
-    (by decide) M S _ (fun _ _ => rfl) (fun _ _ => rfl) body
-  refine loop.congr ?_ ?_ le_rfl
-  · simp only [S,start,Nat.sub_zero,unary_zero]
+  have loop := Grid.times_loop_exact (I := work 10) (I' := work 9) (p := step)
+    (by decide) M S (iterationTicks w h p m) (fun _ _ => rfl) (fun _ _ => rfl) body
+  have init : S 0 = s[total ↦ enc (w+1) 0] := by
+    simp only [S,start,Nat.sub_zero,unary_zero]
     funext i
     by_cases h10 : i = work 10
     · subst i; exact bound.symm
     by_cases h9 : i = work 9
     · subst i; exact spare.symm
     simp [Function.update_apply,h10,h9]
-  · simp only [S,finish]
-    funext i
-    by_cases h10 : i = work 10
-    · subst i; exact bound.symm
-    by_cases h9 : i = work 9
-    · subst i; exact spare.symm
-    simp [Function.update_apply,h10,h9]
+  rw [init] at loop
+  refine loop.congr ?_ rfl
+  simp only [S,finish]
+  funext i
+  by_cases h10 : i = work 10
+  · subst i; exact bound.symm
+  by_cases h9 : i = work 9
+  · subst i; exact spare.symm
+  simp [Function.update_apply,h10,h9]
+
+theorem sumSlots_runs (u : Inputs s w h t p m x) (hm : M ≤ 2*h+2)
+    (bound : s (work 10) = unary M) (spare : s (work 9) = []) :
+    RunsLE sumSlots (s[total ↦ enc (w+1) 0])
+      (s[total ↦ enc (w+1) (∑ k, value h t p m x k)])
+      (sumCost w h M p (List.ofFn m).sum) := by
+  exact (sumSlots_exact u hm bound spare).le (sumTicks_le w h p m)
 
 def program : Flow Reg :=
   .seq (zeroWord pw tmp total) (.seq sumSlots (moveWord total a tmp))
 
 def cost (w h M p S : ℕ) := 3*(w+1)+2 + (sumCost w h M p S + (2*(w+1)+2))
 
-theorem program_runs (u : Inputs s w h t p m x) (hm : M ≤ 2*h+2)
+/-- Independent of the point, bank words and accumulator values. -/
+def ticks (w h p : ℕ) (m : Fin M → ℕ) :=
+  3*(w+1)+2 + (sumTicks w h p m + (2*(w+1)+2))
+
+theorem ticks_le (w h p : ℕ) (m : Fin M → ℕ) :
+    ticks w h p m ≤ cost w h M p (List.ofFn m).sum :=
+  Nat.add_le_add le_rfl (Nat.add_le_add (sumTicks_le w h p m) le_rfl)
+
+theorem program_exact (u : Inputs s w h t p m x) (hm : M ≤ 2*h+2)
     (bound : s (work 10) = unary M) (spare : s (work 9) = []) (empty : s total = []) :
-    RunsLE program s (s[a ↦ enc (w+1) (∑ k, value h t p m x k)])
-      (cost w h M p (List.ofFn m).sum) := by
+    Runs program s (s[a ↦ enc (w+1) (∑ k, value h t p m x k)])
+      (ticks w h p m) := by
   have r1 := zeroWord_runs (W := pw) (W' := tmp) (A := total)
     (by decide) (w+1) u.ports.width u.ports.temp
   rw [empty,List.append_nil,← enc_zero] at r1
-  have r2 := sumSlots_runs u hm bound spare
+  have r2 := sumSlots_exact u hm bound spare
   let y := ∑ k, value h t p m x k
   let v := s[total ↦ enc (w+1) y]
   have r3 := moveWord_runs (A := total) (B := a) (T := tmp)
@@ -116,6 +156,12 @@ theorem program_runs (u : Inputs s w h t p m x) (hm : M ≤ 2*h+2)
     unfold v
     rw [Function.update_idem,← empty,Function.update_eq_self]
   rw [eq] at r3
-  exact (r1.le le_rfl).seq (r2.seq (r3.le le_rfl))
+  exact r1.seq (r2.seq r3)
+
+theorem program_runs (u : Inputs s w h t p m x) (hm : M ≤ 2*h+2)
+    (bound : s (work 10) = unary M) (spare : s (work 9) = []) (empty : s total = []) :
+    RunsLE program s (s[a ↦ enc (w+1) (∑ k, value h t p m x k)])
+      (cost w h M p (List.ofFn m).sum) := by
+  exact (program_exact u hm bound spare empty).le (ticks_le w h p m)
 
 end HasseCounting.Stack.SampleSweep.Dot

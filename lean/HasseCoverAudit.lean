@@ -3031,3 +3031,17 @@ open Lean
 #print axioms HasseCounting.Stack.Layout.tablesTicks_le
 #print axioms HasseCounting.Stack.Layout.tables_exact
 #print axioms HasseCounting.Stack.SampleSweep.Segment.tableTicks_eq
+#print axioms HasseCounting.Stack.SampleSweep.Dot.entryTicks_le
+#print axioms HasseCounting.Stack.SampleSweep.Dot.entry_exact
+#print axioms HasseCounting.Stack.SampleSweep.Dot.program_exact
+#print axioms HasseCounting.Stack.SampleSweep.Dot.stepTicks_le
+#print axioms HasseCounting.Stack.SampleSweep.Dot.step_exact
+#print axioms HasseCounting.Stack.SampleSweep.Dot.sumSlots_exact
+#print axioms HasseCounting.Stack.SampleSweep.Dot.sumTicks_le
+#print axioms HasseCounting.Stack.SampleSweep.Dot.termTicks_le
+#print axioms HasseCounting.Stack.SampleSweep.Dot.term_exact
+#print axioms HasseCounting.Stack.SampleSweep.Dot.ticks_le
+#print axioms HasseCounting.Stack.SampleSweep.Dot.weightAt_exact
+#print axioms HasseCounting.Stack.SampleSweep.Dot.weightTicks_le
+#print axioms HasseCounting.Stack.SampleSweep.Dot.weight_exact
+#print axioms HasseCounting.Stack.SampleSweep.dotNumerator_exact

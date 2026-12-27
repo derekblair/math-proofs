@@ -762,7 +762,12 @@ def initial (l : List (SampleSweep.Reg × List Bool)) : Store SampleSweep.Reg :=
 def dot (h p t : ℕ) (m : List ℕ) (x : List ℤ) (expected : ℤ) : Bool :=
   let s := initial [(.pw,unary 7),(.core,unary h),(.z,enc 7 t),(.work 4,ulist m),
     (.work 10,unary m.length),(.work 11,unary p),(.work 25,cellWords 7 (x ++ [-1,23]))]
-  check Dot.program (Dot.cost 6 h m.length p m.sum) s (Function.update s .a (enc 7 expected))
+  let cost := Dot.cost 6 h m.length p m.sum
+  let target := Function.update s .a (enc 7 expected)
+  match runObserved Dot.program cost s with
+  | some (v,n) => n == Dot.ticks 6 h p m.get && n ≤ cost &&
+      observed.all (fun k => v k == target k)
+  | none => false
 
 def shiftedDot : Bool :=
   let bank : List ℤ := [5,-1,0,2,7,4,6,3,-2,4,1,-1,8,9,10,-3,1,1,1,1,-1,23]
@@ -930,7 +935,7 @@ def finishedFrame (steps : ℕ) (answer : ℤ) (expected : ℕ) : Bool :=
     (rows.getD i []).getD (x (.inr ())) 0
   let build := SystemTables.measureCost 1 1 + SystemTables.populateCost 2 (pairedCost 11 1 1 1 2 2)
   let cost := max (build + SystemTables.finishCost 2 11 steps) (Dot.cost 11 1 1 1 2)
-  let ticks := pairedFinishTicks (M := 1) (r := 1) cost 11 steps v F
+  let ticks := pairedFinishTicks (M := 1) (r := 1) cost 11 steps 1 (fun _ => 2) v F
   let target := Function.update base .total (enc 12 answer)
   let cap := operandCap 1 1 11 steps cost
   match runObserved SystemTables.pairedFinish cap s with
@@ -1673,7 +1678,9 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   IO.println "Passed the point reader on every bit pattern of up to six grid points."
 
   unless Positive.dot 0 0 2 [2,1] [3,-4] (-8) &&
-      Positive.dot 1 1 3 [1,1,2,1] [-2,4,1,-1] 51 do
+      Positive.dot 1 1 3 [1,1,2,1] [-2,4,1,-1] 51 &&
+      Positive.dot 2 0 5 [1,2,1,3,1,4] [0,0,0,0,0,0] 0 &&
+      Positive.dot 2 10 5 [4,1,3,1,2,1] [0,0,0,0,0,0] 0 do
     throw <| IO.userError "active dot product"
   unless Positive.shiftedDot do
     throw <| IO.userError "nonzero offset with partial tables"
