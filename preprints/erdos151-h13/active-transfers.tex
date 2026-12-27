@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--315}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--329}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -43,6 +43,8 @@ two remaining private counts. Every passing long layer with at
 least six blanks therefore needs at least forty incidences.
 Sections 306--315 use degree deficits to exclude five more
 combinations with four or five blanks at $39$ incidences.
+Sections 316--329 exclude 44 further combinations by counting
+contacts between blanks and triples on complementary sides.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -4031,9 +4033,204 @@ in source at $126$ through $130$ edges, totaling $1497$ or $1478$
 with Sections 260--264. These are necessary conditions only.
 The endpoint counts are unchanged.
 
+\section*{Two partitions of the six marks (Sections 316--329)}
+
+Return to the residual $Q$ on 34 vertices. Write $t,p,s$ for
+the numbers of blanks, private vertices and incidences, respectively.
+Let $T$ be the set of triples, $r=|T|$, and $q$ the number of
+four-mark labels. Put $E=s+2t+p-68=r+2q$ by Section 229.
+Write $c$ for the number of edges from blanks to $T$.
+
+\begin{proposition}
+In the long-row test with $s\ge39$, eight units of excess
+are impossible at 127 edges. At 126 edges, seven units require
+either $s=44$ or $(t,p,s)=(7,18,43)$.
+\end{proposition}
+
+\begin{proof}
+We give the common bounds first. For a three-element set $K$
+of marks, its block consists of the triples labelled $K$ or
+$K^c$. These labels define the two sides of a partition.
+Adjacent triples have complementary labels. A double meeting a
+triple has its label contained in the opposite side.
+
+\smallskip
+\noindent\textbf{Row lengths.}
+Restrict to vertices whose labels are contained in sides of
+one fixed partition. In each row these labels use at most
+three marks, so the row has length at most six by Section 35.
+Thus the restricted set contributes at most 36 incidences.
+If each label fits a side of at least one of two partitions,
+take the four cells obtained by intersecting their sides.
+For a mark in a cell of size $a$, the two sides containing it
+have union of size $6-a$. The row uses only those marks,
+so its length is at most $9-a$. Summing $a(9-a)\le6a+2$
+over the cells gives $s\le44$ as in Section 258.
+
+\smallskip
+\noindent\textbf{Contacts required.}
+Suppose $q=0$. On a side $K$ with $k$ copies, count the
+nontriples with labels contained in $K$. Those with no
+neighbor among the copies have independence cap $6-k$
+by adjoining the copies and applying Section 35. For
+$k=1,2,3,4$ their orders are at most $17,13,8,5$,
+respectively, hence at most $21-4k$. Any further vertex
+counted on this side must be blank, by disjointness of
+adjacent labels. Charge it to an edge to a copy.
+
+Suppose two blocks cover $T$, with one to four copies on
+each of their four sides. If every double fits some side,
+then each blank counts four times, each private vertex twice
+and each double at least once. With a single block of size
+$b$ satisfying the same copy bounds we may count just blanks
+and private vertices. The two inequalities are
+\[
+ \begin{aligned}
+ 34-r+3t+p &\le 84-4r+c &&\text{for two blocks},\\
+ 2t+p+4b &\le 42+c &&\text{for one block}.
+ \end{aligned}
+\]
+The second holds even when there are triples outside that block.
+
+\smallskip
+\noindent\textbf{Contacts available.}
+Let $x$ be the degree sum on the blanks and let a group of
+$g$ private vertices receive $C$ edges from blanks. A bound
+$C\ge ag-b$ gives $c\le 8t-x-ap+6b$ by summing over the six
+groups. Here are the bounds when $2t+p\ge32$.
+\[
+\begin{array}{c|c|c|c}
+t & x & \text{lower bound on }C & \text{upper bound on }c\\ \hline
+5 & \ge4 & 3g-6 &6\\
+6 & 6 & 3g-4 &6\\
+6 & \ge8 & 4g-8 &8\\
+7 & 12,14 & 4g-6 &8\\
+7 & \ge16 & 5g-10 &10\\
+8 & \ge20 & 4g-5 &10
+\end{array}
+\]
+Use the edge floors of Section 22 and the private bounds
+of Sections 35 and 55. At $t=6$, $x=6$ forces a matching.
+A group of three then needs five contacts. Five blanks cannot
+all miss a group of two since this would give them independence
+cap two, as in Sections 62 and 65. At $t=7$, a group of
+three costing only five forces two blanks of degree three,
+so $x\ge16$ by Section 224. At eight blanks use Section 226.
+Consequently $c\le10$, and $c\ge t+3$ requires $t=7$,
+$p=18$ and $x=16$.
+
+\smallskip
+\noindent\textbf{Eight units at 127 edges.}
+The total deficit from degree eight is 18. Each triple
+takes at least two. Each four-mark label takes three and
+its five neighbors take at least six more, with no overlap
+by Section 228. Thus $2E+5q\le18$, giving $q=0$ and $r=8$.
+
+Reserve two units at each triple. The remaining two units
+can lie anywhere. At degree $d$ with $i$ marks the neighbors
+need deficit at least $10-d\ge 1+i$ by the deletion floors
+of Section 229. Thus every double and triple meets $T$.
+Adjacent triples have disjoint neighborhoods, requiring at
+least eight units together. At least six are reserved, so
+their degrees within $T$ sum to at least three.
+
+Every block therefore has both sides occupied and size at
+least three. One partition would give $s\le36$. We have
+two blocks of size at most five each, hence one to four
+copies per side. Now $s\le44$, giving $2t+p\ge32$.
+Since $t+p\le26$, we have $t\ge6$. The bound for two
+blocks gives $c\ge3t+p-26\ge t+6$, impossible.
+
+\smallskip
+\noindent\textbf{Seven units at 126 edges.}
+Let $f$ count the vertices of degree five. The deletion
+costs of Section 229 sum to 18 and are at least $7,2,0,0$
+at degrees five through eight. We have
+\[
+  2E+5f+F(7)\le18+2q,\qquad F(7)\ge2q .
+\]
+For the first inequality, a vertex with at most two marks
+contributes seven at degree five, one at six and zero above
+six to the left side. A triple contributes two plus five
+if it has degree five. A four-mark label contributes nine
+and receives two extra on the right. The second inequality
+is Section 228. Thus $f=0$ and hence $q=0$. All seven
+triples have degree six.
+
+By Section 246 there are seven or eight sixes. Write $M$
+for the internal degree sum on $T$. At eight sixes equality
+in the rounded count forces each six to see exactly three
+vertices below degree eight and each seven to see two.
+Both need at least two sixes, since the required neighbor
+deficits are five and four. The four sevens take at least
+eight of the 24 contacts from sixes to vertices below
+degree eight. Each six therefore sees exactly two sixes.
+Removing the six outside $T$ leaves $M=16-4=12$.
+Every double still meets $T$.
+
+With seven sixes let $N$ be the internal degree sum on the
+six sevens and $k$ the edges between them and $T$. Count
+the deficit required by the sixes and then by the 21 eights.
+\[
+ 2M+k\ge35,\qquad 2(42-M-k)+42-k-N\ge63 .
+\]
+Thus $4M\ge42+N$, giving $M\ge12$ by parity.
+
+\smallskip
+\noindent\textbf{Missed doubles.}
+On a set of $a$ triples, $1\le a\le5$, the internal degree
+sum $U$ satisfies $3U+8\le8a$. Use $2U\le a^2$ through
+four vertices and $U\le10$ at five by Section 280. If
+there were three or more blocks, split $T$ into three
+nonempty unions of blocks. They have size at most five
+and no edges between them, giving $3M\le32$, impossible.
+
+If a double misses $T$, there are seven sixes. The double
+has degree seven and needs at least four neighbors among
+the sevens. Thus $N\ge8$ and $M\ge14$. An isolated vertex
+of $T$ would see at least five sevens, excluding this double.
+The two would have at least four common neighbors, exceeding
+$6+7-10=3$ by Section 189. Each block thus has size at least
+two. Two blocks would give $3M\le40$, again impossible.
+
+There is only one block in this case, so the restricted
+row bound gives $p+21\le36$. Triangle freedom gives $N\le18$.
+Each missed double contributes at least four to $N$, so
+there are at most four. All other labels fit the partition,
+giving $s\le36+8=44$. If every double meets $T$, the
+two-partition row bound already gives $s\le44$.
+
+\smallskip
+\noindent\textbf{Below 44 incidences.}
+If $s\le43$, then $2t+p\ge32$. Since $t+p\le27$ and
+$t\le8$, we have $t\ge5$ and $p\ge16$. Every double
+therefore meets $T$. A side with at least five copies
+would leave room for at most one private vertex on each
+of its marks by Section 35, giving $p\le3+12=15$.
+A block of size at least six would now have both sides
+occupied, requiring $c\ge32+24-42=14$. Thus there are
+two blocks of sizes two to five. Both contain an edge,
+since a set of at most five triples spans at most five
+edges. The bound for two blocks gives
+\[
+ c\ge 3t+p-29\ge t+3.
+\]
+The contact budget forces $t=7$, $p=18$ and $s=43$.
+\end{proof}
+
+The replay \texttt{triple\_partitions.py} checks the degree
+counts, small graphs, pairs of partitions and blank budgets.
+Of 34 combinations at $(e,E)=(126,7)$, six remain. Besides
+$(7,18,43)$ they have $s=44$, $4\le t\le8$ and $p=31-2t$.
+All 16 at $(127,8)$ are excluded. This leaves
+$421,408,321,207,96$ combinations at 126 through 130 edges,
+totaling 1453 in source or 1436 with Sections 260--264.
+These are necessary conditions only. The endpoint counts
+are unchanged.
+
 \medskip
-\noindent Tranche 59 is partial and Lean is UNVERIFIED.
+\noindent Tranche 60 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 315.
+coordinator builds through Section 329.
 \end{document}
