@@ -1580,9 +1580,7 @@ def controllerDrain {L : Type} {P : Program Bus (Label L)}
       decide (∀ x, z.2.2 x = slots [] [] [] (encodeCount answer) x)
   short.1 == 0 && short.2.1.isSome && finish 0 && finish 7
 
-def chargedDrain {L : Type} {P : Program Bus (Label L)}
-    (site : Site P pairedInterpolation) (I : Input) (ticks r answer : ℕ) : Bool :=
-  let trial := Segment.drainLiteral site I ticks r
+def chargedDrain (trial : ℕ → Option Segment.Schedule) (ticks answer : ℕ) : Bool :=
   let finish (fuel : ℕ) := (trial fuel).any fun w =>
     w.last == ticks && w.word == encodeCount answer && w.cuts.isEmpty
   (trial (ticks-1)).isNone && finish ticks && finish (ticks+7)
@@ -1600,7 +1598,8 @@ def checkDrains : IO Unit := do
     unless d.index == 0 && d.acc == 0 && d.steps+w.last == Segment.zeroOutside n &&
         Segment.check pairedSite I (encodeCount n.factorial) 0 w.last [d] &&
         privateDrain I d (Segment.antichainInterpolation n) r 1 &&
-        controllerDrain pairedSite I d r w.last n.factorial do
+        controllerDrain pairedSite I d r w.last n.factorial &&
+        chargedDrain (Segment.pairedDrain I (Segment.zeroOutside n) p r) p n.factorial do
       throw <| IO.userError s!"antichain drain on {n} labels"
     IO.println s!"Drain h 0 n {n} entry {d.steps} marks {r} last {w.last} value 1 count {n.factorial} prefix {p-(r+1+w.last)}."
   let times := [Segment.edgePaired3, Segment.edgePaired4, Segment.edgePaired5, Segment.edgePaired6]
@@ -1616,7 +1615,8 @@ def checkDrains : IO Unit := do
         privateDrain I d t 0 coefficient && privateDrain I d t r coefficient &&
         controllerDrain pairedSite I d r w.last answer &&
         controllerDrain adaptiveSite I d r w.last answer &&
-        chargedDrain pairedSite I p r answer && chargedDrain adaptiveSite I (p+11) r answer do
+        chargedDrain (Segment.drainLiteral pairedSite I p r) p answer &&
+        chargedDrain (Segment.drainLiteral adaptiveSite I (p+11) r) (p+11) answer do
       throw <| IO.userError s!"one-edge drain on {I.n} labels"
     IO.println s!"Drain h 2 n {I.n} entry {d.steps} marks {r} last {w.last} value {coefficient} count {answer} prefix {p-(r+1+w.last)}."
 

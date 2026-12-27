@@ -81,11 +81,10 @@ theorem read_header (P : Program Bus (Label L)) (I : Input) (fuel : ℕ) :
     readSchedule fuel (Replay.view P fuel (some .header)
       (Replay.initial Private (encodeInput I))) = literal P I fuel := rfl
 
-/-- The automatic schedule supplies the last tuple and its incoming
+/-- The schedule supplies the last tuple and its incoming
 subtotal. The supplied time is a full clock, never the return value. -/
-def drainLiteral (site : Site P pairedInterpolation) (I : Input) (ticks r fuel : ℕ) :
+def drainScheduled (site : Site P pairedInterpolation) (I : Input) (w : Schedule) (ticks r fuel : ℕ) :
     Option Schedule :=
-  let w := (automatic I).result
   match w.cuts.reverse with
   | [] => literal P I fuel
   | d :: _ =>
@@ -93,29 +92,39 @@ def drainLiteral (site : Site P pairedInterpolation) (I : Input) (ticks r fuel :
     if elapsed ≤ fuel then readSchedule fuel (drainView site I d r (fuel-elapsed))
     else none
 
-theorem drain_literal
-    (ok : check site I (automatic I).result.word extra (automatic I).result.last
-      (automatic I).result.cuts = true)
+theorem drain_scheduled (w : Schedule)
+    (ok : check site I w.word extra w.last w.cuts = true)
     (live : Reaches (literal P I)) (cost : (doubling (literal P I) live).result.last = ticks)
     (hr : r ≤ (Reader.retained I).length) (fuel : ℕ) :
-    drainLiteral site I ticks r fuel = literal P I fuel := by
-  cases rev : (automatic I).result.cuts.reverse with
-  | nil => simp only [drainLiteral, rev]
+    drainScheduled site I w ticks r fuel = literal P I fuel := by
+  cases rev : w.cuts.reverse with
+  | nil => simp only [drainScheduled, rev]
   | cons d ds =>
-    have split : (automatic I).result.cuts = ds.reverse ++ [d] := by
-      rw [← List.reverse_reverse (automatic I).result.cuts, rev, List.reverse_cons]
+    have split : w.cuts = ds.reverse ++ [d] := by
+      rw [← List.reverse_reverse w.cuts, rev, List.reverse_cons]
     rw [split] at ok
-    simp only [drainLiteral, rev]
+    simp only [drainScheduled, rev]
     split
     · rename_i enough
       rw [← drain_header ds.reverse d ok live cost hr, Nat.sub_add_cancel enough, read_header]
     · rename_i short
       have whole := check_trace site I _ _ _ _ (literalCost_clock I) ok
-      have time : outside (automatic I).result.last (ds.reverse ++ [d]) +
+      have time : outside w.last (ds.reverse ++ [d]) +
           ((ds.reverse ++ [d]).map (literalCost I)).sum +
           (ds.reverse ++ [d]).length * extra = ticks :=
         (congrArg Schedule.last (doubling_spec live (literal_cutoff whole)).1).symm.trans cost
       rw [literal_cutoff whole, time, ite_eq_right (by omega : ¬ ticks ≤ fuel)]
+
+def drainLiteral (site : Site P pairedInterpolation) (I : Input) (ticks r fuel : ℕ) :=
+  drainScheduled site I (automatic I).result ticks r fuel
+
+theorem drain_literal
+    (ok : check site I (automatic I).result.word extra (automatic I).result.last
+      (automatic I).result.cuts = true)
+    (live : Reaches (literal P I)) (cost : (doubling (literal P I) live).result.last = ticks)
+    (hr : r ≤ (Reader.retained I).length) (fuel : ℕ) :
+    drainLiteral site I ticks r fuel = literal P I fuel :=
+  drain_scheduled (automatic I).result ok live cost hr fuel
 
 /-- Both observers agree with literal execution at every budget, even
 between the checkpoint and the return or one tick before the halt. -/

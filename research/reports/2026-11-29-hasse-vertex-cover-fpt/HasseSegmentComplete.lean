@@ -66,20 +66,30 @@ theorem before_eq (d : Cut) (hj : d.index < Loop.rounds I) :
   | work v => cases v <;> rfl
   | _ => rfl
 
+section
+variable (other : Flow Bus)
+variable (H : History pairedCode (framed (controllerEntry other) (controllerWith other).body))
+
+/-- The call is the only part of the history argument that depends on
+the second program. The paired program can also track itself. -/
+def CallHistory (I : Input) : Prop :=
+  ∀ d : Cut, Valid I d → d.steps = 0 → d.acc = Loop.subtotal I d.index →
+    Tracks H pairedSite (controllerSite other) (before I d) (afterCall I d) [d.index]
+
 theorem track_weighted {s t u : Store Bus} {n j : ℕ}
-    (call : Tracks (history I y) pairedSite (controllerSite adaptiveInterpolation) s t [j])
+    (call : Tracks H pairedSite (controllerSite other) s t [j])
     (whole : RunsLE (roundWith pairedInterpolation) s u n) :
-    Tracks (history I y) (roundSite pairedInterpolation) (roundSite adaptiveInterpolation)
+    Tracks H (roundSite pairedInterpolation) (roundSite other)
       s u [j] := by
   unfold roundWith at whole
   obtain ⟨_, first, _⟩ := whole.splitSeq
-  exact Tracks.extend (a := roundSite pairedInterpolation) (b := roundSite adaptiveInterpolation)
+  exact Tracks.extend (a := roundSite pairedInterpolation) (b := roundSite other)
     (Tracks.extend (a := (roundSite pairedInterpolation).left)
-      (b := (roundSite adaptiveInterpolation).left) call first) whole
+      (b := (roundSite other).left) call first) whole
 
-theorem track_round (pos : 0 < (Exec.core I).length) (lt : (Exec.core I).length < I.n)
+theorem track_round (calls : CallHistory other H I)
     (j : ℕ) (hj : j < Loop.rounds I) (hv : Loop.valid I j = true) :
-    Tracks (history I y) (roundSite pairedInterpolation) (roundSite adaptiveInterpolation)
+    Tracks H (roundSite pairedInterpolation) (roundSite other)
       ((Ctrl.roundStore loop I (pairedConsumer.ready I) j)
         [loop .census ↦ ulist (Loop.roundCensus I j)]
         [.work .acc ↦ enc (Points.interpWidth I.n) (Loop.subtotal I j)])
@@ -88,29 +98,53 @@ theorem track_round (pos : 0 < (Exec.core I).length) (lt : (Exec.core I).length 
         [.work .acc ↦ enc (Points.interpWidth I.n)
           (Loop.subtotal I j + Ctrl.fixedNat (Points.order I j))]) [j] := by
   let d : Cut := ⟨0, j, Loop.subtotal I j⟩
-  have hit := track_call (y := y) pos lt d ⟨hj, hv⟩ rfl rfl
+  have hit := calls d ⟨hj, hv⟩ rfl rfl
   rw [← before_eq d hj] at hit
-  exact track_weighted hit (pairedConsumer.round_runs I j hj hv (Loop.subtotal I j))
+  exact track_weighted other H hit (pairedConsumer.round_runs I j hj hv (Loop.subtotal I j))
 
-theorem track_controller (pos : 0 < (Exec.core I).length) (lt : (Exec.core I).length < I.n) :
-    Tracks (history I y)
+theorem track_controller (calls : CallHistory other H I) :
+    Tracks H
       (Site.body pairedBody (controllerEntry pairedInterpolation))
-      (Site.body adaptiveBody (controllerEntry adaptiveInterpolation)) (start I)
+      (Site.body (controllerWith other) (controllerEntry other)) (start I)
       (slots [] [] (enc (Points.interpWidth I.n) (count I)).reverse []) (Loop.indices I) := by
   let a := Site.body pairedBody (controllerEntry pairedInterpolation)
-  let b := Site.body adaptiveBody (controllerEntry adaptiveInterpolation)
+  let b := Site.body (controllerWith other) (controllerEntry other)
   have disj := controller_disjoint (.work .acc) (by simp)
   have orders := Ctrl.orders_count loop_inj (pairedConsumer.ready_encoded I) disj
     (Points.interpWidth I.n) (pairedConsumer.ready_zero I) (pairedConsumer.round_runs I)
-  have tracked := Loop.track_orders (H := history I y) (r := loop)
-    (p := roundWith pairedInterpolation) (q := roundWith adaptiveInterpolation)
+  have tracked := Loop.track_orders (H := H) (r := loop)
+    (p := roundWith pairedInterpolation) (q := roundWith other)
     a.right.left b.right.left loop_inj
     (pairedConsumer.ready_encoded I) disj (Points.interpWidth I.n) (pairedConsumer.ready_zero I)
-    orders (track_round pos lt)
+    orders (track_round other H calls)
   have whole := pairedBody_runs I
   rw [← pairedBody_eq] at whole
   unfold Ctrl.body Ctrl.bodyOf at whole
   exact Tracks.within (a := a) (b := b) tracked (pairedConsumer.pre_runs I) whole
+
+/-- Carry the history from the two halt labels to both headers. -/
+theorem track_frame (calls : CallHistory other H I)
+    (terminal : H.holds none none (slots [] [] [] (encodeCount (count I))) (Loop.indices I)) :
+    H.holds (some .header) (some .header) (slots (encodeInput I) [] [] []) [] := by
+  have body := track_controller other H calls
+  obtain ⟨pad, hw⟩ := pad_word (enc (Points.interpWidth I.n) (count I))
+  rw [Routines.value_enc_nat _ _ (Points.interpWidth_count I)] at hw
+  have done := H.back
+    (emit (controllerEntry pairedInterpolation) pairedBody.body (count I) pad)
+    (emit (controllerEntry other) (controllerWith other).body (count I) pad)
+    terminal
+  have mid := body.lift [] (by
+    rw [List.nil_append, hw, List.reverse_append, List.reverse_replicate]
+    exact done)
+  have left := split_header (controllerEntry pairedInterpolation) pairedBody.body I.n
+    (comparisonBits I) []
+  have right := split_header (controllerEntry other) (controllerWith other).body I.n
+    (comparisonBits I) []
+  rw [List.append_nil] at left right
+  rw [encodeInput, List.append_assoc, List.singleton_append]
+  exact H.back left right mid
+
+end
 
 /-- These are the actual Boolean checks from the encoded input, with
 a single list of distances and a single final segment for both runs. -/
@@ -119,25 +153,9 @@ theorem complete (I : Input) (pos : 0 < (Exec.core I).length)
     ∃ (last : ℕ) (ds : List Cut), ds.map Cut.index = Loop.indices I ∧
       ds.map Cut.acc = (Loop.indices I).map (Loop.subtotal I) ∧
       both I (encodeCount (count I)) last ds = true := by
-  let H := history I (encodeCount (count I))
-  have body := track_controller (y := encodeCount (count I)) pos lt
-  obtain ⟨pad, hw⟩ := pad_word (enc (Points.interpWidth I.n) (count I))
-  rw [Routines.value_enc_nat _ _ (Points.interpWidth_count I)] at hw
-  have done := H.back
-    (emit (controllerEntry pairedInterpolation) pairedBody.body (count I) pad)
-    (emit (controllerEntry adaptiveInterpolation) adaptiveBody.body (count I) pad)
-    (finished I (encodeCount (count I)))
-  have mid := body.lift [] (by
-    rw [List.nil_append, hw, List.reverse_append, List.reverse_replicate]
-    exact done)
-  have left := split_header (controllerEntry pairedInterpolation) pairedBody.body I.n
-    (comparisonBits I) []
-  have right := split_header (controllerEntry adaptiveInterpolation) adaptiveBody.body I.n
-    (comparisonBits I) []
-  rw [List.append_nil] at left right
   apply Finishes.checks
-  rw [encodeInput, List.append_assoc, List.singleton_append]
-  exact H.back left right mid
+  exact track_frame adaptiveInterpolation (history I (encodeCount (count I)))
+    (track_call (y := encodeCount (count I)) pos lt) (finished I (encodeCount (count I)))
 
 /-- The segment verifier characterizes the encoded answer by existence
 of a schedule. Only the soundness direction takes a proposed schedule. -/
