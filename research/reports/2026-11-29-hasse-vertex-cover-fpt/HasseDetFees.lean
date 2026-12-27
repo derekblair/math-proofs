@@ -29,6 +29,20 @@ private theorem square_eq (m : ℕ) : m*m = 2*m.choose 2 + m := by
     rw [(choose_step m).1, Nat.succ_mul, Nat.mul_succ, ih]
     omega
 
+/-- Avoid recursive reduction of a large binomial coefficient in
+each arithmetic specialization of the clock. -/
+theorem order168_counts : Nat.choose 168 2 = 14028 ∧ Nat.choose 168 3 = 776216 := by
+  have triples (m : ℕ) : 3*m.choose 3 + 2*m.choose 2 = m*m.choose 2 := by
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      rw [(choose_step m).1, (choose_step m).2]
+      have sq := square_eq m
+      nlinarith
+  have two := square_eq 168
+  have three := triples 168
+  omega
+
 theorem digit_total (m : ℕ) :
     (∑ i ∈ Finset.range m, digitFee i) = 7*m.choose 2 + 14*m := by
   simp only [digitFee, Finset.sum_add_distrib, ← Finset.mul_sum, sum_indices,

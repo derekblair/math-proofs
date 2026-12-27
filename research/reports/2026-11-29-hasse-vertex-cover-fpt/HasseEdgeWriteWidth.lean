@@ -33,7 +33,7 @@ private theorem entryQ (k j : ℕ) : Quad (fun w => Dot.entryTicks w 2 k j) := b
   intro w
   simp only [Dot.entryTicks, Layout.acceptTicks, Layout.emitTicks, Layout.powCost,
     Routines.mulCost, Mul.ticks]
-  split <;> ring
+  split_ifs <;> ring
 
 private theorem weightQ (k : Fin 6) (j : ℕ) :
     Quad (fun w => Dot.weightTicks w 2 j units k) := by
