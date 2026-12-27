@@ -88,7 +88,7 @@ theorem doubles_impossible (h : Rows A L) (m : mass A univ = 252)
   rw [sum_const,smul_eq_mul] at deg
   change U.card * 6 ≤ links A U univ at deg
   by_cases three : (blank L).card = 3
-  · rw [three] at blanks
+  · norm_num [three] at blanks
     omega
   omega
 

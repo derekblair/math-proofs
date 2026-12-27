@@ -45,7 +45,7 @@ theorem no_five_of_cost (h : Rows A L) (m : mass A univ = 252) (U : Finset Point
     (fun _ _ => Nat.zero_le _) (mem_univ x)
   have := min_five h.thin x
   by_contra! small
-  have eq : penalty x = 3 := if_pos (by omega)
+  have eq : penalty x = 3 := if_pos (show (neighborsIn A univ x).card = 5 by omega)
   omega
 
 private theorem neighbor_floor (h : Thin A univ 8) (m : mass A univ = 252) (x : Point)

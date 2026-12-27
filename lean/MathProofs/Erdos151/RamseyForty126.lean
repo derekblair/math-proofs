@@ -50,7 +50,8 @@ theorem long40_at126 (long : ∀ a, 6 ≤ (row L a).card)
     change (L x).card - 1 = 1
     rw [two x i]
   have eq : weighted g.graph (fun x => extra (L x).card) = mass g.graph U :=
-    (Heavy.restrict_total g.graph w).symm.trans (LowPairs.unit_total unit)
+    (Heavy.restrict_total g.graph w).symm.trans
+      (LowPairs.unit_total (A := g.graph) (D := U) (w := w) unit)
   have lines := sum_nine ok g long s.le
   have fee := gain_fee h
   apply doubles_impossible h massG lo hi size low out
