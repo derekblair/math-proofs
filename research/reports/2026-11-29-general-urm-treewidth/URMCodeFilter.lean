@@ -56,7 +56,7 @@ theorem test_sum (cs : List (Code (Pins a E))) (k : ℕ) (cost : ∀ c, (gate c)
   induction cs with
   | nil => simp
   | cons c cs ih =>
-    simp only [List.map_cons,List.sum_cons,List.length_cons,cost,ih,Nat.succ_mul,add_comm]
+    rw [List.map_cons,List.sum_cons,ih,cost,List.length_cons,Nat.succ_mul,add_comm]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.screen_eq

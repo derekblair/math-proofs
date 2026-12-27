@@ -1,4 +1,4 @@
-import URMCodeProduct
+import URMCodeWires
 import URMSequentialBits
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
@@ -6,24 +6,15 @@ open Routing (raw spanBits_eq)
 open Sequential (Readout fetch fetch_record record emit_spec)
 variable {E : Type} [Fintype E] {b q d : ℕ} (a : Fin b → Bool) (f : Fin q ≃ E)
 
-/-- Each raw proposal has a fixed-width word even at inactive slots.
-No pointer into the generator is passed to the admission tests. -/
-def fields (d : ℕ) (c : Code (Pins a E)) (i : Fin (b+q)) :=
-  digits d (Program.array a f c (finSumFinEquiv.symm i))
-
 def unpack (z : Fin (b+q) → Bus d) : Code (Pins a E) :=
-  fun i => readIndex (Fintype.card (Pins a E)) (z (finSumFinEquiv (address a f i)))
+  fun i => readIndex (Fintype.card (Pins a E)) (pinBus a f z i)
 
 theorem unpack_fields (room : Fintype.card (Pins a E) < 2^d) (c : Code (Pins a E)) :
     unpack a f (fields a f d c) = c := by
   funext i
-  have atPin : Program.array a f c (address a f i) = (c i).val := by
-    cases i with
-    | inl x => simp [Program.array,address,x.property]
-    | inr y => simp [Program.array,address]
   have fit := (Nat.le_of_lt_succ (c i).isLt).trans_lt room
   apply Fin.ext
-  simp only [unpack,fields,Equiv.symm_apply_apply,atPin,readIndex,
+  simp only [unpack,pinBus_fields,pinDigits,readIndex,
     number_digits _ _ fit,Nat.mod_eq_of_lt (c i).isLt]
 
 def tape (d : ℕ) : List (Code (Pins a E)) → List Bool
