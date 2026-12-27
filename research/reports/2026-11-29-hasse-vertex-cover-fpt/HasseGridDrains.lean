@@ -75,6 +75,7 @@ def visitsSum (P : ℕ → ℕ → ℤ) (c M : ℕ) (f : ℤ → ℕ) :=
 
 theorem visitsSum_bad (W : ℕ) (P : ℕ → ℕ → ℤ) (c M : ℕ) :
     visitsSum P c M (bad W) = minorsBad W P c M := by
+  unfold visitsSum minorsBad
   refine Finset.sum_congr rfl fun j _ => ?_
   let w := unrank 2 (c+M) (2^(c+M)-1-j)
   change ((roundValues P c M w).map (bad W)).sum = roundBad W P c M w

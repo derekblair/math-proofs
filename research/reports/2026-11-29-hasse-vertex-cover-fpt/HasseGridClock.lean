@@ -23,7 +23,7 @@ theorem grid_support : (Layout.gridOf layout).onStacks gridPort = true := by
 def gridCells (h n : ℕ) : Replay.Cells Bus :=
   [(layout .Nv, unary n), (layout .H, unary h)]
 
-private theorem grid_start (h n : ℕ) :
+theorem gridCells_input (h n : ℕ) :
     Layout.Input layout h n (Replay.store (gridCells h n)) := by
   refine ⟨rfl, rfl, ?_⟩
   intro x hx
@@ -33,7 +33,7 @@ private theorem grid_start (h n : ℕ) :
 private theorem grid_steps (h n : ℕ) :
     ∃ t m, m ≤ Layout.gridOfCost h n ∧
       Runs (Layout.gridOf layout) (Replay.store (gridCells h n)) t m := by
-  have hs := grid_start h n
+  have hs := gridCells_input h n
   have run := (Layout.sizes_runs mount.inj hs).seq
     (Layout.gridMask_runs mount.inj (Layout.start_of_sizes mount.inj hs))
   obtain ⟨m, le, steps⟩ := run

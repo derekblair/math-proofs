@@ -109,6 +109,7 @@ COST_PROOFS = {"HasseCounting.Stack.Code.avoids_of_onStacks", "HasseCounting.Sta
                "HasseCounting.Stack.Minor.visitsSum_widen",
                "HasseCounting.Stack.Layout.gridInspections_succ",
                "HasseCounting.Stack.Grid.gridRoundTicks_le",
+               "HasseCounting.Stack.Grid.filterTicks_congr",
                "HasseCounting.Stack.Grid.filterTicks_le",
                "HasseCounting.Stack.Grid.mark_exact",
                "HasseCounting.Stack.Grid.gridRound_exact",

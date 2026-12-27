@@ -212,6 +212,7 @@ import HasseGridClock
 import HasseIndependentRoots
 import HasseCensusClock
 import HasseGridDrains
+import HasseGridVisits
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -313,7 +314,7 @@ open Lean
     `HasseRecordClock, `HasseRecordResume, `HasseSweepTime, `HasseSweepGrowth,
     `HassePointClock, `HasseProductionTime, `HasseRootSetup, `HasseRootClock, `HasseProductionGrowth,
     `HasseFlowSupport, `HasseGridClock, `HasseIndependentRoots, `HasseCensusClock,
-    `HasseGridDrains]
+    `HasseGridDrains, `HasseGridVisits]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2612,6 +2613,7 @@ open Lean
 #print axioms HasseCounting.ConvolutionReplay.sparseValue_eq
 #print axioms HasseCounting.ConvolutionReplay.sparseValue_num
 #print axioms HasseCounting.Stack.Grid.gridRoundTicks_le
+#print axioms HasseCounting.Stack.Grid.filterTicks_congr
 #print axioms HasseCounting.Stack.Grid.filterTicks_le
 #print axioms HasseCounting.Stack.Grid.mark_exact
 #print axioms HasseCounting.Stack.Grid.gridRound_exact
@@ -2874,6 +2876,14 @@ open Lean
 #print axioms HasseCounting.Stack.Code.avoids_of_onStacks
 #print axioms HasseCounting.Stack.Flow.avoids_of_onStacks
 #print axioms HasseCounting.Stack.SampleSweep.Segment.grid_support
+#print axioms HasseCounting.Stack.SampleSweep.Segment.gridCells_input
+#print axioms HasseCounting.Stack.SampleSweep.Segment.gridWire_inj
+#print axioms HasseCounting.Stack.SampleSweep.Segment.minorWire_inj
+#print axioms HasseCounting.Stack.SampleSweep.Segment.minor_support
+#print axioms HasseCounting.Stack.SampleSweep.Segment.minorStats_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.measuredFilter_runs
+#print axioms HasseCounting.Stack.SampleSweep.Segment.gridTicks_split
+#print axioms HasseCounting.Stack.SampleSweep.Segment.gridDuration_split
 #print axioms HasseCounting.Stack.SampleSweep.Segment.gridCells_reach
 #print axioms HasseCounting.Stack.SampleSweep.Segment.observeGrid_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.gridDuration_eq

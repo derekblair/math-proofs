@@ -29,6 +29,8 @@ import HasseResumeHalt
 import HasseReconstructionTime
 import HasseSweepTime
 import HasseRootSetup
+import HasseGridVisits
+import HasseGridDrains
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -1135,6 +1137,8 @@ def filterClock (i W c G : ℕ) (D B : List (List ℤ)) : IO Unit := do
         (fun k => k == g .Mask || s k == Replay.store cells k) do
       throw <| IO.userError "grid filter restoration"
     let mask := bits.foldr (fun b a => 2*a + (if b then 1 else 0)) (0 : ℕ)
+    unless Segment.measuredFilter M c W G (tableOf D) (tableOf B) == m do
+      throw <| IO.userError "isolated minor sweeps disagree with grid filter"
     IO.println s!"Grid filter {i} ticks {m} mask {mask}."
 
 /-- Use the controller's layout on the full sparse store. No grid width,
@@ -1151,6 +1155,8 @@ def gridClocks : IO Unit := do
     | some (m, s) =>
       unless decide (∀ k, s k = Replay.store target k) do
         throw <| IO.userError "empty-core grid output"
+      unless Segment.splitGridTicks 0 n == m && Layout.gridInspections 0 n == 2*G do
+        throw <| IO.userError "split grid clock or constant minors"
       IO.println s!"Grid h 0 n {n} ticks {m}."
   filterClock 0 6 1 4 [[1],[-2]] [[1],[1]]
   filterClock 1 6 1 3 [[0],[0]] [[1],[2]]

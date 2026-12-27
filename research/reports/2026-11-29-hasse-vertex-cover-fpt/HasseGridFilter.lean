@@ -504,9 +504,9 @@ def MinorVisit (M c W : ℕ) (P : ℕ → ℕ → ℤ) (m : ℕ) : Prop :=
 def gridRoundTicks (M c W m failures : ℕ) :=
   (c*M*(25*(W+1)+23)+2) + m + 2 + (failures+1)
 
-def filterTicks (M c W G : ℕ) (m failures : ℕ → ℕ) :=
+def filterTicks (M c W G : ℕ) (visit : ℕ → ℕ × ℕ) :=
   (3*(c*M*(W+1))+3) +
-    ((∑ j ∈ Finset.range G, (gridRoundTicks M c W (m j) (failures j) + 1)) + G + 2) +
+    ((∑ j ∈ Finset.range G, (let v := visit j; gridRoundTicks M c W v.1 v.2 + 1)) + G + 2) +
     (c*M*(W+1)+1)
 
 theorem gridRoundTicks_le {M c W m failures : ℕ}
@@ -515,16 +515,24 @@ theorem gridRoundTicks_le {M c W m failures : ℕ}
   unfold gridRoundTicks gridRoundCost
   omega
 
+theorem filterTicks_congr {M c W G : ℕ} {a b : ℕ → ℕ × ℕ}
+    (eq : ∀ j < G, a j = b j) : filterTicks M c W G a = filterTicks M c W G b := by
+  have h : (∑ j ∈ Finset.range G, (gridRoundTicks M c W (a j).1 (a j).2 + 1)) =
+      ∑ j ∈ Finset.range G, (gridRoundTicks M c W (b j).1 (b j).2 + 1) := by
+    refine Finset.sum_congr rfl fun j hj => ?_
+    rw [eq j (Finset.mem_range.mp hj)]
+  simp only [filterTicks, h]
+
 theorem filterTicks_le {M c W G : ℕ} {m failures : ℕ → ℕ}
     (hm : ∀ j < G, m j ≤ Minor.minorsCost M c W) (hf : ∀ j < G, failures j ≤ 2^(c+M)*(M+1)) :
-    filterTicks M c W G m failures ≤ filterCost M c W G := by
+    filterTicks M c W G (fun j => (m j, failures j)) ≤ filterCost M c W G := by
   have bound : (∑ j ∈ Finset.range G, (gridRoundTicks M c W (m j) (failures j) + 1)) ≤
       ∑ _j ∈ Finset.range G, (gridRoundCost M c W + 1) := by
     refine Finset.sum_le_sum fun j hj => ?_
     have lt := Finset.mem_range.mp hj
     exact Nat.add_le_add_right (gridRoundTicks_le (hm j lt) (hf j lt)) 1
   rw [Finset.sum_const, Finset.card_range, smul_eq_mul] at bound
-  unfold filterTicks filterCost
+  simp only [filterTicks, filterCost]
   omega
 
 variable {g}
@@ -651,7 +659,7 @@ theorem filter_exact (hg : Function.Injective g) {M c W G : ℕ} {Dz Bz : ℕ �
     {s : Store K} (hs : Start g M c W G Dz Bz s) :
     ∃ m : ℕ → ℕ, (∀ j < G, MinorVisit g M c W (pt Dz Bz (j+1)) (m j)) ∧
       Runs (filter g) s (s[g .Mask ↦ maskBits W Dz Bz c M G ++ s (g .Mask)])
-      (filterTicks M c W G m (fun j => Minor.minorsBad W (pt Dz Bz (j+1)) c M)) := by
+      (filterTicks M c W G (fun j => (m j, Minor.minorsBad W (pt Dz Bz (j+1)) c M))) := by
   have ne : ∀ {a b : Reg}, a ≠ b → g a ≠ g b := fun h e => h (hg e)
   have sc := hs.scratch
   simp only [List.mem_cons,List.not_mem_nil,or_false,forall_eq_or_imp,forall_eq] at sc
