@@ -92,6 +92,12 @@ import MathProofs.HasseJump.CountWindowCatalog
 import MathProofs.HasseJump.CountWindowFlags
 import MathProofs.HasseJump.CountCatalogCost
 import MathProofs.HasseJump.CountCatalogTime
+import MathProofs.HasseJump.CountWindowTip
+import MathProofs.HasseJump.CountWindowTipCost
+import MathProofs.HasseJump.CountWindowJoin
+import MathProofs.HasseJump.CountWindowJoinCost
+import MathProofs.HasseJump.CountWindowEmission
+import MathProofs.HasseJump.CountWindowQuery
 import MathProofs.HasseJump.SignedDecisions
 import MathProofs.HasseJump.OptimalFamily
 import MathProofs.HasseJump.StarLift

@@ -76,7 +76,7 @@ def finish (d : Data) (zs : List Pair) : PlanData := (d.1,outputs d zs,d.2)
 
 def prepare (q : Request) := finish (generate q.1) q.2
 
-/-- The missing field for an end-to-end time bound is the program. -/
+/-- Combine permissions and score flags with the emitted instructions. -/
 def complete (n : ℕ) (d : PlanData) (p : Guarded.Program) : Packet :=
   (n,d.1,p,d.2.1)
 

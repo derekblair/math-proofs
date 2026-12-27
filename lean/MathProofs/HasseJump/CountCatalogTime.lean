@@ -2,8 +2,8 @@ import MathProofs.HasseJump.CountCatalogCost
 
 /-! # Time from binary input through all target rows and score flags
 
-A separate composition theorem isolates the remaining task of generating
-arithmetic lines from the sheets. Requests and weights have binary codes.
+The composition theorem separates layout generation from the polynomial
+emitter on supplied sheets. Requests and weights have binary codes.
 -/
 
 namespace HasseJump.CountProgram.Window.Catalog
@@ -84,16 +84,34 @@ def CorrectEmitter (emit : Emitter) : Prop :=
   ∀ s : Source, emit (s,(generate s).2) =
     (block (windowOf s) s.1 (effective s.1 (signed s.1.code.N s.2))).1
 
-private theorem assemble (emit : Emitter) (ok : CorrectEmitter emit) (q : Request) :
-    complete q.1.1.code.N (prepare q) (emit (q.1,(generate q.1).2)) =
+def attach (emit : Emitter) (q : Request) (d : Data) : Packet :=
+  complete q.1.1.code.N (finish d q.2) (emit (q.1,d.2))
+
+theorem pts_attach {emit : Emitter} (cost : PTS M emit) :
+    PTS M fun x : Request × Data => attach emit x.1 x.2 := by
+  have src : PTS M fun x : Request × Data => x.1.1 := PTS.fst.fst'
+  have n := src.fst'.comp (pts_posetCode.comp pts_N)
+  have p := (src.pair PTS.snd.snd').comp cost
+  have d : PTS M fun x : Request × Data => finish x.2 x.1.2 :=
+    (PTS.snd.pair PTS.fst.snd').comp pts_finish
+  exact n.pair (d.fst'.pair (p.pair d.snd'.fst'))
+
+theorem attach_time {emit : Emitter} (cost : PTS M emit) :
+    ∃ (t : Request → ℕ) (C e : ℕ),
+      M.Runs (fun q : Request => attach emit q (generate q.1)) t ∧
+      ∀ q, t q ≤ C * (Guarded.factor q.1.1 * (extent q + 1))^e :=
+  pipeline (src := Prod.fst) (post := fun q : Request × Data => attach emit q.1 q.2)
+    PTS.fst request_size (fun _ => Nat.le_add_right _ _) (pts_attach cost)
+
+theorem assemble (emit : Emitter) (ok : CorrectEmitter emit) (q : Request) :
+    attach emit q (generate q.1) =
       trimmed q.1.1 (signed q.1.1.code.N q.1.2) (q.2.map Scores.decode) := by
-  rw [ok q.1]
+  rw [attach,ok q.1]
   have h := complete_eq q
-  simp only [trimmed,compile_eq,packet] at h ⊢
+  simp only [prepare,trimmed,compile_eq,packet] at h ⊢
   exact h
 
-/-- Conditional only on the remaining emitter, with a polynomial
-postprocessor such as histogram evaluation or column indexing. -/
+/-- Charge generation once, followed by any polynomial query. -/
 theorem query_time {emit : Emitter} (emitCost : PTS M emit) (ok : CorrectEmitter emit)
     {post : Packet × A → B} (postCost : PTS M post) :
     ∃ (t : Request × A → ℕ) (C e : ℕ),
@@ -108,14 +126,8 @@ theorem query_time {emit : Emitter} (emitCost : PTS M emit) (ok : CorrectEmitter
     self.mono fun _ => Nat.le_add_left _ _
   have size : PolyIn csize D :=
     ((PolyIn.comp (f := Prod.fst) request_size first).add arg).add (PolyIn.const 1)
-  let make := fun q : (Request × A) × Data =>
-    complete q.1.1.1.1.code.N (finish q.2 q.1.1.2) (emit (q.1.1.1,q.2.2))
-  have src : PTS M fun q : (Request × A) × Data => q.1.1.1 := PTS.fst.fst'.fst'
-  have n := src.fst'.comp (pts_posetCode.comp pts_N)
-  have p := (src.pair PTS.snd.snd').comp emitCost
-  have d : PTS M fun q : (Request × A) × Data => finish q.2 q.1.1.2 :=
-    (PTS.snd.pair PTS.fst.fst'.snd').comp pts_finish
-  have pack : PTS M make := n.pair (d.fst'.pair (p.pair d.snd'.fst'))
+  let make := fun q : (Request × A) × Data => attach emit q.1.1 q.2
+  have pack : PTS M make := (PTS.fst.fst'.pair PTS.snd).comp (pts_attach emitCost)
   obtain ⟨t,C,e,run,bound⟩ := pipeline (src := fun x : Request × A => x.1.1)
     (post := fun q => post (make q,q.1.2)) PTS.fst.fst' size
     (fun x => (Nat.le_add_right _ (csize x.1.2)).trans (Nat.le_add_right _ _))
