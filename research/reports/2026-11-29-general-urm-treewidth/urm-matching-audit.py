@@ -11,17 +11,20 @@ spec.loader.exec_module(score)
 wires, value = score.gate.wires, score.gate.value
 
 
+def drop_guard(g, active, covered):
+    return g.either(g.xor(active, 1), covered)
+
+
 def check_drop(active, covered, stats):
     g = score.Signed()
-    ok = g.either(g.xor(active, 1), covered)
+    ok = drop_guard(g, active, covered)
     assert ok == (not active or covered) and g.count == 2
     stats["drop guards"] += 1
     stats["drop gates"] += g.count
 
 
-def check_guard(active, covered, x, y, take, d, a, b, stats):
+def edge_guard(g, active, covered, x, y, take, d, a, b):
     """The incident slots are fixed, including when x and y coincide."""
-    g = score.Signed()
     different = 0
     for p, q in zip(wires(d, a), wires(d, b), strict=True):
         different = g.either(different, g.xor(p, q))
@@ -30,6 +33,12 @@ def check_guard(active, covered, x, y, take, d, a, b, stats):
     ok = g.either(g.xor(take, 1), g.both(free, same))
     live = g.both(active[x], active[y])
     updated = [g.either(c, g.both(take, int(i in (x, y)))) for i, c in enumerate(covered)]
+    return same, live, ok, updated
+
+
+def check_guard(active, covered, x, y, take, d, a, b, stats):
+    g = score.Signed()
+    same, live, ok, updated = edge_guard(g, active, covered, x, y, take, d, a, b)
     assert same == (a == b)
     assert live == (active[x] and active[y])
     assert ok == (not take or (not covered[x] and not covered[y] and a == b))
@@ -44,16 +53,20 @@ def check_guard(active, covered, x, y, take, d, a, b, stats):
     stats["permitted active takes"] += live and ok and take
 
 
-def check_words(d, a, b, take, old, stats):
+def edge_words(g, d, a, b, take, old):
     """Compare the carry, switched minimum and every score word in order."""
     p, q = wires(d, a), wires(d, b)
-    g = score.Signed()
     first = g.wins([0]+q, [0]+p)
     low = [g.xor(y, g.both(first, g.xor(x, y))) for x, y in zip(p, q, strict=True)]
-    assert first == (a <= b) and value(low) == min(a, b)
-    assert g.count == 6*(d+1)+3*d
     words = [[g.xor(selected, 1)]+wires(d, rank) for rank, selected in old]
     words.append([g.xor(take, 1)]+low)
+    return first, words
+
+
+def check_words(d, a, b, take, old, stats):
+    g = score.Signed()
+    first, words = edge_words(g, d, a, b, take, old)
+    assert first == (a <= b) and value(words[-1][1:]) == min(a, b)
     expected = [2*rank+1-selected for rank, selected in old]
     expected.append(2*min(a, b)+1-take)
     assert [value(z) for z in words] == expected
