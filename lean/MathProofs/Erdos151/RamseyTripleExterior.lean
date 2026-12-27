@@ -74,7 +74,7 @@ theorem Profile.within (p : Profile A L) (s : Square L J)
   have := (card_le_card sub).trans (p.at_most_one s small)
   omega
 
-private def kept (A : SimpleGraph Point) (L : Point → Label) (K : Label) :=
+def kept (A : SimpleGraph Point) (L : Point → Label) (K : Label) :=
   univ.filter fun x => (L x).card ≤ 2 ∧ L x ⊆ K ∧ ∀ y ∈ cls L K, ¬ A.Adj x y
 
 private theorem kept_bound (p : Profile A L) (s : Square L K) :
@@ -85,12 +85,12 @@ private theorem kept_bound (p : Profile A L) (s : Square L K) :
   change (kept A L K).card < 14 at n
   omega
 
-private theorem kept_nonblank (p : Profile A L) (small : (L x).card ≤ 2)
+theorem kept_nonblank (h : Rows A L) (small : (L x).card ≤ 2)
     (pos : 0 < (L x).card) (sub : L x ⊆ K) : x ∈ kept A L K := by
   obtain ⟨a,m⟩ := card_pos.mp pos
   refine mem_filter.mpr ⟨mem_univ _,small,sub,?_⟩
   intro y i adj
-  exact disjoint_left.mp (p.rows.apart _ _ adj) m (by rw [mem_cls.mp i]; exact sub m)
+  exact disjoint_left.mp (h.apart _ _ adj) m (by rw [mem_cls.mp i]; exact sub m)
 
 private theorem kept_cover (p : Profile A L) (s : Square L K) (u : Within L K) :
     univ \ triples L ⊆ kept A L K ∪ kept A L (other K) := by
@@ -100,7 +100,7 @@ private theorem kept_cover (p : Profile A L) (s : Square L K) (u : Within L K) :
   have small : (L x).card ≤ 2 := by have := p.small x; omega
   apply mem_union.mpr
   by_cases pos : 0 < (L x).card
-  · exact (u x small).imp (kept_nonblank p small pos) (kept_nonblank p small pos)
+  · exact (u x small).imp (kept_nonblank p.rows small pos) (kept_nonblank p.rows small pos)
   have empty := card_eq_zero.mp (Nat.eq_zero_of_not_pos pos)
   by_cases miss : ∀ y ∈ cls L K, ¬ A.Adj x y
   · exact .inl (mem_filter.mpr ⟨mem_univ _,small,by rw [empty]; exact empty_subset _,miss⟩)
