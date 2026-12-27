@@ -3947,7 +3947,7 @@ The difference is (n − 1)(2d − k), nonnegative also at n = 0. Summing the ed
 
 Here E = W − u = 6. With z four-mark vertices, §229 counts 2E + 3z in deletion costs and §228 requires at least 2z more units of deficit below seven on their neighbors. Each such unit costs at least two. Thus 12 + 7z ≤ 18 and z = 0. There are six triples and u − 6 doubles.
 
-With Q the sum of residual degrees less five per vertex of U and f the number of degree-five vertices, §279 gives
+Let Q sum d − 5 over U, where d is the degree in the residual graph. Let f count all degree-five vertices. Section 279 gives
 
 > Q + f ≥ u,     18 + 2Q ≥ 4u + 3f,
 
@@ -3979,7 +3979,7 @@ Thus §358 requires w ≥ 39 + R + 8z at five blanks and w ≥ 44 + R + 8z at si
 
 Suppose a four-mark vertex has h neighbors in U. All are doubles on the same opposite pair. As in §283, p + 2h ≤ 16 + 10 and 2w ≤ (W − 3)² + 12h by erasing that vertex.
 
-At five blanks W = 11 and h ≤ 1, so w ≤ 38. At six blanks W = 12 and h ≤ 2. To reach 52 we need h = 2. Each opposite group has at least three private vertices by §62. The two doubles miss at most two blanks between them by the cap-three argument of §69. Hence R ≥ 4, requiring w ≥ 56 against w ≤ 52. This excludes four-mark labels.
+At five blanks W = 11 and h ≤ 1, so w ≤ 38. At six blanks W = 12 and h ≤ 2. To reach 52 we need h = 2. Each opposite group has at least three private vertices by §62. By the cap-three argument of §69, at most two blanks miss both doubles. Hence R ≥ 4, requiring w ≥ 56 against w ≤ 52. This excludes four-mark labels.
 
 ---
 
