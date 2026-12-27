@@ -223,6 +223,7 @@ import HasseRecursiveClock
 import HasseRootRecurrence
 import HasseClockCutoff
 import HasseRecursiveTrial
+import HasseUnitClock
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -332,7 +333,7 @@ open Lean
     `HasseRecursiveClock,
     `HasseRootRecurrence,
     `HasseClockCutoff,
-    `HasseRecursiveTrial]
+    `HasseUnitClock, `HasseRecursiveTrial]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -3067,3 +3068,35 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.SystemTables.both_exact
 #print axioms HasseCounting.Stack.SampleSweep.SystemTables.finish_exact
 #print axioms HasseCounting.Stack.SampleSweep.SystemTables.single_exact
+#print axioms HasseCounting.Stack.Minor.augTest_exact
+#print axioms HasseCounting.Stack.Minor.augTests_exact
+#print axioms HasseCounting.Stack.Minor.augTicks_le
+#print axioms HasseCounting.Stack.Minor.augsTicks_le
+#print axioms HasseCounting.Stack.Minor.buildTicks_le
+#print axioms HasseCounting.Stack.Minor.build_exact
+#print axioms HasseCounting.Stack.Minor.check_formula
+#print axioms HasseCounting.Stack.Minor.colStep_exact
+#print axioms HasseCounting.Stack.Minor.columnStep_exact
+#print axioms HasseCounting.Stack.Minor.columnTicks_le
+#print axioms HasseCounting.Stack.Minor.minorsTicks_le
+#print axioms HasseCounting.Stack.Minor.minors_exact
+#print axioms HasseCounting.Stack.Minor.rawTest_exact
+#print axioms HasseCounting.Stack.Minor.rawTicks_le
+#print axioms HasseCounting.Stack.Minor.roundTicks_le
+#print axioms HasseCounting.Stack.Minor.round_exact
+#print axioms HasseCounting.Stack.Minor.rowStep_exact
+#print axioms HasseCounting.Stack.Minor.scanTicks_le
+#print axioms HasseCounting.Stack.Minor.splitTicks_le
+#print axioms HasseCounting.Stack.Minor.split_exact
+#print axioms HasseCounting.Stack.Minor.testsTicks_le
+#print axioms HasseCounting.Stack.Odometer.sweepTicks_le
+#print axioms HasseCounting.Stack.Odometer.sweep_exact
+#print axioms HasseCounting.Stack.SampleSweep.Clock.visit_unit
+#print axioms HasseCounting.Stack.SampleSweep.Segment.gridCells_exact
+#print axioms HasseCounting.Stack.SampleSweep.Segment.measuredFilter_le
+#print axioms HasseCounting.Stack.SampleSweep.Segment.minorTrial_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.mixed_times
+#print axioms HasseCounting.Stack.SampleSweep.Segment.oneRoot_unit
+#print axioms HasseCounting.Stack.SampleSweep.Segment.perOrder_unit
+#print axioms HasseCounting.Stack.SampleSweep.Segment.recursiveTicks_unit
+#print axioms HasseCounting.Stack.SampleSweep.Segment.splitGridTicks_le

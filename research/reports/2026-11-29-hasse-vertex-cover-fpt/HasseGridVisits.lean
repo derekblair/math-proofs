@@ -1,8 +1,9 @@
 import HasseGridClock
 
-/-! The original grid duration from the unary and table formulas and
-independent minor sweeps. A sweep needs no table of powers, no mask
-prefix and no previous point. -/
+/-! The original grid duration as finite sums over table positions,
+grid points and tuples of the minor and determinant sweeps. Each point
+contributes independently, including its determinant bits and failures.
+The isolated bounded trials serve as comparisons for the formulas. -/
 namespace HasseCounting.Stack.SampleSweep.Segment
 set_option maxRecDepth 8000
 set_option maxHeartbeats 8000000
@@ -35,11 +36,39 @@ def minorCells (M c W : ℕ) (P : ℕ → ℕ → ℤ) : Replay.Cells Bus :=
 
 /-- Return both the sweep duration and the length of the failure stack.
 Use a time outside the budget to indicate a timeout. -/
-def minorStats (M c W : ℕ) (P : ℕ → ℕ → ℤ) : ℕ × ℕ :=
+def minorTrial (M c W : ℕ) (P : ℕ → ℕ → ℤ) : ℕ × ℕ :=
   let limit := Minor.minorsCost M c W
   match Replay.flowTrial (Minor.minors minorWire) (minorCells M c W P) limit with
   | none => (limit+1, 0)
   | some (m, u) => (m, (u (minorWire .Bad)).length)
+
+/-- Evaluate each minor formula on the integer table at this point. -/
+def minorStats (M c W : ℕ) (P : ℕ → ℕ → ℤ) : ℕ × ℕ :=
+  (Minor.minorsTicks M c W P, Minor.minorsBad W P c M)
+
+private theorem minorCells_clear (M c W : ℕ) (P : ℕ → ℕ → ℤ)
+    (x : Minor.Reg) (hx : x ∉ [Minor.Reg.Mz,.Cn,.det .wid,.Ptab]) :
+    Replay.store (minorCells M c W P) (minorWire x) = [] := by
+  simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hx
+  simp [minorCells, Replay.store, minorWire_inj.ne hx.1, minorWire_inj.ne hx.2.1,
+    minorWire_inj.ne hx.2.2.1, minorWire_inj.ne hx.2.2.2]
+
+theorem minorTrial_eq (M c W : ℕ) (P : ℕ → ℕ → ℤ) :
+    minorTrial M c W P = minorStats M c W P := by
+  have clear := minorCells_clear M c W P
+  have fr : Minor.Frame minorWire M c W (Minor.pTable M c W P)
+      (Replay.store (minorCells M c W P)) :=
+    ⟨rfl, rfl, rfl, rfl, fun x hx => clear x (fun h => hx (List.mem_append_left _ h))⟩
+  have run := Minor.minors_exact minorWire_inj fr (fun x hx => by
+    refine clear x ?_
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl <;> decide)
+  have finished := Replay.flowTrial_cutoff (v := minorCells M c W P) run rfl
+    (Minor.minorsCost M c W)
+  rw [if_pos (Minor.minorsTicks_le M c W P)] at finished
+  simp only [minorTrial, minorStats, finished, Function.update_self, clear .Bad (by decide),
+    List.append_nil, length_unary]
 
 theorem minorStats_eq {M c W m : ℕ} {P : ℕ → ℕ → ℤ}
     (visit : Grid.MinorVisit gridWire M c W P m) :
@@ -55,10 +84,7 @@ theorem minorStats_eq {M c W m : ℕ} {P : ℕ → ℕ → ℤ}
       · exact cn.symm
       · exact wid.symm
       · exact tab.symm
-    · rw [show s (minorWire x) = [] from clear x hx]
-      simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hx
-      simp [minorCells, Replay.store, minorWire_inj.ne hx.1, minorWire_inj.ne hx.2.1,
-        minorWire_inj.ne hx.2.2.1, minorWire_inj.ne hx.2.2.2]
+    · exact (minorCells_clear M c W P x hx).trans (clear x hx).symm
   obtain ⟨v, isolated, agree⟩ := run.onStacks minor_support (Replay.store (minorCells M c W P))
     (fun k hk => by
       have eq : minorWire (minorBack k) = k := of_decide_eq_true hk
@@ -68,10 +94,19 @@ theorem minorStats_eq {M c W m : ℕ} {P : ℕ → ℕ → ℤ}
   have finished := Replay.flowTrial_cutoff (v := minorCells M c W P) isolated rfl
     (Minor.minorsCost M c W)
   rw [if_pos bound] at finished
-  simp only [minorStats, finished, out, length_unary]
+  rw [← minorTrial_eq]
+  simp only [minorTrial, finished, out, length_unary]
 
 def measuredFilter (M c W G : ℕ) (D B : ℕ → ℕ → ℤ) :=
   Grid.filterTicks M c W G fun j => minorStats M c W (Grid.pt D B (j+1))
+
+theorem measuredFilter_le (M c W G : ℕ) (D B : ℕ → ℕ → ℤ) :
+    measuredFilter M c W G D B ≤ Grid.filterCost M c W G :=
+  Grid.filterTicks_le
+    (m := fun j => Minor.minorsTicks M c W (Grid.pt D B (j+1)))
+    (failures := fun j => Minor.minorsBad W (Grid.pt D B (j+1)) c M)
+    (fun j _ => Minor.minorsTicks_le M c W (Grid.pt D B (j+1)))
+    (fun j _ => Grid.minorsBad_le W (Grid.pt D B (j+1)) c M)
 
 theorem measuredFilter_runs {M c W G : ℕ} {D B : ℕ → ℕ → ℤ} {s : Store Bus}
     (hs : Grid.Start gridWire M c W G D B s) :
@@ -94,8 +129,7 @@ def tableTicks (h n : ℕ) :=
   | none => limit+1
   | some (m, _) => m
 
-/-- The table trial has an arithmetic replacement at the original width.
-Only the minor sweeps still use bounded runs in the grid formula. -/
+/-- The table trial agrees with the arithmetic formula at the original width. -/
 theorem tableTicks_eq (h n : ℕ) : tableTicks h n = Layout.tablesTicks (Layout.width h n) h := by
   have ready := Layout.start_of_sizes mount.inj (gridCells_input h n)
   have tab := Layout.tables_exact mount.inj ready
@@ -104,21 +138,32 @@ theorem tableTicks_eq (h n : ℕ) : tableTicks h n = Layout.tablesTicks (Layout.
   rw [if_pos (Layout.tablesTicks_le (Layout.width h n) h)] at eq
   simp only [tableTicks, eq]
 
+/-- The whole grid at the original width, without replaying any flow. -/
 def splitGridTicks (h n : ℕ) :=
   Layout.sizesTicks h n + (Layout.tablesTicks (Layout.width h n) h +
     measuredFilter (2*h+2) (h*(h+3)) (Layout.width h n) (Layout.points h n)
       (Grid.acceptZ h) Grid.powerZ)
 
-theorem gridTicks_split (h n : ℕ) : gridTicks h n = splitGridTicks h n := by
+theorem splitGridTicks_le (h n : ℕ) : splitGridTicks h n ≤ Layout.gridOfCost h n :=
+  Nat.add_le_add (Layout.sizesTicks_le h n)
+    (Nat.add_le_add (Layout.tablesTicks_le (Layout.width h n) h)
+      (measuredFilter_le (2*h+2) (h*(h+3)) (Layout.width h n) (Layout.points h n)
+        (Grid.acceptZ h) Grid.powerZ))
+
+theorem gridCells_exact (h n : ℕ) :
+    ∃ t, Runs (Layout.gridOf layout) (Replay.store (gridCells h n)) t (splitGridTicks h n) := by
   have hs := gridCells_input h n
   have sized := Layout.sizes_exact mount.inj hs
   have ready := Layout.start_of_sizes mount.inj hs
   have tab := Layout.tables_exact mount.inj ready
   have filterRun := measuredFilter_runs (Layout.grid_start mount.inj ready)
-  have run := sized.seq (tab.seq filterRun)
-  have eq : (observeGrid h n).result = (_, _) := (doubling_spec (gridCells_reach h n)
-    (Replay.flowTrial_cutoff (v := gridCells h n) run rfl)).1
-  rw [gridTicks, eq, splitGridTicks]
+  exact ⟨_, sized.seq (tab.seq filterRun)⟩
+
+theorem gridTicks_split (h n : ℕ) : gridTicks h n = splitGridTicks h n := by
+  obtain ⟨t, run⟩ := gridCells_exact h n
+  have eq : (observeGrid h n).result = (splitGridTicks h n, t) :=
+    (doubling_spec (gridCells_reach h n) (Replay.flowTrial_cutoff run rfl)).1
+  rw [gridTicks, eq]
 
 theorem gridDuration_split (I : HasseVertexCoverFPT.Input) (d : Cut) :
     gridDuration I d = splitGridTicks (Exec.core I).length I.n := by

@@ -365,16 +365,65 @@ theorem entryStep_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (Li
   funext k
   chain_at k [r .Rows,r .Rows',r (.det .tab)]
 
-theorem columnStep_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List Bool)}
+/-- Read a list, testing once per element and once at the end, then
+transfer the reversed list back to its original stack. -/
+def scanTicks (f : ℕ → ℕ) (xs : List ℕ) :=
+  ((∑ i ∈ Finset.range xs.length, (f (xs.getD i 0) + 1)) + 1) +
+    ((xs.reverse.map fun a => 2*a+4).sum + 1)
+
+theorem scanTicks_le {f : ℕ → ℕ} {xs : List ℕ} {L b : ℕ}
+    (hx : ∀ x ∈ xs, x ≤ L) (hf : ∀ x ∈ xs, f x ≤ b) :
+    scanTicks f xs ≤ xs.length*(b+1) + 1 + (xs.length*(2*L+4)+1) := by
+  have steps : (∑ i ∈ Finset.range xs.length, (f (xs.getD i 0) + 1)) ≤
+      ∑ _i ∈ Finset.range xs.length, (b+1) := by
+    refine Finset.sum_le_sum fun i hi => ?_
+    have h := Finset.mem_range.mp hi
+    rw [List.getD_eq_getElem _ _ h]
+    exact Nat.add_le_add_right (hf _ (List.getElem_mem h)) 1
+  rw [Finset.sum_const,Finset.card_range,smul_eq_mul] at steps
+  have back := transfer_cost (l := xs.reverse) (L := L) fun a ha => hx a (List.mem_reverse.mp ha)
+  rw [List.length_reverse] at back
+  unfold scanTicks
+  omega
+
+def entryTicks (W b q : ℕ) :=
+  2*b+3 + (2*q+3) + readCost (q+b) (W+1) + (2*q+3)
+
+def columnTicks (W : ℕ) (rs : List ℕ) (b : ℕ) :=
+  scanTicks (entryTicks W b) rs + (2*b+3)
+
+def buildTicks (W : ℕ) (cb rs : List ℕ) :=
+  scanTicks (columnTicks W rs) cb
+
+theorem columnTicks_le (W : ℕ) {rs : List ℕ} {b L : ℕ}
+    (hb : b ≤ L) (hbq : ∀ q ∈ rs, b+q < L) :
+    columnTicks W rs b ≤ columnCost rs.length L W := by
+  have steps := scanTicks_le (f := entryTicks W b) (xs := rs) (L := L) (b := entryCost L W)
+    (fun q hq => (Nat.le_add_left _ _).trans (hbq q hq).le)
+    (fun q hq => by
+      have := hbq q hq
+      have h1 := Det.readCost_mono (show q+b ≤ L by omega) (W+1)
+      unfold entryTicks entryCost
+      omega)
+  unfold columnTicks columnCost
+  omega
+
+theorem buildTicks_le (W : ℕ) {cb rs : List ℕ} {L : ℕ}
+    (hb : ∀ b ∈ cb, b ≤ L) (hbq : ∀ b ∈ cb, ∀ q ∈ rs, b+q < L) :
+    buildTicks W cb rs ≤ buildCost cb.length rs.length L W :=
+  scanTicks_le (f := columnTicks W rs) (b := columnCost rs.length L W) hb
+    (fun b h => columnTicks_le W (hb b h) (hbq b h))
+
+theorem columnStep_exact (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List Bool)}
     {s : Store K} (hs : Frame r M c W tbl s) (hw : ∀ x ∈ tbl, x.length = W+1) {b : ℕ}
-    {cr : List Bool} {rs : List ℕ} (hb : b ≤ tbl.length) (hbq : ∀ q ∈ rs, b+q < tbl.length)
+    {cr : List Bool} {rs : List ℕ} (hbq : ∀ q ∈ rs, b+q < tbl.length)
     (hC : s (r .Cols) = unary b ++ false :: cr) (hR : s (r .Rows) = ulist rs)
     (hR' : s (r .Rows') = []) :
-    RunsLE (columnStep r) s
+    Runs (columnStep r) s
       (s[r .Cols ↦ cr][r .Cols' ↦ unary b ++ false :: s (r .Cols')]
         [r (.det .tab) ↦ (rs.map fun q => tbl.getD (b+q) List.nil).reverse.flatten ++
           s (r (.det .tab))])
-      (columnCost rs.length tbl.length W) := by
+      (columnTicks W rs b) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   have hS : ∀ j, Frame r M c W tbl (rowStage r s tbl b rs j) := fun j =>
@@ -388,14 +437,14 @@ theorem columnStep_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (L
     simp only [rowStage,List.drop_zero,List.take_zero,List.reverse_nil,List.map_nil,
       List.flatten_nil,List.nil_append]
     chain_at k [r .Rows,r .Rows',r (.det .tab)]
-  have loop := RunsLE.loop_of (c := peekCode (r .Rows)) (p := entryStep r) rs.length
-    (rowStage r s tbl b rs) (rowStage r s tbl b rs) (entryCost tbl.length W)
+  have loop := Runs.loop_of (c := peekCode (r .Rows)) (p := entryStep r) rs.length
+    (rowStage r s tbl b rs) (rowStage r s tbl b rs) (fun j => entryTicks W b (rs.getD j 0))
     (fun j hj => Det.peekCode_cons (hRj j hj))
     (fun j hj => by
       have hq := hbq _ (List.getElem_mem hj)
       have f := entryStep_runs hr (hS j) hw (cr := cr) (rr := ulist (rs.drop (j+1))) hq
         (by simp [rowStage,hr',hC]) (by rw [hRj j hj]; rfl)
-      refine RunsLE.congr (f.le le_rfl) rfl ?_ ?_
+      refine f.congr ?_ ?_
       · have e2 : ((rs.take (j+1)).map fun q => tbl.getD (b+q) List.nil).reverse.flatten =
             tbl.getD (b+rs[j]) List.nil ++ ((rs.take j).map fun q => tbl.getD (b+q) List.nil).reverse.flatten := by
           rw [List.take_succ_eq_append_getElem hj]
@@ -406,9 +455,7 @@ theorem columnStep_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (L
         funext k
         simp only [rowStage,e1,e2,List.append_assoc]
         chain_at k [r .Rows,r .Rows',r (.det .tab)]
-      · have h1 := Det.readCost_mono (show rs[j]+b ≤ tbl.length by omega) (W+1)
-        unfold entryCost
-        omega)
+      · rw [List.getD_eq_getElem _ _ hj,entryTicks])
     (Det.peekCode_nil (by simp [rowStage,hr']))
   rw [h0] at loop
   have c2 := transferAll_runs (A := r .Rows') (B := r .Rows) (T := r .T) (ne (by decide))
@@ -419,24 +466,32 @@ theorem columnStep_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (L
     (s := (rowStage r s tbl b rs rs.length)[r .Rows' ↦ []][r .Rows ↦ ulist rs.reverse.reverse ++
       rowStage r s tbl b rs rs.length (r .Rows)])
     (by simp [rowStage,hr',hC]) (by simp [rowStage,hr',hs.empty .T (by decide)])
-  refine (loop.seq ((c2.le le_rfl).seq (c3.le le_rfl))).congr rfl ?_ ?_
+  refine (loop.seq (c2.seq c3)).congr ?_ ?_
   · funext k
     simp only [rowStage,List.take_length,List.drop_length,List.reverse_reverse]
     chain_at k [r .Rows,r .Rows',r (.det .tab),r .Cols,r .Cols']
-  · have h1 := transfer_cost (l := rs.reverse) (L := tbl.length) fun a ha =>
-      (Nat.le_add_left _ _).trans (hbq a (List.mem_reverse.mp ha)).le
-    simp only [List.length_reverse] at h1
-    unfold columnCost
-    omega
+  · simp only [columnTicks,scanTicks,Nat.add_assoc]
 
-theorem build_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List Bool)}
+theorem columnStep_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List Bool)}
+    {s : Store K} (hs : Frame r M c W tbl s) (hw : ∀ x ∈ tbl, x.length = W+1) {b : ℕ}
+    {cr : List Bool} {rs : List ℕ} (hb : b ≤ tbl.length) (hbq : ∀ q ∈ rs, b+q < tbl.length)
+    (hC : s (r .Cols) = unary b ++ false :: cr) (hR : s (r .Rows) = ulist rs)
+    (hR' : s (r .Rows') = []) :
+    RunsLE (columnStep r) s
+      (s[r .Cols ↦ cr][r .Cols' ↦ unary b ++ false :: s (r .Cols')]
+        [r (.det .tab) ↦ (rs.map fun q => tbl.getD (b+q) List.nil).reverse.flatten ++
+          s (r (.det .tab))])
+      (columnCost rs.length tbl.length W) :=
+  (columnStep_exact hr hs hw hbq hC hR hR').le (columnTicks_le W hb hbq)
+
+theorem build_exact (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List Bool)}
     {s : Store K} (hs : Frame r M c W tbl s) (hw : ∀ x ∈ tbl, x.length = W+1) {cb rs : List ℕ}
-    (hb : ∀ b ∈ cb, b ≤ tbl.length) (hbq : ∀ b ∈ cb, ∀ q ∈ rs, b+q < tbl.length)
+    (hbq : ∀ b ∈ cb, ∀ q ∈ rs, b+q < tbl.length)
     (hC : s (r .Cols) = ulist cb) (hC' : s (r .Cols') = []) (hR : s (r .Rows) = ulist rs)
     (hR' : s (r .Rows') = []) :
-    RunsLE (build r) s
+    Runs (build r) s
       (s[r (.det .tab) ↦ (entries tbl cb rs).reverse.flatten ++ s (r (.det .tab))])
-      (buildCost cb.length rs.length tbl.length W) := by
+      (buildTicks W cb rs) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   have hS : ∀ i, Frame r M c W tbl (colStage r s tbl cb rs i) := fun i =>
@@ -450,14 +505,14 @@ theorem build_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List B
     simp only [colStage,List.drop_zero,List.take_zero,List.reverse_nil,entries,List.flatMap_nil,
       List.flatten_nil,List.nil_append]
     chain_at k [r .Cols,r .Cols',r (.det .tab)]
-  have loop := RunsLE.loop_of (c := peekCode (r .Cols)) (p := columnStep r) cb.length
-    (colStage r s tbl cb rs) (colStage r s tbl cb rs) (columnCost rs.length tbl.length W)
+  have loop := Runs.loop_of (c := peekCode (r .Cols)) (p := columnStep r) cb.length
+    (colStage r s tbl cb rs) (colStage r s tbl cb rs) (fun i => columnTicks W rs (cb.getD i 0))
     (fun i hi => Det.peekCode_cons (hCi i hi))
     (fun i hi => by
-      have f := columnStep_runs hr (hS i) hw (b := cb[i]) (cr := ulist (cb.drop (i+1))) (rs := rs)
-        (hb _ (List.getElem_mem hi)) (hbq _ (List.getElem_mem hi)) (by rw [hCi i hi]; rfl)
+      have f := columnStep_exact hr (hS i) hw (b := cb[i]) (cr := ulist (cb.drop (i+1))) (rs := rs)
+        (hbq _ (List.getElem_mem hi)) (by rw [hCi i hi]; rfl)
         (by simp [colStage,hr',hR]) (by simp [colStage,hr',hR'])
-      refine RunsLE.congr f rfl ?_ le_rfl
+      refine f.congr ?_ (by rw [List.getD_eq_getElem _ _ hi])
       have e2 : (entries tbl (cb.take (i+1)) rs).reverse.flatten =
           (rs.map fun q => tbl.getD (cb[i]+q) List.nil).reverse.flatten ++
             (entries tbl (cb.take i) rs).reverse.flatten := by
@@ -473,15 +528,20 @@ theorem build_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List B
   have c2 := transferAll_runs (A := r .Cols') (B := r .Cols) (T := r .T) (ne (by decide))
     (ne (by decide)) (ne (by decide)) cb.reverse (s := colStage r s tbl cb rs cb.length)
     (by simp [colStage,hr']) (by simp [colStage,hr',hs.empty .T (by decide)])
-  refine (loop.seq (c2.le le_rfl)).congr rfl ?_ ?_
-  · funext k
-    simp only [colStage,List.take_length,List.drop_length,List.reverse_reverse]
-    chain_at k [r .Cols,r .Cols',r (.det .tab)]
-  · have h1 := transfer_cost (l := cb.reverse) (L := tbl.length) fun a ha =>
-      hb a (List.mem_reverse.mp ha)
-    simp only [List.length_reverse] at h1
-    unfold buildCost
-    omega
+  refine (loop.seq c2).congr ?_ rfl
+  funext k
+  simp only [colStage,List.take_length,List.drop_length,List.reverse_reverse]
+  chain_at k [r .Cols,r .Cols',r (.det .tab)]
+
+theorem build_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List Bool)}
+    {s : Store K} (hs : Frame r M c W tbl s) (hw : ∀ x ∈ tbl, x.length = W+1) {cb rs : List ℕ}
+    (hb : ∀ b ∈ cb, b ≤ tbl.length) (hbq : ∀ b ∈ cb, ∀ q ∈ rs, b+q < tbl.length)
+    (hC : s (r .Cols) = ulist cb) (hC' : s (r .Cols') = []) (hR : s (r .Rows) = ulist rs)
+    (hR' : s (r .Rows') = []) :
+    RunsLE (build r) s
+      (s[r (.det .tab) ↦ (entries tbl cb rs).reverse.flatten ++ s (r (.det .tab))])
+      (buildCost cb.length rs.length tbl.length W) :=
+  (build_exact hr hs hw hbq hC hC' hR hR').le (buildTicks_le W hb hbq)
 
 theorem pushOne_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List Bool)}
     {s : Store K} (hs : Frame r M c W tbl s) :
@@ -611,28 +671,26 @@ theorem checkTicks_le {n W m : ℕ} (hm : m ≤ Det.detCost n W) (x : ℤ) :
   unfold checkTicks checkCost bad
   split <;> omega
 
-/-- Expose the actual time m of the determinant run, including its
-odometer. No assumption about the sign or nonvanishing of the word. -/
-theorem check_exact (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List Bool)}
+/-- The determinant phase has a size-only clock. The remaining
+data dependence consists of one-bit drains and the failure push. -/
+theorem check_formula (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List Bool)}
     {s : Store K} (hs : Frame r M c W tbl s) {n : ℕ} (hn : 0 < n) {A : ℕ → ℕ → ℤ}
     (hsz : s (r (.det .size)) = unary n) (ht : s (r (.det .tab)) = (Det.records n W A).flatten) :
-    ∃ m ≤ Det.detCost n W,
     Runs (Det.detFlow (r ∘ Reg.det)) s
-      (s[r (.det .acc) ↦ enc (W+1) (Matrix.of fun i j : Fin n => A i j).det]) m ∧
+      (s[r (.det .acc) ↦ enc (W+1) (Matrix.of fun i j : Fin n => A i j).det]) (Det.detTicks n W) ∧
     Runs (check r) s
       (s[r (.det .tab) ↦ []][r (.det .size) ↦ []]
         [r .Bad ↦ unary (bad W (Matrix.of fun i j : Fin n => A i j).det) ++ s (r .Bad)])
-      (checkTicks n W m (Matrix.of fun i j : Fin n => A i j).det) := by
+      (checkTicks n W (Det.detTicks n W) (Matrix.of fun i j : Fin n => A i j).det) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   obtain ⟨hD,h0⟩ := hs.det hsz ht
   have za : s (r (.det .acc)) = [] := h0 .acc (by simp)
   have zZ : s (r .Z) = [] := hs.empty .Z (by decide)
   set d := (Matrix.of fun i j : Fin n => A i j).det with hd
-  have c1 := Det.detFlow_runs (hr.comp det_injective) hn hD h0
-  simp only [Function.comp_apply] at c1
-  obtain ⟨m, bound, det⟩ := c1
-  refine ⟨m, bound, det, ?_⟩
+  have det := Det.detFlow_exact (hr.comp det_injective) hn hD h0
+  simp only [Function.comp_apply] at det
+  refine ⟨det, ?_⟩
   have c2 := countOnes_runs (A := r (.det .acc)) (Z := r .Z) (ne (by decide)) (enc (W+1) d)
     (s := s[r (.det .acc) ↦ enc (W+1) d]) (by simp)
   have e2 : (s[r (.det .acc) ↦ enc (W+1) d])[r (.det .acc) ↦ []]
@@ -662,6 +720,20 @@ theorem check_exact (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List 
   · rw [length_flatten_records,length_unary,length_unary,enc_length]
     unfold checkTicks bad
     omega
+
+/-- Expose the actual time m of the determinant run, including its
+odometer. No assumption about the sign or nonvanishing of the word. -/
+theorem check_exact (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List Bool)}
+    {s : Store K} (hs : Frame r M c W tbl s) {n : ℕ} (hn : 0 < n) {A : ℕ → ℕ → ℤ}
+    (hsz : s (r (.det .size)) = unary n) (ht : s (r (.det .tab)) = (Det.records n W A).flatten) :
+    ∃ m ≤ Det.detCost n W,
+    Runs (Det.detFlow (r ∘ Reg.det)) s
+      (s[r (.det .acc) ↦ enc (W+1) (Matrix.of fun i j : Fin n => A i j).det]) m ∧
+    Runs (check r) s
+      (s[r (.det .tab) ↦ []][r (.det .size) ↦ []]
+        [r .Bad ↦ unary (bad W (Matrix.of fun i j : Fin n => A i j).det) ++ s (r .Bad)])
+      (checkTicks n W m (Matrix.of fun i j : Fin n => A i j).det) :=
+  ⟨Det.detTicks n W, Det.detTicks_le W hn, check_formula hr hs hn hsz ht⟩
 
 theorem check_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List Bool)}
     {s : Store K} (hs : Frame r M c W tbl s) {n : ℕ} (hn : 0 < n) {A : ℕ → ℕ → ℤ}
@@ -697,38 +769,69 @@ def augBad (W : ℕ) (P : ℕ → ℕ → ℤ) (qs ps : List ℕ) (k : ℕ) : �
 /-- A bound on the raw test with `n` selected columns. -/
 def rawCost (n M c W : ℕ) : ℕ := buildCost n n (c*M) W + (2*n+2) + checkCost n W + 1
 
-theorem rawTest_runs (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ → ℤ} {s : Store K}
+private theorem selected_places {M c : ℕ} {ps rs : List ℕ}
+    (hp : ∀ p ∈ ps, p < c) (hr : ∀ q ∈ rs, q < M) :
+    ∀ b ∈ (ps.map (· * M)).reverse, ∀ q ∈ rs, b+q < c*M := by
+  intro b hb q hq
+  obtain ⟨p,hp',rfl⟩ := List.mem_map.mp (List.mem_reverse.mp hb)
+  exact place_lt (hp p hp') (hr q hq)
+
+private theorem selected_build_le (W : ℕ) {M c : ℕ} {ps rs : List ℕ}
+    (hp : ∀ p ∈ ps, p < c) (hr : ∀ q ∈ rs, q < M) :
+    buildTicks W (ps.map (· * M)).reverse rs ≤ buildCost ps.length rs.length (c*M) W := by
+  have hb : ∀ b ∈ (ps.map (· * M)).reverse, b ≤ c*M := by
+    intro b hb
+    obtain ⟨p,hp',rfl⟩ := List.mem_map.mp (List.mem_reverse.mp hb)
+    exact Nat.mul_le_mul_right M (hp p hp').le
+  simpa only [List.length_reverse,List.length_map] using buildTicks_le W hb (selected_places hp hr)
+
+/-- An empty column list costs a single test. Otherwise copy the
+selected square, write its size, then check its determinant. -/
+def rawTicks (M W : ℕ) (P : ℕ → ℕ → ℤ) (qs ps : List ℕ) :=
+  if ps = [] then 1 else
+    buildTicks W (ps.map (· * M)).reverse qs.reverse + (2*ps.length+2) +
+      checkTicks ps.length W (Det.detTicks ps.length W)
+        (Matrix.of fun i j : Fin ps.length => sub P qs ps i j).det + 1
+
+theorem rawTicks_le (W : ℕ) {M c : ℕ} {P : ℕ → ℕ → ℤ} {ps qs : List ℕ}
+    (hl : qs.length = ps.length) (hp : ∀ p ∈ ps, p < c) (hq : ∀ q ∈ qs, q < M) :
+    rawTicks M W P qs ps ≤ rawCost ps.length M c W := by
+  unfold rawTicks rawCost
+  split
+  · omega
+  next h =>
+    have hb := selected_build_le W (M := M) (rs := qs.reverse) hp
+      (fun q hq' => hq q (List.mem_reverse.mp hq'))
+    rw [List.length_reverse,hl] at hb
+    have hc := checkTicks_le (Det.detTicks_le W (List.length_pos_iff.mpr h))
+      (Matrix.of fun i j : Fin ps.length => sub P qs ps i j).det
+    omega
+
+theorem rawTest_exact (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ → ℤ} {s : Store K}
     (hs : Frame r M c W (pTable M c W P) s) {ps qs : List ℕ} (hl : qs.length = ps.length)
     (hp : ∀ p ∈ ps, p < c) (hq : ∀ q ∈ qs, q < M)
     (hC : s (r .Cols) = ulist (ps.map (· * M)).reverse) (hR : s (r .Rows) = ulist qs.reverse)
     (hN : s (r .Nr) = unary qs.length) (hC' : s (r .Cols') = []) (hR' : s (r .Rows') = [])
     (ht : s (r (.det .tab)) = []) (hz : s (r (.det .size)) = []) :
-    RunsLE (rawTest r) s (s[r .Bad ↦ unary (rawBad W P qs ps) ++ s (r .Bad)])
-      (rawCost ps.length M c W) := by
+    Runs (rawTest r) s (s[r .Bad ↦ unary (rawBad W P qs ps) ++ s (r .Bad)])
+      (rawTicks M W P qs ps) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   by_cases h0 : ps = []
   · subst h0
     have e : execute (emptyCode (r .Cols)) s = (some true,s) := by
       simp [emptyCode,execute,hC]
-    refine (RunsLE.yes e (Runs.nop.le (Nat.zero_le 0))).congr rfl ?_ (by unfold rawCost; omega)
+    refine (Runs.yes e Runs.nop).congr ?_ (by simp [rawTicks])
     simp [rawBad]
   · have hn : 0 < ps.length := List.length_pos_iff.mpr h0
     have e : execute (emptyCode (r .Cols)) s = (some false,s) := by
       refine emptyCode_ne ?_
       rw [hC]
       exact ulist_ne_nil (by simpa using h0)
-    have hb : ∀ b ∈ (ps.map (· * M)).reverse, b ≤ (pTable M c W P).length := by
-      intro b hb
-      obtain ⟨p,hp',rfl⟩ := List.mem_map.mp (List.mem_reverse.mp hb)
-      rw [length_pTable]
-      exact Nat.mul_le_mul_right M (hp p hp').le
     have hbq : ∀ b ∈ (ps.map (· * M)).reverse, ∀ q ∈ qs.reverse, b+q < (pTable M c W P).length := by
-      intro b hb q hq'
-      obtain ⟨p,hp',rfl⟩ := List.mem_map.mp (List.mem_reverse.mp hb)
       rw [length_pTable]
-      exact place_lt (hp p hp') (hq q (List.mem_reverse.mp hq'))
-    have c1 := build_runs hr hs (pTable_width M c W P) hb hbq hC hC' hR hR'
+      exact selected_places hp (fun q hq' => hq q (List.mem_reverse.mp hq'))
+    have c1 := build_exact hr hs (pTable_width M c W P) hbq hC hC' hR hR'
     rw [ht,List.append_nil,raw_table hl hp hq] at c1
     have h1 := hs.update hr (x := .det .tab) (by decide) (Det.records ps.length W (sub P qs ps)).flatten
     have c2 := copyAll_runs (X := r .Nr) (Y := r (.det .size)) (T := r .T) (ne (by decide))
@@ -743,32 +846,66 @@ theorem rawTest_runs (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ 
         ps.length := by
       simp [hr',hN,hl]
     rw [e2,l2] at c2
-    have c3 := check_runs hr (h1.update hr (x := .det .size) (by decide) (unary ps.length)) hn
-      (A := sub P qs ps) (by simp) (by simp [hr'])
-    refine (RunsLE.no e (c1.seq ((c2.le le_rfl).seq c3))).congr rfl ?_ ?_
+    have c3 := (check_formula hr (h1.update hr (x := .det .size) (by decide) (unary ps.length)) hn
+      (A := sub P qs ps) (by simp) (by simp [hr'])).2
+    refine (Runs.no e (c1.seq (c2.seq c3))).congr ?_ ?_
     · funext k
       simp only [rawBad,h0,↓reduceIte]
       chain_at k [r (.det .tab),r (.det .size),r .Bad]
-    · simp only [length_pTable,List.length_reverse,List.length_map,hl]
-      unfold rawCost
-      omega
+    · simp only [rawTicks,h0,↓reduceIte,Nat.add_assoc]
+
+theorem rawTest_runs (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ → ℤ} {s : Store K}
+    (hs : Frame r M c W (pTable M c W P) s) {ps qs : List ℕ} (hl : qs.length = ps.length)
+    (hp : ∀ p ∈ ps, p < c) (hq : ∀ q ∈ qs, q < M)
+    (hC : s (r .Cols) = ulist (ps.map (· * M)).reverse) (hR : s (r .Rows) = ulist qs.reverse)
+    (hN : s (r .Nr) = unary qs.length) (hC' : s (r .Cols') = []) (hR' : s (r .Rows') = [])
+    (ht : s (r (.det .tab)) = []) (hz : s (r (.det .size)) = []) :
+    RunsLE (rawTest r) s (s[r .Bad ↦ unary (rawBad W P qs ps) ++ s (r .Bad)])
+      (rawCost ps.length M c W) :=
+  (rawTest_exact hr hs hl hp hq hC hR hN hC' hR' ht hz).le (rawTicks_le W (P := P) hl hp hq)
 
 /-- A bound on an augmented test with `n` selected columns. -/
 def augCost (n M c W : ℕ) : ℕ :=
   1 + (2*M+3) + (3*(W+1)+4 + (n*(3*(W+1)+5) + 1 + (n+1))) + buildCost n (n+1) (c*M) W +
     (2*n+2) + 1 + checkCost (n+1) W + (M+1) + (2*M+3)
 
-theorem augTest_runs (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ → ℤ} {s : Store K}
+private theorem extra_row_lt {M k : ℕ} {qs : List ℕ}
+    (hq : ∀ q ∈ qs, q < M) (hk : k < M) : ∀ q ∈ k :: qs.reverse, q < M := by
+  intro q hq'
+  rcases List.mem_cons.mp hq' with rfl | hq'
+  · exact hk
+  · exact hq q (List.mem_reverse.mp hq')
+
+/-- Push the free row and the column of ones before building the
+selected entries. Both become last in the determinant's table. -/
+def augTicks (M W : ℕ) (P : ℕ → ℕ → ℤ) (qs ps : List ℕ) (k : ℕ) :=
+  let n := ps.length
+  1 + (2*k+3) + (3*(W+1)+4 + (n*(3*(W+1)+5) + 1 + (n+1))) +
+    buildTicks W (ps.map (· * M)).reverse (k :: qs.reverse) + (2*n+2) + 1 +
+    checkTicks (n+1) W (Det.detTicks (n+1) W)
+      (Matrix.of fun i j : Fin (n+1) => augSub P qs ps k i j).det + (k+1) + (2*k+3)
+
+theorem augTicks_le (W : ℕ) {M c : ℕ} {P : ℕ → ℕ → ℤ} {ps qs : List ℕ} {k : ℕ}
+    (hl : qs.length = ps.length) (hp : ∀ p ∈ ps, p < c) (hq : ∀ q ∈ qs, q < M) (hk : k < M) :
+    augTicks M W P qs ps k ≤ augCost ps.length M c W := by
+  have hb := selected_build_le W hp (extra_row_lt hq hk)
+  rw [List.length_cons,List.length_reverse,hl] at hb
+  have hc := checkTicks_le (Det.detTicks_le W (Nat.succ_pos ps.length))
+    (Matrix.of fun i j : Fin (ps.length+1) => augSub P qs ps k i j).det
+  simp only [augTicks,augCost]
+  omega
+
+theorem augTest_exact (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ → ℤ} {s : Store K}
     (hs : Frame r M c W (pTable M c W P) s) {ps qs : List ℕ} {k : ℕ} {fr : List Bool}
     (hl : qs.length = ps.length) (hp : ∀ p ∈ ps, p < c) (hq : ∀ q ∈ qs, q < M) (hk : k < M)
     (hC : s (r .Cols) = ulist (ps.map (· * M)).reverse) (hR : s (r .Rows) = ulist qs.reverse)
     (hN : s (r .Nr) = unary qs.length) (hF : s (r .Free) = unary k ++ false :: fr)
     (hC' : s (r .Cols') = []) (hR' : s (r .Rows') = []) (ht : s (r (.det .tab)) = [])
     (hz : s (r (.det .size)) = []) :
-    RunsLE (augTest r) s
+    Runs (augTest r) s
       (s[r .Free ↦ fr][r .Free' ↦ unary k ++ false :: s (r .Free')]
         [r .Bad ↦ unary (augBad W P qs ps k) ++ s (r .Bad)])
-      (augCost ps.length M c W) := by
+      (augTicks M W P qs ps k) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   have zT := hs.empty .T (by decide)
@@ -784,20 +921,11 @@ theorem augTest_runs (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ 
   rw [e3,List.append_nil] at c3
   have s3 := s2.update hr (x := .det .tab) (by decide)
     (List.replicate (ps.length+1) (enc (W+1) 1)).flatten
-  have hb : ∀ b ∈ (ps.map (· * M)).reverse, b ≤ (pTable M c W P).length := by
-    intro b hb
-    obtain ⟨p,hp',rfl⟩ := List.mem_map.mp (List.mem_reverse.mp hb)
-    rw [length_pTable]
-    exact Nat.mul_le_mul_right M (hp p hp').le
   have hbq : ∀ b ∈ (ps.map (· * M)).reverse, ∀ q ∈ k :: qs.reverse,
       b+q < (pTable M c W P).length := by
-    intro b hb q hq'
-    obtain ⟨p,hp',rfl⟩ := List.mem_map.mp (List.mem_reverse.mp hb)
     rw [length_pTable]
-    rcases List.mem_cons.mp hq' with rfl | hq'
-    · exact place_lt (hp p hp') hk
-    · exact place_lt (hp p hp') (hq q (List.mem_reverse.mp hq'))
-  have c4 := build_runs hr s3 (pTable_width M c W P) hb hbq (by simp [hr',hC]) (by simp [hr',hC'])
+    exact selected_places hp (extra_row_lt hq hk)
+  have c4 := build_exact hr s3 (pTable_width M c W P) hbq (by simp [hr',hC]) (by simp [hr',hC'])
     (by simp [hr']) (by simp [hr',hR'])
   simp only [Function.update_self] at c4
   rw [Function.update_idem,← List.flatten_append,aug_table hl hp hq hk] at c4
@@ -821,8 +949,8 @@ theorem augTest_runs (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ 
     ((s[r .Rows ↦ ulist (k :: qs.reverse)])[r (.det .tab) ↦
       (Det.records (ps.length+1) W (augSub P qs ps k)).flatten][r (.det .size) ↦ unary ps.length])
   rw [Function.update_self,Function.update_idem,← unary_succ] at c6
-  have c7 := check_runs hr (s4.update hr (x := .det .size) (by decide) (unary (ps.length+1)))
-    (n := ps.length+1) (Nat.succ_pos _) (A := augSub P qs ps k) (by simp) (by simp [hr'])
+  have c7 := (check_formula hr (s4.update hr (x := .det .size) (by decide) (unary (ps.length+1)))
+    (n := ps.length+1) (Nat.succ_pos _) (A := augSub P qs ps k) (by simp) (by simp [hr'])).2
   have c8 := dropRun_runs (A := r .Rows) (a := k) (r := ulist qs.reverse)
     (s := ((((s[r .Rows ↦ ulist (k :: qs.reverse)])[r (.det .tab) ↦
       (Det.records (ps.length+1) W (augSub P qs ps k)).flatten])[r (.det .size) ↦
@@ -841,14 +969,26 @@ theorem augTest_runs (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ 
             (Det.records (ps.length+1) W (augSub P qs ps k)).flatten])[r (.det .size) ↦
               unary (ps.length+1)]) (r .Bad)])[r .Rows ↦ ulist qs.reverse])
     (by simp [hr',hF]) (by simp [hr',zT])
-  refine ((c1.le le_rfl).seq ((c2.le le_rfl).seq ((c3.le le_rfl).seq (c4.seq ((c5.le le_rfl).seq
-    ((c6.le le_rfl).seq (c7.seq ((c8.le le_rfl).seq (c9.le le_rfl))))))))).congr rfl ?_ ?_
+  refine (c1.seq (c2.seq (c3.seq (c4.seq (c5.seq
+    (c6.seq (c7.seq (c8.seq c9)))))))).congr ?_ ?_
   · funext x
     simp only [augBad]
     chain_at x [r .Rows,r (.det .tab),r (.det .size),r .Bad,r .Free,r .Free']
-  · simp only [length_pTable,List.length_reverse,List.length_map,List.length_cons,hl]
-    unfold augCost
-    omega
+  · simp only [augTicks,Nat.add_assoc]
+
+theorem augTest_runs (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ → ℤ} {s : Store K}
+    (hs : Frame r M c W (pTable M c W P) s) {ps qs : List ℕ} {k : ℕ} {fr : List Bool}
+    (hl : qs.length = ps.length) (hp : ∀ p ∈ ps, p < c) (hq : ∀ q ∈ qs, q < M) (hk : k < M)
+    (hC : s (r .Cols) = ulist (ps.map (· * M)).reverse) (hR : s (r .Rows) = ulist qs.reverse)
+    (hN : s (r .Nr) = unary qs.length) (hF : s (r .Free) = unary k ++ false :: fr)
+    (hC' : s (r .Cols') = []) (hR' : s (r .Rows') = []) (ht : s (r (.det .tab)) = [])
+    (hz : s (r (.det .size)) = []) :
+    RunsLE (augTest r) s
+      (s[r .Free ↦ fr][r .Free' ↦ unary k ++ false :: s (r .Free')]
+        [r .Bad ↦ unary (augBad W P qs ps k) ++ s (r .Bad)])
+      (augCost ps.length M c W) :=
+  (augTest_exact hr hs hl hp hq hk hC hR hN hF hC' hR' ht hz).le
+    (augTicks_le W (P := P) hl hp hq hk)
 
 /-- The stores of the augmented tests after `j` free rows. -/
 def augStage (r : Reg → K) (s : Store K) (g : ℕ → ℕ) (fs : List ℕ) (j : ℕ) : Store K :=
@@ -858,16 +998,26 @@ def augStage (r : Reg → K) (s : Store K) (g : ℕ → ℕ) (fs : List ℕ) (j 
 /-- A bound on the augmented tests over `f` free rows. -/
 def augsCost (f n M c W : ℕ) : ℕ := f*(augCost n M c W + 1) + 1 + (f*(2*M+4)+1)
 
-theorem augTests_runs (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ → ℤ} {s : Store K}
+def augsTicks (M W : ℕ) (P : ℕ → ℕ → ℤ) (qs ps fs : List ℕ) :=
+  scanTicks (augTicks M W P qs ps) fs
+
+theorem augsTicks_le (W : ℕ) {M c : ℕ} {P : ℕ → ℕ → ℤ} {ps qs fs : List ℕ}
+    (hl : qs.length = ps.length) (hp : ∀ p ∈ ps, p < c) (hq : ∀ q ∈ qs, q < M)
+    (hf : ∀ k ∈ fs, k < M) :
+    augsTicks M W P qs ps fs ≤ augsCost fs.length ps.length M c W :=
+  scanTicks_le (f := augTicks M W P qs ps) (xs := fs) (L := M) (b := augCost ps.length M c W)
+    (fun k hk => (hf k hk).le) (fun k hk => augTicks_le W (P := P) hl hp hq (hf k hk))
+
+theorem augTests_exact (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ → ℤ} {s : Store K}
     (hs : Frame r M c W (pTable M c W P) s) {ps qs fs : List ℕ} (hl : qs.length = ps.length)
     (hp : ∀ p ∈ ps, p < c) (hq : ∀ q ∈ qs, q < M) (hf : ∀ k ∈ fs, k < M)
     (hC : s (r .Cols) = ulist (ps.map (· * M)).reverse) (hR : s (r .Rows) = ulist qs.reverse)
     (hN : s (r .Nr) = unary qs.length) (hF : s (r .Free) = ulist fs) (hF' : s (r .Free') = [])
     (hC' : s (r .Cols') = []) (hR' : s (r .Rows') = []) (ht : s (r (.det .tab)) = [])
     (hz : s (r (.det .size)) = []) :
-    RunsLE (augTests r) s
+    Runs (augTests r) s
       (s[r .Bad ↦ unary (fs.map (augBad W P qs ps)).sum ++ s (r .Bad)])
-      (augsCost fs.length ps.length M c W) := by
+      (augsTicks M W P qs ps fs) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   have hS : ∀ j, Frame r M c W (pTable M c W P) (augStage r s (augBad W P qs ps) fs j) :=
@@ -881,16 +1031,16 @@ theorem augTests_runs (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ
     simp only [augStage,List.drop_zero,List.take_zero,List.reverse_nil,List.map_nil,
       List.sum_nil,unary_zero,List.nil_append]
     chain_at k [r .Free,r .Free',r .Bad]
-  have loop := RunsLE.loop_of (c := peekCode (r .Free)) (p := augTest r) fs.length
+  have loop := Runs.loop_of (c := peekCode (r .Free)) (p := augTest r) fs.length
     (augStage r s (augBad W P qs ps) fs) (augStage r s (augBad W P qs ps) fs)
-    (augCost ps.length M c W)
+    (fun j => augTicks M W P qs ps (fs.getD j 0))
     (fun j hj => Det.peekCode_cons (hFj j hj))
     (fun j hj => by
-      have f := augTest_runs hr (hS j) (k := fs[j]) (fr := ulist (fs.drop (j+1))) hl hp hq
+      have f := augTest_exact hr (hS j) (k := fs[j]) (fr := ulist (fs.drop (j+1))) hl hp hq
         (hf _ (List.getElem_mem hj)) (by simp [augStage,hr',hC]) (by simp [augStage,hr',hR])
         (by simp [augStage,hr',hN]) (by rw [hFj j hj]; rfl) (by simp [augStage,hr',hC'])
         (by simp [augStage,hr',hR']) (by simp [augStage,hr',ht]) (by simp [augStage,hr',hz])
-      refine RunsLE.congr f rfl ?_ le_rfl
+      refine f.congr ?_ (by rw [List.getD_eq_getElem _ _ hj])
       have e1 := take_succ_reverse hj
       have e2 : unary ((fs.take (j+1)).map (augBad W P qs ps)).sum =
           unary (augBad W P qs ps fs[j]) ++ unary ((fs.take j).map (augBad W P qs ps)).sum := by
@@ -906,14 +1056,22 @@ theorem augTests_runs (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ
   have c2 := transferAll_runs (A := r .Free') (B := r .Free) (T := r .T) (ne (by decide))
     (ne (by decide)) (ne (by decide)) fs.reverse (s := augStage r s (augBad W P qs ps) fs fs.length)
     (by simp [augStage,hr']) (by simp [augStage,hr',hs.empty .T (by decide)])
-  refine (loop.seq (c2.le le_rfl)).congr rfl ?_ ?_
-  · funext k
-    simp only [augStage,List.take_length,List.drop_length,List.reverse_reverse]
-    chain_at k [r .Free,r .Free',r .Bad]
-  · have h1 := transfer_cost (l := fs.reverse) (L := M) fun a ha =>
-      (hf a (List.mem_reverse.mp ha)).le
-    simp only [List.length_reverse] at h1
-    unfold augsCost
-    omega
+  refine (loop.seq c2).congr ?_ rfl
+  funext k
+  simp only [augStage,List.take_length,List.drop_length,List.reverse_reverse]
+  chain_at k [r .Free,r .Free',r .Bad]
+
+theorem augTests_runs (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ → ℤ} {s : Store K}
+    (hs : Frame r M c W (pTable M c W P) s) {ps qs fs : List ℕ} (hl : qs.length = ps.length)
+    (hp : ∀ p ∈ ps, p < c) (hq : ∀ q ∈ qs, q < M) (hf : ∀ k ∈ fs, k < M)
+    (hC : s (r .Cols) = ulist (ps.map (· * M)).reverse) (hR : s (r .Rows) = ulist qs.reverse)
+    (hN : s (r .Nr) = unary qs.length) (hF : s (r .Free) = ulist fs) (hF' : s (r .Free') = [])
+    (hC' : s (r .Cols') = []) (hR' : s (r .Rows') = []) (ht : s (r (.det .tab)) = [])
+    (hz : s (r (.det .size)) = []) :
+    RunsLE (augTests r) s
+      (s[r .Bad ↦ unary (fs.map (augBad W P qs ps)).sum ++ s (r .Bad)])
+      (augsCost fs.length ps.length M c W) :=
+  (augTests_exact hr hs hl hp hq hf hC hR hN hF hF' hC' hR' ht hz).le
+    (augsTicks_le W (P := P) hl hp hq hf)
 
 end HasseCounting.Stack.Minor

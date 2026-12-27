@@ -32,6 +32,7 @@ import HasseRootSetup
 import HasseGridVisits
 import HasseGridDrains
 import HasseRecursiveTrial
+import HasseUnitClock
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -418,8 +419,13 @@ def testMinors (W c : ℕ) (rows : List (List ℤ)) : Bool :=
   let r := minorIdx
   let s := storeOf [(r .Mz,unary M),(r .Cn,unary c),(r (.det .wid),unary (W+1)),
     (r .Ptab,(Minor.pTable M c W (tableOf rows)).flatten)]
-  match runFlowA (Minor.minors r) 80 1000000 s with
-  | some t => (t (r .Bad) == []) == Exec.test (ratOf rows c) &&
+  let F := Minor.minors r
+  let ks := List.range 80
+  let ticks := Minor.minorsTicks M c W (tableOf rows)
+  match simulateC ks 64 (flowProg F) (ticks / 64 + 2) 0
+      (some (F.entry some none),(ks.map s).toArray) with
+  | some (t,n) => n == ticks && n ≤ Minor.minorsCost M c W &&
+      (t (r .Bad) == []) == Exec.test (ratOf rows c) &&
       (List.range 80).all (fun k => k == r .Bad || t k == s k)
   | none => false
 
@@ -954,12 +960,16 @@ def recursiveFrame (targets : List ℤ) (answer : ℤ) (expected : ℕ) : Bool :
     (.work 0,cellWords 12 targets),(.work 10,unary 1),(.work 11,unary targets.length),
     (.work 19,ulist [3]),(.work 20,cellWords 12 [-5]),(.work 22,[true,false]),
     (.work 24,cellWords 12 [-13]),(.work 25,cellWords 12 [7,-1])]
+  let p := fun i : Alphabet targets.length =>
+    targets.reverse.getD (Exec.number targets.length i).val 0
+  let unitOk := !(targets.all (fun x => decide (x ≤ 1))) ||
+    1 + SampleSweep.Clock.unitVisit 1 1 11 targets.length (fun _ => 2) p true + 2 == expected
   let trial := fun fuel => SampleSweep.Clock.capped fuel
     (SampleSweep.Clock.frameTime (M := 1) 1 11 2 targets.length fuel (fun _ => 2) targets s)
   let fuel := 10000000
   let target := Function.update s .total (enc 12 answer)
   match runObserved (childRoute pairedRecursive) fuel s with
-  | some (u,n) => n == expected && n ≤ fuel &&
+  | some (u,n) => unitOk && n == expected && n ≤ fuel &&
       (trial 0).isNone && (trial (n-1)).isNone && trial n == some n &&
       observed.all (fun k => u k == target k)
   | none => false
@@ -1725,6 +1735,10 @@ def censusWords (m : ℕ) : List (List ℕ) :=
       Positive.finishedFrame 2 320 107143 do
     throw <| IO.userError "positive frame, quotient or restoration of older banks"
   IO.println "Matched sixteen offset clocks, six signed quotients and three positive frame clocks."
+  let pairW := Reader.pairWidth 2 3
+  unless SampleSweep.Segment.unitRoot 2 3 ([1,1,1] ++ List.replicate 8 0) ==
+      5688*pairW^2 + 206049*pairW + 839536 do
+    throw <| IO.userError "unit root at original width"
   unless Positive.recursiveFrame [] 1 45 && Positive.recursiveFrame [-1,1] 0 252 &&
       Positive.recursiveFrame [0,1] 4 5135 && Positive.recursiveFrame [2,0] 12 59878 &&
       Positive.recursiveFrame [1,1,1] 192 64833 && Positive.recursiveFrame [3,1] 320 120495 &&

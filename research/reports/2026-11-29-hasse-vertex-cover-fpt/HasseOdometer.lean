@@ -496,6 +496,46 @@ theorem sweep_control {D E B T F : K} (h : Regs D E B T F) {b m : ℕ}
   refine ⟨P, init, go, fun i hi => (step i hi).le ?_, stop⟩
   simpa only [length_unrank] using decrementTicks_le b (unrank b m (b^m-1-i))
 
+/-- Descending sweep with a separate charge at each rank. -/
+def sweepTicks (b m : ℕ) (cost : List ℕ → ℕ) :=
+  (∑ j ∈ Finset.range (b^m),
+    let w := unrank b m (b^m-1-j)
+    cost w + decrementTicks b w + 1) + 1
+
+theorem sweep_exact {D E B T F : K} (h : Regs D E B T F) {p : Flow K} {b m : ℕ} {cost : List ℕ → ℕ}
+    (hb : 0 < b^m) (G : ℕ → Store K)
+    (hD : ∀ j < b^m, G j D = ulist (unrank b m (b^m-1-j)))
+    (hDN : G (b^m) D = ulist (unrank b m (b^m-1)))
+    (hE : ∀ j ≤ b^m, G j E = []) (hB : ∀ j ≤ b^m, G j B = unary (b-1))
+    (hT : ∀ j ≤ b^m, G j T = []) (hF : ∀ j ≤ b^m, G j F = [])
+    (body : ∀ j < b^m, Runs p (G j) ((G (j+1))[D ↦ G j D])
+      (cost (unrank b m (b^m-1-j)))) :
+    Runs (sweep D E B T F p) (G 0) (G (b^m)) (sweepTicks b m cost) := by
+  obtain ⟨P, init, go, decStep, stop⟩ := sweep_control_exact h hb G hD hDN hE hB hT hF
+  have loop := Runs.loop_of (c := running F) (p := .seq p (decrement D E B T F)) (b^m) P G
+    (fun j =>
+      let w := unrank b m (b^m-1-j)
+      cost w + decrementTicks b w) go (fun i hi => (body i hi).seq (decStep i hi)) stop
+  rw [init] at loop
+  exact loop
+
+theorem sweepTicks_le {b m cap : ℕ} {cost : List ℕ → ℕ} (hb : 0 < b^m)
+    (le : ∀ w : List ℕ, w.length = m → (∀ d ∈ w, d < b) → cost w ≤ cap) :
+    sweepTicks b m cost ≤ b^m*(cap+m*(2*b+6)+5)+1 := by
+  unfold sweepTicks
+  refine Nat.add_le_add_right ?_ _
+  have bound : (∑ _j ∈ Finset.range (b^m), (cap+m*(2*b+6)+5)) =
+      b^m*(cap+m*(2*b+6)+5) := by rw [Finset.sum_const,Finset.card_range,smul_eq_mul]
+  rw [← bound]
+  refine Finset.sum_le_sum fun j _ => ?_
+  let w := unrank b m (b^m-1-j)
+  have len : w.length = m := length_unrank _ _ _
+  have price := le w len (unrank_lt_of_pow hb _)
+  have dec := decrementTicks_le b w
+  rw [len] at dec
+  change cost w + decrementTicks b w + 1 ≤ _
+  omega
+
 theorem sweep_runs {D E B T F : K} (h : Regs D E B T F) {p : Flow K} {b m cb : ℕ}
     (hb : 0 < b^m) (G : ℕ → Store K)
     (hD : ∀ j < b^m, G j D = ulist (unrank b m (b^m-1-j)))
