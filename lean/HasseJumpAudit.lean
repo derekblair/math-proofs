@@ -3037,6 +3037,177 @@ example (P : Poset) {k : ℕ} (t : Term (Fin P.code.N) (Fin k))
 
 end CompilerAudit
 
+section LocalRuleAudit
+open HasseJump.Clique
+
+/-! ### Tranche 46. Numerical enumeration and its cost (unverified) -/
+
+#check Slots.Syntax.Compiler.catalogue_mem
+#check Slots.Syntax.Compiler.rows_nd
+#check Slots.Syntax.Compiler.dense_lookup
+#check Slots.Syntax.Compiler.encode_mem
+#check Slots.Syntax.Compiler.decode_mem
+#check Slots.Syntax.Compiler.order_codes
+#check Slots.Syntax.Compiler.order_perm
+#check Slots.Syntax.Compiler.decode_code
+#check Slots.Syntax.Compiler.jointWords_perm
+#check Slots.Syntax.Compiler.fromWords_eq
+#check Slots.Syntax.Compiler.sortedLine_congr
+#check Slots.Syntax.Compiler.pts_sortedLine
+#check Slots.Syntax.Compiler.supports_small
+#check Slots.Syntax.Compiler.labelled_eq
+#check Slots.Syntax.Compiler.assemble_eq
+#check Slots.Syntax.Compiler.pts_assemble
+#check Slots.Syntax.Compiler.power_allowance
+#check Slots.Syntax.Compiler.pts_orders
+#check Slots.Syntax.Compiler.pts_rows
+#check Slots.Syntax.Compiler.LevelCost.compressRank
+#check Slots.Syntax.Compiler.check_view
+#check Slots.Syntax.Compiler.read_paint
+#check Slots.Syntax.Compiler.pts_link
+#check Slots.Syntax.Compiler.pts_contribution
+#check Slots.Syntax.Compiler.pairScan_eq
+#check Slots.Syntax.Compiler.pts_pairScan
+#check Slots.Syntax.Compiler.dispatch_eq
+#check Slots.Syntax.Compiler.pts_dispatch
+#check Slots.Syntax.Compiler.generate_eq
+#check Slots.Syntax.Compiler.pts_padded
+#check Slots.Syntax.Compiler.rules_time
+#check Slots.Syntax.Compiler.emission_time
+#check Slots.Syntax.Compiler.indexing_time
+#check Slots.Syntax.Compiler.evaluate_time
+#check Slots.Syntax.Compiler.evaluate_covers
+#check Slots.Syntax.Compiler.expression_fpt
+
+#print axioms Slots.Syntax.Compiler.catalogue_nd
+#print axioms Slots.Syntax.Compiler.rows_nd
+#print axioms Slots.Syntax.Compiler.catalogue_mem
+#print axioms Slots.Syntax.Compiler.rows_mem
+#print axioms Slots.Syntax.Compiler.lower_map
+#print axioms Slots.Syntax.Compiler.lower_rank
+#print axioms Slots.Syntax.Compiler.dense_rank
+#print axioms Slots.Syntax.Compiler.rank_lt_size
+#print axioms Slots.Syntax.Compiler.lookup_map
+#print axioms Slots.Syntax.Compiler.map_lookup
+#print axioms Slots.Syntax.Compiler.dense_lookup
+#print axioms Slots.Syntax.Compiler.token_mem
+#print axioms Slots.Syntax.Compiler.token_set
+#print axioms Slots.Syntax.Compiler.token_nd
+#print axioms Slots.Syntax.Compiler.token_length
+#print axioms Slots.Syntax.Compiler.digit_half
+#print axioms Slots.Syntax.Compiler.digit_free
+#print axioms Slots.Syntax.Compiler.encode_mem
+#print axioms Slots.Syntax.Compiler.decode_mem
+#print axioms Slots.Syntax.Compiler.order_codes
+#print axioms Slots.Syntax.Compiler.decode_code
+#print axioms Slots.Syntax.Compiler.pts_listing
+#print axioms Slots.Syntax.Compiler.pts_pinId
+#print axioms Slots.Syntax.Compiler.pts_tokens
+#print axioms Slots.Syntax.Compiler.sortedLine_congr
+#print axioms Slots.Syntax.Compiler.pts_sortedLine
+#print axioms Slots.Syntax.Compiler.pts_support
+#print axioms Slots.Syntax.Compiler.pts_palette
+#print axioms Slots.Syntax.Compiler.pts_leftPins
+#print axioms Slots.Syntax.Compiler.pts_rightPins
+#print axioms Slots.Syntax.Compiler.pts_targetPins
+#print axioms Slots.Syntax.Compiler.pts_union
+#print axioms Slots.Syntax.Compiler.supports_small
+#print axioms Slots.Syntax.Compiler.jointWords_codes
+#print axioms Slots.Syntax.Compiler.jointWords_perm
+#print axioms Slots.Syntax.Compiler.fromWords_eq
+#print axioms Slots.Syntax.Compiler.labelled_eq
+#print axioms Slots.Syntax.Compiler.assemble_eq
+#print axioms Slots.Syntax.Compiler.pts_labelled
+#print axioms Slots.Syntax.Compiler.pts_assemble
+#print axioms Slots.Syntax.Compiler.power_allowance
+#print axioms Slots.Syntax.Compiler.pts_orders
+#print axioms Slots.Syntax.Compiler.pts_rows
+#print axioms Slots.Syntax.Compiler.Check.run
+#print axioms Slots.Syntax.Compiler.Check.branch
+#print axioms Slots.Syntax.Compiler.Check.pull
+#print axioms Slots.Syntax.Compiler.Check.equiv
+#print axioms Slots.Syntax.Compiler.Check.both
+#print axioms Slots.Syntax.Compiler.Check.either
+#print axioms Slots.Syntax.Compiler.Check.neg
+#print axioms Slots.Syntax.Compiler.Check.implies
+#print axioms Slots.Syntax.Compiler.Check.iffTest
+#print axioms Slots.Syntax.Compiler.Check.natEq
+#print axioms Slots.Syntax.Compiler.Check.leq
+#print axioms Slots.Syntax.Compiler.Check.pinEq
+#print axioms Slots.Syntax.Compiler.Check.every
+#print axioms Slots.Syntax.Compiler.Check.mem
+#print axioms Slots.Syntax.Compiler.pts_lookup
+#print axioms Slots.Syntax.Compiler.LevelCost.read
+#print axioms Slots.Syntax.Compiler.LevelCost.pull
+#print axioms Slots.Syntax.Compiler.LevelCost.values
+#print axioms Slots.Syntax.Compiler.LevelCost.classes
+#print axioms Slots.Syntax.Compiler.LevelCost.compressRank
+#print axioms Slots.Syntax.Compiler.Readable.pull
+#print axioms Slots.Syntax.Compiler.Readable.flag
+#print axioms Slots.Syntax.Compiler.read_norm
+#print axioms Slots.Syntax.Compiler.field_lookup
+#print axioms Slots.Syntax.Compiler.read_row
+#print axioms Slots.Syntax.Compiler.norm_supported
+#print axioms Slots.Syntax.Compiler.check_view
+#print axioms Slots.Syntax.Compiler.check_best
+#print axioms Slots.Syntax.Compiler.check_ready
+#print axioms Slots.Syntax.Compiler.pts_extreme
+#print axioms Slots.Syntax.Compiler.pts_sources
+#print axioms Slots.Syntax.Compiler.read_paint
+#print axioms Slots.Syntax.Compiler.pts_atom
+#print axioms Slots.Syntax.Compiler.pts_link
+#print axioms Slots.Syntax.Compiler.check_same
+#print axioms Slots.Syntax.Compiler.pts_recolour
+#print axioms Slots.Syntax.Compiler.pts_contribution
+#print axioms Slots.Syntax.Compiler.eachRow_eq
+#print axioms Slots.Syntax.Compiler.pairScan_eq
+#print axioms Slots.Syntax.Compiler.pts_card
+#print axioms Slots.Syntax.Compiler.pts_eachRow
+#print axioms Slots.Syntax.Compiler.pts_cross
+#print axioms Slots.Syntax.Compiler.pts_pairScan
+#print axioms Slots.Syntax.Compiler.dispatch_eq
+#print axioms Slots.Syntax.Compiler.pts_dispatch
+#print axioms Slots.Syntax.Compiler.generate_eq
+#print axioms Slots.Syntax.Compiler.pts_padded
+#print axioms Slots.Syntax.Compiler.rules_time
+#print axioms Slots.Syntax.Compiler.emission_time
+#print axioms Slots.Syntax.Compiler.indexing_time
+#print axioms Slots.Syntax.Compiler.evaluate_time
+#print axioms Slots.Syntax.Compiler.evaluate_eq
+#print axioms Slots.Syntax.Compiler.evaluate_covers
+#print axioms Slots.Syntax.Compiler.fpt_of_charge
+#print axioms Slots.Syntax.Compiler.expression_fpt
+
+example (M : CostModel) :
+    Slots.Syntax.Within M (Slots.Syntax.charge Slots.Syntax.Compiler.allowance)
+      Slots.Syntax.Compiler.rules :=
+  Slots.Syntax.Compiler.rules_time
+
+example : FPTComputable HasseTreedepth.Param.treeModel
+    (Slots.Syntax.Compiler.byPalette fun q : Slots.Syntax.Query => q.1.1)
+    (Slots.Syntax.walk (Slots.Syntax.reduced Slots.Syntax.Compiler.emitter)) :=
+  (Slots.Syntax.Compiler.expression_fpt _).2.2.1
+
+open Slots.Syntax.Compiler in
+#eval show IO Unit from do
+  unless catalogue 1 0 == [[]] && catalogue 2 0 == [[]] &&
+      catalogue 1 2 == [[0,0],[0,1],[1,0]] &&
+      (catalogue 1 4).length == 75 && (catalogue 2 4).length == 1200 do
+    throw (IO.userError "dense joint ranks or free digits")
+  unless rows 1 1 == [[0,0],[0,1],[1,0],[1,1]] && (rows 1 2).length == 24 do
+    throw (IO.userError "degree and token ordering")
+
+open Slots.Syntax.Compiler in
+#eval show IO Unit from do
+  let b := assemble 3 [[0],[2]] (fun _ => [(1,0)])
+  unless b.1 == [[(3,4)],[(5,0)],[(5,6)],[(7,0)]] && b.2 == [(1,0),(3,2)] do
+    throw (IO.userError "paired writes and tags with a nonempty prefix")
+  let malformed := assemble 0 [[0]] (fun _ => [(9,8),(9,8)])
+  unless malformed.1 == [[(0,0),(0,0)],[(2,0)]] do
+    throw (IO.userError "saturated addresses and duplicate products")
+
+end LocalRuleAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
