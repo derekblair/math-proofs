@@ -3,6 +3,9 @@
 The writers share normalization, slot transitions and literal conventions.
 This replay groups by encoded keys and retains the old clock bits as each
 new reference. Its selector decoder takes the linker's output directly.
+The script examples use already canonical Python key tags as payloads.
+This checks field boundaries and action groups, leaving the generation
+and canonicalization of raw rows outside this comparison.
 """
 from collections import Counter
 from importlib.util import module_from_spec, spec_from_file_location
@@ -65,6 +68,115 @@ class Source(NamedTuple):
     reg: list[int] | None = None
 
 
+def script(tree, tables, maps, b, v, s, m, stats):
+    """Write local groups from the integer assembler's child labels."""
+    tape = bytearray()
+    w, k = 2*v, (m+1)**2
+    seed_width = 2+w+s+k
+    limit = (keys.key_limit(b) + seed_width + 10) << layout.attempt_bits(b)
+    weights = {node.edge: 0 for node in tree if node.edge}
+
+    def tag(n):
+        return bytes([1])*n + bytes([0])
+
+    def visit(i):
+        node = tree[i]
+        arity = len(node.children)
+        tape.extend((arity > 0, arity == 2))
+        for j in node.children:
+            visit(j)
+        start = len(tape)
+        payloads = []
+
+        def groups(rest, states):
+            if rest:
+                labels = tables[rest[0]]
+                return tag(len(labels)) + b"".join(
+                    groups(rest[1:], states+(key,)) for key, _ in labels)
+            if states:
+                choices = list(radix.slots.choices(
+                    i, tree, maps, states, weights, set(), set(), Counter()))
+            else:
+                choices = [(((radix.slots.OFF,)*b, ()), 0, 0, 1)]
+            seeds = bytearray(tag(len(choices)))
+            for key, score, take, sign in choices:
+                payloads.append(keys.tag(key))
+                seeds.extend((node.edge is not None, take))
+                seeds.extend(layout.tag(v, node.edge) if node.edge else [0]*w)
+                seeds.extend(gate.wires(s, score+(1 << (s-1))))
+                seeds.extend(gate.wires(k, sign << ((m+1)*take)))
+            return seeds
+
+        actions = groups(node.children, ())
+        tape.extend(tag(len(payloads)))
+        tape.extend(b"".join(payloads))
+        tape.extend(actions)
+        # Each non-root series costs one mark in its parent and one terminator.
+        sizes = [len(tables[j]) for j in node.children]
+        nested = sum(sizes[:1]) + (sizes[0]*sizes[1] if arity == 2 else 0)
+        cost = 4 + 2*nested + len(payloads)*(seed_width+2) + sum(map(len, payloads))
+        assert len(tape)-start+2 == cost <= limit
+        stats["script nodes"] += 1
+        stats["seed fields"] += len(payloads)
+        stats["script bits"] += cost
+
+    before = stats["script bits"]
+    visit(len(tree)-1)
+    assert len(tape) == stats["script bits"]-before <= len(tree)*limit
+    return tape
+
+
+def parse(tape, depth, b, v, s, m):
+    """Consume a single script without consulting the graph or child tables."""
+    pos = 0
+
+    def pull(n):
+        nonlocal pos
+        pos += n
+        assert pos <= len(tape)
+        return tape[pos-n:pos]
+
+    def count():
+        n = 0
+        while pull(1)[0]:
+            n += 1
+        return n
+
+    def payload():
+        start = pos
+        a, d = count(), count()
+        width = max(7*b+1, b+a+d+1).bit_length()
+        pull(2*b+d+width*(b+3*d))
+        return bytes(tape[start:pos])
+
+    def groups(level):
+        if level:
+            return [groups(level-1) for _ in range(count())]
+        edge, take = pull(2)
+        code = list(pull(2*v))
+        assert edge or not (take or any(code))
+        base = [1-edge, *pull(s), *pull((m+1)**2)]
+        return take, Source(base, code if edge else None)
+
+    def visit(fuel):
+        assert fuel > 0
+        arity = {(0, 0): 0, (1, 0): 1, (1, 1): 2}[tuple(pull(2))]
+        children = [visit(fuel-1) for _ in range(arity)]
+        return children, [payload() for _ in range(count())], groups(arity+1)
+
+    result = visit(depth)
+    return result, pos, tape[pos:]
+
+
+def attach(children, groups, refs=()):
+    """Retain empty child groups so later seed positions cannot slide."""
+    if not children:
+        yield refs, groups
+        return
+    for (_, _, ref), sub in zip(children[0], groups, strict=True):
+        yield from attach(children[1:], sub, refs+(ref,))
+
+
 class Writer(layout.BitWriter):
     def __init__(self, edges, s, v, h, stats):
         tags = [layout.tag(v, e) for e in edges]
@@ -109,29 +221,37 @@ class Writer(layout.BitWriter):
                 return j
         return len(rows)
 
-    def compile(self, tree, maps, width):
+    def compile(self, tree, maps, width, data):
         tables = {}
         initial = (radix.slots.OFF,)*width, ()
         weights = dict.fromkeys(self.edges, 0)
 
-        def visit(i):
+        def visit(i, data):
             node = tree[i]
-            children = [visit(j) for j in node.children]
-            jobs = [] if children else [(initial, (), 0, 1)]
-            if children:
-                for entries in product(*children):
-                    _, states, refs = zip(*entries, strict=True)
-                    for key, _, take, sign in radix.slots.choices(
-                            i, tree, maps, states, weights, set(), set(), Counter()):
-                        jobs.append((key, refs, take, sign))
+            subtrees, payloads, groups = data
+            children = [visit(j, sub) for j, sub in zip(node.children, subtrees, strict=True)]
+            jobs = []
+            expected = product(*children)
+            for entries, (refs, seeds) in zip(expected, attach(children, groups), strict=True):
+                if entries:
+                    _, states, direct = zip(*entries, strict=True)
+                    assert refs == direct
+                    choices = radix.slots.choices(i, tree, maps, states, weights, set(), set(), Counter())
+                    self.stats["child groups"] += 1
+                    self.stats["empty child groups"] += not seeds
+                else:
+                    choices = [(initial, 0, 0, 1)]
+                for (key, _, degree, sign), (take, x) in zip(choices, seeds, strict=True):
+                    assert degree == take
+                    assert x == self.literal(int(node.edge is None), sign << ((self.m+1)*take), node.edge)
+                    jobs.append((key, refs, take, x))
             rows = []
-            for key, refs, take, sign in reversed(jobs):
-                x = self.literal(int(node.edge is None), sign << ((self.m+1)*take), node.edge)
-                if node.edge and not take:
+            for bits, (key, refs, take, x) in zip(reversed(payloads), reversed(jobs), strict=True):
+                assert bits == keys.tag(key)
+                if x.edge is not None and not take:
                     x = self.write("skip", x, x)
                 for child in reversed(refs):
                     x = self.write("mul", child, x)
-                bits = keys.tag(key)
                 pos = self.scan(bits, rows)
                 if pos == len(rows):
                     rows.append((bits, key, x))
@@ -141,7 +261,7 @@ class Writer(layout.BitWriter):
             tables[i] = rows
             return rows
 
-        root = visit(len(tree)-1)
+        root = visit(len(tree)-1, data)
         pos = self.scan(keys.tag(initial), root)
         self.pin(root[pos][2] if pos < len(root) else self.off)
         return tables
@@ -156,10 +276,15 @@ def check(edges, bags, stats):
     s, D, A = max(1, m.bit_length())+8, len(tree), layout.attempt_bits(b)
     h = (3*D).bit_length()+A
     local = Counter()
-    actual = Writer(sorted(edges), s, v, h, local)
-    rows = actual.compile(tree, maps, b)
     expected = assembly.Writer(sorted(edges), s, Counter())
     tables = expected.compile(tree, maps, b)
+    tape = script(tree, tables, maps, b, v, s, m, local)
+    suffix = bytearray([1, 1, 0, 0, 1, 0, 1]) + tape
+    data, reads, rest = parse(tape + suffix, D, b, v, s, m)
+    assert reads == len(tape) and rest == suffix
+    assert local["script nodes"] == D and local["seed fields"] == expected.stats["jobs"]
+    actual = Writer(sorted(edges), s, v, h, local)
+    rows = actual.compile(tree, maps, b, data)
     assert actual.tape == expected.tape
     assert actual.events == [event[-1] for event in expected.events]
     assert rows.keys() == tables.keys()
@@ -200,6 +325,7 @@ def main():
     check([(0, 1), (0, 2), (0, 3)], [(0,), (0, 1), (0, 2), (0, 3)], stats)
     assert all(stats[k] for k in ("skip", "mul", "alt", "nonlocal", "empty"))
     assert (stats["trees"], stats["writes"], stats["bits"]) == (13, 3099, 2535957)
+    assert stats["empty child groups"] and stats["script bits"]
     print("Assembly", stats)
 
 
