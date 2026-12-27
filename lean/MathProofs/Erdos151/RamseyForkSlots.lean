@@ -43,8 +43,8 @@ private theorem meet_three {U V W K : Label} (u : U ⊆ K) (v : V ⊆ K) (w : W 
   obtain ⟨n,r⟩ := mem_inter.mp m
   exact ⟨a,(mem_inter.mp n).1,(mem_inter.mp n).2,r⟩
 
-theorem Fork.leaf_room (p : Fork A L x) (two : (L d).card = 2) :
-    ∃ a ∈ other (L x), (group L a).card ≤ 3 := by
+theorem Fork.leaf_witness (p : Fork A L x) (two : (L d).card = 2) :
+    ∃ a ∈ other (L x), (group L a).card ≤ 3 ∧ (L d ⊆ L x ∨ a ∈ L d) := by
   have h := p.split.rows
   obtain ⟨B,C,b,c,nb,nc,left,right⟩ := p.ends (d := d) (double_spare h two)
   let F := neighborsIn A (triples L) x
@@ -89,7 +89,7 @@ theorem Fork.leaf_room (p : Fork A L x) (two : (L d).card = 2) :
       (fun w t => by have := three w t; omega) (sub m)
     have count := card_le_card (show F ∪ B ⊆ (F ∪ B).filter fun w => a ∈ L w from
       fun w t => mem_filter.mpr ⟨t,(labels w t).2⟩)
-    exact ⟨a,m,by omega⟩
+    exact ⟨a,m,by omega,.inl inc⟩
   obtain ⟨a,u,v⟩ := not_subset.mp inc
   obtain ⟨sz,three⟩ := both c nc
   have out : d ∉ F ∪ C := fun i => by have := three d i; omega
@@ -108,6 +108,11 @@ theorem Fork.leaf_room (p : Fork A L x) (two : (L d).card = 2) :
     exact right y m u
   have bound := row_room h many uses
   rw [card_insert_of_notMem out,sz] at bound
-  exact ⟨a,mem_other.mpr v,by omega⟩
+  exact ⟨a,mem_other.mpr v,by omega,.inr u⟩
+
+theorem Fork.leaf_room (p : Fork A L x) (two : (L d).card = 2) :
+    ∃ a ∈ other (L x), (group L a).card ≤ 3 := by
+  obtain ⟨a,m,small,_⟩ := p.leaf_witness two
+  exact ⟨a,m,small⟩
 
 end Erdos151.MarkSums.TripleBlocks
