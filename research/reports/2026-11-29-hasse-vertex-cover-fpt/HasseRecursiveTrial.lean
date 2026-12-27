@@ -3,7 +3,7 @@ import HasseClockCutoff
 
 /-! Executable root measurements from the input. Use the same fuel for
 each local observation and test the reconstructed duration at the end.
-The operand bound enters the termination proof only. -/
+The table production bound enters the termination proof only. -/
 namespace HasseCounting.Stack.SampleSweep
 open HasseVertexCoverFPT CoMoMRecursiveEvaluator CoMoMActualStep CoMoMGenericMinors
 set_option maxRecDepth 7000
@@ -29,7 +29,7 @@ private theorem frame_agree (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
     let m := fun _ : Slot (Points.order I j) => 1
     let s := full (countedRoot I j t [] [])
     let xs := ((Loop.roundCensus I j).map (fun x : ℕ => (x : ℤ))).reverse
-    let limit := pairedRecords.tables.cells.operands.budget.time I
+    let limit := pairedRecords.tables.budget.time I
     Agree fuel (frameTime h w t r fuel m xs s)
       (1 + visit _ w limit r (perturb (Points.roundD I j) (Points.roundB I j) t)
         m (Points.roundP I j) (marked s) true + 2) := by
@@ -61,7 +61,7 @@ private theorem frame_agree (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
   let z := fun (k : Slot (Points.order I j)) => sampleEntry h t k.val a
   have hd : ∀ k i, D k (.inl i) = d k i := fun k i => col.columns k (.inl i)
   have hz : ∀ k, D k (active (Alphabet a)) = z k := fun k => col.columns k (active (Alphabet a))
-  obtain ⟨cells,_⟩ := pairedRecords.tables.cells.operands.run I j hj hv ho t ht [] []
+  have cells := pairedRecords.tables.run I j hj hv ho t ht [] []
     a D b p v reach l hp d z hd hz
   exact finish_agree (d := Dot.ticks (width I - 1) (v Reg.core).length a b) cells
 

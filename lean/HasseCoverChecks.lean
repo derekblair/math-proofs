@@ -787,6 +787,20 @@ def shiftedDot : Bool :=
   check Dot.atOffset (Dot.offsetCost 6 1 4 1 5) (Function.update s (.work 3) (ulist [2]))
     (Function.update s .a (enc 7 51))
 
+/-- Compare the arithmetic table clock with both determinant runs.
+Use integer cofactors to check both words even after truncation. -/
+def tableClock (w i : ℕ) (A B : List (List ℤ)) : Bool :=
+  let n := A.length
+  let z := initial [(.pw,unary (w+1)),(.work 37,unary i),(.work 24,[false,true])]
+  let start := SystemTables.prepared z n w (tableOf A) (tableOf B)
+  let target := Function.update (Function.update z .a (enc (w+1) (laplace n B)))
+    .b (enc (w+1) ((i+1 : ℤ) * laplace n A))
+  match runObserved SystemTables.finish (SystemTables.finishTicks n w i) start with
+  | none => false
+  | some (u,c) => c == SystemTables.finishTicks n w i &&
+      SystemTables.afterTables w i start == c + quotientTicks w u &&
+      observed.all (fun k => u k == target k)
+
 /-- Distinguish rows from columns using one bit per record. -/
 def nonzeroBit (src dst : SampleSweep.Reg) : Flow SampleSweep.Reg :=
   .step (.take src fun
@@ -1726,6 +1740,11 @@ def censusWords (m : ℕ) : List (List ℕ) :=
       Positive.pairedRecord 9 4 0 435 && Positive.pairedRecord 9 5 (-13) 774 &&
       Positive.pairedRecord 9 6 0 (-1596) && Positive.pairedRecord 9 7 39 1995 do
     throw <| IO.userError "paired CE and PC entries, replacement and restoration"
+  unless Positive.tableClock 3 2 [[-17]] [[16]] &&
+      Positive.tableClock 5 0 [[1,-2],[3,1]] [[2,1],[1,-2]] &&
+      Positive.tableClock 5 1 [[-9,2],[0,3]] [[-4,1],[8,2]] &&
+      Positive.tableClock 3 3 [[19,0,1],[1,3,2],[1,1,1]] [[0,-3,1],[2,7,1],[1,1,-5]] do
+    throw <| IO.userError "determinants, table decoding or quotient signs"
   unless Positive.scalarCell && Positive.solvedCell do
     throw <| IO.userError "paired traversal or successor quotient"
   unless (List.range 4).all (fun M => (List.range 4).all (Positive.offsetClock M)) &&

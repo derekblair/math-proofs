@@ -3,7 +3,7 @@ import HasseRecursiveClock
 /-! A timeout in any charged local observation puts the entire sum
 above the trial budget. Rejected offsets and untaken branches need
 no observation. This lets a trial use a much smaller limit than the
-a priori operand bound. -/
+a priori table production bound. -/
 namespace HasseCounting.Stack.SampleSweep.Clock
 open CoMoMRecursiveEvaluator CoMoMActualStep CoMoMContraction Odometer
 set_option maxRecDepth 6000
@@ -81,7 +81,7 @@ theorem finish_agree {D : Fin M → Alphabet (r+1) → ℚ} {m : Fin M → ℕ}
     {p : Alphabet (r+1) → ℤ} {s : Store Reg} {l : ℕ}
     {coeff : Fin M → Alphabet r → ℤ} {zeta : Fin M → ℤ}
     {assemble : Flow Reg} {d : ℕ}
-    (cells : CellAssembly assemble limit w l D m p s coeff zeta) :
+    (cells : SystemTables.Assembly assemble limit w l D m p s coeff zeta) :
     let v := scalarStore s m D p w
     let F := levelCell D m (subTarget p)
     Agree fuel (FinishClock.ticks assemble d fuel w l v F)
@@ -91,8 +91,8 @@ theorem finish_agree {D : Fin M → Alphabet (r+1) → ℚ} {m : Fin M → ℕ}
   refine Agree.same.add (Agree.add (levels_agree 0 l ?_) Agree.same)
   intro i t _ hit j hj ok k
   rw [Nat.zero_add] at hit
-  obtain ⟨_,run⟩ := cells i t hit j hj ok k
-  exact observe_agree run (quotientTicks w)
+  obtain ⟨_,_,_,_,_,_,run⟩ := cells i t hit j hj ok k
+  exact observe_agree run (SystemTables.afterTables w i)
 
 private theorem fill_agree {m : Fin M → ℕ} {f g : ℕ → Fin M → ℕ}
     (h : ∀ j < (M+1)^r, deg (roundOffset M r j) ≤ M →

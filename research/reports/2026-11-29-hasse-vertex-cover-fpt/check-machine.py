@@ -610,7 +610,8 @@ def source_state():
         "check_grid.py", "check_grid_setup.py", "check_grid_det.py", "check_grid_minors.py",
         "check_grid_growth.py", "check_bank_profile.py", "check_unit_clock.py", "check_unit_replay.py",
         "check_successor_clock.py", "check_successor_replay.py",
-        "check_recursive_clock.py", "le-vertex-cover-fpt.py"))
+        "check_recursive_clock.py", "check_grid_absolute.py", "check_dot_clock.py",
+        "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),
             "sources": {str(p.relative_to(root)): sha256(p.read_bytes()).hexdigest()

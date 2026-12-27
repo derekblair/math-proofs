@@ -1,9 +1,10 @@
 import HasseUnitTargets
 import HasseFlowReplay
+import HasseTableClock
 
 /-! A positive frame, from the filled initial bank to the answer word.
-The observations are local. At each visited cell run just the assembler
-and read the signs of its two outputs. The final dot product uses the
+At each visited cell observe only the table producer. Use the written
+records to price both determinants and the division. The dot product uses the
 slot vector, column index, core size and width. No local runs remain
 on a frame whose active target is one. -/
 namespace HasseCounting.Stack.SampleSweep
@@ -63,7 +64,7 @@ variable {M r w R B n u : ℕ} {D : Fin M → Alphabet (r+1) → ℚ}
 actual position within the sweep. -/
 def cellTimes (assemble : Flow Reg) (limit w : ℕ) (v : Store Reg)
     (F : ℕ → (Alphabet r → ℕ) → Fin M → ℤ) : CellTicks M :=
-  fun i t j k => observe assemble limit (quotientTicks w)
+  fun i t j k => observe assemble limit (SystemTables.afterTables w i)
     (visitCell (atLevel v (w+1) F i t) (w+1) (F (i+1)) j k)
 
 def ticks (assemble : Flow Reg) (d limit w l : ℕ) (v : Store Reg)
@@ -87,11 +88,12 @@ theorem exact_run (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B
     (coeff : Fin M → Alphabet r → ℤ) (zeta : Fin M → ℤ)
     (hd : ∀ k j, D k (.inl j) = coeff k j) (hz : ∀ k, D k (active (Alphabet r)) = zeta k)
     {assemble dot : Flow Reg} {d limit : ℕ}
-    (cells : CellAssembly assemble limit w l D m p s coeff zeta)
+    (hi : SystemTables.High s 40)
+    (cells : SystemTables.Assembly assemble limit w l D m p s coeff zeta)
     (last : ExactDot dot d w l D m p s zeta) :
     let v := scalarStore s m D p w
     let F := levelCell D m (subTarget (⇑p))
-    Runs (finishLevels prepareLevels (.seq assemble finishCell)
+    Runs (finishLevels prepareLevels (.seq (.seq assemble SystemTables.finish) finishCell)
         (closeLevel (.seq dot (copyActive b))))
       (filled v m (inactiveD D) (subTarget (⇑p)) w ((M+1)^r))
       (answerWord (down s w p) w (Exec.point (r+1) D m p).num)
@@ -119,15 +121,21 @@ theorem exact_run (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B
     rw [atLevel,levelBits_zero,filled,unary_zero]
   rw [← init] at pre
   have levels := levelLoop_exact (ticks := cellTimes assemble limit w v F)
-    (kernel := .seq assemble finishCell) F shape.sweep emit empty 0 l (by
+    (kernel := .seq (.seq assemble SystemTables.finish) finishCell) F shape.sweep emit empty 0 l (by
       intro i t _ hit j hj ok k
       rw [Nat.zero_add] at hit
       let idx : Unknown (Alphabet r) (Fin M) := (k,⟨roundOffset M r j,by simpa using ok⟩)
       let z := visitCell (atLevel v (w+1) F i t) (w+1) (F (i+1)) j k
-      obtain ⟨row,c,le,run⟩ := cells i t hit j hj ok k
-      obtain ⟨div,_⟩ := orderedDivide_exact row room h hk i (by omega)
+      obtain ⟨N,rows,cols,A,B',valid,c,le,run⟩ := cells i t hit j hj ok k
+      have pos : 0 < N := (Nat.zero_le _).trans_lt (cols.symm idx).isLt
+      have scratch : SystemTables.Scratch z w i := SystemTables.visit_scratch D layout hi F i t j k
+      have operands := valid.operands z (w+1)
+      have done := (SystemTables.finish_exact scratch pos A B').congr operands rfl
+      obtain ⟨div,_⟩ := orderedDivide_exact (cols.symm.trans rows) room h hk i (by omega)
         idx coeff zeta hd hz z (shape.cellScratch.visit _ F i t j k)
-      exact (run.seq div).congr rfl (observe_eq run le (quotientTicks w)).symm)
+      refine ((run.seq done).seq div).congr rfl ?_
+      rw [cellTimes,observe_eq run le,SystemTables.afterTables_prepared scratch pos,operands,
+        Nat.add_assoc])
   rw [Nat.zero_add] at levels
   let x := fun q : Unknown (Alphabet r) (Fin M) => F l q.2.val q.1
   let num := FrameSolve.dot m zeta x ⟨0,by simp [deg]⟩
@@ -144,11 +152,11 @@ theorem exact_run (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B
 
 end FinishClock
 
-/-- Only assembly uses the simulation limit. The final dot product
+/-- Only table production uses the simulation limit. The final dot product
 has the same duration for all point and bank values. -/
 def pairedFinishTicks {M r : ℕ} (limit w l h : ℕ) (m : Fin M → ℕ) (v : Store Reg)
     (F : ℕ → (Alphabet r → ℕ) → Fin M → ℤ) :=
-  FinishClock.ticks (.seq (SystemTables.produce SystemTables.pairedFlow) SystemTables.finish)
+  FinishClock.ticks (SystemTables.produce SystemTables.pairedFlow)
     (Dot.ticks w h r m) limit w l v F
 
 theorem pairedFinish_exact (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
@@ -160,7 +168,7 @@ theorem pairedFinish_exact (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
     let w := width I - 1
     let l := (P (active (Alphabet r))).toNat - 1
     let v := scalarStore s m D P w
-    let limit := pairedRecords.tables.cells.operands.budget.time I
+    let limit := pairedRecords.tables.budget.time I
     Runs SystemTables.pairedFinish
       (filled v m (inactiveD D) (subTarget P) w
         ((HasseFixedCoreCount.bound (Points.order I j)+1)^r))
@@ -189,13 +197,14 @@ theorem pairedFinish_exact (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
   let z := fun (k : Slot (Points.order I j)) => sampleEntry h t k.val r
   have hd : ∀ k i, D k (.inl i) = d k i := fun k i => data.columns k (.inl i)
   have hz : ∀ k, D k (active (Alphabet r)) = z k := fun k => data.columns k (active (Alphabet r))
-  obtain ⟨cells,_⟩ := pairedRecords.tables.cells.operands.run I j hj hv ho t ht rest out
+  have cells := pairedRecords.tables.run I j hj hv ho t ht rest out
     r D m _ s reach l hp d z hd hz
   have hm : HasseFixedCoreCount.bound (Points.order I j) ≤ 2*h+2 := by
     unfold HasseFixedCoreCount.bound
     exact le_of_eq (by rw [show (Points.order I j).length = h from Points.pick_length I j])
   have last := dotNumerator_exact layout data hm l z hz
   rw [data.coreSize,length_unary]
-  exact FinishClock.exact_run ready hk (sampleWidth_ok h I.n) layout free l hp d z hd hz cells last
+  exact FinishClock.exact_run ready hk (sampleWidth_ok h I.n) layout free l hp d z hd hz
+    (SystemTables.high_of_reach I j t rest out reach) cells last
 
 end HasseCounting.Stack.SampleSweep

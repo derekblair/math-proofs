@@ -4,8 +4,8 @@ import HasseFinishClock
 
 /-! Reconstruct a root time by recursion on alphabet size. Both the
 scalar call and every shifted slot call have strictly smaller alphabet.
-The only observed flow is the successor assembler, including both
-determinants. The recursion never times a child by running it. -/
+The only observed flow produces the two successor tables. Their
+determinants and the division are priced from the table records. -/
 namespace HasseCounting.Stack.SampleSweep.Clock
 open Reg Arith CoMoMRecursiveEvaluator CoMoMActualStep CoMoMContraction
 set_option maxRecDepth 6000

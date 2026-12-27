@@ -1,4 +1,5 @@
 import HasseRecursiveTrial
+import HasseGridVisits
 
 /-! On a census with entries at most one, positive frames close their
 initial bank. Their times need no matrix, point, store or observation
@@ -139,14 +140,22 @@ def mixedOrder (I : Input) (d : Cut) :=
     (nodes I).length * unitRoot (Exec.core I).length I.n xs
   else timedOrder I d
 
+def sharedFormula (h n : ℕ) :=
+  splitGridTicks h n + rootFixed h n + reconstructionTicks h n
+
+theorem sharedFormula_eq (h n : ℕ) : sharedFormula h n = sharedTicks h n := by
+  rw [sharedFormula,sharedTicks,gridTicks_split]
+
 theorem mixed_times (I : Input) (pos : 0 < (Exec.core I).length)
     (lt : (Exec.core I).length < I.n) :
     let w := (automatic I).result
     (pairedLiteral I).result.last = outside w.last w.cuts +
         (w.cuts.map (mixedOrder I)).sum +
-        (Exec.candidates I).card * sharedTicks (Exec.core I).length I.n ∧
+        (Exec.candidates I).card * sharedFormula (Exec.core I).length I.n ∧
     (adaptiveLiteral I).result.last =
       (pairedLiteral I).result.last + (Exec.candidates I).card * offset I := by
+  dsimp only
+  rw [sharedFormula_eq]
   apply literal_times_common I pos lt (mixedOrder I) (sharedTicks (Exec.core I).length I.n)
   intro d valid
   have same : mixedOrder I d = perOrder I d := by

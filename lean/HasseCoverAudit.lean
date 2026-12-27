@@ -223,6 +223,7 @@ import HasseRecursiveClock
 import HasseRootRecurrence
 import HasseClockCutoff
 import HasseRecursiveTrial
+import HasseTableClock
 import HasseUnitClock
 
 /-! Run against fresh copies of the two standalone report trees.
@@ -333,7 +334,7 @@ open Lean
     `HasseRecursiveClock,
     `HasseRootRecurrence,
     `HasseClockCutoff,
-    `HasseUnitClock, `HasseRecursiveTrial]
+    `HasseUnitClock, `HasseTableClock, `HasseRecursiveTrial]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -3100,3 +3101,6 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.perOrder_unit
 #print axioms HasseCounting.Stack.SampleSweep.Segment.recursiveTicks_unit
 #print axioms HasseCounting.Stack.SampleSweep.Segment.splitGridTicks_le
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.afterTables_prepared
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.records_readTable
+#print axioms HasseCounting.Stack.SampleSweep.Segment.sharedFormula_eq

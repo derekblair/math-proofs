@@ -41,7 +41,7 @@ namespace Segment
 noncomputable def recursiveTicks (I : Input) (j t : ℕ) (rest : List ℕ) (out : List Bool) :=
   let M := HasseFixedCoreCount.bound (Points.order I j)
   let w := width I - 1
-  let fuel := pairedRecords.tables.cells.operands.budget.time I
+  let fuel := pairedRecords.tables.budget.time I
   let V := Clock.visit M w fuel (types (Points.order I j).length)
     (perturb (Points.roundD I j) (Points.roundB I j) t) (fun _ => 1)
     (Points.roundP I j) (marked (full (countedRoot I j t rest out)))
@@ -56,7 +56,7 @@ theorem rootFlow_exact (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
     Runs rootFlow s (s[total ↦ enc (width I) (numerator I j t)]) (recursiveTicks I j t rest out) := by
   intro s
   let w := width I - 1
-  let fuel := pairedRecords.tables.cells.operands.budget.time I
+  let fuel := pairedRecords.tables.budget.time I
   have plan := Clock.visit_plan (seed := BankSeed I j t rest out) (w := w) (limit := fuel)
     (by unfold HasseFixedCoreCount.bound; omega)
     (by
