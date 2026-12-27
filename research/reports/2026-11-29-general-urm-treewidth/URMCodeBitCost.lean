@@ -3,8 +3,8 @@ import URMCodePayload
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 open KeyBits Routing Finset
 
-/-- Cost up to the last write of the compact stream. The compact
-readback and the staging of the child buses are separate operations. -/
+/-- Cost through the last bank and raw stop. Popping the stack
+and staging the child buses are separate operations. -/
 def FilterCost (h d count price : ℕ) (u : Tally (List Bool)) :=
   u.gates = clockCost h d count + count*price ∧
   u.traffic = bankTraffic h d count + 2*streamSize h d count + u.value.length ∧

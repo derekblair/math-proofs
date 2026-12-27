@@ -41,12 +41,12 @@ theorem pump_eq (top : Bus d) (last : Strip d) (cs : List (Code (Pins a E)))
   | cons x cs ih =>
     rw [List.map_cons,Pulses] at tr
     obtain ⟨rfl,more⟩ := tr
-    rw [pump_more,screenOne_eq a f]
     have run := ih _ more (ok.advance (by decide : false ≠ true))
+    rw [pump_more,screenOne_eq a f,run]
     cases e : (gate (fields a f d x)).value <;>
-      simp only [advanceBank,e,Bool.false_eq_true,if_true,if_false,List.filter_cons,
+      simp only [e,Bool.false_eq_true,if_true,if_false,List.filter_cons,
         List.map_cons,List.sum_cons,List.length_cons,List.reverse_cons,List.append_assoc,
-        List.singleton_append,streamSize_succ,Nat.succ_mul,run] <;>
+        List.singleton_append,streamSize_succ,Nat.succ_mul] <;>
       congr 1 <;> omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen

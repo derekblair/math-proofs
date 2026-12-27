@@ -67,7 +67,7 @@ theorem pump_reload (v : Bank d) (ok : Ready h v) (k : ℕ → Tally (List Bool)
 theorem pump_more (top : Bus d) (xs : Strip d) (ok : Ready h (top,false,xs))
     (acc : Tally (List Bool)) :
     pump gate (top,false,xs) ok acc =
-      pump gate (advanceBank (top,false,xs)) (ok.advance (by decide : false ≠ true))
+      pump gate (top,(roll top xs).value) (ok.advance (by decide : false ≠ true))
         (screenOne gate acc (h*(10*d+6)) (2*bankWidth h d) (emit [] (true::payload xs))) := by
   rw [pump,dif_neg (by decide : false ≠ true)]
   have price : (roll top xs).gates = h*(10*d+6) := by

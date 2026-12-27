@@ -34,6 +34,22 @@ extra stop above space for all proposals, whichever is smaller. -/
 def tapeReserve (h d n m : ℕ) :=
   min (streamSize h d n) (m*(h*d+1)+(h*d+1))
 
+theorem reserve_record (h d n m : ℕ) :
+    h*d+1 ≤ tapeReserve h d (n+1) m := by
+  rw [tapeReserve,streamSize_succ]
+  exact le_min (by omega) (by omega)
+
+theorem reserve_step (h d n m : ℕ) (keep : Bool) :
+    (if keep then h*d+1 else 0) + tapeReserve h d n m ≤
+      tapeReserve h d (n+1) (if keep then m+1 else m) := by
+  have raw : tapeReserve h d n m ≤ streamSize h d n := min_le_left _ _
+  have kept : tapeReserve h d n m ≤ m*(h*d+1)+(h*d+1) := min_le_right _ _
+  unfold tapeReserve at raw kept ⊢
+  rw [streamSize_succ]
+  apply le_min
+  · split <;> omega
+  · cases keep <;> simp only [Bool.false_eq_true,if_true,if_false,Nat.succ_mul] <;> omega
+
 theorem pump_room (top : Bus d) (last : Strip d) (cs : List (Code (Pins a E)))
     (s : Phase d) (tr : Pulses top (cs.map (encodeStrip d (layout a f))) s (true,last))
     (cap : ℕ) (acc : Tally (List Bool))
@@ -45,23 +61,32 @@ theorem pump_room (top : Bus d) (last : Strip d) (cs : List (Code (Pins a E)))
     change s = (true,last) at tr
     subst s
     apply TapeRoom.stop
-    simp only [tapeReserve,streamSize,List.filter_nil,List.length_nil,zero_mul,zero_add] at space
-    omega
+    have one : 1 ≤ tapeReserve (b+q) d 0 0 := by
+      unfold tapeReserve streamSize
+      simp only [zero_mul,zero_add]
+      exact le_min le_rfl (by omega)
+    simp only [List.filter_nil,List.length_nil] at space
+    exact (Nat.add_le_add_left one acc.value.length).trans space
   | cons x cs ih =>
     rw [List.map_cons,Pulses] at tr
     obtain ⟨rfl,more⟩ := tr
     apply TapeRoom.more
-    · simp only [emit_spec,List.length_append,List.length_nil,List.length_cons,payload_length]
-      simp only [tapeReserve,List.length_cons,streamSize_succ] at space
-      omega
+    · simp only [emit_spec,List.length_append,List.length_nil,List.length_cons,payload_length,
+        Nat.add_zero]
+      rw [List.length_cons] at space
+      exact (Nat.add_le_add_left (reserve_record (b+q) d cs.length _) acc.value.length).trans space
     · have width : (roll top (encodeStrip d (layout a f) x)).value.2.length = b+q := by
         simp only [roll_length,encodeStrip,layout,List.length_map,(positions_spec b q).2.2]
       rw [reload_eq (b+q) (top,(roll top (encodeStrip d (layout a f) x)).value) width]
       apply ih _ more
-      rw [screenOne_length a f]
+      rw [screenOne_length a f,Nat.add_assoc]
+      have bound := reserve_step (b+q) d cs.length
+        (cs.filter (fun y => (gate (fields a f d y)).value)).length
+        (gate (fields a f d x)).value
+      apply le_trans (Nat.add_le_add_left bound acc.value.length)
       cases e : (gate (fields a f d x)).value <;>
-        simp only [tapeReserve,List.filter_cons,e,Bool.false_eq_true,if_true,if_false,
-          List.length_cons,streamSize_succ,Nat.succ_mul] at space ⊢ <;> omega
+        simpa only [List.filter_cons,e,Bool.false_eq_true,if_true,if_false,List.length_cons]
+          using space
 
 /-- The actual initial bank and stack of the filter. The cardinalities
 in the bound play no role in running either loop. -/
@@ -89,5 +114,7 @@ theorem filter_room (A : Finset (Code (Pins a E)))
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.screenOne_length
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.reserve_record
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.reserve_step
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.pump_room
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.filter_room

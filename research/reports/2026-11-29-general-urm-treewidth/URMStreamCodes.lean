@@ -6,8 +6,8 @@ variable {β E : Type} [Fintype E] [DecidableEq E] {b q d : ℕ}
     (a : Fin b → Bool) (f : Fin q ≃ E)
     (A : Finset (Summary.Bits.Code (Summary.Bits.Pins a E)))
 
-/-- Read admitted words directly into the trial fold. The counters
-on the input already include generation, screening and compact writes. -/
+/-- Pop admitted words directly into the trial fold. The counters
+already include bank reloads, generation, screening and stack writes. -/
 def drive (fit : Fintype.card (Summary.Bits.Pins a E) < 2^d)
     (u : Tally (List Bool)) (ok : AdmittedTape a f A d u.value)
     (trial : ↥A → Output β) (step : β → Block b → Block b) : Tally (Block b) :=
