@@ -1104,7 +1104,7 @@ tags, each marked record of length $j$ costs $j+1$ decisions.
 This fits its [existing position](URMTableCollection.lean).
 An initial raw stack of $R$ bits including the stop thus takes
 [exactly](URMTableRawTotals.lean) $R+r$ decisions to read.
-The new check on the entire collection uses neither the raw
+The check on reading and insertion uses neither the raw
 dimensions nor the lengths of the probed records.
 
 At [pop boundaries](URMTableSpace.lean) the raw stack and table
@@ -1137,7 +1137,10 @@ action groups. A table prefix alone gives no bound on the tags.
 Every row stored by the producer satisfies $u,v\le3b$. This
 guarantee holds for every remaining suffix of rows and survives
 reversal. The [word pass](URMTableChildTurn.lean) can therefore
-use the raw reader on each marked row in both directions.
+use the raw counters on each marked row in both directions.
+The [reader](URMTableRelay.lean) retains each one while advancing
+the word, closes the tag with a zero and reuses the fixed buffer.
+Both passes preserve the original record and need no tag countdown.
 
 For a table of $L_X$ bits including the stop and $a$ rows, the
 [two passes](URMTableChildRewind.lean) use $4L_X$ transfers,
@@ -1275,6 +1278,26 @@ of the reference transition. The [drain](URMStreamWordNode.lean)
 returns the same parent tape and charges raw and probe arithmetic
 once, even at a join that repeatedly scans the right child.
 
+The [tag writer](URMTableTagWriter.lean) adds the all-ones word
+to a dimension word and emits the carry. A one leaves the old
+value minus one in the low word. A zero ends the tag. Thus the
+two [output fields](URMTableTagFields.lean) take $s=u+v+2$
+tests and $5ds$ gates, even when either dimension is zero.
+The [raw writer](URMStreamBlock.lean) shares one result between
+the stack and the description. [Collection](URMTableWordStack.lean)
+and [linking](URMStreamTagLink.lean) each generate the tags of
+the canonical key. Both dimensions survive normalization.
+Even with fewer jobs than payloads the [description reserve](URMStreamTagReserve.lean)
+pays for every linked pair. The fixed root key has two constant
+zero tags.
+
+These three charges fit the [raw position](URMTableCollection.lean).
+Its reader and the writers take $4s+k+2\le4K_b+2$ decisions.
+The [extra gate bound](URMTableTagPrice.lean) is
+$J_{\rm vis}\theta_b$ with $\theta_b=15d(6b+2)$, since each visit
+emits at most once. This counts duplicates. It leaves the cost of
+supplying the dimension words and retaining writer contents open.
+
 The [linker](URMStreamLink.lean) reads the description and assembles
 each subtree in one traversal. At a join the right subtree receives
 the buffer left by the left subtree. The [field readers](URMStreamFields.lean)
@@ -1366,10 +1389,11 @@ and discards the entry.
 
 The [table traversal](URMForestAcross.lean) preserves multiplicity.
 [Forest.build_all_carries](URMForestProducer.lean) covers the raw
-and child carry tests in the original allowance. [Forest.wordRead_eq](URMForestWordInput.lean)
+and child carries and all three tag writers in the original test allowance. [Forest.wordRead_eq](URMForestWordInput.lean)
 identifies the complete value and transfer count with the
 [earlier reader](URMForestInput.lean) on any string. It adds the
-raw, probe and child gates and the raw and child carry tests of the decoded tree.
+raw, probe and child gates, the raw and child carry tests and the
+output tag charges of the decoded tree.
 [Forest.scan_solver](URMForestSolver.lean) transfers the
 optimum, histogram and indexing results on valid encodings under
 the same weight and mask hypotheses. [Forest.wordPrepare_bounds](URMForestWordInput.lean)
@@ -1382,7 +1406,7 @@ gives the formulas.
 The full bit-time proof remains written only. Open costs include
 representing the raw and description writers and their captured bits, local
 linker lists, physical stacks, buffers in the raw and child readers,
-regenerating unary tags on output, dispatch on decoded counts,
+routing dimension words, dispatch on decoded counts,
 indexed buffer access, dimension
 arithmetic in the description reader, other list and call
 stack operations, constructing circuits for decoded dimensions,
@@ -1390,7 +1414,7 @@ wiring and fan-out. Other loops, routing inputs, local values,
 remaining constant banks, variable-length transfers and storage
 also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-includes the child word passes and revised walk bounds. The 44-page PDF at
+includes the tag writers, child passes and revised walk bounds. The 44-page PDF at
 `e4c75fa0895d` awaits a coordinator rebuild.
 
 ### Finite checks
@@ -1451,12 +1475,17 @@ A second check ran all 2,061 bounded tag pairs for $0\le b\le8$,
 with a suffix. All 117 cases with $v=3b$ attained the probe bound.
 Only the nine with maximum key length attained the raw gate bound.
 Across this grid the raw reader used 23,799,370 gates and 467,165
-carry tests. It also recovered all payloads and suffixes on 195
+carry tests. The output loops preserved the suffix and fixed bits
+using 42,894 tests and 1,264,720 gates for one generation per pair.
+A further 1,022 cases varied the first count through 510 with two
+suffixes at zero capacity using the general field width.
+The raw reader also recovered all payloads and suffixes on 195
 small frames. The fixed loop consumed 30,686 bits with 38,560
 carry tests on 7,874 cases, including 4,817 truncated sources.
 The audit checked exact charges
 and suffix preservation in 23,058 insertions with 17,136 hits,
-and 370 stack and table round trips. Reading the 908 stored rows
+and 370 stack and table round trips. Their 1,656 collection keys
+took 153,310 gates and 7,688 tests for tags. Reading the 908 stored rows
 on those round trips used 1,487,040 gates and 43,956 carry tests.
 All 3,213 suffix scans matched the predicted intermediate
 reversal and restored the input, with 352,296 reads, 352,296
@@ -1492,22 +1521,25 @@ In each trial order the writers reproduced all 152,043 description
 bits. Direct assembly from these bits agreed with the separate
 parser and assembler on register events, clock and program. The
 totals below include this write and read, 18,735 framing tests,
-the raw stack, collection, child scans and code loops. Python
+the raw stack, collection, child scans, code loops and output tags.
+The raw, collection and linker writers each processed 2,042 rows
+with 141,865 gates and 5,723 carry tests. All three together add
+425,595 gates and 17,169 tests. Python
 buffers recovered rows and trial outputs for the forward comparison
 and may move suffix bytes internally. The figures count the modeled
 bit operations.
 
 | Order | Key comparisons | Probe width gates | Reads | Writes | Control tests |
 |---|---:|---:|---:|---:|---:|
-| Array | 81,978 | 160,079,575 | 18,575,867 | 18,655,641 | 17,099,343 |
-| Gap | 81,990 | 160,139,055 | 18,579,927 | 18,659,701 | 17,104,341 |
+| Array | 81,978 | 160,079,575 | 18,575,867 | 18,655,641 | 17,116,512 |
+| Gap | 81,990 | 160,139,055 | 18,579,927 | 18,659,701 | 17,121,510 |
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission
 131,967,490 and trials 40,906,753. The trials included 11,989,791
 compression gates. Adding the probe width gates, 3,122,135 raw
-gates and 6,536,530 child scan gates gives 353,015,272 outer
-gates in array order and 353,074,752 in gap
+gates, 6,536,530 child scan gates and the tag writer gates gives 353,440,867 outer
+gates in array order and 353,500,347 in gap
 order. The separate comparison meter recorded 7,337,904 and
 7,339,044 gates respectively.
 All 26 failed forest tests cleared nonempty retained masks.

@@ -1653,15 +1653,45 @@ For a join, filtering the ordered pair's codes can only reduce
 their count. Summing at each child position and then over the
 tree charges at most $J_{\rm vis}\sigma_b$ gates for the raw pops.
 
+#### Writing unary row dimensions (PARTIAL, Lean UNVERIFIED)
+
+For $x<2^d$, the [writer](URMTableTagWriter.lean) adds the
+all-ones word, emits the carry and continues with the low
+word only on a one. The low word then represents $x-1$.
+At zero the final addition emits the delimiter. Induction gives
+$x$ ones and a zero before any suffix, within a fixed allowance
+of $2^d$ steps. Both tags together take $s=u+v+2$ decisions
+and $5ds$ gates. The [field construction](URMTableTagFields.lean)
+uses the row width parameter, equal to $d$ on producer rows.
+
+At emission the [two writers](URMStreamBlock.lean) capture
+the same raw bits. Regenerate the tags once when [rendering
+the insertion key](URMTableWordStack.lean) and reserve one
+more generation for the [linker](URMStreamTagLink.lean).
+Its fold renders only pairs of payloads and tasks. Charging
+every payload suffices even for a shorter task list. The
+[description sum](URMStreamTagReserve.lean) counts each raw
+row once, with duplicates and with each child of a join charged
+once. The final root lookup uses the two constant zero tags.
+
+The dimensions do not change under normalization. The three
+charges add $3s$ decisions to the reader and insertion accounting
+above, per emission. Thus the [raw position](URMTableCollection.lean)
+pays for $j+1+3s=4s+k+2\le4K_b+2\le C_{\rm tab}$ decisions.
+The transfer counts already include the output bits. The
+[gate allowance](URMTableTagPrice.lean) is $J_{\rm vis}\theta_b$
+where $\theta_b=15d(6b+2)$. The allowance assumes dimension words
+available at the writer. Routing and physical storage are separate.
+
 The [five batch cases](URMStreamWordBatch.lean) identify the
-stack writers for the raw emissions. The [node](URMStreamWordNode.lean)
+stack writers and their output tag counts for the raw emissions. The [node](URMStreamWordNode.lean)
 runs the width calculation directly on the resulting bits and
 passes on the original description writer. The [traversal](URMStreamWordTree.lean)
 constructs both children once. Only the child scans repeat.
 The [input reader](URMForestWordInput.lean) uses this traversal
 between slot assignment and linking. On arbitrary input it adds
-the raw, probe and child gates and the raw and child carry tests
-of the decoded tree. The program, unread suffix and transfers are unchanged.
+the raw, probe and child gates, the raw and child carry tests
+and the three tag charges for each emission of the decoded tree. The program, unread suffix and transfers are unchanged.
 
 #### Reading stored tables (PARTIAL, Lean UNVERIFIED)
 
@@ -1715,8 +1745,10 @@ rows. The stored keys are canonical and their dimensions are
 bounded by $3b$. This holds after consuming each row and after
 reversal. The [word pass](URMTableChildTurn.lean) uses this
 proof to feed the same dimension counters and fixed countdown
-as for a raw pop. It moves the record reconstructed from their
-output. Both passes preserve the fixed bits, including inactive
+as for a raw pop. During each increment it [retains a one](URMTableRelay.lean)
+for the corresponding tag. The two tags with their terminating
+zeroes precede the original fixed buffer. No further countdown
+is needed for the output. Both passes preserve the fixed bits, including inactive
 fields, and the second restores the table above the exact suffix.
 
 Put $w_i=k_i-u_i-v_i-2$. Each pass reads and writes $L_X$ bits,
@@ -1998,9 +2030,9 @@ once per group. Thus the transfer allowance per visit is
 $T_b=4W_*+4B_d(V_*)+4(V_*d+2)$.
 
 [Forest.build_all_carries](URMForestProducer.lean) reserves
-room for the raw tests during collection and for both passes
-over each child table. [Stream.wordProduce_bound](URMStreamWordTree.lean)
-accounts for the arithmetic and control of all three readers. The
+room for the raw reader, all three tag generations and both
+passes over each child table. [Stream.wordProduce_bound](URMStreamWordTree.lean)
+charges the arithmetic and control of the readers and tag writers. The
 [input reader](URMForestWordInput.lean) adds the description
 tests. With $J_{\rm vis}$ visits and
 $P_{\rm tab}=4D(2^A+2^{2A})$ positions for scanning and collection,
@@ -2008,7 +2040,7 @@ the three additional bounds are
 
 $$
 \begin{aligned}
- \text{gates} &\quad J_{\rm vis}(\Gamma_b+\Xi_b+5\sigma_b)+D2^{2A}\rho_b,\\
+ \text{gates} &\quad J_{\rm vis}(\Gamma_b+\Xi_b+5\sigma_b+\theta_b)+D2^{2A}\rho_b,\\
  \text{transfers} &\quad J_{\rm vis}T_b+8P_{\rm tab}(K_b+1),\\
  \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}.
 \end{aligned}
@@ -2030,7 +2062,7 @@ An initial solve and either walk pay once, with $J_{\rm vis}\le D2^A$.
 The probe allowance uses $D2^{2A}$. Raw arithmetic, child scans
 and code loops use $D2^A$. With $H_b=4(8(K_b+1)+C_{\rm tab})$, the
 coefficient of $D2^{2A}$ is $H_b+\rho_b$ and that of $D2^A$
-is $\Gamma_b+\Xi_b+T_b+7+H_b+5\sigma_b$. Both are polynomial in $b$,
+is $\Gamma_b+\Xi_b+T_b+7+H_b+5\sigma_b+\theta_b$. Both are polynomial in $b$,
 using $\rho_b\le 5hK_b$.
 Each directional bound includes both description transfers.
 In the sum of these bounds the other direction's reservation covers
@@ -2043,15 +2075,15 @@ A unit per visit remains. The counts assume free constants and
 wiring. Open costs include representing the composed writers and
 their captured bits, local lists of payloads, actions and jobs,
 buffers in the raw and child readers, physical stack operations,
-dimension arithmetic in the description reader, regenerating
-unary tags on output, dispatch
+dimension arithmetic in the description reader, routing dimension
+words to writers, dispatch
 and circuit construction for decoded dimensions,
 implementing lists and call stacks, other branches and recursion bounds,
 routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only. The
 [paper source](../../../preprints/general-urm-treewidth/paper.tex)
-includes the child word passes and revised indexing bounds.
+includes the tag writers, child passes and revised indexing bounds.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -2162,7 +2194,13 @@ the general reader. A separate grid included every bounded pair
 of tag lengths for $0\le b\le8$, each with a nonempty suffix.
 The 2,061 cases used 22,654,270 width gates. Nine attained
 $K_b$ and exactly the 117 with $v=3b$ attained $\rho_b$.
+One generation of both tags per grid point used 1,264,720 gates
+and 42,894 decisions. The writer preserved the fixed bits and suffix.
+At zero capacity a further 1,022 cases used the general field width
+for first dimensions from zero through 510 and two suffixes.
 The 370 stack examples used 1,418,440 width gates on 1,852 probes.
+Their 1,656 collection keys used 153,310 gates and 7,688 tests
+for output tags.
 
 The raw reader also covered every fixed bit pattern at $b=0,1$
 with $u=v=0$ across three suffixes, giving 195 cases. On the
@@ -2229,8 +2267,9 @@ nested length bits and 4,084 action flags.
 | Table insertion, array | 15,829,681 | 15,909,455 | 16,704,858 |
 | Table insertion, gap | 15,833,741 | 15,913,515 | 16,709,856 |
 | Branch description | 152,043 | 152,043 | 18,735 |
-| Total, array | 18,575,867 | 18,655,641 | 17,099,343 |
-| Total, gap | 18,579,927 | 18,659,701 | 17,104,341 |
+| Tag generation, all three uses | 0 | 0 | 17,169 |
+| Total, array | 18,575,867 | 18,655,641 | 17,116,512 |
+| Total, gap | 18,579,927 | 18,659,701 | 17,121,510 |
 
 The two insertion lines give alternatives. Only the table insertion
 costs changed between orders. In 96 insertion groups the array
@@ -2243,15 +2282,19 @@ key lengths and first tags. All 2,160 groups emitted at most
 one row per visit. The 2,042 pops used 7,894 marker and tag
 tests and 75,647 carry tests. Their 40,875 tag gates and
 3,081,260 length gates give 3,122,135 raw gates in either order.
-The outer preparation meter adds the raw and probe arithmetic
-and 6,536,530 child scan gates to the group subtotal.
-Comparison and rendering are already
-charged inside the producer.
+The raw, collection and linker writers each used 141,865 gates
+and 5,723 carry tests for 2,042 rows. Their 425,595 gates and
+17,169 decisions give no extra transfers. The audit checked the
+raw and collection charges and the three-use allowance at all
+129 subtrees. The outer preparation meter adds the tag writers,
+raw and probe arithmetic and 6,536,530 child scan gates to the
+group subtotal. Comparison and normalization are charged inside
+the producer.
 
 | Order | Probes | Comparison gates | Probe width gates | Outer preparation gates |
 |---|---:|---:|---:|---:|
-| Array | 81,978 | 7,337,904 | 160,079,575 | 353,015,272 |
-| Gap | 81,990 | 7,339,044 | 160,139,055 | 353,074,752 |
+| Array | 81,978 | 7,337,904 | 160,079,575 | 353,440,867 |
+| Gap | 81,990 | 7,339,044 | 160,139,055 | 353,500,347 |
 
 Each replay exercised 424 admitted insertions, 800 forgets, 1,976
 edge decisions and 37 admitted join codes. All 2,160 groups met
