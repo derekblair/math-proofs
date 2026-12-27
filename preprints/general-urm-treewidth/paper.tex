@@ -51,8 +51,10 @@ updates, projection signs and rank indices for the emitted rows.
 The circuit uses the retained mask and loss test to initialize
 compression. It chooses each removal, updates masks and endpoints,
 renumbers the surviving names and gathers the row fields.
-The measured costs,
-including those gates and one unit per visit, are bounded by a
+For insertions and joins the draft generates the proposals in
+array order, writes and reads their padded words, and tests each
+proposal before running its trial. The measured costs, including
+these gates, transfers and one unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
 The formalization is partial and the drafts are
@@ -2735,6 +2737,74 @@ The meaning of a valid prefix is specified by its type. This
 charge covers the switches and counters, leaving sequential
 dispatch on the lengths outside the circuit count.
 
+\paragraph{Generating the rank codes (unverified Lean draft).}
+Use the activity mask of the first child. List the $b$ bag slots,
+leaving blanks at inactive slots. For insertion append the new pin
+and then the child occurrences. For a join append the left and
+right occurrence blocks in that order. Write $h$ for the padded
+length and $p$ for the number of pins, counting repeated ranks
+separately. Thus $p\le h\le V_*$. Each pin occurs once, at the
+inverse address given by its bag slot or its occurrence block.
+
+Generate the integers $0,\ldots,p$ by keeping the word before
+each of $p+1$ increments. Use $d+1$ bits so even the unused final
+tick fits when $p=2^d-1$. The shared bank costs
+$B_d(p)=5(d+1)(p+1)$ gates. Use the low $d$ bits of each saved
+word. Starting with the singleton empty assignment, expand the
+positions from right to left. Skip blanks. At a pin, concatenate
+one copy of the suffix list for each digit in ascending order,
+setting that pin to the digit. Within a block the suffix order
+is unchanged since the pin cannot occur again. Between blocks
+the new digit decides the comparison. A blank contributes the
+same zero to every key. Induction therefore gives the strict
+lexicographic order of the padded arrays. Any given assignment
+occurs by choosing its digit in each block. This gives exactly
+$N_p=(p+1)^p$ proposals, including one when $p=0$.
+
+Write this list in order using $h$ words per proposal, with
+zeroes in the blank positions. Read $N_p$ records of the same
+shape and recover each digit at its inverse address. Every digit
+fits and lies in $[0,p]$, so interpreting the bus in this range
+leaves it unchanged. Induction on the number of records gives
+the original list and preserves any suffix, even for $h=0$.
+This costs $N_phd$ writes and as many reads. The reader takes
+the record count and the pin layout as parameters.
+
+\paragraph{Testing all proposals (unverified Lean draft).}
+For each proposed digit count the strictly smaller digits over
+the $p$ pins using the same masked counter with all enables true.
+Require equality with the proposed digit in $d+1$ bits. In
+particular, ranks $0,0,2$ pass and $0,0,1$ fail. This is precisely
+the fixed point condition on the rank index. For one child with
+$l$ pins compare every ordered pair, including the diagonal.
+Use a common low zero bit for the proposed ranks. Recompute the
+old comparison from the child's own rank words and mask it by
+both activity bits. Require agreement using XOR and a complement.
+The child word width is $d$ since its private and occurrence
+counts are each at most $3b$. The respective charges are
+\[
+\begin{aligned}
+ A_d(p)&=p\bigl(pC_d+2(d+1)+2\bigr),\\
+ H_d(l)&=l\bigl(l(6(d+1)+6d+2+2+1)+1\bigr).
+\end{aligned}
+\]
+Each conjunction includes the AND against its initial true bit.
+At a join both restrictions use the left set of bag pins. Check
+activity equality and disjoint coverage at each slot by an XOR,
+an AND, an OR, a complement and the running AND. For left and
+right pin counts $l,r$ the cost per proposal is therefore
+\[
+\begin{array}{ll}
+ \text{insertion} & A_d(p)+H_d(l)+1,\\
+ \text{join} & 5b+A_d(p)+H_d(l)+H_d(r)+3.
+\end{array}
+\]
+Run all tests even on incompatible rows. Retain exactly the
+passing positions in their original order. The tests express
+the defining conditions of the insertion and join sets, so strict
+order and coverage give their reference sorted lists. This also
+preserves distinct codes leading to equal trial outputs.
+
 \paragraph{Cost of the local trials (unverified Lean draft).}
 Write
 \[
@@ -2774,14 +2844,22 @@ $J_d(b,r)$ per code, including when the slot was already active
 and the group emits nothing. The unchanged branch needs no rank
 array. A leaf has no such charge.
 
-A common upper bound per candidate is
+A common upper bound on the trial gates per candidate is
 \[
  \Gamma_b=S_b(V_*,R_*)+6(d+1)+3d+R_*+(2d+1)+6+2b .
 \]
-The insertion and join lists have length at most their unfiltered
-code allowances. Summing with multiplicity over the ordered child
-tables adds at most $D2^A\Gamma_b$ gates once per preparation.
-The resulting program can be reused for either walk.
+For proposal generation and testing use the additional allowance
+\[
+ \Xi_b=B_d(V_*)+5b+A_d(V_*)+2H_d(V_*)+3 .
+\]
+The bank is charged once per group. Every group needing a bank
+has at least one raw proposal, even if the filtered list is empty.
+All three pin counts are at most $V_*$. The visit count includes
+every raw proposal and therefore covers both the tests and the
+trials on the retained subsequence. Summing with multiplicity
+over the ordered child tables gives at most
+$D2^A(\Gamma_b+\Xi_b)$ gates and $D2^A\,2V_*d$ proposal bit
+transfers once per preparation. Either walk can reuse the program.
 
 \paragraph{One bound for the measured work (unverified Lean draft).}
 Let $L$ be the length of this unslotted string including dense
@@ -2800,9 +2878,10 @@ at most one more than the larger degree, and taking a binary
 logarithm with value zero at zero never increases a bound.
 Use the quadratic formulas for the interpreter at $3D$ instructions
 after extracting $2^{2A}$. The key and selector bounds have the
-same factor. Description transfers, linking, visits and trial
-gates need only $2^A$, since $\Gamma_b$ is polynomially bounded
-in $b$. The slot computation needs neither factor. Applying the
+same factor. Description transfers, linking, visits, proposal
+transfers and trial and admission gates need only $2^A$, since
+$\Gamma_b+\Xi_b+2V_*d$ is polynomially bounded in $b$.
+The slot computation needs neither factor. Applying the
 degree rules to the sum of the two directional bounds and the extra
 trial allowance gives $S_0^k2^{2A}$ for each direction.
 
@@ -2813,10 +2892,11 @@ $D+q+m\le L$. Thus $S_0\le R2^b$. Finally
  2A=(74b+10)\ell+236b+34 \le 270b(\ell+1)
 \]
 for $b\ge1$, giving the claim. The unit per visit leaves work
-unmeasured. Open costs include generating, testing and ordering
-codes, routing inputs to the circuits,
-constructing local values and constant banks, and implementing
-control, variable-length transfers, storage and wire access.
+unmeasured. The product uses fixed positions, free wiring and
+fan-out. Open costs include constructing the pin layout, controlling
+the product loops and filtering, routing the other inputs,
+constructing local values and the remaining constant banks, and
+implementing variable-length transfers, storage and wire access.
 
 \paragraph{Bit implementation on a supplied decomposition (written only).}
 Let $N$ be the binary input length including the explicit graph,
@@ -3166,9 +3246,23 @@ The column replay compared all fields and lengths with direct sorted indexing fo
 triples and 36 boundary cases. It included parallel occurrences,
 gaps, inactive slots and ranks requiring the high bit.
 
-A combined replay ran both edge trials and every forget even when
-a matching guard would skip the scan. Its 2,160 groups used
-40,906,753 trial gates. These included 4,145 gates to initialize
+A separate check of the rank codes compared 4,671 proposals with
+gap insertion and two-chain merging. It included a zero-width
+record and preserved every appended suffix. On the thirteen
+producer fixtures, 140 insertion groups and 215 joins tested
+38,541 proposals. They admitted 424 insertion and 37 join codes.
+There were 925,763 writes and as many reads. In 96 insertion groups
+the lexicographic order differed from the older gap order.
+We replayed both orders through the linker, sorting only the
+reference extensions for the lexicographic comparison. The table
+passes used 81,978 key comparisons in array order and 81,990
+in the older order.
+
+Each replay ran both edge trials and every forget even when a
+matching guard would skip the scan. Its 2,160 groups used
+116,396,816 gates, comprising 34,080 for the digit banks,
+75,455,983 for admission and 40,906,753 for the subsequent trials.
+The latter included 4,145 gates to initialize
 compression, 9,588,460 to generate commands, 2,397,186 to update
 masks and ports, and 11,377,032 to gather rows. All groups met the
 visit allowance. Of 2,813 scans, 26 failed the forest test. Each
@@ -3180,9 +3274,9 @@ Recounting ranks on live tokens alone explained 333, stable
 descending score order alone explained 157 and applying both
 explained 30. All then agreed with the reference before
 canonicalization, preserving vertex names, orientations and flags.
-The ordered canonical rows, decisions, signs, normalized scripts
-and all 2,535,957 linked bits also agreed. These comparisons share
-the join generator, canonicalization and linking routines.
+Within each order the canonical rows, decisions, signs, normalized
+scripts and all 2,535,957 linked bits agreed with the corresponding
+reference. These comparisons share canonicalization and linking.
 Separate tests on 9,096 rank targets included four counts requiring
 the extra counter bit.
 
@@ -3205,7 +3299,8 @@ are unverified drafts, as are the schedule-wide incidence maps and
 the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
-slot allocation, the forest and matching tests, compression choices and updates,
+slot allocation, rank code generation and testing, the forest
+and matching tests, compression choices and updates,
 projection, rank indexing, row gathering, binary evaluation
 and indexing bounds, and the combined estimate for the measured operations.
 A uniform bit-time proof, construction of a nice
