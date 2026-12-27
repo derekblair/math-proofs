@@ -33,7 +33,7 @@ theorem single_price (x : ℤ) (ok : fits x (job x) = true) :
   rw [show (job x).first-2+i+2 = (job x).first+i by omega]
   exact (price_at ok (Nat.le_add_right _ i) (by omega)).2.2
 
-private def coeff : List ℤ → ℕ → ℤ
+def coeff : List ℤ → ℕ → ℤ
   | [], _ => 0
   | c :: _, 0 => c
   | _ :: p, i+1 => coeff p i

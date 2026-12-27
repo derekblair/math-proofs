@@ -297,6 +297,22 @@ import HasseEdgeVisitChecks
 import HasseEdgeInspections
 import HasseEdgeGridTotals
 import HasseEdgePrefixes
+import HasseEdgeCancellation
+import HasseEdgeOutputs
+import HasseEdgePacked
+import HasseEdgePairCodes
+import HasseEdgePairDepth
+import HasseEdgePositive
+import HasseEdgeRemainder
+import HasseEdgeReplay
+import HasseEdgeSingleCosts
+import HasseEdgeTailBounds
+import HasseEdgeTailChecks
+import HasseEdgeTailData
+import HasseEdgeValuations
+import HasseGridBitCount
+import HasseGridBitLoop
+import HasseGridBitPairs
 import HasseEdgeController
 import HasseEdgeClock
 import HasseEmptyClock
@@ -496,6 +512,22 @@ open Lean
     `HasseEdgeInspections,
     `HasseEdgeGridTotals,
     `HasseEdgePrefixes,
+    `HasseEdgeCancellation,
+    `HasseEdgeOutputs,
+    `HasseEdgePacked,
+    `HasseEdgePairCodes,
+    `HasseEdgePairDepth,
+    `HasseEdgePositive,
+    `HasseEdgeRemainder,
+    `HasseEdgeReplay,
+    `HasseEdgeSingleCosts,
+    `HasseEdgeTailBounds,
+    `HasseEdgeTailChecks,
+    `HasseEdgeTailData,
+    `HasseEdgeValuations,
+    `HasseGridBitCount,
+    `HasseGridBitLoop,
+    `HasseGridBitPairs,
     `HasseEdgeController,
     `HasseEdgeClock]
   let mut seen : Std.HashSet Name := {}
@@ -3739,3 +3771,55 @@ end
 #print axioms HasseCounting.Stack.Minor.Residue.affine_charge
 #print axioms HasseCounting.Stack.edge_tail_split
 #print axioms HasseCounting.Stack.edge_remaining_count
+
+section
+open HasseCounting.Stack HasseCounting.Stack.SampleSweep.Segment
+example : (∑ b ∈ Finset.range 256, Minor.Tails.pairPrice b) = 149623119670333 :=
+  Minor.Tails.pair_total
+example : Minor.Tails.totalJobs Minor.Tails.Job.size = 612032081495 := Minor.Tails.tail_size
+example : edgeRemainder = 149623119873982 + Minor.Tails.totalJobs Minor.Tails.Job.count :=
+  Minor.Tails.split_remainder
+example : edgeBitTest 4096 = true ↔ edgeRemainder = 186901709434827 := edge_bit_test_iff _
+example : 152584961755931 ≤ edgeTail ∧ edgeTail ≤ 230547687755321 := edge_tail_tight
+example : Leading 0 edgePaired3 15 := edge_leading_3
+example : EdgeReplay 0 2472 3 ∧ EdgeReplay 1 3468 12 ∧
+    EdgeReplay 2 3470 60 ∧ EdgeReplay 3 3472 360 := edge_power_replays
+end
+
+#print axioms HasseCounting.Stack.Minor.Affine.ones_upper
+#print axioms HasseCounting.Stack.SampleSweep.Segment.leading_of_bounds
+#print axioms HasseCounting.Stack.Minor.Residue.cancel_sum
+#print axioms HasseCounting.Stack.Minor.Residue.batch_split
+#print axioms HasseCounting.Stack.SampleSweep.Segment.oneEdge_count
+#print axioms HasseCounting.Stack.Minor.Tails.packed_eq
+#print axioms HasseCounting.Stack.Minor.Tails.packed_total
+#print axioms HasseCounting.Stack.edge_bit_test_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_packed_predictions
+#print axioms HasseCounting.Stack.Minor.Dyadic.eval_height
+#print axioms HasseCounting.Stack.Minor.Dyadic.eval_congr
+#print axioms HasseCounting.Stack.Minor.Dyadic.read_code
+#print axioms HasseCounting.Stack.Minor.Dyadic.code_pair
+#print axioms HasseCounting.Stack.Minor.Dyadic.pair_depth
+#print axioms HasseCounting.Stack.Minor.Tails.price_at
+#print axioms HasseCounting.Stack.Minor.Tails.total_blocks
+#print axioms HasseCounting.Stack.Minor.Tails.tail_size
+#print axioms HasseCounting.Stack.Minor.Tails.pair_total
+#print axioms HasseCounting.Stack.Minor.Tails.split_remainder
+#print axioms HasseCounting.Stack.edge_remainder_blocks
+#print axioms HasseCounting.Stack.edge_remainder_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_power_replays
+#print axioms HasseCounting.Stack.Minor.Tails.single_price
+#print axioms HasseCounting.Stack.Minor.Tails.blocks_eq
+#print axioms HasseCounting.Stack.Minor.Tails.count_upper
+#print axioms HasseCounting.Stack.edge_tail_tight
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_leading_3
+#print axioms HasseCounting.Stack.Minor.Tails.codes_valid
+#print axioms HasseCounting.Stack.Minor.Tails.tail_totals
+#print axioms HasseCounting.Stack.Minor.Tails.width_total
+#print axioms HasseCounting.Stack.Minor.Dyadic.depth_neg
+#print axioms HasseCounting.Stack.Minor.Dyadic.depth_double
+#print axioms HasseCounting.Stack.Minor.Dyadic.fast_eq
+#print axioms HasseCounting.Stack.Minor.ParallelBits.count_eq
+#print axioms HasseCounting.Stack.Minor.ParallelBits.loop_eq
+#print axioms HasseCounting.Stack.Minor.ParallelBits.run_eq
+#print axioms HasseCounting.Stack.Minor.ParallelBits.combine_fields
