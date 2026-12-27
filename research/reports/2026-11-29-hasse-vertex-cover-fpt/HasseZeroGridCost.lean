@@ -80,7 +80,8 @@ theorem zero_grid (n : ℕ) :
   have tables (W : ℕ) : Layout.tablesTicks W 0 = 33 := by
     simp only [Layout.tablesTicks, Layout.buildTicks, Layout.visitTicks, Nat.zero_mul,
       Finset.range_zero, Finset.sum_empty] <;> rfl
-  rw [gridFixed, sizes, tables, pts, wid]
+  dsimp only [gridFixed]
+  rw [sizes, tables, pts, wid]
   change 7*n+715 + (33 + filterFixed 2 0 (n+52) (n+49)) + (n+49)*2 = _
   unfold filterFixed Grid.gridRoundTicks
   rw [Minor.zero_minors]

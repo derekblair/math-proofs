@@ -31,7 +31,7 @@ theorem zero_cols_pass (P : ℕ → ℕ → ℤ) (W : ℕ) (pos : 0 < W) :
 
 private theorem compact_one (W : ℕ) : compactInspection W 1 = 1 := by
   have digits : Nat.digits 2 1 = [1] := by
-    simpa using Nat.digits_add 2 (by decide) _ _ (by decide : 1 < 2)
+    exact Nat.digits_add 2 (by decide) _ _ (by decide : 1 < 2)
       (by decide : 1 ≠ 0 ∨ (0 : ℕ) ≠ 0)
   change ones 1 = 1
   rw [ones, encodeCount, digits] <;> rfl
