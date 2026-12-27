@@ -334,7 +334,7 @@ def gap_codes(left):
         yield tuple(sum(y < x for y in ranks) for x in ranks)
 
 
-def sweep(left, right, stats):
+def stream_codes(left, right, stats, compare_orders=False):
     bag, edges = left
     b, m = len(bag), len(edges)
     d = (7*b+1).bit_length()
@@ -393,19 +393,27 @@ def sweep(left, right, stats):
     expected = sorted(reference)
     encoded = (pad(layout, d, (wires(d, x) for x in code)) for code in expected)
     assert compact == write_raw(layout, d, encoded)
-    recovered = read_compact(layout, d, compact, stats)
-    assert len(recovered) <= raw
-    actual = [tuple(map(value, words)) for words in recovered]
-    for code, words in zip(actual, recovered, strict=True):
-        assert all(0 <= v <= p for v in code)
-        assert tuple(wires(d, v) for v in code) == words
-    assert actual == expected and len(set(actual)) == len(actual)
-    assert stats["controls"]-controls == 3*raw+len(actual)+3 <= 7*raw
-    bits = (raw+len(actual))*(h*d+1)+2
-    assert stats["reads"]-reads == stats["writes"]-writes == bits+child_bits
-    assert bits <= 2*raw*((7*b+1)*d+2)
-    assert child_bits <= len(rows)*row_limit(b, d)
-    assert 2*(bits+child_bits) <= raw*(4*((7*b+1)*d+2)+4*row_limit(b, d))
+    assert len(expected) <= raw and len(set(expected)) == len(expected)
+
+    def deliver():
+        # Only the oracle needs a sorted list. Route each compact record
+        # to its trial before asking for the next record.
+        source = records(layout, d, compact, stats, "compact")
+        for (_, words), target in zip(source, expected, strict=True):
+            pins = tuple(w for w, on in zip(words, layout, strict=True) if on)
+            code = tuple(map(value, pins))
+            assert code == target and all(0 <= v <= p for v in code)
+            assert tuple(wires(d, v) for v in code) == pins
+            yield code
+        assert stats["controls"]-controls == 3*raw+len(expected)+3 <= 7*raw
+        bits = (raw+len(expected))*(h*d+1)+2
+        assert stats["reads"]-reads == stats["writes"]-writes == bits+child_bits
+        assert bits <= 2*raw*((7*b+1)*d+2)
+        assert child_bits <= len(rows)*row_limit(b, d)
+        assert 2*(bits+child_bits) <= raw*(4*((7*b+1)*d+2)+4*row_limit(b, d))
+        if compare_orders:
+            legacy_order(expected, left, right, stats)
+
     assert clock.count == 5*h*d+raw*h*(10*d+6)
     charge += clock.count
     assert charge == 5*h*d+raw*(h*(10*d+6)+price) <= raw*limit(b, d)
@@ -413,15 +421,20 @@ def sweep(left, right, stats):
     stats[kind+" child bits"] += child_bits
     stats["empty pin sets"] += not p
     stats["raw codes"] += raw
-    stats["admitted"] += len(actual)
-    stats["empty lists"] += not actual
+    stats["admitted"] += len(expected)
+    stats["empty lists"] += not expected
     stats["reference bank gates"] += bank_cost
     stats["mask gates"] += 5*h*d
     stats["advance gates"] += clock.count-5*h*d
     stats["admission gates"] += raw*price
     stats["disabled targets"] += raw*(h-p)
     stats["disabled pairs"] += raw*ignored_pairs
-    return actual, charge
+    return deliver(), charge
+
+
+def sweep(left, right, stats):
+    codes, charge = stream_codes(left, right, stats)
+    return list(codes), charge
 
 
 def check_controls(stats):

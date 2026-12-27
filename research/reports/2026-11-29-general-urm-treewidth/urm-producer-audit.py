@@ -14,6 +14,7 @@ spec = spec_from_file_location("link", Path(__file__).with_name("urm-link-audit.
 link = module_from_spec(spec)
 spec.loader.exec_module(link)
 canon = link.load("canonical-bits")
+stream = link.load("stream")
 keys, gate, layout, slots = link.keys, link.gate, link.layout, link.radix.slots
 
 
@@ -150,12 +151,14 @@ def produce(tree, b, v, s, m, stats, storage=None):
     def visit(node):
         op, sub = node
         tape.extend((bool(sub), len(sub) == 2))
-        children = [visit(c) for c in sub]
+        built = [visit(c) for c in sub]
+        children = [rows for rows, _ in built]
         payloads = []
         edge = op[0] == "edge"
         code = layout.orient(circuit, v, op[3]) if edge else [0]*(2*v)
 
         def group(todo, states):
+            block = stream.Block()
             if todo:
                 rows = todo[0]
                 if storage is not None:
@@ -165,21 +168,26 @@ def produce(tree, b, v, s, m, stats, storage=None):
                     rows = storage.scan(b, side, rows)
                 actions, count = bytearray(), 0
                 for key in rows:
-                    actions.extend(group(todo[1:], states+(key,)))
+                    action, part = group(todo[1:], states+(key,))
+                    actions.extend(action)
+                    block = block.nest(part)
                     count += 1
-                return unary(count) + actions
-            choices = list(trials(b, op, states, stats))
-            stats["empty groups"] += not choices
-            result = bytearray(unary(len(choices)))
-            for u, take, sign in choices:
-                payloads.append(keys.tag(u))
-                result.extend((edge, take))
-                result.extend(code)
-                result.extend(gate.wires(s, 1 << (s-1)))
-                result.extend(gate.wires((m+1)**2, sign << ((m+1)*take)))
-            return result
+                return unary(count) + actions, block
+            result, count = bytearray(), 0
+            for u, take, sign in trials(b, op, states, stats):
+                bits = keys.tag(u)
+                seed = bytes([edge, take, *code, *gate.wires(s, 1 << (s-1)),
+                              *gate.wires((m+1)**2, sign << ((m+1)*take))])
+                block = block.send(bits, seed)
+                # Side-by-side list reference, never used to form the writers.
+                payloads.append(bits)
+                result.extend(seed)
+                count += 1
+            stats["empty groups"] += not count
+            return unary(count)+result, block
 
-        actions = group(children, ())
+        actions, block = group(children, ())
+        script = block.node([desc for _, desc in built])
         tape.extend(unary(len(payloads)))
         tape.extend(b"".join(payloads))
         tape.extend(actions)
@@ -193,14 +201,21 @@ def produce(tree, b, v, s, m, stats, storage=None):
             if keys.scan(key, table, stats) == len(table):
                 table.append((keys.tag(key), key))
         tables.append([key for _, key in table])
+        stack, writes = stream.flush(block.stack, stream.STOP)
+        assert stack == b"".join(stream.MARK+x for x in reversed(payloads))+stream.STOP
+        assert writes+1 == len(stack) == len(unary(len(payloads)))+sum(map(len, payloads))
         if storage is None:
-            return tables[-1]
-        return storage.collect(b, payloads, canonical, tables[-1],
+            return tables[-1], script
+        stored = storage.drain(b, stack, len(payloads), canonical, tables[-1],
                                stats["tests"]-before_tests, stats["gates"]-before_gates)
+        return stored, script
 
-    visit(tree)
+    _, script = visit(tree)
     assert circuit.count == m*12*v
-    return tape, tables
+    suffix = bytes([1, 1, 0, 1, 0])+tape
+    output, writes = stream.flush(script, suffix)
+    assert output == tape+suffix and writes == len(tape)
+    return output[:writes], tables
 
 
 def normalize_script(data, b):
@@ -252,6 +267,24 @@ def check(edges, bags, totals, storage=None):
     writer = link.Writer(sorted(edges), s, v, (3*depth).bit_length()+exponent, Counter())
     writer.compile(tree, maps, b, content)
     assert writer.tape == oracle.tape
+    direct = link.Writer(sorted(edges), s, v, (3*depth).bit_length()+exponent, Counter())
+    counts = Counter()
+    stream.link_from_bits(link, direct, canonical, b, tape+suffix, depth, suffix, counts)
+    assert direct.tape == writer.tape and direct.events == writer.events
+    assert direct.stats == writer.stats and direct.circuit.count == writer.circuit.count
+    assert direct.clock == writer.clock
+    assert counts["script nodes"] == 2*depth
+    assert counts["script counts"] == depth+stats["raw rows"]
+    assert counts["script flags"] == 2*stats["raw rows"]
+    nested = sum(len(expected[j]) for node in tree for j in node.children[:1])
+    nested += sum(len(expected[node.children[0]])*len(expected[node.children[1]])
+                  for node in tree if len(node.children) == 2)
+    assert counts["script groups"] == depth+2*nested+stats["raw rows"]
+    assert counts["script reads"] == len(tape)
+    counts["script writes"] = len(tape)
+    if storage is not None:
+        storage.totals.update(counts)
+    stats.update(counts)
     stats.update(trees=1, nodes=depth, pairs=len(data), inputs=len(bits), temporary=len(tape),
                  program=len(writer.tape), reversed=sum(x > y for x, y in pairs))
     totals.update(stats)

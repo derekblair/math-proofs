@@ -151,11 +151,10 @@ def measured(b, op, states, stats, lex):
     pairs = [(x, y) for x, y, _, _ in edges]
     if kind in ("add", "join"):
         right = states[1] if kind == "join" else None
-        codes, price = admission.sweep(row, right, stats)
+        codes, price = admission.stream_codes(row, right, stats, compare_orders=lex)
         stats["gates"] += price
-        legacy = admission.legacy_order(codes, row, right, stats)
         if not lex:
-            codes = legacy
+            codes = admission.legacy_order(list(codes), row, right, stats)
     if kind == "add":
         x = op[1]
         assert not old[x]
@@ -252,7 +251,12 @@ def replay(lex):
         controls = stats["controls"]
         proposals, tests = stats["raw codes"], stats["admission gates"]
         ref = list(original(b, op, states, totals))
-        got = list(measured(b, op, states, stats, lex))
+        for item, (y, c, q) in zip(measured(b, op, states, stats, lex), ref, strict=True):
+            x, a, p = item
+            assert (slots.least(x), a, p) == (slots.least(y), c, q)
+            compare_raw(x, y, stats)
+            stats["emissions"] += 1
+            yield item
         visits = totals["candidate allowance"] - budget
         d = (7*b+1).bit_length()
         assert stats["gates"] - before <= visits * (trial_limit(b, d)+admission.limit(b, d))
@@ -272,13 +276,8 @@ def replay(lex):
             assert stats["controls"] == controls
             assert stats["raw codes"] == proposals and stats["admission gates"] == tests
             assert bits == 0 and stats["child fetches"] == fetches
-        for (x, a, p), (y, c, q) in zip(got, ref, strict=True):
-            assert (slots.least(x), a, p) == (slots.least(y), c, q)
-            compare_raw(x, y, stats)
-        stats["emissions"] += len(got)
         stats["groups"] += 1
         stats["leaf groups"] += op[0] == "leaf"
-        return got
 
     # Also replay the normalized script, ordered tables and linked program.
     with patch.object(producer, "trials", run):
@@ -299,13 +298,16 @@ def replay(lex):
     assert stats["insert probes"] == (81978 if lex else 81990)
     assert stats["insert comparison gates"] == (7337904 if lex else 7339044)
     assert stats["table controls"] == 8329
+    assert stats["script reads"] == stats["script writes"] == 152043
+    assert stats["script dimensions"] == stats["stack tags"] == 5723
+    assert stats["script controls"] == 18735
     for name in ("reads", "writes", "controls"):
-        stats["total "+name] = sum(stats[prefix+name] for prefix in ("", "table ", "stack ", "insert "))
+        stats["total "+name] = sum(stats[prefix+name] for prefix in ("", "table ", "stack ", "insert ", "script "))
     assert stats["reads"]+stats["table reads"] == 1074904
     assert stats["controls"]+stats["table controls"] == 125478
-    assert stats["total reads"] == (5326113 if lex else 5327579)
-    assert stats["total writes"] == (5316813 if lex else 5318279)
-    assert stats["total controls"] == (565311 if lex else 565381)
+    assert stats["total reads"] == (5478156 if lex else 5479622)
+    assert stats["total writes"] == (5468856 if lex else 5470322)
+    assert stats["total controls"] == (584046 if lex else 584116)
     assert all(stats[k] for k in ("edge", "drop", "join", "add", "unused scans", "failed scans"))
     assert stats["emissions"] == 2042 and stats["different raw rows"] == 520
     assert all(stats[k] for k in ("raw ranks", "raw order", "raw both"))

@@ -126,6 +126,9 @@ class TapeTables:
         stack = b"\x00"
         for bits in payloads:
             stack = b"\x01"+bits+stack
+        return self.drain(b, stack, len(payloads), canonical, rows, tests, gates)
+
+    def drain(self, b, stack, count, canonical, rows, tests, gates):
         raw = Counter(writes=len(stack))
         table = bytearray([0])
         inserts = Counter(writes=1)
@@ -143,13 +146,13 @@ class TapeTables:
             live = next_live
         assert live == 1+len(table)
         assert raw["reads"] == len(stack)
-        assert raw["markers"] == len(payloads)+1
-        assert inserts["hits"] + inserts["misses"] == len(payloads)
+        assert raw["markers"] == count+1
+        assert inserts["hits"] + inserts["misses"] == count
         assert inserts["misses"] == len(rows)
         assert inserts["probes"] == tests and inserts["comparison gates"] == gates
         assert inserts["markers"] == tests+len(rows)
         assert table == write(b, rows)
-        work = 1+2*len(payloads)+tests
+        work = 1+2*count+tests
         assert sum(c["reads"]+c["writes"] for c in (raw, inserts)) <= work*2*(keys.key_limit(b)+1)
         assert raw["controls"] + inserts["controls"] <= work*(6*b+4)
         for kind, counts in (("stack", raw), ("insert", inserts)):
