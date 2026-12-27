@@ -1,4 +1,5 @@
 import URMStreamWriter
+import URMTableTagFields
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
 open KeyBits KeyBits.Canon Linker Linker.Template Linker.Producer URMChoice
@@ -10,36 +11,49 @@ structure Block (b : ℕ) where
   stack : Stack b
   raw : Frame
   actions : Frame
+  tagBits : ℕ
 
-def empty (b : ℕ) : Block b := ⟨stacked [],blank,blank⟩
+def empty (b : ℕ) : Block b := ⟨stacked [],blank,blank,0⟩
 
+def capture (u : State b) (xs : List Bool) (h : xs = encodeKey u) : Stack b :=
+  ⟨literal (true::xs),by rw [h]; exact (pushKey u).property⟩
+
+theorem capture_eq (u : State b) (xs : List Bool) (h : xs = encodeKey u) :
+    capture u xs h = stacked [u] := by
+  subst xs
+  exact pushKey_eq u
+
+/-- Share the raw bits between the push and the description.
+Charge the two tag loops once, before either writer runs. -/
 def send (u : State b) (a : Seed w n m) : Block b :=
-  ⟨pushKey u,unitFrame (literal (encodeKey u)),
-    unitFrame (literal ((seedField w n m).write a))⟩
+  let z := TableTape.Tags.raw u
+  ⟨capture u z.value (congrArg TableTape.Raw.Meter.value (TableTape.Tags.raw_eq u)),
+    unitFrame (literal z.value),unitFrame (literal ((seedField w n m).write a)),z.tests⟩
 
 def merge (x y : Block b) : Block b :=
-  ⟨pushBoth x.stack y.stack,cat x.raw y.raw,cat x.actions y.actions⟩
+  ⟨pushBoth x.stack y.stack,cat x.raw y.raw,cat x.actions y.actions,x.tagBits+y.tagBits⟩
 
 /-- At a child boundary only the actions acquire another level.
 In particular an empty frame emits its own stop and a parent mark. -/
 def nest (x : Block b) : Block b := {x with actions := unitFrame (closeFrame x.actions)}
 
 def block (p : Codec α) (xs : List (State b)) (ys : List α) : Block b :=
-  ⟨stacked xs,frame (payloadField b) (xs.map payload),frame p ys⟩
+  ⟨stacked xs,frame (payloadField b) (xs.map payload),frame p ys,TableTape.Tags.count xs⟩
 
 theorem send_eq (u : State b) (a : Seed w n m) :
     send u a = block (seedField w n m) [u] [a] := by
   have eq : encodeKey u = (payloadField b).write (payload u) := rfl
-  simp only [send,pushKey_eq,eq,unit_frame,block,List.map_cons,List.map_nil]
+  simp only [send,capture_eq,TableTape.Tags.raw_eq,eq,unit_frame,block,
+    TableTape.Tags.count,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero]
 
 theorem merge_eq (p : Codec α) (xs ys : List (State b)) (leftActs rightActs : List α) :
     merge (block p xs leftActs) (block p ys rightActs) = block p (xs ++ ys) (leftActs ++ rightActs) := by
-  simp only [merge,block,pushBoth_eq,frame_append,List.map_append]
+  simp only [merge,block,pushBoth_eq,frame_append,List.map_append,TableTape.Tags.count_append]
 
 theorem nest_eq (p : Codec α) (xs ys : List (State b)) (leftActs : List α) (rightActs : List (List α)) :
     merge (nest (block p xs leftActs)) (block (series p) ys rightActs) =
       block (series p) (xs ++ ys) (leftActs::rightActs) := by
-  simp only [merge,nest,block,pushBoth_eq,frame_append,frame_cons,List.map_append]
+  simp only [merge,nest,block,pushBoth_eq,frame_append,frame_cons,List.map_append,TableTape.Tags.count_append]
 
 structure Batch (b : ℕ) where
   out : Block b
@@ -93,6 +107,7 @@ theorem scanGroups_eq (p : Codec α) (s : TableTape.Store b)
   simp only [scanGroups,keepGroups,TableTape.readStore,a,d,fold_view,fold_batches] <;> rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.capture_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.send_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.merge_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.nest_eq
