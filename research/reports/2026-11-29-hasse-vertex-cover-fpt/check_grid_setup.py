@@ -75,7 +75,7 @@ class TableMachine(flow.Machine):
         super().arithmetic({key: r("."+key) for key in fields}, multiply)
 
 
-def simulate():
+def setup_programs():
     for module, name, expected in [
         ("GridSize", "gridOf", ".seq (sizes r) (gridMask r)"),
         ("GridLayout", "gridMask", ".seq (tables r) (Grid.filter fun x => r (.grid x))"),
@@ -87,6 +87,11 @@ def simulate():
     extra = {"GridLayout": "tables counts acceptTable powerTable build powEntry acceptEntry "
                            "coreCheck decodeType decodeSlot divLoop outChecks emit"}
     tables = flow.program("tables", extra=extra, arguments=(registers,))
+    return sizes, tables
+
+
+def simulate():
+    sizes, tables = setup_programs()
     runs = 0
     for h in range(4):
         M, c, _, _ = dimensions(h, 0)

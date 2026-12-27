@@ -10,11 +10,13 @@ from functools import lru_cache
 from math import comb
 from os.path import commonprefix
 
+import check_flow as flow
 import check_interpolation as interp
 from check_grid_det import popcount
-from check_grid_minors import minors_base, minors_extra
-from check_grid_setup import dimensions, setup_ticks
+from check_grid_minors import GridMinorMachine, minors_base, minors_extra
+from check_grid_setup import TableMachine, dimensions, setup_programs, setup_ticks
 from check_lagrange import cost, reader
+from check_width import primitive
 
 
 def check_source():
@@ -24,6 +26,9 @@ def check_source():
         ("GridFilter", "gridRound", ".seq (addB g) (.seq (Minor.minors fun x => g (.minor x)) "
          "(.seq (mark (g (.minor .Bad)) (g .Mask)) (dropAll (g (.minor .Bad)))))"),
         ("GridFilter", "mark", ".test (emptyCode Z) (put A true) (put A false)"),
+        ("GridFilter", "addB", "addTable (g (.minor (.det .wid))) (g .Wd') (g (.minor .Ptab)) "
+         "(g .Bt) (g .Out) (g .Bt') (g .X) (g (.minor .T)) (g .T') "
+         "(Det.alu fun x => g (.minor (.det x)))"),
         ("MinorBuild", "checkTicks", "m + (W+2) + 1 + 1 + (n*n*(W+1)+1) + (n+1) + "
          "(enc (W+1) x).count true + bad W x"),
         ("MinorBuild", "bad", "if (enc (W+1) x).count true = 0 then 1 else 0"),
@@ -170,17 +175,72 @@ def check_corrections():
     return cases
 
 
+PROBES = [
+    (6, 4, [[1], [-2]], [[1], [1]]),
+    (6, 3, [[0], [0]], [[1], [2]]),
+    (3, 3, [[2, 1], [1, -1], [0, 1]], [[1, 1], [2, 4], [3, 9]]),
+    (1, 2, [[0, 0], [0, 0]], [[2, 1], [0, 2]]),
+]
+
+
+def filter_program():
+    """Compose the four source expressions pinned by check_source.
+
+    Expand the table loops with Grid's bitCode, not Reader's. Keep
+    the grid's restore stack T' separate from the minor scratch T.
+    """
+    local = {name: (args.split(), reader["body"]("GridFilter", name)[1], name == "bitCode")
+             for name, args in [("bitCode", "A B"), ("popWord", "I I' A B T"),
+                                ("mark", "Z A"), ("backStep", "I I' P Bt Out Bt' T"),
+                                ("addStep", "I I' P Bt Out Bt' X T T' u"),
+                                ("addTable", "I I' P Bt Out Bt' X T T' u")]}
+    unit = {key: "det.det."+key for key in "lhs rhs out factor saved result quo".split()}
+    add = flow.program("addTable", local_defs=local,
+                       arguments=("wid", "Wd'", "Ptab", "Bt", "Out", "Bt'", "X", "T", "T'", unit))
+    mark = flow.program("mark", local_defs=local, arguments=("Bad", "Mask"))
+    step = (".seq", add, (".seq", ("minors",), (".seq", mark, primitive("dropAll", "Bad"))))
+    return (".seq", primitive("copyWord", "Dt", "Ptab", "T", "T'"),
+            (".seq", flow.program("times", arguments=("G", "G'", step)), primitive("dropAll", "Ptab")))
+
+
+def simulate():
+    """Test all ten predictions independently on small Boolean stacks."""
+    sizes, tables = setup_programs()
+    program = filter_program()
+
+    def run(initial, clock, mask):
+        m = GridMinorMachine([], 1_000_000)
+        m.stacks.update({k: v[::-1] for k, v in initial.items()})
+        m.run(program)
+        assert m.contents() == dict(initial, Mask=mask)
+        assert m.clock == clock, (m.clock, clock)
+
+    for n in range(6):
+        m = TableMachine([], 1_000_000)
+        m.stacks[".size"] = [True]*n
+        m.run(sizes)
+        m.run(tables)
+        ports = {".size": ".size", "slot.grid": "G", "grid.Wd": "wid", "grid.Qc": "Mz"}
+        initial = {ports[k]: v for k, v in m.contents().items()}
+        _, _, W, G = dimensions(0, n)
+        assert initial == {k: [True]*v for k, v in
+                           [(".size", n), ("G", G), ("wid", W+1), ("Mz", 2)] if v}
+        run(initial, grid_interval(0, n)[0]-m.clock, [True]*G)
+    for W, G, D, B in PROBES:
+        def table(rows):
+            return [bool((x >> j) & 1) for col in zip(*rows) for x in col for j in range(W+1)]
+
+        run(dict(Mz=[True]*len(D), Cn=[True]*len(D[0]), wid=[True]*(W+1),
+                 G=[True]*G, Dt=table(D), Bt=table(B)), *filter_ticks(W, G, D, B))
+
+
 def predictions():
     """Ten small clocks for the coordinator's independent Lean simulation."""
     for n in range(6):
         low, high, zeros = grid_interval(0, n)
         assert low == high and zeros == 0
         yield f"Grid h 0 n {n} ticks {low}."
-    for i, (W, G, D, B) in enumerate([
-            (6, 4, [[1], [-2]], [[1], [1]]),
-            (6, 3, [[0], [0]], [[1], [2]]),
-            (3, 3, [[2, 1], [1, -1], [0, 1]], [[1, 1], [2, 4], [3, 9]]),
-            (1, 2, [[0, 0], [0, 0]], [[2, 1], [0, 2]])]):
+    for i, (W, G, D, B) in enumerate(PROBES):
         ticks, bits = filter_ticks(W, G, D, B)
         yield f"Grid filter {i} ticks {ticks} mask {sum(int(b) << j for j, b in enumerate(bits))}."
 
@@ -189,9 +249,15 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
     check_source()
+    simulate()
     print(*predictions(), sep="\n")
     print(f"Checked all minor orientations at {check_corrections()} points.")
     low, high, failures = grid_interval(2, 3)
     assert failures == 5
     print(f"h=2 n=3 grid [{low}, {high}], {failures} zero tests, "
           f"{len(commonprefix([str(low), str(high)]))} common leading digits.")
+    from check_production import components
+    _, clean, prepare, sweep, setup, _ = components(2, 3)
+    base = clean + prepare + sweep + setup
+    prefix = commonprefix([str(base+low), str(base+high)])
+    print(f"Excluding recursion, {len(prefix)} of {len(str(base+high))} digits agree.")

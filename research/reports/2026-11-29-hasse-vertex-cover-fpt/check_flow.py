@@ -152,9 +152,12 @@ def parse_code(text, env):
     return result
 
 
-def program(entry, *, extra=(), primitives=(), arguments=()):
+def program(entry, *, extra=(), primitives=(), arguments=(), local_defs=()):
     """Resolve the parenthesized applications, let bindings and stack arguments."""
     defs = definitions(extra)
+    # Names shared by different namespaces must be resolved in the
+    # calling section. Explicit parameters include its section variables.
+    defs.update(local_defs)
     unit = dict(zip(("lhs", "rhs", "out", "factor", "saved", "result", "quo"),
                     ("slot."+c for c in "abcdefg"), strict=True))
     assert "⟨slot a, slot b, slot c, slot d, slot e, slot f, slot g⟩" in source("SweepStage")
@@ -210,7 +213,7 @@ def program(entry, *, extra=(), primitives=(), arguments=()):
                 op = op.split(".")[-1]
             if op in defs:
                 return expand(op, [atom() for _ in defs[op][0]])
-            arity = {".seq": 2, ".test": 3, ".loop": 2, "askTable": 6, "mulFlow": 1,
+            arity = {".seq": 2, ".test": 3, ".loop": 2, ".step": 1, "askTable": 6, "mulFlow": 1,
                      "readFlow": 1, "negFlow": 1, "tbl": 1, "alu": 1, "ptbl": 1,
                      "addFlow": 1, "gridMask": 1, "widthF": 1, "pairedReconstruction": 1}
             return op, *(atom() for _ in range(arity[op]))
