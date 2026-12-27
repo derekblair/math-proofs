@@ -8,6 +8,35 @@ from itertools import combinations, permutations, product
 from math import comb
 
 
+def edge_contributions():
+    """Check the identity of §267 on every possible individual edge.
+
+    Give the deleted center index zero in each graph separately.
+    Each set of five centers is independent. The two independent sevens
+    and the remaining fifteen are common positions in both graphs.
+    """
+    centers = set(range(5))
+    outside = set(range(5, 34))
+    u, v = set(range(5, 12)), set(range(12, 19))
+    rest = outside-u-v
+    shared = incident = 0
+    for x, y in combinations(outside, 2):
+        if {x, y} <= u or {x, y} <= v:
+            continue
+        in_cuts = sum(x not in side and y not in side for side in (u, v))
+        assert in_cuts == int(x in rest) + int(y in rest)
+        shared += 1
+    for deleted, opposite in ((u, v), (v, u)):
+        for b, x in product(centers, outside):
+            if b == 0 and x not in deleted:
+                continue
+            in_cut = b != 0 and x not in deleted
+            assert int(in_cut) == int(x in rest) + int(x in opposite)
+            incident += 1
+    assert (shared, incident) == (364, 246)
+    print('edge contributions on outsiders', shared, 'to centers', incident)
+
+
 def opposite_cuts():
     """The two link counts are seven plus at most six extra contacts."""
     def small(mass, links):
@@ -137,6 +166,7 @@ def replay():
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('checks require assertions')
+    edge_contributions()
     opposite_cuts()
     chord()
     replay()
