@@ -42,7 +42,8 @@ theorem growth (x : Fin n) (ys : List (Fin n)) (a : Buffer n × ℕ) :
       unfold accept Neighbor.takeKey
       split <;> simp
     rw [List.foldl_cons]
-    exact ⟨(ih _).1.trans he.1,he.2.trans (ih _).2⟩
+    obtain ⟨hm,hd⟩ := ih (accept x a y)
+    exact ⟨hm.trans he.1,he.2.trans hd⟩
 
 theorem prefix_sizes (h : Pending (mirror N) (x::xs) w) (hx : x ∉ xs)
     (ys zs : List (Fin n)) (he : N x = ys ++ zs) :

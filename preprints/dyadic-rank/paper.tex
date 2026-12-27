@@ -7919,4 +7919,338 @@ columns. Physical allocation, panel and list traversal,
 template decoding, address conversion, wiring, total peak
 space, unconditional rank bounds and bit time remain open.
 \endgroup
+
+\page{A directory for the distinct neighbors}
+\begingroup\small
+The input to Section 149 was a panel of lists already
+stripped of duplicates. We now build its replacement from
+raw rows in source order. First we preserve the exact order
+of all earlier jobs. Section 157 changes the order to avoid
+buffering a raw row.
+
+\head{Staging one row.}
+Keep $g=\lceil\log_2(n+1)\rceil$. Supply $r$ such that each
+raw list has length strictly below $2^r$. Raw entries can
+repeat arbitrarily, so $2g$ need not suffice. For instance
+on three vertices a row of sixteen equal entries needs five
+bits for its exclusive end, while $2g=4$. If the total
+length $m'$ is known, $r=\lceil\log_2(m'+1)\rceil$ suffices.
+
+Copy a row in arrival order to a temporary array, advancing
+an $r$-bit cursor after each append. Its final value equals
+the raw length. Repeatedly add the all-ones word, stopping
+on a failed decrement. On success read the cell at the
+decremented address. These are exactly the raw entries from
+right to left (\code{spool\_spec}, \code{read\_zero}).
+
+\head{Stamps.}
+Initialize $n$ stamps to $n$, a value that fits in $g$ bits
+and differs from every source. When reading target $y$ in
+row $x$, skip it if its stamp equals $x$. Otherwise stamp
+it with $x$ and append it to a common data array.
+After a suffix, precisely its targets bear stamp $x$.
+All other stamps equal their values on entry. In particular
+each later source still has a fresh stamp.
+
+Thus we append the first encounter from the right for each
+distinct target. This gives the reverse of the list $L_x$
+in Section 137. For raw row $(1,2,1)$ the panel list is
+$(2,1)$ and the new array receives $(1,2)$
+(\code{keys\_keep}, \code{take\_spec}, \code{ingest\_spec}).
+\endgroup
+
+\page{Two forward reads for a walk}
+\begingroup\small
+\head{Intervals.}
+Store at $x$ the absolute positions just before and just
+after its appends. Each position fits in $2g$ bits, since
+the final length is $m_0=\sum_x|L_x|\le n^2<2^{2g}$.
+An empty row has two equal positions. Later appends leave
+every earlier interval intact. With raw rows
+$(1,2,1),(2),()$ the final directory holds
+$[0,2),[2,3),[3,3)$ and the array holds $(1,2,2)$.
+
+After each completed row the next free position equals the
+data size. Adding the number of distinct keys still to
+come gives $m_0$. The raw count accumulated from the
+temporary cursors plus the remaining raw lengths gives
+$m'$. Induction over the source order preserves these two
+identities, the fresh stamps for unread sources and the
+stored intervals for completed ones
+(\code{Stores.extend}, \code{Pending.next}, \code{build\_spec}).
+
+\head{Reading the index.}
+Starting at the lower end, test the cursor against the
+exclusive upper end before each read. Advance only on a
+successful test. The remaining distance decreases strictly.
+This implements the left fold over the stored interval,
+hence the right fold over $L_x$. The same cursor loop at
+width $g$ generates the vertex identifiers from zero up
+to but excluding $n$ (\code{ascend\_spec}, \code{read\_spec}).
+
+Read row $x$ once and, for each returned $a$, read row $a$
+once. The nested folds visit exactly the walks of Section
+149 in its insertion order. The touched vector now ends by
+failed decrement at zero. Processing all sources therefore
+returns the same completed builder, including the peak word
+and the packing fee (\code{collect\_eq}, \code{release\_spec},
+\code{Neighbor.load\_spec}). At $p=0$ skip the entire
+index and use the vertex loop for both endpoints.
+\endgroup
+
+\page{The cost of buffering a row}
+\begingroup\small
+Write $I=g+1+n(2g+1)$ for a complete vertex loop.
+In addition to $H,R,V,k$ of Section 152 put
+$S=\tau(g,4g)$ and $K=\tau(2g,g)$ for the interval and
+data transfers. For $p>0$ the index construction costs
+\begin{align*}
+ b_r&=g+1+2\tau(r,g)+2r+1+V+g+1,\\
+ M_r&=I+n(V+2S+g+2+r+1)\\
+    &\qquad{}+m'b_r+m_0(V+K+2g).
+\end{align*}
+Each raw entry pays for its input and tag, the temporary
+write and read, both cursor operations, a branch and the
+stamp lookup and comparison. Each distinct key pays for the
+stamp update and output. Each row pays for initialization
+of a stamp and interval, the final interval write, the row
+request, the closing input tag and the failed decrement.
+
+\head{Both hops.}
+There are $n+m_0$ interval opens, including empty ones,
+and $m_0+W$ data reads. Their charge is
+\[
+ Q=(n+m_0)(S+2g+1)+(m_0+W)(4g+1+K).
+\]
+Thus the new discovery charge is
+\begin{align*}
+ D_r={}&1+M_r+I+n(1+H+g+1)+Q\\
+       &+W(2g+4)+C(2H+R+4g+1)\\
+       &+T\big[(V+g)+2H+g+k+2+(V+g+1)\big]\\
+       &+U(R+g+1)+e(g+1).
+\end{align*}
+The last term inside the brackets pays for reading a touched
+key by decrement. Each source also pays for the final failed
+test. The measured counts suffice to evaluate the charge.
+The degree bound replaces $m_0$ by $m'$, $C,T,U$ by $W$
+and $e$ by $\lfloor W/p\rfloor$. Increasing $r$ by one adds
+exactly $n+4m'$ units (\code{price\_le}, \code{price\_width}).
+At $p=0$ the discovery charge is $1+I+n(1+I+n(g+1))$.
+\endgroup
+
+\page{Sharing space across discovery phases}
+\begingroup\small
+\head{Payload.}
+The completed index occupies $4gn+gm_0$ bits. Reserve the
+whole index even during construction. Put
+\[
+ q_r=\min(m',2^r-1),\qquad
+ P_W=g(5\lfloor W/p\rfloor+W).
+\]
+At $p>0$ both phases fit within
+\[
+ 4gn+gm'+
+ \max\{g(n+q_r),\,4gn+3g\min(m',W)+P_W\}.
+\]
+The first entry covers the stamps and the longest temporary
+row. Both arrays can be retired before the linked sweep.
+The second entry covers the arrays of Section 151 and a
+reservation for the complete packed destination of Section
+145. At zero arity only the destination remains, with
+$5gn(n-1)$ bits (\code{build\_space}, \code{sweep\_space},
+\code{empty\_space}).
+
+\head{Reading and writing signed profiles.}
+Replace Section 152's discovery term by $D_r$ once.
+All template, packing and prime charges remain the same.
+Under the hypotheses of Section 128 this gives the literal
+signed entry at every pin and the total in each row sum.
+Section 120 supplies the final dense copy
+(\code{neighborProfile\_spec}, \code{neighborProfile\_sum},
+\code{writeNeighbors\_spec}).
+
+On the example of Section 154 at $p=1$, only pair $(0,2)$
+survives, with image 1. The header is 129. Using the total
+length gives $r=3$ and discovery costs 611 units. Using the
+longest row gives $r=2$ and costs 592. The difference is
+$3+4\cdot4=19$. The index takes 30 bits, and the sum of its
+size and the larger of the two phase payloads is 68 bits,
+within the 74-bit allowance at $r=3$.
+
+Sections 153--156 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. The raw width is supplied. No survey
+to find it is included. The accounting totals are logical
+counters. Allocation, copies and peak physical memory are
+outside the payload bounds.
+\endgroup
+
+\page{Accepting the first occurrence}
+\begingroup\small
+If the signed output is the object of interest we can
+change the order of discovery. Feed each incoming target
+straight to the stamp test of Section 153. Write its first
+occurrence and ignore later repeats. The raw scan now
+requires neither a temporary array nor a raw cursor width.
+
+\head{What changes.}
+For a proof only, let $\widehat N$ reverse each input list
+without reversing the arcs. The forward scan on $N$ is
+exactly the descending scan on $\widehat N$. Both choose
+the same winning occurrence and make the same writes in
+the same order. This holds from any starting buffer. It
+transfers the entire directory invariant to the forward
+writer (\code{accept\_spec}, \code{place\_eq},
+\code{index\_spec}).
+
+For example, the row $(1,2,1,2)$ now contributes $(1,2)$
+instead of $(2,1)$. If both vertices lead only to 3, the
+chain for $(0,3)$ presents $(2,1)$ instead of $(1,2)$.
+The packed image array can change, even though the set
+of images has not changed.
+
+\head{What survives.}
+Membership, both degrees, every $S_{xy}$ and the set of
+eligible pairs agree for $N$ and $\widehat N$. The node
+count is $\sum_{x,y}|S_{xy}|$ and the touch count is the
+number of nonempty $S_{xy}$, including the diagonal.
+Thus $m_0,W,C,T,e,U$ all agree. The job order from
+$\widehat N$ covers precisely the eligible pairs for $N$,
+each once with its correct image set for $p>0$. It uses
+empty lists at $p=0$. Section 139 therefore applies to the
+actual forward order (\code{nodes\_eq}, \code{touches\_eq},
+\code{covers}). All these arguments allow loops and repeats.
+
+Reversal appears only in this comparison. In the solver a
+raw entry contributes one to the accounting total, which
+never supplies a memory address.
+\endgroup
+
+\page{Discovery without a raw buffer}
+\begingroup\small
+\head{All prefixes fit.}
+While processing any prefix of a row the stamp array
+retains size $n$. The data array only grows. Finish the
+row in the proof. The completed position plus the distinct
+keys of the remaining rows equals $m_0$. Hence the prefix
+already fits the final reservation. This also covers a prefix
+ending in an arbitrarily long run of equal targets
+(\code{pending\_rows}, \code{prefix\_sizes}).
+
+For $p>0$ reserve
+\[
+    4gn+gm_0 + 4gn+3g\min(m_0,W) + P_W .
+\]
+The first two terms suffice for the index. The next $4gn$
+bits suffice for the stamps during construction and later
+for the heads and touched keys. A source uses at most $m_0$
+links because its second rows are distinct. The last term
+reserves the full destination. This bound is independent
+of multiplicities and never exceeds Section 156's allowance
+(\code{Forward.build\_space}, \code{Forward.sweep\_space},
+\code{allowance\_le}). These are bounds on populated fields
+or logical reservations. Choosing physical capacities before
+reading the graph is a separate problem.
+
+\head{Exact saving.}
+Call the new discovery fee $D_f$. For $p>0$ and any sufficient
+raw width $r$ the comparison on the same input is
+\[
+ D_r-D_f=n(r+1)+m'\big[2\tau(r,g)+2r+1\big].
+\]
+Each row saves a final borrow and branch. Each raw symbol
+saves two transfers, an increment, a decrement and a branch.
+All other counts agree by Section 157. Compute $D_f$
+directly by omitting those terms from $M_r$ in Section 155.
+The same substitutions give a bound by raw length and
+degrees (\code{price\_gap}, \code{Forward.price\_le}).
+The zero-arity branch keeps the earlier price and requests
+no raw row.
+\endgroup
+
+\page{When is a template needed?}
+\begingroup\small
+The arity template expands the collision recurrence even
+when no endpoint pair survives. Delay its construction.
+Keep the two array formats in the new order and use
+intercept zero and slope one in Section 146. The job
+word starts at one and increases once per image. Write
+\[
+ b_*=\lceil\log_2(n+2)\rceil,\qquad
+ z=\max\bigl(\{0\}\cup\{1+|l|:l\text{ is a retained list}\}\bigr).
+\]
+Every list is duplicate-free, so $z\le1+\min(n,U)<2^{b_*}$.
+The writer takes maxima after finishing each row. This gives
+$z$ in $b_*$ bits without reading a template or calculating
+$L$ (\code{write\_at}, \code{high\_bound}, \code{loaded}).
+
+\head{The first decrement.}
+Failure means $z=0$, equivalently $e=0$. Every admissible
+assignment would have distinct endpoints and an injection
+of all $p$ middle roles into their allowed set. Those
+endpoints would have been eligible. Thus every signed
+summand at every pin vanishes. Return the zero profile
+without compilation, frame allocation or any prime sweep
+(\code{empty\_iff}, \code{empty\_entry},
+\code{forwardProfile\_empty}).
+
+Success returns $a=z-1$. This includes $a=0$ when $p=0$
+and $n\ge2$. Now obtain the template coefficients $A,B$.
+Since $i\mapsto A+Bi+1$ is nondecreasing, its maximum
+over the retained lengths equals $A+Ba+1$. Starting at
+$A+1$, decrement the remaining count and add $B$ on each
+success. Each partial sum fits the $L$-bit word because
+the final sum is Section 134's measured capacity $d$.
+The last failed decrement ends the loop. Change only the
+peak field of the builder, keeping both arrays and their
+cursors (\code{high\_eq}, \code{depth\_eq},
+\code{grow\_spec}, \code{resize\_spec}).
+\endgroup
+
+\page{Signed output after the first decrement}
+\begingroup\small
+\head{One-time charges.}
+Let $F(l)$ denote Section 146's packing fee at width $l$.
+The new fee is $F(b_*)$, including one final test even
+when $e=0$. Since $L\ge b_*$,
+\[
+      F(L)-F(b_*)=(L-b_*)(U+2e).
+\]
+Each image saves on the sizing addition and each header
+on comparison and selection (\code{packing\_gap}).
+
+If $e=0$ the fee through the zero profile is exactly
+$D_f+(b_*+1)+1$. Otherwise the setup charge excluding
+template writes and frame initialization is
+\[
+    D_f+F(b_*)+2(b_*+1)+a(b_*+1+L).
+\]
+The extra charges pay for the first and last decrements
+with their branches and the $a$ successful loop steps.
+Use $a\le\min(n,U)$. For $p>0$ one can also use
+$U\le W$ and $e\le\lfloor W/p\rfloor$ throughout the
+bound (\code{forwardLimit\_degree}).
+
+\head{Correctness.}
+Use the same loopless host and bounded signed weights as
+in Section 128. The prime loop accepts any table covering
+the specified pairs with their image sets and the correct
+capacity. Its per-prime charge stays unchanged. We obtain
+all literal signed entries, the total in every row sum
+and the dense copy at Section 120's additional charge
+(\code{runTable\_from}, \code{forwardProfile\_spec},
+\code{forwardProfile\_sum}, \code{writeForward\_spec}).
+
+Seven finite examples gave 405 matching entries and 86
+row sums. Two skipped compilation, including $p=64$ on
+five vertices. A zero total with middle pins $1,-1$
+still required a solve. On the complete loopless directed
+graph on four vertices at $p=2$, twelve jobs held 24 images.
+Two slope additions sufficed to choose the capacity.
+
+Sections 157--160 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. These charges mix logical operations
+and columns. Template construction and decoding, physical
+allocation, control and wiring, the rank-dependent rate
+and end-to-end bit time remain open.
+\endgroup
 \end{document}
