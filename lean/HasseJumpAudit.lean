@@ -1579,6 +1579,34 @@ example : ¬ divFour.Yes emptyTest ∧ divFour.param emptyTest = 0 :=
 
 end AnchorDivisibilityChecks
 
+section AnchorTranscriptChecks
+open HasseJump.AnchorOrder
+
+#check Batch.answered
+#check Batch.reduceLine
+#check Batch.reduceLine_time
+#check Batch.report_list_size
+#check Batch.Transcript
+#check Batch.reduce_map
+#check Batch.reduce_time
+#check Batch.finish
+#check Batch.finish_time
+#print axioms Batch.answered
+#print axioms Batch.reduceLine
+#print axioms Batch.reduceLine_time
+#print axioms Batch.report_list_size
+#print axioms Batch.Transcript
+#print axioms Batch.reduce_map
+#print axioms Batch.reduce_time
+#print axioms Batch.finish
+#print axioms Batch.finish_time
+
+example (M : CostModel) : ∃ t, M.Runs (Batch.finish Batch.parameters) t ∧
+    PolyIn (fun x => t (x,(Batch.requests x).map Batch.answered)) csize :=
+  Batch.finish_time Batch.pts_parameters (Batch.pts_requests (M := M)).2
+
+end AnchorTranscriptChecks
+
 section ModulatorChecks
 open HasseJump.Modulator
 
@@ -4687,5 +4715,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 440 || decls == 0 then throwError "Expected 440 project modules, found {mods}"
+  if mods != 441 || decls == 0 then throwError "Expected 441 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
