@@ -661,6 +661,33 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.startBatch_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeProvisioned_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeUniversal_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.pageStep_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.pageRun_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Held.survives
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.makePages_run
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.split_joinCells
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.CellCode.roundtrip
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.decodePair_encode
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.decodeTicket_encode
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.decodeSlot_encode
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.slot_width
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.pageWidth_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.decodePage_encode
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Sound.top
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Backed.put
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Backed.bits
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.boot_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Backed.claim
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Backed.retire
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Backed.run
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Backed.full
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Backed.refusal
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Backed.accept
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.boot_run
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.pageTraffic_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Backed.reuse
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Backed.reply
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.sendPage_spec
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.page_empty
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.page_acquire
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.page_charge
@@ -3714,7 +3741,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 497 && checked > 0 do
+  unless modules == 507 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

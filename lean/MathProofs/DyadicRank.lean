@@ -386,6 +386,16 @@ import MathProofs.DyadicRank.PageArray
 import MathProofs.DyadicRank.PageInit
 import MathProofs.DyadicRank.PageOpen
 import MathProofs.DyadicRank.PageClose
+import MathProofs.DyadicRank.PageTrace
+import MathProofs.DyadicRank.PageWords
+import MathProofs.DyadicRank.PageTicket
+import MathProofs.DyadicRank.PageImage
+import MathProofs.DyadicRank.PageStore
+import MathProofs.DyadicRank.PageBoot
+import MathProofs.DyadicRank.PageActions
+import MathProofs.DyadicRank.PageRun
+import MathProofs.DyadicRank.PageReply
+import MathProofs.DyadicRank.PageOutput
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
