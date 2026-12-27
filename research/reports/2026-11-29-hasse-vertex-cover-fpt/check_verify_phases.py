@@ -479,6 +479,18 @@ class ReceiptTests(TestCase):
             with self.subTest(column=j), self.assertRaises(ValueError):
                 driver["check_formulas"](output, "EdgeTails", rows, count=256)
 
+    def test_parallel_bit_counts(self):
+        model = run_path(str(Path(__file__).with_name("check_edge_tails.py")))
+        count = model["parallel_count"]
+        for x in range(65536):
+            self.assertEqual(count(1, x), x.bit_count())
+        for n in (0, 1, 2, 3, 7, 64, 511, 4096):
+            full = (1 << (32*n))-1
+            for x in (0, 1, full, full+1, full//3, full//65537):
+                self.assertEqual(count(n, x), x.bit_count())
+        self.assertEqual(count(2**27, 0xFAB), 9)
+        self.check_formula_rows("EdgePacked", list(model["packed_predictions"]()), count=5)
+
     def test_signed_clipped_valuations(self):
         model = run_path(str(Path(__file__).with_name("check_edge_tails.py")))
         # Count divisible powers directly, including all k powers for a zero.

@@ -728,6 +728,7 @@ def check_replays(output):
     check_formulas(output, "EdgeVisits", visits["predictions"](visits["check"]()), count=256)
     tails = run_path(str(REPORT / "check_edge_tails.py"))
     check_formulas(output, "EdgeTails", tails["predictions"](tails["check"]()), count=256)
+    check_formulas(output, "EdgePacked", tails["packed_predictions"](), count=5)
     advance = run_path(str(REPORT / "check_edge_advance.py"))
     advance["check"]()
     check_formulas(output, "EdgeAdvance", advance["predictions"](), count=3)

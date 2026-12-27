@@ -1,4 +1,3 @@
-import HasseGridBitLoop
 import HasseEdgeRemainder
 import HasseEdgePrefixes
 
@@ -10,18 +9,6 @@ open Minor
 set_option maxHeartbeats 1800000
 
 namespace Minor.Tails
-
-def Job.packed (j : Job) (B : ℕ) :=
-  let r := j.size % B
-  let d := j.coeffs.length - 1
-  let head := ((List.range r).map fun i =>
-    ParallelBits.count 8 (Pivot.value ((j.first+i : ℕ) : ℤ) j.coeffs).toNat).sum
-  head + ParallelBits.run j.width B d (j.size / B)
-    (Packing.rowAt d (coeff j.coeffs) j.width B ((j.first+r : ℕ) : ℤ) 0)
-
-theorem packed_eq (j : Job) (B : ℕ) : j.packed B = j.blocks B := by
-  simp only [Job.packed, Job.blocks, ParallelBits.count_eq, ParallelBits.run_eq,
-    sum_range_list, Job.bits]
 
 theorem packed_total (B : ℕ) :
     totalJobs (fun j => j.packed B) = totalJobs Job.count := by

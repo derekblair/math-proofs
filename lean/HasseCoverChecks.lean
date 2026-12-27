@@ -1529,9 +1529,25 @@ def checkEdgeTails : IO Unit := do
     let fields := String.intercalate ", " (row.map toString)
     IO.println s!"EdgeTails batch {b} charges [{fields}]."
 
+/-- Last 128 values of the polynomial with largest endpoint at each
+degree. Exercise both complete blocks and a nonempty scalar prefix. -/
+def checkPackedTails : IO Unit := do
+  let examples : List (List ℤ × ℕ) := [
+    ([0, -9765625, 19683000000000], 6296),
+    ([0, -9765625, 19604920000000, 53031075840000000], 8411),
+    ([0, 0, -1094259375, 1757625682500000, 1241418966220800000], 10725),
+    ([0, -59049, 596488421664, -3400369760169360, -287095137469908480, 4589056187301888000], 12000),
+    ([0, 0, -1171875, 1664797598430, -8809260620547240, 1263364227430744320, 6089786321839718400], 14089)]
+  for (p, expected) in examples do
+    let j : Minor.Tails.Job := ⟨p, 60555141⟩
+    unless j.count == expected && j.packed 16 == expected && j.packed 19 == expected do
+      throw <| IO.userError s!"packed tail mismatch at degree {p.length-1}"
+    IO.println s!"EdgePacked degree {p.length-1} width {j.width} final 128 bits {expected}."
+
 def compareSegments : IO Unit := do
   checkEdgeInspections
   checkEdgeTails
+  checkPackedTails
   checkDetPrices
   checkEdgeSelections
   checkEdgePivots

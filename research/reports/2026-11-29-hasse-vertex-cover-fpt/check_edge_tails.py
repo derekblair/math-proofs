@@ -163,6 +163,53 @@ def batches():
     return rows
 
 
+def parallel_count(words, x):
+    """Mirror ParallelBits.count, including both fallback guards."""
+    length = 32*words
+    if length >= 2**32-1 or x.bit_length() > length:
+        return x.bit_count()
+    all_bits = (1 << length) - 1
+    for w in (1, 2, 4, 8, 16):
+        mask = all_bits // ((1 << w) + 1)
+        x = (x & mask) + ((x >> w) & mask)
+    return x % (2**32-1)
+
+
+def packed_window(p, start, end, block):
+    """Use the exact field width and allow signed intermediate differences."""
+    width = field_width(at(p, end))
+    n, extra = divmod(end-start+1, block)
+    total = sum(parallel_count(8, at(p, start+i)) for i in range(extra))
+    start += extra
+    words = (width*block+31)//32
+
+    def pack(t):
+        return sum(at(p, t+i) << (width*i) for i in range(block))
+
+    row = []
+    samples = [pack(start+block*i) for i in range(len(p))]
+    while samples:
+        row.append(samples[0])
+        samples = [b-a for a, b in zip(samples, samples[1:])]
+    for i in range(n):
+        assert row[0] == pack(start+i*block)
+        total += parallel_count(words, row[0])
+        row = [a+b for a, b in zip(row, row[1:])] + row[-1:]
+    return total
+
+
+def packed_predictions():
+    jobs = collect()
+    source = (HERE.parents[2] / 'lean' / 'HasseCoverChecks.lean').read_text()
+    for d in range(2, 7):
+        p = max((p for p, _, _ in jobs if len(p) == d+1), key=lambda p: at(p, END))
+        total = sum(at(p, t).bit_count() for t in range(END-127, END+1))
+        for block in (16, 19):
+            assert packed_window(p, END-127, END, block) == total
+        assert f'({list(p)}, {total})' in source
+        yield f'EdgePacked degree {d} width {field_width(at(p, END))} final 128 bits {total}.'
+
+
 def predictions(rows):
     for b, row in enumerate(rows):
         yield f'EdgeTails batch {b} charges {row}.'
@@ -215,5 +262,6 @@ if __name__ == '__main__':
     if args.processes <= 0:
         parser.error('--processes must be positive')
     check()
+    print(*packed_predictions(), sep='\n')
     if args.full:
         full(args.processes, args.gmp)

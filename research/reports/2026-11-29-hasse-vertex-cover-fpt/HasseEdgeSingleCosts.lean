@@ -1,5 +1,5 @@
 import HasseEdgePositive
-import HasseGridPacking
+import HasseGridBitLoop
 import HasseDetWords
 
 /-! Charge the short exceptional prefix explicitly. On the positive
@@ -33,7 +33,7 @@ theorem single_price (x : ℤ) (ok : fits x (job x) = true) :
   rw [show (job x).first-2+i+2 = (job x).first+i by omega]
   exact (price_at ok (Nat.le_add_right _ i) (by omega)).2.2
 
-def coeff : List ℤ → ℕ → ℤ
+private def coeff : List ℤ → ℕ → ℤ
   | [], _ => 0
   | c :: _, 0 => c
   | _ :: p, i+1 => coeff p i
@@ -93,5 +93,17 @@ theorem blocks_eq {x : ℤ} {j : Job} (ok : fits x j = true) (B : ℕ) :
     (Packing.rowAt (j.coeffs.length-1) (coeff j.coeffs) j.width B z 0) = j.count
   rw [run, Job.count, ← length, Finset.sum_range_add, Det.sum_blocks]
   simp only [poly_eq ok, index, Job.bits]
+
+def Job.packed (j : Job) (B : ℕ) :=
+  let r := j.size % B
+  let d := j.coeffs.length - 1
+  let head := ((List.range r).map fun i =>
+    ParallelBits.count 8 (Pivot.value ((j.first+i : ℕ) : ℤ) j.coeffs).toNat).sum
+  head + ParallelBits.run j.width B d (j.size / B)
+    (Packing.rowAt d (coeff j.coeffs) j.width B ((j.first+r : ℕ) : ℤ) 0)
+
+theorem packed_eq (j : Job) (B : ℕ) : j.packed B = j.blocks B := by
+  simp only [Job.packed, Job.blocks, ParallelBits.count_eq, ParallelBits.run_eq,
+    sum_range_list, Job.bits]
 
 end HasseCounting.Stack.Minor.Tails
