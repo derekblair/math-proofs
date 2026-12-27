@@ -282,6 +282,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestRound \
         URMForestRounds \
         URMForestReadFrame \
+        URMForestCompress \
+        URMForestReduction \
         URMForestEmit \
         URMForestSlots \
         URMForestFeed \

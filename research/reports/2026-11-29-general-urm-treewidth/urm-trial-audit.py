@@ -58,10 +58,11 @@ def check_prices():
                         + column(v, d+3)+3*column(r, d+2))
                 assert v*compression.command_price(v, r, d) == choose
                 assert v*compression.update_price(v, r, d) == update
+                assert compression.price(v, r, d) == r+choose+update
                 assert gather.price(v, r, d) == pack
                 mask = (2*r)**2*(2*d+1)+r*(r*(6*(d+1)+1)+5*r*(2*r)**2+1)+4*r+1
                 sign = (top+1)*(2*((v+r)*(2*d+3)+1)+3)
-                total = mask+sign+(v+r)**2*cell+choose+update+pack
+                total = mask+sign+(v+r)**2*cell+r+choose+update+pack
                 assert total == costs(b, v, r, d)
                 assert total+6*(d+1)+3*d+r+(2*d+1)+6+2*b <= trial_limit(b, d)
                 cases += 1
@@ -242,8 +243,10 @@ def main():
     assert all(stats[k] for k in ("raw ranks", "raw order", "raw both"))
     assert sum(stats[k] for k in ("edge", "drop", "join")) == stats["gather rows"]
     assert stats["compression runs"] == stats["gather rows"]
-    assert stats["compression gates"] == stats["command gates"]+stats["update gates"]
+    assert stats["compression gates"] == (stats["initial gates"]+stats["command gates"]
+                                          + stats["update gates"])
     assert stats["rejected runs"] == stats["failed scans"]
+    assert stats["rejected with retained edges"] > 0
     assert stats["gather rows"] - stats["unused scans"] == 1140
     print("Combined trial gates", stats)
 

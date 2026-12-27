@@ -40,7 +40,7 @@ def update_price(v, m, d):
 
 
 def price(v, m, d):
-    return v*(command_price(v, m, d)+update_price(v, m, d))
+    return m+v*(command_price(v, m, d)+update_price(v, m, d))
 
 
 def commands(vertices, terminals, tree):
@@ -124,13 +124,18 @@ def step(g, d, vertices, kept, ports, vertex, occurrence):
     return vertices, kept, ports
 
 
-def compress(d, v, edges, vertices, tree, terminals, stats):
+def compress(d, v, edges, keep, passed, terminals, vertices, tree, stats):
     g = score.Signed()
     m = len(edges)
     protected = [int(j in terminals) for j in range(v)]
     scores = [[flag]+wires(d, rank) for _, _, rank, flag in edges]
-    present = [int(j in vertices) for j in range(v)]
-    kept = [int(j in tree) for j in range(m)]
+    # Fan out the loss test, then gate each retained occurrence exactly once.
+    present = [passed]*v
+    kept = g.mask(passed, keep)
+    assert g.count == m
+    stats["initial gates"] += g.count
+    assert present == [j in vertices for j in range(v)]
+    assert kept == [j in tree for j in range(m)]
     expected = [x for e in edges for x in e[:2]]
     ports = [wires(d, x) for x in expected]
     live, ids = set(vertices), set(tree)
@@ -202,7 +207,8 @@ def check(d, v, edges, keep, passed, terminals, stats):
     tree = {i: edge for i, edge in enumerate(edges) if passed and keep[i]}
     if not passed:
         stats["rejected runs"] += 1
-    present, kept, ends, gates = compress(d, v, edges, vertices, tree, terminals, stats)
+        stats["rejected with retained edges"] += any(keep)
+    present, kept, ends, gates = compress(d, v, edges, keep, passed, terminals, vertices, tree, stats)
     reference.contract(vertices, terminals, tree, Counter())
     assert present == [x in vertices for x in range(v)]
     assert {i: (*ends[i], *edges[i][2:]) for i in range(m) if kept[i]} == tree
@@ -228,7 +234,9 @@ def small():
     chain = [(3, 0, 0, 0), (0, 1, 2, 1), (2, 1, 2, 1), (2, 4, 2, 1)]
     _, kept, ends, _ = check(3, 5, chain, [1]*4, True, {3, 4}, stats)
     assert kept == [1, 0, 0, 0] and ends == [(3, 4), (4, 4), (4, 4), (4, 4)]
-    check(3, 5, chain, [1]*4, False, {3, 4}, stats)
+    present, kept, ends, _ = check(3, 5, chain, [1]*4, False, {3, 4}, stats)
+    assert not any(present) and not any(kept) and ends == [e[:2] for e in chain]
+    assert stats["rejected with retained edges"] == 1
     # Both orders of the low score bit, ties, the highest rank and disabled
     # parallel records. The sole candidate and the first occurrence have ID 0.
     for r, s in product(range(4), repeat=2):
