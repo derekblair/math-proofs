@@ -188,7 +188,7 @@ private theorem digit_zero {q : ℕ} (o : Option (Fin q)) :
     o.elim 0 (fun j => j.val + 1) = 0 ↔ o = none := by
   cases o with
   | none => exact iff_of_true rfl rfl
-  | some j => exact iff_of_false (Nat.succ_ne_zero j.val) (by contradiction)
+  | some j => exact iff_of_false (Nat.succ_ne_zero j.val) (Option.some_ne_none j)
 
 private theorem arc_test (a b : Point x.q x.m) :
     arcBit x.raw (x.labels a).val (x.labels b).val = true ↔ step x.cells a b := by
