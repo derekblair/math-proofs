@@ -18,6 +18,23 @@ theorem edge_unit_price :
     unitRoot 2 3 [1,1,1,0,0,0,0,0,0,0,0] = edgeUnitPrice (Reader.pairWidth 2 3) := by
   decide +kernel
 
+-- For repeated targets these evaluate the common unit part only.
+-- Each calculation uses the width belonging to the full input.
+set_option maxHeartbeats 12000000 in
+theorem edge_unit_price_4 :
+    unitRoot 2 4 [1,1,1,0,0,0,0,0,0,0,0] = edgeUnitPrice (Reader.pairWidth 2 4) := by
+  decide +kernel
+
+set_option maxHeartbeats 12000000 in
+theorem edge_unit_price_5 :
+    unitRoot 2 5 [1,1,1,0,0,0,0,0,0,0,0] = edgeUnitPrice (Reader.pairWidth 2 5) := by
+  decide +kernel
+
+set_option maxHeartbeats 12000000 in
+theorem edge_unit_price_6 :
+    unitRoot 2 6 [1,1,1,0,0,0,0,0,0,0,0] = edgeUnitPrice (Reader.pairWidth 2 6) := by
+  decide +kernel
+
 theorem edge_root_three (t : ℕ) :
     edgeRoot 0 t = edgeUnitPrice (Reader.pairWidth 2 3) := by
   rw [edgeRoot, edge_population]

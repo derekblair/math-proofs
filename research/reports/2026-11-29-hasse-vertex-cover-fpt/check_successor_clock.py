@@ -19,7 +19,7 @@ from check_lagrange import cost as source_cost, positive
 from check_outside_clock import timing
 from check_production import components
 from check_segments import census, compare, unary_list
-from check_unit_clock import cost, dot, entry, multiplicity, offsets, root, transfer
+from check_unit_clock import ISOLATED, cost, dot, entry, multiplicity, offsets, root, transfer, unit_root
 from check_width import source_scale
 
 
@@ -279,8 +279,8 @@ def interval(n):
         return result
 
     plus, minus = duration(False), duration(True)
-    # All 168 divisors and four full blocks of numerators are negative.
-    assert minus-plus == (n-3)*(168+4*6)*2*(W+1)
+    unit, work, surcharge = edge_parts(W, n-3)
+    assert plus == unit + work and minus == unit + work + surcharge
     _, last, cuts = compare(n, edges)
     outside = timing(n, edges)
     assert len(cuts) == 1 and outside.last == last
@@ -297,6 +297,21 @@ def interval(n):
         bounds = [str(known+x+delta) for x in (lo, hi)]
         print(f"Offset {delta}, {len(commonprefix(bounds))} common leading digits of {len(bounds[1])}.")
     return known+lo, known+hi, outside.total, plus
+
+
+def edge_parts(W, levels):
+    """Decompose the root at fixed width using the 49 raw offset trials."""
+    rates = []
+    for j in range(49):
+        b, a = divmod(48-j, 7)
+        if a+b <= 6:
+            rates.append(4 if a <= 1 and b <= 1 else 2)
+    assert (len(rates)*6, rates.count(4)*6, sum(rates)*6) == (168, 24, 384)
+    unit = unit_root(2, W, ISOLATED)
+    assert unit == 5688*W**2 + 206049*W + 839536
+    work = levels*(11*(W-1)+25) + sum(
+        successor(2, W, (1,)*6, (1, 1), i, False) for i in range(levels))
+    return unit, work, levels*sum(rates)*6*(W+1)
 
 
 def decimal_terms(value):
@@ -342,10 +357,17 @@ theorem edge_prediction_3 (signs : EdgeSigns)
   exact of_prices (o := {controller}) edge_outside_prices.{projection} prices (by decide)"""
     return numbers + f"""
 
-theorem edge_prediction_{n}
-    (prices : EdgePrices {n-3} {grid_ticks} edgeBase{n}) :
-    EdgeBudgets {n-3} edgePaired{n} :=
-  of_prices (o := {controller}) edge_outside_prices.{projection} prices (by decide)"""
+theorem edge_prediction_{n} (signs : EdgeSigns) (system : EdgeSystemSigns)
+    (grid : gridFixed 2 {n} + Layout.gridVisits 2 {n} (Minor.compactInspection (Layout.width 2 {n})) =
+      {grid_ticks})
+    (levels : edgeWork (Reader.pairWidth 2 {n} - 1) {n-3} =
+      edgeBase{n} - edgeUnitPrice (Reader.pairWidth 2 {n})) :
+    EdgeBudgets {n-3} edgePaired{n} := by
+  have base : edgeUnsigned {n-3} = edgeBase{n} := by
+    rw [edgeUnsigned, edge_unit_price_{n}, levels]
+    decide
+  exact of_prices (o := {controller}) edge_outside_prices.{projection}
+    (edge_prices (m := {n-3}) signs system grid base) (by decide)"""
 
 
 def absolute_predictions(correction, *, statements=None):
