@@ -1,4 +1,5 @@
 import HasseEdgeRecurrence
+import HasseEdgeNonsingular
 
 /-! Use the same finite sign test for every nonzero number of
 successor levels. The determinant is taken in machine order. -/
@@ -26,7 +27,6 @@ structure EdgeSystemSigns : Prop where
   two : 0 ≤ edgeDet 2
   three : edgeDet 3 < 0
   four : 0 ≤ edgeDet 4
-  five : edgeDet 5 < 0
   row : ∀ j ≤ 168, difference j edgeDet 5 ≤ 0
 
 theorem EdgeSystemSigns.negative (s : EdgeSystemSigns) (t : ℕ) (ht : 2 ≤ t) :
@@ -38,7 +38,9 @@ theorem EdgeSystemSigns.negative (s : EdgeSystemSigns) (t : ℕ) (ht : 2 ≤ t) 
   have stop (a : ℕ) : difference (168+1) edgeDet a = 0 := by
     rw [← edge_order]
     exact SystemTables.baseDet_difference 2 2 (fun _ : Fin 6 => 1) (by decide) a
-  have head : 0 < (-1 : ℤ) * edgeDet 5 := by simpa only [neg_one_mul, neg_pos] using s.five
+  have nonpos : edgeDet 5 ≤ 0 := s.row 0 (by decide)
+  have five : edgeDet 5 < 0 := lt_of_le_of_ne nonpos (edge_det_ne 5 (by decide))
+  have head : 0 < (-1 : ℤ) * edgeDet 5 := by simpa only [neg_one_mul, neg_pos] using five
   have row (j : ℕ) (hj : j ≤ 168) : 0 ≤ (-1 : ℤ) * difference j edgeDet 5 := by
     rw [neg_one_mul]
     have := s.row j hj

@@ -77,6 +77,7 @@ COST_PROOFS = {
                "HasseCounting.Stack.Reader.edge_nodes",
                "HasseCounting.Stack.Reader.edge_node_count",
                "HasseCounting.Stack.Reader.edge_node_sum",
+               "HasseCounting.Stack.Minor.edge_two_cols",
                "HasseCounting.Stack.edge_reject_one",
                "HasseCounting.Stack.Reader.edge_one_not_mem",
                "HasseCounting.Stack.Minor.visitsSum_transfer",
