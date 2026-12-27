@@ -25,6 +25,7 @@ theorem loop_spec (N : Input n) (p : ℕ) (s : State n) (xs : List (Fin n))
     obtain ⟨hb,ho,hv,hm,ht⟩ := step_spec N p s x hs
     let b := (host (Forward.mirror N) p).1
     have he : (scan b p (x::xs)).1 = Linked.batch b p x ++ (scan b p xs).1 := rfl
+    dsimp only [b] at he
     obtain ⟨hr,hw,h₁,h₂,h₃⟩ := ih (step (padded N p) p s x) hb
     simp only [List.foldl_cons,he,List.foldl_append,List.map_cons,List.sum_cons]
     refine ⟨hr,hw.trans ?_,h₁.trans ?_,h₂.trans ?_,h₃.trans ?_⟩

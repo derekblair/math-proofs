@@ -60,7 +60,7 @@ theorem write_spec (js : List (Job n)) (w : Writer n) (hs : List (HeadCell n)) (
     rw [high,zero_add,one_mul] at ht
     obtain ⟨ha,hb,hv⟩ := emit_spec w j hh hx (by omega) (by omega) (by omega)
     obtain ⟨ha',hb',hv'⟩ := ih (emit w j) _ _ ha hb
-      (by simp only [List.length_append,List.length_cons,List.length_nil]; omega)
+      (by rw [List.length_append,List.length_cons,List.length_nil]; omega)
       (by rw [List.length_append]; omega) (by omega)
     rw [List.foldl_cons]
     refine ⟨?_,?_,hv'.trans ?_⟩

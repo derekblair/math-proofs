@@ -33,7 +33,7 @@ theorem accept_spec (xs : List (Fin n)) (r : Row n) {ys : List (Fin n)}
     have ha : (accept r x).need.val = r.need.val+1 :=
       (advance_spec (L := width n) (x := r.need.val) (y := 1) (by omega)).2
     obtain ⟨hs,hv⟩ := ih (ys := ys ++ [x]) (accept r x) (h.put x (by omega))
-      (by simp only [List.length_append,List.length_cons,List.length_nil]; omega) (by rw [ha]; omega)
+      (by rw [List.length_append,List.length_cons,List.length_nil]; omega) (by rw [ha]; omega)
     rw [List.foldl_cons]
     refine ⟨?_,hv.trans ?_⟩
     · simpa only [List.append_assoc,List.cons_append,List.nil_append] using hs

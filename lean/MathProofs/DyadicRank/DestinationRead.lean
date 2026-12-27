@@ -24,6 +24,7 @@ theorem read_eq (h : Written w js) {a : Table n} (ha : Packed.Holds a js) (b : â
   have hz := narrow_ok (headWidth n) 0 (by positivity)
   have hd := narrow_ok (dataWidth n) 0 (by positivity)
   have he := h.heads.cursor.trans (directory_length 0 js)
+  change read w b code q x m = Packed.pass b code a q x m
   rw [Packed.pass_eq ha]
   exact Packed.walk_spec q (stackWidth n p) (prepareMinus b q).1 code (table w)
     w.heads.pos js (w.heads.pos.val+1) (narrow _ 0) (narrow _ 0)

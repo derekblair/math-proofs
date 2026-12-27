@@ -8,7 +8,6 @@ noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Growth
 open Route (Input)
 open Packed (headWidth)
-open Neighbor (keyPort)
 open Cache.Slots.Deferred (cursorWidth)
 variable {n : ℕ}
 
@@ -43,10 +42,12 @@ theorem totals (N : Input n) (p : ℕ) :
 
 /-- Each request adds one width-sized adder, a request and a
 retirement, and one final failed borrow with its branch. -/
+def blockFee (D P d : ℕ) (a : Meter) :=
+  let T := Cache.Slots.transfer D P
+  d*(D+1) + a.requests*(2*D+3) + a.copies*(2*T+D+1) + a.fills*T
+
 def fee (n d : ℕ) (a : Meter) :=
-  let H := headWidth n
-  let T := keyPort n
-  d*(H+1) + a.requests*(2*H+3) + a.copies*(2*T+H+1) + a.fills*T
+  blockFee (headWidth n) (cursorWidth n) d a
 
 def surcharge (N : Input n) (p : ℕ) :=
   let a := source N p
@@ -54,15 +55,25 @@ def surcharge (N : Input n) (p : ℕ) :=
 
 def limit (N : Input n) (p : ℕ) := (30*cursorWidth n+11)*length N p
 
+theorem block_balance (D P d c : ℕ) (a : Meter) (h : Exact a c) :
+    blockFee D P d a + (2*D+3*P+1)*a.requests =
+      (D+1)*d + (5*D+4*P+5)*c := by
+  calc
+    _ = (D+1)*d + (3*D+2*P+3)*(a.copies+a.requests) +
+        (D+P+1)*(a.fills+a.requests) := by
+      simp only [blockFee,Cache.Slots.transfer]
+      ring
+    _ = _ := by rw [h.moved,h.initialized]; ring
+
 theorem fee_balance (n d c : ℕ) (a : Meter) (h : Exact a c) :
     fee n d a + (7*cursorWidth n+1)*a.requests =
       (2*cursorWidth n+1)*d + (14*cursorWidth n+5)*c := by
-  calc
-    _ = (2*cursorWidth n+1)*d + (8*cursorWidth n+3)*(a.copies+a.requests) +
-        (3*cursorWidth n+1)*(a.fills+a.requests) := by
-      simp only [fee,keyPort,headWidth,Cache.Slots.transfer]
-      ring
-    _ = _ := by rw [h.moved,h.initialized]; ring
+  have he : 7*cursorWidth n+1 = 2*headWidth n+3*cursorWidth n+1 := by
+    unfold headWidth
+    ring
+  rw [fee,he,block_balance _ _ _ _ _ h]
+  unfold headWidth
+  ring
 
 theorem surcharge_le (N : Input n) (p : ℕ) : surcharge N p ≤ limit N p := by
   obtain ⟨hu,_,hc,he,_,_⟩ := totals N p
