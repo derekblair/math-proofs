@@ -113,10 +113,14 @@ def check(n, tree, pattern, stats):
     edges = tree[1]
     weights = {e: pattern[i % len(pattern)] for i, e in enumerate(edges)}
     positions = tuple(product(range(n), repeat=2))
-    # Give every noncover a nonzero value. Encode even the zero covers as negative.
-    raw = padded([[weights.get((i, j), 17) for j in range(n)] for i in range(n)])
-    for (i, j), z in weights.items():
-        raw[0][i][j] = z <= 0
+    unit = pattern == (1,)
+    if unit:
+        raw = [], [[(True,) for _ in range(n)] for _ in range(n)]
+    else:
+        # Give every noncover a nonzero value. Encode even the zero covers as negative.
+        raw = padded([[weights.get((i, j), 17) for j in range(n)] for i in range(n)])
+        for (i, j), z in weights.items():
+            raw[0][i][j] = z <= 0
     coded = mask(raw, edges)
     fields = [(e, read(coded, *e)) for e in positions]
     scores = [ZERO]
@@ -125,9 +129,19 @@ def check(n, tree, pattern, stats):
     ordered = arrange(scores)
     window = sparse_window([[weights.get((i, j), 0) for j in range(n)] for i in range(n)])
     assert list(map(decode, ordered)) == sorted(window)
-    requests = [*sorted(window), min(window)-1, 0, 0]
     # The first h requests reuse the generated words exactly as in spectrum.
-    words = ordered + [query_word(z, i) for i, z in enumerate(requests[len(ordered):])]
+    if unit:
+        assert window <= set(range(n+1))
+        requests = [*sorted(window), *range(n+1)]
+        labels = [ZERO]
+        for _ in range(n):
+            labels.append((add(labels[-1][0], (True,)), ()))
+        assert list(map(decode, labels)) == list(range(n+1))
+        words = ordered + labels
+        stats["unit programs"] += 1
+    else:
+        requests = [*sorted(window), min(window)-1, 0, 0]
+        words = ordered + [query_word(z, i) for i, z in enumerate(requests[len(ordered):])]
     sheets = [(not children, tuple(e in es for e in positions) if not children else (),
                bag, list(product(states(bag), ordered))) for bag, es, children in postorder(tree)]
     lines, flags = emit(sheets, fields, words, stats)
@@ -159,6 +173,11 @@ def check(n, tree, pattern, stats):
         answer = execute(n, (outside, lines, flags, tables), weights, prefix, fixed, stats)
         assert answer == tuple(bins[z] for z in requests)
         assert sum(answer[:len(ordered)]) == sum(bins.values())
+        if unit:
+            sizes = Counter(len(subset) for subset in family
+                            if all((e in subset) == b for e, b in fixed))
+            assert answer[len(ordered):] == tuple(sizes[j] for j in range(n+1))
+            stats["size columns"] += n+1
         stats["readouts"] += len(answer)
         stats["spectrum columns"] += len(ordered)
         return answer
@@ -172,6 +191,7 @@ def check(n, tree, pattern, stats):
         for i, word in enumerate(sorted(groups[z])):
             round_trip(word, i, lambda prefix: count(prefix)[j], stats)
             stats["negative indices"] += z < 0
+            stats["size indices"] += unit and j >= len(ordered)
     count.cache_clear()
 
 
@@ -195,7 +215,7 @@ def main():
     es = ((0, 2), (1, 2), (2, 3))
     cases.append((4, ((2,), es, (split(3, es[:2], rng), ((3, 2), es[2:], ())))))
     for n, tree in cases:
-        for pattern in ((0,), (-2, 2, 0), (2**101, -2**101, 1)):
+        for pattern in ((0,), (1,), (-2, 2, 0), (2**101, -2**101, 1)):
             check(n, tree, pattern, stats)
     assert all(stats[k] for k in ("order failures", "degree conflicts", "slot mismatches",
                                   "score mismatches", "nonidentical equal codes",

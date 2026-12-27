@@ -2416,6 +2416,12 @@ example (P : Poset) (v : Sheets.Weight (Fin P.code.N)) (zs : List ℤ) :
 #check CountProgram.Window.Catalog.spectrum_eq
 #check CountProgram.Window.Catalog.spectrum_covers
 #check CountProgram.Window.Catalog.spectrum_time
+#check CountProgram.Window.Catalog.sizeWindow
+#check CountProgram.Window.Catalog.sizeCounts_eq
+#check CountProgram.Window.Catalog.sizeCursor_spec
+#check CountProgram.Window.Catalog.sizeCounts_time
+#check CountProgram.Window.Catalog.sizeCursor_time
+#print axioms Binary.sum_words
 #print axioms CountProgram.Targets.probes_eq
 #print axioms CountProgram.Targets.pts_probes
 #print axioms CountProgram.Postorder.writes_eq
@@ -2451,6 +2457,14 @@ example (P : Poset) (v : Sheets.Weight (Fin P.code.N)) (zs : List ℤ) :
 #print axioms CountProgram.Window.Catalog.spectrum_eq
 #print axioms CountProgram.Window.Catalog.spectrum_covers
 #print axioms CountProgram.Window.Catalog.spectrum_time
+#print axioms CountProgram.Window.Catalog.unitWeights_eq
+#print axioms CountProgram.Window.Catalog.sizeLabel_eq
+#print axioms CountProgram.Window.Catalog.pts_sizeRequest
+#print axioms CountProgram.Window.Catalog.sizeWindow
+#print axioms CountProgram.Window.Catalog.sizeCounts_eq
+#print axioms CountProgram.Window.Catalog.sizeCursor_spec
+#print axioms CountProgram.Window.Catalog.sizeCounts_time
+#print axioms CountProgram.Window.Catalog.sizeCursor_time
 
 example (M : CostModel) : PTS M Catalog.emitProgram ∧ Catalog.CorrectEmitter Catalog.emitProgram :=
   ⟨Catalog.pts_emitProgram,Catalog.emitProgram_eq⟩
@@ -2479,6 +2493,10 @@ example (q : Catalog.Request) :
   unless Binary.value (Catalog.cursor q (0,false,bits)).2 == 0 &&
       (Catalog.cursor q (2,true,[false,false])).1 == bits do
     throw (IO.userError "ranking and recovery in equal negative columns")
+  unless Catalog.sizeCounts twoChainWindow [] == bySize twoChainWindow [] &&
+      (Catalog.sizeCounts twoChainWindow [false,true]).map Binary.value == [0,1,0] &&
+      (Catalog.sizeCursor twoChainWindow (1,true,[])).1 == bits do
+    throw (IO.userError "size histogram and recovery with generated unit weights")
   let out := Catalog.spectrum (s,[])
   unless out.1.map Scores.decode == [(-2 : ℤ),0] && out.2.map Binary.value == [1,1] do
     throw (IO.userError "automatic signed spectrum")
@@ -2486,6 +2504,8 @@ example (q : Catalog.Request) :
 #eval show IO Unit from do
   let empty : Poset := ⟨PosetCode.empty,PosetCode.isPoset_empty⟩
   let s : CountProgram.Targets.Source := (empty,[],[])
+  unless Catalog.sizeCounts empty [] == [[true]] do
+    throw (IO.userError "empty order must have one subset of size zero")
   let out := Catalog.spectrum (s,[])
   unless out.1.map Scores.decode == [0] && out.2.map Binary.value == [1] do
     throw (IO.userError "empty spectrum")
@@ -2653,5 +2673,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 278 || decls == 0 then throwError "Expected 278 project modules, found {mods}"
+  if mods != 279 || decls == 0 then throwError "Expected 279 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
