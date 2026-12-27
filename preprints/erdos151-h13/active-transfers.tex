@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--395}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--403}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -61,6 +61,8 @@ seven the union of these rows spans nine edges on eleven vertices.
 Sections 388--395 use the two isolated edges at seven triples
 and the cost of repeated contacts at three triples to exclude
 three more combinations at 128 through 130 edges.
+Sections 396--403 exclude two more at 127 edges by counting
+all the spare degrees at a vertex with no triple neighbor.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -5250,8 +5252,129 @@ These conditions are necessary only. Thirteen combinations at
 edges. Both endpoint counts are unchanged.
 
 \medskip
-\noindent Tranche 67 is partial and Lean is UNVERIFIED.
+\section*{Four spare degrees at 127 edges (Sections 396--403)}
+
+\begin{proposition}
+In the long test let $e=127$, $s+2t+p=75$ and $t+p\le25$.
+Then $s\le47$. At equality the triples induce either a path
+of order three and two isolated edges, or a graph with an
+isolated vertex.
+\end{proposition}
+
+\begin{proof}
+By Section 370 there are seven triples $T$ and no larger labels.
+The number of doubles is $D=27-t-p\ge2$ and $s=21+2D+p$.
+For a vertex $v$ with $i(v)$ marks and $n(v)$ neighbors in $T$
+write $z(v)=8-\deg(v)-2[v\in T]$. Section 368 gives
+\[
+ \sum_v z(v)=4,\qquad
+ 1+i(v)\le 2n(v)+\sum_{w\sim v}z(w).
+\]
+Every double contributes at least one unit. On any isolated
+edge in $T$ each endpoint needs two units in its neighborhood.
+The neighborhoods are disjoint. Thus every vertex with positive
+$z$ sees exactly one endpoint.
+
+Suppose $x$ has at least two marks and $n(x)=0$. Its own
+$z(x)\ge3-i(x)$ and the neighboring sum is at least $1+i(x)$.
+Both are equalities. Every other vertex contributing a unit sees
+$x$. Triangle freedom therefore bounds the neighboring sum at
+each neighbor of $x$ by $z(x)$.
+
+\smallskip
+\noindent\emph{A double missing $T$.}
+If $x$ is a double then $z(x)=1$. A second positive vertex
+missing $T$ would see $x$, leaving at most one neighboring
+unit where at least three are needed. Nor can there be an
+isolated edge in $T$, since $x$ would see one end.
+Every block of triples thus contains a vertex with at least
+two triple neighbors. There is room for at most two such blocks.
+Every other double fits on one of their sides. Section 317
+gives $s\le44+2=46$.
+
+\smallskip
+\noindent\emph{Every positive vertex meets $T$.}
+Section 370 gives the path and two isolated edges.
+Write $K$ for the center label and $J=\overline K$ for the
+label of both leaves. Every double fits on a side of each
+isolated edge. The two sides containing its pair $P$ are
+distinct triples, hence intersect in $P$. Every pair meeting
+$P$ must fit on both these same sides and must equal $P$.
+
+If $P\subset K$, the leaves and the two isolated endpoints seen
+by this double all have labels inside $\overline P$.
+Restrict the rows on $P$ to labels contained in $P$ and those
+on $\overline P$ to labels contained in $\overline P$.
+All doubles are counted, as are the four specified triples
+and all private entries. By Section 35,
+\[
+ p+2D+12\le2\cdot5+4\cdot7=38,
+ \qquad s\le47.
+\]
+For $D\ge3$ each leaf must see a double since it needs two units
+and at most one comes from outside the doubles. That double gives
+the required $P\subset K$.
+
+It remains to consider $D=2$ with both pairs meeting $J$.
+Each mark in such an intersection occurs on both leaves, the
+double and one end of each isolated edge. This leaves room for
+at most three private vertices on that mark. If $p\ge23$, only
+one mark can have fewer than four private vertices. Thus the
+pairs meet and coincide. Two copies of any pair use four of
+the ten places in its two restricted rows, giving
+$p\le6+4\cdot4=22$, a contradiction. This last bound on
+repeated pairs holds regardless of the graph on $T$.
+
+\smallskip
+\noindent\emph{A triple $x$ missing $T$.}
+Here $z(x)=0$. Each double sees $x$, has neighboring sum zero
+and needs at least two neighbors in $T$. Its pair is contained
+in $Y=\overline{L(x)}$.
+
+For $D\ge3$ no second triple can miss $T$ since two vertices
+of degree at most six share at most two neighbors by Section 189.
+Both ends of an isolated edge would need a double neighbor.
+These neighbors would have disjoint pairs inside $Y$, which
+has size three. Hence every triple except $x$ lies in a block
+of size at least three containing a vertex of triple degree
+at least two. There are at most two such blocks and each double
+meets one of them. Section 317 bounds $s$ by $44+3=47$.
+
+Finally take $D=2$ and suppose $s\ge48$. Then $p\ge23$, so
+the two pairs are distinct. They intersect and cover $Y$.
+The only partition into triples fitting both is that of $x$.
+Any second triple missing $T$ belongs to this block, as does
+any isolated edge, since both doubles see an end of it.
+Consequently every other block has at least three vertices.
+If there were at most one other block, the partition of $x$
+and at most one more would cover all labels, giving $s\le44$.
+Thus two other blocks exhaust $T\setminus\{x\}$. Each double
+meets a triple other than $x$, so these two partitions cover
+all labels except that of $x$. Again $s\le47$.
+\end{proof}
+
+\noindent\textbf{Section 403.}
+The replay \texttt{spare\_rows.py} checks the local payments,
+the restricted row counts and the exact inventory differences.
+\[
+\begin{array}{c|r|l|r|r}
+ e & \text{Section 395} & (t,p,s)\ \text{removed} & \text{remaining} &
+ \text{with Sections 263--264}\\ \hline
+126 & 410 & \text{none} & 410 & 408\\
+127 & 395 & (2,23,48),\ (3,21,48) & 393 & 391\\
+128 & 312 & \text{none} & 312 & 310\\
+129 & 203 & \text{none} & 203 & 202\\
+130 & 95 & \text{none} & 95 & 95\\ \hline
+ & 1415 & & 1413 & 1406
+\end{array}
+\]
+The two cases at equality are $(3,22,47)$ and $(4,20,47)$.
+These counts give necessary conditions only.
+The endpoint counts are unchanged.
+
+\medskip
+\noindent Tranche 68 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 395.
+coordinator builds through Section 403.
 \end{document}
