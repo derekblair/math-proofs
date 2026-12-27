@@ -38,6 +38,34 @@ def trial_limit(b, d):
     return costs(b, 7*b+1, 6*b+1, d) + edge_extra(b, 6*b+1, d)
 
 
+def check_prices():
+    """Compare the factored prices in the paper with the circuit charges."""
+    cases = 0
+    for b in range(17):
+        top, limit = 7*b+1, 6*b+1
+        d = top.bit_length()
+        cell = 6*d+1+5*(d+1)
+
+        def column(n, width):
+            return n**2*(2*(d+1)+2+3*width)
+
+        for v in range(top+1):
+            for r in range(limit+1):
+                update = v*((v+r)*(2*d+4)+6*r*d+5*d+1+2*r*(5*d+2))
+                pack = (2*v+r+(v+2)*v*cell+(r+1)*r*cell
+                        + 2*r*(2*v*cell+v*(2*d+3)+3*(d+1))
+                        + column(v, d+3)+3*column(r, d+2))
+                assert compression.price(v, r, d) == update
+                assert gather.price(v, r, d) == pack
+                mask = (2*r)**2*(2*d+1)+r*(r*(6*(d+1)+1)+5*r*(2*r)**2+1)+4*r+1
+                sign = (top+1)*(2*((v+r)*(2*d+3)+1)+3)
+                total = mask+sign+(v+r)**2*cell+update+pack
+                assert total == costs(b, v, r, d)
+                assert total+6*(d+1)+3*d+r+(2*d+1)+6+2*b <= trial_limit(b, d)
+                cases += 1
+    print("Trial price comparisons", cases)
+
+
 def rank_fields(d, ranks, enabled):
     assert all(0 <= x < 2**d for x in ranks)
     numbers, gates = reindex.circuit(d, [wires(d, r) for r in ranks], enabled)
@@ -188,6 +216,7 @@ def compare_raw(actual, reference, stats):
 
 
 def main():
+    check_prices()
     original, stats = producer.trials, Counter()
 
     def run(b, op, states, totals):
