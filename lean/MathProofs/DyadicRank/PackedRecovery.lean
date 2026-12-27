@@ -36,6 +36,37 @@ def tableLimit (σ : PrimeTable.Screening) (N : Input n) (M p cost : ℕ) :=
 def packedLimit (σ : PrimeTable.Screening) (N : Input n) (M p : ℕ) :=
   tableLimit σ N M p (Discovery.limit N p)
 
+/- Any ordered covering table works. A change to the packing charge is
+accounted for once, independently of the number of requested primes. -/
+set_option maxHeartbeats 800000 in
+theorem runTable_from (σ : PrimeTable.Screening) (o : Order (Fin n))
+    (N : Input n) (hn : ∀ x, x ∉ N x) (M : ℕ) (w : Rows n p)
+    (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (old : InitialBank (WordSieve.bound n M p))
+    {js : List (Discovery.Job n)} (h : Discovery.Covers N p js)
+    (z : Builder n (stackWidth n p)) (ha : Holds z.table js) (hp : z.peak.val = programDepth N p)
+    {saving cost bound : ℕ}
+    (hc : z.fee + saving = packCost n (stackWidth n p) (eligible N p).card (imageCount N p))
+    (hcst : cost ≤ bound) :
+    let y := runTable σ M w old (program p) z cost
+    y.1 = (fun j => entry N w j.1 j.2) ∧ y.2 + saving ≤ tableLimit σ N M p bound := by
+  let b := primeWidth (WordSieve.bound n M p)
+  let r := provisionTable p b z
+  obtain ⟨hs,hr⟩ := Tape.Ram.newStore_spec (PairFile n p) b z.peak
+  rw [hp,addrBits_eq] at hr
+  have ht : r.fee + saving =
+      stockCost n p b (eligible N p).card (imageCount N p) (programDepth N p) := by
+    change z.fee + (Tape.Ram.newStore (PairFile n p) b z.peak).2 + saving = _
+    unfold stockCost initialCost
+    rw [Nat.add_right_comm,hc,hr]
+  obtain ⟨hy,hf⟩ := recoverFeed_spec σ o N hn M w hm hw old
+    (ok := fun m : PairStore n p b => m.size = programDepth N p) (u := r.mem) (hs.trans hp)
+    (fun q hq => pass_good h ha w hw q hq)
+  refine ⟨hy,?_⟩
+  dsimp only [runTable]
+  rw [Nat.add_right_comm _ _ saving,Nat.add_assoc _ _ saving]
+  exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add_right
+    hcst (records (program p))) ht.le) hf
+
 set_option maxHeartbeats 800000 in
 theorem runTable_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
     (N : Input n) (hn : ∀ x, x ∉ N x) (M : ℕ) (w : Rows n p)
@@ -44,15 +75,10 @@ theorem runTable_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
     let y := runTable σ M w old (program p) (packJobs (program p) (Discovery.discover N p).1) cost
     y.1 = (fun j => entry N w j.1 j.2) ∧ y.2 ≤ tableLimit σ N M p bound := by
   intro cost bound hcst
-  let b := primeWidth (WordSieve.bound n M p)
-  let r := stock b (program p) (Discovery.discover N p).1
   have h := Discovery.discover_spec N p
-  obtain ⟨ha,hs,hc⟩ := stock_spec h b
-  obtain ⟨hy,hf⟩ := recoverFeed_spec σ o N hn M w hm hw old
-    (ok := fun m : PairStore n p b => m.size = programDepth N p) (u := r.mem) hs
-    (fun q hq => pass_good h ha w hw q hq)
-  exact ⟨hy,Nat.add_le_add (Nat.add_le_add (Nat.add_le_add_right
-    hcst (records (program p))) hc.le) hf⟩
+  obtain ⟨ha,_,_,hp,hc⟩ := packJobs_spec h
+  exact runTable_from σ o N hn M w hm hw old h (packJobs (program p) (Discovery.discover N p).1)
+    ha hp (saving := 0) hc hcst
 
 theorem packedProfile_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
     (N : Input n) (hn : ∀ x, x ∉ N x) (M : ℕ) (w : Rows n p)

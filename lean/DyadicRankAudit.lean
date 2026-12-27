@@ -272,6 +272,11 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.neighborLimit_degree
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeNeighbors_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeNeighbors_total
+#print axioms DyadicRank.Sieve.Pinned.forwardProfile_empty
+#print axioms DyadicRank.Sieve.Pinned.forwardProfile_spec
+#print axioms DyadicRank.Sieve.Pinned.forwardLimit_degree
+#print axioms DyadicRank.Sieve.Pinned.forwardProfile_sum
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeForward_spec
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.grow_spec
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.resize_spec
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.empty_iff
@@ -302,6 +307,7 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.touches_eq
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.price_le
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.price_gap
+#print axioms DyadicRank.Sieve.Pinned.runTable_from
 #print axioms DyadicRank.Sieve.Pinned.runTable_spec
 #print axioms DyadicRank.Sieve.Pinned.tableLimit_degree
 #print axioms DyadicRank.Tape.update_jet
@@ -3333,7 +3339,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 391 && checked > 0 do
+  unless modules == 393 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

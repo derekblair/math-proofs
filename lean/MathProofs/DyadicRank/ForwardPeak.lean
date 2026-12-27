@@ -37,7 +37,7 @@ theorem high_eq (fixed stride : ℕ) (xs : List (Job n)) :
   induction xs with
   | nil => rfl
   | cons j xs ih =>
-    rw [high,high 0 1 (j::xs),zero_add,one_mul,expand_max,ih]
+    simp only [high,zero_add,one_mul,expand_max,ih]
     simp [expandPeak]
 
 theorem high_zero (xs : List (Job n)) : high 0 1 xs = 0 ↔ xs = [] := by
@@ -72,6 +72,6 @@ theorem depth_eq (h : Covers N p js) {d : ℕ} (hd : high 0 1 js = d+1) :
     (program p).length+slope (program p)*d+1 = programDepth N p := by
   have he := (Packed.high_program p js).trans h.depth
   rw [high_eq,hd] at he
-  simpa only [expandPeak,Nat.succ_ne_zero,if_false,Nat.add_sub_cancel] using he
+  simpa only [expandPeak,if_neg (show d+1 ≠ 0 by omega),Nat.add_sub_cancel] using he
 
 end DyadicRank.Sieve.Pinned.Discovery.Forward
