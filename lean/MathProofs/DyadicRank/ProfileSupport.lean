@@ -16,8 +16,9 @@ def probeWeight (M : ℕ) (x : ℤ) :=
 theorem probeWeight_eq {x : ℤ} (hx : |x| ≤ (M : ℤ)) :
     probeWeight M x = (decide (x ≠ 0),Nat.clog 2 (M+1)) := by
   let l := Nat.clog 2 (M+1)
+  rw [Int.abs_eq_natAbs] at hx
   have hb : x.natAbs < 2^l :=
-    (show x.natAbs ≤ M by omega).trans_lt (Nat.le_pow_clog (by decide : 1 < 2) (M+1))
+    (Nat.lt_succ_of_le (Int.ofNat_le.mp hx)).trans_le (Nat.le_pow_clog (by decide : 1 < 2) (M+1))
   have hl : (Radix.PrimeTape.Shift.lowCell l (narrow l x.natAbs)).val = x.natAbs := by
     rw [Radix.PrimeTape.Shift.lowCell,narrow_ok l _ hb,narrow_ok l _ hb]
   change Radix.PrimeTape.Shift.sense l (narrow l x.natAbs) = _
@@ -61,12 +62,15 @@ theorem supportCharge_le (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fi
   simp only [supportCharge,he,decide_eq_true_eq]
   rw [sum_add_distrib]
   refine Nat.add_le_add ?_ ?_
-  · simp only [sum_const,card_univ,Nat.nsmul_eq_mul,Role,Fintype.card_prod,
+  · apply le_of_eq
+    simp only [sum_const,card_univ,Nat.nsmul_eq_mul,Role,Fintype.card_prod,
       Fintype.card_sum,Fintype.card_bool,Fintype.card_fin,l]
   · rw [← sum_filter]
-    unfold supportSize
-    refine (sum_le_sum fun j _ =>
-      (rowQuery_spec σ A α o N hr hp hn M _ hm (Pinned.small_pin hw j.1 j.2)).2).trans_eq ?_
-    rw [sum_const,Nat.nsmul_eq_mul]
+    let live := univ.filter (fun j : Role p × Fin n => w j.1 j.2 ≠ 0)
+    calc
+      _ ≤ ∑ _j ∈ live, rowLimit σ A α o N r M p :=
+        sum_le_sum fun j _ =>
+          (rowQuery_spec σ A α o N hr hp hn M _ hm (Pinned.small_pin hw j.1 j.2)).2
+      _ = _ := by simp only [sum_const,Nat.nsmul_eq_mul,live,supportSize]
 
 end DyadicRank.Cache.Slots.Deferred.Direct

@@ -31,18 +31,18 @@ theorem port_pair (d : Word a) {x m u : ℕ} (hx : x < 2^d.val) (hm : m < 2^d.va
     (Nat.le_mul_of_pos_left r (by positivity : 0 < 2^d.val)).trans_lt
       ((Nat.le_add_left (2^d.val*r) x).trans_lt hy)
   have hp : 0 < 2^d.val := by positivity
-  have hl := (Nat.div_mod_unique hp).mpr (And.intro (rfl : x + 2^d.val*r = y) hx)
-  have hh := (Nat.div_mod_unique hp).mpr (And.intro (rfl : m + 2^d.val*u = r) hm)
+  have hl : y / 2^d.val = r ∧ y % 2^d.val = x := (Nat.div_mod_unique hp).mpr ⟨rfl,hx⟩
+  have hh : r / 2^d.val = u ∧ r % 2^d.val = m := (Nat.div_mod_unique hp).mpr ⟨rfl,hm⟩
   constructor
   · change unpackPort d (narrow (2*k) y) = _
-    have left : Barrel.cut (2*k) d (narrow (2*k) y).val =
+    have firstCut : Barrel.cut (2*k) d (narrow (2*k) y).val =
         ((x,r),2*(2*k*a),2*k) := by
       rw [narrow_ok _ _ hy,Barrel.cut_spec d hy,hl.1,hl.2]
-    have right : Barrel.cut (2*k) d r = ((m,u),2*(2*k*a),2*k) := by
+    have secondCut : Barrel.cut (2*k) d r = ((m,u),2*(2*k*a),2*k) := by
       rw [Barrel.cut_spec d hr,hh.1,hh.2]
     have selectors : 2*(2*k*a) + 2*(2*k*a) = 4*(2*k*a) := by ring
     have columns : 2*k + 2*k = 2*(2*k) := by ring
-    simp only [unpackPort,left,right,selectors,columns]
+    simp only [unpackPort,firstCut,secondCut,selectors,columns]
   · have h1 := Barrel.paste_spec (n := 2*k) (x := m) (y := u) d hr
     have h2 := Barrel.paste_spec d ht
     simp only [packPort,h1,h2]
