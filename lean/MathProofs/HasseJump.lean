@@ -87,6 +87,7 @@ import MathProofs.HasseJump.CountSparseRun
 import MathProofs.HasseJump.CountSparseCost
 import MathProofs.HasseJump.CountCoverScores
 import MathProofs.HasseJump.CountCoverCost
+import MathProofs.HasseJump.CountScoreOrder
 import MathProofs.HasseJump.SignedDecisions
 import MathProofs.HasseJump.OptimalFamily
 import MathProofs.HasseJump.StarLift

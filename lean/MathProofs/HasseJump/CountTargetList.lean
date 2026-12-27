@@ -16,7 +16,7 @@ def numericEq (x y : Word) : Bool :=
   (Binary.scan x y (Binary.width x y)).2.2 &&
     (Binary.scan y x (Binary.width y x)).2.2
 
-private theorem scan_iff (x y : Word) :
+theorem scan_iff (x y : Word) :
     (Binary.scan x y (Binary.width x y)).2.2 = true ↔ value x ≤ value y := by
   rw [Binary.scan_le,Binary.width,Binary.low,Binary.low,
     List.take_of_length_le (le_max_left x.length y.length),

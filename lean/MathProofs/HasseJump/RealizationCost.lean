@@ -7,12 +7,12 @@ open HasseTreedepth Param
 variable {M : CostModel} {A : Type} [Code A]
 abbrev Args (A : Type) := A × ℕ × ℕ
 
-theorem pts_sort {p : A → ℕ → ℕ → Bool}
-    (hp : PTS M fun q : Args A => p q.1 q.2.1 q.2.2)
-    {L W : A → List ℕ} (hl : PTS M L) (hw : PTS M W) :
+theorem pts_refine {V : Type} [Code V] {p : A → V → V → Bool}
+    (hp : PTS M fun q : A × V × V => p q.1 q.2.1 q.2.2)
+    {L W : A → List V} (hl : PTS M L) (hw : PTS M W) :
     PTS M fun a => (L a).foldl (splitAtTest (p a)) (W a) := by
-  let f := fun q : A × List ℕ × ℕ => splitAtTest (p q.1) q.2.1 q.2.2
-  have h : PTS M fun q : (A × List ℕ × ℕ) × ℕ => p q.1.1 q.1.2.2 q.2 :=
+  let f := fun q : A × List V × V => splitAtTest (p q.1) q.2.1 q.2.2
+  have h : PTS M fun q : (A × List V × V) × V => p q.1.1 q.1.2.2 q.2 :=
     (PTS.fst.fst'.pair (PTS.fst.snd'.snd'.pair PTS.snd)).comp hp
   have step : PTS M f := ((PTS.filter₂ PTS.snd.fst' h).pair
     (PTS.filter₂ PTS.snd.fst' h.not')).comp PTS.append
@@ -21,6 +21,12 @@ theorem pts_sort {p : A → ℕ → ℕ → Bool}
   have e := perm (p x) ((L x).take k) (W x)
   simp only [csize_list]
   exact le_of_eq (congrArg (· + 1) (congrArg₂ (· + ·) (e.map csize).sum_eq e.length_eq))
+
+theorem pts_sort {p : A → ℕ → ℕ → Bool}
+    (hp : PTS M fun q : Args A => p q.1 q.2.1 q.2.2)
+    {L W : A → List ℕ} (hl : PTS M L) (hw : PTS M W) :
+    PTS M fun a => (L a).foldl (splitAtTest (p a)) (W a) :=
+  pts_refine (p := p) hp hl hw
 
 theorem pts_flood {p : A → ℕ → ℕ → Bool}
     (hp : PTS M fun q : Args A => p q.1 q.2.1 q.2.2)
