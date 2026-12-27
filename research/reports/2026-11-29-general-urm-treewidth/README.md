@@ -1026,26 +1026,30 @@ in emission order. Draining it applies the right fold, so the
 last emission supplies the first representative. The linker still
 receives every raw row and its action in the original order.
 
-[Insertion](URMTableInsert.lean) compares the canonical key with
-one marked record at a time. On the first hit it keeps that record
-and the unread suffix. On reaching a stop it prepends the new
-record there. Only the skipped prefix needs to be written back.
-This gives the same ordered keys and comparison gate count as
-the [list collector](URMProducerTable.lean), even with arbitrary
-bits following the stop.
+[Insertion](URMTableSearch.lean) saves each examined record,
+including a hit, on a [scratch stack](URMTableScratch.lean).
+Pushing in bit order and popping onto the unread part of the
+table restores the examined prefix. When the search reaches a
+stop, it consumes that stop and writes a fresh stop and the new
+record before restoring the prefix. The [comparison with the
+list collector](URMTableInsert.lean) preserves the ordered keys,
+the gate count and any suffix after the table.
 
 [Collection](URMTableCollection.lean) on $r$ raw rows making $p$
-comparisons uses at most $1+2r+p$ positions, each allowing
-$2(K_b+1)$ transfers and $6b+4$ decisions. This pays for both
-initial stops, the raw stop read, each push and pop, the comparisons
-and possible appends. The [stored result](URMTableStore.lean)
-passes just the bits and a proof of origin for the table. A unary
-parent reads this table once. A join reads the left table once and
-the same right table for each left row. Neither child is rebuilt.
-At each [boundary between pops](URMTableSpace.lean), the raw stack
-and table together fit in the length of the initial stack plus
-one stop. This excludes transient copies within a probe and the
-separate linker description.
+comparisons uses at most $1+2r+p$ positions. Each allows
+$4(K_b+1)$ transfers and $6b+5+2(K_b+1)$ decisions. A probe pays
+for fetching, saving and restoring the marked record. Each
+insertion reserves one position for the final scratch test and
+any work at the stop. Counting the raw stack and initial stops,
+the [excess of writes over reads](URMTableBalance.lean) equals
+the final table length.
+
+At [pop boundaries](URMTableSpace.lean) the raw stack and table
+together fit in the length of the initial raw stack plus one
+stop. At [probe boundaries](URMTableLive.lean) the same allowance
+covers the pending raw stack, one marked query, saved bits and
+unread table. This is a bound on logical contents. Local buffers
+and the separate linker description still need space.
 
 The [reader](URMTableTape.lean) takes the bag capacity and bits.
 A one precedes each [key](URMKeyBitsRow.lean), whose unary
@@ -1056,18 +1060,22 @@ bits, and recovers ranks even in inactive fields. A proof that the
 prefix came from the writer supplies the ranges. It requires no
 default vertex when the vertex type is empty.
 
-The [fold](URMForestAcross.lean) applies the group operation
-directly to the recovered rows. It preserves any suffix, needs no
-row count and retains empty action groups. Its specification is
-the ordered list computation including all its previous costs.
-The [scan charge](URMTableCost.lean) includes a read per bit
-and a control test per marker and dimension bit, including the
-terminating zeroes. For either charge $F$, the exact sum at a join
-of tables $X,Y$ is $F(X)+|X|F(Y)$, even for an empty side.
-The [combined bound](URMTableBudget.lean) counts these positions
-separately from candidate visits. The [earlier staged scans](URMTablePairs.lean)
-also charged a fresh write per read. In the producer, collection
-now pays the writes and the parent scans the stored result directly.
+A [pass](URMTableTurn.lean) moves whole records to another stack.
+The [return pass](URMTableRewind.lean) restores the original
+table over its suffix and applies the group operation from last
+row to first. This gives a right fold and retains empty action
+groups. For a table of $L_X$ bits with $C_X$ markers and unary
+bits, the [two passes](URMTableStore.lean) together take $4L_X$
+transfers and $2C_X$ tests. Each pass reads and writes one stop
+even if there are no keys.
+
+The [join](URMStreamPairs.lean) carries the right table in the
+accumulator during the left table's return pass. After the first
+right scan, each subsequent scan uses the restored bits. For either
+full charge $F$, the exact sum for tables $X,Y$ is
+$F(X)+|X|F(Y)$ where $|X|$ counts rows. The
+[combined bound](URMTableBudget.lean) counts these positions
+separately from candidate visits.
 
 ### Generating rank codes in order (PARTIAL, Lean UNVERIFIED)
 
@@ -1267,8 +1275,8 @@ gives the formulas.
 
 The full bit-time proof remains written only. Open costs include
 representing the pending writers and their captured bits, local
-linker lists, shared tails, restarts at a stored head, other list and
-call stack operations, constructing circuits for decoded dimensions,
+linker lists, physical stacks, local record buffers, other list
+and call stack operations, constructing circuits for decoded dimensions,
 wiring and fan-out. Other loops, routing inputs, local values,
 remaining constant banks, variable-length transfers and storage
 also need bit implementations and bounds.
@@ -1315,17 +1323,20 @@ Cases include zero slots, empty tables, repeated rows and mixed
 dimensions. All 1,008 tests of adjacent tables and the corresponding
 nested scan charges passed. The audit also checked exact charges
 and suffix preservation in 23,058 insertions with 17,136 hits,
-and 370 stack and table round trips.
+and 370 stack and table round trips. All 3,213 scans matched
+the predicted intermediate reversal and restored the input,
+with 352,296 reads, 352,296 writes and 72,576 tests in total.
 
 Each [combined replay](urm-trial-audit.py) produced 129 stored
 tables with 1,983 new keys and 59 hits. The combined length at
 2,171 boundaries per order fell on hits and never increased.
-The stacks used 81,499
-bits each way. The 133 child scans, including 21 right scans for
-the 21 left rows at joins, read 85,366 bits for 2,164 rows and
-the stops. Testing 2,297 markers and 6,032 unary bits added 8,329
-decisions. In 96 insertion groups array order differed from the
-older gap order.
+The space allowance also held at each probe. Writes exceeded
+reads by 79,774 bits, exactly the total length of the tables.
+The raw stacks used 81,499 bits each way. The 133 child scans,
+including 21 right scans for the 21 left rows at joins, covered
+2,164 rows. The two passes together took 170,732 reads, 170,732
+writes and 16,658 decisions on 4,594 markers and 12,064 unary
+bits. In 96 insertion groups array order differed from gap order.
 
 The [paired writer replay](urm-stream-audit.py) checked all 63
 suffixes through length five on 64 patterns of group sizes.
@@ -1334,13 +1345,14 @@ bits. Direct assembly from these bits agreed with the separate
 parser and assembler on register events, clock and program. The
 totals below include this write and read, 18,735 framing tests,
 the raw stack, collection, child scans and code loops. Python
-materializes the shared suffix. The transfer model charges only
-the rewritten prefix on a hit.
+buffers the recovered rows to present them in forward order and
+may move suffix bytes internally. The figures count the modeled
+bit operations.
 
 | Order | Key comparisons | Reads | Writes | Control tests |
 |---|---:|---:|---:|---:|
-| Array | 81,978 | 5,478,156 | 5,468,856 | 584,046 |
-| Gap | 81,990 | 5,479,622 | 5,470,322 | 584,116 |
+| Array | 81,978 | 9,731,249 | 9,811,023 | 9,011,849 |
+| Gap | 81,990 | 9,734,181 | 9,813,955 | 9,014,863 |
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission
