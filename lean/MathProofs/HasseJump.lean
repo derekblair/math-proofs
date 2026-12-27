@@ -295,3 +295,6 @@ import MathProofs.HasseJump.AnchorItems
 import MathProofs.HasseJump.AnchorLabels
 import MathProofs.HasseJump.AnchorGenerator
 import MathProofs.HasseJump.AnchorTransport
+import MathProofs.HasseJump.PowerTime
+import MathProofs.HasseJump.AnchorPrimes
+import MathProofs.HasseJump.AnchorBatch

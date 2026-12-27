@@ -1,3 +1,4 @@
+import MathProofs.HasseJump.PowerTime
 import MathProofs.HasseJump.DagEmitCost
 import MathProofs.HasseJump.SlotExpressionTime
 
@@ -13,28 +14,8 @@ variable {M : CostModel}
 
 def budget (q : Source) := csize q + 4^q.1
 
-theorem power_time : Within M budget (fun q : Source => 4^q.1) := by
-  have init : PTS M fun q : Source => ((4 : ℕ),q.1) := (PTS.const 4).pair PTS.fst
-  have start : Within M budget (fun q : Source => ((4 : ℕ),q.1)) :=
-    Within.of_pts init (fun _ => Nat.le_add_right _ _)
-  obtain ⟨t,run,bound⟩ := start.1
-  obtain ⟨u,g,poly,calcPow,cost⟩ := runs_powF (M := M)
-  have base : PolyIn budget budget := PolyIn.self
-  have size : PolyIn (fun q : Source => 4^q.1 + 4 + q.1) budget := by
-    refine (base.add (PolyIn.const 4)).mono ?_
-    intro q
-    have h := csize_fst_le q
-    rw [csize_nat] at h
-    unfold budget
-    omega
-  have exp : PolyIn (fun q : Source => u (4,q.1)) budget := by
-    have p : PolyIn (fun q : Source => u (4,q.1)) (fun q => 4^q.1 + 4 + q.1) :=
-      PolyIn.of_poly poly (fun q => cost (4,q.1))
-    exact PolyIn.comp (f := id) p size
-  refine ⟨⟨_,M.of_eq (M.comp run calcPow) (fun q => (powF_eq 4 q.1).symm),bound.add exp⟩,?_⟩
-  refine (base.add (PolyIn.const 1)).mono fun q => ?_
-  rw [csize_nat,budget]
-  omega
+theorem power_time : Within M budget (fun q : Source => 4^q.1) :=
+  power_within 4
 
 theorem translate_time : Within M budget translate := by
   have input : Within M budget (fun q : Source => q) :=
