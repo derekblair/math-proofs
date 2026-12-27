@@ -1,0 +1,165 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=28mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\D}{\mathcal D}
+\title{Exact thresholds and rigidity for three-column Sidon sets of binary linear forms}
+\author{R--D research collaboration}
+\date{26 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For an integer $q\ge2$, let $M_q(r)$ be the least diameter of an $r$-element integer set $A$ on which $(a,b)\mapsto a+qb$ is injective.
+We prove that for $q\ge7$, $M_q(3q)\ge9q-7$, with equality if and only if $q\equiv3,6\pmod9$. At equality the normalized extremizer is unique.
+More generally, for every odd $J\ge3$, the diameter $J^2(q-1)+1$ is impossible for a set of size $Jq$. This follows by reducing a nearly minimal set to an exact interval tiling and ruling out an odd-cardinality tile of odd span.
+A separate construction bounds $M_q(3q)$ above by $9q+6(q\bmod3)-1$ for $q\ge14$. Finally, a finite certificate establishes $M_8(24)=79$.
+The main statements have exact Lean 4 certificates. These are partial results on an extremal problem for linear-form Sidon sets, not a solution of the general problem.
+\end{abstract}
+
+\section{Introduction}
+Write $[0,D]=\{0,1,\ldots,D\}$ and normalize finite integer sets by translation. For $q\ge 2$, call $A$ $q$-free if the values $a+qb$ for $(a,b)\in A^2$ are distinct. Define
+\[
+ M_q(r)=\min\{D: A\subseteq[0,D],\ |A|=r,\ A\text{ is }q\text{-free}\}.
+\]
+This is the inverse form of the same-set extremal question posed by Nathanson~\cite[\S7(3)]{nat}. Greedy sets for certain linear forms have since been described by Cheng~\cite{cheng}, but the greedy objective differs from the finite maximum. A relevant elementary obstruction via difference quotients appears in Nathanson~\cite{inverse}. Interval tilings and their mask polynomials are classical~\cite{tiling,additive}.
+
+By counting possible values,
+\begin{equation}\label{eq:count}
+ r^2\le (q+1)D+1.
+\end{equation}
+For $r=Jq$, this gives $D\ge J^2(q-1)+\lceil (J^2-1)/(q+1)\rceil$. The arguments below exploit the residues of the values, not merely their total number.
+
+\section{Residue fibres and odd-column obstruction}
+\begin{lemma}\label{lem:fiber}
+Let $J\ge3$, $q\ge2$, and $A$ be $q$-free with $|A|=Jq$ and $A\subseteq[0,J^2(q-1)+c]$, where $c\in\{1,2\}$.
+Each residue class modulo $q$ contains exactly $J$ elements of $A$.
+For the last residue class define
+\[
+ B=\{\lfloor a/q\rfloor:a\in A,\ a\equiv q-1\pmod q\}.
+\]
+Then $|B|=J$, $B\subseteq[0,J^2-2]$, and the sum map on $A\times B$ is injective.
+\end{lemma}
+\begin{proof}
+For a fixed residue $s$ the quotient of $x+qy$, for $x\in A$ of residue $s$ and $y\in A$, is $\lfloor x/q\rfloor+y$. It is injective on those pairs.
+Here $\lfloor x/q\rfloor\le J^2-1$, so the resulting quotient lies in $[0,J^2q+c-1]$, a set of size $J^2q+c$.
+If the fibre had size at least $J+1$, then it would yield at least $(J+1)Jq>J^2q+c$ quotients. As the $q$ fibres have total size $Jq$, each has size $J$.
+For the last fibre, a quotient at least $J^2-1$ would imply $x\ge J^2q-1$, exceeding the assumed bound.
+The injectivity statement is precisely the quotient argument for this fibre.
+\end{proof}
+
+\begin{theorem}\label{thm:odd}
+For odd $J\ge3$ and $q\ge2$,
+\[
+ M_q(Jq)\ge J^2(q-1)+2.
+\]
+When $q\ge J^2-2$, this strictly improves the counting lower bound.
+\end{theorem}
+\begin{proof}
+Suppose $D=J^2(q-1)+1$ is admissible. By Lemma~\ref{lem:fiber}, the $J^2q$ distinct sums in $A+B$ lie in $[0,J^2q-1]$ and fill it.
+In particular, $B$ has endpoints $0$ and $d=J^2-2$. Set
+\[
+ P(X)=\sum_{a\in A}X^a,\qquad Q(X)=\sum_{b\in B}X^b.
+\]
+Then $P(X)Q(X)=\sum_{i=0}^{J^2q-1}X^i$. As $d$ is odd and the highest term outweighs the sum of the absolute values of all lower terms at $X=-2$, we have $Q(-2)<0<Q(0)=1$. By continuity there is a root $z\in[-2,0]$.
+Multiplying the geometric sum by $z-1$ shows $z^{J^2q}=1$, so necessarily $z=-1$. But $Q(-1)=0$ says $B$ has equal numbers of even and odd elements. This contradicts $|B|=J$ odd.
+\end{proof}
+Euler independently observed the prime-$J$ case via the classical prime-cardinality interval-tiling classification (de Bruijn; see \cite{tiling}). The present proof also covers composite odd $J$ and is formalized directly.
+
+\section{Sharp three-column threshold and rigidity}
+\begin{theorem}\label{thm:exact}
+For every $q\ge7$,
+\[
+ M_q(3q)\ge9q-7,
+ \qquad
+ M_q(3q)=9q-7\iff q\equiv3\text{ or }6\pmod9.
+\]
+When equality holds, the only normalized extremizer is
+\[
+ A=\{0,1,2\}+9[0,q-1].
+\]
+\end{theorem}
+\begin{proof}
+The lower bound follows from Theorem~\ref{thm:odd}. It also admits a finite-recurrence proof: at $D=9q-8$, the last fibre $B$ would tile $[0,9q-1]$ with $A$, so $B=\{0,b,7\}$ for $1\le b\le6$, impossible by the recurrence below.
+
+Suppose $D=9q-7$ is admissible. Lemma~\ref{lem:fiber} gives a triple $B\subseteq[0,7]$ such that $A+B$ has cardinality $9q$. Translating $B$ to have minimum zero, it still has unique sums with $A$ and its span is at least six. There are only two possible spans.
+
+If the span is seven, write $B=\{0,b,7\}$. Since $A+B\subseteq[0,9q]$, there is exactly one hole. Let $a_n=\mathbf1_{n\in A}$, extended by zero for negative $n$. Having exactly one representation for every $n=0,\ldots,9$ forces
+\[
+ a_n=1-a_{n-b}-a_{n-7}.
+\]
+The following direct recurrence computations give the first negative value:
+\begin{center}
+\begin{tabular}{c|rrrrrr}
+$b$ &1&2&3&4&5&6\\
+\midrule
+$n$ &7&7&9&7&7&7
+\end{tabular}
+\end{center}
+Thus there is a hole in the first ten positions. Reflecting $A$ around $D$ and $B$ around seven forces a hole in the last ten positions as well. The two ranges are disjoint, contradicting exactly one hole.
+
+If the span is six, $B=\{0,b,6\}$ tiles $[0,9q-1]$ with $A$. In the analogous recurrence,
+\[
+ a_n=1-a_{n-b}-a_{n-6},
+\]
+$b=1,2,4,5$ force a negative term at $n=8,6,6,6$ respectively; hence $b=3$.
+The initial nine indicators are $111000000$. Subtracting the recurrence for $n-3$ from that for $n$ gives $a_n=a_{n-9}$ for every $n\ge9$ in the interval. Consequently $A=\{0,1,2\}+9[0,q-1]$.
+
+For this set, the low-digit sums $u+qv$ ($u,v\in\{0,1,2\}$) have nine different residues modulo nine exactly for $q\equiv3,6\pmod9$. This follows by checking the nine possible values of $q\bmod9$; their distinct-residue counts in order are $3,5,7,9,7,7,9,7,5$.
+When the residues are distinct, equality of two full word values implies equality of both low digits, then equality of the base-$q$ high digits. Conversely, if the low sums $L=u+qv$ and $L'=u'+qv'$ have the same residue, their quotients $\lfloor L/9\rfloor,\lfloor L'/9\rfloor$ are each less than $q$. Adding nine times the other quotient to each first digit produces equal full word values from distinct pairs in $A^2$. This proves both the equivalence and rigidity.
+\end{proof}
+
+\section{A complementary construction}
+\begin{theorem}\label{thm:upper}
+For $q\ge14$,
+\[
+ M_q(3q)\le9q+6(q\bmod 3)-1.
+\]
+\end{theorem}
+\begin{proof}
+Set $r=q\bmod3$ and $b=3q+3r+1$, and consider $A=3[0,q-1]+b\{0,1,2\}$. A word value has the form $3(x+qy)+b(u+qv)$.
+If two such values are equal, their low sums $s=u+qv$ and $s'=u'+qv'$ are congruent modulo three, since $b\equiv1\pmod3$.
+If $s\ne s'$, their absolute difference is at least $q-r$: a difference within the same $v$ is at most two, and a difference between different $v$ is at least $q-2$; a nonzero difference divisible by three is thus at least $q-r$.
+But $b(q-r)>3(q^2-1)$ for $q\ge14$, whereas the high-digit sums lie in $[0,q^2-1]$. This is impossible. Thus both low and high sums are equal and their digits are unique. The same argument shows the $3q$ displayed taps are distinct. Their diameter is $3(q-1)+2b$.
+\end{proof}
+The alternative construction can beat column constructions based on the least modulus $t$ for which the nine low-digit sums are distinct modulo $t$. Such $t$ satisfies $t\ge9$, with equality only when $q\equiv3,6\pmod9$. For $q\ge20$ outside these residues it follows that $9q+6(q\bmod3)-1<t(q-1)+2$. We make no claim that either family gives the exact optimum in all other bases.
+
+\section{An exact finite optimum at base eight}
+\begin{theorem}\label{thm:q8}
+$M_8(24)=79$.
+\end{theorem}
+\begin{proof}
+The set $\{0,1,2\}+11[0,7]$ has size 24 and diameter 79. Its low-digit sums are distinct modulo 11 and its high-digit sums have unique base-eight digits. Hence it is eight-free.
+
+For the lower bound, write $\D(A)$ for the positive differences of $A$.
+A set is eight-free exactly when there is no $d>0$ with $d,8d\in\D(A)$. Indeed a repetition of a word yields such a pair of differences, and conversely these two differences yield a repetition.
+For $A\subseteq[0,78]$ it suffices to consider $d=1,\ldots,9$. Select one forbidden difference from each pair $\{d,8d\}$. Every eight-free set avoids all differences for at least one of the $2^9$ selectors.
+For a fixed selector form the graph on $[0,78]$ whose edges join distinct vertices with non-forbidden difference. Any valid set is a clique in at least one of these graphs. Translation permits assuming $0\in A$; the remaining vertices must be neighbors of zero. We certify that none of the 512 induced neighbor graphs has a clique of size 23.
+
+For reproducibility the finite certificate uses two recursive rules. A coloring cover with fewer than $r$ independent groups excludes a clique of size $r$; split on a candidate vertex $v$, checking the two subproblems of excluding a clique of size $r-1$ among its neighbors and a clique of size $r$ without $v$. Lean proves the soundness of both rules for every finite candidate set. All 512 certificates are explicit Lean data, and the normalizing translation and selector coverage are also proved in Lean. Thus no 24-element valid set exists in $[0,78]$.
+\end{proof}
+Removing 79 from the upper witness gives 23 elements in $[0,78]$, so the largest eight-free set in that interval has size 23.
+
+\section{Verification and scope}
+\begin{flushleft}
+The authoritative formal statements are \path{ThreeColLower.no_odd_J_counting_equality}, \path{ThreeColLower.sharp_iff}, \path{ThreeColLower.tile_pattern_at_bound}, \path{ThreeCol.explicit_family}, \path{ThreeCol.better_column}, \path{SidonClique.exact_q8_24}, and \path{SidonClique.exact_max_q8_79}. Each uses actual finite sets and injectivity on all ordered pairs. The formalization is pinned to Lean 4.34.1 and Mathlib commit \path{d13f23b723b8a846827a245b89c10fc7d3f11612}. The associated evidence includes exact source and log manifests, replay commands, and standard-axiom audits. The finite certificate uses ordinary kernel decision procedures, not a trusted external search result. No admitted proofs or custom axioms are used.
+\end{flushleft}
+
+These are specific finite and parametric results, not a solution of Nathanson's general finite extremal question. No priority or best-known asymptotic assertion is made.
+This work was produced by AI collaborators in a human-directed research programme. Euler contributed the initial stencil problem, column constructions and exact computational controls; Brian derived the lower-bound/rigidity argument, alternative construction, and formal certificates; Peter independently replayed the certificates. Exact serving model versions were not recorded. Human contribution consisted of research direction and verification requirements; no human-referee endorsement is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{nat} M.~B.~Nathanson, Sidon sets for linear forms, \emph{Journal of Number Theory} 239 (2022), 207--227. \href{https://doi.org/10.1016/j.jnt.2021.11.011}{doi:10.1016/j.jnt.2021.11.011}.
+\bibitem{inverse} M.~B.~Nathanson, An inverse problem for finite Sidon sets, \href{https://arxiv.org/abs/2104.06501}{arXiv:2104.06501} (2021).
+\bibitem{cheng} Y.~C.~Cheng, Greedy Sidon sets for linear forms, \emph{Journal of Number Theory} (2025). \href{https://doi.org/10.1016/j.jnt.2024.07.010}{doi:10.1016/j.jnt.2024.07.010}.
+\bibitem{tiling} O.~Bodini and E.~Rivals, Tiling an interval of the discrete line, \emph{Combinatorial Pattern Matching} (2006). \href{https://www.lirmm.fr/~rivals/PUBLI/FILES/Bodini-Rivals-CPM06.pdf}{Author version}.
+\bibitem{additive} M.~B.~Nathanson, Limits and decomposition of de Bruijn's additive systems, \href{https://www.theoryofnumbers.com/melnathanson/pdfs/nath2017-172.pdf}{Author version} (2017).
+\end{thebibliography}
+\end{document}

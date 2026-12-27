@@ -1,0 +1,10 @@
+README.md: OK
+replay.sh: OK
+src/ThreeColBase.lean: OK
+src/ThreeColCompare.lean: OK
+src/ThreeColFamily.lean: OK
+src/ThreeColSet.lean: OK
+author-logs/base.log: OK
+author-logs/compare.log: OK
+author-logs/family.log: OK
+author-logs/set.log: OK

@@ -1,0 +1,4 @@
+'ThreeColLower.mul_balance' depends on axioms: [propext, Quot.sound]
+'ThreeColLower.generalized_fiber_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeColLower.generalized_fiber_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeColLower.generalized_last_tile' depends on axioms: [propext, Classical.choice, Quot.sound]

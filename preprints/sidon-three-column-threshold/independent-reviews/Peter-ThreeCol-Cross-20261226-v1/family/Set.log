@@ -1,0 +1,2 @@
+'ThreeCol.digitWord_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeCol.threeColumn_exists' depends on axioms: [propext, Classical.choice, Quot.sound]

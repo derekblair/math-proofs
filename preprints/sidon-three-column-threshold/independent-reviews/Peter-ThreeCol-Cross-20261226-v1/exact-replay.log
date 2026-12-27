@@ -1,0 +1,8 @@
+README.md: OK
+replay.sh: OK
+src/Exact.lean: OK
+src/Lower.lean: OK
+src/Tile7.lean: OK
+author-logs/exact.log: OK
+author-logs/lower.log: OK
+author-logs/tile.log: OK

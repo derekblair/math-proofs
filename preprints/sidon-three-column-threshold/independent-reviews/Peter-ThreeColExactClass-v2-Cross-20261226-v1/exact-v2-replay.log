@@ -1,0 +1,16 @@
+README.md: OK
+replay.sh: OK
+src/Exact.lean: OK
+src/Lower.lean: OK
+src/Near.lean: OK
+src/OneHole.lean: OK
+src/Rigidity.lean: OK
+src/Tile6.lean: OK
+src/Tile7.lean: OK
+author-logs/exact.log: OK
+author-logs/lower.log: OK
+author-logs/near.log: OK
+author-logs/onehole.log: OK
+author-logs/rigidity.log: OK
+author-logs/tile.log: OK
+author-logs/tile6.log: OK

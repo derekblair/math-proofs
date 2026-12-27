@@ -1,0 +1,2 @@
+'SidonClique.q8AllChecks' depends on axioms: [propext, Quot.sound]
+'SidonClique.exact_q8_24' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,6 @@
+'ThreeColLower.finite_nine_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeColLower.residue_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeColLower.radix' depends on axioms: [propext, Quot.sound]
+'ThreeColLower.word_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeColLower.upper9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeColLower.exact_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
