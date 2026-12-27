@@ -206,11 +206,12 @@ claimed.
 
 ## Formalization status
 
-**Tranche 51 is PARTIAL, UNVERIFIED.** The [antichain calculation](#antichain-times)
-proposes the two fuel thresholds using scalar arithmetic on the label
-count. The [one-edge predictions](#one-edge-and-isolated-labels) still
-depend on numerical hypotheses. The full Lean build, a literal run of
-the original interpolation through halt and the paper rebuild are pending.
+**Tranche 52 is PARTIAL, UNVERIFIED.** The [one-edge calculation](#one-edge-and-isolated-labels)
+now evaluates the recursive price for three labels in Lean source and
+isolates one determinant sign for repeated types. All eight thresholds
+still depend on numerical hypotheses. The full Lean build, a literal
+run of the original interpolation through halt and the paper rebuild
+are pending.
 
 - `HasseGapReconstruction.lean` proves that assembled allowed gap lists are
   full linear extensions, the block recovery and prefix-slot reconstruction
@@ -1108,15 +1109,39 @@ this count. All five zero visits occur at 1, leaving the proposed
 [node list](HasseEdgeNodes.lean) $2,\ldots,G$. Its length and sum
 determine the [shared charges](HasseEdgeShared.lean) outside the grid.
 
-The [controller calculation](HasseEdgeController.lean) uses the four
-trial words and the partial census for the sole accepted order.
-For $m=n-3$ the [pointwise hypothesis](HasseEdgeReduction.lean) asks
-for a base price $b$ at points 2 and 4 and an extra $384m(W+1)$
-at every other retained point, with $W$ the pair width. The [four
-conditional statements](HasseEdgePredictions.lean) give both fuel
-thresholds under the sign, grid and pointwise hypotheses. The adaptive
-time adds eleven transitions. The [verification record](../../../VERIFY-187.md#tranche-51-numerical-fuel-thresholds)
-lists the remaining proof obligations and the scope of the checks.
+Write $m=n-3\ge0$ and $W$ for the pair width. The [controller](HasseEdgeController.lean)
+accepts one of four trial words. Its census is $(1,1,m+1,0,\ldots,0)$
+with eight trailing zeros. Removing them [leaves a positive target](HasseEdgeRoute.lean)
+with inactive counts $(1,1)$. Subtracting offsets [keeps both counts at
+most one](HasseEdgeChildren.lean), even on branches that stop at a
+negative count. Only the parent needs the $m$ advances.
+
+At $n=3$ the [unit calculation](HasseEdgeUnit.lean) gives the whole
+recursive time $U(W)=5688W^2+206049W+839536$ for any retained point.
+The same source calculates the unit part at the three larger widths.
+For $3\le n\le6$ the proposed [price](HasseEdgeRecurrence.lean) is
+
+$$
+U(W)+A(W-1,m)+384m(W+1)\,\mathbf{1}_{D(t)<0}.
+$$
+
+Here $D(t)$ is the ordinary system determinant in machine order.
+The unsigned charge $A(w,m)$ is `edgeWork w m`. It includes the
+writers, both determinant evaluations and divisions at each level,
+adds $m(11w+25)$ for the counters and removes the single loop exit
+already included in $U$. Of 49 offset candidates, [28 pass](HasseEdgeSurcharge.lean).
+Six slots per offset give 168 divisors. Only the four offsets in the
+unit square give nonzero numerators, 24 in all. Each negative operand
+costs $2(W+1)$, accounting for the sign term.
+
+The [four statements](HasseEdgePredictions.lean) give both thresholds
+at each size. The adaptive time adds eleven transitions. At $n=3$
+only the grid hypotheses remain. At $n=4,5,6$ each result also needs
+its unsigned level total and the same [finite sign conditions](HasseEdgeSystem.lean).
+Nonnegative values at 2 and 4, negative values at 3 and 5 and
+nonpositive differences through order 168 at 5 suffice. The
+[verification record](../../../VERIFY-187.md#tranche-52-one-edge-recursive-prices)
+separates the Python comparisons from the pending Lean checks.
 
 ## Near-optimal jump score histograms
 
