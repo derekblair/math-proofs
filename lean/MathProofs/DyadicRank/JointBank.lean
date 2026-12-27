@@ -29,17 +29,19 @@ termination_by u.val
 decreasing_by exact (nextCell g ht).2.1
 
 theorem drive_prefix (next : Entry → S → S) (h : ∀ q ∈ qs, q.Prime)
-    (hb : ∀ q ∈ qs, q ≤ 2^b) (i : ℕ) (hi : i ≤ qs.length) (hl : b*i ≤ L)
-    (u : Word L) (hu : u = atPrefix b L qs i) (s : S) (g : ReadyBank b 0 u) :
-    drive b next u s g = (qs.take i).foldr (dispatch next) s := by
-  induction i generalizing u s with
+    (hb : ∀ q ∈ qs, q ≤ 2^b) (i : ℕ) (hi : i ≤ qs.length) (hl : b*i ≤ L) :
+    ∀ (u : Word L), u = atPrefix b L qs i → ∀ (s : S) (g : ReadyBank b 0 u),
+      drive b next u s g = (qs.take i).foldr (dispatch next) s := by
+  induction i with
   | zero =>
+    intro u hu s g
     subst u
     have hn : (sense b (atPrefix b L qs 0)).1 ≠ true := by
       rw [PrimeTape.Shift.empty]
       exact (by decide : false ≠ true)
     rw [drive,dif_neg hn,List.take_zero,List.foldr_nil]
   | succ i ih =>
+    intro u hu s g
     subst u
     have hj : i < qs.length := hi
     obtain ⟨hs,hr,he,_⟩ := read_succ h hb hj hl

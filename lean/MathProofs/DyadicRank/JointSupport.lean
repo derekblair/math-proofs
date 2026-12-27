@@ -38,7 +38,7 @@ theorem emptyProfile (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)
     (M : ℕ) (w : Rows n p) (hw : ∀ j, small M (w j))
     (hz : supportSize w = 0) (old : BankWord n M p) :
     jointProfile σ A α o N hr hp M w old = (fun _ => 0,probeLimit n p α M) := by
-  simp only [jointProfile,activePins_card hw,hz,ite_eq_left rfl,probeBill_eq α hw]
+  simp only [jointProfile,activePins_card hw,hz,ite_eq_left (rfl : (0 : ℕ) = 0),probeBill_eq α hw]
 
 private theorem live_le (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
     (r M p c s : ℕ) (hs : s ≠ 0) :
