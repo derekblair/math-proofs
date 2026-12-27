@@ -85,7 +85,9 @@ theorem orders_exact (hr : Function.Injective r) {I : Input} {s : Store K}
           [Acc ↦ enc W (x + Ctrl.fixedNat (pick (Exec.core I) (tuple I j)))]) (price j)) :
     Runs (ordersFlow r p) s (s[Acc ↦ enc W (count I)]) (ordersTicks I price) := by
   let g (j : ℕ) := Ctrl.fixedNat (pick (Exec.core I) (tuple I j))
-  have inside := loop_exact (p := p) hr (hs.ready hr) hA (Ctrl.addTerm W g) price ?_
+  have inside : Runs (loopFlow r p) (start r I s)
+      ((start r I s)[Acc ↦ acc I (Ctrl.addTerm W g) (start r I s Acc) (rounds I)])
+      (loopTicks I price) := loop_exact hr (hs.ready hr) hA (Ctrl.addTerm W g) price ?_
   · rw [Ctrl.start_other r I s Acc hA, h0, Ctrl.acc_enc] at inside
     unfold g at inside
     rw [Ctrl.terms_eq I] at inside

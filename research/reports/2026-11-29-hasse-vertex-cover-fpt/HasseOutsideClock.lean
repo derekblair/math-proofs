@@ -23,7 +23,7 @@ theorem prepare_exact (I : Input) :
   let s : Store Bus := (start I)[Port.work Private.wd ↦ unary w]
   have zero := Arith.zeroWord_runs (W := Port.work Private.wd) (W' := .work .spare)
     (A := .work .acc) (by decide) w (s := s) rfl rfl
-  rw [show s (.work .acc) = [] from rfl, List.append_nil, ← enc_zero] at zero
+  rw [show s (.work .acc) = [] from rfl, List.append_nil, ← Arith.enc_zero] at zero
   exact width.seq zero
 
 /-- The consumer contract supplies the returned words. A separate run

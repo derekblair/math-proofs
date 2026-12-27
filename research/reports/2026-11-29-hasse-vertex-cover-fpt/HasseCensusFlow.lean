@@ -82,7 +82,8 @@ theorem guard_mark_runs {R P A T : K} (h : [R,P,A,T].Nodup) (b : Bool) {s : Stor
   cases b with
   | true =>
     have e : execute (popCode R) s = (some true,s[R ↦ rest]) := by simp [popCode,execute,hR]
-    exact ⟨.yes e (mark_runs (by nodup_intro) (s := s[R ↦ rest]) (by simp [*])
+    exact ⟨.yes e (mark_runs (P := P) (A := A) (T := T) (p := p) (a := a)
+      (by nodup_intro) (s := s[R ↦ rest]) (by simp [*])
       (by simp [*]) (by simp [*])), le_rfl⟩
   | false =>
     have e : execute (popCode R) s = (some false,s[R ↦ rest]) := by simp [popCode,execute,hR]

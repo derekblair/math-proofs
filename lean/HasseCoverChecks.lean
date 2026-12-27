@@ -33,7 +33,7 @@ import HasseGridVisits
 import HasseGridDrains
 import HasseRecursiveTrial
 import HasseArithmeticClock
-import HasseAdaptiveClock
+import HasseEdgeClock
 import HasseGridPacking
 import HasseSignClock
 
@@ -1439,6 +1439,10 @@ def seekBoundary : Bool :=
     same 0 (look 2154 (some .header) start) && same 9 (look 2163 (some .header) start)
 
 def compareSegments : IO Unit := do
+  for (m, ticks) in [(0,4810), (1,9323), (2,18074), (3,34024)] do
+    let I := oneEdge m
+    unless Loop.indices I == [1] && Segment.outsideTicks I == ticks do
+      throw <| IO.userError s!"one-edge outside clock mismatch on {I.n} labels"
   segments "isolated" (twoChains 2 1) 3 11 2423
   segments "reverse" reverseIsolated 3 11 2423
   segments "chain" (chain 3) 1 11 2423
