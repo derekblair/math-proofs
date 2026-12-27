@@ -60,7 +60,7 @@ theorem turn_eq (step : State b → α → α) (us : List (State b)) (tail xs : 
       (bits+(h.reads+1)+(emit (pack vs ++ s) (true::(payloadField b).write h.value)).2)
       (tests+tagChecks h.value+1) = _
     rw [head,write,count]
-    rw [ih h.rest good.2 suffix (step u a) (u::vs)]
+    rw [ih (xs := h.rest) (a := step u a) (vs := u::vs) good.2 suffix]
     simp only [value,List.reverse_cons,List.foldr_append,List.foldr_cons,List.foldr_nil,
       List.append_assoc,List.singleton_append,pack,List.length_cons,List.length_append,checks]
     congr 1 <;> omega

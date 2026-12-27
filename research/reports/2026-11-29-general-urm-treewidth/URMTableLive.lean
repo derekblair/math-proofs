@@ -1,4 +1,5 @@
 import URMTableSpace
+import URMTableRewind
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
 open KeyBits KeyBits.Canon Linker.Template Linker.Producer
@@ -60,7 +61,18 @@ theorem active_space (m : ℕ) (t : Tree b) (xs ys : List (State b)) (u : State 
   simp only [List.length_nil] at splitLen
   omega
 
+/-- In a child pass, after moving vs, the destination holds the
+reversed prefix above one fresh stop. Both stops are live until
+the source stop is consumed. The two suffixes may be unrelated. -/
+theorem turn_space (vs ws : List (State b)) (src dst : List Bool) :
+    (pack vs.reverse ++ dst).length + (pack ws ++ src).length =
+      (pack (vs ++ ws) ++ src).length + dst.length + 1 := by
+  have splitLen := pack_split vs ws
+  simp only [List.length_append,(reverse_prices vs).1]
+  omega
+
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.seek_skip
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.saved_space
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.active_space
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.turn_space

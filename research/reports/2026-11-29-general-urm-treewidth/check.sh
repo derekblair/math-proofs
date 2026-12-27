@@ -313,6 +313,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableSearch \
         URMTableInsert \
         URMTableStack \
+        URMTableBalance \
         URMTableCollection \
         URMTableSpace \
         URMTableLive \

@@ -90,8 +90,11 @@ def scan(b, side, rows, totals, suffix=admission.SUFFIX):
     totals[side+" rows"] += len(rows)
 
 
-def place(b, key, tape, counts):
+def place(b, key, tape, counts, *, room=None):
     """Move the entire examined prefix, including a hit, through a bit stack."""
+    # The caller has subtracted the pending raw stack from the allowance.
+    if room is None:
+        room = len(tape)+1+len(key)
     held = bytearray()
     rebuilt = deque()
     for start, _, end, *_ in records(b, tape, counts):
@@ -101,6 +104,7 @@ def place(b, key, tape, counts):
         counts["comparison gates"] += cost
         marked = tape[start-1:end]
         held.extend(marked)
+        assert len(held)+len(tape)-end+1+len(key) <= room
         counts["writes"] += len(marked)
         counts["controls"] += len(marked)+1
         if hit:
@@ -114,6 +118,7 @@ def place(b, key, tape, counts):
     counts["held bits"] += len(held)
     counts["reads"] += len(held)
     counts["controls"] += len(held)+1
+    assert len(held)+len(rebuilt)+len(tape)-consumed <= room
     while held:
         rebuilt.appendleft(held.pop())
     counts["writes"] += len(rebuilt)
@@ -134,6 +139,7 @@ def turn(b, tape, counts, rows=None):
     target = deque([0])
     for start, pos, end, n, m, d in records(b, tape, counts):
         target.extendleft(reversed(tape[start-1:end]))
+        assert len(target)+len(tape)-end == len(tape)+1
         if rows is not None:
             _, row = admission.parse_child(b, m, d, tape[pos:end])
             assert keys.radix.slots.ghosts(row[1]) == set(range(-n, 0))
@@ -166,7 +172,8 @@ class TapeTables:
         self.totals["boundaries"] += 1
         for start, _, end, *_ in records(b, stack, raw):
             key = canonical(b, stack[start:end])
-            table = place(b, reference(key), table, inserts)
+            pending = len(stack)-end
+            table = place(b, reference(key), table, inserts, room=live-pending)
             next_live = len(stack)-end+len(table)
             assert next_live <= live
             self.totals["boundaries"] += 1
