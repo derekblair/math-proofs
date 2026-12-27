@@ -177,7 +177,7 @@ class EntryMachine(GridMinorMachine):
         expected = entry_store(flow.encode(n, set()), [], [], (n,), 0)
         entry = self.contents()
         assert entry == {k: v for k, v in expected.items() if v}
-        (sizes, tables), filter_grid, clean, scale, finish, narrow, loop = programs()
+        (sizes, tables), filter_grid, clean, scale, *_ = programs()
         self.run(sizes)
         self.run(tables)
         rename(self, {"slot.grid": "G", "grid.Wd": "wid", "grid.Qc": "Mz"})
@@ -193,8 +193,13 @@ class EntryMachine(GridMinorMachine):
         self.run(scale)
         self.scale = self.clock-before
         assert (self.first, self.grid, self.clock-self.first) == entry_charges(n)
-        base = self.stacks.pop("base")
+        base = self.stacks["base"]
         assert all(base) and len(base) == 66283 and self.scale == 333893
+        self.after_scale(n, entry)
+
+    def after_scale(self, n, entry):
+        finish, narrow, loop = programs()[-3:]
+        base = self.stacks.pop("base")
         width_cost, final = run_lengths(finish, {"size": n, "base": len(base)})
         W = final["pw"]
         assert W == interp.dimensions(0, n)[2]
