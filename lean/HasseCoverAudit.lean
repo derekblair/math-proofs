@@ -224,6 +224,7 @@ import HasseRootRecurrence
 import HasseClockCutoff
 import HasseRecursiveTrial
 import HasseGridFormula
+import HasseGridPairs
 import HasseTableClock
 import HasseUnitClock
 
@@ -335,7 +336,7 @@ open Lean
     `HasseRecursiveClock,
     `HasseRootRecurrence,
     `HasseClockCutoff,
-    `HasseUnitClock, `HasseTableClock, `HasseGridFormula, `HasseRecursiveTrial]
+    `HasseUnitClock, `HasseTableClock, `HasseGridFormula, `HasseGridPairs, `HasseRecursiveTrial]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -3130,3 +3131,13 @@ open Lean
 #print axioms HasseCounting.Stack.Layout.visitTicks_le
 #print axioms HasseCounting.Stack.Layout.buildPair_exact
 #print axioms HasseCounting.Stack.Layout.buildPair_visits
+#print axioms HasseCounting.Stack.SampleSweep.Segment.gridTicks_compact
+#print axioms HasseCounting.Stack.Minor.ones_scale
+#print axioms HasseCounting.Stack.Minor.ones_pack
+#print axioms HasseCounting.Stack.Minor.valuation_scale
+#print axioms HasseCounting.Stack.Minor.valuation_factor
+#print axioms HasseCounting.Stack.Minor.inspection_pair
+#print axioms HasseCounting.Stack.Minor.inspection_batch
+#print axioms HasseCounting.Stack.Minor.inspection_packed
+#print axioms HasseCounting.Stack.Minor.inspection_compact
+#print axioms HasseCounting.Stack.Minor.visitsSum_compact
