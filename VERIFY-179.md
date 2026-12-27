@@ -1,8 +1,73 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 54 · PARTIAL · Lean UNVERIFIED.** The three-pocket gap and three more long-row exclusions are in Lean source. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free proof and two-small-vertex extension remain written. The four earlier diagnostic repairs and the new sources await bakkie.
+**Tranche 56 · PARTIAL · Lean UNVERIFIED.** The written argument and Lean source now exclude all five cases with 2t + p = 32 at 126 edges and forty incidences. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-54) · [Checks](preprints/erdos151-h13/checks/README.md#adjacent-leaves-and-five-triples)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-56) · [Checks](preprints/erdos151-h13/checks/README.md#four-units-and-opposite-marks)
+
+## Tranche 56 (2026-12-27)
+
+The PR branch fetched on xanthe was already at `bc855734ca39`. The fast-forward check left the untracked `forty_slots.py` in place. No Lean invocation, build, installation or PDF rendering ran here. The increment adds no `decide +kernel` calculations.
+
+### Tranche 55 handoff and arithmetic correction
+
+The incoming [three-case replay](preprints/erdos151-h13/checks/forty_slots.py) passed its own assertions but screened out too many degree profiles. At 126 edges a quad has neighbor degree sum at most 33, hence at least two units missing from 35. In [quad_deficit](lean/MathProofs/Erdos151/RamseyFourDeficit.lean) the factor 256 − 252 = 4 bounds **twice** the missing degree sum. The replay now retains the 80, 95 and 93 single-quad profiles at four, five and six blanks. The private group argument excludes them separately. The three cases still fail. Commit `5fb9665d3` preserves this replay, including the intermediate counts 1,516 and 1,496.
+
+The coordinator reported one Lean exit 137 in `RamseyBlock20E44` during bakkie's `verify-20261226s` run. The incoming commit `bc855734c` already partitions the 30 searches and serializes their decisions. Both generator comparisons and [independent interval replay](preprints/erdos151-h13/checks/interval_work.py) passed here. The full replay covers 3,328 intervals in 100 searches. The following rows describe Block20E44 alone.
+
+| Degree | Searches | Intervals | Peak modeled comparisons | Intervals above 250,000 | Pair leaves | Survivors |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 | 15 | 550 | 249,989 | 0 | 367 | 0 |
+| 5 | 15 | 668 | 438,286 | 32 | 0 | 0 |
+
+The largest unsplit search modeled 16,418,449 comparisons. Each oversized interval is due to one first mask. Peak memory and kernel acceptance remain unmeasured for the revised code. No later result from the coordinator run is assumed.
+
+### The complete boundary
+
+* `dc4f79159` retains private group counts in [mark_slots](lean/MathProofs/Erdos151/RamseyFullLoad.lean) and allows arbitrary excess in [positive_estimates](lean/MathProofs/Erdos151/RamseyRestorationGain.lean). `542360455` sums the [opposite marks](lean/MathProofs/Erdos151/RamseyMarkSlots.lean) and forces a [matching on the four triples](lean/MathProofs/Erdos151/RamseyTripleSlots.lean) at twelve contacts and 22 private vertices.
+* `9ab9039ad` retains actual endpoint degrees in the [exterior sum](lean/MathProofs/Erdos151/RamseyOutsideDoubles.lean). The [new walk inequality](lean/MathProofs/Erdos151/RamseyExteriorWalk.lean) gives 6M ≤ 18 + 8u + uQ. The [two triple moments](lean/MathProofs/Erdos151/RamseyFourMoments.lean) give two upper bounds on ordered weight.
+* `630a6043b` applies the [affine contact bound](lean/MathProofs/Erdos151/RamseyTallContacts.lean) on just the four marks of a [quad](lean/MathProofs/Erdos151/RamseyQuadSlots.lean). This works across all five cases without assuming that both opposite groups have size at least two.
+* `0534c8d96` compares the [integer bounds](lean/MathProofs/Erdos151/RamseyFourBudget.lean) and connects [MarkSums.forty_slots](lean/MathProofs/Erdos151/RamseyFortySlots.lean) to the long test. `e09f40283` isolates the parity step at seven blanks and tests the exact gaps. The excluded pairs are (4,24), (5,22), (6,20), (7,18) and (8,16). The last overlaps the external eight-blank test.
+
+| Edges | Tranche 54 | Tranche 56 | Further external exclusions | Remaining |
+| --- | ---: | ---: | ---: | ---: |
+| 126 | 454 | 449 | 5 | 444 |
+| 127 | 430 | 430 | 7 | 423 |
+| 128 | 326 | 326 | 5 | 321 |
+| 129 | 210 | 210 | 2 | 208 |
+| 130 | 99 | 99 | 0 | 99 |
+| Total | 1,519 | 1,514 | 19 | 1,495 |
+
+These counts give necessary conditions. For orders at least 63, `Erdos151.bound_from_forty_slots` assumes `GapPocketTest`, `MarkSums.SparseAfterSlots` and two endpoint tests. Both short-row searches remain external. The endpoint lists at 131 and 132 edges retain 31 and three candidates respectively, or 28 and three with the earlier external exclusions.
+
+### Tranche 56 replay evidence
+
+Ten distinct commands passed on xanthe with Python 3.14.4, `-IB` and assertions enabled. The [full-boundary replay](preprints/erdos151-h13/checks/four_units.py) checks 397 profiles with one quad and 1,181 with four triples. It reconstructs the exterior inequality from the two original sums, tests the crossing inequality and its factorization, and compares the relaxed scalar bounds on 165 pairs Q,b. The minimum integer gaps across the five cases are 14, 14, 14, 12, 6 with a quad and 2, 1, 4, 1, 1 with four triples. The two new checks share the degree-profile generator. Neither supplies a proof to Lean.
+
+| Program or arguments | SHA-256 of stdout |
+| --- | --- |
+| `forty_slots.py` | `60f7cd330102211e99f66613aa46a962b7720e782512ef3600bf67c8408c67b3` |
+| `four_units.py` | `65719ebac451e7eb7af17023d8f56d9ffc9ba252f2126384996f81c7d566a2b5` |
+| `interval_work.py` | `33f540d9405369effa3398d9377278281e0e6ab23e5f85f3c6dffd04ba2036ea` |
+| `budget_rows.py` | `1d3d0cd32b4803565e5c071b3d59b6bba1bce168d581c576f9733eb13925e3f9` |
+| `budget_rows.py --earlier` | `cb4eb907a354f209c6ef16466d4dcbb783cfa45ec0da32042cadf54e425c81e9` |
+| `rounded.py` | `ea9521cd6e50fbed690d0feed9b039f0993dd1edee93e8bbce4d3892539367f4` |
+| `complementary_triples.py` | `486d5c9ef6b79aa7f796b9b1f2182b1bda8679e7a5ad4085946e6411968b5ea1` |
+| `forty126.py` | `b0a98267ef7f47acf71fe1894dc5a0514b3c471b79f71d20e9ceb5e6902c0c80` |
+| `forty_cost.py` | `143213df6b99a526dd98341b633ec3128b898bc604016961cd41f76a785d07a4` |
+| `eight_private.py` | `3ba7f03d322aea70d7679238287856f395d8abc49e9e2bb76421bd4d22c8cf7d` |
+
+### Pending coordinator verification for tranche 56
+
+**Lean UNVERIFIED.** Static inspection of 1,926 family modules found no missing family import, import cycle or occurrence of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. The 11 changed Lean files have balanced delimiters. The import closure of `RamseyFortySlots` contains 1,881 family modules including every change and Block20E44. The older `RamseyPocketGapTest` target alone misses the seven new modules.
+
+On bakkie use one fresh build per worktree at the project pins with Lean `-M49152`. Retain the logs, peak memory, timings and exit codes. Include the [previous targets and audit](#pending-coordinator-verification-for-tranche-54) with `MathProofs.Erdos151.RamseyFortySlots` as the new layer target. Check the previously killed Block20E44 in the same run. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+* Under `Erdos151.MarkSums` include `mark_slots`, `full_slots`, `positive_estimates`, `positive_budget`, `group_contact_line`, `full_group_contacts`, `private_split`, `private_bound`, `neighbor_slots`, `quad_contacts`, `no_quad_slots`, `exterior_sum`, `outside_doubles`, `exterior_walk`, `four_triples_impossible`, `forty_slots` and `SparseAfterSlots.reduce`.
+* Under `Erdos151.MarkSums.TripleWalks` include `slot_cap`, `saturated_slots`, `four_moments` and `four_weight`. Check `Erdos151.bound_from_forty_slots` with all four remaining hypotheses.
+
+### Tranche 56 manuscripts
+
+`a445816ec` extends both manuscripts through §289. `44a6028ad` updates the proof map and replay instructions. Static checks found 143 page blocks, consecutive §§1–289, 32 consistent tables and seven references. The supplement has balanced environments and delimiters, with 25 references resolving among eleven labels. The 82 local links on added lines resolve, including 31 section anchors. Both PDFs remain at the [coordinator versions through §273](#tranche-54-manuscripts). New coordinator renders, page fit and glyph checks are pending.
 
 ## Tranche 54 (2026-12-27)
 
