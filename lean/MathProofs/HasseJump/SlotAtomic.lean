@@ -60,7 +60,8 @@ theorem atom_spec {p : Plan} (base : Keeps [] p) (tiny : A.card ≤ 1)
   have unit : |polarity A.card| = 1 := by simp [polarity]
   have h := signedPair_spec (constant base) (constant base)
     ((test_unit u (norm (pins A c) (fun _ => 0) (fun _ => True)) 0).scale unit)
-  simpa only [one_mul] using h
+  rw [one_mul,one_mul] at h
+  exact h
 
 end
 end HasseJump.Clique.Slots.Syntax.Compiler
