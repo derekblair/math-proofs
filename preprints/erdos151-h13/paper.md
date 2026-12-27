@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–255 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–265 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -2703,9 +2703,9 @@ Thus 2t + p = 29. Of the thirteen pairs at 126 edges and 39 incidences in §235,
 
 ### 242   Smaller searches at orders 20 and 21
 
-Three more branches of §§151–152 now use the intervals of §236. The 44-edge branch from order 15 has seven searches in 18 parts. The 51-edge branch from order 15 has seven searches in 48 parts. The 52-edge branch from order 16 has five searches in 27 parts. They retain respectively 180, 72 and 333 numberings. The largest comparison counts per search were 392,723, 1,668,627 and 750,434. The largest counts per part are 199,697, 199,988 and 199,901.
+Three more branches of §§151–152 first used the following intervals from §236. The 44-edge branch from order 15 has seven searches in 18 parts. The 51-edge branch from order 15 has seven searches in 48 parts. The 52-edge branch from order 16 has five searches in 27 parts. They retain respectively 180, 72 and 333 numberings. The largest comparison counts per search were 392,723, 1,668,627 and 750,434. The largest counts per part are 199,697, 199,988 and 199,901.
 
-The replay now covers 1,957 intervals in 70 searches. The counts bound only the modeled comparisons. The three affected Lean modules still need a fresh memory check.
+This partition gave 1,957 intervals in 70 searches. Section 256 refines it again. The counts bound only the modeled comparisons. The three affected Lean modules still need a fresh memory check.
 
 ### 243   Two lines for cap six
 
@@ -2838,7 +2838,110 @@ Sort the four gaps by permuting the omitted centers. Normalize three matchings a
 
 For §252 take k = 0 and gap sum eight. Break ties by decreasing x. The first three gaps have fifteen possibilities. A pocket vertex must miss all six pair vertices. None of the 47,431 choices passing this and the degree tests has cap seven on the 22 outsiders. This excludes the short-row test externally.
 
-Lean is UNVERIFIED. The short-row enumeration and the end of the complementary-triple argument remain outside Lean. The long test, both endpoints and the general problem remain open. Both PDFs await the coordinator.
+---
+
+# Two checks for each extension
+
+## Shorter decisions preserve the list of numberings
+
+### 256   Splitting at two different places
+
+The interval method of §242 can leave many numberings with the same first mask. In the three searches by target size and edge count (20,44), (21,51) and (21,52), using inputs of orders 15, 15 and 16 respectively, we now separate two tasks.
+
+First check the ordered lists of surviving tuples against the corresponding parts of the certificate. Split by first mask as before, using 40, 145 and 61 intervals. The largest intervals require 63,987, 63,972 and 63,970 pool comparisons in the model of §236.
+
+Next check the 180, 72 and 333 numberings in the original lists, at most eight at a time. Take any suffix and check its first eight entries. The remaining suffix already has a proof, starting at the last group and working backwards. This works even if adjacent entries have identical first masks. Restricting the resulting statement to any interval proves validity there. The arithmetic measures search work. The memory cost of these decisions awaits a fresh build.
+
+### 257   What a short-row test may assume
+
+In a cut as in §250 the 22 outsiders have at most 28 contacts with the four centers. At most sixteen have a single contact, and every outsider has a contact. Equality follows. If two outsiders meet the same pair, take both, the four private vertices at one endpoint, the two unused centers and the deleted vertex. This gives an independent nine in Q.
+
+The new conditional test supplies the bijection on pairs for each such cut. In particular it makes the matchings of §253 and the lower bound y ≥ 4 of §254 available. The opposite deletion in §252 and the finite checks of §§254–255 still require formal proofs.
+
+---
+
+# Counting by cells
+
+## A second way to finish the complementary blocks
+
+### 258   Add the six row lengths
+
+Here is the argument used in the Lean source for the last step of §249. Suppose we have the two blocks of §248. In either block an exterior vertex can meet at most one copy. Opposite copies are adjacent. Two copies on the same side already have two common neighbors. Hence every double, needing two neighbors among the triples, lies in one side of each partition.
+
+Intersect a side K of one partition with a side J of the other. For a mark in this cell, every label containing it lies in K or J. The entire row is independent and uses at most 6 − r marks, where r is the size of the cell. Thus each of its r rows has length at most 9 − r by §35. Since r is an integer,
+
+> r(9 − r) ≤ 6r + 2.
+
+The four cells together contain six marks. Summing gives s ≤ 44 without classifying the sizes of the cells.
+
+### 259   Count contacts from all vertices
+
+For a side K keep every nontriple with label contained in K and no neighbor among its two copies. The two sets for opposite sides cover the 26 nontriples. A nonempty label contained in K precludes a contact there. A blank cannot touch opposite sides. Each set has cap four by adjoining both copies, hence order at most 13. The cover is disjoint, so each blank meets each block.
+
+Count all contacts to triples, including those from triples. Every vertex contributes at least two except that a singleton need only contribute one. Thus 68 − p ≤ 8 · 6 and p ≥ 20. But 24 + p ≤ s ≤ 44. We have twenty singletons, no doubles and six blanks. A private group of size g costs at least 4g − 8 blank contacts by §§35 and 55. This leaves at most 48 − 6 − 32 = 10 for the triples. They require twelve.
+
+---
+
+# Private groups at eight blanks
+
+## Sixteen singleton labels leave no room for doubles
+
+### 260   Enumerate the blank neighborhoods
+
+In the long test at 126–130 edges suppose t = 8. By §§225–226 we have p ≤ 16. The blanks D span 10, 11 or 12 edges, with internal degrees two or three. Order them by degree. Enumerating the edges in this order, pruning triangles and rejecting independent fours, gives respectively 72, 360 and 2,520 graphs, one orbit each under permutations preserving degrees.
+
+Represent each private vertex by the set of its neighbors in D. For a group of g on one mark, enumerate multisets of g independent masks. For each independent I in D, at most 4 − |I| members may miss I by §35. For g from zero through four the counts in eight_private.py are
+
+| Edges | Graphs | Group counts |
+| 10 | 72 | 1, 39, 137, 48, 2 |
+| 11 | 360 | 1, 36, 129, 25, 0 |
+| 12 | 2,520 | 1, 33, 100, 0, 0 |
+
+### 261   The cost of sixteen
+
+At p = 16 twelve edges are impossible. At eleven we need at least four groups of three. Each uses at least three contacts from the two blanks of degree two. This exhausts their twelve slots without covering all six marks.
+
+At ten let X be the four blanks of degree two. Count contacts from D and from X as (C,A). For sizes two, three and four the minimal pairs are (3,2) or (4,0), then (7,5), then (12,8). Each member of X sees every group of three and sees each group of four twice. Such a repeated contact forces a positive neighbor to cover six marks, as does internal degree three. A group of four would thus require total C ≤ 36 and A ≤ 20. No six sizes summing to sixteen and including four meet both bounds. Five groups of three already cost A ≥ 25. Only 3,3,3,3,2,2 remains.
+
+---
+
+# Contacts of a double
+
+## Which blanks must its neighborhood meet?
+
+### 262   The nine group patterns
+
+The four groups of three need at least twenty contacts from X. Each member of X can send at most five to those groups, since six would miss both small marks. Hence each sends five and needs a positive neighbor. The small groups have A = 0, so C ≥ 4 each. Thus 4 · 7 + 2 · 4 = 36 contacts are necessary, and all the bounds are tight.
+
+Each blank has one positive neighbor and misses two private groups. Indeed, members of X miss both small groups and the others see at most one member of each group by §35. There are nine group patterns with the required costs. A double can only touch blanks missing both its groups.
+
+For two groups and a proposed independent mask of their double, choose independent blanks outside the mask. Add private vertices missing the chosen blanks, requiring every selected pair across groups to share a blank neighbor. This forces independence by triangle freedom. All 93 choices of two patterns and a mask admit such a five. Adding the double violates §35. Without doubles, s ≥ 16 + 3 · 10 = 46, impossible by §246 at 126 edges and by 2e + s + t ≤ 306 above it. Thus p ≤ 15.
+
+### 263   Join six groups at fifteen
+
+Order the six groups by decreasing size, sorting ties by masks. Minimize the first run of equal sizes under the symmetries of D. At each blank reserve a positive contact for every four missed marks, rounding up, and at least one for an internal degree of three or a repeated private contact. A positive label has at most four marks. Reject pairs of groups forcing an independent six by the preceding rule even without a double.
+
+Only ten edges survive. The sizes 3,3,3,2,2,2 give 22,911 records and 3,3,3,3,2,1 give 148. A double must meet the blank part of every forced five for its pair. At a blank with one slot left, a double using it must supply all missing marks.
+
+---
+
+# Bounding the number of doubles
+
+## Fifteen singleton labels require at least 42 incidences
+
+### 264   Counting copies
+
+Take a set S of at most two blanks. Charge doubles touching S to its remaining slots. For each pair of marks let U be the union of the allowed masks avoiding S. If k doubles on this pair avoid S, the two private groups and the blanks outside U have cap 5 − k by adjoining the copies. Thus their total order is at most 17, 13, 8, 5, 2 or 0 for k from zero through five. Add these upper bounds on multiplicity over the pairs. Trying S in increasing size bounds the doubles by six in all but two and 31 records respectively.
+
+In the two records every double meets at least one of three designated blanks, which have seven slots in total. Seven doubles would use one each and repeat a pair. For each such pair, any two masks using one slot each have union smaller than the sum of the two group sizes. This violates the order bound eight for two copies.
+
+In the 31 records every double uses the last mark. Seven would fill that row with its one private vertex. Each member of X has just one slot left and misses both smallest groups, so needs a double on their marks. The four doubles are distinct. A shared one could be replaced in the row by the two blanks, independent by triangle freedom, giving nine. Four doubles and the two members of the penultimate group violate cap five. Thus s ≥ 15 + 3 · 11 − 6 = 42.
+
+### 265   Remaining tests
+
+Sections 258–259 leave 1,526 combinations in Lean source. Sections 260–264 exclude 21 externally, one already removed at (e,t,p,s) = (126,8,16,44). This leaves 455, 423, 321, 208 and 99 by edge count, or 1,506 in total. These counts do not certify realizability.
+
+Lean is UNVERIFIED. The four conditional tests and the general problem remain open. Both PDFs await the coordinator.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

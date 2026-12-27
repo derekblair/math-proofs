@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--255}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--265}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -29,6 +29,8 @@ by proving that every label has at most two marks at 126 edges
 and 39 incidences. Sections 242--255 classify the minimum at order 22,
 reduce the long count further and give an external computational
 exclusion of the short-row alternative. Its formalization is incomplete.
+Sections 256--265 give a second count for complementary blocks
+and restrict private groups at eight blanks.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -2874,10 +2876,239 @@ enforce the degree bounds. None of the remaining $47{,}431$ passes
 the cap-seven test on the $22$ outsiders. This proves the two
 external exclusions.
 
+\section*{Two partitions of the certificates (Sections 256--257)}
+
+Consider the three branches of Section 242. A first mask can occur
+in as many as $36$ ordered numberings in a branch. We therefore
+partition the list of numberings independently of the search.
+The interval proof checks equality of the screened tuples with
+the projections of the records having their first mask in that
+interval. For the numbering checks, a suffix starting at $i$ splits
+into its first eight entries and the suffix starting at $i+8$.
+The final suffix is checked in full. Backward induction checks all
+numberings, including repeated first masks. Validity for each
+interval follows by restriction.
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+Order & Edges & Input & Intervals & Peak work & Numberings\\
+\hline
+20 & 44 & 15 & 40 & 63,987 & 180\\
+21 & 51 & 15 & 145 & 63,972 & 72\\
+21 & 52 & 16 & 61 & 63,970 & 333
+\end{tabular}
+\end{center}
+The peak is the largest number of pool comparisons in a single
+interval in the model of Section 236. Across the $19$ searches the
+numbering lists have $86$ separate checks including empty tails.
+These figures give no measurement of peak memory.
+
+On the short side, the new test uses the bijection in Section 250.
+Indeed the $22$ outsiders require at least $22+6=28$ contacts, since
+only $16$ can meet just one center. The four centers supply at most
+$28$. Each of the six remaining outsiders therefore meets two
+centers. Two copies on the same pair together with one pocket,
+the two unused centers and the deleted vertex would form an
+independent nine in $Q$. The matching argument of Section 253 and
+the bound $y\ge4$ in Section 254 are also in the Lean source.
+
+\section*{Summing the cells (Sections 258--259)}
+
+We give an alternative end to the proof in Sections 248--249.
+Each nontriple uses marks from a single side of each partition.
+For doubles this follows because they must meet each block and
+labels of adjacent vertices are disjoint. Take one side $K$ from
+the first partition and one side $J$ from the second. If
+$a\in K\cap J$, the entire row at $a$ uses marks in $K\cup J$.
+Writing $r=|K\cap J|$, its length is at most $9-r$ by Section 35.
+The contribution of this cell is bounded by
+\[
+ r(9-r)=6r+2-(r-1)(r-2)\le6r+2 .
+\]
+Sum over the four cells to get $s\le44$.
+
+For a side $K$, keep the nontriples whose labels are contained
+in $K$ and which miss both copies of $K$. The sets for $K$ and
+$K^c$ cover the $26$ nontriples. For a nonempty label, sharing a
+mark precludes adjacency. For a blank, meeting opposite sides would
+create a triangle. Each set has cap four by adjoining the two copies,
+so has order at most $13$. The two sets are therefore disjoint.
+In particular a blank cannot miss a whole block.
+
+Count contacts to triples over all $34$ vertices, with an edge
+between triples counted twice. Every vertex needs two such contacts
+except that a private vertex need only have one. Thus
+\[
+ 68-p\le8\cdot6,\qquad 24+p\le s\le44 .
+\]
+This forces $p=20$, $s=44$ and six blanks. A group of $g$ private
+vertices uses at least $4g-8$ blank contacts. For $g=4$ use Section
+35, and for $g=3$ at most two blanks miss the group by Section 55.
+The blanks spend at least six degrees internally and $4p-48=32$
+on private vertices. At most ten remain for the triples, which need
+at least twelve. This finishes the exclusion of the three extreme
+excesses in the conditional source reduction.
+
+\section*{Eight blanks (Sections 260--262)}
+
+\begin{proposition}
+In a passing long layer with $126\le e\le130$ and eight blanks
+there are at most fifteen private vertices. If there are fifteen,
+then $s\ge42$.
+\end{proposition}
+\begin{proof}
+The following finite computations use \texttt{eight\_private.py}.
+The blank graph $D$ has independence number at most three,
+degrees two and three and $10$ to $12$ edges by Sections 225--226.
+Order degrees increasingly and fix edges from each vertex to later
+ones, respecting both the remaining degrees and triangle freedom.
+Reject every graph admitting an independent four. At each edge
+count the resulting labeled list agrees with the orbit of a
+single representative under permutations preserving the degrees.
+
+Write a mask for a subset of blanks, using bit $i$ for blank $i$
+starting at zero. A private group on one mark gives a multiset of
+independent masks, one neighborhood per member. For each independent
+$I\subseteq D$ require
+\[
+ |I|+\#\{M\text{ in the multiset}:M\cap I=\varnothing\}\le4.
+\]
+Indeed one can adjoin to $I$ all missed members of the group.
+The counts by group size are as follows.
+\begin{center}
+\begin{tabular}{rr|rrrrr}
+Edges & Graphs & 0 & 1 & 2 & 3 & 4\\
+\hline
+10 & 72 & 1 & 39 & 137 & 48 & 2\\
+11 & 360 & 1 & 36 & 129 & 25 & 0\\
+12 & 2520 & 1 & 33 & 100 & 0 & 0
+\end{tabular}
+\end{center}
+
+We already have $p\le16$. Suppose first $p=16$. Twelve edges
+would give $p\le12$. At eleven edges we need at least four groups
+of three. Each uses at least three contacts from the two blanks of
+degree two. This consumes their twelve available slots and cannot
+cover the two other marks, contrary to saturation.
+
+At ten edges the representative has adjacency masks
+$(136,68,34,17,104,148,146,97)$. Let $X$ be the first four blanks,
+of degree two. Write $(C,A)$ for contacts from $D$ and from $X$
+to one group. In the lists above the coordinatewise minimal pairs
+are $(0,0)$ for sizes zero and one, $(3,2),(4,0)$ for two,
+$(7,5)$ for three and $(12,8)$ for four. Every member of $X$ sees
+each group of three at least once and each group of four at least
+twice. A repeated private contact requires a positive neighbor to
+cover all six marks in at most six slots. Each blank outside $X$
+also needs a positive neighbor, having at most five slots.
+
+If a group has size four this leaves at most $36$ contacts in
+total, of which at most $20$ come from $X$. Taking the minimal
+pairs over all six sizes summing to sixteen with a four gives
+no solution. Five groups of three would cost at least $25$ contacts
+from $X$. Thus the sizes are $3,3,3,3,2,2$. The four larger groups
+use at least $20$ contacts from $X$ and each member can supply at
+most five since six would miss both small groups. Each therefore
+supplies five and needs a positive contact. The small groups
+have $A=0$ so each costs at least four. The total lower bound
+$4\cdot7+2\cdot4=36$ is tight.
+
+Every blank has one positive neighbor and misses two private groups.
+For a blank outside $X$ its three blank neighbors and its neighbors
+in any one group are independent, so it sees at most one member
+of each group. A double touching any blank must cover its two
+missing marks. There are nine group patterns at the required costs.
+Try two of these with repetition and an independent mask $h$ for a
+double on their marks, disjoint from all masks of the two groups.
+There are $93$ choices. For each, find an independent blank set
+$I$ disjoint from $h$ and private vertices from the two groups
+missing $I$, giving five vertices in total. Require that each
+selected pair across the groups share some blank neighbor.
+This forces independence by triangle freedom. The double extends
+the five to six using only two marks, contradicting Section 35.
+Thus $s\ge16+3\cdot10=46$, impossible by Section 246 at $126$
+edges and by $2e+s+t\le306$ above $126$.
+
 \medskip
-\noindent Tranche 51 is partial and Lean is UNVERIFIED.
-The conditional theorem still requires all four tests. The final
-short-row search and the complementary-block exclusion are outside
-Lean. The long test and both endpoints remain open, as does the
-general problem. Both PDF builds await the coordinator.
+\noindent\textit{Fifteen private vertices (Sections 263--264).}
+Order the groups by decreasing size and lexicographically within
+each size, using increasing masks within a group. Minimize the
+initial run of groups of largest size over the automorphisms of $D$.
+This retains at least one representative of every possibility.
+At each blank with $m$ missed groups so far reserve at least
+$\lceil m/4\rceil$ positive neighbors, since no label has more than
+four marks. Reserve at least one also for an internal degree of
+three or a repeated private contact. For each of
+$C,A,C+A,C+2A,2C+A$, bound unfinished groups below by the sum of
+their separate minima and compare with the remaining slots.
+
+For each pair of groups take each independent set $I$ of blanks.
+Choose any subset of the first group missing $I$ and add all
+members of the second missing $I$ and sharing a blank neighbor with
+every chosen member of the first. A resulting independent six
+rejects the pair. For a five record $I$. Every mask of a double on
+the pair must meet every recorded $I$. Forbid using a blank with
+no remaining slots. If just one remains, a double using it must
+cover all marks still missing there.
+
+Only the ten-edge graph survives. To bound the number of doubles,
+choose a set $S$ of at most two blanks and charge all doubles
+touching $S$ to the remaining slots there. For a pair of groups of
+sizes $a,b$, take the union $U$ of all its allowed masks avoiding
+$S$. If there are no such masks the contribution is zero.
+Otherwise with $k$ copies avoiding $S$, the two private groups
+and the blanks outside $U$ have cap $5-k$ by adjoining the copies.
+Consequently
+\[
+ 8+a+b-|U|\le B_k,\qquad
+ (B_0,B_1,B_2,B_3,B_4,B_5)=(17,13,8,5,2,0).
+\]
+Sum the largest allowed $k$ over the pairs and add the slot
+charges. The table counts records by the first size of $S$ giving
+an upper bound of six.
+\begin{center}
+\begin{tabular}{r|rrrr}
+Sizes & 0 & 1 & 2 & Remaining\\
+\hline
+$3,3,3,2,2,2$ & 22,623 & 279 & 7 & 2\\
+$3,3,3,3,2,1$ & 117 & 0 & 0 & 31
+\end{tabular}
+\end{center}
+
+In the two remaining records of the first type all allowed masks
+meet $\{2,4,7\}$ in the numbering above. These blanks have seven
+slots together. Seven doubles would use one slot each and repeat
+a pair since fewer than seven pairs are available. For each pair
+the union of any two masks using one slot each has size less than
+$a+b$. This contradicts the bound with $k=2$ applied to the actual
+union of the two masks.
+
+In the other $31$ records every double uses the last mark. Seven
+would fill its eight-entry row together with the sole private
+vertex. Each member of $X$ has one slot left and misses both
+smallest groups, hence needs a double on those two marks. The four
+doubles must be distinct. Two blanks sharing one are nonadjacent
+and have no other neighbor in that row, so replacing the shared
+vertex by the two blanks would give an independent nine. But four
+copies and the two members of the penultimate group give an
+independent six on two marks. This proves the upper bound of six
+doubles in every case. Thus $s\ge15+3\cdot11-6=42$.
+\end{proof}
+
+\section*{Status of the tests (Section 265)}
+
+The complementary blocks remove $23,4,6$ combinations at
+$126,127,128$ edges. The resulting source counts total $1526$.
+The external eight-blank argument removes fourteen combinations
+at $p=16$ and seven at $p=15$, with precisely one overlap with
+the blocks, $(e,t,p,s)=(126,8,16,44)$. This leaves
+$455,423,321,208,99$ by increasing edge count, or $1506$ in total.
+The endpoint lists are unchanged. These are necessary conditions.
+
+\medskip
+\noindent Tranche 52 is partial and Lean is UNVERIFIED.
+The conditional theorem still needs all four tests. The opposite
+deletion, the short-row enumeration and the new eight-blank
+exclusions remain outside Lean. The general problem remains open.
+The two PDF builds await the coordinator.
 \end{document}
