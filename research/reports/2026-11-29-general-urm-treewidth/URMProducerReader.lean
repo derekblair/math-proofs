@@ -10,13 +10,13 @@ def fitSlot (t i : ℕ) : Fin (t+1) := if h : i < t+1 then ⟨i,h⟩ else 0
 theorem fit_slot (x : Fin (t+1)) : fitSlot t x.val = x := by
   simp only [fitSlot,dif_pos x.isLt,Fin.eta]
 
-def encode : Outline (t+1) k → List Bool
+def outlineBits : Outline (t+1) k → List Bool
   | .leaf => [false,false]
-  | .join l r => false::true::(encode l ++ encode r)
-  | .add x c => true::false::false::tag x.val (encode c)
-  | .drop x c => true::false::true::tag x.val (encode c)
+  | .join l r => false::true::(outlineBits l ++ outlineBits r)
+  | .add x c => true::false::false::tag x.val (outlineBits c)
+  | .drop x c => true::false::true::tag x.val (outlineBits c)
   | .edge x y p c =>
-    true::true::tag x.val (tag y.val (List.ofFn p.1 ++ (List.ofFn p.2 ++ encode c)))
+    true::true::tag x.val (tag y.val (List.ofFn p.1 ++ (List.ofFn p.2 ++ outlineBits c)))
 
 def height : Outline (t+1) k → ℕ
   | .leaf => 1
@@ -47,7 +47,7 @@ def readOutline (t k : ℕ) : ℕ → List Bool → Readout (Outline (t+1) k)
   | _, s => ⟨.leaf,s,0⟩
 
 theorem read_outline (o : Outline (t+1) k) (d : ℕ) (le : height o ≤ d) (tail : List Bool) :
-    readOutline t k d (encode o ++ tail) = ⟨o,tail,(encode o).length⟩ := by
+    readOutline t k d (outlineBits o ++ tail) = ⟨o,tail,(outlineBits o).length⟩ := by
   revert d le tail
   induction o with
   | leaf =>
@@ -61,7 +61,7 @@ theorem read_outline (o : Outline (t+1) k) (d : ℕ) (le : height o ≤ d) (tail
     | zero => simp [height] at le
     | succ d =>
       have sub : height c ≤ d := Nat.le_of_succ_le_succ le
-      simp only [encode,List.cons_append,readOutline,read_tag,fit_slot,ih d sub,
+      simp only [outlineBits,List.cons_append,readOutline,read_tag,fit_slot,ih d sub,
         Bool.false_eq_true,if_false,tag_length,List.length_cons] <;> congr 1 <;> omega
   | drop x c ih =>
     intro d le tail
@@ -69,7 +69,7 @@ theorem read_outline (o : Outline (t+1) k) (d : ℕ) (le : height o ≤ d) (tail
     | zero => simp [height] at le
     | succ d =>
       have sub : height c ≤ d := Nat.le_of_succ_le_succ le
-      simp only [encode,List.cons_append,readOutline,read_tag,fit_slot,ih d sub,
+      simp only [outlineBits,List.cons_append,readOutline,read_tag,fit_slot,ih d sub,
         if_true,tag_length,List.length_cons] <;> congr 1 <;> omega
   | edge x y p c ih =>
     intro d le tail
@@ -77,7 +77,7 @@ theorem read_outline (o : Outline (t+1) k) (d : ℕ) (le : height o ≤ d) (tail
     | zero => simp [height] at le
     | succ d =>
       have sub : height c ≤ d := Nat.le_of_succ_le_succ le
-      simp only [encode,List.cons_append,readOutline,read_tag,fit_slot,List.append_assoc,
+      simp only [outlineBits,List.cons_append,readOutline,read_tag,fit_slot,List.append_assoc,
         pull_spec,ih d sub,tag_length,List.length_cons,List.length_append,List.length_ofFn,
         Prod.mk.eta]
       <;> congr 1 <;> omega
@@ -89,7 +89,7 @@ theorem read_outline (o : Outline (t+1) k) (d : ℕ) (le : height o ≤ d) (tail
       have sub : max (height l) (height r) ≤ d := Nat.le_of_succ_le_succ le
       have hl := (le_max_left _ _).trans sub
       have hr := (le_max_right _ _).trans sub
-      simp only [encode,List.cons_append,List.append_assoc,readOutline,il d hl,ir d hr,
+      simp only [outlineBits,List.cons_append,List.append_assoc,readOutline,il d hl,ir d hr,
         List.length_cons,List.length_append] <;> congr 1 <;> omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Producer

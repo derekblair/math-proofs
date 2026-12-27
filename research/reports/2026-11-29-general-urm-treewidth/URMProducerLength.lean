@@ -20,13 +20,13 @@ theorem height_bound (td : NiceTD V) (f : V → Fin (t+1)) :
 def outlineWidth (t k : ℕ) := 2 + 2*(t+1) + 2*(k+1)
 
 theorem outline_length (td : NiceTD V) (f : V → Fin (t+1)) :
-    (encode (outline td f)).length ≤ td.nodeCount * outlineWidth t (vertexLog V) := by
+    (outlineBits (outline td f)).length ≤ td.nodeCount * outlineWidth t (vertexLog V) := by
   induction td generalizing f with
-  | leaf => simp [outline,encode,NiceTD.nodeCount,outlineWidth] <;> omega
+  | leaf => simp [outline,outlineBits,NiceTD.nodeCount,outlineWidth] <;> omega
   | introV v c ih =>
     have sub := ih f
     have slot := (f v).isLt
-    simp only [outline,encode,List.length_cons,tag_length,NiceTD.nodeCount,add_mul,
+    simp only [outline,outlineBits,List.length_cons,tag_length,NiceTD.nodeCount,add_mul,
       one_mul,outlineWidth] at sub ⊢
     omega
   | forgetV v c ih =>
@@ -34,20 +34,20 @@ theorem outline_length (td : NiceTD V) (f : V → Fin (t+1)) :
     have sub := ih g
     have slot := (g v).isLt
     dsimp only [g] at sub slot
-    simp only [outline,encode,List.length_cons,tag_length,NiceTD.nodeCount,add_mul,
+    simp only [outline,outlineBits,List.length_cons,tag_length,NiceTD.nodeCount,add_mul,
       one_mul,outlineWidth] at sub ⊢
     omega
   | introE u v c ih =>
     have sub := ih f
     have first := (f u).isLt
     have second := (f v).isLt
-    simp only [outline,encode,List.length_cons,tag_length,List.length_append,List.length_ofFn,
+    simp only [outline,outlineBits,List.length_cons,tag_length,List.length_append,List.length_ofFn,
       NiceTD.nodeCount,add_mul,one_mul,outlineWidth] at sub ⊢
     omega
   | join l r il ir =>
     have hl := il f
     have hr := ir f
-    simp only [outline,encode,List.length_cons,List.length_append,NiceTD.nodeCount,add_mul,
+    simp only [outline,outlineBits,List.length_cons,List.length_append,NiceTD.nodeCount,add_mul,
       one_mul,outlineWidth] at hl hr ⊢
     omega
 

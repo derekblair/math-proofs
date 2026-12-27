@@ -28,8 +28,7 @@ theorem pairs_eq (td : NiceTD V) (f : V → Fin (t+1)) :
 
 theorem outline_keys (m : ℕ) (td : NiceTD V) (f : V → Fin (t+1)) :
     keys m (openTree (outline td f)) = labels m td f := by
-  rw [tree_eq]
-  rfl
+  rw [tree_eq] <;> rfl
 
 theorem description_eq (n m : ℕ) (td : NiceTD V) (f : V → Fin (t+1)) :
     description n m (outline td f) = script (edgeCode V) n m td f := by
