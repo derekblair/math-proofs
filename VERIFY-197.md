@@ -10,6 +10,128 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 89307d0c36b4 (math-formalize27-197)
+
+**PARTIAL. Lean UNVERIFIED. TeX updated, PDF pending coordinator build.**
+The clean xanthe worktree started at
+`ff8527f0657b4ff551895a8ffab850babbdc3560`. After fetching, it
+fast-forwarded to the coordinator's PDF-only revision
+`89307d0c36b45d2715c57db200c88f6382be85a8` before any edits.
+The pushes went to `research/general-urm-treewidth-ethtight` on
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+No Lean command, build, installation or PDF render ran on xanthe.
+
+### First repair
+
+The coordinator reported `check_rc=1` on `ff8527f0657b` in
+`bakkie:~/projects/math/verify-20261226m/197.log`, with the
+`verify-20261226n/` run also cited in the brief. The earlier
+`URMNumberedSafe` error and `Edge.full_iff` dependency had cleared.
+Three axiom reports contained `sorryAx`.
+
+| Declaration | Treatment in the first push `a46738d1c` |
+|---|---|
+| `URMSignedRank.Fiber.visible_hit` | Expand one merge step. On a one-sided move, split off the case where the other chain is empty. |
+| `URMSignedRank.Fiber.fiber_hit` | Apply the existing collapse and the repaired all-visible lemma. |
+| `URMForestLift.Reduction.Summary.Bits.RowJoin.join_fiber` | Retain the application of `fiber_hit` to the branch's sign or zero on rejection. |
+
+In [URMVisibleMerge](research/reports/2026-11-29-general-urm-treewidth/URMVisibleMerge.lean)
+the new `advance_hit` compares the first visible step with the
+prescribed move. A mismatch gives the zero test on every suffix.
+Agreement leaves precisely the suffix test in the induction hypothesis.
+All three statements and axiom queries are intact. The latter two
+proofs are unchanged. This is a repair by inspection. No passing
+Lean log is available for this revision.
+
+### New draft results and scope
+
+* [Producer.schedule_spec](research/reports/2026-11-29-general-urm-treewidth/URMProducerSchedule.lean)
+  compares a bottom-up [branch producer](research/reports/2026-11-29-general-urm-treewidth/URMProducerTree.lean)
+  with the entire unrestricted script and its ordered keys.
+  It generates raw fields and actions together, keeps empty
+  groups and uses the left key as the outer index at joins.
+  [Representative selection](research/reports/2026-11-29-general-urm-treewidth/URMProducerSelect.lean)
+  agrees with the assembler on bits and price. [Key collection](research/reports/2026-11-29-general-urm-treewidth/URMProducerTable.lean)
+  drops the child values and preserves their key order.
+* [Producer.readProgram and run_spec](research/reports/2026-11-29-general-urm-treewidth/URMProducerInput.lean)
+  use five dimensions and a bit list containing a slotted tree and
+  dense sockets with two mask bits each. The [counter](research/reports/2026-11-29-general-urm-treewidth/URMProducerTags.lean)
+  supplies vertex words, the [triangle](research/reports/2026-11-29-general-urm-treewidth/URMProducerTriangle.lean)
+  supplies pair order including loops, and the [dense reader](research/reports/2026-11-29-general-urm-treewidth/URMProducerDense.lean)
+  recovers the tagged fields and guard length. On reference
+  encodings the reader preserves every suffix, writes and rereads
+  the temporary description and recovers the linked program and inputs.
+* [Producer.input_solver](research/reports/2026-11-29-general-urm-treewidth/URMProducerSolver.lean)
+  transfers the guarded optimum and histogram for a valid nice
+  decomposition and weights bounded in magnitude by $2^B$. The
+  inverse laws use extra masks contained in the introduced set.
+  Malformed strings are outside the specification.
+* [Producer.walk_bounds](research/reports/2026-11-29-general-urm-treewidth/URMProducerBudget.lean)
+  covers one preparation, one initial solve and one whole walk in
+  either direction. Put $q=|V|$, $I=D(2+2b+2v_*)+q^2(s+4)$ and
+  $T=D(K_b+d_*+10)2^A$. The additional bound over `linked_bounds`
+  is $I+2T+D(Y_b+L_b)2^{2A}+12v_*D+5v_*q$. The two passes charge
+  key construction and orientation separately. One $T$ was already
+  in `replay_bounds`. The [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+  derives the charges.
+
+The [candidate allowance](research/reports/2026-11-29-general-urm-treewidth/URMProducerCost.lean)
+of $D2^A$ is a visit count. The uniform bit-time theorem remains
+open. In particular the formal costs still omit slot preparation,
+generating and ordering codes, testing local branches, forest scans
+and compression, sign and value construction, generating the fixed
+candidate and permutation banks, control, storage and wire access.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `a46738d1c` | Visible merge repair first |
+| `b61773940`, `f3567ac8e` | Representative selection, ordered keys, raw rows and actions |
+| `a7b02d523`, `ede7c1d09` | Tree traversal, producer bounds and slotted input reader |
+| `362459ea4`, `b98832178` | Vertex counter, pair order, dense reader, complete streams and solver |
+| `3b99e4022`, `3ee90a898` | Walk budgets, encoded representative comparison and reader alignment |
+| `ac168f6c2`, `0093a0ef0` | Producer replay and signed first-step regression |
+| `f76e805a1`, `6860db893` | TeX and both reports |
+
+### Local evidence and coordinator handoff
+
+All 30 Python audits registered in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed individually under Python 3.14.4 with `-B`. The shell driver
+itself was syntax-checked only.
+
+| Finite check | Observations |
+|---|---|
+| [Singleton tests](research/reports/2026-11-29-general-urm-treewidth/urm-class-audit.py) | 961 mask pairs, 127,241 full merges, 10,271 prescribed paths and 277,317 first-step tests with values $-1,0,1$. |
+| [Producer replay](research/reports/2026-11-29-general-urm-treewidth/urm-producer-audit.py) | 13 trees, 129 nodes, 1,944 external bits, 88 pair records and 152,043 temporary bits. All appended suffixes survived. |
+| Producer tables | 41,474 candidate allowance, 2,042 raw rows, 906 changed by minimization, 669 empty groups. All ordered tables and 2,535,957 program bits agreed. |
+| Comparison gates | 7,339,044 on 81,990 producer probes. The assembler including root lookup used 7,339,603 on 82,003 probes. |
+
+The replay shares the Python tree normalization, trial order, forest
+operations, elementary gates and linker. It compares minimization of
+decoded raw fields with the slot implementation. The first run
+exposed a mismatch in the audit's table comparison order. The
+normalizer numbers sibling subtrees in reverse order. The check
+now aligns them by left-to-right postorder, retaining exact row order.
+
+Static checks found all 331 dossier Lean files once in the driver
+with local imports in order. The 15 producer files have 55 theorems
+and matching axiom queries, plus `advance_hit` in the repaired file.
+There are 1,562 distinct axiom queries and no whole-word `sorry`,
+`sorryAx`, `admit`, `native_decide` or `axiom` in these sources.
+Whitespace, Python syntax, relative links, TeX delimiters and
+environment nesting passed. Static checks do not establish
+elaboration, axiom dependencies or kernel acceptance.
+
+On bakkie record the exact revision and full fresh log of
+`bash check.sh /path/to/math-proofs/lean` from the dossier. Inspect
+`URMVisibleMerge` including all three reported names, then continue
+through `URMProducerBudget` and `URMBestOracle`. Require exit zero,
+trust zero, kernel replay, zero `sorryAx` and only `propext`,
+`Classical.choice` and `Quot.sound` as axiom dependencies. Rebuild
+and inspect the [TeX](preprints/general-urm-treewidth/paper.tex)
+separately. The inherited [41-page PDF](preprints/general-urm-treewidth/paper.pdf)
+is unchanged at SHA-256
+`f51e5de34ac7d463a1e3011a81662b6eb0b0650659ebcf07232af8d74d375bd6`.
+
 ## Successor from 07178a3ea980 (math-formalize26-197)
 
 **PARTIAL. Lean UNVERIFIED. TeX updated, PDF pending coordinator build.**
