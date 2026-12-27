@@ -317,6 +317,8 @@ import HasseEntrySquare
 import HasseHeaderWalk
 import HasseStepIndex
 import HasseEntryIndex
+import HassePackedStep
+import HassePackedStack
 import HassePairedLog
 import HasseStepTranscript
 import HasseStepLog
@@ -567,6 +569,8 @@ open Lean
     `HasseHeaderWalk,
     `HasseStepIndex,
     `HasseEntryIndex,
+    `HassePackedStep,
+    `HassePackedStack,
     `HassePairedLog,
     `HasseStepTranscript,
     `HasseStepLog,
@@ -4006,6 +4010,14 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_step
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_distinct
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_pause
+#print axioms HasseCounting.Stack.Packed.issue_eq
+#print axioms HasseCounting.Stack.Packed.advance_live
+#print axioms HasseCounting.Stack.Packed.log_edge
+#print axioms HasseCounting.Stack.Packed.expand_append
+#print axioms HasseCounting.Stack.Packed.expand_block
+#print axioms HasseCounting.Stack.Packed.expand_plain
+#print axioms HasseCounting.Stack.Packed.pop_spec
+#print axioms HasseCounting.Stack.Packed.expand_word
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_log
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_log_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_log_fold
