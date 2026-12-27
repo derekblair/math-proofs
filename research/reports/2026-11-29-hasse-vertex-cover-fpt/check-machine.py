@@ -694,6 +694,8 @@ def check_replays(output):
     check_formulas(output, "EdgeUnit", unit["predictions"](), count=4)
     visits = run_path(str(REPORT / "check_edge_inspections.py"))
     check_formulas(output, "EdgeVisits", visits["predictions"](visits["check"]()), count=256)
+    tails = run_path(str(REPORT / "check_edge_tails.py"))
+    check_formulas(output, "EdgeTails", tails["predictions"](tails["check"]()), count=256)
     advance = run_path(str(REPORT / "check_edge_advance.py"))
     advance["check"]()
     check_formulas(output, "EdgeAdvance", advance["predictions"](), count=3)
@@ -702,8 +704,8 @@ def check_replays(output):
             or prefix + ticks + suffix != used):
         raise ValueError(f"unexpected short Lagrange clock: {split!r}, total {used}")
     print(f"Matched {len(rows)} convolution rows, ten pairs of full-width formulas "
-          "along with four unit prices, three first advances, 256 grid batches, ten grid clocks, ten size comparisons "
-          "and the short proper-core split clock.", flush=True)
+          "along with four unit prices, three first advances, 256 grid batches, 256 nonlinear batches, "
+          "ten grid clocks, ten size comparisons and the short proper-core split clock.", flush=True)
 
 
 def compile_reports(order, graph, compile_one, *, checkpoint_after, checkpoint):
@@ -810,7 +812,8 @@ def source_state():
         "check_recursive_clock.py", "check_grid_absolute.py", "check_dot_clock.py",
         "check_grid_pairs.py", "check_row_clock.py", "check_writer_clock.py", "check_sign_clock.py",
         "clock-predictions.json", "check_empty_clock.py", "check_grid_signs.py", "check_edge_parts.py",
-        "check_edge_masks.py", "check_edge_inspections.py", "check_edge_pivots.py", "check_edge_advance.py", "le-vertex-cover-fpt.py"))
+        "check_edge_masks.py", "check_edge_inspections.py", "check_edge_tails.py", "check_edge_pivots.py",
+        "check_edge_advance.py", "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),
             "sources": {str(p.relative_to(root)): sha256(p.read_bytes()).hexdigest()

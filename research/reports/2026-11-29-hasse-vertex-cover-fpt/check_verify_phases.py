@@ -463,6 +463,38 @@ class ReceiptTests(TestCase):
         with self.assertRaises(ValueError):
             driver["check_formulas"]("\n".join(changed), "EdgeVisits", rows, count=256)
 
+    def test_edge_tail_batches(self):
+        model = run_path(str(Path(__file__).with_name("check_edge_tails.py")))
+        with redirect_stdout(StringIO()):
+            batches = model["check"]()
+        self.assertTrue(all(len(batch) == 6 for batch in batches))
+        rows = list(model["predictions"](batches))
+        self.check_formula_rows("EdgeTails", rows, count=256)
+        # Shift one unit between batches in each column, preserving all totals.
+        for j in range(6):
+            altered = [list(batch) for batch in batches]
+            altered[0][j] += 1
+            altered[1][j] -= 1
+            output = "\n".join(model["predictions"](altered))
+            with self.subTest(column=j), self.assertRaises(ValueError):
+                driver["check_formulas"](output, "EdgeTails", rows, count=256)
+
+    def test_signed_clipped_valuations(self):
+        model = run_path(str(Path(__file__).with_name("check_edge_tails.py")))
+        # Count divisible powers directly, including all k powers for a zero.
+        for k in (0, 1, 3, 7, 16, 318):
+            def clipped(x):
+                return sum(x % (1 << j) == 0 for j in range(1, k+1))
+
+            for x in (0, 1, -1, 64, -96, 2**317, -2**318, 2**319):
+                self.assertEqual(model["depth"](k, x), clipped(x))
+            for p in ((-96,), (0, -1), (-4, 2), (0, -4, 2), (6, -11, 6, -1),
+                      (-8, 0, -16, 0, 4), (0, -1, 0, 0, 0, 1)):
+                values = [sum(c*i**j for j, c in enumerate(p)) for i in range(32)]
+                for n in (0, 1, 2, 3, 13, 32):
+                    with self.subTest(coefficients=p, n=n, k=k):
+                        self.assertEqual(model["dyadic"](p, n, k), sum(map(clipped, values[:n])))
+
     def test_edge_advance_prices(self):
         model = run_path(str(Path(__file__).with_name("check_edge_advance.py")))
         model["check"]()

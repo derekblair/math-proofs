@@ -38,6 +38,7 @@ import HasseEdgeClock
 import HasseEdgeMinors
 import HasseEdgeMasks
 import HasseEdgeVisitData
+import HasseEdgeTailData
 import HasseEdgePivotData
 import HasseEdgeWeights
 import HasseAntichainNumbers
@@ -1516,8 +1517,21 @@ def checkEdgeInspections : IO Unit := do
     let fields := String.intercalate ", " (row.map toString)
     IO.println s!"EdgeVisits batch {b} charges [{fields}]."
 
+/-- Check the signed pairs and the normalized single visits before
+reporting the six batch totals, including the field width sum. -/
+def checkEdgeTails : IO Unit := do
+  for b in List.range 256 do
+    unless Minor.Tails.testCodes b do
+      throw <| IO.userError s!"invalid nonlinear grid codes in batch {b}"
+    let row := (List.range 6).map (Minor.Tails.metric b)
+    unless row == (List.range 6).map (Minor.Tails.sample b) do
+      throw <| IO.userError s!"nonlinear grid mismatch in batch {b}"
+    let fields := String.intercalate ", " (row.map toString)
+    IO.println s!"EdgeTails batch {b} charges [{fields}]."
+
 def compareSegments : IO Unit := do
   checkEdgeInspections
+  checkEdgeTails
   checkDetPrices
   checkEdgeSelections
   checkEdgePivots
