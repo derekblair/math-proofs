@@ -218,3 +218,4 @@ import MathProofs.HasseJump.SlotContribution
 import MathProofs.HasseJump.SlotLineScan
 import MathProofs.HasseJump.SlotDispatch
 import MathProofs.HasseJump.SlotRulesTime
+import MathProofs.HasseJump.SlotExpressionTime

@@ -40,7 +40,7 @@ def digit (u : Row) (i : Pin Colour) : ℕ := 2 * u.1.1 i + if u.1.2 i then 1 el
 
 def rowCode (X : Pins) (u : Row) := u.2 :: (tokens X).map (digit u)
 
-theorem absent {X : Pins} {n : ℕ} {u : Row} (h : u ∈ keys X n)
+private theorem absent {X : Pins} {n : ℕ} {u : Row} (h : u ∈ keys X n)
     {i : Pin Colour} (out : i ∉ X) : u.1.1 i = 0 ∧ ¬ u.1.2 i := by
   obtain ⟨⟨w,s⟩,m,e⟩ := mem_image.mp (mem_product.mp h).1
   have sub : s ⊆ X := mem_powerset.mp (mem_product.mp m).2
@@ -136,15 +136,18 @@ theorem decode_mem {X : Pins} {n : ℕ} {c : List ℕ} (m : c ∈ rows n X.card)
   have v := lookup_map hi (rank (compress X (lookup (tokens X) (ranks 2 l))))
   rw [back] at v
   have div : lookup (tokens X) (ranks 2 l) i = lookup (tokens X) l i / 2 := by
-    have h : (tokens X).idxOf i < l.length := by
-      rw [size]
-      exact List.idxOf_lt_length_iff.mpr hi
-    rw [lookup,ranks,getD_map _ 0 h,lookup,getD_of_lt _ h]
-  change 2 * rank (compress X (lookup (tokens X) (ranks 2 l))) i +
-    (if i ∈ X ∧ lookup (tokens X) l i % 2 = 1 then 1 else 0) = _
-  rw [← v,div]
-  have m := token_mem.mp hi
-  split <;> omega
+    have t := congrArg (ranks 2) (map_lookup (token_nd X) size)
+    simp only [ranks,List.map_map,Function.comp_def] at t
+    have half := lookup_map hi (fun z => lookup (tokens X) l z / 2)
+    rw [t] at half
+    exact half
+  have half := digit_half (decodeRow X (j :: l)) i
+  have bit := digit_free (decodeRow X (j :: l)) i
+  change _ = rank (compress X (lookup (tokens X) (ranks 2 l))) i at half
+  change _ ↔ i ∈ X ∧ lookup (tokens X) l i % 2 = 1 at bit
+  rw [← v,div] at half
+  rw [and_iff_right (token_mem.mp hi)] at bit
+  omega
 
 def order (X : Pins) (n : ℕ) : List Row :=
   (rows n X.card).map (decodeRow X)

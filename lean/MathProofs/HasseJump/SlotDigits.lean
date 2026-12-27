@@ -94,8 +94,7 @@ def lookup (xs : List V) (l : List ℕ) (i : V) := l.getD (xs.idxOf i) 0
 theorem lookup_map {i : V} (hi : i ∈ xs) (f : V → ℕ) :
     lookup xs (xs.map f) i = f i := by
   have pos := List.idxOf_lt_length_iff.mpr hi
-  rw [lookup,getD_of_lt _ (by rw [List.length_map]; exact pos),List.getElem_map,
-    List.getElem_idxOf pos]
+  rw [lookup,getD_map f 0 pos,List.getElem_idxOf pos]
 
 theorem map_lookup (nd : xs.Nodup) {l : List ℕ} (len : l.length = xs.length) :
     xs.map (lookup xs l) = l := by

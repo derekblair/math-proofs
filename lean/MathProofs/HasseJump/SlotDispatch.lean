@@ -30,17 +30,18 @@ theorem dispatch_eq {k : ℕ} {a : Node} {l r : Frame} (h : support a l r ⊆ ra
   by_cases forked : a.2.1 = 2
   · obtain ⟨y,xy⟩ := both forked
     simp only [dispatch,instructions,ite_eq_right tip,ite_eq_left forked]
-    exact pairScan_eq x y xy _ _ _ _ _ _
+    simpa only [leftPins,rightPins,ite_eq_left forked] using
+      pairScan_eq x y xy n l.1 r.1 (targetPins a l r) a.1 c
   by_cases paint : a.2.1 = 3
   · simp only [dispatch,instructions,ite_eq_right tip,ite_eq_right forked,ite_eq_left paint,
-      eachRow_eq x,unaryLine] <;> rfl
+      eachRow_eq x,unaryLine] <;> simp only [leftPins,ite_eq_right forked]
   have same : targetPins a l r = leftPins a l := by
     have h0 : a.2.1 ≠ 0 := by omega
     have h1 : a.2.1 ≠ 1 := by omega
     simp only [targetPins,support,outputSet,leftPins,if_neg h0,if_neg h1,if_neg forked,
       if_neg paint]
   simp only [dispatch,instructions,ite_eq_right tip,ite_eq_right forked,ite_eq_right paint,
-    same,eachRow_eq x,unaryLine] <;> rfl
+    same,eachRow_eq x,unaryLine] <;> simp only [leftPins,ite_eq_right forked]
 
 variable {M : CostModel} {A : Type} [Code A] {P : A → Padded} {N : A → ℕ}
   {O : A → Node} {L R : A → Frame} {C : A → List ℕ}

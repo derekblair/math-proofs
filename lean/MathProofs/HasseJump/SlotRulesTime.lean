@@ -28,7 +28,7 @@ theorem generate_eq (k n m : ℕ) (a : Node) (l r : Frame) :
       apply assemble_eq
       intro u hu
       rw [dispatch_eq h,decode_code hu]
-    rw [generate,ite_eq_left h,ite_eq_left h]
+    simp only [generate,ite_eq_left h]
     exact congrArg (Prod.mk (listing (support a l r))) eq
   · simp only [generate,ite_eq_right h]
 
@@ -55,7 +55,9 @@ theorem pts_padded : PTS M fun q : Padded => rules q.val.1 := by
       let t := q.val.1.2.2.2
       support t.1 t.2.1 t.2.2 ⊆ range q.val.1.1)
       (pts_palette k a l r).1 (cols.pair out) (PTS.const ([],[],[]))
-  exact code.of_eq fun q => (generate_eq _ _ _ _ _ _).symm
+  refine code.of_eq ?_
+  rintro ⟨⟨⟨k,n,m,a,l,r⟩,w⟩,_⟩
+  exact (generate_eq k n m a l r).symm
 
 private def padding (q : ℕ × Job) := (8*q.1+1)^(4*q.1)
 
@@ -64,7 +66,7 @@ private def pad (q : ℕ × Job) : Padded := ⟨(q,padding q),le_rfl⟩
 private theorem poly_pad : PolyIn (fun q => padding q + csize q) (charge allowance) := by
   have self : PolyIn (charge allowance) (charge allowance (A := Job)) := PolyIn.self
   refine ((self.mul self).add self).mono fun q => ?_
-  apply Nat.add_le_add _ (Nat.le_add_right _ _)
+  refine Nat.add_le_add ?_ (Nat.le_add_right _ _)
   have h := power_allowance q.1
   rw [pow_two] at h
   exact h.trans (Nat.mul_le_mul (Nat.le_add_left _ _) (Nat.le_add_left _ _))
