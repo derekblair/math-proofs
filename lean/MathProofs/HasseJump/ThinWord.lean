@@ -50,8 +50,9 @@ private theorem first_candidate (d : List ℕ) (r : Fin x.q)
   let c := S.min' h
   have hc : c.val ∈ candidates x.raw d r.val :=
     (x.mem_candidates d r c).mpr (min'_mem S h)
-  have ord : (candidates x.raw d r.val).Pairwise (· ≤ ·) :=
-    (List.pairwise_le_range (n := x.raw.2.1)).sublist List.filter_sublist
+  have ord : (candidates x.raw d r.val).Pairwise (· ≤ ·) := by
+    unfold candidates
+    exact (List.pairwise_le_range (n := x.raw.2.1)).filter _
   cases e : candidates x.raw d r.val with
   | nil => simp [e] at hc
   | cons i rest =>
@@ -71,13 +72,8 @@ theorem chooseAt_eq (d : List ℕ) (r : Fin x.q) :
   by_cases h : (demands (x.leftOver d) r).Nonempty
   · let c := (demands (x.leftOver d) r).min' h
     have lt : c.val < x.raw.2.1 := c.isLt
-    rw [dite_eq_left h,x.first_candidate d r h,decide_eq_true lt,Bool.cond_true,
-      x.read_cell c r,column]
-    cases x.cells c r with
-    | none => rfl
-    | some j =>
-      change (bif decide (j.val+1 = 0) then r.val else j.val+1-1) = j.val
-      simp
+    rw [dite_eq_left h,x.first_candidate d r h,decide_eq_true lt,Bool.cond_true]
+    exact x.read_column c r
   · have empty : candidates x.raw d r.val = [] := by
       cases e : candidates x.raw d r.val with
       | nil => rfl
@@ -102,8 +98,8 @@ theorem checkWord_eq (f : Fin x.q → Fin x.q) :
         ((List.finRange x.q).map fun i => (f i).val).getD r.val 0 + 1 ↔
       x.cells c r = some (f r) := by
     have h : r.val < (List.finRange x.q).length := by simp
-    rw [x.read_cell,getD_map _ _ h,List.getElem_finRange]
-    cases x.cells c r <;> simp [Fin.val_inj]
+    rw [getD_map _ _ h,List.getElem_finRange]
+    exact x.present_iff c r (f r)
   rw [checkWord,List.all_eq_true]
   constructor
   · intro h c

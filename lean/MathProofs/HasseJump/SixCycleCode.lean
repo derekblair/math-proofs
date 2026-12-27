@@ -53,6 +53,14 @@ def position (e : ↥x.graph.arcs) := x.edges.idxOf e.val
 theorem position_lt (e : ↥x.graph.arcs) : x.position e < x.edges.length :=
   List.idxOf_lt_length_iff.mpr (List.mem_toFinset.mp e.property)
 
+/-- Both the matrix and the interval assignment read the same numbered arc. -/
+theorem edge_at (e : ↥x.graph.arcs) :
+    x.raw.2.getD (x.position e) (0,0) = (e.val.1.val,e.val.2.val) := by
+  unfold raw
+  rw [getD_map _ _ (x.position_lt e)]
+  have pos : x.edges.idxOf e.val < x.edges.length := x.position_lt e
+  exact congrArg (fun f : Fin x.n × Fin x.n => (f.1.val,f.2.val)) (List.getElem_idxOf pos)
+
 theorem position_injective : Function.Injective x.position := by
   intro e f h
   exact Subtype.ext ((List.idxOf_inj (List.mem_toFinset.mp e.property)).mp h)
@@ -143,16 +151,11 @@ private theorem through_iff (i j : Index x.graph) (e : ↥x.graph.arcs) :
       (i = .inl e.val.1 ∧ j = .inr (e,false)) ∨
       (i = .inr (e,false) ∧ j = .inr (e,true)) ∨
       (i = .inr (e,true) ∧ j = .inl e.val.2) := by
-  have get : x.raw.2.getD (x.position e) (0,0) = (e.val.1.val,e.val.2.val) := by
-    unfold raw
-    rw [getD_map _ _ (x.position_lt e)]
-    have pos : x.edges.idxOf e.val < x.edges.length := x.position_lt e
-    exact congrArg (fun f : Fin x.n × Fin x.n => (f.1.val,f.2.val)) (List.getElem_idxOf pos)
   have lo : x.n + 2*x.position e = x.slot (.inr (e,false)) := rfl
   have hi : x.slot (.inr (e,false)) + 1 = x.slot (.inr (e,true)) := rfl
   have tail : e.val.1.val = x.slot (.inl e.val.1) := rfl
   have head : e.val.2.val = x.slot (.inl e.val.2) := rfl
-  simp only [through,get,show x.raw.1 = x.n from rfl,hi,lo,tail,head,Bool.or_eq_true,
+  simp only [through,x.edge_at e,show x.raw.1 = x.n from rfl,hi,lo,tail,head,Bool.or_eq_true,
     Bool.and_eq_true,decide_eq_true_eq,x.slot_injective.eq_iff,or_assoc]
 
 theorem scan_iff (i j : Index x.graph) :

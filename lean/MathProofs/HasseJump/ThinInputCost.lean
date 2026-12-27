@@ -17,8 +17,7 @@ def scan (g : RawGrid) : SixCycle.Raw :=
 
 theorem scan_eq (x : Grid) : scan x.raw = x.build.raw := by
   unfold scan
-  rw [← List.map_coe_finRange_eq_range,List.map_product,List.filter_map]
-  rfl
+  rw [← List.map_coe_finRange_eq_range,List.map_product,List.filter_map] <;> rfl
 
 variable {M : CostModel}
 

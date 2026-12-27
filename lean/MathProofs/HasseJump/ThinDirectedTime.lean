@@ -27,9 +27,9 @@ private theorem project {Y : Type} [Code Y] {solve : Directed → Y}
   apply (fast_iff_binary M _ _ _).mp
   obtain ⟨t,f,e,run,hf,bound⟩ := (fast_iff_binary M _ _ _).mpr fast
   obtain ⟨⟨a,forget,⟨C,b,cost⟩⟩,size⟩ := pts_mk (M := M)
-  have len : PolyIn (fun y : Query true => measure ⟨y⟩ + 1) csize :=
-    (size.mono fun y => sz ⟨y⟩).add (PolyIn.const 1)
-  obtain ⟨B,r,limit⟩ := len
+  have used : PolyIn (fun y : Query true => measure ⟨y⟩) csize :=
+    size.mono fun y => sz ⟨y⟩
+  obtain ⟨B,r,limit⟩ := used.add (PolyIn.const 1)
   refine ⟨_,_,b+r*e,M.comp forget run,hf.peak.peak.peak.affine C (B^e),fun y => ?_⟩
   have k : columns ⟨y⟩ ≤ 8 * Thin.width y + 7 := by
     change Thin.width y ≤ _

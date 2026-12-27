@@ -167,12 +167,8 @@ private theorem entry_local (c : Fin x.m) (r : Fin x.q) (b : Bool) :
 
 private theorem column_local (c : Fin x.m) (r : Fin x.q) (b : Bool) :
     columnAt x.raw (x.labels (.inr (c,r,b))).val = (column x.cells c r).val := by
-  rw [columnAt,entry_local,row_local,column]
-  cases x.cells c r with
-  | none => rfl
-  | some j =>
-    change (bif decide (j.val+1 = 0) then r.val else j.val+1-1) = j.val
-    simp
+  rw [columnAt,entryAt,set_local,row_local]
+  exact x.read_column c r
 
 private theorem start_local (c : Fin x.m) (r : Fin x.q) (b : Bool) :
     incoming x.raw (x.labels (.inr (c,r,b))).val = core (startAt x.cells c r b) := by

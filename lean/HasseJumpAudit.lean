@@ -3507,11 +3507,14 @@ section ThinMachineAudit
 /-! ### Tranche 49. Thin-set queries and reply costs (unverified) -/
 
 #check Thin.Grid.read_cell
+#check Thin.Grid.read_column
+#check Thin.Grid.present_iff
 #check Thin.Grid.raw_injective
 #check Thin.Grid.input_size
 #check Thin.Grid.arc_iff
 #check Thin.Grid.scan_eq
 #check Thin.Grid.pts_build
+#check SixCycle.Instance.edge_at
 #check SixCycle.pigment_injective
 #check SixCycle.Instance.windows_support
 #check SixCycle.Instance.startCode_eq
@@ -3554,6 +3557,8 @@ section ThinMachineAudit
 #check Thin.call_bound
 
 #print axioms Thin.Grid.read_cell
+#print axioms Thin.Grid.read_column
+#print axioms Thin.Grid.present_iff
 #print axioms Thin.Grid.raw_injective
 #print axioms Thin.Grid.pts_raw
 #print axioms Thin.Grid.input_size
@@ -3574,6 +3579,7 @@ section ThinMachineAudit
 #print axioms Thin.Grid.pts_arcBit
 #print axioms Thin.Grid.pts_scan
 #print axioms Thin.Grid.pts_build
+#print axioms SixCycle.Instance.edge_at
 #print axioms SixCycle.pigment_lt
 #print axioms SixCycle.pigment_injective
 #print axioms SixCycle.Instance.windows_support

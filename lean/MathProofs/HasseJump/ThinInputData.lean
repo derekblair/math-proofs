@@ -49,6 +49,25 @@ theorem read_cell (x : Grid) (c : Fin x.m) (r : Fin x.q) :
       digit (x.cells c r)
   rw [read_digit _ c,read_digit _ r]
 
+/-- The same fallback column is used for the witness arcs and the decoded word. -/
+theorem read_column (x : Grid) (c : Fin x.m) (r : Fin x.q) :
+    let d := (x.raw.2.2.getD c.val []).getD r.val 0
+    (bif decide (d = 0) then r.val else d-1) = (column x.cells c r).val := by
+  dsimp only
+  rw [read_cell,column]
+  cases x.cells c r with
+  | none => rfl
+  | some j =>
+    change (bif decide (j.val+1 = 0) then r.val else j.val+1-1) = j.val
+    simp
+
+/-- A missing cell never passes the final positive-digit test. -/
+theorem present_iff (x : Grid) (c : Fin x.m) (r j : Fin x.q) :
+    (x.raw.2.2.getD c.val []).getD r.val 0 = j.val+1 ↔ x.cells c r = some j := by
+  rw [read_cell]
+  change digit (x.cells c r) = digit (some j) ↔ _
+  exact digit_injective.eq_iff
+
 theorem raw_injective : Function.Injective raw := by
   rintro ⟨q,m,I⟩ ⟨q',m',J⟩ h
   simp only [raw,Prod.mk.injEq] at h

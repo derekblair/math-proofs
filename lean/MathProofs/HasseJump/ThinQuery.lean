@@ -37,7 +37,8 @@ noncomputable def tree :=
 
 theorem program_eq : x.program = named (Compiler.number (ink x.q) x.tree) := by
   rw [named,Compiler.encode_number]
-  exact Sweep.tape_eq _ _ (Fin.val ∘ ink x.q) rfl _ _ x.times_eq x.colours_eq
+  exact Sweep.tape_eq x.build.target (x.build.windows x.intervals)
+    (Fin.val ∘ ink x.q) rfl x.times x.colours x.times_eq x.colours_eq
 
 theorem tree_spec :
     Linear x.tree ∧ x.tree.nodes ≤ (x.build.target.N+1)^2 ∧
@@ -59,7 +60,8 @@ theorem program_presents :
   have h := Compiler.number_presents (ink_injective x.q) x.tree_spec.2.2
   have edge (i j) := (h.2.2 i j).trans (x.build.target_cover i j)
   exact ⟨number_linear _ x.tree_spec.1,⟨h.1,h.2.1,edge⟩,h.1,h.2.1,
-    fun i j => (symmetric_read _ i j).trans (or_congr (edge i j) (edge j i))⟩
+    fun i j => (symmetric_read (Compiler.number (ink x.q) x.tree) i j).trans
+      (or_congr (edge i j) (edge j i))⟩
 
 def query (directed : Bool) : Query directed :=
   ⟨(x.build.reduce,8*x.q+7,x.program),by

@@ -118,12 +118,7 @@ theorem startCode_eq (lo : ℕ → ℕ) (ok : ∀ v : Fin x.n, lo v.val = A.lo v
       rw [slot]
       have := Bool.toNat_le a
       omega
-    have get : x.raw.2.getD (x.position e) (0,0) = (e.val.1.val,e.val.2.val) := by
-      unfold raw
-      rw [getD_map _ _ (x.position_lt e)]
-      exact congrArg (fun p : Fin x.n × Fin x.n => (p.1.val,p.2.val))
-        (List.getElem_idxOf (show x.edges.idxOf e.val < x.edges.length from x.position_lt e))
-    rw [decide_eq_false ge,Bool.cond_false,pos,get,ok e.val.1,ok e.val.2] <;> rfl
+    rw [decide_eq_false ge,Bool.cond_false,pos,x.edge_at e,ok e.val.1,ok e.val.2] <;> rfl
 
 theorem colourCode_eq (k : ℕ) (f : K → ℕ) (name : ℕ → ℕ)
     (ok : ∀ v : Fin x.n, name v.val = f (A.key v)) (v : Fin x.target.N) :
