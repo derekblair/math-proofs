@@ -11,7 +11,7 @@ open Frozen Heavy
 
 variable {A : SimpleGraph Point} {L : Point → Label} {U T : Finset Point}
 
-private theorem walk_table : ∀ d ≤ 7, 5 ≤ d → ∀ n ≤ d,
+theorem low_walk_table : ∀ d ≤ 7, 5 ≤ d → ∀ n ≤ d,
     let q := d-5
     (9*n + 7*q ≤ n*n + 2*(n*q) + 20) ∧
     (d ≤ 6 → 9*n + 7*q + 7*n ≤ n*n + 2*(n*q) + 20 + 35) := by decide +kernel
@@ -28,7 +28,7 @@ private theorem positive_walk (h : Thin A univ 8) (sub : T ⊆ U) (single : T.ca
       let q := aboveFive A x
       9*n + 7*q + (if x ∈ T then 7*n else 0) ≤
         n*n + 2*(n*q) + 20 + (if x ∈ T then 35 else 0) := by
-    have test := walk_table _ (low x i) (min_five h x) _ (inside x)
+    have test := low_walk_table _ (low x i) (min_five h x) _ (inside x)
     by_cases j : x ∈ T
     · simp only [if_pos j]
       exact test.2 (top x j)
