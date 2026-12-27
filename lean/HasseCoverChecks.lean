@@ -35,6 +35,7 @@ import HasseRecursiveTrial
 import HasseArithmeticClock
 import HasseEdgeClock
 import HasseEdgeMinors
+import HasseEdgeMasks
 import HasseAntichainNumbers
 import HasseAntichainPolynomial
 import HasseGridPacking
@@ -1458,9 +1459,12 @@ def checkEdgeSelections : IO Unit := do
   let small := cols.filter fun ps => decide (ps.length ≤ 2)
   unless small.length == 56 && small.all Minor.checkEdgeRows do
     throw <| IO.userError "one-edge grid minor certificate"
+  let large := cols.filter fun ps => decide (2 < ps.length ∧ ps.length ≤ 6)
+  unless large.length == 792 && large.all Minor.checkLargeRows do
+    throw <| IO.userError "one-edge large grid minor certificate"
   unless bankTicks 6 2 (fun _ => 39) == 3623 do
     throw <| IO.userError "one-edge level control"
-  IO.println "Checked 56 column selections on six rows and the 3623-step level control."
+  IO.println "Checked 56 small and 792 large column selections on six rows and the 3623-step level control."
 
 def compareSegments : IO Unit := do
   checkEdgeSelections

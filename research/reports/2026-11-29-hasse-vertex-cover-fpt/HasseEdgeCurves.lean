@@ -41,9 +41,9 @@ private theorem agrees_spec (s : ℤ) (f : ℕ → ℤ) (n a : ℕ)
       agrees s (n+1) (nextRow (window f (n+1+1) a))) = true at h
     rw [Bool.and_eq_true, decide_eq_true_eq, next_window] at h
     intro j hj
-    cases j
-    · exact h.1
-    · exact ih _ h.2 j (by omega)
+    cases j with
+    | zero => exact h.1
+    | succ j => exact ih (fun i => f (i+1) - f i) h.2 j (by omega)
 
 private def atPoint (n : ℕ) (f : ℕ → ℤ) (a : ℕ) :=
   decide (0 < f a * f a) && agrees (f a) (n+1) (window f (n+1) a)

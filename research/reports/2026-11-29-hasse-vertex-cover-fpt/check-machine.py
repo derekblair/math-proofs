@@ -89,6 +89,7 @@ COST_PROOFS = {
                "HasseCounting.Stack.Differences.rows_from",
                "HasseCounting.Stack.Minor.SignRow.propagate",
                "HasseCounting.Stack.Minor.checkLargeCurve_sound",
+               "HasseCounting.Stack.Minor.edge_large_rows",
                "HasseCounting.Stack.EdgePass.zeros",
                "HasseCounting.Stack.EdgeSigns.negatives",
                "HasseCounting.Stack.Minor.SignRow.tail",
@@ -511,7 +512,7 @@ def check_markers(output):
     """Require the driver's literal success messages, even for the earlier frames."""
     messages = re.findall(r'^  IO[.]println "([^"]+)"$', CHECKS.read_text(encoding="utf-8"), re.M)
     anchors = {
-        "Checked 56 column selections on six rows and the 3623-step level control.",
+        "Checked 56 small and 792 large column selections on six rows and the 3623-step level control.",
         "Matched the exact Lagrange clocks for one to three pairs, including zero over a negative denominator.",
         "Rejected nine altered segment witnesses.",
         "Matched all seven cutoff pairs and the first call with zero and spare fuel.",
