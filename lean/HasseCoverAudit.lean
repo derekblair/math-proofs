@@ -257,6 +257,8 @@ import HasseEdgeSelections
 import HasseEdgeNonsingular
 import HasseEdgeSystem
 import HasseEdgePolynomials
+import HasseEdgeSparse
+import HasseEdgeTriangular
 import HasseEdgeWriter
 import HasseEdgeBankPrice
 import HasseEdgeLevels
@@ -420,6 +422,8 @@ open Lean
     `HasseEdgeNonsingular,
     `HasseEdgeSystem,
     `HasseEdgePolynomials,
+    `HasseEdgeSparse,
+    `HasseEdgeTriangular,
     `HasseEdgeWriter,
     `HasseEdgeBankPrice,
     `HasseEdgeLevels,
@@ -3460,6 +3464,11 @@ example (n : ℕ) : HasseCounting.Stack.Reader.tableNodes 2 n =
 #print axioms HasseCounting.Stack.Pivot.value_times
 #print axioms HasseCounting.Stack.Pivot.value_zero
 #print axioms HasseCounting.Stack.Pivot.phase_pos
+#print axioms HasseCounting.Stack.Pivot.entry_cons
+#print axioms HasseCounting.Stack.Pivot.table_mul
+#print axioms HasseCounting.Stack.Pivot.entry_clear
+#print axioms HasseCounting.Stack.Pivot.det_sign
+#print axioms HasseCounting.Stack.Pivot.det_even
 #print axioms HasseCounting.Stack.edge_pass
 #print axioms HasseCounting.Stack.edge_sweep_signs
 #print axioms HasseCounting.Stack.EdgePass.zeros
