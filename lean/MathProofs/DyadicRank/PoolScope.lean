@@ -66,6 +66,6 @@ theorem Live.read_eq (h : Live a base js) {v : Packed.Table n} (hv : Packed.Hold
 theorem restored_read (hl : Live a base js) (h : Restored a b)
     {v : Packed.Table n} (hv : Packed.Holds v js) (w : ℕ) :
     read (p := p) b base w = read (p := p) a base w :=
-  ((hl.restore h).read_eq hv w).trans (hl.read_eq hv w).symm
+  ((hl.restore h).read_eq (p := p) hv w).trans (hl.read_eq (p := p) hv w).symm
 
 end DyadicRank.Sieve.Pinned.Discovery.Pool

@@ -6,7 +6,7 @@ simultaneous demand cannot wrap into a small feasible one. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Pool
 open Route (Input)
-open Packed (imageCount payloadBits)
+open Packed (imageCount)
 open Reservation (request)
 variable {n p : ℕ} {N : Input n} {a b : Store n}
 

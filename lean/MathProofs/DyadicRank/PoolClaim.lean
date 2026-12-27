@@ -51,8 +51,9 @@ variable {a : Store n} {k : Lengths n}
 
 theorem claim_iff (ha : Valid a) (k : Lengths n) :
     (claim a k).1 = true ↔ Room a k := by
-  simp only [claim,Bool.and_eq_true,(bump_spec _ _ _).1,narrow_ok _ _ ha.heads,
-    narrow_ok _ _ ha.data,Room]
+  have hh := (bump_spec a.top.heads k.heads (narrow _ a.mem.headers.size)).1
+  have hd := (bump_spec a.top.data k.data (narrow _ a.mem.images.size)).1
+  simp only [claim,Bool.and_eq_true,hh,hd,narrow_ok _ _ ha.heads,narrow_ok _ _ ha.data,Room]
 
 theorem claim_ends (ha : Valid a) (h : Room a k) :
     let z := (claim a k).2.1
@@ -64,7 +65,10 @@ theorem claim_ends (ha : Valid a) (h : Room a k) :
 
 theorem claim_fee (a : Store n) (k : Lengths n) :
     (claim a k).2.2 = 10*cursorWidth n+2 := by
-  simp only [claim,(bump_spec _ _ _).2.2,headWidth,dataWidth]
+  have hh := (bump_spec a.top.heads k.heads (narrow _ a.mem.headers.size)).2.2
+  have hd := (bump_spec a.top.data k.data (narrow _ a.mem.images.size)).2.2
+  simp only [claim,hh,hd]
+  unfold headWidth dataWidth
   ring
 
 end DyadicRank.Sieve.Pinned.Discovery.Pool

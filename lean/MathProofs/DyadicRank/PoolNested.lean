@@ -46,6 +46,16 @@ def nested (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (w : Rows n p)
 
 variable {f : Program n α} {d : Need} {P : α → Prop}
 
+private theorem resumed_correct {a b : Store n} (ha : Valid a)
+    (σ : PrimeTable.Screening) (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
+    (M : ℕ) (w : Rows n p) (hm : 1 ≤ M) (hw : ∀ j, small M (w j))
+    (old : InitialBank (WordSieve.bound n M p)) (hr : Room a (request N p))
+    (hb : Restored (issued a N p).bank b) :
+    let fee := Growth.surcharge N p + Scratch.surcharge N p + Reservation.surcharge N p
+    Correct σ N M w (evaluate σ M w old {issued a N p with bank := b} (Forward.price N p) fee) := by
+  simp only [evaluate,finish_restored σ M w old ha hr hb]
+  exact reservation_bound σ o N hn M w hm hw old (evaluate_eq ha σ N M w old hr)
+
 theorem Spec.nested (hf : Spec f d P) (σ : PrimeTable.Screening) (o : Order (Fin n))
     (N : Input n) (hn : ∀ x, x ∉ N x) (M : ℕ) (w : Rows n p)
     (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (old : InitialBank (WordSieve.bound n M p)) :
@@ -60,10 +70,8 @@ theorem Spec.nested (hf : Spec f d P) (σ : PrimeTable.Screening) (o : Order (Fi
       exact ⟨pop_outer ha hr h.1,fun ht => h.2 ((fits_inner ha hr d).mpr ht)⟩
     · rw [hx] at h
       have hp : Fits (issued a N p).bank d ∧ P x := h.2
-      refine ⟨pop_outer ha hr h.1,(fits_inner ha hr d).mp hp.1,?_,hp.2⟩
-      have hc := reservation_bound σ o N hn M w hm hw old (evaluate_eq ha σ N M w old hr)
-      simp only [evaluate,finish_restored σ M w old ha hr h.1]
-      exact hc
+      exact ⟨pop_outer ha hr h.1,(fits_inner ha hr d).mp hp.1,
+        resumed_correct ha σ o N hn M w hm hw old hr h.1,hp.2⟩
   · have hz := (load_none_iff ha N p).mpr hr
     simp only [Pool.nested,hz]
     exact ⟨⟨rfl,rfl,rfl,fun _ _ => rfl,fun _ _ => rfl⟩,mt (fits_outer a N p d) hr⟩

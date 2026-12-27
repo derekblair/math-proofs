@@ -17,7 +17,7 @@ def solve (a : Store n) (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (w :
     (old : InitialBank (WordSieve.bound n M p)) :=
   match load a N p with
   | none => (none,a)
-  | some (l,c,d) => (some (evaluate σ M w old l c d),release l)
+  | some z => (some (evaluate σ M w old z.1 z.2.1 z.2.2),release z.1)
 
 theorem solve_reject (ha : Valid a) (σ : PrimeTable.Screening) (N : Input n) (M : ℕ)
     (w : Rows n p) (old : InitialBank (WordSieve.bound n M p)) :
