@@ -71,8 +71,9 @@ private def extra (W d q : ℕ) :=
 private theorem extra_eq (W : ℕ) (qs ps : List ℕ) (h : ps.length = qs.length) (k : ℕ) :
     augFixed 6 W qs ps k = ((3*W+12)*ps.length+5)*k +
       (rate W (ps.length+1) * bases ps + extra W ps.length qs.sum) := by
-  simp only [augFixed, build, check_eq (Nat.succ_pos ps.length) W, List.length_cons, List.length_reverse,
-    List.length_map, List.sum_cons, List.sum_reverse, ← h, bases, extra, base]
+  have hc := check_eq (show 0 < ps.length+1 by omega) W
+  simp only [augFixed, build, hc, List.length_cons, List.length_reverse, List.length_map,
+    List.sum_cons, List.sum_reverse, ← h, bases, extra, base]
   ring
 
 /-- The charge per unit of column address. Each free row causes
