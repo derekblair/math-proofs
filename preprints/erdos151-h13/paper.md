@@ -3651,11 +3651,11 @@ All copies of the chosen sides and a full private group at a common mark form an
 
 For (7,18,43), §§321 and 328 force ten contacts to triples and x = 16. The six private groups have at most 56 − 16 − 10 = 30 contacts. Summing C ≥ 5g − 10 gives equality, so both doubles are silent.
 
-Each group has size at least three, since a pair costs at least two. Thus all have size three and cost five. For either double §60 requires 7 · 4 ≤ 16 + 5 + 5, impossible.
+Equality excludes sizes zero and one. A group of two costs at least two, so is excluded too. Thus all have size three and cost five. For either double §60 requires 7 · 4 ≤ 16 + 5 + 5, impossible.
 
 ---
 
-# Eight blanks and sixteen private vertices
+# Eight blanks and sixteen singletons
 
 ## A direct proof of the exclusion in §262
 

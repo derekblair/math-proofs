@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--329}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--341}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -45,6 +45,9 @@ Sections 306--315 use degree deficits to exclude five more
 combinations with four or five blanks at $39$ incidences.
 Sections 316--329 exclude 44 further combinations by counting
 contacts between blanks and triples on complementary sides.
+Sections 330--341 remove two more cases at excess seven and
+give a direct proof of the bound of fifteen private vertices
+at eight blanks.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -4228,9 +4231,188 @@ totaling 1453 in source or 1436 with Sections 260--264.
 These are necessary conditions only. The endpoint counts
 are unchanged.
 
+\section*{Private groups at excess seven (Sections 330--331)}
+
+\begin{proposition}
+At $(e,E)=(126,7)$ in the long-row test, $s=44$,
+$5\le t\le8$ and $p=31-2t$.
+\end{proposition}
+\begin{proof}
+First suppose $p\ge23$. At most one of the six private
+groups has size below four. A single block would give
+$p+3\cdot7\le36$ by Section 317, so there are two blocks
+by Section 326. Orient their partitions so that the two
+chosen sides intersect in two marks. The two opposite sides
+also intersect in two marks. All copies of the chosen sides
+are independent along with a full group at a common mark.
+They use at most four marks in all, giving at most seven
+vertices by Section 35. Thus the chosen sides have at most
+three copies between them. Applying this to the opposite
+sides gives at most six triples, a contradiction.
+
+It remains to exclude $(t,p,s)=(7,18,43)$ by Section 329.
+The triples require at least ten contacts from the blanks.
+Write $x$ for the internal degree sum on the blanks and $C$
+for the contacts to a private group of size $g$. Then
+$x+\sum C\le46$. For each group we have
+\[
+ 24g\le 6C+x+26 .
+\]
+Indeed $x\ge12$ and $C\ge5g-10$. For $g=2$ use $C\ge2$
+by Section 55. For $g=3$ and $C=5$ use $x\ge16$ by
+Section 224. Equality requires $(g,C,x)=(3,5,16)$.
+Summation gives equality since $24\cdot18=6(46+26)$.
+There are two doubles and no remaining degree at the
+blanks for either. Section 60 would require
+$7(7+3+3-9)\le16+5+5$, a contradiction.
+\end{proof}
+
+\section*{Eight blanks without enumeration (Sections 332--340)}
+
+\begin{proposition}
+In the long-row test at 126 through 130 edges, eight blanks
+permit at most fifteen private vertices.
+\end{proposition}
+
+\begin{proof}
+By Section 226 it suffices to exclude $p=16$. Write $D$
+for the eight blanks. Their other nonneighbors in $D$ have
+independence cap two and hence order at most five. Internal
+degrees are therefore two or three. Call the two classes
+low and high. If there are $l$ low blanks, then
+$x=24-l\ge20$ by Section 22, so $l\le4$.
+For a private group of size $g$, let $A$ count its contacts
+from low blanks and $C$ its contacts from all blanks.
+
+\smallskip
+\noindent\textbf{A low blank misses at most two members of each group.}
+Fix a low blank $v$. Its five other nonneighbors in $D$
+have minimum degree two among themselves by the cap-two
+bound at order five. Add the members of the group missed by
+$v$. The union has cap three by adjoining $v$ in Section 35.
+The five therefore send at most five contacts to the added
+vertices. If at least three were added, every vertex of the
+union would have degree at least two there, since its other
+nonneighbors have order at most five. The added vertices
+are independent and would require at least six contacts.
+
+For $g=3$ we have $C\ge7$ by Section 55. Suppose no blank
+met two members. The blank neighbors of each member are
+independent by triangle freedom and could be joined to the
+two other members of the group. The cap four would give
+$C\le6$. Thus some blank meets two members. It must be low
+since $D$ together with the group has maximum degree four.
+This proves $A\ge l+1$.
+
+\smallskip
+\noindent\textbf{Four low blanks.}
+A group of four gives $C\ge12$ by Section 35, whereas
+$x+C\le32$. Hence $l=4$. Each low blank meets at least
+two members of this group. With at most six neighbors
+outside $D$ it must miss another private group entirely.
+
+If no group has size four, choose a row with at most two
+private vertices. Reserve one contact to this row at each
+low blank. At most $5l$ contacts remain to the other five
+groups. They cannot all have size three since $5(l+1)>5l$.
+To reach sixteen there must be two groups of size two and
+four of size three. Now $4(l+1)\le5l$ forces $l=4$ and
+the unreserved group of size two has $A=0$.
+
+In both cases every low blank misses some private group.
+Every high blank does too, with at most five exterior
+neighbors. All blanks meet every row, so each needs at
+least one neighbor with at least two marks. Call such
+a neighbor positive. Consequently
+\[
+ \sum C\le 7\cdot8-20=36,\qquad \sum A\le5\cdot4=20 .
+\]
+
+\smallskip
+\noindent\textbf{The cost of a pair.}
+Two low blanks cannot have a common neighbor in $D$.
+Otherwise they are nonadjacent and the second belongs to
+the five other nonneighbors of the first. It needs both
+its neighbors among the five. Counting the eight contacts
+in $D$ from the four low blanks shows that every blank
+has exactly one low neighbor.
+
+The blanks missing a private group of two have cap two.
+If five are missed, each has at least two neighbors among
+the five. Together the five have only five contacts to low
+blanks, so at most two of them are low. It follows that
+$C\ge3$ and $C=3$ requires $A\ge2$. Also $A=0$ requires
+every high blank to meet the group.
+
+\smallskip
+\noindent\textbf{Equality.}
+For every group we have
+\[
+ 11g\le 2C+A+14 .
+\]
+At size two use the preceding bounds, at three use
+$C\ge7$ and $A\ge5$, and at four use $C\ge12$ and
+$A\ge8$. Summation gives $176\le72+20+84=176$. Only
+sizes two and three allow equality. Four groups thus have
+size three and use all twenty low contacts. The triples
+$(g,C,A)$ are $(3,7,5)$ four times and $(2,4,0)$ twice.
+Call the corresponding marks large and small respectively.
+
+Each blank now spends seven degrees on blanks and private
+vertices, so has exactly one positive neighbor. A double
+meeting a low blank must supply both small marks. Each
+high blank has four private contacts and sees both small
+groups. A double meeting it must supply two missing large
+marks. A silent double can only carry the two small marks.
+Indeed two large groups give order fourteen in Section 60
+and a mixed pair would require $8(13-9)\le20+4+7$.
+
+\smallskip
+\noindent\textbf{Deleting one blank.}
+Suppose a double uses two large marks. It meets a blank $v$
+missing the first group. Since $C=7$ and some blank meets
+two members, another blank $w$ misses this group. Any two
+blanks missing the group are adjacent, as otherwise they
+and the group give five independent vertices on one mark.
+Triangle freedom therefore makes $v$ the only blank
+neighbor of the double.
+
+The other seven blanks and both groups have cap four by
+adjoining the double. At order thirteen each vertex needs
+degree at least four since its other nonneighbors have
+cap three and order at most eight. Yet $w$ misses the first
+group, has degree at most four in $D$ together with the
+second group, and loses the neighbor $v$. This contradiction
+leaves only doubles on the small pair.
+
+\smallskip
+\noindent\textbf{At most two doubles.}
+All doubles avoid the four high blanks and both small
+groups. The four high blanks with one small group contain
+an independent triple by the cutoff at six. Adjoin all
+doubles, which are independent since they have a common
+mark. Section 35 permits at most five vertices on two
+marks, so there are at most two doubles. The ten positive
+labels give $s\ge16+3\cdot10-2=44$. The bound
+$2e+s+8\le306$ excludes $e\ge128$. At $e=127$ it forces
+$s=44$ and $E=8$, excluded by Section 323. At $e=126$
+we have $E\ge8$, excluded by Sections 246--249.
+\end{proof}
+
+\noindent\textbf{Section 341.}
+The replay \texttt{blank\_partitions.py} checks both
+reductions. The first removes two combinations at 126 edges.
+The second removes ten remaining combinations already
+excluded by the computation in Sections 260--262.
+The source counts at 126 through 130 edges become
+$417,404,318,206,96$, totaling $1441$. With the seven
+further external exclusions of Sections 263--264 the
+total is $1434$. These are necessary conditions only.
+The endpoint counts are unchanged.
+
 \medskip
-\noindent Tranche 60 is partial and Lean is UNVERIFIED.
+\noindent Tranche 61 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 329.
+coordinator builds through Section 341.
 \end{document}
