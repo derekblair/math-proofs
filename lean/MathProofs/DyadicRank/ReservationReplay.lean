@@ -34,24 +34,22 @@ theorem nonempty_iff (N : Input n) (p : ℕ) :
   simp only [nonempty,before_spec,narrow_ok (Packed.headWidth n) 0 (by positivity),
     he,decide_eq_true_eq]
 
-def restart (s : Destination.State n (Lengths n)) (a : Banks n) :
+def restart (s : Destination.State n (Lengths n)) (w : Writer n) :
     Destination.State n (Writer n) :=
-  ⟨s.work,⟨s.sink.heads,start a⟩,0,0,0⟩
+  ⟨s.work,⟨s.sink.heads,w⟩,0,0,0⟩
 
-def replay (b : Neighbor.Index n) (p : ℕ) (s : Destination.State n (Lengths n)) (a : Banks n) :=
+def replayFrom (b : Neighbor.Index n) (p : ℕ) (s : Destination.State n (Lengths n)) (w : Writer n) :=
   if nonempty s.sink.out then
-    (Neighbor.vertices (Destination.step (writer n) b p) (restart s a)).sink.out
-  else start a
+    (Neighbor.vertices (Destination.step (writer n) b p) (restart s w)).sink.out
+  else w
 
-def output (a : Banks n) (N : Input n) (p : ℕ) :=
-  replay (padded N p) p (measure (padded N p) p).1 a
-
-theorem output_eq (a : Banks n) (N : Input n) (p : ℕ) :
-    output a N p = (Forward.order N p).foldl emit (start a) := by
+theorem replayFrom_eq (N : Input n) (p : ℕ) (w : Writer n) :
+    replayFrom (padded N p) p (measure (padded N p) p).1 w =
+      (Forward.order N p).foldl emit w := by
   let s := (measure (padded N p) p).1
-  have hr : Destination.Ready (padded N p) p (restart s a) := (measure_spec N p).1
-  have hw := (Destination.loop_spec (writer n) N p (restart s a) (List.finRange n) hr).2.1
-  simp only [output,replay,nonempty_iff]
+  have hr : Destination.Ready (padded N p) p (restart s w) := (measure_spec N p).1
+  have hw := (Destination.loop_spec (writer n) N p (restart s w) (List.finRange n) hr).2.1
+  simp only [replayFrom,nonempty_iff]
   split
   · rw [Neighbor.vertices_spec]
     exact hw
@@ -59,6 +57,16 @@ theorem output_eq (a : Banks n) (N : Input n) (p : ℕ) :
     have hz : Forward.order N p = [] := List.length_eq_zero_iff.mp
       ((Forward.covers N p).count.trans (Nat.eq_zero_of_le_zero (le_of_not_gt h)))
     rw [hz,List.foldl_nil]
+
+def replay (b : Neighbor.Index n) (p : ℕ) (s : Destination.State n (Lengths n)) (a : Banks n) :=
+  replayFrom b p s (start a)
+
+def output (a : Banks n) (N : Input n) (p : ℕ) :=
+  replay (padded N p) p (measure (padded N p) p).1 a
+
+theorem output_eq (a : Banks n) (N : Input n) (p : ℕ) :
+    output a N p = (Forward.order N p).foldl emit (start a) :=
+  replayFrom_eq N p (start a)
 
 theorem output_spec (ha : Enough a N p) :
     Written a (output a N p) (Forward.order N p) := by
