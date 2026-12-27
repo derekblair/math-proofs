@@ -51,9 +51,10 @@ updates, projection signs and rank indices for the emitted rows.
 The circuit uses the retained mask and loss test to initialize
 compression. It chooses each removal, updates masks and endpoints,
 renumbers the surviving names and gathers the row fields.
-The producer scans child tables from bit strings. A marker locates
-each key and two unary fields give its dimensions. A join scans
-the right table once for each row of the left table.
+The producer pushes raw emissions onto a bit stack and collects
+them in reverse order into a table of tagged keys. A join reads
+the stored right table once for each row of the left table.
+The counts include the probes and prefix copies used for insertion.
 At insertions and joins the producer writes and reads one temporary
 record of child fields per group. Its activity bits enable a counter
 that generates proposals in array order. For fixed dimensions the
@@ -2744,13 +2745,54 @@ The meaning of a valid prefix is specified by its type. This
 charge covers the switches and counters, leaving sequential
 dispatch on the lengths outside the circuit count.
 
+\paragraph{Collecting representative keys (unverified Lean draft).}
+A marked record is a one followed by a tagged key. A single zero
+ends a sequence of records. Use two bit lists per node, each
+initially containing just its stop. Push the raw records onto
+the first list in emission order. Keep the separate description
+for the linker in its original order, including every repetition.
+Pop one raw record at a time. Render its canonical key directly
+from the two dimensions and payload bits. Insert it in the second
+list, the table to be read by the parent.
+
+Read the marker at the head of the table. At a stop, prepend the
+new marked key to that stop and return. Otherwise fetch one tagged
+key and compare it with the query by the bit predicate above.
+On equality return the entire current list, sharing the matching
+record and everything after it. On inequality insert recursively
+in the tail and prepend the skipped record to the result. For
+any trailing string after the stop, induction on the old records
+gives precisely the first-hit insertion on the ordered list of
+representatives, followed by the same stop and trailing string.
+The comparisons, including the last successful one, have the
+same gate count as in the earlier collection bound.
+
+Draining the records pushed from a list $X$ before any pending
+work applies the right fold on $X$. Indeed the first pushed record
+lies below all the others and is processed last. This also proves
+the assertion for an empty list. Thus collection gives the same
+ordered keys, script, gate count and visits as before. The parent
+receives the resulting bits with a proof of their origin.
+
+For a node with $r$ raw emissions and $p$ comparisons allow
+\[
+ 1+2r+p\le 4\cdot 2^{2A}
+\]
+positions. The first pays for writing both stops and reading the
+raw stop. Each emission uses a push and pop at one position,
+and reserves one further position for a possible stop read and
+insertion. Each comparison pays for reading its marked key and
+at most one copy. Each position allows $2(K_b+1)$ transfers and
+$6b+4$ control tests. The latter cover one marker, both unary
+tags and the comparison decision. The raw key has the same
+length as its canonical form. Finally $r\le 2^A$ and $p\le rS$,
+since each intermediate table contains a subset of the final keys.
+
 \paragraph{Scanning child tables (unverified Lean draft).}
-Each child has an ordered table of representative keys. To scan
-a table, write a one followed by the tagged key for each row in
-order, then a single zero. The empty table costs one bit. After
-a one, read the private count $u$ and occurrence count $v$ in
-unary, including both terminating zeroes. These tags determine
-the field widths and offsets. Read the fixed fields of this key
+Read the stored list from its head on each invocation. The empty
+table costs one read. After a one, read the private count $u$ and
+occurrence count $v$ in unary, including both terminating zeroes.
+These tags determine the field widths and offsets. Read the fixed fields of this key
 and continue at the next marker. Each step consumes at least
 the marker, even for $b=u=v=0$.
 
@@ -2780,15 +2822,15 @@ this reader gives equality of both the rows and the suffixes.
 For $a$ rows of key lengths $k_i$ and dimensions $(u_i,v_i)$ the
 scan costs
 \[
- 1+\sum_{i=1}^a(1+k_i)\quad\text{bits each way},\qquad
+ 1+\sum_{i=1}^a(1+k_i)\quad\text{bit reads},\qquad
  1+\sum_{i=1}^a(3+u_i+v_i)\quad\text{control tests}.
 \]
 The tests inspect the markers and the two unary fields.
 For a reached table the two quantities are bounded respectively
 by $1+a(K_b+1)$ and $1+a(6b+3)$. A unary node scans its child
-once. A join builds the two children once, scans the left table
-once, and writes and scans the right table afresh for each left
-row. For table lengths $a,c$ this uses $(a+1)+a(c+1)$ marker
+once. A join builds both tables once, scans the left table
+once and reads the same right table for each left row.
+For table lengths $a,c$ this uses $(a+1)+a(c+1)$ marker
 positions, even when $c=0$. More precisely, for either cost
 function $F$ above the additional charge for tables $X,Y$ is
 $F(X)+aF(Y)$. The right charge is independent of the left key
@@ -3029,23 +3071,26 @@ all ordered pairs of child rows. Leaves, forgets and edge groups
 add no transfers or decisions for the code loops. The tagged scans
 also cover forget and edge nodes. On valid input the decoded
 outline has exactly $D$ nodes, by the slot assignment and the
-preorder reader. Including both directions of table traffic,
-the resulting allowances for one preparation are
+preorder reader. Allow $P_{\rm tab}=4D(2^A+2^{2A})$ positions
+for child scans and collection together. In addition to the
+earlier canonicalization and comparison gates, one preparation
+with $J\le D2^A$ visits has the allowances
 \[
 \begin{aligned}
- \text{gates}     &\quad D2^A(\Gamma_b+\Xi_b),\\
- \text{transfers} &\quad D2^A\bigl(4W_*+4(V_*d+2)+8(K_b+1)\bigr),\\
- \text{decisions} &\quad D2^A\bigl(7+4(6b+3)\bigr).
+ \text{gates}     &\quad J(\Gamma_b+\Xi_b),\\
+ \text{transfers} &\quad J\bigl(4W_*+4(V_*d+2)\bigr)+2P_{\rm tab}(K_b+1),\\
+ \text{decisions} &\quad 7J+P_{\rm tab}(6b+4).
 \end{aligned}
 \]
-Either walk can reuse the program.
+Both walks can reuse the program. The same bounds on general
+bit strings use the number of nodes actually decoded.
 
 \paragraph{One bound for the measured work (unverified Lean draft).}
 Let $L$ be the length of this unslotted string including dense
 records, $R=L+B+2$, and $\ell=\lfloor\log_2(b+1)\rfloor$.
 For an initial solve and either full walk, sum the measured gates
 (including the local trial gates), transfers, probes and the
-table and code loop decisions. Also charge one unit per candidate visit.
+stack, table and code loop decisions. Also charge one unit per candidate visit.
 There is a single natural number $k$, independent of all five
 dimensions and of the graph, for which this sum is at most
 \[
@@ -3057,13 +3102,15 @@ at most one more than the larger degree, and taking a binary
 logarithm with value zero at zero never increases a bound.
 Use the quadratic formulas for the interpreter at $3D$ instructions
 after extracting $2^{2A}$. The key and selector bounds have the
-same factor. Description transfers, linking, visits, table scans,
-group and proposal transfers, code loop decisions and trial and
-admission gates need only $2^A$. The extra factor
+same factor, as does collection on the two bit lists. Description
+transfers, linking, visits, child scans, group and proposal transfers,
+code loop decisions and trial and admission gates need only $2^A$.
+The additional coefficients of $D2^A$ and $D2^{2A}$ are respectively
 \[
- \Gamma_b+\Xi_b+4W_*+4(V_*d+2)+7+4\bigl(2(K_b+1)+6b+3\bigr)
+ \Gamma_b+\Xi_b+4W_*+4(V_*d+2)+7+H_b,\qquad
+ H_b=4\bigl(2(K_b+1)+6b+4\bigr).
 \]
-is polynomially bounded in $b$.
+Both are polynomially bounded in $b$.
 The slot computation needs neither factor. Applying the
 degree rules to the sum of the two directional bounds and the extra
 trial allowance gives $S_0^k2^{2A}$ for each direction.
@@ -3077,9 +3124,10 @@ $D+q+m\le L$. Thus $S_0\le R2^b$. Finally
 for $b\ge1$, giving the claim. The unit per visit leaves work
 unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
-the lists and call stacks, other loop bounds, accessing stored
-tables to write the scan strings, constructing the circuits for
-the decoded dimensions, routing other inputs, constructing local
+the lists and call stacks, accessing raw emissions before the
+push, realizing shared tails and restarting a scan in memory,
+other loop bounds, constructing the circuits for the decoded
+dimensions, routing other inputs, constructing local
 values and the remaining constant banks,
 and implementing other variable-length transfers, storage and wire
 access remain open in Lean.
@@ -3465,12 +3513,22 @@ five on fixtures with empty, repeated and mixed-size rows.
 The 3,213 scans recovered 5,481 rows. All 1,008 pairs of tables
 and suffixes also passed a test of two consecutive reads without
 a separator and the exact charge for a nested join scan.
-On the producer fixtures,
-each order used 133 scans of 2,164 rows. Four left scans read
-21 rows, triggering 21 right scans of 215 rows in total.
-The table scans added 85,366 bits each way and inspected 2,297
-markers and 6,032 tag bits. Together the table and code loops
-used 1,074,904 bits each way and 125,478 control tests.
+A further 23,058 individual insertions, with 17,136 hits,
+preserved the suffix and met the exact charges for reads, prefix
+writes, tests and comparison gates. We checked 370 complete
+stack and table examples, including empty and repeated records.
+
+On the producer fixtures, the 129 stored tables in each order
+agreed with list collection. The raw stacks used 81,499 bits each
+way and 7,894 control tests. There were 1,983 new keys and 59
+hits. Each order used 133 child scans of 2,164 rows. Four left
+scans read 21 rows, triggering 21 right scans of 215 rows in total.
+The child scans read 85,366 bits and tested 2,297 markers and
+6,032 tag bits. Including the code loops, raw stacks, collection
+and child scans gives 5,326,113 reads, 5,316,813 writes and
+565,311 control tests in array order. The older order used
+5,327,579 reads, 5,318,279 writes and 565,381 control tests.
+These are model charges. Python materializes shared suffixes.
 In 96 insertion groups
 the lexicographic order differed from the older gap order.
 We replayed both orders through the linker, sorting only the
