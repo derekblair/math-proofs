@@ -11,10 +11,10 @@ abbrev CellWord (n : ℕ) := Word (bits (limit (Fin n)))
 
 /-- A readable contiguous interval. The upper endpoint must also
 fit the cursor, even when no word is read. -/
-def Segment (L : ℕ) (mem : Array (Word k)) (start : ℕ) (l : List (Word k)) : Prop :=
+def Segment {α : Type} (L : ℕ) (mem : Array α) (start : ℕ) (l : List α) : Prop :=
   start+l.length < 2^L ∧ ∀ i, i < l.length → mem[start+i]? = l[i]?
 
-theorem segments {mem : Array (Word k)} {a b : List (Word k)}
+theorem segments {α : Type} {mem : Array α} {a b : List α}
     (h : Segment L mem start (a++b)) :
     Segment L mem start a ∧ Segment L mem (start+a.length) b := by
   obtain ⟨hfit,he⟩ := h
