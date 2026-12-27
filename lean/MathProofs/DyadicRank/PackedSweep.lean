@@ -11,12 +11,16 @@ open Arena (narrow narrow_ok)
 open Route (Input)
 variable {n p b M : ℕ} {N : Input n} {js : List (Job n)} {a : Table n}
 
-def pass (b : ℕ) (code : List (Block p)) (a : Table n) : PairSweep n p b :=
+/-- The stop word governs access. The fuel is for totality alone. -/
+def passTo (b : ℕ) (code : List (Block p)) (a : Table n)
+    (stop : Arena.Word (headWidth n)) (fuel : ℕ) : PairSweep n p b :=
   fun q x m =>
     let neg := prepareMinus b q
-    let stop := narrow (headWidth n) a.headers.size
-    walk q (stackWidth n p) neg.1 code a stop (a.headers.size+1)
+    walk q (stackWidth n p) neg.1 code a stop fuel
       (narrow _ 0) (narrow _ 0) (beginRun x m) neg.2
+
+def pass (b : ℕ) (code : List (Block p)) (a : Table n) : PairSweep n p b :=
+  passTo b code a (narrow _ a.headers.size) (a.headers.size+1)
 
 theorem pass_eq (ha : Holds a js) (code : List (Block p)) (q : ℕ)
     (x : InputId n p → ℕ) (m : PairStore n p b) :

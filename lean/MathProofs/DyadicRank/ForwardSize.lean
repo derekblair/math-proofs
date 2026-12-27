@@ -56,9 +56,12 @@ theorem grow_spec (stride d : ℕ) (left : Word B) (top : Word L) (bill : ℕ)
       · simp only [ha.1,sizeFee,Nat.succ_mul d (B+1+L)]
         omega
 
+def frameSize (code : List (Block p)) (d : Word (width n)) :=
+  grow (slope code) d (narrow (stackWidth n p) (code.length+1)) 0
+
 def resize (code : List (Block p)) (d : Word (width n)) (z : Builder n (width n)) :
     Builder n (stackWidth n p) × ℕ :=
-  let t := grow (slope code) d (narrow (stackWidth n p) (code.length+1)) 0
+  let t := frameSize (n := n) code d
   (⟨z.table,z.count,z.used,t.1,z.fee⟩,t.2)
 
 theorem resize_spec (N : Input n) (p : ℕ) (d : Word (width n))

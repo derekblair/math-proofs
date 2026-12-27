@@ -14,15 +14,23 @@ open Radix.PrimeTape (retreat retreat_zero retreat_succ)
 variable {n p : ℕ}
 
 /-- Share the guard and the live prime loop across index implementations. -/
-def finishForward (σ : PrimeTable.Screening) (M : ℕ) (w : Rows n p)
-    (old : InitialBank (WordSieve.bound n M p)) (a : Discovery.Packed.Builder n (width n) × ℕ) :=
-  let cost := a.2 + (width n+1)
-  match (retreat a.1.peak).1 with
-  | none => (fun _ : Role p × Fin n => (0 : ℤ),cost+a.1.fee)
+def finishSized (σ : PrimeTable.Screening) (M : ℕ) (w : Rows n p)
+    (old : InitialBank (WordSieve.bound n M p))
+    (read : List (Discovery.Template.Block p) → PairSweep n p (primeWidth (WordSieve.bound n M p)))
+    (peak : Arena.Word (width n)) (fee initial : ℕ) :=
+  let cost := initial + (width n+1)
+  match (retreat peak).1 with
+  | none => (fun _ : Role p × Fin n => (0 : ℤ),cost+fee)
   | some d =>
     let code := program p
-    let t := Discovery.Forward.resize code d a.1
-    runTable σ M w old code t.1 (cost+t.2)
+    let t := Discovery.Forward.frameSize (n := n) code d
+    runSized σ M w old code (read code) t.1 fee (cost+t.2)
+
+def finishForward (σ : PrimeTable.Screening) (M : ℕ) (w : Rows n p)
+    (old : InitialBank (WordSieve.bound n M p)) (a : Discovery.Packed.Builder n (width n) × ℕ) :=
+  let b := primeWidth (WordSieve.bound n M p)
+  finishSized σ M w old (fun code => Discovery.Packed.pass b code a.1.table)
+    a.1.peak a.1.fee a.2
 
 def forwardProfile (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (w : Rows n p)
     (old : InitialBank (WordSieve.bound n M p)) :=
@@ -44,7 +52,7 @@ theorem forwardProfile_empty (σ : PrimeTable.Screening) (N : Input n) (M : ℕ)
     forwardProfile σ N M w old =
       (fun _ => 0,Discovery.Forward.price N p + (width n+1) + 1) := by
   have he := (Discovery.Forward.empty_iff N p).mpr h
-  simp only [forwardProfile,finishForward,retreat_zero _ he,(Discovery.Forward.loaded N p).2.2.2,
+  simp only [forwardProfile,finishForward,finishSized,retreat_zero _ he,(Discovery.Forward.loaded N p).2.2.2,
     (Discovery.Forward.empty_load h).2.2]
 
 set_option maxHeartbeats 800000 in
@@ -78,7 +86,7 @@ theorem forwardProfile_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
       (hf.trans_le (Nat.add_le_add_right (Nat.mul_le_mul_right _ hl) _))
   have hr := retreat_succ a.1.peak k hk
   change retreat (Discovery.Forward.load N p).1.peak = _ at hr
-  simp only [forwardProfile,finishForward,hr,forwardLimit,if_neg h]
+  simp only [forwardProfile,finishForward,finishSized,hr,forwardLimit,if_neg h]
   exact runTable_from σ o N hn M w hm hw old (Discovery.Forward.covers N p)
     t.1 ha ht hb hs
 

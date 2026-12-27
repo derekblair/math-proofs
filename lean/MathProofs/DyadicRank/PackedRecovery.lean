@@ -11,15 +11,24 @@ open Discovery.Template (program records)
 open Discovery.Packed
 variable {n p : ℕ}
 
+/-- Once the reader and frame capacity are supplied, recovery is
+independent of the allocated sizes of the two packed arrays. -/
+def runSized (σ : PrimeTable.Screening) (M : ℕ) (w : Rows n p)
+    (old : InitialBank (WordSieve.bound n M p)) (code : List (Discovery.Template.Block p))
+    (run : PairSweep n p (primeWidth (WordSieve.bound n M p)))
+    (peak : Arena.Word (stackWidth n p)) (fee cost : ℕ) :=
+  let b := primeWidth (WordSieve.bound n M p)
+  let r := Tape.Ram.newStore (PairFile n p) b peak
+  let y := recoverFeed σ M (sweepFeed b M run w) r.1 old
+  (y.1,cost+records code+(fee+r.2)+y.2)
+
 /-- Everything after discovery depends only on the completed builder.
 The two sources can supply different one-time charges. -/
 def runTable (σ : PrimeTable.Screening) (M : ℕ) (w : Rows n p)
     (old : InitialBank (WordSieve.bound n M p)) (code : List (Discovery.Template.Block p))
     (z : Builder n (stackWidth n p)) (cost : ℕ) :=
   let b := primeWidth (WordSieve.bound n M p)
-  let r := provisionTable p b z
-  let y := recoverFeed σ M (sweepFeed b M (pass b code r.table) w) r.mem old
-  (y.1,cost+records code+r.fee+y.2)
+  runSized σ M w old code (pass b code z.table) z.peak z.fee cost
 
 def packedProfile (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (w : Rows n p)
     (old : InitialBank (WordSieve.bound n M p)) :=
@@ -62,7 +71,7 @@ theorem runTable_from (σ : PrimeTable.Screening) (o : Order (Fin n))
     (ok := fun m : PairStore n p b => m.size = programDepth N p) (u := r.mem) (hs.trans hp)
     (fun q hq => pass_good h ha w hw q hq)
   refine ⟨hy,?_⟩
-  dsimp only [runTable]
+  dsimp only [runTable,runSized]
   rw [Nat.add_right_comm _ _ saving,Nat.add_assoc _ _ saving]
   exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add_right
     hcst (records (program p))) ht.le) hf

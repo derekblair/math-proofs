@@ -25,7 +25,7 @@ theorem neighborProfile_eq (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (
     let z := neighborProfile σ R N M w old
     let y := linkedProfile σ N M w old
     z.1 = y.1 ∧ z.2 + Discovery.Linked.price N p = y.2 + Neighbor.price N p R := by
-  simp only [neighborProfile,Neighbor.load_spec p hr,linkedProfile,Discovery.Linked.load_spec,runTable]
+  simp only [neighborProfile,Neighbor.load_spec p hr,linkedProfile,Discovery.Linked.load_spec,runTable,runSized]
   exact ⟨trivial,by ac_rfl⟩
 
 set_option maxHeartbeats 800000 in

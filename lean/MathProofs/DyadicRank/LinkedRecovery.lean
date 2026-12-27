@@ -25,7 +25,7 @@ theorem linkedProfile_eq (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (w 
     let z := linkedProfile σ N M w old
     let y := packedProfile σ N M w old
     z.1 = y.1 ∧ z.2 + (Discovery.discover N p).2 = y.2 + Discovery.Linked.price N p := by
-  simp only [linkedProfile,Discovery.Linked.load_spec,packedProfile,runTable]
+  simp only [linkedProfile,Discovery.Linked.load_spec,packedProfile,runTable,runSized]
   exact ⟨trivial,by ac_rfl⟩
 
 set_option maxHeartbeats 800000 in
