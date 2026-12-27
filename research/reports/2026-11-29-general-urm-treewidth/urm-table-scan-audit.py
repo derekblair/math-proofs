@@ -93,9 +93,11 @@ def scan(b, side, rows, totals, suffix=admission.SUFFIX):
 def shift(source, target, counts, *, wires=False):
     """Move bits in stack order. The renderer supplies the initial bits on wires."""
     steps = 0
+    room = len(source)+len(target)
     while source:
         target.appendleft(source.popleft())
         steps += 1
+        assert len(source)+len(target) == room
     if not wires:
         counts["reads"] += steps
     counts["writes"] += steps
@@ -145,6 +147,98 @@ def check_probes():
     print("Query restoration", totals)
 
 
+def probe_record(b, tape, pos, held, query, counts):
+    """Consume one marker. A stop has no comparison and returns None."""
+    marker = tape[pos]
+    pos += 1
+    counts["reads"] += 1
+    counts["markers"] += 1
+    counts["controls"] += 1
+    if not marker:
+        return None, pos
+    held.append(marker)
+    counts["writes"] += 1
+    assert len(held) == pos
+
+    # Each table bit goes directly to scratch. Even an exhausted query
+    # must allow the reader to finish the tags and the fixed fields.
+    room = len(query)
+    scratch = deque()
+    different = steps = 0
+
+    def take():
+        nonlocal pos, different, steps
+        bit = tape[pos]
+        pos += 1
+        held.append(bit)
+        steps += 1
+        if query:
+            x = query.popleft()
+            scratch.appendleft(x)
+            different |= x ^ bit
+        else:
+            different = 1
+        assert len(held) == pos and len(query)+len(scratch) == room
+        return bit
+
+    def unary():
+        size = 0
+        while take():
+            size += 1
+        counts["tags"] += size+1
+        counts["controls"] += size+1
+        return size
+
+    n, m = unary(), unary()
+    d = max(7*b+1, b+n+m+1).bit_length()
+    width = admission.row_width(b, m, d)
+    for _ in range(width):
+        take()
+    counts["controls"] += width+1
+    different |= bool(query)
+    counts["controls"] += steps+1  # Query availability, including the final test.
+    paired = len(scratch)
+    counts["reads"] += steps+paired
+    counts["writes"] += steps+paired
+    counts["paired bits"] += paired
+    counts["comparison gates"] += 2*paired+1
+    shift(scratch, query, counts)
+    counts["probes"] += 1
+    counts["controls"] += 1  # Hit decision.
+    return different ^ 1, pos
+
+
+def check_framed():
+    """Include arbitrary fixed bits, even endpoints with no available vertex."""
+    stats = Counter()
+    words = [bytes(bits) for k in range(7) for bits in product((0, 1), repeat=k)]
+    prefix = b"\x01\x00\x01"
+    # Fixed widths are given independently of the reader.
+    for b, n, m, width in ((0, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 7), (1, 0, 0, 6)):
+        tags = bytes([1]*n+[0]+[1]*m+[0])
+        for bits in product((0, 1), repeat=width):
+            body = tags+bytes(bits)
+            j = len(body)+1
+            last_diff = body[:-1]+bytes([body[-1] ^ 1])
+            for key in dict.fromkeys(words+[body, last_diff, body[:-1], body+b"\x00"]):
+                for suffix in (b"", b"\x00", b"\x01\x00\x00\x00"):
+                    data = prefix+b"\x01"+body+suffix
+                    held, query, counts = bytearray(prefix), deque(key), Counter()
+                    hit, pos = probe_record(b, data, len(prefix), held, query, counts)
+                    assert (hit, counts["comparison gates"]) == keys.compare(key, body)
+                    assert bytes(query) == key and held == data[:pos] and data[pos:] == suffix
+                    paired = min(len(key), len(body))
+                    assert counts["paired bits"] == paired and counts["tags"] == len(tags)
+                    # This comparison stops before the table scratch is popped.
+                    assert counts["reads"] == counts["writes"] == j+2*paired
+                    assert counts["controls"] == 2*j+paired+3
+                    stats.update(counts)
+                    stats["hits"] += hit
+                    stats["zero width"] += width == 0
+    assert stats["probes"] == 76218 and stats["hits"] == 582 and stats["zero width"] == 762
+    print("Framed probes", stats)
+
+
 def place(b, key, tape, counts, *, room=None):
     """Move the entire examined prefix, including a hit, through a bit stack."""
     # The caller has subtracted the pending raw stack from the allowance.
@@ -157,17 +251,19 @@ def place(b, key, tape, counts, *, room=None):
     shift(scratch, query, counts)
     assert bytes(query) == key
     counts["query bits"] += len(query)
-    for start, _, end, *_ in records(b, tape, counts):
-        hit, cost = probe(query, tape[start:end], counts)
+    consumed = 0
+    while True:
+        assert len(held)+len(tape)-consumed+1+len(query) <= room
+        hit, consumed = probe_record(b, tape, consumed, held, query, counts)
         assert bytes(query) == key
-        counts["probes"] += 1
-        counts["controls"] += 1
-        counts["comparison gates"] += cost
-        marked = tape[start-1:end]
-        held.extend(marked)
-        assert len(held)+len(tape)-end+1+len(key) <= room
-        counts["writes"] += len(marked)
-        counts["controls"] += len(marked)+1
+        if hit is None:
+            counts["misses"] += 1
+            rebuilt.append(0)
+            shift(query, scratch, counts)
+            shift(scratch, rebuilt, counts)
+            rebuilt.appendleft(1)
+            counts["writes"] += 2  # The body was written by the second shift.
+            break
         if hit:
             counts["hits"] += 1
             while query:
@@ -175,16 +271,7 @@ def place(b, key, tape, counts, *, room=None):
                 counts["reads"] += 1
                 counts["controls"] += 1
             counts["controls"] += 1
-            consumed = end
             break
-    else:
-        counts["misses"] += 1
-        consumed = len(held)+1
-        rebuilt.append(0)
-        shift(query, scratch, counts)
-        shift(scratch, rebuilt, counts)
-        rebuilt.appendleft(1)
-        counts["writes"] += 2  # The body was written by the second shift.
     assert not query and not scratch
     counts["held bits"] += len(held)
     counts["reads"] += len(held)
@@ -193,6 +280,7 @@ def place(b, key, tape, counts, *, room=None):
     assert len(held)+len(rebuilt)+len(tape)-consumed <= room
     while held:
         rebuilt.appendleft(held.pop())
+        assert len(held)+len(rebuilt)+len(tape)-consumed <= room
     # The stack model leaves the unexamined suffix in place. Python's
     # bytearray may move it internally when the new prefix is longer.
     tape[:consumed] = rebuilt
@@ -202,16 +290,16 @@ def place(b, key, tape, counts, *, room=None):
 def check_budget(b, positions, counts):
     width = keys.key_limit(b)+1
     assert counts["reads"]+counts["writes"] <= positions*8*width
-    assert counts["controls"] <= positions*(6*b+5+5*width)
+    assert counts["controls"] <= positions*(4*width+2)
 
 
 def check_collection(raw, inserts, emitted, stored, probes, gates, raw_size, table_size):
     """Reconstruct both totals without a query length or paired-bit counter."""
     traffic = sum(c["reads"]+c["writes"] for c in (raw, inserts))
     tests = raw["controls"]+inserts["controls"]
-    held, tags = inserts["held bits"], inserts["tags"]
+    held = inserts["held bits"]
     assert traffic+2*probes+4*emitted+6 == 6*raw_size+4*held+2*gates+3*table_size
-    assert 2*tests+8 == (2*raw["controls"]+2*tags+9*probes+4*held+3*gates
+    assert 2*tests+8 == (2*raw["controls"]+5*probes+6*held+gates
                          +6*raw_size+2*emitted+2*table_size+2*stored)
 
 
@@ -275,8 +363,8 @@ class TapeTables:
         assert inserts["query bits"] == q and gates == 2*paired+tests
         assert inserts["reads"] == 2*held+len(rows)+2*q+installed+2*paired
         assert inserts["writes"] == inserts["reads"]+len(table)
-        extra = 3*(q+count)+installed+len(rows)+3*(paired+tests)
-        assert inserts["controls"] == inserts["markers"]+inserts["tags"]+2*tests+2*held+count+extra
+        extra = 3*(q+count)+count+installed+2*len(rows)
+        assert inserts["controls"] == 3*held+paired+3*tests+extra
         check_collection(raw, inserts, count, len(rows), tests, gates, len(stack), len(table))
         check_budget(b, 1+2*count+tests, raw+inserts)
         for kind, counts in (("stack", raw), ("insert", inserts)):
@@ -339,9 +427,9 @@ def check_place(b, rows, candidate, tail, stats):
     assert counts["paired bits"] == paired
     assert counts["reads"] == 2*held+2*paired+(2*q if hit else 3*q+1)
     assert counts["writes"] == 2*held+2*paired+(2*q if hit else 4*q+2)
-    probes = sum(4+len(keys.radix.slots.ghosts(es))+len(es) for _, es in seen)
-    query_tests = (3 if hit else 4)*(q+1)+3*(paired+len(seen))
-    assert counts["controls"] == probes+(not hit)+2*held+len(seen)+1+query_tests
+    assert counts["tags"] == sum(2+len(keys.radix.slots.ghosts(es))+len(es) for _, es in seen)
+    terminal = 3*(q+1)+1 if hit else 4*(q+1)+2
+    assert counts["controls"] == 3*held+paired+3*len(seen)+terminal
     assert counts["comparison gates"] == 2*paired+len(seen)
     check_budget(b, len(seen)+1, counts)
     stats["placements"] += 1
@@ -399,6 +487,7 @@ def check_pair(left, right, tail, stats, storage):
 
 def main():
     check_probes()
+    check_framed()
     empty = ((), ())
     off = (((-1, 0),), ())
     short = (((1, 1),), ((0, -1, 0, 0),))

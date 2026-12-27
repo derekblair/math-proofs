@@ -317,7 +317,7 @@ def replay(lex):
     extra = 2*q+installed+2*pairs
     assert stats["insert reads"] == 2*stats["insert held bits"]+stats["insert misses"]+extra
     assert stats["insert writes"] == stats["insert reads"]+stats["stored bits"]
-    assert stats["insert controls"] == (20304991 if lex else 20309733)
+    assert stats["insert controls"] == (16704858 if lex else 16709856)
     assert stats["table controls"] == 2*8329
     assert stats["script reads"] == stats["script writes"] == 152043
     assert stats["script dimensions"] == stats["stack tags"] == 5723
@@ -331,7 +331,7 @@ def replay(lex):
     assert stats["controls"]+stats["table controls"] == 133807
     assert stats["total reads"] == (18575867 if lex else 18579927)
     assert stats["total writes"] == (18655641 if lex else 18659701)
-    assert stats["total controls"] == (20465427 if lex else 20470169)
+    assert stats["total controls"] == (16865294 if lex else 16870292)
     assert all(stats[k] for k in ("edge", "drop", "join", "add", "unused scans", "failed scans"))
     assert stats["emissions"] == 2042 and stats["different raw rows"] == 520
     assert all(stats[k] for k in ("raw ranks", "raw order", "raw both"))
