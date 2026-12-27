@@ -1,4 +1,4 @@
-"""Check private group costs and the long-row census of §§330–339."""
+"""Check private group costs and the long-row census of §§330–341."""
 from itertools import combinations, combinations_with_replacement, product
 from pathlib import Path
 import sys

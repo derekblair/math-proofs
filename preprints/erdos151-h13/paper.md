@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–329 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–341 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -3631,11 +3631,115 @@ If s ≤ 43 then 2t + p ≥ 32. Since t + p ≤ 27 and t ≤ 8 we have t ≥ 5 a
 
 A block of size at least six would use both sides, requiring c ≥ 14 by §318, contrary to §321. Thus there are two blocks of sizes two to five. Both contain an edge since neither alone can supply six by §326. Now §318 requires c ≥ 3t + p − 29 ≥ t + 3. Hence t = 7, p = 18 and s = 43.
 
-### 329   Remaining tests
+### 329   Counts before the private group refinements
 
 At (126,7) the other five possibilities have s = 44, t from four to eight and p = 31 − 2t. Sections 323 and 328 remove 16 combinations at 127 edges and 28 at 126. The long test retains 421, 408, 321, 207 and 96 combinations, totaling 1,453 or 1,436 with §§260–264. These are necessary conditions only. Endpoint counts are unchanged.
 
-Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED and both PDFs await coordinator builds.
+---
+
+# Two exclusions at excess seven
+
+## Four combinations remain at 126 edges
+
+### 330   Sides sharing two marks
+
+Return to §329. If p ≥ 23, at most one group has size below four. One block would give p + 21 ≤ 36 by §317. There are therefore two by §326. Choose sides meeting in two marks. Their complements also meet in two.
+
+All copies of the chosen sides and a full private group at a common mark form an independent set using four marks. Section 35 allows at most seven vertices, hence at most three copies. Applying this also to the complements gives at most six triples. This excludes (4,23,44) in (t,p,s) order.
+
+### 331   The last case at 43 incidences
+
+For (7,18,43), §§321 and 328 force ten contacts to triples and x = 16. The six private groups have at most 56 − 16 − 10 = 30 contacts. Summing C ≥ 5g − 10 gives equality, so both doubles are silent.
+
+Each group has size at least three, since a pair costs at least two. Thus all have size three and cost five. For either double §60 requires 7 · 4 ≤ 16 + 5 + 5, impossible.
+
+---
+
+# Eight blanks and sixteen private vertices
+
+## A direct proof of the exclusion in §262
+
+### 332   What a low blank sees
+
+Let t = 8 and p = 16. Call the blanks of internal degree two low and those of degree three high. By §225 these exhaust D. With l low blanks, x = 24 − l ≥ 20. Write A for the contacts of a group from low blanks.
+
+For a low blank v take its five other nonneighbors in D. They have cap two and minimum degree two. Add the members of one private group missed by v. This union has cap three by §35, so the five can send at most five contacts to the added vertices. If at least three were added, each would need degree at least two since its other nonneighbors have cap two and order at most five. Thus v misses at most two group members.
+
+### 333   Repeated contacts
+
+A group of three has C ≥ 7 by §55. If no blank saw two members, the blank neighbors of each member could join the other two in an independent set of cap four. That gives C ≤ 6. A repeat is possible only at a low blank since D with one group has maximum degree four. Thus A ≥ l + 1.
+
+---
+
+# Four low blanks
+
+## The cost of meeting the six rows
+
+### 334   Reserving a neighbor
+
+A group of four gives C ≥ 12 and x + C ≤ 32, forcing l = 4. Each low blank sees this group twice. With at most six neighbors outside D it must miss a private group.
+
+Otherwise reserve a row with at most two private vertices. The other five groups have at most 5l contacts from low blanks. By §333 they cannot all have size three. To reach sixteen, two groups have size two and four have size three. Now 4(l + 1) ≤ 5l forces l = 4. The unreserved small group has A = 0.
+
+In either case each low blank misses a group, as does each high blank with at most five exterior neighbors. Each needs a positive neighbor to cover a missed mark. Thus Σ C ≤ 36 and Σ A ≤ 20.
+
+### 335   Disjoint neighborhoods
+
+Two low blanks sharing a neighbor in D would be nonadjacent. The second lies among the five other nonneighbors of the first, so needs both its neighbors there by §332. This excludes the shared neighbor. The four low blanks send eight contacts within D, so every blank sees exactly one low blank.
+
+---
+
+# Equality in both counts
+
+## The private groups determine which doubles can occur
+
+### 336   A group of two
+
+The blanks missing a group of two have cap two, so there are at most five. If there are five, each needs two neighbors among them. By §335 they send just five contacts to low blanks in all. Thus at most two of the five are low. In particular C ≥ 3, with A ≥ 2 at C = 3. If A = 0 every high blank meets the group.
+
+### 337   Count each low contact once more
+
+For every group
+
+> 11g ≤ 2C + A + 14.
+
+At size two use §336. At three use C ≥ 7 and A ≥ 5. At four use C ≥ 12 and A ≥ 8. Summation gives 176 ≤ 72 + 20 + 84 = 176. Only sizes two and three can attain equality. Four groups therefore have size three, using all twenty low contacts.
+
+In (g,C,A) order the costs are (3,7,5) four times and (2,4,0) twice. Every blank spends seven degrees on blanks and private vertices, leaving exactly one positive neighbor. The low blanks miss both small groups. The high blanks see both.
+
+---
+
+# Doubles at eight blanks
+
+## At most two copies of the small pair
+
+### 338   A double on large groups
+
+A double meeting a low blank must supply both small marks. A high blank has four private contacts, so a double there supplies two missed large marks. A silent double can use only the small pair by §60. Two large groups give order fourteen and a mixed pair requires 32 ≤ 20 + 4 + 7.
+
+### 339   A cut of order thirteen
+
+Suppose a double uses two large marks. It meets a blank v missing the first group. Another blank w misses it by §333 and C = 7. Blanks missing that group are pairwise adjacent by §35. Hence the double meets only v in D.
+
+The other seven blanks with both groups have cap four by adjoining the double. At order thirteen the minimum degree is four. Yet w loses v and has degree at most four even in D with the second group. This is impossible.
+
+---
+
+# The long test after twelve exclusions
+
+## Seven cases still use the external eight-blank calculation
+
+### 340   Count the doubles
+
+All doubles carry the small pair and avoid the four high blanks. These four with one small group contain an independent triple by the cutoff at six. Adjoin all doubles. Section 35 allows five vertices on two marks, hence at most two doubles.
+
+The ten positive labels give s ≥ 16 + 30 − 2 = 44. The budget 2e + s + 8 ≤ 306 excludes e ≥ 128. At 127 this forces s = 44, contrary to §323. At 126 we have E ≥ 8, excluded by §§246–249. Thus p ≤ 15 by §226.
+
+### 341   The remaining tests
+
+Sections 330–331 leave s = 44, 5 ≤ t ≤ 8 and p = 31 − 2t at (126,7). Section 340 removes ten combinations already excluded externally. The long test retains 417, 404, 318, 206 and 96 combinations, totaling 1,441 or 1,434 with §§263–264. These are necessary conditions only.
+
+Both searches of §255 remain external. Endpoint counts are unchanged. All four tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
