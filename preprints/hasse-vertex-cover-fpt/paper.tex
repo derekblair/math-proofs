@@ -228,15 +228,15 @@ Factorials and the final sum fit this bound. Schoolbook arithmetic and
 sequential record scans therefore suffice for fixed-parameter bit time.
 
 \boxnote{{\bf Formal scope.} Lean checks the count and algebraic bounds.
-The proposed stack bound $C(k)(L+1)^4$ for $L=n^2+n+1$ bits remains
-unverified. For $0<h<n$ write the pair width as $W=8(d_hx)^3$,
-$d_h\ge2^{400}$. The $a$ passing nodes have sum $S$. Since at most
-$A$ fail, $a=x+O_k(1)$ and $2S=x^2+O_k(x)$. Converting nodes and
-packing the census cost $9W(S+na)+O_k(x^4)$ per order. Thus producing
-the records, excluding recursive calls, takes
-$108d_h^3x^5+O_k(x^4)$ steps. Each node pair contributes one minus
-sign to the denominator. Positivity fixes the numerator's sign too.
-All orders share a reconstruction time of at least $4a^2W^2$, ruling
-out cubic time in $L$ for both programs on one edge with isolated
-labels. A full interpolation run remains unobserved.}
+The stack analysis giving $C(k)(L+1)^4$ for $L=n^2+n+1$ bits remains
+unverified. For $0<h<n$ put $W=8(d_hx)^3$, $d_h\ge2^{400}$.
+The $a$ passing nodes have sum $S$. At most $A$ fail, so $a=x+O_k(1)$
+and $2S=x^2+O_k(x)$. Outside recursion, record production costs
+$9W(S+na)+O_k(x^4)=108d_h^3x^5+O_k(x^4)$ steps per order.
+The grid uses only $h,n$. At each node the solver ignores earlier
+records, so orders with equal type counts take equal time there.
+Positivity fixes the division signs given $a$. Reconstruction takes
+at least $4a^2W^2$ steps per order, ruling out cubic time in $L$ for
+both programs on one edge with isolated labels. A full interpolation
+run remains unobserved.}
 \end{document}

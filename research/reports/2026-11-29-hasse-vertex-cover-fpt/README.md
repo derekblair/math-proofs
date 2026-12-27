@@ -459,7 +459,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 43 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 44 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -778,10 +778,50 @@ The [width](check_width.py), [sweep](check_production.py) and
 [root](check_root.py) checks exercise the arithmetic on small stacks.
 The latter two supply return words where a solve would run.
 
-The coordinator's **VERIFIED PARTIAL** tranche 42 receipt covers the
-default 40 modules. See the [verification record](../../../VERIFY-187.md#tranche-43-record-production)
-for the pending 348-module compilation, axiom audit, kernel replay,
-executable checks and PDF rebuild.
+### Timing the grid once and grouping orders by census
+
+The [stack check](HasseFlowSupport.lean) visits both branches of each
+test, all three outcomes of each read and every routine entry and
+continuation. For a register it excludes, the frame rule allows a
+change of contents at no cost to the run. The proposed
+[grid clock](HasseGridClock.lean) starts with just $h,n$ and restores
+seven caller registers by this rule. Its time $g(h,n)$ is common to
+all orders.
+
+The [recursive clock](HasseIndependentRoots.lean) drops the remaining
+nodes, completed records and sample count from the starting store.
+It keeps the original word width, point and packed target. For fixed
+$h,n$ let $r(c,t)$ denote its duration at census $c$ and retained
+point $t$. The proposed equality includes the returned numerator,
+so it also holds when the earlier records have different values.
+
+Let $s$ count transitions outside interpolation, $q$ count compatible
+orders and $u_c$ count those with census $c$. On $0<h<n$, the proposed
+[original time](HasseCensusClock.lean) is
+
+$$
+s+q\bigl(g(h,n)+D+aF+S+J\bigr)+\sum_c u_c\sum_t r(c,t).
+$$
+
+The observer caches the inner sum. For two disjoint three-label
+chains the two multiplicities are 2 and 4. Each of the six orders
+still incurs the grid, setup, recursive and reconstruction costs.
+The adaptive program adds $q(3h+5)$ transitions.
+
+For one edge and one isolated label, the [grid model](check_grid.py)
+counts 26,025 determinant visits per point. The cost of draining the
+one bits of a signed result depends on the orientation of the minor.
+For a nonzero magnitude $z$ and $b$-bit words, the two signs together
+have $b+1-v_2(z)$ one bits. Pairing signs leaves only positive
+unpaired values beyond a finite initial range. Bounding their one
+bits gives 18 common leading digits of the 33-digit grid prediction,
+and 366 of 381 digits in $D+aF+S+g(2,3)$. The literal grid and
+recursive durations for this example remain unknown.
+
+The coordinator's **VERIFIED PARTIAL** tranche 43 receipt covers the
+default 40 modules. The [verification record](../../../VERIFY-187.md#tranche-44-grid-and-recursive-clocks)
+details the Python evidence and the pending 352-module compilation,
+axiom audit, kernel replay, executable checks and PDF rebuild.
 
 ## Near-optimal jump score histograms
 
