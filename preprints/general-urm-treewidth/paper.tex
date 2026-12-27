@@ -48,9 +48,9 @@ from vertex words and computes the retained forest and the loss
 of selected occurrences by Boolean gates. The gate count also covers
 matching tests at edge and forget nodes, edge score words, coverage
 updates, projection signs and rank indices for the emitted rows.
-Given the compression log, it also covers updating masks and endpoints,
-renumbering the surviving names and gathering the row fields.
-Choosing the successive removals still requires a separate bound.
+The circuit uses the retained mask and loss test to initialize
+compression. It chooses each removal, updates masks and endpoints,
+renumbers the surviving names and gathers the row fields.
 The measured costs,
 including those gates and one unit per visit, are bounded by a
 polynomial in the input length and precision times
@@ -2560,17 +2560,59 @@ in either edge trial. Write $V_*=7b+1$ and $R_*=6b+1$. We have
 $v\le V_*$ and $r\le R_*$. All terminal and occurrence ranks are
 at most $b+r\le V_*$, so $d$ bits suffice.
 
-\paragraph{Applying a compression log (unverified Lean draft).}
-The reference compression supplies a list of removed vertices, each
-paired with an optional occurrence. The least eligible vertex is
-removed first. At positive degree the occurrence has maximum score
-among its incidences, with ties going to the largest identifier.
-Choosing these commands is still unpriced. We charge the following
-circuit for applying them to the initial vertex and occurrence masks
-and the original endpoint words. The number of commands plus the
-final vertex count equals the initial vertex count, since each
-step removes one vertex. Pad the list to $v$ rounds with idle commands.
+\paragraph{Generating compression commands (unverified Lean draft).}
+The pass bit supplies every initial vertex bit. AND it with each
+retained bit at a cost of $r$ gates. The initial ports are the input
+endpoint words. Even when the test fails, run $v$ rounds on these
+wires with the original terminal mask and score words. The reference
+log is used only to prove correctness.
 
+In each round test every vertex name $x$ against both current
+ports of each occurrence. OR the two equalities and AND with the
+live occurrence bit. This takes $4d+4$ gates per pair. Count the
+enabled occurrences by testing their identifiers against the
+strict upper bound $r$. Per occurrence the comparison, enable
+gate and increment cost $C_d=6d+1+5(d+1)$ gates. The count fits
+in $d+1$ bits since $r<2^d$. Compare it with $\min(2,r)$, an
+equivalent cutoff even when $r<2$. This takes $6(d+1)$ gates.
+Complement the terminal bit and use two ANDs to require a live
+nonterminal of degree at most two.
+
+An OR of the eligible bits enables the vertex command. Starting
+with zero, visit names in decreasing order and switch in each
+eligible name, so the least eligible name wins. An array of $n$
+bits takes $n(1+3d)$ gates to encode this way. Recompute incidence
+at the chosen word, ANDing each hit also with the vertex enable.
+This last gate matters. If the only nonterminal is vertex zero
+of degree three, the name word is zero but no occurrence may be
+removed.
+
+For each occurrence $i$, test every challenger $j$ in the new
+incidence mask. Use the same comparator as in the forest scan,
+now giving priority at equal scores to the \emph{larger} identifier.
+For $j>i$ accept a score at least that of $i$. For $j\le i$
+complement the reverse comparison. Each ordered pair costs
+$6(d+1)+3$ gates for the comparison, XOR with the fixed polarity
+bit, incidence AND and OR into the running test. Complement the
+result for each $i$ and AND it with the incidence bit of $i$.
+If any incidence is enabled,
+the unique surviving bit marks the lexicographic maximum of score
+and identifier. Encode this mask by the same switches. An isolated
+vertex thus enables only its own deletion. With no eligible vertex
+both commands have zero words and false enables.
+
+The total for generating commands over all $v$ rounds is
+\[
+\begin{aligned}
+ K_d(v,r)=v\bigl[&v\bigl(r(4d+4+C_d)+6(d+1)+3\bigr)\\
+                 &+(v+r)(1+3d)+r(4d+5)\\
+                 &+r\bigl(r(6(d+1)+3)+2\bigr)\bigr].
+\end{aligned}
+\]
+The terms count vertex tests, both name encoders, the second
+incidence mask and the comparisons with all challengers.
+
+\paragraph{Applying the commands (unverified Lean draft).}
 Each command contains two enables and two $d$-bit identifiers. To
 clear a position compare its constant name with the corresponding
 word, AND with the enable, complement the resulting hit bit and
@@ -2587,14 +2629,21 @@ vertex only its mask bit changes. In the other case exactly one
 occurrence hits. Its two endpoint words are read in their stored
 orientation, so the replacement is its other vertex. The update is
 precisely the endpoint substitution of the reference contraction.
-Induction along the log thus recovers the two final masks and all
-ports. On a failed forest test start with empty masks and an empty
-log. The price in either case is
+By induction on the reference trace, after any $k$ rounds the two
+masks and all ports equal those obtained by replaying the first
+$k$ commands, and the next two enables and words encode command
+$k$ (starting at zero). Past the log both commands stay disabled.
+The log length plus the final vertex count equals the initial vertex
+count. Thus $v$ rounds suffice. A failed scan starts with empty masks
+and takes $v$ idle rounds. In either case the updates cost
 \[
  U_d(v,r)=v\bigl((v+r)(2d+4)+6rd+(5d+1)+2r(5d+2)\bigr).
 \]
 The four terms pay for clearing, reading the two words, choosing
-the opposite endpoint and switching all ports.
+the opposite endpoint and switching all ports. Reading the computed
+frame supplies the surviving masks and the complete endpoint function
+to the remaining circuits. The reference tree is needed only in the
+proof that the frame represents a valid forest.
 
 \paragraph{Two uses of the surviving ranks (unverified Lean draft).}
 The sign uses \emph{distinct live values}. For each $k$ from zero
@@ -2689,10 +2738,14 @@ dispatch on the lengths outside the circuit count.
 \paragraph{Cost of the local trials (unverified Lean draft).}
 Write
 \[
- S_b(v,r)=P(r,d)+U_d(v,r)+Q_b(v,r)+J_d(v,r)+Z_d(v,r).
+\begin{aligned}
+ S_b(v,r)={}&P(r,d)+r+K_d(v,r)+U_d(v,r)\\
+             &+Q_b(v,r)+J_d(v,r)+Z_d(v,r).
+\end{aligned}
 \]
-The following charges
-assume rank buses and mask bits at fixed positions. They include
+Here $r$ accounts for gating the retained occurrences once,
+before the rounds. The following charges assume rank buses and
+mask bits at fixed positions. They include
 the inputs to the score comparator, with the low bit formed by
 complementing the selection flag at each occurrence. Slot addresses
 are fixed for these circuits.
@@ -2761,7 +2814,7 @@ $D+q+m\le L$. Thus $S_0\le R2^b$. Finally
 \]
 for $b\ge1$, giving the claim. The unit per visit leaves work
 unmeasured. Open costs include generating, testing and ordering
-codes, routing inputs to the circuits, choosing compression commands,
+codes, routing inputs to the circuits,
 constructing local values and constant banks, and implementing
 control, variable-length transfers, storage and wire access.
 
@@ -3101,21 +3154,27 @@ tables and all 152,043 temporary description bits. This replay shares
 trial generation, compression and canonicalization. The Python
 guards can skip scans charged by the eager bound above.
 
-The update replay checked 336 small examples and 48 wider cases,
-including ties at degree two and repeated redirections of one port.
-It used an adjacency map to generate the log, compared every round
-with direct substitution and checked the final live forest against
-a separate contraction routine. The column replay compared all
-fields and lengths with direct sorted indexing for 1,110 small mask
+The compression circuit ran on 401 small examples and 48 wider
+cases. An independent adjacency map predicted the 1,283 removals
+and 1,055 idle rounds. The enables and words agreed throughout,
+including 47 ties at degree two and 26 choices decided by the low
+score bit. Direct substitution agreed on both masks and every port,
+including 12 live ports redirected more than once. A separate
+contraction routine checked the final live forest.
+
+The column replay compared all fields and lengths with direct sorted indexing for 1,110 small mask
 triples and 36 boundary cases. It included parallel occurrences,
 gaps, inactive slots and ranks requiring the high bit.
 
 A combined replay ran both edge trials and every forget even when
 a matching guard would skip the scan. Its 2,160 groups used
-31,314,148 trial gates, including 2,397,186 for compression updates
-and 11,377,032 for row gathering. All groups met the visit allowance.
-There were 2,813 scans, of which 26 failed the forest test and
-1,673 had their outputs discarded by matching guards. Of 2,042
+40,906,753 trial gates. These included 4,145 gates to initialize
+compression, 9,588,460 to generate commands, 2,397,186 to update
+masks and ports, and 11,377,032 to gather rows. All groups met the
+visit allowance. Of 2,813 scans, 26 failed the forest test. Each
+failure cleared a nonempty retained mask. Matching guards discarded
+1,673 scan outputs. A separate comparison checked the trial formulas
+and common allowance on 66,436 triples of dimensions. Of 2,042
 emissions, 520 raw rows differed from the Python reference.
 Recounting ranks on live tokens alone explained 333, stable
 descending score order alone explained 157 and applying both
@@ -3146,7 +3205,7 @@ are unverified drafts, as are the schedule-wide incidence maps and
 the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
-slot allocation, the forest and matching tests, compression updates,
+slot allocation, the forest and matching tests, compression choices and updates,
 projection, rank indexing, row gathering, binary evaluation
 and indexing bounds, and the combined estimate for the measured operations.
 A uniform bit-time proof, construction of a nice
