@@ -39,7 +39,11 @@ all vertex pairs, the drafts count gates for ordering the introduced
 edges and packing the inputs. A further draft reads a bit list of
 raw rows and local actions. It constructs every register reference,
 binary instruction and selector, with bounds on the bits read and
-the additional gates.
+the additional gates. A new draft generates this list from a tree
+of slot operations. It reads that tree and the untagged pair fields
+from one bit string. It counts the extra key and endpoint gates,
+the input and temporary transfers, and separately the candidate
+visits for local transitions.
 The formalization is partial and the drafts are
 \textbf{unverified}. Compilation, axiom
 checks and kernel replay are pending. The full bit-time bound
@@ -1279,6 +1283,12 @@ the desired product sign and the tied term its negative. For a single
 chain each free step contributes one minus sign.
 
 On pinned chains a path consuming exactly their lengths occurs once.
+Indeed, test a prescribed path with value $z$ on a hit and zero
+elsewhere. Expand just the first step of the merge. A different
+step gives the zero function on all suffixes, while the matching
+step leaves the same test on the remaining path. This works also
+when one chain is exhausted. The empty path on two empty chains
+contributes $z$.
 For a numbered join code, sort the union of the two sets of visible
 values and label each value by the sides containing it. The shared
 bag values occur on both sides, and duplicate pins contribute no extra
@@ -2362,9 +2372,65 @@ bound increases by at most
 Read the description and assemble once per walk. The assembly
 counter already includes the earlier key construction and comparison
 charges. This estimate counts gates and the specified bit transfers.
-Producing the description, generating the other constant arrays,
-and implementing control, storage and wire access on a sequential
-machine still need time bounds in Lean.
+
+\paragraph{Generating the branch description (unverified Lean draft).}
+Supply the dimensions $t,B,D,q=|V|,m$ and one string. Its first
+part describes the slotted tree in preorder. Use $00$ for a leaf,
+$01$ for a join, $100$ for adding and $101$ for dropping a vertex,
+and $11$ for an edge. After the marker give one slot for a vertex
+operation and two for an edge, each in unary terminated by zero.
+For an edge also give the two vertex words in the original order.
+Then give the children in order. Every slot uses at most $b$ bits.
+Induction gives a reader of depth at most $D$ preserving any suffix.
+
+The second part consists of the $P$ sockets with their two extra
+mask bits in the fixed pair order. To obtain the missing pair tags,
+start a $v_*$-bit counter at zero and keep its word before each of
+$q$ increments. Even the final value fits. Pair each word with
+every word in the suffix starting there. The resulting list is
+strictly lexicographic and contains every sorted pair, including
+the diagonal. Concatenating the two words at each position thus
+reproduces the tags with $5v_*q$ increment gates and free wiring.
+The guard length is $P-m$. Including the tree, the input reads
+are at most
+\[
+ I=D(2+2b+2v_*)+Z(s+4).
+\]
+
+Traverse the parsed tree from the leaves upwards. At each node
+keep just the ordered keys needed for its parent. For each child
+key or pair of child keys, run the local trials of the unrestricted
+recurrence. Keep the raw row of each success together with its
+local action, before multiplying by any child value. Distinguish
+the two edge trials and orient the endpoint words for their actions.
+Concatenate the rows, retaining the grouping of the actions even
+on failure. At a join the left key is the outer index.
+
+For the parent table retain the first passing candidate in the
+canonical search, with the same bits and gate count as the key
+circuit. Process the resulting keys from right to left. On a hit
+leave the table unchanged, and otherwise append. This is exactly
+the effect of collection on the ordered keys, since a competition
+changes only a value. Induction on subtrees now gives every group
+of the preceding description. The extra table construction costs
+at most $D(Y_b+L_b)2^{2A}$ gates, with no root query. The edge
+actions cost another $12v_*f$ orientation gates in addition to
+the orientations used for input layout.
+
+Write the temporary description once and read it back once. Let
+$T=D(K_b+d_*+10)2^A$ bound its length. Relative to the bound
+through binary register assembly, before the description read,
+the total additional charge for either walk is at most
+\[
+ I+2T+D(Y_b+L_b)2^{2A}+12v_*D+5v_*q.
+\]
+On reference encodings the program, inputs and masks agree with
+the previous solver. The candidate allowance is separately at most
+$D2^A$ visits, counting even codes discarded by filtering. A visit
+has no proved bit cost here. Slot assignment, generating and ordering
+codes, trial tests, forest scans and compression, constructing local
+values and constant banks, and control, storage and wire access
+still require time bounds in Lean.
 
 \paragraph{Bit implementation on a supplied decomposition (written only).}
 Let $N$ be the binary input length including the explicit graph,
@@ -2668,6 +2734,14 @@ payloads and shares the transition and selector routines. It
 checks the boundaries of the fields and the handling of references.
 Raw row generation is outside this comparison.
 
+A further replay started with 1,944 bits of tree and pair data
+across the same fixtures. It generated 2,042 raw rows, of which
+906 changed under canonicalization. All ordered tables and all
+2,535,957 program bits agreed. The additional table pass used
+81,990 comparisons before any root lookup. This replay shares
+the local trial and forest routines and checks generation and
+assembly on these inputs only.
+
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
 given per-matching cancellation. Exact conditioned counts give an
@@ -2686,8 +2760,8 @@ numbered positions and the resulting histogram and indexing statements
 are unverified drafts, as are the schedule-wide incidence maps and
 the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
-selector generation, branch description reader and binary evaluation
-and indexing bounds.
+selector generation, branch description generation and reading,
+and binary evaluation and indexing bounds.
 A uniform bit-time proof, construction of a nice
 decomposition from a general decomposition and generation of random
 bits remain open in Lean.
