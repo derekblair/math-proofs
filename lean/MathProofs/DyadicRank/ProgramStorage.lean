@@ -53,6 +53,6 @@ theorem newStore_spec (I : Type) [Fintype I] (b : ℕ) (d : Word L) :
   have hz : (narrow L 0).val = 0 := narrow_ok _ _ (by positivity)
   simpa only [newStore,hz,Nat.sub_zero] using
     provision_spec d (d.val+1) (narrow L 0) (Array.emptyWithCapacity d.val : Store I b)
-      (by rw [hz]; rfl) (by rw [hz]; exact Nat.zero_le _) (by omega)
+      hz.symm (hz.trans_le (Nat.zero_le _)) (by omega)
 
 end DyadicRank.Tape.Ram

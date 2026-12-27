@@ -74,7 +74,10 @@ theorem play_spec [Fact q.Prime] (hq : q ≤ 2^b) {neg : Word b} (hn : neg.val =
       have hs : SimpleCode ps := fun t ht => hp t (List.mem_cons_of_mem _ ht)
       have he := ih hs fuel (by omega) (set r j y.1.1) m' d.1 ht (by rw [hd]; omega)
       dsimp only [m',d,y] at he
-      simp only [play,fetchCode,h.1,issue_instruction hq hn r j g hg,he,fill,
-        List.length_cons,Nat.succ_mul (ps.length+1) (framePort b a L)]
+      have reads : (((j,g)::ps).length+1)*framePort b a L =
+          (ps.length+1)*framePort b a L + framePort b a L :=
+        Nat.succ_mul (ps.length+1) (framePort b a L)
+      rw [reads]
+      simp only [play,fetchCode,h.1,issue_instruction hq hn r j g hg,he,fill]
 
 end DyadicRank.Tape.Ram

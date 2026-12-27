@@ -33,11 +33,11 @@ theorem literalWord_spec [Fact q.Prime] (hq : q ≤ 2^b) {neg : Word b}
   rcases hz with rfl | rfl | rfl
   · rw [literalWord,if_pos rfl,Int.cast_zero,ZMod.val_zero]
     exact narrow_ok _ _ (by omega)
-  · rw [literalWord,if_neg (by decide),if_pos rfl,Int.cast_one,
+  · rw [literalWord,if_neg (by decide : (1 : ℤ) ≠ 0),if_pos rfl,Int.cast_one,
       ZMod.val_one'' (Fact.out : q.Prime).ne_one]
     exact narrow_ok _ _ (by omega)
-  · rw [literalWord,if_neg (by decide),if_neg (by decide),Int.cast_neg,Int.cast_one,
-      Bits.neg_one_word]
+  · rw [literalWord,if_neg (by decide : (-1 : ℤ) ≠ 0),if_neg (by decide : (-1 : ℤ) ≠ 1),
+      Int.cast_neg,Int.cast_one,Bits.neg_one_word]
     exact hn
 
 variable {I : Type} [Fintype I]
