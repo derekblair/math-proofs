@@ -12,19 +12,22 @@ open Frozen
 
 variable {A : SimpleGraph Point} {X : Point → Finset Point} {L : Point → Label}
 
+theorem group_contact_line (h : Rows A L) (c : CoversBlanks A L) (lo : 4 ≤ (blank L).card)
+    (a : Fin 6) :
+    ((blank L).card - 4) * (group L a).card + 12 ≤
+      links A (blank L) (row L a) + 2*(blank L).card := by
+  have cap := h.private_cap a
+  have floor := row_contact_floor h c a
+  split at floor
+  next full => rw [full]; omega
+  have := Nat.mul_le_mul_left ((blank L).card - 4)
+    (show (group L a).card ≤ 3 by omega)
+  omega
+
 theorem full_group_contacts (h : Rows A L) (c : CoversBlanks A L) (lo : 4 ≤ (blank L).card) :
     ((blank L).card - 4) * (once L).card + 72 ≤
       (∑ x ∈ blank L, ∑ y ∈ neighborsIn A univ x, (L y).card) + 12*(blank L).card := by
-  have each (a : Fin 6) (_ : a ∈ univ) :
-      ((blank L).card - 4) * (group L a).card + 12 ≤
-        links A (blank L) (row L a) + 2*(blank L).card := by
-    have cap := h.private_cap a
-    have floor := row_contact_floor h c a
-    split at floor
-    next full => rw [full]; omega
-    have := Nat.mul_le_mul_left ((blank L).card - 4)
-      (show (group L a).card ≤ 3 by omega)
-    omega
+  have each (a : Fin 6) (_ : a ∈ univ) := group_contact_line h c lo a
   have total := sum_le_sum each
   simp only [sum_add_distrib,← mul_sum,← Frozen.private_total,sum_const,smul_eq_mul,
     card_univ,Fintype.card_fin,row_contacts] at total
