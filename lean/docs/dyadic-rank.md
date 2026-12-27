@@ -4,7 +4,22 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
-**PARTIAL · Tranches 37–60 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. By inspection all eight reported diagnostics in TapeWords, PairFormula and InverseRam still have the repairs from `0e2100341`. [Sections 49–144](../../preprints/dyadic-rank/paper.tex) await a fresh build, axiom audit and kernel replay. The PDF covers Section 128.
+**PARTIAL · Tranches 37–61 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. By inspection all eight reported diagnostics in TapeWords, PairFormula and InverseRam still have the repairs from `0e2100341`. [Sections 49–148](../../preprints/dyadic-rank/paper.tex) await a fresh build, axiom audit and kernel replay. The PDF covers Section 128.
+
+Sections 145–148 pack both endpoints and one exclusive end into a single header. A second array holds the concatenated image lists. See the [tranche 61 handoff](../../VERIFY-182.md#tranche-61--one-directory-and-one-image-array) and [finite checks](../../VERIFY-182.md#tranche-61-checks). The statements below are written and UNVERIFIED.
+
+| Step | Main statements | What to check |
+|---|---|---|
+| [PackedLayout](../MathProofs/DyadicRank/PackedLayout.lean) | `unpack_packHead`, `lengths_fit`, `counts_degree`, `payload_degree` | Decode two vertex fields and one absolute end. Both exclusive cursors fit even at the host bounds. For positive arity each retained job accounts for at least $p$ distinct walks. |
+| [PackedImages](../MathProofs/DyadicRank/PackedImages.lean) and [PackedWriter](../MathProofs/DyadicRank/PackedWriter.lean) | `appendImages_spec`, `loadRow_spec`, `appendJob_spec`, `write_spec` | Advance the data cursor and add the template slope on separate widths. Append the end, update the peak and retain the exact charge and array contents. |
+| [PackedStore](../MathProofs/DyadicRank/PackedStore.lean) | `packJobs_spec`, `stock_spec`, `stock_space` | The peak equals the measured capacity, with zero when no job survives. Initialize directly from this word. Count the two arrays and the reusable store. |
+| [PackedRange](../MathProofs/DyadicRank/PackedRange.lean) and [PackedCode](../MathProofs/DyadicRank/PackedCode.lean) | `descend_spec`, `readBack_spec`, `iteration_counted`, `interpret_spec`, `issue_spec` | Stop at the previous end. Each loop recovers the reverse fold over exactly one interval. Count each template instruction as its consumer runs. |
+| [PackedCursor](../MathProofs/DyadicRank/PackedCursor.lean) and [PackedSweep](../MathProofs/DyadicRank/PackedSweep.lean) | `walk_spec`, `pass_eq`, `pass_spec`, `pass_good` | Carry the previous end through the directory. Preserve the complete work state at every prime and charge the outer cursor, including the final failed test. |
+| [PackedBounds](../MathProofs/DyadicRank/PackedBounds.lean) | `lengthAt_eq`, `depthAt_le`, `passCost_le`, `runAt_eq` | Express frame capacity and sweep bounds using separate counts of headers and images. |
+| [PackedRecovery](../MathProofs/DyadicRank/PackedRecovery.lean) | `packedProfile_spec`, `packedProfile_sum`, `packedLimit_degree`, `writePacked_spec` | Run discovery and packing once. Use the same layout for all signed entries and dense output. Require loopless input and bounded weights for the signed conclusions. |
+| [PackedComparison](../MathProofs/DyadicRank/PackedComparison.lean) | `passCost_eq`, `opening_add`, `packedLimit_split` | Compare the two port schedules exactly. Remove the old survey and charge each packed pass once per prime. |
+
+Source list storage, allocation and growth, template decoding, physical register addressing and wiring still need implementation costs. The directed walk count can be cubic.
 
 Sections 141–144 replace the stored forest in the signed solver with one arity template and one reversed array per job. See the [tranche 60 handoff](../../VERIFY-182.md#tranche-60--one-instruction-template-per-arity) and [finite checks](../../VERIFY-182.md#tranche-60-checks).
 
