@@ -459,7 +459,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 47 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 48 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -815,14 +815,13 @@ For a nonzero magnitude $z$ and $b$-bit words, the two signs together
 have $b+1-v_2(z)$ one bits. Pairing signs leaves only positive
 unpaired values beyond a finite initial range. Bounding their one
 bits gives 18 common leading digits of the 33-digit grid prediction,
-and 366 of 381 digits in $D+aF+S+g(2,3)$. The literal grid and
-recursive durations for this example remain unknown.
+and 366 of 381 digits in $D+aF+S+g(2,3)$. Tranche 48 below resolves the interval in the Python model.
 
 ### Adding a label and timing a census with no repetitions
 
 The [size builders](HasseGridSize.lean) use $2R+5$ more transitions
-when $n$ increases by one at fixed $h$. The proposed [grid split](HasseGridVisits.lean)
-needs one table run and [one sweep per point](HasseGridFilter.lean).
+when $n$ increases by one at fixed $h$. The [grid split](HasseGridVisits.lean)
+separates the tables from [one sweep per point](HasseGridFilter.lean).
 Each sweep starts with the two dimensions, width and point table.
 It returns its time and the number of failures to drain. For an old
 point, [widening](HasseGridDrains.lean) adds $R$ set bits per negative
@@ -833,7 +832,7 @@ At $h=2$ the [Python calculation](check_grid_growth.py) finds exactly
 $7926G+1075$ negative visits among all $G$ old points. Together with
 the new endpoint and the change in the fixed costs, this predicts
 $35\,182\,631\,851\,768\,785\,451\,964\,120$ extra grid steps from
-$n=3$ to $4$. The constant needed for absolute times is still unknown.
+$n=3$ to $4$. This increment by itself leaves an additive constant.
 
 If every count is at most one, subtraction of an offset preserves
 this upper bound. At each positive target, [the proposed finish](HasseUnitTargets.lean)
@@ -853,15 +852,15 @@ A [stack interpreter](check_unit_replay.py) matched the predicted
 numerators and final stacks. It uses a formula for division by one.
 At the original width the predicted paired time is
 $4810+g(2,3)+D+aF+S+a\,m(W)+J$. The adaptive time adds 11.
-The grid interval fixes 730 of 745 leading digits of both predictions.
+The earlier grid interval fixed 730 of 745 leading digits of both predictions.
 
 ### Repeated targets and signed division
 
 For active target $\ell+1$ there are $\ell$ successor levels. The proposed
 [positive frame clock](HasseFinishClock.lean) starts with the scalar and the
 initial bank already stored. It reconstructs each visit using the current
-level, remaining counter, offset and slot. It times the original table
-builder and determinant code at each cell and the original final dot product
+level, remaining counter, offset and slot. It originally timed the table
+builder and determinant code at each cell and the final dot product
 once. It computes the [sweep](HasseBankSweep.lean), [loop](HasseLevelLoop.lean),
 division and [release](HasseCloseLevel.lean) costs from the lengths and signs.
 The earlier bounds follow by majorizing each local duration.
@@ -878,9 +877,9 @@ requires $n-3$ successor levels of 168 cells each. The [Python model](check_succ
 prices each table traversal and finds $s=24$. The ordinary determinant
 is positive at retained points 2 and 4 and negative at every other retained
 point. The model sums these two durations with their actual multiplicities.
-For $n=4$ this fixes 1,029 of 1,044 leading digits of each predicted halt
+For $n=4$ the earlier interval fixed 1,029 of 1,044 leading digits of each predicted halt
 time, up from 290 with the earlier [bounds](check_bank_profile.py).
-The unknown part of the grid time is common to $n=3,4,5,6$, so it cancels
+The uncertainty in that interval is common to $n=3,4,5,6$, so it cancels
 from the predicted differences between consecutive sizes.
 
 A [small stack interpreter](check_successor_replay.py) matched six positive
@@ -910,8 +909,8 @@ The child pays through deposit. The parent restores its multiplicities
 and dispatches the next slot. This counts each call once, including
 calls that immediately encounter a negative coordinate.
 
-The clock obtains the stored values from the rational evaluator. Its
-only local runs are the successor assembler including both determinants
+The clock obtains the stored values from the rational evaluator. In
+tranche 47 its only local runs were the successor assembler including both determinants
 and the final dot product of each positive frame. A [trial](HasseRecursiveTrial.lean)
 uses the same limit $b$ for each of these runs. A timeout contributes
 $b+1$. All charges are nonnegative, so the [cutoff proof](HasseClockCutoff.lean)
@@ -926,13 +925,45 @@ repeated targets. It uses formulas for determinant and division time.
 The direct Lean comparisons at zero, one step short and the exact
 duration await bakkie.
 
-**PARTIAL, UNVERIFIED.** A proof replacing the local measurements with
-the analytic formulas, the absolute grid time and a full observation
-of unmodified interpolation through halt remain open. The coordinator's
-**VERIFIED PARTIAL** tranche 46 receipt covers the default 40 modules.
-The [verification record](../../../VERIFY-187.md#tranche-47-recursive-timing-through-the-root)
-details the pending 364-module compilation, axiom audit, kernel replay,
-executable checks and PDF rebuild.
+### Arithmetic grid and root clocks
+
+**Tranche 48 is PARTIAL, UNVERIFIED.** The proposed
+[grid formula](HasseGridFormula.lean) separates a fixed charge from
+the word inspections. The fixed charge includes the [table writes](HasseGridLayout.lean)
+and the cost of the [binary selection sweep](HasseMinorSweep.lean)
+multiplied by the number of points. Each square selection pays for its
+nonempty raw minor and for one augmentation per free row. The
+[determinant](HasseDeterminant.lean) tests all tuples. Only a permutation
+runs the product and the sign correction.
+
+For each visited determinant $z$, add the number of set bits of its
+encoded word and two steps if the word is zero. These account for
+pushing the failure flag and draining it. Thus increasing $n$ by one
+changes the time by the change of the fixed charge, $R$ times the
+number of negative visits at the old points, and the inspections at
+the new point. No grid flow needs to run to evaluate the formula.
+
+The [closing dot product](HasseDotLoop.lean) now has a slot sum.
+At a successor cell only the producer of the two tables is observed.
+The [table clock](HasseTableClock.lean) recovers the operand signs from
+the actual records. Re-encoding their unsigned readings preserves all
+bits, even for a wrapped entry. The [unit census recurrence](HasseUnitClock.lean)
+uses no point or store. For such an order the observer computes one
+root time and multiplies it by the number of retained points.
+`Segment.mixed_times` combines these choices in both halt formulas.
+
+For $h=2,n=3$ the [packed sum](check_grid_absolute.py) completes
+the earlier interval. The predicted grid time is **710,165,170,465,262,000,532,056,530,098,754** transitions.
+The [decimal predictions](clock-predictions.json) give the grid and both
+halt times for one edge with one through four isolated labels. The
+adaptive controller adds 11 steps in each case. See the
+[reproduction instructions](../../../VERIFY-187.md#tranche-48-arithmetic-grid-and-root-clocks).
+
+The Python calculations still need a formal link to the Lean sums.
+Analytic timing of the general system table writer and a literal
+interpolation run through halt remain open. The coordinator's
+**VERIFIED PARTIAL** tranche 47 receipt covers the default 40 modules.
+The full 367-module check awaits bakkie. The PDF needs a rebuild.
 
 ## Near-optimal jump score histograms
 
