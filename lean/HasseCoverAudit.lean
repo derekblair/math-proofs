@@ -225,6 +225,7 @@ import HasseClockCutoff
 import HasseRecursiveTrial
 import HasseGridFormula
 import HasseGridPairs
+import HasseArithmeticCell
 import HasseWriterClock
 import HasseCellSupport
 import HasseTableClock
@@ -338,7 +339,7 @@ open Lean
     `HasseRecursiveClock,
     `HasseRootRecurrence,
     `HasseClockCutoff,
-    `HasseUnitClock, `HasseTableClock, `HasseGridFormula, `HasseWriterClock, `HasseCellSupport, `HasseGridPairs, `HasseRecursiveTrial]
+    `HasseUnitClock, `HasseTableClock, `HasseGridFormula, `HasseWriterClock, `HasseCellSupport, `HasseArithmeticCell, `HasseGridPairs, `HasseRecursiveTrial]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -3242,3 +3243,8 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.SystemTables.writer_exact
 #print axioms HasseCounting.Stack.SampleSweep.SampleData.positive
 #print axioms HasseCounting.Stack.SampleSweep.levelCell_support
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.baseDet_eq
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.cell_arithmetic
+#print axioms HasseCounting.Stack.SampleSweep.Clock.finish_arithmetic
+#print axioms HasseCounting.Stack.SampleSweep.Clock.levelTicks_congr
+#print axioms HasseCounting.Stack.SampleSweep.Clock.fill_eq

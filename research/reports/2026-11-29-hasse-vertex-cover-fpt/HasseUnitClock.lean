@@ -35,7 +35,7 @@ def unitVisit (M h w : ℕ) : (r : ℕ) → UnitTimer M r
        else 2 + unitPositive h w sub m (subTarget p) + (if root then 1 else 0))
 
 open Odometer in
-private theorem fill_eq {m : Fin M → ℕ} {f g : ℕ → Fin M → ℕ}
+theorem fill_eq {m : Fin M → ℕ} {f g : ℕ → Fin M → ℕ}
     (h : ∀ j < (M+1)^r, deg (roundOffset M r j) ≤ M → ∀ k, f j k = g j k) :
     fillTicks M r (blockTicks w r m f) = fillTicks M r (blockTicks w r m g) := by
   have eq : fillPrefix M r (blockTicks w r m f) ((M+1)^r) =

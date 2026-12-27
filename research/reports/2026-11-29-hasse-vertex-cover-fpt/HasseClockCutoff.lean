@@ -76,6 +76,17 @@ private theorem levels_agree {W : ℕ} {f g : CellTicks M} (l left : ℕ)
     · simp only [if_neg ok]
       exact Agree.same
 
+/-- Only the admitted offsets on the actual levels affect the sum. -/
+theorem levelTicks_congr {W : ℕ} {f g : CellTicks M} (l left : ℕ)
+    (h : ∀ i t, l ≤ i → i+t+1 = l+left → ∀ j < (M+1)^r,
+      deg (roundOffset M r j) ≤ M → ∀ k, f i t j k = g i t j k) :
+    levelTicks r W f l left = levelTicks r W g l left := by
+  have eq : Agree (levelTicks r W f l left) (levelTicks r W f l left) (levelTicks r W g l left) :=
+    levels_agree l left fun i t hi hit j hj ok k => Or.inl (h i t hi hit j hj ok k)
+  rcases eq with same | ⟨bad,_⟩
+  · exact same
+  · exact (lt_irrefl _ bad).elim
+
 /-- Only a successor cell can exhaust the local observation limit. -/
 theorem finish_agree {D : Fin M → Alphabet (r+1) → ℚ} {m : Fin M → ℕ}
     {p : Alphabet (r+1) → ℤ} {s : Store Reg} {l : ℕ}
