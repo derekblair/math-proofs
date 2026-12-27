@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–241 narrow the separate tests of §169. All four and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–255 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -2694,7 +2694,151 @@ For 5 ≤ d ≤ 7 and 0 ≤ n ≤ d we have 9n + 7q ≤ n² + 2nq + 20. At the t
 
 For each t from three to six try b equal to zero or one and Q from zero through 2u, retaining the last two bounds of §239. Use the smallest allowed A, the larger of 23 − 3t and 60 + 3Q + 2b − 9u. Round the lower bound for w in §238 up and both upper bounds down. The minimum shortfalls are respectively 2, 2, 1 and 3. This contradicts E = 1.
 
-Thus 2t + p = 29. Of the thirteen pairs at 126 edges and 39 incidences in §235, only (3,23), (4,21), (5,19) and (6,17) remain. The external check floor39.py gives 495, 434, 332, 210 and 99 combinations at 126 through 130 edges. Realizability is open. The endpoint lists are unchanged. Lean is UNVERIFIED and both updated PDFs await the coordinator. All four layer tests and the general problem remain open.
+Thus 2t + p = 29. Of the thirteen pairs at 126 edges and 39 incidences in §235, only (3,23), (4,21), (5,19) and (6,17) remain. The external check floor39.py gives 495, 434, 332, 210 and 99 combinations at 126 through 130 edges. The endpoint lists are unchanged. We next improve the count away from the minimum and return to short rows.
+---
+
+# A sharp bound at order 22
+
+## Choosing the cut before testing extensions
+
+### 242   Smaller searches at orders 20 and 21
+
+Three more branches of §§151–152 now use the intervals of §236. The 44-edge branch from order 15 has seven searches in 18 parts. The 51-edge branch from order 15 has seven searches in 48 parts. The 52-edge branch from order 16 has five searches in 27 parts. They retain respectively 180, 72 and 333 numberings. The largest comparison counts per search were 392,723, 1,668,627 and 750,434. The largest counts per part are 199,697, 199,988 and 199,901.
+
+The replay now covers 1,957 intervals in 70 searches. The counts bound only the modeled comparisons. The three affected Lean modules still need a fresh memory check.
+
+### 243   Two lines for cap six
+
+The example in §95 is the only graph up to isomorphism at the minimum of 60 edges. To see this let d be the deleted degree and c the number of edges left. Use §94 at order 22. Degrees lie between four and six. With the cap-five floor at order 16 raised to 32, every degree satisfies
+
+> 2c + 2d² ≥ 8d + 74.
+
+Indeed the three floors for c are 38, 32 and 25. Since 14 · 116 < 22 · 74 there must be at least 59 edges.
+
+At either 59 or 60 edges, 12 · 120 < 22 · 66. Choose a vertex with 2c + 2d² < 10d + 66. The original table leaves (d,c) equal to (5,31), (5,32), (6,25) or (6,26). The first is impossible by the improved floor at 16. In the third the unique 15-vertex graph has 82 maximal independent sets, all of size five. The signature test of §161 allows only four compatible rows, so it cannot accommodate six neighbors.
+
+---
+
+# Numbering all the extensions
+
+## A pair of low degrees leaves at least 61 edges
+
+### 244   The six surviving numberings
+
+At degree five start with the five graphs of order 16 and size 32. At degree six start with the seven graphs of order 15 and size 26. Prescribe e − d − c edges from the neighbors to the cut. Search the rows as in §92, including repeated rows when allowed. In the table, leaves count tuples after the pair test and before the remaining independence tests.
+
+| Edges | Cut order | Intervals, leaves | Survive |
+| 59 | 15 | 47, 16 | 0 |
+| 59 | 16 | 18, 0 | 0 |
+| 60 | 15 | 41, 80 | 2 |
+| 60 | 16 | 17, 4 | 4 |
+
+All six numberings give the graph of §95. The generator tight22.py uses its actual adjacency masks. The separate check replay22.py verifies the permutations, reconstructs every surviving tuple and checks the cut lines and the interval boundaries. The largest modeled count in these 123 intervals is 199,934. This computation and the example prove the minimum and uniqueness claimed in §243.
+
+### 245   When the example cannot occur
+
+All 292 maximal independent sets of the example are six-sets. Each misses a six-set and the maximum number of pairwise disjoint signatures is four. Suppose the graph on 22 vertices remains after a closed neighborhood deletion at cap seven. With at least five neighbors, two enlarged rows miss the same independent six. Those neighbors are nonadjacent and give an independent eight. Thus the cut needs at least 61 edges.
+
+In particular, take two nonadjacent vertices of degree five in Q of order 34 and cap eight. Deleting both closed neighborhoods leaves at least 22 vertices, and at most 22 by §95 at cap six. The neighborhoods are therefore disjoint. The second deletion still has degree five, so the remaining 22 vertices have at least 61 edges.
+
+---
+
+# Rounding the degree deficits
+
+## An extra bound at 126 edges
+
+### 246   Count from the neighbors
+
+Return to the residual Q, with degrees five through eight. Write a,b,c for the numbers of vertices of degrees five, six and seven. At 126 edges the total deficit from eight is 3a + 2b + c = 20. At degree d the sum of the neighbor degrees is at most 126 minus the cut floor. These floors are 93, 83, 74 and 65. The neighbors therefore have total deficit at least 7, 5, 4 and 3 respectively.
+
+Give a vertex of degree d weight r(d) equal to half its deficit rounded up. The neighbors have total weight at least 4, 3, 2 and 2 respectively. Sum these inequalities, counting each weight once for each neighbor. This gives
+
+> 10a + 6b + 7c ≥ 68 + 2a + b,     hence 13a + 9b ≤ 72.
+
+Now 7a + 2b ≤ 18 by §229. The excess E = s + 2t + p − 68 satisfies E ≤ 2a + b. Adding twice the deletion bound to the rounded bound gives 13E ≤ 108, so E ≤ 8. This removes eleven cases at 126 edges from §241 and leaves 1,559 in all.
+
+### 247   Three equality cases
+
+Consider (e,E) equal to (126,8), (127,9) or (128,8). In the first case §246 forces a = 0, b = 8 and c = 4. The eight sixes are triples and each neighbor weight bound is exact.
+
+In the other two cases the total deficit is 2E. A triple costs at least two and a four-mark label costs three. The latter also forces at least 133 − e deficit on its neighbors, all with at most two marks. These charges are disjoint by §228. Hence no four-mark label occurs and again the triples are precisely the sixes. All other vertices have degree eight in these two cases.
+
+---
+
+# Complementary triples
+
+## Two blocks would exhaust the blank degrees
+
+### 248   The sizes of the blocks
+
+Each six sees at least two triples. At 126 edges it needs deficit five among exactly three neighbors of degree below eight. At 127 or 128 it needs four or three, supplied only by sixes. Group triples by complementary pairs of labels. Edges among triples must cross within such a pair. Each side has at least two copies. If one side has two, the opposite side has exactly two by the common-neighbor bound of §189, giving a complete bipartite graph with sides of size two.
+
+If both sides have at least three, this is the only block and one side has at least four. With r copies on one side, its three private groups together have cap 6 − r by adjoining those copies in §35. Thus p ≤ 8 + 5 = 13. Yet there are at most eight blanks and at most four doubles, giving p ≥ 14. We must have two blocks of four. This already excludes nine triples.
+
+### 249   The last six contacts
+
+Each exterior vertex sees at most one triple per block by triangle freedom and §189. Each eight sees a triple by the deletion floor of 65. At 126 edges each seven sees two triples, needing deficit four from two neighbors below eight. Thus every double sees both blocks. For a side K let b(K) count blanks seeing its copies. Its private vertices, doubles contained in K and remaining blanks have cap four by adjoining both copies. Add the two order bounds of 13 for complementary sides. Each double lies in one side, so 2t + p + z − b(K) − b(K complement) ≤ 26, where z counts doubles. Since t + p + z = 26, every blank sees both blocks. There are 32 exterior contacts, giving t + z ≤ 6.
+
+The two partitions into triples intersect in cells of sizes 2,2,1,1. Each double fills a two-element cell. For each mark there, the four copies of the containing sides, its private group and its doubles are independent and see four marks. Thus the latter two groups total at most three. This gives p + 2z ≤ 20, forcing t = 6, p = 20 and z = 0. The six blanks spend at least 6 degrees internally, 12 on triples and 32 on the two full and four three-vertex groups by §§35 and 55. This exceeds 48. The written exclusions remove 23, 4 and 6 cases respectively, leaving 1,526.
+---
+
+# Deleting a short-row vertex
+
+## Four centers force sixteen private vertices
+
+### 250   The equality count
+
+Use B, d and c from §42. One of the five vertices in B carries a second mark by the private cap, so c ≥ 6 and d is 38 or 39. Delete any z in B and its neighbors in Q. The four remaining members of B form an independent set of centers dominating the other 29 − deg(z) vertices of the cut. The cut has cap seven. Each center has degree at most seven. Its pocket of vertices meeting only that center has size at most four, by replacing the center by its pocket. Consequently
+
+> 2(29 − deg(z)) ≤ 4 · 7 + 4 · 4 = 44.
+
+Every degree on B is at least seven. At equality the cut H has order 26. Each center has degree seven, each pocket has four vertices, and every other vertex outside the centers meets exactly two centers. Two vertices meeting the same pair would be independent together with a pocket at one endpoint and the two unused centers. Thus all six pairs occur once. Call these six vertices the pair vertices of H.
+
+### 251   Two sevens
+
+If d = 38, two members of B have degree seven. Their neighborhoods are disjoint since each retains degree seven on deleting the other. They also miss B. Outside B and the fourteen neighbors there are fifteen vertices of degree at most eight. Hence the fourteen have degree sum at least 2e − 38 − 120, where e counts edges of Q. By §22 the two cuts together have at most 158 edges.
+
+One cut therefore has at most 79 edges. Section 255 tests exactly the required extension condition on such cuts. The bound on the two cuts uses no assumption on their isomorphism types.
+
+---
+
+# Opposite deletions
+
+## Why one special case at 80 edges suffices
+
+### 252   One seven on each side
+
+Suppose d = 39. Restore the adjacent roots v,w of §59. Let A and B be their respective five other neighbors and C the other 29 vertices. Here Q is induced on B and C. Since c = 6 there is just one edge az from A to B. Every member of B has restored degree nine. Orientation gives 45 = d + c ≤ s ≤ 45, so every member of A also has degree nine. The residual on A and C has the same e edges as Q. Both five-sets dominate C by saturation.
+
+Let U and V be the neighbors in C of z and a respectively. These independent sevens are disjoint. In Q delete z and U to give H on the B side. On the A side delete a and V to give H′. Both have the form of §250. Write Z and Z′ for their pair vertices. For x in C put δ(x) equal to nine minus its restored degree. The total on C is 261 − 2e. A vertex of U misses a, so its degree in Q is 8 − δ(x), less one more if it belongs to Z′. Using also the opposite formula gives
+
+> e(H) + e(H′) = 149 + |U ∩ Z′| + |V ∩ Z| − Σ δ(x),
+
+where the sum is over C outside U and V. Thus the total is at most 161. If both cuts have at least 80 edges, their excesses over 80 plus the two shortfalls from six in the intersections total at most one. On at least one side both numbers vanish. This gives an 80-edge cut with an independent seven containing all six pair vertices.
+
+### 253   Three pockets at a time
+
+Two pockets have joint cap four. Adjoin their pair vertex and the two unused centers. Hall's theorem gives a perfect matching between them, since a deficient subset with the opposite nonneighbors would have size at least five. Three pockets and their three pair vertices have cap six by adjoining the omitted center. The pair vertices are independent. Each can meet only the opposite pocket of the three and must meet it, since otherwise that pocket and the three pair vertices give seven independent vertices.
+
+---
+
+# Joining four triples of pockets
+
+## The external short-row exclusion
+
+### 254   A small budget for each triple
+
+For a triple write x for the number of edges between pockets and y for contacts with its three pair vertices. Deleting their neighbors from the twelve pocket vertices leaves cap three and at most eight vertices. Thus y ≥ 4. Normalize two perfect matchings to the identity. The third is a derangement by triangle freedom, with two possible cycle types. For x + 2y ≤ 26 enumerate all extra pocket edges through x = 18. An independent set of size j among the twelve must meet the neighborhoods of at least j − 3 pair vertices, since all the others can be added. This also suffices for cap six.
+
+The program short_pockets.py finds no negative gap g = x + 2y − 24. Gaps 0,1,2 give 100, 2,664 and 31,332 records before simultaneous renaming. If k counts edges among pair vertices, the four gaps sum to 2(e(H) − 76 − k). The centers supply 28 edges, each pocket edge enters twice and each contact enters once with weight two.
+
+### 255   Two finite checks
+
+Sort the four gaps by permuting the omitted centers. Normalize three matchings at one pocket. Join the triple records on the common bipartite graphs, enumerating larger gaps directly. Include every contact choice and every affordable edge between disjoint pairs consistent with triangle freedom. Test degrees and independence. Through 79 edges the first three gaps have nine possibilities. Eighteen records survive, all at 79 edges. None allows the seven neighbor rows required by §161. Thus §251 is impossible.
+
+For §252 take k = 0 and gap sum eight. Break ties by decreasing x. The first three gaps have fifteen possibilities. A pocket vertex must miss all six pair vertices. None of the 47,431 choices passing this and the degree tests has cap seven on the 22 outsiders. This excludes the short-row test externally.
+
+Lean is UNVERIFIED. The short-row enumeration and the end of the complementary-triple argument remain outside Lean. The long test, both endpoints and the general problem remain open. Both PDFs await the coordinator.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

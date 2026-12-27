@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--241}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--255}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -26,7 +26,9 @@ the singleton counts in both cases. Sections 228--235 use degree
 deficits and walk counts to remove 158 further combinations at
 126 through 130 edges. Sections 237--241 remove a further nine
 by proving that every label has at most two marks at 126 edges
-and 39 incidences.
+and 39 incidences. Sections 242--255 classify the minimum at order 22,
+reduce the long count further and give an external computational
+exclusion of the short-row alternative. Its formalization is incomplete.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -2550,7 +2552,332 @@ remaining counts for $126$ through $130$ edges are
 $495,434,332,210,99$. These are upper bounds. The endpoint lists
 are unchanged.
 
+\section*{The minimum at order 22 (Sections 242--245)}
+
+The interval scheme of Section 236 now covers the remaining three
+reported memory failures. For the cuts to $44$ and $51$ edges from
+order $15$, and to $52$ from order $16$, the respective numbers of
+searches are $7,7,5$. Splitting into $18,48,27$ parts retains
+$180,72,333$ numberings. The largest comparison counts fall from
+$392{,}723$, $1{,}668{,}627$, $750{,}434$ per search to
+$199{,}697$, $199{,}988$, $199{,}901$ per part. Actual Lean memory
+and the exit codes await verification.
+
+\begin{proposition}
+A triangle-free graph of order $22$ with independence number at
+most six has at least $60$ edges. Equality determines the graph up
+to isomorphism. If it is the remainder of a closed neighborhood
+deletion of degree at least five in a triangle-free graph of
+independence number at most seven, it has at least $61$ edges.
+\end{proposition}
+\begin{proof}
+Write $e$ for the initial size, $d$ for the deleted degree and $c$
+for the remaining size. The remaining order is at most $17$ and
+$4\le d\le6$. At these three degrees the floors for $c$ are
+$38,32,25$. Thus $2c+2d^2\ge 8d+74$. Summing as in Section 94
+gives $14\cdot 2e\ge22\cdot74$, so $e\ge59$.
+
+For $e=59,60$ we have $12\cdot 2e<22\cdot66$. Select a vertex
+with $2c+2d^2<10d+66$. The original floors leave
+$(5,31),(5,32),(6,25),(6,26)$ for $(d,c)$. The improved floor
+at order $16$ excludes $(5,31)$. At $(6,25)$ the unique graph of
+order $15$ has $82$ maximal independent sets, all of size five.
+Each misses a five-set. No five of their missed-set signatures
+are pairwise disjoint. The row argument of Section 161 rules out
+six neighbors.
+
+For each remaining cut, try $d$ independent rows with total size
+$e-d-c$, keeping multiplicity. Two rows may not miss a common
+independent five-set. At the leaves check that a set of $j$ independent
+vertices in the cut misses at most $6-j$ rows. The numbers before
+and after this final condition are as follows.
+\[
+\begin{array}{c|cc|rrr}
+ e & d & c & \text{intervals} & \text{leaves} & \text{extensions}\\\hline
+59&6&26&47&16&0\\
+59&5&32&18&0&0\\
+60&6&26&41&80&2\\
+60&5&32&17&4&4
+\end{array}
+\]
+There are seven inputs at order $15$ and five at order $16$.
+The separate replay \texttt{replay22.py} checks the lines and
+all $24$ searches, including the six bijections to the witness in
+Section 95. The largest of the $123$ intervals has $199{,}934$
+modeled comparisons.
+
+The witness has $292$ maximal independent sets, all six-sets. Form
+the list of all six-sets missed by each. No list is empty and at most
+four lists can be pairwise disjoint. Enlarging five neighbor rows
+to maximal rows gives two missing a common six-set. Together with
+the two corresponding neighbors this would give an independent
+eight, proving the last claim.
+\end{proof}
+
+For two nonadjacent degree-five vertices at order $34$ and cap eight,
+deleting the two closed neighborhoods leaves at least $22$ vertices.
+It leaves at most $22$ by Section 95 at cap six. The neighborhoods
+are disjoint, so the second vertex still has degree five after the
+first deletion. The proposition gives at least $61$ remaining edges.
+
+\section*{Rounding the missing degrees (Sections 246--247)}
+
+Let $a,b,c$ count the vertices of degrees five, six and seven in the
+residual $Q$ of order $34$. Write $E=s+2t+p-68$ for the sum of
+the excesses of label sizes above two. At $126$ edges we have
+$3a+2b+c=20$. For each vertex of degree $d$ the neighbor degrees
+sum to at most $126$ minus the closed deletion floor. This gives
+lower bounds on the sum of neighbor deficits $8-d_y$ and on the
+sum of their rounded halves $r(d_y)=\lceil(8-d_y)/2\rceil$.
+\[
+\begin{array}{c|rrrr}
+ d &5&6&7&8\\\hline
+ \text{floor}&93&83&74&65\\
+ \text{deficit}&7&5&4&3\\
+ \text{rounded sum}&4&3&2&2
+\end{array}
+\]
+Counting each rounded weight once per incident edge yields
+$10a+6b+7c\ge68+2a+b$, or $13a+9b\le72$. Also
+$7a+2b\le18$ by Section 229. Since a label has size at most
+$9-d$, we conclude
+\[
+ 13E\le 13(2a+b)\le (13a+9b)+2(7a+2b)\le108 .
+\]
+Thus $E\le8$. The test \texttt{SparseAfterRounding} uses this
+bound. The counts at $126$ through $130$ edges become
+$484,434,332,210,99$, totaling $1{,}559$.
+
+\begin{lemma}
+For $(e,E)=(126,8),(127,9),(128,8)$ the degree-six vertices are
+exactly the triples and there are no four-mark labels. The degree
+counts from five to eight are respectively
+$(0,8,4,22),(0,9,0,25),(0,8,0,26)$.
+\end{lemma}
+\begin{proof}
+In the first case $2a+b\ge8$ and $7a+2b\le18$ give $a=0$.
+The rounded bound forces $b=8$, so every six is a triple and all
+rounded neighborhood inequalities are equalities.
+
+In the other cases $272-2e=2E$. A triple uses at least two units of
+deficit and each four-mark label uses three. The latter also forces
+$133-e$ units among its five neighbors. These neighborhoods are
+disjoint and all their labels have size at most two by Section 228.
+Thus with $q$ four-mark labels the deficit is at least
+$2E+(132-e)q$. It follows that $q=0$ and only the triples have
+degree below eight, each of degree six.
+\end{proof}
+
+\section*{Two complementary pairs (Sections 248--249)}
+
+\begin{proposition}
+None of the three cases of the lemma occurs in a passing long layer.
+\end{proposition}
+\begin{proof}
+A six has at least two triple neighbors. At $126$ edges its
+neighbors supply deficit at least five, and exactly three have
+degree below eight by equality in the rounded bound. At $127$ and
+$128$ edges the required deficits are four and three and only
+sixes can supply them.
+
+Group the triples by unordered complementary pairs of labels.
+An edge between triples joins opposite sides of one such block.
+Each side has at least two copies. If one side has two, each
+opposite copy sees both. The common-neighbor bound of Section 189
+makes the block a $K_{2,2}$. If both sides have at least three
+copies, there is room for just one block and at least one side
+has four or more. For a side with $r$ copies its three private
+groups together have independence number at most $6-r$, by adding
+the copies and applying Section 35. Thus $p\le8+5=13$. But there
+are at most eight blanks and at most four doubles, so $p\ge14$.
+This leaves two blocks of four and rules out nine triples.
+
+Each of the $26$ exterior vertices sees at most one triple per
+block. Opposite sides are completely joined and vertices on the
+same side already have two common neighbors. Each eight sees a
+triple, since it needs deficit at least $64+65-e$ and at $126$
+edges only two neighbors are below eight. Each seven at $126$
+edges needs deficit four from two neighbors below eight, hence
+sees two triples. Doubles require degree at most seven, so see both
+blocks.
+
+For a side $K$ let $b(K)$ count blanks seeing its copies.
+Take the private groups on $K$, every double contained in $K$,
+and the blanks missing its two copies. This union has cap four
+by adjoining those copies. Its size is at most $13$. Every double
+is contained in a side of each block since it sees a triple there.
+Adding the inequalities for opposite sides gives
+\[
+ 2t+p+z-b(K)-b(K^c)\le26=t+p+z ,
+\]
+where $z$ counts doubles. Every blank therefore sees both blocks.
+The eight triples send exactly $32$ edges outside, so $t+z\le6$.
+
+The two distinct partitions of the six marks into triples have
+intersection cells of sizes $2,2,1,1$. Each double is one of the
+two larger cells. For a mark in such a cell the four copies of the
+two containing sides are independent with its private group and all
+doubles containing that mark. They use just four marks. Section 35
+bounds the private and double vertices there by three in total.
+The other two private groups have size at most four each.
+Hence $p+2z\le20$. Together with $t+z\le6$ this forces
+$(t,p,z)=(6,20,0)$ and equality in each group bound.
+The blanks spend at least six degrees internally, twelve on
+triples, eight per full group and four per group of three by
+Sections 35 and 55. The total is at least $50>48$.
+\end{proof}
+
+This last step is written only. The arithmetic replay
+\texttt{complementary\_triples.py} checks the degree and block
+possibilities, all $45$ pairs of partitions and the final budget.
+The additional exclusions remove $23,4,6$ cases respectively.
+The remaining counts are $461,430,326,210,99$, totaling $1{,}526$.
+
+\section*{The short-row alternative (Sections 250--252)}
+
+\begin{proposition}[External enumeration]
+No oriented short layer of Section 59 passes the saturated test.
+\end{proposition}
+\begin{proof}
+Let $B$ be the row of length five in the residual $Q$, and write
+$d$ for the sum of its five degrees, $c$ for the sum of its label
+sizes. The private cap gives $c\ge6$. By Section 42,
+$38\le d\le45-c\le39$. The set $B$ is independent and dominates
+the other $29$ vertices.
+
+Delete $z\in B$ and all its neighbors, leaving a graph $H$ of
+independence number at most seven. The remaining four centers in
+$B$ still dominate the $29-\deg_Q(z)$ outsiders in $H$. A center
+has degree at most seven. Its pocket of vertices meeting only that
+center has size at most four, since these vertices can replace the
+center in the independent four-set. Counting the outsiders twice
+gives
+\[
+  2(29-\deg_Q(z))\le4\cdot7+4\cdot4=44.
+\]
+Thus every degree on $B$ is at least seven. At equality all four
+centers have degree seven, all four pockets have size four and
+each of the six other outsiders meets a pair of centers. Repeating
+a pair would give eight independent vertices by taking both copies,
+one of the two corresponding pockets and the two unused centers.
+Consequently all six pairs occur once. Write $Z$ for the six
+pair vertices.
+
+We use two finite exclusions, detailed below. A cut $H$ of this
+form with at most $79$ edges cannot accommodate the seven neighbors
+of the deleted vertex. At exactly $80$ edges there is no such $H$
+in which $Z$ extends to an independent seven among the outsiders.
+
+If $d=38$, two centers have degree seven in $Q$. Their
+neighborhoods are disjoint since each retains degree seven on
+deletion of the other. The two neighborhoods and $B$ leave fifteen
+vertices with degrees at most eight. Writing $e=e(Q)$, the sum of
+degrees on the two neighborhoods is at least $2e-38-15\cdot8$.
+By the closed deletion identity the two cuts together have at most
+$158$ edges, contrary to the first exclusion.
+
+Suppose $d=39$. Restore the adjacent degree-six vertices $v,w$ of
+Section 59. Let $A=N(v)\setminus\{w\}$, $B=N(w)\setminus\{v\}$
+and let $C$ contain the other $29$ vertices. Then $Q$ is the
+graph on $B\cup C$. We have $c=6$, hence a unique edge $az$
+between $A$ and $B$, with $z\in B$. All vertices of $B$ have
+restored degree nine. Orientation forces $45=d+c\le s\le45$.
+All members of $A$ therefore have restored degree nine as well.
+The residual on $A\cup C$ has the same size $e$, and $A$ dominates
+$C$ by saturation.
+
+Put $U=N(z)\cap C$ and $V=N(a)\cap C$. These independent sevens
+are disjoint by triangle freedom. Delete $z,U$ on the $B$ side to
+get $H$, and $a,V$ on the $A$ side to get $H'$. Write $Z,Z'$ for
+the corresponding pair vertices. For $x\in C$, put $\delta(x)$
+equal to nine minus its restored degree. The two sides send $39$
+edges each into $C$ and $C$ has $e-39$ edges. Thus
+$\sum_C\delta=261-2e$. A vertex $x\in U$ misses $a$ and lies in
+$H'$. It has one or two neighbors in $A$, so
+\[
+  d_Q(x)=8-\delta(x)-{\bf1}_{x\in Z'} .
+\]
+Using the opposite formula on $V$, the two deletions give
+\[
+ e(H)+e(H')=149+|U\cap Z'|+|V\cap Z|-
+                \sum_{x\in C\setminus(U\cup V)}\delta(x).
+\]
+Both sizes are at least $80$ by the first exclusion. Their
+excesses over $80$, plus $6-|V\cap Z|$ and $6-|U\cap Z'|$,
+sum to at most one. On at least one side both the excess and the
+corresponding shortfall vanish. That side violates the second
+exclusion.
+\end{proof}
+
+\section*{Checking the four pockets (Sections 253--255)}
+
+Two pockets together have independence cap four. An independent
+five could be enlarged by their pair vertex and the two unused
+centers. Thus Hall's theorem supplies a perfect matching, since a
+deficient subset and its opposite nonneighbors would form such a
+five. On three pockets retain the three corresponding pair vertices.
+These fifteen vertices have cap six by adjoining the omitted center.
+The three pair vertices are independent. Each meets only the
+opposite pocket among the three, and must meet it, since otherwise
+one could take the whole pocket and all three pair vertices.
+
+Write $x$ for edges between the three pockets and $y$ for edges from
+their pair vertices to them. Deleting the neighbors of the pair
+vertices leaves at most eight of the twelve pocket vertices by the
+cap-three cutoff. Thus $x\ge12$ and $y\ge4$. Normalize the first
+two matchings to the identity. The last matching is a derangement
+because a fixed point gives a triangle. Up to simultaneous permutation
+the two cycle types are a four-cycle and two transpositions.
+
+For $x+2y\le26$, add every choice of extra edges preserving
+triangle freedom up to $x=18$. For each choice inspect every
+independent subset of $j\ge4$ pocket vertices. It must meet the
+neighborhoods of at least $j-3$ of the three pair vertices. This
+is necessary and sufficient since precisely the missed pair vertices
+can be added. The program \texttt{short\_pockets.py} finds no
+negative gap $g=x+2y-24$. At gaps $0,1,2$ it finds respectively
+$100,2664,31332$ records before restoring the simultaneous
+permutations.
+
+The four centers account for $28$ edges. If $k$ counts edges
+between pair vertices then
+\[
+  \sum g=2(e(H)-76-k).
+\]
+Each edge between pockets enters twice, and each contact with a
+pair vertex once with weight two. Order the four gaps increasingly
+by permuting the omitted centers. Call the pockets $A,B,C,D$ for
+this enumeration. Normalize the matchings $AB,AC,AD$ to the
+identity, using one representative for $ABC$ under simultaneous
+permutation and retaining all its contact masks. Join $ABD$ and
+$ACD$ on the shared relations and check $BCD$ in the resulting
+numbering. For a third gap above two enumerate all relations
+$CD$ containing a perfect matching and avoiding triangles with
+$A$ or $B$. Larger gaps use the same subset test directly. The
+two contact masks of each pair vertex must together be independent.
+
+Through $79$ edges there are nine possibilities for the first
+three gaps. Try all remaining affordable edges between pair vertices
+on disjoint pairs, testing triangle freedom. Test the degree bounds
+and independence cap. Among $133{,}765$ joins, $18$ records survive,
+all at $79$ edges. Restore the four centers and enumerate the maximal
+independent rows of $H$. For each row record the independent sevens
+it misses. A row missing none could repeat. Otherwise search for
+seven pairwise disjoint signatures as in Section 161. All $18$ fail.
+
+At $80$ edges with the prescribed independent seven we have $k=0$
+and gap sum eight. There are fifteen possible initial gap triples.
+Order ties by decreasing $x$, again by permuting omitted centers.
+Of $746{,}781$ joins, $48{,}668$ combinations survive the triangle
+checks. Require a pocket vertex missing all six pair vertices and
+enforce the degree bounds. None of the remaining $47{,}431$ passes
+the cap-seven test on the $22$ outsiders. This proves the two
+external exclusions.
+
 \medskip
-\noindent The general problem and the four layer tests remain open.
-Tranche 50 Lean is UNVERIFIED. Both updated PDFs await the coordinator.
+\noindent Tranche 51 is partial and Lean is UNVERIFIED.
+The conditional theorem still requires all four tests. The final
+short-row search and the complementary-block exclusion are outside
+Lean. The long test and both endpoints remain open, as does the
+general problem. Both PDF builds await the coordinator.
 \end{document}
