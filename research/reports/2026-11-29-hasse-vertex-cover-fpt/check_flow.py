@@ -152,7 +152,7 @@ def parse_code(text, env):
     return result
 
 
-def program(entry, *, extra=(), primitives=(), arguments=(), local_defs=()):
+def program(entry, *, extra=(), primitives=(), arguments=(), local_defs=(), constants=None):
     """Resolve the parenthesized applications, let bindings and stack arguments."""
     defs = definitions(extra)
     # Names shared by different namespaces must be resolved in the
@@ -167,6 +167,9 @@ def program(entry, *, extra=(), primitives=(), arguments=(), local_defs=()):
 
         def atom():
             word = stream.pop()
+            if word == "<" and stream[-1] == "|":
+                stream.pop()
+                return call()
             if word == "(":
                 expr = call()
                 if stream.pop() != ")":
@@ -174,6 +177,8 @@ def program(entry, *, extra=(), primitives=(), arguments=(), local_defs=()):
                 return expr
             if word in env:
                 return env[word]
+            if constants and word in constants:
+                return constants[word]
             if word in defs and not defs[word][0]:
                 return expand(word, [])
             if word.startswith("u."):
@@ -187,6 +192,15 @@ def program(entry, *, extra=(), primitives=(), arguments=(), local_defs=()):
 
         def call():
             op = stream.pop()
+            if op == "if":
+                cond = atom()
+                if not isinstance(cond, bool) or stream.pop() != "then":
+                    raise ValueError(text)
+                left = atom()
+                if stream.pop() != "else":
+                    raise ValueError(text)
+                right = atom()
+                return left if cond else right
             if op == "·":
                 return stream.pop(), stream.pop()
             if op == "r" and stream[-1] == "∘":

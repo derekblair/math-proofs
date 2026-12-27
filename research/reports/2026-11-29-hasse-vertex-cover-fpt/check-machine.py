@@ -374,7 +374,9 @@ def check_short_solves(output, prefix, charge):
         raise ValueError("missing or inconsistent short point subtotal")
     inner = re.findall(r"^Short recursive calls by subtraction (\d+)\.$", output, re.M)
     setup = 4*charge("rootCharge", 2, 3, 40) + 14
-    if len(inner) != 1 or not 0 < int(inner[0]) == prefix - fixed - setup:
+    clock = run_path(str(REPORT / "check_unit_clock.py"))
+    expected = 4*clock["unit_root"](2, 40, clock["ISOLATED"])
+    if len(inner) != 1 or int(inner[0]) != prefix - fixed - setup or int(inner[0]) != expected:
         raise ValueError("missing or inconsistent short recursive subtotal")
 
 
@@ -530,7 +532,7 @@ def source_state():
         "check_interpolation.py", "check_lagrange.py", "check-time-bounds.py",
         "check_production.py", "check_width.py", "check_root.py",
         "check_grid.py", "check_grid_setup.py", "check_grid_det.py", "check_grid_minors.py",
-        "check_grid_growth.py",
+        "check_grid_growth.py", "check_bank_profile.py", "check_unit_clock.py", "check_unit_replay.py",
         "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),

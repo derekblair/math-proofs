@@ -455,17 +455,25 @@ class ReceiptTests(TestCase):
     def test_short_solves(self):
         cost = run_path(str(Path(__file__).with_name("check_production.py")))["cost"]
         check = driver["check_short_solves"]
-        points = "Short point solves by subtraction 23683."
-        roots = "Short recursive calls by subtraction 17."
+        points = "Short point solves by subtraction 72752850."
+        roots = "Short recursive calls by subtraction 72729184."
         line = points+"\n"+roots
-        end = 33144+17
+        end = 33144+72729184
         check(line, end, cost)
-        for bad in ["", points, roots, line+"\n"+line, line.replace("17", "18"),
-                    line.replace("23683", "23682"), line.replace("17", "0")]:
+        for bad in ["", points, roots, line+"\n"+line, line.replace("184", "185"),
+                    line.replace("850", "851"), line.replace("184", "0")]:
             with self.assertRaises(ValueError):
                 check(bad, end, cost)
         with self.assertRaises(ValueError):
             check(line, end+1, cost)
+
+    def test_wrong_consistent_unit_clock(self):
+        # All subtractions agree with each other but the root is one tick too long.
+        cost = run_path(str(Path(__file__).with_name("check_production.py")))["cost"]
+        output = ("Short point solves by subtraction 72752851.\n"
+                  "Short recursive calls by subtraction 72729185.")
+        with self.assertRaises(ValueError):
+            driver["check_short_solves"](output, 33144+72729185, cost)
 
     def check_formula_rows(self, label, rows):
         def check(output, expected):
