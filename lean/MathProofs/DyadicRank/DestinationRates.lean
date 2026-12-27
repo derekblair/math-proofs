@@ -38,14 +38,14 @@ theorem Stores.put_charge (h : Stores w xs) (P : ℕ) (x : α) (hf : xs.length+1
       if w.pos.val < w.block.cap.val then 0 else relocationFee D P w.pos.val := by
   have hp := (h.put x hf).cursor
   rw [List.length_append,List.length_cons,List.length_nil] at hp
-  rw [charge,hp,charge]
+  unfold charge
+  rw [hp]
   change blockFee D P (xs.length+1) (Growth.reserve w.block w.pos x).meter = _
   simp only [Growth.reserve,before_spec,decide_eq_true_eq,h.cursor]
-  split
+  split_ifs with hn
   · simp only [blockFee]
     ring
-  · rename_i hn
-    obtain ⟨a,ha,he⟩ := h.contents
+  · obtain ⟨a,ha,he⟩ := h.contents
     have hs : a.size = xs.length := by simpa using congrArg List.length he
     exact replace_fee P h x hf (le_antisymm (hs.symm.trans_le ha.live) (le_of_not_gt hn))
 

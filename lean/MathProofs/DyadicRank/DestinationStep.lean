@@ -10,7 +10,7 @@ open Route (Input)
 open Neighbor (vertices Index)
 open Scratch (padded survey Sized)
 open Linked (Blank batch accepted)
-variable {n p : ℕ}
+variable {n : ℕ}
 
 def pair (x : Fin n) (w : Writer n) (y : Fin n) :=
   if x ≠ y then commit w (x,y) (beginRow w.data) else w
@@ -21,7 +21,9 @@ theorem pair_fold (x : Fin n) (ys : List (Fin n)) (w : Writer n) :
   | nil => rfl
   | cons y ys ih =>
     rw [List.foldl_cons,ih,offer]
-    by_cases h : x ≠ y <;> simp [pair,h,enough,emit]
+    by_cases h : x ≠ y
+    · simp [pair,h,enough,emit]
+    · simp [pair,h]
 
 structure State (n : ℕ) where
   work : Scratch.Store n

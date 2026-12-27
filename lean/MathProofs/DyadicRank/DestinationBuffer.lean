@@ -35,7 +35,7 @@ theorem Stores.put (h : Stores w xs) (x : α) (hf : xs.length+1 < 2^D) :
   have hi := h.cursor.trans hs.symm
   refine ⟨?_,a.push x,Growth.store_spec ha w.pos x hi (by rw [hs]; exact hf),?_⟩
   · have hp := advance_spec (L := D) (x := w.pos.val) (y := 1) (by rw [h.cursor]; exact hf)
-    exact hp.2.trans (by rw [h.cursor,List.length_append])
+    exact hp.2.trans (by rw [h.cursor,List.length_append,List.length_cons,List.length_nil])
   · simp [he]
 
 theorem Stores.segment (h : Stores w xs) : Segment D w.block.data 0 xs := by
