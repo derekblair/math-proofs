@@ -4,6 +4,10 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.probeBill_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.emptyProfile
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.jointProfile_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.jointProfile_sum
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.pinAnswers
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.runPins_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.activePins_iff
@@ -2837,7 +2841,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 289 && checked > 0 do
+  unless modules == 290 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
