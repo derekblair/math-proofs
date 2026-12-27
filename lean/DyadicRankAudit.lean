@@ -4,6 +4,51 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.sum_tuples
+#print axioms DyadicRank.inj_step
+#print axioms DyadicRank.Tape.jet_product
+#print axioms DyadicRank.Tape.Formula.slot_ne
+#print axioms DyadicRank.Tape.Formula.emit_length
+#print axioms DyadicRank.Tape.Formula.emit_spec
+#print axioms DyadicRank.Tape.Formula.all_cost
+#print axioms DyadicRank.Tape.Formula.all_eq
+#print axioms DyadicRank.Tape.Formula.value_gather
+#print axioms DyadicRank.Tape.Formula.size_gather
+#print axioms DyadicRank.Tape.Formula.size_gather_le
+#print axioms DyadicRank.Tape.Formula.peak_gather
+#print axioms DyadicRank.Tape.Formula.masked_combine
+#print axioms DyadicRank.Tape.Formula.value_inject
+#print axioms DyadicRank.Tape.Formula.size_inject
+#print axioms DyadicRank.Tape.Formula.peak_inject
+#print axioms DyadicRank.Sieve.Pinned.mem_allowed
+#print axioms DyadicRank.Sieve.Pinned.enough_images
+#print axioms DyadicRank.Sieve.Pinned.value_circuit
+#print axioms DyadicRank.Sieve.Pinned.circuit_size
+#print axioms DyadicRank.Sieve.Pinned.volume_le
+#print axioms DyadicRank.Sieve.Pinned.circuit_peak
+#print axioms DyadicRank.Sieve.Pinned.circuit_cost
+#print axioms DyadicRank.Sieve.Pinned.labels_product
+#print axioms DyadicRank.Sieve.Pinned.term_jet
+#print axioms DyadicRank.Sieve.Pinned.term_cast
+#print axioms DyadicRank.Sieve.Pinned.all_entries
+#print axioms DyadicRank.Sieve.Pinned.integer_entries
+#print axioms DyadicRank.Tape.Words.gate_spec
+#print axioms DyadicRank.Tape.Words.frame_save
+#print axioms DyadicRank.Tape.Words.write
+#print axioms DyadicRank.Tape.Words.advance_spec
+#print axioms DyadicRank.Tape.Words.inc_spec
+#print axioms DyadicRank.Tape.Words.pop_spec
+#print axioms DyadicRank.Tape.Words.rewind_spec
+#print axioms DyadicRank.Tape.Words.gradient_spec
+#print axioms DyadicRank.Tape.Words.frame_count
+#print axioms DyadicRank.Tape.Words.allWords_spec
+#print axioms DyadicRank.Sieve.Pinned.convertWeight_spec
+#print axioms DyadicRank.Sieve.Pinned.tapeFeed_good
+#print axioms DyadicRank.Sieve.Pinned.primes_fit
+#print axioms DyadicRank.Sieve.Pinned.tape_entry_bound
+#print axioms DyadicRank.Sieve.Pinned.tapeProfile_spec
+#print axioms DyadicRank.Sieve.Pinned.tapeProfile_sum
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeTape_spec
 #print axioms DyadicRank.Radix.Joint.seed_spec
 #print axioms DyadicRank.Radix.Joint.digit_split
 #print axioms DyadicRank.Radix.Joint.branches_spec
@@ -2885,7 +2930,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 299 && checked > 0 do
+  unless modules == 310 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

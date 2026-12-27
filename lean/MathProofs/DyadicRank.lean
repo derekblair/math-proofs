@@ -188,6 +188,17 @@ import MathProofs.DyadicRank.ProfileClasses
 import MathProofs.DyadicRank.ProfileKeys
 import MathProofs.DyadicRank.ProfileSolve
 import MathProofs.DyadicRank.ProfileOutput
+import MathProofs.DyadicRank.Formula
+import MathProofs.DyadicRank.FormulaSum
+import MathProofs.DyadicRank.CollisionFormula
+import MathProofs.DyadicRank.PairFormula
+import MathProofs.DyadicRank.PairBounds
+import MathProofs.DyadicRank.PairProfiles
+import MathProofs.DyadicRank.TapeWords
+import MathProofs.DyadicRank.TapeSweep
+import MathProofs.DyadicRank.PairWords
+import MathProofs.DyadicRank.PairRecovery
+import MathProofs.DyadicRank.PairOutput
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
