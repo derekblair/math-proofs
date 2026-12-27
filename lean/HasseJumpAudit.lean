@@ -2906,6 +2906,9 @@ open HasseJump.Clique
 #check Slots.Syntax.Compiler.number_fresh
 #check Slots.Syntax.Compiler.annotate_eq
 #check Slots.Syntax.Compiler.pts_annotate
+#check Slots.Syntax.Compiler.pinId_injective
+#check Slots.Syntax.Compiler.rowCode_injective
+#check Slots.Syntax.Compiler.sortedLine_spec
 #check Slots.Syntax.Compiler.append_block
 #check Slots.Syntax.Compiler.block_tags
 #check Slots.Syntax.Compiler.atom_spec
@@ -2914,6 +2917,7 @@ open HasseJump.Clique
 #check Slots.Syntax.Compiler.fork_row
 #check Slots.Syntax.Compiler.run_term
 #check Slots.Syntax.Compiler.read_labels
+#check Slots.Syntax.Compiler.read_bin
 #check Slots.Syntax.Compiler.bins_eq_prepare
 #check Slots.Syntax.Compiler.compiles
 #check Slots.Syntax.Compiler.correct
@@ -2940,6 +2944,13 @@ open HasseJump.Clique
 #print axioms Slots.Syntax.Compiler.number_presents
 #print axioms Slots.Syntax.Compiler.mark_term
 #print axioms Slots.Syntax.Compiler.annotate_eq
+#print axioms Slots.Syntax.Compiler.listing_set
+#print axioms Slots.Syntax.Compiler.listing_length
+#print axioms Slots.Syntax.Compiler.pinId_injective
+#print axioms Slots.Syntax.Compiler.rowCode_injective
+#print axioms Slots.Syntax.Compiler.order_perm
+#print axioms Slots.Syntax.Compiler.sortedLine_perm
+#print axioms Slots.Syntax.Compiler.sortedLine_spec
 #print axioms Slots.Syntax.Compiler.locate_eq
 #print axioms Slots.Syntax.Compiler.append_block
 #print axioms Slots.Syntax.Compiler.block_tags
@@ -2957,6 +2968,7 @@ open HasseJump.Clique
 #print axioms Slots.Syntax.Compiler.fork_row
 #print axioms Slots.Syntax.Compiler.run_term
 #print axioms Slots.Syntax.Compiler.read_labels
+#print axioms Slots.Syntax.Compiler.read_bin
 #print axioms Slots.Syntax.Compiler.bins_eq_prepare
 #print axioms Slots.Syntax.Compiler.compiles
 #print axioms Slots.Syntax.Compiler.correct

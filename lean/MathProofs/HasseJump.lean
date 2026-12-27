@@ -192,6 +192,7 @@ import MathProofs.HasseJump.SlotShadowCost
 import MathProofs.HasseJump.SlotSyntaxCompiler
 import MathProofs.HasseJump.SlotColours
 import MathProofs.HasseJump.SlotBanks
+import MathProofs.HasseJump.SlotOrdering
 import MathProofs.HasseJump.SlotBlock
 import MathProofs.HasseJump.SlotAtomic
 import MathProofs.HasseJump.SlotLocal

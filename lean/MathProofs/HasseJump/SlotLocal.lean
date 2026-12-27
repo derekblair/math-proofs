@@ -37,14 +37,14 @@ def instructions (n : ℕ) (a : Node) (l r : Frame) (Z : Pins) (u : Row) : Line 
   let i := locate l.1 xs
   let j := locate r.1 ys
   if o.1 < 2 then atom Z o.1 u else
-  if o.1 = 2 then jointLine X Y xs ys i j (changeTest (X ∪ Y) Z (shift b) u) else
+  if o.1 = 2 then sortedLine (jointLine X Y xs ys i j (changeTest (X ∪ Y) Z (shift b) u)) else
   if o.1 = 3 then unaryLine xs i (changeTest X Z (rename o.2.1 o.2.2) u) else
   unaryLine xs i (connect X (b,o.2.1) (b,o.2.2) (test u))
 
 def make (n m : ℕ) (a : Node) (l r : Frame) : Piece :=
   let s := outputSet a.2 l.2.toFinset r.2.toFinset
   let Z := ports s a.1
-  (s.toList,block m (order Z n) (instructions n a l r Z))
+  (listing s,block m (order Z n) (instructions n a l r Z))
 
 def rules : Rules := fun (k,n,m,a,l,r) =>
   if outputSet a.2 l.2.toFinset r.2.toFinset ⊆ range k then make n m a l r else ([],[],[])

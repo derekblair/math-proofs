@@ -9,7 +9,7 @@ noncomputable section
 variable {V : Type} [DecidableEq V] {t l r : Term V ℕ}
 
 def used (t : Term V ℕ) := t.verts.image t.color
-def frame (t : Term V ℕ) (m : ℕ) : Frame := (m,(used t).toList)
+def frame (t : Term V ℕ) (m : ℕ) : Frame := (m,listing (used t))
 
 theorem ports_used (t : Term V ℕ) (b : Bool) :
     ports (used t) b = pins t.verts (ink t b) := by
@@ -64,7 +64,11 @@ theorem used_bound (ok : t.Valid) (h : BoundedColours k t) : used t ⊆ range k 
     · exact old
   | link i j t ih => exact ih ok.1 h
 
-variable [Fintype V] [Nonempty V]
+variable [Fintype V]
+
+def ordered (t : Term V ℕ) (b : Bool) := order (pins t.verts (ink t b)) (Fintype.card V)
+
+variable [Nonempty V]
 
 def content (t : Term V ℕ) (b : Bool) :=
   total t.verts (ink t b) (active t (fun _ _ => False))
@@ -72,14 +76,20 @@ def content (t : Term V ℕ) (b : Bool) :=
 def valueAt (t : Term V ℕ) (b : Bool) (u : Row) := content t b (test u)
 
 theorem read_content (t : Term V ℕ) (b : Bool) :
-    Extrema.read (rowsOf (layout t b) (valueAt t b)) = content t b :=
-  read_total t.verts (ink t b) (active t (fun _ _ => False))
+    Extrema.read (rowsOf (ordered t b) (valueAt t b)) = content t b := by
+  have raw : Extrema.read (rowsOf (layout t b) (valueAt t b)) = content t b :=
+    read_total t.verts (ink t b) (active t (fun _ _ => False))
+  have perm : (ordered t b).Perm (layout t b) := order_perm _ _
+  refine Eq.trans ?_ raw
+  funext f
+  unfold Extrema.read rowsOf
+  exact ((perm.map _).map _).sum_eq
 
 def Stored (p : Plan) (t : Term V ℕ) (b : Bool) (m : ℕ) : Prop :=
-  ∀ u ∈ layout t b, Signed p (locate m (layout t b) u) (valueAt t b u)
+  ∀ u ∈ ordered t b, Signed p (locate m (ordered t b) u) (valueAt t b u)
 
 def Labels (p : Plan) (t : Term V ℕ) (b : Bool) (m : ℕ) : Tags :=
-  (layout t b).map fun u => (addr p (locate m (layout t b) u).1,u.2)
+  (ordered t b).map fun u => (addr p (locate m (ordered t b) u).1,u.2)
 
 def Done (t : Term V ℕ) (b : Bool) (p : Plan) (fs : List Frame) (s : State) : Prop :=
   ∃ (q : Plan) (m : ℕ), s = (q,frame t m :: fs,Labels q t b m) ∧
@@ -96,13 +106,13 @@ theorem finish_node (base : Keeps [] p) (ok : t.Valid) (small : BoundedColours k
     Done t b p fs (p ++ z.2.1,(p.length,z.1) :: fs,z.2.2) := by
   let f := instructions (Fintype.card V) (b,o) x y (pins t.verts (ink t b))
   have eq : rules (k,Fintype.card V,p.length,(b,o),x,y) =
-      ((used t).toList,block p.length (layout t b) f) := by
+      (listing (used t),block p.length (ordered t b) f) := by
     simp only [rules,set,ite_eq_left (used_bound ok small),make,ports_used]
     rfl
   dsimp only
   rw [eq]
-  change Done t b p fs (p ++ (block p.length (layout t b) f).1,
-    frame t p.length :: fs,(block p.length (layout t b) f).2)
+  change Done t b p fs (p ++ (block p.length (ordered t b) f).1,
+    frame t p.length :: fs,(block p.length (ordered t b) f).2)
   rw [append_block,block_tags]
   refine ⟨_,p.length,rfl,keep_batch p f _,?_⟩
   unfold Stored

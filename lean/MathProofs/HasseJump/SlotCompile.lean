@@ -46,16 +46,16 @@ theorem run_term [Nonempty V] (ok : t.Valid) (fresh : Irredundant t)
     refine Done.before ?_ both
     refine finish_node (b := b) (base.trans both) ok small (2,0,0) (frame l m) (frame r s) fs
       ?_ (fork_row ok old hr b)
-    change (used l).toList.toFinset ∪ (used r).toList.toFinset = _
-    rw [toList_toFinset,toList_toFinset,used_union ok]
+    change (listing (used l)).toFinset ∪ (listing (used r)).toFinset = _
+    rw [listing_set,listing_set,used_union ok]
   | paint i j t ih =>
     obtain ⟨q,m,out,keep,h⟩ := ih ok fresh small.1 b p base fs ts
     rw [tagged,List.foldl_append,out]
     refine Done.before ?_ keep
     refine finish_node (b := b) (base.trans keep) ok small (3,i,j) (frame t m) (frame t m) fs
       ?_ (paint_row (base.trans keep) h i j)
-    change (used t).toList.toFinset.image (Term.recode i j) = _
-    rw [toList_toFinset,used,image_image,used,Term.verts]
+    change (listing (used t)).toFinset.image (Term.recode i j) = _
+    rw [listing_set,used,image_image,used,Term.verts]
     rfl
   | link i j t ih =>
     obtain ⟨q,m,out,keep,h⟩ := ih ok.1 fresh.1 small b p base fs ts
@@ -63,26 +63,38 @@ theorem run_term [Nonempty V] (ok : t.Valid) (fresh : Irredundant t)
     refine Done.before ?_ keep
     refine finish_node (b := b) (base.trans keep) ok small (4,i,j) (frame t m) (frame t m) fs
       ?_ (link_row (base.trans keep) h fresh)
-    change (used t).toList.toFinset = _
-    rw [toList_toFinset]
+    change (listing (used t)).toFinset = _
+    rw [listing_set]
     rfl
 
-theorem read_labels [Nonempty V] (ok : t.Valid) {p : Plan} {m : ℕ}
+theorem read_labels [Nonempty V] {p : Plan} {m : ℕ}
     (h : Stored p t false m) (j : ℕ) :
-    Reads p (flags (Labels p t false m) j) (table t (fun _ _ => False) false)
+    Reads p (flags (Labels p t false m) j) (rowsOf (ordered t false) (valueAt t false))
       (fun u => if u.2 = j then 1 else 0) := by
   let wire := fun z : Row × ℤ =>
-    (addr p (locate m (layout t false) z.1).1,decide (z.1.2 = j))
-  have same : table t (fun _ _ => False) false =
-      rowsOf (layout t false) (valueAt t false) := by
-    rw [table,build_total ok]
-    rfl
-  rw [same,rowsOf]
+    (addr p (locate m (ordered t false) z.1).1,decide (z.1.2 = j))
+  rw [rowsOf]
   refine ⟨wire,?_,?_⟩
   · simp only [wire,flags,Labels,List.map_map,Function.comp_def]
   · intro z hz
     obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hz
     exact ⟨(h u hu).1.2,by simp [wire]⟩
+
+theorem read_bin [Nonempty V] {p : Plan} {m : ℕ} (h : Stored p t false m)
+    {E : V → V → Bool} (pres : t.Presents true (fun x y => E x y = true))
+    (d : V → ℕ) (hd : ∀ x y, E x y = true → d x < d y) (j : ℕ) :
+    Binary.value (bin (Fintype.card V,p,Labels p t false m) j) =
+      (univ.filter fun S => Feasible E S ∧ cardRel S = j).card := by
+  unfold bin
+  apply finish_eq (read_labels h j)
+  · have eq := histogram_ranked pres d hd j
+    rw [histogram,dite_eq_left (inferInstance : Nonempty V),table_total pres.1] at eq
+    change Sheets.polarity (Fintype.card V) *
+      Extrema.read (rowsOf (ordered t false) (valueAt t false))
+        (fun _ i => if i = j then 1 else 0) = _
+    rw [read_content]
+    exact eq
+  · exact Clique.Slots.family_bound (E := E) _ fun _ m => (mem_filter.mp m).2.1
 
 abbrev emitter : Emitter := compile rules
 
@@ -104,7 +116,7 @@ theorem bins_eq_prepare {E : V → V → Bool}
     rw [bins_ranked pres d hd,bins_eq,List.map_map]
     apply List.map_congr_left
     intro j _
-    exact CountProgram.expression pres d hd j (read_labels pres.1 stored j)
+    exact read_bin stored pres d hd j
   · letI : IsEmpty V := ⟨fun x => h ⟨x⟩⟩
     rw [run,Fintype.card_eq_zero,prepare,dite_eq_right h]
     exact ⟨rfl,rfl⟩

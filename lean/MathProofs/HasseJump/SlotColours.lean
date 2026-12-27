@@ -49,6 +49,7 @@ theorem number_edge (inj : Function.Injective c) (t : Term V K) (x y : V) :
 
 variable {t : Term V K}
 
+omit [DecidableEq K] in
 theorem number_valid (inj : Function.Injective c) (h : t.Valid) : (number c t).Valid := by
   induction t with
   | empty i => trivial

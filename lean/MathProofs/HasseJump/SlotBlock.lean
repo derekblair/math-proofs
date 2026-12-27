@@ -1,4 +1,4 @@
-import MathProofs.HasseJump.ExtremaPacketCost
+import MathProofs.HasseJump.SlotOrdering
 
 /-! # Compiling a block from its starting address
 
@@ -11,12 +11,7 @@ open Extrema Extrema.Program CountProgram CountProgram.Builder
 open scoped Classical
 noncomputable section
 
-abbrev Colour := Ink ℕ
-abbrev Pins := Finset (Pin Colour)
-abbrev Row := Key Colour
 abbrev Block := Plan × Tags
-
-def order (X : Pins) (n : ℕ) : List Row := (keys X n).toList
 
 def blank (m : ℕ) : Plan := List.replicate m []
 

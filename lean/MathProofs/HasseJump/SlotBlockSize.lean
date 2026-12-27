@@ -22,6 +22,7 @@ theorem order_bound (small : X.card ≤ 2*k) (n : ℕ) :
   let P : Measure Colour := fun _ => 0
   have h := row_bound X n P
   rw [record,List.length_map] at h
+  rw [(order_perm X n).length_eq]
   refine h.trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul ?_ ?_))
   · exact (Nat.pow_le_pow_left (Nat.add_le_add_right small 1) _).trans
       (Nat.pow_le_pow_right (by omega) small)
@@ -53,6 +54,7 @@ theorem instructions_bound {l r : Frame} (hl : l.2.toFinset ⊆ range k)
   by_cases forked : a.2.1 = 2
   · have left := ports_bound hl false
     simp only [instructions,ite_eq_right tip,ite_eq_left forked]
+    rw [(sortedLine_perm _).length_eq]
     apply (jointLine_bound _ _ _ _ _ _ _).trans
     refine (Nat.mul_le_mul (order_bound left n)
       (Nat.mul_le_mul (order_bound y n) (joint_bound left y))).trans ?_
@@ -77,12 +79,12 @@ theorem rules_bound {p : Plan} (hp : Builder.Bounded p (fanIn n k))
     let f := instructions n a l r Z
     have le : xs.length ≤ Extrema.capacity n k := order_bound (ports_bound h _) _
     have pos : 1 ≤ fanIn n k := (show 1 ≤ 2 by decide).trans (Nat.le_add_left _ _)
-    have eq : rules (k,n,p.length,a,l,r) = (s.toList,block p.length xs f) := by
+    have eq : rules (k,n,p.length,a,l,r) = (listing s,block p.length xs f) := by
       exact ite_eq_left h
     rw [eq]
     unfold ValidBlock
     dsimp only
-    rw [append_block,block_tags,toList_toFinset,length_toList]
+    rw [append_block,block_tags,listing_set,listing_length]
     refine ⟨h,(card_le_card h).trans (card_range _).le,
       hp.batch_rows pos (instructions_bound hl hr n a Z),?_,?_,?_⟩
     · rw [Builder.batch_length]
@@ -91,7 +93,8 @@ theorem rules_bound {p : Plan} (hp : Builder.Bounded p (fanIn n k))
       exact le
     · intro e he
       obtain ⟨u,hu,rfl⟩ := List.mem_map.mp he
-      have d : u.2 ∈ range (n+1) := (mem_product.mp (mem_toList.mp hu)).2
+      have d : u.2 ∈ range (n+1) :=
+        (mem_product.mp (mem_toList.mp ((order_perm Z n).mem_iff.mp hu))).2
       exact ⟨Nat.sub_le _ _,Nat.le_of_lt_succ (mem_range.mp d)⟩
   · have eq : rules (k,n,p.length,a,l,r) = ([],[],[]) := ite_eq_right h
     simp [eq,ValidBlock,hp]
