@@ -11,23 +11,28 @@ def direction : Level A B → Move
   | .right _ => .right
   | .tie _ _ => .tie
 
+/-- A direction consumes the head of each indicated list. The fallback
+for a missing head is never used on the projections of a chain. -/
+def readChain : List Move → List A → List B → Chain A B
+  | [], _, _ => []
+  | .left :: ds, a :: l, r => .left a :: readChain ds l r
+  | .right :: ds, l, b :: r => .right b :: readChain ds l r
+  | .tie :: ds, a :: l, b :: r => .tie a b :: readChain ds l r
+  | _, _, _ => []
+
+theorem readChain_spec (w : Chain A B) :
+    readChain (w.map direction) (restrictL w) (restrictR w) = w := by
+  induction w with
+  | nil => rfl
+  | cons x w ih =>
+    cases x <;> simp only [List.map_cons,direction,restrictL,restrictR,readChain,ih]
+
 theorem chain_ext {w v : Chain A B} (hl : restrictL w = restrictL v)
     (hr : restrictR w = restrictR v) (hs : w.map direction = v.map direction) : w = v := by
-  induction w generalizing v with
-  | nil => cases v <;> simp_all
-  | cons x w ih =>
-    cases v with
-    | nil => simp at hs
-    | cons y v =>
-      obtain ⟨same,tail⟩ := List.cons.inj hs
-      cases x <;> cases y <;> simp only [direction] at same <;> try contradiction
-      · obtain ⟨rfl,h⟩ := List.cons.inj hl
-        rw [ih h hr tail]
-      · obtain ⟨rfl,h⟩ := List.cons.inj hr
-        rw [ih hl h tail]
-      · obtain ⟨rfl,h⟩ := List.cons.inj hl
-        obtain ⟨rfl,k⟩ := List.cons.inj hr
-        rw [ih h k tail]
+  calc
+    w = readChain (w.map direction) (restrictL w) (restrictR w) := (readChain_spec w).symm
+    _ = readChain (v.map direction) (restrictL v) (restrictR v) := by rw [hs,hl,hr]
+    _ = v := readChain_spec v
 
 def pairTag : Option ℕ → Option ℕ → Option (Level ℕ ℕ)
   | none, none => none
@@ -90,28 +95,31 @@ theorem payment_eq (p : A → Option ℕ) (q : B → Option ℕ) (u : Chain ℕ 
     (hr : (restrictR w).filterMap q = restrictR u) :
     payment p q u z w = contribution (sees p) (sees q) (u.map direction) z w := by
   obtain ⟨l,r,s⟩ := visible_spec p q w
-  have test : visible p q w = u ↔ picture (w.map (mark (sees p) (sees q))) = u.map direction :=
-    ⟨fun e => s.symm.trans (congrArg (List.map direction) e),
-      fun e => chain_ext (l.trans hl) (r.trans hr) (s.trans e)⟩
-  by_cases h : visible p q w = u
-  · simp only [payment,contribution,if_pos h,if_pos (test.mp h)]
-  · simp only [payment,contribution,if_neg h,if_neg (mt test.mpr h)]
+  have test : visible p q w = u ↔ picture (w.map (mark (sees p) (sees q))) = u.map direction := by
+    rw [← s]
+    constructor
+    · intro e
+      rw [e]
+    · exact chain_ext (w := visible p q w) (v := u) (l.trans hl) (r.trans hr)
+  simp only [payment,contribution,test]
 
 theorem chain_mass (p : A → Option ℕ) (q : B → Option ℕ) (l : List A) (r : List B)
     (u : Chain ℕ ℕ) (z : ℤ) (hl : l.filterMap p = restrictL u) (hr : r.filterMap q = restrictR u) :
     ((weave l r).map (payment p q u z)).sum =
       (-1 : ℤ)^(free (l.map (sees p))) * (-1 : ℤ)^(free (r.map (sees q))) * z := by
-  have eq : (weave l r).map (payment p q u z) =
-      (weave l r).map (contribution (sees p) (sees q) (u.map direction) z) := by
-    apply List.map_congr_left
-    intro w hw
-    obtain ⟨left,right⟩ := (weave_spec w l r).mp hw
-    exact payment_eq p q u z w (by rw [left,hl]) (by rw [right,hr])
-  rw [eq]
-  exact weave_mass _ _ _ _ _ _ (by rw [pin_list,hl,(directions u).1])
-    (by rw [pin_list,hr,(directions u).2])
+  have leftPins : pins (l.map (sees p)) = lefts (u.map direction) := by
+    rw [pin_list,hl,(directions u).1]
+  have rightPins : pins (r.map (sees q)) = rights (u.map direction) := by
+    rw [pin_list,hr,(directions u).2]
+  refine Eq.trans ?_ (weave_mass (sees p) (sees q) l r (u.map direction) z leftPins rightPins)
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro w hw
+  obtain ⟨left,right⟩ := (weave_spec w l r).mp hw
+  exact payment_eq p q u z w (by rw [left,hl]) (by rw [right,hr])
 
 end URMSignedRank.Fiber
+#print axioms URMSignedRank.Fiber.readChain_spec
 #print axioms URMSignedRank.Fiber.chain_ext
 #print axioms URMSignedRank.Fiber.visible_spec
 #print axioms URMSignedRank.Fiber.pin_list
