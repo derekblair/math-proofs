@@ -76,7 +76,7 @@ theorem report_correct {P : Poset} {u : Term (Fin P.code.N) K}
   have h : u.Presents true (fun x y => coversB P.code.rel x y = true) :=
     ⟨pres.1,pres.2.1,fun x y => (pres.2.2 x y).trans (coversB_eq_true P.code.rel).symm⟩
   simp only [report,prepare_card,top_ranked h d hd]
-  refine ⟨?_,jump_eq pres⟩
+  refine ⟨?_,jump_eq (P := P) pres⟩
   simpa only [Fintype.card_fin] using bins_covers pres
 
 end

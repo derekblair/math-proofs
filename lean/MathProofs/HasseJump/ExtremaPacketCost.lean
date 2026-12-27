@@ -30,7 +30,7 @@ private theorem size_of_bounds {n k L : ℕ} {p : Plan} {xs : Tags}
     apply listBudget_bound count
     intro e he
     obtain ⟨a,b⟩ := tags e he
-    rw [csize_prod,csize_nat,csize_nat]
+    change e.1 + 1 + (e.2 + 1) + 1 ≤ _
     omega
   simp only [budget,csize_prod,csize_nat]
   exact Nat.add_le_add_right (Nat.add_le_add_left

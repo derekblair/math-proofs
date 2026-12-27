@@ -49,6 +49,7 @@ theorem evaluate_eq (h : t.Presents true (fun x y => C x y = true))
 def probe {W : Type} [Fintype W] (owner : W → V × Bool) (t : Term V K) :=
   decorate owner (univ : Finset W).toList t
 
+omit [Fintype V] in
 theorem probe_ranked {W : Type} [DecidableEq W] [Fintype W] (owner : W → V × Bool)
     (h : t.Presents true (fun x y => C x y = true))
     (d : V → ℕ) (hd : ∀ x y, C x y = true → d x < d y) :

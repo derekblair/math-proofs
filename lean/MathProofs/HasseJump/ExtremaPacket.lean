@@ -98,7 +98,7 @@ private theorem empty_bin (j : ℕ) :
     have skip : flags [(0,0)] j = [(0,false)] := by simp [flags,Ne.symm e]
     rw [ite_eq_right e]
     change (value (finish 0 [] (flags [(0,0)] j)) : ℤ) = 0
-    rw [skip,none,Int.natCast_zero]
+    rw [skip,none,Nat.cast_zero]
 
 variable {t : Term V K} {E : Sheets.Arcs V}
 
