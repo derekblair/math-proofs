@@ -1,4 +1,4 @@
-import HasseMinorSigns
+import HasseEdgeCurves
 
 /-! An integer check for a selection of up to two grid columns.
 Every appended minor has order at most three. The same check works
@@ -31,15 +31,15 @@ private def checkCurve (n : ℕ) (A : ℕ → ℕ → ℕ → ℤ) : Bool :=
   decide (f 2 ≠ 0 ∧ f 3 ≠ 0 ∧ f 4 ≠ 0 ∧ 0 < f 5 * f 5) &&
     (List.range (n+1)).all (fun j => decide (0 ≤ f 5 * difference j f 5))
 
-private theorem curve_ne {n : ℕ} (hn : n ≤ 3) (A : ℕ → ℕ → ℕ → ℤ)
+private theorem small_curve {n : ℕ} (hn : n ≤ 3) (A : ℕ → ℕ → ℕ → ℤ)
     (ok : checkCurve n A = true)
-    (step : ∀ i j a, A (a+1) i j - A a i j = A 1 i j - A 0 i j)
-    (t : ℕ) (ht : 2 ≤ t) : detCurve n A t ≠ 0 := by
+    (step : ∀ i j a, A (a+1) i j - A a i j = A 1 i j - A 0 i j) : GridCurve n A := by
   simp only [checkCurve, smallDet_eq n hn, Bool.and_eq_true, decide_eq_true_eq,
     List.all_eq_true] at ok
   have row : SignRow 5 n A := by
     refine ⟨ok.1.2.2.2, fun j hj => ?_⟩
     exact ok.2 j (List.mem_range.mpr (by omega))
+  refine ⟨fun t ht => ?_, (row.propagate step (by decide : 5 ≤ 21)).2⟩
   rcases (show t = 2 ∨ t = 3 ∨ t = 4 ∨ 5 ≤ t by omega) with rfl | rfl | rfl | late
   · exact ok.1.1
   · exact ok.1.2.1
@@ -68,14 +68,14 @@ private theorem sample_step (i j a : ℕ) :
 
 /-- Read the six row bits after all c column bits, even if most of
 the columns were skipped. The free row is appended last. -/
-theorem edge_checked_round (t c : ℕ) (ht : 2 ≤ t) (w : List ℕ)
+theorem edge_small_round (c : ℕ) (w : List ℕ)
     (len : w.length = c+6) (bits : ∀ d ∈ w, d < 2)
     (size : (picks w 0 c).length ≤ 2) (checked : checkEdgeRows (picks w 0 c) = true)
     (same : (picks w 0 c).length = (picks w c 6).length) :
-    (Matrix.of fun i j : Fin (picks w 0 c).length =>
-      sub (pt (acceptZ 2) powerZ t) (picks w c 6) (picks w 0 c) i j).det ≠ 0 ∧
-    ∀ k ∈ skips w c 6, (Matrix.of fun i j : Fin ((picks w 0 c).length+1) =>
-      augSub (pt (acceptZ 2) powerZ t) (picks w c 6) (picks w 0 c) k i j).det ≠ 0 := by
+    GridCurve (picks w 0 c).length
+      (fun t => sub (pt (acceptZ 2) powerZ t) (picks w c 6) (picks w 0 c)) ∧
+    ∀ k ∈ skips w c 6, GridCurve ((picks w 0 c).length+1)
+      (fun t => augSub (pt (acceptZ 2) powerZ t) (picks w c 6) (picks w 0 c) k) := by
   have dim : (w.drop c).length = 6 := by rw [List.length_drop, len]; omega
   have ds : ∀ d ∈ w.drop c, d < 2 := fun d h => bits d (List.mem_of_mem_drop h)
   have idx := rank_lt ds
@@ -90,18 +90,29 @@ theorem edge_checked_round (t c : ℕ) (ht : 2 ≤ t) (w : List ℕ)
     simp only [skips, Nat.zero_add, List.getD_eq_getElem?_getD, List.getElem?_drop]
   simp only [checkMask, rows, free, ite_eq_left same, Bool.and_eq_true, List.all_eq_true] at ok
   constructor
-  · refine curve_ne (n := (picks w 0 c).length) (by omega)
-      (fun b => sub (sample b) (picks w c 6) (picks w 0 c)) ok.1 ?_ t ht
+  · refine small_curve (n := (picks w 0 c).length) (by omega)
+      (fun b => sub (sample b) (picks w c 6) (picks w 0 c)) ok.1 ?_
     intro i j a
     unfold sub
     exact sample_step _ _ _
   · intro k hk
-    refine curve_ne (n := (picks w 0 c).length+1) (by omega)
-      (fun b => augSub (sample b) (picks w c 6) (picks w 0 c) k) (ok.2 k hk) ?_ t ht
+    refine small_curve (n := (picks w 0 c).length+1) (by omega)
+      (fun b => augSub (sample b) (picks w c 6) (picks w 0 c) k) (ok.2 k hk) ?_
     intro i j a
     by_cases hj : j = (picks w 0 c).length
     · simp [augSub, hj]
     · simp only [augSub, ite_eq_right hj]
       exact sample_step _ _ _
+
+theorem edge_checked_round (t c : ℕ) (ht : 2 ≤ t) (w : List ℕ)
+    (len : w.length = c+6) (bits : ∀ d ∈ w, d < 2)
+    (size : (picks w 0 c).length ≤ 2) (checked : checkEdgeRows (picks w 0 c) = true)
+    (same : (picks w 0 c).length = (picks w c 6).length) :
+    (Matrix.of fun i j : Fin (picks w 0 c).length =>
+      sub (pt (acceptZ 2) powerZ t) (picks w c 6) (picks w 0 c) i j).det ≠ 0 ∧
+    ∀ k ∈ skips w c 6, (Matrix.of fun i j : Fin ((picks w 0 c).length+1) =>
+      augSub (pt (acceptZ 2) powerZ t) (picks w c 6) (picks w 0 c) k i j).det ≠ 0 := by
+  obtain ⟨raw,aug⟩ := edge_small_round c w len bits size checked same
+  exact ⟨raw.1 t ht, fun k hk => (aug k hk).1 t ht⟩
 
 end HasseCounting.Stack.Minor
