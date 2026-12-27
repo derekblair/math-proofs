@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 196 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 200 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 67 · PARTIAL · Lean UNVERIFIED.** Three further exclusions leave **1,415** long-row combinations in source, or **1,408** with §§263–264. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-67) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §395.
+**Tranche 68 · PARTIAL · Lean UNVERIFIED.** Two further exclusions at 127 edges leave **1,413** long-row combinations in source, or **1,406** with §§263–264. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-68) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §403.
+
+## Four spare degrees at 127 edges
+
+[Sections 396–403](paper.md) bound the incidence count by 47 when there are seven excess marks and at least two doubles. A double missing all seven triples gives at most 46. A triple missing them leaves all other labels covered by two partitions in the cases needed to exclude 48. If every positive vertex meets a triple, counting the double labels on the path and two isolated edges gives the same bound of 47.
+
+This excludes (t,p,s) = (2,23,48) and (3,21,48). At 47 the [conditional theorem](../../lean/MathProofs/Erdos151/RamseySpareTests.lean) requires the path and two isolated edges or a triple with no triple neighbor. The remaining combinations satisfy necessary conditions only. See the [supplement](active-transfers.tex), [independent replay](checks/README.md#four-spare-degrees-at-127-edges) and [verification record](../../VERIFY-179.md#tranche-68-2026-12-27).
 
 ## Isolated edges and repeated contacts
 
@@ -10,7 +16,7 @@
 
 At (5,22,39) the positive vertices are three triples and four doubles. Sections 390–394 show that the triples must span one edge. A double shared with the third triple would then force a degree above the available bound. This excludes the combination at both 129 and 130 edges.
 
-The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyRepeatTests.lean) retains all earlier long-row restrictions. The counts give necessary conditions only. See the [supplement](active-transfers.tex), [independent replay](checks/README.md#isolated-edges-and-repeated-contacts) and [verification record](../../VERIFY-179.md#tranche-67-2026-12-27).
+At tranche 67 the [conditional theorem](../../lean/MathProofs/Erdos151/RamseyRepeatTests.lean) retained 1,415 long-row combinations in source, or 1,408 with the separate external exclusions. The counts give necessary conditions only. See the [supplement](active-transfers.tex), [independent replay](checks/README.md#isolated-edges-and-repeated-contacts) and [verification record](../../VERIFY-179.md#tranche-67-2026-12-27).
 
 ## A repeated pair and a four-cycle
 

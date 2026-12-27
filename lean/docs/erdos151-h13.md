@@ -2,6 +2,29 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 53](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 68 · PARTIAL · Lean UNVERIFIED
+
+[Sections 396–403](../../preprints/erdos151-h13/paper.md) exclude (t,p,s) = (2,23,48) and (3,21,48) at 127 edges. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §403. The [verification record](../../VERIFY-179.md#tranche-68-2026-12-27) lists the pending bakkie checks.
+
+### Four Lean hypotheses after tranche 68
+
+[RamseySpareTests](../MathProofs/Erdos151/RamseySpareTests.lean) gives `Erdos151.bound_from_spare` for K₄-free hosts of order at least 63 satisfying H13. The predicate `sparePass` retains [`repeatPass`](../MathProofs/Erdos151/RamseyRepeatTests.lean). At 127 edges with s + 2t + p = 75 and t + p ≤ 25, it requires s ≤ 47. Equality requires a path on three triples and two isolated edges or a triple with no triple neighbor. All four hypotheses and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches in §255 with the three-pocket inequality supplied. |
+| 126–130, long | `MarkSums.SparseAfterSpare` | 1,413 combinations in source, 1,406 with the external exclusions of §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Four spare degrees at 127 edges
+
+1. [RamseySpareMiss](../MathProofs/Erdos151/RamseySpareMiss.lean) accounts for all four spare degrees in the closed neighborhood of a vertex with at least two marks and no triple neighbor. When that vertex is a triple, every double has a second triple neighbor.
+2. [RamseyThreeMiss](../MathProofs/Erdos151/RamseyThreeMiss.lean) and [RamseyMissCenters](../MathProofs/Erdos151/RamseyMissCenters.lean) use three doubles to force uniqueness and cover every other label by two partitions. The general lemmas in [RamseyMissingTriple](../MathProofs/Erdos151/RamseyMissingTriple.lean) and [RamseyDoubleBlocks](../MathProofs/Erdos151/RamseyDoubleBlocks.lean) also serve the earlier four-double proofs. [RamseyMissedDoubleLimit](../MathProofs/Erdos151/RamseyMissedDoubleLimit.lean) needs only two doubles to give s ≤ 46 when a double misses the triples.
+3. For a path and two isolated edges, [RamseyForkCells](../MathProofs/Erdos151/RamseyForkCells.lean) shows that overlapping pairs coincide. [RamseyForkBalance](../MathProofs/Erdos151/RamseyForkBalance.lean) counts every copy of every pair, giving p + 2D ≤ 26 for D doubles when a pair lies in the center label. [RamseyForkSlots](../MathProofs/Erdos151/RamseyForkSlots.lean) records which double contains a mark with a smaller private group in the other case. [RamseyForkFull](../MathProofs/Erdos151/RamseyForkFull.lean) gives p ≤ 22 for every such path with at least two doubles.
+4. With two doubles and p ≥ 23, [RamseyMissedSides](../MathProofs/Erdos151/RamseyMissedSides.lean) shows that the two pairs determine the partition at a missed triple. Every other occupied block needs at least three triples. [RamseyMissedTripleLimit](../MathProofs/Erdos151/RamseyMissedTripleLimit.lean) covers the remaining labels by two partitions and gives s ≤ 44 + 3.
+5. `SparseAfterSpare.reduce` combines these bounds. The [independent replay](../../preprints/erdos151-h13/checks/README.md#four-spare-degrees-at-127-edges) finds (3,22,47) and (4,20,47) at equality in this branch. All counts give necessary conditions only.
+
 ## Tranche 67 · PARTIAL · Lean UNVERIFIED
 
 [Sections 388–395](../../preprints/erdos151-h13/paper.md) exclude (t,p,s) = (2,24,47) at 128 edges and (5,22,39) at 129 and 130. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §395. See the [verification record](../../VERIFY-179.md#tranche-67-2026-12-27) for the pending bakkie audit.
