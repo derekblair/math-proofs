@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--305}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--315}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -41,6 +41,8 @@ reduce the private count at six blanks and $39$ incidences
 by charging repeated double labels. Sections 298--305 exclude the
 two remaining private counts. Every passing long layer with at
 least six blanks therefore needs at least forty incidences.
+Sections 306--315 use degree deficits to exclude five more
+combinations with four or five blanks at $39$ incidences.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -3873,9 +3875,165 @@ $1502$ or $1483$ with Sections 260--264. These are necessary
 conditions. The endpoint lists remain at $31$ and three, or
 $28$ and three with external exclusions.
 
+\section*{Degree deficits at 39 incidences (Sections 306--315)}
+
+\begin{lemma}
+In the residual $Q$ on $34$ vertices with $e\le129$ edges there
+are at most two vertices of degree five. If $e\le128$, every
+vertex has a neighbor of degree less than eight.
+\end{lemma}
+
+\begin{proof}
+Let $f$ count vertices of degree five and $z$ count ordered
+edges among them. Their open neighborhoods are disjoint.
+For adjacent centers use triangle freedom. For nonadjacent
+centers use Section 189, since the two closed neighborhoods
+have size six each and their union has size at least twelve.
+Thus $z\le f$ and $z$ is even.
+
+Call $8-d$ the deficit at degree $d$. Each of the $f$
+neighborhoods has degree sum at most $e-93$ by Section 228.
+The $f-z$ unmatched centers contribute three each outside their
+union. Therefore
+\[
+   f(133-e)+3(f-z)\le272-2e .
+\]
+For $f\ge4$ the first term suffices for a contradiction.
+For $f=3$ use $z\le2$ to get an excess of at least $130-e$.
+For the second assertion, the sum of neighbor deficits at degree
+$d$ is at least $8d-e$ plus the deletion floor. At $e=128$
+the floors $93,83,74,65$ give $5,3,2,1$ respectively for
+$d=5,6,7,8$.
+\end{proof}
+
+\begin{proposition}
+Suppose a long layer passes at $s=39$ and $e\le128$.
+If $t=5$ then $20\le p\le21$. If $t=4$ and $e\le127$
+then $p\le23$.
+\end{proposition}
+
+\begin{proof}
+Let $U$ consist of the $u=34-t-p$ vertices with at least two
+marks. Use the total charge $q$ of Section 220 and write $G$
+for the sum of the gains in Section 238. The gain on $U$ is
+twice the charge. Outside $U$ each unit of deficit gives at
+least three units of gain. By the lemma the deficit on $U$
+is at most $2u+2$, so
+\[
+  G\ge2q+3\max(272-2e-2u-2,0).
+\]
+Let $D$ consist of the blanks and put $x=2e(D)$. As in
+Section 290 let $F$ sum their degrees, $P$ sum the label
+sizes of their neighbors and $R$ sum the positive weights on
+those contacts. Choose a deficient neighbor for each blank.
+Each choice in $U$ contributes at least one to $R$. Outside
+$U$ each chosen vertex contributes at least three to $G$ and
+can serve at most three blanks, since its blank neighbors are
+independent. Hence $R+G\ge t+2q$.
+
+We have $F+R=P+x$ and $2J^*=x-2R$. In Sections 165--166
+retain $G$ and the exact contribution $J^*$ of Section 180.
+This gives $w/2+J^*\ge520+9t-14\cdot39+G$. Using $F\le8t$
+yields the two bounds
+\[
+\begin{aligned}
+ w+x&\ge18t-52+2(R+G),\\
+ w&\ge10t-52+P+R+2G .
+\end{aligned}
+\]
+
+\paragraph{Three marks beyond two per vertex of $U$.}
+For $(t,p)=(4,24)$ or $(5,22)$, the weight on $U$ totals
+$u+3$, with $u=6$ or $7$. If a vertex carries four marks and
+has $h$ positive neighbors, Section 283 gives $p+2h\le26$.
+Erasing it gives $2w\le u^2+12h$, so $w\le24$ or $36$.
+Otherwise there are three triples. Section 233 bounds their
+degree sum in $U$ by $u+q$. The remaining three or four doubles
+span at most four or eight ordered edges. In both profiles
+\[
+    w\le 8t-4+4q .
+\]
+At $(4,24)$ and $e\le127$ we have $P\ge24$ and $G\ge12+2q$,
+giving $w\ge36+4q$. At $(5,22)$ Section 188 gives $P\ge34$,
+so $w\ge32+(R+G)+G\ge37+4q$. Both are impossible.
+The earlier bounds $p\le24$ and, at $t=5$, $p\le22$
+now give the asserted upper bounds.
+
+\paragraph{The five blanks.}
+At $t=5$ we have $p\ge19$ by $s+2t+p\ge68$. Some private
+group has size four. Every independent subset of $D$ sees
+at least its size in distinct members of that group, since
+adjoining all missed members gives an independent set of size
+at most four by Section 35. We claim $x\le10$. If every
+degree in $D$ is at most two this follows by summing.
+Otherwise a blank sees three other blanks, the maximum.
+Its neighbors are independent and the remaining two blanks
+are independent. Their two sets of contacts in the private
+group overlap. The common contact prevents at least one of
+the six crossing edges.
+
+\paragraph{Ten doubles.}
+Suppose $p=19$. All ten positive vertices are doubles, so
+$M=2e(U)=w$. We have
+\[
+   M+x\ge38+2(R+G),\qquad R+G\ge5,\qquad M\ge38 .
+\]
+Let $S$ sum the degrees in $Q$ of the ten vertices. At
+internal degree $n$ and ambient degree $d=5,6,7$ we have
+\[
+   32\le4d+n(7-d)+3\max(4-n,0)+n .
+\]
+Sum and use Section 302. The deficit outside $U$ is
+$192-2e+S$. Thus
+\[
+  6M+320\le290+4S,\qquad G\ge3(192-2e+S).
+\]
+It follows that $9M-339\le2G\le M-28$, giving $M=38$,
+$x=10$, $R+G=5$ and $S\ge65$. The outside bound forces
+$e=128$, $S=65$ and $G\ge3$. Hence $R\le2$ and
+$P=F+R-x\le32$.
+
+\paragraph{The two blanks touched by a repeated pair.}
+Distinct labels would give $3M\le102$ by Section 301.
+Take two copies of one pair, let $g$ count private vertices
+on the two marks and let $c$ count contacts of the two copies
+with blanks. The two groups together with all blanks missed by
+both copies have order at most eight by Section 291. Each
+row costs at least five contacts, and at least its private
+count plus two. Therefore
+\[
+    g-3\le c\le R\le2,\qquad
+    32\ge P\ge10+(19-g)+8=37-g .
+\]
+We obtain $g=5$, $c=R=2$, with exactly five contacts on
+each of the two rows.
+
+Let $B$ be the blanks touched by either copy. No other blank
+has a positive neighbor, since the two copies use all of $R$.
+Each missed blank sees a deficient vertex contributing at
+least three to $G$. Since $G\le5$, all these blanks share a
+neighbor and are independent. There are at most three of them,
+so $|B|=2$. If $B$ spans an edge there are at most three
+crossing edges by triangle freedom, contradicting $x=10$.
+Thus $B$ is independent. The larger private group on the two
+marks has size at least three, so it meets a neighbor of some
+blank in $B$ by Section 35. This blank already sees a double
+on the same row. The other four blanks each see the row,
+giving at least six contacts, a contradiction.
+\end{proof}
+
+The replay \texttt{deficient\_blanks.py} checks the degree and
+contact arithmetic, the five-vertex graphs with a full private
+group and the $3003$ possible sets of ten distinct double labels.
+The new bounds remove three combinations at $127$ edges and two
+at $128$. The long test retains $449,424,321,207,96$ combinations
+in source at $126$ through $130$ edges, totaling $1497$ or $1478$
+with Sections 260--264. These are necessary conditions only.
+The endpoint counts are unchanged.
+
 \medskip
-\noindent Tranche 58 is partial and Lean is UNVERIFIED.
+\noindent Tranche 59 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds.
+coordinator builds through Section 315.
 \end{document}
