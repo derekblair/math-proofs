@@ -6817,9 +6817,9 @@ uniform saving over the guarded solver.
 
 Sections 125--128 are \textbf{PARTIAL}. Lean is
 \textbf{UNVERIFIED}. Sections 129--132 replace the full stack
-by a reusable array and count its transfers. Discovering the
-pairs, constructing the program and the rank-dependent rate
-remain open.
+by a reusable array and count its transfers. Sections 133--140
+supply the programs and find the pairs. The rank-dependent
+rate remains open.
 \endgroup
 
 \page{A reverse pass for each summand}
@@ -7195,10 +7195,188 @@ five gave $393\,216$ matching entries using dirty stores.
 
 Sections 133--136 are \textbf{PARTIAL}. Lean remains
 \textbf{UNVERIFIED}. The bounds start from the retained pair
-formulas. Discovering the pairs, building and traversing the
-formula representation with explicit memory and control,
-physical allocation, decoding and wiring remain open. The
-walk count can be cubic. The rank-dependent profile rate and
-end-to-end bit time remain open.
+formulas. Sections 137--140 supply them from unsorted lists.
+\endgroup
+
+\page{Finding the pairs by directed walks}
+\begingroup\small
+The test of Section 125 describes a subset of all $n^2$ pairs.
+At positive arity a retained pair must be the ends of a walk.
+We can start with the walks and examine only the endpoints
+they reach. The order of the input lists is arbitrary.
+
+\head{Removing repeated arcs.}
+Build a single panel with all vertex identifiers on both axes.
+The mask accepts every target. Scan each raw row from its tail
+and prepend a key only on its first insertion into the row
+dictionary. The resulting list $L_x$ contains every distinct
+successor of $x$ once, in order of last occurrence. The panel
+retains each such list for reuse as a second row
+(\code{keys\_spec}, \code{mem\_keys}).
+
+\head{Expanding a row.}
+For each $x$ in increasing order, form a list of events
+\[
+ E_x=\big[(a,y):a\in L_x,\ y\in L_a\big]
+\]
+in the indicated nested order. The lists for different $a$
+have disjoint first coordinates. Within one list the second
+coordinates are distinct. Thus no event repeats for this $x$.
+Counting first by $x$ and then by $a$ gives
+\[
+ \sum_x |E_x|=\sum_x\sum_{a\in L_x}|L_a|
+             =\sum_a d^-(a)d^+(a)=W .
+\]
+This equality includes walks returning to $x$ and walks using
+loops (\code{events\_spec}, \code{events\_total}).
+
+\head{Indexing the images.}
+Process $E_x$ from its tail, using an initially empty binary
+trie keyed by $y$. Skip the event if $a=x$ or $a=y$.
+Otherwise prepend $a$ to the bucket at $y$. On changing an
+empty bucket also prepend $y$ to a list of touched keys.
+A write preserves the reads at every other key. Hence a key
+occurs in this list exactly once if its bucket is nonempty,
+and never otherwise. A second insertion of the same image
+would require the event $(a,y)$ twice. The final bucket
+therefore lists $S_{xy}$ without repetition, also for $x=y$
+(\code{group\_indexed}, \code{bucket\_spec}).
+\endgroup
+
+\page{Which endpoints need a threshold test?}
+\begingroup\small
+\head{Selection.}
+For $p>0$ visit only the touched keys. Discard $y=x$.
+Read up to $p$ cells of the bucket and accept if the list
+has at least that many entries. Keep the entire list on
+success, including every cell beyond the tested prefix.
+Every bucket of size at least $p$ was touched. Conversely
+every retained list represents a distinct eligible pair
+(\code{enough\_iff}, \code{mem\_ends}, \code{discover\_spec}).
+
+At $p=0$ skip the panel and all walks. Enumerate all distinct
+ordered pairs and attach empty lists. Section 125 uses the
+empty product for these pairs, regardless of their actual
+buckets. This branch charges $1+2n+n^2(h+5)$, where
+$h=\lceil\log_2 n\rceil$ with $h=0$ at $n=0$.
+
+\head{Discovery charge for positive arity.}
+Let $m'$ count raw entries, $m_0=\sum_x |L_x|$, and $T$
+count touched keys over the source rows, including diagonals.
+The panel charge $P_0$ obeys
+\[
+ P_0\le(n+m')\big[3(h+1)+1\big]+n(h+2).
+\]
+Reserve $h+1$ positions per trie operation. The schedule is
+\[
+\begin{aligned}
+ D={}&P_0+1+n(h+6)+m_0(h+4)\\
+     &+W\big[4(h+1)+8\big]+T\big[2(h+1)+p+6\big].
+\end{aligned}
+\]
+The first row pays for the panel, final test, source reads
+and second-row reads. Each event allows two identifier tests,
+a bucket read and write, and list operations. Each touched key
+allows a diagonal test, a read, the prefix test and list
+operations. These are logical allowances with pattern parameter
+$p$ fixed (\code{discover\_positive}).
+
+Substitute the panel bound, $m'\ge m_0$ and $W\ge T$ to obtain
+$\overline D$ (\code{discover\_le}). The output lists use
+$e+\sum_{x,y\ {\rm retained}}|S_{xy}|=V\le 2W$ records,
+counting one per pair and one per image. This excludes the
+panel and temporary events and buckets (\code{discover\_space}).
+\endgroup
+
+\page{Building the formulas in list order}
+\begingroup\small
+\head{Two orders of summation.}
+The recurrence of Section 125 now takes its images directly
+from each retained list. In a collision sum enumerate the
+remaining role indices in increasing order. In either sum
+the empty list gives the literal zero. For a nonempty list,
+put the sum of its tail on the left and its head term on
+the right. The emitter thus visits the terms from last to
+first. The outer loop over endpoint pairs keeps the order
+in which the pairs were discovered.
+
+\head{What changes with the order?}
+The trees and their instruction streams may change.
+For terms $f_i$ on a list without repetitions, let $l_i$ be
+the instruction count and $u_i$ the greatest scratch offset.
+The list sum has instruction count and greatest offset
+\[
+ 1+\sum_i(l_i+1),\qquad
+ \max\big(\{0\}\cup\{u_i+1:i\text{ on the list}\}\big).
+\]
+The first identity charges the initial zero and one addition
+per term. For the second, the left sum starts at the old
+offset and the term on the right starts one higher.
+The only new literal is zero. These observations and
+commutativity of addition show that an enumeration change
+preserves the value over every commutative ring, both size
+parameters and the restriction on literals
+(\code{reorders\_gather}).
+
+Induct on the number of remaining roles. The free term uses
+the image list and one shorter recursion. Every collision term
+uses a shorter recursion on the merged weights. Applying the
+preceding argument at both sums gives the same properties for
+the full injection expression (\code{injectList\_spec}).
+Multiplying by the two endpoint leaves preserves them.
+
+In particular, evaluate at the marked dual inputs of
+Section 125. Summing over the actual pair list gives the
+same dual value as the original circuit (\code{Covers.value}).
+The measured capacity and the survey charge agree exactly
+with Section 134 since the maximum, sum of lengths and
+number of terms are unchanged (\code{Covers.depth},
+\code{Covers.measure}).
+\endgroup
+
+\page{Signed profiles starting from raw lists}
+\begingroup\small
+\head{Sharing the trees.}
+Materialize the list of trees once. Write $F_0$ for the
+number of nodes in these trees plus one list cell per pair.
+Every node needs at least one instruction, so
+$F_0\le l'+e\le C_p V$ (\code{Covers.space}).
+Count a write, a survey read and one emission read per prime
+for each of these records. For $k$ primes this adds
+$(2+k)F_0$ logical transfers.
+
+At each prime the segment invariant adds the contributions
+in discovery order. Its final scaled adjoints are those of the
+original circuit. The program body has the same allowance
+$G_*$ as in Section 135 (\code{Covers.sweep\_spec}).
+For loopless lists and the signed bound of Section 128,
+add to Section 136's charge
+\[
+ \overline D+(2+k)(l'+e),
+\]
+using the zero-arity charge from Section 138 when appropriate.
+Each output row sums to the literal injection total. Section
+120's copy fee delivers the dense signed matrix
+(\code{walkProfile\_spec}, \code{walkProfile\_sum},
+\code{writeWalks\_spec}). For $p>0$, $2C_pW$ bounds $l'+e$
+in the tree, setup and body charges together
+(\code{walkLimit\_degree}).
+
+\head{Finite checks.}
+On the 25 signed examples, five used the zero-arity branch.
+The other inputs gave $1\,038$ walks and 398 touched keys.
+Discovery used $39\,291$ units against a bound of $50\,997$
+over all inputs. The trees and list cells totaled $66\,280$
+records. All 420 signed entries and 94 row sums agreed with
+direct enumeration. The checker also compared 5,264 discovery
+cases allowing loops and repetitions, and repeated the
+$393\,216$ modular comparisons of Section 136.
+
+Sections 137--140 are \textbf{PARTIAL}. Lean remains
+\textbf{UNVERIFIED}. Record charges exclude physical layout,
+address conversion, traversal stacks, decoding and wiring.
+Producing the merged rows and controlling the tree builder
+still need bit costs. The walk count can be cubic. The fast
+rank-dependent rate and end-to-end bit time remain open.
 \endgroup
 \end{document}
