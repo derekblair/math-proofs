@@ -32,7 +32,7 @@ def rowLimit (b d : ℕ) := 1 + states b * (1+d)
 
 theorem group_bound (xs : List (Seed w n m)) (le : xs.length ≤ branches b) :
     ((series (seedField w n m)).write xs).length ≤ groupLimit b (seedWidth w n m) :=
-  series_bound _ _ _ _ le (fun x _ => (seed_length x).le)
+  series_bound (seedField w n m) xs (branches b) (seedWidth w n m) le (fun x _ => (seed_length x).le)
 
 theorem fixed_bound (w n : ℕ) (xs : Rows (State b) (Word m)) (le : xs.length ≤ branches b) :
     ((series (seedField w n m)).write (fixedSeeds w n xs)).length ≤
@@ -46,7 +46,8 @@ theorem edge_bound (n m : ℕ) (e : Bus w) (x y : Fin b) (u : State b) :
       groupLimit b (seedWidth w n m) := by
   apply group_bound
   simp only [edgeSeeds,List.length_append,List.length_map]
-  exact (Nat.add_le_add (option_length _) (option_length _)).trans (two_branches b)
+  exact (Nat.add_le_add (option_length (Edge.branch u.2.2 x y false))
+    (option_length (Edge.branch u.2.2 x y true))).trans (two_branches b)
 
 /-- Charge the framing even for a child row with no continuations.
 Apply the same lemma to the second child inside each left group. -/
@@ -54,6 +55,7 @@ theorem row_bound {α : Type} (p : Codec α) (m : ℕ) (c : NiceTD V) (f : V →
     (g : State (t+1) → α) (d : ℕ)
     (step : ∀ u, Good u → (p.write (g u)).length ≤ d) :
     ((series p).write ((labels m c f).map g)).length ≤ rowLimit (t+1) d := by
+  unfold rowLimit
   apply series_bound
   · rw [List.length_map,labels,List.length_map]
     exact table_length (base m : Word m) (schedule (unrestricted V) c f)

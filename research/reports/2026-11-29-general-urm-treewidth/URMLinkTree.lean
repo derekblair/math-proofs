@@ -66,6 +66,7 @@ theorem assemble_spec (p : BitField (Sym2 V) w) (td : NiceTD V)
     have prev := ih g s (by omega)
     have ops := unary_spec h p c g s (fun u => fixedSeeds w n (forget (g v) u))
       (fun u => constants (forget (g v) u)) (fun u => fixed_tasks h n p (forget (g v) u))
+    dsimp only [g] at prev ops
     simp only [script,assemble,prev,pack,storedBatch,ops]
     rw [last]
     <;> rfl

@@ -33,7 +33,7 @@ theorem tape_bound (p : BitField (Sym2 V) w) (n m : ℕ) (td : NiceTD V)
     exact price
   | introV v child ih =>
     have xs := row_bound c m child f (fun u => fixedSeeds w n (introduce (f v) u))
-      (groupLimit b d) (fun u hu => fixed_bound w n _ (intro_length (f v) u hu))
+      (groupLimit b d) (fun u hu => fixed_bound w n (m := m) _ (intro_length (f v) u hu))
     have price := fields_bound m (schedule (unrestricted V) (.introV v child) f) d _
       (xs.trans more)
     have sub := ih f
@@ -43,7 +43,7 @@ theorem tape_bound (p : BitField (Sym2 V) w) (n m : ℕ) (td : NiceTD V)
   | forgetV v child ih =>
     let g := Program.restore (child.bag.erase v) f v
     have xs := row_bound c m child g (fun u => fixedSeeds w n (forget (g v) u))
-      (groupLimit b d) (fun u _ => fixed_bound w n _ (drop_length (g v) u))
+      (groupLimit b d) (fun u _ => fixed_bound w n (m := m) _ (drop_length (g v) u))
     have price := fields_bound m (schedule (unrestricted V) (.forgetV v child) f) d _
       (xs.trans more)
     have sub := ih g
@@ -52,7 +52,7 @@ theorem tape_bound (p : BitField (Sym2 V) w) (n m : ℕ) (td : NiceTD V)
     omega
   | introE u v child ih =>
     have xs := row_bound c m child f (edgeSeeds n m (p.bits s(u,v)) (f u) (f v))
-      (groupLimit b d) (fun x _ => edge_bound n m _ _ _ x)
+      (groupLimit b d) (fun x _ => edge_bound n m (p.bits s(u,v)) (f u) (f v) x)
     have price := fields_bound m (schedule (unrestricted V) (.introE u v child) f) d _
       (xs.trans more)
     have sub := ih f
@@ -64,7 +64,7 @@ theorem tape_bound (p : BitField (Sym2 V) w) (n m : ℕ) (td : NiceTD V)
       (labels m r f).map fun v => fixedSeeds w n (m := m) (Program.join u v))
       (rowLimit b (groupLimit b d)) (fun u hu =>
         row_bound c m r f (fun v => fixedSeeds w n (Program.join u v)) (groupLimit b d)
-          (fun v hv => fixed_bound w n _ (join_length u v hu hv)))
+          (fun v hv => fixed_bound w n (m := m) _ (join_length u v hu hv)))
     have price := fields_bound m (schedule (unrestricted V) (.join l r) f) d _ xs
     have left := il f
     have right := ir f

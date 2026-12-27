@@ -36,7 +36,10 @@ theorem fold_spec (p : BitField (Sym2 V) w) (s : Book V n m) (xs : Jobs (Payload
     have prior := (send_length y.book j).trans_lt small
     have cons : inputsOf h n p ((u,j)::xs) = (u,taskOf h n p j)::inputsOf h n p xs := rfl
     rw [cons,foldBits,ih prior]
-    simp only [pack,perform_spec p y.book j small,place_spec p z.1 k z.2 y.rows fit]
+    have run := perform_spec p y.book j small
+    have put := place_spec p z.1 k z.2 y.rows fit
+    dsimp only [y,z,k] at run put
+    simp only [pack,run,put]
     <;> rfl
 
 def tasks (h n : ℕ) (p : BitField (Sym2 V) w) {K : Type} (xs : Jobs K V m) :=

@@ -21,7 +21,7 @@ theorem link_formula (h r : ℕ) :
 
 /-- Retrieve the terminal source by a bit scan. The final operand
 uses the clock after all writes, even when there were no writes. -/
-def seal (t : ℕ) (a : Pool w h n m) : Output (Catalog w h n m) :=
+def sealCatalog (t : ℕ) (a : Pool w h n m) : Output (Catalog w h n m) :=
   let k := writeKey (t+1) 0 0 ((rowField (t+1) 0 0).bits (initial (t+1)))
   let x := findBits k.value a.rows
   let z := relocate a.buf.clock x.value
@@ -30,11 +30,11 @@ def seal (t : ℕ) (a : Pool w h n m) : Output (Catalog w h n m) :=
 theorem seal_spec (p : BitField (Sym2 V) w) (t : ℕ) (a : Batch (List Bool) V n m)
     (fit : a.book.length < 2^h) :
     let z := finishRoot t a
-    seal t (pack h p a) =
+    sealCatalog t (pack h p a) =
       ⟨indexed (Selector.image h p z.value.machine),linkCost h a.book.length + z.gates⟩ := by
   let keyBits := (writeKey (t+1) 0 0 ((rowField (t+1) 0 0).bits (initial (t+1)))).value
   have linkEq := relocate_spec n p (fetchBits keyBits a.rows).value fit
-  simp only [seal,pack,snapshot,find_spec,relocate_gates,finishRoot,indexed,Selector.image,linkCost]
+  simp only [sealCatalog,pack,snapshot,find_spec,relocate_gates,finishRoot,indexed,Selector.image,linkCost]
   rw [linkEq]
   <;> rfl
 
@@ -48,7 +48,7 @@ theorem start_eq (h n m : ℕ) (p : BitField (Sym2 V) w) :
 
 def produce (t h : ℕ) (data : Script (t+1) w n m) : Output (Catalog w h n m) :=
   let a := assemble data (emptyBuffer w h n m)
-  let z := seal t a.value
+  let z := sealCatalog t a.value
   ⟨z.value,z.gates+a.gates⟩
 
 variable [LinearOrder V] [Fintype V]
@@ -75,16 +75,18 @@ theorem produce_spec (p : BitField (Sym2 V) w) (t n : ℕ) (td : NiceTD V) :
   have room := room_at_start t n td.introEdges.card td
   have fit : (storedBatch (build td f s)).book.length < 2^h :=
     (build_spec td f s).size.trans_lt room
-  have tree := assemble_spec p td f s room
+  have tree := assemble_spec p td f s (h := h) room
   have last := seal_spec p t (storedBatch (build td f s)) fit
   have root : finishRoot t (storedBatch (build td f s)) =
       ⟨prepare t n td,price (t+1) 0 0 + rootGates t n td⟩ := finishRoot_spec t n td
   rw [root] at last
   have len : (storedBatch (build td f s)).book.length = z.length := rfl
   rw [len] at last
-  simp only [produce,start_eq h n td.introEdges.card p,tree,last,total_split,
-    keyBuild,keyGates,instructions]
-  <;> congr 1 <;> ring
+  have start : emptyBuffer w h n td.introEdges.card = snapshot h p s :=
+    start_eq h n td.introEdges.card p
+  simp only [produce,start,tree,last,total_split]
+  simp only [keyBuild,keyGates,instructions,f,z]
+  <;> congr 1 <;> ac_rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.link_formula

@@ -39,6 +39,7 @@ def absolute (h n : ℕ) (p : BitField (Sym2 V) w) : Source V m → Operand w h 
 
 theorem load_zero (n m : ℕ) :
     loadValue (m := m) n (0,0) = ⟨biased n 0,zero (width m)⟩ := by
+  letI : NeZero (modulus m) := ⟨(pow_pos (positive m) (m+1)).ne'⟩
   have eq : encode m 0 = zero (width m) := by
     apply number_injective (width m)
     rw [encode,number_digits _ _ (word_bound m 0),number_zero,ZMod.val_zero]
