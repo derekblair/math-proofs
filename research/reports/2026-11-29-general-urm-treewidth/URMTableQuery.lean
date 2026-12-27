@@ -29,9 +29,7 @@ theorem scanQuery_eq (key body saved : List Bool) (diff : Bool) :
     cases body with
     | nil => cases diff <;> simp [scanQuery,restoreQuery,shiftBits_eq,different]
     | cons y ys =>
-      have assoc (a b c : Bool) : ((a || b) || c) = (a || (b || c)) := by
-        cases a <;> rfl
-      simp only [scanQuery,ih,different,assoc,List.reverse_cons,List.append_assoc,
+      simp only [scanQuery,ih,different,Bool.or_assoc,List.reverse_cons,List.append_assoc,
         List.singleton_append,List.length_cons]
       congr 1 <;> omega
 
@@ -49,7 +47,27 @@ theorem testQuery_eq (key body : List Bool) :
   simp only [testQuery,scanQuery_eq,List.reverse_nil,List.nil_append,List.length_nil,
     zero_add,compareBits,different_cost] <;> rfl
 
-/-- During the forward pass the unwritten suffix of the query is
+/-- Stop the forward induction at any paired prefix. The next
+state has exactly that query prefix on scratch, newest bit first. -/
+theorem scanQuery_prefix (xs ys key body saved : List Bool) (diff : Bool)
+    (len : xs.length = ys.length) :
+    scanQuery (xs ++ key) (ys ++ body) saved diff =
+      scanQuery key body (xs.reverse ++ saved) (diff || (different xs ys).value) := by
+  induction xs generalizing ys saved diff with
+  | nil =>
+    cases ys with
+    | nil => cases diff <;> rfl
+    | cons => simp at len
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp at len
+    | cons y ys =>
+      have tail : xs.length = ys.length := Nat.succ.inj len
+      have step := ih (ys := ys) (saved := x::saved) (diff := diff || Bool.xor x y) tail
+      simpa only [List.cons_append,scanQuery,List.reverse_cons,List.append_assoc,
+        List.singleton_append,different,Bool.or_assoc] using step
+
+/-- During the forward pass the unread suffix of the query is
 untouched. A step in either direction preserves the combined size. -/
 theorem query_space (key saved : List Bool) (x : Bool) :
     (x::key).length + saved.length = key.length + (x::saved).length ∧
@@ -60,4 +78,5 @@ theorem query_space (key saved : List Bool) (x : Bool) :
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.scanQuery_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.testQuery_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.scanQuery_prefix
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.query_space

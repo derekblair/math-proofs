@@ -65,6 +65,20 @@ theorem active_space (m : ℕ) (t : Tree b) (xs ys : List (State b)) (u : State 
   simp only [List.length_nil] at splitLen
   omega
 
+/-- The query reserve also covers each split inside a comparison.
+The table term still reserves the record currently being fetched. -/
+theorem active_query_space (m : ℕ) (t : Tree b) (xs ys : List (State b)) (u : State b)
+    (eq : (xs ++ [u]) ++ ys = rawStates m t) (vs ws : List (State b))
+    (rows : vs ++ ws = (distinctRows ys).value) (moved rest : List Bool)
+    (part : moved ++ rest = encodeKey (labelOf u)) :
+    (pile xs [false]).1.length + (moved.reverse.length + rest.length + 1) +
+      (saved (labelOf u) vs ⟨[],0,0,0⟩).value.length + (pack ws).length ≤
+      2 + attempts b * (1 + keyWidth b) := by
+  have len : moved.reverse.length + rest.length = (encodeKey (labelOf u)).length := by
+    rw [List.length_reverse,← List.length_append,part]
+  rw [len]
+  exact active_space m t xs ys u eq vs ws rows
+
 /-- In a child pass, after moving vs, the destination holds the
 reversed prefix above one fresh stop. Both stops are live until
 the source stop is consumed. The two suffixes may be unrelated. -/
@@ -79,4 +93,5 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Tab
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.seek_skip
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.saved_space
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.active_space
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.active_query_space
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.turn_space

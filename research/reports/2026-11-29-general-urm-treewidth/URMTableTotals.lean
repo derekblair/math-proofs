@@ -46,6 +46,7 @@ theorem gather_prices (xs : Rows (State b) R) :
     obtain ⟨bits,tests⟩ := place_prices (labelOf u) x (collect ys)
     simp only [cons,List.map_cons,gather_cons,gathered_rows,pack,checks,comparisons,
       collectGates,collectionSum,collect,List.length_cons,List.length_append]
+    simp only [ys] at bits tests ⊢
     constructor <;> omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
