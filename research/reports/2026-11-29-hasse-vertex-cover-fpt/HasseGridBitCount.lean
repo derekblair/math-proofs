@@ -18,7 +18,7 @@ private theorem bit_fields (n x : ℕ) (fit : x < 2^n) : fields 1 n x = ones x :
       · simp [h, ones, encodeCount]
       · rw [h, one_bit]
     rw [pow_succ] at fit
-    rw [fields, pow_one, ih _ (by omega), ← bit]
+    rw [fields, pow_one, ih (x/2) (by omega), ← bit]
     exact (split_bits x 1).symm
 
 private def reduce : ℕ → ℕ → ℕ → ℕ

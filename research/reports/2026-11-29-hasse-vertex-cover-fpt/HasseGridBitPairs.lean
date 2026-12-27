@@ -27,7 +27,7 @@ private theorem mask_eq (w n : ℕ) : mask w n = copies w n := by
       cases u with
       | zero => omega
       | succ u =>
-        rw [Nat.succ_sub_one]
+        rw [Nat.succ_sub_one, Nat.succ_eq_add_one]
         ring
   rw [mask, Nat.shiftLeft_eq, one_mul, ← prod, Nat.add_sub_cancel,
     Nat.mul_div_cancel _ (by positivity)]
@@ -72,7 +72,9 @@ theorem combine_fields (w n x : ℕ) :
       generalize (2:ℕ)^w = u at a b ⊢
       cases u with
       | zero => omega
-      | succ u => nlinarith
+      | succ u =>
+        simp only [Nat.succ_eq_add_one] at a b ⊢
+        nlinarith
     obtain ⟨count,room⟩ := ih (x / 2^(w+w))
     rw [next]
     constructor
@@ -81,7 +83,7 @@ theorem combine_fields (w n x : ℕ) :
         show 2*(n+1) = 2*n+1+1 by omega, fields, fields, Nat.div_div_eq_div_mul,
         ← pow_add, Nat.add_assoc]
     · rw [Nat.mul_succ (w+w), pow_add 2 ((w+w)*n) (w+w), Nat.mul_comm (2^((w+w)*n))]
-      have h := Nat.mul_le_mul_left (2^(w+w)) room
+      have h := Nat.mul_le_mul_left (2^(w+w)) (Nat.succ_le_of_lt room)
       rw [Nat.mul_succ] at h
       omega
 

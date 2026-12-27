@@ -81,7 +81,7 @@ theorem blocks_eq {x : ℤ} {j : Job} (ok : fits x j = true) (B : ℕ) :
   have fit (a : ℕ) (ha : a < n) (i : ℕ) (hi : i < B) :
       0 ≤ Packing.poly (j.coeffs.length-1) (coeff j.coeffs) (z+B*(a : ℤ)+i) ∧
       Packing.poly (j.coeffs.length-1) (coeff j.coeffs) (z+B*(a : ℤ)+i) < 2^j.width := by
-    have bound := Nat.mul_le_mul_right B ha
+    have bound := Nat.mul_le_mul_right B (Nat.succ_le_of_lt ha)
     rw [Nat.succ_mul, Nat.mul_comm a B] at bound
     have inside : r + (i+B*a) < j.size := by omega
     unfold Job.size at inside
