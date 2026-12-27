@@ -73,6 +73,9 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "pairedReplay", "adaptiveReplay_empty", "adaptiveReplay_bits", "adaptiveReplay_outputs"}
 TARGETS.update(key for group in HEADLINES.values() for key in group)
 COST_PROOFS = {
+               "HasseCounting.Stack.FinalDrain.start",
+               "HasseCounting.Stack.FinalDrain.prepend",
+               "HasseCounting.Stack.FinalDrain.congr",
                *(f"HasseCounting.Stack.Minor.Tails.span{i:02}" for i in range(64)),
                "HasseCounting.Stack.Minor.Tails.positive_bits",
                "HasseCounting.Stack.edge_remainder_exact",
@@ -737,6 +740,8 @@ def check_replays(output):
     if len(split) != 1:
         raise ValueError("missing or repeated short Lagrange clock")
     prefix, ticks, suffix = map(int, split[0])
+    drain = run_path(str(REPORT / "check_drain.py"))
+    check_formulas(output, "Drain", drain["predictions"]())
     lag = run_path(str(REPORT / "check_lagrange.py"))
     lag["check_source"]()
     lag["polynomial_check"]()
@@ -770,7 +775,7 @@ def check_replays(output):
         raise ValueError(f"unexpected short Lagrange clock: {split!r}, total {used}")
     print(f"Matched {len(rows)} convolution rows, ten pairs of full-width formulas "
           "along with four unit prices, three first advances, 256 grid batches, 256 nonlinear batches, "
-          "ten grid clocks, ten size comparisons and the short proper-core split clock.", flush=True)
+          "ten grid clocks, ten size comparisons, ten drain rows and the short proper-core split clock.", flush=True)
 
 
 def compile_reports(order, graph, compile_one, *, checkpoint_after, checkpoint):
@@ -868,7 +873,7 @@ def source_state():
     paths.extend([AUDIT, CHECKS, LEAN / "lean-toolchain", LEAN / "lakefile.lean",
                   LEAN / "lake-manifest.json"])
     paths.extend(REPORT / name for name in (
-        "check.sh", "check-machine.py", "check_flow.py", "check_segments.py",
+        "check.sh", "check-machine.py", "check_flow.py", "check_segments.py", "check_drain.py",
         "check_interpolation.py", "check_lagrange.py", "check-time-bounds.py",
         "check_production.py", "check_width.py", "check_root.py",
         "check_grid.py", "check_grid_setup.py", "check_grid_det.py", "check_grid_minors.py",

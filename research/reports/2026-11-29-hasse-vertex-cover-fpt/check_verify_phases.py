@@ -291,6 +291,7 @@ class InputTests(TestCase):
         self.assertEqual(state["HEAD"], "commit")
         sources = state["sources"]
         for path in [driver["AUDIT"], driver["CHECKS"], driver["REPORT"] / "check-machine.py",
+                     driver["REPORT"] / "check_drain.py",
                      driver["LEAN"] / "lake-manifest.json", driver["REPORT"] / "check_empty_clock.py",
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
                      *(p for tree in driver["TREES"] for p in tree.glob("*.lean"))]:
@@ -687,6 +688,29 @@ class ReceiptTests(TestCase):
                 check("\n".join(bad), rows)
         with self.assertRaises(ValueError):
             check("", [])
+
+    def test_drain_predictions(self):
+        model = run_path(str(Path(__file__).with_name("check_drain.py")))
+        rows = list(model["predictions"]())
+        self.assertEqual(len(rows), 10)
+        self.assertIn("entry 63 marks 49 last 94 value 1 count 1", rows[0])
+        self.assertIn("entry 2154 marks 4096 last 2656 value 3 count 3", rows[6])
+        self.assertIn("last 25561 value 15 count 360", rows[-1])
+        self.check_formula_rows("Drain", rows)
+
+    def test_drain_rejects_wrong_counter_and_missing_test(self):
+        model = run_path(str(Path(__file__).with_name("check_drain.py")))
+        loop = model["last_loop"]()
+        returned = {".work.out": [True, False]}
+        for marks in (0, 1, 19):
+            model["private"](loop, returned, marks)
+            with self.assertRaises(AssertionError):
+                model["private"]((".nop",), returned, marks)
+        wrong = model["flow"].program("dropAll", arguments=["lag.wid"])
+        with self.assertRaises(AssertionError):
+            model["private"](wrong, returned, 5)
+        self.assertEqual(model["rightmost"](".seq (p a) (.seq (q (f x)) (dropAll (l .kn)))"),
+                         "dropAll ( l .kn )")
 
     def test_automatic_budgets(self):
         auto = run_path(str(Path(__file__).with_name("check_segments.py")))["automatic_row"]

@@ -35,6 +35,8 @@ import HasseRecursiveTrial
 import HasseArithmeticClock
 import HasseEdgeAdvance
 import HasseEdgeClock
+import HasseEdgePredictions
+import HasseAntichainDrain
 import HasseEdgeMinors
 import HasseEdgeMasks
 import HasseEdgeVisitData
@@ -1547,7 +1549,79 @@ def checkPackedTails : IO Unit := do
       throw <| IO.userError s!"packed tail mismatch at degree {p.length-1}"
     IO.println s!"EdgePacked degree {p.length-1} width {j.width} final 128 bits {expected}."
 
+/-- The last mark, the empty test and the private halt are distinct.
+Compare the entire return store with a word supplied independently. -/
+def privateDrain (I : Input) (d : Segment.Cut) (t r coefficient : ℕ) : Bool :=
+  let expected := Function.update (Segment.before I d) (.work .out)
+    (word (I.n*I.n+2) coefficient)
+  let same (s : Store Bus) := decide (∀ x, s x = expected x)
+  let view := Segment.drainView Segment.privateSite I d r
+  let pending := view r
+  let returned := view (r+1)
+  let halted := view (r+2)
+  let trial := Segment.drainTrial I d t r
+  let finish (fuel : ℕ) := (trial fuel).any fun z => z.1 == t && same z.2
+  pending.1 == 0 && pending.2.1.any Option.isSome && same pending.2.2 &&
+    returned.1 == 0 && returned.2.1.any Option.isNone && same returned.2.2 &&
+    halted.1 == 0 && halted.2.1.isNone && same halted.2.2 &&
+    (trial 0).isNone && (trial (t-1)).isNone && finish t && finish (t+7)
+
+/-- Start inside interpolation and follow the original controller all
+the way to its own halt, without intercepting another instruction. -/
+def controllerDrain {L : Type} {P : Program Bus (Label L)}
+    (site : Site P pairedInterpolation) (I : Input) (d : Segment.Cut)
+    (r last answer : ℕ) : Bool :=
+  let run := Segment.drainView site I d r
+  let n := r+1+last
+  let short := run (n-1)
+  let finish (spare : ℕ) :=
+    let z := run (n+spare)
+    z.1 == spare && z.2.1.isNone &&
+      decide (∀ x, z.2.2 x = slots [] [] [] (encodeCount answer) x)
+  short.1 == 0 && short.2.1.isSome && finish 0 && finish 7
+
+def chargedDrain {L : Type} {P : Program Bus (Label L)}
+    (site : Site P pairedInterpolation) (I : Input) (ticks r answer : ℕ) : Bool :=
+  let trial := Segment.drainLiteral site I ticks r
+  let finish (fuel : ℕ) := (trial fuel).any fun w =>
+    w.last == ticks && w.word == encodeCount answer && w.cuts.isEmpty
+  (trial (ticks-1)).isNone && finish ticks && finish (ticks+7)
+
+/-- Replay the entire last loop for each empty core and the last
+4096 marks on the edge examples. No large unaccelerated prefix is run. -/
+def checkDrains : IO Unit := do
+  for n in List.range 6 do
+    let I := antichainInput n
+    let r := n+49
+    let p := Segment.antichainPaired n
+    let some w := Segment.discover pairedSite I 0 (Segment.zeroOutside n)
+      | throw <| IO.userError "missing paired antichain visit"
+    let [d] := w.cuts | throw <| IO.userError "wrong antichain visits"
+    unless d.index == 0 && d.acc == 0 && d.steps+w.last == Segment.zeroOutside n &&
+        Segment.check pairedSite I (encodeCount n.factorial) 0 w.last [d] &&
+        privateDrain I d (Segment.antichainInterpolation n) r 1 &&
+        controllerDrain pairedSite I d r w.last n.factorial do
+      throw <| IO.userError s!"antichain drain on {n} labels"
+    IO.println s!"Drain h 0 n {n} entry {d.steps} marks {r} last {w.last} value 1 count {n.factorial} prefix {p-(r+1+w.last)}."
+  let times := [Segment.edgePaired3, Segment.edgePaired4, Segment.edgePaired5, Segment.edgePaired6]
+  for (m, p) in (List.range 4).zip times do
+    let I := oneEdge m
+    let w := (Segment.automatic I).result
+    let [d] := w.cuts | throw <| IO.userError "wrong one-edge visits"
+    let r := 4096
+    let answer := I.n.factorial / 2
+    let coefficient := I.n * (I.n-1) / 2
+    let t := p - (d.steps+w.last)
+    unless d.index == 1 && d.acc == 0 && d.steps+w.last == Segment.outsideTicks I &&
+        privateDrain I d t 0 coefficient && privateDrain I d t r coefficient &&
+        controllerDrain pairedSite I d r w.last answer &&
+        controllerDrain adaptiveSite I d r w.last answer &&
+        chargedDrain pairedSite I p r answer && chargedDrain adaptiveSite I (p+11) r answer do
+      throw <| IO.userError s!"one-edge drain on {I.n} labels"
+    IO.println s!"Drain h 2 n {I.n} entry {d.steps} marks {r} last {w.last} value {coefficient} count {answer} prefix {p-(r+1+w.last)}."
+
 def compareSegments : IO Unit := do
+  checkDrains
   checkEdgeInspections
   checkEdgeTails
   checkPackedTails
