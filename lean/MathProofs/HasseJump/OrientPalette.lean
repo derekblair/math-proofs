@@ -36,7 +36,7 @@ def index (a : Hue (Fin k)) : Fin (4*k) :=
       omega⟩
 
 theorem index_injective : Function.Injective (@index k) :=
-  fun _ _ h => widen_injective (pack_injective (congrArg Fin.val h))
+  fun a b h => widen_injective (pack_injective (show code a = code b from congrArg Fin.val h))
 
 def shades (k : ℕ) : List Label :=
   List.range k ×ˢ ([false,true] ×ˢ [false,true])
