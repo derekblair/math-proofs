@@ -76,7 +76,7 @@ theorem Displays.passes_eq (h : Displays widen w us) (b : Bool) :
       widen (lowerBit (remains (Covers P.rel) w) a) := by
     rw [lowerBit,h.live_eq (P := P)]
     rfl
-  rw [Clique.finish,paints_code _ _ _ (move b) (fun _ => rfl),
+  rw [Clique.finish,paints_code (Clique.palette k) _ (move b) (move b) (fun _ => rfl),
     paints_code _ _ _ _ lower,links_code]
   dsimp only [passes]
   rw [h.pairs_eq (P := P),shades_eq]
