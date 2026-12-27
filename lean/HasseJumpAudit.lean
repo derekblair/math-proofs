@@ -1537,6 +1537,48 @@ example (k D : ℕ) : k ≤ (scan D ((32 * (D + 24*k + 1))^4)).length :=
 
 end AnchorWindowChecks
 
+section AnchorDivisibilityChecks
+open HasseJump.AnchorOrder
+
+#check PrimeQuery
+#check divFour
+#check divFour_size
+#check emptyTest
+#check emptyTest_no
+#check emptyTest_param
+#check Batch.primeAt
+#check Batch.primeList
+#check Batch.primeList_length
+#check Batch.primeList_code
+#check Batch.primeList_param
+#check divFour_fpt
+#print axioms PrimeQuery
+#print axioms divFour
+#print axioms divFour_size
+#print axioms emptyTest
+#print axioms emptyTest_no
+#print axioms emptyTest_param
+#print axioms Batch.primeAt
+#print axioms Batch.primeList
+#print axioms Batch.primeList_length
+#print axioms Batch.primeList_code
+#print axioms Batch.primeList_param
+#print axioms divFour_fpt
+
+example (M : CostModel) (h : FPTComputable M fours countFour) :
+    FPT M divFour := divFour_fpt h
+example : ¬ divFour.Yes emptyTest ∧ divFour.param emptyTest = 0 :=
+  ⟨emptyTest_no,emptyTest_param⟩
+
+#eval show IO Unit from do
+  unless Batch.limit (5,0,0,0,[]) == 0 && Batch.limit (3,2,0,0,[]) == (32*75)^4 do
+    throw (IO.userError "zero threshold or polynomial window")
+  unless !combineAnyFalse [] && !combineAnyFalse [true,true] &&
+      combineAnyFalse [true,false,true] do
+    throw (IO.userError "divisibility answers")
+
+end AnchorDivisibilityChecks
+
 section ModulatorChecks
 open HasseJump.Modulator
 
@@ -4645,5 +4687,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 438 || decls == 0 then throwError "Expected 438 project modules, found {mods}"
+  if mods != 440 || decls == 0 then throwError "Expected 440 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

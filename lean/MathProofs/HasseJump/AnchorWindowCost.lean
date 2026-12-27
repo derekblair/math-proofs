@@ -16,7 +16,7 @@ def limit (x : Batch) := if x.2.1 = 0 then 0 else ceiling x.1 x.2.1
 theorem calls_window (x : Batch) :
     calls x = emit x (scan x.2.1 (limit x)) := by
   by_cases h : x.2.1 = 0
-  · simp only [calls,limit,if_pos h,h,mul_zero]
+  · rw [calls,limit,if_pos h,h,mul_zero]
   rw [limit,if_neg h]
   unfold calls emit
   apply List.map_congr_left

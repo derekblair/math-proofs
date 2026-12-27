@@ -311,3 +311,5 @@ import MathProofs.HasseJump.AnchorRecovery
 import MathProofs.HasseJump.AnchorPacket
 import MathProofs.HasseJump.AnchorWindow
 import MathProofs.HasseJump.AnchorWindowCost
+import MathProofs.HasseJump.AnchorDivisibility
+import MathProofs.HasseJump.AnchorDivCost
