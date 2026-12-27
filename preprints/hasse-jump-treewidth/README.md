@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 51 is PARTIAL and UNVERIFIED.** The [draft](#tranche-51-drafts) constructs a counting query from unary interval-star data and bounds the feedback vertex number in both directions. The [handoff](../../VERIFY-196.md#tranche-51) records the outstanding checks on bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 51. The [PDF](paper.pdf) remains the coordinator's 56-page tranche 42 render at `498db6e48144`.
+**Tranche 52 is PARTIAL and UNVERIFIED.** The [draft](#tranche-52-drafts) identifies the named labels of PR #194, constructs a batch of prime-tagged queries and recovers the clique count in a separate joint check. The [handoff](../../VERIFY-196.md#tranche-52) records the outstanding checks on bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 52. The [PDF](paper.pdf) remains the coordinator's 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 51 draft) | `c6313f1fa2b227bccdf603d6ed16272095f4fb3861e4c5de819dd5c583fd22da` |
+| [paper.tex](paper.tex) (tranche 52 draft) | `75eed86353e6f4d4c6ddefb8ec6a02f814cf8c1a41c76f02f7044991338319fa` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -344,3 +344,13 @@ For a supplied deletion set of size $K$ leaving stars, the lift has treedepth at
 The [query builder](../../lean/MathProofs/HasseJump/AnchorCost.lean) takes the anchor count $K$, padding parameter $p$, shift $T$ and a list of triples $(s,t,d)$ in unary. It creates the dummy and private predecessors, computes reachability and covers and returns a height-two order, the doubled anchor list and the exact jump number. Its [count](../../lean/MathProofs/HasseJump/AnchorCount.lean) is the number of order-preserving bijections for the original generators. The separate graph reduction, identification with the labels of [PR #194](https://github.com/derekblair/math-proofs/pull/194) and arithmetic costs remain open here.
 
 See the [proof map](../../lean/docs/hasse-jump.md#tranche-51-drafts), [finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-51-replays) and [verification record](../../VERIFY-196.md#tranche-51).
+
+## Tranche 52 drafts
+
+With one anchor and two identical unit items going to the sink, the two roots can appear in either order. At shift one, primes five and seven give 12 and 240 extensions. The [label bijection](../../lean/MathProofs/HasseJump/AnchorLabels.lean) keeps these two choices distinct. [Transporting the generators](../../lean/MathProofs/HasseJump/AnchorGenerator.lean) preserves the count under every enumeration of the items, even when some padding is truncated.
+
+Starting with the unary number of calls $k$, positive threshold $D$, anchor count $K$, shift and item list, the [batch procedure](../../lean/MathProofs/HasseJump/AnchorBatch.lean) scans for the first $k$ primes above $D$. Bertrand's postulate [guarantees enough entries](../../lean/MathProofs/HasseJump/AnchorPrimes.lean) through $2^kD$. Emitting all queries takes time polynomial in the input size plus $2^k$. Computing [the replies](../../lean/MathProofs/HasseJump/AnchorReplies.lean) is FPT in $k+K$ assuming an FPT counter for the diameter-four promise.
+
+The [joint draft](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarBatch.lean) uses the definitions and theorems of [PR #194 at its pinned commit](https://github.com/derekblair/math-proofs/tree/69bc78a14908875dd53dc451f8cad5d2f47aa4e8/lean/MathProofs/HasseStarForest). For a simple graph on $n$ vertices and $k\ge2$, set $S=2(k+1)(n+1)^2$. The $k$ actual calls have fewer than $2^{k+1}S^{59}$ vertices each. The deletion list has $2(k^2+1)$ entries. Chinese remainder reconstruction gives $k!$ times the number of $k$-cliques.
+
+The joint check needs both libraries. The machine cost of building the network input from the graph and the cost of decoding, reconstruction and exact division remain open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-52-drafts), [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-52-replays) and [verification handoff](../../VERIFY-196.md#tranche-52).

@@ -324,3 +324,26 @@ python3 -B jump_anchor_replay.py
 [Anchor queries](jump_anchor_replay.py) uses up to three anchors and up to two items with forward windows and sizes one through three. It tests four choices of padding and shift. The labelled graph creates one predecessor at a time, subtracting the total mass arriving at each anchor. The numerical construction uses differences of prefix sums and the opposite ordering of the two kinds of leaves. After relabelling, generator edges and both reachability computations must agree. The script checks the residual covers, tree and interval witnesses, the padded size and a malformed reference case. On at most seven original labels it enumerates the order-preserving bijections and compares their count with direct optimization over subsets and last vertices in the lift.
 
 The [observations](../../../VERIFY-196.md#tranche-51-checks) are finite checks. The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-51-drafts) remain PARTIAL and UNVERIFIED.
+
+## Tranche 52 replays
+
+Run these from this directory with Python 3.10 or later and assertions enabled.
+
+```sh
+python3 -B jump_labels_replay.py
+python3 -B jump_prime_batch_replay.py
+```
+
+[Named labels](jump_labels_replay.py) keeps separate item names even when the triples coincide. It varies the numbering of the items and independently reverses the positions belonging to each owner. For each resulting bijection it compares the generating edges and the reflexive closures. On small examples it compares whole sets of extensions or counts optimal extensions of the lifted order directly. The cases include empty inputs, zero multiplicities and negative padding before truncation.
+
+[Prime batches](jump_prime_batch_replay.py) compares trial division with a sieve on every interval $(D,2^kD]$ for $0\le k\le6$ and $1\le D\le50$. The endpoint matters for $D=k=1$. It checks unary input sizes, the codes of ten batches and twelve direct counts. Where the residue hypotheses hold it also compares the count with the signed sum over subsets of the named items. These tiny examples do not time the algorithm or prove a reduction from graphs.
+
+### Joint Lean check with PR #194
+
+These three files are PARTIAL and UNVERIFIED. They need this branch and the [companion definitions at 69bc78a14908](https://github.com/derekblair/math-proofs/tree/69bc78a14908875dd53dc451f8cad5d2f47aa4e8/lean/MathProofs/HasseStarForest). The main library does not import them.
+
+1. [JumpStarOracle](JumpStarOracle.lean) identifies the four kinds of labels and the five generating rules of the companion oracle with the numbering used here.
+2. [JumpStarClique](JumpStarClique.lean) applies the companion's `cliqueCount_reduction` to the lifted count for each prime.
+3. [JumpStarBatch](JumpStarBatch.lean) reads the primes and replies from `Batch.calls` and `Batch.answers`. Its `clique_from_batch` recovers $k!$ times the number of $k$-cliques by applying the companion decoder and Chinese remainder reconstruction.
+
+See the [proof map](../../../lean/docs/hasse-jump.md#tranche-52-drafts) and [observations and bakkie instructions](../../../VERIFY-196.md#tranche-52-checks).

@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 51.** [Tranche 51](#tranche-51-drafts) treats arbitrary feedback vertex sets under the lift and builds the query for a numbered list of interval items. The [handoff](../../VERIFY-196.md#tranche-51) records the outstanding bakkie checks. The last completed library audit covers tranche 21. The TeX includes tranche 51. The PDF still covers tranche 42.
+**PARTIAL and UNVERIFIED, tranche 52.** [Tranche 52](#tranche-52-drafts) transports the named interval oracle, charges all prime-tagged calls and links the answer list to clique reconstruction in a separate check with PR #194. The [handoff](../../VERIFY-196.md#tranche-52) records the outstanding bakkie checks. The last completed library audit covers tranche 21. The TeX includes tranche 52. The PDF still covers tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -821,3 +821,28 @@ Both drafts await the [audit](../../VERIFY-196.md#tranche-50-checks) on bakkie. 
 | [AnchorSize](../MathProofs/HasseJump/AnchorSize.lean) | `raw_size` counts every label. `prefix_size` telescopes the dummy counts. For $K>0$, positive sizes and $p\ge T+1+\sum_e d_e$, `build_size` gives $N+2T=2(Kp+S)$, where $S$ is the total size of items with destination at least $K$. |
 
 The cost proof starts from one numbered item list. The [separate branch](https://github.com/derekblair/math-proofs/pull/194) uses a dependent label type for roots, predecessors, dummies and anchors. An explicit equivalence with that type, graph-to-item generation and the other arithmetic and time bounds remain outside the draft. See the [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-51-replays) and [handoff](../../VERIFY-196.md#tranche-51).
+
+## Tranche 52 drafts
+
+**G2, UNVERIFIED.** In `HasseJump.AnchorOrder`, $K$ counts anchors, $k$ counts queries and $D$ is the prime threshold. A finite item type $E$ carries a source, an optional destination and a natural size. A supplied bijection $r:E\simeq\mathrm{Fin}(m)$ orders the records. The algorithm takes those records as input. Naming the semantic labels uses classical choices.
+
+| Files in HasseJump | Proposed results |
+|---|---|
+| [AnchorFiber](../MathProofs/HasseJump/AnchorFiber.lean) | `fiber_card` counts occurrence positions for one owner. `address_bijective` works for arbitrary permutations within each owner's positions and even interleaved lists. |
+| [AnchorItems](../MathProofs/HasseJump/AnchorItems.lean) | `Family.row_at`, `window_at` and `exit_iff` handle the array offsets and sink. `beta_eq` compares integer and numerical prefixes strictly below $K$. `padding_at` includes truncation. |
+| [AnchorLabels](../MathProofs/HasseJump/AnchorLabels.lean) | `Family.Label` is the sum of owners and the dependent sum of their children. `fiber_size` uses the anchor pad or the private multiplicity. `labels` and `label_card` number the whole carrier. |
+| [AnchorGenerator](../MathProofs/HasseJump/AnchorGenerator.lean), [AnchorTransport](../MathProofs/HasseJump/AnchorTransport.lean) | `generator_iff` assumes only forward finite exits. `numberingsEquiv` preserves every position along both maps. `lifted_count`, `lifted_size`, `lifted_param` and `independent` give the count, doubled size, $2K$ parameter and invariance under reordering items. |
+| [AnchorPrimes](../MathProofs/HasseJump/AnchorPrimes.lean) | `scan_grows` applies Bertrand in each doubling interval. `scan_length` and `selected_spec` cover every $D>0$, including $k=0$. `pts_scan` uses the existing trial-division test. |
+| [PowerTime](../MathProofs/HasseJump/PowerTime.lean), [DagTime](../MathProofs/HasseJump/DagTime.lean) | `power_within` charges a fixed base raised to the first coordinate. The batch uses base two and the DAG mask bound still uses four. |
+| [AnchorBatch](../MathProofs/HasseJump/AnchorBatch.lean), [AnchorBatchSize](../MathProofs/HasseJump/AnchorBatchSize.lean) | `Batch.calls_time` includes all matrices and tags. `calls_fpt` uses $k$ and unary code size. `Family.packet_at` identifies each indexed call. When $k,K,T,\sum d_e\le D$ and sizes are positive, `packet_size` bounds the input code by $D(3D+6)+4D+9$. |
+| [AnchorFour](../MathProofs/HasseJump/AnchorFour.lean), [AnchorReplies](../MathProofs/HasseJump/AnchorReplies.lean) | `requests_time` recodes each target with the stronger promise for free. `answers_eq` identifies the vector of prime and count pairs. `answers_fpt` charges every call assuming an FPT counter for `fours`. Its parameter is $k+K$. |
+
+### Joint check against PR #194
+
+These three entry files require the companion objects at [69bc78a14908](https://github.com/derekblair/math-proofs/tree/69bc78a14908875dd53dc451f8cad5d2f47aa4e8/lean/MathProofs/HasseStarForest). They are outside the self-contained library audit.
+
+1. [JumpStarOracle](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarOracle.lean) uses `IntervalStarOracleSize.Oracle` and `IntervalStarHasse.Generator` directly. `JumpStar.rename_generator` checks all five generating rules. `query_count` gives `OracleResidue.extensionCount`.
+2. [JumpStarClique](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarClique.lean) uses the companion network and its natural shift. `clique_from_jumps` substitutes the lifted count and size into `CliqueNetwork.cliqueCount_reduction` at the existentially supplied primes.
+3. [JumpStarBatch](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarBatch.lean) strengthens this to the concrete list. `tags` certifies the selected primes, `call_bounds` gives their sizes and diameter promise, and `clique_from_batch` applies the decoder to `Batch.answers`. The network enumeration uses `Fintype.equivFin`. The bound on the packet size alone leaves the cost of generating it open.
+
+The graph-to-packet algorithm, arithmetic decoder, Chinese remainder lift and final exact division still need machine proofs. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-52-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-52-checks).
