@@ -1,4 +1,4 @@
-"""Exercise the combined trial circuits, including unused scans and signs.
+"""Exercise the combined trial circuits, including unused scans and row routing.
 
 Compare each ordered group after canonicalization. The Python reference
 ranks just the live tokens. The reindexing circuit counts every bag slot.
@@ -15,6 +15,7 @@ producer = module_from_spec(spec)
 spec.loader.exec_module(producer)
 slots, load = producer.slots, producer.link.load
 forest, projection, reindex, matching = map(load, ("forest", "projection", "reindex", "matching"))
+gather = load("gather")
 wires, value = matching.wires, matching.value
 
 
@@ -24,7 +25,7 @@ def indices(v, m, d):
 
 def costs(b, v, m, d):
     sign = (7*b+2)*(2*((v+m)*(2*d+3)+1)+3)
-    return forest.price(m, d) + sign + indices(v, m, d)
+    return forest.price(m, d) + sign + indices(v, m, d) + gather.price(v, m, d)
 
 
 def edge_extra(b, m, d):
@@ -70,15 +71,22 @@ def finish(b, private, old, new, ranks, covered, pairs, words, stats):
     before = {r for r, live in zip(ranks, old) if live} | set(labels)
     after = {ranks[i] for i in terminals} | {labels[i] for i in tree}
     assert sign == (-1)**len(before-after)
-    numbers, index_cost = rank_fields(d, base+labels, [1]*b+disabled+active)
-    charge = mask_cost + sign_cost + index_cost
+    bag_mask = [1]*b+disabled
+    numbers, index_cost = rank_fields(d, base+labels, bag_mask+active)
+    # Route the two compressed endpoints independently. Missing occurrences
+    # have dummy ports, and a failed scan uses an empty surviving tree.
+    remaining = [int(passed and x in vertices) for x in range(v)]
+    ports = [tree[i][:2] if active[i] else (0, 0) for i in range(m)]
+    fields, routed, gather_cost = gather.check(
+        d, bag_mask, remaining, active, ports, new+disabled, covered+disabled,
+        [word[0] for word in words], numbers, stats)
+    charge = mask_cost + sign_cost + index_cost + gather_cost
     assert charge == costs(b, v, m, d)
     if not passed:
         return None, charge
-    names = {x: -1-i for i, x in enumerate(sorted(vertices - terminals))}
-    bag = tuple((numbers[i], covered[i]) if live else slots.OFF for i, live in enumerate(new))
-    result = tuple((names.get(x, x), names.get(y, y), numbers[v+i], flag)
-                   for i, (x, y, _, flag) in tree.items())
+    # Convert the gathered selected bit back to the Python low score bit.
+    bag = tuple((r, c) if live else slots.OFF for live, c, r in fields)
+    result = tuple((x, y, r, 1-selected) for x, y, r, selected in routed)
     return ((bag, result), sign), charge
 
 
@@ -183,7 +191,8 @@ def main():
         producer.main()
     assert all(stats[k] for k in ("edge", "drop", "join", "add", "unused scans", "failed scans"))
     assert stats["emissions"] == 2042 and stats["different raw rows"] > 0
-    assert sum(stats[k] for k in ("edge", "drop", "join")) - stats["unused scans"] == 1140
+    assert sum(stats[k] for k in ("edge", "drop", "join")) == stats["gather rows"]
+    assert stats["gather rows"] - stats["unused scans"] == 1140
     print("Combined trial gates", stats)
 
 
