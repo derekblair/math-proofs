@@ -38,6 +38,18 @@ def trial_limit(b, d):
     return costs(b, 7*b+1, 6*b+1, d) + edge_extra(b, 6*b+1, d)
 
 
+def admission_price(b, d, states):
+    """Price one full padded test from dimensions alone, ignoring activity."""
+    lengths = [len(edges) for _, edges in states]
+    h = b+sum(lengths)+(len(states) == 1)
+    # Count each masked comparison and addition, then equality, guard and AND.
+    density = indices(0, h, d)+h*(2*(d+1)+1+2+1)
+    # Each old comparison includes both activity bits. Each axis pays its guard.
+    pair = 6*(d+1)+(6*d+2)+2
+    sides = sum((b+m)*((b+m)*(pair+2+1)+2+1) for m in lengths)
+    return density+sides+(1 if len(states) == 1 else 5*b+3)
+
+
 def check_prices():
     """Compare the factored prices in the paper with the circuit charges."""
     cases = 0
@@ -235,6 +247,7 @@ def replay(lex):
         before, budget = stats["gates"], totals["candidate allowance"]
         reads, writes = stats["reads"], stats["writes"]
         controls = stats["controls"]
+        proposals, tests = stats["raw codes"], stats["admission gates"]
         ref = list(original(b, op, states, totals))
         got = list(measured(b, op, states, stats, lex))
         visits = totals["candidate allowance"] - budget
@@ -243,8 +256,11 @@ def replay(lex):
         assert stats["reads"] - reads == stats["writes"] - writes <= 2*visits*((7*b+1)*d+2)
         if op[0] in ("add", "join"):
             assert 0 < stats["controls"]-controls <= 7*visits
+            count = stats["raw codes"]-proposals
+            assert stats["admission gates"]-tests == count*admission_price(b, d, states)
         else:
             assert stats["controls"] == controls
+            assert stats["raw codes"] == proposals and stats["admission gates"] == tests
         for (x, a, p), (y, c, q) in zip(got, ref, strict=True):
             assert (slots.least(x), a, p) == (slots.least(y), c, q)
             compare_raw(x, y, stats)
@@ -267,6 +283,7 @@ def replay(lex):
     assert stats["gather rows"] - stats["unused scans"] == 1140
     assert stats["admitted"] == stats["add"] + stats["join"]
     assert stats["raw codes"] == 38541
+    assert stats["disabled targets"] and stats["disabled pairs"]
     admission.check_controls(stats)
     for metric in ("reads", "writes"):
         assert stats[metric] == stats["raw "+metric] + stats["compact "+metric]
