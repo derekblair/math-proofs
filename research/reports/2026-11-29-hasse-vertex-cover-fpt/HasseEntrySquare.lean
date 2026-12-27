@@ -12,11 +12,6 @@ def squareAt (n i : ℕ) := entryFrontTicks n + squareTicks 66283 n i
 
 variable {A : Type}
 
-/-- Bounded part of exactly the same one-pass run as walkEntry. -/
-def scanEntry (I : Input) (f : PairedWatch A) (a : A) (ticks : ℕ) :=
-  Replay.scan pairedCode (Replay.meter f) ticks (0, a) (some pairedSite.beginAt)
-    (callCells I (firstCut I))
-
 theorem entry_square (I : Input) (h : (Exec.core I).length = 0)
     (i : ℕ) (le : i ≤ 66283*(I.n+1)) (f : PairedWatch A) (a : A) :
     let r := scanEntry I f a (squareAt I.n i)

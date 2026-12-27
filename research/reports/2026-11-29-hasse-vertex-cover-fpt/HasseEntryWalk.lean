@@ -22,6 +22,11 @@ def walkEntry (I : Input) (f : PairedWatch A) (a : A) :=
   Replay.walk pairedCode (Replay.meter f) (0, a) (some pairedSite.beginAt)
     (callCells I (firstCut I)) (entry_stops I)
 
+/-- Bounded part of exactly the same one-pass run as walkEntry. -/
+def scanEntry (I : Input) (f : PairedWatch A) (a : A) (ticks : ℕ) :=
+  Replay.scan pairedCode (Replay.meter f) ticks (0, a) (some pairedSite.beginAt)
+    (callCells I (firstCut I))
+
 /-- The observed number of instructions plus the actual approach
 length is the full paired time. The observer also sees later visits. -/
 theorem walk_entry (I : Input) (f : PairedWatch A) (a : A) :

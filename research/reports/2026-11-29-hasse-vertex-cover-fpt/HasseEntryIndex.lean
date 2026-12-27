@@ -1,5 +1,5 @@
 import HasseStepIndex
-import HasseEntrySquare
+import HasseEntryWalk
 
 /-! Every index up to the measured halt, without a proposed clock.
 Expose the actual transition, the change to the observer and the
@@ -42,5 +42,11 @@ theorem entry_pause (I : Input) (f : PairedWatch A) (a : A) {k : ℕ}
     ∃ ok : Replay.Stops pairedCode r.2.1 r.2.2,
       walkEntry I f a = Replay.walk pairedCode (Replay.meter f) r.1 r.2.1 r.2.2 ok :=
   Replay.walk_pause (walk_entry_trace I f a) le (Replay.meter f) (0, a)
+
+/-- The measured duration is also the exact saturation threshold
+of the bounded observer, including its accumulated value. -/
+theorem entry_finished (I : Input) (f : PairedWatch A) (a : A) (k : ℕ) :
+    scanEntry I f a k = walkEntry I f a ↔ (walkEntry I f a).1.1 ≤ k :=
+  Replay.scan_finished (walk_entry_trace I f a) k (Replay.meter f) (0, a)
 
 end HasseCounting.Stack.SampleSweep.Segment

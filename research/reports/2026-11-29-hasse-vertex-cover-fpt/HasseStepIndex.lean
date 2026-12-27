@@ -52,4 +52,28 @@ theorem scan_injective (tr : Trace P pc (store v) none t n) {i j : ℕ}
   have same := left.halt_length right
   omega
 
+/-- Extra budget leaves the last observed transition and every
+sparse cell intact. A shorter scan cannot have the same counter. -/
+theorem scan_finished (tr : Trace P pc (store v) none t n) (k : ℕ)
+    (f : Watch K L A) (a : A) :
+    scan P f k a pc v = walk P f a pc v ⟨n, t, tr⟩ ↔ n ≤ k := by
+  have stop := (walk_steps tr f a).1
+  constructor
+  · intro eq
+    by_contra short
+    have back := (scan_cut tr (Nat.le_of_lt (Nat.lt_of_not_ge short)) f a).2
+    rw [eq, stop] at back
+    have zero := (trace_none back).2.2
+    omega
+  · intro enough
+    have split := scan_add P f (k-n) n a pc v
+    rw [Nat.sub_add_cancel enough, ← walk_scan tr] at split
+    have stay (r : A × Option L × Cells K) (dead : r.2.1 = none) (m : ℕ) :
+        scan P f m r.1 r.2.1 r.2.2 = r := by
+      obtain ⟨z, l, cells⟩ := r
+      change l = none at dead
+      subst l
+      cases m <;> rfl
+    exact split.trans (stay _ stop (k-n))
+
 end HasseCounting.Stack.Replay

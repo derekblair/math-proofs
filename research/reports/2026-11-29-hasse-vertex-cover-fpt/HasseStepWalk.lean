@@ -38,7 +38,7 @@ def walk (P : Program K L) (f : Watch K L A) :
     let r := issue (P i) v
     walk P f (f a (cfg (some i) (store v)) (cfg r.1 (store r.2))) r.1 r.2 (next_stops h)
 termination_by _ _ _ h => Classical.choose h
-decreasing_by exact next_lt _ _
+decreasing_by exact next_lt h (next_stops h)
 
 theorem walk_scan {pc : Option L} {v : Cells K} {t : Store K} {n : ℕ}
     (tr : Trace P pc (store v) none t n) (f : Watch K L A) (a : A) :
