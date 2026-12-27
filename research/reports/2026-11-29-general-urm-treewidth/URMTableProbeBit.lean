@@ -35,7 +35,9 @@ theorem probe_saved (ys : List Bool) (s : ProbeState) :
     obtain ⟨stack,count⟩ := ih (probeBit s y)
     rw [List.foldl_cons,stack,count,List.reverse_cons,List.append_assoc,
       List.singleton_append,List.length_cons]
-    cases h : s.key <;> simp only [probeBit,h] <;> omega
+    constructor
+    · cases h : s.key <;> simp only [probeBit,h]
+    · cases h : s.key <;> simp only [probeBit,h] <;> omega
 
 /-- The extra unpaired table bits do not affect the reference
 comparison. In particular the paired count is the number of pops

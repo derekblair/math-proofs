@@ -179,6 +179,7 @@ def probe_record(b, tape, pos, held, query, counts):
         else:
             different = 1
         assert len(held) == pos and len(query)+len(scratch) == room
+        assert len(scratch) == min(steps, room)
         return bit
 
     def unary():
@@ -192,10 +193,16 @@ def probe_record(b, tape, pos, held, query, counts):
     n, m = unary(), unary()
     d = max(7*b+1, b+n+m+1).bit_length()
     width = admission.row_width(b, m, d)
+    if n <= 3*b and m <= 3*b:
+        # Some artificial frames deliberately exceed the producer bounds.
+        limit = keys.key_limit(b)
+        assert n+1+m+1+width <= limit < 1 << limit.bit_length()
     for _ in range(width):
         take()
+    assert steps == n+1+m+1+width
     counts["controls"] += width+1
-    different |= bool(query)
+    if query:
+        different = 1
     counts["controls"] += steps+1  # Query availability, including the final test.
     paired = len(scratch)
     counts["reads"] += steps+paired

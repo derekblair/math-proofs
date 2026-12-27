@@ -319,6 +319,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableQuery \
         URMTableProbeBit \
         URMTableProbeFrame \
+        URMTableProbeCounts \
         URMTableProbeSplit \
         URMTableProbe \
         URMTableBuffer \
