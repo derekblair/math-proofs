@@ -858,7 +858,7 @@ Run `python3 -IB forty_one.py` here. The [replay](forty_one.py) checks [§§358�
 | 5 | 1 | 542 | 1,050 | 28, 36 | 39 |
 | 5 | 2 | 15,982 | 26,910 | 40, 48 | 44 |
 
-The [direct formulas](blank_partitions.py) on [initial triples](count_triples.py) and a separate filter of the [staged inventory](rounded.py) agree after removing exactly (t,p) = (5,23) and (6,21) at each indicated incidence count.
+The [direct formulas](blank_partitions.py) on [initial triples](count_triples.py) and a separate filter of the [staged inventory](rounded.py) agree after imposing 2t + p ≤ 32 at the two indicated edge and incidence counts. Exactly (t,p) = (5,23) and (6,21) disappear at each. Both remaining lists still reach 32.
 
 | Edges | Tranche 63 | Incidences removed | Tranche 64 | With §§263–264 |
 | ---: | ---: | --- | ---: | ---: |

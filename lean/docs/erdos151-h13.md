@@ -8,7 +8,7 @@
 
 ### Four Lean hypotheses after tranche 64
 
-[RamseyFortyOneTests](../MathProofs/Erdos151/RamseyFortyOneTests.lean) gives `Erdos151.bound_from_forty_one` for K₄-free hosts of order at least 63 satisfying H13. The long test uses `fortyOnePass`, which preserves the row union and seven-blank conditions. All four hypotheses and general Erdős #151 remain open. The counts give necessary conditions only.
+[RamseyFortyOneTests](../MathProofs/Erdos151/RamseyFortyOneTests.lean) gives `Erdos151.bound_from_forty_one` for K₄-free hosts of order at least 63 satisfying H13. The long test uses `fortyOnePass`, which preserves the row union and seven-blank conditions and requires 2t + p ≤ 32 at the two indicated edge and incidence counts. The lemma `private_alternative` restricts possible violations to the two pairs above. All four hypotheses and general Erdős #151 remain open. The counts give necessary conditions only.
 
 | Edges | Required test | Remaining scope |
 | --- | --- | --- |

@@ -6,7 +6,7 @@
 
 ## Edges between triples at 40 and 41 incidences
 
-[Sections 358–367](paper.md) rule out five blanks with 23 private vertices and six blanks with 21 private vertices at both 126 edges with 41 incidences and 127 edges with 40 incidences. Along any edge between triples their degrees among the triples sum to at most three. Equality requires at least three contacts from blanks to triples. The [supplement](active-transfers.tex) shows why the remaining edges cannot supply enough weight.
+[Sections 358–367](paper.md) show that **2t + p ≤ 32** at both 126 edges with 41 incidences and 127 edges with 40 incidences. This excludes five blanks with 23 private vertices and six blanks with 21 private vertices in each case. Along any edge between triples their degrees among the triples sum to at most three. Equality requires at least three contacts from blanks to triples. The [supplement](active-transfers.tex) shows why the remaining edges cannot supply enough weight.
 
 The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyFortyOneTests.lean) retains **1,423** long-row combinations in source, or **1,416** with the seven external exclusions at eight blanks. The counts give necessary conditions only. See the [independent replay](checks/README.md#edges-between-triples-at-40-and-41-incidences) and [verification record](../../VERIFY-179.md#tranche-64-2026-12-27).
 

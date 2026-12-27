@@ -4690,10 +4690,14 @@ are unchanged.
 \section*{Edges between triples (Sections 358--367)}
 
 \begin{proposition}
-In the long test neither $(t,p)=(5,23)$ nor $(6,21)$ is
-possible at $(e,s)=(126,41)$ or $(127,40)$.
+In the long test $2t+p\le32$ at $(e,s)=(126,41)$
+and at $(e,s)=(127,40)$.
 \end{proposition}
 \begin{proof}
+There are at most eight blanks and $p\le24$. At five through
+eight blanks the bounds on $p$ are $23,21,18,15$ respectively
+by Sections 231, 56, 356 and 340. Thus a counterexample has
+$(t,p)=(5,23)$ or $(6,21)$.
 In all four cases $2t+p=33$. Give a vertex with $i$ marks
 weight $\max(i-1,0)$. The positive support $U$ has size
 $u=34-t-p=t+1$ and total weight $W=s+t-34$. Let $w$

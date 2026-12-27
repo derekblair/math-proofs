@@ -3901,7 +3901,9 @@ The long test retains 412, 401, 314, 204 and 96 combinations, totaling 1,427 or 
 
 ### 358   Keep the weight of each blank contact
 
-We exclude (t,p) = (5,23) and (6,21) at each of (e,s) = (126,41) and (127,40). Thus 2t + p = 33. The positive support U has size u = t + 1. Its vertices carry two, three or four marks. Write W = s + t − 34 for their total weight and w for the sum of products of endpoint weights over ordered edges.
+We claim 2t + p ≤ 32 at each of (e,s) = (126,41) and (127,40). Indeed p ≤ 24, and for t = 5, 6, 7 and 8 the bounds are 23, 21, 18 and 15 by §§231, 56, 356 and 340. The only possible exceptions are (t,p) = (5,23) and (6,21).
+
+Thus assume 2t + p = 33 with one of these pairs. The positive support U has size u = t + 1. Its vertices carry two, three or four marks and have weight one less than their mark count. Write W = s + t − 34 for their total weight and w for the sum of products of endpoint weights over ordered edges.
 
 Let P sum the label sizes seen by the blanks, R the weights seen by them, and G the gains of §238. Count with multiplicity. By §278 we have P ≥ (t − 4)p + 72 − 12t, giving 35 and 42 respectively. Keep R as in §308, with one possible lost edge as in §278. We need
 
