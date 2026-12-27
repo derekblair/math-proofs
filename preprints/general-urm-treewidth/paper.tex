@@ -48,6 +48,9 @@ from vertex words and computes the retained forest and the loss
 of selected occurrences by Boolean gates. The gate count also covers
 matching tests at edge and forget nodes, edge score words, coverage
 updates, projection signs and rank indices for the emitted rows.
+Given the compression log, it also covers updating masks and endpoints,
+renumbering the surviving names and gathering the row fields.
+Choosing the successive removals still requires a separate bound.
 The measured costs,
 including those gates and one unit per visit, are bounded by a
 polynomial in the input length and precision times
@@ -2557,6 +2560,42 @@ in either edge trial. Write $V_*=7b+1$ and $R_*=6b+1$. We have
 $v\le V_*$ and $r\le R_*$. All terminal and occurrence ranks are
 at most $b+r\le V_*$, so $d$ bits suffice.
 
+\paragraph{Applying a compression log (unverified Lean draft).}
+The reference compression supplies a list of removed vertices, each
+paired with an optional occurrence. The least eligible vertex is
+removed first. At positive degree the occurrence has maximum score
+among its incidences, with ties going to the largest identifier.
+Choosing these commands is still unpriced. We charge the following
+circuit for applying them to the initial vertex and occurrence masks
+and the original endpoint words. The number of commands plus the
+final vertex count equals the initial vertex count, since each
+step removes one vertex. Pad the list to $v$ rounds with idle commands.
+
+Each command contains two enables and two $d$-bit identifiers. To
+clear a position compare its constant name with the corresponding
+word, AND with the enable, complement the resulting hit bit and
+AND with the old mask. The edge hits also drive two chains of
+switches reading the endpoints of the chosen occurrence before any
+update. If the first endpoint equals the removed vertex, use the
+second as replacement, otherwise use the first. At each of the $2r$
+ports compare its word to the vertex name. Switch to the replacement
+on equality and an enabled occurrence command. Apply this rule even
+to ports of disabled occurrences.
+
+An idle round preserves both masks and every word. At an isolated
+vertex only its mask bit changes. In the other case exactly one
+occurrence hits. Its two endpoint words are read in their stored
+orientation, so the replacement is its other vertex. The update is
+precisely the endpoint substitution of the reference contraction.
+Induction along the log thus recovers the two final masks and all
+ports. On a failed forest test start with empty masks and an empty
+log. The price in either case is
+\[
+ U_d(v,r)=v\bigl((v+r)(2d+4)+6rd+(5d+1)+2r(5d+2)\bigr).
+\]
+The four terms pay for clearing, reading the two words, choosing
+the opposite endpoint and switching all ports.
+
 \paragraph{Two uses of the surviving ranks (unverified Lean draft).}
 The sign uses \emph{distinct live values}. For each $k$ from zero
 through $V_*$, test whether $k$ occurs before the scan and whether
@@ -2600,8 +2639,59 @@ an inactive rank $0$ both get index one. Their distinct live count
 is still one. The sign and index circuits also run on a failed
 scan with an empty surviving edge mask and unused outputs.
 
+\paragraph{Gathering a numbered row (unverified Lean draft).}
+Let $A_0$ be the mask of all bag positions, $W$ the final vertex
+mask and $H$ the final occurrence mask. Compute $W\setminus A_0$
+by complement and AND. For a mask of extent $n$ count the enabled
+names strictly below each $d$-bit target using the preceding
+comparison and increment circuit. This costs $nC_d$ per target,
+where $C_d=6d+1+5(d+1)$. At target $n$ the result is the size.
+At the $j$th enabled name it is $j$, with indices starting at zero.
+Indeed the increasing enumeration restricts to a bijection between
+the first $j$ indices and the enabled predecessors of that name.
+For example, in $\{1,4,6\}$ the addresses of $1,4,6$ are $0,1,2$.
+Disabled positions can have these addresses too.
+
+Build all $n$ addresses and the length for each of $A_0,H$.
+For the private mask compute its length. At each port compute both
+lower counts, in the bag and in the private mask. Test bag membership
+by an OR of enabled equality hits and use that bit to select the
+count and tag it. Every endpoint of a surviving occurrence is in
+$W$, so its tag and count give exactly its position in one of the
+two blocks. This also works when one block is empty.
+
+Gather a column of $n$ words of width $w$ into $n$ destinations.
+At each destination scan the sources backwards. Switch in the
+source word on address equality AND its enable bit, starting with
+zero. Each destination below the length has one hit and every
+other destination remains zero. This costs
+\[
+ G_d(n,w)=n^2\bigl(2(d+1)+2+3w\bigr).
+\]
+The bag column carries activity, coverage and the widened rank.
+The other three columns carry selection and rank together, then
+the two tagged endpoints separately. All three use the same
+occurrence addresses. The two varying dimensions of the output
+entry come from the private and occurrence length words.
+The total gathering price, including the private mask and the
+complement of each low score bit, is
+\[
+\begin{aligned}
+ Z_d(v,r)={}&2v+r+(v+2)vC_d+(r+1)rC_d\\
+ &+2r\bigl(2vC_d+v(2d+3)+3(d+1)\bigr)\\
+ &+G_d(v,d+3)+3G_d(r,d+2).
+\end{aligned}
+\]
+The meaning of a valid prefix is specified by its type. This
+charge covers the switches and counters, leaving sequential
+dispatch on the lengths outside the circuit count.
+
 \paragraph{Cost of the local trials (unverified Lean draft).}
-Write $S_b(v,r)=P(r,d)+Q_b(v,r)+J_d(v,r)$. The following charges
+Write
+\[
+ S_b(v,r)=P(r,d)+U_d(v,r)+Q_b(v,r)+J_d(v,r)+Z_d(v,r).
+\]
+The following charges
 assume rank buses and mask bits at fixed positions. They include
 the inputs to the score comparator, with the low bit formed by
 complementing the selection flag at each occurrence. Slot addresses
@@ -2671,10 +2761,9 @@ $D+q+m\le L$. Thus $S_0\le R2^b$. Finally
 \]
 for $b\ge1$, giving the claim. The unit per visit leaves work
 unmeasured. Open costs include generating, testing and ordering
-codes, routing inputs to the circuits, compressing the forest,
-renumbering endpoints and occurrence names, gathering the output
-fields, constructing local values and constant banks, and
-implementing control, storage and wire access.
+codes, routing inputs to the circuits, choosing compression commands,
+constructing local values and constant banks, and implementing
+control, variable-length transfers, storage and wire access.
 
 \paragraph{Bit implementation on a supplied decomposition (written only).}
 Let $N$ be the binary input length including the explicit graph,
@@ -2698,9 +2787,10 @@ For each occurrence enumerate Boolean cuts with a binary counter,
 testing separation and the already retained edges by scans.
 In compression rescan all vertex--edge pairs to find the least
 eligible vertex and its strongest incidence, updating endpoints by
-one further scan. Every iteration removes a vertex. The signs and
-renumbered ranks use lists of distinct values obtainable by pairwise
-comparisons. For a key, enumerate candidate rows and two functions
+one further scan. Every iteration removes a vertex. The sign uses distinct values obtained by pairwise comparisons.
+For each rank field count smaller tokens with multiplicity, including
+inactive bag positions. Scan surviving names in increasing order
+to number the output. For a key, enumerate candidate rows and two functions
 on the private and occurrence indices. Each function has at most
 $3b$ entries with at most $4b+2$ choices per entry. Test bijectivity
 by pairs, compare unordered endpoints, flags and token comparisons,
@@ -3011,18 +3101,31 @@ tables and all 152,043 temporary description bits. This replay shares
 trial generation, compression and canonicalization. The Python
 guards can skip scans charged by the eager bound above.
 
-A further replay ran both edge trials and every forget even when
-a matching guard would skip the scan. It also evaluated the sign
-and rank circuits and checked each group's cost against its visit
-allowance. The 2,160 groups used 17,539,930 trial gates. Matching
-guards discarded the results of 1,673 scans. Of 2,042 emissions,
-520 raw rows differed from
-the Python reference, which indexes just live tokens and uses its
-own occurrence order. All ordered canonical rows, decisions and
-signs agreed. The normalized scripts and all 2,535,957 linked bits
-also agreed. This comparison shares the join generator, contraction,
-canonicalization and linking routines. Separate tests on 9,096
-targets included four counts requiring the extra counter bit.
+The update replay checked 336 small examples and 48 wider cases,
+including ties at degree two and repeated redirections of one port.
+It used an adjacency map to generate the log, compared every round
+with direct substitution and checked the final live forest against
+a separate contraction routine. The column replay compared all
+fields and lengths with direct sorted indexing for 1,110 small mask
+triples and 36 boundary cases. It included parallel occurrences,
+gaps, inactive slots and ranks requiring the high bit.
+
+A combined replay ran both edge trials and every forget even when
+a matching guard would skip the scan. Its 2,160 groups used
+31,314,148 trial gates, including 2,397,186 for compression updates
+and 11,377,032 for row gathering. All groups met the visit allowance.
+There were 2,813 scans, of which 26 failed the forest test and
+1,673 had their outputs discarded by matching guards. Of 2,042
+emissions, 520 raw rows differed from the Python reference.
+Recounting ranks on live tokens alone explained 333, stable
+descending score order alone explained 157 and applying both
+explained 30. All then agreed with the reference before
+canonicalization, preserving vertex names, orientations and flags.
+The ordered canonical rows, decisions, signs, normalized scripts
+and all 2,535,957 linked bits also agreed. These comparisons share
+the join generator, canonicalization and linking routines.
+Separate tests on 9,096 rank targets included four counts requiring
+the extra counter bit.
 
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
@@ -3043,8 +3146,8 @@ are unverified drafts, as are the schedule-wide incidence maps and
 the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
-slot allocation, the forest and matching tests, projection and rank
-index circuits, binary evaluation
+slot allocation, the forest and matching tests, compression updates,
+projection, rank indexing, row gathering, binary evaluation
 and indexing bounds, and the combined estimate for the measured operations.
 A uniform bit-time proof, construction of a nice
 decomposition from a general decomposition and generation of random
