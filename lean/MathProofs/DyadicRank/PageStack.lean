@@ -44,7 +44,7 @@ theorem Suffix.take (h : Suffix s (i :: xs)) : s.peek = some i ∧ Suffix s.pop 
   · intro j hj
     change s.cells[s.top+1+j]? = _
     rw [show s.top+1+j = s.top+(j+1) by omega]
-    exact (h.read (j+1) (by simpa using hj)).trans (List.getElem?_cons_succ ..)
+    exact h.read (j+1) (Nat.succ_lt_succ hj)
 
 theorem Suffix.put (h : Suffix s xs) (hp : 0 < s.top) (i : Fin m) :
     Suffix (s.push i) (i :: xs) := by

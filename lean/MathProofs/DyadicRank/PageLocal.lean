@@ -26,7 +26,7 @@ theorem page_acquire (ha : PageReady a) (he : slot a 0 = none) (N : Input n) (p 
   have hs : a.book.size = 1 := ha.slots
   have zero {D : ℕ} (lo hi : Ticket n → Arena.Word D) (k : ℕ) :
       barrier a lo hi k = 0 := by
-    simp [barrier,hs,Finset.range_one,he,loss]
+    simp [barrier,hs,Finset.sum_range_succ,he,loss]
   have hl := (ha.valid.headers.reads_le t.count.heads ha.valid.heads).trans (min_le_right _ _)
   have hr := (ha.valid.images.reads_le t.count.data ha.valid.data).trans (min_le_right _ _)
   have hk := hp.valid.lengths 0 t hp.reader.ticket
@@ -49,8 +49,7 @@ theorem page_charge (ha : PageReady a) (hr : Resident a 0 t N p)
     charge a.book.size t = pageFee N p := by
   have hs : a.book.size = 1 := ha.slots
   have hk := ha.valid.lengths 0 t hr.ticket
-  rw [charge,hs,hk.heads,hk.data,hh,hd,zero_add,zero_add,hr.count,
+  rw [pageFee,charge,hs,hk.heads,hk.data,hh,hd,zero_add,zero_add,hr.count,
     (Pool.request_eq N p).1,(Pool.request_eq N p).2]
-  rfl
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap
