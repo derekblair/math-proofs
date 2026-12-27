@@ -3005,3 +3005,6 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.timedOrder_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.timedRoot_spec
 #print axioms HasseCounting.Stack.SampleSweep.Segment.timed_times
+#print axioms HasseCounting.Stack.nth_exact
+#print axioms HasseCounting.Stack.SampleSweep.Dot.multiplicityTicks_le
+#print axioms HasseCounting.Stack.SampleSweep.Dot.multiplicity_exact

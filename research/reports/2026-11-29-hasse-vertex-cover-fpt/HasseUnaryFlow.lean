@@ -518,15 +518,15 @@ theorem seek_runs {C C' I I' T : K} (h : [C,C',I,I',T].Nodup) (l : List ℕ) (i 
       (i*(2*l.sum+3+1)+i+2) := by
   exact (seek_exact h l i hi rest x hC hC' hT).le (seekTicks_le l i)
 
-theorem nth_runs {C I X C' I' T : K} (h : NthRegs C I X C' I' T) (l : List ℕ) (i : ℕ)
+theorem nth_exact {C I X C' I' T : K} (h : NthRegs C I X C' I' T) (l : List ℕ) (i : ℕ)
     (hi : i < l.length) {s : Store K} (hC : s C = ulist l) (hI : s I = unary i)
     (hC' : s C' = []) (hI' : s I' = []) (hT : s T = []) :
-    RunsLE (nth C I X C' I' T) s (s[X ↦ unary l[i] ++ s X])
-      (2*(i*(2*l.sum+3+1)+i+2) + (2*l.sum+3)) := by
+    Runs (nth C I X C' I' T) s (s[X ↦ unary l[i] ++ s X])
+      (2*seekTicks l i + (2*l[i]+3)) := by
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_⟩ := h
   add_symm_ne
   -- move the entries before `i` aside
-  have r1 := seek_runs (C := C) (C' := C') (I := I) (I' := I') (T := T) (by nodup_intro) l i
+  have r1 := seek_exact (C := C) (C' := C') (I := I) (I' := I') (T := T) (by nodup_intro) l i
     hi.le (rest := []) (x := []) (s := s) (by simp [hC]) hC' hT
   have s0 : s[I ↦ unary i][I' ↦ []] = s := by
     funext k
@@ -541,7 +541,7 @@ theorem nth_runs {C I X C' I' T : K} (h : NthRegs C I X C' I' T) (l : List ℕ) 
     (by simp [s1, *])
   -- move them back
   have hn : [C',C,I,I',T].Nodup := by nodup_intro
-  have r3 := seek_runs hn (l.take i).reverse i (by simp; omega) (rest := [])
+  have r3 := seek_exact hn (l.take i).reverse i (by simp; omega) (rest := [])
     (x := ulist (l.drop i)) (s := s1[X ↦ unary l[i] ++ s1 X]) (by simp [s1, *]) (by simp [s1, *]) (by simp [s1, *])
   have e1 : ((l.take i).reverse.take i).reverse = l.take i := by
     rw [List.take_of_length_le (by simp),List.reverse_reverse]
@@ -551,18 +551,26 @@ theorem nth_runs {C I X C' I' T : K} (h : NthRegs C I X C' I' T) (l : List ℕ) 
     funext k
     chain_at k [I',I,X]
   rw [e1,e2,← ulist_append,List.take_append_drop,ulist_nil,List.nil_append,s2] at r3
-  have hs : ((l.take i).reverse).sum ≤ l.sum := by
-    rw [List.sum_reverse]
-    exact (List.take_sublist i l).sum_le_sum (fun _ _ => Nat.zero_le _)
-  have hm : i*(2*((l.take i).reverse).sum+3+1) ≤ i*(2*l.sum+3+1) :=
-    Nat.mul_le_mul_left _ (by omega)
-  refine (r1.seq (r2.le le_rfl |>.seq r3)).congr rfl ?_ ?_
+  refine (r1.seq (r2.seq r3)).congr ?_ ?_
   · clear r1 r2 r3
     simp only [s1]
     funext k
     chain_at k [I',I,C',C,X]
-  · have := le_sum_of_mem (List.getElem_mem hi)
+  · have back : seekTicks (l.take i).reverse i = seekTicks l i := by
+      unfold seekTicks
+      rw [List.take_of_length_le (show (l.take i).reverse.length ≤ i by simp), List.sum_reverse]
+    rw [back]
     omega
+
+theorem nth_runs {C I X C' I' T : K} (h : NthRegs C I X C' I' T) (l : List ℕ) (i : ℕ)
+    (hi : i < l.length) {s : Store K} (hC : s C = ulist l) (hI : s I = unary i)
+    (hC' : s C' = []) (hI' : s I' = []) (hT : s T = []) :
+    RunsLE (nth C I X C' I' T) s (s[X ↦ unary l[i] ++ s X])
+      (2*(i*(2*l.sum+3+1)+i+2) + (2*l.sum+3)) := by
+  refine (nth_exact h l i hi hC hI hC' hI' hT).le ?_
+  have prefixBound := seekTicks_le l i
+  have cellBound := le_sum_of_mem (List.getElem_mem hi)
+  omega
 
 /-! ### Incrementing one entry -/
 

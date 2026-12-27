@@ -18,14 +18,27 @@ def multiplicityCost (w q S : ℕ) :=
 
 variable {M w : ℕ} {s : Store Reg}
 
-theorem multiplicity_runs (m : Fin M → ℕ) (k : Fin M) (u : Workspace s w)
+/-- Seek and restore exactly the preceding slots. The conversion and
+drain use only the multiplicity of the selected slot. -/
+def multiplicityTicks (w : ℕ) (m : Fin M → ℕ) (k : Fin M) :=
+  2*seekTicks (List.ofFn m) k.val + (2*m k+3) +
+    ((m k*(9*(w+1)+10) + m k + 7*w + 16) + (m k+1))
+
+theorem multiplicityTicks_le (w : ℕ) (m : Fin M → ℕ) (k : Fin M) :
+    multiplicityTicks w m k ≤ multiplicityCost w k.val (List.ofFn m).sum := by
+  have prefixBound := seekTicks_le (List.ofFn m) k.val
+  have le : m k ≤ (List.ofFn m).sum := List.le_sum_of_mem (List.mem_ofFn.mpr ⟨k,rfl⟩)
+  unfold multiplicityTicks multiplicityCost
+  gcongr
+
+theorem multiplicity_exact (m : Fin M → ℕ) (k : Fin M) (u : Workspace s w)
     (hm : s (work 4) = ulist (List.ofFn m)) (hq : s (work 10) = unary k.val)
     (hd : s den = []) (hs : s source = []) :
-    RunsLE multiplicity s (s[source ↦ enc (w+1) (m k)])
-      (multiplicityCost w k.val (List.ofFn m).sum) := by
+    Runs multiplicity s (s[source ↦ enc (w+1) (m k)])
+      (multiplicityTicks w m k) := by
   have regs : NthRegs (work 4) (work 10) den (work 6) (work 7) tmp := by
     constructor <;> decide
-  have r1 := nth_runs regs (List.ofFn m) k.val (by simp) hm hq u.six u.seven u.temp
+  have r1 := nth_exact regs (List.ofFn m) k.val (by simp) hm hq u.six u.seven u.temp
   rw [List.getElem_ofFn,hd,List.append_nil] at r1
   let v := s[den ↦ unary (m k)]
   have v0 : Workspace v w := u.update (.inr (.inl rfl)) _
@@ -34,12 +47,16 @@ theorem multiplicity_runs (m : Fin M → ℕ) (k : Fin M) (u : Workspace s w)
     (s := v) v0.width v0.wide rfl v0.six v0.unit hs v0.clear v0.temp v0.spare
   have r3 := dropAll_eq (A := den) (unary (m k)) (s := v[source ↦ enc (w+1) (m k)]) rfl
   rw [length_unary] at r3
-  refine (r1.seq ((r2.seq r3).le le_rfl)).congr rfl ?_ ?_
-  · funext i
-    cases i <;> first | rfl | exact hd.symm
-  · have le : m k ≤ (List.ofFn m).sum := List.le_sum_of_mem (List.mem_ofFn.mpr ⟨k,rfl⟩)
-    unfold multiplicityCost
-    gcongr
+  refine (r1.seq (r2.seq r3)).congr ?_ rfl
+  funext i
+  cases i <;> first | rfl | exact hd.symm
+
+theorem multiplicity_runs (m : Fin M → ℕ) (k : Fin M) (u : Workspace s w)
+    (hm : s (work 4) = ulist (List.ofFn m)) (hq : s (work 10) = unary k.val)
+    (hd : s den = []) (hs : s source = []) :
+    RunsLE multiplicity s (s[source ↦ enc (w+1) (m k)])
+      (multiplicityCost w k.val (List.ofFn m).sum) := by
+  exact (multiplicity_exact m k u hm hq hd hs).le (multiplicityTicks_le w m k)
 
 def originTable : Table Reg := ⟨work 25,work 6,pw,work 7,work 8,base,source⟩
 
