@@ -47,7 +47,7 @@ theorem negatives (s : EdgeSigns) (n : ℕ) :
     induction k with
     | zero => exact s.early
     | succ k ih =>
-      rw [Nat.add_succ, Finset.sum_range_succ, ih, point _ (by omega)]
+      rw [Nat.add_succ, Finset.sum_range_succ, ih, point (20+k+1) (by omega)]
       omega
   have bound : 20 ≤ Layout.points 2 n := by
     change 20 ≤ n+1+60555264

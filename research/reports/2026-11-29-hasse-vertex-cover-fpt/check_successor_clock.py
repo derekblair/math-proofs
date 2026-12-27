@@ -15,11 +15,12 @@ from check_grid import grid_interval
 from check_grid_det import det_ticks
 from check_grid_growth import growth
 from check_interpolation import dimensions, entries, reference, rejected
-from check_lagrange import positive
+from check_lagrange import cost as source_cost, positive
 from check_outside_clock import timing
 from check_production import components
 from check_segments import census, compare, unary_list
 from check_unit_clock import cost, dot, entry, multiplicity, offsets, root, transfer
+from check_width import source_scale
 
 
 def length(a):
@@ -311,6 +312,13 @@ def decimal_terms(value):
 
 def edge_statement(n, controller, grid_ticks, base, paired):
     """Render the four arithmetic inputs separately from the two cutoffs."""
+    k = n+60_555_264
+    G, _, W = dimensions(2, n)
+    S, clean, prep, sweep, setup, _ = components(2, n)
+    assert k == G-1 and S == k*(k+3)//2
+    extra = (n-3)*384*(W+1)
+    common = clean + prep + sweep + setup + positive(k, W, n*n+2)
+    assert paired == controller + k*base + (k-2)*extra + grid_ticks + common
     projection = {3: "1", 4: "2.1", 5: "2.2.1", 6: "2.2.2"}[n]
     return f"""def edgeBase{n} :=
   {decimal_terms(base)}
@@ -355,6 +363,8 @@ if __name__ == "__main__":
                         help="apply the full grid correction and compare every published digit")
     args = parser.parse_args()
     if args.absolute:
+        shared = Path(__file__).with_name("HasseEdgeShared.lean").read_text()
+        assert f"def edgeScaleTicks :=\n  {source_scale(2, source_cost)}\n" in shared
         expected = json.loads(Path(__file__).with_name("clock-predictions.json").read_text())
         statements = []
         results = list(absolute_predictions(expected["grid_2_3"]["correction"], statements=statements))

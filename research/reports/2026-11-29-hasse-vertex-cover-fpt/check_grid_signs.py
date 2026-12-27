@@ -8,6 +8,8 @@ sign or is zero, advancing by addition keeps that sign forever.
 This Python calculation uses no polynomial grouping or sign pairing.
 It checks the resulting widening costs against the grouped grid model.
 """
+from collections import Counter
+
 from check_grid_growth import growth
 from check_grid_minors import minors_extra, oriented_minors
 from check_grid_setup import dimensions
@@ -35,6 +37,7 @@ def check():
     M, c, W, _ = dimensions(2, 3)
     assert M == len(D) == 6 and c == len(D[0])-1 == 10
     negatives = []
+    failed = Counter()
     samples = {}
     # Keep point 20 as a negative control. Point 28 gives the seventh
     # difference at 21 for the largest matrices.
@@ -45,6 +48,8 @@ def check():
             visits += 1
             zeros += x == 0
             negative += x < 0
+            if x == 0:
+                failed[tuple(sorted(rows)), cols] += 1
             if t >= FIRST-1:
                 values = samples.setdefault((rows, cols), [])
                 assert len(values) == t-(FIRST-1)
@@ -52,6 +57,8 @@ def check():
         assert visits == VISITS and zeros == (5 if t == 1 else 0), (t, visits, zeros)
         negatives.append(negative)
 
+    # Two vanishing minors in sorted order account for five oriented visits.
+    assert failed == {((2, 3), (0, None)): 2, ((3, 4, 5), (0, 1, None)): 3}
     assert len(samples) == VISITS
     earlier_failures = 0
     for (rows, cols), values in samples.items():
