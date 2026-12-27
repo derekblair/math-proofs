@@ -15,13 +15,13 @@ def load (N : Input n) (p : ℕ) :=
   let a := Growth.source N p
   let z := sweep (Growth.view a) p 0 1 (Packed.emptyBuilder n (width n))
   let u := Growth.bill p a z.1
-  (u.1,u.2+fee n p a.used.val z.2)
+  (u.1,u.2+fee n p z.2.2 z.2.1)
 
 theorem load_eq (N : Input n) (p : ℕ) :
     load N p = ((Growth.load N p).1,(Growth.load N p).2+surcharge N p) := by
   have he := sweep_eq N p 0 1 (Packed.emptyBuilder n (width n))
   unfold padded at he
-  simp only [load,he,Growth.load,surcharge,(Growth.totals N p).1]
+  simp only [load,he,Growth.load,surcharge,Growth.length]
 
 end Discovery.Scratch
 

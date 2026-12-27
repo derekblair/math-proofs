@@ -297,6 +297,7 @@ import MathProofs.DyadicRank.GrowthRecovery
 import MathProofs.DyadicRank.GrowthOutput
 import MathProofs.DyadicRank.ScratchSpan
 import MathProofs.DyadicRank.ScratchSurvey
+import MathProofs.DyadicRank.ScratchTraffic
 import MathProofs.DyadicRank.ScratchBuffer
 import MathProofs.DyadicRank.ScratchRow
 import MathProofs.DyadicRank.ScratchGather

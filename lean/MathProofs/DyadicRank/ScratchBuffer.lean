@@ -1,4 +1,4 @@
-import MathProofs.DyadicRank.ScratchSurvey
+import MathProofs.DyadicRank.CountCursor
 
 /-! Reset just the cursor. The array may contain arbitrary old
 values. Only the live prefix is related to the compact execution. -/

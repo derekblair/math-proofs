@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.ScratchSweep
+import MathProofs.DyadicRank.ScratchTraffic
 
 /-! Allocate once after the sizing pass. A nonempty vertex type
 supplies both initial values. The empty type requires no values.
@@ -43,20 +44,21 @@ theorem run_spec (N : Input n) (hp : p ≠ 0) (fixed stride : ℕ) (w : Builder 
   exact loop_spec N hp fixed stride (State.mk s (beginRun p w)) (List.finRange n) ⟨hs,hb⟩
 
 def sweep (a : Index n) (p fixed stride : ℕ) (w : Builder n L) :=
-  if p = 0 then (Neighbor.sweep a p fixed stride w,0) else
-    let b := survey a
-    let z := run a p fixed stride w (reserve n b)
-    (z.run,b.val)
+  if p = 0 then (Neighbor.sweep a p fixed stride w,0,0) else
+    let t := counted a
+    let z := run a p fixed stride w (reserve n t.1)
+    (z.run,t.1.val,t.2)
 
 def slots (N : Input n) (p : ℕ) :=
   if p = 0 then 0 else (survey (padded N p)).val
 
 theorem sweep_eq (N : Input n) (p fixed stride : ℕ) (w : Builder n L) :
     sweep (padded N p) p fixed stride w =
-      (Neighbor.sweep (padded N p) p fixed stride w,slots N p) := by
+      (Neighbor.sweep (padded N p) p fixed stride w,slots N p,
+        if p = 0 then 0 else Linked.arcs N) := by
   by_cases hp : p = 0
   · simp only [sweep,slots,if_pos hp]
   · have he := (run_spec N hp fixed stride w (reserve_spec N hp)).2
-    simp only [sweep,slots,if_neg hp,he]
+    simp only [sweep,slots,if_neg hp,counted_spec N hp,he]
 
 end DyadicRank.Sieve.Pinned.Discovery.Scratch

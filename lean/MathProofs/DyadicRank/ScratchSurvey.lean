@@ -11,16 +11,18 @@ open Packed (headWidth vertex_fit)
 open Route (Input)
 variable {n p : ℕ}
 
-def measure (a : Neighbor.Index n) (u : Word (headWidth n)) (x : Fin n) :=
-  let v := volume a x
+def higher {D : ℕ} (u v : Word D) :=
   if (before u v).1 then v else u
+
+def measure (a : Neighbor.Index n) (u : Word (headWidth n)) (x : Fin n) :=
+  higher u (volume a x)
 
 def survey (a : Neighbor.Index n) :=
   Neighbor.vertices (measure a) (narrow (headWidth n) 0)
 
 theorem measure_spec (N : Input n) (hp : p ≠ 0) (u : Word (headWidth n)) (x : Fin n) :
     (measure (padded N p) u x).val = max u.val (demand N x) := by
-  simp only [measure,before_spec,decide_eq_true_eq,volume_spec N hp]
+  simp only [measure,higher,before_spec,decide_eq_true_eq,volume_spec N hp]
   split
   · rename_i h
     exact (volume_spec N hp x).trans (max_eq_right h.le).symm

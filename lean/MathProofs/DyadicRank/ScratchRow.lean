@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.ScratchBuffer
+import MathProofs.DyadicRank.ScratchSurvey
 
 /-! One node slot per accepted walk and one endpoint slot on first
 touch. Head pointers always use the live cursor, including at zero. -/
