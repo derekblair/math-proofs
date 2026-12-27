@@ -1,6 +1,6 @@
 import MathProofs.HasseJump.DagArcs
 import MathProofs.HasseJump.DagAnswer
-import MathProofs.HasseJump.RealizationCost
+import MathProofs.HasseJump.StrictPath
 
 /-! # Computing the strict path matrix from the supplied tape
 
@@ -11,7 +11,7 @@ namespace HasseJump.Clique.Slots.Syntax.Shortcut
 open HasseTreedepth Param Refinement
 
 def reachable (g : Tape) (n x y : ℕ) :=
-  (flood (fun i j => decide (i = j) || edge g i j) (List.range n) y).any (edge g x)
+  StrictPath.cell (edge g) n x y
 
 def matrix (q : Source) : PosetCode :=
   ⟨q.2.1,fun x y => reachable (arcs q.2.2) q.2.1 x.val y.val⟩
@@ -21,26 +21,14 @@ def acyclic (q : Source) :=
 
 variable {n k : ℕ} {t : Term (Fin n) (Fin k)}
 
-private theorem map_flood (p : ℕ → ℕ → Bool) (l : List (Fin n)) (x : Fin n) :
-    flood p (l.map Fin.val) x.val =
-      (flood (fun a b => p a.val b.val) l x).map Fin.val := by
-  unfold flood
-  rw [List.foldl_map,show [x.val] = [x].map Fin.val from rfl]
-  apply List.foldl_hom (List.map Fin.val)
-  intro b _
-  simp only [grow,List.filter_map,List.any_map,Function.comp_def]
-
 theorem matrix_path (ok : t.Valid) (full : ∀ x, x ∈ t.verts) (x y : Fin n) :
     (matrix (source t)).lt x y = Dag.path (List.finRange n) t x y := by
-  have e (i j : Fin n) :
-      edge (arcs (named t)) i.val j.val = t.edgeBit true i j :=
-    Bool.eq_iff_iff.mpr ((edge_iff ok full i j).trans (Term.edgeBit_iff _ _ _ _).symm)
-  have same (i j : Fin n) : decide (i.val = j.val) = decide (i = j) := by
-    apply Bool.eq_iff_iff.mpr
-    rw [decide_eq_true_eq,decide_eq_true_eq,Fin.val_inj]
-  change reachable (arcs (named t)) n x.val y.val = _
-  rw [reachable,← List.map_coe_finRange_eq_range,map_flood,List.any_map]
-  simp only [Dag.path,Function.comp_def,same,e]
+  apply Bool.eq_iff_iff.mpr
+  have same : (fun i j : Fin n => edge (arcs (named t)) i.val j.val = true) = t.edge true :=
+    funext fun i => funext fun j => propext (edge_iff ok full i j)
+  change (StrictPath.matrix (edge (arcs (named t))) n).rel x y ↔ _
+  rw [StrictPath.matrix_rel,same]
+  exact (Dag.path_iff (by simp) t x y).symm
 
 theorem matrix_rel (ok : t.Valid) (full : ∀ x, x ∈ t.verts) (x y : Fin n) :
     (matrix (source t)).rel x y ↔ Relation.TransGen (t.edge true) x y := by
@@ -81,26 +69,14 @@ variable {M : CostModel} {A : Type} [Code A] {G : A → Tape} {N X Y : A → ℕ
 
 theorem pts_reachable (g : PTS M G) (n : PTS M N) (x : PTS M X) (y : PTS M Y) :
     PTS M fun a => reachable (G a) (N a) (X a) (Y a) := by
-  have hop : PTS M fun q : Args A =>
-      decide (q.2.1 = q.2.2) || edge (G q.1) q.2.1 q.2.2 :=
-    (PTS.eq' PTS.snd.fst' PTS.snd.snd').or' (pts_edge (pts_up g) PTS.snd.fst' PTS.snd.snd')
-  have region := pts_flood (p := fun a i j => decide (i = j) || edge (G a) i j)
-    hop (PTS.range' n) y
-  exact pts_anyB region (pts_edge (pts_up g) (pts_up x) PTS.snd)
+  exact StrictPath.pts_cell (R := fun a => edge (G a))
+    (pts_edge (pts_up g) PTS.snd.fst' PTS.snd.snd') n x y
 
 theorem pts_matrix : PTS M matrix := by
   have n : PTS M fun q : Source => q.2.1 := PTS.snd.fst'
   have g : PTS M fun q : Source => arcs q.2.2 := PTS.snd.snd'.comp pts_arcs
-  have cell : PTS M fun q : Args Source =>
-      reachable (arcs q.1.2.2) q.1.2.1 q.2.1 q.2.2 :=
-    pts_reachable (pts_up g) (pts_up n) PTS.snd.fst' PTS.snd.snd'
-  have rows := PTS.matrixOf (rel := fun q : Args Source =>
-    reachable (arcs q.1.2.2) q.1.2.1 q.2.1 q.2.2) (PTS.range' n) cell.1
-  refine rows.recode fun q => ?_
-  change enc ((matrix q).N,rowsOf (matrix q).lt) =
-    enc (Param.matrixOf (List.range q.2.1) (reachable (arcs q.2.2) q.2.1))
-  rw [rowsOf_eq_range (matrix q).lt (reachable (arcs q.2.2) q.2.1) (fun _ _ => rfl),
-    Param.matrixOf,List.length_range] <;> rfl
+  exact StrictPath.pts_matrix (R := fun q : Source => edge (arcs q.2.2))
+    (pts_edge (pts_up g) PTS.snd.fst' PTS.snd.snd') n
 
 theorem pts_acyclic : PTS M acyclic := by
   have n : PTS M fun q : Source => q.2.1 := PTS.snd.fst'

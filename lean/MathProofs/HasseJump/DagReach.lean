@@ -1,5 +1,5 @@
 import MathProofs.HasseJump.CliqueTerm
-import MathProofs.HasseJump.Refinement
+import MathProofs.HasseJump.StrictPath
 
 /-! # Nonempty directed paths in an expression
 
@@ -19,26 +19,7 @@ def path (xs : List V) (t : Term V K) (x y : V) : Bool :=
 
 theorem path_iff {xs : List V} (all : ∀ x, x ∈ xs) (t : Term V K) (x y : V) :
     path xs t x y = true ↔ TransGen (t.edge true) x y := by
-  let p := fun a b => decide (a = b) || t.edgeBit true a b
-  have step (a b : V) : p a b = true ↔ a = b ∨ t.edge true a b := by
-    simp only [p,Bool.or_eq_true,decide_eq_true_eq,edgeBit_iff]
-  rw [path,List.any_eq_true]
-  change (∃ z ∈ Refinement.flood p xs y, t.edgeBit true x z = true) ↔ _
-  simp only [Refinement.flood_iff p xs all (by simp [p]),edgeBit_iff]
-  constructor
-  · rintro ⟨z,suffix,first⟩
-    induction suffix with
-    | refl => exact .single first
-    | tail _ e ih =>
-      rcases (step _ _).mp e with rfl | arc
-      · exact ih
-      · exact ih.tail arc
-  · intro walk
-    induction walk with
-    | single e => exact ⟨_,.refl,e⟩
-    | tail _ e ih =>
-      obtain ⟨z,suffix,first⟩ := ih
-      exact ⟨z,suffix.tail ((step _ _).mpr (.inr e)),first⟩
+  exact StrictPath.path_iff all (t.edgeBit true) (fun i j => edgeBit_iff t true i j) x y
 
 theorem strict {xs : List V} (all : ∀ x, x ∈ xs) (t : Term V K)
     (acyclic : ∀ x, ¬ TransGen (t.edge true) x x) :
