@@ -305,6 +305,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCodeCompact \
         URMCodeSweep \
         URMCodeBank \
+        URMCodePump \
         URMTableFields \
         URMTableTape \
         URMTableTurn \
