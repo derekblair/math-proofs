@@ -8990,4 +8990,181 @@ General allocation, accounting storage, template generation
 and decoding, complete control and wiring, fast rank-dependent
 bounds and end-to-end bit time remain open.
 \endgroup
+
+\page{Allocating at a pair of saved positions}
+\begingroup\small
+A caller may need to keep one packed directory while it
+computes a second answer. Give the two arrays of Section 174
+top positions $i,j$. The caller owns all headers below $i$
+and images below $j$. Their contents may be unrelated to the
+new input. We use one pair of tops for a stack of calls on
+the same vertex type. The arity may vary.
+
+\head{The two tests.}
+Write $g=\lceil\log_2(n+1)\rceil$, $h=2g$ and $L=3g$.
+Suppose the capacities $H,A$ and incoming tops satisfy
+\[
+               i\le H<2^h,\qquad j\le A<2^L .
+\]
+Measure the new lengths $e,U$ as in Section 173.
+At a port of width $D$ with top $x$, request $k$ and
+capacity $m$, form the full sum $x+k$ with the adder of
+Section 8. Keep its carry and compare the low word to
+$m$ using the carry comparison of Section 65.
+Accept exactly when the first carry is zero and the low
+word is at most $m$. Indeed, a carry implies $x+k>m$.
+Without a carry the low word equals $x+k$. This agrees
+with the push of Section 76 on rejection and on the
+returned end (\code{bump\_reserve}). At width zero the
+only request and top are both zero.
+
+Both tests precede the first destination write. Their
+joint acceptance condition is
+\[
+                   i+e\le H,\qquad j+U\le A .
+\]
+On rejection a single call returns the entire original
+store and a failure flag. On success it keeps the two
+low words as the new tops and the old pair as a release
+mark. Each new interval may be empty or may end exactly
+at capacity. No initialization of the free cells is needed
+(\code{bump\_spec}, \code{claim\_iff}, \code{claim\_ends},
+\code{stage\_eq}, \code{solve\_reject}).
+\endgroup
+
+\page{Reading a directory in the middle of an array}
+\begingroup\small
+Start the replay cursors at $i,j$ and the peak observer
+at zero. After $k$ jobs with $u$ images, the cursors
+are $i+k,j+u$. The next header commits the image cursor
+after the new chain. In particular a job with no images
+repeats the previous end, initially $j$.
+
+\head{Why earlier words survive.}
+Take the lists of old headers and images below the two
+tops as witnesses for Section 174's prefix invariant.
+The writer never constructs these lists. Its fold appends
+the new directory with initial end $j$ and the new
+concatenation of images. Splitting each final prefix
+at the old top recovers the original list and a readable
+segment for the new one. The tail rule preserves everything
+from $i+e,j+U$ onward. Thus only slots in
+$[i,i+e)$ and $[j,j+U)$ can change. The write cursors
+agree with the ends computed before replay
+(\code{open\_prefix}, \code{window}, \code{fill\_spec},
+\code{fill\_ends}).
+
+\head{A prime pass.}
+The header reader begins at $i$ with lower image bound
+$j$ and stops at $i+e$. Each image loop descends from
+the stored exclusive end to its lower bound. Induction
+on the jobs gives exactly the state and charge of a pass
+on compact arrays, for every incoming register assignment,
+frame store and template. The guard uses the peak of the
+new jobs. The packing bill uses the measured $e,U$ even
+when the absolute ends are much larger
+(\code{passFrom\_eq}, \code{packingLengths\_eq}).
+
+\head{Release.}
+Restore just the two saved tops on the current arrays.
+Their sizes and all words below the restored tops agree
+with the caller's store. This property is transitive.
+In particular, an inner call that returns with this
+property preserves both live segments of its parent.
+Resuming the parent on the returned arrays gives the
+same signed result and charge as an uninterrupted pass
+(\code{release\_spec}, \code{Live.restore},
+\code{finish\_restored}).
+\endgroup
+
+\page{How much free space does a group of calls need?}
+\begingroup\small
+Use a pair $d=(d_H,d_A)$ of natural numbers to describe
+the required free lengths. Combine pairs by componentwise
+maximum $\vee$ or addition. Let $Q$ be a signed query
+with measured lengths $(e,U)$ and let $X,Y$ be groups
+of calls. The following rules specify the exact demand.
+\[
+\begin{array}{ll}
+ \text{Empty group} & (0,0)\\
+ Q & (e,U)\\
+ X\ \text{then}\ Y & d(X)\vee d(Y)\\
+ Q\ \text{holding its arrays during}\ X & (e,U)+d(X)
+\end{array}
+\]
+The numbers are specifications. Execution tests one
+request at a time. A total outside the word range cannot
+wrap in these rules.
+
+\head{Exactness.}
+Under the signed hypotheses of Section 128 at each query,
+a group returns all its answers exactly when
+$d_H\le H-i$ and $d_A\le A-j$. Otherwise it returns
+failure. Either outcome restores the entry tops, sizes
+and words below the entry tops. For a sequence, the
+second call has the same free lengths as the first.
+For nesting, the inner call has precisely $H-i-e,A-j-U$
+free slots after a successful outer claim. On inner
+failure, pop the outer frame on the returned memory
+and propagate failure. On success, Section 178 permits
+the outer read before that pop. Writes in released space
+can survive a later failure (\code{Spec.sequence},
+\code{Spec.nested}, \code{Spec.space\_iff}).
+
+\head{Two separate maxima.}
+On five vertices take just the arcs from $0$ to $1,2,3$
+and from each of these to $4$. Arity zero requests
+$(20,0)$ and arity two requests $(1,3)$. A sequence
+needs $(20,3)$, or 309 free bits in the two banks.
+Nesting needs $(21,3)$, or 324 bits. In general charge
+the full $g(5H+A)$ bits. For a successful group this
+splits into the old payload, $g(5d_H+d_A)$ reserved
+bits and the remaining slack (\code{space}).
+\endgroup
+
+\page{The price of reusing packed storage}
+\begingroup\small
+Let $S,F,C,P$ be the scratch charge, extra traversal
+and counter charge, image credit and fresh supply charge
+of Sections 175--176. For one successful query from a
+supplied pool, write $T$ for its signed charge. At each
+port allow $D$ columns for the sum, $D$ for the comparison
+and one extra carry test. Section 175 already pays for
+branching on the two capacity tests. The ports have no separate
+instruction dispatch. Thus each port adds $2D+1$ here
+against $2D+3$ for the separate push of Section 76.
+Saving, publishing and restoring the pair of tops each
+cost $h+L$ units. Deduct the $h+L$ comparison columns
+already included in $F$. The old cursor reset
+allowance now copies the two initial positions. This gives
+\[
+ B=2(h+L)+2+3(h+L)-(h+L)=20g+2,\qquad
+ T+C=S+F+B .
+\]
+The overhead occurs once per query. Both credits through
+dense output still apply. With $p>0$ Section 176's degree
+bound uses $B$ in place of $P$ (\code{charge\_eq},
+\code{solve\_eq}, \code{solve\_sum}, \code{writePool\_spec}).
+
+\head{Comparison with fresh storage.}
+Pooling costs strictly less exactly when
+$20g+2<g+5+e(7g+1)+U(4g+1)$. Three jobs suffice.
+With no jobs the pool charge is $S+37g+5$, compared
+with $S+18g+8$ for fresh storage (\code{vs\_fresh},
+\code{three\_jobs}, \code{empty\_price}).
+
+\head{Finite checks and scope.}
+Of $2\,288$ pool trials, $1\,106$ succeeded and $1\,182$
+failed. In 304 failures at least one write preceded the
+rejected request. Separate readbacks matched 500 signed entries and
+100 role sums by enumeration.
+
+Sections 177--180 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. The bounds cover successful query
+charges and the payload of the two supplied banks.
+Obtaining those banks, arbitrary release order, failed
+work, storage for suspended calls and counters, template
+generation and decoding, full control and wiring, the
+fast rank-dependent bound and end-to-end bit time remain open.
+\endgroup
 \end{document}
