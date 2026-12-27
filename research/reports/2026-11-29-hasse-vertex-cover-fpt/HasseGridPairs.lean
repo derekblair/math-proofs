@@ -73,7 +73,7 @@ theorem valuation_scale {x : ℕ} (hx : 0 < x) (e : ℕ) :
 
 theorem valuation_factor (e x : ℕ) : valuation (2^e*(1+2*x)) = e := by
   have odd : valuation (1+2*x) = 0 := by
-    have pos : 0 < bit true + 2*x := by simp [bit]
+    have pos : 0 < bit true + 2*x := by change 0 < 1 + 2*x; omega
     change lowZeros (encodeCount (bit true + 2*x)) = 0
     rw [encode_bit true pos,lowZeros]
   rw [valuation_scale (x := 1+2*x) (by omega),odd,Nat.zero_add]
