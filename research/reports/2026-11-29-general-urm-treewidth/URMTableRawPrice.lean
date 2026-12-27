@@ -46,18 +46,23 @@ theorem raw_length (m : ℕ) (t : Tree b) : (rawStates m t).length ≤ 2^attempt
 
 /-- Raw arithmetic scales with emissions, independently of how
 deeply each insertion searches the table. -/
-theorem nodeCost_bound (m : ℕ) (t : Tree b) :
-    nodeCost m t ≤ gateLimit b * 2^attemptBits b := by
+theorem nodeCost_rows (m : ℕ) (t : Tree b) :
+    nodeCost m t ≤ (rawStates m t).length * gateLimit b := by
   let xs := rawStates m t
   calc
     (xs.map gates).sum ≤ (xs.map fun _ => gateLimit b).sum :=
       List.sum_le_sum fun u hu => gates_bound u (labels_good m t u hu)
     _ = xs.length * gateLimit b := by simp
-    _ ≤ _ := by rw [mul_comm]; exact Nat.mul_le_mul_left _ (raw_length m t)
+
+theorem nodeCost_bound (m : ℕ) (t : Tree b) :
+    nodeCost m t ≤ gateLimit b * 2^attemptBits b := by
+  rw [mul_comm (gateLimit b)]
+  exact (nodeCost_rows m t).trans (Nat.mul_le_mul_right _ (raw_length m t))
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.length_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.fetch_max
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.gates_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.raw_length
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.nodeCost_rows
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.nodeCost_bound

@@ -361,6 +361,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestTrialCost \
         URMForestUnary \
         URMForestJoin \
+        URMTableRawVisits \
         URMForestGroups \
         URMTableBudget \
         URMForestActivate \

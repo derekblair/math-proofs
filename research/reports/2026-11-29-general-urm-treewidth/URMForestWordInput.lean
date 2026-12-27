@@ -31,9 +31,8 @@ theorem wordRead_bound (t B N q m : ℕ) (xs : List Bool) :
     let p := z.value.result.value
     let D := total (fun _ => 1) (decoded t N (Nat.log 2 q) xs)
     let slots := D * TableTape.layerLimit b
-    z.gates ≤ p.visits * visitLimit b +
-      (TableTape.Raw.gateLimit b * (D * 2^attemptBits b) +
-        TableTape.widthLimit b * (D * 2^(attemptBits b+attemptBits b))) ∧
+    z.gates ≤ p.visits * (visitLimit b + TableTape.Raw.gateLimit b) +
+      TableTape.widthLimit b * (D * 2^(attemptBits b+attemptBits b)) ∧
     z.traffic ≤ p.visits * CodeGen.trafficLimit b + slots * TableTape.transfers b ∧
     z.control ≤ p.visits * 7 + slots * TableTape.insertTests b + p.transfers := by
   let k := Nat.log 2 q
@@ -45,8 +44,11 @@ theorem wordRead_bound (t B N q m : ℕ) (xs : List Bool) :
   let z := Stream.link t N (d.value.value.length - m) m (pairs c.value) d.value.value w.1
   obtain ⟨cap,gates,traffic,control⟩ := Stream.wordProduce_bound n m c.value
   have tests : z.tests ≤ w.2 + z.out.reads := z.small.trans (Nat.le_add_left _ _)
+  have bill {x y v r s u : ℕ} (h : x ≤ v*r) (j : y ≤ v*s+u) : x+y ≤ v*(r+s)+u := by
+    rw [mul_add,add_assoc]
+    exact Nat.add_le_add h j
   have combine {x y r s u : ℕ} (h : x+r ≤ s) (j : y ≤ u) : x+y+r ≤ s+u := by omega
-  exact ⟨Nat.add_le_add gates cap,traffic,combine control tests⟩
+  exact ⟨bill gates cap,traffic,combine control tests⟩
 
 variable {V : Type} [LinearOrder V] [Fintype V]
 
@@ -66,9 +68,8 @@ theorem wordPrepare_bounds (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     let z := wordPrepare t B td a Q D
     let p := z.value.result.value
     let slots := td.nodeCount * TableTape.layerLimit b
-    z.gates ≤ p.visits * visitLimit b +
-      (TableTape.Raw.gateLimit b * (td.nodeCount * 2^attemptBits b) +
-        TableTape.widthLimit b * (td.nodeCount * 2^(attemptBits b+attemptBits b))) ∧
+    z.gates ≤ p.visits * (visitLimit b + TableTape.Raw.gateLimit b) +
+      TableTape.widthLimit b * (td.nodeCount * 2^(attemptBits b+attemptBits b)) ∧
     z.traffic ≤ p.visits * CodeGen.trafficLimit b + slots * TableTape.transfers b ∧
     z.control ≤ p.visits * 7 + slots * TableTape.insertTests b + p.transfers := by
   simpa only [wordPrepare,decoded_nodes valid B a Q D] using

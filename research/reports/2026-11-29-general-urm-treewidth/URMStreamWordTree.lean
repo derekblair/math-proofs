@@ -1,4 +1,5 @@
 import URMStreamWordBatch
+import URMTableRawVisits
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
 open Linker.Producer Dense
@@ -70,23 +71,33 @@ theorem readerGates_bound (m : ℕ) (t : Tree b) :
       TableTape.widthLimit b * 2^(attemptBits b+attemptBits b) :=
   Nat.add_le_add (TableTape.Raw.nodeCost_bound m t) (TableTape.nodeWidth_bound m t)
 
+theorem readerGates_total (m : ℕ) (t : Tree b) :
+    total (readerGates m) t ≤
+      total (localVisits (base m : Word m)) t * TableTape.Raw.gateLimit b +
+        TableTape.widthLimit b * (total (fun _ => 1) t * 2^(attemptBits b+attemptBits b)) := by
+  have split : total (readerGates m) t =
+      total (TableTape.Raw.nodeCost m) t + total (TableTape.nodeWidth m) t := by
+    induction t <;> simp_all only [total,readerGates] <;> omega
+  rw [split,mul_left_comm (TableTape.widthLimit b)]
+  exact Nat.add_le_add (TableTape.Raw.total_visits m t)
+    (total_bound _ _ (TableTape.nodeWidth_bound m) t)
+
 theorem wordProduce_bound (n m : ℕ) (o : Outline b k) :
     let z := (wordProduce n m o).val
     let N := total (fun _ => 1) (openTree o)
-    z.gates ≤ TableTape.Raw.gateLimit b * (N * 2^attemptBits b) +
+    z.gates ≤ z.value.value.visits * TableTape.Raw.gateLimit b +
       TableTape.widthLimit b * (N * 2^(attemptBits b+attemptBits b)) ∧
     ScanBudget b (N * TableTape.layerLimit b) z.value.value.visits z.value.gates
       z.value.traffic (z.value.control+z.tests) := by
   rw [wordProduce_eq]
   constructor
-  · have cap := total_bound _ _ (readerGates_bound m) (openTree o)
-    rw [mul_add,mul_left_comm _ (TableTape.Raw.gateLimit b),
-      mul_left_comm _ (TableTape.widthLimit b)] at cap
-    exact cap
+  · simp only [produce_eq,reference,build_eq,storedResult,groups_spec]
+    exact readerGates_total m (openTree o)
   · rw [produce_eq]
     exact build_with_carries n m o
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.wordProduce_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.readerGates_bound
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.readerGates_total
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.wordProduce_bound

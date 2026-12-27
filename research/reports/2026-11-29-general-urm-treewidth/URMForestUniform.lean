@@ -146,16 +146,16 @@ theorem scanPrice_poly : PolyCost (fun p => scanPrice p.b) :=
   (((visit_poly.add traffic_poly).add (fixed 7)).add tablePrice_poly).add rawLimit_poly
 
 theorem scanPrice_bound {b N visits gates : ℕ}
-    (cost : gates ≤ visits * visitLimit b +
-      (TableTape.Raw.gateLimit b * (N * 2^attemptBits b) +
-        TableTape.widthLimit b * (N * 2^(attemptBits b + attemptBits b))))
+    (cost : gates ≤ visits * (visitLimit b + TableTape.Raw.gateLimit b) +
+      TableTape.widthLimit b * (N * 2^(attemptBits b + attemptBits b)))
     (cap : visits ≤ N * 2^attemptBits b) :
     gates + (visits * CodeGen.trafficLimit b + N * TableTape.layerLimit b * TableTape.transfers b) +
       (visits * 7 + N * TableTape.layerLimit b * TableTape.insertTests b) ≤
       scanPrice b * (N * 2^attemptBits b) +
         (tablePrice b + TableTape.widthLimit b) * (N * 2^(attemptBits b + attemptBits b)) := by
   apply le_trans (Nat.add_le_add
-    (Nat.add_le_add (cost.trans (Nat.add_le_add_right (Nat.mul_le_mul_right (visitLimit b) cap) _))
+    (Nat.add_le_add (cost.trans (Nat.add_le_add_right
+      (Nat.mul_le_mul_right (visitLimit b + TableTape.Raw.gateLimit b) cap) _))
       (Nat.add_le_add (Nat.mul_le_mul_right (CodeGen.trafficLimit b) cap)
         (le_refl (N * TableTape.layerLimit b * TableTape.transfers b))))
     (Nat.add_le_add (Nat.mul_le_mul_right 7 cap)

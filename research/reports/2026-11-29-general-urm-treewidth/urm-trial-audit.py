@@ -264,6 +264,7 @@ def replay(lex):
             stats["emissions"] += 1
             yield item
         visits = totals["candidate allowance"] - budget
+        assert len(ref) <= visits
         d = (7*b+1).bit_length()
         assert stats["gates"] - before <= visits * (trial_limit(b, d)+admission.limit(b, d))
         bits = stats["reads"] - reads
