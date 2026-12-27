@@ -9,27 +9,31 @@ local notation:max v "[" k " ↦ " t "]" => Function.update v k t
 
 variable {K : Type} [DecidableEq K]
 
-theorem buildPair_runs {P P' Q Q' X Y : K} (h : [P,P',Q,Q',X,Y].Nodup)
-    {entry : Flow K} {n e : ℕ} (A B : ℕ → ℕ → List Bool) {s : Store K}
+theorem buildPair_visits {P P' Q Q' X Y : K} (h : [P,P',Q,Q',X,Y].Nodup)
+    {entry : Flow K} {n : ℕ} {f : ℕ → ℕ → ℕ} (A B : ℕ → ℕ → List Bool) {s : Store K}
     (hp : s P = unary n) (hp' : s P' = []) (hq : s Q = unary n) (hq' : s Q' = [])
     (hx : s X = []) (hy : s Y = [])
-    (emit : ∀ p < n, ∀ q < n, ∀ c d a b : List Bool,
-      RunsLE entry (s[P ↦ unary p][P' ↦ c][Q ↦ unary q][Q' ↦ d][X ↦ a][Y ↦ b])
-        (s[P ↦ unary p][P' ↦ c][Q ↦ unary q][Q' ↦ d][X ↦ A q p ++ a][Y ↦ B q p ++ b]) e) :
-    RunsLE (build P P' Q Q' entry) s (s[X ↦ table n n A][Y ↦ table n n B])
-      (buildCost n n e) := by
+    (emit : ∀ j < n, ∀ i < n,
+      let p := n-j-1
+      let q := n-i-1
+      let a := lastSlots n A p i ++ lastColumns n n A j
+      let b := lastSlots n B p i ++ lastColumns n n B j
+      let v := s[P ↦ unary p][P' ↦ unary (j+1)][Q ↦ unary q][Q' ↦ unary (i+1)]
+      Runs entry (v[X ↦ a][Y ↦ b]) (v[X ↦ A q p ++ a][Y ↦ B q p ++ b]) (f j i)) :
+    Runs (build P P' Q Q' entry) s (s[X ↦ table n n A][Y ↦ table n n B])
+      (visitTicks n n f) := by
   have ne := h
   nodup_ne ne
   let S := fun j : ℕ => s[P ↦ unary (n-j)][P' ↦ unary j]
     [X ↦ lastColumns n n A j][Y ↦ lastColumns n n B j]
-  have outer := Grid.times_loop (I := P) (I' := P') (p := times Q Q' entry)
-    (by assumption) n S (n*(e+1)+n+2) (fun _ _ => by simp [S,*])
+  have outer := Grid.times_loop_exact (I := P) (I' := P') (p := times Q Q' entry)
+    (by assumption) n S (columnTicks n f) (fun _ _ => by simp [S,*])
     (fun _ _ => by simp [S,*]) ?_
   · have zero (f : ℕ → ℕ → List Bool) : lastColumns n n f 0 = [] := rfl
     have done (f : ℕ → ℕ → List Bool) : lastColumns n n f n = table n n f := by
       rw [table_eq]
       simp [lastColumns]
-    refine outer.congr ?_ ?_ le_rfl
+    refine changeEnds outer ?_ ?_
     · funext k
       simp only [S,zero]
       chain_at k [P,P',X,Y]
@@ -48,9 +52,9 @@ theorem buildPair_runs {P P' Q Q' X Y : K} (h : [P,P',Q,Q',X,Y].Nodup)
       unfold suffix
       rw [eq,lastColumns_succ n n f hj]
     have e1 : n-(j+1) = col := by unfold col; omega
-    have inner := Grid.times_loop (I := Q) (I' := Q') (p := entry) (by assumption)
-      n T e (fun _ _ => by simp [T,*]) (fun _ _ => by simp [T,*]) ?_
-    · refine inner.congr ?_ ?_ le_rfl
+    have inner := Grid.times_loop_exact (I := Q) (I' := Q') (p := entry) (by assumption)
+      n T (f j) (fun _ _ => by simp [T,*]) (fun _ _ => by simp [T,*]) ?_
+    · refine changeEnds inner ?_ ?_
       · funext k
         simp only [S,T,zero]
         chain_at k [P,P',Q,Q',X,Y]
@@ -63,13 +67,47 @@ theorem buildPair_runs {P P' Q Q' X Y : K} (h : [P,P',Q,Q',X,Y].Nodup)
           suffix f (i+1) = f (n-i-1) col ++ suffix f i := by
         unfold suffix
         rw [lastSlots_succ n f col hi,List.append_assoc]
-      refine (emit col (by unfold col; omega) (n-i-1) (by omega) (unary (j+1))
-        (unary (i+1)) (suffix A i) (suffix B i)).congr ?_ ?_ le_rfl
+      refine changeEnds (emit j hj i hi) ?_ ?_
       · funext k
         simp only [T]
         chain_at k [P,P',Q,Q',X,Y]
       · funext k
         simp only [T,push,e2]
         chain_at k [P,P',Q,Q',X,Y]
+
+theorem buildPair_exact {P P' Q Q' X Y : K} (h : [P,P',Q,Q',X,Y].Nodup)
+    {entry : Flow K} {n : ℕ} {e : ℕ → ℕ → ℕ} (A B : ℕ → ℕ → List Bool) {s : Store K}
+    (hp : s P = unary n) (hp' : s P' = []) (hq : s Q = unary n) (hq' : s Q' = [])
+    (hx : s X = []) (hy : s Y = [])
+    (emit : ∀ p < n, ∀ q < n, ∀ c d a b : List Bool,
+      Runs entry (s[P ↦ unary p][P' ↦ c][Q ↦ unary q][Q' ↦ d][X ↦ a][Y ↦ b])
+        (s[P ↦ unary p][P' ↦ c][Q ↦ unary q][Q' ↦ d][X ↦ A q p ++ a][Y ↦ B q p ++ b]) (e q p)) :
+    Runs (build P P' Q Q' entry) s (s[X ↦ table n n A][Y ↦ table n n B])
+      (buildTicks n n e) := by
+  refine buildPair_visits h (f := fun j i => e (n-i-1) (n-j-1)) A B hp hp' hq hq' hx hy ?_
+  intro j hj i hi
+  exact emit (n-j-1) (by omega) (n-i-1) (by omega) (unary (j+1)) (unary (i+1))
+    (lastSlots n A (n-j-1) i ++ lastColumns n n A j)
+    (lastSlots n B (n-j-1) i ++ lastColumns n n B j)
+
+theorem buildPair_runs {P P' Q Q' X Y : K} (h : [P,P',Q,Q',X,Y].Nodup)
+    {entry : Flow K} {n e : ℕ} (A B : ℕ → ℕ → List Bool) {s : Store K}
+    (hp : s P = unary n) (hp' : s P' = []) (hq : s Q = unary n) (hq' : s Q' = [])
+    (hx : s X = []) (hy : s Y = [])
+    (emit : ∀ p < n, ∀ q < n, ∀ c d a b : List Bool,
+      RunsLE entry (s[P ↦ unary p][P' ↦ c][Q ↦ unary q][Q' ↦ d][X ↦ a][Y ↦ b])
+        (s[P ↦ unary p][P' ↦ c][Q ↦ unary q][Q' ↦ d][X ↦ A q p ++ a][Y ↦ B q p ++ b]) e) :
+    RunsLE (build P P' Q Q' entry) s (s[X ↦ table n n A][Y ↦ table n n B])
+      (buildCost n n e) := by
+  have visits := fun (j : ℕ) (hj : j < n) (i : ℕ) (hi : i < n) =>
+    emit (n-j-1) (by omega) (n-i-1) (by omega) (unary (j+1)) (unary (i+1))
+      (lastSlots n A (n-j-1) i ++ lastColumns n n A j)
+      (lastSlots n B (n-j-1) i ++ lastColumns n n B j)
+  choose ticks le run using visits
+  let f (j i : ℕ) := if h : j < n ∧ i < n then ticks j h.1 i h.2 else 0
+  have tr := buildPair_visits h (entry := entry) (f := f) A B hp hp' hq hq' hx hy (fun j hj i hi => by
+    simpa only [f,dif_pos (And.intro hj hi)] using run j hj i hi)
+  exact tr.le (visitTicks_le fun j hj i hi => by
+    simpa only [f,dif_pos (And.intro hj hi)] using le j hj i hi)
 
 end HasseCounting.Stack.Layout

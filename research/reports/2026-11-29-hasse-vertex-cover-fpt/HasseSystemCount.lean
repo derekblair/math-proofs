@@ -35,9 +35,9 @@ theorem count_eq (cols : Fin n ≃ Unknown (Alphabet r) (Fin M)) :
 
 def addSlots : Flow Reg := copyAll (work 10) (work 40) tmp
 
-theorem count_runs (h : SweepReady M r s) (ht : s tmp = []) (he : s (work 40) = []) :
-    RunsLE (bankSweep addSlots) s (s[work 40 ↦ unary (count M r ((M+1)^r))])
-      (sweepTime M r (2*M+2)) := by
+theorem count_exact (h : SweepReady M r s) (ht : s tmp = []) (he : s (work 40) = []) :
+    Runs (bankSweep addSlots) s (s[work 40 ↦ unary (count M r ((M+1)^r))])
+      (bankTicks M r (fun _ => 2*M+2)) := by
   let v := fun j => s[work 40 ↦ unary (count M r j)]
   have ready (j) : SweepReady M r (v j) := by
     refine ⟨h.empty,h.bound,h.count,?_⟩
@@ -47,8 +47,8 @@ theorem count_runs (h : SweepReady M r s) (ht : s tmp = []) (he : s (work 40) = 
   have start : v 0 = s := by
     simp only [v,count,bankOrder,List.length_nil,Nat.zero_mul,unary_zero]
     rw [← he,Function.update_eq_self]
-  refine (bankSweep_runs (M := M) (r := r) (p := addSlots) (c := 2*M+2) v
-    (fun j _ => ready j) ?_ ?_).congr start rfl le_rfl
+  refine Layout.changeEnds (bankSweep_exact (M := M) (r := r) (p := addSlots) (c := fun _ => 2*M+2) v
+    (fun j _ => ready j) ?_ ?_) start rfl
   · intro j _ ok
     let z := visiting (v j) (tuple M r j)
     have run := copyAll_runs (X := work 10) (Y := work 40) (T := tmp)
@@ -58,7 +58,7 @@ theorem count_runs (h : SweepReady M r s) (ht : s tmp = []) (he : s (work 40) = 
     have next : count M r (j+1) = M + count M r j := by
       simp only [count,bankOrder,if_pos ok,List.length_cons,Nat.succ_mul]
       omega
-    refine (run.le le_rfl).congr rfl ?_ le_rfl
+    refine run.congr ?_ rfl
     funext i
     by_cases hi : i = work 40
     · subst i; rw [← next]; rfl
@@ -66,18 +66,26 @@ theorem count_runs (h : SweepReady M r s) (ht : s tmp = []) (he : s (work 40) = 
   · intro j _ bad
     simp [v,count,bankOrder,bad]
 
+theorem count_runs (h : SweepReady M r s) (ht : s tmp = []) (he : s (work 40) = []) :
+    RunsLE (bankSweep addSlots) s (s[work 40 ↦ unary (count M r ((M+1)^r))])
+      (sweepTime M r (2*M+2)) := by
+  exact (count_exact h ht he).le (bankTicks_le fun _ _ _ => le_rfl)
+
 def measure : Flow Reg := .seq park (.seq (bankSweep addSlots) recallTuple)
 
 def measureCost (M r : ℕ) :=
   2*(r*M+r)+2 + (sweepTime M r (2*M+2) + 2*(r*(2*(r*M)+4)+r+2))
 
-theorem measure_runs (cols : Fin n ≃ Unknown (Alphabet r) (Fin M))
+def measureTicks (M r j : ℕ) :=
+  let xs := tuple M r j
+  2*(xs.sum+r)+2 + (bankTicks M r (fun _ => 2*M+2) + 2*seekTicks xs r)
+
+theorem measure_exact (cols : Fin n ≃ Unknown (Alphabet r) (Fin M))
     (h : SweepReady M r s) (ht : s tmp = []) (he : s (work 40) = []) (j : ℕ) :
-    RunsLE measure (visiting s (tuple M r j))
-      ((visiting s (tuple M r j))[work 40 ↦ unary n]) (measureCost M r) := by
+    Runs measure (visiting s (tuple M r j))
+      ((visiting s (tuple M r j))[work 40 ↦ unary n]) (measureTicks M r j) := by
   let xs := tuple M r j
   have len : xs.length = r := length_unrank _ _ _
-  have le : xs.sum ≤ r*M := sum_tuple_le _ _ _
   have ready : SweepReady M r (parked s xs) := by
     refine ⟨h.empty,h.bound,h.count,?_⟩
     intro i lo hi
@@ -90,21 +98,35 @@ theorem measure_runs (cols : Fin n ≃ Unknown (Alphabet r) (Fin M))
     have ne : i ≠ 40 := by omega
     simp [v,ne,h.scratch i lo hi]
   have r1 := park_runs h xs
-  have r2 := count_runs ready ht he
+  have r2 := count_exact ready ht he
   have eq : (parked s xs)[work 40 ↦ unary n] = parked v xs := by
     funext i
     by_cases hi : i = work 40
     · subst i; rfl
     simp [v,parked,Function.update_apply,hi,show (19 : Fin 512) ≠ 40 by decide]
   rw [count_eq cols,eq] at r2
-  have r3 := recall_runs ready' xs len
-  refine ((r1.le le_rfl).seq (r2.seq r3)).congr rfl ?_ ?_
+  have r3 := recall_exact ready' xs len
+  rw [len] at r1
+  refine (r1.seq (r2.seq r3)).congr ?_ rfl
   · funext i
     by_cases hi : i = work 40
     · subst i; rfl
     simp [xs,visiting,v,Function.update_apply,hi]
-  · rw [len]
-    unfold measureCost
-    gcongr
+
+theorem measureTicks_le (M r j : ℕ) : measureTicks M r j ≤ measureCost M r := by
+  have a := sum_tuple_le M r j
+  have b : bankTicks M r (fun _ => 2*M+2) ≤ sweepTime M r (2*M+2) :=
+    bankTicks_le fun _ _ _ => le_rfl
+  have c := seekTicks_le (tuple M r j) r
+  change seekTicks (tuple M r j) r ≤ r*(2*(tuple M r j).sum+4)+r+2 at c
+  simp only [measureTicks,measureCost]
+  exact Nat.add_le_add (by omega) (Nat.add_le_add b
+    (Nat.mul_le_mul_left 2 (c.trans (by gcongr))))
+
+theorem measure_runs (cols : Fin n ≃ Unknown (Alphabet r) (Fin M))
+    (h : SweepReady M r s) (ht : s tmp = []) (he : s (work 40) = []) (j : ℕ) :
+    RunsLE measure (visiting s (tuple M r j))
+      ((visiting s (tuple M r j))[work 40 ↦ unary n]) (measureCost M r) := by
+  exact (measure_exact cols h ht he j).le (measureTicks_le M r j)
 
 end HasseCounting.Stack.SampleSweep.SystemTables

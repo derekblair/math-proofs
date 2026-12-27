@@ -65,7 +65,7 @@ theorem table_eq (M c : ℕ) (rec : ℕ → ℕ → List Bool) :
 theorem table_pTable (M c W : ℕ) (P : ℕ → ℕ → ℤ) :
     table M c (fun q p => enc (W+1) (P q p)) = (Minor.pTable M c W P).flatten := rfl
 
-private theorem changeEnds {p : Flow K} {s s' t t' : Store K} {n : ℕ}
+theorem changeEnds {p : Flow K} {s s' t t' : Store K} {n : ℕ}
     (run : Runs p s t n) (hs : s = s') (ht : t = t') : Runs p s' t' n :=
   hs ▸ ht ▸ run
 
@@ -79,10 +79,10 @@ def build (Pc Pc' Qc Qc' : K) (entry : Flow K) : Flow K := times Pc Pc' (times Q
 /-- A bound on the builder for `c` columns of `M` slots and entries of cost `e`. -/
 def buildCost (M c e : ℕ) : ℕ := c*((M*(e+1)+M+2)+1)+c+2
 
-private def columnTicks (M : ℕ) (f : ℕ → ℕ → ℕ) (j : ℕ) :=
+def columnTicks (M : ℕ) (f : ℕ → ℕ → ℕ) (j : ℕ) :=
   (∑ i ∈ Finset.range M, (f j i + 1)) + M + 2
 
-private def visitTicks (M c : ℕ) (f : ℕ → ℕ → ℕ) :=
+def visitTicks (M c : ℕ) (f : ℕ → ℕ → ℕ) :=
   (∑ j ∈ Finset.range c, (columnTicks M f j + 1)) + c + 2
 
 /-- Charge each entry at the slot and column remaining on the counters.
@@ -90,7 +90,7 @@ Both loops restore their counters, even when a dimension is zero. -/
 def buildTicks (M c : ℕ) (e : ℕ → ℕ → ℕ) :=
   visitTicks M c (fun j i => e (M-i-1) (c-j-1))
 
-private theorem visitTicks_le {M c b : ℕ} {f : ℕ → ℕ → ℕ}
+theorem visitTicks_le {M c b : ℕ} {f : ℕ → ℕ → ℕ}
     (le : ∀ j < c, ∀ i < M, f j i ≤ b) : visitTicks M c f ≤ buildCost M c b := by
   have cols (j : ℕ) (hj : j < c) : columnTicks M f j ≤ M*(b+1)+M+2 := by
     have h : (∑ i ∈ Finset.range M, (f j i + 1)) ≤ ∑ _i ∈ Finset.range M, (b+1) :=

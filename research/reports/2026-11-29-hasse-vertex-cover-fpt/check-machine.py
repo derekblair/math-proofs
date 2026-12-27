@@ -74,6 +74,9 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
 TARGETS.update(key for group in HEADLINES.values() for key in group)
 COST_PROOFS = {
                "HasseCounting.Stack.Layout.buildTicks_le",
+               "HasseCounting.Stack.Layout.buildPair_visits",
+               "HasseCounting.Stack.Layout.buildPair_exact",
+               "HasseCounting.Stack.Layout.visitTicks_le",
                "HasseCounting.Stack.Layout.build_exact",
                "HasseCounting.Stack.Layout.powEntry_exact",
                "HasseCounting.Stack.Layout.divLoopTicks_le",
