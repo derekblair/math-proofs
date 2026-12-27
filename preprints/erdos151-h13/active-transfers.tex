@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--387}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--395}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -58,6 +58,9 @@ use seven triples to exclude three combinations at 127 and 128 edges.
 Sections 380--387 use a four-cycle in two rows to exclude two more
 at 127 edges. In the remaining case with four doubles at excess
 seven the union of these rows spans nine edges on eleven vertices.
+Sections 388--395 use the two isolated edges at seven triples
+and the cost of repeated contacts at three triples to exclude
+three more combinations at 128 through 130 edges.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -5102,9 +5105,153 @@ the graphs on the exclusive entries and the change from Section 379.
 These conditions are necessary only. The eighteen cases with a
 path and two isolated edges and both endpoint counts are unchanged.
 
+\section*{Two isolated edges and a double (Sections 388--389)}
+
+\begin{proposition}
+In the long test suppose $e\ge128$, $s+2t+p=75$ and $t+p\le26$.
+Some mark on the leaves of the path of Section 370 has at most
+three private vertices. In particular $p\le23$.
+\end{proposition}
+
+\begin{proof}
+Sections 370--371 give seven triples inducing a path of order three
+and two isolated edges. There are $34-t-p\ge8$ positive vertices
+and none has four marks. Thus there is a double $d$.
+
+For a vertex $v$ write $z(v)=8-\deg(v)-2[v\text{ is a triple}]$.
+By Section 368 the values are nonnegative with sum $258-2e$.
+Each end $u$ of an isolated edge has just one triple neighbor.
+Thus $\sum_{v\sim u}z(v)\ge129-e$. The two ends have disjoint
+neighborhoods by triangle freedom. Together their neighborhoods
+exhaust the sum, so each vertex with positive $z$ sees exactly
+one end. In particular this holds on both edges for $d$.
+
+Write $P$ for the label of $d$ and $K$ for the center label
+of the path. Both leaves carry $J=\overline K$. On each isolated
+edge the end seen by $d$ avoids $P$, so its partner contains $P$.
+If $a\in P\cap J$, then $a$ occurs at $d$, the two leaves and
+the two partners. Its row has length at most eight and hence
+at most three private entries.
+
+Otherwise $P\subset K$. The label $J$ and the labels of the
+two ends seen by $d$ are three triples inside $\overline P$.
+Each misses one of its four marks, so some mark $a$ occurs in
+all three labels. Restrict the row of $a$ to labels contained
+in $\overline P$. It contains both leaves, both ends seen by $d$
+and every private entry of $a$. Section 35 gives length at most
+$3+4=7$, again leaving at most three private entries.
+The five other groups have at most four each.
+\end{proof}
+
+\section*{Repeated contacts at five blanks (Sections 390--394)}
+
+\begin{proposition}
+In the long test $t=5$ and $s=39$ imply $p\le21$.
+\end{proposition}
+
+\begin{proof}
+Section 232 and the ensuing exclusions give $p\le22$. Suppose
+$p=22$. The seven positive vertices have total weight ten, where
+a vertex with $i$ marks has weight $\max(0,i-1)$. Let $H$ sum the
+products of the endpoint weights over edges. For the total charge
+$b$ of Section 220, Sections 188 and 232 give
+\[
+  2J^*\le40-(22+12)=6,\qquad
+  H+J^*\ge520+9\cdot5-14\cdot39+2b=19+2b.
+\]
+The upper bound on $H$ in Sections 189--191 uses only the weight
+profile, the label constraints and the common neighbor bound.
+It applies here at every edge count, so
+\[
+    32+4b\le2H\le42.
+\]
+In particular $b\le2$. A four-mark label costs three. Thus we have
+three triples $T$ and four doubles $D$. Each triple $x$ contributes
+$q(x)=\deg(x)-5\in\{0,1\}$ to $b$. If $b=0$, then
+$2e\le27\cdot8+4\cdot7+3\cdot5=259$. At $e\le129$ Section 306
+allows at most two vertices of degree five. This proves $1\le b\le2$.
+
+Write $h$ for the number of edges between $T$ and $D$, and
+$m,M$ for twice the edge counts in $T,D$ respectively. Then
+\[
+  2H=4(h+m)+M,\qquad M\le8,\qquad h+m\ge6+b.
+\]
+For distinct vertices $u,v$ the deletion in Section 189 gives
+\[
+  |N(u)\cap N(v)|\le\deg(u)+\deg(v)-10.
+\]
+Indeed the closed neighborhoods of a nonadjacent pair cover
+at least twelve vertices. Adjacent vertices have no common
+neighbor and each degree is at least five.
+
+\smallskip
+\noindent\emph{No edge on the triples.}
+Let $n(d)$ count the triple neighbors of a double $d$. Summing
+the common neighbor bound over ordered pairs in $T$ gives
+\[
+   \sum_{d\in D} n(d)^2
+     \le h+\sum_{x,y\in T,\ x\ne y}(q(x)+q(y))=h+4b.
+\]
+Since $3n\le n^2+2$ for integral $n$, we have $3h\le h+4b+8$.
+Now $6+b\le h\le4+2b$ forces $b=2$, $h=8$ and $M=8$.
+If a triple meets $j$ doubles, then $4j+M\le18$ by Section 190.
+Thus $j\le2$ for each triple, giving $h\le6$.
+
+\smallskip
+\noindent\emph{A path on the triples.}
+Let the path be $a,c,y$. The triples and all doubles they meet
+fit the partition given by the label at $c$ and its complement.
+The blanks and private entries also fit. If $r$ doubles miss $T$,
+Section 317 gives $39\le36+2r$. Thus at most two doubles meet $T$.
+Only $a$ and $y$ can share a double, and they already share $c$.
+Hence $h\le2+q(a)+q(y)-1\le1+b$, contradicting $h+m\ge6+b$
+since $m=4$.
+
+\smallskip
+\noindent\emph{One edge on the triples.}
+Let $ac$ be the edge and $y$ the remaining triple. Let $X,Y,Z$
+be the sets of doubles seen by $a,y,c$ respectively. Triangle
+freedom gives $X\cap Z=\varnothing$. A double in $X$ and one
+in $Z$ carry disjoint pairs, since the labels of $a$ and $c$
+are complementary. They cannot both meet $y$, as only three
+marks lie outside its label. Orient the edge so that
+$Y\cap Z=\varnothing$. Then
+\[
+   4+b\le h=|X\cup Y\cup Z|+|X\cap Y|
+        \le4+q(a)+q(y)\le4+b.
+\]
+Equality forces $X\cup Y\cup Z=D$, $q(c)=0$, $M=8$ and
+$|X\cap Y|=b>0$. Choose $d\in X\cap Y$. Removing $d$ leaves
+at most two edges on the other three doubles. Thus $d$ has
+at least two neighbors in $D$. Each avoids $X$ and $Y$ by
+triangle freedom and therefore lies in $Z$. The vertices $c,d$
+share those neighbors and $a$, contradicting the bound
+$\deg(c)+\deg(d)-10\le5+7-10=2$.
+\end{proof}
+
+\noindent\textbf{Section 395.}
+The replay \texttt{repeat\_contacts.py} checks the isolated edges,
+the triangle-free graphs on the seven positive vertices with their
+possible charges and the differences from Section 387.
+\[
+\begin{array}{c|r|l|r|r}
+ e & \text{Section 387} & (t,p,s)\ \text{removed} & \text{remaining} &
+ \text{with Sections 263--264}\\ \hline
+126 & 410 & \text{none} & 410 & 408\\
+127 & 395 & \text{none} & 395 & 393\\
+128 & 313 & (2,24,47) & 312 & 310\\
+129 & 204 & (5,22,39) & 203 & 202\\
+130 & 96 & (5,22,39) & 95 & 95\\ \hline
+ & 1418 & & 1415 & 1408
+\end{array}
+\]
+These conditions are necessary only. Thirteen combinations at
+128 edges and four at 129 edges require the path and two isolated
+edges. Both endpoint counts are unchanged.
+
 \medskip
-\noindent Tranche 66 is partial and Lean is UNVERIFIED.
+\noindent Tranche 67 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 387.
+coordinator builds through Section 395.
 \end{document}
