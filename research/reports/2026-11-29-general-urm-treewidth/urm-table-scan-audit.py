@@ -178,7 +178,7 @@ def raw_fixed(width, tape, pos, counts):
 
 
 def raw_records(b, tape, counts):
-    """Decode both dimensions and the fixed bits before rendering a raw key."""
+    """The same word loops serve raw pops and both passes over stored keys."""
     d, h = (7*b+1).bit_length(), keys.key_limit(b).bit_length()
     unit = tuple(admission.wires(d, 1))
     stride = tuple(admission.wires(h, 1+3*d))
@@ -216,28 +216,37 @@ def raw_records(b, tape, counts):
         yield n, m, fixed, pos
 
 
-def raw_payloads(b, stack, counts):
-    """Check against the old reader at every boundary, including the stop."""
+def checked_records(b, tape, counts):
+    """Compare each word read with the natural reader, stopping before the suffix."""
     old = Counter()
     d, h = (7*b+1).bit_length(), keys.key_limit(b).bit_length()
     tag_gates = length_gates = 0
-    for result, ref in zip(raw_records(b, stack, counts), records(b, stack, old), strict=True):
+    for result, ref in zip(raw_records(b, tape, counts), records(b, tape, old), strict=True):
         n, m, fixed, pos = result
         start, first, end, u, v, w = ref
-        assert (n, m, fixed, pos, d) == (u, v, stack[first:end], end, w)
+        assert (n, m, fixed, pos, d) == (u, v, tape[first:end], end, w)
         tag_gates += 5*d*(u+v)
         length_gates += 5*h*(end-start-u-1)
         assert counts["tag gates"] == tag_gates and counts["length gates"] == length_gates
-        # Adapt the decoded fields to the Python canonicalizer's tagged input.
-        yield bytes([1]*n+[0]+[1]*m+[0])+fixed, pos
+        assert counts["carry tests"] == end-old["controls"]+old["markers"]
+        yield result
     for name in ("reads", "markers", "tags"):
         assert counts[name] == old[name]
-    emitted = old["markers"]-1
-    assert counts["controls"] == old["controls"]+counts["carry tests"] == len(stack)+emitted
-    assert counts["carry tests"] <= emitted*(admission.row_limit(b, d)+1)
+    rows = old["markers"]-1
+    assert counts["controls"] == old["controls"]+counts["carry tests"] == old["reads"]+rows
+    assert counts["carry tests"] <= rows*(admission.row_limit(b, d)+1)
     counts["gates"] = counts["tag gates"]+counts["length gates"]
-    assert counts["gates"] == tag_gates+length_gates <= emitted*(
+    assert counts["gates"] == tag_gates+length_gates <= rows*(
         5*d*6*b+5*h*(keys.key_limit(b)-(3*b+1)))
+
+
+def tagged(n, m, fixed):
+    return bytes([1]*n+[0]+[1]*m+[0])+fixed
+
+
+def raw_payloads(b, stack, counts):
+    for n, m, fixed, pos in checked_records(b, stack, counts):
+        yield tagged(n, m, fixed), pos
 
 
 def probe_record(b, tape, pos, held, query, counts, *, bounded=True):
@@ -516,11 +525,11 @@ def check_collection(raw, inserts, emitted, stored, probes, gates, raw_size, tab
 def turn(b, tape, counts, rows=None):
     """Push whole marked records onto a new stack, preserving bit order inside each."""
     target = deque([0])
-    for start, pos, end, n, m, d in records(b, tape, counts):
-        target.extendleft(reversed(tape[start-1:end]))
+    for n, m, fixed, end in checked_records(b, tape, counts):
+        target.extendleft(reversed(b"\x01"+tagged(n, m, fixed)))
         assert len(target)+len(tape)-end == len(tape)+1
         if rows is not None:
-            _, row = admission.parse_child(b, m, d, tape[pos:end])
+            _, row = admission.parse_child(b, m, (7*b+1).bit_length(), fixed)
             assert keys.radix.slots.ghosts(row[1]) == set(range(-n, 0))
             rows.appendleft(row)
     counts["writes"] += len(target)
@@ -611,7 +620,9 @@ class TapeTables:
         counts = first+second
         counts.update(scans=1, rows=len(rows))
         assert counts["reads"]+counts["writes"] <= (len(rows)+1)*4*(keys.key_limit(b)+1)
-        assert counts["controls"] <= (len(rows)+1)*2*(6*b+3)
+        assert counts["controls"] == 2*(len(restored)+len(rows))
+        assert counts["markers"]+counts["tags"] <= (len(rows)+1)*2*(6*b+3)
+        check_budget(b, len(rows)+1, counts)
         for name, count in counts.items():
             self.totals["table "+name] += count
         self.totals[side+" scans"] += 1
@@ -659,6 +670,22 @@ def check_place(b, rows, candidate, tail, stats):
     stats["hits"] += hit
 
 
+def scan_price(b, rows):
+    """Predict two complete passes from the original rows alone."""
+    d, h = (7*b+1).bit_length(), keys.key_limit(b).bit_length()
+    price = Counter(reads=2, writes=2, markers=2, controls=2)
+    for _, es in rows:
+        n, m = len(keys.radix.slots.ghosts(es)), len(es)
+        k = 2*b+m+(b+3*m)*d
+        j = 3+n+m+k
+        price.update(reads=2*j, writes=2*j, markers=2, tags=2*(n+m+2), controls=2*(j+1))
+        price["carry tests"] += 2*(k+1)
+        price["tag gates"] += 2*5*d*(n+m)
+        price["length gates"] += 2*5*h*(m+k+1)
+    price["gates"] = price["tag gates"]+price["length gates"]
+    return price
+
+
 def check_restore(b, side, tape, rows, storage):
     original = bytes(tape)
     expected = write(b, rows)
@@ -669,9 +696,9 @@ def check_restore(b, side, tape, rows, storage):
     delta = storage.totals-before
     assert tape == original and result == rows
     assert delta["table reads"] == delta["table writes"] == 2*len(expected)
-    assert delta["table markers"] == 2*(len(rows)+1)
-    assert delta["table tags"] == 2*sum(len(keys.radix.slots.ghosts(es))+len(es)+2 for _, es in rows)
-    assert delta["table controls"] == delta["table markers"]+delta["table tags"]
+    assert delta["table controls"] == 2*(len(expected)+len(rows))
+    for name, count in scan_price(b, rows).items():
+        assert delta["table "+name] == count
     return result
 
 
@@ -702,9 +729,17 @@ def check_pair(left, right, tail, stats, storage):
     # store. In each direction leave the other table and the suffix intact.
     lstore = write(1, left)+write(1, right)+tail
     rstore = write(1, right)+write(1, left)+tail
+    before = storage.totals.copy()
     restored = [(x, check_restore(1, "right", rstore, right, storage))
                 for x in check_restore(1, "left", lstore, left, storage)]
     assert restored == groups
+    paid = storage.totals-before
+    assert paid["left scans"] == 1 and paid["right scans"] == len(left)
+    x, y = scan_price(1, left), scan_price(1, right)
+    for name in x.keys() | y.keys():
+        assert paid["table "+name] == x[name]+len(left)*y[name]
+    stats["no right scan"] += not left
+    stats["empty right scans"] += len(left) if not right else 0
     stats["pair checks"] += 1
 
 
@@ -726,6 +761,7 @@ def main():
             check_stack(1, rows, storage)
     assert stack_stats["stores"] == 370
     assert stack_stats["stack gates"] == 1351240 and stack_stats["stack carry tests"] == 39946
+    assert stack_stats["table gates"] == 1487040 and stack_stats["table carry tests"] == 43956
     print("Raw stacks and restored tables", stack_stats)
     stats = Counter()
     restored = Counter()
@@ -754,9 +790,16 @@ def main():
     assert stats["table scans"] == 3213 and stats["table rows"] == 5481
     assert stats["table reads"] == stats["table writes"] == 176148
     assert stats["table controls"] == 36288
-    per_pass = {"table reads", "table writes", "table controls", "table markers", "table tags"}
-    for name, count in restored.items():
-        assert count == (2 if name in per_pass else 1)*stats[name]
+    assert stats["no right scan"] == 252 and stats["empty right scans"] == 441
+    for name in ("table reads", "table writes", "table markers", "table tags"):
+        assert restored[name] == 2*stats[name]
+    for side in ("table", "zero", "unary", "left", "right"):
+        for field in ("scans", "rows"):
+            assert restored[side+" "+field] == stats[side+" "+field]
+    assert restored["table controls"] == 2*(stats["table reads"]+stats["table rows"])
+    assert restored["table controls"] == 2*stats["table controls"]+restored["table carry tests"]
+    assert restored["table tag gates"] == 665280 and restored["table length gates"] == 9211860
+    assert restored["table gates"] == 9877140 and restored["table carry tests"] == 290682
     print("Staged scans with suffixes", stats)
     print("Restored scans with suffixes", restored)
 

@@ -293,8 +293,9 @@ def replay(lex):
     # Also replay the normalized script, ordered tables and linked program.
     with patch.object(producer, "trials", run):
         producer.main(table.TapeTables(stats))
-    assert stats["right scans"] == stats["left rows"]
-    assert stats["right rows"] == stats["join sweeps"]
+    assert stats["left scans"] == 4
+    assert stats["right scans"] == stats["left rows"] == 21
+    assert stats["right rows"] == stats["join sweeps"] == 215
     assert stats["add rows"] == stats["insert sweeps"]
     assert 2*stats["edge rows"] == stats["edge"] and stats["drop rows"] == stats["drop"]
     assert stats["table rows"]-stats["left rows"] == stats["groups"]-stats["leaf groups"]
@@ -324,7 +325,11 @@ def replay(lex):
     assert stats["insert reads"] == 2*stats["insert held bits"]+stats["insert misses"]+extra
     assert stats["insert writes"] == stats["insert reads"]+stats["stored bits"]
     assert stats["insert controls"] == (16704858 if lex else 16709856)
-    assert stats["table controls"] == 2*8329
+    assert stats["table markers"]+stats["table tags"] == 2*8329
+    assert stats["table controls"] == 2*8329+stats["table carry tests"]
+    assert stats["table controls"] == stats["table reads"]+2*stats["table rows"] == 175060
+    assert stats["table tag gates"] == 85000 and stats["table length gates"] == 6451530
+    assert stats["table gates"] == stats["table tag gates"]+stats["table length gates"] == 6536530
     assert stats["script reads"] == stats["script writes"] == 152043
     assert stats["script dimensions"] == stats["stack tags"] == 5723
     assert stats["script controls"] == 18735
@@ -334,11 +339,11 @@ def replay(lex):
     assert stats["peak bank bits"] == 36
     assert stats["peak raw bits"] == 26 and stats["peak code bits"] == 209
     assert stats["reads"]+stats["table reads"] == 2512644
-    assert stats["controls"]+stats["table controls"] == 133807
+    assert stats["controls"]+stats["table controls"] == 133807+stats["table carry tests"]
     assert stats["total reads"] == (18575867 if lex else 18579927)
     assert stats["total writes"] == (18655641 if lex else 18659701)
-    assert stats["total controls"]-stats["stack carry tests"] == (16865294 if lex else 16870292)
-    assert stats["total controls"] == (16940941 if lex else 16945939)
+    assert stats["total controls"]-stats["table carry tests"] == (16940941 if lex else 16945939)
+    assert stats["total controls"] == (17099343 if lex else 17104341)
     assert all(stats[k] for k in ("edge", "drop", "join", "add", "unused scans", "failed scans"))
     assert stats["emissions"] == 2042 and stats["different raw rows"] == 520
     assert all(stats[k] for k in ("raw ranks", "raw order", "raw both"))
@@ -360,9 +365,10 @@ def replay(lex):
     assert stats["gates"] - generation - stats["admission gates"] == 40906753
     # The outer wordPrepare meter excludes the comparison and rendering
     # gates already assigned to the inner producer.
-    stats["outer gates"] = stats["gates"] + stats["insert width gates"] + stats["stack gates"]
-    assert stats["outer gates"]-stats["stack gates"] == (343356607 if lex else 343416087)
-    assert stats["outer gates"] == (346478742 if lex else 346538222)
+    stats["outer gates"] = (stats["gates"] + stats["insert width gates"]
+                            + stats["stack gates"] + stats["table gates"])
+    assert stats["outer gates"]-stats["table gates"] == (346478742 if lex else 346538222)
+    assert stats["outer gates"] == (353015272 if lex else 353074752)
     print("Array order" if lex else "Legacy order", stats)
     return stats
 
