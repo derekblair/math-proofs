@@ -59,7 +59,7 @@ theorem pts_strip : PTS M fun q : Word × Program => strip q.1 q.2 :=
   PTS.map₂ (F := fun (q : Word × Program) l => resolve q.1 l)
     PTS.snd ((PTS.fst.fst'.pair PTS.snd).comp pts_resolve)
 
-private theorem pts_screen : PTS M fun q : Bool × Flags => screen q.1 q.2 :=
+theorem pts_screen : PTS M fun q : Bool × Flags => screen q.1 q.2 :=
   PTS.map₂ (F := fun (q : Bool × Flags) (e : ℕ × Bool) => (e.1,e.2 && q.1))
     PTS.snd (PTS.snd.fst'.pair (PTS.snd.snd'.and' PTS.fst.fst'))
 

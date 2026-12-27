@@ -28,17 +28,21 @@ theorem finish_length (n : ℕ) (p : Plan) (flags : Flags) :
     (finish n p flags).length = 2*n+1 :=
   line_length _ _ _
 
+theorem pts_output {M : CostModel} :
+    PTS M fun q : ℕ × Plan × Flags => output q.1 q.2.1 q.2.2 := by
+  have n : PTS M fun q : ℕ × Plan × Flags => q.1 := PTS.fst
+  have p : PTS M fun q : ℕ × Plan × Flags => q.2.1 := PTS.snd.fst'
+  have sign := (PTS.length' p).add (n.mod (PTS.const 2))
+  exact PTS.flatMap₂ (F := fun (q : ℕ × Plan × Flags) (r : ℕ × Bool) =>
+      bif r.2 then [(q.2.1.length + q.1%2,r.1)] else []) PTS.snd.snd'
+      (PTS.cond' PTS.snd.snd' (PTS.cons' ((pts_up sign).pair PTS.snd.fst') (PTS.const []))
+        (PTS.const []))
+
 theorem pts_finish {M : CostModel} :
     PTS M fun q : ℕ × Plan × Flags => finish q.1 q.2.1 q.2.2 := by
   have n : PTS M fun q : ℕ × Plan × Flags => q.1 := PTS.fst
   have p : PTS M fun q : ℕ × Plan × Flags => q.2.1 := PTS.snd.fst'
-  have sign := (PTS.length' p).add (n.mod (PTS.const 2))
-  have out : PTS M fun q : ℕ × Plan × Flags => output q.1 q.2.1 q.2.2 :=
-    PTS.flatMap₂ (F := fun (q : ℕ × Plan × Flags) (r : ℕ × Bool) =>
-      bif r.2 then [(q.2.1.length + q.1%2,r.1)] else []) PTS.snd.snd'
-      (PTS.cond' PTS.snd.snd' (PTS.cons' ((pts_up sign).pair PTS.snd.fst') (PTS.const []))
-        (PTS.const []))
-  exact ((((PTS.const 2).mul n).add (PTS.const 1)).pair (p.pair out)).comp pts_run
+  exact ((((PTS.const 2).mul n).add (PTS.const 1)).pair (p.pair pts_output)).comp pts_run
 
 theorem sign_address (p : Plan) (n : ℕ) :
     (integers p).getD (p.length + n%2) 0 = Sheets.polarity n := by
