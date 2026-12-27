@@ -10,7 +10,8 @@ from pathlib import Path
 import check_flow as flow
 from check_empty_clock import prices
 from check_outside_clock import timing
-from check_segments import census, check_wiring, controllers, entry_store, sparse, word
+from check_segments import (Segments, census, chains, check_wiring, controllers,
+                            core_visits, entry_store, sparse, word)
 
 
 def rightmost(body):
@@ -70,6 +71,10 @@ def controller(loop, body, bits, entry, first, returned, r, last, answer):
     m = flow.Machine(bits, first+1, stop_at_grid=True)
     assert not m.framed(body) and m.observed["pairedInterpolation"] == [first]
     assert m.contents() == entry
+    resume(loop, body, returned, r, last, answer)
+
+
+def resume(loop, body, returned, r, last, answer):
     continuation, = flow.continuations(body, "pairedInterpolation")
     ticks = r+1+last
     for spare in (-1, 0, 7):
@@ -81,6 +86,38 @@ def controller(loop, body, bits, entry, first, returned, r, last, answer):
         assert m.clock == min(m.fuel, ticks)
         if halted:
             assert m.contents() == {".output": flow.digits(answer)}
+
+
+def paired_schedule(n, edges, price):
+    """Check the sharp ordinary budget even when the adaptive run skips all visits."""
+    body = controllers()[0]
+    assert Segments(n, edges, price.total-1).schedule(body) is None
+    answer, last, cuts = Segments(n, edges, price.total).schedule(body)
+    assert price.last == last and price.cuts == [(t, j) for t, j, _ in cuts]
+    return answer, cuts
+
+
+def full_predictions():
+    if not __debug__:
+        raise RuntimeError("enable assertions for interpolation checks")
+    loop = last_loop()
+    for n, edges in [(2, {(0, 1)}), (4, chains(2, 2))]:
+        price = timing(n, edges)
+        assert price.core == list(range(n))
+        answer, cuts = paired_schedule(n, edges, price)
+        visits = core_visits(price.core, edges)
+        assert len(cuts) == answer == len(visits)
+        assert [(j, acc) for _, j, acc in cuts] == list(zip(visits, range(answer)))
+        _, j, acc = cuts[-1]
+        order = visits[j]
+        pop = census(n, edges, order)
+        assert sparse(n, pop) == 1
+        returned = entry_store(flow.encode(n, edges), price.core, order, pop, acc)
+        returned[".work.out"] = word(n*n+2, 1)
+        private(loop, returned, 1)
+        resume(loop, controllers()[0], returned, 1, price.last, answer)
+        yield (f"FullDrain n {n} outside {price.total} visits {len(cuts)} index {j} "
+               f"subtotal {acc} last {price.last} count {answer}.")
 
 
 def predictions():
@@ -103,6 +140,8 @@ def predictions():
         value = sparse(h, pop)
         answer = factorial(n) // (2 if h else 1)
         assert value * factorial(n-h) == answer
+        if not h:
+            assert paired_schedule(n, edges, a) == (answer, [(first, index, 0)])
         entry = {k: v for k, v in entry_store(bits, a.core, list(range(h)), pop, 0).items() if v}
         returned = {**entry, ".work.out": word(n*n+2, value)}
         r = 4096 if h else n+49
@@ -123,4 +162,6 @@ def predictions():
 if __name__ == "__main__":
     for line in predictions():
         print(line)
-    print("Matched 14 controller suffixes and 14 private halt boundaries. Prefixes remain unexecuted.")
+    for line in full_predictions():
+        print(line)
+    print("Matched 16 controller suffixes and 16 private halt boundaries. Prefixes remain unexecuted.")

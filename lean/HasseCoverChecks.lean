@@ -1549,21 +1549,27 @@ def checkPackedTails : IO Unit := do
       throw <| IO.userError s!"packed tail mismatch at degree {p.length-1}"
     IO.println s!"EdgePacked degree {p.length-1} width {j.width} final 128 bits {expected}."
 
-/-- The last mark, the empty test and the private halt are distinct.
-Compare the entire return store with a word supplied independently. -/
-def privateDrain (I : Input) (d : Segment.Cut) (t r coefficient : ℕ) : Bool :=
+def hasCoefficient (I : Input) (d : Segment.Cut) (coefficient : ℕ) (s : Store Bus) : Bool :=
   let expected := Function.update (Segment.before I d) (.work .out)
     (word (I.n*I.n+2) coefficient)
-  let same (s : Store Bus) := decide (∀ x, s x = expected x)
+  decide (∀ x, s x = expected x)
+
+/-- The last mark, the empty test and the private halt are distinct.
+Compare the entire return store with a word supplied independently. -/
+def privateBoundary (I : Input) (d : Segment.Cut) (r coefficient : ℕ) : Bool :=
+  let same := hasCoefficient I d coefficient
   let view := Segment.drainView Segment.privateSite I d r
   let pending := view r
   let returned := view (r+1)
   let halted := view (r+2)
-  let trial := Segment.drainTrial I d t r
-  let finish (fuel : ℕ) := (trial fuel).any fun z => z.1 == t && same z.2
   pending.1 == 0 && pending.2.1.any Option.isSome && same pending.2.2 &&
     returned.1 == 0 && returned.2.1.any Option.isNone && same returned.2.2 &&
-    halted.1 == 0 && halted.2.1.isNone && same halted.2.2 &&
+    halted.1 == 0 && halted.2.1.isNone && same halted.2.2
+
+def privateDrain (I : Input) (d : Segment.Cut) (t r coefficient : ℕ) : Bool :=
+  let trial := Segment.drainTrial I d t r
+  let finish (fuel : ℕ) := (trial fuel).any fun z => z.1 == t && hasCoefficient I d coefficient z.2
+  privateBoundary I d r coefficient &&
     (trial 0).isNone && (trial (t-1)).isNone && finish t && finish (t+7)
 
 /-- Start inside interpolation and follow the original controller all
@@ -1596,6 +1602,7 @@ def checkDrains : IO Unit := do
       | throw <| IO.userError "missing paired antichain visit"
     let [d] := w.cuts | throw <| IO.userError "wrong antichain visits"
     unless d.index == 0 && d.acc == 0 && d.steps+w.last == Segment.zeroOutside n &&
+        (Segment.discover pairedSite I 0 (Segment.zeroOutside n-1)).isNone &&
         Segment.check pairedSite I (encodeCount n.factorial) 0 w.last [d] &&
         privateDrain I d (Segment.antichainInterpolation n) r 1 &&
         controllerDrain pairedSite I d r w.last n.factorial &&
@@ -1619,6 +1626,18 @@ def checkDrains : IO Unit := do
         chargedDrain (Segment.drainLiteral adaptiveSite I (p+11) r) (p+11) answer do
       throw <| IO.userError s!"one-edge drain on {I.n} labels"
     IO.println s!"Drain h 2 n {I.n} entry {d.steps} marks {r} last {w.last} value {coefficient} count {answer} prefix {p-(r+1+w.last)}."
+  -- A full core can have previous visits and a nonzero incoming subtotal.
+  for (I, answer) in [(chain 2, 1), (twoChains 2 2, 6)] do
+    let price := Segment.outsideTicks I
+    let some w := Segment.discover pairedSite I 0 price
+      | throw <| IO.userError "missing paired full-core schedule"
+    let some d := w.cuts.getLast? | throw <| IO.userError "missing full-core visit"
+    unless (Exec.core I).length == I.n && w.cuts.length == answer && d.acc+1 == answer &&
+        (Segment.discover pairedSite I 0 (price-1)).isNone &&
+        Segment.check pairedSite I (encodeCount answer) 0 w.last w.cuts &&
+        privateBoundary I d 1 1 && controllerDrain pairedSite I d 1 w.last answer do
+      throw <| IO.userError s!"full-core drain on {I.n} labels"
+    IO.println s!"FullDrain n {I.n} outside {price} visits {w.cuts.length} index {d.index} subtotal {d.acc} last {w.last} count {answer}."
 
 def compareSegments : IO Unit := do
   checkDrains

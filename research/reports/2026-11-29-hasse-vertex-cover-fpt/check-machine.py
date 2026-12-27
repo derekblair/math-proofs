@@ -744,6 +744,7 @@ def check_replays(output):
     prefix, ticks, suffix = map(int, split[0])
     drain = run_path(str(REPORT / "check_drain.py"))
     check_formulas(output, "Drain", drain["predictions"]())
+    check_formulas(output, "FullDrain", drain["full_predictions"](), count=2)
     lag = run_path(str(REPORT / "check_lagrange.py"))
     lag["check_source"]()
     lag["polynomial_check"]()
@@ -777,7 +778,7 @@ def check_replays(output):
         raise ValueError(f"unexpected short Lagrange clock: {split!r}, total {used}")
     print(f"Matched {len(rows)} convolution rows, ten pairs of full-width formulas "
           "along with four unit prices, three first advances, 256 grid batches, 256 nonlinear batches, "
-          "ten grid clocks, ten size comparisons, ten drain rows and the short proper-core split clock.", flush=True)
+          "ten grid clocks, ten size comparisons, twelve drain rows and the short proper-core split clock.", flush=True)
 
 
 def compile_reports(order, graph, compile_one, *, checkpoint_after, checkpoint):

@@ -747,6 +747,13 @@ class ReceiptTests(TestCase):
         self.assertEqual(model["rightmost"](".seq (p a) (.seq (q (f x)) (dropAll (l .kn)))"),
                          "dropAll ( l .kn )")
 
+    def test_full_core_last_visit(self):
+        model = run_path(str(Path(__file__).with_name("check_drain.py")))
+        rows = list(model["full_predictions"]())
+        self.assertIn("outside 2594 visits 1 index 1 subtotal 0", rows[0])
+        self.assertIn("visits 6 index 177 subtotal 5 last 62231 count 6", rows[1])
+        self.check_formula_rows("FullDrain", rows, count=2)
+
     def test_automatic_budgets(self):
         auto = run_path(str(Path(__file__).with_name("check_segments.py")))["automatic_row"]
         for steps, level in [(0, 0), (1, 0), (2, 1), (3, 2), (4, 2), (5, 3), (4810, 13)]:

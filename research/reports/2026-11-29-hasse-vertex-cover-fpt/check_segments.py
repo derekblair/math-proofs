@@ -120,7 +120,6 @@ def partition(n, edges):
                 (x, z) in edges and (z, y) in edges for z in range(n)):
             cover.update((x, y))
     core = sorted(cover)
-    assert 0 < len(core) < n
     groups = Counter(tuple(x for x in perm if x in cover) for perm in permutations(range(n))
                      if all(perm.index(x) < perm.index(y) for x, y in edges))
     return core, groups
@@ -155,7 +154,8 @@ class Segments(flow.Machine):
         order = tuple(self.core[x] for x in digits)
         pop = census(n, self.edges, order)
         w = n*n+2
-        assert self.contents() == entry_store(self.bits, self.core, digits, pop, self.acc)
+        entry = entry_store(self.bits, self.core, digits, pop, self.acc)
+        assert self.contents() == {k: v for k, v in entry.items() if v}
         self.cuts.append((self.clock-self.previous, j, self.acc))
         self.previous = self.clock
         value = sparse(h, pop)
@@ -249,6 +249,7 @@ def check_restarts(n, edges, core, answer, last, cuts):
 def compare(n, edges):
     paired, adaptive = controllers()
     m = Segments(n, edges)
+    assert 0 < len(m.core) < n
     answer, last, cuts = m.schedule(paired)
     assert check_visits(n, m.core, edges, cuts) == len(cuts)
     offset = 3*len(m.core)+5
