@@ -1,0 +1,63 @@
+import URMTableWordLoops
+import URMTableProbeCounts
+import URMForestNumbered
+
+namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
+open KeyBits
+variable {b : ℕ}
+
+/-- Two constant buses per capacity. In particular neither the
+maximum nor the logarithm is evaluated inside a probe. -/
+def wordFrame (b : ℕ) :=
+  wordTags (digits (probeWidth b) (b*(2+depth b))) (digits (probeWidth b) (1+3*depth b))
+
+theorem rowWidth_affine {u v : ℕ} (hu : u ≤ 3*b) (hv : v ≤ 3*b) :
+    rowWidth b u v = b*(2+depth b)+v*(1+3*depth b) := by
+  have cap : b+u+v+1 ≤ 7*b+1 := by omega
+  simp only [rowWidth,Routing.spanBits_eq,fieldWidth,max_eq_left cap,depth]
+  ring
+
+/-- Match the original reader at every initial state, without
+decoding the fields or assuming anything about the suffix. -/
+theorem wordFrame_eq {u v : ℕ} (hu : u ≤ 3*b) (hv : v ≤ 3*b)
+    (xs tail : List Bool) (s : ProbeState) (len : xs.length = rowWidth b u v) :
+    wordFrame b (tag u (tag v xs) ++ tail) s =
+      ⟨probeFrame b (tag u (tag v xs) ++ tail) s,5*probeWidth b*(v+xs.length+1)⟩ := by
+  have bound := frame_length hu hv
+  have room : keyWidth b < 2^probeWidth b :=
+    Nat.lt_pow_succ_log_self (by decide : 1 < 2) _
+  have fit : xs.length < 2^probeWidth b := by omega
+  rw [probeFrame_eq b u v xs tail s len]
+  exact wordTags_eq u v _ _ xs tail s ((rowWidth_affine hu hv).symm.trans len.symm) fit
+
+def widthGates (v : State b) :=
+  5*probeWidth b*(v.2.1+rowWidth b v.1 v.2.1+1)
+
+theorem wordFrame_key (v : State b) (hv : Good v) (tail : List Bool) (s : ProbeState) :
+    wordFrame b (encodeKey v ++ tail) s =
+      ⟨probeFrame b (encodeKey v ++ tail) s,widthGates v⟩ := by
+  let xs := List.ofFn ((rowField b v.1 v.2.1).bits v.2.2)
+  have size : xs.length = rowWidth b v.1 v.2.1 := by simp only [xs,List.length_ofFn]
+  have eq := wordFrame_eq hv.2.1 hv.2.2.1 xs tail s size
+  rw [size] at eq
+  exact eq
+
+/-- The number of adders equals the key length less its first
+unary field. The last countdown test replaces the second delimiter. -/
+theorem widthGates_length (v : State b) :
+    widthGates v = 5*probeWidth b*((encodeKey v).length-(v.1+1)) := by
+  simp only [widthGates,encodeKey,tag_length,List.length_ofFn]
+  congr 1 <;> omega
+
+theorem widthGates_bound (v : State b) (hv : Good v) :
+    widthGates v ≤ 5*probeWidth b*(keyWidth b-1) := by
+  have len := key_length v hv
+  rw [widthGates_length]
+  exact Nat.mul_le_mul_left _ (by omega)
+
+end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.rowWidth_affine
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.wordFrame_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.wordFrame_key
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.widthGates_length
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.widthGates_bound

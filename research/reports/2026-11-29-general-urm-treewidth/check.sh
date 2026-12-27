@@ -322,6 +322,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableProbeCounts \
         URMTableCounter \
         URMTableWordLoops \
+        URMTableWordFrame \
         URMTableProbeSplit \
         URMTableProbe \
         URMTableBuffer \

@@ -59,21 +59,24 @@ theorem key_inj : Function.Injective (encodeKey (b := b)) := by
 
 def keyWidth (b : ℕ) := 11*b + 2 + 10*b*(Nat.log 2 (7*b+1)+1)
 
-theorem key_length (x : State b) (h : Good x) : (encodeKey x).length ≤ keyWidth b := by
-  have n := h.2.1
-  have m := h.2.2.1
-  have cap : b+x.1+x.2.1+1 ≤ 7*b+1 := by omega
-  simp only [encodeKey,tag_length,List.length_ofFn,rowWidth,spanBits_eq,fieldWidth,
-    max_eq_left cap]
+theorem frame_length {u v : ℕ} (n : u ≤ 3*b) (m : v ≤ 3*b) :
+    u+1+(v+1+rowWidth b u v) ≤ keyWidth b := by
+  have cap : b+u+v+1 ≤ 7*b+1 := by omega
+  simp only [rowWidth,spanBits_eq,fieldWidth,max_eq_left cap]
   let w := Nat.log 2 (7*b+1)+1
   calc
-    _ = x.1 + 2*x.2.1 + 2*b + 2 + (b+3*x.2.1)*w := by unfold w; ring
+    _ = u + 2*v + 2*b + 2 + (b+3*v)*w := by unfold w; ring
     _ ≤ keyWidth b := by
       unfold keyWidth
       exact Nat.add_le_add (by omega) (Nat.mul_le_mul_right w (by omega))
+
+theorem key_length (x : State b) (h : Good x) : (encodeKey x).length ≤ keyWidth b := by
+  simp only [encodeKey,tag_length,List.length_ofFn]
+  exact frame_length h.2.1 h.2.2.1
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.KeyBits
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.KeyBits.tag_length
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.KeyBits.tag_inj
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.KeyBits.key_inj
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.KeyBits.frame_length
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.KeyBits.key_length
