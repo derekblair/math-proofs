@@ -50,7 +50,7 @@ theorem perOrder_congr {I J : Input} {d e : Cut}
   have same : (nodes I).reverse = (nodes J).reverse := by
     unfold nodes
     rw [h, n]
-  rw [perOrder, perOrder, dif_pos (And.intro a pos), dif_pos (And.intro b pos')]
+  rw [perOrder, perOrder, dite_eq_left (And.intro a pos), dite_eq_left (And.intro b pos')]
   exact congrArg List.sum (same_log h n key same
     (fun _ ht => ⟨a, pos, List.mem_reverse.mp ht⟩)
     (fun _ ht => ⟨b, pos', List.mem_reverse.mp ht⟩))

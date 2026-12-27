@@ -17,12 +17,12 @@ theorem interpolation_clock (I : Input) :
     Clock I (fun d => interpolationTicks I d.index) := by
   intro d valid
   by_cases pos : 0 < (Exec.core I).length
-  · rw [interpolationTicks, if_pos pos]
+  · rw [interpolationTicks, ite_eq_left pos]
     change Runs pairedInterpolation (before I d) (afterCall I d)
       (arithmeticOrder I d + compactShared (Exec.core I).length I.n)
     rw [compactShared_eq, ← perOrder_arithmetic I d valid pos]
     exact independent_clock I pos d valid
-  rw [interpolationTicks, if_neg pos]
+  rw [interpolationTicks, ite_eq_right pos]
   exact empty_clock I (by omega) d valid
 
 def pairedTicks (I : Input) :=

@@ -24,11 +24,11 @@ theorem resume_eq (site : Site P p) {pc : Option L} {v w : Cells K}
   unfold resume
   have live := checkpoint_live call start elapsed
   by_cases h : elapsed ≤ n
-  · rw [if_pos (live.mpr h), if_pos h]
+  · rw [ite_eq_left (live.mpr h), ite_eq_left h]
     have localRun := checkpoint_trace site w elapsed (live.mpr h)
     rw [start] at localRun
     rw [view_append (first.append localRun) fuel]
-  · rw [if_neg (mt live.mp h), if_neg h]
+  · rw [ite_eq_right (mt live.mp h), ite_eq_right h]
 
 end Replay
 
@@ -150,7 +150,7 @@ theorem resume_available (site : Site P pairedInterpolation) (I : Input)
     have miss : ¬ (0 < (Exec.core I).length ∧ (Exec.core I).length < I.n ∧
         i < (Exec.candidates I).card) := by
       rintro ⟨pos, lt, index⟩
-      rw [if_pos (And.intro pos lt)] at size
+      rw [ite_eq_left (And.intro pos lt)] at size
       omega
     rw [resumeNth, atIndex]
     exact iff_of_false Bool.false_ne_true miss
@@ -158,13 +158,13 @@ theorem resume_available (site : Site P pairedInterpolation) (I : Input)
     rw [atIndex, List.length_cons] at len
     have proper : 0 < (Exec.core I).length ∧ (Exec.core I).length < I.n := by
       by_contra bad
-      rw [if_neg bad] at size
+      rw [ite_eq_right bad] at size
       omega
-    rw [if_pos proper] at size
+    rw [ite_eq_left proper] at size
     obtain ⟨valid, bound, _, _⟩ := resume_both I proper.1 proper.2 i d rest atIndex elapsed fuel
     have live := (Replay.checkpoint_live (literalCost_clock I d valid) (callCells_eq I d)
       elapsed).mpr (small.trans bound)
-    simp only [resumeNth, atIndex, Replay.resume, if_pos live]
+    simp only [resumeNth, atIndex, Replay.resume, ite_eq_left live]
     exact iff_of_true rfl ⟨proper.1, proper.2, by omega⟩
 
 end SampleSweep.Segment

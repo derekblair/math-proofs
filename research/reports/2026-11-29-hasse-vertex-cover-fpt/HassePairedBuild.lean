@@ -106,8 +106,8 @@ theorem buildPair_runs {P P' Q Q' X Y : K} (h : [P,P',Q,Q',X,Y].Nodup)
   choose ticks le run using visits
   let f (j i : ℕ) := if h : j < n ∧ i < n then ticks j h.1 i h.2 else 0
   have tr := buildPair_visits h (entry := entry) (f := f) A B hp hp' hq hq' hx hy (fun j hj i hi => by
-    simpa only [f,dif_pos (And.intro hj hi)] using run j hj i hi)
+    simpa only [f,dite_eq_left (And.intro hj hi)] using run j hj i hi)
   exact tr.le (visitTicks_le fun j hj i hi => by
-    simpa only [f,dif_pos (And.intro hj hi)] using le j hj i hi)
+    simpa only [f,dite_eq_left (And.intro hj hi)] using le j hj i hi)
 
 end HasseCounting.Stack.Layout

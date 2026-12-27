@@ -56,7 +56,7 @@ theorem count_exact (h : SweepReady M r s) (ht : s tmp = []) (he : s (work 40) =
     rw [show z (work 10) = unary M from h.bound,reverse_unary,length_unary,
       show z (work 40) = unary (count M r j) from rfl,← unary_add] at run
     have next : count M r (j+1) = M + count M r j := by
-      simp only [count,bankOrder,if_pos ok,List.length_cons,Nat.succ_mul]
+      simp only [count,bankOrder,ite_eq_left ok,List.length_cons,Nat.succ_mul]
       omega
     refine run.congr ?_ rfl
     funext i

@@ -58,7 +58,7 @@ private theorem replica_positive {J K : Type} [Fintype J] [DecidableEq J]
       · exact nonneg _ _
       · exact le_rfl
     · refine ⟨j,Finset.mem_univ _,mul_pos (hd k j) ?_⟩
-      rw [prev,if_pos le]
+      rw [prev,ite_eq_left le]
       exact ih (populationDegree (P - Finsupp.single j 1)) (by omega) _ rfl
 
 /-- Every stored level, including level zero, has the same support in

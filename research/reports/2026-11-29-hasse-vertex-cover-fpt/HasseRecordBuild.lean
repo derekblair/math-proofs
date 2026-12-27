@@ -87,10 +87,10 @@ theorem populate_runs (high : High s 40) (ht : s tmp = [])
   let f (j i : ℕ) := if h : j < n ∧ i < n then ticks j h.1 i h.2 else 0
   have exactSteps : RecordVisits entry n w s A B f := by
     intro j hj i hi
-    simpa only [f,dif_pos (And.intro hj hi)] using run j hj i hi
+    simpa only [f,dite_eq_left (And.intro hj hi)] using run j hj i hi
   have bound : Layout.visitTicks n n f ≤ Layout.buildCost n n cost :=
     Layout.visitTicks_le fun j hj i hi => by
-      simpa only [f,dif_pos (And.intro hj hi)] using le j hj i hi
+      simpa only [f,dite_eq_left (And.intro hj hi)] using le j hj i hi
   exact (populate_visits high ht exactSteps).le
     (Nat.add_le_add le_rfl (Nat.add_le_add bound le_rfl))
 

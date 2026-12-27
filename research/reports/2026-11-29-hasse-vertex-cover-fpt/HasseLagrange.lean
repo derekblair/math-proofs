@@ -966,7 +966,7 @@ theorem Lag.innerStep_runs (l : Lag K) (hl : Function.Injective l) {Wp k i j : �
         (some false, s[(l .idx) ↦ unary j]) := by
       rw [ebf]
       exact eio false
-    simp only [innerStepTicks, if_pos hij]
+    simp only [innerStepTicks, ite_eq_left hij]
     have cd : Runs (dropAll (l .idx)) (s[(l .idx) ↦ unary j]) (s[(l .idx) ↦ []]) (j+1) :=
       (dropAll_eq (A := (l .idx)) (unary j) (s := s[(l .idx) ↦ unary j]) (by simp)).congr
         (by
@@ -975,7 +975,7 @@ theorem Lag.innerStep_runs (l : Lag K) (hl : Function.Injective l) {Wp k i j : �
     refine (c1.seq (c2.seq (Runs.no (p := .seq (l.readPoint .pj) l.mulWeight) e cd))).congr ?_ rfl
     funext k
     chain_at k [(l .idx), (l .ne), (l .wn), (l .wd)]
-  · simp only [innerStepTicks, if_neg hij]
+  · simp only [innerStepTicks, ite_eq_right hij]
     have ebt : decide (i ≠ j) = true := by simp [hij]
     have e : execute (popCode (l .ne))
         (s[(l .idx) ↦ unary j][(l .ne) ↦ decide (i ≠ j) :: s[(l .idx) ↦ unary j] (l .ne)]) =

@@ -61,9 +61,9 @@ theorem activeRoute_exact {s t : Store Reg} {w n : ℕ} {x : ℤ} {tail : List B
     (n := (if x < 0 then 2*w+4 else 8*w+16)+n) ?_)).congr rfl
       (by unfold activeTicks; split <;> omega)
   by_cases hx : x < 0
-  · simp only [if_pos hx] at run ⊢
+  · simp only [ite_eq_left hx] at run ⊢
     exact back _ run
-  simp only [if_neg hx] at run ⊢
+  simp only [ite_eq_right hx] at run ⊢
   let u := v[a ↦ []][c ↦ enc (w+1) (-x)]
   have neg := negFlow_runs alu (by decide) (w+1) x (s := v) rfl h.out h.saved
   have undo := negFlow_runs flipped (by decide) (w+1) (-x) (s := u) rfl rfl h.saved

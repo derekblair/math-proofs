@@ -54,10 +54,10 @@ theorem adaptiveInterpolation_runs (I : Input) (j : ℕ)
   unfold adaptiveInterpolation adaptiveInterpCost
   by_cases h : (Exec.core I).length = 0
   · rw [decide_eq_true h] at test
-    rw [if_pos h]
+    rw [ite_eq_left h]
     exact RunsLE.yes test (one (emptyCore_coefficient I j hj hv h))
   rw [decide_eq_false h] at test
-  rw [if_neg h]
+  rw [ite_eq_right h]
   have a : rest I j B (slot .a) = [] := hb (slot .a) (by simp [scratch_mem, slot])
   have b : rest I j B (slot .b) = [] := hb (slot .b) (by simp [scratch_mem, slot])
   have branch (c : ℕ) := ifFull_runs (s := rest I j B) (h := (Exec.core I).length) (n := I.n)
@@ -65,15 +65,15 @@ theorem adaptiveInterpolation_runs (I : Input) (j : ℕ)
       (enc (Points.interpWidth I.n) (Cons.interpNat (Points.order I j))))
     (yes := unitCoefficient) (no := pairedInterpolation) rfl rfl a b
   by_cases f : (Exec.core I).length = I.n
-  · rw [if_pos f]
+  · rw [ite_eq_left f]
     refine RunsLE.mono (RunsLE.no test (branch (c := 3*(I.n*I.n+1)+7) ?_)) ?_
-    · rw [if_pos f]
+    · rw [ite_eq_left f]
       exact one (fullCore_coefficient I j hv f)
     · unfold fullCost shortcutCost
       omega
-  · rw [if_neg f]
+  · rw [ite_eq_right f]
     refine RunsLE.mono (RunsLE.no test (branch (c := pairedInterpStage.cost I) ?_)) ?_
-    · rw [if_neg f]
+    · rw [ite_eq_right f]
       exact pairedInterpStage.runs I j hj hv B hb ho
     · unfold probeCost
       omega

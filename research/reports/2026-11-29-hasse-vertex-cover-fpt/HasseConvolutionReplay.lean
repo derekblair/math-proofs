@@ -59,11 +59,11 @@ theorem coeff_exact (D : K → J → ℚ) (f : ℕ) (l : List K) (N : J →₀ �
       by_cases h : 0 < N j
       · have ok := (GapWordCoefficients.admissible_iff N j).mpr h
         have dec := predecessorDegree N j ok
-        rw [prev, if_pos h, if_pos ok, ← GapWordCoefficients.decrement_eq]
+        rw [prev, ite_eq_left h, ite_eq_left ok, ← GapWordCoefficients.decrement_eq]
         exact congrArg (D i j * ·) (ih (i :: l) (N - Finsupp.single j 1) nd
           (by rw [List.length_cons]; omega))
       · have bad := mt (GapWordCoefficients.admissible_iff N j).mp h
-        rw [prev, if_neg h, if_neg bad]
+        rw [prev, ite_eq_right h, ite_eq_right bad]
 
 end Recurrence
 

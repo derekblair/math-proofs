@@ -234,6 +234,6 @@ theorem production_timeout (I : Input) (d : Cut) (valid : Valid I d)
     Replay.flowTrial recordFlow (callCells I d) fuel = none := by
   have floor := root_floor I d valid pos lt
   rw [Replay.flowTrial_cutoff (observeRecords_spec I d valid).2.1 (callCells_eq I d),
-    if_neg (show ¬ recordDuration I d ≤ fuel by omega)]
+    ite_eq_right (show ¬ recordDuration I d ≤ fuel by omega)]
 
 end HasseCounting.Stack.SampleSweep.Segment

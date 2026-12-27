@@ -33,9 +33,9 @@ theorem outerStepTicks_lower {i k : ℕ} (hi : i < k) (W : ℕ) :
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun j _ => ?_
     by_cases e : i = j
-    · rw [if_pos e]
+    · rw [ite_eq_left e]
       exact Nat.le_add_left _ _
-    · simp only [innerStepTicks, if_neg e, mulWeightCost]
+    · simp only [innerStepTicks, ite_eq_right e, mulWeightCost]
       omega
   have diag : (∑ j ∈ Finset.range k, (if i = j then 4*W^2 else 0)) = 4*W^2 := by
     simp [hi]

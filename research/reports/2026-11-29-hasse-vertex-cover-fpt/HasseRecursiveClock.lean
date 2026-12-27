@@ -106,7 +106,7 @@ theorem visit_plan (pos : 0 < M)
     rw [Plan,visit]
     refine ⟨?_,?_,?_⟩
     · intro hn root
-      simp only [if_pos hn]
+      simp only [ite_eq_left hn]
     · intro hz
       refine ⟨_,?_,ih _ _ _ _ (reach.zero hz)⟩
       intro root
@@ -115,6 +115,6 @@ theorem visit_plan (pos : 0 < M)
       refine ⟨_,?_,positive_prefix pos (reach.layout layout) reach hp _ ih
         (close _ _ _ _ _ reach hp)⟩
       intro root
-      simp only [if_neg (not_lt_of_ge hp.le),if_neg (ne_of_gt hp)]
+      simp only [ite_eq_right (not_lt_of_ge hp.le),ite_eq_right (ne_of_gt hp)]
 
 end HasseCounting.Stack.SampleSweep.Clock

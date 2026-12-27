@@ -121,8 +121,8 @@ theorem bankSweep_runs {M r c : ℕ} {p : Flow Reg} (v : ℕ → Store Reg)
     if ok : deg (roundOffset M r j) ≤ M then ticks j hj ok else 0 else 0
   refine (bankSweep_exact (p := p) (c := cp) v ready ?_ skip).le (bankTicks_le ?_)
   · intro j hj ok
-    simpa only [cp,dif_pos hj,dif_pos ok] using run j hj ok
+    simpa only [cp,dite_eq_left hj,dite_eq_left ok] using run j hj ok
   · intro j hj ok
-    simpa only [cp,dif_pos hj,dif_pos ok] using le j hj ok
+    simpa only [cp,dite_eq_left hj,dite_eq_left ok] using le j hj ok
 
 end HasseCounting.Stack.SampleSweep

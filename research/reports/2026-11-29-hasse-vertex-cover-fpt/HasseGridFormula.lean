@@ -74,11 +74,11 @@ private theorem tests_split (M c W : ℕ) (P : ℕ → ℕ → ℤ) (w : List �
           [(Matrix.of fun i j : Fin ps.length => sub P qs ps i j).det]).map (inspection W)).sum := by
       by_cases nil : ps = []
       · simp [nil,rawTicks,rawFixed,rawBad]
-      · simp only [rawTicks,rawFixed,rawBad,if_neg nil,List.map_cons,List.map_nil,
+      · simp only [rawTicks,rawFixed,rawBad,ite_eq_right nil,List.map_cons,List.map_nil,
           List.sum_singleton,checkFixed,checkTicks,inspection]
         omega
     have ok : (picks w 0 c).length = (picks w c M).length := hl
-    simp only [testsTicks,roundBad,testsFixed,roundValues,if_pos ok,List.map_append,
+    simp only [testsTicks,roundBad,testsFixed,roundValues,ite_eq_left ok,List.map_append,
       List.sum_append,List.map_map,augsTicks]
     have combine {x y u v a b d e : ℕ} (h : x+u = a+d) (k : y+v = b+e) :
         x+y+(u+v) = a+b+(d+e) := by omega

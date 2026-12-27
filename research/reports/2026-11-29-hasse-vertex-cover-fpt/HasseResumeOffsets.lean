@@ -111,7 +111,7 @@ theorem seekOffset_exact (v : ℕ → Store Reg)
         · apply Runs.exit
           simp [rejected,execute,tested,hd,atDigit,visiting]
         · unfold fillPrefix
-          rw [Finset.sum_range_succ,if_pos hd]
+          rw [Finset.sum_range_succ,ite_eq_left hd]
           omega
       have more : i+1 < (M+1)^r := by
         by_contra bad
@@ -128,7 +128,7 @@ theorem seekOffset_exact (v : ℕ → Store Reg)
       · have price : fillPrefix M r c (i+1) = fillPrefix M r c i +
             (degreeTicks (tuple M r i) M + 1 + decrementTicks (M+1) (tuple M r i)) := by
           unfold fillPrefix
-          rw [Finset.sum_range_succ,if_neg hd,Nat.add_zero]
+          rw [Finset.sum_range_succ,ite_eq_right hd,Nat.add_zero]
         omega
       · rw [show k-i = k-(i+1)+1 by omega,Nat.succ_mul]
         have bd : decrementTicks (M+1) (tuple M r i) + degreeTicks (tuple M r (i+1)) M + 1 ≤

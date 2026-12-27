@@ -64,7 +64,7 @@ theorem LevelPlan.trace {prepare kernel close : Flow Reg} {s : Store Reg} {n : �
     rw [atLevel,levelBits_zero,filled,unary_zero]
   rw [init] at loop
   have pos : 0 ≤ P (active (Alphabet r)) := by omega
-  rw [Exec.point,if_pos pos,hp,Int.toNat_natCast]
+  rw [Exec.point,ite_eq_left pos,hp,Int.toNat_natCast]
   exact (start.seq (loop.seq last)).mono budget
 
 theorem thenLoop_of_run {next : Bool → Flow Reg} {flow : Flow Reg}

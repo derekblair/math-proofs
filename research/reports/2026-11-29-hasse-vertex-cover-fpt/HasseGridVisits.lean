@@ -66,7 +66,7 @@ theorem minorTrial_eq (M c W : ℕ) (P : ℕ → ℕ → ℤ) :
       rfl | rfl | rfl | rfl <;> decide)
   have finished := Replay.flowTrial_cutoff (v := minorCells M c W P) run rfl
     (Minor.minorsCost M c W)
-  rw [if_pos (Minor.minorsTicks_le M c W P)] at finished
+  rw [ite_eq_left (Minor.minorsTicks_le M c W P)] at finished
   simp only [minorTrial, minorStats, finished, Function.update_self, clear .Bad (by decide),
     List.append_nil, length_unary]
 
@@ -93,7 +93,7 @@ theorem minorStats_eq {M c W m : ℕ} {P : ℕ → ℕ → ℤ}
     (agree (minorWire .Bad) rfl).trans bad
   have finished := Replay.flowTrial_cutoff (v := minorCells M c W P) isolated rfl
     (Minor.minorsCost M c W)
-  rw [if_pos bound] at finished
+  rw [ite_eq_left bound] at finished
   rw [← minorTrial_eq]
   simp only [minorTrial, finished, out, length_unary]
 
@@ -135,7 +135,7 @@ theorem tableTicks_eq (h n : ℕ) : tableTicks h n = Layout.tablesTicks (Layout.
   have tab := Layout.tables_exact mount.inj ready
   have eq := Replay.flowTrial_cutoff (v := tableCells h n) tab
     (by simp only [tableCells, Replay.store_write]) (Layout.tablesCost (Layout.width h n) h)
-  rw [if_pos (Layout.tablesTicks_le (Layout.width h n) h)] at eq
+  rw [ite_eq_left (Layout.tablesTicks_le (Layout.width h n) h)] at eq
   simp only [tableTicks, eq]
 
 /-- The whole grid at the original width, without replaying any flow. -/

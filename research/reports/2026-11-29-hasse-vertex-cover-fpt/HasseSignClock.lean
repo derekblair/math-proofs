@@ -81,7 +81,7 @@ theorem baseDet_difference (r h : ℕ) (m : Fin M → ℕ) (pos : 0 < M) (a : �
   intro i j b
   by_cases hi : i < order M r
   · by_cases hj : j < order M r
-    · simp only [extendTable,dif_pos hi,dif_pos hj,ordinaryTable]
+    · simp only [extendTable,dite_eq_left hi,dite_eq_left hj,ordinaryTable]
       exact entry_difference h m _ _ b
     · simp [extendTable,hi,hj]
   · simp [extendTable,hi]

@@ -65,10 +65,10 @@ theorem loop_exact (hr : Function.Injective r) {I : Input} {s : Store K}
     · rw [Function.update_of_ne (hr.ne (by decide : Reg.Bad ≠ Reg.word))]
       exact (hG (j+1)).empty _ (by decide)
     · intro hv
-      rw [hstep, acc, if_pos hv]
+      rw [hstep, acc, ite_eq_left hv]
       exact (body_metered hr hv (hG' j hj) hA (Metered.fixed (hk j hj hv))).run
     · intro hv
-      rw [hstep, acc, if_neg hv, ← hGA j]
+      rw [hstep, acc, ite_eq_right hv, ← hGA j]
       exact Function.update_eq_self Acc _
   have run := Runs.loop_of (rounds I) P (stage r I s Acc f) (fun j => passTicks I j (price j))
     go pass stop
@@ -104,7 +104,7 @@ private theorem pass_add (I : Input) (j a b : ℕ) :
   by_cases h : valid I j = true
   · simp only [h, (valid_iff I j).mp h, ↓reduceIte]
     omega
-  · simp only [if_neg h, if_neg (mt (valid_iff I j).mpr h), Nat.add_zero]
+  · simp only [ite_eq_right h, ite_eq_right (mt (valid_iff I j).mpr h), Nat.add_zero]
 
 /-- A rejected tuple still pays for its scan, violation drain and borrow. -/
 theorem ordersTicks_add (I : Input) (price extra : ℕ → ℕ) :

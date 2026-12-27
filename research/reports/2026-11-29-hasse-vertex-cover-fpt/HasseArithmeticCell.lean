@@ -49,9 +49,9 @@ private theorem within_limit {flow : Flow Reg} {s a b : Store Reg} {cost limit :
     (run : Runs flow s a cost) (bound : RunsLE flow s b limit) : cost ≤ limit := by
   obtain ⟨k,le,other⟩ := bound
   have eq := Replay.flowTrial_cutoff run (FinishClock.snapshot_eq s) limit
-  rw [Replay.flowTrial_cutoff other (FinishClock.snapshot_eq s),if_pos le] at eq
+  rw [Replay.flowTrial_cutoff other (FinishClock.snapshot_eq s),ite_eq_left le] at eq
   by_contra bad
-  rw [if_neg bad] at eq
+  rw [ite_eq_right bad] at eq
   contradiction
 
 theorem cell_arithmetic (ready : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B)

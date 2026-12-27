@@ -48,7 +48,7 @@ theorem tryShift_exact (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
   unfold tryShift tryTicks Odometer.guard
   refine (shiftMatch_exact ports j tag).seq (selectFlag_exact ?_)
   by_cases hit : shiftedMatch x y j = true
-  · simp only [if_pos hit]
+  · simp only [ite_eq_left hit]
     have match' := of_decide_eq_true (show decide
       (digitsOf y.val = bump (digitsOf x.val) (Exec.number r j).val) = true from hit)
     have hv : value = -sampleEntry h t k.val (Exec.number r j).val :=
@@ -57,7 +57,7 @@ theorem tryShift_exact (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
     have erase := erase_exact p.dest (enc (w+1) old)
     rw [enc_length] at erase
     exact erase.seq (writeNeg_exact p hm j tag)
-  · simp only [if_neg hit]
+  · simp only [ite_eq_right hit]
     exact Runs.nop
 
 theorem tryShift_runs (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
@@ -91,7 +91,7 @@ theorem scanShiftTicks_le (w h : ℕ) (k : Fin M)
   have bound : (∑ i ∈ Finset.range r, (shiftStepTicks w h k x y i + 1)) ≤
       ∑ _i ∈ Finset.range r, (tryCost w h M r + 1) := by
     refine Finset.sum_le_sum fun i hi => ?_
-    rw [shiftStepTicks,dif_pos (Finset.mem_range.mp hi)]
+    rw [shiftStepTicks,dite_eq_left (Finset.mem_range.mp hi)]
     exact Nat.add_le_add_right (tryTicks_le w h k x y _) 1
   rw [Finset.sum_const,Finset.card_range,smul_eq_mul] at bound
   unfold scanShiftTicks scanCost
@@ -109,7 +109,7 @@ theorem scanShifts_exact (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
   let acc := fun i => if seen i then value else 0
   have start : acc 0 = 0 := by
     unfold acc
-    apply if_neg
+    apply ite_eq_right
     rintro ⟨j,le,_⟩
     exact (Nat.not_le.mpr (Exec.number r j).isLt) le
   have finish : acc r = value := by
@@ -140,11 +140,11 @@ theorem scanShifts_exact (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
         · exact ⟨l,by omega,hit⟩
     have update : (if shiftedMatch x y j then value else acc i) = acc (i+1) := by
       by_cases hit : shiftedMatch x y j = true
-      · rw [if_pos hit]
+      · rw [ite_eq_left hit]
         unfold acc
-        rw [if_pos (next.mpr (.inl hit))]
+        rw [ite_eq_left (next.mpr (.inl hit))]
       · have same : seen (i+1) ↔ seen i := next.trans (or_iff_right hit)
-        rw [if_neg hit]
+        rw [ite_eq_right hit]
         simp only [acc,same]
     have tag : borrowed s (work 11) (work 63) (i+1) n (work 11) =
         unary (Exec.number r j).val := by rw [num] <;> rfl
@@ -165,7 +165,7 @@ theorem scanShifts_exact (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
       · subst b; rfl
       simp [S,borrowed,Function.update_apply,c,a0]
     rw [input] at run
-    rw [shiftStepTicks,dif_pos hi]
+    rw [shiftStepTicks,dite_eq_left hi]
     exact run
   have loop := Grid.times_loop_exact (I := work 11) (I' := work 63) (p := tryShift)
     (by decide) r S (shiftStepTicks w h k x y) (fun _ _ => rfl) (fun _ _ => rfl) body
@@ -223,9 +223,9 @@ theorem sameSlot_exact (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
   refine (directMatch_exact p.digits).seq (selectFlag_exact ?_)
   simp only [decide_eq_true_eq]
   by_cases eq : digitsOf y.val = digitsOf x.val
-  · simp only [if_pos eq,ce_same d m x y k eq]
+  · simp only [ite_eq_left eq,ce_same d m x y k eq]
     exact writeOne_exact p
-  · simp only [if_neg eq]
+  · simp only [ite_eq_right eq]
     exact scanShifts_exact p hm hd count spare eq
 
 theorem sameSlot_runs (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
@@ -278,10 +278,10 @@ theorem ordinaryCE_exact (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)
   simp only [decide_eq_true_eq]
   by_cases eq : k = l
   · subst l
-    simp only [if_pos (rfl : k.val = k.val)]
+    simp only [ite_eq_left (rfl : k.val = k.val)]
     exact clear.seq (sameSlot_exact p hm hd count spare)
   · have ne : k.val ≠ l.val := fun e => eq (Fin.ext e)
-    simp only [if_neg ne,ce_other d m x y k l eq]
+    simp only [ite_eq_right ne,ce_other d m x y k l eq]
     exact clear.seq (writeZero_exact p)
 
 theorem ordinaryCE_runs (p : CoeffFrame s w h t m k x y) (hm : M ≤ 2*h+2)

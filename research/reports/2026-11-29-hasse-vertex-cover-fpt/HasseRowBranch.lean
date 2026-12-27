@@ -63,7 +63,7 @@ theorem rowCase_ce_exact (slots : s (work 10) = unary M) (t : s (work 50) = [])
   unfold rowCase
   refine (cmp.seq (Runs.yes
     (q := .seq (times (work 10) (work 50) (drop (work 55))) pc) test run)).congr rfl ?_
-  rw [branchTicks,if_pos k.isLt]
+  rw [branchTicks,ite_eq_left k.isLt]
   omega
 
 theorem rowCase_pc_exact (slots : s (work 10) = unary M) (t : s (work 50) = [])
@@ -80,7 +80,7 @@ theorem rowCase_pc_exact (slots : s (work 10) = unary M) (t : s (work 50) = [])
   rw [Nat.add_sub_cancel_left] at sub
   unfold rowCase
   refine (cmp.seq (Runs.no (p := ce) test (sub.seq run))).congr rfl ?_
-  rw [branchTicks,if_neg (by omega : ¬ M+j < M)]
+  rw [branchTicks,ite_eq_right (by omega : ¬ M+j < M)]
   omega
 
 theorem rowCase_ce (slots : s (work 10) = unary M) (t : s (work 50) = [])

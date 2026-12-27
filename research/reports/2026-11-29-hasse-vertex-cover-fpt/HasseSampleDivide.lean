@@ -41,16 +41,16 @@ theorem cramerTicks_eq (w l y : ℕ) (d : ℤ) :
   unfold cramerTicks
   by_cases hd : d < 0
   · have neg : (l+1 : ℤ)*d < 0 := mul_neg_of_pos_of_neg (by positivity) hd
-    rw [if_pos hd,decide_eq_true neg]
+    rw [ite_eq_left hd,decide_eq_true neg]
     by_cases hy : (y : ℤ) = 0
-    · rw [if_pos hy,hy,zero_mul,decide_eq_false (lt_irrefl (0 : ℤ))]
+    · rw [ite_eq_left hy,hy,zero_mul,decide_eq_false (lt_irrefl (0 : ℤ))]
       rw [finishCellTicks_signs w false true]
       simp <;> omega
     · have neg' := mul_neg_of_pos_of_neg (show 0 < (y : ℤ) by omega) neg
-      rw [if_neg hy,decide_eq_true neg',finishCellTicks_signs w true true]
+      rw [ite_eq_right hy,decide_eq_true neg',finishCellTicks_signs w true true]
       simp <;> omega
   · have nonneg : 0 ≤ (l+1 : ℤ)*d := mul_nonneg (by positivity) (not_lt.mp hd)
-    rw [if_neg hd,decide_eq_false (not_lt.mpr nonneg),
+    rw [ite_eq_right hd,decide_eq_false (not_lt.mpr nonneg),
       decide_eq_false (not_lt.mpr (mul_nonneg (Int.natCast_nonneg y) nonneg)),Nat.add_zero]
 
 /-- All columns in one ordered system share the same base determinant.
@@ -64,7 +64,7 @@ theorem sum_cramerTicks {ι : Type} (S : Finset ι) (w : ℕ) (d : ℤ) (value :
   · have one (i : ι) : cramerTicks w d (value i) =
         (finishCellTicks w false false + 2*(w+2)) + (if value i ≠ 0 then 2*(w+2) else 0) := by
       by_cases h : value i = 0 <;> simp [cramerTicks,hd,h] <;> omega
-    simp only [one,if_pos hd,Finset.sum_add_distrib]
+    simp only [one,ite_eq_left hd,Finset.sum_add_distrib]
     rw [← Finset.sum_filter]
     simp only [Finset.sum_const,smul_eq_mul]
     ring

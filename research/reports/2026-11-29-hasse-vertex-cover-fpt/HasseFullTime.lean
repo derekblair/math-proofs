@@ -26,9 +26,9 @@ theorem adaptiveBudget_full (I : Input) (h : (Exec.core I).length = I.n) :
   rw [h] at ids
   have interp : adaptiveInterpCost I ≤ fullCost n := by
     by_cases z : (Exec.core I).length = 0
-    · rw [adaptiveInterpCost, if_pos z]
+    · rw [adaptiveInterpCost, ite_eq_left z]
       exact Nat.le_add_right _ _
-    · exact le_of_eq (by rw [adaptiveInterpCost, if_neg z, if_pos h])
+    · exact le_of_eq (by rw [adaptiveInterpCost, ite_eq_right z, ite_eq_left h])
   have round : adaptiveConsumer.roundCost I ≤ rc := by
     change adaptiveInterpCost I +
       (n + types (Exec.core I).length + 1) * (16*w + 23 + Routines.mulCost w) + 8*w + 8 ≤ rc

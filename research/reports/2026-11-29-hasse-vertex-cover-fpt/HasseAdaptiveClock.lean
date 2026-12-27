@@ -22,18 +22,18 @@ theorem bypass_prices (I : Input)
     (A := .work .out) (by decide) (I.n*I.n+1) (s := before I d) rfl rfl rfl
   by_cases h : (Exec.core I).length = 0
   · rw [decide_eq_true h] at test
-    rw [bypassTicks, if_pos h]
+    rw [bypassTicks, ite_eq_left h]
     exact Runs.yes test one
   have le : (Exec.core I).length ≤ I.n := by
     rw [(Exec.core_perm I).length_eq, Finset.length_toList]
     exact (Finset.card_le_univ _).trans_eq (vertex_card I)
   have f : (Exec.core I).length = I.n := by omega
   rw [decide_eq_false h] at test
-  rw [bypassTicks, if_neg h]
+  rw [bypassTicks, ite_eq_right h]
   have branch := ifFull_exact (s := before I d) (t := Function.update (before I d)
     (.work .out) (enc (Points.interpWidth I.n) 1)) (c := 3*(I.n*I.n+1)+7)
     (h := (Exec.core I).length) (n := I.n) (yes := unitCoefficient) (no := pairedInterpolation)
-    rfl rfl rfl rfl (by rw [if_pos f]; exact one)
+    rfl rfl rfl rfl (by rw [ite_eq_left f]; exact one)
   rw [f, min_self] at branch
   exact (Runs.no (p := unitCoefficient) test branch).congr rfl (by unfold fullCost shortcutCost; omega)
 

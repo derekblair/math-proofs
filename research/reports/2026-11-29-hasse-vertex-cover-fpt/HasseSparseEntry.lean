@@ -32,8 +32,8 @@ theorem bump_digits (x : Alphabet r → ℕ) (j : Alphabet r) :
   rw [getElem_bump]
   simp only [digitsOf,List.getElem_ofFn,Pi.add_apply,CoMoMContraction.e]
   by_cases same : (Exec.number r j).val = k.val
-  · rw [if_pos same,if_pos (eq.mp same)]
-  · rw [if_neg same,if_neg (mt eq.mpr same)]
+  · rw [ite_eq_left same,ite_eq_left (eq.mp same)]
+  · rw [ite_eq_right same,ite_eq_right (mt eq.mpr same)]
 
 variable (d : Fin M → Alphabet r → ℤ) (m : Fin M → ℕ)
   (a : OffsetBelow (Alphabet r) (Fintype.card (Fin M)))

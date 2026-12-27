@@ -102,7 +102,7 @@ theorem operandPlan (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤
         Exec.base D m l (Exec.read (Exec.run D m (subTarget (⇑p))
           (Exec.point r (inactiveD D)) l)) ⟨0,by simp [deg]⟩ := by
       have pos : 0 ≤ p (active (Alphabet r)) := by omega
-      rw [Exec.point,if_pos pos,hp,Int.toNat_natCast] <;> rfl
+      rw [Exec.point,ite_eq_left pos,hp,Int.toNat_natCast] <;> rfl
     let x := fun q : Unknown (Alphabet r) (Fin M) => F l q.2.val q.1
     let num := FrameSolve.dot m zeta x ⟨0,by simp [deg]⟩
     let z := (atLevel v (w+1) F l 0)[a ↦ enc (w+1) num]

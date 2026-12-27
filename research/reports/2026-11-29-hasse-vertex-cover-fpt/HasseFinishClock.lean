@@ -35,7 +35,7 @@ theorem snapshot_eq (s : Store Reg) : Replay.store (snapshot s) = s := by
       by_cases e : i = j
       · subst j
         simp [Replay.store]
-      · rw [List.map_cons,Replay.store,if_neg e]
+      · rw [List.map_cons,Replay.store,ite_eq_right e]
         exact ih ((List.mem_cons.mp hi).resolve_left e)
   apply read registers
   unfold registers
@@ -54,7 +54,7 @@ theorem observe_eq {flow : Flow Reg} {limit n : ℕ} {s t : Store Reg}
     (run : Runs flow s t n) (le : n ≤ limit) (after : Store Reg → ℕ) :
     observe flow limit after s = n + after t := by
   have eq := Replay.flowTrial_cutoff run (snapshot_eq s) limit
-  rw [if_pos le] at eq
+  rw [ite_eq_left le] at eq
   simp only [observe,eq]
 
 variable {M r w R B n u : ℕ} {D : Fin M → Alphabet (r+1) → ℚ}

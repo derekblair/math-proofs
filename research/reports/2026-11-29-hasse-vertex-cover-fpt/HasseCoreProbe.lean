@@ -27,10 +27,10 @@ theorem ifFull_exact {s t : Store Bus} {h n c : ℕ} {yes no : Flow Bus}
   unfold ifFull
   refine cmp.seq ?_
   by_cases e : h = n
-  · rw [if_pos e] at run
+  · rw [ite_eq_left e] at run
     rw [decide_eq_true e]
     exact Runs.yes (pop true) run
-  · rw [if_neg e] at run
+  · rw [ite_eq_right e] at run
     rw [decide_eq_false e]
     exact Runs.no (pop false) run
 

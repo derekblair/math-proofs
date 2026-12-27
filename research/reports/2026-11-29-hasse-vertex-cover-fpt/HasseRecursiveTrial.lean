@@ -124,9 +124,9 @@ theorem timedOrder_eq (I : Input) (d : Cut) : timedOrder I d = perOrder I d := b
       rw [timedLog,independentTimes,(timedRoot_spec I d t (ok t List.mem_cons_self)).1]
       exact congrArg (List.cons _) (ih (fun u hu => ok u (List.mem_cons_of_mem _ hu)))
   by_cases h : Valid I d ∧ 0 < (Exec.core I).length
-  · simp only [timedOrder,perOrder,dif_pos h]
+  · simp only [timedOrder,perOrder,dite_eq_left h]
     exact congrArg List.sum (log (nodes I).reverse (fun _ ht => ⟨h.1,h.2,List.mem_reverse.mp ht⟩))
-  · simp only [timedOrder,perOrder,dif_neg h]
+  · simp only [timedOrder,perOrder,dite_eq_right h]
 
 /-- The recursive part is executable without supplying any duration,
 solved bank, witness, or bound on an operand flow. -/

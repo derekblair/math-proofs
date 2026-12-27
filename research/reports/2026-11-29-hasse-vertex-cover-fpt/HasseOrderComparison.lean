@@ -84,7 +84,7 @@ theorem compare_trial (hr : Function.Injective r) {I : Input} {j : ℕ} {s t : S
   obtain ⟨_, pre⟩ := trialScan_runs hr hs
   have empty : s (r .Bad) = [] := hs.empty _ (by decide)
   by_cases hv : valid I j = true
-  · rw [if_pos hv]
+  · rw [ite_eq_left hv]
     have clean : s[r .Bad ↦ []] = s := by rw [← empty]; simp
     rw [(valid_iff I j).mp hv, unary_zero, clean] at pre
     have test : execute (emptyCode (r .Bad)) s = (some true,s) := by
@@ -100,7 +100,7 @@ theorem compare_trial (hr : Function.Injective r) {I : Input} {j : ℕ} {s t : S
     have restore : t[r .Bad ↦ []] = t := by rw [← ht]; simp
     rw [restore] at post
     exact (pass.append (post.le le_rfl)).prepend pre
-  · rw [if_neg hv, no hv]
+  · rw [ite_eq_right hv, no hv]
     have nz := mt (valid_iff I j).mpr hv
     obtain ⟨v, e⟩ : ∃ v, violations (lessAt (Exec.core I)) [] (tuple I j) = v+1 :=
       ⟨_, (Nat.succ_pred_eq_of_ne_zero nz).symm⟩
@@ -176,10 +176,10 @@ theorem compare_loop (hr : Function.Injective r) {I : Input} {s : Store K}
     · rw [Function.update_of_ne (hr.ne (by decide : Reg.Bad ≠ Reg.word))]
       exact (hG (j+1)).empty _ (by decide)
     · intro hv
-      rw [hstep, acc, if_pos hv]
+      rw [hstep, acc, ite_eq_left hv]
       exact compare_body hr hv (hG' j hj) hA (hk j hj hv)
     · intro hv
-      rw [hstep, acc, if_neg hv, ← hGA j]
+      rw [hstep, acc, ite_eq_right hv, ← hGA j]
       exact Function.update_eq_self Acc _
   have run := Compared.loop_of (rounds I) P (stage r I s Acc f)
     (fun j => if valid I j then 1 else 0) go pass stop

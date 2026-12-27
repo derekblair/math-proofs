@@ -101,7 +101,7 @@ theorem oneRoot_recursive (I : Input) (d : Cut) (t : ℕ) (ok : AtRoot I d t)
   have seen := (doubling_spec (root_reaches I d t ok rest out)
     (Replay.flowTrial_cutoff run (rootCells_eq I d t rest out))).1
   rw [← measureRoot_eq I d t ok rest out]
-  simp only [measureRoot,dif_pos ok,seen]
+  simp only [measureRoot,dite_eq_left ok,seen]
 
 noncomputable def recursiveOrder (I : Input) (d : Cut) :=
   ((nodes I).reverse.map fun t => recursiveTicks I d.index t [] []).sum
@@ -115,7 +115,7 @@ theorem perOrder_recursive (I : Input) (d : Cut) (valid : Valid I d)
     | cons t ts ih =>
       rw [independentTimes,List.map_cons,oneRoot_recursive I d t (ok t List.mem_cons_self) [] []]
       exact congrArg (List.cons _) (ih (fun u hu => ok u (List.mem_cons_of_mem _ hu)))
-  rw [perOrder,dif_pos (And.intro valid pos),recursiveOrder]
+  rw [perOrder,dite_eq_left (And.intro valid pos),recursiveOrder]
   exact congrArg List.sum (log (nodes I).reverse
     (fun _ ht => ⟨valid,pos,List.mem_reverse.mp ht⟩))
 

@@ -44,7 +44,7 @@ theorem zero_solve (w n t : ℕ) :
   rw [emptyTicks, emptyDivisionTicks, decide_eq_false sx, decide_eq_false sy]
   unfold zeroBase Two.assembleCost Two.prepCost Two.stepCost Two.dotCost cellCost
     Routines.mulCost Mul.ticks Routines.divCost Div.ticks
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   ring
 
 theorem zero_solve_sum (I : Input) (h : (Exec.core I).length = 0) :

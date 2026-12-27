@@ -35,7 +35,7 @@ theorem empty_point (I : Input) (d : Cut) (h : (Exec.core I).length = 0)
   have ok : Valid I d ∧ t ∈ nodes I := ⟨valid, ht⟩
   have eq := (doubling_spec (sample_reaches I d t ok rest out)
     (Replay.flowTrial_cutoff whole (sampleCells_eq I d t rest out))).1
-  simp only [measurePoint, dif_pos ok, eq]
+  simp only [measurePoint, dite_eq_left ok, eq]
 
 theorem empty_points (I : Input) (d : Cut) (h : (Exec.core I).length = 0)
     (valid : Valid I d) :

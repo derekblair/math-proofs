@@ -52,10 +52,10 @@ theorem automatic_spec (I : Input) :
   by_cases proper : 0 < (Exec.core I).length ∧ (Exec.core I).length < I.n
   · obtain ⟨ok, first⟩ := automatic_proper I proper.1 proper.2
     have runs := ((canonical_iff I _).mp ok).2
-    rw [if_pos proper]
+    rw [ite_eq_left proper]
     exact ⟨(both_cutoffs runs).1, first, calls_eq proper.1 proper.2 runs⟩
   · obtain ⟨word, cuts, first, _⟩ := adaptiveLiteral_spec I
-    rw [automatic_shortcut I proper, cuts, if_neg proper]
+    rw [automatic_shortcut I proper, cuts, ite_eq_right proper]
     exact ⟨word, by simpa [outside] using first, rfl⟩
 
 /-- For any choice of valid call clocks, summing them gives exactly

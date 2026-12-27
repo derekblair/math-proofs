@@ -641,7 +641,7 @@ private theorem ordered_timed {tight : Bool} {D P P' X Y T X' Y' R Bad : K} (h :
     rw [t0] at r3
     refine Timed.congr (Timed.seq r1
       (Timed.seq (Timed.yes e (hp hv)) (Timed.fixed tight r3))) rfl ?_
-    simp only [orderedTicks,if_pos hv,List.length_nil]
+    simp only [orderedTicks,ite_eq_left hv,List.length_nil]
     omega
   · obtain ⟨v,hv'⟩ : ∃ v, violations rel ([] : List ℕ) w = v + 1 := ⟨_,(Nat.succ_pred_eq_of_ne_zero hv).symm⟩
     rw [hv'] at r1
@@ -653,7 +653,7 @@ private theorem ordered_timed {tight : Bool} {D P P' X Y T X' Y' R Bad : K} (h :
     rw [hq hv]
     refine Timed.congr (Timed.seq r1
       (Timed.fixed tight ((Runs.no e Runs.nop).seq r3))) rfl ?_
-    simp only [orderedTicks,if_neg hv,length_unary]
+    simp only [orderedTicks,ite_eq_right hv,length_unary]
     omega
 
 theorem ordered_exact {D P P' X Y T X' Y' R Bad : K} (h : [D,P,P',X,Y,T,X',Y',R,Bad].Nodup)

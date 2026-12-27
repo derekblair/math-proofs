@@ -331,11 +331,11 @@ theorem times_loop {I I' : K} (hII : I ≠ I') {p : Flow K} (i : ℕ) (S : ℕ �
   choose ticks le run using body
   let f (j : ℕ) := if h : j < i then ticks j h else 0
   have tr := times_loop_exact hII i S f hI hI' (p := p)
-    (fun j hj => by simpa only [f, dif_pos hj] using run j hj)
+    (fun j hj => by simpa only [f, dite_eq_left hj] using run j hj)
   have bound : (∑ j ∈ Finset.range i, (f j + 1)) ≤ ∑ _j ∈ Finset.range i, (b + 1) := by
     refine Finset.sum_le_sum fun j hj => ?_
     have lt := Finset.mem_range.mp hj
-    simp only [f, dif_pos lt]
+    simp only [f, dite_eq_left lt]
     exact Nat.add_le_add_right (le j lt) 1
   rw [Finset.sum_const, Finset.card_range, smul_eq_mul] at bound
   exact tr.le (by omega)
@@ -733,11 +733,11 @@ theorem filter_exact (hg : Function.Injective g) {M c W G : ℕ} {Dz Bz : ℕ �
     chain_at k [g (.minor .Ptab),g .Mask,g .G,g .G']
   choose time visit run using body
   let m := fun j => if hj : j < G then time j hj else 0
-  refine ⟨m, fun j hj => by simpa only [m, dif_pos hj] using visit j hj, ?_⟩
+  refine ⟨m, fun j hj => by simpa only [m, dite_eq_left hj] using visit j hj, ?_⟩
   have c2 := times_loop_exact (ne (by decide) : g .G ≠ g .G') G S
     (fun j => gridRoundTicks M c W (m j) (bad j)) (p := gridRound g)
     (fun j _ => by simp [S,ne]) (fun j _ => by simp [S])
-    (fun j hj => by simpa only [m, dif_pos hj] using run j hj)
+    (fun j hj => by simpa only [m, dite_eq_left hj] using run j hj)
   rw [hS0] at c2
   let s3 := (S G)[g .G ↦ unary G][g .G' ↦ []]
   have c3 := dropAll_eq (A := g (.minor .Ptab)) (s := s3)

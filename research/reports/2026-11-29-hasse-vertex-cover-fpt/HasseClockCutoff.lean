@@ -33,7 +33,7 @@ theorem Agree.cutoff (h : Agree fuel x y) :
     (if x ≤ fuel then some x else none) = if y ≤ fuel then some y else none := by
   rcases h with e | ⟨l,r⟩
   · rw [e]
-  · rw [if_neg (not_le.mpr l),if_neg (not_le.mpr r)]
+  · rw [ite_eq_right (not_le.mpr l),ite_eq_right (not_le.mpr r)]
 
 private theorem observe_agree {flow : Flow Reg} {s t : Store Reg}
     (run : RunsLE flow s t limit) (after : Store Reg → ℕ) :
@@ -42,9 +42,9 @@ private theorem observe_agree {flow : Flow Reg} {s t : Store Reg}
   rw [FinishClock.observe_eq steps le after,FinishClock.observe,
     Replay.flowTrial_cutoff steps (FinishClock.snapshot_eq s)]
   by_cases ok : n ≤ fuel
-  · rw [if_pos ok]
+  · rw [ite_eq_left ok]
     exact Agree.same
-  · rw [if_neg ok]
+  · rw [ite_eq_right ok]
     change Agree fuel (fuel+1) (n+after t)
     exact Or.inr ⟨by omega,by omega⟩
 
@@ -67,13 +67,13 @@ private theorem levels_agree {W : ℕ} {f g : CellTicks M} (l left : ℕ)
     unfold boundedTicks
     refine Agree.same.add (Agree.add ?_ Agree.same)
     by_cases ok : (tuple M r j).sum ≤ M
-    · simp only [if_pos ok,emitTicks]
+    · simp only [ite_eq_left ok,emitTicks]
       refine Agree.same.add ((Agree.sum ?_).add Agree.same)
       intro k hk
-      simp only [SampleSweep.slotTicks,dif_pos hk]
+      simp only [SampleSweep.slotTicks,dite_eq_left hk]
       exact ((h l t le_rfl (by omega) j hj (by rwa [roundDegree]) ⟨k,hk⟩).add
         Agree.same).add Agree.same
-    · simp only [if_neg ok]
+    · simp only [ite_eq_right ok]
       exact Agree.same
 
 /-- Only the accepted offsets on the actual levels affect the sum. -/
@@ -114,14 +114,14 @@ private theorem fill_agree {m : Fin M → ℕ} {f g : ℕ → Fin M → ℕ}
   intro j hj
   refine Agree.same.add ?_
   by_cases ok : (tuple M r j).sum ≤ M
-  · simp only [if_pos ok,blockTicks]
+  · simp only [ite_eq_left ok,blockTicks]
     refine ((Agree.same.add ?_).add Agree.same).add Agree.same
     unfold slotTicks
     refine (Agree.same.add (Agree.sum ?_)).add Agree.same
     intro k hk
-    simp only [dispatchTicks,dif_pos hk]
+    simp only [dispatchTicks,dite_eq_left hk]
     exact (Agree.same.add (h j hj (by rwa [roundDegree]) ⟨k,hk⟩)).add Agree.same
-  · simp only [if_neg ok]
+  · simp only [ite_eq_right ok]
     exact Agree.same
 
 variable {seed : FrameInv (Fin M)}
@@ -143,14 +143,14 @@ theorem visit_agree
     simp only [visit]
     refine Agree.same.add ?_
     by_cases neg : p (active (Alphabet r)) < 0
-    · simp only [if_pos neg]
+    · simp only [ite_eq_left neg]
       exact Agree.same
-    simp only [if_neg neg]
+    simp only [ite_eq_right neg]
     by_cases zero : p (active (Alphabet r)) = 0
-    · simp only [if_pos zero]
+    · simp only [ite_eq_left zero]
       exact ih _ _ _ _ (reach.zero zero) root
     have pos : 0 < p (active (Alphabet r)) := by omega
-    simp only [if_neg zero,positiveTicks]
+    simp only [ite_eq_right zero,positiveTicks]
     refine (Agree.same.add (Agree.add ?_ (Agree.add (fill_agree ?_)
       (close _ _ _ _ _ reach pos)))).add Agree.same
     · unfold childTicks

@@ -25,7 +25,7 @@ theorem track_trial (a : Site P (trial r p)) (b : Site Q (trial r q))
     (no : valid I j ≠ true → t = s) :
     Tracks H a b s t (if valid I j then [j] else []) := by
   by_cases hv : valid I j = true
-  · rw [if_pos hv]
+  · rw [ite_eq_left hv]
     obtain ⟨_, pre⟩ := trialScan_runs hr hs
     have empty : s (r .Bad) = [] := hs.empty _ (by decide)
     have clean : s[r .Bad ↦ []] = s := by rw [← empty]; simp
@@ -36,7 +36,7 @@ theorem track_trial (a : Site P (trial r p)) (b : Site Q (trial r q))
     have restore : t[r .Bad ↦ []] = t := by rw [← ht]; simp
     rw [restore] at post
     exact Tracks.prepend pre (Tracks.append (Tracks.yes test (yes hv)) (post.le le_rfl))
-  · rw [if_neg hv]
+  · rw [ite_eq_right hv]
     have skip := compare_trial (floor := 0) (extra := 0) (p := p) (q := q)
       hr hs ht (fun h => (hv h).elim) no
     obtain ⟨_, _, left, right⟩ := skip
@@ -62,11 +62,11 @@ theorem track_loop (a : Site P (loopFlow r p)) (b : Site Q (loopFlow r q))
     · rw [Function.update_of_ne (hr.ne (by decide : Reg.Bad ≠ Reg.word))]
       exact (hG (j+1)).empty _ (by decide)
     · intro hv
-      rw [hstep, acc, if_pos hv]
+      rw [hstep, acc, ite_eq_left hv]
       obtain ⟨_, _, pre, post⟩ := census_parts hr hv (hG' j hj) hA (f j (acc I f (s Acc) j))
       exact Tracks.prepend pre (Tracks.append (hk j hj hv) (post.le le_rfl))
     · intro hv
-      rw [hstep, acc, if_neg hv, ← hGA j]
+      rw [hstep, acc, ite_eq_right hv, ← hGA j]
       exact Function.update_eq_self Acc _
   have run := Tracks.loop_of a b (rounds I) U (stage r I s Acc f) (valid I) go pass stop
   rw [init, h0, hN] at run

@@ -61,7 +61,7 @@ theorem observeRecords_spec (I : Input) (d : Cut) (valid : Valid I d) :
   have spec := doubling_spec (record_reaches I d valid)
     (Replay.flowTrial_cutoff run (callCells_eq I d))
   have eq : (observeRecords I d valid).result = (t, s) := spec.1
-  simp only [recordDuration, dif_pos valid, eq]
+  simp only [recordDuration, dite_eq_left valid, eq]
   exact ⟨spec.2, run, finish⟩
 
 private theorem regroup {p q r : Flow Bus} {s t u : Store Bus} {a b : ℕ}
@@ -99,7 +99,7 @@ theorem literal_times_common (I : Input) (pos : 0 < (Exec.core I).length)
       (pairedLiteral I).result.last + (Exec.candidates I).card * offset I := by
   obtain ⟨time, delta⟩ := literal_times I pos lt clock
   have len := (automatic_spec I).2.2
-  rw [if_pos (And.intro pos lt)] at len
+  rw [ite_eq_left (And.intro pos lt)] at len
   rw [sum_cost, len, ← Nat.add_assoc] at time
   exact ⟨time, delta⟩
 

@@ -59,7 +59,7 @@ theorem measurePoint_spec (I : Input) (d : Cut) (valid : Valid I d) :
     pairedSample_runs I I.n (hasseCover_at_most_n I) d.index valid.1 valid.2 t ht rest out
   have eq := (doubling_spec (sample_reaches I d t ok rest out)
     (Replay.flowTrial_cutoff run (sampleCells_eq I d t rest out))).1
-  simp only [measurePoint, dif_pos ok, eq]
+  simp only [measurePoint, dite_eq_left ok, eq]
   exact ⟨rfl, run⟩
 
 def pointTimes (I : Input) (d : Cut) :=

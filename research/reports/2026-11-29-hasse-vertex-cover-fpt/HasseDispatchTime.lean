@@ -22,7 +22,7 @@ theorem emptyBudget_eq (I : Input) (hk : hasCoverAtMost I 0) :
   change Loop.ordersCost I (adaptiveInterpCost I +
     (I.n + types (Exec.core I).length + 1) * (16*w + 23 + Routines.mulCost w) + 8*w + 8) +
     (9*I.n*I.n + 9*I.n + 27) = _
-  rw [adaptiveInterpCost, if_pos h, Cons.mulCost_eq]
+  rw [adaptiveInterpCost, ite_eq_left h, Cons.mulCost_eq]
   unfold Loop.ordersCost Loop.bodyCost
   rw [ids, h]
   unfold Odometer.setupCost Loop.sweepCost

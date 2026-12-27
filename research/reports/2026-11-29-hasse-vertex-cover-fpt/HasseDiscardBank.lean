@@ -96,7 +96,7 @@ theorem discardBank_exact (f : (Alphabet r → ℕ) → Fin M → ℤ)
     have step := discardBlock_runs (s := z) h.bound (h.scratch 12 (by decide) (by decide)) hw hs
     refine step.congr ?_ rfl
     have next : n (j+1) = n j + M*W := by
-      simp only [n,bankOrder,if_pos ok,List.length_cons,Nat.succ_mul]
+      simp only [n,bankOrder,ite_eq_left ok,List.length_cons,Nat.succ_mul]
     change trim (visiting (v j) (Odometer.tuple M r j)) (work 25) (M*W) = _
     unfold v
     rw [next,← trim_add]

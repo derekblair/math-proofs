@@ -43,8 +43,8 @@ theorem fill_eq {m : Fin M → ℕ} {f g : ℕ → Fin M → ℕ}
     refine Finset.sum_congr rfl fun j hj => ?_
     by_cases ok : (tuple M r j).sum ≤ M
     · have same : f j = g j := funext (h j (Finset.mem_range.mp hj) (by rwa [roundDegree]))
-      simp only [if_pos ok,blockTicks,same]
-    · simp only [if_neg ok]
+      simp only [ite_eq_left ok,blockTicks,same]
+    · simp only [ite_eq_right ok]
   unfold fillTicks
   rw [eq]
 
@@ -68,13 +68,13 @@ theorem visit_price (I : Input) (j t : ℕ) (rest : List ℕ) (out : List Bool)
     simp only [visit,pricedVisit]
     refine congrArg₂ Nat.add rfl ?_
     by_cases neg : p (active (Alphabet r)) < 0
-    · simp only [if_pos neg]
-    simp only [if_neg neg]
+    · simp only [ite_eq_left neg]
+    simp only [ite_eq_right neg]
     by_cases zero : p (active (Alphabet r)) = 0
-    · simp only [if_pos zero]
+    · simp only [ite_eq_left zero]
       exact ih _ _ _ _ (reach.zero zero) root
     have pos : 0 < p (active (Alphabet r)) := by omega
-    simp only [if_neg zero,positiveTicks,pricedPositive]
+    simp only [ite_eq_right zero,positiveTicks,pricedPositive]
     refine congrArg₂ Nat.add (congrArg₂ Nat.add rfl
       (congrArg₂ Nat.add ?_ (congrArg₂ Nat.add (fill_eq ?_) ?_))) rfl
     · unfold childTicks

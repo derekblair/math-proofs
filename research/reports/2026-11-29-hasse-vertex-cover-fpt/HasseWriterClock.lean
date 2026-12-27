@@ -157,11 +157,11 @@ theorem writer_exact (frame : BankFrame w m P s) (data : SampleData h t w D s)
   have eq : B v u = if p = (blocks M r).idxOf (roundOffset M r j)*M+k.val then R v else U v u := by
     unfold B
     by_cases hit : (columnIndex M r).symm u = idx
-    · rw [if_pos hit,if_pos ((column_test u idx).mpr hit)]
-    · rw [if_neg hit,if_neg (mt (column_test u idx).mp hit)]
+    · rw [ite_eq_left hit,ite_eq_left ((column_test u idx).mpr hit)]
+    · rw [ite_eq_right hit,ite_eq_right (mt (column_test u idx).mp hit)]
   change Runs pairedFlow store (place cell p q c e (enc (w+1) (extendTable U v u) ++ xs)
     (enc (w+1) (extendTable B v u) ++ ys)) _
-  rw [extendTable_val,extendTable_val,eq,reverseVisits,dif_pos (And.intro ha hb)]
+  rw [extendTable_val,extendTable_val,eq,reverseVisits,dite_eq_left (And.intro ha hb)]
   refine run.congr ?_ rfl
   funext b
   by_cases h₁ : b = work 41

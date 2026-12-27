@@ -80,7 +80,7 @@ theorem bankOrder_origin (M r : ℕ) :
       (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)).trans hd.le)
   calc
     bankOrder M r ((M+1)^r) = bankOrder M r (j+1) := congrArg (bankOrder M r) hj
-    _ = 0 :: bankOrder M r j := by rw [bankOrder,if_pos (hd.le.trans (Nat.zero_le _)),hz]
+    _ = 0 :: bankOrder M r j := by rw [bankOrder,ite_eq_left (hd.le.trans (Nat.zero_le _)),hz]
 
 theorem level_origin (W : ℕ) (f : (Alphabet r → ℕ) → Fin M → ℤ) (old : List ℤ) :
     ∃ tail, levelBits W f ++ cellWords W old = cellWords W (List.ofFn (f 0) ++ tail) := by

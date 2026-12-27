@@ -81,7 +81,7 @@ theorem visitsSum_bad (W : ℕ) (P : ℕ → ℕ → ℤ) (c M : ℕ) :
   let w := unrank 2 (c+M) (2^(c+M)-1-j)
   change ((roundValues P c M w).map (bad W)).sum = roundBad W P c M w
   by_cases hl : (picks w 0 c).length = (picks w c M).length
-  · simp only [roundValues, roundBad, if_pos hl, List.map_append, List.sum_append, List.map_map]
+  · simp only [roundValues, roundBad, ite_eq_left hl, List.map_append, List.sum_append, List.map_map]
     refine congrArg₂ Nat.add ?_ rfl
     unfold rawBad
     split <;> simp

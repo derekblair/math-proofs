@@ -45,7 +45,7 @@ private theorem extend_exit {q : Alphabet (r+1) → ℤ} (h : CallReady s w q) (
     (rest : Exit root k (answerWord s w y) t n) :
     Exit root k (answerWord (down s w q) w y) t (4*w+9+n) := by
   cases root
-  · rw [Exit, if_neg Bool.false_ne_true] at rest ⊢
+  · rw [Exit, ite_eq_right Bool.false_ne_true] at rest ⊢
     obtain ⟨cell,v,i,j,eq,run,step⟩ := rest
     exact ⟨cell,v,4*w+9+i,j,by omega,rewind_step_exact h y run,step⟩
   · exact rewind_step_exact h y rest
@@ -64,8 +64,8 @@ private theorem answered (tags : s (work 23) = [] ↔ root = true) {y : ℤ}
     simp [answerWord,enc_length] at bad
   cases root
   · have live : answerWord s w y (work 23) ≠ [] := fun e => Bool.false_ne_true (tags.mp e)
-    rw [Exit, if_neg Bool.false_ne_true] at rest
-    rw [Route, if_neg Bool.false_ne_true]
+    rw [Exit, ite_eq_right Bool.false_ne_true] at rest
+    rw [Route, ite_eq_right Bool.false_ne_true]
     obtain ⟨cell,v,i,j,eq,back,step⟩ := rest
     intro z d tail
     have test : execute (dropRunCode (work 23)) (tagged v cell) = (some cell,v) := by
@@ -78,7 +78,7 @@ private theorem answered (tags : s (work 23) = [] ↔ root = true) {y : ℤ}
     unfold returnLoop at tail ⊢
     exact (Runs.again (peek_pending live) (Runs.no (Minor.emptyCode_ne filled) (back.seq cont))
       tail).congr rfl (by omega)
-  · rw [Route, if_pos (rfl : true = true)]
+  · rw [Route, ite_eq_left (rfl : true = true)]
     exact ⟨_,1,n,by omega,Runs.exit (Minor.emptyCode_ne filled),rest⟩
 
 private def issue (root : Bool) (k : Bool → Flow Reg) :=
@@ -96,7 +96,7 @@ private theorem prepend_coordinate (tags : s (work 23) = [] ↔ root = true) (e 
     have rest := tail _ _ last
     unfold returnLoop at rest ⊢
     exact (Runs.again (peek_pending live) (Runs.yes test step) rest).congr rfl (by omega)
-  · rw [Route, if_pos (rfl : true = true)] at tail ⊢
+  · rw [Route, ite_eq_left (rfl : true = true)] at tail ⊢
     change ∃ v i j, i+j = 1+a+b+1 ∧ Runs (search (recursive k)) s v i ∧ Runs rewind v u j
     obtain ⟨v,i,j,eq,go,back⟩ := tail
     exact ⟨v,a+i+1,j,by omega,Runs.again test step go,back⟩
@@ -211,7 +211,7 @@ theorem child_exact (h : CallReady s w p) (cell : Bool)
   have step := (deposit_exact h cell y).seq run
   have back : Exit false (handlers next) (answerWord (marked (tagged s cell)) w y)
       v (1+(4*w+7+a)+3) := by
-    rw [Exit, if_neg Bool.false_ne_true]
+    rw [Exit, ite_eq_right Bool.false_ne_true]
     exact ⟨cell,answerWord s w y,1,4*w+7+a,rfl,ret,step⟩
   have go : Prefix (handlers next) (marked (tagged s cell)) v (V false+(1+(4*w+7+a)+3)) :=
     descend_exact hm tags range plan back
@@ -239,7 +239,7 @@ theorem root_exact (h : CallReady s w p)
     ⟨h.target,h.count,h.width,h.temp,h.scratch,h.left,h.out,h.saved,h.result⟩
   have tags : marked s (work 23) = [] ↔ true = true := iff_of_true empty rfl
   have route := descend_exact hm tags range plan (t := answerWord s w y) (n := 1) ret
-  rw [Route, if_pos (rfl : true = true)] at route
+  rw [Route, ite_eq_left (rfl : true = true)] at route
   obtain ⟨u,i,j,eq,go,back⟩ := route
   exact ((put_runs (work 22) false s).seq (go.seq back)).congr rfl (by omega)
 

@@ -54,7 +54,7 @@ theorem slots_exact (emptyCase : M = 0 → entry = finish) (code : next true = a
       have seg := child k t (restoreTicks m + a + b) ⟨u,_,b,rfl,step,rest⟩
       refine ⟨_,_,_,?_,dispatchSlot_more_exact v m hist old f k,seg⟩
       have price : dispatchTicks m cost i = issueTicks m k + cost k + restoreTicks m := by
-        rw [dispatchTicks,dif_pos (show i < M from hi)]
+        rw [dispatchTicks,dite_eq_left (show i < M from hi)]
       rw [Finset.sum_range_succ,price]
       omega
   obtain ⟨u,a,b,eq,run,rest⟩ := loop M le_rfl entry emptyCase

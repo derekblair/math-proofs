@@ -118,7 +118,7 @@ private theorem positive_word {W x : ℕ} (pos : 0 < x) (fit : x ≤ 2^W) :
     intro h
     have := (value_eq_zero_iff _).mpr (List.count_eq_zero.mp h)
     omega
-  exact ⟨rd, if_neg nz⟩
+  exact ⟨rd, ite_eq_right nz⟩
 
 private theorem inspect_pos {W x : ℕ} (pos : 0 < x) (fit : x ≤ 2^W) :
     inspection W x = ones x := by
@@ -209,13 +209,13 @@ theorem inspection_compact {W : ℕ} {z : ℤ} (lo : -2^W ≤ z) (hi : z < 2^W) 
   have pos : 0 < z.natAbs := by omega
   have fit : z.natAbs ≤ 2^W := natAbs_lt lo hi
   have plus := inspect_pos pos fit
-  rw [compactInspection,if_neg zero]
+  rw [compactInspection,ite_eq_right zero]
   by_cases hs : z < 0
   · have pair := inspection_pair pos fit
     rw [plus,show -(z.natAbs : ℤ) = z by omega] at pair
-    rw [if_pos hs]
+    rw [ite_eq_left hs]
     omega
-  · rw [if_neg hs]
+  · rw [ite_eq_right hs]
     rwa [show (z.natAbs : ℤ) = z by omega] at plus
 
 theorem visitsSum_compact {W E c M : ℕ} {P : ℕ → ℕ → ℤ}

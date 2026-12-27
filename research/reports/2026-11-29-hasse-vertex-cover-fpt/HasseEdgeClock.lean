@@ -81,12 +81,12 @@ theorem edge_times (m : ℕ) :
   have proper := oneEdge_proper m
   have js := ((canonical_iff _ _).mp (automatic_proper _ proper.1 proper.2).1).1.1
   have calls := (automatic_spec (oneEdge m)).2.2
-  rw [if_pos proper] at calls
+  rw [ite_eq_left proper] at calls
   have q := congrArg List.length js
   simp only [List.length_map, calls, edge_indices, List.length_cons, List.length_nil] at q
   have delta : offset (oneEdge m) = 11 := by simp [offset, edge_core]
   dsimp only
-  simp only [adaptive_time, adaptiveTicks, if_pos proper, q, delta, one_mul, paired_time,
+  simp only [adaptive_time, adaptiveTicks, ite_eq_left proper, q, delta, one_mul, paired_time,
     pairedTicks, edge_indices, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
     Nat.add_zero, and_self]
 

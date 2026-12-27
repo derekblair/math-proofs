@@ -27,7 +27,7 @@ theorem activeDivide_exact (h : Ready R B n (r+1) D m p)
   have eq : num = (y : ℤ) * (l+1 : ℤ) := by
     have pos : 0 ≤ p (active (Alphabet r)) := by omega
     have base : Exec.base D m l (cells D m p l) ⟨0,by simp [deg]⟩ = y := by
-      rw [Exec.point,if_pos pos,hp,Int.toNat_natCast] at ey
+      rw [Exec.point,ite_eq_left pos,hp,Int.toNat_natCast] at ey
       rw [← FrameSolve.run_cells h]
       exact ey
     have hx : ∀ u, cells D m p l u = (x u : ℚ) := levelCell_cast h l (by omega)

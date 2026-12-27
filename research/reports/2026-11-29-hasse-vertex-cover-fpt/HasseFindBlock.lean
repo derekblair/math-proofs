@@ -150,12 +150,12 @@ theorem findBlock_exact (h : SweepReady M r s) (free : s (work 31) = [])
       simp [ne,h.scratch q lo hi]
     · exact h
   have start : v 0 = s := by simp [v]
-  have stop : v ((M+1)^r) = s[work 54 ↦ out] := if_pos hj
+  have stop : v ((M+1)^r) = s[work 54 ↦ out] := ite_eq_left hj
   have unchanged (i : ℕ) (ne : i ≠ j) : v (i+1) = v i := by
     unfold v
     by_cases past : j < i
-    · rw [if_pos (show j < i+1 by omega),if_pos past]
-    · rw [if_neg (show ¬ j < i+1 by omega),if_neg past]
+    · rw [ite_eq_left (show j < i+1 by omega),ite_eq_left past]
+    · rw [ite_eq_right (show ¬ j < i+1 by omega),ite_eq_right past]
   have sweep := bankSweep_exact (M := M) (r := r) (p := findStep)
     (c := findStepTicks M r ((blocks M r).idxOf (roundOffset M r j))) v
     (fun i _ => ready i) ?_ ?_
@@ -171,15 +171,15 @@ theorem findBlock_exact (h : SweepReady M r s) (free : s (work 31) = [])
     refine Runs.congr step ?_ rfl
     by_cases eq : i = j
     · subst i
-      rw [if_pos (show j = j from rfl)]
-      have before : v j = s := if_neg (lt_irrefl j)
-      have after : v (j+1) = s[work 54 ↦ out] := if_pos (Nat.lt_succ_self j)
+      rw [ite_eq_left (show j = j from rfl)]
+      have before : v j = s := ite_eq_right (lt_irrefl j)
+      have after : v (j+1) = s[work 54 ↦ out] := ite_eq_left (Nat.lt_succ_self j)
       rw [before,after,clear,List.append_nil]
       funext q
       by_cases hq : q = work 54
       · subst q; rfl
       simp [visiting,Function.update_apply,hq]
-    · rw [if_neg eq,unchanged i eq]
+    · rw [ite_eq_right eq,unchanged i eq]
   · intro i _ bad
     have ne : i ≠ j := by rintro rfl; contradiction
     exact unchanged i ne

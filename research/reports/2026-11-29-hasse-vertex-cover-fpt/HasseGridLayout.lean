@@ -196,9 +196,9 @@ theorem build_runs {Pc Pc' Qc Qc' Out : K} (h : [Pc,Pc',Qc,Qc',Out].Nodup) {entr
   choose ticks le run using visits
   let f (j i : ℕ) := if h : j < c ∧ i < M then ticks j h.1 i h.2 else 0
   have tr := build_visits h (entry := entry) rec f hP hP' hQ hQ' (fun j hj i hi => by
-    simpa only [f,dif_pos (And.intro hj hi)] using run j hj i hi)
+    simpa only [f,dite_eq_left (And.intro hj hi)] using run j hj i hi)
   exact tr.le (visitTicks_le fun j hj i hi => by
-    simpa only [f,dif_pos (And.intro hj hi)] using le j hj i hi)
+    simpa only [f,dite_eq_left (And.intro hj hi)] using le j hj i hi)
 
 /-! ### The power table -/
 
@@ -673,7 +673,7 @@ theorem outChecks_exact {Y A G X H S1 S2 R Bad T : K} (hn : [Y,A,G,X,H,S1,S2,R,B
         rw [emptyCode_unary hY]
         simp [hy]
       refine (Runs.no e Runs.nop).congr ?_ (by simp [hf1,hy])
-      rw [hf1,if_neg hy]
+      rw [hf1,ite_eq_right hy]
       exact (Function.update_eq_self Bad s).symm
   have c1 : CmpRegs A G S1 S2 R := ⟨by assumption,by assumption,by assumption,by assumption,
     by assumption,by assumption,by assumption,by assumption,by assumption,by assumption⟩
@@ -826,13 +826,13 @@ theorem emit_exact {Bad Wd Wd' Acc Out T : K} (hn : [Bad,Wd,Wd',Acc,Out,T].Nodup
         rw [emptyCode_unary hB]
         simp [hk]
       refine (Runs.yes e (oneWord_runs (W := Wd) (W' := Wd') (A := Acc) (by nodup_intro) W
-        hW hW' hA)).congr ?_ (by rw [if_pos hk])
+        hW hW' hA)).congr ?_ (by rw [ite_eq_left hk])
       simp [hk]
     · have e : execute (emptyCode Bad) s = (some false,s) := by
         rw [emptyCode_unary hB]
         simp [hk]
       refine (Runs.no e (zeroWord_runs (W := Wd) (W' := Wd') (A := Acc) (by nodup_intro) (W+1)
-        hW hW')).congr ?_ (by rw [if_neg hk]; omega)
+        hW hW')).congr ?_ (by rw [ite_eq_right hk]; omega)
       simp [hk,hA,enc_zero]
   have r2 := moveWord_runs (A := Acc) (B := Out) (T := T) (by nodup_intro)
     (enc (W+1) (if k = 0 then 1 else 0)) (s := s[Acc ↦ enc (W+1) (if k = 0 then 1 else 0)])
@@ -927,7 +927,7 @@ theorem acceptTicks_le (W h q p : ℕ) : acceptTicks W h q p ≤ acceptCost W h 
     omega
   unfold acceptTicks acceptCost
   by_cases hp : h ≤ p
-  · simp only [acceptBodyTicks,if_pos hp]
+  · simp only [acceptBodyTicks,ite_eq_left hp]
     have hb : (p-h)%(h+1) < h+1 := Nat.mod_lt _ (by omega)
     have ha : (p-h)/(h+1) ≤ p := (Nat.div_le_self _ _).trans (Nat.sub_le _ _)
     have hm : q%2 < 2 := Nat.mod_lt _ (by omega)
@@ -939,7 +939,7 @@ theorem acceptTicks_le (W h q p : ℕ) : acceptTicks W h q p ≤ acceptCost W h 
     have typeTime := decodeTicks_le p h
     have slotTime := decodeSlotTicks_le q
     omega
-  · rw [acceptBodyTicks,if_neg hp]
+  · rw [acceptBodyTicks,ite_eq_right hp]
     have core := coreTicks_le q p
     omega
 
@@ -971,7 +971,7 @@ theorem acceptEntry_exact {Pc Qc H Out Wd Wd' X D A Y N G S1 S2 R Bad Acc T : K}
     by_cases hp : h ≤ p
     · obtain ⟨k,hk⟩ : ∃ k, failures (q%2) ((p-h)/(h+1)) (q/2) ((p-h)%(h+1)) h = k := ⟨_,rfl⟩
       refine ⟨k,?_,by rw [← hk]; exact failures_eq hq hp,?_⟩
-      · rw [← hk,acceptFailures,if_pos hp]
+      · rw [← hk,acceptFailures,ite_eq_left hp]
       have e : execute (popCode R) (s[R ↦ decide (h ≤ p) :: s R]) = (some true,s) := by
         simp [popCode,execute,hp]
       have r1 := decodeType_exact (Pc := Pc) (H := H) (X := X) (D := D) (A := A) (S1 := S1)
@@ -1014,16 +1014,16 @@ theorem acceptEntry_exact {Pc Qc H Out Wd Wd' X D A Y N G S1 S2 R Bad Acc T : K}
             [Bad ↦ unary k][X ↦ []][A ↦ []][Y ↦ []]) (by simp [*])
       have ro := r1.seq (r2.seq (r3'.seq (r4.seq (r5.seq (r6.seq r7)))))
       refine (Runs.yes e ro).congr ?_ (by
-        simp only [acceptBodyTicks,if_pos hp,length_unary,Nat.add_assoc])
+        simp only [acceptBodyTicks,ite_eq_left hp,length_unary,Nat.add_assoc])
       funext z
       chain_at z [X,A,Y,G,Bad]
-    · refine ⟨if q = 2*(p+1) then 0 else 1,by rw [acceptFailures,if_neg hp],
+    · refine ⟨if q = 2*(p+1) then 0 else 1,by rw [acceptFailures,ite_eq_right hp],
         core_eq (by omega),?_⟩
       have e : execute (popCode R) (s[R ↦ decide (h ≤ p) :: s R]) = (some false,s) := by
         simp [popCode,execute,hp]
       have r1 := coreCheck_exact (Pc := Pc) (Qc := Qc) (N := N) (S1 := S1) (S2 := S2) (R := R)
         (Bad := Bad) (T := T) (by nodup_intro) hP hQ hN hS1 hS2 hT
-      refine (Runs.no e r1).congr ?_ (by rw [acceptBodyTicks,if_neg hp])
+      refine (Runs.no e r1).congr ?_ (by rw [acceptBodyTicks,ite_eq_right hp])
       simp [hB]
   have re := emit_exact (Bad := Bad) (Wd := Wd) (Wd' := Wd') (Acc := Acc) (Out := Out) (T := T)
     (by nodup_intro) W k (s := s[Bad ↦ unary k]) (by simp) (by simp [*]) (by simp [*])

@@ -57,7 +57,7 @@ def literalCost (I : Input) (d : Cut) : ℕ :=
 
 theorem literalCost_eq {I : Input} {cost : Cut → ℕ} (hc : Clock I cost)
     {d : Cut} (valid : Valid I d) : literalCost I d = cost d := by
-  rw [literalCost, dif_pos valid, (literalCall_spec valid hc).1]
+  rw [literalCost, dite_eq_left valid, (literalCall_spec valid hc).1]
 
 theorem literalCost_clock (I : Input) : Clock I (literalCost I) := by
   obtain ⟨_, hc, _, _⟩ := clock_exists I I.n (hasseCover_at_most_n I)

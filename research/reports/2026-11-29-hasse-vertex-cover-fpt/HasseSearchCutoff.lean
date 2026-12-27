@@ -29,9 +29,9 @@ theorem nextCut_cutoff {d : Cut} {t : ℕ} {u : Store Bus}
   rw [nextCut, partialSum_eq, ← sum, found]
   by_cases enough : d.steps+extra ≤ fuel
   · have dist : fuel-(fuel-(d.steps+extra)) = d.steps+extra := by omega
-    simp only [if_pos enough, dist, if_neg (show ¬ d.steps+extra < extra by omega),
+    simp only [ite_eq_left enough, dist, ite_eq_right (show ¬ d.steps+extra < extra by omega),
       Nat.add_sub_cancel, store, read_subtotal I d valid sum]
-  · simp only [if_neg enough]
+  · simp only [ite_eq_right enough]
 
 /-- A replay with the true subtotals determines the result of every
 search starting at its initial configuration, including timeouts. -/
@@ -69,10 +69,10 @@ theorem discoverFrom_cutoff {cost : Cut → ℕ} (hc : Clock I cost) (ds : List 
       have fits : outside last ds + ds.length * extra ≤ fuel-(d.steps+extra) ↔
           outside last ds + ds.length * extra + (d.steps+extra) ≤ fuel := by omega
       by_cases room : outside last ds + ds.length * extra + (d.steps+extra) ≤ fuel
-      · simp only [if_pos enough, sub, if_pos (fits.mpr room), if_pos room, Option.map_some]
-      · simp only [if_pos enough, sub, if_neg (mt fits.mp room), if_neg room, Option.map_none]
+      · simp only [ite_eq_left enough, sub, ite_eq_left (fits.mpr room), ite_eq_left room, Option.map_some]
+      · simp only [ite_eq_left enough, sub, ite_eq_right (mt fits.mp room), ite_eq_right room, Option.map_none]
     · have short : ¬ outside last ds + ds.length * extra + (d.steps+extra) ≤ fuel := by omega
-      rw [if_neg enough, if_neg short]
+      rw [ite_eq_right enough, ite_eq_right short]
 
 /-- A single statement covers both placements, with the offset charged
 per cut and no knowledge of the cost of the interpolation. -/

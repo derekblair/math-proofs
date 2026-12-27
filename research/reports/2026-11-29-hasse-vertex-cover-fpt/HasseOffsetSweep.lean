@@ -218,11 +218,11 @@ theorem bounded_exact {D S T Mx S' M' R : K} (h : [D,S,T,Mx,S',M',R].Nodup) {p :
   by_cases hw : w.sum ≤ M
   · have e : execute (popCode R) (s[R ↦ decide (w.sum ≤ M) :: s R]) = (some true,s) := by
       simp [popCode,execute,hw]
-    rw [boundedTicks,if_pos hw]
+    rw [boundedTicks,ite_eq_left hw]
     exact r1.seq (Runs.yes e (hp hw))
   · have e : execute (popCode R) (s[R ↦ decide (w.sum ≤ M) :: s R]) = (some false,s) := by
       simp [popCode,execute,hw]
-    rw [hq hw,boundedTicks,if_neg hw]
+    rw [hq hw,boundedTicks,ite_eq_right hw]
     exact r1.seq (Runs.no e Runs.nop)
 
 theorem bounded_runs {D S T Mx S' M' R : K} (h : [D,S,T,Mx,S',M',R].Nodup) {p : Flow K}
@@ -234,9 +234,9 @@ theorem bounded_runs {D S T Mx S' M' R : K} (h : [D,S,T,Mx,S',M',R].Nodup) {p : 
   by_cases hw : w.sum ≤ M
   · obtain ⟨m,hm,run⟩ := hp hw
     exact (bounded_exact h w M hD hS hT hM hS' hM' (fun _ => run) hq).le
-      (by rw [boundedTicks,if_pos hw]; omega)
+      (by rw [boundedTicks,ite_eq_left hw]; omega)
   · exact (bounded_exact h (p := p) (cp := 0) w M hD hS hT hM hS' hM'
-      (fun hv => (hw hv).elim) hq).le (by rw [boundedTicks,if_neg hw]; omega)
+      (fun hv => (hw hv).elim) hq).le (by rw [boundedTicks,ite_eq_right hw]; omega)
 
 /-- Run `p` once for every offset vector of degree at most `M` in `r`
 coordinates. The digit bound `M` on `B` serves both the odometer and the

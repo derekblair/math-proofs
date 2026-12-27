@@ -52,7 +52,7 @@ theorem doubling_spec (h : Reaches f) (ok : ∀ fuel, f fuel = if t ≤ fuel the
     by_contra miss
     have a := Nat.find_spec h
     simp [ok, miss] at a
-  refine ⟨Option.get_of_eq_some (Nat.find_spec h) ((ok _).trans (if_pos reached)), reached, ?_⟩
+  refine ⟨Option.get_of_eq_some (Nat.find_spec h) ((ok _).trans (ite_eq_left reached)), reached, ?_⟩
   intro e lt
   by_contra! enough
   apply Nat.find_min h (m := e) lt
@@ -104,13 +104,13 @@ theorem automatic_proper (I : Input) (pos : 0 < (Exec.core I).length)
     FirstBudget (automatic I) (outside (automatic I).result.last (automatic I).result.cuts) := by
   obtain ⟨w, good, _, ok, _⟩ := search_complete I pos lt
   obtain ⟨eq, first⟩ := doubling_spec (search_reaches I pos lt) ok
-  rw [automatic, dif_pos (And.intro pos lt), eq]
+  rw [automatic, dite_eq_left (And.intro pos lt), eq]
   exact ⟨good, first⟩
 
 /-- Includes the empty input, where both shortcut conditions hold. -/
 theorem automatic_shortcut (I : Input)
     (h : ¬ (0 < (Exec.core I).length ∧ (Exec.core I).length < I.n)) :
     automatic I = adaptiveLiteral I := by
-  rw [automatic, dif_neg h]
+  rw [automatic, dite_eq_right h]
 
 end HasseCounting.Stack.SampleSweep.Segment

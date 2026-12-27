@@ -43,7 +43,7 @@ theorem sumTicks_le (w h p : ℕ) (m : Fin M → ℕ) :
       ∑ _j ∈ Finset.range M, (cap + 1) := by
     refine Finset.sum_le_sum fun j hj => ?_
     have lt := Finset.mem_range.mp hj
-    rw [iterationTicks,dif_pos lt]
+    rw [iterationTicks,dite_eq_left lt]
     let k : Fin M := ⟨M-j-1,by omega⟩
     exact Nat.add_le_add_right ((stepTicks_le w h p m k).trans
       (stepCost_mono w h p _ k.isLt.le)) 1
@@ -84,7 +84,7 @@ theorem sumSlots_exact (u : Inputs s w h t p m x) (hm : M ≤ 2*h+2)
       ring
     have v := (((u.acc (acc j)).counters (M-j) j).counters (M-j-1) (j+1))
     have run := step_exact v k (k.isLt.trans_le hm) rfl (acc j) rfl
-    rw [iterationTicks,dif_pos hj]
+    rw [iterationTicks,dite_eq_left hj]
     refine run.congr ?_ rfl
     change (S j)[work 10 ↦ unary (M-j-1)][work 9 ↦ unary (j+1)]
       [total ↦ enc (w+1) (acc j + value h t p m x k)] = S (j+1)

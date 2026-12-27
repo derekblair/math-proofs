@@ -68,7 +68,7 @@ theorem measureRoot_eq (I : Input) (d : Cut) (t : ℕ) (ok : AtRoot I d t)
     (Replay.flowTrial_cutoff run (rootCells_eq I d t rest out))).1
   have short := (doubling_spec (single_reaches I d t ok)
     (Replay.flowTrial_cutoff (strip_run run) (strip_start I d t rest out))).1
-  simp only [measureRoot, oneRoot, dif_pos ok, full, short, Function.update_self]
+  simp only [measureRoot, oneRoot, dite_eq_left ok, full, short, Function.update_self]
 
 def independentTimes (I : Input) (d : Cut) :
     (ts : List ℕ) → (∀ t ∈ ts, AtRoot I d t) → List ℕ
@@ -98,7 +98,7 @@ theorem independent_clock (I : Input) (pos : 0 < (Exec.core I).length) :
   intro d valid
   have run := literalCost_clock I d valid
   have eq : perOrder I d = (rootTimes I d).sum := by
-    rw [perOrder, dif_pos (And.intro valid pos), rootTimes]
+    rw [perOrder, dite_eq_left (And.intro valid pos), rootTimes]
     exact congrArg List.sum (solveLog_independent I d (nodes I).reverse
       (fun _ ht => ⟨valid, pos, List.mem_reverse.mp ht⟩) []).symm
   rw [eq, ← call_roots I d valid pos]

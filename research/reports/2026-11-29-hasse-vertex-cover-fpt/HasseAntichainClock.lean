@@ -41,9 +41,9 @@ theorem zero_clocks (I : Input) (h : (Exec.core I).length = 0) :
     fun a => neg a.1
   constructor
   · rw [pairedTicks, zero_outside I h, zero_indices I h, List.map_singleton, List.sum_singleton,
-      interpolationTicks, if_neg neg, zero_interpolation I h, antichain_interpolation] <;> rfl
-  · rw [adaptiveTicks, if_neg skip, zero_outside I h, zero_indices I h, List.map_singleton,
-      List.sum_singleton, bypassTicks, if_pos h] <;> rfl
+      interpolationTicks, ite_eq_right neg, zero_interpolation I h, antichain_interpolation] <;> rfl
+  · rw [adaptiveTicks, ite_eq_right skip, zero_outside I h, zero_indices I h, List.map_singleton,
+      List.sum_singleton, bypassTicks, ite_eq_left h] <;> rfl
 
 /-- Both cutoffs include the initial and final TM2 protocol. -/
 def AntichainBudgets (I : Input) (p a : ℕ) : Prop :=

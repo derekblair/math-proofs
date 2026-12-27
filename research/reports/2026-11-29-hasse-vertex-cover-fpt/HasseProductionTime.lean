@@ -71,7 +71,7 @@ theorem recordDuration_eq (I : Input) (d : Cut) (valid : Valid I d) :
     recordDuration I d = variableTicks I d + productionCharge (Exec.core I).length I.n := by
   have eq := (doubling_spec (record_reaches I d valid)
     (Replay.flowTrial_cutoff (production_exact I d valid) (callCells_eq I d))).1
-  rw [recordDuration, dif_pos valid, observeRecords, eq]
+  rw [recordDuration, dite_eq_left valid, observeRecords, eq]
 
 /-- A solver log suffices to bracket the record time, even without
 replaying the grid. The interval width is independent of the kernel. -/

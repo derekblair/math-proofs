@@ -106,7 +106,7 @@ theorem point_split (I : Input) (d : Cut) (t : ℕ) (ok : AtRoot I d t)
   have outer := (doubling_spec (sample_reaches I d t hp rest out)
     (Replay.flowTrial_cutoff (wrap_root I d ok.2.1 t rest out run)
       (sampleCells_eq I d t rest out))).1
-  simp only [measureRoot, measurePoint, dif_pos ok, dif_pos hp, inner, outer,
+  simp only [measureRoot, measurePoint, dite_eq_left ok, dite_eq_left hp, inner, outer,
     Function.update_self]
 
 /-- The two logs thread the same numerators, including in the recursive

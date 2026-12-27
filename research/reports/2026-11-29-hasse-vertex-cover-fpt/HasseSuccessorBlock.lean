@@ -42,7 +42,7 @@ theorem emitTicks_le (W : ℕ) {ticks : Fin M → ℕ} (le : ∀ k, ticks k ≤ 
     simp only [Finset.sum_const,Finset.card_range,smul_eq_mul]
   refine le_trans (Finset.sum_le_sum ?_) eq.le
   intro i hi
-  rw [slotTicks,dif_pos (Finset.mem_range.mp hi)]
+  rw [slotTicks,dite_eq_left (Finset.mem_range.mp hi)]
   exact Nat.add_le_add_right (Nat.add_le_add_right (le _) _) _
 
 theorem emitBlock_exact {ticks : Fin M → ℕ} (values : Fin M → ℤ) (h : EmitReady s M W)
@@ -85,7 +85,7 @@ theorem emitBlock_exact {ticks : Fin M → ℕ} (values : Fin M → ℤ) (h : Em
       rw [e] at mv
       refine (Runs.again test ((solve k).seq mv) (ih (by omega))).congr rfl ?_
       rw [Finset.sum_range_succ]
-      simp only [slotTicks,dif_pos (show i < M from hi)]
+      simp only [slotTicks,dite_eq_left (show i < M from hi)]
       unfold k
       omega
   have copy := copyAll_runs (X := work 10) (Y := work 34) (T := work 35)

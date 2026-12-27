@@ -17,7 +17,7 @@ private theorem scan_pairs {V : Type} [DecidableEq V] (l : List (V × V))
     change ∃ m, (addPair p (scanEdges l)).card = 2*m
     by_cases hit : p.1 ∈ scanEdges l ∨ p.2 ∈ scanEdges l
     · refine ⟨m, ?_⟩
-      rw [addPair, if_pos hit, size]
+      rw [addPair, ite_eq_left hit, size]
     · have right : p.2 ∉ scanEdges l := fun h => hit (.inr h)
       have left : p.1 ∉ insert p.2 (scanEdges l) := by
         intro h
@@ -25,7 +25,7 @@ private theorem scan_pairs {V : Type} [DecidableEq V] (l : List (V × V))
         · exact good p List.mem_cons_self e
         · exact hit (.inl mem)
       refine ⟨m+1, ?_⟩
-      rw [addPair, if_neg hit, Finset.card_insert_of_notMem left,
+      rw [addPair, ite_eq_right hit, Finset.card_insert_of_notMem left,
         Finset.card_insert_of_notMem right, size, Nat.mul_add, Nat.mul_one, Nat.add_assoc]
 
 /-- Each newly selected Hasse edge contributes two distinct fresh labels. -/

@@ -49,22 +49,22 @@ theorem seek_cutoff (hit : atCall site I d (Replay.run P n pc cells) = true)
   induction n generalizing pc cells fuel with
   | zero =>
     rw [Replay.run] at hit ⊢
-    rw [if_pos (Nat.zero_le _), Nat.sub_zero]
+    rw [ite_eq_left (Nat.zero_le _), Nat.sub_zero]
     cases fuel with
-    | zero => rw [seek, if_pos hit]
+    | zero => rw [seek, ite_eq_left hit]
     | succ f =>
       cases pc with
       | none => simp [atCall_iff] at hit
-      | some i => rw [seek, if_pos hit]
+      | some i => rw [seek, ite_eq_left hit]
   | succ n ih =>
     have miss := no_early_hit hit halt
     cases pc with
     | none => simp [Replay.run_none, atCall_iff] at hit
     | some i =>
       cases fuel with
-      | zero => rw [seek, if_neg miss, if_neg (show ¬ n+1 ≤ 0 by omega)]
+      | zero => rw [seek, ite_eq_right miss, ite_eq_right (show ¬ n+1 ≤ 0 by omega)]
       | succ f =>
-        rw [seek, if_neg miss, Nat.succ_le_succ_iff, Nat.succ_sub_succ_eq_sub]
+        rw [seek, ite_eq_right miss, Nat.succ_le_succ_iff, Nat.succ_sub_succ_eq_sub]
         apply ih (pc := (Replay.issue (P i) cells).1) (cells := (Replay.issue (P i) cells).2)
         exact hit
 
@@ -85,15 +85,15 @@ theorem finishSearch_cutoff {y : List Bool}
     have ok : Replay.accepts (fuel-n, (none : Option (Label L)), v) y = true :=
       (Replay.accepts_iff _ _).mpr ⟨rfl, store⟩
     have out : Replay.store v .output = y := congrFun store .output
-    rw [eq, if_pos enough]
+    rw [eq, ite_eq_left enough]
     change (if Replay.accepts (fuel-n, (none : Option (Label L)), v) (Replay.store v .output)
       then some (Schedule.mk (Replay.store v .output) (fuel-(fuel-n)) []) else none) = _
-    rw [out, if_pos ok, show fuel-(fuel-n) = n by omega]
+    rw [out, ite_eq_left ok, show fuel-(fuel-n) = n by omega]
   · have live : ∀ word, ¬ Replay.accepts (Replay.run P fuel pc cells) word = true := by
       intro word ok
       have stop := ((Replay.accepts_iff _ _).mp ok).1
       exact (Replay.halt_boundary halt fuel).2 enough stop
-    rw [if_neg enough]
-    exact if_neg (live _)
+    rw [ite_eq_right enough]
+    exact ite_eq_right (live _)
 
 end HasseCounting.Stack.SampleSweep.Segment

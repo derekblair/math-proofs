@@ -52,7 +52,7 @@ private theorem zero_row (I : Input) (h : (Exec.core I).length = 0) (i : ℕ) (c
       I.n*(5*I.n+5)*i + (2*I.n+4+I.n*11+5*descending I.n) := by
   have pair (j : ℕ) (l : List ℕ) :
       pairTicks I l i j + 1 = (5*I.n+5)*i + 11 + 5*j := by
-    simp only [pairTicks, no_comparison I h, Bool.false_eq_true, if_false, askTicks, queryTicks]
+    simp only [pairTicks, no_comparison I h, Bool.false_eq_true, ite_false, askTicks, queryTicks]
     ring
   simp only [rowTicks, pair, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range,
     smul_eq_mul, ← Finset.mul_sum, descending]
@@ -74,7 +74,7 @@ private theorem zero_list (I : Input) (cs : List ℕ) (z : cs.sum = 0) :
       · rw [List.getD_eq_getElem _ _ hv]
         exact Nat.eq_zero_of_le_zero ((List.le_sum_of_mem (List.getElem_mem hv)).trans_eq z)
       · exact List.getD_eq_default _ _ hv
-    rw [listStepTicks, nthTicks, seekTicks, atv, if_pos rfl]
+    rw [listStepTicks, nthTicks, seekTicks, atv, ite_eq_left rfl]
     omega
   simp only [listTicks, step, Finset.sum_add_distrib, Finset.sum_const,
     Finset.card_range, smul_eq_mul, ← Finset.mul_sum, descending]

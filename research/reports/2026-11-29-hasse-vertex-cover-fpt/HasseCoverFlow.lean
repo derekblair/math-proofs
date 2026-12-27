@@ -264,14 +264,14 @@ theorem oracle_guard {Q p : Flow K} {X Y R : K} {rel : ℕ → ℕ → Bool} {Ok
     have g : execute (popCode R) (s[R ↦ [true]]) = (some true,s) := by
       rw [← e true]
       simp [popCode,execute]
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact ⟨q.seq (Runs.yes g (hp h).run), Nat.add_le_add le (Nat.add_le_add_right (hp h).bound 1)⟩
   | false =>
     rw [h] at q
     have g : execute (popCode R) (s[R ↦ [false]]) = (some false,s) := by
       rw [← e false]
       simp [popCode,execute]
-    rw [hn h, if_neg Bool.false_ne_true]
+    rw [hn h, ite_eq_right Bool.false_ne_true]
     exact ⟨q.seq (Runs.no g Runs.nop), Nat.add_le_add le (Nat.add_le_add_right (Nat.zero_le cp) 1)⟩
 
 /-- Only the selected branch contributes to the exact clock. -/
@@ -280,7 +280,7 @@ theorem empty_test {A : K} {p q : Flow K} {s t : Store K} {a b d cp cq : ℕ} (h
     Metered (.test (emptyCode A) p q) s t ((if a = 0 then b else d) + 1) (cp + cq + 1) := by
   by_cases h : a = 0
   · have g : execute (emptyCode A) s = (some true,s) := by simp [emptyCode,execute,hA,h]
-    rw [if_pos h]
+    rw [ite_eq_left h]
     exact ⟨.yes g (hp h).run, by have := (hp h).bound; omega⟩
   · obtain ⟨i,rfl⟩ : ∃ i, a = i + 1 := ⟨a - 1,by omega⟩
     have g : execute (emptyCode A) s = (some false,s) := by
@@ -288,7 +288,7 @@ theorem empty_test {A : K} {p q : Flow K} {s t : Store K} {a b d cp cq : ℕ} (h
         rw [← unary_succ,← hA,Function.update_eq_self]
       rw [unary_succ] at hA
       simp [emptyCode,execute,hA,e]
-    rw [if_neg h]
+    rw [ite_eq_right h]
     exact ⟨.no g (hq h).run, by have := (hq h).bound; omega⟩
 
 /-! ### Stacks of the cover -/

@@ -49,7 +49,7 @@ theorem resume_records (site : Site P pairedInterpolation) (I : Input)
   rw [← callCells_eq I d, ← recordCells_eq I d valid] at tr
   simp only [resumeNth, atIndex]
   rw [Replay.resume_eq site (callCells_eq I d) start clock,
-    if_pos (Nat.le_add_right (recordDuration I d) (suffixTicks I)), Nat.add_zero]
+    ite_eq_left (Nat.le_add_right (recordDuration I d) (suffixTicks I)), Nat.add_zero]
   exact congrArg some (Replay.view_append tr fuel)
 
 /-- For all additional fuel, preserve control, every stack and surplus.

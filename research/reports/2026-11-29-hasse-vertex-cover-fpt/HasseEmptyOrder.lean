@@ -54,7 +54,7 @@ theorem emptyCore_coefficient (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
   have zero : j = 0 := by omega
   subst j
   have term := Ctrl.terms_eq I
-  rw [rounds, Finset.sum_range_one, if_pos hv, emptyCore_count I h] at term
+  rw [rounds, Finset.sum_range_one, ite_eq_left hv, emptyCore_count I h] at term
   have eq := Cons.fixedNat_int (pick (Exec.core I) (Loop.tuple I 0))
   rw [term, ← Term.factProd_round I 0, emptyCore_census I 0 h] at eq
   simp only [Arith.factProd, List.map_singleton, List.prod_singleton] at eq

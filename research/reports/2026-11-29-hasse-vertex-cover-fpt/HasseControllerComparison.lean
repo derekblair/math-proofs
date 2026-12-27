@@ -28,7 +28,7 @@ theorem proper_delay (I : Input) (pos : 0 < (Exec.core I).length)
   have second : rest I j B (slot .b) = [] := clear (slot .b) (by simp [scratch_mem, slot])
   have branch := ifFull_exact (s := rest I j B) (t := t) (c := a)
     (h := (Exec.core I).length) (n := I.n) (yes := unitCoefficient) (no := pairedInterpolation)
-    rfl rfl first second (by rw [if_neg lt.ne]; exact run)
+    rfl rfl first second (by rw [ite_eq_right lt.ne]; exact run)
   rw [min_eq_left lt.le] at branch
   exact (Runs.no (p := unitCoefficient) test branch).congr rfl (by unfold Segment.offset; omega)
 

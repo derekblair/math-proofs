@@ -20,7 +20,7 @@ theorem denominator_step (t : ℕ → ℕ) (a : ℕ → ℤ) (k : ℕ) :
       have fresh : k ∉ others k m := fun h => (lt_irrefl k) (mem_others.mp h).1
       have step : lagDen t (k+1) m = ((t k : ℤ) - t m) * lagDen t k m := by
         unfold lagDen
-        rw [others_succ, if_neg ne, Finset.prod_insert fresh]
+        rw [others_succ, ite_eq_right ne, Finset.prod_insert fresh]
       rw [lagAccD, lagAccD, ih (by omega), step, Finset.prod_range_succ]
       ring
   have last : others (k+1) k = Finset.range k := by

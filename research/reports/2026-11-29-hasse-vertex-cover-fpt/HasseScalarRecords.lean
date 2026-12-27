@@ -19,7 +19,7 @@ def extendTable (f : Fin n → Fin n → ℤ) : Entries := fun q p =>
 
 theorem extendTable_val (f : Fin n → Fin n → ℤ) (q p : Fin n) :
     extendTable f q p = f q p := by
-  rw [extendTable,dif_pos q.isLt,dif_pos p.isLt]
+  rw [extendTable,dite_eq_left q.isLt,dite_eq_left p.isLt]
 
 def ScalarStep (entry rhs : Flow Reg) (c₁ c₂ w : ℕ) (s : Store Reg)
     (A : Fin n → Fin n → ℤ) (R : Fin n → ℤ) : Prop :=
@@ -63,8 +63,8 @@ theorem ScalarStep.records (j : ℕ) (hj : j < (M+1)^r) (ok : deg (roundOffset M
   have eq : B Q P = if p = (blocks M r).idxOf (roundOffset M r j)*M+k.val then R Q else A Q P := by
     unfold B
     by_cases e : (columnIndex M r).symm P = x
-    · rw [if_pos e,if_pos ((column_test P x).mpr e)]
-    · rw [if_neg e,if_neg (mt (column_test P x).mp e)]
+    · rw [ite_eq_left e,ite_eq_left ((column_test P x).mpr e)]
+    · rw [ite_eq_right e,ite_eq_right (mt (column_test P x).mp e)]
   change RunsLE _ v (place s p q c d (enc (w+1) (extendTable A Q P) ++ xs)
     (enc (w+1) (extendTable B Q P) ++ ys)) _
   rw [extendTable_val,extendTable_val,eq]

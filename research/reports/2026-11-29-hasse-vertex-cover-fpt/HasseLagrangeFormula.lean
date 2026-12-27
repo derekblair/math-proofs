@@ -23,7 +23,7 @@ private theorem new_pair (k W i : ℕ) (hi : i < k) :
     innerStepTicks W i k + 2 + (innerStepTicks W k i + 1) =
       (6*W+11)*i + ((6*W+5)*k + 8*W^2 + 114*W + 125) := by
   have le : i+1 ≤ k+1 := by omega
-  simp only [innerStepTicks, if_neg hi.ne, if_neg hi.ne', min_eq_left le,
+  simp only [innerStepTicks, ite_eq_right hi.ne, ite_eq_right hi.ne', min_eq_left le,
     min_eq_right le, readPointCost, readCost_eq, mulWeightCost, pairMulCost_eq]
   ring
 
@@ -78,7 +78,7 @@ private theorem twice_outer (k W : ℕ) (hw : 1 ≤ W) :
         dsimp only [a, b]
         obtain ⟨v, rfl⟩ : ∃ v, W = v+1 := ⟨W-1, by omega⟩
         unfold twiceOuter readRecordCost oneWeightCost innerStepTicks addTermCost
-        rw [readCost_eq, Nat.add_sub_cancel, min_self, if_pos rfl, pairMulCost_eq, pairAddCost_eq]
+        rw [readCost_eq, Nat.add_sub_cancel, min_self, ite_eq_left rfl, pairMulCost_eq, pairAddCost_eq]
         ring
 
 /-- Constant number of arithmetic operations even for the full grid.

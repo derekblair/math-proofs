@@ -123,11 +123,11 @@ private theorem matchLoop_exact (s : Store Reg) (xs ys : List Bool) :
           simp [sameBit_step]
         have eq : decide (b::xs = b::ys) = decide (xs = ys) :=
           decide_eq_decide.mpr (by simp)
-        rw [sharedBits,if_pos rfl,eq,List.length_cons,List.length_cons]
+        rw [sharedBits,ite_eq_left rfl,eq,List.length_cons,List.length_cons]
         exact ⟨us,vs,by omega,by omega,(Runs.again test Runs.nop run).congr rfl (by omega)⟩
       · have test : execute sameBit (pairBits s (b::xs) (c::ys)) =
             (some false,flag (pairBits s xs ys) false) := by simp [sameBit_step,h]
-        rw [sharedBits,if_neg h,decide_eq_false (by simp [h] : b::xs ≠ c::ys)]
+        rw [sharedBits,ite_eq_right h,decide_eq_false (by simp [h] : b::xs ≠ c::ys)]
         exact ⟨xs,ys,by simp,by simp,.exit test⟩
 
 theorem matchBits_exact (a0 : s (work 61) = []) (b0 : s (work 62) = [])

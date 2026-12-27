@@ -68,7 +68,7 @@ private theorem header_halt (prior : List Cut) (d : Cut) (rest : List Cut)
     remaining I last d rest elapsed + rest.length * extra + spare = fuel ∧ word = y := by
   have tr := check_trace site I y extra last _ (literalCost_clock I) ok
   rw [← Replay.initial_eq (K := Private)] at tr
-  rw [fromHeader, if_pos live, Option.some.injEq, Replay.view_halt_iff tr]
+  rw [fromHeader, ite_eq_left live, Option.some.injEq, Replay.view_halt_iff tr]
   refine and_congr ?_ Iff.rfl
   have splitTime : outside last (prior ++ d :: rest) +
       ((prior ++ d :: rest).map (literalCost I)).sum + (prior ++ d :: rest).length * extra =

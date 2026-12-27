@@ -63,7 +63,7 @@ theorem flowTrial_cutoff {p : Flow K} {s t : Store K} {n : ℕ} {v : Cells K}
   unfold flowTrial
   by_cases enough : n ≤ fuel
   · obtain ⟨w, same, eq⟩ := boundary.1 (by omega)
-    rw [eq, if_pos enough]
+    rw [eq, ite_eq_left enough]
     change some (fuel-(fuel+1-(n+1)), store w) = some (n, t)
     rw [same, show fuel-(fuel+1-(n+1)) = n by omega]
   · have live := boundary.2 (by omega)
@@ -71,8 +71,8 @@ theorem flowTrial_cutoff {p : Flow K} {s t : Store K} {n : ℕ} {v : Cells K}
       cases h : (run (standalone p) (fuel+1) (some (p.entry some none)) v).2.1 with
       | none => exact (live h).elim
       | some i => exact Bool.false_ne_true
-    rw [if_neg enough]
-    exact if_neg miss
+    rw [ite_eq_right enough]
+    exact ite_eq_right miss
 
 end Replay
 end HasseCounting.Stack
