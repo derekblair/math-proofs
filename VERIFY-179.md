@@ -45,6 +45,8 @@ These are necessary scalar conditions. For order at least 63, `Erdos151.bound_fr
 
 ### Independent checks and source review
 
+**48 Python checks passed.** All 46 predecessor commands ran again. The 44 recorded stdout digests matched, including both modes of `budget_rows.py`, the full `short_pockets.py` run and `replay26.py` with 444 searches, 778 numberings and 62 targets. Both `cut_families.py` and `packed_cuts.py` reproduced their checked-in Lean sources byte for byte. The two new checks below complete the count. A separate exploratory search over weighted graphs was stopped after the direct walk proof superseded it. No result depends on that search.
+
 The two [new replays](preprints/erdos151-h13/checks/README.md#adjacent-leaves-and-five-triples) passed with Python 3.14.4, `-IB` and assertions enabled. `53589a51d` tests all 82,160 labeled graphs through six edges on seven vertices. The 252 triangle-free graphs of cap three give 7,308 choices of contact endpoints. Only the leaf pair works in each. `9ffb016cd` and `8c9ef98ed` check 294 ordered length vectors, all 1,024 five-vertex graphs, 710 degree profiles, the relaxed scalar inequalities and the census. Eight profiles survive the weighted bound. None survives the walk estimate.
 
 | Program | SHA-256 of stdout |
@@ -52,7 +54,7 @@ The two [new replays](preprints/erdos151-h13/checks/README.md#adjacent-leaves-an
 | `pocket_leaves.py` | `4c401a50b2db1ba4c51199b131a290b6cc384e48fbf86db6d4e37d1d9c3b0106` |
 | `forty_cost.py` | `143213df6b99a526dd98341b633ec3128b898bc604016961cd41f76a785d07a4` |
 
-The 15 changed Lean sources and their imports cover 1,874 family modules. All 1,919 passed local import and cycle checks and a scan for `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` and `implemented_by`. Changed Lean delimiters balanced, both Python sources parsed and `git diff --check` passed. These are static checks only.
+The 15 changed Lean sources and their imports cover 1,874 family modules. All 1,919 passed local import and cycle checks and a scan for `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` and `implemented_by`. Changed Lean delimiters balanced, both Python sources parsed and `git diff --check` passed. All 86 local links on added lines resolved, including 30 section anchors. These are static checks only.
 
 ### Pending coordinator verification for tranche 54
 
