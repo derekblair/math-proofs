@@ -1016,10 +1016,10 @@ theorem interpWidth_le (n : ℕ) : interpWidth n ≤ 2*(n+1)^2 := by
   unfold interpWidth
   poly_le
 
-theorem interpWidthFlow_runs (m : Mount r ρ Wd Out scratch)
+theorem interpWidthFlow_exact (m : Mount r ρ Wd Out scratch)
     (n : ℕ) {s : Store K} (hW : s (r .width) = unary n) (hWd : s Wd = [])
     (hX : s (ρ .X) = []) (hD : s (ρ .D) = []) (hT : s (ρ .T) = []) :
-    RunsLE (interpWidthFlow r ρ Wd) s (s[Wd ↦ unary (interpWidth n)]) (interpWidthCost n) := by
+    Runs (interpWidthFlow r ρ Wd) s (s[Wd ↦ unary (interpWidth n)]) (interpWidthCost n) := by
   -- the five stacks are distinct
   have hρ : ∀ {a b : Layout.Reg}, a ≠ b → ρ a ≠ ρ b := fun h e => h (m.inj e)
   have scratch_mem : ∀ x ∈ [Layout.Reg.X,.D,.T], ρ x ∈ scratch := by
@@ -1050,8 +1050,8 @@ theorem interpWidthFlow_runs (m : Mount r ρ Wd Out scratch)
   let s3 := s2[Wd ↦ unary (n*n+1)]
   let s4 := s3[Wd ↦ unary (n*n+2)]
   let s5 := s4[ρ .X ↦ []]
-  have c1 : RunsLE (copyAll (r .width) (ρ .X) (ρ .T)) s s1 (2*n+2) :=
-    copyU_runs (by nodup_intro) (y := 0) hW (by simp [hX]) hT (by omega)
+  have c1 : Runs (copyAll (r .width) (ρ .X) (ρ .T)) s s1 (2*n+2) :=
+    copyU_exact (by nodup_intro) (y := 0) hW (by simp [hX]) hT (by omega)
   have eD : s1 (ρ .D) = [] := (Function.update_of_ne (Ne.symm hXD) (unary n) s).trans hD
   have eW : s1 (r .width) = unary n := (Function.update_of_ne (Ne.symm hXr) (unary n) s).trans hW
   have eWd : s1 Wd = unary 0 := by
@@ -1059,20 +1059,26 @@ theorem interpWidthFlow_runs (m : Mount r ρ Wd Out scratch)
     rw [u0]
     exact (Function.update_of_ne (Ne.symm hXWd) (unary n) s).trans hWd
   have eT : s1 (ρ .T) = [] := (Function.update_of_ne (Ne.symm hXT) (unary n) s).trans hT
-  have c2 : RunsLE (mulU (ρ .X) (ρ .D) (r .width) Wd (ρ .T)) s1 s2 (mulUCost n n) :=
-    mulU_runs' (by nodup_intro) (by simp [s1]) eD eW eWd eT (by omega)
-  have c3 : RunsLE (put Wd true) s2 s3 1 := putU_runs (by simp [s2])
-  have c4 : RunsLE (put Wd true) s3 s4 1 := putU_runs (by simp [s3])
+  have c2 : Runs (mulU (ρ .X) (ρ .D) (r .width) Wd (ρ .T)) s1 s2 (mulUCost n n) :=
+    mulU_exact' (by nodup_intro) (by simp [s1]) eD eW eWd eT (by omega)
+  have c3 : Runs (put Wd true) s2 s3 1 := putU_exact (by simp [s2])
+  have c4 : Runs (put Wd true) s3 s4 1 := putU_exact (by simp [s3])
   have eX4 : s4 (ρ .X) = unary n :=
     (Function.update_of_ne hXWd (unary (n*n+2)) s3).trans
       ((Function.update_of_ne hXWd (unary (n*n+1)) s2).trans
         ((Function.update_of_ne hXWd (unary (n*n)) s1).trans
           (Function.update_self (ρ .X) (unary n) s)))
-  have c5 : RunsLE (dropAll (ρ .X)) s4 s5 (n+1) := dropU_runs eX4
-  refine (c1.seq (c2.seq (c3.seq (c4.seq c5)))).congr rfl ?_ (by simp [interpWidthCost]; omega)
+  have c5 : Runs (dropAll (ρ .X)) s4 s5 (n+1) := dropU_exact eX4
+  refine (c1.seq (c2.seq (c3.seq (c4.seq c5)))).congr ?_ (by simp only [interpWidthCost]; omega)
   funext k
   simp only [s5,s4,s3,s2,s1,interpWidth]
   chain_at k [Wd,ρ .X]
+
+theorem interpWidthFlow_runs (m : Mount r ρ Wd Out scratch)
+    (n : ℕ) {s : Store K} (hW : s (r .width) = unary n) (hWd : s Wd = [])
+    (hX : s (ρ .X) = []) (hD : s (ρ .D) = []) (hT : s (ρ .T) = []) :
+    RunsLE (interpWidthFlow r ρ Wd) s (s[Wd ↦ unary (interpWidth n)]) (interpWidthCost n) :=
+  (interpWidthFlow_exact m n hW hWd hX hD hT).le le_rfl
 
 /-- The width flow of the interpolation stage of a points stage, in the form the stage
 asks for: from the number of labels on the width stack, with the scratch stacks empty. -/
