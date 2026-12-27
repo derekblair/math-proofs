@@ -339,6 +339,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableStore \
         URMStreamWriter \
         URMStreamBlock \
+        URMStreamPairs \
         URMStreamTrials \
         URMStreamCodes \
         URMStreamEdges \

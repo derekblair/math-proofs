@@ -1,4 +1,5 @@
 import URMStreamNode
+import URMStreamPairs
 import URMStreamCodes
 import URMForestProducer
 
@@ -31,8 +32,8 @@ def produce (n m : ℕ) : Outline b k → Tally (Node b)
   | .join l r =>
     let a := produce n m l
     let d := produce n m r
-    let gs := scanGroups a.value.rows fun u =>
-      scanGroups d.value.rows fun v => joinAt ((k+1)+(k+1)) n m u v
+    let gs := scanBoth a.value.rows d.value.rows fun u v =>
+      joinAt ((k+1)+(k+1)) n m u v
     node (a.value.gates+d.value.gates) (a.value.visits+d.value.visits)
       (a.gates+d.gates) (a.traffic+d.traffic) (a.control+d.control) gs
       (before (literal [true,true]) (before a.value.script d.value.script))
@@ -41,7 +42,7 @@ theorem produce_eq (n m : ℕ) (o : Outline b k) :
     produce n m o = reference (Forest.build n m o) := by
   induction o <;>
     simp_all only [produce,Forest.build,leaf_eq,introduceAt_eq,forgetAt_eq,edgeAt_eq,
-      joinAt_eq,scanGroups_eq] <;>
+      scanBoth_eq,joinAt_eq,scanGroups_eq] <;>
     apply node_eq <;> intro xs ys <;>
     simp only [reference,before_literal,tape,List.cons_append,List.nil_append,List.append_assoc]
 

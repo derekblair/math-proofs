@@ -64,27 +64,38 @@ theorem fold_view (p : Codec α) (xs : List (State b))
     rw [List.foldr_cons,ih]
     simp only [group,view,batches,List.map_cons,List.flatMap_cons,List.sum_cons,nest_eq]
 
-/-- This fold reads child bits directly. At a join, its step is
-itself the right fold on the other child's stored tape. -/
+/-- Keep the restored bits for a subsequent scan. Only the proof of
+their format refers back to the old store. -/
+def keepGroups (s : TableTape.Store b) (f : State b → Tally (Batch b)) :
+    Tally (Batch b) × TableTape.Store b :=
+  let r := TableTape.rewind (fun u => group (f u)) (start b) s.val s.property
+  let ok : TableTape.Prefix b r.value.2 := by
+    change TableTape.Prefix b (TableTape.rewind (fun u => group (f u)) (start b) s.val s.property).value.2
+    rw [TableTape.rewind_tape]
+    exact s.property
+  (TableTape.extra r.traffic r.control r.value.1,⟨r.value.2,ok⟩)
+
+theorem keepGroups_store (s : TableTape.Store b) (f : State b → Tally (Batch b)) :
+    (keepGroups s f).2 = s :=
+  Subtype.ext (TableTape.rewind_tape (fun u => group (f u)) (start b) s.val s.property)
+
 def scanGroups (s : TableTape.Store b) (f : State b → Tally (Batch b)) : Tally (Batch b) :=
-  let r := TableTape.scan b (fun u => group (f u)) (start b) s.val s.property
-  TableTape.extra r.reads r.control r.value
+  (keepGroups s f).1
 
 theorem scanGroups_eq (p : Codec α) (s : TableTape.Store b)
     (f : State b → Tally (BranchGroup b (List α))) :
     scanGroups s (fun u => view p (f u)) = view (series p) (TableTape.readStore s f) := by
   obtain ⟨xs,tail,eq⟩ := s.property
-  have a := TableTape.scan_eq (fun u => group (view p (f u))) (start b) xs tail
+  have a := TableTape.rewind_eq (fun u => group (view p (f u))) (start b) xs tail
     s.val s.property eq
-  have d := TableTape.scan_eq (prependBatch f) (emptyBatch b (List α)) xs tail
+  have d := TableTape.rewind_eq (prependBatch f) (emptyBatch b (List α)) xs tail
     s.val s.property eq
-  unfold scanGroups TableTape.readStore
-  rw [a,d]
-  simp only [fold_view,fold_batches] <;> rfl
+  simp only [scanGroups,keepGroups,TableTape.readStore,a,d,fold_view,fold_batches] <;> rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.send_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.merge_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.nest_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.fold_view
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.keepGroups_store
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.scanGroups_eq

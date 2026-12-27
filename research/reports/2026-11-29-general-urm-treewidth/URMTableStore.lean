@@ -1,4 +1,5 @@
 import URMTablePairs
+import URMTableRewind
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 open Linker Linker.Producer KeyBits.Canon
@@ -24,16 +25,16 @@ theorem publish_eq (xs : List (State b)) :
     (publish xs).gates = (distinctRows xs).gates :=
   ⟨Subtype.ext (gather_eq xs).1,(gather_eq xs).2⟩
 
-/-- Each invocation starts on the same persistent tape. In particular
-a second right scan needs no copy operation on a typed row list. -/
+/-- The list-valued reference uses both passes. The stream join
+also feeds the returned right tape into the next invocation. -/
 def readStore (s : Store b) (step : State b → Tally (BranchGroup b α)) :
     Tally (BranchGroup b (List α)) :=
-  let a := scan b (prependBatch step) (emptyBatch b α) s.val s.property
-  extra a.reads a.control a.value
+  let a := rewind (prependBatch step) (emptyBatch b α) s.val s.property
+  extra a.traffic a.control a.value.1
 
 theorem readStore_eq (xs : List (State b)) (step : State b → Tally (BranchGroup b α)) :
-    readStore (packed xs) step = extra (pack xs).length (checks xs) (batches xs step) := by
-  have h := scan_eq (prependBatch step) (emptyBatch b α) xs [] (packed xs).val
+    readStore (packed xs) step = extra (4*(pack xs).length) (2*checks xs) (batches xs step) := by
+  have h := rewind_eq (prependBatch step) (emptyBatch b α) xs [] (packed xs).val
     (packed xs).property (List.append_nil _).symm
   simp only [readStore,h,fold_batches]
 
@@ -44,22 +45,41 @@ theorem readStore_value (xs : List (State b)) (step : State b → Tally (BranchG
 theorem readStore_pair (xs ys : List (State b))
     (step : State b → State b → Tally (BranchGroup b α)) :
     (readStore (packed xs) fun x => readStore (packed ys) (step x)) =
-      extra ((pack xs).length + xs.length * (pack ys).length)
-        (checks xs + xs.length * checks ys)
+      extra (4*(pack xs).length + xs.length * (4*(pack ys).length))
+        (2*checks xs + xs.length * (2*checks ys))
         (batches xs fun x => batches ys (step x)) := by
   simp only [readStore_eq]
-  rw [extra_per_row xs (fun x => batches ys (step x)) (pack ys).length (checks ys)]
+  rw [extra_per_row xs (fun x => batches ys (step x)) (4*(pack ys).length) (2*checks ys)]
   simp only [extra,Nat.add_assoc]
+
+theorem rewind_budget (xs : List (State b)) (good : ∀ x ∈ xs, Good x) :
+    4*(pack xs).length ≤ (xs.length+1) * transfers b ∧
+    2*checks xs ≤ (xs.length+1) * insertTests b := by
+  obtain ⟨bits,tests⟩ := lengths xs good
+  have wide : 2 * decisions b ≤ insertTests b := by
+    unfold insertTests decisions KeyBits.keyWidth
+    omega
+  have pos : 1 ≤ decisions b := by unfold decisions; omega
+  constructor
+  · rw [transfers,mul_left_comm (xs.length+1) 4,Nat.succ_mul xs.length]
+    omega
+  · apply le_trans _ (Nat.mul_le_mul_left (xs.length+1) wide)
+    rw [mul_left_comm (xs.length+1) 2,Nat.succ_mul xs.length]
+    omega
 
 theorem readStore_bound (xs : List (State b)) (step : State b → Tally (BranchGroup b α))
     {inner : ℕ} (good : ∀ x ∈ xs, Good x) (len : xs.length ≤ states b)
     (ok : ∀ x, Good x → Scanned inner (step x)) :
     Scanned (positions b inner) (readStore (packed xs) step) := by
-  have h := scanBatches_bound xs step good len ok
-  rw [one_scan] at h
-  rw [readStore_eq]
-  simp only [Scanned,ScanBudget,extra,roundTrip] at h ⊢
-  exact ⟨h.1,(Nat.add_le_add_right (Nat.le_add_right _ _) _).trans h.2.1,h.2.2⟩
+  have data := batches_bound xs step good ok
+  obtain ⟨bits,tests⟩ := rewind_budget xs good
+  have cap : xs.length+1 + xs.length*inner ≤ positions b inner :=
+    Nat.add_le_add (Nat.add_le_add_right len 1) (Nat.mul_le_mul_right inner len)
+  unfold Scanned at data ⊢
+  apply ScanBudget.mono cap
+  simp only [readStore_eq,extra,ScanBudget,add_mul] at data bits tests ⊢
+  obtain ⟨gates,traffic,control⟩ := data
+  exact ⟨gates,by omega,by omega⟩
 
 def layerLimit (b : ℕ) := nodeLimit b + collectionLimit b
 
@@ -112,6 +132,7 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.readStore_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.readStore_value
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.readStore_pair
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.rewind_budget
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.readStore_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.close_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.close_bound
