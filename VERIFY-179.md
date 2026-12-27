@@ -1,8 +1,56 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 65 · PARTIAL · Lean UNVERIFIED.** At seven excess marks the written proof and Lean source remove two more long-row combinations at 127 edges and one at 128. There are 1,420 remaining in source or 1,413 with the separate external exclusions. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
+**Tranche 66 · PARTIAL · Lean UNVERIFIED.** At 127 edges the written proof and Lean source exclude two more long-row combinations. There are 1,418 remaining in source or 1,411 with the separate external exclusions. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-65) · [Checks](preprints/erdos151-h13/checks/README.md#seven-triples-and-four-restored-marks)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-66) · [Checks](preprints/erdos151-h13/checks/README.md#a-repeated-pair-and-a-four-cycle)
+
+## Tranche 66 (2026-12-27)
+
+The initial fetch and fast-forward check found the clean worktree at `2d0e20187eef`. No Lean invocation, build, installation or PDF render ran on xanthe. Eight new Lean modules and one revised module await verification on bakkie.
+
+### A repeated pair and a four-cycle
+
+Assume e = 127, s + 2t + p = 75 and t + p ≤ 23 in the long test. The degree budget gives s + t = 52 and t + p = 23. Each nonblank vertex pays exactly nine in degree plus label size. Tranche 65 forces seven triples, four doubles and a unique missed double.
+
+* `9068f5d3b` [splits the triples](lean/MathProofs/Erdos151/RamseyMissedPair.lean) into blocks of sizes three and four. The missed double straddles both partitions. The [three other doubles](lean/MathProofs/Erdos151/RamseyThreeCopies.lean) all lie in the smaller center and avoid the missed pair. Hence their labels agree.
+* `d908abf10` uses [the two cells](lean/MathProofs/Erdos151/RamseyCrossedMarks.lean) to show that a row of length eight forces the other row to have length at most seven and the repeated pair to straddle the larger block. [Each exterior vertex](lean/MathProofs/Erdos151/RamseyDoubleSquare.lean) sees at most one of the four vertices of this block. [RamseyRowUnion](lean/MathProofs/Erdos151/RamseyRowUnion.lean) now exposes the equality of the mass of the union and the mass on the exclusive entries.
+* `4d716d7e2` bounds [the mass of the union](lean/MathProofs/Erdos151/RamseySquareCut.lean) by 18 and by twice its size less four. The [exact restoration cost](lean/MathProofs/Erdos151/RamseySharedCut.lean) and the slope-nine floor give e + s + M ≥ 182, where M counts edges in the union.
+* `71855cfc3` [excludes two short rows](lean/MathProofs/Erdos151/RamseyElevenCut.lean) using the order-28 floor. Equality now forces s = 46 and nine edges on eleven vertices. [RamseyMissedTests](lean/MathProofs/Erdos151/RamseyMissedTests.lean) retains `forkPass` and requires (6,17,46) and `ElevenCut` in this branch. `9553c304a` makes the side choices and numerical bounds explicit. In `ad699f5b0`, `ElevenCut.restoration` gives four retained marks and a triangle-free graph of order 27, cap seven and mass 166.
+
+For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_missed` assumes `GapPocketTest`, `MarkSums.SparseAfterMissed`, `MarkSums.EndpointTest 131 MarkSums.pairLoad131` and `MarkSums.EndpointTest 132 MarkSums.deep132`. All four are open.
+
+| Edges | Tranche 65 | Removed (t,p,s) | Tranche 66 | With §§263–264 |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 410 | None | 410 | 408 |
+| 127 | 397 | (7,16,45), (8,15,44) | 395 | 393 |
+| 128 | 313 | None | 313 | 311 |
+| 129 | 204 | None | 204 | 203 |
+| 130 | 96 | None | 96 | 96 |
+| Total | 1,420 | Two combinations | 1,418 | 1,411 |
+
+The counts give necessary conditions only. Neither removal overlaps the seven external exclusions. Fourteen remaining combinations at 128 edges and four at 129 still require the path and two isolated edges. Both short-row searches in §255 remain external. The endpoint tests at 131 and 132 edges retain 31 and three combinations, or 28 and three with external exclusions.
+
+### Tranche 66 replay evidence
+
+Only the two lightweight replays below ran on xanthe, using Python 3.14.4 with assertions enabled in the [checks directory](preprints/erdos151-h13/checks/README.md#a-repeated-pair-and-a-four-cycle). Both passed. No memory-heavy checker was rerun. Lean imports no replay data.
+
+* `python3 -IB missed_pair.py` from `397d16653` gave stdout SHA-256 `5e8b7e815602af16ec08d236e577c4b4d0a6e23cd61869303013d5ded9569f89`.
+* `python3 -IB seven_fork.py` reproduced the [tranche 65 digest](#tranche-65-replay-evidence) `820539fa106d3ebd3f16a032980fbf189310c3fdd315c83a151bcdfeae8c1725`.
+
+The [new replay](preprints/erdos151-h13/checks/missed_pair.py) checks 360 arrangements with the missed double fixed. Of the 288 with a split pair, 96 allow two contacts at each vertex of the larger block. Their private group ceilings are 1, 2, 3, 3, 4, 4. On the exclusive entries 135 graphs pass the four-cycle and common-neighbor checks. Eight reach nine edges, each with union size eleven. The restoration floors leave only (6,17,46,11,9) as (t,p,s,u,M). The direct and staged inventories agree as sets after the two exclusions.
+
+### Pending coordinator verification for tranche 66
+
+**Lean UNVERIFIED.** Static checks across 2,024 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in the nine changed modules. The diff adds no `decide` proofs and raises no heartbeat or memory limits. The target `MathProofs.Erdos151.RamseyMissedTests` reaches 1,979 family modules, including all nine changes and RamseyBlock20E44. The preceding target reaches 1,971.
+
+On bakkie use one fresh build per worktree at the project pins with Lean `-M49152`. Include the new target, RamseyBlock20E44, the [other targets](#pending-coordinator-verification-for-tranche-54) and the [preceding audit](#pending-coordinator-verification-for-tranche-65). Retain logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+* Under `Erdos151.MarkSums.TripleBlocks` check `MissedPair`, `FourDoubles.missed_pair`, `four_exterior`, `exclusive_mass`, `square_mass`, `tight_entry`, `exact_row_cost`, `short_restoration`, `ElevenCut` and `ElevenCut.restoration`. For `MissedPair` check `copies`, `cell`, `long_row`, `shared`, `square`, `crossed_mass` and `eleven`. Recheck `ten_cut` after the extraction of `exclusive_mass`.
+* Under `Erdos151.MarkSums` check `missedPass`, `SparseAfterMissed` and `SparseAfterMissed.reduce`. Check `Erdos151.bound_from_missed` with all four hypotheses.
+
+### Tranche 66 manuscripts
+
+`6ac92b319` adds §§380–387, `239f75dfc` extends the supplement and `ada810704` updates the index, proof map and replay instructions. The private group calculation in §386 remains written only. Static checks found 192 page blocks, consecutive §§1–387, 32 consistent tables and seven references. The supplement has balanced braces, environments and math delimiters with 25 references resolving among eleven labels. All 87 local links on added lines resolve, including 46 section anchors. Both PDFs remain at the [coordinator versions through §273](#tranche-54-manuscripts). Both PDF builds through §387, page fit and glyph checks await bakkie.
 
 ## Tranche 65 (2026-12-27)
 
