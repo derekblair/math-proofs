@@ -101,6 +101,31 @@ def check_output(answer, radius, stats):
     stats.update(output_words=m, output_bits=m*bits, copy_units=units, final_tests=1)
 
 
+def opening_reader(graph, order, rows, bound, radius, tensor, counts):
+    """Prepare one host and return a per-prime reader for any selected pins."""
+    n, roles = len(graph), len(rows)
+    archive, old = write(graph, order, 16, counts, reserve=True)
+    directory, tape, _, size = archive
+    rank = max([1] + [len(record[3]) for record in directory])
+    divisor = prod(record[2] for record in directory)
+    adjacency = [[int(j in row) for j in range(n)] for row in graph]
+    ram = Ram(c(2+256*n*n), len(tape), size-len(tape))
+    addr = max(16, c(c(n)*n*n+2+256*n*n))
+    rounds, t = 2+(c(n)+c(bound))*roles, c(2*radius+1)
+    b = c(search(rounds+2*c(n)**2*n))
+    k, width = b*rounds+1, b*t
+    qs = [q for q in bank(n) if divisor % q][:t]
+    assert len(qs) == t and 2*radius < prod(qs) and width+1 <= k
+
+    def open_at(q):
+        assert divisor % q
+        edges = current_edges(graph, archive, old, ram, Engine(n, q, b, tensor, counts), addr)
+        counts.update(openings=1)
+        return lambda pin: residue(pin, rows, order, adjacency, edges, q, b, rank, counts)
+
+    return b, k, qs, open_at
+
+
 def check_joint(graph, order, rows, tensor, stats):
     n, roles = len(graph), len(rows)
     assert sorted(order) == list(range(n)) and all(i not in graph[i] for i in order)
@@ -133,18 +158,8 @@ def check_joint(graph, order, rows, tensor, stats):
         return
 
     counts = Counter()
-    archive, old = write(graph, order, 16, counts, reserve=True)
-    directory, tape, _, size = archive
-    rank = max([1] + [len(record[3]) for record in directory])
-    divisor = prod(record[2] for record in directory)
-    adjacency = [[int(j in row) for j in range(n)] for row in graph]
-    ram = Ram(c(2+256*n*n), len(tape), size-len(tape))
-    addr = max(16, c(c(n)*n*n+2+256*n*n))
-    rounds, t = 2+(c(n)+c(bound))*roles, c(2*radius+1)
-    b = c(search(rounds+2*c(n)**2*n))
-    k, width = b*rounds+1, b*t
-    qs = [q for q in bank(n) if divisor % q][:t]
-    assert len(qs) == t and 2*radius < prod(qs) and width+1 <= k
+    b, k, qs, open_at = opening_reader(graph, order, rows, bound, radius, tensor, counts)
+    t, width = len(qs), b*len(qs)
     storage = width+(s+1)*k+1
     assert storage <= (s+2)*k
 
@@ -166,12 +181,11 @@ def check_joint(graph, order, rows, tensor, stats):
         if q is None:
             assert i == 0 and reg.u == 0
             break
-        assert i > 0 and q == qs[i-1] and divisor % q
-        edges = current_edges(graph, archive, old, ram, Engine(n, q, b, tensor, counts), addr)
-        counts.update(openings=1)
+        assert i > 0 and q == qs[i-1]
+        read = open_at(q)
         bill.update(registers=2*k*(s+1))
         for pin, x in values.items():
-            y = residue(pin, rows, order, adjacency, edges, q, b, rank, counts)
+            y = read(pin)
             assert y == exact[pin] % q
             d = digit(b, k, radius, m, x, q, y)
             assert 0 <= d < q

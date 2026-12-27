@@ -6,6 +6,7 @@ enumeration of a quotient is needed to produce the list. -/
 noncomputable section
 namespace DyadicRank.Cache.Slots.Deferred.Direct
 open Sieve Finset
+open Route (Input)
 open Sieve.Pinned (Rows Role)
 variable {n p M : ℕ}
 

@@ -13,8 +13,8 @@ from check_direct import adc
 from check_shift import check_restarts
 
 
-def digit(b, k, radius, m, x, q, y):
-    """Reduce three wide operands and take the reciprocal by powering."""
+def field_words(b, q):
+    """Modular addition and double-and-add multiplication on ripple words."""
     limit = 1 << (b+1)
 
     def plus(u, v):
@@ -30,6 +30,12 @@ def digit(b, k, radius, m, x, q, y):
             z = plus(plus(z, z), u if v >> i & 1 else 0)
         return z
 
+    return plus, times
+
+
+def digit(b, k, radius, m, x, q, y):
+    """Reduce three wide operands and take the reciprocal by powering."""
+    plus, times = field_words(b, q)
     a, r, z = (times(1, k, v) for v in (radius, m, x))
     d = plus(plus(y, a), times(z, b, q-1))
     inv = 1
