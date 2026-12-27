@@ -39,7 +39,7 @@ private theorem same_word {a b : Word} (len : a.length = b.length)
           omega
         · rfl
       subst e
-      exact congrArg (List.cons c) (ih len' (by omega))
+      exact congrArg (List.cons c) (ih (b := b) len' (by omega))
 
 noncomputable section
 variable {K : Type} [DecidableEq K] {n : ℕ}

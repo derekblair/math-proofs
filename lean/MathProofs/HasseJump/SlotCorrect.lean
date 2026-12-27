@@ -103,7 +103,8 @@ theorem run_eq (p : PosetCode) (bs : List Bool) :
     question_at (List.finRange p.N) (List.nodup_finRange _) v.val (by simp) b
   have outBit := atSlot x true
   have inBit := atSlot y false
-  rw [List.getElem_finRange] at outBit inBit
+  rw [List.getElem_finRange,Bool.toNat_true] at outBit
+  rw [List.getElem_finRange,Bool.toNat_false,Nat.add_zero] at inBit
   dsimp only [seed]
   rw [relation_square,entry_coverRows p x y,outBit,inBit]
 

@@ -90,8 +90,8 @@ theorem prepare_size :
   · rename_i dis
     have hg : csize (Packets.grid t p) ≤ c * (s+1)^d := h t p dis
     simp only [csize_prod,csize_nat]
-    have := len false
-    have := len true
+    have left := len false
+    have right := len true
     omega
   · simp only [csize_prod,csize_nat,csize_nil]
     omega

@@ -23,7 +23,8 @@ theorem reply_time (pres : ∀ x, (t x).Presents true (Covers (P x).code.rel))
       ∀ x (w : Word), w.length ≤ 2*(P x).code.N →
         time (x,w) ≤ T x + C * (Packets.extent (P x).code.N (Fintype.card K) (t x).nodes + 1)^e := by
   obtain ⟨u,C,e,read,lim⟩ := column_time M
-  refine ⟨_,C,e,M.of_eq (M.comp gen read) ?_,?_⟩
+  refine ⟨fun q => τ q + u (column (t q.1) (j q.1) q.2),C,e,
+    M.of_eq (M.comp gen read) ?_,?_⟩
   · intro q
     exact (readColumn_eq (pres q.1) (hj q.1) q.2).symm
   · intro x w hw

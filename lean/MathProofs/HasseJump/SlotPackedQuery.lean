@@ -33,6 +33,13 @@ def prepare (t : Term V K) (p : Request V) : Job :=
 theorem prepare_card (t : Term V K) (p : Request V) :
     (prepare t p).1 = Fintype.card V := by unfold prepare; split <;> rfl
 
+private theorem missing (m a b : ℕ) : evaluateGrid m [] a b = 0 := by
+  rw [evaluateGrid]
+  have skip {α : Type} (i : ℕ) (z : α) : ([] : List α).getD i z = z := by
+    cases i <;> rfl
+  rw [skip,skip]
+  simp [Packets.polynomial]
+
 theorem packed_eq (h : t.Presents true (fun x y => C x y = true))
     (d : V → ℕ) (hd : ∀ x y, C x y = true → d x < d y) (p : Request V) :
     Binary.value (packed (prepare t p)) =
@@ -45,7 +52,7 @@ theorem packed_eq (h : t.Presents true (fun x y => C x y = true))
       rw [count,← query_eq h d hd j p,query,ite_eq_right dis]
     rw [prepare,ite_eq_right dis]
     refine extractWord_eq (u := 0) (v := 0) (xs := []) ?_ bound
-    simp [project,Grid.applyGrid,evaluateGrid,Packets.run,Packets.polynomial,empty]
+    simp [project,Grid.applyGrid,missing,empty]
 
 theorem field_eq (h : t.Presents true (fun x y => C x y = true))
     (d : V → ℕ) (hd : ∀ x y, C x y = true → d x < d y) (p : Request V)
