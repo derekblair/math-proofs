@@ -75,11 +75,13 @@ theorem scanBatches_bound (xs : List (State b)) (step : State b → Tally (Branc
     Scanned (TableTape.positions b inner) (scanBatches xs step) := by
   have data := batches_bound xs step good ok
   obtain ⟨bits,tests⟩ := TableTape.stage_cost (prependBatch step) (emptyBatch b α) xs good
+  have wider := tests.trans (Nat.mul_le_mul_left (xs.length+1) (Nat.le_succ (TableTape.decisions b)))
+  change _ ≤ (xs.length+1) * TableTape.insertTests b at wider
   have cap : xs.length+1 + xs.length*inner ≤ TableTape.positions b inner :=
     Nat.add_le_add (Nat.add_le_add_right len 1) (Nat.mul_le_mul_right inner len)
   unfold Scanned at data ⊢
   apply ScanBudget.mono cap
-  simp only [scanBatches_eq,TableTape.stage_eq,ScanBudget,add_mul] at data bits tests ⊢
+  simp only [scanBatches_eq,TableTape.stage_eq,ScanBudget,add_mul] at data bits wider ⊢
   obtain ⟨gates,traffic,control⟩ := data
   exact ⟨gates,by omega,by omega⟩
 
@@ -99,22 +101,6 @@ theorem pair_bound (xs ys : List (State b)) (step : State b → State b → Tall
     (scanBatches_bound xs (fun x => scanBatches ys (step x)) gx lx fun x hx =>
       scanBatches_bound ys (step x) gy ly fun y hy => (ok x y hx hy).scanned)
 
-def close (gates visits extra bits control : ℕ) (gs : Tally (BranchGroup b α))
-    (make : List (Payload b) → α → Script b w n m) : Tally (Generated b w n m) :=
-  ⟨closeNode gates visits gs.value make,extra+gs.gates,bits+gs.traffic,control+gs.control⟩
-
-def Bounded (slots : ℕ) (z : Tally (Generated b w n m)) :=
-  ScanBudget b slots z.value.visits z.gates z.traffic z.control
-
-theorem close_bound {gates visits extra bits control slots : ℕ} {gs : Tally (BranchGroup b α)}
-    {make : List (Payload b) → α → Script b w n m}
-    (prev : ScanBudget b slots visits extra bits control)
-    (next : Scanned (TableTape.nodeLimit b) gs) :
-    Bounded (slots+TableTape.nodeLimit b) (close gates visits extra bits control gs make) := by
-  simp only [Bounded,close,closeNode]
-  unfold Scanned at next
-  exact ScanBudget.add prev next
-
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.batches_value
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.batches_bound
@@ -124,4 +110,3 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanBatches_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.single_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.pair_bound
-#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.close_bound

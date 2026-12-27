@@ -1,4 +1,4 @@
-import URMTableCost
+import URMTableCollection
 import URMForestGroups
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
@@ -9,7 +9,7 @@ even when the list is empty and the group has no candidate visits. -/
 def ScanBudget (b slots visits gates traffic control : ℕ) :=
   gates ≤ visits * visitLimit b ∧
   traffic ≤ visits * CodeGen.trafficLimit b + slots * TableTape.transfers b ∧
-  control ≤ visits * 7 + slots * TableTape.decisions b
+  control ≤ visits * 7 + slots * TableTape.insertTests b
 
 theorem ScanBudget.add {i j n m g h t u c d : ℕ}
     (left : ScanBudget b i n g t c) (right : ScanBudget b j m h u d) :

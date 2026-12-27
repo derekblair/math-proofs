@@ -5,8 +5,8 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open URMTreewidth Linker Linker.Producer Sequential
 
 /-- Keep the producer's original counters inside. The outer counters
-include both directions of table and stream traffic and the control
-tests for locating rows, reading their dimensions and generating codes. -/
+include stack and table traffic, stream traffic and the control
+tests for finding, comparing and inserting rows and generating codes. -/
 def slotted (t B N q m k : ℕ) (xs : List Bool) : Tally (Readout (Prepared m)) :=
   let n := Nat.log 2 m + 1 + B
   let c := readOutline t k N xs
@@ -21,12 +21,12 @@ def slotted (t B N q m k : ℕ) (xs : List Bool) : Tally (Readout (Prepared m)) 
 
 theorem slotted_eq (t B N q m k : ℕ) (xs : List Bool) :
     (slotted t B N q m k xs).value = Producer.readAt t B N q m k xs := by
-  simp only [slotted,build_eq,Producer.readAt]
+  simp only [slotted,build_eq,storedResult,Producer.readAt]
 
 theorem slotted_bound (t B N q m k : ℕ) (xs : List Bool) :
     let z := slotted t B N q m k xs
     let tree := openTree (readOutline t k N xs).value
-    ScanBudget (t+1) (total (fun _ => 1) tree * TableTape.nodeLimit (t+1))
+    ScanBudget (t+1) (total (fun _ => 1) tree * TableTape.layerLimit (t+1))
       z.value.value.visits z.gates z.traffic z.control :=
   build_bound (Nat.log 2 m + 1 + B) m (readOutline t k N xs).value
 
@@ -52,7 +52,7 @@ def decoded (t N d : ℕ) (xs : List Bool) :=
 theorem read_bound (t B N q m : ℕ) (xs : List Bool) :
     let z := read t B N q m xs
     let tree := decoded t N (Nat.log 2 q) xs
-    ScanBudget (t+1) (total (fun _ => 1) tree * TableTape.nodeLimit (t+1))
+    ScanBudget (t+1) (total (fun _ => 1) tree * TableTape.layerLimit (t+1))
       z.value.result.value.visits z.gates z.traffic z.control := by
   let d := Nat.log 2 q + 1
   let c := Allocation.readTree d N xs
@@ -82,7 +82,7 @@ theorem decoded_nodes (valid : td.RootValid G t) (B : ℕ) (a : Input V) (Q D : 
 
 theorem prepare_bounds (valid : td.RootValid G t) (B : ℕ) (a : Input V) (Q D : Finset (Sym2 V)) :
     let z := Forest.prepare t B td a Q D
-    ScanBudget (t+1) (td.nodeCount * TableTape.nodeLimit (t+1))
+    ScanBudget (t+1) (td.nodeCount * TableTape.layerLimit (t+1))
       z.value.result.value.visits z.gates z.traffic z.control := by
   simpa only [Forest.prepare,decoded_nodes valid B a Q D] using
     read_bound t B td.nodeCount (Fintype.card V) td.introEdges.card

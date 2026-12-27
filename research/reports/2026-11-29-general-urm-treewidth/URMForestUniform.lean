@@ -116,27 +116,32 @@ theorem traffic_poly : PolyCost (fun p => CodeGen.trafficLimit p.b) := by
   have streams := (fixed 4).times ((positions.times d).add (fixed 2))
   exact ((fixed 4).times row).add streams
 
-def scanPrice (b : ℕ) :=
-  visitLimit b + CodeGen.trafficLimit b + 7 +
-    4 * (TableTape.transfers b + TableTape.decisions b)
+def tablePrice (b : ℕ) := 4 * (TableTape.transfers b + TableTape.insertTests b)
 
-theorem scanPrice_poly : PolyCost (fun p => scanPrice p.b) := by
+def scanPrice (b : ℕ) := visitLimit b + CodeGen.trafficLimit b + 7 + tablePrice b
+
+theorem tablePrice_poly : PolyCost (fun p => tablePrice p.b) := by
   have bits := (fixed 2).times (keyPoly.add (fixed 1))
   have tests := ((fixed 6).times slotsPoly).add (fixed 3)
-  exact ((visit_poly.add traffic_poly).add (fixed 7)).add ((fixed 4).times (bits.add tests))
+  exact (fixed 4).times (bits.add (tests.add (fixed 1)))
+
+theorem scanPrice_poly : PolyCost (fun p => scanPrice p.b) :=
+  ((visit_poly.add traffic_poly).add (fixed 7)).add tablePrice_poly
 
 theorem scanPrice_bound {b N visits gates : ℕ}
     (cost : gates ≤ visits * visitLimit b) (cap : visits ≤ N * 2^attemptBits b) :
-    gates + (visits * CodeGen.trafficLimit b + N * TableTape.nodeLimit b * TableTape.transfers b) +
-      (visits * 7 + N * TableTape.nodeLimit b * TableTape.decisions b) ≤
-      scanPrice b * (N * 2^attemptBits b) := by
+    gates + (visits * CodeGen.trafficLimit b + N * TableTape.layerLimit b * TableTape.transfers b) +
+      (visits * 7 + N * TableTape.layerLimit b * TableTape.insertTests b) ≤
+      scanPrice b * (N * 2^attemptBits b) + tablePrice b * (N * 2^(attemptBits b + attemptBits b)) := by
   apply le_trans (Nat.add_le_add
     (Nat.add_le_add (cost.trans (Nat.mul_le_mul_right _ cap))
       (Nat.add_le_add (Nat.mul_le_mul_right (CodeGen.trafficLimit b) cap)
-        (le_refl (N * TableTape.nodeLimit b * TableTape.transfers b))))
+        (le_refl (N * TableTape.layerLimit b * TableTape.transfers b))))
     (Nat.add_le_add (Nat.mul_le_mul_right 7 cap)
-      (le_refl (N * TableTape.nodeLimit b * TableTape.decisions b))))
-  exact le_of_eq (by unfold scanPrice TableTape.nodeLimit; ring)
+      (le_refl (N * TableTape.layerLimit b * TableTape.insertTests b))))
+  exact le_of_eq (by
+    unfold scanPrice tablePrice TableTape.layerLimit TableTape.nodeLimit TableTape.collectionLimit
+    ring)
 
 /-- Add the per-node table allowance to the per-visit streams and
 control. Keep a unit per visit for the remaining unpriced work. -/
@@ -148,14 +153,14 @@ theorem uniform_scans :
       let x := Forest.prepare t B td a Q D
       let p := x.value.result.value
       let z := walk n p.guard p.program.value selector
-      let slots := td.nodeCount * TableTape.nodeLimit (t+1)
+      let slots := td.nodeCount * TableTape.layerLimit (t+1)
       let paid := x.gates +
         (p.visits * CodeGen.trafficLimit (t+1) + slots * TableTape.transfers (t+1)) +
-        (p.visits * 7 + slots * TableTape.decisions (t+1))
+        (p.visits * 7 + slots * TableTape.insertTests (t+1))
       let upper := ceiling k t ((Allocation.namedInput B td a Q D).length+B+2)
       (∀ i, paid + (p.visits + Allocation.cost x.value (z.unrank i)) ≤ upper) ∧
       (∀ M, paid + (p.visits + Allocation.cost x.value (z.rank M)) ≤ upper) := by
-  have scans := scanPrice_poly.times nodesPoly.once
+  have scans := (scanPrice_poly.times nodesPoly.once).add (tablePrice_poly.times nodesPoly.twice)
   obtain ⟨k,h⟩ := scans.add ((limitBound 9).add (limitBound 6))
   refine ⟨k,?_⟩
   intro V ord fin t td G valid B a Q D selector
@@ -211,6 +216,7 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.code_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.visit_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.traffic_poly
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.tablePrice_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanPrice_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanPrice_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.uniform_scans

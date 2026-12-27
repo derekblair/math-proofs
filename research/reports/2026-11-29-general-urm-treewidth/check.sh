@@ -331,6 +331,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestInsertBatch \
         URMForestAcross \
         URMTablePairs \
+        URMTableStore \
         URMForestProducer \
         URMForestInput \
         URMForestUniform \
