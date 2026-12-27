@@ -73,13 +73,13 @@ private theorem positive_table : ∀ i ≤ 4, ∀ d ≤ 8, 5 ≤ d → d+i ≤ 9
 
 /-- The last two inequalities bound the sum of the ambient degrees
 above five on the positive support. A degree-five triple costs extra. -/
-theorem positive_budget (h : Rows A L) (m : mass A univ = 252)
-    (one : (∑ x, (L x).card) + 2*(blank L).card + (once L).card = 69) :
+theorem positive_estimates (h : Rows A L) (m : mass A univ = 252) :
     let U := supportOf (fun x => extra (L x).card)
     let Q := ∑ x ∈ U, aboveFive A x
     let b := ∑ x, extraCost A L x
     (60 + 3*Q + 2*b ≤ gains A L + 9*U.card) ∧
-    (7*U.card ≤ 18 + 5*Q) ∧ (4*U.card + 3 ≤ 18 + 2*Q + 3*b) := by
+    (7*U.card ≤ 18 + 5*Q) ∧ (4*U.card + 3*((∑ x, (L x).card) + 2*(blank L).card + (once L).card) ≤
+      222 + 2*Q + 3*b) := by
   have each (x : Point) (j : x ∈ univ) :
       let u := if 0 < extra (L x).card then 1 else 0
       let q := if 0 < extra (L x).card then aboveFive A x else 0
@@ -101,5 +101,16 @@ theorem positive_budget (h : Rows A L) (m : mass A univ = 252)
   unfold mass at m cap
   dsimp only [supportOf,gains]
   omega
+
+theorem positive_budget (h : Rows A L) (m : mass A univ = 252)
+    (one : (∑ x, (L x).card) + 2*(blank L).card + (once L).card = 69) :
+    let U := supportOf (fun x => extra (L x).card)
+    let Q := ∑ x ∈ U, aboveFive A x
+    let b := ∑ x, extraCost A L x
+    (60 + 3*Q + 2*b ≤ gains A L + 9*U.card) ∧
+    (7*U.card ≤ 18 + 5*Q) ∧ (4*U.card + 3 ≤ 18 + 2*Q + 3*b) := by
+  obtain ⟨gain_bound,first,second⟩ := positive_estimates h m
+  rw [one] at second
+  exact ⟨gain_bound,first,by omega⟩
 
 end Erdos151.MarkSums

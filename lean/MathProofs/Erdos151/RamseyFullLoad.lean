@@ -57,12 +57,12 @@ theorem load_five {w : Point → ℕ} (tf : TriangleFreeOn A univ)
 
 end Heavy
 
-/-- Within a set of three marks, each full private group leaves room
-for at most two further vertices carrying its mark. -/
-theorem full_slots (h : Rows A L) {K : Label} (small : K.card ≤ 3)
+/-- Count the slots used by the private group together with all
+multiple labels in K containing the same mark. -/
+theorem mark_slots (h : Rows A L) {K : Label}
     {S : Finset Point} (inside : ∀ y ∈ S, L y ⊆ K) (many : ∀ y ∈ S, 2 ≤ (L y).card)
-    {a : Fin 6} (i : a ∈ K) (full : (group L a).card = 4) :
-    (S.filter fun y => a ∈ L y).card ≤ 2 := by
+    {a : Fin 6} (i : a ∈ K) :
+    (S.filter fun y => a ∈ L y).card + (group L a).card ≤ 3 + K.card := by
   let T := S.filter fun y => a ∈ L y
   have both (y) (j : y ∈ T ∪ group L a) : a ∈ L y ∧ L y ⊆ K := by
     rcases mem_union.mp j with m|m
@@ -82,9 +82,16 @@ theorem full_slots (h : Rows A L) {K : Label} (small : K.card ≤ 3)
     rw [(mem_filter.mp j).2,card_singleton] at n
     omega
   have t := h.marks _ ind
-  rw [card_union_of_disjoint dis,full] at t
-  have := card_le_card sub
-  change T.card ≤ 2
+  rw [card_union_of_disjoint dis] at t
+  exact t.trans (Nat.add_le_add_left (card_le_card sub) _)
+
+/-- Within a set of three marks, each full private group leaves room
+for at most two further vertices carrying its mark. -/
+theorem full_slots (h : Rows A L) {K : Label} (small : K.card ≤ 3)
+    {S : Finset Point} (inside : ∀ y ∈ S, L y ⊆ K) (many : ∀ y ∈ S, 2 ≤ (L y).card)
+    {a : Fin 6} (i : a ∈ K) (full : (group L a).card = 4) :
+    (S.filter fun y => a ∈ L y).card ≤ 2 := by
+  have := mark_slots h inside many i
   omega
 
 /-- Ignore one mark, choosing the exceptional one whenever present.
