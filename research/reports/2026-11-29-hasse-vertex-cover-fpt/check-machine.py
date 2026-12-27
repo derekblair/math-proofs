@@ -72,7 +72,8 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "proper_traces", "proper_machines", "paired_floor", "Segment.calls_eq",
            "pairedReplay", "adaptiveReplay_empty", "adaptiveReplay_bits", "adaptiveReplay_outputs"}
 TARGETS.update(key for group in HEADLINES.values() for key in group)
-COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.BooleanTime.mono",
+COST_PROOFS = {"HasseCounting.Stack.Code.avoids_of_onStacks", "HasseCounting.Stack.Flow.avoids_of_onStacks",
+               "HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.BooleanTime.mono",
                "HasseVertexCoverFPT.labels_eight_raw", "HasseVertexCoverFPT.labels_eight_input",
                "HasseCounting.Stack.Trace.same_end", "HasseCounting.Stack.Runs.same_end",
                "HasseCounting.Stack.Trace.halt_length", "HasseCounting.Stack.Tracks.loop_of",

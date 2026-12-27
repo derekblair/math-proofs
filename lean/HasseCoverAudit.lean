@@ -207,6 +207,8 @@ import HasseProductionTime
 import HasseRootSetup
 import HasseRootClock
 import HasseProductionGrowth
+import HasseFlowSupport
+import HasseGridClock
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -306,7 +308,8 @@ open Lean
     `HasseAutomaticReplay, `HasseReplayTimes, `HasseFlowReplay, `HasseCallClock, `HasseFlowCheckpoint, `HasseCallCheckpoint,
     `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns, `HasseReconstructionTime,
     `HasseRecordClock, `HasseRecordResume, `HasseSweepTime, `HasseSweepGrowth,
-    `HassePointClock, `HasseProductionTime, `HasseRootSetup, `HasseRootClock, `HasseProductionGrowth]
+    `HassePointClock, `HasseProductionTime, `HasseRootSetup, `HasseRootClock, `HasseProductionGrowth,
+    `HasseFlowSupport, `HasseGridClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2838,3 +2841,11 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.rootError_prim
 #print axioms HasseCounting.Stack.SampleSweep.Segment.root_bounds
 #print axioms HasseCounting.Stack.SampleSweep.Segment.root_floor
+#print axioms HasseCounting.Stack.Code.avoids_of_onStacks
+#print axioms HasseCounting.Stack.Flow.avoids_of_onStacks
+#print axioms HasseCounting.Stack.SampleSweep.Segment.grid_support
+#print axioms HasseCounting.Stack.SampleSweep.Segment.gridCells_reach
+#print axioms HasseCounting.Stack.SampleSweep.Segment.observeGrid_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.gridDuration_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.call_roots
+#print axioms HasseCounting.Stack.SampleSweep.Segment.shared_times
