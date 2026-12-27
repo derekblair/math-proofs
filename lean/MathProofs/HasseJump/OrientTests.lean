@@ -32,7 +32,7 @@ theorem pts_outside {J : Type} [Code J] {L : A → List (ℕ × J)}
 
 theorem pts_faces {L : A → Frame} (p : PTS M P) (b : PTS M B) (l : PTS M L) :
     PTS M fun a => faces (P a) (B a) (L a) :=
-  PTS.map₂ (F := fun a v => (v.1,v.2,B a,outside (P a) (L a) v.1)) l
+  PTS.map₂ (F := fun (a : A) (v : ℕ × ℕ) => (v.1,v.2,B a,outside (P a) (L a) v.1)) l
     (PTS.snd.fst'.pair (PTS.snd.snd'.pair ((pts_up b).pair
       (pts_outside (pts_up p) (pts_up l) PTS.snd.fst'))))
 

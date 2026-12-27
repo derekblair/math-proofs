@@ -85,7 +85,7 @@ theorem directed_covers [IsStrictOrder _ P.rel] {t : Term (Fin P.N) (Fin k)}
 theorem translate_length [IsStrictOrder _ P.rel] {t : Term (Fin P.N) (Fin k)}
     (h : t.Presents false (und (Covers P.rel))) :
     (translate (P,k,named t)).2.2.length ≤ t.nodes * (4*k+1)^2 := by
-  rw [translate_eq h]
+  rw [translate_eq (P := P) h]
   dsimp only [source,named,directed]
   rw [Compiler.encode_number,encode_length]
   exact (orient_correct h).2.2

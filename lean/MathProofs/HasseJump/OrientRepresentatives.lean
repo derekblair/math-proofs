@@ -60,7 +60,7 @@ theorem exact_bumps {w : List (Fin P.code.N)} {S : Fin P.code.N → Fin P.code.N
   have eq := Finset.eq_of_subset_of_card_le inc ((cardRel_le_maxBumps ok).trans sz.ge)
   funext x y
   apply Bool.eq_iff_iff.mpr
-  rw [← mem_arcsOf,← mem_arcsOf,eq]
+  rw [← mem_arcsOf (S := selOf P.code.rel (posUnder w)),← mem_arcsOf (S := S),eq]
 
 theorem vertices_correct (h : t.Presents false (und (Covers P.code.rel))) (i : Word)
     (hi : Binary.value i < (optima P).card) :

@@ -26,14 +26,14 @@ theorem pts_recolour {L : A → List Label} (ks : PTS M L) (f : A → Label → 
     PTS M fun a => recolour (L a) (f a) := by
   have i : PTS M fun z : A × Label => pack z.2 := pts_pack PTS.snd
   have j := pts_pack hf
-  exact PTS.flatMap₂ (F := fun a v =>
+  exact PTS.flatMap₂ (F := fun (a : A) (v : Label) =>
     bif decide (pack v = pack (f a v)) then [] else [(3,pack v,pack (f a v))])
     (Frontier.pts_reverse ks) (PTS.cond' (PTS.eq' i j) (PTS.const [])
       (pts_one ((PTS.const 3).pair (i.pair j))))
 
 theorem pts_connect {L : A → List (Label × Label)} (l : PTS M L) :
     PTS M fun a => connect (L a) :=
-  PTS.map₂ (F := fun _ v => (4,pack v.1,pack v.2)) (Frontier.pts_reverse l)
+  PTS.map₂ (F := fun (_ : A) (v : Label × Label) => (4,pack v.1,pack v.2)) (Frontier.pts_reverse l)
     ((PTS.const 4).pair ((pts_pack PTS.snd.fst').pair (pts_pack PTS.snd.snd')))
 
 theorem pts_passes (p : PTS M P) (k : PTS M K) (b : PTS M B) (us : PTS M U) :
@@ -79,7 +79,7 @@ theorem pts_emit : PTS M fun q : Env × Stack × Node => emit q.1 q.2.1 q.2.2 :=
   have leaf := pts_pack (i.pair (a.fst'.pair bit))
   have fork := PTS.cons' (PTS.const (2,0,0)) (pts_passes e.fst' e.snd' a.fst' us)
   have paint := pts_recolour (pts_shades e.snd')
-    (fun q => changeName q.2.2.2.2.1 q.2.2.2.2.2)
+    (fun q : Env × Stack × Node => changeName q.2.2.2.2.1 q.2.2.2.2.2)
     ((pts_recode (pts_up i) (pts_up j) PTS.snd.fst').pair PTS.snd.snd')
   have tag := fun m : ℕ => PTS.eq' a.snd'.fst' (PTS.const m)
   exact PTS.cond' (tag 0) (pts_one ((PTS.const 0).pair (zero.pair (PTS.const 0))))

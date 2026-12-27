@@ -134,7 +134,8 @@ theorem scan_size {c d m : ℕ}
     rw [List.foldl_append,List.foldl_cons,List.foldl_nil,List.length_append,
       List.length_singleton,Nat.succ_mul,Nat.succ_mul]
     refine ⟨inc.trans (Nat.succ_le_succ count),?_,?_⟩
-    · exact space.trans (by rw [← Nat.add_assoc]; exact Nat.add_le_add_right fs _)
+    · rw [← Nat.add_assoc 1 (xs.length * growth m) (growth m)]
+      exact space.trans (Nat.add_le_add_right fs _)
     · change csize (s.2 ++ emit e s.1 a) ≤ _
       have prev : csize s.2 ≤ 1 + xs.length * blockLimit c d m := out
       omega

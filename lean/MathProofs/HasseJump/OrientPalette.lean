@@ -82,8 +82,7 @@ theorem links_code (ps : List (Hue (Fin k) × Hue (Fin k))) (t : Directed n k) :
   | cons a ps ih =>
     rw [Term.links,encode,ih]
     simp only [connect,List.map_cons,List.reverse_cons,List.map_append,List.map_nil,
-      List.append_assoc]
-    rfl
+      List.append_assoc] <;> rfl
 
 theorem change_eq (i j : Fin k) (a : Hue (Fin k)) :
     changeName i.val j.val (widen a) = widen (changeName i j a) := by

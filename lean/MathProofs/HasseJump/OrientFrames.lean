@@ -64,7 +64,7 @@ theorem Displays.transform {J : Type} [DecidableEq J] {u : Term (Fin n) J}
 theorem Displays.paint {t : Term (Fin n) (Fin k)} {us : Frame}
     (h : Displays Fin.val t us) (i j : Fin k) :
     Displays Fin.val (.paint i j t) (repaint i.val j.val us) := by
-  refine h.transform Fin.val (fun a => Term.recode i.val j.val a.2) rfl ?_
+  refine h.transform (u := .paint i j t) Fin.val (fun a => Term.recode i.val j.val a.2) rfl ?_
   intro x _
   simp only [Term.color,Term.recode,Fin.val_inj]
   split <;> rfl
@@ -98,7 +98,7 @@ theorem Displays.outside_eq (h : Displays c t xs) (x : Fin P.N) :
 theorem Displays.faces_eq {v : Term (Fin P.N) (Fin k)} {u : Directed P.N k}
     {us : Frame} {b : Bool} (h : Displays Fin.val v us)
     (ok : Tracks (Covers P.rel) v b u) : Displays widen u (faces P b us) := by
-  refine h.transform widen (fun a => (a.2,b,outside P us a.1)) ok.support ?_
+  refine h.transform (u := u) widen (fun a => (a.2,b,outside P us a.1)) ok.support ?_
   intro x hx
   rw [ok.colors x hx]
   exact congrArg (fun d => ((v.color x).val,b,d)) (h.outside_eq (P := P) x).symm
