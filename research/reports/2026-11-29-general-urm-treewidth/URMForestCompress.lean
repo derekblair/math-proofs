@@ -41,6 +41,17 @@ theorem compressMask_gates (T : Bus v) (p : Port m → Bus d) (s : Fin m → Bus
     (compressMask T p s a pass).gates = compressionPrice v m d := by
   simp only [compressMask,compressRounds_gates,startFrame,compressionPrice,replayPrice,Nat.mul_add]
 
+/-- The factored manuscript price, with initialization outside the
+round loop. The final summand is the cost of applying the commands. -/
+theorem compressionPrice_formula (v m d : ℕ) :
+    compressionPrice v m d =
+      m + v*(v*(m*(4*d+4+(6*d+1+5*(d+1)))+6*(d+1)+3) +
+        (v+m)*(1+3*d) + m*(4*d+5) + m*(m*(6*(d+1)+3)+2)) +
+      v*((v+m)*(2*d+4) + 6*m*d + (5*d+1) + 2*m*(5*d+2)) := by
+  unfold compressionPrice commandPrice vertexPrice eligiblePrice edgeNamePrice strongestPrice
+    unbeatenPrice touchPrice firstPrice replayPrice editPrice belowPrice
+  ring
+
 theorem compressionPrice_mono {v' m' : ℕ} (hv : v ≤ v') (hm : m ≤ m') (d : ℕ) :
     compressionPrice v m d ≤ compressionPrice v' m' d := by
   unfold compressionPrice commandPrice vertexPrice eligiblePrice edgeNamePrice strongestPrice
@@ -71,6 +82,7 @@ theorem compressMask_pass (hv : v < 2^d) (hm : m < 2^d) (w : Fin m → Weight)
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.decodeFrame_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.compressMask_gates
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.compressionPrice_formula
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.compressionPrice_mono
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.maskBits_read
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.startFrame_pass

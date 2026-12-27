@@ -39,7 +39,8 @@ theorem unbeaten_iff (a : Bus m) (w : Fin m → Weight)
     · exact fun eq => le_of_not_gt (fun lt => no ⟨j,hj,Or.inr ⟨eq.symm,lt⟩⟩)
   · rintro ⟨hi,best⟩
     refine ⟨hi,?_⟩
-    rintro ⟨j,hj,lt|⟨eq,lt⟩⟩
+    rintro ⟨j,hj,higher⟩
+    rcases higher with lt|⟨eq,lt⟩
     · exact (not_lt_of_ge (best j hj).1) lt
     · exact (not_lt_of_ge ((best j hj).2 eq.symm)) lt
 
@@ -62,19 +63,32 @@ theorem strongestName_none (a : Bus m) (s : Fin m → Bus (d+1)) (h : ∀ i, ¬ 
   simp only [unbeaten,Bool.and_eq_true]
   exact fun hit => h i hit.1
 
+/-- Exactly one survivor when the mask contains a maximum. Two
+unbeaten occurrences must tie on both score and identifier. -/
+theorem unbeaten_eq (a : Bus m) (w : Fin m → Weight)
+    (hw : ∀ i, (ofLex (w i)).1 < 2^d) (i : Fin m) (hi : a i = true)
+    (best : ∀ j, a j = true → w j ≤ w i ∧ (w j = w i → j ≤ i)) (j : Fin m) :
+    (unbeaten a (fun k => word d (w k)) j).value = true ↔ j = i := by
+  rw [unbeaten_iff a w hw j]
+  constructor
+  · rintro ⟨live,top⟩
+    have eq := le_antisymm (top i hi).1 (best j live).1
+    exact le_antisymm ((best j live).2 eq.symm) ((top i hi).2 eq)
+  · rintro rfl
+    exact ⟨hi,best⟩
+
 theorem strongestName_some (a : Bus m) (w : Fin m → Weight)
     (hw : ∀ i, (ofLex (w i)).1 < 2^d) (i : Fin m) (hi : a i = true)
     (best : ∀ j, a j = true → w j ≤ w i ∧ (w j = w i → j ≤ i)) :
     (strongestName a (fun j => word d (w j))).value = nameCommand d (some i) := by
-  refine firstName_some d (fun j => (unbeaten a (fun k => word d (w k)) j).value)
-    i ((unbeaten_iff a w hw i).mpr ⟨hi,best⟩) ?_
-  intro j hj
-  obtain ⟨live,top⟩ := (unbeaten_iff a w hw j).mp hj
-  exact (top i hi).2 (le_antisymm (top i hi).1 (best j live).1)
+  have unique := unbeaten_eq a w hw i hi best
+  exact firstName_some d (fun j => (unbeaten a (fun k => word d (w k)) j).value)
+    i ((unique i).mpr rfl) (fun j hj => le_of_eq ((unique j).mp hj).symm)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.unbeaten_gates
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.unbeaten_iff
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.strongestName_gates
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.strongestName_none
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.unbeaten_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.strongestName_some
