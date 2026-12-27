@@ -49,7 +49,7 @@ def inputRanks : Token v m → ℕ := Sum.elim u (fun i => (ofLex (w i)).1)
 
 def fields (d : ℕ) : Output (Code (Token B.card H.card)) :=
   let z := rankArray (used B H) (fun j => digits d (inputRanks u w j))
-  ⟨fun i => readIndex _ (z.value (source B H i)),z.gates⟩
+  ⟨fun i => readIndex (Fintype.card (Token B.card H.card)) (z.value (source B H i)),z.gates⟩
 
 theorem fields_gates (d : ℕ) : (fields B H u w d).gates = rankPrice v m d :=
   rankArray_gates (used B H) (fun j => digits d (inputRanks u w j))

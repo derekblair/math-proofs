@@ -1,17 +1,18 @@
 import URMForestAcross
+import URMForestInsertBatch
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 open Linker Linker.Producer Dense
 variable {b k : ℕ}
 
-/-- Keep the scan cost in a separate counter. The original producer's
+/-- Keep the trial gates in a separate counter. The original producer's
 counters and the entire script can then be compared without erasure. -/
 def build (n m : ℕ) : Outline b k → Output (Generated b ((k+1)+(k+1)) n m)
   | .leaf => ⟨closeNode 0 0 (startGroup b ((k+1)+(k+1)) n m) Script.leaf,0⟩
   | .add x c =>
     let a := build n m c
-    let g := across a.value.rows (addGroup ((k+1)+(k+1)) n m x)
-    ⟨closeNode a.value.gates a.value.visits g (Script.one a.value.data),a.gates⟩
+    let g := batches a.value.rows (insertBatch ((k+1)+(k+1)) n m x)
+    close a.value.gates a.value.visits a.gates g (Script.one a.value.data)
   | .drop x c =>
     let a := build n m c
     let g := batches a.value.rows (dropBatch ((k+1)+(k+1)) n m x)
@@ -32,7 +33,8 @@ def build (n m : ℕ) : Outline b k → Output (Generated b ((k+1)+(k+1)) n m)
 theorem build_eq (n m : ℕ) (o : Outline b k) :
     (build n m o).value = produceGroups n m o := by
   induction o <;>
-    simp_all only [build,produceGroups,close,batches_value,dropBatch_eq,edgeBatch_eq,joinBatch_eq]
+    simp_all only [build,produceGroups,close,batches_value,insertBatch_eq,
+      dropBatch_eq,edgeBatch_eq,joinBatch_eq]
 
 theorem rows_good (n m : ℕ) (o : Outline b k) :
     ∀ u ∈ (build n m o).value.rows, Good u := by
@@ -45,9 +47,11 @@ theorem build_bound (n m : ℕ) (o : Outline b k) : Bounded (build n m o) := by
   induction o with
   | leaf => exact Nat.zero_le _
   | add x c ih =>
-    unfold Bounded at ih
-    simp only [build,Bounded,closeNode,add_mul]
-    exact le_trans ih (Nat.le_add_right _ _)
+    rw [build]
+    apply close_bound
+    · exact ih
+    · apply batches_bound _ _ (rows_good n m c)
+      exact insert_bound _ _ _ _
   | drop x c ih =>
     rw [build]
     apply close_bound

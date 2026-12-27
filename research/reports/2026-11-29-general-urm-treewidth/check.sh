@@ -272,6 +272,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestUnary \
         URMForestJoin \
         URMForestGroups \
+        URMForestActivate \
+        URMForestInsertBatch \
         URMForestAcross \
         URMForestProducer \
         URMForestInput \
