@@ -15,6 +15,7 @@ link = module_from_spec(spec)
 spec.loader.exec_module(link)
 canon = link.load("canonical-bits")
 stream = link.load("stream")
+frames = link.load("table-scan")
 keys, gate, layout, slots = link.keys, link.gate, link.layout, link.radix.slots
 
 
@@ -160,6 +161,7 @@ def produce(tree, b, v, s, m, stats, storage=None):
             storage.totals["right stored"] += len(tables[-1])
         children = [rows for rows, _ in built]
         payloads = []
+        emitted = Counter()
         edge = op[0] == "edge"
         code = layout.orient(circuit, v, op[3]) if edge else [0]*(2*v)
 
@@ -181,7 +183,7 @@ def produce(tree, b, v, s, m, stats, storage=None):
                 return unary(count) + actions, block
             result, count = bytearray(), 0
             for u, take, sign in trials(b, op, states, stats):
-                bits = keys.tag(u)
+                bits = frames.output_row(u, keys.tag(u), emitted)
                 seed = bytes([edge, take, *code, *gate.wires(s, 1 << (s-1)),
                               *gate.wires((m+1)**2, sign << ((m+1)*take))])
                 block = block.send(bits, seed)
@@ -210,8 +212,12 @@ def produce(tree, b, v, s, m, stats, storage=None):
         stack, writes = stream.flush(block.stack, stream.STOP)
         assert stack == b"".join(stream.MARK+x for x in reversed(payloads))+stream.STOP
         assert writes+1 == len(stack) == len(unary(len(payloads)))+sum(map(len, payloads))
+        for name, amount in emitted.items():
+            stats["raw writer "+name] += amount
         if storage is None:
             return tables[-1], script
+        for name, amount in emitted.items():
+            storage.totals["raw writer "+name] += amount
         stored = storage.drain(b, stack, len(payloads), canonical, tables[-1],
                                stats["tests"]-before_tests, stats["gates"]-before_gates)
         # Check the scan identity at every subtree, before its parent
@@ -229,6 +235,13 @@ def produce(tree, b, v, s, m, stats, storage=None):
         price = 5*d*(6*b)+5*h*(keys.key_limit(b)-(3*b+1))
         assert delta["table gates"] <= 2*occurrences*price
         assert delta["stack gates"]+delta["table gates"] <= 5*visits*price
+        for name in ("rows", "gates", "controls"):
+            assert delta["collection writer "+name] == delta["raw writer "+name]
+        assert delta["raw writer rows"] <= visits
+        assert delta["raw writer controls"] == delta["stack tags"]
+        assert delta["raw writer gates"] == 5*d*delta["stack tags"]
+        assert delta["stack gates"]+delta["table gates"]+3*delta["raw writer gates"] <= (
+            visits*(5*price+15*d*(6*b+2)))
         storage.totals["subtree checks"] += 1
         return stored, script
 
@@ -293,7 +306,16 @@ def check(edges, bags, totals, storage=None):
     assert writer.tape == oracle.tape
     direct = link.Writer(sorted(edges), s, v, (3*depth).bit_length()+exponent, Counter())
     counts = Counter()
-    stream.link_from_bits(link, direct, canonical, b, tape+suffix, depth, suffix, counts)
+    linked = Counter()
+
+    def encode(key):
+        return frames.output_row(key, keys.tag(key), linked)
+
+    stream.link_from_bits(link, direct, canonical, b, tape+suffix, depth, suffix, counts, encode)
+    for name in ("rows", "gates", "controls"):
+        assert linked[name] == stats["raw writer "+name]
+        counts["link writer "+name] = linked[name]
+    assert linked["controls"] == counts["script dimensions"]
     assert direct.tape == writer.tape and direct.events == writer.events
     assert direct.stats == writer.stats and direct.circuit.count == writer.circuit.count
     assert direct.clock == writer.clock

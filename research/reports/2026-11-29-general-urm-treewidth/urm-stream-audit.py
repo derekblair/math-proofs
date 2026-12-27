@@ -55,7 +55,7 @@ class Block(NamedTuple):
                 self.raw.seal(), self.actions.seal())
 
 
-def link_from_bits(api, writer, canonical, b, data, depth, suffix, totals):
+def link_from_bits(api, writer, canonical, b, data, depth, suffix, totals, encode):
     """Compile a node as soon as its two fields arrive, carrying the
     left child's clock into the right. No graph or schedule is consulted.
     """
@@ -110,7 +110,7 @@ def link_from_bits(api, writer, canonical, b, data, depth, suffix, totals):
                 x = writer.write("skip", x, x)
             for child in reversed(refs):
                 x = writer.write("mul", child, x)
-            bits = api.keys.tag(key)
+            bits = encode(key)
             i = writer.scan(bits, rows)
             if i == len(rows):
                 rows.append((bits, key, x))
