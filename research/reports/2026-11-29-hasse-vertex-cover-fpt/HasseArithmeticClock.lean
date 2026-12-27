@@ -51,16 +51,18 @@ theorem rootFlow_arithmetic (I : Input) (j : ℕ) (hj : j < Loop.rounds I)
   rw [← recursiveTicks_arithmetic I j hj hv ho t ht rest out]
   exact rootFlow_exact I j hj hv ho t ht rest out
 
-def arithmeticOrder (I : Input) (d : Cut) :=
-  let xs := Loop.roundCensus I d.index
+def arithmeticAt (I : Input) (j : ℕ) :=
+  let xs := Loop.roundCensus I j
   let h := (Exec.core I).length
   if xs.all (fun x => decide (x ≤ 1)) then
     (nodes I).length * unitRoot h I.n xs
   else ((nodes I).reverse.map fun t => arithmeticRoot h I.n t xs).sum
 
+def arithmeticOrder (I : Input) (d : Cut) := arithmeticAt I d.index
+
 theorem perOrder_arithmetic (I : Input) (d : Cut) (valid : Valid I d)
     (pos : 0 < (Exec.core I).length) : perOrder I d = arithmeticOrder I d := by
-  dsimp only [arithmeticOrder]
+  dsimp only [arithmeticOrder, arithmeticAt]
   split
   · rename_i test
     exact perOrder_unit I d valid pos (by simpa using test)

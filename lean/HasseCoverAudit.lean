@@ -229,6 +229,8 @@ import HasseSignClock
 import HasseDifferences
 import HasseGridPacking
 import HasseArithmeticClock
+import HasseHaltClock
+import HasseAdaptiveClock
 import HasseWeightClock
 import HasseOutsideClock
 import HasseOrderClock
@@ -352,7 +354,8 @@ open Lean
     `HasseWriterClock, `HasseCellSupport, `HasseArithmeticCell, `HassePriceRecurrence,
     `HasseArithmeticClock, `HasseDifferences, `HasseGridPacking, `HasseSignClock,
     `HasseMetered, `HasseOrderClock,
-    `HasseWeightClock, `HasseOutsideClock]
+    `HasseWeightClock, `HasseOutsideClock,
+    `HasseHaltClock, `HasseAdaptiveClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -3318,3 +3321,11 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.prepare_exact
 #print axioms HasseCounting.Stack.SampleSweep.Segment.priced_orders
 #print axioms HasseCounting.Stack.SampleSweep.Segment.controller_exact
+#print axioms HasseCounting.Stack.SampleSweep.Segment.interpolation_clock
+#print axioms HasseCounting.Stack.SampleSweep.Segment.paired_exact
+#print axioms HasseCounting.Stack.SampleSweep.Segment.paired_time
+#print axioms HasseCounting.Stack.SampleSweep.Segment.outside_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.paired_budget
+#print axioms HasseCounting.Stack.SampleSweep.Segment.bypass_prices
+#print axioms HasseCounting.Stack.SampleSweep.Segment.adaptive_time
+#print axioms HasseCounting.Stack.SampleSweep.Segment.adaptive_budget
