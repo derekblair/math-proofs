@@ -317,6 +317,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableCost \
         URMTableScratch \
         URMTableQuery \
+        URMTableProbeBit \
+        URMTableProbeFrame \
+        URMTableProbeSplit \
         URMTableBuffer \
         URMTableSearch \
         URMTableInsert \
