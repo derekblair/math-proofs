@@ -317,6 +317,9 @@ import HasseEntrySquare
 import HasseHeaderWalk
 import HasseStepIndex
 import HasseEntryIndex
+import HassePairedLog
+import HasseStepTranscript
+import HasseStepLog
 import HassePairedMinimum
 import HasseEntryLiteral
 import HasseEntryDistance
@@ -564,6 +567,9 @@ open Lean
     `HasseHeaderWalk,
     `HasseStepIndex,
     `HasseEntryIndex,
+    `HassePairedLog,
+    `HasseStepTranscript,
+    `HasseStepLog,
     `HassePairedMinimum,
     `HasseEntryLiteral,
     `HasseDrainReplay, `HasseDrainHalt, `HassePairedSchedule, `HasseAntichainDrain,
@@ -4000,6 +4006,18 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_step
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_distinct
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_pause
+#print axioms HasseCounting.Stack.SampleSweep.Segment.paired_log
+#print axioms HasseCounting.Stack.SampleSweep.Segment.paired_log_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.paired_log_fold
+#print axioms HasseCounting.Stack.SampleSweep.Segment.paired_log_entry
+#print axioms HasseCounting.Stack.Replay.Linked.fold
+#print axioms HasseCounting.Stack.Replay.transcript_spec
+#print axioms HasseCounting.Stack.Replay.transcript_fold
+#print axioms HasseCounting.Stack.Replay.transcript_split
+#print axioms HasseCounting.Stack.Replay.Linked.append
+#print axioms HasseCounting.Stack.Replay.Linked.unique
+#print axioms HasseCounting.Stack.Replay.scan_log
+#print axioms HasseCounting.Stack.Replay.Linked.at_trace
 #print axioms HasseCounting.Stack.SampleSweep.Segment.paired_minimum
 #print axioms HasseCounting.Stack.SampleSweep.Segment.all_paired_live
 #print axioms HasseCounting.Stack.SampleSweep.Segment.literal_entry_steps
