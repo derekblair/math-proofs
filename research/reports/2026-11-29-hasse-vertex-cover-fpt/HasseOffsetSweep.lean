@@ -164,11 +164,20 @@ theorem compare_ne_gt (a b : ℕ) : (compare a b != .gt) = decide (a ≤ b) := b
   · simp [h]
   · simp [Nat.compare_eq_gt.mpr h,Nat.not_le.mpr h]
 
-theorem degreeTest_runs {D S T Mx S' M' R : K} (h : [D,S,T,Mx,S',M',R].Nodup) (w : List ℕ)
+def degreeTicks (w : List ℕ) (M : ℕ) :=
+  2*(w.sum+w.length)+2 + (3*min w.sum M+3 + (w.sum+1))
+
+theorem degreeTicks_le (w : List ℕ) (M : ℕ) :
+    degreeTicks w M ≤ 6*w.sum+2*w.length+6 := by
+  unfold degreeTicks
+  have := min_le_left w.sum M
+  omega
+
+theorem degreeTest_exact {D S T Mx S' M' R : K} (h : [D,S,T,Mx,S',M',R].Nodup) (w : List ℕ)
     (M : ℕ) {s : Store K} (hD : s D = ulist w) (hS : s S = []) (hT : s T = [])
     (hM : s Mx = unary M) (hS' : s S' = []) (hM' : s M' = []) :
-    RunsLE (degreeTest D S T Mx S' M' R) s (s[R ↦ decide (w.sum ≤ M) :: s R])
-      (6*w.sum+2*w.length+6) := by
+    Runs (degreeTest D S T Mx S' M' R) s (s[R ↦ decide (w.sum ≤ M) :: s R])
+      (degreeTicks w M) := by
   nodup_ne h
   have r1 := digitSum_runs (S := S) (by assumption) (by assumption) (by assumption) w hD hT
   let s1 := s[S ↦ unary w.sum ++ s S]
@@ -179,14 +188,19 @@ theorem degreeTest_runs {D S T Mx S' M' R : K} (h : [D,S,T,Mx,S',M',R].Nodup) (w
     (by simp [s1, *])
   have r3 := dropAll_eq (A := S) (unary w.sum)
     (s := s1[R ↦ (compare w.sum M != .gt) :: s1 R]) (by simp [s1, *])
-  refine ⟨_,?_,((r1.seq (r2.seq r3)).congr ?_ rfl)⟩
-  · rw [length_ulist,length_unary]
-    have := min_le_left w.sum M
-    omega
+  refine (r1.seq (r2.seq r3)).congr ?_ ?_
   · rw [compare_ne_gt]
     funext k
     simp only [s1,Function.update_apply]
     split_ifs <;> simp_all
+  · simp only [degreeTicks,length_ulist,length_unary]
+
+theorem degreeTest_runs {D S T Mx S' M' R : K} (h : [D,S,T,Mx,S',M',R].Nodup) (w : List ℕ)
+    (M : ℕ) {s : Store K} (hD : s D = ulist w) (hS : s S = []) (hT : s T = [])
+    (hM : s Mx = unary M) (hS' : s S' = []) (hM' : s M' = []) :
+    RunsLE (degreeTest D S T Mx S' M' R) s (s[R ↦ decide (w.sum ≤ M) :: s R])
+      (6*w.sum+2*w.length+6) :=
+  (degreeTest_exact h w M hD hS hT hM hS' hM').le (degreeTicks_le w M)
 
 /-- Run `p` when the digit sum of `D` is at most the unary number on `Mx`. -/
 def bounded (D S T Mx S' M' R : K) (p : Flow K) : Flow K :=

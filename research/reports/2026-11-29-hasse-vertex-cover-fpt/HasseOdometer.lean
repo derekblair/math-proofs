@@ -343,21 +343,46 @@ theorem refill_runs {D E B T : K} (hDE : D ≠ E) (hDB : D ≠ B) (hDT : D ≠ T
     · simp [s1,hDB.symm,hEB.symm,hB]
       ring
 
-theorem decrement_runs {D E B T F : K} (h : Regs D E B T F) (b : ℕ) (w : List ℕ)
+/-- Only the low zero digits are borrowed and refilled. The empty
+tuple also wraps, with a flag push but no refills. -/
+def borrows : List ℕ → ℕ
+  | 0 :: xs => borrows xs + 1
+  | _ => 0
+
+theorem borrows_eq (c : ℕ) (w : List ℕ) (h : w.head? ≠ some 0) :
+    borrows (List.replicate c 0 ++ w) = c := by
+  induction c with
+  | zero =>
+    cases w with
+    | nil => rfl
+    | cons d xs => cases d with
+      | zero => simp at h
+      | succ d => rfl
+  | succ c ih => simp only [List.replicate_succ,List.cons_append,borrows,ih]
+
+def decrementTicks (b : ℕ) (w : List ℕ) :=
+  borrows w * (2*(b-1)+6) + (if wraps w then 4 else 3)
+
+theorem decrementTicks_le (b : ℕ) (w : List ℕ) :
+    decrementTicks b w ≤ w.length*(2*b+6)+4 := by
+  obtain ⟨c,w',rfl,h⟩ := split_zeros w
+  unfold decrementTicks
+  rw [borrows_eq c w' h]
+  exact Nat.add_le_add (Nat.mul_le_mul (by simp) (by omega)) (by split <;> decide)
+
+theorem decrement_exact {D E B T F : K} (h : Regs D E B T F) (b : ℕ) (w : List ℕ)
     {s : Store K} (hD : s D = ulist w) (hE : s E = []) (hB : s B = unary (b-1))
     (hT : s T = []) :
-    RunsLE (decrement D E B T F) s
+    Runs (decrement D E B T F) s
       (s[D ↦ ulist (dec b w)][F ↦ (if wraps w then [true] else []) ++ s F])
-      (w.length*(2*b+6)+4) := by
+      (decrementTicks b w) := by
   obtain ⟨_,_,_,_,_,_,_,_,_,_⟩ := h
   add_symm_ne
   obtain ⟨c,w',rfl,hw'⟩ := split_zeros w
   have r1 := borrow_runs (E := E) (by assumption) c w' hw' hD
   rw [hE,List.append_nil] at r1
-  rw [dec_zeros,wraps_zeros]
+  rw [decrementTicks,borrows_eq c w' hw',dec_zeros,wraps_zeros]
   let s1 := s[D ↦ ulist w'][E ↦ unary c]
-  have hb : c*(2*(b-1)+6) ≤ (List.replicate c 0 ++ w').length*(2*b+6) :=
-    Nat.mul_le_mul (by simp) (by omega)
   cases w' with
   | nil =>
     have hs1 : s1 D = [] := by simp [s1,‹D ≠ E›]
@@ -368,12 +393,11 @@ theorem decrement_runs {D E B T F : K} (h : Regs D E B T F) (b : ℕ) (w : List 
     have r3 := refill_runs (D := D) (E := E) (B := B) (T := T) (by assumption) (by assumption)
       (by assumption) (by assumption) (by assumption) (by assumption) b c
       (s := s1[F ↦ true :: s1 F]) (by simp [s1, *]) (by simp [s1, *]) (by simp [s1, *])
-    refine ⟨_,?_,(r1.seq ((Runs.no e (put_runs F true s1)).seq r3)).congr ?_ rfl⟩
-    · have : 2*c+1 + (1+1 + (c*(2*(b-1)+4)+1)) = c*(2*(b-1)+6)+4 := by ring
-      omega
+    refine (r1.seq ((Runs.no e (put_runs F true s1)).seq r3)).congr ?_ ?_
     · funext k
       simp only [s1,Function.update_apply]
       split_ifs <;> simp_all [dec,wraps]
+    · simp [wraps] <;> ring
   | cons d w'' =>
     cases d with
     | zero => simp at hw'
@@ -384,16 +408,23 @@ theorem decrement_runs {D E B T F : K} (h : Regs D E B T F) (b : ℕ) (w : List 
       have r3 := refill_runs (D := D) (E := E) (B := B) (T := T) (by assumption) (by assumption)
         (by assumption) (by assumption) (by assumption) (by assumption) b c
         (s := s1[D ↦ ulist (d :: w'')]) (by simp [s1, *]) (by simp [s1, *]) (by simp [s1, *])
-      refine ⟨_,?_,(r1.seq ((Runs.yes e Runs.nop).seq r3)).congr ?_ rfl⟩
-      · have : 2*c+1 + (0+1 + (c*(2*(b-1)+4)+1)) ≤ c*(2*(b-1)+6)+4 := by ring_nf; omega
-        omega
+      refine (r1.seq ((Runs.yes e Runs.nop).seq r3)).congr ?_ ?_
       · funext k
         simp only [s1,Function.update_apply]
         split_ifs <;> simp_all [dec,wraps,ulist_append]
+      · simp [wraps] <;> ring
+
+theorem decrement_runs {D E B T F : K} (h : Regs D E B T F) (b : ℕ) (w : List ℕ)
+    {s : Store K} (hD : s D = ulist w) (hE : s E = []) (hB : s B = unary (b-1))
+    (hT : s T = []) :
+    RunsLE (decrement D E B T F) s
+      (s[D ↦ ulist (dec b w)][F ↦ (if wraps w then [true] else []) ++ s F])
+      (w.length*(2*b+6)+4) :=
+  (decrement_exact h b w hD hE hB hT).le (decrementTicks_le b w)
 
 /-- Separate the sweep's loop tests and decrements from the body.
 This lets two consumers share the very same transitions between calls. -/
-theorem sweep_control {D E B T F : K} (h : Regs D E B T F) {b m : ℕ}
+theorem sweep_control_exact {D E B T F : K} (h : Regs D E B T F) {b m : ℕ}
     (hb : 0 < b^m) (G : ℕ → Store K)
     (hD : ∀ j < b^m, G j D = ulist (unrank b m (b^m-1-j)))
     (hDN : G (b^m) D = ulist (unrank b m (b^m-1)))
@@ -401,8 +432,8 @@ theorem sweep_control {D E B T F : K} (h : Regs D E B T F) {b m : ℕ}
     (hT : ∀ j ≤ b^m, G j T = []) (hF : ∀ j ≤ b^m, G j F = []) :
     ∃ P : ℕ → Store K, P 0 = G 0 ∧
       (∀ i < b^m, execute (running F) (P i) = (some true, G i)) ∧
-      (∀ i < b^m, RunsLE (decrement D E B T F) ((G (i+1))[D ↦ G i D])
-        (P (i+1)) (m*(2*b+6)+4)) ∧
+      (∀ i < b^m, Runs (decrement D E B T F) ((G (i+1))[D ↦ G i D])
+        (P (i+1)) (decrementTicks b (unrank b m (b^m-1-i)))) ∧
       execute (running F) (P (b^m)) = (some false, G (b^m)) := by
   have hN : 0 < b^m := hb
   obtain ⟨_,_,_,_,_,_,_,_,_,_⟩ := h
@@ -419,13 +450,12 @@ theorem sweep_control {D E B T F : K} (h : Regs D E B T F) {b m : ℕ}
     simp [running,execute,this]
   · intro i hi
     have hw := hD i hi
-    have r := decrement_runs (D := D) (E := E) (B := B) (T := T) (F := F)
+    have r := decrement_exact (D := D) (E := E) (B := B) (T := T) (F := F)
       ⟨by assumption,by assumption,by assumption,by assumption,by assumption,by assumption,
         by assumption,by assumption,by assumption,by assumption⟩ b (unrank b m (b^m-1-i))
       (s := (G (i+1))[D ↦ G i D]) (by simp [hw]) (by simp [*, hE (i+1) hi])
       (by simp [*, hB (i+1) hi]) (by simp [*, hT (i+1) hi])
-    rw [length_unrank] at r
-    refine r.congr rfl ?_ le_rfl
+    refine r.congr ?_ rfl
     have hF1 : G (i+1) F = [] := hF (i+1) hi
     rcases Nat.lt_or_ge (i+1) (b^m) with h1 | h1
     · have e1 : dec b (unrank b m (b^m-1-i)) = unrank b m (b^m-1-(i+1)) := by
@@ -450,6 +480,21 @@ theorem sweep_control {D E B T F : K} (h : Regs D E B T F) {b m : ℕ}
       simp only [Function.update_apply]
       split_ifs <;> simp_all
   · simp [running,execute,P,hF (b^m) le_rfl]
+
+theorem sweep_control {D E B T F : K} (h : Regs D E B T F) {b m : ℕ}
+    (hb : 0 < b^m) (G : ℕ → Store K)
+    (hD : ∀ j < b^m, G j D = ulist (unrank b m (b^m-1-j)))
+    (hDN : G (b^m) D = ulist (unrank b m (b^m-1)))
+    (hE : ∀ j ≤ b^m, G j E = []) (hB : ∀ j ≤ b^m, G j B = unary (b-1))
+    (hT : ∀ j ≤ b^m, G j T = []) (hF : ∀ j ≤ b^m, G j F = []) :
+    ∃ P : ℕ → Store K, P 0 = G 0 ∧
+      (∀ i < b^m, execute (running F) (P i) = (some true, G i)) ∧
+      (∀ i < b^m, RunsLE (decrement D E B T F) ((G (i+1))[D ↦ G i D])
+        (P (i+1)) (m*(2*b+6)+4)) ∧
+      execute (running F) (P (b^m)) = (some false, G (b^m)) := by
+  obtain ⟨P, init, go, step, stop⟩ := sweep_control_exact h hb G hD hDN hE hB hT hF
+  refine ⟨P, init, go, fun i hi => (step i hi).le ?_, stop⟩
+  simpa only [length_unrank] using decrementTicks_le b (unrank b m (b^m-1-i))
 
 theorem sweep_runs {D E B T F : K} (h : Regs D E B T F) {p : Flow K} {b m cb : ℕ}
     (hb : 0 < b^m) (G : ℕ → Store K)

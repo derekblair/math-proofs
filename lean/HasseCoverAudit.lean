@@ -2909,3 +2909,9 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.perOrder_congr
 #print axioms HasseCounting.Stack.SampleSweep.Segment.cachedRoots_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.census_times
+#print axioms HasseCounting.Stack.Odometer.borrows_eq
+#print axioms HasseCounting.Stack.Odometer.decrementTicks_le
+#print axioms HasseCounting.Stack.Odometer.decrement_exact
+#print axioms HasseCounting.Stack.Odometer.degreeTest_exact
+#print axioms HasseCounting.Stack.Odometer.degreeTicks_le
+#print axioms HasseCounting.Stack.Odometer.sweep_control_exact
