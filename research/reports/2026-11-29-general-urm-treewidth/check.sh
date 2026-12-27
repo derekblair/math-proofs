@@ -300,6 +300,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCodeRaw \
         URMCodePacket \
         URMCodeFilter \
+        URMCodeBounded \
         URMCodePassing \
         URMCodeCompact \
         URMCodeSweep \

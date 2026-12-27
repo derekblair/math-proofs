@@ -31,15 +31,6 @@ theorem takeWords_shorter (n d : ℕ) (s : List Bool) :
     (takeWords n d s).rest.length < (true :: s).length :=
   Nat.lt_succ_of_le (pull_shorter (spanBits d n) s)
 
-/-- The compact reader alone converts the words to a bounded code. -/
-def packet (d : ℕ) (s : List Bool) : Packet (Code (Pins a E)) :=
-  let h := takeWords (b+q) d s
-  ⟨unpack a f h.value,h.bits,h.rest,h.reads⟩
-
-theorem packet_shorter (d : ℕ) (s : List Bool) :
-    (packet a f d s).rest.length < (true :: s).length :=
-  takeWords_shorter (b+q) d s
-
 variable [DecidableEq E]
 
 theorem takeWords_eq (d : ℕ) (c : Code (Pins a E)) (s : List Bool) :
@@ -48,12 +39,6 @@ theorem takeWords_eq (d : ℕ) (c : Code (Pins a E)) (s : List Bool) :
   simp only [payload_eq,record,takeWords,pull_spec,Routing.Layout.recover]
   congr 1
   exact spanBits_eq _ _
-
-theorem packet_eq (fit : Fintype.card (Pins a E) < 2^d)
-    (c : Code (Pins a E)) (s : List Bool) :
-    let bits := payload (encodeStrip d (layout a f) c)
-    packet a f d (bits ++ s) = ⟨c,bits,s,(b+q)*d⟩ := by
-  simp only [packet,takeWords_eq,unpack_fields a f fit]
 
 theorem payload_length (d : ℕ) (c : Code (Pins a E)) :
     (payload (encodeStrip d (layout a f) c)).length = (b+q)*d := by
@@ -71,8 +56,6 @@ theorem streamSize_succ (h d n : ℕ) :
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.pull_shorter
-#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.packet_shorter
-#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.packet_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.payload_length
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.framed_cons
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.streamSize_succ
