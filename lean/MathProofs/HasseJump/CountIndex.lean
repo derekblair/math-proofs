@@ -39,6 +39,17 @@ def Supplies : Prop :=
 private theorem pairs_length (n : ℕ) : (pairs n).length = n*n := by
   simp only [pairs,List.length_product,List.length_finRange]
 
+theorem reply_eq {q : Job} {n m : ℕ} (size : q.1 = n)
+    (eq : value (finish n q.2.1 q.2.2) = m) (le : m ≤ 2^(n*n)) :
+    value (reply q) = m := by
+  have fits := CountWord.reduce (n*n+1) (finish n q.2.1 q.2.2)
+  rw [eq] at fits
+  rw [reply,size]
+  refine CountWord.exact_value fits (by simp [takeB]) ?_
+  rw [pow_succ]
+  have : 0 < 2^(n*n) := Nat.pow_pos (by decide)
+  omega
+
 theorem answers (h : Supplies P v make) :
     BinaryIndex.Answers (fun w => reply (make w)) (pairs P.code.N) (Sheets.counter P v) := by
   classical
@@ -51,14 +62,39 @@ theorem answers (h : Supplies P v make) :
     rw [Sheets.counter_eq]
     have bound := Finset.card_le_univ (PrefixRank.fiber bit (winners v P.code.rel) d)
     simpa only [Selection,Fintype.card_fun,Fintype.card_fin,Fintype.card_bool,pow_mul] using bound
-  have fits := CountWord.reduce (P.code.N*P.code.N+1) (finish P.code.N (make w).2.1 (make w).2.2)
-  rw [ok] at fits
-  change value (reply (make w)) = Sheets.counter P v d
-  rw [reply,size]
-  refine CountWord.exact_value fits (by simp [takeB]) ?_
-  rw [pow_succ]
-  have : 0 < 2^(P.code.N*P.code.N) := Nat.pow_pos (by decide)
-  omega
+  exact reply_eq size ok le
+
+/-- All ordered pairs distinguish any family of Boolean matrices. -/
+theorem inverse_family (n : ℕ) (gen : Word → Job) (family : Finset (Selection (Fin n)))
+    (c : PrefixRank.Decisions (Fin n × Fin n) → ℕ)
+    (correct : ∀ d, c d = (PrefixRank.fiber bit family d).card)
+    (ans : BinaryIndex.Answers (fun w => reply (gen w)) (pairs n) c) :
+    let bits := fun S : Selection (Fin n) => (pairs n).map fun e => bit e S
+    let rank := fun S => (walk n gen false (bits S)).2
+    let read := fun i => (walk n gen true i).1
+    (∀ S ∈ family, value (rank S) < c [] ∧ read (rank S) = bits S) ∧
+    ∀ i, value i < c [] → ∃ S ∈ family, value (rank S) = value i ∧ read i = bits S := by
+  have seek (i : Word) : (walk n gen true i).1 =
+      PrefixRank.unrank c (pairs n) [] (value i) := by
+    simpa only [walk,pairs_length] using BinaryIndex.seek_eq ans i
+  have rank (S : Selection (Fin n)) :
+      value (walk n gen false ((pairs n).map fun e => bit e S)).2 =
+        PrefixRank.rank bit c S (pairs n) [] := by
+    simpa only [walk,pairs_length] using BinaryIndex.rank_eq bit S ans
+  have sep : Separates ((pairs n).map bit) family := by
+    intro S _ T _ agree
+    funext x y
+    have mem : (x,y) ∈ pairs n := List.mem_product.mpr ⟨by simp,by simp⟩
+    exact agree _ (List.mem_map_of_mem (f := bit) mem)
+  obtain ⟨forward,back⟩ := PrefixRank.inverse bit family c correct (pairs n) sep
+  dsimp only
+  constructor
+  · intro S mem
+    rw [seek,rank]
+    exact forward S mem
+  · intro i hi
+    obtain ⟨S,mem,eq,bits⟩ := back (value i) hi
+    exact ⟨S,mem,(rank S).trans eq,(seek i).trans bits⟩
 
 /-- Both inverse laws use binary indices. Zero-weight choices remain
 distinct, even if one extension realizes several winning subsets. -/
@@ -70,25 +106,9 @@ theorem inverse (h : Supplies P v make) :
     let total := Sheets.counter P v []
     let win := winners v P.code.rel
     (∀ S ∈ win, value (rank S) < total ∧ read (rank S) = bits S) ∧
-    ∀ i, value i < total → ∃ S ∈ win, value (rank S) = value i ∧ read i = bits S := by
-  have ans := answers P v make h
-  have seek (i : Word) : (walk P.code.N make true i).1 =
-      PrefixRank.unrank (Sheets.counter P v) (pairs P.code.N) [] (value i) := by
-    simpa only [walk,pairs_length] using BinaryIndex.seek_eq ans i
-  have rank (S : Selection (Fin P.code.N)) :
-      value (walk P.code.N make false ((pairs P.code.N).map fun e => bit e S)).2 =
-        PrefixRank.rank bit (Sheets.counter P v) S (pairs P.code.N) [] := by
-    simpa only [walk,pairs_length] using BinaryIndex.rank_eq bit S ans
-  obtain ⟨forward,back⟩ := Sheets.indices P v (pairs P.code.N)
-    (fun x y _ => List.mem_product.mpr ⟨by simp,by simp⟩)
-  dsimp only
-  constructor
-  · intro S mem
-    rw [seek,rank]
-    exact forward S mem
-  · intro i hi
-    obtain ⟨S,mem,eq,bits⟩ := back (value i) hi
-    exact ⟨S,mem,(rank S).trans eq,(seek i).trans bits⟩
+    ∀ i, value i < total → ∃ S ∈ win, value (rank S) = value i ∧ read i = bits S :=
+  inverse_family P.code.N make (winners v P.code.rel) (Sheets.counter P v)
+    (Sheets.counter_eq P v) (answers P v make h)
 
 /-- T and B bound generation time and code size of the job on a prefix.
 The exponents for arithmetic are independent of these two bounds. -/
