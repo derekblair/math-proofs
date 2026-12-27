@@ -57,7 +57,7 @@ theorem stable (w : E → W) (f : I → E) (xs : List I)
           intro h
           have bad := early y hy
           have hit : cmp x y = true := decide_eq_true h
-          simp only [hit,Bool.not_true,Bool.false_eq_true] at bad
+          simp [hit] at bad
         exact ((priority_lt w _ _).mpr (.inl lt)).le
       · exact cross y hy z inside
 
