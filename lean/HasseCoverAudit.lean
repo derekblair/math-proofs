@@ -300,6 +300,8 @@ import HasseEdgePrefixes
 import HasseEdgeCancellation
 import HasseEdgeOutputs
 import HasseGridGeometric
+import HasseEdgeSlices
+import HasseEdgeLiteral
 import HasseEdgePacked
 import HasseEdgePairCodes
 import HasseEdgePairDepth
@@ -516,6 +518,8 @@ open Lean
     `HasseEdgeCancellation,
     `HasseEdgeOutputs,
     `HasseGridGeometric,
+    `HasseEdgeSlices,
+    `HasseEdgeLiteral,
     `HasseEdgePacked,
     `HasseEdgePairCodes,
     `HasseEdgePairDepth,
@@ -3799,6 +3803,14 @@ end
 #print axioms HasseCounting.Stack.Minor.Packing.geometric_eq
 #print axioms HasseCounting.Stack.Minor.Packing.geometric_poly
 #print axioms HasseCounting.Stack.Minor.Tails.poly_eq
+#print axioms HasseCounting.Stack.Minor.Tails.seed_eq
+#print axioms HasseCounting.Stack.Minor.Tails.segment_eq
+#print axioms HasseCounting.Stack.Minor.Tails.interval_eq
+#print axioms HasseCounting.Stack.Minor.Tails.slices_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_clocks
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_interpolation_value
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_literal_of_budgets
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_literal_predictions
 #print axioms HasseCounting.Stack.edge_bit_test_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_packed_predictions
 #print axioms HasseCounting.Stack.Minor.Dyadic.eval_height

@@ -9,7 +9,7 @@ open HasseVertexCoverFPT
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 6000
 
-private theorem clocks {m p : ℕ} (h : EdgeBudgets m p) :
+theorem edge_clocks {m p : ℕ} (h : EdgeBudgets m p) :
     (pairedLiteral (oneEdge m)).result.last = p ∧
     (adaptiveLiteral (oneEdge m)).result.last = p+11 := by
   rw [paired_time, adaptive_time]
@@ -37,7 +37,7 @@ theorem leading_of_bounds {m p d a b : ℕ} (bounds : a ≤ edgeTail ∧ edgeTai
     have pos : 0 < (10:ℕ)^d := by positivity
     exact le_antisymm (Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul pos).mpr (upper.trans_lt high)))
       ((Nat.le_div_iff_mul_le pos).mpr (low.trans lower))
-  obtain ⟨c, e⟩ := clocks h
+  obtain ⟨c, e⟩ := edge_clocks h
   rw [Leading, c, e, same, edgeAdjusted]
   exact ⟨inside _ (by omega) (by omega), inside _ (by omega) (by omega)⟩
 
@@ -58,8 +58,8 @@ def Increase (m p q : ℕ) : Prop :=
 private theorem increase {m p q : ℕ} (a : EdgeBudgets m (edgeAdjusted p))
     (b : EdgeBudgets (m+1) (edgeAdjusted q)) (hp : 189863551316776 ≤ p)
     (hq : 189863551316776 ≤ q) : Increase m p q := by
-  obtain ⟨ap, aa⟩ := clocks a
-  obtain ⟨bp, ba⟩ := clocks b
+  obtain ⟨ap, aa⟩ := edge_clocks a
+  obtain ⟨bp, ba⟩ := edge_clocks b
   rw [Increase, ap, aa, bp, ba, edgeAdjusted, edgeAdjusted]
   omega
 
