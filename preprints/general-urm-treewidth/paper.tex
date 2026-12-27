@@ -51,10 +51,13 @@ updates, projection signs and rank indices for the emitted rows.
 The circuit uses the retained mask and loss test to initialize
 compression. It chooses each removal, updates masks and endpoints,
 renumbers the surviving names and gathers the row fields.
-At insertions and joins a masked counter generates rank proposals
-in array order. A filter tests the fetched words and copies each
-passing record to a second stream. The producer counts gates,
-transfers and inspections of control bits in these loops separately.
+At insertions and joins the producer writes and reads one temporary
+record of child fields per group. Its activity bits enable a counter
+that generates proposals in array order. For fixed dimensions the
+admission circuit has the same positions and price for every mask.
+It tests the padded words and copies each passing record to a second
+stream. The producer counts gates, transfers and inspections of
+control bits in these loops separately.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
@@ -2738,6 +2741,25 @@ The meaning of a valid prefix is specified by its type. This
 charge covers the switches and counters, leaving sequential
 dispatch on the lengths outside the circuit count.
 
+\paragraph{Reading the children (unverified Lean draft).}
+Fix the dimensions of a group. At insertion write the child row
+without its dimension tags. At a join concatenate both such rows,
+left first. Read the resulting record once. For a child with $m$
+occurrences the fields are $b$ activity bits, $b$ coverage bits,
+$m$ pairs of endpoint words, $m$ selection bits and $b+m$ rank
+words. Both private and occurrence counts are at most $3b$ on
+reached rows, so the field width is $d$ and the row uses
+\[
+ W_b(m)=2b+m+(b+3m)d\le W_*=5b+10bd
+\]
+bits. Write $U$ for the sum of these widths over the one or two
+children. The writer and reader each transfer $U$ bits. Induction
+on the width gives the original payload and leaves any following
+bits untouched. The split at a join and the projections of the
+fields use fixed wires. The same fetched bits feed generation and
+every admission test in the group. This charge starts with the
+row fields available and excludes locating the rows in storage.
+
 \paragraph{Generating the rank codes (unverified Lean draft).}
 Use the activity mask of the first child. List the $b$ bag slots,
 leaving blanks at inactive slots. For insertion append the new pin
@@ -2794,8 +2816,7 @@ once per proposal and once more at termination. The gates cost
 Each clear phase contributes a one followed by the $h$ register
 words, and the terminal phase contributes a single zero. The
 filter fetches $hd$ bits after each one. It keeps the payload
-for copying and routes its words directly to the test inputs
-using the inverse pin addresses. The two paths share the fetch.
+for copying and sends all $h$ words to the test array.
 Both this filter and the final reader stop on zero. Removing
 the marker strictly shortens the input and fetching the payload
 cannot increase its length. Neither loop takes a length or a
@@ -2803,40 +2824,58 @@ recursion bound as input. This works even at $hd=0$, where
 $0$ and $10$ distinguish no records from one empty record.
 
 \paragraph{Testing all proposals (unverified Lean draft).}
-For each proposed digit count the strictly smaller digits over
-the $p$ pins using the same masked counter with all enables true.
-Append a high zero to the fetched little-endian word and test
-equality with this count in $d+1$ bits. In
-particular, ranks $0,0,2$ pass and $0,0,1$ fail. This is precisely
-the fixed point condition on the rank index. For one child with
-$l$ pins compare every ordered pair, including the diagonal.
-Use a common low zero bit for the proposed ranks. Recompute the
-old comparison from the child's own rank words and mask it by
-both activity bits. Require agreement using XOR and a complement.
-The child word width is $d$ since its private and occurrence
-counts are each at most $3b$. The respective charges are
+Use all $h$ positions, even if no bag position is active.
+At each target count strictly smaller words with the masked
+counter. An inactive source contributes zero. Each enabled source
+is the address of exactly one pin, so the count at an enabled
+target is its rank index, with multiplicity. Append a high zero
+to the fetched little-endian word and compare it to the count in
+$d+1$ bits. A disabled target passes regardless of the comparison.
+Implement this guard by complementing its enable and ORing the
+result with equality. Include an AND into the running conjunction.
+Thus $0,0,2$ passes on three live pins and $0,0,1$ fails.
+
+For a child with $l$ padded positions, test all $l^2$ ordered pairs,
+including the diagonal. The bag positions are common. At insertion
+skip the new pin, and at a join skip the other child's occurrence
+block. Compare proposed words with a common low zero bit.
+Recompute the old comparison using the child's own activity bits
+and rank words. Require agreement by XOR and complement.
+Guard each column result before the inner conjunction and guard
+each row result before the outer one. Both guards use the first
+child's mask, even for a test of the second child. Hence the
+surviving comparisons are precisely those required on the shared
+terminals and the tested occurrence block.
+
+Each guard and its AND cost three gates. The rank and child tests
+therefore cost
 \[
 \begin{aligned}
- A_d(p)&=p\bigl(pC_d+2(d+1)+2\bigr),\\
- H_d(l)&=l\bigl(l(6(d+1)+6d+2+2+1)+1\bigr).
+ A_d(h)&=h\bigl(hC_d+2(d+1)+4\bigr),\\
+ H_d(l)&=l\bigl(l(12d+13)+3\bigr).
 \end{aligned}
 \]
-Each conjunction includes the AND against its initial true bit.
-At a join both restrictions use the left set of bag pins. Check
-activity equality and disjoint coverage at each slot by an XOR,
-an AND, an OR, a complement and the running AND. For left and
-right pin counts $l,r$ the cost per proposal is therefore
+Indeed each inner pair costs $6(d+1)+(6d+2)+2+3$.
+At a join check activity equality and disjoint coverage at each
+slot by an XOR, an AND, an OR, a complement and the running AND.
+With $l,r$ the two padded child lengths the costs per proposal are
 \[
 \begin{array}{ll}
- \text{insertion} & A_d(p)+H_d(l)+1,\\
- \text{join} & 5b+A_d(p)+H_d(l)+H_d(r)+3.
+ \text{insertion} & A_d(h)+H_d(l)+1,\\
+ \text{join} & 5b+A_d(h)+H_d(l)+H_d(r)+3.
 \end{array}
 \]
-Run all tests even on incompatible rows. Retain exactly the
-passing positions in their original order. The tests express
-the defining conditions of the insertion and join sets, so strict
-order and coverage give their reference sorted lists. This also
-preserves distinct codes leading to equal trial outputs.
+Run all tests even on incompatible rows. These prices hold on
+arbitrary bits of the indicated widths. Fix encoded child rows
+and allow arbitrary proposal words. If the proposal passes,
+every live digit equals a count and is therefore at most $p$. Taking its unsigned value therefore yields a code.
+The child and rank tests give membership in the required set, and
+injectivity of the digit representation gives uniqueness. Conversely
+any proposal with the same live words as an admitted code passes,
+regardless of its inactive padding. The actual generator pads with
+zero, so each admitted code occurs once and the passing positions
+give the reference sorted list. This also preserves distinct codes
+leading to equal trial outputs.
 
 The filter copies the complete padded record on success, emits
 nothing on failure and writes one zero when it consumes the
@@ -2850,11 +2889,12 @@ step. The recovered pin words equal the fetched words, with no
 remainder operation, second test or extra pass over the codes.
 Induction gives suffix preservation again.
 
-Let $M$ be the number of passing codes. Each direction transfers
+Let $M$ be the number of passing codes. The child record and
+two streams together transfer
 \[
- (N_p+M)(hd+1)+2
+ U+(N_p+M)(hd+1)+2
 \]
-bits, including both terminators even if $M=0$. Charge one
+bits each way, including both stream terminators even if $M=0$. Charge one
 additional unit for branching on a bit that is already available.
 The phase flags, raw markers, admission decisions and final
 markers respectively contribute
@@ -2915,18 +2955,24 @@ For generation and testing use the additional allowance
          &{}+5b+A_d(V_*)+2H_d(V_*)+3 .
 \end{aligned}
 \]
-The mask count is paid once per group. Each such group has at
-least one raw proposal, and all three pin counts and the padded
-length are at most $V_*$. The visit count covers every raw
+The mask count and the child transfers are paid once per group.
+Each such group has at least one raw proposal. The three padded
+lengths are at most $V_*$. The visit count covers every raw
 proposal and therefore also every retained trial. Since
 $M\le N_p$, each stream in each direction uses at most
-$N_p(V_*d+2)$ bits. The producer adds gate and transfer counts
-separately over the same ordered child rows and, at a join, over
+$N_p(V_*d+2)$ bits. The child record adds $2U\le4W_*$ transfers
+in total. Sum over the ordered child rows and, at a join, over
 all ordered pairs of child rows. Leaves, forgets and edge groups
-add no code stream transfers or code loop decisions. Summing
-with multiplicity gives at most $D2^A(\Gamma_b+\Xi_b)$ gates,
-$4D2^A(V_*d+2)$ code stream transfers and $7D2^A$ decisions
-once per preparation. Either walk can reuse the program.
+add no transfers or decisions for these loops. The resulting
+allowances for one preparation are
+\[
+\begin{aligned}
+ \text{gates}     &\quad D2^A(\Gamma_b+\Xi_b),\\
+ \text{transfers} &\quad D2^A\bigl(4W_*+4(V_*d+2)\bigr),\\
+ \text{decisions} &\quad 7D2^A .
+\end{aligned}
+\]
+Either walk can reuse the program.
 
 \paragraph{One bound for the measured work (unverified Lean draft).}
 Let $L$ be the length of this unslotted string including dense
@@ -2945,9 +2991,9 @@ at most one more than the larger degree, and taking a binary
 logarithm with value zero at zero never increases a bound.
 Use the quadratic formulas for the interpreter at $3D$ instructions
 after extracting $2^{2A}$. The key and selector bounds have the
-same factor. Description transfers, linking, visits, proposal
+same factor. Description transfers, linking, visits, child and proposal
 transfers, code loop decisions and trial and admission gates need
-only $2^A$, since $\Gamma_b+\Xi_b+4(V_*d+2)+7$ is polynomially
+only $2^A$, since $\Gamma_b+\Xi_b+4W_*+4(V_*d+2)+7$ is polynomially
 bounded in $b$.
 The slot computation needs neither factor. Applying the
 degree rules to the sum of the two directional bounds and the extra
@@ -2962,8 +3008,8 @@ $D+q+m\le L$. Thus $S_0\le R2^b$. Finally
 for $b\ge1$, giving the claim. The unit per visit leaves work
 unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
-the lists and call stacks, other loop bounds, routing the other
-inputs, constructing local values and the remaining constant banks,
+the lists and call stacks, other loop bounds, locating child rows,
+dispatching on dimensions, routing other inputs, constructing local values and the remaining constant banks,
 and implementing other variable-length transfers, storage and wire
 access remain open in Lean.
 
@@ -3322,6 +3368,10 @@ lists and zero-width records. Testing all keep patterns gave
 1,323 checks of copying and suffix preservation. On 7,936 padded
 vectors, including 6,411 with a live digit outside the alphabet,
 the wire test found exactly the 315 expected fixed points.
+Varying inactive words as well gave 638 further vectors,
+462 with nonzero padding. The 66,641 child tests included
+58,133 mismatched masks. A test of the temporary child
+record recovered 567 rows and preserved the suffix in all 378 cases.
 A separate check compared 12,447 proposals with the
 Cartesian product and the passing lists with gap insertion and
 two-chain merging. With two independent two-element chains below
@@ -3330,7 +3380,9 @@ order. On the thirteen producer fixtures, 140 insertion groups
 and 215 joins tested 38,541 proposals. They admitted 424 insertion
 and 37 join codes. The two streams used 964,659 and 10,453 bits
 respectively in each direction, including 178 terminators for
-empty admission lists. In each order, the 355 sweeps used
+empty admission lists. Reading 570 rows in 355 groups added
+14,426 bits each way, bringing each direction to 989,538 bits.
+In each order, the 355 sweeps used
 38,896 phase tests, 38,896 raw marker tests, 38,541 admission
 decisions and 816 compact marker tests, totaling 117,149.
 In 96 insertion groups
@@ -3342,10 +3394,12 @@ in the older order.
 
 Each replay ran both edge trials and every forget even when a
 matching guard would skip the scan. Its 2,160 groups used
-126,765,525 gates, comprising 33,935 for counting the enabled
+183,277,032 gates, comprising 33,935 for counting the enabled
 positions, 10,368,854 for advancing the counter,
-75,455,983 for admission and 40,906,753 for the subsequent trials.
-The latter included 4,145 gates to initialize
+131,967,490 for admission and 40,906,753 for the subsequent trials.
+The admission price includes 40,178 disabled rank targets and
+453,368 pairs with at least one disabled position.
+The trials included 4,145 gates to initialize
 compression, 9,588,460 to generate commands, 2,397,186 to update
 masks and ports, and 11,377,032 to gather rows. All groups met the
 visit allowance. Of 2,813 scans, 26 failed the forest test. Each
@@ -3382,7 +3436,7 @@ are unverified drafts, as are the schedule-wide incidence maps and
 the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
-slot allocation, rank code generation, admission and loop control, the forest
+slot allocation, child transfers, rank code generation, admission and loop control, the forest
 and matching tests, compression choices and updates,
 projection, rank indexing, row gathering, binary evaluation
 and indexing bounds, and the combined estimate for the measured operations.
