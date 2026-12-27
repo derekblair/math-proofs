@@ -250,9 +250,56 @@ def labelled_hits():
     print("Labelled tests", stats)
 
 
+def numeric_pins():
+    """Recover both full and projected labels, including unequal numeric ties."""
+    def directions(chain):
+        return tuple((x is not None, y is not None) for x, y in chain)
+
+    def rebuild(moves, left, right):
+        a, b = iter(left), iter(right)
+        result = tuple((next(a) if x else None, next(b) if y else None)
+                       for x, y in moves)
+        assert not tuple(a) and not tuple(b)
+        return result
+
+    stats = Counter()
+    sides = [s for n in range(4) for s in product((None, 0, 1), repeat=n)]
+    for left, right in product(sides, repeat=2):
+        # Wrap a label so a consumed free class differs from an absent side.
+        labels = [tuple((x,) for x in s) for s in (left, right)]
+        pins = [tuple(x for x in s if x is not None) for s in (left, right)]
+        targets = list(weave(*pins))
+        totals = Counter()
+        for chain in weave(*labels):
+            assert rebuild(directions(chain), *labels) == chain
+            tagged = [(x[0] if x else None, y[0] if y else None) for x, y in chain]
+            view = tuple(pair for pair in tagged if pair != (None, None))
+            path = directions(view)
+            assert rebuild(path, *pins) == view
+            stats["chains"] += 1
+            stats["unequal ties"] += sum(x != y and None not in (x, y) for x, y in view)
+            for target in targets:
+                match = view == target
+                assert match == (path == directions(target))
+                stats["hits" if match else "misses"] += 1
+                totals[target] += (-1)**(len(chain)-len(view)) if match else 0
+            if view:
+                # The direction guard alone would be invalid off the pin lists.
+                wrong = tuple(tuple(None if x is None else 1-x for x in pair) for pair in view)
+                assert directions(wrong) == path and wrong != view
+                stats["wrong labels"] += 1
+        sign = (-1)**(left.count(None)+right.count(None))
+        assert len(totals) == len(targets) and all(total == sign for total in totals.values())
+        stats["sums"] += len(targets)
+        stats["pairs"] += 1
+    assert stats["unequal ties"] and stats["wrong labels"]
+    print("Numeric pins", stats)
+
+
 def main():
     visible_hits()
     labelled_hits()
+    numeric_pins()
     stats = Counter()
     for bags in [[range(4)], [(0, 1), (0, 1, 2), (0, 1, 3)],
                  [(0,), (0, 1, 2), (0, 3, 4)]]:
