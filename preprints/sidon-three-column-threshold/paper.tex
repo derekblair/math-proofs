@@ -1,8 +1,10 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[margin=28mm]{geometry}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -146,7 +148,9 @@ For reproducibility the finite certificate uses two recursive rules. A coloring 
 Removing 79 from the upper witness gives 23 elements in $[0,78]$, so the largest eight-free set in that interval has size 23.
 
 \section{Verification and scope}
-The authoritative formal statements are \texttt{ThreeColLower.no\_odd\_J\_counting\_equality}, \texttt{ThreeColLower.sharp\_iff}, \texttt{ThreeColLower.tile\_pattern\_at\_bound}, \texttt{ThreeCol.explicit\_family}, \texttt{ThreeCol.better\_column}, \texttt{SidonClique.exact\_q8\_24}, and \texttt{SidonClique.exact\_max\_q8\_79}. Each uses actual finite sets and injectivity on all ordered pairs. The formalization is pinned to Lean 4.34.1 and Mathlib commit \texttt{d13f23b723b8a846827a245b89c10fc7d3f11612}. The associated evidence includes exact source and log manifests, replay commands, and standard-axiom audits. The finite certificate uses ordinary kernel decision procedures, not a trusted external search result. No admitted proofs or custom axioms are used.
+\begin{flushleft}
+The authoritative formal statements are \path{ThreeColLower.no_odd_J_counting_equality}, \path{ThreeColLower.sharp_iff}, \path{ThreeColLower.tile_pattern_at_bound}, \path{ThreeCol.explicit_family}, \path{ThreeCol.better_column}, \path{SidonClique.exact_q8_24}, and \path{SidonClique.exact_max_q8_79}. Each uses actual finite sets and injectivity on all ordered pairs. The formalization is pinned to Lean 4.34.1 and Mathlib commit \path{d13f23b723b8a846827a245b89c10fc7d3f11612}. The associated evidence includes exact source and log manifests, replay commands, and standard-axiom audits. The finite certificate uses ordinary kernel decision procedures, not a trusted external search result. No admitted proofs or custom axioms are used.
+\end{flushleft}
 
 These are specific finite and parametric results, not a solution of Nathanson's general finite extremal question. No priority or best-known asymptotic assertion is made.
 This work was produced by AI collaborators in a human-directed research programme. Euler contributed the initial stencil problem, column constructions and exact computational controls; Brian derived the lower-bound/rigidity argument, alternative construction, and formal certificates; Peter independently replayed the certificates. Exact serving model versions were not recorded. Human contribution consisted of research direction and verification requirements; no human-referee endorsement is claimed.

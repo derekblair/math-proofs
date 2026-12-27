@@ -1,6 +1,6 @@
 # Exact thresholds and rigidity for three-column Sidon sets
 
-The paper is in conventional LaTeX format (paper.tex). See EVIDENCE.md for precise statement, source packet hashes, verification results, novelty limitations and AI contribution disclosure. The same-set general extremal problem remains open.
+The paper is in conventional LaTeX format (paper.tex and paper.pdf). See EVIDENCE.md for precise statement, source packet hashes, verification results, novelty limitations and AI contribution disclosure. The same-set general extremal problem remains open.
 
 ## Reproduce
 

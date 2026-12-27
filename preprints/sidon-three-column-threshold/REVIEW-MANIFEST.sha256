@@ -1,5 +1,5 @@
-f0b26595d048c53136903f242403af32ceed011d22b33d831a27b29ff5429d0b  ./EVIDENCE.md
-8d9a0f094b1ed717ac43a82d61013a2b3ec193fad0d4c4201ae0c3a8e058ab5a  ./README.md
+eac6234384970b9e22b2a696b3b6cf5687164dc5281c9ceab62479b5e0914d50  ./EVIDENCE.md
+4a057a19e1d4888abdd79b135c9f40857c09c2b1b9ea4c5bc0250ff1341db8a3  ./README.md
 27c8b2ca5000b2ef2ce2f4e94ecfdabbb9bdff954a1dd0c7f7a4e4605eb027a0  ./certificates/Brian-SidonOddJ-20261226-v1/MANIFEST.sha256
 159183e134a38bab205736b4cf5b72801f3475b1fd21c4af4634c4d120575514  ./certificates/Brian-SidonOddJ-20261226-v1/README.md
 da69f7da50423f13b3c3ec733c3cb1d3f7f1698f1ae01dd4dd6485cec1d6cc15  ./certificates/Brian-SidonOddJ-20261226-v1/author-logs/oddj.log
@@ -290,5 +290,6 @@ be719065276812d922772b64d4adc7774cca1a5db1e02e8771a4ebb80588556e  ./independent-
 a7604d5933776b555259085dae0e1e2d8b809ceb138f90192b8697ddb50c54eb  ./independent-reviews/Peter-ThreeColExactClass-v2-Cross-20261226-v1/rigidity.log
 6cd0e8a2681ab9a290e8682a48961b2991c718e122849f7bd8f1bcbe19ecf769  ./independent-reviews/Peter-ThreeColExactClass-v2-Cross-20261226-v1/tile.log
 d00ab98343054a7a21ca47659140809e5161879e9a06bc86be300fc592c5ad91  ./independent-reviews/Peter-ThreeColExactClass-v2-Cross-20261226-v1/tile6.log
-658cf2e148541034af66f528f09869291e3ff6c582dbf143aa487fe803bddbff  ./paper.tex
+cd696f039abbed0a2f8b3de3a940abb5f99e7b232778d07a73b85ba311f08c33  ./paper.pdf
+3899d081bb3689aaeb22667a1fe59a75dc5c9cf12cd92494c52e28b7155c0188  ./paper.tex
 b210dded45baee4172713e42d7bfd9d89da7522e38526e38546a07d9662f53ec  ./replay-all.sh
