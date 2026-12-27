@@ -314,3 +314,12 @@ import MathProofs.HasseJump.AnchorPacket
 import MathProofs.HasseJump.AnchorDivisibility
 import MathProofs.HasseJump.AnchorDivCost
 import MathProofs.HasseJump.AnchorTranscript
+import MathProofs.HasseJump.CountingClass
+import MathProofs.HasseJump.CliqueClauses
+import MathProofs.HasseJump.ClauseDigits
+import MathProofs.HasseJump.ClauseModels
+import MathProofs.HasseJump.ClauseGraph
+import MathProofs.HasseJump.ClauseBijection
+import MathProofs.HasseJump.ClauseMatrix
+import MathProofs.HasseJump.ClauseReduction
+import MathProofs.HasseJump.CountingOracle

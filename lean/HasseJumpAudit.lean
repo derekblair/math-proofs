@@ -1627,6 +1627,228 @@ example (M : CostModel) : ∃ t, M.Runs (Batch.finish Batch.parameters) t ∧
 
 end AnchorTranscriptChecks
 
+section WeightedCountingChecks
+open HasseJump.WeightedCNF
+
+#check HasseJump.WeightedCNF.Problem
+#check HasseJump.WeightedCNF.Problem.positive
+#check HasseJump.WeightedCNF.Parsimonious
+#check HasseJump.WeightedCNF.Parsimonious.trans
+#check HasseJump.WeightedCNF.Parsimonious.ofMap
+#check HasseJump.WeightedCNF.pull_time
+#check HasseJump.WeightedCNF.sum_time
+#check HasseJump.WeightedCNF.pull_count
+#check HasseJump.WeightedCNF.Rows
+#check HasseJump.WeightedCNF.Data
+#check HasseJump.WeightedCNF.WellFormed
+#check HasseJump.WeightedCNF.Input
+#check HasseJump.WeightedCNF.bit
+#check HasseJump.WeightedCNF.bit_val
+#check HasseJump.WeightedCNF.Satisfies
+#check HasseJump.WeightedCNF.Models
+#check HasseJump.WeightedCNF.weighted
+#check HasseJump.WeightedCNF.SharpW1
+#check HasseJump.WeightedCNF.Cliques
+#check HasseJump.WeightedCNF.cliques
+#print axioms HasseJump.WeightedCNF.Problem
+#print axioms HasseJump.WeightedCNF.Problem.positive
+#print axioms HasseJump.WeightedCNF.Parsimonious
+#print axioms HasseJump.WeightedCNF.Parsimonious.trans
+#print axioms HasseJump.WeightedCNF.Parsimonious.ofMap
+#print axioms HasseJump.WeightedCNF.pull_time
+#print axioms HasseJump.WeightedCNF.sum_time
+#print axioms HasseJump.WeightedCNF.pull_count
+#print axioms HasseJump.WeightedCNF.Rows
+#print axioms HasseJump.WeightedCNF.Data
+#print axioms HasseJump.WeightedCNF.WellFormed
+#print axioms HasseJump.WeightedCNF.Input
+#print axioms HasseJump.WeightedCNF.bit
+#print axioms HasseJump.WeightedCNF.bit_val
+#print axioms HasseJump.WeightedCNF.Satisfies
+#print axioms HasseJump.WeightedCNF.Models
+#print axioms HasseJump.WeightedCNF.weighted
+#print axioms HasseJump.WeightedCNF.SharpW1
+#print axioms HasseJump.WeightedCNF.Cliques
+#print axioms HasseJump.WeightedCNF.cliques
+
+#check HasseJump.WeightedCNF.forbidPair
+#check HasseJump.WeightedCNF.missing
+#check HasseJump.WeightedCNF.clauses
+#check HasseJump.WeightedCNF.mem_clauses
+#check HasseJump.WeightedCNF.clauses_valid
+#check HasseJump.WeightedCNF.clauses_iff
+#check HasseJump.WeightedCNF.toFormula
+#check HasseJump.WeightedCNF.toFormula_count
+#check HasseJump.WeightedCNF.pts_toFormula
+#check HasseJump.WeightedCNF.membership
+#check HasseJump.WeightedCNF.cliques_mem
+#print axioms HasseJump.WeightedCNF.forbidPair
+#print axioms HasseJump.WeightedCNF.missing
+#print axioms HasseJump.WeightedCNF.clauses
+#print axioms HasseJump.WeightedCNF.mem_clauses
+#print axioms HasseJump.WeightedCNF.clauses_valid
+#print axioms HasseJump.WeightedCNF.clauses_iff
+#print axioms HasseJump.WeightedCNF.toFormula
+#print axioms HasseJump.WeightedCNF.toFormula_count
+#print axioms HasseJump.WeightedCNF.pts_toFormula
+#print axioms HasseJump.WeightedCNF.membership
+#print axioms HasseJump.WeightedCNF.cliques_mem
+
+#check HasseJump.WeightedCNF.digit_ext
+#check HasseJump.WeightedCNF.padOK
+#check HasseJump.WeightedCNF.checkPad
+#check HasseJump.WeightedCNF.clean
+#check HasseJump.WeightedCNF.Pattern
+#check HasseJump.WeightedCNF.Record
+#check HasseJump.WeightedCNF.padded
+#check HasseJump.WeightedCNF.padded_iff
+#check HasseJump.WeightedCNF.pack
+#check HasseJump.WeightedCNF.pack_padded
+#check HasseJump.WeightedCNF.Matches
+#check HasseJump.WeightedCNF.pack_unique
+#print axioms HasseJump.WeightedCNF.digit_ext
+#print axioms HasseJump.WeightedCNF.padOK
+#print axioms HasseJump.WeightedCNF.checkPad
+#print axioms HasseJump.WeightedCNF.clean
+#print axioms HasseJump.WeightedCNF.Pattern
+#print axioms HasseJump.WeightedCNF.Record
+#print axioms HasseJump.WeightedCNF.padded
+#print axioms HasseJump.WeightedCNF.padded_iff
+#print axioms HasseJump.WeightedCNF.pack
+#print axioms HasseJump.WeightedCNF.pack_padded
+#print axioms HasseJump.WeightedCNF.Matches
+#print axioms HasseJump.WeightedCNF.pack_unique
+
+#check HasseJump.WeightedCNF.singleGate
+#check HasseJump.WeightedCNF.Valid
+#check HasseJump.WeightedCNF.support
+#check HasseJump.WeightedCNF.support_bit
+#check HasseJump.WeightedCNF.ordered_unique
+#check HasseJump.WeightedCNF.can_select
+#check HasseJump.WeightedCNF.pack_valid
+#check HasseJump.WeightedCNF.Witness
+#check HasseJump.WeightedCNF.false_place
+#check HasseJump.WeightedCNF.models_of_packs
+#print axioms HasseJump.WeightedCNF.singleGate
+#print axioms HasseJump.WeightedCNF.Valid
+#print axioms HasseJump.WeightedCNF.support
+#print axioms HasseJump.WeightedCNF.support_bit
+#print axioms HasseJump.WeightedCNF.ordered_unique
+#print axioms HasseJump.WeightedCNF.can_select
+#print axioms HasseJump.WeightedCNF.pack_valid
+#print axioms HasseJump.WeightedCNF.Witness
+#print axioms HasseJump.WeightedCNF.false_place
+#print axioms HasseJump.WeightedCNF.models_of_packs
+
+#check HasseJump.WeightedCNF.Vertex
+#check HasseJump.WeightedCNF.Level
+#check HasseJump.WeightedCNF.graph
+#check HasseJump.WeightedCNF.Ordered
+#check HasseJump.WeightedCNF.forgetOrder
+#check HasseJump.WeightedCNF.forget_bijective
+#check HasseJump.WeightedCNF.selection
+#check HasseJump.WeightedCNF.vertex
+#check HasseJump.WeightedCNF.level_vertex
+#check HasseJump.WeightedCNF.vertex_clean
+#check HasseJump.WeightedCNF.vertex_adj
+#check HasseJump.WeightedCNF.Full
+#check HasseJump.WeightedCNF.assemble
+#print axioms HasseJump.WeightedCNF.Vertex
+#print axioms HasseJump.WeightedCNF.Level
+#print axioms HasseJump.WeightedCNF.graph
+#print axioms HasseJump.WeightedCNF.Ordered
+#print axioms HasseJump.WeightedCNF.forgetOrder
+#print axioms HasseJump.WeightedCNF.forget_bijective
+#print axioms HasseJump.WeightedCNF.selection
+#print axioms HasseJump.WeightedCNF.vertex
+#print axioms HasseJump.WeightedCNF.level_vertex
+#print axioms HasseJump.WeightedCNF.vertex_clean
+#print axioms HasseJump.WeightedCNF.vertex_adj
+#print axioms HasseJump.WeightedCNF.Full
+#print axioms HasseJump.WeightedCNF.assemble
+
+#check HasseJump.WeightedCNF.Complete
+#check HasseJump.WeightedCNF.increasing
+#check HasseJump.WeightedCNF.read_cert
+#check HasseJump.WeightedCNF.read_all
+#check HasseJump.WeightedCNF.assemble_bijective
+#check HasseJump.WeightedCNF.model_count
+#print axioms HasseJump.WeightedCNF.Complete
+#print axioms HasseJump.WeightedCNF.increasing
+#print axioms HasseJump.WeightedCNF.read_cert
+#print axioms HasseJump.WeightedCNF.read_all
+#print axioms HasseJump.WeightedCNF.assemble_bijective
+#print axioms HasseJump.WeightedCNF.model_count
+
+#check HasseJump.WeightedCNF.edge
+#check HasseJump.WeightedCNF.matrix
+#check HasseJump.WeightedCNF.matrix_data
+#check HasseJump.WeightedCNF.Columns
+#check HasseJump.WeightedCNF.pts_checkPad
+#check HasseJump.WeightedCNF.Endpoint
+#check HasseJump.WeightedCNF.pts_clean
+#check HasseJump.WeightedCNF.pts_edge
+#check HasseJump.WeightedCNF.pts_singleGate
+#check HasseJump.WeightedCNF.environment
+#check HasseJump.WeightedCNF.pts_matrix
+#check HasseJump.WeightedCNF.toClique
+#check HasseJump.WeightedCNF.pts_toClique
+#print axioms HasseJump.WeightedCNF.edge
+#print axioms HasseJump.WeightedCNF.matrix
+#print axioms HasseJump.WeightedCNF.matrix_data
+#print axioms HasseJump.WeightedCNF.Columns
+#print axioms HasseJump.WeightedCNF.pts_checkPad
+#print axioms HasseJump.WeightedCNF.Endpoint
+#print axioms HasseJump.WeightedCNF.pts_clean
+#print axioms HasseJump.WeightedCNF.pts_edge
+#print axioms HasseJump.WeightedCNF.pts_singleGate
+#print axioms HasseJump.WeightedCNF.environment
+#print axioms HasseJump.WeightedCNF.pts_matrix
+#print axioms HasseJump.WeightedCNF.toClique
+#print axioms HasseJump.WeightedCNF.pts_toClique
+
+#check HasseJump.WeightedCNF.number_count
+#check HasseJump.WeightedCNF.toClique_count
+#check HasseJump.WeightedCNF.clique_size
+#check HasseJump.WeightedCNF.hardness
+#check HasseJump.WeightedCNF.cliques_hard
+#check HasseJump.WeightedCNF.cliques_complete
+#print axioms HasseJump.WeightedCNF.number_count
+#print axioms HasseJump.WeightedCNF.toClique_count
+#print axioms HasseJump.WeightedCNF.clique_size
+#print axioms HasseJump.WeightedCNF.hardness
+#print axioms HasseJump.WeightedCNF.cliques_hard
+#print axioms HasseJump.WeightedCNF.cliques_complete
+
+#check HasseJump.WeightedCNF.JumpReduction
+#check HasseJump.WeightedCNF.JumpReduction.precompose
+#print axioms HasseJump.WeightedCNF.JumpReduction
+#print axioms HasseJump.WeightedCNF.JumpReduction.precompose
+
+example (M : CostModel) :
+    SharpW1 M cliques ∧ ∀ P, SharpW1 M P → Nonempty (Parsimonious M P cliques) :=
+  cliques_complete M
+
+example {w : ℕ} (hw : 1 ≤ w) (x : WeightedCNF.Input w) :
+    (weighted w).value x = cliques.value (toClique x) := toClique_count hw x
+
+example (M : CostModel) (P Q : WeightedCNF.Problem)
+    (g : JumpReduction M Q) (f : Parsimonious M P Q) :
+    JumpReduction M P := g.precompose f
+
+#eval show IO Unit from do
+  let g := WeightedCNF.matrix 0 1 1 []
+  let a := rowsOf g.adj
+  unless g.m == 3 && a == [[false,true,false],[true,false,false],[false,false,false]] do
+    throw (IO.userError "unused value in the only gap")
+  unless (WeightedCNF.matrix 0 0 1 [[]]).m == 0 && (WeightedCNF.matrix 1 1 1 []).m == 18 do
+    throw (IO.userError "empty clause or free coordinates")
+  unless padOK 1 0 1 0 0 && !padOK 1 0 1 0 1 && !padOK 1 1 1 0 0 do
+    throw (IO.userError "slot and gap padding")
+  IO.println "single gate, unused digits and weight zero"
+
+end WeightedCountingChecks
+
 section ModulatorChecks
 open HasseJump.Modulator
 
@@ -4735,5 +4957,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 441 || decls == 0 then throwError "Expected 441 project modules, found {mods}"
+  if mods != 450 || decls == 0 then throwError "Expected 450 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
