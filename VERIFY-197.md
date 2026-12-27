@@ -37,6 +37,102 @@ was found in these sources. I found no further defect to repair.
 Only a fresh build and axiom output can resolve the earlier
 `sorryAx` reports.
 
+### Admission on padded positions and child payloads
+
+**PARTIAL. Lean UNVERIFIED.** The code, paper source and reports
+through `f40aadad3ecbe7996f2c73cedd682d265fd09362` are on
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+
+* The [guards](research/reports/2026-11-29-general-urm-treewidth/URMCodeMasked.lean) and
+  [rank counters](research/reports/2026-11-29-general-urm-treewidth/URMCodePadded.lean)
+  operate on the whole proposal. Enabled positions are in
+  bijection with the pins. Only they contribute to a count.
+  Each enabled target must agree with its count.
+* Both axes of each [child comparison](research/reports/2026-11-29-general-urm-treewidth/URMCodeSides.lean)
+  use the first child's enables. The comparison of the old words
+  uses the tested child's own mask. The [circuits](research/reports/2026-11-29-general-urm-treewidth/URMCodeGates.lean)
+  take the full untagged child payloads and have prices determined
+  by dimensions alone. No active list is built for admission.
+  The earlier tests over pin lists remain as references.
+* For encoded children and arbitrary proposal bits,
+  [the acceptance equivalences](research/reports/2026-11-29-general-urm-treewidth/URMCodeAccepted.lean)
+  give a unique admitted code on the live words, including when
+  inactive padding is nonzero. The rank check excludes out-of-range
+  live words. The actual generator fixes blank words to zero.
+* [The temporary record](research/reports/2026-11-29-general-urm-treewidth/URMCodeSource.lean)
+  contains one payload at insertion or both children at a join.
+  A single read supplies the [mask and tests](research/reports/2026-11-29-general-urm-treewidth/URMCodePayload.lean).
+  Even for malformed child fields [the cost up to the last filter write](research/reports/2026-11-29-general-urm-treewidth/URMCodeBitCost.lean)
+  covers every proposal. The output is no longer than the raw
+  stream. The cost statement assigns no matching semantics to
+  malformed children.
+* [The producer's code lists](research/reports/2026-11-29-general-urm-treewidth/URMCodeAdmission.lean)
+  recover the original order and multiplicity. A reached row
+  with $m$ occurrences costs $2b+m+(b+3m)d$ bits each way.
+  [The allowance](research/reports/2026-11-29-general-urm-treewidth/URMCodeAllowance.lean)
+  for child and stream transfers is $4(5b+10bd)+4((7b+1)d+2)$
+  per visit. [Both walks](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  use the new gate and transfer bounds with the original seven
+  control observations per visit. The solver hypotheses are unchanged.
+
+| Pushed checkpoints | Work |
+|---|---|
+| `7a5507516` | Initial rank-loss inspection |
+| `5be75010e`, `676235992`, `b54099711` | Fixed positions, child comparisons, gate prices and walk bounds |
+| `3a9854a8a` | Unique code on the live words and explicit target for the capacity bound |
+| `429fa0cfc`, `8e700611b`, `286dfe3e9` | Child payloads, producer integration and transfer bounds |
+| `eed32f6a0`, `36431ffe6` | Padded circuit and child-record replays |
+| `0e9bdac78`, `b907deb84` | [TeX](preprints/general-urm-treewidth/paper.tex), [forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) |
+| `ef3f4d41d`, `2f0a1d1b0` | Arbitrary child payload costs, exhaustive one-slot replay and documentation |
+| `f40aadad3` | Explicit word projection and rank congruence in the density proof |
+
+### Evidence on xanthe
+
+All 39 Python programs in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed under Python 3.14.4 with `-B`. The first batch passed
+programs 1 through 37 and encountered an argument mismatch in
+program 38 during an edit. After aligning the calls with the
+new child fields, both affected programs passed again on the
+final sources. Only shell syntax was checked for the driver.
+
+| Finite replay | Observations |
+|---|---|
+| [Masked tests](research/reports/2026-11-29-general-urm-treewidth/urm-code-audit.py) | 638 vectors including 462 with nonzero padding. All 66,641 child tests agreed with the oracle, including 58,133 with mismatched masks. The separate 7,936-vector test retained 315 fixed points. |
+| Untagged child records | 378 suffix tests, 567 rows and 9,639 bits each way. All 4,160 one-slot payloads and pairs without occurrences gave 6,496 proposals and 12,992 output bits, including 4,088 inputs with out-of-range ranks. |
+| 311 groups | 12,447 proposals, 120 passing codes, 38,909,158 admission gates, 38,394 control observations and 281,212 bits each way including 7,401 child bits. |
+| [Combined replay](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py) per order | 13 trees, 129 nodes, 2,160 groups. Of 38,541 proposals in 140 insertion and 215 join groups, 424 insertions and 37 joins passed. Compact output matched the independently padded reference bit for bit. |
+| Gates per order | 33,935 mask, 10,368,854 advance, 131,967,490 admission and 40,906,753 trial gates total 183,277,032. The tests charged 40,178 disabled targets and 453,368 pairs with a disabled endpoint. All 66,436 trial price checks passed. |
+| Transfers and control per order | 355 fetches over 570 child rows. In each direction the 14,426 child bits, 964,659 raw bits and 10,453 filtered bits total 989,538. Control stayed at 117,149 observations. |
+| Linked script | All 2,535,957 bits matched the respective references. Array order took 81,978 key comparisons, the older order 81,990. Canonicalization and linking routines are shared. |
+
+The driver lists all 425 local Lean modules exactly once in
+dependency order. There are 2,028 distinct axiom queries.
+The previous 1,990 names remain, eight new modules add 33
+and existing files add five. The whole-word scan described
+above was clear across all 425 sources. Static checks included
+changed Lean delimiters and query coverage, Python syntax,
+whitespace, TeX nesting and relative links.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** No Lean, builds, installs or PDF
+rendering ran on xanthe. On bakkie record the exact head and run
+one fresh build per worktree with `-M 49152` and trust zero.
+Check successful exit, zero `sorryAx` and axiom sets contained
+in `propext`, `Classical.choice` and `Quot.sound`, then replay
+the kernel checks. Include all four rank-loss declarations,
+the new queries, `insertList_eq`, `joinList_eq`, `prepare_bounds`
+and both uniform estimates. The [PDF](preprints/general-urm-treewidth/paper.pdf)
+still awaits coordinator rebuild. Its inherited SHA-256 is
+`115f02a1ea3886c59dac1066a8755fede05f6426615d5b23ad0c65c1859dec37`.
+
+The full bit-time theorem remains written only. The new record
+starts with the child fields and dimensions available. Row
+location, dimension dispatch, production of the remaining
+inputs and constants, free wiring and fan-out, other control,
+list and stack operations and physical storage remain outside
+the measured bound. The unit per visit remains.
+
 ## Successor from 7013066484ab (math-formalize35-197)
 
 **PARTIAL. Lean UNVERIFIED.** The clean checkout on xanthe and
@@ -3203,9 +3299,10 @@ assembler, bit serializer, list evaluator, index maps and canonical
 key circuits need the same checks. The latest source also charges
 forest scans, matching guards, score preparation, compression choices
 and updates, projection signs, row ranks, endpoint renumbering,
-gathering, masked rank-code generation, direct admission, transfers
-on both framed streams and the control bits of these three loops.
-Building pin layouts, implementing lists and stacks, other loops
+gathering, masked rank-code generation, admission on fixed padded
+positions, transfers of the child record and both framed streams,
+and the control bits of the three code loops. Locating child rows,
+dispatching on their dimensions, implementing lists and stacks, other loops
 and branches, routing other input fields, forming local values,
 generating the remaining constant banks and implementing wire access,
 head movements and storage still need end-to-end bit costs in Lean.
