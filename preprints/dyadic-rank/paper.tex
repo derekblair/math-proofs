@@ -6635,4 +6635,190 @@ are \textbf{UNVERIFIED}. Fast simultaneous field evaluation,
 mask construction, staging, physical storage and control,
 unconditional projection rates and end-to-end bit time remain open.
 \endgroup
+
+\page{One formula for all the signed profiles}
+\begingroup\small
+Section 124 still makes a field query for every selected pin.
+Here a single scalar formula supplies every pin by one reverse
+pass. Its size depends on the two-step walks of the host. This
+gives a different bound from the proposed dyadic rank rate.
+
+\head{Host data.}
+For distinct ordered endpoints $x,y$, form the set
+\[
+ S_{xy}=\{a\mid a\ne x,\ a\ne y,\ a\in N(x),\ y\in N(a)\}.
+\]
+Keep the pair when $|S_{xy}|\ge p$. Any assignment contributing
+to the injection sum places $p$ distinct images in this set
+(\code{enough\_images}). Repetitions in a list give a single
+membership. For $p=0$ every distinct pair survives.
+
+\head{Compiling a pair.}
+Fix a retained pair and write $S=S_{xy}$. Let $J(w)$ be the
+sum of products on injections of the remaining roles into $S$,
+with $J(())=1$. For a head row $u$ and $j$ tail rows $w$, use
+\[
+ J(u,w)=\left(\sum_{a\in S}u(a)\right)J(w)
+       -\sum_{i=1}^{j}J(w_1,\ldots,w_i u,\ldots,w_j).
+\]
+A placement of $u$ hitting the tail coincides with exactly
+one of its images. Extending each row by zero off $S$ gives
+the recurrence of \code{inj\_step} over any commutative ring.
+The generated formula sums over $S$ and multiplies the second
+sum by the constant $-1$ (\code{value\_inject}).
+
+Multiply by the two endpoint weights at $x,y$ and sum over the
+retained pairs. Expansion gives the literal injection polynomial
+(\code{value\_circuit}). Every instruction depends only on the
+host and $p$. No test inspects a weight, an intermediate product
+or the characteristic.
+
+\head{Extracting one entry.}
+In the dual numbers over a commutative ring replace the weight
+at coordinate $i$ by $w_i+\varepsilon w_i$, with
+$\varepsilon^2=0$. In each assignment the labels are the pairs
+of roles and images. Each label occurs at most once. The
+coefficient of $\varepsilon$ is the original product if the
+assignment uses $i$, and zero otherwise (\code{term\_jet}).
+This works at zero weights, at two and when the total cancels.
+Section 126 obtains all these coefficients together.
+\endgroup
+
+\page{Tape length, registers and the reverse pass}
+\begingroup\small
+\head{Registers.}
+The input coordinates have their own read-only addresses.
+A constant writes one scratch register. An input leaf writes
+$1$ and multiplies by the input. Evaluate a binary node at
+offset $s$ by evaluating its left child at $s$, its right child
+at $s+1$, then overwriting slot $s$ with their sum or product.
+Each call preserves all lower slots (\code{emit\_spec}).
+
+Let $P$ be the largest offset relative to the base. At a leaf
+$P=0$ and at a binary node $P=\max(P_L,1+P_R)$. Accumulate a
+sum from zero with the running sum on the left. Its peak is
+at most one plus the maximum summand peak. When the current
+weight formulas have peak at most $d$, one collision increases
+this allowance by at most one. Induction on $j$ bounds the peak
+of $J$ by $d+3j$ (\code{peak\_inject}). With the endpoints and
+the outer sum this gives $3p+3$ scratch registers, including
+slot zero (\code{circuit\_peak}).
+
+\head{Length.}
+For weight formulas of length at most $d$, the length of $J$
+on $j$ roles is at most $(|S|+1)L_j(d)$, where
+\[
+ L_0(d)=1,\qquad
+ L_{j+1}(d)=d+2+L_j(d)+j\big(L_j(2d+1)+1\big)+5 .
+\]
+Indeed, the first sum uses at most $1+|S|(d+1)$ instructions.
+A merged weight uses at most $2d+1$. The second sum has one
+initialization and $j$ additions. Two products, the constant
+$-1$ and the final addition complete the bound
+(\code{size\_inject}).
+
+Each endpoint leaf takes two instructions. Two products and one
+addition bring the extra charge per pair to seven. Put
+$C_p=L_p(2)+7$ and $V=\sum_{x,y\ {\rm retained}}(|S_{xy}|+1)$.
+The full tape length is at most $1+C_p V$ (\code{circuit\_size}).
+
+\head{One pass for all labels.}
+Seed the output adjoint with one and the others with zero.
+The reverse rule of Section 9 returns the gradient. Multiplying each
+input adjoint by its original weight gives precisely the marked
+coefficient of Section 125 (\code{all\_entries}). For tape
+length $l$, the two passes use at most $5l$ ring operations.
+There are $(p+2)n$ further products.
+\endgroup
+
+\page{Degree bound and modular word execution}
+\begingroup\small
+\head{Counting the retained images.}
+For each vertex $a$ let $d^-(a)$ count distinct predecessors
+and $d^+(a)$ distinct successors. Put $W=\sum_a d^-(a)d^+(a)$.
+Every retained occurrence of $a$ identifies a pair in the
+Cartesian product of these two sets. Hence
+\[
+ \sum_{x,y\ {\rm retained}}|S_{xy}|\le W,\qquad
+ V\le 2W\quad(p\ge1),\qquad V\le n^2(n+1)\quad(p\ge0).
+\]
+The second inequality charges the extra unit to a nonempty set
+(\code{volume\_degree}). On a simple undirected host of maximum
+degree $\Delta$, $W=\sum_a d(a)^2\le 2m\Delta$. The resulting
+tape can be short even if testing all ordered pairs is expensive.
+These bounds concern the emitted program.
+
+\head{Running the tape.}
+At a prime $q\le 2^b$ store canonical residues as natural words.
+The constants $0,1,-1$ have codes $0,1,q-1$. Write
+$A=2(b+1)$ and $P=4(b+1)b$ for the column charges of modular
+addition and multiplication. Push a clear frame for a constant,
+the three addresses for an addition, and the addresses and
+two old scalar operands for a product. Read the operands before
+overwriting the destination (\code{advance\_spec}). There are
+$l$ frames and at most $2l$ saved residues (\code{frame\_count}).
+
+For each pop, read the destination adjoint $g$ and clear its
+slot. For an addition increment both source slots by $g$.
+For a product with saved operands $u,v$, increment the first by
+$vg$ and the second by $ug$. The second increment reads the
+file after the first. Both increments are needed even when the
+sources coincide. A constant needs only the clear. The word
+file therefore agrees with the ring adjoints at each step
+(\code{pop\_spec}, \code{rewind\_spec}).
+
+The forward and reverse passes together cost at most
+$3l(A+P)$ columns (\code{gradient\_spec}). For an input bound
+$M\ge1$ put $\ell=\lceil\log_2(M+1)\rceil$. Reduce each
+signed weight once in $4(b+1)\ell$ columns. Keep that residue
+for the final scaling at cost $P$.
+\endgroup
+
+\page{Recovering all entries from the sweeps}
+\begingroup\small
+\head{No denominator exclusions.}
+Use the first $k=\lceil\log_2(2B+1)\rceil$ primes for
+$B=(nM)^{p+2}$. Each signed entry is in $[-B,B]$ by the
+pinned radius bound. The prime search takes exclusion integer
+one. Let $b$ be the ceiling binary logarithm of its search
+limit and $K=bk+1$. Then each prime is at most $2^b$ and
+their product lies strictly between $2B$ and $2^K$.
+For $n=0$ the empty product is one and $K=1$.
+
+\head{Joint charge.}
+At each prime perform Section 127's common sweep once. For
+$s=(p+2)n$ put
+\[
+ G=3(1+C_pV)(A+P),\qquad C=4(b+1)\ell+P .
+\]
+The joint feed returns all canonical residues with charge at
+most $G+sC$ before CRT (\code{tapeFeed\_good}). Retain the
+notation $S,F,U,T(s),E,D_0$ of Sections 117--121 for screening,
+the scalar CRT step, the modulus product, transport, shared
+digit preparation and the bus width. The charge through signed
+decoding is at most
+\[
+ S+k(G+U+E)+s\big(k(C+F-U-E)+K\big)
+      +T(s)+kD_0\max(0,s-1).
+\]
+All rows sum to the signed total. Add Section 120's copy fee
+to deliver the staged matrix (\code{tapeProfile\_spec},
+\code{tapeProfile\_sum}, \code{writeTape\_spec}).
+
+\head{Finite checks.}
+On Section 124's fourteen inputs, 143 sweeps recovered all
+164 entries. An additional eleven inputs gave 239 sweeps and
+256 entries. All 94 row sums matched literal enumeration.
+A separate check reused each tape on two weight tables over the
+integers and modulo two and three, on every loopless directed
+four-vertex host. All $393\,216$ entries agreed. The dense
+schedule processes zero inputs too. These counts imply no
+uniform saving over the guarded solver.
+
+Sections 125--128 are \textbf{PARTIAL}. Lean is
+\textbf{UNVERIFIED}. The degree bound does not price finding
+eligible pairs, building the tape, storing and addressing frames,
+sharing reads, staging or general control. The rank-dependent
+profile rate and end-to-end bit time remain open.
+\endgroup
 \end{document}
