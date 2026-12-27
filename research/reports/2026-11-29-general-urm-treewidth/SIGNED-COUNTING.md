@@ -157,15 +157,22 @@ and contributes $(-1)^{h(p)}z$, or rejects and contributes zero.
 In both cases this equals $(-1)^{h(p)}H_{w,z}(\mathrm{picture}(p))$,
 where $h$ counts empty steps. No positions are identified when
 their projections agree. Applying `fiber_hit` gives the result.
-The axiom check on this repair is pending.
+The coordinator's run at `f101dedcedc2` cleared the earlier
+`weave_mass` report but exited 1 with `sorryAx` on `chain_ext`,
+`payment_eq` and `chain_mass`. All three repairs below are UNVERIFIED.
 
-[URMPinnedChains](URMPinnedChains.lean)
-projects each step to its pinned numeric labels, deleting empty steps.
-The two projected restrictions and the step directions determine
-the whole visible list. Thus, when the child pin lists are the two
-restrictions of the sorted branch code, the visible-path test is
-equivalent to checking all numeric labels. A tie carrying unequal
-numbers fails this test.
+[URMPinnedChains](URMPinnedChains.lean) projects each step to its
+numeric labels, deleting empty steps. The new `readChain` consumes
+a head from the indicated list on a single move and from both lists
+on a tie. Induction recovers any chain from its two restrictions
+and its directions. Thus `chain_ext` holds even for repeated labels.
+When the child pin lists are the two restrictions of the sorted
+code, `payment_eq` identifies the numeric guard with the direction
+guard. A visible tie with unequal numbers cannot equal a code step
+with one common value. The pin hypotheses matter even with no ties.
+Every member of the weave has the required restrictions, so
+`chain_mass` replaces the payments position by position and applies
+`weave_mass` to the resulting sum.
 
 [URMCodeFibers](URMCodeFibers.lean) specializes the sum to the
 numbered join sign and to insertion of a singleton new pin, including
@@ -1054,9 +1061,8 @@ producer and input layout pay for orientation. The initial solve
 and one complete walk share the resulting program.
 
 The allowance of $D2^A$ candidate visits includes the full
-pre-filter code spaces. A visit is a separate unit. Its bit cost,
-including enumeration and ordering, trial tests, forest scans,
-compression, signs and local field construction, remains open.
+pre-filter code spaces. The slotted bound counts each visit as
+a unit. The forest gate count below measures part of its bit cost.
 
 ### From a named tree to the measured bound (PARTIAL, Lean UNVERIFIED)
 
@@ -1126,12 +1132,105 @@ $S_0\le (L+B+2)2^b$. With $\ell=\lfloor\log_2(b+1)\rfloor$,
 $2A=(74b+10)\ell+236b+34\le270b(\ell+1)$ for $b\ge1$.
 [Growth.uniform_walks](URMGrowthUniform.lean) thus bounds the sum
 of gates, transfers, address probes and visits by
-$(L+B+2)^k2^{(k+270)b(\ell+1)}$. This counts a visit as a unit.
-Its implementation, generating the constant banks, and control,
-storage and wire access remain open. The uniform bit-time proof
-remains a written argument.
+$(L+B+2)^k2^{(k+270)b(\ell+1)}$.
+
+### Charging the forest scan (PARTIAL, Lean UNVERIFIED)
+
+Use the [stable order](URMForestPriority.lean) on numbered
+occurrences. A larger score comes first. Among equal scores the
+smaller identifier comes first. These priorities are distinct.
+By [earlier_iff](URMForestEarlier.lean), occurrence $i$ is retained
+exactly when its endpoints are disconnected in the graph of all
+earlier occurrences. A rejected occurrence is spanned at its
+priority, so the spanning path is strictly earlier. Conversely,
+replace each edge of an earlier path by its spanning path. All
+those paths avoid $i$, contradicting the bridge property if $i$
+were retained.
+
+For $r$ occurrences use $2r$ endpoint positions and $d$ bits per
+endpoint and rank. The [word](URMForestScore.lean) for rank $a$
+has value $2a+u$ with $u=1$ for an unselected occurrence and zero
+otherwise. Enable $j$ for query $i$ by comparing its word to that
+of $i$ with $\ge$ if $j<i$, or by complementing the reverse
+comparison otherwise. Identifiers are fixed wire positions.
+[Initialize](URMForestMask.lean) all ordered pairs of positions
+by endpoint equality, shared between queries. For each query
+process every $j$ in decreasing index order. If $e$ is its enable
+bit and $L,R$ its positions, the [new matrix](URMForestMatrix.lean)
+reads only the old one, with
+$$
+C'_{xy}=C_{xy}\lor(e\land((C_{xL}\land C_{Ry})\lor(C_{xR}\land C_{Ly}))).
+$$
+An [additional enabled edge](URMForestPath.lean) merges at most two
+components. The two orientations suffice even on a cyclic graph.
+Complement the entry for the endpoints of $i$ for its retained bit.
+
+With free wiring, constants and fan-out, [test_gates](URMForestGuard.lean)
+counts the complete mask and the bit asserting no selected loss at
+$$
+P(r,d)=(2r)^2(2d+1)+r\bigl(r(6(d+1)+1)+5r(2r)^2+1\bigr)+4r+1.
+$$
+There are $2d+1$ gates per initial entry, a carry comparison and one
+XOR per ordered pair of occurrences, five gates per updated cell
+and one complement per retained bit. Two NOTs, AND and OR per
+occurrence accumulate the losses. The last complement costs one
+gate even for an empty scan.
+
+On reached trials $r\le6b+1$, the vertex count is at most $7b+1$
+and the ranks are at most $b+r$. Hence the [numbered circuit](URMForestNumbered.lean)
+uses $d=1+\lfloor\log_2(7b+1)\rfloor$. The [slot wrapper](URMForestSlots.lean)
+widens the words on oversized states. [Emission](URMForestEmit.lean)
+uses the exact retained identifiers for compression and still takes
+the initial values for the projection sign from the full input.
+Each [forget and edge trial](URMForestUnary.lean) and each [join
+code](URMForestJoin.lean) therefore has the same rejection or signed
+result, including when several results coincide.
+
+[Groups](URMForestGroups.lean) charge both edge choices and each
+forget even on a failing matching guard, plus every admissible
+join code including those rejected by the scan. The [sum over
+tables](URMForestAcross.lean) preserves multiplicity. Leaf and
+vertex introduction have no scan. [Forest.build_bound](URMForestProducer.lean)
+bounds the extra gates by visits times $P(6b+1,d)$. The join
+allowance counts all codes before filtering. The [reader](URMForestInput.lean)
+preserves the earlier result and [solver laws](URMForestSolver.lean)
+and records this cost separately. Preparation incurs at most
+$D2^A P(6b+1,d)$ extra gates once for an initial solve and either
+walk. The price is polynomially bounded in $b$, so
+[Forest.uniform_scans](URMForestUniform.lean) gives the same
+$(L+B+2)^k2^{(k+270)b(\ell+1)}$ form for the enlarged sum with a
+possibly larger common $k$.
+
+A unit per visit remains in the sum. Generating and ordering
+trials, checking other guards, forming the endpoint and score words,
+compression and row renumbering, signs, local values, constant banks,
+control, storage and wire access still need bit-time bounds.
+The full bit-time proof remains written only.
 
 ## 6. Checks and limits
+
+The [numeric test](urm-class-audit.py) enumerated pairs of strings
+of length at most three over free, zero and one. Across 1,600 pairs
+it reconstructed 60,640 labelled chains and their visible projections,
+including 11,456 steps tying unequal pins. With the two restrictions
+fixed, the guards agreed on 60,640 hits and 827,968 misses. All
+17,760 signed sums agreed. For each of 60,480 nonempty projections
+flipping every label gave a different chain with the same directions.
+
+The [forest replay](urm-forest-audit.py) checked every ordered list
+of up to three unordered pairs on three vertices, allowing loops,
+both ranks zero and one and both flags. Against stable component
+merging, all 14,425 masks and loss flags agreed, including 9,963
+losses. The replay used 31,299,193 gates. Another 120 seeded lists
+through 19 occurrences used 26,380,456 gates. All prices matched.
+Across 13 producer trees the gate replay replaced the cut test at
+1,140 reached scans and agreed on every ordered table and all
+152,043 temporary description bits. Those scans used 704,464 gates
+and rejected 12 times. The Python guard order skips some eagerly
+charged scans. The producer test shares trial generation and
+canonicalization, and sorts the retained input for the shared
+Python contraction routine. It checks neither the full eager bill
+nor the Lean proofs.
 
 The [allocation replay](urm-allocation-audit.py) tested 83 trees
 at the minimum positive slot count and with two spare slots.

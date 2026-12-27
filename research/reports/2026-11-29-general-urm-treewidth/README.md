@@ -911,7 +911,14 @@ That check still exited 1 on [weave_mass](URMClassMerge.lean).
 The new proof identifies the guarded contribution at every list
 position with the signed singleton test and then applies
 `fiber_hit`. The theorem and its axiom query are unchanged.
-This repair by inspection awaits a fresh run on bakkie.
+The coordinator's bakkie run at `f101dedcedc2` no longer reported
+`weave_mass`. It exited 1 with zero errors and `sorryAx` lines for
+`chain_ext`, `payment_eq` and `chain_mass`. The first change after
+`68b99c662162` revises [all three proofs](URMPinnedChains.lean).
+Reading the heads indicated by successive directions recovers
+the chain. Under the two pin hypotheses this identifies the guards
+at each position of the merge sum. The statements and queries
+remain in the driver. This repair by inspection awaits bakkie.
 
 [Producer.readProgram](URMProducerInput.lean) takes the width,
 weight bound exponent, node, vertex and edge counts and one bit list.
@@ -980,13 +987,60 @@ $$
 (L+B+2)^k\,2^{(k+270)(t+1)(1+\lfloor\log_2(t+2)\rfloor)}
 $$
 measured gates, transfers, probes and candidate visits combined.
-Each visit still counts as one unit. Bit costs of trial enumeration
-and ordering, forest operations, sign and value production, constant
-banks, control, storage and wire access remain open. The complete
-bit-time proof is written only. The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-is updated. The inherited 42-page PDF awaits a coordinator rebuild.
+This bound charges a unit for each visit. The next step measures
+the forest computation inside those visits separately.
+
+### Forest masks inside the producer (PARTIAL, Lean UNVERIFIED)
+
+[Stable sorting](URMForestPriority.lean) puts smaller occurrence
+identifiers first at equal scores. With this tie rule,
+[accepted_iff](URMForestEarlier.lean) characterizes each retained
+occurrence by disconnection of its endpoints using all earlier
+occurrences. It applies to the reference forest itself. Consequently
+the [comparison gates](URMForestScore.lean) and [connectivity
+layers](URMForestMatrix.lean) can recover the [full mask](URMForestMask.lean),
+including the choice among equally scored parallel occurrences.
+A [final test](URMForestGuard.lean) checks loss of any selected
+occurrence before compression.
+
+[Numbered inputs](URMForestNumbered.lean) need $d=1+\lfloor
+\log_2(7b+1)\rfloor$ bits per endpoint and rank on reached trials.
+The [continuation](URMForestEmit.lean) passes the retained identifiers
+to compression and uses the original exposed ranks for the sign.
+The [slot interface](URMForestSlots.lean) also handles oversized rows
+by increasing the width. Both [unary trials](URMForestUnary.lean)
+and [joins](URMForestJoin.lean) preserve the original signed outputs.
+The [groups](URMForestGroups.lean) and [table traversal](URMForestAcross.lean)
+count both edge choices, every forget trial and each admissible join
+code, including scans that reject. [Forest.build_eq](URMForestProducer.lean)
+preserves the ordered script and old counters.
+
+[Forest.read_eq](URMForestInput.lean) identifies the complete result
+of the new reader with `Allocation.run` on any input string.
+[Forest.scan_solver](URMForestSolver.lean) transfers the optimum,
+histogram and indexing results on valid encodings under the same
+weight and mask hypotheses. [Forest.uniform_scans](URMForestUniform.lean)
+includes the additional gate counter in the displayed bound, with
+a possibly larger $k$. See the [signed report](SIGNED-COUNTING.md)
+for the exact count.
+
+The full bit-time proof remains written only. Open costs include
+trial generation and ordering, the remaining guards, construction of
+the input words for the scan, compression, row renumbering, signs,
+local values, constant banks, control, storage and wire access.
+The [TeX](../../../preprints/general-urm-treewidth/paper.tex) is updated.
+The inherited 43-page PDF at `68b99c662162` awaits a coordinator rebuild.
 
 ### Finite checks
+
+[Numeric pin tests](urm-class-audit.py) reconstructed 60,640 chains
+and compared 888,608 guards on matching restrictions. The [forest
+audit](urm-forest-audit.py) compared the masks and loss flags with
+component merging on 14,425 exhaustive and 120 wider cases. In the
+producer it compared 1,140 reached scans with the cut test. All
+ordered tables and 152,043 temporary description bits agreed across
+13 trees. The Python producer shares compression and canonicalization
+and skips some scans charged in the draft.
 
 [urm-allocation-audit.py](urm-allocation-audit.py) matched the
 reference on 166 runs over 2,188 nodes, with 60 allocations below
