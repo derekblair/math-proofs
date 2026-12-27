@@ -6816,9 +6816,200 @@ schedule processes zero inputs too. These counts imply no
 uniform saving over the guarded solver.
 
 Sections 125--128 are \textbf{PARTIAL}. Lean is
-\textbf{UNVERIFIED}. The degree bound does not price finding
-eligible pairs, building the tape, storing and addressing frames,
-sharing reads, staging or general control. The rank-dependent
+\textbf{UNVERIFIED}. Sections 129--132 replace the full stack
+by a reusable array and count its transfers. Discovering the
+pairs, constructing the program and the rank-dependent rate
+remain open.
+\endgroup
+
+\page{A reverse pass for each summand}
+\begingroup\small
+The stack of Section 127 keeps every frame until the entire
+injection formula has run. Its length can be cubic in the number
+of vertices. We now finish both passes for one retained endpoint
+pair before starting the next. All pairs update the same input
+adjoints. The only extra seed write between pairs sets scratch
+slot zero to one.
+
+\head{A general seed.}
+Let $f$ be a formula on input set $I$. Run its instructions
+starting at scratch slot zero with enough higher slots. Write
+$x$ for the inputs, $y$ for the full initial file and $v$ for a
+perturbation of that file. The initial scratch values in $y$
+are arbitrary. For vectors of the same shape use the pairing
+$\langle v,u\rangle=\sum_j v_j u_j$.
+
+Seed the final input adjoints with a vector $u$, the output
+adjoint with one and all other scratch adjoints with zero.
+Write $g$ for the file after the reverse pass. Then
+\[
+ \langle v,g\rangle
+   =\langle v|_I,u\rangle
+    +[\varepsilon] f(x+\varepsilon v|_I).
+\]
+Indeed the local transpose rule of Section 9 moves a pairing
+across one instruction, using the two saved operands for a
+product. Iteration moves the seed back through all the frames
+(\code{transpose\_stack}). The inputs survive the forward pass,
+and the output is the prescribed formula, even over dual numbers.
+Splitting the final pairing gives the identity
+(\code{dot\_seeded}, \code{part\_dot}).
+
+\head{Two useful directions.}
+A unit perturbation of any scratch slot has zero restriction to
+$I$, so the returned adjoint of that slot is zero. A perturbation
+of input $i$ by $x_i$ gives
+\[
+ x_i g_i=x_i u_i+[\varepsilon] f(x+\varepsilon x_i e_i).
+\]
+The first identity makes the file ready for another seed.
+The second adds the desired entry without any division, even
+at a zero input (\code{part\_clear}, \code{part\_entry}).
+
+Start the input adjoints at zero. Induction over the list of
+summands adds their marked coefficients. The final multiplication
+by each $x_i$ is performed once, after the list ends
+(\code{series\_spec}, \code{gather\_spec}). An empty list returns
+zero at every coordinate.
+\endgroup
+
+\page{Two register files and a reusable stack}
+\begingroup\small
+\head{Dimensions.}
+Keep $C_p$, $V$ and $W$ from Sections 126--127. Set
+\[
+ s=(p+2)n,\quad R=s+3p+2,\quad D=(n+1)C_p,\quad
+ a=\lceil\log_2 R\rceil,\quad L=\lceil\log_2(D+1)\rceil .
+\]
+Moving the pair formula down one slot removes the outer sum.
+The greatest scratch offset is at most $3p+1$. The formula for
+pair $(x,y)$ uses at most $(|S_{xy}|+1)C_p$ instructions by
+Section 126, hence at most $D$ (\code{segment\_dims}).
+Allocate two files of $R$ words and a stack of $D$ frames.
+The reservation may exceed the length of the whole program
+on a sparse host.
+
+\head{Fields.}
+At a prime $q\le2^b$ each register stores a $b$-bit residue.
+A fixed bijection assigns each register an address below $R$.
+Reading a full file and replacing a single addressed cell agree
+with function lookup and update (\code{pack\_spec},
+\code{Matches.set}). Use a frame of width
+\[
+ H=2+3a+2b .
+\]
+Two bits select clear, addition or multiplication. The next
+three fields store the destination and sources. A clear repeats
+the destination. Only multiplication uses the two operand
+fields. Encoding followed by decoding returns every frame
+(\code{decode\_encode}). For a product, both values come from
+the file before the write. The bound $x<q\le2^b$ makes narrowing
+lossless.
+
+\head{Reservation.}
+At segment boundaries the two arrays, the frame store and one
+cursor reserve
+\[
+ 2Rb+DH+L
+ \ \le\ (n+1)\bigl(2(3p+2)b+C_p H\bigr)+L
+\]
+logical bits (\code{segment\_space}, \code{segmentBits\_le}).
+For fixed $p$ this is $O_p((n+1)(b+\log(n+2)))$.
+The stack holds no address for another pair. Its entire contents
+may be arbitrary before each segment. This subtotal excludes
+the instruction source, arithmetic temporaries, input and output
+staging, the prime bank, CRT registers and physical allocation.
+\endgroup
+
+\page{Frame addresses, transfers and stopping tests}
+\begingroup\small
+\head{Forward.}
+Let the $L$-bit cursor $i$ count occupied cells, initially zero.
+The prefix below $i$ holds the abstract stack with its top at
+$i-1$ when nonempty. Each instruction reads at most two words
+and writes one. In a product the same reads supply the frame.
+Store the frame at $i$ and increment the cursor by a ripple
+addition. Before every push $i<D$, and after it $i\le D<2^L$.
+Writing this cell preserves the earlier prefix
+(\code{Covers.push}, \code{fill\_spec}).
+
+\head{Reverse.}
+Add $2^L-1$ to the cursor. No carry ends the pass. Otherwise
+the low bits give $i-1$, which is both the read address and the
+new cursor. Every frame read therefore comes from the current
+segment. The recursive definition allows any fuel strictly
+larger than the occupied length. The carry terminates the loop
+within that fuel (\code{drain\_spec}).
+
+Read the old destination adjoint and clear its cell. Each of
+two increments reads and writes one cell, with the second
+reading the result of the first. This covers a source equal to
+the destination or two equal sources (\code{propagate\_spec},
+\code{pop\_spec}). A clear needs no increments.
+
+\head{Per instruction.}
+Charge $r_0=b+a+1$ for a register transfer and $h_0=H+L+1$
+for a frame transfer. Retain $A=2(b+1)$ and $P=4(b+1)b$
+from Section 127. Reserve for the two passes together
+\[
+ J=3(A+P)+9r_0+2h_0+2(L+1).
+\]
+The nine register transfers cover three forward and six reverse.
+The stack pays one write and one read. Each direction pays $L$
+adder columns and one branch per successful step
+(\code{stepRate\_eq}).
+
+Each segment adds a seed write, a final instruction-list test,
+a final decrement with its branch, and one pair-list test.
+These cost $r_0+L+3$ altogether. The terminal pair-list test
+adds one even when no pair is retained. The schedule treats
+finite index conversions as wiring. It excludes instruction
+delivery, decoding logic and the cost of constructing the list.
+\endgroup
+
+\page{Signed profiles with bounded frame storage}
+\begingroup\small
+\head{A common charge.}
+Let $e$ count retained pairs and $l'$ count all instructions
+in their separate formulas. The original length was $1+l'+e$.
+The omitted instructions initialized and updated the outer
+accumulator. Thus $l'+e\le C_p V$. With the notation of
+Sections 130--131, the two passes over all segments cost at most
+\[
+ G'=l'J+e(r_0+L+3)+1\le C_p VJ+1 .
+\]
+Indeed $r_0+L+3\le J$. For $p>0$, $G'\le 2C_p WJ+1$
+(\code{segmentFee\_degree}). This bounds the work on supplied
+segments, including the transfers and tests of Section 131.
+
+\head{Signed recovery.}
+Initialize the two files once per prime, writing $2R$ words.
+Read two registers per coordinate for the final scaling.
+With $C$ the conversion and scaling charge of Section 128, use
+\[
+ G_{\rm seg}=2Rr_0+G',\qquad C_{\rm seg}=C+2r_0 .
+\]
+Substitute these for $G,C$ in the joint charge of Section 128.
+The workspace passed to the next prime is the same size even
+on an empty pair list (\code{segmentFeed\_good}). The common
+recovery argument allows any initial contents of that store.
+Every row sums to the signed total. The dense writer adds the
+same final copy fee (\code{segmentProfile\_spec},
+\code{segmentProfile\_sum}, \code{writeSegments\_spec}).
+
+\head{Finite checks.}
+Over the 25 inputs of Section 128, summing once per host gave
+$88\,639$ frames for the unsplit stacks, $5\,666$ for the
+observed segment peaks and $22\,746$ for the reservations.
+All $420$ signed entries and $94$ row sums agreed with direct
+enumeration. The packed-frame check repeated all $393\,216$
+four-vertex comparisons. These examples give no uniform ratio
+between reserved space and actual use.
+
+Sections 129--132 are \textbf{PARTIAL}. Lean remains
+\textbf{UNVERIFIED}. Generating eligible pairs and code, supplying
+constants, physically implementing sharing, allocation, wiring
+and the remaining control, and proving the rank-dependent
 profile rate and end-to-end bit time remain open.
 \endgroup
 \end{document}
