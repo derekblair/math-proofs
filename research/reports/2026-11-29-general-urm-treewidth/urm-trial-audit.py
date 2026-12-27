@@ -301,6 +301,8 @@ def replay(lex):
     assert stats["table rows"]-stats["left rows"] == stats["groups"]-stats["leaf groups"]
     assert stats["table markers"] == 2*(stats["table scans"]+stats["table rows"])
     assert stats["table scans"] == 133 and stats["table rows"] == 2164
+    assert stats["subtree checks"] == 129
+    assert stats["root stored"]+stats["right stored"] == 1983+215-2164
     assert stats["stores"] == 129 and stats["stored bits"] == 79774
     assert stats["boundaries"] == 2171 and stats["strict decreases"] == 59
     assert stats["table reads"] == stats["table writes"] == 2*85366

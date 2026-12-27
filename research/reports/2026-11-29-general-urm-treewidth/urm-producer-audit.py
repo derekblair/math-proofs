@@ -151,7 +151,13 @@ def produce(tree, b, v, s, m, stats, storage=None):
     def visit(node):
         op, sub = node
         tape.extend((bool(sub), len(sub) == 2))
+        if storage is not None:
+            before = storage.totals.copy()
+            initial_visits = stats["candidate allowance"]
         built = [visit(c) for c in sub]
+        if storage is not None and len(sub) == 2:
+            # The last table constructed belongs to the right child.
+            storage.totals["right stored"] += len(tables[-1])
         children = [rows for rows, _ in built]
         payloads = []
         edge = op[0] == "edge"
@@ -208,9 +214,25 @@ def produce(tree, b, v, s, m, stats, storage=None):
             return tables[-1], script
         stored = storage.drain(b, stack, len(payloads), canonical, tables[-1],
                                stats["tests"]-before_tests, stats["gates"]-before_gates)
+        # Check the scan identity at every subtree, before its parent
+        # consumes the root table. Count the right table once here
+        # regardless of how often the left return pass calls the reader.
+        delta = storage.totals-before
+        visits = stats["candidate allowance"]-initial_visits
+        occurrences = delta["table rows"]
+        assert occurrences+len(table)+delta["right stored"] == delta["insert misses"]+delta["right rows"]
+        assert delta["right rows"] <= visits and delta["insert misses"] <= visits
+        assert occurrences+len(table) <= 2*visits
+        d, h = (7*b+1).bit_length(), keys.key_limit(b).bit_length()
+        price = 5*d*(6*b)+5*h*(keys.key_limit(b)-(3*b+1))
+        assert delta["table gates"] <= 2*occurrences*price
+        assert delta["stack gates"]+delta["table gates"] <= 5*visits*price
+        storage.totals["subtree checks"] += 1
         return stored, script
 
     _, script = visit(tree)
+    if storage is not None:
+        storage.totals["root stored"] += len(tables[-1])
     assert circuit.count == m*12*v
     suffix = bytes([1, 1, 0, 1, 0])+tape
     output, writes = stream.flush(script, suffix)
