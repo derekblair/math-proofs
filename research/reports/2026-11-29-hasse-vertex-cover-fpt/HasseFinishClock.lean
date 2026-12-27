@@ -126,7 +126,7 @@ theorem exact_run (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B
       let idx : Unknown (Alphabet r) (Fin M) := (k,⟨roundOffset M r j,by simpa using ok⟩)
       let z := visitCell (atLevel v (w+1) F i t) (w+1) (F (i+1)) j k
       obtain ⟨row,c,le,run⟩ := cells i t hit j hj ok k
-      have div := orderedDivide_exact row room h hk i (by omega)
+      obtain ⟨div,_⟩ := orderedDivide_exact row room h hk i (by omega)
         idx coeff zeta hd hz z (shape.cellScratch.visit _ F i t j k)
       exact (run.seq div).congr rfl (observe_eq run le (quotientTicks w)).symm)
   rw [Nat.zero_add] at levels

@@ -29,6 +29,47 @@ noncomputable def cramerInputs (v : Store Reg) (W l : ℕ)
     (x : Unknown (Alphabet r) (Fin M) → ℤ) :=
   orderedInputs (squareIndexEquiv (Alphabet r) (Fin M)) v W l i m d z N x
 
+/-- For a negative ordinary determinant the divisor is negative at
+every level. Only nonzero cells have a second negative operand. -/
+def cramerTicks (w : ℕ) (baseDet value : ℤ) :=
+  finishCellTicks w false false +
+    (if baseDet < 0 then (if value = 0 then 2 else 4)*(w+2) else 0)
+
+theorem cramerTicks_eq (w l y : ℕ) (d : ℤ) :
+    finishCellTicks w (decide ((y : ℤ)*((l+1 : ℤ)*d) < 0))
+        (decide ((l+1 : ℤ)*d < 0)) = cramerTicks w d y := by
+  unfold cramerTicks
+  by_cases hd : d < 0
+  · have neg : (l+1 : ℤ)*d < 0 := mul_neg_of_pos_of_neg (by positivity) hd
+    rw [if_pos hd,decide_eq_true neg]
+    by_cases hy : (y : ℤ) = 0
+    · rw [if_pos hy,hy,zero_mul,decide_eq_false (lt_irrefl (0 : ℤ))]
+      rw [finishCellTicks_signs w false true]
+      simp <;> omega
+    · have neg' := mul_neg_of_pos_of_neg (show 0 < (y : ℤ) by omega) neg
+      rw [if_neg hy,decide_eq_true neg',finishCellTicks_signs w true true]
+      simp <;> omega
+  · have nonneg : 0 ≤ (l+1 : ℤ)*d := mul_nonneg (by positivity) (not_lt.mp hd)
+    rw [if_neg hd,decide_eq_false (not_lt.mpr nonneg),
+      decide_eq_false (not_lt.mpr (mul_nonneg (Int.natCast_nonneg y) nonneg)),Nat.add_zero]
+
+/-- All columns in one ordered system share the same base determinant.
+A negative sign contributes one pass per column and one per nonzero
+replacement. Zero replacements still pay for the divisor. -/
+theorem sum_cramerTicks {ι : Type} (S : Finset ι) (w : ℕ) (d : ℤ) (value : ι → ℤ) :
+    (∑ i ∈ S, cramerTicks w d (value i)) =
+      S.card * finishCellTicks w false false +
+        (if d < 0 then (S.card + (S.filter fun i => value i ≠ 0).card) * (2*(w+2)) else 0) := by
+  by_cases hd : d < 0
+  · have one (i : ι) : cramerTicks w d (value i) =
+        (finishCellTicks w false false + 2*(w+2)) + (if value i ≠ 0 then 2*(w+2) else 0) := by
+      by_cases h : value i = 0 <;> simp [cramerTicks,hd,h] <;> omega
+    simp only [one,if_pos hd,Finset.sum_add_distrib]
+    rw [← Finset.sum_filter]
+    simp only [Finset.sum_const,smul_eq_mul]
+    ring
+  · simp [cramerTicks,hd]
+
 theorem orderedDivide_exact (row : Unknown (Alphabet r) (Fin M) ≃ Row (Alphabet r) (Fin M))
     (room : SampleWidth R B n w u)
     (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B)
@@ -41,7 +82,10 @@ theorem orderedDivide_exact (row : Unknown (Alphabet r) (Fin M) ≃ Row (Alphabe
     let x := fun j : Unknown (Alphabet r) (Fin M) => levelCell D m N l j.2.val j.1
     Runs finishCell (orderedInputs row v (w+1) l i m d zeta N x)
       (v[total ↦ enc (w+1) (levelCell D m N (l+1) i.2.val i.1)])
-      (quotientTicks w (orderedInputs row v (w+1) l i m d zeta N x)) := by
+      (quotientTicks w (orderedInputs row v (w+1) l i m d zeta N x)) ∧
+    quotientTicks w (orderedInputs row v (w+1) l i m d zeta N x) =
+      cramerTicks w (Matrix.of (fun t j => FrameSolve.entry d m j (row t))).det
+        (levelCell D m N (l+1) i.2.val i.1) := by
   intro N x
   let A : Matrix _ _ ℤ := Matrix.of fun t j => FrameSolve.entry d m j (row t)
   let rhs := FrameSolve.scaled m zeta N l x ∘ row
@@ -83,7 +127,9 @@ theorem orderedDivide_exact (row : Unknown (Alphabet r) (Fin M) ≃ Row (Alphabe
   have signB : (u b).getLastD false = decide (den < 0) :=
     sign_enc (abs_lt.mp hden).1.le (abs_lt.mp hden).2
   rw [quotientTicks,signA,signB]
-  exact transferQuotient_exact v hv w y num den div
+  refine ⟨transferQuotient_exact v hv w y num den div,?_⟩
+  rw [ey]
+  exact cramerTicks_eq w l y A.det
 
 theorem orderedDivide_runs (row : Unknown (Alphabet r) (Fin M) ≃ Row (Alphabet r) (Fin M))
     (room : SampleWidth R B n w u)
@@ -97,7 +143,7 @@ theorem orderedDivide_runs (row : Unknown (Alphabet r) (Fin M) ≃ Row (Alphabet
     let x := fun j : Unknown (Alphabet r) (Fin M) => levelCell D m N l j.2.val j.1
     RunsLE finishCell (orderedInputs row v (w+1) l i m d zeta N x)
       (v[total ↦ enc (w+1) (levelCell D m N (l+1) i.2.val i.1)]) (finishCellCost w) :=
-  (orderedDivide_exact row room h hk l hl i d zeta hd hz v hv).le (finishCellTicks_le w _ _)
+  (orderedDivide_exact row room h hk l hl i d zeta hd hz v hv).1.le (finishCellTicks_le w _ _)
 
 theorem sampleDivide_runs (room : SampleWidth R B n w u)
     (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B)

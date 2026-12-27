@@ -2940,3 +2940,5 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.FinishClock.snapshot_eq
 #print axioms HasseCounting.Stack.SampleSweep.FinishClock.ticks_zero
 #print axioms HasseCounting.Stack.SampleSweep.pairedFinish_exact
+#print axioms HasseCounting.Stack.SampleSweep.cramerTicks_eq
+#print axioms HasseCounting.Stack.SampleSweep.sum_cramerTicks
