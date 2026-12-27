@@ -238,6 +238,7 @@ import HasseAntichainClock
 import HasseAntichainNumbers
 import HasseAntichainPolynomial
 import HasseMinorSigns
+import HasseEdgeSigns
 import HasseEdgeClock
 import HasseEmptyClock
 import HasseHaltClock
@@ -377,6 +378,7 @@ open Lean
     `HasseAntichainNumbers,
     `HasseAntichainPolynomial,
     `HasseMinorSigns,
+    `HasseEdgeSigns,
     `HasseEdgeClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
@@ -3393,3 +3395,6 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.adaptive_polynomial
 #print axioms HasseCounting.Stack.Minor.SignRow.tail
 #print axioms HasseCounting.Stack.Minor.visitsSum_tail
+#print axioms HasseCounting.Stack.EdgeSigns.zeros
+#print axioms HasseCounting.Stack.EdgeSigns.negatives
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_grid_step

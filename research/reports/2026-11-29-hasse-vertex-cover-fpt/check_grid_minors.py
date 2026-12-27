@@ -81,12 +81,13 @@ def minors_base(M, c, W):
     return total
 
 
-def minors_extra(M, c, W, P):
-    """Return (one bits, failures) for a table P(row, column).
+def oriented_minors(M, c, P):
+    """Yield (rows, columns, determinant) once per visit on table P.
 
     The appended column of ones and the extra row are both *last*.
     Moving either changes some signs, which affects the one-bit count.
     The empty selection gives M one-by-one augmented determinants.
+    Group masks by size, preserving every visit's matrix orientation.
     """
     @lru_cache(None)
     def det(rows, cols):
@@ -95,20 +96,26 @@ def minors_extra(M, c, W, P):
         return sum((-1)**j * (1 if p is None else P(rows[0], p))
                    * det(rows[1:], cols[:j]+cols[j+1:]) for j, p in enumerate(cols))
 
+    try:
+        for n in range(min(M, c)+1):
+            for cols in combinations(range(c), n):
+                for rows in combinations(range(M), n):
+                    if n:
+                        yield rows, cols, det(rows, cols)
+                    for k in range(M):
+                        if k not in rows:
+                            yield rows+(k,), cols+(None,), det(rows+(k,), cols+(None,))
+    finally:
+        det.cache_clear()
+
+
+def minors_extra(M, c, W, P):
+    """Return (one bits, failures) for a table P(row, column)."""
     bits = failures = 0
-    for n in range(min(M, c)+1):
-        for cols in combinations(range(c), n):
-            for rows in combinations(range(M), n):
-                if n:
-                    ones = popcount(W, det(rows, cols))
-                    bits += ones
-                    failures += ones == 0
-                for k in range(M):
-                    if k not in rows:
-                        ones = popcount(W, det(rows+(k,), cols+(None,)))
-                        bits += ones
-                        failures += ones == 0
-    det.cache_clear()
+    for _, _, value in oriented_minors(M, c, P):
+        ones = popcount(W, value)
+        bits += ones
+        failures += ones == 0
     return bits, failures
 
 

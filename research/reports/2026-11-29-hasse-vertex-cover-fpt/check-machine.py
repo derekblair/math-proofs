@@ -73,6 +73,8 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "pairedReplay", "adaptiveReplay_empty", "adaptiveReplay_bits", "adaptiveReplay_outputs"}
 TARGETS.update(key for group in HEADLINES.values() for key in group)
 COST_PROOFS = {
+               "HasseCounting.Stack.EdgeSigns.zeros",
+               "HasseCounting.Stack.EdgeSigns.negatives",
                "HasseCounting.Stack.Minor.SignRow.tail",
                "HasseCounting.Stack.Minor.visitsSum_tail",
                "HasseCounting.Stack.Minor.zero_minors",
@@ -703,7 +705,7 @@ def source_state():
         "check_successor_clock.py", "check_successor_replay.py", "check_outside_clock.py",
         "check_recursive_clock.py", "check_grid_absolute.py", "check_dot_clock.py",
         "check_grid_pairs.py", "check_row_clock.py", "check_writer_clock.py", "check_sign_clock.py",
-        "clock-predictions.json", "check_empty_clock.py",
+        "clock-predictions.json", "check_empty_clock.py", "check_grid_signs.py",
         "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),
