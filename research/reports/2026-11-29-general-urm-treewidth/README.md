@@ -1048,6 +1048,34 @@ admissible code. The [other groups](URMForestGroups.lean) charge
 both edge decisions, every forget and every admissible join code.
 A failed guard still incurs the full charge.
 
+### Compression updates and row fields (PARTIAL, Lean UNVERIFIED)
+
+The [reference reduction](URMReduction.lean) supplies a sequence of
+vertex names and optional occurrence names. A [deletion circuit](URMForestDelete.lean)
+compares the names against all positions. The matching occurrence
+drives two word selectors. The [endpoint switches](URMForestRedirect.lean)
+choose its other vertex and substitute it in every port, including
+ports of disabled occurrences. Removing an isolated vertex changes
+only its mask bit. Each removal shortens the vertex list by one, so
+[replay](URMForestReplay.lean) uses exactly $v$ rounds on $v$ vertex
+positions, padding with idle commands. [Reading the result](URMForestReadFrame.lean)
+recovers both masks and all endpoints. Choosing the commands remains
+unpriced.
+
+A [lower count](URMForestAddress.lean) produces an address for each
+bag slot and each surviving occurrence in original identifier order.
+The final count gives the length. [Column switches](URMForestGather.lean)
+read the unique enabled source at each lower address and leave
+zero beyond the length. The [endpoint tag](URMForestPorts.lean)
+selects either the full bag or the surviving private block.
+The [four columns](URMForestColumns.lean) contain the bag flags and
+indices, the occurrence flags and indices, and the two endpoints
+separately. [Reading the columns](URMForestReadColumns.lean)
+preserves all fields in order. [The emitted entry](URMForestGatherEntry.lean)
+uses the two varying lengths from the size words and the computed
+projection sign. A failed scan runs idle rounds with empty masks
+and discards the entry.
+
 The [table traversal](URMForestAcross.lean) preserves multiplicity.
 [Forest.build_eq](URMForestProducer.lean) preserves the ordered
 script and old counters. [Forest.read_eq](URMForestInput.lean)
@@ -1060,25 +1088,35 @@ displayed bound, with a possibly larger $k$. See the
 [signed report](SIGNED-COUNTING.md) for the formulas.
 
 The full bit-time proof remains written only. Open costs include
-generating, testing and ordering the codes, routing words and
-masks, compression, renumbering endpoints and occurrence names,
-gathering the fields, local values, constant banks, control, storage
-and wire access. The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
+generating, testing and ordering the codes, supplying input words
+and masks, selecting the compression commands, constructing local
+values and constant banks, and implementing control, variable-length
+transfers, storage and wire access. The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
 is updated. The 44-page PDF at `e4c75fa0895d` awaits a coordinator rebuild.
 
 ### Finite checks
 
 The [projection](urm-projection-audit.py), [guard and score](urm-matching-audit.py)
 and [rank](urm-reindex-audit.py) tests include tied values, repeated
-pins, disabled positions and counter boundaries. The [combined
-replay](urm-trial-audit.py) runs the local circuits on 13 trees
-through the linked program. The 2,160 groups incurred 17,539,930
-trial gates, including work on 1,673 scans discarded by matching
-guards. The Python reference omits inactive slots from the count
-and orders occurrences by score. Of 2,042 raw rows, 520 differed.
-The ordered canonical rows, decisions, signs, normalized scripts
-and 2,535,957 linked bits all agreed. The checks share the join
-generator, contraction, canonicalization and linking routines.
+pins, disabled positions and counter boundaries. The [compression
+audit](urm-compression-audit.py) compared 384 logs with scalar
+substitution at every round and checked the final live forest by
+separate contraction. The [gathering audit](urm-gather-audit.py)
+compared the columns with sorted indexing on 1,146 cases, including
+257 with parallel occurrences.
+
+The [combined replay](urm-trial-audit.py) runs the local circuits
+on 13 trees through the linked program. Its 2,160 groups used
+31,314,148 trial gates, including work on 1,673 scans discarded by
+matching guards. Of 2,042 raw rows, 520 differed from the Python
+reference. Recounting ranks on live tokens alone explained 333,
+stable score order alone explained 157 and applying both explained
+30. All then matched with the same vertex names, orientations and
+flags, before canonicalization. The ordered canonical rows,
+decisions, signs, normalized scripts and 2,535,957 linked bits
+agreed. The checks share join generation, canonicalization and
+linking. The [verification record](../../../VERIFY-197.md)
+distinguishes this replay from the pending Lean check.
 
 [Numeric pin tests](urm-class-audit.py) reconstructed 60,640 chains
 and compared 888,608 guards on matching restrictions. The [forest
