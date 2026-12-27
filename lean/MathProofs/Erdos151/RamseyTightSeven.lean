@@ -43,6 +43,7 @@ private theorem tight_group (h : Rows A L) (t : (blank L).card = 7)
   have strict := sum_lt_sum line ⟨i,mem_univ _,lt_of_le_of_ne (line i (mem_univ _)) ne⟩
   rw [← mul_sum,← Frozen.private_total,sum_add_distrib,← mul_sum,
     ← links_groups (group_partition L),sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at strict
+  change 24 * (once L).card < 6 * links A (once L) (blank L) + 6 * (mass A (blank L) + 26) at strict
   omega
 
 theorem no_tight_seven (h : Rows A L) (m : mass A univ = 252) (t : (blank L).card = 7)

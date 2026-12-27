@@ -35,7 +35,9 @@ theorem low_set (h : Rows A L) (c : CoversBlanks A L) (t : (blank L).card = 8)
     have ne : (neighborsIn A (blank L) x).card ≠ 2 := fun e => out (mem_filter.mpr ⟨m,e⟩)
     omega
   have eq := links_add (G := A) (U := blank L) (show Disjoint (blank L \ X) X from sdiff_disjoint)
-  rw [sdiff_union_of_subset sub,links_self,links,links,sum_congr rfl hi,sum_congr rfl lo,
+  rw [sdiff_union_of_subset sub,links_self] at eq
+  unfold links at eq
+  rw [sum_congr rfl hi,sum_congr rfl lo,
     sum_const,sum_const,smul_eq_mul,smul_eq_mul] at eq
   have := card_sdiff_add_card_eq_card sub
   have floor := (edge_bounds 3 (by decide) h.blanks).2

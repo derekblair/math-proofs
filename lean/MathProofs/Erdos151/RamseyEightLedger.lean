@@ -28,7 +28,7 @@ theorem LowSet.missed_group (u : LowSet A L X) (m : x ∈ blank L) :
     Nat.one_le_iff_ne_zero.mpr (all a)
   have cost := sum_le_sum each
   rw [sum_const,smul_eq_mul,card_univ,Fintype.card_fin,private_sum] at cost
-  have dis : Disjoint (blank L) (once L) := (disjoint_union_left.mp (parts L).2).1
+  have dis : Disjoint (blank L) (once L) := (disjoint_union_left.mp (Frozen.parts L).2).1
   have room := links_mono (G := A) (U := {x}) (subset_univ (blank L ∪ once L))
   rw [links_flip,links_split dis,links_flip A univ] at room
   simp only [links,sum_singleton] at room

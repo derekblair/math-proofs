@@ -92,6 +92,7 @@ theorem LowSet.touch_high (u : LowSet A L X) (i : x ∈ blank L \ X)
 theorem LowSet.double_label (u : LowSet A L X) (j : z ∈ twice L) :
     L z = smallMarks L := by
   obtain ⟨a,b,ne,lab⟩ := card_eq_two.mp (mem_filter.mp j).2
+  by_contra different
   have hit : ¬ Silent A L z := by
     intro no
     obtain ⟨size,cost⟩ := u.rows.silent_cost ne lab no
@@ -100,8 +101,15 @@ theorem LowSet.double_label (u : LowSet A L X) (j : z ∈ twice L) :
     have := u.places.1
     have := u.payment a
     have := u.payment b
-    omega
-  by_contra different
+    have sa : (group L a).card = 2 := by omega
+    have sb : (group L b).card = 2 := by omega
+    apply different
+    apply eq_of_subset_of_card_le
+    · rw [lab]
+      exact insert_subset (mem_filter.mpr ⟨mem_univ _,sa⟩)
+        (singleton_subset_iff.mpr (mem_filter.mpr ⟨mem_univ _,sb⟩))
+    rw [u.small_size]
+    exact (show (L z).card = 2 from (mem_filter.mp j).2).ge
   have high (y) (m : y ∈ blank L) (e : A.Adj z y) : y ∈ blank L \ X :=
     mem_sdiff.mpr ⟨m,fun i => different (u.touch_low i j e)⟩
   obtain ⟨y,v⟩ := card_pos.mp (show 0 < (neighborsIn A (blank L) z).card from
