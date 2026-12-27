@@ -1027,14 +1027,24 @@ zeroes. Insertion places the new pin before the old occurrences.
 A join uses the left then right occurrence blocks. The active
 coordinates name every pin exactly once.
 
-The [product](URMCodeProduct.lean) traverses one block per digit
-with the suffix varying fastest. Its strict order agrees with the
-padded arrays in [Program.enumerate](URMProgram.lean). A shared
-counter generates the digit words. The [bit list](URMCodeTape.lean)
-holds every proposal before filtering. Reading it recovers the
-whole list and preserves any suffix, including when the record
-width is zero. The [sweep](URMCodeSweep.lean) keeps the passing
-positions in order.
+The [counter](URMCodeClock.lean) counts the enable bits once to
+get the largest digit. From all zeroes, emit a padded array and
+advance the registers from right to left. A [blank](URMCodeWheel.lean)
+passes the carry. A live digit holds without carry. With carry,
+it increments or wraps to zero and passes the carry.
+The [suffix argument](URMCodeCycle.lean)
+gives a full run for each leading digit. The [trace](URMCodeTrace.lean)
+therefore agrees with the [product](URMCodeProduct.lean) in
+[Program.enumerate](URMProgram.lean) order. The first carry out
+ends the run, including on a completely blank layout.
+
+Each [stream](URMCodeStream.lean) starts every padded record with
+one and ends the list with zero. The [field decoder](URMCodeTape.lean)
+uses the inverse pin addresses. Reading preserves any suffix,
+including when the record width is zero. The [sweep](URMCodeSweep.lean)
+tests the raw stream and sends just the passing positions to a
+[second stream](URMCodeCompact.lean) in order. The reader recovers
+the membership proofs without a second test.
 
 The [rank test](URMCodeDensity.lean) counts strictly smaller pins
 with multiplicity and compares each result with the proposed
@@ -1045,11 +1055,11 @@ coverage. The [two filtered lists](URMCodeAdmission.lean) agree
 with the reference lists position by position. This matters when
 two codes produce the same destination.
 
-For $p$ pins in $h$ positions each group tests $(p+1)^p$ proposals
-and writes and reads $hd$ bits per proposal. The [allowance](URMCodeAllowance.lean)
-covers the digit bank, even when no proposal passes, and all tests
-and transfers. The gate count and transfer allowance enter both
-walk bounds once per preparation.
+With $p$ pins in $h$ positions and $d$ bits per register,
+$N=(p+1)^p$ proposals cost $5hd+Nh(10d+6)$ generation gates.
+If $M$ pass, the two streams move $(N+M)(hd+1)+2$ bits each way.
+The [allowance](URMCodeAllowance.lean) covers both terminators,
+including on an empty admission list.
 
 ### Projection, rank indices and local guards (PARTIAL, Lean UNVERIFIED)
 
@@ -1134,16 +1144,18 @@ script and old counters. [Forest.read_eq](URMForestInput.lean)
 identifies the complete result with `Allocation.run` on any input
 string. [Forest.scan_solver](URMForestSolver.lean) transfers the
 optimum, histogram and indexing results on valid encodings under
-the same weight and mask hypotheses. [Forest.uniform_scans](URMForestUniform.lean)
-includes the [trial allowance](URMForestTrialCost.lean) and rank
-code costs in the displayed bound, with a possibly larger $k$. See the
-[signed report](SIGNED-COUNTING.md) for the formulas.
+the same weight and mask hypotheses. [Forest.prepare_bounds](URMForestInput.lean)
+bounds both counters accumulated in the producer. Alongside
+the per-visit allowance in `Forest.uniform_scans`, the new
+[Forest.uniform_metered](URMForestUniform.lean) uses the actual
+gate and transfer totals for both walks. The [signed report](SIGNED-COUNTING.md)
+gives the formulas.
 
-The full bit-time proof remains written only. Open costs include
-building the pin layout, controlling the product and filter,
-routing other input fields, constructing local values and the
-remaining constant banks, and implementing variable-length
-transfers, storage and wire access.
+The full bit-time proof remains written only. The model assumes
+fixed pin positions and free wiring and fan-out. Open costs include
+list control, routing other inputs, local values, the remaining
+constant banks, other variable-length transfers, storage and
+wire access.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
 is updated. The 44-page PDF at `e4c75fa0895d` awaits a coordinator rebuild.
 
@@ -1160,17 +1172,21 @@ The [gathering audit](urm-gather-audit.py)
 compared the columns with sorted indexing on 1,146 cases, including
 257 with parallel occurrences.
 
-The [code audit](urm-code-audit.py) compared 12,447 proposals with
-gap insertion and merging of two chains. It recovered all thirteen
-weak merges of two ordered pairs below one shared label. In the [combined replay](urm-trial-audit.py)
-on 13 trees, 461 of 38,541 proposals passed. The generator wrote
-925,763 bits and the reader recovered every field. In 96 insertion
+The [code audit](urm-code-audit.py) checked 62 mask and width
+combinations, nine final carries at maximum digits and 567
+framing cases. It compared 12,447 proposals with the Cartesian
+product and the passing lists with gap insertion and two-chain
+merging. It recovered all thirteen weak merges of two ordered
+pairs below one shared label. In the [combined replay](urm-trial-audit.py)
+on 13 trees, 461 of 38,541 proposals passed. The two streams used
+964,659 and 10,453 bits respectively in each direction. In 96 insertion
 groups array order differed from the older Python gap order.
 Both orders were checked through linking. The table pass used
 81,978 key comparisons in array order and 81,990 in gap order.
-Each run of 2,160 groups used 116,396,816 gates, including
-34,080 for the digit banks, 75,455,983 for admission and
-11,989,791 for compression.
+Each run of 2,160 groups used 126,765,525 gates. Counting the
+enables took 33,935, advancing the counter 10,368,854, admission
+75,455,983 and trials 40,906,753. The trials included 11,989,791
+compression gates.
 All 26 failed forest tests cleared nonempty retained masks.
 The total includes work on 1,673 scans discarded by matching guards.
 Of 2,042 raw rows, 520 differed from the Python reference.
