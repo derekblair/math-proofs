@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 39 draft) | `32b3b421402e8eaa92c2cab103322ac19c5620f270912c95898dcf35f2fea9d0` |
+| [paper.tex](paper.tex) (tranche 39 draft) | `1c69c464815bd82419eee92e05f66c8ba51413c0c424b5869b069797777926ed` |
 | [paper.pdf](paper.pdf) (tranche 38) | `1d36116f02966fa012a8c908a86d99713a1b01e5871b66a7d7def9e3685a905b` |
 
 ## Citation
@@ -238,5 +238,7 @@ The [cost draft](../../lean/MathProofs/HasseJump/CountPreparationTime.lean) star
 **PARTIAL and UNVERIFIED.** The [window compiler](../../lean/MathProofs/HasseJump/CountWindowRun.lean) keeps a row for each state and each score in a finite spanning set $H$. It takes the original signed weights. On a two-element chain whose cover has weight $-2$, both the empty set and the singleton are feasible. In score order from $-2$ to $2$ the histogram is $(1,0,1,0,0)$. There is only one linear extension.
 
 For each prefix the [histogram](../../lean/MathProofs/HasseJump/CountHistogram.lean) computes one memory and reads all requested scores in order. Repeated entries are allowed. Each column supports ranking and recovery of the subsets in that bin. Unit weights give counts for sizes $0$ through $n$. A signed input can use the full interval bounded by the sum of absolute weights, which can be exponentially large in the binary input size.
+
+The [sparse version](../../lean/MathProofs/HasseJump/CountWindowSparse.lean) takes either zero or one weight from each matrix row and keeps distinct sums. This gives the smallest window satisfying the recurrence's spanning hypothesis. A matrix with just one nonzero entry $-2^{101}$ needs only two internal scores. The window can still contain unattainable scores and can be exponentially large in the worst case.
 
 The [time bound](../../lean/MathProofs/HasseJump/CountWindowTime.lean) for a prepared program is $C((w+2)^{73(w+1)}(n+|H|+m+|u|+1))^e$ for Hasse treewidth $w$, $m$ requests and query argument $u$. The machine cost of generating the full program is open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-39-drafts), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_window_replay.py) and [finite checks](../../VERIFY-196.md#tranche-39-checks).

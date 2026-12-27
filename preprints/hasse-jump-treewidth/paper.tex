@@ -2449,9 +2449,36 @@ $n+1$ counts in order (\lean{Window.bySize\_eq}). For signed binary
 input one can take the integers from $-M$ to $M$ in order, with
 $M=\sum_{x,y}|v(x,y)|$ over the whole matrix
 (\lean{Window.byScore\_eq}). This list can be exponentially long in
-the binary input size. A smaller supplied spanning set is allowed.
-The cost of generating the program from the raw input remains open
-for the full window.
+the binary input size.
+
+\begin{corollary}[Draft for sparse scores]
+There is a least window satisfying \lean{Sheets.Spans}. One can
+generate it without visiting the intervening integers.
+\end{corollary}
+
+\begin{proof}
+Start with $\{0\}$. For each matrix row $x$ replace the current set
+$D$ by the distinct sums
+\[
+  \{a+b : a\in\{0\}\cup\{v(x,y): y\in V\},\ b\in D\}.
+\]
+Each relation of outdegree at most one contributes zero or a single
+entry per row, so its score occurs in the final set. Conversely,
+choose no arc for a zero contribution and one witnessing arc for
+each nonzero contribution. The rows have distinct tails. Their
+union has outdegree at most one and realizes the sum
+(\lean{Window.mem\_sparse}). Hence the set spans and is contained
+in every spanning set (\lean{Window.sparse\_span},
+\lean{Window.sparse\_le}). Use it as the internal set for any
+requested list (\lean{Window.bySparse\_eq}).
+\end{proof}
+
+For a matrix whose only nonzero entry is $-2^{101}$ the least window
+has two elements. It can include scores with no feasible subset,
+since the construction allows noncovers. The worst case still has
+exponentially many sums, for example with a different power of two
+in each row and zeros elsewhere. The machine cost of generating the
+window program from the raw input remains open.
 
 \subsection{A linear expression for the lower bound (tranche 28, unverified)}
 \label{sec:thin}
