@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 48 is PARTIAL and UNVERIFIED.** The [draft](#tranche-48-drafts) starts with a named directed expression that may contain shortcuts. It charges construction of the path order and its cover expression before counting, indexing and optimal list recovery. The [verification record](../../VERIFY-196.md#tranche-48) separates the finite checks from the pending bakkie audit. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 48. The [PDF](paper.pdf) is the coordinator's 56-page tranche 42 render at `498db6e48144`.
+**Tranche 49 is PARTIAL and UNVERIFIED.** The [draft](#tranche-49-drafts) charges the reduction from thin Hitting Set to a height-two order with a supplied linear expression. It treats the jump number and an optimal list separately. The lower bound assumes hardness of the source in the same model. The [verification record](../../VERIFY-196.md#tranche-49) distinguishes finite checks from the pending bakkie audit. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 49. The [PDF](paper.pdf) is the coordinator's 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -316,3 +316,13 @@ The [first scan](../../lean/MathProofs/HasseJump/DagOrder.lean) computes strict 
 For a request of size $s$, the [query bounds](../../lean/MathProofs/HasseJump/DagQueryTime.lean) are polynomial in $s+g(p)$ for the histogram and jump number, and in $s+g(p+2)$ for the conditioned histogram, the binary walks and optimal lists. The [invariance result](../../lean/MathProofs/HasseJump/DagInvariance.lean) allows different tapes and palettes if reachability on the numbered vertices agrees. A valid optimal index selects one list per maximum bump set. Multiple extensions can have that same set.
 
 The caller supplies a valid expression listing every vertex. A diagonal test checks acyclicity under these hypotheses. Finding or parsing an expression is outside the result. See the [proof map](../../lean/docs/hasse-jump.md#tranche-48-drafts), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-48-replay) and [verification record](../../VERIFY-196.md#tranche-48).
+
+## Tranche 49 drafts
+
+With no rows, the empty family admits an empty hitting word. A family containing an empty set does not. Both inputs give the same two-vertex order, the same eight instructions and jump number zero. This is why the [reduction](../../lean/MathProofs/HasseJump/ThinMachine.lean) keeps the original table and its two dimensions while calling the solver.
+
+With $q$ rows and $m$ sets, one [linear expression](../../lean/MathProofs/HasseJump/ThinQuery.lean) on $8q+7$ colours describes both the directed covers and the undirected Hasse graph. Its $L$ instructions and $N$ vertices satisfy $N+L+1\le 98(q+m+1)^8$. In the directed case the [tape and its dimensions](../../lean/MathProofs/HasseJump/ThinDirected.lean) also determine the order matrix.
+
+The [value test](../../lean/MathProofs/HasseJump/ThinProjection.lean) compares the jump number with a target computed from the table. Given any optimal list, the [word decoder](../../lean/MathProofs/HasseJump/ThinWord.lean) reads the surviving witness pairs and checks the resulting word against every set. Both procedures use one call and polynomial overhead. A $2^{o(k\log k)}$ factor times a polynomial in the input size would therefore give a $2^{o(q\log q)}$ factor for the source problem. The [conditional result](../../lean/MathProofs/HasseJump/ThinTime.lean) takes source hardness as a premise. Deriving it from ETH in the formal model remains open.
+
+See the [proof map](../../lean/docs/hasse-jump.md#tranche-49-drafts), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-49-replay) and [verification record](../../VERIFY-196.md#tranche-49).
