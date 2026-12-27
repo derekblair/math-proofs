@@ -84,7 +84,8 @@ theorem emitBlock_exact {ticks : Fin M → ℕ} (values : Fin M → ℤ) (h : Em
         simp [u,v,pendingBlock,Function.update_apply,hx]
       rw [e] at mv
       refine (Runs.again test ((solve k).seq mv) (ih (by omega))).congr rfl ?_
-      rw [Finset.sum_range_succ,slotTicks W ticks i,dif_pos (show i < M from hi)]
+      rw [Finset.sum_range_succ]
+      simp only [slotTicks,dif_pos (show i < M from hi)]
       unfold k
       omega
   have copy := copyAll_runs (X := work 10) (Y := work 34) (T := work 35)

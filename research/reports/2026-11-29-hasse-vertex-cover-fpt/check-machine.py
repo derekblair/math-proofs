@@ -351,6 +351,7 @@ def check_markers(output):
         "Matched the standalone flow clock with zero, short, exact and spare fuel.",
         "Passed the proper-core prefix comparison at the eleven-transition offset.",
         "Passed the original 49-point grid and reached the unary square of 66283.",
+        "Matched sixteen offset clocks, six signed quotients and three positive frame clocks.",
         "Matched six point clocks to the two sweeps through interpolation.",
     }
     if len(messages) != len(set(messages)) or not anchors.issubset(messages):

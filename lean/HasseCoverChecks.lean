@@ -31,6 +31,7 @@ import HasseSweepTime
 import HasseRootSetup
 import HasseGridVisits
 import HasseGridDrains
+import HasseFinishClock
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -892,6 +893,24 @@ def solvedCell : Bool :=
       (cost + SystemTables.finishCost 2 9 1 + finishCellCost 9) s
       (Function.update s .total (enc 10 24))
 
+/-- Make the body duration depend on the digits. Include the empty
+alphabet, an all-zero sweep and tuples rejected by the degree test. -/
+def offsetClock (M r : ℕ) : Bool :=
+  let s := initial [(.work 10,unary M),(.work 11,unary r),(.work 25,[false,true])]
+  let body := Flow.seq (copyAll (SampleSweep.Reg.work 3) (.work 21) (.work 23))
+    (dropAll (.work 21))
+  let ticks := bankTicks M r fun j => 3*((Odometer.tuple M r j).sum+r)+3
+  match runObserved (bankSweep body) ticks s with
+  | some (v,n) => n == ticks && observed.all (fun k => v k == s k)
+  | none => false
+
+def signedCell (q y : ℤ) : Bool :=
+  let s := initial [(.a,enc 7 (q*y)),(.b,enc 7 y)]
+  let target := initial [(.total,enc 7 q)]
+  match runObserved finishCell (finishCellCost 6) s with
+  | some (v,n) => n == quotientTicks 6 s && observed.all (fun k => v k == target k)
+  | none => false
+
 /-- Start with the unshifted scalar 4 and initial bank [6,1]. Preserve
 the caller's active word, scalar and bank suffixes across the whole loop. -/
 def finishedFrame (steps : ℕ) (answer : ℤ) : Bool :=
@@ -899,12 +918,19 @@ def finishedFrame (steps : ℕ) (answer : ℤ) : Bool :=
     (.work 0,cellWords 12 [1]),(.work 10,unary 1),(.work 11,unary 1),
     (.work 19,ulist [3]),(.work 20,cellWords 12 [(steps : ℤ)+1,-5]),
     (.work 24,cellWords 12 [-13]),(.work 25,cellWords 12 [7,-1])]
-  let s := Function.update (Function.update base (.work 24) (cellWords 12 [4,-13]))
-    (.work 25) (cellWords 12 [6,1,7,-1])
+  let v := Function.update base (.work 24) (cellWords 12 [4,-13])
+  let s := Function.update v (.work 25) (cellWords 12 [6,1,7,-1])
+  let F : ℕ → (Alphabet 1 → ℕ) → Fin 1 → ℤ := fun i x _ =>
+    let rows : List (List ℤ) := [[6,1],[48,6],[240,24]]
+    (rows.getD i []).getD (x (.inr ())) 0
   let build := SystemTables.measureCost 1 1 + SystemTables.populateCost 2 (pairedCost 11 1 1 1 2 2)
   let cost := max (build + SystemTables.finishCost 2 11 steps) (Dot.cost 11 1 1 1 2)
-  check SystemTables.pairedFinish (operandCap 1 1 11 steps cost) s
-    (Function.update base .total (enc 12 answer))
+  let ticks := pairedFinishTicks (M := 1) (r := 1) cost 11 steps v F
+  let target := Function.update base .total (enc 12 answer)
+  let cap := operandCap 1 1 11 steps cost
+  match runObserved SystemTables.pairedFinish cap s with
+  | some (u,n) => n == ticks && n ≤ cap && observed.all (fun k => u k == target k)
+  | none => false
 
 /-- A one-slot recursive call with active-first targets. No initial
 scalar or bank is supplied for this call. Preserve older stack suffixes.
@@ -1668,9 +1694,13 @@ def censusWords (m : ℕ) : List (List ℕ) :=
     throw <| IO.userError "paired CE and PC entries, replacement and restoration"
   unless Positive.scalarCell && Positive.solvedCell do
     throw <| IO.userError "paired traversal or successor quotient"
-  unless Positive.finishedFrame 0 24 && Positive.finishedFrame 2 320 do
+  unless (List.range 4).all (fun M => (List.range 4).all (Positive.offsetClock M)) &&
+      ([-3,0,3] : List ℤ).all (fun q => [2,-2].all (Positive.signedCell q)) do
+    throw <| IO.userError "variable offset timing or signed quotient timing"
+  unless Positive.finishedFrame 0 24 && Positive.finishedFrame 1 96 &&
+      Positive.finishedFrame 2 320 do
     throw <| IO.userError "positive frame, quotient or restoration of older banks"
-  IO.println "Passed paired entries, both tables, a successor cell and zero- and two-step frames."
+  IO.println "Matched sixteen offset clocks, six signed quotients and three positive frame clocks."
   unless Positive.recursiveFrame [] 1 && Positive.recursiveFrame [-1,1] 0 &&
       Positive.recursiveFrame [0,1] 4 && Positive.recursiveFrame [2,0] 12 &&
       Positive.recursiveFrame [1,1,1] 192 && Positive.recursiveFrame [3,1] 320 do
