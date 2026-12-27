@@ -206,12 +206,11 @@ claimed.
 
 ## Formalization status
 
-**Tranche 58 is PARTIAL, UNVERIFIED.** The proposed
-[one-edge grid calculation](#nonlinear-inspection-costs) now accounts
-for all opposite pairs and all exceptional points. One positive bit
-sum still needs a Lean proof. The [literal replay statements](HasseEdgeReplay.lean)
-give explicit answers and the first successful doubling budgets for
-both controllers without that equality. A complete unmodified run
+**Tranche 59 is PARTIAL, UNVERIFIED.** The proposed
+[one-edge clock proofs](HasseEdgeExact.lean) now include the
+[positive bit sum](#positive-bit-counts) and state the exact thresholds
+for both controllers without a numerical hypothesis. The proof of
+that sum requires large kernel reductions. A complete unmodified run
 through interpolation and halt remains unobserved. The Lean checks
 and [paper](../../../preprints/hasse-vertex-cover-fpt/paper.tex)
 rebuild await bakkie.
@@ -1266,7 +1265,7 @@ lists the pending checks. A literal interpolation through halt remains open.
 
 ### Nonlinear inspection costs
 
-**Tranche 58 is PARTIAL, UNVERIFIED.** At the 60,555,267 common
+At the 60,555,267 common
 retained points $t=2,\ldots,60555268$, let $S$ count the inspections
 of the 321-bit words. The [affine calculation](HasseEdgeLines.lean)
 covers 366 visits per point and gives $S=2961841881949+R$.
@@ -1295,10 +1294,30 @@ within each batch. This gives 7,776 pairs and 10,107 singles.
   counts in 32-bit fields. Reduction modulo $2^{32}-1$ adds these
   counts when the whole sum fits.
 
-The [Python calculation](check_edge_tails.py) groups identical normalized
-jobs into 9,970 ranges. Its prediction $Q=37278589560845$ remains the
-numerical premise for [all eight exact thresholds](HasseEdgePacked.lean).
-The field widths alone give the [tighter interval](HasseEdgeTailBounds.lean)
+### Positive bit counts
+
+For a polynomial $f$ and $q=2^w$, write $P(f)=\sum_{i=0}^{B-1}q^if(i)$.
+The [initializer](HasseGridGeometric.lean) telescopes the shifted sum to get
+
+$$(q-1)P(f)=q^B f(B)-f(0)-qP(\Delta f).$$
+
+The degree drops at every step until the difference vanishes.
+This initializes a block of 16,384 fields from endpoints. A second
+difference table advances whole blocks. The [interval proof](HasseEdgeSlices.lean)
+also handles a short first block and an empty interval. The count
+splits into 16 slices per job, starting a fresh table at each boundary.
+
+Each [certificate](HasseEdgeCertificates.lean) contains the polynomial,
+first point and 16 proposed counts. The source compares the whole ordered
+job list with the uncancelled codes and uses a separate kernel decision for
+each slice. It compares the full natural count with a 29-bit entry.
+The [smallest group](HasseEdgeProof63.lean) has one job and three empty
+batches. The [total](HasseEdgePositiveTotal.lean) combines all 256 batches.
+The [Python check](check_edge_certificates.py) can reuse equal jobs.
+It has 9,970 distinct ranges for 10,107 occurrences. The proposed
+$Q=37278589560845$ gives $R=186901709434827$ and $S=189863551316776$.
+These Lean reductions await verification. Independently, the
+[field widths](HasseEdgeTailBounds.lean) give
 $152584961755931\le S\le230547687755321$.
 
 ### Literal replay budgets
@@ -1316,9 +1335,15 @@ checks the halted store. The exponents use the inspection bounds only.
 | 5 | 60 | 3,470 | 1,030 of 1,045 |
 | 6 | 360 | 3,472 | 1,030 of 1,046 |
 
-The [verification record](../../../VERIFY-187.md#tranche-58-nonlinear-inspections-and-replay-budgets)
-separates the independent numerical checks, the pending kernel checks
-and the outstanding literal observation.
+The proposed [literal cutoffs](HasseEdgeLiteral.lean) specify the result
+at every budget. Write $p$ for the [paired time](clock-predictions.json).
+The adaptive time is $p+11$. The standalone call returns after $p-o$
+steps, discounting its private halt. For three through six labels,
+$o$ is 4,810, 9,323, 18,074 and 34,024 respectively. Interpolation
+returns 3, 6, 10 and 15 before multiplication by the factorial of the
+number of isolates. These are deductions from traces. The
+[verification record](../../../VERIFY-187.md#tranche-59-positive-bit-counts-and-literal-cutoffs)
+distinguishes them from a run observed through halt.
 
 ## Near-optimal jump score histograms
 
