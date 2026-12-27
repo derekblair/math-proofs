@@ -10,6 +10,32 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 5355c1beb152 (math-formalize43-197)
+
+**PARTIAL. Lean UNVERIFIED.** The worktree was clean. Fetch and
+fast-forward confirmed the draft head at
+`5355c1beb1522863ac48251d4d673207bb8d2af3`.
+
+### Inspection before the increment
+
+The initial source check found 462 modules, 590 local imports in
+driver order, 2,212 distinct axiom queries and no whole-word
+`sorry`, `sorryAx`, `admit`, `native_decide` or `axiom`.
+I traced the four earlier [rank-loss findings](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+through their inputs. The strict lower count in `indexed_count`
+ranges over the full token type even when the image is restricted.
+`row_count` uses active bag pins and every edge pin. In `entry_loss`
+the terminals are fixed and only the edge image can shrink.
+`combine_loss` removes the resize and emission maps and uses
+the length of the sorted union from `exposed_values`. The bound
+and the sign are both needed in `projected_mass`. These four
+findings remain pending fresh verification on bakkie.
+
+At the starting head, [insertion](research/reports/2026-11-29-general-urm-treewidth/URMTableSearch.lean)
+decoded a complete payload, re-encoded it as a local bit list,
+compared that list with the query and then saved the marked list.
+The target here is to remove the local record buffer on this path.
+
 ## Successor from cba6248b6fbc (math-formalize42-197)
 
 **PARTIAL. Lean UNVERIFIED.** The worktree was clean. Fetch and
