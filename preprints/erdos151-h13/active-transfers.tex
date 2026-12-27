@@ -3749,7 +3749,7 @@ impossible.
 
 \section*{Count after excluding nineteen (Section 297)}
 
-At $126$ edges Section 273 already requires forty incidences.
+At $126$ edges Section 272 already requires forty incidences.
 Each of the other four counts drops by one. The replay
 \texttt{two\_triples.py} checks the comparisons and separately
 enumerates candidate edges on the seven doubles. The long test
@@ -3839,8 +3839,11 @@ $w=M\le46$, whereas repetition requires $w\ge47$.
 
 \paragraph{One triple (Sections 303--304).}
 For $p=18$ we have $u=10$. Keep the term $a(2-i)$ at $x$.
-Its $a$ neighbors are independent. Each remaining double sees
-at most $2+i$ of them by the common neighbor bound of Section 189.
+Its $a$ neighbors are independent. For each remaining double,
+repeat the deletion of Section 189. The two closed neighborhoods
+cover at least $34-22=12$ vertices and have sizes summing to
+at most $(6+i)+8$. Thus the double sees at most $2+i$ of the
+neighbors of $x$.
 Thus $\sum_{y\in H(x)}n(y)\le a+(9-a)(2+i)$, giving
 \[
    B\ge3a-(9-a)(2+i),\qquad 7M+a(2-i)+3B\le290 .
@@ -3860,7 +3863,7 @@ Every entry is positive. This excludes the last case.
 
 \section*{Remaining tests (Section 305)}
 
-Section 273 already requires forty incidences at $126$ edges.
+Section 272 already requires forty incidences at $126$ edges.
 At each of $127$ through $130$ edges we remove $(6,17,39)$ and
 $(6,18,39)$. The replay \texttt{six\_floor.py} checks the arithmetic
 and also bounds the edges for distinct pairs by grouping them

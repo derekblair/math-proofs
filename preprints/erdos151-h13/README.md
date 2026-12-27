@@ -8,7 +8,7 @@
 
 [Sections 298–305](paper.md) exclude both remaining cases at six blanks and 39 incidences. With eleven doubles or nine doubles and one triple, the ordered weight must reach 44. Distinct double labels give too few edges, since two disjoint pairs determine the label of any common double neighbor. Repeating a label raises the required weight. Keeping the actual degrees in the outside count rules out this higher weight.
 
-The [conditional theorem](../../lean/MathProofs/Erdos151/RamseySixFloor.lean) removes two combinations at each of 127–130 edges. Section 273 already covers 126 edges. The long test retains **1,502** scalar combinations in source, or **1,483** with the earlier external eight-blank exclusions. These are necessary conditions only. The [independent replay](checks/README.md#six-blanks-force-forty-incidences) also counts possible edges using the fifteen perfect matchings of the six marks. See the [verification record](../../VERIFY-179.md#tranche-58-2026-12-27) for the pending Lean audit. Earlier checkpoints follow.
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseySixFloor.lean) removes two combinations at each of 127–130 edges. Section 272 already covers 126 edges. The long test retains **1,502** scalar combinations in source, or **1,483** with the earlier external eight-blank exclusions. These are necessary conditions only. The [independent replay](checks/README.md#six-blanks-force-forty-incidences) also counts possible edges using the fifteen perfect matchings of the six marks. See the [verification record](../../VERIFY-179.md#tranche-58-2026-12-27) for the pending Lean audit. Earlier checkpoints follow.
 
 ## Two triples and seven doubles
 

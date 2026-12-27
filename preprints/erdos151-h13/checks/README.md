@@ -725,7 +725,7 @@ Run `python3 -IB six_floor.py` here with assertions enabled. The [replay](six_fl
 | 11 | 1,365 | 19 | 38 | 38 | 44 |
 | 9 | 5,005 | 14 | 40 | 42 | 44 |
 
-The census compares the cases remaining after [rounded.py](rounded.py) and later restrictions with a direct application of the scalar formulas to the same [initial inventory](count_triples.py). The two sets agree at each edge count. At 126 edges §273 already forces forty incidences. At each of 127–130 edges exactly (6,17,39) and (6,18,39) disappear.
+The census compares the cases remaining after [rounded.py](rounded.py) and later restrictions with a direct application of the scalar formulas to the same [initial inventory](count_triples.py). The two sets agree at each edge count. At 126 edges §272 already forces forty incidences. At each of 127–130 edges exactly (6,17,39) and (6,18,39) disappear.
 
 | Edges | Before | After | With [external exclusions](eight_private.py) |
 | ---: | ---: | ---: | ---: |

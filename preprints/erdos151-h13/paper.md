@@ -3303,7 +3303,7 @@ This proves p ≤ 18 at six blanks and 39 incidences.
 
 ### 297   Count after excluding nineteen
 
-At 126 edges §273 already requires forty incidences. At each of 127 through 130 edges the new bound removes one combination. This leaves 449, 429, 325, 209 and 98 combinations in source, totaling 1,510 or 1,491 with §§260–264. We now exclude the last two private counts at six blanks and 39 incidences.
+At 126 edges §272 already requires forty incidences. At each of 127 through 130 edges the new bound removes one combination. This leaves 449, 429, 325, 209 and 98 combinations in source, totaling 1,510 or 1,491 with §§260–264. We now exclude the last two private counts at six blanks and 39 incidences.
 
 ---
 
@@ -3373,7 +3373,7 @@ At p = 17 we have u = 11. Now 7M ≤ 330 and M is even, so w = M ≤ 46, one sho
 
 ### 303   At the neighbors of the triple
 
-At p = 18 keep the term a(2 − i) at x in the first sum. Its a neighbors form an independent set. Each other double has at most 2 + i common neighbors with x by §189. Thus the sum of the internal degrees over the a neighbors is at most a + (9 − a)(2 + i). Writing B for the second sum before its factor of three, we have
+At p = 18 keep the term a(2 − i) at x in the first sum. Its a neighbors form an independent set. Each other double has at most 2 + i common neighbors with x. Indeed, repeat the deletion in §189 with the actual degrees. At a nonedge the two closed neighborhoods cover at least 34 − 22 = 12 vertices. Their sizes sum to at most (6 + i) + 8, leaving at most 2 + i in common. An edge has no common neighbor. Thus the sum of the internal degrees over the a neighbors is at most a + (9 − a)(2 + i). Writing B for the second sum before its factor of three, we have
 
 > B ≥ 3a − (9 − a)(2 + i),     7M + a(2 − i) + 3B ≤ 290.
 
@@ -3395,7 +3395,7 @@ The closest case has a = 4 and i = 0. Here M ≥ 40, the triple costs eight and 
 
 ### 305   Remaining tests
 
-At each of 127 through 130 edges this removes (t,p,s) = (6,17,39) and (6,18,39). Section 273 already covers 126 edges. The long test retains 449, 427, 323, 207 and 96 combinations in source, totaling 1,502. The external exclusions of §§260–264 leave 1,483. These conditions are necessary only. The lists at 131 and 132 edges still have 31 and three combinations, or 28 and three with external exclusions.
+At each of 127 through 130 edges this removes (t,p,s) = (6,17,39) and (6,18,39). Section 272 already covers 126 edges. The long test retains 449, 427, 323, 207 and 96 combinations in source, totaling 1,502. The external exclusions of §§260–264 leave 1,483. These conditions are necessary only. The lists at 131 and 132 edges still have 31 and three combinations, or 28 and three with external exclusions.
 
 Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED and both PDFs await coordinator builds.
 
