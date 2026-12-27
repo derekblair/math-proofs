@@ -127,7 +127,7 @@ theorem prepare_tests (valid : td.RootValid G t) (B : ℕ) (a : Input V)
   simp only [n,m] at eq
   refine ⟨?_,?_,?_⟩ <;>
     simp only [z,y,c,bits,d,n,m,Linker.Allocation.namedInput,Linker.Allocation.read_named,
-      Linker.Allocation.translate_root valid,Sequential.emit_spec,Forest.slotted,
+      Linker.Allocation.translate_root valid,Sequential.emit_spec,Forest.slotted,Forest.finishSlotted,
       read_root,write_eq,eq,link,linkNode_tests data td.nodeCount le,
       linkNode_prefix data td.nodeCount le]
 

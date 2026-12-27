@@ -10,21 +10,24 @@ include stack and table traffic, stream traffic and the control
 tests for finding, comparing and inserting rows and generating codes.
 Run the composed script writer once. Charge both its writes and
 the linker's reads inside, and the linker's framing tests outside. -/
-def slotted (t B N q m k : ℕ) (xs : List Bool) : Tally (Readout (Prepared m)) :=
+def finishSlotted (t B N q m k : ℕ) (c : Readout (Outline (t+1) k))
+    (a : Tally (Stream.Node (t+1))) : Tally (Readout (Prepared m)) :=
   let n := Nat.log 2 m + 1 + B
-  let c := readOutline t k N xs
   let d := readDense (k+1) q n c.rest
   let g := d.value.value.length - m
-  let a := Stream.produce n m c.value
   let w := a.value.script []
   let z := Stream.link t N g m (pairs c.value) d.value.value w.1
   let result : Prepared m :=
     ⟨z.out.value,g,a.value.gates+d.value.gates,w.2+z.out.reads,a.value.visits⟩
   ⟨⟨result,d.rest,c.reads+d.reads⟩,a.gates,a.traffic,a.control+z.tests⟩
 
+def slotted (t B N q m k : ℕ) (xs : List Bool) : Tally (Readout (Prepared m)) :=
+  let c := readOutline t k N xs
+  finishSlotted t B N q m k c (Stream.produce (Nat.log 2 m + 1 + B) m c.value)
+
 theorem slotted_eq (t B N q m k : ℕ) (xs : List Bool) :
     (slotted t B N q m k xs).value = Producer.readAt t B N q m k xs := by
-  simp only [slotted,Stream.link_eq,Stream.produce_eq,Stream.reference,Stream.literal,
+  simp only [slotted,finishSlotted,Stream.link_eq,Stream.produce_eq,Stream.reference,Stream.literal,
     build_eq,storedResult,Producer.readAt]
 
 /-- Only the control allowance increases. Each framing decision
@@ -49,17 +52,21 @@ theorem slotted_bound (t B N q m k : ℕ) (xs : List Bool) :
   have tests : z.tests ≤ w.2 + z.out.reads := z.small.trans (Nat.le_add_left _ _)
   exact ⟨gates,traffic,Nat.add_le_add control tests⟩
 
-def read (t B N q m : ℕ) (xs : List Bool) : Tally (Allocation.Run m) :=
+def slotInput (t N q : ℕ) (xs : List Bool) : List Bool × ℕ :=
   let d := Nat.log 2 q + 1
   let c := Allocation.readTree d N xs
   let y := Allocation.translate c.value (Allocation.blank (t+1) d)
   let z := emit c.rest y.bits
+  (z.1,c.reads+y.gates+y.probes+z.2)
+
+def read (t B N q m : ℕ) (xs : List Bool) : Tally (Allocation.Run m) :=
+  let z := slotInput t N q xs
   let a := slotted t B N q m (Nat.log 2 q) z.1
-  ⟨⟨a.value,c.reads+y.gates+y.probes+z.2⟩,a.gates,a.traffic,a.control⟩
+  ⟨⟨a.value,z.2⟩,a.gates,a.traffic,a.control⟩
 
 theorem read_eq (t B N q m : ℕ) (xs : List Bool) :
     (read t B N q m xs).value = Allocation.run t B N q m xs := by
-  simp only [read,slotted_eq,Allocation.run,Allocation.runAt,readProgram]
+  simp only [read,slotInput,slotted_eq,Allocation.run,Allocation.runAt,readProgram]
 
 /-- The allowance on a general input uses the tree actually decoded.
 No estimate on its size from an untrusted height parameter is needed. -/

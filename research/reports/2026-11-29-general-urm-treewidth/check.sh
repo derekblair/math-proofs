@@ -377,6 +377,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStreamFields \
         URMStreamLink \
         URMForestInput \
+        URMForestWordInput \
         URMStreamPrice \
         URMForestUniform \
         URMForestSolver \

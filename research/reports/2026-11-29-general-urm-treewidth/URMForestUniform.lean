@@ -1,4 +1,4 @@
-import URMForestInput
+import URMForestWordInput
 import URMGrowthUniform
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
@@ -131,13 +131,25 @@ theorem tablePrice_poly : PolyCost (fun p => tablePrice p.b) := by
 theorem scanPrice_poly : PolyCost (fun p => scanPrice p.b) :=
   ((visit_poly.add traffic_poly).add (fixed 7)).add tablePrice_poly
 
+/-- The word gates occur only in the quadratic term, and only
+at the records actually probed during collection. -/
+theorem widthLimit_poly : PolyCost (fun p => TableTape.widthLimit p.b) := by
+  have all := ((fixed 5).times (keyPoly.log.add (fixed 1))).times keyPoly
+  obtain ⟨k,h⟩ := all
+  refine ⟨k,fun p => ?_⟩
+  exact (Nat.mul_le_mul_left (5*TableTape.probeWidth p.b)
+    (Nat.sub_le (KeyBits.keyWidth p.b) (3*p.b+1))).trans (h p)
+
 theorem scanPrice_bound {b N visits gates : ℕ}
-    (cost : gates ≤ visits * visitLimit b) (cap : visits ≤ N * 2^attemptBits b) :
+    (cost : gates ≤ visits * visitLimit b +
+      TableTape.widthLimit b * (N * 2^(attemptBits b + attemptBits b)))
+    (cap : visits ≤ N * 2^attemptBits b) :
     gates + (visits * CodeGen.trafficLimit b + N * TableTape.layerLimit b * TableTape.transfers b) +
       (visits * 7 + N * TableTape.layerLimit b * TableTape.insertTests b) ≤
-      scanPrice b * (N * 2^attemptBits b) + tablePrice b * (N * 2^(attemptBits b + attemptBits b)) := by
+      scanPrice b * (N * 2^attemptBits b) +
+        (tablePrice b + TableTape.widthLimit b) * (N * 2^(attemptBits b + attemptBits b)) := by
   apply le_trans (Nat.add_le_add
-    (Nat.add_le_add (cost.trans (Nat.mul_le_mul_right _ cap))
+    (Nat.add_le_add (cost.trans (Nat.add_le_add_right (Nat.mul_le_mul_right (visitLimit b) cap) _))
       (Nat.add_le_add (Nat.mul_le_mul_right (CodeGen.trafficLimit b) cap)
         (le_refl (N * TableTape.layerLimit b * TableTape.transfers b))))
     (Nat.add_le_add (Nat.mul_le_mul_right 7 cap)
@@ -166,7 +178,7 @@ theorem uniform_scans :
       {G : SimpleGraph V}, td.RootValid G t → ∀ (B : ℕ) (a : Input V)
       (Q D : Finset (Sym2 V)) (selector : Bus (td.introEdges.card+1)),
       let n := Nat.log 2 td.introEdges.card + 1 + B
-      let x := Forest.prepare t B td a Q D
+      let x := wordPrepare t B td a Q D
       let p := x.value.result.value
       let z := walk n p.guard p.program.value selector
       let slots := td.nodeCount * TableTape.layerLimit (t+1)
@@ -176,20 +188,18 @@ theorem uniform_scans :
       let upper := ceiling k t ((Allocation.namedInput B td a Q D).length+B+2)
       (∀ i, paid + (p.visits + Allocation.cost x.value (z.unrank i)) ≤ upper) ∧
       (∀ M, paid + (p.visits + Allocation.cost x.value (z.rank M)) ≤ upper) := by
-  have scans := (scanPrice_poly.times nodesPoly.once).add (tablePrice_poly.times nodesPoly.twice)
+  have twice := (tablePrice_poly.add widthLimit_poly).times nodesPoly.twice
+  have scans := (scanPrice_poly.times nodesPoly.once).add twice
   obtain ⟨k,h⟩ := scans.add ((limitBound 9).add (limitBound 6))
   refine ⟨k,?_⟩
   intro V ord fin t td G valid B a Q D selector
   obtain ⟨visits,lo,hi⟩ := Allocation.named_bounds valid B a Q D selector
-  let count := (Allocation.prepare t B td a Q D).result.value.visits
-  have bound : (Forest.prepare t B td a Q D).gates ≤ count * visitLimit (t+1) := by
-    have h := (prepare_bounds valid B a Q D).1
-    rw [Forest.prepare_eq] at h
-    exact h
+  have bound := (wordPrepare_bounds valid B a Q D).1
+  rw [wordPrepare_eq] at bound
   have extra := scanPrice_bound (b := t+1) (N := td.nodeCount) bound visits
   have both := (h (dims t B td)).trans (absorb k t _ _ (size_bound t B td a Q D))
   simp only [limit_eq] at both
-  simp only [Forest.prepare_eq]
+  simp only [wordPrepare_eq]
   let cap := td.nodeCount * 2^attemptBits (t+1)
   constructor
   · intro i
@@ -206,7 +216,7 @@ theorem uniform_metered :
       {G : SimpleGraph V}, td.RootValid G t → ∀ (B : ℕ) (a : Input V)
       (Q D : Finset (Sym2 V)) (selector : Bus (td.introEdges.card+1)),
       let n := Nat.log 2 td.introEdges.card + 1 + B
-      let x := Forest.prepare t B td a Q D
+      let x := wordPrepare t B td a Q D
       let p := x.value.result.value
       let z := walk n p.guard p.program.value selector
       let paid := x.gates + x.traffic + x.control
@@ -217,9 +227,9 @@ theorem uniform_metered :
   refine ⟨k,?_⟩
   intro V ord fin t td G valid B a Q D selector
   obtain ⟨lo,hi⟩ := h valid B a Q D selector
-  obtain ⟨_,traffic,control⟩ := prepare_bounds valid B a Q D
+  obtain ⟨_,traffic,control⟩ := wordPrepare_bounds valid B a Q D
   have cost := Nat.add_le_add
-    (Nat.add_le_add (le_refl (Forest.prepare t B td a Q D).gates) traffic) control
+    (Nat.add_le_add (le_refl (wordPrepare t B td a Q D).gates) traffic) control
   exact ⟨fun i => (Nat.add_le_add_right cost _).trans (lo i),
     fun M => (Nat.add_le_add_right cost _).trans (hi M)⟩
 
@@ -235,6 +245,7 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.traffic_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.tablePrice_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanPrice_poly
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.widthLimit_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanPrice_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.transfer_reserve
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.share_reserve

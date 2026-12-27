@@ -1,4 +1,4 @@
-import URMForestInput
+import URMForestWordInput
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 open URMTreewidth URMUnrank Dense Assembly Sequential Routing Linker
@@ -9,20 +9,20 @@ variable {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V} {G : S
 entire linked result. -/
 theorem rest_eq (valid : td.RootValid G t) (B : ℕ)
     (a : Input V) (Q D : Finset (Sym2 V)) (tail : List Bool) :
-    (Forest.read t B td.nodeCount (Fintype.card V) td.introEdges.card
+    (wordRead t B td.nodeCount (Fintype.card V) td.introEdges.card
       (Allocation.namedInput B td a Q D ++ tail)).value.result.rest = tail := by
-  rw [Forest.read_eq]
+  simp only [wordRead_eq,Forest.read_eq]
   exact Allocation.rest_eq valid B a Q D tail
 
-/-- Apply the solver and index laws to the producer using the Boolean
-forest circuit in every edge, forget and join trial. -/
+/-- Apply the solver and index laws with the Boolean forest circuit
+in each trial and the carry-controlled reader in each insertion. -/
 theorem scan_solver (valid : td.RootValid G t) (B : ℕ)
     (a : Input V) (hw : ∀ e ∈ td.introEdges, (a.weight e).natAbs ≤ 2^B)
     (Q D : Finset (Sym2 V)) :
     let E := td.introEdges
     let m := E.card
     let n := Nat.log 2 m + 1 + B
-    let p := (Forest.prepare t B td a Q D).value.result.value
+    let p := (wordPrepare t B td a Q D).value.result.value
     let x := p.program.value
     let y := (Dense.answer n p.guard x).out.value
     (y.live = false ↔ ∀ u, ¬ (uniqueAt G a u).Nonempty) ∧
@@ -34,7 +34,7 @@ theorem scan_solver (valid : td.RootValid G t) (B : ℕ)
       ∀ k : Option ℕ, Q ⊆ E → D ⊆ E →
         InverseOn (numbering E) (walk n p.guard x (sizeBits m k)).project
           (fiber (bySize (uniqueAt G a u) k) Q D)) := by
-  simpa only [Forest.prepare_eq] using Allocation.named_solver valid B a hw Q D
+  simpa only [wordPrepare_eq] using Allocation.named_solver valid B a hw Q D
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.rest_eq
