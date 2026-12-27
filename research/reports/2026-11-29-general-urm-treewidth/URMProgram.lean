@@ -9,6 +9,17 @@ variable {b n m j k : ℕ} {R : Type} [CommRing R]
 connected bag subtree and may be reused once the vertex is forgotten. -/
 abbrev State (b : ℕ) := Σ n : ℕ, Σ m : ℕ, Row b n m
 
+private def dimEq (F : ℕ → Type) [∀ i, DecidableEq (F i)] :
+    DecidableEq (Σ i, F i) := inferInstance
+
+private def orderedEq {α : Type} [LinearOrder α] : DecidableEq α := inferInstance
+
+/-- Compare the two dimensions before using the order on rows of
+that shape. Collection and the root probe use the same decision. -/
+instance instDecidableEqState (b : ℕ) : DecidableEq (State b) :=
+  @dimEq (fun n => Σ m : ℕ, Row b n m) fun n =>
+    @dimEq (Row b n) fun m => @orderedEq _ (RowOrder.order b n m)
+
 def Good (u : State b) :=
   Clean u.2.2 ∧ u.1 ≤ 3*b ∧ u.2.1 ≤ 3*b ∧ canonical u.2.2 = u.2.2
 
@@ -50,15 +61,20 @@ def enumerate (hf : Function.Surjective f) (S : Finset (Code (Pins a E))) : List
   letI := codeOrder a f hf
   S.attach.sort (· ≤ ·)
 
+theorem sorted_attach {α : Type} [LinearOrder α] (S : Finset α) :
+    let xs := S.attach.sort (· ≤ ·)
+    xs.Nodup ∧ (∀ i : ↥S, i ∈ xs) ∧ xs.length = S.card := by
+  dsimp only
+  refine ⟨Finset.sort_nodup _ _, ?_, ?_⟩
+  · intro i
+    simp only [Finset.mem_sort, Finset.mem_attach]
+  · simp
+
 include hf in
 theorem enumeration (S : Finset (Code (Pins a E))) :
-    (enumerate a f hf S).Nodup ∧ (∀ i, i ∈ enumerate a f hf S) ∧
+    (enumerate a f hf S).Nodup ∧ (∀ i : ↥S, i ∈ enumerate a f hf S) ∧
     (enumerate a f hf S).length = S.card := by
-  letI := codeOrder a f hf
-  unfold enumerate
-  refine ⟨?_,fun i => (mem_sort (r := (· ≤ ·))).mpr (mem_attach S i),?_⟩
-  · apply Finset.sort_nodup
-  · simp
+  exact @sorted_attach _ (codeOrder a f hf) S
 
 end Codes
 
@@ -127,11 +143,13 @@ theorem solve_spec (X : R) (t : Tree b) :
       (∃ x ∈ xs, x.1 = root ∧ x.2.1 = v.1) ∧
       (∀ x ∈ xs, x.1 = root → x.2.1 ≤ v.1) ∧
       v.2 = (xs.map fun x => if x.1 = root then atWeight x.2 v.1 else 0).sum :=
-  readout (key (initial b)) (compile X t)
+  URMChoice.readout (K := State b) (R := R) (key (initial b)) (compile X t)
 
 end URMForestLift.Reduction.Summary.Bits.Program
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.instDecidableEqState
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.initial_good
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.array_injective
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.sorted_attach
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.enumeration
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.finish_good
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.solve_spec
