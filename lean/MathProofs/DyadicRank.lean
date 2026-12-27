@@ -169,6 +169,8 @@ import MathProofs.DyadicRank.ShiftDrain
 import MathProofs.DyadicRank.ShiftCuts
 import MathProofs.DyadicRank.ShiftRate
 import MathProofs.DyadicRank.ShiftSolver
+import MathProofs.DyadicRank.PinnedRoles
+import MathProofs.DyadicRank.ShiftProfiles
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
