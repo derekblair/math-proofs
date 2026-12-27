@@ -18,7 +18,8 @@ private theorem sign_eq (m k : ℕ) :
     ((p-1 : ℕ) : ZMod p)^(k+1) = (((-1 : ℤ)^(4*m+k+1) : ℤ) : ZMod p) := by
   have hp := (Fact.out : p.Prime).two_le
   rw [Nat.cast_sub (by omega : 1 ≤ p),ZMod.natCast_self,Nat.cast_one,zero_sub,
-    Int.cast_pow,Int.cast_neg,Int.cast_one,add_assoc (4*m) k 1,pow_add,pow_mul]
+    Int.cast_pow,Int.cast_neg,Int.cast_one,add_assoc (4*m) k 1,
+    pow_add (-1 : ZMod p) (4*m) (k+1),pow_mul]
   norm_num
 
 /-- The input only needs the residue of the answer. The extra multiple
