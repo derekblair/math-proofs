@@ -30,9 +30,25 @@ def finishCost (m n : ℕ) :=
 def scaled (u : Context) (G : ℕ) (test : ℕ → Bool) (m : ℕ) :=
   Function.update (masked u 0 G test) base (unary m)
 
-theorem finish_exact (u : Context) (G : ℕ) (test : ℕ → Bool) (m : ℕ) :
-    Runs finishWidth (scaled u G test m)
-      (masked u (8 * (m * (u.n+1))^3) G test) (finishCost m u.n) := by
+/-- State at the head of the square loop after i copies of the
+second factor. The input, mask, grid and untouched cells survive. -/
+def squareState (u : Context) (G : ℕ) (test : ℕ → Bool) (m i : ℕ) : Store Reg
+  | .a => unary (u.n+1)
+  | .b => unary (m*(u.n+1) - i)
+  | .c => unary (m*(u.n+1))
+  | .d => unary (m*(u.n+1)*i)
+  | .save => unary i
+  | r => scaled u G test m r
+
+def widthSetupTicks (m n : ℕ) :=
+  (2*n+2) + 1 + mulUCost m (n+1) + (2*(m*(n+1))+2)
+
+/-- Isolate the exact prefix shared by the full width proof and the
+instruction observer. The original program remains unchanged. -/
+theorem width_setup (u : Context) (G : ℕ) (test : ℕ → Bool) (m : ℕ) :
+    Runs (.seq (.seq (.seq (copyAll size a tmp) (put a true))
+      (mulU base save a b tmp)) (copyAll b c tmp)) (scaled u G test m)
+      (squareState u G test m 0) (widthSetupTicks m u.n) := by
   let x := m * (u.n+1)
   have r1 := copyU_exact (X := size) (Y := a) (T := tmp) (by decide)
     (s := scaled u G test m) (x := u.n) (y := 0) rfl rfl rfl (v := u.n) rfl
@@ -41,6 +57,15 @@ theorem finish_exact (u : Context) (G : ℕ) (test : ℕ → Bool) (m : ℕ) :
     (by decide) (x := m) (y := u.n+1) (z := 0) rfl rfl rfl rfl rfl (v := x) rfl)
   have r4 := r3.seq (copyU_exact (X := b) (Y := c) (T := tmp) (by decide)
     (x := x) (y := 0) rfl rfl rfl (v := x) rfl)
+  refine r4.congr ?_ rfl
+  funext i
+  cases i <;> rfl
+
+theorem finish_exact (u : Context) (G : ℕ) (test : ℕ → Bool) (m : ℕ) :
+    Runs finishWidth (scaled u G test m)
+      (masked u (8 * (m * (u.n+1))^3) G test) (finishCost m u.n) := by
+  let x := m * (u.n+1)
+  have r4 := width_setup u G test m
   have r5 := r4.seq (mulU_exact' (X := b) (X' := save) (Y := c) (Z := d) (T := tmp)
     (by decide) (x := x) (y := x) (z := 0) rfl rfl rfl rfl rfl (v := x*x) rfl)
   have r6 := r5.seq (mulU_exact' (X := d) (X' := save) (Y := b) (Z := pw) (T := tmp)

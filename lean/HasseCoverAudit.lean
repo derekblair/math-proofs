@@ -3123,6 +3123,7 @@ open Lean
 #print axioms HasseCounting.Stack.Layout.advance_exact
 #print axioms HasseCounting.Stack.Layout.powerTicks_le
 #print axioms HasseCounting.Stack.Layout.powerU_exact
+#print axioms HasseCounting.Stack.SampleSweep.width_setup
 #print axioms HasseCounting.Stack.SampleSweep.finish_exact
 #print axioms HasseCounting.Stack.SampleSweep.buildScale_exact
 #print axioms HasseCounting.Stack.SampleSweep.scaleTicks_le
