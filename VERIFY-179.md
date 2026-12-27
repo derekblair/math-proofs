@@ -1,8 +1,55 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 60 · PARTIAL · Lean UNVERIFIED.** The written argument and Lean source exclude 44 further long-row combinations at 126 and 127 edges. The four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
+**Tranche 61 · PARTIAL · Lean UNVERIFIED.** The new written arguments and Lean source remove twelve long-row combinations, ten of which were already excluded externally. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-60) · [Checks](preprints/erdos151-h13/checks/README.md#two-partitions-of-the-six-marks)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-61) · [Checks](preprints/erdos151-h13/checks/README.md#private-groups-at-seven-and-eight-blanks)
+
+## Tranche 61 (2026-12-27)
+
+The initial fetch and fast-forward check found a clean worktree at `5a8db9409ca9`. No Lean invocation, build, install or PDF render ran on xanthe. The ten new modules await fresh verification by the coordinator on bakkie.
+
+### Private groups at seven and eight blanks
+
+Write E = s + 2t + p − 68 with s incidences, t blanks and p private vertices.
+
+* At (e,E) = (126,7), `fffa87e0d` counts [copies on intersecting sides](lean/MathProofs/Erdos151/RamseySharedSides.lean). At p ≥ 23, at most six triples fit. This excludes (4,23,44) in (t,p,s) order. In (7,18,43), `2982fb71b` forces [all private groups to have size three and cost five](lean/MathProofs/Erdos151/RamseyTightSeven.lean). Neither double can meet a blank, yet either would require at least 28 contacts where only 26 are available. Four cases remain, all with s = 44, 5 ≤ t ≤ 8 and p = 31 − 2t.
+* At t = 8 and p = 16, `d543b0dcf` forces a [repeated contact](lean/MathProofs/Erdos151/RamseyEightRepeats.lean) to each group of three. `bdda085b4` counts [neighbors of internal degree two](lean/MathProofs/Erdos151/RamseyEightLow.lean) and supplies the [order-thirteen cut](lean/MathProofs/Erdos151/RamseyEightPairCut.lean). `df5f269c5` fixes [the internal degrees](lean/MathProofs/Erdos151/RamseyEightPlaces.lean) and [the six private costs](lean/MathProofs/Erdos151/RamseyEightLedger.lean).
+* `b34aedf9a` and `b4d01ef52` force [the two small marks on every double](lean/MathProofs/Erdos151/RamseyEightMissing.lean). The latter corrects the silent case. A double on the small pair may miss every blank. An [independent triple on the high blanks and one small group](lean/MathProofs/Erdos151/RamseyEightDoubles.lean) still bounds the doubles by two, while the incidence count requires at least three. Thus p ≤ 15 without the enumeration in §§260–262.
+* `19bc48a17` applies both restrictions in [RamseyBlankPartitionTests](lean/MathProofs/Erdos151/RamseyBlankPartitionTests.lean). The new theorem `Erdos151.bound_from_blank_partitions` for K₄-free hosts of order at least 63 satisfying H13 assumes `GapPocketTest`, `MarkSums.SparseAfterBlankPartitions`, `MarkSums.EndpointTest 131 MarkSums.pairLoad131` and `MarkSums.EndpointTest 132 MarkSums.deep132`.
+
+| Edges | Tranche 60 | Removed | Already external | Tranche 61 | With §§263–264 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 126 | 421 | 4 | 2 | 417 | 415 |
+| 127 | 408 | 4 | 4 | 404 | 402 |
+| 128 | 321 | 3 | 3 | 318 | 316 |
+| 129 | 207 | 1 | 1 | 206 | 205 |
+| 130 | 96 | 0 | 0 | 96 | 96 |
+| Total | 1,453 | 12 | 10 | 1,441 | 1,434 |
+
+These are necessary conditions only. The combined count drops by two from 1,436. The seven remaining external exclusions in this range all have eight blanks, fifteen private vertices and fewer than 42 incidences. Both short-row searches in §255 remain external. At 131 and 132 edges there are still 31 and three combinations, or 28 and three with external exclusions.
+
+### Tranche 61 replay evidence
+
+Thirteen Python checks passed in the [checks directory](preprints/erdos151-h13/checks/README.md#private-groups-at-seven-and-eight-blanks) under Python 3.14.4 with `-IB` and assertions enabled. The SHA-256 of stdout from `python3 -IB blank_partitions.py` was `ab1f6bfd2b064b8738ae5d96f7d14671cbbc0dd3e6e67c876e4dc5869ec48557`.
+
+The [new replay](preprints/erdos151-h13/checks/blank_partitions.py) in `528c3307a` and `9b1ff5a54` checks 5,400 allocations over the 45 partition pairs and 638 scalar group costs. It checks 552 group patterns across representatives of the three blank graphs, joins their costs independently of the linear inequality and tests all 128 cuts on pairs of large patterns. It compares the exact sets obtained by the previous direct formulas and by the new staged filters. Lean imports no replay data.
+
+All twelve earlier stdout digests matched their records. The programs were `triple_partitions.py`, `deficient_blanks.py`, `six_floor.py`, `two_triples.py`, `four_units.py`, `forty_slots.py`, `forty_cost.py`, `forty126.py`, `rounded.py`, `complementary_triples.py`, `eight_private.py` and `low_pairs.py`. See the [tranche 60 evidence](#tranche-60-replay-evidence).
+
+### Pending coordinator verification for tranche 61
+
+**Lean UNVERIFIED.** Static checks of 1,973 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in the ten new modules. No new `decide +kernel` proofs were added. The target `MathProofs.Erdos151.RamseyBlankPartitionTests` reaches 1,928 family modules, including all ten additions and Block20E44. The previous target reaches 1,918.
+
+On bakkie use one fresh build per worktree at the project pins with Lean `-M49152`. Use the new layer target above with the [other targets](#pending-coordinator-verification-for-tranche-54) and [preceding audit](#pending-coordinator-verification-for-tranche-60). Check Block20E44 in that run. Retain logs, exit codes, peak memory and timings. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+* Under `Erdos151.MarkSums.TripleBlocks` check `shared_sides`, `SevenExcess.private_limit` and `no_tight_seven`.
+* Under `Erdos151.MarkSums.EightBlanks` check `repeat_three`, `low_hits`, `low_set`, `group_degree`, `one_low`, `low_matching`, `few_small`, `small_hits`, `no_large_pair`, `group_sum`, `private_sum` and `eight_fifteen`.
+* Under `Erdos151.MarkSums.EightBlanks.LowSet` check `three_cost`, `places`, `missed_group`, `available`, `line`, `limits`, `totals`, `payment`, `small_size`, `spent`, `supplies`, `touch_low`, `touch_high`, `double_label` and `double_limit`.
+* Check `Erdos151.MarkSums.blank_partition_pass`, `Erdos151.MarkSums.SparseAfterBlankPartitions.reduce` and `Erdos151.bound_from_blank_partitions` with all four hypotheses.
+
+### Tranche 61 manuscripts
+
+`d0f2ba8b8` adds §§330–341, `1d5a5243d` gives the supplement proof and `83fa41157` updates the index, proof map and replay instructions. Static checks found 169 page blocks, consecutive §§1–341, 32 consistent tables and seven references. The supplement has balanced braces, environments and math delimiters with 25 references resolving among eleven labels. All 60 local links on added lines resolve, including 15 section anchors. Both PDFs remain at the [coordinator versions through §273](#tranche-54-manuscripts). Both PDF builds, page fit and glyph checks are pending on bakkie.
 
 ## Tranche 60 (2026-12-27)
 
