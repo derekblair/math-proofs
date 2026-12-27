@@ -27,9 +27,10 @@ def process (b : Panel n) (p fixed stride : ℕ) (x : Fin n) (s : Sink n L) :
   if p = 0 then
     (⟨s.heads,(List.finRange n).foldl (emptyPair fixed stride x) s.out⟩,2+n*(height n+5))
   else
-    let r := gather b x s.heads
+    let xs := keys b x
+    let r := gatherKeys b x xs s.heads
     let z := drain p fixed stride x r s.out
-    (z.1,rowCost n p (keys b x).length r.visits r.nodes.size r.live.size z.2)
+    (z.1,rowCost n p xs.length r.visits r.nodes.size r.live.size z.2)
 
 def batch (b : Panel n) (p : ℕ) (x : Fin n) :=
   let u := (stage b p x).1
@@ -47,6 +48,8 @@ theorem process_spec (b : Panel n) (p fixed stride : ℕ) (x : Fin n) (s : Sink 
   obtain ⟨hc,ho,hf⟩ := drain_spec p fixed stride x hr (group_indexed x _).1 s.out
   simp only [process,batch,stage_eq,payload,candidates,rowFee,if_neg hp]
   refine ⟨fun _ => hc,ho,?_⟩
+  change rowCost n p (keys b x).length (gather b x s.heads).visits (gather b x s.heads).nodes.size
+    (gather b x s.heads).live.size (drain p fixed stride x (gather b x s.heads) s.out).2 = _
   rw [hv,hm,hr.live_size,hf]
 
 theorem write_append (fixed stride : ℕ) (us vs : List (Job n)) (w : Builder n L) :

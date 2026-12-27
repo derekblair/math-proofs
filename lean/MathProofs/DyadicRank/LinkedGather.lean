@@ -13,8 +13,10 @@ def visit (x : Fin n) (t : Key n) (r : Bin n) : Bin n :=
 
 def start (n : ℕ) (h : Heads n) : Bin n := ⟨h,#[],#[],0⟩
 
-def gather (b : Panel n) (x : Fin n) (h : Heads n) :=
-  (keys b x).foldr (fun a r => (keys b a).foldr (fun y => visit x (a,y)) r) (start n h)
+def gatherKeys (b : Panel n) (x : Fin n) (xs : List (Fin n)) (h : Heads n) :=
+  xs.foldr (fun a r => (keys b a).foldr (fun y => visit x (a,y)) r) (start n h)
+
+def gather (b : Panel n) (x : Fin n) (h : Heads n) := gatherKeys b x (keys b x) h
 
 private theorem fold_targets (x a : Fin n) (ys : List (Fin n)) (r : Bin n) :
     ys.foldr (fun y => visit x (a,y)) r =
@@ -83,7 +85,7 @@ theorem gather_spec (b : Panel n) (x : Fin n) (hd : (events b x).Nodup)
     let r := gather b x h
     Represents r (group x (events b x)) ∧ r.visits = (events b x).length ∧
       r.nodes.size = accepted x (events b x) := by
-  rw [gather,fold_sources]
+  rw [gather,gatherKeys,fold_sources]
   exact fold_spec x (events b x) hd hh
 
 end DyadicRank.Sieve.Pinned.Discovery.Linked

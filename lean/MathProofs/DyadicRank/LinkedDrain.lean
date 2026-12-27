@@ -51,7 +51,7 @@ theorem flush_out (p fixed stride : ℕ) (x : Fin n) (hp : Pending a f (y::ys) s
   obtain ⟨hd,hc⟩ := hp.ready y (by simp)
   have he : threshold n p (lookup s.heads y).1 = true ↔ p ≤ (f y).length := by
     rw [threshold_spec,hd]
-  have hf := follow_spec stride hc (Arena.narrow (cursorWidth n) (lookup s.heads y).1)
+  have hf := follow_spec (L := L) stride hc (Arena.narrow (cursorWidth n) (lookup s.heads y).1)
     ((Arena.narrow_ok _ _ (lookup_fit s.heads y)).trans hd)
   simp only [flush,he,enough_iff,hf,appendJob,loadRow]
 
@@ -66,6 +66,8 @@ theorem flush_fold (p fixed stride : ℕ) (x : Fin n) (s : Sink n L)
     obtain ⟨hb,ho⟩ := ih (flush p fixed stride x a s y) (hp.next hy) ht
     refine ⟨hb,ho.trans ?_⟩
     rw [flush_out (s := s) p fixed stride x hp]
-    by_cases he : x ≠ y ∧ enough p (f y) = true <;> simp only [offer,he,if_true,if_false,List.foldl_cons]
+    by_cases he : x ≠ y ∧ enough p (f y) = true
+    · simp only [offer,if_pos he,List.foldl_cons]
+    · simp only [offer,if_neg he]
 
 end DyadicRank.Sieve.Pinned.Discovery.Linked
