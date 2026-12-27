@@ -308,3 +308,4 @@ import MathProofs.HasseJump.AnchorRemainders
 import MathProofs.HasseJump.AnchorDecoder
 import MathProofs.HasseJump.AnchorReports
 import MathProofs.HasseJump.AnchorRecovery
+import MathProofs.HasseJump.AnchorPacket
