@@ -11,27 +11,36 @@ open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label}
 
+/-- Without repeated contacts to this group, a private vertex can
+join all its blank neighbors to the rest of the group. -/
+theorem private_neighbors (h : Rows A L) {a : Fin 6}
+    (few : ∀ x ∈ blank L, (neighborsIn A (group L a) x).card < 2)
+    (z : Point) (m : z ∈ group L a) :
+    (neighborsIn A (blank L) z).card + (group L a).card ≤ 5 := by
+  obtain ⟨small,ind⟩ := h.private_part a
+  have sub : neighborsIn A (blank L) z ⊆ blank L := filter_subset _ _
+  have free : Independent A (neighborsIn A (blank L) z) :=
+    (neighbors_independent h.thin.tf (mem_univ z)).subset
+      (filter_subset_filter (A.Adj z) (subset_univ (blank L)))
+  have no (x) (u : x ∈ neighborsIn A (blank L) z) (y) (v : y ∈ (group L a).erase z) :
+      ¬ A.Adj x y := by
+    intro e
+    obtain ⟨b,f⟩ := mem_neighbors.mp u
+    obtain ⟨ne,i⟩ := mem_erase.mp v
+    exact (not_le.mpr (few x b)) (one_lt_card.mpr
+      ⟨y,mem_neighbors.mpr ⟨i,e⟩,z,mem_neighbors.mpr ⟨m,f.symm⟩,ne⟩)
+  have cap := small.cap _ (union_subset_union sub (erase_subset z (group L a)))
+    (free.combine (ind.subset (erase_subset _ _)) no)
+  have dis := ((blank_disjoint L a).mono_left sub).mono_right (erase_subset z _)
+  rw [card_union_of_disjoint dis,card_erase_of_mem m] at cap
+  omega
+
 theorem repeat_three (h : Rows A L) (eight : (blank L).card = 8) {a : Fin 6}
     (three : (group L a).card = 3) :
     ∃ x ∈ blank L, 2 ≤ (neighborsIn A (group L a) x).card := by
   by_contra! few
-  obtain ⟨small,ind⟩ := h.private_part a
   have bound (z) (m : z ∈ group L a) : (neighborsIn A (blank L) z).card ≤ 2 := by
-    have sub : neighborsIn A (blank L) z ⊆ blank L := filter_subset _ _
-    have free : Independent A (neighborsIn A (blank L) z) :=
-      (neighbors_independent h.thin.tf (mem_univ z)).subset
-        (filter_subset_filter (A.Adj z) (subset_univ (blank L)))
-    have no (x) (u : x ∈ neighborsIn A (blank L) z) (y) (v : y ∈ (group L a).erase z) :
-        ¬ A.Adj x y := by
-      intro e
-      obtain ⟨b,f⟩ := mem_neighbors.mp u
-      obtain ⟨ne,i⟩ := mem_erase.mp v
-      exact (not_le.mpr (few x b)) (one_lt_card.mpr
-        ⟨y,mem_neighbors.mpr ⟨i,e⟩,z,mem_neighbors.mpr ⟨m,f.symm⟩,ne⟩)
-    have cap := small.cap _ (union_subset_union sub (erase_subset z (group L a)))
-      (free.combine (ind.subset (erase_subset _ _)) no)
-    have dis := ((blank_disjoint L a).mono_left sub).mono_right (erase_subset z _)
-    rw [card_union_of_disjoint dis,card_erase_of_mem m,three] at cap
+    have := private_neighbors h few z m
     omega
   have total := sum_le_sum bound
   rw [sum_const,smul_eq_mul,three] at total
