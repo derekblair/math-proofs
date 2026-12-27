@@ -35,7 +35,6 @@ theorem useChild_eq (x : Bus h) (run : Bus h → Tally (List Bool)) :
 variable (a : Fin b → Bool) (f : Fin q ≃ E) (A : Finset (Code (Pins a E)))
     (gate : (Fin (b+q) → Bus d) → Output Bool)
 
-
 /-- Everything up to the compact stream uses only the activity wires
 and the test circuit. No admitted set or enumeration is an input. -/
 def filterBits (fit : Fintype.card (Pins a E) < 2^d) : Tally (List Bool) :=
