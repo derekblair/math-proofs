@@ -8,15 +8,15 @@ variable {b n k m j d : ℕ} {E : Type} [Fintype E]
 
 /-- Compare the new ranks and independently decode the child's masked
 comparison. In particular a missing active label cannot pass a diagonal. -/
-def pairBit (d : ℕ) (c : Code (Pins a E)) (x y : Pins a (Fin m)) : Output Bool :=
-  let z : Pins a (Fin m) → Bus (d+1) := fun i => Fin.cases false (digits d (c (expose a f i)).val)
+def pairBit (d : ℕ) (bus : Pins a E → Bus d) (x y : Pins a (Fin m)) : Output Bool :=
+  let z : Pins a (Fin m) → Bus (d+1) := fun i => Fin.cases false (bus (expose a f i))
   let cmp := wins d (z y) (z x)
   let old := Canon.ordered (Canon.pins s) (token a x) (token a y)
   ⟨Bool.xor (Bool.xor cmp.value old.value) true,cmp.gates+old.gates+2⟩
 
 theorem pairBit_iff (room : Fintype.card (Pins a E) < 2^d)
     (c : Code (Pins a E)) (x y : Pins a (Fin m)) :
-    (pairBit a s f d c x y).value = true ↔
+    (pairBit a s f d (pinDigits d c) x y).value = true ↔
       decide (c (expose a f x) ≤ c (expose a f y)) =
         (Summary.Bits.decode s).le (token a x) (token a y) := by
   have xnor (u v : Bool) : Bool.xor (Bool.xor u v) true = true ↔ u = v := by
@@ -31,22 +31,22 @@ theorem pairBit_iff (room : Fintype.card (Pins a E) < 2^d)
     rw [word_le (d := d) (toLex ((c u).val,false)) (toLex ((c v).val,false))
       (code_fit room c u) (code_fit room c v),Prod.Lex.le_iff']
     exact ⟨fun h => h.1,fun h => ⟨h,fun _ => le_rfl⟩⟩
-  simp only [pairBit,xnor,cmp,Canon.ordered_value]
+  simp only [pairBit,pinDigits,xnor,cmp,Canon.ordered_value]
 
-def restriction (d : ℕ) (c : Code (Pins a E)) :=
+def restriction (d : ℕ) (bus : Pins a E → Bus d) :=
   let xs := pinList a (Equiv.refl (Fin m))
-  checkAll (fun x => checkAll (pairBit a s f d c x) xs) xs
+  checkAll (fun x => checkAll (pairBit a s f d bus x) xs) xs
 
 theorem restriction_iff (room : Fintype.card (Pins a E) < 2^d) (c : Code (Pins a E)) :
-    (restriction a s f d c).value = true ↔ Respects a (Summary.Bits.decode s) f c := by
+    (restriction a s f d (pinDigits d c)).value = true ↔ Respects a (Summary.Bits.decode s) f c := by
   simp only [restriction,checkAll_iff _ _ (pinList_mem a (Equiv.refl (Fin m))),
     pairBit_iff a s f room,Respects]
 
 def restrictionCost (l w d : ℕ) :=
   l * (l * (6*(d+1)+(6*w+2)+2+1) + 1)
 
-theorem restriction_gates (d : ℕ) (c : Code (Pins a E)) :
-    (restriction a s f d c).gates =
+theorem restriction_gates (d : ℕ) (bus : Pins a E → Bus d) :
+    (restriction a s f d bus).gates =
       restrictionCost (Fintype.card (Pins a (Fin m))) (fieldWidth b n m) d := by
   rw [← (pinList_spec a (Equiv.refl (Fin m))).2.2]
   unfold restriction restrictionCost

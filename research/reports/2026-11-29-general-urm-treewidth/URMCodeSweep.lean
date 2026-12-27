@@ -86,8 +86,8 @@ theorem collect_order [LinearOrder I] (xs : List I) (asc : xs.Pairwise (· < ·)
 
 variable {E : Type} [Fintype E] [DecidableEq E] {b q : ℕ}
     (a : Fin b → Bool) (f : Fin q ≃ E) (A : Finset (Code (Pins a E)))
-    (gate : Code (Pins a E) → Output Bool)
-    (spec : ∀ c, (gate c).value = true ↔ c ∈ A)
+    (gate : (Fin (b+q) → Bus d) → Output Bool)
+    (spec : ∀ c, (gate (fields a f d c)).value = true ↔ c ∈ A)
 
 /-- Reference path through the fuelled generator and framed reader. -/
 def proposals (d : ℕ) : Output (List (Code (Pins a E)) × ℕ) :=
@@ -127,24 +127,25 @@ screen receives the output of the carry-driven writer directly. -/
 theorem screened_eq (fit : Fintype.card (Pins a E) < 2^d) :
     let xs := referenceCodes a f
     let ys := enumerate a f f.surjective A
-    screen a f gate d (rawStream a f fit).bits =
-      ⟨framed a f d (ys.map Subtype.val),[],(xs.map (fun c => (gate c).gates)).sum,
+    screen gate (rawStream a f fit).bits =
+      ⟨framed a f d (ys.map Subtype.val),[],(xs.map (fun c => (gate (fields a f d c)).gates)).sum,
         streamSize (b+q) d xs.length,streamSize (b+q) d ys.length,2*xs.length+1⟩ := by
   letI := codeOrder a f f.surjective
   obtain ⟨asc,all⟩ := product_spec a f
-  have values : (collectCodes A gate spec (referenceCodes a f)).value =
-      enumerate a f f.surjective A :=
-    collect_order A gate spec (referenceCodes a f) asc all
-  have keep := collect_values A gate spec (referenceCodes a f)
+  have values :
+      (collectCodes A (fun c => gate (fields a f d c)) spec (referenceCodes a f)).value =
+        enumerate a f f.surjective A :=
+    collect_order A (fun c => gate (fields a f d c)) spec (referenceCodes a f) asc all
+  have keep := collect_values A (fun c => gate (fields a f d c)) spec (referenceCodes a f)
   rw [values] at keep
-  have h := screen_eq a f gate fit (referenceCodes a f) []
+  have h := screen_eq a f gate (referenceCodes a f) []
   simp only [List.append_nil,← keep,List.length_map] at h
   simp only [rawStream_eq]
   exact h
 
 include spec in
 theorem screened_ok (fit : Fintype.card (Pins a E) < 2^d) :
-    AdmittedTape a f A d (screen a f gate d (rawStream a f fit).bits).bits := by
+    AdmittedTape a f A d (screen gate (rawStream a f fit).bits).bits := by
   refine ⟨enumerate a f f.surjective A,[],?_⟩
   simp only [screened_eq a f A gate spec fit,List.append_nil]
 
@@ -152,13 +153,13 @@ theorem screened_ok (fit : Fintype.card (Pins a E) < 2^d) :
 stream transfers in both directions and single-bit control observations. -/
 def sweep (fit : Fintype.card (Pins a E) < 2^d) : Tally (List ↥A) :=
   let w := rawStream a f fit
-  let z := screen a f gate d w.bits
+  let z := screen gate w.bits
   let r := readPassing a f A fit z.bits (screened_ok a f A gate spec fit)
   ⟨r.codes,w.gates+z.gates,(w.writes+z.reads)+(z.writes+r.reads),
     w.control+z.control+r.control⟩
 
 theorem sweep_eq (fit : Fintype.card (Pins a E) < 2^d)
-    (k : ℕ) (cost : ∀ c, (gate c).gates = k) :
+    (k : ℕ) (cost : ∀ z, (gate z).gates = k) :
     sweep a f A gate spec fit =
       ⟨enumerate a f f.surjective A,
         clockCost (b+q) d (Fintype.card (Code (Pins a E))) + Fintype.card (Code (Pins a E))*k,
@@ -170,7 +171,8 @@ theorem sweep_eq (fit : Fintype.card (Pins a E) < 2^d)
   have len : (referenceCodes a f).length = Fintype.card (Code (Pins a E)) :=
     product_length a f
   have size := (enumeration a f f.surjective A).2.2
-  have tests := test_sum a gate (referenceCodes a f) k cost
+  have tests := test_sum (fun c => gate (fields a f d c)) (referenceCodes a f) k
+    (fun c => cost (fields a f d c))
   simp only [sweep,reader]
   simp only [out]
   simp only [rawStream_eq,tests,len,size,streamTraffic,controlCost,two_mul]

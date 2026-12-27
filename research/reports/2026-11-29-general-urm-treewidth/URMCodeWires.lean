@@ -27,7 +27,7 @@ theorem highZero_digits {v : ℕ} (fit : v < 2^d) :
     rw [tail]
 
 /-- Reference digits in pin order. -/
-def pinDigits [Fintype I] (d : ℕ) (c : Code I) (i : I) := digits d (c i).val
+def pinDigits [Fintype I] (d : ℕ) (c : Code I) : I → Bus d := fun i => digits d (c i).val
 
 variable (a : Fin b → Bool) (f : Fin q ≃ E)
 
