@@ -10,6 +10,43 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from d2ef77e01c8f (math-formalize38-197)
+
+**PARTIAL. Lean UNVERIFIED.** The initial clean HEAD and the fetched
+PR branch were both `d2ef77e01c8fbc76ea19f8662251f65e010bed03`.
+The fast-forward left HEAD there.
+
+### Rank-loss inspection before new work
+
+I traced the [four declarations](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+from the repair at `4f1c64c3f` through
+[projected_mass](research/reports/2026-11-29-general-urm-treewidth/URMClassProjection.lean).
+I found no further defect by inspection.
+
+* In `indexed_count`, the source of `card_bij` after symmetry is
+  the image of the original restricted values. The strict lower
+  count still ranges over all tokens. Substituting witnesses
+  gives `indexRank` definitionally, and reflecting both inequalities
+  via `indexRank_le` proves injectivity on that image.
+* In `row_count`, the mask subtype and indices of the retained
+  occurrences are the two summands used by `pin_values`. The
+  fifth row field indexes the same ranks on the whole token type.
+* In `entry_loss`, terminal images coincide. Inclusion of the
+  retained occurrence image in the full image justifies both the
+  size inequality and the cardinal subtraction in the sign.
+* In `combine_loss`, the sorted union in `numeric` has the size
+  of the exposed set by `exposed_values`. The two successful maps
+  give first the transport along `bag_card`, then the compression
+  with the same old and new terminals. The resulting bound and
+  sign supply the two hypotheses used to rewrite the cell payment.
+
+The local import closure through `URMRankLoss` contains 39 modules
+and 220 axiom queries. Including `URMClassProjection` gives 40 and
+224. All 40 match the repair commit. A whole-word source scan for
+`sorry`, `sorryAx`, `admit`, `native_decide` and `axiom` was clear.
+The four earlier log findings remain open until a fresh bakkie
+build reports the actual axiom sets.
+
 ## Successor from 483efbd1c9dc (math-formalize37-197)
 
 **PARTIAL. Lean UNVERIFIED.** The clean worktree and the fetched
