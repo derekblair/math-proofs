@@ -1283,6 +1283,9 @@ to a dimension word and emits the carry. A one leaves the old
 value minus one in the low word. A zero ends the tag. Thus the
 two [output fields](URMTableTagFields.lean) take $s=u+v+2$
 tests and $5ds$ gates, even when either dimension is zero.
+At the [gathered columns](URMTableTagColumns.lean), the low $d$
+wires of each $(d+1)$-bit size suffice. Both counts fit because the
+corresponding input dimensions are below $2^d$.
 The [raw writer](URMStreamBlock.lean) shares one result between
 the stack and the description. [Collection](URMTableWordStack.lean)
 and [linking](URMStreamTagLink.lean) each generate the tags of
@@ -1428,7 +1431,8 @@ and 1,055 idle rounds agreed. It also checked scalar substitution
 at every round and the final live forest by separate contraction.
 The [gathering audit](urm-gather-audit.py)
 compared the columns with sorted indexing on 1,146 cases, including
-257 with parallel occurrences.
+257 with parallel occurrences. Both tag sequences and gate
+counts agreed when driven from the low length wires in all 1,146 cases.
 
 The [code audit](urm-code-audit.py) checked 62 mask and width
 combinations, nine final carries at maximum digits and 567

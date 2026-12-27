@@ -1663,6 +1663,11 @@ $x$ ones and a zero before any suffix, within a fixed allowance
 of $2^d$ steps. Both tags together take $s=u+v+2$ decisions
 and $5ds$ gates. The [field construction](URMTableTagFields.lean)
 uses the row width parameter, equal to $d$ on producer rows.
+For [gathered lengths](URMTableTagColumns.lean), restrict each
+$(d+1)$-bit word to its low $d$ wires. Induction on the width
+identifies the low digits. The two counts are bounded by the
+input vertex and occurrence counts, both below $2^d$. Hence
+these wires supply the same inputs locally.
 
 At emission the [two writers](URMStreamBlock.lean) capture
 the same raw bits. Regenerate the tags once when [rendering
@@ -2108,8 +2113,10 @@ included 47 degree-two ties, 26 choices decided by the low score bit
 and 12 live ports redirected more than once.
 The [column audit](urm-gather-audit.py) checked 1,110 small mask
 triples and 36 boundary cases against direct indexing, including
-all inactive bag fields, every length and the zero suffixes. The
-tests include synthetic data beyond the reached states.
+all inactive bag fields, every length and the zero suffixes.
+All 1,146 pairs of low length words reproduced the two tags and
+their predicted gate counts. The tests include synthetic data
+beyond the reached states.
 
 The [code tests](urm-code-audit.py) checked 2,120 rows over 62
 combinations of masks and widths plus nine final carries at

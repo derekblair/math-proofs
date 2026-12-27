@@ -3068,6 +3068,14 @@ exactly the prescribed tags to any fixed fields and take
 $5ds$ gates and $s$ tests. In particular even the pair of
 empty tags uses two additions.
 
+For a gathered row, take the low $d$ wires of the two
+$(d+1)$-bit size columns. Truncating the little-endian expansion
+of $x$ to $d$ positions gives its $d$ low digits by induction
+on $d$. The private and occurrence counts are at most the
+numbers of input vertices and occurrences, both below $2^d$.
+Thus these wires feed the writer directly at the specified
+price. This is a local identity at the column output.
+
 Share the raw bits between the stack push and the description.
 When collecting a row, tag its normalized fields again. The
 linker does the same for each payload paired with a task.
@@ -3889,6 +3897,8 @@ contraction routine checked the final live forest.
 The column replay compared all fields and lengths with direct sorted indexing for 1,110 small mask
 triples and 36 boundary cases. It included parallel occurrences,
 gaps, inactive slots and ranks requiring the high bit.
+In all 1,146 cases the low length wires reproduced both tags
+and their gate counts, including the zero-width case.
 
 The counter replay checked all 2,120 outputs for 62 combinations
 of masks and widths, and nine further final carries at the
