@@ -44,6 +44,101 @@ axiom queries, including all five in the target, and no whole-word
 No further defect emerged by inspection. All four declarations
 still need bakkie compilation and axiom checks.
 
+### Binary counter and the two record streams
+
+The code, finite checks and exposition through
+`5dde33259117474b1dc97c7d46b244cce88690af` are pushed to
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+These are **UNVERIFIED** Lean source claims.
+
+* [The register update](research/reports/2026-11-29-general-urm-treewidth/URMCodeWheel.lean)
+  counts every position, including blanks and cells with no carry.
+  [Suffix cycles](research/reports/2026-11-29-general-urm-treewidth/URMCodeCycle.lean) and the
+  [product comparison](research/reports/2026-11-29-general-urm-treewidth/URMCodeTrace.lean)
+  identify the sequence of padded arrays through the first carry
+  out. The Cartesian product and digit bank remain as references.
+* [The counter](research/reports/2026-11-29-general-urm-treewidth/URMCodeClock.lean) takes
+  the enable bits and width. For $p$ live pins in $h$ positions,
+  $N=(p+1)^p$ rows and $d$ bits per register, the price is
+  $5hd+Nh(10d+6)$ gates. The structural ceiling leaves room
+  for the stop check, including on an empty layout.
+* [The first stream](research/reports/2026-11-29-general-urm-treewidth/URMCodeStream.lean)
+  carries every raw proposal. A one introduces a record and a
+  zero ends the list. The reader uses the writer's bit count
+  as fuel and preserves an arbitrary suffix. The
+  [second stream](research/reports/2026-11-29-general-urm-treewidth/URMCodeCompact.lean)
+  carries the passing subsequence, restoring membership proofs
+  without retesting. If $M$ pass, the [sweep](research/reports/2026-11-29-general-urm-treewidth/URMCodeSweep.lean)
+  charges $(N+M)(hd+1)+2$ bits in each direction.
+* [Insertions](research/reports/2026-11-29-general-urm-treewidth/URMForestInsertBatch.lean)
+  and [joins](research/reports/2026-11-29-general-urm-treewidth/URMForestJoin.lean)
+  consume the second readback. The [table traversal](research/reports/2026-11-29-general-urm-treewidth/URMForestAcross.lean)
+  sums gates and transfers independently, including each occurrence
+  of a repeated row. The [producer](research/reports/2026-11-29-general-urm-treewidth/URMForestProducer.lean)
+  adds no code transfers at other groups.
+  [Forest.prepare_bounds](research/reports/2026-11-29-general-urm-treewidth/URMForestInput.lean)
+  bounds both counters by the visit estimates. The
+  [walk results](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  cover the $4((7b+1)d+2)$ per-visit transfer allowance in
+  `uniform_scans` and the actual two totals in `uniform_metered`.
+  The solver's input and weight hypotheses are unchanged.
+
+The [TeX](preprints/general-urm-treewidth/paper.tex),
+[forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and
+[counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+explain the argument. Fixed positions, free constants, wiring
+and fan-out remain assumptions. The full bit-time theorem is
+still written only. Costs for list control, branching, recursion
+bounds, other routing and variable-length transfers, local values,
+the remaining constant banks, storage and wire access remain open.
+
+| Checkpoint | Scope |
+|---|---|
+| `30a96f34d` | First inspection of the four rank-loss findings |
+| `adca5fca8`, `bf2965a01` | Register circuits, cycles, product comparison and generator |
+| `660ff227b`, `e1d57df5d` | Counter audit, stream proofs and both replay orders |
+| `ac8b61cd2`, `ce252e1e0` | Producer integration and the two measured costs on both walks |
+| `025511f18`, `067b695fc` | Paper and reports |
+| `5dde33259` | Shared register update, strict fuel bound, readback using the write count and one sweep result |
+
+### Xanthe checks and bakkie handoff
+
+All 39 Python programs listed in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+exited zero when run individually with Python 3.14.4 and `-B`.
+The driver itself received a shell syntax check only.
+
+| Finite check | Result |
+|---|---|
+| [Counter](research/reports/2026-11-29-general-urm-treewidth/urm-code-audit.py) | 62 mask and width combinations, 2,120 rows, 360,222 gates. Nine additional final carries at maximum digits with interleaved blanks. |
+| Framing and admission | 567 suffix cases, including zero-width and repeated records. In 311 groups, 12,447 proposals and 120 passing codes used 271,841 raw and 1,970 filtered bits each way. |
+| [Combined replay](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py) | Per order, 13 trees, 129 nodes, 2,160 groups. There were 38,541 proposals across 140 insertion and 215 join groups, with 424 insertion and 37 join codes admitted. |
+| Transfers per order | 964,659 raw and 10,453 filtered bits each way, totaling 975,112 writes and 975,112 reads. Includes 355 terminators per stream and 178 empty filtered lists. |
+| Gates per order | 33,935 for mask counts, 10,368,854 for advances, 75,455,983 for admission and 40,906,753 for trials. Total 126,765,525. The 34,080 reference digit bank gates are excluded. |
+| Script comparison | Both normalized scripts agreed with their own references on all 2,535,957 linked bits. The array order used 81,978 key comparisons and the older order 81,990. The replay checked 66,436 trial prices. |
+
+The same rank and score conventions explain the 520 raw differences
+among 2,042 emissions. The Python references share canonicalization
+and linking. These checks provide no Lean evidence.
+
+Static checks found 410 local modules once each in import order
+and 1,959 distinct axiom queries, retaining all 1,928 prior names.
+The six new files account for 27 new queries and four existing
+files add one each. The whole-word scan above was clear across
+all 410 sources. Additional checks covered source delimiters,
+Python syntax, whitespace, TeX nesting and relative links.
+
+**PARTIAL. Lean UNVERIFIED.** No Lean, build, install or PDF render
+ran on xanthe. On bakkie the coordinator should record the exact
+head and run one fresh dossier build in the worktree at `-M 49152`.
+Check kernel replay, exit status, zero `sorryAx` and only
+`propext`, `Classical.choice` and `Quot.sound` in the reports.
+Include the four rank-loss findings, the new queries, the
+strengthened `CodeGen.sweep_eq` and downstream solver results.
+The driver still ends with `URMBestOracle`.
+The [PDF](preprints/general-urm-treewidth/paper.pdf) awaits coordinator
+rebuild. The inherited file remains at SHA-256
+`115f02a1ea3886c59dac1066a8755fede05f6426615d5b23ad0c65c1859dec37`.
+
 ## Successor from 2bcadcf79fca (math-formalize33-197)
 
 **PARTIAL. Lean UNVERIFIED.** The clean xanthe checkout and the
