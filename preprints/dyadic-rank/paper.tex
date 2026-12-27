@@ -8434,4 +8434,187 @@ arrays, full control and wiring. Template construction
 and decoding, the fast rank-dependent bound and
 end-to-end bit time remain open.
 \endgroup
+
+\page{Sizing the two scratch arrays}
+\begingroup\small
+Section 151 bounds the number of nodes and touched endpoints
+in a single row. To allocate both arrays just once, we need
+a bound available before the first insertion. At positive
+arity use the padded neighbor index of Section 162. Keep
+$g=\lceil\log_2(n+1)\rceil$, $h=2g$ and $d=m_0$.
+For the distinct outgoing neighbors $L_x$ define
+\[
+ w_x=\sum_{a\in L_x}|L_a|,\qquad
+ B=\max\bigl(\{0\}\cup\{w_x:x\in V(G)\}\bigr),\qquad
+ t=\min(n,B).
+\]
+The sum counts all two-step walks from $x$, including
+those rejected during insertion. A walk contributes at
+most one node and at most one first touch. Distinctness
+of the touched endpoints gives the second bound $n$.
+We can thus request $B$ nodes and $t$ endpoint slots.
+
+\head{Read only the first hop.}
+For each $x$ clear an $h$-bit sum and scan its interval.
+At a key $a$ read the interval $[u,v)$ of $a$. Use the
+low $h$ bits of
+\[
+                    v+(2^h-1-u)+1=2^h+(v-u)
+\]
+as the next addend. Empty intervals contribute zero.
+The second-hop keys stay in place. Since the $a$ are
+distinct, each partial sum is at most $w_x\le d<2^h$.
+No carry bit is needed for the running sum
+(\code{distance\_spec}, \code{span\_spec}, \code{volume\_spec}).
+
+Begin the peak word at zero and replace it by a larger
+sum after each row. After any prefix it is at most $k$
+exactly when all sums seen so far are at most $k$.
+The resulting $B$ satisfies $B\le\min(d,W)$, where
+$W=\sum_x w_x$. Compare with $n$ before narrowing the
+smaller value to $g$ bits. The observed key count is
+$\sum_x |L_x|=d$, even if the last block has many unused
+slots (\code{survey\_iff}, \code{survey\_le},
+\code{clip\_spec}, \code{counted\_spec}).
+\endgroup
+
+\page{Keeping old slots between rows}
+\begingroup\small
+\head{Two live prefixes.}
+For $n>0$ initialize the endpoint slots with vertex zero
+and the node slots with the node $(0,0)$. At $n=0$ both
+capacities are zero, so no initial vertex is needed.
+Reuse the head table of Section 149. Before each source,
+set the next node address $i$ and the next endpoint
+address $j$ to zero. Their widths are $h$ and $g$.
+Leave the two arrays unchanged.
+
+Compare with a run that starts with empty arrays on
+each row. The heads agree. The cursors $i,j$ are the
+compact lengths, and the slots below them agree with
+the compact arrays. On an accepted visit with middle
+vertex $a$ and endpoint $y$, read the old head $(l,q)$.
+If $l=0$, store $y$ at $j$ and advance $j$. Write
+$(a,q)$ at $i$, set the new head to $(l+1,i)$ and
+advance $i$. Each resulting length is within its
+reservation by Section 165 applied to the prefix.
+Thus the old cursor addresses a valid slot on every
+write and the new cursor fits. Induction gives the two
+prefix assertions, including when the previous row
+was longer (\code{reset\_tracks}, \code{Tracks.put},
+\code{fold\_models}, \code{collect\_spec}).
+
+\head{Why a stale link cannot be read.}
+Start the reverse endpoint reader at $j$. A successful
+decrement gives a position strictly below $j$.
+For a chain of positive remaining length, Section 150
+puts its first address below the compact node count
+$i$. The prefix assertion transfers the node and its
+previous pointer. Induct on the remaining length.
+At length zero the pointer is ignored, even if slot zero
+exists and contains an earlier row's node.
+
+The reader clears exactly the same heads and the writer
+receives the same ordered images. The returned arrays
+still have sizes $B,t$. Hence the next row can start
+with the very same reservations. Induction over sources
+preserves the full packed output, the peak word and
+the visit, insertion and touch totals
+(\code{chain\_prefix}, \code{release\_eq},
+\code{loop\_spec}, \code{run\_spec}, \code{sweep\_eq}).
+\endgroup
+
+\page{Reservation and setup charges}
+\begingroup\small
+\head{Space.}
+On a loopless input neither $a=x$ nor $a=y$ can hold
+on a walk $x,a,y$. The final node cursor of row $x$
+therefore equals $w_x$, even if no job survives.
+Consequently $B$ is the least uniform node capacity
+for this insertion order and layout. Several walks can
+end at the same vertex, so $t$ need only be an upper
+bound (\code{loopless\_cursor}, \code{slots\_iff}).
+
+Including the heads, the three arrays reserve
+\[
+       g(3n+3B+t)\le 4gn+3g\min(d,W)
+\]
+bits. Section 163's sweep bound thus includes the entire
+reservation as well as the padded index and the logical
+destination. The construction phase is unchanged
+(\code{payload}, \code{payload\_le}, \code{Scratch.sweep\_space}).
+
+\head{Extra work at positive arity.}
+Use $I,S,K$ from Section 155 and $R,V$ from Section 152.
+The sizing charge $J$ and setup charge $A$ are
+\begin{align*}
+ J={}& I+h+n\bigl[S+(h+1)+h+(2h+1)\bigr]\\
+     &\quad{}+d\bigl[2h+1+K+S+2h\bigr],\\
+ A={}& (2h+1)+(g+1)+4+BR+tV+n(h+g).
+\end{align*}
+In $J$ pay for the vertex loop and initial peak.
+Each source opens one interval, fails its final test,
+clears a sum and compares and selects the peak.
+Each key pays for a successful test and advance, the
+key and interval reads, subtraction and addition.
+In $A$ pay once for clipping, testing $n>0$, requesting
+and retiring both blocks and filling their slots.
+Reset two cursors per source. Allow the fixed charges
+even for empty blocks. Section 152 already charges the ordinary
+insertions. With $R=5g+1$ and $V=2g+1$ this gives
+\begin{align*}
+ J+A={}&8g+7+n(18g+4)+d(16g+3)+BR+tV\\
+     \le{}&8g+7+n(20g+5)+d(21g+4)
+\end{align*}
+by $B\le d$ and $t\le n$ (\code{fee\_eq}, \code{fee\_le}).
+\endgroup
+
+\page{One reservation for all signed entries}
+\begingroup\small
+\head{What reaches the solver.}
+At $p=0$ bypass sizing and both reservations. Keep the
+ordered pairs and price of Section 164. At $p>0$ bill
+the sweep using its live key count and insertion totals.
+Add Section 163's growth fee $E$ and Section 167's
+$J+A$ once. None of these fees depends on the number
+of primes. With no surviving job the zero profile costs
+\[
+              D_f+(b_*+1)+1+E+J+A .
+\]
+The failed first decrement still avoids compiling the
+template (\code{Scratch.load\_eq}, \code{scratchProfile\_eq},
+\code{scratchProfile\_empty}).
+
+Under Section 128's hypotheses, the signed solver gives
+the same individual entries, every role sum and the same
+dense output. The credit from Section 160 remains.
+For the positive-arity degree bound add to Section 160
+at most
+\[
+              8g+7+n(20g+5)+m'(51g+15),
+\]
+using $d\le m'$ for both new fees
+(\code{scratchProfile\_spec}, \code{scratchProfile\_sum},
+\code{scratchLimit\_degree}, \code{writeScratch\_spec}).
+
+\head{Finite checks.}
+On a directed cycle of length 15 one node and one
+endpoint slot suffice. The three arrays reserve 196 bits
+against the 420-bit bound. At each of $p=1,2,64$ the
+same 537 directed examples used $27\,081$ scratch bits
+in total against $30\,282$, with $J+A$ totaling
+$212\,215$ against $219\,131$. All ordered headers,
+images and counts agreed with fresh buckets. At $p=64$
+the survey and sweep ran but no job survived.
+Twelve small loopless cases matched 168 signed entries
+and 42 row sums by enumeration.
+
+Sections 165--168 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. The schedule counts transfers and
+word operations with block requests and retirement as
+primitives. Allocator internals, growth of the packed
+destination, accounting storage, template construction
+and decoding, full control and wiring, the fast
+rank-dependent bound and end-to-end bit time remain open.
+\endgroup
 \end{document}
