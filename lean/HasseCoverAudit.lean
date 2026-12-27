@@ -260,6 +260,8 @@ import HasseEdgePolynomials
 import HasseEdgeSparse
 import HasseEdgeTriangular
 import HasseEdgeEquations
+import HasseEdgePivotData
+import HasseEdgeWeights
 import HasseEdgeWriter
 import HasseEdgeBankPrice
 import HasseEdgeLevels
@@ -426,6 +428,8 @@ open Lean
     `HasseEdgeSparse,
     `HasseEdgeTriangular,
     `HasseEdgeEquations,
+    `HasseEdgePivotData,
+    `HasseEdgeWeights,
     `HasseEdgeWriter,
     `HasseEdgeBankPrice,
     `HasseEdgeLevels,
