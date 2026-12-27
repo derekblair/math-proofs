@@ -36,6 +36,8 @@ import HasseArithmeticClock
 import HasseEdgeClock
 import HasseEdgeMinors
 import HasseEdgeMasks
+import HasseEdgePivotData
+import HasseEdgeWeights
 import HasseAntichainNumbers
 import HasseAntichainPolynomial
 import HasseGridPacking
@@ -1466,8 +1468,29 @@ def checkEdgeSelections : IO Unit := do
     throw <| IO.userError "one-edge level control"
   IO.println "Checked 56 small and 792 large column selections on six rows and the 3623-step level control."
 
+/-- Exercise the arithmetic independently of the reductions in the proof.
+The machine indexing and the exact polynomial identity are audited separately. -/
+def checkEdgePivots : IO Unit := do
+  let indices := List.finRange 168
+  let sign := fun (i : Fin 168) (t : ℕ) => Pivot.direction t i
+  unless indices.all (fun i => Pivot.checkRow Pivot.cached (Pivot.lower i) (sign i) i) do
+    throw <| IO.userError "one-edge triangular certificate"
+  let counts := [2,3,4,5].map fun t => (indices.filter (fun i => decide (sign i t < 0))).length
+  unless counts == [42,41,42,43] do
+    throw <| IO.userError "one-edge paired pivot signs"
+  -- Alter only the last pivot. The first mutation deletes its diagonal
+  -- weight and the second changes the predicted sign at point three.
+  let last : Fin 168 := 167
+  let broken := (Pivot.lower last).filter (fun x => x.1 != last)
+  let wrong := fun t => if t = 3 then -sign last t else sign last t
+  if Pivot.checkRow Pivot.cached broken (sign last) last ||
+      Pivot.checkRow Pivot.cached (Pivot.lower last) wrong last then
+    throw <| IO.userError "accepted an altered pivot certificate"
+  IO.println "Checked all 168 triangular pivot pairs and rejected altered weights and signs."
+
 def compareSegments : IO Unit := do
   checkEdgeSelections
+  checkEdgePivots
   let accepted := (List.range 49).filter fun j => decide ((Odometer.tuple 6 2 j).sum ≤ 6)
   let supported := accepted.filter fun j =>
     SystemTables.supportBit 6 (r := 2) (fun _ => 1) j != 0

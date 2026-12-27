@@ -65,12 +65,12 @@ private theorem row_entry (t : ℕ) (c : Cell ≃ Fin 168) (e : Equation) (j : F
       FrameSolve.entry (coefficients 6 2 2 t) (fun _ => 1) (c.symm j) e := by
   rcases e with ⟨k,a⟩ | ⟨u,a⟩
   · rw [sparseRow, entry_cons, list_entry, List.map_ofFn, List.sum_ofFn, FrameSolve.entry]
-    simp only [Function.comp_apply, at_index, affine_eq, neg_one_mul, neg_mul,
-      Finset.sum_neg_distrib, value, mul_zero, add_zero, one_mul, sub_eq_add_neg]
-    rw [Equiv.sum_comp (Exec.number 2).symm
+    simp only [Function.comp_def, at_index, affine_eq, neg_one_mul, neg_mul,
+      Finset.sum_neg_distrib, value, mul_zero, add_zero, one_mul]
+    rw [sub_eq_add_neg, Equiv.sum_comp (Exec.number 2).symm
       (fun u => coefficients 6 2 2 t k u * (Pi.single (c.symm j) 1 : Cell → ℤ) (k,liftStep a u))]
   · rw [sparseRow, list_entry, List.map_ofFn, List.sum_ofFn, FrameSolve.entry]
-    simp only [Function.comp_apply, at_index, affine_eq, Nat.cast_one, one_mul]
+    simp only [Function.comp_def, at_index, affine_eq, Nat.cast_one, one_mul]
 
 def machineRow (r c : Equiv.Perm (Fin 168)) (i : Fin 168) : Sparse 168 :=
   sparseRow (columns.trans c.symm) (equations.symm (r i))

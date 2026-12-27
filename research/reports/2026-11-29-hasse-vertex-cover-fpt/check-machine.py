@@ -96,6 +96,8 @@ COST_PROOFS = {
                "HasseCounting.Stack.Minor.edge_large_round",
                "HasseCounting.Stack.Pivot.machine_det",
                "HasseCounting.Stack.Pivot.det_sign",
+               "HasseCounting.Stack.Pivot.determinant_eq",
+               "HasseCounting.Stack.Pivot.edge_difference_nonpos",
                "HasseCounting.Stack.Pivot.cached_det",
                "HasseCounting.Stack.Pivot.pivot_rows",
                "HasseCounting.Stack.Pivot.signed_det",
@@ -523,6 +525,7 @@ def check_markers(output):
     """Require the driver's literal success messages, even for the earlier frames."""
     messages = re.findall(r'^  IO[.]println "([^"]+)"$', CHECKS.read_text(encoding="utf-8"), re.M)
     anchors = {
+        "Checked all 168 triangular pivot pairs and rejected altered weights and signs.",
         "Checked 56 small and 792 large column selections on six rows and the 3623-step level control.",
         "Matched the exact Lagrange clocks for one to three pairs, including zero over a negative denominator.",
         "Rejected nine altered segment witnesses.",

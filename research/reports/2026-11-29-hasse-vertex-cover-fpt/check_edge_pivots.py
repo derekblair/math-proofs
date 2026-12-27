@@ -11,6 +11,7 @@ from math import gcd, prod
 from pathlib import Path
 from textwrap import fill
 
+from check_sign_clock import minor_factors
 from check_successor_clock import ordinary_matrix
 
 
@@ -132,6 +133,31 @@ def swaps(order):
     return result
 
 
+def check_product(steps):
+    """Recover coefficients of the 77 factors from three sample values.
+
+    Each factor is at most quadratic. Multiply on both sides including
+    all repeated factors, without evaluating or dividing at a pivot.
+    """
+    factors = list(zip(*(minor_factors(t) for t in (5, 6, 7)), strict=True))
+    assert len(factors) == 77
+    total = (1,)
+    for a, b, c in factors:
+        q, r = divmod(c-2*b+a, 2)
+        assert not r
+        total = mul(total, trim([a, b-a-q, q]))
+    assert len(total) == 113 and min(total) > 0
+    left, right = (1,), (1,)
+    for i, j, l, u in steps:
+        left = mul(left, l[i])
+        right = mul(right, u[j])
+    assert (len(left), len(right)) == (65, 177)
+    assert right == mul(left, tuple(-x for x in total))
+    for t in range(2, 174):
+        assert at(total, t-5) == prod(minor_factors(t))
+        assert at(left, t-5) and (at(left, t-5)*at(right, t-5) > 0) == (t in (2, 4))
+
+
 def certificate():
     original = matrix()
     steps = list(echelon(original))
@@ -157,14 +183,7 @@ def certificate():
             if at(pair, t-5) < 0:
                 signs[t].append(pos)
 
-    # Check the magnitude as well as the sign independently of the pivot
-    # search. This comparison uses the Python product, not a Lean premise.
-    from check_sign_clock import minor_factors
-    for t in range(2, 174):
-        left = prod(at(l[i], t-5) for i, _, l, _ in steps)
-        right = prod(at(u[j], t-5) for _, j, _, u in steps)
-        assert left and right == -left*prod(minor_factors(t))
-        assert (left*right > 0) == (t in (2, 4))
+    check_product(steps)
     return swaps(rows), swaps(cols), A, L, signs
 
 
@@ -229,7 +248,8 @@ def main():
     print(f"Matched {sum(map(len,A))} matrix entries, {sum(map(len,L))} weights, "
           f"{len(rs)} row and {len(cs)} column swaps. All 168 polynomial rows agree.")
     print(f"Negative pivot pairs at 2, 3, 4 and from 5 onwards: {list(map(len, signs.values()))}. "
-          "Matched the signed 77-factor product at 172 points.")
+          "Matched all 177 coefficients after clearing the lower product, "
+          "and checked the 77 factors at 172 points.")
 
 
 if __name__ == '__main__':

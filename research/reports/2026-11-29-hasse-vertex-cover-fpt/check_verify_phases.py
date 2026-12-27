@@ -381,7 +381,7 @@ class ReceiptTests(TestCase):
 
     def test_missing_or_duplicate_check(self):
         messages = re.findall(r'^  IO[.]println "([^"]+)"$', driver["CHECKS"].read_text(), re.M)
-        self.assertEqual(len(messages), 34)
+        self.assertEqual(len(messages), 35)
         check = driver["check_markers"]
         check("\n".join(messages))
         for i, message in enumerate(messages):
@@ -445,6 +445,21 @@ class ReceiptTests(TestCase):
         model = run_path(str(Path(__file__).with_name("check_edge_masks.py")))
         with redirect_stdout(StringIO()):
             model["check"]()
+
+    def test_edge_pivot_certificate(self):
+        model = run_path(str(Path(__file__).with_name("check_edge_pivots.py")))
+        data = model["certificate"]()
+        rs, cs, matrix, lower, signs = data
+        self.assertEqual((len(rs), len(cs)), (156, 152))
+        self.assertEqual((sum(map(len, matrix)), sum(map(len, lower))), (630, 1238))
+        self.assertEqual([len(signs[t]) for t in range(2, 6)], [42, 41, 42, 43])
+        for name, rendered in model["sources"](*data):
+            self.assertEqual((driver["REPORT"] / name).read_text(), rendered)
+        steps = list(model["echelon"](model["matrix"]()))
+        _, j, _, u = steps[-1]
+        u[j] = tuple(-x for x in u[j])
+        with self.assertRaises(AssertionError):
+            model["check_product"](steps)
 
     def test_grid_increments(self):
         model = run_path(str(Path(__file__).with_name("check_grid_growth.py")))
