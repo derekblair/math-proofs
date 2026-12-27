@@ -61,9 +61,10 @@ fixed fields, so the search needs no local copy of the record.
 A single binary word accumulates the fixed length while reading
 the second tag. The gate count includes computing this length
 and counting it down through the last test.
-On a raw pop, two further words count the dimensions for the
-renderer. The gate bound charges this arithmetic per candidate
-visit. The additional carry tests fit the existing table budget.
+On a raw pop and on both passes over a child table, two further
+words count the dimensions. A count of stored rows and join
+pairs bounds this arithmetic in terms of candidate visits.
+The additional carry tests fit the existing table budget.
 At insertions and joins the producer writes and reads one temporary
 record of child fields per group. Its activity bits enable a counter
 that generates proposals in array order. For fixed dimensions the
@@ -3062,8 +3063,12 @@ fields, push the complete marked record in its original bit order
 and continue at the next marker. Consume the zero that ends the
 source. Each step consumes at least the marker even for $b=u=v=0$.
 
-The writer supplies a proof that each fetched payload encodes a
-row. Interpret the unsigned endpoint words in the block of $b+u$
+An encoded table alone gives no upper bound on the tags.
+The producer guarantees $u,v\le3b$ for every stored row.
+Use the raw word reader on both passes. Its result has the
+original dimensions, fields and suffix. The bound holds for
+the remaining rows and survives reversal for the return pass.
+Interpret the unsigned endpoint words in the block of $b+u$
 names, with the bag first. The proof gives the bounds on both
 endpoints and all rank words. This works even when the vertex
 type is empty, since in that case the row has no occurrences.
@@ -3088,24 +3093,56 @@ $(u_i,v_i)$ put
  L_X=1+\sum_{i=1}^a(1+k_i),\qquad
  C_X=1+\sum_{i=1}^a(3+u_i+v_i).
 \]
-Reversal preserves both sums. Each pass reads and writes $L_X$
-bits and tests $C_X$ markers and unary bits. The full scan
-thus costs $4L_X$ transfers and $2C_X$ tests, even on an empty
-table. Since $L_X\le1+a(K_b+1)$ and $C_X\le1+a(6b+3)$, these
-fit the same $a+1$ positions as above, using
-$2(6b+3)\le C_{\rm tab}$.
+Write $w_i=k_i-u_i-v_i-2$ for the fixed width. Reversal preserves
+both sums and the sum of the per-row arithmetic prices. Each
+pass reads and writes $L_X$ bits, tests $C_X$ markers and unary
+bits, and makes $w_i+1$ carry tests per row. The full scan costs
+\[
+\begin{aligned}
+ \text{transfers}&\quad 4L_X,\\
+ \text{decisions}&\quad 2\Bigl(C_X+\sum_i(w_i+1)\Bigr)=2(L_X+a),\\
+ \text{gates}&\quad 2\sum_i\bigl(5d(u_i+v_i)+5h(v_i+w_i+1)\bigr)
+    \le 2a\sigma_b .
+\end{aligned}
+\]
+The stop on each pass adds one decision and no gates. Since
+$L_X\le1+a(K_b+1)$, the decisions fit the same $a+1$ positions
+as before, using $2(K_b+2)\le C_{\rm tab}$.
 
 A unary node scans its child once. At a join, carry the right
 table as part of the accumulator on the return pass of the left
 scan. Each left row triggers a complete scan of the current
 right table. The next row receives the restored bits from this
-scan. For either full cost $F$ and tables $X,Y$ with $a,c$ rows,
+scan. For each of the three costs $F$ and tables $X,Y$ with $a,c$ rows,
 the exact charge is $F(X)+aF(Y)$. The two passes together test
 $2((a+1)+a(c+1))$ markers. This includes two right stops per
 left row if $c=0$ and no right stops if $a=0$. Counting both
 passes at each position gives at most
 $(S+1)^2\le4S^2\le4\cdot2^A$ positions per node, independently
 of the number of proposals.
+
+\paragraph{Charging repeated scans (unverified Lean draft).}
+If the right table is empty, a join can read a nonempty left
+table with no candidate visits at that node. Count rows over a
+whole subtree instead. Let $U_s$ count the rows scanned, with
+one occurrence for both passes together and including every
+repeated scan. Let $Z$ be the number of rows stored over all
+nodes, $z$ the root table size, $Z_R$ the sum of the sizes of
+right children of joins, and $P$ the sum of $ac$ over joins.
+Then
+\[
+ U_s+z+Z_R=Z+P .
+\]
+Indeed every non-root table except a right child is scanned
+once. A right child contributes $ac$ scanned rows in place of
+its $c$ stored rows. This proves the identity even when either
+side is empty. Collection only removes rows, so $Z$ is bounded
+by the emissions and hence by $J_{\rm vis}$. Also $P\le J_{\rm vis}$
+since each pair has at least the all-zero candidate code, whether
+admitted or rejected. Thus $U_s+z\le 2J_{\rm vis}$. Both child
+passes together use at most $4J_{\rm vis}\sigma_b$ arithmetic
+gates. Including raw pops gives $5J_{\rm vis}\sigma_b$.
+The insertion probes retain their separate bound.
 
 \paragraph{Reading a group (unverified Lean draft).}
 Use the dimensions recovered by the scan. At insertion write the child row
@@ -3383,7 +3420,7 @@ earlier canonicalization and comparison gates, one preparation
 with $J_{\rm vis}\le D2^A$ visits has the allowances
 \[
 \begin{aligned}
- \text{gates}     &\quad J_{\rm vis}(\Gamma_b+\Xi_b+\sigma_b)+D2^{2A}\rho_b,\\
+ \text{gates}     &\quad J_{\rm vis}(\Gamma_b+\Xi_b+5\sigma_b)+D2^{2A}\rho_b,\\
  \text{transfers} &\quad J_{\rm vis}T_b+8P_{\rm tab}(K_b+1),\\
  \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}.
 \end{aligned}
@@ -3422,10 +3459,10 @@ code loop decisions, trial and admission gates and raw arithmetic
 need only $2^A$.
 The additional coefficients of $D2^A$ and $D2^{2A}$ are respectively
 \[
- \Gamma_b+\Xi_b+T_b+7+H_b+\sigma_b,\qquad H_b+\rho_b,
+ \Gamma_b+\Xi_b+T_b+7+H_b+5\sigma_b,\qquad H_b+\rho_b,
 \]
 where $H_b=4\bigl(8(K_b+1)+C_{\rm tab}\bigr)$. The first
-coefficient includes raw decoding and the second includes
+coefficient includes raw and child decoding and the second includes
 width arithmetic for the insertion probes.
 Both are polynomially bounded in $b$ since $h\le K_b+1$
 and $\rho_b\le 5hK_b$. The description tests
@@ -3448,7 +3485,8 @@ unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
 the raw and description writers and their captured bits, local linker lists,
 call stacks, buffers in the raw and child readers, physical stack
-operations, dimension arithmetic in child and description readers,
+operations, dimension arithmetic in the description reader,
+dispatch on decoded counts, indexed buffer access,
 other loop bounds, constructing the circuits for the decoded
 dimensions, routing other inputs, constructing local
 values and the remaining constant banks,
@@ -3843,10 +3881,14 @@ The tagged table reader preserved every suffix of length at most
 five on fixtures with empty, repeated and mixed-size rows.
 The 3,213 scans recovered 5,481 rows and restored the original
 bits in every case. Intermediate tables agreed with the reversal
-of the row lists. The scans used 352,296 reads, as many writes
-and 72,576 control tests. All 1,008 pairs of tables
-and suffixes also passed a test of two consecutive reads without
-a separator and the exact charge for a nested join scan.
+of the row lists. The scans used 352,296 reads and as many
+writes. The 72,576 marker and tag tests and 290,682 carry
+tests gave 363,258 decisions. The two passes used 665,280
+tag gates and 9,211,860 length gates. All 1,008 pairs of tables
+and suffixes passed a test of two consecutive reads without a
+separator and the exact charge for a nested join scan. The 252
+empty left tables triggered no right scan. There were 441 scans
+of empty right tables.
 For every ordered pair of bit strings of lengths zero through
 six, the separate query loop agreed with the reference and restored the
 query. The 16,129 pairs used 71,508 paired positions, 143,016
@@ -3877,6 +3919,8 @@ preserved the suffix and met the exact charges for reads, prefix
 writes, tests, comparison gates and width gates. We checked 370 complete
 stack and table examples, including empty and repeated records.
 Their 1,656 raw pops used 1,351,240 gates and 39,946 carry tests.
+Scanning the 908 stored rows in both directions used 1,487,040
+gates and 43,956 carry tests.
 
 On the producer fixtures, the 129 stored tables in each order
 agreed with list collection. The raw stacks used 81,499 bits each
@@ -3888,8 +3932,13 @@ At the 2,171 boundaries per order the combined lengths
 never increased, with a strict decrease on each hit.
 Each order used 133 child scans of 2,164 rows. Four left
 scans read 21 rows, triggering 21 right scans of 215 rows in total.
-The two passes together used 170,732 reads and 170,732 writes and
-tested 4,594 markers and 12,064 tag bits. The probe space bound
+The row identity and gate bounds held at all 129 subtrees.
+Summing over the thirteen trees gave
+$2{,}164+13+21=1{,}983+215$ in each order.
+The two passes used 170,732 reads and 170,732 writes. They
+tested 4,594 markers, 12,064 tag bits and 158,402 carries,
+giving 175,060 decisions. The arithmetic cost 85,000 tag gates
+and 6,451,530 length gates. The probe space bound
 held after each bit. Table scratch received 4,167,727 bits in
 array order and 4,169,193 in gap order. The query stack received
 79,328 bits at setup, of which 77,662 belonged to misses. The
@@ -3907,8 +3956,8 @@ The register events, final clock and linked bits agreed with
 separate parsing and assembly. Counting the description once
 each way together with the code loops, raw stacks, collection
 and child scans gives 18,575,867 reads, 18,655,641 writes and
-16,940,941 control tests in array order. The older order used
-18,579,927 reads, 18,659,701 writes and 16,945,939 control tests.
+17,099,343 control tests in array order. The older order used
+18,579,927 reads, 18,659,701 writes and 17,104,341 control tests.
 These are model charges. Python buffers decoded rows and trial
 outputs for the forward comparison and may move suffix bytes internally.
 In 96 insertion groups
@@ -3926,10 +3975,10 @@ matching guard would skip the scan. Its 2,160 groups used
 183,277,032 gates, comprising 33,935 for counting the enabled
 positions, 10,368,854 for advancing the counter,
 131,967,490 for admission and 40,906,753 for the subsequent trials.
-Adding the probe width gates and 3,122,135 raw gates to this
-group subtotal gives the outer preparation meter of 346,478,742
-gates in array order and 346,538,222 in gap order. Rendering and comparison remain
-in the separate producer charge.
+Adding the probe width gates, 3,122,135 raw gates and 6,536,530
+child scan gates to this group subtotal gives 353,015,272 outer
+preparation gates in array order and 353,074,752 in gap order.
+Rendering and comparison remain in the separate producer charge.
 The admission price includes 40,178 disabled rank targets and
 453,368 pairs with at least one disabled position.
 The trials included 4,145 gates to initialize
@@ -3971,7 +4020,8 @@ the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
 slot allocation, child transfers, counter storage, rank code generation,
-admission, stack space, raw and insertion reader arithmetic and loop control, the forest
+admission, stack space, arithmetic and loop control for raw pops,
+child scans and insertion probes, the forest
 and matching tests, compression choices and updates,
 projection, rank indexing, row gathering, binary evaluation
 and indexing bounds, and the combined estimate for the measured operations.
