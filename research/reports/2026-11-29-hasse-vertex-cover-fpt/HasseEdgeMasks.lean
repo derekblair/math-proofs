@@ -99,7 +99,8 @@ private theorem checked_mask (j : ℕ) (hj : j < 1024) : mask j = true := by
   have h : batch (16*(j/64) + (j/4)%16) = true :=
     all_batches ⟨j/64, by omega⟩ ⟨(j/4)%16, by omega⟩
   unfold batch at h
-  have ok := List.all_eq_true.mp h (j%4) (List.mem_range.mpr (by omega))
+  have ok : mask (4*(16*(j/64) + (j/4)%16) + j%4) = true :=
+    List.all_eq_true.mp h (j%4) (List.mem_range.mpr (by omega))
   rwa [show 4*(16*(j/64) + (j/4)%16) + j%4 = j by omega] at ok
 
 theorem edge_large_rows (w : List ℕ) (len : w.length = 16) (bits : ∀ d ∈ w, d < 2)

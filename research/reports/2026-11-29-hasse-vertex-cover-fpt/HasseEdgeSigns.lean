@@ -39,10 +39,10 @@ private theorem edge_round (w : List ℕ) (same : (picks w 0 10).length = (picks
     · simp at left
     rw [List.mem_singleton] at left
     rw [left, zeroVisit]
-    exact if_neg (raw.1 t ht)
+    exact ite_eq_right (raw.1 t ht)
   · obtain ⟨k,hk,rfl⟩ := List.mem_map.mp right
     rw [zeroVisit]
-    exact if_neg ((aug k hk).1 t ht)
+    exact ite_eq_right ((aug k hk).1 t ht)
 
 theorem edge_pass : EdgePass := by
   intro w len bits large same

@@ -56,7 +56,7 @@ theorem edge_nodes (n : ℕ) :
         decide (minorsBad (Layout.width 2 n) (pt (acceptZ 2) powerZ (j+1)) 10 6 = 0)) =
       ((List.range (Layout.points 2 n)).filter fun j => decide (j ≠ 0)) := by
     refine List.filter_congr fun j hj => ?_
-    simp only [edge_filter n j (List.mem_range.mp hj)]
+    exact decide_eq_decide.mpr (edge_filter n j (List.mem_range.mp hj))
   have rest (k : ℕ) :
       ((List.range (k+1)).filter fun j => decide (j ≠ 0)) = (List.range k).map Nat.succ := by
     induction k with
