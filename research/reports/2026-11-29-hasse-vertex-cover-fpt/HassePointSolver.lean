@@ -68,15 +68,19 @@ theorem empty_numerator (I : Input) (j t : ℕ) (h : Points.order I j = List.nil
 open Arith Routines
 local notation:max v "[" k " ↦ " a "]" => Function.update v k a
 
+def emptyDivisionTicks (w n t : ℕ) :=
+  divCost w (decide (PointEval.Two.numerator (PointEval.Two.entries t) n < 0))
+    (decide ((n.factorial : ℤ) < 0))
+
 /-- Normalize the prepared two-slot result at the actual sample width. -/
-theorem empty_divide (I : Input) (j t : ℕ) (h : Points.order I j = List.nil)
+theorem empty_divide_exact (I : Input) (j t : ℕ) (h : Points.order I j = List.nil)
     (ht : t ∈ Reader.retained I) (w : ℕ) (hw : width I = w+1) (v : Store Reg)
     (hl : v alu.lhs = enc (w+1) (PointEval.Two.numerator (PointEval.Two.entries t) I.n))
     (hr : v alu.rhs = enc (w+1) I.n.factorial) (ho : v alu.out = [])
     (hf : v alu.factor = []) (hs : v alu.saved = []) (ha : v alu.result = [])
     (hq : v alu.quo = []) :
-    RunsLE (divFlow alu) v (v[alu.lhs ↦ []][alu.rhs ↦ []][alu.out ↦ enc (w+1) (numerator I j t)])
-      (15*(w+2) + Div.ticks (w+1) (w+1)) := by
+    Runs (divFlow alu) v (v[alu.lhs ↦ []][alu.rhs ↦ []][alu.out ↦ enc (w+1) (numerator I j t)])
+      (emptyDivisionTicks w I.n t) := by
   let l := (Exec.core I).length
   let m := Reader.scale l * (I.n+1)
   let b := bitBudget (types (2*l)) (4*l+2) I.n
@@ -115,8 +119,17 @@ theorem empty_divide (I : Input) (j t : ℕ) (h : Points.order I j = List.nil)
     refine (mul_le_mul hp hd (abs_nonneg _) (by positivity)).trans_lt ?_
     rw [← pow_add]
     exact pow_lt_pow_right₀ (by decide) he
-  exact (divFlow_runs alu (by decide) w _ _ _ eq (by positivity) (abs_lt.mp hx).1.le
-    (abs_lt.mp hx).2 (abs_lt.mp hden).1.le (abs_lt.mp hden).2 hl hr ho hf hs ha hq).le
-    (divCost_le _ _ _)
+  exact divFlow_runs alu (by decide) w _ _ _ eq (by positivity) (abs_lt.mp hx).1.le
+    (abs_lt.mp hx).2 (abs_lt.mp hden).1.le (abs_lt.mp hden).2 hl hr ho hf hs ha hq
+
+theorem empty_divide (I : Input) (j t : ℕ) (h : Points.order I j = List.nil)
+    (ht : t ∈ Reader.retained I) (w : ℕ) (hw : width I = w+1) (v : Store Reg)
+    (hl : v alu.lhs = enc (w+1) (PointEval.Two.numerator (PointEval.Two.entries t) I.n))
+    (hr : v alu.rhs = enc (w+1) I.n.factorial) (ho : v alu.out = [])
+    (hf : v alu.factor = []) (hs : v alu.saved = []) (ha : v alu.result = [])
+    (hq : v alu.quo = []) :
+    RunsLE (divFlow alu) v (v[alu.lhs ↦ []][alu.rhs ↦ []][alu.out ↦ enc (w+1) (numerator I j t)])
+      (15*(w+2) + Div.ticks (w+1) (w+1)) := by
+  exact (empty_divide_exact I j t h ht w hw v hl hr ho hf hs ha hq).le (divCost_le _ _ _)
 
 end HasseCounting.Stack.SampleSweep

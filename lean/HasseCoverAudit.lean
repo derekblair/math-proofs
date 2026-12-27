@@ -3329,3 +3329,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.bypass_prices
 #print axioms HasseCounting.Stack.SampleSweep.Segment.adaptive_time
 #print axioms HasseCounting.Stack.SampleSweep.Segment.adaptive_budget
+#print axioms HasseCounting.Stack.PointEval.Two.invoke_exact
+#print axioms HasseCounting.Stack.SampleSweep.empty_divide_exact
+#print axioms HasseCounting.Stack.SampleSweep.buildTwo_exact
+#print axioms HasseCounting.Stack.SampleSweep.emptySolve_exact

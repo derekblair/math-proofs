@@ -538,14 +538,20 @@ def asRoutine (p : Flow Reg) : Routine Reg p.Lbl Unit := p.code Sum.inl (.inr ()
 def invoke (p : Flow Reg) (start : p.Lbl) (σ : Rename Reg K) : Flow K :=
   .call ((asRoutine p).onto σ.map) start (fun _ => .nop)
 
+theorem invoke_exact (p : Flow Reg) (start : p.Lbl)
+    (head : p.entry Sum.inl (Sum.inr ()) = Sum.inl start)
+    (σ : Rename Reg K) (rest : Store K) {v u : Store Reg} {m : ℕ} (run : Runs p v u m) :
+    Runs (invoke p start σ) (σ.embed rest v) (σ.embed rest u) m := by
+  have tr := run.trace (P := (asRoutine p).prog) (ι := Sum.inl) (n := .inr ()) (fun _ => rfl)
+  rw [head] at tr
+  exact Runs.call (k := fun _ : Unit => .nop) (b := 0) (Routine.onto_trace σ (asRoutine p) rest tr) Runs.nop
+
 theorem invoke_runs (p : Flow Reg) (start : p.Lbl)
     (head : p.entry Sum.inl (Sum.inr ()) = Sum.inl start)
     (σ : Rename Reg K) (rest : Store K) {v u : Store Reg} {m : ℕ} (h : RunsLE p v u m) :
     RunsLE (invoke p start σ) (σ.embed rest v) (σ.embed rest u) m := by
   obtain ⟨n,hn,run⟩ := h
-  have tr := run.trace (P := (asRoutine p).prog) (ι := Sum.inl) (n := .inr ()) (fun _ => rfl)
-  rw [head] at tr
-  exact ⟨n,hn,Runs.call (k := fun _ : Unit => .nop) (b := 0) (Routine.onto_trace σ (asRoutine p) rest tr) Runs.nop⟩
+  exact ⟨n, hn, invoke_exact p start head σ rest run⟩
 
 /-- The five other grid stacks are discarded before reading the mask.
 Their contents are immaterial, but their lengths are charged. -/
