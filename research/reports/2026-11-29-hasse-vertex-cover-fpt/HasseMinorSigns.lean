@@ -15,15 +15,30 @@ def SignRow (first m : ℕ) (A : ℕ → ℕ → ℕ → ℤ) : Prop :=
   let f := detCurve m A
   0 < f first * f first ∧ ∀ j ≤ m, 0 ≤ f first * difference j f first
 
-theorem SignRow.tail {first m : ℕ} {A : ℕ → ℕ → ℕ → ℤ} (row : SignRow first m A)
+theorem SignRow.propagate {first m : ℕ} {A : ℕ → ℕ → ℕ → ℤ} (row : SignRow first m A)
     (step : ∀ i j a, A (a+1) i j - A a i j = A 1 i j - A 0 i j)
-    {t : ℕ} (ht : first ≤ t) : 0 < detCurve m A first * detCurve m A t := by
+    {t : ℕ} (ht : first ≤ t) : 0 < detCurve m A first * detCurve m A t ∧
+      SignRow t m A := by
   have eq : detCurve m A = fun b => Det.psum m (A b) (m^m) :=
     funext fun b => (Det.psum_det m (A b)).symm
   have stop (a : ℕ) : difference (m+1) (detCurve m A) a = 0 := by
     rw [eq]
     exact Det.psum_difference A step m a
-  exact positive_from stop row.1 row.2 t ht
+  obtain ⟨pos, allRows⟩ := rows_from stop row.1 row.2 t ht
+  refine ⟨pos, ?_, fun j hj => ?_⟩
+  · rcases mul_pos_iff.mp pos with ⟨_,b⟩ | ⟨_,b⟩
+    · exact mul_pos_iff.mpr (Or.inl ⟨b,b⟩)
+    · exact mul_pos_iff.mpr (Or.inr ⟨b,b⟩)
+  · have bound := allRows j hj
+    rcases mul_pos_iff.mp pos with ⟨a,b⟩ | ⟨a,b⟩
+    · exact mul_nonneg b.le (le_of_not_gt fun h => (not_lt.mpr bound) (mul_neg_of_pos_of_neg a h))
+    · exact mul_nonneg_of_nonpos_of_nonpos b.le
+        (le_of_not_gt fun h => (not_lt.mpr bound) (mul_neg_of_neg_of_pos a h))
+
+theorem SignRow.tail {first m : ℕ} {A : ℕ → ℕ → ℕ → ℤ} (row : SignRow first m A)
+    (step : ∀ i j a, A (a+1) i j - A a i j = A 1 i j - A 0 i j)
+    {t : ℕ} (ht : first ≤ t) : 0 < detCurve m A first * detCurve m A t :=
+  (row.propagate step ht).1
 
 def RoundSigns (D B : ℕ → ℕ → ℤ) (c M first : ℕ) (w : List ℕ) : Prop :=
   let ps := picks w 0 c

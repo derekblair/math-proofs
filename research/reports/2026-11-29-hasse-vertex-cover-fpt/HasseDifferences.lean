@@ -41,10 +41,10 @@ theorem affine_mul (f g : ℕ → ℤ) (s : ℤ) (step : ∀ a, f (a+1) = f a + 
 
 /-- A sign certificate at one integer controls every later integer.
 The multiplier σ selects a sign. Only the head must be strictly positive. -/
-theorem positive_from {d first : ℕ} {f : ℕ → ℤ} {σ : ℤ}
+theorem rows_from {d first : ℕ} {f : ℕ → ℤ} {σ : ℤ}
     (stop : ∀ a, difference (d+1) f a = 0)
     (head : 0 < σ * f first) (row : ∀ j ≤ d, 0 ≤ σ * difference j f first)
-    (t : ℕ) (ht : first ≤ t) : 0 < σ * f t := by
+    (t : ℕ) (ht : first ≤ t) : 0 < σ * f t ∧ ∀ j ≤ d, 0 ≤ σ * difference j f t := by
   have allRows (b : ℕ) : 0 < σ * f (first+b) ∧
       ∀ j ≤ d, 0 ≤ σ * difference j f (first+b) := by
     induction b with
@@ -60,6 +60,12 @@ theorem positive_from {d first : ℕ} {f : ℕ → ℤ} {σ : ℤ}
         rwa [change_one,mul_sub,sub_nonneg] at h
       exact ⟨ih.1.trans_le (grows 0 (Nat.zero_le _)),fun j hj => (ih.2 j hj).trans (grows j hj)⟩
   obtain ⟨b,rfl⟩ := Nat.exists_eq_add_of_le ht
-  exact (allRows b).1
+  exact allRows b
+
+theorem positive_from {d first : ℕ} {f : ℕ → ℤ} {σ : ℤ}
+    (stop : ∀ a, difference (d+1) f a = 0)
+    (head : 0 < σ * f first) (row : ∀ j ≤ d, 0 ≤ σ * difference j f first)
+    (t : ℕ) (ht : first ≤ t) : 0 < σ * f t :=
+  (rows_from stop head row t ht).1
 
 end HasseCounting.Stack.Differences

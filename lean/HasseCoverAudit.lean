@@ -239,6 +239,7 @@ import HasseAntichainNumbers
 import HasseAntichainPolynomial
 import HasseMinorSigns
 import HasseEdgeLaplace
+import HasseEdgeCurves
 import HasseEdgeSigns
 import HasseEdgeReject
 import HasseEdgeNodes
@@ -398,6 +399,7 @@ open Lean
     `HasseAntichainPolynomial,
     `HasseMinorSigns,
     `HasseEdgeLaplace,
+    `HasseEdgeCurves,
     `HasseEdgeSigns,
     `HasseEdgeReject,
     `HasseEdgeNodes,
@@ -3437,6 +3439,9 @@ open Lean
 #print axioms HasseCounting.Stack.Reader.edge_one_not_mem
 #print axioms HasseCounting.Stack.Minor.visitsSum_transfer
 #print axioms HasseCounting.Stack.Minor.largeDet_eq
+#print axioms HasseCounting.Stack.Differences.rows_from
+#print axioms HasseCounting.Stack.Minor.SignRow.propagate
+#print axioms HasseCounting.Stack.Minor.checkLargeCurve_sound
 #print axioms HasseCounting.Stack.EdgePass.zeros
 #print axioms HasseCounting.Stack.EdgeSigns.negatives
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_grid_step
