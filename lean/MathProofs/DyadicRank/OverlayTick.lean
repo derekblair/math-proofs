@@ -98,9 +98,10 @@ theorem portStep_eq (e : Layout b k B t f w qs h) (i : ℕ) (hi : i < t)
   have hw (j : ℕ) : (imageAt b k B t f w qs h j).2 = (liveAt b k B t f w qs h j).work := rfl
   change portBody b B (unpriced f) s q (unpackPort s.1 s.2.1) = _
   rw [eq]
+  have mux : 4*(2*k*cursorWidth k) + 2*(2*k*cursorWidth k) = 6*(2*k*cursorWidth k) := by ring
+  have cols : 2*(2*k) + 2*(2*k) = 4*(2*k) := by ring
   simp only [portBody,s,portAt,hw,(image_ports e (i+1) hi).1,ha,hm,
-    (unstack e.cells (hi.trans_eq e.length.symm)).1,(image_ports e i hi.le).2,stepCost]
-  refine Prod.ext rfl ?_
-  congr 1 <;> ring
+    (unstack e.cells (hi.trans_eq e.length.symm)).1,(image_ports e i hi.le).2,mux,cols]
+  exact Prod.ext (Prod.ext rfl (Prod.ext rfl (hw i).symm)) rfl
 
 end DyadicRank.Radix.PrimeTape.Overlay

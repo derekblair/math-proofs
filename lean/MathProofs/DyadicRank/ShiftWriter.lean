@@ -54,7 +54,7 @@ theorem writeUnits_eq (h : ∀ q ∈ qs, q.Prime) (hb : ∀ q ∈ qs, q ≤ 2^b)
     have he := ih (fun x hx => h x (List.mem_cons_of_mem _ hx))
       (fun x hx => hb x (List.mem_cons_of_mem _ hx))
     rw [writeUnits,(code_spec (h q List.mem_cons_self) (hb q List.mem_cons_self)).2.1,
-      shiftUnits_eq,List.length_cons,Nat.succ_mul]
+      shiftUnits_eq,List.length_cons,Nat.succ_mul qs.length]
     omega
 
 end DyadicRank.Radix.PrimeTape.Shift

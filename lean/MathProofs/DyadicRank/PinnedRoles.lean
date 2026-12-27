@@ -30,25 +30,34 @@ theorem small_pin {w : Rows n p} (hw : ∀ j, small M (w j)) (s : Role p) (a : F
 def monomial (w : Rows n p) (x y : Fin n) (f : Fin p → Fin n) :=
   w (.inl false) x * w (.inl true) y * ∏ i, w (.inr i) (f i)
 
+private theorem monomial_zero (w : Rows n p) (s : Role p) (x y : Fin n)
+    (f : Fin p → Fin n) (hv : w s (imageOf x y f s) = 0) :
+    monomial w x y f = 0 := by
+  cases s with
+  | inl j =>
+    cases j <;> simp only [imageOf] at hv <;> simp [monomial,hv]
+  | inr i =>
+    have hm : (∏ j, w (.inr j) (f j)) = 0 := prod_eq_zero (mem_univ i) hv
+    rw [monomial,hm,mul_zero]
+
 theorem pin_monomial (w : Rows n p) (s : Role p) (a x y : Fin n) (f : Fin p → Fin n) :
     monomial (pin w s a) x y f =
       if imageOf x y f s = a then monomial w x y f else 0 := by
-  cases s with
-  | inl j =>
-    cases j <;> simp [monomial,pin,imageOf,ite_mul,mul_ite]
-  | inr i =>
-    by_cases hi : f i = a
-    · have he (j : Fin p) : pin w (.inr i) a (.inr j) (f j) = w (.inr j) (f j) := by
-        by_cases hj : j = i
-        · subst j
-          simp [pin,hi]
-        · simp [pin,hj]
-      have hl := show pin w (.inr i) a (.inl false) x = w (.inl false) x by simp [pin]
-      have hr := show pin w (.inr i) a (.inl true) y = w (.inl true) y by simp [pin]
-      simp only [monomial,he,hl,hr,imageOf,ite_eq_left hi]
-    · have hz : (∏ j, pin w (.inr i) a (.inr j) (f j)) = 0 :=
-        prod_eq_zero (mem_univ i) (by simp [pin,hi])
-      simp only [monomial,hz,mul_zero,imageOf,ite_eq_right hi]
+  split
+  · rename_i hs
+    have he (j : Role p) :
+        pin w s a j (imageOf x y f j) = w j (imageOf x y f j) := by
+      by_cases hj : j = s
+      · subst j
+        simp [pin,hs]
+      · simp [pin,hj]
+    unfold monomial
+    apply congrArg₂ (· * ·)
+    · exact congrArg₂ (· * ·) (he (.inl false)) (he (.inl true))
+    · exact prod_congr rfl fun i _ => he (.inr i)
+  · rename_i hs
+    apply monomial_zero _ s
+    simp [pin,hs]
 
 def summand (N : Fin n → List (Fin n)) (w : Rows n p) (x y : Fin n) (f : Fin p → Fin n) :=
   if x ≠ y then
@@ -67,14 +76,7 @@ theorem entry_zero (N : Fin n → List (Fin n)) (w : Rows n p) (s : Role p) (a :
   split
   · rename_i hi
     have hv : w s (imageOf x y f s) = 0 := (congrArg (w s) hi).trans hz
-    have he : monomial w x y f = 0 := by
-      cases s with
-      | inl j =>
-        cases j <;> simp only [imageOf] at hv <;> simp [monomial,hv]
-      | inr i =>
-        have hm : (∏ j, w (.inr j) (f j)) = 0 := prod_eq_zero (mem_univ i) hv
-        rw [monomial,hm,mul_zero]
-    simp [summand,he]
+    simp [summand,monomial_zero w s x y f hv]
   · rfl
 
 def total (N : Fin n → List (Fin n)) (w : Rows n p) :=

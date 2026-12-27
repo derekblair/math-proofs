@@ -120,7 +120,7 @@ theorem tile_area {x s : ℕ} (hs : 0 < s) (hx : s ≤ x) :
     triples x s * s^2 ≤ 2*x*s := by
   have h := MomentGrid.single hs le_rfl
   have ht : triples x s ≤ count x s := by
-    simpa only [mul_one] using Nat.mul_le_mul (Nat.mul_le_mul (le_refl (count x s)) h) h
+    simpa only [triples,mul_one] using Nat.mul_le_mul (Nat.mul_le_mul (le_refl (count x s)) h) h
   rw [sq,← mul_assoc]
   exact Nat.mul_le_mul_right _ ((Nat.mul_le_mul_right _ ht).trans (tilesCover x s hs hx).2)
 
