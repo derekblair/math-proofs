@@ -66,7 +66,7 @@ def tangent (g : Gate I) (x v : I → R) : R :=
   | .add a b => v a + v b
   | .mul a b => x a * v b + v a * x b
 
-private theorem update_jet (g : Gate I) (x v : I → R) (j : I) :
+theorem update_jet (g : Gate I) (x v : I → R) (j : I) :
     Function.update (jet x v) j (eval g (jet x v)) =
       jet (Function.update x j (eval g x)) (Function.update v j (tangent g x v)) := by
   funext i
@@ -107,7 +107,7 @@ private theorem dot_write (v u : I → R) (a : I) (w : R) :
     · simp [hi]
   simp only [dot, h, sum_add_distrib, Fintype.sum_ite_eq']
 
-private theorem transpose_step (g : Gate I) (x u v : I → R) (j : I) :
+theorem transpose_step (g : Gate I) (x u v : I → R) (j : I) :
     dot v (pull g x u j).1 = dot (Function.update v j (tangent g x v)) u := by
   rw [dot_write]
   cases g <;> simp only [pull, tangent, dot_bump] <;> ring
