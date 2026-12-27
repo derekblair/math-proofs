@@ -333,6 +333,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestAcross \
         URMTablePairs \
         URMTableStore \
+        URMStreamWriter \
+        URMStreamBlock \
         URMForestProducer \
         URMForestInput \
         URMForestUniform \
