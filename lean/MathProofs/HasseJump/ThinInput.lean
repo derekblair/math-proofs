@@ -61,7 +61,7 @@ def build (x : Grid) : SixCycle.Instance where
 
 theorem split_index {q : ℕ} (c : ℕ) (r : Fin q) :
     (c*q+r.val)/q = c ∧ (c*q+r.val)%q = r.val := by
-  rw [Nat.add_comm (c*q),Nat.add_mul_div_right _ _ (by omega : 0 < q),
+  rw [Nat.add_comm (c*q),Nat.add_mul_div_right _ _ (Nat.zero_lt_of_lt r.isLt),
     Nat.div_eq_of_lt r.isLt,Nat.zero_add,Nat.add_mul_mod_self_right,Nat.mod_eq_of_lt r.isLt]
   exact ⟨rfl,rfl⟩
 
@@ -98,9 +98,8 @@ private theorem serial_injective {q m : ℕ} : Function.Injective (serial (q := 
     have g := split_index d.val s
     have cd : c = d := Fin.ext (f.1.symm.trans g.1)
     have rs : r = s := Fin.ext (f.2.symm.trans g.2)
-    have bt : b = t := by
-      have k : b.toNat = t.toNat := by omega
-      cases b <;> cases t <;> first | rfl | contradiction
+    have bits : b.toNat = t.toNat ↔ b = t := by cases b <;> cases t <;> decide
+    have bt : b = t := bits.mp (by omega)
     rw [cd,rs,bt]
 
 variable (x : Grid)
@@ -189,7 +188,7 @@ private theorem digit_zero {q : ℕ} (o : Option (Fin q)) :
     o.elim 0 (fun j => j.val + 1) = 0 ↔ o = none := by
   cases o with
   | none => exact iff_of_true rfl rfl
-  | some j => exact iff_of_false (Nat.succ_ne_zero _) (by contradiction)
+  | some j => exact iff_of_false (Nat.succ_ne_zero j.val) (by contradiction)
 
 private theorem arc_test (a b : Point x.q x.m) :
     arcBit x.raw (x.labels a).val (x.labels b).val = true ↔ step x.cells a b := by
@@ -199,8 +198,10 @@ private theorem arc_test (a b : Point x.q x.m) :
     change x.q ≤ core a ∧ core a < core b ↔ marked a b
     cases a <;> cases b <;> simp only [core,marked] <;> omega
   · rw [arcBit,core_test,local_test,Bool.cond_true,Bool.cond_false,decide_eq_true_eq,start_local]
+    change core a = core (startAt x.cells d s u) ↔ a = startAt x.cells d s u
     exact core_injective.eq_iff
   · rw [arcBit,local_test,core_test,Bool.cond_false,Bool.cond_true,decide_eq_true_eq,end_local]
+    change core (endAt x.cells c r t) = core b ↔ endAt x.cells c r t = b
     exact core_injective.eq_iff
   · have bits : t.toNat = u.toNat ↔ t = u := by cases t <;> cases u <;> decide
     rw [arcBit,local_test,local_test,Bool.cond_false,Bool.cond_false]
@@ -212,8 +213,10 @@ theorem arc_iff (a b : Point x.q x.m) :
     (x.labels a,x.labels b) ∈ x.build.graph.arcs ↔ step x.cells a b := by
   change (x.labels a,x.labels b) ∈ x.build.edges.toFinset ↔ _
   rw [List.mem_toFinset]
-  unfold build
+  change (x.labels a,x.labels b) ∈ (List.finRange x.build.n ×ˢ List.finRange x.build.n).filter
+    (fun e => arcBit x.raw e.1.val e.2.val) ↔ _
   rw [List.mem_filter,List.mem_product]
-  exact (and_iff_right ⟨List.mem_finRange _,List.mem_finRange _⟩).trans (arc_test x a b)
+  exact ⟨fun h => (arc_test x a b).mp h.2,fun h =>
+    ⟨⟨List.mem_finRange _,List.mem_finRange _⟩,(arc_test x a b).mpr h⟩⟩
 
 end HasseJump.Thin.Grid

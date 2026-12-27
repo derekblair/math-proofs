@@ -45,7 +45,8 @@ private theorem read_digit {A : Type} {n : ℕ} (f : Fin n → A) (i : Fin n) (d
 theorem read_cell (x : Grid) (c : Fin x.m) (r : Fin x.q) :
     (x.raw.2.2.getD c.val []).getD r.val 0 = (x.cells c r).elim 0 (fun j => j.val + 1) := by
   change (((List.finRange x.m).map fun i =>
-    (List.finRange x.q).map fun j => digit (x.cells i j)).getD c.val []).getD r.val 0 = _
+    (List.finRange x.q).map fun j => digit (x.cells i j)).getD c.val []).getD r.val 0 =
+      digit (x.cells c r)
   rw [read_digit _ c,read_digit _ r]
 
 theorem raw_injective : Function.Injective raw := by
