@@ -7007,9 +7007,198 @@ four-vertex comparisons. These examples give no uniform ratio
 between reserved space and actual use.
 
 Sections 129--132 are \textbf{PARTIAL}. Lean remains
-\textbf{UNVERIFIED}. Generating eligible pairs and code, supplying
-constants, physically implementing sharing, allocation, wiring
-and the remaining control, and proving the rank-dependent
-profile rate and end-to-end bit time remain open.
+\textbf{UNVERIFIED}. Sections 133--136 supply instructions and
+constants from the pair formulas and size the store for the
+particular host. Finding the pairs and providing the formulas
+remain separate tasks.
+\endgroup
+
+\page{Instructions in the space for saved operands}
+\begingroup\small
+Section 131 assumes a stream of instructions. Here the input
+to a segment is its expression tree. Before executing the tree,
+place its instructions in the same array that will hold the
+reverse frames. Each forward step consumes one instruction and
+writes its frame at the address just read. There is no second
+program array.
+
+\head{Alphabet.}
+The empty product gives $1$, a running sum starts at $0$ and
+a collision sum is multiplied by $-1$. Merging roles uses only
+products, and loading a leaf introduces only $1$. Induction
+through the collision recursion and the emitter gives the
+restriction $z\in\{0,1,-1\}$ on all literal instructions
+(\code{segment\_alphabet}).
+
+At a prime $q\le 2^b$, place $q$ in a word of $b+1$ bits.
+Add the all-ones word at that width. The carry is set and the
+low bits give $q-1$, which fits in $b$ bits even when $q=2^b$.
+The cost is $b+2$ once per prime, including the branch.
+Test a literal for zero, then for one. The remaining choice
+selects the prepared word. At two the two nonzero literals
+therefore give the same residue (\code{prepareMinus\_spec},
+\code{literalWord\_spec}).
+
+\head{Records.}
+Use Section 130's width $H=2+3a+2b$ for both phases.
+The three addresses are destination, left source and right
+source, in that order.
+\[
+\begin{array}{c|c|c|c}
+ \text{tag}&\text{addresses}&\text{instruction payload}
+                              &\text{frame payload}\\ \hline
+ 0 & j,j,j & z\bmod q,0 & 0,0\\
+ 1 & j,i,k & 0,0 & 0,0\\
+ 2 & j,i,k & 0,0 & x_i,x_k\\
+ 3 & 0,0,0 & 0,0 & \text{no frame}
+\end{array}
+\]
+Tag zero writes the literal and saves a clear. The two binary
+tags select addition and multiplication. Both product operands
+are read before the destination changes. The last tag stops the
+forward scan (\code{issue\_instruction}, \code{issue\_halt}).
+\endgroup
+
+\page{Sizing the store for a particular host}
+\begingroup\small
+\head{A least capacity.}
+Let $l_t$ be the length of the separate formula for retained
+pair $t$, let $l'=\sum_t l_t$ and let $e$ count those pairs.
+Keep the cursor width $L=\lceil\log_2(D+1)\rceil$ from
+Section 130, with $D=(n+1)C_p$. Use
+\[
+ d=\max\bigl(\{0\}\cup\{l_t+1:t\text{ retained}\}\bigr).
+\]
+Both endpoint leaves and the two products cost six instructions.
+The outer addition counted in Section 126 is absent. Thus
+$l_t+1\le (|S_t|+1)L_p(2)+7\le D$
+(\code{segment\_room}). An array holds every instruction and
+its following stop exactly when its size is at least $d$.
+In particular
+\[
+ d\le \min(D,l'+e),\qquad d<1+l'+e.
+\]
+The strict comparison is with the number of frames of the full
+tape of Section 127. It includes the empty case, where $d=0$
+(\code{programDepth\_iff}, \code{programDepth\_lt}).
+
+\head{Survey.}
+Traverse each tree with a counter starting at zero. Increment it
+once for a literal, twice for a leaf, once after both children
+of a binary node, and once more for the stop. Every partial
+count fits since the final count is at most $D<2^L$.
+Compare it with the running maximum by Section 81's carry
+test and word selection. Counting the list tests as well gives
+\[
+ Q=1+(l'+e)L+e\bigl(2(L+1)+1\bigr)
+\]
+(\code{countOps\_spec}, \code{measureFee\_eq}).
+
+\head{Initialization.}
+Start with an empty array of capacity $d$. Compare the next
+address with the measured word. If smaller, append a stop
+record and increment the address. The address equals the
+current length, so every push is in range. After $d$ pushes
+one last comparison ends the loop. For $h_0=H+L+1$, the total
+once per signed solve is
+\[
+ Q_0=Q+d(h_0+2L+1)+L+1
+\]
+(\code{prepareStore\_spec}). This includes logical writes,
+cursor arithmetic and tests. Physical allocation is separate.
+\endgroup
+
+\page{Replacing each instruction by its reverse frame}
+\begingroup\small
+\head{Writing a segment.}
+For each prime and each retained pair, start the cursor at
+zero. Apply the left, right, parent traversal of Section 126,
+writing each gate directly at the cursor before incrementing it.
+A leaf writes a unit and a product in two successive positions.
+Finally write the stop at $l_t$ without advancing.
+Induction on the tree gives the same sequence as the list
+compiler (\code{generate\_eq}). Induction on that sequence shows
+that later writes preserve every earlier cell, with the stop
+in range and the entire suffix above it unconstrained
+(\code{assemble\_spec}).
+
+\head{Consuming a segment.}
+Reset the cursor to zero. At position $i$ the prefix $[0,i)$
+holds the stack, and $[i,l_t]$ holds the unread instructions
+and stop. Fetch the current record, execute it and overwrite
+just this cell with the frame. The new prefix represents the
+stack after the push. No later instruction has changed
+(\code{Loaded.keep}). Induction on the unread instructions
+identifies the final file, cursor, array and execution charge
+with the list machine started on the written array. It also
+counts exactly $l_t+1$ fetches. Fuel $d$ suffices because
+$l_t<d$ (\code{play\_spec}).
+
+At the stop the cursor is $l_t$. The first successful decrement
+therefore points to the last frame, never to the stop. Apply
+the seed and reverse loop of Section 131. The restored input
+adjoints contain the old contributions plus this pair's
+contribution after scaling. All scratch adjoints are again zero
+(\code{deliver\_spec}, \code{runParts\_spec}).
+
+\head{Price.}
+Keep $r_0=b+a+1$ and $J$ from Section 131. Each instruction
+adds two transfers, one cursor increment and an allowance for
+two literal tests. Each pair adds a write and read of its stop.
+The resulting body bound is
+\[
+ J_* = J+2h_0+L+2,\qquad
+ G_* = l'J_* + e(r_0+L+3+2h_0)+1.
+\]
+The pair term fits $J_*$. Thus $G_*\le C_p VJ_*+1$, and at
+positive arity $G_*\le 2C_p WJ_*+1$
+(\code{programBody\_extra}, \code{programBody\_degree}).
+\endgroup
+
+\page{Signed profiles from the measured store}
+\begingroup\small
+\head{Combined schedule.}
+Survey and initialize once, then use the same array across all
+primes. The next writer may start with arbitrary old records.
+At the segment boundaries, the two files, the shared array and
+a cursor account for $2Rb+dH+L$ bits (\code{program\_space}).
+This subtotal excludes the formula source, the prepared literal,
+size registers, arithmetic temporaries and CRT state.
+
+Use Section 128's signed bound with the common and private
+charges
+\[
+ G=2Rr_0+(b+2)+G_*,\qquad C=C_{\rm seg}
+\]
+and add $Q_0$ once. Here $C_{\rm seg}$ includes the two final
+reads of Section 132. Since $e,d\le l'+e\le C_p V$,
+\[
+ Q_0\le C_p V\bigl[L+2(L+1)+1+h_0+2L+1\bigr]+L+2 .
+\]
+Again $2W$ may replace $V$ for $p>0$
+(\code{setupFee\_degree}). On loopless lists with the signed
+weight bound of Section 128 this returns every entry. Each
+row sums to the literal signed injection total. Add Section
+120's copy fee for dense output (\code{programProfile\_spec},
+\code{programProfile\_sum}, \code{writeProgram\_spec}).
+
+\head{Finite checks.}
+Across the 25 inputs of Section 132, summing the separate
+reservations gives $5\,688$ records including stops, compared
+with $22\,746$ at the fixed capacity. Three hosts needed zero
+cells. The survey and initialization used $1\,086\,921$ and
+$449\,954$ units respectively. The two capacities agreed at
+every prime. All 420 signed entries and 94 row sums agreed
+with direct enumeration. On all $4\,096$ loopless directed
+four-vertex hosts, two weight tables at primes two, three and
+five gave $393\,216$ matching entries using dirty stores.
+
+Sections 133--136 are \textbf{PARTIAL}. Lean remains
+\textbf{UNVERIFIED}. The bounds start from the retained pair
+formulas. Discovering the pairs, building and traversing the
+formula representation with explicit memory and control,
+physical allocation, decoding and wiring remain open. The
+walk count can be cubic. The rank-dependent profile rate and
+end-to-end bit time remain open.
 \endgroup
 \end{document}
