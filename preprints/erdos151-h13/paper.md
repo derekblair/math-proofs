@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–305 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–315 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -3396,6 +3396,118 @@ The closest case has a = 4 and i = 0. Here M ≥ 40, the triple costs eight and 
 ### 305   Remaining tests
 
 At each of 127 through 130 edges this removes (t,p,s) = (6,17,39) and (6,18,39). Section 272 already covers 126 edges. The long test retains 449, 427, 323, 207 and 96 combinations in source, totaling 1,502. The external exclusions of §§260–264 leave 1,483. These conditions are necessary only. The lists at 131 and 132 edges still have 31 and three combinations, or 28 and three with external exclusions.
+
+---
+
+# Disjoint neighborhoods of degree five
+
+## Locating the missing degrees
+
+### 306   Unmatched vertices
+
+Return to the 34 vertices of Q. Call 8 − d the deficit of a vertex of degree d. Suppose e ≤ 129. Let f count all vertices of degree five and let z be twice the number of edges among them.
+
+Their open neighborhoods are disjoint. For an adjacent pair this follows from triangle freedom. For a nonadjacent pair §189 shows that the two closed neighborhoods cover at least twelve vertices. Each has size six. In particular the vertices of degree five induce a matching and isolated vertices, so z ≤ f.
+
+By §228 each open neighborhood contains total deficit at least 40 − (e − 93). Each unmatched center contributes three more outside their union. Thus
+
+> f(133 − e) + 3(f − z) ≤ 272 − 2e.
+
+For f ≥ 4 the first term alone is too large. For f = 3 we have z ≤ 2 and the excess is at least 130 − e. Hence f ≤ 2.
+
+### 307   Deficit outside the positive support
+
+Let U consist of the u = 34 − t − p vertices with at least two marks. Write G for the sum of the gains of §238 and q for the total charge of §220. On U the gain equals twice the charge. Elsewhere it is at least three times the deficit. The deficit on U is at most 2u + f. We obtain
+
+> G ≥ 2q + 3 max(272 − 2e − 2u − 2,0).
+
+---
+
+# Counting the neighbors of blanks
+
+## Four or five blanks at 39 incidences
+
+### 308   One neighbor of degree below eight
+
+Assume e ≤ 128 and s = 39. At degrees 5, 6, 7 and 8 the deletion floors of §229 give neighbor deficits totaling at least 5, 3, 2 and 1 respectively. Indeed subtract e from eight times the degree plus the floor. Choose one such deficient neighbor for each blank.
+
+Use F, P and R of §290 for the t blanks. Each chosen neighbor in U contributes at least one to R per choice. Any other chosen vertex contributes at least three to G and can serve at most three blanks, since its blank neighbors are independent. Thus R + G ≥ t + 2q.
+
+Write x for twice the number of edges on the blanks. We have F + R = P + x. In §§165–166 retain G and use 2J* = x − 2R from §180. With w the ordered weight and F ≤ 8t, this gives
+
+> w + x ≥ 18t − 52 + 2(R + G),     w ≥ 10t − 52 + P + R + 2G.
+
+### 309   Three marks beyond two per positive vertex
+
+Take (t,p) = (4,24) or (5,22). Then u is six or seven and the weight on U totals u + 3. A four-mark vertex has at most one or two positive neighbors respectively by §283. Erasing it gives 2w ≤ u² plus twelve per such neighbor, so w ≤ 24 or 36.
+
+Otherwise there are three triples. By §233 their internal degrees in U sum to at most u + q. The doubles contribute at most four or eight ordered edges among themselves. In either case w ≤ 8t − 4 + 4q.
+
+---
+
+# Five blanks and ten doubles
+
+## Forcing equality in the contact count
+
+### 310   The edges on five blanks
+
+At (4,24) with e ≤ 127 we have P ≥ 24 and G ≥ 12 + 2q. Thus §308 gives w ≥ 36 + 4q, contradicting §309. At (5,22) with e ≤ 128 we have P ≥ 34 by §188. Now w ≥ 32 + (R + G) + G ≥ 37 + 4q, again too large.
+
+Keep t = 5. Since p ≥ 19, some private group has size four. Each independent set of blanks must see at least its own size in distinct members of this group. Otherwise adjoin all missed members to contradict §35.
+
+Hence x ≤ 10. Indeed, if all blank degrees among blanks are at most two this is immediate. Otherwise one blank sees three others, the maximum by independence. Its three neighbors and the complementary pair are both independent. Their contacts in the group overlap, so triangle freedom forbids at least one of the six possible crossing edges.
+
+### 311   The degree sum on ten doubles
+
+Suppose p = 19. All ten vertices of U are doubles, so w = M in §302. By §308,
+
+> 38 + 2(R + G) ≤ M + x,     R + G ≥ 5.
+
+Thus M ≥ 38. Let S sum the ambient degrees d on U. For internal degree n and 5 ≤ d ≤ 7,
+
+> 32 ≤ 4d + n(7 − d) + 3 max(4 − n,0) + n.
+
+Sum and apply §302 to get 6M + 320 ≤ 290 + 4S. Outside U the deficit is 192 − 2e + S, so G ≥ 3(192 − 2e + S).
+
+---
+
+# The price of a repeated pair
+
+## Two contacts reach two different blanks
+
+### 312   How the contacts split
+
+Section 311 gives 9M − 339 ≤ 2G ≤ M − 28. Thus M = 38, forcing x = 10, R + G = 5 and S ≥ 65. The outside deficit now forces e = 128, S = 65 and G ≥ 3. Hence R ≤ 2 and P = F + R − x ≤ 32.
+
+Distinct double labels give 3M ≤ 102 by §301. Take two copies of the same pair. Let g count private vertices on those two marks and c count contacts from the two copies to blanks. As in §291 we have g − 3 ≤ c ≤ R ≤ 2. Each row costs at least five contacts, and at least its private count plus two by §188. Thus
+
+> 32 ≥ P ≥ 10 + (19 − g) + 8 = 37 − g.
+
+Hence g = 5, c = R = 2 and each of the two rows costs exactly five.
+
+### 313   The missed blanks
+
+Let B be the blanks touched by either copy. All other blanks have no positive neighbors since the copies use all of R. Each missed blank sees a deficient neighbor by §308. That neighbor contributes at least three to G. Two different such neighbors would cost at least six, so the missed blanks share a neighbor and are independent.
+
+There are at most three missed blanks. Thus B has two members. If they were adjacent the independent triple outside B could send at most three edges to B, leaving at most four edges on the blanks. This contradicts x = 10. Hence B is independent too.
+
+---
+
+# Five fewer long-row combinations
+
+## The remaining cases at 39 incidences
+
+### 314   An extra contact on one row
+
+The larger of the two private groups in §312 has size at least three. Some blank in B must meet that group, since otherwise their union would be independent of size at least five in the one-mark graph of §35. That blank also meets a copy of the double on the same row. Each other blank must see the row at least once. This requires six contacts, contradicting §312.
+
+At 39 incidences and 127 or 128 edges, five blanks therefore require exactly twenty or twenty-one private vertices. At 127 edges four blanks require at most twenty-three.
+
+### 315   Remaining tests
+
+At 126 edges §272 excludes 39 incidences. At each of 127 through 130 edges the remaining pairs at 39 incidences have three blanks and 23–24 private vertices, four blanks and 21–24, or five blanks and 19–22, subject to §314.
+
+This removes three combinations at 127 edges and two at 128. Across all incidence counts the long test retains 449, 424, 321, 207 and 96 combinations in source, totaling 1,497. The external exclusions of §§260–264 leave 1,478. These are necessary conditions only. The endpoint lists still have 31 and three combinations, or 28 and three with external exclusions.
 
 Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED and both PDFs await coordinator builds.
 
