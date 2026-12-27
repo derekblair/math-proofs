@@ -231,6 +231,8 @@ import HasseGridPacking
 import HasseArithmeticClock
 import HasseZeroGrid
 import HasseZeroSolver
+import HasseZeroCover
+import HasseZeroOutside
 import HasseEdgeClock
 import HasseEmptyClock
 import HasseHaltClock
@@ -363,6 +365,8 @@ open Lean
     `HasseEmptyClock,
     `HasseZeroGrid,
     `HasseZeroSolver,
+    `HasseZeroCover,
+    `HasseZeroOutside,
     `HasseEdgeClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
@@ -3357,3 +3361,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.zero_solve
 #print axioms HasseCounting.Stack.SampleSweep.Segment.zero_solve_sum
 #print axioms HasseCounting.Stack.SampleSweep.Segment.zero_interpolation
+#print axioms HasseCounting.Stack.Cover.zero_cover
+#print axioms HasseCounting.Stack.SampleSweep.Segment.zero_indices
+#print axioms HasseCounting.Stack.SampleSweep.Segment.zero_census
+#print axioms HasseCounting.Stack.SampleSweep.Segment.zero_outside
