@@ -22,9 +22,15 @@ def local():
     # actually leave 26 vertices. Each row has at least six incidences.
     rows = [r for r in product(range(6, 9), repeat=6) if sum(r) <= 41]
     losses = [sum(a == b == 8 for a, b in combinations(r, 2)) for r in rows]
-    assert max(losses) == 1
-    assert all(18*n <= 2*f+320 for n, f in FLOORS.items())
-    assert 18*26 == 2*73+322
+    assert (len(rows), sum(losses), max(losses)) == (294, 75, 1)
+    floors = {22: 42, 23: 49, 24: 56, **FLOORS}
+    for a, b in product(range(6, 9), repeat=2):
+        for common in range(min(a, b)+1):
+            n = 38-a-b+common
+            if n >= 29:
+                continue  # forbidden by the cap-seven cutoff
+            lost = 1 if n == 26 and a == b == 8 else 0
+            assert 18*n <= 2*(floors[n]-lost)+320+2*(a == b == 8)
     kinds = 0
     for d in range(5, 9):
         for i in range(10-d):
@@ -79,6 +85,27 @@ def profiles(t, p):
                     yield z, support-5*u, a[2]+b[2]+c[2]+d[2]+payment
 
 
+def relaxed(t, u, cap, contacts):
+    # Independently test the weaker hypotheses used in the scalar
+    # lemma. Minimum gain on the support may be lower here than for
+    # an actual degree profile. Eliminate f for a finite Q range.
+    top = (cap+82-10*t-contacts)//2
+    feasible = []
+    for q in range((3*top+19*u-174)//5+1):
+        for f in range((18+2*q-4*u)//3+1):
+            if u > q+f:
+                continue
+            minimum = max(0, 70+3*q-9*u-2*f)
+            if minimum > top:
+                continue
+            assert minimum+4 > top  # no four marks
+            need = 10*t+contacts+2*minimum-82
+            assert (u == 7 and need >= 72) or (u == 8 and q <= 10 and need >= 77)
+            feasible.append((q, f, minimum))
+    assert feasible == {5: [], 6: [(7, 1, 26)],
+                        7: [(8, 0, 22), (9, 0, 25), (9, 1, 23), (10, 2, 24)]}[t]
+
+
 def check_cases():
     for t in range(5, 8):
         p, u, W = 33-2*t, t+1, t+6
@@ -90,6 +117,7 @@ def check_cases():
         floor = min(g-4*z for z, q, g in results)
         assert floor >= (29, 26, 22)[t-5]
         cap = W*W//2
+        relaxed(t, u, cap, group_contacts)
         lower = 2*(2380+9*t+floor-14*40)-3722-8*t+group_contacts
         through = []
         for z, q, g in results:
@@ -100,7 +128,8 @@ def check_cases():
             through.append(q)
             M = min(u*u//2, (20*u+(2*u-9)*q)//8)
             assert need > 2*M+20
-        assert (not through if t == 5 else through and (t == 6 or max(through) <= 10))
+        assert (len(results), len(through), set(through)) == {
+            5: (224, 0, set()), 6: (257, 1, {7}), 7: (229, 7, {8, 9})}[t]
         print('t p', t, p, 'profiles', len(results), 'min gain less 4z', floor,
               'contacts', group_contacts, 'weight floor/cap', lower, cap,
               'through cap', len(through), 'Q', sorted(set(through)))

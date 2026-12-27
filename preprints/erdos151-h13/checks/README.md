@@ -663,4 +663,4 @@ For each excluded combination the program generates degree multisets separately 
 | 6 | 21 | 257 | 26 | 42 | 72 | 72 | 1 |
 | 7 | 19 | 229 | 22 | 45 | 77 | 84 | 7 |
 
-All eight remaining profiles fail the internal weight bound. Replaying the preceding restrictions leaves 1,519 scalar combinations in source, or 1,499 with the separate eight-blank exclusions. The [verification record](../../../VERIFY-179.md#tranche-54-2026-12-27) includes stdout hashes and pending Lean targets.
+All eight remaining profiles fail the internal weight bound. The script also checks the relaxed scalar argument directly. With A the gain, eliminating the degree-five count gives 5Q + 12z + 174 ≤ 3A + 19u. This bounds Q even before choosing degree profiles. The relaxed inequalities at seven blanks allow Q = 10, so the walk proof covers that value as well. Replaying the preceding restrictions leaves 1,519 scalar combinations in source, or 1,499 with the separate eight-blank exclusions. The [verification record](../../../VERIFY-179.md#tranche-54-2026-12-27) includes stdout hashes and pending Lean targets.
