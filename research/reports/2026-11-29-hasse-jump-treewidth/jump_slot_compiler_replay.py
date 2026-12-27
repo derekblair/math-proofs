@@ -40,6 +40,7 @@ def shapes(support):
     rows = [tuple(zip(tokens, ranks, bits, strict=True))
             for ranks in weak_orders(len(tokens))
             for bits in product((False, True), repeat=len(tokens))]
+    rows.sort(key=lambda s: tuple(2*rank+flag for _, rank, flag in s))
     return tuple(rows)
 
 
@@ -47,14 +48,14 @@ def shapes(support):
 def layout(support, bank, flip):
     """The same bank and support always regenerate the same row order."""
     rows = shapes(support)
-    return tuple(reversed(rows)) if bank != flip else rows
+    return tuple(reversed(rows)) if bank and flip else rows
 
 
 def locate(frame, n, bank, flip):
     base, support = frame
     keys = layout(support, bank, flip)
     width = n + 1
-    return {view: base + 2*(len(keys)-i)*width for i, view in enumerate(keys)}
+    return {view: base + 2*(len(keys)*width-i) for i, view in enumerate(keys)}
 
 
 def join(n, left, right, flip, lines, stats):
@@ -72,7 +73,7 @@ def join(n, left, right, flip, lines, stats):
             target = coalesce(zip(a+b, ranks, bits, strict=True))
             for i in range(n+1):
                 for j in range(n+1-i):
-                    lines[target, i+j].extend((first-2*i, second-2*j))
+                    lines[target, i+j].extend((first-2*len(u)*i, second-2*len(v)*j))
     expected = len(weak_orders(m)) * 2**m * (n+1)*(n+2)//2
     assert sum(map(len, lines.values())) == 2*expected
     stats["joint products"] += expected
@@ -97,7 +98,8 @@ def piece(k, n, base, node, l, r, flip, stats):
     elif op == 2:
         join(n, l, r, flip, lines, stats)
     else:
-        for s, pos in locate(l, n, bank, flip).items():
+        names = locate(l, n, bank, flip)
+        for s, pos in names.items():
             if op == 3:
                 z = coalesce(((rename(c), d), x, h) for (c, d), x, h in s), 0
             else:
@@ -106,15 +108,19 @@ def piece(k, n, base, node, l, r, flip, stats):
                 continue
             target, increase = z
             for d in range(n+1-increase):
-                lines[target, d+increase].extend((pos-2*d+increase, 1))
+                lines[target, d+increase].extend((pos-2*len(names)*d+increase, 1))
                 stats["tie products"] += increase
 
     block = []
     tags = []
-    for s in reversed(layout(support, bank, flip)):
-        for d in range(n, -1, -1):
+    rows = layout(support, bank, flip)
+    for d in range(n, -1, -1):
+        for s in reversed(rows):
             newest = base + len(block) + 1
             terms = lines.pop((s, d), ())
+            if op == 2 and terms:
+                it = iter(terms)
+                terms = [x for pair in sorted(zip(it, it, strict=True)) for x in pair]
             # Malformed tapes may ask for a missing child's name. Lean's
             # natural subtraction saturates. Valid inputs never need this.
             stats["saturated references"] += sum(u > newest for u in terms)
@@ -181,11 +187,12 @@ def audit(tape, k, flip, stats):
         assert set(used) == set(labels.values())
         if n:
             positions = locate((base, used), n, bank, flip)
-            root = {s: [(pos-2*d, pos-2*d+1) for d in range(n+1)]
+            stride = 2*len(positions)
+            root = {s: [(pos-stride*d, pos-stride*d+1) for d in range(n+1)]
                     for s, pos in positions.items()}
             end = base + 2*len(tags)
-            assert tags == [(end+1-pair[0], d)
-                            for row in root.values() for d, pair in enumerate(row)]
+            assert tags == [(end+1-row[d][0], d)
+                            for d in range(n+1) for row in root.values()]
             model.tables.append((root, tuple(sorted(labels.items())), tuple(sorted(edges))))
     assert len(stack) == 1 and not stack[0][1]
     assert (labels, edges) == (colors, arcs)
