@@ -82,6 +82,32 @@ def scan(b, side, rows, totals, suffix=admission.SUFFIX):
     totals[side+" rows"] += len(rows)
 
 
+def check_pair(left, right, tail, stats):
+    # Concatenation has no separator other than the table's own stop.
+    data = memoryview(write(1, left)+write(1, right)+tail)
+    counts = Counter()
+    for rows in left, right:
+        assert list(read(1, data[counts["reads"]:], counts)) == rows
+    assert data[counts["reads"]:] == tail
+    # A join repeats the right charge for each left key, even on a miss.
+    before = stats.copy()
+    groups = [(x, list(scan(1, "right", right, stats, tail)))
+              for x in scan(1, "left", left, stats, tail)]
+    assert groups == [(x, right) for x in left]
+    delta = stats-before
+
+    def bits(rows):
+        return 1+sum(1+len(reference(row)) for row in rows)
+
+    def decisions(rows):
+        return 1+sum(3+len(keys.radix.slots.ghosts(es))+len(es) for _, es in rows)
+
+    assert delta["table reads"] == delta["table writes"] == bits(left)+len(left)*bits(right)
+    assert delta["table controls"] == decisions(left)+len(left)*decisions(right)
+    assert delta["table markers"] == len(left)+1+len(left)*(len(right)+1)
+    stats["pair checks"] += 1
+
+
 def main():
     empty = ((), ())
     off = (((-1, 0),), ())
@@ -97,10 +123,8 @@ def main():
             for rows in fixtures:
                 assert list(scan(1, "unary", rows, stats, tail)) == rows
             for left, right in product(fixtures, repeat=2):
-                # Preserve the outer group even if its list of actions is empty.
-                groups = [(x, list(scan(1, "right", right, stats, tail)))
-                          for x in scan(1, "left", left, stats, tail)]
-                assert groups == [(x, right) for x in left]
+                check_pair(left, right, tail, stats)
+    assert stats["pair checks"] == 1008
     assert stats["right scans"] == stats["left rows"]
     assert stats["table markers"] == stats["table scans"]+stats["table rows"]
     assert stats["table scans"] == 3213 and stats["table rows"] == 5481

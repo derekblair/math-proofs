@@ -27,6 +27,16 @@ theorem fetch_key (u : State b) (tail : List Bool) :
       ⟨payload u,tail,(encodeKey u).length⟩ :=
   (payloadField b).correct (payload u) tail
 
+/-- The control charge for dimensions equals the actual lengths
+read by the two tag loops, with the second starting at the first
+reader's remainder. -/
+theorem tagChecks_eq (u : State b) (tail : List Bool) :
+    tagChecks ((payloadField b).read (encodeKey u ++ tail)).value =
+      (readTag (encodeKey u ++ tail)).reads +
+        (readTag (readTag (encodeKey u ++ tail)).rest).reads := by
+  rw [fetch_key]
+  simp only [tagChecks,payload,encodeKey,read_tag]
+
 theorem tag_shorter (xs : List Bool) : (readTag xs).rest.length ≤ xs.length := by
   induction xs with
   | nil => exact le_rfl
@@ -125,20 +135,32 @@ theorem stage_eq (us : List (State b)) :
     (w.2+(scan b step init w.1 ⟨us,[],eq⟩).reads) (scan b step init w.1 ⟨us,[],eq⟩).control = _
   rw [read,len]
 
-theorem recover (us : List (State b)) (tail : List Bool) :
-    scan b List.cons [] (pack us ++ tail) ⟨us,tail,rfl⟩ =
+theorem recover (us : List (State b)) (tail xs : List Bool) (ok : Prefix b xs)
+    (eq : xs = pack us ++ tail) :
+    scan b List.cons [] xs ok =
       ⟨us,tail,(pack us).length,checks us⟩ := by
   have same : us.foldr List.cons [] = us := by
+    clear eq
     induction us with
     | nil => rfl
     | cons u us ih => exact congrArg (List.cons u) ih
-  rw [scan_eq List.cons [] us tail (pack us ++ tail) ⟨us,tail,rfl⟩ rfl,same]
+  rw [scan_eq List.cons [] us tail xs ok eq,same]
+
+/-- The end of the table is unambiguous even if the suffix is
+another table with exactly the same initial rows. -/
+theorem prefix_unique (us vs : List (State b)) (xs ys : List Bool)
+    (eq : pack us ++ xs = pack vs ++ ys) : us = vs ∧ xs = ys := by
+  have ok : Prefix b (pack us ++ xs) := ⟨us,xs,rfl⟩
+  have same := (recover us xs _ ok rfl).symm.trans (recover vs ys _ ok eq)
+  exact ⟨congrArg Result.value same,congrArg Result.rest same⟩
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.fetch_key
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.tagChecks_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.tag_shorter
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.fetch_shorter
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.split
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.scan_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.stage_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.recover
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.prefix_unique
