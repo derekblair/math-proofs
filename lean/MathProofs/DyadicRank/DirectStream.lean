@@ -121,7 +121,6 @@ theorem prepareHost_spec (A α : ℕ) (o : Order (Fin n)) (N : Input n)
       a.seed.size ≤ d*n*r+Shared.capacity n r ∧ a.cost ≤ hostBudget A α o N r M p := by
   let v := restore n (Arena.compile o N)
   let b := WordSieve.bits n M p
-  let w := word n (Arena.entries N)
   let d := depth o
   let addr := ramWidth n d α
   let f := snapshot v.mem d o.vertices v.root
