@@ -1,8 +1,53 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 63 · PARTIAL · Lean UNVERIFIED.** The written proof and Lean source exclude nineteen private vertices at seven blanks. Nine fewer combinations remain in the long-row test, leaving 1,427 in source or 1,420 with the separate external exclusions. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
+**Tranche 64 · PARTIAL · Lean UNVERIFIED.** The written proof and Lean source require 2t + p ≤ 32 at 126 edges with 41 incidences and at 127 edges with 40 incidences. This removes four long-row combinations, leaving 1,423 in source or 1,416 with the separate external exclusions. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-63) · [Checks](preprints/erdos151-h13/checks/README.md#seven-blanks-and-nineteen-private-vertices)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-64) · [Checks](preprints/erdos151-h13/checks/README.md#edges-between-triples-at-40-and-41-incidences)
+
+## Tranche 64 (2026-12-27)
+
+The initial fetch and fast-forward check found the clean worktree at `30d301ca294a`. No Lean invocation, build, installation or PDF render ran on xanthe. Twelve new modules and three revised modules await fresh verification on bakkie.
+
+### Edges between triples at 40 and 41 incidences
+
+* `d8bb80984` retains the actual [four-mark deletion cost](lean/MathProofs/Erdos151/RamseyDeletionCost.lean) and extracts the [five-blank budget](lean/MathProofs/Erdos151/RamseySideBudget.lean). In `9352acfee`, for (t,p) = (5,23) or (6,21), [an edge between triples](lean/MathProofs/Erdos151/RamseyShortBlocks.lean) has endpoint degrees summing to at most three among the triples. Equality forces at least three contacts from blanks to triples, costing [six units of weight](lean/MathProofs/Erdos151/RamseySideCopies.lean).
+* `fbcb1800a` [sums the degree bound](lean/MathProofs/Erdos151/RamseyTripleDegreeSum.lean) and allows [one additional double](lean/MathProofs/Erdos151/RamseyShortWeight.lean). At 126 edges and 41 incidences, `39b7e9a38` bounds the [gain](lean/MathProofs/Erdos151/RamseyFortyOneGain.lean) below by 31 and 28 at five and six blanks. The [ordered weight](lean/MathProofs/Erdos151/RamseyFortyOne.lean) must reach 37 and 48 respectively before adding the weight of blank contacts. Reaching 48 would force zero blank load and reduce the upper bound to 36.
+* `af33d7433` charges [missed endpoints](lean/MathProofs/Erdos151/RamseyFiveTripleSides.lean) and retains the [number of positive neighbors](lean/MathProofs/Erdos151/RamseyQuadSlots.lean) of a four-mark vertex. At 127 edges and 40 incidences, `71c5d8bde` bounds the [cost of five excess marks](lean/MathProofs/Erdos151/RamseyFiveExtraGain.lean) and uses the repeated double charge to [exclude four-mark vertices](lean/MathProofs/Erdos151/RamseyQuadForty.lean). In `370347101` the [five triples](lean/MathProofs/Erdos151/RamseyFiveTripleWeight.lean) cannot supply the [required weight](lean/MathProofs/Erdos151/RamseyForty127.lean) of 39 or 44 plus blank load. `d64868734` shares the low-load argument and support decomposition.
+* `b5620ae1a` combines the exclusions with the earlier private bounds in [RamseyFortyOneTests](lean/MathProofs/Erdos151/RamseyFortyOneTests.lean). The long test retains the preceding restrictions and imposes 2t + p ≤ 32 at (m,s) = (252,41) and (254,40), where m = 2e. For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_forty_one` assumes `GapPocketTest`, `MarkSums.SparseAfterFortyOne`, `MarkSums.EndpointTest 131 MarkSums.pairLoad131` and `MarkSums.EndpointTest 132 MarkSums.deep132`.
+
+| Edges | Tranche 63 | Incidences removed for both (5,23) and (6,21) | Tranche 64 | With §§263–264 |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 412 | 41 | 410 | 408 |
+| 127 | 401 | 40 | 399 | 397 |
+| 128 | 314 | None | 314 | 312 |
+| 129 | 204 | None | 204 | 203 |
+| 130 | 96 | None | 96 | 96 |
+| Total | 1,427 | Four combinations | 1,423 | 1,416 |
+
+These counts give necessary conditions only. None of the four removals overlaps the seven external exclusions at eight blanks. Both short-row searches of §255 remain external. The 131- and 132-edge lists still have 31 and three combinations, or 28 and three with external exclusions.
+
+### Tranche 64 replay evidence
+
+Sixteen Python replays passed in the [checks directory](preprints/erdos151-h13/checks/README.md#edges-between-triples-at-40-and-41-incidences) under Python 3.14.4 with `-IB` and assertions enabled. The SHA-256 of stdout from `python3 -IB forty_one.py` was `88fd4dc01ee4e65ad0335eacd0989a8b719fa204ccc182e421a76c53928465ac`.
+
+The [new replay](preprints/erdos151-h13/checks/forty_one.py) in `9cc7f53f5` and `b5620ae1a` enumerates 166 degree profiles and 57,749 labeled triangle-free graphs satisfying the triple edge bound. It checks the four-mark case separately. Splitting the graphs by whether any edge attains degree sum three gives maximum ordered weights of 24/32, 36/48, 28/36 and 40/48 in increasing order of (e,t). In the second class add at least six to the required weight. The direct and staged inventories agree as sets. Both affected lists still attain 2t + p = 32. Lean imports no replay data.
+
+The fifteen preceding stdout digests matched their records. The programs were `seven_blanks.py`, `row_unions.py`, `blank_partitions.py`, `triple_partitions.py`, `deficient_blanks.py`, `six_floor.py`, `two_triples.py`, `four_units.py`, `forty_slots.py`, `forty_cost.py`, `forty126.py`, `rounded.py`, `complementary_triples.py`, `eight_private.py` and `low_pairs.py`. See the [tranche 63 evidence](#tranche-63-replay-evidence).
+
+### Pending coordinator verification for tranche 64
+
+**Lean UNVERIFIED.** Static checks across 2,001 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in all fifteen changed Lean files. There are no new `decide +kernel` proofs or increases to heartbeat or memory limits. The target `MathProofs.Erdos151.RamseyFortyOneTests` reaches 1,956 family modules, including all fifteen changes and RamseyBlock20E44. The previous layer target reaches 1,944.
+
+On bakkie use one fresh build per worktree at the project pins with Lean `-M49152`. Include the new layer target, RamseyBlock20E44, the [other targets](#pending-coordinator-verification-for-tranche-54) and the [preceding audit](#pending-coordinator-verification-for-tranche-63). Retain logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+* Under `Erdos151.MarkSums` check `deletion_charge`, `deletion_pass`, `five_side_budget`, `tight_side_budget`, `quad_weight_count`, `quad_weight`, `six_extra_gain`, `contact_gain`, `gain_through41`, `gain41`, `excess_charge`, `five_extra_gain` and `quad_forty`.
+* Under `Erdos151.MarkSums.TripleWalks` check `degree_sum`, `missed_ends`, `five_edges` and `adjacent_doubles`.
+* Under `Erdos151.MarkSums.TripleBlocks` check `few_contacts`, `edge_charge`, `edge_degrees`, `triple_load`, `light_degree`, `triple_support`, `triple_shape`, `edge_extension`, `short_weight`, `forty_one`, `five_weight` and `forty127`.
+* Check `Erdos151.MarkSums.private_alternative`, `Erdos151.MarkSums.fortyOnePass`, `Erdos151.MarkSums.SparseAfterFortyOne`, `Erdos151.MarkSums.SparseAfterFortyOne.reduce` and `Erdos151.bound_from_forty_one` with all four hypotheses.
+
+### Tranche 64 manuscripts
+
+`0798e0920` adds §§358–367, `ca45680a5` supplies the proof in the supplement, `fb987b242` and `fae09fc12` update the index, proof map and replay instructions, and `6035bd6d0` states the common bound in both manuscripts. Static checks found 182 page blocks, consecutive §§1–367, 32 consistent tables and seven references. The supplement has balanced braces, environments and math delimiters with 25 references resolving among eleven labels. All 107 local links on added lines resolve, including 44 section anchors. Both PDFs remain at the [coordinator versions through §273](#tranche-54-manuscripts). Both PDF builds, page fit and glyph checks are pending on bakkie.
 
 ## Tranche 63 (2026-12-27)
 
