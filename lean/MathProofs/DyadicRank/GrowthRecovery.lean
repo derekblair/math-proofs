@@ -11,30 +11,37 @@ variable {n p : ℕ}
 
 namespace Discovery.Growth
 
+def bill (p : ℕ) (a : Source n) (r : Neighbor.Run n (width n)) :=
+  (Forward.bill p a.raw a.used.val r,fee n a.used.val a.block.meter)
+
 def load (N : Input n) (p : ℕ) :=
   let a := source N p
   let r := Neighbor.sweep (view a) p 0 1 (Packed.emptyBuilder n (width n))
-  (Forward.bill p a.raw a.used.val r,fee n a.used.val a.block.meter)
+  bill p a r
 
 theorem load_eq (N : Input n) (p : ℕ) :
     load N p = (Forward.load N p,surcharge N p) := by
   have h := source_spec N p
   refine Prod.ext ?_ rfl
-  simp only [load,Forward.load,sweep_eq,h.raw,h.used]
+  simp only [load,bill,Forward.load,sweep_eq,h.raw,h.used]
 
 end Discovery.Growth
 
-def growthProfile (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (w : Rows n p)
-    (old : InitialBank (WordSieve.bound n M p)) :=
-  let a := Discovery.Growth.load N p
+def finishGrowth (σ : PrimeTable.Screening) (M : ℕ) (w : Rows n p)
+    (old : InitialBank (WordSieve.bound n M p))
+    (a : (Discovery.Packed.Builder n (width n) × ℕ) × ℕ) :=
   let y := finishForward σ M w old a.1
   (y.1,y.2+a.2)
+
+def growthProfile (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (w : Rows n p)
+    (old : InitialBank (WordSieve.bound n M p)) :=
+  finishGrowth σ M w old (Discovery.Growth.load N p)
 
 theorem growthProfile_eq (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (w : Rows n p)
     (old : InitialBank (WordSieve.bound n M p)) :
     growthProfile σ N M w old = ((forwardProfile σ N M w old).1,
       (forwardProfile σ N M w old).2+Discovery.Growth.surcharge N p) := by
-  simp only [growthProfile,Discovery.Growth.load_eq,forwardProfile]
+  simp only [growthProfile,finishGrowth,Discovery.Growth.load_eq,forwardProfile]
 
 theorem growthProfile_empty (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (w : Rows n p)
     (old : InitialBank (WordSieve.bound n M p)) (h : (eligible N p).card = 0) :
