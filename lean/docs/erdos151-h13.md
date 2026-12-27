@@ -2,6 +2,31 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 53](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 60 · PARTIAL · Lean UNVERIFIED
+
+[Sections 316–329](../../preprints/erdos151-h13/paper.md) remove 28 long-row combinations at 126 edges and 16 at 127. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273. The [verification record](../../VERIFY-179.md#tranche-60-2026-12-27) lists the pending bakkie checks.
+
+### Four Lean hypotheses after tranche 60
+
+[RamseyPartitionTests](../MathProofs/Erdos151/RamseyPartitionTests.lean) gives `Erdos151.bound_from_partitions` for K₄-free hosts of order at least 63 satisfying H13. All four hypotheses and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches in §255 with the three-pocket inequality supplied. |
+| 126–130, long | `MarkSums.SparseAfterPartitions` | 1,453 scalar combinations in source, 1,436 with the external eight-blank exclusions. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Two partitions of the six marks
+
+Write E = s + 2t + p − 68 for the excess, where s counts incidences, t blanks and p private vertices. A block groups the triples carrying a fixed three-mark label or its complement.
+
+1. [RamseyTripleCells](../MathProofs/Erdos151/RamseyTripleCells.lean) and [RamseySideCover](../MathProofs/Erdos151/RamseySideCover.lean) bound the incidences by 36 on a single partition, or 44 when each label may use either of two partitions. [RamseySideCharge](../MathProofs/Erdos151/RamseySideCharge.lean) counts each blank on both sides, with a discount for contacts to triples. [RamseySideBudget](../MathProofs/Erdos151/RamseySideBudget.lean) bounds these contacts by ten when 5 ≤ t and 2t + p ≥ 32.
+2. At (127,8), [RamseyTripleSpare](../MathProofs/Erdos151/RamseyTripleSpare.lean) reserves two missing degrees per triple. [RamseyPairedBlocks](../MathProofs/Erdos151/RamseyPairedBlocks.lean) forces two blocks with both sides occupied. [RamseyTwoPartitions](../MathProofs/Erdos151/RamseyTwoPartitions.lean) requires at least t + 6 contacts, excluding the case.
+3. At (126,7), [RamseySixSeven](../MathProofs/Erdos151/RamseySixSeven.lean) excludes degree five. [RamseyEightSixes](../MathProofs/Erdos151/RamseyEightSixes.lean) and [RamseySevenExcess](../MathProofs/Erdos151/RamseySevenExcess.lean) force at least six edges among the seven triples. [RamseySmallBlock](../MathProofs/Erdos151/RamseySmallBlock.lean) and [RamseyBlockSplit](../MathProofs/Erdos151/RamseyBlockSplit.lean) then allow at most two blocks.
+4. [RamseyMissedSeven](../MathProofs/Erdos151/RamseyMissedSeven.lean) bounds s by 44 and p by 15 if a double misses the triples. [RamseyBlockContacts](../MathProofs/Erdos151/RamseyBlockContacts.lean) bounds the size of each block when p ≥ 16 and the contact budget applies. [RamseySevenLimit](../MathProofs/Erdos151/RamseySevenLimit.lean) leaves only s = 44 or (t,p,s) = (7,18,43).
+5. `MarkSums.partition_pass` and `SparseAfterPartitions.reduce` supply the two restrictions to the [previous test](../MathProofs/Erdos151/RamseyDeficientBlanks.lean). The [replay](../../preprints/erdos151-h13/checks/README.md#two-partitions-of-the-six-marks) checks the arithmetic and the change in the surviving sets.
+
 ## Tranche 59 · PARTIAL · Lean UNVERIFIED
 
 [Sections 306–315](../../preprints/erdos151-h13/paper.md) narrow the long-row combinations at 39 incidences. At 127 or 128 edges, five blanks require twenty or twenty-one private vertices. At 127 edges, four blanks allow at most twenty-three. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273. The [verification record](../../VERIFY-179.md#tranche-59-2026-12-27) lists the pending bakkie checks.

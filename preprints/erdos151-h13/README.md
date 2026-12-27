@@ -1,14 +1,20 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 156 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 163 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 59 · PARTIAL · Lean UNVERIFIED.** At 39 incidences and 127 or 128 edges, five blanks require twenty or twenty-one private vertices. At 127 edges, four blanks allow at most twenty-three. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-59) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The written proof removes the order restriction. Both PDFs cover §273 and await coordinator builds through §315.
+**Tranche 60 · PARTIAL · Lean UNVERIFIED.** The long-row test loses 44 combinations at 126 and 127 edges. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-60) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The written proof removes the order restriction. Both PDFs cover §273 and await coordinator builds through §329.
+
+## Two partitions of the six marks
+
+[Sections 316–329](paper.md) count the contacts required between blanks and triples. At 127 edges, eight units of excess require more contacts than the blanks can supply. At 126 edges, seven units force the seven triples to span at least six edges. They therefore use at most two complementary partitions. Just six combinations survive at that excess.
+
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyPartitionTests.lean) leaves **1,453** long-row combinations in source, or **1,436** with the external eight-blank exclusions. These counts give necessary conditions only. See the [independent replay](checks/README.md#two-partitions-of-the-six-marks) and [verification record](../../VERIFY-179.md#tranche-60-2026-12-27). Earlier checkpoints follow.
 
 ## Degree deficits at 39 incidences
 
 [Sections 306–315](paper.md) show that at most two vertices have degree five through 129 edges. Through 128 edges every blank has a neighbor of degree below eight. Charging these contacts rules out three combinations. In two others the positive labels are ten pairs. The degree sum forces any repeated pair to use all the positive contacts from blanks, which leaves too few contacts for one of its rows. Distinct pairs give too few edges.
 
-The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyDeficientBlanks.lean) removes three combinations at 127 edges and two at 128. This leaves **1,497** long-row combinations in source, or **1,478** with the external eight-blank exclusions. These are necessary conditions only. See the [independent replay](checks/README.md#degree-deficits-at-39-incidences) and [verification record](../../VERIFY-179.md#tranche-59-2026-12-27). Earlier checkpoints follow.
+At tranche 59 the [conditional theorem](../../lean/MathProofs/Erdos151/RamseyDeficientBlanks.lean) removed three combinations at 127 edges and two at 128. This left **1,497** long-row combinations in source, or **1,478** with the external eight-blank exclusions. These are necessary conditions only. See the [independent replay](checks/README.md#degree-deficits-at-39-incidences) and [verification record](../../VERIFY-179.md#tranche-59-2026-12-27). Earlier checkpoints follow.
 
 ## Six blanks force forty incidences
 
