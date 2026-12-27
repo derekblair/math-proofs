@@ -304,6 +304,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCodePassing \
         URMCodeCompact \
         URMCodeSweep \
+        URMTableFields \
+        URMTableTape \
         URMCodeDensity \
         URMCodeRestriction \
         URMCodeMasked \
