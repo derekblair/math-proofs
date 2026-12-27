@@ -19,8 +19,8 @@ theorem depth_neg (k : ℕ) (x : ℤ) : depth k (-x) = depth k x := by
   | succ k ih =>
     simp only [depth]
     by_cases h : x % 2 = 0
-    · rw [if_pos (by omega : -x % 2 = 0), if_pos h, show -x / 2 = -(x / 2) by omega, ih]
-    · rw [if_neg (by omega : -x % 2 ≠ 0), if_neg h]
+    · rw [if_pos (by omega : (-x) % 2 = 0), if_pos h, show (-x) / 2 = -(x / 2) by omega, ih]
+    · rw [if_neg (by omega : (-x) % 2 ≠ 0), if_neg h]
 
 theorem depth_double (k : ℕ) (x : ℤ) : depth (k+1) (2*x) = 1 + depth k x := by
   rw [depth, if_pos (by omega : 2*x % 2 = 0), show 2*x / 2 = x by omega]
@@ -110,7 +110,7 @@ private theorem branch (k n : ℕ) (p : Poly) :
 on the remaining interval. A singleton needs just the constant term. -/
 private def subtotal : ℕ → ℕ → ℕ → Poly → ℕ
   | 0, k, n, p => direct k n p
-  | _+1, 0, _, _ => 0
+  | Nat.succ _, 0, _, _ => 0
   | q+1, k+1, n, p =>
     if n ≤ 1 then n * depth (k+1) p.c0
     else if common p then n + subtotal q k n (halve p)
