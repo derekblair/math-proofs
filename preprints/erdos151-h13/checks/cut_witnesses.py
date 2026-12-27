@@ -7,7 +7,29 @@ from collections import defaultdict
 from itertools import combinations
 
 from floor_extensions import independent_sets
-from tight_chain import pair_leaves
+
+
+def pair_leaves(sets, k, d, t):
+    """Use the same mask order within each size, allowing equal masks."""
+    options = [(i, a) for i, group in enumerate(sets) for a in sorted(group)]
+    hits = {a: sum(1 << i for i, x in enumerate(sets[k]) if not a & x)
+            for _, a in options}
+
+    def visit(pool, slots, budget):
+        if not slots:
+            assert not budget
+            yield ()
+            return
+        for i, (size, a) in enumerate(pool):
+            if slots * size > budget:
+                break
+            if budget > size + (slots-1)*k:
+                continue
+            tail = [(s, b) for s, b in pool[i:] if not hits[a] & hits[b]]
+            for rest in visit(tail, slots-1, budget-size):
+                yield (a,) + rest
+
+    yield from visit(options, d, t)
 
 
 def cover(sets, k, d, rejected):
@@ -70,3 +92,94 @@ def chunks(g, k, d, t, accepted):
         kept.extend(good)
         rejected.extend(bad)
     yield lo, 0, sorted(kept), cover(sets, k, d, rejected)
+
+
+def workloads(sets, k, d, t, *, upper=False, grow=False):
+    """Count the pool entries tested by follows, grouped by first mask.
+
+    Model full filters even for paths with no leaves. Bit i in tail[j]
+    admits row i after row j, including equality if the signatures permit.
+    These counts guide partitioning only. The proofs accept any boundaries.
+    """
+    masks = [a for group in sets for a in group]
+    if grow:
+        # Maximal rows coincide with the k-sets on the eleven inputs.
+        assert all(any(x & a == a for x in sets[k]) for a in masks)
+        masks = sets[k]
+    masks = sorted(masks, key=lambda x: (0 if grow else x.bit_count(), x))
+    sizes = [0 if grow else x.bit_count() for x in masks]
+    hits = [sum(1 << i for i, x in enumerate(sets[k]) if not x & a) for a in masks]
+    tails = [sum(1 << j for j in range(i, len(masks)) if not h & hits[j])
+             for i, h in enumerate(hits)]
+
+    def visit(pool, left, budget):
+        if not left:
+            return 0
+        width = pool.bit_count()
+        count = 0
+        while pool:
+            bit = pool & -pool
+            i = bit.bit_length()-1
+            size = sizes[i]
+            if left*size > budget:
+                break
+            if upper or budget <= size+(left-1)*k:
+                count += width + visit(pool & tails[i], left-1, budget-size)
+            pool ^= bit
+        return count
+
+    return {a: len(masks)+visit(tails[i], d-1, t-sizes[i])
+            for i, a in enumerate(masks)
+            if d*sizes[i] <= t and (upper or t <= sizes[i]+(d-1)*k)}
+
+
+def intervals(work, limit, records=()):
+    """Keep a first mask intact, bounding both search and numbering work."""
+    counts = defaultdict(int)
+    for xs in records:
+        counts[xs[0]] += 1
+    assert counts.keys() <= work.keys()
+    lo = cost = kept = 0
+    for mask, weight in sorted(work.items()):
+        if cost and (cost+weight > limit or kept+counts[mask] > 24):
+            yield lo, mask
+            lo, cost, kept = mask, 0, 0
+        cost += weight
+        kept += counts[mask]
+    yield lo, 0
+
+
+def join_parts(names):
+    if len(names) == 1:
+        return names[0]
+    i = len(names)//2
+    return f'(Between.join {join_parts(names[:i])}\n    {join_parts(names[i:])})'
+
+
+def split_search(g, name, k, d, t, tag, *, records=None, n=None):
+    """Emit separate kernel decisions for the search and the numberings."""
+    assert d > 0
+    accepted = () if records is None else records
+    tests = witnesses(g, k, d, t, accepted)
+    work = workloads(independent_sets(g, k), k, d, t)
+    lines = [f'def tests{tag} : List (ℕ × ℕ) := {tests}', '',
+             f'private theorem sub{tag} : validTests {name} tests{tag} = true := by decide +kernel', '']
+    if records is not None:
+        entries = [records[x] for x in sorted(records)]
+        lines.extend([f'def orders{tag} : List Record :=', '  ['+',\n   '.join(entries)+']', ''])
+    parts = []
+    for i, (lo, hi) in enumerate(intervals(work, 200_000, accepted)):
+        label = f'{tag}_{i}'
+        part = f'slice{label}'
+        parts.append(part)
+        if records is None:
+            lines.extend([f'private theorem {part} : Between (completions {name} {k} {d} {t}) (fun _ => False) {lo} {hi} :=',
+                          f'  empty_chunk (d := {d-1}) sub{tag} (by decide +kernel)', ''])
+        else:
+            lines.extend([f'private theorem tuples{label} : chunk {name} {k} {d-1} {t} {lo} {hi} tests{tag} =',
+                          f'    (recordsBetween orders{tag} {lo} {hi}).map Prod.fst := by decide +kernel', '',
+                          f'private theorem {part} : Between (completions {name} {k} {d} {t})',
+                          f'    (Recorded {name} {n} catalogue orders{tag}) {lo} {hi} :=',
+                          f'  record_chunk sub{tag} tuples{label} (by decide +kernel)', ''])
+    finish = 'Between.empty' if records is None else 'coversCuts_of_between'
+    return lines, f'  {finish}\n    {join_parts(parts)}'

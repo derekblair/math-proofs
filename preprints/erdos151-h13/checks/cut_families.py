@@ -12,7 +12,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from cut_witnesses import witnesses
+from cut_witnesses import split_search, witnesses
 from tight_chain import FAMILY, build, candidates, numbering
 from floor_extensions import FLOORS, canonical, extensions, graphs, valid
 
@@ -98,13 +98,18 @@ def branch(lines, base, k, n, e, q, c, target, number, special=False):
         checks.append(ck)
         proof = '  by decide +kernel'
         entries = records.values()
-        if ordered:
-            tests = witnesses(g, k-1, d, t, records)
-            entries = [records[x] for x in sorted(records)]
-            lines.extend([f'def tests{label}_{j} : List (ℕ × ℕ) := {tests}', ''])
-            proof = f'  by apply coversCuts_of_screen tests{label}_{j} <;> decide +kernel'
-        lines.extend([f'def {cert} : List Record :=', '  ['+',\n   '.join(entries)+']', '',
-                      f'theorem {ck} : coversCuts {name} {k-1} {d} {t} {n} {group} {cert} = true :=',
+        if e == 52 and q in (14, 15):
+            assert ordered and group == 'catalogue'
+            parts, proof = split_search(g, name, k-1, d, t, f'{label}_{j}', records=records, n=n)
+            lines.extend(parts)
+        else:
+            if ordered:
+                tests = witnesses(g, k-1, d, t, records)
+                entries = [records[x] for x in sorted(records)]
+                lines.extend([f'def tests{label}_{j} : List (ℕ × ℕ) := {tests}', ''])
+                proof = f'  by apply coversCuts_of_screen tests{label}_{j} <;> decide +kernel'
+            lines.extend([f'def {cert} : List Record :=', '  ['+',\n   '.join(entries)+']', ''])
+        lines.extend([f'theorem {ck} : coversCuts {name} {k-1} {d} {t} {n} {group} {cert} = true :=',
                       proof, ''])
     proof = 'Checked.nil'
     for ck in reversed(checks):

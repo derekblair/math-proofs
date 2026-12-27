@@ -38,27 +38,44 @@ def windows():
 def check(module, graphs):
     text = (FAMILY/f'Ramsey{module}.lean').read_text()
     hints = {tag: literal_eval(raw) for tag, raw in re.findall(
-        r'def tests([\d_]+) : List \(ℕ × ℕ\) := (\[.*?\])', text)}
+        r'def tests(\w+) : List \(ℕ × ℕ\) := (\[.*?\])', text)}
     sizes = {tag: len(literal_eval(raw)) for tag, raw in re.findall(
         r'def codes([\d_]+) : List ℕ :=\s*(\[[^\]]*\])', text)}
     jobs = defaultdict(list)
+    slices = defaultdict(list)
+    for tag, i, g, k, d, t, goal, lo, hi in re.findall(
+            r'private theorem slice(\w+)_(\d+) : Between \(completions (\w+) (\d+) (\d+) (\d+)\)'
+            r'\s+\(([^)]*)\) (\d+) (\d+) :=', text):
+        assert int(i) == len(slices[tag])
+        assert f'validTests {g} tests{tag} = true' in text
+        if tag.startswith('Floor'):
+            assert goal == 'fun _ => False'
+            assert f'empty_chunk (d := {int(d)-1}) sub{tag} ' in text
+            sizes[tag] = 0
+        else:
+            assert goal.endswith(' catalogue orders'+tag)
+            assert f'chunk {g} {k} {int(d)-1} {t} {lo} {hi} tests{tag} =' in text
+            assert f'record_chunk sub{tag} tuples{tag}_{i} ' in text
+        slices[tag].append((int(lo), int(hi), tag))
+        jobs[g, k, d, t].append(slices[tag][-1])
     for tag, g, k, d, t, lo, hi in re.findall(
             r'theorem part([\d_]+) : NumberedBetween (\w+) (\d+) (\d+) (\d+) \d+ \w+ (\d+) (\d+)', text):
         jobs[g, k, d, t].append((int(lo), int(hi), tag))
     for tag, g, k, d, t in re.findall(
-            r'theorem check([\d_]+) : coversCuts (\w+) (\d+) (\d+) (\d+) ', text):
-        jobs[g, k, d, t].append((0, 0, tag))
+            r'theorem (?:check|step)([\d_]+) : coversCuts (\w+) (\d+) (\d+) (\d+) ', text):
+        if tag not in slices:
+            jobs[g, k, d, t].append((0, 0, tag))
         raw = text.split(f'def orders{tag} ', 1)[1].split('\n\n', 1)[0]
         sizes[tag] = raw.count('([')
     assert set(hints) == set(sizes) == {tag for parts in jobs.values() for _, _, tag in parts}
-    counts = []
+    counts, kept = [], []
     for (g, k, d, t), parts in jobs.items():
         args = graphs[g], int(k), int(d), int(t)
         cand = sorted(search(*args, pairs_only=True))
         start = prev = 0
         passed = []
-        for lo, hi, tag in parts:
-            assert prev == lo and (hi > lo or hi == 0)
+        for j, (lo, hi, tag) in enumerate(parts):
+            assert prev == lo and (hi > lo or hi == 0) and (hi == 0) == (j == len(parts)-1)
             prev = hi
             end = start
             before = len(passed)
@@ -68,13 +85,16 @@ def check(module, graphs):
                 if all(s+sum(not a & x for x in xs) <= int(k)+1 for a, s in hints[tag]):
                     passed.append(xs)
                 end += 1
-            assert len(passed) == before+sizes[tag], tag
+            kept.append(len(passed)-before)
+            if tag not in slices:
+                assert kept[-1] == sizes[tag], tag
             counts.append(end-start)
             start = end
         assert start == len(cand) and prev == 0
+        assert len(passed) == sum(sizes[tag] for tag in {p[2] for p in parts})
         assert passed == sorted(search(*args))
     print(module, len(jobs), len(counts), sum(counts), max(counts),
-          sum(sizes.values()), max(sizes.values()), sum(map(len, hints.values())))
+          sum(sizes.values()), max(kept), sum(map(len, hints.values())))
 
 
 def main():
@@ -87,7 +107,8 @@ def main():
     graphs = {name: tuple(literal_eval(raw)) for name, raw in re.findall(
         r'def ((?:tight|graph|mask)[\d_]+) : List ℕ :=\s*(\[[\d, ]+\])', sources)}
     print('module searches intervals candidates peak numberings peak witnesses')
-    for module in ('CutTo51From15', 'CutTo52From14', 'CutTo52From15', 'CutTo52From16',
+    for module in ('TightFloors', 'TightRows', 'TightImages',
+                   'CutTo51From15', 'CutTo52From14', 'CutTo52From15', 'CutTo52From16',
                    'PackFourteen', 'PackFifteen', 'PackTwenty', 'PackNineteen'):
         check(module, graphs)
 
