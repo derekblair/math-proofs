@@ -16,9 +16,16 @@ from check_pair import compile_host, factor, stress
 from check_segments import advance, pack, previous, restore, split, unpack
 
 
-def formulas(graph, p):
-    """Literals are integers, leaves are singletons, binary nodes are triples."""
+def direct_pairs(graph, p):
     n = len(graph)
+    for x, y in product(range(n), repeat=2):
+        images = sorted(a for a in set(graph[x]) if a not in (x, y) and y in graph[a])
+        if x != y and len(images) >= p:
+            yield x, y, images
+
+
+def formulas(n, p, pairs):
+    """Literals are integers, leaves are singletons, binary nodes are triples."""
 
     def gather(terms):
         acc = 0
@@ -37,11 +44,9 @@ def formulas(graph, p):
             collisions.append(inject(tail[:i]+[merged]+tail[i+1:]))
         return 'add', free, ('mul', gather(collisions), -1)
 
-    for x, y in product(range(n), repeat=2):
-        images = sorted(a for a in set(graph[x]) if a not in (x, y) and y in graph[a])
-        if x != y and len(images) >= p:
-            rows = [[(i*n+a,) for a in images] for i in range(2, p+2)]
-            yield 'mul', ('mul', (x,), (n+y,)), inject(rows)
+    for x, y, images in pairs:
+        rows = [[(i*n+a,) for a in images] for i in range(2, p+2)]
+        yield 'mul', ('mul', (x,), (n+y,)), inject(rows)
 
 
 def emit(tree, j):
@@ -85,28 +90,34 @@ def survey(trees, width):
 
 
 class Overlay:
-    def __init__(self, graph, p, stats):
+    def __init__(self, graph, p, stats, pairs=None):
         n = len(graph)
         self.base = (p+2)*n
         self.cells = self.base+3*p+2
-        self.trees = list(formulas(graph, p))
+        source = direct_pairs(graph, p) if pairs is None else pairs
+        self.trees = list(formulas(n, p, source))
         coeff = factor(p, 2)+7
         self.capacity = (n+1)*coeff
         self.width = c(self.capacity+1)
         self.depth, fee = survey(self.trees, self.width)
-        program, counts = compile_host(graph, p)
-        parts = split(program, self.base, self.cells-self.base)
-        for tree, ref in zip(self.trees, parts, strict=True):
-            assert list(emit(tree, self.base)) == ref
-        self.length = sum(map(len, parts))
-        e = len(parts)
-        assert self.depth == max((len(part)+1 for part in parts), default=0)
+        if pairs is None:
+            program, counts = compile_host(graph, p)
+            parts = split(program, self.base, self.cells-self.base)
+            for tree, ref in zip(self.trees, parts, strict=True):
+                assert list(emit(tree, self.base)) == ref
+            lengths = list(map(len, parts))
+            self.bound = counts['volume']*coeff
+            assert not p or self.bound <= 2*counts['walks']*coeff
+        else:
+            lengths = [sum(1 for _ in emit(tree, self.base)) for tree in self.trees]
+            self.bound = sum(len(images)+1 for _, _, images in pairs)*coeff
+        self.length = sum(lengths)
+        e = len(lengths)
+        assert self.depth == max(lengths, default=-1)+1
         assert self.depth <= min(self.capacity, self.length+e)
         assert fee == 1+(self.length+e)*self.width+e*(2*(self.width+1)+1)
-        self.bound = counts['volume']*coeff
         assert self.length+e <= self.bound
-        assert not p or self.bound <= 2*counts['walks']*coeff
-        stats.update(hosts=1, empty=not parts, pairs=e, instructions=self.length,
+        stats.update(hosts=1, empty=not lengths, pairs=e, instructions=self.length,
                      survey=fee, occupied=self.depth, reserved=self.capacity)
 
     def fixed_memory(self, bits):
@@ -231,8 +242,8 @@ def compare(plan, rows, q, bits, mem, stats, total, exact, ripple=False):
     return out.__getitem__
 
 
-def check(graph, order, rows, stats, tight):
-    plan = Overlay(graph, len(rows)-2, stats)
+def check(graph, order, rows, stats, tight, make_plan=Overlay):
+    plan = make_plan(graph, len(rows)-2, stats)
     total, exact = literal(graph, order, rows)
     if tight is not None:
         for q in (2, 3, 7, 17):
@@ -260,7 +271,7 @@ def check(graph, order, rows, stats, tight):
     stats.update(entries=len(keys), row_sums=len(rows))
 
 
-def exhaustive():
+def exhaustive(make_plan=Overlay):
     order = (3, 0, 1, 2)
     edges = [(x, y) for x in order for y in order if x != y]
     tables = ([[1, -2, 1, 0], [1, 2, 1, 1], [0, 1, -1, 2], [0, -2, 2, -4]],
@@ -271,7 +282,7 @@ def exhaustive():
         for i, (x, y) in enumerate(edges):
             if mask >> i & 1:
                 graph[x].append(y)
-        plan = Overlay(graph, 2, stats)
+        plan = make_plan(graph, 2, stats)
         mem = plan.fixed_memory(3)
         for rows in tables:
             total, exact = literal(graph, order, rows)
