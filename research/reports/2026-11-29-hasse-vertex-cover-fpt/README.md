@@ -206,12 +206,12 @@ claimed.
 
 ## Formalization status
 
-**Tranche 52 is PARTIAL, UNVERIFIED.** The [one-edge calculation](#one-edge-and-isolated-labels)
-now evaluates the recursive price for three labels in Lean source and
-isolates one determinant sign for repeated types. All eight thresholds
-still depend on numerical hypotheses. The full Lean build, a literal
-run of the original interpolation through halt and the paper rebuild
-are pending.
+**Tranche 53 is PARTIAL, UNVERIFIED.** The [one-edge calculation](#one-edge-and-isolated-labels)
+now excludes point 1 and treats all grid selections of at most two
+columns in Lean source. It also sums repeated levels from the cost of
+the first advance. All eight thresholds still depend on numerical
+hypotheses. The full Lean build, a literal run through interpolation
+and the paper rebuild are pending.
 
 - `HasseGapReconstruction.lean` proves that assembled allowed gap lists are
   full linear extensions, the block recovery and prefix-slot reconstruction
@@ -1103,11 +1103,23 @@ in the point, so the next difference vanishes identically.
 The [Python calculation](check_grid_signs.py) checked 26,025 visits at
 each point from 1 to 28. Six rows fail at 20 and every row passes at
 21. There are 159,595 negative visits through 20 and 7,926 at 21.
-Given these [finite hypotheses](HasseEdgeSigns.lean), the negative
-count is $7926G+1075$. Widening the old words costs eleven times
-this count. All five zero visits occur at 1, leaving the proposed
-[node list](HasseEdgeNodes.lean) $2,\ldots,G$. Its length and sum
-determine the [shared charges](HasseEdgeShared.lean) outside the grid.
+For grid widening, [the finite sign and count hypotheses](HasseEdgeSigns.lean)
+give $7926G+1075$ negative visits. Each gains eleven set bits.
+The proposed absolute predictions no longer require these counts.
+
+At point 1, rows 2 and 3 (numbered from zero) both give 4 in column
+zero. Appending the column of ones gives a [singular minor](HasseEdgeReject.lean)
+at every word width. At points $t\ge2$, the [small determinant check](HasseEdgeMinors.lean)
+uses the values at 2, 3 and 4 and a signed difference row at 5.
+There are [56 selections](HasseEdgeSelections.lean) of up to two
+columns and 64 row masks for each. The empty selection accounts for
+six visits, the ten singletons for $10\cdot6\cdot6=360$ and the 45
+pairs for $45\cdot15\cdot5=3375$. Thus 3,741 visits per point
+are covered in source. The remaining 22,284 visits select three
+through six columns. For these, `EdgePass` requires zero-free
+rounds at points 2 through 20 and sign rows at 21. These premises
+give the [node list](HasseEdgeNodes.lean) $2,\ldots,G$. Its length
+and sum determine the [shared charges](HasseEdgeShared.lean).
 
 Write $m=n-3\ge0$ and $W$ for the pair width. The [controller](HasseEdgeController.lean)
 accepts one of four trial words. Its census is $(1,1,m+1,0,\ldots,0)$
@@ -1134,14 +1146,34 @@ Six slots per offset give 168 divisors. Only the four offsets in the
 unit square give nonzero numerators, 24 in all. Each negative operand
 costs $2(W+1)$, accounting for the sign term.
 
+The [writer proof](HasseEdgeWriter.lean) counts $6\cdot21=126$
+convolution rows. Only the substituted column changes cost from
+one level to the next. Each convolution row there converts one more
+unary cell, costing $9W+11$. Preparing the divisor adds one more
+conversion. Across the 168 cells the increment is
+$168\cdot127(9W+11)=192024W+234696$. For $w=W-1$ the
+[proposed total](HasseEdgeLevels.lean) is
+
+$$A(w,m)=mB(w)+\binom{m}{2}(192024W+234696).$$
+
+The [first advance](HasseEdgeBankPrice.lean) costs
+$B(w)=F(w)+336T(w)+1008W^2+9493019W+40937$.
+Here $F$ sums 168 first-level writers and $T$ is one determinant
+duration of order 168. The 3,623 fixed sweep steps include rejected
+tuples. Direct expansion of $T$ visits $168^{168}$ tuples.
+The [Python calculation](check_edge_parts.py) uses a counting formula
+for $T$ and compares levels 0 through 2 at six widths.
+
 The [four statements](HasseEdgePredictions.lean) give both thresholds
 at each size. The adaptive time adds eleven transitions. At $n=3$
 only the grid hypotheses remain. At $n=4,5,6$ each result also needs
-its unsigned level total and the same [finite sign conditions](HasseEdgeSystem.lean).
-Nonnegative values at 2 and 4, negative values at 3 and 5 and
-nonpositive differences through order 168 at 5 suffice. The
-[verification record](../../../VERIFY-187.md#tranche-52-one-edge-recursive-prices)
-separates the Python comparisons from the pending Lean checks.
+$B(W-1)$ at its own width and the same [finite system signs](HasseEdgeSystem.lean).
+The [two-column test](HasseEdgeNonsingular.lean) gives $D(t)\ne0$
+for every integer $t\ge2$ in source. Thus $D(5)<0$ follows from
+the order-zero inequality of the proposed nonpositive difference
+row through order 168 at 5. The row itself and the signs at 2, 3
+and 4 are open. The [verification record](../../../VERIFY-187.md#tranche-53-small-minors-and-level-costs)
+separates the Python checks from the pending Lean build.
 
 ## Near-optimal jump score histograms
 

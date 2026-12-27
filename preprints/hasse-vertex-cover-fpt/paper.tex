@@ -233,11 +233,12 @@ The stack bound $C(k)(L+1)^4$ for $L=n^2+n+1$ bits remains unverified.
 On antichains the proposed times have leading terms $20C^2n^8$ and
 $2n^5$ for the original and adaptive programs, with $C=8\cdot66283^3$.
 For $0<h<n$ the adaptive tests add $3h+5$ per accepted tuple.
-One edge and $n-2$ isolated labels ($n\ge3$) give populations
-$(1,1,n-2,0,\ldots,0)$. Only the third type needs the $n-3$ advances.
-At $n=3$ the proposed solve at each retained point takes
-$5688W^2+206049W+839536$ steps at the signed width $W$.
-Each advance has 168 divisors and 24 nonzero quotients, so a negative
-system determinant adds $384(W+1)$ steps. The times and grid totals
-await Lean verification. A full run through halt remains open.}
+For one edge and $n-2$ isolates ($n\ge3$), only type three needs
+the $n-3$ advances. At $n=3$ each solve costs a proposed
+$5688W^2+206049W+839536$ steps at signed width $W$. At fixed $W$
+each advance costs $168\cdot127(9W+11)$ more than the last.
+A negative determinant adds $384(W+1)$ per advance.
+Two equal first-column entries rule out point 1. The proposed grid
+checks cover up to two selected columns. Larger selections, system
+signs, first costs, grid totals and a full run through halt remain open.}
 \end{document}
