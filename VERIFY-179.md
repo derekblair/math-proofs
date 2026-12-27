@@ -1,8 +1,51 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 56 · PARTIAL · Lean UNVERIFIED.** The written argument and Lean source now exclude all five cases with 2t + p = 32 at 126 edges and forty incidences. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
+**Tranche 57 · PARTIAL · Lean UNVERIFIED.** The written argument and Lean source exclude (t,p,s) = (6,19,39) in the long-row test. The four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-56) · [Checks](preprints/erdos151-h13/checks/README.md#four-units-and-opposite-marks)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-57) · [Checks](preprints/erdos151-h13/checks/README.md#two-triples-and-seven-doubles)
+
+## Tranche 57 (2026-12-27)
+
+The initial fetch and fast-forward check on xanthe found the clean PR head at `1072f88fbec2`. No Lean invocation, install, build or PDF render ran here. The new proofs add no decision tables or kernel evaluations. The last coordinator report for bakkie's `verify-20261226s` mentioned an exit 137 in `RamseyBlock20E44` and progress to `RamseyBlock20E45`. That run predates this increment. Its final outcome is not assumed here.
+
+### Six blanks and nineteen private vertices
+
+* `996d8a10f` keeps the [blank contribution](lean/MathProofs/Erdos151/RamseyBlankBalance.lean) exact and generalizes the [two-copy argument](lean/MathProofs/Erdos151/RamseySharedPair.lean) to arbitrary private group sizes. `865dd53b9` [charges the positive load](lean/MathProofs/Erdos151/RamseyRepeatCharge.lean) at each blank. The ordered weight is at least 46 plus four per charge. If a double repeats, that floor rises by four.
+* `9f5418325` bounds the mass on seven doubles. [Nonadjacent triples](lean/MathProofs/Erdos151/RamseySeparateTriples.lean) force too many contacts into two independent sets. [Adjacent triples](lean/MathProofs/Erdos151/RamseyJoinedTriples.lean) use complementary marks. The [distinct-pair argument](lean/MathProofs/Erdos151/RamseyNeutralDouble.lean) bounds contacts into their union when the higher floor is unavailable.
+* `9bd60ebc5` generalizes [quad deletion](lean/MathProofs/Erdos151/RamseyQuadSlots.lean), combines the [two triple cases](lean/MathProofs/Erdos151/RamseyTwoTriples.lean) and introduces [MarkSums.six_blanks39](lean/MathProofs/Erdos151/RamseySixBlanks39.lean). `a920aecfd` shares the [pair and neighborhood estimates](lean/MathProofs/Erdos151/RamseyDoubleSides.lean). At 39 incidences and six blanks this improves the upper bound on p from 19 to 18 without using the number of edges.
+
+| Edges | Tranche 56 | Removed | Tranche 57 | Further external exclusions | Remaining |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 126 | 449 | 0 | 449 | 5 | 444 |
+| 127 | 430 | 1 | 429 | 7 | 422 |
+| 128 | 326 | 1 | 325 | 5 | 320 |
+| 129 | 210 | 1 | 209 | 2 | 207 |
+| 130 | 99 | 1 | 98 | 0 | 98 |
+| Total | 1,514 | 4 | 1,510 | 19 | 1,491 |
+
+These are necessary conditions. For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_six_blanks` assumes `GapPocketTest`, `MarkSums.SparseAfterSixBlanks` and the two endpoint tests. Both short-row searches in §255 remain external. The endpoint lists at 131 and 132 edges retain 31 and three combinations respectively, or 28 and three with the external exclusions.
+
+### Tranche 57 replay evidence
+
+Nine commands passed in the [checks directory](preprints/erdos151-h13/checks/README.md#two-triples-and-seven-doubles) with Python 3.14.4, `-IB` and assertions enabled. The SHA-256 of stdout from `python3 -IB two_triples.py` was `762fe6cc4dbf2bf39746ba9695bb3e7581ae33f6b52e51f17fcabecda2e65447`.
+
+The [new replay](preprints/erdos151-h13/checks/two_triples.py) checks the signed contribution per edge and 90 group choices. It compares 75 nonadjacent and 29 adjacent scalar cases with minimum gaps one and two. A separate enumeration tries 459,682 edge sets over 70 neighborhood choices. The four surviving combinations of neighborhoods and edge count all force a double seeing at least three vertices in the union from outside. Checking 324 choices of labels and degree charges shows that such a double forces repetition in these cases. The higher weight bound excludes all four. The census asserts the exact difference at each edge count. No replay is imported as a Lean proof.
+
+The stdout digests for `four_units.py`, `forty_slots.py`, `forty_cost.py`, `forty126.py`, `rounded.py`, `complementary_triples.py` and `eight_private.py` matched the [tranche 56 record](#tranche-56-replay-evidence). The digest for `low_pairs.py` matched the [earlier replay](preprints/erdos151-h13/checks/low_pairs.py) entry below.
+
+### Pending coordinator verification for tranche 57
+
+**Lean UNVERIFIED.** Static checks of 1,933 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in all 11 changed Lean files. The target `MathProofs.Erdos151.RamseySixBlanks39` reaches 1,888 family modules, including every changed file and Block20E44. Building only the previous target would omit seven modules.
+
+On bakkie include the [previous targets and audit](#pending-coordinator-verification-for-tranche-56) with `MathProofs.Erdos151.RamseySixBlanks39` as the layer target. Use one fresh build per worktree at the project pins with Lean `-M49152`. Retain logs with exit codes, peak memory and timings. Check Block20E44 in that run. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+* Check `Erdos151.Frozen.Rows.repeated_pair` and the retained `Frozen.TwoSmall.repeated`.
+* Under `Erdos151.MarkSums` include `exact_ledger`, `balanced_ledger`, `blank_load_sum`, `loaded_ledger`, `repeat_charge`, `quad_weight`, `no_quad_slots`, `TripleWalks.triple_slots`, `two_triples_impossible`, `six_blanks39` and `SparseAfterSixBlanks.reduce`.
+* In `Erdos151.MarkSums.DoubleSides` include `side_ind`, `side_common`, `cross_bound`, `side_sum`, `union_links`, `union_degree`, `nonedge_mass`, `last_two`, `into_sides`, `separate`, `complementary`, `neutral_bound` and `joined`. Check `Erdos151.bound_from_six_blanks` with all four hypotheses.
+
+### Tranche 57 manuscripts
+
+`e6d10a13a` adds §§290–297 and fixes the exact replay expectations. `6a8164889` adds the proof to the supplement. `daa5e78a6` updates the proof map and replay instructions. Static checks found 147 page blocks, consecutive §§1–297, 32 consistent tables and seven references. The supplement has balanced environments and delimiters with 25 references resolving among eleven labels. The 86 local links on added lines resolve, including 36 section anchors. Both PDFs remain at the [coordinator versions through §273](#tranche-54-manuscripts). Both new PDF builds, page fit and glyph checks are pending on bakkie.
 
 ## Tranche 56 (2026-12-27)
 
