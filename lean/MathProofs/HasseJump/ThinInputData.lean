@@ -37,9 +37,16 @@ def raw (x : Grid) : RawGrid :=
   (x.q,x.m,(List.finRange x.m).map fun c =>
     (List.finRange x.q).map fun r => digit (x.cells c r))
 
+private theorem read_digit {A : Type} {n : ℕ} (f : Fin n → A) (i : Fin n) (d : A) :
+    ((List.finRange n).map f).getD i.val d = f i := by
+  have hi : i.val < (List.finRange n).length := by simp
+  rw [getD_map _ _ hi,List.getElem_finRange]
+
 theorem read_cell (x : Grid) (c : Fin x.m) (r : Fin x.q) :
     (x.raw.2.2.getD c.val []).getD r.val 0 = (x.cells c r).elim 0 (fun j => j.val + 1) := by
-  simp [raw,digit,List.getD_eq_getElem?_getD]
+  change (((List.finRange x.m).map fun i =>
+    (List.finRange x.q).map fun j => digit (x.cells i j)).getD c.val []).getD r.val 0 = _
+  rw [read_digit _ c,read_digit _ r]
 
 theorem raw_injective : Function.Injective raw := by
   rintro ⟨q,m,I⟩ ⟨q',m',J⟩ h
@@ -60,6 +67,8 @@ private theorem table_size (x : Grid) :
     csize x.raw.2.2 ≤ x.m * (x.q * (x.q+1) + x.q + 1) + x.m + 1 := by
   have row : ∀ l ∈ x.raw.2.2, csize l ≤ x.q * (x.q+1) + x.q + 1 := by
     intro l hl
+    change l ∈ (List.finRange x.m).map (fun c =>
+      (List.finRange x.q).map fun r => digit (x.cells c r)) at hl
     obtain ⟨c,_,rfl⟩ := List.mem_map.mp hl
     rw [csize_list,List.length_map,List.length_finRange]
     have bound := sum_map_le_of_mem (B := x.q+1)
