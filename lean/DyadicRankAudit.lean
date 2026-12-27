@@ -54,6 +54,56 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.segmentProfile_spec
 #print axioms DyadicRank.Sieve.Pinned.segmentProfile_sum
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeSegments_spec
+#print axioms DyadicRank.Tape.Ram.runParts_spec
+#print axioms DyadicRank.Tape.Ram.runParts_gather
+#print axioms DyadicRank.Sieve.Pinned.sweepFeed_good
+#print axioms DyadicRank.Tape.Ram.SimpleCode.append
+#print axioms DyadicRank.Tape.Ram.SimpleCode.single
+#print axioms DyadicRank.Tape.Ram.simple_emit
+#print axioms DyadicRank.Tape.Ram.simple_gather
+#print axioms DyadicRank.Tape.Ram.simple_inject
+#print axioms DyadicRank.Sieve.Pinned.segment_alphabet
+#print axioms DyadicRank.Sieve.Pinned.segment_room
+#print axioms DyadicRank.Tape.Ram.prepareMinus_spec
+#print axioms DyadicRank.Tape.Ram.literalWord_spec
+#print axioms DyadicRank.Tape.Ram.issue_halt
+#print axioms DyadicRank.Tape.Ram.issue_instruction
+#print axioms DyadicRank.Tape.Ram.writeList_append
+#print axioms DyadicRank.Tape.Ram.generate_eq
+#print axioms DyadicRank.Tape.Ram.writeList_spec
+#print axioms DyadicRank.Tape.Ram.assemble_spec
+#print axioms DyadicRank.Tape.Ram.Loaded.keep
+#print axioms DyadicRank.Tape.Ram.play_spec
+#print axioms DyadicRank.Tape.Ram.deliveredRate_eq
+#print axioms DyadicRank.Tape.Ram.boundary_le
+#print axioms DyadicRank.Tape.Ram.Ready.replace
+#print axioms DyadicRank.Tape.Ram.deliver_spec
+#print axioms DyadicRank.Sieve.Pinned.programBody_eq
+#print axioms DyadicRank.Sieve.Pinned.programBody_extra
+#print axioms DyadicRank.Sieve.Pinned.programBody_le
+#print axioms DyadicRank.Sieve.Pinned.programBody_degree
+#print axioms DyadicRank.Sieve.Pinned.runProgram_spec
+#print axioms DyadicRank.Sieve.Pinned.programFeed_good
+#print axioms DyadicRank.Tape.Ram.tick_spec
+#print axioms DyadicRank.Tape.Ram.countOps_spec
+#print axioms DyadicRank.Tape.Ram.room_iff
+#print axioms DyadicRank.Tape.Ram.room_le_sum
+#print axioms DyadicRank.Tape.Ram.measureParts_spec
+#print axioms DyadicRank.Tape.Ram.provision_spec
+#print axioms DyadicRank.Tape.Ram.newStore_spec
+#print axioms DyadicRank.Sieve.Pinned.programDepth_iff
+#print axioms DyadicRank.Sieve.Pinned.programDepth_le
+#print axioms DyadicRank.Sieve.Pinned.programDepth_steps
+#print axioms DyadicRank.Sieve.Pinned.programDepth_lt
+#print axioms DyadicRank.Sieve.Pinned.programBits_le
+#print axioms DyadicRank.Sieve.Pinned.program_space
+#print axioms DyadicRank.Sieve.Pinned.measureFee_eq
+#print axioms DyadicRank.Sieve.Pinned.prepareStore_spec
+#print axioms DyadicRank.Sieve.Pinned.setupFee_le
+#print axioms DyadicRank.Sieve.Pinned.setupFee_degree
+#print axioms DyadicRank.Sieve.Pinned.programProfile_spec
+#print axioms DyadicRank.Sieve.Pinned.programProfile_sum
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeProgram_spec
 #print axioms DyadicRank.sum_tuples
 #print axioms DyadicRank.inj_step
 #print axioms DyadicRank.Tape.jet_product
@@ -2983,7 +3033,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 320 && checked > 0 do
+  unless modules == 330 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

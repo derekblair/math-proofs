@@ -209,6 +209,16 @@ import MathProofs.DyadicRank.SegmentSum
 import MathProofs.DyadicRank.SegmentBounds
 import MathProofs.DyadicRank.SegmentFeed
 import MathProofs.DyadicRank.SegmentRecovery
+import MathProofs.DyadicRank.PairAlphabet
+import MathProofs.DyadicRank.TapeProgram
+import MathProofs.DyadicRank.ProgramWriter
+import MathProofs.DyadicRank.ProgramReader
+import MathProofs.DyadicRank.ProgramSweep
+import MathProofs.DyadicRank.ProgramFeed
+import MathProofs.DyadicRank.ProgramSizing
+import MathProofs.DyadicRank.ProgramStorage
+import MathProofs.DyadicRank.ProgramLayout
+import MathProofs.DyadicRank.ProgramRecovery
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
