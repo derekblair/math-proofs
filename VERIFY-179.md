@@ -1,8 +1,77 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 49 · PARTIAL · Lean UNVERIFIED.** For K₄-free hosts at H(n) = 13, the last kernel-checked unconditional range begins at n = 65. The order-free proof and extension to two small vertices are written. At 126–130 edges the new long-row restrictions remove 158 more combinations of edge count and count triple. All four alternative layer tests and general Erdős #151 remain open.
+**Tranche 50 · PARTIAL · Lean UNVERIFIED.** The five code-137 failures have source changes for a fresh bakkie run. At 126 edges and 39 incidences the new argument shows that every label of a passing long layer has at most two marks. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at n = 65. The order-free result and the two-small-vertex extension are written. The general problem and all four alternative layer tests remain open.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 48](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 48](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md#degree-deficits-and-triple-contacts)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 49](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 49](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md#intervals-and-the-126-edge-floor)
+
+## Tranche 50 (2026-12-27)
+
+The clean xanthe worktree at `dfbd99091d4d` fetched the draft branch and fast-forwarded to `dd0d126399ba`. The intervening commits changed only the coordinator PDFs. No Lean invocation, build, installation or PDF rendering ran on xanthe.
+
+### Code 137 on bakkie
+
+The coordinator reported five memory kills in the `Main` and `RamseyActive64` build at `dfbd99091d4d`. The cited bakkie logs are under `~/projects/math/verify-20261226k/` and `~/projects/math/verify-20261226l/`, in particular `verify-20261226l/179.log`. The reported error list was interim. Neither of the prior RamseyBlankPair diagnostics had recurred in that list. Final status, any later diagnostics and the success of these changes require coordinator confirmation.
+
+Work on all five modules preceded new mathematical modules. `267f36ae9` shares first-mask membership and interval composition among the exact searches. `823bf73c0` partitions the four affected exact modules and the related TightRows exclusions. `967a436a7` partitions all 33 upper budgets on 19 vertices with 37 edges. Each module uses synchronous elaboration. All five original failures are **addressed by inspection only**.
+
+| Affected module | Change | Largest modeled search | Largest modeled interval |
+| --- | --- | ---: | ---: |
+| RamseyTightFloors | Four empty searches in 14 parts with independent-set screens | 1,051,426 | 199,762 |
+| RamseyCutTo52From14 | Two searches in 139 parts, at most 16 numberings per part | 12,487,811 | 244,061 |
+| RamseyCutTo52From15 | Seven searches in 65 parts, at most 36 numberings per part | 1,656,604 | 199,946 |
+| RamseyTightImages | One search in 13 parts, at most 24 numberings per part | 2,052,125 | 199,906 |
+| RamseyBlock19E37 | 1,598 parts, full leaf check for both charging conventions | 62,402,086 | 663,731 |
+
+The [independent replay](preprints/erdos151-h13/checks/interval_work.py) in `2b18a424e` models full pool comparisons, even on final choices. Section 236 and the [checks record](preprints/erdos151-h13/checks/README.md#intervals-and-the-126-edge-floor) explain the counts. Splitting can repeat work on the initial pools. Actual memory, elapsed time, elaboration and kernel acceptance are unknown for this revision.
+
+### The minimum counts
+
+* `84932c9da` shares the deletion surplus in [RamseyDeletionCost](lean/MathProofs/Erdos151/RamseyDeletionCost.lean). [RamseyRestorationGain](lean/MathProofs/Erdos151/RamseyRestorationGain.lean) retains the full gain over the slope-nine vertex bound. At 126 edges the sum of the minimum deletion surpluses is at most 18. With 39 incidences this allows at most one triple and no four-mark label.
+* `e05c7531c` counts walks on the whole support in [RamseySingleTriple](lean/MathProofs/Erdos151/RamseySingleTriple.lean). [RamseyFloor39](lean/MathProofs/Erdos151/RamseyFloor39.lean) excludes the triple. For the four possible blank counts, the ordered weight falls short by at least 2, 2, 1 and 3 respectively.
+
+At 126 edges and 39 incidences, the equation 2t + p = 29 for the blank and singleton counts leaves (3,23), (4,21), (5,19) and (6,17) from the prior thirteen pairs. The [four tests](lean/docs/erdos151-h13.md#four-open-tests-after-tranche-50) in `Erdos151.bound_from_floor39` still include the short-row test at 126–130 edges and both endpoints. The new long-row hypothesis is `MarkSums.SparseAfterFloor39`. Scalar counts across 126–130 edges fall from 1,579 to 1,570, distributed as 495, 434, 332, 210 and 99. The endpoint lists have 31 and three candidates in source, or 28 and three with additional external exclusions. None of these counts establishes realizability.
+
+### Replay and static inspection
+
+**37 Python invocations passed** with Python 3.14.4, `-IB` and assertions enabled. All 35 [tranche 49 invocations](#python-replay-and-source-inspection) passed. Of the 33 earlier recorded stdout digests, 32 matched. The changed `cut_screens.py` now reports the three tight modules and separate intervals in the two 52-edge branches. Both `cut_families.py` and `packed_cuts.py` compared their generated Lean files byte for byte. The exact replay still finds 2,987 numberings in 83 searches. The order-26 replay checks 778 numberings over 444 searches against 62 targets.
+
+The new interval audit covers 1,864 intervals in 51 searches, rejecting all 135 upper-budget leaves. [floor39.py](preprints/erdos151-h13/checks/floor39.py) checks all fourteen local degree and label-size cases, 208,010 walk instances and the new scalar census.
+
+| Program | SHA-256 of stdout |
+| --- | --- |
+| `cut_screens.py` | `514d07964cfdf57cbd65f1f0dbf9bdad61973978b2f276f64209e078031c87fd` |
+| `interval_work.py` | `4ef60e667e724ed345f685bae8a4966510bd3a21aa201516bc270ae45dbc884b` |
+| `floor39.py` | `4bf9a3f2abad36bcdd37250a6767b9cdb54375f273117218a4822bbc10112739` |
+
+At `e05c7531c` the 14 changed Lean files and their imports cover 1,843 family modules. All 1,886 passed local import, cycle and source scans for `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by` and `extern`. Delimiters in changed Lean files balanced and the nine changed Python files parsed. These are static checks only.
+
+### Pending coordinator verification for tranche 50
+
+On bakkie use a fresh build in `lean/` with pinned Lean 4.35.0 and Mathlib `56a00585`. Apply the coordinator's 48 GiB Lean limit (`-M 49152`) to each invocation. Isolate the five reported targets first, preserving exit codes, logs, elapsed time and peak memory. Reuse only dependencies from the same fresh run. The original two targets cover 331 family modules. Adding Floor39 brings the union to 1,875, including every changed module. TwoCenters brings it to 1,878.
+
+```sh
+set -e
+export LEAN_NUM_THREADS=1
+lake build MathProofs.Erdos151.RamseyTightFloors
+lake build MathProofs.Erdos151.RamseyCutTo52From14
+lake build MathProofs.Erdos151.RamseyCutTo52From15
+lake build MathProofs.Erdos151.RamseyTightImages
+lake build MathProofs.Erdos151.RamseyBlock19E37
+lake build MathProofs.Erdos151.Main MathProofs.Erdos151.RamseyActive64
+lake build MathProofs.Erdos151.RamseyFloor39
+lake build MathProofs.Erdos151.RamseyTwoCenters
+```
+
+Repeat the [prior audit](#pending-coordinator-verification-for-tranche-49), source scans, `leanchecker -v` replay and `Lean.collectAxioms` on each declaration. Include `#print axioms` for `mem_chunk`, `empty_chunk`, `record_chunk`, `coversCuts_of_between`, `PackedCuts.verify_chunk`, `empty_budget_chunk`, `tight_six_floors`, `step44`, `checked21_52_14_22`, `checked21_52_15_26`, `block27_19_37`, `block26_19_37`, `block25_19_37`, `cut_budget`, `gain126`, `positive_budget`, `single_triple_walk`, `floor39`, `floor39_labels`, `SparseAfterFloor39.reduce` and `Erdos151.bound_from_floor39`. Only `propext`, `Classical.choice` and `Quot.sound` are acceptable.
+
+### Manuscripts and pending PDFs
+
+`3104e074a` updates both sources through §241. The main manuscript has 119 page blocks, consecutive §§1–241, 30 tables with consistent column counts and seven references. The supplement has balanced environments and delimiters, with 25 references resolving among eleven labels. Both PDF builds, page fit and glyph checks await the coordinator. The checked-in PDFs cover §235.
+
+| Coordinator PDF through §235 | Commit | Pages | SHA-256 |
+| --- | --- | ---: | --- |
+| active-transfers.pdf | `4014c68118c6` | 48 | `c0faa28f26cb79370d0ac7f56922338c2036fef48d16b9ec681bcf574b1dd8a1` |
+| paper.pdf | `dd0d126399ba` | 116 | `722a38be0d1b1a99606449d0e462e90653e9a486d24d83f10c5f15551bd7c404` |
 
 ## Tranche 49 (2026-12-26)
 
