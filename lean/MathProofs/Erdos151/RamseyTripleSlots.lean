@@ -22,7 +22,7 @@ private theorem slots (h : Rows A L) (sub : T ⊆ U)
     omega
   have cap := neighbor_slots h x many
   dsimp only at cap
-  rw [other_three three,load_eq A sub shape] at cap
+  rw [other_three three,load_eq (w := fun y => extra (L y).card) A sub shape] at cap
   omega
 
 theorem slot_cap (h : Rows A L) (sub : T ⊆ U)

@@ -43,7 +43,13 @@ private theorem large_budget {t p u Q b g w M e : ℕ}
   rcases cases with small|border|large
   · have := outer small
     interval_cases t <;> norm_num at * <;> omega
-  · interval_cases t <;> norm_num at * <;> omega
+  · -- At seven blanks the unrounded upper bound on M is 31.5.
+    by_cases seven : t = 7
+    · subst t
+      norm_num at *
+      have cap : M ≤ 30 := by omega
+      omega
+    interval_cases t <;> norm_num at * <;> omega
   interval_cases t <;> norm_num at * <;> omega
 
 variable {A : SimpleGraph Point} {L : Point → Label}

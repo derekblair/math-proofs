@@ -76,6 +76,7 @@ theorem no_quad_slots (h : Rows A L) (m : mass A univ = 252)
     have pos := card_pos.mpr (show (quads L).Nonempty from ⟨x,quad⟩)
     obtain ⟨f,_,cost,pay⟩ := support_cost h m
     rw [extra_weight,s] at pay
+    have bound : 145 ≤ 3*gains A L + 9*U.card := by omega
     omega
   have val : w x = 3 := by change (L x).card - 1 = 3; omega
   have i : x ∈ U := mem_filter.mpr ⟨mem_univ _,show 0 < w x by omega⟩

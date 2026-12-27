@@ -27,7 +27,8 @@ def vertices():
             if d <= 7:
                 inside += 1
                 q, e = d-5, d-n
-                assert 12*e+9*n+14*q <= 2*e*d+26+n*n+2*n*q
+                slack = 2*e*d+26+n*n+2*n*q-(12*e+9*n+14*q)
+                assert slack == (n-3)*(n-4)+2*(q-1)*(q-2) >= 0
     assert (kinds, outside, inside) == (14, 30, 21)
     print('vertex types', kinds, 'exterior splits', outside, 'support splits', inside)
 
@@ -51,7 +52,7 @@ def quad(t):
         contacts = max(6*t, (t-4)*r+48-6*t)
         need = 10*t+contacts+2*minimum-82
         gaps.append(need-((t+3)**2//2+6*c))
-    assert min(gaps) > 0
+    assert min(gaps) == (14, 14, 14, 12, 6)[t-4]
     return len(inventory), min(gaps)
 
 
@@ -97,7 +98,7 @@ def four(t):
                 if 2*l <= 3*u+b and l+k <= u+8+b and 4*l <= M+2*l+k:
                     assert M+2*l+k <= high
         gaps.append(need-high)
-    assert min(gaps) > 0
+    assert (len(gaps), min(gaps)) == ((32, 2), (32, 1), (33, 4), (34, 1), (34, 1))[t-4]
     return len(inventory), floor, len(gaps), min(gaps)
 
 
