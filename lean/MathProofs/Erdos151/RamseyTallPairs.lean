@@ -69,7 +69,7 @@ theorem sum_nine_through41 (ok : layerTest 9 6 30 118 134 X L false = true)
       obtain ⟨m,sub⟩ := mem_filter.mp i
       have := (mem_powersetCard.mp m).2
       exact eq_of_subset_of_card_le sub (by omega)
-    exact card_le_one_iff.mpr fun a i b j => (eq a i).trans (eq b j).symm
+    exact card_le_one_iff.mpr fun {a b} i j => (eq a i).trans (eq b j).symm
   rw [← sum_filter,sum_const,smul_eq_mul] at total
   omega
 
