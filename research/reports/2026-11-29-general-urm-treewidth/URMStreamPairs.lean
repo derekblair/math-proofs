@@ -19,7 +19,8 @@ theorem pairStep_fold (xs : List (State b)) (s : TableTape.Store b)
   induction xs with
   | nil => rfl
   | cons u us ih =>
-    simp only [List.foldr_cons,ih,pairStep,keepGroups_store,scanGroups]
+    rw [List.foldr_cons,ih,List.foldr_cons]
+    simp only [pairStep,keepGroups_store,scanGroups]
 
 def scanBoth (left right : TableTape.Store b)
     (f : State b → State b → Tally (Batch b)) : Tally (Batch b) :=

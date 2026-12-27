@@ -56,7 +56,7 @@ theorem place_stop (b : ℕ) (key tail : List Bool) :
     place b key (false::tail) =
       ⟨true::(key ++ (false::tail)),0,(key.length+1)+2,2⟩ := by
   simp only [place,seek,emit_spec,putBack,shiftBits,List.length_cons,List.cons_append,
-    zero_add,mul_zero,add_zero]
+    zero_add,mul_zero,add_zero] <;> rfl
 
 /-- One marked fetch, one scratch write and the reverse pair of
 transfers. The final empty-stack test is paid only once per search. -/

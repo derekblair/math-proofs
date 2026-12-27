@@ -26,7 +26,8 @@ theorem seek_skip (u : State b) (vs ws : List (State b)) (miss : u ∉ vs)
     have rest : u ∉ vs := fun h => miss (List.mem_cons_of_mem _ h)
     simp only [List.cons_append,pack,List.append_assoc,seek,fetch_key,enc,if_neg no,saved,
       List.length_cons]
-    exact ih rest _
+    apply ih
+    exact rest
 
 theorem saved_space (u : State b) (vs ws : List (State b)) (a : Tally (List Bool)) :
     (saved u vs a).value.length + (pack ws).length =
