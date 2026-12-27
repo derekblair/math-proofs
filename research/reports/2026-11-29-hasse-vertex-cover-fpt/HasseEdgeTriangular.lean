@@ -11,12 +11,15 @@ def checkRow (A : Fin n → Sparse n) (l : Sparse n) (s : ℕ → ℤ) (i : Fin 
   let u := combine A l
   clears (· ≤ i) l && clears (i ≤ ·) u && checkPhase s (times (atCol i l) (atCol i u))
 
-theorem det_sign (A L : Fin n → Sparse n) (s : ℕ → Fin n → ℤ)
+theorem pivot_products (A L : Fin n → Sparse n) (s : ℕ → Fin n → ℤ)
     (ok : ∀ i, checkRow A (L i) (fun t => s t i) i = true)
     (t : ℕ) (ht : 2 ≤ t) :
-    0 < (∏ i, s (min t 5) i) * (table ((t : ℤ)-5) A).det := by
-  let z := (t : ℤ)-5
-  let U := fun i => combine A (L i)
+    let z := (t : ℤ)-5
+    let U := fun i => combine A (L i)
+    (∏ i, table z L i i) ≠ 0 ∧
+    (∏ i, table z U i i) = (∏ i, table z L i i) * (table z A).det ∧
+    0 < (∏ i, s (min t 5) i) * (table z A).det := by
+  intro z U
   simp only [checkRow, Bool.and_eq_true] at ok
   have lo : (table z L).IsLowerTriangular := by
     intro i j hij
@@ -36,7 +39,19 @@ theorem det_sign (A L : Fin n → Sparse n) (s : ℕ → Fin n → ℤ)
   have pos : 0 < (table z L).det ^ 2 * ((∏ i, s (min t 5) i) * (table z A).det) := by
     convert pairs using 1
     ring
-  exact ((mul_pos_iff.mp pos).resolve_right (fun h => (not_lt.mpr (sq_nonneg _)) h.1)).2
+  have both := (mul_pos_iff.mp pos).resolve_right (fun h => (not_lt.mpr (sq_nonneg _)) h.1)
+  rw [← Matrix.det_of_isLowerTriangular _ lo, ← Matrix.det_of_isUpperTriangular hi,
+    eq, Matrix.det_mul]
+  refine ⟨?_, rfl, both.2⟩
+  intro zero
+  have nz := both.1
+  simp [zero] at nz
+
+theorem det_sign (A L : Fin n → Sparse n) (s : ℕ → Fin n → ℤ)
+    (ok : ∀ i, checkRow A (L i) (fun t => s t i) i = true)
+    (t : ℕ) (ht : 2 ≤ t) :
+    0 < (∏ i, s (min t 5) i) * (table ((t : ℤ)-5) A).det :=
+  (pivot_products A L s ok t ht).2.2
 
 /-- The lists specify swaps, not arbitrary index maps. -/
 def reorder : List (Fin n × Fin n) → Equiv.Perm (Fin n)

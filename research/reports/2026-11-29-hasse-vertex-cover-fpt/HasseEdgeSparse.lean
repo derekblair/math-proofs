@@ -50,6 +50,20 @@ def combine (A : Fin n → Sparse n) : Sparse n → Sparse n
   | [] => []
   | (i,p) :: xs => addRow p (combine A xs) (A i)
 
+/-- Project before combining when just one entry is wanted. In
+particular, times p [] needs no coefficient arithmetic. -/
+def component (A : Fin n → Sparse n) (j : Fin n) : Sparse n → Coeffs
+  | [] => []
+  | (i,p) :: xs => plus (times p (atCol j (A i))) (component A j xs)
+
+theorem value_component (z : ℤ) (A : Fin n → Sparse n) (j : Fin n) (xs : Sparse n) :
+    value z (component A j xs) = entry z (combine A xs) j := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    obtain ⟨i,p⟩ := x
+    rw [component, value_plus, value_times, ih, combine, entry_addRow] <;> rfl
+
 def table (z : ℤ) (A : Fin n → Sparse n) : Matrix (Fin n) (Fin n) ℤ :=
   Matrix.of fun i j => entry z (A i) j
 
