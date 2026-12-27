@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[PDF from tranche 41](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 42 is PARTIAL and UNVERIFIED.** The [draft](#tranche-42-drafts) compiles the extrema tables of a supplied directed expression. It bounds the size and evaluation time of a prepared program for the histogram and jump number, and of a grid of programs for slot queries. The coordinator's last build cleared the two earlier errors and stopped in [ExtremaShadow](../../VERIFY-196.md#tranche-42). The repair awaits a fresh build, axiom audit and kernel replay on bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 42. The 54-page [PDF](paper.pdf) is the coordinator's tranche 41 render at `d8575eb3914c`. A new render is pending.
+**Tranche 43 is PARTIAL and UNVERIFIED.** The [draft](#tranche-43-drafts) recovers all slot-conditioned size counts from the prepared grid by one exact binary division. The [coordinator's build](../../VERIFY-196.md#tranche-43) cleared the earlier error in ExtremaShadow and reported four sites in CountOutput and SlotCorrect. All four have proposed source repairs. A fresh build, axiom audit and kernel replay await bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 43. The 56-page [PDF](paper.pdf) is the coordinator's tranche 42 render at `498db6e48144`. A new render is pending.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,8 +68,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 42 draft) | `2f7152eec464d39a1f3ab68b6b76c684e38c4c7a279e358ddd8fba609ef3686c` |
-| [paper.pdf](paper.pdf) (tranche 41) | `b6edc0a02ba8ecd19b59854805f8ad9a4db0baebe0ad1af2e8f767077be88bd5` |
+| [paper.tex](paper.tex) (tranche 43 draft) | `165af403ab9a3447bc680c5d95391c19b7e56fdfbb5db61b04d41cde57eb2cf3` |
+| [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
 
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 27 December 2026, tranche 42 draft, math-proofs PR \#196},
+  note = {Preprint, 27 December 2026, tranche 43 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -268,3 +268,9 @@ See the [proof map](../../lean/docs/hasse-jump.md#tranche-41-drafts), [finite re
 The [compiler](../../lean/MathProofs/HasseJump/ExtremaAssembly.lean) assigns two addresses to every extrema key of a supplied directed expression. The [packet](../../lean/MathProofs/HasseJump/ExtremaPacket.lean) stores a program and a list of root addresses with their degrees. From one evaluation, [report](../../lean/MathProofs/HasseJump/ExtremaOptimum.lean) returns all $n+1$ counts of distinct feasible required subsets and the jump number for a presentation of the covers.
 
 With $k$ colours and $L$ nodes, the [size and evaluation bounds](../../lean/MathProofs/HasseJump/ExtremaPacketCost.lean) are polynomial in $n+L+(2k+1)^{2k}2^{2k}+(4k+1)^{4k}$. The [slot query](../../lean/MathProofs/HasseJump/SlotPackets.lean) uses one histogram per pair of leaf multiplicities, shared across all evaluation points. Its [machine bound](../../lean/MathProofs/HasseJump/SlotPacketCost.lean) covers evaluating the prepared grid. The costs of building packets from coded syntax and performing rational interpolation remain open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-42-drafts), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-42-replay) and [checks](../../VERIFY-196.md#tranche-42-checks).
+
+## Tranche 43 drafts
+
+The [packed evaluation](../../lean/MathProofs/HasseJump/SlotPackedValue.lean) reads each polynomial in the private-leaf grid at $B=2^{2n+1}$. The two multiplicity tests select exactly the required subsets satisfying the slot decisions. The result is a single integer whose base-$B$ digits are their counts by size. Some augmented coefficients exceed $B$, so only the final integer can be split into fields.
+
+The [machine](../../lean/MathProofs/HasseJump/SlotPackedArithmetic.lean) clears the denominators, evaluates signed products and sums at a bounded width and divides once. Its [time bound](../../lean/MathProofs/HasseJump/SlotPackedCost.lean) uses the same parameter as the prepared grid in tranche 42. [Both directions of indexing and optimal vertex recovery](../../lean/MathProofs/HasseJump/SlotPackedWalk.lean) now assume a generator for the grid and column for each prefix. Constructing those grids from coded expressions remains open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-43-drafts), [finite replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-43-replay) and [verification notes](../../VERIFY-196.md#tranche-43).

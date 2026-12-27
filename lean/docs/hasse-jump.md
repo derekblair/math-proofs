@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions at height two
 
-[Tranche 41 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
+[Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 42.** [Tranche 42](#tranche-42-drafts) compiles signed extrema rows and evaluates all cardinality bins from one memory. The draft also evaluates the histogram grid used in slot interpolation. The [bakkie handoff](../../VERIFY-196.md#tranche-42) records the repair to `Extrema.banks_sep`. The last completed library audit covers tranche 21. The TeX includes tranche 42 and the coordinator's PDF covers tranche 41.
+**PARTIAL and UNVERIFIED, tranche 43.** [Tranche 43](#tranche-43-drafts) drafts the arithmetic from prepared private-leaf grids through every conditioned size count. Both binary walks and optimal vertex output still assume a generator for the prefix grids. The [bakkie handoff](../../VERIFY-196.md#tranche-43) records the four proposed repairs in CountOutput and SlotCorrect. The last completed library audit covers tranche 21. The TeX includes tranche 43 and the coordinator's PDF covers tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -657,3 +657,22 @@ The first seven modules below use `HasseJump.Extrema.Program`. The last two use 
 | [SlotPacketCost](../MathProofs/HasseJump/SlotPacketCost.lean) | `grid_size` and `grid_time` bound the entire rectangle and the machine time to evaluate its histograms. With $w=(2n)^2$, both bounds are polynomial in $2n+1+S(n+w,k+2,L(1+4w))$. |
 
 The compiler uses finite sets and classical enumeration. The machine input to `report` or `Packets.run` is numeric. Generating these packets from coded expressions, orientation and conversion, and implementing rational evaluation and extraction still need machine bounds. The family counts distinct required subsets. Multiple extensions can realize the same subset. See the [audit](../HasseJumpAudit.lean), [finite replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_extrema_program_replay.py) and [verification notes](../../VERIFY-196.md#tranche-42).
+
+## Tranche 43 drafts
+
+**UNVERIFIED.** The previous build cleared `Extrema.banks_sep`. In [CountOutput](../MathProofs/HasseJump/CountOutput.lean) the proof of `output_eq` isolates a single empty or singleton product list. [SlotCorrect](../MathProofs/HasseJump/SlotCorrect.lean) rewrites the range entries before the row length, proves the unique-candidate implication in both directions, and evaluates the initial square at the two slot offsets.
+
+The arithmetic modules use `HasseJump.CountWord`. The endpoint lemma is in `HasseJump.Clique.Slots.Grid` and the rest of the new code is in `HasseJump.Clique.Slots.Packed`.
+
+| Modules | Main statements |
+|---|---|
+| [CountFolds](../MathProofs/HasseJump/CountFolds.lean) | `Lift` relates a word to a rational specification by an integer witness. `Lift.total` and `Lift.product` propagate congruences along range folds. `pts_total` and `pts_product` charge every prefix. |
+| [CountPacking](../MathProofs/HasseJump/CountPacking.lean) and [CountQuotient](../MathProofs/HasseJump/CountQuotient.lean) | `packed_lt` and `block_eq` use the existing positional encoding. `quotient_eq` decides one high bit at a time by exact comparison of a full product. `pts_block` and `pts_quotient` are polynomial on arbitrary words. |
+| [SlotEndpoints](../MathProofs/HasseJump/SlotEndpoints.lean) and [SlotDenominator](../MathProofs/HasseJump/SlotDenominator.lean) | `endpoint_delta` evaluates the leading or constant functional on a product vanishing at the other nodes. `squareRow_eq`, `denom_pos` and `denom_le` express a positive denominator by natural distances and bound its bit width. |
+| [SlotWeights](../MathProofs/HasseJump/SlotWeights.lean) and [cost](../MathProofs/HasseJump/SlotWeightsCost.lean) | `weightWord_spec` multiplies the desired weight by the full denominator. `pts_weightWord` forms both endpoint weights using the same range products and one conditional factor. |
+| [SlotPackedValue](../MathProofs/HasseJump/SlotPackedValue.lean) | At $B=2^{2n+1}$, `project_eq` evaluates the augmented histograms and imposes the two slot tests. The packed value is $\sum_{j=0}^n c_j B^j$. The slot injection gives `count_small` for each final digit. |
+| [SlotPackedArithmetic](../MathProofs/HasseJump/SlotPackedArithmetic.lean) | `numerator_spec` and `denominator_le` yield `extractWord_eq`. For $u,v$ marked slots and $m=2n+1$, the working width is $(n+1)m+2((u+1)^2+(v+1)^2)(m+u+v+1)+1$. Division follows the exact recovery of the numerator and denominator. |
+| [SlotPackedQuery](../MathProofs/HasseJump/SlotPackedQuery.lean) and [cost](../MathProofs/HasseJump/SlotPackedCost.lean) | `histogram_eq` identifies all $n+1$ words with the counts in the conditioned families. Conflicts use a missing grid and give all zeroes. `prepare_size` and `histogram_time` use the same scale $E$ as `Packets.grid_time`. |
+| [SlotPackedIndex](../MathProofs/HasseJump/SlotPackedIndex.lean) and [SlotPackedWalk](../MathProofs/HasseJump/SlotPackedWalk.lean) | `readColumn_eq` identifies the exact padded word of [Machine.reply](../MathProofs/HasseJump/SlotBinary.lean) for $j\le n$. `column_time` and `reply_time` include division and field extraction. Given generation time $T(x)$ for the grid and requested column on each prefix, `walk_time` and `optimal_time` give $P(|x|)+2n(T(x)+C(E+1)^e)$ for ranking, recovery or optimal vertex output. The last case requires the generator to include the optimal column. |
+
+Generation from coded expressions, orientation and conversion still need machine bounds. This draft counts distinct feasible required subsets. Several extensions may realize the same subset. See the [queued audit](../HasseJumpAudit.lean), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_slot_packed_replay.py) and [handoff](../../VERIFY-196.md#tranche-43).
