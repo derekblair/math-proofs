@@ -261,6 +261,17 @@ import MathProofs.DyadicRank.LinkedRates
 import MathProofs.DyadicRank.LinkedCounts
 import MathProofs.DyadicRank.LinkedStream
 import MathProofs.DyadicRank.LinkedRecovery
+import MathProofs.DyadicRank.NeighborCursor
+import MathProofs.DyadicRank.NeighborStamp
+import MathProofs.DyadicRank.NeighborInput
+import MathProofs.DyadicRank.NeighborDirectory
+import MathProofs.DyadicRank.NeighborBuild
+import MathProofs.DyadicRank.NeighborRead
+import MathProofs.DyadicRank.NeighborSweep
+import MathProofs.DyadicRank.NeighborRates
+import MathProofs.DyadicRank.NeighborLoad
+import MathProofs.DyadicRank.NeighborSpace
+import MathProofs.DyadicRank.NeighborRecovery
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

@@ -216,6 +216,57 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.linkedProfile_sum
 #print axioms DyadicRank.Sieve.Pinned.linkedLimit_degree
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeLinked_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.ascend_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.vertices_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.descend_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.reverse_fold
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.read_zero
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.keep_pack
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.keys_keep
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.fresh_start
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.mark_set
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.Written.fresh
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.take_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.copy_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.spool_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.ingest_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.raw_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.fits_total
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.bounds_set
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.Stores.extend
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.Written.size_data
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.Written.stores
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.arcs_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.arcs_fit
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.initial_pending
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.Pending.next
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.Pending.finish
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.build_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.read_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.collect_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.collect_space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.release_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.step_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.loop_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.sweep_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.price_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.price_width
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.source_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.load_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.load_total
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.Installed.bits
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.index_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.spool_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.build_space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.destination_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.empty_space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Neighbor.sweep_space
+#print axioms DyadicRank.Sieve.Pinned.neighborProfile_eq
+#print axioms DyadicRank.Sieve.Pinned.neighborProfile_spec
+#print axioms DyadicRank.Sieve.Pinned.neighborProfile_sum
+#print axioms DyadicRank.Sieve.Pinned.neighborLimit_degree
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeNeighbors_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeNeighbors_total
 #print axioms DyadicRank.Sieve.Pinned.runTable_spec
 #print axioms DyadicRank.Sieve.Pinned.tableLimit_degree
 #print axioms DyadicRank.Tape.update_jet
@@ -3247,7 +3298,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 372 && checked > 0 do
+  unless modules == 383 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
