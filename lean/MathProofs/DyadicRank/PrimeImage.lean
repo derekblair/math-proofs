@@ -8,13 +8,13 @@ namespace DyadicRank.Radix.PrimeTape
 open Arena Cache.Slots.Deferred
 variable {W : Type} {L k b B t : ℕ}
 
-private def concatWord (x : Word L) (y : Word k) : Word (L+k) :=
+def concatWord (x : Word L) (y : Word k) : Word (L+k) :=
   narrow (L+k) (y.val + 2^k*x.val)
 
-private def splitWord (L k : ℕ) (z : Word (L+k)) : Word L × Word k :=
+def splitWord (L k : ℕ) (z : Word (L+k)) : Word L × Word k :=
   (narrow L (z.val / 2^k),narrow k (z.val % 2^k))
 
-private theorem split_concat (x : Word L) (y : Word k) :
+theorem split_concat (x : Word L) (y : Word k) :
     splitWord L k (concatWord x y) = (x,y) := by
   have he : y.val + 2^k*x.val < 2^(L+k) := by
     rw [Nat.add_comm L k,pow_add]

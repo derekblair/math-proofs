@@ -5,7 +5,8 @@ the end of the preceding bucket, even when a job has no image loop.
 The old pair tests pay for the branch after each cursor comparison. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Packed
-open Template Tape.Ram
+open Template
+open Tape.Ram (Work runParts)
 open Arena (Word narrow narrow_ok)
 open Cache.Slots (transfer)
 open Cache.Slots.Deferred (Segment segments before before_spec advance advance_spec)
@@ -39,7 +40,8 @@ def walk (q L : ℕ) (neg : Word b) (code : List (Block p)) (a : Table n)
     if t.1 then
       match a.headers[i.val]? with
       | none => (s,c+t.2+1)
-      | some h =>
+      | some cell =>
+        let h := unpackHead cell
         let r := advance (headWidth n) i.val 1
         let z := issue q L neg code a.images lo h s
         walk q L neg code a stop fuel r.1 h.2 z.1
@@ -90,7 +92,7 @@ theorem walk_spec (q L : ℕ) (neg : Word b) (code : List (Block p)) (a : Table 
         (by rw [ha.2,hv]; exact hs) (by rw [hv]; exact hy)
         (by rw [ha.2]; omega) (Nat.lt_of_succ_lt_succ hf)
       have hz : (advance (headWidth n) i.val 1).2 = headWidth n := congrArg Prod.snd ha.1
-      simp only [walk,before_spec,decide_eq_true_eq,if_pos ht,hr,hz,
+      simp only [walk,before_spec,decide_eq_true_eq,if_pos ht,hr,unpack_packHead,hz,
         issue_spec q L neg code (j := j) hx hv]
       refine hn.trans ?_
       simp only [List.map_cons,runParts,List.length_cons,contents,List.length_append,

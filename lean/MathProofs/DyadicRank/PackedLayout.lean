@@ -1,3 +1,4 @@
+import MathProofs.DyadicRank.PrimeImage
 import MathProofs.DyadicRank.TemplateSize
 import MathProofs.DyadicRank.WalkLayout
 
@@ -7,6 +8,7 @@ the start, initially zero. Both cursors can represent the final end. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Packed
 open Arena (Word narrow)
+open Radix.PrimeTape (concatWord splitWord split_concat)
 open Cache.Slots.Deferred (cursorWidth Segment)
 open Route (Input)
 open Finset
@@ -18,16 +20,54 @@ def headBits (n : ℕ) := 2*cursorWidth n + dataWidth n
 
 abbrev Header (n : ℕ) := Key n × Word (dataWidth n)
 
+theorem vertex_fit (n : ℕ) : n < 2^cursorWidth n :=
+  Nat.le_pow_clog (by decide : 1 < 2) (n+1)
+
+/-- Endpoint validity travels as a proof. The low field contains the
+absolute end and the next two fields contain the second and first IDs. -/
+def fields (n : ℕ) (z : Word (headBits n)) :=
+  let a := splitWord (2*cursorWidth n) (dataWidth n) z
+  let xy := Arena.decode (cursorWidth n) a.1
+  (xy.2,xy.1,a.2)
+
+def headWord (h : Header n) : Word (headBits n) :=
+  concatWord (Arena.encode (cursorWidth n) (h.1.2.val,h.1.1.val)) h.2
+
+theorem fields_headWord (h : Header n) :
+    fields n (headWord h) = (h.1.1.val,h.1.2.val,h.2) := by
+  have he := Arena.decode_encode (cursorWidth n) (h.1.2.val,h.1.1.val)
+    (h.1.2.isLt.trans (vertex_fit n)) (h.1.1.isLt.trans (vertex_fit n))
+  simp only [fields,headWord,split_concat,he]
+
+abbrev HeadCell (n : ℕ) := { z : Word (headBits n) //
+  (fields n z).1 < n ∧ (fields n z).2.1 < n }
+
+def packHead (h : Header n) : HeadCell n :=
+  ⟨headWord h,by rw [fields_headWord]; exact ⟨h.1.1.isLt,h.1.2.isLt⟩⟩
+
+def unpackHead (z : HeadCell n) : Header n :=
+  let f := fields n z.val
+  ((⟨f.1,z.property.1⟩,⟨f.2.1,z.property.2⟩),f.2.2)
+
+theorem unpack_packHead (h : Header n) : unpackHead (packHead h) = h := by
+  refine Prod.ext (Prod.ext (Fin.ext ?_) (Fin.ext ?_)) ?_
+  · change (fields n (headWord h)).1 = _
+    rw [fields_headWord]
+  · change (fields n (headWord h)).2.1 = _
+    rw [fields_headWord]
+  · change (fields n (headWord h)).2.2 = _
+    rw [fields_headWord]
+
 structure Table (n : ℕ) where
-  headers : Array (Header n)
+  headers : Array (HeadCell n)
   images : Array (Fin n)
 
 /-- Specifications only. Neither list is intermediate storage. -/
-def directory : ℕ → List (Job n) → List (Header n)
+def directory : ℕ → List (Job n) → List (HeadCell n)
   | _, [] => []
   | d, j::ts =>
     let e := d+j.2.length
-    (j.1,narrow (dataWidth n) e) :: directory e ts
+    packHead (n := n) (j.1,narrow (dataWidth n) e) :: directory e ts
 
 def contents : List (Job n) → List (Fin n)
   | [] => []
@@ -61,9 +101,6 @@ theorem contents_eq (h : Covers N p js) : (contents js).length = imageCount N p 
     rw [he,Finset.sum_const_zero]
   · rw [if_neg hp]
     exact h.image_count (Nat.pos_of_ne_zero hp)
-
-theorem vertex_fit (n : ℕ) : n < 2^cursorWidth n :=
-  Nat.le_pow_clog (by decide : 1 < 2) (n+1)
 
 theorem lengths_fit (N : Input n) (p : ℕ) :
     (eligible N p).card < 2^headWidth n ∧ imageCount N p < 2^dataWidth n := by
