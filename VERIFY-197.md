@@ -10,6 +10,33 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from ad2a924b35a9 (math-formalize36-197)
+
+**PARTIAL. Lean UNVERIFIED.** The initial clean checkout and the
+fetched PR branch agreed at `ad2a924b35a96886f89683edc419b24826f336b0`.
+The fast-forward made no change.
+
+### First check of the four rank-loss repairs
+
+I compared [URMRankLoss](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+against `0ef35cf60596` and followed the dependencies through
+[projected_mass](research/reports/2026-11-29-general-urm-treewidth/URMClassProjection.lean).
+
+| Result | What the inspection checked |
+|---|---|
+| `indexed_count` | The bijection counts strict predecessors over the entire token type. Repeated witnesses give the same count, and `indexRank_le` in both directions reflects equality on the image. |
+| `row_count` | The map has the exact domain of `pin_values`, the active subtype plus the occurrences indexed by the emitted tree's edge count. Its composite with the indexed rank is the last field of `row` on those pins. |
+| `entry_loss` | Both terminal sets equal the filtered bag. The occurrence subset gives inclusion of the union of images. This justifies both the cardinality bound and subtraction in the exponent of `charge`. |
+| `combine_loss` | The length of `numeric` counts each element of the union in `exposed_values` once. The two successful maps reveal the bag resize first and the compression second. The resulting bound and sign are exactly the two inputs used by `projected_mass`. |
+
+The 39 local modules through `URMRankLoss` have 220 axiom queries.
+Including `URMClassProjection` gives 40 modules and 224 queries.
+All 40 files are unchanged since the repair at `4f1c64c3f`.
+No whole-word `sorry`, `sorryAx`, `admit`, `native_decide` or `axiom`
+was found in these sources. I found no further defect to repair.
+Only a fresh build and axiom output can resolve the earlier
+`sorryAx` reports.
+
 ## Successor from 7013066484ab (math-formalize35-197)
 
 **PARTIAL. Lean UNVERIFIED.** The clean checkout on xanthe and
