@@ -10,6 +10,34 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from bf0510e68e06 (math-formalize41-197)
+
+**PARTIAL. Lean UNVERIFIED.** The worktree was clean. Fetch and
+fast-forward confirmed the draft branch was already at
+`bf0510e68e06a72ac424b4d2d11ee8e98d06e1cd`.
+
+### Inspection before the increment
+
+The initial source scan found 452 Lean files, 2,169 axiom queries
+and no whole-word `sorry`, `sorryAx`, `admit`, `axiom` or
+`native_decide`. I checked the [rank-loss source](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+against its definitions. In `indexed_count` the restricted image
+uses the full token count, so the two inequalities from
+`indexRank_le` apply. In `row_count` the active terminals and
+all occurrence indices are the domain of `pin_values`.
+In `entry_loss` only the edge image shrinks. In `combine_loss`
+the two option maps expose the resize and the entry, and the union
+in `exposed_values` supplies the length needed by `projected_mass`.
+The 39 local modules through rank loss have 220 queries. Including
+class projection and pin transport gives 48 modules and 286 queries,
+all unchanged since `4f1c64c3f`. All four earlier findings still
+need fresh axiom output on bakkie.
+
+The proposal writer, filter and final fold each had work pending
+after a recursive call on the remaining proposals. The gate count
+for a counter advance also left the storage of the next phase
+unpriced. These are the targets of this increment.
+
 ## Successor from 1c50cd2c09e4 (math-formalize40-197)
 
 **PARTIAL. Lean UNVERIFIED.** The initial worktree was clean. Fetch
