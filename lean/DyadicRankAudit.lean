@@ -133,7 +133,11 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.payload_degree
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.holds_of_lists
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.appendImages_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.loadRow_at
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.loadRow_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.appendJob_at
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.write_at
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.high_program
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.appendJob_spec
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.write_spec
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.packJobs_spec
@@ -3298,7 +3302,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 383 && checked > 0 do
+  unless modules == 384 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

@@ -64,6 +64,19 @@ def loadRow (L fixed stride : ℕ) (data : Array (Fin n)) (pos : Word (dataWidth
     (xs : List (Fin n)) : Row n L :=
   appendImages stride xs ⟨data,pos,narrow L (fixed+1),0⟩
 
+theorem loadRow_at (L fixed stride : ℕ) (data : Array (Fin n)) (pos : Word (dataWidth n))
+    (j : Job n) (hd : pos.val+j.2.length < 2^dataWidth n)
+    (ht : fixed+stride*j.2.length+1 < 2^L) :
+    let z := loadRow L fixed stride data pos j.2
+    z.data.toList = data.toList ++ j.2 ∧ z.pos = narrow (dataWidth n) (pos.val+j.2.length) ∧
+    z.pos.val = pos.val+j.2.length ∧ z.need.val = fixed+stride*j.2.length+1 ∧
+    z.fee = j.2.length*imageRate n L := by
+  let a : Row n L := ⟨data,pos,narrow L (fixed+1),0⟩
+  have ha : a.need.val = fixed+1 := narrow_ok _ _ (by omega)
+  have hv : a.need.val+stride*j.2.length = fixed+stride*j.2.length+1 := by omega
+  obtain ⟨hu,hp,hs,hc⟩ := appendImages_spec stride j.2 a hd (hv.trans_lt ht)
+  exact ⟨hu,Fin.ext (hp.trans (narrow_ok _ _ hd).symm),hp,hs.trans hv,hc.trans (Nat.zero_add _)⟩
+
 theorem loadRow_spec (L p : ℕ) (data : Array (Fin n)) (pos : Word (dataWidth n))
     (j : Job n) (hd : pos.val+j.2.length < 2^dataWidth n)
     (ht : (build p j).size+1 < 2^L) :
@@ -71,11 +84,7 @@ theorem loadRow_spec (L p : ℕ) (data : Array (Fin n)) (pos : Word (dataWidth n
     z.data.toList = data.toList ++ j.2 ∧ z.pos = narrow (dataWidth n) (pos.val+j.2.length) ∧
     z.pos.val = pos.val+j.2.length ∧ z.need.val = (build p j).size+1 ∧
     z.fee = j.2.length*imageRate n L := by
-  let a : Row n L := ⟨data,pos,narrow L ((program p).length+1),0⟩
-  have eq := build_size p j
-  have ha : a.need.val = (program p).length+1 := narrow_ok _ _ (by omega)
-  have hv : a.need.val+slope (program p)*j.2.length = (build p j).size+1 := by omega
-  obtain ⟨hu,hp,hs,hc⟩ := appendImages_spec (slope (program p)) j.2 a hd (hv.trans_lt ht)
-  exact ⟨hu,Fin.ext (hp.trans (narrow_ok _ _ hd).symm),hp,hs.trans hv,hc.trans (Nat.zero_add _)⟩
+  rw [build_size] at ht ⊢
+  exact loadRow_at L _ _ data pos j hd ht
 
 end DyadicRank.Sieve.Pinned.Discovery.Packed

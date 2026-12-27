@@ -241,6 +241,7 @@ import MathProofs.DyadicRank.TemplatePorts
 import MathProofs.DyadicRank.TemplateRecovery
 import MathProofs.DyadicRank.PackedLayout
 import MathProofs.DyadicRank.PackedImages
+import MathProofs.DyadicRank.PackedMeter
 import MathProofs.DyadicRank.PackedWriter
 import MathProofs.DyadicRank.PackedStore
 import MathProofs.DyadicRank.PackedRange
