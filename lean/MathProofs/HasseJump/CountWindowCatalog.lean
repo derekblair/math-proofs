@@ -1,0 +1,122 @@
+import MathProofs.HasseJump.CountScoreOrder
+import MathProofs.HasseJump.CountTargetFlags
+
+/-! # The ordered full-window rows of every scheduled bag
+
+Use the recorded tag, routed arc bits and ordered bag. Replace the
+numerical targets with the product of the state universe and the signed
+window, using the same last-occurrence rule as the recursive compiler.
+-/
+
+namespace HasseJump.CountProgram.Window.Catalog
+open HasseTreedepth Param
+open Sheets (Row Weight keyList selected selected_size)
+open Targets (Source Description signed number)
+open Frontier.Transfer.Traversal (guess universeIndex)
+open Binary (Word pairs)
+open Scores (Pair)
+
+abbrev Key := State × Pair
+abbrev Sheet := Bool × Word × List ℕ × List Key
+abbrev Bank := List (List State)
+abbrev Data := Guarded.Mask × List Sheet
+
+def decode (u : Key) : Row := (u.1,Scores.decode u.2)
+
+def same (u v : Key) := stateEq u.1 v.1 && Scores.equal u.2 v.2
+
+theorem same_iff (u v : Key) : same u v = true ↔ decode u = decode v := by
+  simp only [same,Bool.and_eq_true,stateEq_iff,Scores.equal_iff,decode,Prod.mk.injEq]
+
+def keys (states : List State) (zs : List Pair) :=
+  Distinct.keep same (states.product zs)
+
+theorem keys_eq (b : ℕ) (zs : List Pair) (H : Finset ℤ)
+    (scores : zs.map Scores.decode = H.sort (· ≤ ·)) :
+    (keys (allStates b) zs).map decode = keyList b H := by
+  have prod (xs : List State) :
+      (xs.product zs).map decode = xs.product (zs.map Scores.decode) := by
+    induction xs with
+    | nil => rfl
+    | cons x xs ih => simp [List.product_cons,ih,List.map_map,Function.comp_def,decode]
+  rw [keys,Distinct.decode same decode same_iff,prod,scores,keyList]
+
+def fill (u : Bank) (zs : List Pair) (d : Targets.Sheet) : Sheet :=
+  let b := d.2.2.1
+  (d.1,d.2.1,b,keys (u.getD b.length []) zs)
+
+def unpack (d : Sheet) : Description :=
+  (d.1,d.2.1,d.2.2.1,d.2.2.2.map decode)
+
+def expand (u : Bank) (zs : List Pair) (c : Targets.Catalog) : Data :=
+  (c.1,c.2.2.map (fill u zs))
+
+def bank (d : ℕ) : Bank := (List.range d).map allStates
+
+def generate (s : Source) :=
+  expand (bank (universeIndex (guess s.1.code))) (Scores.ordered s)
+    (Targets.generate s.1 s.2)
+
+def windowOf (s : Source) := sparse (effective s.1 (signed s.1.code.N s.2))
+
+section
+variable {n : ℕ} (H : Finset ℤ)
+
+def schedule : Frontier.Schedule (Fin n) → Arcs (Fin n) → List Description
+  | .tip b, E => [(true,(pairs n).map (fun e => E e.1 e.2),b.map (number n),keyList b.length H)]
+  | .fork b ls l r, E =>
+    schedule l (fun x y => E x y && Frontier.Schedule.route ls x y) ++
+    schedule r (fun x y => E x y && !Frontier.Schedule.route ls x y) ++
+    [(false,[],b.map (number n),keyList b.length H)]
+
+private def replace (u : Bank) (zs : List Pair) (d : Description) : Description :=
+  let b := d.2.2.1
+  (d.1,d.2.1,b,(keys (u.getD b.length []) zs).map decode)
+
+private theorem replace_eq (zs : List Pair) (scores : zs.map Scores.decode = H.sort (· ≤ ·))
+    {k : ℕ} (b : List (Fin n)) (small : b.length ≤ k)
+    (tag : Bool) (bits : Word) (rs : List Row) :
+    replace (bank (k+1)) zs (tag,bits,b.map (number n),rs) =
+      (tag,bits,b.map (number n),keyList b.length H) := by
+  have lookup : (bank (k+1)).getD b.length [] = allStates b.length := by
+    rw [bank,getD_of_lt _ (by simpa only [List.length_map,List.length_range] using
+      Nat.lt_succ_of_le small),List.getElem_map,List.getElem_range]
+  simp only [replace,List.length_map,lookup,keys_eq _ zs H scores]
+
+private theorem schedule_eq (zs : List Pair) (scores : zs.map Scores.decode = H.sort (· ≤ ·))
+    (v : Weight (Fin n)) (s : Frontier.Schedule (Fin n)) (E : Arcs (Fin n))
+    {k m : ℕ} (ok : s.Fits k m) :
+    (Targets.layouts v s E).map (replace (bank (k+1)) zs) = schedule H s E := by
+  induction s generalizing E m with
+  | tip b =>
+    rw [Frontier.Schedule.Fits] at ok
+    simp only [Targets.layouts,schedule,List.map_cons,List.map_nil,replace_eq H zs scores b ok.1]
+  | fork b ls l r il ir =>
+    rw [Frontier.Schedule.Fits] at ok
+    obtain ⟨small,_,_,_,left,right⟩ := ok
+    simp only [Targets.layouts,schedule,List.map_append,List.map_cons,List.map_nil,
+      il (fun x y => E x y && Frontier.Schedule.route ls x y) left,
+      ir (fun x y => E x y && !Frontier.Schedule.route ls x y) right,replace_eq H zs scores b small]
+
+end
+
+theorem generate_eq (s : Source) :
+    (generate s).1 = Guarded.rootMask (pairs s.1.code.N) (coversB s.1.code.rel) ∧
+    (generate s).2.map unpack =
+      schedule (windowOf s) (selected s.1) (coversB s.1.code.rel) := by
+  obtain ⟨_,_,_,fit⟩ := selected_size s.1
+  refine ⟨Targets.permissions_eq s.1,?_⟩
+  let u := bank (universeIndex (guess s.1.code))
+  let zs := Scores.ordered s
+  have step (l : List Targets.Sheet) :
+      (l.map (fill u zs)).map unpack = (l.map Targets.unpack).map (replace u zs) := by
+    simp only [List.map_map,Function.comp_def,fill,unpack,replace,Targets.unpack]
+  change ((Targets.generate s.1 s.2).2.2.map (fill u zs)).map unpack = _
+  rw [step,Targets.generate_layouts]
+  exact schedule_eq _ _ (Scores.ordered_eq s) _ _ _ fit
+
+theorem generate_length (s : Source) : (generate s).2.length ≤ 2*s.1.code.N+1 := by
+  simp only [generate,expand,List.length_map]
+  exact Targets.generate_length s.2 s.1
+
+end HasseJump.CountProgram.Window.Catalog
