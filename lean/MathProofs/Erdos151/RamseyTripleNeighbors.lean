@@ -26,7 +26,7 @@ structure Profile (A : SimpleGraph Point) (L : Point → Label) : Prop where
   one : ∀ x, 1 ≤ (neighborsIn A (triples L) x).card
   two : ∀ x, 2 ≤ (L x).card → 2 ≤ (neighborsIn A (triples L) x).card
 
-private theorem count_triples (small : ∀ x, (L x).card ≤ 3) :
+theorem count_triples (small : ∀ x, (L x).card ≤ 3) :
     (∑ x, (L x).card) + 2 * (blank L).card + (once L).card = 68 + (triples L).card := by
   have each (y : Point) (_ : y ∈ univ) :
       (L y).card + 2 * zeroWt (L y).card + (if y ∈ once L then 1 else 0) =
