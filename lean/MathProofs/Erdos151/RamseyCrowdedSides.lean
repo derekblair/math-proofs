@@ -43,24 +43,13 @@ private theorem choose_copies (k : K.card = 3) (j : J.card = 3) (cover : SideCov
   rw [block_size,block_size] at total
   omega
 
-theorem crowded_sides (p : SevenExcess A L) (h : Rows A L)
-    (s : (∑ x, (L x).card) = 44) : ∃ K J, Crowded L K J := by
-  have size := p.size
-  obtain ⟨x,i⟩ := card_pos.mp (show 0 < (triples L).card by omega)
+theorem orient_seven {x y : Point} (size : (triples L).card = 7)
+    (i : x ∈ triples L) (j : y ∈ triples L) (out : y ∉ block L (L x))
+    (full : block L (L x) ∪ block L (L y) = triples L)
+    (cover : SideCover L (L x) (L y)) : ∃ K J, Crowded L K J := by
   have k := mem_triple.mp i
-  have outside : ¬ triples L ⊆ block L (L x) := by
-    intro sub
-    have whole : block L (L x) ∪ block L (L x) = triples L := by
-      rw [union_idempotent]
-      exact Subset.antisymm (block_sub k) sub
-    have side := p.cover h whole (.inl (by omega))
-    have limit := side_sum_le h k univ (fun z _ => (side z).elim id id)
-    omega
-  obtain ⟨y,j,out⟩ := not_subset.mp outside
   have l := mem_triple.mp j
   have dis := block_disjoint out
-  have full := two_blocks h size p.twelve i j out
-  have cover := p.cover h full (.inl (by omega))
   have total := card_union_of_disjoint dis
   rw [full,size] at total
   have := card_pos.mpr (show (block L (L x)).Nonempty from ⟨x,self_block L x⟩)
@@ -80,5 +69,23 @@ theorem crowded_sides (p : SevenExcess A L) (h : Rows A L)
   · rw [block_other]; omega
   · rw [block_other]; exact total.symm
   omega
+
+theorem crowded_sides (p : SevenExcess A L) (h : Rows A L)
+    (s : (∑ x, (L x).card) = 44) : ∃ K J, Crowded L K J := by
+  have size := p.size
+  obtain ⟨x,i⟩ := card_pos.mp (show 0 < (triples L).card by omega)
+  have k := mem_triple.mp i
+  have outside : ¬ triples L ⊆ block L (L x) := by
+    intro sub
+    have whole : block L (L x) ∪ block L (L x) = triples L := by
+      rw [union_idempotent]
+      exact Subset.antisymm (block_sub k) sub
+    have side := p.cover h whole (.inl (by omega))
+    have limit := side_sum_le h k univ (fun z _ => (side z).elim id id)
+    omega
+  obtain ⟨y,j,out⟩ := not_subset.mp outside
+  have full := two_blocks h size p.twelve i j out
+  have cover := p.cover h full (.inl (by omega))
+  exact orient_seven size i j out full cover
 
 end Erdos151.MarkSums.TripleBlocks

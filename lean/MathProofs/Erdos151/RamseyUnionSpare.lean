@@ -1,7 +1,7 @@
 import MathProofs.Erdos151.RamseyRowUnion
 
-/-! The four restored marks require at least four spare units inside
-the deleted union. A common triple cannot see any of them. -/
+/-! Charge the union to the restoration and the disjoint neighborhood
+to the deletion at a shared triple. The edge count cancels. -/
 noncomputable section
 open Finset
 open scoped Classical
@@ -12,27 +12,28 @@ variable {A : SimpleGraph Point} {L : Point → Label} {a b : Fin 6}
   {X : Point → Finset Point}
 
 private theorem cut_cost (A : SimpleGraph Point) (L : Point → Label) (U : Finset Point)
-    (m : mass A univ = 252) (s : (∑ x, (L x).card) = 44) (few : mass A U ≤ 18)
+    (few : mass A U ≤ 18)
     (floor : 186 ≤ mass A (univ \ U) + 2 * ∑ x ∈ univ \ U, (L x).card) :
-    links A U univ + (∑ x ∈ U, (L x).card) ≤ 86 := by
+    168 + 2 * (links A U univ + ∑ x ∈ U, (L x).card) ≤
+      mass A univ + 2 * ∑ x, (L x).card := by
   have dis : Disjoint (univ \ U) U := sdiff_disjoint
   have whole := sdiff_union_of_subset (subset_univ U)
   have both := links_join (G := A) dis
   have left := links_split (G := A) (U := U) dis
   have labels := sum_sdiff (f := fun x => (L x).card) (subset_univ U)
-  rw [whole,m] at both
+  rw [whole] at both
   rw [whole,links_self,links_flip A U (univ \ U)] at left
   omega
 
 set_option synthInstance.maxSize 2048 in
-theorem union_spare (ok : layerTest 9 6 30 118 134 X L false = true)
-    (r : ResidualGraph 118 134 X) (m : mass r.graph univ = 252)
-    (s : (∑ x, (L x).card) = 44) (ne : a ≠ b)
+theorem union_charge (ok : layerTest 9 6 30 118 134 X L false = true)
+    (r : ResidualGraph 118 134 X) (ne : a ≠ b)
     (left : (row L a).card ≤ 7) (right : (row L b).card ≤ 7)
     (many : 4 ≤ (row L a ∩ row L b).card) :
-    4 ≤ ∑ y ∈ row L a ∪ row L b, spare r.graph L y := by
+    348 ≤ mass r.graph univ + 2 * (∑ x, (L x).card) +
+      2 * ∑ y ∈ row L a ∪ row L b, spare r.graph L y := by
   obtain ⟨ten,few,low⟩ := ten_cut ok r ne left right many
-  have cap := cut_cost _ _ _ m s few low
+  have cap := cut_cost _ _ _ few low
   have each (y) (i : y ∈ row L a ∪ row L b) :
       9 ≤ (neighborsIn r.graph univ y).card + (L y).card + spare r.graph L y := by
     have pos : 0 < (L y).card := by
@@ -46,23 +47,8 @@ theorem union_spare (ok : layerTest 9 6 30 118 134 X L false = true)
   unfold links at cap
   omega
 
-private theorem triple_need (h : Rows A L) (m : mass A univ = 252)
-    {x : Point} (i : x ∈ triples L) :
-    5 ≤ 2 * (neighborsIn A (triples L) x).card + ∑ y ∈ neighborsIn A univ x, spare A L y := by
-  have each (y) (_ : y ∈ neighborsIn A univ x) :
-      8 ≤ (neighborsIn A univ y).card + 2 * (if y ∈ triples L then 1 else 0) +
-        spare A L y := by unfold spare; omega
-  have total := sum_le_sum each
-  rw [sum_const,smul_eq_mul,sum_add_distrib,sum_add_distrib,← mul_sum,neighbor_sum] at total
-  have line := deficit_line h.thin x
-  unfold rowsum at line
-  have := h.degree x
-  have := mem_triple.mp i
-  omega
-
-theorem shared_neighbors (h : Rows A L) (m : mass A univ = 252)
-    (size : (triples L).card = 7)
-    (used : 4 ≤ ∑ y ∈ row L a ∪ row L b, spare A L y)
+theorem shared_degree (h : Rows A L) (size : (triples L).card = 7)
+    (used : 260 ≤ mass A univ + 2 * ∑ y ∈ row L a ∪ row L b, spare A L y)
     {x : Point} (i : x ∈ triples L) (both : x ∈ row L a ∩ row L b) :
     2 ≤ (neighborsIn A (triples L) x).card := by
   have dis := common_isolated h both
@@ -70,7 +56,25 @@ theorem shared_neighbors (h : Rows A L) (m : mass A univ = 252)
     (subset_univ (row L a ∪ row L b ∪ neighborsIn A univ x))
   rw [sum_union dis] at budget
   have := spare_total h
-  have := triple_need h m i
+  have := spare_line h x
+  have := mem_triple.mp i
   omega
+
+set_option synthInstance.maxSize 2048 in
+theorem union_spare (ok : layerTest 9 6 30 118 134 X L false = true)
+    (r : ResidualGraph 118 134 X) (m : mass r.graph univ = 252)
+    (s : (∑ x, (L x).card) = 44) (ne : a ≠ b)
+    (left : (row L a).card ≤ 7) (right : (row L b).card ≤ 7)
+    (many : 4 ≤ (row L a ∩ row L b).card) :
+    4 ≤ ∑ y ∈ row L a ∪ row L b, spare r.graph L y := by
+  have := union_charge ok r ne left right many
+  omega
+
+theorem shared_neighbors (h : Rows A L) (m : mass A univ = 252)
+    (size : (triples L).card = 7)
+    (used : 4 ≤ ∑ y ∈ row L a ∪ row L b, spare A L y)
+    {x : Point} (i : x ∈ triples L) (both : x ∈ row L a ∩ row L b) :
+    2 ≤ (neighborsIn A (triples L) x).card :=
+  shared_degree h size (a := a) (b := b) (by omega) i both
 
 end Erdos151.MarkSums.TripleBlocks

@@ -28,14 +28,20 @@ theorem spare_total (h : Rows A L) :
     sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at total
   exact total
 
-theorem spare_row (h : Rows A L) (m : mass A univ = 254) (x : Point) :
-    1 + (L x).card ≤ 2*(neighborsIn A (triples L) x).card +
-      ∑ y ∈ neighborsIn A univ x, spare A L y := by
+theorem spare_line (h : Rows A L) (x : Point) :
+    256 + 2*(L x).card ≤ mass A univ + 4*(neighborsIn A (triples L) x).card +
+      2 * ∑ y ∈ neighborsIn A univ x, spare A L y := by
   have total := sum_congr (s₁ := neighborsIn A univ x) rfl fun y _ => account h y
   rw [sum_add_distrib,sum_add_distrib,← mul_sum,neighbor_sum,sum_const,smul_eq_mul] at total
   have line := deficit_line h.thin x
   unfold rowsum at line
   have := h.degree x
+  omega
+
+theorem spare_row (h : Rows A L) (m : mass A univ = 254) (x : Point) :
+    1 + (L x).card ≤ 2*(neighborsIn A (triples L) x).card +
+      ∑ y ∈ neighborsIn A univ x, spare A L y := by
+  have := spare_line h x
   omega
 
 structure Paired (A : SimpleGraph Point) (L : Point → Label) : Prop where
