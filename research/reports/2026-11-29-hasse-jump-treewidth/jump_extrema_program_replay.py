@@ -8,6 +8,7 @@ from itertools import product
 from jump_extrema_tables_replay import coalesce, reference, union
 from jump_orientation_replay import evaluate
 from jump_required_subsets_signed_replay import cover_reduction, direct, weak_orders
+from jump_slot_leaves_replay import three_grids
 
 
 def views(colors):
@@ -173,14 +174,23 @@ def run(program, root, expected):
                 assert (words[a], words[b]) == (value & mask, -value & mask)
                 stats["signed pairs"] += 1
         assert not literal
+    tags = [(len(plan) + 1 - pair[0], j)
+            for names in root.values() for j, pair in enumerate(names)]
+    hist = Counter()
     for degree in range(n+1):
         out = cells()
-        for names in root.values():
-            out.extend((len(plan) + n % 2, len(plan) + 1 - names[degree][0]))
-        assert line(out) == (expected[degree], expected[degree])
+        for addr, j in tags:
+            if j == degree:
+                out.extend((len(plan) + n % 2, addr))
+        total, word = line(out)
+        assert total == word == expected[degree]
+        if word:
+            hist[degree] = word
         stats["bins"] += 1
+    assert max(n-1-max(hist), 0) == max(n-1-max(expected), 0)
     stats["lines"] += len(plan)
     stats["programs"] += 1
+    return hist
 
 
 def examples():
@@ -203,6 +213,7 @@ def examples():
 
 def main():
     stats = Counter()
+    bipartite = {}
     for term in examples():
         colors, edges, size = evaluate(term, range(3), True)
         n = len(colors)
@@ -213,8 +224,25 @@ def main():
             assert len(program.tables) == size
         else:
             root = {(): [(1, 0)]}  # read the initial +1 without writing any cells
-        run(program, root, direct(n, edges))
+        hist = run(program, root, direct(n, edges))
+        if term[0] == "paint":
+            # The four complete bipartite orders are already in the suite.
+            a = len({x for x, _ in edges})
+            bipartite[a, n-a] = hist
     assert stats["lines"] == 2 * stats["signed pairs"]
+    # Adding one private sink to the tail of the single edge gives K(1,2).
+    # A private source at its head gives K(2,1). Each sample reuses an
+    # actual compiled histogram at all three evaluation points.
+    for outgoing in (False, True):
+        slots = [(0, True) if outgoing else (1, False)]
+
+        def sample(counts):
+            extra, = counts
+            return bipartite[1, 1+extra] if outgoing else bipartite[1+extra, 1]
+
+        for bit in (0, 1):
+            assert three_grids(sample, 2, slots, [bit]) == {bit: 1}
+            stats["conditioned histograms"] += 1
     print(dict(sorted(stats.items())))
 
 

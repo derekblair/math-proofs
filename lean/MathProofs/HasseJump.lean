@@ -152,3 +152,12 @@ import MathProofs.HasseJump.SlotWitness
 import MathProofs.HasseJump.SlotMachine
 import MathProofs.HasseJump.SlotCorrect
 import MathProofs.HasseJump.SlotBinary
+import MathProofs.HasseJump.ExtremaLines
+import MathProofs.HasseJump.ExtremaAssembly
+import MathProofs.HasseJump.ExtremaAssemblySpec
+import MathProofs.HasseJump.ExtremaProgramBounds
+import MathProofs.HasseJump.ExtremaPacket
+import MathProofs.HasseJump.ExtremaOptimum
+import MathProofs.HasseJump.ExtremaPacketCost
+import MathProofs.HasseJump.SlotPackets
+import MathProofs.HasseJump.SlotPacketCost

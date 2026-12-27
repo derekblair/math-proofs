@@ -2524,6 +2524,116 @@ example (q : Catalog.Request) :
 
 end WindowAudit
 
+section ExpressionProgramAudit
+open HasseJump.Clique
+open scoped Classical
+
+/-! ### Tranche 42. Compiled extrema tables and private leaves (unverified) -/
+
+#check Extrema.banks_sep
+#check Slots.probe_ranked
+#check Extrema.Program.orderLine_spec
+#check Extrema.Program.unaryLine_spec
+#check Extrema.Program.jointLine_spec
+#check Extrema.Program.initial_spec
+#check Extrema.Program.assemble_spec
+#check Extrema.Program.assemble_bounds
+#check Extrema.Program.bins_shape
+#check Extrema.Program.full_reads
+#check Extrema.Program.bin_ranked
+#check Extrema.Program.bins_covers
+#check Extrema.Program.report_correct
+#check Extrema.Program.prepare_size
+#check Extrema.Program.report_time
+#check Slots.Packets.polynomial_eq
+#check Slots.Packets.read_eq
+#check Slots.Packets.queryGrid_eq
+#check Slots.Packets.grid_size
+#check Slots.Packets.grid_time
+
+#print axioms Slots.probe_ranked
+#print axioms Extrema.Program.IsSign.scale
+#print axioms Extrema.Program.signedPair_spec
+#print axioms Extrema.Program.orderLine_spec
+#print axioms Extrema.Program.test_unit
+#print axioms Extrema.Program.constant
+#print axioms Extrema.Program.unaryLine_spec
+#print axioms Extrema.Program.connect_unit
+#print axioms Extrema.Program.joint_sign
+#print axioms Extrema.Program.jointLine_spec
+#print axioms Extrema.Program.paint_unit
+#print axioms Extrema.Program.link_unit
+#print axioms Extrema.Program.initial_spec
+#print axioms Extrema.Program.table_rows
+#print axioms Extrema.Program.assemble_spec
+#print axioms Extrema.Program.layout_bound
+#print axioms Extrema.Program.assemble_bounds
+#print axioms Extrema.Program.bins_eq
+#print axioms Extrema.Program.bins_shape
+#print axioms Extrema.Program.pts_flags
+#print axioms Extrema.Program.pts_bins
+#print axioms Extrema.Program.full_reads
+#print axioms Extrema.Program.prepare_card
+#print axioms Extrema.Program.bin_ranked
+#print axioms Extrema.Program.bins_ranked
+#print axioms Extrema.Program.bins_covers
+#print axioms Extrema.Program.positiveWord_iff
+#print axioms Extrema.Program.pts_top
+#print axioms Extrema.Program.pts_report
+#print axioms Extrema.Program.top_ranked
+#print axioms Extrema.Program.report_correct
+#print axioms Extrema.Program.prepare_size
+#print axioms Extrema.Program.poly_budget
+#print axioms Extrema.Program.report_time
+#print axioms Slots.Packets.pts_run
+#print axioms Slots.Packets.polynomial_eq
+#print axioms Slots.Packets.read_eq
+#print axioms Slots.Packets.queryGrid_eq
+#print axioms Slots.Packets.grid_size
+#print axioms Slots.Packets.grid_time
+
+example (P : Poset) {k : ℕ} (t : Term (Fin P.code.N) (Fin k))
+    (h : t.Presents false (und (Covers P.code.rel))) :
+    (Extrema.Program.report (Extrema.Program.prepare (orient P.code.rel t))).2 =
+      jumpNumber P := by
+  have : IsStrictOrder _ P.code.rel := P.isPoset
+  exact (Extrema.Program.report_correct (P := P) (orient_correct h).1).2
+
+example (M : CostModel) : PTS M Extrema.Program.report ∧ PTS M Slots.Packets.run :=
+  ⟨Extrema.Program.pts_report,Slots.Packets.pts_run⟩
+
+-- Evaluate numeric packets directly. The finite expression compiler uses
+-- classical enumeration and is checked by its theorem statements above.
+#eval show IO Unit from do
+  let empty : Extrema.Program.Packet := (0,[],[(0,0)])
+  let single : Extrema.Program.Packet := (1,[[(1,0)],[(2,0)]],[(1,0)])
+  let chain : Extrema.Program.Packet := (3,[],[(1,0),(1,1),(1,1),(1,2)])
+  let apart : Extrema.Program.Packet := (3,[],[(1,0)])
+  let cancellation : Extrema.Program.Packet := (2,[[(0,0),(1,0)]],[(1,0),(0,1)])
+  let check := fun q =>
+    let out := Extrema.Program.report q
+    (out.1.map Binary.value,out.2)
+  unless check empty == ([1],0) && check single == ([1,0],0) &&
+      check chain == ([1,2,1,0],0) && check apart == ([1,0,0,0],2) &&
+      check cancellation == ([1,0,0],1) do
+    throw (IO.userError "extrema packet degrees, polarity or highest occupied degree")
+  unless Extrema.Program.top [[],[true,false],[false,false]] == 1 do
+    throw (IO.userError "padded zero marked positive")
+
+#eval show IO Unit from do
+  let edge : Extrema.Program.Packet := (2,[],[(0,0),(0,1)])
+  let star : Extrema.Program.Packet := (3,[],[(1,0),(1,1),(1,1)])
+  let grid := Slots.Packets.run [[edge],[star]]
+  unless Slots.extract 2 1 0 0 (Slots.Packets.read grid) == 1 &&
+      Slots.extract 2 1 0 1 (Slots.Packets.read grid) == 0 do
+    throw (IO.userError "private sink at a slot required empty")
+  let other := Slots.Packets.run [[edge,star]]
+  unless Slots.extract 2 0 1 0 (Slots.Packets.read other) == 0 &&
+      Slots.extract 2 0 1 1 (Slots.Packets.read other) == 1 do
+    throw (IO.userError "private source at a slot required occupied")
+
+end ExpressionProgramAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -2673,5 +2783,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 279 || decls == 0 then throwError "Expected 279 project modules, found {mods}"
+  if mods != 288 || decls == 0 then throwError "Expected 288 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
