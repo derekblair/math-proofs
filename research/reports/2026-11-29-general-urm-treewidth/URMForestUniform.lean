@@ -134,10 +134,7 @@ theorem uniform_scans :
   have extra : (Forest.prepare t B td a Q D).gates +
       (Allocation.prepare t B td a Q D).result.value.visits * CodeGen.trafficLimit (t+1) ≤
       (visitLimit (t+1) + CodeGen.trafficLimit (t+1)) * (td.nodeCount*2^attemptBits (t+1)) := by
-    have bound := read_bound t B td.nodeCount (Fintype.card V) td.introEdges.card
-      (Allocation.namedInput B td a Q D)
-    change (Forest.prepare t B td a Q D).gates ≤
-      (Forest.prepare t B td a Q D).value.result.value.visits * visitLimit (t+1) at bound
+    have bound := (prepare_bounds t B td a Q D).1
     rw [Forest.prepare_eq] at bound
     rw [mul_comm (visitLimit (t+1) + CodeGen.trafficLimit (t+1)),
       Nat.mul_add _ (visitLimit (t+1))]
@@ -154,6 +151,29 @@ theorem uniform_scans :
     exact (Nat.add_le_add extra ((Nat.add_le_add visits (hi M)).trans
       (Nat.le_add_left _ _))).trans both
 
+/-- Use the two measured totals on the actual preparation. No transfer
+is charged at a group without a code stream. Both walks reuse the result. -/
+theorem uniform_metered :
+    ∃ k : ℕ, ∀ {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V}
+      {G : SimpleGraph V}, td.RootValid G t → ∀ (B : ℕ) (a : Input V)
+      (Q D : Finset (Sym2 V)) (selector : Bus (td.introEdges.card+1)),
+      let n := Nat.log 2 td.introEdges.card + 1 + B
+      let x := Forest.prepare t B td a Q D
+      let p := x.value.result.value
+      let z := walk n p.guard p.program.value selector
+      let paid := x.gates + x.traffic
+      let upper := ceiling k t ((Allocation.namedInput B td a Q D).length+B+2)
+      (∀ i, paid + (p.visits + Allocation.cost x.value (z.unrank i)) ≤ upper) ∧
+      (∀ M, paid + (p.visits + Allocation.cost x.value (z.rank M)) ≤ upper) := by
+  obtain ⟨k,h⟩ := uniform_scans
+  refine ⟨k,?_⟩
+  intro V ord fin t td G valid B a Q D selector
+  obtain ⟨lo,hi⟩ := h valid B a Q D selector
+  have cost := Nat.add_le_add_left (prepare_bounds t B td a Q D).2
+    (Forest.prepare t B td a Q D).gates
+  exact ⟨fun i => (Nat.add_le_add_right cost _).trans (lo i),
+    fun M => (Nat.add_le_add_right cost _).trans (hi M)⟩
+
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scan_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.replay_poly
@@ -165,3 +185,4 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.visit_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.traffic_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.uniform_scans
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.uniform_metered

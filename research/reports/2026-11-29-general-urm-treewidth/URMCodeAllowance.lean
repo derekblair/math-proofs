@@ -100,26 +100,22 @@ theorem stream_bound {h count kept visits : ℕ} (size : h ≤ 7*b+1)
   omega
 
 theorem insert_traffic (s : Row b n m) (hm : m ≤ 3*b) :
-    (meteredSweep s.1 (insertion m) (Introduce.cells s) (insertTest s)
-      (insertTest_iff s) (insert_room s)).value.2 ≤ introVisits s * trafficLimit b := by
+    insertTraffic s ≤ introVisits s * trafficLimit b := by
   have width : slotDepth b b (m+1) = depth b := by
     rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+1 ≤ 6*b+1)]
-  rw [meteredSweep_eq s.1 (insertion m) (Introduce.cells s) (insertTest s)
-    (insertTest_iff s) (insert_room s) (insertPrice s) (insertTest_gates s),width,introVisits]
+  rw [insertTraffic,width,introVisits]
   exact stream_bound (by omega : b+(m+1) ≤ 7*b+1) (Nat.succ_pos _) (Nat.le_succ _)
     (Finset.card_le_univ (Introduce.cells s))
 
 theorem join_traffic (s : Row b n m) (t : Row b k j) (hm : m ≤ 3*b) (hj : j ≤ 3*b) :
-    (meteredSweep s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t)
-      (joinTest_iff s t) (join_room s j)).value.2 ≤ joinVisits s t * trafficLimit b := by
+    joinTraffic s t ≤ joinVisits s t * trafficLimit b := by
   have width : slotDepth b b (m+j) = depth b := by
     rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+j ≤ 6*b+1)]
   have pos : 1 ≤ joinVisits s t := by
     unfold joinVisits
     rw [← Finset.card_univ]
     exact Finset.card_pos.mpr ⟨fun _ => 0,Finset.mem_univ _⟩
-  rw [meteredSweep_eq s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t)
-    (joinTest_iff s t) (join_room s j) (joinPrice s k j) (joinTest_gates s t),width]
+  rw [joinTraffic,width]
   exact stream_bound (by omega : b+(m+j) ≤ 7*b+1) pos le_rfl
     (Finset.card_le_univ (RowJoin.orders s t))
 

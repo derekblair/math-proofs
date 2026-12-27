@@ -2,7 +2,16 @@ import URMCodeCompact
 import URMProducerTags
 import URMForestGather
 
-namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
+namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
+
+/-- Keep Boolean gates and bit transfers as separate counters through
+the producer. Both are measured on the same list of actual outputs. -/
+structure Tally (α : Type) where
+  value : α
+  gates : ℕ
+  traffic : ℕ
+
+namespace CodeGen
 open Finset Linker.Producer
 variable {I : Type} {p d : ℕ}
 
@@ -142,18 +151,20 @@ theorem meteredSweep_eq (fit : Fintype.card (Pins a E) < 2^d)
   unfold xs at values price
   rw [values,price,outLen]
 
-def sweep (fit : Fintype.card (Pins a E) < 2^d) : Output (List ↥A) :=
+def sweep (fit : Fintype.card (Pins a E) < 2^d) : Tally (List ↥A) :=
   let r := meteredSweep a f A gate spec fit
-  ⟨r.value.1,r.gates⟩
+  ⟨r.value.1,r.gates,r.value.2⟩
 
 theorem sweep_eq (fit : Fintype.card (Pins a E) < 2^d)
     (k : ℕ) (cost : ∀ c, (gate c).gates = k) :
     sweep a f A gate spec fit =
       ⟨enumerate a f f.surjective A,
-        clockCost (b+q) d (Fintype.card (Code (Pins a E))) + Fintype.card (Code (Pins a E))*k⟩ := by
+        clockCost (b+q) d (Fintype.card (Code (Pins a E))) + Fintype.card (Code (Pins a E))*k,
+        streamTraffic (b+q) d (Fintype.card (Code (Pins a E))) A.card⟩ := by
   simp only [sweep,meteredSweep_eq a f A gate spec fit k cost]
 
-end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
+end CodeGen
+end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.alphabet_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.collect_values
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.collect_gates
