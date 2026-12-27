@@ -504,6 +504,7 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.packingLengths_eq
 #print axioms DyadicRank.Sieve.Pinned.reservation_bound
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Pool.bump_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Pool.bump_reserve
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Pool.claim_iff
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Pool.claim_ends
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Pool.claim_fee

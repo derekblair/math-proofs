@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.ReservationCount
+import MathProofs.DyadicRank.StackChecks
 
 /-! A pair of bump pointers for the packed destination. The two
 adders keep their carries until both new ends have been checked.
@@ -27,6 +28,20 @@ theorem bump_spec (i k cap : Word D) :
   · simp [h,narrow_ok D _ h]
   · have ht := cap.isLt
     simp [h,show ¬ i.val+k.val ≤ cap.val by omega]
+
+/-- Section 76 dispatches one stack instruction and pays for
+the capacity test itself. Here the caller already pays for the
+two capacity tests and the two ports have no separate dispatch. -/
+theorem bump_reserve (i k cap : Word D) :
+    let r := bump i k cap
+    BufferStack.reserve D cap.val i.val k.val =
+      if r.1 then some (r.2.1.val,r.2.2+2) else none := by
+  obtain ⟨ht,hv,hc⟩ := bump_spec i k cap
+  dsimp only
+  rw [BufferStack.reserve_spec cap.isLt i.isLt k.isLt]
+  by_cases h : i.val+k.val ≤ cap.val
+  · rw [if_pos h,if_pos (ht.mpr h),hv h,hc,two_mul]
+  · rw [if_neg h,if_neg (mt ht.mp h)]
 
 structure Store (n : ℕ) where
   mem : Table n
