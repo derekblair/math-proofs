@@ -32,11 +32,11 @@ def close (gates visits extra : ℕ) (gs : Output (BranchGroup b α))
     (make : List (Payload b) → α → Script b w n m) : Output (Generated b w n m) :=
   ⟨closeNode gates visits gs.value make,extra+gs.gates⟩
 
-def Bounded (z : Output (Generated b w n m)) := z.gates ≤ z.value.visits * scanLimit b
+def Bounded (z : Output (Generated b w n m)) := z.gates ≤ z.value.visits * trialLimit b
 
 theorem close_bound {gates visits extra : ℕ} {gs : Output (BranchGroup b α)}
     {make : List (Payload b) → α → Script b w n m}
-    (prev : extra ≤ visits * scanLimit b) (next : Within gs) :
+    (prev : extra ≤ visits * trialLimit b) (next : Within gs) :
     Bounded (close gates visits extra gs make) := by
   simp only [Bounded,close,closeNode,add_mul]
   exact Nat.add_le_add prev next

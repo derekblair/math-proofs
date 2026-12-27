@@ -17,7 +17,22 @@ theorem scan_poly : PolyCost (fun p => scanLimit p.b) := by
   have keep := startCost.add (m.times ((compareCost.add layers).add (fixed 1)))
   exact (keep.add (m.times (fixed 4))).add (fixed 1)
 
-/-- The actual scan counter is paid once per preparation. The unit
+/-- The sign circuit scans the bounded rank universe, including zero.
+Use the same width for the guard and the new edge score. -/
+theorem trial_poly : PolyCost (fun p => trialLimit p.b) := by
+  have old := (fixed 6).times slotsPoly
+  have m := old.add (fixed 1)
+  have v := ((fixed 7).times slotsPoly).add (fixed 1)
+  have d := v.log.add (fixed 1)
+  have pins := (v.add m).times (((fixed 2).times d).add (fixed 3))
+  have lost := ((fixed 2).times (pins.add (fixed 1))).add (fixed 3)
+  have signs := (v.add (fixed 1)).times lost
+  have cmp := (fixed 6).times (d.add (fixed 1))
+  have words := ((cmp.add ((fixed 3).times d)).add old).add (fixed 1)
+  have flags := ((((fixed 2).times d).add (fixed 1)).add (fixed 6)).add (slotsPoly.times (fixed 2))
+  exact ((scan_poly.add signs).add words).add flags
+
+/-- The actual trial counter is paid once per preparation. The unit
 visit count is retained for the work still to be implemented. -/
 theorem uniform_scans :
     ∃ k : ℕ, ∀ {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V}
@@ -30,17 +45,17 @@ theorem uniform_scans :
       let upper := ceiling k t ((Allocation.namedInput B td a Q D).length+B+2)
       (∀ i, x.gates + (p.visits + Allocation.cost x.value (z.unrank i)) ≤ upper) ∧
       (∀ M, x.gates + (p.visits + Allocation.cost x.value (z.rank M)) ≤ upper) := by
-  have scans := scan_poly.times nodesPoly.once
+  have scans := trial_poly.times nodesPoly.once
   obtain ⟨k,h⟩ := scans.add ((limitBound 9).add (limitBound 6))
   refine ⟨k,?_⟩
   intro V ord fin t td G valid B a Q D selector
   obtain ⟨visits,lo,hi⟩ := Allocation.named_bounds valid B a Q D selector
   have extra : (Forest.prepare t B td a Q D).gates ≤
-      scanLimit (t+1) * (td.nodeCount*2^attemptBits (t+1)) := by
+      trialLimit (t+1) * (td.nodeCount*2^attemptBits (t+1)) := by
     have bound := read_bound t B td.nodeCount (Fintype.card V) td.introEdges.card
       (Allocation.namedInput B td a Q D)
     change (Forest.prepare t B td a Q D).gates ≤
-      (Forest.prepare t B td a Q D).value.result.value.visits * scanLimit (t+1) at bound
+      (Forest.prepare t B td a Q D).value.result.value.visits * trialLimit (t+1) at bound
     rw [Forest.prepare_eq,mul_comm] at bound
     exact bound.trans (Nat.mul_le_mul_left _ visits)
   have both := (h (dims t B td)).trans (absorb k t _ _ (size_bound t B td a Q D))
@@ -56,4 +71,5 @@ theorem uniform_scans :
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scan_poly
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.trial_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.uniform_scans

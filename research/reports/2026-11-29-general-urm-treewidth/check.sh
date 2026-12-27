@@ -264,6 +264,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestMinimum \
         URMForestEmit \
         URMForestSlots \
+        URMForestFeed \
+        URMForestTrialCost \
         URMForestUnary \
         URMForestJoin \
         URMForestGroups \

@@ -5,7 +5,7 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open URMTreewidth Linker Linker.Producer Sequential
 
 /-- The inner counter is the old bill. The outer one records just
-the gates used to compute masks and loss flags in the producer. -/
+the scan, projection, score and matching gates in the producer. -/
 def slotted (t B N q m k : ℕ) (xs : List Bool) : Output (Readout (Prepared m)) :=
   let n := Nat.log 2 m + 1 + B
   let c := readOutline t k N xs
@@ -24,7 +24,7 @@ theorem slotted_eq (t B N q m k : ℕ) (xs : List Bool) :
 
 theorem slotted_bound (t B N q m k : ℕ) (xs : List Bool) :
     let z := slotted t B N q m k xs
-    z.gates ≤ z.value.value.visits * scanLimit (t+1) :=
+    z.gates ≤ z.value.value.visits * trialLimit (t+1) :=
   build_bound (Nat.log 2 m + 1 + B) m (readOutline t k N xs).value
 
 def read (t B N q m : ℕ) (xs : List Bool) : Output (Allocation.Run m) :=
@@ -41,7 +41,7 @@ theorem read_eq (t B N q m : ℕ) (xs : List Bool) :
 
 theorem read_bound (t B N q m : ℕ) (xs : List Bool) :
     let z := read t B N q m xs
-    z.gates ≤ z.value.result.value.visits * scanLimit (t+1) := by
+    z.gates ≤ z.value.result.value.visits * trialLimit (t+1) := by
   let d := Nat.log 2 q + 1
   let c := Allocation.readTree d N xs
   let y := Allocation.translate c.value (Allocation.blank (t+1) d)

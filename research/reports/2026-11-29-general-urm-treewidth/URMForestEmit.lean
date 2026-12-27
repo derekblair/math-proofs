@@ -1,4 +1,4 @@
-import URMForestNumbered
+import URMForestProjection
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 open Finset
@@ -31,6 +31,31 @@ theorem finishMask_eq (s : Finset (Fin m))
   · rw [if_pos h,if_pos (gate.mp h)] <;> rfl
   · rw [if_neg h,if_neg (mt gate.mpr h)] <;> rfl
 
+/-- Give the sign circuit the surviving original identifiers. On a
+failed scan the sign output is unused and the edge mask is empty. -/
+def signedFinish (b : ℕ) (s : Finset (Fin m))
+    (eq : s = accepted p w (fun e => e ∈ (univ : Finset (Fin m)))) (pass : Bool) :
+    Output (Option (URMForestLift.Reduction.Output.Entry B.card)) :=
+  if pass then
+    let g := (accepted_on p w (fun e => e ∈ (univ : Finset (Fin m)))).toTree univ s
+      (fun i => by rw [eq]) (by intro i _; exact ⟨mem_univ _,mem_univ _⟩)
+    let t := (compress w T g (subset_univ _)).tree
+    let z := projectionBit old T t.edges u w b
+    ⟨some ⟨_,_,URMForestLift.Reduction.Output.row B T t cover u w,polarity z.value⟩,z.gates⟩
+  else
+    ⟨none,(projectionBit old T ∅ u w b).gates⟩
+
+theorem signedFinish_eq (s : Finset (Fin m))
+    (eq : s = accepted p w (fun e => e ∈ (univ : Finset (Fin m)))) (pass : Bool)
+    (hu : ∀ x, u x ≤ 7*b+1) (hw : ∀ i, (ofLex (w i)).1 ≤ 7*b+1) :
+    signedFinish B T cover u w p old b s eq pass =
+      ⟨finishMask B T cover u w p old s eq pass,projectionPrice b v m⟩ := by
+  have charge (H : Finset (Fin m)) := projectionBit_spec old T H u w hu hw
+  cases pass <;>
+    simp only [signedFinish,finishMask,Bool.false_eq_true,if_false,if_true,
+      projectionBit_gates,charge,
+      URMForestLift.Reduction.Output.entry]
+
 def emitScan (fit : FitsScan b v w) :=
   let z := numbered b p w
   let s := univ.filter (fun i => z.value.1 i = true)
@@ -38,19 +63,23 @@ def emitScan (fit : FitsScan b v w) :=
     ext i
     simp only [s,mem_filter,mem_univ,true_and]
     exact (numbered_spec p w fit).1 i
-  (⟨finishMask B T cover u w p old s eq z.value.2,z.gates⟩ :
-    Output (Option (URMForestLift.Reduction.Output.Entry B.card)))
+  let a := signedFinish B T cover u w p old b s eq z.value.2
+  (⟨a.value,z.gates+a.gates⟩ : Output (Option (URMForestLift.Reduction.Output.Entry B.card)))
 
-/-- The emitted row and projection factor are unchanged. The count
-covers the scan only, including tests that reject before compression. -/
-theorem emitScan_eq (fit : FitsScan b v w) :
+/-- The counted sign wire supplies the entry's actual projection
+factor. Both circuits are charged even on a failed scan. -/
+theorem emitScan_eq (fit : FitsScan b v w) (hu : ∀ x, u x ≤ 7*b+1) :
     emitScan B T cover u w p old fit =
-      ⟨URMForestLift.Reduction.Output.runAll B T cover u w p old,testPrice m (depth b)⟩ := by
-  simp only [emitScan]
+      ⟨URMForestLift.Reduction.Output.runAll B T cover u w p old,
+        testPrice m (depth b) + projectionPrice b v m⟩ := by
+  have finish (s : Finset (Fin m)) (eq : s = accepted p w (fun e => e ∈ (univ : Finset (Fin m))))
+      (pass : Bool) := signedFinish_eq B T cover u w p old s eq pass hu fit.2
+  simp only [emitScan,finish]
   rw [numbered_gates,finishMask_eq]
   have ok := (numbered_spec p w fit).2
   simpa only [mem_filter,mem_univ,true_and,(numbered_spec p w fit).1] using ok
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.finishMask_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.signedFinish_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.emitScan_eq
