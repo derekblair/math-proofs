@@ -35,7 +35,8 @@ theorem accept_spec (h : Aligned r s) (x y : Fin n)
     (hf : (Forward.accept x s y).1.data.size < 2^headWidth n) :
     Aligned (accept x r y) (Forward.accept x s y) := by
   by_cases he : mark s.1.marks y = tag x
-  · simp only [accept,h.stamps,Forward.accept,Neighbor.takeKey,if_pos he]
+  · have hr : mark r.marks y = tag x := by rw [h.stamps]; exact he
+    simp only [accept,if_pos hr,Forward.accept,Neighbor.takeKey,if_pos he]
     exact ⟨h.stamps,h.block,h.pos,h.cursor,congrArg (· + 1) h.count⟩
   · simp only [Forward.accept,Neighbor.takeKey,if_neg he,Array.size_push] at hf
     have ha : r.pos.val+1 < 2^headWidth n := by rw [h.cursor]; exact hf

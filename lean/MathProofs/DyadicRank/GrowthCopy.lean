@@ -47,8 +47,8 @@ theorem relocate_spec (src : Array α) (k : ℕ) (i : Word D) (dst : Array α) (
       rw [← Option.some.inj hj,narrow_ok D k hk,Array.getElem?_eq_getElem ha]
       let b := dst.setIfInBounds k src[k]
       have hsize : b.size = dst.size := by simp [b]
-      obtain ⟨hl,hc,hr⟩ := ih (narrow D k) b (m+1) (narrow_ok D k hk)
-        ha.le (by rw [hsize]; exact hb.le)
+      obtain ⟨hl,hc,hr⟩ := ih (i := narrow D k) (dst := b) (m := m+1)
+        (hi := narrow_ok D k hk) (hs := ha.le) (hd := by rw [hsize]; exact hb.le)
       refine ⟨hl.trans hsize,hc.trans (by omega),?_⟩
       intro t
       rw [hr]

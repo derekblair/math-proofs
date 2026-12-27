@@ -19,14 +19,17 @@ theorem covers (N : Input n) (p : ℕ) : Covers N p (order N p) := by
   intro j hj
   simpa only [allowed_eq] using h.data j hj
 
-def load (N : Input n) (p : ℕ) :=
-  let a := source N p
-  let r := sweep a.1 p 0 1 (emptyBuilder n (width n))
+/-- Both compact and padded indices pay by live keys. -/
+def bill (p raw live : ℕ) (r : Neighbor.Run n (width n)) :=
   let w := close r
   let fee := if p = 0 then emptyFee n else
-    cost n p a.2 a.1.data.size r.visits r.pushes r.touches
+    cost n p raw live r.visits r.pushes r.touches
       w.table.images.size w.table.headers.size
   (w,fee)
+
+def load (N : Input n) (p : ℕ) :=
+  let a := source N p
+  bill p a.2 a.1.data.size (sweep a.1 p 0 1 (emptyBuilder n (width n)))
 
 theorem load_spec (N : Input n) (p : ℕ) :
     load N p = (write 0 1 (order N p) (emptyBuilder n (width n)),price N p) := by

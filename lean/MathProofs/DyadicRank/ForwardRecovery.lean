@@ -13,9 +13,9 @@ open Discovery.Template (program)
 open Radix.PrimeTape (retreat retreat_zero retreat_succ)
 variable {n p : ℕ}
 
-def forwardProfile (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (w : Rows n p)
-    (old : InitialBank (WordSieve.bound n M p)) :=
-  let a := Discovery.Forward.load N p
+/-- Share the guard and the live prime loop across index implementations. -/
+def finishForward (σ : PrimeTable.Screening) (M : ℕ) (w : Rows n p)
+    (old : InitialBank (WordSieve.bound n M p)) (a : Discovery.Packed.Builder n (width n) × ℕ) :=
   let cost := a.2 + (width n+1)
   match (retreat a.1.peak).1 with
   | none => (fun _ : Role p × Fin n => (0 : ℤ),cost+a.1.fee)
@@ -23,6 +23,10 @@ def forwardProfile (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (w : Rows
     let code := program p
     let t := Discovery.Forward.resize code d a.1
     runTable σ M w old code t.1 (cost+t.2)
+
+def forwardProfile (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (w : Rows n p)
+    (old : InitialBank (WordSieve.bound n M p)) :=
+  finishForward σ M w old (Discovery.Forward.load N p)
 
 def forwardSaving (N : Input n) (p : ℕ) :=
   (stackWidth n p - width n)*(imageCount N p+2*(eligible N p).card)
@@ -40,7 +44,7 @@ theorem forwardProfile_empty (σ : PrimeTable.Screening) (N : Input n) (M : ℕ)
     forwardProfile σ N M w old =
       (fun _ => 0,Discovery.Forward.price N p + (width n+1) + 1) := by
   have he := (Discovery.Forward.empty_iff N p).mpr h
-  simp only [forwardProfile,retreat_zero _ he,(Discovery.Forward.loaded N p).2.2.2,
+  simp only [forwardProfile,finishForward,retreat_zero _ he,(Discovery.Forward.loaded N p).2.2.2,
     (Discovery.Forward.empty_load h).2.2]
 
 set_option maxHeartbeats 800000 in
@@ -74,7 +78,7 @@ theorem forwardProfile_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
       (hf.trans_le (Nat.add_le_add_right (Nat.mul_le_mul_right _ hl) _))
   have hr := retreat_succ a.1.peak k hk
   change retreat (Discovery.Forward.load N p).1.peak = _ at hr
-  simp only [forwardProfile,hr,forwardLimit,if_neg h]
+  simp only [forwardProfile,finishForward,hr,forwardLimit,if_neg h]
   exact runTable_from σ o N hn M w hm hw old (Discovery.Forward.covers N p)
     t.1 ha ht hb hs
 
