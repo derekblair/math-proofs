@@ -60,21 +60,35 @@ theorem entry_continue (site : Site P pairedInterpolation) (I : Input)
     entryView site I d (fuel + (j.ticks + entryFrontTicks I.n)) = continueEntry site j fuel :=
   Replay.view_append ((front_run site I h d).append (entry_middle site I h d valid)) fuel
 
+/-- Share the prefix across adjacent budget probes. -/
+structure EntryRun where
+  first : ℕ
+  last : ℕ
+  front : ℕ
+  jump : EntryJump
+
+def EntryRun.used (r : EntryRun) := r.jump.ticks + r.front + r.first
+
+def EntryRun.budget (r : EntryRun) := r.used + (r.jump.marks+1+r.last)
+
+def EntryRun.trial (r : EntryRun) (fuel : ℕ) : Option Schedule :=
+  if r.used ≤ fuel then readSchedule fuel (continueEntry pairedSite r.jump (fuel-r.used))
+  else none
+
 /-- The search runs only up to the first entry. After the scale builder
 there is one arithmetic jump. No total time or coefficient is an input. -/
-def entryTrial (I : Input) (fuel : ℕ) : Option Schedule :=
-  let first := zeroOutside I.n - antichainTail I
+def runEntry (I : Input) : EntryRun :=
+  let last := antichainTail I
   let j := jumpScale I.n (entryFront pairedSite I ⟨0,0,0⟩).2.2
-  let used := j.ticks + entryFrontTicks I.n + first
-  if used ≤ fuel then readSchedule fuel (continueEntry pairedSite j (fuel-used)) else none
+  ⟨zeroOutside I.n - last, last, entryFrontTicks I.n, j⟩
 
 theorem entry_trial (I : Input) (h : (Exec.core I).length = 0) (fuel : ℕ) :
-    entryTrial I fuel = literal pairedCode I fuel := by
+    (runEntry I).trial fuel = literal pairedCode I fuel := by
   let d : Cut := ⟨0,0,0⟩
   have mem : d.index ∈ Loop.indices I := by rw [zero_indices I h]; exact List.mem_cons_self
   rw [Loop.indices, List.mem_filter, List.mem_range] at mem
   have valid : Valid I d := mem
-  dsimp only [entryTrial]
+  dsimp only [EntryRun.trial, EntryRun.used, runEntry]
   split
   · rename_i enough
     rw [← entry_continue pairedSite I h d valid, ← antichain_entry_header I h,

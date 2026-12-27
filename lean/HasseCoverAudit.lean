@@ -306,6 +306,7 @@ import HasseDrainReplay
 import HasseDrainHalt
 import HassePairedSchedule
 import HasseAntichainDrain
+import HasseEntryResult
 import HasseEntryReplay
 import HasseEntryJump
 import HasseEntryScale
@@ -536,6 +537,7 @@ open Lean
     `HasseEntryScale,
     `HasseEntryJump,
     `HasseEntryReplay,
+    `HasseEntryResult,
     `HasseDrainReplay, `HasseDrainHalt, `HassePairedSchedule, `HasseAntichainDrain,
     `HasseEdgeDrain, `HasseEdgeLiteral,
     `HasseEdgeExact, `HasseEdgePositiveTotal, `HasseEdgeCertificates,
@@ -3939,6 +3941,10 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_literal_exact
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_trial
 #print axioms HasseCounting.Stack.SampleSweep.Segment.interpolation_drain
+#print axioms HasseCounting.Stack.SampleSweep.Segment.observe_entry_zero
+#print axioms HasseCounting.Stack.SampleSweep.Segment.entry_short
+#print axioms HasseCounting.Stack.SampleSweep.Segment.observe_entry
+#print axioms HasseCounting.Stack.SampleSweep.Segment.entry_budget
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_trial
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_continue
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_middle
