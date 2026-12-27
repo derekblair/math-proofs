@@ -57,7 +57,7 @@ theorem reply_eq (ok : Correct solve) (h : t.Presents true (Covers P.code.rel))
     ⟨h.1,h.2.1,fun x y => (h.2.2 x y).trans (coversB_eq_true P.code.rel).symm⟩
   have best : Extrema.Program.top (corner (results solve (source t,w)).2.2.2) =
       Extrema.best t := corner_best ok pres d hd w
-  rw [← Packed.readColumn_eq h (degree_le c hc) w]
+  rw [← Packed.readColumn_eq h (degree_le (t := t) c hc) w]
   change CountWord.block (2*P.code.N+1)
     (bif c.1 then Extrema.Program.top (corner (results solve (source t,w)).2.2.2) else c.2)
     (extract (results solve (source t,w))) = _

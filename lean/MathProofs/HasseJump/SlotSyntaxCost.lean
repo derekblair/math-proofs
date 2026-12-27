@@ -50,7 +50,7 @@ theorem pts_requests : PTS M requests := by
   have v := PTS.range' ((pts_axis (M := M) true).add (PTS.const 1))
   unfold requests
   refine (k.add (PTS.const 2)).pair (PTS.map₂ u ?_)
-  refine PTS.map₂ (pts_up v) ?_
+  refine PTS.map₂ (F := fun (q : Input × ℕ) b => expand q.1.1.1 q.1.2 q.2 b q.1.1.2.2) (pts_up v) ?_
   exact pts_expand PTS.fst.fst'.fst'.fst' PTS.fst.fst'.snd' PTS.fst.snd'
     PTS.snd PTS.fst.fst'.fst'.snd'.snd'
 
