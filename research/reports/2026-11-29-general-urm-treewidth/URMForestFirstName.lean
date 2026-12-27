@@ -17,7 +17,8 @@ theorem firstName_gates (d : ℕ) (a : Bus n) :
     (firstName d a).gates = firstPrice n d := by
   have bits := chain_gates (fun i => ⟨a i,0⟩) (indices n) 0 (fun _ => rfl)
   rw [firstPrice,Nat.mul_add]
-  simp only [firstName,readHit_gates,bits,indices,List.length_ofFn] <;> rfl
+  simp only [firstName,readHit_gates,bits]
+  rw [indices,List.length_ofFn] <;> rfl
 
 theorem firstName_none (d : ℕ) (a : Bus n) (miss : ∀ i, ¬ a i = true) :
     (firstName d a).value = nameCommand d (none : Option (Fin n)) := by

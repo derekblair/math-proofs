@@ -277,6 +277,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestFirstName \
         URMForestDegree \
         URMForestCandidate \
+        URMForestStrongest \
+        URMForestCommand \
         URMForestReadFrame \
         URMForestEmit \
         URMForestSlots \
