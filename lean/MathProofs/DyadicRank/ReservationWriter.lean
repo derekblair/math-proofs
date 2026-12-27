@@ -69,7 +69,8 @@ theorem write_spec (js : List (Job n)) (w : Writer n)
     rw [contents,List.length_append] at hd
     rw [high,zero_add,one_mul] at ht
     obtain ⟨ha,hb,hv⟩ := emit_spec (a := a) w j hh hx (by omega) (by omega) (by omega)
-    obtain ⟨ha',hb',hv'⟩ := ih (emit w j) ha hb
+    obtain ⟨ha',hb',hv'⟩ := ih (w := emit w j) (xs := xs ++ j.2)
+      (hs := hs ++ [packHead (n := n) (j.1,narrow _ (xs.length+j.2.length))]) ha hb
       (by rw [List.length_append,List.length_cons,List.length_nil]; omega)
       (by rw [List.length_append]; omega) (by omega)
     rw [List.foldl_cons]

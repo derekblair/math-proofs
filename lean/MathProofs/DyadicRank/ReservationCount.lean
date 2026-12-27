@@ -18,7 +18,7 @@ structure Lengths (n : ℕ) where
 def zero (n : ℕ) : Lengths n := ⟨narrow _ 0,narrow _ 0⟩
 
 def add (s : Lengths n) (k : ℕ) : Lengths n :=
-  ⟨(advance _ s.heads.val 1).1,(advance _ s.data.val k).1⟩
+  ⟨(advance (headWidth n) s.heads.val 1).1,(advance (dataWidth n) s.data.val k).1⟩
 
 def counter (n : ℕ) : Destination.Port n (Lengths n) where
   send s _ _ d _ := add s d.val

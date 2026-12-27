@@ -45,7 +45,7 @@ theorem Prefix.append (h : Prefix a w xs) (hf : a.size < 2^D) (ys : List α)
   | nil => rw [List.foldl_nil,List.append_nil]; exact h
   | cons y ys ih =>
     rw [List.length_cons] at hc
-    have ht := ih (h.store hf y (by omega))
+    have ht := ih (w := put w y) (xs := xs ++ [y]) (h.store hf y (by omega))
       (by rw [List.length_append,List.length_cons,List.length_nil]; omega)
     simpa only [List.foldl_cons,List.append_assoc,List.cons_append,List.nil_append] using ht
 

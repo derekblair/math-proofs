@@ -453,6 +453,7 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.destinationLimit_degree
 #print axioms DyadicRank.Sieve.Pinned.destinationProfile_sum
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeDestination_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.passTo_eq
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.dispatch_spec
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.count_spec
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.measure_spec

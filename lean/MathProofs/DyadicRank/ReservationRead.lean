@@ -5,9 +5,7 @@ import MathProofs.DyadicRank.PackedSweep
 the spare words or either bank size has no effect on the pass. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Reservation
-open Arena (narrow narrow_ok)
-open Packed (Table headWidth dataWidth directory_length)
-open Tape.Ram (beginRun prepareMinus)
+open Packed (Table directory_length)
 open Template (Block)
 open Route (Input)
 variable {n p : ℕ} {N : Input n} {a : Banks n} {w : Writer n} {js : List (Job n)}
@@ -18,18 +16,9 @@ def read (w : Writer n) (b : ℕ) (code : List (Block p)) : PairSweep n p b :=
   Packed.passTo b code (table w) w.heads.pos (w.heads.pos.val+1)
 
 theorem read_eq (h : Written a w js) {v : Table n} (hv : Packed.Holds v js) (b : ℕ) :
-    read (p := p) w b = fun code => Packed.pass b code v := by
-  funext code q x m
-  have hz := narrow_ok (headWidth n) 0 (by positivity)
-  have hd := narrow_ok (dataWidth n) 0 (by positivity)
-  have he := h.heads.cursor.trans (directory_length 0 js)
-  change read w b code q x m = Packed.pass b code v q x m
-  rw [Packed.pass_eq hv]
-  exact Packed.walk_spec q (stackWidth n p) (prepareMinus b q).1 code (table w)
-    w.heads.pos js (w.heads.pos.val+1) (narrow _ 0) (narrow _ 0)
-    (beginRun x m) (prepareMinus b q).2
-    (by rw [hz,hd]; exact h.heads.segment) (by rw [hd]; exact h.data.segment)
-    (by rw [hz,zero_add,he]) (by rw [he]; exact Nat.lt_succ_self _)
+    read (p := p) w b = fun code => Packed.pass b code v :=
+  Packed.passTo_eq (p := p) (js := js) (table w) w.heads.pos h.heads.segment h.data.segment
+    (h.heads.cursor.trans (directory_length 0 js)) hv b
 
 /-- The one peak addition per job is billed in extra. -/
 def packing (w : Writer n) :=

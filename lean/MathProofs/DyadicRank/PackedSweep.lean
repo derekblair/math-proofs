@@ -40,6 +40,25 @@ theorem pass_eq (ha : Holds a js) (code : List (Block p)) (q : ℕ)
 def runCost (b : ℕ) (N : Input n) (p : ℕ) :=
   b+2+programBody b N p + passCost n (program p) (eligible N p).card (imageCount N p)
 
+/-- Agreement with a compact table needs only two live segments
+and a stop word. Both spare tails may contain arbitrary words. -/
+theorem passTo_eq (t : Table n) (stop : Arena.Word (headWidth n))
+    (hh : Cache.Slots.Deferred.Segment (headWidth n) t.headers 0 (directory 0 js))
+    (hd : Cache.Slots.Deferred.Segment (dataWidth n) t.images 0 (contents js))
+    (he : stop.val = js.length) (ha : Holds a js) (b : ℕ) :
+    (fun code : List (Block p) => passTo b code t stop (stop.val+1)) =
+      fun code => pass b code a := by
+  funext code q x m
+  have hz := narrow_ok (headWidth n) 0 (by positivity)
+  have hu := narrow_ok (dataWidth n) 0 (by positivity)
+  change passTo b code t stop (stop.val+1) q x m = pass b code a q x m
+  rw [pass_eq ha]
+  exact walk_spec q (stackWidth n p) (prepareMinus b q).1 code t
+    stop js (stop.val+1) (narrow _ 0) (narrow _ 0)
+    (beginRun x m) (prepareMinus b q).2
+    (by rw [hz,hu]; exact hh) (by rw [hu]; exact hd)
+    (by rw [hz,zero_add,he]) (by rw [he]; exact Nat.lt_succ_self _)
+
 theorem pass_spec (h : Covers N p js) (ha : Holds a js) {q : ℕ} [Fact q.Prime]
     (hq : q ≤ 2^b) (x : InputId n p → ZMod q) {m : PairStore n p b}
     (hm : m.size = programDepth N p) :
