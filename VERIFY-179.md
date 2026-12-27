@@ -1,8 +1,53 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 62 · PARTIAL · Lean UNVERIFIED.** The written arguments and Lean source remove five more long-row combinations. The remaining counts are 1,436 in source or 1,429 with the separate external exclusions. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
+**Tranche 63 · PARTIAL · Lean UNVERIFIED.** The written proof and Lean source exclude nineteen private vertices at seven blanks. Nine fewer combinations remain in the long-row test, leaving 1,427 in source or 1,420 with the separate external exclusions. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-62) · [Checks](preprints/erdos151-h13/checks/README.md#row-unions-and-full-private-groups)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-63) · [Checks](preprints/erdos151-h13/checks/README.md#seven-blanks-and-nineteen-private-vertices)
+
+## Tranche 63 (2026-12-27)
+
+The initial fetch and fast-forward check found a clean worktree at `c0aab36e9928`. No Lean invocation, build, installation or PDF render ran on xanthe. Eight new modules and four revised modules await fresh verification on bakkie.
+
+### Seven blanks and nineteen private vertices
+
+* `b9a615043` shares the [five-vertex cut](lean/MathProofs/Erdos151/RamseyEightRepeats.lean), [minimum degree](lean/MathProofs/Erdos151/RamseyEightLow.lean), [adjacency of two blanks missing a group](lean/MathProofs/Erdos151/RamseyEightPairCut.lean) and [private cost](lean/MathProofs/Erdos151/RamseySideBudget.lean) arguments.
+* `bd4e16fa0` forces [one group of four and five groups of three](lean/MathProofs/Erdos151/RamseySevenGroups.lean). At each blank write d for internal degree, f for the number of private neighbors and c for those in the full group. [The leaves](lean/MathProofs/Erdos151/RamseySevenLeaves.lean) have (d,f,c) = (1,7,2). At every blank, 2d + f + c ≤ 11. In `1ae7bbcc7` the [sum over seven blanks](lean/MathProofs/Erdos151/RamseySevenMass.lean) forces exactly six internal edges and at least forty private contacts.
+* `a803bddbe` finds [two adjacent leaves](lean/MathProofs/Erdos151/RamseySevenPlaces.lean) and a blank of degree two meeting each group once. A [group of three with six contacts](lean/MathProofs/Erdos151/RamseySevenMiss.lean) needs a repeated contact. In `05ea48b5d` a [fixed nonadjacent pair](lean/MathProofs/Erdos151/RamseySevenForced.lean) must supply at least four repeats but [can supply at most three](lean/MathProofs/Erdos151/RamseySevenEighteen.lean). Thus seven blanks permit at most eighteen private vertices. `489f15a08` shares the degree calculation at six contacts.
+* `8216d1bff` applies the restriction in [RamseySevenBlankTests](lean/MathProofs/Erdos151/RamseySevenBlankTests.lean). For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_seven_blanks` assumes `GapPocketTest`, `MarkSums.SparseAfterSevenBlanks`, `MarkSums.EndpointTest 131 MarkSums.pairLoad131` and `MarkSums.EndpointTest 132 MarkSums.deep132`.
+
+| Edges | Tranche 62 | Incidences removed at (t,p) = (7,19) | Tranche 63 | With §§263–264 |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 413 | 41 | 412 | 410 |
+| 127 | 404 | 40, 41, 42 | 401 | 399 |
+| 128 | 317 | 40, 41, 42 | 314 | 312 |
+| 129 | 206 | 40, 41 | 204 | 203 |
+| 130 | 96 | None | 96 | 96 |
+| Total | 1,436 | Nine combinations | 1,427 | 1,420 |
+
+At 130 edges and seven blanks the earlier conditions require s ≥ 40 and 260 + s + 7 ≤ 306, already inconsistent. All nine removals are disjoint from the seven external exclusions at eight blanks. These counts are necessary conditions only. Both short-row searches of §255 remain external. The 131- and 132-edge lists still have 31 and three combinations, or 28 and three with external exclusions.
+
+### Tranche 63 replay evidence
+
+Fifteen Python replays passed in the [checks directory](preprints/erdos151-h13/checks/README.md#seven-blanks-and-nineteen-private-vertices) under Python 3.14.4 with `-IB` and assertions enabled. The SHA-256 of stdout from `python3 -IB seven_blanks.py` was `746de53b05150a3e0c247fb51685f030936edce3853b5f975200202d9ba947e1`.
+
+The [new replay](preprints/erdos151-h13/checks/seven_blanks.py) in `c28908ed8` groups 828 ordered graphs into nine orbits and tries all six partitions of nineteen private vertices over 2,782 group patterns. The relaxed contact budget rejects every assignment. The eighteen-vertex control with six tight groups leaves five states. Among 2,385 ordered pairs of local choices at degree two, the maximum repeat count is three. A second calculation compares the exact previous and new inventories from separate filters, including the external exclusions. Lean imports no replay data.
+
+All fourteen previous stdout digests matched their records. The programs were `row_unions.py`, `blank_partitions.py`, `triple_partitions.py`, `deficient_blanks.py`, `six_floor.py`, `two_triples.py`, `four_units.py`, `forty_slots.py`, `forty_cost.py`, `forty126.py`, `rounded.py`, `complementary_triples.py`, `eight_private.py` and `low_pairs.py`. See the [tranche 62 evidence](#tranche-62-replay-evidence).
+
+### Pending coordinator verification for tranche 63
+
+**Lean UNVERIFIED.** Static checks across 1,989 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in all twelve changed Lean files. There are no new `decide +kernel` proofs or raised resource limits. The target `MathProofs.Erdos151.RamseySevenBlankTests` reaches 1,944 family modules, including all twelve changes and Block20E44. The previous layer target reaches 1,936.
+
+On bakkie use one fresh build per worktree at the project pins with Lean `-M49152`. Include the new layer target, Block20E44, the [other targets](#pending-coordinator-verification-for-tranche-54) and the [preceding audit](#pending-coordinator-verification-for-tranche-62). Retain logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+* Under `Erdos151.MarkSums` check `seven_sparse_line`, `EightBlanks.five_degree`, `EightBlanks.five_outside`, `EightBlanks.low_hits` and `EightBlanks.adjacent_misses`.
+* Under `Erdos151.MarkSums.SevenBlanks` check `layout`, `mem_leaf`, `rest_size`, `group_split`, `seven_eighteen` and the definitions of `Layout`, `leaves`, `spent`, `repeatAt`, `repeats` and `contacts`.
+* Under `Erdos151.MarkSums.SevenBlanks.Layout` check `full_hits`, `degrees`, `room`, `missed`, `busy`, `leaf_pair`, `few_leaves`, `leaf`, `six_hits`, `payment`, `full_cost`, `middle`, `extra`, `six_cost`, `sparse`, `leaf_line`, `two_leaves`, `separate`, `spending`, `spent_hits`, `outside`, `two_cap`, `repeated`, `around`, `forced`, `limit`, `pair`, `local_cost`, `pair_limit` and `impossible`.
+* Check `Erdos151.MarkSums.SparseAfterSevenBlanks`, `Erdos151.MarkSums.SparseAfterSevenBlanks.reduce` and `Erdos151.bound_from_seven_blanks` with all four hypotheses.
+
+### Tranche 63 manuscripts
+
+`635fc0ab0` adds §§350–357, `417087417` supplies the proof in the supplement and `9b194f559` updates the index, proof map and replay instructions. Static checks found 177 page blocks, consecutive §§1–357, 32 consistent tables and seven references. The supplement has balanced braces, environments and math delimiters with 25 references resolving among eleven labels. All 101 local links on added lines resolve, including 43 section anchors. Both PDFs remain at the [coordinator versions through §273](#tranche-54-manuscripts). Both PDF builds, page fit and glyph checks are pending on bakkie.
 
 ## Tranche 62 (2026-12-27)
 
