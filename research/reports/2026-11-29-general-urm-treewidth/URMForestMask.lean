@@ -42,7 +42,7 @@ theorem mask_spec (p : Fin m → V × V) (w : Fin m → Weight)
   have init (x y : Port m) : (start u).value x y = true ↔ endpoint p x = endpoint p y :=
     (equalWord_spec (u x) (u y)).trans (labels x y)
   let flag := fun j => (precedes (fun e => word d (w e)) i j).value
-  have eq : enabled flag (indices m) = (fun j => priority w i < priority w j) := by
+  have eq : enabled flag (indices m) = (fun j => scanKey w i < scanKey w j) := by
     funext j
     exact propext ((and_iff_right (index_mem j)).trans (precedes_spec w fit i j))
   have paths := cascade_spec p (start u).value init flag (indices m) (i,false) (i,true)

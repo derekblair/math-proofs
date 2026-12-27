@@ -6,7 +6,7 @@ open RowJoin KeyBits.Canon Linker.Producer
 variable {b n k m j : ℕ} (s : Row b n m) (t : Row b k j)
 
 theorem join_le (c : ↥(orders s t)) (i : Fin (m+j)) :
-    (ofLex (weights s t c i)).1 ≤ b+(m+j) := by
+    (ofLex (RowJoin.weights s t c i)).1 ≤ b+(m+j) := by
   have cap : Fintype.card (Summary.Bits.Pins s.1 (Fin m ⊕ Fin j)) ≤ b+(m+j) := by
     rw [Summary.Bits.Pins,Fintype.card_sum,Fintype.card_sum,Fintype.card_fin,Fintype.card_fin]
     exact Nat.add_le_add_right (pins_bound s.1) _
@@ -14,7 +14,7 @@ theorem join_le (c : ↥(orders s t)) (i : Fin (m+j)) :
 
 def joinTrial (c : ↥(orders s t)) :=
   slots s.1 (unionCover (Summary.Bits.decode s) (Summary.Bits.decode t))
-    (rank s t c) (weights s t c) (ends s t) (terminals n k s.1) (join_le s t c)
+    (RowJoin.rank s t c) (RowJoin.weights s t c) (RowJoin.ends s t) (terminals n k s.1) (join_le s t c)
 
 theorem joinTrial_eq (c : ↥(orders s t)) :
     joinTrial s t c = ⟨RowJoin.combine s t c,slotPrice b (b+(n+k)) (m+j)⟩ := by
@@ -24,7 +24,7 @@ theorem joinTrial_eq (c : ↥(orders s t)) :
 theorem codes_le : (joinCodes s t).length ≤ joinVisits s t := by
   let f : Fin (m+j) ≃ (Fin m ⊕ Fin j) := finSumFinEquiv.symm
   have eq := (enumeration s.1 f f.surjective (orders s t)).2.2
-  exact eq.le.trans (Finset.card_le_univ _)
+  exact eq.le.trans (Finset.card_le_univ (orders s t))
 
 /-- Retain every successful position, even if two entries are equal.
 The scan charge includes the rejected orders. -/

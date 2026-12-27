@@ -50,10 +50,16 @@ theorem build_bound (n m : ℕ) (o : Outline b k) : Bounded (build n m o) := by
     exact le_trans ih (Nat.le_add_right _ _)
   | drop x c ih =>
     rw [build]
-    exact close_bound ih (batches_bound _ _ (rows_good n m c) (drop_bound _ _ _ _))
+    apply close_bound
+    · exact ih
+    · apply batches_bound _ _ (rows_good n m c)
+      exact drop_bound _ _ _ _
   | edge x y p c ih =>
     rw [build]
-    exact close_bound ih (batches_bound _ _ (rows_good n m c) (edge_bound _ _ _ _ _))
+    apply close_bound
+    · exact ih
+    · apply batches_bound _ _ (rows_good n m c)
+      exact edge_bound _ _ _ _ _
   | join l r il ir =>
     rw [build]
     apply close_bound

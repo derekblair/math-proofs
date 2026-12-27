@@ -5,15 +5,15 @@ variable {I E W : Type} [LinearOrder E] [LinearOrder W]
 
 /-- Earlier occurrences have larger keys. The smaller identifier wins
 a tie in the descending stable sort. -/
-def priority (w : E → W) (i : E) : W ×ₗ OrderDual E :=
+def scanKey (w : E → W) (i : E) : W ×ₗ OrderDual E :=
   toLex (w i,OrderDual.toDual i)
 
 theorem priority_le (w : E → W) (i j : E) :
-    priority w i ≤ priority w j ↔ w i ≤ w j ∧ (w i = w j → j ≤ i) :=
+    scanKey w i ≤ scanKey w j ↔ w i ≤ w j ∧ (w i = w j → j ≤ i) :=
   by rw [Prod.Lex.le_iff'] <;> rfl
 
 theorem priority_lt (w : E → W) (i j : E) :
-    priority w i < priority w j ↔ w i < w j ∨ (w i = w j ∧ j < i) :=
+    scanKey w i < scanKey w j ↔ w i < w j ∨ (w i = w j ∧ j < i) :=
   by rw [Prod.Lex.lt_iff] <;> rfl
 
 /-- Refine the order of the actual merge sort. Keeping the map out of
@@ -21,7 +21,7 @@ the live subtype explicit avoids identifying occurrences at a join. -/
 theorem stable (w : E → W) (f : I → E) (xs : List I)
     (asc : xs.Pairwise (fun i j => f i ≤ f j)) :
     (xs.mergeSort fun i j => decide (w (f j) ≤ w (f i))).Pairwise
-      (fun i j => priority w (f j) ≤ priority w (f i)) := by
+      (fun i j => scanKey w (f j) ≤ scanKey w (f i)) := by
   let cmp : I → I → Bool := fun i j => decide (w (f j) ≤ w (f i))
   have tr : ∀ i j k, cmp i j = true → cmp j k = true → cmp i k = true := by
     intro i j k
@@ -36,8 +36,8 @@ theorem stable (w : E → W) (f : I → E) (xs : List I)
   | nil => simp
   | cons x xs ih =>
     obtain ⟨first,rest⟩ := List.pairwise_cons.mp asc
-    obtain ⟨l,r,whole,tail,early⟩ := List.mergeSort_cons tr tot x xs
-    have sorted := List.pairwise_mergeSort tr tot (x::xs)
+    obtain ⟨l,r,whole,tail,early⟩ := List.mergeSort_cons (le := cmp) tr tot x xs
+    have sorted := List.pairwise_mergeSort (le := cmp) tr tot (x::xs)
     rw [whole] at sorted ⊢
     have smaller := ih rest
     rw [tail] at smaller

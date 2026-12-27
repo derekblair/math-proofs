@@ -27,8 +27,8 @@ def testPrice (m d : ℕ) := price m d + m*4 + 1
 theorem test_gates (u : Port m → Bus d) (z : Fin m → Bus (d+1)) :
     (test u z).gates = testPrice m d := by
   have cost (a : Fin m → Bool) : (loss z a).gates = m*4 := by
-    let fail := fun i => (⟨Bool.xor (z i 0) true && Bool.xor (a i) true,3⟩ : Output Bool)
-    have h := KeyBits.Canon.chain_gates fail (indices m) 3 (fun _ => rfl)
+    let lostAt := fun i => (⟨Bool.xor (z i 0) true && Bool.xor (a i) true,3⟩ : Output Bool)
+    have h := KeyBits.Canon.chain_gates lostAt (indices m) 3 (fun _ => rfl)
     rw [indices,List.length_ofFn] at h
     exact h
   simp only [test,mask_gates,cost,testPrice]

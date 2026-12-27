@@ -13,7 +13,8 @@ def slotPrice (b v m : ℕ) := testPrice m (depth (scale b v m))
 
 theorem slot_bound {v : ℕ} (hv : v ≤ 7*b+1) (hm : m ≤ 6*b+1) :
     slotPrice b v m ≤ scanLimit b := by
-  rw [slotPrice,scale,if_pos (And.intro hv (by omega))]
+  have cap : b+m ≤ 7*b+1 := by omega
+  rw [slotPrice,scale,if_pos (And.intro hv cap)]
   exact price_le hm
 
 variable (a c : Fin b → Bool) (u : V b n k → ℕ) (w : Fin m → Weight)
@@ -21,8 +22,11 @@ variable (a c : Fin b → Bool) (u : V b n k → ℕ) (w : Fin m → Weight)
 
 theorem fit_scale (v : ℕ) (h : ∀ i, (ofLex (w i)).1 ≤ b+m) :
     FitsScan (scale b v m) v w := by
-  unfold FitsScan scale
-  split <;> refine ⟨by omega,fun i => (h i).trans (by omega)⟩
+  by_cases cap : v ≤ 7*b+1 ∧ b+m ≤ 7*b+1
+  · rw [scale,if_pos cap]
+    exact ⟨cap.1,fun i => (h i).trans cap.2⟩
+  · rw [scale,if_neg cap]
+    exact ⟨by omega,fun i => (h i).trans (by omega)⟩
 
 def slots (h : ∀ i, (ofLex (w i)).1 ≤ b+m) :=
   let z := emitScan (bag b n k) (terminals n k a) (onBag false c) u w p old

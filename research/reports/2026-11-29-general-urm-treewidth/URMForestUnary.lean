@@ -24,7 +24,7 @@ This gives a data-independent charge for either edge decision. -/
 def edgeTrial (take : Bool) :=
   let z := slots s.1 (Edge.covered s x y take) (onBag 0 (vertexRank s))
     (Edge.scores s x y take) (Edge.pairs s x y) (terminals n 0 s.1) (edge_le s x y take)
-  let out := if Edge.Active s x y then
+  let out : Option (URMForestLift.Reduction.Output.Entry b) := if Edge.Active s x y then
       if Edge.Permitted s x y take then z.value else none
     else if take then none else some ⟨n,m,s,1⟩
   (⟨out,z.gates⟩ : Output (Option (URMForestLift.Reduction.Output.Entry b)))
@@ -37,7 +37,7 @@ theorem edgeTrial_eq (take : Bool) :
 def dropTrial :=
   let z := slots (Forget.clear x s.1) (Forget.clear x s.2.1) (onBag 0 (vertexRank s))
     (segment s) (Forget.pairs s x) (terminals n 1 s.1) (fun i => rank_le s (.inr i))
-  let out := if s.1 x = true → s.2.1 x = true then z.value else none
+  let out : Option (URMForestLift.Reduction.Output.Entry b) := if s.1 x = true → s.2.1 x = true then z.value else none
   (⟨out,z.gates⟩ : Output (Option (URMForestLift.Reduction.Output.Entry b)))
 
 theorem dropTrial_eq :

@@ -38,7 +38,7 @@ theorem path_cons (i : E) (xs : List E) (x y : V) :
       exact direct e ((sub e he).resolve_right (fun eq => hit (eq ▸ he.2)))
   · rintro (old|⟨hit,cross⟩)
     · exact add old
-    · have d := direct (p := p) (s := enabled onBit (i::xs)) i ⟨List.mem_cons_self,hit⟩
+    · have d := direct (p := p) (s := enabled onBit (i::xs)) i ⟨by simp,hit⟩
       rcases cross with ⟨a,b⟩|⟨a,b⟩
       · exact (add a).trans (d.trans (add b))
       · exact (add a).trans ((reversePath d).trans (add b))

@@ -40,7 +40,7 @@ def scanLimit (b : ℕ) := testPrice (6*b+1) (depth b)
 
 theorem numbered_gates (b : ℕ) (p : Fin m → Fin v × Fin v) (w : Fin m → Weight) :
     (numbered b p w).gates = testPrice m (depth b) :=
-  test_gates _ _
+  test_gates (fun x => digits (depth b) (endpoint p x).val) (fun i => word (depth b) (w i))
 
 theorem price_le (hm : m ≤ 6*b+1) : testPrice m (depth b) ≤ scanLimit b := by
   unfold scanLimit testPrice price

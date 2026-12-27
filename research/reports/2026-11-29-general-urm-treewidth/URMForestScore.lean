@@ -35,14 +35,14 @@ theorem precedes_gates (z : Fin m → Bus (d+1)) (i j : Fin m) :
 
 theorem precedes_spec (w : Fin m → Weight) (h : ∀ i, (ofLex (w i)).1 < 2^d)
     (i j : Fin m) :
-    (precedes (fun e => word d (w e)) i j).value = true ↔ priority w i < priority w j := by
+    (precedes (fun e => word d (w e)) i j).value = true ↔ scanKey w i < scanKey w j := by
   have pass (x : Bool) : Bool.xor x false = true ↔ x = true := by cases x <;> decide
   have flip (x : Bool) : Bool.xor x true = true ↔ ¬ x = true := by cases x <;> decide
   rw [priority_lt]
   by_cases idlt : j < i
-  · rw [precedes,if_pos idlt,decide_eq_false (not_not.mpr idlt),pass,word_le _ _ (h i) (h j)]
+  · simp only [precedes,if_pos idlt,decide_eq_false (not_not.mpr idlt),pass,word_le _ _ (h i) (h j)]
     exact le_iff_lt_or_eq.trans (or_congr Iff.rfl (and_iff_left idlt).symm)
-  · rw [precedes,if_neg idlt,decide_eq_true idlt,flip,word_le _ _ (h j) (h i),not_le]
+  · simp only [precedes,if_neg idlt,decide_eq_true idlt,flip,word_le _ _ (h j) (h i),not_le]
     simp only [idlt,and_false,or_false]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
