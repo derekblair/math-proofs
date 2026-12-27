@@ -3620,6 +3620,7 @@ example {m : ℕ} (hm : 0 < m) (w : ℕ) :
 #print axioms HasseCounting.Stack.Det.words_singles
 #print axioms HasseCounting.Stack.Det.words_doubles
 #print axioms HasseCounting.Stack.Det.words_decrement
+#print axioms HasseCounting.Stack.Det.sum_blocks
 #print axioms HasseCounting.Stack.Det.sweep_forward
 #print axioms HasseCounting.Stack.Det.permutation_pairs
 #print axioms HasseCounting.Stack.Det.accepted_price

@@ -27,11 +27,9 @@ private theorem flat_sum (xs : List ℕ) (g : ℕ → List ℤ) (f : ℤ → ℕ
 private theorem four (f : ℕ → ℕ) (n : ℕ) :
     (∑ i ∈ Finset.range (4*n), f i) =
       ∑ b ∈ Finset.range n, ∑ p ∈ Finset.range 4, f (4*b+p) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    conv_rhs => rw [Finset.sum_range_succ]
-    rw [Nat.mul_succ, Finset.sum_range_add, ih]
+  rw [Nat.mul_comm 4 n, Det.sum_blocks]
+  refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun p _ => ?_
+  rw [Nat.add_comm p]
 
 theorem edge_total {t : ℕ} (ht : t ≤ 60555271) (f : ℤ → ℕ) :
     edgeVisits t f = total (fun x => f (recover t x)) := by

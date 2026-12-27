@@ -7,17 +7,6 @@ namespace HasseCounting.Stack.Minor.Fixed
 open Odometer
 set_option maxHeartbeats 1200000
 
-private theorem blocks (b k : ℕ) (f : ℕ → ℕ) :
-    (∑ i ∈ Finset.range (k*b), f i) =
-      ∑ q ∈ Finset.range k, ∑ p ∈ Finset.range b, f (p+b*q) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Nat.succ_mul, Finset.sum_range_add, ih, Finset.sum_range_succ]
-    apply congrArg (fun x => (∑ q ∈ Finset.range k, ∑ p ∈ Finset.range b, f (p+b*q)) + x)
-    refine Finset.sum_congr rfl fun p _ => ?_
-    rw [Nat.mul_comm k b, Nat.add_comm (b*k)]
-
 private theorem rank_append (u v : List ℕ) :
     rank 2 (u ++ v) = rank 2 u + 2^u.length * rank 2 v := by
   induction u with
@@ -30,7 +19,7 @@ theorem mask_sum (price : List ℕ → ℕ) :
     (∑ i ∈ Finset.range (2^16), price (unrank 2 16 i)) =
       ∑ p ∈ Finset.range 1024, ∑ q ∈ Finset.range 64,
         price (unrank 2 10 p ++ unrank 2 6 q) := by
-  rw [show (2:ℕ)^16 = 64*1024 by decide, blocks, Finset.sum_comm]
+  rw [show (2:ℕ)^16 = 64*1024 by decide, Det.sum_blocks, Finset.sum_comm]
   refine Finset.sum_congr rfl fun p hp => Finset.sum_congr rfl fun q hq => ?_
   have valid : ∀ d ∈ (unrank 2 10 p ++ unrank 2 6 q), d < 2 := by
     intro d hd
@@ -79,7 +68,7 @@ private theorem decrements (n : ℕ) :
       change (borrows (unrank 2 n q)+1)*8 + (if wraps (unrank 2 n q) then 4 else 3) + 3 =
         borrows (unrank 2 n q)*8 + (if wraps (unrank 2 n q) then 4 else 3) + 11
       omega
-    rw [pow_succ, blocks]
+    rw [pow_succ, Det.sum_blocks]
     simp only [pair, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul]
     omega
 

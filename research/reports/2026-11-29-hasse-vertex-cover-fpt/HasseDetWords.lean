@@ -6,7 +6,7 @@ materializing a list of tuples. -/
 namespace HasseCounting.Stack.Det
 open Odometer
 
-private theorem sum_blocks (b k : ℕ) (f : ℕ → ℕ) :
+theorem sum_blocks (b k : ℕ) (f : ℕ → ℕ) :
     (∑ i ∈ Finset.range (k*b), f i) =
       ∑ q ∈ Finset.range k, ∑ d ∈ Finset.range b, f (d+b*q) := by
   induction k with
