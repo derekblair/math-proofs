@@ -85,7 +85,7 @@ private theorem run_segment {n : ℕ} (w : Weights)
     | leaf nd sub ok =>
       rw [layouts] at h
       obtain ⟨t,rfl,rows⟩ := one_sheet h
-      rw [build]
+      rw [build,buildRows]
       refine push_block n w q q.2.1 p sync prev true ((pairs n).map fun e => E e.1 e.2)
         (b.map (number n)) t dummy dummy _ rows (targetList_nodup _)
         (tip (pairs n) (signed n w) b E) ?_
@@ -111,7 +111,7 @@ private theorem run_segment {n : ℕ} (w : Weights)
       have stack : qr.2.1 = R :: L :: q.2.1 := by
         change qr.2.1 = R :: ql.2.1 at stackR
         exact stackR.trans (congrArg (List.cons R) stackL)
-      rw [List.foldl_append,List.foldl_append,List.foldl_cons,List.foldl_nil,build]
+      rw [List.foldl_append,List.foldl_append,List.foldl_cons,List.foldl_nil,build,buildRows]
       have step : record qr (false,[],b.map (number n),t) =
           (qr.1 + 2*t.length,(qr.1,false,[],b.map (number n),t) :: q.2.1,
             ((qr.1,false,[],b.map (number n),t),L,R) :: qr.2.2) := by

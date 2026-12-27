@@ -107,17 +107,21 @@ private theorem seed_length (b : List V) (E : Arcs V) (f : Sink)
   · exact h _ _
   · exact Nat.zero_le _
 
-theorem tip_length (b : List V) (E : Arcs V) (hb : b.length ≤ k) (r : Row) :
-    (tipLine rule w b E r).length ≤ operands (capacity k) := by
+private theorem tip_le {a : ℕ} (ha : capacity k ≤ a) (b : List V) (E : Arcs V) (hb : b.length ≤ k) (r : Row) :
+    (tipLine rule w b E r).length ≤ operands a := by
   have z := seed_length rule w b E _ (select_length (1,0) (1,0) r)
   rw [Nat.mul_one] at z
   exact z.trans ((orders_length hb).trans (by unfold operands; omega))
 
-theorem fork_length (b c e : List V) (xs ys : List Row) (i j : Row → Names)
-    (hb : b.length ≤ k) (hx : xs.length ≤ capacity k) (hy : ys.length ≤ capacity k)
-    (r : Row) : (forkLine rule w b c e xs ys i j r).length ≤ operands (capacity k) := by
+theorem tip_length (b : List V) (E : Arcs V) (hb : b.length ≤ k) (r : Row) :
+    (tipLine rule w b E r).length ≤ operands (capacity k) :=
+  tip_le rule w le_rfl b E hb r
+
+private theorem fork_le {a : ℕ} (ha : capacity k ≤ a) (b c e : List V) (xs ys : List Row) (i j : Row → Names)
+    (hb : b.length ≤ k) (hx : xs.length ≤ a) (hy : ys.length ≤ a)
+    (r : Row) : (forkLine rule w b c e xs ys i j r).length ≤ operands a := by
   have inner (x : Row) (u : Row) (d : ℤ) :
-      (visit b e ys (fun y => selectTerm (i x) (j y) r) u d).length ≤ capacity k := by
+      (visit b e ys (fun y => selectTerm (i x) (j y) r) u d).length ≤ a := by
     have h := visit_length b e ys (fun y => selectTerm (i x) (j y) r)
       (fun y => select_length (i x) (j y) r) u d
     rw [Nat.mul_one] at h
@@ -125,22 +129,29 @@ theorem fork_length (b c e : List V) (xs ys : List Row) (i j : Row → Names)
   have outer := visit_length b c xs
     (fun x => visit b e ys fun y => selectTerm (i x) (j y) r) inner
   refine (seed_length rule w b noArcs _ outer).trans ?_
-  exact (Nat.mul_le_mul (orders_length hb) (Nat.mul_le_mul_right _ hx)).trans
+  exact (Nat.mul_le_mul ((orders_length hb).trans ha) (Nat.mul_le_mul_right _ hx)).trans
     (by unfold operands; omega)
 
-theorem assemble_bounds (s : Frontier.Schedule V) (E : Arcs V) (p : Plan) {b n : ℕ}
-    (h : s.Fits b n) (bk : b ≤ k) (hp : Bounded p (operands (capacity k))) :
-    Bounded (assemble rule w s E p).1 (operands (capacity k)) ∧
-      (assemble rule w s E p).1.length ≤ p.length + lines n (capacity k) := by
-  have pos : 1 ≤ operands (capacity k) := Nat.succ_le_succ (Nat.zero_le _)
+theorem fork_length (b c e : List V) (xs ys : List Row) (i j : Row → Names)
+    (hb : b.length ≤ k) (hx : xs.length ≤ capacity k) (hy : ys.length ≤ capacity k)
+    (r : Row) : (forkLine rule w b c e xs ys i j r).length ≤ operands (capacity k) :=
+  fork_le rule w le_rfl b c e xs ys i j hb hx hy r
+
+theorem assembleFor_bounds {a : ℕ} (rows : Layout V) (ha : capacity k ≤ a)
+    (small : ∀ (s : Frontier.Schedule V) E, s.root.length ≤ k → (rows s E).length ≤ a)
+    (s : Frontier.Schedule V) (E : Arcs V) (p : Plan) {b n : ℕ}
+    (h : s.Fits b n) (bk : b ≤ k) (hp : Bounded p (operands a)) :
+    Bounded (assembleFor rule w rows s E p).1 (operands a) ∧
+      (assembleFor rule w rows s E p).1.length ≤ p.length + lines n a := by
+  have pos : 1 ≤ operands a := Nat.succ_le_succ (Nat.zero_le _)
   induction s generalizing E p n with
   | tip xs =>
     rw [Frontier.Schedule.Fits] at h
     obtain ⟨bound,rfl⟩ := h
     have u := bound.trans bk
-    have len := layout_length w (.tip xs) E (k := k) u
-    simp only [assemble]
-    refine ⟨hp.batch_rows pos (tip_length rule w xs E u),?_⟩
+    have len := small (.tip xs) E u
+    simp only [assembleFor]
+    refine ⟨hp.batch_rows pos (tip_le rule w ha xs E u),?_⟩
     rw [batch_length]
     simpa only [lines,Nat.mul_zero,Nat.zero_add,Nat.mul_one] using
       Nat.add_le_add_left (Nat.mul_le_mul_left 2 len) p.length
@@ -149,26 +160,33 @@ theorem assemble_bounds (s : Frontier.Schedule V) (E : Arcs V) (p : Plan) {b n :
     obtain ⟨bound,i,j,rfl,hl,hr⟩ := h
     let U := fun x y => E x y && route ls x y
     let W := fun x y => E x y && !route ls x y
-    let left := assemble rule w l U p
-    let right := assemble rule w r W left.1
+    let left := assembleFor rule w rows l U p
+    let right := assembleFor rule w rows r W left.1
     obtain ⟨pl,sl⟩ := il U p hl hp
     obtain ⟨pr,sr⟩ := ir W left.1 hr pl
     have u := bound.trans bk
-    have lx := layout_length w l U ((root_size hl).trans bk)
-    have ly := layout_length w r W ((root_size hr).trans bk)
-    have len := layout_length w (.fork xs ls l r) E (k := k) u
-    simp only [assemble]
-    refine ⟨pr.batch_rows pos (fork_length rule w xs l.root r.root _ _ left.2 right.2
+    have lx := small l U ((root_size hl).trans bk)
+    have ly := small r W ((root_size hr).trans bk)
+    have len := small (.fork xs ls l r) E u
+    simp only [assembleFor]
+    refine ⟨pr.batch_rows pos (fork_le rule w ha xs l.root r.root _ _ left.2 right.2
       u lx ly),?_⟩
     rw [batch_length]
-    have step : lines (i+j+1) (capacity k) =
-        lines i (capacity k) + lines j (capacity k) + 2 * capacity k := by
+    have step : lines (i+j+1) a =
+        lines i a + lines j a + 2 * a := by
       unfold lines
       ring
     rw [step]
-    change right.1.length + 2 * (layout w (.fork xs ls l r) E).length ≤ _
+    change right.1.length + 2 * (rows (.fork xs ls l r) E).length ≤ _
     change left.1.length ≤ _ at sl
     change right.1.length ≤ left.1.length + _ at sr
     omega
+
+theorem assemble_bounds (s : Frontier.Schedule V) (E : Arcs V) (p : Plan) {b n : ℕ}
+    (h : s.Fits b n) (bk : b ≤ k) (hp : Bounded p (operands (capacity k))) :
+    Bounded (assemble rule w s E p).1 (operands (capacity k)) ∧
+      (assemble rule w s E p).1.length ≤ p.length + lines n (capacity k) :=
+  assembleFor_bounds rule w (layout w) le_rfl (fun t F => layout_length w t F)
+    s E p h bk hp
 
 end HasseJump.CountProgram.Builder

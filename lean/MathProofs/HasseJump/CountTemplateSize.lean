@@ -53,20 +53,25 @@ theorem short_tip (b : List V) (E : Arcs V) (r : Row) :
     simp [localMask,mask]
   · simp at mem
 
-theorem narrow_build (s : Frontier.Schedule V) (E : Arcs V) (p : Program)
+theorem narrow_buildRows (rows : Layout V) (s : Frontier.Schedule V) (E : Arcs V) (p : Program)
     (h : Narrow keys.length p) :
-    Narrow keys.length (build keys w s E p).1 := by
+    Narrow keys.length (buildRows keys w rows s E p).1 := by
   induction s generalizing E p with
   | tip b =>
-    rw [build]
+    rw [buildRows]
     exact narrow_emit h (short_tip keys w b E)
   | fork b ls l r il ir =>
     let U := fun x y => E x y && route ls x y
     let W := fun x y => E x y && !route ls x y
     have left := il U p h
-    have right := ir W (build keys w l U p).1 left
-    simp only [build]
+    have right := ir W (buildRows keys w rows l U p).1 left
+    simp only [buildRows]
     exact narrow_emit right (fun _ => short_mark (a := []) (Nat.zero_le _) _)
+
+theorem narrow_build (s : Frontier.Schedule V) (E : Arcs V) (p : Program)
+    (h : Narrow keys.length p) :
+    Narrow keys.length (build keys w s E p).1 :=
+  narrow_buildRows keys w (layout w) s E p h
 
 end Schedule
 

@@ -57,39 +57,49 @@ private theorem resolve_fork (bits : Word) (rule : Rule V) (b c e : List V)
     simp [Legal,Checks,noArcs]
   simp only [forkLine,seed,same]
 
-def build : Frontier.Schedule V → Arcs V → Program → Block Row
-  | .tip b, E, p => emit p (tip keys w b E) (layout w (.tip b) E)
+variable (rows : Layout V)
+
+def buildRows : Frontier.Schedule V → Arcs V → Program → Block Row
+  | .tip b, E, p => emit p (tip keys w b E) (rows (.tip b) E)
   | .fork b ls l r, E, p =>
     let U := fun x y => E x y && route ls x y
     let W := fun x y => E x y && !route ls x y
-    let left := build l U p
-    let right := build r W left.1
+    let left := buildRows l U p
+    let right := buildRows r W left.1
     emit right.1 (fun u => mark [] (forkLine (fun _ _ => True) w b l.root r.root
-      (layout w l U) (layout w r W) left.2 right.2 u)) (layout w (.fork b ls l r) E)
+      (rows l U) (rows r W) left.2 right.2 u)) (rows (.fork b ls l r) E)
 
 /-- Filtering after compilation gives exactly the program and names of
 fresh compilation. The induction allows an arbitrary earlier program. -/
-theorem read_build (bits : Word) (s : Frontier.Schedule V) (E : Arcs V) (p : Program) :
-    readBlock bits (build keys w s E p) =
-      assemble (fixes (keys.zip bits).reverse) w s E (strip bits p) := by
+theorem read_buildRows (bits : Word) (s : Frontier.Schedule V) (E : Arcs V) (p : Program) :
+    readBlock bits (buildRows keys w rows s E p) =
+      assembleFor (fixes (keys.zip bits).reverse) w rows s E (strip bits p) := by
   induction s generalizing E p with
   | tip b =>
-    rw [build,assemble]
+    rw [buildRows,assembleFor]
     exact read_emit bits p _ _ _ (resolve_tip keys w bits b E)
   | fork b ls l r il ir =>
     let U := fun x y => E x y && route ls x y
     let W := fun x y => E x y && !route ls x y
-    let left := build keys w l U p
-    let right := build keys w r W left.1
+    let left := buildRows keys w l U p
+    let right := buildRows keys w r W left.1
     have hl : (strip bits left.1,left.2) =
-        assemble (fixes (keys.zip bits).reverse) w l U (strip bits p) := il U p
+        assembleFor (fixes (keys.zip bits).reverse) w rows l U (strip bits p) := il U p
     have hr : (strip bits right.1,right.2) =
-        assemble (fixes (keys.zip bits).reverse) w r W (strip bits left.1) := ir W left.1
-    simp only [build,assemble]
+        assembleFor (fixes (keys.zip bits).reverse) w rows r W (strip bits left.1) := ir W left.1
+    simp only [buildRows,assembleFor]
     rw [← hl,← hr]
     exact read_emit bits right.1 _ _ _
       (resolve_fork w bits (fixes (keys.zip bits).reverse) b l.root r.root
-        (layout w l U) (layout w r W) left.2 right.2)
+        (rows l U) (rows r W) left.2 right.2)
+
+def build (s : Frontier.Schedule V) (E : Arcs V) (p : Program) :=
+  buildRows keys w (layout w) s E p
+
+theorem read_build (bits : Word) (s : Frontier.Schedule V) (E : Arcs V) (p : Program) :
+    readBlock bits (build keys w s E p) =
+      assemble (fixes (keys.zip bits).reverse) w s E (strip bits p) :=
+  read_buildRows keys w (layout w) bits s E p
 
 end Schedule
 

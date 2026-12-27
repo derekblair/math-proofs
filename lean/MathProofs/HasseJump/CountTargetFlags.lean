@@ -41,7 +41,7 @@ theorem build_address {V : Type} [DecidableEq V] [Fintype V] (keys : List (V × 
     let b := build keys v s E p
     b.1.length+1-(b.2 (Builder.layout v s E)[j]).1 = 2*j+1 := by
   have nd : (Builder.layout v s E).Nodup := targetList_nodup _
-  cases s <;> rw [build] <;> exact emit_address _ _ _ nd j hj
+  cases s <;> rw [build,buildRows] <;> exact emit_address _ _ _ nd j hj
 
 end Guarded
 
