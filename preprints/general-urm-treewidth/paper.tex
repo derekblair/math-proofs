@@ -45,7 +45,10 @@ from one bit string. It counts the extra key and endpoint gates,
 the input and temporary transfers, and separately the candidate
 visits for local transitions. A further draft assigns the slots
 from vertex words and computes the retained forest and the loss
-of selected occurrences by Boolean gates. The measured costs,
+of selected occurrences by Boolean gates. The gate count also covers
+matching tests at edge and forget nodes, edge score words, coverage
+updates, projection signs and rank indices for the emitted rows.
+The measured costs,
 including those gates and one unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
@@ -1332,8 +1335,12 @@ right chain and projection factor one.
 For a successful join, write $g$ for the full chain length, $a$ for
 the code length in distinct values and $k$ for the number of distinct
 live ranks in the emitted row before canonicalization. Indexing ranks
-by counts of smaller tokens preserves equality and inequality, even
-if padding changes the indices. Hence $k$ is the cardinality of the
+by counts of smaller tokens gives a bijection on the values reached
+by any list of pins. Indeed, send $x$ to the number of tokens of
+rank strictly below $x$, including padding. Every indexed pin is an
+image. For reached $x<y$ the count strictly increases, since a token
+of rank $x$ contributes at $y$ and not at $x$. Repeated pins do
+not change the image. Hence $k$ is the cardinality of the
 surviving value set. It is a subset of the exposed values, so $k\le a$.
 The hidden steps contribute $(-1)^{g-a}$ and the emitted factor is
 $(-1)^{a-k}$. Their product is the direct cell sign $(-1)^{g-k}$.
@@ -2544,17 +2551,100 @@ choices even when another guard fails, and every admissible join
 code, including rejections and repeated outputs. Leaf and vertex
 introduction have no such scan. Preserving each position preserves
 the ordered tables, temporary description and linked answer.
-On reached rows $r\le6b+1$, the vertex count is at most $7b+1$
-and each rank is at most $b+r$. The width thus suffices. The total
-extra charge for preparation is at most $D2^A P(6b+1,d)$, since
-the visit allowance includes the unfiltered code spaces. Both
-walks reuse the prepared program.
+For a reached scan let $v$ count its vertex positions, including
+private positions, and $r$ its occurrences, including the new one
+in either edge trial. Write $V_*=7b+1$ and $R_*=6b+1$. We have
+$v\le V_*$ and $r\le R_*$. All terminal and occurrence ranks are
+at most $b+r\le V_*$, so $d$ bits suffice.
+
+\paragraph{Two uses of the surviving ranks (unverified Lean draft).}
+The sign uses \emph{distinct live values}. For each $k$ from zero
+through $V_*$, test whether $k$ occurs before the scan and whether
+it occurs after compression. Use the original names and rank words
+throughout. Before the scan, enable the old terminals and all
+occurrences. After compression, enable the new terminals and just
+the surviving occurrence names. An active forgotten vertex contributes its
+old value to the first test. If a surviving segment has that same
+value, the second test succeeds too.
+
+Each membership test uses $2d+1$ gates for equality at each position,
+one AND with the enable bit, and one OR into the running result.
+There are two chains, for vertices and occurrences, each starting
+at zero. Join them by one OR. Complement the second membership
+test, AND with the first and XOR into a parity bit initially zero.
+By induction the sign represented after processing the first $j$
+values is $(-1)$ raised to the number of lost values below $j$.
+At $j=V_*+1$ this is exactly the projection factor. Its cost is
+\[
+ Q_b(v,r)=(V_*+1)\bigl(2((v+r)(2d+3)+1)+3\bigr).
+\]
+
+The rank index counts \emph{tokens with multiplicity}. Enable
+every bag slot, even an inactive slot, and every surviving occurrence.
+Disable private positions and all other occurrences. For each of
+the $v+r$ targets of rank $y$, compare every source of rank $x$.
+The carry out of $y+(2^d-1-x)$, with no input carry, tests $x<y$.
+AND it with the source enable bit and feed the result as the input
+carry of an addition of zero to the running count. This uses
+$d+1$ bits since $v+r\le 2V_*<2^{d+1}$. Each step increments
+exactly for an enabled smaller source. The cost is
+\[
+ J_d(v,r)=(v+r)^2\bigl(6d+1+5(d+1)\bigr).
+\]
+Reading the targets in bag order and then surviving occurrence order
+gives the row's indices. The map from output tokens to these targets
+is injective and covers precisely the enabled positions, so it
+restricts to a bijection on the smaller tokens for each target.
+No count wraps. For example, two active ranks $2,2$ preceded by
+an inactive rank $0$ both get index one. Their distinct live count
+is still one. The sign and index circuits also run on a failed
+scan with an empty surviving edge mask and unused outputs.
+
+\paragraph{Cost of the local trials (unverified Lean draft).}
+Write $S_b(v,r)=P(r,d)+Q_b(v,r)+J_d(v,r)$. The following charges
+assume rank buses and mask bits at fixed positions. They include
+the inputs to the score comparator, with the low bit formed by
+complementing the selection flag at each occurrence. Slot addresses
+are fixed for these circuits.
+\[
+\begin{array}{ll}
+ \text{forget} & S_b(v,r)+r+2,\\
+ \text{join, per admissible code} & S_b(v,r)+r+b,\\
+ \text{edge, per decision} & S_b(v,r)+6(d+1)+3d+r+(2d+1)+6+2b.
+\end{array}
+\]
+A forget tests inactivity or coverage. A join ORs the two coverage
+bits at every slot. At an edge, compare the two endpoint ranks
+with a common low zero bit and switch the smaller word onto the
+new rank bus. Compute the active pair bit and test equality of
+the ranks. Taking requires equality and two uncovered endpoints.
+The two coverage bits feed a NOR, then an AND with equality and
+an OR with the complemented decision. Together with the activity
+AND this uses six gates besides equality. Updating coverage costs
+an AND and an OR at each slot. An inactive skip copies the old
+entry with factor one. An inactive take fails.
+
+For vertex introduction with $r$ old occurrences, run the rank
+array with all $b+r$ positions enabled for each admissible insertion
+code. Its new rank is at most $b+r+1$ and $r\le3b$. This costs
+$J_d(b,r)$ per code, including when the slot was already active
+and the group emits nothing. The unchanged branch needs no rank
+array. A leaf has no such charge.
+
+A common upper bound per candidate is
+\[
+ \Gamma_b=S_b(V_*,R_*)+6(d+1)+3d+R_*+(2d+1)+6+2b .
+\]
+The insertion and join lists have length at most their unfiltered
+code allowances. Summing with multiplicity over the ordered child
+tables adds at most $D2^A\Gamma_b$ gates once per preparation.
+The resulting program can be reused for either walk.
 
 \paragraph{One bound for the measured work (unverified Lean draft).}
 Let $L$ be the length of this unslotted string including dense
 records, $R=L+B+2$, and $\ell=\lfloor\log_2(b+1)\rfloor$.
 For an initial solve and either full walk, sum the measured gates
-(including the forest gates), transfers and probes. Also charge one
+(including the local trial gates), transfers and probes. Also charge one
 unit per candidate visit.
 There is a single natural number $k$, independent of all five
 dimensions and of the graph, for which this sum is at most
@@ -2567,11 +2657,11 @@ at most one more than the larger degree, and taking a binary
 logarithm with value zero at zero never increases a bound.
 Use the quadratic formulas for the interpreter at $3D$ instructions
 after extracting $2^{2A}$. The key and selector bounds have the
-same factor. Description transfers, linking, visits and forest
-gates need only $2^A$, since $P(6b+1,d)$ is polynomially bounded
+same factor. Description transfers, linking, visits and trial
+gates need only $2^A$, since $\Gamma_b$ is polynomially bounded
 in $b$. The slot computation needs neither factor. Applying the
 degree rules to the sum of the two directional bounds and the extra
-scan allowance gives $S_0^k2^{2A}$ for each direction.
+trial allowance gives $S_0^k2^{2A}$ for each direction.
 
 Every node has a marker and the pair records include the diagonal
 and all introduced edges. Since each record has at least two bits,
@@ -2580,11 +2670,11 @@ $D+q+m\le L$. Thus $S_0\le R2^b$. Finally
  2A=(74b+10)\ell+236b+34 \le 270b(\ell+1)
 \]
 for $b\ge1$, giving the claim. The unit per visit leaves work
-unmeasured. Generating and ordering codes, checking the remaining
-guards, forming the endpoint and score words, compressing the
-forest, renumbering the row, producing signs, local values and
-constant banks, and implementing control, storage and wire access
-still need bit-time bounds in Lean.
+unmeasured. Open costs include generating, testing and ordering
+codes, routing inputs to the circuits, compressing the forest,
+renumbering endpoints and occurrence names, gathering the output
+fields, constructing local values and constant banks, and
+implementing control, storage and wire access.
 
 \paragraph{Bit implementation on a supplied decomposition (written only).}
 Let $N$ be the binary input length including the explicit graph,
@@ -2921,6 +3011,19 @@ tables and all 152,043 temporary description bits. This replay shares
 trial generation, compression and canonicalization. The Python
 guards can skip scans charged by the eager bound above.
 
+A further replay ran both edge trials and every forget even when
+a matching guard would skip the scan. It also evaluated the sign
+and rank circuits and checked each group's cost against its visit
+allowance. The 2,160 groups used 17,539,930 trial gates. Matching
+guards discarded the results of 1,673 scans. Of 2,042 emissions,
+520 raw rows differed from
+the Python reference, which indexes just live tokens and uses its
+own occurrence order. All ordered canonical rows, decisions and
+signs agreed. The normalized scripts and all 2,535,957 linked bits
+also agreed. This comparison shares the join generator, contraction,
+canonicalization and linking routines. Separate tests on 9,096
+targets included four counts requiring the extra counter bit.
+
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
 given per-matching cancellation. Exact conditioned counts give an
@@ -2940,7 +3043,8 @@ are unverified drafts, as are the schedule-wide incidence maps and
 the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
-slot allocation, the forest mask and loss circuits, binary evaluation
+slot allocation, the forest and matching tests, projection and rank
+index circuits, binary evaluation
 and indexing bounds, and the combined estimate for the measured operations.
 A uniform bit-time proof, construction of a nice
 decomposition from a general decomposition and generation of random
