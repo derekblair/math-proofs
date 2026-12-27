@@ -527,11 +527,11 @@ def check_schedules(output, predictions):
         raise ValueError(f"unexpected controller segments: {segments!r}, expected {predictions!r}")
 
 
-def check_formulas(output, label, predictions):
+def check_formulas(output, label, predictions, *, count=10):
     """Compare every decimal digit, keeping calculated clocks separate from simulations."""
     actual = [line for line in output.splitlines() if line.startswith(label+" ")]
     expected = list(predictions)
-    if len(expected) != 10 or actual != expected:
+    if len(expected) != count or actual != expected:
         raise ValueError(f"missing or inconsistent {label.lower()} clocks")
 
 
@@ -598,12 +598,14 @@ def check_replays(output):
     empty["check_numerals"]()
     empty["check_polynomial"]()
     check_formulas(output, "Antichain", empty["predictions"]())
+    unit = run_path(str(REPORT / "check_unit_clock.py"))
+    check_formulas(output, "EdgeUnit", unit["predictions"](), count=4)
     check_short_solves(output, prefix, production["cost"])
     if (ticks != lag["positive"](4, 40, 11) or suffix != 2656
             or prefix + ticks + suffix != used):
         raise ValueError(f"unexpected short Lagrange clock: {split!r}, total {used}")
     print(f"Matched {len(rows)} convolution rows, ten pairs of full-width formulas "
-          "along with ten grid clocks, ten size comparisons and the short proper-core split clock.", flush=True)
+          "along with four unit prices, ten grid clocks, ten size comparisons and the short proper-core split clock.", flush=True)
 
 
 def compile_reports(order, graph, compile_one, *, checkpoint_after, checkpoint):

@@ -52,8 +52,8 @@ theorem level_add (r W a : ℕ) (f : CellTicks M) (rate : ℕ → ℕ) (l q : �
   induction q generalizing l with
   | zero => simp [levelTicks]
   | succ q ih =>
-    rw [levelTicks, levelTicks r W f, bank_add r W a (f l q) rate, ih, Nat.succ_mul,
-      Nat.add_mul]
+    simp only [levelTicks]
+    rw [bank_add r W a (f l q) rate, ih, Nat.succ_mul q, Nat.add_mul]
     omega
 
 end Clock

@@ -1453,10 +1453,23 @@ def seekBoundary : Bool :=
     same 0 (look 2154 (some .header) start) && same 9 (look 2163 (some .header) start)
 
 def compareSegments : IO Unit := do
+  let accepted := (List.range 49).filter fun j => decide ((Odometer.tuple 6 2 j).sum ≤ 6)
+  let supported := accepted.filter fun j =>
+    SystemTables.supportBit 6 (r := 2) (fun _ => 1) j != 0
+  unless accepted.length * 6 == 168 && SystemTables.order 6 2 == 168 &&
+      supported.length * 6 == 24 do
+    throw <| IO.userError "one-edge system order or numerator support"
   for (m, ticks) in [(0,4810), (1,9323), (2,18074), (3,34024)] do
     let I := oneEdge m
     unless Loop.indices I == [1] && Segment.outsideTicks I == ticks do
       throw <| IO.userError s!"one-edge outside clock mismatch on {I.n} labels"
+    unless Loop.roundCensus I 1 == ([1,1,m+1] ++ List.replicate 8 0) do
+      throw <| IO.userError s!"one-edge census mismatch on {I.n} labels"
+    let W := Reader.pairWidth 2 I.n
+    let base := Segment.unitRoot 2 I.n ([1,1,1] ++ List.replicate 8 0)
+    unless base == 5688*W^2 + 206049*W + 839536 do
+      throw <| IO.userError s!"one-edge unit price mismatch on {I.n} labels"
+    IO.println s!"EdgeUnit n {I.n} width {W} ticks {base}."
   segments "isolated" (twoChains 2 1) 3 11 2423
   segments "reverse" reverseIsolated 3 11 2423
   segments "chain" (chain 3) 1 11 2423
@@ -1799,10 +1812,6 @@ def censusWords (m : ℕ) : List (List ℕ) :=
       Positive.finishedFrame 2 320 107143 do
     throw <| IO.userError "positive frame, quotient or restoration of older banks"
   IO.println "Matched sixteen offset clocks, six signed quotients and three positive frame clocks."
-  let pairW := Reader.pairWidth 2 3
-  unless SampleSweep.Segment.unitRoot 2 3 ([1,1,1] ++ List.replicate 8 0) ==
-      5688*pairW^2 + 206049*pairW + 839536 do
-    throw <| IO.userError "unit root at original width"
   unless Positive.recursiveFrame [] 1 45 && Positive.recursiveFrame [-1,1] 0 252 &&
       Positive.recursiveFrame [0,1] 4 5135 && Positive.recursiveFrame [2,0] 12 59878 &&
       Positive.recursiveFrame [1,1,1] 192 64833 && Positive.recursiveFrame [3,1] 320 120495 &&

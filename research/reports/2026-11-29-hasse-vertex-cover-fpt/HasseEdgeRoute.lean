@@ -4,7 +4,7 @@ import HasseEdgeChildren
 the count in the third column by one leaves the inactive targets,
 scalar call, slot calls and the width unchanged. -/
 namespace HasseCounting.Stack.SampleSweep.Segment
-open CoMoMRecursiveEvaluator CoMoMActualStep Clock
+open CoMoMRecursiveEvaluator CoMoMActualStep HasseCounting.Stack.SampleSweep.Clock
 set_option maxRecDepth 6000
 set_option maxHeartbeats 3000000
 

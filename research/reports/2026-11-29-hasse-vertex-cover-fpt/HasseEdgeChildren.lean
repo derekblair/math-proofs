@@ -26,7 +26,8 @@ theorem positive_add (w : ℕ) (f g : UnitTimer M r) (m : Fin M → ℕ)
         childTicks w (g (VertexCoverMoments.bump m k) (shiftedP M p j)) := by
     funext j k
     rw [same _ _ (shift j)]
-  rw [pricedPositive, pricedPositive, cells, same m p small]
+  dsimp only [pricedPositive]
+  rw [cells, same m p small]
   simp only [Nat.add_assoc]
 
 theorem arithmetic_zero (h w t : ℕ) (m : Fin M → ℕ) (p : Alphabet r → ℤ) :

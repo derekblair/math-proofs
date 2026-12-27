@@ -40,7 +40,9 @@ theorem EdgeSystemSigns.negative (s : EdgeSystemSigns) (t : ℕ) (ht : 2 ≤ t) 
     exact SystemTables.baseDet_difference 2 2 (fun _ : Fin 6 => 1) (by decide) a
   have head : 0 < (-1 : ℤ) * edgeDet 5 := by simpa only [neg_one_mul, neg_pos] using s.five
   have row (j : ℕ) (hj : j ≤ 168) : 0 ≤ (-1 : ℤ) * difference j edgeDet 5 := by
-    simpa only [neg_one_mul, Int.neg_nonneg] using s.row j hj
+    rw [neg_one_mul]
+    have := s.row j hj
+    omega
   refine iff_of_true ?_ (by omega)
   simpa only [neg_one_mul, neg_pos] using positive_from stop head row t late
 

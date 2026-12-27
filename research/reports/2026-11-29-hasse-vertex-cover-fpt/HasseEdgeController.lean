@@ -43,7 +43,7 @@ theorem edge_population (m : ℕ) :
       (Census.lowScan (fun d => decide (d = i+2)) [0,1] 0 0)
       (Census.lowScan (fun d => decide (i+2 = 0 ∧ d = 1)) [1,0] 0 0)
       (Census.lowScan (fun d => decide (d = 0 ∧ i+2 = 1)) [0,1] 0 0) = 2
-    simp [Census.lowScan, Census.typeVal]
+    simp [Census.lowScan, Census.typeVal] <;> split_ifs <;> omega
   have step (j : ℕ) : tally m (j+1) = bump (tally m j) (Census.digitType (oneEdge m) [0,1] j) := by
     simp only [tally, List.range_succ, List.foldl_append] <;> rfl
   have counts (k : ℕ) : tally m (k+2) = [1,1,k,0,0,0,0,0,0,0,0] := by

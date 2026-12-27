@@ -13,11 +13,11 @@ from os.path import commonprefix
 from pathlib import Path
 
 import check_flow as flow
-from check_bank_profile import charges, closing, profile, residual_cap
+from check_bank_profile import charges, closing, literal, profile, residual_cap
 from check_grid import grid_interval
 from check_grid_setup import accept_ticks
 from check_interpolation import dimensions
-from check_lagrange import cost as source_cost, positive
+from check_lagrange import cost as source_cost, positive, reader
 from check_production import components
 from check_segments import compare, unary_list
 
@@ -212,8 +212,25 @@ def check_controls():
 ISOLATED = (1, 1, 1)+(0,)*8
 
 
+def predictions():
+    """Compare the unit component at each original width, before any levels."""
+    hist = literal(6, ISOLATED)
+    assert hist == profile(6, ISOLATED)
+    assert hist.total() == 2538 and [hist[r, 1] for r in range(3)] == [55, 43, 1]
+    args, body = reader["body"]("EdgeUnit", "edgeUnitPrice")
+    assert args == "(W : ℕ)"
+    polynomial = {"price": (["W"], [body])}
+    for n in range(3, 7):
+        _, _, W = dimensions(2, n)
+        ticks = unit_root(2, W, ISOLATED)
+        value = reader["evaluate"](polynomial, "price", reader["polynomial"](W))
+        assert value == reader["polynomial"](ticks)
+        yield f"EdgeUnit n {n} width {W} ticks {ticks}."
+
+
 def check():
     print(f"Matched {check_controls()} Boolean offset sweeps and slot histories.")
+    print(f"Matched the 2,538-visit unit tree and {len(list(predictions()))} original widths.")
     for pop in [(1, 1)+(0,)*9, ISOLATED]:
         hist = profile(6, pop)
         values = []

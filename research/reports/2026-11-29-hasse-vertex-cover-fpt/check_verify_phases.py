@@ -485,15 +485,21 @@ class ReceiptTests(TestCase):
         with self.assertRaises(ValueError):
             driver["check_short_solves"](output, 33144+72729185, cost)
 
-    def check_formula_rows(self, label, rows):
+    def test_one_edge_unit_clocks(self):
+        model = run_path(str(Path(__file__).with_name("check_unit_clock.py")))
+        rows = list(model["predictions"]())
+        self.assertEqual([len(row.split()[-1].rstrip(".")) for row in rows], [732, 733, 733, 734])
+        self.check_formula_rows("EdgeUnit", rows, count=4)
+
+    def check_formula_rows(self, label, rows, *, count=10):
         def check(output, expected):
-            driver["check_formulas"](output, label, expected)
+            driver["check_formulas"](output, label, expected, count=count)
 
         check("\n".join(rows), rows)
-        for bad in [rows[:-1], rows + rows[:1], rows[::-1], [],
-                    [*rows[:7], rows[7][:-2] + "0.", *rows[8:]]]:
-            if bad == rows:
-                bad[7] = rows[7][:-2] + "1."
+        altered = rows.copy()
+        i = min(7, count-1)
+        altered[i] = rows[i][:-2] + ("1." if rows[i].endswith("0.") else "0.")
+        for bad in [rows[:-1], rows + rows[:1], rows[::-1], [], altered]:
             with self.assertRaises(ValueError):
                 check("\n".join(bad), rows)
         with self.assertRaises(ValueError):
