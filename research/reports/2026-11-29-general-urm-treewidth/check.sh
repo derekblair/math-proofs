@@ -262,6 +262,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestProjection \
         URMForestMatching \
         URMForestMinimum \
+        URMForestRankCount \
+        URMForestRankArray \
+        URMForestRankRow \
         URMForestEmit \
         URMForestSlots \
         URMForestFeed \
@@ -289,6 +292,6 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-routing-index-audit.py urm-assembly-audit.py urm-sequential-audit.py urm-key-bits-audit.py \
     urm-canonical-bits-audit.py urm-layout-audit.py urm-link-audit.py \
     urm-producer-audit.py urm-allocation-audit.py urm-forest-audit.py \
-    urm-projection-audit.py urm-matching-audit.py; do
+    urm-projection-audit.py urm-matching-audit.py urm-reindex-audit.py; do
   python3 "$dir/$file"
 done

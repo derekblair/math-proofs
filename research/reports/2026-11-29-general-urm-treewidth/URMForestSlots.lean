@@ -12,18 +12,21 @@ def scale (b v m : ℕ) :=
 def slotDepth (b v m : ℕ) := depth (scale b v m)
 
 def slotPrice (b v m : ℕ) :=
-  testPrice m (slotDepth b v m) + projectionPrice (scale b v m) v m
+  testPrice m (slotDepth b v m) +
+    (projectionPrice (scale b v m) v m + rankPrice v m (slotDepth b v m))
 
-def slotLimit (b : ℕ) := scanLimit b + projectionPrice b (7*b+1) (6*b+1)
+def slotLimit (b : ℕ) :=
+  scanLimit b + (projectionPrice b (7*b+1) (6*b+1) + rankPrice (7*b+1) (6*b+1) (depth b))
 
-theorem scale_eq {v : ℕ} (hv : v ≤ 7*b+1) (hm : m ≤ 6*b+1) : scale b v m = b :=
-  if_pos ⟨hv,by omega⟩
+theorem scale_eq {v : ℕ} (hv : v ≤ 7*b+1) (hm : m ≤ 6*b+1) : scale b v m = b := by
+  unfold scale
+  exact if_pos ⟨hv,by omega⟩
 
 theorem slot_bound {v : ℕ} (hv : v ≤ 7*b+1) (hm : m ≤ 6*b+1) :
     slotPrice b v m ≤ slotLimit b := by
   rw [slotPrice,slotDepth,scale_eq hv hm,slotLimit]
   apply Nat.add_le_add (price_le hm)
-  unfold projectionPrice
+  unfold projectionPrice rankPrice
   gcongr
 
 theorem scale_room (b v m : ℕ) : v ≤ 7*scale b v m+1 ∧ b+m ≤ 7*scale b v m+1 := by
@@ -53,6 +56,7 @@ theorem slots_eq (h : ∀ i, (ofLex (w i)).1 ≤ b+m) (hu : ∀ x, u x ≤ b+m) 
       ⟨scanSlots a c u w p old,slotPrice b (b+(n+k)) m⟩ := by
   have scan := emitScan_eq (bag b n k) (terminals n k a) (onBag false c) u w p old
     (fit_scale w (b+(n+k)) h) (fun x => (hu x).trans (scale_room b (b+(n+k)) m).2)
+    ((Nat.le_add_left m b).trans (scale_room b (b+(n+k)) m).2)
   simp only [slots,scan,scanSlots,slotPrice,slotDepth]
 
 theorem onBag_le (f : Fin b → ℕ) (hf : ∀ i, f i ≤ b+m) (x : V b n k) :

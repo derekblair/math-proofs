@@ -27,10 +27,12 @@ theorem trial_poly : PolyCost (fun p => trialLimit p.b) := by
   have pins := (v.add m).times (((fixed 2).times d).add (fixed 3))
   have lost := ((fixed 2).times (pins.add (fixed 1))).add (fixed 3)
   have signs := (v.add (fixed 1)).times lost
+  have cell := (((fixed 6).times d).add (fixed 1)).add ((fixed 5).times (d.add (fixed 1)))
+  have ranks := (v.add m).times ((v.add m).times cell)
   have cmp := (fixed 6).times (d.add (fixed 1))
   have words := ((cmp.add ((fixed 3).times d)).add old).add (fixed 1)
   have flags := ((((fixed 2).times d).add (fixed 1)).add (fixed 6)).add (slotsPoly.times (fixed 2))
-  exact ((scan_poly.add signs).add words).add flags
+  exact ((scan_poly.add (signs.add ranks)).add words).add flags
 
 /-- The actual trial counter is paid once per preparation. The unit
 visit count is retained for the work still to be implemented. -/

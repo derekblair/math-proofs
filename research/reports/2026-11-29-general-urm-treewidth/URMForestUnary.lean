@@ -37,7 +37,8 @@ theorem edgeScan_eq (take : Bool) (c : Fin b → Bool) :
         slotPrice b (b+(n+0)) (m+1) + edgeWordsPrice m (slotDepth b (b+(n+0)) (m+1))⟩ := by
   unfold edgeScan
   rw [feed_eq,edgeWords_gates]
-  exact onBag_le (vertexRank s) (fun i => (rank_le s (.inl i)).trans (by omega))
+  exact onBag_le (n := n) (k := 0) (m := m+1) (vertexRank s)
+    (fun i => (rank_le s (.inl i)).trans (by omega))
 
 /-- Keep the inactive skip distinct from a failed matching guard.
 Charge the score, guard, scan and sign even on a rejection. -/
@@ -68,7 +69,7 @@ theorem dropScan_eq :
         (segment s) (Forget.pairs s x) (terminals n 1 s.1),slotPrice b (b+(n+1)) m + m⟩ := by
   simp only [dropScan]
   rw [feed_eq,copyWords_gates]
-  exact onBag_le (vertexRank s) (fun i => rank_le s (.inl i))
+  exact onBag_le (n := n) (k := 1) (m := m) (vertexRank s) (fun i => rank_le s (.inl i))
 
 def dropTrial :=
   let g := dropGuard s x
