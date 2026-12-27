@@ -3278,3 +3278,12 @@ open Lean
 #print axioms HasseCounting.Stack.Differences.positive_from
 #print axioms HasseCounting.Stack.Det.psum_difference
 #print axioms HasseCounting.Stack.SampleSweep.Clock.arithmeticFinish_tail
+#print axioms HasseCounting.Stack.Odometer.queryRoutine_exact
+#print axioms HasseCounting.Stack.Odometer.queryTicks_le
+#print axioms HasseCounting.Stack.Odometer.askTable_exact
+#print axioms HasseCounting.Stack.Odometer.nthTicks_le
+#print axioms HasseCounting.Stack.Odometer.coreOracle_exact
+#print axioms HasseCounting.Stack.Odometer.eqOracle_exact
+#print axioms HasseCounting.Stack.Odometer.askTicks_le
+#print axioms HasseCounting.Stack.Odometer.askOracle_exact
+#print axioms HasseCounting.Stack.Odometer.ExactOracle.swap

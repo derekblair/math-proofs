@@ -25,12 +25,27 @@ def queryExit : Row.State → Row.State ⊕ Bool
 /-- The comparison query as a routine whose exit is the answer. -/
 def queryRoutine : Routine (Mul.Wire Empty) Row.State Bool := routineOf Row.query queryExit
 
+/-- Address formation, the round trip to the bit and clearing the address. -/
+def queryTicks (n i j : ℕ) :=
+  let a := j+n*i
+  i*(2*n+3)+1+(2*a+2)+(a+1)
+
+theorem queryRoutine_exact (s : Store Empty) (I : Input) (i j : Fin I.n) :
+    Trace queryRoutine.prog (some (.inl .row))
+      (Row.store s (comparisonBits I) i.val I.n j.val 0) (some (.inr (I.ltTable i j)))
+      (Row.store s (comparisonBits I) 0 I.n 0 0) (queryTicks I.n i.val j.val) := by
+  exact routineOf_trace (fun l => by cases l <;> simp [queryExit,Row.query]) rfl rfl
+    (Row.query_trace s I i j).1
+
+theorem queryTicks_le (I : Input) (i j : Fin I.n) :
+    queryTicks I.n i.val j.val ≤ 5*I.n*I.n+3*I.n+4 :=
+  (Row.query_trace (fun k : Empty => k.elim) I i j).2
+
 theorem queryRoutine_trace (s : Store Empty) (I : Input) (i j : Fin I.n) :
     ∃ c ≤ 5*I.n*I.n+3*I.n+4, Trace queryRoutine.prog (some (.inl .row))
       (Row.store s (comparisonBits I) i.val I.n j.val 0) (some (.inr (I.ltTable i j)))
       (Row.store s (comparisonBits I) 0 I.n 0 0) c := by
-  obtain ⟨h,hc⟩ := Row.query_trace s I i j
-  exact ⟨_,hc,routineOf_trace (fun l => by cases l <;> simp [queryExit,Row.query]) rfl rfl h⟩
+  exact ⟨_,queryTicks_le I i j,queryRoutine_exact s I i j⟩
 
 variable {K : Type} [DecidableEq K]
 
@@ -82,20 +97,26 @@ the column stack `Ra`, clear both and push the answer on `R`. -/
 def askTable (Rf Wd Ra Rs Tb R : K) : Flow K :=
   .call (queryRoutine.onto (wireAt Rf Wd Ra Rs Tb)) .row fun d => put R d
 
+theorem askTable_exact {Rf Wd Ra Rs Tb R : K} (h : [Rf,Wd,Ra,Rs,Tb,R].Nodup) {I : Input}
+    (i j : Fin I.n) {s : Store K} (hf : s Rf = unary i.val) (hw : s Wd = unary I.n)
+    (ha : s Ra = unary j.val) (hs : s Rs = []) (ht : s Tb = comparisonBits I) :
+    Runs (askTable Rf Wd Ra Rs Tb R) s (s[Rf ↦ []][Ra ↦ []][R ↦ I.ltTable i j :: s R])
+      (queryTicks I.n i.val j.val + 1) := by
+  have h' := h
+  nodup_ne h'
+  have hn : [Rf,Wd,Ra,Rs,Tb].Nodup := by nodup_intro
+  have tr := queryRoutine_exact (fun k => k.elim) I i j
+  have tr' := Routine.onto_trace (wireRename hn) queryRoutine s tr
+  rw [embed_query hn s _ _ _ I.n _ hf hw ha hs ht,embed_query_done hn s _ _ I.n hw hs ht] at tr'
+  refine (Runs.call (k := fun d => put R d) tr' (put_runs R _ _)).congr ?_ rfl
+  simp [*]
+
 theorem askTable_runs {Rf Wd Ra Rs Tb R : K} (h : [Rf,Wd,Ra,Rs,Tb,R].Nodup) {I : Input}
     (i j : Fin I.n) {s : Store K} (hf : s Rf = unary i.val) (hw : s Wd = unary I.n)
     (ha : s Ra = unary j.val) (hs : s Rs = []) (ht : s Tb = comparisonBits I) :
     RunsLE (askTable Rf Wd Ra Rs Tb R) s (s[Rf ↦ []][Ra ↦ []][R ↦ I.ltTable i j :: s R])
       (5*I.n*I.n+3*I.n+5) := by
-  have h' := h
-  nodup_ne h'
-  have hn : [Rf,Wd,Ra,Rs,Tb].Nodup := by nodup_intro
-  obtain ⟨c,hc,tr⟩ := queryRoutine_trace (fun k => k.elim) I i j
-  have tr' := Routine.onto_trace (wireRename hn) queryRoutine s tr
-  rw [embed_query hn s _ _ _ I.n _ hf hw ha hs ht,embed_query_done hn s _ _ I.n hw hs ht] at tr'
-  refine (RunsLE.call (k := fun d => put R d) tr' ((put_runs R _ _).le le_rfl)).congr rfl ?_
-    (by omega)
-  simp [*]
+  exact (askTable_exact h i j hf hw ha hs ht).le (Nat.add_le_add_right (queryTicks_le I i j) 1)
 
 /-- Read the label numbers of the core entries named on `X` and `Y`, compare
 them in the table and push the answer on `R`. -/
@@ -129,40 +150,75 @@ theorem lessAt_vertex {I : Input} (cs : List (Vertex I)) {x y : ℕ} (hx : x < c
   rw [lessAt,List.getElem?_eq_getElem hx,List.getElem?_eq_getElem hy]
   exact Bool.decide_eq_true
 
+/-- Both seeks traverse just the entries preceding the digit. -/
+def nthTicks (l : List ℕ) (i : ℕ) := 2*seekTicks l i + (2*l.getD i 0+3)
+
+theorem nthTicks_le (l : List ℕ) (i : ℕ) (hi : i < l.length) :
+    nthTicks l i ≤ 2*(i*(2*l.sum+3+1)+i+2) + (2*l.sum+3) := by
+  rw [nthTicks,List.getD_eq_getElem _ _ hi]
+  have seek := seekTicks_le l i
+  have cell := le_sum_of_mem (List.getElem_mem hi)
+  omega
+
+def coreTicks (n : ℕ) (l : List ℕ) (x y : ℕ) :=
+  nthTicks l x + (nthTicks l y + (queryTicks n (l.getD x 0) (l.getD y 0) + 1))
+
 /-- The oracle answers `lessAt cs` for all entries below the length of `cs`. -/
-theorem coreOracle_spec {C X Y C' I' T Rf Wd Ra Rs Tb R : K}
+theorem coreOracle_exact {C X Y C' I' T Rf Wd Ra Rs Tb R : K}
     (h : [C,X,Y,C',I',T,Rf,Wd,Ra,Rs,Tb,R].Nodup) {I : Input} (cs : List (Vertex I)) :
-    Oracle (coreOracle C X Y C' I' T Rf Wd Ra Rs Tb R) X Y R (lessAt cs)
+    ExactOracle (coreOracle C X Y C' I' T Rf Wd Ra Rs Tb R) X Y R (lessAt cs)
       (OracleOk C C' I' T Rf Wd Ra Rs Tb (ids cs) I) cs.length
-      (2*(2*(cs.length*(2*(ids cs).sum+3+1)+cs.length+2)+(2*(ids cs).sum+3)) +
-        (5*I.n*I.n+3*I.n+4) + 1) := by
+      (coreTicks I.n (ids cs)) := by
   have h' := h
   nodup_ne h'
   intro s x y hx hy ⟨hC,hC',hI',hT,hRf,hWd,hRa,hRs,hTb⟩ hX hY
   have hl : (ids cs).length = cs.length := List.length_map _
   -- the label number of entry `x`
   have g1 : NthRegs C X Rf C' I' T := by constructor <;> assumption
-  have r1 := nth_runs g1 (ids cs) x (by rw [hl]; exact hx) hC hX hC' hI' hT
+  have r1 := nth_exact g1 (ids cs) x (by rw [hl]; exact hx) hC hX hC' hI' hT
   rw [hRf,List.append_nil] at r1
   let s1 := s[Rf ↦ unary (ids cs)[x]]
   -- the label number of entry `y`
   have g2 : NthRegs C Y Ra C' I' T := by constructor <;> assumption
-  have r2 := nth_runs g2 (ids cs) y (by rw [hl]; exact hy) (s := s1) (by simp [s1, *])
+  have r2 := nth_exact g2 (ids cs) y (by rw [hl]; exact hy) (s := s1) (by simp [s1, *])
     (by simp [s1, *]) (by simp [s1, *]) (by simp [s1, *]) (by simp [s1, *])
   rw [show s1 Ra = [] by simp [s1, *],List.append_nil] at r2
   let s2 := s1[Ra ↦ unary (ids cs)[y]]
   -- the table entry
   have hn : [Rf,Wd,Ra,Rs,Tb,R].Nodup := by nodup_intro
-  have r3 := askTable_runs hn cs[x].id cs[y].id (s := s2) (by simp [s2,s1,ids, *])
+  have r3 := askTable_exact hn cs[x].id cs[y].id (s := s2) (by simp [s2,s1,ids, *])
     (by simp [s2,s1, *]) (by simp [s2,s1,ids, *]) (by simp [s2,s1, *]) (by simp [s2,s1, *])
   rw [← lessAt_vertex cs hx hy] at r3
-  refine (r1.seq (r2.seq r3)).congr rfl ?_ ?_
+  refine (r1.seq (r2.seq r3)).congr ?_ ?_
   · funext k
     simp only [s2,s1,Function.update_apply]
     split_ifs <;> simp_all
-  · have e1 := Nat.mul_le_mul_right (2*(ids cs).sum+3+1) hx.le
-    have e2 := Nat.mul_le_mul_right (2*(ids cs).sum+3+1) hy.le
-    omega
+  · rw [coreTicks,nthTicks,nthTicks,List.getD_eq_getElem _ _ (show x < (ids cs).length by omega),
+      List.getD_eq_getElem _ _ (show y < (ids cs).length by omega)]
+    simp only [ids,List.getElem_map]
+
+theorem coreOracle_spec {C X Y C' I' T Rf Wd Ra Rs Tb R : K}
+    (h : [C,X,Y,C',I',T,Rf,Wd,Ra,Rs,Tb,R].Nodup) {I : Input} (cs : List (Vertex I)) :
+    Oracle (coreOracle C X Y C' I' T Rf Wd Ra Rs Tb R) X Y R (lessAt cs)
+      (OracleOk C C' I' T Rf Wd Ra Rs Tb (ids cs) I) cs.length
+      (2*(2*(cs.length*(2*(ids cs).sum+3+1)+cs.length+2)+(2*(ids cs).sum+3)) +
+        (5*I.n*I.n+3*I.n+4) + 1) := by
+  intro s x y hx hy ok hX hY
+  refine (coreOracle_exact h cs s x y hx hy ok hX hY).le ?_
+  have hl : (ids cs).length = cs.length := List.length_map _
+  have bx := nthTicks_le (ids cs) x (by omega)
+  have by' := nthTicks_le (ids cs) y (by omega)
+  have q := queryTicks_le I cs[x].id cs[y].id
+  have ex : (ids cs).getD x 0 = cs[x].id.val := by
+    rw [List.getD_eq_getElem _ _ (show x < (ids cs).length by omega)]
+    simp [ids]
+  have ey : (ids cs).getD y 0 = cs[y].id.val := by
+    rw [List.getD_eq_getElem _ _ (show y < (ids cs).length by omega)]
+    simp [ids]
+  rw [coreTicks,ex,ey]
+  have e1 := Nat.mul_le_mul_right (2*(ids cs).sum+3+1) hx.le
+  have e2 := Nat.mul_le_mul_right (2*(ids cs).sum+3+1) hy.le
+  omega
 
 /-- The order sweep over the index tuples of the input's core, on the table
 oracle. The stacks that the sweep writes must avoid the oracle's own stacks. -/
@@ -229,17 +285,21 @@ theorem steady_holds {regs : List K} {l : List (K × List Bool)} (h : ∀ e ∈ 
   exact hOk e he
 
 /-- Equality of two unary numbers, by comparison. -/
-theorem eqOracle {X Y X' Y' R : K} (h : [X,Y,X',Y',R].Nodup) (dm : ℕ) :
-    Oracle (cmpFlow X Y X' Y' R (· == .eq)) X Y R (fun a b => decide (a = b))
-      (Holds [(X',[]),(Y',[])]) dm (3*dm+3) := by
+theorem eqOracle_exact {X Y X' Y' R : K} (h : [X,Y,X',Y',R].Nodup) (dm : ℕ) :
+    ExactOracle (cmpFlow X Y X' Y' R (· == .eq)) X Y R (fun a b => decide (a = b))
+      (Holds [(X',[]),(Y',[])]) dm (fun x y => 3*min x y+3) := by
   intro s x y hx _ hOk hX hY
   have h' := h
   nodup_ne h'
   have g : CmpRegs X Y X' Y' R := by constructor <;> assumption
-  refine ((cmpFlow_runs g _ hX hY (hOk (X',[]) (by simp)) (hOk (Y',[]) (by simp))).le le_rfl).congr rfl
-    (by simp only [compare_eq_eq]) ?_
-  have := min_le_left x y
-  omega
+  exact (cmpFlow_runs g (· == .eq) hX hY (hOk (X',[]) (by simp)) (hOk (Y',[]) (by simp))).congr
+    (by simp only [compare_eq_eq]) rfl
+
+theorem eqOracle {X Y X' Y' R : K} (h : [X,Y,X',Y',R].Nodup) (dm : ℕ) :
+    Oracle (cmpFlow X Y X' Y' R (· == .eq)) X Y R (fun a b => decide (a = b))
+      (Holds [(X',[]),(Y',[])]) dm (3*dm+3) := by
+  intro s x y hx hy ok hX hY
+  exact (eqOracle_exact h dm s x y hx hy ok hX hY).le (by have := min_le_left x y; omega)
 
 /-- The table entry of two label numbers, false out of range. -/
 def tableAt (I : Input) (a b : ℕ) : Bool :=
@@ -253,9 +313,19 @@ def ask (X Y Rf Wd Ra Rs Tb T R : K) : Flow K :=
 def tableReady (Rf Wd Ra Rs Tb T : K) (I : Input) : List (K × List Bool) :=
   [(Rf,[]),(Wd,unary I.n),(Ra,[]),(Rs,[]),(Tb,comparisonBits I),(T,[])]
 
-theorem askOracle {X Y Rf Wd Ra Rs Tb T R : K} (h : [X,Y,Rf,Wd,Ra,Rs,Tb,T,R].Nodup) (I : Input) :
-    Oracle (ask X Y Rf Wd Ra Rs Tb T R) X Y R (tableAt I) (Holds (tableReady Rf Wd Ra Rs Tb T I))
-      I.n (5*I.n*I.n+7*I.n+9) := by
+def askTicks (n x y : ℕ) :=
+  (2*x+2) + ((2*y+2) + (queryTicks n x y + 1))
+
+theorem askTicks_le (I : Input) {x y : ℕ} (hx : x < I.n) (hy : y < I.n) :
+    askTicks I.n x y ≤ 5*I.n*I.n+7*I.n+9 := by
+  have bound : queryTicks I.n x y ≤ 5*I.n*I.n+3*I.n+4 :=
+    queryTicks_le I ⟨x,hx⟩ ⟨y,hy⟩
+  unfold askTicks
+  omega
+
+theorem askOracle_exact {X Y Rf Wd Ra Rs Tb T R : K} (h : [X,Y,Rf,Wd,Ra,Rs,Tb,T,R].Nodup) (I : Input) :
+    ExactOracle (ask X Y Rf Wd Ra Rs Tb T R) X Y R (tableAt I) (Holds (tableReady Rf Wd Ra Rs Tb T I))
+      I.n (askTicks I.n) := by
   intro s x y hx hy hOk hX hY
   have hf : s Rf = [] := hOk (Rf,[]) (by simp [tableReady])
   have hw : s Wd = unary I.n := hOk (Wd,unary I.n) (by simp [tableReady])
@@ -272,16 +342,26 @@ theorem askOracle {X Y Rf Wd Ra Rs Tb T R : K} (h : [X,Y,Rf,Wd,Ra,Rs,Tb,T,R].Nod
     (by simp [*])
   rw [Function.update_of_ne ‹Y ≠ Rf›,Function.update_of_ne ‹Ra ≠ Rf›,hY,ha,reverse_unary,
     List.append_nil] at r2
-  have r3 := askTable_runs (Rf := Rf) (Wd := Wd) (Ra := Ra) (Rs := Rs) (Tb := Tb) (R := R)
+  have r3 := askTable_exact (Rf := Rf) (Wd := Wd) (Ra := Ra) (Rs := Rs) (Tb := Tb) (R := R)
     (by nodup_intro) ⟨x,hx⟩ ⟨y,hy⟩ (s := s[Rf ↦ unary x][Ra ↦ unary y]) (by simp [*])
     (by simp [*]) (by simp [*]) (by simp [*]) (by simp [*])
-  refine ((r1.le le_rfl).seq ((r2.le le_rfl).seq r3)).congr rfl ?_ ?_
+  refine (r1.seq (r2.seq r3)).congr ?_ ?_
   · have e : tableAt I x y = I.ltTable ⟨x,hx⟩ ⟨y,hy⟩ := by simp [tableAt,hx,hy]
     rw [e]
     funext k
     chain_at k [R,Ra,Rf]
-  · simp only [length_unary]
-    omega
+  · simp only [length_unary,askTicks]
+
+theorem askOracle {X Y Rf Wd Ra Rs Tb T R : K} (h : [X,Y,Rf,Wd,Ra,Rs,Tb,T,R].Nodup) (I : Input) :
+    Oracle (ask X Y Rf Wd Ra Rs Tb T R) X Y R (tableAt I) (Holds (tableReady Rf Wd Ra Rs Tb T I))
+      I.n (5*I.n*I.n+7*I.n+9) := by
+  intro s x y hx hy ok hX hY
+  exact (askOracle_exact h I s x y hx hy ok hX hY).le (askTicks_le I hx hy)
+
+theorem ExactOracle.swap {Q : Flow K} {X Y R : K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop}
+    {dm : ℕ} {cq : ℕ → ℕ → ℕ} (h : ExactOracle Q X Y R rel Ok dm cq) :
+    ExactOracle Q Y X R (fun a b => rel b a) Ok dm (fun a b => cq b a) :=
+  fun s x y hx hy hOk hY hX => h s y x hy hx hOk hX hY
 
 omit [DecidableEq K] in
 /-- Stack contents that hold in one store hold in any store that agrees on the listed stacks. -/
