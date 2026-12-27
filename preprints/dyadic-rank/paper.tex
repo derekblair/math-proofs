@@ -6306,7 +6306,8 @@ from the same old modulus. With representatives in $[0,q)$ use
  x'_i=x_i+m d_i,\qquad m'=mq.
 \]
 The product $mq$ is computed once outside the map over $I$.
-Each digit calculation still includes a reciprocal.
+In this reference schedule each digit still includes a reciprocal.
+Section 121 moves the common part of the digit outside the map.
 
 \head{Projection to a scalar run.}
 Let $F$ be the CRT step charge of Section 17. The wide
@@ -6321,9 +6322,9 @@ induction on the processed suffix, even when $I$ is empty.
 After processing the last $j$ primes, $m$ is their product,
 $m<2^{bj+1}\le 2^K$ and $0\le x_i<m$. At every processed prime
 $x_i$ represents $z_i+B$. At the last cut, $0\le z_i+B\le 2B<m$,
-so decoding $x_i$ returns $z_i$ in $K$ columns. The private
-reconstruction charge is exactly $k(F-U)+K$ per coordinate
-(\code{cut\_width}, \code{decode\_spec}).
+so decoding $x_i$ returns $z_i$ in $K$ columns
+(\code{cut\_width}). The reference schedule charges
+$k(F-U)+K$ private columns per coordinate.
 
 \head{Restart.}
 The bank contains the first $k-j$ codes. Induct on that length.
@@ -6362,11 +6363,11 @@ its register port once. Distribution to the arithmetic units is
 outside this count.
 
 \head{Comparison at fixed widths.}
-Combining Sections 117 and 118 gives the joint bound
+With the reference digit charge of Section 118 the bound is
 \[
  J_s=P+S+kG+kU+s\big(kC+k(F-U)+K\big)+T(s)
 \]
-(\code{jointSolve\_spec}). The part independent of $s$ is
+for $s\ge1$. The part independent of $s$ is
 \[
  R=P+S+kG+kU+T_0+(2k+1)K.
 \]
@@ -6441,9 +6442,197 @@ The copies wrote 967 payload bits at a charge of $3\,925$.
 The largest register reservation was $6\,836$ bits.
 
 Sections 117--120 are \textbf{PARTIAL}. The Lean sources are
-\textbf{UNVERIFIED}. The field queries still scale with support
-size. Fast simultaneous evaluation, support enumeration, masks,
-distribution within each round, physical memory and control,
-and the end-to-end bit bound remain open.
+\textbf{UNVERIFIED}. Sections 121--124 refine the reference
+charges and reduce the set of pins for some inputs.
+\endgroup
+
+\page{One reciprocal for the whole round}
+\begingroup\small
+In Section 118 both $B$ and the old modulus $m$ are independent
+of the coordinate. At a prime $q$ form
+\[
+             a=B\bmod q,\qquad u=(m\bmod q)^{-1}\bmod q .
+\]
+The processed primes are pairwise coprime to $q$, so $u$ exists.
+The width proof at this cut gives $m<2^K$ and $B<2^K$.
+Compute the two reductions and the reciprocal once. Each private
+unit reduces $x_i$ and forms $(y_i+a-x_i)u\bmod q$. Only after
+the digits have received the old $m$ may the register take $mq$.
+
+\head{Counting columns.}
+Put $L=4(b+1)K$ and $W=4(b+1)b$. A reduction costs $L$,
+a field product costs $W$ and powering for the reciprocal costs
+$2bW$. Write $E=2L+2bW$. Together with $U$ from Section 118,
+the common arithmetic takes $E+U$ columns. Private work takes
+\[
+ F-E-U=L+4(b+1)+2W+2Kb+K .
+\]
+Indeed, subtraction includes a product by $q-1$. The other product
+uses $u$. The last two terms multiply the digit by $m$ and add
+the result to $x_i$.
+
+\head{Scalar comparison.}
+The split reorders the additions of the column counts without
+changing the word operations that form a digit
+(\code{digit\_split}). Adding the common columns back to one
+private tally gives the scalar step including its full charge.
+Induction on the processed suffix gives $j(E+U)$ common columns
+after $j$ updates, and the projection to every coordinate agrees
+with scalar reconstruction (\code{scan\_spec}).
+The decoder therefore returns the original signed target with
+private charge $k(F-E-U)+K$ (\code{decode\_spec}).
+
+\head{Extra copies.}
+The four shared inputs of the private units are $m,q,a,u$.
+They take $D_0=K+(b+1)+b+b$ bits. The extra bit on $q$ preserves
+the case $q=2^b$. For $s\ge1$ feed a bit to one unit directly, or
+split it and recurse on the remaining units. This takes $s-1$
+binary forks per bit. The outputs at every cut are the four
+required words (\code{round\_lines}). This prices distribution
+beyond one private unit. Internal wiring is still separate.
+\endgroup
+
+\page{Which signed pins can share an answer?}
+\begingroup\small
+\head{An early exit.}
+Let $h=p+2$. Reuse the magnitudes tested in Section 116.
+For each role take the disjunction of its $n$ nonzero flags,
+starting at false. Conjoin the $h$ results starting with the
+fixed shape bit $[h\le n]$. Charge $h(n+1)+1$ gates and branch
+units, including one final branch.
+
+A nonzero summand gives an injection of the $h$ roles into the
+host. Its endpoints differ, its middle images are distinct and
+they avoid the endpoints. Moreover, the weight at every image
+is nonzero. A failed test therefore makes every entry zero
+(\code{guard\_zero}). This conclusion also covers a nonempty
+input support. It uses no test on the signed total.
+
+\head{Exchanging middle roles.}
+For two middle rows $v,w$ write $v\sim w$ if
+\[
+                 v(x)w(y)=v(y)w(x)\quad\text{for all }x,y .
+\]
+Fix both endpoints and exchange the images of the two roles.
+This involution preserves distinctness, endpoint exclusions and
+both directed edge conditions. All other factors stay in place.
+The displayed equality preserves the product of the two remaining
+factors. Restricting the first role to a vertex before the exchange
+restricts the second role to that same vertex afterwards. Hence
+the signed profiles coincide entry by entry
+(\code{entry\_middle\_cross}). No division or rescaling of the
+answer is needed. The endpoints keep their own rows.
+
+\head{Choosing one representative.}
+The relation is reflexive and symmetric. If $v\sim w$ and
+$w\sim z$, choose $a$ with $w(a)\ne0$. Then
+\[
+ w(a)v(x)z(y)=v(a)w(x)z(y)=v(a)w(y)z(x)=w(a)v(y)z(x).
+\]
+Cancel $w(a)$ over the integers. The guard ensures such an $a$
+exists. A zero row would match every row, so omitting this
+hypothesis could invalidate transitivity. Choose the least
+matching middle index in each class. Matching roles have the
+same representative, and every representative selects itself
+(\code{leader\_eq}, \code{rowKey\_fixed}).
+
+For example, $(2,-2,2,2)$ and $(3,-3,3,3)$ share a profile.
+Neither is an integer multiple of the other.
+\endgroup
+
+\page{Comparing the rows and gathering the pins}
+\begingroup\small
+\head{One pivot per row.}
+Choose a nonzero position $a$ of $v$ from its carry flags.
+To test $v\sim w$, compare $v(a)w(x)$ with $v(x)w(a)$ for each
+$x$. Multiplying the desired identity at $x,y$ by $v(a)$ and
+using both comparisons makes its two sides equal. Cancel $v(a)$
+to conclude (\code{cross\_pivot}). The comparisons use the
+original integers. Testing proportionality at one screened
+prime could identify different integer rows.
+
+For $\ell$ as in Section 119, each product magnitude is less
+than $2^{2\ell}$. Two ripple additions per multiplier bit use
+$4\ell^2$ columns per product. Test each product for zero in
+$2\ell$ columns before interpreting the sign. Compare the two
+magnitudes in both directions with the carry comparator and
+require equal signs. The two products, zero tests and comparisons
+therefore cost $8\ell^2+8\ell$ columns per position
+(\code{crossTest\_spec}). Over all ordered pairs of middle rows,
+including the diagonal, reserve
+\[
+                      X=p^2 n(8\ell^2+8\ell).
+\]
+
+\head{A stable list.}
+In the fixed coordinate order keep a pin if its weight is nonzero
+and its role is its own representative. Read a flag and reserve
+one read and one write of an $a_0$-bit identifier per position,
+where $a_0=\lceil\log_2(hn+1)\rceil$. This costs
+$L_0=hn(2a_0+1)$. Filtering a list without repetitions gives
+a list without repetitions. Its length $s'$ is the size of the
+selected set (\code{keyPass\_spec}). An accepted input retains
+at least one first-endpoint pin. Also $s'\le s$, strictly if two
+distinct middle rows match. Indeed, both have active positions
+and only one can be the common representative (\code{keys\_lt}).
+
+For each output look up its representative at the same vertex,
+returning zero if the key is absent. Idempotence implies an absent
+representative pin has zero input weight. Its entry is zero, and
+the exchange argument gives the same value at the requested role
+(\code{expandKeys\_eq}). This accounts for the logical list pass.
+Pivot selection, the representative table, flag construction
+beyond the guard and physical lookups still need costs.
+\endgroup
+
+\page{Cost of the reduced signed profile}
+\begingroup\small
+\head{Joint budget.}
+At $s'\ge1$ the two common reductions and reciprocal save
+$k(s'-1)E$ columns relative to Section 119 on the same keys.
+Distribution adds $k(s'-1)D_0$ forks. Since $K\ge2b+1$ we have
+$E>D_0$ (\code{seed\_covers\_bus}). In the convention of adding
+these schedule units, put
+\[
+                       R'=R+k(E-D_0).
+\]
+Thus the new joint bound plus $(s'-1)R'$ equals $s'J_1$,
+which is at most $s'J$ (\code{limit\_saving}, \code{jointBudget\_le}).
+
+Write $Q'=Q+h(n+1)+1$ on rejection, and add $X+L_0$ on
+acceptance. Retain the full probe allowance $Q$. Set $s'=0$
+on rejection and skip the host, comparison table and solve.
+For the charge $Y'$ before the output copy this gives
+\[
+                  Y'+\max(0,s'-1)R'\le Q'+s'J .
+\]
+All rows sum to the signed total. Section 120's copy charge
+still applies to all $hn$ entries, including restored ones
+(\code{compactProfile\_spec}, \code{writeCompact\_spec}).
+
+\head{Finite checks.}
+The nine examples in Section 120 and five further examples gave
+the following counts. Six inputs failed the guard. Three of the
+eight accepted inputs had fewer pins by symmetry. All 164 entries
+and 48 row sums agreed with direct enumeration. The joint baseline
+uses the full support of every nonempty input.
+\begin{center}
+\begin{tabular}{lrr}
+ & Section 119 & Reduced\\ \hline
+Pins & 134 & 89\\
+Host openings & 137 & 103\\
+Field queries & $1\,822$ & $1\,288$\\
+CRT reciprocals & $1\,822$ & 103
+\end{tabular}
+\end{center}
+Holding the 89 selected pins fixed, the earlier CRT charge was
+$77\,612\,377$ columns. Sharing used $29\,163\,177$ columns
+including decode and $311\,422$ extra forks. These are schedule
+counts. With no matching rows the tests can add work.
+
+Sections 121--124 are \textbf{PARTIAL} and the Lean sources
+are \textbf{UNVERIFIED}. Fast simultaneous field evaluation,
+mask construction, staging, physical storage and control,
+unconditional projection rates and end-to-end bit time remain open.
 \endgroup
 \end{document}
