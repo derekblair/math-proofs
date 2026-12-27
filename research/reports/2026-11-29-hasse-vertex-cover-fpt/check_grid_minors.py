@@ -149,23 +149,33 @@ def check_grouping():
     return 2**d
 
 
+def isolated_sweep(M, c, W, P, seed=0):
+    """Read the two outputs of the isolated machine and check restoration."""
+    m = GridMinorMachine([], 5_000_000)
+    table = [bool((P(q, p) >> bit) & 1)
+             for p in range(c) for q in range(M) for bit in range(W+1)]
+    m.stacks.update(Mz=[True]*M, Cn=[True]*c, wid=[True]*(W+1),
+                    Ptab=table[::-1], Bad=[True]*seed)
+    expected = m.contents()
+    m.run(("minors",))
+    bad = len(m.stacks["Bad"])
+    assert bad >= seed
+    if bad:
+        expected["Bad"] = [True]*bad
+    assert m.contents() == expected
+    return m.clock, bad-seed
+
+
 def simulate():
     """Interpret the actual sweep, including wraps and repeated failures."""
     cases = 0
     for M, c in [(0, 0), (2, 0), (1, 2), (2, 2), (3, 1), (3, 2), (2, 3)]:
         for W in (0, 3):
             for P in (lambda q, p: 0, lambda q, p: (q+1)**(p+1)-3):
-                m = GridMinorMachine([], 5_000_000)
-                table = [bool((P(q, p) >> bit) & 1)
-                         for p in range(c) for q in range(M) for bit in range(W+1)]
-                m.stacks.update(Mz=[True]*M, Cn=[True]*c, wid=[True]*(W+1),
-                                Ptab=table[::-1], Bad=[True])
-                expected = m.contents()
+                clock, observed = isolated_sweep(M, c, W, P, seed=1)
                 bits, failures = minors_extra(M, c, W, P)
-                expected["Bad"] += [True]*failures
-                m.run(("minors",))
-                assert m.contents() == expected
-                assert m.clock == minors_base(M, c, W) + bits + failures
+                assert observed == failures
+                assert clock == minors_base(M, c, W) + bits + failures
                 cases += 1
     return cases
 

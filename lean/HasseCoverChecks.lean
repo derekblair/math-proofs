@@ -1144,6 +1144,12 @@ def filterClock (i W c G : ℕ) (D B : List (List ℤ)) : IO Unit := do
 /-- Use the controller's layout on the full sparse store. No grid width,
 point count, tables or mask bits are supplied to the program. -/
 def gridClocks : IO Unit := do
+  for W in List.range 7 do
+    for j in List.range (2^(W+1)) do
+      let x := (j : ℤ) - 2^W
+      for d in [0,1,11] do
+        unless Minor.inspection (W+d) x == Minor.inspection W x + d * Minor.negative x do
+          throw <| IO.userError "widening changed a signed inspection charge"
   for n in List.range 6 do
     let cells : Replay.Cells Bus := [(layout .Nv, unary n), (layout .H, [])]
     let G := Layout.points 0 n

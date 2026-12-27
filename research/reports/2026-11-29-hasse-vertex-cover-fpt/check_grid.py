@@ -13,7 +13,7 @@ from os.path import commonprefix
 import check_flow as flow
 import check_interpolation as interp
 from check_grid_det import popcount
-from check_grid_minors import GridMinorMachine, minors_base, minors_extra
+from check_grid_minors import GridMinorMachine, isolated_sweep, minors_base, minors_extra
 from check_grid_setup import TableMachine, dimensions, setup_programs, setup_ticks
 from check_lagrange import cost, reader
 from check_width import primitive
@@ -207,10 +207,22 @@ def filter_program():
             (".seq", flow.program("times", arguments=("G", "G'", step)), primitive("dropAll", "Ptab")))
 
 
+def measured_filter(W, G, D, B):
+    """Reassemble the filter clock using fresh four-stack machines."""
+    M, c = len(D), len(D[0])
+    ticks, mask = 4*c*M*(W+1) + 6, []
+    for t in range(1, G+1):
+        m, bad = isolated_sweep(M, c, W, lambda i, j: D[i][j]+t*B[i][j])
+        ticks += (c*M*(25*(W+1)+23)+2) + m + 2 + (bad+1) + 2
+        mask.append(bad == 0)
+    return ticks, mask[::-1]
+
+
 def simulate():
     """Test all ten predictions independently on small Boolean stacks."""
     sizes, tables = setup_programs()
     program = filter_program()
+    visits = 0
 
     def run(initial, clock, mask):
         m = GridMinorMachine([], 1_000_000)
@@ -229,13 +241,20 @@ def simulate():
         _, _, W, G = dimensions(0, n)
         assert initial == {k: [True]*v for k, v in
                            [(".size", n), ("G", G), ("wid", W+1), ("Mz", 2)] if v}
-        run(initial, grid_interval(0, n)[0]-m.clock, [True]*G)
+        split = measured_filter(W, G, [[], []], [[], []])
+        assert split == (grid_interval(0, n)[0]-m.clock, [True]*G)
+        visits += G
+        run(initial, *split)
     for W, G, D, B in PROBES:
         def table(rows):
             return [bool((x >> j) & 1) for col in zip(*rows) for x in col for j in range(W+1)]
 
+        split = measured_filter(W, G, D, B)
+        assert split == filter_ticks(W, G, D, B)
+        visits += G
         run(dict(Mz=[True]*len(D), Cn=[True]*len(D[0]), wid=[True]*(W+1),
-                 G=[True]*G, Dt=table(D), Bt=table(B)), *filter_ticks(W, G, D, B))
+                 G=[True]*G, Dt=table(D), Bt=table(B)), *split)
+    return visits
 
 
 def predictions():
@@ -253,7 +272,7 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
     check_source()
-    simulate()
+    print(f"Matched {simulate()} isolated minor sweeps with ten unsplit filter runs.")
     print(*predictions(), sep="\n")
     print(f"Checked all minor orientations at {check_corrections()} points.")
     low, high, failures = grid_interval(2, 3)
