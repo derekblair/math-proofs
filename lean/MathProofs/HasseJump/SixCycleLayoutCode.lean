@@ -72,6 +72,12 @@ def startCode (lo : ℕ → ℕ) (r : Raw) (v : ℕ) :=
   bif decide (i < r.1) then lo i * (r.2.length+1)
   else max (lo e.1) (lo e.2) * (r.2.length+1) + k
 
+/-- End of the last block for an old vertex. Private vertices have
+singleton intervals, so the start already gives their end. -/
+def stopCode (lo hi : ℕ → ℕ) (r : Raw) (v : ℕ) :=
+  bif decide (v/2 < r.1) then hi (v/2) * (r.2.length+1) + r.2.length
+  else startCode lo r v
+
 def colourCode (k : ℕ) (name : ℕ → ℕ) (n v : ℕ) :=
   let i := v / 2
   bif decide (i < n) then 1 + 2 * name i + v%2
@@ -119,6 +125,22 @@ theorem startCode_eq (lo : ℕ → ℕ) (ok : ∀ v : Fin x.n, lo v.val = A.lo v
       have := Bool.toNat_le a
       omega
     rw [decide_eq_false ge,Bool.cond_false,pos,x.edge_at e,ok e.val.1,ok e.val.2] <;> rfl
+
+theorem stopCode_eq (lo hi : ℕ → ℕ) (begins : ∀ v : Fin x.n, lo v.val = A.lo v)
+    (ends : ∀ v : Fin x.n, hi v.val = A.hi v)
+    (v : Fin x.target.N) : stopCode lo hi x.raw v.val = (x.windows A).hi v := by
+  rw [stopCode,x.startCode_eq A lo begins v]
+  obtain ⟨⟨i,b⟩,rfl⟩ := x.numbering.surjective v
+  have len : x.raw.2.length = x.edges.length := List.length_map _
+  rw [(x.halves (i,b)).1,len,show x.raw.1 = x.n from rfl]
+  change (bif decide (x.slot i < x.n) then hi (x.slot i) * (x.edges.length+1) + x.edges.length
+    else beginTime x.graph A x.arcIndex (x.numbering.symm (x.numbering (i,b))).1) =
+    endTime x.graph A x.arcIndex (x.numbering.symm (x.numbering (i,b))).1
+  rw [Equiv.symm_apply_apply]
+  rcases i with u | ⟨e,a⟩
+  · rw [show x.slot (.inl u) = u.val from rfl,decide_eq_true u.isLt,Bool.cond_true,ends] <;> rfl
+  · have ge : ¬ x.slot (.inr (e,a)) < x.n := by rw [slot]; omega
+    rw [decide_eq_false ge,Bool.cond_false] <;> rfl
 
 theorem colourCode_eq (k : ℕ) (f : K → ℕ) (name : ℕ → ℕ)
     (ok : ∀ v : Fin x.n, name v.val = f (A.key v)) (v : Fin x.target.N) :

@@ -26,7 +26,7 @@ private theorem pts_later (l : PTS M Q) (u : PTS M V) :
     PTS M fun a => max (Q a) (V a) :=
   (l.add (u.sub l)).of_eq fun _ => by omega
 
-private theorem pts_start {R : A → Raw} (q : PTS M Q) (r : PTS M R) (v : PTS M V) :
+theorem pts_start {R : A → Raw} (q : PTS M Q) (r : PTS M R) (v : PTS M V) :
     PTS M fun a => startCode (begins (Q a)) (R a) (V a) := by
   have i := v.div (PTS.const 2)
   have k := (i.sub r.fst').div (PTS.const 2)

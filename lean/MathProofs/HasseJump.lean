@@ -271,3 +271,7 @@ import MathProofs.HasseJump.BagTape
 import MathProofs.HasseJump.BagOutput
 import MathProofs.HasseJump.BagOutputCost
 import MathProofs.HasseJump.ThinFeedback
+import MathProofs.HasseJump.PathBags
+import MathProofs.HasseJump.PathBagsCost
+import MathProofs.HasseJump.ThinPathBags
+import MathProofs.HasseJump.ThinPathCost
