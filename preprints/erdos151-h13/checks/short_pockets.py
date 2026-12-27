@@ -27,6 +27,12 @@ most two except for (0,0,3,3). Normalize the matchings AB, AC and AD
 to the identity, join the local data along shared relations and check
 the graph on all 22 vertices. On the surviving 26-vertex graphs the
 seven rows required by the deleted vertex fail the pair test of §161.
+
+The last test treats the special case of exactly 80 edges with all six
+pair vertices in an independent seven outside the four marks. There
+are no pair-to-pair edges, the gaps sum to eight and some private
+vertex misses all six pair vertices. Sort equal gaps by decreasing x.
+As before, the four gaps are freely permuted by permuting the marks.
 """
 from collections import Counter, defaultdict
 from functools import lru_cache
@@ -181,20 +187,21 @@ def transpose(row):
     return tuple(sum(1 << i for i, mask in enumerate(row) if mask >> j & 1) for j in range(4))
 
 
-def fourth_edges(ac, ad, bc, bd):
-    """In the exceptional case (0,0,3,3) both remaining gaps equal three."""
-    ca, da, cb, db = map(transpose, (ac, ad, bc, bd))
-    choices = [(i, j) for i, j in product(range(4), repeat=2)
-               if not (ca[i] & da[j] or cb[i] & db[j])]
-    # The remaining triples have x+2y=27, hence x<=19.
-    limit = 19-max(sum(map(int.bit_count, row)) for row in (ac+ad, bc+bd))
-    for n in range(4, min(len(choices), limit)+1):
-        for edges in combinations(choices, n):
-            row = [0]*4
-            for i, j in edges:
-                row[i] |= 1 << j
-            if all(row) and any(all(mask >> j & 1 for mask, j in zip(row, p)) for p in PERMS):
-                yield tuple(row)
+@lru_cache(10000)
+def fourth_edges(bits):
+    """Enumerate every allowed CD relation containing a perfect matching."""
+    masks = set()
+    for p in PERMS:
+        matching = sum(1 << (4*i+j) for i, j in enumerate(p))
+        if not matching & ~bits:
+            extra = bits ^ matching
+            subset = extra
+            while True:
+                masks.add(subset | matching)
+                if not subset:
+                    break
+                subset = (subset-1) & extra
+    return [tuple(mask >> (4*i) & 15 for i in range(4)) for mask in sorted(masks)]
 
 
 def pockets(n, edges):
@@ -212,6 +219,36 @@ def remaining(edges, budget):
     graph = pockets(3, edges)
     x = sum(map(int.bit_count, graph))//2
     return [(masks, x+2*y-24) for masks, y in contacts(graph, (24+budget-x)//2)]
+
+
+@lru_cache(None)
+def normalize(row):
+    """Number the second side by its partners in a perfect matching."""
+    k = next(i for i, p in enumerate(PERMS) if all(mask >> j & 1 for mask, j in zip(row, p)))
+    rename = RENAME[PERMS.index(INVERSE[k])]
+    return tuple(rename[m] for m in row), k
+
+
+@lru_cache(100000)
+def renumber(row, h, j):
+    rename = RENAME[PERMS.index(INVERSE[j])]
+    return tuple(rename[row[i]] for i in PERMS[h])
+
+
+def lookup(tables):
+    @lru_cache(60000)
+    def fixed(bc, bd, cd, gap):
+        # Number C and D afresh relative to B, then return the three
+        # contact masks in the original numbering.
+        a, h = normalize(bc)
+        b, j = normalize(bd)
+        edges = (a, b, renumber(cd, h, j))
+        if gap <= 2:
+            masks = tables[gap].get(edges, ())
+        else:
+            masks = [m for m, g in remaining(edges, gap) if g == gap]
+        return [(x, RENAME[h][y], RENAME[j][z]) for x, y, z in masks]
+    return fixed
 
 
 def outside(graph, groups):
@@ -276,11 +313,11 @@ def seven_rows(graph):
     return visit(signatures, 7)
 
 
-def test_edges(graph, budget, counts):
+def test_edges(graph, budget, counts, limit):
     # An edge between two pair vertices requires disjoint traces.
     choices = [(16+i, 16+j) for i, j in combinations(range(6), 2)
                if set(PAIRS[i]).isdisjoint(PAIRS[j])]
-    assert sum(map(int.bit_count, graph))//2 == 51-budget
+    assert sum(map(int.bit_count, graph))//2 == limit-28-budget
     for n in range(budget+1):
         for new in add_edges(graph, choices, n):
             if max(map(int.bit_count, new[16:])) > 5 or not within_cap(new, 7):
@@ -289,7 +326,7 @@ def test_edges(graph, budget, counts):
             assert triangle_free(restored) and within_cap(restored, 7)
             assert max(map(int.bit_count, restored)) <= 7
             counts['cuts'] += 1
-            counts['edges'+str(79-budget+n)] += 1
+            counts['edges'+str(limit-budget+n)] += 1
             assert not seven_rows(restored)
 
 
@@ -299,7 +336,7 @@ def compatible(row, left, right):
     return all(not right & m for i, m in enumerate(row) if left >> i & 1)
 
 
-def combine(edges, options, slack, counts):
+def combine(edges, options, slack, counts, limit):
     ab, ac, ad, bc, bd, cd = edges
     # The three masks on ABC describe A to BC, B to AC, C to AB.
     # First check the pair vertices AB and CD, then the remaining four.
@@ -308,23 +345,29 @@ def combine(edges, options, slack, counts):
     right = [(r, s, g) for r, (s, g) in product(third, fourth) if compatible(ab, r[0], s[0])]
     if not left or not right:
         return
-    graph = pockets(4, edges)
-    # Every private vertex already has one neighbor among the four
-    # marks and every pair vertex already has two.
-    if max(map(int.bit_count, graph)) > 6 or not within_cap(graph, 7):
-        return
-    counts['pockets'] += 1
+    counts['matched'] += 1
+    graph = None
     for (p, q), (r, s, gap) in product(left, right):
         if not (compatible(ad, p[0], s[2]) and compatible(bd, p[1], r[2])
                 and compatible(ac, q[0], s[1]) and compatible(bc, q[1], r[1])):
             continue
         counts['triangle_free'] += 1
+        if limit == 80:
+            # For each pocket take the union of its three contact
+            # masks. A missed private vertex is the seventh vertex.
+            if min(p[0] | q[0] | r[0], p[1] | q[1] | s[0],
+                   p[2] | r[1] | s[1], q[2] | r[2] | s[2]) == 15:
+                continue
+            counts['missed'] += 1
+        if graph is None:
+            graph = pockets(4, edges)
         new = outside(graph, (p, q, r, s))
         if max(map(int.bit_count, new[:16])) > 6 or max(map(int.bit_count, new[16:])) > 5:
             continue
         counts['degrees'] += 1
         assert triangle_free(new) and (slack-gap) % 2 == 0
-        test_edges(new, (slack-gap)//2, counts)
+        assert limit == 79 or gap == slack
+        test_edges(new, (slack-gap)//2, counts, limit)
 
 
 @lru_cache(50000)
@@ -334,55 +377,75 @@ def allowed(bc, bd):
     return sum(1 << (4*i+j) for i, a in enumerate(cb) for j, b in enumerate(db) if not a & b)
 
 
-def join(tables, gaps, counts):
+@lru_cache(None)
+def size(row):
+    return sum(map(int.bit_count, row))
+
+
+def join(tables, fixed, gaps, counts, limit):
     i, j, k = gaps
-    slack = 6-sum(gaps)
+    slack = 2*(limit-76)-sum(gaps)
     first, second = tables[i], tables[j]
     extensions, candidates = defaultdict(list), defaultdict(list)
     for ab, ad, bd in second:
-        extensions[ab].append((ad, bd))
+        extensions[ab].append((ad, bd, size(ab)+size(ad)+size(bd)))
     if k <= 2:
         for ac, ad, cd in tables[k]:
             candidates[ac, ad].append(cd)
     for ab, ac, bc in anchors(first):
         p = first[ab, ac, bc]
-        for ad, bd in extensions[ab]:
+        x1 = size(ab)+size(ac)+size(bc)
+        for ad, bd, x2 in extensions[ab]:
             if k <= 2 and (ac, ad) not in candidates:
                 continue
             bits = allowed(bc, bd)
             if bits.bit_count() < 4:
                 continue
+            # For the special check the last gap is exactly slack. On
+            # ties we may sort x in reverse order, including the last
+            # two triples whose shared CD contribution cancels here.
+            left = size(ac)+size(ad)
+            if limit == 80 and ((i == j and x1 < x2) or
+                                (k == slack and left < size(bc)+size(bd))):
+                continue
             q = second[ab, ad, bd]
-            choices = candidates[ac, ad] if k <= 2 else fourth_edges(ac, ad, bc, bd)
+            choices = candidates[ac, ad] if k <= 2 else fourth_edges(allowed(ac, ad) & bits)
             for cd in choices:
                 if (cd[0] | cd[1] << 4 | cd[2] << 8 | cd[3] << 12) & ~bits:
                     continue
+                x3 = left+size(cd)
+                if limit == 80 and j == k and x2 < x3:
+                    continue
+                if (x3+k) % 2 or x3 > 16+k:
+                    continue
                 if not any(compatible(cd, a[2], b[2]) for a, b in product(p, q)):
                     continue
-                if k <= 2:
-                    r = tables[k][ac, ad, cd]
-                else:
-                    r = [m for m, gap in remaining((ac, ad, cd), k) if gap == k]
+                r = tables[k][ac, ad, cd] if k <= 2 else fixed(ac, ad, cd, k)
                 if not r:
                     continue
-                # BCD has no prescribed numbering. Check its actual
-                # graph and retain every contact choice within budget.
-                s = [(m, gap) for m, gap in remaining((bc, bd, cd), slack) if k <= gap <= slack]
+                if limit == 80:
+                    s = [(m, slack) for m in fixed(bc, bd, cd, slack)]
+                else:
+                    s = [(m, g) for m, g in remaining((bc, bd, cd), slack) if k <= g <= slack]
                 if not s:
                     continue
                 counts['joins'] += 1
-                combine((ab, ac, ad, bc, bd, cd), (p, q, r, s), slack, counts)
+                combine((ab, ac, ad, bc, bd, cd), (p, q, r, s), slack, counts, limit)
 
 
 def main():
     tables = local_tables()
-    counts = Counter()
-    cases = [g for g in combinations_with_replacement(range(4), 3) if sum(g)+g[2] <= 6]
-    assert len(cases) == 9 and [g for g in cases if g[2] == 3] == [(0, 0, 3)]
-    for gaps in cases:
-        join(tables, gaps, counts)
-    print('four groups', len(cases), 'gap cases', dict(counts))
-    print('seven-row survivors through 79 edges', 0)
+    fixed = lookup(tables)
+    for limit in (79, 80):
+        counts = Counter()
+        cases = [g for g in combinations_with_replacement(range(5), 3)
+                 if sum(g)+g[2] <= 2*(limit-76)]
+        assert len(cases) == (9 if limit == 79 else 15)
+        for gaps in cases:
+            join(tables, fixed, gaps, counts, limit)
+        print('through 79' if limit == 79 else 'special 80', len(cases), 'gap cases', dict(counts))
+        assert counts['cuts'] == counts['edges79'] == (18 if limit == 79 else 0)
+        print('seven-row survivors', 0)
 
 
 if __name__ == '__main__':
