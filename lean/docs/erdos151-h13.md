@@ -2,6 +2,29 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 53](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 64 · PARTIAL · Lean UNVERIFIED
+
+[Sections 358–367](../../preprints/erdos151-h13/paper.md) exclude (5,23) and (6,21) as counts of blanks and private vertices at both 126 edges with 41 incidences and 127 edges with 40 incidences. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §367. See the [verification record](../../VERIFY-179.md#tranche-64-2026-12-27) for the pending bakkie audit.
+
+### Four Lean hypotheses after tranche 64
+
+[RamseyFortyOneTests](../MathProofs/Erdos151/RamseyFortyOneTests.lean) gives `Erdos151.bound_from_forty_one` for K₄-free hosts of order at least 63 satisfying H13. The long test uses `fortyOnePass`, which preserves the row union and seven-blank conditions. All four hypotheses and general Erdős #151 remain open. The counts give necessary conditions only.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches in §255 with the three-pocket inequality supplied. |
+| 126–130, long | `MarkSums.SparseAfterFortyOne` | 1,423 combinations in source, 1,416 with the external exclusions of §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Edges between triples at 40 and 41 incidences
+
+1. [RamseySideBudget](../MathProofs/Erdos151/RamseySideBudget.lean) separates the five-blank budget. [RamseyShortBlocks](../MathProofs/Erdos151/RamseyShortBlocks.lean) bounds the sum of the triple degrees on each edge by three. [RamseySideCopies](../MathProofs/Erdos151/RamseySideCopies.lean) bounds each degree by one when the blanks see less than six units of weight.
+2. [RamseyTripleDegreeSum](../MathProofs/Erdos151/RamseyTripleDegreeSum.lean) sums the edge inequality over ordered edges, allowing the degrees to count an additional vertex. [RamseyShortWeight](../MathProofs/Erdos151/RamseyShortWeight.lean) applies this to six triples with at most one double.
+3. [RamseyDeletionCost](../MathProofs/Erdos151/RamseyDeletionCost.lean) retains the actual number of four-mark vertices. [RamseyFortyOneGain](../MathProofs/Erdos151/RamseyFortyOneGain.lean) keeps the weight of blank contacts through 41 incidences. At 126 edges, [RamseyFortyOne](../MathProofs/Erdos151/RamseyFortyOne.lean) shows the required ordered weight exceeds the upper bound, including the equality case with zero load.
+4. At 127 edges [RamseyFiveExtraGain](../MathProofs/Erdos151/RamseyFiveExtraGain.lean) charges for each four-mark vertex. [RamseyQuadSlots](../MathProofs/Erdos151/RamseyQuadSlots.lean) keeps its actual number of positive neighbors. [RamseyQuadForty](../MathProofs/Erdos151/RamseyQuadForty.lean) uses the extra cost of a repeated double to exclude all four-mark vertices.
+5. [RamseyFiveTripleSides](../MathProofs/Erdos151/RamseyFiveTripleSides.lean) charges each edge among the five triples to an endpoint missed by a given double. [RamseyFiveTripleWeight](../MathProofs/Erdos151/RamseyFiveTripleWeight.lean) bounds the weight with one or two doubles. [RamseyForty127](../MathProofs/Erdos151/RamseyForty127.lean) combines these bounds at 40 incidences. The [independent replay](../../preprints/erdos151-h13/checks/README.md#edges-between-triples-at-40-and-41-incidences) compares the exact remaining sets.
+
 ## Tranche 63 · PARTIAL · Lean UNVERIFIED
 
 [Sections 350–357](../../preprints/erdos151-h13/paper.md) remove nine long-row combinations by excluding nineteen private vertices at seven blanks. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §357. See the [verification record](../../VERIFY-179.md#tranche-63-2026-12-27) for the pending bakkie audit.
