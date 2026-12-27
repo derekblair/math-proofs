@@ -242,6 +242,7 @@ import HasseEdgeSigns
 import HasseEdgeNodes
 import HasseEdgeShared
 import HasseEdgeReduction
+import HasseEdgePredictions
 import HasseEdgeClock
 import HasseEmptyClock
 import HasseHaltClock
@@ -385,6 +386,7 @@ open Lean
     `HasseEdgeNodes,
     `HasseEdgeShared,
     `HasseEdgeReduction,
+    `HasseEdgePredictions,
     `HasseEdgeClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
@@ -3412,3 +3414,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_shared
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_root_total
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_budgets
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_prediction_3
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_prediction_4
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_prediction_5
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_prediction_6

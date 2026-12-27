@@ -295,10 +295,35 @@ def interval(n):
     for delta in (0, 11):
         bounds = [str(known+x+delta) for x in (lo, hi)]
         print(f"Offset {delta}, {len(commonprefix(bounds))} common leading digits of {len(bounds[1])}.")
-    return known+lo, known+hi
+    return known+lo, known+hi, outside.total, plus
 
 
-def absolute_predictions(correction):
+def decimal_terms(value):
+    """Split a long numeral into reviewable decimal blocks, highest first."""
+    terms = []
+    power = 0
+    while value:
+        value, chunk = divmod(value, 10**72)
+        terms.append(f"{chunk}*10^{power}" if power else str(chunk))
+        power += 72
+    return " +\n  ".join(reversed(terms)) or "0"
+
+
+def edge_statement(n, controller, grid_ticks, base, paired):
+    """Render the four arithmetic inputs separately from the two cutoffs."""
+    return f"""def edgeBase{n} :=
+  {decimal_terms(base)}
+
+def edgePaired{n} :=
+  {decimal_terms(paired)}
+
+theorem edge_prediction_{n}
+    (prices : EdgePrices {n-3} {controller} {grid_ticks} edgeBase{n}) :
+    EdgeBudgets {n-3} edgePaired{n} :=
+  of_prices prices (by decide)"""
+
+
+def absolute_predictions(correction, *, statements=None):
     """Shift the interval floor once, then add the exact grid increments.
 
     For this family h=2 and only the ordering (0,1) survives. Each
@@ -307,7 +332,7 @@ def absolute_predictions(correction):
     """
     previous = None
     for n in range(3, 7):
-        lo, hi = interval(n)
+        lo, hi, controller, base = interval(n)
         g, upper = grid(n)
         assert hi-lo == upper-g and 0 <= correction <= hi-lo
         paired = lo+correction
@@ -316,6 +341,8 @@ def absolute_predictions(correction):
             assert change == hi-previous[1] and change > 0
             print(f"Predicted change from {n-1} to {n} for either program {change}.")
         previous = lo, hi
+        if statements is not None:
+            statements.append(edge_statement(n, controller, g+correction, base, paired))
         yield dict(n=n, grid=str(g+correction), paired=str(paired), adaptive=str(paired+11))
 
 
@@ -328,9 +355,13 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.absolute:
         expected = json.loads(Path(__file__).with_name("clock-predictions.json").read_text())
-        results = list(absolute_predictions(expected["grid_2_3"]["correction"]))
+        statements = []
+        results = list(absolute_predictions(expected["grid_2_3"]["correction"], statements=statements))
         assert results[0]["grid"] == expected["grid_2_3"]["grid"]
         assert results == expected["one_edge"]
+        source = Path(__file__).with_name("HasseEdgePredictions.lean").read_text()
+        assert "\n\n".join(statements) in source
+        print("Matched the four conditional Lean statements and their component prices.")
         print("Matched all four grid predictions and all eight predicted halt times.")
     else:
         # Retain the independent interval and consecutive-difference checks.
