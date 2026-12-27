@@ -48,10 +48,11 @@ theorem loaded_ledger (h : Rows A L) :
   have := blank_load_sum A L
   omega
 
-theorem repeat_charge (h : Rows A L) (c : CoversBlanks A L)
-    (t : (blank L).card = 6) (p : (once L).card = 19)
+theorem repeat_cost (h : Rows A L) (c : CoversBlanks A L)
+    (t : (blank L).card = 6)
     {x y : Point} (ne : x ≠ y) (two : (L x).card = 2) (same : L x = L y) :
-    42 ≤ (∑ a, links A (blank L) (row L a)) + blankLoad A L := by
+    (once L).card + 22 + ((once L).card - 18) ≤
+      (∑ a, links A (blank L) (row L a)) + blankLoad A L := by
   obtain ⟨a,b,d,eq⟩ := card_eq_two.mp two
   have pair := h.repeated_pair d ne eq (same.symm.trans eq)
   have load : (neighborsIn A (blank L) x).card + (neighborsIn A (blank L) y).card ≤
@@ -66,17 +67,27 @@ theorem repeat_charge (h : Rows A L) (c : CoversBlanks A L)
     rw [t] at this
     omega
   have allRows := sum_le_sum (s := univ) fun i _ => each i
-  rw [← mul_sum,← Frozen.private_total,p] at allRows
+  rw [← mul_sum,← Frozen.private_total] at allRows
   have bm : b ∈ univ.erase a := mem_erase.mpr ⟨d.symm,mem_univ _⟩
   have rest := sum_le_sum (s := (univ.erase a).erase b) fun i _ => each i
   rw [← mul_sum] at rest
-  rw [Frozen.private_total,← add_sum_erase _ _ (mem_univ a),← add_sum_erase _ _ bm] at p
-  rw [← add_sum_erase _ _ (mem_univ a),← add_sum_erase _ _ bm] at allRows ⊢
+  have p := Frozen.private_total L
+  rw [← add_sum_erase _ _ (mem_univ a),← add_sum_erase _ _ bm] at p
   have six (i : Fin 6) : 6 ≤ links A (blank L) (row L i) := by
     have := row_contact_floor h c i
     split at this <;> omega
+  have floor := sum_le_sum (s := univ) fun i _ => six i
+  rw [sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at floor
+  rw [← add_sum_erase _ _ (mem_univ a),← add_sum_erase _ _ bm] at floor allRows ⊢
   have := six a
   have := six b
+  omega
+
+theorem repeat_charge (h : Rows A L) (c : CoversBlanks A L)
+    (t : (blank L).card = 6) (p : (once L).card = 19)
+    {x y : Point} (ne : x ≠ y) (two : (L x).card = 2) (same : L x = L y) :
+    42 ≤ (∑ a, links A (blank L) (row L a)) + blankLoad A L := by
+  have := repeat_cost h c t ne two same
   omega
 
 end Erdos151.MarkSums
