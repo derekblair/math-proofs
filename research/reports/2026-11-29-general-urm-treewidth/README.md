@@ -1026,8 +1026,8 @@ in emission order. Draining it applies the right fold, so the
 last emission supplies the first representative. The linker still
 receives every raw row and its action in the original order.
 
-[Insertion](URMTableSearch.lean) now [stages the query](URMTableBuffer.lean)
-on its own stack. A [single pass](URMTableProbeFrame.lean)
+[Insertion](URMTableWordSearch.lean) [stages the query](URMTableBuffer.lean)
+on its own stack. A [single pass](URMTableWordLoops.lean)
 reads the two unary dimensions and then the indicated fixed
 fields. Every [bit](URMTableProbeBit.lean) goes directly to table
 scratch. Each paired query bit goes to separate query scratch.
@@ -1035,6 +1035,25 @@ The search accumulates the OR of the XORs, recording any length
 mismatch even when the query ends inside a tag. It always finishes
 the current record. Popping query scratch above the unread tail
 restores the query. No local record buffer is needed for a probe.
+
+The [width calculation](URMTableWordFrame.lean) uses one mutable
+word of $h=1+\lfloor\log_2 K_b\rfloor$ bits. Put
+$d=1+\lfloor\log_2(7b+1)\rfloor$. For stored dimensions
+$u,v\le3b$ the fixed width is $k=b(2+d)+v(1+3d)$.
+Compare and save the first tag without counting it. Starting
+at $b(2+d)$, add $1+3d$ per one of the second tag. To read a
+fixed bit, first add the [all-ones word](URMTableCounter.lean).
+Carry means the bit is due and the low word gives the new
+remainder. No carry ends the loop, including at zero width.
+
+The $v+k+1$ additions cost $5h$ gates each. Lengthening the
+first tag to $3b$ ones leaves the number of additions unchanged.
+This gives an upper bound of $\rho_b=5h(K_b-(3b+1))$ gates
+per probe, attained for bounded frames with $v=3b$.
+The [word probe](URMTableWordProbe.lean) agrees with the
+[general reader](URMTableProbeFrame.lean) on stored keys,
+including the exact suffix. The width gates are separate from
+the comparison gates below.
 
 For a marked length $j$ and $m$ paired positions, the
 [probe](URMTableProbe.lean) uses $2m+1$ gates, $4j+4m$ transfers
@@ -1057,7 +1076,10 @@ framing and comparison counts without a query trace. Given the
 transfer total, the control count can be checked even without
 the lengths of the probed records. Including the raw stack and
 initial stops, the [excess of writes over reads](URMTableBalance.lean) equals
-the final table length.
+the final table length. The [same stack reader](URMTableWordStack.lean)
+also sums the new charges on the first-hit prefixes. Each node
+uses [at most](URMTableWordPrice.lean) $p\rho_b\le 2^{2A}\rho_b$
+extra gates. A table stop uses no width gates.
 
 At [pop boundaries](URMTableSpace.lean) the raw stack and table
 together fit in the length of the initial raw stack plus one
@@ -1065,11 +1087,12 @@ stop. At [probe boundaries](URMTableLive.lean) the same allowance
 covers the pending raw stack, one marked query, saved bits and
 unread table. The [same bound after each bit](URMTableProbeSpace.lean)
 uses the fact that a move preserves the combined length of its
-two stacks. This bounds logical stack contents. The [counter
-bound](URMTableProbeCounts.lean) allows $1+\lfloor\log_2 K_b\rfloor$
-bits for each partial dimension and the remaining fixed width
-on a good key. Updating these words, buffers in the raw and child
-readers and the separate linker description still need accounting.
+two stacks. This bounds logical stack contents. The [capacity
+bound](URMTableProbeCounts.lean) for three scalar counts in the
+reference reader is separate. The word reader needs the one
+length word and the comparison flag across steps. Constant buses,
+wiring, physical stack access and buffers in the raw and child
+readers still need accounting.
 
 The [reader](URMTableTape.lean) takes the bag capacity and bits.
 A one precedes each [key](URMKeyBitsRow.lean), whose unary
@@ -1198,8 +1221,12 @@ payloads and actions in script order. The list writer accumulates
 unary marks alongside the bodies. Closing a group inserts one
 delimiter. Empty groups retain their position. The [node](URMStreamNode.lean)
 runs the stack writer on a stop, drains it for the parent and
-passes up a writer for the description. The [whole tree](URMStreamTree.lean)
-thus needs no second pass over a list of successful rows.
+passes up a writer for the description. The [word implementation](URMStreamWordTree.lean)
+feeds the child tapes into these same group scans. For [each node
+type](URMStreamWordBatch.lean), the stack writer emits the raw rows
+of the reference transition. The [drain](URMStreamWordNode.lean)
+returns the same parent tape and adds its width gates once, even at
+a join that repeatedly scans the right child.
 
 The [linker](URMStreamLink.lean) reads the description and assembles
 each subtree in one traversal. At a join the right subtree receives
@@ -1292,11 +1319,13 @@ and discards the entry.
 
 The [table traversal](URMForestAcross.lean) preserves multiplicity.
 [Forest.build_eq](URMForestProducer.lean) preserves the ordered
-script and old counters. [Forest.read_eq](URMForestInput.lean)
-identifies the complete result with `Allocation.run` on any input
-string. [Forest.scan_solver](URMForestSolver.lean) transfers the
+script and old counters. [Forest.wordRead_eq](URMForestWordInput.lean)
+identifies the complete value and both transfer and control counts
+with the [earlier reader](URMForestInput.lean) on any input string.
+It adds exactly the width gates of the decoded tree.
+[Forest.scan_solver](URMForestSolver.lean) transfers the
 optimum, histogram and indexing results on valid encodings under
-the same weight and mask hypotheses. [Forest.prepare_bounds](URMForestInput.lean)
+the same weight and mask hypotheses. [Forest.wordPrepare_bounds](URMForestWordInput.lean)
 bounds all three counters accumulated in the producer. Alongside
 the per-node and per-visit allowances in `Forest.uniform_scans`,
 [Forest.uniform_metered](URMForestUniform.lean) uses the actual
@@ -1306,12 +1335,13 @@ gives the formulas.
 The full bit-time proof remains written only. Open costs include
 representing the raw and description writers and their captured bits, local
 linker lists, physical stacks, buffers in the raw and child readers,
-dimension arithmetic, other list and call stack operations, constructing
-circuits for decoded dimensions, wiring and fan-out. Other loops, routing inputs, local values,
+dimension arithmetic outside insertion probes, other list and call
+stack operations, constructing circuits for decoded dimensions,
+wiring and fan-out. Other loops, routing inputs, local values,
 remaining constant banks, variable-length transfers and storage
 also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-includes single-pass probes and their costs. The 44-page PDF at
+includes the word reader and the revised walk bounds. The 44-page PDF at
 `e4c75fa0895d` awaits a coordinator rebuild.
 
 ### Finite checks
@@ -1364,7 +1394,11 @@ all 16,129 ordered pairs of bit strings up to length six. The
 writes and 262,911 end tests. The single-pass reader agreed with
 the comparator on 76,218 framed probes, including 582 hits and
 762 cases with zero fixed bits. It preserved both the older
-scratch contents and the suffix. The audit also checked exact charges
+scratch contents and the suffix. The 25,533 bounded cases used
+5,285,730 width gates. Oversized cases used the general reader.
+A second check ran all 2,061 bounded tag pairs for $0\le b\le8$,
+with a suffix. All 117 cases with $v=3b$ attained the gate bound,
+including the nine with maximum key length. The audit also checked exact charges
 and suffix preservation in 23,058 insertions with 17,136 hits,
 and 370 stack and table round trips. All 3,213 scans matched
 the predicted intermediate reversal and restored the input,
@@ -1396,15 +1430,18 @@ buffers recovered rows and trial outputs for the forward comparison
 and may move suffix bytes internally. The figures count the modeled
 bit operations.
 
-| Order | Key comparisons | Reads | Writes | Control tests |
-|---|---:|---:|---:|---:|
-| Array | 81,978 | 18,575,867 | 18,655,641 | 16,865,294 |
-| Gap | 81,990 | 18,579,927 | 18,659,701 | 16,870,292 |
+| Order | Key comparisons | Width gates | Reads | Writes | Control tests |
+|---|---:|---:|---:|---:|---:|
+| Array | 81,978 | 160,079,575 | 18,575,867 | 18,655,641 | 16,865,294 |
+| Gap | 81,990 | 160,139,055 | 18,579,927 | 18,659,701 | 16,870,292 |
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission
 131,967,490 and trials 40,906,753. The trials included 11,989,791
-compression gates.
+compression gates. The group subtotal plus the width gates gives
+343,356,607 outer gates in array order and 343,416,087 in gap
+order. The separate comparison meter recorded 7,337,904 and
+7,339,044 gates respectively.
 All 26 failed forest tests cleared nonempty retained masks.
 The total includes work on 1,673 scans discarded by matching guards.
 Of 2,042 raw rows, 520 differed from the Python reference.
