@@ -320,7 +320,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableBuffer \
         URMTableSearch \
         URMTableInsert \
+        URMTableProbePrice \
         URMTableStack \
+        URMTableTotals \
         URMTableBalance \
         URMTableCollection \
         URMTableSpace \

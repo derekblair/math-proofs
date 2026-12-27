@@ -205,6 +205,16 @@ def check_budget(b, positions, counts):
     assert counts["controls"] <= positions*(6*b+5+5*width)
 
 
+def check_collection(raw, inserts, emitted, stored, probes, gates, raw_size, table_size):
+    """Reconstruct both totals without a query length or paired-bit counter."""
+    traffic = sum(c["reads"]+c["writes"] for c in (raw, inserts))
+    tests = raw["controls"]+inserts["controls"]
+    held, tags = inserts["held bits"], inserts["tags"]
+    assert traffic+2*probes+4*emitted+6 == 6*raw_size+4*held+2*gates+3*table_size
+    assert 2*tests+8 == (2*raw["controls"]+2*tags+9*probes+4*held+3*gates
+                         +6*raw_size+2*emitted+2*table_size+2*stored)
+
+
 def turn(b, tape, counts, rows=None):
     """Push whole marked records onto a new stack, preserving bit order inside each."""
     target = deque([0])
@@ -267,6 +277,7 @@ class TapeTables:
         assert inserts["writes"] == inserts["reads"]+len(table)
         extra = 3*(q+count)+installed+len(rows)+3*(paired+tests)
         assert inserts["controls"] == inserts["markers"]+inserts["tags"]+2*tests+2*held+count+extra
+        check_collection(raw, inserts, count, len(rows), tests, gates, len(stack), len(table))
         check_budget(b, 1+2*count+tests, raw+inserts)
         for kind, counts in (("stack", raw), ("insert", inserts)):
             for name, amount in counts.items():

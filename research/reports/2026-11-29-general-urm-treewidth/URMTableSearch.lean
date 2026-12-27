@@ -57,7 +57,8 @@ theorem seek_eq (b : ℕ) (key xs : List Bool) (held : Tally (List Bool)) :
 theorem place_start (b : ℕ) (key xs : List Bool) :
     place b key xs = prependSaved ⟨[],0,3*key.length,2*(key.length+1)⟩
       (seek b key xs ⟨[],0,0,0⟩) := by
-  rw [place,stageQuery_eq,seek_eq]
+  simp only [place,stageQuery_eq]
+  exact seek_eq _ _ _ _
 
 theorem place_stop (b : ℕ) (key tail : List Bool) :
     place b key (false::tail) =
