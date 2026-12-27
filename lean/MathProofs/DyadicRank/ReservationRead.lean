@@ -21,14 +21,21 @@ theorem read_eq (h : Written a w js) {v : Table n} (hv : Packed.Holds v js) (b :
     (h.heads.cursor.trans (directory_length 0 js)) hv b
 
 /-- The one peak addition per job is billed in extra. -/
-def packing (w : Writer n) :=
-  1 + w.data.pos.val * Packed.imageRate n 0 + w.heads.pos.val * Packed.jobRate n (Forward.width n)
+def packingLengths (k : Lengths n) :=
+  1 + k.data.val * Packed.imageRate n 0 + k.heads.val * Packed.jobRate n (Forward.width n)
+
+theorem packingLengths_eq (N : Input n) (p : ℕ) (k : Lengths n)
+    (he : k.heads.val = (eligible N p).card) (hu : k.data.val = Packed.imageCount N p) :
+    packingLengths k + credit N p = (Forward.load N p).1.fee := by
+  rw [packingLengths,he,hu,(Forward.loaded N p).2.2.1]
+  unfold credit Packed.packCost Packed.imageRate
+  ring
+
+def packing (w : Writer n) := packingLengths (n := n) ⟨w.heads.pos,w.data.pos⟩
 
 theorem packing_eq (ha : Enough a N p) :
     packing (output a N p) + credit N p = (Forward.load N p).1.fee := by
   obtain ⟨he,hu⟩ := (output_spec ha).lengths
-  rw [packing,he,hu,(Forward.loaded N p).2.2.1]
-  unfold credit Packed.packCost Packed.imageRate
-  ring
+  exact packingLengths_eq N p ⟨(output a N p).heads.pos,(output a N p).data.pos⟩ he hu
 
 end DyadicRank.Sieve.Pinned.Discovery.Reservation

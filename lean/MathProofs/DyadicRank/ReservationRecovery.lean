@@ -48,6 +48,22 @@ def reservationSaving (N : Input n) (p : ℕ) := credit N p + forwardSaving N p
 def reservationLimit (σ : PrimeTable.Screening) (N : Input n) (M p : ℕ) :=
   scratchLimit σ N M p + Discovery.Reservation.limit N p
 
+theorem reservation_bound (σ : PrimeTable.Screening) (o : Order (Fin n))
+    (N : Input n) (hn : ∀ x, x ∉ N x) (M : ℕ) (w : Rows n p)
+    (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (old : InitialBank (WordSieve.bound n M p))
+    {y : (Role p × Fin n → ℤ) × ℕ} {c : ℕ}
+    (hb : pay (credit N p) y = pay (Discovery.Reservation.surcharge N p + c)
+      (scratchProfile σ N M w old)) :
+    y.1 = (fun j => entry N w j.1 j.2) ∧
+      y.2 + reservationSaving N p ≤ reservationLimit σ N M p + c := by
+  obtain ⟨he,hc⟩ := scratchProfile_spec σ o N hn M w hm hw old
+  refine ⟨(congrArg Prod.fst hb).trans he,?_⟩
+  have ht := congrArg Prod.snd hb
+  simp only [pay] at ht
+  rw [reservationSaving,← Nat.add_assoc,ht,Nat.add_right_comm,reservationLimit,Nat.add_assoc
+    (scratchLimit σ N M p)]
+  exact Nat.add_le_add hc (Nat.add_le_add_right (Discovery.Reservation.surcharge_le N p) _)
+
 theorem reservation_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
     (N : Input n) (hn : ∀ x, x ∉ N x) (M : ℕ) (w : Rows n p)
     (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (old : InitialBank (WordSieve.bound n M p))
@@ -57,12 +73,6 @@ theorem reservation_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
       y.2 + reservationSaving N p ≤ reservationLimit σ N M p +
         cost (eligible N p).card (Discovery.Packed.imageCount N p) := by
   obtain ⟨y,hy,hb⟩ := Discovery.Reservation.solve_eq σ N M w old provide cost ha
-  obtain ⟨he,hc⟩ := scratchProfile_spec σ o N hn M w hm hw old
-  refine ⟨y,hy,(congrArg Prod.fst hb).trans he,?_⟩
-  have ht := congrArg Prod.snd hb
-  simp only [pay] at ht
-  rw [reservationSaving,← Nat.add_assoc,ht,Nat.add_right_comm,reservationLimit,Nat.add_assoc
-    (scratchLimit σ N M p)]
-  exact Nat.add_le_add hc (Nat.add_le_add_right (Discovery.Reservation.surcharge_le N p) _)
+  exact ⟨y,hy,reservation_bound σ o N hn M w hm hw old hb⟩
 
 end DyadicRank.Sieve.Pinned
