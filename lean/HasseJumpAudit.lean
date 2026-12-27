@@ -3169,6 +3169,7 @@ open HasseJump.Clique
 #print axioms Slots.Syntax.Compiler.pts_dispatch
 #print axioms Slots.Syntax.Compiler.generate_eq
 #print axioms Slots.Syntax.Compiler.pts_padded
+#print axioms HasseJump.Frontier.unpadPower
 #print axioms Slots.Syntax.Compiler.rules_time
 #print axioms Slots.Syntax.Compiler.emission_time
 #print axioms Slots.Syntax.Compiler.indexing_time

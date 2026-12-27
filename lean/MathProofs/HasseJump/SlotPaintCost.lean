@@ -29,15 +29,15 @@ theorem check_ready (s : PTS M fun a => tokens (X a)) (d : PTS M D)
     Check M fun a => Ready (X a) (D a) (S a).1 (S a).2 := by
   have cmp : Check M fun z : (A × Token) × Token =>
       Best (X z.1.1) (D z.1.1) (S z.1.1).1 z.2 :=
-    check_best (X := fun z => X z.1.1) (pts_up (pts_up s)) (pts_up (pts_up d))
+    check_best (X := fun z : (A × Token) × Token => X z.1.1) (pts_up (pts_up s)) (pts_up (pts_up d))
       (v.level.pull PTS.fst.fst') PTS.snd
   have uniq : Check M fun z : A × Token =>
       ∀ j ∈ X z.1, Best (X z.1) (D z.1) (S z.1).1 j → j = z.2 :=
-    Check.every (X := fun z => X z.1)
+    Check.every (X := fun z : A × Token => X z.1)
       (P := fun z j => Best (X z.1) (D z.1) (S z.1).1 j → j = z.2)
       (pts_up s) (cmp.implies (Check.pinEq PTS.snd PTS.fst.snd'))
   have best : Check M fun z : A × Token => Best (X z.1) (D z.1) (S z.1).1 z.2 :=
-    check_best (X := fun z => X z.1) (pts_up s) (pts_up d) (v.level.pull PTS.fst) PTS.snd
+    check_best (X := fun z : A × Token => X z.1) (pts_up s) (pts_up d) (v.level.pull PTS.fst) PTS.snd
   let test := fun a i => Best (X a) (D a) (S a).1 i → (S a).2 i ∧
     ∀ j ∈ X a, Best (X a) (D a) (S a).1 j → j = i
   refine (Check.every s (P := test) (best.implies (v.free.both uniq))).equiv fun a => ?_
@@ -50,7 +50,7 @@ theorem check_ready (s : PTS M fun a => tokens (X a)) (d : PTS M D)
 theorem pts_extreme (s : PTS M fun a => tokens (X a)) (d : PTS M D)
     (f : LevelCost M F) : PTS M fun a => F a (pick (X a) (D a) (F a)) := by
   have best : Check M fun z : A × Token => Best (X z.1) (D z.1) (F z.1) z.2 :=
-    check_best (X := fun z => X z.1) (pts_up s) (pts_up d) (f.pull PTS.fst) PTS.snd
+    check_best (X := fun z : A × Token => X z.1) (pts_up s) (pts_up d) (f.pull PTS.fst) PTS.snd
   let winners := fun a => (tokens (X a)).filter fun i => decide (Best (X a) (D a) (F a) i)
   have w : PTS M winners := PTS.filter₂
     (P := fun a i => decide (Best (X a) (D a) (F a) i)) s best.run
@@ -89,7 +89,7 @@ theorem read_paint (x : PTS M fun a => tokens (X a)) (y : PTS M fun a => tokens 
     (q : PTS M fun z : A × Colour => Q z.1 z.2) (v : Readable M S) :
     Readable M fun a => paint (X a) (Y a) (Q a) (S a) := by
   have src : PTS M fun z : A × Token => tokens (sources (X z.1) (Q z.1) z.2) :=
-    pts_sources (X := fun z => X z.1) (Q := fun z => Q z.1) (pts_up x)
+    pts_sources (X := fun z : A × Token => X z.1) (Q := fun z => Q z.1) (pts_up x)
       ((PTS.fst.fst'.pair PTS.snd).comp q) PTS.snd
   exact read_norm (F := fun a j => (S a).1 (pick (sources (X a) (Q a) j) j.2 (S a).1))
     (P := fun a j => Ready (sources (X a) (Q a) j) j.2 (S a).1 (S a).2)

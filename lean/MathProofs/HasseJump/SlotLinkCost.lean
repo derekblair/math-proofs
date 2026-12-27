@@ -90,7 +90,7 @@ theorem pts_link (s : PTS M fun a => tokens (X a)) (i : PTS M I) (j : PTS M J)
   refine pts_cases (F := fun a => test (decodeRow (X a) (C a)))
     (N := N) (W := fun a => (L a).getD 0 0) s i j u ?_ ?_
   · refine (pts_hit s u hu w c p (PTS.const 0)).of_eq fun _ => ?_
-    rw [show polarity 0 = 1 by rfl,one_mul]
+    rw [show polarity 0 = 1 by simp [polarity],one_mul]
   · refine (pts_hit s (read_close i j u) (fun a => closed_support (hu a) (I a) (J a))
       (w.add (PTS.const 1)) c p (PTS.const 1)).of_eq fun _ => ?_
     rw [show polarity 1 = -1 by norm_num [polarity],neg_one_mul]

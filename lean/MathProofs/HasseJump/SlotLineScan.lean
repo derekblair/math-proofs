@@ -70,7 +70,7 @@ theorem pts_cross {L R : A → List ℕ} {I J : A → Names}
   have t := pts_orders p (pts_card (pts_union x y))
   exact PTS.flatMap₂ (F := fun a w =>
     contribution (X a) (Y a) (Z a) (B a) (C a) (L a) (R a) w (I a) (J a)) t
-    (pts_contribution (X := fun e => X e.1) (Y := fun e => Y e.1) (Z := fun e => Z e.1)
+    (pts_contribution (X := fun e : A × List ℕ => X e.1) (Y := fun e => Y e.1) (Z := fun e => Z e.1)
       (pts_up x) (pts_up y) (pts_up z) (pts_up b) (pts_up c) (pts_up l) (pts_up r)
       PTS.snd (pts_up i) (pts_up j))
 
@@ -84,10 +84,11 @@ theorem pts_pairScan (p : PTS M P) (n : PTS M N) (m : PTS M U) (s : PTS M V)
   have inner : PTS M fun e : A × NamedWord =>
       eachRow (P e.1).val.1.1 (N e.1) (V e.1) (Y e.1)
         (body e.1 (decodeRow (X e.1) e.2.1) e.2.2) := by
-    refine pts_eachRow (X := fun e => Y e.1)
+    refine pts_eachRow (X := fun e : A × NamedWord => Y e.1)
       (fun e => body e.1 (decodeRow (X e.1) e.2.1) e.2.2)
       (pts_up p) (pts_up n) (pts_up s) (pts_up y) ?_
-    exact pts_cross (X := fun e => X e.1.1) (Y := fun e => Y e.1.1) (Z := fun e => Z e.1.1)
+    exact pts_cross (X := fun e : (A × NamedWord) × NamedWord => X e.1.1)
+      (Y := fun e => Y e.1.1) (Z := fun e => Z e.1.1)
       (pts_up (pts_up p)) (pts_up (pts_up x)) (pts_up (pts_up y)) (pts_up (pts_up z))
       (pts_up (pts_up b)) (pts_up (pts_up c)) PTS.fst.snd'.fst' PTS.snd.fst'
       PTS.fst.snd'.snd' PTS.snd.snd'

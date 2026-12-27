@@ -41,7 +41,7 @@ theorem evaluate_covers {P : Poset} {k : ℕ} {t : Term (Fin P.code.N) (Fin k)}
   have h : t.Presents true (fun x y => coversB P.code.rel x y = true) :=
     ⟨pres.1,pres.2.1,fun x y => (pres.2.2 x y).trans (coversB_eq_true P.code.rel).symm⟩
   rw [evaluate_eq h d hd (k := k) (c := Fin.val) Fin.val_injective (fun i => i.isLt)]
-  exact report_correct pres
+  exact report_correct (P := P) pres
 
 def byPalette {A : Type} [Code A] (k : A → ℕ) : Parameterized where
   I := A
@@ -66,7 +66,7 @@ theorem expression_fpt (M : CostModel) :
       (optimal (reduced emitter)) := by
   obtain ⟨binsCost,walkCost,listCost⟩ := indexing_time (M := M)
   let g := fun k => allowance (k+2)
-  exact ⟨fpt_of_charge (fun q : ℕ × Tape => q.1) allowance evaluate_time,
+  exact ⟨fpt_of_charge (fun q : ℕ × Tape => q.1) allowance (evaluate_time (M := M)),
     fpt_of_charge (fun q : Input => q.1.1) g binsCost,
     fpt_of_charge (fun q : Query => q.1.1) g walkCost,
     fpt_of_charge (fun q : PosetCode × Source × Binary.Word => q.2.1.1) g listCost⟩

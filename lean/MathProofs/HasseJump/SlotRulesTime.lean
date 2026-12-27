@@ -56,8 +56,8 @@ theorem pts_padded : PTS M fun q : Padded => rules q.val.1 := by
       support t.1 t.2.1 t.2.2 ⊆ range q.val.1.1)
       (pts_palette k a l r).1 (cols.pair out) (PTS.const ([],[],[]))
   refine code.of_eq ?_
-  rintro ⟨⟨⟨k,n,m,a,l,r⟩,w⟩,_⟩
-  exact (generate_eq k n m a l r).symm
+  rintro ⟨⟨⟨k',n',m',a',l',r'⟩,_⟩,_⟩
+  exact (generate_eq k' n' m' a' l' r').symm
 
 private def padding (q : ℕ × Job) := (8*q.1+1)^(4*q.1)
 
