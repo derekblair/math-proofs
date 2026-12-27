@@ -1,4 +1,4 @@
-import URMCodeTape
+import URMCodeCompact
 import URMProducerTags
 import URMForestGather
 
@@ -6,7 +6,7 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open Finset Linker.Producer
 variable {I : Type} {p d : ℕ}
 
-/-- Share the digit words across all coordinate blocks. The extra bit
+/-- Reference digit bank for the list product. The extra bit
 allows the unused last tick even when p is the largest d-bit value. -/
 def alphabet (p d : ℕ) : Output (List (Fin (p+1))) :=
   let bank := countWords (p+1) (digits (d+1) 0)
@@ -77,10 +77,20 @@ variable {E : Type} [Fintype E] [DecidableEq E] {b q : ℕ}
     (gate : Code (Pins a E) → Output Bool)
     (spec : ∀ c, (gate c).value = true ↔ c ∈ A)
 
+/-- The generator takes only activity wires followed by constant enables.
+The equivalence is needed for readback, not for running the counter. -/
+theorem layout_mask :
+    (positions b q).map (live a) = (layout a f).map Option.isSome := by
+  have eq : Option.isSome ∘ coordinate a f = live a := by
+    funext x
+    cases x with
+    | inl i => cases h : a i <;> simp [coordinate,live,h]
+    | inr e => rfl
+  rw [layout,List.map_map,eq]
+
 def proposals (d : ℕ) : Output (List (Code (Pins a E)) × ℕ) :=
-  let bank := alphabet (Fintype.card (Pins a E)) d
-  let cs := product bank.value (layout a f)
-  ⟨transfer a f d cs,bank.gates⟩
+  let z := generate d ((positions b q).map (live a))
+  ⟨ship a f z.value,z.gates⟩
 
 theorem product_length :
     (product (indices (Fintype.card (Pins a E)+1)) (layout a f)).length =
@@ -97,19 +107,28 @@ theorem product_length :
 theorem proposals_eq (fit : Fintype.card (Pins a E) < 2^d) :
     proposals a f d =
       ⟨(product (indices (Fintype.card (Pins a E)+1)) (layout a f),
-        Fintype.card (Code (Pins a E))*(2*((b+q)*d))),bankCost (Fintype.card (Pins a E)) d⟩ := by
-  simp only [proposals,alphabet_eq fit,transfer_eq a f fit,product_length]
+        2*streamSize (b+q) d (Fintype.card (Code (Pins a E)))),
+        clockCost (b+q) d (Fintype.card (Code (Pins a E)))⟩ := by
+  have run := generate_spec (layout a f) (layout_nodup a f) (pinList_spec a f).2.2
+    fit (product_length a f)
+  have width : (layout a f).length = b+q := by
+    rw [layout,List.length_map,(positions_spec b q).2.2]
+  simp only [proposals,layout_mask a f,run,width,ship_eq a f fit,product_length]
 
-def sweep (d : ℕ) : Output (List ↥A) :=
+def streamTraffic (h d n m : ℕ) := 2*streamSize h d n + 2*streamSize h d m
+
+/-- Preserve the read and write count separately from Boolean gates. -/
+def meteredSweep (fit : Fintype.card (Pins a E) < 2^d) : Output (List ↥A × ℕ) :=
   let z := proposals a f d
   let r := collectCodes A gate spec z.value.1
-  ⟨r.value,z.gates+r.gates⟩
+  let y := compact a f A fit r.value
+  ⟨(y.1,z.value.2+y.2),z.gates+r.gates⟩
 
-theorem sweep_eq (fit : Fintype.card (Pins a E) < 2^d)
+theorem meteredSweep_eq (fit : Fintype.card (Pins a E) < 2^d)
     (k : ℕ) (cost : ∀ c, (gate c).gates = k) :
-    sweep a f A gate spec d =
-      ⟨enumerate a f f.surjective A,
-        bankCost (Fintype.card (Pins a E)) d + Fintype.card (Code (Pins a E))*k⟩ := by
+    meteredSweep a f A gate spec fit =
+      ⟨(enumerate a f f.surjective A,streamTraffic (b+q) d (Fintype.card (Code (Pins a E))) A.card),
+        clockCost (b+q) d (Fintype.card (Code (Pins a E))) + Fintype.card (Code (Pins a E))*k⟩ := by
   letI := codeOrder a f f.surjective
   let xs := product (indices (Fintype.card (Pins a E)+1)) (layout a f)
   obtain ⟨asc,all⟩ := product_spec a f
@@ -118,16 +137,29 @@ theorem sweep_eq (fit : Fintype.card (Pins a E) < 2^d)
     collect_order A gate spec xs asc all
   have price := collect_gates A gate spec xs k cost
   rw [len] at price
-  rw [sweep,proposals_eq a f fit]
-  change Output.mk (collectCodes A gate spec xs).value
-    (bankCost (Fintype.card (Pins a E)) d + (collectCodes A gate spec xs).gates) = _
-  rw [values,price]
+  have outLen := (enumeration a f f.surjective A).2.2
+  simp only [meteredSweep,proposals_eq a f fit,compact_eq,streamTraffic]
+  unfold xs at values price
+  rw [values,price,outLen]
+
+def sweep (fit : Fintype.card (Pins a E) < 2^d) : Output (List ↥A) :=
+  let r := meteredSweep a f A gate spec fit
+  ⟨r.value.1,r.gates⟩
+
+theorem sweep_eq (fit : Fintype.card (Pins a E) < 2^d)
+    (k : ℕ) (cost : ∀ c, (gate c).gates = k) :
+    sweep a f A gate spec fit =
+      ⟨enumerate a f f.surjective A,
+        clockCost (b+q) d (Fintype.card (Code (Pins a E))) + Fintype.card (Code (Pins a E))*k⟩ := by
+  simp only [sweep,meteredSweep_eq a f A gate spec fit k cost]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.alphabet_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.collect_values
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.collect_gates
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.collect_order
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.layout_mask
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.product_length
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.proposals_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.meteredSweep_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.sweep_eq

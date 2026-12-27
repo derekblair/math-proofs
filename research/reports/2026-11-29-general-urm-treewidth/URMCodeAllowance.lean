@@ -4,25 +4,26 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open KeyBits
 variable {b n k m j : ℕ}
 
-/-- Bank once per group. Tests once per unfiltered code. -/
+/-- One mask count per group. One advance and test per raw code. -/
 def testLimit (b : ℕ) :=
   let p := 7*b+1
   let d := depth b
   let side := restrictionCost p d d
   b*5 + densityCost p d + side + side + 3
 
-def codeLimit (b : ℕ) := bankCost (7*b+1) (depth b) + testLimit b
+def codeLimit (b : ℕ) :=
+  let h := 7*b+1
+  let d := depth b
+  h*(5*d) + h*(10*d+6) + testLimit b
 
-theorem sweep_bound {p count visits price : ℕ} (size : p ≤ 7*b+1)
+theorem sweep_bound {h count visits price : ℕ} (size : h ≤ 7*b+1)
     (pos : 1 ≤ visits) (vis : count ≤ visits) (cost : price ≤ testLimit b) :
-    bankCost p (depth b) + count * price ≤ visits * codeLimit b := by
-  rw [codeLimit,mul_add]
-  apply Nat.add_le_add _ (Nat.mul_le_mul vis cost)
-  have bank : bankCost p (depth b) ≤ bankCost (7*b+1) (depth b) := by
-    unfold bankCost
-    gcongr
-  exact bank.trans (by simpa only [one_mul] using
-    Nat.mul_le_mul_right (bankCost (7*b+1) (depth b)) pos)
+    clockCost h (depth b) count + count * price ≤ visits * codeLimit b := by
+  simp only [codeLimit,clockCost,Nat.mul_add visits]
+  refine Nat.add_le_add (Nat.add_le_add ?_ ?_) (Nat.mul_le_mul vis cost)
+  · exact (Nat.mul_le_mul_right (5*depth b) size).trans
+      (by simpa only [one_mul] using Nat.mul_le_mul_right ((7*b+1)*(5*depth b)) pos)
+  · exact Nat.mul_le_mul vis (Nat.mul_le_mul_right _ size)
 
 theorem field_eq (hn : n ≤ 3*b) (hm : m ≤ 3*b) : fieldWidth b n m = depth b := by
   rw [fieldWidth,max_eq_left (by omega : b+n+m+1 ≤ 7*b+1),depth]
@@ -52,7 +53,7 @@ theorem insert_bound (s : Row b n m) (hn : n ≤ 3*b) (hm : m ≤ 3*b) :
   have width : slotDepth b b (m+1) = depth b := by
     rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+1 ≤ 6*b+1)]
   rw [insertCharge,width,introVisits]
-  refine sweep_bound hp ?_ (Nat.le_succ _) ?_
+  refine sweep_bound (by omega : b+(m+1) ≤ 7*b+1) ?_ (Nat.le_succ _) ?_
   · omega
   have left := density_le hp
   have right := side_le s.1 hn hm
@@ -73,33 +74,54 @@ theorem join_bound (s : Row b n m) (t : Row b k j)
     rw [← Finset.card_univ]
     exact Finset.card_pos.mpr ⟨fun _ => 0,Finset.mem_univ _⟩
   rw [joinCharge,width]
-  apply sweep_bound hp pos le_rfl
+  apply sweep_bound (by omega : b+(m+j) ≤ 7*b+1) pos le_rfl
   have ranks := density_le hp
   have left := side_le s.1 hn hm
   have right := side_le s.1 hk hj
   simp only [joinPrice,width,testLimit]
   omega
 
-/-- A write and read at full padded width, even for a rejected code. -/
-def trafficLimit (b : ℕ) := 2*((7*b+1)*depth b)
+/-- Both streams include a marker on every record and an end marker,
+even when the second stream has no payload. Each is written and read. -/
+def trafficLimit (b : ℕ) := 4*((7*b+1)*depth b+2)
+
+theorem stream_bound {h count kept visits : ℕ} (size : h ≤ 7*b+1)
+    (pos : 1 ≤ visits) (vis : count ≤ visits) (small : kept ≤ count) :
+    streamTraffic h (depth b) count kept ≤ visits * trafficLimit b := by
+  have one (n : ℕ) (hn : n ≤ visits) :
+      streamSize h (depth b) n ≤ visits * ((7*b+1)*depth b+2) := by
+    change n*(h*depth b+1)+1 ≤ visits * (((7*b+1)*depth b+1)+1)
+    rw [Nat.mul_succ visits ((7*b+1)*depth b+1)]
+    exact Nat.add_le_add (Nat.mul_le_mul hn
+      (Nat.add_le_add_right (Nat.mul_le_mul_right _ size) 1)) pos
+  have left := one count vis
+  have right := one kept (small.trans vis)
+  rw [streamTraffic,trafficLimit,mul_left_comm visits 4]
+  omega
 
 theorem insert_traffic (s : Row b n m) (hm : m ≤ 3*b) :
-    (proposals s.1 (insertion m) (slotDepth b b (m+1))).value.2 ≤
-      introVisits s * trafficLimit b := by
+    (meteredSweep s.1 (insertion m) (Introduce.cells s) (insertTest s)
+      (insertTest_iff s) (insert_room s)).value.2 ≤ introVisits s * trafficLimit b := by
   have width : slotDepth b b (m+1) = depth b := by
     rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+1 ≤ 6*b+1)]
-  rw [proposals_eq s.1 (insertion m) (insert_room s),width]
-  exact Nat.mul_le_mul (Nat.le_succ _) (Nat.mul_le_mul_left 2
-    (Nat.mul_le_mul_right _ (by omega : b+(m+1) ≤ 7*b+1)))
+  rw [meteredSweep_eq s.1 (insertion m) (Introduce.cells s) (insertTest s)
+    (insertTest_iff s) (insert_room s) (insertPrice s) (insertTest_gates s),width,introVisits]
+  exact stream_bound (by omega : b+(m+1) ≤ 7*b+1) (Nat.succ_pos _) (Nat.le_succ _)
+    (Finset.card_le_univ (Introduce.cells s))
 
 theorem join_traffic (s : Row b n m) (t : Row b k j) (hm : m ≤ 3*b) (hj : j ≤ 3*b) :
-    (proposals s.1 (finSumFinEquiv.symm : Fin (m+j) ≃ (Fin m ⊕ Fin j))
-      (slotDepth b b (m+j))).value.2 ≤ joinVisits s t * trafficLimit b := by
+    (meteredSweep s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t)
+      (joinTest_iff s t) (join_room s j)).value.2 ≤ joinVisits s t * trafficLimit b := by
   have width : slotDepth b b (m+j) = depth b := by
     rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+j ≤ 6*b+1)]
-  rw [proposals_eq s.1 finSumFinEquiv.symm (join_room s j),width]
-  exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left 2
-    (Nat.mul_le_mul_right _ (by omega : b+(m+j) ≤ 7*b+1)))
+  have pos : 1 ≤ joinVisits s t := by
+    unfold joinVisits
+    rw [← Finset.card_univ]
+    exact Finset.card_pos.mpr ⟨fun _ => 0,Finset.mem_univ _⟩
+  rw [meteredSweep_eq s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t)
+    (joinTest_iff s t) (join_room s j) (joinPrice s k j) (joinTest_gates s t),width]
+  exact stream_bound (by omega : b+(m+j) ≤ 7*b+1) pos le_rfl
+    (Finset.card_le_univ (RowJoin.orders s t))
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.sweep_bound
@@ -108,5 +130,6 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Cod
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.side_le
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insert_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.join_bound
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.stream_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insert_traffic
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.join_traffic

@@ -96,23 +96,24 @@ theorem code_poly : PolyCost (fun p => CodeGen.codeLimit p.b) := by
   have p := ((fixed 7).times slotsPoly).add (fixed 1)
   have d := p.log.add (fixed 1)
   have wide := d.add (fixed 1)
-  have bank := (p.add (fixed 1)).times ((fixed 5).times wide)
+  have mask := p.times ((fixed 5).times d)
+  have pulse := p.times (((fixed 10).times d).add (fixed 6))
   have cell := (((fixed 6).times d).add (fixed 1)).add ((fixed 5).times wide)
   have eq := ((fixed 2).times wide).add (fixed 1)
   have ranks := p.times (((p.times cell).add eq).add (fixed 1))
   have old := ((fixed 6).times d).add (fixed 2)
   have pair := ((((fixed 6).times wide).add old).add (fixed 2)).add (fixed 1)
   have side := p.times ((p.times pair).add (fixed 1))
-  exact bank.add (((((slotsPoly.times (fixed 5)).add ranks).add side).add side).add (fixed 3))
+  exact (mask.add pulse).add (((((slotsPoly.times (fixed 5)).add ranks).add side).add side).add (fixed 3))
 
 theorem visit_poly : PolyCost (fun p => visitLimit p.b) := code_poly.add trial_poly
 
 theorem traffic_poly : PolyCost (fun p => CodeGen.trafficLimit p.b) := by
   have positions := ((fixed 7).times slotsPoly).add (fixed 1)
-  exact (fixed 2).times (positions.times (positions.log.add (fixed 1)))
+  exact (fixed 4).times ((positions.times (positions.log.add (fixed 1))).add (fixed 2))
 
-/-- Charge the measured gates once per preparation, plus the padded
-transfer allowance per visit. A unit remains for the unpriced work. -/
+/-- Charge the measured gates once per preparation, plus the two framed
+stream allowances per visit. A unit remains for the unpriced work. -/
 theorem uniform_scans :
     ∃ k : ℕ, ∀ {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V}
       {G : SimpleGraph V}, td.RootValid G t → ∀ (B : ℕ) (a : Input V)

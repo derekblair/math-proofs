@@ -33,10 +33,10 @@ theorem insertTest_gates (c : Code (Introduce.Domain s)) :
 
 def insertList :=
   sweep s.1 (insertion m) (Introduce.cells s) (insertTest s) (insertTest_iff s)
-    (slotDepth b b (m+1))
+    (insert_room s)
 
 def insertCharge :=
-  bankCost (Fintype.card (Introduce.Domain s)) (slotDepth b b (m+1)) +
+  clockCost (b+(m+1)) (slotDepth b b (m+1)) (Fintype.card (Code (Introduce.Domain s))) +
     Fintype.card (Code (Introduce.Domain s)) * insertPrice s
 
 theorem insertList_eq : insertList s = ⟨insertCodes s,insertCharge s⟩ :=
@@ -80,10 +80,10 @@ theorem joinTest_gates (c : Code (Joint s.1 m j)) :
 
 def joinList :=
   sweep s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t) (joinTest_iff s t)
-    (slotDepth b b (m+j))
+    (join_room s j)
 
 def joinCharge :=
-  bankCost (Fintype.card (Joint s.1 m j)) (slotDepth b b (m+j)) +
+  clockCost (b+(m+j)) (slotDepth b b (m+j)) (joinVisits s t) +
     joinVisits s t * joinPrice s k j
 
 theorem joinList_eq : joinList s t = ⟨joinCodes s t,joinCharge s t⟩ :=
