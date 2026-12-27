@@ -270,6 +270,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestPorts \
         URMForestColumns \
         URMForestReadColumns \
+        URMForestGatherEntry \
         URMForestEmit \
         URMForestSlots \
         URMForestFeed \

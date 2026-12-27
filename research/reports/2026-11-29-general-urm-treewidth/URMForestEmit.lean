@@ -1,5 +1,5 @@
 import URMForestProjection
-import URMForestRankRow
+import URMForestGatherEntry
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 open Finset
@@ -32,54 +32,55 @@ theorem finishMask_eq (s : Finset (Fin m))
   · rw [if_pos h,if_pos (gate.mp h)] <;> rfl
   · rw [if_neg h,if_neg (mt gate.mpr h)] <;> rfl
 
-/-- Give both circuits the surviving original identifiers. Only
-active terminals enter the sign. All bag slots enter the indices.
-On a failed scan both outputs are unused and the edge mask is empty. -/
+/-- Projection sees active terminals. Addresses and rank counters
+see the whole bag. All circuits run even on a failed forest test. -/
 def signedFinish (b : ℕ) (s : Finset (Fin m))
-    (eq : s = accepted p w (fun e => e ∈ (univ : Finset (Fin m)))) (pass : Bool) :
+    (eq : s = accepted p w (fun e => e ∈ (univ : Finset (Fin m)))) (pass : Bool)
+    (hv : v ≤ 7*b+1) (hm : m ≤ 7*b+1) :
     Output (Option (URMForestLift.Reduction.Output.Entry B.card)) :=
-  if pass then
-    let g := (accepted_on p w (fun e => e ∈ (univ : Finset (Fin m)))).toTree univ s
-      (fun i => by rw [eq]) (by intro i _; exact ⟨mem_univ _,mem_univ _⟩)
-    let t := (compress w T g (subset_univ _)).tree
-    let z := projectionBit old T t.edges u w b
-    let r := rankedRow B u w T t cover (depth b)
-    ⟨some ⟨_,_,r.value,polarity z.value⟩,z.gates+r.gates⟩
-  else
-    ⟨none,(projectionBit old T ∅ u w b).gates+(fields B ∅ u w (depth b)).gates⟩
+  let t := if pass then
+      let g := (accepted_on p w (fun e => e ∈ (univ : Finset (Fin m)))).toTree univ s
+        (fun i => by rw [eq]) (by intro i _; exact ⟨mem_univ _,mem_univ _⟩)
+      (compress w T g (subset_univ _)).tree
+    else rejectedTree p
+  let z := projectionBit old T t.edges u w b
+  let r := gatherEntry B T t cover u w (hv.trans_lt (capacity b))
+    (hm.trans_lt (capacity b)) (polarity z.value)
+  ⟨if pass then some r.value else none,z.gates+r.gates⟩
 
 theorem signedFinish_eq (s : Finset (Fin m))
     (eq : s = accepted p w (fun e => e ∈ (univ : Finset (Fin m)))) (pass : Bool)
-    (hu : ∀ x, u x ≤ 7*b+1) (hw : ∀ i, (ofLex (w i)).1 ≤ 7*b+1)
-    (room : v+m < 2^(depth b+1)) :
-    signedFinish B T cover u w p old b s eq pass =
-      ⟨finishMask B T cover u w p old s eq pass,projectionPrice b v m + rankPrice v m (depth b)⟩ := by
+    (hv : v ≤ 7*b+1) (hm : m ≤ 7*b+1)
+    (hu : ∀ x, u x ≤ 7*b+1) (hw : ∀ i, (ofLex (w i)).1 ≤ 7*b+1) :
+    signedFinish B T cover u w p old b s eq pass hv hm =
+      ⟨finishMask B T cover u w p old s eq pass,
+        projectionPrice b v m + (rankPrice v m (depth b) + columnPrice v m (depth b))⟩ := by
   have charge (H : Finset (Fin m)) := projectionBit_spec old T H u w hu hw
-  have ranks (t : URMForestLift.Reduction.Tree (Fin m) (Fin v)) :=
-    rankedRow_eq B u w T t cover (d := depth b) (fun x => (hu x).trans_lt (capacity b))
-      (fun i => (hw i).trans_lt (capacity b)) room
+  have entry (t : URMForestLift.Reduction.Tree (Fin m) (Fin v)) (sign : ℤ) :=
+    gatherEntry_eq B T t cover u w (hv.trans_lt (capacity b)) (hm.trans_lt (capacity b))
+      sign (fun x => (hu x).trans_lt (capacity b)) (fun i => (hw i).trans_lt (capacity b))
   cases pass <;>
     simp only [signedFinish,finishMask,Bool.false_eq_true,if_false,if_true,
-      projectionBit_gates,charge,ranks,fields_gates,
-      URMForestLift.Reduction.Output.entry]
+      projectionBit_gates,charge,entry,URMForestLift.Reduction.Output.entry]
 
-def emitScan (fit : FitsScan b v w) :=
+def emitScan (fit : FitsScan b v w) (hm : m ≤ 7*b+1) :=
   let z := numbered b p w
   let s := univ.filter (fun i => z.value.1 i = true)
   have eq : s = accepted p w (fun e => e ∈ (univ : Finset (Fin m))) := by
     ext i
     simp only [s,mem_filter,mem_univ,true_and]
     exact (numbered_spec p w fit).1 i
-  let a := signedFinish B T cover u w p old b s eq z.value.2
+  let a := signedFinish B T cover u w p old b s eq z.value.2 fit.1 hm
   (⟨a.value,z.gates+a.gates⟩ : Output (Option (URMForestLift.Reduction.Output.Entry B.card)))
 
 /-- Compare the row, its sign and the charge, including failed scans. -/
 theorem emitScan_eq (fit : FitsScan b v w) (hu : ∀ x, u x ≤ 7*b+1) (hm : m ≤ 7*b+1) :
-    emitScan B T cover u w p old fit =
+    emitScan B T cover u w p old fit hm =
       ⟨URMForestLift.Reduction.Output.runAll B T cover u w p old,
-        testPrice m (depth b) + (projectionPrice b v m + rankPrice v m (depth b))⟩ := by
+        testPrice m (depth b) + (projectionPrice b v m +
+          (rankPrice v m (depth b) + columnPrice v m (depth b)))⟩ := by
   have finish (s : Finset (Fin m)) (eq : s = accepted p w (fun e => e ∈ (univ : Finset (Fin m))))
-      (pass : Bool) := signedFinish_eq B T cover u w p old s eq pass hu fit.2 (rank_room fit.1 hm)
+      (pass : Bool) := signedFinish_eq B T cover u w p old s eq pass fit.1 hm hu fit.2
   simp only [emitScan,finish]
   rw [numbered_gates,finishMask_eq]
   have ok := (numbered_spec p w fit).2

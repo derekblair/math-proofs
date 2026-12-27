@@ -60,7 +60,7 @@ def treeColumns :=
     (fun i => (ofLex (w i)).2) (fun x => digits d (endpoint t.ends x).val) r
 
 theorem treeColumns_gates : (treeColumns B T t cover w r).gates = columnPrice v m d :=
-  routeColumns_gates _ _ _ _ _ _ _ _
+  by simp only [treeColumns,routeColumns_gates]
 
 theorem treeColumns_lengths (hv : v < 2^d) (hm : m < 2^d) :
     let z := (treeColumns B T t cover w r).value

@@ -86,7 +86,7 @@ def addressPrice (n d : ℕ) := (n+1)*belowPrice n d
 theorem addresses_gates (d : ℕ) (a : Fin n → Bool) :
     (addresses d a).gates = addressPrice n d := by
   simp only [addresses,belowWord_gates,sum_const,card_univ,nsmul_eq_mul,Nat.cast_id,
-    Fintype.card_fin,addressPrice,Nat.succ_mul]
+    Fintype.card_fin,addressPrice,Nat.add_mul,Nat.one_mul]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.mask_size

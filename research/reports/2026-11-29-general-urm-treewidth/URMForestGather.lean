@@ -62,7 +62,7 @@ theorem gatherColumn_at (s : Finset (Fin n)) (fit : n < 2^d) (x : Fin n → Bus 
     (gatherColumn (maskBits s) (addresses d (maskBits s)).value.1 x).value (padIndex s j) =
       x (s.orderEmbOfFin rfl j) := by
   refine chooseBits_min (hitAt (maskBits s) (addresses d (maskBits s)).value.1 (padIndex s j))
-    x _ _ (pairwise_sort univ (· ≤ ·)) (by simp) ?_ ?_
+    x (univ.sort (· ≤ ·)) (s.orderEmbOfFin rfl j) (pairwise_sort univ (· ≤ ·)) (by simp) ?_ ?_
   · exact (hitAt_iff s fit _ _).mpr ⟨j,rfl,rfl⟩
   · intro i hi
     obtain ⟨k,rfl,h⟩ := (hitAt_iff s fit _ _).mp hi

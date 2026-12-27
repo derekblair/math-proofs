@@ -17,6 +17,26 @@ theorem scan_poly : PolyCost (fun p => scanLimit p.b) := by
   have keep := startCost.add (m.times ((compareCost.add layers).add (fixed 1)))
   exact (keep.add (m.times (fixed 4))).add (fixed 1)
 
+/-- Pay for the full address tables, both ports of each occurrence
+and the four padded columns at the largest reached dimensions. -/
+theorem column_poly : PolyCost (fun p => columnPrice (7*p.b+1) (6*p.b+1) (depth p.b)) := by
+  have m := ((fixed 6).times slotsPoly).add (fixed 1)
+  have v := ((fixed 7).times slotsPoly).add (fixed 1)
+  have d := v.log.add (fixed 1)
+  have wide := d.add (fixed 1)
+  have cell := (((fixed 6).times d).add (fixed 1)).add ((fixed 5).times wide)
+  have bag := (v.add (fixed 1)).times (v.times cell)
+  have edge := (m.add (fixed 1)).times (m.times cell)
+  have lengths := (bag.add edge).add (v.times cell)
+  have privateMask := ((fixed 2).times v).add m
+  have member := v.times (((fixed 2).times d).add (fixed 3))
+  have port := (((fixed 2).times (v.times cell)).add member).add ((fixed 3).times wide)
+  have ports := (m.times (fixed 2)).times port
+  have hit := ((fixed 2).times wide).add (fixed 2)
+  have labels := v.times (v.times (hit.add ((fixed 3).times (d.add (fixed 3)))))
+  have other := m.times (m.times (hit.add ((fixed 3).times (d.add (fixed 2)))))
+  exact (((privateMask.add lengths).add ports).add labels).add ((fixed 3).times other)
+
 /-- The sign circuit scans the bounded rank universe, including zero.
 Use the same width for the guard and the new edge score. -/
 theorem trial_poly : PolyCost (fun p => trialLimit p.b) := by
@@ -32,7 +52,7 @@ theorem trial_poly : PolyCost (fun p => trialLimit p.b) := by
   have cmp := (fixed 6).times (d.add (fixed 1))
   have words := ((cmp.add ((fixed 3).times d)).add old).add (fixed 1)
   have flags := ((((fixed 2).times d).add (fixed 1)).add (fixed 6)).add (slotsPoly.times (fixed 2))
-  exact ((scan_poly.add (signs.add ranks)).add words).add flags
+  exact ((scan_poly.add (signs.add (ranks.add column_poly))).add words).add flags
 
 /-- The actual trial counter is paid once per preparation. The unit
 visit count is retained for the work still to be implemented. -/
@@ -73,5 +93,6 @@ theorem uniform_scans :
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scan_poly
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.column_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.trial_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.uniform_scans
