@@ -310,6 +310,7 @@ def push_passing(layout, d, rows, accept, stats, suffix=SUFFIX):
     stack.append(0)
     transfer(stats, "compact", "writes", 1)
     count = 0
+    peak = 0
     for row in rows:
         count += 1
         scratch = bytearray(bit for word in reversed(row) for bit in reversed(word))
@@ -318,7 +319,7 @@ def push_passing(layout, d, rows, accept, stats, suffix=SUFFIX):
         transfer(stats, "raw", "writes", len(scratch))
         live = len(stack)-len(suffix)+len(scratch)
         assert live <= 1+count*width
-        stats["peak code bits"] = max(stats["peak code bits"], live)
+        peak = max(peak, live)
         stats["peak raw bits"] = max(stats["peak raw bits"], len(scratch))
         record, words = fetch_record(layout, d, scratch, stats, "raw")
         assert not scratch and words == row
@@ -329,8 +330,11 @@ def push_passing(layout, d, rows, accept, stats, suffix=SUFFIX):
     scratch = bytearray([0])
     transfer(stats, "raw", "writes", len(scratch))
     live = len(stack)-len(suffix)+len(scratch)
-    assert live <= 2+count*width
-    stats["peak code bits"] = max(stats["peak code bits"], live)
+    peak = max(peak, live)
+    # At most all proposals plus two stops, or all passing records
+    # plus their stop and one scratch record, whichever is smaller.
+    assert peak <= min(2+count*width, len(stack)-len(suffix)+width)
+    stats["peak code bits"] = max(stats["peak code bits"], peak)
     stats["peak raw bits"] = max(stats["peak raw bits"], len(scratch))
     stop = fetch_record(layout, d, scratch, stats, "raw")
     assert stop is None and not scratch
