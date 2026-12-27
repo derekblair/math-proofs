@@ -229,6 +229,7 @@ import HasseSignClock
 import HasseDifferences
 import HasseGridPacking
 import HasseArithmeticClock
+import HasseOrderClock
 import HasseMetered
 import HassePriceRecurrence
 import HasseArithmeticCell
@@ -348,7 +349,7 @@ open Lean
     `HasseUnitClock, `HasseTableClock, `HasseGridFormula, `HasseGridPairs, `HasseRecursiveTrial,
     `HasseWriterClock, `HasseCellSupport, `HasseArithmeticCell, `HassePriceRecurrence,
     `HasseArithmeticClock, `HasseDifferences, `HasseGridPacking, `HasseSignClock,
-    `HasseMetered]
+    `HasseMetered, `HasseOrderClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -3304,3 +3305,7 @@ open Lean
 #print axioms HasseCounting.Stack.Loop.front_metered
 #print axioms HasseCounting.Stack.Loop.orders_close
 #print axioms HasseCounting.Stack.Loop.stage_control_exact
+#print axioms HasseCounting.Stack.Loop.loop_exact
+#print axioms HasseCounting.Stack.Loop.trial_exact
+#print axioms HasseCounting.Stack.Loop.orders_exact
+#print axioms HasseCounting.Stack.Loop.ordersTicks_add
