@@ -131,7 +131,7 @@ def packed(n, u, v, table, stats):
             for j in reversed(range(n+a*u+b*v+1)):
                 value = ((value*base & mask) + hist[j]) & mask
             assert value == sum(c*base**j for j, c in hist.items()) & mask
-            stats["oversized cells"] += max(hist.values()) >= base
+            stats["oversized cells"] += max(hist.values(), default=0) >= base
             nonzero |= (left*right*value & mask) != 0
             row = (row + (right*value & mask)) & mask
             stats["cells"] += 1
@@ -185,6 +185,12 @@ def check(n, edges, requests, stats):
         marks = dict(request)
         if any(marks[i] != b for i, b in request):
             assert not expected
+            # A conflicting job uses zero marks and a missing grid. Every
+            # missing cell reads as an empty polynomial, including at (0, 0).
+            missing = Counter()
+            assert packed(n, 0, 0, lambda a, b: Counter(), missing) == expected
+            assert missing["zero numerators"] == 1 and not missing["cancellations"]
+            stats["conflict bins"] += missing["bins"]
             stats["conflicts"] += 1
             continue
         stats["duplicates"] += len(request) > len(marks)
