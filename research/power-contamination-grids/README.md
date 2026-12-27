@@ -11,6 +11,12 @@
 >   [`d963d1ee0d16c4ad3b8424c7bf707432f9af7b2f`](https://github.com/Varun-Dudipala/power-contamination-lean/commit/d963d1ee0d16c4ad3b8424c7bf707432f9af7b2f) (2026-11-19, "Lean 4 proofs of Conjectures 2 and 3 of Mehiri-Nadji"), about two weeks
 >   before this work. Credit and priority go to that repository. We have **not compiled it or audited its axioms**, so
 >   we do not describe it as sorry-free; any such statement in its README is its own.
+> * **Other earlier work (added 2026-12-26, per the 2026-12-11 board agreement).** Alongside Dudipala, credit also goes to:
+>   * **Shivam Patel, MathDB** ([mathdb.com/p/370389](https://mathdb.com/p/370389)): a complete-proof claim for Conjecture 2 posted 2026-08-20 (03:49 PDT). It is informal, not Lean, and unverified (the page was reported as "Open · solution reported"). It is the earliest public Conjecture 2 proof claim we found, and it predates Dudipala.
+>   * **Zixuan He**, *Odd ladders under the power-contamination rules*, Zenodo, [10.5281/zenodo.24766860](https://doi.org/10.5281/zenodo.24766860) (2026-12-02): proves Conjecture 2.
+>   * **Zixuan He**, *Odd-square contamination via exact dilation of rectangle closures*, Zenodo, [10.5281/zenodo.24807330](https://doi.org/10.5281/zenodo.24807330) (2026-12-03): proves Conjecture 3, with the optimal seeds characterized as Av(2413, 3142) and the Schröder count.
+>
+>   All three predate our #311 PR (opened 2026-12-06). Neither He preprint has been proof-audited by us. Formal (Lean) priority stays with Dudipala (`d963d1ee`, 2026-11-19). Both Zenodo records were later removed by Zenodo (tombstones dated 2026-12-18, reason "spam"); the DOIs and titles above are confirmed by those tombstones.
 > * **Items formerly presented here as our own contributions, relabeled as independent formal rediscoveries** (each
 >   declaration below was checked by reading the source at `d963d1ee`):
 >
@@ -25,9 +31,8 @@
 >   ⌊M/2⌋ + 1 = ⌈(M+1)/2⌉ ≥ ⌈(n+m+2)/4⌉, since n + m ≤ 2M. It is not a new result.
 > * The 2026-12-06 priority checks below missed `d963d1ee` (a GitHub-only repository; no GitHub code search was run
 >   then). They are kept as the historical record, and their conclusion is **superseded** by this note.
-> * **`paper.pdf` is stale** relative to `paper.tex`: it predates these corrections and still carries the old wording.
->   It must be rebuilt before any release. TeX is not installed on the box, and the install is waiting on Derek's
->   approval. Nothing will be released before the rebuild.
+> * **`paper.pdf` was rebuilt** from the corrected `paper.tex` on 2026-12-26 (pdflatex via latexmk), so it now carries
+>   the Dudipala credit and the Patel/MathDB and He Zenodo credits.
 
 Source: E.-M. Mehiri, M. L. Nadji, *The Power Contamination Problem on Grids Revisited: Optimality, Combinatorics,
 and Links to Integer Sequences*, arXiv:2509.12756v3 (9 Apr 2026), §5.1 Conjecture 2 and §5.3 Conjecture 3.

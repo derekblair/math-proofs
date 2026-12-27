@@ -6,6 +6,12 @@
 > * our `PCBox.tight_square` + `PCBox.thmB` (separable-permutation route) ↔ `isMinPercolating_square_iff` in `PowerContamination/Square.lean`;
 > * our `SepPerm.card_SepF` ↔ `card_sepSet` (all k) in `PowerContamination/SchroderCount.lean`.
 >
+> Other earlier work (added 2026-12-26): Shivam Patel posted an informal, unverified complete-proof claim for
+> Conjecture 2 on MathDB ([mathdb.com/p/370389](https://mathdb.com/p/370389)) on 2026-08-20. Zixuan He posted preprints
+> proving Conjecture 2 (Zenodo [10.5281/zenodo.24766860](https://doi.org/10.5281/zenodo.24766860), 2026-12-02) and
+> Conjecture 3 (Zenodo [10.5281/zenodo.24807330](https://doi.org/10.5281/zenodo.24807330), 2026-12-03). All three predate
+> our #311 PR. Formal (Lean) priority stays with Dudipala (`d963d1ee`, 2026-11-19). Both Zenodo records were later removed by Zenodo (tombstones dated 2026-12-18, reason "spam"); the DOIs and titles above are confirmed by those tombstones.
+>
 > `PCBox.lower_bound` (γ_c ≥ ⌈(n+m+2)/4⌉) is an immediate corollary of Mehiri–Nadji Prop. 4 (arXiv:2509.12756v3 §4.2).
 > All of this is AI-produced and AI-verified, not peer reviewed.
 

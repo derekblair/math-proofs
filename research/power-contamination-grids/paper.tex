@@ -41,7 +41,10 @@ claim. Both formulas, the case $k=0$, the separable-permutation
 characterization, and the Schr\"oder count were formalized earlier in
 Lean~4 by Dudipala~\cite{DV}; the Lean files described here are an
 independent formal rediscovery. The general lower bound below is an
-immediate corollary of~\cite[Proposition~4]{MN}. This note and its proofs
+immediate corollary of~\cite[Proposition~4]{MN}. Earlier work also
+includes an informal, unverified proof claim for Conjecture~2 by
+Patel on MathDB~\cite{Patel}, and preprints by He proving
+Conjecture~2~\cite{He2} and Conjecture~3~\cite{He3}. This note and its proofs
 were produced and verified by AI agents and have not been peer reviewed.
 \end{abstract}
 
@@ -326,7 +329,14 @@ already in that commit: the case $k=0$ of Conjecture~3
 separable-permutation characterization (\code{isMinPercolating_square_iff},
 same file), and the Schr\"oder count (\code{card_sepSet},
 \code{PowerContamination/SchroderCount.lean}). The general lower bound is an
-immediate corollary of~\cite[Proposition~4]{MN}. We have not compiled~\cite{DV}
+immediate corollary of~\cite[Proposition~4]{MN}. Other earlier work, all
+predating this note, is also credited: Patel posted an informal, unverified
+complete-proof claim for Conjecture~2 on MathDB on August 20, 2026~\cite{Patel};
+He posted a preprint proving Conjecture~2 on December 2, 2026~\cite{He2} and a
+preprint proving Conjecture~3 on December 3, 2026~\cite{He3}. Neither He preprint
+has been proof-audited by us. Both Zenodo records were later removed by Zenodo
+(tombstones dated December 18, 2026); their DOIs and titles are confirmed by the
+tombstones. We have not compiled~\cite{DV}
 or audited its axioms. This note was produced and verified by AI agents and
 has not been peer reviewed. Full commands, compiler diagnostics, and axiom output are
 recorded in the accompanying \code{VERIFY-311.md}.
@@ -345,6 +355,22 @@ V. Dudipala,
 contamination in grids (arXiv:2509.12756, Conjectures 2 and 3)}, GitHub repository,
 initial commit \code{d963d1ee0d16c4ad3b8424c7bf707432f9af7b2f}, November 19, 2026.
 \url{https://github.com/Varun-Dudipala/power-contamination-lean}.
+
+\bibitem{Patel}
+S. Patel, complete-proof claim for Conjecture 2 of Mehiri--Nadji
+(arXiv:2509.12756), MathDB problem page, posted August 20, 2026.
+Informal and unverified.
+\url{https://mathdb.com/p/370389}.
+
+\bibitem{He2}
+Z. He, \emph{Odd ladders under the power-contamination rules} (Version 1.0),
+Zenodo, December 2, 2026.
+\url{https://doi.org/10.5281/zenodo.24766860}.
+
+\bibitem{He3}
+Z. He, \emph{Odd-square contamination via exact dilation of rectangle closures}
+(Version 1.0), Zenodo, December 3, 2026.
+\url{https://doi.org/10.5281/zenodo.24807330}.
 
 \bibitem{SS}
 L. Shapiro and A. B. Stephens,
