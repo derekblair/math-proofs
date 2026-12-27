@@ -116,7 +116,9 @@ theorem full_iff [Finite E] (s : Row b n m) (x y : Fin b) (take : Bool)
     cases i with
     | inl i => rw [score_old]; exact lw i
     | inr j =>
-      simp [scores,appendOne,W,tagged]
+      have hj : j = 0 := Subsingleton.elim _ _
+      subst j
+      exact congrArg rational (score_new s x y take).symm
 
 end Edge
 end URMForestLift.Reduction.Summary.Bits
