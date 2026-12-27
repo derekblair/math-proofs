@@ -3,17 +3,18 @@ import URMStreamTrials
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
 open KeyBits.Canon Linker.Template CodeGen
 variable {β E : Type} [Fintype E] [DecidableEq E] {b q d : ℕ}
-    (a : Fin b → Bool) (f : Fin q ≃ E) (A : Finset (Code (Pins a E)))
+    (a : Fin b → Bool) (f : Fin q ≃ E)
+    (A : Finset (Summary.Bits.Code (Summary.Bits.Pins a E)))
 
 /-- Read admitted words directly into the trial fold. The counters
 on the input already include generation, screening and compact writes. -/
-def drive (fit : Fintype.card (Pins a E) < 2^d)
+def drive (fit : Fintype.card (Summary.Bits.Pins a E) < 2^d)
     (u : Tally (List Bool)) (ok : AdmittedTape a f A d u.value)
     (trial : ↥A → Output β) (step : β → Block b → Block b) : Tally (Block b) :=
   let r := foldPassing a f A (trialStep trial step) ⟨empty b,0⟩ fit u.value ok
   ⟨r.value.value,u.gates+r.value.gates,u.traffic+r.reads,u.control+r.control⟩
 
-theorem drive_eq (fit : Fintype.card (Pins a E) < 2^d)
+theorem drive_eq (fit : Fintype.card (Summary.Bits.Pins a E) < 2^d)
     (u : Tally (List Bool)) (ok : AdmittedTape a f A d u.value)
     (trial : ↥A → Output β) (step : β → Block b → Block b) :
     drive a f A fit u ok trial step =

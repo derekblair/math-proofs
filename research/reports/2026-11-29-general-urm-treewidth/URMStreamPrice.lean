@@ -119,7 +119,8 @@ theorem prepare_tests (valid : td.RootValid G t) (B : ℕ) (a : Input V)
   change (Forest.slotted t B td.nodeCount (Fintype.card V) m d
     (Sequential.emit c.rest y.bits).1).control =
     (produce n m (root t td)).control + scriptPrice data
-  simp only [y,c,bits,d,Linker.Allocation.namedInput,Linker.Allocation.read_named,
+  simp only [n,m] at eq
+  simp only [y,c,bits,d,n,m,Linker.Allocation.namedInput,Linker.Allocation.read_named,
     Linker.Allocation.translate_root valid,Sequential.emit_spec,Forest.slotted,
     read_root,write_eq,eq,link,linkNode_tests data td.nodeCount le]
 
