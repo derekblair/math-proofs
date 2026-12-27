@@ -325,6 +325,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableWordFrame \
         URMTableRawTags \
         URMTableRawFixed \
+        URMTableRawFetch \
         URMTableProbeSplit \
         URMTableProbe \
         URMTableWordProbe \
@@ -339,6 +340,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableBalance \
         URMTableCollection \
         URMTableWordPrice \
+        URMTableRawStack \
         URMTableSpace \
         URMTableLive \
         URMTableProbeSpace \
