@@ -1,9 +1,8 @@
-"""Exercise the trial circuits, including log replay and row routing.
+"""Exercise the trial circuits, including command generation and row routing.
 
 Compare each ordered group after canonicalization. The Python reference
 ranks just the live tokens. The reindexing circuit counts every bag slot.
-Compression commands are supplied separately. The join code generator,
-canonicalization and linking are shared.
+The join code generator, canonicalization and linking are shared.
 """
 from collections import Counter
 from importlib.util import module_from_spec, spec_from_file_location
@@ -51,15 +50,18 @@ def check_prices():
 
         for v in range(top+1):
             for r in range(limit+1):
+                choose = v*(v*(r*(4*d+4+cell)+6*(d+1)+3)+(v+r)*(1+3*d)
+                            + r*(4*d+5)+r*(r*(6*(d+1)+3)+2))
                 update = v*((v+r)*(2*d+4)+6*r*d+5*d+1+2*r*(5*d+2))
                 pack = (2*v+r+(v+2)*v*cell+(r+1)*r*cell
                         + 2*r*(2*v*cell+v*(2*d+3)+3*(d+1))
                         + column(v, d+3)+3*column(r, d+2))
-                assert compression.price(v, r, d) == update
+                assert v*compression.command_price(v, r, d) == choose
+                assert v*compression.update_price(v, r, d) == update
                 assert gather.price(v, r, d) == pack
                 mask = (2*r)**2*(2*d+1)+r*(r*(6*(d+1)+1)+5*r*(2*r)**2+1)+4*r+1
                 sign = (top+1)*(2*((v+r)*(2*d+3)+1)+3)
-                total = mask+sign+(v+r)**2*cell+update+pack
+                total = mask+sign+(v+r)**2*cell+choose+update+pack
                 assert total == costs(b, v, r, d)
                 assert total+6*(d+1)+3*d+r+(2*d+1)+6+2*b <= trial_limit(b, d)
                 cases += 1
@@ -88,7 +90,7 @@ def finish(b, private, old, new, ranks, covered, pairs, words, stats):
     expected, ok = forest.reference(edges)
     assert passed == ok and keep == [i in expected for i in range(m)]
     terminals = {i for i, on in enumerate(new) if on}
-    remaining, active, compressed, log_cost = compression.check(
+    remaining, active, compressed, compression_cost = compression.check(
         d, v, edges, keep, passed, terminals, stats)
     stats["failed scans"] += not passed
     disabled = [0]*private
@@ -104,7 +106,7 @@ def finish(b, private, old, new, ranks, covered, pairs, words, stats):
     fields, routed, gather_cost = gather.check(
         d, bag_mask, remaining, active, compressed, new+disabled, covered+disabled,
         [word[0] for word in words], numbers, stats)
-    charge = mask_cost + log_cost + sign_cost + index_cost + gather_cost
+    charge = mask_cost + compression_cost + sign_cost + index_cost + gather_cost
     assert charge == costs(b, v, m, d)
     if not passed:
         return None, charge
@@ -240,6 +242,7 @@ def main():
     assert all(stats[k] for k in ("raw ranks", "raw order", "raw both"))
     assert sum(stats[k] for k in ("edge", "drop", "join")) == stats["gather rows"]
     assert stats["compression runs"] == stats["gather rows"]
+    assert stats["compression gates"] == stats["command gates"]+stats["update gates"]
     assert stats["rejected runs"] == stats["failed scans"]
     assert stats["gather rows"] - stats["unused scans"] == 1140
     print("Combined trial gates", stats)

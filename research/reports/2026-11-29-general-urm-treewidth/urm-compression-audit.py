@@ -1,8 +1,8 @@
-"""Replay a supplied compression log using padded mask and port circuits.
+"""Generate and apply compression commands on the current masks and ports.
 
-An adjacency map supplies the unpriced log. Check each circuit round against
-integer substitution, including disabled ports, and compare the final live
-forest with the existing transition audit's independent contraction routine.
+An adjacency map predicts the commands for comparison only. Check every
+update against integer substitution, including disabled ports, and compare
+the final live forest with the transition audit's contraction routine.
 """
 from collections import Counter
 from importlib.util import module_from_spec, spec_from_file_location
@@ -18,16 +18,29 @@ def load(name):
     return module
 
 
-gather, reference = load("gather"), load("transition")
+gather, reference, score = map(load, ("gather", "transition", "score"))
 equal, switch = gather.equal, gather.switch
 wires, value = gather.wires, gather.value
 
 
-def price(v, m, d):
+def command_price(v, m, d):
+    """Selection gates in one round, even after all candidates disappear."""
+    incident = m*(2*(2*d+1)+2)
+    count = m*(6*d+1+5*(d+1))
+    eligible = v*(incident+count+6*(d+1)+3)
+    strongest = incident+m+m*(m*(6*(d+1)+3)+2)
+    return eligible+v*(1+3*d)+strongest+m*(1+3*d)
+
+
+def update_price(v, m, d):
     masks = (v+m)*(2*d+4)
     opposite = 2*m*3*d + (2*d+1+3*d)
     ports = 2*m*(2*d+2+3*d)
-    return v*(masks+opposite+ports)
+    return masks+opposite+ports
+
+
+def price(v, m, d):
+    return v*(command_price(v, m, d)+update_price(v, m, d))
 
 
 def commands(vertices, terminals, tree):
@@ -55,38 +68,88 @@ def commands(vertices, terminals, tree):
         yield x, i
 
 
+def incidence(g, name, kept, ports):
+    return [g.both(on, g.either(equal(g, ports[2*i], name), equal(g, ports[2*i+1], name)))
+            for i, on in enumerate(kept)]
+
+
+def least(g, d, mask):
+    """Select the smallest enabled ID, with a distinct absent encoding."""
+    enabled, word = 0, [0]*d
+    for i in reversed(range(len(mask))):
+        enabled = g.either(enabled, mask[i])
+        word = switch(g, mask[i], wires(d, i), word)
+    return enabled, word
+
+
+def choose(g, d, vertices, kept, ports, protected, scores):
+    m = len(kept)
+    eligible = []
+    for x, live in enumerate(vertices):
+        mask = incidence(g, wires(d, x), kept, ports)
+        degree = gather.below(g, mask, wires(d, m))
+        small = g.wins(wires(d+1, min(2, m)), degree)
+        eligible.append(g.both(g.both(live, g.xor(protected[x], 1)), small))
+    enabled, name = least(g, d, eligible)
+    incident = [g.both(enabled, hit) for hit in incidence(g, name, kept, ports)]
+    strongest = []
+    for i, a in enumerate(scores):
+        beaten = 0
+        for j, b in enumerate(scores):
+            # Larger identifiers win ties, the opposite of the scan order.
+            test = g.wins(b, a) if j > i else g.wins(a, b)
+            better = g.xor(test, int(j <= i))
+            beaten = g.either(beaten, g.both(incident[j], better))
+        strongest.append(g.both(incident[i], g.xor(beaten, 1)))
+    assert sum(strongest) == int(any(incident))
+    return (enabled, name), least(g, d, strongest)
+
+
 def erase(g, mask, present, name):
     hits = [g.both(present, equal(g, name, wires(len(name), j))) for j in range(len(mask))]
     return hits, [g.both(old, g.xor(hit, 1)) for old, hit in zip(mask, hits, strict=True)]
 
 
-def step(g, d, vertices, kept, ports, x, i):
+def step(g, d, vertices, kept, ports, vertex, occurrence):
     """Command fields have separate presence bits. An idle has both clear."""
-    name = wires(d, 0 if x is None else x)
-    edge = wires(d, 0 if i is None else i)
-    _, vertices = erase(g, vertices, x is not None, name)
-    hits, kept = erase(g, kept, i is not None, edge)
+    _, vertices = erase(g, vertices, *vertex)
+    hits, kept = erase(g, kept, *occurrence)
     left = right = [0]*d
     for j in reversed(range(len(hits))):
         left = switch(g, hits[j], ports[2*j], left)
         right = switch(g, hits[j], ports[2*j+1], right)
-    other = switch(g, equal(g, left, name), right, left)
-    ports = [switch(g, g.both(i is not None, equal(g, old, name)), other, old) for old in ports]
+    other = switch(g, equal(g, left, vertex[1]), right, left)
+    ports = [switch(g, g.both(occurrence[0], equal(g, old, vertex[1])), other, old)
+             for old in ports]
     return vertices, kept, ports
 
 
-def replay(d, v, edges, vertices, tree, log, stats):
-    g = gather.gate.Gates()
+def compress(d, v, edges, vertices, tree, terminals, stats):
+    g = score.Signed()
     m = len(edges)
+    protected = [int(j in terminals) for j in range(v)]
+    scores = [[flag]+wires(d, rank) for _, _, rank, flag in edges]
     present = [int(j in vertices) for j in range(v)]
     kept = [int(j in tree) for j in range(m)]
     expected = [x for e in edges for x in e[:2]]
     ports = [wires(d, x) for x in expected]
     live, ids = set(vertices), set(tree)
     redirects = Counter()
+    log = list(commands(vertices, terminals, tree))
     assert len(log) <= v
-    for x, i in log + [(None, None)]*(v-len(log)):
-        present, kept, ports = step(g, d, present, kept, ports, x, i)
+    for k in range(v):
+        start = g.count
+        vertex, occurrence = choose(g, d, present, kept, ports, protected, scores)
+        chosen = g.count
+        present, kept, ports = step(g, d, present, kept, ports, vertex, occurrence)
+        assert chosen-start == command_price(v, m, d)
+        assert g.count-chosen == update_price(v, m, d)
+        stats["command gates"] += chosen-start
+        stats["update gates"] += g.count-chosen
+
+        x, i = log[k] if k < len(log) else (None, None)
+        assert vertex == (x is not None, wires(d, 0 if x is None else x))
+        assert occurrence == (i is not None, wires(d, 0 if i is None else i))
         if x is not None:
             live.remove(x)
             incident = [j for j in ids if x in expected[2*j:2*j+2]]
@@ -95,9 +158,14 @@ def replay(d, v, edges, vertices, tree, log, stats):
                 stats["isolates"] += 1
             else:
                 assert i in incident and len(incident) <= 2
-                if len(incident) == 2 and edges[incident[0]][2:] == edges[incident[1]][2:]:
-                    assert i == max(incident)
-                    stats["degree-two ties"] += 1
+                if len(incident) == 2:
+                    a, b = (edges[j][2:] for j in incident)
+                    if a == b:
+                        assert i == max(incident)
+                        stats["degree-two ties"] += 1
+                    elif a[0] == b[0]:
+                        assert edges[i][3] == 1
+                        stats["flag decisions"] += 1
                 a, b = expected[2*i:2*i+2]
                 y = b if a == x else a
                 assert y in live
@@ -129,13 +197,12 @@ def check(d, v, edges, keep, passed, terminals, stats):
     m = len(edges)
     assert m == len(keep) and max(v, m) < 2**d
     assert all(0 <= x < v for e in edges for x in e[:2])
+    assert all(0 <= r < 2**d and low in (0, 1) for _, _, r, low in edges)
     vertices = set(range(v)) if passed else set()
     tree = {i: edge for i, edge in enumerate(edges) if passed and keep[i]}
-    log = list(commands(vertices, terminals, tree))
     if not passed:
-        assert not log
         stats["rejected runs"] += 1
-    present, kept, ends, gates = replay(d, v, edges, vertices, tree, log, stats)
+    present, kept, ends, gates = compress(d, v, edges, vertices, tree, terminals, stats)
     reference.contract(vertices, terminals, tree, Counter())
     assert present == [x in vertices for x in range(v)]
     assert {i: (*ends[i], *edges[i][2:]) for i in range(m) if kept[i]} == tree
@@ -162,9 +229,21 @@ def small():
     _, kept, ends, _ = check(3, 5, chain, [1]*4, True, {3, 4}, stats)
     assert kept == [1, 0, 0, 0] and ends == [(3, 4), (4, 4), (4, 4), (4, 4)]
     check(3, 5, chain, [1]*4, False, {3, 4}, stats)
-    assert all(stats[k] for k in ("isolates", "degree-two ties", "first port", "second port",
+    # Both orders of the low score bit, ties, the highest rank and disabled
+    # parallel records. The sole candidate and the first occurrence have ID 0.
+    for r, s in product(range(4), repeat=2):
+        for low, other in product((0, 1), repeat=2):
+            edges = [(1, 0, r, low), (1, 0, 3, 1), (0, 2, s, other)]
+            _, kept, _, _ = check(2, 3, edges, [1, 0, 1], True, {1, 2}, stats)
+            assert kept == [(r, low) <= (s, other), 0, (r, low) > (s, other)]
+    # Degree three excludes the central vertex. All commands must be idle
+    # despite live occurrences at the default vertex word zero.
+    star = [(0, x, 1, 1) for x in (1, 2, 3)]
+    _, kept, _, _ = check(3, 4, star, [1]*3, True, {1, 2, 3}, stats)
+    assert kept == [1]*3
+    assert all(stats[k] for k in ("isolates", "degree-two ties", "flag decisions", "first port", "second port",
                                   "idle rounds", "disabled redirects", "repeated ports"))
-    print("Small compression logs", stats)
+    print("Small compression circuits", stats)
 
 
 def wider():
@@ -179,11 +258,12 @@ def wider():
                 records.append((rng.randrange(2), pair if rng.randrange(2) else pair[::-1]))
             records.extend((0, (0, 0)) for _ in range(m-len(records)))
             rng.shuffle(records)
-            edges = [(*p, rng.randrange(3), rng.randrange(2)) for _, p in records]
+            ranks = min(3, 2**v.bit_length())
+            edges = [(*p, rng.randrange(ranks), rng.randrange(2)) for _, p in records]
             keep = [on for on, _ in records]
             terminals = {x for x in range(v) if rng.randrange(4) == 0}
             check(v.bit_length(), v, edges, keep, trial != 0, terminals, stats)
-    print("Boundary compression logs", stats)
+    print("Boundary compression circuits", stats)
 
 
 if __name__ == "__main__":
