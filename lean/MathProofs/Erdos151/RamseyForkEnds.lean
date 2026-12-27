@@ -43,8 +43,8 @@ private theorem half {T B : Finset Point} (sub : B ⊆ T) (size : T.card = 4)
   have bound := links_mono (G := A) (U := T \ B) sub
   rw [← cut,links_flip A T (T \ B)] at bound
   have count (U : Finset Point) (inc : U ⊆ T) : links A U T = U.card := by
-    rw [links,sum_congr rfl (fun y i => one y (inc i)),sum_const,smul_eq_mul,mul_one]
-  rw [count B sub,count _ sdiff_subset,card_sdiff_of_subset sub,size] at bound
+    rw [links,sum_congr (s₁ := U) rfl (fun y i => one y (inc i)),sum_const,smul_eq_mul,mul_one]
+  rw [count B sub,count (T \ B) sdiff_subset,card_sdiff_of_subset sub,size] at bound
   omega
 
 /-- The four isolated endpoints split into two labels disjoint

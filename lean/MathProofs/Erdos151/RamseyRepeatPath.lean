@@ -20,12 +20,7 @@ theorem path_places (p : ThreeCharges A L T D) (i : a ∈ T) (j : b ∈ T) (k : 
     (filter_subset _ _)
   have key := p.triple c k
   have all : T ⊆ block L (L c) := by
-    have inc : ({a,b,c} : Finset Point) ⊆ T :=
-      insert_subset i (insert_subset j (singleton_subset_iff.mpr k))
-    have eq := eq_of_subset_of_card_le inc (by
-      rw [p.three,card_insert_of_notMem (show a ∉ ({b,c} : Finset Point) by simp [ab,ac.ne]),
-        card_pair_eq_two_iff.mpr bc.ne])
-    rw [← eq]
+    rw [← p.triple_set i j k ab ac.ne bc.ne]
     exact insert_subset (on_block key (mem_triple.mpr (p.triple a i))
       (side_opposite p.rows ac (self_block _ _)))
       (insert_subset (on_block key (mem_triple.mpr (p.triple b j))
@@ -42,7 +37,7 @@ theorem path_places (p : ThreeCharges A L T D) (i : a ∈ T) (j : b ∈ T) (k : 
       exact side_opposite p.rows (mem_neighbors.mp v).2.symm (all k)
     exact side_small _ (p.outside z t d)
   have bound := one_partition p.rows key (D \ S) side
-  rw [p.total,sum_congr rfl (fun z u => p.pair z (mem_sdiff.mp u).1),
+  rw [p.total,sum_congr (s₁ := D \ S) rfl (fun z u => p.pair z (mem_sdiff.mp u).1),
     sum_const,smul_eq_mul,card_sdiff_of_subset sub,p.four] at bound
   change S.card ≤ 2
   omega

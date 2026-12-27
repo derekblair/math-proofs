@@ -45,14 +45,8 @@ theorem impossible (p : ThreeCharges A L T D) : False := by
     have cy : y ≠ c := by
       rintro rfl
       exact p.no_path i j k out.1.symm ac e
-    have inc : insert y (insert b ({a,c} : Finset Point)) ⊆ T :=
-      insert_subset u (insert_subset j (insert_subset i (singleton_subset_iff.mpr k)))
-    have count := card_le_card inc
-    have absent : y ∉ insert b ({a,c} : Finset Point) := by simp [e.ne.symm,ay,cy]
-    have diff : b ∉ ({a,c} : Finset Point) := by simp [out.1,out.2]
-    rw [card_insert_of_notMem absent,card_insert_of_notMem diff,
-      card_pair_eq_two_iff.mpr ac.ne,p.three] at count
-    omega
+    rw [← p.triple_set i j k out.1.symm ac.ne out.2] at u
+    simp [ay,cy,e.ne.symm] at u
   have left := LowPairs.mass_bound p.rows.thin.tf (T.erase b)
   rw [card_erase_of_mem j,p.three] at left
   have cut := mass_erase A j
