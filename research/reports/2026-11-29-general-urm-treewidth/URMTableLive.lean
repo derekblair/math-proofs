@@ -1,0 +1,66 @@
+import URMTableSpace
+
+namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
+open KeyBits KeyBits.Canon Linker.Template Linker.Producer
+variable {b : ℕ}
+
+/-- Scratch state after consuming the specified prefix. The caller
+may stop just before a hit or include the successful probe. -/
+def saved (u : State b) : List (State b) → Tally (List Bool) → Tally (List Bool)
+  | [], a => a
+  | v::vs, a =>
+    let bits := true::encodeKey v
+    saved u vs (saveRecord a bits (equalKey u v).gates bits.length (tagChecks (payload v)+2))
+
+theorem seek_skip (u : State b) (vs ws : List (State b)) (miss : u ∉ vs)
+    (tail : List Bool) (a : Tally (List Bool)) :
+    seek b (encodeKey u) (pack (vs ++ ws) ++ tail) a =
+      seek b (encodeKey u) (pack ws ++ tail) (saved u vs a) := by
+  induction vs generalizing a with
+  | nil => rfl
+  | cons v vs ih =>
+    have no : (compareBits (encodeKey u) (encodeKey v)).value ≠ true :=
+      fun h => miss (List.mem_cons.mpr (.inl ((equalKey_iff u v).mp h)))
+    have enc : (payloadField b).write (payload v) = encodeKey v := rfl
+    have rest : u ∉ vs := fun h => miss (List.mem_cons_of_mem _ h)
+    simp only [List.cons_append,pack,List.append_assoc,seek,fetch_key,enc,if_neg no,saved,
+      List.length_cons]
+    exact ih rest _
+
+theorem saved_space (u : State b) (vs ws : List (State b)) (a : Tally (List Bool)) :
+    (saved u vs a).value.length + (pack ws).length =
+      a.value.length + (pack (vs ++ ws)).length := by
+  induction vs generalizing a with
+  | nil => rfl
+  | cons v vs ih =>
+    rw [saved,ih]
+    have h := save_space a (true::encodeKey v) (pack (vs ++ ws))
+      (equalKey u v).gates (true::encodeKey v).length (tagChecks (payload v)+2)
+    simpa only [List.cons_append,pack] using h
+
+/-- At any probe boundary charge the pending raw stack, one marked
+query, all saved bits and the unread representative stack together.
+The query reserve can pay for the new marked key at a stop. -/
+theorem active_space (m : ℕ) (t : Tree b) (xs ys : List (State b)) (u : State b)
+    (eq : (xs ++ [u]) ++ ys = rawStates m t) (vs ws : List (State b))
+    (rows : vs ++ ws = (distinctRows ys).value) :
+    (pile xs [false]).1.length + ((encodeKey (labelOf u)).length+1) +
+      (saved (labelOf u) vs ⟨[],0,0,0⟩).value.length + (pack ws).length ≤
+      2 + attempts b * (1 + keyWidth b) := by
+  have bound := boundary_space m t (xs ++ [u]) ys eq
+  have made := (gather_eq ys).1
+  simp only [gatherTape,drain_pile,drain] at made
+  rw [made] at bound
+  have splitLen := saved_space (labelOf u) vs ws ⟨[],0,0,0⟩
+  rw [rows] at splitLen
+  have same : (encodeKey (labelOf u)).length = (encodeKey u).length := by
+    simp only [encodeKey,tag_length,List.length_ofFn] <;> rfl
+  rw [pile_append] at bound
+  simp only [pile,Sequential.emit_spec,List.length_cons,List.length_append] at bound
+  simp only [List.length_nil] at splitLen
+  omega
+
+end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.seek_skip
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.saved_space
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.active_space
