@@ -1,11 +1,12 @@
 import Lean.Util.CollectAxioms
 import JumpStarTruthTable
 import JumpStarShared
+import JumpStarCounting
 
 /-! # Additional imports for the joint check
 
 HasseJumpAudit checks the PR #196 library on its own. Here check every
-declaration of the companion modules and the sixteen joint proofs, including
+declaration of the companion modules and the seventeen joint proofs, including
 private and generated declarations.
 -/
 
@@ -21,7 +22,8 @@ open Lean
   let env ← getEnv
   let joint := [`JumpStarOracle, `JumpStarClique, `JumpStarBatch, `JumpStarRecovery,
     `JumpStarGraph, `JumpStarLists, `JumpStarNames, `JumpStarEmit, `JumpStarCost, `JumpStarReduction,
-    `JumpStarDecision, `JumpStarDivisor, `JumpStarTests, `JumpStarTruthTable, `JumpStarTranscript, `JumpStarShared]
+    `JumpStarDecision, `JumpStarDivisor, `JumpStarTests, `JumpStarTruthTable, `JumpStarTranscript, `JumpStarShared,
+    `JumpStarCounting]
   let mut companion := 0
   let mut proofs := 0
   let mut declarations := 0
@@ -40,7 +42,7 @@ open Lean
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
   if companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 30 companion modules and 16 joint proofs, found {companion} and {proofs}"
+    throwError "Expected 30 companion modules and 17 joint proofs, found {companion} and {proofs}"
   IO.println s!"companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseTreedepth Param JumpStar.Matrix in
@@ -71,3 +73,12 @@ open HasseTreedepth.Param JumpStar.Matrix in
       arcs 2 [[true,true],[false,false]] == [(0,1),(1,0)] do
     throw (IO.userError "pair order, loop or asymmetric adjacency")
   IO.println "matrix convention, pair order, source, final carries and threshold"
+
+open HasseTreedepth Param HasseJump.WeightedCNF JumpStar.Matrix in
+example (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
+    Nonempty (JumpReduction M P) := sharp_hard M P hP
+
+open HasseTreedepth Param HasseJump.WeightedCNF JumpStar.Matrix HasseJump.AnchorOrder in
+example (h : FPTComputable treeModel fours countFour) :
+    ∀ P, SharpW1 treeModel P → FPTComputable treeModel P.base P.value :=
+  sharp_of_four h
