@@ -63,18 +63,24 @@ def ordinary_matrix(h, m, r, t):
 
 
 @lru_cache(None)
-def negative_base(h, m, r, first):
-    """Certify a constant sign on every integer t >= first. Each matrix
-    entry is affine in t. For dimension N all Newton coefficients at
-    orders > N vanish, and binomial(t-first, i) is nonnegative.
-    """
+def determinant_differences(h, m, r, first):
+    """Head of each forward-difference row, through matrix order N."""
     N = len(m)*len(basis(len(m), r))
     d = [reference["det"](ordinary_matrix(h, m, r, t)) for t in range(first, first+N+1)]
-    assert d[0]
-    sign = -1 if d[0] < 0 else 1
+    row = []
     while d:
-        assert sign*d[0] >= 0
+        assert d[0].denominator == 1
+        row.append(d[0].numerator)
         d = [y-x for x, y in zip(d, d[1:])]
+    return tuple(row)
+
+
+def negative_base(h, m, r, first):
+    """Check the finite sign conditions of SystemTables.baseDet_sign."""
+    row = determinant_differences(h, m, r, first)
+    assert row[0]
+    sign = -1 if row[0] < 0 else 1
+    assert all(sign*x >= 0 for x in row)
     return sign < 0
 
 

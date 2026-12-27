@@ -71,7 +71,8 @@ private theorem scalars_exact (frame : BankFrame w m P s) (data : SampleData h t
   let y := splitRow M r row
   let u := liftBelow y.1
   let zeta := activeEntries M r h t
-  let sum := FrameSolve.dot m zeta (fun b => F i b.2.val b.1) u
+  let x := fun b : Unknown (Alphabet r) (Fin M) => F i b.2.val b.1
+  let sum := FrameSolve.dot m zeta x u
   have ports : EquationFrame base M r w h t i :=
     equationFrame_at frame data high cp i left j k p q c e xs ys
   have ready : SweepReady M r (v[work 3 ↦ []]) := by

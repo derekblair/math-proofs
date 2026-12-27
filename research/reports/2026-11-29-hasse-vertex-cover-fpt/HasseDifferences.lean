@@ -52,7 +52,7 @@ theorem positive_from {d first : ℕ} {f : ℕ → ℤ} {σ : ℤ}
     | succ b ih =>
       have next (j : ℕ) (hj : j ≤ d) : 0 ≤ σ * difference (j+1) f (first+b) := by
         by_cases last : j = d
-        · rw [last,stop,mul_zero]
+        · rw [last,stop,mul_zero] <;> exact le_rfl
         · exact ih.2 _ (by omega)
       have grows (j : ℕ) (hj : j ≤ d) :
           σ * difference j f (first+b) ≤ σ * difference j f (first+b+1) := by

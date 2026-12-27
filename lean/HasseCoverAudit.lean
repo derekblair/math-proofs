@@ -344,7 +344,9 @@ open Lean
     `HasseRecursiveClock,
     `HasseRootRecurrence,
     `HasseClockCutoff,
-    `HasseUnitClock, `HasseTableClock, `HasseGridFormula, `HasseWriterClock, `HasseCellSupport, `HasseArithmeticCell, `HassePriceRecurrence, `HasseArithmeticClock, `HasseGridPacking, `HasseDifferences, `HasseSignClock, `HasseGridPairs, `HasseRecursiveTrial]
+    `HasseUnitClock, `HasseTableClock, `HasseGridFormula, `HasseGridPairs, `HasseRecursiveTrial,
+    `HasseWriterClock, `HasseCellSupport, `HasseArithmeticCell, `HassePriceRecurrence,
+    `HasseArithmeticClock, `HasseDifferences, `HasseGridPacking, `HasseSignClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0

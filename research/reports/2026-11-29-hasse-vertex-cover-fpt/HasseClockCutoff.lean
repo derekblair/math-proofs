@@ -76,7 +76,7 @@ private theorem levels_agree {W : ℕ} {f g : CellTicks M} (l left : ℕ)
     · simp only [if_neg ok]
       exact Agree.same
 
-/-- Only the admitted offsets on the actual levels affect the sum. -/
+/-- Only the accepted offsets on the actual levels affect the sum. -/
 theorem levelTicks_congr {W : ℕ} {f g : CellTicks M} (l left : ℕ)
     (h : ∀ i t, l ≤ i → i+t+1 = l+left → ∀ j < (M+1)^r,
       deg (roundOffset M r j) ≤ M → ∀ k, f i t j k = g i t j k) :
