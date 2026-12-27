@@ -2,6 +2,29 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 53](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 65 · PARTIAL · Lean UNVERIFIED
+
+[Sections 368–379](../../preprints/erdos151-h13/paper.md) exclude (t,p,s) = (4,19,48) and (5,18,47) at 127 edges and (2,23,48) at 128. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §379. See the [verification record](../../VERIFY-179.md#tranche-65-2026-12-27) for the pending bakkie audit.
+
+### Four Lean hypotheses after tranche 65
+
+[RamseyForkTests](../MathProofs/Erdos151/RamseyForkTests.lean) gives `Erdos151.bound_from_fork` for K₄-free hosts of order at least 63 satisfying H13. In [RamseySparseEight](../MathProofs/Erdos151/RamseySparseEight.lean), `SparseWithLayer` passes the graph and labels as well as the four counts. The previous `SparseWithMass` specializes it to the counts. The new `forkPass` retains `fortyOnePass` and restricts the triple graph at excess seven. All four hypotheses and general Erdős #151 remain open. The counts are necessary conditions only.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches in §255 with the three-pocket inequality supplied. |
+| 126–130, long | `MarkSums.SparseAfterFork` | 1,420 combinations in source, 1,413 with the external exclusions of §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Seven triples and four restored marks
+
+1. [RamseyTripleSpare](../MathProofs/Erdos151/RamseyTripleSpare.lean) gives the local deficit bound for arbitrary mass. [RamseyCrowdedSides](../MathProofs/Erdos151/RamseyCrowdedSides.lean) orients two occupied blocks. [RamseyUnionSpare](../MathProofs/Erdos151/RamseyUnionSpare.lean) charges the row union and a disjoint neighborhood. [RamseySevenSideCover](../MathProofs/Erdos151/RamseySevenSideCover.lean) cancels the edge count and excludes the two-partition cover.
+2. If every positive vertex meets the triples, [RamseySevenBlocks](../MathProofs/Erdos151/RamseySevenBlocks.lean) and [RamseySevenFork](../MathProofs/Erdos151/RamseySevenFork.lean) force a path on three vertices and two isolated edges. [RamseySevenDense](../MathProofs/Erdos151/RamseySevenDense.lean) proves this at excess seven from 128 edges. With two doubles, [RamseyForkContacts](../MathProofs/Erdos151/RamseyForkContacts.lean) separates their labels. [RamseyMarkSlots](../MathProofs/Erdos151/RamseyMarkSlots.lean) sums restricted rows and [RamseyForkMarks](../MathProofs/Erdos151/RamseyForkMarks.lean) gives p ≤ 22.
+3. At 127 edges [RamseyFourDoubles](../MathProofs/Erdos151/RamseyFourDoubles.lean) accounts for the four spare units when t + p ≤ 23. [RamseyEdgeDoubles](../MathProofs/Erdos151/RamseyEdgeDoubles.lean) splits the doubles on an isolated edge and counts the doubles seen by two leaves. [RamseyForkDoubles](../MathProofs/Erdos151/RamseyForkDoubles.lean) excludes that edge.
+4. [RamseyMissingTriple](../MathProofs/Erdos151/RamseyMissingTriple.lean) proves uniqueness of the missed positive vertex. [RamseyDoubleBlocks](../MathProofs/Erdos151/RamseyDoubleBlocks.lean) covers the others by two partitions. [RamseyTripleCells](../MathProofs/Erdos151/RamseyTripleCells.lean) bounds their incidences by 44.
+5. If the missed vertex is a triple and s ≥ 40, [RamseySevenCenters](../MathProofs/Erdos151/RamseySevenCenters.lean) forces two paths. [RamseyCenterDoubles](../MathProofs/Erdos151/RamseyCenterDoubles.lean) finds a repeated pair. [RamseyCenterRows](../MathProofs/Erdos151/RamseyCenterRows.lean) contradicts the restoration bound. A missed double gives s ≤ 46. The [independent replay](../../preprints/erdos151-h13/checks/README.md#seven-triples-and-four-restored-marks) checks the numerical changes and the two remaining shapes.
+
 ## Tranche 64 · PARTIAL · Lean UNVERIFIED
 
 [Sections 358–367](../../preprints/erdos151-h13/paper.md) exclude (5,23) and (6,21) as counts of blanks and private vertices at both 126 edges with 41 incidences and 127 edges with 40 incidences. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §367. See the [verification record](../../VERIFY-179.md#tranche-64-2026-12-27) for the pending bakkie audit.

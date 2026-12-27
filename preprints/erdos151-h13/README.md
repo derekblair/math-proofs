@@ -1,14 +1,20 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 182 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 188 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 64 · PARTIAL · Lean UNVERIFIED.** Four more combinations are excluded at 126 and 127 edges. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-64) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The written proof removes the order restriction. Both PDFs cover §273 and await coordinator builds through §367.
+**Tranche 65 · PARTIAL · Lean UNVERIFIED.** Seven triples exclude three more long-row combinations at 127 and 128 edges. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-65) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §379.
+
+## Seven triples and four restored marks
+
+[Sections 368–379](paper.md) show that a union of two rows and the neighborhood of a common triple would need one more unit of degree deficit than is available. This rules out a cover by two occupied partitions. With seven excess marks, the triples at 128 or 129 edges must form a path on three vertices and two isolated edges. At 127 edges and four doubles, an isolated edge is impossible. The [supplement](active-transfers.tex) gives the two arguments.
+
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyForkTests.lean) retains **1,420** combinations in source, or **1,413** with the separate external exclusions at eight blanks. Of these, 18 require the path and two isolated edges. Three require a double missing all the triples. These counts are necessary conditions only. See the [independent replay](checks/README.md#seven-triples-and-four-restored-marks) and [verification record](../../VERIFY-179.md#tranche-65-2026-12-27).
 
 ## Edges between triples at 40 and 41 incidences
 
 [Sections 358–367](paper.md) show that **2t + p ≤ 32** at both 126 edges with 41 incidences and 127 edges with 40 incidences. This excludes five blanks with 23 private vertices and six blanks with 21 private vertices in each case. Along any edge between triples their degrees among the triples sum to at most three. Equality requires at least three contacts from blanks to triples. The [supplement](active-transfers.tex) shows why the remaining edges cannot supply enough weight.
 
-The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyFortyOneTests.lean) retains **1,423** long-row combinations in source, or **1,416** with the seven external exclusions at eight blanks. The counts give necessary conditions only. See the [independent replay](checks/README.md#edges-between-triples-at-40-and-41-incidences) and [verification record](../../VERIFY-179.md#tranche-64-2026-12-27).
+At tranche 64 the [conditional theorem](../../lean/MathProofs/Erdos151/RamseyFortyOneTests.lean) retained **1,423** long-row combinations in source, or **1,416** with the seven external exclusions at eight blanks. The counts give necessary conditions only. See the [independent replay](checks/README.md#edges-between-triples-at-40-and-41-incidences) and [verification record](../../VERIFY-179.md#tranche-64-2026-12-27).
 
 ## Seven blanks and nineteen private vertices
 
