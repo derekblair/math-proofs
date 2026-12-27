@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--379}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--387}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -55,6 +55,9 @@ nine further combinations. Sections 358--367 bound the
 degrees at the two ends of an edge between triples, removing
 four more combinations at 126 and 127 edges. Sections 368--379
 use seven triples to exclude three combinations at 127 and 128 edges.
+Sections 380--387 use a four-cycle in two rows to exclude two more
+at 127 edges. In the remaining case with four doubles at excess
+seven the union of these rows spans nine edges on eleven vertices.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -4998,9 +5001,110 @@ Three at 127 edges require a missed double and no isolated edge
 in $T$. These are necessary conditions only. Both endpoint
 counts are unchanged.
 
+\section*{A repeated pair and a four-cycle (Sections 380--387)}
+
+\begin{proposition}
+In the long test suppose $e=127$, $s+2t+p=75$ and $t+p\le23$.
+Then $(t,p,s)=(6,17,46)$. The two rows indexed by the label
+of three doubles have union of size eleven spanning nine edges.
+Restoring the other four marks leaves $83$ edges at order $27$.
+\end{proposition}
+
+\begin{proof}
+We have $s+t\ge52$, while Section 35 gives $254+s+t\le306$.
+Hence $t+p=23$ and $s+t=52$. Every blank has degree eight
+and every other vertex satisfies $d+i=9$. In particular,
+$s\ge44$ since $t\le8$. Sections 373--378 give seven triples,
+four doubles and $s\le46$. Write $X$ for the label of the
+unique double $x$ missing the triples.
+
+The two blocks in Section 376 have at least three vertices each,
+so their sizes are three and four. The pair $X$ meets both sides
+of each partition, since otherwise all labels would fit the two
+partitions, contradicting Section 369. Let $K$ be the center
+label in the smaller block. Its two leaves together see at least
+three distinct doubles by Section 373. These must be the three
+other than $x$. Each has label contained in $K$ and is adjacent
+to $x$. Thus they all carry $P=K\setminus X$.
+
+Let $U$ be the union of the two rows indexed by $P$, with $u$
+vertices and $M$ edges. The center and the three doubles belong
+to both rows. Each common entry is isolated in the union.
+By Section 192 the restoration of the other four marks has
+\[
+   38-u\ \text{vertices and}\quad 127+s-9u+M\ \text{edges}.
+\]
+If both rows had length at most seven, Section 345 would give
+$u=10$ and $M\le9$. This gives at most $92$ edges at order $28$,
+below the floor of $93$.
+
+Choose a mark of $P$ whose row has length eight. Let $B$ be
+the larger block and $J$ the side of its partition containing
+that mark. The row avoids $x$, so all its labels lie in $K$
+or $J$. Section 317 gives $|K\cap J|=1$. Thus the second mark
+lies on the other side, in a cell of size two. Its row has
+length at most seven. All four vertices of $B$ belong to
+exactly one row each. The number of entries in just one row
+is at most $8+7-2\cdot4=7$.
+
+Both $X$ and $P$ meet both sides of the partition of $B$.
+No double sees a vertex of $B$. By Section 373 every vertex
+of $B$ must see at least two triples, necessarily on the
+opposite side of its block. Thus $B$ induces $K_{2,2}$.
+Any exterior vertex sees at most one of these four vertices.
+Indeed, adjacent vertices have no common neighbor and
+nonadjacent vertices already share two neighbors, the limit
+in Section 189 for vertices of degree six.
+
+At most three exclusive entries remain outside $B$. They
+contribute at most three edges to $B$ and at most two among
+themselves. Hence $M\le4+3+2=9$. We have $10\le u\le11$.
+At both restored orders Section 164 gives
+\[
+  9(38-u)-160\le127+s-9u+M,\qquad 55\le s+M.
+\]
+Therefore $s=46$ and $M=9$. Equality uses all seven exclusive
+entries, with the three outside $B$ inducing a path and each
+meeting $B$ once. The rows have lengths seven and eight with
+four common vertices, giving $u=11$. Substitution gives
+$83$ edges and $(t,p)=(6,17)$.
+\end{proof}
+
+\noindent\textbf{Section 386, written consequence.}
+The rows indexed by $P$ each contain the four common entries
+and two vertices of $B$, leaving one and two private entries.
+Write $K=P\cup\{a\}$ and $X=\{a,b\}$. Now orient the partition
+of $B$ so that $J$ contains $a$ and one mark of $P$. At $a$
+the center, $x$ and two copies of $J$ leave at most four
+private places. At $b$ the two leaves, $x$ and two copies
+of the opposite side leave at most three. The two other
+marks outside $K$ occur at both leaves and twice in $B$.
+Their cells have sizes one and two, so Section 317 leaves
+at most four and three private places. The bounds sum to
+seventeen, forcing the multiset $\{1,2,3,3,4,4\}$.
+
 \medskip
-\noindent Tranche 65 is partial and Lean is UNVERIFIED.
+\noindent\textbf{Section 387.}
+The replay \texttt{missed\_pair.py} checks the label placements,
+the graphs on the exclusive entries and the change from Section 379.
+\[
+\begin{array}{c|l|r|r}
+ e & (t,p,s)\ \text{removed} & \text{remaining} &
+ \text{with Sections 263--264}\\ \hline
+126 & \text{none} & 410 & 408\\
+127 & (7,16,45),\ (8,15,44) & 395 & 393\\
+128 & \text{none} & 313 & 311\\
+129 & \text{none} & 204 & 203\\
+130 & \text{none} & 96 & 96\\ \hline
+ & & 1418 & 1411
+\end{array}
+\]
+These conditions are necessary only. The eighteen cases with a
+path and two isolated edges and both endpoint counts are unchanged.
+
+\medskip
+\noindent Tranche 66 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 379.
+coordinator builds through Section 387.
 \end{document}
