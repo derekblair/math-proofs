@@ -4,6 +4,69 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.Tape.Formula.value_collect
+#print axioms DyadicRank.Tape.Formula.size_collect
+#print axioms DyadicRank.Sieve.Pinned.pair_simple
+#print axioms DyadicRank.Sieve.Pinned.Discovery.mem_expand
+#print axioms DyadicRank.Sieve.Pinned.Discovery.expand_nodup
+#print axioms DyadicRank.Sieve.Pinned.Discovery.expand_length
+#print axioms DyadicRank.Sieve.Pinned.Discovery.ids
+#print axioms DyadicRank.Sieve.Pinned.Discovery.keys_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.mem_keys
+#print axioms DyadicRank.Sieve.Pinned.Discovery.events_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.prepare_cost
+#print axioms DyadicRank.Sieve.Pinned.Discovery.keys_length
+#print axioms DyadicRank.Sieve.Pinned.Discovery.keys_bound
+#print axioms DyadicRank.Sieve.Pinned.Discovery.events_total
+#print axioms DyadicRank.Sieve.Pinned.Discovery.read_record
+#print axioms DyadicRank.Sieve.Pinned.Discovery.record_indexed
+#print axioms DyadicRank.Sieve.Pinned.Discovery.group_indexed
+#print axioms DyadicRank.Sieve.Pinned.Discovery.mem_group
+#print axioms DyadicRank.Sieve.Pinned.Discovery.group_nodup
+#print axioms DyadicRank.Sieve.Pinned.Discovery.bucket_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.enough_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.offer_keys
+#print axioms DyadicRank.Sieve.Pinned.Discovery.offer_images
+#print axioms DyadicRank.Sieve.Pinned.Discovery.ends_nodup
+#print axioms DyadicRank.Sieve.Pinned.Discovery.mem_ends
+#print axioms DyadicRank.Sieve.Pinned.Discovery.payload_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.stage_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.scan_keys
+#print axioms DyadicRank.Sieve.Pinned.Discovery.scan_payload
+#print axioms DyadicRank.Sieve.Pinned.Discovery.discover_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Covers.sum
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Covers.count
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Covers.image_count
+#print axioms DyadicRank.Sieve.Pinned.Discovery.scan_cost
+#print axioms DyadicRank.Sieve.Pinned.Discovery.discover_cost
+#print axioms DyadicRank.Sieve.Pinned.Discovery.touched_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.discover_zero
+#print axioms DyadicRank.Sieve.Pinned.Discovery.discover_positive
+#print axioms DyadicRank.Sieve.Pinned.Discovery.discover_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.discover_space
+#print axioms DyadicRank.Tape.Formula.Reorders.refl
+#print axioms DyadicRank.Tape.Formula.Reorders.binary
+#print axioms DyadicRank.Tape.Formula.collect_peak_iff
+#print axioms DyadicRank.Tape.Formula.collect_simple_iff
+#print axioms DyadicRank.Tape.Formula.reorders_gather
+#print axioms DyadicRank.Sieve.Pinned.Discovery.injectList_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Covers.tree
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Covers.fold
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Covers.each
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Covers.value
+#print axioms DyadicRank.Sieve.Pinned.Discovery.nodes_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Covers.space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Covers.depth
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Covers.bounds
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Covers.measure
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Covers.allocate_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Covers.body
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Covers.sweep_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Covers.feed
+#print axioms DyadicRank.Sieve.Pinned.walkProfile_spec
+#print axioms DyadicRank.Sieve.Pinned.walkProfile_sum
+#print axioms DyadicRank.Sieve.Pinned.walkLimit_degree
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeWalks_spec
 #print axioms DyadicRank.Tape.update_jet
 #print axioms DyadicRank.Tape.transpose_step
 #print axioms DyadicRank.Sieve.Pinned.recoverFeed_spec
@@ -3033,7 +3096,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 330 && checked > 0 do
+  unless modules == 340 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
