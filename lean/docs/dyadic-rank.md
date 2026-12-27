@@ -4,7 +4,21 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
-**PARTIAL · Tranches 37–58 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. By inspection all eight reported diagnostics in TapeWords, PairFormula and InverseRam still have the repairs from `0e2100341`. [Sections 49–136](../../preprints/dyadic-rank/paper.tex) await a fresh build, axiom audit and kernel replay. The PDF covers Section 128.
+**PARTIAL · Tranches 37–59 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. By inspection all eight reported diagnostics in TapeWords, PairFormula and InverseRam still have the repairs from `0e2100341`. [Sections 49–140](../../preprints/dyadic-rank/paper.tex) await a fresh build, axiom audit and kernel replay. The PDF covers Section 128.
+
+Sections 137–140 discover the list of retained endpoint pairs, build their trees in list order and use that same forest for sizing and all prime sweeps. See the [tranche 59 handoff](../../VERIFY-182.md#tranche-59--discovering-pairs-from-neighbor-lists) and [finite checks](../../VERIFY-182.md#tranche-59-checks).
+
+| Step | Main statements | What to check |
+|---|---|---|
+| [WalkRows](../MathProofs/DyadicRank/WalkRows.lean) | `keys_spec`, `events_spec`, `events_total` | Read distinct rows from one full panel. A walk is unique within its source row. Summing by its middle vertex gives the exact count, including returns and loops. |
+| [WalkBuckets](../MathProofs/DyadicRank/WalkBuckets.lean) | `group_indexed`, `mem_group`, `bucket_spec` | Filter the two middle collisions, index each nonempty bucket once and keep each admissible image exactly once. |
+| [WalkSelect](../MathProofs/DyadicRank/WalkSelect.lean) and [WalkSchedule](../MathProofs/DyadicRank/WalkSchedule.lean) | `enough_iff`, `mem_ends`, `discover_spec`, `Covers.image_count` | Keep the entire list after testing a prefix. At zero arity, skip host access and attach empty lists to the distinct ordered pairs. |
+| [WalkCost](../MathProofs/DyadicRank/WalkCost.lean) | `discover_zero`, `discover_positive`, `discover_le`, `discover_space` | Separate the raw length from distinct arcs. Bound touched endpoints by walks. At positive arity the output has at most twice as many records as walks. |
+| [FormulaOrder](../MathProofs/DyadicRank/FormulaOrder.lean) and [WalkFormula](../MathProofs/DyadicRank/WalkFormula.lean) | `reorders_gather`, `injectList_spec`, `Covers.tree`, `Covers.value` | The actual image and role lists replace abstract orders. Compare values over every commutative ring, including dual numbers. Preserve size, offset and the three-literal restriction. |
+| [WalkLayout](../MathProofs/DyadicRank/WalkLayout.lean) and [WalkSweep](../MathProofs/DyadicRank/WalkSweep.lean) | `Covers.space`, `Covers.depth`, `Covers.allocate_spec`, `Covers.sweep_spec`, `Covers.feed` | Count tree records separately. The maximum length and survey charge agree with Section 134. The reverse passes reach the same scaled input adjoints. |
+| [WalkRecovery](../MathProofs/DyadicRank/WalkRecovery.lean) | `walkProfile_spec`, `walkProfile_sum`, `walkLimit_degree`, `writeWalks_spec` | Reuse the forest and dirty array. Count discovery and setup once, then include tree reads per prime. The signed conclusions require loopless lists and the stated weight bound. |
+
+The schedule prices logical operations and record transfers. Temporary storage, physical layout, the bit costs of producing merged rows, traversal control, address conversion, decoding and wiring remain open. The directed walk count can be cubic.
 
 Sections 133–136 measure the largest pair program with its stop record. The forward scan replaces each instruction with its corresponding frame, so the measured store serves both passes. See the [tranche 58 handoff](../../VERIFY-182.md#tranche-58--instructions-and-frames-in-one-array) and [finite checks](../../VERIFY-182.md#tranche-58-checks).
 
@@ -17,7 +31,7 @@ Sections 133–136 measure the largest pair program with its stop record. The fo
 | [ProgramLayout](../MathProofs/DyadicRank/ProgramLayout.lean) | `programDepth_iff`, `programDepth_lt`, `program_space`, `prepareStore_spec` | The least legal capacity for this layout is strictly below the full tape length. The cursor width stays fixed. Account once for the survey and initialization. |
 | [SegmentFeed](../MathProofs/DyadicRank/SegmentFeed.lean), [ProgramFeed](../MathProofs/DyadicRank/ProgramFeed.lean) and [ProgramRecovery](../MathProofs/DyadicRank/ProgramRecovery.lean) | `sweepFeed_good`, `programBody_extra`, `programBody_degree`, `programFeed_good`, `setupFee_degree`, `programProfile_spec`, `programProfile_sum`, `writeProgram_spec` | The same capacity works across primes. Charge writes and fetches including both stop transfers. Use the walk bound for setup and execution only at positive arity. Read back the dense signed array. |
 
-These prices start with retained expression trees. The proof still needs costs for pair discovery, formula formation and access, traversal control and temporary storage, address conversion, decoding, physical allocation and wiring. The walk bound can be cubic.
+These prices start with retained expression trees. Sections 137–140 supply the trees from raw rows and add the discovery and tree charges.
 
 Sections 129–132 split the sum into pairs, taking each segment back to an empty stack before the next forward pass. See the [tranche 57 handoff](../../VERIFY-182.md#tranche-57--segmented-reverse-sweeps) and [finite checks](../../VERIFY-182.md#tranche-57-checks).
 
