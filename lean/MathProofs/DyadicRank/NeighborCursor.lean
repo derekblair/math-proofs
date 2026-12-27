@@ -107,7 +107,8 @@ theorem reverse_fold (step : Fin n → S → S) (xs : List (Fin n)) (s : S) :
     xs.reverse.foldl (fun t x => step x t) s = xs.foldr step s := by
   induction xs with
   | nil => rfl
-  | cons x xs ih => simp only [List.reverse_cons,List.foldl_append,ih,List.foldl_cons,List.foldl_nil,List.foldr_cons]
+  | cons x xs ih =>
+    simp only [List.reverse_cons,List.foldl_append,ih,List.foldl_cons,List.foldl_nil,List.foldr_cons]
 
 theorem read_zero (a : Array (Fin n)) (step : Fin n → S → S) (i : Word D)
     (s : S) (xs : List (Fin n)) (ha : a.toList = xs) (hi : i.val = xs.length) :
