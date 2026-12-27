@@ -4273,7 +4273,7 @@ In the long test take e = 127, s + 2t + p = 75 and t + p ≤ 25. By §370 there 
 
 > 1 + i ≤ 2n + sum of z on the neighbors.
 
-A double pays at least one spare unit. If a positive vertex x misses T, its own spare is at least 3 − i. Equality is forced, and every other vertex paying positive spare sees x. By triangle freedom each neighbor of x can see spare only at x.
+A double pays at least one spare unit. If a vertex x with at least two marks misses T, its own spare is at least 3 − i. Equality is forced, and every other vertex paying positive spare sees x. By triangle freedom each neighbor of x can see spare only at x.
 
 ### 397   A missed double gives at most 46
 
@@ -4313,7 +4313,7 @@ Since s = 21 + p + 2D this gives s ≤ 47. With D ≥ 3 such a P always exists. 
 
 Continue with the path, D = 2 and neither pair contained in K. Each pair contains a mark in J. This mark occurs at the double, both leaves and one end of each isolated edge. Its private group has size at most three.
 
-If p ≥ 23 there can be only one such mark. Thus the pairs overlap and by §398 agree. But two copies of a pair leave at most six private places on their two marks by §35, giving p ≤ 6 + 16 = 22. Hence s ≤ 47 here too.
+If p ≥ 23 there can be only one such mark. Thus the pairs overlap and by §398 agree. But two copies of any pair leave at most six private places on their two marks by §35, giving p ≤ 6 + 16 = 22 regardless of the graph on T. Hence s ≤ 47 here too.
 
 ### 401   A missed triple and at least three doubles
 
