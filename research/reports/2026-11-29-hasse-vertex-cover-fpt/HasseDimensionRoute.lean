@@ -43,9 +43,9 @@ theorem CallReady.downReady (h : CallReady s w p) :
     CallReady (down s w p) w (fun i : Alphabet r => p (.inl i)) :=
   ⟨rfl,rfl,h.width,h.temp,h.scratch,h.left,h.out,h.saved,h.result⟩
 
-theorem rewind_step (h : CallReady s w p) (y : ℤ)
-    (rest : RunsLE rewind (answerWord s w y) t n) :
-    RunsLE rewind (answerWord (down s w p) w y) t (4*w+9+n) := by
+theorem rewind_step_exact (h : CallReady s w p) (y : ℤ)
+    (rest : Runs rewind (answerWord s w y) t n) :
+    Runs rewind (answerWord (down s w p) w y) t (4*w+9+n) := by
   let u := answerWord (down s w p) w y
   let v := u[work 22 ↦ s (work 22)]
   have test : execute (dropRunCode (work 22)) u = (some true,v) := by
@@ -53,7 +53,7 @@ theorem rewind_step (h : CallReady s w p) (y : ℤ)
   have mv := Child.resume (I := pw) (J := tmp) (A := work 20) (P := work 0) (T := aux)
     (by decide) (w+1) r p (s (work 20)) (s := v) rfl rfl h.width h.temp h.scratch
   have step := mv.seq (put_runs (work 11) true _)
-  refine (RunsLE.again test ((step.le le_rfl).congr rfl ?_ le_rfl) rest).mono (by omega)
+  refine (Runs.again test (step.congr ?_ rfl) rest).congr rfl (by omega)
   funext i
   by_cases hi : i = work 11
   · subst i; exact (unary_succ r).symm.trans h.count.symm
@@ -65,11 +65,19 @@ theorem rewind_step (h : CallReady s w p) (y : ℤ)
   · subst i; rfl
   simp [v,u,answerWord,down,suspended,Function.update_apply,hi,hj,hk,hl]
 
-theorem next_step (h : CallReady s w p) {positive : Flow Reg}
+theorem rewind_step (h : CallReady s w p) (y : ℤ)
+    (rest : RunsLE rewind (answerWord s w y) t n) :
+    RunsLE rewind (answerWord (down s w p) w y) t (4*w+9+n) := by
+  obtain ⟨m, le, run⟩ := rest
+  exact (rewind_step_exact h y run).le (by omega)
+
+def nextTicks (w : ℕ) (x : ℤ) := 4*w+10 + activeTicks w x
+
+theorem next_step_exact (h : CallReady s w p) {positive : Flow Reg}
     (lo : -2^w ≤ p (active (Alphabet r))) (hi : p (active (Alphabet r)) < 2^w)
-    (run : RunsLE (if p (active (Alphabet r)) < 0 then zeroWord pw tmp total
+    (run : Runs (if p (active (Alphabet r)) < 0 then zeroWord pw tmp total
       else if p (active (Alphabet r)) = 0 then .nop else positive) (down s w p) t n) :
-    RunsLE (nextCoordinate positive) s t (18*w+37+n) := by
+    Runs (nextCoordinate positive) s t (nextTicks w (p (active (Alphabet r))) + n) := by
   have test := Layout.emptyCode_unary h.count
   rw [decide_eq_false (Nat.succ_ne_zero r)] at test
   have start := drop_runs (work 11) (s[work 22 ↦ true :: s (work 22)])
@@ -77,10 +85,18 @@ theorem next_step (h : CallReady s w p) {positive : Flow Reg}
   have move := Child.suspend (I := pw) (J := tmp) (A := work 20) (P := work 0) (T := aux)
     (by decide) (w+1) r p (s := s[work 22 ↦ true :: s (work 22)][work 11 ↦ unary r])
     h.target h.width h.temp h.scratch
-  have testRun := activeRoute_runs (s := down s w p) (tail := s (work 20))
+  have testRun := activeRoute_exact (s := down s w p) (tail := s (work 20))
     ⟨rfl,h.width,h.temp,h.scratch,h.left,h.out,h.saved⟩ lo hi run
   unfold nextCoordinate
-  exact (RunsLE.no test (((put_runs (work 22) true s).le le_rfl).seq
-    ((start.le le_rfl).seq ((move.le le_rfl).seq testRun)))).mono (by omega)
+  exact (Runs.no test ((put_runs (work 22) true s).seq
+    (start.seq (move.seq testRun)))).congr rfl (by unfold nextTicks; omega)
+
+theorem next_step (h : CallReady s w p) {positive : Flow Reg}
+    (lo : -2^w ≤ p (active (Alphabet r))) (hi : p (active (Alphabet r)) < 2^w)
+    (run : RunsLE (if p (active (Alphabet r)) < 0 then zeroWord pw tmp total
+      else if p (active (Alphabet r)) = 0 then .nop else positive) (down s w p) t n) :
+    RunsLE (nextCoordinate positive) s t (18*w+37+n) := by
+  obtain ⟨m, le, steps⟩ := run
+  exact (next_step_exact h lo hi steps).le (by unfold nextTicks activeTicks; split <;> omega)
 
 end HasseCounting.Stack.SampleSweep

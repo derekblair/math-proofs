@@ -797,6 +797,19 @@ def replacePrefix : Bool :=
   check replaceBank (3*fresh.length+2) s
     (Function.update (Function.update s (.work 25) (fresh ++ tail)) (.work 26) [])
 
+/-- Test a signed coordinate without entering a positive child. Rewind
+its stack frame and remove the delimiter above an older suspended bit. -/
+def routeClock (w : ℕ) (x : ℤ) : Bool :=
+  let W := w+1
+  let s := initial [(.pw, unary W), (.work 0, enc W x ++ enc W (-1)),
+    (.work 11, unary 2), (.work 20, enc W 1), (.work 22, [false,true])]
+  let target := Function.update (Function.update s (.work 22) [true]) .total
+    (if x < 0 then enc W 0 else [])
+  let ticks := nextTicks w x + (if x < 0 then 3*W+2 else 0) + (4*w+9+1)
+  match runObserved (.seq (nextCoordinate .nop) rewind) ticks s with
+  | some (v, m) => m == ticks && observed.all (fun k => v k == target k)
+  | none => false
+
 def levelCount (l : ℕ) : Bool :=
   let s := initial [(.pw,unary 6),(.work 20,enc 6 (l+1 : ℤ) ++ enc 6 (-9))]
   let target := Function.update s (.work 36) (unary l)
@@ -1630,7 +1643,10 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless Positive.determinants do
     throw <| IO.userError "scaled Cramer operands"
   IO.println "Passed the active dot product, paired table traversal and scaled determinant checks."
-  unless Positive.replacePrefix && Positive.levelCount 0 && Positive.levelCount 5 do
+  unless (List.range 6).all (fun w => (List.range (2^(w+1))).all
+      fun j => Positive.routeClock w ((j : ℤ) - 2^w)) do
+    throw <| IO.userError "signed coordinate route or rewind"
+  unless Positive.replacePrefix && (List.range 31).all Positive.levelCount do
     throw <| IO.userError "replacement prefix or suspended level counter"
   unless [8,9,10].all Positive.selected do
     throw <| IO.userError "target column selection"

@@ -1842,9 +1842,12 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.release_runs
 #print axioms HasseCounting.Stack.SampleSweep.rootOverhead
 #print axioms HasseCounting.Stack.SampleSweep.headline_of_suspended
+#print axioms HasseCounting.Stack.SampleSweep.activeRoute_exact
 #print axioms HasseCounting.Stack.SampleSweep.activeRoute_runs
 #print axioms HasseCounting.Stack.SampleSweep.CallReady.downReady
+#print axioms HasseCounting.Stack.SampleSweep.rewind_step_exact
 #print axioms HasseCounting.Stack.SampleSweep.rewind_step
+#print axioms HasseCounting.Stack.SampleSweep.next_step_exact
 #print axioms HasseCounting.Stack.SampleSweep.next_step
 #print axioms HasseCounting.Stack.SampleSweep.chain_runs
 #print axioms HasseCounting.Stack.SampleSweep.childRoute_runs
