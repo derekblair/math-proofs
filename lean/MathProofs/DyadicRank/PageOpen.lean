@@ -22,7 +22,7 @@ structure Held (s : Pages n m) (i : Fin m) (t : Ticket n) (N : Input n) (p : ℕ
   heads : t.h0.val = 0
   data : t.d0.val = 0
 
-def PackedOut (s : Pages n m) := ∀ i, slot (s.atPage i) 0 ≠ none
+def AllBusy (s : Pages n m) := ∀ i, slot (s.atPage i) 0 ≠ none
 
 theorem Inventory.openPage (h : Inventory s (i :: xs)) (N : Input n) (p : ℕ) :
     ∃ r t, Bitmap.openPage s N p = (some (i,fees N p),r) ∧
@@ -40,16 +40,16 @@ theorem Inventory.openPage (h : Inventory s (i :: xs)) (N : Input n) (p : ℕ) :
       simp [hj]
   · exact ⟨by rw [h.here]; exact hr,hh,hu⟩
 
-theorem Inventory.packed (h : Inventory s xs) : PackedOut s ↔ xs = [] := by
+theorem Inventory.allBusy (h : Inventory s xs) : AllBusy s ↔ xs = [] := by
   cases xs with
   | nil => exact iff_of_true (fun i he => by simpa using (h.free i).mp he) rfl
   | cons i xs =>
     exact iff_of_false (fun hf => hf i ((h.free i).mpr (by simp))) (by simp)
 
 theorem Sound.rejected (h : Sound s) (N : Input n) (p : ℕ) :
-    (openPage s N p).1 = none ↔ PackedOut s := by
+    (openPage s N p).1 = none ↔ AllBusy s := by
   obtain ⟨xs,hx⟩ := h
-  rw [hx.packed]
+  rw [hx.allBusy]
   cases xs with
   | nil => simp [openPage,hx.stack.empty]
   | cons i xs =>
