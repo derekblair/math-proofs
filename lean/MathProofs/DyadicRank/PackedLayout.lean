@@ -102,8 +102,8 @@ theorem contents_eq (h : Covers N p js) : (contents js).length = imageCount N p 
   · rw [if_neg hp]
     exact h.image_count (Nat.pos_of_ne_zero hp)
 
-theorem lengths_fit (N : Input n) (p : ℕ) :
-    (eligible N p).card < 2^headWidth n ∧ imageCount N p < 2^dataWidth n := by
+theorem counts_order (N : Input n) (p : ℕ) :
+    (eligible N p).card ≤ n*n ∧ imageCount N p ≤ n*n*n := by
   have he : (eligible N p).card ≤ n*n := by
     simpa only [Fintype.card_prod,Fintype.card_fin] using card_le_univ (eligible N p)
   have hu : imageCount N p ≤ n*n*n := by
@@ -117,13 +117,19 @@ theorem lengths_fit (N : Input n) (p : ℕ) :
         _ ≤ _ := by
           rw [sum_const,Nat.nsmul_eq_mul]
           exact Nat.mul_le_mul_right n he
+  exact ⟨he,hu⟩
+
+theorem order_fit (n : ℕ) : n*n < 2^headWidth n ∧ n*n*n < 2^dataWidth n := by
   constructor
   · rw [headWidth,mul_comm 2,pow_mul]
-    exact he.trans_lt (by simpa only [pow_two] using
-      Nat.pow_lt_pow_left (vertex_fit n) (by decide : 2 ≠ 0))
+    simpa only [pow_two] using Nat.pow_lt_pow_left (vertex_fit n) (by decide : 2 ≠ 0)
   · rw [dataWidth,mul_comm 3,pow_mul]
-    exact hu.trans_lt (by simpa only [pow_three] using
-      Nat.pow_lt_pow_left (vertex_fit n) (by decide : 3 ≠ 0))
+    simpa only [pow_three] using Nat.pow_lt_pow_left (vertex_fit n) (by decide : 3 ≠ 0)
+
+theorem lengths_fit (N : Input n) (p : ℕ) :
+    (eligible N p).card < 2^headWidth n ∧ imageCount N p < 2^dataWidth n := by
+  obtain ⟨he,hu⟩ := counts_order N p
+  exact ⟨he.trans_lt (order_fit n).1,hu.trans_lt (order_fit n).2⟩
 
 theorem counts_degree (N : Input n) (hp : 0 < p) :
     (eligible N p).card ≤ walks N / p ∧ imageCount N p ≤ walks N := by
