@@ -291,24 +291,59 @@ def typesCost (h : ℕ) : ℕ :=
 
 def slotsCost (h : ℕ) : ℕ := (2*h+2) + (2*h+2) + 1 + 1
 
-def pointsCost (ρ m n : ℕ) : ℕ :=
-  (2*ρ+2) + (2*m+2) + pow2Cost (m+ρ) + (m+ρ+1) + (2*m+2) + 1 + mulUCost (m+1) m + (m+2) +
+/-- The sole varying loop cost in the four size builders is the
+doubling loop. Keep its charge explicit for both the clock and budget. -/
+def pointSizeCharge (ρ m n doubles : ℕ) : ℕ :=
+  (2*ρ+2) + (2*m+2) + doubles + (m+ρ+1) + (2*m+2) + 1 + mulUCost (m+1) m + (m+2) +
     mulUCost ((m+1)*m) (2^(m+ρ)) + ((m+1)*m+1) + (2^(m+ρ)+1) +
     mulUCost ρ ((m+1)*m*2^(m+ρ)) + ((m+1)*m*2^(m+ρ)+1) + (2*n+2) + 1
+
+def pointsCost (ρ m n : ℕ) : ℕ := pointSizeCharge ρ m n (pow2Cost (m+ρ))
+
+def pointSizeTicks (ρ m n : ℕ) : ℕ := pointSizeCharge ρ m n (pow2Ticks (m+ρ))
+
+theorem pointSizeTicks_le (ρ m n : ℕ) : pointSizeTicks ρ m n ≤ pointsCost ρ m n := by
+  have := pow2Ticks_le (m+ρ)
+  unfold pointSizeTicks pointsCost pointSizeCharge
+  omega
 
 def widthCost (ρ m g : ℕ) : ℕ :=
   (2*ρ+2) + (2*g+2) + mulUCost m ρ + mulUCost ρ (m*ρ+(g+ρ)) + 1 + (m*ρ+(g+ρ)+1)
 
-def sizesCost (h n : ℕ) : ℕ :=
-  typesCost h + slotsCost h + pointsCost (types h) (2*h+2) n +
+def sizeCharge (h n gridTime : ℕ) : ℕ :=
+  typesCost h + slotsCost h + gridTime +
     widthCost (types h) (2*h+2) (points h n) + (2*h+3) + (types h+1)
+
+def sizesCost (h n : ℕ) : ℕ := sizeCharge h n (pointsCost (types h) (2*h+2) n)
+
+def sizesTicks (h n : ℕ) : ℕ := sizeCharge h n (pointSizeTicks (types h) (2*h+2) n)
+
+theorem sizesTicks_le (h n : ℕ) : sizesTicks h n ≤ sizesCost h n := by
+  have := pointSizeTicks_le (types h) (2*h+2) n
+  unfold sizesTicks sizesCost sizeCharge
+  omega
+
+theorem points_succ (h n : ℕ) : points h (n+1) = points h n + 1 := by
+  unfold points gridSize
+  omega
+
+theorem width_succ (h n : ℕ) : width h (n+1) = width h n + types h := by
+  unfold width
+  rw [points_succ]
+  ring
+
+theorem sizesTicks_succ (h n : ℕ) :
+    sizesTicks h (n+1) = sizesTicks h n + (2 * types h + 5) := by
+  unfold sizesTicks sizeCharge pointSizeTicks pointSizeCharge widthCost mulUCost
+  rw [points_succ]
+  ring
 
 variable {r : Reg → K}
 
-theorem typesF_runs (hr : Function.Injective r) {h : ℕ} {s : Store K}
+theorem typesF_exact (hr : Function.Injective r) {h : ℕ} {s : Store K}
     (hH : s (r .H) = unary h) (hX : s (r .X) = []) (hY : s (r .Y) = []) (hN' : s (r .N') = [])
     (hR : s (r .R) = []) (hT : s (r .T) = []) :
-    RunsLE (typesF r) s (s[r .R ↦ unary (types h)]) (typesCost h) := by
+    Runs (typesF r) s (s[r .R ↦ unary (types h)]) (typesCost h) := by
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   have nd : ∀ l : List Reg, l.Nodup → (l.map r).Nodup := fun l hl => hl.map hr
   have u0 : unary 0 = [] := rfl
@@ -319,58 +354,69 @@ theorem typesF_runs (hr : Function.Injective r) {h : ℕ} {s : Store K}
   let s5 := s4[r .R ↦ unary ((h+1)*(h+1))]
   let s6 := s5[r .R ↦ unary (types h)]
   let s7 := s6[r .X ↦ []]
-  have c1 : RunsLE (copyAll (r .H) (r .X) (r .T)) s s1 (2*h+2) :=
-    copyU_runs (by simpa using nd [.H,.X,.T] (by decide)) (y := 0) hH (by simp [hX,u0]) hT
+  have c1 : Runs (copyAll (r .H) (r .X) (r .T)) s s1 (2*h+2) :=
+    copyU_exact (by simpa using nd [.H,.X,.T] (by decide)) (y := 0) hH (by simp [hX,u0]) hT
       (by omega)
-  have c2 : RunsLE (put (r .X) true) s1 s2 1 := putU_runs (by simp [s1])
-  have c3 : RunsLE (copyAll (r .H) (r .Y) (r .T)) s2 s3 (2*h+2) :=
-    copyU_runs (by simpa using nd [.H,.Y,.T] (by decide)) (y := 0) (by simp [s2,s1,ne,hH])
+  have c2 : Runs (put (r .X) true) s1 s2 1 := putU_exact (by simp [s1])
+  have c3 : Runs (copyAll (r .H) (r .Y) (r .T)) s2 s3 (2*h+2) :=
+    copyU_exact (by simpa using nd [.H,.Y,.T] (by decide)) (y := 0) (by simp [s2,s1,ne,hH])
       (by simp [s2,s1,ne,hY,u0]) (by simp [s2,s1,ne,hT]) (by omega)
-  have c4 : RunsLE (put (r .Y) true) s3 s4 1 := putU_runs (by simp [s3])
-  have c5 : RunsLE (mulU (r .X) (r .N') (r .Y) (r .R) (r .T)) s4 s5 (mulUCost (h+1) (h+1)) :=
-    mulU_runs' (by simpa using nd [.X,.N',.Y,.R,.T] (by decide)) (z := 0)
+  have c4 : Runs (put (r .Y) true) s3 s4 1 := putU_exact (by simp [s3])
+  have c5 : Runs (mulU (r .X) (r .N') (r .Y) (r .R) (r .T)) s4 s5 (mulUCost (h+1) (h+1)) :=
+    mulU_exact' (by simpa using nd [.X,.N',.Y,.R,.T] (by decide)) (z := 0)
       (by simp [s4,s3,s2,ne]) (by simp [s4,s3,s2,s1,ne,hN']) (by simp [s4])
       (by simp [s4,s3,s2,s1,ne,hR,u0]) (by simp [s4,s3,s2,s1,ne,hT]) (by omega)
-  have c6 : RunsLE (copyAll (r .H) (r .R) (r .T)) s5 s6 (2*h+2) :=
-    copyU_runs (by simpa using nd [.H,.R,.T] (by decide)) (y := (h+1)*(h+1))
+  have c6 : Runs (copyAll (r .H) (r .R) (r .T)) s5 s6 (2*h+2) :=
+    copyU_exact (by simpa using nd [.H,.R,.T] (by decide)) (y := (h+1)*(h+1))
       (by simp [s5,s4,s3,s2,s1,ne,hH]) (by simp [s5]) (by simp [s5,s4,s3,s2,s1,ne,hT])
       (by unfold types; ring)
-  have c7 : RunsLE (dropAll (r .X)) s6 s7 (h+2) :=
-    (dropU_runs (a := h+1) (by simp [s6,s5,s4,s3,s2,ne])).mono le_rfl
-  have c8 : RunsLE (dropAll (r .Y)) s7 (s7[r .Y ↦ []]) (h+2) :=
-    (dropU_runs (a := h+1) (by simp [s7,s6,s5,s4,ne])).mono le_rfl
-  refine (c1.seq (c2.seq (c3.seq (c4.seq (c5.seq (c6.seq (c7.seq c8))))))).congr rfl ?_
+  have c7 : Runs (dropAll (r .X)) s6 s7 (h+2) :=
+    dropU_exact (a := h+1) (by simp [s6,s5,s4,s3,s2,ne])
+  have c8 : Runs (dropAll (r .Y)) s7 (s7[r .Y ↦ []]) (h+2) :=
+    dropU_exact (a := h+1) (by simp [s7,s6,s5,s4,ne])
+  refine (c1.seq (c2.seq (c3.seq (c4.seq (c5.seq (c6.seq (c7.seq c8))))))).congr ?_
     (by unfold typesCost; omega)
   funext k
   simp only [s7,s6,s5,s4,s3,s2,s1]
   chain_at k [r .X,r .Y,r .R]
 
-theorem slotsF_runs (hr : Function.Injective r) {h : ℕ} {s : Store K}
+theorem typesF_runs (hr : Function.Injective r) {h : ℕ} {s : Store K}
+    (hH : s (r .H) = unary h) (hX : s (r .X) = []) (hY : s (r .Y) = []) (hN' : s (r .N') = [])
+    (hR : s (r .R) = []) (hT : s (r .T) = []) :
+    RunsLE (typesF r) s (s[r .R ↦ unary (types h)]) (typesCost h) :=
+  (typesF_exact hr hH hX hY hN' hR hT).le le_rfl
+
+theorem slotsF_exact (hr : Function.Injective r) {h : ℕ} {s : Store K}
     (hH : s (r .H) = unary h) (hY : s (r .Y) = []) (hT : s (r .T) = []) :
-    RunsLE (slotsF r) s (s[r .Y ↦ unary (2*h+2)]) (slotsCost h) := by
+    Runs (slotsF r) s (s[r .Y ↦ unary (2*h+2)]) (slotsCost h) := by
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   have nd : ∀ l : List Reg, l.Nodup → (l.map r).Nodup := fun l hl => hl.map hr
   have u0 : unary 0 = [] := rfl
   have n3 : [r .H,r .Y,r .T].Nodup := by simpa using nd [.H,.Y,.T] (by decide)
-  have c1 : RunsLE (copyAll (r .H) (r .Y) (r .T)) s (s[r .Y ↦ unary h]) (2*h+2) :=
-    copyU_runs n3 (y := 0) hH (by simp [hY,u0]) hT (by omega)
-  have c2 : RunsLE (copyAll (r .H) (r .Y) (r .T)) (s[r .Y ↦ unary h])
+  have c1 : Runs (copyAll (r .H) (r .Y) (r .T)) s (s[r .Y ↦ unary h]) (2*h+2) :=
+    copyU_exact n3 (y := 0) hH (by simp [hY,u0]) hT (by omega)
+  have c2 : Runs (copyAll (r .H) (r .Y) (r .T)) (s[r .Y ↦ unary h])
       (s[r .Y ↦ unary h][r .Y ↦ unary (h+h)]) (2*h+2) :=
-    copyU_runs n3 (y := h) (by simp [ne,hH]) (by simp) (by simp [ne,hT]) rfl
-  have c3 := putU_runs (A := r .Y) (a := h+h) (s := s[r .Y ↦ unary h][r .Y ↦ unary (h+h)])
+    copyU_exact n3 (y := h) (by simp [ne,hH]) (by simp) (by simp [ne,hT]) rfl
+  have c3 := putU_exact (A := r .Y) (a := h+h) (s := s[r .Y ↦ unary h][r .Y ↦ unary (h+h)])
     (by simp)
-  have c4 := putU_runs (A := r .Y) (a := h+h+1)
+  have c4 := putU_exact (A := r .Y) (a := h+h+1)
     (s := s[r .Y ↦ unary h][r .Y ↦ unary (h+h)][r .Y ↦ unary (h+h+1)]) (by simp)
-  refine (c1.seq (c2.seq (c3.seq c4))).congr rfl ?_ (by unfold slotsCost; omega)
+  refine (c1.seq (c2.seq (c3.seq c4))).congr ?_ (by unfold slotsCost; omega)
   have e : h+h+1+1 = 2*h+2 := by omega
   simp only [Function.update_idem,e]
 
-theorem pointsF_runs (hr : Function.Injective r) {ρ m n : ℕ} {s : Store K}
+theorem slotsF_runs (hr : Function.Injective r) {h : ℕ} {s : Store K}
+    (hH : s (r .H) = unary h) (hY : s (r .Y) = []) (hT : s (r .T) = []) :
+    RunsLE (slotsF r) s (s[r .Y ↦ unary (2*h+2)]) (slotsCost h) :=
+  (slotsF_exact hr hH hY hT).le le_rfl
+
+theorem pointsF_exact (hr : Function.Injective r) {ρ m n : ℕ} {s : Store K}
     (hR : s (r .R) = unary ρ) (hY : s (r .Y) = unary m) (hNv : s (r .Nv) = unary n)
     (hA : s (r .A) = []) (hAcc : s (r .Acc) = []) (hD : s (r .D) = []) (hX : s (r .X) = [])
     (hS1 : s (r .S1) = []) (hS2 : s (r .S2) = []) (hN' : s (r .N') = [])
     (hG : s (r (.grid .G)) = []) (hT : s (r .T) = []) :
-    RunsLE (pointsF r) s (s[r (.grid .G) ↦ unary (gridSize ρ m n)]) (pointsCost ρ m n) := by
+    Runs (pointsF r) s (s[r (.grid .G) ↦ unary (gridSize ρ m n)]) (pointSizeTicks ρ m n) := by
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   have nd : ∀ l : List Reg, l.Nodup → (l.map r).Nodup := fun l hl => hl.map hr
   have u0 : unary 0 = [] := rfl
@@ -388,55 +434,55 @@ theorem pointsF_runs (hr : Function.Injective r) {ρ m n : ℕ} {s : Store K}
   let s12 := s11[r (.grid .G) ↦ unary (ρ*((m+1)*m*2^(m+ρ)))]
   let s13 := s12[r .S2 ↦ []]
   let s14 := s13[r (.grid .G) ↦ unary (n+ρ*((m+1)*m*2^(m+ρ)))]
-  have c1 : RunsLE (copyAll (r .R) (r .A) (r .T)) s s1 (2*ρ+2) :=
-    copyU_runs (by simpa using nd [.R,.A,.T] (by decide)) (y := 0) hR (by simp [hA,u0]) hT
+  have c1 : Runs (copyAll (r .R) (r .A) (r .T)) s s1 (2*ρ+2) :=
+    copyU_exact (by simpa using nd [.R,.A,.T] (by decide)) (y := 0) hR (by simp [hA,u0]) hT
       (by omega)
-  have c2 : RunsLE (copyAll (r .Y) (r .A) (r .T)) s1 s2 (2*m+2) :=
-    copyU_runs (by simpa using nd [.Y,.A,.T] (by decide)) (by simp [s1,ne,hY]) (by simp [s1])
+  have c2 : Runs (copyAll (r .Y) (r .A) (r .T)) s1 s2 (2*m+2) :=
+    copyU_exact (by simpa using nd [.Y,.A,.T] (by decide)) (by simp [s1,ne,hY]) (by simp [s1])
       (by simp [s1,ne,hT]) rfl
-  have c3 : RunsLE (pow2U (r .A) (r .N') (r .Acc) (r .D) (r .T)) s2 s3 (pow2Cost (m+ρ)) :=
-    pow2U_runs (by simpa using nd [.A,.N',.Acc,.D,.T] (by decide)) (by simp [s2])
+  have c3 : Runs (pow2U (r .A) (r .N') (r .Acc) (r .D) (r .T)) s2 s3 (pow2Ticks (m+ρ)) :=
+    pow2U_exact (by simpa using nd [.A,.N',.Acc,.D,.T] (by decide)) (by simp [s2])
       (by simp [s2,s1,ne,hN']) (by simp [s2,s1,ne,hAcc]) (by simp [s2,s1,ne,hD])
       (by simp [s2,s1,ne,hT])
-  have c4 : RunsLE (dropAll (r .A)) s3 s4 (m+ρ+1) := dropU_runs (by simp [s3,s2,ne])
-  have c5 : RunsLE (copyAll (r .Y) (r .X) (r .T)) s4 s5 (2*m+2) :=
-    copyU_runs (by simpa using nd [.Y,.X,.T] (by decide)) (y := 0)
+  have c4 : Runs (dropAll (r .A)) s3 s4 (m+ρ+1) := dropU_exact (by simp [s3,s2,ne])
+  have c5 : Runs (copyAll (r .Y) (r .X) (r .T)) s4 s5 (2*m+2) :=
+    copyU_exact (by simpa using nd [.Y,.X,.T] (by decide)) (y := 0)
       (by simp [s4,s3,s2,s1,ne,hY]) (by simp [s4,s3,s2,s1,ne,hX,u0])
       (by simp [s4,s3,s2,s1,ne,hT]) (by omega)
-  have c6 : RunsLE (put (r .X) true) s5 s6 1 := putU_runs (by simp [s5])
-  have c7 : RunsLE (mulU (r .X) (r .N') (r .Y) (r .S1) (r .T)) s6 s7 (mulUCost (m+1) m) :=
-    mulU_runs' (by simpa using nd [.X,.N',.Y,.S1,.T] (by decide)) (z := 0) (by simp [s6])
+  have c6 : Runs (put (r .X) true) s5 s6 1 := putU_exact (by simp [s5])
+  have c7 : Runs (mulU (r .X) (r .N') (r .Y) (r .S1) (r .T)) s6 s7 (mulUCost (m+1) m) :=
+    mulU_exact' (by simpa using nd [.X,.N',.Y,.S1,.T] (by decide)) (z := 0) (by simp [s6])
       (by simp [s6,s5,s4,s3,s2,s1,ne,hN']) (by simp [s6,s5,s4,s3,s2,s1,ne,hY])
       (by simp [s6,s5,s4,s3,s2,s1,ne,hS1,u0]) (by simp [s6,s5,s4,s3,s2,s1,ne,hT]) (by omega)
-  have c8 : RunsLE (dropAll (r .X)) s7 s8 (m+2) := dropU_runs (by simp [s7,s6,ne])
-  have c9 : RunsLE (mulU (r .S1) (r .N') (r .Acc) (r .S2) (r .T)) s8 s9
+  have c8 : Runs (dropAll (r .X)) s7 s8 (m+2) := dropU_exact (by simp [s7,s6,ne])
+  have c9 : Runs (mulU (r .S1) (r .N') (r .Acc) (r .S2) (r .T)) s8 s9
       (mulUCost ((m+1)*m) (2^(m+ρ))) :=
-    mulU_runs' (by simpa using nd [.S1,.N',.Acc,.S2,.T] (by decide)) (z := 0)
+    mulU_exact' (by simpa using nd [.S1,.N',.Acc,.S2,.T] (by decide)) (z := 0)
       (by simp [s8,s7,ne]) (by simp [s8,s7,s6,s5,s4,s3,s2,s1,ne,hN'])
       (by simp [s8,s7,s6,s5,s4,s3,ne]) (by simp [s8,s7,s6,s5,s4,s3,s2,s1,ne,hS2,u0])
       (by simp [s8,s7,s6,s5,s4,s3,s2,s1,ne,hT]) (by ring)
-  have c10 : RunsLE (dropAll (r .S1)) s9 s10 ((m+1)*m+1) := dropU_runs (by simp [s9,s8,s7,ne])
-  have c11 : RunsLE (dropAll (r .Acc)) s10 s11 (2^(m+ρ)+1) :=
-    dropU_runs (by simp [s10,s9,s8,s7,s6,s5,s4,s3,ne])
-  have c12 : RunsLE (mulU (r .R) (r .N') (r .S2) (r (.grid .G)) (r .T)) s11 s12
+  have c10 : Runs (dropAll (r .S1)) s9 s10 ((m+1)*m+1) := dropU_exact (by simp [s9,s8,s7,ne])
+  have c11 : Runs (dropAll (r .Acc)) s10 s11 (2^(m+ρ)+1) :=
+    dropU_exact (by simp [s10,s9,s8,s7,s6,s5,s4,s3,ne])
+  have c12 : Runs (mulU (r .R) (r .N') (r .S2) (r (.grid .G)) (r .T)) s11 s12
       (mulUCost ρ ((m+1)*m*2^(m+ρ))) :=
-    mulU_runs' (by simpa using nd [.R,.N',.S2,.grid .G,.T] (by decide)) (z := 0)
+    mulU_exact' (by simpa using nd [.R,.N',.S2,.grid .G,.T] (by decide)) (z := 0)
       (by simp [s11,s10,s9,s8,s7,s6,s5,s4,s3,s2,s1,ne,hR])
       (by simp [s11,s10,s9,s8,s7,s6,s5,s4,s3,s2,s1,ne,hN']) (by simp [s11,s10,s9,ne])
       (by simp [s11,s10,s9,s8,s7,s6,s5,s4,s3,s2,s1,ne,hG,u0])
       (by simp [s11,s10,s9,s8,s7,s6,s5,s4,s3,s2,s1,ne,hT]) (by omega)
-  have c13 : RunsLE (dropAll (r .S2)) s12 s13 ((m+1)*m*2^(m+ρ)+1) :=
-    dropU_runs (by simp [s12,s11,s10,s9,ne])
-  have c14 : RunsLE (copyAll (r .Nv) (r (.grid .G)) (r .T)) s13 s14 (2*n+2) :=
-    copyU_runs (by simpa using nd [.Nv,.grid .G,.T] (by decide))
+  have c13 : Runs (dropAll (r .S2)) s12 s13 ((m+1)*m*2^(m+ρ)+1) :=
+    dropU_exact (by simp [s12,s11,s10,s9,ne])
+  have c14 : Runs (copyAll (r .Nv) (r (.grid .G)) (r .T)) s13 s14 (2*n+2) :=
+    copyU_exact (by simpa using nd [.Nv,.grid .G,.T] (by decide))
       (y := ρ*((m+1)*m*2^(m+ρ)))
       (by simp [s13,s12,s11,s10,s9,s8,s7,s6,s5,s4,s3,s2,s1,ne,hNv]) (by simp [s13,s12,ne])
       (by simp [s13,s12,s11,s10,s9,s8,s7,s6,s5,s4,s3,s2,s1,ne,hT]) rfl
-  have c15 := putU_runs (A := r (.grid .G)) (a := n+ρ*((m+1)*m*2^(m+ρ))) (s := s14)
+  have c15 := putU_exact (A := r (.grid .G)) (a := n+ρ*((m+1)*m*2^(m+ρ))) (s := s14)
     (by simp [s14])
   refine (c1.seq (c2.seq (c3.seq (c4.seq (c5.seq (c6.seq (c7.seq (c8.seq (c9.seq (c10.seq
-    (c11.seq (c12.seq (c13.seq (c14.seq c15)))))))))))))).congr rfl ?_
-    (by unfold pointsCost; omega)
+    (c11.seq (c12.seq (c13.seq (c14.seq c15)))))))))))))).congr ?_
+    (by unfold pointSizeTicks pointSizeCharge; omega)
   have e : n + ρ*((m+1)*m*2^(m+ρ)) + 1 = gridSize ρ m n := by
     unfold gridSize CoMoMParameterDegree.degreeBound
     rw [pow_add]
@@ -445,10 +491,18 @@ theorem pointsF_runs (hr : Function.Injective r) {ρ m n : ℕ} {s : Store K}
   simp only [s14,s13,s12,s11,s10,s9,s8,s7,s6,s5,s4,s3,s2,s1,e]
   chain_at k [r (.grid .G),r .S2,r .S1,r .Acc,r .X,r .A]
 
-theorem widthF_runs (hr : Function.Injective r) {ρ m g : ℕ} {s : Store K}
+theorem pointsF_runs (hr : Function.Injective r) {ρ m n : ℕ} {s : Store K}
+    (hR : s (r .R) = unary ρ) (hY : s (r .Y) = unary m) (hNv : s (r .Nv) = unary n)
+    (hA : s (r .A) = []) (hAcc : s (r .Acc) = []) (hD : s (r .D) = []) (hX : s (r .X) = [])
+    (hS1 : s (r .S1) = []) (hS2 : s (r .S2) = []) (hN' : s (r .N') = [])
+    (hG : s (r (.grid .G)) = []) (hT : s (r .T) = []) :
+    RunsLE (pointsF r) s (s[r (.grid .G) ↦ unary (gridSize ρ m n)]) (pointsCost ρ m n) :=
+  (pointsF_exact hr hR hY hNv hA hAcc hD hX hS1 hS2 hN' hG hT).le (pointSizeTicks_le ρ m n)
+
+theorem widthF_exact (hr : Function.Injective r) {ρ m g : ℕ} {s : Store K}
     (hR : s (r .R) = unary ρ) (hY : s (r .Y) = unary m) (hG : s (r (.grid .G)) = unary g)
     (hX : s (r .X) = []) (hN' : s (r .N') = []) (hW : s (r .Wd) = []) (hT : s (r .T) = []) :
-    RunsLE (widthF r) s (s[r .Wd ↦ unary (ρ*(m*ρ+(g+ρ))+1)]) (widthCost ρ m g) := by
+    Runs (widthF r) s (s[r .Wd ↦ unary (ρ*(m*ρ+(g+ρ))+1)]) (widthCost ρ m g) := by
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   have nd : ∀ l : List Reg, l.Nodup → (l.map r).Nodup := fun l hl => hl.map hr
   have u0 : unary 0 = [] := rfl
@@ -457,29 +511,35 @@ theorem widthF_runs (hr : Function.Injective r) {ρ m g : ℕ} {s : Store K}
   let s3 := s2[r .X ↦ unary (m*ρ+(g+ρ))]
   let s4 := s3[r .Wd ↦ unary (ρ*(m*ρ+(g+ρ)))]
   let s5 := s4[r .Wd ↦ unary (ρ*(m*ρ+(g+ρ))+1)]
-  have c1 : RunsLE (copyAll (r .R) (r .X) (r .T)) s s1 (2*ρ+2) :=
-    copyU_runs (by simpa using nd [.R,.X,.T] (by decide)) (y := 0) hR (by simp [hX,u0]) hT
+  have c1 : Runs (copyAll (r .R) (r .X) (r .T)) s s1 (2*ρ+2) :=
+    copyU_exact (by simpa using nd [.R,.X,.T] (by decide)) (y := 0) hR (by simp [hX,u0]) hT
       (by omega)
-  have c2 : RunsLE (copyAll (r (.grid .G)) (r .X) (r .T)) s1 s2 (2*g+2) :=
-    copyU_runs (by simpa using nd [.grid .G,.X,.T] (by decide)) (by simp [s1,ne,hG])
+  have c2 : Runs (copyAll (r (.grid .G)) (r .X) (r .T)) s1 s2 (2*g+2) :=
+    copyU_exact (by simpa using nd [.grid .G,.X,.T] (by decide)) (by simp [s1,ne,hG])
       (by simp [s1]) (by simp [s1,ne,hT]) rfl
-  have c3 : RunsLE (mulU (r .Y) (r .N') (r .R) (r .X) (r .T)) s2 s3 (mulUCost m ρ) :=
-    mulU_runs' (by simpa using nd [.Y,.N',.R,.X,.T] (by decide)) (by simp [s2,s1,ne,hY])
+  have c3 : Runs (mulU (r .Y) (r .N') (r .R) (r .X) (r .T)) s2 s3 (mulUCost m ρ) :=
+    mulU_exact' (by simpa using nd [.Y,.N',.R,.X,.T] (by decide)) (by simp [s2,s1,ne,hY])
       (by simp [s2,s1,ne,hN']) (by simp [s2,s1,ne,hR]) (by simp [s2]) (by simp [s2,s1,ne,hT])
       rfl
-  have c4 : RunsLE (mulU (r .R) (r .N') (r .X) (r .Wd) (r .T)) s3 s4
+  have c4 : Runs (mulU (r .R) (r .N') (r .X) (r .Wd) (r .T)) s3 s4
       (mulUCost ρ (m*ρ+(g+ρ))) :=
-    mulU_runs' (by simpa using nd [.R,.N',.X,.Wd,.T] (by decide)) (z := 0)
+    mulU_exact' (by simpa using nd [.R,.N',.X,.Wd,.T] (by decide)) (z := 0)
       (by simp [s3,s2,s1,ne,hR]) (by simp [s3,s2,s1,ne,hN']) (by simp [s3])
       (by simp [s3,s2,s1,ne,hW,u0]) (by simp [s3,s2,s1,ne,hT]) (by omega)
-  have c5 : RunsLE (put (r .Wd) true) s4 s5 1 := putU_runs (by simp [s4])
-  have c6 : RunsLE (dropAll (r .X)) s5 (s5[r .X ↦ []]) (m*ρ+(g+ρ)+1) :=
-    dropU_runs (by simp [s5,s4,s3,ne])
-  refine (c1.seq (c2.seq (c3.seq (c4.seq (c5.seq c6))))).congr rfl ?_
+  have c5 : Runs (put (r .Wd) true) s4 s5 1 := putU_exact (by simp [s4])
+  have c6 : Runs (dropAll (r .X)) s5 (s5[r .X ↦ []]) (m*ρ+(g+ρ)+1) :=
+    dropU_exact (by simp [s5,s4,s3,ne])
+  refine (c1.seq (c2.seq (c3.seq (c4.seq (c5.seq c6))))).congr ?_
     (by unfold widthCost; omega)
   funext k
   simp only [s5,s4,s3,s2,s1]
   chain_at k [r .X,r .Wd]
+
+theorem widthF_runs (hr : Function.Injective r) {ρ m g : ℕ} {s : Store K}
+    (hR : s (r .R) = unary ρ) (hY : s (r .Y) = unary m) (hG : s (r (.grid .G)) = unary g)
+    (hX : s (r .X) = []) (hN' : s (r .N') = []) (hW : s (r .Wd) = []) (hT : s (r .T) = []) :
+    RunsLE (widthF r) s (s[r .Wd ↦ unary (ρ*(m*ρ+(g+ρ))+1)]) (widthCost ρ m g) :=
+  (widthF_exact hr hR hY hG hX hN' hW hT).le le_rfl
 
 /-- The stacks at the start: the core length on `H`, the number of labels on `Nv`, and
 every other stack empty. -/
@@ -488,9 +548,9 @@ structure Input (r : Reg → K) (h n : ℕ) (s : Store K) : Prop where
   labels : s (r .Nv) = unary n
   empty : ∀ x, x ∉ [Reg.H,.Nv] → s (r x) = []
 
-theorem sizes_runs (hr : Function.Injective r) {h n : ℕ} {s : Store K} (hs : Input r h n s) :
-    RunsLE (sizes r) s
-      (s[r (.grid .G) ↦ unary (points h n)][r .Wd ↦ unary (width h n + 1)]) (sizesCost h n) := by
+theorem sizes_exact (hr : Function.Injective r) {h n : ℕ} {s : Store K} (hs : Input r h n s) :
+    Runs (sizes r) s
+      (s[r (.grid .G) ↦ unary (points h n)][r .Wd ↦ unary (width h n + 1)]) (sizesTicks h n) := by
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   have e : ∀ x, x ∉ [Reg.H,.Nv] → s (r x) = [] := hs.empty
   have hH := hs.core
@@ -511,27 +571,32 @@ theorem sizes_runs (hr : Function.Injective r) {h n : ℕ} {s : Store K} (hs : I
   let s2 := s1[r .Y ↦ unary (2*h+2)]
   let s3 := s2[r (.grid .G) ↦ unary (points h n)]
   let s4 := s3[r .Wd ↦ unary (width h n + 1)]
-  have c1 : RunsLE (typesF r) s s1 (typesCost h) := typesF_runs hr hH hX hY hN' hR hT
-  have c2 : RunsLE (slotsF r) s1 s2 (slotsCost h) :=
-    slotsF_runs hr (by simp [s1,ne,hH]) (by simp [s1,ne,hY]) (by simp [s1,ne,hT])
-  have c3 : RunsLE (pointsF r) s2 s3 (pointsCost (types h) (2*h+2) n) :=
-    pointsF_runs hr (by simp [s2,s1,ne]) (by simp [s2]) (by simp [s2,s1,ne,hNv])
+  have c1 : Runs (typesF r) s s1 (typesCost h) := typesF_exact hr hH hX hY hN' hR hT
+  have c2 : Runs (slotsF r) s1 s2 (slotsCost h) :=
+    slotsF_exact hr (by simp [s1,ne,hH]) (by simp [s1,ne,hY]) (by simp [s1,ne,hT])
+  have c3 : Runs (pointsF r) s2 s3 (pointSizeTicks (types h) (2*h+2) n) :=
+    pointsF_exact hr (by simp [s2,s1,ne]) (by simp [s2]) (by simp [s2,s1,ne,hNv])
       (by simp [s2,s1,ne,hA]) (by simp [s2,s1,ne,hAcc]) (by simp [s2,s1,ne,hD])
       (by simp [s2,s1,ne,hX]) (by simp [s2,s1,ne,hS1]) (by simp [s2,s1,ne,hS2])
       (by simp [s2,s1,ne,hN']) (by simp [s2,s1,ne,hG]) (by simp [s2,s1,ne,hT])
-  have c4 : RunsLE (widthF r) s3 s4 (widthCost (types h) (2*h+2) (points h n)) :=
-    widthF_runs hr (by simp [s3,s2,s1,ne]) (by simp [s3,s2,ne]) (by simp [s3])
+  have c4 : Runs (widthF r) s3 s4 (widthCost (types h) (2*h+2) (points h n)) :=
+    widthF_exact hr (by simp [s3,s2,s1,ne]) (by simp [s3,s2,ne]) (by simp [s3])
       (by simp [s3,s2,s1,ne,hX]) (by simp [s3,s2,s1,ne,hN']) (by simp [s3,s2,s1,ne,hW])
       (by simp [s3,s2,s1,ne,hT])
-  have c5 : RunsLE (dropAll (r .Y)) s4 (s4[r .Y ↦ []]) (2*h+3) :=
-    dropU_runs (by simp [s4,s3,s2,ne])
-  have c6 : RunsLE (dropAll (r .R)) (s4[r .Y ↦ []]) (s4[r .Y ↦ []][r .R ↦ []]) (types h+1) :=
-    dropU_runs (by simp [s4,s3,s2,s1,ne])
-  refine (c1.seq (c2.seq (c3.seq (c4.seq (c5.seq c6))))).congr rfl ?_
-    (by unfold sizesCost; omega)
+  have c5 : Runs (dropAll (r .Y)) s4 (s4[r .Y ↦ []]) (2*h+3) :=
+    dropU_exact (by simp [s4,s3,s2,ne])
+  have c6 : Runs (dropAll (r .R)) (s4[r .Y ↦ []]) (s4[r .Y ↦ []][r .R ↦ []]) (types h+1) :=
+    dropU_exact (by simp [s4,s3,s2,s1,ne])
+  refine (c1.seq (c2.seq (c3.seq (c4.seq (c5.seq c6))))).congr ?_
+    (by unfold sizesTicks sizeCharge; omega)
   funext k
   simp only [s4,s3,s2,s1]
   chain_at k [r .Y,r .R,r .Wd,r (.grid .G)]
+
+theorem sizes_runs (hr : Function.Injective r) {h n : ℕ} {s : Store K} (hs : Input r h n s) :
+    RunsLE (sizes r) s
+      (s[r (.grid .G) ↦ unary (points h n)][r .Wd ↦ unary (width h n + 1)]) (sizesCost h n) :=
+  (sizes_exact hr hs).le (sizesTicks_le h n)
 
 theorem start_of_sizes (hr : Function.Injective r) {h n : ℕ} {s : Store K}
     (hs : Input r h n s) :

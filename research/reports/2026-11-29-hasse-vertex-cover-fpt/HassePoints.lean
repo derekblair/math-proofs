@@ -685,7 +685,7 @@ theorem bound_pointsCost (ρ m n : ℕ) :
       2^12*(ρ+1)^2*(m+1)^2*(X+1)*(n+1) := by
     intro X
     poly_le
-  unfold Layout.pointsCost
+  unfold Layout.pointsCost Layout.pointSizeCharge
   refine le_trans (le_trans ?_ (main (2^(m+ρ)))) (le_of_eq rfl)
   gcongr
 
@@ -760,7 +760,7 @@ theorem bound_sizesCost (h n : ℕ) :
   calc Layout.sizesCost h n
       = (Layout.typesCost h + Layout.slotsCost h + ((2*h+3) + (types h+1))) +
         (Layout.pointsCost (types h) (2*h+2) n +
-        Layout.widthCost (types h) (2*h+2) (points h n)) := by unfold Layout.sizesCost; ring
+        Layout.widthCost (types h) (2*h+2) (points h n)) := by unfold Layout.sizesCost Layout.sizeCharge; ring
     _ ≤ 2^7*((types h+1)^2*((2*h+2+1)^2*((2^(2*h+2+types h)+1)*(points h n+1)))) +
         (2^12*((types h+1)^2*((2*h+2+1)^2*((2^(2*h+2+types h)+1)*(points h n+1)))) +
         2^5*((types h+1)^2*((2*h+2+1)^2*((2^(2*h+2+types h)+1)*(points h n+1))))) :=

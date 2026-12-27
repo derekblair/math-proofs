@@ -101,8 +101,8 @@ SOURCES = {
     "Intervals": "types", "CoMoMParameterDegree": "degreeBound",
     "Sampling": "gridSize gridFactor", "BitBudget": "entryFactor bitFactor",
     "FrameWidth": "scale pairWidth",
-    "GridSize": ("dblCost mulUCost points width pow2Cost typesCost slotsCost pointsCost "
-                 "widthCost sizesCost gridOfCost"),
+    "GridSize": ("dblCost mulUCost points width pow2Cost typesCost slotsCost pointSizeCharge pointsCost "
+                 "widthCost sizeCharge sizesCost gridOfCost"),
     "WidthBuilder": "Builder.finishCost", "UnaryPower": "advanceCost powerCost",
     "Scale": ("rows cols dimensionsCost sampleFactorCharge degreeCharge entryCharge "
               "sampleFactorFlowCost degreeFlowCost entryFlowCost "

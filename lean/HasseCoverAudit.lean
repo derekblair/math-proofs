@@ -1206,6 +1206,16 @@ open Lean
 #print axioms HasseCounting.Stack.Layout.dropU_runs
 #print axioms HasseCounting.Stack.Layout.mulU_runs'
 #print axioms HasseCounting.Stack.Layout.width_ok
+#print axioms HasseCounting.Stack.Layout.pointSizeTicks_le
+#print axioms HasseCounting.Stack.Layout.points_succ
+#print axioms HasseCounting.Stack.Layout.width_succ
+#print axioms HasseCounting.Stack.Layout.sizesTicks_succ
+#print axioms HasseCounting.Stack.Layout.sizesTicks_le
+#print axioms HasseCounting.Stack.Layout.typesF_exact
+#print axioms HasseCounting.Stack.Layout.slotsF_exact
+#print axioms HasseCounting.Stack.Layout.pointsF_exact
+#print axioms HasseCounting.Stack.Layout.widthF_exact
+#print axioms HasseCounting.Stack.Layout.sizes_exact
 #print axioms HasseCounting.Stack.Layout.typesF_runs
 #print axioms HasseCounting.Stack.Layout.slotsF_runs
 #print axioms HasseCounting.Stack.Layout.pointsF_runs

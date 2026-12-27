@@ -9,7 +9,7 @@ from collections import Counter
 import check_flow as flow
 import check_interpolation as interp
 from check_lagrange import cost, reader
-from check_width import run_lengths
+from check_width import power_ticks, run_lengths
 
 
 def dimensions(h, n):
@@ -54,12 +54,19 @@ def tables_ticks(h, W):
                           for p in range(c) for q in range(M))
 
 
-def setup_ticks(h, n):
-    _, _, W, G = dimensions(h, n)
+def size_ticks(h, n):
+    """Compare the parsed stack program with the arithmetic in sizes_exact."""
+    M, c, W, G = dimensions(h, n)
     initial = {"slot.core": h, ".size": n}
     ticks, final = run_lengths(interp.builders()[0], initial)
     assert final == Counter(initial, **{"slot.grid": G, "grid.Wd": W+1})
-    return ticks + tables_ticks(h, W)
+    grid = cost("pointSizeCharge", c+1, M, n, power_ticks(M+c+1))
+    assert ticks == cost("sizeCharge", h, n, grid) <= cost("sizesCost", h, n)
+    return ticks
+
+
+def setup_ticks(h, n):
+    return size_ticks(h, n) + tables_ticks(h, dimensions(h, n)[2])
 
 
 def registers(key):
@@ -77,6 +84,8 @@ class TableMachine(flow.Machine):
 
 def setup_programs():
     for module, name, expected in [
+        ("GridSize", "pointSizeTicks", "pointSizeCharge ρ m n (pow2Ticks (m+ρ))"),
+        ("GridSize", "sizesTicks", "sizeCharge h n (pointSizeTicks (types h) (2*h+2) n)"),
         ("GridSize", "gridOf", ".seq (sizes r) (gridMask r)"),
         ("GridLayout", "gridMask", ".seq (tables r) (Grid.filter fun x => r (.grid x))"),
         ("GridLayout", "alu", "⟨r .lhs,r .rhs,r .aout,r .factor,r .saved,r .result,r .quo⟩"),
@@ -128,7 +137,7 @@ if __name__ == "__main__":
         raise RuntimeError("enable assertions")
     print(f"Matched {simulate()} table builds, including five complete empty-core setups.")
     for h in range(4):
-        for n in range(h, h+6):
+        for n in (*range(h, h+6), 10**6):
             _, _, W, G = dimensions(h, n)
             assert (G, W+1) == interp.dimensions(h, n)[:2]
             assert setup_ticks(h, n) <= cost("sizesCost", h, n) + cost("tablesCost", W, h)
