@@ -17,7 +17,7 @@ cd -- "$lean_root"
 lean_path="$work:$(lake env printenv LEAN_PATH)"
 modules=(VertexCoverGap VertexCoverFPTTarget VertexCoverMoments LeonStarUnisolvence ConcreteStarForms HasseGapReconstruction TypeWordLabeling CoMoMSupportDescent CoMoMDuality CoMoMExactLoop ExactPerturbation GeneralizedVandermonde CoMoMRestrictionPolynomial CoMoMContraction ConcreteStarDualKernel GapWords HasseSuffixCover CoMoMSectorMatrix CoMoMSectorIndices GapWordCoefficients CoMoMLocalSupport CoMoMDualMatrixKernel GapTupleCoefficients CoMoMGlobalKernel CoMoMIndexAdapter CoMoMGenericMinors CoMoMSquareSystem JumpMoments ExactBumpScore CoMoMParameterDegree CoMoMCoefficientGrowth CoMoMActualStep CoMoMActualLoop CoMoMRecursiveEvaluator CoMoMRecursiveGeneric HasseFixedCoreCount ModularMarkerOrder ModularJumpExchange ModularPrefix ModularRankPolynomial)
 for f in "${modules[@]}"; do
-  lake env env LEAN_PATH="$lean_path" lean --root="$report" -o "$work/$f.olean" "$report/$f.lean" 2>&1 | tee "$work/$f.log"
+  lake env env LEAN_PATH="$lean_path" lean -M49152 --root="$report" -o "$work/$f.olean" "$report/$f.lean" 2>&1 | tee "$work/$f.log"
 done
 python3 -B "$report/check-machine.py" --scoped-logs "$work" "${modules[@]}"
 python3 "$report/le-vertex-cover-fpt.py"

@@ -48,6 +48,7 @@ class PhaseTests(TestCase):
                 self.assertEqual(kwargs["env"]["LEAN_NUM_THREADS"], "1")
                 cmd = "kernel-" + args[2]
             elif cmd == "lean" and args[-1] != "--version":
+                self.assertEqual([x for x in args if str(x).startswith("-M")], ["-M49152"])
                 cmd = args[-1].stem
             calls.append(cmd)
             proc = popen.return_value.__enter__.return_value

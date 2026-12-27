@@ -778,7 +778,7 @@ def build(order, graph, requests, work, *, initial=None):
 
 
 def run_phases(order, graph, requests, work, env, logs, status):
-    flags = ["lean", "-j2", "--trust=0", "-DwarningAsError=true"]
+    flags = ["lean", "-M49152", "-j2", "--trust=0", "-DwarningAsError=true"]
     scopes = {root: dependency_closure(graph, [root]) for root in HEADLINES}
     executable = dependency_closure(graph, imports(source(CHECKS)))
 
