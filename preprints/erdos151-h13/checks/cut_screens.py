@@ -37,6 +37,7 @@ def windows():
 
 def check(module, graphs):
     text = (FAMILY/f'Ramsey{module}.lean').read_text()
+    separate = module in ('CutTo44From15', 'CutTo51From15', 'CutTo52From16')
     hints = {tag: literal_eval(raw) for tag, raw in re.findall(
         r'def tests(\w+) : List \(ℕ × ℕ\) := (\[.*?\])', text)}
     sizes = {tag: len(literal_eval(raw)) for tag, raw in re.findall(
@@ -57,7 +58,10 @@ def check(module, graphs):
             assert goal.endswith(' catalogue orders'+tag)
             assert (f'tuples{tag}_{i} : chunk {g} {k} {int(d)-1} {t} {lo} {hi} tests{tag} =\n'
                     f'    (recordsBetween orders{tag} {lo} {hi}).map Prod.fst') in text
-            assert f'record_chunk sub{tag} tuples{tag}_{i} ' in text
+            if separate:
+                assert f'record_chunk_of_valid sub{tag} tuples{tag}_{i} valid{tag}_0\n' in text
+            else:
+                assert f'record_chunk sub{tag} tuples{tag}_{i} ' in text
         slices[tag].append((int(lo), int(hi), tag))
         jobs[g, k, d, t].append(slices[tag][-1])
     for tag, g, k, d, t, lo, hi in re.findall(
@@ -71,6 +75,17 @@ def check(module, graphs):
         records[tag] = [tuple(literal_eval(xs)) for xs in re.findall(r'\((\[[\d, ]+\]),', raw)]
         sizes[tag] = len(records[tag])
         assert sizes[tag] == raw.count('([')
+        if separate:
+            offsets = list(range(0, max(1, sizes[tag]), 8))
+            assert text.count(f'private theorem valid{tag}_') == len(offsets)
+            for i in offsets:
+                suffix = f'(orders{tag}.drop {i})' if i else f'orders{tag}'
+                step = text.split(f'private theorem valid{tag}_{i} : ', 1)[1].split('\n\n', 1)[0]
+                assert step.startswith(f'recordsValid {g} ') and f' catalogue {suffix} = true :=\n' in step
+                if i == offsets[-1]:
+                    assert step.endswith('  by decide +kernel') and sizes[tag]-i <= 8
+                else:
+                    assert step.endswith(f'  recordsValid_step orders{tag} {i} 8 (by decide +kernel) valid{tag}_{i+8}')
     assert set(hints) == set(sizes) == {tag for parts in jobs.values() for _, _, tag in parts}
     counts, kept = [], []
     for (g, k, d, t), parts in jobs.items():
@@ -102,6 +117,8 @@ def check(module, graphs):
         assert passed == sorted(search(*args))
     print(module, len(jobs), len(counts), sum(counts), max(counts),
           sum(sizes.values()), max(kept), sum(map(len, hints.values())))
+    if separate:
+        print(module, 'numbering batches', text.count('private theorem valid'), 'limit 8')
 
 
 def main():

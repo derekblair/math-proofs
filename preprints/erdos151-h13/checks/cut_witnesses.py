@@ -156,7 +156,22 @@ def join_parts(names):
     return f'(Between.join {join_parts(names[:i])}\n    {join_parts(names[i:])})'
 
 
-def split_search(g, name, k, d, t, tag, *, records=None, n=None, family='catalogue'):
+def numbering_steps(name, n, family, tag, total, width):
+    """Check consecutive suffixes backwards. The last decision checks the entire tail."""
+    assert width > 0
+    last = max(0, total-1)//width*width
+    for i in range(last, -1, -width):
+        suffix = f'(orders{tag}.drop {i})' if i else f'orders{tag}'
+        yield f'private theorem valid{tag}_{i} : recordsValid {name} {n} {family} {suffix} = true :='
+        if i == last:
+            yield '  by decide +kernel'
+        else:
+            yield f'  recordsValid_step orders{tag} {i} {width} (by decide +kernel) valid{tag}_{i+width}'
+        yield ''
+
+
+def split_search(g, name, k, d, t, tag, *, records=None, n=None, family='catalogue',
+                 limit=200_000, batch=None):
     """Emit separate kernel decisions for the search and the numberings."""
     assert d > 0
     accepted = () if records is None else records
@@ -167,8 +182,10 @@ def split_search(g, name, k, d, t, tag, *, records=None, n=None, family='catalog
     if records is not None:
         entries = [records[x] for x in sorted(records)]
         lines.extend([f'def orders{tag} : List Record :=', '  ['+',\n   '.join(entries)+']', ''])
+        if batch:
+            lines.extend(numbering_steps(name, n, family, tag, len(entries), batch))
     parts = []
-    for i, (lo, hi) in enumerate(intervals(work, 200_000, accepted)):
+    for i, (lo, hi) in enumerate(intervals(work, limit, accepted)):
         label = f'{tag}_{i}'
         part = f'slice{label}'
         parts.append(part)
@@ -176,10 +193,12 @@ def split_search(g, name, k, d, t, tag, *, records=None, n=None, family='catalog
             lines.extend([f'private theorem {part} : Between (completions {name} {k} {d} {t}) (fun _ => False) {lo} {hi} :=',
                           f'  empty_chunk (d := {d-1}) sub{tag} (by decide +kernel)', ''])
         else:
+            check = (f'record_chunk_of_valid sub{tag} tuples{label} valid{tag}_0' if batch else
+                     f'record_chunk sub{tag} tuples{label} (by decide +kernel)')
             lines.extend([f'private theorem tuples{label} : chunk {name} {k} {d-1} {t} {lo} {hi} tests{tag} =',
                           f'    (recordsBetween orders{tag} {lo} {hi}).map Prod.fst := by decide +kernel', '',
                           f'private theorem {part} : Between (completions {name} {k} {d} {t})',
                           f'    (Recorded {name} {n} {family} orders{tag}) {lo} {hi} :=',
-                          f'  record_chunk sub{tag} tuples{label} (by decide +kernel)', ''])
+                          f'  {check}', ''])
     finish = 'Between.empty' if records is None else 'coversCuts_of_between'
     return lines, f'  {finish}\n    {join_parts(parts)}'

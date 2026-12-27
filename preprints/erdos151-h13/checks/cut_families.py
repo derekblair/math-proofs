@@ -96,8 +96,13 @@ def branch(lines, base, k, n, e, q, c, target, number, special=False):
         ck = f'check{label}_{j}'
         checks.append(ck)
         if k == 6:
+            # The three memory-killed branches can have up to 36 numberings
+            # with one first mask. Partition that work independently.
+            small = (e, q) in {(44, 15), (51, 15), (52, 16)}
             parts, proof = split_search(g, name, k-1, d, t, f'{label}_{j}',
-                                        records=records, n=n, family=group)
+                                        records=records, n=n, family=group,
+                                        limit=64_000 if small else 200_000,
+                                        batch=8 if small else None)
             lines.extend(parts)
         else:
             proof = '  by decide +kernel'

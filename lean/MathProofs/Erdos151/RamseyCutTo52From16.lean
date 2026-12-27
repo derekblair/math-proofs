@@ -253,104 +253,250 @@ def orders21_52_16_32_0 : List Record :=
    ([33028, 2216, 8203, 16473], core62, [root, inner 10, inner 9, inner 1, inner 2, spoke 0, inner 5, inner 0, inner 6, inner 11, inner 12, spoke 1, inner 7, inner 4, inner 8, spoke 2, inner 13, inner 15, inner 3, spoke 3, inner 14]),
    ([33028, 2216, 16395, 1113], core34, [inner 1, root, inner 9, inner 2, spoke 0, inner 13, inner 5, inner 0, inner 7, inner 10, inner 8, inner 11, inner 12, spoke 1, inner 6, inner 4, spoke 2, inner 15, inner 3, inner 14, spoke 3])]
 
+private theorem valid21_52_16_32_0_232 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 232) = true :=
+  by decide +kernel
+
+private theorem valid21_52_16_32_0_224 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 224) = true :=
+  recordsValid_step orders21_52_16_32_0 224 8 (by decide +kernel) valid21_52_16_32_0_232
+
+private theorem valid21_52_16_32_0_216 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 216) = true :=
+  recordsValid_step orders21_52_16_32_0 216 8 (by decide +kernel) valid21_52_16_32_0_224
+
+private theorem valid21_52_16_32_0_208 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 208) = true :=
+  recordsValid_step orders21_52_16_32_0 208 8 (by decide +kernel) valid21_52_16_32_0_216
+
+private theorem valid21_52_16_32_0_200 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 200) = true :=
+  recordsValid_step orders21_52_16_32_0 200 8 (by decide +kernel) valid21_52_16_32_0_208
+
+private theorem valid21_52_16_32_0_192 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 192) = true :=
+  recordsValid_step orders21_52_16_32_0 192 8 (by decide +kernel) valid21_52_16_32_0_200
+
+private theorem valid21_52_16_32_0_184 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 184) = true :=
+  recordsValid_step orders21_52_16_32_0 184 8 (by decide +kernel) valid21_52_16_32_0_192
+
+private theorem valid21_52_16_32_0_176 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 176) = true :=
+  recordsValid_step orders21_52_16_32_0 176 8 (by decide +kernel) valid21_52_16_32_0_184
+
+private theorem valid21_52_16_32_0_168 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 168) = true :=
+  recordsValid_step orders21_52_16_32_0 168 8 (by decide +kernel) valid21_52_16_32_0_176
+
+private theorem valid21_52_16_32_0_160 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 160) = true :=
+  recordsValid_step orders21_52_16_32_0 160 8 (by decide +kernel) valid21_52_16_32_0_168
+
+private theorem valid21_52_16_32_0_152 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 152) = true :=
+  recordsValid_step orders21_52_16_32_0 152 8 (by decide +kernel) valid21_52_16_32_0_160
+
+private theorem valid21_52_16_32_0_144 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 144) = true :=
+  recordsValid_step orders21_52_16_32_0 144 8 (by decide +kernel) valid21_52_16_32_0_152
+
+private theorem valid21_52_16_32_0_136 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 136) = true :=
+  recordsValid_step orders21_52_16_32_0 136 8 (by decide +kernel) valid21_52_16_32_0_144
+
+private theorem valid21_52_16_32_0_128 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 128) = true :=
+  recordsValid_step orders21_52_16_32_0 128 8 (by decide +kernel) valid21_52_16_32_0_136
+
+private theorem valid21_52_16_32_0_120 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 120) = true :=
+  recordsValid_step orders21_52_16_32_0 120 8 (by decide +kernel) valid21_52_16_32_0_128
+
+private theorem valid21_52_16_32_0_112 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 112) = true :=
+  recordsValid_step orders21_52_16_32_0 112 8 (by decide +kernel) valid21_52_16_32_0_120
+
+private theorem valid21_52_16_32_0_104 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 104) = true :=
+  recordsValid_step orders21_52_16_32_0 104 8 (by decide +kernel) valid21_52_16_32_0_112
+
+private theorem valid21_52_16_32_0_96 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 96) = true :=
+  recordsValid_step orders21_52_16_32_0 96 8 (by decide +kernel) valid21_52_16_32_0_104
+
+private theorem valid21_52_16_32_0_88 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 88) = true :=
+  recordsValid_step orders21_52_16_32_0 88 8 (by decide +kernel) valid21_52_16_32_0_96
+
+private theorem valid21_52_16_32_0_80 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 80) = true :=
+  recordsValid_step orders21_52_16_32_0 80 8 (by decide +kernel) valid21_52_16_32_0_88
+
+private theorem valid21_52_16_32_0_72 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 72) = true :=
+  recordsValid_step orders21_52_16_32_0 72 8 (by decide +kernel) valid21_52_16_32_0_80
+
+private theorem valid21_52_16_32_0_64 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 64) = true :=
+  recordsValid_step orders21_52_16_32_0 64 8 (by decide +kernel) valid21_52_16_32_0_72
+
+private theorem valid21_52_16_32_0_56 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 56) = true :=
+  recordsValid_step orders21_52_16_32_0 56 8 (by decide +kernel) valid21_52_16_32_0_64
+
+private theorem valid21_52_16_32_0_48 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 48) = true :=
+  recordsValid_step orders21_52_16_32_0 48 8 (by decide +kernel) valid21_52_16_32_0_56
+
+private theorem valid21_52_16_32_0_40 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 40) = true :=
+  recordsValid_step orders21_52_16_32_0 40 8 (by decide +kernel) valid21_52_16_32_0_48
+
+private theorem valid21_52_16_32_0_32 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 32) = true :=
+  recordsValid_step orders21_52_16_32_0 32 8 (by decide +kernel) valid21_52_16_32_0_40
+
+private theorem valid21_52_16_32_0_24 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 24) = true :=
+  recordsValid_step orders21_52_16_32_0 24 8 (by decide +kernel) valid21_52_16_32_0_32
+
+private theorem valid21_52_16_32_0_16 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 16) = true :=
+  recordsValid_step orders21_52_16_32_0 16 8 (by decide +kernel) valid21_52_16_32_0_24
+
+private theorem valid21_52_16_32_0_8 : recordsValid graph16_32_0 21 catalogue (orders21_52_16_32_0.drop 8) = true :=
+  recordsValid_step orders21_52_16_32_0 8 8 (by decide +kernel) valid21_52_16_32_0_16
+
+private theorem valid21_52_16_32_0_0 : recordsValid graph16_32_0 21 catalogue orders21_52_16_32_0 = true :=
+  recordsValid_step orders21_52_16_32_0 0 8 (by decide +kernel) valid21_52_16_32_0_8
+
 private theorem tuples21_52_16_32_0_0 : chunk graph16_32_0 5 3 16 0 7 tests21_52_16_32_0 =
     (recordsBetween orders21_52_16_32_0 0 7).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_0_0 : Between (completions graph16_32_0 5 4 16)
     (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 0 7 :=
-  record_chunk sub21_52_16_32_0 tuples21_52_16_32_0_0 (by decide +kernel)
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_0 valid21_52_16_32_0_0
 
 private theorem tuples21_52_16_32_0_1 : chunk graph16_32_0 5 3 16 7 8 tests21_52_16_32_0 =
     (recordsBetween orders21_52_16_32_0 7 8).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_0_1 : Between (completions graph16_32_0 5 4 16)
     (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 7 8 :=
-  record_chunk sub21_52_16_32_0 tuples21_52_16_32_0_1 (by decide +kernel)
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_1 valid21_52_16_32_0_0
 
 private theorem tuples21_52_16_32_0_2 : chunk graph16_32_0 5 3 16 8 11 tests21_52_16_32_0 =
     (recordsBetween orders21_52_16_32_0 8 11).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_0_2 : Between (completions graph16_32_0 5 4 16)
     (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 8 11 :=
-  record_chunk sub21_52_16_32_0 tuples21_52_16_32_0_2 (by decide +kernel)
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_2 valid21_52_16_32_0_0
 
 private theorem tuples21_52_16_32_0_3 : chunk graph16_32_0 5 3 16 11 16 tests21_52_16_32_0 =
     (recordsBetween orders21_52_16_32_0 11 16).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_0_3 : Between (completions graph16_32_0 5 4 16)
     (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 11 16 :=
-  record_chunk sub21_52_16_32_0 tuples21_52_16_32_0_3 (by decide +kernel)
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_3 valid21_52_16_32_0_0
 
-private theorem tuples21_52_16_32_0_4 : chunk graph16_32_0 5 3 16 16 170 tests21_52_16_32_0 =
-    (recordsBetween orders21_52_16_32_0 16 170).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_0_4 : chunk graph16_32_0 5 3 16 16 168 tests21_52_16_32_0 =
+    (recordsBetween orders21_52_16_32_0 16 168).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_0_4 : Between (completions graph16_32_0 5 4 16)
-    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 16 170 :=
-  record_chunk sub21_52_16_32_0 tuples21_52_16_32_0_4 (by decide +kernel)
+    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 16 168 :=
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_4 valid21_52_16_32_0_0
 
-private theorem tuples21_52_16_32_0_5 : chunk graph16_32_0 5 3 16 170 1104 tests21_52_16_32_0 =
-    (recordsBetween orders21_52_16_32_0 170 1104).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_0_5 : chunk graph16_32_0 5 3 16 168 337 tests21_52_16_32_0 =
+    (recordsBetween orders21_52_16_32_0 168 337).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_0_5 : Between (completions graph16_32_0 5 4 16)
-    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 170 1104 :=
-  record_chunk sub21_52_16_32_0 tuples21_52_16_32_0_5 (by decide +kernel)
+    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 168 337 :=
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_5 valid21_52_16_32_0_0
 
-private theorem tuples21_52_16_32_0_6 : chunk graph16_32_0 5 3 16 1104 1105 tests21_52_16_32_0 =
-    (recordsBetween orders21_52_16_32_0 1104 1105).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_0_6 : chunk graph16_32_0 5 3 16 337 680 tests21_52_16_32_0 =
+    (recordsBetween orders21_52_16_32_0 337 680).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_0_6 : Between (completions graph16_32_0 5 4 16)
-    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 1104 1105 :=
-  record_chunk sub21_52_16_32_0 tuples21_52_16_32_0_6 (by decide +kernel)
+    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 337 680 :=
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_6 valid21_52_16_32_0_0
 
-private theorem tuples21_52_16_32_0_7 : chunk graph16_32_0 5 3 16 1105 2208 tests21_52_16_32_0 =
-    (recordsBetween orders21_52_16_32_0 1105 2208).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_0_7 : chunk graph16_32_0 5 3 16 680 1104 tests21_52_16_32_0 =
+    (recordsBetween orders21_52_16_32_0 680 1104).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_0_7 : Between (completions graph16_32_0 5 4 16)
-    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 1105 2208 :=
-  record_chunk sub21_52_16_32_0 tuples21_52_16_32_0_7 (by decide +kernel)
+    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 680 1104 :=
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_7 valid21_52_16_32_0_0
 
-private theorem tuples21_52_16_32_0_8 : chunk graph16_32_0 5 3 16 2208 2210 tests21_52_16_32_0 =
-    (recordsBetween orders21_52_16_32_0 2208 2210).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_0_8 : chunk graph16_32_0 5 3 16 1104 1105 tests21_52_16_32_0 =
+    (recordsBetween orders21_52_16_32_0 1104 1105).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_0_8 : Between (completions graph16_32_0 5 4 16)
-    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 2208 2210 :=
-  record_chunk sub21_52_16_32_0 tuples21_52_16_32_0_8 (by decide +kernel)
+    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 1104 1105 :=
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_8 valid21_52_16_32_0_0
 
-private theorem tuples21_52_16_32_0_9 : chunk graph16_32_0 5 3 16 2210 16393 tests21_52_16_32_0 =
-    (recordsBetween orders21_52_16_32_0 2210 16393).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_0_9 : chunk graph16_32_0 5 3 16 1105 2084 tests21_52_16_32_0 =
+    (recordsBetween orders21_52_16_32_0 1105 2084).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_0_9 : Between (completions graph16_32_0 5 4 16)
-    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 2210 16393 :=
-  record_chunk sub21_52_16_32_0 tuples21_52_16_32_0_9 (by decide +kernel)
+    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 1105 2084 :=
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_9 valid21_52_16_32_0_0
 
-private theorem tuples21_52_16_32_0_10 : chunk graph16_32_0 5 3 16 16393 33028 tests21_52_16_32_0 =
-    (recordsBetween orders21_52_16_32_0 16393 33028).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_0_10 : chunk graph16_32_0 5 3 16 2084 2208 tests21_52_16_32_0 =
+    (recordsBetween orders21_52_16_32_0 2084 2208).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_0_10 : Between (completions graph16_32_0 5 4 16)
-    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 16393 33028 :=
-  record_chunk sub21_52_16_32_0 tuples21_52_16_32_0_10 (by decide +kernel)
+    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 2084 2208 :=
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_10 valid21_52_16_32_0_0
 
-private theorem tuples21_52_16_32_0_11 : chunk graph16_32_0 5 3 16 33028 0 tests21_52_16_32_0 =
-    (recordsBetween orders21_52_16_32_0 33028 0).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_0_11 : chunk graph16_32_0 5 3 16 2208 2210 tests21_52_16_32_0 =
+    (recordsBetween orders21_52_16_32_0 2208 2210).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_0_11 : Between (completions graph16_32_0 5 4 16)
-    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 33028 0 :=
-  record_chunk sub21_52_16_32_0 tuples21_52_16_32_0_11 (by decide +kernel)
+    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 2208 2210 :=
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_11 valid21_52_16_32_0_0
+
+private theorem tuples21_52_16_32_0_12 : chunk graph16_32_0 5 3 16 2210 4116 tests21_52_16_32_0 =
+    (recordsBetween orders21_52_16_32_0 2210 4116).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_0_12 : Between (completions graph16_32_0 5 4 16)
+    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 2210 4116 :=
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_12 valid21_52_16_32_0_0
+
+private theorem tuples21_52_16_32_0_13 : chunk graph16_32_0 5 3 16 4116 8226 tests21_52_16_32_0 =
+    (recordsBetween orders21_52_16_32_0 4116 8226).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_0_13 : Between (completions graph16_32_0 5 4 16)
+    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 4116 8226 :=
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_13 valid21_52_16_32_0_0
+
+private theorem tuples21_52_16_32_0_14 : chunk graph16_32_0 5 3 16 8226 14338 tests21_52_16_32_0 =
+    (recordsBetween orders21_52_16_32_0 8226 14338).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_0_14 : Between (completions graph16_32_0 5 4 16)
+    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 8226 14338 :=
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_14 valid21_52_16_32_0_0
+
+private theorem tuples21_52_16_32_0_15 : chunk graph16_32_0 5 3 16 14338 16904 tests21_52_16_32_0 =
+    (recordsBetween orders21_52_16_32_0 14338 16904).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_0_15 : Between (completions graph16_32_0 5 4 16)
+    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 14338 16904 :=
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_15 valid21_52_16_32_0_0
+
+private theorem tuples21_52_16_32_0_16 : chunk graph16_32_0 5 3 16 16904 32773 tests21_52_16_32_0 =
+    (recordsBetween orders21_52_16_32_0 16904 32773).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_0_16 : Between (completions graph16_32_0 5 4 16)
+    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 16904 32773 :=
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_16 valid21_52_16_32_0_0
+
+private theorem tuples21_52_16_32_0_17 : chunk graph16_32_0 5 3 16 32773 40961 tests21_52_16_32_0 =
+    (recordsBetween orders21_52_16_32_0 32773 40961).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_0_17 : Between (completions graph16_32_0 5 4 16)
+    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 32773 40961 :=
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_17 valid21_52_16_32_0_0
+
+private theorem tuples21_52_16_32_0_18 : chunk graph16_32_0 5 3 16 40961 0 tests21_52_16_32_0 =
+    (recordsBetween orders21_52_16_32_0 40961 0).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_0_18 : Between (completions graph16_32_0 5 4 16)
+    (Recorded graph16_32_0 21 catalogue orders21_52_16_32_0) 40961 0 :=
+  record_chunk_of_valid sub21_52_16_32_0 tuples21_52_16_32_0_18 valid21_52_16_32_0_0
 
 theorem check21_52_16_32_0 : coversCuts graph16_32_0 5 4 16 21 catalogue orders21_52_16_32_0 = true :=
   coversCuts_of_between
-    (Between.join (Between.join (Between.join slice21_52_16_32_0_0
-    (Between.join slice21_52_16_32_0_1
-    slice21_52_16_32_0_2))
-    (Between.join slice21_52_16_32_0_3
-    (Between.join slice21_52_16_32_0_4
-    slice21_52_16_32_0_5)))
-    (Between.join (Between.join slice21_52_16_32_0_6
+    (Between.join (Between.join (Between.join (Between.join slice21_52_16_32_0_0
+    slice21_52_16_32_0_1)
+    (Between.join slice21_52_16_32_0_2
+    slice21_52_16_32_0_3))
+    (Between.join (Between.join slice21_52_16_32_0_4
+    slice21_52_16_32_0_5)
+    (Between.join slice21_52_16_32_0_6
     (Between.join slice21_52_16_32_0_7
-    slice21_52_16_32_0_8))
-    (Between.join slice21_52_16_32_0_9
-    (Between.join slice21_52_16_32_0_10
-    slice21_52_16_32_0_11))))
+    slice21_52_16_32_0_8))))
+    (Between.join (Between.join (Between.join slice21_52_16_32_0_9
+    slice21_52_16_32_0_10)
+    (Between.join slice21_52_16_32_0_11
+    (Between.join slice21_52_16_32_0_12
+    slice21_52_16_32_0_13)))
+    (Between.join (Between.join slice21_52_16_32_0_14
+    slice21_52_16_32_0_15)
+    (Between.join slice21_52_16_32_0_16
+    (Between.join slice21_52_16_32_0_17
+    slice21_52_16_32_0_18)))))
 
 def tests21_52_16_32_1 : List (ℕ × ℕ) := [(5440, 4), (10880, 4)]
 
@@ -377,40 +523,105 @@ def orders21_52_16_32_1 : List Record :=
    ([10752, 195, 5377, 31], core56, [inner 5, root, spoke 0, inner 2, inner 1, inner 3, inner 10, inner 14, inner 15, inner 6, inner 12, inner 9, inner 13, spoke 2, spoke 1, inner 4, inner 8, inner 7, inner 11, inner 0, spoke 3]),
    ([10752, 195, 5377, 47], core57, [inner 4, root, spoke 0, inner 2, inner 1, inner 3, inner 8, inner 14, inner 15, inner 7, inner 12, inner 11, inner 13, spoke 2, spoke 1, inner 5, inner 10, inner 6, inner 9, inner 0, spoke 3])]
 
-private theorem tuples21_52_16_32_1_0 : chunk graph16_32_1 5 3 16 0 1632 tests21_52_16_32_1 =
-    (recordsBetween orders21_52_16_32_1 0 1632).map Prod.fst := by decide +kernel
+private theorem valid21_52_16_32_1_16 : recordsValid graph16_32_1 21 catalogue (orders21_52_16_32_1.drop 16) = true :=
+  by decide +kernel
+
+private theorem valid21_52_16_32_1_8 : recordsValid graph16_32_1 21 catalogue (orders21_52_16_32_1.drop 8) = true :=
+  recordsValid_step orders21_52_16_32_1 8 8 (by decide +kernel) valid21_52_16_32_1_16
+
+private theorem valid21_52_16_32_1_0 : recordsValid graph16_32_1 21 catalogue orders21_52_16_32_1 = true :=
+  recordsValid_step orders21_52_16_32_1 0 8 (by decide +kernel) valid21_52_16_32_1_8
+
+private theorem tuples21_52_16_32_1_0 : chunk graph16_32_1 5 3 16 0 46 tests21_52_16_32_1 =
+    (recordsBetween orders21_52_16_32_1 0 46).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_1_0 : Between (completions graph16_32_1 5 4 16)
-    (Recorded graph16_32_1 21 catalogue orders21_52_16_32_1) 0 1632 :=
-  record_chunk sub21_52_16_32_1 tuples21_52_16_32_1_0 (by decide +kernel)
+    (Recorded graph16_32_1 21 catalogue orders21_52_16_32_1) 0 46 :=
+  record_chunk_of_valid sub21_52_16_32_1 tuples21_52_16_32_1_0 valid21_52_16_32_1_0
 
-private theorem tuples21_52_16_32_1_1 : chunk graph16_32_1 5 3 16 1632 8232 tests21_52_16_32_1 =
-    (recordsBetween orders21_52_16_32_1 1632 8232).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_1_1 : chunk graph16_32_1 5 3 16 46 526 tests21_52_16_32_1 =
+    (recordsBetween orders21_52_16_32_1 46 526).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_1_1 : Between (completions graph16_32_1 5 4 16)
-    (Recorded graph16_32_1 21 catalogue orders21_52_16_32_1) 1632 8232 :=
-  record_chunk sub21_52_16_32_1 tuples21_52_16_32_1_1 (by decide +kernel)
+    (Recorded graph16_32_1 21 catalogue orders21_52_16_32_1) 46 526 :=
+  record_chunk_of_valid sub21_52_16_32_1 tuples21_52_16_32_1_1 valid21_52_16_32_1_0
 
-private theorem tuples21_52_16_32_1_2 : chunk graph16_32_1 5 3 16 8232 32834 tests21_52_16_32_1 =
-    (recordsBetween orders21_52_16_32_1 8232 32834).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_1_2 : chunk graph16_32_1 5 3 16 526 1345 tests21_52_16_32_1 =
+    (recordsBetween orders21_52_16_32_1 526 1345).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_1_2 : Between (completions graph16_32_1 5 4 16)
-    (Recorded graph16_32_1 21 catalogue orders21_52_16_32_1) 8232 32834 :=
-  record_chunk sub21_52_16_32_1 tuples21_52_16_32_1_2 (by decide +kernel)
+    (Recorded graph16_32_1 21 catalogue orders21_52_16_32_1) 526 1345 :=
+  record_chunk_of_valid sub21_52_16_32_1 tuples21_52_16_32_1_2 valid21_52_16_32_1_0
 
-private theorem tuples21_52_16_32_1_3 : chunk graph16_32_1 5 3 16 32834 0 tests21_52_16_32_1 =
-    (recordsBetween orders21_52_16_32_1 32834 0).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_1_3 : chunk graph16_32_1 5 3 16 1345 2570 tests21_52_16_32_1 =
+    (recordsBetween orders21_52_16_32_1 1345 2570).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_1_3 : Between (completions graph16_32_1 5 4 16)
-    (Recorded graph16_32_1 21 catalogue orders21_52_16_32_1) 32834 0 :=
-  record_chunk sub21_52_16_32_1 tuples21_52_16_32_1_3 (by decide +kernel)
+    (Recorded graph16_32_1 21 catalogue orders21_52_16_32_1) 1345 2570 :=
+  record_chunk_of_valid sub21_52_16_32_1 tuples21_52_16_32_1_3 valid21_52_16_32_1_0
+
+private theorem tuples21_52_16_32_1_4 : chunk graph16_32_1 5 3 16 2570 4640 tests21_52_16_32_1 =
+    (recordsBetween orders21_52_16_32_1 2570 4640).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_1_4 : Between (completions graph16_32_1 5 4 16)
+    (Recorded graph16_32_1 21 catalogue orders21_52_16_32_1) 2570 4640 :=
+  record_chunk_of_valid sub21_52_16_32_1 tuples21_52_16_32_1_4 valid21_52_16_32_1_0
+
+private theorem tuples21_52_16_32_1_5 : chunk graph16_32_1 5 3 16 4640 6660 tests21_52_16_32_1 =
+    (recordsBetween orders21_52_16_32_1 4640 6660).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_1_5 : Between (completions graph16_32_1 5 4 16)
+    (Recorded graph16_32_1 21 catalogue orders21_52_16_32_1) 4640 6660 :=
+  record_chunk_of_valid sub21_52_16_32_1 tuples21_52_16_32_1_5 valid21_52_16_32_1_0
+
+private theorem tuples21_52_16_32_1_6 : chunk graph16_32_1 5 3 16 6660 9736 tests21_52_16_32_1 =
+    (recordsBetween orders21_52_16_32_1 6660 9736).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_1_6 : Between (completions graph16_32_1 5 4 16)
+    (Recorded graph16_32_1 21 catalogue orders21_52_16_32_1) 6660 9736 :=
+  record_chunk_of_valid sub21_52_16_32_1 tuples21_52_16_32_1_6 valid21_52_16_32_1_0
+
+private theorem tuples21_52_16_32_1_7 : chunk graph16_32_1 5 3 16 9736 16419 tests21_52_16_32_1 =
+    (recordsBetween orders21_52_16_32_1 9736 16419).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_1_7 : Between (completions graph16_32_1 5 4 16)
+    (Recorded graph16_32_1 21 catalogue orders21_52_16_32_1) 9736 16419 :=
+  record_chunk_of_valid sub21_52_16_32_1 tuples21_52_16_32_1_7 valid21_52_16_32_1_0
+
+private theorem tuples21_52_16_32_1_8 : chunk graph16_32_1 5 3 16 16419 24848 tests21_52_16_32_1 =
+    (recordsBetween orders21_52_16_32_1 16419 24848).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_1_8 : Between (completions graph16_32_1 5 4 16)
+    (Recorded graph16_32_1 21 catalogue orders21_52_16_32_1) 16419 24848 :=
+  record_chunk_of_valid sub21_52_16_32_1 tuples21_52_16_32_1_8 valid21_52_16_32_1_0
+
+private theorem tuples21_52_16_32_1_9 : chunk graph16_32_1 5 3 16 24848 36868 tests21_52_16_32_1 =
+    (recordsBetween orders21_52_16_32_1 24848 36868).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_1_9 : Between (completions graph16_32_1 5 4 16)
+    (Recorded graph16_32_1 21 catalogue orders21_52_16_32_1) 24848 36868 :=
+  record_chunk_of_valid sub21_52_16_32_1 tuples21_52_16_32_1_9 valid21_52_16_32_1_0
+
+private theorem tuples21_52_16_32_1_10 : chunk graph16_32_1 5 3 16 36868 0 tests21_52_16_32_1 =
+    (recordsBetween orders21_52_16_32_1 36868 0).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_1_10 : Between (completions graph16_32_1 5 4 16)
+    (Recorded graph16_32_1 21 catalogue orders21_52_16_32_1) 36868 0 :=
+  record_chunk_of_valid sub21_52_16_32_1 tuples21_52_16_32_1_10 valid21_52_16_32_1_0
 
 theorem check21_52_16_32_1 : coversCuts graph16_32_1 5 4 16 21 catalogue orders21_52_16_32_1 = true :=
   coversCuts_of_between
-    (Between.join (Between.join slice21_52_16_32_1_0
+    (Between.join (Between.join (Between.join slice21_52_16_32_1_0
     slice21_52_16_32_1_1)
     (Between.join slice21_52_16_32_1_2
-    slice21_52_16_32_1_3))
+    (Between.join slice21_52_16_32_1_3
+    slice21_52_16_32_1_4)))
+    (Between.join (Between.join slice21_52_16_32_1_5
+    (Between.join slice21_52_16_32_1_6
+    slice21_52_16_32_1_7))
+    (Between.join slice21_52_16_32_1_8
+    (Between.join slice21_52_16_32_1_9
+    slice21_52_16_32_1_10))))
 
 def tests21_52_16_32_2 : List (ℕ × ℕ) := []
 
@@ -496,48 +707,134 @@ def orders21_52_16_32_2 : List Record :=
    ([34824, 165, 16899, 341], core63, [root, inner 3, inner 10, inner 1, spoke 0, inner 4, inner 6, inner 5, inner 9, inner 2, inner 11, inner 13, spoke 1, inner 12, inner 7, spoke 2, inner 8, inner 14, inner 0, spoke 3, inner 15]),
    ([34824, 165, 16899, 1109], core32, [inner 1, inner 8, root, spoke 0, inner 3, inner 4, inner 6, inner 7, inner 9, inner 2, inner 11, inner 12, spoke 1, inner 5, inner 13, spoke 2, inner 10, inner 15, inner 0, inner 14, spoke 3])]
 
+private theorem valid21_52_16_32_2_72 : recordsValid graph16_32_2 21 catalogue (orders21_52_16_32_2.drop 72) = true :=
+  by decide +kernel
+
+private theorem valid21_52_16_32_2_64 : recordsValid graph16_32_2 21 catalogue (orders21_52_16_32_2.drop 64) = true :=
+  recordsValid_step orders21_52_16_32_2 64 8 (by decide +kernel) valid21_52_16_32_2_72
+
+private theorem valid21_52_16_32_2_56 : recordsValid graph16_32_2 21 catalogue (orders21_52_16_32_2.drop 56) = true :=
+  recordsValid_step orders21_52_16_32_2 56 8 (by decide +kernel) valid21_52_16_32_2_64
+
+private theorem valid21_52_16_32_2_48 : recordsValid graph16_32_2 21 catalogue (orders21_52_16_32_2.drop 48) = true :=
+  recordsValid_step orders21_52_16_32_2 48 8 (by decide +kernel) valid21_52_16_32_2_56
+
+private theorem valid21_52_16_32_2_40 : recordsValid graph16_32_2 21 catalogue (orders21_52_16_32_2.drop 40) = true :=
+  recordsValid_step orders21_52_16_32_2 40 8 (by decide +kernel) valid21_52_16_32_2_48
+
+private theorem valid21_52_16_32_2_32 : recordsValid graph16_32_2 21 catalogue (orders21_52_16_32_2.drop 32) = true :=
+  recordsValid_step orders21_52_16_32_2 32 8 (by decide +kernel) valid21_52_16_32_2_40
+
+private theorem valid21_52_16_32_2_24 : recordsValid graph16_32_2 21 catalogue (orders21_52_16_32_2.drop 24) = true :=
+  recordsValid_step orders21_52_16_32_2 24 8 (by decide +kernel) valid21_52_16_32_2_32
+
+private theorem valid21_52_16_32_2_16 : recordsValid graph16_32_2 21 catalogue (orders21_52_16_32_2.drop 16) = true :=
+  recordsValid_step orders21_52_16_32_2 16 8 (by decide +kernel) valid21_52_16_32_2_24
+
+private theorem valid21_52_16_32_2_8 : recordsValid graph16_32_2 21 catalogue (orders21_52_16_32_2.drop 8) = true :=
+  recordsValid_step orders21_52_16_32_2 8 8 (by decide +kernel) valid21_52_16_32_2_16
+
+private theorem valid21_52_16_32_2_0 : recordsValid graph16_32_2 21 catalogue orders21_52_16_32_2 = true :=
+  recordsValid_step orders21_52_16_32_2 0 8 (by decide +kernel) valid21_52_16_32_2_8
+
 private theorem tuples21_52_16_32_2_0 : chunk graph16_32_2 5 3 16 0 92 tests21_52_16_32_2 =
     (recordsBetween orders21_52_16_32_2 0 92).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_2_0 : Between (completions graph16_32_2 5 4 16)
     (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 0 92 :=
-  record_chunk sub21_52_16_32_2 tuples21_52_16_32_2_0 (by decide +kernel)
+  record_chunk_of_valid sub21_52_16_32_2 tuples21_52_16_32_2_0 valid21_52_16_32_2_0
 
-private theorem tuples21_52_16_32_2_1 : chunk graph16_32_2 5 3 16 92 1108 tests21_52_16_32_2 =
-    (recordsBetween orders21_52_16_32_2 92 1108).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_2_1 : chunk graph16_32_2 5 3 16 92 336 tests21_52_16_32_2 =
+    (recordsBetween orders21_52_16_32_2 92 336).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_2_1 : Between (completions graph16_32_2 5 4 16)
-    (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 92 1108 :=
-  record_chunk sub21_52_16_32_2 tuples21_52_16_32_2_1 (by decide +kernel)
+    (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 92 336 :=
+  record_chunk_of_valid sub21_52_16_32_2 tuples21_52_16_32_2_1 valid21_52_16_32_2_0
 
-private theorem tuples21_52_16_32_2_2 : chunk graph16_32_2 5 3 16 1108 7168 tests21_52_16_32_2 =
-    (recordsBetween orders21_52_16_32_2 1108 7168).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_2_2 : chunk graph16_32_2 5 3 16 336 643 tests21_52_16_32_2 =
+    (recordsBetween orders21_52_16_32_2 336 643).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_2_2 : Between (completions graph16_32_2 5 4 16)
-    (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 1108 7168 :=
-  record_chunk sub21_52_16_32_2 tuples21_52_16_32_2_2 (by decide +kernel)
+    (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 336 643 :=
+  record_chunk_of_valid sub21_52_16_32_2 tuples21_52_16_32_2_2 valid21_52_16_32_2_0
 
-private theorem tuples21_52_16_32_2_3 : chunk graph16_32_2 5 3 16 7168 20544 tests21_52_16_32_2 =
-    (recordsBetween orders21_52_16_32_2 7168 20544).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_2_3 : chunk graph16_32_2 5 3 16 643 1089 tests21_52_16_32_2 =
+    (recordsBetween orders21_52_16_32_2 643 1089).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_2_3 : Between (completions graph16_32_2 5 4 16)
-    (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 7168 20544 :=
-  record_chunk sub21_52_16_32_2 tuples21_52_16_32_2_3 (by decide +kernel)
+    (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 643 1089 :=
+  record_chunk_of_valid sub21_52_16_32_2 tuples21_52_16_32_2_3 valid21_52_16_32_2_0
 
-private theorem tuples21_52_16_32_2_4 : chunk graph16_32_2 5 3 16 20544 0 tests21_52_16_32_2 =
-    (recordsBetween orders21_52_16_32_2 20544 0).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_2_4 : chunk graph16_32_2 5 3 16 1089 2216 tests21_52_16_32_2 =
+    (recordsBetween orders21_52_16_32_2 1089 2216).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_2_4 : Between (completions graph16_32_2 5 4 16)
-    (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 20544 0 :=
-  record_chunk sub21_52_16_32_2 tuples21_52_16_32_2_4 (by decide +kernel)
+    (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 1089 2216 :=
+  record_chunk_of_valid sub21_52_16_32_2 tuples21_52_16_32_2_4 valid21_52_16_32_2_0
+
+private theorem tuples21_52_16_32_2_5 : chunk graph16_32_2 5 3 16 2216 4260 tests21_52_16_32_2 =
+    (recordsBetween orders21_52_16_32_2 2216 4260).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_2_5 : Between (completions graph16_32_2 5 4 16)
+    (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 2216 4260 :=
+  record_chunk_of_valid sub21_52_16_32_2 tuples21_52_16_32_2_5 valid21_52_16_32_2_0
+
+private theorem tuples21_52_16_32_2_6 : chunk graph16_32_2 5 3 16 4260 6180 tests21_52_16_32_2 =
+    (recordsBetween orders21_52_16_32_2 4260 6180).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_2_6 : Between (completions graph16_32_2 5 4 16)
+    (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 4260 6180 :=
+  record_chunk_of_valid sub21_52_16_32_2 tuples21_52_16_32_2_6 valid21_52_16_32_2_0
+
+private theorem tuples21_52_16_32_2_7 : chunk graph16_32_2 5 3 16 6180 8449 tests21_52_16_32_2 =
+    (recordsBetween orders21_52_16_32_2 6180 8449).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_2_7 : Between (completions graph16_32_2 5 4 16)
+    (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 6180 8449 :=
+  record_chunk_of_valid sub21_52_16_32_2 tuples21_52_16_32_2_7 valid21_52_16_32_2_0
+
+private theorem tuples21_52_16_32_2_8 : chunk graph16_32_2 5 3 16 8449 9729 tests21_52_16_32_2 =
+    (recordsBetween orders21_52_16_32_2 8449 9729).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_2_8 : Between (completions graph16_32_2 5 4 16)
+    (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 8449 9729 :=
+  record_chunk_of_valid sub21_52_16_32_2 tuples21_52_16_32_2_8 valid21_52_16_32_2_0
+
+private theorem tuples21_52_16_32_2_9 : chunk graph16_32_2 5 3 16 9729 17448 tests21_52_16_32_2 =
+    (recordsBetween orders21_52_16_32_2 9729 17448).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_2_9 : Between (completions graph16_32_2 5 4 16)
+    (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 9729 17448 :=
+  record_chunk_of_valid sub21_52_16_32_2 tuples21_52_16_32_2_9 valid21_52_16_32_2_0
+
+private theorem tuples21_52_16_32_2_10 : chunk graph16_32_2 5 3 16 17448 32900 tests21_52_16_32_2 =
+    (recordsBetween orders21_52_16_32_2 17448 32900).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_2_10 : Between (completions graph16_32_2 5 4 16)
+    (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 17448 32900 :=
+  record_chunk_of_valid sub21_52_16_32_2 tuples21_52_16_32_2_10 valid21_52_16_32_2_0
+
+private theorem tuples21_52_16_32_2_11 : chunk graph16_32_2 5 3 16 32900 0 tests21_52_16_32_2 =
+    (recordsBetween orders21_52_16_32_2 32900 0).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_2_11 : Between (completions graph16_32_2 5 4 16)
+    (Recorded graph16_32_2 21 catalogue orders21_52_16_32_2) 32900 0 :=
+  record_chunk_of_valid sub21_52_16_32_2 tuples21_52_16_32_2_11 valid21_52_16_32_2_0
 
 theorem check21_52_16_32_2 : coversCuts graph16_32_2 5 4 16 21 catalogue orders21_52_16_32_2 = true :=
   coversCuts_of_between
-    (Between.join (Between.join slice21_52_16_32_2_0
-    slice21_52_16_32_2_1)
-    (Between.join slice21_52_16_32_2_2
+    (Between.join (Between.join (Between.join slice21_52_16_32_2_0
+    (Between.join slice21_52_16_32_2_1
+    slice21_52_16_32_2_2))
     (Between.join slice21_52_16_32_2_3
-    slice21_52_16_32_2_4)))
+    (Between.join slice21_52_16_32_2_4
+    slice21_52_16_32_2_5)))
+    (Between.join (Between.join slice21_52_16_32_2_6
+    (Between.join slice21_52_16_32_2_7
+    slice21_52_16_32_2_8))
+    (Between.join slice21_52_16_32_2_9
+    (Between.join slice21_52_16_32_2_10
+    slice21_52_16_32_2_11))))
 
 def tests21_52_16_32_3 : List (ℕ × ℕ) := []
 
@@ -546,32 +843,91 @@ private theorem sub21_52_16_32_3 : validTests graph16_32_3 tests21_52_16_32_3 = 
 def orders21_52_16_32_3 : List Record :=
   []
 
-private theorem tuples21_52_16_32_3_0 : chunk graph16_32_3 5 3 16 0 1033 tests21_52_16_32_3 =
-    (recordsBetween orders21_52_16_32_3 0 1033).map Prod.fst := by decide +kernel
+private theorem valid21_52_16_32_3_0 : recordsValid graph16_32_3 21 catalogue orders21_52_16_32_3 = true :=
+  by decide +kernel
+
+private theorem tuples21_52_16_32_3_0 : chunk graph16_32_3 5 3 16 0 147 tests21_52_16_32_3 =
+    (recordsBetween orders21_52_16_32_3 0 147).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_3_0 : Between (completions graph16_32_3 5 4 16)
-    (Recorded graph16_32_3 21 catalogue orders21_52_16_32_3) 0 1033 :=
-  record_chunk sub21_52_16_32_3 tuples21_52_16_32_3_0 (by decide +kernel)
+    (Recorded graph16_32_3 21 catalogue orders21_52_16_32_3) 0 147 :=
+  record_chunk_of_valid sub21_52_16_32_3 tuples21_52_16_32_3_0 valid21_52_16_32_3_0
 
-private theorem tuples21_52_16_32_3_1 : chunk graph16_32_3 5 3 16 1033 9220 tests21_52_16_32_3 =
-    (recordsBetween orders21_52_16_32_3 1033 9220).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_3_1 : chunk graph16_32_3 5 3 16 147 400 tests21_52_16_32_3 =
+    (recordsBetween orders21_52_16_32_3 147 400).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_3_1 : Between (completions graph16_32_3 5 4 16)
-    (Recorded graph16_32_3 21 catalogue orders21_52_16_32_3) 1033 9220 :=
-  record_chunk sub21_52_16_32_3 tuples21_52_16_32_3_1 (by decide +kernel)
+    (Recorded graph16_32_3 21 catalogue orders21_52_16_32_3) 147 400 :=
+  record_chunk_of_valid sub21_52_16_32_3 tuples21_52_16_32_3_1 valid21_52_16_32_3_0
 
-private theorem tuples21_52_16_32_3_2 : chunk graph16_32_3 5 3 16 9220 0 tests21_52_16_32_3 =
-    (recordsBetween orders21_52_16_32_3 9220 0).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_3_2 : chunk graph16_32_3 5 3 16 400 897 tests21_52_16_32_3 =
+    (recordsBetween orders21_52_16_32_3 400 897).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_3_2 : Between (completions graph16_32_3 5 4 16)
-    (Recorded graph16_32_3 21 catalogue orders21_52_16_32_3) 9220 0 :=
-  record_chunk sub21_52_16_32_3 tuples21_52_16_32_3_2 (by decide +kernel)
+    (Recorded graph16_32_3 21 catalogue orders21_52_16_32_3) 400 897 :=
+  record_chunk_of_valid sub21_52_16_32_3 tuples21_52_16_32_3_2 valid21_52_16_32_3_0
+
+private theorem tuples21_52_16_32_3_3 : chunk graph16_32_3 5 3 16 897 2053 tests21_52_16_32_3 =
+    (recordsBetween orders21_52_16_32_3 897 2053).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_3_3 : Between (completions graph16_32_3 5 4 16)
+    (Recorded graph16_32_3 21 catalogue orders21_52_16_32_3) 897 2053 :=
+  record_chunk_of_valid sub21_52_16_32_3 tuples21_52_16_32_3_3 valid21_52_16_32_3_0
+
+private theorem tuples21_52_16_32_3_4 : chunk graph16_32_3 5 3 16 2053 4146 tests21_52_16_32_3 =
+    (recordsBetween orders21_52_16_32_3 2053 4146).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_3_4 : Between (completions graph16_32_3 5 4 16)
+    (Recorded graph16_32_3 21 catalogue orders21_52_16_32_3) 2053 4146 :=
+  record_chunk_of_valid sub21_52_16_32_3 tuples21_52_16_32_3_4 valid21_52_16_32_3_0
+
+private theorem tuples21_52_16_32_3_5 : chunk graph16_32_3 5 3 16 4146 8452 tests21_52_16_32_3 =
+    (recordsBetween orders21_52_16_32_3 4146 8452).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_3_5 : Between (completions graph16_32_3 5 4 16)
+    (Recorded graph16_32_3 21 catalogue orders21_52_16_32_3) 4146 8452 :=
+  record_chunk_of_valid sub21_52_16_32_3 tuples21_52_16_32_3_5 valid21_52_16_32_3_0
+
+private theorem tuples21_52_16_32_3_6 : chunk graph16_32_3 5 3 16 8452 16520 tests21_52_16_32_3 =
+    (recordsBetween orders21_52_16_32_3 8452 16520).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_3_6 : Between (completions graph16_32_3 5 4 16)
+    (Recorded graph16_32_3 21 catalogue orders21_52_16_32_3) 8452 16520 :=
+  record_chunk_of_valid sub21_52_16_32_3 tuples21_52_16_32_3_6 valid21_52_16_32_3_0
+
+private theorem tuples21_52_16_32_3_7 : chunk graph16_32_3 5 3 16 16520 32928 tests21_52_16_32_3 =
+    (recordsBetween orders21_52_16_32_3 16520 32928).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_3_7 : Between (completions graph16_32_3 5 4 16)
+    (Recorded graph16_32_3 21 catalogue orders21_52_16_32_3) 16520 32928 :=
+  record_chunk_of_valid sub21_52_16_32_3 tuples21_52_16_32_3_7 valid21_52_16_32_3_0
+
+private theorem tuples21_52_16_32_3_8 : chunk graph16_32_3 5 3 16 32928 53248 tests21_52_16_32_3 =
+    (recordsBetween orders21_52_16_32_3 32928 53248).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_3_8 : Between (completions graph16_32_3 5 4 16)
+    (Recorded graph16_32_3 21 catalogue orders21_52_16_32_3) 32928 53248 :=
+  record_chunk_of_valid sub21_52_16_32_3 tuples21_52_16_32_3_8 valid21_52_16_32_3_0
+
+private theorem tuples21_52_16_32_3_9 : chunk graph16_32_3 5 3 16 53248 0 tests21_52_16_32_3 =
+    (recordsBetween orders21_52_16_32_3 53248 0).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_3_9 : Between (completions graph16_32_3 5 4 16)
+    (Recorded graph16_32_3 21 catalogue orders21_52_16_32_3) 53248 0 :=
+  record_chunk_of_valid sub21_52_16_32_3 tuples21_52_16_32_3_9 valid21_52_16_32_3_0
 
 theorem check21_52_16_32_3 : coversCuts graph16_32_3 5 4 16 21 catalogue orders21_52_16_32_3 = true :=
   coversCuts_of_between
-    (Between.join slice21_52_16_32_3_0
-    (Between.join slice21_52_16_32_3_1
-    slice21_52_16_32_3_2))
+    (Between.join (Between.join (Between.join slice21_52_16_32_3_0
+    slice21_52_16_32_3_1)
+    (Between.join slice21_52_16_32_3_2
+    (Between.join slice21_52_16_32_3_3
+    slice21_52_16_32_3_4)))
+    (Between.join (Between.join slice21_52_16_32_3_5
+    slice21_52_16_32_3_6)
+    (Between.join slice21_52_16_32_3_7
+    (Between.join slice21_52_16_32_3_8
+    slice21_52_16_32_3_9))))
 
 def tests21_52_16_32_4 : List (ℕ × ℕ) := []
 
@@ -580,32 +936,83 @@ private theorem sub21_52_16_32_4 : validTests graph16_32_4 tests21_52_16_32_4 = 
 def orders21_52_16_32_4 : List Record :=
   []
 
-private theorem tuples21_52_16_32_4_0 : chunk graph16_32_4 5 3 16 0 1073 tests21_52_16_32_4 =
-    (recordsBetween orders21_52_16_32_4 0 1073).map Prod.fst := by decide +kernel
+private theorem valid21_52_16_32_4_0 : recordsValid graph16_32_4 21 catalogue orders21_52_16_32_4 = true :=
+  by decide +kernel
+
+private theorem tuples21_52_16_32_4_0 : chunk graph16_32_4 5 3 16 0 147 tests21_52_16_32_4 =
+    (recordsBetween orders21_52_16_32_4 0 147).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_4_0 : Between (completions graph16_32_4 5 4 16)
-    (Recorded graph16_32_4 21 catalogue orders21_52_16_32_4) 0 1073 :=
-  record_chunk sub21_52_16_32_4 tuples21_52_16_32_4_0 (by decide +kernel)
+    (Recorded graph16_32_4 21 catalogue orders21_52_16_32_4) 0 147 :=
+  record_chunk_of_valid sub21_52_16_32_4 tuples21_52_16_32_4_0 valid21_52_16_32_4_0
 
-private theorem tuples21_52_16_32_4_1 : chunk graph16_32_4 5 3 16 1073 17416 tests21_52_16_32_4 =
-    (recordsBetween orders21_52_16_32_4 1073 17416).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_4_1 : chunk graph16_32_4 5 3 16 147 552 tests21_52_16_32_4 =
+    (recordsBetween orders21_52_16_32_4 147 552).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_4_1 : Between (completions graph16_32_4 5 4 16)
-    (Recorded graph16_32_4 21 catalogue orders21_52_16_32_4) 1073 17416 :=
-  record_chunk sub21_52_16_32_4 tuples21_52_16_32_4_1 (by decide +kernel)
+    (Recorded graph16_32_4 21 catalogue orders21_52_16_32_4) 147 552 :=
+  record_chunk_of_valid sub21_52_16_32_4 tuples21_52_16_32_4_1 valid21_52_16_32_4_0
 
-private theorem tuples21_52_16_32_4_2 : chunk graph16_32_4 5 3 16 17416 0 tests21_52_16_32_4 =
-    (recordsBetween orders21_52_16_32_4 17416 0).map Prod.fst := by decide +kernel
+private theorem tuples21_52_16_32_4_2 : chunk graph16_32_4 5 3 16 552 1045 tests21_52_16_32_4 =
+    (recordsBetween orders21_52_16_32_4 552 1045).map Prod.fst := by decide +kernel
 
 private theorem slice21_52_16_32_4_2 : Between (completions graph16_32_4 5 4 16)
-    (Recorded graph16_32_4 21 catalogue orders21_52_16_32_4) 17416 0 :=
-  record_chunk sub21_52_16_32_4 tuples21_52_16_32_4_2 (by decide +kernel)
+    (Recorded graph16_32_4 21 catalogue orders21_52_16_32_4) 552 1045 :=
+  record_chunk_of_valid sub21_52_16_32_4 tuples21_52_16_32_4_2 valid21_52_16_32_4_0
+
+private theorem tuples21_52_16_32_4_3 : chunk graph16_32_4 5 3 16 1045 2432 tests21_52_16_32_4 =
+    (recordsBetween orders21_52_16_32_4 1045 2432).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_4_3 : Between (completions graph16_32_4 5 4 16)
+    (Recorded graph16_32_4 21 catalogue orders21_52_16_32_4) 1045 2432 :=
+  record_chunk_of_valid sub21_52_16_32_4 tuples21_52_16_32_4_3 valid21_52_16_32_4_0
+
+private theorem tuples21_52_16_32_4_4 : chunk graph16_32_4 5 3 16 2432 6274 tests21_52_16_32_4 =
+    (recordsBetween orders21_52_16_32_4 2432 6274).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_4_4 : Between (completions graph16_32_4 5 4 16)
+    (Recorded graph16_32_4 21 catalogue orders21_52_16_32_4) 2432 6274 :=
+  record_chunk_of_valid sub21_52_16_32_4 tuples21_52_16_32_4_4 valid21_52_16_32_4_0
+
+private theorem tuples21_52_16_32_4_5 : chunk graph16_32_4 5 3 16 6274 16396 tests21_52_16_32_4 =
+    (recordsBetween orders21_52_16_32_4 6274 16396).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_4_5 : Between (completions graph16_32_4 5 4 16)
+    (Recorded graph16_32_4 21 catalogue orders21_52_16_32_4) 6274 16396 :=
+  record_chunk_of_valid sub21_52_16_32_4 tuples21_52_16_32_4_5 valid21_52_16_32_4_0
+
+private theorem tuples21_52_16_32_4_6 : chunk graph16_32_4 5 3 16 16396 32864 tests21_52_16_32_4 =
+    (recordsBetween orders21_52_16_32_4 16396 32864).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_4_6 : Between (completions graph16_32_4 5 4 16)
+    (Recorded graph16_32_4 21 catalogue orders21_52_16_32_4) 16396 32864 :=
+  record_chunk_of_valid sub21_52_16_32_4 tuples21_52_16_32_4_6 valid21_52_16_32_4_0
+
+private theorem tuples21_52_16_32_4_7 : chunk graph16_32_4 5 3 16 32864 53280 tests21_52_16_32_4 =
+    (recordsBetween orders21_52_16_32_4 32864 53280).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_4_7 : Between (completions graph16_32_4 5 4 16)
+    (Recorded graph16_32_4 21 catalogue orders21_52_16_32_4) 32864 53280 :=
+  record_chunk_of_valid sub21_52_16_32_4 tuples21_52_16_32_4_7 valid21_52_16_32_4_0
+
+private theorem tuples21_52_16_32_4_8 : chunk graph16_32_4 5 3 16 53280 0 tests21_52_16_32_4 =
+    (recordsBetween orders21_52_16_32_4 53280 0).map Prod.fst := by decide +kernel
+
+private theorem slice21_52_16_32_4_8 : Between (completions graph16_32_4 5 4 16)
+    (Recorded graph16_32_4 21 catalogue orders21_52_16_32_4) 53280 0 :=
+  record_chunk_of_valid sub21_52_16_32_4 tuples21_52_16_32_4_8 valid21_52_16_32_4_0
 
 theorem check21_52_16_32_4 : coversCuts graph16_32_4 5 4 16 21 catalogue orders21_52_16_32_4 = true :=
   coversCuts_of_between
-    (Between.join slice21_52_16_32_4_0
-    (Between.join slice21_52_16_32_4_1
-    slice21_52_16_32_4_2))
+    (Between.join (Between.join (Between.join slice21_52_16_32_4_0
+    slice21_52_16_32_4_1)
+    (Between.join slice21_52_16_32_4_2
+    slice21_52_16_32_4_3))
+    (Between.join (Between.join slice21_52_16_32_4_4
+    slice21_52_16_32_4_5)
+    (Between.join slice21_52_16_32_4_6
+    (Between.join slice21_52_16_32_4_7
+    slice21_52_16_32_4_8))))
 
 theorem checked21_52_16_32 : Checked group16_32 5 4 16 21 catalogue :=
   Checked.cons check21_52_16_32_0 (Checked.cons check21_52_16_32_1 (Checked.cons check21_52_16_32_2 (Checked.cons check21_52_16_32_3 (Checked.cons check21_52_16_32_4 (Checked.nil)))))

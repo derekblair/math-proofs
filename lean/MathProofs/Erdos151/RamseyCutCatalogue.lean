@@ -61,6 +61,28 @@ theorem record_chunk {g : List ℕ} {k d t n lo hi : ℕ} {graphs : List (List �
   exact recorded_of_mem (part := recordsBetween cert lo hi)
     (fun _ j => (List.mem_filter.mp j).1) ok hit
 
+/-- Bound the cost of numbering even when many records have the same
+first mask. Check a short prefix of the suffix, then reuse its checked tail. -/
+theorem recordsValid_step {g : List ℕ} {n : ℕ} {graphs : List (List ℕ)}
+    (cert : List Record) (i width : ℕ)
+    (part : recordsValid g n graphs ((cert.drop i).take width) = true)
+    (tail : recordsValid g n graphs (cert.drop (i + width)) = true) :
+    recordsValid g n graphs (cert.drop i) = true := by
+  have rest : recordsValid g n graphs ((cert.drop i).drop width) = true := by
+    rw [List.drop_drop]
+    exact tail
+  unfold recordsValid at part rest ⊢
+  rw [← List.take_append_drop width (cert.drop i), List.all_append, part, rest, Bool.and_self]
+
+theorem record_chunk_of_valid {g : List ℕ} {k d t n lo hi : ℕ} {graphs : List (List ℕ)}
+    {cert : List Record} {tests : List (ℕ × ℕ)} (sub : validTests g tests = true)
+    (rows : chunk g k d t lo hi tests = (recordsBetween cert lo hi).map Prod.fst)
+    (ok : recordsValid g n graphs cert = true) :
+    Between (completions g k (d+1) t) (Recorded g n graphs cert) lo hi := by
+  apply record_chunk sub rows
+  unfold recordsValid at ok ⊢
+  exact List.all_eq_true.mpr fun c j => List.all_eq_true.mp ok c (List.mem_filter.mp j).1
+
 theorem coversCuts_of_screen {g : List ℕ} {k d t n : ℕ} {graphs : List (List ℕ)}
     {cert : List Record} (tests : List (ℕ × ℕ)) (sub : validTests g tests = true)
     (rows : screened g k d t tests = cert.map Prod.fst)

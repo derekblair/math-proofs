@@ -276,7 +276,9 @@ open ActiveCuts.RowMasks
 theorem bound_from_remaining_cuts {V : Type*} [Fintype V] (G : SimpleGraph V)
     (hk : G.CliqueFree 4) (n : 63 ≤ Fintype.card V) (h : H13 V)
     (p : FiveCases V ∨ FourCases V) :
-    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T :=
-  bound_from_rooted_rows G hk n h (p.elim (fun a => FocusedCoverage.root (FiveCases.focused a)) FourCases.root)
+    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T := by
+  rcases p with five | four
+  · exact bound_from_focused_rows G hk n h (FiveCases.focused (V := V) five)
+  exact bound_from_rooted_rows G hk n h (FourCases.root (V := V) four)
 
 end Erdos151

@@ -127,7 +127,8 @@ def main():
             survivors += passed
         print(module, len(jobs), len(intervals), max(totals), max(intervals), leaves)
         if module.startswith('CutTo'):
-            assert max(intervals) <= (245_000 if module == 'CutTo52From14' else 200_000)
+            limit = {'CutTo52From14': 245_000, 'CutTo52From15': 200_000}.get(module, 64_000)
+            assert max(intervals) <= limit
         if module == 'Block19E37':
             assert (leaves, survivors) == (135, 0)
             print('Block19E37 survivors', survivors)

@@ -139,7 +139,10 @@ def main():
         if tag in tests:
             assert [numbers(r[0]) for r in records] == sorted(found)
             assert set(tests[tag]) <= {(x, x.bit_count()) for x in induced(g)[1]}
-            assert f'record_chunk sub{tag} tuples{tag}_0 ' in text
+            if tag.startswith(('20_44_15_26_', '21_51_15_26_', '21_52_16_32_')):
+                assert f'record_chunk_of_valid sub{tag} tuples{tag}_0 valid{tag}_0\n' in text
+            else:
+                assert f'record_chunk sub{tag} tuples{tag}_0 ' in text
         for row, target, slots in records:
             if n is None:
                 assert not target
