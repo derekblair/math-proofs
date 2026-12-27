@@ -62,7 +62,7 @@ def unchanged(row):
     return Projection(row, pins, pins)
 
 
-def finish(bag, edges, exposed, stats):
+def finish(bag, edges, exposed, stats, *, present=least):
     """Mirror the numbered scan and deletion order, including isolated slots."""
     width = len(bag)
     private = ghosts(edges)
@@ -85,10 +85,10 @@ def finish(bag, edges, exposed, stats):
     edges = tuple((named.get(x, x), named.get(y, y), r, f) for x, y, r, f in tree.values())
     pins = mirror.signed.values(bag, edges)
     assert pins <= exposed
-    yield Projection(least((tuple(bag), edges)), exposed, pins)
+    yield Projection(present((tuple(bag), edges)), exposed, pins)
 
 
-def vertex_details(row, x, add, stats):
+def vertex_details(row, x, add, stats, *, present=least):
     bag, edges = row
     if add:
         assert bag[x] == OFF and all(x not in e[:2] for e in edges)
@@ -99,7 +99,7 @@ def vertex_details(row, x, add, stats):
             newbag[x] = (new, 0)
             newedges = tuple((u, v, 2*r+1, f) for u, v, r, f in edges)
             pins = mirror.signed.values(newbag, newedges)
-            yield Projection(least((tuple(newbag), newedges)), pins, pins)
+            yield Projection(present((tuple(newbag), newedges)), pins, pins)
     else:
         if bag[x][0] >= 0 and not bag[x][1]:
             stats["uncovered"] += 1
@@ -111,7 +111,7 @@ def vertex_details(row, x, add, stats):
                       for u, v, r, f in edges)
         if sum(extra in e[:2] for e in moved) >= 3:
             stats["branch_forgets"] += 1
-        yield from finish(newbag, moved, mirror.signed.values(*row), stats)
+        yield from finish(newbag, moved, mirror.signed.values(*row), stats, present=present)
 
 
 def vertex(row, x, add, stats):
@@ -119,7 +119,7 @@ def vertex(row, x, add, stats):
         yield outcome.signed()
 
 
-def edge_details(row, x, y, take, stats):
+def edge_details(row, x, y, take, stats, *, present=least):
     bag, edges = row
     a, d = bag[x]
     b, e = bag[y]
@@ -133,7 +133,7 @@ def edge_details(row, x, y, take, stats):
     if take:
         newbag[x] = newbag[y] = (a, 1)
     extended = (*edges, (x, y, min(a, b), 1 - take))
-    yield from finish(newbag, extended, mirror.signed.values(*row), stats)
+    yield from finish(newbag, extended, mirror.signed.values(*row), stats, present=present)
 
 
 def edge(row, x, y, take, stats):
@@ -141,7 +141,7 @@ def edge(row, x, y, take, stats):
         yield outcome.signed()
 
 
-def combine_details(left, right, stats):
+def combine_details(left, right, stats, *, present=least):
     for code in mirror.join_codes(left, right):
         it = iter(code)
         bag = [(next(it), d + e) if r >= 0 else OFF
@@ -153,7 +153,7 @@ def combine_details(left, right, stats):
                          for u, v, r, f in child)
             shift += len(ghosts(child))
         assert next(it, None) is None
-        for outcome in finish(bag, edges, set(code), stats):
+        for outcome in finish(bag, edges, set(code), stats, present=present):
             yield code, outcome
 
 

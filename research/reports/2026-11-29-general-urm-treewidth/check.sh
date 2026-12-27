@@ -246,6 +246,7 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-lineage-audit.py urm-radix-audit.py \
     urm-gate-audit.py urm-score-audit.py urm-static-audit.py urm-routing-audit.py \
     urm-routing-index-audit.py urm-assembly-audit.py urm-sequential-audit.py urm-key-bits-audit.py \
-    urm-canonical-bits-audit.py urm-layout-audit.py urm-link-audit.py; do
+    urm-canonical-bits-audit.py urm-layout-audit.py urm-link-audit.py \
+    urm-producer-audit.py; do
   python3 "$dir/$file"
 done

@@ -174,7 +174,37 @@ def check(n, edges, bags, parents, req, ban, stats):
             stats["matched_roots"] += 1
 
 
+def visible_hits():
+    """Check every singleton-path test for two chains through length four."""
+    masks = [xs for n in range(5) for xs in product((False, True), repeat=n)]
+    stats = Counter()
+    for left, right in product(masks, repeat=2):
+        mass = Counter()
+        for word in weave(left, right):
+            shown = tuple((bool(x), bool(y)) for x, y in word if x or y)
+            mass[shown] += (-1)**(len(word)-len(shown))
+            stats["full merges"] += 1
+        # Independently enumerate prescribed paths by consuming the visible
+        # counts. A tie consumes one of each and contributes only one move.
+        def paths(a, b):
+            if not a and not b:
+                yield ()
+            for x, y in ((True, False), (False, True), (True, True)):
+                if x <= a and y <= b:
+                    for tail in paths(a-x, b-y):
+                        yield ((x, y),) + tail
+
+        pinned = list(paths(sum(left), sum(right)))
+        assert len(set(pinned)) == len(pinned)
+        sign = (-1)**(left.count(False)+right.count(False))
+        assert dict(mass) == dict.fromkeys(pinned, sign)
+        stats["masks"] += 1
+        stats["visible paths"] += len(pinned)
+    print("Singleton tests", stats)
+
+
 def main():
+    visible_hits()
     stats = Counter()
     for bags in [[range(4)], [(0, 1), (0, 1, 2), (0, 1, 3)],
                  [(0,), (0, 1, 2), (0, 3, 4)]]:
