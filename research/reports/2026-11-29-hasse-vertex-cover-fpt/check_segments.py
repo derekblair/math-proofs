@@ -296,7 +296,12 @@ def predictions():
         details = ",".join(f"{t}/{j}/{acc}" for t, j, acc in cuts)
         yield automatic_row(name, paired)
         yield f"Segments {name} cuts {details} last {last} outside {paired}/{adaptive} count {answer}."
-        yield f"Clock {name} calls {q} delta {delta} floor bits {floor.bit_length()}."
+        visits = core_visits(core, edges)
+        keys = [census(n, edges, visits[j]) for _, j, _ in cuts]
+        hist = Counter(keys)
+        copies = ",".join(str(hist[key]) for key in keys)
+        yield (f"Clock {name} calls {q} delta {delta} floor bits {floor.bit_length()} "
+               f"censuses {len(hist)} copies {copies}.")
 
 
 if __name__ == "__main__":

@@ -469,6 +469,7 @@ class ReceiptTests(TestCase):
         predict = run_path(str(Path(__file__).with_name("check_segments.py")))["predictions"]
         expected = list(predict())
         self.assertEqual(len(expected), 21)
+        self.assertTrue(expected[-1].endswith("censuses 2 copies 2,4,4,4,4,2."))
         check = driver["check_schedules"]
         check("\n".join(expected), expected)
         for i, line in enumerate(expected):

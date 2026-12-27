@@ -210,6 +210,7 @@ import HasseProductionGrowth
 import HasseFlowSupport
 import HasseGridClock
 import HasseIndependentRoots
+import HasseCensusClock
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -310,7 +311,7 @@ open Lean
     `HasseResumeHalt, `HasseLagrangeFormula, `HasseLagrangeSigns, `HasseReconstructionTime,
     `HasseRecordClock, `HasseRecordResume, `HasseSweepTime, `HasseSweepGrowth,
     `HassePointClock, `HasseProductionTime, `HasseRootSetup, `HasseRootClock, `HasseProductionGrowth,
-    `HasseFlowSupport, `HasseGridClock, `HasseIndependentRoots]
+    `HasseFlowSupport, `HasseGridClock, `HasseIndependentRoots, `HasseCensusClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2860,3 +2861,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.solveLog_independent
 #print axioms HasseCounting.Stack.SampleSweep.Segment.independent_clock
 #print axioms HasseCounting.Stack.SampleSweep.Segment.independent_times
+#print axioms HasseCounting.Stack.SampleSweep.Segment.oneRoot_congr
+#print axioms HasseCounting.Stack.SampleSweep.Segment.perOrder_congr
+#print axioms HasseCounting.Stack.SampleSweep.Segment.cachedRoots_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.census_times

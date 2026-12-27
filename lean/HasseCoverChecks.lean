@@ -1212,7 +1212,9 @@ def checkClock (name : String) (I : Input) (ds : List Segment.Cut)
   unless delta == expectedDelta && bits == expectedBits &&
       omitted * (I.n+1)^6 == 4*q*W^2*L^4 do
     throw <| IO.userError s!"wrong dispatch delta or interpolation floor for {name}"
-  IO.println s!"Clock {name} calls {q} delta {delta} floor bits {bits}."
+  let keys := indices.map (Loop.roundCensus I)
+  let copies := String.intercalate "," (keys.map fun xs => toString (keys.count xs))
+  IO.println s!"Clock {name} calls {q} delta {delta} floor bits {bits} censuses {keys.toFinset.card} copies {copies}."
 
 /-- Start at the actual compiled continuation, with the last output
 word supplied by convolution. Check the entire store through halt. -/
