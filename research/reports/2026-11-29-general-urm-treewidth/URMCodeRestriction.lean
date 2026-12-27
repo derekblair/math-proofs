@@ -9,7 +9,7 @@ variable {b n k m j d : ℕ} {E : Type} [Fintype E]
 /-- Compare the new ranks and independently decode the child's masked
 comparison. In particular a missing active label cannot pass a diagonal. -/
 def pairBit (d : ℕ) (c : Code (Pins a E)) (x y : Pins a (Fin m)) : Output Bool :=
-  let z := fun i => Fin.cases false (digits d (c (expose a f i)).val)
+  let z : Pins a (Fin m) → Bus (d+1) := fun i => Fin.cases false (digits d (c (expose a f i)).val)
   let cmp := wins d (z y) (z x)
   let old := Canon.ordered (Canon.pins s) (token a x) (token a y)
   ⟨Bool.xor (Bool.xor cmp.value old.value) true,cmp.gates+old.gates+2⟩
@@ -17,7 +17,8 @@ def pairBit (d : ℕ) (c : Code (Pins a E)) (x y : Pins a (Fin m)) : Output Bool
 theorem pairBit_iff (room : Fintype.card (Pins a E) < 2^d)
     (c : Code (Pins a E)) (x y : Pins a (Fin m)) :
     (pairBit a s f d c x y).value = true ↔
-      decide (c (expose a f x) ≤ c (expose a f y)) = (Summary.Bits.decode s).le (token a x) (token a y) := by
+      decide (c (expose a f x) ≤ c (expose a f y)) =
+        (Summary.Bits.decode s).le (token a x) (token a y) := by
   have xnor (u v : Bool) : Bool.xor (Bool.xor u v) true = true ↔ u = v := by
     cases u <;> cases v <;> decide
   have cmp (u v : Pins a E) :
@@ -74,7 +75,7 @@ theorem compatible_iff :
 
 theorem compatible_gates :
     (checkAll (compatibleAt s t) (indices b)).gates = b*5 := by
-  rw [checkAll_gates _ _ 4 (fun _ => rfl),indices,List.length_ofFn]
+  rw [checkAll_gates (compatibleAt s t) (indices b) 4 (fun _ => rfl),indices,List.length_ofFn]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.pairBit_iff

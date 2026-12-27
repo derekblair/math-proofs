@@ -119,7 +119,9 @@ theorem sweep_eq (fit : Fintype.card (Pins a E) < 2^d)
   have price := collect_gates A gate spec xs k cost
   rw [len] at price
   rw [sweep,proposals_eq a f fit]
-  exact congrArg₂ Output.mk values (congrArg (bankCost (Fintype.card (Pins a E)) d + ·) price)
+  change Output.mk (collectCodes A gate spec xs).value
+    (bankCost (Fintype.card (Pins a E)) d + (collectCodes A gate spec xs).gates) = _
+  rw [values,price]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.alphabet_eq

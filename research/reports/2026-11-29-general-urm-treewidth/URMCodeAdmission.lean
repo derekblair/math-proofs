@@ -24,8 +24,8 @@ theorem insert_room : Fintype.card (Introduce.Domain s) < 2^slotDepth b b (m+1) 
 
 theorem insertTest_iff (c : Code (Introduce.Domain s)) :
     (insertTest s c).value = true ↔ c ∈ Introduce.cells s := by
-  simp only [insertTest,Bool.and_eq_true,density_iff _ _ (insert_room s),
-    restriction_iff _ _ _ (insert_room s),Introduce.cells,mem_filter,mem_univ,true_and]
+  simp only [insertTest,Bool.and_eq_true,density_iff s.1 (insertion m) (insert_room s),
+    restriction_iff s.1 s some (insert_room s),Introduce.cells,mem_filter,mem_univ,true_and]
 
 theorem insertTest_gates (c : Code (Introduce.Domain s)) :
     (insertTest s c).gates = insertPrice s := by
@@ -69,8 +69,10 @@ theorem join_room (j : ℕ) :
 
 theorem joinTest_iff (c : Code (Joint s.1 m j)) :
     (joinTest s t c).value = true ↔ c ∈ RowJoin.orders s t := by
-  simp only [joinTest,Bool.and_eq_true,compatible_iff,density_iff _ _ (join_room s j),
-    restriction_iff _ _ _ (join_room s j),RowJoin.orders,joinCells,mem_filter,mem_univ,true_and]
+  simp only [joinTest,Bool.and_eq_true,compatible_iff,
+    density_iff s.1 finSumFinEquiv.symm (join_room s j),
+    restriction_iff s.1 s Sum.inl (join_room s j),restriction_iff s.1 t Sum.inr (join_room s j),
+    RowJoin.orders,joinCells,mem_filter,mem_univ,true_and]
 
 theorem joinTest_gates (c : Code (Joint s.1 m j)) :
     (joinTest s t c).gates = joinPrice s k j := by

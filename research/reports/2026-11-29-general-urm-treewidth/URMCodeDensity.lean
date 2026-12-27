@@ -47,7 +47,8 @@ theorem fixedAt_iff [DecidableEq I] (xs : List I) (nd : xs.Nodup)
     exact wider_fit room
   have eq := rankCount_spec (fun _ : I => true) (fun j => (c j).val) (c i).val xs
     (code_fit room c) (code_fit room c i) nd len
-  simp only [all,eq_self,true_and] at eq
+  have yes : true = true ↔ True := iff_of_true rfl trivial
+  simp only [all,yes,true_and] at eq
   simp only [fixedAt,equalWord_spec,eq]
   change digits (d+1) (indexRank c i).val = digits (d+1) (c i).val ↔ _
   constructor
@@ -64,6 +65,7 @@ def densityCost (p d : ℕ) :=
 
 theorem density_gates (d : ℕ) (xs : List I) (c : Code I) :
     (checkAll (fixedAt d xs c) xs).gates = densityCost xs.length d := by
+  unfold densityCost
   apply checkAll_gates
   intro i
   simp only [fixedAt,rankCount_gates,equalWord_gates]

@@ -20,7 +20,8 @@ def insertBatch (w n m : ℕ) (x : Fin b) (u : State b) :=
 theorem insertBatch_eq (w n m : ℕ) (x : Fin b) (u : State b) :
     insertBatch w n m x u =
       ⟨addGroup w n m x u,
-        CodeGen.insertCharge u.2.2 + (insertCodes u.2.2).length * rankPrice b u.2.1 (insertDepth b u.2.1)⟩ := by
+        CodeGen.insertCharge u.2.2 +
+          (insertCodes u.2.2).length * rankPrice b u.2.1 (insertDepth b u.2.1)⟩ := by
   have cost (cs : List ↥(Introduce.cells u.2.2)) :
       ((cs.map (insertTrial u.2.2 x)).map Output.gates).sum =
         cs.length * rankPrice b u.2.1 (insertDepth b u.2.1) := by

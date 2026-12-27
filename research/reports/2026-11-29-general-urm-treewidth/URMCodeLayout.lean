@@ -27,7 +27,9 @@ theorem coordinate_iff (a : Fin b → Bool) (f : Fin q ≃ E) (x : Token b q) (i
   | inr x =>
     cases i with
     | inl i => simp [coordinate,address]
-    | inr e => simp [coordinate,address,Equiv.eq_symm_apply]
+    | inr e =>
+      obtain ⟨y,rfl⟩ := f.surjective e
+      simp [coordinate,address]
 
 def layout (a : Fin b → Bool) (f : Fin q ≃ E) :=
   (positions b q).map (coordinate a f)
@@ -55,6 +57,7 @@ theorem layout_nodup (a : Fin b → Bool) (f : Fin q ≃ E) :
       cases h : coordinate a f x with
       | none => exact ih tail
       | some i =>
+        change (i :: active (xs.map (coordinate a f))).Nodup
         apply List.nodup_cons.mpr
         refine ⟨?_,ih tail⟩
         intro hit
