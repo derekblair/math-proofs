@@ -2517,8 +2517,8 @@ the price $u+v+2$ and an action two for its flags, even a fixed
 literal. Apply $\mathcal L$ once to the raw list and to each
 innermost action list, then once per enclosing list. The sum of
 the two resulting prices and two arity bits is the local control
-charge. Write $F$ for the sum over nodes. Each charged bit is
-read once, so $F$ is at most the description length, hence at
+charge. Write $F_{\rm desc}$ for the sum over nodes. Each charged bit is
+read once, so $F_{\rm desc}$ is at most the description length, hence at
 most $T$. The charge is independent of the weights and masks.
 The previous $2T$ covers the transfers. The framing decisions
 add at most a further $T$.
@@ -3154,7 +3154,7 @@ with $J_{\rm vis}\le D2^A$ visits has the allowances
 \begin{aligned}
  \text{gates}     &\quad J_{\rm vis}(\Gamma_b+\Xi_b),\\
  \text{transfers} &\quad J_{\rm vis}\bigl(4W_*+4(V_*d+2)\bigr)+2P_{\rm tab}(K_b+1),\\
- \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}(6b+4)+F.
+ \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}(6b+4)+F_{\rm desc}.
 \end{aligned}
 \]
 Both walks can reuse the program. On general bit strings use

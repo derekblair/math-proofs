@@ -1143,6 +1143,35 @@ The [allowance](URMCodeAllowance.lean) is seven control observations
 per visit. A join with no pins and a single passing code consumes
 all seven.
 
+### From passing bits to the linker (PARTIAL, Lean UNVERIFIED)
+
+The [compact reader](URMCodePassing.lean) folds over admitted codes.
+List construction recovers the earlier specification. The
+[producer](URMStreamCodes.lean) instead uses each code to run a
+[trial](URMStreamTrials.lean) and update three bit writers. A failed
+join still pays its gates. An occupied insertion slot discards
+the output while retaining its cost. [Edge trials](URMStreamEdges.lean)
+attach skip or take before concatenation, even when both rows agree.
+
+A [writer](URMStreamWriter.lean) prepends bits to any suffix and
+counts just the new writes. [Combining groups](URMStreamBlock.lean)
+composes stack pushes in reverse record order and appends raw
+payloads and actions in script order. The list writer accumulates
+unary marks alongside the bodies. Closing a group inserts one
+delimiter. Empty groups retain their position. The [node](URMStreamNode.lean)
+runs the stack writer on a stop, drains it for the parent and
+passes up a writer for the description. The [whole tree](URMStreamTree.lean)
+thus needs no second pass over a list of successful rows.
+
+The [linker](URMStreamLink.lean) reads the description and assembles
+each subtree in one traversal. At a join the right subtree receives
+the buffer left by the left subtree. The [field readers](URMStreamFields.lean)
+charge decisions for both arity and action bits, for both unary
+dimensions and for all unary list lengths. The [round trip](URMStreamPrice.lean)
+preserves a suffix and identifies the exact control charge. Each
+charged bit is read once. On valid inputs the total is bounded by
+the description length and is independent of weights and masks.
+
 ### Projection, rank indices and local guards (PARTIAL, Lean UNVERIFIED)
 
 [Two membership tests](URMForestPresence.lean) per possible value
@@ -1234,8 +1263,8 @@ gate, transfer and control totals for both walks. The [signed report](SIGNED-COU
 gives the formulas.
 
 The full bit-time proof remains written only. Open costs include
-access to the raw emission list before pushing, implementing the
-shared tails, restarting a scan at the stored head, other list and
+representing the pending writers and their captured bits, local
+linker lists, shared tails, restarts at a stored head, other list and
 call stack operations, constructing circuits for decoded dimensions,
 wiring and fan-out. Other loops, routing inputs, local values,
 remaining constant banks, variable-length transfers and storage
@@ -1293,14 +1322,22 @@ bits each way. The 133 child scans, including 21 right scans for
 the 21 left rows at joins, read 85,366 bits for 2,164 rows and
 the stops. Testing 2,297 markers and 6,032 unary bits added 8,329
 decisions. In 96 insertion groups array order differed from the
-older gap order. The totals include stack, collection, child and
-code loops. Python materializes the shared suffix, while the
-transfer model charges just the rewritten prefix on a hit.
+older gap order.
+
+The [paired writer replay](urm-stream-audit.py) checked all 63
+suffixes through length five on 64 patterns of group sizes.
+In each trial order the writers reproduced all 152,043 description
+bits. Direct assembly from these bits agreed with the separate
+parser and assembler on register events, clock and program. The
+totals below include this write and read, 18,735 framing tests,
+the raw stack, collection, child scans and code loops. Python
+materializes the shared suffix. The transfer model charges only
+the rewritten prefix on a hit.
 
 | Order | Key comparisons | Reads | Writes | Control tests |
 |---|---:|---:|---:|---:|
-| Array | 81,978 | 5,326,113 | 5,316,813 | 565,311 |
-| Gap | 81,990 | 5,327,579 | 5,318,279 | 565,381 |
+| Array | 81,978 | 5,478,156 | 5,468,856 | 584,046 |
+| Gap | 81,990 | 5,479,622 | 5,470,322 | 584,116 |
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission
@@ -1315,7 +1352,7 @@ stable score order alone explained 157 and applying both explained
 flags, before canonicalization. The ordered canonical rows,
 decisions, signs, normalized scripts and 2,535,957 linked bits
 agreed with the reference for each order. The checks share
-canonicalization and linking. The [verification record](../../../VERIFY-197.md)
+canonicalization and register operations. The [verification record](../../../VERIFY-197.md)
 distinguishes this replay from the pending Lean check.
 
 [Numeric pin tests](urm-class-audit.py) reconstructed 60,640 chains

@@ -1064,6 +1064,57 @@ The allowance of $D2^A$ candidate visits includes the full
 pre-filter code spaces. The slotted bound counts each visit as
 a unit. The trial gate counts below measure part of its bit cost.
 
+### Two orders from the same emissions (PARTIAL, Lean UNVERIFIED)
+
+A [writer](URMStreamWriter.lean) for $x$ returns $(xs,|x|)$
+on any suffix $s$, with juxtaposition denoting concatenation.
+The composite for $xy$ applies the writer for $y$ first, then
+the writer for $x$, adding both charges. For a framed list
+keep one writer for a string of ones and one for the bodies.
+The first writer receives one bit per item. Insert a zero
+between their outputs to close the frame.
+
+Each [successful trial](URMStreamTrials.lean) supplies a stack
+push, a raw field and a seed. An [edge](URMStreamEdges.lean)
+distinguishes skip and take even if the keys coincide. Merging
+[two blocks](URMStreamBlock.lean) concatenates the raw and
+action frames in order, with one shared delimiter per completed
+list. The stack composition runs the left pushes and then the
+right pushes, putting the last emission at the head. Closing
+a child group turns its action frame into one item of the next
+level. A pair of groups with zero and two successes has one
+flat count $110$ and action lengths $110,0,110$ in that order.
+
+A [node](URMStreamNode.lean) executes its stack writer on one
+stop, drains the stack and returns the resulting representative
+table. It also returns a description writer with the node marker
+first, then the child writers in order, then both closed frames.
+The [tree induction](URMStreamTree.lean) identifies this writer on
+all suffixes and preserves every counter. The root executes it
+once. There is no later traversal of a typed raw list or action
+tree to generate the description.
+
+The [linker](URMStreamLink.lean) processes each subtree as it
+reads it. It sends the incoming buffer to the first child and
+at a join the returned buffer to the second child. It then reads
+the local fields and assembles that node. Induction on the depth
+limit gives the same result, suffix and reads as separate parsing
+and assembly, including their fallback on short strings.
+
+For the [framing tests](URMStreamFields.lean) set
+$$
+ \mathcal L_f(X)=|X|+1+\sum_{x\in X} f(x)
+$$
+with multiplicity. Use $f(u,v,\ldots)=u+v+2$ on a payload and
+$f=2$ on an action. Apply $\mathcal L$ once to the raw sequence
+and once at each level of the nested actions. Add the two results
+and two arity bits at each node. The [sum](URMStreamPrice.lean)
+$F_{\rm desc}$ is the exact surcharge to the control counter
+on valid named inputs. Each charged bit is read once, so
+$F_{\rm desc}\le |\text{description}|\le T$. The earlier
+$2T$ covers both transfers. No weight or mask changes this
+surcharge.
+
 ### From a named tree to the measured bound (PARTIAL, Lean UNVERIFIED)
 
 Use the same five dimensions, markers and dense records. The
@@ -1583,7 +1634,10 @@ a [range and membership proof](URMCodeBounded.lean) at each step.
 The digit already fits the alphabet. Reading its unsigned value
 needs no remainder, and its $d$-bit representation is the original
 word. Membership is restored in the same traversal. The final
-reader also leaves any following suffix untouched.
+reader also leaves any following suffix untouched. Its [trial
+fold](URMStreamCodes.lean) feeds each fetched code directly into
+the insertion or join operation, retaining the earlier gate sum
+and eliminating the intermediate list of admitted codes.
 
 With $M$ passing positions the child record and the two streams
 cost $U+(N_p+M)(hd+1)+2$ writes and as many reads, including both terminators even for
@@ -1644,7 +1698,9 @@ Writing and reading the child record adds $2U\le 4W_*$ transfers
 once per group.
 
 [Forest.build_bound](URMForestProducer.lean) combines the two
-charges with collection. With $J_{\rm vis}$ visits and
+charges with collection. [Stream.produce_bound](URMStreamTree.lean)
+transfers them to the writers. The [input reader](URMForestInput.lean)
+adds the description tests. With $J_{\rm vis}$ visits and
 $P_{\rm tab}=4D(2^A+2^{2A})$ positions for scanning and collection,
 the three additional bounds are
 
@@ -1652,24 +1708,29 @@ $$
 \begin{aligned}
  \text{gates} &\quad J_{\rm vis}(\Gamma_b+\Xi_b),\\
  \text{transfers} &\quad J_{\rm vis}(4W_*+4(V_*d+2))+2P_{\rm tab}(K_b+1),\\
- \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}(6b+4).
+ \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}(6b+4)+F_{\rm desc}.
 \end{aligned}
 $$
 
 Forget and edge nodes scan their tables even though they have
 no code loops. For arbitrary inputs use the size of the decoded
-outline for $D$. On valid named inputs
+outline for $D$ in the table charge and the actual description
+transfers as an allowance for its tests. On valid named inputs
 [decoded_nodes and prepare_bounds](URMForestInput.lean) recover the supplied node
 count. The [solver laws](URMForestSolver.lean) are unchanged.
 An initial solve and either walk pay once, with $J_{\rm vis}\le D2^A$.
 The collection charge uses $D2^{2A}$. The child scans and code
 loops use $D2^A$. Both coefficients are polynomial in $b$.
+Each directional bound includes both description transfers.
+In the sum of these bounds the other direction's reservation covers
+the framing tests of the chosen walk. Only one walk is executed.
 The allowances in `Forest.uniform_scans`
 and the actual three totals in [Forest.uniform_metered](URMForestUniform.lean)
 therefore fit $(L+B+2)^k2^{(k+270)b(\ell+1)}$ for a common $k$.
 
 A unit per visit remains. The counts assume free constants and
-wiring. Open costs include accessing raw emissions before the push,
+wiring. Open costs include representing the composed writers and
+their captured bits, local lists of payloads, actions and jobs,
 sharing tails and restarting scans in memory, circuit construction
 for decoded dimensions, implementing lists and call stacks,
 other branches and recursion bounds,
@@ -1770,6 +1831,15 @@ older Python score-bit convention, converted before storing the
 selection field. Python materializes shared suffixes. The model
 charges writes only for new and recopied records and initial stops.
 
+The [writers](urm-stream-audit.py) passed 4,032 suffix tests on
+three-group examples, including empty groups and repeated records.
+For both enumeration orders the composed descriptions matched
+the list writer bit for bit on all 13 trees. The direct linker
+matched the separate parser and assembler on register operations,
+clock, gate counts and output. The 18,735 tests break down into
+258 arity bits, 2,171 raw count bits, 5,723 dimension bits, 6,499
+nested length bits and 4,084 action flags.
+
 | Model charge | Reads | Writes | Control tests |
 |---|---:|---:|---:|
 | Code loops and untagged records | 989,538 | 989,538 | 117,149 |
@@ -1777,8 +1847,9 @@ charges writes only for new and recopied records and initial stops.
 | Raw stacks | 81,499 | 81,499 | 7,894 |
 | Table insertion, array | 4,169,710 | 4,245,776 | 431,939 |
 | Table insertion, gap | 4,171,176 | 4,247,242 | 432,009 |
-| Total, array | 5,326,113 | 5,316,813 | 565,311 |
-| Total, gap | 5,327,579 | 5,318,279 | 565,381 |
+| Branch description | 152,043 | 152,043 | 18,735 |
+| Total, array | 5,478,156 | 5,468,856 | 584,046 |
+| Total, gap | 5,479,622 | 5,470,322 | 584,116 |
 
 The two insertion lines give alternatives. Only the table insertion
 costs changed between orders. In 96 insertion groups the array
@@ -1809,7 +1880,7 @@ canonicalization. Vertex names, orientations, flags and tie order
 were preserved. The ordered canonical rows, decisions, signs,
 normalized scripts and 2,535,957 linked bits agreed with the
 corresponding reference on the 13 trees in each order. These tests
-share canonicalization and linking routines and give no kernel evidence.
+share canonicalization and register operations and give no kernel evidence.
 
 The [numeric test](urm-class-audit.py) enumerated pairs of strings
 of length at most three over free, zero and one. Across 1,600 pairs
