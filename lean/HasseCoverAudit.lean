@@ -216,6 +216,8 @@ import HasseGridVisits
 import HasseUnitTargets
 import HasseFinishClock
 import HasseExactLoop
+import HasseSlotClock
+import HasseDescentClock
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -318,7 +320,9 @@ open Lean
     `HassePointClock, `HasseProductionTime, `HasseRootSetup, `HasseRootClock, `HasseProductionGrowth,
     `HasseFlowSupport, `HasseGridClock, `HasseIndependentRoots, `HasseCensusClock,
     `HasseGridDrains, `HasseGridVisits, `HasseUnitTargets, `HasseFinishClock,
-    `HasseExactLoop]
+    `HasseExactLoop,
+    `HasseSlotClock,
+    `HasseDescentClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2958,3 +2962,11 @@ open Lean
 #print axioms HasseCounting.Stack.bumpFlow_exact
 #print axioms HasseCounting.Stack.seekTicks_le
 #print axioms HasseCounting.Stack.seek_exact
+#print axioms HasseCounting.Stack.SampleSweep.Clock.child_exact
+#print axioms HasseCounting.Stack.SampleSweep.Clock.root_exact
+#print axioms HasseCounting.Stack.SampleSweep.Clock.slots_exact
+#print axioms HasseCounting.Stack.SampleSweep.afterDeposit_exact
+#print axioms HasseCounting.Stack.SampleSweep.dispatchSlot_done_exact
+#print axioms HasseCounting.Stack.SampleSweep.dispatchSlot_more_exact
+#print axioms HasseCounting.Stack.SampleSweep.recall_exact
+#print axioms HasseCounting.Stack.SampleSweep.startSlots_exact

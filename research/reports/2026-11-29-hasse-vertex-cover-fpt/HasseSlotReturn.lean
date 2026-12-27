@@ -39,10 +39,14 @@ private theorem setCounter (i : ℕ) (l : List Bool) :
 def issueCost (M S k : ℕ) :=
   2*k+3 + (3*(S+M)+3 + (2*(k*(2*S+3+1)+k+2)+k+2) + 2) + 1
 
-theorem dispatchSlot_more (finish : Flow Reg) (k : Fin M) :
-    RunsLE (dispatchSlot finish) (waitingSlot s m hist old (k.val+1))
+/-- Include both pushes of the child tag and marker. The child clock
+starts immediately after these two transitions. -/
+def issueTicks (k : Fin M) := 2*k.val+3 + (saveTicks m k + 2) + 1
+
+theorem dispatchSlot_more_exact (finish : Flow Reg) (k : Fin M) :
+    Runs (dispatchSlot finish) (waitingSlot s m hist old (k.val+1))
       (marked (tagged (calledSlot s m hist old k) true))
-      (issueCost M (List.ofFn m).sum k.val) := by
+      (issueTicks m k) := by
   let v := waitingSlot s m hist old k.val
   have test : execute (dropRunCode (work 21)) (waitingSlot s m hist old (k.val+1)) =
       (some true,v) := by
@@ -57,21 +61,36 @@ theorem dispatchSlot_more (finish : Flow Reg) (k : Fin M) :
     · subst x; rfl
     simp [v,waitingSlot,slotState,Function.update_apply,h]
   rw [e] at p
-  exact RunsLE.yes test ((p.le le_rfl).seq
-    ((saveSlots_runs (counter s k.val old) m k hist).seq
-      (tagCall_runs (calledSlot s m hist old k) true)))
+  exact Runs.yes test (p.seq
+    ((saveSlots_exact (counter s k.val old) m k hist).seq
+      (tagCall_exact (calledSlot s m hist old k) true)))
+
+theorem dispatchSlot_more (finish : Flow Reg) (k : Fin M) :
+    RunsLE (dispatchSlot finish) (waitingSlot s m hist old (k.val+1))
+      (marked (tagged (calledSlot s m hist old k) true))
+      (issueCost M (List.ofFn m).sum k.val) := by
+  apply (dispatchSlot_more_exact s m hist old finish k).le
+  have h := saveTicks_le m k
+  dsimp only [issueTicks,issueCost] at h ⊢
+  omega
 
 variable {finish : Flow Reg} {u : Store Reg} {n : ℕ}
+
+theorem dispatchSlot_done_exact
+    (run : Runs finish (slotState (s[work 21 ↦ old]) M (List.ofFn m) hist 0) u n) :
+    Runs (dispatchSlot finish) (waitingSlot s m hist old 0) u (n+1) := by
+  refine Runs.no ?_ run
+  change (some false, (waitingSlot s m hist old 0)[work 21 ↦ old]) = _
+  rw [setCounter]
 
 theorem dispatchSlot_done
     (run : RunsLE finish (slotState (s[work 21 ↦ old]) M (List.ofFn m) hist 0) u n) :
     RunsLE (dispatchSlot finish) (waitingSlot s m hist old 0) u (n+1) := by
-  refine RunsLE.no ?_ run
-  change (some false, (waitingSlot s m hist old 0)[work 21 ↦ old]) = _
-  rw [setCounter]
+  obtain ⟨b,le,h⟩ := run
+  exact (dispatchSlot_done_exact s m hist old h).le (by omega)
 
-theorem startSlots_runs (run : RunsLE (dispatchSlot finish) (waitingSlot s m hist old M) u n) :
-    RunsLE (startSlots finish) (slotState (s[work 21 ↦ old]) M (List.ofFn m) hist 0)
+theorem startSlots_exact (run : Runs (dispatchSlot finish) (waitingSlot s m hist old M) u n) :
+    Runs (startSlots finish) (slotState (s[work 21 ↦ old]) M (List.ofFn m) hist 0)
       u (1+(2*M+2+n)) := by
   let v := slotState (s[work 21 ↦ old]) M (List.ofFn m) hist 0
   have a := put_runs (work 21) false v
@@ -86,7 +105,13 @@ theorem startSlots_runs (run : RunsLE (dispatchSlot finish) (waitingSlot s m his
     · subst x; rfl
     simp [t,v,waitingSlot,counter,slotState,Function.update_apply,h]
   rw [e] at b
-  exact (a.le le_rfl).seq ((b.le le_rfl).seq run)
+  exact a.seq (b.seq run)
+
+theorem startSlots_runs (run : RunsLE (dispatchSlot finish) (waitingSlot s m hist old M) u n) :
+    RunsLE (startSlots finish) (slotState (s[work 21 ↦ old]) M (List.ofFn m) hist 0)
+      u (1+(2*M+2+n)) := by
+  obtain ⟨b,le,h⟩ := run
+  exact (startSlots_exact s m hist old h).le (by omega)
 
 theorem afterCell_runs (k : Fin M)
     (run : RunsLE (dispatchSlot finish) (waitingSlot s m hist old k.val) u n) :
@@ -96,11 +121,10 @@ theorem afterCell_runs (k : Fin M)
   (restoreSlots_runs (counter s k.val old) m k hist).seq run
 
 /-- The returned word belongs to the current block even after restoration. -/
-theorem afterDeposit_runs (k : Fin M) (w : ℕ) (y : ℤ)
-    (run : RunsLE (dispatchSlot finish) (waitingSlot (stored s true w y) m hist old k.val) u n) :
-    let S := (List.ofFn m).sum
-    RunsLE (afterCell finish) (stored (calledSlot s m hist old k) true w y) u
-      (S+1+M+1 + 2*(M*(2*S+3+1)+M+2) + n) := by
+theorem afterDeposit_exact (k : Fin M) (w : ℕ) (y : ℤ)
+    (run : Runs (dispatchSlot finish) (waitingSlot (stored s true w y) m hist old k.val) u n) :
+    Runs (afterCell finish) (stored (calledSlot s m hist old k) true w y) u
+      (restoreTicks m + n) := by
   have eq : stored (calledSlot s m hist old k) true w y =
       calledSlot (stored s true w y) m hist old k := by
     funext x
@@ -108,7 +132,17 @@ theorem afterDeposit_runs (k : Fin M) (w : ℕ) (y : ℤ)
     · subst x; rfl
     simp [stored,recordStack,calledSlot,slotState,counter,Function.update_apply,h]
   rw [eq]
-  exact afterCell_runs _ m hist old k run
+  exact (restoreSlots_exact (counter (stored s true w y) k.val old) m k hist).seq run
+
+theorem afterDeposit_runs (k : Fin M) (w : ℕ) (y : ℤ)
+    (run : RunsLE (dispatchSlot finish) (waitingSlot (stored s true w y) m hist old k.val) u n) :
+    let S := (List.ofFn m).sum
+    RunsLE (afterCell finish) (stored (calledSlot s m hist old k) true w y) u
+      (S+1+M+1 + 2*(M*(2*S+3+1)+M+2) + n) := by
+  obtain ⟨b,le,h⟩ := run
+  apply (afterDeposit_exact s m hist old k w y h).le
+  have := restoreTicks_le m
+  omega
 
 open CoMoMRecursiveEvaluator CoMoMActualStep
 
