@@ -21,9 +21,18 @@ def keyList (n : ℕ) (H : Finset ℤ) : List Row :=
 
 theorem keyList_set (n : ℕ) (H : Finset ℤ) :
     (keyList n H).toFinset = keys n H := by
-  ext ⟨s,z⟩
-  simp only [keyList,keys,List.mem_toFinset,List.mem_dedup,List.mem_product,
-    Finset.mem_sort,Finset.mem_product]
+  apply Finset.ext
+  rintro ⟨s,z⟩
+  have sorted : z ∈ H.sort (· ≤ ·) ↔ z ∈ H := by rw [Finset.mem_sort]
+  unfold keyList keys
+  rw [List.mem_toFinset,List.mem_dedup]
+  constructor
+  · intro h
+    obtain ⟨hs,hz⟩ := List.mem_product.mp h
+    exact Finset.mem_product.mpr ⟨List.mem_toFinset.mpr hs,sorted.mp hz⟩
+  · intro h
+    obtain ⟨hs,hz⟩ := Finset.mem_product.mp h
+    exact List.mem_product.mpr ⟨List.mem_toFinset.mp hs,sorted.mpr hz⟩
 
 theorem keyList_nodup (n : ℕ) (H : Finset ℤ) : (keyList n H).Nodup :=
   List.nodup_dedup _
