@@ -1055,6 +1055,21 @@ The [word probe](URMTableWordProbe.lean) agrees with the
 including the exact suffix. The width gates are separate from
 the comparison gates below.
 
+The [raw reader](URMTableRawFetch.lean) must also return both
+dimensions for rendering. A [pair of counters](URMTableRawTags.lean)
+uses $d$ bits each. The second counter advances in parallel with
+the length calculation. The [fixed loop](URMTableRawFixed.lean)
+materializes the $k$ bits and leaves the exact suffix. The
+canonical label supplies the dimension bounds for a raw row.
+The reader works for arbitrary fixed bits at those dimensions.
+
+The [gate charge](URMTableRawPrice.lean) for one raw pop is
+$5d(u+v)+5h(v+k+1)\le\sigma_b=5d(6b)+\rho_b$. Both tags
+must have $3b$ ones for equality. The [stack fold](URMTableRawStack.lean)
+counts every raw row, including duplicates, and pays no gates
+at the stop. Since [each visit](URMTableRawVisits.lean) emits
+at most one row, the new gate allowance is $\sigma_b$ per visit.
+
 For a marked length $j$ and $m$ paired positions, the
 [probe](URMTableProbe.lean) uses $2m+1$ gates, $4j+4m$ transfers
 and $3j+m+3$ tests including the eventual table pops. The
@@ -1079,7 +1094,15 @@ initial stops, the [excess of writes over reads](URMTableBalance.lean) equals
 the final table length. The [same stack reader](URMTableWordStack.lean)
 also sums the new charges on the first-hit prefixes. Each node
 uses [at most](URMTableWordPrice.lean) $p\rho_b\le 2^{2A}\rho_b$
-extra gates. A table stop uses no width gates.
+extra gates for insertion probes. A table stop uses no width gates.
+
+Raw pops add $k+1$ carry tests per record. With its marker and
+tags, each marked record of length $j$ costs $j+1$ decisions.
+This fits its [existing position](URMTableCollection.lean).
+An initial raw stack of $R$ bits including the stop thus takes
+[exactly](URMTableRawTotals.lean) $R+r$ decisions to read.
+The new check on the entire collection uses neither the raw
+dimensions nor the lengths of the probed records.
 
 At [pop boundaries](URMTableSpace.lean) the raw stack and table
 together fit in the length of the initial raw stack plus one
@@ -1090,7 +1113,7 @@ uses the fact that a move preserves the combined length of its
 two stacks. This bounds logical stack contents. The [capacity
 bound](URMTableProbeCounts.lean) for three scalar counts in the
 reference reader is separate. The word reader needs the one
-length word and the comparison flag across steps. Constant buses,
+length word and the comparison flag across probe steps. Constant buses,
 wiring, physical stack access and buffers in the raw and child
 readers still need accounting.
 
@@ -1225,8 +1248,8 @@ passes up a writer for the description. The [word implementation](URMStreamWordT
 feeds the child tapes into these same group scans. For [each node
 type](URMStreamWordBatch.lean), the stack writer emits the raw rows
 of the reference transition. The [drain](URMStreamWordNode.lean)
-returns the same parent tape and adds its width gates once, even at
-a join that repeatedly scans the right child.
+returns the same parent tape and charges raw and probe arithmetic
+once, even at a join that repeatedly scans the right child.
 
 The [linker](URMStreamLink.lean) reads the description and assembles
 each subtree in one traversal. At a join the right subtree receives
@@ -1318,11 +1341,11 @@ projection sign. A failed scan runs idle rounds with empty masks
 and discards the entry.
 
 The [table traversal](URMForestAcross.lean) preserves multiplicity.
-[Forest.build_eq](URMForestProducer.lean) preserves the ordered
-script and old counters. [Forest.wordRead_eq](URMForestWordInput.lean)
-identifies the complete value and both transfer and control counts
-with the [earlier reader](URMForestInput.lean) on any input string.
-It adds exactly the width gates of the decoded tree.
+[Forest.build_with_carries](URMForestProducer.lean) covers the new
+tests in the original allowance. [Forest.wordRead_eq](URMForestWordInput.lean)
+identifies the complete value and transfer count with the
+[earlier reader](URMForestInput.lean) on any string. It adds the
+raw and probe gates and the raw carry tests of the decoded tree.
 [Forest.scan_solver](URMForestSolver.lean) transfers the
 optimum, histogram and indexing results on valid encodings under
 the same weight and mask hypotheses. [Forest.wordPrepare_bounds](URMForestWordInput.lean)
@@ -1335,13 +1358,14 @@ gives the formulas.
 The full bit-time proof remains written only. Open costs include
 representing the raw and description writers and their captured bits, local
 linker lists, physical stacks, buffers in the raw and child readers,
-dimension arithmetic outside insertion probes, other list and call
+dispatch on decoded counts, indexed buffer access, dimension
+arithmetic in child and description readers, other list and call
 stack operations, constructing circuits for decoded dimensions,
 wiring and fan-out. Other loops, routing inputs, local values,
 remaining constant banks, variable-length transfers and storage
 also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-includes the word reader and the revised walk bounds. The 44-page PDF at
+includes both word readers and the revised walk bounds. The 44-page PDF at
 `e4c75fa0895d` awaits a coordinator rebuild.
 
 ### Finite checks
@@ -1397,8 +1421,11 @@ the comparator on 76,218 framed probes, including 582 hits and
 scratch contents and the suffix. The 25,533 bounded cases used
 5,285,730 width gates. Oversized cases used the general reader.
 A second check ran all 2,061 bounded tag pairs for $0\le b\le8$,
-with a suffix. All 117 cases with $v=3b$ attained the gate bound,
-including the nine with maximum key length. The audit also checked exact charges
+with a suffix. All 117 cases with $v=3b$ attained the probe bound.
+Only the nine with maximum key length attained the raw gate bound.
+Across this grid the raw reader used 23,799,370 gates and 467,165
+carry tests. It also recovered all payloads and suffixes on 195
+small frames. The audit checked exact charges
 and suffix preservation in 23,058 insertions with 17,136 hits,
 and 370 stack and table round trips. All 3,213 scans matched
 the predicted intermediate reversal and restored the input,
@@ -1413,7 +1440,10 @@ The 2,042 queries contained 79,328 bits, including 77,662 in
 new keys. Array order paired 3,627,963 bits and gap order
 3,628,527. The two collection totals and the check eliminating
 probed lengths agreed at every node.
-The raw stacks used 81,499 bits each way. The 133 child scans,
+The raw stacks used 81,499 bits each way. The 2,042 raw pops used
+40,875 tag gates and 3,081,260 length gates. Their 75,647 carry
+tests plus 7,894 marker and tag tests gave 83,541 decisions.
+The 133 child scans,
 including 21 right scans for the 21 left rows at joins, covered
 2,164 rows. The two passes together took 170,732 reads, 170,732
 writes and 16,658 decisions on 4,594 markers and 12,064 unary
@@ -1430,16 +1460,16 @@ buffers recovered rows and trial outputs for the forward comparison
 and may move suffix bytes internally. The figures count the modeled
 bit operations.
 
-| Order | Key comparisons | Width gates | Reads | Writes | Control tests |
+| Order | Key comparisons | Probe width gates | Reads | Writes | Control tests |
 |---|---:|---:|---:|---:|---:|
-| Array | 81,978 | 160,079,575 | 18,575,867 | 18,655,641 | 16,865,294 |
-| Gap | 81,990 | 160,139,055 | 18,579,927 | 18,659,701 | 16,870,292 |
+| Array | 81,978 | 160,079,575 | 18,575,867 | 18,655,641 | 16,940,941 |
+| Gap | 81,990 | 160,139,055 | 18,579,927 | 18,659,701 | 16,945,939 |
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission
 131,967,490 and trials 40,906,753. The trials included 11,989,791
-compression gates. The group subtotal plus the width gates gives
-343,356,607 outer gates in array order and 343,416,087 in gap
+compression gates. Adding the probe width gates and 3,122,135 raw
+gates gives 346,478,742 outer gates in array order and 346,538,222 in gap
 order. The separate comparison meter recorded 7,337,904 and
 7,339,044 gates respectively.
 All 26 failed forest tests cleared nonempty retained masks.

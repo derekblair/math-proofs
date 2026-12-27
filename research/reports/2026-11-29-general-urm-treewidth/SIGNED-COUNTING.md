@@ -1495,13 +1495,13 @@ independent way to recover the [collection totals](URMTableTotals.lean).
 Let $R$ count the initial raw bits, $C_0$ their marker and tag
 tests, $a$ the final number of keys and $G$ the comparison gates.
 Sum the marked lengths of probed records, including hits,
-to get $H$. The collection transfers $F$ and control tests $J$
-then satisfy
+to get $H$. Before adding the raw countdown below, the collection
+transfers $F$ and control tests $J_0$ satisfy
 
 $$
 \begin{aligned}
  F+2p+4r+6 &= 6R+4H+2G+3L',\\
- 2J+8 &= 2C_0+5p+6H+G+6R+2r+2L'+2a .
+ 2J_0+8 &= 2C_0+5p+6H+G+6R+2r+2L'+2a .
 \end{aligned}
 $$
 
@@ -1513,7 +1513,7 @@ using the reference collector's statistics, the lengths and
 framing, and the measured transfers.
 
 $$
-4J+4G+6R+5L'=3F+4C_0+16p+16r+4a+2 .
+4J_0+4G+6R+5L'=3F+4C_0+16p+16r+4a+2 .
 $$
 
 There is also a [space bound at every pop boundary](URMTableSpace.lean).
@@ -1541,7 +1541,7 @@ of saved query bits after $i$ body bits as $\min(q,i)$. They
 also identify the frame tests with the two tag lengths plus
 $k+1$. On a good key $u+1+v+1+k\le K_b$, so either dimension
 and the remaining width each fit in $h=1+\lfloor\log_2 K_b\rfloor$
-bits. The implementation below dispenses with both dimension counts.
+bits. The comparison loop dispenses with both dimension counts.
 
 #### Computing the fixed length during the comparison (PARTIAL, Lean UNVERIFIED)
 
@@ -1589,7 +1589,61 @@ no width charge. The [stack fold](URMTableWordStack.lean)
 therefore adds the sum over those prefixes on the successive
 collected suffixes. Its inner tally, including the bits of the
 ordered table, is unchanged. The [node bound](URMTableWordPrice.lean)
-is $p\rho_b\le 2^{2A}\rho_b$.
+for the probes is $p\rho_b\le 2^{2A}\rho_b$.
+
+#### Reading raw rows before rendering (PARTIAL, Lean UNVERIFIED)
+
+On each raw pop the renderer needs the two dimensions as well
+as the fixed bits. Renaming leaves $u,v$ unchanged, so the
+canonical label supplies $u,v\le3b$. The [unary loop](URMTableRawTags.lean)
+counts each dimension in its own $d$-bit word. After $i$ ones
+of the second tag the two active registers hold $i$ and
+$b(2+d)+i(1+3d)$. Each step increments the count and adds
+the stride to the length. Neither update overflows, since
+$3b<2^d$ and $k<2^h$. Each delimiter costs one read and test.
+
+The [carry loop](URMTableRawFixed.lean) returns the $k$ fixed
+bits in order, consuming none of the suffix even on its last
+failed carry. The [payload theorem](URMTableRawFetch.lean)
+covers any such fixed bits, including fields that cannot denote
+a row. The counts determine the type of the buffered fields.
+Their unsigned interpretation, dispatch and indexed lookup
+still need a bit implementation.
+
+The [additional gates](URMTableRawPrice.lean) per raw pop satisfy
+
+$$
+5d(u+v)+5h(v+k+1)\le \sigma_b=5d(6b)+\rho_b .
+$$
+
+The length term attains its bound at $v=3b$. The dimension
+term requires $u+v=6b$ for equality, so exactly the pair
+$u=v=3b$ attains the combined bound. This is a statement
+about bounded frames. A zero-slot record uses one final adder.
+There is no charge for arithmetic at a stack stop.
+
+The [raw drain](URMTableRawStack.lean) reads the emitted bits,
+renders each payload and inserts it using the word probe.
+Induction over the pushes gives the same right fold on any
+pending stack, with raw charges summed over every emission.
+The marker and tags together take $1+(u+1)+(v+1)$ decisions.
+Adding $k+1$ carry tests gives $j+1$ decisions on a marked
+record of length $j$. This fits $C_{\rm tab}$ at its original
+position. Including the stop, the raw reader uses
+[exactly](URMTableRawTotals.lean) $R+r$ decisions. Substituting
+$J=J_0+R+r-C_0$ gives a check that uses neither tag lengths nor $H$.
+
+$$
+4J+4G+2R+5L'=3F+16p+20r+4a+2 .
+$$
+
+The [emission bound](URMTableRawVisits.lean) holds before
+duplicate elimination. A leaf gives one row, each forget gives
+at most one and each of the two edge choices gives at most one.
+An insertion can emit the inactive row and one per admitted code.
+For a join, filtering the ordered pair's codes can only reduce
+their count. Summing at each child position and then over the
+tree charges at most $J_{\rm vis}\sigma_b$ gates for the raw pops.
 
 The [five batch cases](URMStreamWordBatch.lean) identify the
 stack writers for the raw emissions. The [node](URMStreamWordNode.lean)
@@ -1598,8 +1652,8 @@ passes on the original description writer. The [traversal](URMStreamWordTree.lea
 constructs both children once. Only the child scans repeat.
 The [input reader](URMForestWordInput.lean) uses this traversal
 between slot assignment and linking. On arbitrary input it adds
-the sum of the node charges over the decoded tree, preserving
-the program, unread suffix and every other counter.
+the raw and probe gates and the raw carry tests of the decoded
+tree. The program, unread suffix and transfers are unchanged.
 
 #### Reading stored tables (PARTIAL, Lean UNVERIFIED)
 
@@ -1882,16 +1936,17 @@ Writing and reading the child record adds $2U\le 4W_*$ transfers
 once per group. Thus the transfer allowance per visit is
 $T_b=4W_*+4B_d(V_*)+4(V_*d+2)$.
 
-[Forest.build_bound](URMForestProducer.lean) combines these
-charges with collection. [Stream.produce_bound](URMStreamTree.lean)
-transfers them to the writers. The [input reader](URMForestInput.lean)
-adds the description tests. With $J_{\rm vis}$ visits and
+[Forest.build_with_carries](URMForestProducer.lean) reserves
+room for the raw tests during collection. [Stream.wordProduce_bound](URMStreamWordTree.lean)
+accounts for the gates and tests of both readers. The
+[input reader](URMForestWordInput.lean) adds the description
+tests. With $J_{\rm vis}$ visits and
 $P_{\rm tab}=4D(2^A+2^{2A})$ positions for scanning and collection,
 the three additional bounds are
 
 $$
 \begin{aligned}
- \text{gates} &\quad J_{\rm vis}(\Gamma_b+\Xi_b)+D2^{2A}\rho_b,\\
+ \text{gates} &\quad J_{\rm vis}(\Gamma_b+\Xi_b+\sigma_b)+D2^{2A}\rho_b,\\
  \text{transfers} &\quad J_{\rm vis}T_b+8P_{\rm tab}(K_b+1),\\
  \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}.
 \end{aligned}
@@ -1910,10 +1965,10 @@ transfers as an allowance for its tests. On valid named inputs
 count in [the word preparation bound](URMForestWordInput.lean).
 The [solver laws](URMForestSolver.lean) are unchanged.
 An initial solve and either walk pay once, with $J_{\rm vis}\le D2^A$.
-The collection charge uses $D2^{2A}$. The child scans and code
-loops use $D2^A$. With $H_b=4(8(K_b+1)+C_{\rm tab})$, the
+The probe allowance uses $D2^{2A}$. Raw arithmetic, child scans
+and code loops use $D2^A$. With $H_b=4(8(K_b+1)+C_{\rm tab})$, the
 coefficient of $D2^{2A}$ is $H_b+\rho_b$ and that of $D2^A$
-is $\Gamma_b+\Xi_b+T_b+7+H_b$. Both are polynomial in $b$,
+is $\Gamma_b+\Xi_b+T_b+7+H_b+\sigma_b$. Both are polynomial in $b$,
 using $\rho_b\le 5hK_b$.
 Each directional bound includes both description transfers.
 In the sum of these bounds the other direction's reservation covers
@@ -1926,13 +1981,14 @@ A unit per visit remains. The counts assume free constants and
 wiring. Open costs include representing the composed writers and
 their captured bits, local lists of payloads, actions and jobs,
 buffers in the raw and child readers, physical stack operations,
-dimension arithmetic outside insertion probes, circuit construction for decoded dimensions,
+dimension arithmetic in child and description readers, dispatch
+and circuit construction for decoded dimensions,
 implementing lists and call stacks, other branches and recursion bounds,
 routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only. The
 [paper source](../../../preprints/general-urm-treewidth/paper.tex)
-includes the single-pass word reader and both child table passes.
+includes both word readers and both child table passes.
 The coordinator's PDF rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -2040,6 +2096,15 @@ The 2,061 cases used 22,654,270 width gates. Nine attained
 $K_b$ and exactly the 117 with $v=3b$ attained $\rho_b$.
 The 370 stack examples used 1,418,440 width gates on 1,852 probes.
 
+The raw reader also covered every fixed bit pattern at $b=0,1$
+with $u=v=0$ across three suffixes, giving 195 cases. On the
+grid it used 1,145,100 tag gates plus 22,654,270 length gates,
+giving 23,799,370 gates and 467,165 carry tests. Exactly nine
+pairs reached $\sigma_b$. On the 370 complete stacks it read
+48,004 bits and made $48{,}004+1{,}656=49{,}660$ decisions,
+including 39,946 carry tests. The tag and length gates numbered
+87,520 and 1,263,720 respectively.
+
 | Table in each trial replay | Scans | Rows |
 |---|---:|---:|
 | Insertion | 44 | 140 |
@@ -2080,12 +2145,12 @@ nested length bits and 4,084 action flags.
 | Raw and admitted codes and child records | 989,538 | 989,538 | 78,253 |
 | Counter bank and phase tests | 1,352,374 | 1,352,374 | 38,896 |
 | Child scans | 170,732 | 170,732 | 16,658 |
-| Raw stacks | 81,499 | 81,499 | 7,894 |
+| Raw stacks | 81,499 | 81,499 | 83,541 |
 | Table insertion, array | 15,829,681 | 15,909,455 | 16,704,858 |
 | Table insertion, gap | 15,833,741 | 15,913,515 | 16,709,856 |
 | Branch description | 152,043 | 152,043 | 18,735 |
-| Total, array | 18,575,867 | 18,655,641 | 16,865,294 |
-| Total, gap | 18,579,927 | 18,659,701 | 16,870,292 |
+| Total, array | 18,575,867 | 18,655,641 | 16,940,941 |
+| Total, gap | 18,579,927 | 18,659,701 | 16,945,939 |
 
 The two insertion lines give alternatives. Only the table insertion
 costs changed between orders. In 96 insertion groups the array
@@ -2094,14 +2159,18 @@ extensions. Python stores trial outputs for that comparison.
 The audit cached identical bit transitions and charged each
 invocation. After each insertion the cumulative width charge
 matched an independent sum over reference prefixes, using
-key lengths and first tags. The outer preparation meter adds
-these gates to the group subtotal. Comparison and rendering
-are already charged inside the producer.
+key lengths and first tags. All 2,160 groups emitted at most
+one row per visit. The 2,042 pops used 7,894 marker and tag
+tests and 75,647 carry tests. Their 40,875 tag gates and
+3,081,260 length gates give 3,122,135 raw gates in either order.
+The outer preparation meter adds the raw and probe arithmetic
+to the group subtotal. Comparison and rendering are already
+charged inside the producer.
 
-| Order | Probes | Comparison gates | Width gates | Outer preparation gates |
+| Order | Probes | Comparison gates | Probe width gates | Outer preparation gates |
 |---|---:|---:|---:|---:|
-| Array | 81,978 | 7,337,904 | 160,079,575 | 343,356,607 |
-| Gap | 81,990 | 7,339,044 | 160,139,055 | 343,416,087 |
+| Array | 81,978 | 7,337,904 | 160,079,575 | 346,478,742 |
+| Gap | 81,990 | 7,339,044 | 160,139,055 | 346,538,222 |
 
 Each replay exercised 424 admitted insertions, 800 forgets, 1,976
 edge decisions and 37 admitted join codes. All 2,160 groups met
