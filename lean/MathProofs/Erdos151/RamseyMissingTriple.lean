@@ -31,7 +31,9 @@ theorem FourDoubles.all_others (p : FourDoubles A L) (big : 2 ≤ (L x).card)
   rw [card_insert_of_notMem extra,card_insert_of_notMem out] at this
   omega
 
-theorem FourDoubles.unique (p : FourDoubles A L) (big : 2 ≤ (L x).card)
+theorem unique_miss (h : Rows A L) (small : ∀ z, (L z).card ≤ 3)
+    (all : ∀ {v w}, 2 ≤ (L v).card → ¬ (neighborsIn A (triples L) v).Nonempty → w ∈ twice L →
+      v ≠ w → A.Adj v w) (many : 3 ≤ (twice L).card) (big : 2 ≤ (L x).card)
     (miss : ¬ (neighborsIn A (triples L) x).Nonempty)
     (large : 2 ≤ (L y).card) (no : ¬ (neighborsIn A (triples L) y).Nonempty) : x = y := by
   by_contra ne
@@ -39,26 +41,26 @@ theorem FourDoubles.unique (p : FourDoubles A L) (big : 2 ≤ (L x).card)
     intro z u
     obtain ⟨j,out⟩ := mem_sdiff.mp u
     simp only [mem_insert,mem_singleton,not_or] at out
-    exact mem_label.mpr ⟨mem_univ _,p.all_others big miss j out.1.symm,
-      p.all_others large no j out.2.symm⟩
+    exact mem_label.mpr ⟨mem_univ _,all big miss j out.1.symm,
+      all large no j out.2.symm⟩
   have both : ¬ A.Adj x y := by
     intro e
     have small : ¬ twice L ⊆ {x,y} := by
       intro sub
       have n := card_le_card sub
-      rw [p.four,card_pair_eq_two_iff.mpr ne] at n
+      rw [card_pair_eq_two_iff.mpr ne] at n
       omega
     obtain ⟨z,u,v⟩ := not_subset.mp small
     obtain ⟨i,a,b⟩ := mem_label.mp (common (mem_sdiff.mpr ⟨u,v⟩))
-    exact p.rows.thin.tf (mem_univ _) (mem_univ _) i e a b
+    exact h.thin.tf (mem_univ _) (mem_univ _) i e a b
   have i : x ∈ triples L := by
-    have n : (L x).card ≠ 2 := fun t => both (p.all_others large no
+    have n : (L x).card ≠ 2 := fun t => both (all large no
       (mem_filter.mpr ⟨mem_univ _,t⟩) ne.symm).symm
-    exact mem_triple.mpr (by have := p.small x; omega)
+    exact mem_triple.mpr (by have := small x; omega)
   have j : y ∈ triples L := by
-    have n : (L y).card ≠ 2 := fun t => both (p.all_others big miss
+    have n : (L y).card ≠ 2 := fun t => both (all big miss
       (mem_filter.mpr ⟨mem_univ _,t⟩) ne)
-    exact mem_triple.mpr (by have := p.small y; omega)
+    exact mem_triple.mpr (by have := small y; omega)
   have sub : twice L ⊆ label A univ x y := by
     intro z u
     have two : (L z).card = 2 := (mem_filter.mp u).2
@@ -69,10 +71,19 @@ theorem FourDoubles.unique (p : FourDoubles A L) (big : 2 ≤ (L x).card)
     rcases t with rfl|rfl
     · have := mem_triple.mp i; omega
     have := mem_triple.mp j; omega
-  have := LowPairs.common p.rows.thin ne (p.low i) (p.low j) (by omega)
+  have low (z) (u : z ∈ triples L) : (neighborsIn A univ z).card ≤ 6 := by
+    have := h.degree z
+    have := mem_triple.mp u
+    omega
+  have := LowPairs.common h.thin ne (low x i) (low y j) (by omega)
   have := card_le_card sub
-  have := p.four
   omega
+
+theorem FourDoubles.unique (p : FourDoubles A L) (big : 2 ≤ (L x).card)
+    (miss : ¬ (neighborsIn A (triples L) x).Nonempty)
+    (large : 2 ≤ (L y).card) (no : ¬ (neighborsIn A (triples L) y).Nonempty) : x = y := by
+  exact unique_miss p.rows p.small (fun h m j n => p.all_others h m j n)
+    (by rw [p.four]; omega) big miss large no
 
 theorem FourDoubles.another (p : FourDoubles A L) (big : 2 ≤ (L x).card)
     (miss : ¬ (neighborsIn A (triples L) x).Nonempty)
