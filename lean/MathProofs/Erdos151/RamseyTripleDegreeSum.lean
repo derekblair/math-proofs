@@ -16,9 +16,10 @@ private theorem local_line {n d : ℕ} (lo : n ≤ d) (hi : d ≤ n+1)
     omega
   have twice : k ≤ 2*d ∨ n = 1 := by omega
   rcases twice with le|one
-  · have prod := Nat.mul_le_mul_left (n-1) le
-    rw [Nat.sub_mul,Nat.sub_mul,one_mul,one_mul,Nat.mul_left_comm n 2] at prod
-    rw [mul_comm k n]
+  · obtain ⟨u,rfl⟩ := Nat.exists_eq_add_of_le (show 1 ≤ n by omega)
+    have prod := Nat.mul_le_mul_left u le
+    rw [mul_comm u k,Nat.mul_left_comm u 2] at prod
+    simp only [mul_add,add_mul,mul_one,one_mul]
     omega
   rw [one,mul_one,one_mul]
   omega

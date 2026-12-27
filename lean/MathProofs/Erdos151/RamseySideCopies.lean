@@ -1,63 +1,16 @@
 import MathProofs.Erdos151.RamseyShortBlocks
 import MathProofs.Erdos151.RamseyRepeatCharge
 
-/-! A repeated triple leaves cap four on the blanks and private
-vertices of its side that the two copies miss. Count even the
-private vertices on the other side, allowing twelve places there. -/
+/-! A vertex with two triple neighbors forces at least three
+copies in a single block. At 2t+p = 33 this costs six units of
+positive load at the blanks. -/
 noncomputable section
 open Finset
 open scoped Classical
 namespace Erdos151.MarkSums.TripleBlocks
 open Frozen
 
-variable {A : SimpleGraph Point} {L : Point → Label} {K : Label}
-
-theorem side_entries (h : Rows A L) (k : K.card = 3) :
-    (blank L).card + (once L).card ≤ (∑ x, entryCost (L x) K) + 12 := by
-  let P := (other K).biUnion (group L)
-  have high : P.card ≤ 12 := by
-    have dis : (↑(other K) : Set (Fin 6)).PairwiseDisjoint (group L) :=
-      fun _ _ _ _ ne => groups_disjoint ne
-    have := private_bound h (other K)
-    rw [other_three k] at this
-    unfold P
-    rw [card_biUnion dis]
-    exact this
-  have each (x : Point) (_ : x ∈ univ) :
-      zeroWt (L x).card + (if x ∈ once L then 1 else 0) ≤
-        entryCost (L x) K + if x ∈ P then 1 else 0 := by
-    by_cases one : x ∈ once L
-    · obtain ⟨a,eq⟩ := card_eq_one.mp (mem_once.mp one)
-      have size := mem_once.mp one
-      rw [if_pos one,show zeroWt (L x).card = 0 by simp [zeroWt,size]]
-      by_cases hit : a ∈ K
-      · have sub : L x ⊆ K := by rw [eq]; exact singleton_subset_iff.mpr hit
-        rw [entryCost,if_pos (show (L x).card ≤ 2 ∧ L x ⊆ K from ⟨by omega,sub⟩)]
-        omega
-      have i : x ∈ P := mem_biUnion.mpr ⟨a,mem_other.mpr hit,mem_filter.mpr ⟨mem_univ _,eq⟩⟩
-      rw [if_pos i]
-      omega
-    rw [if_neg one,zeroWt]
-    by_cases zero : (L x).card = 0
-    · have sub : L x ⊆ K := by rw [card_eq_zero.mp zero]; exact empty_subset _
-      rw [if_pos zero,entryCost,if_pos (show (L x).card ≤ 2 ∧ L x ⊆ K from ⟨by omega,sub⟩)]
-      omega
-    rw [if_neg zero]
-    exact Nat.zero_le _
-  have total := sum_le_sum each
-  simp only [sum_add_distrib,empty_weight,← card_filter,filter_mem_eq_inter,univ_inter] at total
-  omega
-
-theorem copy_load (h : Rows A L) (many : 16 ≤ (once L).card)
-    (k : K.card = 3) (pos : 1 ≤ (cls L K).card) :
-    (blank L).card + (once L).card + 4*(cls L K).card ≤
-      33 + links A (blank L) (triples L) := by
-  have cost := side_charge h k ⟨pos,class_four h k many⟩
-  have mono := links_mono (G := A) (U := blank L)
-    (show cls L K ⊆ triples L from fun _ i => (block_sub k) (mem_union_left _ i))
-  rw [links_flip A (cls L K),links_flip A (triples L)] at mono
-  have := side_entries h k
-  omega
+variable {A : SimpleGraph Point} {L : Point → Label}
 
 theorem triple_load (A : SimpleGraph Point) (L : Point → Label) :
     2 * links A (blank L) (triples L) ≤ blankLoad A L := by
@@ -71,5 +24,29 @@ theorem triple_load (A : SimpleGraph Point) (L : Point → Label) :
   rw [sum_congr rfl eq,← mul_sum] at le
   rw [links_flip]
   exact le
+
+theorem light_degree (h : Rows A L) (many : 16 ≤ (once L).card)
+    (sum : 33 ≤ 2*(blank L).card + (once L).card) (light : blankLoad A L < 6)
+    (x : Point) (i : x ∈ triples L) : (neighborsIn A (triples L) x).card ≤ 1 := by
+  by_contra! large
+  obtain ⟨y,j⟩ := card_pos.mp (show 0 < (neighborsIn A (triples L) x).card by omega)
+  have := card_pos.mpr (show (neighborsIn A (triples L) y).Nonempty from
+    ⟨x,mem_neighbors.mpr ⟨i,(mem_neighbors.mp j).2.symm⟩⟩)
+  have := edge_charge h many i (mem_neighbors.mp j).1 (mem_neighbors.mp j).2
+  have := triple_load A L
+  omega
+
+theorem triple_support (L : Point → Label) :
+    triples L ⊆ supportOf (fun x => extra (L x).card) := by
+  intro x i
+  exact mem_filter.mpr ⟨mem_univ _,by simp [mem_triple.mp i,extra]⟩
+
+theorem triple_shape (small : ∀ x, (L x).card ≤ 3) (x)
+    (i : x ∈ supportOf (fun y => extra (L y).card)) :
+    extra (L x).card = 1 + if x ∈ triples L then 1 else 0 := by
+  have low : 0 < (L x).card - 1 := (mem_filter.mp i).2
+  have := small x
+  simp only [extra,mem_triple]
+  split <;> omega
 
 end Erdos151.MarkSums.TripleBlocks

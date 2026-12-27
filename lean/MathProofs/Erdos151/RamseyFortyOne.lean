@@ -25,7 +25,7 @@ theorem forty_one (long : ∀ a, 6 ≤ (row L a).card)
   have many : 16 ≤ (once L).card := by omega
   have size : (triples L).card = 6 := by have := count_triples small; omega
   have few := few_contacts h counts
-  obtain ⟨upper,below⟩ := short_weight h small size many high (by omega)
+  obtain ⟨upper,below⟩ := short_weight h small size many high (by omega) (by omega)
   have lower := gain41 long ok g s (by omega)
   rcases counts with ⟨t,p⟩|⟨t,p⟩
   · rw [t,p] at lower
