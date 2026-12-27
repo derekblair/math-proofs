@@ -26,8 +26,8 @@ theorem paddedDensity_gates (z : Fin (b+q) → Bus d) :
 include f in
 theorem pin_capacity (size : b+q < 2^d) : Fintype.card (Pins a E) < 2^d := by
   have le := Fintype.card_le_of_injective _ (address_injective a f)
-  rw [Token,Fintype.card_sum,Fintype.card_fin,Fintype.card_fin] at le
-  exact le.trans_lt size
+  apply le.trans_lt
+  simpa only [Token,Fintype.card_sum,Fintype.card_fin] using size
 
 theorem recover_word (u : Bus d) : digits d (number d u) = u :=
   Linker.number_injective d (number_digits d _ (number_lt d u))
