@@ -1,10 +1,35 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 51](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 52](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 53 · PARTIAL · Lean UNVERIFIED
+
+The last kernel-checked unconditional K₄-free result at H(n) = 13 starts at 65. The order-free proof and two-small-vertex extension remain written. The coordinator PDFs cover §265. The sources through §273 await both rebuilds. The [verification record](../../VERIFY-179.md#tranche-53-2026-12-27) lists the four earlier diagnostics, fresh targets and pending axiom checks.
+
+### Four Lean hypotheses after tranche 53
+
+[RamseyForty126](../MathProofs/Erdos151/RamseyForty126.lean) gives `Erdos151.bound_from_forty126` for orders at least 63 under the same host assumptions as `bound_from_blocks`. [External computations](../../preprints/erdos151-h13/checks/README.md#opposite-cuts-and-forty-incidences) supply no Lean hypotheses.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `SmallPocketTest` | Exclude the two local cuts of §255. Both searches remain external. |
+| 126–130, long | `MarkSums.SparseAfterForty` | 1,522 scalar combinations in source, 1,502 with the external eight-blank exclusions. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 after earlier external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### The short hypothesis
+
+1. [RamseyPocketExchange](../MathProofs/Erdos151/RamseyPocketExchange.lean) names the five positions by the five other marks. `Frozen.Rows.exchange_thin` proves triangle freedom and cap eight via the mark inequality on an independent set of outsiders.
+2. [RamseyOppositePockets](../MathProofs/Erdos151/RamseyOppositePockets.lean) uses a second mark on a row member to force two degree-seven deletions with disjoint neighborhoods. The argument needs only nonempty labels, a five-element row and domination in addition to `Frozen.Rows`.
+3. [RamseyPocketBalance](../MathProofs/Erdos151/RamseyPocketBalance.lean) counts the edges of the two cuts on their common outsiders. `Frozen.one_small_cut` gives a cut through 79 edges or one at 80 with an independent seven containing every pair vertex. [RamseySmallPocketTest](../MathProofs/Erdos151/RamseySmallPocketTest.lean) uses this to reduce `PairPocketTest` to a statement about `PairShape` in a single graph. The direct gap proof in §§268–269 remains written only.
+
+### The long hypothesis
+
+[RamseyDoubleWalk](../MathProofs/Erdos151/RamseyDoubleWalk.lean) reuses the vertex estimate in [RamseySingleTriple](../MathProofs/Erdos151/RamseySingleTriple.lean). With all positive weights equal to one, the gain and the internal walk bound force at least eight units of deficit from degree seven on the doubles. [RamseyOutsideDoubles](../MathProofs/Erdos151/RamseyOutsideDoubles.lean) then excludes degree five and sums the deletion floors over all other vertices. With u doubles of degree sum S and internal degree sum M this gives 2M + 45u ≤ 18 + 8S. The gain bounds contradict it. `MarkSums.long40_at126` removes the four remaining long cases at 126 edges and 39 incidences. The general problem remains open.
 
 ## Tranche 52 · PARTIAL · Lean UNVERIFIED
 
-The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The argument without an order restriction remains a written proof. The PDFs cover §255. Both sources through §265 await coordinator builds. The [verification record](../../VERIFY-179.md#tranche-52-2026-12-27) covers the type mismatch and the three memory reports. The effect of the repairs awaits bakkie.
+The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The argument without an order restriction remains a written proof. The coordinator later rebuilt both PDFs through §265. The [verification record](../../VERIFY-179.md#tranche-52-2026-12-27) covers the type mismatch and the three memory reports. The effect of the repairs awaits bakkie.
 
 ### Source repairs
 

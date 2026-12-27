@@ -1,8 +1,16 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 131 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 51](paper.pdf) · [Supplement PDF through tranche 51](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 135 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 52](paper.pdf) · [Supplement PDF through tranche 52](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 52 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at n = 65. The written proof removes the order restriction. The [four conditional tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-52) and the general problem remain open in Lean. Both PDFs cover §255. The sources through §265 await coordinator builds.
+**Tranche 53 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at n = 65. The written proof removes the order restriction. The [four conditional tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-53) and the general problem remain open in Lean. Both PDFs cover §265. The sources through §273 await coordinator builds.
+
+## Opposite cuts and forty incidences
+
+In [§§266–267](paper.md) exchange the five positions of the short row for the other five marks. The two graphs agree on the 29 outsiders. Counting the degree sum on fifteen of them forces a cut with at most 79 edges or a special cut with 80. The [short hypothesis](../../lean/MathProofs/Erdos151/RamseySmallPocketTest.lean) now concerns just these cuts. Sections 268–269 give a direct written proof of the three-pocket inequality. The two searches of §255 remain external.
+
+For the long test at 126 edges, [§§270–272](paper.md) exclude all four remaining cases with 39 incidences. The walk count forces a deficit of at least eight on the doubles. The deletion budget then excludes degree five everywhere, so the neighbors outside the doubles give a second, incompatible bound. The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyForty126.lean) leaves 1,522 scalar combinations, or 1,502 with the [external eight-blank check](checks/README.md#numbering-batches-and-eight-blanks).
+
+The [new checks](checks/README.md#opposite-cuts-and-forty-incidences) and [verification record](../../VERIFY-179.md#tranche-53-2026-12-27) separate the replays from the pending bakkie build. The sections below give earlier stages of the argument.
 
 ## Complementary blocks and eight blanks
 

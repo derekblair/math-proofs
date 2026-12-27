@@ -2957,11 +2957,11 @@ Some z in B carries a second mark a by the private cap. Its degree in Q is at mo
 
 ### 267   The fifteen remaining vertices
 
-Let D be C outside U and V. Write l for the contacts in Q from V to B and r for those in Y from U to B. Write b for degree into B. For the two cuts H and H′,
+Let D be C outside U and V. Write l for the contacts in Q from V to B and r for those in Y from U to B. Let d(x) be degree in Q and b(x) degree into B in Y. For the two cuts H and H′,
 
-> e(H) + e(H′) = l + r + Σ (deg Q(x) + b Y(x)) ≤ l + r + 135,
+> e(H) + e(H′) = l + r + Σ (d(x) + b(x)) ≤ l + r + 135,
 
-summing over D. Indeed the two cuts together count edges inside C once for each endpoint in D, since U and V are independent. Also b Y(x) is the label size. Each of l,r is at most 13 by §257, with equality exactly when the opposite seven contains all six pair vertices. If both cuts have at least 80 edges then the two excesses and the two shortfalls from 13 sum to at most one. This gives the special cut of §252 without choosing an orientation.
+summing over D. Indeed the two cuts together count edges inside C once for each endpoint in D, since U and V are independent. Also b(x) is the label size. Each of l,r is at most 13 by §257, with equality exactly when the opposite seven contains all six pair vertices. If both cuts have at least 80 edges then the two excesses and the two shortfalls from 13 sum to at most one. This gives the special cut of §252 without choosing an orientation.
 
 ---
 
@@ -2979,7 +2979,7 @@ Count also the matching edges from V and W to the pocket of U and from V to the 
 
 ### 269   Five contacts
 
-Suppose y = 5 and x ≤ 13. The matchings form cycles visiting the three pockets in turn. By triangle freedom we get two sixes or one twelve. A bipartition would give two independent sixes, each requiring three marks. With two cycles a single edge between them preserves bipartiteness and a same-parity chord makes a triangle. On the twelve a same-parity chord has distance four, since two gives a triangle and six stays in one pocket.
+Suppose y = 5 and x ≤ 13. The matchings form cycles visiting the three pockets in turn. By triangle freedom we get two sixes or one twelve. A bipartition splits each cycle evenly, giving two independent sixes that each need three marks. With two cycles a single edge between them preserves bipartiteness and a same-parity chord makes a triangle. On the twelve a same-parity chord has distance four, since two gives a triangle and six stays in one pocket.
 
 Number cyclically from 0 with chord 0–4. Pockets are residues modulo three. The odd six needs one mark per pocket. The even fives omitting 0 or 4 each need two, forcing both remaining marks off the endpoints. The independent fives
 
