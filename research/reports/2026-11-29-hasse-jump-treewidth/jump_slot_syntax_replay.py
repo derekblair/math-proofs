@@ -71,6 +71,69 @@ def parse(code):
     return term
 
 
+def suppress(code, k):
+    """Scan right to left. A row-major mask records links above this node."""
+    stack = [(False,)*(k*k)]
+    kept = []
+    for op in reversed(code):
+        tag, i, j = op
+        mask = stack.pop()
+        if tag == 2:
+            stack.extend((mask, mask))
+        elif tag == 3:
+            rename = [j if c == i else c for c in range(k)]
+            stack.append(tuple(mask[k*x+y] for x in rename for y in rename))
+        elif tag == 4:
+            pos = k*i+j
+            stack.append(mask[:pos] + (True,) + mask[pos+1:])
+            if mask[pos]:
+                continue
+        else:
+            assert tag in (0, 1)
+        kept.append(op)
+    assert not stack
+    return tuple(reversed(kept))
+
+
+def read_links(code, k, stats, clean):
+    """Forward evaluation on actual vertices, with no future masks."""
+    stack = []
+    fresh = 0
+    for tag, i, j in code:
+        if tag == 0:
+            stack.append(({}, set()))
+        elif tag == 1:
+            stack.append(({fresh: i}, set()))
+            fresh += 1
+        elif tag == 2:
+            right, other = stack.pop()
+            left, edges = stack.pop()
+            stack.append((left | right, edges | other))
+        elif tag == 3:
+            colors, edges = stack.pop()
+            stack.append(({v: j if c == i else c for v, c in colors.items()}, edges))
+        else:
+            assert tag == 4 and i != j
+            colors, edges = stack[-1]
+            src = [v for v, c in colors.items() if c == i]
+            dst = [v for v, c in colors.items() if c == j]
+            rectangle = set(product(src, dst))
+            if clean:
+                assert edges.isdisjoint(rectangle)
+                stats["retained links"] += 1
+                stats["empty rectangles"] += not rectangle
+                both = {k-2, k-1}
+                stats["both spare colours"] += both.issubset(colors.values())
+                stats["neither spare colour"] += both.isdisjoint(colors.values())
+            else:
+                stats["original links"] += 1
+                stats["original empty rectangles"] += not rectangle
+                stats["partial overlaps"] += bool(edges & rectangle and rectangle - edges)
+            edges.update(rectangle)
+    graph, = stack
+    return graph
+
+
 def expected_graph(colors, edges, retired, marks, a, b):
     """Relabel the source graph using the leaf order of the nested expression."""
     labels, rename, arcs = {}, {}, set()
@@ -152,6 +215,13 @@ def check(term, k, stats):
             labels, arcs, nodes = evaluate(tree, range(k+2), True)
             assert nodes == len(tape) and len(labels) == size
             assert (labels, arcs) == expected_graph(colors, edges, k+1, marks, a, b)
+            short = suppress(tape, k+2)
+            assert read_links(tape, k+2, stats, False) == (labels, arcs)
+            assert read_links(short, k+2, stats, True) == (labels, arcs)
+            assert suppress(short, k+2) == short
+            assert tuple(op for op in tape if op[0] != 4) == tuple(op for op in short if op[0] != 4)
+            stats["shortened tapes"] += len(short) < nodes
+            stats["suppressed links"] += nodes-len(short)
             stats["tapes"] += 1
             stats["nodes"] += nodes
             stats["max vertices"] = max(stats["max vertices"], size)
@@ -161,6 +231,7 @@ def check(term, k, stats):
                 live, actual, rows = solve(tree, lambda _i, _j: False)
                 assert (live, actual) == (labels, arcs)
                 assert coefficients(size, rows) == result
+                assert solve(parse(short), lambda _i, _j: False) == (live, actual, rows)
                 stats["signed checks"] += 1
             return result
 
@@ -200,6 +271,14 @@ def check(term, k, stats):
 
 
 def main():
+    # Both endpoints change colour before the later link. The last link
+    # adds a fresh edge as well as the one supplied by the earlier link.
+    start = ((1, 2, 0), (1, 3, 0), (2, 0, 0))
+    end = ((3, 2, 0), (3, 3, 1), (1, 1, 0), (2, 0, 0), (4, 0, 1))
+    assert suppress(start + ((4, 2, 3),) + end, 4) == start + end
+    # The mask also suppresses an earlier duplicate on an absent colour.
+    absent = ((0, 1, 0), (4, 0, 1))
+    assert suppress(absent + ((4, 0, 1),), 2) == absent
     stats = Counter()
     for term in examples():
         check(term, 3, stats)
@@ -211,6 +290,10 @@ def main():
     check(path, 4, stats)
     check(("fork", ("leaf", 1, 0), ("leaf", 0, 0)), 1, stats)
     assert stats["tapes"] == stats["cells"]
+    assert stats["original links"] == stats["retained links"] + stats["suppressed links"]
+    assert stats["original empty rectangles"] == stats["empty rectangles"]
+    assert stats["partial overlaps"] and stats["suppressed links"] and stats["empty rectangles"]
+    assert stats["both spare colours"] and stats["neither spare colour"]
     assert stats["corners"] == stats["prefixes"] + stats["long words"]
     assert stats["lost optimum"]
     assert stats["permuted"] and stats["positive ties"] and stats["cancellations"]
