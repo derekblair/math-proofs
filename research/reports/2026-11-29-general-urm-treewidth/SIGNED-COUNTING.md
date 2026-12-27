@@ -1460,6 +1460,15 @@ positions. At each slot five gates check agreement and exclude
 double coverage, including the running AND. The [prices](URMCodeGates.lean)
 hold on all input bits, even with incompatible rows.
 
+The [writer and filter costs](URMCodeBitCost.lean) also hold
+on child payloads which encode no row. The left mask determines
+$p$. With $L_0=N_p(hd+1)+1$ and $L_1$ the actual filter output
+length, there are $N_p$ tests, $2L_0+L_1$ transfers and
+$3N_p+2$ decisions before the compact reader starts, excluding
+the initial child transfer. Copying a subsequence gives
+$L_1\le L_0$. This cost statement does not assign a matching
+interpretation to malformed rows.
+
 For encoded children [acceptance](URMCodeAccepted.lean) means
 that exactly one admitted code has the given live words.
 Indeed each passing digit equals a lower count and hence fits
@@ -1601,7 +1610,11 @@ points. On 638 further vectors, 462 with nonzero padding,
 the rank tests agreed with the live-word oracle. All 66,641
 child tests agreed, including 58,133 with conflicting masks.
 Six child record fixtures and 63 suffixes gave 378 fetches,
-567 rows and 9,639 bits each way. In 311 groups the tests compared all 12,447 proposals with the product and
+567 rows and 9,639 bits each way. With one slot and no occurrences
+the 64 possible child payloads and 4,096 pairs gave 6,496 proposals
+and 12,992 output bits. The cost identities held on all 4,160
+inputs, including 4,088 with out-of-range ranks.
+In 311 groups the tests compared all 12,447 proposals with the product and
 the passing codes with independent gaps and merged orders.
 The two streams used 271,841 and 1,970 bits each way.
 The 604 child rows added 7,401 bits each way for a total of

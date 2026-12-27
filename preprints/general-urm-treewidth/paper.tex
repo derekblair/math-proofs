@@ -2866,8 +2866,16 @@ With $l,r$ the two padded child lengths the costs per proposal are
 \end{array}
 \]
 Run all tests even on incompatible rows. These prices hold on
-arbitrary bits of the indicated widths. Fix encoded child rows
-and allow arbitrary proposal words. If the proposal passes,
+arbitrary bits of the indicated widths. In fact let
+$L_0=N_p(hd+1)+1$ and let $L_1$ be the actual output length of
+the filter. Even if a child payload is invalid, the activity bits
+determine $p$ and the two loops terminate. Through the last filter
+write they use the generation gates and $N_p$ tests, transfer
+$2L_0+L_1$ bits and inspect $3N_p+2$ control bits. Here $L_1\le L_0$
+because the filter copies a subsequence and one terminator.
+This count excludes the child transfer and final read.
+
+Now fix encoded child rows and allow arbitrary proposal words. If the proposal passes,
 every live digit equals a count and is therefore at most $p$. Taking its unsigned value therefore yields a code.
 The child and rank tests give membership in the required set, and
 injectivity of the digit representation gives uniqueness. Conversely
@@ -3372,6 +3380,10 @@ Varying inactive words as well gave 638 further vectors,
 462 with nonzero padding. The 66,641 child tests included
 58,133 mismatched masks. A test of the temporary child
 record recovered 567 rows and preserved the suffix in all 378 cases.
+For a single bag slot and no occurrences, the 64 possible child
+payloads and 4,096 pairs gave 6,496 proposals. The cost identities
+through the last filter write held in all cases, including 4,088
+inputs with at least one out-of-range child rank.
 A separate check compared 12,447 proposals with the
 Cartesian product and the passing lists with gap insertion and
 two-chain merging. With two independent two-element chains below

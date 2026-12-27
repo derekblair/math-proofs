@@ -182,7 +182,6 @@ def parse_child(b, m, d, payload):
     selected = take(m)
     ranks = [take(d) for _ in range(b+m)]
     assert next(source, None) is None
-    assert all(on or not any(word) for on, word in zip(active, ranks[:b], strict=True))
     bag = tuple((value(ranks[i]) if active[i] else -1, covered[i]) for i in range(b))
     edges = tuple((*ends[i], value(ranks[b+i]), 1-selected[i]) for i in range(m))
     return Child(active, covered, ranks), (bag, edges)
@@ -206,6 +205,7 @@ def fetch_children(b, d, rows, stats, suffix=SUFFIX):
     result, start = [], 0
     for m, width, expected in zip(lengths, widths, rows, strict=True):
         child, recovered = parse_child(b, m, d, payload[start:start+width])
+        assert all(on or not any(word) for on, word in zip(child.active, child.ranks[:b], strict=True))
         assert recovered == expected
         result.append(child)
         start += width
@@ -290,6 +290,26 @@ def compatible(g, left, right):
     return ok
 
 
+def test_words(d, layout, children, words, stats):
+    """Use only the parsed child buses and the padded proposal."""
+    g = score.Signed()
+    fixed, counters = density(g, d, layout, words)
+    left = children[0]
+    b = len(left.active)
+    split = len(left.ranks)
+    if len(children) == 1:
+        l = restriction(g, layout[:split], left, words[:b]+words[b+1:])
+        passed = g.both(fixed, l)
+    else:
+        right = children[1]
+        fit = compatible(g, left, right)
+        l = restriction(g, layout[:split], left, words[:split])
+        r = restriction(g, layout[:b]+layout[split:], right, words[:b]+words[split:])
+        passed = g.both(fit, g.both(fixed, g.both(l, r)))
+        stats["incompatible"] += not fit
+    return passed, fixed, g.count+counters
+
+
 def fixed_price(h, d):
     return h*(h*(11*d+6)+2*d+6)
 
@@ -336,7 +356,7 @@ def sweep(left, right, stats):
         reference = list(gap_codes(left))
         kind = "insert"
     else:
-        rhs, right_mask = children[1], live+[True]*extra
+        right_mask = live+[True]*extra
         price += 5*b+side_price(b+extra, d)+3
         ignored_pairs += (b+extra)**2-sum(right_mask)**2
         reference = list(mirror.all_codes(left, right))
@@ -359,20 +379,10 @@ def sweep(left, right, stats):
         padded = tuple(map(value, words))
         assert previous is None or previous < padded
         previous = padded
-        g = score.Signed()
-        fixed, counters = density(g, d, layout, words)
+        passed, fixed, cost = test_words(d, layout, children, words, stats)
         assert fixed == all(x == sum(y < x for y in code) for x in code)
-        if right is None:
-            l = restriction(g, left_mask, lhs, words[:b]+words[b+1:])
-            passed = g.both(fixed, l)
-        else:
-            fit = compatible(g, lhs, rhs)
-            l = restriction(g, left_mask, lhs, words[:b+m])
-            r = restriction(g, right_mask, rhs, words[:b]+words[b+m:])
-            passed = g.both(fit, g.both(fixed, g.both(l, r)))
-            stats["incompatible"] += not fit
-        assert g.count+counters == price
-        charge += g.count+counters
+        assert cost == price
+        charge += cost
         stats["nonfixed"] += not fixed
         return passed
 
@@ -624,12 +634,55 @@ def check_masks():
     print("Padded admission", stats)
 
 
+def check_raw_children():
+    """Exhaust one-slot payloads and pairs, including invalid rank fields."""
+    totals = Counter()
+    b, d = 1, 4
+    width = row_width(b, 0, d)
+    for arity in (1, 2):
+        for bits in product((0, 1), repeat=arity*width):
+            children = [parse_child(b, 0, d, bits[i:i+width])[0]
+                        for i in range(0, len(bits), width)]
+            layout = children[0].active+[True]*(arity == 1)
+            h, p = len(layout), sum(layout)
+            count = (p+1)**p
+            stats = Counter()
+            g = score.Signed()
+            tape = write_raw(layout, d, odometer(g, layout, d, stats))
+
+            def accept(words):
+                keep, _, cost = test_words(d, layout, children, words, stats)
+                stats["tests"] += cost
+                return keep
+
+            compact = filter_tape(layout, d, tape, accept, stats)
+            price = fixed_price(h, d)+arity*side_price(b, d)+(1 if arity == 1 else 5*b+3)
+            assert g.count+stats["tests"] == 5*h*d+count*(h*(10*d+6)+price)
+            assert stats["controls"] == 3*count+2
+            # With no occurrences each child contributes at most one pin.
+            # Its only comparison is reflexive even for an invalid rank.
+            if arity == 1:
+                kept = 3 if bits[0] else 1
+            else:
+                kept = int(bits[0] == bits[width] and not (bits[1] and bits[width+1]))
+            assert len(compact) == kept*(h*d+1)+1 <= len(tape) == count*(h*d+1)+1
+            transfers = stats["reads"]+stats["writes"]+len(compact)
+            assert transfers == (2*count+kept)*(h*d+1)+3
+            totals["inputs"] += 1
+            totals["invalid ranks"] += any(value(c.ranks[0]) > b for c in children)
+            totals["proposals"] += count
+            totals["output bits"] += len(compact)
+    assert totals["inputs"] == 2**width+2**(2*width)
+    print("Arbitrary child bits", totals)
+
+
 def main():
     check_odometer()
     check_frames()
     check_children()
     check_wires()
     check_masks()
+    check_raw_children()
     stats = Counter()
     # Exhaust all two-slot masks, relative ranks and coverage patterns.
     fields = [(-1, 0), (0, 0), (0, 1), (1, 0), (1, 1)]

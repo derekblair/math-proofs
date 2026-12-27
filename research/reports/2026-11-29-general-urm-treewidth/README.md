@@ -1073,7 +1073,10 @@ also require identical activity and disjoint coverage. Admission gate
 prices now depend only on dimensions. Neither test constructs a list
 of the active positions.
 
-For encoded children a proposal passes exactly when its live
+Even malformed child bits give a [bounded writer and filter](URMCodeBitCost.lean).
+The left mask determines the proposal count, and the output length
+cannot exceed the raw length. For encoded children a proposal passes
+exactly when its live
 words represent [a unique admitted code](URMCodeAccepted.lean).
 This holds even for nonzero padding. The writer pads with zero,
 and the [two filtered lists](URMCodeAdmission.lean) agree with the
@@ -1210,7 +1213,9 @@ framing cases with 1,323 pass patterns and suffixes. Across
 points and rejected every vector outside the digit alphabet.
 A further 638 vectors included 462 with nonzero padding.
 All 66,641 child tests agreed with the integer reference.
-The child reader preserved the suffix in 378 checks.
+The child reader preserved the suffix in 378 checks. The writer
+and filter met their cost formulas for all 4,160 one-slot inputs
+without occurrences, including malformed rank fields.
 The audit compared 12,447 proposals with the Cartesian product
 and the passing lists with gap insertion and two-chain merging.
 It recovered all thirteen weak merges of two ordered
