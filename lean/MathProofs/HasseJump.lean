@@ -326,3 +326,4 @@ import MathProofs.HasseJump.CountingOracle
 import MathProofs.HasseJump.ThinPalette
 import MathProofs.HasseJump.ThinProfiles
 import MathProofs.HasseJump.ThinCopies
+import MathProofs.HasseJump.ThinSAT

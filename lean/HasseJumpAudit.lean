@@ -1898,6 +1898,31 @@ end WeightedCountingChecks
 #print axioms HasseJump.Thin.Palette.copies_ok
 #print axioms HasseJump.Thin.Palette.copies_agree
 
+#check HasseJump.Thin.SAT.Clause
+#check HasseJump.Thin.SAT.Formula
+#check HasseJump.Thin.SAT.literal
+#check HasseJump.Thin.SAT.Satisfiable
+#check HasseJump.Thin.SAT.answer
+#check HasseJump.Thin.SAT.answer_true
+#check HasseJump.Thin.SAT.request
+#check HasseJump.Thin.SAT.tests
+#check HasseJump.Thin.SAT.alphabet
+#check HasseJump.Thin.SAT.emit
+#check HasseJump.Thin.SAT.recover
+#check HasseJump.Thin.SAT.reduce
+#print axioms HasseJump.Thin.SAT.Clause
+#print axioms HasseJump.Thin.SAT.Formula
+#print axioms HasseJump.Thin.SAT.literal
+#print axioms HasseJump.Thin.SAT.Satisfiable
+#print axioms HasseJump.Thin.SAT.answer
+#print axioms HasseJump.Thin.SAT.answer_true
+#print axioms HasseJump.Thin.SAT.request
+#print axioms HasseJump.Thin.SAT.tests
+#print axioms HasseJump.Thin.SAT.alphabet
+#print axioms HasseJump.Thin.SAT.emit
+#print axioms HasseJump.Thin.SAT.recover
+#print axioms HasseJump.Thin.SAT.reduce
+
 section ModulatorChecks
 open HasseJump.Modulator
 
@@ -5006,5 +5031,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 453 || decls == 0 then throwError "Expected 453 project modules, found {mods}"
+  if mods != 454 || decls == 0 then throwError "Expected 454 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
