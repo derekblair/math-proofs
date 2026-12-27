@@ -80,4 +80,37 @@ theorem segmentFee_eq (b : ℕ) (N : Fin n → List (Fin n)) (p : ℕ) :
     Finset.sum_mul]
   ring
 
+/-- The seed and segment-boundary overhead fits the rate reserved
+for the outer addition removed at this pair. -/
+theorem segmentFee_le (b : ℕ) (N : Fin n → List (Fin n)) (p : ℕ) :
+    segmentFee b N p ≤ volume N p * coefficient p *
+      stepRate b (regWidth n p) (stackWidth n p) + 1 := by
+  let a := regWidth n p
+  let L := stackWidth n p
+  have h : transfer a b + L + 3 ≤ stepRate b a L := by
+    rw [stepRate_eq]
+    unfold transfer
+    omega
+  have hc := Nat.mul_le_mul_right (stepRate b a L) (steps_le N p)
+  rw [Nat.add_mul] at hc
+  exact Nat.succ_le_succ ((Nat.add_le_add_left
+    (Nat.mul_le_mul_left (eligible N p).card h) (steps N p * stepRate b a L)).trans hc)
+
+theorem segmentFee_degree (b : ℕ) (N : Fin n → List (Fin n)) (hp : 0 < p) :
+    segmentFee b N p ≤ 2*walks N * coefficient p *
+      stepRate b (regWidth n p) (stackWidth n p) + 1 :=
+  (segmentFee_le b N p).trans (Nat.succ_le_succ (Nat.mul_le_mul_right _
+    (Nat.mul_le_mul_right _ (volume_degree N hp))))
+
+theorem segmentBits_le (n p b : ℕ) :
+    segmentBits n p b ≤ (n+1) * (2*(3*p+2)*b + coefficient p*frameBits b (regWidth n p))
+      + stackWidth n p := by
+  have hc : cells n p ≤ (n+1)*(3*p+2) := by
+    rw [cells,Nat.succ_mul n (3*p+2)]
+    exact Nat.add_le_add_right (by rw [Nat.mul_comm (2+p) n]; exact Nat.mul_le_mul_left n (by omega)) _
+  unfold segmentBits depthLimit
+  apply Nat.add_le_add_right
+  exact (Nat.add_le_add_right (Nat.mul_le_mul_right b (Nat.mul_le_mul_left 2 hc))
+    ((n+1)*coefficient p * frameBits b (regWidth n p))).trans_eq (by ring)
+
 end DyadicRank.Sieve.Pinned

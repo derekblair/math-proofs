@@ -45,6 +45,9 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.steps_le
 #print axioms DyadicRank.Sieve.Pinned.steps_degree
 #print axioms DyadicRank.Sieve.Pinned.segmentFee_eq
+#print axioms DyadicRank.Sieve.Pinned.segmentFee_le
+#print axioms DyadicRank.Sieve.Pinned.segmentFee_degree
+#print axioms DyadicRank.Sieve.Pinned.segmentBits_le
 #print axioms DyadicRank.Sieve.Pinned.runSegments_spec
 #print axioms DyadicRank.Sieve.Pinned.segment_space
 #print axioms DyadicRank.Sieve.Pinned.segmentFeed_good
