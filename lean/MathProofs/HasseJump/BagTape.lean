@@ -20,6 +20,10 @@ def write : BagTree V → Tape
   | .tip b => [(true,b.map f)]
   | .fork b l r => write l ++ write r ++ [(false,b.map f)]
 
+theorem mem_fork {l r : BagTree V} {b : List V} {e : Bool × List ℕ} :
+    e ∈ write f (.fork b l r) ↔ (e ∈ write f l ∨ e ∈ write f r) ∨ e = (false,b.map f) := by
+  simp only [write,List.mem_append,List.mem_singleton] <;> tauto
+
 def push : Option (List (BagTree ℕ)) → Bool × List ℕ → Option (List (BagTree ℕ))
   | some s, (true,b) => some (.tip b :: s)
   | some (r :: l :: s), (false,b) => some (.fork b l r :: s)
@@ -72,19 +76,17 @@ private theorem rows_le (T : BagTree V) (k : ℕ) :
     have eq : (∀ e ∈ write f (.fork b l r), e.2.length ≤ k) ↔
         ((∀ e ∈ write f l, e.2.length ≤ k) ∧ (∀ e ∈ write f r, e.2.length ≤ k)) ∧
         b.length ≤ k := by
-      rw [write]
       constructor
       · intro h
-        have hb : (b.map f).length ≤ k :=
-          h (false,b.map f) (List.mem_append.mpr (.inr List.mem_cons_self))
+        have hb : (b.map f).length ≤ k := h (false,b.map f) ((mem_fork f).mpr (.inr rfl))
         rw [List.length_map] at hb
-        exact ⟨⟨fun e he => h e (List.mem_append.mpr (.inl (List.mem_append.mpr (.inl he)))),
-          fun e he => h e (List.mem_append.mpr (.inl (List.mem_append.mpr (.inr he))))⟩,hb⟩
+        exact ⟨⟨fun e he => h e ((mem_fork f).mpr (.inl (.inl he))),
+          fun e he => h e ((mem_fork f).mpr (.inl (.inr he)))⟩,hb⟩
       · rintro ⟨⟨hl,hr⟩,hb⟩ e he
-        rcases List.mem_append.mp he with child | root
-        · exact (List.mem_append.mp child).elim (hl e) (hr e)
-        · obtain rfl := List.mem_singleton.mp root
-          change (b.map f).length ≤ k
+        rcases (mem_fork f).mp he with (a|a) | rfl
+        · exact hl e a
+        · exact hr e a
+        · change (b.map f).length ≤ k
           rw [List.length_map]
           exact hb
     rw [eq,il,ir]

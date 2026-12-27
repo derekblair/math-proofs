@@ -34,10 +34,11 @@ def bagAt (i : ℕ) : Finset V := univ.filter fun x => A.lo x ≤ i ∧ i ≤ A.
 
 theorem bagAt_card [Fintype K] (i : ℕ) : (A.bagAt i).card ≤ Fintype.card K := by
   classical
+  have mem (x : V) : x ∈ A.bagAt i ↔ A.lo x ≤ i ∧ i ≤ A.hi x := by simp [bagAt]
   have inj : Set.InjOn A.key (↑(A.bagAt i) : Set V) := by
     intro x hx y hy
-    obtain ⟨a,b⟩ := (mem_filter.mp hx).2
-    obtain ⟨c,d⟩ := (mem_filter.mp hy).2
+    obtain ⟨a,b⟩ := (mem x).mp hx
+    obtain ⟨c,d⟩ := (mem y).mp hy
     exact A.separate x y (a.trans d) (c.trans b)
   rw [← card_image_of_injOn inj]
   exact card_le_univ _
