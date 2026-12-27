@@ -2064,6 +2064,15 @@ end WeightedCountingChecks
 #print axioms HasseJump.Thin.ThreeSAT.size
 #print axioms HasseJump.Thin.ThreeSAT.code_bound
 
+#check HasseJump.Thin.ThreeSAT.ETH
+#check HasseJump.Thin.ThreeSAT.machine_eth
+#check HasseJump.Thin.ThreeSAT.thin_lower
+#check HasseJump.Thin.ThreeSAT.lower
+#print axioms HasseJump.Thin.ThreeSAT.ETH
+#print axioms HasseJump.Thin.ThreeSAT.machine_eth
+#print axioms HasseJump.Thin.ThreeSAT.thin_lower
+#print axioms HasseJump.Thin.ThreeSAT.lower
+
 section ModulatorChecks
 open HasseJump.Modulator
 
@@ -5172,5 +5181,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 463 || decls == 0 then throwError "Expected 463 project modules, found {mods}"
+  if mods != 464 || decls == 0 then throwError "Expected 464 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

@@ -336,3 +336,4 @@ import MathProofs.HasseJump.ThinBatchTime
 import MathProofs.HasseJump.ThinSublinear
 import MathProofs.HasseJump.ThinETH
 import MathProofs.HasseJump.ThinBoolean
+import MathProofs.HasseJump.ThinBooleanETH
