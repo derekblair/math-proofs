@@ -37,10 +37,10 @@ theorem Layout.local_cost (u : Layout A L a) (m : x ∈ blank L) :
     rw [← add_sum_erase _ _ (mem_univ a)] at eq
     have ne : (neighborsIn A (blank L) x).card ≠ 1 := fun e => leaf (mem_leaf.mpr ⟨m,e⟩)
     have := u.degrees m
-    have := u.room m
+    have := u.room x
     have := u.full_hits m
     unfold contacts at small
-    exact u.six_hits m (by omega) (by omega) i
+    exact (u.six_hits m (by omega) (by omega)).2 i
   have zero : repeats A L a x = 0 := by
     apply sum_eq_zero
     intro i j

@@ -69,7 +69,7 @@ theorem Layout.degrees (u : Layout A L a) (m : x ∈ blank L) :
   have := u.seven
   exact ⟨by omega,u.rows.blanks.deg m⟩
 
-theorem Layout.room (u : Layout A L a) (m : x ∈ blank L) :
+theorem Layout.room (u : Layout A L a) (x : Point) :
     (neighborsIn A (blank L) x).card + (neighborsIn A (once L) x).card ≤ 8 := by
   have dis : Disjoint (blank L) (once L) := (disjoint_union_left.mp (Frozen.parts L).2).1
   have room := links_mono (G := A) (U := {x}) (subset_univ (blank L ∪ once L))

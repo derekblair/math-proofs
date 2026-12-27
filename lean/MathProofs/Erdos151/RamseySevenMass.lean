@@ -62,7 +62,7 @@ theorem Layout.extra (u : Layout A L a) :
     rw [sum_const,smul_eq_mul,rest_size] at low
     have eq := private_sum A L z
     rw [← add_sum_erase _ _ (mem_univ a)] at eq
-    have := u.room m
+    have := u.room z
     omega
   obtain ⟨b,j,zero⟩ := miss
   have each (i) (v : i ∈ univ.erase a) : 5 ≤ links A (blank L) (group L i) := by

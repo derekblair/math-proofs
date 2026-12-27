@@ -53,7 +53,7 @@ theorem Layout.spending (u : Layout A L a) :
   have line (z) (m : z ∈ blank L) :
       (neighborsIn A (blank L) z).card + (neighborsIn A (once L) z).card ≤
         7 + (if z ∈ leaves A L then 1 else 0) + (if z ∈ spent A L then 1 else 0) := by
-    have := u.room m
+    have := u.room z
     by_cases i : z ∈ leaves A L
     · rw [if_pos i]
       omega
@@ -78,9 +78,6 @@ theorem Layout.spent_hits (u : Layout A L a) (i : x ∈ spent A L) :
   obtain ⟨m,out,eq⟩ := mem_filter.mp i
   have ne : (neighborsIn A (blank L) x).card ≠ 1 := fun e => out (mem_leaf.mpr ⟨m,e⟩)
   have := u.degrees m
-  have all := u.six_hits m (by omega) eq
-  have count := private_sum A L x
-  rw [sum_congr rfl (fun j _ => all j),sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at count
-  exact ⟨by omega,all⟩
+  exact u.six_hits m (by omega) eq
 
 end Erdos151.MarkSums.SevenBlanks

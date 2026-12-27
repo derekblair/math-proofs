@@ -54,7 +54,7 @@ theorem Layout.leaf (u : Layout A L a) (i : x ∈ leaves A L) :
   rw [sum_const,smul_eq_mul,card_erase_of_mem (mem_univ _),card_univ,Fintype.card_fin] at total
   have eq := private_sum A L x
   rw [← add_sum_erase _ _ (mem_univ a)] at eq
-  have := u.room m
+  have := u.room x
   refine ⟨by omega,?_⟩
   intro j v
   by_contra ne
@@ -65,8 +65,12 @@ theorem Layout.leaf (u : Layout A L a) (i : x ∈ leaves A L) :
 theorem Layout.six_hits (u : Layout A L a) (m : x ∈ blank L)
     (d : 2 ≤ (neighborsIn A (blank L) x).card)
     (sat : (neighborsIn A (blank L) x).card + (neighborsIn A (once L) x).card = 8) :
-    ∀ j, (neighborsIn A (group L j) x).card = 1 := by
+    (neighborsIn A (blank L) x).card = 2 ∧
+      ∀ j, (neighborsIn A (group L j) x).card = 1 := by
   have each (j : Fin 6) (_ : j ∈ univ) := u.busy m sat j
+  have total := sum_le_sum each
+  rw [sum_const,smul_eq_mul,card_univ,Fintype.card_fin,private_sum] at total
+  refine ⟨by omega,?_⟩
   intro j
   by_contra ne
   have strict := sum_lt_sum each ⟨j,mem_univ _,lt_of_le_of_ne (u.busy m sat j) ne.symm⟩
@@ -77,15 +81,13 @@ theorem Layout.payment (u : Layout A L a) (m : x ∈ blank L) :
     2 * (neighborsIn A (blank L) x).card + (neighborsIn A (once L) x).card +
       (neighborsIn A (group L a) x).card ≤ 11 := by
   have := u.degrees m
-  have := u.room m
+  have := u.room x
   have := group_degree u.rows m a
   by_cases one : (neighborsIn A (blank L) x).card = 1
   · have := (u.leaf (mem_leaf.mpr ⟨m,one⟩)).1
     omega
   by_cases sat : (neighborsIn A (blank L) x).card + (neighborsIn A (once L) x).card = 8
-  · have eq := u.six_hits m (by omega) sat
-    have t := private_sum A L x
-    rw [sum_congr rfl (fun i _ => eq i),sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at t
+  · obtain ⟨two,eq⟩ := u.six_hits m (by omega) sat
     have := eq a
     omega
   omega
