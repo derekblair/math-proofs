@@ -79,6 +79,44 @@ def det_ticks(n, W):
             + pair_ticks(n, W, True) + (n*n+1) + n)
 
 
+def tuple_sum(n, W):
+    """Expand the Lean charges by digit, independently of multiplicities."""
+    def restore(xs):
+        return sum(2*y+4 for y in reversed(xs)) + 1
+
+    def pairs(xs, signs):
+        ticks, violations = 1 + restore(xs), 0
+        for i, x in enumerate(xs):
+            prefix = xs[:i][::-1]
+            ticks += 5*x+7 + 1 + restore(prefix) + 1
+            for y in prefix:
+                oracle = 3*min(x, y)+3 if signs else 1
+                bad = (x == y) + (signs and x < y)
+                violations += bad
+                ticks += 5*y + 3*min(x, y) + oracle + 12 + bad + 1
+        return ticks, violations
+
+    def term(xs):
+        w = W+1
+        diagonal = 1 + restore(xs) + (n*n+1)
+        for i, d in enumerate(xs):
+            diagonal += (2*d+3 + (2*i*n+2) + (2*w+2) + cost("Records.readCost", i*n+d, w)
+                         + cost("mulCost", w) + (2*w+2) + (2*n+2) + (2*d+3) + 1)
+        scans, inv = pairs(xs, True)
+        sign = scans + (inv*(6*W+13)+inv+2) + (inv+1)
+        return 3*W+7 + diagonal + sign + (8*W+16)
+
+    setup = (3*(W+1)+2) + (2*n+2) + 1 + (2*n+2 + n*(2*(n-1)+4)+1)
+    sweep = 1
+    for digits in product(reversed(range(n)), repeat=n):
+        xs = digits[::-1]
+        scans, duplicates = pairs(xs, False)
+        borrows = next((i for i, x in enumerate(xs) if x), n)
+        decrement = borrows*(2*(n-1)+6) + (4 if borrows == n else 3)
+        sweep += scans + (0 if duplicates else term(xs)) + 2 + duplicates + decrement + 1
+    return setup + sweep + (n*n+1) + n
+
+
 @lru_cache(None)
 def check_base(n, W):
     """Exclude the per-one Z drain ticks and the conditional push onto Bad."""
@@ -170,9 +208,21 @@ def check_source():
         assert reader["body"]("Determinant", name)[1] == expected
 
 
+def determinant(rows):
+    if not rows:
+        return 1
+    return sum((-1)**i * x * determinant([r[:i]+r[i+1:] for r in rows[1:]])
+               for i, x in enumerate(rows[0]))
+
+
 def check_matrix(rows, W, det):
     n = len(rows)
     bits = [bool((x >> j) & 1) for col in zip(*rows) for x in col for j in range(W+1)]
+    # TableClock reads the records unsigned, including truncated inputs.
+    data = [sum(int(b) << j for j, b in enumerate(bits[i:i+W+1]))
+            for i in range(0, len(bits), W+1)]
+    unsigned = [data[i::n] for i in range(n)]
+    assert (determinant(unsigned)-det) % (1 << (W+1)) == 0
     m = DetMachine([], cost("checkCost", n, W))
     m.stacks.update(tab=bits[::-1], wid=[True]*(W+1), size=[True]*n, Bad=[True])
     op, compute, inspect = check_program("tab", "wid", "size", "Bad")
@@ -189,12 +239,6 @@ def check_matrix(rows, W, det):
 def simulate(large=False):
     """Check complete minor tests, including zero, negative and wrapped results."""
     from random import Random
-
-    def determinant(rows):
-        if not rows:
-            return 1
-        return sum((-1)**i * x * determinant([r[:i]+r[i+1:] for r in rows[1:]])
-                   for i, x in enumerate(rows[0]))
 
     rng = Random(187)
     runs = 0
@@ -214,6 +258,7 @@ def simulate(large=False):
             runs += 1
     for n in range(1, 7):
         for W in (0, 1, 8, 666108795):
+            assert tuple_sum(n, W) == det_ticks(n, W)
             assert check_base(n, W)+W+1 <= cost("checkCost", n, W)
             assert check_ticks(n, W, -1)-check_ticks(n, W, 1) == W
     return runs
@@ -229,3 +274,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     check_source()
     print(f"Checked {simulate(args.large)} determinant tests at orders 1 through {6 if args.large else 4}.")
+    print("Matched 24 tuple sums at orders 1 through 6, including the original grid width.")

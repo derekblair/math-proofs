@@ -231,11 +231,11 @@ sequential record scans therefore suffice for fixed-parameter bit time.
 The stack bound $C(k)(L+1)^4$ for $L=n^2+n+1$ bits remains unverified.
 For $0<h<n$ put $W=8(d_hx)^3$, $d_h\ge2^{400}$. With $a=x+O_k(1)$
 passing nodes, record production outside recursion costs
-$108d_h^3x^5+O_k(x^4)$ steps per order. The proposed recursive clock
-sums the scalar and shifted calls, including returns. It times each
-successor cell's table assembly and determinants and each positive
-call's final dot product separately. With $s$ of $u$ quotients nonzero,
-a negative determinant adds $2(W+1)(u+s)$ division steps per level.
+$108d_h^3x^5+O_k(x^4)$ steps per order. The proposed clock counts
+grid tests, determinants and dot products by finite sums. Within recursive
+solves it measures only the table writer. If no type repeats, all $a$ roots
+cost the same. A negative determinant adds $2(W+1)(u+s)$ division
+steps per level with $s$ of $u$ quotients nonzero.
 Reconstruction takes at least $4a^2W^2$ steps per order, excluding cubic
 time in $L$ for both programs on one edge with isolated labels.
 A full interpolation run remains unobserved.}
