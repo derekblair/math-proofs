@@ -89,6 +89,8 @@ COST_PROOFS = {"HasseCounting.Stack.Code.avoids_of_onStacks", "HasseCounting.Sta
                "HasseCounting.Stack.Loop.compare_orders",
                "HasseCounting.Stack.Flow.wrap_word", "HasseCounting.Stack.Trace.outputs",
                "HasseCounting.Stack.Ctrl.ordFactor_primitive",
+               "HasseCounting.Stack.Minor.flag_exact", "HasseCounting.Stack.Minor.check_exact",
+               "HasseCounting.Stack.Minor.checkTicks_le",
                "HasseCounting.Stack.Grid.times_loop_exact", "HasseCounting.Stack.Layout.dbl_exact",
                "HasseCounting.Stack.Lagrange.lagrangeFlow_exact", "HasseCounting.Stack.Lagrange.lagrangeTicks_le",
                "HasseCounting.Stack.Points.EvalStage.recovery",

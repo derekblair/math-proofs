@@ -569,13 +569,13 @@ theorem countOnes_runs {A Z : K} (hAZ : A ≠ Z) (x : List Bool) {s : Store K} (
       split_ifs <;> simp_all
 
 /-- Count a failure on `Bad` when the unary count on `Z` is zero. -/
-theorem flag_runs {Z Bad : K} (n : ℕ) {s : Store K} (hZ : s Z = unary n) :
-    RunsLE (.test (emptyCode Z) (put Bad true) .nop) s
-      (s[Bad ↦ unary (if n = 0 then 1 else 0) ++ s Bad]) 2 := by
+theorem flag_exact {Z Bad : K} (n : ℕ) {s : Store K} (hZ : s Z = unary n) :
+    Runs (.test (emptyCode Z) (put Bad true) .nop) s
+      (s[Bad ↦ unary (if n = 0 then 1 else 0) ++ s Bad]) ((if n = 0 then 1 else 0)+1) := by
   cases n with
   | zero =>
     have e : execute (emptyCode Z) s = (some true,s) := by simp [emptyCode,execute,hZ]
-    have h := RunsLE.yes (p := put Bad true) (q := .nop) e ((put_runs Bad true s).le le_rfl)
+    have h := Runs.yes (p := put Bad true) (q := .nop) e (put_runs Bad true s)
     have e2 : s[Bad ↦ unary (if 0 = 0 then 1 else 0) ++ s Bad] = s[Bad ↦ true :: s Bad] := rfl
     rw [e2]
     exact h
@@ -585,7 +585,12 @@ theorem flag_runs {Z Bad : K} (n : ℕ) {s : Store K} (hZ : s Z = unary n) :
         rw [← unary_succ,← hZ]
         exact Function.update_eq_self Z s
       simp [emptyCode,execute,hZ,unary_succ,h2]
-    exact (RunsLE.no e (Runs.nop.le (Nat.zero_le 1))).congr rfl (by simp) le_rfl
+    exact (Runs.no (p := put Bad true) (q := .nop) e Runs.nop).congr (by simp) (by simp)
+
+theorem flag_runs {Z Bad : K} (n : ℕ) {s : Store K} (hZ : s Z = unary n) :
+    RunsLE (.test (emptyCode Z) (put Bad true) .nop) s
+      (s[Bad ↦ unary (if n = 0 then 1 else 0) ++ s Bad]) 2 := by
+  exact (flag_exact (Bad := Bad) n hZ).le (by split <;> decide)
 
 theorem length_flatten_records (n W : ℕ) (A : ℕ → ℕ → ℤ) :
     (Det.records n W A).flatten.length = n*n*(W+1) := by
@@ -594,13 +599,30 @@ theorem length_flatten_records (n W : ℕ) (A : ℕ → ℕ → ℤ) :
     funext fun a => enc_length _ _
   rw [this,List.map_const',List.sum_replicate,List.length_range,smul_eq_mul]
 
-theorem check_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List Bool)}
+/-- Time from the determinant entry through cleanup. The scan reads the
+entire word. Its temporary stack needs one drain step per set bit. -/
+def checkTicks (n W m : ℕ) (x : ℤ) :=
+  m + (W+2) + 1 + 1 + (n*n*(W+1)+1) + (n+1) + (enc (W+1) x).count true + bad W x
+
+theorem checkTicks_le {n W m : ℕ} (hm : m ≤ Det.detCost n W) (x : ℤ) :
+    checkTicks n W m x ≤ checkCost n W := by
+  have h := List.count_le_length (a := true) (l := enc (W+1) x)
+  rw [enc_length] at h
+  unfold checkTicks checkCost bad
+  split <;> omega
+
+/-- Expose the actual time m of the determinant run, including its
+odometer. No assumption about the sign or nonvanishing of the word. -/
+theorem check_exact (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List Bool)}
     {s : Store K} (hs : Frame r M c W tbl s) {n : ℕ} (hn : 0 < n) {A : ℕ → ℕ → ℤ}
     (hsz : s (r (.det .size)) = unary n) (ht : s (r (.det .tab)) = (Det.records n W A).flatten) :
-    RunsLE (check r) s
+    ∃ m ≤ Det.detCost n W,
+    Runs (Det.detFlow (r ∘ Reg.det)) s
+      (s[r (.det .acc) ↦ enc (W+1) (Matrix.of fun i j : Fin n => A i j).det]) m ∧
+    Runs (check r) s
       (s[r (.det .tab) ↦ []][r (.det .size) ↦ []]
         [r .Bad ↦ unary (bad W (Matrix.of fun i j : Fin n => A i j).det) ++ s (r .Bad)])
-      (checkCost n W) := by
+      (checkTicks n W m (Matrix.of fun i j : Fin n => A i j).det) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have ne : ∀ {a b : Reg}, a ≠ b → r a ≠ r b := fun h e => h (hr e)
   obtain ⟨hD,h0⟩ := hs.det hsz ht
@@ -609,6 +631,8 @@ theorem check_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List B
   set d := (Matrix.of fun i j : Fin n => A i j).det with hd
   have c1 := Det.detFlow_runs (hr.comp det_injective) hn hD h0
   simp only [Function.comp_apply] at c1
+  obtain ⟨m, bound, det⟩ := c1
+  refine ⟨m, bound, det, ?_⟩
   have c2 := countOnes_runs (A := r (.det .acc)) (Z := r .Z) (ne (by decide)) (enc (W+1) d)
     (s := s[r (.det .acc) ↦ enc (W+1) d]) (by simp)
   have e2 : (s[r (.det .acc) ↦ enc (W+1) d])[r (.det .acc) ↦ []]
@@ -617,7 +641,7 @@ theorem check_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List B
     funext k
     chain_at k [r (.det .acc),r .Z]
   rw [e2] at c2
-  have c3 := flag_runs (Z := r .Z) (Bad := r .Bad) ((enc (W+1) d).count true)
+  have c3 := flag_exact (Z := r .Z) (Bad := r .Bad) ((enc (W+1) d).count true)
     (s := s[r .Z ↦ unary ((enc (W+1) d).count true)]) (by simp)
   have c4 := dropAll_eq (A := r .Z) (unary ((enc (W+1) d).count true))
     (s := (s[r .Z ↦ unary ((enc (W+1) d).count true)])[r .Bad ↦ unary (if (enc (W+1) d).count
@@ -631,16 +655,23 @@ theorem check_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List B
     (s := (((s[r .Z ↦ unary ((enc (W+1) d).count true)])[r .Bad ↦ unary (if (enc (W+1) d).count
       true = 0 then 1 else 0) ++ (s[r .Z ↦ unary ((enc (W+1) d).count true)]) (r .Bad)])
       [r .Z ↦ []])[r (.det .tab) ↦ []]) (by simp [hr',hsz])
-  refine (c1.seq ((c2.le le_rfl).seq (c3.seq ((c4.le le_rfl).seq ((c5.le le_rfl).seq
-    (c6.le le_rfl)))))).congr rfl ?_ ?_
+  refine (det.seq (c2.seq (c3.seq (c4.seq (c5.seq c6))))).congr ?_ ?_
   · funext k
     simp only [bad]
     chain_at k [r .Z,r .Bad,r (.det .tab),r (.det .size)]
-  · have h1 := List.count_le_length (a := true) (l := enc (W+1) d)
-    rw [enc_length] at h1
-    rw [length_flatten_records,length_unary,length_unary,enc_length]
-    unfold checkCost
+  · rw [length_flatten_records,length_unary,length_unary,enc_length]
+    unfold checkTicks bad
     omega
+
+theorem check_runs (hr : Function.Injective r) {M c W : ℕ} {tbl : List (List Bool)}
+    {s : Store K} (hs : Frame r M c W tbl s) {n : ℕ} (hn : 0 < n) {A : ℕ → ℕ → ℤ}
+    (hsz : s (r (.det .size)) = unary n) (ht : s (r (.det .tab)) = (Det.records n W A).flatten) :
+    RunsLE (check r) s
+      (s[r (.det .tab) ↦ []][r (.det .size) ↦ []]
+        [r .Bad ↦ unary (bad W (Matrix.of fun i j : Fin n => A i j).det) ++ s (r .Bad)])
+      (checkCost n W) := by
+  obtain ⟨_, le, _, run⟩ := check_exact hr hs hn hsz ht
+  exact run.le (checkTicks_le le _)
 
 theorem emptyCode_ne {A : K} {s : Store K} (h : s A ≠ []) :
     execute (emptyCode A) s = (some false,s) := by

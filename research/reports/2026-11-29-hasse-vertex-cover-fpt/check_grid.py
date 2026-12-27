@@ -24,6 +24,9 @@ def check_source():
         ("GridFilter", "gridRound", ".seq (addB g) (.seq (Minor.minors fun x => g (.minor x)) "
          "(.seq (mark (g (.minor .Bad)) (g .Mask)) (dropAll (g (.minor .Bad)))))"),
         ("GridFilter", "mark", ".test (emptyCode Z) (put A true) (put A false)"),
+        ("MinorBuild", "checkTicks", "m + (W+2) + 1 + 1 + (n*n*(W+1)+1) + (n+1) + "
+         "(enc (W+1) x).count true + bad W x"),
+        ("MinorBuild", "bad", "if (enc (W+1) x).count true = 0 then 1 else 0"),
         ("MinorBuild", "check", ".seq (Det.detFlow (r ∘ Reg.det)) "
          "(.seq (countOnes (r (.det .acc)) (r .Z)) "
          "(.seq (.test (emptyCode (r .Z)) (put (r .Bad) true) .nop) "

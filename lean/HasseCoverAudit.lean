@@ -1081,8 +1081,11 @@ open Lean
 #print axioms HasseCounting.Stack.Minor.pushOne_avoids
 #print axioms HasseCounting.Stack.Minor.constCol_runs
 #print axioms HasseCounting.Stack.Minor.countOnes_runs
+#print axioms HasseCounting.Stack.Minor.flag_exact
 #print axioms HasseCounting.Stack.Minor.flag_runs
 #print axioms HasseCounting.Stack.Minor.length_flatten_records
+#print axioms HasseCounting.Stack.Minor.checkTicks_le
+#print axioms HasseCounting.Stack.Minor.check_exact
 #print axioms HasseCounting.Stack.Minor.check_runs
 #print axioms HasseCounting.Stack.Minor.emptyCode_ne
 #print axioms HasseCounting.Stack.Minor.ulist_ne_nil
