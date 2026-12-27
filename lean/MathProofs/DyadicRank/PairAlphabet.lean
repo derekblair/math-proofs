@@ -78,11 +78,14 @@ namespace DyadicRank.Sieve.Pinned
 open Tape.Formula Tape.Ram
 variable {n : ℕ}
 
-theorem segment_alphabet (N : Fin n → List (Fin n)) (p : ℕ) (t : Fin n × Fin n) :
-    SimpleCode (emit (3*p+1) (pairFormula N p t) 0) := by
-  apply simple_emit
+theorem pair_simple (N : Fin n → List (Fin n)) (p : ℕ) (t : Fin n × Fin n) :
+    SimpleFormula (pairFormula N p t) := by
   exact ⟨⟨True.intro,True.intro⟩,
     simple_inject (allowed N t.1 t.2) p (middleInputs n p) (fun _ _ => True.intro)⟩
+
+theorem segment_alphabet (N : Fin n → List (Fin n)) (p : ℕ) (t : Fin n × Fin n) :
+    SimpleCode (emit (3*p+1) (pairFormula N p t) 0) :=
+  simple_emit _ _ _ (pair_simple N p t)
 
 theorem segment_room (N : Fin n → List (Fin n)) (p : ℕ) (t : Fin n × Fin n) :
     (pairFormula N p t).size < depthLimit n p := by

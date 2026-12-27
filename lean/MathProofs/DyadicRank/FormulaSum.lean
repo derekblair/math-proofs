@@ -11,27 +11,29 @@ def collect (f : V → Formula I) : List V → Formula I
   | [] => .lit 0
   | j::js => .node false (collect f js) (f j)
 
+theorem value_collect (x : I → R) (f : V → Formula I) (js : List V) :
+    value x (collect f js) = (js.map fun j => value x (f j)).sum := by
+  induction js with
+  | nil => simp [collect,value]
+  | cons j js ih => simp [collect,value,ih,add_comm]
+
+theorem size_collect (f : V → Formula I) (js : List V) :
+    (collect f js).size = 1 + (js.map fun j => (f j).size + 1).sum := by
+  induction js with
+  | nil => rfl
+  | cons j js ih =>
+    simp only [collect,size,ih,List.map_cons,List.sum_cons]
+    omega
+
 def gather (s : Finset V) (f : V → Formula I) := collect f s.toList
 
 theorem value_gather (x : I → R) (s : Finset V) (f : V → Formula I) :
     value x (gather s f) = ∑ j ∈ s, value x (f j) := by
-  have aux (js : List V) :
-      value x (collect f js) = (js.map fun j => value x (f j)).sum := by
-    induction js with
-    | nil => simp [collect,value]
-    | cons j js ih => simp [collect,value,ih,add_comm]
-  rw [gather,aux,sum_map_toList]
+  rw [gather,value_collect,sum_map_toList]
 
 theorem size_gather (s : Finset V) (f : V → Formula I) :
     (gather s f).size = 1 + ∑ j ∈ s, ((f j).size + 1) := by
-  have aux (js : List V) :
-      (collect f js).size = 1 + (js.map fun j => (f j).size + 1).sum := by
-    induction js with
-    | nil => rfl
-    | cons j js ih =>
-      simp only [collect,size,ih,List.map_cons,List.sum_cons]
-      omega
-  rw [gather,aux,sum_map_toList]
+  rw [gather,size_collect,sum_map_toList]
 
 theorem size_gather_le (s : Finset V) (f : V → Formula I) (d : ℕ)
     (h : ∀ j, (f j).size ≤ d) : (gather s f).size ≤ 1+s.card*(d+1) := by
