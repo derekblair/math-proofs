@@ -38,6 +38,8 @@ import HasseEdgeClock
 import HasseEdgePredictions
 import HasseAntichainDrain
 import HasseEntryResult
+import HasseEntrySquare
+import HasseHeaderWalk
 import HasseEdgeMinors
 import HasseEdgeMasks
 import HasseEdgeVisitData
@@ -1592,6 +1594,67 @@ def chargedDrain (trial : ℕ → Option Segment.Schedule) (ticks answer : ℕ) 
     w.last == ticks && w.word == encodeCount answer && w.cuts.isEmpty
   (trial (ticks-1)).isNone && finish ticks && finish (ticks+7)
 
+/-- Detect precisely the instructions which empty the second factor.
+Recording lengths only at these edges avoids rescanning a long word
+at each transition. The timestamp is relative to interpolation entry. -/
+structure WidthEvents where
+  time : ℕ
+  falls : List (ℕ × ℕ)
+
+def widthEdges (start : ℕ) : Segment.PairedWatch WidthEvents := fun z pre post =>
+  let now := z.time+1
+  if decide (now > start) && !(pre.stk (slot .c)).isEmpty && (post.stk (slot .c)).isEmpty then
+    ⟨now, (now, (post.stk (slot .d)).length) :: z.falls⟩
+  else ⟨now, z.falls⟩
+
+def unaryIs (bs : List Bool) (n : ℕ) : Bool := bs.length == n && bs.all id
+
+def squareStore (I : Input) (rows : ℕ) (s : Store Bus) : Bool :=
+  let n := I.n
+  let x := 66283*(n+1)
+  let old := Replay.store (Segment.callCells I (Segment.firstCut I))
+  let good : Bus → Bool
+    | .work (.reg .grid) => unaryIs (s (slot .grid)) (n+49)
+    | .work (.reg .mask) => unaryIs (s (slot .mask)) (n+49)
+    | .work (.reg .base) => unaryIs (s (slot .base)) 66283
+    | .work (.reg .a) => unaryIs (s (slot .a)) (n+1)
+    | .work (.reg .b) => unaryIs (s (slot .b)) (x-rows)
+    | .work (.reg .c) => unaryIs (s (slot .c)) x
+    | .work (.reg .d) => unaryIs (s (slot .d)) (x*rows)
+    | .work (.reg .save) => unaryIs (s (slot .save)) rows
+    | k => s k == old k
+  decide (∀ k, good k = true)
+
+/-- Stop at the first depletion of c, then resume at the empty
+test. Inspect the complete store after two rows. Separately run
+the adaptive controller to halt, without a budget or any pause. -/
+def checkSingleSteps : IO Unit := do
+  for n in List.range 6 do
+    let I := antichainInput n
+    let x := 66283*(n+1)
+    let setup := Segment.squareAt n 0
+    let first := setup+x+1
+    let f := widthEdges setup
+    let cut := Segment.scanEntry I f ⟨0, []⟩ first
+    let mid := Replay.store cut.2.2
+    unless cut.2.1.isSome && cut.1.1 == first && cut.1.2.falls == [(first,x)] &&
+        mid (slot .c) == [] && unaryIs (mid (slot .tmp)) x && mid (slot .save) == unary 1 do
+      throw <| IO.userError s!"first square depletion on {n} labels"
+    let stop := Segment.squareAt n 2
+    let r := Replay.scan pairedCode (Replay.meter f) (stop-first) cut.1 cut.2.1 cut.2.2
+    let s := Replay.store r.2.2
+    let [(j,y), (i,z)] := r.1.2.falls
+      | throw <| IO.userError "expected two depletion events"
+    unless r.2.1.isSome && r.1.1 == stop && r.1.2.time == stop &&
+        i == first && j == first+2*x+3 && z == x && y == 2*x && squareStore I 2 s do
+      throw <| IO.userError s!"resumed square on {n} labels"
+    let a := Segment.walkAdaptive I (fun hits pre post =>
+      if pre.l.isSome && post.l.isNone then hits+1 else hits) (0 : ℕ)
+    unless a.1 == (Segment.antichainAdaptive n, 1) && a.2.1.isNone &&
+        Replay.accepts (0, a.2) (encodeCount n.factorial) do
+      throw <| IO.userError s!"single-pass adaptive halt on {n} labels"
+    IO.println s!"Steps n {n} setup {setup} empty {i},{j} live {r.1.1} product {(s (slot .d)).length} adaptive {a.1.1} count {n.factorial}."
+
 /-- Run the actual prefix once per input. Read back its scale and mask,
 then check every sample in record order against the independent log.
 Repeat only the short continuation for the three boundary probes. -/
@@ -1666,6 +1729,7 @@ def checkDrains : IO Unit := do
     IO.println s!"FullDrain n {I.n} outside {price} visits {w.cuts.length} index {d.index} subtotal {d.acc} last {w.last} count {answer}."
 
 def compareSegments : IO Unit := do
+  checkSingleSteps
   checkEntries
   checkDrains
   checkEdgeInspections

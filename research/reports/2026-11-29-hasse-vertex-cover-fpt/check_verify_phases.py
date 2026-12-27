@@ -724,6 +724,18 @@ class ReceiptTests(TestCase):
         with self.assertRaises(ValueError):
             check("", [])
 
+    def test_step_predictions(self):
+        model = run_path(str(Path(__file__).with_name("check_steps.py")))
+        rows = list(model["predictions"]())
+        self.assertEqual(rows[0], "Steps n 0 setup 1622371 empty 1688655,1821224 live 1887509 "
+                                  "product 132566 adaptive 168 count 1.")
+        self.assertEqual(rows[-1], "Steps n 5 setup 3163606 empty 3561305,4356704 live 4754404 "
+                                   "product 795396 adaptive 13978 count 120.")
+        self.check_formula_rows("Steps", rows, count=6)
+        for old, new in [("1821224", "1821223"), ("132566", "132565"), ("adaptive 168", "adaptive 169")]:
+            with self.assertRaises(ValueError):
+                driver["check_formulas"]("\n".join(rows).replace(old, new), "Steps", rows, count=6)
+
     def test_entry_predictions(self):
         model = run_path(str(Path(__file__).with_name("check_entry.py")))
         rows = list(model["predictions"]())
