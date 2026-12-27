@@ -163,8 +163,11 @@ def produce(tree, b, v, s, m, stats, scan_table=None):
                     # for each left key, even when the right side is empty.
                     side = ("right" if states else "left") if len(sub) == 2 else op[0]
                     rows = scan_table(b, side, rows)
-                return unary(len(rows)) + b"".join(
-                    group(todo[1:], states+(key,)) for key in rows)
+                actions, count = bytearray(), 0
+                for key in rows:
+                    actions.extend(group(todo[1:], states+(key,)))
+                    count += 1
+                return unary(count) + actions
             choices = list(trials(b, op, states, stats))
             stats["empty groups"] += not choices
             result = bytearray(unary(len(choices)))

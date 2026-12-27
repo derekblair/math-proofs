@@ -27,9 +27,10 @@ theorem lengths (us : List (State b)) (good : ∀ u ∈ us, Good u) :
     simp only [pack,checks,List.length_cons,List.length_append,Nat.succ_mul]
     omega
 
-theorem stage_cost (us : List (State b)) (good : ∀ u ∈ us, Good u) :
-    (stage us).traffic ≤ (us.length+1) * transfers b ∧
-    (stage us).control ≤ (us.length+1) * decisions b := by
+theorem stage_cost {α : Type} (step : State b → α → α) (init : α)
+    (us : List (State b)) (good : ∀ u ∈ us, Good u) :
+    (stage step init us).traffic ≤ (us.length+1) * transfers b ∧
+    (stage step init us).control ≤ (us.length+1) * decisions b := by
   obtain ⟨bits,tests⟩ := lengths us good
   have pos : 1 ≤ decisions b := by unfold decisions; omega
   rw [transfers,mul_left_comm (us.length+1) 2]

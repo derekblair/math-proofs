@@ -30,29 +30,56 @@ theorem batches_bound (xs : List (State b)) (step : State b → Tally (BranchGro
     simp only [Scanned,batches,List.map_cons,List.sum_cons] at head tail ⊢
     exact ScanBudget.add head tail
 
-/-- The same reader handles the outer and inner tables. Each invocation
-stages its own whole list, even if it contributes no actions. -/
+/-- Keep an action group even when the decoded row emits no states. -/
+def prependBatch (step : State b → Tally (BranchGroup b α)) (x : State b)
+    (tail : Tally (BranchGroup b (List α))) : Tally (BranchGroup b (List α)) :=
+  let h := step x
+  ⟨⟨h.value.states ++ tail.value.states,h.value.actions :: tail.value.actions,
+    h.value.visits + tail.value.visits⟩,h.gates + tail.gates,
+    h.traffic + tail.traffic,h.control + tail.control⟩
+
+def emptyBatch (b : ℕ) (α : Type) : Tally (BranchGroup b (List α)) :=
+  ⟨⟨[],[],0⟩,0,0,0⟩
+
+theorem fold_batches (xs : List (State b)) (step : State b → Tally (BranchGroup b α)) :
+    xs.foldr (prependBatch step) (emptyBatch b α) = batches xs step := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    change prependBatch step x (xs.foldr (prependBatch step) (emptyBatch b α)) = _
+    rw [ih]
+    simp only [prependBatch,batches,List.map_cons,List.flatMap_cons,List.sum_cons]
+
+/-- Feed the actions directly from the reader. The list-based batches
+serve as the reference for output order, multiplicity and all charges. -/
 def scanBatches (xs : List (State b)) (step : State b → Tally (BranchGroup b α)) :
     Tally (BranchGroup b (List α)) :=
-  let r := TableTape.stage xs
-  let z := batches r.value step
+  let r := TableTape.stage (prependBatch step) (emptyBatch b α) xs
+  let z := r.value
   ⟨z.value,z.gates,r.traffic+z.traffic,r.control+z.control⟩
+
+theorem scanBatches_eq (xs : List (State b)) (step : State b → Tally (BranchGroup b α)) :
+    let z := batches xs step
+    let bits := (TableTape.pack xs).length
+    scanBatches xs step =
+      ⟨z.value,z.gates,(bits+bits)+z.traffic,TableTape.checks xs+z.control⟩ := by
+  simp only [scanBatches,TableTape.stage_eq,fold_batches]
 
 theorem scanBatches_value (xs : List (State b)) (step : State b → Tally (BranchGroup b α)) :
     (scanBatches xs step).value = across xs (fun x => (step x).value) := by
-  simp only [scanBatches,TableTape.stage_eq,batches_value]
+  simp only [scanBatches_eq,batches_value]
 
 theorem scanBatches_bound (xs : List (State b)) (step : State b → Tally (BranchGroup b α))
     {inner : ℕ} (good : ∀ x ∈ xs, Good x) (len : xs.length ≤ states b)
     (ok : ∀ x, Good x → Scanned inner (step x)) :
     Scanned (TableTape.positions b inner) (scanBatches xs step) := by
   have data := batches_bound xs step good ok
-  obtain ⟨bits,tests⟩ := TableTape.stage_cost xs good
+  obtain ⟨bits,tests⟩ := TableTape.stage_cost (prependBatch step) (emptyBatch b α) xs good
   have cap : xs.length+1 + xs.length*inner ≤ TableTape.positions b inner :=
     Nat.add_le_add (Nat.add_le_add_right len 1) (Nat.mul_le_mul_right inner len)
   unfold Scanned at data ⊢
   apply ScanBudget.mono cap
-  simp only [scanBatches,TableTape.stage_eq,ScanBudget,add_mul] at data bits tests ⊢
+  simp only [scanBatches_eq,TableTape.stage_eq,ScanBudget,add_mul] at data bits tests ⊢
   omega
 
 theorem single_bound (xs : List (State b)) (step : State b → Tally (BranchGroup b α))
@@ -68,7 +95,7 @@ theorem pair_bound (xs ys : List (State b)) (step : State b → State b → Tall
     (ok : ∀ x y, Good x → Good y → Within (step x y)) :
     Scanned (TableTape.nodeLimit b) (scanBatches xs fun x => scanBatches ys (step x)) :=
   ScanBudget.mono (TableTape.joint_limit b)
-    (scanBatches_bound xs _ gx lx fun x hx =>
+    (scanBatches_bound xs (fun x => scanBatches ys (step x)) gx lx fun x hx =>
       scanBatches_bound ys (step x) gy ly fun y hy => (ok x y hx hy).scanned)
 
 def close (gates visits extra bits control : ℕ) (gs : Tally (BranchGroup b α))
@@ -90,6 +117,8 @@ theorem close_bound {gates visits extra bits control slots : ℕ} {gs : Tally (B
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.batches_value
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.batches_bound
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.fold_batches
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanBatches_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanBatches_value
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanBatches_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.single_bound

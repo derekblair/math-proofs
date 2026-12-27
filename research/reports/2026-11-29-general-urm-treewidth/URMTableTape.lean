@@ -52,23 +52,35 @@ theorem split (xs : List Bool) (ok : Prefix b (true::xs)) :
     rw [(List.cons.inj h).2,fetch_key]
     exact ⟨⟨u,rfl⟩,us,tail,rfl⟩
 
-/-- Only the bit string and bag capacity are data. Each fetch reads
-its own two tags before choosing the projections for this row. -/
-def scan (b : ℕ) : (xs : List Bool) → Prefix b xs → CodeGen.Decoded (State b)
-  | [], _ => ⟨[],[],0,0⟩
-  | false::xs, _ => ⟨[],xs,1,1⟩
+structure Result (α : Type) where
+  value : α
+  rest : List Bool
+  reads : ℕ
+  control : ℕ
+
+variable {α : Type}
+
+/-- Fold directly over the tagged tape. Each fetch reads its own two
+tags before choosing the projections. The caller supplies the action
+on a row, with no table length or intermediate list of decoded rows. -/
+def scan (b : ℕ) (step : State b → α → α) (init : α) :
+    (xs : List Bool) → Prefix b xs → Result α
+  | [], _ => ⟨init,[],0,0⟩
+  | false::xs, _ => ⟨init,xs,1,1⟩
   | true::xs, ok =>
     let h := (payloadField b).read xs
     let valid := split xs ok
-    let t := scan b h.rest valid.2
-    ⟨asState h.value valid.1 :: t.codes,t.rest,t.reads+h.reads+1,
+    let t := scan b step init h.rest valid.2
+    ⟨step (asState h.value valid.1) t.value,t.rest,t.reads+h.reads+1,
       t.control+tagChecks h.value+1⟩
 termination_by xs _ => xs.length
 decreasing_by exact fetch_shorter b xs
 
+variable (step : State b → α → α) (init : α)
+
 theorem scan_eq (us : List (State b)) (tail xs : List Bool) (ok : Prefix b xs)
     (eq : xs = pack us ++ tail) :
-    scan b xs ok = ⟨us,tail,(pack us).length,checks us⟩ := by
+    scan b step init xs ok = ⟨us.foldr step init,tail,(pack us).length,checks us⟩ := by
   induction us generalizing xs with
   | nil =>
     change xs = false::tail at eq
@@ -88,30 +100,39 @@ theorem scan_eq (us : List (State b)) (tail xs : List Bool) (ok : Prefix b xs)
     have count : h.reads = (encodeKey u).length := congrArg Readout.reads read
     have more := ih h.rest good.2 suffix
     rw [scan]
-    change CodeGen.Decoded.mk (asState h.value good.1 ::
-      (scan b h.rest good.2).codes) (scan b h.rest good.2).rest
-      ((scan b h.rest good.2).reads+h.reads+1)
-      ((scan b h.rest good.2).control+tagChecks h.value+1) = _
+    change Result.mk (step (asState h.value good.1)
+      (scan b step init h.rest good.2).value) (scan b step init h.rest good.2).rest
+      ((scan b step init h.rest good.2).reads+h.reads+1)
+      ((scan b step init h.rest good.2).control+tagChecks h.value+1) = _
     rw [more,head,count,value,pack,checks,List.length_cons,List.length_append,
-      Nat.add_comm (encodeKey u).length]
+      Nat.add_comm (encodeKey u).length] <;> rfl
 
 /-- Stage the child table separately from any per-proposal streams.
 The correctness proof for the writer supplies only a prefix property. -/
-def stage (us : List (State b)) : Tally (List (State b)) :=
+def stage (us : List (State b)) : Tally α :=
   let w := emit [] (pack us)
-  let r := scan b w.1 ⟨us,[],by rw [emit_spec]⟩
-  ⟨r.codes,0,w.2+r.reads,r.control⟩
+  let r := scan b step init w.1 ⟨us,[],congrArg Prod.fst (emit_spec [] (pack us))⟩
+  ⟨r.value,0,w.2+r.reads,r.control⟩
 
 theorem stage_eq (us : List (State b)) :
-    stage us = ⟨us,0,(pack us).length+(pack us).length,checks us⟩ := by
+    stage step init us = ⟨us.foldr step init,0,(pack us).length+(pack us).length,checks us⟩ := by
   let w := emit [] (pack us)
   have eq : w.1 = pack us ++ [] := congrArg Prod.fst (emit_spec [] (pack us))
   have len : w.2 = (pack us).length := congrArg Prod.snd (emit_spec [] (pack us))
-  have read := scan_eq us [] w.1 ⟨us,[],eq⟩ eq
+  have read := scan_eq step init us [] w.1 ⟨us,[],eq⟩ eq
   unfold stage
-  change Tally.mk (scan b w.1 ⟨us,[],eq⟩).codes 0
-    (w.2+(scan b w.1 ⟨us,[],eq⟩).reads) (scan b w.1 ⟨us,[],eq⟩).control = _
+  change Tally.mk (scan b step init w.1 ⟨us,[],eq⟩).value 0
+    (w.2+(scan b step init w.1 ⟨us,[],eq⟩).reads) (scan b step init w.1 ⟨us,[],eq⟩).control = _
   rw [read,len]
+
+theorem recover (us : List (State b)) (tail : List Bool) :
+    scan b List.cons [] (pack us ++ tail) ⟨us,tail,rfl⟩ =
+      ⟨us,tail,(pack us).length,checks us⟩ := by
+  have same : us.foldr List.cons [] = us := by
+    induction us with
+    | nil => rfl
+    | cons u us ih => exact congrArg (List.cons u) ih
+  rw [scan_eq List.cons [] us tail (pack us ++ tail) ⟨us,tail,rfl⟩ rfl,same]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.fetch_key
@@ -120,3 +141,4 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Tab
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.split
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.scan_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.stage_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.recover

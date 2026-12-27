@@ -46,17 +46,15 @@ def read(b, data, stats):
             count += 1
         return count
 
-    rows = []
     while test("markers"):
         n, m = unary(), unary()
         d = max(7*b+1, b+n+m+1).bit_length()
         end = pos+admission.row_width(b, m, d)
         _, row = admission.parse_child(b, m, d, data[pos:end])
         assert keys.radix.slots.ghosts(row[1]) == set(range(-n, 0))
-        rows.append(row)
         pos = end
+        yield row
     stats["reads"] += pos
-    return rows, data[pos:]
 
 
 def reference(row):
@@ -69,8 +67,11 @@ def scan(b, side, rows, totals, suffix=admission.SUFFIX):
     tape = write(b, rows)
     assert tape == b"".join(bytes([1])+reference(row) for row in rows)+bytes([0])
     counts = Counter(scans=1, writes=len(tape), rows=len(rows))
-    recovered, rest = read(b, memoryview(tape+suffix), counts)
-    assert rest == suffix and recovered == rows
+    data = memoryview(tape+suffix)
+    for row, expected in zip(read(b, data, counts), rows, strict=True):
+        assert row == expected
+        yield row
+    assert data[counts["reads"]:] == suffix
     assert counts["reads"] == counts["writes"] <= 1+len(rows)*(keys.key_limit(b)+1)
     assert counts["markers"] == len(rows)+1
     assert counts["tags"] == sum(len(keys.radix.slots.ghosts(es))+len(es)+2 for _, es in rows)
@@ -79,7 +80,6 @@ def scan(b, side, rows, totals, suffix=admission.SUFFIX):
         totals["table "+name] += count
     totals[side+" scans"] += 1
     totals[side+" rows"] += len(rows)
-    return recovered
 
 
 def main():
@@ -93,12 +93,12 @@ def main():
         for suffix in product((0, 1), repeat=k):
             tail = bytes(suffix)
             for rows in ([], [empty], [empty, empty]):
-                scan(0, "zero", rows, stats, tail)
+                assert list(scan(0, "zero", rows, stats, tail)) == rows
             for rows in fixtures:
-                scan(1, "unary", rows, stats, tail)
+                assert list(scan(1, "unary", rows, stats, tail)) == rows
             for left, right in product(fixtures, repeat=2):
                 # Preserve the outer group even if its list of actions is empty.
-                groups = [(x, scan(1, "right", right, stats, tail))
+                groups = [(x, list(scan(1, "right", right, stats, tail)))
                           for x in scan(1, "left", left, stats, tail)]
                 assert groups == [(x, right) for x in left]
     assert stats["right scans"] == stats["left rows"]
