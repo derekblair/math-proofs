@@ -41,7 +41,7 @@ theorem arrayFee_le (code : List (Block p)) (js : List (Parcel n))
   have hl : L+1 ≤ readRate L := by unfold readRate; omega
   have hu : loops code * jobSpace js ≤ instructions code js := by
     obtain ⟨ha,hb⟩ := loops_le code
-    rw [jobSpace,Nat.mul_add,instructions_eq]
+    rw [jobSpace,Nat.mul_add,instructions]
     exact Nat.add_le_add (Nat.mul_le_mul_right _ ha) (Nat.mul_le_mul_right _ hb)
   rw [arrayFee_eq code js h]
   refine le_trans ?_ (Nat.mul_le_mul_right _ hu)

@@ -11,20 +11,22 @@ variable {n p : ℕ}
 def imageTotal (js : List (Parcel n)) := (js.map fun j => j.2.size).sum
 def jobSpace (js : List (Parcel n)) := js.length + imageTotal js
 
+/-- Compute the allowance from lengths alone. Pricing the instructions
+does not run an additional scan through the arrays. -/
 def instructions (code : List (Block p)) (js : List (Parcel n)) :=
-  (js.map fun j => stream count code j 0).sum
+  code.length*js.length + slope code*imageTotal js
 
 def reads (code : List (Block p)) (js : List (Parcel n)) :=
   js.length + instructions code js + loops code * jobSpace js
 
 theorem instructions_eq (code : List (Block p)) (js : List (Parcel n)) :
-    instructions code js = code.length*js.length + slope code*imageTotal js := by
+    instructions code js = (js.map fun j => stream count code j 0).sum := by
   unfold instructions imageTotal
   induction js with
   | nil => simp
   | cons j js ih =>
-    rw [List.map_cons,List.sum_cons,stream_count,ih,List.length_cons,
-      List.map_cons,List.sum_cons,Nat.mul_succ,Nat.mul_add]
+    rw [List.length_cons,List.map_cons,List.sum_cons,List.map_cons,List.sum_cons,
+      stream_count,← ih,Nat.mul_succ,Nat.mul_add]
     omega
 
 theorem reads_le (code : List (Block p)) (js : List (Parcel n)) :
@@ -32,7 +34,7 @@ theorem reads_le (code : List (Block p)) (js : List (Parcel n)) :
   obtain ⟨hl,hr⟩ := loops_le code
   have h := Nat.add_le_add (Nat.mul_le_mul_right js.length hl)
     (Nat.mul_le_mul_right (imageTotal js) hr)
-  rw [reads,jobSpace,Nat.mul_add,instructions_eq]
+  rw [reads,jobSpace,Nat.mul_add,instructions]
   omega
 
 theorem jobSpace_turn (js : List (Job n)) : jobSpace (js.map turn) =
@@ -42,7 +44,7 @@ theorem jobSpace_turn (js : List (Job n)) : jobSpace (js.map turn) =
 
 theorem instructions_turn (p : ℕ) (js : List (Job n)) :
     instructions (program p) (js.map turn) = ((trees p js).map Tape.Formula.size).sum := by
-  simp only [instructions,trees,List.map_map,Function.comp_def,program_eq,visit_count,zero_add]
+  simp only [instructions_eq,trees,List.map_map,Function.comp_def,program_eq,visit_count,zero_add]
 
 end DyadicRank.Sieve.Pinned.Discovery.Template
 
