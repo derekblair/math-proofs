@@ -59,13 +59,9 @@ private theorem short_point (t : ℕ) :
   have mask (j : ℕ) := bounds (unrank 2 16 (2^16-1-j))
   exact ⟨Finset.sum_le_sum fun j _ => (mask j).1, Finset.sum_le_sum fun j _ => (mask j).2⟩
 
-private theorem edge_short (t : ℕ) (ht : t ≤ 60555271) (d : ℕ) :
-    edgeVisits t (inspection (320+d)) =
-      d * edgeVisits t negative + edgeVisits t (inspection 320) := by
-  rw [Nat.add_comm (d * _)]
-  unfold edgeVisits
-  refine visitsSum_widen_of_range ?_ d
-  intro w
+theorem edge_word_range {t : ℕ} (ht : t ≤ 60555271) (w : List ℕ) :
+    ∀ x ∈ roundValues (pt (acceptZ 2) powerZ t) 10 6 w,
+      -(2:ℤ)^320 ≤ x ∧ x < (2:ℤ)^320 := by
   refine roundValues_range_of_size (u := 5) (edge_entries ht) (by decide) (by decide) w ?_
   intro same
   have partition := partition_length w 10 6
@@ -75,6 +71,13 @@ private theorem edge_short (t : ℕ) (ht : t ≤ 60555271) (d : ℕ) :
     rw [List.length_eq_zero_iff.mp eq] at hk
     simp at hk
   omega
+
+private theorem edge_short (t : ℕ) (ht : t ≤ 60555271) (d : ℕ) :
+    edgeVisits t (inspection (320+d)) =
+      d * edgeVisits t negative + edgeVisits t (inspection 320) := by
+  rw [Nat.add_comm (d * _)]
+  unfold edgeVisits
+  exact visitsSum_widen_of_range (edge_word_range ht) d
 
 /-- Exact contribution of the replicated sign bits, leaving a fixed
 321-bit inspection sum, including zero pushes and drains. -/
