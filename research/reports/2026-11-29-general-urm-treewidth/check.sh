@@ -328,6 +328,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableTagWriter \
         URMTableTagFields \
         URMTableRawFetch \
+        URMTableRelay \
         URMTableChildTurn \
         URMTableProbeSplit \
         URMTableProbe \
