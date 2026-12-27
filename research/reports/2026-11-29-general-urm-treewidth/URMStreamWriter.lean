@@ -29,7 +29,7 @@ def blank : Frame := ⟨literal [],literal []⟩
 def unitFrame (w : Writer) : Frame := ⟨literal [true],w⟩
 def cat (x y : Frame) : Frame :=
   ⟨before x.marks y.marks,before x.bodies y.bodies⟩
-def seal (x : Frame) : Writer := before x.marks (before (literal [false]) x.bodies)
+def closeFrame (x : Frame) : Writer := before x.marks (before (literal [false]) x.bodies)
 
 variable {α : Type}
 
@@ -40,23 +40,23 @@ theorem frame_append (p : Codec α) (xs ys : List α) :
     cat (frame p xs) (frame p ys) = frame p (xs ++ ys) := by
   simp only [cat,frame,before_literal,List.map_append,List.flatMap_append]
 
-theorem seal_frame (p : Codec α) (xs : List α) :
-    seal (frame p xs) = literal ((series p).write xs) := by
+theorem close_frame (p : Codec α) (xs : List α) :
+    closeFrame (frame p xs) = literal ((series p).write xs) := by
   have marks (us : List α) (tail : List Bool) :
       (us.map fun _ => true) ++ (false::tail) = tag us.length tail := by
     induction us with
     | nil => rfl
     | cons a us ih => simp only [List.map_cons,List.cons_append,List.length_cons,tag,ih]
-  simp only [seal,frame,before_literal,List.cons_append,List.nil_append,marks,series]
+  simp only [closeFrame,frame,before_literal,List.cons_append,List.nil_append,marks,series]
 
 theorem unit_frame (p : Codec α) (a : α) :
     unitFrame (literal (p.write a)) = frame p [a] := by
   simp [unitFrame,frame]
 
 theorem frame_cons (p : Codec α) (xs : List α) (xss : List (List α)) :
-    cat (unitFrame (seal (frame p xs))) (frame (series p) xss) =
+    cat (unitFrame (closeFrame (frame p xs))) (frame (series p) xss) =
       frame (series p) (xs::xss) := by
-  rw [seal_frame,unit_frame,frame_append] <;> rfl
+  rw [close_frame,unit_frame,frame_append] <;> rfl
 
 /-- The stack is built in the opposite direction to the script. The
 existence of a list of source rows is used only for the prefix proof. -/
@@ -100,7 +100,7 @@ theorem pushBoth_eq (xs ys : List (State b)) :
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.before_literal
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.frame_append
-#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.seal_frame
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.close_frame
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.unit_frame
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.frame_cons
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.pushKey_eq

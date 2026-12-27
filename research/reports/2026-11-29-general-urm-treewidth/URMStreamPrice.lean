@@ -103,8 +103,12 @@ theorem prepare_tests (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     (Q D : Finset (Sym2 V)) :
     let m := td.introEdges.card
     let n := Nat.log 2 m + 1 + B
-    (Forest.prepare t B td a Q D).control =
-      (produce n m (root t td)).control + scriptPrice (Linker.Template.source t B td) := by
+    let z := Forest.prepare t B td a Q D
+    let a₀ := produce n m (root t td)
+    let data := Linker.Template.source t B td
+    z.control = a₀.control + scriptPrice data ∧
+      z.value.result.value.visits = a₀.value.visits ∧
+      z.value.result.value.transfers = (tape data).length + (tape data).length := by
   let m := td.introEdges.card
   let n := Nat.log 2 m + 1 + B
   let data := Linker.Template.source t B td
@@ -116,13 +120,38 @@ theorem prepare_tests (valid : td.RootValid G t) (B : ℕ) (a : Input V)
   let bits := Linker.Allocation.namedInput B td a Q D
   let c := Linker.Allocation.readTree (d+1) td.nodeCount bits
   let y := Linker.Allocation.translate c.value (Linker.Allocation.blank (t+1) (d+1))
-  change (Forest.slotted t B td.nodeCount (Fintype.card V) m d
-    (Sequential.emit c.rest y.bits).1).control =
-    (produce n m (root t td)).control + scriptPrice data
+  let z := Forest.slotted t B td.nodeCount (Fintype.card V) m d (Sequential.emit c.rest y.bits).1
+  change z.control = (produce n m (root t td)).control + scriptPrice data ∧
+    z.value.value.visits = (produce n m (root t td)).value.visits ∧
+    z.value.value.transfers = (tape data).length + (tape data).length
   simp only [n,m] at eq
-  simp only [y,c,bits,d,n,m,Linker.Allocation.namedInput,Linker.Allocation.read_named,
-    Linker.Allocation.translate_root valid,Sequential.emit_spec,Forest.slotted,
-    read_root,write_eq,eq,link,linkNode_tests data td.nodeCount le]
+  refine ⟨?_,?_,?_⟩ <;>
+    simp only [z,y,c,bits,d,n,m,Linker.Allocation.namedInput,Linker.Allocation.read_named,
+      Linker.Allocation.translate_root valid,Sequential.emit_spec,Forest.slotted,
+      read_root,write_eq,eq,link,linkNode_tests data td.nodeCount le,
+      linkNode_prefix data td.nodeCount le]
+
+/-- Charge the actual preparation counters together. Each description
+bit gets two transfers and at most one branch, including all stops. -/
+theorem prepare_total (valid : td.RootValid G t) (B : ℕ) (a : Input V)
+    (Q D : Finset (Sym2 V)) :
+    let z := Forest.prepare t B td a Q D
+    let p := z.value.result.value
+    z.control + p.transfers ≤ p.visits * 7 +
+      td.nodeCount * TableTape.layerLimit (t+1) * TableTape.insertTests (t+1) +
+      3 * readLimit t B td := by
+  let m := td.introEdges.card
+  let n := Nat.log 2 m + 1 + B
+  have nodes : total (fun _ => 1) (openTree (root t td)) = td.nodeCount := by
+    rw [root,tree_eq]
+    exact schedule_nodes (unrestricted V) td (fun _ => (0 : Fin (t+1)))
+  have bound := (produce_bound n m (root t td)).2.2
+  rw [nodes] at bound
+  obtain ⟨tests,visits,traffic⟩ := prepare_tests valid B a Q D
+  have combine {u v x y d : ℕ} (h : u ≤ v) (i : x ≤ d) (j : y ≤ d) :
+      u+x+(y+y) ≤ v+3*d := by omega
+  simp only [tests,visits,traffic]
+  exact combine bound (source_tests t B td) (source_length t B td)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.list_tests
@@ -130,3 +159,4 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Str
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.round_trip
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.source_tests
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.prepare_tests
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.prepare_total

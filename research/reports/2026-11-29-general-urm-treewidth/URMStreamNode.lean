@@ -33,7 +33,7 @@ def node (gates visits extra bits control : ℕ) (gs : Tally (Batch b)) (head : 
     Tally (Node b) :=
   let g := gs.value.out
   let a := drainStack g.stack
-  let data := before head (before (seal g.raw) (seal g.actions))
+  let data := before head (before (closeFrame g.raw) (closeFrame g.actions))
   ⟨⟨a.value,data,gates+a.gates,visits+gs.value.visits⟩,
     extra+gs.gates,bits+gs.traffic+a.traffic,control+gs.control+a.control⟩
 
@@ -47,7 +47,7 @@ theorem node_eq {gates visits extra bits control : ℕ} {gs : Tally (BranchGroup
       (series p).write ys)) = literal (tape (make xs ys))) :
     node gates visits extra bits control (view p gs) head =
       reference (Forest.close gates visits extra bits control gs make) := by
-  simp only [node,view,block,drainStack_eq,seal_frame]
+  simp only [node,view,block,drainStack_eq,close_frame]
   rw [before_literal,ok] <;> rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream

@@ -1171,6 +1171,9 @@ dimensions and for all unary list lengths. The [round trip](URMStreamPrice.lean)
 preserves a suffix and identifies the exact control charge. Each
 charged bit is read once. On valid inputs the total is bounded by
 the description length and is independent of weights and masks.
+Thus the description costs at most three units per bit, including
+one write and one read. The control bound in `prepare_total` also
+covers the code loops, child scans and table collection.
 
 ### Projection, rank indices and local guards (PARTIAL, Lean UNVERIFIED)
 

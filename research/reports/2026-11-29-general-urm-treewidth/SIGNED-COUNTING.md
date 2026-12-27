@@ -1712,6 +1712,11 @@ $$
 \end{aligned}
 $$
 
+The two description transfers are already in the earlier bound.
+On a valid named input each costs exactly the length of the
+description. Combining them with the decisions gives the
+[bound](URMStreamPrice.lean) $7J_{\rm vis}+P_{\rm tab}(6b+4)+3T$.
+
 Forget and edge nodes scan their tables even though they have
 no code loops. For arbitrary inputs use the size of the decoded
 outline for $D$ in the table charge and the actual description

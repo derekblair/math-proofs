@@ -22,7 +22,7 @@ def merge (x y : Block b) : Block b :=
 
 /-- At a child boundary only the actions acquire another level.
 In particular an empty frame emits its own stop and a parent mark. -/
-def nest (x : Block b) : Block b := {x with actions := unitFrame (seal x.actions)}
+def nest (x : Block b) : Block b := {x with actions := unitFrame (closeFrame x.actions)}
 
 def block (p : Codec α) (xs : List (State b)) (ys : List α) : Block b :=
   ⟨stacked xs,frame (payloadField b) (xs.map payload),frame p ys⟩
