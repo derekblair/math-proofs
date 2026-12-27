@@ -987,6 +987,42 @@ example {V : Type} {r : V → V → Prop} (b : Finset (Node V))
 #print axioms HasseJump.five_lift
 #print axioms HasseJump.star_modulator_lift
 
+#check HasseJump.mem_doubleList
+#check HasseJump.pts_doubleList
+#check HasseJump.pts_liftWithDeletion
+#check HasseJump.copy_deleted
+#check HasseJump.copy_adj
+#check HasseJump.card_double_deletion
+#check HasseJump.ForestAfter.pull
+#check HasseJump.forest_relabel
+#check HasseJump.surviving_walk
+#check HasseJump.FiveAfter.pull
+#check HasseJump.coded_forest_iff
+#check HasseJump.coded_modulator
+#check HasseJump.feedback_le
+#check HasseJump.feedback_attained
+#check HasseJump.feedback_relabel
+#check HasseJump.feedback_pairs
+#check HasseJump.feedback_liftCode
+
+#print axioms HasseJump.mem_doubleList
+#print axioms HasseJump.pts_doubleList
+#print axioms HasseJump.pts_liftWithDeletion
+#print axioms HasseJump.copy_deleted
+#print axioms HasseJump.copy_adj
+#print axioms HasseJump.card_double_deletion
+#print axioms HasseJump.ForestAfter.pull
+#print axioms HasseJump.forest_relabel
+#print axioms HasseJump.surviving_walk
+#print axioms HasseJump.FiveAfter.pull
+#print axioms HasseJump.coded_forest_iff
+#print axioms HasseJump.coded_modulator
+#print axioms HasseJump.feedback_le
+#print axioms HasseJump.feedback_attained
+#print axioms HasseJump.feedback_relabel
+#print axioms HasseJump.feedback_pairs
+#print axioms HasseJump.feedback_liftCode
+
 end PairForestChecks
 
 section ModulatorChecks
@@ -4097,5 +4133,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 405 || decls == 0 then throwError "Expected 405 project modules, found {mods}"
+  if mods != 406 || decls == 0 then throwError "Expected 406 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
