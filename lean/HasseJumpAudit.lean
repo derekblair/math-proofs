@@ -2634,6 +2634,122 @@ example (M : CostModel) : PTS M Extrema.Program.report ∧ PTS M Slots.Packets.r
 
 end ExpressionProgramAudit
 
+section PackedAudit
+open HasseJump.Clique
+
+/-! ### Tranche 43. Binary extraction from prepared grids (unverified) -/
+
+#check CountProgram.output_eq
+#check Slots.Machine.relation_square
+#check Slots.Machine.relation_advance
+#check Slots.Machine.run_eq
+#check CountWord.quotient_eq
+#check CountWord.block_eq
+#check Slots.Grid.endpoint_delta
+#check Slots.Packed.denom_le
+#check Slots.Packed.project_eq
+#check Slots.Packed.weightWord_spec
+#check Slots.Packed.numerator_spec
+#check Slots.Packed.extractWord_eq
+#check Slots.Packed.packed_eq
+#check Slots.Packed.histogram_eq
+#check Slots.Packed.prepare_size
+#check Slots.Packed.histogram_time
+#check Slots.Packed.readColumn_eq
+#check Slots.Packed.column_time
+#check Slots.Packed.reply_time
+#check Slots.Packed.walk_time
+#check Slots.Packed.optimal_time
+
+#print axioms Slots.Machine.reply_value
+#print axioms CountWord.Lift.raw
+#print axioms CountWord.Lift.one
+#print axioms CountWord.Lift.add
+#print axioms CountWord.Lift.mul
+#print axioms CountWord.Lift.neg
+#print axioms CountWord.Lift.exact_value
+#print axioms CountWord.Lift.total
+#print axioms CountWord.Lift.product
+#print axioms CountWord.total_length
+#print axioms CountWord.product_length
+#print axioms CountWord.pts_total
+#print axioms CountWord.pts_product
+#print axioms CountWord.block_length
+#print axioms CountWord.pts_block
+#print axioms CountWord.packed_lt
+#print axioms CountWord.block_eq
+#print axioms CountWord.quotient_length
+#print axioms CountWord.quotient_eq
+#print axioms CountWord.pts_quotient
+#print axioms Slots.Grid.endpoint_delta
+#print axioms Slots.Packed.nodes_injective
+#print axioms Slots.Packed.squareRow_eq
+#print axioms Slots.Packed.denom_pos
+#print axioms Slots.Packed.denom_le
+#print axioms Slots.Packed.baseWord_spec
+#print axioms Slots.Packed.divisor_spec
+#print axioms Slots.Packed.weightWord_spec
+#print axioms Slots.Packed.pts_baseWord
+#print axioms Slots.Packed.pts_divisor
+#print axioms Slots.Packed.pts_weightWord
+#print axioms Slots.Packed.count_small
+#print axioms Slots.Packed.project_eq
+#print axioms Slots.Packed.atBase_spec
+#print axioms Slots.Packed.numerator_spec
+#print axioms Slots.Packed.denominator_le
+#print axioms Slots.Packed.extractWord_eq
+#print axioms Slots.Packed.field_length
+#print axioms Slots.Packed.prepare_card
+#print axioms Slots.Packed.packed_eq
+#print axioms Slots.Packed.field_eq
+#print axioms Slots.Packed.histogram_eq
+#print axioms Slots.Packed.pts_atBase
+#print axioms Slots.Packed.pts_numerator
+#print axioms Slots.Packed.pts_extractWord
+#print axioms Slots.Packed.pts_packed
+#print axioms Slots.Packed.pts_histogram
+#print axioms Slots.Packed.prepare_size
+#print axioms Slots.Packed.histogram_time
+#print axioms Slots.Packed.pts_readColumn
+#print axioms Slots.Packed.readColumn_eq
+#print axioms Slots.Packed.column_time
+#print axioms Slots.Packed.reply_time
+#print axioms Slots.Packed.walk_time
+#print axioms Slots.Packed.optimal_time
+
+example (M : CostModel) :
+    PTS M Slots.Packed.histogram ∧ PTS M Slots.Packed.readColumn :=
+  ⟨Slots.Packed.pts_histogram,Slots.Packed.pts_readColumn⟩
+
+example (P : Poset) {K : Type} [DecidableEq K] (t : Term (Fin P.code.N) K)
+    (h : t.Presents true (Covers P.code.rel)) {j : ℕ} (hj : j ≤ P.code.N) (w : Binary.Word) :
+    Binary.value (Slots.Packed.readColumn (Slots.Packed.column t j w)) =
+      Slots.query t j ((Slots.questions (List.finRange P.code.N)).zip w).reverse := by
+  rw [Slots.Packed.readColumn_eq h hj,Slots.Machine.reply_value h]
+
+#eval show IO Unit from do
+  let q := CountWord.quotient 6 [true,true,false] [true,true,true,true,false,false]
+  unless q == [true,false,true,false,false,false] &&
+      CountWord.quotient 0 [true] [] == [] &&
+      CountWord.quotient 4 [true,false] [] == [false,false,false,false] do
+    throw (IO.userError "quotient, zero numerator or zero length")
+  let fields := Slots.Packed.fields 1 [true,false,true,true]
+  unless fields.map Binary.value == [5,1] && fields.map List.length == [3,3] do
+    throw (IO.userError "field boundary or high zero padding")
+
+#eval show IO Unit from do
+  let empty : Extrema.Program.Packet := (0,[],[(0,0)])
+  let vertex : Extrema.Program.Packet := (1,[],[(1,0)])
+  let edge : Extrema.Program.Packet := (2,[],[(0,0),(0,1)])
+  let read := fun q => (Slots.Packed.histogram q).map Binary.value
+  unless read (0,0,0,[[empty]]) == [1] && read (1,0,0,[]) == [0,0] do
+    throw (IO.userError "empty carrier or conflict")
+  unless read (1,1,0,[[vertex],[edge]]) == [1,0] &&
+      read (1,0,1,[[vertex,edge]]) == [0,0] do
+    throw (IO.userError "leading or constant endpoint with a private leaf")
+
+end PackedAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij

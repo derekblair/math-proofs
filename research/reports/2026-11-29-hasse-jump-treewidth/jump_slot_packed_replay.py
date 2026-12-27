@@ -6,6 +6,8 @@ from itertools import combinations, product
 from math import factorial, prod
 from random import Random
 
+from jump_binary_index_replay import encode, round_trip, scan, value as decode
+from jump_count_program_replay import plus, times
 from jump_orientation_replay import feasible
 from jump_required_subsets_signed_replay import cover_reduction, direct
 from jump_slot_leaves_replay import coefficient, expansion, three_grids
@@ -54,6 +56,60 @@ def quotient(bits, den, num, stats):
     return q
 
 
+def digit_machine(k, m, n, u, v, table):
+    """Repeat the actual range folds using little-endian digit operations."""
+    one, minus = (1,), (1,)*k
+
+    def mul(x, y):
+        return times(k, x, y)
+
+    def total(xs):
+        result = ()
+        for x in xs:
+            result = plus(k, result, x)
+        return result
+
+    def multiply(xs):
+        result = encode(1, k)
+        for x in xs:
+            result = mul(result, x)
+        return result
+
+    base = multiply([(0, 1)]*m)
+
+    def endpoint(d, top):
+        indices = range(d+1)
+        x = [plus(k, one, total([base]*i)) for i in indices]
+        f = [multiply(one if i == j else plus(k, x[i], mul(minus, x[j]))
+                      for j in indices) for i in indices]
+        squares = [mul(y, y) for y in f]
+        row = []
+        for i in indices:
+            rest = multiply(one if i == j else squares[j] for j in indices)
+            factor = one if top else multiply(one if i == j else mul(minus, x[j])
+                                              for j in indices)
+            row.append(mul(mul(f[i], rest), factor))
+        return multiply(squares), row
+
+    def at_base(a, b):
+        bins = table(a, b)
+        size = n+a*u+b*v
+        return total(mul(encode(bins[j], 2*size+1), multiply([base]*j))
+                     for j in range(size+1))
+
+    du, lead = endpoint(u, True)
+    dv, constant = endpoint(v, False)
+    den = mul(du, dv)
+    num = total(mul(x, total(mul(y, at_base(a, b)) for b, y in enumerate(constant)))
+                for a, x in enumerate(lead))
+    q = ()
+    for i in reversed(range((n+1)*m)):
+        trial = (0,)*i + (1,) + q
+        scaled = times(len(den)+len(trial), den, trial)
+        q = (scan(scaled, num)[1],) + q
+    return decode(den), decode(num), decode(q)
+
+
 def packed(n, u, v, table, stats):
     m = 2*n+1
     base, bits = 1 << m, (n+1)*m
@@ -81,6 +137,9 @@ def packed(n, u, v, table, stats):
             stats["cells"] += 1
         num = (num + (left*row & mask)) & mask
     q = quotient(bits, den, num, stats)
+    if n <= 2 and u+v <= 2:
+        assert digit_machine(k, m, n, u, v, table) == (den, num, q)
+        stats["digit grids"] += 1
     result = [(q >> (m*j)) & (base-1) for j in range(n+1)]
     stats["grids"] += 1
     stats["zero numerators"] += num == 0
@@ -120,6 +179,7 @@ def check(n, edges, requests, stats):
         stats["expanded histograms"] += 1
         return hist
 
+    prefixes = {}
     for request in requests:
         expected = Counter(len(s) for w, s in words.items() if all(w[i] == b for i, b in request))
         marks = dict(request)
@@ -142,6 +202,13 @@ def check(n, edges, requests, stats):
         reference = three_grids(lambda counts: sample(tuple(counts[i] for i in inverse)),
                                 n, slots, tuple(marks.values()))
         assert got == reference
+        if n <= 3:
+            prefixes[tuple(marks.values())] = got
+    if n <= 3:
+        for j in range(n+1):
+            group = sorted(w for w, subset in words.items() if len(subset) == j)
+            for index, w in enumerate(group):
+                round_trip(w, index, lambda prefix: prefixes[prefix].get(j, 0), stats)
     stats["orders"] += 1
 
 
