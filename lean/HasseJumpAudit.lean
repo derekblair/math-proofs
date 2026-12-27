@@ -2032,6 +2032,21 @@ end WeightedCountingChecks
 #print axioms HasseJump.Thin.SAT.calls_bound
 #print axioms HasseJump.Thin.SAT.profile_sublinear
 
+#check HasseJump.Thin.SAT.Subexponential
+#check HasseJump.Thin.SAT.ETH
+#check HasseJump.Thin.SAT.budget_bound
+#check HasseJump.Thin.SAT.sat_of_thin
+#check HasseJump.Thin.SAT.thin_lower
+#check HasseJump.Thin.SAT.width_lower
+#check HasseJump.Thin.SAT.supplied_width_lower
+#print axioms HasseJump.Thin.SAT.Subexponential
+#print axioms HasseJump.Thin.SAT.ETH
+#print axioms HasseJump.Thin.SAT.budget_bound
+#print axioms HasseJump.Thin.SAT.sat_of_thin
+#print axioms HasseJump.Thin.SAT.thin_lower
+#print axioms HasseJump.Thin.SAT.width_lower
+#print axioms HasseJump.Thin.SAT.supplied_width_lower
+
 section ModulatorChecks
 open HasseJump.Modulator
 
@@ -5140,5 +5155,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 461 || decls == 0 then throwError "Expected 461 project modules, found {mods}"
+  if mods != 462 || decls == 0 then throwError "Expected 462 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
