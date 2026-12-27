@@ -302,3 +302,4 @@ import MathProofs.HasseJump.AnchorBatchSize
 import MathProofs.HasseJump.AnchorFour
 import MathProofs.HasseJump.AnchorReplies
 import MathProofs.HasseJump.BitTime
+import MathProofs.HasseJump.BitFolds
