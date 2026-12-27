@@ -256,6 +256,7 @@ import HasseEdgeMinors
 import HasseEdgeSelections
 import HasseEdgeNonsingular
 import HasseEdgeSystem
+import HasseEdgePolynomials
 import HasseEdgeWriter
 import HasseEdgeBankPrice
 import HasseEdgeLevels
@@ -418,6 +419,7 @@ open Lean
     `HasseEdgeSelections,
     `HasseEdgeNonsingular,
     `HasseEdgeSystem,
+    `HasseEdgePolynomials,
     `HasseEdgeWriter,
     `HasseEdgeBankPrice,
     `HasseEdgeLevels,
@@ -3454,6 +3456,10 @@ example : HasseCounting.Stack.EdgePass := HasseCounting.Stack.edge_pass
 example (n : ℕ) : HasseCounting.Stack.Reader.tableNodes 2 n =
     (List.range (n+60555264)).map (· + 2) := HasseCounting.Stack.Reader.edge_nodes n
 
+#print axioms HasseCounting.Stack.Pivot.value_plus
+#print axioms HasseCounting.Stack.Pivot.value_times
+#print axioms HasseCounting.Stack.Pivot.value_zero
+#print axioms HasseCounting.Stack.Pivot.phase_pos
 #print axioms HasseCounting.Stack.edge_pass
 #print axioms HasseCounting.Stack.edge_sweep_signs
 #print axioms HasseCounting.Stack.EdgePass.zeros
