@@ -50,23 +50,23 @@ theorem relocate_edge (clock : Bus h) (e : Bus w) (x : Wires n m) :
 
 theorem relocate_spec (n : ℕ) (p : BitField (Sym2 V) w) (x : Source V m)
     (fit : k < 2^h) :
-    (relocate (digits h k) (absolute h n p x)).value = operand h p (link n k x) := by
+    (relocate (digits h k) (absolute h n p x)).value = Selector.operand h p (link n k x) := by
   cases x with
-  | off => simp [absolute,relocate,inactive,mask,zero,link,operand]
-  | fixed v => simp [absolute,relocate,mask,zero,link,operand]
+  | off => simp [absolute,relocate,inactive,mask,zero,link,Selector.operand]
+  | fixed v => simp [absolute,relocate,mask,zero,link,Selector.operand]
   | take e c => rw [absolute,relocate_edge] <;> rfl
   | reg i =>
     by_cases lt : i < k
     · have small := lt.trans fit
       have eq := (distance_spec fit small).1 lt
-      simp only [absolute,if_pos small,register,relocate,eq,link,dif_pos lt,operand]
+      simp only [absolute,if_pos small,register,relocate,eq,link,dif_pos lt,Selector.operand]
       <;> simp [mask]
     · rw [link,dif_neg lt]
       by_cases small : i < 2^h
       · have eq := (distance_spec fit small).2 lt
-        simp only [absolute,if_pos small,register,relocate,eq,operand,load_zero]
+        simp only [absolute,if_pos small,register,relocate,eq,Selector.operand,load_zero]
         <;> simp [mask,zero]
-      · simp [absolute,small,inactive,relocate,operand,mask,zero]
+      · simp [absolute,small,inactive,relocate,Selector.operand,mask,zero]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.relocate_gates

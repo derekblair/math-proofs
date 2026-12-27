@@ -1,7 +1,7 @@
 import URMLinkTable
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker
-open Assembly KeyBits KeyBits.Canon
+open Assembly KeyBits KeyBits.Canon URMChoice
 
 variable {V : Type} {b w h n m : ℕ}
 
@@ -64,24 +64,15 @@ def node (s : Buffer w h n m) (us : List (Payload b)) (js : List (Task w h n m))
 
 /-- Read exactly the ordered payloads used in runNode, retaining
 repetitions. The capacity hypothesis concerns the final prefix only. -/
-theorem node_spec (p : BitField (Sym2 V) w) (s : Book V n m) (t : Tree b)
-    {xs : Jobs (State b) V m} {ys : Blocks (State b) V m}
-    (g : Pairs (Ready s 2) xs ys)
-    (a : Aligned ys (incoming (compile (base m : Word m) t)))
-    (fit : (gather s xs).book.length < 2^h) :
-    node (snapshot h p s) (rawInput m t) (tasks h n p xs) =
-      ⟨pack h p (storedBatch (gather s xs)),nodeCost m t + nodeGates m t⟩ := by
-  have spec := runNode_spec s t g a
-  have room : (runNode s t (xs.map Prod.snd)).value.book.length < 2^h := by
-    rw [spec]
-    exact fit
-  have eq := fold_spec p s (mapKeys payload
-    (List.zip ((rawRows (base m : Word m) t).map Prod.fst) (xs.map Prod.snd))) (h := h) room
-  rw [← zip_inputs] at eq
-  unfold runNode at spec
-  rw [spec] at eq
-  simpa only [node,rawInput,tasks,nodeCost,incoming_gates,nodeGates,List.map_map,
-    Function.comp_def] using eq
+theorem node_spec (p : BitField (Sym2 V) w) {t : ℕ}
+    (a : Frame V n m) (tree : Tree (t+1))
+    (fit : (stepBits a tree).value.book.length < 2^h) :
+    node (snapshot h p a.book) (rawInput m tree) (a.ops.map (taskOf h n p)) =
+      ⟨pack h p (stepBits a tree).value,(stepBits a tree).gates⟩ := by
+  have eq := fold_spec p a.book (mapKeys payload
+    (List.zip ((rawRows (base m : Word m) tree).map Prod.fst) a.ops)) (h := h) fit
+  rw [← zip_inputs,List.map_map] at eq
+  exact eq
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.fold_spec

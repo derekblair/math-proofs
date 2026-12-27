@@ -46,7 +46,7 @@ theorem tick_gates (x : Bus h) : (tick x).gates = 5*h :=
 theorem tick_value (fit : k+1 < 2^h) :
     (tick (digits h k)).value = digits h (k+1) := by
   have eq := ripple_spec h (digits h k) (zero h) true
-  rw [number_digits _ _ (by omega),number_zero,show bit true = 1 from rfl] at eq
+  rw [number_digits h k (by omega),number_zero,show bit true = 1 from rfl] at eq
   apply number_injective h
   rw [number_digits _ _ fit]
   change number h (ripple h (digits h k) (zero h) true).value.1 = _
@@ -85,7 +85,7 @@ theorem distance_spec (fit : k < 2^h) (small : i < 2^h) :
     refine ⟨fun lt => Prod.ext ?_ e,fun bad => by omega⟩
     apply number_injective h
     change number h d.1 = number h (digits h (k-(i+1)))
-    rw [number_digits _ _ (by omega)]
+    rw [number_digits h (k-(i+1)) (by omega)]
     omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker
