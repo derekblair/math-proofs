@@ -35,9 +35,11 @@ detecting requirements outside the graph. Starting with the fields
 of each raw row, a further circuit constructs the canonical key.
 The gate count covers this construction, comparisons during
 collection and the final lookup. Given a fixed array of records for
-all vertex pairs and binary instruction operands, the latest draft
-also counts gates for ordering the introduced edges, packing the
-inputs and building every edge and register selector.
+all vertex pairs, the drafts count gates for ordering the introduced
+edges and packing the inputs. A further draft reads a bit list of
+raw rows and local actions. It constructs every register reference,
+binary instruction and selector, with bounds on the bits read and
+the additional gates.
 The formalization is partial and the drafts are
 \textbf{unverified}. Compilation, axiom
 checks and kernel replay are pending. The full bit-time bound
@@ -2273,9 +2275,95 @@ Here $f\le D$ and $\Sigma$ obeys the same quadratic scaling as
 the two walk costs. The guard tests the initial requirements.
 On a live answer the two masks on introduced edges specify the
 subfamily for ranking or unranking. The bound counts the indicated
-gates and transfers starting from encoded inputs. Generating the
-constant lists, local branches, raw row fields and binary operands,
-and implementing control, storage and wiring on a sequential bit
+gates and transfers starting from encoded inputs.
+The next construction produces the binary operands and the register
+tags from a description of the local transitions.
+
+\paragraph{Assembling register addresses on bits (unverified Lean draft).}
+Give each node the raw payloads in emission order and a list of
+local actions in the same order. An action is a fixed value, a skip
+or a take. It carries two flags, a $w_*$-bit edge field and the
+$s+k$ bits of a local value. There are no register names in these
+fields. A unary node groups its actions by child row. A join has
+one group per left row containing a group per right row. Empty
+groups are retained. The groups follow the unrestricted tables,
+whose row orders agree with those of the assembler by the key
+comparison above.
+
+Traverse the tree in postorder, maintaining the number $j$ of
+instructions written in an $\eta$-bit counter. Even the final
+counter fits, since
+\[
+ r\le 3D2^A < 2^{1+\lfloor\log_2(3D)\rfloor}2^A=2^\eta.
+\]
+When writing an instruction, use the old counter word as its
+absolute reference and retain a copy as a selector tag. Increment
+by adding zero with carry in, costing $5\eta$ gates. The tags
+in the prefix of length $j$ are now the words for $0,\ldots,j-1$.
+The decoder uses these words in increasing order as the names
+of the possible displacements. Moving back one instruction drops
+the last tag.
+
+For a stored register number $i$, add the complement of its word
+to $j$ with carry in zero. The full sum is $2^\eta+j-i-1$.
+Thus the carry out tests $i<j$ strictly. In that case the low
+word gives the backwards displacement $j-1-i$, zero for the newest
+register. AND the carry with the register enable and mask the low
+word with the result. This also gives zero register fields on
+literals and edge references. For the reference comparison an
+out-of-width source is encoded as disabled, since it cannot be
+earlier than $j$. Complement, addition, enable and masking cost
+$7\eta+1$ gates per operand.
+
+At a join the right subtree starts at the counter returned by the
+left subtree. The left references retain their absolute numbers.
+Attach child references to the action groups and process the
+resulting jobs from right to left. For a skip write its record
+first. Multiply by child references from right to left, converting
+each operand using the current counter. Insert the result
+under the key built from the corresponding raw payload. On the first
+equal key write a competition and store its absolute number in
+that position. On a miss append the result unchanged. Induction
+on the jobs and then on the tree gives the typed assembler's
+records and ordered tables in binary form. The same conversion
+after the root lookup produces the final pin, including for $r=0$.
+The additional gate count is
+\[
+ \Delta_\eta(r)=(2r+1)(7\eta+1)+5\eta r
+ \le \Delta_\eta(3D)2^A.
+\]
+
+\paragraph{Reading the branch description (unverified Lean draft).}
+Use two bits for the arity, followed by the child strings in order,
+then the list of raw payloads and the nested action lists.
+Each list starts with its length in unary terminated by a zero.
+A payload starts with the two unary dimensions used for keys.
+These determine the number of bits to read without a canonical
+label. Induction on the list lengths and the tree shows that the
+reader returns the original data, leaves any suffix untouched
+and reads exactly the length of the description. The node count
+bounds the recursion depth.
+
+Let $d_*=2+w_*+s+k$ denote the action width. A list with at most
+$q$ entries of at most $x$ bits uses at most $1+q(1+x)$ bits.
+The raw list at one node costs at most $1+W(1+K_b)$ because
+canonicalization preserves dimensions. A group of actions costs
+at most $1+C(1+d_*)$. Applying the list bound with $q=S$ twice
+covers a join and also bounds unary and leaf nodes. Including the
+arity, the cost per node is at most
+\[
+ 4+2S+2S^2+W(K_b+d_*+2)\le W(K_b+d_*+10).
+\]
+Since $W=S^2C\le 2^A$, for either index direction the measured upper
+bound increases by at most
+\[
+ \bigl(D(K_b+d_*+10)+\Delta_\eta(3D)\bigr)2^A.
+\]
+Read the description and assemble once per walk. The assembly
+counter already includes the earlier key construction and comparison
+charges. This estimate counts gates and the specified bit transfers.
+Producing the description, generating the other constant arrays,
+and implementing control, storage and wire access on a sequential
 machine still need time bounds in Lean.
 
 \paragraph{Bit implementation on a supplied decomposition (written only).}
@@ -2568,6 +2656,18 @@ tape bits, including the output pin of a zero-instruction program.
 The writers share the schedule, transition generator and literal
 fields. These checks provide no evidence of Lean elaboration.
 
+A binary assembly replay checked 45,382 address cases, including
+equality, future references and out-of-width sources. For the
+thirteen fixtures it read 152,043 bits of branch descriptions
+and preserved an appended suffix in every case. There were
+2,143 child groups, including 669 empty ones. The binary and
+integer versions agreed on 1,983 stored rows and all 2,535,957
+program bits. The counter and operand circuits used 40,276,834
+logical gates. The replay uses canonical keys as examples of
+payloads and shares the transition and selector routines. It
+checks the boundaries of the fields and the handling of references.
+Raw row generation is outside this comparison.
+
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
 given per-matching cancellation. Exact conditioned counts give an
@@ -2585,8 +2685,9 @@ are disjoint and their union is the total loss. The link to actual
 numbered positions and the resulting histogram and indexing statements
 are unverified drafts, as are the schedule-wide incidence maps and
 the fixed circuits, register programs, direct assembly, serialization,
-canonicalization, key comparisons, input layout, selector generation
-and binary evaluation and indexing bounds.
+canonicalization, key comparisons, input layout, register addressing,
+selector generation, branch description reader and binary evaluation
+and indexing bounds.
 A uniform bit-time proof, construction of a nice
 decomposition from a general decomposition and generation of random
 bits remain open in Lean.
