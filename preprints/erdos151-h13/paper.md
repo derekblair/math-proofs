@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–235 narrow the separate tests of §169. All four and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–241 narrow the separate tests of §169. All four and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -2620,7 +2620,81 @@ Otherwise m(D) = 0 and l ≥ 9 + b ≥ 11. Put k = m(T). The triple loads sum to
 
 ### 235   The remaining long-row counts
 
-Starting from §227, apply §§228, 229, 231 and 234 in order. The external check deficit.py removes 130, 6, 7 and 15 further combinations. At 126 through 130 edges the counts are 504, 434, 332, 210 and 99. These are upper bounds. The endpoint lists are unchanged. Lean is UNVERIFIED. Both PDFs await the coordinator. All four layer tests and the general problem remain open.
+Starting from §227, apply §§228, 229, 231 and 234 in order. The external check deficit.py removes 130, 6, 7 and 15 further combinations. At 126 through 130 edges the counts are 504, 434, 332, 210 and 99. These are upper bounds. The endpoint lists are unchanged.
+
+---
+
+# Partitioning the extension searches
+
+## Measuring the work before the last row
+
+### 236   The first mask
+
+A search can have no leaves even though it compares many pairs of masks. In §215 split the outermost choice into consecutive intervals of mask values. For each admissible choice count the size of the pool filtered for the next step, recursively, even on the final choice. Use these counts to place interval boundaries. Never restrict a later choice to the interval. In particular a row may repeat if compatible with itself.
+
+The intervals cover all possible first masks. An upper endpoint of zero denotes no upper bound. For an exact budget the short list of independent sets from §215 need only retain every genuine completion. Within each interval first compare the surviving tuples with the indicated records, then check the numberings separately. For an upper budget retain the full test at each leaf.
+
+The independent replay interval_work.py checks 1,864 intervals in 51 searches. Over the eleven graphs of order 19 with 37 edges the largest modeled count falls from 62,402,086 for one search to 663,731 for one interval. All 135 leaves over those graphs fail. These counts measure comparisons. Lean memory use remains UNVERIFIED.
+
+### 237   The smallest edge and incidence counts
+
+Now suppose a long layer passes at e = 126 and s = 39. We show that every label has at most two marks. Write E for the sum of max(i − 2,0) over label sizes i. By counting the labels of size zero and one,
+
+> E = 2t + p − 29,     L = 15 − t,     W = 5 + t.
+
+Here L is the slack of §104 and W is the total positive weight. Since p ≤ 24 and §§216–223 exclude seven and eight blanks, we have 3 ≤ t ≤ 6.
+
+---
+
+# Spending the deletion surplus
+
+## At most one triple
+
+### 238   The exact gain in the restoration bound
+
+Write a for the left side of the vertex inequality of §166 minus its right side. With h as in §104, for labels of sizes zero through four the gains are 7h, 3h, 0, 2(d − 5), 6. Let A be their sum. At degrees five through eight let c be the minimum deletion surplus from §229, equal to 7, 2, 0, 0. Its sum is at most 18.
+
+Check the fourteen possible pairs i,d with 5 ≤ d ≤ 8 and 0 ≤ i ≤ 9 − d. Each gives 2a + 3c ≥ 6h + 10 max(i − 2,0). Summing gives
+
+> A ≥ 3L + 5E − 27 = 7t + 5p − 127.
+
+Let w = 2H count the ordered products of positive weights. Use both blank bounds of §165 and keep A in §166. Thus
+
+> 18t + 2A − 52 − min(2t, t²/2) ≤ w ≤ (5 + t)²/2.
+
+If E ≥ 2 then w ≥ 10t + 4. This exceeds the upper bound at each of the four possible t.
+
+### 239   What one triple would cost
+
+Suppose E = 1. There is a single triple and all other positive vertices are doubles. Let U be their combined support, u = |U| = t + 4. Put q = d − 5 on U and zero elsewhere, and Q = Σq. Let b equal one if the triple has degree six and zero otherwise. Then
+
+> 60 + 3Q + 2b ≤ A + 9u,     7u ≤ 18 + 5Q,
+
+> 4u + 3 ≤ 18 + 2Q + 3b.
+
+Indeed, let j indicate membership in U and let z indicate the degree-six triple. The vertex inequalities are 24 + 3q + 2z ≤ a + 3d + 9j, 7j ≤ c + 5q and 4j + 3 max(i − 2,0) ≤ c + 2q + 3z. Sum using the degree sum 252.
+
+---
+
+# Counting walks on the whole support
+
+## The triple cannot occur
+
+### 240   The extra unit of weight
+
+Write n for a vertex degree inside U, M for their sum and l for the internal degree of the triple. Apply §233 to walks with both ends anywhere in U. A pair of distinct endpoints x,y allows at most q(x) + q(y) common neighbors by §189, and adjacent endpoints allow none. The diagonal contributes M. Thus
+
+> Σ n² + 2Q + 2 Σ nq ≤ M + 2uQ.
+
+For 5 ≤ d ≤ 7 and 0 ≤ n ≤ d we have 9n + 7q ≤ n² + 2nq + 20. At the triple, d ≤ 6 allows us to add 7n on the left and 35 on the right. Summing gives 8M + 9Q + 7l ≤ 20u + 2uQ + 35. Since w = M + 2l and l ≤ 6,
+
+> 8w + 9Q ≤ 20u + 2uQ + 89.
+
+### 241   Four remaining pairs
+
+For each t from three to six try b equal to zero or one and Q from zero through 2u, retaining the last two bounds of §239. Use the smallest allowed A, the larger of 23 − 3t and 60 + 3Q + 2b − 9u. Round the lower bound for w in §238 up and both upper bounds down. The minimum shortfalls are respectively 2, 2, 1 and 3. This contradicts E = 1.
+
+Thus 2t + p = 29. Of the thirteen pairs at 126 edges and 39 incidences in §235, only (3,23), (4,21), (5,19) and (6,17) remain. The external check floor39.py gives 495, 434, 332, 210 and 99 combinations at 126 through 130 edges. Realizability is open. The endpoint lists are unchanged. Lean is UNVERIFIED and both updated PDFs await the coordinator. All four layer tests and the general problem remain open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
