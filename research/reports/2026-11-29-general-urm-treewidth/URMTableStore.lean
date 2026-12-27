@@ -1,5 +1,6 @@
 import URMTablePairs
 import URMTableRewind
+import URMTableRawStack
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 open Linker Linker.Producer KeyBits.Canon
@@ -109,19 +110,21 @@ theorem close_eq (gates visits extra bits control : ℕ) (gs : Tally (BranchGrou
   obtain ⟨data,cost⟩ := TableTape.publish_eq gs.value.states
   simp only [close,storedResult,closeNode,data,cost]
 
-def Bounded (slots : ℕ) (z : Tally (Compiled b w n m)) :=
-  ScanBudget b slots z.value.visits z.gates z.traffic z.control
+def Bounded (slots : ℕ) (z : Tally (Compiled b w n m)) (reserve : ℕ := 0) :=
+  ScanBudget b slots z.value.visits z.gates z.traffic (z.control+reserve)
 
-theorem close_bound (tree : Tree b) {gates visits extra bits control slots : ℕ}
+theorem close_bound (tree : Tree b) {gates visits extra bits control slots reserve : ℕ}
     {gs : Tally (BranchGroup b α)} {make : List (Payload b) → α → Script b w n m}
-    (prev : ScanBudget b slots visits extra bits control)
+    (prev : ScanBudget b slots visits extra bits (control+reserve))
     (next : Scanned (TableTape.nodeLimit b) gs)
     (raw : gs.value.states = rawStates m tree) :
-    Bounded (slots+TableTape.layerLimit b) (close gates visits extra bits control gs make) := by
+    Bounded (slots+TableTape.layerLimit b) (close gates visits extra bits control gs make)
+      (reserve+TableTape.Raw.nodeTests m tree) := by
   unfold Scanned at next
   have base := ScanBudget.add prev next
   have cost := TableTape.collection_bound_raw m tree
-  rw [← raw] at cost
+  unfold TableTape.Raw.nodeTests
+  rw [← raw] at cost ⊢
   obtain ⟨bitsCost,testCost⟩ := cost
   simp only [Bounded,close,TableTape.publish,TableTape.layerLimit,ScanBudget,add_mul] at base ⊢
   obtain ⟨g,t,c⟩ := base

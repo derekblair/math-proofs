@@ -479,6 +479,9 @@ def check_collection(raw, inserts, emitted, stored, probes, gates, raw_size, tab
     # Eliminate the total length of the probed prefix from the check.
     assert 4*tests+4*gates+6*raw_size+5*table_size == (
         3*traffic+4*raw["controls"]+16*probes+16*emitted+4*stored+2)
+    # With the carry tests included, dimensions drop out altogether.
+    assert 4*tests+4*gates+2*raw_size+5*table_size == (
+        3*traffic+16*probes+20*emitted+4*stored+2)
 
 
 def turn(b, tape, counts, rows=None):

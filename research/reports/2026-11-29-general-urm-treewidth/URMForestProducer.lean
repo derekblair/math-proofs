@@ -67,15 +67,16 @@ theorem read_children (m : ℕ) (l r : Tree b) {α : Type}
       TableTape.readStore_bound _ (step x) (rows_good m r) (rows_length m r)
         fun y hy => (ok x y hx hy).scanned)
 
-/-- Charge the raw stack and collection at every node, including
-leaves and the root. Only the parent pays for reading a child. -/
-theorem build_bound (n m : ℕ) (o : Outline b k) :
-    Bounded (total (fun _ => 1) (openTree o) * TableTape.layerLimit b) (build n m o) := by
+/-- Reserve all raw carry decisions within the original positions.
+They are charged once per emission, even at leaves and the root. -/
+theorem build_with_carries (n m : ℕ) (o : Outline b k) :
+    Bounded (total (fun _ => 1) (openTree o) * TableTape.layerLimit b) (build n m o)
+      (total (TableTape.Raw.nodeTests m) (openTree o)) := by
   induction o with
   | leaf =>
     simp only [build,openTree,total,one_mul]
-    rw [← zero_add (TableTape.layerLimit b)]
-    apply close_bound .empty
+    rw [← zero_add (TableTape.layerLimit b),← zero_add (TableTape.Raw.nodeTests m (.empty : Tree b))]
+    apply close_bound .empty (reserve := 0)
     · exact ⟨Nat.zero_le _,Nat.zero_le _,Nat.zero_le _⟩
     · exact ⟨Nat.zero_le _,Nat.zero_le _,Nat.zero_le _⟩
     · exact congrArg BranchGroup.states (start_layer b ((k+1)+(k+1)) n m)
@@ -107,11 +108,17 @@ theorem build_bound (n m : ℕ) (o : Outline b k) :
     simp only [build,openTree,total,add_mul,one_mul]
     apply close_bound (.join (openTree l) (openTree r))
     · unfold Bounded at il ir
-      exact ScanBudget.add il ir
+      have sum := ScanBudget.add il ir
+      simpa only [add_assoc,add_left_comm,add_comm] using sum
     · simp only [build_eq,storedResult,groups_spec]
       exact read_children _ _ _ (joinBatch ((k+1)+(k+1)) n m) (join_bound _ _ _)
     · simp only [build_eq,storedResult,groups_spec,TableTape.readStore_value,
         joinBatch_eq,join_layer,layer]
+
+theorem build_bound (n m : ℕ) (o : Outline b k) :
+    Bounded (total (fun _ => 1) (openTree o) * TableTape.layerLimit b) (build n m o) := by
+  obtain ⟨g,t,c⟩ := build_with_carries n m o
+  exact ⟨g,t,(Nat.le_add_right _ _).trans c⟩
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.build_eq
@@ -119,4 +126,5 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.rows_length
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.read_child
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.read_children
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.build_with_carries
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.build_bound

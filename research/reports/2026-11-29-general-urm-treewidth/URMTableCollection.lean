@@ -1,5 +1,6 @@
 import URMTableStack
 import URMProducerCost
+import URMTableRawFetch
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
 open KeyBits KeyBits.Canon Linker.Producer URMChoice Assembly
@@ -9,13 +10,17 @@ variable {b : ℕ} {R : Type} [CommRing R]
 canonical key matter when pricing these unnormalized fields. -/
 theorem raw_marked (u : State b) (h : Good (labelOf u)) :
     (encodeKey u).length+1 + ((encodeKey u).length+1) ≤ transfers b ∧
-    tagChecks (payload u)+1 ≤ insertTests b := by
-  obtain ⟨bits,tests⟩ := marked_bounds (labelOf u) h
+    tagChecks (payload u)+1+Raw.carries u ≤ insertTests b := by
+  have bits := (marked_bounds (labelOf u) h).1
   have same : (encodeKey (labelOf u)).length = (encodeKey u).length := by
     simp only [encodeKey,tag_length,List.length_ofFn] <;> rfl
   rw [same] at bits
   refine ⟨by omega,?_⟩
-  exact (Nat.le_succ _).trans ((Nat.le_add_right _ _).trans tests)
+  have len := key_length (labelOf u) h
+  rw [same] at len
+  simp only [tagChecks,payload,Raw.carries,encodeKey,tag_length,List.length_ofFn,insertTests]
+  simp only [encodeKey,tag_length,List.length_ofFn] at len
+  omega
 
 /-- The first position pays for both initial stops and the terminal
 pop. Each row has one stack position and a reserve for a miss at
@@ -25,11 +30,12 @@ def work (xs : Rows (State b) R) := 1 + 2*xs.length + comparisons xs
 theorem gather_bound (xs : Rows (State b) R) (h : Sound (mapKeys labelOf xs)) :
     let a := gatherTape (xs.map Prod.fst)
     let p := work (mapKeys labelOf xs)
-    a.traffic ≤ p * transfers b ∧ a.control ≤ p * insertTests b := by
+    a.traffic ≤ p * transfers b ∧
+      a.control + ((xs.map Prod.fst).map Raw.carries).sum ≤ p * insertTests b := by
   induction xs with
   | nil =>
     simp only [mapKeys,List.map_nil,gather_nil,work,comparisons,List.length_nil,
-      mul_zero,add_zero,one_mul,transfers,keyWidth,insertTests]
+      List.sum_nil,mul_zero,add_zero,one_mul,transfers,keyWidth,insertTests]
     constructor <;> omega
   | cons p ps ih =>
     obtain ⟨u,x⟩ := p
@@ -46,10 +52,11 @@ theorem gather_bound (xs : Rows (State b) R) (h : Sound (mapKeys labelOf xs)) :
     have step : work ((labelOf u,x)::ys) = work ys + 1 + (probes (labelOf u) (collect ys)+1) := by
       simp only [work,List.length_cons,comparisons]
       omega
-    simp only [List.map_cons,gather_cons,cons,step,stored]
+    simp only [List.map_cons,List.sum_cons,gather_cons,cons,step,stored]
     simp only [add_mul,one_mul] at pb pc ⊢
     change (gatherTape (ps.map Prod.fst)).traffic ≤ work ys * transfers b at tb
-    change (gatherTape (ps.map Prod.fst)).control ≤ work ys * insertTests b at tc
+    change (gatherTape (ps.map Prod.fst)).control + ((ps.map Prod.fst).map Raw.carries).sum ≤
+      work ys * insertTests b at tc
     constructor <;> omega
 
 def collectionLimit (b : ℕ) := 4 * 2^(attemptBits b + attemptBits b)
@@ -69,7 +76,7 @@ theorem work_limit (X : R) (t : Tree b) :
 theorem collection_bound_raw (m : ℕ) (t : Tree b) :
     let a := gatherTape (rawStates m t)
     a.traffic ≤ collectionLimit b * transfers b ∧
-    a.control ≤ collectionLimit b * insertTests b := by
+    a.control + ((rawStates m t).map Raw.carries).sum ≤ collectionLimit b * insertTests b := by
   let X := (base m : Word m)
   have good : Sound (mapKeys labelOf (rawRows X t)) := by
     rw [incoming_labels]
