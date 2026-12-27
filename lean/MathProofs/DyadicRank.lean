@@ -308,6 +308,20 @@ import MathProofs.DyadicRank.ScratchSpace
 import MathProofs.DyadicRank.ScratchRates
 import MathProofs.DyadicRank.ScratchRecovery
 import MathProofs.DyadicRank.ScratchOutput
+import MathProofs.DyadicRank.DestinationBuffer
+import MathProofs.DyadicRank.DestinationImages
+import MathProofs.DyadicRank.DestinationWriter
+import MathProofs.DyadicRank.DestinationDrain
+import MathProofs.DyadicRank.DestinationStep
+import MathProofs.DyadicRank.DestinationSweep
+import MathProofs.DyadicRank.DestinationRead
+import MathProofs.DyadicRank.DestinationRates
+import MathProofs.DyadicRank.DestinationCost
+import MathProofs.DyadicRank.DestinationPrefix
+import MathProofs.DyadicRank.DestinationSpace
+import MathProofs.DyadicRank.DestinationLoad
+import MathProofs.DyadicRank.DestinationRecovery
+import MathProofs.DyadicRank.DestinationOutput
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

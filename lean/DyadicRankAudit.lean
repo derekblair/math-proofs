@@ -403,6 +403,56 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.scratchLimit_degree
 #print axioms DyadicRank.Sieve.Pinned.scratchProfile_sum
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeScratch_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.foldChain_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.Models.pending
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.block_balance
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.empty_stores
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.Stores.put
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.Stores.segment
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.Stores.totals
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.accept_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.row_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.emit_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.write_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.written
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.flush_out
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.flush_fold
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.release_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.pair_fold
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.step_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.loop_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.initial_ready
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.sweep_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.read_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.Stores.put_charge
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.Stores.balance
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.Stores.charge_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.output_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.Written.lengths
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.balance
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.surcharge_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.empty_fee
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.limit_degree
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.Stores.mono
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.split_lengths
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.prefix_written
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.header_prefix
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.image_prefix
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.header_space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.image_space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.sweep_space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.zero_space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.price_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.packing_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.load_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.finish_eq
+#print axioms DyadicRank.Sieve.Pinned.destinationProfile_eq
+#print axioms DyadicRank.Sieve.Pinned.destinationProfile_empty
+#print axioms DyadicRank.Sieve.Pinned.destinationProfile_spec
+#print axioms DyadicRank.Sieve.Pinned.destinationLimit_degree
+#print axioms DyadicRank.Sieve.Pinned.destinationProfile_sum
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeDestination_spec
 #print axioms DyadicRank.Sieve.Pinned.runTable_from
 #print axioms DyadicRank.Sieve.Pinned.runTable_spec
 #print axioms DyadicRank.Sieve.Pinned.tableLimit_degree
@@ -3435,7 +3485,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 419 && checked > 0 do
+  unless modules == 433 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
