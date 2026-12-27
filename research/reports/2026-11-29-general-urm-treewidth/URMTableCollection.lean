@@ -11,8 +11,11 @@ theorem raw_marked (u : State b) (h : Good (labelOf u)) :
     (encodeKey u).length+1 + ((encodeKey u).length+1) ≤ transfers b ∧
     tagChecks (payload u)+1 ≤ insertTests b := by
   obtain ⟨bits,tests⟩ := marked_bounds (labelOf u) h
-  simp only [encodeKey,tag_length,List.length_ofFn] at bits ⊢
-  exact ⟨bits,(Nat.le_succ _).trans tests⟩
+  have same : (encodeKey (labelOf u)).length = (encodeKey u).length := by
+    simp only [encodeKey,tag_length,List.length_ofFn] <;> rfl
+  rw [same] at bits
+  refine ⟨by omega,?_⟩
+  exact (Nat.le_succ _).trans ((Nat.le_add_right _ _).trans tests)
 
 /-- The first position pays for both initial stops and the terminal
 pop. Each row has one stack position and a reserve for a miss at

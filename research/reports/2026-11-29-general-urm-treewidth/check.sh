@@ -308,6 +308,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableTape \
         URMTableCost \
         URMTableScratch \
+        URMTableSearch \
         URMTableInsert \
         URMTableStack \
         URMTableCollection \

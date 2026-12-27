@@ -75,8 +75,10 @@ theorem scanBatches_bound (xs : List (State b)) (step : State b → Tally (Branc
     Scanned (TableTape.positions b inner) (scanBatches xs step) := by
   have data := batches_bound xs step good ok
   obtain ⟨bits,tests⟩ := TableTape.stage_cost (prependBatch step) (emptyBatch b α) xs good
-  have wider := tests.trans (Nat.mul_le_mul_left (xs.length+1) (Nat.le_succ (TableTape.decisions b)))
-  change _ ≤ (xs.length+1) * TableTape.insertTests b at wider
+  have wide : TableTape.decisions b ≤ TableTape.insertTests b := by
+    unfold TableTape.insertTests
+    omega
+  have wider := tests.trans (Nat.mul_le_mul_left (xs.length+1) wide)
   have cap : xs.length+1 + xs.length*inner ≤ TableTape.positions b inner :=
     Nat.add_le_add (Nat.add_le_add_right len 1) (Nat.mul_le_mul_right inner len)
   unfold Scanned at data ⊢
