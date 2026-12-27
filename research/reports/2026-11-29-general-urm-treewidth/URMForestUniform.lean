@@ -124,9 +124,9 @@ def scanPrice (b : ℕ) := visitLimit b + CodeGen.trafficLimit b + 7 + tablePric
 
 theorem tablePrice_poly : PolyCost (fun p => tablePrice p.b) := by
   have marked := keyPoly.add (fixed 1)
-  have bits := (fixed 4).times marked
+  have bits := (fixed 8).times marked
   have tests := ((fixed 6).times slotsPoly).add (fixed 3)
-  have loops := ((fixed 2).times marked).add (fixed 1)
+  have loops := ((fixed 5).times marked).add (fixed 1)
   exact (fixed 4).times (bits.add ((tests.add (fixed 1)).add loops))
 
 theorem scanPrice_poly : PolyCost (fun p => scanPrice p.b) :=

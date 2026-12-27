@@ -11,7 +11,9 @@ def saved (u : State b) : List (State b) → Tally (List Bool) → Tally (List B
   | [], a => a
   | v::vs, a =>
     let bits := true::encodeKey v
-    saved u vs (saveRecord a bits (equalKey u v).gates bits.length (tagChecks (payload v)+2))
+    let m := min (encodeKey u).length (encodeKey v).length
+    saved u vs (saveRecord a bits (equalKey u v).gates (bits.length+4*m)
+      (tagChecks (payload v)+2+3*(m+1)))
 
 theorem seek_skip (u : State b) (vs ws : List (State b)) (miss : u ∉ vs)
     (tail : List Bool) (a : Tally (List Bool)) :
@@ -24,8 +26,8 @@ theorem seek_skip (u : State b) (vs ws : List (State b)) (miss : u ∉ vs)
       fun h => miss (List.mem_cons.mpr (.inl ((equalKey_iff u v).mp h)))
     have enc : (payloadField b).write (payload v) = encodeKey v := rfl
     have rest : u ∉ vs := fun h => miss (List.mem_cons_of_mem _ h)
-    simp only [List.cons_append,pack,List.append_assoc,seek,fetch_key,enc,if_neg no,saved,
-      List.length_cons]
+    simp only [List.cons_append,pack,List.append_assoc,seek,fetch_key,enc,testQuery_eq,
+      if_neg no,saved,List.length_cons]
     apply ih
     exact rest
 
@@ -36,8 +38,9 @@ theorem saved_space (u : State b) (vs ws : List (State b)) (a : Tally (List Bool
   | nil => rfl
   | cons v vs ih =>
     rw [saved,ih]
+    let m := min (encodeKey u).length (encodeKey v).length
     have h := save_space a (true::encodeKey v) (pack (vs ++ ws))
-      (equalKey u v).gates (true::encodeKey v).length (tagChecks (payload v)+2)
+      (equalKey u v).gates ((true::encodeKey v).length+4*m) (tagChecks (payload v)+2+3*(m+1))
     simpa only [List.cons_append,pack] using h
 
 /-- At any probe boundary charge the pending raw stack, one marked

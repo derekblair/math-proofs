@@ -5,9 +5,9 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open KeyBits KeyBits.Canon
 variable {b : ℕ}
 
-/-- A position pays either for a continuation and a whole key or for
-a single stop. The common allowance covers two full passes. -/
-def transfers (b : ℕ) := 4 * (keyWidth b + 1)
+/-- A probe moves both the marked table record and the paired
+query prefix out and back. Child scans use only the table part. -/
+def transfers (b : ℕ) := 8 * (keyWidth b + 1)
 def decisions (b : ℕ) := 6*b+3
 
 theorem lengths (us : List (State b)) (good : ∀ u ∈ us, Good u) :
@@ -33,7 +33,7 @@ theorem stage_cost {α : Type} (step : State b → α → α) (init : α)
     (stage step init us).control ≤ (us.length+1) * decisions b := by
   obtain ⟨bits,tests⟩ := lengths us good
   have pos : 1 ≤ decisions b := by unfold decisions; omega
-  rw [transfers,mul_left_comm (us.length+1) 4]
+  rw [transfers,mul_left_comm (us.length+1) 8]
   simp only [stage_eq,Nat.succ_mul]
   constructor <;> omega
 

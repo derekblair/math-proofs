@@ -61,7 +61,7 @@ theorem rewind_budget (xs : List (State b)) (good : ∀ x ∈ xs, Good x) :
     omega
   have pos : 1 ≤ decisions b := by unfold decisions; omega
   constructor
-  · rw [transfers,mul_left_comm (xs.length+1) 4,Nat.succ_mul xs.length]
+  · rw [transfers,mul_left_comm (xs.length+1) 8,Nat.succ_mul xs.length]
     omega
   · apply le_trans _ (Nat.mul_le_mul_left (xs.length+1) wide)
     rw [mul_left_comm (xs.length+1) 2,Nat.succ_mul xs.length]

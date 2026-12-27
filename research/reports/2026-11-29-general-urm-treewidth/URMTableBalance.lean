@@ -4,12 +4,15 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open KeyBits KeyBits.Canon Linker.Producer
 variable {b : ℕ}
 
-/-- Each compared record is read once on the way out and once
-from scratch. Read a stop only when the query is absent. -/
+/-- Each probe reads a marked record and a paired query prefix
+twice. Setup reads the whole query once. Discard reads it once
+more on a hit, installation twice more on a miss plus the stop. -/
 def probeReads (u : State b) : List (State b) → ℕ
-  | [] => 1
+  | [] => 3*(encodeKey u).length+1
   | v::vs =>
-    2*((encodeKey v).length+1) + if (equalKey u v).value then 0 else probeReads u vs
+    let q := (encodeKey u).length
+    let m := min q (encodeKey v).length
+    2*((encodeKey v).length+1)+2*m + if (equalKey u v).value then 2*q else probeReads u vs
 
 theorem place_balance (u : State b) (xs : List (State b)) :
     let z := place b (encodeKey u) (pack xs)
