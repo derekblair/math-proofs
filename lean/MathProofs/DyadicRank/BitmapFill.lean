@@ -34,13 +34,13 @@ private theorem fillLoop_spec (x : α) (B : ℕ) (z : Word D) (fuel : ℕ)
   | succ f ih =>
     simp only [fillLoop,before_spec,decide_eq_true_eq]
     by_cases h : i.val < z.val
-    · rw [if_pos h]
+    · simp only [if_pos h]
       obtain ⟨he,hj⟩ := advance_spec (L := D) (x := i.val) (y := 1)
         ((Nat.succ_le_of_lt h).trans_lt z.isLt)
       have hc : (advance D i.val 1).2 = D := congrArg Prod.snd he
       have hn : z.val-i.val = z.val-(advance D i.val 1).1.val+1 := by omega
       obtain ⟨ha,hb⟩ := ih (advance D i.val 1).1 (a.push x) (by omega)
-      rw [ha,hb,hc,hn]
+      simp only [ha,hb,hc,hn]
       constructor
       · simp [List.replicate_succ]
       · rw [Nat.succ_mul,fillRate]

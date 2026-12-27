@@ -38,8 +38,12 @@ theorem Issued.charge_le (h : Issued P a b i t N p) (ha : Ready P a) :
 
 theorem intervalFee_le (a : Heap n) (N : Input n) (p : ℕ) :
     intervalFee a N p ≤ budget a N p := by
-  simp only [intervalFee,budget,tariff,searchFee_eq]
-  gcongr <;> exact min_le_left _ _
+  have scan_le (D r s : ℕ) : searchFee D (min r s) ≤ searchFee D r := by
+    rw [searchFee_eq,searchFee_eq]
+    exact Nat.add_le_add_right (Nat.mul_le_mul_right _ (min_le_left _ _)) _
+  simp only [intervalFee,budget,tariff]
+  exact Nat.add_le_add_right
+    (Nat.add_le_add (Nat.add_le_add_left (scan_le _ _ _) _) (scan_le _ _ _)) _
 
 def Plan.fee (P : Plan) (n : ℕ) :=
   tariff n P.slots P.H P.A P.heads P.data + pickLimit n P.slots
