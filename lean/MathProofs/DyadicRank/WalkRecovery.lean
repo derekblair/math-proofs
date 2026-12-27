@@ -56,24 +56,30 @@ private theorem feed_common_le (σ : PrimeTable.Screening) (n M p C : ℕ) {H G 
 
 /-- The positive-arity schedule can be bounded without knowing which
 pairs survive or the size of any of the resulting expressions. -/
-def walkBudget (σ : PrimeTable.Screening) (N : Input n) (M p : ℕ) :=
+def programBudget (σ : PrimeTable.Screening) (N : Input n) (M p : ℕ) :=
   let b := primeWidth (WordSieve.bound n M p)
   let a := regWidth n p
   let L := stackWidth n p
   let r := 2*walks N*coefficient p
   let setup := r*setupRate b a L + L + 2
   let common := initFee n p b + (b+2+(r*Tape.Ram.deliveredRate b a L+1))
-  Discovery.limit N p + treePasses n M p*r +
-    (setup + feedLimit σ n M p common (segmentPoint n p b M))
+  setup + feedLimit σ n M p common (segmentPoint n p b M)
 
-theorem walkLimit_degree (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (hp : 0 < p) :
-    walkLimit σ N M p ≤ walkBudget σ N M p := by
+theorem programLimit_degree (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (hp : 0 < p) :
+    programLimit σ N M p ≤ programBudget σ N M p := by
   let b := primeWidth (WordSieve.bound n M p)
   have hf := Nat.add_le_add_left (Nat.add_le_add_left (programBody_degree b N hp) (b+2))
     (initFee n p b)
-  exact Nat.add_le_add
+  exact Nat.add_le_add (setupFee_degree b N hp) (feed_common_le σ n M p (segmentPoint n p b M) hf)
+
+def walkBudget (σ : PrimeTable.Screening) (N : Input n) (M p : ℕ) :=
+  Discovery.limit N p + treePasses n M p*(2*walks N*coefficient p) + programBudget σ N M p
+
+theorem walkLimit_degree (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (hp : 0 < p) :
+    walkLimit σ N M p ≤ walkBudget σ N M p :=
+  Nat.add_le_add
     (Nat.add_le_add_left (Nat.mul_le_mul_left (treePasses n M p) (steps_degree N hp)) _)
-    (Nat.add_le_add (setupFee_degree b N hp) (feed_common_le σ n M p (segmentPoint n p b M) hf))
+    (programLimit_degree σ N M hp)
 
 end DyadicRank.Sieve.Pinned
 
