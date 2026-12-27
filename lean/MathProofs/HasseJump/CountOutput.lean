@@ -84,8 +84,15 @@ theorem output_eq {A : Type} {rows : List (A × ℤ)} {test : A → ℤ}
     specialize ih (fun a m => ok a (List.mem_cons_of_mem r m))
     simp only [integerLine,output,List.map_cons,List.flatMap_cons,List.map_append,
       List.sum_append,List.sum_cons,mul_add] at ih ⊢
-    rw [ih,← flag]
-    cases hb : (wire r).2 <;> simp [addr,sign_address]
+    refine congrArg₂ (· + ·) ?_ ih
+    rw [← flag]
+    cases (wire r).2 with
+    | false =>
+      rw [Bool.cond_false,List.map_nil,List.sum_nil,ite_eq_right Bool.false_ne_true,
+        mul_zero,mul_zero]
+    | true =>
+      rw [Bool.cond_true,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,
+        add_zero,ite_eq_left rfl,mul_one,sign_address,addr]
 
 theorem finish_eq {A : Type} {rows : List (A × ℤ)} {test : A → ℤ} {n count : ℕ}
     (h : Reads p flags rows test)

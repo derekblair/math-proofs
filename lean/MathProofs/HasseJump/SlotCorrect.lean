@@ -12,10 +12,10 @@ variable {n : ℕ}
 
 theorem relation_square (f : ℕ → ℕ → Bool) (x y : Fin n) :
     relation n (square n f) x y = f x.val y.val := by
-  unfold relation cell square
-  simpa only [List.length_range,List.getElem_range] using
-    Binary.product_cell (List.range n) (List.range n) (fun e => f e.1 e.2)
-      x.val y.val (by simp) (by simp)
+  have h := Binary.product_cell (List.range n) (List.range n) (fun e => f e.1 e.2)
+    x.val y.val (by simp) (by simp)
+  rw [List.getElem_range,List.getElem_range,List.length_range] at h
+  exact h
 
 private theorem all_indices (p : ℕ → Bool) :
     (List.range n).all p = true ↔ ∀ i : Fin n, p i.val = true := by
@@ -27,13 +27,33 @@ private theorem impliesB_true (a b : Bool) :
     impliesB a b = true ↔ (a = true → b = true) := by
   cases a <;> cases b <;> decide
 
+private theorem forced_true (w : List Bool) (u y : Fin n) :
+    forced n w u.val y.val = true ↔
+      relation n w u y = true ∧ (∀ v, relation n w u v = true → v = y) := by
+  rw [forced,Bool.and_eq_true,all_indices]
+  refine and_congr_right fun _ => ?_
+  constructor
+  · intro h v hv
+    exact Fin.ext (of_decide_eq_true ((impliesB_true _ _).mp (h v) hv))
+  · intro h v
+    exact (impliesB_true _ _).mpr fun hv => decide_eq_true (congrArg Fin.val (h v hv))
+
 theorem relation_advance (n : ℕ) (w : List Bool) :
     relation n (advance n w) = claimColumns (relation n w) := by
   funext x y
   apply Bool.eq_iff_iff.mpr
-  rw [advance,relation_square,claimColumns]
-  simp only [Bool.and_eq_true,all_indices,impliesB_true,forced,decide_eq_true_eq,
-    Fin.val_inj,and_imp,relation]
+  rw [advance,relation_square,claimColumns,Bool.and_eq_true,Bool.and_eq_true,
+    all_indices,decide_eq_true_eq]
+  refine and_congr_right fun _ => ?_
+  constructor
+  · intro h u hu onlyY
+    have reserved := (forced_true w u y).mpr ⟨hu,onlyY⟩
+    exact Fin.ext (of_decide_eq_true ((impliesB_true _ _).mp (h u) reserved))
+  · intro h u
+    apply (impliesB_true _ _).mpr
+    intro reserved
+    obtain ⟨hu,onlyY⟩ := (forced_true w u y).mp reserved
+    exact decide_eq_true (congrArg Fin.val (h u hu onlyY))
 
 private theorem passes (l : List ℕ) (w : List Bool) :
     relation n (l.foldl (fun b _ => advance n b) w) = prune l.length (relation n w) := by
@@ -72,8 +92,8 @@ theorem run_eq (p : PosetCode) (bs : List Bool) :
   rw [passes,List.length_range,recover,decode,Fintype.card_fin]
   apply congrArg (prune (V := Fin p.N) p.N)
   funext x y
-  simp only [seed,relation_square,entry_coverRows,question_index,Bool.toNat_true,
-    Bool.toNat_false,Nat.add_zero]
+  dsimp only [seed]
+  rw [relation_square,entry_coverRows p x y,question_index x true,question_index y false]
 
 theorem run_flags (p : PosetCode) {S : Fin p.N → Fin p.N → Bool}
     (ok : Feasible (coversB p.rel) S) :
