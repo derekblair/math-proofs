@@ -120,10 +120,17 @@ theorem weave_mass (p : A → Bool) (q : B → Bool) (l : List A) (r : List B)
     (w : List Move) (z : ℤ) (hl : pins (l.map p) = lefts w) (hr : pins (r.map q) = rights w) :
     ((weave l r).map (contribution p q w z)).sum =
       (-1 : ℤ)^(free (l.map p)) * (-1 : ℤ)^(free (r.map q)) * z := by
-  rw [← fiber_hit _ _ _ _ hl hr]
+  refine Eq.trans ?_ (fiber_hit (l.map p) (r.map q) w z hl hr)
   unfold mass weigh
   rw [← mark_weave p q l r,List.map_map]
-  simp only [Function.comp_def,contribution,hit,mul_ite,mul_zero]
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro u _
+  change contribution p q w z u =
+    (-1 : ℤ)^(hidden (u.map (mark p q))) * hit w z (picture (u.map (mark p q)))
+  by_cases h : picture (u.map (mark p q)) = w
+  · simp only [contribution,hit,if_pos h]
+  · simp only [contribution,hit,if_neg h,mul_zero]
 
 end URMSignedRank.Fiber
 #print axioms URMSignedRank.Fiber.mem_push
