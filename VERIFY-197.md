@@ -34,7 +34,128 @@ findings remain pending fresh verification on bakkie.
 At the starting head, [insertion](research/reports/2026-11-29-general-urm-treewidth/URMTableSearch.lean)
 decoded a complete payload, re-encoded it as a local bit list,
 compared that list with the query and then saved the marked list.
-The target here is to remove the local record buffer on this path.
+This increment targets the local record buffer on this path.
+
+### Single-pass insertion probes
+
+**PARTIAL. Lean UNVERIFIED.** The producer now compares and saves
+each input bit as it arrives. It no longer materializes a second
+copy of the probed record. The raw stack reader, the two child
+passes and the linker's comparison path have separate costs.
+
+* [One bit](research/reports/2026-11-29-general-urm-treewidth/URMTableProbeBit.lean)
+  updates table scratch, the difference flag and the split query.
+  The loop keeps reading after either a mismatch or query exhaustion.
+  The [frame reader](research/reports/2026-11-29-general-urm-treewidth/URMTableProbeFrame.lean)
+  feeds it both unary tags and exactly the indicated number of
+  fixed bits. On complete frames the fixed bits may be arbitrary.
+  The [split](research/reports/2026-11-29-general-urm-treewidth/URMTableProbeSplit.lean)
+  is independent of the incoming stacks. Only progress and the
+  prefix decomposition are needed on truncated input.
+* [A probe](research/reports/2026-11-29-general-urm-treewidth/URMTableProbe.lean)
+  returns the restored query and unread suffix. With $j$ marked
+  bits and $m$ paired positions it uses $2m+1$ gates and, including
+  the eventual table pops, $4j+4m$ transfers and $3j+m+3$ tests.
+  [Loop counts](research/reports/2026-11-29-general-urm-treewidth/URMTableProbeCounts.lean)
+  tie these meters to the actual paired prefix and the sum of
+  the two tag lengths and fixed loop tests. On good keys each
+  partial dimension and the remaining width fit in a word of
+  $1+\lfloor\log_2 K_b\rfloor$ bits. This gives capacity only.
+* [Space](research/reports/2026-11-29-general-urm-treewidth/URMTableProbeSpace.lean)
+  covers the pending raw stack, saved and unread table bits,
+  query scratch, remaining query and one reserved marker at
+  every bit of a probe. The logical stack bound stays
+  $2+W(1+K_b)$ bits. The width arithmetic and physical storage
+  costs remain open.
+* [Insertion](research/reports/2026-11-29-general-urm-treewidth/URMTableInsert.lean)
+  uses $m\le j-1$ to allow $4(K_b+1)+2$ decisions per position.
+  This also covers setup and termination and both child passes
+  at their respective positions. The transfer allowance remains
+  $8(K_b+1)$. The [walk bounds](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  use the new decision coefficient.
+* [Exact insertion](research/reports/2026-11-29-general-urm-treewidth/URMTableProbePrice.lean)
+  and [collection](research/reports/2026-11-29-general-urm-treewidth/URMTableTotals.lean)
+  charges no longer need a sum over the probed tag lengths.
+  The new `gather_control` also eliminates the probed lengths
+  altogether given the transfer count. In the notation of the
+  [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md),
+  $4J+4G+6R+5L'=3F+4C_0+16p+16r+4a+2$ per collection.
+
+| Pushed checkpoints | Work |
+|---|---|
+| `6f26b8999` | Initial inspection |
+| `d62065202`, `bfcac5886`, `1a8993f94` | Reader, reference comparisons and probe charges |
+| `743c1f92b`, `5dc8f999b`, `f72b3272f` | Integration, walk bounds, space and aggregate identities |
+| `40b6e5dbe`, `9816d47db` | [Paper TeX](preprints/general-urm-treewidth/paper.tex) and both reports |
+| `70154581c`, `4cf7c61fc` | Loop counts, register capacity, replay checks and documentation |
+
+### Evidence on xanthe
+
+All 41 Python programs in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+exited zero in separate Python 3.14.4 processes with `-B`.
+Both affected programs passed again after adding the aggregate
+cross-check and prefix and width checks. The shell driver itself
+was checked with `bash -n` only. No Lean invocation, build,
+installation or PDF rendering ran on xanthe.
+
+The [table audit](research/reports/2026-11-29-general-urm-treewidth/urm-table-scan-audit.py)
+checked 76,218 framed probes, with 762 zero-width fixed fields
+and 582 hits. It covered all fixed bit patterns at four dimensions,
+including invalid endpoints, varied queries, three suffixes and
+three older scratch bits. Before popping table scratch it recorded
+392,580 paired positions, 861,378 gates, 1,567,539 reads and as
+many writes, and 2,185,992 tests. The separate query reference
+passed all 16,129 short bit-string pairs. All 23,058 insertions
+preserved the suffix, including 17,136 hits. The 370 stack examples
+had 2,026 pop boundaries and 748 strict decreases.
+
+The [integrated replay](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py)
+checked 13 trees in each order. Both runs built 129 tables, made
+2,042 queries, installed 1,983 keys and matched all 2,535,957
+linked bits against their respective references. The three
+collection identities held at each node. The totals include the
+raw and admitted codes, child records, counter bank, child scans,
+raw stack, insertion and description.
+
+| Order | Probes | Comparison gates | Insertion tests | Total reads | Total writes | Total tests |
+|---|---:|---:|---:|---:|---:|---:|
+| Array | 81,978 | 7,337,904 | 16,704,858 | 18,575,867 | 18,655,641 | 16,865,294 |
+| Gap | 81,990 | 7,339,044 | 16,709,856 | 18,579,927 | 18,659,701 | 16,870,292 |
+
+On these fixtures the new reader saved 3,600,133 and 3,599,877
+tests respectively against tranche 42. Reads, writes and gates
+were unchanged. These are model charges. Python buffers rows and
+trial results for comparison and may move suffix bytes internally.
+
+The final static scan found 468 Lean modules, 597 local imports
+in driver order and 2,235 distinct axiom queries. All previous
+queries remain and 23 are new. The six new and eight modified
+Lean files contain 70 named proofs, each with a query. The
+placeholder scan above remained clear. Additional checks covered
+delimiters, Python syntax, local document links, TeX braces and
+environments, aggregate arithmetic and `git diff --check`.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** Record the exact head on bakkie.
+Use one fresh trust-zero build per worktree with `-M 49152`.
+Check the exit status, absence of placeholders and `sorryAx`,
+and require all axiom reports to use only subsets of `propext`,
+`Classical.choice` and `Quot.sound`. Include `indexed_count`,
+`row_count`, `entry_loss`, `combine_loss`, `projected_mass`, all
+new queries, `seek_under`, `place_row`, `place_bound`, `gather_prices`,
+`gather_balance`, `collection_bound_raw`, `prepare_bounds`,
+`scan_solver`, `uniform_scans` and `uniform_metered`. Kernel replay
+and the coordinator's [PDF rebuild](preprints/general-urm-treewidth/paper.pdf)
+are pending. The inherited PDF SHA-256 remains
+`115f02a1ea3886c59dac1066a8755fede05f6426615d5b23ad0c65c1859dec37`.
+
+Full bit complexity remains open. The estimate charges one unit per visit.
+Outstanding costs include representing the composed writers
+and their captured bits, linker lists, raw and child reader buffers,
+physical stacks and call frames, computing and updating dimensions,
+circuit construction, wiring, fan-out, routing, constant banks,
+other control and storage.
 
 ## Successor from cba6248b6fbc (math-formalize42-197)
 
@@ -4194,8 +4315,9 @@ forest scans, matching guards, score preparation, compression choices
 and updates, projection signs, row ranks, endpoint renumbering,
 gathering, masked rank-code generation, admission on fixed padded
 positions, transfers of the child record and both framed streams,
-and the control bits of the three code loops. Locating child rows,
-dispatching on their dimensions, implementing lists and stacks, other loops
+the control bits of the code loops, the two child passes, raw
+collection and single-pass insertion probes. Dispatching on decoded
+dimensions, implementing lists and stacks, other loops
 and branches, routing other input fields, forming local values,
 generating the remaining constant banks and implementing wire access,
 head movements and storage still need end-to-end bit costs in Lean.
