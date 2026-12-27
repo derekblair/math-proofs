@@ -79,9 +79,9 @@ private theorem MissedSeven.single (p : MissedSeven A L) (h : Rows A L)
   exact two_large_blocks h size p.fourteen (mem_triple.mp i) (mem_triple.mp j)
     (block_disjoint out) full (two a i) (two b j)
 
-theorem SevenExcess.exception (p : SevenExcess A L) (h : Rows A L)
+theorem SevenExcess.missed_bound (p : SevenExcess A L) (h : Rows A L)
     {z : Point} (d : (L z).card = 2) (zero : (neighborsIn A (triples L) z).card = 0) :
-    (∑ y, (L y).card) ≤ 44 ∧ (once L).card ≤ 15 := by
+    (∑ y, (L y).card) ≤ 40 ∧ (once L).card ≤ 15 := by
   have r := p.miss d zero
   obtain ⟨a,i⟩ := card_pos.mp (show 0 < (triples L).card by rw [p.size] <;> decide)
   have full := r.single h d zero p.size i
@@ -94,11 +94,26 @@ theorem SevenExcess.exception (p : SevenExcess A L) (h : Rows A L)
   let D := univ.filter fun y => (L y).card = 2 ∧ (neighborsIn A (triples L) y).card = 0
   have two (y) (j : y ∈ D) : (L y).card = 2 := (mem_filter.mp j).2.1
   have near (y) (j : y ∈ D) := r.double (two y j) (mem_filter.mp j).2.2
-  have cost := sum_le_sum fun y j => (near y j).2
-  rw [sum_const,smul_eq_mul] at cost
-  have cap : (∑ y ∈ D, (neighborsIn A (sevens A) y).card) ≤ 18 :=
-    (links_mono (G := A) (U := sevens A) (show D ⊆ sevens A from fun y j =>
-      (near y j).1)).trans r.eighteen
+  -- Two vertices with four neighbors each among six sevens cannot
+  -- be adjacent. All four neighbors of z therefore lie outside D.
+  have sub : D ⊆ sevens A := fun y j => (near y j).1
+  have four := (r.double d zero).2
+  have sep : Disjoint D (neighborsIn A (sevens A) z) := by
+    apply disjoint_left.mpr
+    intro y i j
+    have dis : Disjoint (neighborsIn A (sevens A) z) (neighborsIn A (sevens A) y) := by
+      apply disjoint_left.mpr
+      intro w u v
+      exact h.thin.tf (mem_univ z) (mem_univ y) (mem_univ w)
+        (mem_neighbors.mp j).2 (mem_neighbors.mp u).2 (mem_neighbors.mp v).2
+    have bound := card_le_card (union_subset (show neighborsIn A (sevens A) z ⊆ sevens A
+      from filter_subset _ _) (show neighborsIn A (sevens A) y ⊆ sevens A from filter_subset _ _))
+    rw [card_union_of_disjoint dis,r.count] at bound
+    have := (near y i).2
+    omega
+  have cap := card_le_card (union_subset sub
+    (show neighborsIn A (sevens A) z ⊆ sevens A from filter_subset _ _))
+  rw [card_union_of_disjoint sep,r.count] at cap
   have side (y) (j : y ∉ D) : OnSide (L y) (L a) := by
     by_cases one : (L y).card ≤ 1
     · exact side_small _ one
@@ -112,5 +127,11 @@ theorem SevenExcess.exception (p : SevenExcess A L) (h : Rows A L)
   have line := one_partition h (mem_triple.mp i) D side
   rw [sum_congr rfl two,sum_const,smul_eq_mul] at line
   omega
+
+theorem SevenExcess.exception (p : SevenExcess A L) (h : Rows A L)
+    {z : Point} (d : (L z).card = 2) (zero : (neighborsIn A (triples L) z).card = 0) :
+    (∑ y, (L y).card) ≤ 44 ∧ (once L).card ≤ 15 := by
+  obtain ⟨bound,small⟩ := p.missed_bound h d zero
+  exact ⟨by omega,small⟩
 
 end Erdos151.MarkSums.TripleBlocks

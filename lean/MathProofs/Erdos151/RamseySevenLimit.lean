@@ -10,9 +10,9 @@ open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label} {K J : Label}
 
-private theorem SevenExcess.cover (p : SevenExcess A L) (h : Rows A L)
+theorem SevenExcess.cover (p : SevenExcess A L) (h : Rows A L)
     (full : block L K ∪ block L J = triples L)
-    (test : 45 ≤ (∑ x, (L x).card) ∨ 16 ≤ (once L).card) : SideCover L K J := by
+    (test : 41 ≤ (∑ x, (L x).card) ∨ 16 ≤ (once L).card) : SideCover L K J := by
   intro x
   by_cases one : (L x).card ≤ 1
   · exact .inl (side_small K one)
@@ -23,7 +23,7 @@ private theorem SevenExcess.cover (p : SevenExcess A L) (h : Rows A L)
   have d : (L x).card = 2 := by have := p.small x; omega
   have pos : 0 < (neighborsIn A (triples L) x).card := by
     by_contra! zero
-    have := p.exception h d (by omega)
+    have := p.missed_bound h d (by omega)
     omega
   obtain ⟨y,i⟩ := card_pos.mp pos
   obtain ⟨j,e⟩ := mem_neighbors.mp i
@@ -37,7 +37,7 @@ theorem SevenExcess.ceiling (p : SevenExcess A L) (h : Rows A L) :
   have k := mem_triple.mp i
   have upper {J : Label} (j : J.card = 3)
       (full : block L (L a) ∪ block L J = triples L) : False :=
-    (not_le.mpr many) ((p.cover h full (.inl many)).bound h k j)
+    (not_le.mpr many) ((p.cover h full (.inl (by omega))).bound h k j)
   by_cases sub : triples L ⊆ block L (L a)
   · exact upper k (by rw [union_idempotent]; exact Subset.antisymm (block_sub k) sub)
   obtain ⟨b,j,out⟩ := not_subset.mp sub
