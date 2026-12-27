@@ -955,6 +955,40 @@ example {V : Type} [DecidableEq V] [Fintype V] (lt : V → V → Prop)
       PrefixRank.unrank count es [] 2 == [true,false] do
     throw (IO.userError "conditioned ranking and unranking")
 
+/-! ### Tranche 51. Forest deletion under pair expansion (unverified) -/
+
+section PairForestChecks
+
+example {V : Type} {r : V → V → Prop} (b : Finset (Node V))
+    (h : ForestAfter (HasseAdj (LiftRel (Covers r))) b) :
+    ∃ a : Finset V, a.card ≤ b.card ∧ ForestAfter (HasseAdj r) a := by
+  classical
+  exact ⟨b.image Prod.fst,card_image_le,h.project_pairs (fun _ hx => mem_image_of_mem _ hx)⟩
+
+#check HasseJump.PairGraph.copies_adj
+#check HasseJump.PairGraph.away
+#check HasseJump.PairGraph.mates
+#check HasseJump.ForestAfter.lift
+#check HasseJump.ForestAfter.project_pairs
+#check HasseJump.forest_pairs_iff
+#check HasseJump.StarDeletion.forest
+#check HasseJump.forest_lift
+#check HasseJump.five_lift
+#check HasseJump.star_modulator_lift
+
+#print axioms HasseJump.PairGraph.copies_adj
+#print axioms HasseJump.PairGraph.away
+#print axioms HasseJump.PairGraph.mates
+#print axioms HasseJump.ForestAfter.lift
+#print axioms HasseJump.ForestAfter.project_pairs
+#print axioms HasseJump.forest_pairs_iff
+#print axioms HasseJump.StarDeletion.forest
+#print axioms HasseJump.forest_lift
+#print axioms HasseJump.five_lift
+#print axioms HasseJump.star_modulator_lift
+
+end PairForestChecks
+
 section ModulatorChecks
 open HasseJump.Modulator
 
@@ -4063,5 +4097,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 404 || decls == 0 then throwError "Expected 404 project modules, found {mods}"
+  if mods != 405 || decls == 0 then throwError "Expected 405 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

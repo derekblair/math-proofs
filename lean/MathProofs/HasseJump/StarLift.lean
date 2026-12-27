@@ -1,4 +1,4 @@
-import MathProofs.HasseJump.PairLift
+import MathProofs.HasseJump.ForestLift
 
 /-! # Lifting a deletion set to stars
 
@@ -6,7 +6,7 @@ Use the leaf characterization of forests. Distances are witnessed by walks
 padded with equality steps, all of whose vertices survive deletion.
 -/
 namespace HasseJump
-open Finset HasseTreedepth Relation
+open Finset HasseTreedepth Relation PairGraph
 variable {V : Type*}
 
 /-- Each surviving vertex belongs to a star with a designated surviving centre.
@@ -22,10 +22,6 @@ structure StarDeletion (G : V → V → Prop) (A : Finset V) where
 def surviving (G : V → V → Prop) (A : Finset V) (x y : V) :=
   x ∉ A ∧ y ∉ A ∧ G x y
 
-def ForestAfter (G : V → V → Prop) (A : Finset V) :=
-  ∀ s : Finset V, s.Nonempty → (∀ x ∈ s, x ∉ A) →
-    ∃ x ∈ s, ∀ y ∈ s, ∀ z ∈ s, G x y → G x z → y = z
-
 def FiveAfter (G : V → V → Prop) (A : Finset V) :=
   ∀ x y, x ∉ A → y ∉ A → ReflTransGen (surviving G A) x y →
     ∃ a b c d, a ∉ A ∧ b ∉ A ∧ c ∉ A ∧ d ∉ A ∧
@@ -33,14 +29,6 @@ def FiveAfter (G : V → V → Prop) (A : Finset V) :=
       (c = d ∨ G c d) ∧ (d = y ∨ G d y)
 
 variable {lt : V → V → Prop} {A : Finset V}
-
-private abbrev lifted (lt : V → V → Prop) := HasseAdj (LiftRel (Covers lt))
-
-private theorem copies_adj {x y : Node V} :
-    lifted lt x y ↔
-      (x.2 = false ∧ y.2 = true ∧ (x.1 = y.1 ∨ Covers lt x.1 y.1)) ∨
-      (y.2 = false ∧ x.2 = true ∧ (y.1 = x.1 ∨ Covers lt y.1 x.1)) := by
-  simp only [lifted, HasseAdj, covers_lift, LiftRel]
 
 private theorem private_step (x : V) (i j : Bool) :
     (x,i) = (x,j) ∨ lifted lt (x,i) (x,j) := by
@@ -60,9 +48,6 @@ private theorem near_center (D : StarDeletion (HasseAdj lt) A) (x : Node V) (hx 
 
 private theorem swap_step {x y : Node V} (h : x = y ∨ lifted lt x y) :
     y = x ∨ lifted lt y x := h.imp Eq.symm Or.symm
-
-private theorem away {x : Node V} :
-    x ∉ A ×ˢ (univ : Finset Bool) ↔ x.1 ∉ A := by simp
 
 theorem five_lift (D : StarDeletion (HasseAdj lt) A) :
     FiveAfter (HasseAdj (LiftRel (Covers lt))) (A ×ˢ univ) := by
@@ -87,67 +72,28 @@ theorem five_lift (D : StarDeletion (HasseAdj lt) A) :
   rw [e]
   exact private_step _ _ _
 
-private theorem other_center (D : StarDeletion (HasseAdj lt) A)
-    {x y : Node V} (hx : x.1 ∉ A) (hy : y.1 ∉ A) (h : lifted lt x y)
-    (nx : x.1 ≠ D.center x.1) (ne : x.1 ≠ y.1) :
-    y.1 = D.center x.1 ∧
-      ((x.2 = false ∧ Covers lt x.1 y.1) ∨ (x.2 = true ∧ Covers lt y.1 x.1)) := by
-  have step := D.edge _ _ hx hy
-  rcases copies_adj.mp h with ⟨b,_,e|c⟩ | ⟨_,b,e|c⟩
-  · contradiction
-  · obtain ⟨a,r⟩ := step (Or.inl c)
-    exact ⟨(r.resolve_left nx).trans a.symm, Or.inl ⟨b,c⟩⟩
-  · exact absurd e.symm ne
-  · obtain ⟨a,r⟩ := step (Or.inr c)
-    exact ⟨(r.resolve_left nx).trans a.symm, Or.inr ⟨b,c⟩⟩
+/-- Every surviving set either contains a noncentral vertex with only
+one possible neighbour, or consists entirely of centres. -/
+theorem StarDeletion.forest {G : V → V → Prop} (D : StarDeletion G A) :
+    ForestAfter G A := by
+  intro s hs live
+  by_cases h : ∃ x ∈ s, x ≠ D.center x
+  · obtain ⟨x,hx,ne⟩ := h
+    have only (y) (hy : y ∈ s) (e : G x y) : y = D.center x := by
+      obtain ⟨eq,c⟩ := D.edge x y (live _ hx) (live _ hy) e
+      exact (c.resolve_left ne).trans eq.symm
+    exact ⟨x,hx,fun y hy z hz a b => (only y hy a).trans (only z hz b).symm⟩
+  · have fixed (v) (hv : v ∈ s) : v = D.center v := by
+      by_contra ne
+      exact h ⟨v,hv,ne⟩
+    obtain ⟨x,hx⟩ := hs
+    have only (y) (hy : y ∈ s) (e : G x y) : D.center x = y :=
+      (D.edge x y (live _ hx) (live _ hy) e).1.trans (fixed y hy).symm
+    exact ⟨x,hx,fun y hy z hz a b => (only y hy a).symm.trans (only z hz b)⟩
 
 theorem forest_lift [IsStrictOrder V lt] (D : StarDeletion (HasseAdj lt) A) :
-    ForestAfter (HasseAdj (LiftRel (Covers lt))) (A ×ˢ univ) := by
-  classical
-  intro s hs ok
-  have live (x) (h : x ∈ s) := away.mp (ok x h)
-  have uniq (x y z : Node V) (a : lifted lt x y) (b : lifted lt x z)
-      (e : y.1 = z.1) : y = z := by
-    apply Prod.ext e
-    rw [copies_adj] at a b
-    grind
-  by_contra bad
-  have external (x) (hx : x ∈ s) : ∃ y ∈ s, lifted lt x y ∧ x.1 ≠ y.1 := by
-    by_contra! no
-    exact bad ⟨x,hx,fun y hy z hz a b =>
-      uniq x y z a b ((no y hy a).symm.trans (no z hz b))⟩
-  have inner (x) (hx : x ∈ s) (nx : x.1 ≠ D.center x.1) :
-      (x.2 = false ∧ Covers lt x.1 (D.center x.1)) ∨
-      (x.2 = true ∧ Covers lt (D.center x.1) x.1) := by
-    obtain ⟨y,hy,a,ne⟩ := external x hx
-    obtain ⟨e,r⟩ := other_center D (live x hx) (live y hy) a nx ne
-    rwa [e] at r
-  have leaf (x) (hx : x ∈ s) (nx : x.1 ≠ D.center x.1) (y) (hy : y ∈ s)
-      (a : lifted lt x y) : y.1 = D.center x.1 := by
-    by_cases ne : x.1 = y.1
-    · have i := inner x hx nx
-      have j := inner y hy (by rwa [← ne])
-      rw [← ne] at j
-      have asym : Covers lt x.1 (D.center x.1) → ¬ Covers lt (D.center x.1) x.1 :=
-        fun p q => asymm_of lt p.1 q.1
-      rw [copies_adj] at a
-      grind
-    · exact (other_center D (live _ hx) (live _ hy) a nx ne).1
-  obtain ⟨x,hx⟩ := hs
-  obtain ⟨y,hy,h,ne⟩ := external x hx
-  have existsLeaf : ∃ z ∈ s, z.1 ≠ D.center z.1 := by
-    by_cases nx : x.1 = D.center x.1
-    · refine ⟨y,hy,fun ny => ne (nx.trans (Eq.trans ?_ ny.symm))⟩
-      apply (D.edge _ _ (live x hx) (live y hy) _).1
-      rcases copies_adj.mp h with ⟨_,_,e|c⟩ | ⟨_,_,e|c⟩
-      · contradiction
-      · exact Or.inl c
-      · exact absurd e.symm ne
-      · exact Or.inr c
-    · exact ⟨x,hx,nx⟩
-  obtain ⟨z,hz,nz⟩ := existsLeaf
-  exact bad ⟨z,hz,fun u hu v hv a b =>
-    uniq z u v a b ((leaf z hz nz u hu a).trans (leaf z hz nz v hv b).symm)⟩
+    ForestAfter (HasseAdj (LiftRel (Covers lt))) (A ×ˢ univ) :=
+  D.forest.lift
 
 /-- Delete both copies of each supplied modulator vertex. -/
 theorem star_modulator_lift [IsStrictOrder V lt] (D : StarDeletion (HasseAdj lt) A) :

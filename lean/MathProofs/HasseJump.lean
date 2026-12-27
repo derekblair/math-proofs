@@ -105,6 +105,7 @@ import MathProofs.HasseJump.CountWindowSpectrum
 import MathProofs.HasseJump.CountWindowSizes
 import MathProofs.HasseJump.SignedDecisions
 import MathProofs.HasseJump.OptimalFamily
+import MathProofs.HasseJump.ForestLift
 import MathProofs.HasseJump.StarLift
 import MathProofs.HasseJump.Modulator
 import MathProofs.HasseJump.ModulatorReduction
