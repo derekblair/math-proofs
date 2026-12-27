@@ -26,28 +26,28 @@ def Leading (m p d : ℕ) : Prop :=
   (pairedLiteral (oneEdge m)).result.last / 10^d = p / 10^d ∧
   (adaptiveLiteral (oneEdge m)).result.last / 10^d = (p+11) / 10^d
 
-private theorem leading {m p d : ℕ} (h : EdgeBudgets m (edgeAdjusted p))
-    (low : (p / 10^d) * 10^d ≤ p - 189863551316776 + 1575950823675)
-    (high : p - 189863551316776 + 505880214399675 + 11 < (p / 10^d + 1) * 10^d)
+theorem leading_of_bounds {m p d a b : ℕ} (bounds : a ≤ edgeTail ∧ edgeTail ≤ b)
+    (h : EdgeBudgets m (edgeAdjusted p))
+    (low : (p / 10^d) * 10^d ≤ p - 189863551316776 + a)
+    (high : p - 189863551316776 + b + 11 < (p / 10^d + 1) * 10^d)
     (same : (p+11) / 10^d = p / 10^d) : Leading m p d := by
-  have inside (x : ℕ) (a : p - 189863551316776 + 1575950823675 ≤ x)
-      (b : x ≤ p - 189863551316776 + 505880214399675 + 11) :
+  have inside (x : ℕ) (lower : p - 189863551316776 + a ≤ x)
+      (upper : x ≤ p - 189863551316776 + b + 11) :
       x / 10^d = p / 10^d := by
     have pos : 0 < (10:ℕ)^d := by positivity
-    exact le_antisymm (Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul pos).mpr (b.trans_lt high)))
-      ((Nat.le_div_iff_mul_le pos).mpr (low.trans a))
+    exact le_antisymm (Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul pos).mpr (upper.trans_lt high)))
+      ((Nat.le_div_iff_mul_le pos).mpr (low.trans lower))
   obtain ⟨c, e⟩ := clocks h
-  have bounds := edge_tail_bounds
   rw [Leading, c, e, same, edgeAdjusted]
   exact ⟨inside _ (by omega) (by omega), inside _ (by omega) (by omega)⟩
 
 theorem edge_leading :
     Leading 0 edgePaired3 16 ∧ Leading 1 edgePaired4 15 ∧
     Leading 2 edgePaired5 15 ∧ Leading 3 edgePaired6 16 := by
-  exact ⟨leading edge_prediction_3 (by decide) (by decide) (by decide),
-    leading edge_prediction_4 (by decide) (by decide) (by decide),
-    leading edge_prediction_5 (by decide) (by decide) (by decide),
-    leading edge_prediction_6 (by decide) (by decide) (by decide)⟩
+  exact ⟨leading_of_bounds edge_tail_bounds edge_prediction_3 (by decide) (by decide) (by decide),
+    leading_of_bounds edge_tail_bounds edge_prediction_4 (by decide) (by decide) (by decide),
+    leading_of_bounds edge_tail_bounds edge_prediction_5 (by decide) (by decide) (by decide),
+    leading_of_bounds edge_tail_bounds edge_prediction_6 (by decide) (by decide) (by decide)⟩
 
 def Increase (m p q : ℕ) : Prop :=
   (pairedLiteral (oneEdge (m+1))).result.last - (pairedLiteral (oneEdge m)).result.last =

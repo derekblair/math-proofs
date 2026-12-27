@@ -15,7 +15,7 @@ def totalJobs (f : Job → ℕ) :=
 
 theorem total_blocks (B : ℕ) : totalJobs (fun j => j.blocks B) = totalJobs Job.count := by
   refine Finset.sum_congr rfl fun b hb => ?_
-  have h := (Bool.and_eq_true.mp (codes_valid b hb)).2
+  have h := (Bool.and_eq_true_iff.mp (codes_valid b hb)).2
   exact congrArg List.sum (List.map_congr_left fun x hx =>
     blocks_eq (List.all_eq_true.mp h x hx) B)
 
@@ -60,7 +60,7 @@ theorem tail_size : totalJobs Job.size = 612032081495 := by
       (∑ b ∈ Finset.range 256, Tails.metric b 2) * 60555267 := by
     rw [totalJobs, ← Finset.sum_add_distrib, Finset.sum_mul]
     exact Finset.sum_congr rfl fun b hb =>
-      lengths (singleCodes b) (Bool.and_eq_true.mp (codes_valid b hb)).2
+      lengths (singleCodes b) (Bool.and_eq_true_iff.mp (codes_valid b hb)).2
   rw [tail_totals.2.2.1, tail_totals.2.2.2.1] at sum
   omega
 
@@ -72,7 +72,7 @@ theorem pair_total : (∑ b ∈ Finset.range 256, pairPrice b) = 149623119670333
       (∑ b ∈ Finset.range 256, Tails.metric b 0) * 19498795974 := by
     rw [← Finset.sum_add_distrib, Finset.sum_mul]
     exact Finset.sum_congr rfl fun b hb =>
-      pairs (pairedCodes b) (Bool.and_eq_true.mp (codes_valid b hb)).1
+      pairs (pairedCodes b) (Bool.and_eq_true_iff.mp (codes_valid b hb)).1
   rw [tail_totals.1, tail_totals.2.1] at sum
   omega
 
@@ -81,7 +81,7 @@ theorem split_remainder :
   have term (b : ℕ) (hb : b ∈ Finset.range 256) :
       batch (fun x => if Affine.selected x then 0 else Dyadic.price x) b =
         pairPrice b + (Tails.metric b 4 + ((singleCodes b).map fun x => (job x).count).sum) := by
-    rw [batch_split, singles _ (Bool.and_eq_true.mp (codes_valid b hb)).2] <;> rfl
+    rw [batch_split, singles _ (Bool.and_eq_true_iff.mp (codes_valid b hb)).2] <;> rfl
   change (∑ b ∈ Finset.range 256,
     batch (fun x => if Affine.selected x then 0 else Dyadic.price x) b) = _
   rw [Finset.sum_congr rfl term, Finset.sum_add_distrib, Finset.sum_add_distrib,

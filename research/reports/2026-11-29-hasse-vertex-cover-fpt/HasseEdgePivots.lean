@@ -87,13 +87,13 @@ private theorem tested (i : Fin 168) : test i = true := by
 theorem cached_det (t : ℕ) : (table ((t : ℤ)-5) cached).det = SampleSweep.Segment.edgeDet t := by
   have actual : cached = machineRow (reorder rowSwaps) (reorder colSwaps) := by
     funext i
-    exact of_decide_eq_true (Bool.and_eq_true.mp (tested i)).1
+    exact of_decide_eq_true (Bool.and_eq_true_iff.mp (tested i)).1
   rw [actual]
   exact machine_det rowSwaps colSwaps t (by decide +kernel) (by decide +kernel)
 
 theorem pivot_rows (i : Fin 168) :
     checkRow cached (lower i) (fun t => direction t i) i = true :=
-  (Bool.and_eq_true.mp (tested i)).2
+  (Bool.and_eq_true_iff.mp (tested i)).2
 
 private theorem phase_product (t : ℕ) (ht : 2 ≤ t) :
     (∏ i, direction (min t 5) i) = if t = 2 ∨ t = 4 then 1 else -1 := by

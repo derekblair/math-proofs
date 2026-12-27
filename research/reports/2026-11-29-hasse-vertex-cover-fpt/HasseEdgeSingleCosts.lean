@@ -1,5 +1,6 @@
 import HasseEdgePositive
 import HasseGridPacking
+import HasseDetWords
 
 /-! Charge the short exceptional prefix explicitly. On the positive
 tail, count set bits of the normalized polynomial, either directly or

@@ -31,6 +31,9 @@ private theorem binary (w x : ℕ) (fit : x < 2^w) :
     simp only [shift, Nat.zero_add, pow_one]
     omega
 
+theorem ones_upper {x w : ℕ} (h : x < 2^w) : ones x ≤ w :=
+  (binary w x h).2
+
 def bitSum (n a b : ℕ) :=
   progression n a b - ((List.range 52).map fun j => fast 80 n (2^(j+1)) a b).sum
 
