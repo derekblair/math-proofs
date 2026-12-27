@@ -80,6 +80,7 @@ import MathProofs.HasseJump.CountWindowSize
 import MathProofs.HasseJump.CountWindowTime
 import MathProofs.HasseJump.CountWindowSeed
 import MathProofs.HasseJump.CountWindowRun
+import MathProofs.HasseJump.CountWindowSparse
 import MathProofs.HasseJump.SignedDecisions
 import MathProofs.HasseJump.OptimalFamily
 import MathProofs.HasseJump.StarLift

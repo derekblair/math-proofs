@@ -13,6 +13,33 @@ from jump_required_subsets_signed_replay import cover_reduction, weak_orders
 from jump_separator_program_replay import NEG, POS, joins, tips
 
 
+def sparse_window(rows):
+    sums = {0}
+    for row in reversed(rows):
+        choices = {0, *row}
+        sums = {a + b for a in choices for b in sums}
+    return sums
+
+
+def check_sparse():
+    stats = Counter()
+    for n in range(4):
+        # Each tuple lists the selected positions of a relation of outdegree at most one.
+        selections = [tuple(i*n+j for i, j in enumerate(picks) if j < n)
+                      for picks in product(range(n+1), repeat=n)]
+        for matrix in product((-2, 0, 1), repeat=n*n):
+            rows = [matrix[i*n:(i+1)*n] for i in range(n)]
+            actual = sparse_window(rows)
+            expected = {sum(matrix[e] for e in s) for s in selections}
+            assert actual == expected, (matrix, actual, expected)
+            stats["matrices"] += 1
+            stats["selections"] += len(selections)
+            stats["strict savings"] += len(actual) < 2*sum(map(abs, matrix))+1
+    # A single nonzero score can be very far from zero.
+    assert sparse_window([(0, -2**101), (0, 0)]) == {-2**101, 0}
+    print("sparse", dict(sorted(stats.items())))
+
+
 @cache
 def states(bag):
     """Generate self-counting codes, independently check dense compression."""
@@ -153,9 +180,8 @@ def check(n, tree, stats, cursor):
         if pattern == (1,):
             window = set(range(n+1))
         elif pattern[0] < -100:
-            # Contains the score of every subset, including every local selection.
-            window = {sum(weights[e] for e in group) for i in range(len(edges)+1)
-                      for group in combinations(edges, i)}
+            window = sparse_window([tuple(weights.get((i, j), 0) for j in range(n))
+                                    for i in range(n)])
         else:
             bound = sum(map(abs, weights.values()))
             window = set(range(-bound, bound+1))
@@ -210,6 +236,7 @@ def split(n, edges, rng):
 
 
 def main():
+    check_sparse()
     stats, cursor, rng = Counter(), Counter(), Random(19639)
     for n in range(4):
         pairs = tuple(combinations(range(n), 2))

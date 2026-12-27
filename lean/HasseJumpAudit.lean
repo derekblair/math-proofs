@@ -2193,6 +2193,8 @@ open CountProgram.Window
 #check CountProgram.Window.compiled_index
 #check CountProgram.Window.bySize_eq
 #check CountProgram.Window.byScore_eq
+#check CountProgram.Window.bySparse_eq
+#check CountProgram.Window.sparse_le
 #check CountProgram.Window.plan_bound
 #check CountProgram.Window.compile_size
 #check CountProgram.Window.pts_histogram
@@ -2240,6 +2242,10 @@ open CountProgram.Window
 #print axioms CountProgram.Window.compiled_index
 #print axioms CountProgram.Window.bySize_eq
 #print axioms CountProgram.Window.byScore_eq
+#print axioms CountProgram.Window.mem_sparse
+#print axioms CountProgram.Window.sparse_span
+#print axioms CountProgram.Window.sparse_le
+#print axioms CountProgram.Window.bySparse_eq
 
 example (M : CostModel) : PTS M fun q : Packet × Binary.Word =>
     histogram q.1 q.2 := pts_histogram
@@ -2264,6 +2270,11 @@ private def twoChainWindow : Poset :=
   let w : CountProgram.Targets.Weights := ([[false,true]],[[[],[false,true,false]]])
   unless (byScore twoChainWindow w []).map Binary.value == [1,0,1,0,0] do
     throw (IO.userError "negative score and empty bins")
+  let big : CountProgram.Targets.Weights :=
+    ([[false,true]],[[[],List.replicate 101 false ++ [true]]])
+  let z := -((2 : ℤ)^101)
+  unless (bySparse twoChainWindow big [0,z,z+1,z] []).map Binary.value == [1,1,0,1] do
+    throw (IO.userError "sparse signed scores")
   let t := compile {0} twoChainWindow (fun _ => 0) [1,0,0]
   unless (histogram t []).map Binary.value == [0,2,2] &&
       (histogram t [false,true]).map Binary.value == [0,1,1] &&
@@ -2425,5 +2436,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 259 || decls == 0 then throwError "Expected 259 project modules, found {mods}"
+  if mods != 260 || decls == 0 then throwError "Expected 260 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
