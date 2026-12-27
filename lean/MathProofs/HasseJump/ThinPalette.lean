@@ -26,10 +26,9 @@ theorem decode_eq (d : ℕ) (j : Fin q) : decode q d = some j ↔ d = j.val+1 :=
   unfold decode
   split
   · rw [Option.some.injEq,← Fin.val_inj]
-    dsimp only
+    change d-1 = j.val ↔ d = j.val + 1
     omega
-  · simp only [reduceCtorEq]
-    omega
+  · exact iff_of_false (by intro h; cases h) (by omega)
 
 def cell (q : ℕ) (T : Tests) (i v : ℕ) :=
   bif decide (i < q) then i+1 else (T.getD (i-q) []).getD v 0

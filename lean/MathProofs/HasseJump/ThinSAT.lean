@@ -42,15 +42,16 @@ variable {x : Formula} {b g : ℕ}
 
 private theorem pack_bit {f : ℕ → ℕ} (hf : ∀ i, f i < 2) (hb : 0 < b) (i : ℕ) :
     digit 2 (numOf 2 b (fun k => f (k + b*(i/b)))) (i%b) = f i := by
-  rw [digit_numOf (by decide : 0 < 2) b _ (fun k => hf _) (Nat.mod_lt i hb),
-    Nat.mod_add_div]
+  rw [digit_numOf (by decide : 0 < 2) b (fun k => f (k + b*(i/b)))
+    (fun k => hf (k + b*(i/b))) (Nat.mod_lt i hb),Nat.mod_add_div]
 
 theorem emit (hb : 0 < b) (room : x.1 ≤ g*b) (h : Satisfiable x) :
     Possible (3*g) (alphabet b) (tests x b g (alphabet b)) := by
   obtain ⟨f,hf,ok⟩ := h
   let w := fun j : Fin g => numOf 2 b (fun k => f (k+b*j.val))
   have small (i : Fin (3*g)) : assign w i ≤ alphabet b := by
-    have bound (j : Fin g) : w j < 2^b := numOf_lt (by decide) b _ (fun k => hf _)
+    have bound (j : Fin g) : w j < 2^b :=
+      numOf_lt (by decide : 0 < 2) b (fun k => f (k+b*j.val)) (fun k => hf (k+b*j.val))
     unfold assign alphabet
     have := bound ⟨i.val/3,by omega⟩
     omega
@@ -107,7 +108,9 @@ theorem recover {a : ℕ} (h : Possible (3*g) a (tests x b g a)) : Satisfiable x
     rw [atCol] at agree
     refine ⟨c,active.1,?_⟩
     change readBack v b l.1 = l.2
-    rw [readBack,dif_pos fits,← agree]
+    rw [readBack,dif_pos fits]
+    change digit 2 (v (col j 0)/3) (l.1%b) = l.2
+    rw [← agree]
     exact active.2
   · omega
 

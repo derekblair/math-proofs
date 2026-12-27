@@ -22,8 +22,10 @@ theorem budget_bound (x : Formula) :
     budget x + 1 ≤ 2^profileBits x.1 * (2 * (csize x + 1)) := by
   have pos : 1 ≤ 2^profileBits x.1 := Nat.one_le_pow _ _ (by decide)
   have h := Nat.mul_le_mul_right (csize x + 1) pos
+  have left : calls x.1 ≤ 2^profileBits x.1 * (csize x + 1) :=
+    (calls_bound x.1).trans (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))
   rw [budget]
-  nlinarith only [h,calls_bound x.1]
+  nlinarith only [h,left]
 
 variable {M : CostModel}
 
@@ -39,7 +41,7 @@ theorem sat_of_thin (fast : BinaryTime M Grid.answer Grid.size Grid.q) :
     _ ≤ 2^e (width x.1) * (C * (2^profileBits x.1 * (2*(csize x+1)))^r) :=
       Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (budget_bound x) r))
     _ = 2^(e (width x.1) + profileBits x.1*r) * (C*2^r * (csize x+1)^r) := by
-      rw [pow_add,pow_mul,mul_pow,mul_pow]
+      rw [pow_add,pow_mul 2 (profileBits x.1) r,mul_pow,mul_pow]
       ring
 
 theorem thin_lower (eth : ETH M) : ¬ BinaryTime M Grid.answer Grid.size Grid.q :=

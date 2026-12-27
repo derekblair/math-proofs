@@ -46,7 +46,8 @@ theorem calls_time : Within M budget (fun x : Formula => calls x.1) := by
         calls x.1 + (width x.1 + 1) + letters x.1) :=
       PolyIn.of_poly poly (fun x => ct (data x))
     exact PolyIn.comp (f := id) p size
-  exact ⟨⟨_,M.of_eq (M.comp make run) (fun x => (powF_eq _ _).symm),cu.add time⟩,
+  exact ⟨⟨_,M.of_eq (M.comp make run) (fun x =>
+    (powF_eq (width x.1+1) (letters x.1)).symm),cu.add time⟩,
     count.add (PolyIn.const 1)⟩
 
 theorem batch_time : Within M budget batch := by

@@ -15,12 +15,15 @@ def clamp (q d : ℕ) := bif decide (d ≤ q) then d else 0
 theorem clamp_eq (q d : ℕ) :
     clamp q d = (decode q d).elim 0 (fun j => j.val+1) := by
   cases d with
-  | zero => rw [clamp,decide_eq_true (Nat.zero_le _),Bool.cond_true,decode,
-      dif_neg (fun hp => Nat.lt_irrefl _ hp.1)] <;> rfl
+  | zero =>
+    have bad : ¬ (0 < 0 ∧ 0 ≤ q) := by omega
+    rw [clamp,decide_eq_true (Nat.zero_le q),Bool.cond_true,decode,dif_neg bad] <;> rfl
   | succ d =>
     by_cases h : d+1 ≤ q
-    · rw [clamp,decide_eq_true h,Bool.cond_true,decode,dif_pos ⟨Nat.succ_pos _,h⟩] <;> rfl
-    · rw [clamp,decide_eq_false h,Bool.cond_false,decode,dif_neg (fun hp => h hp.2)] <;> rfl
+    · have good : 0 < d+1 ∧ d+1 ≤ q := ⟨Nat.succ_pos d,h⟩
+      rw [clamp,decide_eq_true h,Bool.cond_true,decode,dif_pos good] <;> rfl
+    · have bad : ¬ (0 < d+1 ∧ d+1 ≤ q) := by omega
+      rw [clamp,decide_eq_false h,Bool.cond_false,decode,dif_neg bad] <;> rfl
 
 def table (q a : ℕ) (T : Tests) (z : ℕ) : RawGrid :=
   (q,q+T.length,(List.range (q+T.length)).map fun i =>
