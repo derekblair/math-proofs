@@ -10,6 +10,41 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 7013066484ab (math-formalize35-197)
+
+**PARTIAL. Lean UNVERIFIED.** The clean checkout on xanthe and
+the fetched PR branch both pointed to `7013066484ab7c9b953997498df7e1b17c606ca1`.
+The fast-forward made no change.
+
+### Rank-loss inspection before the increment
+
+I compared the [four proofs](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+with the failed version at `0ef35cf60596`, checked their imported
+definitions and traced both conclusions into
+[`projected_mass`](research/reports/2026-11-29-general-urm-treewidth/URMClassProjection.lean).
+
+* `indexed_count` uses all tokens in the strict lower count.
+  On the image of the supplied map, `indexRank_le` in both
+  directions recovers the original value. Surjectivity uses
+  the very same witness as membership in the index image.
+* `row_count` restricts this argument to the active subtype
+  and the occurrence block. These are precisely the arguments
+  of the composition in `pin_values`.
+* `entry_loss` retains the same terminals and takes a subset
+  of the original occurrences. The two rewrites of the pin
+  count and the subset difference in `charge` give the
+  cardinality inequality and its corresponding exponent.
+* `combine_loss` takes the length of the sorted union from
+  `exposed_values`. It strips the outer resize before extracting
+  the successful compression from `emit`, with both terminal
+  arguments equal as required by `entry_loss`.
+
+No further source defect was apparent. The 39 local modules
+in this import closure are unchanged since `4f1c64c3f`. The
+scan found 220 axiom queries and no whole-word `sorry`, `sorryAx`,
+`admit`, `native_decide` or `axiom`. All four results still
+require compilation and axiom inspection on bakkie.
+
 ## Successor from 2286fedb2bef (math-formalize34-197)
 
 **PARTIAL. Lean UNVERIFIED.** The clean xanthe checkout and the
