@@ -2928,3 +2928,9 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.emitTicks_le
 #print axioms HasseCounting.Stack.SampleSweep.levelLoop_exact
 #print axioms HasseCounting.Stack.SampleSweep.levelTicks_le
+#print axioms HasseCounting.Stack.SampleSweep.activeDivide_exact
+#print axioms HasseCounting.Stack.SampleSweep.closeLevel_exact
+#print axioms HasseCounting.Stack.SampleSweep.finishCellTicks_le
+#print axioms HasseCounting.Stack.SampleSweep.finishCellTicks_signs
+#print axioms HasseCounting.Stack.SampleSweep.orderedDivide_exact
+#print axioms HasseCounting.Stack.SampleSweep.transferQuotient_exact

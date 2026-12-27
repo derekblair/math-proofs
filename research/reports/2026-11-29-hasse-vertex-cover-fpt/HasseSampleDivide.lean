@@ -29,7 +29,7 @@ noncomputable def cramerInputs (v : Store Reg) (W l : ℕ)
     (x : Unknown (Alphabet r) (Fin M) → ℤ) :=
   orderedInputs (squareIndexEquiv (Alphabet r) (Fin M)) v W l i m d z N x
 
-theorem orderedDivide_runs (row : Unknown (Alphabet r) (Fin M) ≃ Row (Alphabet r) (Fin M))
+theorem orderedDivide_exact (row : Unknown (Alphabet r) (Fin M) ≃ Row (Alphabet r) (Fin M))
     (room : SampleWidth R B n w u)
     (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B)
     (l : ℕ) (hl : l+1 ≤ n) (i : Unknown (Alphabet r) (Fin M))
@@ -39,8 +39,9 @@ theorem orderedDivide_runs (row : Unknown (Alphabet r) (Fin M) ≃ Row (Alphabet
     (v : Store Reg) (hv : CellScratch v) :
     let N := subTarget (⇑p)
     let x := fun j : Unknown (Alphabet r) (Fin M) => levelCell D m N l j.2.val j.1
-    RunsLE finishCell (orderedInputs row v (w+1) l i m d zeta N x)
-      (v[total ↦ enc (w+1) (levelCell D m N (l+1) i.2.val i.1)]) (finishCellCost w) := by
+    Runs finishCell (orderedInputs row v (w+1) l i m d zeta N x)
+      (v[total ↦ enc (w+1) (levelCell D m N (l+1) i.2.val i.1)])
+      (quotientTicks w (orderedInputs row v (w+1) l i m d zeta N x)) := by
   intro N x
   let A : Matrix _ _ ℤ := Matrix.of fun t j => FrameSolve.entry d m j (row t)
   let rhs := FrameSolve.scaled m zeta N l x ∘ row
@@ -72,11 +73,31 @@ theorem orderedDivide_runs (row : Unknown (Alphabet r) (Fin M) ≃ Row (Alphabet
     rw [Int.cast_natCast]
     exact (levelCell_cast h (l+1) hl i).symm.trans eq
   rw [value]
-  apply transferQuotient v hv w y num den
-  exact (divFlow_runs alu (by decide) w num den y ey nz (abs_lt.mp hn).1.le
+  have div := divFlow_runs alu (by decide) w num den y ey nz (abs_lt.mp hn).1.le
     (abs_lt.mp hn).2 (abs_lt.mp hden).1.le (abs_lt.mp hden).2
     (s := orderedInputs row v (w+1) l i m d zeta N x) rfl rfl
-    hv.out hv.factor hv.saved hv.result hv.quo).le (divCost_le _ _ _)
+    hv.out hv.factor hv.saved hv.result hv.quo
+  let u := orderedInputs row v (w+1) l i m d zeta N x
+  have signA : (u a).getLastD false = decide (num < 0) :=
+    sign_enc (abs_lt.mp hn).1.le (abs_lt.mp hn).2
+  have signB : (u b).getLastD false = decide (den < 0) :=
+    sign_enc (abs_lt.mp hden).1.le (abs_lt.mp hden).2
+  rw [quotientTicks,signA,signB]
+  exact transferQuotient_exact v hv w y num den div
+
+theorem orderedDivide_runs (row : Unknown (Alphabet r) (Fin M) ≃ Row (Alphabet r) (Fin M))
+    (room : SampleWidth R B n w u)
+    (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B)
+    (l : ℕ) (hl : l+1 ≤ n) (i : Unknown (Alphabet r) (Fin M))
+    (d : Fin M → Alphabet r → ℤ) (zeta : Fin M → ℤ)
+    (hd : ∀ k j, D k (.inl j) = d k j)
+    (hz : ∀ k, D k (active (Alphabet r)) = zeta k)
+    (v : Store Reg) (hv : CellScratch v) :
+    let N := subTarget (⇑p)
+    let x := fun j : Unknown (Alphabet r) (Fin M) => levelCell D m N l j.2.val j.1
+    RunsLE finishCell (orderedInputs row v (w+1) l i m d zeta N x)
+      (v[total ↦ enc (w+1) (levelCell D m N (l+1) i.2.val i.1)]) (finishCellCost w) :=
+  (orderedDivide_exact row room h hk l hl i d zeta hd hz v hv).le (finishCellTicks_le w _ _)
 
 theorem sampleDivide_runs (room : SampleWidth R B n w u)
     (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤ B)

@@ -11,15 +11,15 @@ variable {M r R B n w : ℕ} {D : Fin M → Alphabet (r+1) → ℚ} {m : Fin M �
 
 /-- At the last level a single dot product at offset zero suffices.
 The exact quotient bounds the whole numerator without a determinant budget. -/
-theorem activeDivide_runs (h : Ready R B n (r+1) D m p)
+theorem activeDivide_exact (h : Ready R B n (r+1) D m p)
     (l : ℕ) (hp : p (active (Alphabet r)) = ↑(l+1 : ℕ))
     (zeta : Fin M → ℤ) (hz : ∀ k, D k (active (Alphabet r)) = zeta k)
     (hw : bitBudget R B n + n ≤ w) (v : Store Reg) (hv : CellScratch v) :
     let N := fun j : Alphabet r => p (.inl j)
     let x := fun u : Unknown (Alphabet r) (Fin M) => levelCell D m N l u.2.val u.1
     let num := FrameSolve.dot m zeta x ⟨0,by simp [deg]⟩
-    RunsLE finishCell (v[a ↦ enc (w+1) num][b ↦ enc (w+1) (l+1 : ℤ)])
-      (v[total ↦ enc (w+1) (Exec.point (r+1) D m p).num]) (finishCellCost w) := by
+    Runs finishCell (v[a ↦ enc (w+1) num][b ↦ enc (w+1) (l+1 : ℤ)])
+      (v[total ↦ enc (w+1) (Exec.point (r+1) D m p).num]) (finishCellTicks w false false) := by
   intro N x num
   have hl := h.limit (active (Alphabet r))
   rw [hp,Int.toNat_natCast] at hl
@@ -45,12 +45,25 @@ theorem activeDivide_runs (h : Ready R B n (r+1) D m p)
     exact (mul_lt_mul_of_pos_right (by exact_mod_cast hy : (y:ℤ) < 2^bitBudget R B n)
       (by positivity : (0:ℤ) < l+1)).trans_le (mul_le_mul_of_nonneg_left lt.le (by positivity))
   rw [ey,Rat.num_natCast]
-  apply transferQuotient v hv w y num (l+1)
   have low : 0 ≤ num := by rw [eq]; positivity
   have neg : -(2:ℤ)^w ≤ 0 := neg_nonpos.mpr (by positivity)
-  exact (divFlow_runs alu (by decide) w num (l+1) y eq (by positivity)
+  have div := divFlow_runs alu (by decide) w num (l+1) y eq (by positivity)
     (neg.trans low) bound (neg.trans (by positivity)) small
     (s := v[a ↦ enc (w+1) num][b ↦ enc (w+1) (l+1 : ℤ)]) rfl rfl
-    hv.out hv.factor hv.saved hv.result hv.quo).le (divCost_le _ _ _)
+    hv.out hv.factor hv.saved hv.result hv.quo
+  rw [decide_eq_false (not_lt.mpr low),
+    decide_eq_false (show ¬ (l+1 : ℤ) < 0 by omega)] at div
+  exact transferQuotient_exact v hv w y num (l+1) div
+
+theorem activeDivide_runs (h : Ready R B n (r+1) D m p)
+    (l : ℕ) (hp : p (active (Alphabet r)) = ↑(l+1 : ℕ))
+    (zeta : Fin M → ℤ) (hz : ∀ k, D k (active (Alphabet r)) = zeta k)
+    (hw : bitBudget R B n + n ≤ w) (v : Store Reg) (hv : CellScratch v) :
+    let N := fun j : Alphabet r => p (.inl j)
+    let x := fun u : Unknown (Alphabet r) (Fin M) => levelCell D m N l u.2.val u.1
+    let num := FrameSolve.dot m zeta x ⟨0,by simp [deg]⟩
+    RunsLE finishCell (v[a ↦ enc (w+1) num][b ↦ enc (w+1) (l+1 : ℤ)])
+      (v[total ↦ enc (w+1) (Exec.point (r+1) D m p).num]) (finishCellCost w) :=
+  (activeDivide_exact h l hp zeta hz hw v hv).le (finishCellTicks_le w false false)
 
 end HasseCounting.Stack.SampleSweep

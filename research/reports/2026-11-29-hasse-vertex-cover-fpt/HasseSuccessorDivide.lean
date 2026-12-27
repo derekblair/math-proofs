@@ -37,6 +37,37 @@ structure CellScratch (v : Store Reg) : Prop where
   temp : v tmp = []
   dest : v total = []
 
+def finishCellTicks (w : ℕ) (sx sy : Bool) :=
+  divCost w sx sy + (2*(w+1)+2)
+
+theorem finishCellTicks_le (w : ℕ) (sx sy : Bool) :
+    finishCellTicks w sx sy ≤ finishCellCost w :=
+  Nat.add_le_add_right (divCost_le w sx sy) _
+
+/-- A negative divisor and a zero quotient give a nonnegative
+numerator. Read the two signs independently. -/
+def quotientTicks (w : ℕ) (u : Store Reg) :=
+  finishCellTicks w ((u a).getLastD false) ((u b).getLastD false)
+
+theorem finishCellTicks_signs (w : ℕ) (sx sy : Bool) :
+    finishCellTicks w sx sy = finishCellTicks w false false +
+      (if sx then 2*(w+2) else 0) + (if sy then 2*(w+2) else 0) := by
+  cases sx <;> cases sy <;> simp [finishCellTicks,divCost] <;> omega
+
+theorem transferQuotient_exact {ticks : ℕ} (v : Store Reg) (hv : CellScratch v) (w y : ℕ)
+    (num divisor : ℤ) :
+    let u := v[a ↦ enc (w+1) num][b ↦ enc (w+1) divisor]
+    Runs (divFlow alu) u (u[a ↦ []][b ↦ []][c ↦ enc (w+1) y]) ticks →
+    Runs finishCell u (v[total ↦ enc (w+1) y]) (ticks + (2*(w+1)+2)) := by
+  intro u run
+  let t := u[a ↦ List.nil][b ↦ List.nil][c ↦ enc (w+1) y]
+  have mv := moveWord_runs (A := c) (B := total) (T := tmp) (by decide)
+    (enc (w+1) y) (s := t) rfl hv.temp
+  refine (run.seq mv).congr ?_ (by rw [enc_length])
+  rw [show t total = [] from hv.dest, List.append_nil]
+  funext q
+  cases q <;> first | rfl | exact hv.left.symm | exact hv.right.symm | exact hv.out.symm
+
 theorem transferQuotient (v : Store Reg) (hv : CellScratch v) (w y : ℕ)
     (num divisor : ℤ) :
     let u := v[a ↦ enc (w+1) num][b ↦ enc (w+1) divisor]
@@ -44,13 +75,8 @@ theorem transferQuotient (v : Store Reg) (hv : CellScratch v) (w y : ℕ)
       (15*(w+2) + Div.ticks (w+1) (w+1)) →
     RunsLE finishCell u (v[total ↦ enc (w+1) y]) (finishCellCost w) := by
   intro u run
-  let t := u[a ↦ List.nil][b ↦ List.nil][c ↦ enc (w+1) y]
-  have mv := moveWord_runs (A := c) (B := total) (T := tmp) (by decide)
-    (enc (w+1) y) (s := t) rfl hv.temp
-  refine (run.seq (mv.le le_rfl)).congr rfl ?_ (by rw [enc_length]; exact le_rfl)
-  rw [show t total = [] from hv.dest, List.append_nil]
-  funext q
-  cases q <;> first | rfl | exact hv.left.symm | exact hv.right.symm | exact hv.out.symm
+  obtain ⟨ticks,le,trace⟩ := run
+  exact (transferQuotient_exact v hv w y num divisor trace).le (Nat.add_le_add_right le _)
 
 /-- The two supplied determinant words are consumed. The only change to
 the pre-assembly store is the numerator expected by successorBank_runs. -/

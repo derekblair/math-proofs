@@ -68,6 +68,30 @@ def closeLevel (dot : Flow Reg) := Flow.seq dot (.seq finishCell releaseLevel)
 
 /-- It suffices to generate the offset-zero dot product and the active
 target. Division, unwinding both record stacks and returning are fixed. -/
+theorem closeLevel_exact (h : Ready R B n (r+1) D m p) (l : ℕ)
+    (hp : p (active (Alphabet r)) = ↑(l+1 : ℕ))
+    (zeta : Fin M → ℤ) (hz : ∀ k, D k (active (Alphabet r)) = zeta k)
+    (hw : bitBudget R B n + n ≤ w) (layout : BankFrame w m (⇑p) s)
+    (h36 : s (work 36) = []) (h37 : s (work 37) = []) (dot : Flow Reg) (cost : ℕ) :
+    let N := subTarget (⇑p)
+    let F := levelCell D m N
+    let x := fun u : Unknown (Alphabet r) (Fin M) => F l u.2.val u.1
+    let num := FrameSolve.dot m zeta x ⟨0,by simp [deg]⟩
+    let v := atLevel (scalarStore s m D p w) (w+1) F l 0
+    Runs dot v (v[a ↦ enc (w+1) num][b ↦ enc (w+1) (l+1 : ℤ)]) cost →
+    Runs (closeLevel dot) v (answerWord (down s w p) w (Exec.point (r+1) D m p).num)
+      (cost + (finishCellTicks w false false + releaseTicks M r (w+1) l)) := by
+  intro N F x num v run
+  have scratch : CellScratch v := by
+    have clean := layout.clean
+    exact ⟨layout.call.left,(congrFun clean b).symm,layout.call.out,
+      (congrFun clean d).symm,layout.call.saved,(congrFun clean f).symm,
+      (congrFun clean g).symm,layout.call.temp,layout.call.result⟩
+  have div := activeDivide_exact h l hp zeta hz hw v scratch
+  have back := releaseLevel_exact F l (Exec.point r (inactiveD D) m N).num
+    (Exec.point (r+1) D m p).num layout.descend.sweep layout.call.width layout.call.temp h36 h37
+  exact run.seq (div.seq back)
+
 theorem closeLevel_runs (h : Ready R B n (r+1) D m p) (l : ℕ)
     (hp : p (active (Alphabet r)) = ↑(l+1 : ℕ))
     (zeta : Fin M → ℤ) (hz : ∀ k, D k (active (Alphabet r)) = zeta k)
@@ -82,14 +106,8 @@ theorem closeLevel_runs (h : Ready R B n (r+1) D m p) (l : ℕ)
     RunsLE (closeLevel dot) v (answerWord (down s w p) w (Exec.point (r+1) D m p).num)
       (cost + (finishCellCost w + releaseCost M r (w+1) l)) := by
   intro N F x num v run
-  have scratch : CellScratch v := by
-    have clean := layout.clean
-    exact ⟨layout.call.left,(congrFun clean b).symm,layout.call.out,
-      (congrFun clean d).symm,layout.call.saved,(congrFun clean f).symm,
-      (congrFun clean g).symm,layout.call.temp,layout.call.result⟩
-  have div := activeDivide_runs h l hp zeta hz hw v scratch
-  have back := releaseLevel_runs F l (Exec.point r (inactiveD D) m N).num
-    (Exec.point (r+1) D m p).num layout.descend.sweep layout.call.width layout.call.temp h36 h37
-  exact run.seq (div.seq back)
+  obtain ⟨ticks,le,trace⟩ := run
+  exact (closeLevel_exact h l hp zeta hz hw layout h36 h37 dot ticks trace).le
+    (Nat.add_le_add le (Nat.add_le_add (finishCellTicks_le _ _ _) (releaseTicks_le _ _ _ _)))
 
 end HasseCounting.Stack.SampleSweep
