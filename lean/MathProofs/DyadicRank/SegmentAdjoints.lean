@@ -69,7 +69,10 @@ theorem part_clear (a : Formula I) (ha : a.peak ≤ k) (x : File I k → R) (u :
   let v := fun j : File I k => if j = .inr s then (1 : R) else 0
   have hz : (fun i => jet x v (.inl i)) = jet (fun i => x (.inl i)) (fun _ => 0) := by
     funext i
-    simp [jet,v]
+    apply TrivSqZeroExt.ext
+    · rfl
+    · change v (.inl i) = 0
+      simp [v]
   have h := part_dot a ha x v u
   rw [hz,flat_direction] at h
   simpa [dot,v,ite_mul] using h
@@ -81,7 +84,10 @@ theorem part_entry (a : Formula I) (ha : a.peak ≤ k) (x : File I k → R) (u :
   let y := fun j => x (.inl j)
   have hz : (fun j => jet x (mark x (.inl i)) (.inl j)) = jet y (mark y i) := by
     funext j
-    simp [jet,mark,y]
+    apply TrivSqZeroExt.ext
+    · rfl
+    · change mark x (.inl i) (.inl j) = mark y i j
+      simp [mark,y]
   have h := part_dot a ha x (mark x (.inl i)) u
   rw [hz] at h
   simpa [dot,mark,ite_mul,y] using h

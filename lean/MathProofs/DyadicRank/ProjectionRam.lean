@@ -130,7 +130,8 @@ theorem projectOn_spec (S B q t k out base : ℕ) (s : Finset I) (M : Matrix I s
   have hc : Ready (gridBase base (Fintype.card I) (Fintype.card s)) U := by
     rw [Fintype.card_coe]
     intro c d h t
-    simp only [U,inverseView,readInverse_eq e t hz.le]
+    have hread := readInverse_eq (out := z) e t hz.le
+    exact congrArg (fun A : Matrix s s ℕ => fun i j => (A i j : ZMod q)) hread
   obtain ⟨⟨c,ec,ew⟩,hraw,r⟩ := applyGrid_spec S B t out base U u.1 (I := I) hc
     (by rw [Fintype.card_coe]; exact Finset.card_le_univ s)
     (by rw [hd]; exact ho) (by rw [Fintype.card_coe,hu]; exact hs)
@@ -152,9 +153,12 @@ theorem projectOn_spec (S B q t k out base : ℕ) (s : Finset I) (M : Matrix I s
     ext i j
     simp only [selected,of_apply,hr,submatrix_apply,id_eq]
   rw [hgram] at hu'
-  have hval : readInverse e z u.1 = _ := congrArg Prod.fst hu'
-  have hcost : u.2 = _ := congrArg Prod.snd hu'
-  simp only [U,inverseView,hrow,hval,hcost,Fintype.card_coe]
-  simp only [projectBlock,hold_eq,e,X,of_apply]
+  -- Transport the cropped inverse and its charge through the same grid call.
+  have hproj := congrArg (fun p : Matrix s s ℕ × ℕ =>
+    let v := blocked (prepare S B q t) B t s.card (fun i j => (X i j : ZMod q))
+      (fun i j => (p.1 i j : ZMod q))
+    (v.1,p.2+v.2)) hu'
+  simp only [hrow,Fintype.card_coe,projectBlock,hold_eq]
+  exact hproj
 
 end DyadicRank.Shared.Ram

@@ -20,10 +20,10 @@ theorem term_jet (N : Fin n → List (Fin n)) (v : Role p × Fin n → R)
     (term N (Tape.jet v (Tape.mark v (s,a))) x y f).snd =
       if imageOf x y f s = a then term N v x y f else 0 := by
   have h := Tape.jet_product v (s,a) (Raw.labels (imageOf x y f))
-  rw [Raw.labels_mem,labels_product,labels_product] at h
+  simp only [Raw.labels_mem,labels_product] at h
   by_cases hxy : x ≠ y
   · by_cases hf : Function.Injective f ∧ ∀ i, f i ∈ allowed N x y
-    · simpa only [term,ite_eq_left hxy,ite_eq_left hf] using h
+    · simpa only [term,if_pos hxy,if_pos hf] using h
     · simp [term,hxy,hf]
   · simp [term,hxy]
 

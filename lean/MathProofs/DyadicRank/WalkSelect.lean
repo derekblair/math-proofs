@@ -82,10 +82,14 @@ theorem mem_ends (N : Input n) (p : ℕ) (x y : Fin n) :
   obtain ⟨hd,he⟩ := bucket_spec N x y
   have hl : (images u y).length = (allowed N x y).card :=
     (List.toFinset_card_of_nodup hd).symm.trans (congrArg Finset.card he)
+  have hc : candidates (host N p).1 p x = u := by
+    simp only [host,candidates,if_neg hp,u]
+  have hpay : payload p u = images u := by
+    funext z
+    exact if_neg hp
   have hm : y ∈ ends (host N p).1 p x ↔
       y ∈ u.touched ∧ (x ≠ y ∧ p ≤ (images u y).length) := by
-    simp only [ends,host,candidates,payload,if_neg hp,targets,List.mem_filter,
-      decide_eq_true_eq,enough_iff]
+    simp only [ends,hc,hpay,targets,List.mem_filter,decide_eq_true_eq,enough_iff]
   rw [hm,hi,hl]
   simp only [eligible,Finset.mem_filter,Finset.mem_univ,true_and]
   refine ⟨And.right,fun h => ⟨?_,h⟩⟩
