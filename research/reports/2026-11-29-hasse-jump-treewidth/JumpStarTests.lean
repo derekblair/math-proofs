@@ -64,11 +64,9 @@ theorem tests_param (x : GraphCode × ℕ) (q : PrimeQuery) (hq : q ∈ tests x)
 The comparison and both branches are charged on every input. -/
 theorem pts_tests {M : CostModel} : PTS M tests := by
   have swap : PTS M fun x : GraphCode × ℕ => (x.2,x.1) := PTS.snd.pair PTS.fst
-  have easy : PTS M small :=
-    (PTS.fst.eq' (PTS.const 0)).cond' (PTS.const 1) (PTS.snd.comp pts_m)
   have base : PTS M fun x : GraphCode × ℕ =>
       if 0 < small (x.2,x.1) then [emptyTest.val] else [] :=
-    PTS.ite (PTS.lt (PTS.const 0) (swap.comp easy)) (PTS.const _) (PTS.const _)
+    PTS.ite (PTS.lt (PTS.const 0) (swap.comp pts_small)) (PTS.const _) (PTS.const _)
   have raw : PTS M fun x : GraphCode × ℕ =>
       if 2 ≤ x.2 then Batch.requests (packet (x.2,x.1))
       else if 0 < small (x.2,x.1) then [emptyTest.val] else [] :=

@@ -22,6 +22,10 @@ noncomputable def answer (q : Input) := kcliqueCount q.2.graph q.1
 
 def small (q : Input) := bif decide (q.1 = 0) then 1 else q.2.m
 
+theorem pts_small {M : CostModel} : PTS M small := by
+  have k : PTS M fun q : Input => q.1 := PTS.fst
+  exact (k.eq' (PTS.const 0)).cond' (PTS.const 1) (PTS.snd.comp pts_m)
+
 noncomputable def run (q : Input) :=
   bif decide (q.1 < 2) then small q else Batch.solve (packet q)
 
@@ -79,11 +83,9 @@ private theorem fits {f : ℕ → ℕ} {t : Input → ℕ} (p : PolyIn t (charge
 
 theorem clique_fpt {M : CostModel} (h : FPTComputable M fours countFour) :
     FPTComputable M problem answer := by
-  have raw : PTS M fun q : Input => (q.1,q.2.toData) := PTS.ident.recode fun _ => rfl
-  have easy : PTS M small :=
-    (raw.fst'.eq' (PTS.const 0)).cond' (PTS.const 1) raw.snd'.fst'
-  obtain ⟨a,check,pa⟩ := raw.fst'.lt (PTS.const 2)
-  obtain ⟨b,base,pb⟩ := easy.1
+  have k : PTS M fun q : Input => q.1 := PTS.fst
+  obtain ⟨a,check,pa⟩ := k.lt (PTS.const 2)
+  obtain ⟨b,base,pb⟩ := (pts_small (M := M)).1
   obtain ⟨u,make,pu⟩ := (pts_packet (M := M)).1
   obtain ⟨f,⟨v,solve,pv⟩,_⟩ := Batch.solve_time h
   have alg : M.Runs run (fun q => a q + b q + (u q + v (packet q))) :=
@@ -105,6 +107,7 @@ theorem clique_fpt {M : CostModel} (h : FPTComputable M fours countFour) :
 #print axioms problem
 #print axioms answer
 #print axioms small
+#print axioms pts_small
 #print axioms run
 #print axioms small_eq
 #print axioms packet_param
