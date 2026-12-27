@@ -317,6 +317,9 @@ import HasseEntrySquare
 import HasseHeaderWalk
 import HasseStepIndex
 import HasseEntryIndex
+import HasseForkWindow
+import HasseRecordBoundary
+import HassePackedRecords
 import HassePackedStep
 import HassePackedStack
 import HassePairedLog
@@ -569,6 +572,9 @@ open Lean
     `HasseHeaderWalk,
     `HasseStepIndex,
     `HasseEntryIndex,
+    `HasseForkWindow,
+    `HasseRecordBoundary,
+    `HassePackedRecords,
     `HassePackedStep,
     `HassePackedStack,
     `HassePairedLog,
@@ -4010,6 +4016,15 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_step
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_distinct
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_pause
+#print axioms HasseCounting.Stack.SampleSweep.Segment.fork_trace
+#print axioms HasseCounting.Stack.SampleSweep.Segment.window_edge
+#print axioms HasseCounting.Stack.SampleSweep.Segment.first_two
+#print axioms HasseCounting.Stack.SampleSweep.Segment.record_boundary
+#print axioms HasseCounting.Stack.SampleSweep.Segment.first_record_edge
+#print axioms HasseCounting.Stack.SampleSweep.Segment.packed_table
+#print axioms HasseCounting.Stack.SampleSweep.Segment.all_points
+#print axioms HasseCounting.Stack.SampleSweep.Segment.packed_records
+#print axioms HasseCounting.Stack.Packed.unpack_write
 #print axioms HasseCounting.Stack.Packed.issue_eq
 #print axioms HasseCounting.Stack.Packed.advance_live
 #print axioms HasseCounting.Stack.Packed.log_edge

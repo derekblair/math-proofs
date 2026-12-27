@@ -11,7 +11,7 @@ set_option maxHeartbeats 4000000
 
 variable {L : Type} {P : Program Bus (Label L)}
 
-private theorem first_two {p q r : Flow Bus} (site : Site P (.seq p (.seq q r)))
+theorem first_two {p q r : Flow Bus} (site : Site P (.seq p (.seq q r)))
     {s t : Store Bus} {a : ℕ} (front : Runs (.seq p q) s t a) :
     Trace P (some site.beginAt) s (some site.right.right.beginAt) t a := by
   cases front with

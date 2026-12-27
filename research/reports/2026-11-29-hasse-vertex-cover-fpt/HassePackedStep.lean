@@ -12,7 +12,7 @@ def unpack (s : Memory K) : Store K := fun k => expand (s k)
 
 variable [DecidableEq K]
 
-private theorem unpack_write (s : Memory K) (k : K) (x : Tape) :
+theorem unpack_write (s : Memory K) (k : K) (x : Tape) :
     unpack (Function.update s k x) = Function.update (unpack s) k (expand x) := by
   funext j
   by_cases h : j = k <;> simp [unpack, Function.update_apply, h]
