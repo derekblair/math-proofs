@@ -284,6 +284,17 @@ import MathProofs.DyadicRank.ForwardRecovery
 import MathProofs.DyadicRank.ForwardOutput
 import MathProofs.DyadicRank.ForwardPrefix
 import MathProofs.DyadicRank.ForwardSpace
+import MathProofs.DyadicRank.GrowthCopy
+import MathProofs.DyadicRank.GrowthLedger
+import MathProofs.DyadicRank.GrowthBlock
+import MathProofs.DyadicRank.GrowthInput
+import MathProofs.DyadicRank.GrowthIndex
+import MathProofs.DyadicRank.GrowthRead
+import MathProofs.DyadicRank.GrowthRates
+import MathProofs.DyadicRank.GrowthCounts
+import MathProofs.DyadicRank.GrowthSpace
+import MathProofs.DyadicRank.GrowthRecovery
+import MathProofs.DyadicRank.GrowthOutput
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

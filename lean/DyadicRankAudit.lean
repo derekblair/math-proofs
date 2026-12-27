@@ -316,6 +316,45 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.forwardLimit_degree
 #print axioms DyadicRank.Sieve.Pinned.forwardProfile_sum
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeForward_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.relocate_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.exact_zero
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.Exact.next
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.Exact.requests
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.enlarge_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.start_holds
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.reserve_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.store_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.accept_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.fold_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.initial_matches
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.row_prefix
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.place_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.rows_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.build_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.source_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.read_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.collect_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.sweep_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.length_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.totals
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.fee_balance
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.surcharge_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.zero_fee
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.Exact.recover
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.Exact.widths
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.surcharge_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.balance
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.staged_comparison
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.build_space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.sweep_space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.empty_space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.load_eq
+#print axioms DyadicRank.Sieve.Pinned.growthProfile_eq
+#print axioms DyadicRank.Sieve.Pinned.growthProfile_empty
+#print axioms DyadicRank.Sieve.Pinned.growthProfile_spec
+#print axioms DyadicRank.Sieve.Pinned.growthLimit_degree
+#print axioms DyadicRank.Sieve.Pinned.growthProfile_sum
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeGrowth_spec
 #print axioms DyadicRank.Sieve.Pinned.runTable_from
 #print axioms DyadicRank.Sieve.Pinned.runTable_spec
 #print axioms DyadicRank.Sieve.Pinned.tableLimit_degree
@@ -3348,7 +3387,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 395 && checked > 0 do
+  unless modules == 406 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
