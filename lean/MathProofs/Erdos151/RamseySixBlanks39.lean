@@ -32,7 +32,7 @@ private theorem no_quad_at_eleven (h : Rows A L) (p : (once L).card = 19)
   rw [weight] at cap
   omega
 
-/-- The same weight inequality applies at every private count. -/
+/- The same weight inequality applies at every private count. -/
 set_option synthInstance.maxSize 2048 in
 theorem six_ledger (long : ∀ a, 6 ≤ (row L a).card)
     (ok : layerTest 9 6 30 118 134 X L false = true) (g : ResidualGraph 118 134 X)
