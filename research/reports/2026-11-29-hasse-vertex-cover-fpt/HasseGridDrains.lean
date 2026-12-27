@@ -87,13 +87,16 @@ theorem visitsSum_bad (W : ℕ) (P : ℕ → ℕ → ℤ) (c M : ℕ) :
     split <;> simp
   · simp [roundValues, roundBad, hl]
 
-theorem roundValues_range {W E c M : ℕ} {P : ℕ → ℕ → ℤ}
+/-- Bound the two orders independently. A missing row is required
+before the sweep can perform the test with an appended row. -/
+theorem roundValues_range_of_size {W E c M u : ℕ} {P : ℕ → ℕ → ℤ}
     (hP : ∀ q < M, ∀ p < c, |P q p| ≤ E) (hE : 1 ≤ E)
-    (hW : (c+1).factorial * E^(c+1) < 2^W) (w : List ℕ) :
+    (hW : (u+1).factorial * E^(u+1) < 2^W) (w : List ℕ)
+    (size : (picks w 0 c).length = (picks w c M).length →
+      (picks w 0 c).length ≤ u+1 ∧ ∀ k ∈ skips w c M, (picks w 0 c).length + 1 ≤ u+1) :
     ∀ x ∈ roundValues P c M w, -2^W ≤ x ∧ x < 2^W := by
   have hp : ∀ p ∈ picks w 0 c, p < c := fun _ h => lt_of_mem_picks h
   have hq : ∀ q ∈ picks w c M, q < M := fun _ h => lt_of_mem_picks h
-  have hc := length_picks_le w 0 c
   intro x hx
   simp only [roundValues] at hx
   split at hx
@@ -103,12 +106,12 @@ theorem roundValues_range {W E c M : ℕ} {P : ℕ → ℕ → ℤ}
       · simp at raw
       rw [List.mem_singleton] at raw
       rw [raw]
-      refine det_range (by omega) hE hW ?_
+      refine det_range (size hl).1 hE hW ?_
       intro i j
       exact hP _ (getD_lt hq (by rw [← hl]; exact i.isLt)) _ (getD_lt hp j.isLt)
     · obtain ⟨k, hk, rfl⟩ := List.mem_map.mp aug
       have hk' : k < M := lt_of_mem_skips hk
-      refine det_range (by omega) hE hW ?_
+      refine det_range ((size hl).2 k hk) hE hW ?_
       intro i j
       simp only [Matrix.of_apply, augSub]
       split_ifs
@@ -125,15 +128,22 @@ theorem roundValues_range {W E c M : ℕ} {P : ℕ → ℕ → ℤ}
           exact i.isLt
   · simp at hx
 
-theorem visitsSum_widen {W E c M : ℕ} {P : ℕ → ℕ → ℤ}
+theorem roundValues_range {W E c M : ℕ} {P : ℕ → ℕ → ℤ}
     (hP : ∀ q < M, ∀ p < c, |P q p| ≤ E) (hE : 1 ≤ E)
-    (hW : (c+1).factorial * E^(c+1) < 2^W) (d : ℕ) :
+    (hW : (c+1).factorial * E^(c+1) < 2^W) (w : List ℕ) :
+    ∀ x ∈ roundValues P c M w, -2^W ≤ x ∧ x < 2^W := by
+  have hc := length_picks_le w 0 c
+  exact roundValues_range_of_size hP hE hW w fun _ =>
+    ⟨Nat.le_succ_of_le hc, fun _ _ => Nat.succ_le_succ hc⟩
+
+theorem visitsSum_widen_of_range {W c M : ℕ} {P : ℕ → ℕ → ℤ}
+    (fit : ∀ w, ∀ x ∈ roundValues P c M w, -2^W ≤ x ∧ x < 2^W) (d : ℕ) :
     visitsSum P c M (inspection (W+d)) =
       visitsSum P c M (inspection W) + d * visitsSum P c M negative := by
   unfold visitsSum
   rw [Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ => ?_
-  have range := roundValues_range hP hE hW (unrank 2 (c+M) (2^(c+M)-1-j))
+  have range := fit (unrank 2 (c+M) (2^(c+M)-1-j))
   generalize roundValues P c M (unrank 2 (c+M) (2^(c+M)-1-j)) = xs at range ⊢
   induction xs with
   | nil => simp
@@ -142,6 +152,13 @@ theorem visitsSum_widen {W E c M : ℕ} {P : ℕ → ℕ → ℤ}
     simp only [List.map_cons, List.sum_cons, inspection_widen lo hi d,
       ih (fun y hy => range y (List.mem_cons_of_mem _ hy)), Nat.mul_add]
     omega
+
+theorem visitsSum_widen {W E c M : ℕ} {P : ℕ → ℕ → ℤ}
+    (hP : ∀ q < M, ∀ p < c, |P q p| ≤ E) (hE : 1 ≤ E)
+    (hW : (c+1).factorial * E^(c+1) < 2^W) (d : ℕ) :
+    visitsSum P c M (inspection (W+d)) =
+      visitsSum P c M (inspection W) + d * visitsSum P c M negative :=
+  visitsSum_widen_of_range (roundValues_range hP hE hW) d
 
 end Minor
 
