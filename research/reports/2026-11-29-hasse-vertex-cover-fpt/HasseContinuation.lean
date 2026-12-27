@@ -11,9 +11,13 @@ def tagCall (cell : Bool) : Flow Reg :=
 
 def tagged (s : Store Reg) (cell : Bool) := s[work 23 ↦ cell :: s (work 23)]
 
+theorem tagCall_exact (s : Store Reg) (cell : Bool) :
+    Runs (tagCall cell) s (marked (tagged s cell)) 2 :=
+  (put_runs _ _ _).seq (put_runs _ _ _)
+
 theorem tagCall_runs (s : Store Reg) (cell : Bool) :
     RunsLE (tagCall cell) s (marked (tagged s cell)) 2 :=
-  ((put_runs _ _ _).seq (put_runs _ _ _)).le le_rfl
+  (tagCall_exact s cell).le le_rfl
 
 /-- Both handlers may issue another call or leave a word for the caller.
 Only the stack of return bits grows with recursion depth. -/
@@ -38,7 +42,7 @@ theorem Segment.trans (h : Segment k s t b) (g : Segment k t u n) :
 theorem Segment.mono (h : Segment k s t b) (le : b ≤ n) : Segment k s t n :=
   fun _ _ rest => (h _ _ rest).mono (Nat.add_le_add_right le _)
 
-private theorem pending (h : s (work 23) ≠ []) :
+theorem peek_pending (h : s (work 23) ≠ []) :
     execute (peekCode (work 23)) s = (some true,s) := by
   cases e : s (work 23) with
   | nil => contradiction
@@ -52,7 +56,7 @@ theorem dispatch_down (h : s (work 23) ≠ []) (e : s total = [])
   intro v a rest
   have test : execute (emptyCode total) s = (some true,s) := by simp [emptyCode,execute,e]
   unfold returnLoop at *
-  exact (RunsLE.again (pending h) (RunsLE.yes test step) rest).mono (by omega)
+  exact (RunsLE.again (peek_pending h) (RunsLE.yes test step) rest).mono (by omega)
 
 theorem dispatch_return (cell : Bool) (h : s (work 23) ≠ []) (e : s total ≠ [])
     (back : RunsLE rewind s (tagged t cell) b) (step : RunsLE (k cell) t u n) :
@@ -66,7 +70,7 @@ theorem dispatch_return (cell : Bool) (h : s (work 23) ≠ []) (e : s total ≠ 
     · exact RunsLE.no test step
     · exact RunsLE.yes test step
   unfold returnLoop at *
-  exact (RunsLE.again (pending h) (RunsLE.no (Minor.emptyCode_ne e) (back.seq cont))
+  exact (RunsLE.again (peek_pending h) (RunsLE.no (Minor.emptyCode_ne e) (back.seq cont))
     rest).mono (by omega)
 
 theorem recursive_runs (h : t (work 23) = [])

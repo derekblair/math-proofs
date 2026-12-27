@@ -50,21 +50,32 @@ def saveSlots : Flow Reg :=
   .seq (copyWord (work 4) (work 5) (work 6) (work 8))
     (bumpFlow (work 4) (work 6) (work 7) (work 8) (work 9))
 
-theorem saveSlots_runs (s : Store Reg) {M : ℕ} (m : Fin M → ℕ) (k : Fin M) (hist : List Bool) :
+def saveTicks {M : ℕ} (m : Fin M → ℕ) (k : Fin M) :=
+  let xs := List.ofFn m
+  3*(xs.sum+M)+3 + (2*seekTicks xs k.val+k.val+2)
+
+theorem saveTicks_le {M : ℕ} (m : Fin M → ℕ) (k : Fin M) :
+    let S := (List.ofFn m).sum
+    saveTicks m k ≤ 3*(S+M)+3 + (2*(k.val*(2*S+3+1)+k.val+2)+k.val+2) := by
+  have := seekTicks_le (List.ofFn m) k.val
+  dsimp only [saveTicks]
+  omega
+
+theorem saveSlots_exact (s : Store Reg) {M : ℕ} (m : Fin M → ℕ) (k : Fin M) (hist : List Bool) :
     let xs := List.ofFn m
-    RunsLE saveSlots (slotState s M xs hist k.val)
+    Runs saveSlots (slotState s M xs hist k.val)
       (slotState s M (List.ofFn (VertexCoverMoments.bump m k)) (ulist xs ++ hist) 0)
-      (3*(xs.sum+M)+3 + (2*(k.val*(2*xs.sum+3+1)+k.val+2)+k.val+2)) := by
+      (saveTicks m k) := by
   let xs := List.ofFn m
   let v := slotState s M xs hist k.val
   have cp := copyWord_runs (A := work 4) (B := work 5) (T := work 6) (T' := work 8)
     (by decide) (s := v) rfl rfl
   rw [show v (work 4) = ulist xs from rfl,show v (work 5) = hist from rfl,
     length_ulist,show xs.length = M from List.length_ofFn] at cp
-  have b := bumpFlow_runs (Cn := work 4) (Cn' := work 6) (N := work 7)
+  have b := bumpFlow_exact (Cn := work 4) (Cn' := work 6) (N := work 7)
     (N' := work 8) (T := work 9) (by decide) xs k.val
     (by simp [xs]) (s := v[work 5 ↦ ulist xs ++ hist]) rfl rfl rfl rfl rfl
-  refine ((cp.le le_rfl).seq b).congr rfl ?_ le_rfl
+  refine (cp.seq b).congr ?_ rfl
   funext x
   by_cases h : x = work 4
   · subst x; simp [xs,slotState,Child.bump_slots]
@@ -74,18 +85,36 @@ theorem saveSlots_runs (s : Store Reg) {M : ℕ} (m : Fin M → ℕ) (k : Fin M)
   · subst x; rfl
   simp [v,slotState,Function.update_apply,h,h',h'']
 
+theorem saveSlots_runs (s : Store Reg) {M : ℕ} (m : Fin M → ℕ) (k : Fin M) (hist : List Bool) :
+    let xs := List.ofFn m
+    RunsLE saveSlots (slotState s M xs hist k.val)
+      (slotState s M (List.ofFn (VertexCoverMoments.bump m k)) (ulist xs ++ hist) 0)
+      (3*(xs.sum+M)+3 + (2*(k.val*(2*xs.sum+3+1)+k.val+2)+k.val+2)) := by
+  exact (saveSlots_exact s m k hist).le (saveTicks_le m k)
+
 def restoreSlots : Flow Reg :=
   .seq (dropAll (work 4)) <|
   .seq (times (work 10) (work 8) (transferRun (work 5) (work 6) (work 9)))
     (times (work 10) (work 8) (transferRun (work 6) (work 4) (work 9)))
 
-theorem restoreSlots_runs (s : Store Reg) {M : ℕ} (m : Fin M → ℕ) (k : Fin M)
+def restoreTicks {M : ℕ} (m : Fin M → ℕ) :=
+  let xs := List.ofFn m
+  xs.sum+1+M+1 + 2*seekTicks xs M
+
+theorem restoreTicks_le {M : ℕ} (m : Fin M → ℕ) :
+    let S := (List.ofFn m).sum
+    restoreTicks m ≤ S+1+M+1 + 2*(M*(2*S+3+1)+M+2) := by
+  have := seekTicks_le (List.ofFn m) M
+  dsimp only [restoreTicks]
+  omega
+
+theorem restoreSlots_exact (s : Store Reg) {M : ℕ} (m : Fin M → ℕ) (k : Fin M)
     (hist : List Bool) :
     let xs := List.ofFn m
-    RunsLE restoreSlots
+    Runs restoreSlots
       (slotState s M (List.ofFn (VertexCoverMoments.bump m k)) (ulist xs ++ hist) 0)
       (slotState s M xs hist 0)
-      (xs.sum+1+M+1 + 2*(M*(2*xs.sum+3+1)+M+2)) := by
+      (restoreTicks m) := by
   let xs := List.ofFn m
   let ys := List.ofFn (VertexCoverMoments.bump m k)
   let v := slotState s M ys (ulist xs ++ hist) 0
@@ -96,22 +125,26 @@ theorem restoreSlots_runs (s : Store Reg) {M : ℕ} (m : Fin M → ℕ) (k : Fin
     unfold ys
     rw [← Child.bump_slots,sum_bump (by simp)]
   rw [length_ulist,hy,show ys.length = M from List.length_ofFn] at a1
-  have a2 := seek_runs (C := work 5) (C' := work 6) (I := work 10) (I' := work 8)
+  have a2 := seek_exact (C := work 5) (C' := work 6) (I := work 10) (I' := work 8)
     (T := work 9) (by decide) xs M hx.ge hist List.nil (s := u) rfl rfl rfl
   rw [List.drop_of_length_le hx.le,List.take_of_length_le hx.le,ulist_nil,
     List.nil_append,List.append_nil] at a2
   let l := u[work 5 ↦ hist][work 6 ↦ ulist xs.reverse][work 10 ↦ unary M][work 8 ↦ List.nil]
   have hr : xs.reverse.length = M := by simp [hx]
-  have a3 := seek_runs (C := work 6) (C' := work 4) (I := work 10) (I' := work 8)
+  have a3 := seek_exact (C := work 6) (C' := work 4) (I := work 10) (I' := work 8)
     (T := work 9) (by decide) xs.reverse M hr.ge List.nil List.nil (s := l) (by rw [List.append_nil]; rfl) rfl rfl
   rw [List.drop_of_length_le hr.le,List.take_of_length_le hr.le,List.reverse_reverse,
-    ulist_nil,List.append_nil,List.append_nil,List.sum_reverse] at a3
+    ulist_nil,List.append_nil,List.append_nil] at a3
   have clean (q : Store Reg) (h : q (work 10) = unary M) (h' : q (work 8) = List.nil) :
       q[work 10 ↦ unary M][work 8 ↦ List.nil] = q := by
     rw [← h,Function.update_eq_self,← h',Function.update_eq_self]
   rw [clean u rfl rfl] at a2
   rw [clean l rfl rfl] at a3
-  refine ((a1.le le_rfl).seq (a2.seq a3)).congr rfl ?_ (by unfold xs; omega)
+  have clock : seekTicks xs.reverse M = seekTicks xs M := by
+    unfold seekTicks
+    rw [List.take_of_length_le hr.le,List.take_of_length_le hx.le,List.sum_reverse]
+  rw [clock] at a3
+  refine (a1.seq (a2.seq a3)).congr ?_ (by dsimp only [restoreTicks,xs]; omega)
   funext x
   by_cases h : x = work 4
   · subst x; rfl
@@ -124,6 +157,15 @@ theorem restoreSlots_runs (s : Store Reg) {M : ℕ} (m : Fin M → ℕ) (k : Fin
   by_cases h10 : x = work 10
   · subst x; rfl
   simp [l,u,v,slotState,Function.update_apply,h,h',h'',h8,h10]
+
+theorem restoreSlots_runs (s : Store Reg) {M : ℕ} (m : Fin M → ℕ) (k : Fin M)
+    (hist : List Bool) :
+    let xs := List.ofFn m
+    RunsLE restoreSlots
+      (slotState s M (List.ofFn (VertexCoverMoments.bump m k)) (ulist xs ++ hist) 0)
+      (slotState s M xs hist 0)
+      (xs.sum+1+M+1 + 2*(M*(2*xs.sum+3+1)+M+2)) := by
+  exact (restoreSlots_exact s m k hist).le (restoreTicks_le m)
 
 theorem withSlot_runs (s t : Store Reg) {M : ℕ} (m : Fin M → ℕ) (k : Fin M)
     (hist : List Bool) {body : Flow Reg} {cost : ℕ}

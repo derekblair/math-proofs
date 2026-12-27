@@ -17,16 +17,20 @@ variable {K : Type} [Fintype K] [DecidableEq K]
 variable {w r B n : ℕ} {s t u : Store Reg} {m : K → ℕ}
   {D : K → Alphabet r → ℚ} {p : Alphabet r → ℤ}
 
-theorem deposit_runs (h : CallReady s w p) (cell : Bool) (y : ℤ) :
-    RunsLE (deposit cell) (answerWord s w y) (stored s cell w y) (4*w+7) := by
+theorem deposit_exact (h : CallReady s w p) (cell : Bool) (y : ℤ) :
+    Runs (deposit cell) (answerWord s w y) (stored s cell w y) (4*w+7) := by
   have run := popWord_runs (I := pw) (I' := tmp) (A := total) (B := recordStack cell)
     (T := aux) (by cases cell <;> decide) (enc (w+1) y) List.nil (s := answerWord s w y)
     (by rw [List.append_nil]; rfl) (by rw [enc_length]; exact h.width) h.temp h.scratch
   rw [enc_length] at run
-  refine (run.le le_rfl).congr rfl ?_ (by omega)
+  refine run.congr ?_ (by omega)
   have ne : recordStack cell ≠ total := by cases cell <;> decide
   simp only [answerWord,Function.update_idem,Function.update_of_ne ne,← h.result,
     Function.update_eq_self,stored]
+
+theorem deposit_runs (h : CallReady s w p) (cell : Bool) (y : ℤ) :
+    RunsLE (deposit cell) (answerWord s w y) (stored s cell w y) (4*w+7) :=
+  (deposit_exact h cell y).le le_rfl
 
 def handlers (next : Bool → Flow Reg) (cell : Bool) := Flow.seq (deposit cell) (next cell)
 
