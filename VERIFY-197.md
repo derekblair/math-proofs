@@ -10,6 +10,33 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from efd851a89a34 (math-formalize31-197)
+
+**PARTIAL. Lean UNVERIFIED.** The clean xanthe checkout and the
+fetched PR branch both pointed to `efd851a89a34a379a463daa2028b48a079e43b6c`.
+The fast-forward was a no-op. The coordinator's bakkie run for that
+revision was still pending at handoff.
+
+### First inspection
+
+The four findings in `verify-20261226s/197.log` concern `0ef35cf60596`.
+I inspected [URMRankLoss](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+before adding new circuits. All four repairs from `4f1c64c3f` are present.
+
+| Declaration under `URMForestLift.Reduction` | Proof path inspected |
+|---|---|
+| `Summary.Bits.indexed_count` | `card_bij` maps a reached value to its lower count in the **whole** domain. `indexRank_le` in both directions proves injectivity on the image. A preimage witness supplies surjectivity, including when the restriction has repeated values. |
+| `Output.row_count` | The specified `token` map takes only active bag pins and retained occurrences. `indexed_count` followed by `pin_values` identifies their distinct values. |
+| `Output.entry_loss` | The second union of values is a subset of the first. `row_count`, `card_le_card` and `card_sdiff_of_subset` give the bound and the exponent of `charge`. |
+| `Summary.Bits.RowJoin.combine_loss` | `exposed_values` gives the length of the sorted numeric chain. The two successful option maps expose the resize and the compression. `resize_loss` at `bag_card` and `entry_loss` finish the proof. |
+
+The recursive local import scan from `URMRankLoss` covered 39 files
+including that module. It found zero whole-word occurrences of
+`sorry`, `sorryAx`, `admit`, `native_decide` or `axiom`. All four
+queries and the separate `resize_loss` query remain in place. No
+further source repair was indicated. The dependency results of the
+new run are still open for all four declarations.
+
 ## Successor from e4c75fa0895d (math-formalize30-197)
 
 **PARTIAL. Lean UNVERIFIED. TeX updated, PDF pending coordinator build.**
