@@ -59,12 +59,12 @@ def readPort (b n : ℕ) (x : Bus (d+2)) : Option (Vertex b n) :=
     if h : i < n then some (.inr ⟨i,h⟩) else none
 
 theorem readPort_left {b n : ℕ} (fit : b < 2^(d+1)) (i : Fin b) :
-    readPort b n (Fin.cases true (digits (d+1) i.val)) = some (.inl i) := by
+    readPort (d := d) b n (Fin.cases true (digits (d+1) i.val)) = some (.inl i) := by
   simp only [readPort,Fin.cases_zero,Fin.cases_succ,if_true,
     number_digits _ _ (i.isLt.trans fit),dif_pos i.isLt] <;> rfl
 
 theorem readPort_right {b n : ℕ} (fit : n < 2^(d+1)) (i : Fin n) :
-    readPort b n (Fin.cases false (digits (d+1) i.val)) = some (.inr i) := by
+    readPort (d := d) b n (Fin.cases false (digits (d+1) i.val)) = some (.inr i) := by
   simp only [readPort,Fin.cases_zero,Fin.cases_succ,Bool.false_eq_true,if_false,
     number_digits _ _ (i.isLt.trans fit),dif_pos i.isLt] <;> rfl
 
@@ -79,7 +79,7 @@ theorem renamePort_spec (B : Finset (Fin v)) (t : URMForestLift.Reduction.Tree (
   · have eq := belowWord_mem B fit ⟨x.val,h⟩
     rw [tag.mpr h,if_pos rfl,dif_pos h,eq]
     exact readPort_left ((mask_size B).trans_lt (wider_fit fit)) _
-  · have no : ∀ b : Bool, ¬ b = true → b = false := by decide
+  · have no (b : Bool) : ¬ b = true → b = false := by cases b <;> decide
     have eq := belowWord_mem (t.vertices \ B) fit ⟨x.val,mem_sdiff.mpr ⟨x.property,h⟩⟩
     rw [no _ (mt tag.mp h),if_neg Bool.false_ne_true,dif_neg h,eq]
     exact readPort_right ((mask_size (t.vertices \ B)).trans_lt (wider_fit fit)) _

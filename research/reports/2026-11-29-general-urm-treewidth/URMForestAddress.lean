@@ -15,13 +15,13 @@ bijection uses the order on the original names, even across gaps. -/
 theorem earlier_names (s : Finset (Fin n)) (i : Fin s.card) :
     (s.filter (fun j => j.val < (s.orderEmbOfFin rfl i).val)).card = i.val := by
   let f : Fin s.card ↪o Fin n := s.orderEmbOfFin rfl
-  let lift : Fin i.val → Fin s.card := fun j => ⟨j.val,j.isLt.trans i.isLt⟩
+  let embedIndex : Fin i.val → Fin s.card := fun j => ⟨j.val,j.isLt.trans i.isLt⟩
   have count : (univ : Finset (Fin i.val)).card =
       (s.filter (fun j => j.val < (f i).val)).card := by
-    refine Finset.card_bij (fun j _ => f (lift j)) ?_ ?_ ?_
+    refine Finset.card_bij (fun j _ => f (embedIndex j)) ?_ ?_ ?_
     · intro j _
-      exact mem_filter.mpr ⟨s.orderEmbOfFin_mem rfl (lift j),
-        f.strictMono (show lift j < i from j.isLt)⟩
+      exact mem_filter.mpr ⟨s.orderEmbOfFin_mem rfl (embedIndex j),
+        f.strictMono (show embedIndex j < i from j.isLt)⟩
     · intro j _ k _ h
       exact Fin.ext (congrArg Fin.val (f.injective h))
     · intro j hj

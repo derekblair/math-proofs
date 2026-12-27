@@ -33,7 +33,9 @@ theorem gatherEntry_eq (hv : v < 2^d) (hm : m < 2^d) (sign : ℤ)
     (hu : ∀ x, u x < 2^d) (hw : ∀ i, (ofLex (w i)).1 < 2^d) :
     gatherEntry B T t cover u w hv hm sign =
       ⟨⟨_,_,row B T t cover u w,sign⟩,rankPrice v m d + columnPrice v m d⟩ := by
-  have room : v+m < 2^(d+1) := by rw [pow_succ]; omega
+  have room : v+m < 2^(d+1) := by
+    rw [pow_succ]
+    omega
   let r := rankArray (used B t.edges) (fun i => digits d (inputRanks u w i))
   have data : readColumns B t.edges (t.vertices \ B).card (treeColumns B T t cover w r.value).value
       (treeColumns_valid B T t cover w r.value hv hm) = row B T t cover u w := by
@@ -45,7 +47,8 @@ theorem gatherEntry_eq (hv : v < 2^d) (hm : m < 2^d) (sign : ℤ)
 /-- Failed scans use empty masks and discard the packed entry. Endpoints
 can still be wired to the input because no occurrence is enabled. -/
 def rejectedTree (p : Fin m → Fin v × Fin v) : URMForestLift.Reduction.Tree (Fin m) (Fin v) :=
-  ⟨∅,∅,p,by intro i hi; simp at hi,by intro i hi; simp at hi⟩
+  ⟨∅,∅,p,fun i hi => (Finset.notMem_empty i hi).elim,
+    fun i hi => (Finset.notMem_empty i hi).elim⟩
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.fromLengths_eq

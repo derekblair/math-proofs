@@ -27,7 +27,7 @@ theorem otherEnd_spec (p : Fin m → Fin v × Fin v) (hv : v < 2^d) (hm : m < 2^
   simp only [otherEnd,readHit_some hm a i,selectBus_spec]
   change (if (equalWord (digits d (p i).1.val) (digits d x.val)).value = true then
     digits d (p i).2.val else digits d (p i).1.val) = _
-  rw [equalName hv]
+  simp only [equalName hv]
   rcases pair with h|h
   · simp [h]
   · rw [h]
@@ -67,7 +67,7 @@ def editFrame (z : Frame v m d) (x i : Bool × Bus d) : Output (Frame v m d) :=
   let y := otherEnd z.ends h.value.1 x.2
   let u := fun q => redirect i.1 x.2 y.value (z.ends q)
   ⟨⟨a.value.2,h.value.2,fun q => (u q).value⟩,
-    a.gates+h.gates+y.gates+∑ q, (u q).gates⟩
+    a.gates+h.gates+y.gates + ∑ q, (u q).gates⟩
 
 def editPrice (v m d : ℕ) :=
   (v+m)*(2*d+4) + (2*(m*(3*d))+(2*d+1+3*d)) + (m*2)*(2*d+2+3*d)
