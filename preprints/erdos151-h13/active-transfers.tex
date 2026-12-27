@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--341}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--349}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -47,7 +47,9 @@ Sections 316--329 exclude 44 further combinations by counting
 contacts between blanks and triples on complementary sides.
 Sections 330--341 remove two more cases at excess seven and
 give a direct proof of the bound of fifteen private vertices
-at eight blanks.
+at eight blanks. Sections 342--349 bound the excess by six at
+126 edges and exclude four blanks with all six private groups
+full at 39 incidences through 128 edges.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -4410,9 +4412,154 @@ further external exclusions of Sections 263--264 the
 total is $1434$. These are necessary conditions only.
 The endpoint counts are unchanged.
 
+\section*{Two rows with four common entries (Sections 342--346)}
+
+\begin{proposition}
+At $e=126$ a passing long layer has $E=s+2t+p-68\le6$.
+\end{proposition}
+
+\begin{proof}
+Sections 246--249 and 341 leave only $E=7$ to exclude, with
+$s=44$. Write $T$ for the seven triples. All have degree six
+and no label has four marks by Section 324. A block consists
+of all copies of a triple label and its complement.
+
+\paragraph{Both partitions must occur.}
+Suppose a double has no neighbor in $T$. By Section 327
+there is a single block, and every such double has at least
+four neighbors among the six vertices of degree seven,
+itself one of the six. Two such doubles cannot be adjacent,
+since their neighborhoods within the six would be disjoint.
+The four neighbors of any one of them thus leave space
+for at most two such doubles. All remaining labels lie
+on sides of the single partition, so Section 317 gives
+$s\le36+2\cdot2=40$.
+
+Consequently every double sees a triple and its label
+lies on the complementary side. Section 326 gives at most
+two blocks, and a single block would give $s\le36$.
+Choose sides $K,J$ of the two distinct partitions with
+$|K\cap J|=2$. This is possible since a side of one
+partition meets the two sides of the other in one and two
+marks. The complements of $K,J$ also meet in two marks.
+By switching both sides if necessary, we may assume that
+at least four triples carry $K$ or $J$.
+
+\paragraph{A shared triple with at most one triple neighbor.}
+If every selected copy had at least two neighbors in $T$,
+then each occupied side would require at least two copies
+of its complement. If both selected sides occur this
+requires at least eight triples. If only one occurs, its
+block has at most six triples since the other block is
+nonempty. The two opposite copies must then see all four
+selected copies. Two vertices of degree six have at most
+two common neighbors by Section 189, a contradiction.
+
+\paragraph{The restoration.}
+Let $a,b$ be the two marks in $K\cap J$. Each of their
+rows uses only marks in $K\cup J$, a set of size four.
+The rows are independent, so Section 35 gives length
+at most seven for each. Their intersection contains all
+selected copies. Their union $U$ therefore has order at
+most ten. Restoring the four other marks as in Section 164
+gives a graph with independence number at most seven and
+order $38-|U|\ge28$. The cutoff at 29 forces equality.
+Each row has seven entries and exactly four are common.
+Every common entry is isolated in $U$. Thus only the two
+exclusive sets of three can contribute edges between them,
+giving $e(U)\le9$.
+
+Write $d_x$ and $i_x$ for residual degree and label size.
+As in Section 192, deleting $U$ loses its degree sum less
+the internal edges counted twice, as well as all label
+incidences there. By Section 155,
+\[
+ 93\le126+44-\sum_{x\in U}(d_x+i_x)+e(U),
+ \qquad \sum_{x\in U}(d_x+i_x)\le86 .
+\]
+Put $z_x=8-d_x-2{\bf1}_{x\in T}$. These quantities are
+nonnegative and sum to $272-252-14=6$. Each $x\in U$
+has $d_x+i_x+z_x\ge9$, so $\sum_{x\in U}z_x\ge4$.
+A selected triple has all its neighbors outside $U$,
+where only two units of $z$ remain. Its neighbors have
+total deficit at least five by Section 246. At least two
+of them must therefore be triples, contradicting the
+choice of a copy with at most one such neighbor.
+\end{proof}
+
+\section*{Six full private groups (Sections 347--349)}
+
+\begin{proposition}
+A passing long layer with $e\le128$, $s=39$ and $t=4$
+has $p\le23$.
+\end{proposition}
+
+\begin{proof}
+Suppose $p=24$. All six private groups have size four.
+The six positive vertices $U$ have total weight nine.
+Use $w,P,R,G,q$ from Sections 307--309, so $w$ is the
+ordered sum of weight products, $P$ counts row contacts
+from blanks and $R$ sums the positive weights on blank
+contacts. We first show
+\[
+ w\le24+4q .
+\]
+A four-mark label already gives $w\le24$ by Section 309.
+Otherwise there are three triples $T$ and three doubles
+$B$. Write $\ell$ for the degree sum of $T$ in $U$. By
+Section 233, $w=4\ell+2e(B)$ and $\ell\le6+q$. This
+suffices if $B$ is independent.
+
+If $B$ contains an edge, apply Section 282 at each
+$x\in T$. The three opposite marks allow eighteen places,
+twelve used by their private vertices. Hence
+\[
+ 2|N(x)\cap U|+|N(x)\cap T|\le6 .
+\]
+Three positive neighbors would have to be all three
+doubles, impossible by triangle freedom. Thus $\ell\le6$
+and $w\le24+4=28$. At most two vertices have degree five
+by Section 306, so at least one triple has degree six
+and $q\ge1$. This proves the bound in every case.
+
+\paragraph{Equality in the row count.}
+Sections 307--308 yield
+\[
+ G\ge6+2q,\qquad
+ 24+4q\ge w\ge P+R+2G-12 .
+\]
+Every blank meets each row, so $P\ge24$. Equality is
+necessary, with $P=24$, $R=0$ and $G=6+2q$. Each blank
+meets each row exactly once. Two blanks meeting the same
+private vertex would be nonadjacent and would both miss
+the three remaining members of its group. These five
+vertices would violate the one-mark bound of Section 35.
+
+Choose for each blank a neighbor of degree below eight
+by Section 308. Each choice in $U$ would contribute at
+least one to $R$, so all choices are private or blank.
+A deficient private vertex gives at least three units of
+gain and can be chosen only once. A deficient blank gives
+at least seven by Section 238 and can be chosen at most
+three times, since its blank neighbors are independent.
+Each choice therefore accounts for at least two units
+of gain outside $U$. Including $2q$ on $U$ gives
+$G\ge8+2q$, a contradiction.
+\end{proof}
+
+\noindent\textbf{Section 349.}
+The replay \texttt{row\_unions.py} checks the four removals
+$(t,31-2t,44)$ for $5\le t\le8$ at 126 edges and the removal
+$(4,24,39)$ at 128 edges, in $(t,p,s)$ order. The remaining
+counts at 126 through 130 edges are $413,404,317,206,96$,
+totaling $1436$. None of these five removals overlaps the
+seven external exclusions of Sections 263--264. Applying
+those exclusions leaves $1429$. These counts give necessary
+conditions only. Neither endpoint count changes.
+
 \medskip
-\noindent Tranche 61 is partial and Lean is UNVERIFIED.
+\noindent Tranche 62 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 341.
+coordinator builds through Section 349.
 \end{document}
