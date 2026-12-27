@@ -3506,6 +3506,8 @@ example (n : ℕ) : HasseCounting.Stack.Reader.tableNodes 2 n =
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_shared
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_root_total
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_budgets
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_arithmetic_total
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_family_budgets
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_prediction_3
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_prediction_4
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_prediction_5

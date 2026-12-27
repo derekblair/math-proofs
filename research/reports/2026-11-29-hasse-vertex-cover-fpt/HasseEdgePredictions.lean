@@ -9,6 +9,26 @@ namespace HasseCounting.Stack.SampleSweep.Segment
 set_option maxHeartbeats 1600000
 set_option maxRecDepth 5000
 
+/-- The unsigned root only needs the first advance at this width.
+No ordinary system determinant remains in the summed price. -/
+theorem edge_arithmetic_total (m : ℕ) :
+    let w := Reader.pairWidth 2 (m+3) - 1
+    arithmeticAt (oneEdge m) 1 =
+      (m+60555264+3) * (unitRoot 2 (m+3) [1,1,1,0,0,0,0,0,0,0,0] +
+        (m * edgeAdvance w + m.choose 2 * edgeSlope w)) +
+      (m+60555264+1) * edgeExtra m := by
+  intro w
+  have h := edge_root_total (edge_prices (m := m) rfl rfl)
+  rwa [edgeUnsigned, edge_work_total] at h
+
+/-- Both exact budget predicates for any number of isolates. This
+leaves finite arithmetic expressions, including the absolute grid sum. -/
+theorem edge_family_budgets (m : ℕ) :
+    EdgeBudgets m (edgeTime m (outsideTicks (oneEdge m))
+      (gridFixed 2 (m+3) + Layout.gridVisits 2 (m+3)
+        (Minor.compactInspection (Layout.width 2 (m+3)))) (edgeUnsigned m)) :=
+  edge_budgets rfl (edge_prices (m := m) rfl rfl)
+
 private theorem of_prices {m o g b p : ℕ} (controller : outsideTicks (oneEdge m) = o)
     (prices : EdgePrices m g b) (eq : edgeTime m o g b = p) : EdgeBudgets m p := by
   rw [← eq]
