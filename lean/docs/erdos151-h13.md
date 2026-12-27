@@ -2,6 +2,31 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 53](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 62 · PARTIAL · Lean UNVERIFIED
+
+[Sections 342–349](../../preprints/erdos151-h13/paper.md) remove four combinations at 126 edges and one at 128. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §349. See the [verification record](../../VERIFY-179.md#tranche-62-2026-12-27) for the pending bakkie audit.
+
+### Four Lean hypotheses after tranche 62
+
+[RamseyRowUnionTests](../MathProofs/Erdos151/RamseyRowUnionTests.lean) gives `Erdos151.bound_from_row_unions` for K₄-free hosts of order at least 63 satisfying H13. The four hypotheses and general Erdős #151 remain open. Counts are necessary conditions only.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches in §255 with the three-pocket inequality supplied. |
+| 126–130, long | `MarkSums.SparseAfterRowUnions` | 1,436 scalar combinations in source, 1,429 with the external exclusions of §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Row unions and full private groups
+
+Write E = s + 2t + p − 68 with s incidences, t blanks and p private vertices. In the Lean predicate `rowUnionPass` the first argument is the degree sum m = 2e.
+
+1. At (e,E) = (126,7), [RamseyMissedSeven](../MathProofs/Erdos151/RamseyMissedSeven.lean) bounds the doubles missing all triples by two and [RamseySevenLimit](../MathProofs/Erdos151/RamseySevenLimit.lean) now supplies a cover by two partitions from 41 incidences. At s = 44 both blocks must be nonempty.
+2. [RamseyCrowdedSides](../MathProofs/Erdos151/RamseyCrowdedSides.lean) selects two sides sharing two marks with at least four copies between them. [RamseyCrowdedNeighbors](../MathProofs/Erdos151/RamseyCrowdedNeighbors.lean) finds a shared triple with at most one triple neighbor.
+3. [RamseyRowUnion](../MathProofs/Erdos151/RamseyRowUnion.lean) uses the order-28 floor after deleting both rows. [RamseyUnionSpare](../MathProofs/Erdos151/RamseyUnionSpare.lean) places at least four of six spare units of deficit in their union, forcing two triple neighbors at every shared triple. [RamseyNoSeven126](../MathProofs/Erdos151/RamseyNoSeven126.lean) combines the two arguments in `TripleBlocks.no_seven126`.
+4. For (t,p,s) = (4,24,39), [RamseyFullTripleWeight](../MathProofs/Erdos151/RamseyFullTripleWeight.lean) gives w ≤ 24 + 4q. Through 128 edges every blank must meet each row exactly once. The shared lemma `EightBlanks.private_neighbors` in [RamseyEightRepeats](../MathProofs/Erdos151/RamseyEightRepeats.lean) bounds the blank neighbors of each private vertex by one. [RamseyFullBlankDeficit](../MathProofs/Erdos151/RamseyFullBlankDeficit.lean) derives 2t + 2q ≤ 2R + G, which contradicts R = 0 and G = 6 + 2q.
+5. `SparseAfterRowUnions.reduce` supplies the new restrictions to the [tranche 61 test](../MathProofs/Erdos151/RamseyBlankPartitionTests.lean). The [replay](../../preprints/erdos151-h13/checks/README.md#row-unions-and-full-private-groups) checks the local arguments and both inventory differences. Lean imports no replay data.
+
 ## Tranche 61 · PARTIAL · Lean UNVERIFIED
 
 [Sections 330–341](../../preprints/erdos151-h13/paper.md) remove twelve combinations from the long-row test. Ten were already excluded externally. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273. See the [verification record](../../VERIFY-179.md#tranche-61-2026-12-27) for the pending bakkie checks.

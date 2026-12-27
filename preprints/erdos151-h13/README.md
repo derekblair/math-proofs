@@ -1,14 +1,20 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 169 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 173 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 61 · PARTIAL · Lean UNVERIFIED.** The long-row test loses twelve combinations. Ten of them were already excluded by an external calculation. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-61) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The written proof removes the order restriction. Both PDFs cover §273 and await coordinator builds through §341.
+**Tranche 62 · PARTIAL · Lean UNVERIFIED.** Five more combinations are excluded from the long-row test. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-62) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The written proof removes the order restriction. Both PDFs cover §273 and await coordinator builds through §349.
+
+## Row unions and full private groups
+
+[Sections 342–346](paper.md) rule out the last four cases at 126 edges and excess seven. Two rows share a triple with at most one triple neighbor. Deleting their union and restoring the four remaining marks forces every shared triple to have at least two such neighbors. [Sections 347–348](active-transfers.tex) exclude four blanks and 24 private vertices at 39 incidences through 128 edges. Equality in the row count would leave too little gain for the deficient neighbors of the blanks.
+
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyRowUnionTests.lean) retains **1,436** long-row combinations in source, or **1,429** with the seven external exclusions at eight blanks. These counts give necessary conditions only. See the [independent replay](checks/README.md#row-unions-and-full-private-groups) and [verification record](../../VERIFY-179.md#tranche-62-2026-12-27).
 
 ## Private groups at seven and eight blanks
 
 [Sections 330–331](paper.md) leave four combinations at 126 edges and excess seven. Each has 44 incidences and five to eight blanks. [Sections 332–340](active-transfers.tex) give a direct proof that eight blanks permit at most fifteen private vertices. Sixteen would force all doubles onto the same two marks. An independent triple then allows only two doubles, while the incidence bound requires at least three.
 
-The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyBlankPartitionTests.lean) retains **1,441** long-row combinations in source, or **1,434** with the seven remaining external exclusions at fifteen private vertices. These counts give necessary conditions only. See the [independent replay](checks/README.md#private-groups-at-seven-and-eight-blanks) and [verification record](../../VERIFY-179.md#tranche-61-2026-12-27). Earlier checkpoints follow.
+At tranche 61 the [conditional theorem](../../lean/MathProofs/Erdos151/RamseyBlankPartitionTests.lean) retained **1,441** long-row combinations in source, or **1,434** with the seven remaining external exclusions at fifteen private vertices. These counts give necessary conditions only. See the [independent replay](checks/README.md#private-groups-at-seven-and-eight-blanks) and [verification record](../../VERIFY-179.md#tranche-61-2026-12-27). Earlier checkpoints follow.
 
 ## Two partitions of the six marks
 
