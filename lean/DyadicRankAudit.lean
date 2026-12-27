@@ -120,6 +120,48 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.templateProfile_sum
 #print axioms DyadicRank.Sieve.Pinned.templateLimit_degree
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeTemplate_spec
+#print axioms DyadicRank.Radix.PrimeTape.split_concat
+#print axioms DyadicRank.Sieve.Pinned.feed_common_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.vertex_fit
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.fields_headWord
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.unpack_packHead
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.directory_length
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.contents_length
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.contents_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.lengths_fit
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.counts_degree
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.payload_degree
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.holds_of_lists
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.appendImages_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.loadRow_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.appendJob_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.write_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.packJobs_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.stock_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.stock_space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.stockCost_mono
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.descend_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.readBack_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.runBlock_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.interpret_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.issue_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.passCost_zero
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.passCost_cons
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.passCost_mono
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.walk_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.pass_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.pass_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.pass_good
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.lengthAt_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.lengthAt_mono
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.passCost_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.depthAt_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.runAt_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.runAt_mono
+#print axioms DyadicRank.Sieve.Pinned.packedProfile_spec
+#print axioms DyadicRank.Sieve.Pinned.packedProfile_sum
+#print axioms DyadicRank.Sieve.Pinned.packedLimit_degree
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writePacked_spec
 #print axioms DyadicRank.Tape.update_jet
 #print axioms DyadicRank.Tape.transpose_step
 #print axioms DyadicRank.Sieve.Pinned.recoverFeed_spec
@@ -3149,7 +3191,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 350 && checked > 0 do
+  unless modules == 360 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

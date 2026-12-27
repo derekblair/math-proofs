@@ -48,7 +48,7 @@ theorem walkProfile_sum (σ : PrimeTable.Screening) (o : Order (Fin n))
   rw [(walkProfile_spec σ o N hn M w hm hw old).1]
   exact sum_entry o N hn w hm hw s
 
-private theorem feed_common_le (σ : PrimeTable.Screening) (n M p C : ℕ) {H G : ℕ}
+theorem feed_common_le (σ : PrimeTable.Screening) (n M p C : ℕ) {H G : ℕ}
     (h : H ≤ G) : feedLimit σ n M p H C ≤ feedLimit σ n M p G C := by
   dsimp only [feedLimit,Radix.Joint.limit]
   exact Nat.add_le_add_left (Nat.add_le_add_right (Nat.add_le_add_right

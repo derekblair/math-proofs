@@ -64,7 +64,8 @@ theorem depthAt_le (N : Input n) (p : ℕ) :
   have hl : j.2.length ≤ n := by
     rw [← List.toFinset_card_of_nodup hd]
     simpa only [Fintype.card_fin] using Finset.card_le_univ j.2.toFinset
-  rw [id_eq,build_size]
+  change (build p j).size < _
+  rw [build_size]
   exact Nat.lt_succ_of_le (Nat.add_le_add_left (Nat.mul_le_mul_left _ hl) _)
 
 def runAt (n p b e u : ℕ) :=
