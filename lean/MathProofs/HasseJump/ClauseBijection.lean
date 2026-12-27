@@ -16,7 +16,9 @@ theorem increasing (adj : Complete f) {u : Fin k → Fin n}
   intro i j lt
   have h := (wG_adj.mp (adj (.inl i) (.inl j) fun e => lt.ne (Sum.inl.inj e)).1).2
   rw [slots,slots,wAdjD_slot_slot,slotSlotD_eq_true] at h
-  exact (h.resolve_right fun bad => (not_lt_of_ge lt.le) bad.1).2
+  rcases h with ⟨_,good⟩ | ⟨bad,_⟩
+  · exact good
+  · exact False.elim ((not_lt_of_ge lt.le) bad)
 
 theorem read_cert (lev : ∀ i, wlv (f i) = i) (adj : Complete f) {u : Fin k → Fin n}
     (slots : ∀ i, f (.inl i) = .inl ⟨i,u i⟩) (p : Pattern k w) :
@@ -68,6 +70,7 @@ theorem assemble_bijective : Function.Bijective (assemble (k := k) hw wf) := by
     obtain ⟨l,_,el⟩ := mem_image.mp mem
     have e : l = .inl i := by simpa only [level_vertex] using congrArg wlv el
     subst l
+    rw [vertex,vertex] at el
     exact (congrArg SlotR.u (Sum.inl.inj el)).symm
   · intro t
     have diff (x y : Vertex k n w rs) (e : wlv x = wlv y) :

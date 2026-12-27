@@ -26,8 +26,12 @@ theorem ordered_unique {u v : Fin k → Fin n} (hu : StrictMono u) (hv : StrictM
   funext i
   induction hm : i.val using Nat.strong_induction_on generalizing i with
   | h m ih =>
-    have left : u i ∈ support v := e ▸ (show u i ∈ support u by simp [support])
-    have right : v i ∈ support u := e.symm ▸ (show v i ∈ support v by simp [support])
+    have left : u i ∈ support v := by
+      rw [← e]
+      exact mem_image.mpr ⟨i,mem_univ i,rfl⟩
+    have right : v i ∈ support u := by
+      rw [e]
+      exact mem_image.mpr ⟨i,mem_univ i,rfl⟩
     obtain ⟨j,_,hj⟩ := mem_image.mp left
     obtain ⟨l,_,hl⟩ := mem_image.mp right
     apply le_antisymm
@@ -44,13 +48,13 @@ theorem ordered_unique {u v : Fin k → Fin n} (hu : StrictMono u) (hv : StrictM
 
 theorem can_select {u : Fin k → Fin n} (h : Satisfies rs (support u)) :
     (leafOf (singleGate rs) 0 0).selRowOK 0 = true := by
-  refine (Leaf.selRowOK_eq_true _ _).mpr ⟨fun _ => rfl,fun h' => by
-    change false = true at h'
-    contradiction,fun _ => ⟨rfl,?_⟩⟩
-  intro r hr he
-  have a := List.all_eq_true.mp h r hr
-  rw [he,List.any_nil] at a
-  contradiction
+  refine (Leaf.selRowOK_eq_true _ _).mpr ⟨fun _ => rfl,?_,fun _ => ⟨rfl,?_⟩⟩
+  · intro hs
+    exact False.elim (Bool.false_ne_true hs)
+  · intro r hr he
+    have a := List.all_eq_true.mp h r hr
+    rw [he,List.any_nil] at a
+    contradiction
 
 theorem pack_valid (hw : 1 ≤ w) (wf : WellFormed w n rs) {u : Fin k → Fin n}
     (hu : StrictMono u) (h : Satisfies rs (support u)) (p : Pattern k w) :
@@ -60,7 +64,8 @@ theorem pack_valid (hw : 1 ≤ w) (wf : WellFormed w n rs) {u : Fin k → Fin n}
     Bool.eq_false_iff.mpr fun t => by
       obtain ⟨s,e⟩ := (support_bit u i).mp t
       exact hi s e
-  apply (WCertValidD_eq_true _ _ _ _ _ _ _ _ _ _ _).mpr
+  apply (WCertValidD_eq_true k n w (singleGate rs) 0 0 0 p
+    (certU k n u w p) (certLO k n u w p) (certHI k n u w p)).mpr
   exact WCertValidD_certOf (singleGate rs) (i := 0) (j := 0) (r := 0) (P := p)
     (show 0 < 1 from Nat.zero_lt_one) (can_select h) yes no (fun _ _ hlt => hu hlt) hw
     (fun r hr => (wf r hr).1) h (fun he => by change true = false at he; contradiction)
@@ -101,7 +106,8 @@ theorem models_of_packs (wf : WellFormed w n rs) {u : Fin k → Fin n} (hu : Str
     · exact Fin.isLt _
     · omega
   let p : Pattern k w := ⟨numOf (2*k+1) w a,numOf_lt (by omega) w a ha⟩
-  have valid := (WCertValidD_eq_true _ _ _ _ _ _ _ _ _ _ _).mp (ok p)
+  have valid := (WCertValidD_eq_true k n w (singleGate rs) 0 0 0 p
+    (certU k n u w p) (certLO k n u w p) (certHI k n u w p)).mp (ok p)
   have block : rs.any (rowFalseD k (digit (2*k+1) p) (digit (n+1) (certU k n u w p))
       (digit (n+1) (certLO k n u w p)) (digit (n+1) (certHI k n u w p))) = false :=
     valid.2.2.2

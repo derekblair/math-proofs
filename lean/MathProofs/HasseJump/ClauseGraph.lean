@@ -15,8 +15,8 @@ abbrev Level (k w : ℕ) := WLev k 1 w
 def graph (k n w : ℕ) (rs : Rows) : SimpleGraph (Vertex k n w rs) where
   Adj x y := (wG k (singleGate rs) n 1 1 1 w).Adj x y ∧
     clean k n w (wnumD x) = true ∧ clean k n w (wnumD y) = true
-  symm.symm _ _ h := ⟨h.1.symm,h.2.2,h.2.1⟩
-  loopless.irrefl _ h := h.1.ne rfl
+  symm := ⟨fun _ _ h => ⟨h.1.symm,h.2.2,h.2.1⟩⟩
+  loopless := ⟨fun _ h => h.1.ne rfl⟩
 
 variable {k n w : ℕ} {rs : Rows}
 
@@ -92,7 +92,7 @@ abbrev Full (k n w : ℕ) (rs : Rows) := Cliques (graph k n w rs) (Fintype.card 
 noncomputable def assemble (u : Ordered k n rs) : Full k n w rs := by
   classical
   have inj : Function.Injective (vertex hw wf u) :=
-    fun _ _ h => by simpa only [level_vertex] using congrArg wlv h
+    fun l r h => by rw [← level_vertex hw wf u l,h,level_vertex]
   refine ⟨univ.image (vertex hw wf u),(SimpleGraph.isNClique_iff _).mpr ⟨?_,?_⟩⟩
   · intro x hx y hy ne
     obtain ⟨l,_,rfl⟩ := mem_image.mp (mem_coe.mp hx)

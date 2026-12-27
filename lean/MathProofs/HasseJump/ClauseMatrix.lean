@@ -16,8 +16,7 @@ theorem matrix_data (k n w : ℕ) (rs : Rows) :
   rw [matrix,GraphCode.toData_ofGraph_eq _ wnumD (edge k n w) ?_,map_wnumD_toList]
   intro u v
   rw [edge,wAdjL_numD,Bool.eq_iff_iff,Bool.and_eq_true,Bool.and_eq_true,
-    decide_eq_true_iff,decide_eq_true_iff]
-  rfl
+    decide_eq_true_iff,decide_eq_true_iff] <;> rfl
 
 variable {M : CostModel}
 

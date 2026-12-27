@@ -48,6 +48,8 @@ def JumpReduction.precompose (g : JumpReduction M Q) (r : Parsimonious M P Q) :
     refine ⟨f,e,fun x => ?_⟩
     apply le_trans _ (h x)
     apply le_of_eq
+    let y := r.reduction.map x
+    change s x + t y + (a+s x+b+u (y,(g.ask y).map Batch.answered)) + csize (g.ask y) = _
     ac_rfl
 
 end HasseJump.WeightedCNF
