@@ -12,7 +12,7 @@ open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label} {K J : Label}
 
-private theorem cost_one {S : Label} (small : S.card ≤ 2) (side : OnSide S K) :
+theorem cost_one {S : Label} (small : S.card ≤ 2) (side : OnSide S K) :
     1 ≤ partitionCost S K := by
   unfold partitionCost entryCost
   rcases side with l|r
@@ -40,19 +40,19 @@ private theorem cost_two (cover : SideCover L K J) (x : Point) (small : (L x).ca
     split_ifs <;> omega
   split_ifs <;> omega
 
-theorem Paired.contacts (p : Paired A L) (k : BothSides L K) (j : BothSides L J)
+theorem partition_contacts (h : Rows A L) (small : ∀ x, (L x).card ≤ 3)
+    (cover : SideCover L K J) (k : BothSides L K) (j : BothSides L J)
     (dis : Disjoint (block L K) (block L J)) (full : block L K ∪ block L J = triples L) :
-    3*(blank L).card + (once L).card ≤ 26 + links A (blank L) (triples L) := by
-  have cover := side_cover p.rows full p.hit
-  have total := sum_le_sum (s := univ) fun x _ => cost_two cover x (p.small x)
+    3*(blank L).card + (once L).card + 3*(triples L).card ≤
+      50 + links A (blank L) (triples L) := by
+  have total := sum_le_sum (s := univ) fun x _ => cost_two cover x (small x)
   simp only [sum_add_distrib,← mul_sum,empty_weight,← card_filter,filter_mem_eq_inter,
     univ_inter,sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at total
-  have a := partition_charge p.rows k
-  have b := partition_charge p.rows j
+  have a := partition_charge h k
+  have b := partition_charge h j
   have eq := card_union_of_disjoint dis
   have edges := links_split (G := A) (U := blank L) dis
   rw [full] at eq edges
-  have := p.size
   omega
 
 theorem no_eight127 (h : Rows A L) (m : mass A univ = 254) (floor : 39 ≤ ∑ x, (L x).card)
@@ -60,7 +60,8 @@ theorem no_eight127 (h : Rows A L) (m : mass A univ = 254) (floor : 39 ≤ ∑ x
   have p := paired127 h m excess
   obtain ⟨K,J,k,j,dis,full⟩ := p.partitions floor
   have := (side_cover h full p.hit).bound h k.three j.three
-  have := p.contacts k j dis full
+  have := partition_contacts h p.small (side_cover h full p.hit) k j dis full
+  have := p.size
   have := card_le_card (show triples L ⊆ univ \ (blank L ∪ once L) from by
     intro x i
     refine mem_sdiff.mpr ⟨mem_univ _,?_⟩

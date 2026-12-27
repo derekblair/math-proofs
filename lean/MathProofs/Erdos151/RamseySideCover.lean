@@ -53,11 +53,8 @@ private theorem restricted_row (h : Rows A L) {S : Finset Point}
   change R.card ≤ 6
   omega
 
-theorem one_partition (h : Rows A L) (k : K.card = 3) (D : Finset Point)
-    (side : ∀ z ∉ D, OnSide (L z) K) (two : ∀ z ∈ D, (L z).card = 2) :
-    (∑ z, (L z).card) ≤ 36 + 2*D.card := by
-  let S := univ \ D
-  have ok (z) (i : z ∈ S) := side z (mem_sdiff.mp i).2
+theorem side_sum_le (h : Rows A L) (k : K.card = 3) (S : Finset Point)
+    (ok : ∀ z ∈ S, OnSide (L z) K) : (∑ z ∈ S, (L z).card) ≤ 36 := by
   have each (a : Fin 6) (_ : a ∈ univ) : (S.filter fun z => a ∈ L z).card ≤ 6 := by
     by_cases i : a ∈ K
     · exact restricted_row h ok k a i
@@ -69,9 +66,13 @@ theorem one_partition (h : Rows A L) (k : K.card = 3) (D : Finset Point)
     rw [sum_comm]
     simp
   rw [eq,sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at total
-  rw [← sum_sdiff (f := fun z => (L z).card) (subset_univ D),
-    sum_congr rfl two,sum_const,smul_eq_mul]
-  unfold S at total
+  exact total
+
+theorem one_partition (h : Rows A L) (k : K.card = 3) (D : Finset Point)
+    (side : ∀ z ∉ D, OnSide (L z) K) :
+    (∑ z, (L z).card) ≤ 36 + ∑ z ∈ D, (L z).card := by
+  have total := side_sum_le h k (univ \ D) (fun z i => side z (mem_sdiff.mp i).2)
+  rw [← sum_sdiff (f := fun z => (L z).card) (subset_univ D)]
   omega
 
 end Erdos151.MarkSums.TripleBlocks

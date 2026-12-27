@@ -1,3 +1,4 @@
+import MathProofs.Erdos151.RamseyOffBudget
 import MathProofs.Erdos151.RamseySixBlanks
 import MathProofs.Erdos151.RamseySevenCost
 
@@ -15,23 +16,7 @@ private theorem side_line (h : Rows A L) (big : ∀ x ∈ T, 2 ≤ (L x).card) (
     (line : ∀ i, a * (group L i).card ≤ links A (blank L) (group L i) + b) :
     mass A (blank L) + a * (once L).card + links A (blank L) T ≤
       (blank L).card * 8 + 6 * b := by
-  have sep : Disjoint (blank L) (once L) :=
-    (disjoint_union_left.mp (Frozen.parts L).2).1
-  have dis : Disjoint (blank L ∪ once L) T := by
-    apply disjoint_left.mpr
-    intro x i j
-    have := big x j
-    rcases mem_union.mp i with m|m
-    · have := (mem_filter.mp m).2
-      omega
-    have := mem_once.mp m
-    omega
-  have used : links A (blank L ∪ once L ∪ T) (blank L) ≤ links A univ (blank L) :=
-    links_mono (subset_univ _)
-  rw [links_add dis,links_add sep,links_self,links_flip A T,links_flip A univ] at used
-  have cap := sum_le_sum (s := blank L) fun x _ => h.thin.deg (mem_univ x)
-  rw [sum_const,smul_eq_mul] at cap
-  change links A (blank L) univ ≤ (blank L).card * 8 at cap
+  have cap := blank_contact_budget h big
   have cost := sum_le_sum (s := univ) fun i _ => line i
   simp_rw [links_flip A (blank L)] at cost
   rw [← mul_sum,← Frozen.private_total,sum_add_distrib,← links_groups (group_partition L),
@@ -53,13 +38,36 @@ private theorem seven_sparse_line (h : Rows A L) (seven : (blank L).card = 7)
     omega
   omega
 
-theorem side_budget (h : Rows A L) (big : ∀ x ∈ T, 2 ≤ (L x).card)
-    (lo : 6 ≤ (blank L).card) (high : 32 ≤ 2*(blank L).card + (once L).card) :
-    links A (blank L) T < (blank L).card + 6 := by
-  by_cases six : (blank L).card = 6
-  · have := six_blank_needs h six (by omega) T big
-    omega
+theorem tight_side_budget (h : Rows A L) (big : ∀ x ∈ T, 2 ≤ (L x).card)
+    (lo : 5 ≤ (blank L).card) (high : 32 ≤ 2*(blank L).card + (once L).card) :
+    links A (blank L) T ≤ 10 ∧
+    ((blank L).card + 3 ≤ links A (blank L) T →
+      (blank L).card = 7 ∧ (once L).card = 18) := by
   have low := (edge_bounds 3 (by decide) h.blanks).2
+  by_cases five : (blank L).card = 5
+  · rw [five] at low
+    change 4 ≤ mass A (blank L) at low
+    have line (i) : 3*(group L i).card ≤ links A (blank L) (group L i) + 6 := by
+      have := h.private_cap i
+      by_cases four : (group L i).card = 4
+      · have := h.full_contacts four
+        omega
+      by_cases three : (group L i).card = 3
+      · have := h.miss_three three
+        omega
+      omega
+    have := side_line h big 3 6 line
+    omega
+  by_cases six : (blank L).card = 6
+  · rw [six] at low
+    change 6 ≤ mass A (blank L) at low
+    by_cases eq : mass A (blank L) = 6
+    · have := side_line h big 3 4 (h.matching_line six eq)
+      omega
+    obtain ⟨_,even⟩ := mass_even A (blank L)
+    have := blank_contact_budget h big
+    have := private_cost_six h six
+    omega
   by_cases seven : (blank L).card = 7
   · rw [seven] at low
     change 12 ≤ mass A (blank L) at low
@@ -74,6 +82,12 @@ theorem side_budget (h : Rows A L) (big : ∀ x ∈ T, 2 ≤ (L x).card)
   rw [eight] at low
   change 20 ≤ mass A (blank L) at low
   have := side_line h big 4 5 (h.eight_line eight)
+  omega
+
+theorem side_budget (h : Rows A L) (big : ∀ x ∈ T, 2 ≤ (L x).card)
+    (lo : 6 ≤ (blank L).card) (high : 32 ≤ 2*(blank L).card + (once L).card) :
+    links A (blank L) T < (blank L).card + 6 := by
+  have := (tight_side_budget h big (by omega) high).1
   omega
 
 end Erdos151.MarkSums

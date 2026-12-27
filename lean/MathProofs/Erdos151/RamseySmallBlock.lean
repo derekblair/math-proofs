@@ -1,8 +1,8 @@
 import MathProofs.Erdos151.RamseyTripleClasses
 import MathProofs.Erdos151.RamseyFiveTriples
 
-/-! A set of at most five triples has at most as many
-edges as vertices. A nonempty set of order at most three saves an edge. -/
+/-! For one to five triples a single line bounds the internal
+degree sum. At five the walk bound improves on the triangle bound. -/
 noncomputable section
 open Finset
 open scoped Classical
@@ -12,10 +12,8 @@ open Frozen
 variable {A : SimpleGraph Point} {L : Point → Label} {U : Finset Point}
 
 theorem small_block (h : Rows A L) (sub : U ⊆ triples L)
-    (size : U.card ≤ 5) :
-    mass A U ≤ 2 * U.card ∧
-    (U.card ≤ 3 → mass A U + 2 ≤ 2 * U.card ∨
-      U.card = 0) := by
+    (pos : 0 < U.card) (size : U.card ≤ 5) :
+    3 * mass A U + 8 ≤ 8 * U.card := by
   by_cases five : U.card = 5
   · have low (x) (i : x ∈ U) : (neighborsIn A univ x).card ≤ 6 := by
       have := h.degree x
@@ -24,16 +22,10 @@ theorem small_block (h : Rows A L) (sub : U ⊆ triples L)
     have := five_low_mass h.thin five low
     omega
   have cap := LowPairs.mass_bound h.thin.tf U
-  constructor
-  · have bound := Nat.mul_le_mul_right U.card (show U.card ≤ 4 by omega)
-    rw [pow_two] at cap
-    omega
-  intro small
-  rcases Nat.eq_zero_or_pos U.card with zero|pos
-  · exact .inr zero
-  have square (n : ℕ) (lo : 0 < n) (hi : n ≤ 3) : n^2 + 3 ≤ 4*n := by
-    interval_cases n <;> decide
-  have := square _ pos small
-  exact .inl (by omega)
+  have four : U.card ≤ 4 := by omega
+  have bound (n m : ℕ) (lo : 0 < n) (hi : n ≤ 4) (le : 2*m ≤ n^2) :
+      3*m + 8 ≤ 8*n := by
+    interval_cases n <;> omega
+  exact bound _ _ pos four cap
 
 end Erdos151.MarkSums.TripleBlocks

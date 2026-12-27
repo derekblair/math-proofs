@@ -46,8 +46,8 @@ private theorem Paired.not_one (p : Paired A L) (floor : 39 ≤ ∑ x, (L x).car
     · exact side_small K one
     obtain ⟨y,i⟩ := p.hit z (by omega)
     exact side_opposite p.rows (mem_neighbors.mp i).2 (sub (mem_neighbors.mp i).1)
-  have := one_partition p.rows k ∅ side (by simp)
-  rw [card_empty] at this
+  have := one_partition p.rows k ∅ side
+  rw [sum_empty] at this
   omega
 
 theorem Paired.partitions (p : Paired A L) (floor : 39 ≤ ∑ x, (L x).card) :

@@ -84,31 +84,33 @@ theorem Frozen.SixTwenty.line (i) : 4 * (group L i).card ≤ links A (blank L) (
     omega
   omega
 
-theorem Frozen.SixTwenty.matching (eq : mass A (blank L) = 6) (i) :
+omit h in
+theorem Frozen.Rows.matching_line (rows : Rows A L) (six : (blank L).card = 6)
+    (eq : mass A (blank L) = 6) (i) :
     3 * (group L i).card ≤ links A (blank L) (group L i) + 4 := by
-  have := h.six
-  have := h.private_cap i
+  have := rows.private_cap i
   by_cases big : (group L i).card = 4
-  · have := h.full_contacts big
+  · have := rows.full_contacts big
     omega
   have upper (x) (m : x ∈ blank L) : (neighborsIn A (blank L) x).card ≤ 1 := by
     have t := mass_erase A m
     have same : @Finset.erase (Fin 34) (fun a b => Classical.propDecidable (a = b))
         (blank L) x = (blank L).erase x := by ext; simp only [mem_erase]
     rw [same] at t
-    have y := (edge_bounds 3 (by decide) (h.blanks.restrict (erase_subset x _))).2
-    rw [card_erase_of_mem m,h.six] at y
+    have y := (edge_bounds 3 (by decide) (rows.blanks.restrict (erase_subset x _))).2
+    rw [card_erase_of_mem m,six] at y
     change 4 ≤ mass A ((blank L).erase x) at y
     omega
   by_cases med : (group L i).card = 3
-  · rcases h.three_contacts med with r|⟨x,m,r⟩
+  · rcases rows.three_contacts med with r|⟨x,m,r⟩
     · omega
     have := upper x m
     omega
-  have g := h.low i
-  obtain ⟨D,s,r,k⟩ := h.missed i
+  by_cases tiny : (group L i).card ≤ 1
+  · omega
+  obtain ⟨D,s,r,k⟩ := rows.missed i
   by_contra! bad
-  have t : Thin A D 2 := ⟨(h.blanks.restrict s).tf,fun I sub ind => by
+  have t : Thin A D 2 := ⟨(rows.blanks.restrict s).tf,fun I sub ind => by
     have := k I sub ind
     omega⟩
   obtain ⟨sz,lo⟩ := edge_bounds 2 (by decide) t
@@ -120,6 +122,10 @@ theorem Frozen.SixTwenty.matching (eq : mass A (blank L) = 6) (i) :
   rw [sum_const,smul_eq_mul,mul_one] at small
   change mass A D ≤ D.card at small
   omega
+
+theorem Frozen.SixTwenty.matching (eq : mass A (blank L) = 6) (i) :
+    3 * (group L i).card ≤ links A (blank L) (group L i) + 4 :=
+  h.toRows.matching_line h.six eq i
 
 theorem Frozen.SixTwenty.off_bound (two : (group L w).card = 2) : links A (offRow L w) (blank L) ≤ 2 := by
   have low := (edge_bounds 3 (by decide) h.blanks).2
