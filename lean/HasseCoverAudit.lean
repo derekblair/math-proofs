@@ -222,6 +222,7 @@ import HasseFillClock
 import HasseRecursiveClock
 import HasseRootRecurrence
 import HasseClockCutoff
+import HasseRecursiveTrial
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -330,7 +331,8 @@ open Lean
     `HasseFillClock,
     `HasseRecursiveClock,
     `HasseRootRecurrence,
-    `HasseClockCutoff]
+    `HasseClockCutoff,
+    `HasseRecursiveTrial]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2999,3 +3001,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Clock.Agree.sum
 #print axioms HasseCounting.Stack.SampleSweep.Clock.finish_agree
 #print axioms HasseCounting.Stack.SampleSweep.Clock.visit_agree
+#print axioms HasseCounting.Stack.SampleSweep.Segment.recursiveTrial_cutoff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.timedOrder_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.timedRoot_spec
+#print axioms HasseCounting.Stack.SampleSweep.Segment.timed_times

@@ -14,7 +14,7 @@ def Agree (fuel x y : ℕ) : Prop := x = y ∨ (fuel < x ∧ fuel < y)
 
 variable {fuel x y a b M r w limit : ℕ}
 
-theorem Agree.same : Agree fuel x x := .inl rfl
+theorem Agree.same : Agree fuel x x := Or.inl rfl
 
 theorem Agree.add (h : Agree fuel x y) (g : Agree fuel a b) :
     Agree fuel (x+a) (y+b) := by
@@ -46,7 +46,7 @@ private theorem observe_agree {flow : Flow Reg} {s t : Store Reg}
     exact Agree.same
   · rw [if_neg ok]
     change Agree fuel (fuel+1) (n+after t)
-    exact .inr ⟨by omega,by omega⟩
+    exact Or.inr ⟨by omega,by omega⟩
 
 private theorem levels_agree {W : ℕ} {f g : CellTicks M} (l left : ℕ)
     (h : ∀ i t, l ≤ i → i+t+1 = l+left → ∀ j < (M+1)^r,

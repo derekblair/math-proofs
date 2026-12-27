@@ -31,7 +31,7 @@ import HasseSweepTime
 import HasseRootSetup
 import HasseGridVisits
 import HasseGridDrains
-import HasseRecursiveClock
+import HasseRecursiveTrial
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -940,14 +940,13 @@ def recursiveFrame (targets : List ℤ) (answer : ℤ) (expected : ℕ) : Bool :
     (.work 0,cellWords 12 targets),(.work 10,unary 1),(.work 11,unary targets.length),
     (.work 19,ulist [3]),(.work 20,cellWords 12 [-5]),(.work 22,[true,false]),
     (.work 24,cellWords 12 [-13]),(.work 25,cellWords 12 [7,-1])]
-  let r := targets.length
-  let p := fun i : Alphabet r => targets.reverse.getD (Exec.number r i).val 0
-  let D := fun (k : Fin 1) (i : Alphabet r) => (sampleEntry 1 2 k.val (Exec.number r i).val : ℚ)
+  let trial := fun fuel => SampleSweep.Clock.capped fuel
+    (SampleSweep.Clock.frameTime (M := 1) 1 11 2 targets.length fuel (fun _ => 2) targets s)
   let fuel := 10000000
-  let V := SampleSweep.Clock.visit 1 11 fuel r D (fun _ => 2) p (marked s)
   let target := Function.update s .total (enc 12 answer)
   match runObserved (childRoute pairedRecursive) fuel s with
-  | some (u,n) => n == 1 + V true + 2 && n == expected && n ≤ fuel &&
+  | some (u,n) => n == expected && n ≤ fuel &&
+      (trial 0).isNone && (trial (n-1)).isNone && trial n == some n &&
       observed.all (fun k => u k == target k)
   | none => false
 
@@ -1715,7 +1714,7 @@ def censusWords (m : ℕ) : List (List ℕ) :=
       Positive.recursiveFrame [1,1,1] 192 64833 && Positive.recursiveFrame [3,1] 320 120495 &&
       Positive.recursiveFrame [1,-1] 0 8804 && Positive.recursiveFrame [2,2] 480 92767 do
     throw <| IO.userError "recursive clock, bank construction or return"
-  IO.println "Matched eight recursive clocks to direct runs with suspended records."
+  IO.println "Matched eight recursive cutoffs to direct runs with suspended records."
   unless Positive.emptyCoreSweep && Positive.chainSweep do
     throw <| IO.userError "mask, sample sweep or interpolation of the emitted records"
   IO.println "Matched six point clocks to the two sweeps through interpolation."
