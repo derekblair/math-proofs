@@ -35,7 +35,7 @@ theorem near_center (h : Rows A L) (no : NoPair A L) (i : x ∈ triples L)
     (opposite_class h (mem_triple.mp j) (x := z) (mem_cls.mpr rfl) v)⟩
 
 theorem centers_of_miss (h : Rows A L) (size : (triples L).card = 7)
-    (small : ∀ z, (L z).card ≤ 3) (many : 3 ≤ (twice L).card) (no : NoPair A L)
+    (small : ∀ z, (L z).card ≤ 3) (many : 2 ≤ (twice L).card) (no : NoPair A L)
     (floor : 40 ≤ ∑ z, (L z).card)
     (another : ∀ z, 2 ≤ (L z).card → x ≠ z → ∃ w ∈ neighborsIn A (triples L) z, w ≠ x) :
     ∃ a b, Center A L a ∧ Center A L b ∧ b ∉ block L (L a) ∧

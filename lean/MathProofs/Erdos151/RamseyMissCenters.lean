@@ -10,29 +10,42 @@ open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label} {x : Point}
 
+theorem Seven127.edge_hit (p : Seven127 A L) (pay : 0 < spare A L x)
+    {u v : Point} (i : u ∈ triples L) (j : v ∈ triples L) (e : A.Adj u v)
+    (l : (neighborsIn A (triples L) u).card = 1)
+    (r : (neighborsIn A (triples L) v).card = 1) :
+    A.Adj u x ∨ A.Adj v x := by
+  by_contra! miss
+  have dis : Disjoint (neighborsIn A univ u) (neighborsIn A univ v) :=
+    disjoint_left.mpr fun z a b => p.rows.thin.tf (mem_univ _) (mem_univ _) (mem_univ z)
+      e (mem_neighbors.mp a).2 (mem_neighbors.mp b).2
+  have out : x ∉ neighborsIn A univ u ∪ neighborsIn A univ v := by
+    intro m
+    rcases mem_union.mp m with a|a
+    · exact miss.1 (mem_neighbors.mp a).2
+    exact miss.2 (mem_neighbors.mp a).2
+  have cap := sum_le_sum_of_subset (f := spare A L)
+    (subset_univ (insert x (neighborsIn A univ u ∪ neighborsIn A univ v)))
+  rw [sum_insert out,sum_union dis,p.budget] at cap
+  have left := spare_row p.rows p.edge u
+  have right := spare_row p.rows p.edge v
+  rw [l,mem_triple.mp i] at left
+  rw [r,mem_triple.mp j] at right
+  omega
+
+theorem Seven127.missed_double (p : Seven127 A L) (two : (L x).card = 2)
+    (miss : ¬ (neighborsIn A (triples L) x).Nonempty) : NoPair A L := by
+  intro u i v j e l r
+  rcases p.edge_hit (double_spare p.rows two) i j e l r with a|a
+  · exact miss ⟨u,mem_neighbors.mpr ⟨i,a.symm⟩⟩
+  exact miss ⟨v,mem_neighbors.mpr ⟨j,a.symm⟩⟩
+
 theorem Seven127.no_pair (p : Seven127 A L) (many : 3 ≤ (twice L).card)
     (big : 2 ≤ (L x).card) (miss : ¬ (neighborsIn A (triples L) x).Nonempty) :
     NoPair A L := by
   intro u i v j e l r
   by_cases two : (L x).card = 2
-  · have dis : Disjoint (neighborsIn A univ u) (neighborsIn A univ v) :=
-      disjoint_left.mpr fun z a b => p.rows.thin.tf (mem_univ _) (mem_univ _) (mem_univ z)
-        e (mem_neighbors.mp a).2 (mem_neighbors.mp b).2
-    have out : x ∉ neighborsIn A univ u ∪ neighborsIn A univ v := by
-      intro m
-      apply miss
-      rcases mem_union.mp m with a|a
-      · exact ⟨u,mem_neighbors.mpr ⟨i,(mem_neighbors.mp a).2.symm⟩⟩
-      exact ⟨v,mem_neighbors.mpr ⟨j,(mem_neighbors.mp a).2.symm⟩⟩
-    have cap := sum_le_sum_of_subset (f := spare A L)
-      (subset_univ (insert x (neighborsIn A univ u ∪ neighborsIn A univ v)))
-    rw [sum_insert out,sum_union dis,p.budget] at cap
-    have left := spare_row p.rows p.edge u
-    have right := spare_row p.rows p.edge v
-    rw [l,mem_triple.mp i] at left
-    rw [r,mem_triple.mp j] at right
-    have := double_spare p.rows two
-    omega
+  · exact p.missed_double two miss u i v j e l r
   have k : (L x).card = 3 := by have := p.small x; omega
   obtain ⟨d,a,ad⟩ := p.leaf_double many i l
   obtain ⟨f,b,bf⟩ := p.leaf_double many j r
@@ -50,7 +63,7 @@ theorem Seven127.centers (p : Seven127 A L) (many : 3 ≤ (twice L).card)
     (miss : ¬ (neighborsIn A (triples L) x).Nonempty) :
     ∃ a b, Center A L a ∧ Center A L b ∧ b ∉ block L (L a) ∧
       ∀ z ≠ x, OnSide (L z) (L a) ∨ OnSide (L z) (L b) := by
-  apply centers_of_miss p.rows p.size p.small many (p.no_pair many big miss) floor
+  apply centers_of_miss p.rows p.size p.small (by omega) (p.no_pair many big miss) floor
   intro z hi ne
   by_contra! all
   have hit : (neighborsIn A (triples L) z).Nonempty := by
