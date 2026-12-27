@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 55.** [Tranche 55](#tranche-55-drafts) drafts parsimonious completeness for counting cliques and a nonadaptive counting reduction using the diameter-four promise. The joint part uses PR #194. See the [handoff](../../VERIFY-196.md#tranche-55). The last completed library audit covers tranche 21. The TeX includes tranche 55. The PDF still covers tranche 42.
+**PARTIAL and UNVERIFIED, tranche 56.** [Tranche 56](#tranche-56-drafts) drafts the G4 implication from Boolean 3-SAT ETH to thin Hitting Set and the width lower bounds in one cost model. The [handoff](../../VERIFY-196.md#tranche-56) records the pending bakkie checks. The last completed library audit covers tranche 21. The TeX includes tranche 56. The PDF still covers tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -918,3 +918,19 @@ The joint check against [PR #194 at 69bc78a14908](https://github.com/derekblair/
 * [JumpStarFormula](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarFormula.lean) gives a polynomial bound directly in the formula code size at fixed $d$. `Formula.parameters` gives exactly $r=k+1+(2k+1)^d$ queries with $2(r^2+1)$ deletions each. `Formula.correct` identifies the recovered integer with the number of weight-$k$ models.
 
 The [library audit](../HasseJumpAudit.lean) expects 450 project modules. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) expects 18 joint proof files and 30 companion modules. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-55-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-55-checks).
+
+## Tranche 56 drafts
+
+**G4 · PARTIAL and UNVERIFIED.** All new names lie under `HasseJump.Thin`. The proposed theorem `ThreeSAT.lower` takes the 3-SAT hypothesis in the same cost model as its conclusions. It covers directed feedback vertex number, both height-two jump tasks at treewidth and pathwidth, all three parameter choices for a supplied path, and linear expressions including a directed tape without a matrix. It uses no hypothesis on a graph problem.
+
+| Modules | Proposed result |
+|---|---|
+| [ThinBoolean](../MathProofs/HasseJump/ThinBoolean.lean), [ThinBooleanETH](../MathProofs/HasseJump/ThinBooleanETH.lean) | `ThreeSAT.Models` uses a Boolean function on the declared variables. `models_iff` proves agreement with the total list problem. `code_bound` bounds the code size plus one by $20(n+m+1)^2$. `machine_eth` transfers the ETH premise from legal inputs. |
+| [ThinPalette](../MathProofs/HasseJump/ThinPalette.lean), [ThinProfiles](../MathProofs/HasseJump/ThinProfiles.lean) | `Palette.hits_iff` recovers the permutation forced by the first $q$ sets. `encode_sorted` stores one cut per threshold, with $q$ as sentinel. `possible_iff` covers the full range of cut words, including repeated values and unordered cuts. |
+| [ThinCopies](../MathProofs/HasseJump/ThinCopies.lean), [ThinSAT](../MathProofs/HasseJump/ThinSAT.lean) | `copies_agree` specializes one implication to the actual word at position zero of each block. `SAT.emit` packs the bits and `SAT.recover` reads them back. Each test requests at most one column per value. |
+| [ThinBlocks](../MathProofs/HasseJump/ThinBlocks.lean), [ThinDigitCost](../MathProofs/HasseJump/ThinDigitCost.lean) | `bits_spec` identifies the first $b$ with $n<b4^b$. `batch_correct` identifies the disjunction with satisfiability. `pts_shift` uses repeated division. `pts_blockPower` uses $b4^b\le8(n+1)$ to pay for the selected powers. |
+| [ThinSATCost](../MathProofs/HasseJump/ThinSATCost.lean), [ThinProfileCost](../MathProofs/HasseJump/ThinProfileCost.lean) | `pts_matrix` generates the tests. `table_eq` includes the absent-cell convention and `pts_job` charges writing one grid given the unary cut index. |
+| [ThinBatchCost](../MathProofs/HasseJump/ThinBatchCost.lean), [ThinBatchTime](../MathProofs/HasseJump/ThinBatchTime.lean) | `batch_time` pays for the power, range, scans and total code size in terms of $B+S$ for $B$ calls and input code size $S$. `run_batch` charges every call and takes the disjunction. |
+| [ThinSublinear](../MathProofs/HasseJump/ThinSublinear.lean), [ThinETH](../MathProofs/HasseJump/ThinETH.lean) | For $q=3\cdot4^b$ the factor $e(q)=o(q\log q)$ in the exponent is $o(n)$. The number of calls is $B=(q+1)^{3\cdot2^b-1}\le2^{12b2^b}$. `profile_sublinear` absorbs any fixed power of $B$. `sat_of_thin` combines both costs, and `thin_lower` supplies the premise of the existing [width transfer](../MathProofs/HasseJump/ThinWidthTime.lean). |
+
+The [audit](../HasseJumpAudit.lean) expects 464 project modules and adds 105 statement checks with axiom queries, three examples and one numerical check. This G4 argument uses the library alone. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) still covers G2 with PR #194. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-56-replays) and [handoff](../../VERIFY-196.md#tranche-56-checks).
