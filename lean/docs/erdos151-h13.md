@@ -1,10 +1,38 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 50](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 51](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 52 · PARTIAL · Lean UNVERIFIED
+
+The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The argument without an order restriction remains a written proof. The PDFs cover §255. Both sources through §265 await coordinator builds. The [verification record](../../VERIFY-179.md#tranche-52-2026-12-27) covers the type mismatch and the three memory reports. The effect of the repairs awaits bakkie.
+
+### Source repairs
+
+[RamseyTightRows](../MathProofs/Erdos151/RamseyTightRows.lean) handles the two alternatives in `bound_from_remaining_cuts` separately. [RamseyCutCatalogue](../MathProofs/Erdos151/RamseyCutCatalogue.lean) proves `recordsValid_step` for an initial segment of a suffix and its remaining tail. The new `record_chunk_of_valid` restricts whole-list validity to each interval. The three generated modules now check 246 tuple intervals and 86 numbering batches, each with at most eight records. Every original numbering is retained.
+
+### Four Lean hypotheses after tranche 52
+
+[RamseyBlockTests](../MathProofs/Erdos151/RamseyBlockTests.lean) gives `Erdos151.bound_from_blocks` for orders at least 63. It reduces to the previous conditional theorem `bound_from_pockets`. The [Python checks](../../preprints/erdos151-h13/checks/README.md#numbering-batches-and-eight-blanks) supply no hypothesis to Lean.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `PairPocketTest` | Excluded externally. The opposite deletion and finite enumeration remain outside Lean. |
+| 126–130, long | `MarkSums.SparseAfterBlocks` | 1,526 scalar combinations in the source reduction, 1,506 with the eight-blank exclusion. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with earlier external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+[RamseyPocketPairs](../MathProofs/Erdos151/RamseyPocketPairs.lean) adds `Frozen.SevenCut.pair_shape`. In a degree-seven cut the six outsiders beyond the four pockets realize the six center pairs exactly once. `PairShape.matching` supplies Hall's matching between pockets. `PairShape.triple`, `opposite` and `triple_contacts` give independence cap six on the fifteen vertices of each triple, a contact to each opposite pocket and at least four contacts in total.
+
+The long-row implication uses the following chain.
+
+1. [RamseyTripleNeighbors](../MathProofs/Erdos151/RamseyTripleNeighbors.lean) uses the equality degrees of §247. At each of the three limiting excesses every vertex sees a triple, and every vertex carrying at least two marks sees two triples.
+2. [RamseyTripleClasses](../MathProofs/Erdos151/RamseyTripleClasses.lean) forces two complete bipartite blocks with sides of size two. [RamseyTripleExterior](../MathProofs/Erdos151/RamseyTripleExterior.lean) shows that each double lies in a side of each partition. Two sets of order at most 13 cover the 26 nontriples, forcing every blank to meet both blocks.
+3. [RamseyTripleCells](../MathProofs/Erdos151/RamseyTripleCells.lean) sums the six row lengths by intersections of the two partitions. [RamseySixBlanks](../MathProofs/Erdos151/RamseySixBlanks.lean) bounds the contacts left for positive labels after paying for twenty singletons.
+4. [RamseyTripleBlocks](../MathProofs/Erdos151/RamseyTripleBlocks.lean) gives `MarkSums.TripleBlocks.not_extreme` from `Frozen.Rows` alone. The contradiction in §§258–259 removes 23, four and six combinations at 126, 127 and 128 edges. The remaining counts are necessary conditions. The general problem remains open.
 
 ## Tranche 51 · PARTIAL · Lean UNVERIFIED
 
-The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument is written. Both PDFs through §241 await coordinator rebuilds through §255. See the [verification record](../../VERIFY-179.md#tranche-51-2026-12-27) for the three reported memory kills and the requested fresh targets. No bakkie result is claimed here.
+The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument is written. The coordinator later rebuilt both PDFs through §255. See the [verification record](../../VERIFY-179.md#tranche-51-2026-12-27) for the three reported memory kills and the requested fresh targets. No bakkie result is claimed here.
 
 ### Exact searches and the sharp bound
 

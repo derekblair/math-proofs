@@ -1,6 +1,6 @@
 # Independent finite checks
 
-Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques), the [tranche 45 checks](#two-low-degrees-and-vertex-restoration), the [tranche 46 checks](#cut-tables-and-block-restoration), the [tranche 47 checks](#screened-cuts-and-eight-blanks), the [tranche 48 checks](#walks-and-singleton-counts), the [tranche 49 checks](#degree-deficits-and-triple-contacts) the [tranche 50 checks](#intervals-and-the-126-edge-floor) and the [tranche 51 checks](#four-pockets-and-the-order-22-minimum). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
+Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques), the [tranche 45 checks](#two-low-degrees-and-vertex-restoration), the [tranche 46 checks](#cut-tables-and-block-restoration), the [tranche 47 checks](#screened-cuts-and-eight-blanks), the [tranche 48 checks](#walks-and-singleton-counts), the [tranche 49 checks](#degree-deficits-and-triple-contacts), the [tranche 50 checks](#intervals-and-the-126-edge-floor), the [tranche 51 checks](#four-pockets-and-the-order-22-minimum) and the [tranche 52 checks](#numbering-batches-and-eight-blanks). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
@@ -572,3 +572,48 @@ After ordering the four triples by gap, identify the first three by their shared
 | Special 80 | 15 | 746,781 | 48,668 | 47,431 | 0 | 0 |
 
 Counts refer to records with the stated symmetries, without claiming distinct isomorphism classes. At 79 edges each surviving cut is checked with the centers restored. An empty missed-set signature may be reused. Otherwise the seven-row search requires pairwise disjoint signatures. At 80 edges the 22 outsiders alone already violate the independence cap in every remaining case. These are external computations. The Lean theorem still takes `PocketTest` as a hypothesis.
+
+## Numbering batches and eight blanks
+
+Run in this directory with assertions enabled. All commands below read the working tree without rewriting it. See [§§256–265](../paper.md) and the [verification record](../../../VERIFY-179.md#tranche-52-2026-12-27).
+
+```sh
+python3 -IB tight_chain.py
+python3 -IB cut_families.py
+python3 -IB cut_replay.py
+python3 -IB cut_screens.py
+python3 -IB interval_work.py
+python3 -IB rounded.py
+python3 -IB complementary_triples.py
+python3 -IB short_pockets.py
+python3 -IB eight_private.py
+```
+
+### Two separate partitions
+
+The generator [cut_witnesses.py](cut_witnesses.py) splits the tuple search at first masks. It can now check the numberings independently in consecutive groups of eight. A suffix is validated from a short initial part and the next suffix. The last decision checks the full tail even for an empty list. [cut_screens.py](cut_screens.py) checks each offset and proof link, every interval's use of validity at offset zero, and the reconstructed tuples in order. [cut_replay.py](cut_replay.py) checks the target and slots of each numbering.
+
+| Module after Ramsey | Intervals | Largest modeled work | Numberings | Batches |
+| --- | ---: | ---: | ---: | ---: |
+| CutTo44From15 | 40 | 63,987 | 180 | 27 |
+| CutTo51From15 | 145 | 63,972 | 72 | 14 |
+| CutTo52From16 | 61 | 63,970 | 333 | 45 |
+
+The interval replay now checks 2,110 intervals in 70 searches. The cost counts modeled pool comparisons. The new batch bound applies to the three modules above. Their largest groups of numberings on a single first mask have sizes 16, 8 and 36.
+
+### Eight blank vertices
+
+[eight_private.py](eight_private.py) enumerates the blank graphs in degree order. At ten, eleven and twelve edges the lists of 72, 360 and 2,520 labeled graphs agree with the degree-preserving orbits of the representatives from [floor_extensions.py](floor_extensions.py). For one private group choose independent neighborhoods in the blank graph with repetition. For each independent set of blanks, its size plus the number of group members missing it is at most four. This gives the table in §260.
+
+* With sixteen private vertices the two contact counts in §§261–262 force four groups of three and two of two, at ten blank edges. Only nine group patterns remain. Every one of the 93 possible choices of two patterns and a double mask forces an independent five disjoint from that mask. Together with the double it would use only two marks. Without doubles the incidence total would be at least 46.
+* With fifteen private vertices, order by decreasing size, sort ties by mask list and minimize the initial run of largest groups under the blank automorphisms. A blank with m missed groups needs at least one positive slot per four, rounding up. Also reserve one for internal degree three or a repeated contact. For the total contact count C and its part A on degree-two blanks, use the separate minima of C, A, C + A, C + 2A and 2C + A for the remaining sizes. Reject pairs forcing a six even without a double.
+* Keep independent masks of doubles hitting the blank part of every forced five. Check available slots and require all missing marks at a blank with one slot left. Charge doubles meeting a chosen set S to the slots there. For each pair with an allowed mask avoiding S, bound the copies avoiding S by the order cutoffs in §264. This uses the union of all allowed masks avoiding S, so can overestimate the available copies.
+
+| Sizes | Empty S suffices | One blank | Two blanks | Last argument |
+| --- | ---: | ---: | ---: | ---: |
+| 3,3,3,2,2,2 | 22,623 | 279 | 7 | 2 |
+| 3,3,3,3,2,1 | 117 | 0 | 0 | 31 |
+
+These are records after the specified symmetry reductions. In the last two records of the first type every double must meet the set of blanks 2, 4, 7 in the emitted zero-based numbering. Seven doubles would have to repeat a pair, whose two masks cannot reach enough blanks. In the other 31 records seven doubles would fill the last row together with its one private vertex. The four degree-two blanks would then force four distinct doubles on the two smallest groups, impossible by §35. At most six doubles among eleven positive vertices gives at least 42 incidences.
+
+The final census applies the three excess exclusions first. At eight blanks it removes all cases with sixteen private vertices and all those below 42 incidences with fifteen. The sole overlap is (126,8,16,44) in the order (edges, blanks, singletons, incidences). The count falls from 1,526 to 1,506. The eight-blank proof uses external computation and has no Lean certificate here.

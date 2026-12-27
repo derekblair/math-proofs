@@ -1,18 +1,28 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 126 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 50](paper.pdf) · [Supplement PDF through tranche 50](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 131 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 51](paper.pdf) · [Supplement PDF through tranche 51](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 51 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at n = 65. The written proof removes the order restriction. The [four conditional tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-51) still need Lean proofs. An external enumeration now excludes the short rows. The long rows, both endpoints and the general problem remain open. The PDFs cover §241. Both sources through §255 await coordinator builds.
+**Tranche 52 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at n = 65. The written proof removes the order restriction. The [four conditional tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-52) and the general problem remain open in Lean. Both PDFs cover §255. The sources through §265 await coordinator builds.
+
+## Complementary blocks and eight blanks
+
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyBlockTests.lean) makes the short-row pair vertices and their matching properties available to the test. The opposite deletion and external enumeration in §§252–255 still need Lean proofs.
+
+For the long rows, [§§258–259](paper.md) sum the row lengths over four intersections of complementary triples. The resulting bound of 44 forces six blanks to send twelve contacts to triples, although only ten are available. The [Lean source](../../lean/MathProofs/Erdos151/RamseyTripleBlocks.lean) now excludes all three extreme excesses. This reduces the scalar count from 1,559 to 1,526.
+
+At eight blanks, [a separate enumeration](checks/README.md#numbering-batches-and-eight-blanks) rules out sixteen private vertices and requires at least 42 incidences at fifteen. After accounting for one overlap, 1,506 combinations remain across 126–130 edges. These counts do not imply realizability. The long rows and both endpoints remain open.
+
+The [verification record](../../VERIFY-179.md#tranche-52-2026-12-27) covers the reported type mismatch and the three memory kills. A fresh bakkie run is pending. The sections below describe earlier checkpoints.
 
 ## Short rows and the order-22 minimum
 
 In [§§250–255](paper.md) deleting a degree-seven member of a short row forces four centers with four private vertices each and one vertex on each pair. Two such cuts settle the degree sum of 38. For 39 the two orientations force one more small case. The [external search](checks/README.md#four-pockets-and-the-order-22-minimum) rejects all 18 records through 79 edges by the seven-row test and all 47,431 remaining cases at 80 edges by independence. The 80-edge search requires the six pair vertices to lie in one independent seven.
 
-The [new conditional theorem](../../lean/MathProofs/Erdos151/RamseyPocketTests.lean) uses this geometry through §251 and the rounded bound of §246. At 126 edges the latter removes eleven long-row combinations. The count falls from 1,570 to 1,559 in the source reduction and to 1,526 with the written complementary-triple argument of §§247–249. These are necessary counts.
+The [tranche 51 theorem](../../lean/MathProofs/Erdos151/RamseyPocketTests.lean) uses this geometry through §251 and the rounded bound of §246. At 126 edges the latter removes eleven long-row combinations. The count falls from 1,570 to 1,559 in the source reduction and to 1,526 with the written complementary-triple argument of §§247–249. These are necessary counts.
 
 In §§243–245 the [order-22 classification](../../lean/MathProofs/Erdos151/RamseyTwentyTwo.lean) identifies the 60-edge example of §95 as the unique minimum at independence cap six. Two nonadjacent degree-five vertices in the order-34 residual leave at least 61 edges after deleting both closed neighborhoods.
 
-The [verification record](../../VERIFY-179.md#tranche-51-2026-12-27) covers all three current code-137 reports. The sources split 19 searches into 93 intervals. The effect on memory awaits bakkie. The following sections describe earlier checkpoints.
+The [verification record](../../VERIFY-179.md#tranche-51-2026-12-27) covers the three code-137 reports. Tranche 51 split 19 searches into 93 intervals. The effect on memory awaits bakkie. The following sections describe earlier checkpoints.
 
 ## At 126 edges and 39 incidences
 
