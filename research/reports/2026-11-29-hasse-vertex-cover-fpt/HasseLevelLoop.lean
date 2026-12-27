@@ -35,19 +35,44 @@ def visitCell (v : Store Reg) (W : ℕ) (f : (Alphabet r → ℕ) → Fin M → 
   let t := visiting (nextPrefix v W f j) (tuple M r j)
   (pendingBlock t W (f (roundOffset M r j)) (k.val+1))[work 34 ↦ unary k.val]
 
-theorem levelLoop_runs (f : ℕ → (Alphabet r → ℕ) → Fin M → ℤ)
+/-- Four indices distinguish the current level, the unconsumed
+counter, the offset rank in the sweep and the slot within its block. -/
+abbrev CellTicks (M : ℕ) := ℕ → ℕ → ℕ → Fin M → ℕ
+
+def levelTicks (r W : ℕ) (ticks : CellTicks M) : ℕ → ℕ → ℕ
+  | _, 0 => 1
+  | l, t+1 =>
+    bankTicks M r (fun j => emitTicks W (ticks l t j)) + (3*bankLength M r W+2+1) +
+      levelTicks r W ticks (l+1) t + 1
+
+theorem levelTicks_le (r W : ℕ) {ticks : CellTicks M} (l left : ℕ)
+    (le : ∀ i t, l ≤ i → i+t+1 = l+left → ∀ j < (M+1)^r,
+      deg (roundOffset M r j) ≤ M → ∀ k, ticks i t j k ≤ cost) :
+    levelTicks r W ticks l left ≤ left * levelCost M r W cost + 1 := by
+  induction left generalizing l with
+  | zero => simp [levelTicks]
+  | succ t ih =>
+    have rest := ih (l+1) (fun i a hi ha => le i a (by omega) (by omega))
+    have step : bankTicks M r (fun j => emitTicks W (ticks l t j)) ≤
+        sweepTime M r (emitCost M W cost) :=
+      bankTicks_le fun j hj ok => emitTicks_le W (le l t le_rfl (by omega) j hj ok)
+    rw [levelTicks,Nat.succ_mul t]
+    unfold levelCost at rest ⊢
+    omega
+
+theorem levelLoop_exact {ticks : CellTicks M} (f : ℕ → (Alphabet r → ℕ) → Fin M → ℤ)
     (h : SweepReady M r s) (e : EmitReady s M W) (empty : s (work 26) = [])
     (l left : ℕ)
     (solve : ∀ i t, l ≤ i → i+t+1 = l+left → ∀ j < (M+1)^r,
       deg (roundOffset M r j) ≤ M → ∀ k : Fin M,
       let u := visitCell (atLevel s W f i t) W (f (i+1)) j k
-      RunsLE kernel u (u[total ↦ enc W (f (i+1) (roundOffset M r j) k)]) cost) :
-    RunsLE (levelLoop kernel) (atLevel s W f l left) (atLevel s W f (l+left) 0)
-      (left * levelCost M r W cost + 1) := by
+      Runs kernel u (u[total ↦ enc W (f (i+1) (roundOffset M r j) k)]) (ticks i t j k)) :
+    Runs (levelLoop kernel) (atLevel s W f l left) (atLevel s W f (l+left) 0)
+      (levelTicks r W ticks l left) := by
   induction left generalizing l with
   | zero =>
-    rw [Nat.zero_mul,Nat.zero_add,Nat.add_zero]
-    apply RunsLE.exit
+    rw [levelTicks,Nat.add_zero]
+    apply Runs.exit
     have eq : atLevel s W f l 0 (work 36) = [] := rfl
     simp [unitTop,execute,eq] <;> rw [← eq,Function.update_eq_self]
   | succ t ih =>
@@ -69,7 +94,7 @@ theorem levelLoop_runs (f : ℕ → (Alphabet r → ℕ) → Fin M → ℤ)
       simp [v,atLevel,a,b,d,h.scratch i lo hi]
     have emit : EmitReady v M W :=
       ⟨e.slots,e.counter,e.spare,e.width,e.temp,e.scratch,e.result⟩
-    have sweep := emitBank_runs (f (l+1)) ready emit (solve l t le_rfl (by omega))
+    have sweep := emitBank_exact (ticks := ticks l t) (f (l+1)) ready emit (solve l t le_rfl (by omega))
     let u := nextPrefix v W (f (l+1)) ((M+1)^r)
     have now : u (work 26) = levelBits W (f (l+1)) := by
       change levelBits W (f (l+1)) ++ s (work 26) = _
@@ -89,9 +114,22 @@ theorem levelLoop_runs (f : ℕ → (Alphabet r → ℕ) → Fin M → ℤ)
       <;> split_ifs <;> simp_all
     have rest := ih (l+1) (fun i a hi ha => solve i a (by omega) (by omega))
     rw [show l+1+t = l+(t+1) by omega] at rest
-    refine (RunsLE.again test (sweep.seq ((mv.seq step).le le_rfl)) rest).mono ?_
-    rw [Nat.succ_mul]
-    unfold levelCost
-    omega
+    rw [levelTicks]
+    exact Runs.again test (sweep.seq (mv.seq step)) rest
+
+theorem levelLoop_runs (f : ℕ → (Alphabet r → ℕ) → Fin M → ℤ)
+    (h : SweepReady M r s) (e : EmitReady s M W) (empty : s (work 26) = [])
+    (l left : ℕ)
+    (solve : ∀ i t, l ≤ i → i+t+1 = l+left → ∀ j < (M+1)^r,
+      deg (roundOffset M r j) ≤ M → ∀ k : Fin M,
+      let u := visitCell (atLevel s W f i t) W (f (i+1)) j k
+      RunsLE kernel u (u[total ↦ enc W (f (i+1) (roundOffset M r j) k)]) cost) :
+    RunsLE (levelLoop kernel) (atLevel s W f l left) (atLevel s W f (l+left) 0)
+      (left * levelCost M r W cost + 1) := by
+  classical
+  simp only [RunsLE] at solve
+  choose! ticks le run using solve
+  exact (levelLoop_exact (ticks := ticks) f h e empty l left run).le
+    (levelTicks_le r W l left le)
 
 end HasseCounting.Stack.SampleSweep

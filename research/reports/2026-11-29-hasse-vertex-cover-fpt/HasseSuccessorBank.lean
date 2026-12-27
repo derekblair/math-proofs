@@ -13,6 +13,36 @@ def nextPrefix (s : Store Reg) (W : ℕ) (f : (Alphabet r → ℕ) → Fin M →
 
 /-- A kernel gets the offset digits on 3 and the slot on 34. The old
 table stays available throughout the sweep. -/
+theorem emitBank_exact {ticks : ℕ → Fin M → ℕ} (f : (Alphabet r → ℕ) → Fin M → ℤ)
+    (h : SweepReady M r s) (e : EmitReady s M W)
+    (solve : ∀ j < (M+1)^r, deg (roundOffset M r j) ≤ M → ∀ k : Fin M,
+      let v := visiting (nextPrefix s W f j) (tuple M r j)
+      let u := (pendingBlock v W (f (roundOffset M r j)) (k.val+1))[work 34 ↦ unary k.val]
+      Runs kernel u (u[total ↦ enc W (f (roundOffset M r j) k)]) (ticks j k)) :
+    Runs (bankSweep (emitBlock kernel)) s (nextPrefix s W f ((M+1)^r))
+      (bankTicks M r (fun j => emitTicks W (ticks j))) := by
+  have first : nextPrefix s W f 0 = s := by simp [nextPrefix,bankOrder,bankValues,cellWords]
+  have ready (j : ℕ) : SweepReady M r (nextPrefix s W f j) := by
+    refine ⟨h.empty,h.bound,h.count,?_⟩
+    intro i lo hi
+    have ne : i ≠ 26 := by omega
+    simp [nextPrefix,ne,h.scratch i lo hi]
+  have run := bankSweep_exact (M := M) (r := r) (p := emitBlock kernel) (c := fun j => emitTicks W (ticks j))
+    (nextPrefix s W f) (fun j _ => ready j) ?_ ?_
+  · rw [first] at run
+    exact run
+  · intro j hj ok
+    have hr : EmitReady (visiting (nextPrefix s W f j) (tuple M r j)) M W :=
+      ⟨e.slots,e.counter,e.spare,e.width,e.temp,e.scratch,e.result⟩
+    refine (emitBlock_exact (ticks := ticks j) _ hr (solve j hj ok)).congr ?_ rfl
+    funext x
+    by_cases hx : x = work 26
+    · subst x
+      simp [pendingBlock,visiting,nextPrefix,cellWords,bankOrder,ok,bankValues]
+    simp [pendingBlock,visiting,nextPrefix,Function.update_apply,hx]
+  · intro j _ bad
+    simp [nextPrefix,bankOrder,bad]
+
 theorem emitBank_runs (f : (Alphabet r → ℕ) → Fin M → ℤ)
     (h : SweepReady M r s) (e : EmitReady s M W)
     (solve : ∀ j < (M+1)^r, deg (roundOffset M r j) ≤ M → ∀ k : Fin M,
@@ -21,27 +51,11 @@ theorem emitBank_runs (f : (Alphabet r → ℕ) → Fin M → ℤ)
       RunsLE kernel u (u[total ↦ enc W (f (roundOffset M r j) k)]) c) :
     RunsLE (bankSweep (emitBlock kernel)) s (nextPrefix s W f ((M+1)^r))
       (sweepTime M r (emitCost M W c)) := by
-  have first : nextPrefix s W f 0 = s := by simp [nextPrefix,bankOrder,bankValues,cellWords]
-  have ready (j : ℕ) : SweepReady M r (nextPrefix s W f j) := by
-    refine ⟨h.empty,h.bound,h.count,?_⟩
-    intro i lo hi
-    have ne : i ≠ 26 := by omega
-    simp [nextPrefix,ne,h.scratch i lo hi]
-  have run := bankSweep_runs (M := M) (r := r) (p := emitBlock kernel) (c := emitCost M W c)
-    (nextPrefix s W f) (fun j _ => ready j) ?_ ?_
-  · rw [first] at run
-    exact run
-  · intro j hj ok
-    have hr : EmitReady (visiting (nextPrefix s W f j) (tuple M r j)) M W :=
-      ⟨e.slots,e.counter,e.spare,e.width,e.temp,e.scratch,e.result⟩
-    refine (emitBlock_runs _ hr (solve j hj ok)).congr rfl ?_ le_rfl
-    funext x
-    by_cases hx : x = work 26
-    · subst x
-      simp [pendingBlock,visiting,nextPrefix,cellWords,bankOrder,ok,bankValues]
-    simp [pendingBlock,visiting,nextPrefix,Function.update_apply,hx]
-  · intro j _ bad
-    simp [nextPrefix,bankOrder,bad]
+  classical
+  simp only [RunsLE] at solve
+  choose! ticks le run using solve
+  exact (emitBank_exact (ticks := ticks) f h e run).le
+    (bankTicks_le fun j hj ok => emitTicks_le W (le j hj ok))
 
 noncomputable def levelCell (D : Fin M → Alphabet (r+1) → ℚ) (m : Fin M → ℕ)
     (p : Alphabet r → ℤ) (level : ℕ) (a : Alphabet r → ℕ) (k : Fin M) : ℤ :=
