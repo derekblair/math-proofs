@@ -44,10 +44,11 @@ of slot operations. It reads that tree and the untagged pair fields
 from one bit string. It counts the extra key and endpoint gates,
 the input and temporary transfers, and separately the candidate
 visits for local transitions. A further draft assigns the slots
-from vertex words and bounds the sum of the measured costs and
-the number of visits by one polynomial in the input length and
-precision times $2^{O((t+1)\log(t+2))}$. The bit cost of a visit
-remains open.
+from vertex words and computes the retained forest and the loss
+of selected occurrences by Boolean gates. The measured costs,
+including those gates and one unit per visit, are bounded by a
+polynomial in the input length and precision times
+$2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
 The formalization is partial and the drafts are
 \textbf{unverified}. Compilation, axiom
 checks and kernel replay are pending. The full bit-time bound
@@ -1315,11 +1316,18 @@ terms, even when the labels repeat.
 Now tag each pinned class with its numeric value in the branch code.
 Erase free classes from each step and drop empty steps. The two
 numeric restrictions and the sequence of visible directions determine
-the entire projected chain, by reading its heads. Provided the child
-pin lists equal the two restrictions of the sorted code, testing this
-chain for equality gives exactly the path test above. A visible tie
-must carry the same expected number on both sides. Active introduction
-uses a singleton pinned right chain and projection factor one.
+the entire projected chain. Read one head from the indicated side
+on a single step and one from each side on a tie. Induction on a
+chain recovers it from these three lists, even with repeated labels.
+If the child pin lists equal the two restrictions of the sorted code,
+the projected chain and the code therefore agree exactly when their
+directions agree. In particular a pair of unequal numbers cannot
+match a code step tying both sides at one value. Without the two
+pin hypotheses even a single left step could carry a wrong number.
+Every term of the labelled sum has the prescribed child restrictions,
+so we can replace its numeric guard by the path guard before applying
+the signed sum identity. Active introduction uses a singleton pinned
+right chain and projection factor one.
 
 For a successful join, write $g$ for the full chain length, $a$ for
 the code length in distinct values and $k$ for the number of distinct
@@ -2480,11 +2488,74 @@ prefix and the dense records. Every appended suffix survives. On
 valid encodings the resulting program gives the same optimum,
 histogram and inverse maps under the preceding hypotheses.
 
+\paragraph{Computing the forest mask (unverified Lean draft).}
+Consider a scan with $r$ numbered occurrences, including repeated
+endpoint pairs. Give an occurrence of rank $a$ the word $2a+u$,
+where $u$ is one for an unselected occurrence and zero otherwise.
+Higher words come first, with smaller identifiers first on ties.
+This is the order of the stable descending sort from increasing
+identifiers. Equivalently refine the score by the reverse order of
+the identifier to make the priorities distinct.
+
+An occurrence $i$ survives exactly when its endpoints are disconnected
+in the graph of \emph{all} strictly earlier occurrences. Indeed, for
+a rejected occurrence the spanning path in the greedy forest has
+priority at least that of $i$ at every edge. Equality would require
+$i$ itself. Conversely, replace every edge of an earlier path by
+its spanning path in the forest. These paths avoid $i$, so retaining
+$i$ would contradict the bridge property. This criterion recovers
+the individual identifiers, even among parallel occurrences with
+equal scores.
+
+Use $d=1+\lfloor\log_2(7b+1)\rfloor$ bits for each endpoint and
+rank. There are $2r$ endpoint positions. Compute their ordered
+matrix of equalities once. For each query $i$, start with that matrix
+and process all $j$ in decreasing identifier order. Let $e$ indicate
+that $j$ is earlier than $i$. When $j<i$ use a non-strict word
+comparison, otherwise complement the reverse comparison. With
+$L_j,R_j$ the two positions of $j$, update every cell in parallel
+from the old matrix $C$ by
+\[
+ C'_{xy}=C_{xy}\lor\bigl(e\land
+ ((C_{xL_j}\land C_{R_jy})\lor(C_{xR_j}\land C_{L_jy}))\bigr).
+\]
+An enabled edge joins at most two old components. The two orientations
+therefore suffice even if the old graph has cycles. Induction gives
+connectivity through the enabled edges. Complement the final entry
+at $L_i,R_i$ for the retained bit. A loop fails already by equality.
+
+With free wires, constants and fan-out, the exact gate count for the
+mask and the bit saying no selected occurrence was lost is
+\[
+ P(r,d)=(2r)^2(2d+1)
+  +r\bigl(r(6(d+1)+1)+5r(2r)^2+1\bigr)+4r+1.
+\]
+The shared equalities use XOR, OR and a final complement. Each
+ordered comparison uses the carry test and one XOR with a fixed
+bit, including for $j=i$. Each update takes five gates per cell.
+Two complements, an AND and an OR per occurrence accumulate losses,
+with a final complement even when $r=0$.
+
+Use the retained identifiers for compression after the loss test.
+The projection sign still starts from the full exposed set. Hence
+the continuation has exactly the reference row and sign, or the
+same rejection. Charge the scan at every forget trial, both edge
+choices even when another guard fails, and every admissible join
+code, including rejections and repeated outputs. Leaf and vertex
+introduction have no such scan. Preserving each position preserves
+the ordered tables, temporary description and linked answer.
+On reached rows $r\le6b+1$, the vertex count is at most $7b+1$
+and each rank is at most $b+r$. The width thus suffices. The total
+extra charge for preparation is at most $D2^A P(6b+1,d)$, since
+the visit allowance includes the unfiltered code spaces. Both
+walks reuse the prepared program.
+
 \paragraph{One bound for the measured work (unverified Lean draft).}
 Let $L$ be the length of this unslotted string including dense
 records, $R=L+B+2$, and $\ell=\lfloor\log_2(b+1)\rfloor$.
-For an initial solve and either full walk, sum the measured gates,
-transfers and probes, and charge one unit per candidate visit.
+For an initial solve and either full walk, sum the measured gates
+(including the forest gates), transfers and probes. Also charge one
+unit per candidate visit.
 There is a single natural number $k$, independent of all five
 dimensions and of the graph, for which this sum is at most
 \[
@@ -2496,10 +2567,11 @@ at most one more than the larger degree, and taking a binary
 logarithm with value zero at zero never increases a bound.
 Use the quadratic formulas for the interpreter at $3D$ instructions
 after extracting $2^{2A}$. The key and selector bounds have the
-same factor. Description transfers, linking and visits need only
-$2^A$, and the slot computation needs neither factor. Applying the
-degree rules to the sum of the two directional bounds therefore
-gives $S_0^k2^{2A}$ for each direction.
+same factor. Description transfers, linking, visits and forest
+gates need only $2^A$, since $P(6b+1,d)$ is polynomially bounded
+in $b$. The slot computation needs neither factor. Applying the
+degree rules to the sum of the two directional bounds and the extra
+scan allowance gives $S_0^k2^{2A}$ for each direction.
 
 Every node has a marker and the pair records include the diagonal
 and all introduced edges. Since each record has at least two bits,
@@ -2507,11 +2579,12 @@ $D+q+m\le L$. Thus $S_0\le R2^b$. Finally
 \[
  2A=(74b+10)\ell+236b+34 \le 270b(\ell+1)
 \]
-for $b\ge1$, giving the claim. This estimate still assigns a unit
-to a whole visit. Generating and ordering codes, testing branches,
-scanning and compressing forests, producing signs, local values
-and constant banks, and implementing control, storage and wire
-access still need bit-time bounds in Lean.
+for $b\ge1$, giving the claim. The unit per visit leaves work
+unmeasured. Generating and ordering codes, checking the remaining
+guards, forming the endpoint and score words, compressing the
+forest, renumbering the row, producing signs, local values and
+constant banks, and implementing control, storage and wire access
+still need bit-time bounds in Lean.
 
 \paragraph{Bit implementation on a supplied decomposition (written only).}
 Let $N$ be the binary input length including the explicit graph,
@@ -2528,8 +2601,9 @@ discrete row and each local trial. Enumerate pin assignments by
 incrementing the active coordinates in array lexicographic order,
 skipping the constant padding. Test density, all required comparisons,
 and the degree and matching conditions by scanning pairs of entries.
-This produces the filtered order directly. Sort at most $7b+1$
-occurrences by score and the specified tie order by insertion.
+This produces the filtered order directly. One may use the mask
+circuit above or implement the reference scan as follows. Sort at
+most $7b+1$ occurrences by score and the specified tie order by insertion.
 For each occurrence enumerate Boolean cuts with a binary counter,
 testing separation and the already retained edges by scans.
 In compression rescan all vertex--edge pairs to find the least
@@ -2833,6 +2907,20 @@ The tests included 60 allocations below an occupied slot. These
 finite checks share the merge generator or tree normalization
 with the corresponding reference.
 
+A numeric check reconstructed 60,640 chains and their projections
+and compared 888,608 guards on prescribed pin lists. All 17,760
+signed sums agreed. Changing the labels on each nonempty projection
+left the directions unchanged but failed numeric equality.
+A separate gate replay compared complete masks and loss tests with
+component merging on all 14,425 lists of length at most three on
+three vertices with unordered endpoint pairs, two ranks and both
+flags. It included loops and repeated pairs. A further 120 tests
+used up to nineteen occurrences. On thirteen producer fixtures,
+replacing the cut test on 1,140 reached scans preserved the ordered
+tables and all 152,043 temporary description bits. This replay shares
+trial generation, compression and canonicalization. The Python
+guards can skip scans charged by the eager bound above.
+
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
 given per-matching cancellation. Exact conditioned counts give an
@@ -2852,8 +2940,8 @@ are unverified drafts, as are the schedule-wide incidence maps and
 the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
-slot allocation, binary evaluation and indexing bounds, and the
-combined estimate for the measured operations.
+slot allocation, the forest mask and loss circuits, binary evaluation
+and indexing bounds, and the combined estimate for the measured operations.
 A uniform bit-time proof, construction of a nice
 decomposition from a general decomposition and generation of random
 bits remain open in Lean.
