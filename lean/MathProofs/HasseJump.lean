@@ -41,6 +41,9 @@ import MathProofs.HasseJump.PrefixRank
 import MathProofs.HasseJump.BinaryIndex
 import MathProofs.HasseJump.BinaryIndexCost
 import MathProofs.HasseJump.CountWord
+import MathProofs.HasseJump.CountFolds
+import MathProofs.HasseJump.CountPacking
+import MathProofs.HasseJump.CountQuotient
 import MathProofs.HasseJump.CountProgram
 import MathProofs.HasseJump.CountOutput
 import MathProofs.HasseJump.CountIndex
@@ -161,3 +164,11 @@ import MathProofs.HasseJump.ExtremaOptimum
 import MathProofs.HasseJump.ExtremaPacketCost
 import MathProofs.HasseJump.SlotPackets
 import MathProofs.HasseJump.SlotPacketCost
+import MathProofs.HasseJump.SlotEndpoints
+import MathProofs.HasseJump.SlotDenominator
+import MathProofs.HasseJump.SlotWeights
+import MathProofs.HasseJump.SlotWeightsCost
+import MathProofs.HasseJump.SlotPackedValue
+import MathProofs.HasseJump.SlotPackedArithmetic
+import MathProofs.HasseJump.SlotPackedQuery
+import MathProofs.HasseJump.SlotPackedCost
