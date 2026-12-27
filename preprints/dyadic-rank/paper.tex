@@ -7738,4 +7738,185 @@ register address conversion and wiring remain open.
 The walk count can be cubic. The unconditional rank-dependent
 rate and end-to-end bit time remain open.
 \endgroup
+
+\page{One source at a time}
+\begingroup\small
+Section 145 stores the result of discovery compactly. The
+producer in Section 137 still builds the list of two-step
+walks for a source, a trie of lists and finally a list of all
+retained jobs. We now feed the writer of Section 146 while
+processing each source. The only input service we keep from
+Section 137 at positive arity is the panel of distinct
+neighbor lists.
+
+\head{Two kinds of word.}
+Keep $g=\lceil\log_2(n+1)\rceil$. Allocate $n$ heads, initially
+zero. A head for $y$ contains the length $d$ of the chain for
+$y$ and its first address $i$. Store $2^{2g}d+i$. A node
+contains a middle image $a$ and a previous address $j$.
+Store $2^{2g}a+j$. Both words have $3g$ bits. Splitting at
+$2g$ recovers the fields (\code{unpack\_cell},
+\code{decode\_node}). Address zero is a real address.
+The length determines whether a pointer is live.
+
+\head{Inserting a walk.}
+For source $x$, start with an empty node array and an empty
+vector of touched endpoints. Take the distinct neighbors $a$
+of $x$ from right to left. For each, take the distinct
+neighbors $y$ of $a$ from right to left. Skip a walk if
+$a=x$ or $a=y$. Otherwise read the head $(d,i)$ at $y$.
+Append $y$ to the vector if $d=0$. At the next free node
+address $j$, append $(a,i)$ and replace the head by
+$(d+1,j)$. The addition uses $g$ columns.
+
+For example, suppose the walk list in forward order is
+$(1,4),(1,3),(2,4),(2,3)$, with $x=0$. The touched vector
+becomes $(3,4)$. The nodes, in address order, are
+$(2,0),(2,0),(1,0),(1,1)$. Endpoint 3 has head $(2,2)$.
+Its first read gives $1$ and its second, at address zero,
+gives $2$. Endpoint 4 has head $(2,3)$ and reads addresses
+three and one. Draining the vector backwards delivers job
+$(0,4)$ before $(0,3)$, with image list $(1,2)$ for both.
+\endgroup
+
+\page{Reading chains and recycling heads}
+\begingroup\small
+\head{The invariant.}
+After a suffix of the walks, each head length is the
+corresponding list length of Section 137. Starting at its
+pointer, the successive nodes give exactly that list and
+leave a zero pointer after the last image. All live addresses
+are in range. The vector stores the reverse of the touched
+list. Indeed appending a node preserves every previous
+read. In the updated chain the new first read returns the
+new image and the old pointer. The first insertion into a
+chain also appends its endpoint. This proves the invariant
+by induction on the suffix. Distributing the fold over
+concatenation gives the two nested neighbor loops
+(\code{fold\_sources}, \code{fold\_spec}).
+
+Each pair $(a,y)$ occurs at most once for this source.
+Thus every suffix has at most $n^2<2^{2g}$ nodes, each
+chain at most $n<2^g$ images and the touched vector at most
+$n$ entries. These bounds justify every insertion, including
+the new length, and the final exclusive cursors
+(\code{fold\_fits}).
+
+\head{Selecting and clearing.}
+Scan the touched vector with the checked reverse reader of
+Section 147 at width $g$. Read and clear the head of every
+visited $y$, even if $x=y$ or $d<p$. Compare $d$ and $p$
+at width $\max(g,\lceil\log_2(p+1)\rceil)$. A threshold
+above the host size still rejects every chain.
+
+For a retained chain, try to decrement the remaining length.
+On success, read the current node, pass the image directly
+to Section 146's adder and writer, then continue at the
+saved pointer. Failure terminates the chain. A successful
+decrement strictly decreases the word, so the recursion
+needs no fuel parameter. Induction on the chain gives exactly
+the list writer's result (\code{follow\_spec}).
+
+The unprocessed endpoints have intact heads. All other heads
+are zero. Each step preserves this assertion because the
+vector has no repetitions. On return the entire head array
+is ready for reuse (\code{drain\_spec}). At $p=0$ skip the
+panel and the three arrays and issue all distinct ordered
+pairs with no images.
+\endgroup
+
+\page{How much space does discovery use?}
+\begingroup\small
+\head{A bound for one row.}
+Use the notation of Section 138. At $p>0$ let $m_x$ be the
+number of nodes appended for source $x$ and let $t_x$ count
+its touched endpoints. Its three populated arrays take
+\[
+                3gn+3gm_x+gt_x
+\]
+payload bits. The walks from $x$ use only the distinct second
+rows indexed by $L_x$. Hence
+\[
+ m_x\le |E_x|=\sum_{a\in L_x}|L_a|
+       \le \min(m_0,W),\qquad t_x\le n .
+\]
+The first upper bound in the minimum sums over all
+second rows. The second sums over all sources.
+The same inequalities hold for the intermediate sizes since
+both arrays grow by appending. Thus even reserving the
+largest two sizes separately gives a bound of
+\[
+                 4gn+3g\min(m',W)
+\]
+bits (\code{row\_bound}, \code{gather\_space}).
+The panel, the packed output and control storage are separate.
+
+The two maxima can occur at different sources. Take the rows
+$(1,2,3),(2,3),(0,1),()$. Source 0 produces four nodes at
+four endpoints. Source 2 produces five nodes at three.
+Here $g=3$. The occupied peak is 90 bits, while separate
+reservations take 93 bits.
+
+\head{An exact count of avoided reads.}
+Write $C=\sum_x m_x$. Each insertion adds one to the sum
+of the head lengths. By Section 137 these lengths at the end
+of a row are $|S_{xy}|$. For $p>0$ this gives
+\[
+ C=\sum_{x,y}|S_{xy}|=U+
+    \sum_{\substack{x,y\\ x=y\ \mathrm{or}\ |S_{xy}|<p}} |S_{xy}|.
+\]
+Only the $U$ copied images require node reads. The sum on the
+right counts skipped nodes once even when both tests reject.
+Every touched endpoint accounts for a node, so $T\le C\le W$.
+On loopless inputs $C=W$ because the two tests on $a$ never
+reject (\code{partition}, \code{loopless\_nodes}).
+\endgroup
+
+\page{The price of streaming discovery}
+\begingroup\small
+For $p>0$, let $\tau(i,j)=i+j+1$ as in Section 146 and put
+\[
+ H=\tau(g,3g),\quad R=\tau(2g,3g),\quad V=\tau(g,g),
+ \qquad k=\max(g,\lceil\log_2(p+1)\rceil).
+\]
+Use the panel fee and height $h$ of Section 138. The new
+one-time discovery charge is
+\begin{align*}
+ D'={}&P_0+nH+1+n(h+6+g+1)+m_0(h+4)\\
+      &+W(2g+4)+C(2H+R+4g+1)\\
+      &+T\big[(V+g)+(2g+V+2)+2H+g+k+2\big]\\
+      &+U(R+g+1)+e(g+1).
+\end{align*}
+The first line includes initialization and the last touched
+vector test per source. Each walk pays for both image tests.
+Insertion pays for the head read and write, node write,
+increments and first-touch test. The $T$ term covers the
+vector append, reverse scan, head read and reset, diagonal
+and threshold tests. The last line pays for the successful
+reads and the failed decrement per retained chain.
+For a bound, use the panel bound, replace $m_0$ by $m'$,
+$C,T,U$ by $W$, and $e$ by $\lfloor W/p\rfloor$
+(\code{price\_positive}, \code{price\_le}).
+At zero arity keep Section 138's zero-arity price.
+
+\head{Signed output.}
+The completed builder equals the one in Section 146, including
+the capacity and packing charge. Only discovery changes in
+Section 148. The difference in fees is independent of the
+prime count (\code{load\_spec}, \code{linkedProfile\_eq}).
+With the same hypotheses, the signed entries, row sums and
+dense output follow as before (\code{linkedProfile\_spec},
+\code{linkedProfile\_sum}, \code{writeLinked\_spec}).
+
+On 25 inputs the solver read 603 nodes and skipped 435.
+The scratch peaks summed to $2\,898$ bits against a bound of
+$4\,234$. Discovery rose from $39\,291$ to $113\,360$ units,
+below $161\,243$. All 420 entries and 94 row sums matched.
+
+Sections 149--152 are \textbf{PARTIAL}. Lean is
+\textbf{UNVERIFIED}. The prices mix logical operations and
+columns. Physical allocation, panel and list traversal,
+template decoding, address conversion, wiring, total peak
+space, unconditional rank bounds and bit time remain open.
+\endgroup
 \end{document}
