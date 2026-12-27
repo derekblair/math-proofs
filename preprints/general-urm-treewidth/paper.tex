@@ -60,8 +60,11 @@ record of child fields per group. Its activity bits enable a counter
 that generates proposals in array order. For fixed dimensions the
 admission circuit has the same positions and price for every mask.
 It tests the padded words and copies each passing record to a second
-stream. The producer counts gates, transfers and inspections of
-control bits in these loops separately.
+stream. Reading that stream feeds the trials directly. Each
+success supplies both the raw stack and the writer of the branch
+description. The linker assembles subtrees as it reads this
+description. The counts include the control bits for list lengths,
+dimensions, node types and action flags.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
@@ -2439,11 +2442,11 @@ are at most
 Traverse the parsed tree from the leaves upwards. At each node
 keep just the ordered keys needed for its parent. For each child
 key or pair of child keys, run the local trials of the unrestricted
-recurrence. Keep the raw row of each success together with its
-local action, before multiplying by any child value. Distinguish
+recurrence. Each success contributes a raw row and a local
+action, before multiplication by any child value. Distinguish
 the two edge trials and orient the endpoint words for their actions.
-Concatenate the rows, retaining the grouping of the actions even
-on failure. At a join the left key is the outer index.
+Keep an action group for every child tuple, even on failure.
+At a join the left key is the outer index.
 
 For the parent table retain the first passing candidate in the
 canonical search, with the same bits and gate count as the key
@@ -2466,6 +2469,59 @@ the total additional charge for either walk is at most
 On reference encodings the program, inputs and masks agree with
 the previous solver. The candidate allowance is separately at most
 $D2^A$ visits, counting even codes discarded by filtering.
+
+\paragraph{Writing and linking one description (unverified Lean draft).}
+A writer for a bit string $x$ takes a suffix $s$ and returns
+$(xs,|x|)$, where juxtaposition denotes concatenation. To write
+$xy$, run the writer for $y$ on $s$ and the writer for $x$ on
+the resulting string. Add the write counts. Thus composition
+never charges a previously written suffix again.
+
+For each success form three writers. One pushes a marked raw
+record. The other two contribute the raw payload and its action
+to the description. For a list keep one writer for the unary
+ones and one for the bodies. Append one mark per item. Closing
+the list places a zero between the two parts. When a child
+group closes, put its entire action list into the enclosing
+list as one item. Even an empty group contributes its stop and
+one mark at the next level. The payloads stay flat. For example,
+groups of sizes $0,2$ give action lengths $110,0,110$ in order,
+and just $110$ for the raw count.
+
+Within a group, concatenate the script contributions in emission
+order and compose stack pushes in the opposite order. Induction
+on the groups gives the marked stack in reverse record order,
+including repetitions, with exactly the original push count.
+Apply this writer to a stop at each node. For the description
+place the two arity bits before the child writers in order and
+then the two closed lists. Run the resulting writer once at the
+root. Induction on the tree gives exactly the preceding description
+on any suffix. This construction uses neither a list of successful
+rows nor a tree of typed actions as input to a later serializer.
+
+The reader passes the incoming register buffer to the first child
+and, at a join, its returned buffer to the second child. It then
+reads the local lists and performs the node assembly. By induction
+on the available depth, the resulting buffer, table, gate count,
+unread suffix and number of reads coincide with parsing the tree
+and then assembling it. The induction includes the empty fallback
+at depth zero. On encoded trees the depth bound suffices to avoid
+that case.
+
+For a price $f$ on records define
+\[
+  \mathcal L_f(X)=|X|+1+\sum_{x\in X} f(x),
+\]
+summing over positions. Charge a raw record of dimensions $u,v$
+the price $u+v+2$ and an action two for its flags, even a fixed
+literal. Apply $\mathcal L$ once to the raw list and to each
+innermost action list, then once per enclosing list. The sum of
+the two resulting prices and two arity bits is the local control
+charge. Write $F$ for the sum over nodes. Each charged bit is
+read once, so $F$ is at most the description length, hence at
+most $T$. The charge is independent of the weights and masks.
+The previous $2T$ covers the transfers. The framing decisions
+add at most a further $T$.
 
 \paragraph{Assigning slots from vertex words (unverified Lean draft).}
 Keep the five dimensions and the dense records. In the preorder
@@ -3004,7 +3060,14 @@ digit lies in $[0,p]$, so the reader can use its unsigned value
 directly. The proof supplies the bound and membership at that
 step. The recovered pin words equal the fetched words, with no
 remainder operation, second test or extra pass over the codes.
-Induction gives suffix preservation again.
+The reader takes a fold operation and an initial value. At a
+marker it applies the operation to the admitted code and the
+fold on the rest. At a stop it returns the initial value and the
+unread suffix. Taking list construction recovers the order proof.
+Taking the trial and writer operation runs directly on the
+compact bits, adding the trial gates even on rejection. An
+occupied introduction slot discards the output but retains the
+gate count. Neither specialization changes the reads or tests.
 
 Let $M$ be the number of passing codes. The child record and
 two streams together transfer
@@ -3091,18 +3154,20 @@ with $J_{\rm vis}\le D2^A$ visits has the allowances
 \begin{aligned}
  \text{gates}     &\quad J_{\rm vis}(\Gamma_b+\Xi_b),\\
  \text{transfers} &\quad J_{\rm vis}\bigl(4W_*+4(V_*d+2)\bigr)+2P_{\rm tab}(K_b+1),\\
- \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}(6b+4).
+ \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}(6b+4)+F.
 \end{aligned}
 \]
-Both walks can reuse the program. The same bounds on general
-bit strings use the number of nodes actually decoded.
+Both walks can reuse the program. On general bit strings use
+the number of nodes actually decoded for the table charge and
+the actual description transfers as an allowance for the
+framing tests. No matching interpretation is required there.
 
 \paragraph{One bound for the measured work (unverified Lean draft).}
 Let $L$ be the length of this unslotted string including dense
 records, $R=L+B+2$, and $\ell=\lfloor\log_2(b+1)\rfloor$.
 For an initial solve and either full walk, sum the measured gates
 (including the local trial gates), transfers, probes and the
-stack, table and code loop decisions. Also charge one unit per candidate visit.
+stack, table, code loop and description decisions. Also charge one unit per candidate visit.
 There is a single natural number $k$, independent of all five
 dimensions and of the graph, for which this sum is at most
 \[
@@ -3122,7 +3187,11 @@ The additional coefficients of $D2^A$ and $D2^{2A}$ are respectively
  \Gamma_b+\Xi_b+4W_*+4(V_*d+2)+7+H_b,\qquad
  H_b=4\bigl(2(K_b+1)+6b+4\bigr).
 \]
-Both are polynomially bounded in $b$.
+Both are polynomially bounded in $b$. The description tests
+are separate from these coefficients. In the sum of the two
+directional bounds, either direction already reserves the full
+description transfers. Use the other direction's reservation
+for the tests. This does not require running the other walk.
 The slot computation needs neither factor. Applying the
 degree rules to the sum of the two directional bounds and the extra
 trial allowance gives $S_0^k2^{2A}$ for each direction.
@@ -3136,8 +3205,8 @@ $D+q+m\le L$. Thus $S_0\le R2^b$. Finally
 for $b\ge1$, giving the claim. The unit per visit leaves work
 unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
-the lists and call stacks, accessing raw emissions before the
-push, realizing shared tails and restarting a scan in memory,
+the pending writers and their captured bits, local linker lists,
+call stacks, shared tails and scan restarts in memory,
 other loop bounds, constructing the circuits for the decoded
 dimensions, routing other inputs, constructing local
 values and the remaining constant banks,
@@ -3538,10 +3607,18 @@ never increased, with a strict decrease on each hit.
 Each order used 133 child scans of 2,164 rows. Four left
 scans read 21 rows, triggering 21 right scans of 215 rows in total.
 The child scans read 85,366 bits and tested 2,297 markers and
-6,032 tag bits. Including the code loops, raw stacks, collection
-and child scans gives 5,326,113 reads, 5,316,813 writes and
-565,311 control tests in array order. The older order used
-5,327,579 reads, 5,318,279 writes and 565,381 control tests.
+6,032 tag bits. The paired writers passed 4,032 checks with
+empty groups, repeated rows and all suffixes through five bits.
+In each order the root writers reproduced all 152,043 description
+bits. Direct assembly used 18,735 framing tests, comprising
+258 arity bits, 2,171 raw count bits, 5,723 dimension bits,
+6,499 nested list length bits and 4,084 action flags.
+The register events, final clock and linked bits agreed with
+separate parsing and assembly. Counting the description once
+each way together with the code loops, raw stacks, collection
+and child scans gives 5,478,156 reads, 5,468,856 writes and
+584,046 control tests in array order. The older order used
+5,479,622 reads, 5,470,322 writes and 584,116 control tests.
 These are model charges. Python materializes shared suffixes.
 In 96 insertion groups
 the lexicographic order differed from the older gap order.
@@ -3571,7 +3648,8 @@ explained 30. All then agreed with the reference before
 canonicalization, preserving vertex names, orientations and flags.
 Within each order the canonical rows, decisions, signs, normalized
 scripts and all 2,535,957 linked bits agreed with the corresponding
-reference. These comparisons share canonicalization and linking.
+reference. These comparisons share canonicalization and the
+elementary register operations.
 Separate tests on 9,096 rank targets included four counts requiring
 the extra counter bit.
 
