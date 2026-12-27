@@ -17,18 +17,30 @@ variable {M r w h t l c₁ c₂ : ℕ} {entry rhs : Flow Reg} {s : Store Reg}
 def withIndices (read body : Flow Reg) : Flow Reg :=
   .seq park (.seq read (.seq body recallTuple))
 
-theorem withIndices_runs (h : SweepReady M r (s[work 3 ↦ []]))
+def suspendTicks (M r j : ℕ) :=
+  let xs := tuple M r j
+  2*(xs.sum+r)+2 + 2*seekTicks xs r
+
+theorem suspendTicks_le (M r j : ℕ) : suspendTicks M r j ≤ suspendCost M r := by
+  have length := sum_tuple_le M r j
+  have restore : seekTicks (tuple M r j) r ≤ r*(2*(r*M)+4)+r+2 := by
+    refine (seekTicks_le (tuple M r j) r).trans
+      (Nat.add_le_add_right (Nat.add_le_add_right (Nat.mul_le_mul_left r ?_) r) 2)
+    omega
+  exact Nat.add_le_add
+    (Nat.add_le_add_right (Nat.mul_le_mul_left 2 (Nat.add_le_add_right length r)) 2)
+    (Nat.mul_le_mul_left 2 restore)
+
+theorem withIndices_exact (h : SweepReady M r (s[work 3 ↦ []]))
     (j : ℕ) (top : s (work 3) = ulist (tuple M r j)) (W : ℕ) (x : ℤ)
-    {read body : Flow Reg} {u : Store Reg} {cost : ℕ}
-    (load : RunsLE read (parked (s[work 3 ↦ []]) (tuple M r j)) u c₁)
-    (run : RunsLE body u ((parked (s[work 3 ↦ []]) (tuple M r j))[a ↦ enc W x]) c₂)
-    (le : suspendCost M r + c₁ + c₂ ≤ cost) :
-    scalar (withIndices read body) cost W s x := by
+    {read body : Flow Reg} {u : Store Reg}
+    (load : Runs read (parked (s[work 3 ↦ []]) (tuple M r j)) u c₁)
+    (run : Runs body u ((parked (s[work 3 ↦ []]) (tuple M r j))[a ↦ enc W x]) c₂) :
+    Runs (withIndices read body) s (s[a ↦ enc W x]) (suspendTicks M r j + c₁ + c₂) := by
   let v := s[work 3 ↦ []]
   let xs := tuple M r j
   let z := v[a ↦ enc W x]
   have len : xs.length = r := length_unrank _ _ _
-  have size : xs.sum ≤ r*M := sum_tuple_le _ _ _
   have first : visiting v xs = s := by
     unfold v xs
     rw [visiting,Function.update_idem,← top,Function.update_eq_self]
@@ -48,12 +60,25 @@ theorem withIndices_runs (h : SweepReady M r (s[work 3 ↦ []]))
     by_cases hq : q = a
     · subst q; rfl
     simp [z,visiting,Function.update_apply,hq]
-  have recall := recall_runs ready xs len
+  have recall := recall_exact ready xs len
   rw [before,after,first] at recall
-  refine (((park_runs h xs).le le_rfl).seq (load.seq (run.seq recall))).congr first rfl ?_
-  have mul := Nat.mul_le_mul_left r (show 2*xs.sum+4 ≤ 2*(r*M)+4 by omega)
-  unfold suspendCost at le
+  have save := park_runs h xs
+  rw [first,len] at save
+  refine (save.seq (load.seq (run.seq recall))).congr rfl ?_
+  simp only [suspendTicks,xs]
   omega
+
+theorem withIndices_runs (h : SweepReady M r (s[work 3 ↦ []]))
+    (j : ℕ) (top : s (work 3) = ulist (tuple M r j)) (W : ℕ) (x : ℤ)
+    {read body : Flow Reg} {u : Store Reg} {cost : ℕ}
+    (load : RunsLE read (parked (s[work 3 ↦ []]) (tuple M r j)) u c₁)
+    (run : RunsLE body u ((parked (s[work 3 ↦ []]) (tuple M r j))[a ↦ enc W x]) c₂)
+    (le : suspendCost M r + c₁ + c₂ ≤ cost) :
+    scalar (withIndices read body) cost W s x := by
+  obtain ⟨b,bound,readTrace⟩ := load
+  obtain ⟨c,duration,bodyTrace⟩ := run
+  exact (withIndices_exact h j top W x readTrace bodyTrace).le
+    ((Nat.add_le_add (Nat.add_le_add (suspendTicks_le M r j) bound) duration).trans le)
 
 def IndexedAtCell (entry rhs : Flow Reg) (c₁ c₂ w l : ℕ) (D : Fin M → Alphabet (r+1) → ℚ)
     (m : Fin M → ℕ) (P : Alphabet (r+1) → ℤ) (s : Store Reg)
