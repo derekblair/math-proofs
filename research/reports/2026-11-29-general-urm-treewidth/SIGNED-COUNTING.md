@@ -132,7 +132,17 @@ both heads are free, the two single steps give the product sign and
 the tie gives its negative.
 
 [URMVisibleMerge](URMVisibleMerge.lean) specializes this to a single
-visible path. Sort the distinct code values and mark each by the
+visible path. Write $H_{w,z}$ for the function returning $z$ on $w$
+and zero elsewhere. For a first visible move $x$,
+$H_{yw,z}(xp)$ equals $H_{w,z}(p)$ when $x=y$ and vanishes otherwise.
+The new `advance_hit` uses this equality before summing any suffixes.
+On all-pinned inputs `visible_hit` expands one merge step, with a
+separate case for an empty opposite chain. Only the matching step
+remains, and induction gives $z$. Applying `collapse` now gives
+`fiber_hit`. These drafts await a new axiom check after the three
+reported dependencies on `sorryAx`.
+
+Sort the distinct code values and mark each by the
 sides containing it. These values are exactly the old terminals and
 occurrence ranks exposed by the join scan. Given chains with the
 corresponding pinned subsequences, `join_fiber` charges the projection
@@ -965,13 +975,103 @@ $$
 $$
 [Template.replay_bounds](URMLinkReplay.lean) adds at most
 $(D(K_b+d_*+10)+\Delta_\eta(3D))2^A$ to the previous bound for
-either direction. Key construction and comparison are counted
-once. Producing the branch description and other constant arrays,
-and implementing control, storage and wiring on a sequential
-machine, still need time bounds. End-to-end bit time remains
-a written argument.
+either direction. At this interface key construction and comparison
+are counted once in the assembler.
+
+### From slot operations to the guarded walk (PARTIAL, Lean UNVERIFIED)
+
+The [external reader](URMProducerInput.lean) has five dimensions
+$t,B,D,q=|V|,m$ and one list of bits. A [preorder code](URMProducerReader.lean)
+uses `00` for a leaf, `01` for a join, `100` and `101` for a vertex
+addition and removal, and `11` for an edge. Give one slot index
+for either vertex operation, two for an edge, then both endpoint
+words for an edge in their original order. Each slot uses its
+index in ones and a terminating zero. The [length bound](URMProducerLength.lean)
+uses at most $b$ bits per slot and $D$ nodes of recursion fuel.
+
+Read a socket and both extra mask bits for each pair. The
+[counter](URMProducerTags.lean) emits the vertex words before
+incrementing, with the unused final value $q<2^{v_*}$.
+Concatenate each word with each member of its suffix, including
+itself. This [triangle](URMProducerTriangle.lean) is strictly
+lexicographic and covers precisely the sorted endpoint pairs.
+The [dense reader](URMProducerDense.lean) thus obtains every tag
+from the position of its record and the guard length $g=P-m$
+from the record count. Its only new gate charge is $5v_*q$,
+with free wiring. The total external reads are bounded by
+$$
+ I=D(2+2b+2v_*)+Z(s+4).
+$$
+
+The [producer](URMProducerTree.lean) traverses the tree from the
+leaves up. Each [group](URMProducerGroups.lean) contains local
+actions, one per raw success, before multiplication by any child
+value. [Each layer](URMProducerLayers.lean) concatenates the
+raw rows in action order and nests the actions by child key,
+retaining the empty lists. A join iterates the right keys inside
+each left key. The two edge trials distinguish skip from take.
+One orientation of the original endpoint words serves the whole
+layer.
+
+The next layer needs only the ordered keys. [Selection](URMProducerSelect.lean)
+returns a row from the same sorted bank used by the canonical
+circuit. Encoding it gives the same bits at the same price.
+[Collect](URMProducerTable.lean) from the right, keeping the table
+unchanged on the first equal key and appending on a miss. A
+competition preserves the key in its old position, so forgetting
+values commutes with this insertion. Induction gives the [whole
+reference description](URMProducerSchedule.lean) without running
+the weighted table. The [extra collection](URMProducerCost.lean)
+charges one canonicalization and at most $S$ comparisons for each
+of at most $2^A$ emissions per node. It makes no final lookup.
+
+On reference inputs [run_spec](URMProducerInput.lean) preserves
+any suffix and recovers the linked streams and guard. The
+[solver](URMProducerSolver.lean) carries over the guarded optimum
+and histogram for a valid nice tree and weights of magnitude at
+most $2^B$. Both inverse laws require the extra mask sets to lie
+in the introduced edge set. No check of malformed inputs is claimed.
+
+Let $T=D(K_b+d_*+10)2^A$ bound the temporary description length.
+Compared with [linked_bounds](URMLinkTotal.lean), the
+[walk bounds](URMProducerBudget.lean) add at most
+$$
+ I+2T+D(Y_b+L_b)2^{2A}+12v_*D+5v_*q.
+$$
+This includes both the write and the read of the description.
+Relative to `replay_bounds` only one $T$ is new. Both the
+producer and input layout pay for orientation. The initial solve
+and one complete walk share the resulting program.
+
+The allowance of $D2^A$ candidate visits includes the full
+pre-filter code spaces. A visit is a separate unit. Its bit cost,
+including enumeration and ordering, trial tests, forest scans,
+compression, signs and local field construction, remains open.
+Slot preparation, generating the constant banks, control, storage
+and wire access also lack time bounds. The uniform bit-time proof
+remains a written argument.
 
 ## 6. Checks and limits
+
+The [class audit](urm-class-audit.py) enumerated 127,241 full
+merges for 961 pairs of masks through length four. The 10,271
+visible paths include the empty path. For each path it tested all
+nine pairs of actual and prescribed initial moves with each of
+$-1,0,1$, giving 277,317 tests. These use the same mask sizes
+as the earlier numerical fiber checks.
+
+The [producer replay](urm-producer-audit.py) read 1,944 bits across
+13 trees with 129 nodes and 88 pair records. It regenerated 152,043
+bits of temporary descriptions with 669 empty groups. Both readers
+preserved their suffixes. It compared 2,042 raw emissions with
+the slot model after minimization, including 906 changed payloads.
+The producer's 81,990 key tests took 7,339,044 comparison gates.
+This excludes the assembler's final lookup. Every ordered table
+and all 2,535,957 program bits agreed. The replay shares the
+Python normalizer, trial order, scan and compression routines, gate
+primitives and linker. It separately checked generated tags against
+sorted pairs for vertex counts 0 through 32, 63 through 65 and
+127 through 129. These checks give no Lean build evidence.
 
 The [register replay](urm-link-audit.py) checked all pairs of
 words through seven bits and boundary cases through 1,024 bits,

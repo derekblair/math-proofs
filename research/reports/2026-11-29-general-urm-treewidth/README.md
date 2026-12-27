@@ -867,7 +867,7 @@ The axiom report for `Edge.full_iff` included `sorryAx`. The first
 push after the PDF rebuild `07178a3ea980` reduces the exterior
 index in `Fin 1` to zero and applies [score_new](URMEdge.lean)
 under [rational](URMNumbering.lean). No statement changed.
-A fresh check must determine whether the failure clears.
+The coordinator reported both diagnostics clear at `ff8527f0657b`.
 
 [Template.consume](URMLinkReplay.lean) takes dimensions, endpoint
 words, dense records and one list of bits. The [reader](URMLinkReader.lean)
@@ -899,12 +899,65 @@ the branch description once and for all address arithmetic in
 addition to the previous walk costs. See the
 [signed report](SIGNED-COUNTING.md) for the formulas.
 
-The time to produce raw branch descriptions and other fixed
-arrays, and the costs of control, storage and wire access, remain
-open in Lean. The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-is updated. The PDF awaits the coordinator's build.
+### Generating branch inputs from a slotted tree (PARTIAL, Lean UNVERIFIED)
+
+The coordinator's bakkie check of `ff8527f0657b` exited 1 with
+`sorryAx` reported for `visible_hit`, `fiber_hit` and `join_fiber`.
+The first push after `89307d0c36b4` isolates [advance_hit](URMVisibleMerge.lean).
+It tests the first move before expanding any more of the signed sum.
+The three statements and axiom queries are unchanged. This repair
+by inspection awaits a fresh run on bakkie.
+
+[Producer.readProgram](URMProducerInput.lean) takes the width,
+weight bound exponent, node, vertex and edge counts and one bit list.
+The [tree reader](URMProducerReader.lean) reads the operations, slot
+numbers and unsorted edge endpoints in preorder. The
+[depth and size bounds](URMProducerLength.lean) include the unary
+slot fields. The remaining input has one socket and two mask bits
+per unordered pair, including the diagonal. A [vertex counter](URMProducerTags.lean)
+and the [ordered pairs of each word with its suffix](URMProducerTriangle.lean)
+provide all pair tags. The [dense reader](URMProducerDense.lean)
+recovers the records and derives the guard length.
+
+At each node [local trials](URMProducerGroups.lean) generate the
+raw rows and [action groups](URMProducerLayers.lean) together.
+The [canonical selector](URMProducerSelect.lean) keeps a typed row
+with the assembler's bits and price. A [table of keys](URMProducerTable.lean)
+preserves the exact order of the unrestricted recurrence, including
+the position of each repeated key. This lets the [bottom-up traversal](URMProducerTree.lean)
+generate the parent groups without evaluating the weighted program.
+[Producer.schedule_spec](URMProducerSchedule.lean) compares the
+complete description with the reference for every slot assignment.
+
+The temporary description is written and read once.
+[Producer.run_spec](URMProducerInput.lean) recovers the linked
+program and its inputs, preserves every appended suffix and counts
+the transfers. [Producer.input_solver](URMProducerSolver.lean)
+transfers the guarded optimum, histogram and inverse laws on
+reference encodings. It assumes a valid nice decomposition and the
+weight bound, with the extra masks restricted to edges for indexing.
+It supplies no validity test for arbitrary bit strings.
+
+The [producer bound](URMProducerCost.lean) and
+[two walk bounds](URMProducerBudget.lean) charge for a second key
+collection, an additional orientation per edge introduction, vertex
+counter gates, input reads and both temporary transfers. Candidate
+visits are counted separately. The [signed report](SIGNED-COUNTING.md)
+gives the formulas. Bit costs of slot assignment, trial enumeration
+and ordering, forest operations, sign and value production, constant
+banks, control, storage and wire access remain open. The complete
+bit-time proof is written only. The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
+is updated. The inherited 41-page PDF awaits a coordinator rebuild.
 
 ### Finite checks
+
+[urm-class-audit.py](urm-class-audit.py) tested 277,317 first moves
+with signed or zero output on 961 pairs of visibility masks.
+[urm-producer-audit.py](urm-producer-audit.py) read 1,944 input bits
+across 13 trees and generated 2,042 raw rows. Canonicalization changed
+906. The ordered keys at all 129 nodes and all 2,535,957 program
+bits matched the reference. These tests share Python transition
+and forest routines and provide no Lean verification.
 
 [urm-link-audit.py](urm-link-audit.py) checked 45,382 address
 cases, 297 increments and 13 assembled programs. Reading 152,043
