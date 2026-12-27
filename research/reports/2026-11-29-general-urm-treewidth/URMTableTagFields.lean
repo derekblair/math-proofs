@@ -38,7 +38,7 @@ theorem normalized_eq (p : Payload b) :
 theorem same_charge (u : State b) :
     (raw u).gates = (normalized (payload u)).gates ∧
     (raw u).tests = (normalized (payload u)).tests := by
-  simp only [raw_eq,normalized_eq,and_self]
+  rw [raw_eq,normalized_eq] <;> exact ⟨rfl,rfl⟩
 
 def count (us : List (State b)) := (us.map (fun u => tagChecks (payload u))).sum
 

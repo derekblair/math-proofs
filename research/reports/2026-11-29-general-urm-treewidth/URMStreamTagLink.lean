@@ -26,7 +26,10 @@ theorem zip_bound {α β : Type} (f : α → ℕ) (xs : List α) (ys : List β) 
   | cons x xs ih =>
     cases ys with
     | nil => exact Nat.zero_le _
-    | cons y ys => exact Nat.add_le_add_left (ih ys) (f x)
+    | cons y ys =>
+      change (f x :: (List.zip xs ys).map (fun z => f z.1)).sum ≤ (f x :: xs.map f).sum
+      rw [List.sum_cons,List.sum_cons]
+      exact Nat.add_le_add_left (ih ys) (f x)
 
 theorem linkRows_reserve (us : List (Payload b)) (js : List (Linker.Task w h n m)) :
     ((List.zip us js).map (fun z => (normalized z.1).gates)).sum ≤ (us.map cost).sum ∧

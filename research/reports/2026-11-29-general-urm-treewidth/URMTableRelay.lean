@@ -16,11 +16,11 @@ theorem saved (step : α → Output α) (a : α) (k n : ℕ) (xs tail : List Boo
     unary (saveBit step) (a,tag k) (tag n xs ++ tail) =
       let z := unary step a (tag n xs ++ tail)
       ⟨⟨(z.value.value,tag (k+n)),z.value.rest,z.value.reads⟩,z.gates⟩ := by
-  induction n generalizing k a with
+  induction n generalizing a k with
   | zero => rfl
   | succ n ih =>
     have next : k+1+n = k+n.succ := by omega
-    have h := ih (step a).value (k+1)
+    have h := ih (a := (step a).value) (k := k+1)
     rw [next] at h
     have push : saveBit step (a,tag k) = ⟨((step a).value,tag (k+1)),(step a).gates⟩ := rfl
     simp only [tag,List.cons_append,unary,push,h]
