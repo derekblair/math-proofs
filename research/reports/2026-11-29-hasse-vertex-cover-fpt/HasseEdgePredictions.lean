@@ -1,5 +1,4 @@
-import HasseEdgeReduction
-import HasseEdgeController
+import HasseEdgeUnit
 
 /-! The numbers in clock-predictions.json, conditional on the component
 prices. The second threshold is the first plus eleven. Reproduce the
@@ -39,10 +38,17 @@ def edgePaired3 :=
   951994803726008951907670338929870568125056568452680707893889460245146737*10^72 +
   200642335135064761446058838015301917580054499983876832002917839846716792
 
-theorem edge_prediction_3
-    (prices : EdgePrices 0 710165170465262000532056530098754 edgeBase3) :
-    EdgeBudgets 0 edgePaired3 :=
-  of_prices (o := 4810) edge_outside_prices.1 prices (by decide)
+theorem edge_prediction_3 (signs : EdgeSigns)
+    (grid : gridFixed 2 3 + Layout.gridVisits 2 3 (Minor.compactInspection (Layout.width 2 3)) =
+      710165170465262000532056530098754) :
+    EdgeBudgets 0 edgePaired3 := by
+  have price : edgeUnitPrice (Reader.pairWidth 2 3) = edgeBase3 := by decide
+  have prices : EdgePrices 0 710165170465262000532056530098754 edgeBase3 := by
+    refine ⟨signs, grid, ?_⟩
+    intro t _ _
+    rw [edge_root_three, price]
+    simp [rootPattern, edgeExtra]
+  exact of_prices (o := 4810) edge_outside_prices.1 prices (by decide)
 
 def edgeBase4 :=
   8455017623498703589666795456*10^1008 +

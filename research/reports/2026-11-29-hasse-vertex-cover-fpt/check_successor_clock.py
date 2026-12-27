@@ -320,11 +320,27 @@ def edge_statement(n, controller, grid_ticks, base, paired):
     common = clean + prep + sweep + setup + positive(k, W, n*n+2)
     assert paired == controller + k*base + (k-2)*extra + grid_ticks + common
     projection = {3: "1", 4: "2.1", 5: "2.2.1", 6: "2.2.2"}[n]
-    return f"""def edgeBase{n} :=
+    numbers = f"""def edgeBase{n} :=
   {decimal_terms(base)}
 
 def edgePaired{n} :=
-  {decimal_terms(paired)}
+  {decimal_terms(paired)}"""
+    if n == 3:
+        assert base == 5688*W**2 + 206049*W + 839536 and extra == 0
+        return numbers + f"""
+
+theorem edge_prediction_3 (signs : EdgeSigns)
+    (grid : gridFixed 2 3 + Layout.gridVisits 2 3 (Minor.compactInspection (Layout.width 2 3)) =
+      {grid_ticks}) :
+    EdgeBudgets 0 edgePaired3 := by
+  have price : edgeUnitPrice (Reader.pairWidth 2 3) = edgeBase3 := by decide
+  have prices : EdgePrices 0 {grid_ticks} edgeBase3 := by
+    refine ⟨signs, grid, ?_⟩
+    intro t _ _
+    rw [edge_root_three, price]
+    simp [rootPattern, edgeExtra]
+  exact of_prices (o := {controller}) edge_outside_prices.{projection} prices (by decide)"""
+    return numbers + f"""
 
 theorem edge_prediction_{n}
     (prices : EdgePrices {n-3} {grid_ticks} edgeBase{n}) :
