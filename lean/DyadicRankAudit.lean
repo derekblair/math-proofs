@@ -555,6 +555,63 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Pool.vs_fresh
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Pool.three_jobs
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Pool.empty_price
+
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.search_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.search_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.block
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.search_reads
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.mark_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.blank
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Ledger.insert
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Ledger.erase
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.init_slot
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.init_valid
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.slot_bound
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.edit_slot
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Keeps.trans
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.release_reject
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.release_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.release_twice
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.clear_fee
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.vacant_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.test_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.found
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.least
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.reuse
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Site.room
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.install_edit
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.install_valid
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.install_fee
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.install_keeps
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Resident.keep
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.placed
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.acquire_reject
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.acquire_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.acquire_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.acquire_again
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.footprint
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Placed.bits_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Freed.bits_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.searchFee_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.search_bound
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.probes
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.charge_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Resident.finish_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Resident.balance
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Resident.result
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Resident.sum
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Keeps.refl
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.next_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.trace_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Resident.after
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.enough
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Placed.charge_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.budget_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.returned
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Returned.bits_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.solve_reject
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.solve_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeBitmap_spec
 #print axioms DyadicRank.Sieve.Pinned.runTable_from
 #print axioms DyadicRank.Sieve.Pinned.runTable_spec
 #print axioms DyadicRank.Sieve.Pinned.tableLimit_degree
@@ -3587,7 +3644,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 460 && checked > 0 do
+  unless modules == 476 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
