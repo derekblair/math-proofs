@@ -328,3 +328,4 @@ import MathProofs.HasseJump.ThinProfiles
 import MathProofs.HasseJump.ThinCopies
 import MathProofs.HasseJump.ThinSAT
 import MathProofs.HasseJump.ThinBlocks
+import MathProofs.HasseJump.ThinDigitCost
