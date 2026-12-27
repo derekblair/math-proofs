@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 49 is PARTIAL and UNVERIFIED.** The [draft](#tranche-49-drafts) charges the reduction from thin Hitting Set to a height-two order with a supplied linear expression. It treats the jump number and an optimal list separately. The lower bound assumes hardness of the source in the same model. The [verification record](../../VERIFY-196.md#tranche-49) distinguishes finite checks from the pending bakkie audit. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 49. The [PDF](paper.pdf) is the coordinator's 56-page tranche 42 render at `498db6e48144`.
+**Tranche 50 is PARTIAL and UNVERIFIED.** The [draft](#tranche-50-drafts) returns a tree decomposition with a measured width and gives conditional lower bounds even for solvers supplied with all path bags. The [handoff](../../VERIFY-196.md#tranche-50) records the earlier repairs and pending bakkie checks. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 50. A new render is pending. The [PDF](paper.pdf) is the coordinator's 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -326,3 +326,11 @@ With $q$ rows and $m$ sets, one [linear expression](../../lean/MathProofs/HasseJ
 The [value test](../../lean/MathProofs/HasseJump/ThinProjection.lean) compares the jump number with a target computed from the table. Given any optimal list, the [word decoder](../../lean/MathProofs/HasseJump/ThinWord.lean) reads the surviving witness pairs and checks the resulting word against every set. Both procedures use one call and polynomial overhead. A $2^{o(k\log k)}$ factor times a polynomial in the input size would therefore give a $2^{o(q\log q)}$ factor for the source problem. The [conditional result](../../lean/MathProofs/HasseJump/ThinTime.lean) takes source hardness as a premise. Deriving it from ETH in the formal model remains open.
 
 See the [proof map](../../lean/docs/hasse-jump.md#tranche-49-drafts), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-49-replay) and [verification record](../../VERIFY-196.md#tranche-49).
+
+## Tranche 50 drafts
+
+The [decomposition procedure](../../lean/MathProofs/HasseJump/BagOutput.lean) reports the first accepted guess $t$, the measured width $b$ and a tree of bags. For Hasse treewidth $w$ the draft gives $t\le w\le b\le5(t+1)$. On a seven-element chain the replay gives $(t,w,b)=(0,1,4)$. The [tree code](../../lean/MathProofs/HasseJump/BagOutputSize.lean) uses at most $2n+1$ records and fits the proposed [search time](../../lean/MathProofs/HasseJump/BagOutputCost.lean). Exact width computation within that bound remains open.
+
+The [joint lower bound](../../lean/MathProofs/HasseJump/ThinWidthTime.lean) assumes hardness of thin Hitting Set in the same cost model. This one assumption gives the [feedback number premise](../../lean/MathProofs/HasseJump/ThinFeedback.lean) and exclusions for both jump outputs under treewidth, pathwidth and the supplied linear expression bounds. The jump solver may even receive a [list of path bags](../../lean/MathProofs/HasseJump/ThinPathBags.lean). Its parameter can be the width measured on the list, with a polynomial factor in the entire input code. The passage from ETH to the common premise remains open.
+
+These are unverified drafts. See the [proof map](../../lean/docs/hasse-jump.md#tranche-50-drafts), [finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-50-replays) and [audit handoff](../../VERIFY-196.md#tranche-50-checks).

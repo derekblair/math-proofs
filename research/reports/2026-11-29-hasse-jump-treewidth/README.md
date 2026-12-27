@@ -294,3 +294,18 @@ The numerical scan gives an ordered arc list. The [earlier construction](jump_th
 The script enumerates every maximum induced DAG of the source. For each projection it builds a list using private diagonal bumps and, when possible, another that moves private lower endpoints to unmatched upper copies. It checks all comparisons, the exact bump set, the recovered projection, the first surviving demand in each row and the answer against a direct search for a hitting word. For $q=0$ the cases with and without an empty set test why the decoder needs the source dimensions even if the tape is unchanged.
 
 The replay independently checks the target optimum by matching for $n\le11$ source vertices and by [order ideals](jump_c6_projection_replay.py) for $N\le10$ target vertices. Larger cases use the six-cycle identity and explicit witnesses. The replay samples realizing lists for every maximum projection. It does not enumerate all optimal extensions or establish the machine cost or the source lower bound. See the [observations](../../../VERIFY-196.md#tranche-49-checks) and [proof map](../../../lean/docs/hasse-jump.md#tranche-49-drafts).
+
+## Tranche 50 replays
+
+Run these from this directory with Python 3.10 or later.
+
+```sh
+python3 -B jump_decomposition_replay.py
+python3 -B jump_thin_path_replay.py
+```
+
+[Tree output](jump_decomposition_replay.py) tries consecutive guesses using the existing probe, records completed visits and joins, and decodes the records backwards without the separator choices. It checks distinct entries, vertex coverage, edge coverage at leaves, connected occurrences, both width inequalities, record count and the size of the complete unary code. Up to 12 vertices it minimizes elimination width recursively with fill edges. The six larger cases are empty graphs, paths and stars with known widths. For orders through five vertices and chains of lengths seven and nine it also compares with the full numerical journal at zero weights.
+
+[Path output](jump_thin_path_replay.py) uses the same 193 input tables as the [linear tape replay](jump_thin_tape_replay.py). It reconstructs the intervals from the numbered graph, emits the rows and checks each occurrence against the semantic interval clipped at the last start. It checks all edges, key separation, the measured widths and the final time bound. Cycle branching and subset enumeration must give the same feedback number. The additive quota test is compared with direct hitting-word search, including the impossible quotas for zero rows and positive set counts.
+
+See the [observations](../../../VERIFY-196.md#tranche-50-checks) and [proof map](../../../lean/docs/hasse-jump.md#tranche-50-drafts). The Lean drafts are PARTIAL and UNVERIFIED. These checks are finite and do not establish the running times or the hardness premise.
