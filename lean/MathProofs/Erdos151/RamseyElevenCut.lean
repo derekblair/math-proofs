@@ -50,4 +50,26 @@ theorem MissedPair.eleven (ok : layerTest 9 6 30 118 134 X L false = true)
   have := card_union_add_card_inter (row L u) (row L v)
   exact ⟨by omega,x,a,b,p,u,v,diff,copies,cross,by omega,by omega,by omega,by omega⟩
 
+set_option synthInstance.maxSize 2048 in
+/-- The four retained marks yield a cap-seven graph at the order-27 floor. -/
+theorem ElevenCut.restoration (ok : layerTest 9 6 30 118 134 X L false = true)
+    (g : ResidualGraph 118 134 X) (cut : ElevenCut g.graph L)
+    (m : mass g.graph univ = 254) (t : (blank L).card = 6)
+    (s : (∑ z, (L z).card) = 46) :
+    ∃ K : Label, K.card = 4 ∧ Thin (rebuild g L) (lifted L K) 7 ∧
+      (lifted L K).card = 27 ∧ mass (rebuild g L) (lifted L K) = 166 := by
+  obtain ⟨x,a,b,p,r,q,ne,_,_,_,_,size,edges⟩ := cut
+  have four : (univ \ ({r,q} : Label)).card = 4 := by
+    rw [card_sdiff_of_subset (subset_univ _),card_univ,Fintype.card_fin,card_pair_eq_two_iff.mpr ne]
+  have thin := rebuild_thin_inside ok g (univ \ {r,q})
+  rw [four] at thin
+  refine ⟨univ \ {r,q},four,thin,?_,?_⟩
+  · rw [lifted,card_union_of_disjoint lifted_disjoint,card_image_of_injective _ Sum.inl_injective,
+      card_image_of_injective _ mark_injective,four,row_complement,
+      card_sdiff_of_subset (subset_univ _),card_univ,Fintype.card_fin,size]
+  have cost := exact_row_cost p.data.rows (by omega) r q
+  dsimp only at cost
+  rw [rebuild_mass_inside,row_complement]
+  omega
+
 end Erdos151.MarkSums.TripleBlocks
