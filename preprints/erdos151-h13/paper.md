@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–315 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–329 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -3508,6 +3508,132 @@ At 39 incidences and 127 or 128 edges, five blanks therefore require exactly twe
 At 126 edges §272 excludes 39 incidences. At each of 127 through 130 edges the remaining pairs at 39 incidences have three blanks and 23–24 private vertices, four blanks and 21–24, or five blanks and 19–22, subject to §314.
 
 This removes three combinations at 127 edges and two at 128. Across all incidence counts the long test retains 449, 424, 321, 207 and 96 combinations in source, totaling 1,497. The external exclusions of §§260–264 leave 1,478. These are necessary conditions only. The endpoint lists still have 31 and three combinations, or 28 and three with external exclusions.
+
+---
+
+# Two partitions of the six marks
+
+## Counting a label wherever it fits
+
+### 316   A choice for each double
+
+Return to the residual Q with e edges, t blanks, p private vertices and s incidences. Put E = s + 2t + p − 68. By §229 this counts triples plus twice the number of four-mark labels. We treat (e,E) = (127,8) and (126,7). Neither case permits four marks, as shown below.
+
+Group the triples T into blocks by the partition of the marks into a label and its complement. Edges in T cross between opposite sides of the same block. A double adjacent to a triple lies on the opposite side of that partition.
+
+### 317   Two row bounds
+
+Among vertices with labels contained in sides of one fixed partition, every row uses at most three marks. Section 35 gives at most six vertices per row and 36 incidences in all.
+
+Now let each vertex choose either of two partitions. A mark belongs to one side of each. If these sides intersect in a cell of size a, its row uses at most 6 − a marks and has length at most 9 − a. Summing a(9 − a) ≤ 6a + 2 over the four cells gives s ≤ 44. This extends §258 to doubles that fit only one partition.
+
+---
+
+# Blank contacts with triples
+
+## What four populated sides require
+
+### 318   The cost of a side
+
+Write r for the number of triples and c for the number of edges from blanks to triples. On a side K with k copies of its label, count the nontriples whose labels lie in K. Those missed by all copies have independence cap 6 − k by adjoining the copies in §35. For k from one through four this gives order at most 17, 13, 8 and 5 respectively, each at most 21 − 4k. Only a blank can meet a copy, since adjacent labels are disjoint.
+
+Suppose two blocks cover T, all four sides have one to four copies each and every double lies on some side. A blank counts four times, a private vertex twice and a double at least once. Adding the bounds gives
+
+> 34 − r + 3t + p ≤ 84 − 4r + c.
+
+For one block of size b with the same copy bounds, counting just blanks and private vertices gives 2t + p + 4b ≤ 42 + c.
+
+### 319   What the blanks can spend
+
+Let x be the degree sum within the blanks. A group of g private vertices costs C contacts as in §55. We have x + c + Σ C ≤ 8t. We need the case 2t + p ≥ 32.
+
+---
+
+# The private groups
+
+## At most ten contacts remain
+
+### 320   Six bounds for the cost
+
+At five through eight blanks the respective lower bounds for x are 4, 6, 12, 20. For five blanks use C ≥ 3g − 6 by §§35 and 55. At six use C ≥ 4g − 8, improved to C ≥ 3g − 4 when x = 6 by §§62 and 65. In that case the blanks form a matching. Five of them cannot miss a group of two, since they would have independence cap two.
+
+At seven use C ≥ 5g − 10. For x below 16 use C ≥ 4g − 6. Indeed a group of three costing only five forces x ≥ 16 by §224, and a group of two misses at most five blanks. At eight use C ≥ 4g − 5 by §226.
+
+### 321   Sum over the six marks
+
+For C ≥ ag − b the remaining budget is c ≤ 8t − x − ap + 6b. Substituting p ≥ 32 − 2t gives c ≤ 6, 8, 10, 10 respectively. At seven blanks the stronger line for x below 16 gives c ≤ 8. Hence
+
+> c ≥ t + 3 forces t = 7, p = 18 and x = 16.
+
+---
+
+# Eight triples at 127 edges
+
+## Two spare degrees force a neighbor
+
+### 322   No isolated edge
+
+At e = 127 and E = 8 the total degree deficit from eight is 18. Each triple costs at least two. Each four-mark label costs three and requires at least six more on its neighbors by §228. These charges are disjoint, so there are eight triples and no four-mark labels.
+
+Reserve two units at each triple. Only two units remain anywhere. At degree d with i marks, the neighbors have total deficit at least 10 − d ≥ 1 + i by §§228–229. Every double and triple therefore sees a triple. For adjacent triples the two neighborhoods are disjoint. They need at least eight units together. At least six are reserved, so the two endpoints have total degree at least three within T.
+
+### 323   Four sides are too costly
+
+Each block therefore has both sides populated and size at least three. One partition would give s ≤ 36 by §317, whereas s ≥ 39. Thus there are two blocks of size at most five each. No side has more than four copies.
+
+Now s ≤ 44, so 2t + p ≥ 32. Since t + p ≤ 26 we have t ≥ 6. Section 318 requires c ≥ 3t + p − 26 ≥ t + 6, contradicting §321.
+
+---
+
+# Seven triples at 126 edges
+
+## Six edges inside T
+
+### 324   No degree five
+
+Now e = 126 and E = 7. Let f count vertices of degree five and q count four-mark labels. By §229 the deletion costs at degrees five through eight are at least 7, 2, 0, 0 and total 18. Thus
+
+> 2E + 5f + F(7) ≤ 18 + 2q.
+
+With at most two marks a five costs 5 + 2 and a six costs one. A triple costs two plus five if it has degree five. A four-mark label costs 4 + 5 less two. By §228 we have F(7) ≥ 2q. Thus f = q = 0. The seven triples have degree six.
+
+### 325   Seven or eight sixes
+
+Section 246 allows at most eight sixes. At eight, equality forces each six and seven to see exactly three and two vertices below degree eight respectively, including at least two sixes. The four sevens take at least eight of the 24 contacts from sixes to low vertices. Thus each six sees exactly two sixes. Removing the one outside T leaves six edges. Every double still sees T.
+
+With seven sixes, let M,N be the internal degree sums on T and on the six sevens, and k the edges between. Section 246 gives 2M + k ≥ 35. The 21 eights require 63 units of deficit, so 2(42 − M − k) + 42 − k − N ≥ 63. Thus 4M ≥ 42 + N and M ≥ 12 by parity.
+
+---
+
+# A double missing all triples
+
+## The exceptional labels fit in four places
+
+### 326   How many blocks can occur
+
+For a set of a triples, 1 ≤ a ≤ 5, write U for its internal degree sum. Then 3U + 8 ≤ 8a by the triangle-free product bound through four and §280 at five. Three or more blocks would split T into three nonempty parts without edges between parts. Each has size at most five. Adding gives 3M ≤ 32, contradicting M ≥ 12, where M again counts ordered edges in T.
+
+### 327   If a double misses T
+
+By §325 there are seven sixes. A double missing T must have degree seven and see at least four sevens. Thus N ≥ 8, forcing M ≥ 14. A triple isolated in T would see at least five sevens, excluding this double. The two would have four common neighbors, impossible by §189.
+
+Every block therefore has size at least two. Two blocks would give 3M ≤ 40 by §326. With one block we have p + 21 ≤ 36 by §317. Since N ≤ 18 by triangle freedom, at most four doubles miss T. All other labels fit the partition, so s ≤ 36 + 8 = 44. Without a missed double, §§317 and 326 give s ≤ 44 directly.
+
+---
+
+# Six possibilities at excess seven
+
+## The boundary below 44 incidences
+
+### 328   Both sides must occur
+
+If s ≤ 43 then 2t + p ≥ 32. Since t + p ≤ 27 and t ≤ 8 we have t ≥ 5 and p ≥ 16. Thus every double sees T by §327. No side has five copies, since each of its three private groups would have size at most one by §35, giving p ≤ 15.
+
+A block of size at least six would use both sides, requiring c ≥ 14 by §318, contrary to §321. Thus there are two blocks of sizes two to five. Both contain an edge since neither alone can supply six by §326. Now §318 requires c ≥ 3t + p − 29 ≥ t + 3. Hence t = 7, p = 18 and s = 43.
+
+### 329   Remaining tests
+
+At (126,7) the other five possibilities have s = 44, t from four to eight and p = 31 − 2t. Sections 323 and 328 remove 16 combinations at 127 edges and 28 at 126. The long test retains 421, 408, 321, 207 and 96 combinations, totaling 1,453 or 1,436 with §§260–264. These are necessary conditions only. Endpoint counts are unchanged.
 
 Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED and both PDFs await coordinator builds.
 
