@@ -124,7 +124,7 @@ offset target and multiplicity $m+e_i$. The unreplicated zero-level
 answer uses $m$ itself. A negative active target returns zero, and an
 empty alphabet returns one. Recursion occurs only at initialization.
 The final unreplicated answer at a positive level requires just (P)
-on the preceding array.
+on the preceding array. If no type repeats, this is the initial array.
 
 \sub{Why size matters}
 The array width is at most $M2^{M+R}$ and recursion depth at most $R$.
@@ -233,9 +233,9 @@ unverified. For $0<h<n$ put $W=8(d_hx)^3$, $d_h\ge2^{400}$.
 The $a$ passing nodes have sum $S$. At most $A$ fail, so $a=x+O_k(1)$
 and $2S=x^2+O_k(x)$. Outside recursion, record production costs
 $9W(S+na)+O_k(x^4)=108d_h^3x^5+O_k(x^4)$ steps per order.
-Adding a label at fixed $h$ widens grid words by $R$ bits. Each old
-negative determinant gains $R$ set bits. Shifts never increase targets,
-so if no type repeats, (P) suffices after initialization.
+Adding a label at fixed $h$ adds $R$ ones to each old negative grid word.
+Of $u$ Cramer quotients at a level let $s$ be nonzero. A negative
+system determinant adds $2(W+1)(u+s)$ division steps.
 Reconstruction takes at least $4a^2W^2$ steps per order, ruling out cubic time in $L$ for
 both programs on one edge with isolated labels. A full interpolation
 run remains unobserved.}

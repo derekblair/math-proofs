@@ -459,7 +459,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 45 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 46 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -854,18 +854,47 @@ numerators and final stacks. It uses a formula for division by one.
 At the original width the predicted paired time is
 $4810+g(2,3)+D+aF+S+a\,m(W)+J$. The adaptive time adds 11.
 The grid interval fixes 730 of 745 leading digits of both predictions.
-With two isolated labels, [the call tree](check_bank_profile.py) instead
-includes 336 successor determinants of order 168 per point. Charging
-those determinants and bounding the remaining work gives 290 common
-leading digits out of 1,044 for the paired time.
 
-**PARTIAL, UNVERIFIED.** These predictions still need proofs of the
-complete determinant and bank costs and a full machine check. No
-unmodified proper-core interpolation has been observed through halt.
-The coordinator's **VERIFIED PARTIAL** tranche 44 receipt covers the
-default 40 modules. The [verification record](../../../VERIFY-187.md#tranche-45-grid-growth-and-unit-censuses)
-details the Python evidence and pending 355-module compilation,
-axiom audit, kernel replay, executable checks and PDF rebuild.
+### Repeated targets and signed division
+
+For active target $\ell+1$ there are $\ell$ successor levels. The proposed
+[positive frame clock](HasseFinishClock.lean) starts with the scalar and the
+initial bank already stored. It reconstructs each visit using the current
+level, remaining counter, offset and slot. It times the original table
+builder and determinant code at each cell and the original final dot product
+once. It computes the [sweep](HasseBankSweep.lean), [loop](HasseLevelLoop.lean),
+division and [release](HasseCloseLevel.lean) costs from the lengths and signs.
+The earlier bounds follow by majorizing each local duration.
+
+For a fixed ordering, let $d$ denote the ordinary determinant. Each cell's
+divisor is $(i+1)d$ at step $i$. The numerator equals that divisor times
+the nonnegative new value. A negative $d$ therefore makes every divisor
+negative, but only nonzero cells have negative numerators. Across $u$
+cells, $s$ nonzero, the proposed [sign charge](HasseSampleDivide.lean)
+above the all-nonnegative cost is $2(W+1)(u+s)$ when $d<0$, zero otherwise.
+
+On one edge and $n-2$ isolated labels the only repeated target for $n>3$
+requires $n-3$ successor levels of 168 cells each. The [Python model](check_successor_clock.py)
+prices each table traversal and finds $s=24$. The ordinary determinant
+is positive at retained points 2 and 4 and negative at every other retained
+point. The model sums these two durations with their actual multiplicities.
+For $n=4$ this fixes 1,029 of 1,044 leading digits of each predicted halt
+time, up from 290 with the earlier [bounds](check_bank_profile.py).
+The unknown part of the grid time is common to $n=3,4,5,6$, so it cancels
+from the predicted differences between consecutive sizes.
+
+A [small stack interpreter](check_successor_replay.py) matched six positive
+frame predictions, using separate formulas for determinant and division time.
+The [Lean driver](../../../lean/HasseCoverChecks.lean) is set to compare
+the three one-slot clocks with direct execution.
+
+**PARTIAL, UNVERIFIED.** The absolute grid time and a general proof of
+the recursive duration remain open. No unmodified proper-core interpolation
+has been observed through halt. The coordinator's **VERIFIED PARTIAL**
+tranche 45 receipt covers the default 40 modules. The
+[verification record](../../../VERIFY-187.md#tranche-46-repeated-targets-and-signed-division)
+details the pending 356-module compilation, axiom audit, kernel replay,
+executable checks and PDF rebuild.
 
 ## Near-optimal jump score histograms
 
