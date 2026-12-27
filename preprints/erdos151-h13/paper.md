@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–379 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–387 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -4104,6 +4104,80 @@ All doubles lie in the complement of the label at x. Its intersection with K con
 ### 379   Three fewer combinations
 
 At 126 through 130 edges the long test retains 410, 397, 313, 204 and 96 combinations, totaling 1,420 or 1,413 with §§263–264. Eighteen require the path and two isolated edges. Three at 127 edges instead require a double missing T and no isolated edge in T. These conditions are necessary only. Endpoint counts are unchanged. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Three identical doubles
+
+## The last cases with four doubles at 127 edges
+
+### 380   Every degree is fixed by its label
+
+Take e = 127, s + 2t + p = 75 and t + p ≤ 23 in the long test. Then s + t ≥ 52. By §35 we have 254 + s + t ≤ 306. Hence t + p = 23 and s + t = 52. Equality in the sum of the degree bounds forces degree eight at every blank and d + i = 9 at every other vertex. Since t ≤ 8, we have s ≥ 44.
+
+By §§373–378 we have seven triples, four doubles and s ≤ 46. The unique positive vertex x missing the triples is a double. Write X for its label.
+
+### 381   The two blocks
+
+The two centers of §376 now account for all seven triples. Their blocks have sizes three and four since each needs two triple neighbors. The pair X meets both sides of each partition. Otherwise every label fits one of the two partitions, contradicting §369.
+
+Call the center label of the smaller block K. Its two leaves require three different doubles inside K by §373. These are precisely the three doubles other than x. They all meet x, so all three labels equal the same pair P of marks in K outside X.
+
+---
+
+# The rows of the repeated pair
+
+## One row must have length eight
+
+### 382   The cost of the union
+
+Let U be the union of the two rows indexed by P. They share at least four entries, namely the center carrying K and the three doubles. Put u = |U| and let M count edges in U. The common entries are isolated there. By §§192 and 380 the restoration of the other four marks has
+
+> order 38 − u     and     127 + s − 9u + M edges.
+
+If both rows have length at most seven then u = 10 and M ≤ 9 by §345. The restored graph would have at most 127 + 46 − 90 + 9 = 92 edges at order 28. The floor is 93.
+
+### 383   A cell of size one
+
+Let r be a mark of P whose row has length eight. Let J be the side of the larger block containing r. Every entry of the row uses only marks of K or J by §376, since x is absent. By §317 the cell K intersect J has size one. Thus the other mark of P lies on the opposite side. Its cell in K has size two, so its row has length at most seven.
+
+Write B for the four triples of the larger block. Each belongs to exactly one of the two rows. At most 8 + 7 − 2 · 4 = 7 entries occur in just one row.
+
+---
+
+# The four-cycle inside the union
+
+## Three vertices outside the cycle can add only five edges
+
+### 384   An exterior vertex sees at most one vertex of B
+
+Both X and P meet both sides of B, so no double sees any vertex of B. By §373 every vertex of B must have at least two neighbors among the triples. They all lie on the opposite side of B. Thus the sides have two copies each, with all four edges between them.
+
+An exterior vertex cannot meet adjacent vertices by triangle freedom. Two nonadjacent vertices of B already share their two opposite neighbors. Section 189 rules out a third common neighbor since both have degree six.
+
+### 385   The edge bound is tight
+
+Only the exclusive entries can contribute edges in U. Besides B there are at most three of them. They contribute at most three edges into B and two among themselves. Hence M ≤ 4 + 3 + 2 = 9. The order is 27 or 28. On both orders the floor is at least nine times the order less 160, so
+
+> 182 − 9u ≤ 127 + s − 9u + M.
+
+Thus s = 46 and M = 9. Equality requires all seven exclusive entries. The two rows have lengths seven and eight and intersect in four places. This gives u = 11, leaving 83 edges at order 27. The three entries outside B in the exclusive parts form a path and each meets B once.
+
+---
+
+# One combination left with four doubles
+
+## The private groups and the long test
+
+### 386   The six private counts
+
+Here is a further written consequence. The two rows indexed by P already contain four common entries and two vertices of B each. The remaining entries must be private, giving group sizes one and two. Four marks remain to be counted.
+
+Write K as P together with a, and let X = {a,b}. Now reverse the orientation and take J to contain a and one mark of P. The other two cells outside K have sizes one and two, with b in the latter. At a the row contains the center, x and two copies in B, leaving at most four private places. At b the two leaves, x and two copies in B leave at most three. The other two marks outside K occur at both leaves and two copies each in B. Section 317 allows at most four and three private places respectively. These bounds sum with the first two to seventeen, so all are attained.
+
+### 387   Two fewer combinations
+
+At 127 edges §385 excludes (7,16,45) and (8,15,44). Only (6,17,46) remains in §380. The long counts are 410, 395, 313, 204 and 96 at 126 through 130 edges, totaling 1,418 or 1,411 with §§263–264. These are necessary conditions only. Both searches of §255 remain external and the endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
