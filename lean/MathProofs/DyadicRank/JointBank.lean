@@ -5,7 +5,9 @@ Use width zero in the bank trace so the client accounts separately
 for its shared modulus and its vector of values. -/
 noncomputable section
 namespace DyadicRank.Radix.Joint
-open Arena PrimeTape PrimeTape.Shift
+open Arena (Word)
+open PrimeTape (Entry)
+open PrimeTape.Shift
 variable {S : Type} {b L t : ℕ} {qs : List ℕ}
 
 /-- Only the reference fold on plain naturals needs a default case.
@@ -20,7 +22,7 @@ theorem dispatch_prime (next : Entry → S → S) (q : ℕ) (hp : q.Prime) (s : 
 def drive (b : ℕ) (next : Entry → S → S) (u : Word L) (s : S)
     (g : ReadyBank b 0 u) : S :=
   if ht : (sense b u).1 = true then
-    drive b next (popCell b u) (next ⟨(recover b u).1,(nextCell g ht).1⟩ s)
+    drive b next (popCell b u) (next ⟨(PrimeTape.Shift.recover b u).1,(nextCell g ht).1⟩ s)
       (nextCell g ht).2.2
   else s
 termination_by u.val
@@ -43,7 +45,7 @@ theorem drive_prefix (next : Entry → S → S) (h : ∀ q ∈ qs, q.Prime)
     obtain ⟨hs,hr,he,_⟩ := read_succ h hb hj hl
     have ht : (sense b (atPrefix b L qs (i+1))).1 = true := congrArg Prod.fst hs
     have hp := h _ (List.getElem_mem hj)
-    have hq : (⟨(recover b (atPrefix b L qs (i+1))).1,(nextCell g ht).1⟩ : Entry) =
+    have hq : (⟨(PrimeTape.Shift.recover b (atPrefix b L qs (i+1))).1,(nextCell g ht).1⟩ : Entry) =
         ⟨qs[i],hp⟩ := Subtype.ext (congrArg Prod.fst hr)
     rw [drive,dif_pos ht,hq,List.take_succ_eq_append_getElem hj,List.foldr_append]
     simp only [List.foldr_cons,List.foldr_nil,dispatch_prime next _ hp]

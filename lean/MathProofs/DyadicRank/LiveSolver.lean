@@ -100,7 +100,7 @@ theorem prepared_layout (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin
   have eg := (form_spec A e.tree).1
   have hmax : max 1 D = D := max_eq_right hd
   dsimp only [D,d,v,boards] at hmax
-  simp only [FitsOverlay,prepareRun,es,eg,hmax]
+  simp only [FitsOverlay,prepareRun,prepareHost,es,eg,hmax]
   intro _
   exact hl
 

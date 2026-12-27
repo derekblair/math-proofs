@@ -52,8 +52,18 @@ structure Prepared where
   seed : Mem
   cost : ℕ
 
-def prepareRun (A α : ℕ) (o : Order (Fin n)) (N : Input n)
-    (M p : ℕ) (query : StoreQuery o) : Prepared :=
+/-- Selection, the exclusion product and workspace setup are independent
+of the number and weights of the queries at a prime. -/
+structure HostStage (o : Order (Fin n)) where
+  divisor : ℕ
+  image : Image n
+  counts : Array (CellWord n)
+  directory : Guide (tapeWidth n (depth o)) (depth o) o.vertices
+  seed : Mem
+  cost : ℕ
+
+def prepareHost (A α : ℕ) (o : Order (Fin n)) (N : Input n)
+    (M p : ℕ) : HostStage o :=
   let v := restore n (Arena.compile o N)
   let w := word n (Arena.entries N)
   let f := Deferred.save w o v
@@ -61,7 +71,14 @@ def prepareRun (A α : ℕ) (o : Order (Fin n)) (N : Input n)
   let addr := ramWidth n (depth o) α
   let a := reserveTape addr (tapeWidth n (depth o)) (depth o) o.vertices f.1
   let init := seedWorkspace (MomentGrid.bits (side n) (WordSieve.bits n M p)) a.2.1
-  ⟨g.1,oracle o w addr M p query v a.1.1 a.1.2.1,init.1,f.2+g.2+a.1.2.2+a.2.2+init.2⟩
+  ⟨g.1,v,a.1.1,a.1.2.1,init.1,f.2+g.2+a.1.2.2+a.2.2+init.2⟩
+
+def prepareRun (A α : ℕ) (o : Order (Fin n)) (N : Input n)
+    (M p : ℕ) (query : StoreQuery o) : Prepared :=
+  let a := prepareHost A α o N M p
+  let f := oracle o (word n (Arena.entries N)) (ramWidth n (depth o) α) M p query
+    a.image a.counts a.directory
+  ⟨a.divisor,f,a.seed,a.cost⟩
 
 def solve (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
     (M p : ℕ) (query : StoreQuery o) :=
@@ -71,6 +88,14 @@ def solve (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Inpu
     a.feed a.seed
   (z.1.1,a.cost+z.1.2)
 
+def hostBudget (A α : ℕ) (o : Order (Fin n)) (N : Input n) (r M p : ℕ) :=
+  let d := depth o
+  let addr := ramWidth n d α
+  let b := WordSieve.bits n M p
+  saveFee n (Arena.entries N) r + productFee n A d o.vertices.length +
+    writerFee n addr (tapeWidth n d) d (d*n*r) + reservationFee addr (tapeWidth n d) d +
+    fillFee (MomentGrid.bits (side n) b) addr (d*n*r+Shared.capacity n r)
+
 def budget (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
     (r M p c : ℕ) :=
   let d := depth o
@@ -79,11 +104,52 @@ def budget (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Inp
   let b := WordSieve.bits n M p
   let w := word n (Arena.entries N)
   let C := opening n b w addr r d + inputTraffic n b M p addr + c
-  saveFee n (Arena.entries N) r + productFee n A d o.vertices.length +
-    writerFee n addr (tapeWidth n d) d (d*n*r) + reservationFee addr (tapeWidth n d) d +
-    fillFee (MomentGrid.bits (side n) b) addr (d*n*r+Shared.capacity n r) +
+  hostBudget A α o N r M p +
     (Radix.requests (WordSieve.bound n M p)*C + setupColumns σ n D M p +
       Radix.PrimeTape.fee b (Radix.requests (WordSieve.bound n M p)))
+
+set_option maxHeartbeats 1000000 in
+theorem prepareHost_spec (A α : ℕ) (o : Order (Fin n)) (N : Input n)
+    (hr : bounded (host N) r (depth o) o.vertices) (hp : 1 ≤ r) (M p : ℕ) :
+    let v := restore n (Arena.compile o N)
+    let d := depth o
+    let u := writeTape (ramWidth n d α) (tapeWidth n d) d o.vertices
+      (snapshot v.mem d o.vertices v.root)
+    let a := prepareHost A α o N M p
+    a.divisor = divisors d o.vertices (boards 0 o v) ∧ a.image = v ∧
+      a.counts = u.1 ∧ a.directory = u.2.1 ∧ required u.1 u.2.1 ≤ a.seed.size ∧
+      a.seed.size ≤ d*n*r+Shared.capacity n r ∧ a.cost ≤ hostBudget A α o N r M p := by
+  let v := restore n (Arena.compile o N)
+  let b := WordSieve.bits n M p
+  let w := word n (Arena.entries N)
+  let d := depth o
+  let addr := ramWidth n d α
+  let f := snapshot v.mem d o.vertices v.root
+  let a := writeTape addr (tapeWidth n d) d o.vertices f
+  let s := reserveTape addr (tapeWidth n d) d o.vertices f
+  let B := MomentGrid.bits (side n) b
+  have e := (compiled o N).1
+  obtain ⟨ea,ec,_,hlo,hhi⟩ := reserveTape_spec e hr α
+  have cp : a.2.2 ≤ writerFee n addr (tapeWidth n d) d (d*n*r) := by
+    have hs := (space e.tree hr).1
+    rw [length_eq] at hs
+    exact (writeTape_spec addr f (snapshot_fits o v e)).2.2.2.trans_le (writerFee_mono _ _ _ _ hs)
+  obtain ⟨es,cs⟩ := save_spec o N hr hp
+  obtain ⟨eg,cg⟩ := form_spec A e.tree
+  obtain ⟨hi,_,hf⟩ := seedWorkspace_spec B s.2.1
+  have cf : (seedWorkspace B s.2.1).2 ≤ fillFee B addr (d*n*r+Shared.capacity n r) :=
+    hf.trans_le (Nat.add_le_add_right (Nat.add_le_add_left (Nat.mul_le_mul_right _ hhi) _) _)
+  have hprep := Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add cs cg) cp) ec.le) cf
+  refine ⟨?_,rfl,?_,?_,?_,?_,?_⟩
+  · simp only [prepareHost,es,eg,boards]
+  · simp only [prepareHost,es,ea]
+  · simp only [prepareHost,es,ea]
+  · simp only [prepareHost,es]
+    exact hlo.trans_eq hi.symm
+  · simp only [prepareHost,es]
+    exact hi.trans_le hhi
+  · simp only [prepareHost,es,ea]
+    exact hprep
 
 set_option maxHeartbeats 1000000 in
 theorem solve_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
@@ -102,16 +168,9 @@ theorem solve_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) 
   let addr := ramWidth n d α
   let f := snapshot v.mem d o.vertices v.root
   let a := writeTape addr (tapeWidth n d) d o.vertices f
-  let s := reserveTape addr (tapeWidth n d) d o.vertices f
-  let B := MomentGrid.bits (side n) b
   let u := modelOracle o w addr M p query v a.1 a.2.1
   let C := opening n b w addr r d + inputTraffic n b M p addr + c
   have e := (compiled o N).1
-  obtain ⟨ea,ec,_,hlo,hhi⟩ := reserveTape_spec e hr α
-  have cp : a.2.2 ≤ writerFee n addr (tapeWidth n d) d (d*n*r) := by
-    have hs := (space e.tree hr).1
-    rw [length_eq] at hs
-    exact (writeTape_spec addr f (snapshot_fits o v e)).2.2.2.trans_le (writerFee_mono _ _ _ _ hs)
   have hq (q : ℕ) (h : q.Prime) (hg : q.Coprime (divisors d o.vertices (boards 0 o v)))
       (hw : Nat.clog 2 q ≤ b) : (u q h).1 = (z : ZMod q).val ∧ (u q h).2 ≤ C := by
     let : Fact q.Prime := ⟨h⟩
@@ -120,19 +179,14 @@ theorem solve_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) 
     obtain ⟨hh,hf,ht⟩ := modelOpen_spec e hb w addr hr hg
     obtain ⟨hv,hc⟩ := hu q h hb _ hf hh
     exact ⟨hv,Nat.add_le_add (Nat.add_le_add_right ht _) hc⟩
-  obtain ⟨es,cs⟩ := save_spec o N hr hp
-  obtain ⟨eg,cg⟩ := form_spec A e.tree
+  obtain ⟨eg,ev,ea,ej,hlo,_,hprep⟩ := prepareHost_spec A α o N hr hp M p
   obtain ⟨ez,cz⟩ := screened_le σ 0 e M p u z C hz hq
-  obtain ⟨hi,_,hf⟩ := seedWorkspace_spec B s.2.1
-  have cf : (seedWorkspace B s.2.1).2 ≤ fillFee B addr (d*n*r+Shared.capacity n r) :=
-    hf.trans_le (Nat.add_le_add_right (Nat.add_le_add_left (Nat.mul_le_mul_right _ hhi) _) _)
   let D := divisors d o.vertices (boards 0 o v)
-  have hwork := oracle_refines e w addr M p query s.2.1.val hlo
+  let seed := (prepareHost A α o N M p).seed
+  have hwork := oracle_refines e w addr M p query seed.size hlo
   have he := (Radix.PrimeTape.generateTape_spec σ (max 1 D) (Nat.lt_of_succ_le (le_max_left _ _))
-    b (WordSieve.wide n M p) (WordSieve.bound n M p) hwork
-    (w := (seedWorkspace B s.2.1).1) hi).1
-  have hprep := Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add cs cg) cp) ec.le) cf
-  simp only [solve,prepareRun,es,eg,ea]
+    b (WordSieve.wide n M p) (WordSieve.bound n M p) hwork (w := seed) rfl).1
+  simp only [solve,prepareRun,eg,ev,ea,ej]
   exact ⟨(congrArg Prod.fst he).trans ez,
     Nat.add_le_add hprep ((congrArg Prod.snd he).trans_le (Nat.add_le_add_right cz _))⟩
 

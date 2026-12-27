@@ -54,7 +54,7 @@ theorem prepared_width (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin 
   have e := (compiled o N).1
   have hd : 0 < D := (capture_bounds 0 e.tree).1
   have he : (prepareRun A α o N M p query).divisor = D := by
-    simp only [prepareRun,(save_spec o N hr hp).1,(form_spec A e.tree).1,D,boards,v]
+    simp only [prepareRun,prepareHost,(save_spec o N hr hp).1,(form_spec A e.tree).1,D,boards,v]
   dsimp only
   rw [he,max_eq_right hd,(σ.spec D _).1]
   intro q hq

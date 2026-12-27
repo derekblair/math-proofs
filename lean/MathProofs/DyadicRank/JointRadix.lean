@@ -5,7 +5,7 @@ screened primes. The feed opens the host once. The modulus product
 is outside the map over the coordinates, even for an empty family. -/
 noncomputable section
 namespace DyadicRank.Radix.Joint
-open PrimeTape
+open PrimeTape (Entry)
 variable {I W : Type} {b k : ℕ}
 
 structure Reply (I W : Type) where

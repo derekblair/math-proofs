@@ -4,6 +4,7 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.prepareHost_spec
 #print axioms DyadicRank.Radix.Joint.scan_width
 #print axioms DyadicRank.Radix.Joint.restart
 #print axioms DyadicRank.Radix.Joint.cut_width
