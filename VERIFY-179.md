@@ -1,8 +1,53 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 61 · PARTIAL · Lean UNVERIFIED.** The new written arguments and Lean source remove twelve long-row combinations, ten of which were already excluded externally. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
+**Tranche 62 · PARTIAL · Lean UNVERIFIED.** The written arguments and Lean source remove five more long-row combinations. The remaining counts are 1,436 in source or 1,429 with the separate external exclusions. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-61) · [Checks](preprints/erdos151-h13/checks/README.md#private-groups-at-seven-and-eight-blanks)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-62) · [Checks](preprints/erdos151-h13/checks/README.md#row-unions-and-full-private-groups)
+
+## Tranche 62 (2026-12-27)
+
+The initial fetch and fast-forward check found a clean worktree at `08a81d94b59f`. No Lean invocation, build, installation or PDF render ran on xanthe. Eight new modules and three revised modules await fresh verification on bakkie.
+
+### Row unions and full private groups
+
+Let E = s + 2t + p − 68, with s incidences, t blanks and p private vertices. The filter argument m is the degree sum 2e.
+
+* At (e,E) = (126,7), `e71667362` strengthens [the bound on doubles missing the triples](lean/MathProofs/Erdos151/RamseyMissedSeven.lean) to two. Any such double would give at most forty incidences. At 44 incidences the [cover](lean/MathProofs/Erdos151/RamseySevenLimit.lean) needs two nonempty blocks. In `66e454320` the [choice of sides](lean/MathProofs/Erdos151/RamseyCrowdedSides.lean) gives a pair of rows sharing at least four triples, [one seeing at most one other triple](lean/MathProofs/Erdos151/RamseyCrowdedNeighbors.lean).
+* `7c16fd0f5` uses the [order-28 restoration](lean/MathProofs/Erdos151/RamseyRowUnion.lean) to show that [at least four of six spare units](lean/MathProofs/Erdos151/RamseyUnionSpare.lean) occur in the union of the two rows. A shared triple sees none of that union and needs five units of deficit among its neighbors. It must see at least two triples. `b446cb823` combines the bounds in [RamseyNoSeven126](lean/MathProofs/Erdos151/RamseyNoSeven126.lean), eliminating (t,p,s) = (5,21,44), (6,19,44), (7,17,44) and (8,15,44).
+* At (t,p,s) = (4,24,39), `a8c0fdc8a` and `c4cea40eb` give [w ≤ 24 + 4q](lean/MathProofs/Erdos151/RamseyFullTripleWeight.lean). Through 128 edges equality forces 24 row contacts and R = 0. [Each private vertex meets at most one blank](lean/MathProofs/Erdos151/RamseyEightRepeats.lean), so [the deficient neighbors cost at least eight units](lean/MathProofs/Erdos151/RamseyFullBlankDeficit.lean) outside the positive support, where only six are available. The new removal is at 128 edges.
+* `83a2a2c38` applies both restrictions in [RamseyRowUnionTests](lean/MathProofs/Erdos151/RamseyRowUnionTests.lean). For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_row_unions` assumes `GapPocketTest`, `MarkSums.SparseAfterRowUnions`, `MarkSums.EndpointTest 131 MarkSums.pairLoad131` and `MarkSums.EndpointTest 132 MarkSums.deep132`.
+
+| Edges | Tranche 61 | Removed | Tranche 62 | With §§263–264 |
+| ---: | ---: | ---: | ---: | ---: |
+| 126 | 417 | 4 | 413 | 411 |
+| 127 | 404 | 0 | 404 | 402 |
+| 128 | 318 | 1 | 317 | 315 |
+| 129 | 206 | 0 | 206 | 205 |
+| 130 | 96 | 0 | 96 | 96 |
+| Total | 1,441 | 5 | 1,436 | 1,429 |
+
+These counts give necessary conditions only. None of the five removals overlaps the seven external exclusions at eight blanks, fifteen private vertices and fewer than 42 incidences. Both short-row searches in §255 remain external. The 131- and 132-edge tests still have 31 and three combinations, or 28 and three with external exclusions.
+
+### Tranche 62 replay evidence
+
+Fourteen Python checks passed in the [checks directory](preprints/erdos151-h13/checks/README.md#row-unions-and-full-private-groups) under Python 3.14.4 with `-IB` and assertions enabled. The SHA-256 of stdout from `python3 -IB row_unions.py` was `257625ef5447ad86ee834fe5c81c46ad4f60a76b2400347cc272361cf6d6c3de`.
+
+The [new replay](preprints/erdos151-h13/checks/row_unions.py) in `6c874bace` checks 4,680 allocations, 3,040 two-block graphs and 156 counterexamples to the local neighbor conclusion if one block is empty. It checks all 57 pairs of an edge set and a spare amount that pass the relaxed restoration inequality. On six vertices it checks 5,789 triangle-free graphs and 19,867 graphs with admissible charge assignments. All three nonzero charge totals have maximum ordered weight 28. The script checks 48 local payments and 24 allowed assignments to a full group, then compares the exact sets from direct and staged inventory calculations. Lean imports no replay data.
+
+All thirteen earlier stdout digests matched their records. The programs were `blank_partitions.py`, `triple_partitions.py`, `deficient_blanks.py`, `six_floor.py`, `two_triples.py`, `four_units.py`, `forty_slots.py`, `forty_cost.py`, `forty126.py`, `rounded.py`, `complementary_triples.py`, `eight_private.py` and `low_pairs.py`. See the [tranche 61 evidence](#tranche-61-replay-evidence).
+
+### Pending coordinator verification for tranche 62
+
+**Lean UNVERIFIED.** Static checks of 1,981 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in all eleven changed modules. No new `decide +kernel` proofs were added. The target `MathProofs.Erdos151.RamseyRowUnionTests` reaches 1,936 family modules including all eleven changes and Block20E44.
+
+On bakkie use one fresh build per worktree at the project pins with Lean `-M49152`. Include the new layer target, Block20E44, the [other targets](#pending-coordinator-verification-for-tranche-54) and the [preceding audit](#pending-coordinator-verification-for-tranche-61). Retain logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+* Under `Erdos151.MarkSums.TripleBlocks` check `SevenExcess.missed_bound`, `SevenExcess.exception`, `SevenExcess.cover`, `SevenExcess.ceiling`, `crowded_sides`, `Crowded.light`, `Crowded.rows`, `common_isolated`, `row_complement`, `ten_cut`, `union_spare`, `shared_neighbors` and `no_seven126`.
+* Under `Erdos151.MarkSums` check `EightBlanks.private_neighbors`, `EightBlanks.repeat_three`, `full_triple_weight`, `full_private_degree`, `full_blank_deficit`, `four_full39` and `SparseAfterRowUnions.reduce`. Check `Erdos151.bound_from_row_unions` with all four hypotheses.
+
+### Tranche 62 manuscripts
+
+`45dde8e97` adds §§342–349, `6430d398d` adds the proofs to the supplement and `70d327bf2` updates the index, proof map and replay instructions. Static checks found 173 page blocks, consecutive §§1–349, 32 consistent tables and seven references. The supplement has balanced braces, environments and math delimiters with 25 references resolving among eleven labels. All 97 local links on added lines resolve, including 42 section anchors. Both PDFs remain at the [coordinator versions through §273](#tranche-54-manuscripts). Both PDF builds, page fit and glyph checks are pending on bakkie.
 
 ## Tranche 61 (2026-12-27)
 
