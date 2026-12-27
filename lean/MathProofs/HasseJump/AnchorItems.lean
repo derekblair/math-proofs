@@ -36,14 +36,16 @@ theorem row_at (e : E) :
     (F.request r p T).2.2.2.getD (r e).val (0,0,0) = F.row e := by
   have h : (r e).val < (F.request r p T).2.2.2.length := by simp [request]
   rw [List.getD_eq_getElem _ _ h]
-  simp [request]
+  simp only [request,List.getElem_map,List.getElem_finRange]
+  exact congrArg F.row (r.symm_apply_apply e)
 
 theorem window_at (e : E) :
     window (F.data r p T) (K + (r e).val) = ((F.src e).val,F.upper e) := by
   have h : (r e).val < (F.data r p T).2.1.length := by simp [data,expand,request]
   rw [window,show (F.data r p T).1 = K from rfl,Nat.add_sub_cancel_left,
     List.getD_eq_getElem _ _ h]
-  simp [data,expand,request,row]
+  simp only [data,expand,request,List.getElem_map,List.getElem_finRange]
+  exact congrArg (fun j => ((F.src j).val,F.upper j)) (r.symm_apply_apply e)
 
 theorem exit_iff (h : F.Forward) (e : E) (j : Fin K) :
     (F.src e).val < j.val ∧ F.upper e = j.val ↔ F.dst e = some j := by
@@ -95,7 +97,8 @@ theorem padding_at (i : Fin K) :
   | succ j =>
     rw [padding_eq,ite_eq_right (Nat.succ_ne_zero j),ite_eq_right (Nat.succ_ne_zero j),
       sub_zero,Nat.add_sub_cancel,F.beta_eq r p T hi,
-      F.beta_eq r p T (Nat.lt_of_succ_lt hi),pad]
+      F.beta_eq r p T (Nat.lt_of_succ_lt hi)]
+    rfl
 
 end Family
 end HasseJump.AnchorOrder

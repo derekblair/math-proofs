@@ -24,8 +24,7 @@ theorem index_bijective : Function.Bijective (F.index r p T) := by
   · intro i
     by_cases h : i.val < K
     · exact ⟨.inl ⟨i.val,h⟩,Fin.ext rfl⟩
-    · have bound := i.isLt
-      rw [cutoff_data] at bound
+    · have bound : i.val < K + m := lt_of_lt_of_eq i.isLt (F.cutoff_data r p T)
       obtain ⟨e,he⟩ := r.surjective ⟨i.val-K,by omega⟩
       refine ⟨.inr e,Fin.ext ?_⟩
       change K + (r e).val = i.val

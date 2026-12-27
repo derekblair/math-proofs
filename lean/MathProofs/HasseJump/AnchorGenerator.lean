@@ -30,7 +30,8 @@ theorem core_iff (h : F.Forward) (a b : Fin K ⊕ E) :
     (F.index r p T (.inr e)).isLt
   rcases a with i|e <;> rcases b with j|f
   · change arc (F.data r p T) i.val j.val = true ↔ i.val + 1 = j.val
-    simp [arc,start]
+    rw [arc,start,decide_eq_true i.isLt,Bool.cond_true,decide_eq_true j.isLt,
+      Bool.cond_true,decide_eq_true_eq]
   · change arc (F.data r p T) i.val (K + (r f).val) = true ↔ F.src f = i
     rw [arc,start,decide_eq_true i.isLt,Bool.cond_true,decide_eq_false (low f),
       Bool.cond_false,decide_eq_true (high f),Bool.true_and,window_at,decide_eq_true_eq]
@@ -41,7 +42,9 @@ theorem core_iff (h : F.Forward) (a b : Fin K ⊕ E) :
       decide_eq_true_eq,decide_eq_true_eq]
     exact F.exit_iff h e j
   · change arc (F.data r p T) (K + (r e).val) (K + (r f).val) = true ↔ False
-    simp [arc,start,low,high]
+    rw [arc,start,decide_eq_false (low e),Bool.cond_false,decide_eq_true (high e),
+      Bool.cond_true,decide_eq_false (low f)]
+    simp
 
 variable [Fintype E]
 

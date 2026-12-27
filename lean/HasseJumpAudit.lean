@@ -1164,6 +1164,209 @@ example (M : CostModel) : PTS M AnchorOrder.build := AnchorOrder.pts_build
 
 end PairForestChecks
 
+/-! ### Tranche 52. Label transport, prime scan and batched replies (unverified) -/
+
+section AnchorBatchChecks
+open HasseJump.AnchorOrder
+
+#check HasseJump.AnchorOrder.Fiber
+#check HasseJump.AnchorOrder.fiber_card
+#check HasseJump.AnchorOrder.owner_valid
+#check HasseJump.AnchorOrder.address
+#check HasseJump.AnchorOrder.address_bijective
+#check HasseJump.AnchorOrder.Family.Forward
+#check HasseJump.AnchorOrder.Family.upper
+#check HasseJump.AnchorOrder.Family.row
+#check HasseJump.AnchorOrder.Family.request
+#check HasseJump.AnchorOrder.Family.data
+#check HasseJump.AnchorOrder.Family.cutoff_data
+#check HasseJump.AnchorOrder.Family.row_at
+#check HasseJump.AnchorOrder.Family.window_at
+#check HasseJump.AnchorOrder.Family.exit_iff
+#check HasseJump.AnchorOrder.Family.cumulative
+#check HasseJump.AnchorOrder.Family.pad
+#check HasseJump.AnchorOrder.Family.beta_eq
+#check HasseJump.AnchorOrder.Family.padding_at
+#check HasseJump.AnchorOrder.Family.index
+#check HasseJump.AnchorOrder.Family.index_bijective
+#check HasseJump.AnchorOrder.Family.key
+#check HasseJump.AnchorOrder.Family.children
+#check HasseJump.AnchorOrder.Family.Label
+#check HasseJump.AnchorOrder.Family.fiber_size
+#check HasseJump.AnchorOrder.Family.slots
+#check HasseJump.AnchorOrder.Family.labels
+#check HasseJump.AnchorOrder.Family.label_card
+#check HasseJump.AnchorOrder.no_leaf_target
+#check HasseJump.AnchorOrder.Family.core
+#check HasseJump.AnchorOrder.Family.core_iff
+#check HasseJump.AnchorOrder.Family.generator
+#check HasseJump.AnchorOrder.Family.leaf_owner
+#check HasseJump.AnchorOrder.Family.generator_iff
+#check HasseJump.AnchorOrder.numberingsEquiv
+#check HasseJump.AnchorOrder.Family.lifted
+#check HasseJump.AnchorOrder.Family.lifted_param
+#check HasseJump.AnchorOrder.Family.lifted_size
+#check HasseJump.AnchorOrder.Family.transport
+#check HasseJump.AnchorOrder.Family.lifted_count
+#check HasseJump.AnchorOrder.Family.independent
+#check HasseJump.AnchorOrder.scan
+#check HasseJump.AnchorOrder.mem_scan
+#check HasseJump.AnchorOrder.scan_nodup
+#check HasseJump.AnchorOrder.scan_length
+#check HasseJump.AnchorOrder.selected
+#check HasseJump.AnchorOrder.selected_spec
+#check HasseJump.AnchorOrder.pts_scan
+#check HasseJump.power_within
+#check HasseJump.AnchorOrder.Batch
+#check HasseJump.AnchorOrder.Calls
+#check HasseJump.AnchorOrder.Batch.line
+#check HasseJump.AnchorOrder.Batch.emit
+#check HasseJump.AnchorOrder.Batch.calls
+#check HasseJump.AnchorOrder.Batch.length_calls
+#check HasseJump.AnchorOrder.Batch.get_calls
+#check HasseJump.AnchorOrder.Batch.pts_line
+#check HasseJump.AnchorOrder.Batch.pts_emit
+#check HasseJump.AnchorOrder.Batch.budget
+#check HasseJump.AnchorOrder.Batch.calls_time
+#check HasseJump.AnchorOrder.Batch.problem
+#check HasseJump.AnchorOrder.Batch.calls_fpt
+#check HasseJump.AnchorOrder.Family.packet
+#check HasseJump.AnchorOrder.Family.packet_length
+#check HasseJump.AnchorOrder.Family.packet_at
+#check HasseJump.AnchorOrder.Family.upper_le
+#check HasseJump.AnchorOrder.Family.packet_size
+#check HasseJump.AnchorOrder.Four
+#check HasseJump.AnchorOrder.fours
+#check HasseJump.AnchorOrder.countFour
+#check HasseJump.AnchorOrder.Batch.Tagged
+#check HasseJump.AnchorOrder.Batch.tagged
+#check HasseJump.AnchorOrder.Batch.requests
+#check HasseJump.AnchorOrder.Batch.requests_time
+#check HasseJump.AnchorOrder.Batch.request_param
+#check HasseJump.AnchorOrder.Batch.request_size
+#check HasseJump.AnchorOrder.Batch.reply
+#check HasseJump.AnchorOrder.Batch.answers
+#check HasseJump.AnchorOrder.Batch.answers_eq
+#check HasseJump.AnchorOrder.Batch.counting
+#check HasseJump.AnchorOrder.Batch.answers_fpt
+#check HasseJump.Clique.Slots.Syntax.Shortcut.power_time
+#check HasseJump.AnchorOrder.build_count
+#check HasseJump.AnchorOrder.query_spec
+#check HasseTreedepth.Param.pt_isPrimeB
+
+#print axioms HasseJump.AnchorOrder.Fiber
+#print axioms HasseJump.AnchorOrder.fiber_card
+#print axioms HasseJump.AnchorOrder.owner_valid
+#print axioms HasseJump.AnchorOrder.address
+#print axioms HasseJump.AnchorOrder.address_bijective
+#print axioms HasseJump.AnchorOrder.Family.Forward
+#print axioms HasseJump.AnchorOrder.Family.upper
+#print axioms HasseJump.AnchorOrder.Family.row
+#print axioms HasseJump.AnchorOrder.Family.request
+#print axioms HasseJump.AnchorOrder.Family.data
+#print axioms HasseJump.AnchorOrder.Family.cutoff_data
+#print axioms HasseJump.AnchorOrder.Family.row_at
+#print axioms HasseJump.AnchorOrder.Family.window_at
+#print axioms HasseJump.AnchorOrder.Family.exit_iff
+#print axioms HasseJump.AnchorOrder.Family.cumulative
+#print axioms HasseJump.AnchorOrder.Family.pad
+#print axioms HasseJump.AnchorOrder.Family.beta_eq
+#print axioms HasseJump.AnchorOrder.Family.padding_at
+#print axioms HasseJump.AnchorOrder.Family.index
+#print axioms HasseJump.AnchorOrder.Family.index_bijective
+#print axioms HasseJump.AnchorOrder.Family.key
+#print axioms HasseJump.AnchorOrder.Family.children
+#print axioms HasseJump.AnchorOrder.Family.Label
+#print axioms HasseJump.AnchorOrder.Family.fiber_size
+#print axioms HasseJump.AnchorOrder.Family.slots
+#print axioms HasseJump.AnchorOrder.Family.labels
+#print axioms HasseJump.AnchorOrder.Family.label_card
+#print axioms HasseJump.AnchorOrder.no_leaf_target
+#print axioms HasseJump.AnchorOrder.Family.core
+#print axioms HasseJump.AnchorOrder.Family.core_iff
+#print axioms HasseJump.AnchorOrder.Family.generator
+#print axioms HasseJump.AnchorOrder.Family.leaf_owner
+#print axioms HasseJump.AnchorOrder.Family.generator_iff
+#print axioms HasseJump.AnchorOrder.numberingsEquiv
+#print axioms HasseJump.AnchorOrder.Family.lifted
+#print axioms HasseJump.AnchorOrder.Family.lifted_param
+#print axioms HasseJump.AnchorOrder.Family.lifted_size
+#print axioms HasseJump.AnchorOrder.Family.transport
+#print axioms HasseJump.AnchorOrder.Family.lifted_count
+#print axioms HasseJump.AnchorOrder.Family.independent
+#print axioms HasseJump.AnchorOrder.scan
+#print axioms HasseJump.AnchorOrder.mem_scan
+#print axioms HasseJump.AnchorOrder.scan_nodup
+#print axioms HasseJump.AnchorOrder.scan_length
+#print axioms HasseJump.AnchorOrder.selected
+#print axioms HasseJump.AnchorOrder.selected_spec
+#print axioms HasseJump.AnchorOrder.pts_scan
+#print axioms HasseJump.power_within
+#print axioms HasseJump.AnchorOrder.Batch
+#print axioms HasseJump.AnchorOrder.Calls
+#print axioms HasseJump.AnchorOrder.Batch.line
+#print axioms HasseJump.AnchorOrder.Batch.emit
+#print axioms HasseJump.AnchorOrder.Batch.calls
+#print axioms HasseJump.AnchorOrder.Batch.length_calls
+#print axioms HasseJump.AnchorOrder.Batch.get_calls
+#print axioms HasseJump.AnchorOrder.Batch.pts_line
+#print axioms HasseJump.AnchorOrder.Batch.pts_emit
+#print axioms HasseJump.AnchorOrder.Batch.budget
+#print axioms HasseJump.AnchorOrder.Batch.calls_time
+#print axioms HasseJump.AnchorOrder.Batch.problem
+#print axioms HasseJump.AnchorOrder.Batch.calls_fpt
+#print axioms HasseJump.AnchorOrder.Family.packet
+#print axioms HasseJump.AnchorOrder.Family.packet_length
+#print axioms HasseJump.AnchorOrder.Family.packet_at
+#print axioms HasseJump.AnchorOrder.Family.upper_le
+#print axioms HasseJump.AnchorOrder.Family.packet_size
+#print axioms HasseJump.AnchorOrder.Four
+#print axioms HasseJump.AnchorOrder.fours
+#print axioms HasseJump.AnchorOrder.countFour
+#print axioms HasseJump.AnchorOrder.Batch.Tagged
+#print axioms HasseJump.AnchorOrder.Batch.tagged
+#print axioms HasseJump.AnchorOrder.Batch.requests
+#print axioms HasseJump.AnchorOrder.Batch.requests_time
+#print axioms HasseJump.AnchorOrder.Batch.request_param
+#print axioms HasseJump.AnchorOrder.Batch.request_size
+#print axioms HasseJump.AnchorOrder.Batch.reply
+#print axioms HasseJump.AnchorOrder.Batch.answers
+#print axioms HasseJump.AnchorOrder.Batch.answers_eq
+#print axioms HasseJump.AnchorOrder.Batch.counting
+#print axioms HasseJump.AnchorOrder.Batch.answers_fpt
+#print axioms HasseJump.Clique.Slots.Syntax.Shortcut.power_time
+#print axioms HasseJump.AnchorOrder.build_count
+#print axioms HasseJump.AnchorOrder.query_spec
+#print axioms HasseTreedepth.Param.pt_isPrimeB
+
+example {K m : ℕ} {E : Type} [Fintype E] (F : Family K E) (r : E ≃ Fin m)
+    (p T : ℕ) (h : F.Forward) :
+    (F.lifted r p T).val.1.code.N = 2 * Fintype.card (F.Label p T) ∧
+    Modulator.countTarget (F.lifted r p T) = Nat.card (Numberings (F.generator p T)) :=
+  ⟨F.lifted_size r p T,F.lifted_count r p T h⟩
+
+example (M : CostModel) : FPTComputable M Batch.problem Batch.calls :=
+  Batch.calls_fpt
+
+example (M : CostModel) (h : FPTComputable M fours countFour) :
+    FPTComputable M Batch.counting Batch.answers := Batch.answers_fpt h
+
+#eval show IO Unit from do
+  let F : Family 2 (Fin 3) :=
+    ⟨fun _ => 0,fun i => if i.val < 2 then some 1 else none,
+      fun i => if i.val < 2 then 2 else 1⟩
+  let w := F.request (Equiv.refl _) 5 1
+  unless w == (2,5,1,[(0,1,2),(0,1,2),(0,2,1)]) do
+    throw (IO.userError "item multiplicity or sink sentinel")
+  unless (expand w).2.2 == [0,0,0,2,3] && AnchorOrder.size (expand w) == 10 do
+    throw (IO.userError "owner fibres")
+  unless AnchorOrder.scan 1 2 == [2] && AnchorOrder.scan 4 16 == [5,7,11,13] &&
+      AnchorOrder.scan 5 5 == [] && selected 2 4 0 == 5 && selected 2 4 1 == 7 do
+    throw (IO.userError "inclusive prime scan")
+  IO.println "duplicate items, finite and sink exits, dummy and private fibres, first two primes"
+
+end AnchorBatchChecks
+
 section ModulatorChecks
 open HasseJump.Modulator
 
