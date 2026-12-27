@@ -15,9 +15,9 @@ import re
 # Only these named definitions are in the expression language below.
 # Section variables r become explicit parameters at the call sites.
 FLOWS = {
-    "UnaryFlow": "moveRun moveAll forkAll transferRun peekRun copyAll dropAll cmpFlow times "
+    "UnaryFlow": "moveRun moveAll forkAll transferRun peekRun copyAll dropAll dropRun cmpFlow times "
                  "transferAll nth bumpFlow",
-    "Odometer": "borrow refill decrement sweep",
+    "Odometer": "borrow refill decrement sweep start",
     "OffsetSweep": "guard",
     "OrderFilter": "countBit visit scan step pairs ordered",
     "CoreOrders": "orderSweep",
@@ -42,7 +42,9 @@ FLOWS = {
 }
 CODES = {
     "PointReader": "bitCode flagCode",
-    "UnaryFlow": "put drop runCode allCode forkCode dropAllCode cmpCode timesCode peekCode",
+    "UnaryFlow": "put drop runCode allCode forkCode dropAllCode dropRunCode cmpCode timesCode peekCode",
+    "MinorSweep": "topCode",
+    "MinorBuild": "onesCode",
     "Odometer": "zeroTop unitTop running",
     "OffsetSweep": "popCode",
     "OrderFilter": "emptyCode",
@@ -63,7 +65,8 @@ def definitions(extra=()):
                     rf"^(?:private )?def {name}\b([^\n]*?) :=(.*(?:\n  .*)*)", source(module), re.M)
                 params = re.findall(r"\(([\w' ]+) : ", args)
                 if re.search(r"\br\b", body) and module in (
-                        "CensusFlow", "CoverFlow", "OrderLoop", "GridSize"):
+                        "CensusFlow", "CoverFlow", "OrderLoop", "GridSize", "GridLayout",
+                        "MinorBuild", "MinorSweep", "Determinant"):
                     params.insert(0, "r")
                 assert name not in result
                 result[name] = (" ".join(params).split(), body.strip(), group is CODES)
@@ -80,7 +83,7 @@ def layout(key):
 
 
 def tokens(text):
-    return re.findall(r"[\w'.]+|:=|=>|==|\S", text)[::-1]
+    return re.findall(r"[\w'.]+|:=|=>|==|!=|\S", text)[::-1]
 
 
 def parse_code(text, env):
@@ -113,8 +116,9 @@ def parse_code(text, env):
         if op == ".halt":
             return op,
         if op == "res":
-            assert env["res"] == "isEq"
-            return value() == ".eq"
+            test, target = env["res"]
+            assert test in ("==", "!=") and target in (".eq", ".lt", ".gt")
+            return (value() == target) == (test == "==")
         if op == ".body":
             consume("entry")
             return op
@@ -170,6 +174,10 @@ def program(entry, *, extra=(), primitives=(), arguments=()):
             if word in defs and not defs[word][0]:
                 return expand(word, [])
             if word.startswith("u."):
+                if isinstance(env["u"], tuple):
+                    kind, registers = env["u"]
+                    assert kind == "alu"
+                    return registers(word[1:])
                 return env["u"][word[2:]]
             return {"unit": unit, "loop": loop, "layout": layout, ".nop": (".nop",),
                     "true": True, "false": False}.get(word, word)
@@ -177,11 +185,12 @@ def program(entry, *, extra=(), primitives=(), arguments=()):
         def call():
             op = stream.pop()
             if op == "·":
-                assert stream.pop() == "==" and stream.pop() == ".eq"
-                return "isEq"
+                return stream.pop(), stream.pop()
             if op == "r" and stream[-1] == "∘":
                 stream.pop()
                 projection = stream.pop()
+                if projection == "Reg.det":
+                    return lambda key: env["r"](".det" + key)
                 common = {".width", ".table", ".core"}
                 if projection == "cenReg":
                     common.update({".word", ".size", ".census"})
@@ -191,7 +200,7 @@ def program(entry, *, extra=(), primitives=(), arguments=()):
                 return lambda key: env["r"](key if key in common else prefix+key)
             if op in ("r", "ρ", "loop"):
                 return env.get(op, loop)(atom())
-            if op in (".work", ".cover", ".grid"):
+            if op in (".work", ".cover", ".grid", ".det"):
                 return op + atom()
             if op == "slot":
                 return "slot." + atom().lstrip(".")
@@ -202,6 +211,7 @@ def program(entry, *, extra=(), primitives=(), arguments=()):
             if op in defs:
                 return expand(op, [atom() for _ in defs[op][0]])
             arity = {".seq": 2, ".test": 3, ".loop": 2, "askTable": 6, "mulFlow": 1,
+                     "readFlow": 1, "negFlow": 1, "tbl": 1, "alu": 1, "ptbl": 1,
                      "addFlow": 1, "gridMask": 1, "widthF": 1, "pairedReconstruction": 1}
             return op, *(atom() for _ in range(arity[op]))
 
