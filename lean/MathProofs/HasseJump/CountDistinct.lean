@@ -78,7 +78,7 @@ theorem pts_keep {M : CostModel} (test : PTS M fun q : A × A => same q.1 q.2) :
     have h := csize_append (l.take j) (l.drop j)
     rw [List.take_append_drop] at h
     exact Nat.le_of_succ_le_succ
-      ((Nat.add_le_add_left (one_le_csize (l.drop j)) _).trans_eq h.symm)
+      ((Nat.add_le_add_left (one_le_csize (l.drop j)) (csize (l.take j))).trans_eq h.symm)
   exact (fold_size same (t.reverse.take i)).trans (takeSize t.reverse i)
 
 end HasseJump.CountProgram.Distinct

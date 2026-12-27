@@ -126,9 +126,8 @@ theorem matching_iff (S : Arcs (Fin n)) :
 private theorem bits_eq (S : Arcs (Fin n)) (b : List (Fin n)) (f : Fin n → ℕ) :
     bits (b.map (number n)) (codeL b f) ((edges S).map indices) = stateOf S b f := by
   have head (x : Fin n) :
-      (((edges S).map indices).any fun e => decide (e.2 = number n x)) =
-        decide (∃ y, S y x = true) := by
-    apply Bool.eq_iff_iff.mpr
+      (((edges S).map indices).any fun e => decide (e.2 = number n x)) = true ↔
+        ∃ y, S y x = true := by
     simp only [List.any_eq_true,decide_eq_true_eq]
     constructor
     · rintro ⟨u,m,h⟩
@@ -139,9 +138,8 @@ private theorem bits_eq (S : Arcs (Fin n)) (b : List (Fin n)) (f : Fin n → ℕ
     · rintro ⟨i,h⟩
       exact ⟨indices (i,x),List.mem_map_of_mem ((mem_edges S (i,x)).mpr h),rfl⟩
   have tail (x : Fin n) :
-      (((edges S).map indices).any fun e => decide (e.1 = number n x)) =
-        decide (∃ y, S x y = true) := by
-    apply Bool.eq_iff_iff.mpr
+      (((edges S).map indices).any fun e => decide (e.1 = number n x)) = true ↔
+        ∃ y, S x y = true := by
     simp only [List.any_eq_true,decide_eq_true_eq]
     constructor
     · rintro ⟨u,m,h⟩
@@ -151,7 +149,18 @@ private theorem bits_eq (S : Arcs (Fin n)) (b : List (Fin n)) (f : Fin n → ℕ
       exact ⟨j,(mem_edges S _).mp a⟩
     · rintro ⟨j,h⟩
       exact ⟨indices (x,j),List.mem_map_of_mem ((mem_edges S (x,j)).mpr h),rfl⟩
-  simp only [bits,List.map_map,Function.comp_def,head,tail,stateOf,inBits,outBits]
+  rw [bits,stateOf,State.mk.injEq]
+  refine ⟨rfl,?_,?_⟩
+  · rw [inBits,List.map_map]
+    apply List.map_congr_left
+    intro x _
+    apply Bool.eq_iff_iff.mpr
+    simpa only [Function.comp_apply,decide_eq_true_eq] using head x
+  · rw [outBits,List.map_map]
+    apply List.map_congr_left
+    intro x _
+    apply Bool.eq_iff_iff.mpr
+    simpa only [Function.comp_apply,decide_eq_true_eq] using tail x
 
 variable (E : Arcs (Fin n)) (b : List (Fin n)) (nd : b.Nodup)
   (sub : endsOf E ⊆ b.toFinset) (f : Fin n → ℕ)
