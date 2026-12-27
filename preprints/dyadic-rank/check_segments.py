@@ -67,6 +67,44 @@ def unpack(addr, bits, z):
     return ('const', 'add', 'mul')[op], j, a, b, u, v
 
 
+def restore(adj, frame, plus, multiply):
+    op, j, a, b, u, v = frame
+    g, adj[j] = adj[j], 0
+    if op != 'const':
+        adj[a] = plus(adj[a], g if op == 'add' else multiply(v, g))
+        adj[b] = plus(adj[b], g if op == 'add' else multiply(u, g))
+
+
+def check_aliases():
+    """Compare every three-register read/write pattern with a transposed Jacobian."""
+    checked = 0
+    ids = range(3)
+    addr = c(len(ids))
+    for q in (2, 3):
+        bits = c(q)
+        plus, times = field_words(bits, q)
+
+        def multiply(x, y):
+            return times(x, bits, y)
+
+        files = list(product(range(q), repeat=3))
+        for j, a, b in product(ids, repeat=3):
+            for values, old in product(files, repeat=2):
+                for op in ('add', 'mul'):
+                    u, v = (values[a], values[b]) if op == 'mul' else (0, 0)
+                    z = pack(addr, bits, op, j, a, b, u, v)
+                    adj = list(old)
+                    restore(adj, unpack(addr, bits, z), plus, multiply)
+                    for i in ids:
+                        deriv = (i == a)*(v if op == 'mul' else 1)
+                        deriv += (i == b)*(u if op == 'mul' else 1)
+                        expected = (i != j)*old[i] + old[j]*deriv
+                        assert adj[i] == expected % q
+                    checked += 1
+    assert checked == 2*3**3*(2**6+3**6)
+    print('aliased register updates', checked)
+
+
 class Schedule:
     def __init__(self, graph, p, stats):
         n = len(graph)
@@ -154,13 +192,9 @@ class Schedule:
                 pos = index
                 seen, z = self.frames[pos]
                 assert seen is marker
-                op, j, a, b, u, v = unpack(addr, bits, z)
+                restore(adj, unpack(addr, bits, z), plus, multiply)
                 pops += 1
                 fee += 6*reg+frame
-                g, adj[j] = adj[j], 0
-                if op != 'const':
-                    adj[a] = plus(adj[a], g if op == 'add' else multiply(v, g))
-                    adj[b] = plus(adj[b], g if op == 'add' else multiply(u, g))
             assert not any(adj[base:])
         assert pushes == pops == self.instructions
         assert regs[:base] == values
@@ -237,6 +271,7 @@ def exhaustive():
 
 
 def main():
+    check_aliases()
     for name, inputs in [('previous', chain(cases(), more_cases())), ('stress', stress())]:
         stats = Counter()
         for case in inputs:
