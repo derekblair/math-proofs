@@ -96,7 +96,7 @@ theorem five_blank_edges (h : Rows A L) (five : (blank L).card = 5)
       have u : v ∈ D \ B := mem_sdiff.mpr ⟨m,fun k => (mem_neighbors.mp k).2.ne rfl⟩
       exact insert_subset u (insert_subset i (singleton_subset_iff.mpr j))
     have := card_le_card more
-    rw [card_insert_of_notMem (by simp [vx,vy]),card_pair_eq_two_iff.mpr e.ne] at this
+    rw [card_insert_of_notMem (show v ∉ ({x,y} : Finset Point) by simp [vx,vy]),card_pair_eq_two_iff.mpr e.ne] at this
     omega
   obtain ⟨small,ind⟩ := h.private_part a
   obtain ⟨x,i,y,j,no⟩ := shared_contact small (blank_disjoint L a) ind full five sub left right

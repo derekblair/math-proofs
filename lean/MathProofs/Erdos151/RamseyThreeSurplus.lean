@@ -23,7 +23,7 @@ theorem three_surplus (h : Rows A L) (s : (∑ x, (L x).card) = 39)
     obtain ⟨T,sub,shape,count,_,deg,one,_⟩ := support_profile h small weight
     let U := supportOf fun x => extra (L x).card
     have size : U.card = 34 - ((blank L).card + (once L).card) := LowPairs.extra_support L
-    change U.card + T.card = _ at count
+    change U.card + T.card = (∑ x, (L x).card) + (blank L).card - 34 at count
     have three : T.card = 3 := by rcases counts with c|c <;> omega
     have walk := triple_links (q := extraCost A L) h.thin sub deg one
     rw [three] at walk

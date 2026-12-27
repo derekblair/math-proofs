@@ -8,6 +8,7 @@ noncomputable section
 open Finset
 open scoped Classical
 namespace Erdos151.MarkSums
+open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label}
 
