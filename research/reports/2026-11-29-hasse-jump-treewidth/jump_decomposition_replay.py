@@ -84,8 +84,50 @@ def decode(tape):
     return bags
 
 
+def read(tape):
+    """Push leaves and combine two subtrees, rejecting underflow and leftovers."""
+    stack = []
+    for leaf, bag in tape:
+        if leaf:
+            stack.append((bag, ()))
+        elif len(stack) >= 2:
+            right, left = stack.pop(), stack.pop()
+            stack.append((bag, (left, right)))
+        else:
+            return None
+    return stack[0] if len(stack) == 1 else None
+
+
+def write(tree):
+    bag, children = tree
+    for child in children:
+        yield from write(child)
+    yield (not children, bag)
+
+
+def check_tags(stats):
+    """Generate the language by tree shape, then test every bit string through length 13."""
+    shapes = [{(True,)}]
+    for forks in range(1, 7):
+        shapes.append({left + right + (False,) for i in range(forks)
+                       for left in shapes[i] for right in shapes[forks-1-i]})
+    valid = set().union(*shapes)
+    assert len(valid) == 197
+    for n in range(14):
+        for bits in product((False, True), repeat=n):
+            tape = [(leaf, (i,)) for i, leaf in enumerate(bits)]
+            tree = read(tape)
+            assert (tree is not None) == (bits in valid)
+            if tree is not None:
+                assert list(write(tree)) == tape
+                stats["valid tags"] += 1
+            else:
+                stats["rejected tags"] += 1
+
+
 def inspect(n, edges, t, tape, forks):
     assert len(tape) == 2*forks+1 <= 2*n+1
+    assert list(write(read(tape))) == tape
     bags = decode(tape)
     for bag in bags.values():
         assert tuple(sorted(set(bag))) == bag and len(bag) <= 5*(t+1)+1
@@ -139,6 +181,7 @@ def cases():
 
 def main():
     stats = Counter()
+    check_tags(stats)
     for n, edges in cases():
         graph = set(edges) | {(y, x) for x, y in edges}
         for t in range(n+1):

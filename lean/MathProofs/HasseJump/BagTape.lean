@@ -29,21 +29,81 @@ def push : Option (List (BagTree ℕ)) → Bool × List ℕ → Option (List (Ba
   | some (r :: l :: s), (false,b) => some (.fork b l r :: s)
   | _, _ => none
 
-def read (w : Tape) : Option (BagTree ℕ) :=
-  match w.foldl push (some []) with
+private def finish : Option (List (BagTree ℕ)) → Option (BagTree ℕ)
   | some [t] => some t
   | _ => none
+
+def read (w : Tape) := finish (w.foldl push (some []))
 
 theorem fold_write (T : BagTree V) (stack : List (BagTree ℕ)) :
     (write f T).foldl push (some stack) = some (number f T :: stack) := by
   induction T generalizing stack with
   | tip b => rfl
   | fork b l r il ir =>
-    rw [write,List.foldl_append,List.foldl_append,il,ir]
-    rfl
+    rw [write,List.foldl_append,List.foldl_append,il,ir] <;> rfl
 
 theorem read_write (T : BagTree V) : read (write f T) = some (number f T) := by
   rw [read,fold_write] <;> rfl
+
+private def pack : List (BagTree ℕ) → Tape
+  | [] => []
+  | t :: ts => pack ts ++ write id t
+
+private theorem pack_push {s : Option (List (BagTree ℕ))} {e : Bool × List ℕ}
+    {u : List (BagTree ℕ)} (h : push s e = some u) :
+    ∃ t, s = some t ∧ pack u = pack t ++ [e] := by
+  rcases e with ⟨a,b⟩
+  cases s with
+  | none => cases a <;> cases h
+  | some s =>
+    refine ⟨s,rfl,?_⟩
+    cases a
+    · rcases s with _ | ⟨r,_ | ⟨l,s⟩⟩
+      · cases h
+      · cases h
+      · change some (.fork b l r :: s) = some u at h
+        rw [← Option.some.inj h]
+        simp [pack,write,List.append_assoc]
+    · change some (.tip b :: s) = some u at h
+      rw [← Option.some.inj h]
+      simp [pack,write]
+
+private theorem pack_fold (w : Tape) (s : Option (List (BagTree ℕ))) (u : List (BagTree ℕ))
+    (h : w.foldl push s = some u) : ∃ t, s = some t ∧ pack u = pack t ++ w := by
+  induction w generalizing s with
+  | nil => exact ⟨u,h,(List.append_nil _).symm⟩
+  | cons e w ih =>
+    rw [List.foldl_cons] at h
+    obtain ⟨v,hv,eq⟩ := ih _ h
+    obtain ⟨t,ht,before⟩ := pack_push hv
+    exact ⟨t,ht,by rw [eq,before,List.append_assoc,List.singleton_append]⟩
+
+private theorem finish_ok {s : Option (List (BagTree ℕ))} {T : BagTree ℕ}
+    (h : finish s = some T) : s = some [T] := by
+  rcases s with _ | ts
+  · cases h
+  rcases ts with _ | ⟨a,_ | ⟨b,t⟩⟩
+  · cases h
+  · exact congrArg (fun x => some [x]) (show a = T from Option.some.inj h)
+  · cases h
+
+/-- Exactly the structural encodings are accepted. This does not test
+edge coverage or vertex membership. -/
+theorem read_iff (w : Tape) (T : BagTree ℕ) : read w = some T ↔ w = write id T := by
+  constructor
+  · intro h
+    have doneStack : w.foldl push (some []) = some [T] := finish_ok h
+    obtain ⟨s,hs,eq⟩ := pack_fold w _ _ doneStack
+    have e : [] = s := Option.some.inj hs
+    subst s
+    simpa [pack] using eq.symm
+  · rintro rfl
+    rw [read_write]
+    have same : number id T = T := by
+      induction T with
+      | tip b => simp [number]
+      | fork b l r il ir => simp [number,il,ir]
+    rw [same]
 
 theorem look_number (T : BagTree V) (p : Path) :
     (number f T).look p = (T.look p).map f := by

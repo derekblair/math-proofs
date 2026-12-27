@@ -806,8 +806,13 @@ records are in left, right, root order (\lean{record\_postorder},
 \lean{decompose\_eq}). A true bit pushes a leaf. A false bit pops
 the right and then the left subtree and pushes their parent.
 Reading a subtree above any stack leaves exactly that subtree
-above the original stack (\lean{BagTree.fold\_write}). The empty
-order has one empty leaf. Measure the maximum list length minus
+above the original stack (\lean{BagTree.fold\_write}). Conversely,
+concatenate the codes of the stack entries from bottom to top.
+Each successful step appends exactly its input record to this
+concatenation. Failure persists, and the reader requires a single
+tree at the end. Thus it accepts exactly the structural encodings
+(\lean{BagTree.read\_iff}). The earlier region argument supplies
+graph validity. The empty order has one empty leaf. Measure the maximum list length minus
 one, truncated at zero. All bags have distinct entries. The schedule
 bound gives at most $n$ forks and at most $5(t_*+1)+1$ entries per
 bag. Thus the measured width bounds $w$ from above, while

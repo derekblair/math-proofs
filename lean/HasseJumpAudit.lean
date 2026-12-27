@@ -3710,6 +3710,7 @@ section BagOutputAudit
 #check Frontier.BagTree.mem_fork
 #check Frontier.BagTree.fold_write
 #check Frontier.BagTree.read_write
+#check Frontier.BagTree.read_iff
 #check Frontier.BagTree.look_number
 #check Frontier.BagTree.width_le
 #check Frontier.BagTree.write_length
@@ -3795,6 +3796,7 @@ section BagOutputAudit
 #print axioms Frontier.BagTree.mem_fork
 #print axioms Frontier.BagTree.fold_write
 #print axioms Frontier.BagTree.read_write
+#print axioms Frontier.BagTree.read_iff
 #print axioms Frontier.BagTree.look_number
 #print axioms Frontier.BagTree.width_le
 #print axioms Frontier.BagTree.write_length
