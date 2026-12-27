@@ -2,6 +2,29 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 53](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 59 · PARTIAL · Lean UNVERIFIED
+
+[Sections 306–315](../../preprints/erdos151-h13/paper.md) narrow the long-row combinations at 39 incidences. At 127 or 128 edges, five blanks require twenty or twenty-one private vertices. At 127 edges, four blanks allow at most twenty-three. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273. The [verification record](../../VERIFY-179.md#tranche-59-2026-12-27) lists the pending bakkie checks.
+
+### Four Lean hypotheses after tranche 59
+
+[RamseyDeficientBlanks](../MathProofs/Erdos151/RamseyDeficientBlanks.lean) gives `Erdos151.bound_from_deficient_blanks` for K₄-free hosts of order at least 63 satisfying H13. All four hypotheses and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches in §255 with the three-pocket inequality supplied. |
+| 126–130, long | `MarkSums.SparseAfterDeficientBlanks` | 1,497 scalar combinations in source, 1,478 with the external eight-blank exclusions. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Neighbors of degree below eight
+
+1. [RamseyFivePacking](../MathProofs/Erdos151/RamseyFivePacking.lean) counts the disjoint neighborhoods of vertices of degree five and the deficits of unmatched centers. [RamseyBlankDeficit](../MathProofs/Erdos151/RamseyBlankDeficit.lean) counts the missing degrees outside the positive support and the contacts from blanks to deficient neighbors.
+2. [RamseyThreeSurplus](../MathProofs/Erdos151/RamseyThreeSurplus.lean) compares these bounds with the weight after deleting a four-mark vertex or counting walks between three triples. This removes (4,24,39) at 127 edges and (5,22,39) at 127 and 128.
+3. [RamseyFiveBlankEdges](../MathProofs/Erdos151/RamseyFiveBlankEdges.lean) uses a private group of four to show that the five blanks span at most five edges. For ten doubles, [RamseyTenReserve](../MathProofs/Erdos151/RamseyTenReserve.lean) bounds the ambient degree sum on their support and forces exactly nineteen internal edges.
+4. [RamseyMissedBlanks](../MathProofs/Erdos151/RamseyMissedBlanks.lean) proves that the blanks missed by a repeated pair are independent when both copies exhaust the load. Their complementary pair must also be independent. [RamseyTenPairs](../MathProofs/Erdos151/RamseyTenPairs.lean) forces an extra contact on one row and uses [the distinct-label bound](../MathProofs/Erdos151/RamseyDistinctDoubles.lean) to exclude (5,19,39) at 127 and 128 edges.
+5. `MarkSums.deficient39` combines these restrictions. `SparseAfterDeficientBlanks.reduce` supplies them to the previous test. The [replay](../../preprints/erdos151-h13/checks/README.md#degree-deficits-at-39-incidences) checks both reductions and the exact remaining sets.
+
 ## Tranche 58 · PARTIAL · Lean UNVERIFIED
 
 [Sections 298–305](../../preprints/erdos151-h13/paper.md) show that every passing long layer with six or more blanks needs at least forty incidences. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. The [verification record](../../VERIFY-179.md#tranche-58-2026-12-27) lists the pending bakkie checks. Both PDFs still cover §273.

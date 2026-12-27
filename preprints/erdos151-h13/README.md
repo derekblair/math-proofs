@@ -1,14 +1,20 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 151 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 156 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 58 · PARTIAL · Lean UNVERIFIED.** Every passing long layer with at least six blanks needs at least forty mark incidences. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-58) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The written proof removes the order restriction. The PDFs cover §273. Both sources through §305 await coordinator builds.
+**Tranche 59 · PARTIAL · Lean UNVERIFIED.** At 39 incidences and 127 or 128 edges, five blanks require twenty or twenty-one private vertices. At 127 edges, four blanks allow at most twenty-three. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-59) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The written proof removes the order restriction. Both PDFs cover §273 and await coordinator builds through §315.
+
+## Degree deficits at 39 incidences
+
+[Sections 306–315](paper.md) show that at most two vertices have degree five through 129 edges. Through 128 edges every blank has a neighbor of degree below eight. Charging these contacts rules out three combinations. In two others the positive labels are ten pairs. The degree sum forces any repeated pair to use all the positive contacts from blanks, which leaves too few contacts for one of its rows. Distinct pairs give too few edges.
+
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseyDeficientBlanks.lean) removes three combinations at 127 edges and two at 128. This leaves **1,497** long-row combinations in source, or **1,478** with the external eight-blank exclusions. These are necessary conditions only. See the [independent replay](checks/README.md#degree-deficits-at-39-incidences) and [verification record](../../VERIFY-179.md#tranche-59-2026-12-27). Earlier checkpoints follow.
 
 ## Six blanks force forty incidences
 
 [Sections 298–305](paper.md) exclude both remaining cases at six blanks and 39 incidences. With eleven doubles or nine doubles and one triple, the ordered weight must reach 44. Distinct double labels give too few edges, since two disjoint pairs determine the label of any common double neighbor. Repeating a label raises the required weight. Keeping the actual degrees in the outside count rules out this higher weight.
 
-The [conditional theorem](../../lean/MathProofs/Erdos151/RamseySixFloor.lean) removes two combinations at each of 127–130 edges. Section 272 already covers 126 edges. The long test retains **1,502** scalar combinations in source, or **1,483** with the earlier external eight-blank exclusions. These are necessary conditions only. The [independent replay](checks/README.md#six-blanks-force-forty-incidences) also counts possible edges using the fifteen perfect matchings of the six marks. See the [verification record](../../VERIFY-179.md#tranche-58-2026-12-27) for the pending Lean audit. Earlier checkpoints follow.
+At tranche 58 the [conditional theorem](../../lean/MathProofs/Erdos151/RamseySixFloor.lean) removed two combinations at each of 127–130 edges. Section 272 already covers 126 edges. The long test retained **1,502** scalar combinations in source, or **1,483** with the earlier external eight-blank exclusions. These are necessary conditions only. The [independent replay](checks/README.md#six-blanks-force-forty-incidences) also counts possible edges using the fifteen perfect matchings of the six marks. See the [verification record](../../VERIFY-179.md#tranche-58-2026-12-27) for the pending Lean audit. Earlier checkpoints follow.
 
 ## Two triples and seven doubles
 
