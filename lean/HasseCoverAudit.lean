@@ -225,6 +225,7 @@ import HasseClockCutoff
 import HasseRecursiveTrial
 import HasseGridFormula
 import HasseGridPairs
+import HasseGridPacking
 import HasseArithmeticClock
 import HassePriceRecurrence
 import HasseArithmeticCell
@@ -341,7 +342,7 @@ open Lean
     `HasseRecursiveClock,
     `HasseRootRecurrence,
     `HasseClockCutoff,
-    `HasseUnitClock, `HasseTableClock, `HasseGridFormula, `HasseWriterClock, `HasseCellSupport, `HasseArithmeticCell, `HassePriceRecurrence, `HasseArithmeticClock, `HasseGridPairs, `HasseRecursiveTrial]
+    `HasseUnitClock, `HasseTableClock, `HasseGridFormula, `HasseWriterClock, `HasseCellSupport, `HasseArithmeticCell, `HassePriceRecurrence, `HasseArithmeticClock, `HasseGridPacking, `HasseGridPairs, `HasseRecursiveTrial]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -3258,3 +3259,9 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.perOrder_arithmetic
 #print axioms HasseCounting.Stack.SampleSweep.Segment.compactShared_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.arithmetic_times
+#print axioms HasseCounting.Stack.Minor.sum_range_list
+#print axioms HasseCounting.Stack.Minor.Packing.expanded_eq
+#print axioms HasseCounting.Stack.Minor.Packing.expanded_ones
+#print axioms HasseCounting.Stack.Minor.Packing.advance_eq
+#print axioms HasseCounting.Stack.Minor.Packing.countBlocks_eq
+#print axioms HasseCounting.Stack.Minor.Packing.inspections_eq

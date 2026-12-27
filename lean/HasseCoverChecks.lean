@@ -33,6 +33,7 @@ import HasseGridVisits
 import HasseGridDrains
 import HasseRecursiveTrial
 import HasseArithmeticClock
+import HasseGridPacking
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -1668,6 +1669,14 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless testMinors 6 1 [[1],[2]] && testMinors 6 1 [[1],[1]] && testMinors 6 1 [[0],[2]] &&
       testMinors 6 2 [[1,1],[2,4],[3,9]] && testMinors 6 2 [[1,1],[2,4],[3,6]] do
     throw <| IO.userError "minor sweep"
+  unless (List.range 6).all (fun j =>
+      let d := j+1
+      let p : ℕ → ℤ := fun k => if k = 0 then -1 else if k = d then 2 else 0
+      let row := Minor.Packing.rowAt d p 32 4 2 0
+      let xs := (List.range 16).map fun i => 2*(i+2)^d-1
+      Minor.Packing.countBlocks d 4 row == (xs.map Minor.ones).sum &&
+        xs.all (fun x => Minor.inspection 32 (-(x : ℤ)) == Minor.compactInspection 32 (-(x : ℤ)))) do
+    throw <| IO.userError "packed polynomial grid inspections"
   unless testGrid 6 1 4 [[1],[-2]] [[1],[1]] rfl && testGrid 6 1 3 [[0],[0]] [[1],[2]] rfl do
     throw <| IO.userError "grid filter"
   unless testTables 0 4 && testTables 1 8 && testTables 2 8 && testGridMask 2 6 3 &&

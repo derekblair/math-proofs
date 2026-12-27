@@ -160,7 +160,7 @@ theorem inspection_batch (W pairs singles : ℕ) (s : Finset ℕ) (f : ℕ → �
       ring
     _ = _ := by rw [Finset.sum_add_distrib,← Finset.mul_sum,← Finset.mul_sum,diff]
 
-private theorem sum_range_list (n : ℕ) (f : ℕ → ℕ) :
+theorem sum_range_list (n : ℕ) (f : ℕ → ℕ) :
     ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
   induction n with
   | zero => simp
@@ -192,7 +192,7 @@ theorem inspection_packed (W pairs singles e w n : ℕ) (f : ℕ → ℕ)
     exact (fit i (List.mem_range.mp hi)).2.2
   rw [inspection_batch W pairs singles (Finset.range n) (fun i => 2^e * f i) scaled,
     Finset.card_range,vals,ones_pack w _ fields,List.map_map,sum_range_list]
-  simp only [Function.comp_apply,ones_scale]
+  simp only [Function.comp_def,ones_scale]
 
 def compactInspection (W : ℕ) (z : ℤ) :=
   if z = 0 then 2 else if z < 0 then
