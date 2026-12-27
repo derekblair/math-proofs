@@ -17,9 +17,9 @@ private theorem pending_fits {k m : ℕ} {fs : List Word} (fit : Fits k m fs) (p
     | nil => exact Nat.zero_le _
     | cons f fs => exact fit.2 f List.mem_cons_self
   have len : fs.tail.length ≤ m := by
-    have h := fit.1
-    rw [List.length_tail]
-    omega
+    cases fs with
+    | nil => exact Nat.zero_le _
+    | cons f fs => exact Nat.le_of_succ_le fit.1
   have rest : ∀ f ∈ fs.tail, f.length ≤ k*k := by
     cases fs with
     | nil => simp

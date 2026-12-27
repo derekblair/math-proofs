@@ -42,26 +42,30 @@ theorem Represents.insert_eq (h : Represents k c F f) (inj : Function.Injective 
 variable [DecidableEq K]
 
 theorem scan_term (inj : Function.Injective c) (lim : ∀ i, c i < k)
-    (t : Term V K) (h : Represents k c F f) (fs : List Word) (out : Tape) :
-    (anonymous c t).reverse.foldl (step k) (f :: fs,out) =
+    (t : Term V K) :
+    ∀ {F : Later K} {f : Word}, Represents k c F f → ∀ (fs : List Word) (out : Tape),
+      (anonymous c t).reverse.foldl (step k) (f :: fs,out) =
       (fs,anonymous c (clean t F) ++ out) := by
   unfold anonymous
-  induction t generalizing F f fs out with
-  | empty i => rfl
-  | leaf x i => rfl
+  induction t with
+  | empty i => intros; rfl
+  | leaf x i => intros; rfl
   | fork l r il ir =>
+    intro F f h fs out
     rw [encode,List.reverse_append,List.reverse_append,List.reverse_singleton,
       List.singleton_append,List.foldl_cons,List.foldl_append]
     have move : step k (f :: fs,out) (2,0,0) = (f :: f :: fs,(2,0,0) :: out) := rfl
-    rw [move,ir h,il h,clean,encode,List.append_assoc,List.append_assoc]
-    rfl
+    rw [move,ir h,il h,clean,encode]
+    simp only [List.append_assoc,List.singleton_append]
   | paint i j t ih =>
+    intro F f h fs out
     rw [encode,List.reverse_append,List.reverse_singleton,List.singleton_append,List.foldl_cons]
     have move : step k (f :: fs,out) (3,c i,c j) =
         (repaint k f (c i) (c j) :: fs,(3,c i,c j) :: out) := rfl
-    rw [move,ih (h.repaint_eq inj lim i j),clean,encode,List.append_assoc]
-    rfl
+    rw [move,ih (h.repaint_eq inj lim i j),clean,encode]
+    simp only [List.append_assoc,List.singleton_append]
   | link i j t ih =>
+    intro F f h fs out
     rw [encode,List.reverse_append,List.reverse_singleton,List.singleton_append,List.foldl_cons]
     have move : step k (f :: fs,out) (4,c i,c j) =
         (insertPair k f (c i) (c j) :: fs,
@@ -70,8 +74,8 @@ theorem scan_term (inj : Function.Injective c) (lim : ∀ i, c i < k)
     by_cases e : F i j
     · rw [ite_eq_left e,(h i j).mpr e,Bool.cond_true]
     · have no := Bool.eq_false_iff.mpr (mt (h i j).mp e)
-      rw [ite_eq_right e,no,Bool.cond_false,encode,List.append_assoc]
-      rfl
+      rw [ite_eq_right e,no,Bool.cond_false,encode]
+      simp only [List.append_assoc,List.singleton_append]
 
 theorem normalize_eq (inj : Function.Injective c) (lim : ∀ i, c i < k)
     (t : Term V K) :

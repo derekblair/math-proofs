@@ -40,8 +40,8 @@ theorem bins_unique {p q : Packet} (n : p.1 = q.1)
   · rw [wp _ (List.getElem_mem hi),wq _ (List.getElem_mem hj),n]
   · have a : i < ((bins p).map Binary.value).length := by rw [List.length_map]; exact hi
     have b : i < ((bins q).map Binary.value).length := by rw [List.length_map]; exact hj
-    have eq := congrArg (fun l : List ℕ => l.getD i 0) h
-    dsimp only at eq
+    have eq : ((bins p).map Binary.value).getD i 0 = ((bins q).map Binary.value).getD i 0 :=
+      congrArg (fun l : List ℕ => l.getD i 0) h
     rw [getD_of_lt 0 a,getD_of_lt 0 b,List.getElem_map,List.getElem_map] at eq
     exact eq
 
