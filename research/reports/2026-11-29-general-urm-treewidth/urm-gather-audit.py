@@ -80,12 +80,28 @@ def gather(g, d, width, mask, table, payload):
     return result[:size]
 
 
+def check_output_lengths(d, private_size, edge_size):
+    """Test the low wires with a separate meter, even on discarded trials."""
+    writer = gate.Gates()
+    for length in (private_size, edge_size):
+        assert len(length) == d+1 and not length[d]
+        word, bits = length[:d], []
+        for _ in range(1 << d):
+            word, carry = writer.ripple(word, [1]*d)
+            bits.append(carry)
+            if not carry:
+                break
+        assert bits == [1]*value(length)+[0]
+    assert writer.count == 5*d*(value(private_size)+value(edge_size)+2)
+
+
 def circuit(d, bag, vertices, kept, ends, active, covered, low, ranks):
     g = gate.Gates()
     v, m = len(bag), len(kept)
     private = [g.both(w, g.xor(b, 1)) for w, b in zip(vertices, bag, strict=True)]
     bag_ids, edge_ids = addresses(g, d, bag), addresses(g, d, kept)
     size = below(g, private, wires(d, v))
+    check_output_lengths(d, size, edge_ids[-1])
     tags = [[active[i], covered[i]] + wires(d+1, ranks[i]) for i in range(v)]
     data = [[g.xor(low[i], 1)] + wires(d+1, ranks[v+i]) for i in range(m)]
     slots = gather(g, d, d+3, bag, bag_ids, tags)
