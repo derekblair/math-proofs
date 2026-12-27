@@ -2396,6 +2396,112 @@ example (P : Poset) (v : Sheets.Weight (Fin P.code.N)) (zs : List ℤ) :
   unless (histogram p []).map Binary.value == [1,1,1,0] do
     throw (IO.userError "two-chain cover histogram")
 
+/-! ### Tranche 41. Full signed emission and raw binary queries (unverified) -/
+
+#check Extrema.total_eq
+#check CountProgram.Distinct.pts_keep
+#check CountProgram.Postorder.emitAll_eq
+#check CountProgram.Postorder.pts_emitAll
+#check CountProgram.Window.Catalog.leafLine_eq
+#check CountProgram.Window.Catalog.joinLine_eq
+#check CountProgram.Window.Catalog.validRows
+#check CountProgram.Window.Catalog.emitProgram_eq
+#check CountProgram.Window.Catalog.pts_emitProgram
+#check CountProgram.Window.Catalog.buildPacket_eq
+#check CountProgram.Window.Catalog.counts_eq
+#check CountProgram.Window.Catalog.cursor_spec
+#check CountProgram.Window.Catalog.buildPacket_time
+#check CountProgram.Window.Catalog.counts_time
+#check CountProgram.Window.Catalog.cursor_time
+#check CountProgram.Window.Catalog.spectrum_eq
+#check CountProgram.Window.Catalog.spectrum_covers
+#check CountProgram.Window.Catalog.spectrum_time
+#print axioms CountProgram.Targets.probes_eq
+#print axioms CountProgram.Targets.pts_probes
+#print axioms CountProgram.Postorder.writes_eq
+#print axioms CountProgram.Postorder.pts_labelRows
+#print axioms CountProgram.Postorder.pts_writes
+#print axioms CountProgram.Postorder.emitAll_eq
+#print axioms CountProgram.Postorder.pts_log
+#print axioms CountProgram.Postorder.pts_emitAll
+#print axioms CountProgram.Window.Catalog.Tip.totalWeight_eq
+#print axioms CountProgram.Window.Catalog.Tip.matching_iff
+#print axioms CountProgram.Window.Catalog.leafLine_eq
+#print axioms CountProgram.Window.Catalog.pts_leafLine
+#print axioms CountProgram.Window.Catalog.joinLine_eq
+#print axioms CountProgram.Window.Catalog.pts_joinLine
+#print axioms CountProgram.Window.Catalog.raw_cost
+#print axioms CountProgram.Window.Catalog.fromRaw_eq
+#print axioms CountProgram.Window.Catalog.rawPipeline
+#print axioms CountProgram.Window.Catalog.pts_attach
+#print axioms CountProgram.Window.Catalog.attach_time
+#print axioms CountProgram.Window.Catalog.assemble
+#print axioms CountProgram.Window.Catalog.row_code
+#print axioms CountProgram.Window.Catalog.validRows
+#print axioms CountProgram.Window.Catalog.emitProgram_eq
+#print axioms CountProgram.Window.Catalog.pts_emitProgram
+#print axioms CountProgram.Window.Catalog.buildPacket_eq
+#print axioms CountProgram.Window.Catalog.counts_eq
+#print axioms CountProgram.Window.Catalog.cursor_spec
+#print axioms CountProgram.Window.Catalog.extent_eq
+#print axioms CountProgram.Window.Catalog.buildPacket_time
+#print axioms CountProgram.Window.Catalog.run_time
+#print axioms CountProgram.Window.Catalog.counts_time
+#print axioms CountProgram.Window.Catalog.cursor_time
+#print axioms CountProgram.Window.Catalog.spectrum_eq
+#print axioms CountProgram.Window.Catalog.spectrum_covers
+#print axioms CountProgram.Window.Catalog.spectrum_time
+
+example (M : CostModel) : PTS M Catalog.emitProgram ∧ Catalog.CorrectEmitter Catalog.emitProgram :=
+  ⟨Catalog.pts_emitProgram,Catalog.emitProgram_eq⟩
+
+example (q : Catalog.Request) :
+    (Catalog.counts q []).map Binary.value =
+      q.2.map fun z => (family q.1.1 (CountProgram.Targets.signed q.1.1.code.N q.1.2)
+        (Scores.decode z)).card := by
+  rw [Catalog.counts_eq]
+  simp [decisions,PrefixRank.fiber_nil]
+
+#eval show IO Unit from do
+  let w : CountProgram.Targets.Weights :=
+    ([[false,true]],[[[true],[false,true,false]],[[],[true]]])
+  let s : CountProgram.Targets.Source := (twoChainWindow,w)
+  let z : List Scores.Pair := [([],[false,true]),([],[]),([true],[true,true]),([true],[])]
+  let q : Catalog.Request := (s,z)
+  let p := Catalog.buildPacket q
+  let reference := trimmed twoChainWindow (CountProgram.Targets.signed 2 w) (z.map Scores.decode)
+  unless p == reference && p.2.2.1.length == 192 do
+    throw (IO.userError "full packet differs from the recursive compiler")
+  unless (Catalog.counts q [false,true]).map Binary.value == [1,0,1,0] &&
+      (Catalog.counts q [true]).map Binary.value == [0,0,0,0] do
+    throw (IO.userError "requested bins under a required cover or forbidden diagonal")
+  let bits := [false,true,false,false]
+  unless Binary.value (Catalog.cursor q (0,false,bits)).2 == 0 &&
+      (Catalog.cursor q (2,true,[false,false])).1 == bits do
+    throw (IO.userError "ranking and recovery in equal negative columns")
+  let out := Catalog.spectrum (s,[])
+  unless out.1.map Scores.decode == [(-2 : ℤ),0] && out.2.map Binary.value == [1,1] do
+    throw (IO.userError "automatic signed spectrum")
+
+#eval show IO Unit from do
+  let empty : Poset := ⟨PosetCode.empty,PosetCode.isPoset_empty⟩
+  let s : CountProgram.Targets.Source := (empty,[],[])
+  let out := Catalog.spectrum (s,[])
+  unless out.1.map Scores.decode == [0] && out.2.map Binary.value == [1] do
+    throw (IO.userError "empty spectrum")
+  let state : State := ⟨[],[],[]⟩
+  let key : Catalog.Key := (state,[],[])
+  let child : Catalog.Sheet := (true,[],[],[key])
+  let fork := Catalog.emitProgram (s,[child,child,(false,[],[],[key])])
+  unless fork.length == 6 && fork.getD 4 [] == [([],3,1)] do
+    throw (IO.userError "identical children must retain distinct addresses")
+  let mag := List.replicate 101 false ++ [true]
+  let x : Catalog.Named := ((state,mag,[]),2,3)
+  let y : Catalog.Named := ((state,[],mag),4,5)
+  unless Catalog.joinLine [] [] [] [x] [y] key == [([],2,4)] &&
+      Catalog.joinLine [] [] [] [x] [x] key == [] do
+    throw (IO.userError "signed fork cancellation")
+
 end WindowAudit
 
 private def chainOrderIn : OrderIn :=
@@ -2547,5 +2653,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 271 || decls == 0 then throwError "Expected 271 project modules, found {mods}"
+  if mods != 278 || decls == 0 then throwError "Expected 278 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
