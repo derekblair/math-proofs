@@ -162,6 +162,10 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.packedProfile_sum
 #print axioms DyadicRank.Sieve.Pinned.packedLimit_degree
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writePacked_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.iteration_counted
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.passCost_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.opening_add
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.packedLimit_split
 #print axioms DyadicRank.Tape.update_jet
 #print axioms DyadicRank.Tape.transpose_step
 #print axioms DyadicRank.Sieve.Pinned.recoverFeed_spec
@@ -3191,7 +3195,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 360 && checked > 0 do
+  unless modules == 361 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

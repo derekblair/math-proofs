@@ -70,7 +70,7 @@ theorem walk_spec (q L : ℕ) (neg : Word b) (code : List (Block p)) (a : Table 
     | zero => omega
     | succ fuel =>
       simp only [List.length_nil,add_zero] at he
-      simp [walk,before_spec,he,contents,runParts,passCost_zero,add_comm,add_assoc,add_left_comm]
+      simp [walk,before_spec,he,contents,runParts,passCost_zero] <;> omega
   | cons j js ih =>
     cases fuel with
     | zero => omega

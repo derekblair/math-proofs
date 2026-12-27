@@ -249,6 +249,7 @@ import MathProofs.DyadicRank.PackedCursor
 import MathProofs.DyadicRank.PackedSweep
 import MathProofs.DyadicRank.PackedBounds
 import MathProofs.DyadicRank.PackedRecovery
+import MathProofs.DyadicRank.PackedComparison
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

@@ -13,23 +13,40 @@ open Arena (Word narrow)
 open Cache.Slots.Deferred (Segment)
 variable {n p b k : ℕ} {S : Type}
 
+def counted {I : Type} (step : S → Op I → S) (v : S × ℕ) (op : Op I) :=
+  (step v.1 op,v.2+1)
+
+theorem iteration_counted (step : S → Op (InputId n p) → S) (s : ℕ)
+    (body : List (Op (Fin p))) (x : Fin n) (w : S) (c : ℕ) :
+    iteration (counted step) s body (w,c) x =
+      (iteration step s body w x,c+(body.length+1)) := by
+  have h (ops : List (Op (Fin p))) (a : S) (i : ℕ) :
+      ops.foldl (fun v op => counted step v (resolve (middle x) op)) (a,i) =
+        (ops.foldl (fun z op => step z (resolve (middle x) op)) a,i+ops.length) := by
+    induction ops generalizing a i with
+    | nil => rfl
+    | cons op ops ih =>
+      rw [List.foldl_cons,counted,ih,List.foldl_cons,List.length_cons]
+      exact Prod.ext rfl (by omega)
+  unfold iteration
+  rw [h]
+  exact Prod.ext rfl (Nat.add_assoc c body.length 1)
+
 def runBlock (step : S → Op (InputId n p) → S) (src : Array (Fin n)) (key : Key n)
     (lo hi : Word (dataWidth n)) (w : S) : Block p → S × ℕ
   | .fixed op => (step w (resolve (endpoint key) op),1)
   | .loop s body =>
-    let f := fun (v : S × ℕ) (x : Fin n) =>
-      (iteration step s body v.1 x,v.2+(body.length+1))
-    let z := readBack f src lo hi (step w (.lit s 0),2)
+    let z := readBack (iteration (counted step) s body) src lo hi (step w (.lit s 0),2)
     (z.1.1,z.1.2+z.2)
 
 private theorem repeat_cost (step : S → Op (InputId n p) → S)
     (s : ℕ) (body : List (Op (Fin p))) (xs : List (Fin n)) (w : S) (c : ℕ) :
-    xs.foldl (fun (v : S × ℕ) x => (iteration step s body v.1 x,v.2+(body.length+1)))
-      (w,c) = (xs.foldl (iteration step s body) w,c+(body.length+1)*xs.length) := by
+    xs.foldl (iteration (counted step) s body) (w,c) =
+      (xs.foldl (iteration step s body) w,c+(body.length+1)*xs.length) := by
   induction xs generalizing w c with
   | nil => simp
   | cons x xs ih =>
-    rw [List.foldl_cons,List.foldl_cons,ih,List.length_cons,Nat.mul_succ]
+    rw [List.foldl_cons,iteration_counted,List.foldl_cons,ih,List.length_cons,Nat.mul_succ]
     exact Prod.ext rfl (Nat.add_right_comm _ _ _ |>.trans (Nat.add_assoc _ _ _))
 
 theorem runBlock_spec (step : S → Op (InputId n p) → S) {src : Array (Fin n)}

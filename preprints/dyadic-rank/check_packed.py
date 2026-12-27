@@ -43,6 +43,9 @@ def prices(g, L, p, e, u):
     header_read = 2*H+transfer(H, 2*g+D)
     emission = H+e*header_read+length+loops*e+loops*(u*read_rate+e*(D+1))
     assert emission <= H+e*header_read+(2+read_rate)*length
+    previous = e+length+loops*(e+u)+loops*(u*(4*g+1)+e*(g+1))
+    premium = 2*g+11*g*e+loops*((6*g+1)*u+2*g*e)
+    assert emission == previous+premium
     return Prices(e*(2*g+D)+u*g, packing, emission, length)
 
 
@@ -93,6 +96,7 @@ class Packed(Overlay):
         self.length = e*fixed+end*repeated
         self.bound = (e+end)*coeff
         assert high == (fixed+1+repeated*longest if e else 0)
+        assert high <= min(fixed+repeated*n+1, self.length+e)
         assert high <= min(self.capacity, self.length+e) and self.length+e <= self.bound
         self.price = prices(g, L, p, e, end)
         assert fee == self.price.packing
@@ -184,11 +188,18 @@ def checked_plan(graph, p, stats):
         assert len(plan.headers) <= walks//p and len(plan.data) <= walks
         limit = prices(plan.g, plan.width, p, walks//p, walks)
         assert plan.price.bits <= limit.bits and plan.length <= limit.length
+        assert plan.depth <= limit.length+walks//p
         assert plan.price.packing <= limit.packing and plan.price.emission <= limit.emission
     else:
         assert not plan.data and len(plan.headers) == plan.n*(plan.n-1)
         limit = plan.price
     stats.update(local)
+    g, L = plan.g, plan.width
+    e, u = len(plan.headers), len(plan.data)
+    loops = dimensions(p)[2]
+    survey = 1+(plan.length+e)*L+e*(2*(L+1)+1)
+    old_pass = e+plan.length+loops*(e+u)+loops*(u*(4*g+1)+e*(g+1))
+    stats.update(previous_pass=old_pass, previous_setup=survey+2*(e+u)+old_pass)
     stats.update(bits_limit=limit.bits, pack_limit=limit.packing, pass_limit=limit.emission)
     return plan
 
@@ -218,6 +229,13 @@ def signed(inputs):
         local = Counter()
         check(*case, local, None, checked_plan)
         assert local['emission_fee'] == local['sweeps']*local['pass_fee']
+        previous = local['previous_setup']+local['sweeps']*local['previous_pass']
+        current = local['pack_fee']+local['emission_fee']
+        local.update(previous_total=local['template']+previous,
+                     packed_total=local['template']+current,
+                     previous_emission=local['sweeps']*local['previous_pass'],
+                     lower_setup=local['pack_fee'] < local['previous_setup'],
+                     lower_total=current < previous, equal_total=current == previous)
         local['emission_limit'] = local['sweeps']*local['pass_limit']
         assert local['emission_fee'] <= local['emission_limit']
         assert local['images'] == local['size_additions']
