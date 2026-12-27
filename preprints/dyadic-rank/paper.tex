@@ -7375,8 +7375,184 @@ $393\,216$ modular comparisons of Section 136.
 Sections 137--140 are \textbf{PARTIAL}. Lean remains
 \textbf{UNVERIFIED}. Record charges exclude physical layout,
 address conversion, traversal stacks, decoding and wiring.
-Producing the merged rows and controlling the tree builder
-still need bit costs. The walk count can be cubic. The fast
-rank-dependent rate and end-to-end bit time remain open.
+Sections 141--144 move the merges into a template shared by
+all pairs and dispense with the stored forest. The walk count
+can be cubic. The fast rank-dependent rate and end-to-end bit
+time remain open.
+\endgroup
+
+\page{One instruction template per arity}
+\begingroup\small
+The trees of Section 140 repeat the same collision choices for
+every endpoint pair. We can make all those choices before
+seeing the host. The resulting template depends only on $p$.
+Its inputs for one pair are two vertex identifiers and a single
+array of middle images.
+
+\head{Merging roles once.}
+Start with $p$ leaves labeled by their middle roles. The free
+term scans the first row and recurses on the remaining rows.
+For the collision with remaining role $i$, replace its row by a
+product with the first row on the left. Recurse on this shorter
+tuple of rows. Use the same signs, collision order and endpoint
+product as in Section 139.
+
+A row is now a product expression on labels. At image $a$,
+replace each leaf $i$ by the input $(i,a)$. Substitution
+commutes with a merge since it preserves the product node and
+the order of its children. Consequently, expanding every scan
+as a list sum gives exactly the old tree, by induction on the
+remaining arity (\code{fuse\_eq}, \code{expand\_shape}).
+
+\head{Instructions.}
+At scratch offset $s$ a leaf writes one and multiplies by its
+input. A binary node evaluates its left child at $s$, its right
+child at $s+1$ and combines the results at $s$. A scan first
+writes zero at $s$. For each image, run the row at $s+1$ and
+add the result into $s$. Loop bodies consist entirely of
+individual instructions. No loop calls another loop.
+
+Store the images in reverse list order to match the tail-first
+sum. For any state and any instruction consumer, the loop for
+$a$ prepended to a list first handles the old list and then
+executes the body for $a$. This proves equality of the state
+transitions by induction on the list. Induction on the template
+gives the full equality (\code{loop\_eq}, \code{program\_eq}).
+The argument preserves even noncommuting updates.
+\endgroup
+
+\page{How many instructions does a bucket need?}
+\begingroup\small
+For the rest of this note let $A$ count fixed instructions,
+$B$ the total length of the loop bodies and $J$ the number
+of loops. Count each initial
+zero in $A$ and each final addition in $B$. Thus
+$J\le\min(A,B)$. Each loop also uses one header. Reserve
+$T=A+B+J$ records for the template.
+
+\head{Exact length.}
+Take the consumer that increments a counter once per
+instruction. Every loop executes its body exactly $d$ times on
+an array of length $d$. The counter therefore advances by
+\[
+                         A+Bd .
+\]
+The equality with Section 139 holds even on repeated images
+or when the pair would fail the threshold test
+(\code{stream\_count}, \code{build\_size}).
+At arity two the template has $A=27$, $B=12$ and $J=3$.
+A bucket of four images requires 75 instructions and a stop.
+
+\head{Bounding the coefficients.}
+Put $C=C_p$ from Section 126. On any list of $d$ distinct
+images, the formula bound with the stop included gives
+\[
+                       A+Bd+1\le(d+1)C .
+\]
+This estimate uses only the list and its underlying set.
+We may therefore test it at $d=0$ and at $d=C+1$ on a
+synthetic list of all identifiers of a host of that size.
+The former gives $A+1\le C$. If $B\ge C+1$, the latter
+would have $Bd\ge (C+1)^2>(C+2)C$. Hence
+\[
+             B\le C,\qquad T+2\le 3C
+\]
+by $J\le A$ (\code{coefficients\_le}, \code{records\_le}).
+
+For $e$ jobs with $U$ stored images in total, write $V_*=e+U$.
+The instruction total is $l'=Ae+BU$. Retaining the jobs and
+template uses $T+V_*$ records. At positive arity this is at
+most $3C+2W$ (\code{resident\_le}). At zero arity $U=0$
+regardless of the host. This count excludes the reusable store,
+the two register files and temporary data during discovery.
+\endgroup
+
+\page{Scanning the image arrays}
+\begingroup\small
+Push each bucket into an array from the tail of its list.
+In every loop read this array from position zero. For length
+$d$ let $g=\lceil\log_2(\max(n,d)+1)\rceil$. The exclusive
+end $d$ and all vertex identifiers fit in $g$ bits.
+For discovered jobs the bucket has distinct images, so
+$d\le n$ and $g=\lceil\log_2(n+1)\rceil$ throughout.
+
+\head{A checked read.}
+At index $i$, the carry test of Section 65 decides $i<d$.
+On success read the identifier, advance the index by one
+with an adder and apply the body to that image. Otherwise
+return the current state. Starting at any $i\le d$, more
+than $d-i$ tests suffice. Induction on the test allowance
+shows that the final state is the left fold over the suffix
+starting at $i$. The initial call allows $d+1$ tests
+(\code{imageWalk\_spec}, \code{readImages\_spec}).
+
+Each success adds $g$ columns for comparison, $g$ for advance,
+$2g$ for address and data, and one branch unit. The final
+test adds $g+1$, even on an empty array. Write $\rho=4g+1$.
+This adds $d\rho+g+1$ to the logical reads of a loop.
+
+\head{One pass over the jobs.}
+Read each job once and each instruction record when used.
+Each loop reads its header once per job and one identifier per
+iteration. Including the array charge gives
+\[
+ P=e+l'+J(e+U)+J\bigl[e(g+1)+U\rho\bigr].
+\]
+Indeed $Je\le Ae$ and $JU\le BU$, so $J(e+U)\le l'$.
+It follows that
+\[
+                   P\le e+2l'+l'\rho
+\]
+(\code{Covers.reads}, \code{arrayFee\_eq},
+\code{Covers.passFee\_le}). All counts use the lengths of
+the arrays. Computing the allowance needs no further scan
+of their contents.
+\endgroup
+
+\page{Signed recovery without a forest}
+\begingroup\small
+\head{Two consumers.}
+First increment the size cursor of Section 134 once per
+instruction. Include a stop for each job. This gives the same
+measured maximum and initialization fee, including zero capacity
+when no pair survives (\code{survey\_eq}, \code{provisionJobs\_spec}).
+
+At each prime the second consumer resolves the input leaves
+and writes directly into the shared store. The content, position
+and charge agree after every complete job with the writer fed
+the expanded tree. Consequently the forward and reverse passes
+leave the same two files and the same used array, even with
+arbitrary initial contents (\code{writeJob\_eq},
+\code{sweepJobs\_eq}). This transfers the signed conclusions
+of Section 140, including the row sums and staged dense output
+(\code{templateProfile\_spec}, \code{templateProfile\_sum},
+\code{writeTemplate\_spec}).
+
+\head{Price.}
+Add discovery and the following charge to Section 136, with
+$k$ requested primes. Count one template write per record and
+a read and a write per job and per image for reversal.
+\[
+ T+2V_*+(1+k)P
+ \ \le\ 3C_p+4W+(1+k)(2+\rho)\,2WC_p \qquad (p>0).
+\]
+Here $l'+e\le 2WC_p$. The same substitution works in the
+setup and body charges (\code{templateLimit\_degree}).
+
+\head{Finite checks.}
+Across 25 solves the templates and jobs totaled $3\,610$
+records against $66\,280$ for the forests. The new charge
+above totaled $6\,318\,864$ units, including repeated reads.
+All 420 signed entries and 94 row sums agreed with direct
+enumeration. A separate comparison matched $132\,229$
+instructions at arities zero through six.
+
+Sections 141--144 are \textbf{PARTIAL}. Lean remains
+\textbf{UNVERIFIED}. The price counts logical records and
+specified columns. Physical allocation, discovery storage,
+compiling and decoding the fixed template, outer loop control,
+address conversion and wiring still need bit costs. The walk
+count can be cubic. The fast rank-dependent rate and end-to-end
+bit time remain open.
 \endgroup
 \end{document}
