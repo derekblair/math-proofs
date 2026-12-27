@@ -52,7 +52,7 @@ theorem allocate_none (ha : Ready P a) (hw : Within P N p) :
   by_cases hf : Full a
   · rw [allocate_full hf]
     exact iff_of_true rfl hf
-  · obtain ⟨i,b,t,he,_⟩ := allocate_spec ha hw hf
+  · obtain ⟨_,_,_,he,_⟩ := allocate_spec ha hw hf
     rw [he]
     exact iff_of_false (by simp) hf
 

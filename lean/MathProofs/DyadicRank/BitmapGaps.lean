@@ -44,7 +44,10 @@ theorem Ledger.gap (h : Ledger u (slot a) lo hi) {k : ℕ}
   let bad := fun i => blocked lo hi k (slot a i)
   have hl : ((range a.book.size).biUnion bad).card < (range (barrier a lo hi k+1)).card := by
     rw [card_range]
-    exact Nat.lt_succ_of_le (card_biUnion_le.trans (sum_le_sum fun i _ => blocked_le k (slot a i)))
+    apply Nat.lt_succ_of_le
+    unfold barrier
+    exact card_biUnion_le.trans
+      (sum_le_sum fun i _ => blocked_le (lo := lo) (hi := hi) k (slot a i))
   obtain ⟨b,hb,hfree⟩ := exists_mem_notMem_of_card_lt_card hl
   have he := Nat.le_of_lt_succ (mem_range.mp hb)
   have hu := (Nat.add_le_add_right he k).trans hc

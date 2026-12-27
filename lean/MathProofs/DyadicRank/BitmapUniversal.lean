@@ -42,7 +42,7 @@ theorem freshQuery_spec (h : Ports n P) (hs : 0 < P.slots) (hq : Within P N p)
       y.1 = (fun j => entry N w j.1 j.2) ∧
       y.2 + reservationSaving N p ≤ reservationLimit σ N M p + P.fee n + setupFee n P := by
   obtain ⟨a,he,ha,hf⟩ := start_ready h hs
-  obtain ⟨y,b,hy,_,_,hv,hc⟩ := runQuery_spec ha hq hf σ o hn M w hm hw old
+  obtain ⟨y,_,hy,_,_,hv,hc⟩ := runQuery_spec ha hq hf σ o hn M w hm hw old
   refine ⟨Reservation.pay (setupFee n P) y,?_,hv,?_⟩
   · simp [freshQuery,he,hy]
   · change y.2 + setupFee n P + _ ≤ _

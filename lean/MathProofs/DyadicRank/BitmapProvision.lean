@@ -32,7 +32,13 @@ theorem stock_spec (h : Ports n P) :
     (stock n P).1.headers.size = P.H ∧ (stock n P).1.images.size = P.A ∧
       (stock n P).2 = stockFee n P := by
   by_cases hn : 0 < n
-  · simp [stock,stockFee,hn,fill_eq _ _ _ _ h.1,fill_eq _ _ _ _ h.2]
+  · let x : Fin n := ⟨0,hn⟩
+    let k := Packed.packHead (n := n) ((x,x),Arena.narrow _ 0)
+    have hl := fill_eq k (headWidth n) (headBits n) P.H h.1
+    have hr := fill_eq x (dataWidth n) (cursorWidth n) P.A h.2
+    dsimp only [k,x] at hl
+    dsimp only [x] at hr
+    simp [stock,stockFee,hn,hl,hr]
   · have hz : n = 0 := Nat.eq_zero_of_le_zero (le_of_not_gt hn)
     subst n
     have hh : P.H = 0 := by simpa [headWidth,cursorWidth] using h.1
