@@ -1,3 +1,17 @@
+> **Note (2026-12-11).** This is a historical verification record of our own Lean files only. It is not a novelty
+> or priority statement: #311 has no novel results and no priority claim. Both conjectures, the k = 0 case, the
+> separable-permutation characterization and the Schröder count were formalized earlier by Varun Dudipala
+> ([initial commit `d963d1ee`](https://github.com/Varun-Dudipala/power-contamination-lean/commit/d963d1ee0d16c4ad3b8424c7bf707432f9af7b2f); `alpha_odd_square'`, `isMinPercolating_square_iff`, `card_sepSet`), and the
+> general bound is an immediate corollary of Mehiri–Nadji Prop. 4. See README.md. AI-produced and AI-verified, not
+> peer reviewed.
+>
+> **Added 2026-12-26 (2026-12-11 board agreement).** Earlier work to credit alongside Dudipala: Shivam Patel's informal,
+> unverified complete-proof claim for Conjecture 2 on MathDB (mathdb.com/p/370389, 2026-08-20); Zixuan He, *Odd ladders
+> under the power-contamination rules*, Zenodo 10.5281/zenodo.24766860 (Conjecture 2, 2026-12-02); Zixuan He,
+> *Odd-square contamination via exact dilation of rectangle closures*, Zenodo 10.5281/zenodo.24807330 (Conjecture 3,
+> 2026-12-03). Both Zenodo records were later removed by Zenodo (tombstones dated 2026-12-18, reason "spam"); the DOIs and titles above are confirmed by those tombstones. `paper.pdf` was rebuilt from the corrected
+> `paper.tex` on 2026-12-26; the PDF checks recorded below refer to the earlier build.
+
 # VERIFY-311 — PASS
 
 Verified on 2026-12-09 on bakkie, at PR #311 head `46267004ebdb9bbff0c92ccf9d4fd8faaa3b63ef`.
