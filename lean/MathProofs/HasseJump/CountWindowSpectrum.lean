@@ -64,7 +64,6 @@ theorem spectrum_time (M : CostModel) :
     self.mono fun _ => Nat.le_add_left _ _
   have size : PolyIn csize D :=
     ((PolyIn.comp (f := Prod.fst) Scores.input_poly src).add arg).add (PolyIn.const 1)
-  exact rawPipeline (src := Prod.fst) (post := readAll) PTS.fst size
-    (fun _ => Nat.le_add_right _ _) pts_readAll
+  exact rawPipeline (src := Prod.fst) (post := readAll) PTS.fst size src pts_readAll
 
 end HasseJump.CountProgram.Window.Catalog

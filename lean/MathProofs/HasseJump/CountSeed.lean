@@ -23,41 +23,14 @@ theorem classCount_eq (g : List ℕ) : classCount g = g.toFinset.card := by
   rw [classCount,← List.toFinset_card_of_nodup (List.nodup_dedup g)]
   exact congrArg Finset.card (Finset.ext fun _ => by simp)
 
-private def addClass (l : List ℕ) (x : ℕ) := if x ∈ l then l else x :: l
-
-private theorem scan_classes (l : List ℕ) : l.reverse.foldl addClass [] = l.dedup := by
-  induction l with
-  | nil => simp
-  | cons x l ih =>
-    rw [List.reverse_cons,List.foldl_append,List.foldl_cons,List.foldl_nil,ih,addClass]
-    by_cases h : x ∈ l
-    · rw [if_pos (List.mem_dedup.mpr h),List.dedup_cons_of_mem h]
-    · rw [if_neg (mt List.mem_dedup.mp h),List.dedup_cons_of_notMem h]
-
 theorem pts_classCount {M : CostModel} : PTS M classCount := by
-  have step : PTS M fun q : Unit × List ℕ × ℕ => addClass q.2.1 q.2.2 :=
-    PTS.ite (Frontier.Transfer.pts_member PTS.snd.fst' PTS.snd.snd').1 PTS.snd.fst'
-      (PTS.cons' PTS.snd.snd' PTS.snd.fst')
-  have rev : PTS M fun t : List ℕ => t.reverse := Frontier.pts_reverse PTS.ident
-  have small (l : List ℕ) : csize (l.foldl addClass []) ≤ csize l := by
-    induction l using List.reverseRecOn with
-    | nil => exact le_rfl
-    | append_singleton l x ih =>
-      have h := csize_append l [x]
-      rw [csize_cons,csize_nil] at h
-      rw [List.foldl_append,List.foldl_cons,List.foldl_nil,addClass]
-      split
-      · omega
-      · rw [csize_cons]; omega
-  have scan : PTS M fun l : List ℕ => l.reverse.foldl addClass [] := by
-    refine CountWord.pts_fold (fun _ : Unit => addClass) step (PTS.const ())
-      (PTS.const ([] : List ℕ)) rev rev.2 ?_
-    intro t i _
-    refine (small _).trans ?_
-    have h := csize_append (t.reverse.take i) (t.reverse.drop i)
-    rw [List.take_append_drop,csize_list (t.reverse.drop i)] at h
-    omega
-  exact PTS.length' (scan.of_eq (g := fun l => l.dedup) fun l => (scan_classes l).symm)
+  let test := fun i j : ℕ => decide (i = j)
+  have eq : PTS M fun q : ℕ × ℕ => test q.1 q.2 := PTS.eq' PTS.fst PTS.snd
+  have scan : PTS M fun l : List ℕ => l.dedup := by
+    refine (Distinct.pts_keep test eq).of_eq fun l => ?_
+    have h := Distinct.decode test id (fun x y => by simp [test]) l
+    simpa only [List.map_id] using h.symm
+  exact PTS.length' scan
 
 def productTerm (a b : Names) (k : ℕ) : Line :=
   [(bif decide (k % 2 = 0) then a.1 else a.2,b.1)]

@@ -10,7 +10,7 @@ window, using the same last-occurrence rule as the recursive compiler.
 
 namespace HasseJump.CountProgram.Window.Catalog
 open HasseTreedepth Param
-open Sheets (Row Weight keyList selected selected_size)
+open Sheets (Arcs Row Weight keyList selected selected_size)
 open Targets (Source Description signed number)
 open Frontier.Transfer.Traversal (guess)
 open Binary (Word pairs)

@@ -74,7 +74,7 @@ theorem decode_tables :
   simp only [List.map_append, List.map_cons, List.map_nil, decode_node, List.map_map,
     Function.comp_def, id_eq, lookup]
 
-private theorem sum_words (l : List Word) (a : Word) :
+theorem sum_words (l : List Word) (a : Word) :
     value (l.foldl add a) = value a + (l.map value).sum := by
   induction l generalizing a with
   | nil => simp

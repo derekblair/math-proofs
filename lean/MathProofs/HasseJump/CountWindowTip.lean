@@ -58,15 +58,10 @@ def line (w : Weights) (b g : List ℕ) (us : List Probe) (x : Key) : RowLine :=
 
 private theorem combine_eq (ys : List Pair) :
     Scores.decode (combine ys) = (ys.map Scores.decode).sum := by
-  have add (l : List Word) (a : Word) :
-      Binary.value (l.foldl Binary.add a) = Binary.value a + (l.map Binary.value).sum := by
-    induction l generalizing a with
-    | nil => simp
-    | cons x t ih => simp [ih,Binary.value_add,Nat.add_assoc]
   unfold combine
   change (Binary.value ((ys.map Prod.fst).foldl Binary.add []) : ℤ) -
     Binary.value ((ys.map Prod.snd).foldl Binary.add []) = _
-  simp only [add,Binary.value,zero_add]
+  simp only [Binary.sum_words,Binary.value,zero_add]
   induction ys with
   | nil => simp
   | cons y ys ih =>

@@ -13,7 +13,7 @@ the full state universe already comes from a labeling of the bag.
 
 namespace HasseJump.CountProgram.Window.Catalog
 open HasseTreedepth Param
-open Sheets (keyList keyList_nodup selected selected_sound window_span)
+open Sheets (Arcs keyList keyList_nodup selected selected_sound window_span)
 open Targets (Source Weights signed number)
 
 private def emptyKey : Key := (⟨[],[],[]⟩,[],[])

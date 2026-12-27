@@ -32,7 +32,7 @@ theorem pts_finish : PTS M fun q : Data × List Pair => finish q.1 q.2 := by
   exact PTS.fst.fst'.pair (cols.pair PTS.fst.snd')
 
 theorem rawPipeline {src : A → Source} {D : A → ℕ} {post : A × Raw → B}
-    (p : PTS M src) (size : PolyIn csize D) (enough : ∀ x, Scores.measure (src x) ≤ D x)
+    (p : PTS M src) (size : PolyIn csize D) (enough : PolyIn (fun x => Scores.measure (src x)) D)
     (last : PTS M post) :
     ∃ (t : A → ℕ) (C e : ℕ),
       M.Runs (fun x => post (x,raw (src x))) t ∧
@@ -41,8 +41,9 @@ theorem rawPipeline {src : A → Source} {D : A → ℕ} {post : A × Raw → B}
   let z := fun x => U x + D x
   have self : PolyIn z z := PolyIn.self
   have d : PolyIn D z := self.mono fun _ => Nat.le_add_left _ _
+  have width : PolyIn U z := self.mono fun _ => Nat.le_add_right _ _
   have h : PolyIn (fun x => scale (src x)) z :=
-    self.mono fun x => Nat.add_le_add_left (enough x) (U x)
+    width.add (PolyIn.comp (f := fun x : A => x) enough d)
   have data := PolyIn.comp (f := fun x : A => x) size d
   obtain ⟨⟨_,gen,cost⟩,out⟩ := raw_cost M
   let input := fun x => (x,raw (src x))
@@ -66,8 +67,9 @@ private theorem pipeline {src : A → Source} {D : A → ℕ} {post : A × Data 
     ∃ (t : A → ℕ) (C e : ℕ),
       M.Runs (fun x => post (x,generate (src x))) t ∧
       ∀ x, t x ≤ C * (Guarded.factor (src x).1 * (D x + 1))^e := by
-  rawPipeline (src := src) (D := D) (post := fun q : A × Raw => post (q.1,fromRaw q.2))
-    p size enough ((PTS.fst.pair (PTS.snd.comp pts_expand)).comp last)
+  have room : PolyIn D D := PolyIn.self
+  exact rawPipeline (src := src) (D := D) (post := fun q : A × Raw => post (q.1,fromRaw q.2))
+    p size (room.mono enough) ((PTS.fst.pair (PTS.snd.comp pts_expand)).comp last)
 
 def extent (q : Request) := Scores.measure q.1 + csize q.2
 

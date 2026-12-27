@@ -8,7 +8,7 @@ j is 2j+1 even for empty sums. Query words need no normalization.
 
 namespace HasseJump.CountProgram.Window.Catalog
 open HasseTreedepth Param
-open Sheets (Row Weight keyList selected)
+open Sheets (Arcs Row Weight keyList selected)
 open Scores (Pair)
 open Targets (Source signed)
 
