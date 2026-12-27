@@ -10,6 +10,32 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 1c50cd2c09e4 (math-formalize40-197)
+
+**PARTIAL. Lean UNVERIFIED.** The initial worktree was clean. Fetch
+and fast-forward found the draft branch already at
+`1c50cd2c09e4774c58f090f1b82856d7c1e08916`.
+
+### Inspection before the increment
+
+I read the four repaired [rank-loss proofs](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+against the rank indexing, pin image and exposed union definitions.
+The restricted image in `indexed_count` uses the count on the full
+domain in both directions. In `row_count` the restriction includes
+only live bag positions and all retained occurrences. The edge
+inclusion in `entry_loss` gives both the bound and the sign. At a
+join `combine_loss` transports these through the resize and
+identifies the full exposed cardinality with the chain length.
+Both conclusions feed `projected_mass`.
+
+The 39 local modules through rank loss have 220 axiom queries.
+Including projection and pin transport gives 48 modules and 286
+queries. All 48 still agree with the repair at `4f1c64c3f`.
+The initial dossier scan found no whole-word `sorry`, `sorryAx`,
+`admit`, `native_decide` or `axiom`. I found no new source defect
+in this chain. The four previous `sorryAx` findings still require
+a fresh bakkie log.
+
 ## Successor from 211587cf8486 (math-formalize39-197)
 
 **PARTIAL. Lean UNVERIFIED.** The clean worktree and fetched draft
