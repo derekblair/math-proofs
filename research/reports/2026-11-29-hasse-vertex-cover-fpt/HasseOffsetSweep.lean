@@ -206,27 +206,77 @@ theorem degreeTest_runs {D S T Mx S' M' R : K} (h : [D,S,T,Mx,S',M',R].Nodup) (w
 def bounded (D S T Mx S' M' R : K) (p : Flow K) : Flow K :=
   .seq (degreeTest D S T Mx S' M' R) (guard R p)
 
+def boundedTicks (w : List ℕ) (M cp : ℕ) :=
+  degreeTicks w M + ((if w.sum ≤ M then cp else 0) + 1)
+
+theorem bounded_exact {D S T Mx S' M' R : K} (h : [D,S,T,Mx,S',M',R].Nodup) {p : Flow K}
+    (w : List ℕ) (M : ℕ) {s t : Store K} {cp : ℕ} (hD : s D = ulist w) (hS : s S = [])
+    (hT : s T = []) (hM : s Mx = unary M) (hS' : s S' = []) (hM' : s M' = [])
+    (hp : w.sum ≤ M → Runs p s t cp) (hq : ¬ w.sum ≤ M → t = s) :
+    Runs (bounded D S T Mx S' M' R p) s t (boundedTicks w M cp) := by
+  have r1 := degreeTest_exact h w M hD hS hT hM hS' hM'
+  by_cases hw : w.sum ≤ M
+  · have e : execute (popCode R) (s[R ↦ decide (w.sum ≤ M) :: s R]) = (some true,s) := by
+      simp [popCode,execute,hw]
+    rw [boundedTicks,if_pos hw]
+    exact r1.seq (Runs.yes e (hp hw))
+  · have e : execute (popCode R) (s[R ↦ decide (w.sum ≤ M) :: s R]) = (some false,s) := by
+      simp [popCode,execute,hw]
+    rw [hq hw,boundedTicks,if_neg hw]
+    exact r1.seq (Runs.no e Runs.nop)
+
 theorem bounded_runs {D S T Mx S' M' R : K} (h : [D,S,T,Mx,S',M',R].Nodup) {p : Flow K}
     (w : List ℕ) (M : ℕ) {s t : Store K} {cp : ℕ} (hD : s D = ulist w) (hS : s S = [])
     (hT : s T = []) (hM : s Mx = unary M) (hS' : s S' = []) (hM' : s M' = [])
     (hp : w.sum ≤ M → RunsLE p s t cp) (hq : ¬ w.sum ≤ M → t = s) :
     RunsLE (bounded D S T Mx S' M' R p) s t (6*w.sum+2*w.length+7+cp) := by
-  have r1 := degreeTest_runs h w M hD hS hT hM hS' hM'
-  have hR : (s[R ↦ decide (w.sum ≤ M) :: s R])[R ↦ s R] = s := by simp
+  have le := degreeTicks_le w M
   by_cases hw : w.sum ≤ M
-  · have e : execute (popCode R) (s[R ↦ decide (w.sum ≤ M) :: s R]) = (some true,s) := by
-      simp [popCode,execute,hw]
-    refine (r1.seq (RunsLE.yes e (hp hw))).mono (by omega)
-  · have e : execute (popCode R) (s[R ↦ decide (w.sum ≤ M) :: s R]) = (some false,s) := by
-      simp [popCode,execute,hw]
-    rw [hq hw]
-    refine (r1.seq (RunsLE.no e (Runs.nop.le le_rfl))).mono (by omega)
+  · obtain ⟨m,hm,run⟩ := hp hw
+    exact (bounded_exact h w M hD hS hT hM hS' hM' (fun _ => run) hq).le
+      (by rw [boundedTicks,if_pos hw]; omega)
+  · exact (bounded_exact h (p := p) (cp := 0) w M hD hS hT hM hS' hM'
+      (fun hv => (hw hv).elim) hq).le (by rw [boundedTicks,if_neg hw]; omega)
 
 /-- Run `p` once for every offset vector of degree at most `M` in `r`
 coordinates. The digit bound `M` on `B` serves both the odometer and the
 degree test. -/
 def offsetSweep (D E B T F S S' M' R : K) (p : Flow K) : Flow K :=
   sweep D E B T F (bounded D S T B S' M' R p)
+
+def offsetTicks (M r : ℕ) (cp : ℕ → ℕ) :=
+  (∑ j ∈ Finset.range ((M+1)^r),
+    boundedTicks (tuple M r j) M (cp j) + decrementTicks (M+1) (tuple M r j) + 1) + 1
+
+theorem offsetSweep_exact {D E B T F S S' M' R : K} (h : [D,E,B,T,F,S,S',M',R].Nodup)
+    {p : Flow K} {M r : ℕ} {cp : ℕ → ℕ} (G : ℕ → Store K)
+    (hD : ∀ j < (M+1)^r, G j D = ulist (tuple M r j))
+    (hDN : G ((M+1)^r) D = ulist (unrank (M+1) r ((M+1)^r-1)))
+    (hE : ∀ j ≤ (M+1)^r, G j E = []) (hB : ∀ j ≤ (M+1)^r, G j B = unary M)
+    (hT : ∀ j ≤ (M+1)^r, G j T = []) (hF : ∀ j ≤ (M+1)^r, G j F = [])
+    (hS : ∀ j ≤ (M+1)^r, G j S = []) (hS' : ∀ j ≤ (M+1)^r, G j S' = [])
+    (hM' : ∀ j ≤ (M+1)^r, G j M' = [])
+    (body : ∀ j < (M+1)^r, (tuple M r j).sum ≤ M →
+      Runs p (G j) ((G (j+1))[D ↦ G j D]) (cp j))
+    (skip : ∀ j < (M+1)^r, ¬ (tuple M r j).sum ≤ M → (G (j+1))[D ↦ G j D] = G j) :
+    Runs (offsetSweep D E B T F S S' M' R p) (G 0) (G ((M+1)^r)) (offsetTicks M r cp) := by
+  have h' := h
+  nodup_ne h'
+  have regs : Regs D E B T F :=
+    ⟨by assumption,by assumption,by assumption,by assumption,by assumption,by assumption,
+      by assumption,by assumption,by assumption,by assumption⟩
+  obtain ⟨P,init,go,step,stop⟩ := sweep_control_exact regs (b := M+1) (m := r)
+    (pow_pos (Nat.succ_pos M) r) G hD hDN hE (fun j hj => by simpa using hB j hj) hT hF
+  have hl : [D,S,T,B,S',M',R].Nodup := by nodup_intro
+  rw [← init]
+  refine Runs.loop_of (c := running F)
+    (p := .seq (bounded D S T B S' M' R p) (decrement D E B T F))
+    ((M+1)^r) P G (fun j => boundedTicks (tuple M r j) M (cp j) +
+      decrementTicks (M+1) (tuple M r j)) go ?_ stop
+  intro j hj
+  exact (bounded_exact hl (p := p) (tuple M r j) M (s := G j) (cp := cp j)
+    (t := (G (j+1))[D ↦ G j D]) (hD j hj) (hS j hj.le) (hT j hj.le)
+    (hB j hj.le) (hS' j hj.le) (hM' j hj.le) (body j hj) (skip j hj)).seq (step j hj)
 
 theorem offsetSweep_runs {D E B T F S S' M' R : K} (h : [D,E,B,T,F,S,S',M',R].Nodup)
     {p : Flow K} {M r cp : ℕ} (G : ℕ → Store K)

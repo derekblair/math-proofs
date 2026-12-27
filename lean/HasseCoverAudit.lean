@@ -2915,3 +2915,11 @@ open Lean
 #print axioms HasseCounting.Stack.Odometer.degreeTest_exact
 #print axioms HasseCounting.Stack.Odometer.degreeTicks_le
 #print axioms HasseCounting.Stack.Odometer.sweep_control_exact
+#print axioms HasseCounting.Stack.Odometer.bounded_exact
+#print axioms HasseCounting.Stack.Odometer.offsetSweep_exact
+#print axioms HasseCounting.Stack.SampleSweep.bankSweep_exact
+#print axioms HasseCounting.Stack.SampleSweep.bankTicks_le
+#print axioms HasseCounting.Stack.SampleSweep.discardBank_exact
+#print axioms HasseCounting.Stack.SampleSweep.discardScalar_exact
+#print axioms HasseCounting.Stack.SampleSweep.releaseLevel_exact
+#print axioms HasseCounting.Stack.SampleSweep.releaseTicks_le

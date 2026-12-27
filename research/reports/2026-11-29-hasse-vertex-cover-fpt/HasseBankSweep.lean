@@ -37,12 +37,40 @@ def sweepTime (M r c : ℕ) :=
 
 def visiting (s : Store Reg) (xs : List ℕ) := s[work 3 ↦ ulist xs]
 
-theorem bankSweep_runs {M r c : ℕ} {p : Flow Reg} (v : ℕ → Store Reg)
+/-- The body clock may vary by tuple. The filter pays nothing for
+the body on rejected tuples, but still decrements and tests the flag. -/
+def bankTicks (M r : ℕ) (cp : ℕ → ℕ) :=
+  (2*r+2+(r*(2*M+4)+1)) + (offsetTicks M r cp + ((tuple M r 0).sum+r+1))
+
+theorem bankTicks_le {M r c : ℕ} {cp : ℕ → ℕ}
+    (le : ∀ j < (M+1)^r, deg (roundOffset M r j) ≤ M → cp j ≤ c) :
+    bankTicks M r cp ≤ sweepTime M r c := by
+  unfold bankTicks offsetTicks sweepTime
+  refine Nat.add_le_add le_rfl (Nat.add_le_add (Nat.add_le_add_right ?_ 1)
+    (Nat.add_le_add_right (Nat.add_le_add_right (sum_tuple_le M r 0) r) 1))
+  let cap := c+6*(r*M)+2*r+7+r*(2*(M+1)+6)+5
+  have eq : (∑ _j ∈ Finset.range ((M+1)^r), cap) = (M+1)^r * cap := by
+    simp only [Finset.sum_const,Finset.card_range,smul_eq_mul]
+  refine le_trans ?_ eq.le
+  apply Finset.sum_le_sum
+  intro j hj
+  have a := degreeTicks_le (tuple M r j) M
+  have b := decrementTicks_le (M+1) (tuple M r j)
+  rw [length_unrank] at a b
+  have upper := sum_tuple_le M r j
+  unfold boundedTicks cap
+  split
+  · rename_i yes
+    have := le j (Finset.mem_range.mp hj) (by rwa [roundDegree])
+    omega
+  · omega
+
+theorem bankSweep_exact {M r : ℕ} {c : ℕ → ℕ} {p : Flow Reg} (v : ℕ → Store Reg)
     (ready : ∀ j ≤ (M+1)^r, SweepReady M r (v j))
     (body : ∀ j < (M+1)^r, deg (roundOffset M r j) ≤ M →
-      RunsLE p (visiting (v j) (tuple M r j)) (visiting (v (j+1)) (tuple M r j)) c)
+      Runs p (visiting (v j) (tuple M r j)) (visiting (v (j+1)) (tuple M r j)) (c j))
     (skip : ∀ j < (M+1)^r, ¬ deg (roundOffset M r j) ≤ M → v (j+1) = v j) :
-    RunsLE (bankSweep p) (v 0) (v ((M+1)^r)) (sweepTime M r c) := by
+    Runs (bankSweep p) (v 0) (v ((M+1)^r)) (bankTicks M r c) := by
   let N := (M+1)^r
   let G := fun j => visiting (v j) (tuple M r (if j = N then 0 else j))
   have h := ready 0 (Nat.zero_le _)
@@ -59,7 +87,7 @@ theorem bankSweep_runs {M r c : ℕ} {p : Flow Reg} (v : ℕ → Store Reg)
   have next (j) (hj : j < N) :
       (G (j+1))[work 3 ↦ G j (work 3)] = visiting (v (j+1)) (tuple M r j) := by
     rw [cur j hj]; simp [G,visiting]
-  have b := offsetSweep_runs (D := work 3) (E := work 12) (B := work 10)
+  have b := offsetSweep_exact (D := work 3) (E := work 12) (B := work 10)
     (T := work 13) (F := work 14) (S := work 15) (S' := work 16) (M' := work 17)
     (R := work 18) (M := M) (r := r) (p := p) (cp := c) (by decide) G
     (by intro j hj; rw [cur j hj]; rfl) (by rw [last]; rfl)
@@ -78,7 +106,23 @@ theorem bankSweep_runs {M r c : ℕ} {p : Flow Reg} (v : ℕ → Store Reg)
   have eq : (visiting (v N) (tuple M r 0))[work 3 ↦ []] = v N := by
     simp [visiting,← (ready N le_rfl).empty]
   rw [eq,length_ulist,length_unrank] at d
-  exact (a.le le_rfl).seq (b.seq (d.le (Nat.add_le_add_right
-    (Nat.add_le_add_right (sum_tuple_le M r 0) r) 1)))
+  exact a.seq (b.seq d)
+
+theorem bankSweep_runs {M r c : ℕ} {p : Flow Reg} (v : ℕ → Store Reg)
+    (ready : ∀ j ≤ (M+1)^r, SweepReady M r (v j))
+    (body : ∀ j < (M+1)^r, deg (roundOffset M r j) ≤ M →
+      RunsLE p (visiting (v j) (tuple M r j)) (visiting (v (j+1)) (tuple M r j)) c)
+    (skip : ∀ j < (M+1)^r, ¬ deg (roundOffset M r j) ≤ M → v (j+1) = v j) :
+    RunsLE (bankSweep p) (v 0) (v ((M+1)^r)) (sweepTime M r c) := by
+  classical
+  unfold RunsLE at body
+  choose ticks le run using body
+  let cp (j : ℕ) := if hj : j < (M+1)^r then
+    if ok : deg (roundOffset M r j) ≤ M then ticks j hj ok else 0 else 0
+  refine (bankSweep_exact (p := p) (c := cp) v ready ?_ skip).le (bankTicks_le ?_)
+  · intro j hj ok
+    simpa only [cp,dif_pos hj,dif_pos ok] using run j hj ok
+  · intro j hj ok
+    simpa only [cp,dif_pos hj,dif_pos ok] using le j hj ok
 
 end HasseCounting.Stack.SampleSweep

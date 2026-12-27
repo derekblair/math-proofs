@@ -19,12 +19,18 @@ def releaseLevel : Flow Reg :=
 def releaseCost (M r W l : ℕ) :=
   l+1 + (sweepTime M r (discardCost M W) + (W*(1+1)+W+2))
 
-theorem releaseLevel_runs (f : ℕ → (Alphabet r → ℕ) → Fin M → ℤ) (l : ℕ) (x y : ℤ)
+def releaseTicks (M r W l : ℕ) :=
+  l+1 + (bankTicks M r (fun _ => discardCost M W) + (W*(1+1)+W+2))
+
+theorem releaseTicks_le (M r W l : ℕ) : releaseTicks M r W l ≤ releaseCost M r W l :=
+  Nat.add_le_add le_rfl (Nat.add_le_add (bankTicks_le fun _ _ _ => le_rfl) le_rfl)
+
+theorem releaseLevel_exact (f : ℕ → (Alphabet r → ℕ) → Fin M → ℤ) (l : ℕ) (x y : ℤ)
     (h : SweepReady M r s) (hw : s pw = unary (w+1)) (ht : s tmp = [])
     (h36 : s (work 36) = []) (h37 : s (work 37) = []) :
-    RunsLE releaseLevel
+    Runs releaseLevel
       (answerWord (atLevel (stored s false w x) (w+1) f l 0) w y)
-      (answerWord s w y) (releaseCost M r (w+1) l) := by
+      (answerWord s w y) (releaseTicks M r (w+1) l) := by
   let v := answerWord s w y
   let u := stored v false w x
   let z := answerWord (atLevel (stored s false w x) (w+1) f l 0) w y
@@ -47,8 +53,16 @@ theorem releaseLevel_runs (f : ℕ → (Alphabet r → ℕ) → Fin M → ℤ) (
     · subst q; rfl
     simp [z,u,v,answerWord,atLevel,stored,recordStack,Function.update_apply,a,b,c,d]
   rw [eq] at pop
-  exact (pop.le le_rfl).seq ((discardBank_runs (f l) ready hw ht).seq
-    (discardScalar_runs (s := v) x hw ht))
+  exact pop.seq ((discardBank_exact (f l) ready hw ht).seq
+    (discardScalar_exact (s := v) x hw ht))
+
+theorem releaseLevel_runs (f : ℕ → (Alphabet r → ℕ) → Fin M → ℤ) (l : ℕ) (x y : ℤ)
+    (h : SweepReady M r s) (hw : s pw = unary (w+1)) (ht : s tmp = [])
+    (h36 : s (work 36) = []) (h37 : s (work 37) = []) :
+    RunsLE releaseLevel
+      (answerWord (atLevel (stored s false w x) (w+1) f l 0) w y)
+      (answerWord s w y) (releaseCost M r (w+1) l) :=
+  (releaseLevel_exact f l x y h hw ht h36 h37).le (releaseTicks_le _ _ _ _)
 
 def closeLevel (dot : Flow Reg) := Flow.seq dot (.seq finishCell releaseLevel)
 
