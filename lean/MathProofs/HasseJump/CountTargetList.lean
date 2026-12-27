@@ -1,3 +1,4 @@
+import MathProofs.HasseJump.CountDistinct
 import MathProofs.HasseJump.CountTemplateWidth
 
 /-! # Enumerating numerical targets without fixing a word length
@@ -36,35 +37,13 @@ private def key (x : Entry) : Sheets.Row := (x.1,(value x.2 : ℤ))
 
 private def same (x y : Entry) := stateEq x.1 y.1 && numericEq x.2 y.2
 
-private theorem found (t : Rows) (x : Entry) :
-    t.any (same x) = true ↔ key x ∈ t.map key := by
-  simp only [List.any_eq_true,same,Bool.and_eq_true,stateEq_iff,numericEq_iff,List.mem_map]
-  constructor
-  · rintro ⟨y,hy,e,h⟩
-    exact ⟨y,hy,Prod.ext e.symm (congrArg (fun n : ℕ => (n : ℤ)) h.symm)⟩
-  · rintro ⟨y,hy,e⟩
-    unfold key at e
-    obtain ⟨a,b⟩ := Prod.mk.inj e
-    exact ⟨y,hy,a.symm,by simpa only [Int.toNat_natCast] using congrArg Int.toNat b.symm⟩
+private theorem same_iff (x y : Entry) : same x y = true ↔ key x = key y := by
+  simp [same,stateEq_iff,numericEq_iff,key]
 
-private def pushNew (t : Rows) (x : Entry) : Rows :=
-  bif t.any (same x) then t else x :: t
+def uniqueRows (t : Rows) : Rows := Distinct.keep same t
 
-def uniqueRows (t : Rows) : Rows := t.reverse.foldl pushNew []
-
-private theorem unique_map (t : Rows) : (uniqueRows t).map key = (t.map key).dedup := by
-  induction t with
-  | nil => simp [uniqueRows]
-  | cons x t ih =>
-    have step : uniqueRows (x :: t) = pushNew (uniqueRows t) x := by
-      simp only [uniqueRows,List.reverse_cons,List.foldl_append,List.foldl_cons,List.foldl_nil]
-    have seen := found (uniqueRows t) x
-    rw [ih,List.mem_dedup] at seen
-    rw [step,pushNew,List.map_cons]
-    by_cases h : key x ∈ t.map key
-    · rw [seen.mpr h,Bool.cond_true,List.dedup_cons_of_mem h,ih]
-    · have miss := Bool.eq_false_iff.mpr (mt seen.mp h)
-      rw [miss,Bool.cond_false,List.map_cons,List.dedup_cons_of_notMem h,ih]
+private theorem unique_map (t : Rows) : (uniqueRows t).map key = (t.map key).dedup :=
+  Distinct.decode same key same_iff t
 
 theorem unique_spec (t : Rows) :
     (uniqueRows t).map (fun e => (e.1,(value e.2 : ℤ))) =
@@ -88,34 +67,9 @@ theorem value_best_unique (t : Rows) :
   exact le_antisymm (maxList_le fun n h => Finset.le_sup (f := id) ((mem n).mp h))
     (Finset.sup_le fun n h => le_maxList_of_mem ((mem n).mpr h))
 
-private theorem fold_size (t : Rows) : csize (t.foldl pushNew []) ≤ csize t := by
-  induction t using List.reverseRecOn with
-  | nil => exact le_rfl
-  | append_singleton t x ih =>
-    have h := csize_append t [x]
-    rw [csize_cons,csize_nil] at h
-    rw [List.foldl_append,List.foldl_cons,List.foldl_nil,pushNew]
-    cases (t.foldl pushNew []).any (same x) with
-    | false => rw [Bool.cond_false,csize_cons]; omega
-    | true => rw [Bool.cond_true]; omega
-
-private theorem pts_push {M : CostModel} :
-    PTS M fun q : Unit × Rows × Entry => pushNew q.2.1 q.2.2 := by
-  have eq : PTS M fun q : (Unit × Rows × Entry) × Entry =>
-      same q.1.2.2 q.2 :=
-    (pts_stateEq PTS.fst.snd'.snd'.fst' PTS.snd.fst').and'
-      ((PTS.fst.snd'.snd'.snd'.pair PTS.snd.snd').comp pts_numericEq)
-  exact PTS.cond' (pts_anyB PTS.snd.fst' eq) PTS.snd.fst'
-    (PTS.cons' PTS.snd.snd' PTS.snd.fst')
-
 theorem pts_unique {M : CostModel} : PTS M uniqueRows := by
-  have rev : PTS M fun t : Rows => t.reverse := Frontier.pts_reverse PTS.ident
-  refine CountWord.pts_fold (fun _ : Unit => pushNew) pts_push (PTS.const ())
-    (PTS.const ([] : Rows)) rev rev.2 ?_
-  intro t i _
-  refine (fold_size _).trans ?_
-  have h := csize_append (t.reverse.take i) (t.reverse.drop i)
-  rw [List.take_append_drop,csize_list (t.reverse.drop i)] at h
-  omega
+  refine Distinct.pts_keep same ?_
+  exact (pts_stateEq PTS.fst.fst' PTS.snd.fst').and'
+    ((PTS.fst.snd'.pair PTS.snd.snd').comp pts_numericEq)
 
 end HasseJump.CountProgram.Targets

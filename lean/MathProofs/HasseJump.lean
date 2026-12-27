@@ -57,6 +57,7 @@ import MathProofs.HasseJump.CountTemplateCost
 import MathProofs.HasseJump.CountTemplateWidth
 import MathProofs.HasseJump.CountTrace
 import MathProofs.HasseJump.CountTraceCost
+import MathProofs.HasseJump.CountDistinct
 import MathProofs.HasseJump.CountTargetList
 import MathProofs.HasseJump.CountTargetInput
 import MathProofs.HasseJump.CountTargetSpec
