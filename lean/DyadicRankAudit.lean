@@ -4,6 +4,53 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.Tape.update_jet
+#print axioms DyadicRank.Tape.transpose_step
+#print axioms DyadicRank.Sieve.Pinned.recoverFeed_spec
+#print axioms DyadicRank.Tape.transpose_stack
+#print axioms DyadicRank.Tape.Formula.dot_seeded
+#print axioms DyadicRank.Tape.Formula.part_dot
+#print axioms DyadicRank.Tape.Formula.flat_direction
+#print axioms DyadicRank.Tape.Formula.part_clear
+#print axioms DyadicRank.Tape.Formula.part_entry
+#print axioms DyadicRank.Tape.Ram.pack_spec
+#print axioms DyadicRank.Tape.Ram.Matches.address
+#print axioms DyadicRank.Tape.Ram.Matches.read_val
+#print axioms DyadicRank.Tape.Ram.Matches.set
+#print axioms DyadicRank.Tape.Ram.inc_spec
+#print axioms DyadicRank.Tape.Ram.propagate_spec
+#print axioms DyadicRank.Tape.Ram.pop_spec
+#print axioms DyadicRank.Tape.Ram.address_val
+#print axioms DyadicRank.Tape.Ram.resolve_address
+#print axioms DyadicRank.Tape.Ram.decode_encode
+#print axioms DyadicRank.Tape.Ram.fetchFrame_eq
+#print axioms DyadicRank.Tape.Ram.expand_trim
+#print axioms DyadicRank.Tape.Ram.Covers.keep
+#print axioms DyadicRank.Tape.Ram.Covers.push
+#print axioms DyadicRank.Tape.Ram.execute_spec
+#print axioms DyadicRank.Tape.Ram.fill_spec
+#print axioms DyadicRank.Tape.Ram.drain_spec
+#print axioms DyadicRank.Tape.Ram.stepRate_eq
+#print axioms DyadicRank.Tape.Ram.beginRun_spec
+#print axioms DyadicRank.Tape.Ram.one_spec
+#print axioms DyadicRank.Tape.Ram.Ready.scale_eq
+#print axioms DyadicRank.Tape.Ram.Ready.sizes
+#print axioms DyadicRank.Tape.Ram.series_spec
+#print axioms DyadicRank.Tape.Ram.gather_spec
+#print axioms DyadicRank.Sieve.Pinned.cells_eq
+#print axioms DyadicRank.Sieve.Pinned.addrBits_eq
+#print axioms DyadicRank.Sieve.Pinned.addresses
+#print axioms DyadicRank.Sieve.Pinned.segment_dims
+#print axioms DyadicRank.Sieve.Pinned.steps_eq
+#print axioms DyadicRank.Sieve.Pinned.steps_le
+#print axioms DyadicRank.Sieve.Pinned.steps_degree
+#print axioms DyadicRank.Sieve.Pinned.segmentFee_eq
+#print axioms DyadicRank.Sieve.Pinned.runSegments_spec
+#print axioms DyadicRank.Sieve.Pinned.segment_space
+#print axioms DyadicRank.Sieve.Pinned.segmentFeed_good
+#print axioms DyadicRank.Sieve.Pinned.segmentProfile_spec
+#print axioms DyadicRank.Sieve.Pinned.segmentProfile_sum
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeSegments_spec
 #print axioms DyadicRank.sum_tuples
 #print axioms DyadicRank.inj_step
 #print axioms DyadicRank.Tape.jet_product
@@ -2933,7 +2980,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 310 && checked > 0 do
+  unless modules == 320 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

@@ -199,6 +199,16 @@ import MathProofs.DyadicRank.TapeSweep
 import MathProofs.DyadicRank.PairWords
 import MathProofs.DyadicRank.PairRecovery
 import MathProofs.DyadicRank.PairOutput
+import MathProofs.DyadicRank.SegmentAdjoints
+import MathProofs.DyadicRank.TapeRegisters
+import MathProofs.DyadicRank.FrameLayout
+import MathProofs.DyadicRank.TapeFrames
+import MathProofs.DyadicRank.TapeLoops
+import MathProofs.DyadicRank.SegmentRun
+import MathProofs.DyadicRank.SegmentSum
+import MathProofs.DyadicRank.SegmentBounds
+import MathProofs.DyadicRank.SegmentFeed
+import MathProofs.DyadicRank.SegmentRecovery
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
