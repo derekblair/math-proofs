@@ -35,21 +35,39 @@ private def localSite (p : Flow Reg) : Site (asRoutine p).prog p where
   read_eq := by intro i x; cases i <;> simp
   placed _ := rfl
 
-private theorem to_scale (site : Site P (mounted prepare pairedSample)) (rest : Store Bus)
-    (u : Context) (G : ℕ) (f : ℕ → Bool) :
-    ∃ l, Trace P (some site.beginAt) (wire.embed rest (loaded u G f))
-      (some l) (wire.embed rest (scaled u G f (Reader.scale u.h)))
-      (cleanCost u.h u.n + scaleTicks u.h) := by
-  let p := Flow.seq clean (.seq prepare pairedSweep)
-  let loc := localSite p
-  have left := (clean_runs u G f).trace loc.left.placed
-  have right := (buildScale_exact u G f).trace loc.right.left.left.placed
-  rw [Nat.add_comm]
-  exact invoke_inside p (Sum.inl (Sum.inl (Sum.inl ()))) site rest (left.append right)
-
 def entryGridTicks (n : ℕ) := 4*n^3 + 688*n^2 + 39572*n + 758147
 
 def entryFrontTicks (n : ℕ) := entryGridTicks n + (n+60 + 333893)
+
+/-- Transfer any live instruction boundary inside finishWidth back
+through the two stack renamings and the original interpolation grid. -/
+theorem entry_width_trace (site : Site P pairedInterpolation) (I : Input)
+    (h : (Exec.core I).length = 0) (d : Cut) (t : Store Reg) (extra : ℕ)
+    (cont : ∀ {M : Type} {Q : Program Reg M} (w : Site Q finishWidth),
+      ∃ l, Trace Q (some w.beginAt)
+        (scaled (context I d.index) (limit I) (bit I d.index) (Reader.scale 0))
+        (some l) t extra) :
+    ∃ l, Trace P (some site.beginAt) (before I d) (some l)
+      (wire.embed (before I d) t) (entryFrontTicks I.n + extra) := by
+  have grid := (gridDuration_spec I d).2
+  rw [gridDuration_eq, h, gridTicks_compact, Minor.zero_grid_visits, zero_grid] at grid
+  have cleanEq : cleanCost 0 I.n = I.n+60 := by
+    change 1*(2*1+(I.n+49+1))+1 + 2 + 0 + 2*(0*2*(1*(2*1+(I.n+49+1))+1)) + 5 = _
+    ring
+  let p := Flow.seq clean (.seq prepare pairedSweep)
+  let loc := localSite p
+  have left := (clean_runs (context I d.index) (limit I) (bit I d.index)).trace loc.left.placed
+  have right := (buildScale_exact (context I d.index) (limit I) (bit I d.index)).trace
+    loc.right.left.left.placed
+  have scale := left.append right
+  rw [show (context I d.index).h = 0 from h, zero_scale,
+    show (context I d.index).n = I.n from rfl, cleanEq] at scale
+  obtain ⟨_, more⟩ := cont loc.right.left.right
+  obtain ⟨l, tr⟩ := invoke_inside p (Sum.inl (Sum.inl (Sum.inl ()))) site.right.left
+    (before I d) (scale.append more)
+  rw [show entryFrontTicks I.n + extra =
+    extra + (333893 + (I.n+60)) + entryGridTicks I.n by unfold entryFrontTicks; omega]
+  exact ⟨l, (grid.trace site.left.placed).append tr⟩
 
 theorem entry_scale_trace (site : Site P pairedInterpolation) (I : Input)
     (h : (Exec.core I).length = 0) (d : Cut) :
@@ -57,17 +75,7 @@ theorem entry_scale_trace (site : Site P pairedInterpolation) (I : Input)
       (wire.embed (before I d)
         (scaled (context I d.index) (limit I) (bit I d.index) (Reader.scale 0)))
       (entryFrontTicks I.n) := by
-  have grid := (gridDuration_spec I d).2
-  rw [gridDuration_eq, h, gridTicks_compact, Minor.zero_grid_visits, zero_grid] at grid
-  obtain ⟨l, tr⟩ := to_scale site.right.left (before I d) (context I d.index)
-    (limit I) (bit I d.index)
-  have cleanEq : cleanCost 0 I.n = I.n+60 := by
-    change 1*(2*1+(I.n+49+1))+1 + 2 + 0 + 2*(0*2*(1*(2*1+(I.n+49+1))+1)) + 5 = _
-    ring
-  rw [show (context I d.index).h = 0 from h, zero_scale,
-    show (context I d.index).n = I.n from rfl, cleanEq] at tr
-  rw [entryFrontTicks, Nat.add_comm]
-  exact ⟨l, (grid.trace site.left.placed).append tr⟩
+  exact entry_width_trace site I h d _ 0 (fun _ => ⟨_, .refl⟩)
 
 /-- A stack contains the largest candidate's bit first. -/
 def maskPoints : List Bool → List ℕ

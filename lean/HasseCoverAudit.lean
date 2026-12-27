@@ -3994,6 +3994,7 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.clear_scale
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_scale
 #print axioms HasseCounting.Stack.SampleSweep.Segment.mask_points
+#print axioms HasseCounting.Stack.SampleSweep.Segment.entry_width_trace
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_scale_trace
 #print axioms HasseCounting.Stack.SampleSweep.Segment.antichain_entry_halt
 #print axioms HasseCounting.Stack.SampleSweep.Segment.antichain_entry_header
