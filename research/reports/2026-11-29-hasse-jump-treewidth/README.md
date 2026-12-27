@@ -336,7 +336,7 @@ python3 -B jump_prime_batch_replay.py
 
 [Named labels](jump_labels_replay.py) keeps separate item names even when the triples coincide. It varies the numbering of the items and independently reverses the positions belonging to each owner. For each resulting bijection it compares the generating edges and the reflexive closures. On small examples it compares whole sets of extensions or counts optimal extensions of the lifted order directly. The cases include empty inputs, zero multiplicities and negative padding before truncation.
 
-[Prime batches](jump_prime_batch_replay.py) compares trial division with a sieve on every interval $(D,2^kD]$ for $0\le k\le6$ and $1\le D\le50$. The endpoint matters for $D=k=1$. It checks unary input sizes, the codes of ten batches and twelve direct counts. Where the residue hypotheses hold it also compares the count with the signed sum over subsets of the named items. These tiny examples do not time the algorithm or prove a reduction from graphs.
+[Prime batches](jump_prime_batch_replay.py) compares trial division with a sieve on every interval $(D,2^kD]$ for $0\le k\le6$ and $1\le D\le50$. The endpoint matters for $D=k=1$. It checks unary input sizes, the codes of ten batches and twelve direct counts. Where the residue hypotheses hold it also compares the count with the signed sum over subsets of the named items. A separate reconstruction check enumerates all simple graphs on at most five vertices for $k=2,3,4$. It counts ordered choices in the partite copy directly, lifts their residues and compares the quotient by $k!$ with the unordered clique count. This last check starts with decoded residues. It does not evaluate the large network queries or time the algorithm.
 
 ### Joint Lean check with PR #194
 
@@ -344,6 +344,6 @@ These three files are PARTIAL and UNVERIFIED. They need this branch and the [com
 
 1. [JumpStarOracle](JumpStarOracle.lean) identifies the four kinds of labels and the five generating rules of the companion oracle with the numbering used here.
 2. [JumpStarClique](JumpStarClique.lean) applies the companion's `cliqueCount_reduction` to the lifted count for each prime.
-3. [JumpStarBatch](JumpStarBatch.lean) reads the primes and replies from `Batch.calls` and `Batch.answers`. Its `clique_from_batch` recovers $k!$ times the number of $k$-cliques by applying the companion decoder and Chinese remainder reconstruction.
+3. [JumpStarBatch](JumpStarBatch.lean) reads the primes and replies from `Batch.calls` and `Batch.answers`. Its `clique_from_batch` recovers $k!$ times the number of $k$-cliques by applying the companion decoder and Chinese remainder reconstruction. Then `recover_answers` divides by $k!$ and gives the ordinary count.
 
 See the [proof map](../../../lean/docs/hasse-jump.md#tranche-52-drafts) and [observations and bakkie instructions](../../../VERIFY-196.md#tranche-52-checks).

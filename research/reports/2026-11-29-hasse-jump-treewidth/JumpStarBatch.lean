@@ -70,6 +70,11 @@ theorem tags :
 
 end
 
+theorem input_param {k : ℕ} (G : PartiteGraph k) (hk : 2 ≤ k) :
+    Batch.counting.param (input (mkNetwork G hk)) = k + (k^2 + 1) := by
+  change k + (1 + 2 * (mkNetwork G hk).m + k) = _
+  rw [anchorCount_mkNetwork G hk]
+
 theorem call_bounds {k : ℕ} (G : PartiteGraph k) (hk : 2 ≤ k) (i : Fin k) :
     let net := mkNetwork G hk
     let y := (call net i).2
@@ -102,8 +107,25 @@ theorem clique_from_batch {V : Type} [Fintype V] [DecidableEq V] (H : SimpleGrap
     (tag net) (tags net).1 (tags net).2.1 (tags net).2.2.1
   simpa only [response_eq,target,ask_count] using ((mcliqueCount_ofSimpleGraph H k).symm.trans h.symm)
 
+/-- The network fixes the prime at each index. Only the returned counts
+are read from the argument. This is an equality of natural numbers,
+with no machine cost assigned to the arithmetic. -/
+noncomputable def recover {k : ℕ} {G : PartiteGraph k} (net : Network k G)
+    (xs : List (ℕ × ℕ)) : ℕ :=
+  crtLift (tag net) (fun i => @decoder k G net (tag net i) ⟨(tags net).1 i⟩
+    (xs.getD i.val (0,0)).2) (tags net).1 (tags net).2.1 / k.factorial
+
+theorem recover_answers {V : Type} [Fintype V] [DecidableEq V] (H : SimpleGraph V)
+    {k : ℕ} (hk : 2 ≤ k) :
+    let net := mkNetwork (ofSimpleGraph H k) hk
+    recover net (Batch.answers (input net)) = kcliqueCount H k := by
+  have h := congrArg (fun n => n / k.factorial) (clique_from_batch H hk).symm
+  exact h.trans (Nat.mul_div_cancel_left _ (Nat.factorial_pos k))
+
 #check clique_from_batch
+#check recover_answers
 #print axioms input_size
+#print axioms input_param
 #print axioms list_length
 #print axioms call_eq
 #print axioms target
@@ -111,5 +133,7 @@ theorem clique_from_batch {V : Type} [Fintype V] [DecidableEq V] (H : SimpleGrap
 #print axioms tags
 #print axioms call_bounds
 #print axioms clique_from_batch
+#print axioms recover
+#print axioms recover_answers
 
 end JumpStar

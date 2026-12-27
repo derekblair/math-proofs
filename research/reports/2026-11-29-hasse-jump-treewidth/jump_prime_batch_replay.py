@@ -2,6 +2,7 @@
 
 from collections import Counter
 from functools import cache
+from itertools import combinations, product
 from math import factorial, isqrt, prod
 
 from jump_anchor_replay import expand, numbered
@@ -97,6 +98,31 @@ def check(k, threshold, anchors, shift, items, primes, stats):
     stats['largest output'] = max(stats['largest output'], expected_size)
 
 
+def reconstruction(stats):
+    """Start at the decoded residues, independently of the network and its oracle."""
+    for n in range(6):
+        for graph in subsets(list(combinations(range(n), 2))):
+            edges = set(graph)
+            directed = edges | {(v, u) for u, v in edges}
+            for k in range(2, 5):
+                count = sum(all(e in edges for e in combinations(vertices, 2))
+                            for vertices in combinations(range(n), k))
+                # One vertex per colour. Repetitions fail because there are no loops.
+                coloured = sum(all(e in directed for e in combinations(word, 2))
+                               for word in product(range(n), repeat=k))
+                primes = scan(k, max(1, n))[:k]
+                assert len(primes) == k and prod(primes) > n**k
+                lift, modulus = 0, 1
+                for p in primes:
+                    lift = next(t for t in range(lift, modulus*p, modulus)
+                                if t % p == coloured % p)
+                    modulus *= p
+                assert lift == coloured and divmod(lift, factorial(k)) == (count, 0)
+                stats['reconstructions'] += 1
+                stats['positive counts'] += count > 0
+                stats['above first prime'] += coloured >= primes[0]
+
+
 def main():
     stats = Counter()
     primes = sieve(2**6 * 50)
@@ -126,6 +152,8 @@ def main():
     ]
     for example in examples:
         check(*example, primes, stats)
+    reconstruction(stats)
+    assert stats['reconstructions'] == 3300 and stats['above first prime'] > 0
     assert all(stats[key] for key in ('inclusive endpoint', 'sign -2', 'sign 0', 'sign 1'))
     print(dict(sorted(stats.items())))
 

@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 52 draft) | `75eed86353e6f4d4c6ddefb8ec6a02f814cf8c1a41c76f02f7044991338319fa` |
+| [paper.tex](paper.tex) (tranche 52 draft) | `23ba39b5a7d07af69913808c4fbda40864d93b3d2dc347dc3b59857e6c2c936a` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -351,6 +351,6 @@ With one anchor and two identical unit items going to the sink, the two roots ca
 
 Starting with the unary number of calls $k$, positive threshold $D$, anchor count $K$, shift and item list, the [batch procedure](../../lean/MathProofs/HasseJump/AnchorBatch.lean) scans for the first $k$ primes above $D$. Bertrand's postulate [guarantees enough entries](../../lean/MathProofs/HasseJump/AnchorPrimes.lean) through $2^kD$. Emitting all queries takes time polynomial in the input size plus $2^k$. Computing [the replies](../../lean/MathProofs/HasseJump/AnchorReplies.lean) is FPT in $k+K$ assuming an FPT counter for the diameter-four promise.
 
-The [joint draft](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarBatch.lean) uses the definitions and theorems of [PR #194 at its pinned commit](https://github.com/derekblair/math-proofs/tree/69bc78a14908875dd53dc451f8cad5d2f47aa4e8/lean/MathProofs/HasseStarForest). For a simple graph on $n$ vertices and $k\ge2$, set $S=2(k+1)(n+1)^2$. The $k$ actual calls have fewer than $2^{k+1}S^{59}$ vertices each. The deletion list has $2(k^2+1)$ entries. Chinese remainder reconstruction gives $k!$ times the number of $k$-cliques.
+The [joint draft](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarBatch.lean) uses the definitions and theorems of [PR #194 at its pinned commit](https://github.com/derekblair/math-proofs/tree/69bc78a14908875dd53dc451f8cad5d2f47aa4e8/lean/MathProofs/HasseStarForest). For a simple graph on $n$ vertices and $k\ge2$, set $S=2(k+1)(n+1)^2$. The $k$ actual calls have fewer than $2^{k+1}S^{59}$ vertices each. The deletion list has $2(k^2+1)$ entries. Chinese remainder reconstruction gives $k!$ times the number of $k$-cliques. The draft `recover_answers` divides by this multiplicity.
 
 The joint check needs both libraries. The machine cost of building the network input from the graph and the cost of decoding, reconstruction and exact division remain open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-52-drafts), [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-52-replays) and [verification handoff](../../VERIFY-196.md#tranche-52).

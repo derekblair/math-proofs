@@ -4387,7 +4387,8 @@ a prime by Bertrand's postulate. Scan $0$ through $2^kD$ in order,
 retaining the primes above $D$ by trial division. Each doubling
 strictly enlarges the set of retained primes (\lean{scan\_grows}).
 There are no repetitions, so the first $k$ accesses are in bounds
-and return distinct entries (\lean{scan\_length}, \lean{selected\_spec}). The repeated multiplications to form
+and return distinct entries (\lean{scan\_length}, \lean{selected\_spec}).
+The repeated multiplications to form
 $2^k$ have cost polynomial in $|x|+2^k$ (\lean{power\_within}).
 The subsequent range, filter and map are polynomial in the enlarged
 input, including the entire output of Theorem~\ref{thm:anchor-build}
@@ -4426,6 +4427,8 @@ The network has $K=k^2+1$ anchors and threshold $D\le S^{56}$.
 The numbers $k,K,T$ and the sum of the positive item sizes are at
 most $D$. Thus there are at most $D$ triples and the unary batch
 has size at most $D(3D+6)+4D+9$ (\lean{JumpStar.input\_size}).
+The parameter for computing the answers is $k+(k^2+1)$
+(\lean{JumpStar.input\_param}).
 The actual tags of Theorem~\ref{thm:anchor-batch} lie in
 $(D,2^k D]$. Apply the companion size bound at each tag and
 double the labels and anchor list (\lean{JumpStar.call\_bounds}).
@@ -4442,7 +4445,9 @@ It counts the multicoloured cliques in the $k$-partite copy of
 the graph. Every prime exceeds $n$, so their product exceeds
 $n^k$, an upper bound on this count. The least nonnegative
 Chinese remainder lift therefore equals $k!$ times the requested
-clique count (\lean{JumpStar.clique\_from\_batch}).
+clique count (\lean{JumpStar.clique\_from\_batch}). Since $k!>0$,
+division by $k!$ recovers the ordinary count from the answer list
+(\lean{JumpStar.recover\_answers}).
 \end{proof}
 
 The code-size estimate does not supply an algorithm for producing
