@@ -35,9 +35,14 @@ theorem port_pair (d : Word a) {x m u : ℕ} (hx : x < 2^d.val) (hm : m < 2^d.va
   have hh := (Nat.div_mod_unique hp).mpr (And.intro (rfl : m + 2^d.val*u = r) hm)
   constructor
   · change unpackPort d (narrow (2*k) y) = _
-    simp only [unpackPort,narrow_ok _ _ hy,Barrel.cut_spec d hy,hl.1,hl.2,
-      Barrel.cut_spec d hr,hh.1,hh.2]
-    congr 2 <;> ring
+    have left : Barrel.cut (2*k) d (narrow (2*k) y).val =
+        ((x,r),2*(2*k*a),2*k) := by
+      rw [narrow_ok _ _ hy,Barrel.cut_spec d hy,hl.1,hl.2]
+    have right : Barrel.cut (2*k) d r = ((m,u),2*(2*k*a),2*k) := by
+      rw [Barrel.cut_spec d hr,hh.1,hh.2]
+    have selectors : 2*(2*k*a) + 2*(2*k*a) = 4*(2*k*a) := by ring
+    have columns : 2*k + 2*k = 2*(2*k) := by ring
+    simp only [unpackPort,left,right,selectors,columns]
   · have h1 := Barrel.paste_spec (n := 2*k) (x := m) (y := u) d hr
     have h2 := Barrel.paste_spec d ht
     simp only [packPort,h1,h2]

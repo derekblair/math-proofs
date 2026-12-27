@@ -19,7 +19,12 @@ def solve (E : Engine) (B q t : ℕ) (e : Fin a ≃ I) (M : Matrix I I ℕ) :=
 theorem solve_eq (B q t : ℕ) (hs : 2^Nat.clog 2 a ≤ S) (e : Fin a ≃ I)
     (M : Matrix I I ℕ) :
     solve (prepare S B q t) B q t e M = (invert S B q e M,inverseCost B t (Nat.clog 2 a)) := by
-  simp only [solve,Original.depth,max_self,inverse_eq B q t hs,invert,cropped]
+  -- Keep the dependent crop indices at the padding depth until the result is cropped.
+  have hd : Original.depth a a = Nat.clog 2 a := by rw [Original.depth,max_self]
+  have h : 2^Original.depth a a ≤ S := hd.symm ▸ hs
+  rw [← hd]
+  dsimp only [solve,invert,cropped]
+  rw [inverse_eq B q t h]
 
 variable [Fintype I] [DecidableEq I]
 
