@@ -1019,12 +1019,29 @@ occurrence before compression.
 The [slot interface](URMForestSlots.lean)
 widens the words on oversized states.
 
-### Scanning child tables (PARTIAL, Lean UNVERIFIED)
+### Storing and scanning child tables (PARTIAL, Lean UNVERIFIED)
 
-At every unary node the producer writes and reads the child table
-once. At a join it scans the left table once and writes and reads
-the right table afresh for each left row. The two subtrees are
-still built just once each.
+Each node pushes its raw rows onto a [bit stack](URMTableStack.lean)
+in emission order. Draining it applies the right fold, so the
+last emission supplies the first representative. The linker still
+receives every raw row and its action in the original order.
+
+[Insertion](URMTableInsert.lean) compares the canonical key with
+one marked record at a time. On the first hit it keeps that record
+and the unread suffix. On reaching a stop it prepends the new
+record there. Only the skipped prefix needs to be written back.
+This gives the same ordered keys and comparison gate count as
+the [list collector](URMProducerTable.lean), even with arbitrary
+bits following the stop.
+
+[Collection](URMTableCollection.lean) on $r$ raw rows making $p$
+comparisons uses at most $1+2r+p$ positions, each allowing
+$2(K_b+1)$ transfers and $6b+4$ decisions. This pays for both
+initial stops, the raw stop read, each push and pop, the comparisons
+and possible appends. The [stored result](URMTableStore.lean)
+passes just the bits and a proof of origin for the table. A unary
+parent reads this table once. A join reads the left table once and
+the same right table for each left row. Neither child is rebuilt.
 
 The [reader](URMTableTape.lean) takes the bag capacity and bits.
 A one precedes each [key](URMKeyBitsRow.lean), whose unary
@@ -1039,14 +1056,14 @@ The [fold](URMForestAcross.lean) applies the group operation
 directly to the recovered rows. It preserves any suffix, needs no
 row count and retains empty action groups. Its specification is
 the ordered list computation including all its previous costs.
-The [extra charges](URMTableCost.lean) include one write and one
-read per bit and a control test per marker and per dimension bit,
-including each terminating zero. This pays for the stop even on
-an empty child table. The [combined bound](URMTableBudget.lean)
-counts table positions separately from candidate visits.
-The [exact join charge](URMTablePairs.lean) adds the left cost
-once and the right cost once per left key, even for a right
-table consisting of a single stop.
+The [scan charge](URMTableCost.lean) includes a read per bit
+and a control test per marker and dimension bit, including the
+terminating zeroes. For either charge $F$, the exact sum at a join
+of tables $X,Y$ is $F(X)+|X|F(Y)$, even for an empty side.
+The [combined bound](URMTableBudget.lean) counts these positions
+separately from candidate visits. The [earlier staged scans](URMTablePairs.lean)
+also charged a fresh write per read. In the producer, collection
+now pays the writes and the parent scans the stored result directly.
 
 ### Generating rank codes in order (PARTIAL, Lean UNVERIFIED)
 
@@ -1212,14 +1229,13 @@ the per-node and per-visit allowances in `Forest.uniform_scans`,
 gate, transfer and control totals for both walks. The [signed report](SIGNED-COUNTING.md)
 gives the formulas.
 
-The full bit-time proof remains written only. The scans locate
-rows within a written table and recover their dimensions. Access
-to the source list when writing that table, constructing circuits
-for the decoded dimensions, wiring and fan-out remain unpriced.
-Other open costs include implementing lists and call stacks,
-other loops and branches,
-routing other inputs, local values, the remaining constant banks,
-other variable-length transfers, storage and wire access.
+The full bit-time proof remains written only. Open costs include
+access to the raw emission list before pushing, implementing the
+shared tails, restarting a scan at the stored head, other list and
+call stack operations, constructing circuits for decoded dimensions,
+wiring and fan-out. Other loops, routing inputs, local values,
+remaining constant banks, variable-length transfers and storage
+also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
 is updated. The 44-page PDF at `e4c75fa0895d` awaits a coordinator rebuild.
 
@@ -1261,16 +1277,25 @@ The [table scan audit](urm-table-scan-audit.py) recovered 5,481
 rows in 3,213 scans across all 63 suffixes through length five.
 Cases include zero slots, empty tables, repeated rows and mixed
 dimensions. All 1,008 tests of adjacent tables and the corresponding
-nested scan charges passed. Each combined replay made 133 table scans, including
-21 right scans for the 21 left rows at joins. The 2,164 rows and
-stops cost 85,366 bits each way. Testing 2,297 markers and 6,032
-unary bits added 8,329 control decisions. Together the table and
-code loops cost 1,074,904 bits each way and 125,478 decisions.
+nested scan charges passed. The audit also checked exact charges
+and suffix preservation in 23,058 insertions with 17,136 hits,
+and 370 stack and table round trips.
 
-In 96 insertion
-groups array order differed from the older Python gap order.
-Both orders were checked through linking. The table pass used
-81,978 key comparisons in array order and 81,990 in gap order.
+Each [combined replay](urm-trial-audit.py) produced 129 stored
+tables with 1,983 new keys and 59 hits. The stacks used 81,499
+bits each way. The 133 child scans, including 21 right scans for
+the 21 left rows at joins, read 85,366 bits for 2,164 rows and
+the stops. Testing 2,297 markers and 6,032 unary bits added 8,329
+decisions. In 96 insertion groups array order differed from the
+older gap order. The totals include stack, collection, child and
+code loops. Python materializes the shared suffix, while the
+transfer model charges just the rewritten prefix on a hit.
+
+| Order | Key comparisons | Reads | Writes | Control tests |
+|---|---:|---:|---:|---:|
+| Array | 81,978 | 5,326,113 | 5,316,813 | 565,311 |
+| Gap | 81,990 | 5,327,579 | 5,318,279 | 565,381 |
+
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission
 131,967,490 and trials 40,906,753. The trials included 11,989,791

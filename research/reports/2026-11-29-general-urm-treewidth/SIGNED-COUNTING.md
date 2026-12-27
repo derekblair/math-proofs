@@ -1358,14 +1358,48 @@ $$
 \end{aligned}
 $$
 
-### Reading a table of representative keys (PARTIAL, Lean UNVERIFIED)
+### Collecting and reading representative keys (PARTIAL, Lean UNVERIFIED)
 
-At a unary node write the completed child table in its current
-order. Prepend a one to each [tagged key](URMKeyBitsRow.lean) and
-end the list with a zero. A join writes the left table once and
-the right table once for each left row. Each write has a matching
-read. These operations precede the separate temporary record used
-by each code generator.
+Put one continuation bit before each [tagged key](URMKeyBitsRow.lean)
+and end a list with a zero. Start a [stack](URMTableStack.lean)
+and a table with one stop each. Push every raw record as it occurs
+in the local action list. On a pop, use the dimensions and payload
+to render the canonical key and insert it in the table. If the
+stack already contained work, all new records are processed first.
+Induction on the pushes gives the right fold, since the first
+record pushed is processed last. The linker still gets the separate
+list of actions and uncollected emissions in their original order.
+
+[Insertion](URMTableInsert.lean) reads the table marker. A stop
+takes one test and one read. Write the new marked key before that
+stop, retaining the suffix. For a one, fetch the tagged record and
+use the [bit comparator](URMCanonInsert.lean) on the entire query
+and stored key. A hit returns the original list starting at this
+marker. A miss recurses on the remaining bits, then writes the
+skipped record onto the result. Thus each comparison of a stored
+key of length $k$ and dimensions $(u,v)$ takes $k+1$ reads,
+$u+v+4$ tests and, on inequality only, $k+1$ writes. The tests
+include the comparison decision. The list and bit versions agree
+on the ordered table, on the arbitrary trailing bits and on the
+gate charge, including the last comparison on a hit.
+
+With $r$ raw emissions and $p$ probes, the [collection bound](URMTableCollection.lean)
+uses $1+2r+p$ positions. One covers the two initial writes and
+the final raw stop read. A raw record uses a push and pop at one
+position and reserves another for a possible insertion at a stop.
+The remaining $p$ positions include each skipped prefix write.
+The dimensions survive canonicalization, so $2(K_b+1)$ transfers
+and $6b+4$ decisions suffice per position. All suffix collections
+have at most $S$ keys. Hence $p\le rS$ and $r\le 2^A$ give
+$1+2r+p\le 4\cdot 2^{2A}$. These transfers and decisions add to
+the earlier gate charge, which already includes rendering and
+comparison.
+
+The [stored table](URMTableStore.lean) consists of the bits and
+a prefix proof. A unary parent reads the table once. A join reads
+the left table once and starts again at the head of the stored
+right table for each left row. These scans precede the separate
+temporary record for each code generator.
 
 The [reader](URMTableTape.lean) inspects one bit. A zero returns
 the initial value of the fold and leaves the suffix intact. A one
@@ -1388,12 +1422,11 @@ determined by the input string. [Group generation](URMForestAcross.lean)
 prepends the head emissions and keeps its action group even on
 failure. This preserves the nested actions, order, multiplicities,
 visits and group costs without an intermediate decoded table.
-Writing $a$ keys of lengths $k_i$ and dimensions $(u_i,v_i)$ and
-reading them back adds
+Reading $a$ keys of lengths $k_i$ and dimensions $(u_i,v_i)$ adds
 
 $$
 \begin{aligned}
- 1+\sum_i(1+k_i)&\le 1+a(K_b+1) &&\text{bits each way},\\
+ 1+\sum_i(1+k_i)&\le 1+a(K_b+1) &&\text{bit reads},\\
  1+\sum_i(3+u_i+v_i)&\le 1+a(6b+3) &&\text{control tests}.
 \end{aligned}
 $$
@@ -1401,7 +1434,7 @@ $$
 The second line counts every marker and both complete unary fields.
 The dimension charge equals the sum of the reads of the two tag
 loops. At a join of tables $X,Y$ of lengths $a,c$, each of the
-two costs $F$ has [exact total](URMTablePairs.lean) $F(X)+aF(Y)$.
+two costs $F$ has [exact total](URMTableStore.lean) $F(X)+aF(Y)$.
 This includes $(a+1)+a(c+1)$ markers.
 The [position bound](URMTableCost.lean) per node is
 $(S+1)^2\le4S^2\le4\cdot2^A$, since $S\ge1$ and $S^2C\le2^A$.
@@ -1600,14 +1633,15 @@ Writing and reading the child record adds $2U\le 4W_*$ transfers
 once per group.
 
 [Forest.build_bound](URMForestProducer.lean) combines the two
-charges. With $J$ visits and $P_{\rm tab}=4D2^A$ table positions allowed,
+charges with collection. With $J$ visits and
+$P_{\rm tab}=4D(2^A+2^{2A})$ positions for scanning and collection,
 the three additional bounds are
 
 $$
 \begin{aligned}
  \text{gates} &\quad J(\Gamma_b+\Xi_b),\\
  \text{transfers} &\quad J(4W_*+4(V_*d+2))+2P_{\rm tab}(K_b+1),\\
- \text{decisions} &\quad 7J+P_{\rm tab}(6b+3).
+ \text{decisions} &\quad 7J+P_{\rm tab}(6b+4).
 \end{aligned}
 $$
 
@@ -1617,15 +1651,17 @@ outline for $D$. On valid named inputs
 [decoded_nodes and prepare_bounds](URMForestInput.lean) recover the supplied node
 count. The [solver laws](URMForestSolver.lean) are unchanged.
 An initial solve and either walk pay once, with $J\le D2^A$.
-All three prices after extracting $D2^A$ are polynomial in $b$.
+The collection charge uses $D2^{2A}$. The child scans and code
+loops use $D2^A$. Both coefficients are polynomial in $b$.
 The allowances in `Forest.uniform_scans`
 and the actual three totals in [Forest.uniform_metered](URMForestUniform.lean)
 therefore fit $(L+B+2)^k2^{(k+270)b(\ell+1)}$ for a common $k$.
 
 A unit per visit remains. The counts assume free constants and
-wiring. Open costs include access to the source tables to write
-the scan strings, circuit construction for decoded dimensions, implementing
-lists and call stacks, other branches and recursion bounds,
+wiring. Open costs include accessing raw emissions before the push,
+sharing tails and restarting scans in memory, circuit construction
+for decoded dimensions, implementing lists and call stacks,
+other branches and recursion bounds,
 routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only.
@@ -1697,7 +1733,12 @@ including the case $b=0$. All 3,213 scans recovered the expected
 tested 8,694 markers and 27,594 tag bits. For each of 1,008 pairs
 with suffixes, two consecutive reads found the correct boundary.
 The nested join traversal also matched the predicted totals for
-markers, transfers and decisions in each case.
+markers, transfers and decisions in each case. The 23,058
+individual insertions had 17,136 hits. Reads, prefix writes,
+decisions, comparison gates and preservation of the suffix agreed
+with the costs up to the first hit or stop. The 370 stack examples
+include empty input, zero slots and all lists through length five
+on three one-slot rows.
 
 | Table in each trial replay | Scans | Rows |
 |---|---:|---:|
@@ -1708,13 +1749,29 @@ markers, transfers and decisions in each case.
 | Join, right | 21 | 215 |
 | Total | 133 | 2,164 |
 
-The table scans supplied the actual inputs to the groups. They
-added 85,366 bits each way and 2,297 marker and 6,032 dimension
-tests. The combined result is 1,074,904 bits each way and 125,478
-control decisions per order. In 96 insertion
-groups the array and gap orders differed. The array replay sorted
-only the reference extensions and used 81,978 table comparisons.
-The older order used 81,990.
+Each run built 129 tables with 1,983 new keys and 59 hits.
+The bit tables supplied the actual group inputs. Scans tested
+2,297 markers and 6,032 dimension bits. The raw stack uses the
+older Python score-bit convention, converted before storing the
+selection field. Python materializes shared suffixes. The model
+charges writes only for new and recopied records and initial stops.
+
+| Model charge | Reads | Writes | Control tests |
+|---|---:|---:|---:|
+| Code loops and untagged records | 989,538 | 989,538 | 117,149 |
+| Child scans | 85,366 | 0 | 8,329 |
+| Raw stacks | 81,499 | 81,499 | 7,894 |
+| Table insertion, array | 4,169,710 | 4,245,776 | 431,939 |
+| Table insertion, gap | 4,171,176 | 4,247,242 | 432,009 |
+| Total, array | 5,326,113 | 5,316,813 | 565,311 |
+| Total, gap | 5,327,579 | 5,318,279 | 565,381 |
+
+The two insertion lines give alternatives. Only the table insertion
+costs changed between orders. In 96 insertion groups the array
+and gap orders differed. The array replay sorted only the reference
+extensions. The 81,978 comparisons in array order cost 7,337,904
+gates and the 81,990 in gap order cost 7,339,044. Both matched
+the list collector at every node.
 
 Each replay exercised 424 admitted insertions, 800 forgets, 1,976
 edge decisions and 37 admitted join codes. All 2,160 groups met
