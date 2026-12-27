@@ -2183,6 +2183,99 @@ example (P : Poset) (w : Weights) :
 
 end EmissionAudit
 
+/-! ### Tranche 39. Shared full-window programs (unverified) -/
+section WindowAudit
+open CountProgram.Window
+
+#check CountProgram.Window.emitTree_eq
+#check CountProgram.Window.compile_eq
+#check CountProgram.Window.compiled_counts
+#check CountProgram.Window.compiled_index
+#check CountProgram.Window.bySize_eq
+#check CountProgram.Window.byScore_eq
+#check CountProgram.Window.plan_bound
+#check CountProgram.Window.compile_size
+#check CountProgram.Window.pts_histogram
+#check CountProgram.Window.pts_indexed
+#check CountProgram.Window.histogram_time
+#check CountProgram.Window.indexed_time
+#print axioms Sheets.keyList_set
+#print axioms Sheets.keyList_nodup
+#print axioms Sheets.keyList_length
+#print axioms CountProgram.pts_output
+#print axioms CountProgram.reply_eq
+#print axioms CountProgram.inverse_family
+#print axioms CountProgram.Builder.assembleFor_spec
+#print axioms CountProgram.Builder.assembleFor_bounds
+#print axioms CountProgram.Guarded.read_buildRows
+#print axioms CountProgram.Guarded.narrow_buildRows
+#print axioms CountProgram.Guarded.pts_screen
+#print axioms CountProgram.Window.expansion
+#print axioms CountProgram.Window.reads
+#print axioms CountProgram.Window.exact_bin
+#print axioms CountProgram.Window.count_bin
+#print axioms CountProgram.Window.index_bin
+#print axioms CountProgram.Window.lengths
+#print axioms CountProgram.Window.column_eq
+#print axioms CountProgram.Window.histogram_eq
+#print axioms CountProgram.Window.cardinalities
+#print axioms CountProgram.Window.interval_eq
+#print axioms CountProgram.Window.all_scores
+#print axioms CountProgram.Window.pts_outputs
+#print axioms CountProgram.Window.pts_histogram
+#print axioms CountProgram.Window.pts_column
+#print axioms CountProgram.Window.pts_indexed
+#print axioms CountProgram.Window.row_limit
+#print axioms CountProgram.Window.plan_bound
+#print axioms CountProgram.Window.packet_size
+#print axioms CountProgram.Window.prepared_time
+#print axioms CountProgram.Window.histogram_time
+#print axioms CountProgram.Window.indexed_time
+#print axioms CountProgram.Window.leaf_eq
+#print axioms CountProgram.Window.joinTerms_eq
+#print axioms CountProgram.Window.emitTree_eq
+#print axioms CountProgram.Window.compile_eq
+#print axioms CountProgram.Window.compile_size
+#print axioms CountProgram.Window.compiled_counts
+#print axioms CountProgram.Window.compiled_index
+#print axioms CountProgram.Window.bySize_eq
+#print axioms CountProgram.Window.byScore_eq
+
+example (M : CostModel) : PTS M fun q : Packet × Binary.Word =>
+    histogram q.1 q.2 := pts_histogram
+
+example (P : Poset) (v : Sheets.Weight (Fin P.code.N)) (zs : List ℤ) :
+    (histogram (compile (Sheets.window v) P v zs) []).map Binary.value =
+      zs.map fun z => (family P v z).card := by
+  rw [compiled_counts _ _ _ (Sheets.window_span v)]
+  simp [decisions,PrefixRank.fiber_nil]
+
+private def twoChainWindow : Poset :=
+  ⟨⟨2, fun i j => decide (i < j)⟩, by
+    show IsStrictOrder (Fin 2) (fun i j => decide (i < j) = true)
+    simp only [decide_eq_true_eq]
+    infer_instance⟩
+
+#eval show IO Unit from do
+  let p : Poset := ⟨PosetCode.empty,PosetCode.isPoset_empty⟩
+  unless bySize p [] == [[true]] do throw (IO.userError "empty size histogram")
+  unless (bySize twoChainWindow []).map Binary.value == [1,1,0] do
+    throw (IO.userError "two-chain size histogram")
+  let w : CountProgram.Targets.Weights := ([[false,true]],[[[],[false,true,false]]])
+  unless (byScore twoChainWindow w []).map Binary.value == [1,0,1,0,0] do
+    throw (IO.userError "negative score and empty bins")
+  let t := compile {0} twoChainWindow (fun _ => 0) [1,0,0]
+  unless (histogram t []).map Binary.value == [0,2,2] &&
+      (histogram t [false,true]).map Binary.value == [0,1,1] &&
+      (histogram t [true]).map Binary.value == [0,0,0] do
+    throw (IO.userError "repeated columns, missing bin and forbidden noncover")
+  let bits := [false,true,false,false]
+  unless Binary.value (indexed t 1 false bits).2 == 1 &&
+      (indexed t 2 true [true,false]).1 == bits do
+    throw (IO.userError "exact-score binary indices")
+
+end WindowAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -2332,5 +2425,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 252 || decls == 0 then throwError "Expected 252 project modules, found {mods}"
+  if mods != 259 || decls == 0 then throwError "Expected 259 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

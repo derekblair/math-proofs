@@ -192,3 +192,11 @@ Run `python3 -B jump_emission_replay.py` here. The [replay](jump_emission_replay
 * A second run takes the outputs of the [automatic numerical traversal](jump_target_trace_replay.py), adding chains in both directions on 7, 9 and 11 vertices and a complete bipartite example. Both runs compare prefix counts to subsets obtained from literal extensions. On the longer chains every subset of the unique extension's bumps is feasible. The automatic replay uses Python table order, without claiming identity with Lean's state enumeration order.
 
 See the [finite results](../../../VERIFY-196.md#tranche-38-checks) and [proof map](../../../lean/docs/hasse-jump.md#tranche-38-drafts). The Lean proofs are **UNVERIFIED**.
+
+## Tranche 39 replay
+
+Run `python3 -B jump_window_replay.py` here. The [replay](jump_window_replay.py) enumerates every self-counting code with both degree vectors and every score in the chosen window. It checks the signed terms at tips against dense orders, then uses the [fork scans](jump_separator_program_replay.py) on all child rows. Empty sums retain both writes. Each prefix builds one fixed-width memory. Every row and its negative are checked against [direct sums on the whole region](jump_rank_tables_replay.py). Literal linear extensions give an independent set of required subsets for every requested score and binary index.
+
+The cases include all 11 naturally labelled orders through three vertices, a second schedule for each three-vertex case, two disjoint edges and a nested fork with three incident edges. Seed 19639 controls the ordering of the two-vertex bags. Five weight patterns test unit, zero, negative unit, mixed small and mixed large signed weights. The large case uses the distinct subset sums of the input weights as a sparse window. The requests include duplicate zeros and a score below the window. A prefix longer than the matrix tests that only the paired positions contribute.
+
+See the [finite results](../../../VERIFY-196.md#tranche-39-checks) and [proof map](../../../lean/docs/hasse-jump.md#tranche-39-drafts). The Lean drafts remain **UNVERIFIED**.

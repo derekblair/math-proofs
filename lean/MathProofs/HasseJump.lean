@@ -73,6 +73,13 @@ import MathProofs.HasseJump.CountEmission
 import MathProofs.HasseJump.CountEmissionSpec
 import MathProofs.HasseJump.CountEmissionCost
 import MathProofs.HasseJump.CountPreparationTime
+import MathProofs.HasseJump.CountWindow
+import MathProofs.HasseJump.CountHistogram
+import MathProofs.HasseJump.CountHistogramCost
+import MathProofs.HasseJump.CountWindowSize
+import MathProofs.HasseJump.CountWindowTime
+import MathProofs.HasseJump.CountWindowSeed
+import MathProofs.HasseJump.CountWindowRun
 import MathProofs.HasseJump.SignedDecisions
 import MathProofs.HasseJump.OptimalFamily
 import MathProofs.HasseJump.StarLift
