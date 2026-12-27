@@ -304,6 +304,27 @@ import HasseEdgeSlices
 import HasseEdgeLiteral
 import HasseEdgeCertificates
 import HasseEdgeProof63
+import HasseEdgeProof15
+import HasseEdgeProof23
+import HasseEdgeProof27
+import HasseEdgeProof29
+import HasseEdgeProof30
+import HasseEdgeProof31
+import HasseEdgeProof39
+import HasseEdgeProof43
+import HasseEdgeProof45
+import HasseEdgeProof46
+import HasseEdgeProof47
+import HasseEdgeProof51
+import HasseEdgeProof53
+import HasseEdgeProof54
+import HasseEdgeProof55
+import HasseEdgeProof57
+import HasseEdgeProof58
+import HasseEdgeProof59
+import HasseEdgeProof60
+import HasseEdgeProof61
+import HasseEdgeProof62
 import HasseEdgePacked
 import HasseEdgePairCodes
 import HasseEdgePairDepth
@@ -524,6 +545,27 @@ open Lean
     `HasseEdgeLiteral,
     `HasseEdgeCertificates,
     `HasseEdgeProof63,
+    `HasseEdgeProof15,
+    `HasseEdgeProof23,
+    `HasseEdgeProof27,
+    `HasseEdgeProof29,
+    `HasseEdgeProof30,
+    `HasseEdgeProof31,
+    `HasseEdgeProof39,
+    `HasseEdgeProof43,
+    `HasseEdgeProof45,
+    `HasseEdgeProof46,
+    `HasseEdgeProof47,
+    `HasseEdgeProof51,
+    `HasseEdgeProof53,
+    `HasseEdgeProof54,
+    `HasseEdgeProof55,
+    `HasseEdgeProof57,
+    `HasseEdgeProof58,
+    `HasseEdgeProof59,
+    `HasseEdgeProof60,
+    `HasseEdgeProof61,
+    `HasseEdgeProof62,
     `HasseEdgePacked,
     `HasseEdgePairCodes,
     `HasseEdgePairDepth,
@@ -3819,6 +3861,27 @@ end
 #print axioms HasseCounting.Stack.Minor.Tails.Span.complete
 #print axioms HasseCounting.Stack.Minor.Tails.certify
 #print axioms HasseCounting.Stack.Minor.Tails.span63
+#print axioms HasseCounting.Stack.Minor.Tails.span15
+#print axioms HasseCounting.Stack.Minor.Tails.span23
+#print axioms HasseCounting.Stack.Minor.Tails.span27
+#print axioms HasseCounting.Stack.Minor.Tails.span29
+#print axioms HasseCounting.Stack.Minor.Tails.span30
+#print axioms HasseCounting.Stack.Minor.Tails.span31
+#print axioms HasseCounting.Stack.Minor.Tails.span39
+#print axioms HasseCounting.Stack.Minor.Tails.span43
+#print axioms HasseCounting.Stack.Minor.Tails.span45
+#print axioms HasseCounting.Stack.Minor.Tails.span46
+#print axioms HasseCounting.Stack.Minor.Tails.span47
+#print axioms HasseCounting.Stack.Minor.Tails.span51
+#print axioms HasseCounting.Stack.Minor.Tails.span53
+#print axioms HasseCounting.Stack.Minor.Tails.span54
+#print axioms HasseCounting.Stack.Minor.Tails.span55
+#print axioms HasseCounting.Stack.Minor.Tails.span57
+#print axioms HasseCounting.Stack.Minor.Tails.span58
+#print axioms HasseCounting.Stack.Minor.Tails.span59
+#print axioms HasseCounting.Stack.Minor.Tails.span60
+#print axioms HasseCounting.Stack.Minor.Tails.span61
+#print axioms HasseCounting.Stack.Minor.Tails.span62
 #print axioms HasseCounting.Stack.edge_bit_test_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_packed_predictions
 #print axioms HasseCounting.Stack.Minor.Dyadic.eval_height
