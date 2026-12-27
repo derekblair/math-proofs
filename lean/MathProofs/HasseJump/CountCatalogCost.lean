@@ -33,15 +33,22 @@ theorem pts_expand : PTS M fun q : Raw => expand q.1.1 q.2 q.1.2 := by
   exact PTS.fst.snd'.fst'.pair (PTS.map₂ (F := fun q : Raw => fill q.1.1 q.2)
     PTS.fst.snd'.snd'.snd' f)
 
-private def pass (x : Input) := (bank (universeIndex x.val.2.1),Targets.accepted x)
+private def pass (x : Input) := (bank (depth x.val.1.code.N x.val.2.1),Targets.accepted x)
 
 private theorem pts_pass : PTS M fun y : WithSpace => pass y.val.1 := by
   have v : PTS M fun y : WithSpace => y.val := PTS.ident.recode fun _ => rfl
   have x : PTS M fun y : WithSpace => y.val.1.val := v.fst'.recode fun _ => rfl
-  have d : PTS M fun y : WithSpace => universeIndex y.val.1.val.2.1 :=
-    (((PTS.const 5).mul (x.snd'.fst'.add (PTS.const 1))).add (PTS.const 1)).add (PTS.const 1)
-  have st : PTS M fun y : WithSpace =>
-      (⟨(universeIndex y.val.1.val.2.1,y.val.2),y.property⟩ : StIn) :=
+  have n := x.fst'.comp (pts_posetCode.comp pts_N)
+  have k := ((PTS.const 5).mul (x.snd'.fst'.add (PTS.const 1))).add (PTS.const 1)
+  let depthOf := fun y : WithSpace => depth y.val.1.val.1.code.N y.val.1.val.2.1
+  have d : PTS M depthOf := by
+    refine ((PTS.cond' (PTS.le' k n) k n).add (PTS.const 1)).of_eq fun y => ?_
+    by_cases h : 5*(y.val.1.val.2.1+1)+1 ≤ y.val.1.val.1.code.N <;> simp [depthOf,depth,min_def,h]
+  have pad (y : WithSpace) : Q (depthOf y) ≤ y.val.2 :=
+    (Q_mono (show depthOf y ≤ universeIndex y.val.1.val.2.1 from
+      Nat.succ_le_succ (min_le_left _ _))).trans
+      (show Q (universeIndex y.val.1.val.2.1) ≤ y.val.2 from y.property)
+  have st : PTS M fun y : WithSpace => (⟨(depthOf y,y.val.2),pad y⟩ : StIn) :=
     (d.pair v.snd').recode fun _ => rfl
   exact (st.comp pts_univP).pair Targets.pts_accepted
 
