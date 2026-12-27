@@ -72,13 +72,16 @@ theorem room_le_sum (f : J → Formula I) (js : List J) :
     rw [room,List.map_cons,List.sum_cons]
     exact max_le (Nat.le_add_right _ _) (ih.trans (Nat.le_add_left _ _))
 
+def includePart (u v : Word L × ℕ) : Word L × ℕ :=
+  let z := BufferStack.observe L u.1.val v.1.val
+  (narrow L z.1,u.2+(v.2+z.2+1))
+
 def measureParts (L : ℕ) (f : J → Formula I) : List J → Word L × ℕ
   | [] => (narrow L 0,1)
   | j::js =>
     let u := measureParts L f js
     let v := tick (countOps (f j) (narrow L 0,0))
-    let z := BufferStack.observe L u.1.val v.1.val
-    (narrow L z.1,u.2+(v.2+z.2+1))
+    includePart u v
 
 theorem measureParts_spec (f : J → Formula I) (js : List J) (h : room f js < 2^L) :
     let u := measureParts L f js
@@ -101,7 +104,7 @@ theorem measureParts_spec (f : J → Formula I) (js : List J) (h : room f js < 2
     have he := BufferStack.observe_spec (L := L) (high := room f js) (top := (f j).size+1)
       (by omega) (by omega)
     dsimp only [w] at hv' cv'
-    simp only [measureParts,hu,cu,hv',cv',he,room,List.map_cons,List.sum_cons]
+    simp only [measureParts,includePart,hu,cu,hv',cv',he,room,List.map_cons,List.sum_cons]
     refine ⟨?_,by omega⟩
     rw [narrow_ok L (max (room f js) ((f j).size+1)) (by omega),max_comm]
 

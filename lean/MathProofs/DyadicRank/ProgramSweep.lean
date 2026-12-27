@@ -21,13 +21,15 @@ theorem boundary_le (b a L : ℕ) : boundary b a L + 1 ≤ deliveredRate b a L :
   rw [boundary,deliveredRate_eq]
   omega
 
-def deliver (q L : ℕ) (neg : Word b) (f : Formula I) (s : Work I k b) : Work I k b × ℕ :=
+def playLoaded (q L : ℕ) (s : Work I k b) (u : Store (File I k) b × ℕ) : Work I k b × ℕ :=
   let a := addrBits (File I k)
-  let u := assemble neg L k f s.mem
   let z := play q a u.1.size s.primal u.1 (narrow L 0)
   let r := set s.adj (slot I k 0) 1
   let y := drain q a z.1.frames (u.1.size+1) z.1.pos r
   (⟨z.1.file,y.1,z.1.frames⟩,z.1.fee+y.2+transfer a b+(u.2+z.2))
+
+def deliver (q L : ℕ) (neg : Word b) (f : Formula I) (s : Work I k b) : Work I k b × ℕ :=
+  playLoaded q L s (assemble neg L k f s.mem)
 
 theorem Ready.replace {s : Work I k b} {x v : I → ZMod q} (hs : Ready d x v s)
     (m : Store (File I k) b) (hm : m.size = d) : Ready d x v {s with mem := m} :=
@@ -60,7 +62,7 @@ theorem deliver_spec (hq : q ≤ 2^b) {neg : Word b} (hn : neg.val = q-1)
     s.primal u.1 (narrow L 0) (by rw [hz]; exact hload)
     (by rw [hz,zero_add,emit_length]; exact hl.trans hd)
   obtain ⟨hr,hc⟩ := one_spec hq a L hd f hf hl.le (hs.replace u.1 hu)
-  dsimp only [deliver]
+  dsimp only [deliver,playLoaded]
   rw [he,hfee,emit_length]
   exact ⟨hr,(Nat.add_le_add_right hc _).trans_eq (delivery_sum b a L f.size)⟩
 
