@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--281}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--289}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -35,6 +35,8 @@ handle the opposite deletions together, prove the pocket gap
 inequality directly and require forty incidences at $126$ edges.
 Sections 274--277 prove the gap by counting leaves. Sections
 278--281 remove three long-row cases at forty incidences.
+Sections 282--289 exclude all five cases on the next boundary
+by counting opposite marks and walks.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -3452,9 +3454,171 @@ for $126$ through $130$ edges respectively. These total $1519$,
 or $1499$ with the external exclusions of Sections 260--264.
 No realizability assertion is made. The endpoint lists are unchanged.
 
+\section*{Four units beyond the support (Sections 282--288)}
+
+\begin{proposition}
+In the long test at $126$ edges and $40$ incidences one has
+$2t+p\le31$.
+\end{proposition}
+\begin{proof}
+By Section 280 suppose $2t+p=32$. We have $4\le t\le8$ since
+$p\le24$. The positive support $U$ has size $u=t+2$ and total
+weight $W=t+6$. We keep $P,A,w,Q,f,z$ as in Sections 278--280.
+In particular,
+\[
+  w\ge10t+P+2A-82,\qquad
+  P\ge\max\{6t,(t-4)p+72-12t\}.
+\]
+
+\paragraph{Opposite marks.}
+For a vertex $x$ let $K$ be the complement of its label in the
+six marks. For each mark in $K$, its private group together with
+the neighbors of $x$ in $U$ carrying that mark form an independent
+set using only marks in $K$. Its size is at most $3+|K|$.
+Writing $p(K)$ for the number of private vertices on $K$, sum
+over these marks to get
+\[
+  p(K)+\sum_{y\in N(x)\cap U}|L(y)|\le |K|(3+|K|).
+\]
+Here disjointness along edges puts every $L(y)$ in the sum
+inside $K$.
+
+\paragraph{No four-mark vertex.}
+Suppose $x$ has four marks. Its degree is five, so Section 271
+gives $2u-Q\le7$. Now Section 279 with $W=u+4$ and $z\ge1$ gives
+\[
+  4u+3f\le18+2Q,\qquad 72+3Q\le A+9u+2f.
+\]
+Thus $3A\ge180+5Q-19u\ge145-9u$ and $A\ge49-3u$.
+Write $r=p-p(K)$ and $h=|N(x)\cap U|$. Each of the $h$ labels
+equals $K$, so $p+2h\le r+10$ and $r\le16$. Apply the affine
+contact bound of Section 278 to the four marks of $x$, and count
+at least $t$ contacts on each mark in $K$. Deleting $x$ removes
+weight three and ordered products $6h$. Consequently
+\[
+  P\ge(t-4)r+48-6t,\qquad
+  w\le6h+\left\lfloor (t+3)^2/2\right\rfloor .
+\]
+For $0\le h\le5$ put $r_0=p+2h-10$ and omit $r_0>16$. The lower
+bound on $w$ is at least $\max\{10t+4,(t-4)r_0+52-2t\}$.
+Its minimum excess over the displayed upper bound, for increasing
+$t$, is $14,14,14,12,6$. This excludes every four-mark label.
+
+\paragraph{Exactly four triples.}
+The excess $W-u=4$ now counts the set $T$ of triples. Let $b$
+count those of degree six. The vertex inequalities of Section 239
+apply with the indicator of a degree-six triple at every vertex.
+Their sums give
+\[
+ 7u\le18+5Q,\qquad 4u+12\le18+2Q+3b,\qquad
+ A\ge60+3Q+2b-9u.
+\]
+The term $12$ is three times the total excess. Write $M,k,D$ for
+the internal degree sums of $U,T,U\setminus T$, respectively, and
+$\ell=\sum_{x\in T}|N(x)\cap U|$. Expanding the weights and using
+triangle freedom on the doubles gives
+\[
+  w=M+2\ell+k=4\ell+D,\qquad 2D\le(u-4)^2 .
+\]
+Taking $0\le Q\le2u$ and $0\le b\le4$ in the preceding inequalities
+gives the following lower bounds.
+\[
+\begin{array}{c|rrrrr}
+t&4&5&6&7&8\\ \hline
+p&24&22&20&18&16\\
+P&24&34&40&42&48\\
+A&27&24&20&14&11\\
+w&36&50&58&58&68
+\end{array}
+\]
+
+\paragraph{Two or three doubles.}
+At a triple let $n$ and $j$ count the neighbors in $U$ and $T$.
+Since $p(K)\ge p-12$, the opposite marks give
+$2n+j\le30-p=2(u-4)+2$. If $n>u-4$, at least one neighbor
+is a triple, making this impossible. For $t=4$ we obtain
+$\ell\le8$ and $w\le34$.
+
+For $t=5$ we have $D\le4$ and $\ell\le12$, forcing $\ell=12$.
+Thus $n=3$ at every triple. Adjacent triples have complementary
+labels, so their two inequalities count all $22$ private vertices.
+The sum of their degrees in $T$ is at most $36-22-12=2$.
+This makes the edges of $T$ a matching, so $k\le4$. Now $w\le52$
+forces $7\le Q\le8$. Section 270 gives $8M\le140+5Q$, so the
+upper bounds on $w$ are $49,50$ against lower bounds $50,52$.
+
+\paragraph{Walks between triples.}
+For $6\le t\le8$, put $j=|N(y)\cap T|$ at each $y\in U$.
+Write $I$ for membership in $T$ and $v$ for the indicator of a
+degree-six triple. Section 233 gives
+$\sum_U(j^2+2jv)\le\ell+6b$. Use the two inequalities
+\begin{align*}
+  5j+4v&\le j^2+2jv+6,\\
+  3j+2Ij+4v&\le j^2+2jv+2+4I.
+\end{align*}
+On $T$ they agree, reducing to $5j\le j^2+6$ or $3j\le j^2+2$.
+Off $T$ the same two elementary bounds suffice. Summing gives
+$2\ell\le3u+b$ and $\ell+k\le u+8+b$. In
+$w=M+\ell+(\ell+k)$ use first $\ell\le(3u+b)/2$ and
+then $\ell\le w/4$. Thus
+\[
+  2w\le2M+5u+16+3b,\qquad 3w\le4M+4u+32+4b.
+\]
+
+\paragraph{Keeping the crossing degrees.}
+Put $S=5u+Q$, $C=S-M$ and $F=252-S$. At each $x\in U$ let
+$n=|N(x)\cap U|$, $a=d-n$ and $q=d-5$. Write $V=\sum_U ad$.
+In Section 272 keep the contribution $V$ of the crossing edges.
+The upper bound $9d-11$ on neighbor degree sums still holds at
+$d=5$ because $126-93=33$. Thus
+\begin{align*}
+  V+8(F-C)-7(8(34-u)-F)&\le9F-11(34-u),\\
+  V+45u&\le8C+6S+18.
+\end{align*}
+For $5\le d\le7$ and $0\le n\le d$ we have
+\[
+  12a+9n+14q\le2ad+26+n^2+2nq .
+\]
+Indeed the right side minus the left is
+$(n-3)(n-4)+2(q-1)(q-2)$.
+Sum and use Section 240 with both endpoints in $U$ to obtain
+\[
+ 12C+9M+14Q\le2V+26u+M+2(u-1)Q.
+\]
+Substitution gives $6M\le18+8u+uQ$. When $Q+8\le2u$,
+Sections 271--272 also give $2M+45u\le18+8S$.
+
+\paragraph{Integer comparison.}
+For each admissible $Q,b$ take the smallest allowed $A$ and
+the largest even $M$ allowed by the last two bounds. Compare
+the lower bound on $w$ with the smaller of the two upper bounds
+from walks between triples, rounding down.
+\[
+\begin{array}{c|rrr}
+ t&6&7&8\\ \hline
+ \text{pairs }(Q,b)&33&34&34\\
+ \text{minimum gap}&4&1&1
+\end{array}
+\]
+For instance $t=7,Q=11,b=3$ gives $A\ge18$, hence $w\ge66$.
+Here $6M\le189$ forces $M\le30$ by parity. The first walk
+bound gives $2w\le130$. This completes the five exclusions.
+\end{proof}
+
+\section*{Remaining tests (Section 289)}
+
+The replay \texttt{forty\_slots.py} treats $t=4,5,6$.
+The check \texttt{four\_units.py} covers the whole boundary,
+including the stronger exterior estimate. The long test retains
+$449,430,326,210,99$ combinations at $126$ through $130$ edges,
+totaling $1514$. One of the five exclusions, $(8,16,40)$,
+overlaps Sections 260--264, leaving $1495$ with those external
+checks. The counts give necessary conditions. The endpoint
+lists are unchanged.
+
 \medskip
-\noindent Tranche 54 is partial and Lean is UNVERIFIED.
-The gap inequality is in Lean source. Both searches of Section 255
-remain external. The four formal tests and the general problem
-remain open. Both PDFs await coordinator builds.
+\noindent Tranche 56 is partial and Lean is UNVERIFIED.
+Both searches of Section 255 remain external. All four formal
+tests and the general problem remain open. Both PDFs await
+coordinator builds.
 \end{document}

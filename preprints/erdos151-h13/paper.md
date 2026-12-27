@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–281 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–289 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -3113,7 +3113,103 @@ Expanding the weights gives w ≤ 2M + 2k, with slack the internal degree sum of
 
 ### 281   Remaining tests
 
-The long counts in source are 454, 430, 326, 210 and 99, totaling 1,519 or 1,499 with §§260–264. The endpoint lists are unchanged. Lean is UNVERIFIED. Both short searches remain external. The four formal tests and general problem remain open. Both PDFs await the coordinator.
+At this stage the long counts are 454, 430, 326, 210 and 99, totaling 1,519 or 1,499 with §§260–264. We next rule out the five remaining cases of equality in §278.
+
+---
+
+# Four extra units at forty incidences
+
+## Count the marks opposite one vertex
+
+### 282   The next boundary
+
+Keep e = 126 and s = 40. We prove 2t + p ≤ 31. By §280 it suffices to exclude equality at 32. Since p ≤ 24 and t ≤ 8, we have 4 ≤ t ≤ 8. The u = t + 2 vertices U carrying at least two marks have total weight W = t + 6. Use P,A,w from §278, so w ≥ 10t + P + 2A − 82 and P ≥ 6t.
+
+Fix a vertex x. All labels of its neighbors lie in the set K of marks absent from x. For a mark in K take the neighbors in U carrying it, together with its private group. They form an independent set using only K, hence number at most 3 + |K|. Summing over K charges every mark of every positive neighbor once, plus all private vertices on K.
+
+### 283   Delete a four-mark vertex
+
+Suppose x carries four marks. It has degree five. Write Q = Σ over U of d − 5. By §271, 2u − Q ≤ 7. The inequalities of §279 now give 4u + 3f ≤ 18 + 2Q and 72 + 3Q ≤ A + 9u + 2f. Thus 3A ≥ 145 − 9u and A ≥ 49 − 3u.
+
+All h positive neighbors of x have both opposite marks. Let r count private vertices on the four marks of x. By §282, p + 2h ≤ r + 10 and r ≤ 16. Use §278 on those four rows and t contacts on each other row. Erase x and apply weighted triangle freedom to the remaining weight.
+
+> P ≥ (t − 4)r + 48 − 6t,     2w ≤ (t + 3)² + 12h.
+
+For h from zero to five take the least r allowed, skipping values above 16. Using also P ≥ 6t, the minimum gaps between the lower and upper integer bounds on w are 14, 14, 14, 12 and 6 for increasing t. Thus no label has four marks.
+
+---
+
+# Four triples and their neighbors
+
+## Two and three doubles
+
+### 284   The degree and weight bounds
+
+Since W − u = 4 there are exactly four triples T. Let b count those of degree six. Summing the fourteen vertex inequalities of §239, with the charge at every degree-six triple, gives
+
+> 7u ≤ 18 + 5Q,     4u + 12 ≤ 18 + 2Q + 3b,
+
+> 60 + 3Q + 2b ≤ A + 9u.
+
+Here the 12 is three times the excess W − u. Take Q from zero to 2u and b from zero to four. By §278 use the larger of 6t and (t − 4)p + 72 − 12t for P. The resulting lower bounds on w for t = 4 through 8 are 36, 50, 58, 58 and 68.
+
+Write M,k,D for the internal degree sums of U, T and the doubles respectively. Let l be the sum over T of degrees in U. Since the weights on U are one plus the indicator of T,
+
+> w = M + 2l + k = 4l + D,     2D ≤ (u − 4)².
+
+### 285   When every triple attains the cap
+
+At a triple let n and j be its degrees in U and T. By §282, 2n + j ≤ 18 − (p − 12). This is 2(u − 4) + 2. If n exceeded the number u − 4 of doubles then j would be positive, contradicting the bound. For t = 4 this gives l ≤ 8 and w ≤ 34.
+
+For t = 5 we need l = 12, hence n = 3 at every triple. Adjacent triples have complementary labels. Their two bounds in §282 count all 22 private vertices, leaving at most 36 − 22 − 12 = 2 for the sum of their degrees in T. Thus k ≤ 4. As w ≤ 52, §284 gives Q ≤ 8. At Q = 7 or 8, §270 gives M ≤ 21 or 22, so w ≤ 49 or 50 against lower bounds 50 or 52. Smaller Q fails 7u ≤ 18 + 5Q.
+
+---
+
+# Walks and crossing edges
+
+## Six through eight blanks
+
+### 286   Both endpoints among the four triples
+
+For y in U let j count its neighbors in T, I indicate membership in T and v indicate a degree-six triple. The walk count in §233 gives Σ(j² + 2jv) ≤ l + 6b. Use
+
+> 5j + 4v ≤ j² + 2jv + 6,
+
+> 3j + 2Ij + 4v ≤ j² + 2jv + 2 + 4I.
+
+Indeed these coincide on T, and elsewhere one uses j² ≥ 3j − 2 and j² ≥ 5j − 6. Summing gives 2l ≤ 3u + b and l + k ≤ u + 8 + b. In w = M + l + (l + k) bound l first by (3u + b)/2, then by w/4. Hence
+
+> 2w ≤ 2M + 5u + 16 + 3b,     3w ≤ 4M + 4u + 32 + 4b.
+
+### 287   Keep the degree on each crossing edge
+
+Let S = 5u + Q, C = S − M and F = 252 − S. On U write n for internal degree, a = d − n and q = d − 5. Put V = Σ ad. The upper bound 9d − 11 on neighbor degrees holds also at degree five since 126 − 93 = 33. In §272 keep V in place of 6C. Thus
+
+> V + 8(F − C) − 7(8(34 − u) − F) ≤ 9F − 11(34 − u),
+
+or V + 45u ≤ 8C + 6S + 18. For 5 ≤ d ≤ 7 and 0 ≤ n ≤ d check
+
+> 12a + 9n + 14q ≤ 2ad + 26 + n² + 2nq.
+
+The difference is (n − 3)(n − 4) + 2(q − 1)(q − 2). Sum and use §240 to bound Σ(n² + 2nq) by M + 2(u − 1)Q. Eliminating V and C gives 6M ≤ 18 + 8u + uQ.
+
+---
+
+# Comparing the integer bounds
+
+## The last three cases on the boundary
+
+### 288   Rounding the internal degree sum
+
+For each of t = 6, 7, 8 retain the pairs Q,b of §284. Use the smallest allowed A. For M take the largest even integer allowed by §287. If Q + 8 ≤ 2u use also 2M + 45u ≤ 18 + 8S by §§271–272. Compare the lower bound on w with the smaller of the two integer upper bounds in §286.
+
+> t = 6, 7, 8     pairs = 33, 34, 34     least gaps = 4, 1, 1.
+
+For example at t = 7, Q = 11 and b = 3 we need A ≥ 18, hence w ≥ 66. Since 6M ≤ 189 and M is even we have M ≤ 30. The first upper bound gives 2w ≤ 130. This illustrates why the parity matters. All five cases with 2t + p = 32 are excluded.
+
+### 289   Remaining tests
+
+The long test retains 449, 430, 326, 210 and 99 combinations at 126 through 130 edges in source, totaling 1,514. The pair (8,16) at forty incidences overlaps §§260–264. Their further exclusions leave 1,495. These are necessary conditions. The endpoint lists are unchanged. Both searches in §255 remain external. All four formal tests and the general problem remain open. Lean is UNVERIFIED and the coordinator builds of both PDFs are pending.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
