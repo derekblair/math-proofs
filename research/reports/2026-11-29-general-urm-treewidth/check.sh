@@ -358,6 +358,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCodeAdmission \
         URMCodeAccepted \
         URMCodeAllowance \
+        URMTableRawRoom \
         URMForestTrialCost \
         URMForestUnary \
         URMForestJoin \

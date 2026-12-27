@@ -1610,6 +1610,14 @@ a row. The counts determine the type of the buffered fields.
 Their unsigned interpretation, dispatch and indexed lookup
 still need a bit implementation.
 
+The [logical buffer](URMTableRawRoom.lean) holds at most
+$W_*=5b+10bd$ bits. Indeed $k=2b+v+(b+3v)d$, with equality
+to $W_*$ exactly at $v=3b$. Hence the maximum number of raw
+carry tests is $W_*+1$, independent of the first tag. On a
+short source the fixed loop still returns a prefix and uses
+one more adder and carry test than bits read. This statement
+concerns the loop alone. It does not validate a truncated row.
+
 The [additional gates](URMTableRawPrice.lean) per raw pop satisfy
 
 $$
@@ -2104,6 +2112,11 @@ pairs reached $\sigma_b$. On the 370 complete stacks it read
 48,004 bits and made $48{,}004+1{,}656=49{,}660$ decisions,
 including 39,946 carry tests. The tag and length gates numbered
 87,520 and 1,263,720 respectively.
+The fixed loop also ran on every one- through five-bit initial
+word and every tape through six bits. The 3,057 complete and
+4,817 truncated cases used 30,686 reads, 38,560 carry tests
+and 845,240 gates. In every case the buffer followed by the
+suffix reproduced the input.
 
 | Table in each trial replay | Scans | Rows |
 |---|---:|---:|

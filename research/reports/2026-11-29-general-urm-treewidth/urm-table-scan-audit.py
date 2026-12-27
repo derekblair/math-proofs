@@ -157,12 +157,31 @@ def ripple(word, delta):
     return tuple(low), carry, circuit.count
 
 
+def raw_fixed(width, tape, pos, counts):
+    """Return the consumed prefix. Test carry even on the final step."""
+    ones = (1,)*len(width)
+    fixed = bytearray()
+    while True:
+        width, carry, gates = ripple(width, ones)
+        counts["length gates"] += gates
+        counts["carry tests"] += 1
+        counts["controls"] += 1
+        if not carry:
+            assert width == ones
+            break
+        if pos == len(tape):
+            break
+        fixed.append(tape[pos])
+        counts["reads"] += 1
+        pos += 1
+    return bytes(fixed), pos
+
+
 def raw_records(b, tape, counts):
     """Decode both dimensions and the fixed bits before rendering a raw key."""
     d, h = (7*b+1).bit_length(), keys.key_limit(b).bit_length()
     unit = tuple(admission.wires(d, 1))
     stride = tuple(admission.wires(h, 1+3*d))
-    ones = (1,)*h
     pos = 0
 
     def test(field):
@@ -192,19 +211,9 @@ def raw_records(b, tape, counts):
         n, m = unary(False), unary(True)
         assert n <= 3*b and m <= 3*b
         assert admission.value(width) == admission.row_width(b, m, d)
-        fixed = bytearray()
-        while True:
-            width, carry, gates = ripple(width, ones)
-            counts["length gates"] += gates
-            counts["carry tests"] += 1
-            counts["controls"] += 1
-            if not carry:
-                assert width == ones
-                break
-            fixed.append(tape[pos])
-            counts["reads"] += 1
-            pos += 1
-        yield n, m, bytes(fixed), pos
+        fixed, pos = raw_fixed(width, tape, pos, counts)
+        assert len(fixed) == admission.value(width) <= admission.row_limit(b, d)
+        yield n, m, fixed, pos
 
 
 def raw_payloads(b, stack, counts):
@@ -318,6 +327,26 @@ def probe_record(b, tape, pos, held, query, counts, *, bounded=True):
     counts["probes"] += 1
     counts["controls"] += 1  # Hit decision.
     return different ^ 1, pos
+
+
+def check_raw_fixed():
+    """All small lengths, including truncated sources at every position."""
+    stats = Counter()
+    tapes = [bytes(bits) for k in range(7) for bits in product((0, 1), repeat=k)]
+    for h in range(1, 6):
+        for width in range(1 << h):
+            word = tuple(admission.wires(h, width))
+            for tape in tapes:
+                counts = Counter()
+                fixed, end = raw_fixed(word, tape, 0, counts)
+                assert fixed == tape[:width] and tape[end:] == tape[width:]
+                assert counts["reads"] == len(fixed) == end
+                assert counts["controls"] == counts["carry tests"] == end+1
+                assert counts["length gates"] == 5*h*(end+1)
+                stats["short" if width > len(tape) else "complete"] += 1
+                stats.update(counts)
+    assert stats["short"]+stats["complete"] == 7874
+    print("Raw fixed prefixes", stats)
 
 
 def check_framed():
@@ -681,6 +710,7 @@ def check_pair(left, right, tail, stats, storage):
 
 def main():
     check_probes()
+    check_raw_fixed()
     check_framed()
     check_widths()
     empty = ((), ())

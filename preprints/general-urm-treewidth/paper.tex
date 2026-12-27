@@ -3011,8 +3011,13 @@ successful carry consumes one bit and reduces that value by one.
 Failure therefore leaves the exact suffix and the buffer contains
 the original $k$ bits in order. This argument needs no hypothesis
 on their contents. The two unsigned counts specify the payload
-type. Dispatch on those counts and indexed access to the buffer
-remain outside the gate count.
+type. The logical buffer has
+$k=2b+v+(b+3v)d\le5b+10bd$ bits. The bound is strict for
+$v<3b$ because the coefficient of $v$ is positive. Even on
+a short source the fixed loop returns a prefix, with one more
+carry test than bits read. This last fact gives no decoding
+guarantee on malformed input. Dispatch on the counts and
+indexed access to the buffer remain outside the gate count.
 
 The additional arithmetic per raw record costs
 \[
@@ -3863,6 +3868,10 @@ giving 23,799,370 gates and 467,165 carry tests. The nine
 pairs with $u=v=3b$ attained $\sigma_b$. A separate 195 raw
 frames covered every fixed bit pattern at $b=0,1$ with
 $u=v=0$ and three suffixes.
+For register widths one through five the fixed loop was tested
+on every initial value and every string through six bits. The
+7,874 cases included 4,817 short sources and used 38,560 carry
+tests for 30,686 bits read.
 A further 23,058 individual insertions, with 17,136 hits,
 preserved the suffix and met the exact charges for reads, prefix
 writes, tests, comparison gates and width gates. We checked 370 complete

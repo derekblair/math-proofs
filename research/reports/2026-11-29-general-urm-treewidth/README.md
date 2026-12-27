@@ -1062,6 +1062,9 @@ the length calculation. The [fixed loop](URMTableRawFixed.lean)
 materializes the $k$ bits and leaves the exact suffix. The
 canonical label supplies the dimension bounds for a raw row.
 The reader works for arbitrary fixed bits at those dimensions.
+The [logical buffer](URMTableRawRoom.lean) takes at most
+$5b+10bd$ bits. The fixed loop also returns a prefix on short
+sources and charges one more carry test than bits read.
 
 The [gate charge](URMTableRawPrice.lean) for one raw pop is
 $5d(u+v)+5h(v+k+1)\le\sigma_b=5d(6b)+\rho_b$. Both tags
@@ -1425,7 +1428,9 @@ with a suffix. All 117 cases with $v=3b$ attained the probe bound.
 Only the nine with maximum key length attained the raw gate bound.
 Across this grid the raw reader used 23,799,370 gates and 467,165
 carry tests. It also recovered all payloads and suffixes on 195
-small frames. The audit checked exact charges
+small frames. The fixed loop consumed 30,686 bits with 38,560
+carry tests on 7,874 cases, including 4,817 truncated sources.
+The audit checked exact charges
 and suffix preservation in 23,058 insertions with 17,136 hits,
 and 370 stack and table round trips. All 3,213 scans matched
 the predicted intermediate reversal and restored the input,
