@@ -73,6 +73,12 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "pairedReplay", "adaptiveReplay_empty", "adaptiveReplay_bits", "adaptiveReplay_outputs"}
 TARGETS.update(key for group in HEADLINES.values() for key in group)
 COST_PROOFS = {
+               "HasseCounting.Stack.Minor.visits_zero_cols",
+               "HasseCounting.Stack.Minor.zero_cols_pass",
+               "HasseCounting.Stack.Minor.zero_grid_visits",
+               "HasseCounting.Stack.Reader.zero_nodes",
+               "HasseCounting.Stack.Reader.zero_node_count",
+               "HasseCounting.Stack.Reader.zero_node_sum",
                "HasseCounting.Stack.SampleSweep.Segment.edge_times",
                "HasseCounting.Stack.SampleSweep.Segment.edge_indices",
                "HasseCounting.Stack.SampleSweep.Segment.edge_core",
