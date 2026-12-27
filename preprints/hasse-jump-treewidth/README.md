@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 54 is PARTIAL and UNVERIFIED.** The [draft](#tranche-54-drafts) gives a polynomial bound on the work outside the exact counter. It also reduces Clique to prime divisibility of the minimum-jump count using one bit per question. The [handoff](../../VERIFY-196.md#tranche-54) records both pending bakkie checks. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 54. The [PDF](paper.pdf) remains the coordinator's 56-page tranche 42 render at `498db6e48144`.
+**Tranche 55 is PARTIAL and UNVERIFIED.** The [draft](#tranche-55-drafts) connects counting weight-$k$ assignments of bounded clause width to counting minimum-jump extensions with supplied deletions to a forest of component diameter at most four. The [handoff](../../VERIFY-196.md#tranche-55) records both pending bakkie audits. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 55. The [PDF](paper.pdf) remains the coordinator's 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 53 draft) | `d7206a2e83c5e210515a594e3248f4b08cdecd251c18573c65760883d25dab55` |
+| [paper.tex](paper.tex) (tranche 55 draft) | `4d6b4c2473131da79666f9686237ac668fa3af8a9f8d7a065dbe4d72467f2921` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 27 December 2026, tranche 53 draft, math-proofs PR \#196},
+  note = {Preprint, 27 December 2026, tranche 55 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -372,3 +372,13 @@ Starting from a graph with $n$ vertices and unary $k$, the [exact reduction](../
 For $k\ge2$, [decision](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarTruthTable.lean) uses just one bit for each of the same $k$ queries. Does its prime divide the number of optimal extensions? By the [residue identity](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarDivisor.lean) this is equivalent to divisibility of the ordered clique count. The primes are distinct and their product exceeds $n^k$, so a clique exists exactly when some answer is negative. Each question supplies the optimum and $2(k^2+1)$ deletions leaving a forest with component diameters at most four. The prime is part of the input and may vary. No fixed-modulus claim follows.
 
 **PARTIAL and UNVERIFIED.** The graph proofs use the separate joint check with PR #194. See the [proof map](../../lean/docs/hasse-jump.md#tranche-54-drafts), [finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-54-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-54-checks).
+
+## Tranche 55 drafts
+
+One variable, weight one and no clauses give a unique assignment. In the wide decision graph, the slot has four ways to fill its unused endpoint digits and each of the two gaps has two ways to fill its unused value. Those choices give sixteen cliques. The [new graph](../../lean/MathProofs/HasseJump/ClauseGraph.lean) isolates every certificate that leaves a nonzero unused digit. All remaining coordinates of a full clique are forced by its increasing slots. The [bijection](../../lean/MathProofs/HasseJump/ClauseBijection.lean) includes weight zero, empty clauses and unused variables.
+
+The [counting class](../../lean/MathProofs/HasseJump/CountingClass.lean) uses parsimonious FPT reductions to counting weight-$k$ assignments of signed CNF for some fixed clause width $d$. This follows the formula convention of [Flum and Grohe, Definition 13](https://people.csail.mit.edu/rrw/presentations/counting-k-paths.pdf#page=10) with the cost and bound conventions of PR #191. The [completeness draft](../../lean/MathProofs/HasseJump/ClauseReduction.lean) handles both directions for ordinary clique counting in each model.
+
+The [joint proof](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarCounting.lean) gives nonadaptive reductions from every member of that class. [From a formula](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarFormula.lean), there are exactly $r=k+1+(2k+1)^d$ questions, each with $2(r^2+1)$ deletions. Preparation, total question size and recovery on genuine replies are polynomial for fixed $d$. Only the implication that all members are FPT assumes an FPT counter. No target membership or separation result is claimed.
+
+See the [proof map](../../lean/docs/hasse-jump.md#tranche-55-drafts), [finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-55-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-55-checks).

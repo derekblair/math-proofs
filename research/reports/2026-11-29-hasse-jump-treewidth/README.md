@@ -388,3 +388,24 @@ The recurrence and the signed subset sum agree on divisibility in 44 small examp
 **Synthetic decision checks.** For all 1,100 labelled simple graphs through five vertices, the script enumerates ordered choices at $k=2,3,4$ and varies every nonzero multiplier at smaller surrogate primes. It compares the combined bits with an independent subset witness test. In 120 cases the first answer alone would miss a clique. The script also checks 2,200 small branches and gives counterexamples to dropping distinctness or using a non-strict product bound. These synthetic checks do not evaluate the graph-generated queries.
 
 **PARTIAL and UNVERIFIED.** [JumpStarDivisor](JumpStarDivisor.lean), [JumpStarTests](JumpStarTests.lean) and [JumpStarTruthTable](JumpStarTruthTable.lean) draft the one-bit reduction. [JumpStarTranscript](JumpStarTranscript.lean) separates preparation and recovery from the cost of the exact counter. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-54-drafts) and [bakkie handoff](../../../VERIFY-196.md#tranche-54-checks).
+
+## Tranche 55 replays
+
+Run [the signed clause and clique checks](jump_clause_replay.py) from this directory with assertions enabled.
+
+```sh
+python3 -B jump_clause_replay.py
+```
+
+The direct assignment count enumerates subsets of the declared variables. The graph count enumerates choices of slot vertices, intersects their neighbours at each certificate level and multiplies the remaining choices. It compares the multiplicity of **each** assignment with the direct count. A separate search builds the whole graph for small inputs and counts unordered cliques by intersecting adjacency masks. It includes isolated vertices and uses no level restrictions during search.
+
+| Inputs | Checks |
+|---|---|
+| Zero to two variables, width one or two, up to two clauses with repetition, all weights through $n+1$ | 1,246 cases. Of these, 496 had solutions, with 542 satisfying sets in total. All multiplicities matched. The separate full matrix search agreed in 198 cases. |
+| Width one, restoring the free digits | 86 full matrices. With no clauses on one variable the unmodified graph gave two cliques for weight zero and sixteen for weight one. Padding left one in each case. |
+| Width three | 144 combinations of a signed triple, a tautology and a weight of zero or one. The same comparison passed. |
+| Reverse reduction | All 66,067 Boolean square matrices of order zero through four, including loops and asymmetric entries. The 395,848 matrix and weight pairs gave exactly the true sets prescribed by the nonedge clauses. |
+
+For width one a full clique has $k$ slot certificates with two free digits and $k+1$ gap certificates with one free digit. The unpadded multiplicity per satisfying set is therefore $(n+1)^{3k+1}$. The full matrix checks compare that formula with an independent count.
+
+**PARTIAL and UNVERIFIED.** These runs test the new counting source. They do not compute minimum-jump counts on the resulting large network instances. See [JumpStarFormula](JumpStarFormula.lean), the [proof map](../../../lean/docs/hasse-jump.md#tranche-55-drafts) and the [bakkie handoff](../../../VERIFY-196.md#tranche-55-checks).

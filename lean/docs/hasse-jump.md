@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 54.** [Tranche 54](#tranche-54-drafts) drafts polynomial query generation and recovery from exact replies, plus a nonadaptive reduction from Clique to divisibility by a supplied prime. Both graph reductions need the joint audit with PR #194. See the [handoff](../../VERIFY-196.md#tranche-54). The last completed library audit covers tranche 21. The TeX includes tranche 54. The PDF still covers tranche 42.
+**PARTIAL and UNVERIFIED, tranche 55.** [Tranche 55](#tranche-55-drafts) drafts parsimonious completeness for counting cliques and a nonadaptive counting reduction using the diameter-four promise. The joint part uses PR #194. See the [handoff](../../VERIFY-196.md#tranche-55). The last completed library audit covers tranche 21. The TeX includes tranche 55. The PDF still covers tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -897,3 +897,24 @@ The [main audit](../HasseJumpAudit.lean) queues 52 additional statement checks a
 | [JumpStarShared](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarShared.lean) | For $k\ge2$, `tests_jobs` identifies the two ordered lists after erasing the prime proofs. `test_bounds` bounds each prime by the quartic endpoint and the number of vertices by $N<2(k^2+2)p$. |
 
 The [library audit](../HasseJumpAudit.lean) queues 37 statement checks and 37 axiom queries in the three new sections. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) expects 16 proof files and 30 companion modules. The decision consequence concerns a variable prime. A formal classification of the counting source as #W[1]-complete remains outside these claims. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-54-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-54-checks).
+
+## Tranche 55 drafts
+
+**PARTIAL and UNVERIFIED.** The library namespace is `HasseJump.WeightedCNF`. The counting class uses bounded clause width, following [Flum and Grohe, Definition 13 and Theorem 14](https://people.csail.mit.edu/rrw/presentations/counting-k-paths.pdf#page=10). All bounds are relative to PR #191's model, whose parameter functions have no separate computability field. Weight alone is the source parameter. The width is fixed before bounding the polynomial degree.
+
+| Library modules | Proposed result |
+|---|---|
+| [CountingClass](../MathProofs/HasseJump/CountingClass.lean) | `Parsimonious` pairs the existing positive decision reduction with equality of values. `SharpW1` requires such a reduction to some fixed-width weighted CNF problem. `pull_time` uses the finite sum majorant so no monotonicity of the parameter function is needed. |
+| [CliqueClauses](../MathProofs/HasseJump/CliqueClauses.lean) | `toFormula_count` uses the identity on subsets. The scan skips the diagonal and omits pairs with either direction present. `cliques_mem` uses width two. |
+| [ClauseDigits](../MathProofs/HasseJump/ClauseDigits.lean) | `pack_unique` forces the value at each slot place and both endpoints at each gap place. `padOK` fixes all remaining digits. `digit_ext` uses the word length bound, including base one. |
+| [ClauseModels](../MathProofs/HasseJump/ClauseModels.lean) | `singleGate` leaves only one possible selection. `pack_valid` applies the imported product-of-sums test. `false_place` and `models_of_packs` put the witnesses for one false row into a single word. |
+| [ClauseGraph](../MathProofs/HasseJump/ClauseGraph.lean), [ClauseBijection](../MathProofs/HasseJump/ClauseBijection.lean) | `forget_bijective` identifies true sets with their increasing listings. The graph keeps the original enumeration but isolates unpadded vertices. `read_cert` tests padding via the mandatory selector, even for no slots. `assemble_bijective` and `model_count` count unordered cliques. |
+| [ClauseMatrix](../MathProofs/HasseJump/ClauseMatrix.lean), [ClauseReduction](../MathProofs/HasseJump/ClauseReduction.lean) | `matrix_data` and `pts_toClique` charge the new endpoint tests during emission. `number_count` carries the bijection across the numbering. `cliques_complete` combines membership and hardness in each model. |
+| [CountingOracle](../MathProofs/HasseJump/CountingOracle.lean) | `JumpReduction` bounds the number of questions, the deletion parameter, both run times and the total code size of the questions. `precompose` charges two executions of the input reduction and the projections needed to reuse the transcript. |
+
+The joint check against [PR #194 at 69bc78a14908](https://github.com/derekblair/math-proofs/tree/69bc78a14908875dd53dc451f8cad5d2f47aa4e8/lean/MathProofs/HasseStarForest) adds two modules.
+
+* [JumpStarCounting](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarCounting.lean) identifies the ordinary graph count definitionally after swapping the two fields. `Matrix.sharp_hard` assumes no counter. `sharp_of_four` and `sharp_of_five` assume an FPT exact counter with the respective promises.
+* [JumpStarFormula](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarFormula.lean) gives a polynomial bound directly in the formula code size at fixed $d$. `Formula.parameters` gives exactly $r=k+1+(2k+1)^d$ queries with $2(r^2+1)$ deletions each. `Formula.correct` identifies the recovered integer with the number of weight-$k$ models.
+
+The [library audit](../HasseJumpAudit.lean) expects 450 project modules. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) expects 18 joint proof files and 30 companion modules. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-55-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-55-checks).
