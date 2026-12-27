@@ -3502,6 +3502,189 @@ example : FPTComputable HasseTreedepth.Param.treeModel
 
 end ShortcutAudit
 
+section ThinMachineAudit
+
+/-! ### Tranche 49. Thin-set queries and reply costs (unverified) -/
+
+#check Thin.Grid.read_cell
+#check Thin.Grid.raw_injective
+#check Thin.Grid.input_size
+#check Thin.Grid.arc_iff
+#check Thin.Grid.scan_eq
+#check Thin.Grid.pts_build
+#check SixCycle.pigment_injective
+#check SixCycle.Instance.windows_support
+#check SixCycle.Instance.startCode_eq
+#check SixCycle.Instance.colourCode_eq
+#check Thin.Grid.ink_injective
+#check Thin.Grid.times_eq
+#check Thin.Grid.colours_eq
+#check Clique.Sweep.tape_eq
+#check Clique.Sweep.pts_tape
+#check Thin.Grid.program_eq
+#check Thin.Grid.program_length
+#check Thin.Grid.program_presents
+#check Thin.Grid.pts_query
+#check Thin.Grid.maximum_eq
+#check Thin.Grid.testValue_eq
+#check Thin.Grid.leftOver_optimal
+#check Thin.Grid.chooseAt_eq
+#check Thin.Grid.word_eq
+#check Thin.Grid.checkWord_eq
+#check Thin.Grid.recover_word
+#check Thin.Grid.testOrder_eq
+#check Thin.Grid.pts_testValue
+#check Thin.Grid.pts_word
+#check Thin.Grid.pts_testOrder
+#check Thin.Grid.volume_le
+#check Thin.Grid.coded_size
+#check Thin.Grid.runs_value
+#check Thin.Grid.runs_word
+#check Thin.Grid.runs_order
+#check Thin.fast_of_value
+#check Thin.fast_of_order
+#check Thin.binary_lower
+#check Thin.Directed.reconstruct
+#check Thin.Directed.data_injective
+#check Thin.Directed.pts_problem
+#check Thin.Directed.report_value
+#check Thin.Directed.first_optimal
+#check Thin.Directed.volume_le
+#check Thin.Directed.binary_lower
+#check Thin.call_bound
+
+#print axioms Thin.Grid.read_cell
+#print axioms Thin.Grid.raw_injective
+#print axioms Thin.Grid.pts_raw
+#print axioms Thin.Grid.input_size
+#print axioms Thin.Grid.split_index
+#print axioms Thin.Grid.core_lt
+#print axioms Thin.Grid.core_injective
+#print axioms Thin.Grid.labels_row
+#print axioms Thin.Grid.labels_mark
+#print axioms Thin.Grid.labels_local
+#print axioms Thin.Grid.block_local
+#print axioms Thin.Grid.core_test
+#print axioms Thin.Grid.local_test
+#print axioms Thin.Grid.side_local
+#print axioms Thin.Grid.row_local
+#print axioms Thin.Grid.set_local
+#print axioms Thin.Grid.arc_iff
+#print axioms Thin.Grid.scan_eq
+#print axioms Thin.Grid.pts_arcBit
+#print axioms Thin.Grid.pts_scan
+#print axioms Thin.Grid.pts_build
+#print axioms SixCycle.pigment_lt
+#print axioms SixCycle.pigment_injective
+#print axioms SixCycle.Instance.windows_support
+#print axioms SixCycle.Instance.target_cover
+#print axioms SixCycle.Instance.startCode_eq
+#print axioms SixCycle.Instance.colourCode_eq
+#print axioms Thin.Grid.name_lt
+#print axioms Thin.Grid.name_injective
+#print axioms Thin.Grid.ink_injective
+#print axioms Thin.Grid.supports
+#print axioms Thin.Grid.begins_eq
+#print axioms Thin.Grid.reuse_eq
+#print axioms Thin.Grid.times_eq
+#print axioms Thin.Grid.colours_eq
+#print axioms Clique.Sweep.tape_eq
+#print axioms Clique.Sweep.pts_queue
+#print axioms Clique.Sweep.pts_tape
+#print axioms Thin.Grid.program_eq
+#print axioms Thin.Grid.tree_spec
+#print axioms Thin.Grid.program_length
+#print axioms Thin.Grid.program_presents
+#print axioms Thin.Grid.pts_target
+#print axioms Thin.Grid.pts_times
+#print axioms Thin.Grid.pts_colours
+#print axioms Thin.Grid.pts_program
+#print axioms Thin.Grid.pts_query
+#print axioms Thin.Grid.maximum_eq
+#print axioms Thin.Grid.answer_true
+#print axioms Thin.Grid.testValue_eq
+#print axioms Thin.Grid.mem_leftOver
+#print axioms Thin.Grid.leftOver_optimal
+#print axioms Thin.Grid.mem_candidates
+#print axioms Thin.Grid.chooseAt_eq
+#print axioms Thin.Grid.word_eq
+#print axioms Thin.Grid.checkWord_eq
+#print axioms Thin.Grid.recover_word
+#print axioms Thin.Grid.testOrder_eq
+#print axioms Thin.Grid.pts_testValue
+#print axioms Thin.Grid.pts_letters
+#print axioms Thin.Grid.pts_checkWord
+#print axioms Thin.Grid.pts_word
+#print axioms Thin.Grid.pts_testOrder
+#print axioms Thin.Grid.vertices_le
+#print axioms Thin.Grid.volume_le
+#print axioms Thin.Grid.coded_size
+#print axioms Thin.Grid.runs_read
+#print axioms Thin.Grid.runs_value
+#print axioms Thin.Grid.runs_word
+#print axioms Thin.Grid.runs_order
+#print axioms Thin.fast_of_value
+#print axioms Thin.fast_of_order
+#print axioms Thin.lower_of_size
+#print axioms Thin.binary_lower
+#print axioms Thin.Directed.reconstruct
+#print axioms Thin.Directed.matrix_eq
+#print axioms Thin.Directed.data_injective
+#print axioms Thin.Directed.pts_mk
+#print axioms Thin.Directed.pts_problem
+#print axioms Thin.Directed.report_value
+#print axioms Thin.Directed.first_optimal
+#print axioms Thin.Directed.volume_le
+#print axioms Thin.Directed.lower_of_le
+#print axioms Thin.Directed.binary_lower
+#print axioms Thin.size_bound
+#print axioms Thin.call_bound
+
+example (d : Bool) : PTS treeModel (fun x : Thin.Grid => x.query d) :=
+  Thin.Grid.pts_query d
+
+example {M : CostModel} (lower : ¬ SixCycle.BinaryTime M Thin.Grid.answer Thin.Grid.size Thin.Grid.q)
+    (d : Bool) :
+    (¬ SixCycle.BinaryTime M Thin.value (Thin.volume (d := d)) Thin.width) ∧
+      ∀ solve : Thin.Query d → List ℕ, Thin.Optimal solve →
+        ¬ SixCycle.BinaryTime M solve Thin.volume Thin.width :=
+  (Thin.binary_lower lower d).1
+
+example (lower : ¬ SixCycle.BinaryTime treeModel Thin.Grid.answer Thin.Grid.size Thin.Grid.q) :
+    Thin.Directed.Excluded treeModel csize :=
+  (Thin.Directed.binary_lower lower).2
+
+#eval show IO Unit from do
+  let yes : Thin.Grid := ⟨0,0,fun _ _ => none⟩
+  let no : Thin.Grid := ⟨0,1,fun _ _ => none⟩
+  unless yes.program == [(0,0,0),(3,2,0),(1,2,1),(2,0,0),
+      (3,1,0),(1,1,0),(2,0,0),(4,1,2)] && yes.program == no.program do
+    throw (IO.userError "zero-row thin sweep")
+  unless yes.testValue 0 && yes.testOrder [0,1] && !no.testValue 0 && !no.testOrder [0,1] do
+    throw (IO.userError "zero rows with and without an empty set")
+  let g : Thin.RawGrid := (2,2,[[2,0],[1,0]])
+  unless Thin.Grid.letters g [7,8,11,12] == [1,1] &&
+      Thin.Grid.letters g [5,6,7,8,11,12] == [0,1] do
+    throw (IO.userError "first surviving demand and free row")
+
+#eval show IO Unit from do
+  let yes : Thin.Grid := ⟨1,1,fun _ _ => some 0⟩
+  let no : Thin.Grid := ⟨1,1,fun _ _ => none⟩
+  let good := [2,3,18,19,14,15,20,21,16,17,6,7,22,23,24,25,0,1,10,11,12,13,8,9,26,27,28,29,4,5]
+  let bad := [2,3,8,18,19,14,15,34,35,30,31,20,21,16,17,36,37,32,33,6,7,4,5,26,27,22,23,28,29,
+    24,25,0,1,10,11,12,13,9]
+  unless yes.build.raw == (5,[(0,4),(1,2),(1,3),(3,0),(4,2)]) &&
+      yes.program.length == 126 && no.program.length == 162 do
+    throw (IO.userError "thin arc scan and expression lengths")
+  unless yes.testValue 14 && yes.testOrder good && !no.testValue 19 && !no.testOrder bad do
+    throw (IO.userError "present cell and missing cell")
+  let b : Thin.Directed := ⟨yes.query true⟩
+  unless b.data.2.2 == (yes.query false).val.2.2 &&
+      rowsOf (Clique.Slots.Syntax.Shortcut.matrix b.data).lt == rowsOf yes.build.target.lt do
+    throw (IO.userError "directed tape without a supplied matrix")
+
+end ThinMachineAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -3651,5 +3834,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 374 || decls == 0 then throwError "Expected 374 project modules, found {mods}"
+  if mods != 390 || decls == 0 then throwError "Expected 390 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

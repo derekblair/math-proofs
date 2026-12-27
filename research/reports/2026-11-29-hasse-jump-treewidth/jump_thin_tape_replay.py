@@ -6,6 +6,7 @@ from itertools import combinations, product
 
 from jump_c6_code_replay import check_code
 from jump_c6_projection_replay import cost_by_mask
+from jump_dag_tape_replay import read
 from jump_has_tw_eth_c6_replay import acyclic
 from jump_thin_replay import hits, instance, lifted, matching_by_peeling
 
@@ -52,16 +53,34 @@ def stamp(q, n, arcs, v):
 
 def sweep(rows, times, colours):
     """Compile the tail first. The first contact is the outermost link."""
-    order = sorted(range(len(rows)), key=times.__getitem__, reverse=True)
+    order = list(range(len(rows)))
+    for time in times:
+        order = [v for v in order if times[v] >= time] + [v for v in order if times[v] < time]
+    assert order == sorted(range(len(rows)), key=times.__getitem__, reverse=True)
+    index = {v: i for i, v in enumerate(order)}
     tape = [(0, 0, 0)]
-    for i in reversed(range(len(order))):
-        v, tail = order[i], order[i+1:]
+    for v in reversed(order):
+        tail = [x for x in order if index[v] < index[x]]
+        assert tail == order[index[v]+1:]
         key = colours[v]
         tape.extend([(3, key, 0), (1, key, v), (2, 0, 0)])
         contacts = [(4, key, colours[u]) for u in tail if rows[v][u]]
         contacts.extend((4, colours[u], key) for u in tail if rows[u][v])
         tape.extend(reversed(contacts))
     return tape
+
+
+def recover_paths(size, arcs):
+    """Reconstruct the matrix after dropping it from a directed query."""
+    children = [set() for _ in range(size)]
+    vertices = TopologicalSorter()
+    for x, y in arcs:
+        children[x].add(y)
+        vertices.add(y, x)
+    for x in reversed(list(vertices.static_order())):
+        for y in tuple(children[x]):
+            children[x].update(children[y])
+    return {(x, y) for x, ys in enumerate(children) for y in ys}
 
 
 def expected_tape(bags, edges):
@@ -179,6 +198,12 @@ def check(q, table, stats):
         vertices, actual, retired = interpret(8*q+7, tape, symmetric)
         assert vertices == set(range(size)) and retired == size - len(set(colours))
         assert actual == (edges | {(y, x) for x, y in edges} if symmetric else edges)
+        if not symmetric:
+            assert recover_paths(size, actual) == edges
+            stats["matrix entries"] += size**2
+            if size <= 30:
+                assert read(size, tape, stats) == (edges, edges)
+                stats["DAG floods"] += 1
     stats["tables"] += 1
     stats["yes" if yes else "no"] += 1
     stats["arcs"] += len(arcs)
