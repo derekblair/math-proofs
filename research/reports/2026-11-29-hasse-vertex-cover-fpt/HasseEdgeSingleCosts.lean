@@ -33,7 +33,7 @@ theorem single_price (x : ℤ) (ok : fits x (job x) = true) :
   rw [show (job x).first-2+i+2 = (job x).first+i by omega]
   exact (price_at ok (Nat.le_add_right _ i) (by omega)).2.2
 
-private def coeff : List ℤ → ℕ → ℤ
+def coeff : List ℤ → ℕ → ℤ
   | [], _ => 0
   | c :: _, 0 => c
   | _ :: p, i+1 => coeff p i
@@ -49,7 +49,7 @@ private theorem horner (p : List ℤ) (z : ℤ) :
     rw [coeff, pow_succ]
     ring
 
-private theorem poly_eq {x : ℤ} {j : Job} (ok : fits x j = true) (z : ℤ) :
+theorem poly_eq {x : ℤ} {j : Job} (ok : fits x j = true) (z : ℤ) :
     Packing.poly (j.coeffs.length-1) (coeff j.coeffs) z = Pivot.value z j.coeffs := by
   have nz : j.coeffs ≠ [] := by
     intro h

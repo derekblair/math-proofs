@@ -88,6 +88,14 @@ private theorem vanish (x s : ℤ) (j k : ℕ) (small : k < j) (a : ℕ) :
 def valueAt (d : ℕ) (p : ℕ → ℤ) (w B : ℕ) (x : ℤ) (a : ℕ) :=
   expanded d p w B (x + B*(a : ℤ))
 
+theorem poly_vanish (d : ℕ) (p : ℕ → ℤ) (x s : ℤ) (j : ℕ) (large : d < j) (a : ℕ) :
+    difference j (fun b => poly d p (x+s*(b : ℤ))) a = 0 := by
+  unfold poly
+  rw [Differences.linear j (d+1) p (fun k b => (x+s*(b : ℤ))^k)]
+  refine Finset.sum_eq_zero fun k hk => ?_
+  have lt : k < d+1 := Finset.mem_range.mp hk
+  rw [vanish _ _ j k (by omega),mul_zero]
+
 private theorem beyond (d : ℕ) (p : ℕ → ℤ) (w B : ℕ) (x : ℤ)
     (j : ℕ) (large : d < j) (a : ℕ) : difference j (valueAt d p w B x) a = 0 := by
   have eq : valueAt d p w B x = fun b =>
@@ -97,11 +105,7 @@ private theorem beyond (d : ℕ) (p : ℕ → ℤ) (w B : ℕ) (x : ℤ)
     exact Finset.sum_congr rfl fun i _ => by rw [add_right_comm x]
   rw [eq,Differences.linear j B (fun i => (2 : ℤ)^(w*i)) (fun i b => poly d p ((x+i) + B*(b : ℤ)))]
   refine Finset.sum_eq_zero fun i _ => ?_
-  unfold poly
-  rw [Differences.linear j (d+1) p (fun k b => ((x+i) + B*(b : ℤ))^k)]
-  refine mul_eq_zero.mpr (Or.inr (Finset.sum_eq_zero fun k hk => ?_))
-  have lt : k < d+1 := Finset.mem_range.mp hk
-  rw [vanish _ _ j k (by omega),mul_zero]
+  rw [poly_vanish d p (x+i) B j large a, mul_zero]
 
 /-- A parallel update reads the old higher difference. This is what
 an ascending in-place traversal does. The top entry stays fixed. -/
