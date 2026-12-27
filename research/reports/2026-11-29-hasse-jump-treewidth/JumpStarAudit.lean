@@ -1,10 +1,10 @@
 import Lean.Util.CollectAxioms
-import JumpStarReduction
+import JumpStarDecision
 
 /-! # Additional imports for the joint check
 
 HasseJumpAudit checks the PR #196 library on its own. Here check every
-declaration of the companion modules and the ten joint proofs, including
+declaration of the companion modules and the eleven joint proofs, including
 private and generated declarations.
 -/
 
@@ -19,7 +19,8 @@ open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
   let joint := [`JumpStarOracle, `JumpStarClique, `JumpStarBatch, `JumpStarRecovery,
-    `JumpStarGraph, `JumpStarLists, `JumpStarNames, `JumpStarEmit, `JumpStarCost, `JumpStarReduction]
+    `JumpStarGraph, `JumpStarLists, `JumpStarNames, `JumpStarEmit, `JumpStarCost, `JumpStarReduction,
+    `JumpStarDecision]
   let mut companion := 0
   let mut proofs := 0
   let mut declarations := 0
@@ -38,7 +39,7 @@ open Lean
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
   if companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 30 companion modules and 10 joint proofs, found {companion} and {proofs}"
+    throwError "Expected 30 companion modules and 11 joint proofs, found {companion} and {proofs}"
   IO.println s!"companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseTreedepth Param JumpStar.Matrix in
