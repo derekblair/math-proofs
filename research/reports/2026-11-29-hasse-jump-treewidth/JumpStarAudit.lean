@@ -34,3 +34,18 @@ open Lean
   if companion != 30 || proofs != joint.length || declarations == 0 then
     throwError "Expected 30 companion modules and 10 joint proofs, found {companion} and {proofs}"
   IO.println s!"companion={companion} joint={proofs} declarations={declarations}"
+
+open HasseTreedepth Param JumpStar.Matrix in
+example (M : CostModel) (h : FPTComputable M HasseJump.AnchorOrder.fours
+    HasseJump.AnchorOrder.countFour) : FPTComputable M JumpStar.Matrix.problem
+    JumpStar.Matrix.answer := clique_fpt h
+
+open HasseTreedepth.Param JumpStar.Matrix in
+#eval show IO Unit from do
+  let g : GraphCode := ⟨0,fun _ _ => false⟩
+  unless packet (2,g) == (2,491,5,131,[(0,1,131),(1,5,110),(1,5,111)]) do
+    throw (IO.userError "empty matrix with two colours")
+  unless pairs 3 == [(0,1),(0,2),(1,2)] &&
+      arcs 2 [[true,true],[false,false]] == [(0,1),(1,0)] do
+    throw (IO.userError "pair order, loop or asymmetric adjacency")
+  IO.println "matrix convention, pair order, source, final carries and threshold"

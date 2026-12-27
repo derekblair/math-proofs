@@ -1374,6 +1374,139 @@ example (M : CostModel) (h : FPTComputable M fours countFour) :
 
 end AnchorBatchChecks
 
+/-! ### Tranche 53. Bit costs and explicit reconstruction (unverified) -/
+
+section AnchorArithmeticChecks
+open HasseJump.AnchorOrder
+
+#check HasseJump.BitPT
+#check HasseJump.BitPT.of_pts
+#check HasseJump.BitPT.pre
+#check HasseJump.BitPT.of_eq
+#check HasseJump.BitPT.size_mul
+#check HasseJump.BitPT.size_add
+#check HasseJump.BitPT.mul
+#check HasseJump.BitPT.div
+#check HasseJump.BitPT.mod
+#check HasseJump.BitPT.residue
+#check HasseJump.BitPT.prod
+#check HasseJump.BitPT.sum
+#check HasseJump.BitPT.pow
+#check HasseJump.BitPT.factorial
+#check HasseJump.AnchorOrder.Arithmetic.Report
+#check HasseJump.AnchorOrder.Arithmetic.Data
+#check HasseJump.AnchorOrder.Arithmetic.Rows
+#check HasseJump.AnchorOrder.Arithmetic.modulus
+#check HasseJump.AnchorOrder.Arithmetic.unitPart
+#check HasseJump.AnchorOrder.Arithmetic.decode
+#check HasseJump.AnchorOrder.Arithmetic.rows
+#check HasseJump.AnchorOrder.Arithmetic.mass
+#check HasseJump.AnchorOrder.Arithmetic.term
+#check HasseJump.AnchorOrder.Arithmetic.join
+#check HasseJump.AnchorOrder.Arithmetic.reconstruct
+#check HasseJump.AnchorOrder.Arithmetic.pts_decode
+#check HasseJump.AnchorOrder.Arithmetic.pts_rows
+#check HasseJump.AnchorOrder.Arithmetic.mass_time
+#check HasseJump.AnchorOrder.Arithmetic.join_time
+#check HasseJump.AnchorOrder.Arithmetic.reconstruct_time
+#check HasseJump.AnchorOrder.Arithmetic.prod_indices
+#check HasseJump.AnchorOrder.Arithmetic.modulus_eq
+#check HasseJump.AnchorOrder.Arithmetic.mass_indices
+#check HasseJump.AnchorOrder.Arithmetic.join_spec
+#check HasseJump.AnchorOrder.Arithmetic.decode_eq
+#check HasseJump.AnchorOrder.Batch.allowance
+#check HasseJump.AnchorOrder.Batch.to_fpt
+#check HasseJump.AnchorOrder.Batch.gather
+#check HasseJump.AnchorOrder.Batch.report
+#check HasseJump.AnchorOrder.Batch.reports
+#check HasseJump.AnchorOrder.Batch.reports_eq
+#check HasseJump.AnchorOrder.Batch.answer_bits
+#check HasseJump.AnchorOrder.Batch.target_le
+#check HasseJump.AnchorOrder.Batch.report_size
+#check HasseJump.AnchorOrder.Batch.reports_time
+#check HasseJump.AnchorOrder.Batch.parameters
+#check HasseJump.AnchorOrder.Batch.solve
+#check HasseJump.AnchorOrder.Batch.pts_parameters
+#check HasseJump.AnchorOrder.Batch.solve_time
+#check HasseJump.AnchorOrder.Batch.solve_fpt
+#check HasseJump.AnchorOrder.Family.packet_reports
+#check HasseJump.AnchorOrder.Family.packet_product
+
+#print axioms HasseJump.BitPT
+#print axioms HasseJump.BitPT.of_pts
+#print axioms HasseJump.BitPT.pre
+#print axioms HasseJump.BitPT.of_eq
+#print axioms HasseJump.BitPT.size_mul
+#print axioms HasseJump.BitPT.size_add
+#print axioms HasseJump.BitPT.mul
+#print axioms HasseJump.BitPT.div
+#print axioms HasseJump.BitPT.mod
+#print axioms HasseJump.BitPT.residue
+#print axioms HasseJump.BitPT.prod
+#print axioms HasseJump.BitPT.sum
+#print axioms HasseJump.BitPT.pow
+#print axioms HasseJump.BitPT.factorial
+#print axioms HasseJump.AnchorOrder.Arithmetic.Report
+#print axioms HasseJump.AnchorOrder.Arithmetic.Data
+#print axioms HasseJump.AnchorOrder.Arithmetic.Rows
+#print axioms HasseJump.AnchorOrder.Arithmetic.modulus
+#print axioms HasseJump.AnchorOrder.Arithmetic.unitPart
+#print axioms HasseJump.AnchorOrder.Arithmetic.decode
+#print axioms HasseJump.AnchorOrder.Arithmetic.rows
+#print axioms HasseJump.AnchorOrder.Arithmetic.mass
+#print axioms HasseJump.AnchorOrder.Arithmetic.term
+#print axioms HasseJump.AnchorOrder.Arithmetic.join
+#print axioms HasseJump.AnchorOrder.Arithmetic.reconstruct
+#print axioms HasseJump.AnchorOrder.Arithmetic.pts_decode
+#print axioms HasseJump.AnchorOrder.Arithmetic.pts_rows
+#print axioms HasseJump.AnchorOrder.Arithmetic.mass_time
+#print axioms HasseJump.AnchorOrder.Arithmetic.join_time
+#print axioms HasseJump.AnchorOrder.Arithmetic.reconstruct_time
+#print axioms HasseJump.AnchorOrder.Arithmetic.prod_indices
+#print axioms HasseJump.AnchorOrder.Arithmetic.modulus_eq
+#print axioms HasseJump.AnchorOrder.Arithmetic.mass_indices
+#print axioms HasseJump.AnchorOrder.Arithmetic.join_spec
+#print axioms HasseJump.AnchorOrder.Arithmetic.decode_eq
+#print axioms HasseJump.AnchorOrder.Batch.allowance
+#print axioms HasseJump.AnchorOrder.Batch.to_fpt
+#print axioms HasseJump.AnchorOrder.Batch.gather
+#print axioms HasseJump.AnchorOrder.Batch.report
+#print axioms HasseJump.AnchorOrder.Batch.reports
+#print axioms HasseJump.AnchorOrder.Batch.reports_eq
+#print axioms HasseJump.AnchorOrder.Batch.answer_bits
+#print axioms HasseJump.AnchorOrder.Batch.target_le
+#print axioms HasseJump.AnchorOrder.Batch.report_size
+#print axioms HasseJump.AnchorOrder.Batch.reports_time
+#print axioms HasseJump.AnchorOrder.Batch.parameters
+#print axioms HasseJump.AnchorOrder.Batch.solve
+#print axioms HasseJump.AnchorOrder.Batch.pts_parameters
+#print axioms HasseJump.AnchorOrder.Batch.solve_time
+#print axioms HasseJump.AnchorOrder.Batch.solve_fpt
+#print axioms HasseJump.AnchorOrder.Family.packet_reports
+#print axioms HasseJump.AnchorOrder.Family.packet_product
+
+example (M : CostModel) : BitPT M Arithmetic.reconstruct :=
+  Arithmetic.reconstruct_time
+
+example (M : CostModel) (h : FPTComputable M fours countFour) :
+    FPTComputable M Batch.counting Batch.solve := Batch.solve_fpt h
+
+example {k : ℕ} (p r : Fin k → ℕ) (hp : ∀ i, (p i).Prime) (inj : Function.Injective p) :
+    let z := Arithmetic.join ((List.finRange k).map fun i => (p i,r i))
+    z < ∏ i, p i ∧ ∀ i, z % p i = r i % p i := Arithmetic.join_spec p r hp inj
+
+#eval show IO Unit from do
+  let d : Arithmetic.Data := (2,1,[1,1])
+  let zs : List Arithmetic.Report := [(5,6,12 % 5),(7,8,240 % 7)]
+  unless Arithmetic.rows d zs == [(5,2),(7,2)] && Arithmetic.reconstruct (d,zs) == 1 do
+    throw (IO.userError "reduction before decoding or final factorial division")
+  unless Arithmetic.join [] == 0 && Arithmetic.join [(2,1),(3,2),(5,3),(7,2)] == 23 &&
+      Arithmetic.decode (2,1,[]) (2,2,1) == 1 do
+    throw (IO.userError "empty list, prime two or nontrivial recombination")
+  IO.println "reduced replies, signed units, prime two, direct CRT and exact quotient"
+
+end AnchorArithmeticChecks
+
 section ModulatorChecks
 open HasseJump.Modulator
 
@@ -4482,5 +4615,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 428 || decls == 0 then throwError "Expected 428 project modules, found {mods}"
+  if mods != 436 || decls == 0 then throwError "Expected 436 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
