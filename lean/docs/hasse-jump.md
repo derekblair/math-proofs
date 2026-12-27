@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 47.** [Tranche 47](#tranche-47-drafts) gives the cost of orienting a supplied undirected Hasse expression and connects it to the histogram, indexing and optimal list algorithms. The [handoff](../../VERIFY-196.md#tranche-47) records the four earlier repairs and the pending bakkie checks. The last completed library audit covers tranche 21. The TeX includes tranche 47. The coordinator's PDF covers tranche 42.
+**PARTIAL and UNVERIFIED, tranche 48.** [Tranche 48](#tranche-48-drafts) drafts the machine cost of reducing a supplied named DAG expression to the covers of its computed path order. It then charges the histogram, jump number, indexing and optimal list algorithms. The [handoff](../../VERIFY-196.md#tranche-48) records inspection of the four earlier repairs and pending bakkie checks. The last completed library audit covers tranche 21. The TeX includes tranche 48. The coordinator's PDF covers tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -746,3 +746,20 @@ The cost statements apply to all coded inputs. The interpretation requires a pre
 | [OrientRepresentatives](../MathProofs/HasseJump/OrientRepresentatives.lean) | `vertices_eq` factors through the order and the binary value. `exact_bumps` upgrades containment to equality at the maximum. `vertices_correct` recovers the index by ranking the actual bumps. `rank_actual` and `rerank` identify the binary rank from these flags even on a second presentation. `same_list` allows different expressions with different palette bounds for the same numbered order. |
 
 The index counts maximum bump sets when the optimal column is selected. It yields one representative of each set. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-47-replays) and [pending audit](../../VERIFY-196.md#tranche-47-checks).
+
+## Tranche 48 drafts
+
+The new declarations are in `HasseJump.Clique.Slots.Syntax.Shortcut`. A `Source` contains the palette bound $k$, the number of vertices $n$ and a named postorder tape. The correctness proofs assume `Valid t`, comprising term validity, full vertex support and no nonempty directed cycle. All runtime claims use the original numerical request. The common factor is $p=3k4^k$.
+
+| Source | Role |
+|---|---|
+| [OrientTape](../MathProofs/HasseJump/OrientTape.lean), [OrientBlocks](../MathProofs/HasseJump/OrientBlocks.lean), [OrientSpace](../MathProofs/HasseJump/OrientSpace.lean), [OrientTime](../MathProofs/HasseJump/OrientTime.lean) | `Orientation.writeBlock` passes a fixed environment, stack and marked node to a local generator. `blocks_size` bounds prefixes and `pts_blocks` charges the whole fold. The old orientation is one instance. |
+| [DagArcs](../MathProofs/HasseJump/DagArcs.lean), [DagOrder](../MathProofs/HasseJump/DagOrder.lean) | `scan_arcs` reads link rectangles in the current frame. `matrix_rel` identifies strict paths and `acyclic_iff` tests the diagonal. `pts_matrix` and `pts_acyclic` require no order supplied by the caller. |
+| [DagPalette](../MathProofs/HasseJump/DagPalette.lean), [DagFaces](../MathProofs/HasseJump/DagFaces.lean), [DagFaceCost](../MathProofs/HasseJump/DagFaceCost.lean) | `index_injective` packs the base colour, two masks and bank below $p$. `contacts_eq` restricts endpoints to the cut while allowing paths outside it. `readBits_eq` justifies the cap used by `pts_readBits`. |
+| [DagOccupied](../MathProofs/HasseJump/DagOccupied.lean), [DagRouting](../MathProofs/HasseJump/DagRouting.lean), [DagCross](../MathProofs/HasseJump/DagCross.lean) | `occupied_eq` restores vertex order before keeping last occurrences. `assign_code` uses stability and [the idempotent stage](../MathProofs/HasseJump/DagBanks.lean) to move classes via the spare bank. `connect_code` puts cross covers in the specified tape order. |
+| [DagTape](../MathProofs/HasseJump/DagTape.lean), [DagTranslation](../MathProofs/HasseJump/DagTranslation.lean) | `scan_term` works in any previous stack and output context. `translate_eq` identifies the tape with the numbered `Dag.assemble`. `translated` gives the covers and `translate_length` bounds the length by $L(1+\min\{n,p\})^2$. |
+| [DagMoveCost](../MathProofs/HasseJump/DagMoveCost.lean), [DagEmitCost](../MathProofs/HasseJump/DagEmitCost.lean), [DagTime](../MathProofs/HasseJump/DagTime.lean) | `pts_prepare` includes both passes given a unary mask limit. `power_time` generates that limit, so `translate_time` bounds time and encoded output by a polynomial in $s+4^k$. `power_allowance` absorbs the power in the query cost. |
+| [DagQueries](../MathProofs/HasseJump/DagQueries.lean), [DagInvariance](../MathProofs/HasseJump/DagInvariance.lean) | `report_eq` gives the histogram and jump number. `conditioned_eq`, `rank_seek` and `seek_rank` handle prefix counts and indices by size. `first_correct` returns an optimal list at zero. `vertices_correct` reads back a valid optimal index from the actual bumps. `same_walk` and `same_list` compare inputs with the same numbered path order. |
+| [DagQueryTime](../MathProofs/HasseJump/DagQueryTime.lean) | `dag_fpt` combines five time bounds in each cost model. For request size $s$ the report is polynomial in $s+g(p)$ and the four other operations in $s+g(p+2)$, where $g(r)=(2r+1)^{2r}2^{2r}+(4r+1)^{4r}$. |
+
+The diagonal test assumes the syntax and listing are valid. The index enumerates required subsets with one realizing list per maximum set. The semantic specifications use classical choices. See the [finite replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-48-replay) and the [pending audit](../../VERIFY-196.md#tranche-48-checks).

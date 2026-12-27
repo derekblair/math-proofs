@@ -274,3 +274,13 @@ From this directory run both scripts with Python 3.10 or later.
 * `python3 -B jump_orientation_indices_replay.py` compares [representatives](jump_orientation_indices_replay.py) across two undirected presentations. One groups twins. The other allocates a private colour per vertex and reverses the leaf order. The script orients both tapes and feeds the resulting cover graphs to the earlier explicit-family, binary walk, slot decoder and realization helpers. One run pads indices with high zeroes. A separate enumeration of linear extensions supplies the optimal bump sets, their order by slot words and the multiplicity of realizing extensions. Each valid size index makes a round trip. At the maximum the re-ranking uses the actual bumps of the returned list.
 
 These finite replays use explicit families for prefix counts. They do not execute the Lean compiler, evaluate signed packets or verify complexity. See the [observations](../../../VERIFY-196.md#tranche-47-checks).
+
+## Tranche 48 replay
+
+Run `python3 -B jump_dag_tape_replay.py` in this directory with Python 3.10 or later. The [script](jump_dag_tape_replay.py) uses the standard library and earlier helpers here. The random seed for expression choice and leaf order is 19648. The inputs cover all labelled loopless digraphs on zero through four vertices and every subset of the forward arcs on five vertices.
+
+The first scan records the rectangles at links and floods backwards. A separate Warshall calculation checks the matrix, including diagonal entries. Cyclic cases stop here. For each DAG a dictionary of semantic profiles predicts each output block, including the order of links and both paint passes. A literal tape interpreter checks the resulting colours and induced covers at every cut. The replay also checks the length bound and the sequence of leaves and unions.
+
+The script compares the required-subset histograms before and after reduction. It groups presentations by the full numbered path order and checks the optimal lists for each group. Subsequent presentations in a group use high zero padding. The [index helper](jump_orientation_indices_replay.py) checks both inverse laws at each size using explicit families. Additional cases exercise a 24-vertex transitive tournament with two colours, a three-vertex chain with a delayed shortcut and the empty term.
+
+These tests do not elaborate Lean, evaluate the signed packet compiler or establish time bounds. See the [observations](../../../VERIFY-196.md#tranche-48-checks) and [proof map](../../../lean/docs/hasse-jump.md#tranche-48-drafts).
