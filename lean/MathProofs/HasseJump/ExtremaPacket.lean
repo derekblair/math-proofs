@@ -26,7 +26,7 @@ theorem bins_eq (q : Packet) : bins q = (List.range (q.1+1)).map (bin q) := by
     | nil => rfl
     | cons e f ih =>
       rw [Guarded.screen,List.map_cons]
-      exact congrArg₂ List.cons (by simp [Bool.and_true]) ih
+      exact congrArg₂ List.cons (Prod.ext rfl (Bool.and_true e.2)) ih
   simp only [bins,Window.outputs,List.map_map,Function.comp_def,pass,bin,finish,CountProgram.run]
 
 theorem bins_shape (q : Packet) :
@@ -40,7 +40,8 @@ theorem bins_shape (q : Packet) :
 variable {M : CostModel}
 
 theorem pts_flags : PTS M fun x : Tags × ℕ => flags x.1 x.2 :=
-  PTS.map₂ PTS.fst (PTS.snd.fst'.pair (PTS.eq' PTS.snd.snd' PTS.fst.snd'))
+  PTS.map₂ (F := fun (x : Tags × ℕ) (e : ℕ × ℕ) => (e.1,decide (e.2 = x.2)))
+    PTS.fst (PTS.snd.fst'.pair (PTS.eq' PTS.snd.snd' PTS.fst.snd'))
 
 theorem pts_bins : PTS M bins := by
   have q : PTS M fun x : Packet => x := PTS.ident
