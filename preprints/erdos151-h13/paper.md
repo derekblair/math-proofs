@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–265 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–273 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -2856,7 +2856,7 @@ Next check the 180, 72 and 333 numberings in the original lists, at most eight a
 
 In a cut as in §250 the 22 outsiders have at most 28 contacts with the four centers. At most sixteen have a single contact, and every outsider has a contact. Equality follows. If two outsiders meet the same pair, take both, the four private vertices at one endpoint, the two unused centers and the deleted vertex. This gives an independent nine in Q.
 
-The new conditional test supplies the bijection on pairs for each such cut. In particular it makes the matchings of §253 and the lower bound y ≥ 4 of §254 available. The opposite deletion in §252 and the finite checks of §§254–255 still require formal proofs.
+The new conditional test supplies the bijection on pairs for each such cut. In particular it makes the matchings of §253 and the lower bound y ≥ 4 of §254 available. Sections 266–267 below handle the opposite deletion. The finite checks in §255 remain external.
 
 ---
 
@@ -2937,11 +2937,99 @@ In the two records every double meets at least one of three designated blanks, w
 
 In the 31 records every double uses the last mark. Seven would fill that row with its one private vertex. Each member of X has just one slot left and misses both smallest groups, so needs a double on their marks. The four doubles are distinct. A shared one could be replaced in the row by the two blanks, independent by triangle freedom, giving nine. Four doubles and the two members of the penultimate group violate cap five. Thus s ≥ 15 + 3 · 11 − 6 = 42.
 
-### 265   Remaining tests
+### 265   Count after the eight-blank test
 
 Sections 258–259 leave 1,526 combinations in Lean source. Sections 260–264 exclude 21 externally, one already removed at (e,t,p,s) = (126,8,16,44). This leaves 455, 423, 321, 208 and 99 by edge count, or 1,506 in total. These counts do not certify realizability.
 
-Lean is UNVERIFIED. The four conditional tests and the general problem remain open. Both PDFs await the coordinator.
+---
+
+# Exchanging five vertices
+
+## One argument for both short-row degree sums
+
+### 266   The other graph on the same positions
+
+Let B be the row of w and C its complement in Q. Assume |B| = 5, every label is nonempty and B dominates C. Name the five positions in B by the other five marks. Form Y by keeping the edges on C and making each named position adjacent just to those in C carrying its mark.
+
+The graph Y is triangle-free since adjacent labels are disjoint. In an independent set with j named positions the remaining vertices use at most 5 − j marks. By §35 there are at most 8 − j of them. Thus Y has cap eight. Its five positions dominate C since w is absent there and labels are nonempty.
+
+Some z in B carries a second mark a by the private cap. Its degree in Q is at most seven. The position named a in Y also has degree at most seven, since its original row of at most eight loses z. By §250 both degrees are seven and both cuts have the six pair vertices. The neighborhoods U and V in C are disjoint since neighbors of z cannot carry a.
+
+### 267   The fifteen remaining vertices
+
+Let D be C outside U and V. Write l for the contacts in Q from V to B and r for those in Y from U to B. Write b for degree into B. For the two cuts H and H′,
+
+> e(H) + e(H′) = l + r + Σ (deg Q(x) + b Y(x)) ≤ l + r + 135,
+
+summing over D. Indeed the two cuts together count edges inside C once for each endpoint in D, since U and V are independent. Also b Y(x) is the label size. Each of l,r is at most 13 by §257, with equality exactly when the opposite seven contains all six pair vertices. If both cuts have at least 80 edges then the two excesses and the two shortfalls from 13 sum to at most one. This gives the special cut of §252 without choosing an orientation.
+
+---
+
+# The least cost of three pockets
+
+## A direct proof of the gap inequality in §254
+
+### 268   Four contacts
+
+Call a pocket vertex marked here if the opposite pair vertex meets it. For an independent j-set among the twelve, at least j − 3 different pockets must supply marked members. Otherwise one can extend to seven by adding missed pair vertices. Three perfect matchings give x ≥ 12. Thus x + 2y ≥ 24 when y ≥ 6.
+
+For y = 4 the marked sets U,V,W have sizes 2,1,1 in some order. The eight unmarked vertices T have cap three, hence at least ten edges by §55. Those in T missing U have cap two, since one can add U and both pair vertices opposite V and W. Hence at most five miss U and at least three edges join U to T.
+
+Count also the matching edges from V and W to the pocket of U and from V to the pocket of W. They are distinct and each touches a marked singleton. This gives x ≥ 10 + 3 + 3 = 16.
+
+### 269   Five contacts
+
+Suppose y = 5 and x ≤ 13. The matchings form cycles visiting the three pockets in turn. By triangle freedom we get two sixes or one twelve. A bipartition would give two independent sixes, each requiring three marks. With two cycles a single edge between them preserves bipartiteness and a same-parity chord makes a triangle. On the twelve a same-parity chord has distance four, since two gives a triangle and six stays in one pocket.
+
+Number cyclically from 0 with chord 0–4. Pockets are residues modulo three. The odd six needs one mark per pocket. The even fives omitting 0 or 4 each need two, forcing both remaining marks off the endpoints. The independent fives
+
+> {0,2,5,8,10}     and     {2,4,6,8,11}
+
+force marks at 10 and 6 respectively. Now 5 and 11 must both be marked, repeating an odd pocket. Thus x ≥ 14 and the gap is nonnegative in all cases.
+
+---
+
+# Forty incidences at 126 edges
+
+## Walks force a large deficit on the doubles
+
+### 270   Compare the bounds inside the doubles
+
+Assume a passing long row has e = 126 and s = 39. By §241 we have t = 3,4,5,6 and p = 29 − 2t. All positive weights are one. Let U be the u = t + 5 doubles and D the other vertices. On U write d for degree, n for degree within U and q = d − 5. Put S = Σd, M = Σn, Q = S − 5u and k = 7u − S.
+
+Outside U each unit missing from degree eight contributes at least three to the gain A of §238. Thus A ≥ 3(8(34 − u) − 252 + S). Since w = M, the two bounds there give
+
+> M ≥ 16t + 2A − 52,     2M ≥ 36t + 4A − 104 − t².
+
+Use the first inequality of §240 and sum 9n + 7q ≤ n² + 2nq + 20. There is no exceptional triple. This gives
+
+> 8M + 9Q ≤ 20u + 2uQ.
+
+At k = 7 the integer lower and upper bounds on M for increasing t are (28,27), (36,34), (46,42), (56,51). Increasing S by one raises the lower bound by six and the unrounded upper bound by less than two. Thus k ≥ 8.
+
+### 271   No vertex of degree five
+
+The deletion costs 7,2,0,0 at degrees 5,6,7,8 total at most 18 by §229. They pay twice the deficit from seven on U and three more per degree-five vertex anywhere. Hence k is eight or nine and every vertex has degree at least six. In particular k ≤ u. For every vertex x the sum of degrees of its neighbors is at most 9d(x) − 11, by subtracting the deletion floors 83,74,65 from 126.
+
+---
+
+# Counting from outside the doubles
+
+## A second upper bound finishes the four cases
+
+### 272   Count the missing degrees at the other end
+
+Put F = 252 − S and c = S − M. These count degrees on D and edges from D to U respectively. Summing the neighbor bound of §271 over D gives an upper bound of 9F − 11(34 − u). The c neighbors counted in U contribute at least 6c. The other F − c incidences contribute at least eight each less the missing degrees at their ends. Each missing unit occurs at most seven times. Hence
+
+> 6c + 8(F − c) − 7(8(34 − u) − F) ≤ 9F − 11(34 − u).
+
+Equivalently 2M + 45u ≤ 18 + 8S. At k = 8 the integer lower bounds of §270 paired with these upper bounds are (22,21), (30,26), (40,32), (50,37). At k = 9 only t = 4,5,6 are possible, giving (24,22), (34,28), (44,33). Thus s ≥ 40 at 126 edges.
+
+### 273   Remaining tests
+
+The long counts at 126 through 130 edges are now 457, 430, 326, 210 and 99 in source, totaling 1,522. With §§260–264 they total 1,502. These are necessary conditions. The endpoint lists are unchanged.
+
+Lean is UNVERIFIED. The short test now asks only for the two cut exclusions in §255. The direct gap proof is written only. The four tests and general problem remain open. Both PDFs await the coordinator.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

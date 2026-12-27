@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--265}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--273}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -30,7 +30,9 @@ and 39 incidences. Sections 242--255 classify the minimum at order 22,
 reduce the long count further and give an external computational
 exclusion of the short-row alternative. Its formalization is incomplete.
 Sections 256--265 give a second count for complementary blocks
-and restrict private groups at eight blanks.
+and restrict private groups at eight blanks. Sections 266--273
+handle the opposite deletions together, prove the pocket gap
+inequality directly and require forty incidences at $126$ edges.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -3095,7 +3097,7 @@ independent six on two marks. This proves the upper bound of six
 doubles in every case. Thus $s\ge15+3\cdot11-6=42$.
 \end{proof}
 
-\section*{Status of the tests (Section 265)}
+\section*{Count after the eight-blank test (Section 265)}
 
 The complementary blocks remove $23,4,6$ combinations at
 $126,127,128$ edges. The resulting source counts total $1526$.
@@ -3105,10 +3107,191 @@ the blocks, $(e,t,p,s)=(126,8,16,44)$. This leaves
 $455,423,321,208,99$ by increasing edge count, or $1506$ in total.
 The endpoint lists are unchanged. These are necessary conditions.
 
+\section*{One argument for both short rows (Sections 266--267)}
+
+\begin{proposition}
+Suppose that $B$ is a five-element row of mark $w$, all labels
+are nonempty and $B$ dominates its complement $C$ in $Q$. There
+is a cut of the form in Section 250 with at most $79$ edges or
+with $80$ edges and an independent seven outside the four centers
+containing all six pair vertices.
+\end{proposition}
+\begin{proof}
+Use the same $34$ positions for a second graph $Y$. Name the
+positions of $B$ bijectively by the other five marks. Keep the
+edges on $C$. Join each named position just to the vertices of
+$C$ carrying its mark. This gives an independent dominating
+five since labels on $C$ are nonempty and avoid $w$. Adjacent
+labels are disjoint, so the new graph is triangle-free.
+In an independent set using $j$ named positions, the remaining
+vertices form an independent set in $Q$ using at most $5-j$
+marks. By Section 35 there are at most $8-j$ of them.
+
+Some $z\in B$ carries a mark $a\ne w$ since the private group
+has size at most four. Its degree in $Q$ is at most seven. In $Y$
+the position named $a$ has degree at most seven since the original
+row of $a$ has size at most eight and loses at least $z$.
+Apply Section 250 on both sides. Both degrees are seven and
+both cuts $H,H'$ have the six pair vertices. The neighborhoods
+$U,V$ of the two deleted centers are disjoint subsets of $C$
+since a neighbor of $z$ cannot carry $a$.
+
+Put $D=C\setminus(U\cup V)$, of size fifteen. Write $\ell$
+for the number of edges in $Q$ from $V$ to $B$, and $r$ for
+the number in $Y$ from $U$ to $B$. Then
+\[
+ e(H)+e(H')=\ell+r+\sum_{x\in D}\big(d_Q(x)+d_Y(x,B)\big)
+ \le \ell+r+135 .
+\]
+Indeed, an edge in $C$ occurs in the cuts once for each end
+in $D$, since $U$ and $V$ are independent. The terms involving
+$B$ count exactly the surviving contacts. The new degree into
+$B$ is the old label size, giving the inequality.
+
+In $H$ each vertex of $V$ contributes one contact and each
+pair vertex in $V$ contributes one more. Thus $\ell\le13$,
+with equality exactly when all six belong to $V$. Similarly
+$r\le13$. If both cuts have at least $80$ edges then
+\[
+ (e(H)-80)+(13-\ell)+(e(H')-80)+(13-r)\le1 .
+\]
+On at least one side both terms vanish. This proves the claim
+independently of the orientation and the degree sum on $B$.
+\end{proof}
+
+\section*{The cost of three pockets (Sections 268--269)}
+
+\begin{lemma}
+In the notation of Section 254, $x+2y\ge24$.
+\end{lemma}
+\begin{proof}
+Call a pocket vertex marked if it meets the opposite pair
+vertex. In any independent $j$-set of pocket vertices at least
+$j-3$ different pockets must supply marked members, since one
+can add every missed pair vertex. Each pocket supplies a mark.
+We have $y\ge4$ by Section 254 and $x\ge12$ by the three
+perfect matchings, so it suffices to consider $y=4,5$.
+
+For $y=4$ let the sets of marks in the three pockets be
+$U,V,W$ of sizes $2,1,1$. The eight unmarked vertices $T$
+have independence cap three and hence at least ten edges
+by Section 55. Those in $T$ missing $U$ have cap two by
+adjoining $U$ and the two pair vertices opposite $V,W$.
+Thus at most five miss $U$, so at least three edges go from
+$U$ to $T$. In addition count the matching edges from $V$ and
+$W$ to the pocket of $U$ and from $V$ to the pocket of $W$.
+These three distinct edges each touch a marked singleton.
+Consequently $x\ge10+3+3=16$.
+
+Suppose $y=5$ and $x\le13$. In the union of the matchings
+each vertex has a neighbor in each other pocket. Thus cycles
+visit the three pockets in turn and have lengths divisible by
+three. Triangle freedom leaves two sixes or one twelve.
+A bipartition gives two independent sixes by the perfect
+matching on these cycles. Each six requires at least three
+marks. With two cycles one extra edge between them preserves
+bipartiteness, and a same-parity chord makes a triangle.
+On a twelve-cycle a same-parity chord must have distance
+four, since two makes a triangle and six stays in one pocket.
+
+Number this cycle from $0$ through $11$ with chord $0$ to $4$.
+Pockets are residues modulo three. The odd six requires one
+mark from each pocket. The even fives omitting $0$ or $4$
+each need two, forcing both remaining marks off the endpoints.
+The independent fives
+\[
+ \{0,2,5,8,10\},\qquad \{2,4,6,8,11\}
+\]
+therefore force marks at $10$ and $6$ respectively, since
+the other possible marks in either set have residue two.
+This uses both even marks. The fives now require both $5$ and
+$11$ to be marked, repeating an odd residue. This contradiction
+proves $x\ge14$.
+\end{proof}
+
+The independent replay \texttt{pocket\_gap.py} uses all $6435$
+seven-subsets of the fifteen vertices. For $12\le x\le16$
+it tests $15158$ normalized pocket graphs. The equality counts
+at $(x,y)=(12,6),(14,5),(16,4)$ are $4,48,48$ respectively.
+
+\section*{Forty incidences (Sections 270--272)}
+
+\begin{proposition}
+In the long test at $126$ edges one has $s\ge40$.
+\end{proposition}
+\begin{proof}
+By Section 166 it suffices to exclude $s=39$. Section 241
+gives $3\le t\le6$, $p=29-2t$ and only doubles among the
+positive weights. Let $U$ be the doubles, $u=|U|=t+5$ and
+$D$ their complement. On $U$ write $d$ for degree in the
+whole graph, $n$ for degree within $U$ and $q=d-5$. Put
+\[
+ S=\sum_U d,\qquad M=\sum_U n,\qquad Q=S-5u,\qquad k=7u-S.
+\]
+Every unit missing from degree eight on $D$ contributes at least
+three to the gain of Section 238. The ordered weight sum is $M$,
+so both blank estimates there give
+\begin{align*}
+ A&\ge3\big(8(34-u)-252+S\big),\\
+ M&\ge16t+2A-52,\qquad 2M\ge36t+4A-104-t^2 .
+\end{align*}
+By the walk count in Section 240,
+\[
+ \sum_U n^2+2Q+2\sum_U nq\le M+2uQ .
+\]
+Sum $9n+7q\le n^2+2nq+20$ over all doubles. With no
+exceptional triple the result is $8M+9Q\le20u+2uQ$.
+
+The first column of bounds below compares the integer lower
+bound on $M$ from the gain with this walk upper bound at $k=7$.
+As $S$ increases by one the lower bound increases by six and
+the unrounded upper bound increases by $(2u-9)/8<2$. Thus
+$k\ge8$. The minimum deletion costs $7,2,0,0$ at degrees
+$5,6,7,8$ total at most $18$ by Section 229. These pay $2k$
+and an additional three per degree-five vertex anywhere.
+It follows that $k\le9$ and all vertices have degree at least
+six, whence $k\le u$.
+
+For any vertex $x$ the sum of degrees of its neighbors is
+at most $9d(x)-11$ by subtracting the deletion floors
+$83,74,65$ from $126$ at degrees $6,7,8$. Sum over $D$.
+Put $F=252-S$ and $c=S-M$, the degree sum on $D$ and the
+number of crossing edges. The $c$ incidences ending in $U$
+contribute at least $6c$. Charge eight for each of the other
+$F-c$ incidences and subtract the missing degrees at their
+ends. Each missing unit occurs at most seven times since its
+vertex has degree at most seven. Thus
+\[
+ 6c+8(F-c)-7\big(8(34-u)-F\big)\le9F-11(34-u),
+\]
+or $2M+45u\le18+8S$. Use this new upper bound in the last
+two columns, retaining the lower bound from the gain.
+\begin{center}
+\begin{tabular}{r|rrr}
+$t$ & $k=7$ & $k=8$ & $k=9$\\
+\hline
+3 & $(28,27)$ & $(22,21)$ & ---\\
+4 & $(36,34)$ & $(30,26)$ & $(24,22)$\\
+5 & $(46,42)$ & $(40,32)$ & $(34,28)$\\
+6 & $(56,51)$ & $(50,37)$ & $(44,33)$
+\end{tabular}
+\end{center}
+Every lower bound exceeds its upper bound, as required.
+\end{proof}
+
+\section*{Status of the tests (Section 273)}
+
+The four exclusions leave $457,430,326,210,99$ combinations at
+$126$ through $130$ edges in source, totaling $1522$. With the
+external exclusions of Sections 260--264 the counts become
+$451,423,321,208,99$, totaling $1502$. These are necessary
+conditions. The two endpoint lists are unchanged.
+
 \medskip
-\noindent Tranche 52 is partial and Lean is UNVERIFIED.
-The conditional theorem still needs all four tests. The opposite
-deletion, the short-row enumeration and the new eight-blank
-exclusions remain outside Lean. The general problem remains open.
-The two PDF builds await the coordinator.
+\noindent Tranche 53 is partial and Lean is UNVERIFIED.
+The short hypothesis now asks only for the two cut exclusions
+of Section 255. Their finite searches remain external and the
+direct gap proof is written only. The long test and both endpoint
+tests also remain open, as does the general problem. Both PDF
+builds await the coordinator.
 \end{document}
