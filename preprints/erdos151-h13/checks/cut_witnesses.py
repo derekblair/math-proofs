@@ -156,7 +156,7 @@ def join_parts(names):
     return f'(Between.join {join_parts(names[:i])}\n    {join_parts(names[i:])})'
 
 
-def split_search(g, name, k, d, t, tag, *, records=None, n=None):
+def split_search(g, name, k, d, t, tag, *, records=None, n=None, family='catalogue'):
     """Emit separate kernel decisions for the search and the numberings."""
     assert d > 0
     accepted = () if records is None else records
@@ -179,7 +179,7 @@ def split_search(g, name, k, d, t, tag, *, records=None, n=None):
             lines.extend([f'private theorem tuples{label} : chunk {name} {k} {d-1} {t} {lo} {hi} tests{tag} =',
                           f'    (recordsBetween orders{tag} {lo} {hi}).map Prod.fst := by decide +kernel', '',
                           f'private theorem {part} : Between (completions {name} {k} {d} {t})',
-                          f'    (Recorded {name} {n} catalogue orders{tag}) {lo} {hi} :=',
+                          f'    (Recorded {name} {n} {family} orders{tag}) {lo} {hi} :=',
                           f'  record_chunk sub{tag} tuples{label} (by decide +kernel)', ''])
     finish = 'Between.empty' if records is None else 'coversCuts_of_between'
     return lines, f'  {finish}\n    {join_parts(parts)}'
