@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from functools import cache
 from itertools import product
 
+from jump_count_program_replay import Plan, value as decode_word
 from jump_extrema_tables_replay import coalesce, reference, union
 from jump_orientation_replay import evaluate
 from jump_required_subsets_signed_replay import cover_reduction, direct, weak_orders
@@ -176,6 +177,18 @@ def run(program, root, expected):
         assert not literal
     tags = [(len(plan) + 1 - pair[0], j)
             for names in root.values() for j, pair in enumerate(names)]
+    # Also run the digit-by-digit adder and multiplier on the smallest plans.
+    if n <= 2:
+        bit_plan = Plan(2*n+1)
+        for offsets in plan:
+            it = iter(offsets)
+            bit_plan.push(zip(it, it))
+        assert bit_plan.ints == integers
+        assert list(map(decode_word, bit_plan.words)) == words
+        stats["bitwise lines"] += len(plan)
+        for j in range(n+1):
+            assert bit_plan.finish(n, [(i, d == j) for i, d in tags]) == expected[j]
+            stats["bitwise bins"] += 1
     hist = Counter()
     for degree in range(n+1):
         out = cells()
