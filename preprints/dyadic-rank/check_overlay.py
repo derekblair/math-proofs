@@ -1,8 +1,8 @@
 """Check instruction delivery and reverse frames in the same cells.
 
-Run with python3 -B and assertions enabled. Compare the expression emitter
-with the full tape once per host. The word solver reads only the packed
-store after emission. The extra object tags detect stale reads in the test.
+Run with python3 -B and assertions enabled. Size the workspace from the
+expression trees, then compare emission with the full tape. The word solver
+reads only the packed store after emission. Extra tags detect stale reads.
 """
 from collections import Counter
 from itertools import chain, product
@@ -10,6 +10,7 @@ from itertools import chain, product
 from check_archive import bank, c, search
 from check_compact import more_cases, solve
 from check_controller import field_words, retreat
+from check_direct import before
 from check_joint import cases, check_output, literal
 from check_pair import compile_host, factor, stress
 from check_segments import advance, pack, previous, restore, split, unpack
@@ -56,38 +57,88 @@ def emit(tree, j):
         yield op, j, j, j+1
 
 
+def survey(trees, width):
+    """Advance the cursor directly on the tree. A leaf needs two instructions."""
+    fee = 1  # Last pair test
+
+    def tick(pos):
+        nonlocal fee
+        fee += width
+        nxt = advance(width, pos)
+        assert nxt < 1 << width
+        return nxt
+
+    def visit(tree, pos):
+        if isinstance(tree, int):
+            return tick(pos)
+        if len(tree) == 1:
+            return tick(tick(pos))
+        _, left, right = tree
+        return tick(visit(right, visit(left, pos)))
+
+    high = 0
+    for tree in reversed(trees):  # measureParts visits the tail first
+        top = tick(visit(tree, 0))  # Include the stop record
+        high = top if before(width, high, top) else high
+        fee += 2*(width+1)+1
+    return high, fee
+
+
 class Overlay:
     def __init__(self, graph, p, stats):
         n = len(graph)
         self.base = (p+2)*n
         self.cells = self.base+3*p+2
         self.trees = list(formulas(graph, p))
+        coeff = factor(p, 2)+7
+        self.capacity = (n+1)*coeff
+        self.width = c(self.capacity+1)
+        self.depth, fee = survey(self.trees, self.width)
         program, counts = compile_host(graph, p)
         parts = split(program, self.base, self.cells-self.base)
         for tree, ref in zip(self.trees, parts, strict=True):
             assert list(emit(tree, self.base)) == ref
         self.length = sum(map(len, parts))
-        self.peak = max(map(len, parts), default=0)
-        coeff = factor(p, 2)+7
-        self.capacity = (n+1)*coeff
+        e = len(parts)
+        assert self.depth == max((len(part)+1 for part in parts), default=0)
+        assert self.depth <= min(self.capacity, self.length+e)
+        assert fee == 1+(self.length+e)*self.width+e*(2*(self.width+1)+1)
         self.bound = counts['volume']*coeff
-        assert self.length+len(parts) <= self.bound
+        assert self.length+e <= self.bound
         assert not p or self.bound <= 2*counts['walks']*coeff
-        assert self.peak+1 <= self.capacity
-        stats.update(hosts=1, empty=not parts, pairs=len(parts), instructions=self.length,
-                     occupied=self.peak+bool(parts), reserved=self.capacity)
+        stats.update(hosts=1, empty=not parts, pairs=e, instructions=self.length,
+                     survey=fee, occupied=self.depth, reserved=self.capacity)
 
-    def memory(self, bits, tight=False):
+    def fixed_memory(self, bits):
         # The tag and payload deliberately differ from the all-zero stop payload.
         poison = (1 << (2+3*c(self.cells)+2*bits))-1
-        size = self.peak+1 if tight else self.capacity
-        return [(None, poison)]*size
+        return [(None, poison)]*self.capacity
+
+    def initialize(self, bits, stats):
+        """Append exactly the surveyed number of stops, even for an empty bank."""
+        width = self.width
+        payload = 3*c(self.cells)+2*bits
+        stop, port = 3 << payload, 2+payload+width+1
+        mem, i, fee = [], 0, 0
+        while True:
+            fee += width+1
+            if not before(width, i, self.depth):
+                break
+            assert i == len(mem) < self.depth
+            mem.append((None, stop))
+            i = advance(width, i)
+            fee += port+width
+        assert i == len(mem) == self.depth
+        assert fee == self.depth*(port+2*width+1)+width+1
+        stats.update(initializations=1, initialized=i, init_fee=fee)
+        return mem
 
     def sweep(self, rows, q, bits, mem, stats, ripple=False):
         assert 2 <= q <= 1 << bits
         minus = retreat(bits+1, q)
         assert minus == q-1 < 1 << bits
-        addr, width = c(self.cells), c(len(mem)+1)
+        addr, width = c(self.cells), self.width
+        assert self.depth <= len(mem) <= self.capacity < 1 << width
         stop = 3 << (3*addr+2*bits)
         reg, port = bits+addr+1, 2+3*addr+2*bits+width+1
         r = [x % q for row in rows for x in row] + [0]*(self.cells-self.base)
@@ -186,15 +237,19 @@ def check(graph, order, rows, stats, tight):
     if tight is not None:
         for q in (2, 3, 7, 17):
             bits = c(q)
-            mem = plan.memory(bits, tight=True)
+            mem = plan.initialize(bits, tight)
             compare(plan, rows, q, bits, mem, tight, total, exact, ripple=True)
     radius = (len(graph)*max([1]+[abs(x) for row in rows for x in row]))**len(rows)
     t = c(2*radius+1)
     bits, qs = c(search(t)), bank(t)[:t]
-    mem = plan.memory(bits)
+    mem = plan.initialize(bits, stats)
+    fixed = plan.fixed_memory(bits)
 
     def read_at(q):
-        return compare(plan, rows, q, bits, mem, stats, total, exact)
+        read = compare(plan, rows, q, bits, mem, stats, total, exact)
+        reference = compare(plan, rows, q, bits, fixed, Counter(), total, exact)
+        assert all(read(j) == reference(j) for j in keys)
+        return read
 
     keys = list(product(range(len(rows)), range(len(graph))))
     result = solve(bits, bits*t+1, qs, read_at, radius, keys, exact, stats) if qs else {}
@@ -217,7 +272,7 @@ def exhaustive():
             if mask >> i & 1:
                 graph[x].append(y)
         plan = Overlay(graph, 2, stats)
-        mem = plan.memory(3)
+        mem = plan.fixed_memory(3)
         for rows in tables:
             total, exact = literal(graph, order, rows)
             for q in (2, 3, 5):
@@ -232,6 +287,8 @@ def main():
         stats = Counter()
         for case in inputs:
             check(*case, stats, tight if name == 'previous' else None)
+        assert stats['initializations'] == stats['hosts']
+        assert stats['initialized'] == stats['occupied']
         assert stats['sweeps'] == stats['reciprocals'] == stats['openings']
         assert stats['entries'] == stats['output_words'] and stats['scalings'] == stats['queries']
         print(name, stats)

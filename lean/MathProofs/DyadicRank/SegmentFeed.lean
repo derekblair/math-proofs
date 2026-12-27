@@ -55,11 +55,11 @@ def sweepFeed (b M : ℕ) (run : PairSweep n p b) (w : Rows n p) :
 set_option maxHeartbeats 800000 in
 theorem sweepFeed_good (N : Fin n → List (Fin n)) (w : Rows n p)
     (hw : ∀ j, small M (w j)) (q : Radix.PrimeTape.Entry) (hq : q.val ≤ 2^b)
-    (run : PairSweep n p b) (cap : ℕ)
-    (hr : ∀ (x : Role p × Fin n → ZMod q.val) (m : PairStore n p b), m.size = depthLimit n p →
+    (run : PairSweep n p b) (d cap : ℕ)
+    (hr : ∀ (x : Role p × Fin n → ZMod q.val) (m : PairStore n p b), m.size = d →
       let z := run q.val (Tape.Words.regs x) m
-      Ready (depthLimit n p) x ((circuit N p).all x).1 z.1 ∧ z.2 ≤ cap) :
-    Radix.Joint.Good (fun m : PairStore n p b => m.size = depthLimit n p) (sweepFeed b M run w)
+      Ready d x ((circuit N p).all x).1 z.1 ∧ z.2 ≤ cap) :
+    Radix.Joint.Good (fun m : PairStore n p b => m.size = d) (sweepFeed b M run w)
       (fun j => entry N w j.1 j.2) (initFee n p b + cap) (segmentPoint n p b M) q := by
   intro m hm
   let : Fact q.val.Prime := ⟨q.property⟩
@@ -87,7 +87,7 @@ theorem segmentFeed_good (N : Fin n → List (Fin n)) (w : Rows n p)
     Radix.Joint.Good (fun m : PairStore n p b => m.size = depthLimit n p) (segmentFeed b M N w)
       (fun j => entry N w j.1 j.2) (segmentOpening b N p) (segmentPoint n p b M) q := by
   let : Fact q.val.Prime := ⟨q.property⟩
-  exact sweepFeed_good N w hw q hq (runSegments N p) (segmentFee b N p)
+  exact sweepFeed_good N w hw q hq (runSegments N p) (depthLimit n p) (segmentFee b N p)
     (fun x m hm => runSegments_spec hq N p x (m := m) hm)
 
 end DyadicRank.Sieve.Pinned
