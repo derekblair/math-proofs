@@ -302,10 +302,12 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCodeFilter \
         URMCodeBounded \
         URMCodePassing \
+        URMCodeDrain \
         URMCodeCompact \
         URMCodeSweep \
         URMCodeBank \
         URMCodePump \
+        URMCodePumpTrace \
         URMTableFields \
         URMTableTape \
         URMTableTurn \
