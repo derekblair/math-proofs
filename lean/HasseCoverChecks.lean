@@ -39,6 +39,7 @@ import HasseEdgeMinors
 import HasseEdgeMasks
 import HasseEdgeVisitData
 import HasseEdgeTailData
+import HasseEdgeSlices
 import HasseEdgePivotData
 import HasseEdgeWeights
 import HasseAntichainNumbers
@@ -1540,7 +1541,9 @@ def checkPackedTails : IO Unit := do
     ([0, 0, -1171875, 1664797598430, -8809260620547240, 1263364227430744320, 6089786321839718400], 14089)]
   for (p, expected) in examples do
     let j : Minor.Tails.Job := ⟨p, 60555141⟩
-    unless j.count == expected && j.packed 16 == expected && j.packed 19 == expected do
+    unless j.count == expected && j.packed 16 == expected && j.packed 19 == expected &&
+        j.interval 0 128 16 == expected && j.interval 0 128 19 == expected &&
+        j.slice 0 == expected && j.slice 15 == 0 do
       throw <| IO.userError s!"packed tail mismatch at degree {p.length-1}"
     IO.println s!"EdgePacked degree {p.length-1} width {j.width} final 128 bits {expected}."
 

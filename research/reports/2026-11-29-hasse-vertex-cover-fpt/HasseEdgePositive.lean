@@ -11,6 +11,7 @@ set_option maxHeartbeats 1800000
 structure Job where
   coeffs : List ℤ
   first : ℕ
+  deriving DecidableEq
 
 -- Eight binary probes propose a bit length in 1,…,256. The endpoint
 -- comparison in fits checks that this width is sufficient.
