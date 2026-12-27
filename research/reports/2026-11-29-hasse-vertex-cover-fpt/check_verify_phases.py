@@ -381,7 +381,7 @@ class ReceiptTests(TestCase):
 
     def test_missing_or_duplicate_check(self):
         messages = re.findall(r'^  IO[.]println "([^"]+)"$', driver["CHECKS"].read_text(), re.M)
-        self.assertEqual(len(messages), 35)
+        self.assertEqual(len(messages), 36)
         check = driver["check_markers"]
         check("\n".join(messages))
         for i, message in enumerate(messages):
@@ -440,6 +440,33 @@ class ReceiptTests(TestCase):
             model["check_minors"](2, 153)
             model["check_minors"](10, 3741)
             model["check_levels"]()
+
+    def test_edge_advance_prices(self):
+        model = run_path(str(Path(__file__).with_name("check_edge_advance.py")))
+        model["check"]()
+        rows = list(model["predictions"]())
+        self.assertEqual([len(row.split()[-1].rstrip(".")) for row in rows], [1036, 1037, 1037])
+        self.check_formula_rows("EdgeAdvance", rows, count=3)
+        prices = model["read_prices"]()
+        for name in prices:
+            args, (expr,) = prices[name]
+            altered = {**prices, name: (args, [expr + " + 1"])}
+            with self.subTest(name=name), self.assertRaises(AssertionError):
+                model["check_prices"](altered)
+
+    def test_edge_advance_samples(self):
+        model = run_path(str(Path(__file__).with_name("check_edge_advance.py")))
+        stored = model["stored"]
+
+        def altered(name, key):
+            values = stored(name, key)
+            if key == "samples":
+                a, b, c = values[0]
+                values[0] = (b, a, c)
+            return values
+
+        with patch.dict(model["check"].__globals__, stored=altered), self.assertRaises(AssertionError):
+            model["check"]()
 
     def test_large_edge_masks(self):
         model = run_path(str(Path(__file__).with_name("check_edge_masks.py")))

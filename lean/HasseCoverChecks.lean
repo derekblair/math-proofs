@@ -33,6 +33,7 @@ import HasseGridVisits
 import HasseGridDrains
 import HasseRecursiveTrial
 import HasseArithmeticClock
+import HasseEdgeAdvance
 import HasseEdgeClock
 import HasseEdgeMinors
 import HasseEdgeMasks
@@ -1488,7 +1489,23 @@ def checkEdgePivots : IO Unit := do
     throw <| IO.userError "accepted an altered pivot certificate"
   IO.println "Checked all 168 triangular pivot pairs and rejected altered weights and signs."
 
+/-- Compare the arithmetic formula to the actual tuple sum at small orders.
+At order 168 use the general and specialized formulas separately. -/
+def checkDetPrices : IO Unit := do
+  for m in [1,2,3,4,5,6] do
+    for w in [0,1,8,666108795] do
+      unless Det.detFormula m w == Det.detTicks m w do
+        throw <| IO.userError s!"determinant clock mismatch at order {m} and width {w+1}"
+  IO.println "Matched 24 determinant clock sums at orders one through six."
+  for n in [4,5,6] do
+    let W := Reader.pairWidth 2 n
+    let d := Det.detFormula 168 (W-1)
+    unless d == Segment.edgeDetTime W do
+      throw <| IO.userError s!"order-168 determinant clock mismatch on {n} labels"
+    IO.println s!"EdgeAdvance n {n} determinant {d} ticks {Segment.edgeFirst W}."
+
 def compareSegments : IO Unit := do
+  checkDetPrices
   checkEdgeSelections
   checkEdgePivots
   let accepted := (List.range 49).filter fun j => decide ((Odometer.tuple 6 2 j).sum ≤ 6)

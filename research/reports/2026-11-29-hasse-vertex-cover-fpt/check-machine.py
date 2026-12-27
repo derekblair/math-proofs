@@ -202,6 +202,17 @@ COST_PROOFS = {
                "HasseCounting.Stack.Odometer.orderedTicks_mono",
                "HasseCounting.Stack.Odometer.orderSweep_exact",
                "HasseCounting.Stack.Odometer.orderSweepTicks_le",
+               "HasseCounting.Stack.Odometer.pairsTicks_charges",
+               "HasseCounting.Stack.Det.accepted_sum",
+               "HasseCounting.Stack.Det.ordered_charges",
+               "HasseCounting.Stack.Det.product_charges",
+               "HasseCounting.Stack.Det.term_charges",
+               "HasseCounting.Stack.Det.words_singles",
+               "HasseCounting.Stack.Det.words_doubles",
+               "HasseCounting.Stack.Det.words_decrement",
+               "HasseCounting.Stack.Det.permutation_pairs",
+               "HasseCounting.Stack.Det.accepted_price",
+               "HasseCounting.Stack.Det.det_formula",
                "HasseCounting.Stack.Det.neverOracle_exact",
                "HasseCounting.Stack.Det.belowOracle_exact",
                "HasseCounting.Stack.Det.factorTicks_le",
@@ -525,6 +536,7 @@ def check_markers(output):
     """Require the driver's literal success messages, even for the earlier frames."""
     messages = re.findall(r'^  IO[.]println "([^"]+)"$', CHECKS.read_text(encoding="utf-8"), re.M)
     anchors = {
+        "Matched 24 determinant clock sums at orders one through six.",
         "Checked all 168 triangular pivot pairs and rejected altered weights and signs.",
         "Checked 56 small and 792 large column selections on six rows and the 3623-step level control.",
         "Matched the exact Lagrange clocks for one to three pairs, including zero over a negative denominator.",
@@ -628,12 +640,16 @@ def check_replays(output):
     check_formulas(output, "Antichain", empty["predictions"]())
     unit = run_path(str(REPORT / "check_unit_clock.py"))
     check_formulas(output, "EdgeUnit", unit["predictions"](), count=4)
+    advance = run_path(str(REPORT / "check_edge_advance.py"))
+    advance["check"]()
+    check_formulas(output, "EdgeAdvance", advance["predictions"](), count=3)
     check_short_solves(output, prefix, production["cost"])
     if (ticks != lag["positive"](4, 40, 11) or suffix != 2656
             or prefix + ticks + suffix != used):
         raise ValueError(f"unexpected short Lagrange clock: {split!r}, total {used}")
     print(f"Matched {len(rows)} convolution rows, ten pairs of full-width formulas "
-          "along with four unit prices, ten grid clocks, ten size comparisons and the short proper-core split clock.", flush=True)
+          "along with four unit prices, three first advances, ten grid clocks, ten size comparisons "
+          "and the short proper-core split clock.", flush=True)
 
 
 def compile_reports(order, graph, compile_one, *, checkpoint_after, checkpoint):
@@ -740,7 +756,7 @@ def source_state():
         "check_recursive_clock.py", "check_grid_absolute.py", "check_dot_clock.py",
         "check_grid_pairs.py", "check_row_clock.py", "check_writer_clock.py", "check_sign_clock.py",
         "clock-predictions.json", "check_empty_clock.py", "check_grid_signs.py", "check_edge_parts.py",
-        "check_edge_masks.py", "check_edge_pivots.py", "le-vertex-cover-fpt.py"))
+        "check_edge_masks.py", "check_edge_pivots.py", "check_edge_advance.py", "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),
             "sources": {str(p.relative_to(root)): sha256(p.read_bytes()).hexdigest()
