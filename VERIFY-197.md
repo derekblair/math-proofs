@@ -10,6 +10,127 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from e1a0da3fbdac (math-formalize28-197)
+
+**PARTIAL. Lean UNVERIFIED. TeX updated, PDF pending coordinator build.**
+The xanthe worktree was clean at
+`02ae5092805150728a6bec244621b1409c53c712`. Fetching and
+fast-forwarding to the coordinator's PDF-only commit
+`e1a0da3fbdaca8f04140aa47c3e303dc95b07c2b` preceded all edits.
+The checkpoints went to `research/general-urm-treewidth-ethtight`
+on [draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+No Lean command, build, install or PDF render ran on xanthe.
+
+### First repair
+
+The coordinator reported exit 1 on `02ae50928051` in
+`bakkie:~/projects/math/verify-20261226o/197.log`. The brief also
+cites `verify-20261226p/` and `verify-20261226q/`. The previous
+reports for `visible_hit`, `fiber_hit` and `RowJoin.join_fiber` were
+gone. There were zero reported errors and one `sorryAx` line for
+`URMSignedRank.Fiber.weave_mass`.
+
+The first push, `ad287a9a4`, changes only the proof in
+[URMClassMerge](research/reports/2026-11-29-general-urm-treewidth/URMClassMerge.lean). It
+instantiates `fiber_hit` with both masks, the target and its value.
+After aligning the lists with `mark_weave`, it compares the two
+summands at each position. Equality of the visible paths gives the
+same signed value on both sides. Inequality gives zero on both sides.
+The statement, the axiom query and the checks in the driver remain
+intact. This is a repair by inspection. The dependency still needs
+a fresh check on bakkie.
+
+### New draft results
+
+* [Allocation.translate_bits](research/reports/2026-11-29-general-urm-treewidth/URMAllocationCorrect.lean)
+  identifies a top-down translation of a valid nice tree with
+  the exact unary slot prefix consumed by the preceding producer.
+  The [bank](research/reports/2026-11-29-general-urm-treewidth/URMAllocationBank.lean)
+  uses one live bit and one vertex word per slot. A backward scan
+  selects the first match or first vacancy. [Live positions](research/reports/2026-11-29-general-urm-treewidth/URMAllocationLookup.lean)
+  are exactly the bag image, including when lower indices are free.
+  [Updates](research/reports/2026-11-29-general-urm-treewidth/URMAllocationUpdate.lean)
+  preserve that property. The two children of a join inherit the
+  same array.
+* [Allocation.run_eq](research/reports/2026-11-29-general-urm-treewidth/URMAllocationInput.lean)
+  uses the five dimensions and a bit list with a [named preorder tree](research/reports/2026-11-29-general-urm-treewidth/URMAllocationReader.lean)
+  followed by the existing dense records. There are no external
+  slot numbers or bag maps. The result agrees with the slotted
+  reader, including the unused suffix. [Allocation.named_solver](research/reports/2026-11-29-general-urm-treewidth/URMAllocationSolver.lean)
+  transfers the optimum, histogram and index laws on reference
+  encodings. The weight magnitudes must be at most $2^B$ on
+  introduced edges. The two additional masks must be subsets of
+  these edges for the inverse laws. No malformed-input guarantees
+  are claimed.
+* [Allocation.named_bounds](research/reports/2026-11-29-general-urm-treewidth/URMAllocationBudget.lean)
+  adds the tree reads, allocation gates, unary address probes and
+  slotted prefix writes once per walk. The previous bill already
+  charges for reading that prefix and the dense records.
+* [Growth.uniform_walks](research/reports/2026-11-29-general-urm-treewidth/URMGrowthUniform.lean)
+  gives a common polynomial degree $k$ for the measured operations
+  of an initial solve and either walk. With $L$ the named bit list
+  length, the sum of gates, transfers, probes and candidate visits
+  is bounded by
+  $$(L+B+2)^k 2^{(k+270)(t+1)(1+\lfloor\log_2(t+2)\rfloor)}.$$
+  The [numerical bound](research/reports/2026-11-29-general-urm-treewidth/URMGrowthTotal.lean)
+  specializes to the actual walk allowance plus $D2^A$ visits.
+  The [length estimate](research/reports/2026-11-29-general-urm-treewidth/URMGrowthInput.lean)
+  uses $D+q+m\le L$, including the diagonal pair records.
+  The [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+  details the degree rules and the exponent.
+
+A whole candidate visit still costs one unit. The complete
+bit-complexity theorem remains open. In particular the bit costs
+of generating and ordering trials, branch tests, forest scans and
+compression, local sign and value construction, constant banks,
+control, storage and wire access are outside this bound.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `ad287a9a4` | Repair the labelled merge sum first |
+| `0f32c8259`, `78e66f9eb` | Slot search, updates, audit, unary addresses and traversal |
+| `bf0a7804d`, `f6a6c6f53` | Named reader, solver, walk accounting and general-width injectivity |
+| `9bf528617`, `1b3828b07` | Polynomial factors, input size and shared width exponent |
+| `b9e08b7aa` | Labelled tests, numerical checks and namespace qualification |
+| `2c6ecd6b2`, `47f00de83` | Paper source and both reports |
+
+### Xanthe evidence and bakkie handoff
+
+All 31 Python programs in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed individually with Python 3.14.4 and `-B`. The driver itself
+was syntax-checked only.
+
+| Finite check | Observations |
+|---|---|
+| [Labelled chains](research/reports/2026-11-29-general-urm-treewidth/urm-class-audit.py) | 225 mask pairs, 6,185 chains, 2,674 repeated marked paths after their first occurrences. At values $-7,0,11$, 18,555 hits, 103,830 misses and 3,021 sums agreed. |
+| [Slot allocation](research/reports/2026-11-29-general-urm-treewidth/urm-allocation-audit.py) | 83 trees at two widths each, 2,188 nodes and 60 fills below a live position. Every appended suffix survived. All 15,184 output bits agreed with the schedule from 14,116 named tree bits. |
+| Allocation charges | 319,420 gates and 5,732 probes. The audit also checked the input size inequalities and the expansion and bound of $2A$. |
+
+The two labelled traversals share a merge generator. The slot
+replay shares normalization, word order and gate routines with
+the producer. Its translation does not see the reference bag maps.
+
+Static checks found 347 dossier Lean files registered once in import
+order and 1,641 distinct axiom queries. The ten allocation modules
+have 34 new theorems and the six growth modules have 45, each with
+a matching query. The whole-word scan of the dossier Lean sources
+found no `sorry`, `sorryAx`, `admit`, `native_decide` or `axiom`.
+Whitespace, Python syntax, relative links, TeX delimiter counts
+and environment nesting passed. None of these checks establishes
+Lean elaboration, axiom dependencies or kernel acceptance.
+
+On bakkie record the exact revision and fresh full log of
+`bash check.sh /path/to/math-proofs/lean` from the dossier. Check
+the `URMClassMerge` output for
+`URMSignedRank.Fiber.weave_mass`, then continue through
+`URMGrowthUniform` and `URMBestOracle`. Require exit zero, trust
+zero, kernel replay, no `sorryAx` and only `propext`,
+`Classical.choice` and `Quot.sound` as axiom dependencies.
+Rebuild and inspect the [TeX](preprints/general-urm-treewidth/paper.tex)
+separately. The inherited [42-page PDF](preprints/general-urm-treewidth/paper.pdf)
+is unchanged at SHA-256
+`a056793402dde5f9019dc4b95c9b01fd4b9258165cd7e86c5c03b0e14f0f5200`.
+
 ## Successor from 89307d0c36b4 (math-formalize27-197)
 
 **PARTIAL. Lean UNVERIFIED. TeX updated, PDF pending coordinator build.**
