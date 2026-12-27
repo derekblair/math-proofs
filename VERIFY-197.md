@@ -10,6 +10,38 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from b51113b56c7a (math-formalize32-197)
+
+**PARTIAL. Lean UNVERIFIED.** On xanthe the clean worktree and the
+fetched head of `research/general-urm-treewidth-ethtight` both matched
+`b51113b56c7af7348f00ebc6372689ac8e927896`. Fast-forward was a no-op.
+
+### First inspection of the four rank-loss findings
+
+Compared [URMRankLoss](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+against `0ef35cf60596`, the revision of `verify-20261226s/197.log`.
+All four source repairs from `4f1c64c3f` are still present.
+
+* `Summary.Bits.indexed_count` maps each reached value to its strict
+  lower count over the full token domain. The two directions of
+  `indexRank_le` give injectivity on reached values. Every index in
+  the target image has a source witness.
+* `Output.row_count` applies this bijection to the explicitly typed
+  active pin map, then uses `pin_values` to count the union.
+* `Output.entry_loss` uses that count twice. Monotonicity of the
+  retained image gives the inequality, and `card_sdiff_of_subset`
+  turns the charge into the stated power.
+* `Summary.Bits.RowJoin.combine_loss` identifies the length via
+  `exposed_values`, the sorted union and `List.map`. Unpacking the
+  successful maps transports the loss through `resize_loss` at
+  `bag_card` and supplies the actual compression to `entry_loss`.
+
+The recursive import scan covered 39 local files including the starting
+module. No whole-word `sorry`, `sorryAx`, `admit`, `native_decide` or
+`axiom` occurred. All five axiom queries in the file remain. No further
+defect was identified by inspection. Clearance of **each** finding
+still requires a fresh bakkie `check.sh` exit zero with zero `sorryAx`.
+
 ## Successor from efd851a89a34 (math-formalize31-197)
 
 **PARTIAL. Lean UNVERIFIED.** The clean xanthe checkout and the
