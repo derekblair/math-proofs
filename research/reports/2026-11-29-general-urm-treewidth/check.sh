@@ -288,6 +288,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestSlots \
         URMForestFeed \
         URMCodeLayout \
+        URMCodeWheel \
+        URMCodeCycle \
         URMCodeProduct \
         URMCodeTape \
         URMCodeSweep \
