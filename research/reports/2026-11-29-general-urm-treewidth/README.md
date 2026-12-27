@@ -1048,19 +1048,39 @@ admissible code. The [other groups](URMForestGroups.lean) charge
 both edge decisions, every forget and every admissible join code.
 A failed guard still incurs the full charge.
 
-### Compression updates and row fields (PARTIAL, Lean UNVERIFIED)
+### Compression choices, updates and row fields (PARTIAL, Lean UNVERIFIED)
 
-The [reference reduction](URMReduction.lean) supplies a sequence of
-vertex names and optional occurrence names. A [deletion circuit](URMForestDelete.lean)
-compares the names against all positions. The matching occurrence
-drives two word selectors. The [endpoint switches](URMForestRedirect.lean)
+The [compression circuit](URMForestCompress.lean) starts with the
+pass bit at every vertex and ANDs that bit with each retained
+occurrence. It takes the terminal mask, original scores and endpoint
+words. The [reference reduction](URMReduction.lean) supplies the
+specification. The circuit generates its own commands.
+
+For each vertex the [degree test](URMForestDegree.lean) checks both
+ports of every live occurrence, counts hits and checks the cutoff
+of two. The [vertex selector](URMForestCandidate.lean) keeps only
+live nonterminals passing this test. The [name encoder](URMForestFirstName.lean)
+returns the least eligible name and a separate enable bit. A zero
+word can mean either vertex zero or no vertex. To distinguish them,
+the [command circuit](URMForestCommand.lean) gates every incidence
+at that word by the enable. The [occurrence selector](URMForestStrongest.lean)
+then chooses the strongest incidence. It uses the [score comparator](URMForestScore.lean)
+with ties going to the largest identifier. The earlier forest scan
+uses the smallest identifier.
+
+Each [round](URMForestRound.lean) feeds both names to the [deletion
+circuit](URMForestDelete.lean). The matching occurrence drives two
+word selectors. The [endpoint switches](URMForestRedirect.lean)
 choose its other vertex and substitute it in every port, including
-ports of disabled occurrences. Removing an isolated vertex changes
-only its mask bit. Each removal shortens the vertex list by one, so
-[replay](URMForestReplay.lean) uses exactly $v$ rounds on $v$ vertex
-positions, padding with idle commands. [Reading the result](URMForestReadFrame.lean)
-recovers both masks and all endpoints. Choosing the commands remains
-unpriced.
+ports of disabled occurrences. An isolated vertex loses only its
+mask bit. The draft [compressRounds_prefix](URMForestRounds.lean)
+compares the frame after any number of rounds with [reference log
+replay](URMForestReplay.lean) and identifies both fields of the
+next command. Each removal shortens the vertex list by one. Thus
+$v$ rounds suffice, including idle rounds after the last removal.
+[Reading the frame](URMForestReadFrame.lean) recovers both masks
+and all ports. The [typed result](URMForestReduction.lean) uses the
+reference tree only to prove validity.
 
 A [lower count](URMForestAddress.lean) produces an address for each
 bag slot and each surviving occurrence in original identifier order.
@@ -1089,9 +1109,9 @@ displayed bound, with a possibly larger $k$. See the
 
 The full bit-time proof remains written only. Open costs include
 generating, testing and ordering the codes, supplying input words
-and masks, selecting the compression commands, constructing local
-values and constant banks, and implementing control, variable-length
-transfers, storage and wire access. The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
+and masks, constructing local values and constant banks, and
+implementing control, variable-length transfers, storage and wire
+access. The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
 is updated. The 44-page PDF at `e4c75fa0895d` awaits a coordinator rebuild.
 
 ### Finite checks
@@ -1099,17 +1119,21 @@ is updated. The 44-page PDF at `e4c75fa0895d` awaits a coordinator rebuild.
 The [projection](urm-projection-audit.py), [guard and score](urm-matching-audit.py)
 and [rank](urm-reindex-audit.py) tests include tied values, repeated
 pins, disabled positions and counter boundaries. The [compression
-audit](urm-compression-audit.py) compared 384 logs with scalar
-substitution at every round and checked the final live forest by
-separate contraction. The [gathering audit](urm-gather-audit.py)
+audit](urm-compression-audit.py) compared the generated commands
+with an independent adjacency map on 449 cases. All 1,283 removals
+and 1,055 idle rounds agreed. It also checked scalar substitution
+at every round and the final live forest by separate contraction.
+The [gathering audit](urm-gather-audit.py)
 compared the columns with sorted indexing on 1,146 cases, including
 257 with parallel occurrences.
 
 The [combined replay](urm-trial-audit.py) runs the local circuits
 on 13 trees through the linked program. Its 2,160 groups used
-31,314,148 trial gates, including work on 1,673 scans discarded by
-matching guards. Of 2,042 raw rows, 520 differed from the Python
-reference. Recounting ranks on live tokens alone explained 333,
+40,906,753 trial gates, including 11,989,791 for compression.
+All 26 failed forest tests cleared nonempty retained masks.
+The total includes work on 1,673 scans discarded by matching guards.
+Of 2,042 raw rows, 520 differed from the Python reference.
+Recounting ranks on live tokens alone explained 333,
 stable score order alone explained 157 and applying both explained
 30. All then matched with the same vertex names, orientations and
 flags, before canonicalization. The ordered canonical rows,

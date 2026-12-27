@@ -1186,16 +1186,51 @@ Each [forget and edge trial](URMForestUnary.lean) and each [join
 code](URMForestJoin.lean) therefore has the same rejection or signed
 result, including when several results coincide.
 
-### Applying the compression choices (PARTIAL, Lean UNVERIFIED)
+### Generating and applying compression commands (PARTIAL, Lean UNVERIFIED)
 
-Start with $v$ vertex positions, $r$ occurrence positions and
-$d$-bit names. [Compression](URMReduction.lean) removes the least
-eligible vertex. At positive degree it removes an incident occurrence
-of maximum score, breaking ties by the **largest** identifier.
-The scan earlier in the algorithm uses the smallest identifier at
-a tie. The [log length](URMSearchCost.lean) plus the final vertex
-count equals the initial vertex count. Use $v$ rounds, appending
-idle commands to the log. The choice of commands is still unpriced.
+The [initial frame](URMForestCompress.lean) has $v$ vertex positions,
+$r$ occurrence positions and $d$-bit names. Fan out the pass bit to
+the vertices. Use $r$ ANDs to gate the retained mask by the pass bit.
+Keep all original endpoint words. The circuit uses $v$ rounds, even
+on failure. The [reference log](URMReduction.lean) specifies which
+names should be generated.
+
+For each vertex [form its incidence mask](URMForestDegree.lean) by two
+port equalities, OR and AND with the live occurrence bit. Each pair
+takes $4d+4$ gates. Counting enabled names strictly below $r$ costs
+$rC_d$ gates with $C_d=6d+1+5(d+1)$. The count fits in $d+1$ bits.
+Test whether it is at most $\min(2,r)$ at cost $6(d+1)$. This
+constant also fits for $r=0$ and $r=1$. A complement and two ANDs
+require a live nonterminal and a successful degree test.
+
+The [vertex circuit](URMForestCandidate.lean) uses a [name encoder](URMForestFirstName.lean).
+OR all eligibility bits and switch in the enabled names in decreasing
+order starting with a zero word. Thus the least enabled name wins.
+A mask of extent $n$ takes $n(1+3d)$ gates to encode. [Recompute
+incidence](URMForestCommand.lean) at the selected word, with an
+extra AND per occurrence using the vertex enable. Otherwise an
+idle could contract an occurrence at vertex zero.
+
+For each occurrence $i$ test every $j$ as a possible challenger.
+The [comparator](URMForestScore.lean) accepts scores at least that
+of $i$ when $j>i$. Otherwise complement the reverse comparison.
+Thus equal scores favor the **largest** identifier, reversing
+the scan priority. Include one XOR for polarity, one AND with
+the new incidence bit of $j$ and one OR per pair. Complement
+the accumulated bit and AND with the incidence of $i$. The
+[unbeaten occurrences](URMForestStrongest.lean) form an empty
+mask at isolation or idle, and a singleton at the strongest
+incidence otherwise. Encode this mask by the same switches.
+
+The total for generating the commands over $v$ rounds is
+
+$$
+\begin{aligned}
+ K_d(v,r)=v\bigl[&v\bigl(r(4d+4+C_d)+6(d+1)+3\bigr)\\
+                 &+(v+r)(1+3d)+r(4d+5)\\
+                 &+r\bigl(r(6(d+1)+3)+2\bigr)\bigr].
+\end{aligned}
+$$
 
 A [command](URMForestDelete.lean) has a vertex and an occurrence
 word with independent enables. Clear the two matching positions
@@ -1213,12 +1248,18 @@ $$
 U_d(v,r)=v\bigl((v+r)(2d+4)+6rd+(5d+1)+2r(5d+2)\bigr).
 $$
 
-The [induction](URMForestReplay.lean) follows each actual contraction
-or isolated deletion. An idle round changes nothing. [Reading
-back](URMForestReadFrame.lean) gives both reference masks and
-the full endpoint function. The subsequent projection, rank and
-gathering circuits consume these outputs. A rejected scan uses
-empty masks and $v$ idle rounds.
+Each [round](URMForestRound.lean) feeds the generated names directly
+to the updates. For every $k$, [compressRounds_prefix](URMForestRounds.lean)
+identifies both the frame after $k$ rounds and the next command.
+The frame agrees with [replay](URMForestReplay.lean) of the reference
+prefix. Beyond the log both enables and both words are zero. The
+[log length](URMSearchCost.lean) plus the final vertex count equals
+the initial vertex count. Hence $v$ rounds cover the entire log.
+[The result](URMForestReduction.lean) supplies both computed masks
+and the full endpoint function to projection, ranking and gathering.
+A rejected scan starts empty and stays idle. Including initialization,
+the [compression price](URMForestCompress.lean) is
+$r+K_d(v,r)+U_d(v,r)$.
 
 ### From the rank words to the signed row (PARTIAL, Lean UNVERIFIED)
 
@@ -1319,7 +1360,7 @@ $$
 
 ### Common trial allowance (PARTIAL, Lean UNVERIFIED)
 
-Let $S_b(v,r)=P(r,d)+U_d(v,r)+Q_b(v,r)+J_d(v,r)+Z_d(v,r)$.
+Let $S_b(v,r)=P(r,d)+r+K_d(v,r)+U_d(v,r)+Q_b(v,r)+J_d(v,r)+Z_d(v,r)$.
 On rejection the surviving masks are empty and the entry is
 discarded. On acceptance [signedFinish](URMForestEmit.lean)
 returns the gathered entry with the projection sign.
@@ -1365,9 +1406,8 @@ $(L+B+2)^k2^{(k+270)b(\ell+1)}$ form with a possibly larger $k$.
 A unit per visit remains. The counts assume fixed slot positions,
 supplied rank buses and enable bits, and free constants and wiring.
 Open bit costs include generating, testing and ordering codes,
-supplying the inputs, choosing the compression commands, local
-values, constant banks, control, transfers depending on the output
-lengths, storage and wire access. The full bit-time proof
+supplying the inputs, local values, constant banks, control,
+transfers depending on the output lengths, storage and wire access. The full bit-time proof
 remains written only.
 
 ## 6. Checks and limits
@@ -1383,11 +1423,13 @@ Four counts required the extra bit. In 226 forget cases the
 inactive slot changed live indices while preserving their distinct
 count.
 
-The [compression audit](urm-compression-audit.py) replayed 336 small
-and 48 wider cases. An adjacency map generated the log. The test
+The [compression audit](urm-compression-audit.py) ran 401 small
+and 48 wider cases. An independent adjacency map predicted every
+command field on 1,283 removals and 1,055 idle rounds. The test
 compared every mask and port with integer substitution after each
 round, then checked the live forest by separate contraction. It
-included 39 degree-two ties and 12 ports redirected more than once.
+included 47 degree-two ties, 26 choices decided by the low score bit
+and 12 live ports redirected more than once.
 The [column audit](urm-gather-audit.py) checked 1,110 small mask
 triples and 36 boundary cases against direct indexing, including
 all inactive bag fields, every length and the zero suffixes. The
@@ -1395,11 +1437,13 @@ tests include synthetic data beyond the reached states.
 
 The [combined replay](urm-trial-audit.py) exercised 424 insertions,
 800 forgets, 1,976 edge decisions and 37 join codes. All 2,160
-groups met their visit bounds. Its 31,314,148 trial gates included
-2,397,186 compression update gates and 11,377,032 gathering gates.
-Of 2,813 scans, 26 failed the selected-loss test and 1,673 results
-were unused after matching guards. There were 3,457 actual commands
-and 7,047 idle rounds. Gathering moved 62 of 2,971 retained
+groups met their visit bounds. Its 40,906,753 trial gates included
+4,145 gates for the initial masks, 9,588,460 for command generation,
+2,397,186 for updates and 11,377,032 for gathering. The formula
+and allowance checks covered 66,436 dimension triples. Of 2,813
+scans, 26 failed the selected-loss test, clearing nonempty retained
+masks. Matching guards discarded 1,673 results. There were 3,457
+actual commands and 7,047 idle rounds. Gathering moved 62 of 2,971 retained
 occurrences to lower addresses.
 
 The Python reference counts only live tokens and keeps occurrences
