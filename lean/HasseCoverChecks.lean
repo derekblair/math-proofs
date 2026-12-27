@@ -446,8 +446,13 @@ def testTables (h W : ℕ) : Bool :=
   let r := layoutIdx
   let s := storeOf [(r .H,unary h),(r .Wd,unary (W+1)),(r (.grid .G),unary 2)]
   let out := [r .Dt,r .Bt,r .Qc,r .Pc]
-  match runFlowA (Layout.tables r) 130 (Layout.tablesCost W h / 32 + 2) s with
-  | some t => t (r .Dt) == (Minor.pTable (2*h+2) (h*(h+3)) W (Grid.acceptZ h)).flatten &&
+  let F := Layout.tables r
+  let ks := List.range 130
+  let cost := Layout.tablesCost W h
+  match simulateC ks 64 (flowProg F) (cost / 64 + 2) 0
+      (some (F.entry some none),(ks.map s).toArray) with
+  | some (t,n) => n == Layout.tablesTicks W h && n ≤ cost &&
+      t (r .Dt) == (Minor.pTable (2*h+2) (h*(h+3)) W (Grid.acceptZ h)).flatten &&
       t (r .Bt) == (Minor.pTable (2*h+2) (h*(h+3)) W Grid.powerZ).flatten &&
       t (r .Qc) == unary (2*h+2) && t (r .Pc) == unary (h*(h+3)) &&
       (List.range 130).all (fun k => out.contains k || t k == s k)

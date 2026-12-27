@@ -1,8 +1,8 @@
 import HasseGridClock
 
-/-! The original grid duration from the unary formula, one table
-construction and independent minor sweeps. A sweep needs no table
-of powers, no mask prefix and no previous point. -/
+/-! The original grid duration from the unary and table formulas and
+independent minor sweeps. A sweep needs no table of powers, no mask
+prefix and no previous point. -/
 namespace HasseCounting.Stack.SampleSweep.Segment
 set_option maxRecDepth 8000
 set_option maxHeartbeats 8000000
@@ -94,8 +94,18 @@ def tableTicks (h n : ℕ) :=
   | none => limit+1
   | some (m, _) => m
 
+/-- The table trial has an arithmetic replacement at the original width.
+Only the minor sweeps still use bounded runs in the grid formula. -/
+theorem tableTicks_eq (h n : ℕ) : tableTicks h n = Layout.tablesTicks (Layout.width h n) h := by
+  have ready := Layout.start_of_sizes mount.inj (gridCells_input h n)
+  have tab := Layout.tables_exact mount.inj ready
+  have eq := Replay.flowTrial_cutoff (v := tableCells h n) tab
+    (by simp only [tableCells, Replay.store_write]) (Layout.tablesCost (Layout.width h n) h)
+  rw [if_pos (Layout.tablesTicks_le (Layout.width h n) h)] at eq
+  simp only [tableTicks, eq]
+
 def splitGridTicks (h n : ℕ) :=
-  Layout.sizesTicks h n + (tableTicks h n +
+  Layout.sizesTicks h n + (Layout.tablesTicks (Layout.width h n) h +
     measuredFilter (2*h+2) (h*(h+3)) (Layout.width h n) (Layout.points h n)
       (Grid.acceptZ h) Grid.powerZ)
 
@@ -103,17 +113,12 @@ theorem gridTicks_split (h n : ℕ) : gridTicks h n = splitGridTicks h n := by
   have hs := gridCells_input h n
   have sized := Layout.sizes_exact mount.inj hs
   have ready := Layout.start_of_sizes mount.inj hs
-  obtain ⟨m, le, tab⟩ := Layout.tables_runs mount.inj ready
-  have clock : tableTicks h n = m := by
-    have eq := Replay.flowTrial_cutoff (v := tableCells h n) tab
-      (by simp only [tableCells, Replay.store_write]) (Layout.tablesCost (Layout.width h n) h)
-    rw [if_pos le] at eq
-    simp only [tableTicks, eq]
+  have tab := Layout.tables_exact mount.inj ready
   have filterRun := measuredFilter_runs (Layout.grid_start mount.inj ready)
   have run := sized.seq (tab.seq filterRun)
   have eq : (observeGrid h n).result = (_, _) := (doubling_spec (gridCells_reach h n)
     (Replay.flowTrial_cutoff (v := gridCells h n) run rfl)).1
-  rw [gridTicks, eq, splitGridTicks, clock]
+  rw [gridTicks, eq, splitGridTicks]
 
 theorem gridDuration_split (I : HasseVertexCoverFPT.Input) (d : Cut) :
     gridDuration I d = splitGridTicks (Exec.core I).length I.n := by
