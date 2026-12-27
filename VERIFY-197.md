@@ -42,6 +42,107 @@ module. No whole-word `sorry`, `sorryAx`, `admit`, `native_decide` or
 defect was identified by inspection. Clearance of **each** finding
 still requires a fresh bakkie `check.sh` exit zero with zero `sorryAx`.
 
+### Compression commands from the scan outputs
+
+The code and manuscript checkpoint is
+`9ba23bf9073b9fa3f20e2edde469a85972868a9f`, pushed to
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+The new draft covers compression-command generation for the gate
+model. The complete bit-time theorem remains open.
+
+* [The initial frame](research/reports/2026-11-29-general-urm-treewidth/URMForestCompress.lean)
+  takes the pass bit and retained mask directly from the scan. Each
+  vertex receives the pass bit. Each occurrence needs one AND.
+  A rejection therefore clears both masks even if the retained set
+  is nonempty.
+* [Incidence and degree](research/reports/2026-11-29-general-urm-treewidth/URMForestDegree.lean)
+  use both current ports and a masked count below the sentinel.
+  The [vertex circuit](research/reports/2026-11-29-general-urm-treewidth/URMForestCandidate.lean)
+  selects the least live nonterminal of degree at most two.
+  [Encoding a name](research/reports/2026-11-29-general-urm-treewidth/URMForestFirstName.lean)
+  includes a separate enable so that vertex zero cannot trigger a
+  contraction on an idle round.
+* The [shared comparator](research/reports/2026-11-29-general-urm-treewidth/URMForestScore.lean)
+  breaks ties in favor of the smaller identifier in the scan and
+  the larger identifier in compression. [unbeaten_eq](research/reports/2026-11-29-general-urm-treewidth/URMForestStrongest.lean)
+  identifies the unique maximum among the enabled occurrences.
+  The [commands](research/reports/2026-11-29-general-urm-treewidth/URMForestCommand.lean)
+  feed directly into [the update](research/reports/2026-11-29-general-urm-treewidth/URMForestRound.lean).
+* For every $k$, [compressRounds_prefix](research/reports/2026-11-29-general-urm-treewidth/URMForestRounds.lean)
+  compares the full frame after $k$ rounds with reference replay,
+  and both next enables and words with the log at index $k$, padded
+  by disabled zero names. The existing trace length identity makes
+  $v$ rounds sufficient. In [wiredCompression](research/reports/2026-11-29-general-urm-treewidth/URMForestReduction.lean)
+  the reference result occurs only in proofs. The decoder reads
+  the computed masks and all endpoint words.
+* [Emission](research/reports/2026-11-29-general-urm-treewidth/URMForestEmit.lean)
+  uses those outputs for projection, rank counting and gathering.
+  [Slot prices](research/reports/2026-11-29-general-urm-treewidth/URMForestSlots.lean)
+  include $r+K_d(v,r)+U_d(v,r)$ for initialization, selection and
+  updates on successes and failures alike. The two new polynomial
+  bounds in [URMForestUniform](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  propagate the charge through preparation for the initial solve
+  and either walk. The solver hypotheses and unit per visit remain.
+
+The [paper source](preprints/general-urm-treewidth/paper.tex) and
+[forest](research/reports/2026-11-29-general-urm-treewidth/README.md)
+and [counting](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+reports include the new derivation and limits. The gate accounting
+assumes supplied words and masks, fixed positions, free constants,
+wiring and fan-out. Open costs include generating, testing and
+ordering codes, routing inputs, constructing local values and
+constant banks, control, variable-length transfers, storage and
+wire access. The bit-time argument is still written only.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `bd5cdc6b2` | Reinspection before new work |
+| `6b537befe`, `8d71909e0`, `d1cce5f97` | Vertex and occurrence choices, score ties and namespace qualification |
+| `887b77dee`, `838d6eda6` | Independent command checks and fixed rounds |
+| `338a36922`, `fff94da9e` | Initial masks, typed readback, trial and walk integration |
+| `0498dd76c` | Frame and command at every prefix |
+| `cdeab3033`, `ebab1260a` | TeX and both reports |
+| `9ba23bf90` | Uniqueness of the winning bit and factored price formula |
+
+### Xanthe checks and handoff
+
+All 38 Python programs named in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed individually under Python 3.14.4 with `-B`. The driver itself
+received only a shell syntax check. There was no Lean run,
+installation, build or PDF rendering on xanthe.
+
+| Finite comparison | Result |
+|---|---|
+| [Compression](research/reports/2026-11-29-general-urm-treewidth/urm-compression-audit.py) | 401 small and 48 wider inputs. The independent adjacency map agreed on all fields for 1,283 commands and 1,055 idle rounds. Scalar updates agreed on every mask and port, and a separate contraction routine agreed on the live forest. The fixtures include 47 degree-two ties, 26 low-bit choices, 12 repeatedly redirected live ports and an ineligible degree-three vertex zero. |
+| [Combined trials](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py) | 13 trees, 129 nodes, 2,160 groups and 2,813 scans. The 26 failures all cleared nonempty retained masks. Matching guards discarded 1,673 results. There were 3,457 generated removals and 7,047 idles. The price and allowance comparison covered 66,436 dimension triples. |
+| Gate totals | 40,906,753 trial gates. Of these 11,989,791 were for compression, split into 4,145 initial ANDs, 9,588,460 command gates and 2,397,186 update gates. Gathering cost 11,377,032. |
+
+As before, all 520 differing raw rows out of 2,042 matched after
+accounting for the Python conventions of live-only ranks and stable
+score order (333, 157 and 30 for both). The ordered canonical rows,
+decisions, signs, normalized scripts and all 2,535,957 linked bits
+agreed. Join generation, canonicalization and linking are shared.
+
+Static checks found all 396 dossier modules once in local import
+order. The 1,874 distinct axiom queries include all 1,822 prior
+queries, 48 theorems in nine new modules and four additional theorems
+in existing modules. No forbidden words appeared in the Lean sources.
+An independent symbolic expansion of the twelve price definitions,
+the statement of `compressionPrice_formula` and the Python price
+gave the same eleven monomials with matching coefficients. Python
+parsing, whitespace, relative links, TeX grouping, delimiters and
+environment nesting passed static checks.
+
+**Lean UNVERIFIED.** The coordinator should record the tested head
+and a fresh bakkie log of `bash check.sh /path/to/math-proofs/lean`
+from the dossier, one build in the worktree at `-M 49152`.
+Require exit zero, trust zero, kernel replay, zero `sorryAx` and
+only `propext`, `Classical.choice` and `Quot.sound` in the axiom
+reports. Check the four rank-loss declarations and the downstream
+queries through `URMBestOracle`. The [PDF](preprints/general-urm-treewidth/paper.pdf)
+awaits a coordinator rebuild. The inherited 44-page file remains at
+SHA-256 `115f02a1ea3886c59dac1066a8755fede05f6426615d5b23ad0c65c1859dec37`.
+
 ## Successor from efd851a89a34 (math-formalize31-197)
 
 **PARTIAL. Lean UNVERIFIED.** The clean xanthe checkout and the
