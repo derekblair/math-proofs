@@ -48,12 +48,14 @@ theorem two_deletions (r : ResidualGraph 118 134 X) (L : Point → Label) (a b :
   · simp [mem_dual,rebuild,edges,root_not_lifted]
   simp [mem_dual,rebuild,edges,mem_lifted_mark,not_or,and_comm]
 
+theorem raised_line : ∀ n < 29, 18*n ≤ 2*DeepFloors.raised n + 320 := by decide +kernel
+
 set_option synthInstance.maxSize 2048 in
-theorem pair_floor (ok : layerTest 9 6 30 118 134 X L false = true)
-    (r : ResidualGraph 118 134 X) (long : ∀ a, 6 ≤ (row L a).card)
-    (s : (∑ x, (L x).card) ≤ 39) (i : K ∈ pairs) :
+theorem ordered_floor (ok : layerTest 9 6 30 118 134 X L false = true)
+    (r : ResidualGraph 118 134 X)
+    (order : ∃ a b, a ≠ b ∧ K = {a,b} ∧ (row L b).card ≤ 7) :
     18 * (lifted L (univ \ K)).card ≤ mass (rebuild r L) (lifted L (univ \ K)) + 320 := by
-  obtain ⟨a,b,ne,rfl,small⟩ := order_pair long s i
+  obtain ⟨a,b,ne,rfl,small⟩ := order
   have thin := rebuild_thin ok r
   have m : mark a ∈ dual (rebuild r L) univ (mark b) :=
     mem_dual.mpr ⟨mem_univ _,fun e => ne (mark_injective e),fun e => e⟩
@@ -65,9 +67,41 @@ theorem pair_floor (ok : layerTest 9 6 30 118 134 X L false = true)
   have low := DeepFloors.raised_floor cut size m
   have high := (cut.away m).excludes ((active_inputs (V := World)).eight29 _)
   rw [two_deletions r L a b] at low high
-  have line : ∀ n < 29, 18*n ≤ 2*DeepFloors.raised n + 320 := by decide +kernel
-  have := line _ high
+  have := raised_line _ high
   omega
+
+theorem pair_floor (ok : layerTest 9 6 30 118 134 X L false = true)
+    (r : ResidualGraph 118 134 X) (long : ∀ a, 6 ≤ (row L a).card)
+    (s : (∑ x, (L x).card) ≤ 39) (i : K ∈ pairs) :
+    18 * (lifted L (univ \ K)).card ≤ mass (rebuild r L) (lifted L (univ \ K)) + 320 :=
+  ordered_floor ok r (order_pair long s i)
+
+/- Keep the loss for each omitted pair separate until after summation. -/
+set_option synthInstance.maxSize 2048 in
+theorem sum_nine_with (r : ResidualGraph 118 134 X) (L : Point → Label)
+    (loss : Label → ℕ)
+    (floor : ∀ K ∈ pairs, 18 * (lifted L (univ \ K)).card ≤
+      mass (rebuild r L) (lifted L (univ \ K)) + 320 + loss K) :
+    18 * (∑ x, copies (L x).card) ≤
+      edgeTotal r.graph L + 2 * (∑ x, copies (L x).card * (L x).card) + 3720 +
+      ∑ K ∈ pairs, loss K := by
+  have one (K) (u : K ∈ pairs) :
+      18 * (∑ _x ∈ Frozen.inside L (univ \ K), 1) ≤
+        mass r.graph (Frozen.inside L (univ \ K)) +
+          2 * (∑ x ∈ Frozen.inside L (univ \ K), (L x).card) + 248 + loss K := by
+    have n : (univ \ K).card = 4 := by
+      rw [card_sdiff_of_subset (subset_univ _),card_univ,Fintype.card_fin,(mem_powersetCard.mp u).2]
+    have t := floor K u
+    rw [rebuild_mass_inside,lifted,card_union_of_disjoint lifted_disjoint,
+      card_image_of_injective _ Sum.inl_injective,card_image_of_injective _ mark_injective,n] at t
+    rw [sum_const,smul_eq_mul,mul_one]
+    omega
+  have total := sum_le_sum one
+  rw [← mul_sum,sum_add_distrib,sum_add_distrib,sum_add_distrib,← mul_sum,count_edges,
+    count_vertices,count_vertices,sum_const,smul_eq_mul] at total
+  have n : pairs.card = 15 := by rw [pairs,card_powersetCard,card_univ,Fintype.card_fin]
+  rw [n] at total
+  simpa only [mul_one] using total
 
 set_option synthInstance.maxSize 2048 in
 theorem sum_nine (ok : layerTest 9 6 30 118 134 X L false = true)
@@ -75,22 +109,9 @@ theorem sum_nine (ok : layerTest 9 6 30 118 134 X L false = true)
     (s : (∑ x, (L x).card) ≤ 39) :
     18 * (∑ x, copies (L x).card) ≤
       edgeTotal r.graph L + 2 * (∑ x, copies (L x).card * (L x).card) + 3720 := by
-  have one (K) (u : K ∈ pairs) :
-      18 * (∑ _x ∈ Frozen.inside L (univ \ K), 1) ≤
-        mass r.graph (Frozen.inside L (univ \ K)) +
-          2 * (∑ x ∈ Frozen.inside L (univ \ K), (L x).card) + 248 := by
-    have n : (univ \ K).card = 4 := by
-      rw [card_sdiff_of_subset (subset_univ _),card_univ,Fintype.card_fin,(mem_powersetCard.mp u).2]
-    have t := pair_floor ok r long s u
-    rw [rebuild_mass_inside,lifted,card_union_of_disjoint lifted_disjoint,
-      card_image_of_injective _ Sum.inl_injective,card_image_of_injective _ mark_injective,n] at t
-    rw [sum_const,smul_eq_mul,mul_one]
-    omega
-  have total := sum_le_sum one
-  rw [← mul_sum,sum_add_distrib,sum_add_distrib,← mul_sum,count_edges,
-    count_vertices,count_vertices,sum_const,smul_eq_mul] at total
-  have n : pairs.card = 15 := by rw [pairs,card_powersetCard,card_univ,Fintype.card_fin]
-  rw [n] at total
-  simpa only [mul_one] using total
+  simpa only [sum_const_zero,add_zero] using
+    sum_nine_with r L (fun _ => 0) (fun _ i => by
+      rw [add_zero]
+      exact pair_floor ok r long s i)
 
 end Erdos151.MarkSums
