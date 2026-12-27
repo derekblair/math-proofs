@@ -121,7 +121,7 @@ theorem traffic_poly : PolyCost (fun p => CodeGen.trafficLimit p.b) := by
 def tablePrice (b : ℕ) := 4 * (TableTape.transfers b + TableTape.insertTests b)
 
 def scanPrice (b : ℕ) :=
-  visitLimit b + CodeGen.trafficLimit b + 7 + tablePrice b + 5*TableTape.Raw.gateLimit b
+  visitLimit b + CodeGen.trafficLimit b + 7 + tablePrice b + Stream.arithmeticLimit b
 
 theorem tablePrice_poly : PolyCost (fun p => tablePrice p.b) := by
   have marked := keyPoly.add (fixed 1)
@@ -142,12 +142,18 @@ theorem rawLimit_poly : PolyCost (fun p => TableTape.Raw.gateLimit p.b) := by
   have d := (((fixed 7).times slotsPoly).add (fixed 1)).log.add (fixed 1)
   exact (((fixed 5).times d).times ((fixed 6).times slotsPoly)).add widthLimit_poly
 
+theorem arithmeticLimit_poly : PolyCost (fun p => Stream.arithmeticLimit p.b) := by
+  have d := (((fixed 7).times slotsPoly).add (fixed 1)).log.add (fixed 1)
+  have tags := ((fixed 5).times d).times
+    ((fixed 3).times (((fixed 6).times slotsPoly).add (fixed 2)))
+  exact ((fixed 5).times rawLimit_poly).add tags
+
 theorem scanPrice_poly : PolyCost (fun p => scanPrice p.b) :=
   (((visit_poly.add traffic_poly).add (fixed 7)).add tablePrice_poly).add
-    ((fixed 5).times rawLimit_poly)
+    arithmeticLimit_poly
 
 theorem scanPrice_bound {b N visits gates : ℕ}
-    (cost : gates ≤ visits * (visitLimit b + 5*TableTape.Raw.gateLimit b) +
+    (cost : gates ≤ visits * (visitLimit b + Stream.arithmeticLimit b) +
       TableTape.widthLimit b * (N * 2^(attemptBits b + attemptBits b)))
     (cap : visits ≤ N * 2^attemptBits b) :
     gates + (visits * CodeGen.trafficLimit b + N * TableTape.layerLimit b * TableTape.transfers b) +
@@ -156,7 +162,7 @@ theorem scanPrice_bound {b N visits gates : ℕ}
         (tablePrice b + TableTape.widthLimit b) * (N * 2^(attemptBits b + attemptBits b)) := by
   apply le_trans (Nat.add_le_add
     (Nat.add_le_add (cost.trans (Nat.add_le_add_right
-      (Nat.mul_le_mul_right (visitLimit b + 5*TableTape.Raw.gateLimit b) cap) _))
+      (Nat.mul_le_mul_right (visitLimit b + Stream.arithmeticLimit b) cap) _))
       (Nat.add_le_add (Nat.mul_le_mul_right (CodeGen.trafficLimit b) cap)
         (le_refl (N * TableTape.layerLimit b * TableTape.transfers b))))
     (Nat.add_le_add (Nat.mul_le_mul_right 7 cap)
@@ -253,6 +259,7 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.tablePrice_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.widthLimit_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.rawLimit_poly
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.arithmeticLimit_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanPrice_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanPrice_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.transfer_reserve

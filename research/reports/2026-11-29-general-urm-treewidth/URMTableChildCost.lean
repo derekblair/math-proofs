@@ -12,7 +12,10 @@ def scans (m : ℕ) (price : List (State b) → ℕ) : Tree b → ℕ
   | .add _ t | .drop _ t | .edge _ _ _ _ _ t => price (keys m t)
   | .join l r => price (keys m l) + (keys m l).length * price (keys m r)
 
-def nodeTests (m : ℕ) (t : Tree b) := scans m (twice Raw.carries) t + Raw.nodeTests m t
+/-- Reserve output tag tests once per raw emission, independently
+of the number of times the parent later scans this table. -/
+def nodeTests (m : ℕ) (t : Tree b) :=
+  scans m (twice Raw.carries) t + Raw.nodeTests m t + 3*Tags.count (rawStates m t)
 
 /-- Markers, tags and carries fit in the existing two-pass position
 budget. The empty tape still pays for two stop decisions. -/

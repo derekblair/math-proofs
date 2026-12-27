@@ -80,7 +80,7 @@ theorem read_children (m : ℕ) (l r : Tree b) {α : Type}
       read_inner m r (step x) fun y hy => ok x y hx hy)
 
 /-- Reserve both passes of every child scan and one raw countdown
-per emission within the original table positions. -/
+plus three output tag generations per emission within the original table positions. -/
 theorem build_all_carries (n m : ℕ) (o : Outline b k) :
     Bounded (total (fun _ => 1) (openTree o) * TableTape.layerLimit b) (build n m o)
       (total (TableTape.Child.nodeTests m) (openTree o)) := by
@@ -132,7 +132,7 @@ theorem build_with_carries (n m : ℕ) (o : Outline b k) :
       (total (TableTape.Raw.nodeTests m) (openTree o)) := by
   obtain ⟨g,t,c⟩ := build_all_carries n m o
   have le := TableTape.Child.total_le (TableTape.Raw.nodeTests m) (TableTape.Child.nodeTests m)
-    (fun _ => Nat.le_add_left _ _) (openTree o)
+    (fun _ => (Nat.le_add_left _ _).trans (Nat.le_add_right _ _)) (openTree o)
   exact ⟨g,t,(Nat.add_le_add_left le _).trans c⟩
 
 theorem build_bound (n m : ℕ) (o : Outline b k) :

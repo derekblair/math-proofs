@@ -1,5 +1,5 @@
 import URMStreamTree
-import URMTableChildPrice
+import URMTableTagPrice
 import URMStreamChildPairs
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
@@ -22,7 +22,9 @@ def collectionGates (m : ℕ) (t : Tree b) :=
   TableTape.Raw.nodeCost m t + TableTape.nodeWidth m t
 
 def readerGates (m : ℕ) (t : Tree b) :=
-  TableTape.Child.nodeGates m t + collectionGates m t
+  TableTape.Child.nodeGates m t + collectionGates m t + TableTape.Tags.nodeGates m t
+
+def arithmeticLimit (b : ℕ) := 5*TableTape.Raw.gateLimit b + TableTape.Tags.gateLimit b
 
 /-- Reattach the prefix proof without running the reference reader. -/
 def asStore (z : TableTape.Raw.Meter TableTape.WordRun)
@@ -50,14 +52,21 @@ def wordDrainStack (m : ℕ) (t : Tree b) (x : Stack b) (h : x = stacked (rawSta
     exact (drainStack x).value.property
   ⟨asStore z ok,asStore_eq _ _ _ _ z ok eq⟩
 
+/-- The producer records one carry per tag bit at emission. The
+canonical keys have the same dimensions at both later uses. -/
+def matchesRows (x : Block b) (xs : List (State b)) :=
+  x.stack = stacked xs ∧ x.tagBits = TableTape.Tags.count xs
+
 def wordNode (m : ℕ) (t : Tree b) (prev tests gates visits extra bits control : ℕ)
-    (gs : Tally (Batch b)) (head : Writer) (raw : gs.value.out.stack = stacked (rawStates m t)) :
-    Priced (node gates visits extra bits control gs head) (prev+collectionGates m t)
-      (tests+TableTape.Raw.nodeTests m t) :=
-  let a := wordDrainStack m t gs.value.out.stack raw
-  ⟨⟨finishNode gates visits extra bits control gs head a.val.value,prev+a.val.gates,
-      tests+a.val.tests⟩,
-    by rw [a.property] <;> rfl⟩
+    (gs : Tally (Batch b)) (head : Writer) (raw : matchesRows gs.value.out (rawStates m t)) :
+    Priced (node gates visits extra bits control gs head)
+      (prev+collectionGates m t+TableTape.Tags.nodeGates m t)
+      (tests+TableTape.Raw.nodeTests m t+3*TableTape.Tags.count (rawStates m t)) :=
+  let a := wordDrainStack m t gs.value.out.stack raw.1
+  ⟨⟨finishNode gates visits extra bits control gs head a.val.value,
+      prev+a.val.gates+5*depth b*(3*gs.value.out.tagBits),
+      tests+a.val.tests+3*gs.value.out.tagBits⟩,
+    by rw [a.property,raw.2] <;> rfl⟩
 
 theorem produce_rows (n m : ℕ) (o : Outline b k) :
     (produce n m o).value.rows = TableTape.packed (keys m (openTree o)) := by

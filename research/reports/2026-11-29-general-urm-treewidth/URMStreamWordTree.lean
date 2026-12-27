@@ -88,28 +88,31 @@ theorem wordProduce_eq (n m : ℕ) (o : Outline b k) :
   (wordProduce n m o).property
 
 theorem readerGates_bound (m : ℕ) (t : Tree b) :
-    readerGates m t ≤ 5*TableTape.Raw.gateLimit b * 2^attemptBits b +
+    readerGates m t ≤ arithmeticLimit b * 2^attemptBits b +
       TableTape.widthLimit b * 2^(attemptBits b+attemptBits b) := by
   have old := Nat.add_le_add (TableTape.Raw.nodeCost_bound m t) (TableTape.nodeWidth_bound m t)
-  exact (Nat.add_le_add (TableTape.Child.node_bound m t) old).trans (le_of_eq (by ring))
+  exact (Nat.add_le_add (Nat.add_le_add (TableTape.Child.node_bound m t) old)
+    (TableTape.Tags.node_bound m t)).trans (le_of_eq (by unfold arithmeticLimit; ring))
 
 theorem readerGates_total (m : ℕ) (t : Tree b) :
     total (readerGates m) t ≤
-      total (localVisits (base m : Word m)) t * (5*TableTape.Raw.gateLimit b) +
+      total (localVisits (base m : Word m)) t * (arithmeticLimit b) +
         TableTape.widthLimit b * (total (fun _ => 1) t * 2^(attemptBits b+attemptBits b)) := by
   have split : total (readerGates m) t =
       total (TableTape.Child.nodeGates m) t +
-        (total (TableTape.Raw.nodeCost m) t + total (TableTape.nodeWidth m) t) := by
+        (total (TableTape.Raw.nodeCost m) t + total (TableTape.nodeWidth m) t) +
+        total (TableTape.Tags.nodeGates m) t := by
     induction t <;> simp_all only [total,readerGates,collectionGates] <;> omega
   rw [split]
   have old := Nat.add_le_add (TableTape.Raw.total_visits m t)
     (total_bound _ _ (TableTape.nodeWidth_bound m) t)
-  exact (Nat.add_le_add (TableTape.Child.tree_gates m t) old).trans (le_of_eq (by ring))
+  exact (Nat.add_le_add (Nat.add_le_add (TableTape.Child.tree_gates m t) old)
+    (TableTape.Tags.tree_gates m t)).trans (le_of_eq (by unfold arithmeticLimit; ring))
 
 theorem wordProduce_bound (n m : ℕ) (o : Outline b k) :
     let z := (wordProduce n m o).val
     let N := total (fun _ => 1) (openTree o)
-    z.gates ≤ z.value.value.visits * (5*TableTape.Raw.gateLimit b) +
+    z.gates ≤ z.value.value.visits * (arithmeticLimit b) +
       TableTape.widthLimit b * (N * 2^(attemptBits b+attemptBits b)) ∧
     ScanBudget b (N * TableTape.layerLimit b) z.value.value.visits z.value.gates
       z.value.traffic (z.value.control+z.tests) := by
