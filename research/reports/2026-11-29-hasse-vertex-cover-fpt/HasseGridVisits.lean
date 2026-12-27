@@ -111,7 +111,7 @@ theorem gridTicks_split (h n : ℕ) : gridTicks h n = splitGridTicks h n := by
     simp only [tableTicks, eq]
   have filterRun := measuredFilter_runs (Layout.grid_start mount.inj ready)
   have run := sized.seq (tab.seq filterRun)
-  have eq := (doubling_spec (gridCells_reach h n)
+  have eq : (observeGrid h n).result = (_, _) := (doubling_spec (gridCells_reach h n)
     (Replay.flowTrial_cutoff (v := gridCells h n) run rfl)).1
   rw [gridTicks, eq, splitGridTicks, clock]
 

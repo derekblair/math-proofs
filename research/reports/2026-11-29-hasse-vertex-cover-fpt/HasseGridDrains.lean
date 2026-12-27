@@ -56,7 +56,8 @@ theorem inspection_widen {W : ℕ} {x : ℤ} (lo : -2^W ≤ x) (hi : x < 2^W) (d
       unfold inspection
       rw [keep, e, List.count_append]
       by_cases hx : x < 0 <;> simp [negative, hx] <;> omega
-    rw [Nat.add_succ, step, ih, Nat.succ_mul, Nat.add_assoc]
+    change inspection (W+d+1) x = inspection W x + (d+1) * negative x
+    rw [step, ih, Nat.succ_mul, Nat.add_assoc]
 
 /-- Keep every visit in the mask, including the orientation of each
 appended row. A zero-size raw minor is skipped. -/
@@ -178,7 +179,7 @@ theorem gridInspections_succ (h n : ℕ) :
   have mul := mul_le_mul ht (powerZ_abs hq hp) (abs_nonneg _) (by positivity)
   unfold pt
   refine (abs_add_le _ _).trans ?_
-  rw [abs_mul, abs_of_nonneg (by positivity)]
+  rw [abs_mul, abs_of_nonneg (show (0 : ℤ) ≤ ((j+1 : ℕ) : ℤ) by positivity)]
   unfold E
   push_cast at mul ⊢
   exact add_le_add (acceptZ_abs h q p) mul
