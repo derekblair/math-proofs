@@ -780,3 +780,23 @@ The replay reconstructs the previous census from [six_floor.py](six_floor.py) an
 | Total | 1,497 | 44 | 1,453 | 1,436 |
 
 One removal at each of 126 and 127 edges overlaps the [external exclusions](eight_private.py). The counts are necessary conditions only. See the [verification record](../../../VERIFY-179.md#tranche-60-2026-12-27) for the pending Lean audit.
+
+## Private groups at seven and eight blanks
+
+Run `python3 -IB blank_partitions.py` here. The [replay](blank_partitions.py) checks [§§330–341](../paper.md) independently of the [conditional theorem](../../../lean/MathProofs/Erdos151/RamseyBlankPartitionTests.lean). The Lean argument uses no replay data.
+
+* Try all 120 allocations of seven copies to the four sides of each of the 45 pairs of partitions. For each allocation allow the deficient private group at any of the six marks. If all other groups have size four, one pair of intersecting sides violates §35. At seven blanks the inequality 24g ≤ 6C + x + 26 holds in 638 scalar cases with equality only at (g,C,x) = (3,5,16).
+* Use the [eight-blank generator](eight_private.py) to check the three orbits with 72, 360 and 2,520 graphs in degree order. On one representative each, check the 227, 191 and 134 allowed group patterns against the local inequalities. Joining their costs directly under the two degree budgets leaves only two groups with (g,C,A) = (2,4,0) and four with (3,7,5).
+* One small and eight large patterns attain these costs. For the 64 ordered pairs of large patterns, delete each of the two blanks missed by the first group. In all 128 cuts the other missed blank has degree below four. The four high blanks with the small group contain an independent triple. The silent-double inequality permits only the small pair.
+* Apply the [direct formulas](six_floor.py) and the [previous restrictions](triple_partitions.py) to the [initial inventory](count_triples.py). Compare with a separate sequence of filters from [rounded.py](rounded.py) through §340. The exact differences include (4,23,44) and (7,18,43) in (t,p,s) order at 126 edges. All other removals have t = 8 and p = 16, so overlap the external calculation of §§260–262.
+
+| Edges | Before | Removed s at (8,16) | Further removals | After | With §§263–264 |
+| ---: | ---: | --- | ---: | ---: | ---: |
+| 126 | 421 | 41, 42 | 2 | 417 | 415 |
+| 127 | 408 | 40–43 | 0 | 404 | 402 |
+| 128 | 321 | 40–42 | 0 | 318 | 316 |
+| 129 | 207 | 40 | 0 | 206 | 205 |
+| 130 | 96 | None | 0 | 96 | 96 |
+| Total | 1,453 | Ten combinations | 2 | 1,441 | 1,434 |
+
+The seven remaining external exclusions have eight blanks, fifteen private vertices and fewer than 42 incidences. The counts give necessary conditions only. See the [verification record](../../../VERIFY-179.md#tranche-61-2026-12-27) for the separate pending Lean audit.

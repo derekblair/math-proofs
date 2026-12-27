@@ -2,6 +2,31 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 53](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 61 · PARTIAL · Lean UNVERIFIED
+
+[Sections 330–341](../../preprints/erdos151-h13/paper.md) remove twelve combinations from the long-row test. Ten were already excluded externally. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273. See the [verification record](../../VERIFY-179.md#tranche-61-2026-12-27) for the pending bakkie checks.
+
+### Four Lean hypotheses after tranche 61
+
+[RamseyBlankPartitionTests](../MathProofs/Erdos151/RamseyBlankPartitionTests.lean) gives `Erdos151.bound_from_blank_partitions` for K₄-free hosts of order at least 63 satisfying H13. All four hypotheses and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches in §255 with the three-pocket inequality supplied. |
+| 126–130, long | `MarkSums.SparseAfterBlankPartitions` | 1,441 scalar combinations in source, 1,434 with the external exclusions of §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Private groups at seven and eight blanks
+
+Write E = s + 2t + p − 68 for excess, with s incidences, t blanks and p private vertices. The new restrictions use the existing row and blank coverage hypotheses.
+
+1. At (e,E) = (126,7), [RamseySharedSides](../MathProofs/Erdos151/RamseySharedSides.lean) orients the two partitions to get a common mark with a full group on each side if p ≥ 23. There would be at most six triples. [RamseyTightSeven](../MathProofs/Erdos151/RamseyTightSeven.lean) rules out (t,p,s) = (7,18,43) by exhausting the blank degrees and charging a silent double. Four combinations remain at this excess.
+2. For eight blanks and sixteen private vertices, [RamseyEightRepeats](../MathProofs/Erdos151/RamseyEightRepeats.lean) forces a repeated contact to every group of three. [RamseyEightPlaces](../MathProofs/Erdos151/RamseyEightPlaces.lean) forces four blanks of internal degree two. [RamseyEightLow](../MathProofs/Erdos151/RamseyEightLow.lean) shows that every blank has exactly one neighbor among those four.
+3. [RamseyEightLedger](../MathProofs/Erdos151/RamseyEightLedger.lean) proves equality in 11g ≤ 2C + A + 14, counting group size g, all blank contacts C and contacts A from the four low blanks. Four groups have (g,C,A) = (3,7,5) and two have (2,4,0).
+4. [RamseyEightPairCut](../MathProofs/Erdos151/RamseyEightPairCut.lean) uses minimum degree four after deleting one blank. [RamseyEightMissing](../MathProofs/Erdos151/RamseyEightMissing.lean) forces the same small pair of marks on every double, including any silent one. [RamseyEightDoubles](../MathProofs/Erdos151/RamseyEightDoubles.lean) gives at most two doubles and derives `EightBlanks.eight_fifteen`.
+5. `MarkSums.blank_partition_pass` and `SparseAfterBlankPartitions.reduce` supply the restrictions to the [previous test](../MathProofs/Erdos151/RamseyPartitionTests.lean). The [replay](../../preprints/erdos151-h13/checks/README.md#private-groups-at-seven-and-eight-blanks) checks the local costs, the cut and the exact changes in the census. Lean imports no enumeration of blank graphs or groups for these proofs.
+
 ## Tranche 60 · PARTIAL · Lean UNVERIFIED
 
 [Sections 316–329](../../preprints/erdos151-h13/paper.md) remove 28 long-row combinations at 126 edges and 16 at 127. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273. The [verification record](../../VERIFY-179.md#tranche-60-2026-12-27) lists the pending bakkie checks.
