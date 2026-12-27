@@ -51,7 +51,8 @@ theorem reserve_spec (hf : stop n m k ≤ a.size) :
       Backed r s ∧ (reserve n m k a).1 = some (stop n m k) ∧
       Mirror k a (reserve n m k a).2 r := by
   obtain ⟨r,s,he,_,hx,h⟩ := boot_spec n m
+  refine ⟨r,s,he,hx,h,?_⟩
   rw [reserve,if_pos hf,he]
-  exact ⟨r,s,he,hx,h,rfl,place_spec h hf⟩
+  exact ⟨rfl,place_spec h hf⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab
