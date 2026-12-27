@@ -1923,6 +1923,39 @@ end WeightedCountingChecks
 #print axioms HasseJump.Thin.SAT.recover
 #print axioms HasseJump.Thin.SAT.reduce
 
+#check HasseJump.Thin.SAT.capacity
+#check HasseJump.Thin.SAT.capacity_mono
+#check HasseJump.Thin.SAT.le_capacity
+#check HasseJump.Thin.SAT.bits
+#check HasseJump.Thin.SAT.bits_spec
+#check HasseJump.Thin.SAT.bits_pos
+#check HasseJump.Thin.SAT.bits_large
+#check HasseJump.Thin.SAT.capacity_bound
+#check HasseJump.Thin.SAT.groups
+#check HasseJump.Thin.SAT.groups_bound
+#check HasseJump.Thin.SAT.width
+#check HasseJump.Thin.SAT.letters
+#check HasseJump.Thin.SAT.matrix
+#check HasseJump.Thin.SAT.calls
+#check HasseJump.Thin.SAT.batch
+#check HasseJump.Thin.SAT.batch_correct
+#print axioms HasseJump.Thin.SAT.capacity
+#print axioms HasseJump.Thin.SAT.capacity_mono
+#print axioms HasseJump.Thin.SAT.le_capacity
+#print axioms HasseJump.Thin.SAT.bits
+#print axioms HasseJump.Thin.SAT.bits_spec
+#print axioms HasseJump.Thin.SAT.bits_pos
+#print axioms HasseJump.Thin.SAT.bits_large
+#print axioms HasseJump.Thin.SAT.capacity_bound
+#print axioms HasseJump.Thin.SAT.groups
+#print axioms HasseJump.Thin.SAT.groups_bound
+#print axioms HasseJump.Thin.SAT.width
+#print axioms HasseJump.Thin.SAT.letters
+#print axioms HasseJump.Thin.SAT.matrix
+#print axioms HasseJump.Thin.SAT.calls
+#print axioms HasseJump.Thin.SAT.batch
+#print axioms HasseJump.Thin.SAT.batch_correct
+
 section ModulatorChecks
 open HasseJump.Modulator
 
@@ -5031,5 +5064,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 454 || decls == 0 then throwError "Expected 454 project modules, found {mods}"
+  if mods != 455 || decls == 0 then throwError "Expected 455 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
