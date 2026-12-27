@@ -244,6 +244,49 @@ def tagged(n, m, fixed):
     return bytes([1]*n+[0]+[1]*m+[0])+fixed
 
 
+def output_tags(b, n, m, fixed, counts):
+    """Write the carry on every decrement, including both final zeroes."""
+    d = max(7*b+1, b+n+m+1).bit_length()
+    bits, charge = bytearray(), 0
+    for size in (n, m):
+        word = tuple(admission.wires(d, size))
+        for _ in range(1 << d):
+            word, carry, gates = ripple(word, (1,)*d)
+            bits.append(carry)
+            charge += gates
+            if not carry:
+                break
+        else:
+            raise AssertionError("tag writer exhausted its fuel")
+    assert len(bits) == n+m+2 and charge == 5*d*len(bits)
+    counts["controls"] += len(bits)
+    counts["gates"] += charge
+    counts["rows"] += 1
+    result = bytes(bits)+fixed
+    assert result == tagged(n, m, fixed)
+    return result
+
+
+def output_row(row, expected, counts):
+    bag, edges = row
+    n, m = len(keys.radix.slots.ghosts(edges)), len(edges)
+    assert max(n, m) <= 3*len(bag)
+    result = output_tags(len(bag), n, m, expected[n+m+2:], counts)
+    assert result == expected
+    return result
+
+
+def check_tag_words():
+    stats = Counter()
+    for d in range(1, 10):
+        # These first dimensions force exactly d bits at b = 0.
+        for n in range((1 << (d-1))-1, (1 << d)-1):
+            for suffix in (b"", b"\x01\x00\x01"):
+                assert output_tags(0, n, 0, suffix, stats) == tagged(n, 0, suffix)
+    assert stats["rows"] == 1022
+    print("Tag writer beyond producer bounds", stats)
+
+
 def raw_payloads(b, stack, counts):
     for n, m, fixed, pos in checked_records(b, stack, counts):
         yield tagged(n, m, fixed), pos
@@ -406,6 +449,7 @@ def check_widths():
     """Cover every tag pair up to the producer bounds, including equality at K."""
     stats = Counter()
     raw_stats = Counter()
+    writers = Counter()
     suffix = b"\x01\x00\x00\x00"
     for b in range(9):
         limit = keys.key_limit(b)
@@ -431,6 +475,13 @@ def check_widths():
             raw["gates"] = raw["tag gates"]+raw["length gates"]
             assert (raw["gates"] == 5*w*6*b+maximum) == (n == m == 3*b)
             assert (raw["carry tests"] == admission.row_limit(b, w)+1) == (m == 3*b)
+            output = Counter()
+            assert output_tags(b, u, v, fixed+suffix, output) == body+suffix
+            assert output["controls"] == raw["tags"]
+            assert output["gates"] == raw["tag gates"]+10*w
+            assert (output["gates"] == 5*w*(6*b+2)) == (n == m == 3*b)
+            assert raw["controls"]+3*output["controls"] <= 4*(limit+1)+2
+            writers.update(output)
             raw_stats.update(raw)
             stats["at gate limit"] += m == 3*b
             stats.update(counts)
@@ -441,6 +492,7 @@ def check_widths():
     assert raw_stats["gates"] == 23799370 and raw_stats["carry tests"] == 467165
     print("Bounded tag pairs", stats)
     print("Bounded raw pops", raw_stats)
+    print("Bounded output tags", writers)
 
 
 def place(b, key, tape, counts, *, room=None):
@@ -559,6 +611,7 @@ class TapeTables:
         raw = Counter(writes=len(stack))
         table = bytearray([0])
         inserts = Counter(writes=1)
+        writer = Counter()
         # At each boundary the popped raw suffix pays for the live
         # representatives. Empty input initially has just the two stops.
         live = len(stack)+len(table)
@@ -576,7 +629,8 @@ class TapeTables:
             assert order[key] <= row_count
             expected += prices[min(order[key]+1, row_count)]
             row_count += order[key] == row_count
-            table = place(b, reference(key), table, inserts, room=live-pending)
+            bits = output_row(key, reference(key), writer)
+            table = place(b, bits, table, inserts, room=live-pending)
             assert inserts["misses"] == row_count
             assert inserts["width gates"] == expected
             next_live = len(stack)-end+len(table)
@@ -602,7 +656,11 @@ class TapeTables:
         extra = 3*(q+count)+count+installed+2*len(rows)
         assert inserts["controls"] == 3*held+paired+3*tests+extra
         check_collection(raw, inserts, count, len(rows), tests, gates, len(stack), len(table))
-        check_budget(b, 1+2*count+tests, raw+inserts)
+        assert writer["controls"] == raw["tags"] and writer["rows"] == count
+        assert writer["gates"] == raw["tag gates"]+10*(7*b+1).bit_length()*count
+        check_budget(b, 1+2*count+tests, raw+inserts+Counter(controls=3*writer["controls"]))
+        for name, amount in writer.items():
+            self.totals["collection writer "+name] += amount
         for kind, counts in (("stack", raw), ("insert", inserts)):
             for name, amount in counts.items():
                 self.totals[kind+" "+name] += amount
@@ -754,6 +812,7 @@ def main():
     check_probes()
     check_raw_fixed()
     check_framed()
+    check_tag_words()
     check_widths()
     empty = ((), ())
     off = (((-1, 0),), ())
