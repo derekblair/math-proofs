@@ -177,26 +177,28 @@ def raw_fixed(width, tape, pos, counts):
     return bytes(fixed), pos
 
 
-def raw_records(b, tape, counts):
-    """The same word loops serve raw pops and both passes over stored keys."""
+def raw_price(b):
+    d, limit = (7*b+1).bit_length(), keys.key_limit(b)
+    return 5*d*6*b+5*limit.bit_length()*(limit-(3*b+1))
+
+
+def raw_row(b, tape, pos, counts):
+    """Fetch one unmarked payload from a description, raw stack or child table."""
     d, h = (7*b+1).bit_length(), keys.key_limit(b).bit_length()
     unit = tuple(admission.wires(d, 1))
     stride = tuple(admission.wires(h, 1+3*d))
-    pos = 0
-
-    def test(field):
-        nonlocal pos
-        bit = tape[pos]
-        pos += 1
-        counts[field] += 1
-        counts["controls"] += 1
-        counts["reads"] += 1
-        return bit
 
     def unary(edges):
-        nonlocal width
+        nonlocal pos, width
         word = (0,)*d
-        while test("tags"):
+        while True:
+            bit = tape[pos]
+            pos += 1
+            counts["tags"] += 1
+            counts["controls"] += 1
+            counts["reads"] += 1
+            if not bit:
+                return admission.value(word)
             word, carry, gates = ripple(word, unit)
             assert not carry
             counts["tag gates"] += gates
@@ -204,15 +206,28 @@ def raw_records(b, tape, counts):
                 width, carry, gates = ripple(width, stride)
                 assert not carry
                 counts["length gates"] += gates
-        return admission.value(word)
 
-    while test("markers"):
-        width = tuple(admission.wires(h, b*(2+d)))
-        n, m = unary(False), unary(True)
-        assert n <= 3*b and m <= 3*b
-        assert admission.value(width) == admission.row_width(b, m, d)
-        fixed, pos = raw_fixed(width, tape, pos, counts)
-        assert len(fixed) == admission.value(width) <= admission.row_limit(b, d)
+    width = tuple(admission.wires(h, b*(2+d)))
+    n, m = unary(False), unary(True)
+    assert n <= 3*b and m <= 3*b
+    assert admission.value(width) == admission.row_width(b, m, d)
+    fixed, pos = raw_fixed(width, tape, pos, counts)
+    assert len(fixed) == admission.value(width) <= admission.row_limit(b, d)
+    return n, m, fixed, pos
+
+
+def raw_records(b, tape, counts):
+    """Only stacks and child tables have a marker before each record."""
+    pos = 0
+    while True:
+        marker = tape[pos]
+        pos += 1
+        counts["markers"] += 1
+        counts["controls"] += 1
+        counts["reads"] += 1
+        if not marker:
+            return
+        n, m, fixed, pos = raw_row(b, tape, pos, counts)
         yield n, m, fixed, pos
 
 
@@ -236,8 +251,7 @@ def checked_records(b, tape, counts):
     assert counts["controls"] == old["controls"]+counts["carry tests"] == old["reads"]+rows
     assert counts["carry tests"] <= rows*(admission.row_limit(b, d)+1)
     counts["gates"] = counts["tag gates"]+counts["length gates"]
-    assert counts["gates"] == tag_gates+length_gates <= rows*(
-        5*d*6*b+5*h*(keys.key_limit(b)-(3*b+1)))
+    assert counts["gates"] == tag_gates+length_gates <= rows*raw_price(b)
 
 
 def tagged(n, m, fixed):
@@ -449,6 +463,7 @@ def check_widths():
     """Cover every tag pair up to the producer bounds, including equality at K."""
     stats = Counter()
     raw_stats = Counter()
+    payload_stats = Counter()
     writers = Counter()
     suffix = b"\x01\x00\x00\x00"
     for b in range(9):
@@ -475,6 +490,17 @@ def check_widths():
             raw["gates"] = raw["tag gates"]+raw["length gates"]
             assert (raw["gates"] == 5*w*6*b+maximum) == (n == m == 3*b)
             assert (raw["carry tests"] == admission.row_limit(b, w)+1) == (m == 3*b)
+            # A description frame puts all its count bits before the rows.
+            # Read directly after the zero delimiter, including the b=0 case.
+            header = b"\x01\x00"
+            plain = Counter()
+            unmarked = header+body+suffix
+            assert raw_row(b, unmarked, len(header), plain) == (n, m, fixed, len(header)+len(body))
+            assert unmarked[len(header)+plain["reads"]:] == suffix
+            plain["gates"] = plain["tag gates"]+plain["length gates"]
+            assert plain+Counter(markers=1, controls=1, reads=1) == raw
+            assert plain["tags"] <= len(body) and plain["carry tests"] <= len(body)
+            payload_stats.update(plain)
             output = Counter()
             assert output_tags(b, u, v, fixed+suffix, output) == body+suffix
             assert output["controls"] == raw["tags"]
@@ -492,6 +518,7 @@ def check_widths():
     assert raw_stats["gates"] == 23799370 and raw_stats["carry tests"] == 467165
     print("Bounded tag pairs", stats)
     print("Bounded raw pops", raw_stats)
+    print("Unmarked description rows", payload_stats)
     print("Bounded output tags", writers)
 
 

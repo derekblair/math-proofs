@@ -55,11 +55,12 @@ class Block(NamedTuple):
                 self.raw.seal(), self.actions.seal())
 
 
-def link_from_bits(api, writer, canonical, b, data, depth, suffix, totals, encode):
+def link_from_bits(api, writer, canonical_fields, b, data, depth, suffix, totals, encode, fetch):
     """Compile a node as soon as its two fields arrive, carrying the
     left child's clock into the right. No graph or schedule is consulted.
     """
-    pos, stats = 0, Counter()
+    pos, stats, payloads = 0, Counter(), Counter()
+    d, h = (7*b+1).bit_length(), api.keys.key_limit(b).bit_length()
 
     def pull(n, field=None):
         nonlocal pos
@@ -77,11 +78,20 @@ def link_from_bits(api, writer, canonical, b, data, depth, suffix, totals, encod
         return count
 
     def row():
+        nonlocal pos
         start = pos
-        n, m = unary("dimensions"), unary("dimensions")
-        width = max(7*b+1, b+n+m+1).bit_length()
-        pull(2*b+m+(b+3*m)*width)
-        return canonical(b, data[start:pos])
+        charged = Counter()
+        n, m, fixed, pos = fetch(b, data, start, charged)
+        k = 2*b+m+(b+3*m)*d
+        assert len(fixed) == k and data[start:pos] == MARK*n+STOP+MARK*m+STOP+fixed
+        assert charged["reads"] == pos-start and not charged["markers"]
+        assert charged["tags"] == n+m+2 and charged["carry tests"] == k+1
+        assert charged["controls"] == charged["tags"]+charged["carry tests"]
+        assert charged["tag gates"] == 5*d*(n+m)
+        assert charged["length gates"] == 5*h*(m+k+1)
+        stats["dimensions"] += charged["tags"]
+        payloads.update(charged)
+        return canonical_fields(b, api.keys.decode_fields(b, n, m, fixed))
 
     def actions(level):
         if level:
@@ -124,9 +134,15 @@ def link_from_bits(api, writer, canonical, b, data, depth, suffix, totals, encod
     i = writer.scan(api.keys.tag(initial), root)
     writer.pin(root[i][2] if i < len(root) else writer.off)
     assert data[pos:] == suffix
-    assert sum(stats.values()) <= pos
+    framing = sum(stats.values())
+    assert framing <= pos and payloads["carry tests"] <= payloads["reads"] <= pos
     totals["script reads"] += pos
-    totals["script controls"] += sum(stats.values())
+    totals["script framing"] += framing
+    totals["script payload reads"] += payloads["reads"]
+    totals["script controls"] += framing+payloads["carry tests"]
+    totals["script gates"] += payloads["tag gates"]+payloads["length gates"]
+    for key in ("tag gates", "length gates", "carry tests"):
+        totals["script "+key] += payloads[key]
     for key, amount in stats.items():
         totals["script "+key] += amount
 

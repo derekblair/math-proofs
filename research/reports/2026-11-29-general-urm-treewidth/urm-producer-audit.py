@@ -104,8 +104,12 @@ def raw(row):
 
 
 def canonical(b, bits):
+    return canonical_fields(b, keys.decode(b, bits))
+
+
+def canonical_fields(b, fields):
     """The older Python tags store the complement of the selection bit."""
-    n, m, a, d, p, flags, r = keys.decode(b, bits)
+    n, m, a, d, p, flags, r = fields
     row = n, m, a, d, p, tuple(1-f for f in flags), r
     _, _, _, _, endpoints, mask, ranks = canon.minimum(b, row)
 
@@ -231,8 +235,7 @@ def produce(tree, b, v, s, m, stats, storage=None):
         assert occurrences+len(table)+delta["right stored"] == delta["insert misses"]+delta["right rows"]
         assert delta["right rows"] <= visits and delta["insert misses"] <= visits
         assert occurrences+len(table) <= 2*visits
-        d, h = (7*b+1).bit_length(), keys.key_limit(b).bit_length()
-        price = 5*d*(6*b)+5*h*(keys.key_limit(b)-(3*b+1))
+        d, price = (7*b+1).bit_length(), frames.raw_price(b)
         assert delta["table gates"] <= 2*occurrences*price
         assert delta["stack gates"]+delta["table gates"] <= 5*visits*price
         for name in ("rows", "gates", "controls"):
@@ -279,6 +282,8 @@ def check(edges, bags, totals, storage=None):
     assert sorted(tuple(sorted(e)) for e in pairs) == sorted(edges)
     layout.compare(q, pairs, s, data, 1, Counter())
     stats = Counter()
+    if storage is not None:
+        before = storage.totals.copy()
     tape, tables = produce(parsed, b, v, s, m, stats, storage)
     assert stats["candidate allowance"] <= depth << exponent
     assert len(tape) <= depth*(keys.key_limit(b)+2+2*v+s+(m+1)**2+10) << exponent
@@ -311,7 +316,8 @@ def check(edges, bags, totals, storage=None):
     def encode(key):
         return frames.output_row(key, keys.tag(key), linked)
 
-    stream.link_from_bits(link, direct, canonical, b, tape+suffix, depth, suffix, counts, encode)
+    stream.link_from_bits(link, direct, canonical_fields, b, tape+suffix, depth, suffix, counts,
+                          encode, frames.raw_row)
     for name in ("rows", "gates", "controls"):
         assert linked[name] == stats["raw writer "+name]
         counts["link writer "+name] = linked[name]
@@ -327,8 +333,27 @@ def check(edges, bags, totals, storage=None):
                   for node in tree if len(node.children) == 2)
     assert counts["script groups"] == depth+2*nested+stats["raw rows"]
     assert counts["script reads"] == len(tape)
+    framing = sum(counts["script "+name] for name in
+                  ("nodes", "counts", "dimensions", "groups", "flags"))
+    assert counts["script framing"] == framing <= len(tape)
+    assert counts["script carry tests"] <= len(tape)
+    assert counts["script controls"] == framing+counts["script carry tests"] <= 2*len(tape)
+    assert counts["script gates"] <= stats["raw rows"]*frames.raw_price(b)
     counts["script writes"] = len(tape)
     if storage is not None:
+        # The description reverses the stack order within each node and
+        # replaces all row markers and stops by the unary payload count.
+        delta = storage.totals-before
+        assert counts["script counts"] == delta["stack markers"]
+        assert counts["script dimensions"] == delta["stack tags"]
+        assert counts["script payload reads"]+counts["script counts"] == delta["stack reads"]
+        for name in ("gates", "tag gates", "length gates", "carry tests"):
+            assert counts["script "+name] == delta["stack "+name]
+        visits, d = stats["candidate allowance"], (7*b+1).bit_length()
+        arithmetic = delta["stack gates"]+delta["table gates"]+counts["script gates"]
+        assert arithmetic <= 6*visits*frames.raw_price(b)
+        assert arithmetic+3*linked["gates"] <= visits*(6*frames.raw_price(b)+15*d*(6*b+2))
+        counts["script tree checks"] += 1
         storage.totals.update(counts)
     stats.update(counts)
     stats.update(trees=1, nodes=depth, pairs=len(data), inputs=len(bits), temporary=len(tape),

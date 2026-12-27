@@ -47,10 +47,17 @@ def decode(b, bits):
             n += 1
         return n
 
+    n, m = size(), size()
+    return decode_fields(b, n, m, source)
+
+
+def decode_fields(b, n, m, fixed):
+    """Use supplied dimensions when the word reader has consumed both tags."""
+    source = iter(fixed)
+
     def read(k):
         return tuple(next(source) for _ in range(k))
 
-    n, m = size(), size()
     w = max(7*b+1, b+n+m+1).bit_length()
     a, d = read(b), read(b)
     p = tuple((gate.value(read(w)), gate.value(read(w))) for _ in range(m))
