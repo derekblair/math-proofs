@@ -275,3 +275,4 @@ import MathProofs.HasseJump.PathBags
 import MathProofs.HasseJump.PathBagsCost
 import MathProofs.HasseJump.ThinPathBags
 import MathProofs.HasseJump.ThinPathCost
+import MathProofs.HasseJump.ThinWidthTime
