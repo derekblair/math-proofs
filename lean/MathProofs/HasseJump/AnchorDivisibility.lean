@@ -53,11 +53,14 @@ noncomputable def primeList (x : Batch) (h : 0 < x.2.1) :=
 theorem primeList_length (x : Batch) (h : 0 < x.2.1) :
     (primeList x h).length = x.1 := by simp [primeList]
 
+theorem primeList_val (x : Batch) (h : 0 < x.2.1) :
+    (primeList x h).map Subtype.val = requests x := by
+  rw [requests,← List.map_coe_finRange_eq_range]
+  simp only [primeList,List.map_map] <;> rfl
+
 theorem primeList_code (x : Batch) (h : 0 < x.2.1) :
     enc (primeList x h) = enc (requests x) := by
-  rw [requests,← List.map_coe_finRange_eq_range]
-  simp only [enc_list,primeList,List.map_map]
-  rfl
+  rw [← primeList_val x h,enc_list,enc_list,List.map_map] <;> rfl
 
 theorem primeList_param {x : Batch} {h : 0 < x.2.1} {q : PrimeQuery}
     (m : q ∈ primeList x h) : divFour.param q = 2*x.2.2.1 := by

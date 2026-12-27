@@ -1567,6 +1567,7 @@ open HasseJump.AnchorOrder
 #check Batch.primeAt
 #check Batch.primeList
 #check Batch.primeList_length
+#check Batch.primeList_val
 #check Batch.primeList_code
 #check Batch.primeList_param
 #check divFour_fpt
@@ -1579,6 +1580,7 @@ open HasseJump.AnchorOrder
 #print axioms Batch.primeAt
 #print axioms Batch.primeList
 #print axioms Batch.primeList_length
+#print axioms Batch.primeList_val
 #print axioms Batch.primeList_code
 #print axioms Batch.primeList_param
 #print axioms divFour_fpt
