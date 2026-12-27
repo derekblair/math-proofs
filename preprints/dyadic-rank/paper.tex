@@ -9167,4 +9167,197 @@ work, storage for suspended calls and counters, template
 generation and decoding, full control and wiring, the
 fast rank-dependent bound and end-to-end bit time remain open.
 \endgroup
+
+\page{Releasing packed directories in any order}
+\begingroup\small
+The stack of Section 179 cannot reclaim the first of
+two directories while the second remains live. Keep
+the two supplied banks, with capacities $H,A$ fitting
+the same ports. Add one occupancy bit per cell and a
+table of $m$ slots. Initially all bits are clear and
+all slots empty. The payload may contain old words.
+
+\head{What a slot records.}
+The caller names a slot by index. A live slot contains
+both starts, both exclusive ends, the measured lengths
+$e,U$ and the peak of Section 159. The lengths pay for
+the new jobs and images alone. The ends locate the
+intervals to release. Even an empty directory uses a
+slot. Write $g=\lceil\log_2(n+1)\rceil$,
+$h=2g$, $L=3g$ and $b=\lceil\log_2(n+2)\rceil$.
+With a presence bit, the record width and the logical
+storage of the five arrays are
+\[
+ J=1+3(h+L)+b,\qquad g(5H+A)+H+A+mJ .
+\]
+This counts every spare cell and vacant record. The two
+accounting totals returned to the caller lie outside the
+table (\code{init\_valid}, \code{footprint}).
+
+\head{The invariant.}
+In each bank a set bit belongs to exactly one live
+slot. Conversely every position in a live interval has
+its bit set. Each end equals the start plus the measured
+length and is at most the capacity. The two projections
+of the same table obey these rules separately.
+
+\head{Release.}
+Look up the slot. An absent index or an empty slot
+returns failure and the original state. Otherwise clear
+the two recorded runs, moving a checked cursor up to
+each exclusive end, and empty the slot. No payload
+word changes. Uniqueness of ownership makes every
+cleared position free. All other positions keep their
+owners. Thus the invariant persists, and a second
+immediate release fails (\code{mark\_spec},
+\code{Ledger.erase}, \code{release\_spec},
+\code{release\_twice}). A reused index names the new
+occupant. The interface has no generation check.
+\endgroup
+
+\page{First fit and the cost of fragmentation}
+\begingroup\small
+For a request of $k$ cells in a bank of capacity $C$,
+seek the least $x$ such that $x+k\le C$ and every bit
+in $[x,x+k)$ is clear. Start the candidate $x$ and
+the next unread position $i$ at zero.
+
+\head{One forward scan.}
+Check $x+k$ by Section 177's full sum and comparison.
+If it fails, reject. If $i=x+k$, accept $x$.
+Otherwise read bit $i$ and increment $i$. On a set bit
+copy the new $i$ to $x$. On a clear bit keep $x$.
+Repeat. The invariant is
+\[
+ x\le i\le x+k,\qquad [x,i)\text{ is clear},\qquad
+ \text{every feasible start is at least }x .
+\]
+Indeed, when bit $i$ is set, every start between $x$
+and the old $i$ would have to include this bit, since
+$i<x+k$. A failed end check excludes all later starts
+as well. Success therefore returns the least start and
+takes exactly $x+k$ bit reads. For $k=0$ it returns
+zero without reading a bit. At most $C+1$ tests of the
+end are needed (\code{search\_spec}, \code{search\_iff}).
+
+\head{A bound from occupancy.}
+Let $s$ bits be set at entry. On success or failure the
+number of bit reads is at most
+\[
+                  R(C,s,k)=\min\{C,(s+1)k\}.
+\]
+If $(s+1)k\le C$, consider the $s+1$ consecutive
+disjoint blocks of length $k$ starting at zero. Were
+all blocked, choosing a set bit in each would give
+$s+1$ distinct set bits. Thus some block is clear,
+and the first feasible start is at most $sk$. In the
+other case use the capacity bound. The scan need not
+count the set bits (\code{block}, \code{search\_reads}).
+
+\head{Why a total can mislead.}
+After allocating runs of lengths $2,3,2$ in a
+seven-cell bank, release the first and third. The
+bitmap is $0011100$. Four cells are free but a request
+for three fails. A request for two starts at zero.
+\endgroup
+
+\page{Keeping a signed query live across other edits}
+\begingroup\small
+Use Section 173's counters once. Test the chosen
+table slot and search each bank at its own width.
+A call succeeds exactly when the slot exists and is
+empty and there are clear runs of lengths $e$ and
+$U$ in the respective banks. The two runs may start
+anywhere. Rejection returns the original heap before
+replay. On success start Section 178's writer at the
+two least starts and publish the recorded ends,
+lengths and peak. Mark both runs occupied.
+The update is a single operation in a sequential
+schedule (\code{acquire\_iff}, \code{acquire\_reject},
+\code{acquire\_spec}).
+
+\head{What survives.}
+No previous slot can own a position in a clear run.
+The writer preserves every word on both sides of
+each new run. Marking the runs gives their cells a
+unique owner. Releasing any other slot preserves the
+directory, images and peak of a suspended query.
+Induction gives the same conclusion through any
+finite sequence of attempts on other indices, including
+failed attempts. Read the surviving slot on the
+current arrays. Its absolute header and image ranges
+still describe the original jobs. Under Section 128's
+hypotheses the signed entries and role sums agree
+with the original query (\code{install\_keeps},
+\code{trace\_spec}, \code{Resident.after},
+\code{Resident.sum}). The caller retains the inputs
+and the two accounting totals of that query.
+
+\head{Opposite orders.}
+Use five vertices, $H=21$, $A=5$ and $m=3$.
+An arity-zero query occupies $(20,0)$ cells.
+Next take arcs from $0$ to $1,2$ and from both to
+$4$. At arity two this takes $(1,2)$ cells, starting
+at $(20,0)$. Free the first slot. Add the path through
+$3$ to the second graph and request another arity-two
+query. Its $(1,3)$ cells start at $(0,2)$. The new
+directory precedes the surviving directory, while
+its images follow the surviving images.
+
+Freeing and immediately requesting the same query
+again always succeeds with starts no larger than
+before. The released intervals themselves witness
+feasibility (\code{acquire\_again}).
+\endgroup
+
+\page{Charging a complete bitmap allocation}
+\begingroup\small
+For a port of width $D$ allow the following charges
+for a search reading $r$ bits and a write of $k$ bits.
+\[
+ Q_D(r)=(6D+6)r+5D+3,\qquad
+ W_D(k)=(3D+3)k+D+1 .
+\]
+Initialize two search cursors. Each test uses $2D+1$
+for the checked end, one branch and $D+1$ for the
+cursor comparison and branch. Allow both tests on exit.
+Each read adds $D+2$ for transfer, one branch and $D$
+each for the increment and base selection.
+Each write pays $D+1$ for the loop
+test, $D+2$ for transfer and $D$ for the increment.
+One final test ends the run (\code{searchFee\_eq},
+\code{probes}, \code{install\_fee}, \code{clear\_fee}).
+
+\head{One signed call.}
+Put $a=\lceil\log_2(m+1)\rceil$. For successful
+acquisition, one readback and release, charge five
+record transfers and three slot tests. These cover
+the vacancy check, publication, readback, release
+lookup and clearing. For absolute exclusive ends
+$x,y$ put
+\[
+ B=5(J+a+1)+3+Q_h(x)+Q_L(y)+2(W_h(e)+W_L(U)).
+\]
+With $S,F$ and image credit $C$ from Sections 175--176, the
+signed charge $T$ satisfies $T+C=S+F+B$. Retain the
+old capacity comparisons as slack. For a bound use
+$R(H,s_H,e),R(A,s_A,U)$ in place of $x,y$ at entry
+occupancies $s_H,s_A$. Section 183's last allocation
+has $B=942$ against this bound of $984$. The three
+slots and four other arrays use $503$ bits.
+
+A complete call restores both bitmaps and the table.
+The two credits apply through dense output
+(\code{Resident.balance}, \code{solve\_spec},
+\code{writeBitmap\_spec}). A bounded check included
+$14\,261$ single-bank cases and $175$ out-of-order
+releases.
+
+Sections 181--184 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. Supplying the banks, initializing
+metadata at a charged rate, choosing slots, failed work,
+suspended state outside the table, template generation
+and decoding, full control and wiring, fast rank-dependent
+bounds and end-to-end bit time remain open.
+\endgroup
 \end{document}
