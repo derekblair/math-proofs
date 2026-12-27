@@ -15,7 +15,7 @@ variable {A : SimpleGraph Point} {L : Point → Label}
 def rounded (d : ℕ) := (9-d)/2
 def needed (d : ℕ) := if d = 5 then 4 else if d = 6 then 3 else 2
 
-private theorem row_lower (h : Thin A univ 8) (m : mass A univ = 252)
+theorem rounded_row_lower (h : Thin A univ 8) (m : mass A univ = 252)
     (x : Point) (i : x ∈ univ) :
     needed (neighborsIn A univ x).card ≤
       ∑ y ∈ neighborsIn A univ x, rounded (neighborsIn A univ y).card := by
@@ -41,7 +41,7 @@ private theorem row_lower (h : Thin A univ 8) (m : mass A univ = 252)
 theorem rounded_budget (h : Thin A univ 8) (m : mass A univ = 252) :
     (∑ x, needed (neighborsIn A univ x).card) ≤
       ∑ x, (neighborsIn A univ x).card * rounded (neighborsIn A univ x).card := by
-  have total := sum_le_sum (row_lower h m)
+  have total := sum_le_sum (rounded_row_lower h m)
   rw [TripleWalks.by_middle] at total
   exact total
 
