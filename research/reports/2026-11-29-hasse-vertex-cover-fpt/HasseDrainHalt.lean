@@ -11,6 +11,38 @@ set_option maxHeartbeats 2000000
 variable {L : Type} {P : Program Bus (Label L)} {site : Site P pairedInterpolation}
 variable {I : Input} {y : List Bool} {extra last ticks r : ℕ}
 
+private theorem resume_drain (site : Site P pairedInterpolation) (I : Input) (i : ℕ)
+    (d : Cut) (atIndex : (automatic I).result.cuts.drop i = [d]) (valid : Valid I d)
+    (hr : r ≤ (Reader.retained I).length) (fuel : ℕ) :
+    resumeNth site I i (literalCost I d - (r+1)) fuel = some (drainView site I d r fuel) := by
+  have start : Trace P (some site.beginAt) (Replay.store (callCells I d))
+      (some site.beginAt) (before I d) 0 := by
+    rw [callCells_eq]
+    exact .refl
+  simp only [resumeNth, atIndex]
+  rw [Replay.resume_eq site (callCells_eq I d) start (literalCost_clock I d valid),
+    ite_eq_left (Nat.sub_le _ _), Nat.add_zero, drain_view site I d valid hr]
+
+/-- Local fuel starts inside the last call. Neither the statement nor
+the executable suffix requires a numerical clock for the prefix. -/
+theorem drain_halt (I : Input) (pos : 0 < (Exec.core I).length)
+    (lt : (Exec.core I).length < I.n) (i : ℕ) (d : Cut)
+    (atIndex : (automatic I).result.cuts.drop i = [d])
+    (hr : r ≤ (Reader.retained I).length) (fuel spare : ℕ) (word : List Bool) :
+    (drainView pairedSite I d r fuel = (spare, none, slots [] [] [] word) ↔
+      r+1+(automatic I).result.last + spare = fuel ∧ word = encodeCount (count I)) ∧
+    (drainView adaptiveSite I d r fuel = (spare, none, slots [] [] [] word) ↔
+      r+1+(automatic I).result.last + spare = fuel ∧ word = encodeCount (count I)) := by
+  have valid := (resume_both I pos lt i d [] atIndex 0 0).1
+  have bound := (interpolation_drain I d valid).bound
+  have diff : literalCost I d - (literalCost I d - (r+1)) = r+1 := by omega
+  have h := resume_halt I pos lt i d [] atIndex (elapsed := literalCost I d - (r+1))
+    (Nat.sub_le _ _) fuel spare word
+  rw [resume_drain pairedSite I i d atIndex valid hr,
+    resume_drain adaptiveSite I i d atIndex valid hr] at h
+  simpa only [remaining, diff, outside, List.map_nil, List.sum_nil, List.length_nil,
+    Nat.zero_mul, Nat.add_zero, Option.some.injEq] using h
+
 /-- Global time of the checkpoint, measured from the input header.
 This uses the actual last distance, also when there were earlier calls. -/
 theorem drain_header (prior : List Cut) (d : Cut)

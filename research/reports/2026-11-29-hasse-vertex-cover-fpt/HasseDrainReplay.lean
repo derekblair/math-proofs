@@ -108,7 +108,7 @@ theorem private_halt (v : Replay.Cells Bus) (r spare : ℕ) :
       (some (pairedInterpolation.lastEntry some none)) ((lag .kn, unary r) :: v) =
       (spare, none, (lag .kn, []) :: v) := by
   rw [show spare+(r+2) = spare+1+(r+1) by omega, private_steps]
-  exact Replay.run_none _ spare _
+  exact Replay.run_none (Replay.standalone pairedInterpolation) spare ((lag .kn, []) :: v)
 
 /-- The two adjacent observations separate the return from the private
 halt. The empty test belongs to interpolation. -/

@@ -3935,6 +3935,7 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.drain_header
 #print axioms HasseCounting.Stack.SampleSweep.Segment.read_header
 #print axioms HasseCounting.Stack.SampleSweep.Segment.drain_literal
+#print axioms HasseCounting.Stack.SampleSweep.Segment.drain_halt
 #print axioms HasseCounting.Stack.SampleSweep.Segment.drain_both
 #print axioms HasseCounting.Stack.SampleSweep.Segment.antichain_drain_trial
 #print axioms HasseCounting.Stack.SampleSweep.Segment.antichain_drain_header
