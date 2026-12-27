@@ -11,7 +11,7 @@ namespace Erdos151.MarkSums
 
 variable {A : SimpleGraph Point} {L : Point → Label}
 
-private theorem deficient_neighbor (h : Thin A univ 8) (upper : mass A univ ≤ 256) (x : Point) :
+theorem deficient_neighbor (h : Thin A univ 8) (upper : mass A univ ≤ 256) (x : Point) :
     1 ≤ ∑ y ∈ neighborsIn A univ x, if (neighborsIn A univ y).card < 8 then 1 else 0 := by
   have size : 33 - (neighborsIn A univ x).card = (dual A univ x).card := by
     have t := dual_size (G := A) (mem_univ x)
