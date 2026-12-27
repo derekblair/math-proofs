@@ -4,15 +4,29 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
-**PARTIAL · Tranches 37–54 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. Commit `918ca6ed2` addresses all six diagnostics from `c3bc80be17e1` by inspection. A fresh build, axiom audit and kernel replay are pending on bakkie. [Sections 49–120](../../preprints/dyadic-rank/paper.tex) await verification. The PDF covers Section 116.
+**PARTIAL · Tranches 37–55 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. Commit `3b620ee57` replaces all eight failing arithmetic calls in [SquareJobs](../MathProofs/DyadicRank/SquareJobs.lean) with explicit slot inequalities. The fresh build, axiom audit and kernel replay remain pending on bakkie. [Sections 49–124](../../preprints/dyadic-rank/paper.tex) await verification. The PDF covers Section 120.
 
-Sections 117–120 share the host and CRT modulus across a finite family of signed queries. In Lean `t` counts primes and `k` is the CRT width, written $k$ and $K$ in the paper. The first three modules work with an arbitrary workspace. The later modules instantiate it with one live projection array and use the nonzero input weights as the query set.
+Sections 121–124 refine the joint CRT and select a smaller set of signed queries. The number of primes is `t` and the CRT width is `k` in Lean, written $k$ and $K$ in the paper. Compare [the finite checks](../../VERIFY-182.md#tranche-55-checks) with the [tranche 55 handoff](../../VERIFY-182.md#tranche-55--shared-digits-and-representative-pins).
+
+| Step | Main statements | What to check |
+|---|---|---|
+| [JointDigit](../MathProofs/DyadicRank/JointDigit.lean) and [JointRadix](../MathProofs/DyadicRank/JointRadix.lean) | `seed_spec`, `digit_split`, `split_fee`, `update_view`, `scan_spec` | Reduce the radius and old modulus once. Share the inverse of the old modulus across all targets. Restoring the common charge recovers the scalar count. |
+| [JointWires](../MathProofs/DyadicRank/JointWires.lean) and [JointRecovery](../MathProofs/DyadicRank/JointRecovery.lean) | `distribute_spec`, `round_lines`, `netFee_spec`, `limit_saving` | Deliver all four fields, including the high prime bit. Each extra unit costs $K+3b+1$ binary copies per prime, strictly less than its saved digit preparation at solver widths. |
+| [ProfileGuard](../MathProofs/DyadicRank/ProfileGuard.lean) | `profileGuard_iff`, `profileGuard_fee`, `guard_zero` | A nonzero summand injects all roles and uses a nonzero weight in each. Test the shape and disjunctions of the existing carries. |
+| [ProfileSymmetry](../MathProofs/DyadicRank/ProfileSymmetry.lean) | `entry_middle_cross`, `entry_middle_eq` | Swapping images preserves all directed edge tests, injectivity and the two middle factors together. |
+| [ProfileCross](../MathProofs/DyadicRank/ProfileCross.lean) and [ProfileClasses](../MathProofs/DyadicRank/ProfileClasses.lean) | `crossTest_spec`, `cross_pivot`, `rowTest_spec`, `testColumns_le`, `leader_eq` | Normalize zero products before comparing signs. Test integer proportionality in $n$ positions per ordered pair. The guard excludes a zero middle row from the transitivity argument. |
+| [ProfileKeys](../MathProofs/DyadicRank/ProfileKeys.lean) | `keyPass_spec`, `keys_iff`, `keys_lt`, `expandKeys_eq` | Stable filtering retains active pins of fixed representatives. Any matched pair of distinct middle roles on an accepted input strictly reduces the number of pins. |
+| [ProfileSolve](../MathProofs/DyadicRank/ProfileSolve.lean) and [ProfileOutput](../MathProofs/DyadicRank/ProfileOutput.lean) | `compact_reject`, `compactProfile_spec`, `compactProfile_sum`, `writeCompact_spec` | Skip preparation on rejection, expand every signed row and copy all staged entries. Include the guard, comparisons and key pass at the selected cardinality. |
+
+The opening fee retains its conditional projection rate. Fast simultaneous queries in the worst case, pivot and representative selection costs, table access, masks, staging and physical storage and control remain open. The Section 118 private charge and Section 119 savings describe the reference schedule. The current joint solver shares the digit preparation and pays the additional copies from Section 121.
+
+Sections 117–120 share the host and CRT modulus across a finite family of signed queries. The first three modules work with an arbitrary workspace. The later modules instantiate it with one live projection array and use the nonzero input weights as the query set.
 
 | Step | Main statements | What to check |
 |---|---|---|
 | [JointBank](../MathProofs/DyadicRank/JointBank.lean) | `drive_prefix`, `sweep_eq`, `bank_account`, `storageBits_le`, `transport_saving` | A shift bank with arbitrary initial bits feeds any client in reverse order. Price the bank at register width zero, then add one modulus port and $s$ value ports. |
-| [JointRadix](../MathProofs/DyadicRank/JointRadix.lean) | `update_view`, `split_fee`, `scan_spec` | Every digit uses the old modulus. Add the common product columns to each private count to recover the scalar invariant. |
-| [JointRecovery](../MathProofs/DyadicRank/JointRecovery.lean) | `restart`, `cut_width`, `decode_spec`, `run_spec`, `limit_saving` | At every cut the remaining prefix finishes the same frame. Bound all fields, decode the shifted values and charge the product once. |
+| [JointRadix](../MathProofs/DyadicRank/JointRadix.lean) | `update_view`, `scan_cons`, `scan_spec` | Every digit uses the old modulus. Add the shared arithmetic columns to each private count to recover the scalar invariant. |
+| [JointRecovery](../MathProofs/DyadicRank/JointRecovery.lean) | `restart`, `cut_width`, `decode_spec`, `run_spec`, `limit_saving` | At every cut the remaining prefix finishes the same frame. Bound all fields, decode the shifted values and charge both the product and digit preparation once. |
 | [DirectStream](../MathProofs/DyadicRank/DirectStream.lean) | `prepareHost_spec`, `solve_spec` | Scalar and joint preparation use the same divisor, count tape, directory, initialized workspace and cost bound. |
 | [JointOpening](../MathProofs/DyadicRank/JointOpening.lean) | `hostDivisor`, `hostFeed_good`, `hostScreen` | One screen supplies all coprimality and width hypotheses. Every query at a prime reads the same hierarchy. The next workspace keeps its size. |
 | [JointSolver](../MathProofs/DyadicRank/JointSolver.lean) | `jointSolve_spec`, `jointBudget_le` | Separate preparation, screen, projection, bank and common modulus costs from the charge per query. Compare the budgets at equal widths. |
@@ -20,7 +34,7 @@ Sections 117–120 share the host and CRT modulus across a finite family of sign
 | [JointSupport](../MathProofs/DyadicRank/JointSupport.lean) | `probeBill_eq`, `emptyProfile`, `jointProfile_spec`, `jointProfile_sum` | Charge the empty test and skip the solver on empty support. Recover every signed entry and the total in each row. |
 | [ProfileOutput](../MathProofs/DyadicRank/ProfileOutput.lean) | `sendWords_spec`, `entry_lt`, `writeProfile_spec` | Copy staged biased words into a dense array with checked capacity and a final test. Reading the result recovers the full profile. |
 
-The [tranche 54 checks](../../VERIFY-182.md#tranche-54-checks) compare the joint schedule with repeated scalar solves. Each active pin still needs a field query at every prime. Enumerating the support, constructing masks, staging the output, broadcasting the common fields and bounding physical storage and control remain open.
+The [tranche 54 checks](../../VERIFY-182.md#tranche-54-checks) compare the Section 119 schedule with repeated scalar solves. That schedule evaluates each active pin at every prime.
 
 Sections 113–115 replace the shared word by a fixed shift register and two CRT words. In Lean `t` counts requests and `k` is the CRT width, written $k$ and $K$ in the paper. Section 116 runs the signed injection solver on one restricted weight row per coordinate.
 
