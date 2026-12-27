@@ -23,11 +23,11 @@ private theorem flat_bound {m : ℕ} (xs : List α) (f : α → Line)
   rw [List.length_flatMap]
   exact HasseTreedepth.Param.sum_map_le_of_mem fun u _ => h u
 
-private theorem single_bound (xs : List α) (f : α → Line) (h : ∀ u, (f u).length ≤ 1) :
+theorem single_bound (xs : List α) (f : α → Line) (h : ∀ u, (f u).length ≤ 1) :
     (xs.flatMap f).length ≤ xs.length :=
   (flat_bound xs f h).trans (Nat.mul_one _).le
 
-private theorem pair_bound (i j : Names) (d : ℤ) : (signedPair i j d).length ≤ 1 := by
+theorem pair_bound (i j : Names) (d : ℤ) : (signedPair i j d).length ≤ 1 := by
   unfold signedPair
   split <;> simp [Builder.term]
 
@@ -41,7 +41,7 @@ private theorem orderLine_bound [DecidableEq V] (A : Finset V) (a b : Names)
       exact pair_bound _ _ _
     _ = _ := by rw [Finset.length_toList,Finset.card_univ]
 
-private theorem jointLine_bound [DecidableEq K] (X Y : Finset (Pin K))
+theorem jointLine_bound [DecidableEq K] (X Y : Finset (Pin K))
     (xs ys : List (Key K)) (i j : Key K → Names) (k : Test K) :
     (jointLine X Y xs ys i j k).length ≤
       xs.length * (ys.length * Fintype.card (WeakOrder ↥(X ∪ Y))) := by

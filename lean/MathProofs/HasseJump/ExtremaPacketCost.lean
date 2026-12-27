@@ -19,7 +19,7 @@ def budget (n k L : ℕ) :=
   (n+1) + (listBudget s (listBudget (fanIn n k) (2*s+5)) +
     listBudget (a+1) (s+n+4) + 1) + 1
 
-private theorem size_of_bounds {n k L : ℕ} {p : Plan} {xs : Tags}
+theorem size_of_bounds {n k L : ℕ} {p : Plan} {xs : Tags}
     (bound : Builder.Bounded p (fanIn n k))
     (len : p.length ≤ 2*L*Extrema.capacity n k)
     (count : xs.length ≤ Extrema.capacity n k + 1)
