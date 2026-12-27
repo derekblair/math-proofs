@@ -28,7 +28,7 @@ def start {α : Type} (b : List V) (E : Arcs V) (r : Row)
 
 def leaf (keys : List (V × V)) (b : List V) (E : Arcs V) (r : Row) : RowLine :=
   start w b E r fun T u d =>
-    mark (mask keys fun e bit => decide (E e.1 e.2 = true → T e.1 e.2 = bit))
+    Guarded.mark (mask keys fun e bit => decide (E e.1 e.2 = true → T e.1 e.2 = bit))
       (selectTerm (1,0) (1,0) r u d)
 
 def joinTerms (b c e : List V) (xs ys : List Row) (i j : Row → Names) (r : Row) : Line :=
