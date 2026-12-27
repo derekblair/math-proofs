@@ -237,6 +237,11 @@ def main():
     for right in (None, tied, (tied[0], ((0, 2, 1, 1),))):
         codes, _ = sweep(tied, right, stats)
         legacy_order(codes, tied, right, stats)
+    # Two disjoint ordered pairs below a shared label have 13 weak merges.
+    # The relative rank of the right occurrences changes the array order.
+    chains = (((2, 0), (-1, 0)), ((0, -1, 0, 1), (0, -2, 1, 1)))
+    merged, _ = sweep(chains, chains, stats)
+    assert len(merged) == 13 and legacy_order(merged, chains, chains, stats) != merged
     assert sweep(((), ()), ((), ()), stats)[0] == [()]
     assert stats["reads"] == stats["writes"]
     # The largest digit may fill the low d bits. The unused tick must fit.

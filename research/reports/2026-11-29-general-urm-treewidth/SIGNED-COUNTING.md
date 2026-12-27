@@ -1497,10 +1497,12 @@ triples and 36 boundary cases against direct indexing, including
 all inactive bag fields, every length and the zero suffixes. The
 tests include synthetic data beyond the reached states.
 
-The [code tests](urm-code-audit.py) compared 4,671 proposals in
-310 groups with independent gaps and merged orders. They checked
-72,459 bits in each direction, including suffix preservation and
-a width-zero case. The [combined replay](urm-trial-audit.py)
+The [code tests](urm-code-audit.py) compared 12,447 proposals in
+311 groups with independent gaps and merged orders. They checked
+259,083 bits in each direction, including suffix preservation and
+a width-zero case. A synthetic join below a shared label admitted
+all thirteen weak merges of two ordered pairs, in a different
+order from the recursive insertion reference. The [combined replay](urm-trial-audit.py)
 tested 38,541 proposals in 140 insertion and 215 join groups.
 It wrote and read 925,763 bits, including 40,178 padded word
 positions. There were 178 empty admission lists. In 96 insertion

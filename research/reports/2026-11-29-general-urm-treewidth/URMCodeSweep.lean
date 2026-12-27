@@ -21,10 +21,10 @@ theorem alphabet_eq (fit : p < 2^d) :
   simp only [List.map_ofFn,indices,bankCost]
   have eq : readIndex p ∘ (fun i : Fin (p+1) => digits (d+1) (0+i.val)) = id := by
     funext i
-    have small : 0+i.val < 2^(d+1) := by omega
+    have small : i.val < 2^(d+1) := by omega
     apply Fin.ext
-    simp only [Function.comp_apply,readIndex,number_digits _ _ small,zero_add,
-      Nat.mod_eq_of_lt i.isLt,id_eq]
+    change number (d+1) (digits (d+1) (0+i.val)) % (p+1) = i.val
+    rw [zero_add,number_digits _ _ small,Nat.mod_eq_of_lt i.isLt]
   rw [eq] <;> rfl
 
 variable (S : Finset I) (test : I → Output Bool) (ok : ∀ i, (test i).value = true ↔ i ∈ S)

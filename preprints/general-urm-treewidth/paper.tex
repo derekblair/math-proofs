@@ -3246,9 +3246,11 @@ The column replay compared all fields and lengths with direct sorted indexing fo
 triples and 36 boundary cases. It included parallel occurrences,
 gaps, inactive slots and ranks requiring the high bit.
 
-A separate check of the rank codes compared 4,671 proposals with
+A separate check of the rank codes compared 12,447 proposals with
 gap insertion and two-chain merging. It included a zero-width
-record and preserved every appended suffix. On the thirteen
+record and preserved every appended suffix. With two independent
+two-element chains below one shared label it recovered all thirteen
+weak merges in array order. On the thirteen
 producer fixtures, 140 insertion groups and 215 joins tested
 38,541 proposals. They admitted 424 insertion and 37 join codes.
 There were 925,763 writes and as many reads. In 96 insertion groups

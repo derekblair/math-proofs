@@ -1160,8 +1160,9 @@ The [gathering audit](urm-gather-audit.py)
 compared the columns with sorted indexing on 1,146 cases, including
 257 with parallel occurrences.
 
-The [code audit](urm-code-audit.py) compared 4,671 proposals with
-gap insertion and merging of two chains. In the [combined replay](urm-trial-audit.py)
+The [code audit](urm-code-audit.py) compared 12,447 proposals with
+gap insertion and merging of two chains. It recovered all thirteen
+weak merges of two ordered pairs below one shared label. In the [combined replay](urm-trial-audit.py)
 on 13 trees, 461 of 38,541 proposals passed. The generator wrote
 925,763 bits and the reader recovered every field. In 96 insertion
 groups array order differed from the older Python gap order.
