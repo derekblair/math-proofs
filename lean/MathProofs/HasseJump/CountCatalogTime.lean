@@ -31,11 +31,11 @@ theorem pts_finish : PTS M fun q : Data × List Pair => finish q.1 q.2 := by
     (((pts_up rows).pair PTS.snd).comp pts_test)
   exact PTS.fst.fst'.pair (cols.pair PTS.fst.snd')
 
-private theorem pipeline {src : A → Source} {D : A → ℕ} {post : A × Data → B}
+theorem rawPipeline {src : A → Source} {D : A → ℕ} {post : A × Raw → B}
     (p : PTS M src) (size : PolyIn csize D) (enough : ∀ x, Scores.measure (src x) ≤ D x)
     (last : PTS M post) :
     ∃ (t : A → ℕ) (C e : ℕ),
-      M.Runs (fun x => post (x,generate (src x))) t ∧
+      M.Runs (fun x => post (x,raw (src x))) t ∧
       ∀ x, t x ≤ C * (Guarded.factor (src x).1 * (D x + 1))^e := by
   let U := fun x => Q (universeIndex (treewidth (HasseAdj (src x).1.code.rel)))
   let z := fun x => U x + D x
@@ -44,14 +44,14 @@ private theorem pipeline {src : A → Source} {D : A → ℕ} {post : A × Data 
   have h : PolyIn (fun x => scale (src x)) z :=
     self.mono fun x => Nat.add_le_add_left (enough x) (U x)
   have data := PolyIn.comp (f := fun x : A => x) size d
-  obtain ⟨⟨_,gen,cost⟩,out⟩ := generate_cost M
-  let input := fun x => (x,generate (src x))
+  obtain ⟨⟨_,gen,cost⟩,out⟩ := raw_cost M
+  let input := fun x => (x,raw (src x))
   have packed : PolyIn (fun x => csize (input x)) z :=
     (data.add (PolyIn.comp (f := src) out h)).add (PolyIn.const 1)
   obtain ⟨_,read,readTime⟩ := p.1
   obtain ⟨i,ident⟩ := M.ident (α := A)
   obtain ⟨_,execute,work⟩ := last.1
-  have total : ∃ t, M.Runs (fun x => post (x,generate (src x))) t ∧ PolyIn t z :=
+  have total : ∃ t, M.Runs (fun x => post (x,raw (src x))) t ∧ PolyIn t z :=
     ⟨_,M.comp (M.pair ident (M.comp read gen)) execute,
       ((PolyIn.const i).add ((PolyIn.comp (f := fun x : A => x) readTime data).add
         (PolyIn.comp (f := src) cost h))).add (PolyIn.comp (f := input) work packed)⟩
@@ -59,6 +59,15 @@ private theorem pipeline {src : A → Source} {D : A → ℕ} {post : A × Data 
   refine ⟨t,C,e,run,fun x => (bound x).trans ?_⟩
   exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left
     (Nat.mul_le_mul_right _ (width_factor (treewidth (HasseAdj (src x).1.code.rel)))) _)
+
+private theorem pipeline {src : A → Source} {D : A → ℕ} {post : A × Data → B}
+    (p : PTS M src) (size : PolyIn csize D) (enough : ∀ x, Scores.measure (src x) ≤ D x)
+    (last : PTS M post) :
+    ∃ (t : A → ℕ) (C e : ℕ),
+      M.Runs (fun x => post (x,generate (src x))) t ∧
+      ∀ x, t x ≤ C * (Guarded.factor (src x).1 * (D x + 1))^e := by
+  rawPipeline (src := src) (D := D) (post := fun q : A × Raw => post (q.1,fromRaw q.2))
+    p size enough ((PTS.fst.pair (PTS.snd.comp pts_expand)).comp last)
 
 def extent (q : Request) := Scores.measure q.1 + csize q.2
 

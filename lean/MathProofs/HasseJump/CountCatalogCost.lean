@@ -63,12 +63,12 @@ private theorem pass_time (M : CostModel) :
 noncomputable def scale (s : Source) :=
   Q (universeIndex (treewidth (HasseAdj s.1.code.rel))) + Scores.measure s
 
-private def raw (s : Source) : Raw :=
+/-- Preserve the ordered scores for a readout of the entire window. -/
+def raw (s : Source) : Raw :=
   (pass (selectInput s.1 (Targets.clipped s.1.code.N s.2)),Scores.ordered s)
 
-theorem generate_cost (M : CostModel) :
-    (∃ t, M.Runs generate t ∧ PolyIn t scale) ∧
-      PolyIn (fun s => csize (generate s)) scale := by
+theorem raw_cost (M : CostModel) :
+    (∃ t, M.Runs raw t ∧ PolyIn t scale) ∧ PolyIn (fun s => csize (raw s)) scale := by
   have p : PTS M fun s : Source => s.1 := PTS.fst
   have w : PTS M fun s : Source => s.2 := PTS.snd
   have weights := ((p.comp (pts_posetCode.comp pts_N)).pair w).comp Targets.pts_clipped
@@ -81,8 +81,18 @@ theorem generate_cost (M : CostModel) :
   have order := PolyIn.comp (f := fun s : Source => s) work d
   have words := PolyIn.comp (f := fun s : Source => s) size d
   have room : PolyIn (fun s => csize (raw s)) scale := (side.add words).add (PolyIn.const 1)
+  exact ⟨⟨_,M.pair traverse sort,t.add order⟩,room⟩
+
+def fromRaw (q : Raw) := expand q.1.1 q.2 q.1.2
+
+theorem fromRaw_eq (s : Source) : fromRaw (raw s) = generate s := rfl
+
+theorem generate_cost (M : CostModel) :
+    (∃ t, M.Runs generate t ∧ PolyIn t scale) ∧
+      PolyIn (fun s => csize (generate s)) scale := by
+  obtain ⟨⟨_,gen,work⟩,room⟩ := raw_cost M
   obtain ⟨⟨_,build,time⟩,out⟩ := pts_expand (M := M)
-  exact ⟨⟨_,M.comp (M.pair traverse sort) build,(t.add order).add
+  exact ⟨⟨_,M.comp gen build,work.add
     (PolyIn.comp (f := raw) time room)⟩,PolyIn.comp (f := raw) out room⟩
 
 end HasseJump.CountProgram.Window.Catalog

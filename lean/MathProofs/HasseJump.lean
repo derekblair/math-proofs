@@ -98,6 +98,7 @@ import MathProofs.HasseJump.CountWindowJoin
 import MathProofs.HasseJump.CountWindowJoinCost
 import MathProofs.HasseJump.CountWindowEmission
 import MathProofs.HasseJump.CountWindowQuery
+import MathProofs.HasseJump.CountWindowSpectrum
 import MathProofs.HasseJump.SignedDecisions
 import MathProofs.HasseJump.OptimalFamily
 import MathProofs.HasseJump.StarLift
