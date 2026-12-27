@@ -40,17 +40,20 @@ private theorem orders_zero (I : Input) (h : (Exec.core I).length = 0) (price : 
 def zeroOutside (n : ℕ) :=
   (4*n^5 + 5*n^4 + 67*n^3 + 84*n^2 + 274*n + 314) / 2
 
-theorem zero_outside (I : Input) (h : (Exec.core I).length = 0) :
-    outsideTicks I = zeroOutside I.n := by
-  suffices eq : 2 * outsideTicks I =
-      4*I.n^5 + 5*I.n^4 + 67*I.n^3 + 84*I.n^2 + 274*I.n + 314 by
-    unfold zeroOutside
-    omega
+theorem twice_zero_outside (I : Input) (h : (Exec.core I).length = 0) :
+    2 * outsideTicks I =
+      4*I.n^5 + 5*I.n^4 + 67*I.n^3 + 84*I.n^2 + 274*I.n + 314 := by
   rw [outsideTicks, orders_zero I h, h, frameTicks, weightTicks]
   simp only [Points.interpWidth, types, Routines.mulCost, Mul.ticks,
     show I.n*I.n+2-1 = I.n*I.n+1 by omega]
   calc
     _ = 2 * Cover.coverTicks I + (4*I.n^5 + 62*I.n^3 + 58*I.n^2 + 236*I.n + 290) := by ring
     _ = _ := by rw [Cover.zero_cover I h]; ring
+
+theorem zero_outside (I : Input) (h : (Exec.core I).length = 0) :
+    outsideTicks I = zeroOutside I.n := by
+  have := twice_zero_outside I h
+  unfold zeroOutside
+  omega
 
 end HasseCounting.Stack.SampleSweep.Segment

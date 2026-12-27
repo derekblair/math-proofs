@@ -35,6 +35,7 @@ import HasseRecursiveTrial
 import HasseArithmeticClock
 import HasseEdgeClock
 import HasseAntichainNumbers
+import HasseAntichainPolynomial
 import HasseGridPacking
 import HasseSignClock
 
@@ -1185,7 +1186,8 @@ def antichainClocks : IO Unit := do
     let I := antichainInput n
     let p := Segment.antichainPaired n
     let a := Segment.antichainAdaptive n
-    unless Segment.pairedTicks I == p && Segment.adaptiveTicks I == a do
+    unless Segment.pairedTicks I == p && Segment.adaptiveTicks I == a &&
+        2*p == Segment.antichainPolynomial n + 2*Segment.antichainSurcharge n do
       throw <| IO.userError s!"antichain clock mismatch on {n} labels"
     IO.println s!"Antichain n {n} paired {p} adaptive {a}."
 

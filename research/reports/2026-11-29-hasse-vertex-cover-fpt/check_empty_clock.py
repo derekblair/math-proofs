@@ -154,6 +154,39 @@ def compare(n):
     return result
 
 
+def check_polynomial():
+    """Expand the doubled local charges and compare every coefficient to Lean."""
+    _, lag = reader["body"]("LagrangeFormula", "closedTicks")
+    _, outside = reader["body"]("ZeroOutside", "zeroOutside")
+    _, base = reader["body"]("ZeroSolver", "zeroBase")
+    _, target = reader["body"]("AntichainPolynomial", "antichainPolynomial")
+    assert lag.endswith(" / 2") and outside.endswith(" / 2")
+    terms = {**defs,
+             "rebuild": (["k", "W", "w", "s"], [lag.split("\n", 1)[1].removesuffix(" / 2")]),
+             "outside": (["n"], [outside.removesuffix(" / 2")]),
+             "base": (["W", "n"], [base]), "target": (["n"], [target])}
+
+    def charge(name, *xs):
+        return reader["evaluate"](terms, name, *map(reader["polynomial"], xs))
+
+    n = reader["var"]("n")
+    G, W = n+49, 8*(66283*(n+1))**3
+    grid = 4*n**3 + 688*n**2 + 39572*n + 758147
+    fixed = grid + n+60 + 333893 + charge("Builder.finishCost", 66283, n)
+    twice = 2*fixed + charge("outside", n)
+    twice += 2*G*charge("base", W, n) + (9*W+15)*G*(G+1)
+    twice += charge("sweepCharge", 2*G, W, 2*G, G*(G+1)) + 3*W+7
+    twice += charge("rebuild", G, W, n*n+2, 0)
+    assert twice == charge("target", n)
+    assert twice["n"*8] == 40*(8*66283**3)**2
+    assert charge("rebuild", G, W, n*n+2, 2) == charge("rebuild", G, W, n*n+2, 0) + 8*(W+1)
+    for size in [*range(33), *(10**6+i for i in range(4))]:
+        paired, adaptive = prices(size)
+        extra = 4*(8*(66283*(size+1))**3+1) if size % 4 in (1, 2) else 0
+        assert 2*(paired-extra) == sum(c*size**len(k) for k, c in twice.items())
+        assert 2*adaptive == 4*size**5 + 5*size**4 + 67*size**3 + 90*size**2 + 274*size + 336
+
+
 def check_growth(times):
     """Remove the final sign surcharge and check all observed eighth differences."""
     scale = 8*66283**3
@@ -170,6 +203,7 @@ if __name__ == "__main__":
         raise RuntimeError("enable assertions")
     check_price()
     check_numerals()
+    check_polynomial()
     results = [compare(n) for n in range(33)]
     check_growth([paired for paired, _ in results])
     print(*predictions(), sep="\n")

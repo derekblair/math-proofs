@@ -429,6 +429,7 @@ class ReceiptTests(TestCase):
         model = run_path(str(Path(__file__).with_name("check_empty_clock.py")))
         model["check_price"]()
         model["check_numerals"]()
+        model["check_polynomial"]()
         rows = list(model["predictions"]())
         self.assertEqual(rows[0], "Antichain n 0 paired 54806021878359603266699481585837885 adaptive 168.")
         self.check_formula_rows("Antichain", rows)

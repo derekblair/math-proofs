@@ -236,6 +236,7 @@ import HasseZeroOutside
 import HasseZeroGridCost
 import HasseAntichainClock
 import HasseAntichainNumbers
+import HasseAntichainPolynomial
 import HasseEdgeClock
 import HasseEmptyClock
 import HasseHaltClock
@@ -373,6 +374,7 @@ open Lean
     `HasseZeroGridCost,
     `HasseAntichainClock,
     `HasseAntichainNumbers,
+    `HasseAntichainPolynomial,
     `HasseEdgeClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
@@ -3383,3 +3385,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.antichain_three
 #print axioms HasseCounting.Stack.SampleSweep.Segment.antichain_four
 #print axioms HasseCounting.Stack.SampleSweep.Segment.antichain_five
+#print axioms HasseCounting.Stack.SampleSweep.Segment.twice_zero_outside
+#print axioms HasseCounting.Stack.SampleSweep.Segment.antichain_sign
+#print axioms HasseCounting.Stack.SampleSweep.Segment.antichain_polynomial
+#print axioms HasseCounting.Stack.SampleSweep.Segment.adaptive_polynomial

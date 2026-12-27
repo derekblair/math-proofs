@@ -588,6 +588,7 @@ def check_replays(output):
     check_formulas(output, "Sizes", growth["predictions"]())
     empty = run_path(str(REPORT / "check_empty_clock.py"))
     empty["check_numerals"]()
+    empty["check_polynomial"]()
     check_formulas(output, "Antichain", empty["predictions"]())
     check_short_solves(output, prefix, production["cost"])
     if (ticks != lag["positive"](4, 40, 11) or suffix != 2656
