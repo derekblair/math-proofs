@@ -1,0 +1,2 @@
+'StencilPSD.quadratic_abs_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StencilPSD.symmetric_residual_psd' depends on axioms: [propext, Classical.choice, Quot.sound]

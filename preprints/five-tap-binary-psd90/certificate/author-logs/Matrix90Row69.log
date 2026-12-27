@@ -1,0 +1,4 @@
+'Stencil90.rowResidual69' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stencil90.rowSym69' depends on axioms: [propext]
+'Stencil90.rowDiff69' depends on axioms: [propext]
+'Stencil90.rowCoverage69' depends on axioms: [propext, Classical.choice, Quot.sound]

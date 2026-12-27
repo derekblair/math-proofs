@@ -1,0 +1,2 @@
+'StencilPSD.binary_block_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StencilPSD.binary_injective_implies_block' depends on axioms: [propext, Classical.choice, Quot.sound]

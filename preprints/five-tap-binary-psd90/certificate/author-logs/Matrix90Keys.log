@@ -1,0 +1,7 @@
+'Stencil90.allKeys_eq' depends on axioms: [propext]
+'Stencil90.allKeys_ok' depends on axioms: [propext]
+'Stencil90.key_all' depends on axioms: [propext, Quot.sound]
+'Stencil90.forward_all' depends on axioms: [propext, Quot.sound]
+'Stencil90.nodup_all' depends on axioms: [propext, Quot.sound]
+'Stencil90.witness_all' depends on axioms: [propext, Quot.sound]
+'Stencil90.unique_all' depends on axioms: [propext, Quot.sound]
