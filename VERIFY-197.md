@@ -47,6 +47,132 @@ and 220 axiom queries. Including `URMClassProjection` gives 40 and
 The four earlier log findings remain open until a fresh bakkie
 build reports the actual axiom sets.
 
+### Collecting and reusing stored representatives
+
+**PARTIAL. Lean UNVERIFIED.** The source and paper checkpoints
+through `9a2d961af5f123a00066d91d1e2ba376caa3261a` are on
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+
+* [Insertion](research/reports/2026-11-29-general-urm-treewidth/URMTableInsert.lean)
+  takes bits for both the query and the table. The first matching
+  record and its suffix are shared. A miss at the stop writes the
+  new marked record before it. Each skipped record is copied once.
+  The result retains arbitrary trailing bits and the list version's
+  exact comparison gate count.
+* [The raw stack](research/reports/2026-11-29-general-urm-treewidth/URMTableStack.lean)
+  receives marked records in emission order. Its drain renders a
+  canonical key directly from each fetched payload. It implements
+  the right fold even with earlier work still on the stack. The
+  separate description for the linker retains every repetition.
+* [Collection](research/reports/2026-11-29-general-urm-treewidth/URMTableCollection.lean)
+  on $r$ raw records making $p$ comparisons uses at most
+  $1+2r+p\le 4\cdot 2^{2A}$ positions. One covers the two initial
+  stop writes and final raw stop read. A record gets a push and
+  pop plus space for a possible end insertion. Each comparison
+  gets a read and at most one rewrite. A position allows
+  $2(K_b+1)$ transfers and $6b+4$ tests, including the equality
+  decision. Canonicalization and comparison gates are already
+  in the earlier producer cost.
+* [At every boundary between pops](research/reports/2026-11-29-general-urm-treewidth/URMTableSpace.lean)
+  the two logical lists together use at most $2+S^2C(1+K_b)$ bits.
+  After processing a suffix the stack holds the reversed prefix.
+  The table occupies at most the marked length of that suffix
+  including a stop. The result excludes temporary copies during
+  a probe, call frames and the linker script.
+* [The child interface](research/reports/2026-11-29-general-urm-treewidth/URMTableStore.lean)
+  passes the stored bits with a prefix proof. A parent reads those
+  bits directly. A join reads the same right table once per left
+  key. For reads or control tests the extra cost remains
+  $F(X)+|X|F(Y)$. There is no fresh table write per parent scan.
+* [The producer](research/reports/2026-11-29-general-urm-treewidth/URMForestProducer.lean)
+  preserves the encoded representatives, description, gate charge
+  and visits. The [input bound](research/reports/2026-11-29-general-urm-treewidth/URMForestInput.lean)
+  uses $4D(2^A+2^{2A})$ positions for child scans and collection.
+  It uses the actual decoded node count on general strings and
+  the supplied node count on valid named inputs. The two factors
+  enter the [uniform estimates](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  separately, within the same exponent for either walk.
+
+| Pushed checkpoints | Work |
+|---|---|
+| `61f88a121` | First inspection of the rank-loss chain |
+| `fe78e39ee`, `416f6b5d4` | Bit insertion, raw stack and collection costs |
+| `0ca39fc3d` | Stored child interface, producer and both walk bounds |
+| `28f1b9ca2` | Stack, insertion, stored child and linked program replay |
+| `ec72c47e0`, `33ae99b2d` | [TeX](preprints/general-urm-treewidth/paper.tex), [forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) |
+| `9a2d961af` | Simultaneous length at pop boundaries, tests and corresponding text |
+
+### Evidence on xanthe
+
+All 40 Python programs in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed individually with Python 3.14.4 and `-B`. I repeated affected
+replays after changing the producer and the boundary checks. The
+shell driver received a syntax check only.
+
+The [table audit](research/reports/2026-11-29-general-urm-treewidth/urm-table-scan-audit.py)
+checked 23,058 insertions including 17,136 hits over all 63 suffixes
+through length five. The expected first hit or stop determined
+reads, writes, decisions and comparison gates. The 370 complete
+stack examples checked 2,026 boundaries, including 748 strict
+decreases. The earlier 3,213 scans of 5,481 rows and 1,008 paired
+checks also passed.
+
+The [combined replay](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py)
+used the stored tables to drive the groups in both orders. All
+129 tables per order agreed with list collection. The 2,042 raw
+rows gave 1,983 new keys and 59 hits. Across 2,171 boundaries
+the lengths fell on the hits and stayed constant on each other
+pop. Each order made 133 child scans of 2,164 rows. The 21 left
+rows at joins triggered 21 right scans.
+
+| Model charge per order | Reads | Writes | Control tests |
+|---|---:|---:|---:|
+| Code loops and untagged records | 989,538 | 989,538 | 117,149 |
+| Child scans | 85,366 | 0 | 8,329 |
+| Raw stacks | 81,499 | 81,499 | 7,894 |
+| Table insertion, array | 4,169,710 | 4,245,776 | 431,939 |
+| Table insertion, gap | 4,171,176 | 4,247,242 | 432,009 |
+| Total, array | 5,326,113 | 5,316,813 | 565,311 |
+| Total, gap | 5,327,579 | 5,318,279 | 565,381 |
+
+Only one insertion line enters each total. Array order made
+81,978 comparisons for 7,337,904 gates. Gap order made 81,990
+for 7,339,044. Each matched the list collector node by node.
+Both used 183,277,032 generation, admission and trial gates.
+All 66,436 trial price comparisons passed. All 2,535,957 linked
+bits matched the respective reference. Canonicalization and linking
+are shared. Python materializes suffixes that the model shares.
+
+The driver lists all 435 local Lean modules exactly once in import
+order. All 2,065 previous axiom query names remain among the 2,095
+distinct names. The five new modules contribute 28 queries and
+the modified files add two net names. The source scan above was
+clear across the dossier. Static checks covered theorem queries
+and delimiters in the ten changed Lean files, Python syntax,
+relative links, whitespace, TeX braces and environment nesting.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** No Lean, builds, installations or
+PDF rendering ran on xanthe. On bakkie record the exact head, use
+one fresh build per worktree with trust zero and `-M 49152`, check
+successful exit and zero `sorryAx`, and inspect every axiom set
+for containment in `propext`, `Classical.choice` and `Quot.sound`.
+Include the four rank-loss declarations, `projected_mass`,
+`place_eq`, `gather_eq`, `gather_bound`, `boundary_space`,
+`readStore_pair`, `close_bound`, `build_eq`, `build_bound`,
+`prepare_bounds`, `scan_solver` and both uniform estimates.
+Kernel replay and the coordinator [PDF rebuild](preprints/general-urm-treewidth/paper.pdf)
+are pending. The inherited PDF SHA-256 is
+`115f02a1ea3886c59dac1066a8755fede05f6426615d5b23ad0c65c1859dec37`.
+
+The full bit-time theorem remains written only. Access to the raw
+emissions before pushing, shared suffixes and restarts in memory,
+other storage and call stacks, circuit construction for decoded
+dimensions, wiring, fan-out, remaining constants, input routing
+and other control still require bit implementations and bounds.
+A unit per candidate visit remains.
+
 ## Successor from 483efbd1c9dc (math-formalize37-197)
 
 **PARTIAL. Lean UNVERIFIED.** The clean worktree and the fetched
