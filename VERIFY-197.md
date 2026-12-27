@@ -10,6 +10,32 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 483efbd1c9dc (math-formalize37-197)
+
+**PARTIAL. Lean UNVERIFIED.** The clean worktree and the fetched
+PR branch agreed at `483efbd1c9dcac3bf9fb78adcd49a6e204bbf87c`.
+The fast-forward made no change.
+
+### Rank-loss inspection before the increment
+
+I compared [the four proofs](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+with `0ef35cf60596` and rechecked their local import closure and
+the use of both conclusions in [projected_mass](research/reports/2026-11-29-general-urm-treewidth/URMClassProjection.lean).
+
+| Declaration | Source check |
+|---|---|
+| `indexed_count` | After symmetry the bijection starts at the unindexed image. On a witness its strict lower count over all tokens reduces to `indexRank`. Order reflection in both directions proves injectivity, including repeated witnesses. |
+| `row_count` | The active subtype and the emitted occurrence indices give exactly the domain used by `pin_values`. The last row projection uses the same rank function. |
+| `entry_loss` | The old and final terminal images agree. The occurrence image lies in the full one, so the set difference in `charge` has the required cardinality and subtraction cannot underflow. |
+| `combine_loss` | Sorting and mapping the union in `exposed_values` counts distinct values once. Elimination of the outer map gives the resize and the inner map supplies the compression to `entry_loss`. The resulting bound and sign feed `cell_payment` and `chain_mass`. |
+
+The local closure has 39 files and 220 axiom queries through
+`URMRankLoss`, or 40 and 224 including `URMClassProjection`. All
+40 match `4f1c64c3f`. A whole-word scan for `sorry`, `sorryAx`,
+`admit`, `native_decide` and `axiom` was clear. I found no further
+source defect. The four earlier axiom reports remain pending a
+fresh build and inspection of the actual axiom sets on bakkie.
+
 ## Successor from ad2a924b35a9 (math-formalize36-197)
 
 **PARTIAL. Lean UNVERIFIED.** The initial clean checkout and the
