@@ -1,4 +1,4 @@
-# PR 197 verification, updated 26 December 2026
+# PR 197 verification, updated 27 December 2026
 
 **PARTIAL.** The starting head was `831441d671e54197eec6c94b83e96ee97e0da404`.
 It contained two Markdown reports, seven Lean files, six Python programs
@@ -9,6 +9,114 @@ The new proofs use that development. The [paper](preprints/general-urm-treewidth
 and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
+
+## Successor from 07178a3ea980 (math-formalize26-197)
+
+**PARTIAL. Lean UNVERIFIED. TeX updated, PDF pending coordinator build.**
+The clean xanthe worktree started at
+`618441f27a26419a610f1f119afd9eaa0fce5d35`. It fetched the PR branch
+and fast-forwarded to the coordinator's PDF-only commit
+`07178a3ea9806cf0ac8374f6a0ea8cfb8807b9de` before editing.
+The checkpoints went to `research/general-urm-treewidth-ethtight`
+on [draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+No Lean command, installation, build or PDF render ran on xanthe.
+
+### First repair
+
+The coordinator reported `check_rc=1` at `618441f27a26` in
+`bakkie:~/projects/math/verify-20261226k/197.log`. The previous
+`Trace.inflate` error had cleared. An unsolved goal at
+[URMNumberedSafe.lean](research/reports/2026-11-29-general-urm-treewidth/URMNumberedSafe.lean)
+line 118 accompanied one `sorryAx` in the dependency report for
+`URMForestLift.Reduction.Summary.Bits.Edge.full_iff`.
+
+The first push `13a170f35` leaves the statement unchanged. In
+the exterior score case the only index of type `Fin 1` is zero.
+After substitution the semantic side reduces to the rational
+score of the new edge. Applying [rational](research/reports/2026-11-29-general-urm-treewidth/URMNumbering.lean)
+to the reverse of [score_new](research/reports/2026-11-29-general-urm-treewidth/URMEdge.lean)
+gives the required equality. This is a repair by inspection.
+The diagnostic and axiom dependency require a fresh check.
+
+### New draft results and scope
+
+* [Linker.assemble_spec](research/reports/2026-11-29-general-urm-treewidth/URMLinkTree.lean)
+  identifies the ordered rows and every instruction of the
+  binary traversal. It takes [raw payloads and grouped local actions](research/reports/2026-11-29-general-urm-treewidth/URMLinkScript.lean).
+  The only actions are fixed values, skips and takes. The traversal
+  constructs register numbers, keeps the left table while writing
+  the right subtree and links operands at the time of use.
+* [Linker.produce_spec](research/reports/2026-11-29-general-urm-treewidth/URMLinkRoot.lean)
+  includes the last lookup, the final pin and all counter words.
+  The [selector pass](research/reports/2026-11-29-general-urm-treewidth/URMLinkTags.lean)
+  uses those words as its register bank. For $r$ records the new
+  gate count is $(2r+1)(7\eta+1)+5\eta r$. The
+  [stream comparison](research/reports/2026-11-29-general-urm-treewidth/URMLinkStreams.lean)
+  recovers the earlier tape, inputs and masks.
+  [Linker.linked_solver](research/reports/2026-11-29-general-urm-treewidth/URMLinkTotal.lean)
+  transfers the optimum, size histogram and inverse laws with the
+  same validity, weight and subset hypotheses.
+* [Template.parse_spec](research/reports/2026-11-29-general-urm-treewidth/URMLinkReader.lean)
+  consumes a complete description and preserves any suffix.
+  [Template.tape_bound](research/reports/2026-11-29-general-urm-treewidth/URMLinkSize.lean)
+  includes both levels of grouping at a join, even for empty groups.
+  [Template.replay_bounds](research/reports/2026-11-29-general-urm-treewidth/URMLinkReplay.lean)
+  counts one read of this description, assembly and one index walk
+  with its initial solve. The new charges need only the single
+  attempt factor $2^A$. The [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+  derives the bound and explains where prior charges enter.
+
+The reader assumes the reference encoding and supplied dimensions.
+The work to generate the raw branch descriptions and remaining fixed
+arrays, and the bit costs of control, storage and wire access, remain
+open. The complete bit-time theorem is still a written argument.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `13a170f35` | Exterior score repair first |
+| `26b2b9558`, `5bd3eed97` | Binary counter, address conversion, local writes and first-hit scans |
+| `ee6fba083`, `9e4464862` | Tree traversal, root and register bank |
+| `da16c537c` | Streams, solver and walk costs |
+| `43d42d45e`, `ec42a2539` | Branch reader, size bound and replay through indexing |
+| `46d574412`, `408b60796`, `1b5a1abb1` | Paper, both reports and proof review |
+
+### Local evidence and coordinator handoff
+
+All 29 Python audits in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed individually with Python 3.14.4 and `-B`. The
+[new audit](research/reports/2026-11-29-general-urm-treewidth/urm-link-audit.py)
+also passed again after adding the branch reader.
+
+| Finite check | Observations |
+|---|---|
+| Address arithmetic | 45,382 links and 297 increments through 1,024 bits. Equal, future and out-of-width enabled sources were disabled. |
+| Branch input | 13 trees, 129 nodes, 152,043 bits and 2,042 actions. The 2,143 child groups included 669 empty groups. All appended suffixes were intact. |
+| Register assembly | 1,983 rows, 984 skips, 2,056 products, 59 competitions, 6,211 operands and 2,029 nonlocal reads. All 2,535,957 program bits agreed. |
+| Gate counts | 40,276,834 link and counter gates, 7,339,603 comparison gates over 82,003 probes. |
+| Inherited checks | 267,020 routing probes, 6,532 index round trips, 450,582 register comparisons and 27,386 raw canonicalization inputs. |
+
+The new replay uses canonical Python keys as payload examples.
+It shares normalization, transitions, literal conventions, selector
+and gate routines. It checks framing and register arithmetic on
+fixtures. It does not validate a raw branch producer.
+
+Shell syntax, import order, whitespace, local links and TeX delimiter
+and environment checks passed. All 316 Lean files appear once in
+the driver. The 18 new modules have 69 theorems with corresponding
+axiom queries. The dossier has 1,506 queries and no whole-word
+`sorry`, `sorryAx`, `admit`, `native_decide` or `axiom` in Lean source.
+Static checks cannot establish elaboration or kernel acceptance.
+
+On bakkie record the exact revision and complete log of a fresh
+`bash check.sh /path/to/math-proofs/lean` from the dossier.
+Inspect `Edge.full_iff` first, then continue through `URMLinkReplay`
+and `URMBestOracle`. Require exit zero, trust zero, kernel replay,
+no placeholders or `sorryAx`, and only `propext`, `Classical.choice`
+and `Quot.sound` as dependencies. Rebuild and inspect the
+[updated TeX](preprints/general-urm-treewidth/paper.tex)
+separately. The inherited 40-page [PDF](preprints/general-urm-treewidth/paper.pdf)
+is unchanged at SHA-256
+`f3626e58d65e438281b52bd374d03eb17177fea198d0344ccc2ffe192cebe5fa`.
 
 ## Successor from 89dc2fe545ca (math-formalize25-197)
 
