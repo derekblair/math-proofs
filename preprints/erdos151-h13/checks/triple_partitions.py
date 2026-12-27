@@ -54,11 +54,12 @@ def degrees():
 
 def blocks():
     # Enumerate all labelled graphs up to order five, not just bipartite ones.
-    totals, maxima = [], [0]
+    visited, totals, maxima = 0, [], [0]
     for n in range(1, 6):
         pairs = list(combinations(range(n), 2))
         masses = []
         for mask in range(1 << len(pairs)):
+            visited += 1
             adj = [0]*n
             for i, (a, b) in enumerate(pairs):
                 if mask >> i & 1:
@@ -70,6 +71,7 @@ def blocks():
         totals.append(len(masses))
         maxima.append(max(masses))
         assert 3*max(masses)+8 <= 8*n
+    assert visited == 1099
     assert totals == [1, 2, 7, 41, 378] and maxima[1:] == [0, 2, 4, 8, 10]
     for a, b, c in product(range(1, 6), repeat=3):
         if a+b+c == 7:
@@ -80,7 +82,9 @@ def blocks():
     marks = frozenset(range(6))
     parts = [(side, marks-side) for side in map(frozenset, combinations(marks, 3)) if 0 in side]
     assert len(parts) == 10
-    for left, right in combinations(parts, 2):
+    pairs = list(combinations(parts, 2))
+    assert len(pairs) == 45
+    for left, right in pairs:
         # Compute the row support directly from every allowed label.
         labels = {s for side in left+right for r in range(1, 4) for s in combinations(side, r)}
         supports = [set().union(*(s for s in labels if i in s)) for i in marks]
@@ -89,7 +93,7 @@ def blocks():
     for r in (7, 8):
         sizes = (v for v in product(range(1, 5), repeat=4) if sum(v) == r)
         assert max(sum(cutoff[6-k]-1 for k in v) for v in sizes) == 84-4*r
-    print('small graphs', totals, 'ordered maxima', maxima[1:], 'partition pairs', 45)
+    print('small graphs', totals, 'ordered maxima', maxima[1:], 'partition pairs', len(pairs))
 
 
 def blank_budget():
@@ -111,6 +115,11 @@ def blank_budget():
     assert counts == [24, 84, 135, 150] and peaks == [6, 8, 10, 10]
     assert tight == {(7, 18, 16)}
     print('private group and blank mass cases', counts, 'max contacts', peaks)
+
+
+def external_pass(row):
+    t, p, s = row
+    return t != 8 or p < 15 or (p == 15 and s >= 42)
 
 
 def census():
@@ -152,7 +161,8 @@ def census():
         assert removed <= old and new == old-removed
         before.append(len(old))
         after.append(len(new))
-        external.append(sum(t != 8 or p < 15 or (p == 15 and s >= 42) for t, p, s in new))
+        assert sum(not external_pass(r) for r in removed) == int(e <= 127)
+        external.append(sum(map(external_pass, new)))
     assert before == [449, 424, 321, 207, 96] and sum(before) == 1497
     assert after == [421, 408, 321, 207, 96] and sum(after) == 1453
     assert external == [417, 402, 316, 205, 96] and sum(external) == 1436
