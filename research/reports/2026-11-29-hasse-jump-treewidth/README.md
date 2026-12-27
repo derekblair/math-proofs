@@ -409,3 +409,18 @@ The direct assignment count enumerates subsets of the declared variables. The gr
 For width one a full clique has $k$ slot certificates with two free digits and $k+1$ gap certificates with one free digit. The unpadded multiplicity per satisfying set is therefore $(n+1)^{3k+1}$. The full matrix checks compare that formula with an independent count.
 
 **PARTIAL and UNVERIFIED.** These runs test the new counting source. They do not compute minimum-jump counts on the resulting large network instances. See [JumpStarFormula](JumpStarFormula.lean), the [proof map](../../../lean/docs/hasse-jump.md#tranche-55-drafts) and the [bakkie handoff](../../../VERIFY-196.md#tranche-55-checks).
+
+## Tranche 56 replays
+
+Run [the thin Hitting Set source replay](jump_thin_sat_replay.py) with `python3 -B jump_thin_sat_replay.py` from this directory. It requires assertions. The [G4 draft](../../../lean/docs/hasse-jump.md#tranche-56-drafts) and [paper](../../../preprints/hasse-jump-treewidth/paper.tex) use the hypothesis that Boolean 3-SAT on $n$ variables and $m$ clauses has no $2^{o(n)}(n+m+1)^{O(1)}$ algorithm in the chosen model.
+
+| Finite comparison | Result |
+|---|---|
+| Zero through three columns, one through three possible values | The replay tried 629 grid words across the cut vectors. Their test outcomes after imposing all compulsory columns agreed as a set with those of direct assignments, including absent and out-of-range requests. |
+| Copy constraints alone | Testing 252,720 triples for blocks 0 and 7 and bit lengths one through four left exactly the triples $(3u,3u+1,3u+2)$. |
+| Actual dimensions for zero through three variables | All 371,293 cut words yielded 6,188 distinct multisets. The copy tests allowed 16 layouts of the four one-bit blocks. All 210,750 formulas agreed with direct evaluation, including 192,248 satisfiable cases. |
+| Block sizes and variable boundaries | For each $0\le n\le4096$ the division scan agreed with the first strict capacity and satisfied the size inequalities. The replay checked 12,258 literal probes around the changes at 4, 32 and 192 variables. |
+
+The formula check includes all lists of zero to three literals over the signed variables plus one illegal variable and one illegal sign, and a control with an ignored fourth literal. It tests zero to two clauses up to reordering, allowing duplicates. It groups cut words by their sorted values and uses the compulsory-column permutation property. It exhausts the local triples for each block, joins the survivors, and checks actual grid cells with representative hitting words. Only the tiny grids exhaust all hitting words. Two negative controls demonstrate incompatible requests without the compulsory columns or without synchronization.
+
+**PARTIAL and UNVERIFIED.** These are finite tests of the source reduction. The time bounds and implications from ETH require Lean verification on bakkie. See the [handoff](../../../VERIFY-196.md#tranche-56-checks).
