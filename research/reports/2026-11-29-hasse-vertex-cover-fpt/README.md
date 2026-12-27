@@ -206,10 +206,11 @@ claimed.
 
 ## Formalization status
 
-**Tranche 50 is PARTIAL, UNVERIFIED.** The [new clock](#time-outside-interpolation)
-proposes least fuel budgets for both stack programs from the input
-alone. A full Lean build, certification of the numerical predictions,
-a literal interpolation run through halt and the paper rebuild are pending.
+**Tranche 51 is PARTIAL, UNVERIFIED.** The [antichain calculation](#antichain-times)
+proposes the two fuel thresholds using scalar arithmetic on the label
+count. The [one-edge predictions](#one-edge-and-isolated-labels) still
+depend on numerical hypotheses. The full Lean build, a literal run of
+the original interpolation through halt and the paper rebuild are pending.
 
 - `HasseGapReconstruction.lean` proves that assembled allowed gap lists are
   full linear extensions, the block recovery and prefix-slot reconstruction
@@ -464,7 +465,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 50 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 51 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -1054,6 +1055,68 @@ examples. Eight further inputs matched literal adaptive halts and
 one-tick-short failures. The [verification record](../../../VERIFY-187.md#tranche-50-time-outside-interpolation)
 separates these results from the pending Lean checks and from the
 unobserved full interpolation runs.
+
+### Antichain times
+
+**Tranche 51 is PARTIAL, UNVERIFIED.** With an empty greedy core, all
+comparisons fail. The [descending scan](HasseZeroCover.lean) still
+queries all $n^2$ addresses. The sole tuple has census $[n]$.
+Including weighting, addition and the TM2 protocol, the [outside time](HasseZeroOutside.lean)
+satisfies
+
+$$2O=4n^5+5n^4+67n^3+84n^2+274n+314.$$
+
+The adaptive controller adds $3(n^2+1)+8$ transitions. The original
+controller constructs $G=n+49$ points and uses pair width
+$W=8(66283(n+1))^3$. With zero inactive columns, just one of four
+[row masks](HasseZeroGrid.lean) reaches the tests. Both ways of
+appending a row give the unit determinant, so all points survive.
+The [grid time](HasseZeroGridCost.lean) is $4n^3+688n^2+39572n+758147$.
+At point $t$ the [two-slot solve](HasseZeroSolver.lean) costs
+
+$$4W^2+76W+89+n(16W^2+166W+154)+(9W+15)t.$$
+
+Both operands of that division are nonnegative. Summing needs only
+$G$ and $G(G+1)/2$. The final reconstruction divides two negative
+integers precisely when $\binom G2$ is odd. This accounts for the
+only periodic term in the [expanded time](HasseAntichainPolynomial.lean).
+For $C=8\cdot66283^3$, the paired time has leading term $20C^2n^8$
+and a surcharge of $4(W+1)$ at residues 1 and 2 modulo 4. The
+adaptive time has leading term $2n^5$.
+
+The [proposed TM2 theorem](HasseAntichainClock.lean) specifies both
+the least fuel and the output encoding of $n!$. The [six cases](HasseAntichainNumbers.lean)
+from zero through five labels have no numerical hypotheses. The
+[Python comparison](check_empty_clock.py) checks the polynomial
+coefficients, the original-width arithmetic and short-width assemblies.
+Only the adaptive runs reach literal halt in that comparison.
+
+### One edge and isolated labels
+
+**PARTIAL, UNVERIFIED.** For a two-label core $G=n+60555265$.
+The [sign test](HasseMinorSigns.lean) keeps each appended row last.
+For an order-$d$ minor $f$, the row consists of $f(21)\ne0$ and
+$f(21)\Delta^j f(21)\ge0$ for $0\le j\le d$. The entries are affine
+in the point, so the next difference vanishes identically.
+
+The [Python calculation](check_grid_signs.py) checked 26,025 visits at
+each point from 1 to 28. Six rows fail at 20 and every row passes at
+21. There are 159,595 negative visits through 20 and 7,926 at 21.
+Given these [finite hypotheses](HasseEdgeSigns.lean), the negative
+count is $7926G+1075$. Widening the old words costs eleven times
+this count. All five zero visits occur at 1, leaving the proposed
+[node list](HasseEdgeNodes.lean) $2,\ldots,G$. Its length and sum
+determine the [shared charges](HasseEdgeShared.lean) outside the grid.
+
+The [controller calculation](HasseEdgeController.lean) uses the four
+trial words and the partial census for the sole accepted order.
+For $m=n-3$ the [pointwise hypothesis](HasseEdgeReduction.lean) asks
+for a base price $b$ at points 2 and 4 and an extra $384m(W+1)$
+at every other retained point, with $W$ the pair width. The [four
+conditional statements](HasseEdgePredictions.lean) give both fuel
+thresholds under the sign, grid and pointwise hypotheses. The adaptive
+time adds eleven transitions. The [verification record](../../../VERIFY-187.md#tranche-51-numerical-fuel-thresholds)
+lists the remaining proof obligations and the scope of the checks.
 
 ## Near-optimal jump score histograms
 
