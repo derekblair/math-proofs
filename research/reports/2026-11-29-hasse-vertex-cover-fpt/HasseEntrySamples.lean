@@ -30,7 +30,8 @@ theorem two_record (I : Input) (h : (Exec.core I).length = 0) (j i : ℕ)
   rw [twoRecords, List.map_reverse, List.reverse_reverse, List.getD_eq_getElem _ _ len,
     List.getElem_map, ← node]
   change twoSample I.n (Reader.sample I i) = numerator I j (Reader.sample I i)
-  rw [twoSample, empty_numerator I j _ order mem, Int.mul_ediv_cancel _ (by positivity)]
+  have nz : (I.n.factorial : ℤ) ≠ 0 := by positivity
+  rw [twoSample, empty_numerator I j _ order mem, Int.mul_ediv_cancel _ nz]
 
 def entryPair (n : ℕ) (ts : List ℕ) : ℤ × ℤ :=
   let t := fun i => ts.getD i 0
