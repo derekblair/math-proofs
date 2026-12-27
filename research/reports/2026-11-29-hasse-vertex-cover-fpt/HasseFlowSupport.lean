@@ -61,4 +61,47 @@ theorem Flow.avoids_of_onStacks (off : ok A = false) (p : Flow K)
     simp only [Flow.onStacks, Bool.and_eq_true, decide_eq_true_eq] at h
     exact ⟨fun i => Code.avoids_of_onStacks off (r i) (h.1 i), fun e => ih e (h.2 e)⟩
 
+/-- An observer can discard the entire complement of the support.
+Frame one register at a time, retaining the final supported contents
+as well as the clock. -/
+theorem Runs.onStacks [Fintype K] {p : Flow K} {s t : Store K} {n : ℕ}
+    (run : Runs p s t n) (support : p.onStacks ok = true) (u : Store K)
+    (same : ∀ i, ok i = true → u i = s i) :
+    ∃ v, Runs p u v n ∧ ∀ i, ok i = true → v i = t i := by
+  have changeOn (f : Finset K) : ∀ y : Store K,
+      (∀ i, i ∉ f → y i = s i) → (∀ i, ok i = true → y i = s i) →
+      ∃ v, Runs p y v n ∧ ∀ i, ok i = true → v i = t i := by
+    induction f using Finset.induction_on with
+    | empty =>
+      intro y outside _
+      have eq : y = s := funext fun i => outside i (by simp)
+      rw [eq]
+      exact ⟨t, run, fun _ _ => rfl⟩
+    | @insert a f _ ih =>
+      intro y outside agree
+      by_cases ha : ok a = true
+      · refine ih y (fun i hi => ?_) agree
+        by_cases e : i = a
+        · subst i
+          exact agree a ha
+        · exact outside i (by simp [hi, e])
+      have off : ok a = false := by
+        cases h : ok a with
+        | false => rfl
+        | true => exact (ha h).elim
+      have keep (i : K) (hi : ok i = true) : i ≠ a := fun e => ha (e ▸ hi)
+      obtain ⟨v, steps, final⟩ := ih (Function.update y a (s a)) (by
+        intro i hi
+        by_cases e : i = a
+        · subst i
+          exact Function.update_self _ _ _
+        · rw [Function.update_of_ne e]
+          exact outside i (by simp [hi, e]))
+        (fun i hi => (Function.update_of_ne (keep i hi) _ _).trans (agree i hi))
+      have framed := (steps.frame (Flow.avoids_of_onStacks off p support) (y a)).1
+      rw [Function.update_idem, Function.update_eq_self] at framed
+      refine ⟨_, framed, fun i hi => ?_⟩
+      rw [Function.update_of_ne (keep i hi), final i hi]
+  exact changeOn Finset.univ u (by simp) same
+
 end HasseCounting.Stack

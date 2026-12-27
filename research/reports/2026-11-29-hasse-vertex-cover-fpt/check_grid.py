@@ -21,6 +21,10 @@ from check_width import primitive
 
 def check_source():
     for module, name, expected in [
+        ("GridFilter", "gridRoundTicks", "(c*M*(25*(W+1)+23)+2) + m + 2 + (failures+1)"),
+        ("GridFilter", "filterTicks", "(3*(c*M*(W+1))+3) + "
+         "((∑ j ∈ Finset.range G, (gridRoundTicks M c W (m j) (failures j) + 1)) + G + 2) + "
+         "(c*M*(W+1)+1)"),
         ("GridFilter", "filter", ".seq (copyWord (g .Dt) (g (.minor .Ptab)) (g (.minor .T)) (g .T')) "
          "(.seq (times (g .G) (g .G') (gridRound g)) (dropAll (g (.minor .Ptab))))"),
         ("GridFilter", "gridRound", ".seq (addB g) (.seq (Minor.minors fun x => g (.minor x)) "

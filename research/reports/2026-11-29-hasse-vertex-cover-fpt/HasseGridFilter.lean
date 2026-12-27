@@ -490,25 +490,67 @@ structure Start (M c W G : ℕ) (Dz Bz : ℕ → ℕ → ℤ) (s : Store K) : Pr
   gr : s (g .G) = unary G
   scratch : ∀ x ∈ [Reg.Bt',.Out,.X,.Wd',.T',.G'], s (g x) = []
 
+/-- A timed visit to the original minor program. Only its four input
+stacks may be nonempty among the minor registers. -/
+def MinorVisit (M c W : ℕ) (P : ℕ → ℕ → ℤ) (m : ℕ) : Prop :=
+  m ≤ Minor.minorsCost M c W ∧ ∃ s u,
+    Runs (Minor.minors fun x => g (.minor x)) s u m ∧
+    u (g (.minor .Bad)) = unary (Minor.minorsBad W P c M) ∧
+    s (g (.minor .Mz)) = unary M ∧ s (g (.minor .Cn)) = unary c ∧
+    s (g (.minor (.det .wid))) = unary (W+1) ∧
+    s (g (.minor .Ptab)) = (Minor.pTable M c W P).flatten ∧
+    ∀ x, x ∉ [Minor.Reg.Mz,.Cn,.det .wid,.Ptab] → s (g (.minor x)) = []
+
+def gridRoundTicks (M c W m failures : ℕ) :=
+  (c*M*(25*(W+1)+23)+2) + m + 2 + (failures+1)
+
+def filterTicks (M c W G : ℕ) (m failures : ℕ → ℕ) :=
+  (3*(c*M*(W+1))+3) +
+    ((∑ j ∈ Finset.range G, (gridRoundTicks M c W (m j) (failures j) + 1)) + G + 2) +
+    (c*M*(W+1)+1)
+
+theorem gridRoundTicks_le {M c W m failures : ℕ}
+    (hm : m ≤ Minor.minorsCost M c W) (hf : failures ≤ 2^(c+M)*(M+1)) :
+    gridRoundTicks M c W m failures ≤ gridRoundCost M c W := by
+  unfold gridRoundTicks gridRoundCost
+  omega
+
+theorem filterTicks_le {M c W G : ℕ} {m failures : ℕ → ℕ}
+    (hm : ∀ j < G, m j ≤ Minor.minorsCost M c W) (hf : ∀ j < G, failures j ≤ 2^(c+M)*(M+1)) :
+    filterTicks M c W G m failures ≤ filterCost M c W G := by
+  have bound : (∑ j ∈ Finset.range G, (gridRoundTicks M c W (m j) (failures j) + 1)) ≤
+      ∑ _j ∈ Finset.range G, (gridRoundCost M c W + 1) := by
+    refine Finset.sum_le_sum fun j hj => ?_
+    have lt := Finset.mem_range.mp hj
+    exact Nat.add_le_add_right (gridRoundTicks_le (hm j lt) (hf j lt)) 1
+  rw [Finset.sum_const, Finset.card_range, smul_eq_mul] at bound
+  unfold filterTicks filterCost
+  omega
+
 variable {g}
 
-theorem mark_runs {Z A : K} (n : ℕ) {s : Store K} (hZ : s Z = unary n) :
-    RunsLE (mark Z A) s (s[A ↦ decide (n = 0) :: s A]) 2 := by
+theorem mark_exact {Z A : K} (n : ℕ) {s : Store K} (hZ : s Z = unary n) :
+    Runs (mark Z A) s (s[A ↦ decide (n = 0) :: s A]) 2 := by
   cases n with
   | zero =>
     have e : execute (emptyCode Z) s = (some true,s) := by simp [emptyCode,execute,hZ]
-    exact RunsLE.yes (p := put A true) (q := put A false) e ((put_runs A true s).le le_rfl)
+    exact Runs.yes (p := put A true) (q := put A false) e (put_runs A true s)
   | succ n =>
     have e : execute (emptyCode Z) s = (some false,s) :=
       Minor.emptyCode_ne (by rw [hZ,unary_succ]; exact List.cons_ne_nil _ _)
-    exact RunsLE.no (p := put A true) (q := put A false) e ((put_runs A false s).le le_rfl)
+    exact Runs.no (p := put A true) (q := put A false) e (put_runs A false s)
 
-theorem gridRound_runs (hg : Function.Injective g) {M c W j : ℕ} {Dz Bz : ℕ → ℕ → ℤ}
+theorem mark_runs {Z A : K} (n : ℕ) {s : Store K} (hZ : s Z = unary n) :
+    RunsLE (mark Z A) s (s[A ↦ decide (n = 0) :: s A]) 2 :=
+  (mark_exact (A := A) n hZ).le le_rfl
+
+theorem gridRound_exact (hg : Function.Injective g) {M c W j : ℕ} {Dz Bz : ℕ → ℕ → ℤ}
     {s : Store K} (hs : Between g M c W Bz (Minor.pTable M c W (pt Dz Bz j)) s) :
-    RunsLE (gridRound g) s
+    ∃ m, MinorVisit g M c W (pt Dz Bz (j+1)) m ∧
+      Runs (gridRound g) s
       (s[g (.minor .Ptab) ↦ (Minor.pTable M c W (pt Dz Bz (j+1))).flatten]
         [g .Mask ↦ decide (Minor.minorsBad W (pt Dz Bz (j+1)) c M = 0) :: s (g .Mask)])
-      (gridRoundCost M c W) := by
+      (gridRoundTicks M c W m (Minor.minorsBad W (pt Dz Bz (j+1)) c M)) := by
   have hm : Function.Injective fun x => g (.minor x) := fun a b e => Reg.minor.inj (hg e)
   have ne : ∀ {a b : Reg}, a ≠ b → g a ≠ g b := fun h e => h (hg e)
   have mz := hs.mz
@@ -564,35 +606,52 @@ theorem gridRound_runs (hg : Function.Injective g) {M c W j : ℕ} {Dz Bz : ℕ 
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hx ⊢
     rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl <;> decide
-  have c2 := Minor.minors_runs hm fr h0
+  obtain ⟨m, le, c2⟩ := Minor.minors_runs hm fr h0
   have hb1 : s1 (g (.minor .Bad)) = [] := by
     simp only [s1]
     rw [Function.update_of_ne (ne (by decide))]
     exact hBad
   rw [hb1,List.append_nil] at c2
-  have hnb := minorsBad_le W (pt Dz Bz (j+1)) c M
+  have visit : MinorVisit g M c W (pt Dz Bz (j+1)) m := by
+    refine ⟨le, s1, _, c2, Function.update_self _ _ _, fr.mz, fr.cn, fr.wid, fr.ptab, ?_⟩
+    intro x hx
+    have hx' : x ≠ .Ptab := fun e => hx (by simp [e])
+    simp only [s1]
+    rw [Function.update_of_ne (ne (fun e => hx' (Reg.minor.inj e)))]
+    exact em x hx
+  refine ⟨m, visit, ?_⟩
   obtain ⟨n,hn⟩ : ∃ n, Minor.minorsBad W (pt Dz Bz (j+1)) c M = n := ⟨_,rfl⟩
-  rw [hn] at c2 hnb ⊢
+  rw [hn] at c2 ⊢
   let s2 := s1[g (.minor .Bad) ↦ unary n]
-  have c3 := mark_runs (Z := g (.minor .Bad)) (A := g .Mask) n (s := s2) (by simp [s2])
+  have c3 := mark_exact (Z := g (.minor .Bad)) (A := g .Mask) n (s := s2) (by simp [s2])
   let s3 := s2[g .Mask ↦ decide (n = 0) :: s2 (g .Mask)]
   have c4 := dropAll_eq (A := g (.minor .Bad)) (s := s3) (unary n) (by simp [s3,s2,ne])
-  refine (c1.le le_rfl |>.seq (c2.seq (c3.seq (c4.le le_rfl)))).congr rfl ?_ ?_
+  refine (c1.seq (c2.seq (c3.seq c4))).congr ?_ ?_
   · funext k
     simp only [s3,s2,s1]
     have a1 : g .Mask ≠ g (.minor .Bad) := ne (by decide)
     have a2 : g .Mask ≠ g (.minor .Ptab) := ne (by decide)
     have a3 : g (.minor .Bad) ≠ g (.minor .Ptab) := ne (by decide)
     chain_at k [g (.minor .Ptab),g (.minor .Bad),g .Mask]
-  · simp only [gridRoundCost,length_unary,vals,List.length_map,List.length_range]
+  · simp only [gridRoundTicks,length_unary,vals,List.length_map,List.length_range]
     omega
+
+theorem gridRound_runs (hg : Function.Injective g) {M c W j : ℕ} {Dz Bz : ℕ → ℕ → ℤ}
+    {s : Store K} (hs : Between g M c W Bz (Minor.pTable M c W (pt Dz Bz j)) s) :
+    RunsLE (gridRound g) s
+      (s[g (.minor .Ptab) ↦ (Minor.pTable M c W (pt Dz Bz (j+1))).flatten]
+        [g .Mask ↦ decide (Minor.minorsBad W (pt Dz Bz (j+1)) c M = 0) :: s (g .Mask)])
+      (gridRoundCost M c W) := by
+  obtain ⟨m, visit, run⟩ := gridRound_exact hg hs
+  exact run.le (gridRoundTicks_le visit.1 (minorsBad_le W (pt Dz Bz (j+1)) c M))
 
 /-- The grid filter pushes the pass bit of every grid point `1` to `G`, the last on top,
 and restores every other stack. -/
-theorem filter_runs (hg : Function.Injective g) {M c W G : ℕ} {Dz Bz : ℕ → ℕ → ℤ}
+theorem filter_exact (hg : Function.Injective g) {M c W G : ℕ} {Dz Bz : ℕ → ℕ → ℤ}
     {s : Store K} (hs : Start g M c W G Dz Bz s) :
-    RunsLE (filter g) s (s[g .Mask ↦ maskBits W Dz Bz c M G ++ s (g .Mask)])
-      (filterCost M c W G) := by
+    ∃ m : ℕ → ℕ, (∀ j < G, MinorVisit g M c W (pt Dz Bz (j+1)) (m j)) ∧
+      Runs (filter g) s (s[g .Mask ↦ maskBits W Dz Bz c M G ++ s (g .Mask)])
+      (filterTicks M c W G m (fun j => Minor.minorsBad W (pt Dz Bz (j+1)) c M)) := by
   have ne : ∀ {a b : Reg}, a ≠ b → g a ≠ g b := fun h e => h (hg e)
   have sc := hs.scratch
   simp only [List.mem_cons,List.not_mem_nil,or_false,forall_eq_or_imp,forall_eq] at sc
@@ -620,8 +679,10 @@ theorem filter_runs (hg : Function.Injective g) {M c W G : ℕ} {Dz Bz : ℕ →
     have a6 : g .G' ≠ g .G := ne (by decide)
     have e1 := hs.gr
     chain_at k [g (.minor .Ptab),g .Mask,g .G,g .G']
-  have body : ∀ j < G, RunsLE (gridRound g)
-      ((S j)[g .G ↦ unary (G-j-1)][g .G' ↦ unary (j+1)]) (S (j+1)) (gridRoundCost M c W) := by
+  let bad := fun j => Minor.minorsBad W (pt Dz Bz (j+1)) c M
+  have body : ∀ j < G, ∃ m, MinorVisit g M c W (pt Dz Bz (j+1)) m ∧
+      Runs (gridRound g)
+      ((S j)[g .G ↦ unary (G-j-1)][g .G' ↦ unary (j+1)]) (S (j+1)) (gridRoundTicks M c W m (bad j)) := by
     intro j hj
     let t := (S j)[g .G ↦ unary (G-j-1)][g .G' ↦ unary (j+1)]
     have bw : Between g M c W Bz (Minor.pTable M c W (pt Dz Bz j)) t := by
@@ -646,8 +707,8 @@ theorem filter_runs (hg : Function.Injective g) {M c W G : ℕ} {Dz Bz : ℕ →
       · intro x hx
         simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
         rcases hx with rfl | rfl | rfl | rfl | rfl <;> simp [t,S,s1, *]
-    have r := gridRound_runs hg bw
-    refine r.congr rfl ?_ le_rfl
+    obtain ⟨m, visit, r⟩ := gridRound_exact hg bw
+    refine ⟨m, visit, r.congr ?_ rfl⟩
     funext k
     simp only [t,S,s1]
     have e1 : maskBits W Dz Bz c M (j+1) =
@@ -662,13 +723,18 @@ theorem filter_runs (hg : Function.Injective g) {M c W G : ℕ} {Dz Bz : ℕ →
     have a6 : g .G' ≠ g .G := ne (by decide)
     rw [e1,e2]
     chain_at k [g (.minor .Ptab),g .Mask,g .G,g .G']
-  have c2 := times_loop (ne (by decide) : g .G ≠ g .G') G S _
-    (fun j hj => by simp [S,ne]) (fun j hj => by simp [S]) body
+  choose time visit run using body
+  let m := fun j => if hj : j < G then time j hj else 0
+  refine ⟨m, fun j hj => by simpa only [m, dif_pos hj] using visit j hj, ?_⟩
+  have c2 := times_loop_exact (ne (by decide) : g .G ≠ g .G') G S
+    (fun j => gridRoundTicks M c W (m j) (bad j)) (p := gridRound g)
+    (fun j _ => by simp [S,ne]) (fun j _ => by simp [S])
+    (fun j hj => by simpa only [m, dif_pos hj] using run j hj)
   rw [hS0] at c2
   let s3 := (S G)[g .G ↦ unary G][g .G' ↦ []]
   have c3 := dropAll_eq (A := g (.minor .Ptab)) (s := s3)
     (Minor.pTable M c W (pt Dz Bz G)).flatten (by simp [s3,S,ne])
-  refine ((c1.le le_rfl).seq (c2.seq (c3.le le_rfl))).congr rfl ?_ ?_
+  refine (c1.seq (c2.seq c3)).congr ?_ ?_
   · funext k
     simp only [s3,S,s1]
     have a1 : g .Mask ≠ g (.minor .Ptab) := ne (by decide)
@@ -679,8 +745,17 @@ theorem filter_runs (hg : Function.Injective g) {M c W G : ℕ} {Dz Bz : ℕ →
     have a6 : g .G' ≠ g .G := ne (by decide)
     have e1 := hs.gr
     chain_at k [g (.minor .Ptab),g .Mask,g .G,g .G']
-  · simp only [filterCost,length_flatten_pTable]
+  · simp only [filterTicks,length_flatten_pTable,bad]
     omega
+
+theorem filter_runs (hg : Function.Injective g) {M c W G : ℕ} {Dz Bz : ℕ → ℕ → ℤ}
+    {s : Store K} (hs : Start g M c W G Dz Bz s) :
+    RunsLE (filter g) s (s[g .Mask ↦ maskBits W Dz Bz c M G ++ s (g .Mask)])
+      (filterCost M c W G) := by
+  obtain ⟨m, visits, run⟩ := filter_exact hg hs
+  exact run.le (filterTicks_le (m := m) (failures := fun j => Minor.minorsBad W (pt Dz Bz (j+1)) c M)
+    (fun j hj => (visits j hj).1)
+    (fun j _ => minorsBad_le W (pt Dz Bz (j+1)) c M))
 
 /-! ### The bits are the executable grid -/
 
