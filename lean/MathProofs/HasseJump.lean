@@ -290,3 +290,8 @@ import MathProofs.HasseJump.AnchorCount
 import MathProofs.HasseJump.AnchorPadding
 import MathProofs.HasseJump.AnchorCost
 import MathProofs.HasseJump.AnchorSize
+import MathProofs.HasseJump.AnchorFiber
+import MathProofs.HasseJump.AnchorItems
+import MathProofs.HasseJump.AnchorLabels
+import MathProofs.HasseJump.AnchorGenerator
+import MathProofs.HasseJump.AnchorTransport
