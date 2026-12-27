@@ -63,8 +63,10 @@ theorem feedback_liftCode (P : PosetCode) (h : P.IsPoset) :
     let v := feedbackNumber (HasseAdj (liftCode P).rel)
     u ≤ v ∧ v ≤ 2*u := by
   have : IsStrictOrder _ P.rel := h
-  dsimp only
-  rw [feedback_relabel (copyE P).symm (copy_adj P)]
-  exact feedback_pairs P.rel
+  have same : feedbackNumber (HasseAdj (liftCode P).rel) =
+      feedbackNumber (PairGraph.lifted P.rel) :=
+    feedback_relabel (copyE P).symm (copy_adj P)
+  have bounds := feedback_pairs P.rel
+  exact ⟨bounds.1.trans (le_of_eq same.symm), (le_of_eq same).trans bounds.2⟩
 
 end HasseJump

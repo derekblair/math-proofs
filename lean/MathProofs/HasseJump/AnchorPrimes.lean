@@ -58,7 +58,8 @@ theorem selected_spec (k : ℕ) {D : ℕ} (pos : 0 < D) :
   intro i j h
   rw [eq i,eq j] at h
   have same : atIndex i = atIndex j := (scan_nodup D (2^k*D)).get_inj_iff.mp h
-  exact Fin.ext (congrArg Fin.val same)
+  have values := congrArg (fun t : Fin xs.length => t.val) same
+  exact Fin.ext values
 
 theorem pts_scan {M : CostModel} : PTS M fun x : ℕ × ℕ => scan x.1 x.2 := by
   have test : PT M fun q : ℕ × ℕ => isPrimeB q.2 && decide (q.1 < q.2) :=

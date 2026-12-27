@@ -39,7 +39,7 @@ def Parsimonious.ofMap (f : P.base.I → Q.base.I)
     Parsimonious M P Q where
   reduction := {
     map := f
-    correct := fun x => show 0 < P.value x ↔ 0 < Q.value (f x) by rw [eq]
+    correct := fun x => iff_of_eq (congrArg (fun n : ℕ => 0 < n) (eq x))
     computable := run
     paramBound := b
     param_le := param
