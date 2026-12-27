@@ -3421,3 +3421,4 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_prediction_5
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_prediction_6
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_outside_prices
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_population

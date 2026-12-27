@@ -25,6 +25,37 @@ private theorem tally_eq (m j : ℕ) (hj : j ≤ (oneEdge m).n) :
       ← Census.digitType_eq digits (by rw [core] <;> rfl) (by decide) hj]
     simp only [tally, List.range_succ, List.foldl_append] <;> rfl
 
+/-- The first two labels have private types. Every isolated label has
+the full gap interval and therefore contributes to the third entry. -/
+theorem edge_population (m : ℕ) :
+    Loop.roundCensus (oneEdge m) 1 = [1,1,m+1,0,0,0,0,0,0,0,0] := by
+  have table : tableAt (oneEdge m) = fun a b => decide (a = 0 ∧ b = 1) := by
+    funext a b
+    unfold tableAt
+    split
+    · rfl
+    · rename_i h
+      change ¬ (a < m+3 ∧ b < m+3) at h
+      exact (decide_eq_false (by omega : ¬ (a = 0 ∧ b = 1))).symm
+  have isolated (i : ℕ) : Census.digitType (oneEdge m) [0,1] (i+2) = 2 := by
+    simp only [Census.digitType, edge_core, table]
+    change Census.typeVal 2
+      (Census.lowScan (fun d => decide (d = i+2)) [0,1] 0 0)
+      (Census.lowScan (fun d => decide (i+2 = 0 ∧ d = 1)) [1,0] 0 0)
+      (Census.lowScan (fun d => decide (d = 0 ∧ i+2 = 1)) [0,1] 0 0) = 2
+    simp [Census.lowScan, Census.typeVal]
+  have step (j : ℕ) : tally m (j+1) = bump (tally m j) (Census.digitType (oneEdge m) [0,1] j) := by
+    simp only [tally, List.range_succ, List.foldl_append] <;> rfl
+  have counts (k : ℕ) : tally m (k+2) = [1,1,k,0,0,0,0,0,0,0,0] := by
+    induction k with
+    | zero => simp only [tally, Census.digitType, edge_core, table] <;> rfl
+    | succ k ih => rw [Nat.succ_add, step, ih, isolated] <;> rfl
+  have word : Loop.tuple (oneEdge m) 1 = [0,1] := by
+    rw [Loop.tuple, Loop.rounds, edge_core] <;> rfl
+  rw [Loop.roundCensus, word, show types (Exec.core (oneEdge m)).length = 11 by
+    rw [edge_core] <;> rfl, ← Census.partialCensus_all, tally_eq m _ le_rfl]
+  exact counts (m+1)
+
 private def edgeCensus (m : ℕ) :=
   let I := oneEdge m
   Census.initCost 2 11 + ((2*I.n+2) +
