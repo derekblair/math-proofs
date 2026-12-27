@@ -10,7 +10,6 @@ def probeSum (f : State b → ℕ) (u : State b) : Rows (State b) R → ℕ
   | (v,_)::xs => f v + if u = v then 0 else probeSum f u xs
 
 def markedSize (v : State b) := (encodeKey v).length+1
-def tagSize (v : State b) := tagChecks (payload v)
 
 theorem equalKey_gates (u v : State b) :
     (equalKey u v).gates = 2*min (encodeKey u).length (encodeKey v).length+1 := by
@@ -28,12 +27,11 @@ theorem place_prices (u : State b) (x : Value R) (xs : Rows (State b) R) :
     let q := (encodeKey u).length
     let p := probes u xs
     let h := probeSum markedSize u xs
-    let t := probeSum tagSize u xs
     let g := scanGates u (xs.map Prod.fst)
     let l := (pack (dst.map Prod.fst)).length
     z.traffic + 2*p + 3*src.length = 4*h + 2*g + 4*q + 3*l ∧
     2*z.control + 2*src.length + 2*xs.length =
-      2*t + 9*p + 4*h + 3*g + 6*(q+1) + 2 + 2*l + 2*dst.length := by
+      5*p + 6*h + g + 6*(q+1) + 2 + 2*l + 2*dst.length := by
   induction xs with
   | nil =>
     simp only [List.map_nil,pack,place_stop,put,List.map_cons,List.length_cons,
@@ -44,11 +42,11 @@ theorem place_prices (u : State b) (x : Value R) (xs : Rows (State b) R) :
     obtain ⟨traffic,control⟩ := ih
     by_cases e : u = v
     · simp only [List.map_cons,pack,place_row,put,probes,probeSum,scanGates,
-        equalKey_iff,if_pos e,markedSize,tagSize,equalKey_gates,
+        equalKey_iff,if_pos e,markedSize,equalKey_gates,
         List.length_cons,List.length_append]
       constructor <;> omega
     · simp only [List.map_cons,pack,place_row,put,probes,probeSum,scanGates,
-        equalKey_iff,if_neg e,markedSize,tagSize,equalKey_gates,
+        equalKey_iff,if_neg e,markedSize,equalKey_gates,
         List.length_cons,List.length_append]
       constructor <;> omega
 

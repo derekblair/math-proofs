@@ -2,7 +2,7 @@ import URMTableSpace
 import URMTableRewind
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
-open KeyBits KeyBits.Canon Linker.Template Linker.Producer
+open KeyBits KeyBits.Canon Linker.Producer
 variable {b : ℕ}
 
 /-- Scratch state after consuming the specified prefix. The caller
@@ -10,10 +10,7 @@ may stop just before a hit or include the successful probe. -/
 def saved (u : State b) : List (State b) → Tally (List Bool) → Tally (List Bool)
   | [], a => a
   | v::vs, a =>
-    let bits := true::encodeKey v
-    let m := min (encodeKey u).length (encodeKey v).length
-    saved u vs (saveRecord a bits (equalKey u v).gates (bits.length+4*m)
-      (tagChecks (payload v)+2+3*(m+1)))
+    saved u vs (probeSpec (encodeKey u) (encodeKey v) [] a).held
 
 theorem seek_skip (u : State b) (vs ws : List (State b)) (miss : u ∉ vs)
     (tail : List Bool) (a : Tally (List Bool)) :
@@ -24,10 +21,9 @@ theorem seek_skip (u : State b) (vs ws : List (State b)) (miss : u ∉ vs)
   | cons v vs ih =>
     have no : (compareBits (encodeKey u) (encodeKey v)).value ≠ true :=
       fun h => miss (List.mem_cons.mpr (.inl ((equalKey_iff u v).mp h)))
-    have enc : (payloadField b).write (payload v) = encodeKey v := rfl
     have rest : u ∉ vs := fun h => miss (List.mem_cons_of_mem _ h)
-    simp only [List.cons_append,pack,List.append_assoc,seek,fetch_key,enc,testQuery_eq,
-      if_neg no,saved,List.length_cons]
+    simp only [List.cons_append,pack,List.append_assoc,seek,probeRecord_key,probeSpec,
+      if_neg no,saved]
     apply ih
     exact rest
 
@@ -38,10 +34,9 @@ theorem saved_space (u : State b) (vs ws : List (State b)) (a : Tally (List Bool
   | nil => rfl
   | cons v vs ih =>
     rw [saved,ih]
-    let m := min (encodeKey u).length (encodeKey v).length
-    have h := save_space a (true::encodeKey v) (pack (vs ++ ws))
-      (equalKey u v).gates ((true::encodeKey v).length+4*m) (tagChecks (payload v)+2+3*(m+1))
-    simpa only [List.cons_append,pack] using h
+    simp only [probeSpec,List.cons_append,pack,List.length_append,List.length_reverse,
+      List.length_cons]
+    omega
 
 /-- At any probe boundary charge the pending raw stack, one marked
 query, all saved bits and the unread representative stack together.
@@ -66,7 +61,7 @@ theorem active_space (m : ℕ) (t : Tree b) (xs ys : List (State b)) (u : State 
   omega
 
 /-- The query reserve also covers each split inside a comparison.
-The table term still reserves the record currently being fetched. -/
+The table term here includes the entire current record. -/
 theorem active_query_space (m : ℕ) (t : Tree b) (xs ys : List (State b)) (u : State b)
     (eq : (xs ++ [u]) ++ ys = rawStates m t) (vs ws : List (State b))
     (rows : vs ++ ws = (distinctRows ys).value) (moved rest : List Bool)

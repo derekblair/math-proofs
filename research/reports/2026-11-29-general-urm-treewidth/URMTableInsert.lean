@@ -19,21 +19,17 @@ theorem place_eq (u : State b) (xs : List (State b)) (tail : List Bool) :
     · simp only [pack,List.cons_append,List.append_assoc,place_row,remember,if_neg h,
         bits,gates] <;> exact ⟨rfl,rfl⟩
 
-/-- Two tests per moved record bit, three per paired query bit.
-The extra position per search pays for setup and termination. -/
-def insertTests (b : ℕ) := decisions b + 1 + (5*(keyWidth b+1)+1)
+/-- Parsing, query availability and table restoration each use one
+test per marked bit. Only the paired query prefix must be restored.
+This same allowance covers setup and termination on a miss. -/
+def insertTests (b : ℕ) := 4*(keyWidth b+1)+2
 
 theorem probe_budget (v : State b) (hv : Good v) (q : ℕ) :
     let d := (encodeKey v).length+1
     let m := min q (encodeKey v).length
     4*d+4*m ≤ transfers b ∧
-    tagChecks (payload v)+2+(2*d+1)+3*(m+1) ≤ insertTests b := by
+    3*d+m+3 ≤ insertTests b := by
   have key := key_length v hv
-  have hn := hv.2.1
-  have hm := hv.2.2.1
-  have tags : tagChecks (payload v)+2 ≤ decisions b+1 := by
-    change v.1+1+(v.2.1+1)+2 ≤ 6*b+3+1
-    omega
   unfold transfers insertTests
   constructor <;> omega
 
@@ -41,6 +37,9 @@ theorem marked_bounds (v : State b) (hv : Good v) :
     4*((encodeKey v).length+1) ≤ transfers b ∧
     tagChecks (payload v)+2+(2*((encodeKey v).length+1)+1) ≤ insertTests b := by
   obtain ⟨bits,tests⟩ := probe_budget v hv 0
+  have tags : tagChecks (payload v) ≤ (encodeKey v).length := by
+    simp only [tagChecks,payload,encodeKey,tag_length]
+    omega
   constructor <;> omega
 
 theorem hit_budget (u : State b) (hu : Good u) :
@@ -59,7 +58,7 @@ theorem place_bound {R : Type} (u : State b) (hu : Good u)
   | nil =>
     have key := key_length u hu
     simp only [List.map_nil,pack,place_stop,List.length_cons,probes,one_mul,
-      transfers,insertTests,decisions]
+      transfers,insertTests]
     constructor <;> omega
   | cons p ps ih =>
     obtain ⟨v,x⟩ := p

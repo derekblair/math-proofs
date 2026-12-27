@@ -15,9 +15,9 @@ theorem gathered_rows (xs : Rows (State b) R) :
   rw [(gather_eq _).1,distinct_spec]
 
 /-- A second way to compute the metered collection costs. Only
-lengths, raw framing, two sums over probed records and the old
-comparison counts are required. No query simulation occurs on the
-right. The constants include the two initial stops. -/
+lengths, raw framing, the total marked length probed and the old
+comparison counts are required. The probed tags need no separate
+sum. The constants include the two initial stops. -/
 theorem gather_prices (xs : Rows (State b) R) :
     let raw := xs.map Prod.fst
     let z := gatherTape raw
@@ -25,11 +25,10 @@ theorem gather_prices (xs : Rows (State b) R) :
     let p := comparisons ys
     let g := collectGates ys
     let h := collectionSum markedSize ys
-    let t := collectionSum tagSize ys
     let r := (pack raw).length
     let l := (pack ((collect ys).map Prod.fst)).length
     z.traffic + 2*p + 4*xs.length + 6 = 6*r + 4*h + 2*g + 3*l ∧
-    2*z.control + 8 = 2*checks raw + 2*t + 9*p + 4*h + 3*g +
+    2*z.control + 8 = 2*checks raw + 5*p + 6*h + g +
       6*r + 2*xs.length + 2*l + 2*(collect ys).length := by
   induction xs with
   | nil =>

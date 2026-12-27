@@ -1,25 +1,22 @@
 import URMTableBuffer
+import URMTableProbe
 import URMProducerTable
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
-open KeyBits KeyBits.Canon Linker.Template Sequential
+open KeyBits KeyBits.Canon
 variable {b : ℕ}
 
-/-- Save the entire fetched record even on a hit. Only the restored
-query returned by the comparator is available to the next step. -/
+/-- Save each bit as it is compared. The next step sees only the
+restored query, the unread tape and the extended scratch stack. -/
 def seek (b : ℕ) : List Bool → List Bool → Tally (List Bool) → Tally (List Bool)
   | key, [], held => putBack held (dropQuery key [])
   | key, false::xs, held => putBack held (installQuery key xs)
   | key, true::xs, held =>
-    let h := (payloadField b).read xs
-    let body := (payloadField b).write h.value
-    let test := testQuery key body
-    let a := saveRecord held (true::body) test.gates (h.reads+1+test.traffic)
-      (tagChecks h.value+2+test.control)
-    if test.value.1 then putBack a (dropQuery test.value.2 h.rest)
-    else seek b test.value.2 h.rest a
+    let z := probeRecord b key xs held
+    if z.hit then putBack z.held (dropQuery z.key z.rest)
+    else seek b z.key z.rest z.held
 termination_by _ xs _ => xs.length
-decreasing_by exact fetch_shorter b xs
+decreasing_by exact probe_shorter b key xs held
 
 theorem seek_under (b : ℕ) (key : List Bool) (older : Tally (List Bool)) (n : ℕ)
     (xs : List Bool) (le : xs.length ≤ n) (held : Tally (List Bool)) :
@@ -36,9 +33,9 @@ theorem seek_under (b : ℕ) (key : List Bool) (older : Tally (List Bool)) (n : 
       cases x with
       | false => simp only [seek,pop_under]
       | true =>
-        have small : ((payloadField b).read xs).rest.length ≤ n :=
-          Nat.le_of_lt_succ ((fetch_shorter b xs).trans_le le)
-        simp only [seek,save_under]
+        have small : (probeRecord b key xs held).rest.length ≤ n :=
+          Nat.le_of_lt_succ ((probe_shorter b key xs held).trans_le le)
+        simp only [seek,probe_under]
         split
         · exact pop_under _ _ _
         · apply ih
@@ -75,22 +72,21 @@ theorem place_row (u v : State b) (tail : List Bool) :
       let d := (encodeKey v).length+1
       let q := (encodeKey u).length
       let m := min q (encodeKey v).length
-      let c := tagChecks (payload v)+2+(2*d+1)+3*(m+1)
+      let c := 3*d+m+3
       if test.value then ⟨true::(encodeKey v ++ tail),test.gates,4*d+4*m+4*q,c+3*(q+1)+1⟩
       else
         let t := place b (encodeKey u) tail
         ⟨true::(encodeKey v ++ t.value),t.gates+test.gates,t.traffic+(4*d+4*m),t.control+c⟩ := by
-  have enc : (payloadField b).write (payload v) = encodeKey v := rfl
   have cmp : compareBits (encodeKey u) (encodeKey v) = equalKey u v := rfl
-  rw [place_start,seek,fetch_key]
-  simp only [enc,testQuery_eq,cmp]
+  rw [place_start,seek,probeRecord_key]
+  simp only [probeSpec,cmp]
   split
-  · simp only [prependSaved,putBack,dropQuery_eq,saveRecord,shiftBits_eq,List.append_nil,
+  · simp only [prependSaved,putBack,dropQuery_eq,shiftBits_eq,List.append_nil,
       List.reverse_reverse,List.reverse_nil,List.nil_append,List.cons_append,
       List.length_reverse,List.length_cons,List.length_nil]
     congr 1 <;> omega
   · rw [seek_eq,place_start]
-    simp only [prependSaved,saveRecord,shiftBits_eq,List.append_nil,List.reverse_reverse,
+    simp only [prependSaved,List.append_nil,List.reverse_reverse,
       List.reverse_nil,List.nil_append,List.cons_append,List.length_reverse,List.length_cons,
       List.length_nil]
     congr 1 <;> omega

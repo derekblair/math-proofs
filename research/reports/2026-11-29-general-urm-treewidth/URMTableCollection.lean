@@ -29,7 +29,7 @@ theorem gather_bound (xs : Rows (State b) R) (h : Sound (mapKeys labelOf xs)) :
   induction xs with
   | nil =>
     simp only [mapKeys,List.map_nil,gather_nil,work,comparisons,List.length_nil,
-      mul_zero,add_zero,one_mul,transfers,keyWidth,insertTests,decisions]
+      mul_zero,add_zero,one_mul,transfers,keyWidth,insertTests]
     constructor <;> omega
   | cons p ps ih =>
     obtain ⟨u,x⟩ := p
