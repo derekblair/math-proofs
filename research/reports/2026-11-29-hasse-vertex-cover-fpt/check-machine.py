@@ -75,7 +75,6 @@ TARGETS.update(key for group in HEADLINES.values() for key in group)
 COST_PROOFS = {
                "HasseCounting.Stack.Odometer.bounded_exact",
                "HasseCounting.Stack.Odometer.offsetSweep_exact",
-
                "HasseCounting.Stack.Odometer.borrows_eq",
                "HasseCounting.Stack.Odometer.decrementTicks_le",
                "HasseCounting.Stack.Odometer.decrement_exact",

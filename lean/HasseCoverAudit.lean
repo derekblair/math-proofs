@@ -214,6 +214,7 @@ import HasseCensusClock
 import HasseGridDrains
 import HasseGridVisits
 import HasseUnitTargets
+import HasseFinishClock
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -315,7 +316,7 @@ open Lean
     `HasseRecordClock, `HasseRecordResume, `HasseSweepTime, `HasseSweepGrowth,
     `HassePointClock, `HasseProductionTime, `HasseRootSetup, `HasseRootClock, `HasseProductionGrowth,
     `HasseFlowSupport, `HasseGridClock, `HasseIndependentRoots, `HasseCensusClock,
-    `HasseGridDrains, `HasseGridVisits, `HasseUnitTargets]
+    `HasseGridDrains, `HasseGridVisits, `HasseUnitTargets, `HasseFinishClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2934,3 +2935,8 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.finishCellTicks_signs
 #print axioms HasseCounting.Stack.SampleSweep.orderedDivide_exact
 #print axioms HasseCounting.Stack.SampleSweep.transferQuotient_exact
+#print axioms HasseCounting.Stack.SampleSweep.FinishClock.exact_run
+#print axioms HasseCounting.Stack.SampleSweep.FinishClock.observe_eq
+#print axioms HasseCounting.Stack.SampleSweep.FinishClock.snapshot_eq
+#print axioms HasseCounting.Stack.SampleSweep.FinishClock.ticks_zero
+#print axioms HasseCounting.Stack.SampleSweep.pairedFinish_exact
