@@ -1,6 +1,6 @@
 # Independent finite checks
 
-Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques), the [tranche 45 checks](#two-low-degrees-and-vertex-restoration), the [tranche 46 checks](#cut-tables-and-block-restoration), the [tranche 47 checks](#screened-cuts-and-eight-blanks), the [tranche 48 checks](#walks-and-singleton-counts), the [tranche 49 checks](#degree-deficits-and-triple-contacts) and the [tranche 50 checks](#intervals-and-the-126-edge-floor). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
+Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques), the [tranche 45 checks](#two-low-degrees-and-vertex-restoration), the [tranche 46 checks](#cut-tables-and-block-restoration), the [tranche 47 checks](#screened-cuts-and-eight-blanks), the [tranche 48 checks](#walks-and-singleton-counts), the [tranche 49 checks](#degree-deficits-and-triple-contacts) the [tranche 50 checks](#intervals-and-the-126-edge-floor) and the [tranche 51 checks](#four-pockets-and-the-order-22-minimum). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
@@ -520,3 +520,55 @@ python3 -IB floor39.py
 The independent upper-budget replay rejects all 135 leaves. The largest intervals of TightImages, CutTo52From14 and CutTo52From15 contain 24, 16 and 36 numberings respectively. The original total of 2,987 numberings over 83 exact searches is unchanged.
 
 [floor39.py](floor39.py) computes the gains directly for the fourteen possible degree and label-size pairs. It checks the walk bound on 208,010 instances on four and five vertices. At three through six blanks the minimum shortfalls over the relaxed degree sums and charges are 2, 2, 1 and 3. At 126 edges and 39 incidences the thirteen prior pairs reduce to (3,23), (4,21), (5,19) and (6,17). The new long-row counts at 126–130 edges are 495, 434, 332, 210 and 99. The total of 1,570 is an upper bound.
+
+## Four pockets and the order-22 minimum
+
+Run these commands from this directory. They make no changes to the checked-in sources. The full four-pocket enumeration takes several minutes. The [verification record](../../../VERIFY-179.md#tranche-51-2026-12-27) gives the stdout digests.
+
+```sh
+python3 -IB cut_families.py
+python3 -IB cut_replay.py
+python3 -IB cut_screens.py
+python3 -IB interval_work.py
+python3 -IB tight22.py
+python3 -IB replay22.py
+python3 -IB rounded.py
+python3 -IB complementary_triples.py
+python3 -IB short_pockets.py
+```
+
+### Three more interval partitions
+
+All five cap-six branches into the earlier catalogue now use `split_search`. The newly partitioned 44-, 51- and 52-edge branches have 18, 48 and 27 intervals over seven, seven and five searches. The interval replay covers 1,957 intervals in 70 searches. As before, `cut_replay.py` reconstructs all 2,987 numberings across 83 searches. `cut_screens.py` compares the ordered tuples inside each interval. The workload estimate includes comparisons on final choices. It does not predict kernel memory.
+
+### Exact extensions at order 22
+
+`tight22.py` reads seven 15-vertex and five 16-vertex inputs from RamseyCutFive and the explicit example from RamseyActiveExamples. It checks their graph conditions and reproduces RamseyExact22 byte for byte. To regenerate that file after a source change, use `python3 -IB tight22.py --write ../../../lean/MathProofs/Erdos151`.
+
+`replay22.py` uses induced independence numbers and slot-by-slot checks independent of the generator. It reconstructs the supporting lines, interval work, pair leaves, independent-set screens and survivors. It also compares maximal rows against a complement search. There are 82 and 292 rows on the two graphs. Each graph has a maximum of four pairwise compatible rows.
+
+| Edges | Input order | Searches | Intervals | Pair leaves | Numberings |
+| --- | --- | --- | --- | --- | --- |
+| 59 | 15 | 7 | 47 | 16 | 0 |
+| 59 | 16 | 5 | 18 | 0 | 0 |
+| 60 | 15 | 7 | 41 | 80 | 2 |
+| 60 | 16 | 5 | 17 | 4 | 4 |
+
+All six numberings give the existing 60-edge graph. The largest total for one search is 1,601,859 modeled comparisons. The largest single interval has 199,934. These 123 intervals are additional to the 1,957 above.
+
+### Two long-row counts
+
+`rounded.py` checks 381 admissible neighbor multisets, fourteen degree and label-size cases and the scalar census of §246. At 126 edges the excess s + 2t + p − 68 is at most eight. This leaves 484, 434, 332, 210 and 99 combinations. `complementary_triples.py` checks the extremal degree profiles, the block sizes, all 45 pairs of complementary partitions and the final blank degree count of 50 against a budget of 48. The written argument in §§247–249 supplies the implications between these checks. It removes 23, four and six further combinations at 126, 127 and 128 edges. The two totals are 1,559 in the conditional source reduction and 1,526 with the written exclusions.
+
+### The two short-row searches
+
+`short_pockets.py` uses §§250–253 to start with four centers, four private pockets of size four and six pair vertices, one for each pair of centers. For a triple of pockets let x count edges between pockets and y count contacts with the three corresponding pair vertices. Two normalized matchings leave two possible cycle types for the third. For x from 12 to 18, the numbers of triangle-free pocket graphs visited are 2, 48, 504, 3,036, 11,568, 29,004 and 48,278. The contact test considers every independent subset of size at least four. At gaps x + 2y − 24 equal to 0, 1 and 2 it gives 100, 2,664 and 31,332 records before simultaneous permutations. Larger gaps needed by the join use direct enumeration.
+
+After ordering the four triples by gap, identify the first three by their shared relations. Choose a single numbering of the first triple up to simultaneous permutation, keeping all compatible contact masks. Check the fourth in the resulting numbering, undoing any normalization. A pair vertex may meet only an independent set in the two opposite pockets. The 79-edge search allows all affordable edges between disjoint pairs. At 80 edges only the case in §252 is required. It has no edges between pair vertices, and at least one private vertex misses all six. Equal gaps there can be sorted by decreasing x by permuting omitted centers.
+
+| Test | Initial gap triples | Joins | Triangle-free combinations | After special and degree tests | Cap-seven records | Seven-row survivors |
+| --- | --- | --- | --- | --- | --- | --- |
+| Through 79 | 9 | 133,765 | 9,272 | 9,272 | 18 | 0 |
+| Special 80 | 15 | 746,781 | 48,668 | 47,431 | 0 | 0 |
+
+Counts refer to records with the stated symmetries, without claiming distinct isomorphism classes. At 79 edges each surviving cut is checked with the centers restored. An empty missed-set signature may be reused. Otherwise the seven-row search requires pairwise disjoint signatures. At 80 edges the 22 outsiders alone already violate the independence cap in every remaining case. These are external computations. The Lean theorem still takes `PocketTest` as a hypothesis.

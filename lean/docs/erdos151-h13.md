@@ -1,10 +1,35 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 49](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 50](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 51 · PARTIAL · Lean UNVERIFIED
+
+The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument is written. Both PDFs through §241 await coordinator rebuilds through §255. See the [verification record](../../VERIFY-179.md#tranche-51-2026-12-27) for the three reported memory kills and the requested fresh targets. No bakkie result is claimed here.
+
+### Exact searches and the sharp bound
+
+[RamseyCutTo44From15](../MathProofs/Erdos151/RamseyCutTo44From15.lean), [RamseyCutTo51From15](../MathProofs/Erdos151/RamseyCutTo51From15.lean) and [RamseyCutTo52From16](../MathProofs/Erdos151/RamseyCutTo52From16.lean) now use synchronous first-mask intervals, with the tuple decision separated from each numbering check. Each of the 19 original searches retains its numberings. The generated public branch statements are unchanged.
+
+[RamseyExact22](../MathProofs/Erdos151/RamseyExact22.lean) uses the same interval proofs for the empty family at 59 edges and a singleton at 60. [RamseyTwentyTwo](../MathProofs/Erdos151/RamseyTwentyTwo.lean) proves the floor and the layout classification in the source. [RamseyActiveExamples](../MathProofs/Erdos151/RamseyActiveExamples.lean) supplies the existing witness. The signature bound excludes five rows over that witness. The resulting statements are `Thin.cut22_at_five` and `Thin.pair_five_cut`.
+
+### Four Lean hypotheses after tranche 51
+
+[RamseyPocketTests](../MathProofs/Erdos151/RamseyPocketTests.lean) gives `Erdos151.bound_from_pockets` for orders at least 63 under the same host assumptions as `bound_from_floor39`. The [independent checks](../../preprints/erdos151-h13/checks/README.md#four-pockets-and-the-order-22-minimum) do not supply any of its hypotheses to Lean.
+
+| Edges | Required test | Extent of the argument |
+| --- | --- | --- |
+| 126–130, short | `PocketTest` | External exclusion in §§250–255. Formal reduction to the extra necessary conditions in `ShortShape`. |
+| 126–130, long | `MarkSums.SparseAfterRounding` | 1,559 scalar combinations. The written block argument leaves 1,526. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed combinations, 28 after earlier external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed combinations. |
+
+[RamseyShortPockets](../MathProofs/Erdos151/RamseyShortPockets.lean) counts single contacts after deleting a row member. It forces minimum degree seven on that row, a sum at most 39, and a deletion with four remaining degree-seven centers and four private vertices per center. At sum 38 one such cut has at most 79 edges. The opposite orientation calculation at 39 and the finite exclusions remain outside Lean.
+
+[RamseyRounded](../MathProofs/Erdos151/RamseyRounded.lean) reuses `TripleWalks.by_middle` to sum the rounded bounds. Its excess bound at 126 edges removes eleven combinations. [RamseyExcessDegree](../MathProofs/Erdos151/RamseyExcessDegree.lean) supplies the equality-case degree constraints for the three cases in §247. Sections 248–249 use complementary labels and blank degrees to eliminate 33 further combinations on paper. The remaining counts do not establish realizability. The general problem stays open.
 
 ## Tranche 50 · PARTIAL · Lean UNVERIFIED
 
-The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The written proof removes the order restriction. Both PDFs through tranche 49 need coordinator rebuilds. The [verification record](../../VERIFY-179.md#tranche-50-2026-12-27) lists the five code-137 failures, changes and outstanding bakkie checks.
+The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The written proof removes the order restriction. The coordinator later rebuilt both PDFs through tranche 50. The [verification record](../../VERIFY-179.md#tranche-50-2026-12-27) lists the five code-137 failures, changes and outstanding bakkie checks.
 
 ### Partitioning the outer choice
 
