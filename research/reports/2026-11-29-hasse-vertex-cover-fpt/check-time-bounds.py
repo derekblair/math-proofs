@@ -42,7 +42,9 @@ class Poly(dict):
         exponent = polynomial(exponent)
         if not exponent or exponent.keys() == {""}:
             power = exponent.get("", 0)
-            if not 0 <= power <= 32:
+            # Numerical evaluation of the h=2 entry bounds needs 39.
+            # Keep the original limit on expansion of symbolic powers.
+            if not 0 <= power <= (64 if self.keys() <= {""} else 32):
                 raise ValueError(f"unexpected literal exponent {power}")
             result = polynomial(1)
             for _ in range(power):
@@ -113,7 +115,8 @@ SOURCES = {
                    "augsCost"),
     "SweepMount": "cleanCost",
     "Points": "interpWidth interpWidthCost widthExp pointsExp Points.expl Points.gridFactor",
-    "DotRead": "multiplicityCost originCost", "DotTerm": "productCost",
+    "DotRead": "multiplicityCost originCost", "DotEntry": "Dot.entryCost",
+    "DotTerm": "productCost weightCost Dot.termCost Dot.stepCost", "DotLoop": "sumCost Dot.cost",
     "DotTime": "entryCap major cap Dot.sizeCap Dot.factor", "BlockWindow": "exposeCost",
     "OffsetRank": "rankCost", "RowDotTime": "access rowFactor", "CellOperand": "extraCost",
     "SystemOperands": "levelWordCost positionCost finishCost",
@@ -154,6 +157,12 @@ def qualify(module, expr):
         if "." in name:
             local = name.split(".")[-1]
             expr = re.sub(rf"(?<!\.)\b{local}\b", name, expr)
+    if module == "DotEntry":
+        expr = re.sub(r"Layout\.(acceptCost|powCost)", r"\1", expr)
+    if module == "DotTerm":
+        expr = expr.replace("entryCost", "Dot.entryCost")
+    if module == "DotLoop":
+        expr = expr.replace("stepCost", "Dot.stepCost")
     if module == "IndexTime":
         expr = expr.replace("setupCost", "Row.setupCost")
     if module == "RowDotTime":
