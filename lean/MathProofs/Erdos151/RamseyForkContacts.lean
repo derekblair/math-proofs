@@ -21,7 +21,7 @@ theorem Fork.isolated_edge (p : Fork A L x) :
     rw [(p.partner i).2]; omega)
   exact ⟨a,i,b,(mem_neighbors.mp j).1,(mem_neighbors.mp j).2⟩
 
-private theorem opposite_doubles (h : Rows A L) {a b : Point}
+theorem opposite_doubles (h : Rows A L) {a b : Point}
     (i : a ∈ triples L) (j : b ∈ triples L) (e : A.Adj a b)
     (left : A.Adj a d) (right : A.Adj b f) : Disjoint (L d) (L f) := by
   have bside := opposite_class h (mem_triple.mp i) (x := a) (mem_cls.mpr rfl)
@@ -54,7 +54,7 @@ theorem Fork.two_contacts (p : Fork A L x) (lo : 256 ≤ mass A univ) (ne : d �
   have one (a) (i : a ∈ outsideFork L x) := (p.partner i).2
   have edge : mass A (outsideFork L x) = 4 := by
     rw [mass,sum_congr rfl one,sum_const,smul_eq_mul,mul_one,p.four]
-  have few := TripleWalks.missed_ends (k := 1) h.thin.tf (fun a i => (one a i).le) f
+  have few := TripleWalks.missed_ends (T := outsideFork L x) (k := 1) h.thin.tf (fun a i => (one a i).le) f
   rw [edge,p.four] at few
   have sub : outsideFork L x ⊆ neighborsIn A (outsideFork L x) d ∪
       neighborsIn A (outsideFork L x) f := by

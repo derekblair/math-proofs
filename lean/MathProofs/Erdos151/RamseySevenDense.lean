@@ -11,10 +11,9 @@ open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label} {x y : Point}
 
-theorem seven_dense (h : Rows A L) (lo : 256 ≤ mass A univ) (hi : mass A univ ≤ 260)
+theorem seven_triples (h : Rows A L) (lo : 254 ≤ mass A univ) (hi : mass A univ ≤ 260)
     (excess : (∑ v, (L v).card) + 2*(blank L).card + (once L).card = 75) :
-    (triples L).card = 7 ∧
-    ∀ z, 2 ≤ (L z).card → (neighborsIn A (triples L) z).Nonempty := by
+    (triples L).card = 7 ∧ ∀ z, (L z).card ≤ 3 := by
   have small (z) : (L z).card ≤ 3 := by
     by_contra! high
     have := h.degree z
@@ -25,6 +24,13 @@ theorem seven_dense (h : Rows A L) (lo : 256 ≤ mass A univ) (hi : mass A univ 
     have := Nat.mul_le_mul_right (264 - mass A univ) (show 1 ≤ (quads L).card from pos)
     omega
   have size : (triples L).card = 7 := by have := count_triples small; omega
+  exact ⟨size,small⟩
+
+theorem seven_dense (h : Rows A L) (lo : 256 ≤ mass A univ) (hi : mass A univ ≤ 260)
+    (excess : (∑ v, (L v).card) + 2*(blank L).card + (once L).card = 75) :
+    (triples L).card = 7 ∧
+    ∀ z, 2 ≤ (L z).card → (neighborsIn A (triples L) z).Nonempty := by
+  have size := (seven_triples h (by omega) hi excess).1
   refine ⟨size,?_⟩
   intro z big
   have own : 3 ≤ (L z).card + spare A L z := by
