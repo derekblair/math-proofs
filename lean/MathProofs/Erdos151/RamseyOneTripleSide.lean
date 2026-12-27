@@ -25,17 +25,14 @@ private theorem side (h : Thin A univ 8)
   have across := DoubleSides.side_sum h
     (fun y (j : y ∈ D) => low y (mem_erase.mp j).2) (notMem_erase x U) deg
   rw [eq,show D.card = U.card - 1 from card_erase_of_mem m] at across
-  have each (y) (_ : y ∈ B) :
+  have each (y) (i : y ∈ B) :
       4 ≤ shortage A U y + 1 + (neighborsIn A D y).card := by
     have er : neighborsIn A D y = (neighborsIn A U y).erase x := by
       ext z
       simp only [D,mem_neighbors,mem_erase,and_assoc]
-    rw [er]
+    have j : x ∈ neighborsIn A U y := mem_neighbors.mpr ⟨m,(mem_neighbors.mp i).2.symm⟩
+    rw [er,card_erase_of_mem j]
     unfold shortage
-    by_cases j : x ∈ neighborsIn A U y
-    · rw [card_erase_of_mem j]
-      omega
-    rw [erase_eq_of_notMem j]
     omega
   have total := sum_le_sum each
   rw [sum_add_distrib,sum_add_distrib,sum_const,sum_const,smul_eq_mul,smul_eq_mul,mul_one] at total

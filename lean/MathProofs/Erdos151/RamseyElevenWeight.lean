@@ -68,6 +68,7 @@ theorem eleven_weight (h : Rows A L) (t : (blank L).card = 6) (p : (once L).card
   have small (v) : (L v).card ≤ 3 := by have := label_limit L v; omega
   have weight : (∑ v, extra (L v).card) = 11 := by rw [extra_weight,s,t]
   obtain ⟨T,sub,shape,count,low,deg,one,three⟩ := support_profile h small weight
+  change S.card + T.card = 11 at count
   have size : S.card = 34 - ((blank L).card + (once L).card) := LowPairs.extra_support L
   have two (v) (j : v ∈ S \ T) : (L v).card = 2 := by
     have a := shape v (mem_sdiff.mp j).1

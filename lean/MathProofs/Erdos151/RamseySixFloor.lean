@@ -24,12 +24,7 @@ theorem long40_of_six (long : ∀ a, 6 ≤ (row L a).card)
   let g := residual_of_layer ok
   have h := of_layer g ok
   have c := covers_blanks ok
-  have charge : 8 + (∑ a, links g.graph (blank L) (row L a)) + blankLoad g.graph L +
-      4*(∑ v, extraCost g.graph L v) ≤ weighted g.graph (fun v => extra (L v).card) := by
-    have := loaded_ledger h
-    have := charged_fee h
-    have := sum_nine ok g long s.le
-    omega
+  have charge := six_ledger long ok g s six
   apply eleven_weight h six (six_blanks39 long ok s six) s
   · have contacts := sum_le_sum (s := blank L) fun _ m => six_contacts c m
     rw [sum_const,smul_eq_mul,six,← row_contacts] at contacts

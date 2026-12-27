@@ -21,7 +21,7 @@ private theorem unique_middle (h : Rows A L) (two : ∀ z ∈ D, (L z).card = 2)
         (fun b => disjoint_left.mp (h.apart _ _ e) b m)
         (fun b => disjoint_left.mp (h.apart _ _ f) b m)
     rw [other,card_sdiff_of_subset (subset_univ _),card_univ,Fintype.card_fin,
-      card_union_of_disjoint dis,two x i,two y j,two z k]
+      card_union_of_disjoint dis,two x i,two y j,two z k] <;> omega
   exact card_le_one_iff.mpr fun v w a b =>
     inj (mem_label.mp a).1 (mem_label.mp b).1 ((eq v a).trans (eq w b).symm)
 

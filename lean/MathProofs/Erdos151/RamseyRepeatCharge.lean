@@ -4,7 +4,7 @@ import MathProofs.Erdos151.RamseyTripleWalks
 import MathProofs.Erdos151.RamseySharedPair
 
 /-! Keep the weight at the nonblank end of a blank contact. At six
-blanks and nineteen singletons, repeating a double costs four units. -/
+blanks the cost of a repeated double depends on the private count. -/
 noncomputable section
 open Finset
 open scoped Classical

@@ -32,6 +32,19 @@ private theorem no_quad_at_eleven (h : Rows A L) (p : (once L).card = 19)
   rw [weight] at cap
   omega
 
+/-- The same weight inequality applies at every private count. -/
+set_option synthInstance.maxSize 2048 in
+theorem six_ledger (long : ∀ a, 6 ≤ (row L a).card)
+    (ok : layerTest 9 6 30 118 134 X L false = true) (g : ResidualGraph 118 134 X)
+    (s : (∑ x, (L x).card) = 39) (t : (blank L).card = 6) :
+    8 + (∑ a, links g.graph (blank L) (row L a)) + blankLoad g.graph L +
+      4*(∑ v, extraCost g.graph L v) ≤ weighted g.graph (fun v => extra (L v).card) := by
+  have h := of_layer g ok
+  have := loaded_ledger h
+  have := charged_fee h
+  have := sum_nine ok g long s.le
+  omega
+
 set_option synthInstance.maxSize 2048 in
 theorem six_blanks39 (long : ∀ a, 6 ≤ (row L a).card)
     (ok : layerTest 9 6 30 118 134 X L false = true)
@@ -47,12 +60,7 @@ theorem six_blanks39 (long : ∀ a, 6 ≤ (row L a).card)
   have weight : (∑ v, extra (L v).card) = 11 := by rw [extra_weight,s,t]
   have size : (supportOf fun v => extra (L v).card).card = 9 := by
     rw [LowPairs.extra_support,t,p]
-  have charge : 8 + (∑ a, links g.graph (blank L) (row L a)) + blankLoad g.graph L +
-      4*(∑ v, extraCost g.graph L v) ≤ weighted g.graph (fun v => extra (L v).card) := by
-    have := loaded_ledger h
-    have := charged_fee h
-    have := sum_nine ok g long s.le
-    omega
+  have charge := six_ledger long ok g s t
   have base : 46 + 4*(∑ v, extraCost g.graph L v) ≤ weighted g.graph (fun v => extra (L v).card) := by
     have contacts := full_group_contacts h c (by omega)
     rw [← row_contacts,t,p] at contacts

@@ -49,7 +49,8 @@ theorem available_bound (two : ∀ x ∈ D, (L x).card = 2) (inj : Set.InjOn L �
       omega
     rw [if_neg dis,zero_add]
     by_cases e : y = x
-    · rw [if_pos e,e,inter_eq_left.mpr (Subset.refl _),two x i]
+    · subst y
+      simp [two x i]
     rw [if_neg e]
     by_contra! large
     have left : L x ∩ L y = L x :=
