@@ -10,6 +10,40 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 2286fedb2bef (math-formalize34-197)
+
+**PARTIAL. Lean UNVERIFIED.** The clean xanthe checkout and the
+fetched branch both pointed to `2286fedb2bef8f9208e3328441c7f43d16b97ea9`.
+The fast-forward made no change.
+
+### Rank loss checked before the increment
+
+I compared the four reported failures at `0ef35cf60596` with
+[URMRankLoss](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+and traced the imports and the use in
+[projected_mass](research/reports/2026-11-29-general-urm-treewidth/URMClassProjection.lean).
+The 39 local sources in this dependency chain, including the target,
+are unchanged since the repair at `4f1c64c3f`. The scan found 220
+axiom queries, including all five in the target, and no whole-word
+`sorry`, `sorryAx`, `admit`, `native_decide` or `axiom`.
+
+* `indexed_count` computes the count on the entire token type.
+  The two inequalities from `indexRank_le` prove injectivity on
+  the reached values even if the map to tokens omits positions.
+* `row_count` uses the active subtype plus all edge names in
+  `pin_values`. Inactive slots influence the counts but supply
+  no extra values to this image.
+* `entry_loss` uses the same terminals on both sides. The surviving
+  occurrence image is a subset of the original one, so the difference
+  in cardinalities has exactly the direction required by `charge`.
+* `combine_loss` uses `exposed_values` for the length, removes
+  `resize` from the outer successful map, then passes the inner
+  compression witness to `entry_loss`. This supplies both the size
+  inequality and sign equality used in `projected_mass`.
+
+No further defect emerged by inspection. All four declarations
+still need bakkie compilation and axiom checks.
+
 ## Successor from 2bcadcf79fca (math-formalize33-197)
 
 **PARTIAL. Lean UNVERIFIED.** The clean xanthe checkout and the
