@@ -118,13 +118,13 @@ $A_s-a_s$. The system is square, since
 $$M\bin{M+r}{r}=(M+r)\bin{M+r-1}{r}.$$
 
 \sub{Initialize on a smaller alphabet}
-At $v=0$, set the active variable to zero in the product. Recursively
-compute each array cell with the last column deleted, the corresponding
-offset target and multiplicity $m+e_i$. The unreplicated zero-level
-answer uses $m$ itself. A negative active target returns zero, and an
-empty alphabet returns one. Recursion occurs only at initialization.
-The final unreplicated answer at a positive level requires just (P)
-on the preceding array. If no type repeats, this is the initial array.
+An empty alphabet returns one and a negative active target returns zero.
+At target zero, set the active variable to zero and recurse on $(m,A)$
+with the last column deleted. At target $\ell+1>0$ the stack program
+makes this same scalar call, then initializes the array by calling
+$(m+e_i,A-a)$ for every slot $i$ and every $|a|\le M$, again on $r$
+types. It advances the array $\ell$ times and applies (P) once at the
+origin. If no type repeats, the initial array suffices at every depth.
 
 \sub{Why size matters}
 The array width is at most $M2^{M+R}$ and recursion depth at most $R$.
@@ -228,15 +228,15 @@ Factorials and the final sum fit this bound. Schoolbook arithmetic and
 sequential record scans therefore suffice for fixed-parameter bit time.
 
 \boxnote{{\bf Formal scope.} Lean checks the count and algebraic bounds.
-The stack analysis giving $C(k)(L+1)^4$ for $L=n^2+n+1$ bits remains
-unverified. For $0<h<n$ put $W=8(d_hx)^3$, $d_h\ge2^{400}$.
-The $a$ passing nodes have sum $S$. At most $A$ fail, so $a=x+O_k(1)$
-and $2S=x^2+O_k(x)$. Outside recursion, record production costs
-$9W(S+na)+O_k(x^4)=108d_h^3x^5+O_k(x^4)$ steps per order.
-Adding a label at fixed $h$ adds $R$ ones to each old negative grid word.
-Of $u$ Cramer quotients at a level let $s$ be nonzero. A negative
-system determinant adds $2(W+1)(u+s)$ division steps.
-Reconstruction takes at least $4a^2W^2$ steps per order, ruling out cubic time in $L$ for
-both programs on one edge with isolated labels. A full interpolation
-run remains unobserved.}
+The stack bound $C(k)(L+1)^4$ for $L=n^2+n+1$ bits remains unverified.
+For $0<h<n$ put $W=8(d_hx)^3$, $d_h\ge2^{400}$. With $a=x+O_k(1)$
+passing nodes, record production outside recursion costs
+$108d_h^3x^5+O_k(x^4)$ steps per order. The proposed recursive clock
+sums the scalar and shifted calls, including returns. It times each
+successor cell's table assembly and determinants and each positive
+call's final dot product separately. With $s$ of $u$ quotients nonzero,
+a negative determinant adds $2(W+1)(u+s)$ division steps per level.
+Reconstruction takes at least $4a^2W^2$ steps per order, excluding cubic
+time in $L$ for both programs on one edge with isolated labels.
+A full interpolation run remains unobserved.}
 \end{document}

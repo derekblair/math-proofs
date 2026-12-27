@@ -459,7 +459,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 46 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 47 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -888,12 +888,50 @@ frame predictions, using separate formulas for determinant and division time.
 The [Lean driver](../../../lean/HasseCoverChecks.lean) is set to compare
 the three one-slot clocks with direct execution.
 
-**PARTIAL, UNVERIFIED.** The absolute grid time and a general proof of
-the recursive duration remain open. No unmodified proper-core interpolation
-has been observed through halt. The coordinator's **VERIFIED PARTIAL**
-tranche 45 receipt covers the default 40 modules. The
-[verification record](../../../VERIFY-187.md#tranche-46-repeated-targets-and-signed-division)
-details the pending 356-module compilation, axiom audit, kernel replay,
+### Recursive timing through the root
+
+Tranche 47 starts with a packed census, before the first descent.
+The proposed [root theorem](HasseRootRecurrence.lean) gives the answer,
+the restored stacks and the transition count for every retained point
+of a valid nonempty order, with arbitrary pending points and old records.
+The [recurrence](HasseRecursiveClock.lean) uses the number of remaining
+types as its induction parameter. It distinguishes the search at the
+root from a [suspended call](HasseDescentClock.lean) inside the return loop.
+With word width $W=w+1$ the outer wrapper costs $16W+14$ steps. The
+root itself pays one delimiter, its search and two exit tests.
+
+A negative coordinate stops the descent. A zero coordinate continues
+in the same loop. A positive coordinate first calls the scalar child.
+It then [scans the offsets](HasseFillClock.lean), charging the test
+and decrement even on rejection. For every accepted offset $a$ it
+[visits all slots](HasseSlotClock.lean) in descending order. Slot $i$
+calls the smaller problem with target $A-a$ and multiplicity $m+e_i$.
+The child pays through deposit. The parent restores its multiplicities
+and dispatches the next slot. This counts each call once, including
+calls that immediately encounter a negative coordinate.
+
+The clock obtains the stored values from the rational evaluator. Its
+only local runs are the successor assembler including both determinants
+and the final dot product of each positive frame. A [trial](HasseRecursiveTrial.lean)
+uses the same limit $b$ for each of these runs. A timeout contributes
+$b+1$. All charges are nonnegative, so the [cutoff proof](HasseClockCutoff.lean)
+propagates agreement up to $b$ through the entire sum. The proposed
+trial returns the duration exactly when it fits. Doubling from one
+therefore gives an executable term for both proper-core halt formulas.
+The extra attempts belong to the observer.
+
+The [Python comparison](check_recursive_clock.py) matched eight calls
+and three wrapped roots, including a negative determinant and nested
+repeated targets. It uses formulas for determinant and division time.
+The direct Lean comparisons at zero, one step short and the exact
+duration await bakkie.
+
+**PARTIAL, UNVERIFIED.** A proof replacing the local measurements with
+the analytic formulas, the absolute grid time and a full observation
+of unmodified interpolation through halt remain open. The coordinator's
+**VERIFIED PARTIAL** tranche 46 receipt covers the default 40 modules.
+The [verification record](../../../VERIFY-187.md#tranche-47-recursive-timing-through-the-root)
+details the pending 364-module compilation, axiom audit, kernel replay,
 executable checks and PDF rebuild.
 
 ## Near-optimal jump score histograms
