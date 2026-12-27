@@ -9,14 +9,29 @@ structure Buffer (w h n m : ℕ) where
   length : ℕ
   code : Records w h n m length
   clock : Bus h
+  tags : Fin length → Bus h
   gates : ℕ
 
 variable {V : Type} {h w n m : ℕ}
 
+/-- Fixed wiring at a write of shape j. The previously emitted words
+are shared, with the old clock at the last position. -/
+def extendTags {j : ℕ} (old : Fin j → Bus h) (clock : Bus h) (i : Fin (j+1)) : Bus h :=
+  if hit : i.val < j then old ⟨i.val,hit⟩ else clock
+
+theorem extend_indices (h j : ℕ) :
+    extendTags (Selector.indices h j) (digits h j) = Selector.indices h (j+1) := by
+  funext i
+  by_cases lt : i.val < j
+  · rw [extendTags,dif_pos lt] <;> rfl
+  · have eq : i.val = j := by omega
+    rw [extendTags,dif_neg lt]
+    exact congrArg (digits h) eq.symm
+
 def perWrite (h : ℕ) := 2 * unitCost h + 5*h
 
 def snapshot (h : ℕ) (p : BitField (Sym2 V) w) (s : Book V n m) : Buffer w h n m :=
-  ⟨s.length,records h p s.code,digits h s.length,s.length * perWrite h⟩
+  ⟨s.length,records h p s.code,digits h s.length,Selector.indices h s.length,s.length * perWrite h⟩
 
 def appendOp (s : Buffer w h n m) (skip alt : Bool) (x y : Operand w h n m) :
     Buffer w h n m × Operand w h n m :=
@@ -24,7 +39,8 @@ def appendOp (s : Buffer w h n m) (skip alt : Bool) (x y : Operand w h n m) :
   let b := relocate s.clock y
   let z := tick s.clock
   let op : Instruction w h n m := ⟨skip,alt,a.value,b.value⟩
-  (⟨s.length+1,.push s.code op,z.value,s.gates+(a.gates+b.gates+z.gates)⟩,
+  (⟨s.length+1,.push s.code op,z.value,extendTags s.tags s.clock,
+      s.gates+(a.gates+b.gates+z.gates)⟩,
     register w n m s.clock)
 
 theorem append_spec (p : BitField (Sym2 V) w) (s : Book V n m)
@@ -40,7 +56,7 @@ theorem append_spec (p : BitField (Sym2 V) w) (s : Book V n m)
     unfold perWrite
     rw [two_mul]
   simp only [appendOp,snapshot,Book.write,records,eq,relocate_gates,tick_gates,
-    tick_value fit,step,absolute,if_pos small]
+    tick_value fit,extend_indices,step,absolute,if_pos small]
 
 theorem append_skip (p : BitField (Sym2 V) w) (s : Book V n m)
     (fit : s.length+1 < 2^h) (e : Sym2 V) (c : Word m) :
@@ -72,6 +88,7 @@ theorem append_alt (p : BitField (Sym2 V) w) (s : Book V n m)
   simp only [relocate_spec n p x small,relocate_spec n p y small,instruction]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.extend_indices
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.append_spec
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.append_skip
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.append_mul
