@@ -12,30 +12,31 @@ open HasseTreedepth Param SixCycle
 
 variable {M : CostModel} {d : Bool} {measure param : Query d → ℕ}
 
-private theorem transfer {Y : Type} [Code Y] {solve : Query d → Y}
-    (sz : PolyIn (fun x : Grid => measure (x.query d) + 1) Grid.size)
-    (small : ∀ x : Grid, param (x.query d) ≤ 8*x.q+7)
+theorem fast_of_call {A Y : Type} [Code A] [Code Y] (make : Grid → A)
+    {measure param : A → ℕ} {solve : A → Y}
+    (sz : PolyIn (fun x : Grid => measure (make x) + 1) Grid.size)
+    (small : ∀ x : Grid, param (make x) ≤ 8*x.q+7)
     (reduce : ∀ {t}, M.Runs solve t →
-      ∃ p, PolyIn p Grid.size ∧ M.Runs Grid.answer (fun x => p x + t (x.query d)))
+      ∃ p, PolyIn p Grid.size ∧ M.Runs Grid.answer (fun x => p x + t (make x)))
     (fast : Fast M solve measure param) : Fast M Grid.answer Grid.size Grid.q := by
   obtain ⟨t,f,e,run,hf,bound⟩ := fast
   obtain ⟨p,⟨C,a,cost⟩,machine⟩ := reduce run
   obtain ⟨B,b,limit⟩ := sz
   refine ⟨_,_,a+b*e,machine,hf.peak.peak.peak.affine C (B^e),fun x => ?_⟩
-  exact (Nat.add_le_add (cost x) (bound (x.query d))).trans
+  exact (Nat.add_le_add (cost x) (bound (make x))).trans
     (call_bound f (small x) (limit x) C a e)
 
 theorem fast_of_value
     (sz : PolyIn (fun x : Grid => measure (x.query d) + 1) Grid.size)
     (small : ∀ x : Grid, param (x.query d) ≤ 8*x.q+7)
     (fast : Fast M value measure param) : Fast M Grid.answer Grid.size Grid.q :=
-  transfer sz small Grid.runs_value fast
+  fast_of_call (fun x => x.query d) sz small Grid.runs_value fast
 
 theorem fast_of_order {solve : Query d → List ℕ} (ok : Optimal solve)
     (sz : PolyIn (fun x : Grid => measure (x.query d) + 1) Grid.size)
     (small : ∀ x : Grid, param (x.query d) ≤ 8*x.q+7)
     (fast : Fast M solve measure param) : Fast M Grid.answer Grid.size Grid.q :=
-  transfer sz small (Grid.runs_order ok) fast
+  fast_of_call (fun x => x.query d) sz small (Grid.runs_order ok) fast
 
 def Excluded (M : CostModel) {d : Bool} (measure param : Query d → ℕ) : Prop :=
   (¬ BinaryTime M value measure param) ∧

@@ -45,7 +45,7 @@ theorem maximum_eq :
       (fun a b e => (arc x.cells a b).mpr ((x.arc_iff a b).mp e)) h)
     rwa [card_map,eq] at le
 
-private theorem cap : maxInducedDAG x.build.graph ≤ x.build.n := by
+theorem cap : maxInducedDAG x.build.graph ≤ x.build.n := by
   obtain ⟨U,_,eq⟩ := exists_inducedDAG_eq_maxInducedDAG x.build.graph
   rw [← eq]
   simpa only [Fintype.card_fin] using card_le_univ U

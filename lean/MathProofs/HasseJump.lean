@@ -270,3 +270,4 @@ import MathProofs.HasseJump.BagForest
 import MathProofs.HasseJump.BagTape
 import MathProofs.HasseJump.BagOutput
 import MathProofs.HasseJump.BagOutputCost
+import MathProofs.HasseJump.ThinFeedback
