@@ -60,8 +60,10 @@ At insertions and joins the producer writes and reads one temporary
 record of child fields per group. Its activity bits enable a counter
 that generates proposals in array order. For fixed dimensions the
 admission circuit has the same positions and price for every mask.
-It tests the padded words and copies each passing record to a second
-stream. Reading that stream feeds the trials directly. Each
+The producer stores and reloads all counter fields at every phase.
+It screens each proposal immediately and pushes the passing
+records onto a bit stack. Popping that stack feeds the trials
+in reverse order, so prepending their outputs recovers array order. Each
 success supplies both the raw stack and the writer of the branch
 description. The linker assembles subtrees as it reads this
 description. The counts include the control bits for list lengths,
@@ -2992,26 +2994,41 @@ in ascending order, with just one final carry. Thus the outputs
 are the Cartesian product in strict padded array order. They
 cover every assignment since each pin occurs exactly once.
 The $N_p=(p+1)^p$ proposals include one even when $p=0$.
-This trace also proves termination of the stream writer.
+This trace also proves termination of the counter loop.
 For a reachable phase let its measure be the least number of
 advances to a set carry flag. When the flag is clear this
 number is positive, and the remaining trace after one advance
 witnesses a strictly smaller measure. Only the proof uses this
-number. At run time the writer tests the flag, initially clear,
+number. At run time the loop tests the flag, initially clear,
 once per proposal and once more at termination. The gates cost
 \[
  5hd+N_p h(10d+6).
 \]
 
-Each clear phase contributes a one followed by the $h$ register
-words, and the terminal phase contributes a single zero. The
-filter fetches $hd$ bits after each one. It keeps the payload
-for copying and sends all $h$ words to the test array.
-Both this filter and the final reader stop on zero. Removing
-the marker strictly shortens the input and fetching the payload
-cannot increase its length. Neither loop takes a length or a
-recursion bound as input. This works even at $hd=0$, where
-$0$ and $10$ distinguish no records from one empty record.
+\paragraph{Storing the counter (unverified Lean draft).}
+Before testing the flag, write and read back the top digit $p$,
+the flag and the $h$ pairs of an enable bit and a digit. The bank
+width is
+\[
+ B_d(h)=d+1+h(d+1).
+\]
+Reading the first $d$ bits and the next bit recovers the top and
+flag. Induction on $h$ recovers the entire strip, leaving an
+arbitrary suffix unchanged. The loop uses these fetched values.
+An advance preserves the number of registers, so the same width
+works for the next phase. Including the initial bank and the
+one with the final carry gives $(N_p+1)B_d(h)$ bits each way.
+
+Initialize the stack of admitted records with a single zero.
+Use a separate temporary tape for one raw record. A clear phase
+writes a one followed by the $h$ register words. Immediately
+read the marker and the $hd$ payload bits. Keep those bits for
+copying and send all $h$ words to the test array. On success
+push the record, marker first in read order, above the current
+stack. On failure leave the stack alone. Continue with the next
+bank and the updated stack. The terminal phase writes and reads
+a single zero on the temporary tape. No phase leaves a record
+to be handled on return from a recursive call.
 
 \paragraph{Testing all proposals (unverified Lean draft).}
 Use all $h$ positions, even if no bag position is active.
@@ -3058,11 +3075,14 @@ With $l,r$ the two padded child lengths the costs per proposal are
 Run all tests even on incompatible rows. These prices hold on
 arbitrary bits of the indicated widths. In fact let
 $L_0=N_p(hd+1)+1$ and let $L_1$ be the actual output length of
-the filter. Even if a child payload is invalid, the activity bits
-determine $p$ and the two loops terminate. Through the last filter
-write they use the generation gates and $N_p$ tests, transfer
-$2L_0+L_1$ bits and inspect $3N_p+2$ control bits. Here $L_1\le L_0$
-because the filter copies a subsequence and one terminator.
+the stack. Even if a child payload is invalid, the activity bits
+determine $p$ and the loop terminates. Through the final raw stop,
+generation and $N_p$ tests use the stated gate counts, transfer
+\[
+ 2(N_p+1)B_d(h)+2L_0+L_1
+\]
+bits and inspect $3N_p+2$ control bits. Here $L_1\le L_0$
+because the stack contains a subsequence in reverse and one stop.
 This count excludes the child transfer and final read.
 
 Now fix encoded child rows and allow arbitrary proposal words. If the proposal passes,
@@ -3075,31 +3095,41 @@ zero, so each admitted code occurs once and the passing positions
 give the reference sorted list. This also preserves distinct codes
 leading to equal trial outputs.
 
-The filter copies the complete padded record on success, emits
-nothing on failure and writes one zero when it consumes the
-terminator. Induction on the raw records gives exactly the
-framed passing subsequence, leaving any suffix unread. At each
-one on this second stream the payload therefore encodes an
-admitted code and the tail has the same property. Every live
-digit lies in $[0,p]$, so the reader can use its unsigned value
-directly. The proof supplies the bound and membership at that
-step. The recovered pin words equal the fetched words, with no
-remainder operation, second test or extra pass over the codes.
-The reader takes a fold operation and an initial value. At a
-marker it applies the operation to the admitted code and the
-fold on the rest. At a stop it returns the initial value and the
-unread suffix. Taking list construction recovers the order proof.
-Taking the trial and writer operation runs directly on the
-compact bits, adding the trial gates even on rejection. An
-occupied introduction slot discards the output but retains the
-gate count. Neither specialization changes the reads or tests.
-
-Let $M$ be the number of passing codes. The child record and
-two streams together transfer
+Let $M$ be the number of passing codes and $j=hd+1$. After any
+prefix of proposals, induction gives the complete marked records
+of exactly the passing positions in that prefix, in reverse order
+above the original stop. At a raw write, the stack and temporary
+tape together hold at most
 \[
- U+(N_p+M)(hd+1)+2
+ 1+\min\{N_pj+1,Mj+j\}
 \]
-bits each way, including both stream terminators even if $M=0$. Charge one
+bits. Indeed a new record and the earlier successes use at most
+$N_p$ records. The final raw stop adds just one bit. Alternatively
+reserve room for all $M$ successes and one temporary record.
+The initial stack stop accounts for the leading one. Consuming
+the temporary record before a push keeps the same bound after the
+push. These logical lengths exclude the bank and local wires.
+
+At each one on the stack, the fetched words now encode an
+admitted code and the remaining stack has the same guarantee.
+Every live digit lies in $[0,p]$, so the reader can use its
+unsigned value directly. The membership proof requires no
+remainder operation or second test. Removing the marker strictly
+shortens the input, even at $hd=0$. The stop leaves any suffix
+untouched. Given a step and an accumulator, apply the step to
+the fetched code and the accumulator before the next pop.
+For passing codes $x_1,\ldots,x_M$ in array order the step for
+$x_M$ thus runs first. This is the right fold on the original
+list. Prepending recovers the original order. The trial fold
+updates the writers directly, charging the trial even on
+rejection. An occupied introduction slot discards the output
+but retains the gate count.
+
+The child record, bank, raw tape and stack together transfer
+\[
+ U+(N_p+1)B_d(h)+(N_p+M)(hd+1)+2
+\]
+bits each way, including both stops even if $M=0$. Charge one
 additional unit for branching on a bit that is already available.
 The phase flags, raw markers, admission decisions and final
 markers respectively contribute
@@ -3164,9 +3194,11 @@ The mask count and the child transfers are paid once per group.
 Each such group has at least one raw proposal. The three padded
 lengths are at most $V_*$. The visit count covers every raw
 proposal and therefore also every retained trial. Since
-$M\le N_p$, each stream in each direction uses at most
-$N_p(V_*d+2)$ bits. The child record adds $2U\le4W_*$ transfers
-in total. Sum over the ordered child rows and, at a join, over
+$M\le N_p$, the raw tape and the admitted stack each transfer at most
+$N_p(V_*d+2)$ bits each way. Since $N_p+1\le2N_p$, all bank transfers
+cost at most $4N_pB_d(V_*)$. The child record adds $2U\le4W_*$
+transfers in total. Put $T_b=4W_*+4B_d(V_*)+4(V_*d+2)$. Sum over
+the ordered child rows and, at a join, over
 all ordered pairs of child rows. Leaves, forgets and edge groups
 add no transfers or decisions for the code loops. The tagged scans
 also cover forget and edge nodes. On valid input the decoded
@@ -3178,7 +3210,7 @@ with $J_{\rm vis}\le D2^A$ visits has the allowances
 \[
 \begin{aligned}
  \text{gates}     &\quad J_{\rm vis}(\Gamma_b+\Xi_b),\\
- \text{transfers} &\quad J_{\rm vis}\bigl(4W_*+4(V_*d+2)\bigr)+4P_{\rm tab}(K_b+1),\\
+ \text{transfers} &\quad J_{\rm vis}T_b+4P_{\rm tab}(K_b+1),\\
  \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}.
 \end{aligned}
 \]
@@ -3215,7 +3247,7 @@ transfers, linking, visits, child scans, group and proposal transfers,
 code loop decisions and trial and admission gates need only $2^A$.
 The additional coefficients of $D2^A$ and $D2^{2A}$ are respectively
 \[
- \Gamma_b+\Xi_b+4W_*+4(V_*d+2)+7+H_b,\qquad
+ \Gamma_b+\Xi_b+T_b+7+H_b,\qquad
  H_b=4\bigl(4(K_b+1)+C_{\rm tab}\bigr).
 \]
 Both are polynomially bounded in $b$. The description tests
@@ -3236,7 +3268,7 @@ $D+q+m\le L$. Thus $S_0\le R2^b$. Finally
 for $b\ge1$, giving the claim. The unit per visit leaves work
 unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
-the pending writers and their captured bits, local linker lists,
+the raw and description writers and their captured bits, local linker lists,
 call stacks, local record buffers and physical stack operations,
 other loop bounds, constructing the circuits for the decoded
 dimensions, routing other inputs, constructing local
@@ -3594,7 +3626,9 @@ gaps, inactive slots and ranks requiring the high bit.
 
 The counter replay checked all 2,120 outputs for 62 combinations
 of masks and widths, and nine further final carries at the
-largest possible digit. The 567 framing cases included empty
+largest possible digit. A separate test checked the complete
+counter bank on 21,294 combinations of fields and suffixes,
+including empty strips and zero-width words. The 567 framing cases included empty
 lists and zero-width records. Testing all keep patterns gave
 1,323 checks of copying and suffix preservation. On 7,936 padded
 vectors, including 6,411 with a live digit outside the alphabet,
@@ -3605,19 +3639,25 @@ Varying inactive words as well gave 638 further vectors,
 record recovered 567 rows and preserved the suffix in all 378 cases.
 For a single bag slot and no occurrences, the 64 possible child
 payloads and 4,096 pairs gave 6,496 proposals. The cost identities
-through the last filter write held in all cases, including 4,088
+through the final raw stop included 108,640 bank bits each way
+and held in all cases, including 4,088
 inputs with at least one out-of-range child rank.
 A separate check compared 12,447 proposals with the
 Cartesian product and the passing lists with gap insertion and
 two-chain merging. With two independent two-element chains below
 one shared label it recovered all thirteen weak merges in array
-order. On the thirteen producer fixtures, 140 insertion groups
+order. Across 311 groups the bank transferred 390,437 bits each
+way. The largest combined stack and temporary record held 351 bits.
+On the thirteen producer fixtures, 140 insertion groups
 and 215 joins tested 38,541 proposals. They admitted 424 insertion
-and 37 join codes. The two streams used 964,659 and 10,453 bits
+and 37 join codes. Raw and admitted records used 964,659 and 10,453 bits
 respectively in each direction, including 178 terminators for
 empty admission lists. Reading 570 rows in 355 groups added
-14,426 bits each way, giving a subtotal of 989,538 bits each way.
-In each order, the 355 sweeps used
+14,426 bits each way. Storing the counter at 38,896 phases added
+1,352,374 bits each way, giving 2,341,912 reads and as many writes.
+The temporary record and stack together held at most 209 bits.
+The largest temporary record used 26 bits and the largest bank
+used 36. In each order, the 355 sweeps used
 38,896 phase tests, 38,896 raw marker tests, 38,541 admission
 decisions and 816 compact marker tests, totaling 117,149.
 The tagged table reader preserved every suffix of length at most
@@ -3654,11 +3694,11 @@ bits. Direct assembly used 18,735 framing tests, comprising
 The register events, final clock and linked bits agreed with
 separate parsing and assembly. Counting the description once
 each way together with the code loops, raw stacks, collection
-and child scans gives 9,731,249 reads, 9,811,023 writes and
+and child scans gives 11,083,623 reads, 11,163,397 writes and
 9,011,849 control tests in array order. The older order used
-9,734,181 reads, 9,813,955 writes and 9,014,863 control tests.
-These are model charges. Python buffers decoded rows to present
-them in forward order and may move suffix bytes internally.
+11,086,555 reads, 11,166,329 writes and 9,014,863 control tests.
+These are model charges. Python buffers decoded rows and trial
+outputs for the forward comparison and may move suffix bytes internally.
 In 96 insertion groups
 the lexicographic order differed from the older gap order.
 We replayed both orders through the linker, sorting only the
@@ -3711,7 +3751,8 @@ are unverified drafts, as are the schedule-wide incidence maps and
 the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
-slot allocation, child transfers, rank code generation, admission and loop control, the forest
+slot allocation, child transfers, counter storage, rank code generation,
+admission, stack space and loop control, the forest
 and matching tests, compression choices and updates,
 projection, rank indexing, row gathering, binary evaluation
 and indexing bounds, and the combined estimate for the measured operations.
