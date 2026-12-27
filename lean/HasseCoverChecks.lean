@@ -1510,8 +1510,8 @@ per visit. Compare every component of every batch before reporting it. -/
 def checkEdgeInspections : IO Unit := do
   for b in List.range 256 do
     let xs := Minor.Residue.batchCodes b
-    let row := (List.range 8).map fun j => (xs.map (Minor.Residue.metric j)).sum
-    unless row == (List.range 8).map (Minor.Residue.sample b) do
+    let row := (List.range 10).map fun j => (xs.map (Minor.Residue.metric j)).sum
+    unless row == (List.range 10).map (Minor.Residue.sample b) do
       throw <| IO.userError s!"grid inspection mismatch in batch {b}"
     let fields := String.intercalate ", " (row.map toString)
     IO.println s!"EdgeVisits batch {b} charges [{fields}]."

@@ -30,6 +30,35 @@ theorem edge_tail_residues :
   have lt := Finset.mem_range.mp hi
   exact short_total (by omega)
 
+/-- The remaining sum has 25,659 visits per point. Each discarded
+affine visit has already been charged on the entire retained interval. -/
+def edgeRemainder :=
+  Residue.total fun x => if Affine.selected x then 0 else
+    ∑ i ∈ Finset.range 60555267, fastInspection 320 (recover (i+2) x)
+
+theorem edge_tail_split : edgeTail = 2961841881949 + edgeRemainder := by
+  rw [edge_tail_residues, ← affine_charge, edgeRemainder, ← total_add]
+  refine (total_sum 60555267 (fun i x => fastInspection 320 (recover (i+2) x))).trans ?_
+  refine congrArg Residue.total ?_
+  funext x
+  have split := Affine.split_cost x
+  unfold Affine.length at split
+  rw [split]
+  by_cases h : Affine.selected x = true
+  · simp only [Affine.remaining, ite_eq_left h, Finset.sum_const_zero]
+  · simp only [Affine.remaining, ite_eq_right h]
+
+theorem edge_remaining_count :
+    Residue.total (fun x => if Affine.selected x then 0 else 1) = 25659 := by
+  have full : Residue.total (fun _ => 1) = 26025 :=
+    (edge_total (by decide : 1 ≤ 60555271) (fun _ => 1)).symm.trans visit_count
+  have add : (fun x => (if Affine.selected x then 1 else 0) +
+      (if Affine.selected x then 0 else 1)) = (fun _ : ℤ => (1:ℕ)) := by
+    funext x
+    split <;> rfl
+  rw [← add, total_add, affine_count] at full
+  omega
+
 private theorem initial :
     Layout.gridVisits 2 3 (inspection 320) = 2848955 + edgeTail := by
   change (∑ i ∈ Finset.range (60555267+1), edgeVisits (i+1) (inspection 320)) = _

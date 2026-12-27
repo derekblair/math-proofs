@@ -51,6 +51,22 @@ private theorem interchange (xs : List ℤ) (g : ℕ → ℤ → ℕ) (k : ℕ) 
   | cons x xs ih =>
     simp only [List.map_cons, List.sum_cons, Finset.sum_add_distrib, ih]
 
+theorem total_sum (k : ℕ) (g : ℕ → ℤ → ℕ) :
+    (∑ i ∈ Finset.range k, total (g i)) = total (fun x => ∑ i ∈ Finset.range k, g i x) := by
+  unfold total batch
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun b _ => interchange (batchCodes b) g k
+
+theorem total_add (f g : ℤ → ℕ) : total (fun x => f x + g x) = total f + total g := by
+  have add (xs : List ℤ) :
+      (xs.map (fun x => f x + g x)).sum = (xs.map f).sum + (xs.map g).sum := by
+    induction xs with
+    | nil => rfl
+    | cons x xs ih =>
+      simp only [List.map_cons, List.sum_cons, ih]
+      omega
+  simp only [total, batch, add, Finset.sum_add_distrib]
+
 /-- One sum over the codes for the first k grid points. -/
 theorem prefix_total {k : ℕ} (hk : k ≤ 60555271) (f : ℤ → ℕ) :
     (∑ i ∈ Finset.range k, edgeVisits (i+1) f) =
@@ -58,10 +74,8 @@ theorem prefix_total {k : ℕ} (hk : k ≤ 60555271) (f : ℤ → ℕ) :
   have step (i : ℕ) (hi : i ∈ Finset.range k) :=
     edge_total (t := i+1) (le_trans (Finset.mem_range.mp hi) hk) f
   rw [Finset.sum_congr rfl step]
-  simp only [total, batch, sum_range_list]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun b _ => ?_
-  exact interchange (batchCodes b) (fun i x => f (recover (i+1) x)) k
+  simp only [sum_range_list]
+  exact total_sum k (fun i x => f (recover (i+1) x))
 
 theorem short_total {t : ℕ} (ht : t ≤ 60555271) :
     edgeVisits t (inspection 320) = total (fun x => fastInspection 320 (recover t x)) := by

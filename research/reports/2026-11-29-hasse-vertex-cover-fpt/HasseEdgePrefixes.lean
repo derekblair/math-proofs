@@ -71,9 +71,10 @@ theorem edge_increases :
    increase edge_prediction_5 edge_prediction_6 (by decide) (by decide)⟩
 
 /-- The only remaining numerical equality for all eight full cutoffs. -/
-theorem edge_absolute_predictions (tail : edgeTail = 189863551316776) :
+theorem edge_absolute_predictions (rest : edgeRemainder = 186901709434827) :
     EdgeBudgets 0 edgePaired3 ∧ EdgeBudgets 1 edgePaired4 ∧
     EdgeBudgets 2 edgePaired5 ∧ EdgeBudgets 3 edgePaired6 := by
+  have tail : edgeTail = 189863551316776 := by rw [edge_tail_split, rest] <;> rfl
   have restore {m p : ℕ} (h : EdgeBudgets m (edgeAdjusted p)) (hp : 189863551316776 ≤ p) :
       EdgeBudgets m p := by
     rwa [edgeAdjusted, tail, Nat.sub_add_cancel hp] at h

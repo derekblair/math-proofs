@@ -1,6 +1,6 @@
 import HasseEdgeVisitData
 
-/-! Verify eight components in each of the 256 batches before summing
+/-! Verify ten components in each of the 256 batches before summing
 them. No grid or sign total is taken as a hypothesis. -/
 namespace HasseCounting.Stack.Minor.Residue
 set_option maxRecDepth 8000
@@ -75,7 +75,7 @@ private theorem checked (g i : Fin 16) : checkBatch (16*g.val+i.val) = true := b
   · exact group14 i
   · exact group15 i
 
-private theorem collected (j : ℕ) (hj : j < 8) :
+private theorem collected (j : ℕ) (hj : j < 10) :
     total (metric j) = ((List.range 256).map fun b => sample b j).sum := by
   rw [sum_range_list]
   refine Finset.sum_congr rfl fun b hb => ?_
@@ -115,5 +115,11 @@ theorem last_charge_5 : edgeVisits 60555270 (inspection 320) = 3161708 := by
 theorem last_charge_6 : edgeVisits 60555271 (inspection 320) = 3183419 := by
   rw [short_total (by decide : 60555271 ≤ 60555271)]
   exact (collected 7 (by decide)).trans (by decide +kernel)
+
+theorem affine_count : total (fun x => if Affine.selected x then 1 else 0) = 366 :=
+  (collected 8 (by decide)).trans (by decide +kernel)
+
+theorem affine_charge : total Affine.charge = 2961841881949 :=
+  (collected 9 (by decide)).trans (by decide +kernel)
 
 end HasseCounting.Stack.Minor.Residue

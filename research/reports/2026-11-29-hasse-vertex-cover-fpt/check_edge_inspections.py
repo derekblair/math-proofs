@@ -30,17 +30,57 @@ def visits(t):
     return oriented_minors(6, 10, lambda q, p: D[q][p] + t*B[q][p])
 
 
+def floors(n, m, a, b):
+    """Sum floor((a*i+b)/m) for i below n by exchanging axes."""
+    result = 0
+    for _ in range(80):
+        result += n*(n-1)//2*(a//m) + n*(b//m)
+        a, b = a % m, b % m
+        height = a*n + b
+        if height < m:
+            return result
+        n, m, a, b = height//m, a, m, height % m
+    raise AssertionError("unexpected fallback in affine inspection")
+
+
+def bit_sum(n, a, b):
+    assert a >= 0 and b >= 0 and a*n+b < 2**52
+    return a*n*(n-1)//2 + b*n - sum(floors(n, 2**j, a, b) for j in range(1, 53))
+
+
+def affine(x, cols):
+    def recover(t):
+        return (x+OFFSET) % (BASE-t) - OFFSET
+
+    n = LAST-4
+    a, b = abs(recover(3)-recover(2)), abs(recover(2))
+    selected = (abs(x) < 2**355 and b > 0 and a*n+b < 2**52 and
+                abs(x) == a*(BASE-2)+b)
+    assert selected == (sum(p is not None for p in cols) <= 1)
+    if not selected:
+        return 0, 0
+    def price(size):
+        return bit_sum(size, a, b) if x > 0 else size*321 - bit_sum(size, a, b-1)
+    for size in (0, 1, 23, 127):
+        assert price(size) == sum(cost(recover(i+2)) for i in range(size))
+    assert price(n)-price(n-37) == sum(cost(recover(i+2)) for i in range(n-37, n))
+    return 1, price(n)
+
+
 def batches():
     assert LAST == 60_555_271
     assert factorial(6)*(1 + LAST*6**10)**6 < OFFSET < (BASE-LAST)//2
     # Column selection numbers ignore the appended column of ones.
-    samples = [[0]*8 for _ in range(256)]
+    samples = [[0]*10 for _ in range(256)]
     codes = {}
     for rows, cols, x in visits(BASE):
         p = sum(1 << i for i in cols if i is not None)
         assert (rows, cols) not in codes
         codes[rows, cols] = p//4, x
         samples[p//4][0] += 1
+        selected, charge = affine(x, cols)
+        samples[p//4][8] += selected
+        samples[p//4][9] += charge
     assert len(codes) == 26_025
     for t in [*range(1, 22), LAST-2, LAST-1, LAST]:
         seen = set()
@@ -77,6 +117,7 @@ def check():
     assert table(samples) in data
     totals = list(map(sum, zip(*samples)))
     assert totals[:4] == [26_025, 5, 159_595, 7_926]
+    assert totals[8:] == [366, 2961841881949]
     print('Matched 256 batches and 624,600 oriented determinants.', totals)
     saved = json.loads((HERE / 'clock-predictions.json').read_text())
     grids = (HERE / 'HasseEdgeGridTotals.lean').read_text()
@@ -92,6 +133,8 @@ def check():
         if n == 3:
             tail = int(row['grid']) - known
             assert tail == 189863554165731 - totals[4]
+            assert f"edgeRemainder = {tail-totals[9]}" in prefixes
+            assert f"edgeTail = {totals[9]} + edgeRemainder" in drains
             lo, hi = (g-1)*26025, (g-1)*26025*321
         assert f"gridFixed 2 {n} = {fixed(2, n)}" in fixed_prices
         assert f"Layout.gridInspections 2 {n} = {known-fixed(2,n)} + edgeTail" in drains
