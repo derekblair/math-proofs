@@ -1536,6 +1536,15 @@ the new marked key. No probe holds a second copy of the body.
 The allowance counts logical stack contents and excludes scalar
 counters, the flag, call frames and the separate script.
 
+The [loop counts](URMTableProbeCounts.lean) identify the number
+of saved query bits after $i$ body bits as $\min(q,i)$. They
+also identify the frame tests with the two tag lengths plus
+$k+1$. On a good key $u+1+v+1+k\le K_b$, so the two partial
+dimensions and remaining width each round-trip in a binary word
+of $1+\lfloor\log_2 K_b\rfloor$ bits. Three such words and one
+flag cover these scalar fields. Computing the width and updating
+the counters still need bit costs.
+
 The [stored table](URMTableStore.lean) consists of the bits and
 a prefix proof. Each parent uses the following scan before the
 separate temporary record for a code generator.

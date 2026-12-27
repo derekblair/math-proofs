@@ -2939,8 +2939,13 @@ Every bit removed from the
 representative stack goes to scratch, including the bits of a
 hit. At a miss the query reserve suffices for the new record.
 Popping scratch preserves the combined length. These are logical
-stack lengths. The flag, dimension counters, temporary values in
-other readers, linker description and machine call frames are separate.
+stack lengths. For the scalar fields of a probe on a stored key,
+$u+1+v+1+k\le K_b$. Hence either partial dimension and the remaining
+fixed width each fit in $1+\lfloor\log_2 K_b\rfloor$ bits.
+Three such words and the difference flag suffice for these
+fields. This is a capacity bound. Updating the words, computing
+the width, storing temporary values in other readers, the linker
+description and machine call frames are separate.
 
 \paragraph{Scanning child tables (unverified Lean draft).}
 One scan makes two passes. In either pass, start the destination

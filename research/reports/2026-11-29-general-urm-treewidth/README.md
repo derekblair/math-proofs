@@ -1065,9 +1065,11 @@ stop. At [probe boundaries](URMTableLive.lean) the same allowance
 covers the pending raw stack, one marked query, saved bits and
 unread table. The [same bound after each bit](URMTableProbeSpace.lean)
 uses the fact that a move preserves the combined length of its
-two stacks. This bounds logical stack contents. The dimension
-counters, buffers in the raw and child readers and the separate
-linker description still need space.
+two stacks. This bounds logical stack contents. The [counter
+bound](URMTableProbeCounts.lean) allows $1+\lfloor\log_2 K_b\rfloor$
+bits for each partial dimension and the remaining fixed width
+on a good key. Updating these words, buffers in the raw and child
+readers and the separate linker description still need accounting.
 
 The [reader](URMTableTape.lean) takes the bag capacity and bits.
 A one precedes each [key](URMKeyBitsRow.lean), whose unary
