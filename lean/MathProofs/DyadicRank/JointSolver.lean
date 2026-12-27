@@ -84,12 +84,12 @@ def sharedFee (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : 
   let t := Radix.requests (WordSieve.bound n M p)
   let H := opening n b (word n (Arena.entries N)) (ramWidth n d α) r d
   hostBudget A α o N r M p + (σ.run D t).2 +
-    (t*H + t*Radix.Joint.productFee b k + Radix.PrimeTape.Shift.units b 0 t + k + t*(2*k))
+    (t*H + t*Radix.Joint.commonFee b k + Radix.PrimeTape.Shift.units b 0 t + k + t*(2*k))
 
 private theorem compare_fees (P S b k t H T c J s : ℕ)
     (hu : 5*Radix.PrimeTape.Shift.units b k t ≤ max 1 t * Radix.fee b k) :
     P+S+Radix.Joint.limit b k t H (T+c) (s+1) +
-      s*(P+S+(t*H+t*Radix.Joint.productFee b k+Radix.PrimeTape.Shift.units b 0 t+k+t*(2*k))) ≤
+      s*(P+S+(t*H+t*Radix.Joint.commonFee b k+Radix.PrimeTape.Shift.units b 0 t+k+t*(2*k))) ≤
     (s+1)*(P+(t*(H+T+c)+(t*Radix.fee b k+k+S)+J)-J+(max 1 t * Radix.fee b k)/5) := by
   have h : P+S+(t*(H+(T+c))+(t*Radix.fee b k+k)+Radix.PrimeTape.Shift.units b k t) ≤
       P+(t*(H+T+c)+(t*Radix.fee b k+k+S)+J)-J+(max 1 t * Radix.fee b k)/5 := by

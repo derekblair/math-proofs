@@ -2,7 +2,7 @@ import MathProofs.DyadicRank.JointRadix
 
 /-! Decode all coordinates with one signed radius. The projection of
 each partial frame has the same value and arithmetic columns as the
-corresponding scalar CRT, including its share of the common product. -/
+corresponding scalar CRT, including its share of the common arithmetic. -/
 noncomputable section
 namespace DyadicRank.Radix.Joint
 open Arena (Word)
@@ -16,7 +16,7 @@ theorem scan_width (hw : ok w) (hc : qs.Pairwise Nat.Coprime) (hk : qs.prod < 2^
     ok s.work ∧ s.modulus < 2^k ∧
       ∀ i, (s.slots i).value < s.modulus ∧
         Valid b k B (fun q => (z i : ZMod q)) qs (view s i) := by
-  obtain ⟨ho,_,hm,_,hi⟩ := scan_spec B hw qs hk hf
+  obtain ⟨ho,_,hm,_,hi⟩ := scan_spec B hw qs hk hB hc hf
   refine ⟨ho,hm.trans_lt hk,fun i => ?_⟩
   have hv : Valid b k B (fun q => (z i : ZMod q)) qs (view (scan b k B f w qs) i) := by
     rw [(hi i).1]
@@ -56,14 +56,14 @@ def decode (k B : ℕ) (s : Frame I W) (i : I) :=
 theorem decode_spec (s : Frame I W) (i : I) (u : ℤ) (hu : |u| ≤ (B : ℤ))
     (hc : qs.Pairwise Nat.Coprime) (hs : 2*B < qs.prod) (hk : qs.prod < 2^k)
     (hp : ∀ q ∈ qs, q.Prime) (hb : ∀ q ∈ qs, q ≤ 2^b)
-    (hm : s.products = qs.length*productFee b k)
+    (hm : s.common = qs.length*commonFee b k)
     (hv : view s i = accumulate b k B (residue u) qs) :
     decode k B s i = (u,qs.length*valueFee b k+k) := by
   have hr := recover_spec b k B (fun q => (u : ZMod q)) (residue u) qs hc
     (fun q h => ⟨hp q h,hb q h,rfl⟩) hs hk
   rw [signedCRT_exact _ _ (fun q h => (hp q h).ne_zero) _ hs _ u hu (fun _ _ => rfl),
     recover,← hv] at hr
-  have he : (decode k B s i).2 + s.products = qs.length*Radix.fee b k+k := by
+  have he : (decode k B s i).2 + s.common = qs.length*Radix.fee b k+k := by
     rw [← show (view s i).columns + (Wide.finish k B (view s i).value).2 =
       qs.length*Radix.fee b k+k from congrArg Prod.snd hr]
     exact Nat.add_right_comm _ _ _
@@ -74,10 +74,10 @@ variable [Fintype I]
 
 def close (k B : ℕ) (s : Frame I W) : (I → ℤ) × ℕ :=
   let d := decode k B s
-  (fun i => (d i).1,s.openings+s.products+∑ i, ((s.slots i).queries+(d i).2))
+  (fun i => (d i).1,s.openings+s.common+∑ i, ((s.slots i).queries+(d i).2))
 
 def limit (b k t H C s : ℕ) :=
-  t*H + t*productFee b k + s*(t*C+(t*valueFee b k+k)) + transport b k t s
+  t*H + t*commonFee b k + s*(t*C+(t*valueFee b k+k)) + transport b k t s
 
 def run (k B : ℕ) (f : Feed I W) (w : W) (h : ∀ q ∈ qs, q.Prime)
     (hb : ∀ q ∈ qs, q ≤ 2^b) (ht : qs.length = t) (old : Word (b*t)) :=
@@ -95,7 +95,7 @@ theorem run_spec (hw : ok w) (hz : ∀ i, |z i| ≤ (B : ℤ))
   subst t
   let s := scan b k B f w qs
   obtain ⟨_,ha,_,hm,hi⟩ := scan_spec (b := b) (f := f) (z := z) (H := H) (C := C)
-    B hw qs hk (fun q hq => ⟨h q hq,hb q hq,hf q hq⟩)
+    B hw qs hk (by omega) hc (fun q hq => ⟨h q hq,hb q hq,hf q hq⟩)
   have hd (i : I) := decode_spec s i (z i) (hz i) hc hs hk h hb hm (hi i).1
   have he := sweep_eq (update b k B f) (start I w) h hb rfl old
   simp only [run,he,close,limit]
@@ -111,7 +111,7 @@ coordinate. Preparation and screening are accounted for separately. -/
 theorem limit_saving (b k t H C s : ℕ) :
     (s+1)*(t*(H+C)+(t*Radix.fee b k+k)+PrimeTape.Shift.units b k t) =
       limit b k t H C (s+1) +
-        s*(t*H + t*productFee b k + PrimeTape.Shift.units b 0 t + k + t*(2*k)) := by
+        s*(t*H + t*commonFee b k + PrimeTape.Shift.units b 0 t + k + t*(2*k)) := by
   rw [split_fee,Nat.mul_add (s+1) _ (PrimeTape.Shift.units b k t),transport_saving]
   unfold limit
   ring
