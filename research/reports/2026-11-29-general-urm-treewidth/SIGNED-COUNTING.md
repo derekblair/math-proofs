@@ -1382,7 +1382,9 @@ proof of origin supplies the bounds, including for inactive ranks.
 The resulting row reproduces the payload bit for bit.
 
 Induction gives the right fold on the original rows, with the same
-suffix, for any row operation. [Group generation](URMForestAcross.lean)
+suffix, for any row operation. List construction as the operation
+recovers both the rows and suffix. Consequently both are uniquely
+determined by the input string. [Group generation](URMForestAcross.lean)
 prepends the head emissions and keeps its action group even on
 failure. This preserves the nested actions, order, multiplicities,
 visits and group costs without an intermediate decoded table.
@@ -1397,7 +1399,10 @@ $$
 $$
 
 The second line counts every marker and both complete unary fields.
-With $a,c$ rows at a join there are $(a+1)+a(c+1)$ markers.
+The dimension charge equals the sum of the reads of the two tag
+loops. At a join of tables $X,Y$ of lengths $a,c$, each of the
+two costs $F$ has [exact total](URMTablePairs.lean) $F(X)+aF(Y)$.
+This includes $(a+1)+a(c+1)$ markers.
 The [position bound](URMTableCost.lean) per node is
 $(S+1)^2\le4S^2\le4\cdot2^A$, since $S\ge1$ and $S^2C\le2^A$.
 The [two counts](URMTableBudget.lean) are independent of the visits
@@ -1689,7 +1694,10 @@ The [table scan audit](urm-table-scan-audit.py) tried all suffixes
 through length five on empty, repeated and mixed-size tables,
 including the case $b=0$. All 3,213 scans recovered the expected
 5,481 rows and suffixes. They moved 176,148 bits each way and
-tested 8,694 markers and 27,594 tag bits.
+tested 8,694 markers and 27,594 tag bits. For each of 1,008 pairs
+with suffixes, two consecutive reads found the correct boundary.
+The nested join traversal also matched the predicted totals for
+markers, transfers and decisions in each case.
 
 | Table in each trial replay | Scans | Rows |
 |---|---:|---:|

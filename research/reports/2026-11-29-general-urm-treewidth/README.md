@@ -1044,6 +1044,9 @@ read per bit and a control test per marker and per dimension bit,
 including each terminating zero. This pays for the stop even on
 an empty child table. The [combined bound](URMTableBudget.lean)
 counts table positions separately from candidate visits.
+The [exact join charge](URMTablePairs.lean) adds the left cost
+once and the right cost once per left key, even for a right
+table consisting of a single stop.
 
 ### Generating rank codes in order (PARTIAL, Lean UNVERIFIED)
 
@@ -1257,7 +1260,8 @@ The other 1,805 groups used none for these code loops.
 The [table scan audit](urm-table-scan-audit.py) recovered 5,481
 rows in 3,213 scans across all 63 suffixes through length five.
 Cases include zero slots, empty tables, repeated rows and mixed
-dimensions. Each combined replay made 133 table scans, including
+dimensions. All 1,008 tests of adjacent tables and the corresponding
+nested scan charges passed. Each combined replay made 133 table scans, including
 21 right scans for the 21 left rows at joins. The 2,164 rows and
 stops cost 85,366 bits each way. Testing 2,297 markers and 6,032
 unary bits added 8,329 control decisions. Together the table and

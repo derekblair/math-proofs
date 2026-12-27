@@ -2773,6 +2773,9 @@ emissions and retains its action group even when it is empty.
 The fold gives the same states, nested groups, visits and local
 costs as mapping the operation over the ordered table. It needs
 neither an input row count nor a separate list of decoded rows.
+Taking list construction as the operation recovers the input
+rows and suffix. If two such concatenations agree, applying
+this reader gives equality of both the rows and the suffixes.
 
 For $a$ rows of key lengths $k_i$ and dimensions $(u_i,v_i)$ the
 scan costs
@@ -2786,7 +2789,10 @@ by $1+a(K_b+1)$ and $1+a(6b+3)$. A unary node scans its child
 once. A join builds the two children once, scans the left table
 once, and writes and scans the right table afresh for each left
 row. For table lengths $a,c$ this uses $(a+1)+a(c+1)$ marker
-positions, even when $c=0$. Including stops, at most
+positions, even when $c=0$. More precisely, for either cost
+function $F$ above the additional charge for tables $X,Y$ is
+$F(X)+aF(Y)$. The right charge is independent of the left key
+and recurs once per left row. Including stops, at most
 $(S+1)^2\le 4S^2\le4\cdot 2^A$ positions suffice per node.
 This estimate is independent of the number of proposals.
 
@@ -3456,7 +3462,10 @@ In each order, the 355 sweeps used
 decisions and 816 compact marker tests, totaling 117,149.
 The tagged table reader preserved every suffix of length at most
 five on fixtures with empty, repeated and mixed-size rows.
-The 3,213 scans recovered 5,481 rows. On the producer fixtures,
+The 3,213 scans recovered 5,481 rows. All 1,008 pairs of tables
+and suffixes also passed a test of two consecutive reads without
+a separator and the exact charge for a nested join scan.
+On the producer fixtures,
 each order used 133 scans of 2,164 rows. Four left scans read
 21 rows, triggering 21 right scans of 215 rows in total.
 The table scans added 85,366 bits each way and inspected 2,297
