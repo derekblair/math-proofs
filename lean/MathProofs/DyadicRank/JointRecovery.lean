@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.JointRadix
+import MathProofs.DyadicRank.JointWires
 
 /-! Decode all coordinates with one signed radius. The projection of
 each partial frame has the same value and arithmetic columns as the
@@ -23,6 +24,22 @@ theorem scan_width (hw : ok w) (hc : qs.Pairwise Nat.Coprime) (hk : qs.prod < 2^
     exact accumulate_spec _ _ _ _ _ _ hc
       (fun q h => ⟨(hf q h).1,(hf q h).2.1,rfl⟩) hB hk
   exact ⟨hv.lt,hv⟩
+
+/-- At the cut just before q, the multiplier port receives the full
+old modulus. Both reduced inputs come from the same suffix. -/
+theorem round_lines {q : ℕ} [Fact q.Prime] (s : ℕ) (hw : ok w)
+    (hc : (q::qs).Pairwise Nat.Coprime) (hk : qs.prod < 2^k) (hB : B < 2^k)
+    (hb : q ≤ 2^b)
+    (hf : ∀ p ∈ qs, p.Prime ∧ p ≤ 2^b ∧ ∀ hp : Nat.Prime p, Good ok f z H C ⟨p,hp⟩) :
+    let m := (scan b k B f w qs).modulus
+    distribute b k s m q (seed b k B m q) =
+      (fun _ => (qs.prod.testBit,q.testBit,(B : ZMod q).val.testBit,
+        ((qs.prod : ZMod q)⁻¹).val.testBit),busWidth b k * (s-1)) := by
+  obtain ⟨hu,ht⟩ := List.pairwise_cons.mp hc
+  have hm := (scan_spec B hw qs hk hB ht hf).2.2.1
+  dsimp only
+  rw [hm]
+  exact distribute_spec b k s B qs.prod hb hB hk (Nat.coprime_list_prod_right_iff.mpr hu)
 
 open PrimeTape.Shift in
 theorem restart (k B : ℕ) (f : Feed I W) (w : W) (hp : ∀ q ∈ qs, q.Prime)
@@ -76,14 +93,17 @@ def close (k B : ℕ) (s : Frame I W) : (I → ℤ) × ℕ :=
   let d := decode k B s
   (fun i => (d i).1,s.openings+s.common+∑ i, ((s.slots i).queries+(d i).2))
 
+def delivery (b k t s : ℕ) :=
+  transport b k t s + t*(busWidth b k * (s-1))
+
 def limit (b k t H C s : ℕ) :=
-  t*H + t*commonFee b k + s*(t*C+(t*valueFee b k+k)) + transport b k t s
+  t*H + t*commonFee b k + s*(t*C+(t*valueFee b k+k)) + delivery b k t s
 
 def run (k B : ℕ) (f : Feed I W) (w : W) (h : ∀ q ∈ qs, q.Prime)
     (hb : ∀ q ∈ qs, q ≤ 2^b) (ht : qs.length = t) (old : Word (b*t)) :=
   let s := sweep (update b k B f) (start I w) h hb ht old
   let a := close k B s
-  (a.1,a.2+transport b k t (Fintype.card I))
+  (a.1,a.2+delivery b k t (Fintype.card I))
 
 theorem run_spec (hw : ok w) (hz : ∀ i, |z i| ≤ (B : ℤ))
     (hc : qs.Pairwise Nat.Coprime) (hs : 2*B < qs.prod) (hk : qs.prod < 2^k)
@@ -108,12 +128,13 @@ theorem run_spec (hw : ok w) (hz : ∀ i, |z i| ≤ (B : ℤ))
 
 /-- Savings at a fixed common upper bound for each opening and
 coordinate. Preparation and screening are accounted for separately. -/
-theorem limit_saving (b k t H C s : ℕ) :
+theorem limit_saving (b k t H C s : ℕ) (hk : 2*b+1 ≤ k) :
     (s+1)*(t*(H+C)+(t*Radix.fee b k+k)+PrimeTape.Shift.units b k t) =
       limit b k t H C (s+1) +
-        s*(t*H + t*commonFee b k + PrimeTape.Shift.units b 0 t + k + t*(2*k)) := by
+        s*(t*H + t*netFee b k + PrimeTape.Shift.units b 0 t + k + t*(2*k)) := by
   rw [split_fee,Nat.mul_add (s+1) _ (PrimeTape.Shift.units b k t),transport_saving]
-  unfold limit
+  unfold limit delivery
+  rw [(netFee_spec b k hk).1,Nat.add_sub_cancel]
   ring
 
 end DyadicRank.Radix.Joint

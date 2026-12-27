@@ -84,19 +84,19 @@ def sharedFee (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : 
   let t := Radix.requests (WordSieve.bound n M p)
   let H := opening n b (word n (Arena.entries N)) (ramWidth n d α) r d
   hostBudget A α o N r M p + (σ.run D t).2 +
-    (t*H + t*Radix.Joint.commonFee b k + Radix.PrimeTape.Shift.units b 0 t + k + t*(2*k))
+    (t*H + t*Radix.Joint.netFee b k + Radix.PrimeTape.Shift.units b 0 t + k + t*(2*k))
 
 private theorem compare_fees (P S b k t H T c J s : ℕ)
-    (hu : 5*Radix.PrimeTape.Shift.units b k t ≤ max 1 t * Radix.fee b k) :
+    (hk : 2*b+1 ≤ k) (hu : 5*Radix.PrimeTape.Shift.units b k t ≤ max 1 t * Radix.fee b k) :
     P+S+Radix.Joint.limit b k t H (T+c) (s+1) +
-      s*(P+S+(t*H+t*Radix.Joint.commonFee b k+Radix.PrimeTape.Shift.units b 0 t+k+t*(2*k))) ≤
+      s*(P+S+(t*H+t*Radix.Joint.netFee b k+Radix.PrimeTape.Shift.units b 0 t+k+t*(2*k))) ≤
     (s+1)*(P+(t*(H+T+c)+(t*Radix.fee b k+k+S)+J)-J+(max 1 t * Radix.fee b k)/5) := by
   have h : P+S+(t*(H+(T+c))+(t*Radix.fee b k+k)+Radix.PrimeTape.Shift.units b k t) ≤
       P+(t*(H+T+c)+(t*Radix.fee b k+k+S)+J)-J+(max 1 t * Radix.fee b k)/5 := by
     rw [Nat.add_assoc H T c]
     omega
   refine le_trans (le_of_eq ?_) (Nat.mul_le_mul_left (s+1) h)
-  rw [Nat.mul_add (s+1) (P+S),Radix.Joint.limit_saving]
+  rw [Nat.mul_add (s+1) (P+S),Radix.Joint.limit_saving b k t H (T+c) s hk]
   ring
 
 theorem jointBudget_le (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
@@ -105,6 +105,6 @@ theorem jointBudget_le (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin 
       (s+1)*shiftBudget σ A α o N r M p c := by
   obtain ⟨hb,hk,hl⟩ := Radix.PrimeTape.Shift.parameters n M p
   unfold jointBudget sharedFee shiftBudget budget setupColumns
-  exact compare_fees _ _ _ _ _ _ _ _ _ _ (Radix.PrimeTape.Shift.fifth hb hk hl)
+  exact compare_fees _ _ _ _ _ _ _ _ _ _ hk (Radix.PrimeTape.Shift.fifth hb hk hl)
 
 end DyadicRank.Cache.Slots.Deferred.Direct
