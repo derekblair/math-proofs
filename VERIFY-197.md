@@ -10,6 +10,29 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 4cbcae4fa3ab (math-formalize46-197)
+
+**PARTIAL. Lean UNVERIFIED.** Fetch and fast-forward confirmed the
+clean starting head `4cbcae4fa3abe9991c2c6baf47063f750c862305`.
+The source scan found 487 modules, 633 local imports in driver
+order and 2,318 distinct axiom queries, with no whole-word hits
+for `sorry`, `sorryAx`, `admit`, `native_decide` or `axiom`.
+
+### Inspection before the increment
+
+The [two passes](research/reports/2026-11-29-general-urm-treewidth/URMTableRewind.lean)
+over child tables still select the field width in naturals in
+[turn](research/reports/2026-11-29-general-urm-treewidth/URMTableTurn.lean).
+The [word reader](research/reports/2026-11-29-general-urm-treewidth/URMTableRawFetch.lean)
+can replace that computation on the bounded tables produced by
+the solver. A general prefix alone gives no bound on its tags.
+The target includes both passes and all right scans inside joins,
+including cases with no right rows.
+
+The last change to rank loss, class projection and pin transport
+is still `4f1c64c3f`. The four rank-loss checks and `projected_mass`
+await fresh bakkie verification. No builds on xanthe.
+
 ## Successor from a96bb3fd3e29 (math-formalize45-197)
 
 **PARTIAL. Lean UNVERIFIED.** The initial worktree was clean. Fetch
