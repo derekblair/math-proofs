@@ -311,6 +311,10 @@ def edge_parts(W, levels):
     assert unit == 5688*W**2 + 206049*W + 839536
     work = levels*(11*(W-1)+25) + sum(
         successor(2, W, (1,)*6, (1, 1), i, False) for i in range(levels))
+    if levels:
+        first = successor(2, W, (1,)*6, (1, 1), 0, False) + 11*(W-1)+25
+        correction = (levels*(levels-1)//2)*(192024*W+234696)
+        assert divmod(work-correction, levels) == (first, 0)
     return unit, work, levels*sum(rates)*6*(W+1)
 
 
@@ -360,11 +364,11 @@ theorem edge_prediction_3 (signs : EdgePass)
 theorem edge_prediction_{n} (signs : EdgePass) (system : EdgeSystemSigns)
     (grid : gridFixed 2 {n} + Layout.gridVisits 2 {n} (Minor.compactInspection (Layout.width 2 {n})) =
       {grid_ticks})
-    (levels : edgeWork (Reader.pairWidth 2 {n} - 1) {n-3} =
-      edgeBase{n} - edgeUnitPrice (Reader.pairWidth 2 {n})) :
+    (first : edgeAdvance (Reader.pairWidth 2 {n} - 1) =
+      firstPrice (Reader.pairWidth 2 {n}) {n-3} edgeBase{n}) :
     EdgeBudgets {n-3} edgePaired{n} := by
   have base : edgeUnsigned {n-3} = edgeBase{n} := by
-    rw [edgeUnsigned, edge_unit_price_{n}, levels]
+    rw [edgeUnsigned, edge_unit_price_{n}, edge_work_total, first]
     decide
   exact of_prices (o := {controller}) edge_outside_prices.{projection}
     (edge_prices (m := {n-3}) signs system grid base) (by decide)"""

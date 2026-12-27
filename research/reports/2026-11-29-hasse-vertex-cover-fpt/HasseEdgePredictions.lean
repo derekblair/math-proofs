@@ -1,5 +1,5 @@
 import HasseEdgeUnit
-import HasseEdgeSystem
+import HasseEdgeLevels
 
 /-! The numbers in clock-predictions.json, conditional on the component
 prices. The second threshold is the first plus eleven. Reproduce the
@@ -12,6 +12,12 @@ private theorem of_prices {m o g b p : ℕ} (controller : outsideTicks (oneEdge 
     (prices : EdgePrices m g b) (eq : edgeTime m o g b = p) : EdgeBudgets m p := by
   rw [← eq]
   exact edge_budgets controller prices
+
+/-- Recover the required cost of just the first advance from the
+published base. Used only for m = 1, 2, 3. Each proof below checks
+the reconstruction, including exact divisibility, by closed arithmetic. -/
+def firstPrice (W m base : ℕ) :=
+  (base - edgeUnitPrice W - m.choose 2 * edgeSlope (W-1)) / m
 
 def edgeBase3 :=
   442068024920*10^720 +
@@ -88,11 +94,11 @@ def edgePaired4 :=
 theorem edge_prediction_4 (signs : EdgePass) (system : EdgeSystemSigns)
     (grid : gridFixed 2 4 + Layout.gridVisits 2 4 (Minor.compactInspection (Layout.width 2 4)) =
       710165205647893852300841982062874)
-    (levels : edgeWork (Reader.pairWidth 2 4 - 1) 1 =
-      edgeBase4 - edgeUnitPrice (Reader.pairWidth 2 4)) :
+    (first : edgeAdvance (Reader.pairWidth 2 4 - 1) =
+      firstPrice (Reader.pairWidth 2 4) 1 edgeBase4) :
     EdgeBudgets 1 edgePaired4 := by
   have base : edgeUnsigned 1 = edgeBase4 := by
-    rw [edgeUnsigned, edge_unit_price_4, levels]
+    rw [edgeUnsigned, edge_unit_price_4, edge_work_total, first]
     decide
   exact of_prices (o := 9323) edge_outside_prices.2.1
     (edge_prices (m := 1) signs system grid base) (by decide)
@@ -134,11 +140,11 @@ def edgePaired5 :=
 theorem edge_prediction_5 (signs : EdgePass) (system : EdgeSystemSigns)
     (grid : gridFixed 2 5 + Layout.gridVisits 2 5 (Minor.compactInspection (Layout.width 2 5)) =
       710165240830526866069319012620044)
-    (levels : edgeWork (Reader.pairWidth 2 5 - 1) 2 =
-      edgeBase5 - edgeUnitPrice (Reader.pairWidth 2 5)) :
+    (first : edgeAdvance (Reader.pairWidth 2 5 - 1) =
+      firstPrice (Reader.pairWidth 2 5) 2 edgeBase5) :
     EdgeBudgets 2 edgePaired5 := by
   have base : edgeUnsigned 2 = edgeBase5 := by
-    rw [edgeUnsigned, edge_unit_price_5, levels]
+    rw [edgeUnsigned, edge_unit_price_5, edge_work_total, first]
     decide
   exact of_prices (o := 18074) edge_outside_prices.2.2.1
     (edge_prices (m := 2) signs system grid base) (by decide)
@@ -180,11 +186,11 @@ def edgePaired6 :=
 theorem edge_prediction_6 (signs : EdgePass) (system : EdgeSystemSigns)
     (grid : gridFixed 2 6 + Layout.gridVisits 2 6 (Minor.compactInspection (Layout.width 2 6)) =
       710165276013161041837506810872637)
-    (levels : edgeWork (Reader.pairWidth 2 6 - 1) 3 =
-      edgeBase6 - edgeUnitPrice (Reader.pairWidth 2 6)) :
+    (first : edgeAdvance (Reader.pairWidth 2 6 - 1) =
+      firstPrice (Reader.pairWidth 2 6) 3 edgeBase6) :
     EdgeBudgets 3 edgePaired6 := by
   have base : edgeUnsigned 3 = edgeBase6 := by
-    rw [edgeUnsigned, edge_unit_price_6, levels]
+    rw [edgeUnsigned, edge_unit_price_6, edge_work_total, first]
     decide
   exact of_prices (o := 34024) edge_outside_prices.2.2.2
     (edge_prices (m := 3) signs system grid base) (by decide)

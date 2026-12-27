@@ -50,7 +50,7 @@ private theorem round_signs {D B : ℕ → ℕ → ℤ} {c M first t : ℕ} {w :
     simp only [roundValues, ite_eq_left hl, List.map_append, List.map_map]
     refine congrArg₂ List.append ?_ ?_
     · by_cases nil : picks w 0 c = []
-      · simp only [ite_eq_left nil]
+      · simp only [ite_eq_left nil, List.map_nil]
       · simp only [ite_eq_right nil, List.map_singleton]
         refine congrArg (fun x => [x]) (same _ _ ?_)
         refine (raw nil).tail ?_ ht

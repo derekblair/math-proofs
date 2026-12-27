@@ -23,10 +23,8 @@ private theorem smallDet_eq (n : ℕ) (hn : n ≤ 3) (A : ℕ → ℕ → ℤ) :
   interval_cases n
   · rw [Matrix.det_isEmpty] <;> rfl
   · rw [Matrix.det_fin_one] <;> rfl
-  · rw [Matrix.det_fin_two]
-    norm_num [smallDet] <;> ring
-  · rw [Matrix.det_fin_three]
-    norm_num [smallDet] <;> ring
+  · norm_num [Matrix.det_fin_two, smallDet] <;> ring
+  · norm_num [Matrix.det_fin_three, smallDet] <;> ring
 
 private def checkCurve (n : ℕ) (A : ℕ → ℕ → ℕ → ℤ) : Bool :=
   let f := fun t => smallDet n (A t)

@@ -27,7 +27,8 @@ theorem EdgePass.zeros (s : EdgePass) {t : ℕ} (ht : 2 ≤ t) :
     rw [zeroVisit, ite_eq_right ne]
   rw [edgeVisits, visitsSum_transfer s.rows (le_of_not_gt small) zeroVisit (fun _ => 0) vanish]
   unfold visitsSum
-  exact Finset.sum_eq_zero fun _ _ => by simp [List.map_const', List.sum_replicate]
+  exact Finset.sum_eq_zero fun _ _ => by
+    simp only [List.map_const', List.sum_replicate, smul_eq_mul, Nat.mul_zero]
 
 /-- Only grid widening uses the numbers of negative determinants. -/
 structure EdgeSigns : Prop where

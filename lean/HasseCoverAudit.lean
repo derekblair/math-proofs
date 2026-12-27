@@ -252,6 +252,8 @@ import HasseEdgeMinors
 import HasseEdgeNonsingular
 import HasseEdgeSystem
 import HasseEdgeWriter
+import HasseEdgeBankPrice
+import HasseEdgeLevels
 import HasseEdgePredictions
 import HasseEdgeController
 import HasseEdgeClock
@@ -407,6 +409,8 @@ open Lean
     `HasseEdgeNonsingular,
     `HasseEdgeSystem,
     `HasseEdgeWriter,
+    `HasseEdgeBankPrice,
+    `HasseEdgeLevels,
     `HasseEdgePredictions,
     `HasseEdgeController,
     `HasseEdgeClock]
@@ -3467,3 +3471,6 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.EdgeSystemSigns.negative
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_prices
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_writer_succ
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_advance_price
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_work_total
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_work_step
