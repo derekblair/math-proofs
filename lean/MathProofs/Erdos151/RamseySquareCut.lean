@@ -15,7 +15,7 @@ variable {r s : Fin 6}
 theorem square_mass (h : Thin A univ 8) {B R : Finset Point}
     (inc : B ⊆ R) (size : B.card = 4) (few : R.card ≤ 7)
     (one : ∀ z ∉ B, (neighborsIn A B z).card ≤ 1) :
-    mass A R ≤ 18 := by
+    mass A R ≤ 18 ∧ mass A R ≤ 4 + 2*R.card := by
   have outside : (R \ B).card ≤ 3 := by rw [card_sdiff_of_subset inc,size]; omega
   have cross := sum_le_sum (s := R \ B) fun z i => one z (mem_sdiff.mp i).2
   rw [sum_const,smul_eq_mul,mul_one] at cross
@@ -25,6 +25,7 @@ theorem square_mass (h : Thin A univ 8) {B R : Finset Point}
   rw [size] at inner
   have total := links_join (G := A) (show Disjoint (R \ B) B from sdiff_disjoint)
   rw [sdiff_union_of_subset inc] at total
+  have := card_sdiff_add_card_eq_card inc
   omega
 
 theorem MissedPair.crossed_mass (p : MissedPair A L x a b)
@@ -32,7 +33,8 @@ theorem MissedPair.crossed_mass (p : MissedPair A L x a b)
     (cross : ¬ OnSide {r,s} (L b))
     (many : 4 ≤ (row L r ∩ row L s).card)
     (short : (row L r).card ≤ 7) :
-    mass A (row L r ∪ row L s) ≤ 18 := by
+    mass A (row L r ∪ row L s) ≤ 18 ∧
+    mass A (row L r ∪ row L s) + 4 ≤ 2*(row L r ∪ row L s).card := by
   let U := row L r ∪ row L s
   let C := row L r ∩ row L s
   let B := block L (L b)
@@ -72,7 +74,10 @@ theorem MissedPair.crossed_mass (p : MissedPair A L x a b)
     omega
   have low (z) (i : z ∈ B) := p.data.low (block_sub (mem_triple.mp p.second.mem) i)
   rw [exclusive_mass h]
-  exact square_mass h.thin inc p.four few
+  obtain ⟨upper,bound⟩ := square_mass h.thin inc p.four few
     (fun _ out => four_exterior h.thin p.four low (p.square same cross) out)
+  rw [card_sdiff_of_subset sub] at bound
+  unfold U C at bound
+  exact ⟨upper,by omega⟩
 
 end Erdos151.MarkSums.TripleBlocks
