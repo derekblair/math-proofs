@@ -201,6 +201,7 @@ def audit(tape, k, flip, stats):
 
 def main():
     stats = Counter()
+    extraction = Counter()
 
     @cache
     def check(tape, k):
@@ -225,8 +226,25 @@ def main():
                 tape = tuple(decorate(postorder(term), 1, word, a, b))
                 return check(tape, 3)
 
-            answer = packed(n, word.count(0), word.count(1), sample, stats)
+            answer = packed(n, word.count(0), word.count(1), sample, extraction)
             assert answer == ({} if any(word) else {0: 1})
+    # At the sink of a star, one private source is interchangeable with
+    # each original source. Use a two-colour presentation for these cells.
+    # Forbidding the incoming slot leaves only the empty required subset.
+    # Requiring it leaves one singleton for each original source.
+    def star(m):
+        incoming = ("leaf", 1, 0)
+        for x in range(2, m+1):
+            incoming = "fork", incoming, ("leaf", x, 0)
+        t = "link", 0, 1, ("fork", incoming, ("leaf", 0, 1))
+        return check(tuple(decorate(postorder(t), 2, (), 0, 0)), 2)
+
+    for m in (1, 2):
+        def cell(a, b):
+            return star(m+a+b)
+
+        assert packed(m+1, 1, 0, cell, extraction) == {0: 1}
+        assert packed(m+1, 0, 1, cell, extraction) == {1: m}
     assert not stats["saturated references"]
     # Malformed inputs exercise defaults, the guard and prefix bounds only.
     for tape in [(), ((2, 0, 0),), ((1, 9, 0), (3, 9, 0)), ((4, 1, 0), (0, 0, 0)),
@@ -236,7 +254,8 @@ def main():
     assert stats["saturated references"] > 0
     assert stats["guard failures"] == 2 and stats["suppressed"] > 0
     assert stats["signed pairs"]*2 == stats["lines"]
-    print(dict(sorted(stats.items())))
+    print("Emission", dict(sorted(stats.items())))
+    print("Extraction", dict(sorted(extraction.items())))
 
 
 if __name__ == "__main__":

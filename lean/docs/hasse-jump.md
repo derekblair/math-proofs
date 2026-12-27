@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 44.** [Tranche 44](#tranche-44-drafts) generates the grid of coded expressions for a slot prefix and obtains the optimal column from its first cell. The indexing bound still assumes a costed emitter of numerical packets for single irredundant expressions. The [bakkie handoff](../../VERIFY-196.md#tranche-44) records the inspection of all four earlier repairs. The last completed library audit covers tranche 21. The TeX includes tranche 44 and the coordinator's PDF covers tranche 42.
+**PARTIAL and UNVERIFIED, tranche 45.** [Tranche 45](#tranche-45-drafts) emits a signed packet from the anonymous tape of a single irredundant expression. Its size bound covers malformed inputs. The time bound for indexing depends on generating the block for one instruction. The [bakkie handoff](../../VERIFY-196.md#tranche-45) records the inspection of the four earlier repairs. The last completed library audit covers tranche 21. The TeX includes tranche 45 and the coordinator's PDF covers tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -695,3 +695,20 @@ Generation from coded expressions, orientation and conversion still need machine
 | [SlotSyntaxCompiler](../MathProofs/HasseJump/SlotSyntaxCompiler.lean) | `Compiles` requires only the correct vertex count and numerical bins for an irredundant ranked presentation. `bins_unique` uses [Packed.same_word](../MathProofs/HasseJump/SlotPackedIndex.lean) to recover fixed-width words. `reduced_correct` and `reduced_time` compose normalization, emission and evaluation. `index_bounds` packages the three cost conclusions. |
 
 A concrete emitter satisfying both `Compiles` and the time and size bound remains open. The grid construction uses a supplied directed expression. Finding it, orientation and conversion have separate cost obligations. See the [queued audit](../HasseJumpAudit.lean), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_slot_syntax_replay.py) and [handoff](../../VERIFY-196.md#tranche-44).
+
+## Tranche 45 drafts
+
+**UNVERIFIED.** The declarations are in `HasseJump.Clique.Slots.Syntax.Compiler`. The emitter takes a palette bound and an anonymous postorder tape. Only the correctness proof refers to the original vertices and their strict ranking.
+
+| Modules | Main statements |
+|---|---|
+| [SlotColours](../MathProofs/HasseJump/SlotColours.lean) and [SlotBanks](../MathProofs/HasseJump/SlotBanks.lean) | `number_presents` and `number_fresh` transport a presentation by an injection into the natural numbers. `mark_term` handles pending siblings and `annotate_eq` identifies the leaf count and bank at every position. |
+| [SlotOrdering](../MathProofs/HasseJump/SlotOrdering.lean) | `pinId_injective` and `rowCode_injective` distinguish visible tokens and keys. Degree comes first, then twice each rank plus its free bit. `order_perm` preserves all rows and `sortedLine_spec` preserves every contribution to a joint line. |
+| [SlotBlock](../MathProofs/HasseJump/SlotBlock.lean) | `locate_eq`, `append_block` and `block_tags` allow a dummy prefix of the correct length when computing names, signed writes and root tags. |
+| [SlotAtomic](../MathProofs/HasseJump/SlotAtomic.lean) and [SlotLocal](../MathProofs/HasseJump/SlotLocal.lean) | `atom_spec` uses uniqueness of the weak order on at most one vertex. `rules` receives the palette and carrier sizes, current line count, marked opcode and two child frames. It returns the occupied colours, instructions and tags. |
+| [SlotRegisters](../MathProofs/HasseJump/SlotRegisters.lean) and [SlotTransitions](../MathProofs/HasseJump/SlotTransitions.lean) | `read_content` transports the signed sum to the numerical order. `finish_node` installs the result. `atomic_row`, `paint_row`, `link_row` and `fork_row` establish the local hypotheses, using freshness to remove the future mask at each link. |
+| [SlotCompile](../MathProofs/HasseJump/SlotCompile.lean) | `run_term` preserves old names across arbitrary pending siblings. `read_bin` and `bins_eq_prepare` identify the answers, including the separate zero-carrier packet. `compiles` supplies the previous interface and `correct` gives `Syntax.Correct (Syntax.reduced emitter)`. |
+| [SlotBlockSize](../MathProofs/HasseJump/SlotBlockSize.lean) and [SlotStackSize](../MathProofs/HasseJump/SlotStackSize.lean) | For palette bound $r$ put $R=(2r+1)^{2r}2^{2r}$, $J=(4r+1)^{4r}$ and $A=R(n+1)$. With $n$ leaves, `rules_bound` adds at most $2A$ lines with at most $A^2J+A+2$ products each. `scan_limits`, `scan_size` and `run_size` cover every prefix, even with missing children or colours outside the palette. |
+| [SlotBankCost](../MathProofs/HasseJump/SlotBankCost.lean), [SlotCompilerCost](../MathProofs/HasseJump/SlotCompilerCost.lean) and [SlotCompilerTime](../MathProofs/HasseJump/SlotCompilerTime.lean) | `pts_annotate` costs the reverse scan. `emitter_size` is independent of any local time assumption. `pts_request` and `pts_commit` account for the stack operations. Given `Within M (charge allowance) rules`, `scan_time`, `compiler_time` and `index_time` propagate the allowance $g(r)=R+J$ through both scans and the earlier grid and walks. |
+
+The formal machine cost of enumerating the local block remains open. A supplied directed expression is still an input. Counts refer to distinct feasible required subsets, which can have multiple realizing extensions. See the [queued audit](../HasseJumpAudit.lean), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_slot_compiler_replay.py) and [handoff](../../VERIFY-196.md#tranche-45).
