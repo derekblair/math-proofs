@@ -27,7 +27,7 @@
 
 \title{Counting minimum-jump extensions is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 27 December 2026 \quad (math-proofs PR \#196, tranche 46 draft)}
+\date{Preprint, 27 December 2026 \quad (math-proofs PR \#196, tranche 47 draft)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -1214,7 +1214,7 @@ This gives the bound by induction. At the root the output palette is
 zero and all outgoing bits are zero (\lean{orient\_correct}).
 All new instructions other than the original unions and leaves are
 unary (\lean{convert\_cuts}). The bound counts emitted syntax.
-It does not charge the scans in the cost model.
+Section~\ref{sec:orient-time} gives the separate cost argument for the scans.
 \end{proof}
 
 \paragraph{Which endpoints must be remembered?}
@@ -3431,9 +3431,155 @@ coded input size (\lean{Compiler.expression\_fpt}).
 The time statements concern machines in the cost model. The Lean
 specification still uses classical choices for semantic objects.
 Correctness requires a presentation of the directed covers.
-Finding such an expression and costing the conversions from other
-input formats remain open. A required subset may have several
+Section~\ref{sec:orient-time} treats supplied undirected cover
+expressions. Finding an expression and charging the conversion
+from a general DAG presentation remain open. A required subset may have several
 realizing extensions. The indices distinguish the subsets.
+
+\subsection{From an undirected tape to an optimal list (tranche 47, unverified)}
+\label{sec:orient-time}
+
+Consider the diamond $0<1,2<3$ with $1$ and $2$ incomparable.
+An undirected expression can give $0$ and $3$ one colour, give
+$1$ and $2$ a second colour, then join the two classes. At the cut
+$\{0,3\}$ the bottom and top have the same outside neighbours.
+Only $0$ sends a cover out of this cut. The extra bit separates
+them before the directed joins. The algorithm must learn this
+bit from the order even though the input link comes \emph{after}
+the union.
+
+\begin{theorem}[supplied undirected expressions, draft]
+The input consists of a strict order matrix and a named undirected
+$k$-expression for the cover graph, in the postorder format of
+Section~\ref{sec:slot-syntax}. In the cost model of
+Section~\ref{sec:slot-rules}, the following time bounds are
+polynomial in the size $s$ of the full coded request plus the
+indicated allowance.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Operation & Allowance \\
+\midrule
+Jump number and histogram of feasible required subsets & $g(4k)$ \\
+Histogram conditioned on a slot prefix & $g(4k+2)$ \\
+Ranking and unranking at a given size or at the optimum & $g(4k+2)$ \\
+Optimal vertex list at a valid index, or at index zero & $g(4k+2)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For a fixed numbered order, the list returned at a valid index
+is independent of the supplied expression. Two valid indices give
+the same list exactly when their numerical values agree.
+\end{theorem}
+
+\begin{proof}
+\emph{The tape.}
+Use the orientation of Theorem~\ref{thm:orientation}.
+Encode a colour with base $i$, bank $b$ and outgoing bit $d$ by
+$4i+2b+d$. This is injective and lies below $4k$
+(\lean{Orientation.index\_injective}). The backwards scan for the
+banks also works on named leaves. It reads the opcode and keeps
+both operands, so the forward scan sees the original vertex numbers
+(\lean{Orientation.annotate\_named}).
+
+A stack entry lists the names and current base colours of the
+vertices in one completed subexpression. A leaf pushes one row
+and an empty term pushes an empty list. A recolouring maps the
+top list, and an input link changes nothing. A union concatenates
+the two lists. Induction shows that every row represents a vertex
+of the current term with its correct colour, and every vertex has
+such a row (\lean{Displays.join}, \lean{Displays.paint}).
+
+To decorate a child row for $x$, scan all $z$ in the order.
+Require that $z$ be absent from the child list and that the cover
+matrix have entry $(x,z)$ set. A successful scan sets the outgoing
+bit. The bank comes from the side of the union. The resulting rows
+represent the colours of the already oriented children
+(\lean{Displays.outside\_eq}, \lean{Displays.faces\_eq}).
+A leaf uses the same test on its singleton list.
+
+At a union, emit the union opcode, then scan ordered pairs of
+colours from opposite banks. Keep a pair if two decorated rows
+witness an actual cover with those colours. To clear obsolete
+bits, keep the old colours while repeating the outgoing test
+against the \emph{whole} list. A colour retains its bit if some row
+of that colour passes. Finally move both banks to the requested bank
+(\lean{Displays.pairs\_eq}, \lean{Displays.live\_eq}).
+For each pass the semantic constructor wraps the first operation
+around the rest. Thus the postorder code emits each pass in reverse
+order, skipping fixed points in the two recolourings.
+The same rule applies to the single pass for an input recolouring
+(\lean{Orientation.links\_code}, \lean{Orientation.paints\_code}).
+
+The induction on a subterm starts with any stack and any previous
+output. It leaves one new stack entry and appends precisely the code
+of the directed term in the requested bank. Injecting the colours
+into the bounded numerical palette preserves the presentation.
+The root therefore yields a named expression for the directed covers
+with at most $L(4k+1)^2$ instructions for $L$ input instructions
+(\lean{Orientation.scan\_term}, \lean{Orientation.translate\_eq},
+\lean{Orientation.directed\_covers}, \lean{Orientation.translate\_length}).
+
+\emph{The cost of the scan.}
+The local generator reads the order, the palette bound, the stack
+and one marked instruction. Each witness test scans a list or a
+product of two lists. The palette is a product of a numerical range
+and two Boolean lists. This charges the tests, the reverse passes
+and the emitted code (\lean{Orientation.pts\_outside},
+\lean{Orientation.pts\_crosses}, \lean{Orientation.pts\_passes},
+\lean{Orientation.pts\_emit}).
+
+Let $m$ bound the code size of the environment and of the marked
+tape together. This bounds the number of instructions and each
+numerical operand. Count rows across \emph{all} stack entries.
+Only a leaf increases this count, by one. A union moves rows without
+copying them, with empty lists for missing children. Painting $r$
+rows with destination $j$ increases the size of the list by at most
+$rj$ in the tree encoding. Thus each step increases stack size by at
+most $m^2+m+3$, including list overhead, even on malformed inputs
+(\lean{Orientation.repaint\_size}, \lean{Orientation.advance\_size}).
+The stack starts at size one. The local generator never reads
+previous output, so its input size is bounded using just this stack
+estimate and $m$. The output is a concatenation of at most $m$
+blocks of polynomial size. This bounds every prefix of the fold.
+Together with the reverse pass this gives polynomial time and output
+size for orientation (\lean{Orientation.scan\_size},
+\lean{Orientation.pts\_scan}, \lean{Orientation.pts\_translate}).
+
+\emph{Queries and representatives.}
+For the unconditioned report, apply the expansion at zero copies
+to erase the names. In the other calls, pass the names unchanged.
+The two private colours are introduced \emph{after} orientation.
+Section~\ref{sec:slot-rules} now gives the four bounds with parameter
+$k$ (\lean{Orientation.report\_eq}, \lean{Orientation.conditioned\_eq},
+\lean{Orientation.walk\_correct}, \lean{Orientation.undirected\_fpt}).
+Ranking a feasible subset at its size and seeking the resulting
+index recovers that subset. Conversely, seeking a valid index and
+ranking the decoded subset returns the numerical index
+(\lean{Orientation.rank\_seek}, \lean{Orientation.seek\_rank}).
+The largest nonempty size always admits index zero, including
+on the empty order (\lean{Orientation.first\_correct}).
+
+At the optimal size each prefix count is the cardinality of the
+same family of maximum sets subject to the same slot decisions.
+Since the order of the slots uses only vertex numbers, unranking
+depends only on the order matrix and the numerical index. The
+deterministic decoder and realization give the same vertex list
+for any two presentations at that index
+(\lean{Orientation.optimal\_counts}, \lean{Orientation.vertices\_eq}).
+Conversely, the list realizes every selected cover. Its actual
+bumps form a feasible set and cannot outnumber a maximum set.
+Inclusion and equal cardinality identify the two sets. Ranking
+the actual bumps recovers the numerical index, proving the other
+direction (\lean{Orientation.exact\_bumps},
+\lean{Orientation.vertices\_correct}, \lean{Orientation.same\_list}).
+\end{proof}
+
+For example, the five-element antichain has $120$ optimal extensions.
+All have the same empty bump set, so the index has a single entry.
+The theorem assumes a supplied expression and the vertex numbering
+of the matrix. It gives no procedure for finding the expression.
+The draft uses the same classical specifications as the directed case.
 
 \subsection{A linear expression for the lower bound (tranche 28, unverified)}
 \label{sec:thin}
@@ -3569,7 +3715,7 @@ The following claims remain outside the verified results.
 \item \textbf{The running time parameterized by treewidth.} The audited cost bound uses the depth of a supplied schedule (Theorem~\ref{thm:time}). The binary solver removes height from the bag bound. The coded cost proofs for the search and the final traversal in Section~\ref{sec:automatic} await verification. Exact width determination within this time bound and explicit decomposition output remain open.
 \item \textbf{Hardness with a supplied forest deletion set.} The draft counting transfer still needs the source hardness theorem for extension counting with deletion to stars.
 \item \textbf{The signed preorder dynamic programme.} The recurrence and row bounds in Section~\ref{sec:signed-tables} await verification. Section~\ref{sec:count-compiler} constructs and bounds the programs and flags for maximum-score counts. Section~\ref{sec:prefix-template} shares one template across every prefix and bounds indexing from that template. Section~\ref{sec:target-generation} bounds numerical target generation and identifies one candidate order per line. Section~\ref{sec:signed-emission} drafts the cost of the signed instructions and the resulting prefix and indexing algorithms from binary input. Section~\ref{sec:window-program} generates the full score-window program and bounds its use after preparation. Section~\ref{sec:cover-window} bounds generation of the minimized window, the row lists and the output flags. Section~\ref{sec:window-emission} drafts the cost of constructing the full packet, reading the spectrum and indexing by score from binary input. For cardinality queries the draft generates all inputs from the order and bounds the window by $n+1$. These claims await verification. The size of the cover window can still be exponential.
-\item \textbf{The clique-width extensions.} Sections~\ref{sec:orientation} through~\ref{sec:slot-machine} await verification. The draft decoder charges the steps from a supplied word to a vertex list. The directed DAG reduction bypasses the proposed annotation automaton. Section~\ref{sec:slot-index-cost} bounds indexing conditionally on the time for a prefix query. Section~\ref{sec:extrema-program} constructs the signed programs and bounds their size and the evaluation time for a prepared packet or a grid of packets. Section~\ref{sec:packed} drafts a binary implementation through extraction and reduces the time bound for the index walks to generation of the prefix grids. Section~\ref{sec:slot-syntax} generates all coded private-leaf expressions, removes shadowed links and locates the optimal column. Section~\ref{sec:slot-compiler} constructs the packet from that tape and bounds its size. Section~\ref{sec:slot-rules} drafts the cost of generating each block and derives bounds from a supplied directed expression. The costs of orientation and conversion, expression finding and the separate automaton construction remain open.
+\item \textbf{The clique-width extensions.} Sections~\ref{sec:orientation} through~\ref{sec:slot-machine} await verification. The draft decoder charges the steps from a supplied word to a vertex list. The directed DAG reduction bypasses the proposed annotation automaton. Section~\ref{sec:slot-index-cost} bounds indexing conditionally on the time for a prefix query. Section~\ref{sec:extrema-program} constructs the signed programs and bounds their size and the evaluation time for a prepared packet or a grid of packets. Section~\ref{sec:packed} drafts a binary implementation through extraction and reduces the time bound for the index walks to generation of the prefix grids. Section~\ref{sec:slot-syntax} generates all coded private-leaf expressions, removes shadowed links and locates the optimal column. Section~\ref{sec:slot-compiler} constructs the packet from that tape and bounds its size. Section~\ref{sec:slot-rules} drafts the cost of generating each block and derives bounds from a supplied directed expression. Section~\ref{sec:orient-time} drafts the cost of orienting a supplied undirected expression and proves that one list represents each maximum bump set independently of the presentation. These bounds await verification. The cost of converting a general DAG presentation, expression finding and the separate automaton construction remain open.
 \item \textbf{Both ETH lower bounds.} The coded six-cycle reduction, witness projection and conditional time transfers for both output formats await verification. Deriving the source lower bound from ETH in the formal model remains open. The direct thin Hitting Set reduction in Section~\ref{sec:thin} and its expression and size bounds await verification. Its machine costs and the application of the source lower bound are written arguments.
 \item \textbf{Attribution and prior art.} Philip and V\r{a}gset (SoCG 2026, \S5 and Table~1) give the tight $2^{\Theta(w\log w)}$ dependence for bipartite alternating-cycle-free (uniquely restricted) matching, with a lower bound already at maximum degree four. The note's six-cycle reduction is a separate, shorter proof of that lower bound and no priority is claimed. No firstness is claimed for the two-level lift either. Two earlier results bound what the present corollary can mean: Dittmer and Pak proved that counting the linear extensions of posets of height two is \#P-complete, resolving the conjecture of Brightwell and Winkler (\href{https://arxiv.org/abs/1802.06312}{arXiv:1802.06312}, Electron.\ J.\ Combin.\ 27 (2020)), and Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph (\href{https://doi.org/10.4230/LIPIcs.ESA.2016.39}{ESA 2016}). The corollary transfers the second intractability from the extensions of a poset to the minimum-jump extensions of a poset of height two; it does not sharpen either result. Kratsch and Kratsch (IPEC 2013) give parameterized algorithms for the jump number in the poset width, a different parameter.
 \end{enumerate}
