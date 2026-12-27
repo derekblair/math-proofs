@@ -525,8 +525,13 @@ def check_collection(raw, inserts, emitted, stored, probes, gates, raw_size, tab
 def turn(b, tape, counts, rows=None):
     """Push whole marked records onto a new stack, preserving bit order inside each."""
     target = deque([0])
+    start = 0
     for n, m, fixed, end in checked_records(b, tape, counts):
-        target.extendleft(reversed(b"\x01"+tagged(n, m, fixed)))
+        # Relay the delimiter and dimension bits consumed by the reader.
+        # Reconstruct from the counts only for the independent comparison.
+        assert tape[start:end] == b"\x01"+tagged(n, m, fixed)
+        target.extendleft(reversed(tape[start:end]))
+        start = end
         assert len(target)+len(tape)-end == len(tape)+1
         if rows is not None:
             _, row = admission.parse_child(b, m, (7*b+1).bit_length(), fixed)

@@ -1,5 +1,5 @@
 import URMTableRewind
-import URMTableRawFetch
+import URMTableRelay
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Child
 open KeyBits KeyBits.Canon Linker.Template Sequential
@@ -17,8 +17,18 @@ theorem label_good (u : State b) (h : Good u) : Good (labelOf u) := by
   rw [same]
   exact h
 
+theorem relay_fst (xs : List Bool) (ok : Valid b (true::xs)) :
+    (Raw.relay b xs).1 = Raw.fetch b xs := by
+  obtain ⟨us,tail,eq,good⟩ := ok
+  cases us with
+  | nil => simp [pack] at eq
+  | cons u us =>
+    rw [pack,List.cons_append,List.append_assoc] at eq
+    rw [(List.cons.inj eq).2,Raw.relay_key u (good u (by simp))]
+
 theorem fetch_valid (xs : List Bool) (ok : Valid b (true::xs)) :
-    HasRow (Raw.fetch b xs).value.value ∧ Valid b (Raw.fetch b xs).value.rest := by
+    HasRow (Raw.relay b xs).1.value.value ∧ Valid b (Raw.relay b xs).1.value.rest := by
+  rw [relay_fst xs ok]
   obtain ⟨us,tail,eq,good⟩ := ok
   cases us with
   | nil => simp [pack] at eq
@@ -34,14 +44,18 @@ def move (b : ℕ) (step : State b → α → α) :
   | [], _, a, dst, bits, tests, g, c => ⟨⟨a,dst,[],bits+1,tests⟩,g,c⟩
   | false::xs, _, a, dst, bits, tests, g, c => ⟨⟨a,dst,xs,bits+2,tests+1⟩,g,c⟩
   | true::xs, ok, a, dst, bits, tests, g, c =>
-    let z := Raw.fetch b xs
+    let row := Raw.relay b xs
+    let z := row.1
     let h := z.value
     let valid := fetch_valid xs ok
-    let w := emit dst (true::(payloadField b).write h.value)
+    let w := emit dst (true::row.2)
     move b step h.rest valid.2 (step (asState h.value valid.1) a) w.1
       (bits+(h.reads+1)+w.2) (tests+tagChecks h.value+1) (g+z.gates) (c+z.tests)
 termination_by xs _ _ _ _ _ _ _ => xs.length
-decreasing_by exact Raw.fetch_shorter b xs
+decreasing_by
+  change (Raw.relay b xs).1.value.rest.length < (true::xs).length
+  rw [relay_fst xs ok]
+  exact Raw.fetch_shorter b xs
 
 theorem move_eq (step : State b → α → α) (us : List (State b)) (tail xs : List Bool)
     (ok : Valid b xs) (eq : xs = pack us ++ tail) (good : ∀ u ∈ us, Good u)
@@ -60,23 +74,25 @@ theorem move_eq (step : State b → α → α) (us : List (State b)) (tail xs : 
     subst xs
     let rest := pack us ++ tail
     let body := encodeKey u ++ rest
-    let z := Raw.fetch b body
+    let z := (Raw.relay b body).1
     let h := z.value
     have valid := fetch_valid body ok
-    have read := Raw.fetch_key u (label_good u (good u (by simp))) rest
+    have read := (relay_fst body ok).trans (Raw.fetch_key u (label_good u (good u (by simp))) rest)
+    have copied : (Raw.relay b body).2 = encodeKey u :=
+      congrArg Prod.snd (Raw.relay_key u (good u (by simp)) rest)
     have gates : z.gates = Raw.gates u := congrArg Raw.Meter.gates read
     have carries : z.tests = Raw.carries u := congrArg Raw.Meter.tests read
     have value : h.value = payload u := congrArg Readout.value (congrArg Raw.Meter.value read)
     have head := asState_eq h.value valid.1 u value
     have suffix : h.rest = rest := congrArg Readout.rest (congrArg Raw.Meter.value read)
     have count : h.reads = (encodeKey u).length := congrArg Readout.reads (congrArg Raw.Meter.value read)
-    have write : emit (pack vs ++ s) (true::(payloadField b).write h.value) =
+    have write : emit (pack vs ++ s) (true::(Raw.relay b body).2) =
         (pack (u::vs) ++ s,(encodeKey u).length+1) := by
-      rw [value,emit_spec,pack,List.cons_append,List.cons_append,List.append_assoc] <;> rfl
+      rw [copied,emit_spec,pack,List.cons_append,List.cons_append,List.append_assoc] <;> rfl
     rw [move]
     change move b step h.rest valid.2 (step (asState h.value valid.1) a)
-      (emit (pack vs ++ s) (true::(payloadField b).write h.value)).1
-      (bits+(h.reads+1)+(emit (pack vs ++ s) (true::(payloadField b).write h.value)).2)
+      (emit (pack vs ++ s) (true::(Raw.relay b body).2)).1
+      (bits+(h.reads+1)+(emit (pack vs ++ s) (true::(Raw.relay b body).2)).2)
       (tests+tagChecks h.value+1) (g+z.gates) (c+z.tests) = _
     rw [head,write,count,gates,carries]
     rw [ih (xs := h.rest) (a := step u a) (vs := u::vs) valid.2 suffix
@@ -88,5 +104,6 @@ theorem move_eq (step : State b → α → α) (us : List (State b)) (tail xs : 
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Child
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Child.label_good
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Child.relay_fst
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Child.fetch_valid
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Child.move_eq
