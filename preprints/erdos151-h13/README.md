@@ -1,14 +1,20 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 143 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 147 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 56 · PARTIAL · Lean UNVERIFIED.** At 126 edges and forty incidences the [new restriction](../../lean/MathProofs/Erdos151/RamseyFortySlots.lean) is 2t + p ≤ 31, where t counts blanks and p counts singleton labels. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-56) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The written proof removes the order restriction. The PDFs cover §273. Both sources through §289 await coordinator builds.
+**Tranche 57 · PARTIAL · Lean UNVERIFIED.** At 39 incidences and six blanks, at most eighteen vertices can carry singleton labels. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-57) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The written proof removes the order restriction. The PDFs cover §273. Both sources through §297 await coordinator builds.
+
+## Two triples and seven doubles
+
+[Sections 290–297](paper.md) exclude nineteen singleton labels at six blanks and 39 incidences. The weight bound first rules out four marks on one vertex. The remaining two triples cannot be nonadjacent. If they are adjacent their labels partition the six marks. Either a double label repeats, costing four more units of ordered weight, or distinct labels leave too few edges among the doubles.
+
+The [conditional theorem](../../lean/MathProofs/Erdos151/RamseySixBlanks39.lean) removes one combination at each of 127–130 edges. The long test retains **1,510** combinations in source, or **1,491** with the earlier external eight-blank exclusions. The [independent replay](checks/README.md#two-triples-and-seven-doubles) checks the scalar comparisons and enumerates candidate graphs on the doubles. See the [verification record](../../VERIFY-179.md#tranche-57-2026-12-27) for the pending Lean audit. Earlier checkpoints follow.
 
 ## Four triples and the marks opposite a vertex
 
 [Sections 282–289](paper.md) rule out all five pairs on the boundary 2t + p = 32. A four-mark vertex forces too many contacts on its own four rows. With only doubles and triples left, the marks opposite a triple give a bound for four or five blanks. For six through eight blanks, keeping the actual degrees on edges entering the positive support makes the walk counts incompatible with the required weight.
 
-The long test now retains **1,514** scalar combinations across 126–130 edges, or **1,495** with the external eight-blank exclusions. One of those exclusions overlaps the new result. The [checks](checks/README.md#four-units-and-opposite-marks) distinguish the first three cases from the full boundary. The [verification record](../../VERIFY-179.md#tranche-56-2026-12-27) covers both replays and the earlier Block20E44 partition. Earlier checkpoints follow.
+At tranche 56 the long test retained **1,514** scalar combinations across 126–130 edges, or **1,495** with the external eight-blank exclusions. One of those exclusions overlaps the new result. The [checks](checks/README.md#four-units-and-opposite-marks) distinguish the first three cases from the full boundary. The [verification record](../../VERIFY-179.md#tranche-56-2026-12-27) covers both replays and the earlier Block20E44 partition.
 
 ## Counting leaves and bounding the weight at forty incidences
 

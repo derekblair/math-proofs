@@ -2,6 +2,28 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 53](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 57 · PARTIAL · Lean UNVERIFIED
+
+[Sections 290–297](../../preprints/erdos151-h13/paper.md) prove that six blanks and 39 incidences force at most eighteen private vertices in a passing long layer. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs still cover §273. The [verification record](../../VERIFY-179.md#tranche-57-2026-12-27) lists the pending bakkie checks.
+
+### Four Lean hypotheses after tranche 57
+
+[RamseySixBlanks39](../MathProofs/Erdos151/RamseySixBlanks39.lean) gives `Erdos151.bound_from_six_blanks` for K₄-free hosts of order at least 63 satisfying H13. All four hypotheses and the general problem remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches in §255 with the three-pocket inequality supplied. |
+| 126–130, long | `MarkSums.SparseAfterSixBlanks` | 1,510 scalar combinations in source, 1,491 with the external eight-blank exclusions. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### From blank contacts to a bound on the private count
+
+1. [RamseyBlankBalance](../MathProofs/Erdos151/RamseyBlankBalance.lean) keeps the exact contribution of blank edges. [RamseySharedPair](../MathProofs/Erdos151/RamseySharedPair.lean) bounds the two private groups and the blanks missed by two copies of a pair. [RamseyRepeatCharge](../MathProofs/Erdos151/RamseyRepeatCharge.lean) combines these counts when there are nineteen private vertices. Repetition raises the ordered weight floor from 46 to 50 before the degree charges.
+2. [RamseyQuadSlots](../MathProofs/Erdos151/RamseyQuadSlots.lean) gives a general deletion bound. At weight eleven a quad would leave too little weight, so the nine positive vertices comprise two triples and seven doubles.
+3. [RamseyDoubleSides](../MathProofs/Erdos151/RamseyDoubleSides.lean) counts edges into the two neighborhoods in the doubles. [RamseySeparateTriples](../MathProofs/Erdos151/RamseySeparateTriples.lean) excludes nonadjacent triples, bounding the degree at any double in both neighborhoods. For adjacent triples, [RamseyNeutralDouble](../MathProofs/Erdos151/RamseyNeutralDouble.lean) bounds the neighbors of a double outside both sets when the double labels are distinct. [RamseyJoinedTriples](../MathProofs/Erdos151/RamseyJoinedTriples.lean) compares that bound and the alternative with repetition.
+4. [RamseyTwoTriples](../MathProofs/Erdos151/RamseyTwoTriples.lean) applies the two cases using [opposite marks](../MathProofs/Erdos151/RamseyTripleSlots.lean). `MarkSums.six_blanks39` strengthens `private39`. The reduction `SparseAfterSixBlanks.reduce` supplies the new bound to the previous test. The [Python replay](../../preprints/erdos151-h13/checks/README.md#two-triples-and-seven-doubles) is independent of the Lean proof.
+
 ## Tranche 56 · PARTIAL · Lean UNVERIFIED
 
 The [new argument](../../preprints/erdos151-h13/paper.md) in §§282–289 concerns the long test. It excludes 2t + p = 32 when the degree sum is 252 and the incidence sum is 40. The unconditional kernel-checked K₄-free range at H(n) = 13 still begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs through §273 await rebuilding. See the [verification record](../../VERIFY-179.md#tranche-56-2026-12-27) for pending bakkie checks.
