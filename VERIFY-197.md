@@ -41,6 +41,103 @@ with Mathlib as the external import. None contained a whole-word
 axiom queries remain. I found no additional repair by inspection.
 All four findings await a fresh bakkie log with zero `sorryAx`.
 
+### Ordered rank codes and their bit traffic
+
+The code, audits, paper and reports through
+`f834db7f53064958f1aab51596a201f443b9c97a` are on the branch of
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+The draft now constructs the insertion and join lists used by the
+forest producer. Lean is **UNVERIFIED**.
+
+* [The coordinate map](research/reports/2026-11-29-general-urm-treewidth/URMCodeLayout.lean)
+  gives each active pin a unique position. The new pin precedes
+  the old occurrences at insertion. Both sides at a join use the
+  left activity mask. Blank positions have no digit choice.
+* [The product](research/reports/2026-11-29-general-urm-treewidth/URMCodeProduct.lean)
+  generates every assignment in strict padded array order.
+  With $p$ pins there are $(p+1)^p$ assignments even if all fail.
+  The [digit bank and sweep](research/reports/2026-11-29-general-urm-treewidth/URMCodeSweep.lean)
+  pay for the final unused tick and test the entire list. The
+  reference sorted list appears in the proof of equality.
+* [The bit reader](research/reports/2026-11-29-general-urm-treewidth/URMCodeTape.lean)
+  takes the proposal count and the layout. The draft recovers
+  every proposal from its $h$ padded words and preserves any
+  suffix. This charges $hd$ writes and $hd$ reads per proposal.
+* [Fixed points](research/reports/2026-11-29-general-urm-treewidth/URMCodeDensity.lean)
+  use the count of strictly smaller pins, including multiplicity.
+  [Restrictions](research/reports/2026-11-29-general-urm-treewidth/URMCodeRestriction.lean)
+  test all ordered pairs against the masked comparison in each
+  child. The join also checks activity and coverage at every slot.
+  [Admission](research/reports/2026-11-29-general-urm-treewidth/URMCodeAdmission.lean)
+  identifies both ordered lists and their exact gate prices.
+* [Insertions](research/reports/2026-11-29-general-urm-treewidth/URMForestInsertBatch.lean)
+  and [joins](research/reports/2026-11-29-general-urm-treewidth/URMForestJoin.lean)
+  consume the generated lists, preserving multiplicity.
+  [The allowance](research/reports/2026-11-29-general-urm-treewidth/URMCodeAllowance.lean)
+  covers even incompatible groups. The [two walk bounds](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  include the measured trial and admission gates and reserve
+  $2(7b+1)d$ proposal transfers per visit. This last term is an
+  upper bound, including at visits needing no code. The solver
+  hypotheses are unchanged.
+
+The [TeX](preprints/general-urm-treewidth/paper.tex) and
+[forest](research/reports/2026-11-29-general-urm-treewidth/README.md) and
+[counting](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+reports give the argument and costs. This covers a list algorithm
+with fixed pin positions and free circuit wiring and fan-out.
+Building the layout, product and filter control, other routing,
+local values, the remaining constant banks, variable-length
+movement, wire access and storage still need end-to-end bit costs.
+The full bit-time argument remains written only.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `5260b186d` | Rank-loss reinspection before new work |
+| `32c26cc4c`, `6db03c6be` | Ordered product, digit bank and tests |
+| `1567738f6`, `0d780247b`, `af3124f7d` | Producer integration, transfer accounting, both walk bounds and proof details |
+| `60ab9ab13`, `6a6f9d5de` | Admission and bit-list audits through both script orders |
+| `de1ebfa7d`, `550d4617f` | Paper and reports |
+| `f834db7f5` | Thirteen-way join fixture, updated counts and digit readback proof |
+
+### Xanthe checks and handoff
+
+All 39 Python programs from [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed individually under Python 3.14.4 with `-B`. The standalone
+code audit passed again after extending its fixtures. Only the
+shell syntax of the driver was checked. No Lean runs, builds,
+installs or PDF rendering took place on xanthe.
+
+| Finite comparison | Observations |
+|---|---|
+| [Code generation](research/reports/2026-11-29-general-urm-treewidth/urm-code-audit.py) | 311 groups, 12,447 raw proposals, 120 admitted. 259,083 bits each way. Cases include a zero-width record, all thirteen weak merges of two ordered pairs below a shared label and preservation of an appended suffix. |
+| [Combined replay](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py) | Per order, 13 trees, 129 nodes and 2,160 groups. The 140 insertion and 215 join groups tested 38,541 proposals. They admitted 424 insertion and 37 join codes. 178 lists were empty. |
+| Gates and bits | 34,080 digit gates, 75,455,983 admission gates and 40,906,753 trial gates total 116,396,816. Each run wrote and read 925,763 proposal bits including 40,178 padding words. |
+| Order sensitivity | In 96 insertion groups gap order differed from padded array order. The two table passes used 81,990 and 81,978 comparisons respectively. In array order only the reference extensions were sorted. Each run matched its own reference on normalized scripts and all 2,535,957 linked bits. |
+
+As before, the Python conventions for live ranks and stable
+score ordering explained all 520 raw differences among 2,042
+emissions. Both runs share canonicalization and linking. The
+finite checks supply no Lean verification.
+
+The source scan found 404 modules once each in local import order
+and 1,928 distinct axiom queries, retaining the previous 1,874.
+There are 51 queries in eight new files and three new queries
+in `URMForestUniform`. The forbidden-word scan was clear. Static
+checks covered Python syntax, whitespace, source delimiters,
+TeX environment nesting and relative links.
+
+**PARTIAL. Lean UNVERIFIED.** The coordinator on bakkie should
+record the exact head and run the dossier driver once in the
+worktree at `-M 49152`, then check kernel replay, exit status,
+zero `sorryAx` and only `propext`, `Classical.choice` and
+`Quot.sound` in the axiom reports. Include the four rank-loss
+queries and the new queries, including `Forest.uniform_scans` and
+the downstream solver checks. The separate `URMBestOracle` module
+is the last file in the driver.
+The [PDF](preprints/general-urm-treewidth/paper.pdf) is pending
+coordinator rebuild. The inherited file is unchanged at SHA-256
+`115f02a1ea3886c59dac1066a8755fede05f6426615d5b23ad0c65c1859dec37`.
+
 ## Successor from b51113b56c7a (math-formalize32-197)
 
 **PARTIAL. Lean UNVERIFIED.** On xanthe the clean worktree and the
@@ -2815,12 +2912,13 @@ uses terminal tests and the live set from the actual scan.
 The modular evaluator, fixed circuits, register interpreter, direct
 assembler, bit serializer, list evaluator, index maps and canonical
 key circuits need the same checks. The latest source also charges
-forest scans, matching guards, score preparation, compression log
-updates, projection signs, row ranks, endpoint renumbering and
-gathering. Generating and ordering admissible codes, choosing the
-compression commands, routing the input fields, forming local values,
-generating constant banks and implementing control, wire access,
-head movements and storage still need end-to-end bit costs in Lean.
+forest scans, matching guards, score preparation, compression choices
+and updates, projection signs, row ranks, endpoint renumbering,
+gathering, the rank-code bank, tests and padded proposal transfers.
+Building pin layouts, controlling ordered enumeration and filtering,
+routing other input fields, forming local values, generating the
+remaining constant banks and implementing wire access, head movements
+and storage still need end-to-end bit costs in Lean.
 Generating uniform random bits, finding and normalizing a decomposition, linear witness recovery
 and ETH transfer also remain outside this proof. The external lower bound
 and general-graph question are in [Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).
