@@ -67,7 +67,8 @@ theorem paddedDensity_iff (size : b+q < 2^d) (z : Fin (b+q) → Bus d) :
     (paddedDensity a z).value = true ↔ ∀ i,
       (indexRank (number d ∘ pinBus a f z) i).val = number d (pinBus a f z i) := by
   rw [paddedDensity,maskedAll_iff a f]
-  exact forall_congr' (fun i => paddedAt_iff a f size _ i)
+  exact forall_congr' (fun i =>
+    paddedAt_iff a f size (fun x => z (finSumFinEquiv x)) i)
 
 /-- No out-of-alphabet live digit can pass the test. -/
 theorem paddedDensity_range (size : b+q < 2^d) (z : Fin (b+q) → Bus d)
@@ -83,9 +84,10 @@ theorem paddedDensity_code (size : b+q < 2^d) (z : Fin (b+q) → Bus d)
     rw [hz]
     exact number_digits _ _ (code_fit (pin_capacity a f size) c i)
   have eq : number d ∘ pinBus a f z = fun i => (c i).val := funext val
-  rw [paddedDensity_iff a f size,eq]
+  have ranks : indexRank (fun i => (c i).val) = indexRank c :=
+    index_congr _ _ (fun _ _ => Iff.rfl)
+  rw [paddedDensity_iff a f size,eq,ranks]
   simp only [val]
-  change (∀ i, (indexRank c i).val = (c i).val) ↔ _
   exact ⟨fun h => funext (fun i => Fin.ext (h i)),fun h i => congrArg Fin.val (congrFun h i)⟩
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
