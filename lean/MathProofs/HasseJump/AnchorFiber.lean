@@ -44,7 +44,8 @@ theorem address_bijective (valid : ∀ j, xs.get j < c) :
     Function.Bijective (address key slot) := by
   constructor
   · rintro (a|⟨a,l⟩) (b|⟨b,r⟩) eq
-    · exact congrArg Sum.inl (key.injective (Fin.ext (congrArg Fin.val eq)))
+    · have values := congrArg Fin.val eq
+      exact congrArg Sum.inl (key.injective (Fin.ext values))
     · have h : (key a).val = c + (slot b r).val.val := congrArg Fin.val eq
       have := (key a).isLt
       omega
@@ -62,7 +63,8 @@ theorem address_bijective (valid : ∀ j, xs.get j < c) :
   · intro j
     by_cases hj : j.val < c
     · obtain ⟨a,ha⟩ := key.surjective ⟨j.val,hj⟩
-      exact ⟨.inl a,Fin.ext (congrArg Fin.val ha)⟩
+      have values := congrArg Fin.val ha
+      exact ⟨.inl a,Fin.ext values⟩
     · let i : Fin xs.length := ⟨j.val-c,by have := j.isLt; omega⟩
       obtain ⟨a,ha⟩ := key.surjective ⟨xs.get i,valid i⟩
       have own : xs.get i = (key a).val := (congrArg Fin.val ha).symm

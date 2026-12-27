@@ -136,7 +136,7 @@ theorem count_eq (bits : Word) (h : bits.length ≤ P.code.N * P.code.N) :
         ((pairs P.code.N).zip bits).reverse).card := by
   rw [← Sheets.counter_eq]
   exact answers P v _ (supplies_template P v) bits
-    (by simpa only [pairs,List.length_product,List.length_finRange] using h)
+    (by rw [pairs_length]; exact h)
 
 theorem index_spec :
     let n := P.code.N

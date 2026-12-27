@@ -124,8 +124,7 @@ theorem template_size (P : Poset) (v : Weight (Fin P.code.N)) :
   let C := coversB P.code.rel
   let keys := pairs P.code.N
   let b := build keys v (selected P) C []
-  have size : keys.length = P.code.N * P.code.N := by
-    simp only [keys,pairs,List.length_product,List.length_finRange]
+  have size : keys.length = P.code.N * P.code.N := pairs_length P.code.N
   have root : csize (rootMask keys C) ≤ listBudget (P.code.N * P.code.N) 5 := by
     apply mask_size
     simp [rootMask,mask,size]

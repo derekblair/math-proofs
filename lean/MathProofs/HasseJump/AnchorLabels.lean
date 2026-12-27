@@ -14,7 +14,8 @@ def index : Fin K ⊕ E → Fin (cutoff (F.data r p T))
 theorem index_bijective : Function.Bijective (F.index r p T) := by
   constructor
   · rintro (i|e) (j|f) eq
-    · exact congrArg Sum.inl (Fin.ext (congrArg Fin.val eq))
+    · have values := congrArg Fin.val eq
+      exact congrArg Sum.inl (Fin.ext values)
     · have h : i.val = K + (r f).val := congrArg Fin.val eq
       omega
     · have h : K + (r e).val = j.val := congrArg Fin.val eq

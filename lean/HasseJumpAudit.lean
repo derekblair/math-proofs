@@ -2952,10 +2952,12 @@ section CountAudit
 #print axioms CountProgram.finish_eq
 #print axioms CountProgram.separator
 #print axioms CountProgram.expression
+#check CountProgram.pairs_length
 #check CountProgram.answers
 #check CountProgram.inverse
 #check CountProgram.walk_time
 #print axioms CountProgram.pts_reply
+#print axioms CountProgram.pairs_length
 #print axioms CountProgram.answers
 #print axioms CountProgram.inverse
 #print axioms CountProgram.walk_time

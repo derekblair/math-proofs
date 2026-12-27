@@ -61,8 +61,7 @@ theorem packet_size (span : Spans v H) (zs : List ℤ) :
   let b := block H P v
   let a := capacity (bagBound P) * H.card
   let s := lines P.code.N a
-  have size : keys.length = P.code.N * P.code.N := by
-    simp only [keys,pairs,List.length_product,List.length_finRange]
+  have size : keys.length = P.code.N * P.code.N := pairs_length P.code.N
   have root : csize (rootMask keys C) ≤ listBudget (P.code.N * P.code.N) 5 := by
     apply mask_size
     simp [rootMask,mask,size]

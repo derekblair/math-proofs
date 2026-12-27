@@ -36,8 +36,9 @@ def Supplies : Prop :=
       (Sheets.optimal (Sheets.fixes d) v (Sheets.selected P) (coversB P.code.rel))
       (fun r => Sheets.atLevel (coversB P.code.rel) d (Sheets.baseline P v) r.1 r.2)
 
-private theorem pairs_length (n : ℕ) : (pairs n).length = n*n := by
-  simp only [pairs,List.length_product,List.length_finRange]
+theorem pairs_length (n : ℕ) : (pairs n).length = n*n := by
+  change (List.finRange n ×ˢ List.finRange n).length = n*n
+  rw [List.length_product,List.length_finRange]
 
 theorem reply_eq {q : Job} {n m : ℕ} (size : q.1 = n)
     (eq : value (finish n q.2.1 q.2.2) = m) (le : m ≤ 2^(n*n)) :

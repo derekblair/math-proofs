@@ -38,12 +38,18 @@ private theorem forced_true (w : List Bool) (u y : Fin n) :
   · intro h v
     exact (impliesB_true _ _).mpr fun hv => decide_eq_true (congrArg Fin.val (h v hv))
 
+-- Unpack the finite quantifier before specializing its decision procedure to Fin n.
+private theorem claim_true {V : Type} [Fintype V] [DecidableEq V]
+    (M : V → V → Bool) (x y : V) :
+    claimColumns M x y = true ↔ M x y = true ∧
+      (∀ u, M u y = true → (∀ v, M u v = true → v = y) → u = x) := by
+  rw [claimColumns,Bool.and_eq_true,decide_eq_true_eq]
+
 theorem relation_advance (n : ℕ) (w : List Bool) :
     relation n (advance n w) = claimColumns (relation n w) := by
   funext x y
   apply Bool.eq_iff_iff.mpr
-  rw [advance,relation_square,claimColumns,Bool.and_eq_true,Bool.and_eq_true,
-    all_indices,decide_eq_true_eq]
+  rw [advance,relation_square,Bool.and_eq_true,all_indices,claim_true]
   refine and_congr_right fun _ => ?_
   constructor
   · intro h u hu onlyY
@@ -84,29 +90,47 @@ private theorem question_at {V : Type} [DecidableEq V] (xs : List V) (nd : xs.No
     (questions xs).idxOf (xs[i],b) = i * 2 + b.toNat := by
   rw [offset _ b xs (List.getElem_mem hi),nd.idxOf_getElem _ hi]
 
+private theorem finRange_at (x : Fin n) :
+    (List.finRange n)[x.val]'(by simp) = x := by
+  apply Fin.ext
+  simp [List.getElem_finRange]
+
 theorem question_index (x : Fin n) (b : Bool) :
     (questions (List.finRange n)).idxOf (x,b) = x.val * 2 + b.toNat := by
   have idx : (List.finRange n).idxOf x = x.val := by
     have h : x.val < (List.finRange n).length := by simp
-    have g : (List.finRange n)[x.val] = x := by rw [List.getElem_finRange]
-    simpa only [g] using (List.nodup_finRange n).idxOf_getElem _ h
+    simpa only [finRange_at x] using (List.nodup_finRange n).idxOf_getElem _ h
   rw [offset x b (List.finRange n) (by simp),idx]
+
+private theorem recover_indexed {V : Type} [Fintype V] [DecidableEq V]
+    (E : V → V → Bool) (xs : List V) (nd : xs.Nodup)
+    (i : V → ℕ) (hi : ∀ v, i v < xs.length) (at_i : ∀ v, xs[i v]'(hi v) = v)
+    (bs : List Bool) :
+    recover E xs bs = prune (Fintype.card V) (fun x y =>
+      E x y && (bs.getD (i x * 2 + 1) false && bs.getD (i y * 2) false)) := by
+  rw [recover,decode]
+  apply congrArg (prune (V := V) (Fintype.card V))
+  funext x y
+  have outBit := question_at xs nd (i x) (hi x) true
+  have inBit := question_at xs nd (i y) (hi y) false
+  rw [at_i x,Bool.toNat_true] at outBit
+  rw [at_i y,Bool.toNat_false,Nat.add_zero] at inBit
+  change (E x y && (bs.getD ((questions xs).idxOf (x,true)) false &&
+    bs.getD ((questions xs).idxOf (y,false)) false)) = _
+  rw [outBit,inBit]
 
 /-- Equality with the abstract decoder does not need a promise on the word. -/
 theorem run_eq (p : PosetCode) (bs : List Bool) :
     relation p.N (run (p,bs)) = recover (coversB p.rel) (List.finRange p.N) bs := by
   change relation p.N ((List.range p.N).foldl (fun w _ => advance p.N w) (seed (p,bs))) = _
-  rw [passes,List.length_range,recover,decode,Fintype.card_fin]
+  rw [passes,List.length_range,recover_indexed _ _ (List.nodup_finRange p.N)
+    Fin.val (by simp) finRange_at bs,Fintype.card_fin]
   apply congrArg (prune (V := Fin p.N) p.N)
   funext x y
-  have atSlot (v : Fin p.N) (b : Bool) :=
-    question_at (List.finRange p.N) (List.nodup_finRange _) v.val (by simp) b
-  have outBit := atSlot x true
-  have inBit := atSlot y false
-  rw [List.getElem_finRange,Bool.toNat_true] at outBit
-  rw [List.getElem_finRange,Bool.toNat_false,Nat.add_zero] at inBit
   dsimp only [seed]
-  rw [relation_square,entry_coverRows p x y,outBit,inBit]
+  rw [relation_square]
+  exact congrArg (fun b => b && (bs.getD (x.val * 2 + 1) false &&
+    bs.getD (y.val * 2) false)) (entry_coverRows p x y)
 
 theorem run_flags (p : PosetCode) {S : Fin p.N → Fin p.N → Bool}
     (ok : Feasible (coversB p.rel) S) :
