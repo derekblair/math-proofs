@@ -4,6 +4,7 @@ The trial audit builds each representative tape from the raw stack. The
 separate fixed-width staging of an insertion or join still runs afterwards.
 """
 from collections import Counter, deque
+from functools import cache
 from importlib.util import module_from_spec, spec_from_file_location
 from itertools import product
 from pathlib import Path
@@ -147,7 +148,16 @@ def check_probes():
     print("Query restoration", totals)
 
 
-def probe_record(b, tape, pos, held, query, counts):
+@cache
+def ripple(word, delta):
+    """Reuse identical bit transitions in Python but charge every invocation."""
+    circuit = admission.score.gate.Gates()
+    low, carry = circuit.ripple(word, delta)
+    assert admission.value(low)+(carry << len(word)) == admission.value(word)+admission.value(delta)
+    return tuple(low), carry, circuit.count
+
+
+def probe_record(b, tape, pos, held, query, counts, *, bounded=True):
     """Consume one marker. A stop has no comparison and returns None."""
     marker = tape[pos]
     pos += 1
@@ -182,25 +192,46 @@ def probe_record(b, tape, pos, held, query, counts):
         assert len(scratch) == min(steps, room)
         return bit
 
-    def unary():
-        size = 0
-        while take():
-            size += 1
-        counts["tags"] += size+1
-        counts["controls"] += size+1
-        return size
-
-    n, m = unary(), unary()
-    d = max(7*b+1, b+n+m+1).bit_length()
-    width = admission.row_width(b, m, d)
-    if n <= 3*b and m <= 3*b:
-        # Some artificial frames deliberately exceed the producer bounds.
+    while take():
+        pass
+    n = steps-1  # For the reference only.
+    if bounded:
         limit = keys.key_limit(b)
-        assert n+1+m+1+width <= limit < 1 << limit.bit_length()
-    for _ in range(width):
-        take()
+        d, w = limit.bit_length(), (7*b+1).bit_length()
+        word = tuple(admission.wires(d, b*(2+w)))
+        stride = tuple(admission.wires(d, 1+3*w))
+        ones = (1,)*d
+        gates = 0
+        while take():
+            word, carry, charge = ripple(word, stride)
+            gates += charge
+            assert not carry
+        m = steps-n-2
+        assert n <= 3*b and m <= 3*b
+        width = admission.row_width(b, m, w)
+        assert admission.value(word) == width
+        assert steps+width <= limit < 1 << d
+        while True:
+            word, carry, charge = ripple(word, ones)
+            gates += charge
+            if not carry:
+                assert word == ones
+                break
+            take()
+        assert gates == 5*d*(m+width+1) <= 5*d*(limit-1)
+        counts["width gates"] += gates
+    else:
+        # Keep the old general parser for deliberately oversized test frames.
+        while take():
+            pass
+        m = steps-n-2
+        assert n > 3*b or m > 3*b
+        width = admission.row_width(b, m, max(7*b+1, b+n+m+1).bit_length())
+        for _ in range(width):
+            take()
     assert steps == n+1+m+1+width
-    counts["controls"] += width+1
+    counts["tags"] += n+m+2
+    counts["controls"] += n+m+2+width+1
     if query:
         different = 1
     counts["controls"] += steps+1  # Query availability, including the final test.
@@ -231,7 +262,11 @@ def check_framed():
                 for suffix in (b"", b"\x00", b"\x01\x00\x00\x00"):
                     data = prefix+b"\x01"+body+suffix
                     held, query, counts = bytearray(prefix), deque(key), Counter()
-                    hit, pos = probe_record(b, data, len(prefix), held, query, counts)
+                    bounded = n <= 3*b and m <= 3*b
+                    hit, pos = probe_record(b, data, len(prefix), held, query, counts, bounded=bounded)
+                    if bounded:
+                        assert counts["width gates"] == 5*keys.key_limit(b).bit_length()*(m+width+1)
+                        stats["bounded probes"] += 1
                     assert (hit, counts["comparison gates"]) == keys.compare(key, body)
                     assert bytes(query) == key and held == data[:pos] and data[pos:] == suffix
                     paired = min(len(key), len(body))
@@ -243,7 +278,31 @@ def check_framed():
                     stats["hits"] += hit
                     stats["zero width"] += width == 0
     assert stats["probes"] == 76218 and stats["hits"] == 582 and stats["zero width"] == 762
+    assert stats["bounded probes"] == 25533 and stats["width gates"] == 5285730
     print("Framed probes", stats)
+
+
+def check_widths():
+    """Cover every tag pair up to the producer bounds, including equality at K."""
+    stats = Counter()
+    suffix = b"\x01\x00\x00\x00"
+    for b in range(9):
+        limit = keys.key_limit(b)
+        for n, m in product(range(3*b+1), repeat=2):
+            w = max(7*b+1, b+n+m+1).bit_length()
+            k = 2*b+2*m*w+m+(b+m)*w
+            body = bytes([1]*n+[0]+[1]*m+[0])+bytes(i % 2 for i in range(k))
+            assert (len(body) == limit) == (n == m == 3*b)
+            data = b"\x01"+body+suffix
+            held, query, counts = bytearray(), deque(body), Counter()
+            hit, pos = probe_record(b, data, 0, held, query, counts)
+            assert hit and data[pos:] == suffix and held == data[:pos] and bytes(query) == body
+            assert counts["width gates"] == 5*limit.bit_length()*(m+k+1)
+            stats.update(counts)
+            stats["at limit"] += len(body) == limit
+    assert stats["probes"] == 2061 and stats["at limit"] == 9
+    assert stats["width gates"] == 22654270
+    print("Bounded tag pairs", stats)
 
 
 def place(b, key, tape, counts, *, room=None):
@@ -295,9 +354,18 @@ def place(b, key, tape, counts, *, room=None):
 
 
 def check_budget(b, positions, counts):
-    width = keys.key_limit(b)+1
+    limit = keys.key_limit(b)
+    width = limit+1
     assert counts["reads"]+counts["writes"] <= positions*8*width
     assert counts["controls"] <= positions*(4*width+2)
+    assert counts["width gates"] <= counts["probes"]*5*limit.bit_length()*(limit-1)
+
+
+def width_price(b, row):
+    # Of all unmarked bits, only the first unary field is absent from
+    # the count of ripple calls. The last zero test replaces the second delimiter.
+    n = len(keys.radix.slots.ghosts(row[1]))
+    return 5*keys.key_limit(b).bit_length()*(len(reference(row))-n-1)
 
 
 def check_collection(raw, inserts, emitted, stored, probes, gates, raw_size, table_size):
@@ -349,10 +417,22 @@ class TapeTables:
         # representatives. Empty input initially has just the two stops.
         live = len(stack)+len(table)
         self.totals["boundaries"] += 1
+        # Each intermediate table is a prefix of the final reference rows.
+        # Stop at the first hit or the length installed before this query.
+        order = {row: i for i, row in enumerate(rows)}
+        prices = [0]
+        for row in rows:
+            prices.append(prices[-1]+width_price(b, row))
+        row_count = expected = 0
         for start, _, end, *_ in records(b, stack, raw):
             key = canonical(b, stack[start:end])
             pending = len(stack)-end
+            assert order[key] <= row_count
+            expected += prices[min(order[key]+1, row_count)]
+            row_count += order[key] == row_count
             table = place(b, reference(key), table, inserts, room=live-pending)
+            assert inserts["misses"] == row_count
+            assert inserts["width gates"] == expected
             next_live = len(stack)-end+len(table)
             assert next_live <= live
             self.totals["boundaries"] += 1
@@ -441,6 +521,7 @@ def check_place(b, rows, candidate, tail, stats):
     terminal = 3*(q+1)+1 if hit else 4*(q+1)+2
     assert counts["controls"] == 3*held+paired+3*len(seen)+terminal
     assert counts["comparison gates"] == 2*paired+len(seen)
+    assert counts["width gates"] == sum(width_price(b, row) for row in seen)
     check_budget(b, len(seen)+1, counts)
     stats["placements"] += 1
     stats["hits"] += hit
@@ -498,6 +579,7 @@ def check_pair(left, right, tail, stats, storage):
 def main():
     check_probes()
     check_framed()
+    check_widths()
     empty = ((), ())
     off = (((-1, 0),), ())
     short = (((1, 1),), ((0, -1, 0, 0),))

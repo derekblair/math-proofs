@@ -307,6 +307,7 @@ def replay(lex):
     assert stats["insert hits"] == 59 and stats["insert misses"] == 1983
     assert stats["insert probes"] == (81978 if lex else 81990)
     assert stats["insert comparison gates"] == (7337904 if lex else 7339044)
+    assert stats["insert width gates"] == (160079575 if lex else 160139055)
     assert stats["insert held bits"] == (4167727 if lex else 4169193)
     q = stats["stack reads"]-stats["stores"]-stats["emissions"]
     installed = stats["stored bits"]-stats["stores"]-stats["insert misses"]
@@ -380,7 +381,7 @@ def main():
         lex = replay(True)
     # Only the order of insertion probes affects the collection charge.
     changed = {name for name in set(lex) | set(legacy) if lex[name] != legacy[name]}
-    assert changed == {"insert "+k for k in ("probes", "comparison gates", "markers", "tags",
+    assert changed == {"insert "+k for k in ("probes", "comparison gates", "width gates", "markers", "tags",
                                             "reads", "writes", "controls", "held bits", "paired bits")} | {
         "total reads", "total writes", "total controls"}
 
