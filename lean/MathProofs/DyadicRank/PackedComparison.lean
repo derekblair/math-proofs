@@ -34,7 +34,6 @@ theorem opening_add (σ : PrimeTable.Screening) (n M p H C d : ℕ) :
   ring
 
 theorem packedLimit_split (σ : PrimeTable.Screening) (N : Input n) (M p : ℕ) :
-    let b := primeWidth (WordSieve.bound n M p)
     let e := (eligible N p).card
     let u := imageCount N p
     let k := Radix.requests (WordSieve.bound n M p)

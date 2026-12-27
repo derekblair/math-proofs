@@ -122,7 +122,7 @@ theorem lengths_fit (N : Input n) (p : ℕ) :
     exact he.trans_lt (by simpa only [pow_two] using
       Nat.pow_lt_pow_left (vertex_fit n) (by decide : 2 ≠ 0))
   · rw [dataWidth,mul_comm 3,pow_mul]
-    exact hu.trans_lt (by simpa only [pow_succ _ 2,pow_two] using
+    exact hu.trans_lt (by simpa only [pow_three] using
       Nat.pow_lt_pow_left (vertex_fit n) (by decide : 3 ≠ 0))
 
 theorem counts_degree (N : Input n) (hp : 0 < p) :

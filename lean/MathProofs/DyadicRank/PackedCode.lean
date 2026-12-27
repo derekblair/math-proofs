@@ -28,9 +28,8 @@ theorem iteration_counted (step : S → Op (InputId n p) → S) (s : ℕ)
     | cons op ops ih =>
       rw [List.foldl_cons,counted,ih,List.foldl_cons,List.length_cons]
       exact Prod.ext rfl (by omega)
-  unfold iteration
-  rw [h]
-  exact Prod.ext rfl (Nat.add_assoc c body.length 1)
+  exact (congrArg (fun v => counted step v (.join s false)) (h body w c)).trans
+    (Prod.ext rfl (Nat.add_assoc c body.length 1))
 
 def runBlock (step : S → Op (InputId n p) → S) (src : Array (Fin n)) (key : Key n)
     (lo hi : Word (dataWidth n)) (w : S) : Block p → S × ℕ

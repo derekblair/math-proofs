@@ -80,6 +80,7 @@ theorem walk_spec (q L : ℕ) (neg : Word b) (code : List (Block p)) (a : Table 
       obtain ⟨hr,hs⟩ := first_header hh
       obtain ⟨hx,hy⟩ := segments hd
       let hi := narrow (dataWidth n) (lo.val+j.2.length)
+      have fetch : a.headers[i.val]? = some (packHead (n := n) (j.1,hi)) := hr
       have hv : hi.val = lo.val+j.2.length := narrow_ok _ _ hx.1
       rw [List.length_cons] at he
       have ht : i.val < stop.val := by omega
@@ -92,7 +93,7 @@ theorem walk_spec (q L : ℕ) (neg : Word b) (code : List (Block p)) (a : Table 
         (by rw [ha.2,hv]; exact hs) (by rw [hv]; exact hy)
         (by rw [ha.2]; omega) (Nat.lt_of_succ_lt_succ hf)
       have hz : (advance (headWidth n) i.val 1).2 = headWidth n := congrArg Prod.snd ha.1
-      simp only [walk,before_spec,decide_eq_true_eq,if_pos ht,hr,unpack_packHead,hz,
+      simp only [walk,before_spec,decide_eq_true_eq,if_pos ht,fetch,unpack_packHead,hz,
         issue_spec q L neg code (j := j) hx hv]
       refine hn.trans ?_
       simp only [List.map_cons,runParts,List.length_cons,contents,List.length_append,
