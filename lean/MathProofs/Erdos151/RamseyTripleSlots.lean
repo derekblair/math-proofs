@@ -11,7 +11,7 @@ open Frozen TripleBlocks
 
 variable {A : SimpleGraph Point} {L : Point → Label} {U T : Finset Point}
 
-private theorem slots (h : Rows A L) (sub : T ⊆ U)
+theorem triple_slots (h : Rows A L) (sub : T ⊆ U)
     (shape : ∀ y ∈ U, extra (L y).card = 1 + if y ∈ T then 1 else 0)
     {x : Point} (three : (L x).card = 3) :
     2*(neighborsIn A U x).card + (neighborsIn A T x).card +
@@ -31,7 +31,7 @@ theorem slot_cap (h : Rows A L) (sub : T ⊆ U)
     (count : 2*(U \ T).card + (once L).card = 28) :
     ∀ x ∈ T, (neighborsIn A U x).card ≤ (U \ T).card := by
   intro x i
-  have cap := slots h sub shape (three x i)
+  have cap := triple_slots h sub shape (three x i)
   have part := private_split L (L x)
   have bound := private_bound h (L x)
   rw [three x i] at bound
@@ -64,8 +64,8 @@ theorem saturated_slots (h : Rows A L) (sub : T ⊆ U)
       apply eq_of_subset_of_card_le
       · exact fun _ b => mem_other.mpr fun a => disjoint_left.mp (h.apart _ _ e) a b
       exact (other_three (three x i)).le.trans (three y k).ge
-    have left := slots h sub shape (three x i)
-    have right := slots h sub shape (three y k)
+    have left := triple_slots h sub shape (three x i)
+    have right := triple_slots h sub shape (three y k)
     rw [eq x i] at left
     rw [eq y k,complement,other_other] at right
     have := private_split L (L x)

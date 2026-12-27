@@ -20,7 +20,7 @@ theorem side_common (h : Thin A univ 8) (low : ∀ z ∈ D, (neighborsIn A univ 
   have sub : neighborsIn A (neighborsIn A D x) z ⊆ label A univ x z :=
     fun _ u => mem_label.mpr ⟨mem_univ _,(mem_neighbors.mp (mem_neighbors.mp u).1).2,
       (mem_neighbors.mp u).2⟩
-  have := LowPairs.common h (show x ≠ z from fun e => out (e ▸ m)) deg (low z m) (by omega)
+  have := LowPairs.common h (show x ≠ z from fun e => out (e.symm ▸ m)) deg (low z m) (by omega)
   have := card_le_card sub
   omega
 
@@ -38,7 +38,7 @@ theorem cross_bound (h : Thin A univ 8) (low : ∀ z ∈ D, (neighborsIn A univ 
         (mem_neighbors.mp b).2⟩
     have no : y ∉ neighborsIn A (neighborsIn A D x) z :=
       fun u => out' (mem_neighbors.mp (mem_neighbors.mp u).1).1
-    have := LowPairs.common h (show x ≠ z from fun eq => out (eq ▸ d)) deg (low z d) (by omega)
+    have := LowPairs.common h (show x ≠ z from fun eq => out (eq.symm ▸ d)) deg (low z d) (by omega)
     have le := card_le_card sub
     rw [card_insert_of_notMem no] at le
     omega
@@ -60,7 +60,7 @@ theorem side_sum (h : Thin A univ 8) (low : ∀ z ∈ D, (neighborsIn A univ z).
 theorem union_links (A : SimpleGraph Point) (B C D : Finset Point) :
     links A (B ∪ C) D ≤ links A B D + links A C D := by
   have eq := links_add (G := A) (U := D) (show Disjoint (B \ C) C from sdiff_disjoint)
-  rw [show B \ C ∪ C = B ∪ C by ext; simp; tauto] at eq
+  rw [show B \ C ∪ C = B ∪ C by ext; simp only [mem_union,mem_sdiff]; tauto] at eq
   rw [eq]
   exact Nat.add_le_add_right (links_mono sdiff_subset) _
 
