@@ -1577,8 +1577,8 @@ $$
 $$
 
 Replace $u$ by $3b$ in the length bound. This leaves $k$
-unchanged and gives $3b+1+v+1+k\le K_b$. The bound is attained
-for any allowed $u$ at $v=3b$. It concerns frames and does not
+unchanged and gives $3b+1+v+1+k\le K_b$. For each allowed $u$,
+the bound is attained exactly at $v=3b$. It concerns frames and does not
 assert reachability of every pair of dimensions in the solver.
 
 The [probe](URMTableWordProbe.lean) preserves the comparison

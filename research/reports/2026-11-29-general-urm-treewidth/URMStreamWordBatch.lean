@@ -8,8 +8,7 @@ variable {b k : ℕ}
 Only here do we use the output states of the reference batches. -/
 theorem leaf_stack (b w n m : ℕ) :
     (leaf b w n m).value.out.stack = stacked (rawStates m (.empty : Tree b)) := by
-  rw [leaf_eq]
-  simp only [view,block,start_layer,layer]
+  simp only [leaf_eq,view,block,start_layer,layer]
 
 theorem add_stack (w n m : ℕ) (x : Fin b) (o : Outline b k) :
     (scanGroups (produce n m o).value.rows (fun u => introduceAt w n m x u)).value.out.stack =

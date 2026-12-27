@@ -195,7 +195,7 @@ theorem uniform_scans :
   intro V ord fin t td G valid B a Q D selector
   obtain ⟨visits,lo,hi⟩ := Allocation.named_bounds valid B a Q D selector
   have bound := (wordPrepare_bounds valid B a Q D).1
-  rw [wordPrepare_eq] at bound
+  simp only [wordPrepare_eq] at bound
   have extra := scanPrice_bound (b := t+1) (N := td.nodeCount) bound visits
   have both := (h (dims t B td)).trans (absorb k t _ _ (size_bound t B td a Q D))
   simp only [limit_eq] at both

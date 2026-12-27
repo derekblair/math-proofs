@@ -18,7 +18,7 @@ theorem wordFixed_le (x : Bus d) (xs : List Bool) (s : ProbeState) :
     cases h : (down x).value.2 with
     | false => simp [h]
     | true =>
-      simp only [h,if_pos (rfl : true = true)]
+      simp only [h,if_true,if_pos (rfl : true = true)]
       exact (ih (down x).value.1 (probeBit s y)).trans (Nat.le_succ _)
 
 theorem wordEdges_le (step x : Bus d) (xs : List Bool) (s : ProbeState) :

@@ -23,7 +23,7 @@ theorem wordAccept_eq (u : State b) (reads : ℕ) (a : Tally (List Bool)) (g : �
     (xs : Rows (State b) R) (good : Sound xs) (table : a.value = pack (xs.map Prod.fst)) :
     wordAccept (payload u) reads ⟨a,g⟩ =
       ⟨accept (payload u) reads a,g+probeSum widthGates (labelOf u) xs⟩ := by
-  simp only [wordAccept,accept,render_spec,table,wordPlace_eq _ xs good]
+  simp only [wordAccept,accept,render_spec,table,wordPlace_eq (labelOf u) xs good]
 
 variable [CommRing R]
 

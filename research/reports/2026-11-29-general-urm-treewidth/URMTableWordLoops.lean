@@ -46,7 +46,7 @@ theorem wordFixed_eq (xs tail : List Bool) (s : ProbeState) (fit : xs.length < 2
   | cons y ys ih =>
     rw [List.length_cons] at fit
     rw [List.length_cons,List.cons_append,wordFixed]
-    simp only [down_succ fit,down_gates,if_pos (rfl : true = true),
+    simp only [down_succ fit,down_gates,if_true,if_pos (rfl : true = true),
       ih (probeBit s y) (by omega),List.foldl_cons]
     congr 1 <;> ring
 

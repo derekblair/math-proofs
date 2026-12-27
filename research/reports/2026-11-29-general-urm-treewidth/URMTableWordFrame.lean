@@ -60,15 +60,36 @@ theorem widthGates_bound (v : State b) (hv : Good v) :
   unfold widthGates widthLimit
   exact Nat.mul_le_mul_left _ (by omega)
 
-theorem widthLimit_eq (b : ℕ) :
-    widthLimit b = 5*probeWidth b*(3*b+rowWidth b (3*b) (3*b)+1) := by
+theorem widthLimit_eq {u : ℕ} (hu : u ≤ 3*b) :
+    widthLimit b = 5*probeWidth b*(3*b+rowWidth b u (3*b)+1) := by
   unfold widthLimit
-  rw [rowWidth_affine (le_refl (3*b)) (le_refl (3*b))]
+  rw [rowWidth_affine hu (le_refl (3*b))]
   have len : keyWidth b =
       3*b+1+(3*b+(b*(2+depth b)+3*b*(1+3*depth b))+1) := by
     unfold keyWidth depth
     ring
-  rw [len,Nat.add_sub_cancel_left]
+  rw [len]
+  congr 1 <;> omega
+
+/-- The maximal charge depends on the second tag alone. This
+statement concerns bounded frames, without assuming reachability. -/
+theorem wordFrame_max {u v : ℕ} (hu : u ≤ 3*b) (hv : v ≤ 3*b)
+    (xs tail : List Bool) (s : ProbeState) (len : xs.length = rowWidth b u v) :
+    (wordFrame b (tag u (tag v xs) ++ tail) s).gates = widthLimit b ↔ v = 3*b := by
+  rw [wordFrame_eq hu hv xs tail s len,widthLimit_eq hu]
+  change 5*probeWidth b*(v+xs.length+1) = 5*probeWidth b*(3*b+rowWidth b u (3*b)+1) ↔ _
+  rw [len]
+  constructor
+  · intro eq
+    by_contra ne
+    have span : rowWidth b u v ≤ rowWidth b u (3*b) := by
+      rw [rowWidth_affine hu hv,rowWidth_affine hu (le_refl (3*b))]
+      exact Nat.add_le_add_left (Nat.mul_le_mul_right _ hv) _
+    have small : v+rowWidth b u v+1 < 3*b+rowWidth b u (3*b)+1 := by omega
+    have pos : 0 < 5*probeWidth b := by unfold probeWidth; positivity
+    exact (Nat.mul_lt_mul_of_pos_left small pos).ne eq
+  · intro eq
+    rw [eq]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.rowWidth_affine
@@ -77,3 +98,4 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Tab
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.widthGates_length
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.widthGates_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.widthLimit_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.wordFrame_max
