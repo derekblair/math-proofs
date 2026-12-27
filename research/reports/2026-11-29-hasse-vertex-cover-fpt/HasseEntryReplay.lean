@@ -65,6 +65,8 @@ structure EntryRun where
   first : ℕ
   last : ℕ
   front : ℕ
+  live : Bool
+  scaledCells : Replay.Cells Bus
   jump : EntryJump
 
 def EntryRun.used (r : EntryRun) := r.jump.ticks + r.front + r.first
@@ -79,8 +81,9 @@ def EntryRun.trial (r : EntryRun) (fuel : ℕ) : Option Schedule :=
 there is one arithmetic jump. No total time or coefficient is an input. -/
 def runEntry (I : Input) : EntryRun :=
   let last := antichainTail I
-  let j := jumpScale I.n (entryFront pairedSite I ⟨0,0,0⟩).2.2
-  ⟨zeroOutside I.n - last, last, entryFrontTicks I.n, j⟩
+  let r := entryFront pairedSite I ⟨0,0,0⟩
+  ⟨zeroOutside I.n - last, last, entryFrontTicks I.n, r.1 == 0 && r.2.1.isSome,
+    r.2.2, jumpScale I.n r.2.2⟩
 
 theorem entry_trial (I : Input) (h : (Exec.core I).length = 0) (fuel : ℕ) :
     (runEntry I).trial fuel = literal pairedCode I fuel := by

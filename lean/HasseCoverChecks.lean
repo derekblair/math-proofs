@@ -37,6 +37,7 @@ import HasseEdgeAdvance
 import HasseEdgeClock
 import HasseEdgePredictions
 import HasseAntichainDrain
+import HasseEntryResult
 import HasseEdgeMinors
 import HasseEdgeMasks
 import HasseEdgeVisitData
@@ -1591,6 +1592,30 @@ def chargedDrain (trial : ℕ → Option Segment.Schedule) (ticks answer : ℕ) 
     w.last == ticks && w.word == encodeCount answer && w.cuts.isEmpty
   (trial (ticks-1)).isNone && finish ticks && finish (ticks+7)
 
+/-- Run the actual prefix once per input. Read back its scale and mask,
+then check every sample in record order against the independent log.
+Repeat only the short continuation for the three boundary probes. -/
+def checkEntries : IO Unit := do
+  unless (Segment.observeEntry (chain 2)).isNone &&
+      Segment.maskPoints [true, false, true, false] == [2,4] do
+    throw <| IO.userError "entry replay guard or reversed mask"
+  for n in List.range 6 do
+    let I := antichainInput n
+    let r := Segment.runEntry I
+    let s := Replay.store r.scaledCells
+    let ts := Segment.maskPoints (s (slot .mask))
+    let grid := Segment.entryGridTicks n
+    let scale := r.front - (grid + n + 60)
+    let result := Segment.continueEntry pairedSite r.jump (r.jump.marks+1)
+    unless r.live && s (slot .base) == unary 66283 && s (slot .grid) == unary (n+49) &&
+        ts == (List.range (n+49)).map (· + 1) && r.jump.marks == ts.length &&
+        result.1 == 0 && result.2.1.isSome && hasCoefficient I ⟨0,0,0⟩ 1 result.2.2 &&
+        r.budget == Segment.antichainPaired n && (r.trial (r.used-1)).isNone &&
+        chargedDrain r.trial r.budget n.factorial do
+      throw <| IO.userError s!"weighted entry replay on {n} labels"
+    let values := String.intercalate "," ((Segment.twoRecords n ts).map toString)
+    IO.println s!"Entry n {n} first {r.first} grid {grid} scale {scale} marks {r.jump.marks} last {r.last} count {n.factorial} records {values} paired {r.budget}."
+
 /-- Replay the entire last loop for each empty core and the last
 4096 marks on the edge examples. No large unaccelerated prefix is run. -/
 def checkDrains : IO Unit := do
@@ -1640,6 +1665,7 @@ def checkDrains : IO Unit := do
     IO.println s!"FullDrain n {I.n} outside {price} visits {w.cuts.length} index {d.index} subtotal {d.acc} last {w.last} count {answer}."
 
 def compareSegments : IO Unit := do
+  checkEntries
   checkDrains
   checkEdgeInspections
   checkEdgeTails

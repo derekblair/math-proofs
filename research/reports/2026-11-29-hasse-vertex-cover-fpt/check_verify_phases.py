@@ -326,7 +326,7 @@ class InputTests(TestCase):
         self.assertEqual(state["HEAD"], "commit")
         sources = state["sources"]
         for path in [driver["AUDIT"], driver["CHECKS"], driver["REPORT"] / "check-machine.py",
-                     driver["REPORT"] / "check_drain.py",
+                     driver["REPORT"] / "check_drain.py", driver["REPORT"] / "check_entry.py",
                      driver["LEAN"] / "lake-manifest.json", driver["REPORT"] / "check_empty_clock.py",
                      *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
                      *(p for tree in driver["TREES"] for p in tree.glob("*.lean"))]:
@@ -723,6 +723,30 @@ class ReceiptTests(TestCase):
                 check("\n".join(bad), rows)
         with self.assertRaises(ValueError):
             check("", [])
+
+    def test_entry_predictions(self):
+        model = run_path(str(Path(__file__).with_name("check_entry.py")))
+        rows = list(model["predictions"]())
+        self.assertIn("first 63 grid 758147 scale 333893 marks 49 last 94 count 1", rows[0])
+        self.assertIn("first 2653 grid 973707 scale 333893 marks 54 last 11239 count 120", rows[-1])
+        self.assertTrue(rows[0].endswith("paired 54806021878359603266699481585837885."))
+        for n, row in enumerate(rows):
+            records = row.split(" records ")[1].split(" paired ")[0].split(",")
+            self.assertEqual(len(records), n+49)
+            self.assertEqual(int(records[0]), (3**(n+1)-1)//2)
+        self.check_formula_rows("Entry", rows, count=6)
+        with self.assertRaises(ValueError):
+            driver["check_formulas"]("\n".join(rows).replace("364,5187", "364,5186"),
+                                     "Entry", rows, count=6)
+
+    def test_entry_arithmetic(self):
+        model = run_path(str(Path(__file__).with_name("check_entry.py")))
+        self.assertEqual(model["sample"](30, 2, 3), (79, 45892))
+        divide = model["divide"]
+        self.assertEqual(divide(5, -6, -3), (2, 216))
+        for num, den in [(1, 0), (1, 2), (16, 1), (-4, 2)]:
+            with self.assertRaises(AssertionError):
+                divide(5, num, den)
 
     def test_drain_predictions(self):
         model = run_path(str(Path(__file__).with_name("check_drain.py")))

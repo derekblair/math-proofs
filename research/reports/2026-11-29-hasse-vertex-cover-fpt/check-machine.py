@@ -742,6 +742,8 @@ def check_replays(output):
     if len(split) != 1:
         raise ValueError("missing or repeated short Lagrange clock")
     prefix, ticks, suffix = map(int, split[0])
+    entry = run_path(str(REPORT / "check_entry.py"))
+    check_formulas(output, "Entry", entry["predictions"](), count=6)
     drain = run_path(str(REPORT / "check_drain.py"))
     check_formulas(output, "Drain", drain["predictions"]())
     check_formulas(output, "FullDrain", drain["full_predictions"](), count=2)
@@ -894,7 +896,7 @@ def source_state():
     paths.extend([AUDIT, CHECKS, LEAN / "lean-toolchain", LEAN / "lakefile.lean",
                   LEAN / "lake-manifest.json"])
     paths.extend(REPORT / name for name in (
-        "check.sh", "check-machine.py", "check_flow.py", "check_segments.py", "check_drain.py",
+        "check.sh", "check-machine.py", "check_flow.py", "check_segments.py", "check_drain.py", "check_entry.py",
         "check_interpolation.py", "check_lagrange.py", "check-time-bounds.py",
         "check_production.py", "check_width.py", "check_root.py",
         "check_grid.py", "check_grid_setup.py", "check_grid_det.py", "check_grid_minors.py",
