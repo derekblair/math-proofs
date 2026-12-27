@@ -11,6 +11,7 @@ theorem positions_spec (v m : ℕ) :
     (positions v m).Nodup ∧ (positions v m).toFinset = univ ∧
       (positions v m).length = v+m := by
   let e : Fin (v+m) ≃ Token v m := finSumFinEquiv.symm
+  change (List.ofFn e).Nodup ∧ (List.ofFn e).toFinset = univ ∧ (List.ofFn e).length = v+m
   refine ⟨List.nodup_ofFn.mpr e.injective,?_,List.length_ofFn⟩
   ext i
   exact iff_of_true (List.mem_toFinset.mpr (List.mem_ofFn.mpr (e.surjective i))) (mem_univ i)
@@ -78,7 +79,8 @@ theorem readIndex_spec (fit : ∀ i, r i < 2^d) (room : v+m < 2^(d+1)) (i : I) :
   have eq := smaller_card a r f inj enabled_iff i
   apply Fin.ext
   rw [rankArray_spec a r fit room]
-  change number (d+1) _ % (Fintype.card I+1) = _
+  change number (d+1) (digits (d+1) (univ.filter (fun j => a j = true ∧ r j < r (f i))).card)
+    % (Fintype.card I+1) = (indexRank (r ∘ f) i).val
   rw [number_digits _ _ small,eq,
     Nat.mod_eq_of_lt (indexRank (r ∘ f) i).isLt]
 

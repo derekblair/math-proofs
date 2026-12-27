@@ -40,14 +40,13 @@ theorem insertTrial_eq (c : ↥(Introduce.cells s)) :
   let a := fun _ : Token b m => true
   have all (j : Token b m) : a j = true ↔ ∃ i, (id : Token b m → Token b m) i = j :=
     iff_of_true rfl ⟨j,rfl⟩
-  have eq : (fun i => readIndex (Fintype.card (Token b m))
-      ((rankArray a (fun j => digits (insertDepth b m) (Introduce.value s x c j))).value i)) =
-      indexRank (Introduce.value s x c) := by
-    funext i
+  have eq (i : Token b m) : readIndex (Fintype.card (Token b m))
+      ((rankArray a (fun j => digits (insertDepth b m) (Introduce.value s x c j))).value i) =
+      indexRank (Introduce.value s x c) i := by
     exact readIndex_spec a (Introduce.value s x c) id (fun _ _ h => h) all
       (value_fit s x c) room i
   simp only [a] at eq
-  simp only [insertTrial,eq,rankArray_gates,Introduce.activate]
+  simp only [insertTrial,eq,rankArray_gates,Introduce.activate] <;> rfl
 
 theorem insertCost_le (hm : m ≤ 3*b) : rankPrice b m (insertDepth b m) ≤ trialLimit b := by
   have hv : b ≤ 7*b+1 := by omega

@@ -43,7 +43,7 @@ continuation. The reference weights occur only in proof arguments. -/
 def feed (hz : z.value = fun i => word (slotDepth b (b+(n+k)) m) (w i))
     (h : ∀ i, (ofLex (w i)).1 ≤ b+m) :=
   have ok : ∀ i, (ofLex (readScores z.value i)).1 ≤ b+m := by
-    rw [feed_fit w z hz h]
+    rw [feed_fit (b := b) (n := n) (k := k) w z hz h]
     exact h
   let out := slots a c u (readScores z.value) p old ok
   (⟨out.value,out.gates+z.gates⟩ : Output (Option (URMForestLift.Reduction.Output.Entry b)))
@@ -52,7 +52,7 @@ theorem feed_eq (hz : z.value = fun i => word (slotDepth b (b+(n+k)) m) (w i))
     (h : ∀ i, (ofLex (w i)).1 ≤ b+m) (hu : ∀ x, u x ≤ b+m) :
     feed a c u w p old z hz h =
       ⟨scanSlots a c u w p old,slotPrice b (b+(n+k)) m + z.gates⟩ := by
-  have eq := feed_fit w z hz h
+  have eq := feed_fit (b := b) (n := n) (k := k) w z hz h
   have ok : ∀ i, (ofLex (readScores z.value i)).1 ≤ b+m := by rw [eq]; exact h
   have run := slots_eq a c u (readScores z.value) p old ok hu
   simp only [feed,run]
