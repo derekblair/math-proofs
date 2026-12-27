@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–395 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–403 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -4260,6 +4260,86 @@ Equality forces all four doubles to be covered, q(c) = 0 and M = 8 by §§390–
 ### 395   Three further exclusions
 
 Section 389 removes one combination at 128 edges. Sections 390–394 remove (5,22,39) at 129 and 130 edges. The counts from 126 through 130 edges are 410, 395, 312, 203 and 95, totaling 1,415 or 1,408 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Four spare degrees at 127 edges
+
+## Seven triples and at least two doubles
+
+### 396   A vertex missing the triples
+
+In the long test take e = 127, s + 2t + p = 75 and t + p ≤ 25. By §370 there are seven triples T, no larger labels and D = 27 − t − p ≥ 2 doubles. We prove s ≤ 47. By §368 the spare amounts z sum to four. With n counting triple neighbors and i marks at a vertex,
+
+> 1 + i ≤ 2n + sum of z on the neighbors.
+
+A double pays at least one spare unit. If a positive vertex x misses T, its own spare is at least 3 − i. Equality is forced, and every other vertex paying positive spare sees x. By triangle freedom each neighbor of x can see spare only at x.
+
+### 397   A missed double gives at most 46
+
+If x is a double, it pays one. A second positive vertex missing T would have to see x by §396 and would then see at most one spare unit, an impossibility. An isolated edge in T is also impossible. Its two ends need two spare units each, so their disjoint neighborhoods must account for all four, including x.
+
+Call a triple with n ≥ 2 a center. Since no triple misses T, every occupied block has a center. Each such block uses at least three triples, so there are at most two. Every other double meets T and fits a side of an occupied block. Section 317 gives s ≤ 44 + 2 = 46.
+
+---
+
+# Where the double labels can lie
+
+## The path with two isolated edges
+
+### 398   Overlapping pairs agree
+
+Suppose every positive vertex meets T. By §370 the triples form a path on three vertices and two isolated edges. Write K for the center label and J for its complement on both leaves.
+
+Every double sees one end of each isolated edge by §396. Its pair of marks lies on the opposite side of each partition. The two sides containing the pair are different, since the two isolated edges are in different blocks. Their intersection is exactly the pair. A second pair meeting the first must lie in both these sides and therefore equals the first.
+
+### 399   Count every double
+
+Suppose a double has pair P contained in K. Its two neighboring isolated ends and both leaves have labels inside the four marks outside P. Every double uses either P or just these four marks by §398.
+
+The two rows restricted to P have five places each by §35. The four rows restricted to the complementary marks have seven each. Together they count every private vertex, both marks of every double and three marks on each of the four specified triples. Thus
+
+> p + 2D + 12 ≤ 2 · 5 + 4 · 7 = 38.
+
+Since s = 21 + p + 2D this gives s ≤ 47. With D ≥ 3 such a P always exists. Each leaf needs two spare units, at most one of which can come from outside the doubles. A double seeing a leaf has both marks in K.
+
+---
+
+# Counting contacts on the leaves
+
+## Two doubles or a triple with no triple neighbors
+
+### 400   Two doubles outside the center
+
+Continue with the path, D = 2 and neither pair contained in K. Each pair contains a mark in J. This mark occurs at the double, both leaves and one end of each isolated edge. Its private group has size at most three.
+
+If p ≥ 23 there can be only one such mark. Thus the pairs overlap and by §398 agree. But two copies of a pair leave at most six private places on their two marks by §35, giving p ≤ 6 + 16 = 22. Hence s ≤ 47 here too.
+
+### 401   A missed triple and at least three doubles
+
+Now suppose a triple x misses T. Its spare is zero by §396. Every double sees x, so sees no spare and needs at least two triple neighbors. Its pair lies in the complement Y of the label of x.
+
+If D ≥ 3 no other triple can miss T. Otherwise the two triples share at least three doubles, contrary to §189. No edge in T is isolated. Indeed each end would need a double neighbor as in §399. The two doubles would have disjoint pairs inside Y, which has only three marks.
+
+Thus each triple except x lies in a block with a center. At most two such blocks fit. Each double has a triple neighbor other than x. By §317 all labels apart from that of x contribute at most 44, giving s ≤ 47.
+
+---
+
+# A partition fixed by two pairs
+
+## The remaining missed triple and the long test
+
+### 402   Two doubles opposite x
+
+Keep x and Y from §401, now with D = 2. To reach s ≥ 48 we need p ≥ 23. By §400 the two pairs are distinct. They overlap and cover Y, so the only partition fitting both is the one at x.
+
+Every block other than that of x has size at least three. A second triple missing T would also see both doubles, fixing the same partition. An isolated edge would likewise fit both pairs by §396. These exhaust the possibilities in a block of size at most two.
+
+At least two blocks besides that of x are required, since both doubles fit at x and §317 bounds two partitions by 44. The other blocks therefore use all six remaining places. Each double sees a second triple by §401. Thus deleting x leaves all labels covered by those two partitions and s ≤ 44 + 3 = 47.
+
+### 403   Two fewer combinations
+
+This removes (2,23,48) and (3,21,48) at 127 edges. At 47 incidences (3,22,47) and (4,20,47) still require the path with two isolated edges or a triple missing T. The long counts at 126 through 130 edges are 410, 393, 312, 203 and 95. They total 1,413 or 1,406 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
