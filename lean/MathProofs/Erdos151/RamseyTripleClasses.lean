@@ -45,15 +45,19 @@ theorem block_size (L : Point → Label) (K : Label) :
 def Within (L : Point → Label) (K : Label) : Prop :=
   ∀ x, (L x).card ≤ 2 → L x ⊆ K ∨ L x ⊆ other K
 
-theorem Profile.opposite (p : Profile A L) (k : K.card = 3) (i : x ∈ cls L K) :
+theorem opposite_class (h : Rows A L) (k : K.card = 3) (i : x ∈ cls L K) :
     neighborsIn A (triples L) x ⊆ cls L (other K) := by
   intro z m
   obtain ⟨t,e⟩ := mem_neighbors.mp m
   have sub : L z ⊆ other K := by
     intro a u
     rw [mem_other,← mem_cls.mp i]
-    exact fun v => disjoint_left.mp (p.rows.apart _ _ e) v u
+    exact fun v => disjoint_left.mp (h.apart _ _ e) v u
   exact mem_cls.mpr (eq_of_subset_of_card_le sub (by rw [other_three k,mem_triple.mp t] <;> decide))
+
+theorem Profile.opposite (p : Profile A L) (k : K.card = 3) (i : x ∈ cls L K) :
+    neighborsIn A (triples L) x ⊆ cls L (other K) :=
+  opposite_class p.rows k i
 
 theorem Profile.full (p : Profile A L) (k : K.card = 3) (i : x ∈ cls L K)
     (two : (cls L (other K)).card = 2) :
@@ -77,11 +81,11 @@ private theorem Profile.paired (p : Profile A L) (k : K.card = 3)
   omega
 
 /-- Extend independent sets inside K missing the copies by the entire class. -/
-theorem Profile.adjoin (p : Profile A L) (k : K.card = 3) {U : Finset Point} {n : ℕ}
+theorem adjoin_class (h : Rows A L) (k : K.card = 3) {U : Finset Point} {n : ℕ}
     (enough : 6 ≤ n + (cls L K).card)
     (good : ∀ x ∈ U, (L x).card ≤ 2 ∧ L x ⊆ K ∧ ∀ y ∈ cls L K, ¬ A.Adj x y) :
     Thin A U n := by
-  refine ⟨(p.rows.thin.restrict (subset_univ U)).tf,?_⟩
+  refine ⟨(h.thin.restrict (subset_univ U)).tf,?_⟩
   intro I sub ind
   have dis : Disjoint I (cls L K) := by
     apply disjoint_left.mpr
@@ -97,17 +101,23 @@ theorem Profile.adjoin (p : Profile A L) (k : K.card = 3) {U : Finset Point} {n 
     · exact (good b (sub v)).2.2 a u e.symm
     obtain ⟨c,m⟩ := card_pos.mp (show 0 < K.card by omega)
     have hi : c ∈ L a := by rw [mem_cls.mp u]; exact m
-    exact disjoint_left.mp (p.rows.apart _ _ e) hi (by rw [mem_cls.mp v]; exact m)
+    exact disjoint_left.mp (h.apart _ _ e) hi (by rw [mem_cls.mp v]; exact m)
   have marks : (I ∪ cls L K).biUnion L ⊆ K := by
     intro a m
     obtain ⟨z,i,j⟩ := mem_biUnion.mp m
     rcases mem_union.mp i with u|u
     · exact (good z (sub u)).2.1 j
     rwa [mem_cls.mp u] at j
-  have total := p.rows.marks _ joint
+  have total := h.marks _ joint
   rw [card_union_of_disjoint dis] at total
   have := card_le_card marks
   omega
+
+theorem Profile.adjoin (p : Profile A L) (k : K.card = 3) {U : Finset Point} {n : ℕ}
+    (enough : 6 ≤ n + (cls L K).card)
+    (good : ∀ x ∈ U, (L x).card ≤ 2 ∧ L x ⊆ K ∧ ∀ y ∈ cls L K, ¬ A.Adj x y) :
+    Thin A U n :=
+  adjoin_class p.rows k enough good
 
 private def singles (L : Point → Label) (K : Label) := (once L).filter fun z => L z ⊆ K
 
@@ -166,6 +176,18 @@ structure Square (L : Point → Label) (K : Label) : Prop where
 theorem Square.flip (s : Square L K) : Square L (other K) :=
   ⟨other_three s.three,s.right,by rw [other_other,s.left]⟩
 
+theorem block_disjoint {a b : Point} (out : b ∉ block L (L a)) :
+    Disjoint (block L (L a)) (block L (L b)) := by
+  apply disjoint_left.mpr
+  intro z u v
+  apply out
+  rw [mem_block]
+  rcases mem_block.mp u with h|h <;> rcases mem_block.mp v with g|g
+  · exact .inl (g.symm.trans h)
+  · exact .inr (by rw [← h,g,other_other])
+  · exact .inr (g.symm.trans h)
+  · exact .inl (by simpa only [other_other] using congrArg other (g.symm.trans h))
+
 theorem Profile.blocks (p : Profile A L) :
     ∃ K J, Square L K ∧ Square L J ∧ Disjoint (block L K) (block L J) ∧
       block L K ∪ block L J = triples L ∧ (triples L).card = 8 := by
@@ -177,16 +199,7 @@ theorem Profile.blocks (p : Profile A L) :
   obtain ⟨b,j,out⟩ := exists_mem_notMem_of_card_lt_card small
   have l := mem_triple.mp j
   have s := p.sizes l (x := b) (mem_cls.mpr rfl)
-  have dis : Disjoint (block L (L a)) (block L (L b)) := by
-    apply disjoint_left.mpr
-    intro z u v
-    apply out
-    rw [mem_block]
-    rcases mem_block.mp u with h|h <;> rcases mem_block.mp v with g|g
-    · exact .inl (g.symm.trans h)
-    · exact .inr (by rw [← h,g,other_other])
-    · exact .inr (g.symm.trans h)
-    · exact .inl (by simpa only [other_other] using congrArg other (g.symm.trans h))
+  have dis := block_disjoint out
   have sub := union_subset (block_sub (L := L) k) (block_sub (L := L) l)
   have eq := card_union_of_disjoint dis
   rw [block_size,block_size] at eq
