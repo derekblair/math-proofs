@@ -5,6 +5,7 @@ forward cursor. Each step pays for its test, transfer and increment. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap
 open Arena (Word)
+open Cache.Slots (transfer)
 open Cache.Slots.Deferred (advance advance_spec before before_spec)
 variable {D : ℕ}
 
@@ -15,13 +16,13 @@ def paint (v : Bool) (z : Word D) : ℕ → Word D → Array Bool → Array Bool
     if c.1 then
       let j := advance D i.val 1
       let t := paint v z fuel j.1 (a.setIfInBounds i.val v)
-      (t.1,t.2 + (c.2+1 + (D+1) + j.2))
+      (t.1,t.2 + (c.2+1 + transfer D 1 + j.2))
     else (a,c.2+1)
 
 def mark (a : Array Bool) (b z : Word D) (v : Bool) :=
   paint v z (a.size+1) b a
 
-def writeFee (D k : ℕ) := k*(3*D+2) + (D+1)
+def writeFee (D k : ℕ) := k*(3*D+3) + (D+1)
 
 structure Changed (a u : Array Bool) (b z : ℕ) (v : Bool) : Prop where
   size : u.size = a.size
@@ -55,7 +56,7 @@ private theorem paint_spec (v : Bool) (z : Word D) (fuel : ℕ) (i : Word D) (a 
         rw [ht.outside j (by omega),Array.getElem?_setIfInBounds,if_pos hi]
         split_ifs <;> first | rfl | omega
       · have hn : z.val-i.val = z.val-(advance D i.val 1).1.val+1 := by omega
-        simp only [hu,hc,hn,writeFee]
+        simp only [hu,hc,hn,writeFee,transfer]
         ring
     · rw [if_neg h]
       refine ⟨⟨rfl,fun _ _ _ => by omega,fun _ _ => rfl⟩,?_⟩
