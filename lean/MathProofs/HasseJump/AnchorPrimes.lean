@@ -1,9 +1,10 @@
 import MathProofs.HasseTreedepth.Hardness
+import Mathlib.NumberTheory.Bertrand
 
 /-! # Selecting distinct primes by scanning a bounded interval
 
-The upper limit is inclusive. An existence bound on the interval
-suffices to get a deterministic list without receiving any witnesses.
+The upper limit is inclusive. Each doubling of a positive bound
+adds a new prime by Bertrand's postulate.
 -/
 
 namespace HasseJump.AnchorOrder
@@ -20,20 +21,33 @@ theorem mem_scan (D B p : ℕ) :
 
 theorem scan_nodup (D B : ℕ) : (scan D B).Nodup := List.nodup_range.filter _
 
-theorem scan_length {D B k : ℕ} (p : Fin k → ℕ) (hp : ∀ i, (p i).Prime)
-    (inj : Function.Injective p) (lo : ∀ i, D < p i) (hi : ∀ i, p i ≤ B) :
-    k ≤ (scan D B).length := by
-  let f : Fin k → ↥((scan D B).toFinset) := fun i =>
-    ⟨p i,List.mem_toFinset.mpr ((mem_scan D B _).mpr ⟨hp i,lo i,hi i⟩)⟩
-  have h : Function.Injective f := fun _ _ eq => inj (congrArg Subtype.val eq)
-  simpa only [Fintype.card_fin,Fintype.card_coe,List.toFinset_card_of_nodup (scan_nodup D B)]
-    using Fintype.card_le_of_injective f h
+theorem scan_grows {D B : ℕ} (pos : 0 < D) (le : D ≤ B) :
+    (scan D B).length < (scan D (2*B)).length := by
+  obtain ⟨p,hp,lo,hi⟩ := Nat.exists_prime_lt_and_le_two_mul B (by omega)
+  rw [← List.toFinset_card_of_nodup (scan_nodup D B),
+    ← List.toFinset_card_of_nodup (scan_nodup D (2*B))]
+  refine Finset.card_lt_card ⟨?_,?_⟩
+  · intro q h
+    obtain ⟨prime,a,b⟩ := (mem_scan D B q).mp (List.mem_toFinset.mp h)
+    exact List.mem_toFinset.mpr ((mem_scan D (2*B) q).mpr ⟨prime,a,by omega⟩)
+  · intro back
+    have hit := List.mem_toFinset.mpr ((mem_scan D (2*B) p).mpr ⟨hp,lt_of_le_of_lt le lo,hi⟩)
+    exact lo.not_ge ((mem_scan D B p).mp (List.mem_toFinset.mp (back hit))).2.2
+
+theorem scan_length (k : ℕ) {D : ℕ} (pos : 0 < D) : k ≤ (scan D (2^k*D)).length := by
+  induction k with
+  | zero => exact Nat.zero_le _
+  | succ k ih =>
+    have le : D ≤ 2^k*D := Nat.le_mul_of_pos_left _ (Nat.pow_pos (by decide))
+    rw [pow_succ',Nat.mul_assoc]
+    exact Nat.succ_le_of_lt (lt_of_le_of_lt ih (scan_grows pos le))
 
 def selected (k D : ℕ) (i : Fin k) := (scan D (2^k*D)).getD i.val 0
 
-theorem selected_spec {k D : ℕ} (enough : k ≤ (scan D (2^k*D)).length) :
+theorem selected_spec (k : ℕ) {D : ℕ} (pos : 0 < D) :
     (∀ i, (selected k D i).Prime) ∧ Function.Injective (selected k D) ∧
     (∀ i, D < selected k D i) ∧ (∀ i, selected k D i ≤ 2^k*D) := by
+  have enough := scan_length k pos
   let xs := scan D (2^k*D)
   let atIndex : Fin k → Fin xs.length := fun i => ⟨i.val,lt_of_lt_of_le i.isLt enough⟩
   have eq (i : Fin k) : selected k D i = xs.get (atIndex i) :=

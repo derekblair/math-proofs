@@ -4384,10 +4384,10 @@ prime and answer pairs is FPT in $k+K$.
 \begin{proof}
 Each of the $k$ intervals $(2^jD,2^{j+1}D]$, $0\le j<k$, contains
 a prime by Bertrand's postulate. Scan $0$ through $2^kD$ in order,
-retaining the primes above $D$ by trial division. An injection of
-$k$ witnesses into this list proves that its first $k$ accesses
-are in bounds. The entries are distinct (\lean{scan\_length},
-\lean{selected\_spec}). The repeated multiplications to form
+retaining the primes above $D$ by trial division. Each doubling
+strictly enlarges the set of retained primes (\lean{scan\_grows}).
+There are no repetitions, so the first $k$ accesses are in bounds
+and return distinct entries (\lean{scan\_length}, \lean{selected\_spec}). The repeated multiplications to form
 $2^k$ have cost polynomial in $|x|+2^k$ (\lean{power\_within}).
 The subsequent range, filter and map are polynomial in the enlarged
 input, including the entire output of Theorem~\ref{thm:anchor-build}

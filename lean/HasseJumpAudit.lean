@@ -1212,6 +1212,7 @@ open HasseJump.AnchorOrder
 #check HasseJump.AnchorOrder.scan
 #check HasseJump.AnchorOrder.mem_scan
 #check HasseJump.AnchorOrder.scan_nodup
+#check HasseJump.AnchorOrder.scan_grows
 #check HasseJump.AnchorOrder.scan_length
 #check HasseJump.AnchorOrder.selected
 #check HasseJump.AnchorOrder.selected_spec
@@ -1297,6 +1298,7 @@ open HasseJump.AnchorOrder
 #print axioms HasseJump.AnchorOrder.scan
 #print axioms HasseJump.AnchorOrder.mem_scan
 #print axioms HasseJump.AnchorOrder.scan_nodup
+#print axioms HasseJump.AnchorOrder.scan_grows
 #print axioms HasseJump.AnchorOrder.scan_length
 #print axioms HasseJump.AnchorOrder.selected
 #print axioms HasseJump.AnchorOrder.selected_spec
@@ -1344,6 +1346,11 @@ example {K m : ℕ} {E : Type} [Fintype E] (F : Family K E) (r : E ≃ Fin m)
     (F.lifted r p T).val.1.code.N = 2 * Fintype.card (F.Label p T) ∧
     Modulator.countTarget (F.lifted r p T) = Nat.card (Numberings (F.generator p T)) :=
   ⟨F.lifted_size r p T,F.lifted_count r p T h⟩
+
+example (k D : ℕ) (pos : 0 < D) :
+    Function.Injective (AnchorOrder.selected k D) ∧
+    ∀ i, (AnchorOrder.selected k D i).Prime :=
+  ⟨(selected_spec k pos).2.1,(selected_spec k pos).1⟩
 
 example (M : CostModel) : FPTComputable M Batch.problem Batch.calls :=
   Batch.calls_fpt

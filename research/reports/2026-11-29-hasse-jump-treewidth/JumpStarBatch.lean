@@ -4,9 +4,9 @@ import MathProofs.HasseJump.AnchorReplies
 
 /-! # The actual calls used for clique reconstruction
 
-Joint check with PR #194 at 69bc78a14908. Its existence lemma supplies
-only the length inequality for the scan. The tags and the queries
-below are read from the list output by the machine.
+Joint check with PR #194 at 69bc78a14908. The tags and the queries
+below are read from the list output by the machine. The scan uses
+Bertrand's postulate directly.
 -/
 
 namespace JumpStar
@@ -66,9 +66,7 @@ theorem tags :
     funext i
     exact congrArg Prod.fst (call_eq net i)
   rw [eq]
-  obtain ⟨p,hp,inj,lo,hi⟩ := PrimeSearch.exists_primes (primeBound net)
-    (by unfold primeBound; omega) k
-  exact selected_spec (scan_length p hp inj lo hi)
+  exact selected_spec k (by unfold primeBound; omega)
 
 end
 
