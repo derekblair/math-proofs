@@ -311,6 +311,7 @@ def decimal_terms(value):
 
 def edge_statement(n, controller, grid_ticks, base, paired):
     """Render the four arithmetic inputs separately from the two cutoffs."""
+    projection = {3: "1", 4: "2.1", 5: "2.2.1", 6: "2.2.2"}[n]
     return f"""def edgeBase{n} :=
   {decimal_terms(base)}
 
@@ -318,9 +319,9 @@ def edgePaired{n} :=
   {decimal_terms(paired)}
 
 theorem edge_prediction_{n}
-    (prices : EdgePrices {n-3} {controller} {grid_ticks} edgeBase{n}) :
+    (prices : EdgePrices {n-3} {grid_ticks} edgeBase{n}) :
     EdgeBudgets {n-3} edgePaired{n} :=
-  of_prices prices (by decide)"""
+  of_prices (o := {controller}) edge_outside_prices.{projection} prices (by decide)"""
 
 
 def absolute_predictions(correction, *, statements=None):

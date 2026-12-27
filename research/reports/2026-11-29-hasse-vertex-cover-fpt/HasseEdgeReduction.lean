@@ -20,9 +20,8 @@ def rootPattern (base extra t : ℕ) :=
 
 /-- These are obligations on separate arithmetic expressions. The
 last field concerns one point at a time and contains no grid sum. -/
-structure EdgePrices (m controller grid base : ℕ) : Prop where
+structure EdgePrices (m grid base : ℕ) : Prop where
   signs : EdgeSigns
-  outsideCost : outsideTicks (oneEdge m) = controller
   gridCost : gridFixed 2 (m+3) +
     Layout.gridVisits 2 (m+3) (Minor.compactInspection (Layout.width 2 (m+3))) = grid
   point : ∀ t, 2 ≤ t → t ≤ Layout.points 2 (m+3) →
@@ -51,7 +50,7 @@ private theorem pattern_total (base extra k : ℕ) :
       List.map_singleton, List.sum_append, List.sum_singleton, ih, e]
     ring
 
-theorem edge_root_total {m o g b : ℕ} (prices : EdgePrices m o g b) :
+theorem edge_root_total {m g b : ℕ} (prices : EdgePrices m g b) :
     arithmeticAt (oneEdge m) 1 =
       (m+60555264+3)*b + (m+60555264+1)*edgeExtra m := by
   rw [edge_roots, Reader.edge_nodes prices.signs,
@@ -71,12 +70,13 @@ def EdgeBudgets (m p : ℕ) : Prop :=
     (Nonempty (Turing.TM2OutputsInTime adaptiveMachine.tm (encodeInput I) (some word) fuel) ↔
       p+11 ≤ fuel ∧ word = encodeCount (count I))
 
-theorem edge_budgets {m o g b : ℕ} (prices : EdgePrices m o g b) :
+theorem edge_budgets {m o g b : ℕ} (controller : outsideTicks (oneEdge m) = o)
+    (prices : EdgePrices m g b) :
     EdgeBudgets m (edgeTime m o g b) := by
   have core : (Exec.core (oneEdge m)).length = 2 := by rw [edge_core] <;> rfl
   have grid : gridTicks 2 (m+3) = g := (gridTicks_compact 2 (m+3)).trans prices.gridCost
   obtain ⟨p, a⟩ := edge_times m
-  rw [paired_time, prices.outsideCost, interpolationTicks, ite_eq_left (oneEdge_proper m).1,
+  rw [paired_time, controller, interpolationTicks, ite_eq_left (oneEdge_proper m).1,
     core, edge_root_total prices, edge_shared prices.signs, show (oneEdge m).n = m+3 from rfl,
     grid] at p
   have eq : pairedTicks (oneEdge m) = edgeTime m o g b := p

@@ -1,4 +1,5 @@
 import HasseEdgeReduction
+import HasseEdgeController
 
 /-! The numbers in clock-predictions.json, conditional on the component
 prices. The second threshold is the first plus eleven. Reproduce the
@@ -7,10 +8,10 @@ namespace HasseCounting.Stack.SampleSweep.Segment
 set_option maxHeartbeats 1600000
 set_option maxRecDepth 5000
 
-private theorem of_prices {m o g b p : ℕ} (prices : EdgePrices m o g b)
-    (eq : edgeTime m o g b = p) : EdgeBudgets m p := by
+private theorem of_prices {m o g b p : ℕ} (controller : outsideTicks (oneEdge m) = o)
+    (prices : EdgePrices m g b) (eq : edgeTime m o g b = p) : EdgeBudgets m p := by
   rw [← eq]
-  exact edge_budgets prices
+  exact edge_budgets controller prices
 
 def edgeBase3 :=
   442068024920*10^720 +
@@ -39,9 +40,9 @@ def edgePaired3 :=
   200642335135064761446058838015301917580054499983876832002917839846716792
 
 theorem edge_prediction_3
-    (prices : EdgePrices 0 4810 710165170465262000532056530098754 edgeBase3) :
+    (prices : EdgePrices 0 710165170465262000532056530098754 edgeBase3) :
     EdgeBudgets 0 edgePaired3 :=
-  of_prices prices (by decide)
+  of_prices (o := 4810) edge_outside_prices.1 prices (by decide)
 
 def edgeBase4 :=
   8455017623498703589666795456*10^1008 +
@@ -78,9 +79,9 @@ def edgePaired4 :=
   194135616568916955413207542732141010514682013639868375819263695787775723
 
 theorem edge_prediction_4
-    (prices : EdgePrices 1 9323 710165205647893852300841982062874 edgeBase4) :
+    (prices : EdgePrices 1 710165205647893852300841982062874 edgeBase4) :
     EdgeBudgets 1 edgePaired4 :=
-  of_prices prices (by decide)
+  of_prices (o := 9323) edge_outside_prices.2.1 prices (by decide)
 
 def edgeBase5 :=
   50493094686970305878975233126*10^1008 +
@@ -117,9 +118,9 @@ def edgePaired5 :=
   869642690043148392759075609125149754823750548490776716513590830789744308
 
 theorem edge_prediction_5
-    (prices : EdgePrices 2 18074 710165240830526866069319012620044 edgeBase5) :
+    (prices : EdgePrices 2 710165240830526866069319012620044 edgeBase5) :
     EdgeBudgets 2 edgePaired5 :=
-  of_prices prices (by decide)
+  of_prices (o := 18074) edge_outside_prices.2.2.1 prices (by decide)
 
 def edgeBase6 :=
   190987078730303803895176093173*10^1008 +
@@ -156,8 +157,8 @@ def edgePaired6 :=
   972499853282726224945531421183426877675746653505492142241995537956505976
 
 theorem edge_prediction_6
-    (prices : EdgePrices 3 34024 710165276013161041837506810872637 edgeBase6) :
+    (prices : EdgePrices 3 710165276013161041837506810872637 edgeBase6) :
     EdgeBudgets 3 edgePaired6 :=
-  of_prices prices (by decide)
+  of_prices (o := 34024) edge_outside_prices.2.2.2 prices (by decide)
 
 end HasseCounting.Stack.SampleSweep.Segment
