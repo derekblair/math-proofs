@@ -54,8 +54,8 @@ renumbers the surviving names and gathers the row fields.
 The producer pushes raw emissions onto a bit stack and collects
 them in reverse order into a table of tagged keys. A join restores
 the right table after each left row by two passes over its records.
-The counts include both passes and the scratch stack that saves
-and restores every probed bit during insertion.
+The counts include both passes, the scratch stack that saves
+and restores probed records, and the query buffer used in insertion.
 At insertions and joins the producer writes and reads one temporary
 record of child fields per group. Its activity bits enable a counter
 that generates proposals in array order. For fixed dimensions the
@@ -2814,7 +2814,12 @@ Pop one raw record at a time. Render its canonical key directly
 from the two dimensions and payload bits. Insert it in the second
 list, the table to be read by the parent.
 
-Use a scratch stack for the part of the table examined so far.
+To stage the query, push its $q$ bits from the renderer onto
+scratch, then pop them onto the query stack. Here $q$ excludes
+the record marker. These two shifts take $3q$ transfers and
+$2(q+1)$ tests, including a final test on each source.
+
+Use a separate scratch stack for the part of the table examined so far.
 For each one marker fetch the tagged key, compare it with the
 query and push the marked record onto scratch, one bit at a
 time. Include the first matching record and stop there. If the
@@ -2830,10 +2835,35 @@ Let $j$ be the marked length of a probed key with dimensions
 $(u,v)$. Fetching and saving it and then restoring it takes
 $4j$ transfers. Count $u+v+4$ tests for the marker, tags and
 comparison, $j+1$ tests to save it and $j$ successful pop tests.
-Charge one final empty-stack test per insertion. Only a miss adds
-a stop test, a stop read and a new stop and record write.
-In particular, if $I$ is the number of reads in collection,
-including raw pops, and $L'$ is the length of the resulting
+
+Compare the fetched body with the query at all $m=\min(q,j-1)$
+paired positions. Start with a clear flag. At each pair OR the
+XOR of the two bits into the flag and move the query bit onto
+its scratch stack. Inspect both ends on every step. If just one
+source is exhausted, set the flag. Complementing the flag gives
+the equality bit in $2m+1$ gates, the earlier comparison price.
+Pop the saved prefix back onto the unread part of the query.
+This restores the entire query even when the body ends first.
+The two moves of each paired bit take $4m$ transfers. The two
+end tests and the scratch loop together take $3(m+1)$ tests.
+The fetched body is still treated as local circuit output.
+
+On a hit drain the query. On a miss shift it onto scratch and
+back onto the fresh table stop, then write the one marker.
+Including staging, the final test on the table scratch stack
+and any work at a stop, the charges apart from the probes are
+\[
+\begin{array}{c|cc}
+ &\text{transfers}&\text{tests}\\ \hline
+ \text{hit}&4q&3(q+1)+1\\
+ \text{miss}&7q+3&4(q+1)+2
+\end{array}
+\]
+Only a miss reads and rewrites the table stop. The final shift
+already pays for writing the new body.
+
+If $I$ is the number of reads in collection, including the query and
+raw pops, and $L'$ is the length of the resulting
 table, the transfer total is exactly $2I+L'$. Indeed each
 probed bit accounts for two reads and two writes, each raw bit
 is pushed and popped once, and the excess writes are the initial
@@ -2852,16 +2882,34 @@ For a node with $r$ raw emissions and $p$ comparisons allow
 \]
 positions. The first pays for writing both stops and reading the
 raw stop. Each emission uses a push and pop at one position,
-and reserves one further position for a possible stop read and
-insertion and for the final scratch test. Each comparison has
+and reserves one further position for staging and the terminal
+work in the displayed table. Each comparison has
 one position. The common allowances per position are
 \[
- 4(K_b+1)\ \text{transfers},\qquad
- C_{\rm tab}=6b+5+2(K_b+1)\ \text{control tests}.
+ 8(K_b+1)\ \text{transfers},\qquad
+ C_{\rm tab}=6b+5+5(K_b+1)\ \text{control tests}.
 \]
-Here $u+v\le6b$ and $j\le K_b+1$. The raw key has the same
+Here $u+v\le6b$, $j\le K_b+1$ and $m\le q\le K_b$. The raw key has the same
 length as its canonical form. Finally $r\le 2^A$ and $p\le rS$,
 since each intermediate table contains a subset of the final keys.
+
+There is an independent check on both totals. Write $R$ for
+the initial raw length, $C_0$ for its marker and dimension tests,
+and $a$ for the final number of keys. Sum the marked lengths
+of the probed records to obtain $H$, their two unary tag lengths
+to obtain $T_0$ and the comparison gates to obtain $G$. The
+transfers $F$ and tests $J$ of the entire collection satisfy
+\[
+\begin{aligned}
+ F+2p+4r+6 &= 6R+4H+2G+3L',\\
+ 2J+8 &= 2C_0+2T_0+9p+4H+3G\\
+       &\quad{}+6R+2r+2L'+2a .
+\end{aligned}
+\]
+Indeed $G=2\sum m+p$. The query lengths sum to $R-r-1$,
+and the lengths on misses sum to $L'-a-1$. Substitution in the
+probe and terminal charges gives the identities, including an
+empty collection with $F=3$ and $J=1$.
 
 At every boundary between pops, the two lists together contain
 at most $2+W(1+K_b)$ bits, where $W=S^2C$. To see this, split
@@ -2872,7 +2920,9 @@ marked length just popped, since normalization preserves both
 dimensions. The combined length therefore never exceeds the two
 initial stops plus all marked emissions. The same bound applies
 at every probe boundary during insertion. Reserve the popped
-record's space for the marked query. Every bit removed from the
+record's space for the marked query. Moving a query bit to or
+from its scratch stack preserves their combined length.
+Every bit removed from the
 representative stack goes to scratch, including the bits of a
 hit. At a miss the query reserve suffices for the new record.
 Popping scratch preserves the combined length. These are logical
@@ -3210,7 +3260,7 @@ with $J_{\rm vis}\le D2^A$ visits has the allowances
 \[
 \begin{aligned}
  \text{gates}     &\quad J_{\rm vis}(\Gamma_b+\Xi_b),\\
- \text{transfers} &\quad J_{\rm vis}T_b+4P_{\rm tab}(K_b+1),\\
+ \text{transfers} &\quad J_{\rm vis}T_b+8P_{\rm tab}(K_b+1),\\
  \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}.
 \end{aligned}
 \]
@@ -3248,7 +3298,7 @@ code loop decisions and trial and admission gates need only $2^A$.
 The additional coefficients of $D2^A$ and $D2^{2A}$ are respectively
 \[
  \Gamma_b+\Xi_b+T_b+7+H_b,\qquad
- H_b=4\bigl(4(K_b+1)+C_{\rm tab}\bigr).
+ H_b=4\bigl(8(K_b+1)+C_{\rm tab}\bigr).
 \]
 Both are polynomially bounded in $b$. The description tests
 are separate from these coefficients. In the sum of the two
@@ -3269,7 +3319,7 @@ for $b\ge1$, giving the claim. The unit per visit leaves work
 unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
 the raw and description writers and their captured bits, local linker lists,
-call stacks, local record buffers and physical stack operations,
+call stacks, local buffers for fetched records and physical stack operations,
 other loop bounds, constructing the circuits for the decoded
 dimensions, routing other inputs, constructing local
 values and the remaining constant banks,
@@ -3668,6 +3718,10 @@ of the row lists. The scans used 352,296 reads, as many writes
 and 72,576 control tests. All 1,008 pairs of tables
 and suffixes also passed a test of two consecutive reads without
 a separator and the exact charge for a nested join scan.
+For every ordered pair of bit strings of lengths zero through
+six, the comparator agreed with the reference and restored the
+query. The 16,129 pairs used 71,508 paired positions, 143,016
+reads, as many writes and 262,911 end tests.
 A further 23,058 individual insertions, with 17,136 hits,
 preserved the suffix and met the exact charges for reads, prefix
 writes, tests and comparison gates. We checked 370 complete
@@ -3682,8 +3736,12 @@ Each order used 133 child scans of 2,164 rows. Four left
 scans read 21 rows, triggering 21 right scans of 215 rows in total.
 The two passes together used 170,732 reads and 170,732 writes and
 tested 4,594 markers and 12,064 tag bits. The probe space bound
-held at every comparison. Scratch received 4,167,727 bits in
-array order and 4,169,193 in gap order. In each order the excess of
+held at every comparison. Table scratch received 4,167,727 bits in
+array order and 4,169,193 in gap order. The query stack received
+79,328 bits at setup, of which 77,662 belonged to misses. The
+comparisons moved 3,627,963 paired bits onto query scratch in
+array order and 3,628,527 in gap order. The two collection
+identities agreed at each node. In each order the excess of
 writes over reads equaled the 79,774 bits in the stored tables.
 The paired writers passed 4,032 checks with
 empty groups, repeated rows and all suffixes through five bits.
@@ -3694,9 +3752,9 @@ bits. Direct assembly used 18,735 framing tests, comprising
 The register events, final clock and linked bits agreed with
 separate parsing and assembly. Counting the description once
 each way together with the code loops, raw stacks, collection
-and child scans gives 11,083,623 reads, 11,163,397 writes and
-9,011,849 control tests in array order. The older order used
-11,086,555 reads, 11,166,329 writes and 9,014,863 control tests.
+and child scans gives 18,575,867 reads, 18,655,641 writes and
+20,465,427 control tests in array order. The older order used
+18,579,927 reads, 18,659,701 writes and 20,470,169 control tests.
 These are model charges. Python buffers decoded rows and trial
 outputs for the forward comparison and may move suffix bytes internally.
 In 96 insertion groups
