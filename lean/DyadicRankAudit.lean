@@ -272,6 +272,12 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.neighborLimit_degree
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeNeighbors_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeNeighbors_total
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.grow_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.resize_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.empty_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.empty_images
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.empty_entry
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.empty_load
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.high_eq
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.high_zero
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.high_bound
@@ -3327,7 +3333,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 389 && checked > 0 do
+  unless modules == 391 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
