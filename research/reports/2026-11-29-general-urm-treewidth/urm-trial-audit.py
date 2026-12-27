@@ -2,7 +2,8 @@
 
 Compare each ordered group after canonicalization. The Python reference
 ranks just the live tokens. The reindexing circuit counts every bag slot.
-The join code generator, canonicalization and linking are shared.
+Run both padded array order and the older Python order. The array replay
+sorts only the reference extensions. Canonicalization and linking are shared.
 """
 from collections import Counter
 from importlib.util import module_from_spec, spec_from_file_location
@@ -15,7 +16,7 @@ producer = module_from_spec(spec)
 spec.loader.exec_module(producer)
 slots, load = producer.slots, producer.link.load
 forest, projection, reindex, matching = map(load, ("forest", "projection", "reindex", "matching"))
-gather, compression = map(load, ("gather", "compression"))
+gather, compression, admission = map(load, ("gather", "compression", "code"))
 wires, value = matching.wires, matching.value
 
 
@@ -117,7 +118,7 @@ def finish(b, private, old, new, ranks, covered, pairs, words, stats):
     return ((bag, result), sign), charge
 
 
-def measured(b, op, states, stats):
+def measured(b, op, states, stats, lex):
     kind, d = op[0], (7*b+1).bit_length()
 
     def bill(amount, price):
@@ -135,15 +136,24 @@ def measured(b, op, states, stats):
     covered = [c for _, c in bag]
     ranks = [max(0, r) for r, _ in bag]
     pairs = [(x, y) for x, y, _, _ in edges]
+    if kind in ("add", "join"):
+        right = states[1] if kind == "join" else None
+        codes, price = admission.sweep(row, right, stats)
+        stats["gates"] += price
+        legacy = admission.legacy_order(codes, row, right, stats)
+        if not lex:
+            codes = legacy
     if kind == "add":
         x = op[1]
         assert not old[x]
         yield row, 0, 1
-        for new in range(2 * slots.core.ranks(*row) + 1):
-            # Convert the Python gap/equality choice into the code on live pins.
-            a = [2*r+1 for r, _ in bag] + [2*r+1 for _, _, r, _ in edges]
-            a[x] = new
-            code = [sum(0 <= y < z for y in a) for z in a]
+        for candidate in codes:
+            # Keep the bag padding. The inserted pin precedes the old edges.
+            pins = iter(candidate)
+            code = [next(pins) if on else 0 for on in old]
+            code[x] = next(pins)
+            code.extend(pins)
+            assert len(code) == b+m
             assert max(code) <= b+m+1
             numbers, charge = rank_fields(d, code, [1]*(b+m))
             bill(charge, indices(b, m, d))
@@ -184,7 +194,7 @@ def measured(b, op, states, stats):
         right, other = states[1]
         shift = len(slots.ghosts(edges))
         pairs.extend(tuple(i if i >= 0 else i-shift for i in e[:2]) for e in other)
-        for code in slots.mirror.join_codes(*states):
+        for code in codes:
             g = matching.score.Signed()
             pins = iter(code)
             ranks = [next(pins) if on else 0 for on in old]
@@ -218,16 +228,16 @@ def compare_raw(actual, reference, stats):
         stats["raw order"] += 1
 
 
-def main():
-    check_prices()
+def replay(lex):
     original, stats = producer.trials, Counter()
 
     def run(b, op, states, totals):
         before, budget = stats["gates"], totals["candidate allowance"]
         ref = list(original(b, op, states, totals))
-        got = list(measured(b, op, states, stats))
+        got = list(measured(b, op, states, stats, lex))
         visits = totals["candidate allowance"] - budget
-        assert stats["gates"] - before <= visits * trial_limit(b, (7*b+1).bit_length())
+        d = (7*b+1).bit_length()
+        assert stats["gates"] - before <= visits * (trial_limit(b, d)+admission.limit(b, d))
         for (x, a, p), (y, c, q) in zip(got, ref, strict=True):
             assert (slots.least(x), a, p) == (slots.least(y), c, q)
             compare_raw(x, y, stats)
@@ -248,7 +258,37 @@ def main():
     assert stats["rejected runs"] == stats["failed scans"]
     assert stats["rejected with retained edges"] > 0
     assert stats["gather rows"] - stats["unused scans"] == 1140
-    print("Combined trial gates", stats)
+    assert stats["admitted"] == stats["add"] + stats["join"]
+    assert stats["raw codes"] == 38541
+    assert stats["gates"] - stats["digit gates"] - stats["admission gates"] == 40906753
+    print("Array order" if lex else "Legacy order", stats)
+    return stats
+
+
+def main():
+    check_prices()
+    legacy = replay(False)
+    vertex = slots.vertex_details
+
+    def ordered_vertex(row, x, add, stats, **kwargs):
+        outcomes = iter(vertex(row, x, add, stats, **kwargs))
+        if not add:
+            yield from outcomes
+            return
+        yield next(outcomes)
+        by_code = zip(admission.gap_codes(row), outcomes, strict=True)
+        for _, out in sorted(by_code, key=lambda pair: pair[0]):
+            yield out
+
+    def ordered_join(left, right):
+        return sorted(slots.mirror.all_codes(left, right))
+
+    # Change the reference, leaving the measured Cartesian traversal in
+    # native order through collection, register assembly and serialization.
+    with patch.object(slots, "vertex_details", ordered_vertex), \
+            patch.object(slots.mirror, "join_codes", ordered_join):
+        lex = replay(True)
+    assert lex == legacy
 
 
 if __name__ == "__main__":
