@@ -71,10 +71,10 @@ theorem rowTest_spec {u v : Weight (Fin n)} (hu : small M u) (hv : small M v) :
     simp only [ht,decide_eq_true_eq,sum_const,card_univ,Fintype.card_fin,Nat.nsmul_eq_mul]
     exact ⟨cross_pivot ha,le_rfl⟩
 
-def middle (w : Rows n p) (i : Fin p) := w (.inr i)
+def middleRow (w : Rows n p) (i : Fin p) := w (.inr i)
 
 def testColumns (M : ℕ) (w : Rows n p) :=
-  ∑ i, ∑ j, (rowTest M (middle w i) (middle w j)).2
+  ∑ i, ∑ j, (rowTest M (middleRow w i) (middleRow w j)).2
 
 def testLimit (n p M : ℕ) := p*(p*(n*crossColumns (weightBits M)))
 
@@ -87,7 +87,7 @@ theorem testColumns_le {w : Rows n p} (hw : ∀ j, small M (w j)) :
     _ = _ := by simp only [testLimit,sum_const,card_univ,Fintype.card_fin,Nat.nsmul_eq_mul]
 
 def matchesFor (M : ℕ) (w : Rows n p) (i : Fin p) :=
-  insert i (univ.filter fun j => (rowTest M (middle w i) (middle w j)).1 = true)
+  insert i (univ.filter fun j => (rowTest M (middleRow w i) (middleRow w j)).1 = true)
 
 private theorem matches_nonempty (M : ℕ) (w : Rows n p) (i : Fin p) :
     (matchesFor M w i).Nonempty := ⟨i,mem_insert_self _ _⟩
@@ -96,7 +96,7 @@ def leader (M : ℕ) (w : Rows n p) (i : Fin p) :=
   (matchesFor M w i).min' (matches_nonempty M w i)
 
 theorem matchesFor_iff {w : Rows n p} (hw : ∀ j, small M (w j)) (i j : Fin p) :
-    j ∈ matchesFor M w i ↔ Cross (middle w i) (middle w j) := by
+    j ∈ matchesFor M w i ↔ Cross (middleRow w i) (middleRow w j) := by
   have ht := (rowTest_spec (hw (.inr i)) (hw (.inr j))).1
   rw [matchesFor,mem_insert,mem_filter,mem_univ,true_and]
   refine ⟨?_,fun h => Or.inr (ht.mpr h)⟩
@@ -105,14 +105,14 @@ theorem matchesFor_iff {w : Rows n p} (hw : ∀ j, small M (w j)) (i j : Fin p) 
   · exact ht.mp h
 
 theorem leader_cross {w : Rows n p} (hw : ∀ j, small M (w j)) (i : Fin p) :
-    Cross (middle w i) (middle w (leader M w i)) :=
+    Cross (middleRow w i) (middleRow w (leader M w i)) :=
   (matchesFor_iff hw _ _).mp (min'_mem _ (matches_nonempty M w i))
 
 /-- Reject zero rows first. Without that check the zero row would
 match every other row and transitivity could fail. -/
 theorem leader_eq {w : Rows n p} (hw : ∀ j, small M (w j))
     (hg : (profileGuard M w).1 = true) {i j : Fin p}
-    (h : Cross (middle w i) (middle w j)) : leader M w i = leader M w j := by
+    (h : Cross (middleRow w i) (middleRow w j)) : leader M w i = leader M w j := by
   have hn := ((profileGuard_iff hw).mp hg).2
   have he : matchesFor M w i = matchesFor M w j := by
     ext a

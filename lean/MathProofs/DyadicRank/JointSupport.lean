@@ -40,7 +40,7 @@ theorem emptyProfile (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)
     jointProfile σ A α o N hr hp M w old = (fun _ => 0,probeLimit n p α M) := by
   simp only [jointProfile,activePins_card hw,hz,ite_eq_left (rfl : (0 : ℕ) = 0),probeBill_eq α hw]
 
-private theorem live_le (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
+theorem jointBudget_live (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
     (r M p c s : ℕ) (hs : s ≠ 0) :
     jointBudget σ A α o N r M p c s + (s-1)*sharedFee σ A α o N r M p ≤
       s*shiftBudget σ A α o N r M p c := by
@@ -71,7 +71,7 @@ theorem jointProfile_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (F
     exact (Pinned.entry_zero N w j.1 j.2 hz).symm
   · obtain ⟨he,hc⟩ := runPins_spec σ A α o N hr hp hn M w hm hw (activePins M w) old
     rw [activePins_card hw] at hc
-    have ht := live_le σ A α o N r M p
+    have ht := jointBudget_live σ A α o N r M p
       (MomentGrid.injectBound n (depth o) (WordSieve.bits n M p) M α r p) (supportSize w) hs
     simp only [jointProfile,activePins_card hw,ite_eq_right hs,probeBill_eq α hw,he]
     refine ⟨restorePins_eq N w hw,?_⟩
