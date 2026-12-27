@@ -192,6 +192,7 @@ import MathProofs.HasseJump.SlotShadowCost
 import MathProofs.HasseJump.SlotSyntaxCompiler
 import MathProofs.HasseJump.SlotColours
 import MathProofs.HasseJump.SlotBanks
+import MathProofs.HasseJump.SlotDigits
 import MathProofs.HasseJump.SlotOrdering
 import MathProofs.HasseJump.SlotBlock
 import MathProofs.HasseJump.SlotAtomic
@@ -204,3 +205,16 @@ import MathProofs.HasseJump.SlotStackSize
 import MathProofs.HasseJump.SlotBankCost
 import MathProofs.HasseJump.SlotCompilerCost
 import MathProofs.HasseJump.SlotCompilerTime
+import MathProofs.HasseJump.SlotSorting
+import MathProofs.HasseJump.SlotSupports
+import MathProofs.HasseJump.SlotJointWords
+import MathProofs.HasseJump.SlotPairedWrites
+import MathProofs.HasseJump.SlotDigitCost
+import MathProofs.HasseJump.SlotTests
+import MathProofs.HasseJump.SlotViewCost
+import MathProofs.HasseJump.SlotPaintCost
+import MathProofs.HasseJump.SlotLinkCost
+import MathProofs.HasseJump.SlotContribution
+import MathProofs.HasseJump.SlotLineScan
+import MathProofs.HasseJump.SlotDispatch
+import MathProofs.HasseJump.SlotRulesTime
