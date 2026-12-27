@@ -34,6 +34,7 @@ import HasseGridDrains
 import HasseRecursiveTrial
 import HasseArithmeticClock
 import HasseGridPacking
+import HasseSignClock
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -929,7 +930,9 @@ def solvedCell : Bool :=
   let exactBuild := match runObserved build cost s with
     | some (v,n) => n == ticks && n ≤ cost && observed.all (fun k => v k == target k)
     | none => false
-  exactBuild &&
+  let det := fun t => SystemTables.baseDet 1 1 t (fun _ : Fin 1 => 2) (by decide)
+  let row := (List.range 4).map fun j => Differences.difference j det 2
+  exactBuild && row == [4,2,0,0] &&
     check SystemTables.pairedCell
       (cost + SystemTables.finishCost 2 9 1 + finishCellCost 9) s
       (Function.update s .total (enc 10 24))

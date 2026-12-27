@@ -1,9 +1,11 @@
+import HasseDifferences
 import HasseGridPairs
 
 /-! The integer arithmetic behind the positive tails in check_grid_absolute.
 Use signed coefficients and signed forward differences. Only the individual
 values that will be counted must be nonnegative and fit their fields. -/
 namespace HasseCounting.Stack.Minor.Packing
+open Differences
 set_option maxRecDepth 4096
 set_option maxHeartbeats 2500000
 
@@ -65,26 +67,6 @@ theorem expanded_ones (d : ℕ) (p : ℕ → ℤ) (w B : ℕ) (x : ℤ)
     exact_mod_cast h
   rw [eq,Int.toNat_natCast,ones_pack w _ fields,List.map_map,sum_range_list] <;> rfl
 
-/-- The first column of the table of successive differences. -/
-def difference : ℕ → (ℕ → ℤ) → ℕ → ℤ
-  | 0, f => f
-  | j+1, f => difference j (fun a => f (a+1) - f a)
-
-private theorem change_one (j : ℕ) (f : ℕ → ℤ) (a : ℕ) :
-    difference (j+1) f a = difference j f (a+1) - difference j f a := by
-  induction j generalizing f with
-  | zero => rfl
-  | succ j ih => exact ih (fun b => f (b+1) - f b)
-
-private theorem linear (j n : ℕ) (c : ℕ → ℤ) (f : ℕ → ℕ → ℤ) (a : ℕ) :
-    difference j (fun b => ∑ i ∈ Finset.range n, c i * f i b) a =
-      ∑ i ∈ Finset.range n, c i * difference j (f i) a := by
-  induction j generalizing a with
-  | zero => rfl
-  | succ j ih =>
-    rw [change_one,ih,ih,← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun i _ => by rw [change_one,mul_sub]
-
 private theorem vanish (x s : ℤ) (j k : ℕ) (small : k < j) (a : ℕ) :
     difference j (fun b => (x + s*(b : ℤ))^k) a = 0 := by
   induction j generalizing k with
@@ -98,7 +80,7 @@ private theorem vanish (x s : ℤ) (j k : ℕ) (small : k < j) (a : ℕ) :
         add_pow,Finset.sum_range_succ]
       simp only [Nat.sub_self,pow_zero,Nat.choose_self,Nat.cast_one,mul_one,add_sub_cancel_right]
       exact Finset.sum_congr rfl fun i _ => by ring
-    rw [difference,shift,linear j k (fun i => s^(k-i) * (k.choose i : ℤ))
+    rw [difference,shift,Differences.linear j k (fun i => s^(k-i) * (k.choose i : ℤ))
       (fun i b => (x+s*(b : ℤ))^i)]
     refine Finset.sum_eq_zero fun i hi => ?_
     rw [ih i ((Finset.mem_range.mp hi).trans_le (by omega)),mul_zero]
@@ -113,10 +95,10 @@ private theorem beyond (d : ℕ) (p : ℕ → ℤ) (w B : ℕ) (x : ℤ)
     funext b
     rw [valueAt,expanded_eq]
     exact Finset.sum_congr rfl fun i _ => by rw [add_right_comm x]
-  rw [eq,linear j B (fun i => (2 : ℤ)^(w*i)) (fun i b => poly d p ((x+i) + B*(b : ℤ)))]
+  rw [eq,Differences.linear j B (fun i => (2 : ℤ)^(w*i)) (fun i b => poly d p ((x+i) + B*(b : ℤ)))]
   refine Finset.sum_eq_zero fun i _ => ?_
   unfold poly
-  rw [linear j (d+1) p (fun k b => ((x+i) + B*(b : ℤ))^k)]
+  rw [Differences.linear j (d+1) p (fun k b => ((x+i) + B*(b : ℤ))^k)]
   refine mul_eq_zero.mpr (Or.inr (Finset.sum_eq_zero fun k hk => ?_))
   have lt : k < d+1 := Finset.mem_range.mp hk
   rw [vanish _ _ j k (by omega),mul_zero]

@@ -225,6 +225,8 @@ import HasseClockCutoff
 import HasseRecursiveTrial
 import HasseGridFormula
 import HasseGridPairs
+import HasseSignClock
+import HasseDifferences
 import HasseGridPacking
 import HasseArithmeticClock
 import HassePriceRecurrence
@@ -342,7 +344,7 @@ open Lean
     `HasseRecursiveClock,
     `HasseRootRecurrence,
     `HasseClockCutoff,
-    `HasseUnitClock, `HasseTableClock, `HasseGridFormula, `HasseWriterClock, `HasseCellSupport, `HasseArithmeticCell, `HassePriceRecurrence, `HasseArithmeticClock, `HasseGridPacking, `HasseGridPairs, `HasseRecursiveTrial]
+    `HasseUnitClock, `HasseTableClock, `HasseGridFormula, `HasseWriterClock, `HasseCellSupport, `HasseArithmeticCell, `HassePriceRecurrence, `HasseArithmeticClock, `HasseGridPacking, `HasseDifferences, `HasseSignClock, `HasseGridPairs, `HasseRecursiveTrial]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -3265,3 +3267,12 @@ open Lean
 #print axioms HasseCounting.Stack.Minor.Packing.advance_eq
 #print axioms HasseCounting.Stack.Minor.Packing.countBlocks_eq
 #print axioms HasseCounting.Stack.Minor.Packing.inspections_eq
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.baseDet_difference
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.baseDet_sign
+#print axioms HasseCounting.Stack.SampleSweep.SystemTables.arithmeticCells_tail
+#print axioms HasseCounting.Stack.Differences.change_one
+#print axioms HasseCounting.Stack.Differences.linear
+#print axioms HasseCounting.Stack.Differences.affine_mul
+#print axioms HasseCounting.Stack.Differences.positive_from
+#print axioms HasseCounting.Stack.Det.psum_difference
+#print axioms HasseCounting.Stack.SampleSweep.Clock.arithmeticFinish_tail
