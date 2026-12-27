@@ -27,8 +27,12 @@ theorem erase_eq (P : Poset) (w : Weights) :
   rcases e with ⟨i,j⟩
   have h : weight (erase P w).2 (i.val,j.val) =
       (bif coversB P.code.rel i j then weight w.2 (i.val,j.val) else []) := by
-    simp only [weight,erase]
-    rw [get _ _ i,get _ _ j,entry_coverRows P.code i j]
+    let row := fun x => (List.range P.code.N).map fun y =>
+      bif entry (coverRows P.code) x y then weight w.2 (x,y) else []
+    change (((List.range P.code.N).map row).getD i.val []).getD j.val [] = _
+    rw [get row [] i]
+    unfold row
+    rw [get _ [] j,entry_coverRows P.code i j]
   have sign : (erase P w).1 = w.1 := rfl
   simp only [effective,onArcs,signed,Binary.indices,h,sign]
   cases coversB P.code.rel i j <;> cases entry w.1 i.val j.val <;> simp [Binary.value]
