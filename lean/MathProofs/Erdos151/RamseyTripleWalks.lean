@@ -10,7 +10,7 @@ namespace Erdos151.MarkSums.TripleWalks
 
 variable {A : SimpleGraph Point} {U T : Finset Point} {q : Point → ℕ}
 
-private theorem by_middle (A : SimpleGraph Point) (U T : Finset Point) (f : Point → ℕ) :
+theorem by_middle (A : SimpleGraph Point) (U T : Finset Point) (f : Point → ℕ) :
     (∑ x ∈ T, ∑ y ∈ neighborsIn A U x, f y) =
       ∑ y ∈ U, (neighborsIn A T y).card * f y := by
   simp only [neighborsIn,sum_filter]
