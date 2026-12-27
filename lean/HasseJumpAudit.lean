@@ -1119,6 +1119,49 @@ example {V : Type} {r : V → V → Prop} (b : Finset (Node V))
 #print axioms HasseJump.AnchorOrder.build_count
 #print axioms HasseJump.AnchorOrder.build_param
 
+#check HasseJump.AnchorOrder.beta_le_mass
+#check HasseJump.AnchorOrder.mass_split
+#check HasseJump.AnchorOrder.raw_size
+#check HasseJump.AnchorOrder.prefix_size
+#check HasseJump.AnchorOrder.exact_size
+#check HasseJump.AnchorOrder.build_size
+
+#print axioms HasseJump.AnchorOrder.beta_le_mass
+#print axioms HasseJump.AnchorOrder.mass_split
+#print axioms HasseJump.AnchorOrder.raw_size
+#print axioms HasseJump.AnchorOrder.prefix_size
+#print axioms HasseJump.AnchorOrder.exact_size
+#print axioms HasseJump.AnchorOrder.build_size
+
+example (q : AnchorOrder.Request) :
+    let t := AnchorOrder.build q
+    t.val.2.1.length = 2*q.1 ∧
+    FourAfter (HasseAdj t.val.1.code.rel) (deletionSet t.val.1.code.N t.val.2.1) ∧
+    minJumpCountCode t.val.1.code = Nat.card (AnchorOrder.Numberings
+      (AnchorOrder.edge (AnchorOrder.expand q))) := by
+  obtain ⟨_,_,len,_,_,four,_⟩ := AnchorOrder.query_spec (AnchorOrder.expand q)
+  exact ⟨len,four,AnchorOrder.build_count q⟩
+
+example (M : CostModel) : PTS M AnchorOrder.build := AnchorOrder.pts_build
+
+#eval show IO Unit from do
+  let w : AnchorOrder.Request := (2,7,1,[(0,1,3),(1,2,1)])
+  let q := AnchorOrder.expand w
+  unless q == (2,[(0,1),(1,2)],[0,0,0,0,0,1,1,1,2,2]) && AnchorOrder.size q == 14 do
+    throw (IO.userError "incorrect dummy or private multiplicity")
+  unless doubleList (List.range q.1) == [0,1,2,3] do
+    throw (IO.userError "bad anchor prefix")
+  let p : AnchorOrder.Data := (2,[(0,1)],[2,2])
+  unless rowsOf (AnchorOrder.code p).lt == [[false,true,true,false,false],[false,false,false,false,false],
+      [false,true,false,false,false],[false,true,true,false,false],[false,true,true,false,false]] do
+    throw (IO.userError "incorrect strict reachability")
+  unless coverRows (AnchorOrder.code p) == [[false,false,true,false,false],[false,false,false,false,false],
+      [false,true,false,false,false],[false,false,true,false,false],[false,false,true,false,false]] do
+    throw (IO.userError "redundant anchor arc or missing private predecessor")
+  unless (liftRows (AnchorOrder.code p)).length == 10 && (liftRows (AnchorOrder.code (0,[],[]))).isEmpty do
+    throw (IO.userError "incorrect lift dimensions")
+  IO.println "anchor padding, ownership, shortcut removal, lifted matrix and empty input"
+
 end PairForestChecks
 
 section ModulatorChecks
@@ -4229,5 +4272,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 416 || decls == 0 then throwError "Expected 416 project modules, found {mods}"
+  if mods != 417 || decls == 0 then throwError "Expected 417 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

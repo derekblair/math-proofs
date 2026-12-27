@@ -289,3 +289,4 @@ import MathProofs.HasseJump.AnchorQuery
 import MathProofs.HasseJump.AnchorCount
 import MathProofs.HasseJump.AnchorPadding
 import MathProofs.HasseJump.AnchorCost
+import MathProofs.HasseJump.AnchorSize
