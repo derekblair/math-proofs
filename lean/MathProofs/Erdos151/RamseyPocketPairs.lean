@@ -164,7 +164,7 @@ theorem PairShape.unique (p : PairShape A B z) (i : a ∈ B.erase z)
   obtain ⟨x,u,e⟩ := mem_image.mp t
   exact ⟨x,⟨u,e⟩,fun _ r => p.inj r.1 u (r.2.trans e.symm)⟩
 
-private theorem pockets_disjoint (A : SimpleGraph (Fin 34)) (B : Finset (Fin 34)) (ne : a ≠ b) :
+theorem pockets_disjoint (A : SimpleGraph (Fin 34)) (B : Finset (Fin 34)) (ne : a ≠ b) :
     Disjoint (pocket A B a) (pocket A B b) := by
   apply disjoint_left.mpr
   intro u i j
@@ -297,7 +297,7 @@ theorem PairShape.triple (p : PairShape A B z) (sub : K ⊆ B.erase z) (three : 
   rw [card_union_of_disjoint dis,p.two x i,p.two y j,three] at bound
   omega
 
-private theorem pockets_miss_pairs (A : SimpleGraph (Fin 34)) (B : Finset (Fin 34))
+theorem pockets_miss_pairs (A : SimpleGraph (Fin 34)) (B : Finset (Fin 34))
     (z : Fin 34) (K : Finset (Fin 34)) :
     Disjoint (K.biUnion (pocket A B)) (pairsWithin A B z K) := by
   apply disjoint_left.mpr
