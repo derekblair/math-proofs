@@ -40,7 +40,7 @@ theorem Tracks.fill {f : V → Fin (t+1)} {r : Bank (t+1) d}
   · intro y hy
     by_cases eq : y = x
     · subst y
-      simp only [Program.restore,if_true,store_at]
+      simp [Program.restore,store_at]
     · have mem := mem_erase.mpr ⟨eq,hy⟩
       have ne : f y ≠ vacant (s.erase x) f :=
         fun same => off (mem_image.mpr ⟨y,mem,same⟩)

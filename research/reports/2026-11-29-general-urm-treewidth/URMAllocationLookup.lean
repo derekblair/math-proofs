@@ -18,7 +18,8 @@ theorem blank_tracks (e : BitField V d) (f : V → Fin b) :
 
 variable {e : BitField V d} {s : Finset V} {f : V → Fin b} {r : Bank b d}
 
-theorem Tracks.injective (h : Tracks e s f r) : InjectiveOnBag s f := by
+theorem Tracks.injective (h : Tracks e s f r) :
+    ∀ x ∈ s, ∀ y ∈ s, f x = f y → x = y := by
   intro x hx y hy eq
   have same := (h.present x hx).symm.trans ((congrArg r eq).trans (h.present y hy))
   exact e.inj (congrArg Prod.snd same)
