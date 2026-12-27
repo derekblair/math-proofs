@@ -37,7 +37,7 @@ theorem beta_mono (es : List Item) {i j : ℕ} (le : i ≤ j) : beta es i ≤ be
     rw [List.map_cons,List.map_cons,List.sum_cons,List.sum_cons]
     refine Nat.add_le_add ?_ ih
     by_cases h : e.2.1 ≤ i
-    · rw [decide_eq_true h,decide_eq_true (h.trans le),Bool.cond_true,Bool.cond_true]
+    · simp [h,h.trans le]
     · rw [decide_eq_false h,Bool.cond_false]
       exact Nat.zero_le _
 

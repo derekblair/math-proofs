@@ -3,7 +3,7 @@ import MathProofs.HasseJump.StarWidth
 /-! # Path bags for star deletion and the three width bounds on codes -/
 
 namespace HasseJump.StarDeletion
-open Finset HasseTreedepth
+open Finset HasseTreedepth Param
 
 variable {n : ℕ} {G : Fin n → Fin n → Prop} {A : Finset (Fin n)}
     (D : StarDeletion G A)
@@ -65,18 +65,18 @@ private theorem edge_meets (x y : Fin n) (e : G x y) : D.layout.Meets x y := by
   change D.layout.lo x ≤ D.layout.hi y ∧ D.layout.lo y ≤ D.layout.hi x
   simp only [layout]
   by_cases hx : x ∈ A
-  · rw [ite_eq_left hx,ite_eq_left hx]
+  · simp only [ite_eq_left hx]
     split_ifs <;> omega
   by_cases hy : y ∈ A
-  · rw [ite_eq_left hy,ite_eq_left hy]
+  · simp only [ite_eq_left hy]
     split_ifs <;> omega
-  rw [ite_eq_right hx,ite_eq_right hx,ite_eq_right hy,ite_eq_right hy]
+  simp only [ite_eq_right hx,ite_eq_right hy]
   obtain ⟨same,a⟩ := D.edge x y hx hy e
   have beginEq : D.start x = D.start y := by rw [start,start,same]
   rcases a with ex | ey
-  · rw [ite_eq_left ex,ite_eq_left ex]
+  · simp only [ite_eq_left ex]
     split_ifs <;> omega
-  · rw [ite_eq_left ey,ite_eq_left ey]
+  · simp only [ite_eq_left ey]
     split_ifs <;> omega
 
 include D in

@@ -7,7 +7,7 @@ needed in the proof and is absent from the coded deletion list.
 -/
 
 namespace HasseJump
-open HasseTreedepth Finset Relation PairGraph
+open HasseTreedepth Param Finset Relation PairGraph
 variable {V : Type*} {lt : V → V → Prop} {A : Finset V}
 
 def FourAfter (G : V → V → Prop) (A : Finset V) :=

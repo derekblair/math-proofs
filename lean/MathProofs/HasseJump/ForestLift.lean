@@ -53,7 +53,12 @@ private theorem unique_start [IsStrictOrder V lt] {u v : Node V}
   have asym : Covers lt x.1 y.1 → ¬ Covers lt y.1 x.1 :=
     fun p q => asymm_of lt p.1 q.1
   rw [copies_adj] at a b
-  grind
+  rw [← e,← f] at b
+  rcases a with ⟨lo,_,p⟩ | ⟨_,hi,p⟩ <;> rcases b with ⟨lo',_,q⟩ | ⟨_,hi',q⟩
+  · exact lo.trans lo'.symm
+  · exact (asym (p.resolve_left ne) (q.resolve_left (Ne.symm ne))).elim
+  · exact (asym (q.resolve_left ne) (p.resolve_left (Ne.symm ne))).elim
+  · exact hi.trans hi'.symm
 
 end PairGraph
 

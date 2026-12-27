@@ -7,7 +7,7 @@ The parameter is that of the undirected Hasse diagram.
 -/
 
 namespace HasseJump
-open Finset HasseTreedepth
+open Finset HasseTreedepth Param
 
 variable {V W : Type*}
 
