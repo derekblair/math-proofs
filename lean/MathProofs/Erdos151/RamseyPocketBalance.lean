@@ -100,6 +100,7 @@ theorem opposite_balance (p : PairShape A B z) (q : PairShape Y B y)
     unfold C
     rw [card_sdiff_of_subset (subset_univ B),card_univ,Fintype.card_fin,p.five]
   have eq (T : Finset (Fin 34)) (s : T ⊆ C) : links Y T C = links A T C := by
+    unfold links
     apply sum_congr rfl
     intro x i
     apply congrArg card
@@ -134,12 +135,12 @@ theorem one_small_cut (p : PairShape A B z) (q : PairShape Y B y)
   have a := neighbors_independent p.thin.tf (mem_univ z)
   have b := neighbors_independent q.thin.tf (mem_univ y)
   by_cases low : mass A (dual A univ z) ≤ 147 + links A (neighborsIn Y univ y) B
-  · exact .inl (p.small_of_cost left (fun x t i j e =>
+  · exact .inl (p.small_of_cost left (fun ⦃x t⦄ i j e =>
       b i j ((same x (pass x (q.outside i)) t (pass t (q.outside j))).mp e)) q.cut.1 low)
   obtain ⟨_,even⟩ := mass_even A (dual A univ z)
   -- Parity rules out the split into two masses of 161.
   obtain ⟨_,other⟩ := mass_even Y (dual Y univ y)
-  refine .inr (q.small_of_cost right (fun x t i j e =>
+  refine .inr (q.small_of_cost right (fun ⦃x t⦄ i j e =>
     a i j ((same x (pass x (p.outside i)) t (pass t (p.outside j))).mpr e)) p.cut.1 ?_)
   omega
 
