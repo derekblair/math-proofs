@@ -304,6 +304,7 @@ import HasseEdgeSlices
 import HasseFinalDrain
 import HasseDrainReplay
 import HasseDrainHalt
+import HasseAntichainDrain
 import HasseEdgeDrain
 import HasseEdgeLiteral
 import HasseEdgeExact
@@ -524,7 +525,7 @@ open Lean
     `HasseEdgeOutputs,
     `HasseGridGeometric,
     `HasseEdgeSlices,
-    `HasseDrainReplay, `HasseDrainHalt, `HasseEdgeDrain, `HasseEdgeLiteral,
+    `HasseDrainReplay, `HasseDrainHalt, `HasseAntichainDrain, `HasseEdgeDrain, `HasseEdgeLiteral,
     `HasseEdgeExact, `HasseEdgePositiveTotal, `HasseEdgeCertificates,
     `HasseEdgeProof00, `HasseEdgeProof01, `HasseEdgeProof02, `HasseEdgeProof03,
     `HasseEdgeProof04, `HasseEdgeProof05, `HasseEdgeProof06, `HasseEdgeProof07,
@@ -3928,11 +3929,15 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.drainCells_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.drain_view
 #print axioms HasseCounting.Stack.SampleSweep.Segment.drain_trial
+#print axioms HasseCounting.Stack.SampleSweep.Segment.private_steps
+#print axioms HasseCounting.Stack.SampleSweep.Segment.private_halt
 #print axioms HasseCounting.Stack.SampleSweep.Segment.private_boundary
 #print axioms HasseCounting.Stack.SampleSweep.Segment.drain_header
 #print axioms HasseCounting.Stack.SampleSweep.Segment.read_header
 #print axioms HasseCounting.Stack.SampleSweep.Segment.drain_literal
 #print axioms HasseCounting.Stack.SampleSweep.Segment.drain_both
+#print axioms HasseCounting.Stack.SampleSweep.Segment.antichain_drain_trial
+#print axioms HasseCounting.Stack.SampleSweep.Segment.antichain_drain_header
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_drain_of_budgets
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_drain_exact
 #print axioms HasseCounting.Stack.edge_bit_test_iff

@@ -34,12 +34,13 @@ theorem interpolation_drain (I : Input) (d : Cut) (valid : Valid I d) :
 /-- Only the remaining unary marks are allocated. The accumulator,
 census, tuple, input ports and output word all belong to this call. -/
 def drainCells (I : Input) (d : Cut) (r : ℕ) : Replay.Cells Bus :=
-  Replay.write (lag .kn) (unary r)
-    (Replay.write (.work .out) (resultWord I d) (callCells I d))
+  (lag .kn, unary r) :: Replay.write (.work .out) (resultWord I d) (callCells I d)
 
 theorem drainCells_eq (I : Input) (d : Cut) (r : ℕ) :
     Replay.store (drainCells I d r) = Function.update (afterCall I d) (lag .kn) (unary r) := by
-  rw [drainCells, Replay.store_write, Replay.store_write, callCells_eq, afterCall]
+  funext x
+  simp only [drainCells, Replay.store, Replay.store_write, callCells_eq, afterCall,
+    Function.update_apply]
 
 variable {L : Type} {P : Program Bus L}
 
@@ -87,31 +88,47 @@ theorem drain_trial (I : Input) (d : Cut) (valid : Valid I d) {ticks r : ℕ}
     rw [Replay.flowTrial_cutoff (literalCost_clock I d valid) (callCells_eq I d),
       ite_eq_right (by omega : ¬ literalCost I d ≤ fuel)]
 
+/-- Direct reduction of the compiled instructions on the actual sparse
+cells. A mark takes the back edge. The empty test jumps to the fresh
+halt. Neither a flow cost nor a trace hypothesis enters this calculation. -/
+theorem private_steps (v : Replay.Cells Bus) (r fuel : ℕ) :
+    Replay.run (Replay.standalone pairedInterpolation) (fuel+(r+1))
+      (some (pairedInterpolation.lastEntry some none)) ((lag .kn, unary r) :: v) =
+    Replay.run (Replay.standalone pairedInterpolation) fuel (some none) ((lag .kn, []) :: v) := by
+  induction r with
+  | zero => rfl
+  | succ r ih =>
+    rw [unary_succ]
+    exact ih
+
+/-- The extra instruction is the standalone halt. Keep every sparse
+cell, even if an unrelated caller left duplicate keys in the tail. -/
+theorem private_halt (v : Replay.Cells Bus) (r spare : ℕ) :
+    Replay.run (Replay.standalone pairedInterpolation) (spare+(r+2))
+      (some (pairedInterpolation.lastEntry some none)) ((lag .kn, unary r) :: v) =
+      (spare, none, (lag .kn, []) :: v) := by
+  rw [show spare+(r+2) = spare+1+(r+1) by omega, private_steps]
+  exact Replay.run_none _ spare _
+
 /-- The two adjacent observations separate the return from the private
-halt. In particular the last test belongs to interpolation. -/
-theorem private_boundary (I : Input) (d : Cut) (valid : Valid I d)
-    {r : ℕ} (hr : r ≤ (Reader.retained I).length) (spare : ℕ) :
+halt. The empty test belongs to interpolation. -/
+theorem private_boundary (I : Input) (d : Cut) (r spare : ℕ) :
     drainView privateSite I d r (r+1) = (0, some none, afterCall I d) ∧
     drainView privateSite I d r (spare + (r+2)) = (spare, none, afterCall I d) := by
-  have bound := (interpolation_drain I d valid).bound
-  have trace : Trace (Replay.standalone pairedInterpolation) (some privateSite.beginAt)
-      (before I d) (some privateSite.next) (afterCall I d) (literalCost I d) :=
-    (literalCost_clock I d valid).trace privateSite.placed
-  have out : Replay.store (Replay.write (.work .out) (resultWord I d) (callCells I d)) =
-      afterCall I d := by rw [Replay.store_write, callCells_eq, afterCall]
-  rw [← callCells_eq I d, ← out] at trace
-  rw [← drain_view privateSite I d valid hr, ← drain_view privateSite I d valid hr,
-    show r+1+(literalCost I d-(r+1)) = 0+literalCost I d by omega,
-    show spare+(r+2)+(literalCost I d-(r+1)) = spare+1+literalCost I d by omega,
-    Replay.view_append trace, Replay.view_append trace]
-  change (0, some (none : Option pairedInterpolation.Lbl),
-      Replay.store (Replay.write (.work .out) (resultWord I d) (callCells I d))) =
+  have cleared : Replay.store (drainCells I d 0) = afterCall I d := by
+    have empty : afterCall I d (lag .kn) = [] := rfl
+    rw [drainCells_eq, unary_zero, ← empty, Function.update_eq_self]
+  let v := Replay.write (.work .out) (resultWord I d) (callCells I d)
+  have arrive := private_steps v r 0
+  rw [Nat.zero_add] at arrive
+  change Replay.store ((lag .kn, []) :: v) = afterCall I d at cleared
+  dsimp only [drainView, Replay.view, drainCells, privateSite]
+  rw [arrive, private_halt]
+  change (0, some (none : Option pairedInterpolation.Lbl), Replay.store ((lag .kn, []) :: v)) =
       (0, some none, afterCall I d) ∧
-    Replay.view (Replay.standalone pairedInterpolation) spare none
-      (Replay.write (.work .out) (resultWord I d) (callCells I d)) = _
-  unfold Replay.view
-  rw [Replay.run_none]
-  exact ⟨congrArg (fun s => (0, some (none : Option pairedInterpolation.Lbl), s)) out,
-    congrArg (fun s => (spare, (none : Option (Option pairedInterpolation.Lbl)), s)) out⟩
+    (spare, (none : Option (Option pairedInterpolation.Lbl)), Replay.store ((lag .kn, []) :: v)) =
+      (spare, none, afterCall I d)
+  rw [cleared]
+  exact ⟨rfl, rfl⟩
 
 end HasseCounting.Stack.SampleSweep.Segment
