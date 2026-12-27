@@ -20,6 +20,7 @@ from check_segments import advance
 
 @dataclass(frozen=True)
 class Loop:
+    offset: int
     body: tuple
 
 
@@ -44,8 +45,7 @@ def pattern(p):
             yield 'const', s, 1
             return
         first, *tail = rows
-        yield 'const', s, 0
-        yield Loop((*weight(s+1, first), ('add', s, None)))
+        yield Loop(s, tuple(weight(s+1, first)))
         yield from inject(s+1, tail)
         yield 'mul', s, None
         yield 'const', s+1, 0
@@ -65,27 +65,61 @@ def dimensions(p):
     blocks = pattern(p)
     bodies = [b.body for b in blocks if isinstance(b, Loop)]
     loops = len(bodies)
-    fixed = len(blocks)-loops
-    repeated = sum(map(len, bodies))
-    assert all(body and body[-1][0] == 'add' for body in bodies)
+    fixed = len(blocks)  # Include each loop's initial zero.
+    repeated = sum(len(body)+1 for body in bodies)  # Include its final add.
     assert all(not isinstance(op, Loop) for body in bodies for op in body)
     assert loops <= min(fixed, repeated)
-    assert fixed+repeated+1 <= 2*(factor(p, 2)+7)
+    assert max(fixed+1, repeated) <= factor(p, 2)+7
     return fixed, repeated, loops
 
 
-def stream(blocks, job, counts):
+def reverse_push(images):
+    src = []
+    for a in reversed(images):
+        src.append(a)
+    return src
+
+
+def read_images(n, src, counts):
+    """Test the exclusive end before indexing, including the empty scan."""
+    width = c(max(n, len(src))+1)
+    end = len(src) & ((1 << width)-1)
+    assert end == len(src) and n < 1 << width
+    pos = fee = 0
+    for _ in range(len(src)+1):
+        ok = before(width, pos, end)
+        fee += width+1  # Comparison and branch
+        if not ok:
+            assert pos == end and fee == len(src)*(4*width+1)+width+1
+            counts.update(cursor=fee, end_tests=1)
+            return
+        assert pos < len(src)
+        a = src[pos]
+        assert 0 <= a < n
+        nxt = advance(width, pos)
+        assert nxt == pos+1 <= end
+        fee += width+2*width  # Advance, address and data
+        pos = nxt
+        yield a
+    raise AssertionError('cursor exhausted its fuel before the end test')
+
+
+def stream(blocks, job, n, counts):
     """Yield a symbolic instruction and its current image, counting each read."""
-    x, y, images = job
+    _, _, images = job
     loops = visits = length = 0
     for block in blocks:
         if isinstance(block, Loop):
             loops += 1
-            for a in images:
+            length += 1
+            yield ('const', block.offset, 0), None
+            for a in read_images(n, images, counts):
                 visits += 1
                 for op in block.body:
                     length += 1
                     yield op, a
+                length += 1
+                yield ('add', block.offset, None), a
         else:
             length += 1
             yield block, None
@@ -95,7 +129,7 @@ def stream(blocks, job, counts):
 
 def bind(blocks, job, n, base, counts):
     x, y, _ = job
-    for (op, s, arg), a in stream(blocks, job, counts):
+    for (op, s, arg), a in stream(blocks, job, n, counts):
         j = base+s
         if op == 'const':
             yield op, j, arg, None
@@ -115,7 +149,7 @@ class Template(Overlay):
         self.base = (p+2)*n
         self.cells = self.base+3*p+2
         self.blocks = pattern(p)
-        self.jobs = [(x, y, tuple(reversed(images))) for x, y, images in pairs]
+        self.jobs = [(x, y, reverse_push(images)) for x, y, images in pairs]
         fixed, repeated, loops = dimensions(p)
         template = fixed+repeated+loops
         images = sum(len(job[2]) for job in self.jobs)
@@ -130,7 +164,7 @@ class Template(Overlay):
         high, fee = 0, 1
         for job in reversed(self.jobs):
             top = 0
-            for _ in stream(self.blocks, job, counts):
+            for _ in stream(self.blocks, job, n, counts):
                 top = advance(self.width, top)
                 fee += self.width
             top = advance(self.width, top)
@@ -145,9 +179,19 @@ class Template(Overlay):
         assert counts['headers'] == e*loops and counts['image_reads'] == images*loops
         self.reads = counts['transfers']
         assert self.reads == e+self.length+(e+images)*loops <= e+2*self.length
+        # For discovered jobs each distinct bucket fits the host width.
+        width = c(n+1)
+        assert all(len(src) <= n for _, _, src in self.jobs)
+        self.ends = counts['end_tests']
+        self.cursor = counts['cursor']
+        assert self.ends == loops*e
+        assert self.cursor == loops*(images*(4*width+1)+e*(width+1))
+        self.pass_limit = e+2*self.length+(4*width+1)*self.length
+        assert self.reads+self.cursor <= self.pass_limit
         stats.update(hosts=1, empty=not e, pairs=e, instructions=self.length,
                      survey=fee, occupied=self.depth, reserved=self.capacity,
                      template=template, job_records=e+images, reversal=2*(e+images),
+                     survey_cursor=self.cursor, survey_ends=self.ends, survey_limit=self.pass_limit,
                      survey_reads=self.reads, survey_images=counts['image_reads'])
 
     def programs(self, stats):
@@ -155,7 +199,11 @@ class Template(Overlay):
         for job in self.jobs:
             yield bind(self.blocks, job, self.n, self.base, counts)
         assert counts['transfers'] == self.reads and counts['instructions'] == self.length
-        stats.update(emission_reads=counts['transfers'], emission_images=counts['image_reads'])
+        assert counts['cursor'] == self.cursor and counts['end_tests'] == self.ends
+        assert counts['transfers']+counts['cursor'] <= self.pass_limit
+        stats.update(emission_reads=counts['transfers'], emission_images=counts['image_reads'],
+                     emission_cursor=counts['cursor'], emission_ends=counts['end_tests'],
+                     emission_limit=self.pass_limit)
 
 
 def compare_programs(plan, p, pairs):
@@ -173,6 +221,30 @@ def checked_plan(graph, p, stats):
     return plan
 
 
+def cursor_tests():
+    """Cross powers of two independently in the host size and bucket length."""
+    sizes = sorted({2**k+r for k in range(9) for r in (-1, 0, 1)})
+    stats = Counter()
+    for n in sizes:
+        for d in (sizes if n else [0]):
+            raw = [i % n for i in range(d)]
+            seen = Counter()
+            assert list(read_images(n, reverse_push(raw), seen)) == raw[::-1]
+            width = max(n, d).bit_length()
+            assert seen['cursor'] == d*(4*width+1)+width+1 and seen['end_tests'] == 1
+            stats.update(seen)
+            stats.update(images=d, empty=d == 0, longer=d > n)
+    print('cursor boundaries', stats)
+
+    # The compiler can scan repeated images even though discovery removes them.
+    raw = [2, 3]*8
+    job = (0, 1, reverse_push(raw))
+    counts = Counter()
+    tree, = formulas(4, 2, [(0, 1, raw)], tail_first=True)
+    assert list(bind(pattern(2), job, 4, 16, counts)) == list(emit(tree, 16))
+    assert counts['cursor'] == 3*(16*(4*5+1)+6) and counts['end_tests'] == 3
+
+
 def shape_tests():
     # Test the compiler before filtering, including buckets shorter than p.
     stats = Counter()
@@ -188,11 +260,16 @@ def shape_tests():
 
 
 def main():
+    cursor_tests()
     shape_tests()
     for name, inputs in [('previous', chain(cases(), more_cases())), ('stress', stress())]:
         stats = Counter()
         for case in inputs:
-            check(*case, stats, None, checked_plan)
+            local = Counter()
+            check(*case, local, None, checked_plan)
+            for key in ('reads', 'images', 'ends', 'cursor', 'limit'):
+                assert local['emission_'+key] == local['sweeps']*local['survey_'+key]
+            stats.update(local)
         assert stats['hosts'] == stats['discoveries'] == stats['initializations']
         assert stats['occupied'] == stats['initialized']
         assert stats['sweeps'] == stats['reciprocals'] == stats['openings']
