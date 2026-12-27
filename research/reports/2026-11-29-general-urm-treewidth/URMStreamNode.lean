@@ -29,13 +29,15 @@ structure Node (b : ℕ) where
   gates : ℕ
   visits : ℕ
 
-def node (gates visits extra bits control : ℕ) (gs : Tally (Batch b)) (head : Writer) :
-    Tally (Node b) :=
+def finishNode (gates visits extra bits control : ℕ) (gs : Tally (Batch b)) (head : Writer)
+    (a : Tally (TableTape.Store b)) : Tally (Node b) :=
   let g := gs.value.out
-  let a := drainStack g.stack
   let data := before head (before (closeFrame g.raw) (closeFrame g.actions))
   ⟨⟨a.value,data,gates+a.gates,visits+gs.value.visits⟩,
     extra+gs.gates,bits+gs.traffic+a.traffic,control+gs.control+a.control⟩
+
+def node (gates visits extra bits control : ℕ) (gs : Tally (Batch b)) (head : Writer) :=
+  finishNode gates visits extra bits control gs head (drainStack gs.value.out.stack)
 
 def reference (z : Tally (Compiled b w n m)) : Tally (Node b) :=
   ⟨⟨z.value.rows,literal (tape z.value.data),z.value.gates,z.value.visits⟩,
@@ -47,7 +49,7 @@ theorem node_eq {gates visits extra bits control : ℕ} {gs : Tally (BranchGroup
       (series p).write ys)) = literal (tape (make xs ys))) :
     node gates visits extra bits control (view p gs) head =
       reference (Forest.close gates visits extra bits control gs make) := by
-  simp only [node,view,block,drainStack_eq,close_frame]
+  simp only [node,finishNode,view,block,drainStack_eq,close_frame]
   rw [before_literal,ok] <;> rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream

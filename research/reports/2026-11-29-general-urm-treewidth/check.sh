@@ -371,6 +371,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStreamNode \
         URMForestProducer \
         URMStreamTree \
+        URMStreamWordNode \
+        URMStreamWordBatch \
+        URMStreamWordTree \
         URMStreamFields \
         URMStreamLink \
         URMForestInput \
