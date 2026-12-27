@@ -1,10 +1,10 @@
 import Lean.Util.CollectAxioms
-import JumpStarDecision
+import JumpStarTruthTable
 
 /-! # Additional imports for the joint check
 
 HasseJumpAudit checks the PR #196 library on its own. Here check every
-declaration of the companion modules and the eleven joint proofs, including
+declaration of the companion modules and the fourteen joint proofs, including
 private and generated declarations.
 -/
 
@@ -20,7 +20,7 @@ open Lean
   let env ← getEnv
   let joint := [`JumpStarOracle, `JumpStarClique, `JumpStarBatch, `JumpStarRecovery,
     `JumpStarGraph, `JumpStarLists, `JumpStarNames, `JumpStarEmit, `JumpStarCost, `JumpStarReduction,
-    `JumpStarDecision]
+    `JumpStarDecision, `JumpStarDivisor, `JumpStarTests, `JumpStarTruthTable]
   let mut companion := 0
   let mut proofs := 0
   let mut declarations := 0
@@ -39,13 +39,20 @@ open Lean
       declarations := declarations + data.constNames.size
       IO.println s!"checked {name} {data.constNames.size}"
   if companion != 30 || proofs != joint.length || declarations == 0 then
-    throwError "Expected 30 companion modules and 11 joint proofs, found {companion} and {proofs}"
+    throwError "Expected 30 companion modules and 14 joint proofs, found {companion} and {proofs}"
   IO.println s!"companion={companion} joint={proofs} declarations={declarations}"
 
 open HasseTreedepth Param JumpStar.Matrix in
 example (M : CostModel) (h : FPTComputable M HasseJump.AnchorOrder.fours
     HasseJump.AnchorOrder.countFour) : FPTComputable M JumpStar.Matrix.problem
     JumpStar.Matrix.answer := clique_fpt h
+
+open HasseTreedepth Param JumpStar.Matrix HasseJump.AnchorOrder in
+example (M : CostModel) : TTReduction M clique divFour := primeReduction M
+
+open HasseTreedepth Param JumpStar.Matrix HasseJump.AnchorOrder in
+example (h : FPT treeModel divFour) : ∀ P, W1 treeModel P → FPT treeModel P :=
+  w1_of_divisibility h
 
 open HasseTreedepth.Param JumpStar.Matrix in
 #eval show IO Unit from do
