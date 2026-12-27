@@ -24,7 +24,7 @@ def stage (f : Bank A → A) (a : Bank A) : Bank A :=
 
 def place (s : Bool) (a : Bank A) : Bank A := (some s, a.2)
 
-private theorem stage_idem (f : Bank A → A) (a : Bank A) :
+theorem stage_idem (f : Bank A → A) (a : Bank A) :
     stage f (stage f a) = stage f a := by
   rcases a with ⟨b,i⟩
   cases b <;> rfl
