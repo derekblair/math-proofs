@@ -14,25 +14,23 @@ def closeBlock (body finish : Flow Reg) := Flow.seq recallTuple
 def traversalCost (M r c n : ℕ) :=
   (2*r+2+(r*(2*M+4)+1)) + ((M+1)^r*offsetCharge M r c + (r*M+r+1+n))
 
-theorem traverseShifted {next : Bool → Flow Reg} {finish : Flow Reg} {t : Store Reg} {n : ℕ}
-    {M r c w : ℕ} {body : Flow Reg} (p : Alphabet r → ℤ)
+/-- Shift and restore at the actual degree. A child changes the bank
+from v j to v (j+1), so these are two different stores. -/
+theorem shiftPair {M r w : ℕ} (p : Alphabet r → ℤ)
     (v : ℕ → Store Reg)
     (ready : ∀ j ≤ (M+1)^r, SweepReady M r (v j))
     (clean : ∀ j ≤ (M+1)^r, offsetState (v j) (w+1) List.nil List.nil List.nil = v j)
     (target : ∀ j ≤ (M+1)^r, v j (work 0) = Child.packed (w+1) r p)
-    (child : ∀ j < (M+1)^r, deg (roundOffset M r j) ≤ M → ∀ b,
-      ThenLoop next (closeBlock body finish)
-        (parked (shifted (v (j+1)) w p (roundOffset M r j)) (tuple M r j)) t b →
-      ThenLoop next body
-        (parked (shifted (v j) w p (roundOffset M r j)) (tuple M r j)) t (c+b))
-    (skip : ∀ j < (M+1)^r, ¬ deg (roundOffset M r j) ≤ M → v (j+1) = v j)
-    (done : ThenLoop next finish (v ((M+1)^r)) t n) :
-    ThenLoop next (startOffsets (openBlock body)) (v 0) t
-      (traversalCost M r (callTime w M r c) n) := by
-  refine traverseOffsets v ready skip ?_ done
-  intro j hj hd budget rest
-  let a := roundOffset M r j
-  let xs := tuple M r j
+    (j : ℕ) (hj : j < (M+1)^r) :
+    let a := roundOffset M r j
+    let xs := tuple M r j
+    SweepReady M r (shifted (v j) w p a) ∧
+    SweepReady M r (shifted (v (j+1)) w p a) ∧
+    Runs (offsetShift true) (visiting (v j) xs)
+      (visiting (shifted (v j) w p a) xs) (shiftCost w r (deg a)) ∧
+    Runs (offsetShift false) (visiting (shifted (v (j+1)) w p a) xs)
+      (visiting (v (j+1)) xs) (shiftCost w r (deg a)) := by
+  intro a xs
   have ok (i) (hi : i ≤ (M+1)^r) : SweepReady M r (shifted (v i) w p a) := by
     have h := ready i hi
     refine ⟨h.empty,h.bound,h.count,?_⟩
@@ -88,10 +86,32 @@ theorem traverseShifted {next : Bool → Flow Reg} {finish : Flow Reg} {t : Stor
     rw [← target (j+1) hj]
     exact Function.update_eq_self (work 0) u
   rw [restore] at b
-  have after := ThenLoop.prepend (recall_runs (ok (j+1) hj) xs (length_unrank _ _ _))
+  exact ⟨ok j hj.le,ok (j+1) hj,d,b⟩
+
+theorem traverseShifted {next : Bool → Flow Reg} {finish : Flow Reg} {t : Store Reg} {n : ℕ}
+    {M r c w : ℕ} {body : Flow Reg} (p : Alphabet r → ℤ)
+    (v : ℕ → Store Reg)
+    (ready : ∀ j ≤ (M+1)^r, SweepReady M r (v j))
+    (clean : ∀ j ≤ (M+1)^r, offsetState (v j) (w+1) List.nil List.nil List.nil = v j)
+    (target : ∀ j ≤ (M+1)^r, v j (work 0) = Child.packed (w+1) r p)
+    (child : ∀ j < (M+1)^r, deg (roundOffset M r j) ≤ M → ∀ b,
+      ThenLoop next (closeBlock body finish)
+        (parked (shifted (v (j+1)) w p (roundOffset M r j)) (tuple M r j)) t b →
+      ThenLoop next body
+        (parked (shifted (v j) w p (roundOffset M r j)) (tuple M r j)) t (c+b))
+    (skip : ∀ j < (M+1)^r, ¬ deg (roundOffset M r j) ≤ M → v (j+1) = v j)
+    (done : ThenLoop next finish (v ((M+1)^r)) t n) :
+    ThenLoop next (startOffsets (openBlock body)) (v 0) t
+      (traversalCost M r (callTime w M r c) n) := by
+  refine traverseOffsets v ready skip ?_ done
+  intro j hj hd budget rest
+  let a := roundOffset M r j
+  let xs := tuple M r j
+  obtain ⟨start,stop,d,b⟩ := shiftPair p v ready clean target j hj
+  have after := ThenLoop.prepend (recall_runs stop xs (length_unrank _ _ _))
     (ThenLoop.prepend (b.le le_rfl) rest)
   have before := ThenLoop.prepend (d.le le_rfl)
-    (ThenLoop.prepend ((park_runs (ok j hj.le) xs).le le_rfl) (child j hj hd _ after))
+    (ThenLoop.prepend ((park_runs start xs).le le_rfl) (child j hj hd _ after))
   apply before.weaken
   have hs : xs.sum ≤ M := by rw [roundDegree] at hd; exact hd
   have hl : xs.length = r := length_unrank _ _ _
