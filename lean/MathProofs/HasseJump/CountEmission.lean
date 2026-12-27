@@ -6,43 +6,71 @@ The stack holds each pending subtree's last sheet and the length of the
 program before that sheet. A join consumes right then left. The log
 stores a copy of each new frame and the two consumed frames, with
 constant dummy fields at a leaf. All instructions can then be emitted
-by one flat map.
+by one flat map. Neither offsets nor stack operations inspect a key.
 -/
 
-namespace HasseJump.CountProgram.Targets
+namespace HasseJump.CountProgram.Postorder
 open Guarded
-open Binary (Word Rows)
+open Binary (Word)
 
-abbrev Frame := ℕ × Sheet
-abbrev Action := Frame × Frame × Frame
-abbrev Journal := ℕ × List Frame × List Action
+abbrev Sheet (K : Type) := Bool × Word × List ℕ × List K
+abbrev Frame (K : Type) := ℕ × Sheet K
+abbrev Action (K : Type) := Frame K × Frame K × Frame K
+abbrev Journal (K : Type) := ℕ × List (Frame K) × List (Action K)
 
-def dummy : Frame := (0,false,[],[],[])
+def dummy (K : Type) : Frame K := (0,false,[],[],[])
 
-def record (q : Journal) (t : Sheet) : Journal :=
+variable {K : Type}
+
+def record (q : Journal K) (t : Sheet K) : Journal K :=
   let a := (q.1,t)
   let z := q.2.1
   let m := q.1 + 2*t.2.2.2.length
-  bif t.1 then (m,a :: z,(a,dummy,dummy) :: q.2.2) else
-    (m,a :: z.tail.tail,(a,z.getD 1 dummy,z.getD 0 dummy) :: q.2.2)
+  bif t.1 then (m,a :: z,(a,dummy K,dummy K) :: q.2.2) else
+    (m,a :: z.tail.tail,(a,z.getD 1 (dummy K),z.getD 0 (dummy K)) :: q.2.2)
 
-def named (a : Frame) := labelRows a.1 a.2.2.2.2
+def named (d : K) (a : Frame K) := labelRows d a.1 a.2.2.2.2
 
-def instruction (n : ℕ) (w : Weights) (u : Action) (x : Key) : RowLine :=
+abbrev Leaf (K : Type) := Word → List ℕ → K → RowLine
+abbrev Join (K : Type) :=
+  List ℕ → List ℕ → List ℕ → List (Named K) → List (Named K) → K → RowLine
+
+variable (d : K) (leaf : Leaf K) (joinRows : Join K)
+
+def instruction (u : Action K) (x : K) : RowLine :=
   let t := u.1.2
   let l := u.2.1
   let r := u.2.2
-  bif t.1 then leafLine n w t.2.1 t.2.2.1 x else
-    joinLine t.2.2.1 l.2.2.2.1 r.2.2.2.1 (named l) (named r) x
+  bif t.1 then leaf t.2.1 t.2.2.1 x else
+    joinRows t.2.2.1 l.2.2.2.1 r.2.2.2.1 (named d l) (named d r) x
 
-def block (n : ℕ) (w : Weights) (u : Action) : Program :=
-  writes u.1.1 u.1.2.2.2.2 (instruction n w u)
+def block (u : Action K) : Program :=
+  writes d u.1.1 u.1.2.2.2.2 (instruction d leaf joinRows u)
 
-def output (n : ℕ) (w : Weights) (q : Journal) : Program :=
-  q.2.2.reverse.flatMap (block n w)
+def output (q : Journal K) : Program :=
+  q.2.2.reverse.flatMap (block d leaf joinRows)
 
-def emitAll (n : ℕ) (w : Weights) (l : List Sheet) : Program :=
-  output n w (l.foldl record (0,[],[]))
+def emitAll (l : List (Sheet K)) : Program :=
+  output d leaf joinRows (l.foldl record (0,[],[]))
+
+end HasseJump.CountProgram.Postorder
+
+namespace HasseJump.CountProgram.Targets
+open Guarded
+
+abbrev Frame := Postorder.Frame Key
+abbrev Action := Postorder.Action Key
+abbrev Journal := Postorder.Journal Key
+abbrev dummy := Postorder.dummy Key
+abbrev record := @Postorder.record Key
+abbrev named := Postorder.named emptyKey
+
+abbrev instruction (n : ℕ) (w : Weights) :=
+  Postorder.instruction emptyKey (leafLine n w) joinLine
+
+abbrev block (n : ℕ) (w : Weights) := Postorder.block emptyKey (leafLine n w) joinLine
+abbrev output (n : ℕ) (w : Weights) := Postorder.output emptyKey (leafLine n w) joinLine
+abbrev emitAll (n : ℕ) (w : Weights) := Postorder.emitAll emptyKey (leafLine n w) joinLine
 
 def compile (n : ℕ) (w : Weights) (c : Catalog) : Template :=
   complete n c (emitAll n w c.2.2)
