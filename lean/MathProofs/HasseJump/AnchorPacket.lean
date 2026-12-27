@@ -15,8 +15,7 @@ theorem packet_reports :
         let y := F.lifted r p T
         (p,y.val.1.code.N / 2,Modulator.countTarget y % Arithmetic.modulus p) := by
   rw [Batch.reports_eq,Batch.calls,Batch.emit,← List.map_coe_finRange_eq_range]
-  simp only [List.map_map,Function.comp_def]
-  rfl
+  simp only [List.map_map,Function.comp_def] <;> rfl
 
 theorem packet_product [Fintype E] :
     (Batch.parameters (F.packet r k D T)).2.2.prod = ∏ e, F.d e := by

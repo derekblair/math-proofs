@@ -17,7 +17,7 @@ def emit (k m B C U H W : ℕ) (ps : Pairs) (s : Key) : HasseJump.AnchorOrder.It
   bif decide (s.1 = 0) then (0,1,W*(H+2*m)+U)
   else bif decide (s.1 = 1) then (1+a,1+m+a,W*2+(vertex B x+C*vertex B y))
   else bif decide (s.1 = 2) then
-    (1+a,bif decide (a+1 < m) then 2+a else K,W*(H+2*(m-1-a))+x)
+    (1+a,(bif decide (a+1 < m) then 2+a else K),W*(H+2*(m-1-a))+x)
   else bif decide (s.1 = 3) then (1+m+a,1+2*m+ij.1,W*1+vertex B x)
   else bif decide (s.1 = 4) then (1+m+a,1+2*m+ij.2,W*1+C*vertex B x)
   else (1+2*m+a,K,W*(k-1)+((k-1-a)+C*a)*vertex B x)
@@ -62,8 +62,8 @@ theorem emit_key (s : Names g hk) :
     change _ = (Cut.dstNode (dst (net g hk).sh) (.carry a q)).val
     rw [dstNode_val_carry]
     by_cases h : a.val+1 < (net g hk).m
-    · rw [decide_eq_true h,Bool.cond_true,ite_eq_left h]
-    · rw [decide_eq_false h,Bool.cond_false,ite_eq_right h]
+    · rw [decide_eq_true h,Bool.cond_true,if_pos h]
+    · rw [decide_eq_false h,Bool.cond_false,if_neg h]
   · simp only [key,emit,pair_at g hk] <;> rfl
   · simp only [key,emit,pair_at g hk] <;> rfl
   · let t := net g hk
@@ -94,9 +94,7 @@ theorem packet_eq :
   simp only [packet,build,tables,pair_length g hk]
   change assemble k g.m t.m t.B t.C t.U t.H t.W (pairs k) (arcs g.m (rowsOf g.adj)) = _
   dsimp only [assemble]
-  rw [records_eq g hk]
-  rw [total]
-  rfl
+  rw [records_eq g hk,total] <;> rfl
 
 #print axioms vertex
 #print axioms emit

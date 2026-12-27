@@ -1,4 +1,5 @@
 import MathProofs.HasseJump.AnchorRemainders
+import Mathlib.Tactic.NormNum
 
 /-! # The arithmetic on one report over a prime field -/
 

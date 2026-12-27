@@ -57,8 +57,8 @@ theorem arc_list :
 variable {k} (hk : 2 ≤ k)
 
 theorem pair_length : (pairs k).length = (net g hk).m := by
-  rw [← pair_list,List.length_map,length_toList]
-  rfl
+  rw [← pair_list,List.length_map]
+  exact length_toList (Pair k)
 
 theorem pair_at (a : Fin (net g hk).m) :
     (pairs k).getD a.val (0,0) =
@@ -68,6 +68,8 @@ theorem pair_at (a : Fin (net g hk).m) :
   simp only [← pair_list,FinEnum.toList,List.getElem_map,List.getElem_finRange]
   rfl
 
+#print axioms Pairs
+#print axioms Tables
 #print axioms pairs
 #print axioms arcs
 #print axioms tables

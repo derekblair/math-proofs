@@ -14,6 +14,8 @@ variable (g : GraphCode) (k : ℕ)
 
 noncomputable def copies : PartiteGraph k where
   V _ := Fin g.m
+  Vfin := fun _ => inferInstance
+  Vdec := fun _ => inferInstance
   code _ x := x.val + 1
   code_pos _ _ := Nat.succ_pos _
   code_inj := fun _ _ _ h => Fin.ext (Nat.succ.inj h)
@@ -34,7 +36,7 @@ noncomputable def shape : Shape k (copies g k) where
   hk := hk
 
 theorem pair_count : (shape g hk).m = (mkNetwork (copies g k) hk).m :=
-  FinEnum.card_eq_fintypeCard
+  show FinEnum.card (Pair k) = Fintype.card (Pair k) from FinEnum.card_eq_fintypeCard
 
 theorem shape_le : (shape g hk).m ≤ k^2 :=
   (pair_count g hk).le.trans (mkShape_m_le (copies g k) hk)

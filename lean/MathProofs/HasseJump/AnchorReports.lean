@@ -44,7 +44,8 @@ theorem report_size : SizePoly report := by
 private theorem op_time :
     PolyIn (fun q : Tagged => Op.cost (countFour q.2) (modulus q.1)) csize := by
   have n : PolyIn (fun q : Tagged => fours.size q.2) csize := PolyIn.self.mono target_le
-  have a := ((n.mul n).add (PolyIn.const 1)).mono fun q => answer_bits q.2
+  have a : PolyIn (fun q : Tagged => (countFour q.2).size) csize :=
+    ((n.mul n).add (PolyIn.const 1)).mono fun q => answer_bits q.2
   have p : PolyIn (fun q : Tagged => (modulus q.1).size) csize := by
     refine PolyIn.self.mono fun q => ?_
     have le := csize_fst_le q
@@ -71,7 +72,8 @@ private theorem report_step {M : CostModel} {t : Four → ℕ} (h : M.Runs count
   refine ⟨_,(((pa.add pb).add pc).add (PolyIn.const d)).add op_time,
     M.mono (M.pair ha (M.pair hb reduce)) ?_⟩
   intro q
-  dsimp only
+  change a q + (b q + (d + t q.2 + c q + Op.cost (countFour q.2) (modulus q.1))) ≤
+    a q + b q + c q + d + Op.cost (countFour q.2) (modulus q.1) + t q.2
   omega
 
 theorem reports_time {M : CostModel} (h : FPTComputable M fours countFour) :

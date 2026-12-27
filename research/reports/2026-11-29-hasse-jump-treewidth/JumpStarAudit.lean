@@ -10,6 +10,12 @@ private and generated declarations.
 
 open Lean
 
+#print axioms JumpStar.shift
+#print axioms JumpStar.input
+#print axioms JumpStar.call
+#print axioms JumpStar.tag
+#print axioms JumpStar.response
+
 #eval show CoreM Unit from do
   let env ← getEnv
   let joint := [`JumpStarOracle, `JumpStarClique, `JumpStarBatch, `JumpStarRecovery,
