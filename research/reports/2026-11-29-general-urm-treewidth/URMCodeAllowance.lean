@@ -60,6 +60,11 @@ theorem insert_bound (s : Row b n m) (hn : n ≤ 3*b) (hm : m ≤ 3*b) :
   simp only [insertPrice,width,testLimit]
   omega
 
+theorem join_pos (s : Row b n m) (t : Row b k j) : 1 ≤ joinVisits s t := by
+  unfold joinVisits
+  rw [← Finset.card_univ]
+  exact Finset.card_pos.mpr ⟨fun _ => 0,Finset.mem_univ _⟩
+
 theorem join_bound (s : Row b n m) (t : Row b k j)
     (hn : n ≤ 3*b) (hm : m ≤ 3*b) (hk : k ≤ 3*b) (hj : j ≤ 3*b) :
     joinCharge s t ≤ joinVisits s t * codeLimit b := by
@@ -69,10 +74,7 @@ theorem join_bound (s : Row b n m) (t : Row b k j)
     omega
   have width : slotDepth b b (m+j) = depth b := by
     rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+j ≤ 6*b+1)]
-  have pos : 1 ≤ joinVisits s t := by
-    unfold joinVisits
-    rw [← Finset.card_univ]
-    exact Finset.card_pos.mpr ⟨fun _ => 0,Finset.mem_univ _⟩
+  have pos := join_pos s t
   rw [joinCharge,width]
   apply sweep_bound (by omega : b+(m+j) ≤ 7*b+1) pos le_rfl
   have ranks := density_le hp
@@ -111,13 +113,28 @@ theorem join_traffic (s : Row b n m) (t : Row b k j) (hm : m ≤ 3*b) (hj : j �
     joinTraffic s t ≤ joinVisits s t * trafficLimit b := by
   have width : slotDepth b b (m+j) = depth b := by
     rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+j ≤ 6*b+1)]
-  have pos : 1 ≤ joinVisits s t := by
-    unfold joinVisits
-    rw [← Finset.card_univ]
-    exact Finset.card_pos.mpr ⟨fun _ => 0,Finset.mem_univ _⟩
+  have pos := join_pos s t
   rw [joinTraffic,width]
   exact stream_bound (by omega : b+(m+j) ≤ 7*b+1) pos le_rfl
     (Finset.card_le_univ (RowJoin.orders s t))
+
+/-- Inspect the writer flag and both markers up to and including
+their stops, and the admission bit once per raw record. -/
+theorem control_bound {count kept visits : ℕ}
+    (pos : 1 ≤ visits) (vis : count ≤ visits) (small : kept ≤ count) :
+    controlCost count kept ≤ visits * 7 := by
+  unfold controlCost
+  omega
+
+theorem insert_control (s : Row b n m) :
+    insertControl s ≤ introVisits s * 7 := by
+  rw [insertControl,introVisits]
+  exact control_bound (Nat.succ_pos _) (Nat.le_succ _) (Finset.card_le_univ (Introduce.cells s))
+
+theorem join_control (s : Row b n m) (t : Row b k j) :
+    joinControl s t ≤ joinVisits s t * 7 := by
+  have pos := join_pos s t
+  exact control_bound pos le_rfl (Finset.card_le_univ (RowJoin.orders s t))
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.sweep_bound
@@ -129,3 +146,7 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Cod
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.stream_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insert_traffic
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.join_traffic
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.control_bound
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insert_control
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.join_control
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.join_pos

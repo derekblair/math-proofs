@@ -64,7 +64,8 @@ def joinBatch (w d r : ℕ) (a c : State b) :=
   let codes := CodeGen.joinList a.2.2 c.2.2
   let trials := codes.value.map (joinTrial a.2.2 c.2.2)
   let xs := (trials.filterMap Output.value).map (rawFinish 0 (1 : Word r))
-  (⟨fixedGroup w d (joinVisits a.2.2 c.2.2) xs,codes.gates+(trials.map Output.gates).sum,codes.traffic⟩ :
+  (⟨fixedGroup w d (joinVisits a.2.2 c.2.2) xs,
+    codes.gates+(trials.map Output.gates).sum,codes.traffic,codes.control⟩ :
     Tally (BranchGroup b (Actions w d r)))
 
 def joinPrice (a c : State b) :=
@@ -72,7 +73,8 @@ def joinPrice (a c : State b) :=
     (joinCodes a.2.2 c.2.2).length * joinCost b (b+(a.1+c.1)) (a.2.1+c.2.1)
 
 theorem joinBatch_eq (w d r : ℕ) (a c : State b) :
-    joinBatch w d r a c = ⟨joinGroup w d r a c,joinPrice a c,CodeGen.joinTraffic a.2.2 c.2.2⟩ := by
+    joinBatch w d r a c = ⟨joinGroup w d r a c,joinPrice a c,
+      CodeGen.joinTraffic a.2.2 c.2.2,CodeGen.joinControl a.2.2 c.2.2⟩ := by
   have data (xs : List ↥(orders a.2.2 c.2.2)) :
       (xs.map (joinTrial a.2.2 c.2.2)).filterMap Output.value =
         xs.filterMap (RowJoin.combine a.2.2 c.2.2) ∧

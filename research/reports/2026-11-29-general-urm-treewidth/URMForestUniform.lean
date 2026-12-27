@@ -112,8 +112,9 @@ theorem traffic_poly : PolyCost (fun p => CodeGen.trafficLimit p.b) := by
   have positions := ((fixed 7).times slotsPoly).add (fixed 1)
   exact (fixed 4).times ((positions.times (positions.log.add (fixed 1))).add (fixed 2))
 
-/-- Charge the measured gates once per preparation, plus the two framed
-stream allowances per visit. A unit remains for the unpriced work. -/
+/-- In addition to the measured gates, allow both framed streams and
+seven observations of control bits per visit. Keep a unit per visit
+for the remaining unpriced work. -/
 theorem uniform_scans :
     ∃ k : ℕ, ∀ {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V}
       {G : SimpleGraph V}, td.RootValid G t → ∀ (B : ℕ) (a : Input V)
@@ -122,23 +123,28 @@ theorem uniform_scans :
       let x := Forest.prepare t B td a Q D
       let p := x.value.result.value
       let z := walk n p.guard p.program.value selector
-      let paid := x.gates + p.visits * CodeGen.trafficLimit (t+1)
+      let paid := x.gates + p.visits * CodeGen.trafficLimit (t+1) + p.visits * 7
       let upper := ceiling k t ((Allocation.namedInput B td a Q D).length+B+2)
       (∀ i, paid + (p.visits + Allocation.cost x.value (z.unrank i)) ≤ upper) ∧
       (∀ M, paid + (p.visits + Allocation.cost x.value (z.rank M)) ≤ upper) := by
-  have scans := (visit_poly.add traffic_poly).times nodesPoly.once
+  have scans := ((visit_poly.add traffic_poly).add (fixed 7)).times nodesPoly.once
   obtain ⟨k,h⟩ := scans.add ((limitBound 9).add (limitBound 6))
   refine ⟨k,?_⟩
   intro V ord fin t td G valid B a Q D selector
   obtain ⟨visits,lo,hi⟩ := Allocation.named_bounds valid B a Q D selector
+  let count := (Allocation.prepare t B td a Q D).result.value.visits
   have extra : (Forest.prepare t B td a Q D).gates +
-      (Allocation.prepare t B td a Q D).result.value.visits * CodeGen.trafficLimit (t+1) ≤
-      (visitLimit (t+1) + CodeGen.trafficLimit (t+1)) * (td.nodeCount*2^attemptBits (t+1)) := by
+      count * CodeGen.trafficLimit (t+1) + count * 7 ≤
+      (visitLimit (t+1) + CodeGen.trafficLimit (t+1) + 7) *
+        (td.nodeCount*2^attemptBits (t+1)) := by
     have bound := (prepare_bounds t B td a Q D).1
     rw [Forest.prepare_eq] at bound
-    rw [mul_comm (visitLimit (t+1) + CodeGen.trafficLimit (t+1)),
+    rw [mul_comm (visitLimit (t+1) + CodeGen.trafficLimit (t+1) + 7),
+      Nat.mul_add _ (visitLimit (t+1) + CodeGen.trafficLimit (t+1)),
       Nat.mul_add _ (visitLimit (t+1))]
-    exact Nat.add_le_add (bound.trans (Nat.mul_le_mul_right _ visits))
+    exact Nat.add_le_add
+      (Nat.add_le_add (bound.trans (Nat.mul_le_mul_right _ visits))
+        (Nat.mul_le_mul_right _ visits))
       (Nat.mul_le_mul_right _ visits)
   have both := (h (dims t B td)).trans (absorb k t _ _ (size_bound t B td a Q D))
   simp only [limit_eq] at both
@@ -151,8 +157,8 @@ theorem uniform_scans :
     exact (Nat.add_le_add extra ((Nat.add_le_add visits (hi M)).trans
       (Nat.le_add_left _ _))).trans both
 
-/-- Use the two measured totals on the actual preparation. No transfer
-is charged at a group without a code stream. Both walks reuse the result. -/
+/-- Use all three measured totals from one preparation. Groups without
+code streams incur neither stream transfers nor code loop control. -/
 theorem uniform_metered :
     ∃ k : ℕ, ∀ {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V}
       {G : SimpleGraph V}, td.RootValid G t → ∀ (B : ℕ) (a : Input V)
@@ -161,7 +167,7 @@ theorem uniform_metered :
       let x := Forest.prepare t B td a Q D
       let p := x.value.result.value
       let z := walk n p.guard p.program.value selector
-      let paid := x.gates + x.traffic
+      let paid := x.gates + x.traffic + x.control
       let upper := ceiling k t ((Allocation.namedInput B td a Q D).length+B+2)
       (∀ i, paid + (p.visits + Allocation.cost x.value (z.unrank i)) ≤ upper) ∧
       (∀ M, paid + (p.visits + Allocation.cost x.value (z.rank M)) ≤ upper) := by
@@ -169,8 +175,9 @@ theorem uniform_metered :
   refine ⟨k,?_⟩
   intro V ord fin t td G valid B a Q D selector
   obtain ⟨lo,hi⟩ := h valid B a Q D selector
-  have cost := Nat.add_le_add_left (prepare_bounds t B td a Q D).2
-    (Forest.prepare t B td a Q D).gates
+  obtain ⟨_,traffic,control⟩ := prepare_bounds t B td a Q D
+  have cost := Nat.add_le_add
+    (Nat.add_le_add (le_refl (Forest.prepare t B td a Q D).gates) traffic) control
   exact ⟨fun i => (Nat.add_le_add_right cost _).trans (lo i),
     fun M => (Nat.add_le_add_right cost _).trans (hi M)⟩
 

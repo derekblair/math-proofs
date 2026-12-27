@@ -43,7 +43,10 @@ def insertTraffic :=
   streamTraffic (b+(m+1)) (slotDepth b b (m+1))
     (Fintype.card (Code (Introduce.Domain s))) (Introduce.cells s).card
 
-theorem insertList_eq : insertList s = ⟨insertCodes s,insertCharge s,insertTraffic s⟩ :=
+def insertControl :=
+  controlCost (Fintype.card (Code (Introduce.Domain s))) (Introduce.cells s).card
+
+theorem insertList_eq : insertList s = ⟨insertCodes s,insertCharge s,insertTraffic s,insertControl s⟩ :=
   sweep_eq s.1 (insertion m) (Introduce.cells s) (insertTest s) (insertTest_iff s)
     (insert_room s) (insertPrice s) (insertTest_gates s)
 
@@ -93,7 +96,9 @@ def joinCharge :=
 def joinTraffic :=
   streamTraffic (b+(m+j)) (slotDepth b b (m+j)) (joinVisits s t) (RowJoin.orders s t).card
 
-theorem joinList_eq : joinList s t = ⟨joinCodes s t,joinCharge s t,joinTraffic s t⟩ :=
+def joinControl := controlCost (joinVisits s t) (RowJoin.orders s t).card
+
+theorem joinList_eq : joinList s t = ⟨joinCodes s t,joinCharge s t,joinTraffic s t,joinControl s t⟩ :=
   sweep_eq s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t) (joinTest_iff s t)
     (join_room s j) (joinPrice s k j) (joinTest_gates s t)
 
