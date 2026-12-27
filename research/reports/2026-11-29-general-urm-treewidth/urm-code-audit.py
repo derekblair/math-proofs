@@ -1,8 +1,9 @@
 """Generate rank codes from words and compare with gaps and merged chains.
 
 Fetch the child fields once, then check the masked odometer against the
-Cartesian product. Run admission on every padded position, then copy
-whole passing records. The gap and chain references visit only valid extensions.
+Cartesian product. Screen each generated record immediately and pop
+passing records in reverse order. The gap and chain references visit
+only valid extensions.
 """
 from collections import Counter
 from importlib.util import module_from_spec, spec_from_file_location
@@ -84,13 +85,47 @@ def observe(stats, kind, bit):
     return bit
 
 
+def transfer(stats, kind, direction, size):
+    stats[kind+" "+direction] += size
+    stats[direction] += size
+
+
+def fetch_phase(bound, done, layout, row, stats, suffix=b""):
+    """Write and read the top digit, carry flag and each enable/word pair."""
+    d = len(bound)
+    tape = bytearray([*bound, done])
+    for on, word in zip(layout, row, strict=True):
+        tape.append(on)
+        tape.extend(word)
+    assert len(tape) == (len(layout)+1)*(d+1)
+    transfer(stats, "bank", "writes", len(tape))
+    stats["peak bank bits"] = max(stats["peak bank bits"], len(tape))
+    source = iter(tape+suffix)
+
+    def take():
+        return [next(source) for _ in range(d)]
+
+    top, flag = take(), next(source)
+    mask, words = [], []
+    for _ in layout:
+        mask.append(next(source))
+        words.append(take())
+    assert bytes(source) == suffix
+    transfer(stats, "bank", "reads", len(tape))
+    assert (top, flag, mask, tuple(words)) == (bound, done, list(layout), row)
+    return top, flag, mask, tuple(words)
+
+
 def odometer(g, layout, d, stats):
     h = len(layout)
     bound = pin_count(g, layout, d)
     assert value(bound) == sum(layout) and g.count == 5*h*d
     row = start = tuple([0]*d for _ in layout)
     done = False
-    while not observe(stats, "phase flags", done):
+    while True:
+        bound, done, layout, row = fetch_phase(bound, done, layout, row, stats)
+        if observe(stats, "phase flags", done):
+            break
         yield row
         before = g.count
         done, row = advance(g, layout, bound, row)
@@ -252,6 +287,69 @@ def read_compact(layout, d, tape, stats, suffix=SUFFIX):
             for _, words in records(layout, d, tape, stats, "compact", suffix)]
 
 
+def fetch_record(layout, d, tape, stats, kind):
+    """The top of either bit stack is the last byte, one byte per bit."""
+    if not observe(stats, kind+" markers", tape.pop()):
+        transfer(stats, kind, "reads", 1)
+        return None
+    record = bytearray([1])
+    words = []
+    for on in layout:
+        word = [tape.pop() for _ in range(d)]
+        record.extend(word)
+        words.append(word)
+        stats[kind+" padded positions"] += not on
+    transfer(stats, kind, "reads", len(record))
+    return record, tuple(words)
+
+
+def push_passing(layout, d, rows, accept, stats, suffix=SUFFIX):
+    """Keep one scratch record and a reversed stack above an untouched suffix."""
+    width = len(layout)*d+1
+    stack = bytearray(reversed(suffix))
+    stack.append(0)
+    transfer(stats, "compact", "writes", 1)
+    count = 0
+    for row in rows:
+        count += 1
+        scratch = bytearray(bit for word in reversed(row) for bit in reversed(word))
+        scratch.append(1)
+        assert len(scratch) == width
+        transfer(stats, "raw", "writes", len(scratch))
+        live = len(stack)-len(suffix)+len(scratch)
+        assert live <= 1+count*width
+        stats["peak code bits"] = max(stats["peak code bits"], live)
+        stats["peak raw bits"] = max(stats["peak raw bits"], len(scratch))
+        record, words = fetch_record(layout, d, scratch, stats, "raw")
+        assert not scratch and words == row
+        if observe(stats, "admission bits", accept(words)):
+            stack.extend(reversed(record))
+            transfer(stats, "compact", "writes", len(record))
+        assert len(stack)-len(suffix) <= live
+    scratch = bytearray([0])
+    transfer(stats, "raw", "writes", len(scratch))
+    live = len(stack)-len(suffix)+len(scratch)
+    assert live <= 2+count*width
+    stats["peak code bits"] = max(stats["peak code bits"], live)
+    stats["peak raw bits"] = max(stats["peak raw bits"], len(scratch))
+    stop = fetch_record(layout, d, scratch, stats, "raw")
+    assert stop is None and not scratch
+    return stack
+
+
+def pop_passing(layout, d, stack, stats, suffix=SUFFIX):
+    """Consume a complete record before each trial, until the initial stop."""
+    while True:
+        prior = len(stack)
+        item = fetch_record(layout, d, stack, stats, "compact")
+        if item is None:
+            assert len(stack)+1 == prior and stack[::-1] == suffix
+            return
+        record, words = item
+        assert len(stack)+len(record) == prior and len(stack) > len(suffix)
+        yield words
+
+
 def guarded(g, enabled, result):
     return g.either(g.xor(enabled, 1), result)
 
@@ -335,6 +433,7 @@ def gap_codes(left):
 
 
 def stream_codes(left, right, stats, compare_orders=False):
+    """Return an iterator in pop order for the right fold, plus its gate bill."""
     bag, edges = left
     b, m = len(bag), len(edges)
     d = (7*b+1).bit_length()
@@ -367,7 +466,7 @@ def stream_codes(left, right, stats, compare_orders=False):
     raw = 0
     previous = None
     controls = stats["controls"]
-    tape = write_raw(layout, d, proposals(layout, alphabet, d, clock, stats))
+    bank_reads = stats["bank reads"]
     originals = products(layout, alphabet)
 
     def accept(words):
@@ -386,20 +485,20 @@ def stream_codes(left, right, stats, compare_orders=False):
         stats["nonfixed"] += not fixed
         return passed
 
-    compact = filter_tape(layout, d, tape, accept, stats)
+    stack = push_passing(layout, d, proposals(layout, alphabet, d, clock, stats), accept, stats)
     assert next(originals, None) is None
     assert raw == (p+1)**p
-    # Check every copied bit, including the blanks skipped by the final reader.
+    bank_bits = (raw+1)*(h+1)*(d+1)
+    assert stats["bank reads"]-bank_reads == bank_bits <= 2*raw*(7*b+2)*(d+1)
     expected = sorted(reference)
-    encoded = (pad(layout, d, (wires(d, x) for x in code)) for code in expected)
-    assert compact == write_raw(layout, d, encoded)
     assert len(expected) <= raw and len(set(expected)) == len(expected)
+    assert len(stack)-len(SUFFIX) == 1+len(expected)*(h*d+1)
 
     def deliver():
-        # Only the oracle needs a sorted list. Route each compact record
-        # to its trial before asking for the next record.
-        source = records(layout, d, compact, stats, "compact")
-        for (_, words), target in zip(source, expected, strict=True):
+        source = pop_passing(layout, d, stack, stats)
+        for words, target in zip(source, reversed(expected), strict=True):
+            # Check all copied bits, including the padding ignored by the trial.
+            assert words == pad(layout, d, (wires(d, x) for x in target))
             pins = tuple(w for w, on in zip(words, layout, strict=True) if on)
             code = tuple(map(value, pins))
             assert code == target and all(0 <= v <= p for v in code)
@@ -407,7 +506,7 @@ def stream_codes(left, right, stats, compare_orders=False):
             yield code
         assert stats["controls"]-controls == 3*raw+len(expected)+3 <= 7*raw
         bits = (raw+len(expected))*(h*d+1)+2
-        assert stats["reads"]-reads == stats["writes"]-writes == bits+child_bits
+        assert stats["reads"]-reads == stats["writes"]-writes == bits+child_bits+bank_bits
         assert bits <= 2*raw*((7*b+1)*d+2)
         assert child_bits <= len(rows)*row_limit(b, d)
         assert 2*(bits+child_bits) <= raw*(4*((7*b+1)*d+2)+4*row_limit(b, d))
@@ -434,7 +533,7 @@ def stream_codes(left, right, stats, compare_orders=False):
 
 def sweep(left, right, stats):
     codes, charge = stream_codes(left, right, stats)
-    return list(codes), charge
+    return list(codes)[::-1], charge
 
 
 def check_controls(stats):
@@ -449,8 +548,9 @@ def check_controls(stats):
     assert stats["child rows"] == groups+stats["join sweeps"]
     assert stats["child reads"] == stats["child writes"] == (
         stats["insert child bits"]+stats["join child bits"])
+    assert stats["bank reads"] == stats["bank writes"]
     for metric in ("reads", "writes"):
-        assert stats[metric] == sum(stats[k+" "+metric] for k in ("raw", "compact", "child"))
+        assert stats[metric] == sum(stats[k+" "+metric] for k in ("raw", "compact", "child", "bank"))
 
 
 def gap_index(x, others):
@@ -487,6 +587,7 @@ def check_odometer():
                     assert tuple(map(value, row)) == expected
                     rows += 1
                 assert stats["phase flags"] == (p+1)**p+1
+                assert stats["reads"] == stats["writes"] == ((p+1)**p+1)*(h+1)*(d+1)
                 assert g.count == 5*h*d+(p+1)**p*h*(10*d+6)
                 cases += 1
                 gates += g.count
@@ -503,6 +604,25 @@ def check_odometer():
         assert done and row == (zero,)*len(layout)
         assert g.count == len(layout)*(5*d+10*d+6)
     print("Odometer", cases, "mask/width pairs,", rows, "rows,", gates, "gates")
+
+
+def check_banks():
+    """Every small bank, even unreachable phases, over every short suffix."""
+    cases = 0
+    stats = Counter()
+    for h, d in ((0, 0), (0, 2), (2, 0), (2, 1), (1, 3)):
+        width = (h+1)*(d+1)
+        for bits in product((0, 1), repeat=width):
+            top, flag = list(bits[:d]), bits[d]
+            mask = bits[d+1::d+1]
+            words = tuple(list(bits[i+1:i+d+1]) for i in range(d+1, width, d+1))
+            assert len(mask) == len(words) == h
+            for k in range(6):
+                for suffix in product((0, 1), repeat=k):
+                    fetch_phase(top, flag, mask, words, stats, bytes(suffix))
+                    cases += 1
+    assert stats["reads"] == stats["writes"]
+    print("Bank round trips", cases, "cases with suffixes", stats)
 
 
 def check_frames():
@@ -531,6 +651,18 @@ def check_frames():
                         assert stats["compact reads"] == sum(keep)*width+1
                         assert stats["reads"] == stats["writes"] == (count+sum(keep))*width+2
                         assert stats["controls"] == 2*count+sum(keep)+2
+                        # Include the same suffix behind the stop on the stack.
+                        replay = Counter()
+                        decisions = iter(keep)
+                        stack = push_passing(layout, d, [row]*count, lambda _: next(decisions),
+                                             replay, bytes(suffix))
+                        assert next(decisions, None) is None
+                        assert stack[::-1] == compact+bytes(suffix)
+                        popped = list(pop_passing(layout, d, stack, replay, bytes(suffix)))
+                        assert popped == [row]*sum(keep)
+                        assert replay.pop("peak code bits") <= len(tape)+1
+                        assert replay.pop("peak raw bits") == (width if count else 1)
+                        assert replay == stats
                         filters += 1
     print("Framed stream checks", cases, "filter patterns with suffixes", filters)
 
@@ -679,18 +811,42 @@ def check_raw_children():
             else:
                 kept = int(bits[0] == bits[width] and not (bits[1] and bits[width+1]))
             assert len(compact) == kept*(h*d+1)+1 <= len(tape) == count*(h*d+1)+1
+            bank_bits = (count+1)*(h+1)*(d+1)
+            assert stats["bank reads"] == stats["bank writes"] == bank_bits
             transfers = stats["reads"]+stats["writes"]+len(compact)
-            assert transfers == (2*count+kept)*(h*d+1)+3
+            assert transfers == (2*count+kept)*(h*d+1)+3+2*bank_bits
+
+            # Replay the same arbitrary child input with one proposal at a time.
+            replay = Counter()
+            clock = score.Signed()
+            rows = odometer(clock, layout, d, replay)
+
+            def test(words):
+                keep, _, cost = test_words(d, layout, children, words, replay)
+                replay["tests"] += cost
+                return keep
+
+            stack = push_passing(layout, d, rows, test, replay)
+            assert replay["tests"] == stats["tests"]
+            assert replay["reads"]+replay["writes"] == transfers
+            assert replay["controls"] == stats["controls"] and clock.count == g.count
+            assert replay["compact writes"] == len(compact)
+            assert replay["peak code bits"] <= len(tape)+1
+            width_code = h*d+1
+            chunks = [compact[i:i+width_code] for i in range(0, len(compact)-1, width_code)]
+            assert stack[::-1] == b"".join(reversed(chunks))+b"\0"+SUFFIX
             totals["inputs"] += 1
             totals["invalid ranks"] += any(value(c.ranks[0]) > b for c in children)
             totals["proposals"] += count
             totals["output bits"] += len(compact)
+            totals["bank bits each way"] += bank_bits
     assert totals["inputs"] == 2**width+2**(2*width)
     print("Arbitrary child bits", totals)
 
 
 def main():
     check_odometer()
+    check_banks()
     check_frames()
     check_children()
     check_wires()

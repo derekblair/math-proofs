@@ -5,7 +5,7 @@ ranks just the live tokens. The reindexing circuit counts every bag slot.
 Run both padded array order and the older Python order. The array replay
 sorts only the reference extensions. Canonicalization and linking are shared.
 """
-from collections import Counter
+from collections import Counter, deque
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from unittest.mock import patch
@@ -153,12 +153,14 @@ def measured(b, op, states, stats, lex):
         right = states[1] if kind == "join" else None
         codes, price = admission.stream_codes(row, right, stats, compare_orders=lex)
         stats["gates"] += price
+        # In array order each pop goes straight to its trial. Prepending
+        # the successes implements a right fold in the generator's order.
+        outputs = deque()
         if not lex:
-            codes = admission.legacy_order(list(codes), row, right, stats)
+            codes = reversed(admission.legacy_order(list(codes)[::-1], row, right, stats))
     if kind == "add":
         x = op[1]
         assert not old[x]
-        yield row, 0, 1
         for candidate in codes:
             # Keep the bag padding. The inserted pin precedes the old edges.
             pins = iter(candidate)
@@ -172,7 +174,9 @@ def measured(b, op, states, stats, lex):
             out = tuple((numbers[i], c) if i == x or old[i] else slots.OFF
                         for i, c in enumerate(covered))
             es = tuple((u, v, numbers[b+i], f) for i, (u, v, _, f) in enumerate(edges))
-            yield (out, es), 0, 1
+            outputs.appendleft(((out, es), 0, 1))
+        yield row, 0, 1
+        yield from outputs
     elif kind == "edge":
         x, y = op[1:3]
         for take in (0, 1):
@@ -216,7 +220,8 @@ def measured(b, op, states, stats, lex):
             out, charge = finish(b, private, old, old, ranks, cover, pairs, words, stats)
             bill(charge+g.count, costs(b, b+private, len(pairs), d)+len(pairs)+b)
             if out:
-                yield out[0], 0, out[1]
+                outputs.appendleft((out[0], 0, out[1]))
+        yield from outputs
 
 
 def compare_raw(actual, reference, stats):
@@ -246,6 +251,7 @@ def replay(lex):
     def run(b, op, states, totals):
         before, budget = stats["gates"], totals["candidate allowance"]
         reads, writes = stats["reads"], stats["writes"]
+        bank_reads = stats["bank reads"]
         child_reads, child_writes = stats["child reads"], stats["child writes"]
         fetches = stats["child fetches"]
         controls = stats["controls"]
@@ -262,16 +268,20 @@ def replay(lex):
         assert stats["gates"] - before <= visits * (trial_limit(b, d)+admission.limit(b, d))
         bits = stats["reads"] - reads
         assert bits == stats["writes"] - writes
-        assert 2*bits <= visits*(4*((7*b+1)*d+2)+4*(5*b+10*b*d))
+        bank_bits = stats["bank reads"]-bank_reads
+        assert bank_bits <= visits*2*(7*b+2)*(d+1)
+        assert 2*(bits-bank_bits) <= visits*(4*((7*b+1)*d+2)+4*(5*b+10*b*d))
         if op[0] in ("add", "join"):
             assert 0 < stats["controls"]-controls <= 7*visits
             count = stats["raw codes"]-proposals
             assert stats["admission gates"]-tests == count*admission_price(b, d, states)
+            h = b+sum(len(es) for _, es in states)+(op[0] == "add")
+            assert bank_bits == (count+1)*(d+1+h*(d+1))
             # Untagged fields, charged once regardless of the number of proposals.
             child_bits = sum(2*b+2*d*len(es)+len(es)+d*(b+len(es)) for _, es in states)
             assert stats["child fetches"] == fetches+1
             assert stats["child reads"]-child_reads == stats["child writes"]-child_writes == child_bits
-            assert bits-child_bits <= 2*visits*((7*b+1)*d+2)
+            assert bits-child_bits-bank_bits <= 2*visits*((7*b+1)*d+2)
         else:
             assert stats["controls"] == controls
             assert stats["raw codes"] == proposals and stats["admission gates"] == tests
@@ -307,10 +317,13 @@ def replay(lex):
     assert stats["script controls"] == 18735
     for name in ("reads", "writes", "controls"):
         stats["total "+name] = sum(stats[prefix+name] for prefix in ("", "table ", "stack ", "insert ", "script "))
-    assert stats["reads"]+stats["table reads"] == 1160270
+    assert stats["bank reads"] == stats["bank writes"] == 1352374
+    assert stats["peak bank bits"] == 36
+    assert stats["peak raw bits"] == 26 and stats["peak code bits"] == 209
+    assert stats["reads"]+stats["table reads"] == 2512644
     assert stats["controls"]+stats["table controls"] == 133807
-    assert stats["total reads"] == (9731249 if lex else 9734181)
-    assert stats["total writes"] == (9811023 if lex else 9813955)
+    assert stats["total reads"] == (11083623 if lex else 11086555)
+    assert stats["total writes"] == (11163397 if lex else 11166329)
     assert stats["total controls"] == (9011849 if lex else 9014863)
     assert all(stats[k] for k in ("edge", "drop", "join", "add", "unused scans", "failed scans"))
     assert stats["emissions"] == 2042 and stats["different raw rows"] == 520
@@ -326,7 +339,7 @@ def replay(lex):
     assert stats["raw codes"] == 38541
     assert stats["disabled targets"] and stats["disabled pairs"]
     admission.check_controls(stats)
-    assert stats["reads"] == stats["writes"] == 975112+stats["child reads"]
+    assert stats["reads"] == stats["writes"] == 975112+stats["child reads"]+stats["bank reads"]
     assert stats["raw reads"] == 925763 + stats["raw codes"] + stats["insert sweeps"] + stats["join sweeps"]
     generation = stats["mask gates"] + stats["advance gates"]
     assert stats["reference bank gates"] == 34080
