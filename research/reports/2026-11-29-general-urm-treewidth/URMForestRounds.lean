@@ -30,28 +30,54 @@ theorem compressRounds_stop (hv : v < 2^d) (hm : m < 2^d) (t : SmallTree v m)
 
 variable {w : Fin m → Weight} {T : Finset (Fin v)} {g t : SmallTree v m} {l : Steps v m}
 
-/-- A reference trace certifies the choices, including the two
-opposite tie conventions for scanning and contraction. -/
+/-- The expected wires at a given round, padded beyond the last
+removal with two disabled zero names. -/
+def logCommand (d : ℕ) : Option (Fin v × Option (Fin m)) → (Bool × Bus d) × (Bool × Bus d)
+  | none => (nameCommand d (none : Option (Fin v)),nameCommand d (none : Option (Fin m)))
+  | some (x,i) => (nameCommand d (some x),nameCommand d i)
+
+/-- Compare both the full frame after k updates and the two command
+fields about to be used. This also covers k beyond the end of the log. -/
+theorem compressRounds_prefix (hv : v < 2^d) (hm : m < 2^d)
+    (hw : ∀ i, (ofLex (w i)).1 < 2^d) (tr : Trace w T g l t) (k : ℕ) :
+    let z := (compressRounds (maskBits T) (fun j => word d (w j)) k (frameOf d g)).value
+    z = (replaySteps k l (frameOf d g)).value ∧
+      (nextCommand z (maskBits T) (fun j => word d (w j))).value = logCommand d l[k]? := by
+  dsimp only
+  induction tr generalizing k with
+  | @stop a h =>
+    have pad : ([] : Steps v m)[k]? = none := by simp
+    constructor
+    · rw [compressRounds_stop hv hm a T (fun j => word d (w j)) h k,replaySteps_empty]
+    · rw [compressRounds_stop hv hm a T (fun j => word d (w j)) h k,pad]
+      exact nextCommand_stop hv hm a T (fun j => word d (w j)) h
+  | @alone a x l r hc hx h _ ih =>
+    cases k with
+    | zero =>
+      refine ⟨rfl,?_⟩
+      rw [List.getElem?_cons_zero]
+      exact nextCommand_alone hv hm a T (fun j => word d (w j)) x hc hx h
+    | succ k =>
+      simp only [compressRounds,replaySteps,List.getElem?_cons_succ,
+        compressionRound_alone hv hm a T (fun j => word d (w j)) x hc hx h,update_alone a hv x h]
+      exact ih k
+  | @step a x y i l r hc hx h pick hi pair _ ih =>
+    cases k with
+    | zero =>
+      refine ⟨rfl,?_⟩
+      rw [List.getElem?_cons_zero]
+      exact nextCommand_step hv hm a T w hw x i hc hx h pick
+    | succ k =>
+      simp only [compressRounds,replaySteps,List.getElem?_cons_succ,
+        compressionRound_step hv hm a T w hw x y i hc hx h pick hi pair,
+        update_step a hv hm x y i hi pair]
+      exact ih k
+
 theorem compressRounds_value (hv : v < 2^d) (hm : m < 2^d)
     (hw : ∀ i, (ofLex (w i)).1 < 2^d) (tr : Trace w T g l t) (k : ℕ) (len : l.length ≤ k) :
     (compressRounds (maskBits T) (fun j => word d (w j)) k (frameOf d g)).value =
-      frameOf d t := by
-  induction tr generalizing k with
-  | stop h => exact compressRounds_stop hv hm _ T _ h k
-  | @alone a x l r hc hx h _ ih =>
-    cases k with
-    | zero => simp at len
-    | succ k =>
-      rw [List.length_cons] at len
-      simp only [compressRounds,compressionRound_alone hv hm a T (fun j => word d (w j)) x hc hx h,
-        ih k (Nat.le_of_succ_le_succ len)]
-  | @step a x y i l r hc hx h pick hi pair _ ih =>
-    cases k with
-    | zero => simp at len
-    | succ k =>
-      rw [List.length_cons] at len
-      simp only [compressRounds,compressionRound_step hv hm a T w hw x y i hc hx h pick hi pair,
-        ih k (Nat.le_of_succ_le_succ len)]
+      frameOf d t :=
+  (compressRounds_prefix hv hm hw tr k).1.trans (replaySteps_value hv hm tr k len)
 
 theorem compressRounds_trace (hv : v < 2^d) (hm : m < 2^d)
     (hw : ∀ i, (ofLex (w i)).1 < 2^d) (tr : Trace w T g l t) :
@@ -65,5 +91,6 @@ theorem compressRounds_trace (hv : v < 2^d) (hm : m < 2^d)
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.compressRounds_gates
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.compressRounds_stop
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.compressRounds_prefix
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.compressRounds_value
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.compressRounds_trace

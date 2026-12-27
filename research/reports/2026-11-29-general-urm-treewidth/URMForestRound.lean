@@ -20,7 +20,7 @@ theorem compressionRound_stop (hv : v < 2^d) (hm : m < 2^d) (t : SmallTree v m)
     (T : Finset (Fin v)) (s : Fin m → Bus (d+1))
     (done : ¬ (URMForestLift.Reduction.candidates t T).Nonempty) :
     (compressionRound (maskBits T) s (frameOf d t)).value = frameOf d t := by
-  simp only [compressionRound,nextCommand,nextVertex_none hv hm t T done,nextEdge_idle]
+  simp only [compressionRound,nextCommand_stop hv hm t T s done]
   exact idle_value (frameOf d t)
 
 theorem compressionRound_alone (hv : v < 2^d) (hm : m < 2^d) (t : SmallTree v m)
@@ -29,9 +29,7 @@ theorem compressionRound_alone (hv : v < 2^d) (hm : m < 2^d) (t : SmallTree v m)
     (hx : x = (URMForestLift.Reduction.candidates t T).min' hc)
     (h : ¬ (incident t x).Nonempty) :
     (compressionRound (maskBits T) s (frameOf d t)).value = frameOf d (isolate t x h) := by
-  have vertex : (nextVertex (frameOf d t) (maskBits T)).value = nameCommand d (some x) := by
-    rw [hx,nextVertex_some hv hm t T hc]
-  simp only [compressionRound,nextCommand,vertex,nextEdge_alone hv t s x h]
+  simp only [compressionRound,nextCommand_alone hv hm t T s x hc hx h]
   exact update_alone t hv x h
 
 theorem compressionRound_step (hv : v < 2^d) (hm : m < 2^d) (t : SmallTree v m)
@@ -42,12 +40,7 @@ theorem compressionRound_step (hv : v < 2^d) (hm : m < 2^d) (t : SmallTree v m)
     (hi : i ∈ t.edges) (pair : t.ends i = (x,y) ∨ t.ends i = (y,x)) :
     (compressionRound (maskBits T) (fun j => word d (w j)) (frameOf d t)).value =
       frameOf d (contract t i hi x y pair) := by
-  have vertex : (nextVertex (frameOf d t) (maskBits T)).value = nameCommand d (some x) := by
-    rw [hx,nextVertex_some hv hm t T hc]
-  have edge : (nextEdge (frameOf d t) (fun j => word d (w j)) (nameCommand d (some x))).value =
-      nameCommand d (some i) := by
-    rw [pick,nextEdge_step hv t w hw x h]
-  simp only [compressionRound,nextCommand,vertex,edge]
+  simp only [compressionRound,nextCommand_step hv hm t T w hw x i hc hx h pick]
   exact update_step t hv hm x y i hi pair
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest

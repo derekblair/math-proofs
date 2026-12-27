@@ -69,6 +69,38 @@ theorem nextCommand_gates (z : Frame v m d) (a : Bus v) (s : Fin m → Bus (d+1)
     (nextCommand z a s).gates = commandPrice v m d := by
   simp only [nextCommand,nextVertex_gates,nextEdge_gates,commandPrice]
 
+theorem nextCommand_stop (hv : v < 2^d) (hm : m < 2^d) (t : SmallTree v m)
+    (T : Finset (Fin v)) (s : Fin m → Bus (d+1))
+    (done : ¬ (URMForestLift.Reduction.candidates t T).Nonempty) :
+    (nextCommand (frameOf d t) (maskBits T) s).value =
+      (nameCommand d (none : Option (Fin v)),nameCommand d (none : Option (Fin m))) := by
+  simp only [nextCommand,nextVertex_none hv hm t T done,nextEdge_idle]
+
+theorem nextCommand_alone (hv : v < 2^d) (hm : m < 2^d) (t : SmallTree v m)
+    (T : Finset (Fin v)) (s : Fin m → Bus (d+1)) (x : Fin v)
+    (hc : (URMForestLift.Reduction.candidates t T).Nonempty)
+    (hx : x = (URMForestLift.Reduction.candidates t T).min' hc)
+    (h : ¬ (incident t x).Nonempty) :
+    (nextCommand (frameOf d t) (maskBits T) s).value =
+      (nameCommand d (some x),nameCommand d (none : Option (Fin m))) := by
+  have vertex : (nextVertex (frameOf d t) (maskBits T)).value = nameCommand d (some x) := by
+    rw [hx,nextVertex_some hv hm t T hc]
+  simp only [nextCommand,vertex,nextEdge_alone hv t s x h]
+
+theorem nextCommand_step (hv : v < 2^d) (hm : m < 2^d) (t : SmallTree v m)
+    (T : Finset (Fin v)) (w : Fin m → Weight) (hw : ∀ i, (ofLex (w i)).1 < 2^d)
+    (x : Fin v) (i : Fin m) (hc : (URMForestLift.Reduction.candidates t T).Nonempty)
+    (hx : x = (URMForestLift.Reduction.candidates t T).min' hc)
+    (h : (incident t x).Nonempty) (pick : i = strongest t w x h) :
+    (nextCommand (frameOf d t) (maskBits T) (fun j => word d (w j))).value =
+      (nameCommand d (some x),nameCommand d (some i)) := by
+  have vertex : (nextVertex (frameOf d t) (maskBits T)).value = nameCommand d (some x) := by
+    rw [hx,nextVertex_some hv hm t T hc]
+  have edge : (nextEdge (frameOf d t) (fun j => word d (w j)) (nameCommand d (some x))).value =
+      nameCommand d (some i) := by
+    rw [pick,nextEdge_step hv t w hw x h]
+  simp only [nextCommand,vertex,edge]
+
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.selectedHits_gates
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.selectedHits_iff
@@ -77,3 +109,6 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.nextEdge_alone
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.nextEdge_step
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.nextCommand_gates
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.nextCommand_stop
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.nextCommand_alone
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.nextCommand_step
