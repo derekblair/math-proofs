@@ -18,17 +18,19 @@ theorem units_eq (b k t : ℕ) :
   unfold units routeCost
   ring
 
+theorem fee_lower (b k : ℕ) : 16*(b*k)+15*k ≤ Radix.fee b k := by
+  unfold Radix.fee digitCost
+  rw [show 4*(b+1)*k = 4*(b*k+k) by ring,show 2*k*(b+1) = 2*(b*k+k) by ring,
+    show 2*k*b = 2*(b*k) by ring]
+  omega
+
 theorem units_le (b k t : ℕ) (hk : 0 < k) (ha : cursorWidth k ≤ 2*b) :
     units b k t ≤ (2*t+1)*Radix.fee b k := by
   have hl : cursorWidth k ≤ k := Nat.clog_le_of_le_pow (Nat.lt_two_pow_self (n := k))
   have hm : k*cursorWidth k ≤ 2*(b*k) :=
     (Nat.mul_le_mul_left k ha).trans_eq (by ring)
   have hb : b ≤ b*k := Nat.le_mul_of_pos_right _ hk
-  have hf : 16*(b*k)+15*k ≤ Radix.fee b k := by
-    unfold Radix.fee digitCost
-    rw [show 4*(b+1)*k = 4*(b*k+k) by ring,show 2*k*(b+1) = 2*(b*k+k) by ring,
-      show 2*k*b = 2*(b*k) by ring]
-    omega
+  have hf := fee_lower b k
   have hp : 12*k*cursorWidth k+20*k+3*cursorWidth k+b+3 ≤ 2*Radix.fee b k := by
     rw [Nat.mul_assoc 12]
     omega

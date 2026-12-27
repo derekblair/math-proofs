@@ -162,11 +162,12 @@ import MathProofs.DyadicRank.LiveSolver
 import MathProofs.DyadicRank.OverlaySolver
 import MathProofs.DyadicRank.RoutedSolver
 import MathProofs.DyadicRank.DirectQuery
-import MathProofs.DyadicRank.ShiftCuts
-import MathProofs.DyadicRank.ShiftDrain
-import MathProofs.DyadicRank.ShiftWriter
 import MathProofs.DyadicRank.PrimeShift
 import MathProofs.DyadicRank.ShiftWires
+import MathProofs.DyadicRank.ShiftWriter
+import MathProofs.DyadicRank.ShiftDrain
+import MathProofs.DyadicRank.ShiftCuts
+import MathProofs.DyadicRank.ShiftRate
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
