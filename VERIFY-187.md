@@ -1,23 +1,23 @@
 # Verification of PR #187
 
-**Tranche 45 is PARTIAL, UNVERIFIED.** The
-[new grid and recursive clocks](#tranche-45-grid-growth-and-unit-censuses)
-separate the individual minor sweeps and identify when the solver
-can skip every successor system. For one edge with one isolated
-label the Python recurrence predicts the entire recursive duration
-at each retained point. Combining it with the grid interval fixes
-730 of 745 leading digits of each predicted halt time. The absolute
-proper-core grid time, general recursive timing proofs and an
-unmodified interpolation through halt remain open.
+**Tranche 46 is PARTIAL, UNVERIFIED.** The proposed
+[positive frame clock](#tranche-46-repeated-targets-and-signed-division)
+covers repeated targets from the filled initial bank to the answer.
+For one edge with two isolated labels the Python intervals fix
+1,029 of 1,044 leading digits of each predicted halt time. The same
+unknown grid term cancels from the predicted changes across three
+through six labels. Absolute grid time, the proof of the full
+recursive timing model and unmodified interpolation through halt
+remain open.
 
 The coordinator reports **VERIFIED PARTIAL** for the default
 [40-module check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check.sh)
-on bakkie at tranche 44 head `bb1c748c6ebc`. The full machine
-compilation, axiom audit, kernel replay and executable checks remain
-pending. The [source](preprints/hasse-vertex-cover-fpt/paper.tex) is at
-tranche 45. The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) is
-the coordinator's tranche 44 build. Earlier status statements refer
-to their own revisions.
+at tranche 45 head `368337e3865b` on bakkie. The full machine
+compilation, axiom audit, kernel replay and executable checks are
+pending. The [source](preprints/hasse-vertex-cover-fpt/paper.tex) is
+at tranche 46. The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
+is the coordinator's four-page tranche 45 build. Earlier status
+statements refer to their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
 encoded input, [algebraic bounds](#what-the-bounds-measure), the [controller](#the-controller-and-its-uniform-bound),
@@ -404,6 +404,214 @@ The open question is whether the complete proofs check.
 3. The consumer is built from a term stage ([HasseConsumer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseConsumer.lean)), the term stage from an interpolation stage ([HasseStage](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStage.lean)), the interpolation stage from a points stage ([points stages](#points-stages-and-the-grid-stage-in-a-round)), and the points stage from an evaluation stage and the Lagrange stage ([evaluation stage](#pairs-the-lagrange-stage-and-the-evaluation-stage)). The remaining witness is exactly one **bounded evaluation stage** (`EvalStageBounded` in [HasseEvaluation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEvaluation.lean)). It is an evaluation stage: a flow that, in a round `j < rounds I` with `valid I j = true` on the core order `c = pick (Exec.core I) (tuple I j)`, starts from the store `gridded r ρ I j Wd (interpWidth I.n) b`: the round's store with the grid's bits, sizes, counts and tables of `c` on the layout stacks `ρ`, the bit length `n²+2` on `Wd`, and `Out` and the scratch stacks empty. It ends in the evaluated store within `cost I`: on the Lagrange stage's four input stacks, the number of retained points, a record per point holding the point and the numerator of its value over a common denominator, the denominator's word and the pair width; the grid's stacks empty again and every other stack restored. Its points must be the retained grid points of the order, and its pairs the evaluator's point values `Exec.point (perturb D B t) 1 (signed census)`, with `D` and `B` the round's tables. Its count, pair width and cost must be bounded by primitive-recursive factors of the cover bound times one power of the input length and one, as `bcount k (L+1)^e`, `bpwidth k (L+1)^e` and `bcost k (L+1)^e`. The [point reader](#the-point-reader) provides its points and their count on stacks, with `hinj`, `hpos` and `himage` and the bound on the count. The empty-core branch now has a concrete preparation, frame, width, magnitude estimates and uniform bound. For larger alphabets, supply a `PositiveSolver`. Supply the continuation from the completed initial bank in `positiveOfBanks`. It must compute the active base value, update successor levels, construct the scaled rows and determinant tables on stacks, and feed the bounded divider. Restore the suspended state with the numerator on `total`. The wrapper returns it to the sample traversal. Width preparation is proved. Bound the intermediate arithmetic and supply the uniform cost proof for one solver call. The general sweep uses denominator one even for empty cores. The empty branch now supplies that normalization on the shared bank. The Leibniz flow works on prepared tables. The recursive solves can normalize after each cell, while the Lagrange stage uses unreduced pairs. Its widths must come from the input, with every intermediate value bounded. The Lagrange stage, the points stage from the two stages, and the headline from a bounded evaluation stage are done.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
+
+## Tranche 46 repeated targets and signed division
+
+**PARTIAL, UNVERIFIED.** The clean worktree at `368337e3865b` was
+fast-forwarded to the coordinator's PDF commit `ad56307140ba`.
+No Lean command, build, installation or rendering ran on xanthe.
+The conclusions below separate proposed Lean equalities, Python
+calculations and the earlier verification receipt.
+
+### Scope of the tranche 45 receipt
+
+On 2026-12-26 the coordinator reported **VERIFIED PARTIAL** for
+the default [check.sh](research/reports/2026-11-29-hasse-vertex-cover-fpt/check.sh) on bakkie at `368337e3865b`.
+The summary for `verify-20261226o/187.log` gives exit code 0,
+207 `#print axioms` lines, zero `sorryAx` and zero errors.
+Those 40 modules do not include the entire stack machine or the
+new proofs. The coordinator's summary is the source of these figures.
+
+### From the initial bank to the answer
+
+The proposed [pairedFinish_exact](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFinishClock.lean)
+in `263b4aa2b` applies to every reachable positive frame at a retained
+sample of a valid nonempty order. The active target is $\ell+1$ and
+the word width is $W=w+1$. At entry the scalar and all the initial
+bank records have already been computed. At exit the answer is on
+`total` and older banks survive. The statement imposes no unit
+census restriction or additional timing hypothesis.
+
+* `3d176ca7e` counts the [borrowed digits](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseOdometer.lean)
+  and [degree comparison](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseOffsetSweep.lean).
+  In base $M+1$ with $z$ low zero digits the decrement takes
+  $(2M+6)z+3$ transitions plus one for wrap. This includes $r=0$.
+  A tuple of degree $d$ and length $r$ takes
+  $2(d+r)+2+3\min(d,M)+3+d+1$ for its degree test.
+* `ee11c9835` sums the [actual body times](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseBankSweep.lean)
+  only at accepted offsets. A rejected candidate still pays the
+  test, guard, decrement and loop control. The
+  [discard traversal](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDiscardBank.lean) uses the same
+  filter to skip exactly one bank, without a cost for the caller's suffix.
+* `0f4bdbbea` tracks [descending slots](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSuccessorBlock.lean),
+  [partial banks](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSuccessorBank.lean) and
+  [successive levels](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseLevelLoop.lean). The cell time
+  depends on the current level, remaining counter, candidate index
+  and slot. Write $u=M\binom{M+r}{r}$. For each accepted block
+  there are $2M+2$ steps to copy the counter, $M+1$ slot tests
+  and $4W+3$ steps to transfer each new word. Each level also pays
+  $3uW+2$ for replacement, one increment and one successful test.
+  The entire loop has one further exit test. Uniformly bounding
+  the local times recovers the earlier upper bounds.
+* `8de196c8f` and `d113df226` give the
+  [signed quotient timing](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSampleDivide.lean).
+  For level $i+1$ and ordinary determinant $d$, the divisor is
+  $(i+1)d$. The numerator is that divisor times the nonnegative
+  cell value. Each negative operand adds $2(W+1)$ steps.
+  Thus for $s$ nonzero cells in one ordered system the extra
+  division charge is $2(W+1)(u+s)$ if $d<0$ and zero otherwise.
+  `sum_cramerTicks` sums this rule. In the [final division](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseActiveDivide.lean)
+  both operands always use the nonnegative branch.
+
+The new clock reconstructs each visit from the mathematical level
+values, the initial store and the four indices. It runs the original
+assembler including the two determinant flows in isolation at each
+visit. It also runs the final dot product in isolation. The private
+halt is excluded, and the operand budget supplies fuel. The proof
+uses [the cutoff theorem](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFlowReplay.lean) to exclude
+timeouts. The snapshot represents all 538 stacks. Even the stacks
+containing suspended records are preserved. For $\ell=0$ the formula
+reduces to the dot duration plus $32w+66$, the nonnegative closing
+quotient and the [release](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCloseLevel.lean).
+
+This decomposition still observes expensive local computations.
+The general equality between the Python recurrence and the whole
+recursive run, including descent and filling the initial bank, is open.
+
+### One edge with repeated isolated labels
+
+In `397f9f3d8` the [recursive model](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_unit_clock.py)
+keeps the actual multiplicities and the [successor calculation](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_successor_clock.py)
+charges every level. The latter prices rank computation from the
+remaining odometer visits, includes the shorter final comparison in
+unary division and distinguishes row and column strides. It charges
+the ordinary records for every replacement. Only the selected column
+uses the right sides. In a system of order $u$, each replacement
+builds $u^2$ ordinary entries, recomputes $u$ right sides and runs
+two determinants. Caching a subtotal does not reduce its multiplicity.
+
+The census is $(1,1,n-2,0,\ldots,0)$ with eight trailing zeros.
+Only the frame with two inactive coordinates can enter the successor
+loop. Its $n-3$ levels have six slots and 28 accepted offsets.
+At a positive sample every matrix coefficient in the product defining
+$G$ is positive. A replicated coefficient is positive exactly when
+both inactive offsets are at most one, by the zero convention and
+the positive series expansion. This gives four blocks of six nonzero
+values. With $u=168$ and $s=24$, the difference between the two
+possible recursive times is $384(W+1)(n-3)$.
+
+The sign depends on the row and column order. The model constructs
+the matrix in the two compressed odometer orders. It evaluates the
+ordinary determinant exactly at $t=2,3,4$, obtaining signs $+,-,+$.
+To cover the rest, each entry is affine in $t$, so the determinant
+has degree at most 168. From 169 exact rational determinants at
+$t=5,\ldots,173$ the script computes the initial differences for
+all orders $0,\ldots,168$. The zeroth is negative and every higher
+one is nonpositive. In the Newton expansion each multiplier
+$\binom{t-5}{i}$ is nonnegative at integers $t\ge5$, proving the
+sign there in this calculation. The grid excludes only 1. The sum
+over retained points is therefore $2m_++(G-3)m_-$ for grid size
+$G$ and the two recursive charges $m_+,m_-$. The $n=3$ charges agree.
+
+The following are **conditional Python predictions**. The grid
+interval at three labels is translated using the
+[grid increments](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_grid_growth.py). Offsets 0 and 11
+give the paired and adaptive times respectively.
+
+| Labels | Successor levels per point | Grid size | Leading digits shared by both endpoints of each interval |
+|---:|---:|---:|---:|
+| 3 | 0 | 60,555,268 | 730 of 745 |
+| 4 | 1 | 60,555,269 | 1,029 of 1,044 |
+| 5 | 2 | 60,555,270 | 1,030 of 1,045 |
+| 6 | 3 | 60,555,271 | 1,030 of 1,046 |
+
+The intervals at three and four labels are contained in the earlier
+[profile bounds](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_bank_profile.py).
+Their widths are both 76,259,757,020,644 transitions.
+The only unresolved additive term in these predictions is the same
+absolute grid time at three labels. It cancels in successive
+differences. The script prints the full predicted changes and checks
+that subtracting either pair of corresponding endpoints gives the
+same value. A full-width measurement and a Lean proof of the predicted
+halt times remain open.
+
+### Checks for tranche 46
+
+The [Python interpreter](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_successor_replay.py) reads the
+Lean flow definitions for table construction, level control and
+release. It computes the determinant values by rational elimination
+and uses separate time formulas for determinant runs and division.
+The remaining control runs on Boolean stacks. The following six
+comparisons agreed on time, answer and final stacks including caller
+suffixes. The two-slot examples exercise a negative ordinary
+determinant and a two-coordinate traversal respectively.
+
+| Slots | Inactive coordinates | Levels advanced | Width | Point | Ordinary determinant | Answer | Frame transitions |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1 | 0 | 12 | 2 | 4 | 24 | 4,851 |
+| 1 | 1 | 1 | 12 | 2 | 4 | 96 | 55,759 |
+| 1 | 1 | 2 | 12 | 2 | 4 | 320 | 107,143 |
+| 1 | 0 | 2 | 16 | 2 | 1 | 32 | 34,524 |
+| 2 | 1 | 1 | 20 | 3 | −108 | 15,750 | 589,651,241 |
+| 2 | 2 | 1 | 40 | 2 | 12,288 | 145,440 | 1,088,194,349,591,670,970 |
+
+The [Lean driver](lean/HasseCoverChecks.lean) in `5ffd8a0e2` and
+`397f9f3d8` requires the first three times to agree with direct
+execution and the proposed clock. It also tests sixteen variable
+offset sweeps and six signed quotient cases. These Lean checks are
+pending. The Python unit recurrence still matched 42 control cases
+and nine short root runs. The system-record regressions passed.
+The polynomial check covered 229 source definitions and 50
+differences. The 33 driver tests passed using simulated processes
+and logs. Shell syntax and the static forbidden-token scan passed.
+
+Reproduce the non-build checks from the report directory with
+
+```bash
+set -e
+bash -n check.sh
+python3 -B check-machine.py
+python3 -B check-time-bounds.py
+python3 -B check_verify_phases.py
+python3 -B check-system-records.py
+python3 -B check_unit_clock.py
+python3 -B check_unit_replay.py
+python3 -B check_successor_replay.py
+python3 -B check_successor_clock.py
+```
+
+### Pending coordinator verification for tranche 46
+
+The [static driver](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+found 356 report modules and both drivers, with 2,548 distinct axiom
+requests including 679 public sample proofs. These are source
+counts. On bakkie with pinned dependencies and a private work
+directory `work` with no existing `objects` child, run from the root
+
+```bash
+report=research/reports/2026-11-29-hasse-vertex-cover-fpt
+bash "$report/check.sh" --full "$work/objects"
+```
+
+Keep the logs and both snapshots of 382 inputs. The six typed
+headline statements have a closure of 262 modules. Compile those
+and the other 94 afresh. Require zero forbidden tokens,
+the [combined audit](lean/HasseCoverAudit.lean), all axiom reports
+using at most `propext`, `Classical.choice` and `Quot.sound`, all
+23 kernel batches and the executable checks with their 318-module
+closure. The default scoped check omits the new modules.
+A full pass would still leave absolute grid timing, a proof of the
+general analytic recursive clock and observation of the original
+interpolation through halt as distinct tasks.
+
+The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
+at `3e2228555` records the unit-target case on page two and the
+sign charge in the scope note. Its SHA-256 is
+`17fa6321d6b118440a69dacfeb0ee5511413cc180cc9faacd437db0126079076`.
+The four-page [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
+at `ad56307140ba` is the coordinator's tranche 45 build with SHA-256
+`b2c2adbf1d352ee6913722bd55d5dfc4f9d8cb90d4e5e47459477da4b5d7139b`.
+The tranche 46 PDF awaits a coordinator rebuild.
 
 ## Tranche 45 grid growth and unit censuses
 
