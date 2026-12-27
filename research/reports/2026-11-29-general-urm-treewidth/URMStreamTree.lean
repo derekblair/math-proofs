@@ -1,4 +1,5 @@
 import URMStreamNode
+import URMStreamCodes
 import URMForestProducer
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
