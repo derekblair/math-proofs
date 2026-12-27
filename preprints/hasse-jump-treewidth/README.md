@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[PDF from tranche 37](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[PDF from tranche 38](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 38 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-38-drafts) gives time bounds for counting and indexing maximum-score required subsets from the order and signed binary weights. The tranche 37 build failed in `RankQueries`. [Both repairs](../../VERIFY-196.md#tranche-38) await a fresh coordinator build, axiom audit and kernel replay. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 38. The tracked 46-page PDF is the coordinator's tranche 37 render at `102de19b98cc`. A new render is pending.
+**Tranche 39 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-39-drafts) generates a shared program for counting feasible required subsets at any requested integer scores. The coordinator's tranche 38 build cleared the `RankQueries` errors and failed in `CountTerms` and `ExtremaTable`. [All six reported sites](../../VERIFY-196.md#tranche-39) have been edited by inspection. A fresh build, axiom audit and kernel replay are pending. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 39. The tracked 48-page [PDF](paper.pdf) is the coordinator's tranche 38 render at `da7306f56860`. A new render is pending.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,8 +68,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 38 draft) | `6126a2c867a79d924de66e1b2bf126a2c1052295f900384521cb505e1c743f96` |
-| [paper.pdf](paper.pdf) (tranche 37) | `359a8b0f0c826835efc6bd9971df8b6310e20ba7680fa6107a193de52f6cb87e` |
+| [paper.tex](paper.tex) (tranche 39 draft) | `32b3b421402e8eaa92c2cab103322ac19c5620f270912c95898dcf35f2fea9d0` |
+| [paper.pdf](paper.pdf) (tranche 38) | `1d36116f02966fa012a8c908a86d99713a1b01e5871b66a7d7def9e3685a905b` |
 
 ## Citation
 
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 26 December 2026, tranche 38 draft, math-proofs PR \#196},
+  note = {Preprint, 27 December 2026, tranche 39 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -231,4 +231,12 @@ For a target on a bag with distinct vertices, [the code determines the only cand
 
 **PARTIAL and UNVERIFIED.** The [signed emitter](../../lean/MathProofs/HasseJump/CountEmission.lean) fills in the program for the numerical targets. At a tip, a selected arc of weight $-3$ contributes zero to the clipped score but prevents equality with the original score. A negative sign on a zero magnitude passes the test. At a fork, two ordered scans enforce agreement on common vertices and add the child scores in binary. A postorder stack assigns separate offsets even to identical child tables. The [correctness draft](../../lean/MathProofs/HasseJump/CountEmissionSpec.lean) identifies the resulting program, masks and root flags with the earlier mathematical construction.
 
-The [cost draft](../../lean/MathProofs/HasseJump/CountPreparationTime.lean) starts with the order on $n$ vertices, signed binary weights $W$ and a query $u$. It charges schedule search, program construction and either a prefix count or one direction of indexing. At Hasse treewidth $w$ the proposed bound is $C((w+2)^{73(w+1)}(n+|W|+|u|+1))^e$. The empty prefix counts distinct maximum-score feasible required subsets. Two incomparable vertices have just one such subset, the empty set, even though they have two optimal extensions. Generating all score bins remains open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-38-drafts) and [finite checks](../../VERIFY-196.md#tranche-38-checks).
+The [cost draft](../../lean/MathProofs/HasseJump/CountPreparationTime.lean) starts with the order on $n$ vertices, signed binary weights $W$ and a query $u$. It charges schedule search, program construction and either a prefix count or one direction of indexing. At Hasse treewidth $w$ the proposed bound is $C((w+2)^{73(w+1)}(n+|W|+|u|+1))^e$. The empty prefix counts distinct maximum-score feasible required subsets. Two incomparable vertices have just one such subset, the empty set, even though they have two optimal extensions. The next tranche handles all scores. See the [proof map](../../lean/docs/hasse-jump.md#tranche-38-drafts) and [finite checks](../../VERIFY-196.md#tranche-38-checks).
+
+## Tranche 39 drafts
+
+**PARTIAL and UNVERIFIED.** The [window compiler](../../lean/MathProofs/HasseJump/CountWindowRun.lean) keeps a row for each state and each score in a finite spanning set $H$. It takes the original signed weights. On a two-element chain whose cover has weight $-2$, both the empty set and the singleton are feasible. In score order from $-2$ to $2$ the histogram is $(1,0,1,0,0)$. There is only one linear extension.
+
+For each prefix the [histogram](../../lean/MathProofs/HasseJump/CountHistogram.lean) computes one memory and reads all requested scores in order. Repeated entries are allowed. Each column supports ranking and recovery of the subsets in that bin. Unit weights give counts for sizes $0$ through $n$. A signed input can use the full interval bounded by the sum of absolute weights, which can be exponentially large in the binary input size.
+
+The [time bound](../../lean/MathProofs/HasseJump/CountWindowTime.lean) for a prepared program is $C((w+2)^{73(w+1)}(n+|H|+m+|u|+1))^e$ for Hasse treewidth $w$, $m$ requests and query argument $u$. The machine cost of generating the full program is open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-39-drafts), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_window_replay.py) and [finite checks](../../VERIFY-196.md#tranche-39-checks).
