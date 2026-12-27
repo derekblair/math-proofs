@@ -117,21 +117,21 @@ theorem compare_trial (hr : Function.Injective r) {I : Input} {j : ℕ} {s t : S
     exact first.seq ((Runs.no (p := body r q) test Runs.nop).seq post)
 
 /-- The tests and decrements around the changing consumer. -/
-theorem stage_control (hr : Function.Injective r) {I : Input} {G : ℕ → Store K}
+theorem stage_control_exact (hr : Function.Injective r) {I : Input} {G : ℕ → Store K}
     (hG : ∀ j, Ready r I (if j < rounds I then tuple I j else tuple I 0) (G j))
     (hG' : ∀ j < rounds I, Ready r I (tuple I j) (G j)) :
     ∃ P : ℕ → Store K, P 0 = G 0 ∧
       (∀ i < rounds I, execute (running (r .F)) (P i) = (some true, G i)) ∧
-      (∀ i < rounds I, RunsLE (decrement (r .word) (r .E) (r .bound) (r .T) (r .F))
+      (∀ i < rounds I, Runs (decrement (r .word) (r .E) (r .bound) (r .T) (r .F))
         ((G (i+1))[r .word ↦ G i (r .word)]) (P (i+1))
-        ((Exec.core I).length*(2*(Exec.core I).length+6)+4)) ∧
+        (decrementTicks (Exec.core I).length (tuple I i))) ∧
       execute (running (r .F)) (P (rounds I)) = (some false, G (rounds I)) := by
   have regs : Regs (r .word) (r .E) (r .bound) (r .T) (r .F) := by
     have nd : [r .word, r .E, r .bound, r .T, r .F].Nodup :=
       List.Nodup.map hr (by decide : [Reg.word,.E,.bound,.T,.F].Nodup)
     nodup_ne nd
     constructor <;> assumption
-  exact sweep_control regs
+  exact sweep_control_exact regs
     (b := (Exec.core I).length) (m := (Exec.core I).length) (rounds_pos I)
     G
     (fun j hj => (hG' j hj).word)
@@ -141,6 +141,19 @@ theorem stage_control (hr : Function.Injective r) {I : Input} {G : ℕ → Store
       rfl)
     (fun j _ => (hG j).empty _ (by decide)) (fun j _ => (hG j).bound)
     (fun j _ => (hG j).empty _ (by decide)) (fun j _ => (hG j).empty _ (by decide))
+
+theorem stage_control (hr : Function.Injective r) {I : Input} {G : ℕ → Store K}
+    (hG : ∀ j, Ready r I (if j < rounds I then tuple I j else tuple I 0) (G j))
+    (hG' : ∀ j < rounds I, Ready r I (tuple I j) (G j)) :
+    ∃ P : ℕ → Store K, P 0 = G 0 ∧
+      (∀ i < rounds I, execute (running (r .F)) (P i) = (some true, G i)) ∧
+      (∀ i < rounds I, RunsLE (decrement (r .word) (r .E) (r .bound) (r .T) (r .F))
+        ((G (i+1))[r .word ↦ G i (r .word)]) (P (i+1))
+        ((Exec.core I).length*(2*(Exec.core I).length+6)+4)) ∧
+      execute (running (r .F)) (P (rounds I)) = (some false, G (rounds I)) := by
+  obtain ⟨P, init, go, decStep, stop⟩ := stage_control_exact hr hG hG'
+  refine ⟨P, init, go, fun i hi => (decStep i hi).le ?_, stop⟩
+  simpa only [length_tuple] using decrementTicks_le (Exec.core I).length (tuple I i)
 
 /-- Charge a call exactly on the tuples accepted by the order test. -/
 theorem compare_loop (hr : Function.Injective r) {I : Input} {s : Store K}

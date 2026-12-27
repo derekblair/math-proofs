@@ -282,26 +282,36 @@ def bodyCost (I : Input) (ck : ℕ) : ℕ :=
 
 /-- One round of the loop on a core order: the census of the order, the consumer
 on it, and the census dropped. -/
+def bodyTicks (I : Input) (j a : ℕ) :=
+  Census.censusTicks I (tuple I j) + (a + (I.n + types (Exec.core I).length + 1))
+
+theorem body_metered (hr : Function.Injective r) {I : Input} {j : ℕ} (hv : valid I j = true)
+    {s : Store K} (hs : Ready r I (tuple I j) s) {k : Flow K} {Acc : K} (hA : ∀ x, r x ≠ Acc)
+    {v : List Bool} {a ck : ℕ}
+    (hk : Metered k (s[r .census ↦ ulist (roundCensus I j)])
+      ((s[r .census ↦ ulist (roundCensus I j)])[Acc ↦ v]) a ck) :
+    Metered (body r k) s (s[Acc ↦ v]) (bodyTicks I j a) (bodyCost I ck) := by
+  have hA' : ∀ x, Acc ≠ r x := fun x e => hA x e.symm
+  have z_census : s (r .census) = [] := hs.empty _ (by decide)
+  have c1 := Census.censusFlow_metered (r ∘ cenReg) (hr.comp cenReg_injective) (tuple_lt I j)
+    (length_tuple I j) (tuple_nodup hv) hs.census (hs.empty _ (by decide)) z_census
+    (hs.empty _ (by decide))
+  change Metered _ s (s[r .census ↦ ulist (roundCensus I j)]) _ _ at c1
+  have c3 := dropAll_eq (A := r .census) (ulist (roundCensus I j))
+    (s := (s[r .census ↦ ulist (roundCensus I j)])[Acc ↦ v]) (by simp [hA])
+  rw [length_ulist,sum_roundCensus,length_roundCensus] at c3
+  refine (c1.seq (hk.seq (Metered.fixed c3))).congr ?_ rfl le_rfl
+  · funext x
+    chain_at x [r .census,Acc]
+
 theorem body_runs (hr : Function.Injective r) {I : Input} {j : ℕ} (hv : valid I j = true)
     {s : Store K} (hs : Ready r I (tuple I j) s) {k : Flow K} {Acc : K} (hA : ∀ x, r x ≠ Acc)
     {v : List Bool} {ck : ℕ}
     (hk : RunsLE k (s[r .census ↦ ulist (roundCensus I j)])
       ((s[r .census ↦ ulist (roundCensus I j)])[Acc ↦ v]) ck) :
     RunsLE (body r k) s (s[Acc ↦ v]) (bodyCost I ck) := by
-  have hA' : ∀ x, Acc ≠ r x := fun x e => hA x e.symm
-  have z_census : s (r .census) = [] := hs.empty _ (by decide)
-  have c1 := Census.censusFlow_runs (r ∘ cenReg) (hr.comp cenReg_injective) (tuple_lt I j)
-    (length_tuple I j) (tuple_nodup hv) hs.census (hs.empty _ (by decide)) z_census
-    (hs.empty _ (by decide))
-  change RunsLE _ s (s[r .census ↦ ulist (roundCensus I j)]) _ at c1
-  have c3 := dropAll_eq (A := r .census) (ulist (roundCensus I j))
-    (s := (s[r .census ↦ ulist (roundCensus I j)])[Acc ↦ v]) (by simp [hA])
-  refine (c1.seq (hk.seq (c3.le le_rfl))).congr rfl ?_ ?_
-  · funext x
-    chain_at x [r .census,Acc]
-  · rw [length_ulist,sum_roundCensus,length_roundCensus]
-    simp only [bodyCost]
-    omega
+  obtain ⟨a, le, run⟩ := hk
+  exact (body_metered hr hv hs hA (k := k) (v := v) (a := a) (ck := ck) ⟨run,le⟩).bounded
 
 /-- The bound of the order sweep over a core of length `h` and label sum `S`, on
 `n` labels, with a body of cost `cp`. -/
@@ -437,13 +447,16 @@ theorem Encoded.ready (hr : Function.Injective r) {I : Input} {s : Store K}
     simp [hr',h1,h4,h5,h6,this]
 
 /-- The greedy cover and the setup of the sweep, from the encoded input. -/
-theorem front_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Encoded r I s) :
-    RunsLE (frontFlow r) s (start r I s)
+def frontTicks (I : Input) :=
+  Cover.coverTicks I + setupTicks (ids (Exec.core I)).sum (Exec.core I).length
+
+theorem front_metered (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Encoded r I s) :
+    Metered (frontFlow r) s (start r I s) (frontTicks I)
       (Cover.coverCost I.n + setupCost (ids (Exec.core I)).sum (Exec.core I).length) := by
   have h : ∀ x ∈ Cover.scratch, coverReg x ∉ [Reg.width,.table] := by decide
   have hc : Cover.Ready (r ∘ coverReg) I s :=
     ⟨hs.width,hs.table,fun x hx => hs.empty _ (h x hx)⟩
-  have c := coverSetup_runs (hr.comp coverReg_injective) hc (hs.empty _ (by decide))
+  have c := coverSetup_metered (hr.comp coverReg_injective) hc (hs.empty _ (by decide))
     (hs.empty _ (by decide)) (hs.empty _ (by decide)) (hs.empty _ (by decide))
     (hs.empty _ (by decide)) (hs.empty _ (by decide)) (D := r .word) (B := r .bound)
     (H := r .size) (H' := r .size')
@@ -454,6 +467,11 @@ theorem front_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : E
   rw [← tuple_zero] at c
   exact c
 
+theorem front_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Encoded r I s) :
+    RunsLE (frontFlow r) s (start r I s)
+      (Cover.coverCost I.n + setupCost (ids (Exec.core I)).sum (Exec.core I).length) :=
+  (front_metered hr hs).bounded
+
 /-- A bound on the greedy cover, the setup, the loop with a consumer of cost
 `ck`, and the cleanup. -/
 def ordersCost (I : Input) (ck : ℕ) : ℕ :=
@@ -462,28 +480,21 @@ def ordersCost (I : Input) (ck : ℕ) : ℕ :=
     ((ids (Exec.core I)).sum + (Exec.core I).length*(Exec.core I).length +
       3*(Exec.core I).length + 4)
 
-/-- The order stage of the evaluator. From the encoded input it folds the
-consumer over the core orders and changes no other stack. In round `j` on a
-core order the consumer `k` finds the census of the order on `census`, and
-turns its stack `Acc` into `f j` of itself. -/
-theorem orders_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Encoded r I s)
-    {k : Flow K} {Acc : K} (hA : ∀ x, r x ≠ Acc) (f : ℕ → List Bool → List Bool) {ck : ℕ}
-    (hk : ∀ j < rounds I, valid I j = true →
-      RunsLE k ((stage r I (start r I s) Acc f j)[r .census ↦ ulist (roundCensus I j)])
-        (((stage r I (start r I s) Acc f j)[r .census ↦ ulist (roundCensus I j)])
-          [Acc ↦ f j (acc I f (s Acc) j)]) ck) :
-    RunsLE (ordersFlow r k) s (s[Acc ↦ acc I f (s Acc) (rounds I)]) (ordersCost I ck) := by
+/-- The four final drains use the restored tuple and the actual digit bound. -/
+def closeTicks (I : Input) :=
+  let h := (Exec.core I).length
+  (ids (Exec.core I)).sum + h + h*h + (h-1) + h + 4
+
+theorem orders_close (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Encoded r I s)
+    {k : Flow K} {Acc : K} (hA : ∀ x, r x ≠ Acc) {a : List Bool} {time : ℕ}
+    (inside : Runs (loopFlow r k) (start r I s) ((start r I s)[Acc ↦ a]) time) :
+    Runs (ordersFlow r k) s (s[Acc ↦ a]) (frontTicks I + (time + closeTicks I)) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have hA' : ∀ x, Acc ≠ r x := fun x e => hA x e.symm
-  have e : start r I s Acc = s Acc := by simp [start,hA']
-  have c1 := front_runs hr hs
-  have c2 := loop_runs hr (hs.ready hr) hA f (by rw [e]; exact hk)
-  rw [e] at c2
   have z1 : s (r .core) = [] := hs.empty _ (by decide)
   have z2 : s (r .word) = [] := hs.empty _ (by decide)
   have z3 : s (r .bound) = [] := hs.empty _ (by decide)
   have z4 : s (r .size) = [] := hs.empty _ (by decide)
-  set a := acc I f (s Acc) (rounds I)
   set t := (start r I s)[Acc ↦ a]
   have d1 := dropAll_eq (A := r .core) (ulist (ids (Exec.core I))) (s := t)
     (by simp [t,start,hr',hA])
@@ -493,8 +504,7 @@ theorem orders_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : 
     (s := t[r .core ↦ []][r .word ↦ []]) (by simp [t,start,hr',hA])
   have d4 := dropAll_eq (A := r .size) (unary (Exec.core I).length)
     (s := t[r .core ↦ []][r .word ↦ []][r .bound ↦ []]) (by simp [t,start,hr',hA])
-  refine (c1.seq (c2.seq ((d1.le le_rfl).seq ((d2.le le_rfl).seq ((d3.le le_rfl).seq
-    (d4.le le_rfl)))))).congr rfl ?_ ?_
+  refine ((front_metered hr hs).run.seq (inside.seq (d1.seq (d2.seq (d3.seq d4))))).congr ?_ ?_
   · funext x
     simp only [t,start]
     chain_at x [r .size,r .bound,r .word,r .core,Acc]
@@ -508,8 +518,29 @@ theorem orders_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : 
     rw [length_ulist,hw,length_unary,length_unary]
     have hl : (ids (Exec.core I)).length = (Exec.core I).length := List.length_map ..
     rw [hl]
-    simp only [ordersCost]
+    simp only [closeTicks]
     omega
+
+/-- The order stage of the evaluator. From the encoded input it folds the
+consumer over the core orders and changes no other stack. In round `j` on a
+core order the consumer `k` finds the census of the order on `census`, and
+turns its stack `Acc` into `f j` of itself. -/
+theorem orders_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Encoded r I s)
+    {k : Flow K} {Acc : K} (hA : ∀ x, r x ≠ Acc) (f : ℕ → List Bool → List Bool) {ck : ℕ}
+    (hk : ∀ j < rounds I, valid I j = true →
+      RunsLE k ((stage r I (start r I s) Acc f j)[r .census ↦ ulist (roundCensus I j)])
+        (((stage r I (start r I s) Acc f j)[r .census ↦ ulist (roundCensus I j)])
+          [Acc ↦ f j (acc I f (s Acc) j)]) ck) :
+    RunsLE (ordersFlow r k) s (s[Acc ↦ acc I f (s Acc) (rounds I)]) (ordersCost I ck) := by
+  have hA' : ∀ x, Acc ≠ r x := fun x e => hA x e.symm
+  have e : start r I s Acc = s Acc := by simp [start,hA']
+  have pre := (front_metered hr hs).bound
+  have c2 := loop_runs hr (hs.ready hr) hA f (by rw [e]; exact hk)
+  rw [e] at c2
+  obtain ⟨time, bound, run⟩ := c2
+  refine (orders_close hr hs hA run).le ?_
+  simp only [ordersCost,closeTicks]
+  omega
 
 /-- The order stage computes the evaluator's total when its consumer adds the
 evaluator's term of each core order to an encoded value, started at zero. -/

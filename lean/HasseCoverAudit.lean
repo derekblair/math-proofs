@@ -3296,3 +3296,11 @@ open Lean
 #print axioms HasseCounting.Stack.Metered.loop_of
 #print axioms HasseCounting.Stack.times_const
 #print axioms HasseCounting.Stack.Cover.coverFlow_metered
+#print axioms HasseCounting.Stack.Census.censusFlow_metered
+#print axioms HasseCounting.Stack.Odometer.setupFlow_exact
+#print axioms HasseCounting.Stack.Odometer.setupTicks_le
+#print axioms HasseCounting.Stack.Odometer.coverSetup_metered
+#print axioms HasseCounting.Stack.Loop.body_metered
+#print axioms HasseCounting.Stack.Loop.front_metered
+#print axioms HasseCounting.Stack.Loop.orders_close
+#print axioms HasseCounting.Stack.Loop.stage_control_exact
