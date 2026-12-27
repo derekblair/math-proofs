@@ -4183,23 +4183,22 @@ by requiring each column to occur. The resulting permutation also
 lets us guess how often each block value occurs without guessing
 which block takes it.
 
-Fix a cost model $M$. The input $x$ has a unary variable count $n$
-and a list of clauses on variables $0,\ldots,n-1$. A literal $(i,s)$
-requests bit $s$ at $i$. The machine reads three positions per
-clause, using $(0,2)$ for missing entries. Illegal signs and
-out-of-range variables evaluate to false. This convention defines a
-total problem on lists and includes all signed clauses of length at
-most three. Let $S$ be the code size. Write $\mathrm{ETH}_M$ for
-the hypothesis that no machine of $M$ decides this problem within
+Fix a cost model $M$. The input consists of a unary count $n$
+and $m$ signed clauses of length at most three. A literal $(i,s)$
+requests bit $s\in\{0,1\}$ at variable $0\le i<n$. We ask whether
+some Boolean assignment on these $n$ variables satisfies every
+clause (\lean{ThreeSAT.Legal}, \lean{ThreeSAT.Models}). Write
+$\mathrm{ETH}_M$ for the hypothesis that no machine of $M$ decides
+this problem within
 \[
-  2^{e(n)} C (S+1)^d,\qquad
+  2^{e(n)} C (n+m+1)^d,\qquad
   \forall D\in\mathbb N\ \exists N\ \forall n\ge N,\quad D e(n)\le n .
 \]
 Here $C,d$ are fixed natural numbers and $e$ is natural-valued
-(\lean{SAT.Satisfiable}, \lean{SAT.Subexponential}, \lean{SAT.ETH}).
-The prefix \lean{SAT} below denotes the namespace inside
-\lean{HasseJump.Thin}. We make no identification of machines across
-different models.
+(\lean{ThreeSAT.ETH}, \lean{SAT.Sublinear}). The prefixes
+\texttt{ThreeSAT}, \texttt{SAT} and \texttt{Palette} in this
+section are relative to \texttt{HasseJump.Thin}. We make no
+identification of machines across different models.
 
 \begin{theorem}[conditional on $\mathrm{ETH}_M$, unverified]
 \label{thm:thin-eth}
@@ -4210,6 +4209,24 @@ outputs and for the directed feedback vertex number.
 \end{theorem}
 
 \begin{proof}
+\paragraph{Input convention.}
+The reduction reads the first three positions in each row of a
+list of lists. A missing entry is $(0,2)$. Illegal signs and
+out-of-range variables evaluate to false. This defines a total
+problem (\lean{SAT.Satisfiable}) which agrees with the Boolean
+problem on legal inputs. Extend the Boolean bits by zeros outside
+the variable range. Conversely a winning literal on a legal input
+cannot use the default, since its sign is two. Restrict the bits
+to the declared variables (\lean{ThreeSAT.models\_iff}).
+
+Let $S$ denote code size. On legal inputs a literal costs at most
+$n+3$ nodes, a clause at most $3(n+3)+4$, and
+$S+1\le20(n+m+1)^2$ (\lean{ThreeSAT.code\_bound}). The input
+certificate contributes no data. Thus a time bound with a fixed
+polynomial in $S$ for the total problem restricts to one with a
+fixed polynomial in $n+m+1$, with the same exponential factor
+(\lean{ThreeSAT.machine\_eth}).
+
 \paragraph{Blocks and columns.}
 Let $b$ be the least integer with $n<b4^b$, put $g=4^b$ and take
 $q=3g$ columns. The $g$ blocks hold $b$ bits each. Fill unused bits
@@ -4299,6 +4316,8 @@ Consequently the total time is at most
 contradicting $\mathrm{ETH}_M$ (\lean{SAT.sat\_of\_thin},
 \lean{SAT.thin\_lower}). Composing with the previous transfers gives
 \lean{SAT.width\_lower} and \lean{SAT.supplied\_width\_lower}.
+The combined statement \lean{ThreeSAT.lower} uses the legal-input
+hypothesis and covers all three parameters for a supplied path.
 \end{proof}
 
 \subsection{Feedback sets and interval-star queries (tranche 51, unverified)}
