@@ -47,10 +47,12 @@ structure Stock (n p b : ℕ) where
   mem : PairStore n p b
   fee : ℕ
 
-def stock (b : ℕ) (code : List (Template.Block p)) (js : List (Job n)) : Stock n p b :=
-  let z := packJobs code js
+def provisionTable (p b : ℕ) (z : Builder n (stackWidth n p)) : Stock n p b :=
   let r := newStore (PairFile n p) b z.peak
   ⟨z.table,r.1,z.fee+r.2⟩
+
+def stock (b : ℕ) (code : List (Template.Block p)) (js : List (Job n)) : Stock n p b :=
+  provisionTable p b (packJobs code js)
 
 def stockCost (n p b e u d : ℕ) := packCost n (stackWidth n p) e u + initialCost n p b d
 

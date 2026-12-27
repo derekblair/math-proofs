@@ -40,7 +40,7 @@ theorem packedLimit_split (σ : PrimeTable.Screening) (N : Input n) (M p : ℕ) 
     packedLimit σ N M p + measureFee N p =
       Discovery.limit N p + programLimit σ N M p + records (program p) +
         packCost n (stackWidth n p) e u + k*passCost n (program p) e u := by
-  dsimp only [packedLimit,runCost,stockCost,initialCost,programLimit,setupFee,programOpening]
+  dsimp only [packedLimit,tableLimit,runCost,stockCost,initialCost,programLimit,setupFee,programOpening]
   let b := primeWidth (WordSieve.bound n M p)
   rw [← Nat.add_assoc (initFee n p b) (b+2+programBody b N p)
     (passCost n (program p) (eligible N p).card (imageCount N p)),opening_add]

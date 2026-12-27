@@ -11,27 +11,39 @@ open Discovery.Template (program records)
 open Discovery.Packed
 variable {n p : ℕ}
 
+/-- Everything after discovery depends only on the completed builder.
+The two sources can supply different one-time charges. -/
+def runTable (σ : PrimeTable.Screening) (M : ℕ) (w : Rows n p)
+    (old : InitialBank (WordSieve.bound n M p)) (code : List (Discovery.Template.Block p))
+    (z : Builder n (stackWidth n p)) (cost : ℕ) :=
+  let b := primeWidth (WordSieve.bound n M p)
+  let r := provisionTable p b z
+  let y := recoverFeed σ M (sweepFeed b M (pass b code r.table) w) r.mem old
+  (y.1,cost+records code+r.fee+y.2)
+
 def packedProfile (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (w : Rows n p)
     (old : InitialBank (WordSieve.bound n M p)) :=
-  let b := primeWidth (WordSieve.bound n M p)
   let code := program p
   let u := Discovery.discover N p
-  let r := stock b code u.1
-  let y := recoverFeed σ M (sweepFeed b M (pass b code r.table) w) r.mem old
-  (y.1,u.2+records code+r.fee+y.2)
+  runTable σ M w old code (packJobs code u.1) u.2
 
-def packedLimit (σ : PrimeTable.Screening) (N : Input n) (M p : ℕ) :=
+def tableLimit (σ : PrimeTable.Screening) (N : Input n) (M p cost : ℕ) :=
   let b := primeWidth (WordSieve.bound n M p)
-  Discovery.limit N p + records (program p) +
+  cost + records (program p) +
     stockCost n p b (eligible N p).card (imageCount N p) (programDepth N p) +
     feedLimit σ n M p (initFee n p b + runCost b N p) (segmentPoint n p b M)
 
+def packedLimit (σ : PrimeTable.Screening) (N : Input n) (M p : ℕ) :=
+  tableLimit σ N M p (Discovery.limit N p)
+
 set_option maxHeartbeats 800000 in
-theorem packedProfile_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
+theorem runTable_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
     (N : Input n) (hn : ∀ x, x ∉ N x) (M : ℕ) (w : Rows n p)
     (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (old : InitialBank (WordSieve.bound n M p)) :
-    let y := packedProfile σ N M w old
-    y.1 = (fun j => entry N w j.1 j.2) ∧ y.2 ≤ packedLimit σ N M p := by
+    ∀ {cost bound : ℕ}, cost ≤ bound →
+    let y := runTable σ M w old (program p) (packJobs (program p) (Discovery.discover N p).1) cost
+    y.1 = (fun j => entry N w j.1 j.2) ∧ y.2 ≤ tableLimit σ N M p bound := by
+  intro cost bound hcst
   let b := primeWidth (WordSieve.bound n M p)
   let r := stock b (program p) (Discovery.discover N p).1
   have h := Discovery.discover_spec N p
@@ -40,7 +52,14 @@ theorem packedProfile_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
     (ok := fun m : PairStore n p b => m.size = programDepth N p) (u := r.mem) hs
     (fun q hq => pass_good h ha w hw q hq)
   exact ⟨hy,Nat.add_le_add (Nat.add_le_add (Nat.add_le_add_right
-    (Discovery.discover_le N p) (records (program p))) hc.le) hf⟩
+    hcst (records (program p))) hc.le) hf⟩
+
+theorem packedProfile_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
+    (N : Input n) (hn : ∀ x, x ∉ N x) (M : ℕ) (w : Rows n p)
+    (hm : 1 ≤ M) (hw : ∀ j, small M (w j)) (old : InitialBank (WordSieve.bound n M p)) :
+    let y := packedProfile σ N M w old
+    y.1 = (fun j => entry N w j.1 j.2) ∧ y.2 ≤ packedLimit σ N M p :=
+  runTable_spec σ o N hn M w hm hw old (Discovery.discover_le N p)
 
 theorem packedProfile_sum (σ : PrimeTable.Screening) (o : Order (Fin n))
     (N : Input n) (hn : ∀ x, x ∉ N x) (M : ℕ) (w : Rows n p)
@@ -50,16 +69,16 @@ theorem packedProfile_sum (σ : PrimeTable.Screening) (o : Order (Fin n))
   rw [(packedProfile_spec σ o N hn M w hm hw old).1]
   exact sum_entry o N hn w hm hw s
 
-def packedBudget (σ : PrimeTable.Screening) (N : Input n) (M p : ℕ) :=
+def tableBudget (σ : PrimeTable.Screening) (N : Input n) (M p cost : ℕ) :=
   let b := primeWidth (WordSieve.bound n M p)
   let u := walks N
   let e := u / p
-  Discovery.limit N p + records (program p) +
+  cost + records (program p) +
     stockCost n p b e u (depthAt n (program p) e u) +
     feedLimit σ n M p (initFee n p b + runAt n p b e u) (segmentPoint n p b M)
 
-theorem packedLimit_degree (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (hp : 0 < p) :
-    packedLimit σ N M p ≤ packedBudget σ N M p := by
+theorem tableLimit_degree (σ : PrimeTable.Screening) (N : Input n) (M cost : ℕ) (hp : 0 < p) :
+    tableLimit σ N M p cost ≤ tableBudget σ N M p cost := by
   let b := primeWidth (WordSieve.bound n M p)
   obtain ⟨he,hu⟩ := counts_degree N hp
   have hd : programDepth N p ≤ depthAt n (program p) (walks N / p) (walks N) := by
@@ -70,6 +89,13 @@ theorem packedLimit_degree (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (
   have hf := feed_common_le σ n M p (segmentPoint n p b M)
     (Nat.add_le_add_left hr (initFee n p b))
   exact Nat.add_le_add (Nat.add_le_add_left (stockCost_mono n p b he hu hd) _) hf
+
+def packedBudget (σ : PrimeTable.Screening) (N : Input n) (M p : ℕ) :=
+  tableBudget σ N M p (Discovery.limit N p)
+
+theorem packedLimit_degree (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (hp : 0 < p) :
+    packedLimit σ N M p ≤ packedBudget σ N M p :=
+  tableLimit_degree σ N M (Discovery.limit N p) hp
 
 end DyadicRank.Sieve.Pinned
 

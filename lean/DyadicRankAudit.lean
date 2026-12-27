@@ -166,6 +166,44 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.passCost_eq
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.opening_add
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.packedLimit_split
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.blank_start
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.lookup_set
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.Chain.bound
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.Chain.push
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.Represents.insert
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.fold_sources
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.accepted_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.fold_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.gather_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.follow_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.Pending.next
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.flush_out
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.flush_fold
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.Represents.pending
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.Represents.live_size
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.ids_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.Represents.segment
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.drain_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.arcs_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.row_bound
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.fold_fits
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.gather_space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.nodes_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.price_zero
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.price_positive
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.price_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.empty_fold
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.process_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.write_append
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.stream_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.load_spec
+#print axioms DyadicRank.Sieve.Pinned.linkedProfile_eq
+#print axioms DyadicRank.Sieve.Pinned.linkedProfile_spec
+#print axioms DyadicRank.Sieve.Pinned.linkedProfile_sum
+#print axioms DyadicRank.Sieve.Pinned.linkedLimit_degree
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeLinked_spec
+#print axioms DyadicRank.Sieve.Pinned.runTable_spec
+#print axioms DyadicRank.Sieve.Pinned.tableLimit_degree
 #print axioms DyadicRank.Tape.update_jet
 #print axioms DyadicRank.Tape.transpose_step
 #print axioms DyadicRank.Sieve.Pinned.recoverFeed_spec
@@ -3195,7 +3233,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 361 && checked > 0 do
+  unless modules == 369 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
