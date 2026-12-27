@@ -1507,6 +1507,36 @@ example {k : ℕ} (p r : Fin k → ℕ) (hp : ∀ i, (p i).Prime) (inj : Functio
 
 end AnchorArithmeticChecks
 
+section AnchorWindowChecks
+open HasseJump.AnchorOrder
+
+#check ceiling
+#check ceiling_pow
+#check ceiling_length
+#check selected_ceiling
+#check selected_le_ceiling
+#check Batch.limit
+#check Batch.calls_window
+#check Batch.pts_limit
+#check Batch.pts_calls
+#check Batch.pts_requests
+#print axioms ceiling
+#print axioms ceiling_pow
+#print axioms ceiling_length
+#print axioms selected_ceiling
+#print axioms selected_le_ceiling
+#print axioms Batch.limit
+#print axioms Batch.calls_window
+#print axioms Batch.pts_limit
+#print axioms Batch.pts_calls
+#print axioms Batch.pts_requests
+
+example (M : CostModel) : PTS M Batch.requests := Batch.pts_requests
+example (k D : ℕ) : k ≤ (scan D ((32 * (D + 24*k + 1))^4)).length :=
+  ceiling_length k D
+
+end AnchorWindowChecks
+
 section ModulatorChecks
 open HasseJump.Modulator
 
@@ -4615,5 +4645,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 436 || decls == 0 then throwError "Expected 436 project modules, found {mods}"
+  if mods != 438 || decls == 0 then throwError "Expected 438 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

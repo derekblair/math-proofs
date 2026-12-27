@@ -309,3 +309,5 @@ import MathProofs.HasseJump.AnchorDecoder
 import MathProofs.HasseJump.AnchorReports
 import MathProofs.HasseJump.AnchorRecovery
 import MathProofs.HasseJump.AnchorPacket
+import MathProofs.HasseJump.AnchorWindow
+import MathProofs.HasseJump.AnchorWindowCost
