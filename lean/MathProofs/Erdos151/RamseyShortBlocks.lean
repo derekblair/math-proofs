@@ -28,10 +28,11 @@ theorem few_contacts (h : Rows A L)
   have := blank_contact_budget h big
   omega
 
-theorem edge_degrees (h : Rows A L) (many : 16 ≤ (once L).card)
-    (room : 27 + links A (blank L) (triples L) ≤ 2*(blank L).card + (once L).card)
+theorem edge_charge (h : Rows A L) (many : 16 ≤ (once L).card)
     (i : x ∈ triples L) (j : y ∈ triples L) (e : A.Adj x y) :
-    (neighborsIn A (triples L) x).card + (neighborsIn A (triples L) y).card ≤ 3 := by
+    2*(blank L).card + (once L).card +
+      4*((neighborsIn A (triples L) x).card + (neighborsIn A (triples L) y).card) ≤
+      42 + links A (blank L) (triples L) := by
   have k := mem_triple.mp i
   have left : x ∈ cls L (L x) := mem_cls.mpr rfl
   have sub := opposite_class h k left
@@ -45,6 +46,13 @@ theorem edge_degrees (h : Rows A L) (many : 16 ≤ (once L).card)
   rw [block_size] at cost
   have := card_le_card sub
   have := card_le_card back
+  omega
+
+theorem edge_degrees (h : Rows A L) (many : 16 ≤ (once L).card)
+    (room : 27 + links A (blank L) (triples L) ≤ 2*(blank L).card + (once L).card)
+    (i : x ∈ triples L) (j : y ∈ triples L) (e : A.Adj x y) :
+    (neighborsIn A (triples L) x).card + (neighborsIn A (triples L) y).card ≤ 3 := by
+  have := edge_charge h many i j e
   omega
 
 end Erdos151.MarkSums.TripleBlocks

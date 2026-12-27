@@ -34,8 +34,9 @@ theorem quad_contacts (h : Rows A L) (c : CoversBlanks A L) (lo : 4 ≤ (blank L
 
 /-- Erasing a quad costs twelve per positive neighbor in twice
 the ordered weight. Only the opposite two marks can carry them. -/
-theorem quad_weight (h : Rows A L) {x : Point} (four : (L x).card = 4) :
-    ∃ c : ℕ, (once L).card + 2*c ≤ privateSum L (L x) + 10 ∧
+theorem quad_weight_count (h : Rows A L) {x : Point} (four : (L x).card = 4) :
+    let c := (neighborsIn A ((supportOf fun y => extra (L y).card).erase x) x).card
+    (once L).card + 2*c ≤ privateSum L (L x) + 10 ∧
       2 * weighted A (fun y => extra (L y).card) ≤ ((∑ y, extra (L y).card) - 3)^2 + 12*c := by
   have quad : x ∈ quads L := mem_filter.mpr ⟨mem_univ _,four⟩
   let w := fun y => extra (L y).card
@@ -66,15 +67,21 @@ theorem quad_weight (h : Rows A L) {x : Point} (four : (L x).card = 4) :
       omega
     rw [load,sum_congr rfl one,sum_const,smul_eq_mul,mul_one]
   have part := private_split L (L x)
-  refine ⟨load A w (U.erase x) x,by omega,?_⟩
+  change (once L).card + 2*(neighborsIn A (U.erase x) x).card ≤ privateSum L (L x) + 10 ∧
+    2 * weighted A w ≤ ((∑ y, extra (L y).card) - 3)^2 + 12*(neighborsIn A (U.erase x) x).card
+  refine ⟨by omega,?_⟩
   have upper := LowPairs.square h.thin.tf w (U.erase x)
   rw [left] at upper
-  change 2 * weighted A w ≤ _
   rw [← restrict_total]
   change 2 * total A w U U ≤ _
   have eq := LowPairs.total_add (A := A) (w := w) (notMem_erase x U)
   rw [insert_erase i,val] at eq
   omega
+
+theorem quad_weight (h : Rows A L) {x : Point} (four : (L x).card = 4) :
+    ∃ c : ℕ, (once L).card + 2*c ≤ privateSum L (L x) + 10 ∧
+      2 * weighted A (fun y => extra (L y).card) ≤ ((∑ y, extra (L y).card) - 3)^2 + 12*c :=
+  ⟨_,quad_weight_count h four⟩
 
 private theorem quad_arithmetic {t p r c g w : ℕ}
     (lo : 4 ≤ t) (hi : t ≤ 8) (full : 2*t+p = 32) (groups : r ≤ 16)
