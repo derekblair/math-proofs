@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 43 is PARTIAL and UNVERIFIED.** The [draft](#tranche-43-drafts) recovers all slot-conditioned size counts from the prepared grid by one exact binary division. The [coordinator's build](../../VERIFY-196.md#tranche-43) cleared the earlier error in ExtremaShadow and reported four sites in CountOutput and SlotCorrect. All four have proposed source repairs. A fresh build, axiom audit and kernel replay await bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 43. The 56-page [PDF](paper.pdf) is the coordinator's tranche 42 render at `498db6e48144`. A new render is pending.
+**Tranche 44 is PARTIAL and UNVERIFIED.** The [draft](#tranche-44-drafts) generates the private-leaf expressions for every prefix and removes repeated arc insertions. One machine cost remains in the reduction from a supplied expression. It is the cost of producing a numerical packet for a single unconditioned expression. The four earlier repairs in CountOutput and SlotCorrect are present [by inspection](../../VERIFY-196.md#tranche-44). The build, axiom audit and kernel replay await bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 44. The 56-page [PDF](paper.pdf) is the coordinator's tranche 42 render at `498db6e48144`. A new render is pending.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 43 draft) | `165af403ab9a3447bc680c5d95391c19b7e56fdfbb5db61b04d41cde57eb2cf3` |
+| [paper.tex](paper.tex) (tranche 44 draft) | `e7911fabdb7af3f3f15500319069a8270ff46a2a5dbbe6645a18c6273ed138c2` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 27 December 2026, tranche 43 draft, math-proofs PR \#196},
+  note = {Preprint, 27 December 2026, tranche 44 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -274,3 +274,11 @@ With $k$ colours and $L$ nodes, the [size and evaluation bounds](../../lean/Math
 The [packed evaluation](../../lean/MathProofs/HasseJump/SlotPackedValue.lean) reads each polynomial in the private-leaf grid at $B=2^{2n+1}$. The two multiplicity tests select exactly the required subsets satisfying the slot decisions. The result is a single integer whose base-$B$ digits are their counts by size. Some augmented coefficients exceed $B$, so only the final integer can be split into fields.
 
 The [machine](../../lean/MathProofs/HasseJump/SlotPackedArithmetic.lean) clears the denominators, evaluates signed products and sums at a bounded width and divides once. Its [time bound](../../lean/MathProofs/HasseJump/SlotPackedCost.lean) uses the same parameter as the prepared grid in tranche 42. [Both directions of indexing and optimal vertex recovery](../../lean/MathProofs/HasseJump/SlotPackedWalk.lean) now assume a generator for the grid and column for each prefix. Constructing those grids from coded expressions remains open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-43-drafts), [finite replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-43-replay) and [verification notes](../../VERIFY-196.md#tranche-43).
+
+## Tranche 44 drafts
+
+Given a named directed expression for the covers, the [prefix reader](../../lean/MathProofs/HasseJump/SlotPrefixMask.lean) uses two positions per vertex, incoming first. If it reads $u$ zeroes and $v$ ones, the [grid](../../lean/MathProofs/HasseJump/SlotSyntaxGrid.lean) has $(u+1)(v+1)$ cells. Cell $(a,b)$ adds $au+bv$ private vertices, four instructions apiece, using two extra colours. A [backward pass](../../lean/MathProofs/HasseJump/SlotShadowSpec.lean) drops links whose arcs will be supplied later. Every retained link then inserts only fresh arcs.
+
+The corner $(0,0)$ always gives the original histogram. On the cover $0\to1$, the prefix `010` requires an outgoing arc at 0 but forbids an incoming arc at 1. Every conditioned count vanishes. The corner still gives $(1,1,0)$, so [the walk](../../lean/MathProofs/HasseJump/SlotSyntaxWalk.lean) can ask for the global optimum at degree one even on this branch.
+
+The [remaining hypothesis](../../lean/MathProofs/HasseJump/SlotSyntaxCompiler.lean) concerns one anonymous, irredundant expression admitting a strict ranking. If producing its numerical packet has time and output size polynomial in input size plus $g(r)$ for palette bound $r$, then conditioned counts, indexing and optimal vertex recovery have polynomial bounds in $|x|+g(k+2)$ from the supplied expression and query data. The counts distinguish feasible required subsets. Several extensions can realize one subset. See the [proof map](../../lean/docs/hasse-jump.md#tranche-44-drafts), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-44-replay) and [checks](../../VERIFY-196.md#tranche-44-checks).
