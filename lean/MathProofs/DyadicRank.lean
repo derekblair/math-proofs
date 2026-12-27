@@ -257,6 +257,7 @@ import MathProofs.DyadicRank.LinkedDrain
 import MathProofs.DyadicRank.LinkedRow
 import MathProofs.DyadicRank.LinkedSpace
 import MathProofs.DyadicRank.LinkedRates
+import MathProofs.DyadicRank.LinkedCounts
 import MathProofs.DyadicRank.LinkedStream
 import MathProofs.DyadicRank.LinkedRecovery
 
