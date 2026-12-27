@@ -310,6 +310,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCodePadded \
         URMCodeSides \
         URMCodeGates \
+        URMCodeSource \
         URMCodeAdmission \
         URMCodeAccepted \
         URMCodeAllowance \
