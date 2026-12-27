@@ -245,6 +245,7 @@ import HasseEdgeReduction
 import HasseEdgeUnit
 import HasseEdgeSurcharge
 import HasseEdgeChildren
+import HasseEdgeRoute
 import HasseEdgePredictions
 import HasseEdgeController
 import HasseEdgeClock
@@ -393,6 +394,7 @@ open Lean
     `HasseEdgeUnit,
     `HasseEdgeSurcharge,
     `HasseEdgeChildren,
+    `HasseEdgeRoute,
     `HasseEdgePredictions,
     `HasseEdgeController,
     `HasseEdgeClock]
@@ -3438,3 +3440,4 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Clock.arithmetic_zero
 #print axioms HasseCounting.Stack.SampleSweep.Clock.arithmetic_small
 #print axioms HasseCounting.Stack.SampleSweep.Clock.visit_positive
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_arithmetic_root
