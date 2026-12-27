@@ -376,12 +376,15 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableStore \
         URMStreamWriter \
         URMStreamBlock \
+        URMStreamChildGroups \
         URMStreamPairs \
+        URMStreamChildPairs \
         URMStreamTrials \
         URMStreamCodes \
         URMStreamEdges \
         URMStreamNode \
         URMForestProducer \
+        URMTableChildPrice \
         URMStreamTree \
         URMStreamWordNode \
         URMStreamWordBatch \
