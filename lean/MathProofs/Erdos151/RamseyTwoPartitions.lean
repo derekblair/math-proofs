@@ -55,6 +55,18 @@ theorem partition_contacts (h : Rows A L) (small : ∀ x, (L x).card ≤ 3)
   rw [full] at eq edges
   omega
 
+theorem triple_space (L : Point → Label) :
+    (triples L).card + (blank L).card + (once L).card ≤ 34 := by
+  have := card_le_card (show triples L ⊆ univ \ (blank L ∪ once L) from by
+    intro x i
+    refine mem_sdiff.mpr ⟨mem_univ _,?_⟩
+    have three := mem_triple.mp i
+    simp [blank,mem_once,three])
+  have sep : Disjoint (blank L) (once L) := (disjoint_union_left.mp (Frozen.parts L).2).1
+  have eq := card_sdiff_add_card_eq_card (subset_univ (blank L ∪ once L))
+  rw [card_univ,Fintype.card_fin,card_union_of_disjoint sep] at eq
+  omega
+
 theorem no_eight127 (h : Rows A L) (m : mass A univ = 254) (floor : 39 ≤ ∑ x, (L x).card)
     (excess : (∑ x, (L x).card) + 2*(blank L).card + (once L).card = 76) : False := by
   have p := paired127 h m excess
@@ -62,14 +74,7 @@ theorem no_eight127 (h : Rows A L) (m : mass A univ = 254) (floor : 39 ≤ ∑ x
   have := (side_cover h full p.hit).bound h k.three j.three
   have := partition_contacts h p.small (side_cover h full p.hit) k j dis full
   have := p.size
-  have := card_le_card (show triples L ⊆ univ \ (blank L ∪ once L) from by
-    intro x i
-    refine mem_sdiff.mpr ⟨mem_univ _,?_⟩
-    have three := mem_triple.mp i
-    simp [blank,mem_once,three])
-  have sep : Disjoint (blank L) (once L) := (disjoint_union_left.mp (Frozen.parts L).2).1
-  rw [card_sdiff_of_subset (subset_univ _),card_univ,Fintype.card_fin,
-    card_union_of_disjoint sep,p.size] at this
+  have := triple_space L
   have := side_budget h (T := triples L)
     (fun _ i => by rw [mem_triple.mp i] <;> decide) (by omega) (by omega)
   omega

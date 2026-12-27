@@ -17,8 +17,11 @@ private theorem side_line (h : Rows A L) (big : ∀ x ∈ T, 2 ≤ (L x).card) (
     mass A (blank L) + a * (once L).card + links A (blank L) T ≤
       (blank L).card * 8 + 6 * b := by
   have cap := blank_contact_budget h big
-  have cost := sum_le_sum (s := univ) fun i _ => line i
-  simp_rw [links_flip A (blank L)] at cost
+  have each (i : Fin 6) (_ : i ∈ univ) :
+      a * (group L i).card ≤ links A (group L i) (blank L) + b := by
+    rw [links_flip]
+    exact line i
+  have cost := sum_le_sum each
   rw [← mul_sum,← Frozen.private_total,sum_add_distrib,← links_groups (group_partition L),
     sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at cost
   omega

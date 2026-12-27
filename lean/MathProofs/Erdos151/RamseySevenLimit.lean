@@ -74,14 +74,8 @@ theorem seven_limit (h : Rows A L) (m : mass A univ = 252)
   by_cases full : (∑ x, (L x).card) = 44
   · exact .inl full
   have high : 32 ≤ 2*(blank L).card + (once L).card := by omega
-  have size := card_le_card (show triples L ⊆ univ \ (blank L ∪ once L) from by
-    intro x i
-    refine mem_sdiff.mpr ⟨mem_univ _,?_⟩
-    have three := mem_triple.mp i
-    simp [blank,mem_once,three])
-  have sep : Disjoint (blank L) (once L) := (disjoint_union_left.mp (Frozen.parts L).2).1
-  rw [card_sdiff_of_subset (subset_univ _),card_univ,Fintype.card_fin,
-    card_union_of_disjoint sep,p.size] at size
+  have := triple_space L
+  have := p.size
   obtain ⟨few,eq⟩ := tight_side_budget h (T := triples L)
     (fun _ i => by rw [mem_triple.mp i] <;> decide) (by omega) high
   have := eq (p.contacts h high few)

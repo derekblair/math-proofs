@@ -13,6 +13,7 @@ open Frozen
 variable {A : SimpleGraph Point} {L : Point → Label} {K J : Label} {x : Point}
 
 theorem side_small (K : Label) (one : (L x).card ≤ 1) : OnSide (L x) K := by
+  unfold OnSide
   by_cases yes : L x ⊆ K
   · exact .inl yes
   obtain ⟨a,m,out⟩ := not_subset.mp yes
@@ -20,6 +21,7 @@ theorem side_small (K : Label) (one : (L x).card ≤ 1) : OnSide (L x) K := by
 
 theorem side_opposite (h : Rows A L) {y : Point} (e : A.Adj x y)
     (i : y ∈ block L K) : OnSide (L x) K := by
+  unfold OnSide
   have dis := disjoint_left.mp (h.apart _ _ e)
   rcases mem_block.mp i with l|r
   · exact .inr fun a m => mem_other.mpr fun n => dis m (by rw [l]; exact n)

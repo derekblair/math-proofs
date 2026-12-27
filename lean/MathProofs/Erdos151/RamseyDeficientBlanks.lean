@@ -27,10 +27,11 @@ theorem deficient39 (long : ∀ a, 6 ≤ (row L a).card)
   have := (of_layer (residual_of_layer ok) ok).singleton_count
   exact no_ten_doubles long ok upper s t (by omega)
 
-def SparseAfterDeficientBlanks : Prop :=
-  SparseWithMass fun m t p s =>
-    ((fortyPass m t p s ∧ (m = 252 → s = 40 → 2*t+p ≤ 31)) ∧ (6 ≤ t → 40 ≤ s)) ∧
-    (m ≤ 256 → s = 39 → (m ≤ 254 → t = 4 → p ≤ 23) ∧ (t = 5 → 20 ≤ p ∧ p ≤ 21))
+def deficientPass (m t p s : ℕ) : Prop :=
+  ((fortyPass m t p s ∧ (m = 252 → s = 40 → 2*t+p ≤ 31)) ∧ (6 ≤ t → 40 ≤ s)) ∧
+  (m ≤ 256 → s = 39 → (m ≤ 254 → t = 4 → p ≤ 23) ∧ (t = 5 → 20 ≤ p ∧ p ≤ 21))
+
+def SparseAfterDeficientBlanks : Prop := SparseWithMass deficientPass
 
 set_option synthInstance.maxSize 2048 in
 theorem SparseAfterDeficientBlanks.reduce (test : SparseAfterDeficientBlanks) :

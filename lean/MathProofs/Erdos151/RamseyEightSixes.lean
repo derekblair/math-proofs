@@ -56,7 +56,9 @@ theorem eight_sixes (h : Rows A L) (m : mass A univ = 252)
     rw [card_erase_of_mem i,eight,size] <;> omega
   rw [erased]
   have at_v := mass_erase A i
-  rw [two v i,count] at at_v
+  have same : @Finset.erase (Fin 34) (fun a b => Classical.propDecidable (a = b))
+      (sixes A) v = (sixes A).erase v := by ext; simp only [mem_erase]
+  rw [same,two v i,count] at at_v
   refine ⟨by omega,?_⟩
   intro x d
   have := h.degree x
