@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 45 is PARTIAL and UNVERIFIED.** The [draft](#tranche-45-drafts) constructs a numerical packet from an anonymous tape and bounds its size. The machine time bound for generating one instruction block remains open. The four earlier repairs in CountOutput and SlotCorrect are present [by inspection](../../VERIFY-196.md#tranche-45). The build, axiom audit and kernel replay await bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 45. The 56-page [PDF](paper.pdf) is the coordinator's tranche 42 render at `498db6e48144`. A new render is pending.
+**Tranche 46 is PARTIAL and UNVERIFIED.** The [draft](#tranche-46-drafts) gives a machine time bound for generating each instruction block and derives four bounds for supplied directed expressions. [Inspection and finite checks](../../VERIFY-196.md#tranche-46) cover the earlier repairs and the numerical algorithm. Lean verification awaits bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 46. The [PDF](paper.pdf) remains the coordinator's 56-page tranche 42 render at `498db6e48144`. A fresh render is pending.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 45 draft) | `8cd18efcf90b4b39adf24c1b0e69c5e980cefa7d9f590bd590711d425e6f8625` |
+| [paper.tex](paper.tex) (tranche 46 draft) | `28283ff5167f8041bd710d4a975394ac7325397bc101d6669eda58171e4e7ab9` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 27 December 2026, tranche 45 draft, math-proofs PR \#196},
+  note = {Preprint, 27 December 2026, tranche 46 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -287,6 +287,14 @@ The [remaining hypothesis](../../lean/MathProofs/HasseJump/SlotSyntaxCompiler.le
 
 In a union of two subexpressions the children may use identical colours. The [reverse scan](../../lean/MathProofs/HasseJump/SlotBanks.lean) labels the children with different bits. The [forward scan](../../lean/MathProofs/HasseJump/SlotCompile.lean) can then regenerate each child's row addresses from its occupied colours and the length of the program before that child wrote its block. The program stores a value and its negative for every row. Every product refers to previously written values on a valid tape.
 
-For palette bound $r$, write $R=(2r+1)^{2r}2^{2r}$ and $J=(4r+1)^{4r}$. With $n$ singleton leaves, each node contributes at most $2R(n+1)$ lines. The [packet size](../../lean/MathProofs/HasseJump/SlotCompilerCost.lean) is polynomial in the coded input size plus $R+J$. The [time bound](../../lean/MathProofs/HasseJump/SlotCompilerTime.lean) assumes that one instruction can produce its block in time and output size polynomial in its request size plus $R+J$. The local enumeration algorithm is written only. The Lean definition uses classical finite sets.
+For palette bound $r$, write $R=(2r+1)^{2r}2^{2r}$ and $J=(4r+1)^{4r}$. With $n$ singleton leaves, each node contributes at most $2R(n+1)$ lines. The [packet size](../../lean/MathProofs/HasseJump/SlotCompilerCost.lean) is polynomial in the coded input size plus $R+J$. The [time bound](../../lean/MathProofs/HasseJump/SlotCompilerTime.lean) assumes that one instruction can produce its block in time and output size polynomial in its request size plus $R+J$. At tranche 45 the local enumeration algorithm had only a written argument. The Lean specification uses classical finite sets.
 
 The output counts distinct feasible required subsets by size. For a sink with two incoming covers, requiring the incoming slot gives two choices of a singleton. Forbidding that slot leaves only the empty subset. The [finite replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-45-replay) checks both possibilities. See the [proof map](../../lean/docs/hasse-jump.md#tranche-45-drafts) and [verification record](../../VERIFY-196.md#tranche-45).
+
+## Tranche 46 drafts
+
+On two tokens there are three possible rank vectors, $(0,0)$, $(0,1)$ and $(1,0)$. Each token carries a free bit, giving twelve rows at each degree. The [numerical catalogue](../../lean/MathProofs/HasseJump/SlotDigits.lean) accepts a rank exactly when it counts the distinct smaller ranks in the vector. The same test generates the joint orders without free bits. Distinct joint orders can contribute the same signed product. Each occurrence counts.
+
+For $g(r)=(2r+1)^{2r}2^{2r}+(4r+1)^{4r}$, the [local bound](../../lean/MathProofs/HasseJump/SlotRulesTime.lean) charges time and output size polynomial in the request size plus $g(r)$. The draft constructs the padding it uses. On a supplied directed $k$-expression for the covers, the [anonymous calculation](../../lean/MathProofs/HasseJump/SlotExpressionTime.lean) produces the histogram and jump number using $g(k)$. Conditioned counts, ranking or unranking, and optimal vertex recovery use $g(k+2)$ for the private leaves. Recovery also requires the order matrix and a valid optimal index.
+
+The machine statements use the existing cost model. The semantic specification retains classical choices. The input includes the expression, and the indices distinguish feasible required subsets even when one subset has several realizing extensions. Expression finding and the costs of converting other input formats remain open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-46-drafts), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-46-replay) and [verification record](../../VERIFY-196.md#tranche-46).
