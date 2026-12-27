@@ -26,6 +26,33 @@ def Blocked (gs : Family) (k d t : ℕ) : Prop :=
 
 variable {k d t b : ℕ} {g xs : List ℕ} {gs : Family} {grow : Bool}
 
+/-- Restrict only the outermost iteration of within. Both charging
+conventions use the same full test of every surviving tuple. -/
+def budgetChunk (g : List ℕ) (k d t : ℕ) (grow : Bool) (lo hi : ℕ) :=
+  let pool := (choices g grow).map (charged g k grow)
+  let first := pool.filter fun x => decide (lo ≤ x.bits ∧ (hi = 0 ∨ x.bits < hi))
+  (first.flatMap fun x =>
+    if (d+1)*x.size ≤ t then
+      (within d (t-x.size) (pool.filter (follows x))).map (x.bits :: ·)
+    else []).filter (respects g k)
+
+theorem empty_budget_chunk {lo hi : ℕ} (ok : budgetChunk g k d t grow lo hi = []) :
+    Between (survivors g k (d+1) t grow) (fun _ => False) lo hi := by
+  intro ys m left right
+  unfold survivors at m
+  obtain ⟨mem,pass⟩ := List.mem_filter.mp m
+  rw [within,List.mem_flatMap] at mem
+  obtain ⟨a,i,tail⟩ := mem
+  suffices hit : ys ∈ budgetChunk g k d t grow lo hi by
+    rw [ok] at hit
+    exact List.not_mem_nil hit
+  unfold budgetChunk
+  refine List.mem_filter.mpr ⟨List.mem_flatMap.mpr ⟨a,?_,tail⟩,pass⟩
+  split at tail
+  · obtain ⟨_,_,rfl⟩ := List.mem_map.mp tail
+    exact List.mem_filter.mpr ⟨i,decide_eq_true ⟨left,right⟩⟩
+  exact (List.not_mem_nil tail).elim
+
 theorem Blocked.cons (empty : survivors g k d t grow = [])
     (rest : Blocked gs k d t) : Blocked (g :: gs) k d t := by
   intro a u
