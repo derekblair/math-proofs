@@ -56,15 +56,17 @@ theorem incoming_visits (X : R) (t : Tree b) :
 
 /-- Every raw occurrence, including each duplicate, comes from
 a visit. No visit can emit more than one record. -/
-theorem nodeCost_visits (m : ℕ) (t : Tree b) :
-    nodeCost m t ≤ localVisits (base m : Word m) t * gateLimit b := by
+theorem emissions_visits (m : ℕ) (t : Tree b) :
+    (rawStates m t).length ≤ localVisits (base m : Word m) t := by
   let X := (base m : Word m)
   have len := congrArg List.length (incoming_labels X t)
   simp only [mapKeys,List.length_map] at len
-  have count : (rawStates m t).length ≤ localVisits X t := by
-    rw [rawStates,List.length_map,len]
-    exact incoming_visits X t
-  exact (nodeCost_rows m t).trans (Nat.mul_le_mul_right _ count)
+  rw [rawStates,List.length_map,len]
+  exact incoming_visits X t
+
+theorem nodeCost_visits (m : ℕ) (t : Tree b) :
+    nodeCost m t ≤ localVisits (base m : Word m) t * gateLimit b :=
+  (nodeCost_rows m t).trans (Nat.mul_le_mul_right _ (emissions_visits m t))
 
 theorem total_visits (m : ℕ) (t : Tree b) :
     total (nodeCost m) t ≤ total (localVisits (base m : Word m)) t * gateLimit b := by
@@ -86,5 +88,6 @@ theorem total_visits (m : ℕ) (t : Tree b) :
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.bind_visits
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.incoming_visits
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.emissions_visits
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.nodeCost_visits
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.Raw.total_visits

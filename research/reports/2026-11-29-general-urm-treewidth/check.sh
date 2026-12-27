@@ -387,6 +387,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStreamNode \
         URMForestProducer \
         URMTableChildPrice \
+        URMTableTagPrice \
         URMStreamTree \
         URMStreamWordNode \
         URMStreamWordBatch \
