@@ -145,6 +145,11 @@ class Overlay:
         stats.update(initializations=1, initialized=i, init_fee=fee)
         return mem
 
+    def programs(self, stats):
+        """Stream one instruction iterator per pair into the shared store."""
+        for tree in self.trees:
+            yield emit(tree, self.base)
+
     def sweep(self, rows, q, bits, mem, stats, ripple=False):
         assert 2 <= q <= 1 << bits
         minus = retreat(bits+1, q)
@@ -164,10 +169,12 @@ class Overlay:
         add, mul = 2*(bits+1), 4*(bits+1)*bits
         writes = reads = pops = literals = total = columns = extra = 0
         access = 1  # Final pair test
-        for tree in self.trees:
+        e = 0
+        for program in self.programs(stats):
+            e += 1
             code, frame = object(), object()
             i = 0
-            for op, j, a, b in emit(tree, self.base):
+            for op, j, a, b in program:
                 u = 0
                 if op == 'const':
                     assert a in (0, 1, -1)
@@ -223,7 +230,6 @@ class Overlay:
                 pops += 1
                 access += 6*reg+port
             assert not any(adj[self.base:])
-        e = len(self.trees)
         assert writes == reads == pops == self.length
         assert extra == reads*(2*port+width+2)+e*2*port
         assert access == reads*(9*reg+2*port+2*(width+1))+e*(reg+width+3)+1
