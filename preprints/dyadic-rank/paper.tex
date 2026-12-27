@@ -8805,4 +8805,189 @@ storage, template generation and decoding, full control
 and wiring. The fast rank-dependent bound and end-to-end
 bit time remain open.
 \endgroup
+
+\page{Measuring the two packed lengths}
+\begingroup\small
+To avoid relocating either packed array of Section 169,
+traverse the index once more when a job survives.
+This is useful
+when a caller has two arrays to lend and needs to know
+whether they will suffice before either one is changed.
+
+\head{One traversal with three possible consumers.}
+Keep the index and linked scratch of Sections 161--168.
+At a retained endpoint the head supplies a length $l$
+and a pointer $i$. A consumer receives the pair, the
+node array, $l$ and $i$. A fold on jobs specifies the result. To use the common traversal, prove that whenever
+the chain from $i$ spells $s$ and $l=|s|$, consuming
+that head agrees with the fold step for $s$.
+The traversal clears the head after the step. It clears
+rejected heads too. At $p=0$ it feeds the step an empty
+list for each ordered pair of distinct vertices.
+
+The growing writer of Section 169 satisfies this rule by
+the chain lemma. The two new consumers are a counter and
+a writer for fixed arrays. For each consumer, induction
+over touched endpoints and then sources gives the same
+ordered sequence of jobs, the same three discovery
+counts and a reusable scratch state
+(\code{Port.agrees}, \code{dispatch\_spec}).
+
+\head{The counter.}
+Put $g=\lceil\log_2(n+1)\rceil$, $h=2g$ and $L=3g$.
+Start words of widths $h,L$ at zero. On a retained head
+add one to the first and $l$ to the second. The pointer
+is unused. The gather still writes nodes. This first
+consumer issues no node reads.
+
+After a prefix of $k$ jobs the two words are $k$ and
+the sum of their lengths. Both are bounded by the final
+counts $e,U$, which fit by Section 145. Thus both adders
+give the exact next values at every step. The resulting
+request is $(e,U)$, also for $p=0$ where it is
+$(n(n-1),0)$ (\code{count\_spec}, \code{measure\_spec}).
+\endgroup
+
+\page{Checking a loan and writing in place}
+\begingroup\small
+Suppose two arrays have $H<2^h$ header slots and
+$A<2^L$ image slots. They may contain arbitrary old
+values of the respective types. Compare each available
+length with the corresponding request, using the carry
+test of Section 65. Return failure before writing either
+array exactly when $H<e$ or $A<U$. Each required slot
+stores one word in this layout. Thus the request is least
+in each component (\code{fits\_iff}, \code{least},
+\code{load\_none\_iff}).
+
+\head{Replay.}
+On success reset the two output cursors. If $e=0$,
+return with peak zero. Otherwise traverse the same index
+again with the node and endpoint arrays returned by the
+first pass. Its cleared heads satisfy the starting
+condition. Only the live prefixes of each row can be read.
+
+For each retained head, write the images successively
+as the links are followed. Then write the packed pair
+and exclusive image end at the next header address.
+Compare the running peak with $l+1$, computed once
+from the head. Each store advances its cursor by one.
+At every cut, including inside a chain, the prefix agrees
+with the compact output and every slot from the cursor
+onward agrees with the original loan. The next store
+has room because the final lengths fit. Consequently the
+tails starting at $e,U$ are unchanged. The prime reader
+stops at $e$ and has the same result and charge for
+every template and incoming store (\code{Prefix.store},
+\code{output\_spec}, \code{tails}, \code{passTo\_eq}).
+
+\head{Space.}
+Count the whole loan. It uses the occupied $g(5e+U)$
+bits plus $g(5(H-e)+A-U)$ spare bits. Alternatively
+request exactly $e,U$ fresh slots and fill them with
+the zero pair and end, and vertex zero, respectively.
+For $n=0$ use two empty arrays. These lengths always
+pass. At $p>0$ the fresh sweep fits Section 163's
+allowance with the logical destination replaced by
+actual arrays of the same sizes (\code{fresh\_space},
+\code{sweep\_space}). No old block coexists with either
+array during this write.
+\endgroup
+
+\page{Charging the extra traversal}
+\begingroup\small
+Let $d$ be the distinct arc count, $W$ the two-step
+walk count, $c$ the accepted insertions and $t$ the
+total touched endpoints over all sources. Put
+$b=\lceil\log_2(n+2)\rceil$,
+$q=\max(g,\lceil\log_2(p+1)\rceil)$ and
+$V=g+1+n(2g+1)$ for a vertex loop.
+
+\head{What happens twice?}
+When $e>0$ and $p>0$ the additional scan costs
+\begin{align*}
+ J={}&1+V+n(4g+2)+(n+2d+W)(7g+2)\\
+     &{}+W(2g+4)+c(17g+4)+t(15g+q+7).
+\end{align*}
+Each row resets the two scratch cursors and pays for
+the arity branch and last failed endpoint decrement.
+There are $n+d$ interval openings with final tests and
+$d+W$ successful key steps. Both cost $7g+2$ apiece.
+The last three terms pay for visit tests, insertions,
+and the endpoint scan with head tests and clearing.
+Both passes use the first pass's counts. Building the
+index, sizing and initializing scratch, reading the
+retained chains and packing the arrays occur only once.
+For $e>0$ and $p=0$ use instead
+$J=1+V+n(1+V+n(g+1))$. Set $J=0$ whenever $e=0$.
+
+\head{The other changes to Section 168.}
+Allow $h+L$ each for zeroing the counters, comparing
+capacities and resetting the two output cursors.
+Add two branches and $h+1$ for the replay test.
+Charge $h+L$ per retained pair for the two counts and
+$b$ for the peak addition. Remove the former $b$ per
+image. The extra charge $F$ and credit $C$ are
+\[
+ F=17g+3+e(5g+b)+J,\qquad C=bU.
+\]
+A loan already available costs zero to supply. For fresh
+arrays add $P$ for testing $n>0$, two requests, two
+retirements and the filling transfers,
+\[
+ P=g+5+e(7g+1)+U(4g+1)
+\]
+(\code{scan\_eq}, \code{bill\_eq}, \code{packing\_eq},
+\code{provision\_eq}). These charges concern successful runs.
+\endgroup
+
+\page{When does exact reservation save work?}
+\begingroup\small
+Let $S$ denote the signed charge of Section 168.
+For the fresh arrays the signed charge $T$ satisfies
+\[
+                 T+C=S+F+P .
+\]
+The identity holds in both branches of the compilation
+guard. With an empty directory it reduces to
+$T=S+18g+8$. For a loan omit $P$. Under Section 128's
+hypotheses the pin values, role sums and dense output
+agree. Both the previous packing credit and $C$ apply
+through dense readback. For $p>0$ bound $F+P$ by
+substituting the raw length for $d$, $W$ for $c,t,U$,
+and $\lfloor W/p\rfloor$ for $e$, including in the
+replay test (\code{reservedProfile\_balance},
+\code{reservedLimit\_degree}, \code{writeReserved\_spec}).
+
+\head{A comparison at the same baseline.}
+Fresh reservation costs at most the growing writer of
+Section 172 exactly when $F+P\le R_*+C$
+(\code{reserved\_vs\_growth}). The table gives charges
+above $S$ at $n=15$, $p=1$. The second graph has all
+arcs, including loops, supplied twice.
+\[
+\begin{array}{lrrrrr}
+ &e&U&F-C&F+P-C&R_*\\
+\hline
+ \text{Directed cycle}&15&15&4\,907&5\,606&2\,964\\
+ \text{All arcs twice}&210&2\,730&375\,437&427\,946&399\,890
+\end{array}
+\]
+On the second input exact reservation used $15\,120$
+bits against $21\,480$ retained by growth. With a loan
+the extra traversal paid for itself. With fresh arrays
+the initial fills reversed that comparison.
+
+A bounded check on $1\,627$ streams found $3\,250$
+successful loans, $800$ rejections one slot short and
+$1\,220$ empty streams. Direct enumeration matched 168
+signed entries and 42 role sums on smaller examples.
+
+Sections 173--176 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. The loan assumes available arrays.
+Fresh requests and retirements remain primitives.
+General allocation, accounting storage, template generation
+and decoding, complete control and wiring, fast rank-dependent
+bounds and end-to-end bit time remain open.
+\endgroup
 \end{document}
