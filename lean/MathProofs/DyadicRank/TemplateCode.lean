@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.TemplateShape
+import MathProofs.DyadicRank.TemplateBuffer
 
 /-! Lower a shape to single instructions and non-nested loops.
 Each loop owns the zero initializing its sum and the addition ending
@@ -53,19 +54,16 @@ theorem rowCode_eq (step : S → Op J → S) (f : I → J) (u : Formula I) (s : 
 
 abbrev InputId (n p : ℕ) := Role p × Fin n
 
-/-- Store the images in emission order once, before the size survey. -/
-def turn (j : Job n) : Job n := (j.1,j.2.reverse)
-
 def iteration (step : S → Op (InputId n p) → S) (s : ℕ) (body : List (Op (Fin p)))
     (w : S) (a : Fin n) : S :=
   let v := body.foldl (fun z op => step z (resolve (middle a) op)) w
   step v (.join s false)
 
-def execute (step : S → Op (InputId n p) → S) (j : Job n) (w : S) : Block p → S
-  | .fixed op => step w (resolve (endpoint j) op)
-  | .loop s body => j.2.foldl (iteration step s body) (step w (.lit s 0))
+def execute (step : S → Op (InputId n p) → S) (j : Parcel n) (w : S) : Block p → S
+  | .fixed op => step w (resolve (endpoint j.1) op)
+  | .loop s body => (readImages (iteration step s body) j.2 (step w (.lit s 0))).1
 
-def stream (step : S → Op (InputId n p) → S) (code : List (Block p)) (j : Job n) (w : S) :=
+def stream (step : S → Op (InputId n p) → S) (code : List (Block p)) (j : Parcel n) (w : S) :=
   code.foldl (execute step j) w
 
 theorem loop_eq (step : S → Op (InputId n p) → S) (u : Formula (Fin p))
@@ -84,7 +82,9 @@ theorem lower_eq (step : S → Op (InputId n p) → S) (j : Job n)
   unfold stream
   induction f generalizing s w with
   | lit | endpoint => rfl
-  | scan u => exact loop_eq step u j.2 s w
+  | scan u =>
+    simp only [lower,List.foldl_cons,List.foldl_nil,execute,readImages_spec,turn,
+      reversePush_list,loop_eq,expandJob]
   | join m f g hf hg =>
     simp only [lower,List.foldl_append,hf,hg,expandJob,visit,
       List.foldl_cons,List.foldl_nil,execute,resolve]

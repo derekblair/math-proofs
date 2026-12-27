@@ -7,7 +7,8 @@ the position and the accumulated charge. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Template
 open Tape (Formula)
-open Tape.Formula Tape.Ram Arena
+open Tape.Formula Tape.Ram
+open Arena (Word narrow)
 variable {I : Type} [Fintype I] {n p b k L : ℕ}
 
 def send (neg : Word b) (w : Writer (File I k) b L) : Op I → Writer (File I k) b L
@@ -26,7 +27,7 @@ theorem visit_send (neg : Word b) (f : Formula I) (s : ℕ) (w : Writer (File I 
   | lit | leaf => rfl
   | node m a c ha hc => simp only [visit,ha,hc,send,generate]
 
-def writeJob (neg : Word b) (L k : ℕ) (code : List (Block p)) (j : Job n)
+def writeJob (neg : Word b) (L k : ℕ) (code : List (Block p)) (j : Parcel n)
     (m : Store (File (InputId n p) k) b) :=
   let w : Writer (File (InputId n p) k) b L := ⟨m,narrow L 0,0⟩
   sealProgram (stream (send neg) code j w)
@@ -47,7 +48,7 @@ theorem writeJob_spec (neg : Word b) (L k p : ℕ) (j : Job n)
   rw [writeJob_eq]
   exact assemble_spec neg L k (build p j) m hc hs
 
-def runJob (q L : ℕ) (neg : Word b) (code : List (Block p)) (j : Job n)
+def runJob (q L : ℕ) (neg : Word b) (code : List (Block p)) (j : Parcel n)
     (s : Work (InputId n p) k b) :=
   playLoaded q L s (writeJob neg L k code j s.mem)
 

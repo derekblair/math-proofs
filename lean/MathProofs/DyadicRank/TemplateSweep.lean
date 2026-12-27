@@ -18,7 +18,7 @@ theorem runJobs_eq (q L : ℕ) (neg : Word b) (js : List (Job n)) (s : Work (Inp
   | cons j js ih =>
     simp only [List.map_cons,runParts,runJob_eq,ih]
 
-def sweepJobs (b : ℕ) (code : List (Block p)) (js : List (Job n)) : PairSweep n p b :=
+def sweepJobs (b : ℕ) (code : List (Block p)) (js : List (Parcel n)) : PairSweep n p b :=
   fun q x m =>
     let z := prepareMinus b q
     let u := runParts (runJob q (stackWidth n p) z.1 code) js (beginRun x m)

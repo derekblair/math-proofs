@@ -8,16 +8,16 @@ namespace DyadicRank.Sieve.Pinned.Discovery.Template
 open Route (Input)
 variable {n p : ℕ}
 
-def imageTotal (js : List (Job n)) := (js.map fun j => j.2.length).sum
-def jobSpace (js : List (Job n)) := js.length + imageTotal js
+def imageTotal (js : List (Parcel n)) := (js.map fun j => j.2.size).sum
+def jobSpace (js : List (Parcel n)) := js.length + imageTotal js
 
-def instructions (code : List (Block p)) (js : List (Job n)) :=
+def instructions (code : List (Block p)) (js : List (Parcel n)) :=
   (js.map fun j => stream count code j 0).sum
 
-def reads (code : List (Block p)) (js : List (Job n)) :=
+def reads (code : List (Block p)) (js : List (Parcel n)) :=
   js.length + instructions code js + loops code * jobSpace js
 
-theorem instructions_eq (code : List (Block p)) (js : List (Job n)) :
+theorem instructions_eq (code : List (Block p)) (js : List (Parcel n)) :
     instructions code js = code.length*js.length + slope code*imageTotal js := by
   unfold instructions imageTotal
   induction js with
@@ -27,7 +27,7 @@ theorem instructions_eq (code : List (Block p)) (js : List (Job n)) :
       List.map_cons,List.sum_cons,Nat.mul_succ,Nat.mul_add]
     omega
 
-theorem reads_le (code : List (Block p)) (js : List (Job n)) :
+theorem reads_le (code : List (Block p)) (js : List (Parcel n)) :
     reads code js ≤ js.length + 2*instructions code js := by
   obtain ⟨hl,hr⟩ := loops_le code
   have h := Nat.add_le_add (Nat.mul_le_mul_right js.length hl)
@@ -35,9 +35,10 @@ theorem reads_le (code : List (Block p)) (js : List (Job n)) :
   rw [reads,jobSpace,Nat.mul_add,instructions_eq]
   omega
 
-theorem jobSpace_turn (js : List (Job n)) : jobSpace (js.map turn) = jobSpace js := by
+theorem jobSpace_turn (js : List (Job n)) : jobSpace (js.map turn) =
+    js.length + (js.map fun j => j.2.length).sum := by
   simp only [jobSpace,imageTotal,List.length_map,List.map_map,Function.comp_def,turn,
-    List.length_reverse]
+    reversePush_size]
 
 theorem instructions_turn (p : ℕ) (js : List (Job n)) :
     instructions (program p) (js.map turn) = ((trees p js).map Tape.Formula.size).sum := by
@@ -56,18 +57,17 @@ def payloadSize (N : Input n) (p : ℕ) :=
   if p = 0 then (eligible N p).card else volume N p
 
 theorem Covers.space_eq (h : Covers N p js) : jobSpace (js.map turn) = payloadSize N p := by
-  rw [jobSpace_turn,jobSpace,h.count,payloadSize]
+  rw [jobSpace_turn,h.count,payloadSize]
   by_cases hp : p = 0
   · rw [if_pos hp]
-    have he : imageTotal js = ∑ _t ∈ eligible N p, (0 : ℕ) := by
-      unfold imageTotal
+    have he : (js.map fun j => j.2.length).sum = ∑ _t ∈ eligible N p, (0 : ℕ) := by
       refine h.sum _ _ ?_
       intro j hj
       have hz := (h.data j hj).2
       rw [if_pos hp] at hz
       rw [hz,List.length_nil]
     rw [he,Finset.sum_const_zero,add_zero]
-  · rw [if_neg hp,imageTotal,h.image_count (Nat.pos_of_ne_zero hp),volume,
+  · rw [if_neg hp,h.image_count (Nat.pos_of_ne_zero hp),volume,
       Finset.sum_add_distrib,Finset.sum_const,Nat.nsmul_eq_mul,mul_one,add_comm]
 
 theorem Covers.instructions (h : Covers N p js) :

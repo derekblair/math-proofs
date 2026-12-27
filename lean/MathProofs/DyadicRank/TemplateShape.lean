@@ -14,8 +14,8 @@ inductive Shape (p : ℕ) where
   | scan (row : Formula (Fin p))
   | join (mul : Bool) (left right : Shape p)
 
-def endpoint (j : Job n) (side : Bool) : Role p × Fin n :=
-  (.inl side,if side then j.1.2 else j.1.1)
+def endpoint (j : Key n) (side : Bool) : Role p × Fin n :=
+  (.inl side,if side then j.2 else j.1)
 
 def middle (a : Fin n) (i : Fin p) : Role p × Fin n := (.inr i,a)
 
@@ -29,7 +29,7 @@ def atVertex (u : Formula (Fin p)) (a : Fin n) : Expr n p := substRow (middle a)
 /-- Expansion is used only to compare with the tree specification. -/
 def expandJob (j : Job n) : Shape p → Expr n p
   | .lit z => .lit z
-  | .endpoint b => .leaf (endpoint j b)
+  | .endpoint b => .leaf (endpoint j.1 b)
   | .scan u => collect (atVertex u) j.2
   | .join m f g => .node m (expandJob j f) (expandJob j g)
 

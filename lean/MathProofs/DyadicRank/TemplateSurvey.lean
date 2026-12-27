@@ -6,7 +6,8 @@ instruction and frame array. No addresses need encoding at this stage. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Template
 open Tape (Formula)
-open Tape.Ram Arena
+open Tape.Ram
+open Arena (Word narrow)
 open Route (Input)
 variable {I : Type} {n p L : ℕ}
 
@@ -18,7 +19,7 @@ theorem visit_pulse (f : Formula I) (s : ℕ) (u : Word L × ℕ) :
   | lit | leaf => rfl
   | node m a b ha hb => simp only [visit,ha,hb,pulse,countOps]
 
-def survey (L : ℕ) (code : List (Block p)) : List (Job n) → Word L × ℕ
+def survey (L : ℕ) (code : List (Block p)) : List (Parcel n) → Word L × ℕ
   | [] => (narrow L 0,1)
   | j::js =>
     let u := survey L code js
@@ -33,7 +34,7 @@ theorem survey_eq (L p : ℕ) (js : List (Job n)) :
   | cons j js ih =>
     rw [List.map_cons,List.map_cons,survey,measureParts,ih,program_eq,visit_pulse]
 
-def provisionJobs (b : ℕ) (code : List (Block p)) (js : List (Job n)) :=
+def provisionJobs (b : ℕ) (code : List (Block p)) (js : List (Parcel n)) :=
   let u := survey (stackWidth n p) code js
   let v := newStore (PairFile n p) b u.1
   (v.1,u.2+v.2)

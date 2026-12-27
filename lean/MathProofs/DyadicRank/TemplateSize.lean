@@ -48,8 +48,8 @@ theorem iteration_count (s : ℕ) (body : List (Op (Fin p))) (w : ℕ) (a : Fin 
   rw [iteration,h]
   exact Nat.add_assoc _ _ _
 
-theorem block_count (b : Block p) (j : Job n) (w : ℕ) :
-    execute count j w b = w+1+weight b*j.2.length := by
+theorem block_count (b : Block p) (j : Parcel n) (w : ℕ) :
+    execute count j w b = w+1+weight b*j.2.size := by
   cases b with
   | fixed op => simp only [execute,count,weight,zero_mul,add_zero]
   | loop s body =>
@@ -60,10 +60,10 @@ theorem block_count (b : Block p) (j : Job n) (w : ℕ) :
       | cons a xs ih =>
         rw [List.foldl_cons,iteration_count,ih,List.length_cons,Nat.mul_succ]
         omega
-    simp only [execute,h,count,weight]
+    simp [execute,readImages_spec,h,count,weight]
 
-theorem stream_count (code : List (Block p)) (j : Job n) (w : ℕ) :
-    stream count code j w = w+code.length+slope code*j.2.length := by
+theorem stream_count (code : List (Block p)) (j : Parcel n) (w : ℕ) :
+    stream count code j w = w+code.length+slope code*j.2.size := by
   unfold stream slope
   induction code generalizing w with
   | nil => simp
@@ -75,7 +75,7 @@ theorem stream_count (code : List (Block p)) (j : Job n) (w : ℕ) :
 theorem build_size (p : ℕ) (j : Job n) :
     (build p j).size = (program p).length + slope (program p)*j.2.length := by
   have h := program_eq count j (p := p) 0
-  simp only [stream_count,visit_count,turn,List.length_reverse,zero_add] at h
+  simp only [stream_count,visit_count,turn,reversePush_size,zero_add] at h
   exact h.symm
 
 theorem build_le (p : ℕ) (j : Job n) (hd : j.2.Nodup) :
