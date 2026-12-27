@@ -15,12 +15,12 @@ theorem Seven127.double_limit (p : Seven127 A L) (many : 2 ≤ (twice L).card)
     (two : (L x).card = 2) (miss : ¬ (neighborsIn A (triples L) x).Nonempty) :
     (∑ z, (L z).card) ≤ 46 := by
   by_contra! large
-  obtain ⟨own,all⟩ := p.exhaust x miss
+  obtain ⟨own,all⟩ := p.exhaust two.ge miss
   have hit (z) (hi : 2 ≤ (L z).card) (ne : x ≠ z) :
       ∃ w ∈ neighborsIn A (triples L) z, w ≠ x := by
     have pos : (neighborsIn A (triples L) z).Nonempty := by
       by_contra no
-      have e := (p.exhaust z no).2 x ne (double_spare p.rows two)
+      have e := (p.exhaust hi no).2 x ne (double_spare p.rows two)
       have pay (w) (i : w ∈ neighborsIn A univ z) :
           spare A L w ≤ if w = x then 1 else 0 := by
         by_cases eq : w = x

@@ -10,10 +10,10 @@ open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label} {x y : Point}
 
-theorem Seven127.all_others (p : Seven127 A L)
+theorem Seven127.all_others (p : Seven127 A L) (big : 2 ≤ (L x).card)
     (miss : ¬ (neighborsIn A (triples L) x).Nonempty) (j : y ∈ twice L)
     (ne : x ≠ y) : A.Adj x y :=
-  (p.exhaust x miss).2 y ne.symm (double_spare p.rows (mem_filter.mp j).2)
+  (p.exhaust big miss).2 y ne.symm (double_spare p.rows (mem_filter.mp j).2)
 
 theorem Seven127.leaf_double (p : Seven127 A L) (many : 3 ≤ (twice L).card)
     (i : x ∈ triples L) (one : (neighborsIn A (triples L) x).card = 1) :
@@ -34,6 +34,6 @@ theorem Seven127.leaf_double (p : Seven127 A L) (many : 3 ≤ (twice L).card)
 theorem Seven127.unique (p : Seven127 A L) (many : 3 ≤ (twice L).card) (big : 2 ≤ (L x).card)
     (miss : ¬ (neighborsIn A (triples L) x).Nonempty)
     (large : 2 ≤ (L y).card) (no : ¬ (neighborsIn A (triples L) y).Nonempty) : x = y := by
-  exact unique_miss p.rows p.small (fun _ m j n => p.all_others m j n) many big miss large no
+  exact unique_miss p.rows p.small (fun h m j n => p.all_others h m j n) many big miss large no
 
 end Erdos151.MarkSums.TripleBlocks

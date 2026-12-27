@@ -22,7 +22,7 @@ theorem Seven127.budget (p : Seven127 A L) : (∑ z, spare A L z) = 4 := by
   rw [p.edge,p.size] at this
   omega
 
-theorem Seven127.exhaust (p : Seven127 A L) (x : Point)
+theorem Seven127.exhaust (p : Seven127 A L) (big : 2 ≤ (L x).card)
     (miss : ¬ (neighborsIn A (triples L) x).Nonempty) :
     spare A L x + (L x).card = 3 ∧
       ∀ y ≠ x, 0 < spare A L y → A.Adj x y := by
@@ -49,7 +49,7 @@ theorem Seven127.second (p : Seven127 A L) (i : x ∈ triples L)
     (miss : ¬ (neighborsIn A (triples L) x).Nonempty) (two : (L y).card = 2) :
     A.Adj x y ∧ 2 ≤ (neighborsIn A (triples L) y).card := by
   have k := mem_triple.mp i
-  obtain ⟨own,all⟩ := p.exhaust x miss
+  obtain ⟨own,all⟩ := p.exhaust (x := x) (by omega) miss
   have ne : y ≠ x := by rintro rfl; omega
   have e := all y ne (double_spare p.rows two)
   have zero : (∑ z ∈ neighborsIn A univ y, spare A L z) = 0 := by
