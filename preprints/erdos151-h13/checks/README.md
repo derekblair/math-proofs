@@ -1,6 +1,6 @@
 # Independent finite checks
 
-Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques), the [tranche 45 checks](#two-low-degrees-and-vertex-restoration), the [tranche 46 checks](#cut-tables-and-block-restoration), the [tranche 47 checks](#screened-cuts-and-eight-blanks), the [tranche 48 checks](#walks-and-singleton-counts), the [tranche 49 checks](#degree-deficits-and-triple-contacts), the [tranche 50 checks](#intervals-and-the-126-edge-floor), the [tranche 51 checks](#four-pockets-and-the-order-22-minimum), the [tranche 52 checks](#numbering-batches-and-eight-blanks), the [tranche 53 checks](#opposite-cuts-and-forty-incidences), the [tranche 54 checks](#adjacent-leaves-and-five-triples), the [tranche 56 checks](#four-units-and-opposite-marks) and the [tranche 57 checks](#two-triples-and-seven-doubles). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
+Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques), the [tranche 45 checks](#two-low-degrees-and-vertex-restoration), the [tranche 46 checks](#cut-tables-and-block-restoration), the [tranche 47 checks](#screened-cuts-and-eight-blanks), the [tranche 48 checks](#walks-and-singleton-counts), the [tranche 49 checks](#degree-deficits-and-triple-contacts), the [tranche 50 checks](#intervals-and-the-126-edge-floor), the [tranche 51 checks](#four-pockets-and-the-order-22-minimum), the [tranche 52 checks](#numbering-batches-and-eight-blanks), the [tranche 53 checks](#opposite-cuts-and-forty-incidences), the [tranche 54 checks](#adjacent-leaves-and-five-triples), the [tranche 56 checks](#four-units-and-opposite-marks), the [tranche 57 checks](#two-triples-and-seven-doubles) and the [tranche 58 checks](#six-blanks-force-forty-incidences). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
@@ -711,3 +711,29 @@ Run `python3 -IB two_triples.py` here with assertions enabled. The [replay](two_
 | 3 | 2 | 9 | 46 | 50 |
 
 The census starts from [rounded.py](rounded.py) and the [complementary cases](complementary_triples.py), applying the later 126-edge restrictions. It asserts removal of exactly (6,19,39) at each of 127, 128, 129 and 130 edges. The source counts become 449, 429, 325, 209 and 98, totaling 1,510. With the external [eight-blank exclusions](eight_private.py) the counts are 444, 422, 320, 207 and 98, totaling 1,491. These are necessary conditions. See the [verification record](../../../VERIFY-179.md#tranche-57-2026-12-27) for replay results.
+
+## Six blanks force forty incidences
+
+Run `python3 -IB six_floor.py` here with assertions enabled. The [replay](six_floor.py) checks [§§298–305](../paper.md) without supplying data to Lean.
+
+* For 17 and 18 singleton labels, it tries 150 and 135 choices of a sorted group profile and two mark positions. The smallest ordered weight required by a repeated pair is 47 and 48 respectively, before degree charges.
+* It checks the slack in the outside count at each internal degree from zero to seven. With one triple it tries every internal degree at both allowed ambient degrees. The minimum excess over 290 is four at degree five and eighteen at degree six.
+* For distinct double labels it checks the walk count in all 64 neighborhoods at each of the fifteen possible centers. It also uses an independent edge bound. Every two disjoint pairs belong to exactly one perfect matching of the six marks. In a matching with k selected pairs there are at most max(0,k − 1) edges, since three edges would form a triangle. The sum over matchings bounds the edge count. The triple, if present, can be fixed by permuting the marks.
+
+| Doubles | Label sets | Edge bound on doubles | Weight bound by matchings | Weight bound by walks | Required |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 11 | 1,365 | 19 | 38 | 38 | 44 |
+| 9 | 5,005 | 14 | 40 | 42 | 44 |
+
+The census compares the cases remaining after [rounded.py](rounded.py) and later restrictions with a direct application of the scalar formulas to the same [initial inventory](count_triples.py). The two sets agree at each edge count. At 126 edges §273 already forces forty incidences. At each of 127–130 edges exactly (6,17,39) and (6,18,39) disappear.
+
+| Edges | Before | After | With [external exclusions](eight_private.py) |
+| ---: | ---: | ---: | ---: |
+| 126 | 449 | 449 | 444 |
+| 127 | 429 | 427 | 420 |
+| 128 | 325 | 323 | 318 |
+| 129 | 209 | 207 | 205 |
+| 130 | 98 | 96 | 96 |
+| Total | 1,510 | 1,502 | 1,483 |
+
+The counts give necessary conditions only. See the [verification record](../../../VERIFY-179.md#tranche-58-2026-12-27) for the replay results and pending Lean audit.

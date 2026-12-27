@@ -2,6 +2,28 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 53](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 58 · PARTIAL · Lean UNVERIFIED
+
+[Sections 298–305](../../preprints/erdos151-h13/paper.md) show that every passing long layer with six or more blanks needs at least forty incidences. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. The [verification record](../../VERIFY-179.md#tranche-58-2026-12-27) lists the pending bakkie checks. Both PDFs still cover §273.
+
+### Four Lean hypotheses after tranche 58
+
+[RamseySixFloor](../MathProofs/Erdos151/RamseySixFloor.lean) gives `Erdos151.bound_from_six_floor` for K₄-free hosts of order at least 63 satisfying H13. All four hypotheses and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches in §255 with the three-pocket inequality supplied. |
+| 126–130, long | `MarkSums.SparseAfterSixFloor` | 1,502 scalar combinations in source, 1,483 with the external eight-blank exclusions. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Eleven units of positive weight
+
+1. [RamseySixBlanks39](../MathProofs/Erdos151/RamseySixBlanks39.lean) supplies `six_ledger` and the previous bound on singleton labels. The ordered weight is at least 44. [RamseyRepeatCharge](../MathProofs/Erdos151/RamseyRepeatCharge.lean) retains the private count p in `repeat_cost`. A repeated double requires weight at least 30 + p before degree charges.
+2. For distinct doubles, [RamseyPairFrequency](../MathProofs/Erdos151/RamseyPairFrequency.lean) bounds the number of ordered pairs of disjoint labels by counting common marks. [RamseyPairWalks](../MathProofs/Erdos151/RamseyPairWalks.lean) pairs up complementary labels in a neighborhood. [RamseyDistinctDoubles](../MathProofs/Erdos151/RamseyDistinctDoubles.lean) counts these walks and edges together. For d doubles of ordered mass m, it gives 3m + 7d ≤ d² + 72. With nine distinct doubles and one triple the resulting ordered weight bound is 42. The separate matching replay gives 40.
+3. For repetitions, [RamseyInternalReserve](../MathProofs/Erdos151/RamseyInternalReserve.lean) keeps the ambient degree deficit of each neighbor and the slack at internal degrees below four. [RamseyOneTripleSide](../MathProofs/Erdos151/RamseyOneTripleSide.lean) applies the sum at a triple and its neighbors.
+4. [RamseyElevenWeight](../MathProofs/Erdos151/RamseyElevenWeight.lean) handles eleven doubles or nine doubles with one triple. `MarkSums.long40_of_six` combines this with the earlier bounds at seven and eight blanks. `SparseAfterSixFloor.reduce` supplies the stronger condition to the previous test. The [replay](../../preprints/erdos151-h13/checks/README.md#six-blanks-force-forty-incidences) checks the arithmetic independently.
+
 ## Tranche 57 · PARTIAL · Lean UNVERIFIED
 
 [Sections 290–297](../../preprints/erdos151-h13/paper.md) prove that six blanks and 39 incidences force at most eighteen private vertices in a passing long layer. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs still cover §273. The [verification record](../../VERIFY-179.md#tranche-57-2026-12-27) lists the pending bakkie checks.
