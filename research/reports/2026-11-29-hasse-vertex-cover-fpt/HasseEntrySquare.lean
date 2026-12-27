@@ -40,8 +40,8 @@ theorem entry_square (I : Input) (h : (Exec.core I).length = 0)
   have ticks := congrArg (fun z => z.1.1) meter
   simp only [Nat.zero_add] at ticks
   obtain ⟨pc, stacks, _⟩ := Replay.scan_steps front (Replay.meter f) (0, a) _ rfl
+  rw [callCells_eq I d] at stacks
   have live := congrArg Option.isSome pc
-  exact ⟨ticks, live,
-    stacks, Replay.walk_pause full bound (Replay.meter f) (0, a)⟩
+  exact ⟨ticks, live, stacks, Replay.walk_pause full bound (Replay.meter f) (0, a)⟩
 
 end HasseCounting.Stack.SampleSweep.Segment

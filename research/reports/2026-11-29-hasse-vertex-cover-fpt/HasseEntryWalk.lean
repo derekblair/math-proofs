@@ -37,7 +37,6 @@ theorem walk_entry (I : Input) (f : PairedWatch A) (a : A) :
   obtain ⟨ticks, stop, stacks, steps⟩ := Replay.metered_steps tail f a
   change (walkEntry I f a).1.1 = pairedTicks I - n at ticks
   refine ⟨⟨n, front, by rw [ticks, Nat.sub_add_cancel le]⟩, stop, stacks, ?_⟩
-  dsimp only
   rw [ticks]
   exact steps
 

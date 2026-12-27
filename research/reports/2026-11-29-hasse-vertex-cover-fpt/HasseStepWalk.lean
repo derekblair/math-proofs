@@ -6,7 +6,7 @@ namespace HasseCounting.Stack.Replay
 
 variable {K L A : Type} [DecidableEq K] {P : Program K L}
 
-def Stops (P : Program K L) (pc : Option L) (v : Cells K) : Prop :=
+abbrev Stops (P : Program K L) (pc : Option L) (v : Cells K) : Prop :=
   ∃ n, ∃ t, Trace P pc (store v) none t n
 
 private theorem next_stops {i : L} {v : Cells K} (h : Stops P (some i) v) :
@@ -56,7 +56,8 @@ theorem walk_scan {pc : Option L} {v : Cells K} {t : Store K} {n : ℕ}
           show store (issue (P i) v).2 = u from congrArg Prod.snd e]
         exact tail
       rw [walk, scan]
-      exact ih rest _
+      apply ih (pc := (issue (P i) v).1) (v := (issue (P i) v).2)
+      exact rest
 
 /-- The result includes the entire final store. Equality of the
 accumulators holds for every observer, including order-sensitive ones. -/

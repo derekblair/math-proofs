@@ -56,6 +56,7 @@ theorem first_visit (I : Input) :
     rw [cuts] at idx sums ok
     have order : Loop.indices I = j :: ds.map Cut.index := idx.symm
     rw [order] at sums
+    simp only [List.map_cons] at sums
     have zero : x = 0 := by
       have head : x = Loop.subtotal I j := (List.cons.inj sums).1
       exact head.trans (first_subtotal I j _ order)
