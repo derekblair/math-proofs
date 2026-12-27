@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[PDF from tranche 39](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[PDF from tranche 40](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 40 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-40-drafts) minimizes the internal score window and bounds the cost of producing its rows and flags from binary input. The coordinator's tranche 39 build cleared the reported `CountTerms` and `ExtremaTable` errors. Its only reported failure was in [RankCache](../../lean/MathProofs/HasseJump/RankCache.lean). The [replacement proof](../../VERIFY-196.md#tranche-40) awaits a fresh build, axiom audit and kernel replay on bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 40. The tracked 49-page [PDF](paper.pdf) is the coordinator's tranche 39 render at `15a1e68fd49b`. A new render is pending.
+**Tranche 41 is PARTIAL and UNVERIFIED.** The [new draft](#tranche-41-drafts) constructs the full signed program and bounds the time for score queries from the coded order and weights. The coordinator reports that the earlier RankCache error cleared. The [two new failures](../../VERIFY-196.md#tranche-41) in CountDistinct and ExtremaSides have source repairs awaiting a fresh build, axiom audit and kernel replay on bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 41. The 52-page [PDF](paper.pdf) is the coordinator's tranche 40 render at `6f36414a4bec`. The new render is pending.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,8 +68,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 40 draft) | `0b8c48b9362813d1cb4cb4c5e9733804e3540b40c6bdda4e4157145e74369cf9` |
-| [paper.pdf](paper.pdf) (tranche 39) | `822a2995cab6867688b59095f686c7e55f08da142d977f67199cb34cfeb59905` |
+| [paper.tex](paper.tex) (tranche 41 draft) | `8fcfe9b1112aa19965b04b7de549371cfa167465e70bb83a258e4927b0223072` |
+| [paper.pdf](paper.pdf) (tranche 40) | `f0a5b0b61590965e66424a5db787a9fd31b5b9556a6400c6b8e2345898eb638f` |
 
 ## Citation
 
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 27 December 2026, tranche 40 draft, math-proofs PR \#196},
+  note = {Preprint, 27 December 2026, tranche 41 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -249,4 +249,14 @@ Changing the weights of noncovers preserves the scores of all feasible required 
 
 The [binary generator](../../lean/MathProofs/HasseJump/CountSparseRun.lean) keeps a pair of words per signed score. Since every unprocessed row offers zero, each partial list has at most the final number $h$ of distinct scores. The [ordered list](../../lean/MathProofs/HasseJump/CountScoreOrder.lean) takes polynomial time in $n+|W|+h$ for signed input $W$. For requests $Z$, [preparing the ordered rows and root flags](../../lean/MathProofs/HasseJump/CountCatalogTime.lean) on the automatic schedule takes at most $C((w+2)^{73(w+1)}(n+|W|+h+|Z|+1))^e$ steps in the draft, with encoded sizes for $W,Z$ and Hasse treewidth $w$.
 
-The remaining cost proof concerns emission and assembly of the full signed arithmetic program. The bound for queries from raw input is conditional on that step. See the [proof map](../../lean/docs/hasse-jump.md#tranche-40-drafts), [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-40-replays) and [checks](../../VERIFY-196.md#tranche-40-checks).
+This stage left emission and assembly of the full signed arithmetic program as a hypothesis for the cost bound. See the [proof map](../../lean/docs/hasse-jump.md#tranche-40-drafts), [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-40-replays) and [checks](../../VERIFY-196.md#tranche-40-checks).
+
+## Tranche 41 drafts
+
+**PARTIAL and UNVERIFIED.** On a two-element chain with cover weight $-2$, the requests $(-2,0,-2,1)$ give counts $(1,1,1,0)$. Requiring the cover changes the counts to $(1,0,1,0)$. The [full compiler](../../lean/MathProofs/HasseJump/CountWindowEmission.lean) checks comparisons, tied degrees, state bits and signed weight at each tip. It tests the sum of the child scores at a fork, then reuses the earlier state and sign calculation on the matching pair. Every row retains both addresses even when its sum is empty.
+
+The [query draft](../../lean/MathProofs/HasseJump/CountWindowQuery.lean) bounds the time from binary input through packet construction and a prefix histogram, ranking or recovery by
+$$C\big((w+2)^{73(w+1)}(n+|W|+h+|Z|+|u|+1)\big)^e.$$
+Here $w$ is Hasse treewidth, $W$ is the signed binary input, $Z$ is the list of score requests, and $u$ is the query argument. The parameter $h$ counts distinct scores of cover subsets with at most one arc leaving each vertex. The [spectrum](../../lean/MathProofs/HasseJump/CountWindowSpectrum.lean) returns these scores in order with their counts and needs no request list. A zero count is possible. The list can be exponentially long. Counts and indices refer to distinct feasible required subsets, each of which can have multiple realizing extensions.
+
+See the [proof map](../../lean/docs/hasse-jump.md#tranche-41-drafts), [finite replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-41-replay) and [checks](../../VERIFY-196.md#tranche-41-checks).
