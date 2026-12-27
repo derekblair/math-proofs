@@ -1027,6 +1027,15 @@ zeroes. Insertion places the new pin before the old occurrences.
 A join uses the left then right occurrence blocks. The active
 coordinates name every pin exactly once.
 
+For each group the producer [writes and reads](URMCodeSource.lean)
+the untagged child row once. For a join it concatenates the two
+rows, left first. Given their dimensions the split and all field
+offsets are fixed. A [single fetch](URMCodePayload.lean) supplies
+the activity bits to the writer and the child fields to every
+admission test. A child with $m$ occurrences contributes
+$2b+m+(b+3m)d$ bits in each direction on reached rows. Call the
+sum over the children $U$.
+
 The [counter](URMCodeClock.lean) counts the enable bits once to
 get the largest digit. From all zeroes, emit a padded array and
 advance the registers from right to left. A [blank](URMCodeWheel.lean)
@@ -1043,8 +1052,9 @@ completely blank layout. The trace proves termination without
 supplying a step count to the writer.
 
 The [filter](URMCodeFilter.lean) reads the marker and
-[fetches the payload](URMCodePacket.lean) once. The [pin wires](URMCodeWires.lean)
-carry the original words to the tests. On success the filter copies
+[fetches the proposal](URMCodePacket.lean) once. All positions
+feed the [admission circuits](URMCodeGates.lean), even the blanks.
+On success the filter copies
 the entire padded record. On failure it writes nothing. It ends
 the second stream with a zero even when every test fails. The
 [compact reader](URMCodePassing.lean) uses the [range proof](URMCodeBounded.lean)
@@ -1053,18 +1063,27 @@ it goes. Neither loop needs an input length or a record count.
 Even a zero-width record consumes a marker. Reading either stream
 preserves any suffix.
 
-The [rank test](URMCodeDensity.lean) counts strictly smaller pins
-with multiplicity and compares each result with the proposed
-digit. The [restriction tests](URMCodeRestriction.lean) compare
-all ordered pairs with the corresponding masked child orders.
-At joins they also require identical activity and disjoint
-coverage. The [two filtered lists](URMCodeAdmission.lean) agree
-with the reference lists position by position. This matters when
-two codes produce the same destination.
+The [rank test](URMCodePadded.lean) counts strictly smaller enabled
+words with multiplicity at every target. A [guard](URMCodeMasked.lean)
+accepts disabled targets unconditionally. The [child tests](URMCodeSides.lean)
+compare every ordered pair of padded positions. The child's own
+mask controls the old comparison. The first child's mask guards
+both axes of the result, including for the right child. Joins
+also require identical activity and disjoint coverage. Admission gate
+prices now depend only on dimensions. Neither test constructs a list
+of the active positions.
+
+For encoded children a proposal passes exactly when its live
+words represent [a unique admitted code](URMCodeAccepted.lean).
+This holds even for nonzero padding. The writer pads with zero,
+and the [two filtered lists](URMCodeAdmission.lean) agree with the
+reference lists position by position, including distinct codes
+that lead to the same destination.
 
 With $p$ pins in $h$ positions and $d$ bits per register,
 $N=(p+1)^p$ proposals cost $5hd+Nh(10d+6)$ generation gates.
-If $M$ pass, the two streams move $(N+M)(hd+1)+2$ bits each way.
+If $M$ pass, the child record and the two streams move
+$U+(N+M)(hd+1)+2$ bits each way.
 The [sweep](URMCodeSweep.lean) also counts $N+1$ phase tests,
 $N+1$ raw markers, $N$ admission decisions and $M+1$ final markers.
 The [allowance](URMCodeAllowance.lean) is seven control observations
@@ -1162,8 +1181,10 @@ gate, transfer and control totals for both walks. The [signed report](SIGNED-COU
 gives the formulas.
 
 The full bit-time proof remains written only. The model assumes
-fixed pin positions and free wiring and fan-out. Open costs include
-implementing lists and call stacks, other loops and branches,
+known row dimensions, available child fields and free wiring and
+fan-out. Open costs include locating child rows in storage,
+dispatching on dimensions, implementing lists and call stacks,
+other loops and branches,
 routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
@@ -1187,20 +1208,25 @@ combinations, nine final carries at maximum digits and 567
 framing cases with 1,323 pass patterns and suffixes. Across
 7,936 padded vectors, the wire test recovered all 315 fixed
 points and rejected every vector outside the digit alphabet.
+A further 638 vectors included 462 with nonzero padding.
+All 66,641 child tests agreed with the integer reference.
+The child reader preserved the suffix in 378 checks.
 The audit compared 12,447 proposals with the Cartesian product
 and the passing lists with gap insertion and two-chain merging.
 It recovered all thirteen weak merges of two ordered
 pairs below one shared label. In the [combined replay](urm-trial-audit.py)
 on 13 trees, 461 of 38,541 proposals passed. The two streams used
-964,659 and 10,453 bits respectively in each direction. The
-355 sweeps required 117,149 control observations per order.
+964,659 and 10,453 bits respectively in each direction. The 570
+child rows added 14,426 bits each way for a total of 989,538
+reads and as many writes. The 355 sweeps required 117,149 control
+observations per order.
 The other 1,805 groups used none for these loops. In 96 insertion
 groups array order differed from the older Python gap order.
 Both orders were checked through linking. The table pass used
 81,978 key comparisons in array order and 81,990 in gap order.
-Each run of 2,160 groups used 126,765,525 gates. Counting the
+Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission
-75,455,983 and trials 40,906,753. The trials included 11,989,791
+131,967,490 and trials 40,906,753. The trials included 11,989,791
 compression gates.
 All 26 failed forest tests cleared nonempty retained masks.
 The total includes work on 1,673 scans discarded by matching guards.

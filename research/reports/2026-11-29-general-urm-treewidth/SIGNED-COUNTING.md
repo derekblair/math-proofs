@@ -1367,6 +1367,24 @@ digits. At an insertion it continues with the new pin and the
 old occurrences. At a join it continues with the left and right
 occurrence blocks. Each pin has a unique inverse address.
 
+At the start of each group [emit and fetch](URMCodeSource.lean)
+one untagged child record. For a join concatenate both rows
+before the fetch. In [row order](URMKeyBitsRow.lean) a child
+with $m$ occurrences supplies two $b$-bit masks, $m$ pairs of
+endpoint words, $m$ selection flags and $b+m$ rank words.
+On reached states the width is $d$ because the private and
+occurrence counts are each at most $3b$. Thus a child costs
+
+$$
+W_b(m)=2b+m+(b+3m)d\le W_*=5b+10bd
+$$
+
+bits in each direction. Let $U$ be the sum of the one or two
+widths. The fetch recovers every bit and leaves any suffix
+intact. The [payload projections](URMCodePayload.lean) use the
+given dimensions to recover the left activity mask for generation
+and to supply both tests with the original fields.
+
 The [counter](URMCodeClock.lean) starts with the bag activity
 bits followed by constant enables. A $d$-bit adder adds the
 enable at each position into a running count. The resulting
@@ -1410,33 +1428,47 @@ words. Removing a marker strictly decreases the length and
 fetching the words cannot increase it. The lengths used to
 prove termination are absent from both loop inputs.
 
-For each pin, [fixed wiring](URMCodeWires.lean) selects the word
-at its inverse address. The [fixed point test](URMCodeDensity.lean)
-appends a high zero to that little-endian word and compares it
-with the count of strictly smaller pins. For example $(0,0,2)$
-is fixed. The [child test](URMCodeRestriction.lean) checks every
-ordered pair on its $l$ pins. Two carry comparisons, masking the
-old comparison, XOR and complement, and the inner AND cost
-$6(d+1)+6d+2+2+1$ per pair. The outer AND costs one per pin.
-All reached child words have width $d$ since each child has
-at most $3b$ private positions and $3b$ occurrences. The prices are
+For the [rank test](URMCodePadded.lean) keep all $h$ words.
+At each target count strictly smaller enabled sources. By the
+[address bijection](URMCodeMasked.lean) this counts each pin
+once, even among ties. Compare the count to the fetched word
+extended by a high zero. Complement the target enable and OR
+with equality before the running AND. For example the live
+digits $(0,0,2)$ pass, independently of any blank words.
+
+The [child test](URMCodeSides.lean) compares all ordered pairs
+of its $l$ padded positions, including the diagonal. The common
+bag comes first. Skip the new pin at insertion or the other
+occurrence block at a join. Two carry comparisons, masking by
+the tested child's own activity, XOR and complement cost
+$6(d+1)+(6d+2)+2$ per pair. Guard each column result before
+the inner conjunction and each row result before the outer
+conjunction. Use the first child's activity for both axes and
+both children. Each guard with its AND costs three gates. Thus
 
 $$
 \begin{aligned}
-A_d(p)&=p(pC_d+2(d+1)+2),\\
-H_d(l)&=l(l(12d+11)+1).
+A_d(h)&=h(hC_d+2(d+1)+4),\\
+H_d(l)&=l(l(12d+13)+3).
 \end{aligned}
 $$
 
 Charge $5hd+N_p h(10d+6)$ for generation. For each of the $N_p$
-proposals charge $A_d(p)+H_d(l)+1$ for insertion or
-$5b+A_d(p)+H_d(l)+H_d(r)+3$ for a join with $r$ right pins.
-The latter uses the left activity mask for both pin sets. Each
-slot costs five gates to check agreement and exclude double
-coverage, including the running AND. An incompatible pair still
-pays for all tests. [Admission](URMCodeAdmission.lean) gives
-exactly the reference lists in order by retaining every passing
-position. Equal trial outputs are still charged separately.
+proposals charge $A_d(h)+H_d(l)+1$ for insertion or
+$5b+A_d(h)+H_d(l)+H_d(r)+3$ for a join with $r$ padded right
+positions. At each slot five gates check agreement and exclude
+double coverage, including the running AND. The [prices](URMCodeGates.lean)
+hold on all input bits, even with incompatible rows.
+
+For encoded children [acceptance](URMCodeAccepted.lean) means
+that exactly one admitted code has the given live words.
+Indeed each passing digit equals a lower count and hence fits
+the alphabet. Its unsigned value determines the unique digit,
+and the child tests give the required restrictions. Conversely
+agreement on live words suffices because the guards exclude all
+other positions. The actual writer pads with zero. Thus
+[admission](URMCodeAdmission.lean) gives exactly the reference
+lists in order. Equal trial outputs are still charged separately.
 
 On each successful test the [sweep](URMCodeSweep.lean) copies the
 complete record to a second stream, including padding. It writes
@@ -1450,8 +1482,8 @@ needs no remainder, and its $d$-bit representation is the original
 word. Membership is restored in the same traversal. The final
 reader also leaves any following suffix untouched.
 
-With $M$ passing positions the streams cost $(N_p+M)(hd+1)+2$
-writes and as many reads, including both terminators even for
+With $M$ passing positions the child record and the two streams
+cost $U+(N_p+M)(hd+1)+2$ writes and as many reads, including both terminators even for
 $M=0$. Separately charge one unit to branch on a bit already
 produced or read. In order, the phase flag, raw marker, test
 result and compact marker contribute
@@ -1505,25 +1537,29 @@ charge every forget, both edge decisions and all admissible joins.
 The full unfiltered code space pays for the mask count even
 when no proposal passes. Each stream in each direction uses at
 most $N_p(V_*d+2)$ bits since $M\le N_p$ and $N_p\ge 1$.
+Writing and reading the child record adds $2U\le 4W_*$ transfers
+once per group.
 
 [Summing over the tables](URMForestAcross.lean) preserves order
 and multiplicity. [Forest.build_bound](URMForestProducer.lean)
 bounds the extra gates by visits times $\Gamma_b+\Xi_b$,
-stream transfers by visits times $4(V_*d+2)$ and code loop
-decisions by seven times visits. Leaves, forgets and edge
+child and stream transfers by visits times $4W_*+4(V_*d+2)$
+and code loop decisions by seven times visits. Leaves, forgets and edge
 groups contribute zero to the last two counters.
 [Forest.prepare_bounds](URMForestInput.lean) carries all three
 estimates to the named input and preserves the earlier result
 and [solver laws](URMForestSolver.lean). An initial solve and
 either walk pay at most $D2^A(\Gamma_b+\Xi_b)$ extra gates,
-$4D2^A(V_*d+2)$ transfers and $7D2^A$ decisions once. All three per-visit prices are polynomial
-in $b$. The per-visit allowance in `Forest.uniform_scans`
+$D2^A(4W_*+4(V_*d+2))$ transfers and $7D2^A$ decisions once.
+All three per-visit prices are polynomial in $b$.
+The per-visit allowance in `Forest.uniform_scans`
 and the actual three totals in [Forest.uniform_metered](URMForestUniform.lean)
 therefore fit $(L+B+2)^k2^{(k+270)b(\ell+1)}$ for a common $k$.
 
-A unit per visit remains. The counts assume fixed positions,
-the child row fields and enables, free constants and wiring.
-Open costs include lists, call stacks, other branches and recursion bounds,
+A unit per visit remains. The counts assume known dimensions,
+available row fields, free constants and wiring. Open costs
+include locating rows, dispatching on dimensions, implementing
+lists and call stacks, other branches and recursion bounds,
 routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only.
@@ -1561,17 +1597,25 @@ combinations with keep patterns preserved the suffix and copied
 the expected bits. A separate wire test covered 7,936 vectors
 over 81 mask and width combinations, including 6,411 vectors
 outside the digit alphabet. It accepted the expected 315 fixed
-points. In 311 groups
-the tests compared all 12,447 proposals with the product and
+points. On 638 further vectors, 462 with nonzero padding,
+the rank tests agreed with the live-word oracle. All 66,641
+child tests agreed, including 58,133 with conflicting masks.
+Six child record fixtures and 63 suffixes gave 378 fetches,
+567 rows and 9,639 bits each way. In 311 groups the tests compared all 12,447 proposals with the product and
 the passing codes with independent gaps and merged orders.
-The two streams used 271,841 and 1,970 bits each way and
-the three loops inspected 38,394 control bits.
+The two streams used 271,841 and 1,970 bits each way.
+The 604 child rows added 7,401 bits each way for a total of
+281,212. Admission cost 38,909,158 gates and the three loops
+inspected 38,394 control bits.
 A synthetic join below a shared label admitted
 all thirteen weak merges of two ordered pairs, in a different
 order from the recursive insertion reference. The [combined replay](urm-trial-audit.py)
 tested 38,541 proposals in 140 insertion and 215 join groups.
 Each run wrote and read 964,659 raw and 10,453 filtered bits.
 These include 40,178 raw and 732 filtered padding words.
+The 355 fetches covered 570 child rows and added 3,050 bits
+for insertions and 11,376 for joins each way. Each direction
+therefore used 989,538 bits.
 There were 178 empty admission lists. Each order used 38,896
 phase tests, 38,896 raw markers, 38,541 admission decisions
 and 816 compact markers, totaling 117,149 control observations.
@@ -1582,10 +1626,11 @@ The older order used 81,990.
 
 Each replay exercised 424 admitted insertions, 800 forgets, 1,976
 edge decisions and 37 admitted join codes. All 2,160 groups met
-their visit bounds. The 126,765,525 gates comprise 33,935 for
+their visit bounds. The 183,277,032 gates comprise 33,935 for
 counting the enables, 10,368,854 for advancing the registers,
-75,455,983 for admission and 40,906,753 for trials, including
-4,145 gates for the initial masks, 9,588,460 for command generation,
+131,967,490 for admission and 40,906,753 for trials. Admission
+included 40,178 disabled targets and 453,368 pairs with at least
+one disabled endpoint. The trials included 4,145 gates for the initial masks, 9,588,460 for command generation,
 2,397,186 for updates and 11,377,032 for gathering. The formula
 and allowance checks covered 66,436 dimension triples. Of 2,813
 scans, 26 failed the selected-loss test, clearing nonempty retained
