@@ -1,4 +1,5 @@
 import URMStreamFields
+import URMStreamTagLink
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
 open Linker Linker.Template Dense Sequential
@@ -11,7 +12,7 @@ def linkNode (b : ℕ) : ℕ → List Bool → Buffer w h n m → Checked (Outpu
   | _k+1, false::_::s, buf =>
     let u := (repeated (rawReader b)).get s
     let x := (repeated (seedReader w n m)).get u.out.rest
-    let z := Linker.node buf u.out.value (x.out.value.map (startTask h))
+    let z := TableTape.Tags.linkRows buf u.out.value (x.out.value.map (startTask h))
     ⟨⟨z,x.out.rest,u.out.reads+x.out.reads+2⟩,u.tests+x.tests+2,
       Nat.add_le_add_right (Nat.add_le_add u.small x.small) 2⟩
   | k+1, true::false::s, buf =>
@@ -19,7 +20,7 @@ def linkNode (b : ℕ) : ℕ → List Bool → Buffer w h n m → Checked (Outpu
     let u := (repeated (rawReader b)).get a.out.rest
     let x := (repeated (repeated (seedReader w n m))).get u.out.rest
     let child := a.out.value
-    let z := Linker.node child.value.buf u.out.value (unary child.value.rows x.out.value)
+    let z := TableTape.Tags.linkRows child.value.buf u.out.value (unary child.value.rows x.out.value)
     ⟨⟨chargeEarlier child.gates z,x.out.rest,a.out.reads+u.out.reads+x.out.reads+2⟩,
       a.tests+u.tests+x.tests+2,
       Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add a.small u.small) x.small) 2⟩
@@ -30,13 +31,13 @@ def linkNode (b : ℕ) : ℕ → List Bool → Buffer w h n m → Checked (Outpu
     let x := (repeated (repeated (repeated (seedReader w n m)))).get u.out.rest
     let l := a.out.value
     let r := d.out.value
-    let z := Linker.node r.value.buf u.out.value (binary l.value.rows r.value.rows x.out.value)
+    let z := TableTape.Tags.linkRows r.value.buf u.out.value (binary l.value.rows r.value.rows x.out.value)
     ⟨⟨chargeEarlier (l.gates+r.gates) z,x.out.rest,
         a.out.reads+d.out.reads+u.out.reads+x.out.reads+2⟩,
       a.tests+d.tests+u.tests+x.tests+2,
       Nat.add_le_add_right (Nat.add_le_add
         (Nat.add_le_add (Nat.add_le_add a.small d.small) u.small) x.small) 2⟩
-  | _, s, buf => ⟨⟨Linker.node (b := b) buf [] [],s,0⟩,0,le_rfl⟩
+  | _, s, buf => ⟨⟨TableTape.Tags.linkRows (b := b) buf [] [],s,0⟩,0,le_rfl⟩
 
 theorem linkNode_eq (b k : ℕ) (s : List Bool) (buf : Buffer w h n m) :
     (linkNode b k s buf).out =
@@ -52,7 +53,7 @@ theorem linkNode_eq (b k : ℕ) (s : List Bool) (buf : Buffer w h n m) :
       | nil => cases a <;> rfl
       | cons d s =>
         cases a <;> cases d <;>
-          simp only [linkNode,ih,Reader.agrees,parse,assemble]
+          simp only [linkNode,TableTape.Tags.linkRows_eq,ih,Reader.agrees,parse,assemble]
 
 theorem linkNode_prefix {b : ℕ} (data : Script b w n m) (k : ℕ) (le : Template.depth data ≤ k)
     (tail : List Bool) (buf : Buffer w h n m) :

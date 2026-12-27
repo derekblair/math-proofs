@@ -7,15 +7,18 @@ variable {V : Type} {b w h n m : ℕ}
 
 /-- A payload and a task travel together. The outer counter counts
 key gates. Register work is accumulated inside the shared buffer. -/
-def foldBits (s : Buffer w h n m) :
+def foldWith (keyBits : Payload b → Output (List Bool)) (s : Buffer w h n m) :
     List (Payload b × Task w h n m) → Output (Pool w h n m)
   | [] => ⟨⟨s,[]⟩,0⟩
   | (u,j)::xs =>
-    let a := foldBits s xs
+    let a := foldWith keyBits s xs
     let z := perform a.value.buf j
-    let k := render u
+    let k := keyBits u
     let d := placeBits z.1 k.value z.2 a.value.rows
     ⟨d.value,a.gates+k.gates+d.gates⟩
+
+def foldBits (s : Buffer w h n m) (xs : List (Payload b × Task w h n m)) :=
+  foldWith render s xs
 
 def inputsOf (h n : ℕ) (p : BitField (Sym2 V) w) (xs : Jobs (Payload b) V m) :=
   xs.map fun z => (z.1,taskOf h n p z.2)
@@ -24,6 +27,7 @@ theorem fold_spec (p : BitField (Sym2 V) w) (s : Book V n m) (xs : Jobs (Payload
     (fit : (runJobs s xs).value.book.length < 2^h) :
     foldBits (snapshot h p s) (inputsOf h n p xs) =
       ⟨pack h p (runJobs s xs).value,(runJobs s xs).gates⟩ := by
+  unfold foldBits
   induction xs with
   | nil => rfl
   | cons a xs ih =>
@@ -35,7 +39,7 @@ theorem fold_spec (p : BitField (Sym2 V) w) (s : Book V n m) (xs : Jobs (Payload
     have small : z.1.length < 2^h := (insert_length z.1 k z.2 y.rows).trans_lt fit
     have prior := (send_length y.book j).trans_lt small
     have cons : inputsOf h n p ((u,j)::xs) = (u,taskOf h n p j)::inputsOf h n p xs := rfl
-    rw [cons,foldBits,ih prior]
+    rw [cons,foldWith,ih prior]
     have run := perform_spec p y.book j small
     have put := place_spec p z.1 k z.2 y.rows fit
     dsimp only [y,z,k] at run put

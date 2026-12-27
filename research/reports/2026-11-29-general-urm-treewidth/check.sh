@@ -392,6 +392,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStreamWordBatch \
         URMStreamWordTree \
         URMStreamFields \
+        URMStreamTagLink \
         URMStreamLink \
         URMForestInput \
         URMForestWordInput \
