@@ -241,6 +241,7 @@ import HasseMinorSigns
 import HasseEdgeSigns
 import HasseEdgeNodes
 import HasseEdgeShared
+import HasseEdgeReduction
 import HasseEdgeClock
 import HasseEmptyClock
 import HasseHaltClock
@@ -383,6 +384,7 @@ open Lean
     `HasseEdgeSigns,
     `HasseEdgeNodes,
     `HasseEdgeShared,
+    `HasseEdgeReduction,
     `HasseEdgeClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
@@ -3408,3 +3410,5 @@ open Lean
 #print axioms HasseCounting.Stack.Reader.edge_node_sum
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_scale
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_shared
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_root_total
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_budgets
