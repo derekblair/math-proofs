@@ -233,11 +233,13 @@ def replay(lex):
 
     def run(b, op, states, totals):
         before, budget = stats["gates"], totals["candidate allowance"]
+        reads, writes = stats["reads"], stats["writes"]
         ref = list(original(b, op, states, totals))
         got = list(measured(b, op, states, stats, lex))
         visits = totals["candidate allowance"] - budget
         d = (7*b+1).bit_length()
         assert stats["gates"] - before <= visits * (trial_limit(b, d)+admission.limit(b, d))
+        assert stats["reads"] - reads == stats["writes"] - writes <= visits*(7*b+1)*d
         for (x, a, p), (y, c, q) in zip(got, ref, strict=True):
             assert (slots.least(x), a, p) == (slots.least(y), c, q)
             compare_raw(x, y, stats)

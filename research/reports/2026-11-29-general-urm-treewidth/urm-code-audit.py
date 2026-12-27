@@ -44,6 +44,38 @@ def products(layout, words):
                 yield (word, *tail)
 
 
+def transport(layout, alphabet, d, stats):
+    """Serialize every proposal and run the tests on the recovered buses."""
+    tape = bytearray()
+    count = 0
+    for words in products(layout, alphabet):
+        source = iter(words)
+        for on in layout:
+            tape.extend(next(source)[:d] if on else [0]*d)
+        assert next(source, None) is None
+        count += 1
+    width = len(layout)*d
+    assert len(tape) == width*count
+    suffix = bytes([1, 1, 0, 1, 0, 1])
+    tape.extend(suffix)
+    start = 0
+    for original in products(layout, alphabet):
+        recovered = []
+        for on in layout:
+            word = list(tape[start:start+d])
+            start += d
+            if on:
+                recovered.append(word+[0])
+            else:
+                assert not any(word)
+        assert tuple(recovered) == original
+        yield tuple(recovered)
+    assert start == count*width and tape[start:] == suffix
+    stats["writes"] += count*width
+    stats["reads"] += start
+    stats["padded positions"] += count*layout.count(False)
+
+
 def density(g, d, words):
     counts, price = reindex.circuit(d, [w[:d] for w in words], [1]*len(words))
     ok = 1
@@ -134,7 +166,7 @@ def sweep(left, right, stats):
     actual = []
     raw = 0
     previous = None
-    for words in products(layout, alphabet):
+    for words in transport(layout, alphabet, d, stats):
         raw += 1
         code = tuple(map(value, words))
         stream = iter(code)
@@ -205,6 +237,8 @@ def main():
     for right in (None, tied, (tied[0], ((0, 2, 1, 1),))):
         codes, _ = sweep(tied, right, stats)
         legacy_order(codes, tied, right, stats)
+    assert sweep(((), ()), ((), ()), stats)[0] == [()]
+    assert stats["reads"] == stats["writes"]
     # The largest digit may fill the low d bits. The unused tick must fit.
     for d in range(1, 10):
         bank(2**d-1, d)
