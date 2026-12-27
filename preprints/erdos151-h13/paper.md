@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–357 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–367 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -3892,6 +3892,110 @@ The blanks r and s are nonadjacent. They cannot both miss the same smaller group
 At seven blanks and nineteen private vertices the removed incidence counts are 41 at 126 edges, 40 through 42 at 127 and at 128, and 40 and 41 at 129. None remained at 130.
 
 The long test retains 412, 401, 314, 204 and 96 combinations, totaling 1,427 or 1,420 with §§263–264. These are necessary conditions only. The endpoint counts are unchanged. Both short searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Two private counts
+
+## The same pairs at two consecutive edge counts
+
+### 358   Keep the weight of each blank contact
+
+We exclude (t,p) = (5,23) and (6,21) at each of (e,s) = (126,41) and (127,40). Thus 2t + p = 33. The positive support U has size u = t + 1. Its vertices carry two, three or four marks. Write W = s + t − 34 for their total weight and w for the sum of products of endpoint weights over ordered edges.
+
+Let P sum the label sizes seen by the blanks, R the weights seen by them, and G the gains of §238. Count with multiplicity. By §278 we have P ≥ (t − 4)p + 72 − 12t, giving 35 and 42 respectively. Keep R as in §308, with one possible lost edge as in §278. We need
+
+> w + 28s ≥ 1038 + 10t + P + R + 2G.
+
+Here 1038 is twice 520 less two for the lost edge. In particular every contact from a blank to a triple contributes two to R.
+
+### 359   At most six contacts to triples
+
+Write T for the triples and c for their contacts from blanks. At five blanks, §320 charges at least 3p − 36 = 33 contacts to private groups. The internal degree sum is at least four, so c ≤ 40 − 33 − 4 = 3. At six blanks use 4p − 48 = 36 and an internal sum of at least six. Thus c ≤ 6 and always 2c ≤ R.
+
+---
+
+# Edges between triples
+
+## A local bound from the two complementary labels
+
+### 360   Add the endpoint degrees
+
+Write n(x) for the degree in T. If triples x,y are adjacent, their labels are complementary. Each occurs at most four times. Indeed five copies would leave room for at most one private vertex on each of their three marks by §35, giving p ≤ 15.
+
+The neighbors of each endpoint in T carry the opposite label. Apply §318 to this block. Its size is at least n(x) + n(y), so
+
+> 33 + 4(n(x) + n(y)) ≤ 42 + c.
+
+Thus the two degrees sum to at most three. If R < 6 they sum to at most two. In particular the maximum degree in T is at most two, falling to at most one when R < 6.
+
+### 361   Summing along edges
+
+Let B be T or T with one more vertex. Write d(x) for the degree in B. Suppose d(x) + d(y) ≤ k on every edge in T, with 2 ≤ k ≤ 4. For x in T we have n ≤ d ≤ n + 1. Therefore
+
+> 2d + kn ≤ 2nd + k.
+
+The difference is (n − 1)(2d − k), nonnegative also at n = 0. Summing the edge bound gives 2 Σ nd ≤ k Σ n, with sums over T. Cancellation yields 2 Σ d ≤ k|T|. Adding a single double to B increases the sum of degrees on any one edge by at most one, by triangle freedom.
+
+---
+
+# Six triples at 126 edges
+
+## The weight is too small even with one double
+
+### 362   How much gain is necessary?
+
+Here E = W − u = 6. With z four-mark vertices, §229 counts 2E + 3z in deletion costs and §228 requires at least 2z more units of deficit below seven on their neighbors. Each such unit costs at least two. Thus 12 + 7z ≤ 18 and z = 0. There are six triples and u − 6 doubles.
+
+With Q the sum of residual degrees less five per vertex of U and f the number of degree-five vertices, §279 gives
+
+> Q + f ≥ u,     18 + 2Q ≥ 4u + 3f,
+
+> G ≥ 72 + 3Q − 9u − 2f.
+
+For u = 6 the three ranges f = 0, f = 1 and f ≥ 2 give G ≥ 36, 31 and 32. For u = 7 they give 30, 28 and 29. In the last range substitute the second bound for Q and round up.
+
+### 363   The two contradictions
+
+At five and six blanks §358 now gives w ≥ 37 + R and w ≥ 48 + R respectively. Let l sum the degrees in U over the triples. With at most one double, §284 gives w = 4l.
+
+At five blanks use §361 with B = U and k = 3, giving w ≤ 36. At six use k = 4, giving w ≤ 48. This requires R = 0. Now §360 permits k = 3 even after adding the double, again giving w ≤ 36.
+
+---
+
+# Five excess marks at 127 edges
+
+## A four-mark label would force a repeated double
+
+### 364   The charge for five units of excess
+
+Here E = 5. Let b be the total charge of §220 and z the number of four-mark labels. A triple costs one unit unless it has degree five. A four-mark label has degree five and costs three. With f ≤ 2 by §306 this gives b + f ≥ E + 2z. The deficit outside U is at least 18 − 2u − 2. Section 307 gives
+
+> G ≥ 2b + 3(16 − 2u) ≥ 48 − 6t + 4z.
+
+Thus §358 requires w ≥ 39 + R + 8z at five blanks and w ≥ 44 + R + 8z at six.
+
+### 365   The two opposite marks
+
+Suppose a four-mark vertex has h neighbors in U. All are doubles on the same opposite pair. As in §283, p + 2h ≤ 16 + 10 and 2w ≤ (W − 3)² + 12h by erasing that vertex.
+
+At five blanks W = 11 and h ≤ 1, so w ≤ 38. At six blanks W = 12 and h ≤ 2. To reach 52 we need h = 2. Each opposite group has at least three private vertices by §62. The two doubles miss at most two blanks between them by the cap-three argument of §69. Hence R ≥ 4, requiring w ≥ 56 against w ≤ 52. This excludes four-mark labels.
+
+---
+
+# The doubles miss an endpoint
+
+## Five triples and either one or two doubles
+
+### 366   Charge the missed ends of the edges
+
+Let M be the degree sum in T. Section 361 with B = T and k = 3 gives 2M ≤ 15, hence M ≤ 6 by parity. For a double with j neighbors in T, its 5 − j nonneighbors there meet every edge. Thus M ≤ 4(5 − j) by §360. For M = 0, 2, 4 and 6 this gives j ≤ 5, 4, 4 and 3.
+
+Recall l = M + Σ j, summing over doubles. At five blanks one double gives l ≤ 9 and w = 4l ≤ 36, short of 39. At six blanks two nonadjacent doubles give l ≤ 12 and w ≤ 48. Adjacent doubles see at most five triples between them so w ≤ 4 · 11 + 2 = 46. Thus R ≤ 4 by §364. Now §360 gives M ≤ 2(5 − j) for each double, so l ≤ 10 and w ≤ 42, short of 44.
+
+### 367   Four fewer combinations
+
+The long test retains 410, 399, 314, 204 and 96 combinations at 126 through 130 edges, totaling 1,423 or 1,416 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. The endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
