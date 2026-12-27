@@ -1027,18 +1027,20 @@ last emission supplies the first representative. The linker still
 receives every raw row and its action in the original order.
 
 [Insertion](URMTableSearch.lean) now [stages the query](URMTableBuffer.lean)
-on its own stack. The [comparison loop](URMTableQuery.lean)
-moves one query bit to scratch for each pair of bits compared.
-It accumulates the OR of their XORs. A length mismatch forces
-a miss. Restoring the paired prefix above any unread tail gives
-the next probe the original query. For $m$ pairs this costs
-$4m$ transfers and $3(m+1)$ tests, with the same $2m+1$ gates
-as before. The fetched record body is available locally.
+on its own stack. A [single pass](URMTableProbeFrame.lean)
+reads the two unary dimensions and then the indicated fixed
+fields. Every [bit](URMTableProbeBit.lean) goes directly to table
+scratch. Each paired query bit goes to separate query scratch.
+The search accumulates the OR of the XORs, recording any length
+mismatch even when the query ends inside a tag. It always finishes
+the current record. Popping query scratch above the unread tail
+restores the query. No local record buffer is needed for a probe.
 
-The search saves each examined table record,
-including a hit, on a [scratch stack](URMTableScratch.lean).
-Pushing in bit order and popping onto the unread part of the
-table restores the examined prefix. A hit drains the query.
+For a marked length $j$ and $m$ paired positions, the
+[probe](URMTableProbe.lean) uses $2m+1$ gates, $4j+4m$ transfers
+and $3j+m+3$ tests including the eventual table pops. The
+[scratch stack](URMTableScratch.lean) holds the examined prefix
+in reverse bit order, including a hit. A hit drains the query.
 At a stop the search shifts the query twice onto a fresh stop,
 adds a marker and restores the prefix. The [comparison with the
 list collector](URMTableInsert.lean) preserves the ordered keys,
@@ -1046,24 +1048,26 @@ the gate count and any suffix after the table.
 
 [Collection](URMTableCollection.lean) on $r$ raw rows making $p$
 comparisons uses at most $1+2r+p$ positions. Each allows
-$8(K_b+1)$ transfers and $6b+5+5(K_b+1)$ decisions. A probe pays
+$8(K_b+1)$ transfers and $4(K_b+1)+2$ decisions. A probe pays
 for the marked record and the paired query bits. Each insertion
 reserves one position for staging, the last scratch test and
 discarding or installing the query. The [per-insertion identities](URMTableProbePrice.lean)
 also give [exact totals](URMTableTotals.lean) from the lengths,
-framing and comparison counts without a query trace. Counting
-the raw stack and initial stops,
-the [excess of writes over reads](URMTableBalance.lean) equals
+framing and comparison counts without a query trace. Given the
+transfer total, the control count can be checked even without
+the lengths of the probed records. Including the raw stack and
+initial stops, the [excess of writes over reads](URMTableBalance.lean) equals
 the final table length.
 
 At [pop boundaries](URMTableSpace.lean) the raw stack and table
 together fit in the length of the initial raw stack plus one
 stop. At [probe boundaries](URMTableLive.lean) the same allowance
 covers the pending raw stack, one marked query, saved bits and
-unread table. The query and its scratch stack share one reserve
-because moving a bit preserves their combined length.
-This is a bound on logical contents. Fetched record buffers
-and the separate linker description still need space.
+unread table. The [same bound after each bit](URMTableProbeSpace.lean)
+uses the fact that a move preserves the combined length of its
+two stacks. This bounds logical stack contents. The dimension
+counters, buffers in the raw and child readers and the separate
+linker description still need space.
 
 The [reader](URMTableTape.lean) takes the bag capacity and bits.
 A one precedes each [key](URMKeyBitsRow.lean), whose unary
@@ -1299,13 +1303,14 @@ gives the formulas.
 
 The full bit-time proof remains written only. Open costs include
 representing the raw and description writers and their captured bits, local
-linker lists, physical stacks, buffers for fetched records, other list
-and call stack operations, constructing circuits for decoded dimensions,
-wiring and fan-out. Other loops, routing inputs, local values,
+linker lists, physical stacks, buffers in the raw and child readers,
+dimension arithmetic, other list and call stack operations, constructing
+circuits for decoded dimensions, wiring and fan-out. Other loops, routing inputs, local values,
 remaining constant banks, variable-length transfers and storage
 also need bit implementations and bounds.
 The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-includes the query costs. The 44-page PDF at `e4c75fa0895d` awaits a coordinator rebuild.
+includes single-pass probes and their costs. The 44-page PDF at
+`e4c75fa0895d` awaits a coordinator rebuild.
 
 ### Finite checks
 
@@ -1351,10 +1356,13 @@ The [table scan audit](urm-table-scan-audit.py) recovered 5,481
 rows in 3,213 scans across all 63 suffixes through length five.
 Cases include zero slots, empty tables, repeated rows and mixed
 dimensions. All 1,008 tests of adjacent tables and the corresponding
-nested scan charges passed. The comparator restored the query for
+nested scan charges passed. The separate query loop restored the query for
 all 16,129 ordered pairs of bit strings up to length six. The
 71,508 paired positions took 143,016 reads, the same number of
-writes and 262,911 end tests. The audit also checked exact charges
+writes and 262,911 end tests. The single-pass reader agreed with
+the comparator on 76,218 framed probes, including 582 hits and
+762 cases with zero fixed bits. It preserved both the older
+scratch contents and the suffix. The audit also checked exact charges
 and suffix preservation in 23,058 insertions with 17,136 hits,
 and 370 stack and table round trips. All 3,213 scans matched
 the predicted intermediate reversal and restored the input,
@@ -1363,11 +1371,12 @@ with 352,296 reads, 352,296 writes and 72,576 tests in total.
 Each [combined replay](urm-trial-audit.py) produced 129 stored
 tables with 1,983 new keys and 59 hits. The combined length at
 2,171 boundaries per order fell on hits and never increased.
-The space allowance also held at each probe. Writes exceeded
+The space allowance also held after each bit of a probe. Writes exceeded
 reads by 79,774 bits, exactly the total length of the tables.
 The 2,042 queries contained 79,328 bits, including 77,662 in
 new keys. Array order paired 3,627,963 bits and gap order
-3,628,527. Both collection identities held at every node.
+3,628,527. The two collection totals and the check eliminating
+probed lengths agreed at every node.
 The raw stacks used 81,499 bits each way. The 133 child scans,
 including 21 right scans for the 21 left rows at joins, covered
 2,164 rows. The two passes together took 170,732 reads, 170,732
@@ -1387,8 +1396,8 @@ bit operations.
 
 | Order | Key comparisons | Reads | Writes | Control tests |
 |---|---:|---:|---:|---:|
-| Array | 81,978 | 18,575,867 | 18,655,641 | 20,465,427 |
-| Gap | 81,990 | 18,579,927 | 18,659,701 | 20,470,169 |
+| Array | 81,978 | 18,575,867 | 18,655,641 | 16,865,294 |
+| Gap | 81,990 | 18,579,927 | 18,659,701 | 16,870,292 |
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission
