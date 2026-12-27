@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–349 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–357 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -3808,6 +3808,90 @@ Choose a deficient neighbor for each blank as in §308. Since R = 0 each choice 
 ### 349   Five fewer combinations
 
 The long test retains 413, 404, 317, 206 and 96 combinations at 126–130 edges, totaling 1,436 or 1,429 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. Endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Seven blanks revisited
+
+## Nineteen private vertices would force one group of four
+
+### 350   Reserve a row with fewest private vertices
+
+Suppose the seven blanks D admit nineteen private vertices, the maximum left by §224. Let x be the sum of degrees within D. Thus x ≥ 12. For each mark let g be its private group size and C its number of contacts from D.
+
+Reserve a row with fewest private vertices. If it has at most two, the other five groups contain at least seventeen. For x < 16, §§55 and 320 require
+
+> 56 ≥ x + 7 + 4 · 17 − 5 · 6 ≥ 57.
+
+For x ≥ 16 use 56 ≥ x + 7 + 5 · 17 − 5 · 10 ≥ 58. Thus one group has size four and five have size three. Write B for the contacts to the full group and S for the total to the five smaller groups.
+
+### 351   The leaves
+
+At a blank let d count neighbors in D, f all private neighbors and c those in the full group. We have 1 ≤ d ≤ 3 since the other nonneighbors in D have cap two. Call a blank with d = 1 a leaf.
+
+Its five other nonneighbors in D have minimum degree two among themselves. Hence any two leaves are adjacent and there are at most two. The proof of §332 uses just these five nonneighbors, so a leaf misses at most two members of each group. Its seven exterior places go to two members of the full group and one from each smaller group.
+
+---
+
+# Charging the full group twice
+
+## The blank graph has exactly six edges
+
+### 352   A repeated contact
+
+Every blank meets the full group and d + c ≤ 4 by §35. Also B ≥ 10. The leaves have c = 2 and blanks of degree three have c = 1. Thus some blank with d = 2 has c = 2. It has only four places left and misses a smaller group. By §55 that group costs at least 14 − 6 − 2 = 6. Every smaller group costs at least five, giving S ≥ 26.
+
+Whenever d + f = 8 the blank must meet every private group to cover all six marks. Apart from the leaves this forces d = 2 and one contact per group. Hence always
+
+> 2d + f + c ≤ 11.
+
+Indeed at d + f ≤ 7 use d + c ≤ 4. At equality in the degree budget use the two contact patterns above.
+
+### 353   The sum over the blanks
+
+Summing gives 2x + 2B + S ≤ 77. Thus 2x ≤ 77 − 20 − 26 = 31, so x < 16. By §320 each smaller group now costs at least six. Hence 2x ≤ 27 and x = 12 by parity.
+
+There must be two leaves and five blanks with d = 2. Write Z for those of degree two with d + f = 8. We have
+
+> 40 ≤ B + S ≤ 2 · 7 + 5 · 5 + |Z| = 39 + |Z|.
+
+Thus Z is nonempty. Also B + S ≤ 44, so some smaller group costs exactly six.
+
+---
+
+# A group with six contacts
+
+## Its repeated contact must be next to every member of Z
+
+### 354   The four other nonneighbors
+
+Fix a smaller group P with six contacts. Some blank w misses it. This blank has degree two since both leaves meet P. Its four other nonneighbors in D together with P have cap three, since one can adjoin w. As P is independent of size three, the four send at least 2 · 4 − 3 = 5 contacts to P by the argument of §35.
+
+Thus some blank v meets P twice. It has degree two. Neither blank neighbor of v can miss P. Otherwise applying the previous paragraph to that neighbor puts five contacts outside v in addition to the two at v.
+
+### 355   Where the six contacts go
+
+The two leaves are adjacent and have no further neighbor in D. Thus the contacts at v, its two blank neighbors and the leaves already account for all six. Each member of Z meets P exactly once, so is a neighbor of v.
+
+It follows that |Z| ≤ 2, giving B + S ≤ 41 and S ≤ 31. At least four smaller groups cost exactly six. Choose z in Z and let r and s be its two blank neighbors. For each of these four or more groups, one of r,s has a repeated contact.
+
+---
+
+# At most three repeats
+
+## The contradiction and the remaining long rows
+
+### 356   Two nonadjacent blanks
+
+A blank repeating a contact to a smaller group has d = 2 and d + f ≤ 7. After meeting the full group it has at most four contacts to smaller groups, hence at most two repeats.
+
+The blanks r and s are nonadjacent. They cannot both miss the same smaller group, since adjoining its three members would violate §35. If each repeats, they have at most eight contacts to the five groups together. Five contacts are needed just to meet the groups, leaving at most three repeats. If only one repeats it gives at most two. Both bounds contradict §355. Thus seven blanks allow at most eighteen private vertices.
+
+### 357   Nine fewer combinations
+
+At seven blanks and nineteen private vertices the removed incidence counts are 41 at 126 edges, 40 through 42 at 127 and at 128, and 40 and 41 at 129. None remained at 130.
+
+The long test retains 412, 401, 314, 204 and 96 combinations, totaling 1,427 or 1,420 with §§263–264. These are necessary conditions only. The endpoint counts are unchanged. Both short searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
