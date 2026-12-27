@@ -1,4 +1,5 @@
 import MathProofs.Erdos151.RamseyThreeSurplus
+import MathProofs.Erdos151.RamseyTripleSlots
 
 /-! With four blanks and 24 private vertices, a triple seeing three
 positive vertices sees all three doubles. In that case there are no
@@ -8,19 +9,17 @@ noncomputable section
 open Finset
 open scoped Classical
 namespace Erdos151.MarkSums
-open Frozen TripleBlocks TripleWalks
+open Frozen TripleWalks
 
 variable {A : SimpleGraph Point} {L : Point → Label} {U T : Finset Point}
 
 private theorem triple_places (h : Rows A L) (p : (once L).card = 24)
-    (sub : T ⊆ U) (many : ∀ x ∈ U, 2 ≤ (L x).card)
+    (sub : T ⊆ U)
     (shape : ∀ x ∈ U, extra (L x).card = 1 + if x ∈ T then 1 else 0)
     (three : (U \ T).card = 3) (labels : ∀ x ∈ T, (L x).card = 3)
     (edge : mass A (U \ T) ≠ 0) (x : Point) (i : x ∈ T) :
     (neighborsIn A U x).card ≤ 2 := by
-  have slots := neighbor_slots h x many
-  dsimp only at slots
-  rw [other_three (labels x i),load_eq (w := fun y => extra (L y).card) A sub shape] at slots
+  have slots := triple_slots h sub shape (labels x i)
   have cap := private_bound h (L x)
   rw [labels x i] at cap
   have split := private_split L (L x)
@@ -57,13 +56,10 @@ theorem full_triple_weight (h : Rows A L) (upper : mass A univ ≤ 258)
     change weighted A (fun x => extra (L x).card) = 4 * links A T U + mass A (U \ T) at split
     by_cases empty : mass A (U \ T) = 0
     · have walk := triple_links (q := extraCost A L) h.thin sub deg one
-      rw [three,LowPairs.extra_support,t,p] at walk
+      rw [three] at walk
       rw [empty] at split
       omega
-    have many (x) (i : x ∈ U) : 2 ≤ (L x).card := by
-      have : 0 < (L x).card - 1 := (mem_filter.mp i).2
-      omega
-    have cap := sum_le_sum (triple_places h p sub many shape rest labels empty)
+    have cap := sum_le_sum (triple_places h p sub shape rest labels empty)
     rw [sum_const,smul_eq_mul,three] at cap
     change links A T U ≤ 3*2 at cap
     have few := LowPairs.mass_bound h.thin.tf (U \ T)
