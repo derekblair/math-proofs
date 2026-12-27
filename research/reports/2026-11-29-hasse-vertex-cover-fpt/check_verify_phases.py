@@ -417,6 +417,33 @@ class ReceiptTests(TestCase):
         self.assertEqual(rows[-1], "Grid filter 3 ticks 18641 mask 0.")
         self.check_formula_rows("Grid", rows)
 
+    def test_size_clocks(self):
+        growth = run_path(str(Path(__file__).with_name("check_grid_growth.py")))
+        rows = list(growth["predictions"]())
+        self.assertEqual(rows[7], "Sizes h 2 n 3 points 60555268 bits 666108796 "
+                                  "ticks 1652296408 next 1652296435.")
+        self.check_formula_rows("Sizes", rows)
+
+    def test_grid_increments(self):
+        model = run_path(str(Path(__file__).with_name("check_grid_growth.py")))
+        self.assertEqual(model["signs"](2), (7926, 1077, 2, 131))
+        step = model["growth"](2, 3)
+        self.assertEqual(step.grid, 35182631851768785451964120)
+        self.assertEqual(step.extension, 11*(7926*60555268 + 1075))
+        self.assertEqual(step.new_point, 5279579042494)
+        # The three direct intervals independently contain the same
+        # unknown three-label grid clock after translating back.
+        interval = model["grid_interval"]
+        low, high, failures = interval(2, 3)
+        self.assertEqual(failures, 5)
+        change = 0
+        for n in [4, 5, 6]:
+            change += model["growth"](2, n-1).grid
+            a, b, f = interval(2, n)
+            self.assertEqual(f, failures)
+            low, high = max(low, a-change), min(high, b-change)
+            self.assertLessEqual(low, high)
+
     def test_grid_valuation(self):
         grid = run_path(str(Path(__file__).with_name("check_grid.py")))
         for p in [(1,), (0, 1), (0, 0, 4), (6, -1, 1), (2, 1, 0, 1), (1, 2, 1)]:

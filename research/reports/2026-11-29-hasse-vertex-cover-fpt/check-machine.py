@@ -414,12 +414,14 @@ def check_replays(output):
     grid = run_path(str(REPORT / "check_grid.py"))
     grid["check_source"]()
     check_formulas(output, "Grid", grid["predictions"]())
+    growth = run_path(str(REPORT / "check_grid_growth.py"))
+    check_formulas(output, "Sizes", growth["predictions"]())
     check_short_solves(output, prefix, production["cost"])
     if (ticks != lag["positive"](4, 40, 11) or suffix != 2656
             or prefix + ticks + suffix != used):
         raise ValueError(f"unexpected short Lagrange clock: {split!r}, total {used}")
     print(f"Matched {len(rows)} convolution rows, ten pairs of full-width formulas "
-          "along with ten grid clocks and the short proper-core split clock.", flush=True)
+          "along with ten grid clocks, ten size comparisons and the short proper-core split clock.", flush=True)
 
 
 def compile_reports(order, graph, compile_one, *, checkpoint_after, checkpoint):
@@ -521,6 +523,7 @@ def source_state():
         "check_interpolation.py", "check_lagrange.py", "check-time-bounds.py",
         "check_production.py", "check_width.py", "check_root.py",
         "check_grid.py", "check_grid_setup.py", "check_grid_det.py", "check_grid_minors.py",
+        "check_grid_growth.py",
         "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),

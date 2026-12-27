@@ -1165,6 +1165,13 @@ def reconstructionClocks : IO Unit := do
     let sizes := if h == 0 then List.range 6 else [2,3,4,5]
     for n in sizes do
       let G := Layout.points h n
+      let ticksNow := Layout.sizesTicks h n
+      let ticksNext := Layout.sizesTicks h (n+1)
+      let bits := Layout.width h n + 1
+      unless ticksNext == ticksNow + (2 * types h + 5) &&
+          Layout.points h (n+1) == G+1 && Layout.width h (n+1) + 1 == bits + types h do
+        throw <| IO.userError "successor grid dimensions or size clock"
+      IO.println s!"Sizes h {h} n {n} points {G} bits {bits} ticks {ticksNow} next {ticksNext}."
       let k := if h == 0 then (Reader.tableNodes h n).length else G-1
       let W := Reader.pairWidth h n
       let w := Points.interpWidth n
