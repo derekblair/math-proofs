@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--289}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--297}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -36,7 +36,9 @@ inequality directly and require forty incidences at $126$ edges.
 Sections 274--277 prove the gap by counting leaves. Sections
 278--281 remove three long-row cases at forty incidences.
 Sections 282--289 exclude all five cases on the next boundary
-by counting opposite marks and walks.
+by counting opposite marks and walks. Sections 290--297
+reduce the private count at six blanks and $39$ incidences
+by charging repeated double labels.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -3605,7 +3607,7 @@ Here $6M\le189$ forces $M\le30$ by parity. The first walk
 bound gives $2w\le130$. This completes the five exclusions.
 \end{proof}
 
-\section*{Remaining tests (Section 289)}
+\section*{Count after the five exclusions (Section 289)}
 
 The replay \texttt{forty\_slots.py} treats $t=4,5,6$.
 The check \texttt{four\_units.py} covers the whole boundary,
@@ -3613,11 +3615,149 @@ including the stronger exterior estimate. The long test retains
 $449,430,326,210,99$ combinations at $126$ through $130$ edges,
 totaling $1514$. One of the five exclusions, $(8,16,40)$,
 overlaps Sections 260--264, leaving $1495$ with those external
-checks. The counts give necessary conditions. The endpoint
-lists are unchanged.
+checks.
+
+\section*{Two triples and seven doubles (Sections 290--296)}
+
+\begin{proposition}
+In a passing long layer with $s=39$ incidences and $t=6$ blanks,
+at most $18$ vertices have singleton labels.
+\end{proposition}
+
+\begin{proof}
+By Section 234 it remains to exclude $p=19$. A label of size $k$
+has weight $\max(k-1,0)$. Let $w=2H$ count the ordered products of
+weights on edges. Write $q$ for the sum of charges in Section 220,
+three for each four-mark vertex and one for each triple of degree six.
+
+\paragraph{The contribution of the blanks.}
+Sum degrees over the blanks to get $F_0$. Over the same incidences
+sum the label sizes at the other ends to get $P$, and their weights
+to get $R$. With $J^*$ as in Section 180,
+\[
+  2J^*=F_0-P-R.
+\]
+Indeed an internal blank edge contributes two. An edge from a blank
+to a vertex with $k>0$ marks contributes $1-k-(k-1)$.
+Sections 165--166 with the charges of Section 220 give
+$H+J^*\ge520+9\cdot6-14\cdot39+2q=28+2q$.
+Since $F_0\le48$, we have
+\[
+  w\ge 8+P+R+4q.
+\]
+Each row costs at least six contacts, and a row with four private
+vertices costs eight. Thus each costs at least twice its private
+count, giving $P\ge38$ and $w\ge46+4q$.
+
+Suppose two doubles have the same label. Let $g$ be the total size
+of its two private groups. By Section 35 these groups together with
+the blanks missed by both copies have independence number at most
+three. Both copies could be added to any independent set there.
+The order bound is eight, so $R\ge6+g-8=g-2$. The two rows cost
+at least twelve between them. The other four cost at least
+$2(19-g)$. Hence
+\[
+  P+R\ge \max(38,50-2g)+g-2\ge42,\qquad w\ge50+4q.
+\]
+
+\paragraph{The positive vertices.}
+There are nine, of total weight eleven. A four-mark vertex can see
+only doubles among them. By Section 282 their number $h$ satisfies
+$19+2h\le16+10$, so $h\le3$. Erasing the vertex and bounding the
+remaining weight by Section 103 gives $2w\le8^2+12h\le100$,
+whereas $q\ge3$ requires $w\ge58$. Thus we have two triples $x,y$
+and seven doubles $D$.
+
+The degrees of $x,y$ are $5+i,5+j$ with $i,j\in\{0,1\}$ and
+$q=i+j$. Put $A=N(x)\cap D$, $B=N(y)\cap D$,
+$S=A\cup B$ and $Z=D\setminus S$. Write $a,b,c,z$ for the sizes
+of $A,B,A\cap B,Z$ respectively, and $M$ for twice the number of
+edges on $D$. Let $\delta$ indicate adjacency of $x,y$.
+By Sections 103, 189 and 233,
+\[
+ M\le24,\qquad c\le q,\qquad w=4(a+b+2\delta)+M .
+\]
+Each side $A,B$ is independent. A double has degree at most seven,
+so by Section 189 it sees at most $2+i$ vertices in $A$ and
+$2+j$ in $B$.
+
+\paragraph{Nonadjacent triples.}
+Here $6+q\le a+b=7+c-z\le7+q$, hence $z\le1$ and $M\ge18$.
+Neither side can contain all seven doubles. Sum the degrees on
+each side by counting edges into it from its complement in $D$.
+Add the degrees on $Z$, which has no internal edge. This may count
+an intersection twice, giving
+\[
+ M\le (7-a)(2+i)+(7-b)(2+j)+z(4+q).
+\]
+If $c=0$, then $q+z\le1$. At $z=1$ the upper bound is $20$
+against a requirement of $22$. At $z=0$ both sides are nonempty,
+so the bound is at most $14+6q<18+4q$.
+
+If $c>0$, a vertex of $A\cap B$ sees only $Z$ within $D$.
+Delete it and use the six-vertex bound to get
+\[
+  18+4(q-c)+4z\le M\le18+2z.
+\]
+Thus $z=0$ and $c=q$. If $q=1$, the two sides have sizes at
+most six summing to eight, giving $M\le12+5=17$. If $q=2$,
+then $i=j=1$ and $M\le3(14-9)=15$. Both fail.
+
+\paragraph{Adjacent triples.}
+Their labels partition the marks. In the two inequalities of
+Section 282 the private counts sum to $19$, and each triple counts
+the other with three marks. Thus $2(a+b)+6+19\le36$.
+The sides are disjoint. Writing $n=a+b$, we obtain
+\[
+  4+q\le n\le5,\qquad z=7-n,\qquad M\ge38+4q-4n .
+\]
+Write $E$ for the edge count between the sides, $F$ for that
+between $Z$ and $S$, and $N$ for twice the edge count within $Z$.
+A vertex in $B$ already shares $y$ with $x$, leaving at most $1+i$
+common neighbors in $A$. Use also the reverse direction to get
+\[
+  M=2E+2F+N,\qquad E\le\min\{b(1+i),a(1+j)\},\qquad 2N\le z^2 .
+\]
+With a repeated double, $w\ge50+4q$ forces $n=5$, $q=0$ and
+$M\ge22$. Then $E\le2$. Both vertices of $Z$ see at most four in
+$S$. If they are adjacent their neighborhoods there are disjoint,
+giving $F\le5$. Either way $2F+N\le16$, so $M\le20$.
+
+\paragraph{Distinct double labels.}
+Every label on $A$ is a pair in the label of $y$ and conversely
+for $B$ and $x$. A vertex of $Z$ seeing both sides must take one
+mark from each triple. Otherwise a neighbor would have to choose two
+marks among three while avoiding two. Only one pair on either side
+avoids the chosen mark. Distinctness therefore limits the vertex to
+two neighbors in $S$. A vertex seeing just one side has at most
+$2+q$ neighbors there by Section 189. Thus $F\le z(2+q)$.
+The bounds give
+\[
+\begin{array}{c|rrrrr}
+ (n,q)&E_{\max}&F_{\max}&N_{\max}&M_{\max}&M_{\min}\\ \hline
+ (4,0)&2&6&4&20&22\\
+ (5,0)&2&4&2&14&18\\
+ (5,1)&3&6&2&20&22
+\end{array}
+\]
+In the last row four edges between sides would require at least
+four vertices on one and two on the other. All three rows are
+impossible.
+\end{proof}
+
+\section*{Remaining tests (Section 297)}
+
+At $126$ edges Section 273 already requires forty incidences.
+Each of the other four counts drops by one. The replay
+\texttt{two\_triples.py} checks the comparisons and separately
+enumerates candidate edges on the seven doubles. The long test
+retains $449,429,325,209,98$ combinations at $126$ through $130$
+edges, totaling $1510$. The external eight-blank checks leave
+$1491$. These are necessary conditions. The endpoint lists are
+unchanged.
 
 \medskip
-\noindent Tranche 56 is partial and Lean is UNVERIFIED.
+\noindent Tranche 57 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
 coordinator builds.
