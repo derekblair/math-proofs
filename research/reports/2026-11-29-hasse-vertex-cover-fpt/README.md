@@ -206,12 +206,13 @@ claimed.
 
 ## Formalization status
 
-**Tranche 53 is PARTIAL, UNVERIFIED.** The [one-edge calculation](#one-edge-and-isolated-labels)
-now excludes point 1 and treats all grid selections of at most two
-columns in Lean source. It also sums repeated levels from the cost of
-the first advance. All eight thresholds still depend on numerical
-hypotheses. The full Lean build, a literal run through interpolation
-and the paper rebuild are pending.
+**Tranche 54 is PARTIAL, UNVERIFIED.** The [one-edge calculation](#one-edge-and-isolated-labels)
+now covers all 26,025 grid visits per point in Lean source. The
+proposed retained list starts at 2 and ends at $n+60555265$.
+The eight numerical thresholds still require the absolute grid
+costs. At four through six labels the system signs and first advance
+costs also remain open. The full Lean build, a literal run through
+interpolation and the paper rebuild are pending.
 
 - `HasseGapReconstruction.lean` proves that assembled allowed gap lists are
   full linear extensions, the block recovery and prefix-slot reconstruction
@@ -1103,8 +1104,10 @@ in the point, so the next difference vanishes identically.
 The [Python calculation](check_grid_signs.py) checked 26,025 visits at
 each point from 1 to 28. Six rows fail at 20 and every row passes at
 21. There are 159,595 negative visits through 20 and 7,926 at 21.
-For grid widening, [the finite sign and count hypotheses](HasseEdgeSigns.lean)
-give $7926G+1075$ negative visits. Each gains eleven set bits.
+For grid widening, the [proposed sign proof](HasseEdgeSigns.lean)
+uses these two counts to give $7926G+1075$ negative visits.
+Each negative determinant gains eleven set bits per added label.
+Both counts still need Lean proofs.
 The proposed absolute predictions no longer require these counts.
 
 At point 1, rows 2 and 3 (numbered from zero) both give 4 in column
@@ -1115,11 +1118,31 @@ There are [56 selections](HasseEdgeSelections.lean) of up to two
 columns and 64 row masks for each. The empty selection accounts for
 six visits, the ten singletons for $10\cdot6\cdot6=360$ and the 45
 pairs for $45\cdot15\cdot5=3375$. Thus 3,741 visits per point
-are covered in source. The remaining 22,284 visits select three
-through six columns. For these, `EdgePass` requires zero-free
-rounds at points 2 through 20 and sign rows at 21. These premises
-give the [node list](HasseEdgeNodes.lean) $2,\ldots,G$. Its length
-and sum determine the [shared charges](HasseEdgeShared.lean).
+are covered by this calculation.
+
+For the other 22,284 visits, [expand the determinant](HasseEdgeLaplace.lean)
+along the first row until three rows remain. The [check](HasseEdgeCurves.lean)
+starts at 2. At each point $a$ it tests $f(a)\ne0$ and looks for
+a signed row of differences through the determinant order.
+If the signs disagree, it moves on by one. A successful row propagates
+to every later point, in particular to 21.
+
+For $d=3,4,5,6$ the [column masks](HasseEdgeMasks.lean) number
+120, 210, 252 and 210 respectively. For each, check all $d$-row
+sets and all $(d+1)$-row sets, the latter with a column of ones.
+This gives 7,272 raw and 3,312 augmented determinants. In the actual
+sweep each augmented set occurs $d+1$ times. [Restoring the extra
+row](HasseEdgeOrientations.lean) to the end multiplies both factors
+of $f(a)\Delta^j f(a)$ by the same permutation sign. The bit count
+of the signed value can change, so the inspection sum still uses
+every orientation.
+
+The [Python comparison](check_edge_masks.py) matched all 22,284
+visits at each point from 2 through 28. A row at 2 sufficed for
+20,636 visits. Six first passed at 21. The proposed Lean proof
+now supplies `EdgePass` and the full sign rows. The [node list](HasseEdgeNodes.lean)
+$2,\ldots,G$, its length and sum, and the [shared charge](HasseEdgeShared.lean)
+no longer take a retention hypothesis.
 
 Write $m=n-3\ge0$ and $W$ for the pair width. The [controller](HasseEdgeController.lean)
 accepts one of four trial words. Its census is $(1,1,m+1,0,\ldots,0)$
@@ -1166,14 +1189,17 @@ for $T$ and compares levels 0 through 2 at six widths.
 
 The [four statements](HasseEdgePredictions.lean) give both thresholds
 at each size. The adaptive time adds eleven transitions. At $n=3$
-only the grid hypotheses remain. At $n=4,5,6$ each result also needs
+only the absolute grid total remains. At $n=4,5,6$ each result also needs
 $B(W-1)$ at its own width and the same [finite system signs](HasseEdgeSystem.lean).
 The [two-column test](HasseEdgeNonsingular.lean) gives $D(t)\ne0$
 for every integer $t\ge2$ in source. Thus $D(5)<0$ follows from
 the order-zero inequality of the proposed nonpositive difference
 row through order 168 at 5. The row itself and the signs at 2, 3
-and 4 are open. The [verification record](../../../VERIFY-187.md#tranche-53-small-minors-and-level-costs)
-separates the Python checks from the pending Lean build.
+and 4 remain open in Lean. In Python the [system check](check_sign_clock.py)
+matches the determinant to the negative product of 77 factors at
+169 points. Only three augmented triples change sign from 2 onward.
+The [verification record](../../../VERIFY-187.md#tranche-54-grid-retention)
+gives the identity and the scope of the computation.
 
 ## Near-optimal jump score histograms
 
