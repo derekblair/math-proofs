@@ -482,12 +482,15 @@ def testsTicks (M c W : ℕ) (P : ℕ → ℕ → ℤ) (w : List ℕ) :=
     rawTicks M W P qs ps + augsTicks M W P qs ps (skips w c M).reverse
   else 0
 
-def roundTicks (M c W : ℕ) (P : ℕ → ℕ → ℤ) (w : List ℕ) :=
+def roundCharge (M c : ℕ) (w : List ℕ) (tests : ℕ) :=
   let ps := picks w 0 c
   let qs := picks w c M
-  splitTicks c M w + (3*min ps.length qs.length+3) + (testsTicks M c W P w+1) +
+  splitTicks c M w + (3*min ps.length qs.length+3) + (tests+1) +
     (((ulist (ps.map (· * M)).reverse).length+1) + ((ulist qs.reverse).length+1) +
       ((ulist (skips w c M).reverse).length+1) + (ps.length+1) + (qs.length+1))
+
+def roundTicks (M c W : ℕ) (P : ℕ → ℕ → ℤ) (w : List ℕ) :=
+  roundCharge M c w (testsTicks M c W P w)
 
 theorem testsTicks_le (M c W : ℕ) (P : ℕ → ℕ → ℤ) (w : List ℕ) :
     testsTicks M c W P w ≤ testsCost M c W := by
@@ -543,7 +546,7 @@ theorem roundTicks_le {M c : ℕ} (W : ℕ) (P : ℕ → ℕ → ℤ) {w : List 
   have l1 := length_picks_le w 0 c
   have l2 := length_picks_le w c M
   have lm := Nat.min_le_left (picks w 0 c).length (picks w c M).length
-  simp only [roundTicks,roundCost]
+  simp only [roundTicks,roundCharge,roundCost]
   omega
 
 theorem round_exact (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ → ℤ} {s : Store K}
@@ -631,7 +634,7 @@ theorem round_exact (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ �
   · funext k
     simp only [s2,s1]
     chain_at k [r .Cols,r .Nc,r .Rows,r .Nr,r .Free,r .Bad]
-  · simp only [length_unary,roundTicks,Nat.add_assoc]
+  · simp only [length_unary,roundTicks,roundCharge,Nat.add_assoc]
 
 theorem round_runs (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ → ℤ} {s : Store K}
     (hs : Frame r M c W (pTable M c W P) s) {w : List ℕ} (hw : w.length = c+M)
@@ -642,10 +645,13 @@ theorem round_runs (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ �
       (roundCost M c W) :=
   (round_exact hr hs hw hd hD h0).le (roundTicks_le W P hw hd)
 
-def minorsTicks (M c W : ℕ) (P : ℕ → ℕ → ℤ) :=
+def minorsCharge (M c : ℕ) (price : List ℕ → ℕ) :=
   1 + (2*c+2) + (2*M+2) + (2*(c+M)+2+((c+M)*(2*(2-1)+4)+1)) +
-    sweepTicks 2 (c+M) (roundTicks M c W P) +
+    sweepTicks 2 (c+M) price +
     ((ulist (unrank 2 (c+M) (2^(c+M)-1))).length+1) + 2 + (c+M+1)
+
+def minorsTicks (M c W : ℕ) (P : ℕ → ℕ → ℤ) :=
+  minorsCharge M c (roundTicks M c W P)
 
 theorem minorsTicks_le (M c W : ℕ) (P : ℕ → ℕ → ℤ) :
     minorsTicks M c W P ≤ minorsCost M c W := by
@@ -655,7 +661,7 @@ theorem minorsTicks_le (M c W : ℕ) (P : ℕ → ℕ → ℤ) :
     refine (length_ulist_le (L := 1) fun a ha => ?_).trans (by rw [length_unrank])
     have := unrank_lt (b := 2) (by norm_num) _ _ a ha
     omega
-  unfold minorsTicks minorsCost
+  unfold minorsTicks minorsCharge minorsCost
   omega
 
 theorem minors_exact (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ → ℤ} {s : Store K}
@@ -745,7 +751,7 @@ theorem minors_exact (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ 
   · funext k
     simp only [G,minorsBad]
     chain_at k [r .B,r .L,r .D,r .Bad]
-  · simp only [length_unary,minorsTicks]
+  · simp only [length_unary,minorsTicks,minorsCharge]
     omega
 
 theorem minors_runs (hr : Function.Injective r) {M c W : ℕ} {P : ℕ → ℕ → ℤ} {s : Store K}

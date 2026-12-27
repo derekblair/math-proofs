@@ -223,6 +223,7 @@ import HasseRecursiveClock
 import HasseRootRecurrence
 import HasseClockCutoff
 import HasseRecursiveTrial
+import HasseGridFormula
 import HasseTableClock
 import HasseUnitClock
 
@@ -334,7 +335,7 @@ open Lean
     `HasseRecursiveClock,
     `HasseRootRecurrence,
     `HasseClockCutoff,
-    `HasseUnitClock, `HasseTableClock, `HasseRecursiveTrial]
+    `HasseUnitClock, `HasseTableClock, `HasseGridFormula, `HasseRecursiveTrial]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -3104,3 +3105,8 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.SystemTables.afterTables_prepared
 #print axioms HasseCounting.Stack.SampleSweep.SystemTables.records_readTable
 #print axioms HasseCounting.Stack.SampleSweep.Segment.sharedFormula_eq
+#print axioms HasseCounting.Stack.Minor.minorsTicks_split
+#print axioms HasseCounting.Stack.SampleSweep.Segment.gridTicks_formula
+#print axioms HasseCounting.Stack.SampleSweep.Segment.gridTicks_succ
+#print axioms HasseCounting.Stack.SampleSweep.Segment.measuredFilter_split
+#print axioms HasseCounting.Stack.SampleSweep.Segment.splitGridTicks_eq

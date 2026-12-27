@@ -425,6 +425,8 @@ def testMinors (W c : ℕ) (rows : List (List ℤ)) : Bool :=
   match simulateC ks 64 (flowProg F) (ticks / 64 + 2) 0
       (some (F.entry some none),(ks.map s).toArray) with
   | some (t,n) => n == ticks && n ≤ Minor.minorsCost M c W &&
+      n + (t (r .Bad)).length == Minor.minorsFixed M c W +
+        Minor.visitsSum (tableOf rows) c M (Minor.inspection W) &&
       (t (r .Bad) == []) == Exec.test (ratOf rows c) &&
       (List.range 80).all (fun k => k == r .Bad || t k == s k)
   | none => false
@@ -1249,7 +1251,8 @@ def gridClocks : IO Unit := do
     | some (m, s) =>
       unless decide (∀ k, s k = Replay.store target k) do
         throw <| IO.userError "empty-core grid output"
-      unless Segment.splitGridTicks 0 n == m && Layout.gridInspections 0 n == 2*G do
+      unless Segment.splitGridTicks 0 n == m && Layout.gridInspections 0 n == 2*G &&
+          Segment.gridFixed 0 n + Layout.gridInspections 0 n == m do
         throw <| IO.userError "split grid clock or constant minors"
       IO.println s!"Grid h 0 n {n} ticks {m}."
   filterClock 0 6 1 4 [[1],[-2]] [[1],[1]]

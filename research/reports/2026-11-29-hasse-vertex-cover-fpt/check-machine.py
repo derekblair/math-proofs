@@ -136,6 +136,7 @@ COST_PROOFS = {
                "HasseCounting.Stack.Minor.testsTicks_le",
                "HasseCounting.Stack.Minor.roundTicks_le",
                "HasseCounting.Stack.Minor.round_exact",
+               "HasseCounting.Stack.Minor.minorsTicks_split",
                "HasseCounting.Stack.Minor.minorsTicks_le",
                "HasseCounting.Stack.Minor.minors_exact",
                "HasseCounting.Stack.Odometer.bounded_exact",

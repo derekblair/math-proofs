@@ -1,5 +1,5 @@
 import HasseRecursiveTrial
-import HasseGridVisits
+import HasseGridFormula
 
 /-! On a census with entries at most one, positive frames close their
 initial bank. Their times need no matrix, point, store or observation
@@ -141,10 +141,10 @@ def mixedOrder (I : Input) (d : Cut) :=
   else timedOrder I d
 
 def sharedFormula (h n : ℕ) :=
-  splitGridTicks h n + rootFixed h n + reconstructionTicks h n
+  gridFixed h n + Layout.gridInspections h n + rootFixed h n + reconstructionTicks h n
 
 theorem sharedFormula_eq (h n : ℕ) : sharedFormula h n = sharedTicks h n := by
-  rw [sharedFormula,sharedTicks,gridTicks_split]
+  rw [sharedFormula,sharedTicks,gridTicks_formula]
 
 theorem mixed_times (I : Input) (pos : 0 < (Exec.core I).length)
     (lt : (Exec.core I).length < I.n) :
