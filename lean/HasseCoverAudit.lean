@@ -229,6 +229,7 @@ import HasseSignClock
 import HasseDifferences
 import HasseGridPacking
 import HasseArithmeticClock
+import HasseEmptyClock
 import HasseHaltClock
 import HasseAdaptiveClock
 import HasseWeightClock
@@ -355,7 +356,8 @@ open Lean
     `HasseArithmeticClock, `HasseDifferences, `HasseGridPacking, `HasseSignClock,
     `HasseMetered, `HasseOrderClock,
     `HasseWeightClock, `HasseOutsideClock,
-    `HasseHaltClock, `HasseAdaptiveClock]
+    `HasseHaltClock, `HasseAdaptiveClock,
+    `HasseEmptyClock]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -3333,3 +3335,6 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.empty_divide_exact
 #print axioms HasseCounting.Stack.SampleSweep.buildTwo_exact
 #print axioms HasseCounting.Stack.SampleSweep.emptySolve_exact
+#print axioms HasseCounting.Stack.SampleSweep.Segment.empty_point
+#print axioms HasseCounting.Stack.SampleSweep.Segment.empty_points
+#print axioms HasseCounting.Stack.SampleSweep.Segment.empty_clock

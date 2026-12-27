@@ -46,8 +46,8 @@ theorem adaptive_time (I : Input) : (adaptiveLiteral I).result.last = adaptiveTi
   unfold adaptiveTicks
   split
   · rename_i proper
-    rw [← paired_time I proper.1]
-    exact (literal_times I proper.1 proper.2 (interpolation_clock I proper.1)).2
+    rw [← paired_time I]
+    exact (literal_times I proper.1 proper.2 (interpolation_clock I)).2
   rename_i skip
   have body : RunsLE adaptiveBody (start I)
       (slots [] [] (enc (Points.interpWidth I.n) (count I)).reverse [])
