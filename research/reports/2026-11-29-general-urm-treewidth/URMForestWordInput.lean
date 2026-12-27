@@ -4,9 +4,9 @@ import URMStreamWordTree
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 open URMTreewidth Linker Linker.Producer Sequential
 
-/-- Add the raw and probe arithmetic once, outside the original
-render, comparison and program charges. Only raw pops need extra
-decisions, since probe carries already had their own tests. -/
+/-- Add the arithmetic of the child scans, raw pops and insertion
+probes outside the render, comparison and program charges. Only
+the insertion probes already included their carry decisions. -/
 def wordRead (t B N q m : ℕ) (xs : List Bool) : Tally (Allocation.Run m) :=
   let z := slotInput t N q xs
   let k := Nat.log 2 q
@@ -20,7 +20,7 @@ theorem wordRead_eq (t B N q m : ℕ) (xs : List Bool) :
     let tree := decoded t N (Nat.log 2 q) xs
     wordRead t B N q m xs =
       ⟨a.value,a.gates+total (Stream.readerGates m) tree,a.traffic,
-        a.control+total (TableTape.Raw.nodeTests m) tree⟩ := by
+        a.control+total (TableTape.Child.nodeTests m) tree⟩ := by
   simp only [wordRead,Stream.wordProduce_eq,Forest.read,slotted,slotInput,decoded]
 
 /-- On arbitrary input, count the nodes actually decoded. The
@@ -31,7 +31,7 @@ theorem wordRead_bound (t B N q m : ℕ) (xs : List Bool) :
     let p := z.value.result.value
     let D := total (fun _ => 1) (decoded t N (Nat.log 2 q) xs)
     let slots := D * TableTape.layerLimit b
-    z.gates ≤ p.visits * (visitLimit b + TableTape.Raw.gateLimit b) +
+    z.gates ≤ p.visits * (visitLimit b + 5*TableTape.Raw.gateLimit b) +
       TableTape.widthLimit b * (D * 2^(attemptBits b+attemptBits b)) ∧
     z.traffic ≤ p.visits * CodeGen.trafficLimit b + slots * TableTape.transfers b ∧
     z.control ≤ p.visits * 7 + slots * TableTape.insertTests b + p.transfers := by
@@ -68,7 +68,7 @@ theorem wordPrepare_bounds (valid : td.RootValid G t) (B : ℕ) (a : Input V)
     let z := wordPrepare t B td a Q D
     let p := z.value.result.value
     let slots := td.nodeCount * TableTape.layerLimit b
-    z.gates ≤ p.visits * (visitLimit b + TableTape.Raw.gateLimit b) +
+    z.gates ≤ p.visits * (visitLimit b + 5*TableTape.Raw.gateLimit b) +
       TableTape.widthLimit b * (td.nodeCount * 2^(attemptBits b+attemptBits b)) ∧
     z.traffic ≤ p.visits * CodeGen.trafficLimit b + slots * TableTape.transfers b ∧
     z.control ≤ p.visits * 7 + slots * TableTape.insertTests b + p.transfers := by

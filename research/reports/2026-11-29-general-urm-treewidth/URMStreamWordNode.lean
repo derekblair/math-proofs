@@ -1,5 +1,6 @@
 import URMStreamTree
-import URMTableRawPrice
+import URMTableChildPrice
+import URMStreamChildPairs
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
 open Linker.Producer
@@ -17,8 +18,11 @@ theorem rawStack_eq (m : ℕ) (t : Tree b) (x : Stack b) (h : x = stacked (rawSt
   subst x
   exact TableTape.Raw.stack_raw m t
 
-def readerGates (m : ℕ) (t : Tree b) :=
+def collectionGates (m : ℕ) (t : Tree b) :=
   TableTape.Raw.nodeCost m t + TableTape.nodeWidth m t
+
+def readerGates (m : ℕ) (t : Tree b) :=
+  TableTape.Child.nodeGates m t + collectionGates m t
 
 /-- Reattach the prefix proof without running the reference reader. -/
 def asStore (z : TableTape.Raw.Meter TableTape.WordRun)
@@ -37,7 +41,7 @@ abbrev Priced {α : Type} (a : α) (g c : ℕ) :=
   {z : TableTape.Raw.Meter α // z = ⟨a,g,c⟩}
 
 def wordDrainStack (m : ℕ) (t : Tree b) (x : Stack b) (h : x = stacked (rawStates m t)) :
-    Priced (drainStack x) (readerGates m t) (TableTape.Raw.nodeTests m t) :=
+    Priced (drainStack x) (collectionGates m t) (TableTape.Raw.nodeTests m t) :=
   let z := TableTape.Raw.stack b (x.val [false])
   let eq := rawStack_eq m t x h
   let ok : TableTape.Prefix b z.value.value.value := by
@@ -48,7 +52,7 @@ def wordDrainStack (m : ℕ) (t : Tree b) (x : Stack b) (h : x = stacked (rawSta
 
 def wordNode (m : ℕ) (t : Tree b) (prev tests gates visits extra bits control : ℕ)
     (gs : Tally (Batch b)) (head : Writer) (raw : gs.value.out.stack = stacked (rawStates m t)) :
-    Priced (node gates visits extra bits control gs head) (prev+readerGates m t)
+    Priced (node gates visits extra bits control gs head) (prev+collectionGates m t)
       (tests+TableTape.Raw.nodeTests m t) :=
   let a := wordDrainStack m t gs.value.out.stack raw
   ⟨⟨finishNode gates visits extra bits control gs head a.val.value,prev+a.val.gates,
@@ -58,6 +62,10 @@ def wordNode (m : ℕ) (t : Tree b) (prev tests gates visits extra bits control 
 theorem produce_rows (n m : ℕ) (o : Outline b k) :
     (produce n m o).value.rows = TableTape.packed (keys m (openTree o)) := by
   simp only [produce_eq,reference,build_eq,storedResult,groups_spec]
+
+def childSource (n m : ℕ) (o : Outline b k) {g c : ℕ} (p : Priced (produce n m o) g c) :
+    Source (keys m (openTree o)) :=
+  ⟨p.val.value.value.rows,by rw [p.property]; exact produce_rows n m o⟩
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.rawStack_eq

@@ -121,7 +121,7 @@ theorem traffic_poly : PolyCost (fun p => CodeGen.trafficLimit p.b) := by
 def tablePrice (b : ℕ) := 4 * (TableTape.transfers b + TableTape.insertTests b)
 
 def scanPrice (b : ℕ) :=
-  visitLimit b + CodeGen.trafficLimit b + 7 + tablePrice b + TableTape.Raw.gateLimit b
+  visitLimit b + CodeGen.trafficLimit b + 7 + tablePrice b + 5*TableTape.Raw.gateLimit b
 
 theorem tablePrice_poly : PolyCost (fun p => tablePrice p.b) := by
   have marked := keyPoly.add (fixed 1)
@@ -129,8 +129,8 @@ theorem tablePrice_poly : PolyCost (fun p => tablePrice p.b) := by
   have tests := ((fixed 4).times marked).add (fixed 2)
   exact (fixed 4).times (bits.add tests)
 
-/-- The width charge applies to a probe and to the length part of
-a raw pop. Only the probe cost enters the quadratic term. -/
+/-- The width charge applies to probes, raw pops and both passes
+over child tables. Only probes enter the quadratic term. -/
 theorem widthLimit_poly : PolyCost (fun p => TableTape.widthLimit p.b) := by
   have all := ((fixed 5).times (keyPoly.log.add (fixed 1))).times keyPoly
   obtain ⟨k,h⟩ := all
@@ -143,10 +143,11 @@ theorem rawLimit_poly : PolyCost (fun p => TableTape.Raw.gateLimit p.b) := by
   exact (((fixed 5).times d).times ((fixed 6).times slotsPoly)).add widthLimit_poly
 
 theorem scanPrice_poly : PolyCost (fun p => scanPrice p.b) :=
-  (((visit_poly.add traffic_poly).add (fixed 7)).add tablePrice_poly).add rawLimit_poly
+  (((visit_poly.add traffic_poly).add (fixed 7)).add tablePrice_poly).add
+    ((fixed 5).times rawLimit_poly)
 
 theorem scanPrice_bound {b N visits gates : ℕ}
-    (cost : gates ≤ visits * (visitLimit b + TableTape.Raw.gateLimit b) +
+    (cost : gates ≤ visits * (visitLimit b + 5*TableTape.Raw.gateLimit b) +
       TableTape.widthLimit b * (N * 2^(attemptBits b + attemptBits b)))
     (cap : visits ≤ N * 2^attemptBits b) :
     gates + (visits * CodeGen.trafficLimit b + N * TableTape.layerLimit b * TableTape.transfers b) +
@@ -155,7 +156,7 @@ theorem scanPrice_bound {b N visits gates : ℕ}
         (tablePrice b + TableTape.widthLimit b) * (N * 2^(attemptBits b + attemptBits b)) := by
   apply le_trans (Nat.add_le_add
     (Nat.add_le_add (cost.trans (Nat.add_le_add_right
-      (Nat.mul_le_mul_right (visitLimit b + TableTape.Raw.gateLimit b) cap) _))
+      (Nat.mul_le_mul_right (visitLimit b + 5*TableTape.Raw.gateLimit b) cap) _))
       (Nat.add_le_add (Nat.mul_le_mul_right (CodeGen.trafficLimit b) cap)
         (le_refl (N * TableTape.layerLimit b * TableTape.transfers b))))
     (Nat.add_le_add (Nat.mul_le_mul_right 7 cap)
