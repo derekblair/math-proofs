@@ -1,4 +1,4 @@
-"""Exercise the machine verification driver with synthetic processes only."""
+"""Exercise the verification driver with mocks and small Python subprocesses."""
 from contextlib import redirect_stdout
 from hashlib import sha256
 from io import StringIO
@@ -6,9 +6,11 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
+import sys
 from runpy import run_path
 from tempfile import TemporaryDirectory
-from unittest import TestCase, main
+from unittest import TestCase, main, skipUnless
 from unittest.mock import patch
 
 
@@ -19,7 +21,6 @@ build = driver["build"]
 class PhaseTests(TestCase):
     def simulate(self, failures=(), *, invalid=(), drift=None, bad_pin=False, replay=None,
                  axiom="propext", checks="import M1", extra_imports=None, fatal=None):
-        from subprocess import CalledProcessError
 
         order = [Path(f"M{i}.lean") for i in range(17)]
         graph = {file.stem: [] for file in order}
@@ -85,7 +86,7 @@ class PhaseTests(TestCase):
             popen.side_effect = process
             work = Path(tmp) / "objects"
             if fatal:
-                with self.assertRaises(CalledProcessError) as error:
+                with self.assertRaises(subprocess.CalledProcessError) as error:
                     build(order, graph, [], work)
                 self.assertEqual(error.exception.returncode, -9)
             elif failures or invalid or drift or bad_pin or replay is not None or axiom != "propext":
@@ -243,6 +244,40 @@ class PhaseTests(TestCase):
         calls, logs = self.simulate(bad_pin=True)
         self.assertEqual(calls, [])
         self.assertIn("mathlib: FAILED", logs["summary"])
+
+
+class ResourceTests(TestCase):
+    @skipUnless(sys.platform == "linux", "Linux wait4 units")
+    def test_process_log_and_status(self):
+        run = driver["run_logged"]
+        with TemporaryDirectory(prefix="hasse-usage-") as tmp, redirect_stdout(StringIO()):
+            log = Path(tmp) / "compile.log"
+            for code in (0, 1, 19):
+                args = [sys.executable, "-B", "-c", f"print('proof'); raise SystemExit({code})"]
+                if code:
+                    with self.assertRaises(subprocess.CalledProcessError) as error:
+                        run(args, os.environ, log, capture=True)
+                    self.assertEqual(error.exception.returncode, code)
+                else:
+                    self.assertEqual(run(args, os.environ, log, capture=True), "proof\n")
+            data = log.read_text()
+            rows = re.findall(r"^Resources exit=(\d+) elapsed_s=[0-9.]+ user_s=[0-9.]+ "
+                              r"system_s=[0-9.]+ maxrss_kib=(\d+)$", data, re.M)
+            self.assertEqual([int(code) for code, _ in rows], [0, 1, 19])
+            self.assertTrue(all(int(peak) > 0 for _, peak in rows))
+
+    @skipUnless(sys.platform == "linux", "Linux wait4 signal handling")
+    def test_signal_keeps_negative_status(self):
+        proc = type("Child", (), {"pid": 77, "returncode": None})()
+        usage = type("Usage", (), {"ru_maxrss": 4096, "ru_utime": 0.125, "ru_stime": 0.5})()
+        with patch("os.wait4", return_value=(77, 9, usage)) as wait, \
+                patch("time.monotonic", return_value=10.25):
+            line = driver["collect_usage"](proc, 10)
+            self.assertIsNone(driver["collect_usage"](proc, 10))
+            wait.assert_called_once_with(77, 0)
+        self.assertEqual(proc.returncode, -9)
+        self.assertEqual(line, "Resources exit=-9 elapsed_s=0.250 user_s=0.125 "
+                               "system_s=0.500 maxrss_kib=4096\n")
 
 
 class InputTests(TestCase):

@@ -17,6 +17,8 @@ from pathlib import Path
 import re
 import shlex
 import subprocess
+import sys
+import time
 import traceback
 
 
@@ -807,6 +809,20 @@ def compile_reports(order, graph, compile_one, *, checkpoint_after, checkpoint):
     return compiled, failed, blocked
 
 
+def collect_usage(proc, start):
+    """On Linux, reap this child once, retaining both exit status and peak RSS."""
+    if sys.platform != "linux" or proc.returncode is not None:
+        return None
+    # Read the pipe to EOF before waiting. No poll or other waiter runs
+    # between Popen and wait4. Set returncode for Popen.__exit__ and
+    # for the caller's existing signal and compiler-error handling.
+    _, status, usage = os.wait4(proc.pid, 0)
+    proc.returncode = os.waitstatus_to_exitcode(status)
+    return (f"Resources exit={proc.returncode} elapsed_s={time.monotonic()-start:.3f} "
+            f"user_s={usage.ru_utime:.3f} system_s={usage.ru_stime:.3f} "
+            f"maxrss_kib={usage.ru_maxrss}\n")
+
+
 def run_logged(args, env, log, capture=False):
     """Stream even the drivers' output, keeping just their text for the parsers."""
     lines = []
@@ -816,12 +832,16 @@ def run_logged(args, env, log, capture=False):
             print(text, end="", flush=True)
 
         emit("$ " + shlex.join(map(os.fspath, args)) + "\n")
+        start = time.monotonic()
         with subprocess.Popen(args, env=env, cwd=LEAN, text=True,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as proc:
             for line in proc.stdout:
                 emit(line)
                 if capture:
                     lines.append(line)
+            metrics = collect_usage(proc, start)
+            if metrics:
+                emit(metrics)
         if proc.returncode:
             raise subprocess.CalledProcessError(proc.returncode, args)
     return "".join(lines)
