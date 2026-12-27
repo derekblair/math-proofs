@@ -15,7 +15,9 @@ private theorem count_lt {x n : ℕ} (h : x ≤ n) :
   have left : (∑ i ∈ Finset.range x, if i < x then 1 else 0) =
       ∑ _i ∈ Finset.range x, (1:ℕ) :=
     Finset.sum_congr rfl fun i hi => if_pos (Finset.mem_range.mp hi)
-  rw [left]
+  have right : (∑ i ∈ Finset.range k, if x+i < x then 1 else 0) = 0 :=
+    Finset.sum_eq_zero fun i _ => if_neg (by omega)
+  rw [left, right]
   simp
 
 private theorem complement {i n : ℕ} (h : i < n) (a : ℕ) :
@@ -61,7 +63,7 @@ theorem progression_sum (n a b : ℕ) :
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [Finset.sum_range_succ, Nat.succ_mul, Nat.mul_succ]
+      rw [Finset.sum_range_succ, Nat.succ_mul n (n+1), Nat.mul_succ n n]
       omega
   have sum : (∑ i ∈ Finset.range n, i) = (n*n-n)/2 := by omega
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, sum, Finset.sum_const,

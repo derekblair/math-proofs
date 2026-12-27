@@ -84,6 +84,6 @@ theorem grouped_price (W : ℕ) :
       Finset.card_range, smul_eq_mul, ← Finset.sum_mul, size, address, fees, rates, Nat.add_assoc]
   rw [minorsFixed, sweep_price]
   simp only [one]
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, grouped] <;> rfl
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, grouped (fees W) (rates W)] <;> rfl
 
 end HasseCounting.Stack.Minor.Fixed

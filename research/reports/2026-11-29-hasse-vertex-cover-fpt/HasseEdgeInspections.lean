@@ -41,9 +41,9 @@ theorem edge_tail_split : edgeTail = 2961841881949 + edgeRemainder := by
   refine (total_sum 60555267 (fun i x => fastInspection 320 (recover (i+2) x))).trans ?_
   refine congrArg Residue.total ?_
   funext x
-  have split := Affine.split_cost x
-  unfold Affine.length at split
-  rw [split]
+  have part := Affine.split_cost x
+  unfold Affine.length at part
+  rw [part]
   by_cases h : Affine.selected x = true
   · simp only [Affine.remaining, ite_eq_left h, Finset.sum_const_zero]
   · simp only [Affine.remaining, ite_eq_right h]
@@ -56,7 +56,9 @@ theorem edge_remaining_count :
       (if Affine.selected x then 0 else 1)) = (fun _ : ℤ => (1:ℕ)) := by
     funext x
     split <;> rfl
-  rw [← add, total_add, affine_count] at full
+  have both := total_add (fun x => if Affine.selected x then 1 else 0)
+    (fun x => if Affine.selected x then 0 else 1)
+  rw [add, full, affine_count] at both
   omega
 
 private theorem initial :

@@ -29,7 +29,9 @@ private theorem four (f : ℕ → ℕ) (n : ℕ) :
       ∑ b ∈ Finset.range n, ∑ p ∈ Finset.range 4, f (4*b+p) := by
   induction n with
   | zero => simp
-  | succ n ih => rw [Nat.mul_succ, Finset.sum_range_add, ih, Finset.sum_range_succ]
+  | succ n ih =>
+    conv_rhs => rw [Finset.sum_range_succ]
+    rw [Nat.mul_succ, Finset.sum_range_add, ih]
 
 theorem edge_total {t : ℕ} (ht : t ≤ 60555271) (f : ℤ → ℕ) :
     edgeVisits t f = total (fun x => f (recover t x)) := by
@@ -82,7 +84,8 @@ theorem short_total {t : ℕ} (ht : t ≤ 60555271) :
   rw [← edge_total ht (fastInspection 320)]
   unfold edgeVisits visitsSum
   refine Finset.sum_congr rfl fun j _ => ?_
-  refine congrArg (fun xs : List ℕ => xs.sum) (List.map_congr_left fun x hx => ?_)
+  refine congrArg (fun xs : List ℕ => xs.sum) ?_
+  refine List.map_congr_left fun x hx => ?_
   obtain ⟨lo, hi⟩ := edge_word_range ht _ x hx
   rw [fastInspection_eq, inspection_compact lo hi]
 
