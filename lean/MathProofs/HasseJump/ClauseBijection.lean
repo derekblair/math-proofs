@@ -15,7 +15,7 @@ theorem increasing (adj : Complete f) {u : Fin k → Fin n}
     (slots : ∀ i, f (.inl i) = .inl ⟨i,u i⟩) : StrictMono u := by
   intro i j lt
   have h := (wG_adj.mp (adj (.inl i) (.inl j) fun e => lt.ne (Sum.inl.inj e)).1).2
-  rw [slots,slots,wAdjD_slot_slot,slotSlotD_eq_true] at h
+  rw [slots i,slots j,wAdjD_slot_slot,slotSlotD_eq_true] at h
   rcases h with ⟨_,good⟩ | ⟨bad,_⟩
   · exact good
   · exact False.elim ((not_lt_of_ge lt.le) bad)
@@ -29,7 +29,7 @@ theorem read_cert (lev : ∀ i, wlv (f i) = i) (adj : Complete f) {u : Fin k →
   have hm : Matches u a := by
     intro i
     have h := (wG_adj.mp (adj (.inl i) (.inr (0,.inr p)) (by simp)).1).2
-    rw [slots,e,wAdjD_slot_cert,slotCertD_eq_true] at h
+    rw [slots i,e,wAdjD_slot_cert,slotCertD_eq_true] at h
     exact h
   have openEnds := ((WCertValidD_eq_true _ _ _ _ _ _ _ _ _ _ _).mp ok).2.2.1
   have eq : a = pack u p := (pack_unique (a := a) pad hm openEnds).trans (congrArg (pack u) ap)

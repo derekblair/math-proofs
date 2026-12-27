@@ -67,6 +67,7 @@ theorem pack_valid (hw : 1 ≤ w) (wf : WellFormed w n rs) {u : Fin k → Fin n}
   apply (WCertValidD_eq_true k n w (singleGate rs) 0 0 0 p
     (certU k n u w p) (certLO k n u w p) (certHI k n u w p)).mpr
   exact WCertValidD_certOf (singleGate rs) (i := 0) (j := 0) (r := 0) (P := p)
+    (X := bit (support u)) (u := u) (w := w)
     (show 0 < 1 from Nat.zero_lt_one) (can_select h) yes no (fun _ _ hlt => hu hlt) hw
     (fun r hr => (wf r hr).1) h (fun he => by change true = false at he; contradiction)
 
@@ -118,6 +119,7 @@ theorem models_of_packs (wf : WellFormed w n rs) {u : Fin k → Fin n} (hu : Str
   have eq : digit (2*k+1) p t = (f t ht).val :=
     (digit_numOf (by omega) w a ha tw).trans (dif_pos ht)
   rw [eq]
-  exact litFalseAt_of_place tw eq (f t ht).isLt (slotCertP_certOf u p) valid.2.2.1 (hf t ht)
+  exact litFalseAt_of_place (u := u) (l := r.getD t Lit.dflt) tw eq (f t ht).isLt
+    (slotCertP_certOf u p) valid.2.2.1 (hf t ht)
 
 end HasseJump.WeightedCNF
