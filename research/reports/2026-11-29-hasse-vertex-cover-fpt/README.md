@@ -206,12 +206,12 @@ claimed.
 
 ## Formalization status
 
-**Tranche 61 is PARTIAL, UNVERIFIED.** The proposed
-[entry-to-halt trace](#from-the-first-grid-test-through-halt)
-starts at the first instruction of the original paired interpolation.
-On six antichains Python computed every sample and reached halt,
-using transition formulas for wide scans. A complete single-step
-execution remains unobserved.
+**Tranche 62 is PARTIAL, UNVERIFIED.** The proposed
+[single pass](#observing-individual-transitions) takes every paired
+instruction from the first accepted tuple to halt. Python followed
+six paired prefixes into unary squaring and six adaptive shortcuts
+through halt. Only the weighted replay completed all 309 samples.
+A full paired run remains unobserved.
 The [one-edge clock proofs](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
 Lean checks, resource measurements and the
@@ -1433,6 +1433,48 @@ wide words by integers and used formulas for their scan times.
 The [verification record](../../../VERIFY-187.md#tranche-61-from-the-first-grid-test-through-halt)
 separates these checks from full literal execution and the pending
 Lean checks on bakkie.
+
+### Observing individual transitions
+
+The [first visit](HasseFirstVisit.lean) uses the head of the increasing
+list of valid trials. At least one order survives. Every earlier trial
+failed, so the subtotal is zero even if the head index is positive.
+The proposed trace identifies all incoming cells with the store reached
+from the input header. It includes all later calls, including on cores
+where the adaptive program would take a shortcut.
+
+[walkEntry](HasseEntryWalk.lean) starts there. At each live label the
+[loop](HasseStepWalk.lean) issues its instruction tree once and gives
+the observer the two adjacent configurations. An erased termination
+proof permits the loop to stop by inspecting the label alone. The
+[counter](HasseStepMeter.lean) includes the step that enters halt.
+[walkPaired and walkAdaptive](HasseHeaderWalk.lean) start instead at
+the header of the actual input.
+
+For any observer and initial value, let $T$ be the number of events
+returned by the loop. The [proposed index laws](HasseEntryIndex.lean)
+identify observations $i,i+1$ with one compiled TM2 step for every
+$i<T$. Two different indices through $T$ cannot have both the same
+label and the same stacks, since the remaining lengths would disagree.
+[Resumption](HasseStepPause.lean) at any of those indices preserves the
+observer value and the sparse cells in their original order. A bounded
+scan agrees with the final result exactly at budgets at least $T$.
+
+For an empty core put $x=66283(n+1)$. The width builder forms $x$,
+copies it and begins to square it. Each [square row](HasseSquareRows.lean)
+takes $2x+3$ steps. After $i$ rows the four stacks for the remaining
+counter, saved counter, second factor and partial product have lengths
+$x-i,i,x,ix$. The [mounted trace](HasseEntrySquare.lean) applies through
+$i=x$, just before the final empty test. The first two rows each empty
+the second factor after $x+1$ steps and then restore it.
+
+The [Python model](check_steps.py) followed all unary instructions in
+those two rows and their setup on antichains of sizes zero through five.
+It checked the two depletion events and the complete store at the third
+test. All six paired runs were live. The adaptive controller halted on
+all six inputs. The [verification record](../../../VERIFY-187.md#tranche-62-observing-individual-transitions)
+separates this evidence from the pending Lean checks and the unexecuted
+full paired pass.
 
 ## Near-optimal jump score histograms
 
