@@ -20,7 +20,12 @@ theorem used_union (h : (Term.fork l r).Valid) :
     used l ∪ used r = used (.fork l r) := by
   unfold used
   rw [Term.verts,image_union]
-  refine congrArg₂ (· ∪ ·) (image_congr ?_) (image_congr ?_)
+  have eq {A : Finset V} {f g : V → ℕ} (e : ∀ x ∈ A, f x = g x) :
+      A.image f = A.image g := by
+    ext i
+    simp only [mem_image]
+    exact exists_congr fun x => and_congr_right fun hx => by rw [e x hx]
+  refine congrArg₂ (· ∪ ·) (eq ?_) (eq ?_)
   · intro x hx
     rw [Term.color,ite_eq_left hx]
   · intro x hx
@@ -107,8 +112,7 @@ theorem finish_node (base : Keeps [] p) (ok : t.Valid) (small : BoundedColours k
   let f := instructions (Fintype.card V) (b,o) x y (pins t.verts (ink t b))
   have eq : rules (k,Fintype.card V,p.length,(b,o),x,y) =
       (listing (used t),block p.length (ordered t b) f) := by
-    simp only [rules,set,ite_eq_left (used_bound ok small),make,ports_used]
-    rfl
+    simp only [rules,set,ite_eq_left (used_bound ok small),make,ports_used,ordered,f]
   dsimp only
   rw [eq]
   change Done t b p fs (p ++ (block p.length (ordered t b) f).1,

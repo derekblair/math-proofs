@@ -14,6 +14,7 @@ def work (τ : Tick → ℕ) (q : Task) :=
 
 private theorem size_at_step (q : Task) (a : State × Node) (ha : a ∈ history q) :
     tickCost ((q.1,q.2.1),a.1,a.2) ≤ charge allowance q + workspace q + 2 := by
+  unfold history at ha
   obtain ⟨i,_,eq,m⟩ := mem_foldAccs ha
   have state : csize a.1 ≤ workspace q := by
     rw [eq]

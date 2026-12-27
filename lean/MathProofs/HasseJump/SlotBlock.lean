@@ -31,7 +31,7 @@ private theorem same_names {p q : Plan} (e : p.length = q.length)
 
 theorem locate_eq (p : Plan) (f : Row → Line) (xs : List Row) :
     locate p.length xs = (batch p f xs).2 :=
-  same_names (by simp [blank]) _ _ _
+  same_names (p := blank p.length) (q := p) (by simp [blank]) (fun _ => []) f xs
 
 private theorem write_eq {p q : Plan} (e : p.length = q.length) (l : Line) :
     write p l = p ++ [relative q l] := by

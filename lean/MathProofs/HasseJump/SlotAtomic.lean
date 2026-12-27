@@ -26,7 +26,8 @@ private theorem one_order (tiny : A.card ≤ 1) (F : (V → ℕ) → ℤ) :
     integral A F = polarity A.card * F (rank (compress A (fun _ => 0))) := by
   let w := compress A (fun _ => 0)
   have size : w.numLevels.val = A.card := by
-    rw [show w = compress A (fun _ => 0) from rfl,levels,card_image_of_injOn]
+    change (compress A (fun _ => 0)).numLevels.val = A.card
+    rw [levels,card_image_of_injOn]
     exact fun _ ha _ hb _ => card_le_one.mp tiny _ ha _ hb
   unfold integral
   rw [sum_eq_single_of_mem w (mem_univ _) (fun a _ ne =>
@@ -41,7 +42,7 @@ private theorem tiny_view (tiny : A.card ≤ 1) (c : V → Colour) (f : V → �
   · intro i hi j hj
     exact trivial_order tiny f (fun _ => 0) _ (witness_mem hi f) _ (witness_mem hj f)
   · intro i _
-    refine iff_true_intro ?_
+    refine ⟨fun _ => trivial,fun _ => ?_⟩
     intro x hx
     exact ⟨fun y => by cases i.2 <;> rfl,fun y hy =>
       card_le_one.mp tiny _ (within _ _ _ hy.1) _ (within _ _ _ hx.1)⟩

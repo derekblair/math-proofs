@@ -45,8 +45,10 @@ theorem limits_step {s : State} (h : Limits k n i s) (a : Node) :
     unfold tail
     cases decide (a.2.1 < 2) <;> cases decide (a.2.1 = 2) <;>
       first | exact h.frames | exact h.frames.pop | exact h.frames.pop.pop
-  have b : ValidBlock n k s.1 u := rules_bound h.program
-    (h.frames.atIndex (bif decide (a.2.1 = 2) then 1 else 0)) (h.frames.atIndex 0) a
+  let j := bif decide (a.2.1 = 2) then 1 else 0
+  have b : ValidBlock n k s.1 u :=
+    rules_bound (l := z.getD j emptyFrame) (r := z.getD 0 emptyFrame)
+      h.program (h.frames.atIndex j) (h.frames.atIndex 0) a
   obtain ⟨colors,size,bounded,len,cnt,tags⟩ := b
   have le : s.1.length ≤ (s.1 ++ u.2.1).length := by simp
   change Limits k n (i+1) (s.1 ++ u.2.1,(s.1.length,u.1) :: tail,u.2.2)
