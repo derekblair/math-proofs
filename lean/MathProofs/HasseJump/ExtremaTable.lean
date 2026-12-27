@@ -45,15 +45,13 @@ theorem active_link (u : (i,true) ∈ pins A c) (v : (j,false) ∈ pins A c)
   have cmp := view_order A c (tied E f) f
   have lt : s.1 (i,true) < s.1 (j,false) ↔ f x < f y := (cmp.lt u v).symm
   have eq : s.1 (i,true) = s.1 (j,false) ↔ f x = f y := (cmp.eq u v).symm
-  have go : connect (pins A c) i j k s =
-      fun n => if f x < f y then k s n
+  have go (n : ℕ) : connect (pins A c) i j k s n =
+      if f x < f y then k s n
         else if f x = f y ∧ Clear E (group A c i) (group A c j) f then
           -k (close i j s) (n+1) else 0 := by
-    funext n
-    rw [connect,ite_eq_left (And.intro u v),lt,eq]
     have free : s.2 (i,true) ∧ s.2 (j,false) ↔ Clear E (group A c i) (group A c j) f :=
       and_congr (view_slot u) (view_slot v)
-    simp only [free]
+    simp only [connect,ite_eq_left (And.intro u v),lt,eq,free]
   by_cases h : Good E f
   · rw [entry,entry,ite_eq_left h,go]
     by_cases l : f x < f y
@@ -89,7 +87,11 @@ theorem connect_total (fresh : ∀ a ∈ group A c i, ∀ b ∈ group A c j, E a
       exact filled.trans (or_iff_left fun t =>
         h ⟨present.mpr ⟨x,t.1⟩,present.mpr ⟨y,t.2⟩⟩)
     rw [eq]
-    simp only [connect,ite_eq_right h]
+    funext k
+    have idle : connect (pins A c) i j k = k := by
+      funext s n
+      exact ite_eq_right h
+    exact congrArg (total A c E) idle.symm
 
 theorem paint_total [Nonempty K] (A : Finset V) (c : V → K) (q : K → K) (E : Arcs V) :
     total A (q ∘ c) E = fun k => total A c E fun s =>

@@ -48,10 +48,12 @@ private theorem visit_spec (b c : List V) (xs : List Row) (v : Row → ℤ)
     (k : Row → Sink) (g : Test) (a : ℤ) (s : Row) (d : ℤ) (hd : |d| = 1)
     (ok : ∀ t ∈ xs, ∀ u e, |e| = 1 → Denotes p (k t u e) (e * ((a*v t) * g u.1 u.2))) :
     Denotes p (visit b c xs k s d)
-      (d * (a * read (xs.map fun t => (t,v t)) (transfer b c (overlap b c) g s.1 s.2))) := by
-  simp only [visit,read,List.map_map,Function.comp_def]
+      (d * (a * Sheets.read (xs.map fun t => (t,v t))
+        (transfer b c (overlap b c) g s.1 s.2))) := by
+  simp only [visit,Sheets.read,List.map_map,Function.comp_def]
   rw [← mul_assoc d a]
-  apply collect
+  refine collect xs (fun t => via b c s t d (k t))
+    (fun t => v t * transfer b c (overlap b c) g s.1 s.2 t.1 t.2) (d*a) ?_
   intro t ht
   simpa only [mul_assoc] using via_spec b c s t (k t) g (a*v t) d hd (ok t ht)
 
