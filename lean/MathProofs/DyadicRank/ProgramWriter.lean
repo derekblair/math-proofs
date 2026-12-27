@@ -53,7 +53,7 @@ theorem generate_eq (neg : Word b) (k : ℕ) (f : Formula I) (s : ℕ)
   | lit | leaf => rfl
   | node m f g hf hg => simp only [generate,emit,writeList_append,writeList,hf,hg]
 
-def seal (w : Writer I b L) : Store I b × ℕ :=
+def sealProgram (w : Writer I b L) : Store I b × ℕ :=
   (w.data.setIfInBounds w.pos.val (halt I b),w.fee + framePort b (addrBits I) L)
 
 /-- The unread suffix always ends in a real, addressable stop word. -/
@@ -68,16 +68,16 @@ private theorem keep_lower (m : Store I b) {i j : ℕ} (h : j < i) (v : Record I
 
 theorem writeList_spec (neg : Word b) (ps : Code I) (w : Writer I b L)
     (hc : w.pos.val + ps.length < w.data.size) (hs : w.data.size < 2^L) :
-    let z := seal (writeList neg ps w)
+    let z := sealProgram (writeList neg ps w)
     z.1.size = w.data.size ∧ Loaded neg z.1 w.pos.val ps ∧
       (∀ j < w.pos.val, z.1[j]? = w.data[j]?) ∧
       z.2 = w.fee + ps.length * writeRate b (addrBits I) L + framePort b (addrBits I) L := by
   induction ps generalizing w with
   | nil =>
     have hi : w.pos.val < w.data.size := hc
-    refine ⟨by simp only [writeList,seal,Array.size_setIfInBounds],?_,fun _ h => keep_lower _ h _,?_⟩
-    · simp [writeList,seal,Loaded,Array.getElem?_setIfInBounds,hi]
-    · simp [writeList,seal]
+    refine ⟨by simp only [writeList,sealProgram,Array.size_setIfInBounds],?_,fun _ h => keep_lower _ h _,?_⟩
+    · simp [writeList,sealProgram,Loaded,Array.getElem?_setIfInBounds,hi]
+    · simp [writeList,sealProgram]
   | cons head ps ih =>
     obtain ⟨j,g⟩ := head
     rw [List.length_cons] at hc
@@ -100,7 +100,7 @@ theorem writeList_spec (neg : Word b) (ps : Code I) (w : Writer I b L)
       exact hprice.trans (by omega)
 
 def assemble (neg : Word b) (L k : ℕ) (f : Formula I) (m : Store (File I k) b) :=
-  seal (generate neg k f 0 (L := L) ⟨m,narrow L 0,0⟩)
+  sealProgram (generate neg k f 0 (L := L) ⟨m,narrow L 0,0⟩)
 
 theorem assemble_spec (neg : Word b) (L k : ℕ) (f : Formula I) (m : Store (File I k) b)
     (hc : f.size < m.size) (hs : m.size < 2^L) :

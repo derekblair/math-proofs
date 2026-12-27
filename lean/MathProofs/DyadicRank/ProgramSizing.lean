@@ -33,15 +33,18 @@ theorem countOps_spec (f : Formula I) (u : Word L × ℕ) (h : u.1.val+f.size < 
     rw [size] at h
     obtain ⟨ha,ca⟩ := tick_spec u (by omega)
     obtain ⟨hb,cb⟩ := tick_spec (tick u) (by omega)
-    simp only [countOps,size,hb,cb,ha,ca]
-    omega
+    refine ⟨hb.trans ?_,cb.trans ?_⟩
+    · rw [ha,size]
+    · rw [ca,size,two_mul,add_assoc]
   | node m f g hf hg =>
     rw [size] at h
     obtain ⟨ha,ca⟩ := hf u (by omega)
     obtain ⟨hb,cb⟩ := hg (countOps f u) (by omega)
     obtain ⟨he,ce⟩ := tick_spec (countOps g (countOps f u)) (by omega)
-    simp only [countOps,size,he,ce,hb,cb,ha,ca,Nat.add_mul,one_mul]
-    omega
+    refine ⟨he.trans ?_,ce.trans ?_⟩
+    · rw [hb,ha,size,add_assoc u.1.val f.size g.size,add_assoc]
+    · rw [cb,ca,size,Nat.add_mul,Nat.add_mul,one_mul]
+      omega
 
 def room (f : J → Formula I) : List J → ℕ
   | [] => 0
