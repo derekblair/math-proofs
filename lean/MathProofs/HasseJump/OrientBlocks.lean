@@ -86,10 +86,15 @@ theorem pts_emit : PTS M fun q : Env × Stack × Node => emit q.1 q.2.1 q.2.2 :=
     (PTS.cond' (tag 1) (pts_one ((PTS.const 1).pair (leaf.pair j)))
       (PTS.cond' (tag 2) fork (PTS.cond' (tag 3) paint (PTS.const []))))
 
-theorem pts_step : PTS M fun q : Env × (Stack × Tape) × Node => step q.1 q.2.1 q.2.2 := by
-  have q : PTS M fun q : Env × (Stack × Tape) × Node => q := PTS.ident
+theorem pts_writeBlock {E : Type} [Code E] {block : E → Stack → Node → Tape}
+    (cost : PTS M fun q : E × Stack × Node => block q.1 q.2.1 q.2.2) :
+    PTS M fun q : E × (Stack × Tape) × Node => writeBlock block q.1 q.2.1 q.2.2 := by
+  have q : PTS M fun q : E × (Stack × Tape) × Node => q := PTS.ident
   have localData := q.snd'.fst'.fst'.pair q.snd'.snd'
   exact (localData.comp pts_advance).pair (PTS.append' q.snd'.fst'.snd'
-    ((q.fst'.pair localData).comp pts_emit))
+    ((q.fst'.pair localData).comp cost))
+
+theorem pts_step : PTS M fun q : Env × (Stack × Tape) × Node => step q.1 q.2.1 q.2.2 :=
+  pts_writeBlock (block := emit) pts_emit
 
 end HasseJump.Clique.Slots.Syntax.Orientation

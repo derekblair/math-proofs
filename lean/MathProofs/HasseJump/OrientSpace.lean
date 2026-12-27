@@ -107,11 +107,11 @@ def blockLimit (c d m : ℕ) := c * (argument m + 1)^d
 
 def room (c d m : ℕ) := stackLimit m + (1 + m * blockLimit c d m) + 1
 
-theorem scan_size {c d m : ℕ}
-    (lim : ∀ q : Env × Stack × Node, csize (emit q.1 q.2.1 q.2.2) ≤ c * (csize q + 1)^d)
-    (e : Env) (xs : List Node) (he : csize e ≤ m) (len : xs.length ≤ m)
+theorem blocks_size {E : Type} [Code E] (block : E → Stack → Node → Tape) {c d m : ℕ}
+    (lim : ∀ q : E × Stack × Node, csize (block q.1 q.2.1 q.2.2) ≤ c * (csize q + 1)^d)
+    (e : E) (xs : List Node) (he : csize e ≤ m) (len : xs.length ≤ m)
     (small : ∀ a ∈ xs, csize a ≤ m) :
-    let s := xs.foldl (step e) ([],[])
+    let s := xs.foldl (writeBlock block e) ([],[])
     mass s.1 ≤ xs.length ∧ csize s.1 ≤ 1 + xs.length * growth m ∧
       csize s.2 ≤ 1 + xs.length * blockLimit c d m := by
   induction xs using List.reverseRecOn with
@@ -120,24 +120,33 @@ theorem scan_size {c d m : ℕ}
     rw [List.length_append,List.length_singleton] at len
     have n : xs.length ≤ m := by omega
     have ha := small a (List.mem_append.mpr (Or.inr List.mem_cons_self))
-    let s := xs.foldl (step e) ([],[])
+    let s := xs.foldl (writeBlock block e) ([],[])
     obtain ⟨count,fs,out⟩ := ih n (fun i hi => small i (List.mem_append.mpr (Or.inl hi)))
     have bound : csize s.1 ≤ stackLimit m :=
       fs.trans (Nat.add_le_add_left (Nat.mul_le_mul_right _ n) _)
     have req : csize (e,s.1,a) ≤ argument m := by
       rw [csize_prod,csize_prod,argument]
       omega
-    have block : csize (emit e s.1 a) ≤ blockLimit c d m :=
+    have blockBound : csize (block e s.1 a) ≤ blockLimit c d m :=
       (lim (e,s.1,a)).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.succ_le_succ req) _))
     obtain ⟨inc,space⟩ := advance_size s.1 a (count.trans n) ha
-    have app := csize_append s.2 (emit e s.1 a)
+    have app := csize_append s.2 (block e s.1 a)
     rw [List.foldl_append,List.foldl_cons,List.foldl_nil,List.length_append,
       List.length_singleton,Nat.succ_mul,Nat.succ_mul]
     refine ⟨inc.trans (Nat.succ_le_succ count),?_,?_⟩
     · rw [← Nat.add_assoc 1 (xs.length * growth m) (growth m)]
       exact space.trans (Nat.add_le_add_right fs _)
-    · change csize (s.2 ++ emit e s.1 a) ≤ _
+    · change csize (s.2 ++ block e s.1 a) ≤ _
       have prev : csize s.2 ≤ 1 + xs.length * blockLimit c d m := out
       omega
+
+theorem scan_size {c d m : ℕ}
+    (lim : ∀ q : Env × Stack × Node, csize (emit q.1 q.2.1 q.2.2) ≤ c * (csize q + 1)^d)
+    (e : Env) (xs : List Node) (he : csize e ≤ m) (len : xs.length ≤ m)
+    (small : ∀ a ∈ xs, csize a ≤ m) :
+    let s := xs.foldl (step e) ([],[])
+    mass s.1 ≤ xs.length ∧ csize s.1 ≤ 1 + xs.length * growth m ∧
+      csize s.2 ≤ 1 + xs.length * blockLimit c d m :=
+  blocks_size emit lim e xs he len small
 
 end HasseJump.Clique.Slots.Syntax.Orientation

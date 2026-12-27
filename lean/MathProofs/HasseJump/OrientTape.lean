@@ -33,8 +33,13 @@ def emit (e : Env) (fs : Stack) (a : Node) : Tape :=
   bif decide (o.1 = 2) then (2,0,0) :: passes e.1 e.2 a.1 us else
   bif decide (o.1 = 3) then recolour (shades e.2) (changeName i j) else []
 
-def step (e : Env) (s : Stack × Tape) (a : Node) :=
-  (advance s.1 a,s.2 ++ emit e s.1 a)
+/-- The same stack drives orientation, reading arcs and removing shortcuts.
+Only the local block varies. Prior output never enters its arguments. -/
+def writeBlock {E : Type} (block : E → Stack → Node → Tape) (e : E)
+    (s : Stack × Tape) (a : Node) :=
+  (advance s.1 a,s.2 ++ block e s.1 a)
+
+def step (e : Env) := writeBlock emit e
 
 def translate (q : Data) : Source :=
   (4*q.2.1,q.1.N,((annotate q.2.2).2.foldl (step (q.1,q.2.1)) ([],[])).2)
