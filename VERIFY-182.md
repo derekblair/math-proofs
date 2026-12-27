@@ -836,6 +836,20 @@ Commit `f51f9de96` also qualifies `BufferStack.copies` in ProjectionFrames, Proj
 
 **Paper.** Commit `166eeaeee` extends [TeX](preprints/dyadic-rank/paper.tex) through Section 132, SHA-256 `9e929083537cab8e31c0d18c0f8a23d81940136ceef4d6565d164ef83f094244`. The coordinator’s 132-page [PDF](preprints/dyadic-rank/paper.pdf) at `a1e5a8b01b31` covers Section 128, SHA-256 `c523c8b7732dde7f9f0cebe5b2465a9386316d8e07abe857080b35f70115e528`. Regeneration and comparison are pending.
 
+## Tranche 58 · Instructions and frames in one array
+
+**PARTIAL · UNVERIFIED.** The fetch and fast-forward check found the clean PR head at `d7120367a633deb39fec13f8e4321696585b1959`. Coordinator verification of that revision on bakkie was pending at handoff. No Lean, build or installation ran on xanthe.
+
+**Inspection before new work.** The three files below still match repair commit `0e2100341` byte for byte. All six sites in bakkie's `verify-20261226s/182.log` for `7c8c9018eada` appear repaired, covering all eight diagnostics. None required another edit by inspection. The build remains outstanding.
+
+| Old site | Check against the current definitions |
+|---|---|
+| [TapeWords](lean/MathProofs/DyadicRank/TapeWords.lean) 28:34, three cases | After the gate equations and the two word specifications, each value equality simplifies to `True`. The tactic tries `trivial` first. The remaining costs are zero, the addition rate or the product rate, all at most their sum. |
+| TapeWords 95:11 and 98:11 | Clearing and applying both `inc_spec` equations reproduces `restore`, in the product case with the old operands in reverse order. Both simplified first conjuncts have proof `trivial`. |
+| TapeWords 117:30 | The rewrite targets the successor of the tail length only. The inductive allowance and the pop allowance retain the identical factor `2*price b`. |
+| [PairFormula](lean/MathProofs/DyadicRank/PairFormula.lean) 19:25 | `simp only` uses the proposition `mem_univ` to remove the first filter conjunct and leaves exactly the four required tests. |
+| [InverseRam](lean/MathProofs/DyadicRank/InverseRam.lean) 58:39 | Both scalar branches charge the same product. After simplification the second conjunct is `True`. The first retains the unchanged scratch witness and the scalar store proof. |
+
 ## Remaining proof obligations
 
 The front claim in [parallel paths](research/rational-parallel-path-homs/PROOF.md) is deterministic $\widetilde O(mr+nr^E)$ bit time for fixed $p\ge3$, including true $K_{2,p}$ injections, signed/list weights and role profiles. For theta this is $\widetilde O(mr+nr^w)$. Here $w\in[2,3]$ must be a realizable uniform exact square multiplication exponent for the required fields, allowing any stipulated exponent slack. To obtain this conclusion all of the following are still needed.
