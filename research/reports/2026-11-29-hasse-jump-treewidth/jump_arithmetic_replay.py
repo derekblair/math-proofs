@@ -74,6 +74,12 @@ def synthetic(stats):
             for k in range(5):
                 plain = sum(all(xy in edges for xy in combinations(vs, 2))
                             for vs in combinations(range(n), k))
+                assert plain.bit_length() <= n+1
+                assert (plain.bit_length()+1)**2 <= 4*(n+k+1)**2
+                assert (plain > 0) == any(
+                    all(xy in both for xy in combinations(vs, 2))
+                    for vs in product(range(n), repeat=k))
+                stats['decision comparisons'] += 1
                 if k < 2:
                     assert plain == (1 if k == 0 else n)
                     stats['small k'] += 1
