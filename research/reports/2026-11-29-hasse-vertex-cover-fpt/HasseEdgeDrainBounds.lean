@@ -41,7 +41,7 @@ private theorem short_word (xs : List ℤ) :
     rw [List.length_cons, List.map_cons, List.sum_cons]
     omega
 
-private theorem short_point (t : ℕ) :
+theorem edge_short_point (t : ℕ) :
     edgeVisits 1 (fun _ => 1) ≤ edgeVisits t (inspection 320) ∧
       edgeVisits t (inspection 320) ≤ 321 * edgeVisits 1 (fun _ => 1) := by
   have bounds (w : List ℕ) :
@@ -111,7 +111,7 @@ theorem edge_drain_bounds (s : EdgeSigns) (count : edgeVisits 1 (fun _ => 1) = 2
   have bounds (j : ℕ) : 26025 ≤ edgeVisits (j+1) (inspection 320) ∧
       edgeVisits (j+1) (inspection 320) ≤ 321 * 26025 := by
     rw [← count]
-    exact short_point (j+1)
+    exact edge_short_point (j+1)
   have lo := Finset.sum_le_sum (s := Finset.range (Layout.points 2 n))
     (fun j _ => (bounds j).1)
   have hi := Finset.sum_le_sum (s := Finset.range (Layout.points 2 n))
