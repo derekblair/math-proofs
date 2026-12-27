@@ -259,4 +259,6 @@ The [query draft](../../lean/MathProofs/HasseJump/CountWindowQuery.lean) bounds 
 $$C\big((w+2)^{73(w+1)}(n+|W|+h+|Z|+|u|+1)\big)^e.$$
 Here $w$ is Hasse treewidth, $W$ is the signed binary input, $Z$ is the list of score requests, and $u$ is the query argument. The parameter $h$ counts distinct scores of cover subsets with at most one arc leaving each vertex. The [spectrum](../../lean/MathProofs/HasseJump/CountWindowSpectrum.lean) returns these scores in order with their counts and needs no request list. A zero count is possible. The list can be exponentially long. Counts and indices refer to distinct feasible required subsets, each of which can have multiple realizing extensions.
 
+For [queries by size](../../lean/MathProofs/HasseJump/CountWindowSizes.lean), the order supplies everything except the query argument. With unit weights there are at most $n+1$ internal scores. The compiler requests every size from zero through $n$, including missing ones. On the two-element chain the answer is $(1,1,0)$. The proposed time bound for a histogram or either direction of indexing becomes $C((w+2)^{73(w+1)}(n+|u|+1))^e$.
+
 See the [proof map](../../lean/docs/hasse-jump.md#tranche-41-drafts), [finite replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-41-replay) and [checks](../../VERIFY-196.md#tranche-41-checks).

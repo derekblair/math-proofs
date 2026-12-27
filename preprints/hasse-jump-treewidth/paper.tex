@@ -2722,6 +2722,40 @@ even for the empty prefix. The parameter $h$ measures the full
 list including these columns.
 \end{proof}
 
+\begin{corollary}[Draft for cardinality queries]
+From the order and a prefix, one can return the counts of distinct
+feasible required subsets of every size from $0$ through $n$.
+For any such size one can also rank a member or recover the decision
+matrix at a valid index. In every cost model each operation has a
+time bound
+\[
+ C\bigl((w+2)^{73(w+1)}(n+|u|+1)\bigr)^e
+\]
+where $u$ is the prefix or the indexing argument.
+\end{corollary}
+
+\begin{proof}
+Use an empty sign matrix and one-bit magnitudes equal to one.
+The score of a selection is its cardinality
+(\lean{Catalog.unitWeights\_eq}). Each row supplies at most one
+arc, so the cover window contains at most $n+1$ scores
+(\lean{Catalog.sizeWindow}). To make column $j$ always refer to
+size $j$, request all $n+1$ sizes, even those outside the window.
+Encode $j$ by adding $j$ copies of the one-bit word for one
+(\lean{Catalog.sizeLabel\_eq}). Generating both the unit matrix and
+these words costs polynomial time in the size of the order
+(\lean{Catalog.pts\_sizeRequest}).
+
+The histogram and the inverse laws specialize to cardinality
+(\lean{Catalog.sizeCounts\_eq}, \lean{Catalog.sizeCursor\_spec}).
+The coded order has size polynomial in $n$. The generated inputs
+and the window bound therefore let us absorb their costs by
+changing the constants $C,e$
+(\lean{Catalog.sizeCounts\_time}, \lean{Catalog.sizeCursor\_time}).
+For instance, the unconditioned answer on a two-element chain is
+$(1,1,0)$, even though its internal window contains only $0$ and $1$.
+\end{proof}
+
 \subsection{A linear expression for the lower bound (tranche 28, unverified)}
 \label{sec:thin}
 
@@ -2855,7 +2889,7 @@ The following claims remain outside the verified results.
 \begin{enumerate}
 \item \textbf{The running time parameterized by treewidth.} The audited cost bound uses the depth of a supplied schedule (Theorem~\ref{thm:time}). The binary solver removes height from the bag bound. The coded cost proofs for the search and the final traversal in Section~\ref{sec:automatic} await verification. Exact width determination within this time bound and explicit decomposition output remain open.
 \item \textbf{Hardness with a supplied forest deletion set.} The draft counting transfer still needs the source hardness theorem for extension counting with deletion to stars.
-\item \textbf{The signed preorder dynamic programme.} The recurrence and row bounds in Section~\ref{sec:signed-tables} await verification. Section~\ref{sec:count-compiler} constructs and bounds the programs and flags for maximum-score counts. Section~\ref{sec:prefix-template} shares one template across every prefix and bounds indexing from that template. Section~\ref{sec:target-generation} bounds numerical target generation and identifies one candidate order per line. Section~\ref{sec:signed-emission} drafts the cost of the signed instructions and the resulting prefix and indexing algorithms from binary input. Section~\ref{sec:window-program} generates the full score-window program and bounds its use after preparation. Section~\ref{sec:cover-window} bounds generation of the minimized window, the row lists and the output flags. Section~\ref{sec:window-emission} drafts the cost of constructing the full packet, reading the spectrum and indexing by score from binary input. These claims await verification. The size of the cover window can still be exponential.
+\item \textbf{The signed preorder dynamic programme.} The recurrence and row bounds in Section~\ref{sec:signed-tables} await verification. Section~\ref{sec:count-compiler} constructs and bounds the programs and flags for maximum-score counts. Section~\ref{sec:prefix-template} shares one template across every prefix and bounds indexing from that template. Section~\ref{sec:target-generation} bounds numerical target generation and identifies one candidate order per line. Section~\ref{sec:signed-emission} drafts the cost of the signed instructions and the resulting prefix and indexing algorithms from binary input. Section~\ref{sec:window-program} generates the full score-window program and bounds its use after preparation. Section~\ref{sec:cover-window} bounds generation of the minimized window, the row lists and the output flags. Section~\ref{sec:window-emission} drafts the cost of constructing the full packet, reading the spectrum and indexing by score from binary input. For cardinality queries the draft generates all inputs from the order and bounds the window by $n+1$. These claims await verification. The size of the cover window can still be exponential.
 \item \textbf{The clique-width extensions.} Sections~\ref{sec:orientation} through~\ref{sec:slot-machine} await verification. The draft decoder charges the steps from a supplied word to a vertex list. The directed DAG reduction bypasses the proposed annotation automaton. Section~\ref{sec:slot-index-cost} bounds indexing conditionally on the time for a prefix query. The arithmetic bound in Section~\ref{sec:count-program} covers a histogram bin given an explicit program. Formal machine costs for conversion, generating table programs and interpolation remain open, as do expression finding and the separate automaton construction.
 \item \textbf{Both ETH lower bounds.} The coded six-cycle reduction, witness projection and conditional time transfers for both output formats await verification. Deriving the source lower bound from ETH in the formal model remains open. The direct thin Hitting Set reduction in Section~\ref{sec:thin} and its expression and size bounds await verification. Its machine costs and the application of the source lower bound are written arguments.
 \item \textbf{Attribution and prior art.} Philip and V\r{a}gset (SoCG 2026, \S5 and Table~1) give the tight $2^{\Theta(w\log w)}$ dependence for bipartite alternating-cycle-free (uniquely restricted) matching, with a lower bound already at maximum degree four. The note's six-cycle reduction is a separate, shorter proof of that lower bound and no priority is claimed. No firstness is claimed for the two-level lift either. Two earlier results bound what the present corollary can mean: Dittmer and Pak proved that counting the linear extensions of posets of height two is \#P-complete, resolving the conjecture of Brightwell and Winkler (\href{https://arxiv.org/abs/1802.06312}{arXiv:1802.06312}, Electron.\ J.\ Combin.\ 27 (2020)), and Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph (\href{https://doi.org/10.4230/LIPIcs.ESA.2016.39}{ESA 2016}). The corollary transfers the second intractability from the extensions of a poset to the minimum-jump extensions of a poset of height two; it does not sharpen either result. Kratsch and Kratsch (IPEC 2013) give parameterized algorithms for the jump number in the poset width, a different parameter.
