@@ -2,7 +2,7 @@
 
 [PDF from tranche 42](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 52 is PARTIAL and UNVERIFIED.** The [draft](#tranche-52-drafts) identifies the named labels of PR #194, constructs a batch of prime-tagged queries and recovers the clique count in a separate joint check. The [handoff](../../VERIFY-196.md#tranche-52) records the outstanding checks on bakkie. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 52. The [PDF](paper.pdf) remains the coordinator's 56-page tranche 42 render at `498db6e48144`.
+**Tranche 53 is PARTIAL and UNVERIFIED.** The [draft](#tranche-53-drafts) constructs the network from a graph matrix and accounts for the arithmetic through exact division. With the companion library of PR #194, the proposed reduction takes an FPT counter on the promised inputs to an FPT algorithm for counting cliques and to FPT algorithms for all W[1] decision problems. The [handoff](../../VERIFY-196.md#tranche-53) records the pending bakkie checks. The last completed library audit covers tranche 21. The [TeX](paper.tex) includes tranche 53. The [PDF](paper.pdf) remains the coordinator's 56-page tranche 42 render at `498db6e48144`.
 
 A bump of a linear extension of a poset is a pair of consecutive comparable elements, a jump a pair of consecutive incomparable elements. The research note of PR #196 separates finding from counting for the jump number. This paper records the counting side as proved in Lean~4 with Mathlib.
 
@@ -68,7 +68,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 52 draft) | `23ba39b5a7d07af69913808c4fbda40864d93b3d2dc347dc3b59857e6c2c936a` |
+| [paper.tex](paper.tex) (tranche 53 draft) | `d7206a2e83c5e210515a594e3248f4b08cdecd251c18573c65760883d25dab55` |
 | [paper.pdf](paper.pdf) (tranche 42) | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 ## Citation
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 27 December 2026, tranche 47 draft, math-proofs PR \#196},
+  note = {Preprint, 27 December 2026, tranche 53 draft, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -353,4 +353,12 @@ Starting with the unary number of calls $k$, positive threshold $D$, anchor coun
 
 The [joint draft](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarBatch.lean) uses the definitions and theorems of [PR #194 at its pinned commit](https://github.com/derekblair/math-proofs/tree/69bc78a14908875dd53dc451f8cad5d2f47aa4e8/lean/MathProofs/HasseStarForest). For a simple graph on $n$ vertices and $k\ge2$, set $S=2(k+1)(n+1)^2$. The $k$ actual calls have fewer than $2^{k+1}S^{59}$ vertices each. The deletion list has $2(k^2+1)$ entries. Chinese remainder reconstruction gives $k!$ times the number of $k$-cliques. The draft `recover_answers` divides by this multiplicity.
 
-The joint check needs both libraries. The machine cost of building the network input from the graph and the cost of decoding, reconstruction and exact division remain open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-52-drafts), [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-52-replays) and [verification handoff](../../VERIFY-196.md#tranche-52).
+The joint check needs both libraries. Tranche 52 left the machine costs of building the input and of decoding, reconstruction and exact division open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-52-drafts), [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-52-replays) and [verification handoff](../../VERIFY-196.md#tranche-52).
+
+## Tranche 53 drafts
+
+For $k\ge2$ the [matrix algorithm](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarEmit.lean) numbers the vertices from zero, lists the increasing colour pairs and emits the six types of item in a fixed order. The [cost proof](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarCost.lean) starts at the matrix. Each of the $k$ queries supplies the optimum and $2(k^2+1)$ deletions leaving components of diameter at most four. Every optimum bumps the known private pairs.
+
+The [arithmetic proof](../../lean/MathProofs/HasseJump/AnchorArithmetic.lean) accounts for the bits in intermediate products, factorials, powers, remainders and quotients. Each exact answer is [reduced at once](../../lean/MathProofs/HasseJump/AnchorReports.lean). The list then stores just the prime, half the vertex count and the residue. One [Chinese remainder sum](../../lean/MathProofs/HasseJump/AnchorRemainders.lean) yields the ordered count on these inputs. Division by $k!$ gives the ordinary count. The algorithm returns one for $k=0$ and the vertex count for $k=1$.
+
+The [joint implication](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarReduction.lean) assumes an FPT counter with the diameter-four promise. The resulting clique counter has parameter $k$ alone. [Testing positivity](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarDecision.lean) gives the W[1] decision consequence for both diameter four and diameter five. Formal #W[1] completeness of the counting source is outside this result. The two audits and the render remain pending. See the [proof map](../../lean/docs/hasse-jump.md#tranche-53-drafts), [finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-53-replays) and [handoff](../../VERIFY-196.md#tranche-53).

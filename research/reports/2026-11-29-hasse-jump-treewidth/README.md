@@ -347,3 +347,24 @@ These three files are PARTIAL and UNVERIFIED. They need this branch and the [com
 3. [JumpStarBatch](JumpStarBatch.lean) reads the primes and replies from `Batch.calls` and `Batch.answers`. Its `clique_from_batch` recovers $k!$ times the number of $k$-cliques by applying the companion decoder and Chinese remainder reconstruction. Then `recover_answers` divides by $k!$ and gives the ordinary count.
 
 The separate [audit](JumpStarAudit.lean) checks all declarations in the three imports above and the 30 companion modules they use. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-52-drafts) and [observations and bakkie instructions](../../../VERIFY-196.md#tranche-52-checks).
+
+## Tranche 53 replays
+
+Run the two scripts from this directory with Python 3.10 or later and assertions enabled.
+
+```sh
+python3 -B jump_network_replay.py
+python3 -B jump_arithmetic_replay.py
+```
+
+[Network emission](jump_network_replay.py) compares a list of numerical triples against a multiset built from named injectors, edge choices, carries, endpoints and selectors. It checks the sink, forward order, positive sizes, payload sum, threshold and unary code bound. The 42 inputs include diagonal entries and asymmetric matrices. A second pass uses all simple graphs on at most five labelled vertices. For every ordered clique of size at least two it follows the selected items, including the final carry, and checks balance at each internal anchor. This pass visits only the selected items.
+
+[Arithmetic](jump_arithmetic_replay.py) tries every subset and ordering of the primes 2, 3, 5 and 7 and every residue below the product. It checks accumulator lengths even for a large product whose last factor is zero. For 25 small labelled lifts it compares the actual minimum-jump count with an independent enumeration of the original extensions. It decodes both signs and compares with a signed subset sum.
+
+The other 3,300 reconstruction cases use **synthetic replies**. They start with ordered clique counts for $k=2,3,4$, use small surrogate moduli and choose large representatives of the required residue classes. The script compares the decoded quotient with an independent unordered count. Including $k=0,1$ gives 5,500 checks of the decision comparison and its bit cost. These finite checks do not evaluate the large matrix-generated query orders or establish a time theorem.
+
+### Additional joint proofs
+
+After the three files from tranche 52, [JumpStarRecovery](JumpStarRecovery.lean) connects the reduced reports to the companion decoder. [JumpStarGraph](JumpStarGraph.lean) and [JumpStarLists](JumpStarLists.lean) choose the vertex and pair order. [JumpStarNames](JumpStarNames.lean) and [JumpStarEmit](JumpStarEmit.lean) identify the six families and the whole packet. [JumpStarCost](JumpStarCost.lean) and [JumpStarReduction](JumpStarReduction.lean) charge generation and derive the conditional counting algorithm. [JumpStarDecision](JumpStarDecision.lean) charges the test for a positive count and applies the W[1] decision reduction. The [joint audit](JumpStarAudit.lean) now covers 11 proof files plus 30 companion modules.
+
+**PARTIAL and UNVERIFIED.** See the [proof map](../../../lean/docs/hasse-jump.md#tranche-53-drafts) and the [observations and bakkie instructions](../../../VERIFY-196.md#tranche-53-checks).

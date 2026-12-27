@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 52.** [Tranche 52](#tranche-52-drafts) transports the named interval oracle, charges all prime-tagged calls and links the answer list to clique reconstruction in a separate check with PR #194. The [handoff](../../VERIFY-196.md#tranche-52) records the outstanding bakkie checks. The last completed library audit covers tranche 21. The TeX includes tranche 52. The PDF still covers tranche 42.
+**PARTIAL and UNVERIFIED, tranche 53.** [Tranche 53](#tranche-53-drafts) drafts the two remaining G2 cost bounds and uses them in a separate joint proof with PR #194. An FPT counter on the promised inputs would give FPT clique counting and put all W[1] decision problems in FPT. The [handoff](../../VERIFY-196.md#tranche-53) records the pending bakkie checks. The last completed library audit covers tranche 21. The TeX includes tranche 53. The PDF still covers tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -845,4 +845,33 @@ These three entry files require the companion objects at [69bc78a14908](https://
 2. [JumpStarClique](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarClique.lean) uses the companion network and its natural shift. `clique_from_jumps` substitutes the lifted count and size into `CliqueNetwork.cliqueCount_reduction` at the existentially supplied primes.
 3. [JumpStarBatch](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarBatch.lean) strengthens this to the concrete list. `tags` certifies the selected primes, `call_bounds` gives their sizes and diameter promise, and `clique_from_batch` applies the decoder to `Batch.answers`. The reply algorithm has parameter $k+(k^2+1)$ by `input_param`. The theorem `recover_answers` includes exact division by $k!$. The network enumeration uses `Fintype.equivFin`. The bound on the packet size alone leaves the cost of generating it open.
 
-The graph-to-packet algorithm, arithmetic decoder, Chinese remainder lift and final exact division still need machine proofs. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-52-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-52-checks).
+Tranche 52 left machine proofs for the graph input and final arithmetic to [tranche 53](#tranche-53-drafts). See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-52-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-52-checks).
+
+## Tranche 53 drafts
+
+**PARTIAL and UNVERIFIED.** The library adds general bounds on natural outputs and evaluates the whole batch. The graph reduction and the decision consequences require the [pinned PR #194 library](https://github.com/derekblair/math-proofs/tree/69bc78a14908875dd53dc451f8cad5d2f47aa4e8/lean/MathProofs/HasseStarForest) in a separate audit.
+
+### Library proofs
+
+| Module | Proposed result |
+|---|---|
+| [BitTime](../MathProofs/HasseJump/BitTime.lean) | `BitPT` combines polynomial time with polynomial output bit length on ordinary coded input. The existing arithmetic law charges the square of the sum of operand lengths plus one. Reduction by a positive unary modulus recovers a unary size bound. |
+| [BitFolds](../MathProofs/HasseJump/BitFolds.lean) | `prod` and `sum` bound every accumulator by the seed length plus the sum of input bit lengths and the list length. `pow` allows a variable unary exponent. `factorial` uses indices one through the unary input. |
+| [AnchorArithmetic](../MathProofs/HasseJump/AnchorArithmetic.lean) | `Arithmetic.reconstruct_time` bounds the whole arithmetic computation unconditionally, including the last division. The input consists of $k,K$, the item sizes and reports $(p,n_p,A_p\bmod p)$. |
+| [AnchorRemainders](../MathProofs/HasseJump/AnchorRemainders.lean), [AnchorDecoder](../MathProofs/HasseJump/AnchorDecoder.lean) | For distinct prime tags with product $P$, `join_spec` gives the range and congruences of the sum of $(P/p)^{p-1}r_p$ reduced modulo $P$. The empty sum gives zero. `decode_eq` identifies the integer computation with the prime-field decoder when $n_p!/p^K$ gives a unit. |
+| [AnchorReplies](../MathProofs/HasseJump/AnchorReplies.lean), [AnchorReports](../MathProofs/HasseJump/AnchorReports.lean) | `gather` charges the list of oracle calls with polynomial processing per entry. `answer_bits` bounds the count length by $N^2+1$ on $N$ vertices. `reports_time` includes the immediate reduction and the unary size of the reports. |
+| [AnchorRecovery](../MathProofs/HasseJump/AnchorRecovery.lean), [AnchorPacket](../MathProofs/HasseJump/AnchorPacket.lean) | Given an FPT counter on `fours`, `Batch.solve_time` bounds time and output bit length by polynomials in $\lvert x\rvert+2^k+f(2K)$ on every unary batch. `solve_fpt` uses $k+K$. `packet_reports` and `packet_product` allow any bijection from named items to a range. |
+
+### Joint reduction from graph matrices
+
+The following files extend the [three earlier joint proofs](#joint-check-against-pr-194). All use the actual companion definitions. The main library has no import from PR #194.
+
+| Module | Proposed result |
+|---|---|
+| [JumpStarRecovery](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarRecovery.lean) | `read_one` matches the unit and the signed residue on the lifted query. `read_join` gives the multicoloured count from the selected primes for any item order. `solve_packet` and `solve_input` give ordinary clique counts on the original companion construction. |
+| [JumpStarGraph](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarGraph.lean), [JumpStarLists](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarLists.lean) | Use vertex codes $x+1$, increasing colour pairs and both directions of each nonloop edge. `ordered` preserves the factor $k!$. `anchors` gives $K=k^2+1$. `pair_at` reads the chosen injector and `arc_list` implements the matrix convention. |
+| [JumpStarNames](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarNames.lean), [JumpStarEmit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarEmit.lean) | `names` is a bijection to the six types of item arguments. `all_keys` identifies their enumeration. `emit_key` checks the source, edge, carry, left, right and selector cases. `packet_eq` includes the threshold and the shift. |
+| [JumpStarCost](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarCost.lean), [JumpStarReduction](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarReduction.lean) | `pts_packet` charges generation from $(k,G)$. `run_eq` includes the two small values of $k$. `clique_fpt` uses size $n$ and parameter $k$ alone. The model charges both branches. |
+| [JumpStarDecision](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarDecision.lean) | `decision` swaps the inputs and tests positivity at cost at most $4(n+k+1)^2$ for the comparison. `w1_of_four` applies `w1Hard_clique` of PR #191. `w1_of_five` forgets the additional promise. `w1_tree` specializes to the tree machine. |
+
+The [main audit](../HasseJumpAudit.lean) queues 52 additional statement checks and axiom queries. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) adds 11 joint proof modules and 30 companion modules. The decision implication uses the existing W[1] definition. Formal #W[1] completeness of the counting source is a separate question. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-53-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-53-checks).
