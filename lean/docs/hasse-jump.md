@@ -2,7 +2,7 @@
 
 [Tranche 42 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 53.** [Tranche 53](#tranche-53-drafts) drafts the two remaining G2 cost bounds and uses them in a separate joint proof with PR #194. An FPT counter on the promised inputs would give FPT clique counting and put all W[1] decision problems in FPT. The [handoff](../../VERIFY-196.md#tranche-53) records the pending bakkie checks. The last completed library audit covers tranche 21. The TeX includes tranche 53. The PDF still covers tranche 42.
+**PARTIAL and UNVERIFIED, tranche 54.** [Tranche 54](#tranche-54-drafts) drafts polynomial query generation and recovery from exact replies, plus a nonadaptive reduction from Clique to divisibility by a supplied prime. Both graph reductions need the joint audit with PR #194. See the [handoff](../../VERIFY-196.md#tranche-54). The last completed library audit covers tranche 21. The TeX includes tranche 54. The PDF still covers tranche 42.
 
 ```lean
 import MathProofs.HasseJump
@@ -875,3 +875,24 @@ The following files extend the [three earlier joint proofs](#joint-check-against
 | [JumpStarDecision](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarDecision.lean) | `decision` swaps the inputs and tests positivity at cost at most $4(n+k+1)^2$ for the comparison. `w1_of_four` applies `w1Hard_clique` of PR #191. `w1_of_five` forgets the additional promise. `w1_tree` specializes to the tree machine. |
 
 The [main audit](../HasseJumpAudit.lean) queues 52 additional statement checks and axiom queries. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) adds 11 joint proof modules and 30 companion modules. The decision implication uses the existing W[1] definition. Formal #W[1] completeness of the counting source is a separate question. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-53-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-53-checks).
+
+## Tranche 54 drafts
+
+**PARTIAL and UNVERIFIED.** The library works on the existing unary batch code. The final four files below use PR #196 together with [PR #194 at 69bc78a14908](https://github.com/derekblair/math-proofs/tree/69bc78a14908875dd53dc451f8cad5d2f47aa4e8/lean/MathProofs/HasseStarForest) in a separate check.
+
+| Library modules | Proposed result |
+|---|---|
+| [AnchorWindow](../MathProofs/HasseJump/AnchorWindow.lean) | `ceiling_pow` bounds the $k$th power of the quartic endpoint by $b!2^b$ for $b=D+24k$. Applying the nondividing-prime theorem to the product of all primes found gives `ceiling_length`. The two scans have identical first $k$ entries when $D>0$. |
+| [AnchorWindowCost](../MathProofs/HasseJump/AnchorWindowCost.lean) | `calls_window` preserves even the original dummy tags at $D=0$. `pts_calls` and `pts_requests` charge time and total code size in the ordinary input size. The original scan to $2^kD$ still has its earlier, larger bound. |
+| [AnchorReplies](../MathProofs/HasseJump/AnchorReplies.lean), [AnchorRecovery](../MathProofs/HasseJump/AnchorRecovery.lean) | Given a counter of cost $f(a)(N+1)^e$, `allowance` now uses $\lvert x\rvert+f(2K)$. `answers_by_anchors` and `solve_by_anchors` use parameter $K$ alone, for all batches. The earlier $k+K$ statements follow by changing the parameter. |
+| [AnchorReports](../MathProofs/HasseJump/AnchorReports.lean), [AnchorTranscript](../MathProofs/HasseJump/AnchorTranscript.lean) | `reduceLine_time` uses the $N^2+1$ bit bound on a genuine answer. `reduce_map` recovers the earlier list of reports. `finish_time` charges a total machine on paired questions and answers, with the time bound evaluated on correct replies. No oracle running time enters the theorem. |
+| [AnchorDivisibility](../MathProofs/HasseJump/AnchorDivisibility.lean), [AnchorDivCost](../MathProofs/HasseJump/AnchorDivCost.lean) | `divFour` has size $N+p$ and deletion length as parameter. The prime proof is erased. `primeList_code` identifies the request code. `divFour_fpt` charges the extra divisibility test on the exact count at cost $O((N+p+1)^4)$. |
+
+| Joint module | Proposed result |
+|---|---|
+| [JumpStarDivisor](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarDivisor.lean) | `divides_iff` cancels the unit, sign, factorial and item factors. `bit_iff` transfers that test to the lift. `detect` uses the strict product bound to detect a positive count by one negative answer. |
+| [JumpStarTests](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarTests.lean) | `pts_tests` emits all questions before seeing any replies. For $k\ge2$ there are $k$ queries of deletion length $2(k^2+1)$. For $k=0$ or $k=1$ with $n>0$ one empty lift at prime two gives a negative answer. For $k=1,n=0$ the empty list rejects. |
+| [JumpStarTruthTable](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarTruthTable.lean) | `primeReduction` inhabits the truth-table reduction type of PR #191 without an oracle premise. `w1_of_divisibility` assumes an FPT algorithm for the variable-prime question. `w1_via_bits` derives the same decision implication from an FPT exact counter. |
+| [JumpStarTranscript](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarTranscript.lean) | `countReduction` bounds preparation time, code size of all questions and time to compute the ordinary clique count from the replies by one polynomial in $n+k+1$. The exact procedure asks zero questions for $k<2$. |
+
+The [library audit](../HasseJumpAudit.lean) queues 36 statement checks and 36 axiom queries in the three new sections. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) expects 15 proof files and 30 companion modules. The decision consequence concerns a variable prime. A formal classification of the counting source as #W[1]-complete remains outside these claims. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-54-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-54-checks).

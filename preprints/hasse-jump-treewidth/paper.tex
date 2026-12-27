@@ -4595,8 +4595,9 @@ in exactly $k!$ orders (\lean{Matrix.ordered}). The last division
 is therefore exact. For $k=0,1$ the counts are respectively one
 and $n$ (\lean{Matrix.small\_eq}, \lean{Matrix.run\_eq}).
 
-For the batch and all arithmetic the time is polynomial in
-$|x|+2^k+f(2K)+1$ (\lean{Batch.solve\_time}).
+With polynomial preparation as in Section~\ref{sec:anchor-bits},
+the batch and all arithmetic take time polynomial in
+$|x|+f(2K)+1$ (\lean{Batch.solve\_time}).
 The code size of the graph is at most $n+2+4(n+1)^2$. Hence
 substitution of the input bound above puts all dependence on
 $k$, including $f(2(k^2+1))$, in the coefficient of a fixed power
@@ -4672,6 +4673,33 @@ size in the ordinary unary batch input
 (\lean{Batch.pts\_calls}, \lean{Batch.pts\_requests}).
 This is a second implementation of the same functions. The
 literal scan through $2^kD$ can still take exponential time.
+\end{proof}
+
+\begin{corollary}[the anchor count as sole parameter]\label{cor:anchor-only}
+Suppose an exact counter on the diameter-four inputs takes time
+$f(a)(N+1)^e$ for $a$ supplied deletions. On a unary batch $x$
+with $K$ anchors, both the vector of exact replies and the final
+quotient can be computed in time polynomial in $|x|+f(2K)+1$.
+The same bound holds for the bit length of the quotient.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:jump-window} before the map in
+Theorem~\ref{thm:anchor-batch}. The number of terms, the largest
+question size and the total preparation cost are now polynomial
+in $|x|$. Every query has exactly $2K$ deletions. Consequently
+the sum of the oracle times and the cost of the reduced reports
+satisfy the stated bound (\lean{Batch.gather},
+\lean{Batch.reports\_time}). The arithmetic proof of
+Section~\ref{sec:anchor-recovery} then gives both bounds for the
+quotient (\lean{Batch.solve\_time}). Finally,
+\[
+ |x|+f(2K)+1 \le (f(2K)+1)(|x|+1).
+\]
+Thus both algorithms are FPT in $K$ alone
+(\lean{Batch.anchor\_bound}, \lean{Batch.answers\_by\_anchors},
+\lean{Batch.solve\_by\_anchors}). The cost proof works on arbitrary
+batches. Identifying the quotient with a clique count still uses
+the network hypotheses.
 \end{proof}
 
 \begin{theorem}[cost outside the exact oracle]\label{thm:jump-transcript}

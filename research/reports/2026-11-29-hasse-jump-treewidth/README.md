@@ -368,3 +368,23 @@ The other 3,300 reconstruction cases use **synthetic replies**. They start with 
 After the three files from tranche 52, [JumpStarRecovery](JumpStarRecovery.lean) connects the reduced reports to the companion decoder. [JumpStarGraph](JumpStarGraph.lean) and [JumpStarLists](JumpStarLists.lean) choose the vertex and pair order. [JumpStarNames](JumpStarNames.lean) and [JumpStarEmit](JumpStarEmit.lean) identify the six families and the whole packet. [JumpStarCost](JumpStarCost.lean) and [JumpStarReduction](JumpStarReduction.lean) charge generation and derive the conditional counting algorithm. [JumpStarDecision](JumpStarDecision.lean) charges the test for a positive count and applies the W[1] decision reduction. The [joint audit](JumpStarAudit.lean) now covers 11 proof files plus 30 companion modules.
 
 **PARTIAL and UNVERIFIED.** See the [proof map](../../../lean/docs/hasse-jump.md#tranche-53-drafts) and the [observations and bakkie instructions](../../../VERIFY-196.md#tranche-53-checks).
+
+## Tranche 54 replays
+
+Run [the prime and transcript checks](jump_truth_table_replay.py) from this directory with assertions enabled.
+
+```sh
+python3 -B jump_truth_table_replay.py
+```
+
+**Prime prefixes.** For every threshold from 0 through 100 and 18 values of $k$ through 128, the script checks the factorial inequality, compares trial division with a sieve and checks the old batch convention at zero. It stops at the requested prefix. The 1,818 cases exercise both orders of the two endpoints.
+
+**Exact counts.** Each owner is an anchor or an item root. Its mass $r$ counts the owner and its distinct private predecessors. In a remaining set of owners of total mass $n$, the last label must be an owner with no remaining successor. Remove it and its private predecessors. For each shorter extension, insert its $r-1$ labelled predecessors in any ordered selection of positions among the first $n-1$ and put the owner last. Summing over the possible last owners gives a recurrence on subsets with factor $(n-1)!/(n-r)!$. No residue formula enters the count.
+
+The recurrence and the signed subset sum agree on divisibility in 44 small examples. For 25 of these, including internal edges between two anchors, the script also enumerates labelled extensions and independently counts minimum-jump extensions of the lift on at most 16 vertices.
+
+**Graph-generated queries.** For the graph with zero vertices, [the matrix emitter](jump_network_replay.py) supplies all items at $k=2,3$. The recurrence counts the source extensions for the actual first primes. The equality of source and lifted counts gives five positive exact replies. The largest has 539,992 bits and represents a lift on 78,220 vertices. Every prime divides its reply. Reconstruction and division give zero for both clique counts. This pass relies on the lift correspondence and avoids building the large adjacency matrices.
+
+**Synthetic decision checks.** For all 1,100 labelled simple graphs through five vertices, the script enumerates ordered choices at $k=2,3,4$ and varies every nonzero multiplier at smaller surrogate primes. It compares the combined bits with an independent subset witness test. In 120 cases the first answer alone would miss a clique. The script also checks 2,200 small branches and gives counterexamples to dropping distinctness or using a non-strict product bound. These synthetic checks do not evaluate the graph-generated queries.
+
+**PARTIAL and UNVERIFIED.** [JumpStarDivisor](JumpStarDivisor.lean), [JumpStarTests](JumpStarTests.lean) and [JumpStarTruthTable](JumpStarTruthTable.lean) draft the one-bit reduction. [JumpStarTranscript](JumpStarTranscript.lean) separates preparation and recovery from the cost of the exact counter. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-54-drafts) and [bakkie handoff](../../../VERIFY-196.md#tranche-54-checks).
