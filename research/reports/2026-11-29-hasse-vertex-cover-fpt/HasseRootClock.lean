@@ -26,7 +26,7 @@ theorem rootCells_eq (I : Input) (d : Cut) (t : ℕ) (rest : List ℕ) (out : Li
   simp only [rootCells, loadRoot, Replay.store_write, sampleCells_eq, eq, countedRoot, seededRoot,
     slotState, packedRoot, width, show unary 0 = [] from rfl]
 
-private theorem root_run (I : Input) (d : Cut) (valid : Valid I d)
+theorem root_run (I : Input) (d : Cut) (valid : Valid I d)
     (pos : 0 < (Exec.core I).length) (t : ℕ) (ht : t ∈ Reader.retained I)
     (rest : List ℕ) (out : List Bool) :
     ∃ m, Runs rootFlow (countedRoot I d.index t rest out)

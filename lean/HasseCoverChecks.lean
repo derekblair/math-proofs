@@ -906,10 +906,14 @@ def shortRoot (u : SampleSweep.Context) (s : Store SampleSweep.Reg)
     let cells := Segment.loadRoot u.h 24 u.census (observed.map fun k => (k, s k))
     let start := Replay.store cells
     let target := Function.update start .total answer
-    match runObserved Segment.rootFlow ticks start with
-    | none => false
-    | some (v,m) => m + Segment.rootCharge u.h u.n 24 + t == ticks &&
-        observed.all (fun k => v k == target k)
+    let bare := Replay.store (Segment.isolatedCells u.h u.n 24 u.census t)
+    let result := Function.update bare .total answer
+    match runObserved Segment.rootFlow ticks start, runObserved Segment.rootFlow ticks bare with
+    | some (v,m), some (w,r) =>
+        m == r && m + Segment.rootCharge u.h u.n 24 + t == ticks &&
+        observed.all (fun k => v k == target k && w k == result k &&
+          bare k == (if k == .tab || k == .samples || k == .idx then [] else start k))
+    | _, _ => false
 
 /-- Replay each point separately in its actual place in the three-record
 table. Reject a wrong numerator or dirty scratch stack by returning zero. -/
