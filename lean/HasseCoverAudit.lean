@@ -303,6 +303,7 @@ import HasseGridGeometric
 import HasseEdgeSlices
 import HasseEdgeLiteral
 import HasseEdgeCertificates
+import HasseEdgeProof63
 import HasseEdgePacked
 import HasseEdgePairCodes
 import HasseEdgePairDepth
@@ -522,6 +523,7 @@ open Lean
     `HasseEdgeSlices,
     `HasseEdgeLiteral,
     `HasseEdgeCertificates,
+    `HasseEdgeProof63,
     `HasseEdgePacked,
     `HasseEdgePairCodes,
     `HasseEdgePairDepth,
@@ -3816,6 +3818,7 @@ end
 #print axioms HasseCounting.Stack.Minor.Tails.Span.join
 #print axioms HasseCounting.Stack.Minor.Tails.Span.complete
 #print axioms HasseCounting.Stack.Minor.Tails.certify
+#print axioms HasseCounting.Stack.Minor.Tails.span63
 #print axioms HasseCounting.Stack.edge_bit_test_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_packed_predictions
 #print axioms HasseCounting.Stack.Minor.Dyadic.eval_height

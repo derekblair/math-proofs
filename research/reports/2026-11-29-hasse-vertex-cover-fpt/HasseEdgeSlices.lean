@@ -94,8 +94,9 @@ theorem slices_eq {x : ℤ} {j : Job} (ok : fits x j = true) :
         unfold Job.cut
         split_ifs <;> omega
       have parts := Nat.add_sub_of_le bounds.1
-      rw [Finset.sum_range_succ, ih, Job.slice, interval_eq ok _ _ _ (by omega)]
-      conv_rhs => rw [← parts, Finset.sum_range_add]
+      rw [Finset.sum_range_succ, ih, Job.slice,
+        interval_eq ok (j.cut n) (j.cut (n+1) - j.cut n) 16384 (parts.le.trans bounds.2),
+        ← Finset.sum_range_add, parts]
   exact prefixSum 16
 
 end HasseCounting.Stack.Minor.Tails

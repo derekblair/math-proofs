@@ -73,6 +73,7 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "pairedReplay", "adaptiveReplay_empty", "adaptiveReplay_bits", "adaptiveReplay_outputs"}
 TARGETS.update(key for group in HEADLINES.values() for key in group)
 COST_PROOFS = {
+               "HasseCounting.Stack.Minor.Tails.span63",
                "HasseCounting.Stack.Minor.Tails.Span.join",
                "HasseCounting.Stack.Minor.Tails.Span.complete",
                "HasseCounting.Stack.Minor.Tails.certify",
@@ -515,7 +516,11 @@ def compile_order(graph):
 def plan():
     paths = {}
     for tree in TREES:
-        for file in sorted(tree.glob("*.lean")):
+        # Within the independent certificate groups try the smallest first.
+        # The topological sort below still enforces every import.
+        files = sorted(tree.glob("*.lean"))
+        files.sort(key=lambda f: f.stat().st_size if f.stem.startswith("HasseEdgeProof") else 0)
+        for file in files:
             if file.stem in paths:
                 raise ValueError(f"duplicate module {file.stem}")
             paths[file.stem] = file
@@ -860,7 +865,8 @@ def source_state():
         "check_recursive_clock.py", "check_grid_absolute.py", "check_dot_clock.py",
         "check_grid_pairs.py", "check_row_clock.py", "check_writer_clock.py", "check_sign_clock.py",
         "clock-predictions.json", "check_empty_clock.py", "check_grid_signs.py", "check_edge_parts.py",
-        "check_edge_masks.py", "check_edge_inspections.py", "check_edge_tails.py", "check_edge_pivots.py",
+        "check_edge_masks.py", "check_edge_inspections.py", "check_edge_tails.py", "check_edge_certificates.py",
+        "check_edge_pivots.py",
         "check_edge_advance.py", "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),
