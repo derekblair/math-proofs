@@ -38,6 +38,128 @@ after a recursive call on the remaining proposals. The gate count
 for a counter advance also left the storage of the next phase
 unpriced. These are the targets of this increment.
 
+### Counter storage and admission order
+
+**PARTIAL. Lean UNVERIFIED.** Insertion and join groups now use
+the new loop. The previous [two-stream sweep](research/reports/2026-11-29-general-urm-treewidth/URMCodeSweep.lean)
+remains a reference. The new cost covers logical bank writes and
+reads, including disabled positions and the last carry.
+
+* [Counter bank](research/reports/2026-11-29-general-urm-treewidth/URMCodeBank.lean) encodes the shared top
+  word, phase flag and each enable and digit. Its width is
+  $B_d(h)=d+1+h(d+1)$. Reading over an arbitrary suffix gives
+  the bank and the untouched suffix. The number of registers is
+  invariant under an advance.
+* [Generation and screening](research/reports/2026-11-29-general-urm-treewidth/URMCodePump.lean) use the
+  fetched values. Each phase consumes one temporary raw record
+  or the terminal zero. The stack begins with a stop. An admission
+  pushes the entire marked record. [Induction on the counter trace](research/reports/2026-11-29-general-urm-treewidth/URMCodePumpTrace.lean)
+  gives the reversed passing order and all three costs.
+  [Initialization](research/reports/2026-11-29-general-urm-treewidth/URMCodeStack.lean) includes the first
+  bank as well as the stack stop.
+* [Draining the stack](research/reports/2026-11-29-general-urm-treewidth/URMCodeDrain.lean) applies the
+  operation before the next pop. The result is the right fold
+  on the original passing list, even when it is empty. Both
+  the [list specialization](research/reports/2026-11-29-general-urm-treewidth/URMCodeSource.lean) and
+  [trial fold](research/reports/2026-11-29-general-urm-treewidth/URMStreamCodes.lean) use this reader.
+  The two loops are tail recursive in the draft definitions.
+  This removes the pending return operations across proposals.
+* For $N$ proposals, $M$ admissions and marked length $j=hd+1$,
+  the [space argument](research/reports/2026-11-29-general-urm-treewidth/URMCodeRoom.lean) allows
+  $1+\min\{Nj+1,Mj+j\}$ logical bits for the raw tape and
+  stack together at each raw write, including the final stop.
+  The separate bank uses $B_d(h)$ bits. Local values, captured
+  outputs and machine storage are outside these lengths.
+* [Arbitrary child payloads](research/reports/2026-11-29-general-urm-treewidth/URMCodeBitCost.lean) still have
+  a fixed test price at given dimensions. The phase count is
+  $N+1$ even when no records pass. Including $U$ bits of untagged
+  child data, the [group charges](research/reports/2026-11-29-general-urm-treewidth/URMCodeAdmission.lean)
+  are $U+(N+1)B_d(h)+(N+M)j+2$ reads and as many writes,
+  with $3N+M+3$ decisions. The [allowance](research/reports/2026-11-29-general-urm-treewidth/URMCodeAllowance.lean)
+  adds $4B_d(7b+1)$ transfers per visit. The [polynomial bound](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  includes this term in both directions. The gate and decision
+  allowances are unchanged.
+
+| Pushed checkpoints | Work |
+|---|---|
+| `be137b796` | Inspection before the increment |
+| `a8f33e905`, `e71e18aea` | Bank serialization and single-record screening |
+| `48c171c2e`, `4fb8c732a` | Python replays, phase trace and tail fold |
+| `486237300`, `f305ad416` | Producer integration, both walk bounds and logical space |
+| `ade3e6126`, `3cce792dc` | [TeX](preprints/general-urm-treewidth/paper.tex), [forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) |
+| `c1fd14c34` | Explicit recursive rewrite and separate reserve inequalities |
+
+### Evidence on xanthe
+
+All 41 Python programs in [the driver](research/reports/2026-11-29-general-urm-treewidth/check.sh) exited
+successfully in separate Python 3.14.4 processes with `-B`.
+I ran only `bash -n` on the driver itself. No Lean invocation,
+build, installation or PDF rendering ran here.
+
+[Code replay](research/reports/2026-11-29-general-urm-treewidth/urm-code-audit.py) checked 21,294 bank and
+suffix fixtures with 156,366 bits each way. The 1,323 keep
+patterns with suffixes included empty and zero-width records.
+For 4,160 arbitrary child payloads the bank added 108,640 bits
+each way. The 311 code sweeps tested 12,447 proposals with 120
+admissions, 390,437 bank bits and 671,649 bits overall in each
+direction. The temporary tape and stack together peaked at 351 bits.
+
+[Integrated replay](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py) ran 13 trees in
+each order. In each run 355 groups made 38,541 proposals, with
+461 admissions and 178 empty admission lists. The 38,896 phases
+added 1,352,374 reads and the same number of writes. The maximum
+bank used 36 bits, the maximum raw record 26 bits and the largest
+combined temporary tape and stack 209 bits. Code generation,
+screening and trials used 183,277,032 gates. All 2,535,957
+linked bits agreed with the corresponding reference per order.
+
+| Model component per order | Reads | Writes | Control tests |
+|---|---:|---:|---:|
+| Raw and admitted codes and untagged child records | 989,538 | 989,538 | 78,253 |
+| Counter bank and phase tests | 1,352,374 | 1,352,374 | 38,896 |
+| Child scans | 170,732 | 170,732 | 16,658 |
+| Raw stacks | 81,499 | 81,499 | 7,894 |
+| Insertion, array | 8,337,437 | 8,417,211 | 8,851,413 |
+| Insertion, gap | 8,340,369 | 8,420,143 | 8,854,427 |
+| Description | 152,043 | 152,043 | 18,735 |
+| Total, array | 11,083,623 | 11,163,397 | 9,011,849 |
+| Total, gap | 11,086,555 | 11,166,329 | 9,014,863 |
+
+Use only the corresponding insertion row for each total. The
+79,774 extra writes equal the combined length of the stored
+tables. Python buffers decoded rows and trial outputs for the
+forward comparison. The gap comparison also reorders the admitted
+codes. These figures count the modeled operations only.
+
+The driver lists all 458 local Lean modules once in an order
+respecting 585 local imports. The 2,196 distinct axiom queries
+retain all earlier names and add 27. All 79 named proofs in the
+six new and six modified modules have queries. Static checks
+covered the source scan above, delimiters in the changed modules,
+Python syntax, local links, TeX braces and environments, the
+reported totals and `git diff --check`.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** On bakkie log the exact head and
+run one fresh build per worktree with trust zero and `-M 49152`.
+Check the full exit status, absence of placeholders and `sorryAx`,
+and only subsets of `propext`, `Classical.choice` and `Quot.sound`
+in the axiom output. Include `indexed_count`, `row_count`,
+`entry_loss`, `combine_loss`, `projected_mass`, all new queries,
+`filterBits_cost`, `consume_eq`, `drive_eq`, `produce_eq`,
+`prepare_bounds`, `scan_solver`, `uniform_scans` and `uniform_metered`.
+Kernel replay and the coordinator [PDF rebuild](preprints/general-urm-treewidth/paper.pdf)
+are pending. The inherited PDF SHA-256 remains
+`115f02a1ea3886c59dac1066a8755fede05f6426615d5b23ad0c65c1859dec37`.
+
+Full bit complexity remains open. The estimate retains a unit
+per candidate visit. Outstanding costs include the raw and
+description writers and captured bits, linker lists, physical
+stacks, local record buffers and call frames, constructing
+circuits for decoded dimensions, wiring and fan-out, other
+constants, routing, storage and control.
+
 ## Successor from 1c50cd2c09e4 (math-formalize40-197)
 
 **PARTIAL. Lean UNVERIFIED.** The initial worktree was clean. Fetch
