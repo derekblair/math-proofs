@@ -17,10 +17,10 @@ open PrefixRank (fiber)
 section
 variable {V : Type} [Fintype V] (w : Weight V)
 
-private def choices (x : V) : Finset ℤ :=
+def choices (x : V) : Finset ℤ :=
   insert 0 (univ.image fun y => w (x,y))
 
-private def sums : List V → Finset ℤ
+def sums : List V → Finset ℤ
   | [] => {0}
   | x :: xs => (choices w x ×ˢ sums xs).image fun t => t.1 + t.2
 
