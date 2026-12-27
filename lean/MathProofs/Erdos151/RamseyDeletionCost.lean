@@ -49,8 +49,9 @@ def DeletionPass (m t p s : ℕ) : Prop :=
   5236 + 4*s + 8*t + 4*p + (s + 3*t + 2*p - 102) * (6 + 2 * (256-m)) ≤ 22*m
 
 set_option maxHeartbeats 800000 in
-theorem deletion_pass (h : Rows A L) :
-    DeletionPass (mass A univ) (blank L).card (once L).card (∑ x, (L x).card) := by
+theorem deletion_charge (h : Rows A L) :
+    5236 + 4*(∑ x, (L x).card) + 8*(blank L).card + 4*(once L).card +
+      (quads L).card * (6 + 2 * (256 - mass A univ)) ≤ 22 * mass A univ := by
   have each (x : Point) (u : x ∈ univ) :
       4*(L x).card + 8*zeroWt (L x).card +
         4*(if x ∈ once L then 1 else 0) + 6*(if (L x).card = 4 then 1 else 0) +
@@ -66,13 +67,16 @@ theorem deletion_pass (h : Rows A L) :
   have budget := cut_budget h
   have cost := quad_deficit h 7
   change (quads L).card * (256 - mass A univ) ≤ _ at cost
+  rw [mul_add (quads L).card,Nat.mul_left_comm (quads L).card 2]
+  unfold quads mass at *
+  omega
+
+theorem deletion_pass (h : Rows A L) :
+    DeletionPass (mass A univ) (blank L).card (once L).card (∑ x, (L x).card) := by
   have count := quad_count h
   have le := Nat.mul_le_mul_right (6 + 2 * (256 - mass A univ)) (show
     (∑ x, (L x).card) + 3 * (blank L).card + 2 * (once L).card - 102 ≤
       (quads L).card by omega)
-  rw [mul_add (quads L).card,Nat.mul_left_comm (quads L).card 2] at le
-  unfold DeletionPass
-  unfold quads mass at *
-  omega
+  exact (Nat.add_le_add_left le _).trans (deletion_charge h)
 
 end Erdos151.MarkSums

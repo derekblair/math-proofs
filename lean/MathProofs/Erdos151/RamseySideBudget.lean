@@ -41,6 +41,24 @@ theorem seven_sparse_line (h : Rows A L) (seven : (blank L).card = 7)
     omega
   omega
 
+theorem five_side_budget (h : Rows A L) (big : ∀ x ∈ T, 2 ≤ (L x).card)
+    (five : (blank L).card = 5) :
+    3*(once L).card + links A (blank L) T ≤ 72 := by
+  have low := (edge_bounds 3 (by decide) h.blanks).2
+  rw [five] at low
+  change 4 ≤ mass A (blank L) at low
+  have line (i) : 3*(group L i).card ≤ links A (blank L) (group L i) + 6 := by
+    have := h.private_cap i
+    by_cases four : (group L i).card = 4
+    · have := h.full_contacts four
+      omega
+    by_cases three : (group L i).card = 3
+    · have := h.miss_three three
+      omega
+    omega
+  have := side_line h big 3 6 line
+  omega
+
 theorem tight_side_budget (h : Rows A L) (big : ∀ x ∈ T, 2 ≤ (L x).card)
     (lo : 5 ≤ (blank L).card) (high : 32 ≤ 2*(blank L).card + (once L).card) :
     links A (blank L) T ≤ 10 ∧
@@ -48,18 +66,7 @@ theorem tight_side_budget (h : Rows A L) (big : ∀ x ∈ T, 2 ≤ (L x).card)
       (blank L).card = 7 ∧ (once L).card = 18) := by
   have low := (edge_bounds 3 (by decide) h.blanks).2
   by_cases five : (blank L).card = 5
-  · rw [five] at low
-    change 4 ≤ mass A (blank L) at low
-    have line (i) : 3*(group L i).card ≤ links A (blank L) (group L i) + 6 := by
-      have := h.private_cap i
-      by_cases four : (group L i).card = 4
-      · have := h.full_contacts four
-        omega
-      by_cases three : (group L i).card = 3
-      · have := h.miss_three three
-        omega
-      omega
-    have := side_line h big 3 6 line
+  · have := five_side_budget h big five
     omega
   by_cases six : (blank L).card = 6
   · rw [six] at low
