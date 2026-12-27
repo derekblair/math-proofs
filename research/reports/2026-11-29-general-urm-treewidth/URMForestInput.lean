@@ -1,4 +1,4 @@
-import URMForestProducer
+import URMStreamTree
 import URMAllocationBudget
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
@@ -6,14 +6,15 @@ open URMTreewidth Linker Linker.Producer Sequential
 
 /-- Keep the producer's original counters inside. The outer counters
 include stack and table traffic, stream traffic and the control
-tests for finding, comparing and inserting rows and generating codes. -/
+tests for finding, comparing and inserting rows and generating codes.
+Run the composed script writer once and charge its writes here. -/
 def slotted (t B N q m k : ℕ) (xs : List Bool) : Tally (Readout (Prepared m)) :=
   let n := Nat.log 2 m + 1 + B
   let c := readOutline t k N xs
   let d := readDense (k+1) q n c.rest
   let g := d.value.value.length - m
-  let a := build n m c.value
-  let w := emit [] (Template.tape a.value.data)
+  let a := Stream.produce n m c.value
+  let w := a.value.script []
   let z := Template.consume t N g m (pairs c.value) d.value.value w.1
   let result : Prepared m :=
     ⟨z.value,g,a.value.gates+d.value.gates,w.2+z.reads,a.value.visits⟩
@@ -21,14 +22,15 @@ def slotted (t B N q m k : ℕ) (xs : List Bool) : Tally (Readout (Prepared m)) 
 
 theorem slotted_eq (t B N q m k : ℕ) (xs : List Bool) :
     (slotted t B N q m k xs).value = Producer.readAt t B N q m k xs := by
-  simp only [slotted,build_eq,storedResult,Producer.readAt]
+  simp only [slotted,Stream.produce_eq,Stream.reference,Stream.literal,
+    build_eq,storedResult,Producer.readAt]
 
 theorem slotted_bound (t B N q m k : ℕ) (xs : List Bool) :
     let z := slotted t B N q m k xs
     let tree := openTree (readOutline t k N xs).value
     ScanBudget (t+1) (total (fun _ => 1) tree * TableTape.layerLimit (t+1))
       z.value.value.visits z.gates z.traffic z.control :=
-  build_bound (Nat.log 2 m + 1 + B) m (readOutline t k N xs).value
+  Stream.produce_bound (Nat.log 2 m + 1 + B) m (readOutline t k N xs).value
 
 def read (t B N q m : ℕ) (xs : List Bool) : Tally (Allocation.Run m) :=
   let d := Nat.log 2 q + 1

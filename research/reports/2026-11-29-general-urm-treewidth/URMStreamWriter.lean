@@ -66,6 +66,17 @@ variable {b : ℕ}
 
 def stacked (xs : List (State b)) : Stack b := ⟨TableTape.pile xs,xs,rfl⟩
 
+/-- Capture just the encoded bits in a single push. -/
+def pushKey (u : State b) : Stack b :=
+  ⟨literal (true::encodeKey u),[u],by
+    funext s
+    simp only [literal,TableTape.pile,zero_add,Prod.mk.eta]⟩
+
+theorem pushKey_eq (u : State b) : pushKey u = stacked [u] := by
+  apply Subtype.ext
+  funext s
+  simp only [pushKey,stacked,literal,TableTape.pile,zero_add,Prod.mk.eta]
+
 theorem pile_cat (xs ys : List (State b)) :
     before (TableTape.pile ys) (TableTape.pile xs) = TableTape.pile (xs ++ ys) := by
   funext s
@@ -92,5 +103,6 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Str
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.seal_frame
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.unit_frame
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.frame_cons
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.pushKey_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.pile_cat
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.pushBoth_eq

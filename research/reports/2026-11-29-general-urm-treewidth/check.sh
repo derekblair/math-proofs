@@ -337,7 +337,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMStreamBlock \
         URMStreamTrials \
         URMStreamEdges \
+        URMStreamNode \
         URMForestProducer \
+        URMStreamTree \
         URMForestInput \
         URMForestUniform \
         URMForestSolver \

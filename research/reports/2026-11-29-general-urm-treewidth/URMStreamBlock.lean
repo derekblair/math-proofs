@@ -14,7 +14,7 @@ structure Block (b : ℕ) where
 def empty (b : ℕ) : Block b := ⟨stacked [],blank,blank⟩
 
 def send (u : State b) (a : Seed w n m) : Block b :=
-  ⟨stacked [u],unitFrame (literal (encodeKey u)),
+  ⟨pushKey u,unitFrame (literal (encodeKey u)),
     unitFrame (literal ((seedField w n m).write a))⟩
 
 def merge (x y : Block b) : Block b :=
@@ -30,7 +30,7 @@ def block (p : Codec α) (xs : List (State b)) (ys : List α) : Block b :=
 theorem send_eq (u : State b) (a : Seed w n m) :
     send u a = block (seedField w n m) [u] [a] := by
   have eq : encodeKey u = (payloadField b).write (payload u) := rfl
-  simp only [send,eq,unit_frame,block,List.map_cons,List.map_nil]
+  simp only [send,pushKey_eq,eq,unit_frame,block,List.map_cons,List.map_nil]
 
 theorem merge_eq (p : Codec α) (xs ys : List (State b)) (leftActs rightActs : List α) :
     merge (block p xs leftActs) (block p ys rightActs) = block p (xs ++ ys) (leftActs ++ rightActs) := by
