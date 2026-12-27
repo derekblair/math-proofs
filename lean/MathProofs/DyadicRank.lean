@@ -322,6 +322,20 @@ import MathProofs.DyadicRank.DestinationSpace
 import MathProofs.DyadicRank.DestinationLoad
 import MathProofs.DyadicRank.DestinationRecovery
 import MathProofs.DyadicRank.DestinationOutput
+import MathProofs.DyadicRank.ReservationCount
+import MathProofs.DyadicRank.ReservationGuard
+import MathProofs.DyadicRank.ReservationBuffer
+import MathProofs.DyadicRank.ReservationWriter
+import MathProofs.DyadicRank.ReservationReplay
+import MathProofs.DyadicRank.ReservationRates
+import MathProofs.DyadicRank.ReservationSpace
+import MathProofs.DyadicRank.ReservationLoad
+import MathProofs.DyadicRank.ReservationRead
+import MathProofs.DyadicRank.ReservationFresh
+import MathProofs.DyadicRank.ReservationFinish
+import MathProofs.DyadicRank.ReservationRecovery
+import MathProofs.DyadicRank.ReservationOutput
+import MathProofs.DyadicRank.ReservationComparison
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

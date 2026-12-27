@@ -453,6 +453,50 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.destinationLimit_degree
 #print axioms DyadicRank.Sieve.Pinned.destinationProfile_sum
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeDestination_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Destination.dispatch_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.count_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.measure_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.fits_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.least
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.reset_prefix
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.Prefix.segment
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.Prefix.store
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.Prefix.append
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.emit_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.write_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.written
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.nonempty_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.output_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.output_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.Written.lengths
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.scan_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.extra_zero
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.surcharge_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.tails
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.sweep_space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.bill_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.load_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.load_none_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.read_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.packing_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.fresh_sizes
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.fresh_enough
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.fresh_space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.provision_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.provision_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.finish_add
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.finish_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.solve_none_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Reservation.solve_eq
+#print axioms DyadicRank.Sieve.Pinned.reservation_spec
+#print axioms DyadicRank.Sieve.Pinned.reservedProfile_spec
+#print axioms DyadicRank.Sieve.Pinned.reservedProfile_sum
+#print axioms DyadicRank.Sieve.Pinned.reservedLimit_degree
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeReserved_spec
+#print axioms DyadicRank.Sieve.Pinned.reservedProfile_balance
+#print axioms DyadicRank.Sieve.Pinned.reserved_vs_growth
+#print axioms DyadicRank.Sieve.Pinned.reservedProfile_empty
 #print axioms DyadicRank.Sieve.Pinned.runTable_from
 #print axioms DyadicRank.Sieve.Pinned.runTable_spec
 #print axioms DyadicRank.Sieve.Pinned.tableLimit_degree
@@ -3485,7 +3529,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 433 && checked > 0 do
+  unless modules == 447 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
