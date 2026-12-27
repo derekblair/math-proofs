@@ -4,7 +4,22 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
-**PARTIAL · Tranches 37–61 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. By inspection all eight reported diagnostics in TapeWords, PairFormula and InverseRam still have the repairs from `0e2100341`. [Sections 49–148](../../preprints/dyadic-rank/paper.tex) await a fresh build, axiom audit and kernel replay. The PDF covers Section 128.
+**PARTIAL · Tranches 37–62 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. By inspection all eight reported diagnostics in TapeWords, PairFormula and InverseRam still have the repairs from `0e2100341`. [Sections 49–152](../../preprints/dyadic-rank/paper.tex) await a fresh build, axiom audit and kernel replay. The PDF covers Section 128.
+
+Sections 149–152 feed the signed solver from one source at a time. The [tranche 62 handoff](../../VERIFY-182.md#tranche-62--streaming-discovery) and [finite checks](../../VERIFY-182.md#tranche-62-checks) cover this written, UNVERIFIED increment.
+
+| Step | Main statements | What to check |
+|---|---|---|
+| [LinkedWords](../MathProofs/DyadicRank/LinkedWords.lean) and [LinkedHeads](../MathProofs/DyadicRank/LinkedHeads.lean) | `unpack_cell`, `decode_node`, `Chain.push`, `Represents.insert` | Length or vertex occupies the high field. Address zero is valid. Insertion preserves prior reads and records only the first touch. |
+| [LinkedGather](../MathProofs/DyadicRank/LinkedGather.lean) | `fold_sources`, `fold_spec`, `gather_spec` | Two right folds over neighbor lists give the exact order of grouped images without an event list. Duplicate-free suffixes bound each new length and link. |
+| [LinkedCounter](../MathProofs/DyadicRank/LinkedCounter.lean) | `threshold_spec`, `retreat_lt`, `follow_spec` | Widen for the threshold, then use the stored count as the decreasing cursor. A failed decrement issues no node read. |
+| [LinkedDrain](../MathProofs/DyadicRank/LinkedDrain.lean) and [LinkedRow](../MathProofs/DyadicRank/LinkedRow.lean) | `Pending.next`, `flush_fold`, `drain_spec` | The checked reverse scan includes rejected heads. Only unprocessed endpoints can have live heads. Return a completely cleared table. |
+| [LinkedSpace](../MathProofs/DyadicRank/LinkedSpace.lean) | `row_bound`, `fold_fits`, `gather_space` | For one source the second rows are distinct. Bound temporary payload by $4gn+3g\min(m',W)$ bits. |
+| [LinkedRates](../MathProofs/DyadicRank/LinkedRates.lean) and [LinkedCounts](../MathProofs/DyadicRank/LinkedCounts.lean) | `price_positive`, `price_le`, `partition`, `loopless_nodes` | Separate walk probes, node writes, touched endpoints and retained chains. Skipped nodes include the diagonal. At zero arity the host is unused. |
+| [LinkedStream](../MathProofs/DyadicRank/LinkedStream.lean) | `process_spec`, `stream_spec`, `load_spec` | Equality covers the full packed builder, capacity and packing charge. The new discovery fee is separate. |
+| [PackedRecovery](../MathProofs/DyadicRank/PackedRecovery.lean) and [LinkedRecovery](../MathProofs/DyadicRank/LinkedRecovery.lean) | `runTable_spec`, `linkedProfile_eq`, `linkedProfile_spec`, `linkedProfile_sum`, `linkedLimit_degree`, `writeLinked_spec` | The measured difference is independent of the prime count. Signed conclusions require loopless lists and bounded weights. |
+
+The scratch bound covers three logical arrays. The input panel, list traversal, physical allocation and growth, wiring and the full bit-time bounds remain open.
 
 Sections 145–148 pack both endpoints and one exclusive end into a single header. A second array holds the concatenated image lists. See the [tranche 61 handoff](../../VERIFY-182.md#tranche-61--one-directory-and-one-image-array) and [finite checks](../../VERIFY-182.md#tranche-61-checks). The statements below are written and UNVERIFIED.
 
