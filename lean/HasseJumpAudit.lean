@@ -2750,6 +2750,153 @@ example (P : Poset) {K : Type} [DecidableEq K] (t : Term (Fin P.code.N) K)
 
 end PackedAudit
 
+section SyntaxAudit
+open HasseJump.Clique
+
+/-! ### Tranche 44. Generating the expressions and removing repeated links (unverified) -/
+
+#check Slots.Syntax.prefix_disjoint
+#check Slots.Syntax.dimension_eq
+#check Slots.Syntax.star_code
+#check Slots.Syntax.expand_eq
+#check Slots.Syntax.expand_length
+#check Slots.Syntax.requests_shape
+#check Slots.Syntax.pts_requests
+#check Slots.Syntax.clean_spec
+#check Slots.Syntax.clean_correct
+#check Slots.Syntax.Shadows.scan_term
+#check Slots.Syntax.Shadows.normalize_eq
+#check Slots.Syntax.Shadows.scan_size
+#check Slots.Syntax.Shadows.pts_normalize
+#check Slots.Syntax.responses_eq
+#check Slots.Syntax.corner_best
+#check Slots.Syntax.counts_eq
+#check Slots.Syntax.reply_eq
+#check Slots.Syntax.roundtrip
+#check Slots.Syntax.optimal_correct
+#check Slots.Syntax.counts_time
+#check Slots.Syntax.walk_time
+#check Slots.Syntax.optimal_time
+#check Slots.Syntax.reduced_correct
+#check Slots.Syntax.index_bounds
+
+#print axioms Slots.Machine.pts_square
+#print axioms Slots.Machine.pts_cell
+#print axioms Slots.Packed.same_word
+#print axioms Slots.probeLeaves_perm
+#print axioms Slots.Syntax.encode_length
+#print axioms Slots.Syntax.palette_lt
+#print axioms Slots.Syntax.palette_injective
+#print axioms Slots.Syntax.copiesCode_length
+#print axioms Slots.Syntax.star_code
+#print axioms Slots.probe_nodes
+#print axioms Slots.Syntax.hit_iff
+#print axioms Slots.Syntax.prefix_disjoint
+#print axioms Slots.Syntax.dimension_eq
+#print axioms Slots.Syntax.pts_hit
+#print axioms Slots.Syntax.pts_dimension
+#print axioms Slots.Syntax.amount_eq
+#print axioms Slots.Syntax.expand_eq
+#print axioms Slots.Syntax.expand_length
+#print axioms Slots.Syntax.requests_shape
+#print axioms Slots.Syntax.pts_copiesCode
+#print axioms Slots.Syntax.pts_amount
+#print axioms Slots.Syntax.pts_replace
+#print axioms Slots.Syntax.pts_expand
+#print axioms Slots.Syntax.pts_axis
+#print axioms Slots.Syntax.pts_requests
+#print axioms Slots.Syntax.responses_eq
+#print axioms Slots.Syntax.expand_zero
+#print axioms Slots.Syntax.corner_eq
+#print axioms Slots.Syntax.corner_best
+#print axioms Slots.Syntax.extract_eq
+#print axioms Slots.Syntax.counts_eq
+#print axioms Slots.Syntax.reply_length
+#print axioms Slots.Syntax.reply_eq
+#print axioms Slots.Syntax.walk_eq
+#print axioms Slots.Syntax.roundtrip
+#print axioms Slots.Syntax.optimal_correct
+#print axioms Slots.Syntax.Within.of_pts
+#print axioms Slots.Syntax.Within.pair
+#print axioms Slots.Syntax.Within.comp
+#print axioms Slots.Syntax.Within.post
+#print axioms Slots.Syntax.Within.pre
+#print axioms Slots.Syntax.Within.map
+#print axioms Slots.Syntax.pts_corner
+#print axioms Slots.Syntax.pts_extract
+#print axioms Slots.Syntax.pts_read
+#print axioms Slots.Syntax.responses_time
+#print axioms Slots.Syntax.results_time
+#print axioms Slots.Syntax.counts_time
+#print axioms Slots.Syntax.reply_time
+#print axioms Slots.Syntax.walk_size
+#print axioms Slots.Syntax.walk_time
+#print axioms Slots.Syntax.optimal_time
+#print axioms Slots.Syntax.clean_nodes
+#print axioms Slots.Syntax.clean_verts
+#print axioms Slots.Syntax.clean_color
+#print axioms Slots.Syntax.clean_valid
+#print axioms Slots.Syntax.clean_spec
+#print axioms Slots.Syntax.clean_correct
+#print axioms Slots.Syntax.Shadows.Represents.repaint_eq
+#print axioms Slots.Syntax.Shadows.Represents.insert_eq
+#print axioms Slots.Syntax.Shadows.scan_term
+#print axioms Slots.Syntax.Shadows.normalize_eq
+#print axioms Slots.Syntax.Shadows.scan_size
+#print axioms Slots.Syntax.Shadows.pts_repaint
+#print axioms Slots.Syntax.Shadows.pts_insertPair
+#print axioms Slots.Syntax.Shadows.pts_step
+#print axioms Slots.Syntax.Shadows.pts_normalize
+#print axioms Slots.Syntax.bins_unique
+#print axioms Slots.Syntax.reduced_correct
+#print axioms Slots.Syntax.reduced_time
+#print axioms Slots.Syntax.index_bounds
+
+example (M : CostModel) :
+    PTS M Slots.Syntax.requests ∧ PTS M Slots.Syntax.Shadows.normalize :=
+  ⟨Slots.Syntax.pts_requests,Slots.Syntax.Shadows.pts_normalize⟩
+
+example {emit : Slots.Syntax.Emitter} (ok : Slots.Syntax.Compiles emit)
+    (P : Poset) {k : ℕ} (t : Term (Fin P.code.N) (Fin k))
+    (h : t.Presents true (Covers P.code.rel)) (arg w : Binary.Word) :
+    Slots.Syntax.reply (Slots.Syntax.reduced emit) ((Slots.Syntax.source t,(true,0),true,arg),w) =
+      Slots.Machine.reply t (Extrema.best t) w :=
+  Slots.Syntax.reply_eq (Slots.Syntax.reduced_correct ok) h (true,0) (Nat.zero_le _) true arg w
+
+#eval show IO Unit from do
+  let s : Slots.Syntax.Source := (1,1,[(1,0,0)])
+  let q := Slots.Syntax.requests (s,[true,false,true])
+  let both : Slots.Syntax.Tape :=
+    [(1,0,0),(1,1,0),(2,0,0),(4,0,1),(3,1,2),(1,1,0),(2,0,0),(4,1,0),(3,1,2)]
+  unless q.1 == 3 && q.2.map List.length == [2,2] &&
+      (q.2.getD 1 []).getD 1 [] == both do
+    throw (IO.userError "slot directions, dimensions or excess prefix")
+  let single : Extrema.Program.Packet := (1,[],[(1,0)])
+  let edge : Extrema.Program.Packet := (2,[],[(0,0),(0,1)])
+  let solve : Slots.Syntax.Solver := fun x =>
+    Extrema.Program.bins (if x.2.length == 1 then single else edge)
+  let get := fun w => (Slots.Syntax.counts solve (s,w)).map Binary.value
+  unless get [] == [1,0] && get [false] == [1,0] && get [true] == [0,0] do
+    throw (IO.userError "a free or occupied incoming slot at an isolated vertex")
+  let empty : Slots.Syntax.Source := (1,0,[(0,0,0)])
+  unless (Slots.Syntax.requests (empty,[true])).2 == [[[(0,0,0)]]] &&
+      Slots.Syntax.walk solve (empty,(true,0),true,[]) == ([],[]) do
+    throw (IO.userError "zero carrier")
+
+#eval show IO Unit from do
+  let pair : Slots.Syntax.Tape := [(1,0,0),(1,1,0),(2,0,0)]
+  let old := pair ++ [(4,0,1)]
+  let later : Slots.Syntax.Tape := [(3,0,2),(4,2,1)]
+  let code := old ++ later ++ old ++ [(2,0,0)]
+  let expected := pair ++ later ++ old ++ [(2,0,0)]
+  unless Slots.Syntax.Shadows.normalize (3,code) == (3,expected) &&
+      Slots.Syntax.Shadows.normalize (3,expected) == (3,expected) do
+    throw (IO.userError "shadow pullback or leakage between siblings")
+  unless Slots.Syntax.Shadows.normalize (0,[]) == (0,[]) do
+    throw (IO.userError "empty instruction stream")
+
+end SyntaxAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -2899,5 +3046,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 301 || decls == 0 then throwError "Expected 301 project modules, found {mods}"
+  if mods != 317 || decls == 0 then throwError "Expected 317 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
