@@ -298,3 +298,4 @@ import MathProofs.HasseJump.AnchorTransport
 import MathProofs.HasseJump.PowerTime
 import MathProofs.HasseJump.AnchorPrimes
 import MathProofs.HasseJump.AnchorBatch
+import MathProofs.HasseJump.AnchorBatchSize
