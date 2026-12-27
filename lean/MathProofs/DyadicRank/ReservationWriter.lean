@@ -33,7 +33,7 @@ def writer (n : ℕ) : Destination.Port n (Writer n) where
   emit := Reservation.emit
   agrees := by
     intro w k a d i xs hc hd
-    simp only [Linked.foldChain_spec put hc d hd,hd,Reservation.emit]
+    simp only [Linked.foldChain_spec put hc d hd w.data,hd,Reservation.emit]
 
 variable {a : Banks n} {hs : List (HeadCell n)} {xs : List (Fin n)}
 

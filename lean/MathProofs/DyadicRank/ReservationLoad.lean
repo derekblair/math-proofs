@@ -1,0 +1,67 @@
+import MathProofs.DyadicRank.ReservationRates
+
+/-! Build the index once. A failed capacity check returns before
+replay. The schedule uses measured counters and cursor values. -/
+noncomputable section
+namespace DyadicRank.Sieve.Pinned.Discovery.Reservation
+open Route (Input)
+open Scratch (padded)
+variable {n p : ℕ} {N : Input n}
+
+def bill (p : ℕ) (b : Growth.Source n) (s : Destination.State n (Lengths n)) :=
+  let e := s.sink.out.heads.val
+  let u := s.sink.out.data.val
+  let base := if p = 0 then Neighbor.emptyFee n else
+    Forward.cost n p b.raw b.used.val s.visits s.pushes s.touches u e
+  (base,extra n p b.used.val s.visits s.pushes s.touches e)
+
+theorem bill_eq (N : Input n) (p : ℕ) :
+    bill p (Growth.source N p) (measure (padded N p) p).1 =
+      (Forward.price N p,surcharge N p) := by
+  obtain ⟨_,he,hu,_⟩ := measure_spec N p
+  by_cases hp : p = 0
+  · simp only [bill,he,Forward.price,surcharge,extra,if_pos hp]
+  obtain ⟨_,_,hv,hc,ht,_⟩ := Destination.dispatch_spec (counter n) N p (zero n)
+  have hr := (Growth.source_spec N p).raw.trans (Forward.source_spec N hp).2
+  have hd := (Growth.totals N p).1
+  rw [Growth.length,if_neg hp] at hd
+  simp only [host,if_neg hp,events_total,Forward.walks_eq,Forward.nodes_eq,
+    Forward.touches_eq] at hv hc ht
+  unfold measure at he hu ⊢
+  simp only [bill,Forward.price,surcharge,if_neg hp,he,hu,hr,hd,hv,hc,ht]
+
+/-- A provider sees just the two measured words. A constant
+provider lends existing banks. -/
+def load (provide : Lengths n → Banks n) (N : Input n) (p : ℕ) :=
+  let b := Growth.source N p
+  let z := measure (Growth.view b) p
+  let a := provide z.1.sink.out
+  if fits a z.1.sink.out then
+    let r := replay (Growth.view b) p z.1 a
+    let c := bill p b z.1
+    let setup := Growth.fee n b.used.val b.block.meter + Scratch.fee n p z.2.2 z.2.1
+    some (r,c.1,setup+c.2)
+  else none
+
+def request (N : Input n) (p : ℕ) := (measure (padded N p) p).1.sink.out
+
+theorem load_eq (provide : Lengths n → Banks n)
+    (ha : Enough (provide (request N p)) N p) :
+    load provide N p = some (output (provide (request N p)) N p,Forward.price N p,
+      Growth.surcharge N p + Scratch.surcharge N p + surcharge N p) := by
+  obtain ⟨_,_,_,hs,hd⟩ := measure_spec N p
+  have hf := (fits_iff _ N p).mpr ha
+  have hb := bill_eq N p
+  unfold request at hf ⊢
+  unfold padded at hs hd hf hb
+  simp only [load,output,padded,if_pos hf,hb,hd,hs,Growth.surcharge,Scratch.surcharge]
+
+theorem load_none_iff (provide : Lengths n → Banks n) (N : Input n) (p : ℕ) :
+    load provide N p = none ↔ ¬ Enough (provide (request N p)) N p := by
+  by_cases h : Enough (provide (request N p)) N p
+  · simp [load_eq provide h,h]
+  · have hf := mt (fits_iff (provide (request N p)) N p).mp h
+    unfold request padded at hf
+    exact ⟨fun _ => h,fun _ => by simp only [load,if_neg hf]⟩
+
+end DyadicRank.Sieve.Pinned.Discovery.Reservation
