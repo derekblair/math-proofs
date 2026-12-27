@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–367 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–379 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -3998,6 +3998,112 @@ Recall l = M + Σ j, summing over doubles. At five blanks one double gives l ≤
 ### 367   Four fewer combinations
 
 The long test retains 410, 399, 314, 204 and 96 combinations at 126 through 130 edges, totaling 1,423 or 1,416 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. The endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+
+---
+
+# Seven triples on two partitions
+
+## Two disjoint sets of missing degrees
+
+### 368   Spare degrees
+
+Return to Q with e edges. Let T consist of exactly seven triples. Let n(x) count neighbors in T. At a vertex of degree d with i marks put z = 8 − d − 2[vertex in T]. This is nonnegative since d + i ≤ 9. The z values sum to 258 − 2e.
+
+By §§229 and 246 the neighbors have total deficit at least 8d + F − e, where F is 93, 83, 74 or 65 for d = 5, 6, 7 or 8. Since 8d + F ≥ 137 − d ≥ 128 + i,
+
+> 2n(x) + Σ over neighbors of x of z ≥ 128 + i − e.
+
+### 369   Cancel the edge count
+
+Suppose two distinct blocks contain T and every label fits a side of one of their partitions. Then s ≤ 44 by §317. Sections 343–345 give two rows of length seven sharing four vertices, including a triple x with n(x) ≤ 1. Their union U has order ten and spans at most nine edges.
+
+Restoration gives 93 ≤ e + s − Σ over U of (d + i) + 9. On U, d + i + z ≥ 9, so U needs at least 174 − e − s ≥ 130 − e spare units. The neighbors of x lie outside U and need at least 129 − e more by §368. This exceeds the total by at least one.
+
+---
+
+# A path and two isolated edges
+
+## Seven excess marks from 128 edges
+
+### 370   Three blocks are necessary
+
+Let E = s + 2t + p − 68 = 7 and 127 ≤ e ≤ 130. If q labels have size four, their disjoint neighborhoods cost at least (133 − e)q units of deficit by §228. Their own degrees and those of the triples cost at least 14 − q. Hence 14 + (132 − e)q ≤ 272 − 2e. This forces q = 0 and e ≤ 129. There are seven triples.
+
+Whenever every positive vertex (at least two marks) sees T, all labels fit sides of the occupied blocks by §316. With s ≥ 39, §§317 and 369 require at least three blocks. Each has at least two vertices, so their sizes are 3, 2 and 2. With no isolated vertices the graph on T is a path on three vertices and two isolated edges.
+
+### 371   The dense cases
+
+For e ≥ 128 a positive vertex missing T needs at least 128 + i − e spare units on its neighbors by §368 and at least 3 − i on itself. This exceeds 258 − 2e. Thus §370 applies.
+
+If t + p ≤ 25 there are at least two doubles. Each costs one spare unit or more. So e = 128, there are exactly two doubles and each costs one. Every triple with n = 1 needs a double neighbor by §368.
+
+---
+
+# Counting the doubles
+
+## The two ends of an isolated edge
+
+### 372   At most 22 private vertices
+
+In §371 with two doubles, the ends of each isolated edge see different doubles by triangle freedom. Their labels lie on opposite sides, so the doubles have disjoint labels. Both leaves of the path carry the complement of its center label. Only one double can fit in the center's three marks. It therefore sees both leaves and one end of each isolated edge.
+
+On the four marks outside this double lie its four triple neighbors and the other double. Including the private vertices on these marks, each restricted row has at most seven entries by §35. At most 28 − 12 − 2 = 14 private vertices occur here, with at most eight on the remaining pair. This excludes (t,p,s) = (2,23,48).
+
+### 373   Four doubles at 127 edges
+
+Keep E = 7 and now let e = 127 and t + p ≤ 23. There are at least four doubles. They use all four spare units, so their number is exactly four. Write D for this set and j for the number of neighbors in D. Section 368 becomes
+
+> 2n + j ≥ 1 + i.
+
+Every triple with n = 1 sees at least two doubles. Two such triples sharing a triple neighbor together see at least three distinct doubles, since §189 allows them at most two common neighbors altogether.
+
+---
+
+# A vertex missing the triples
+
+## What the four doubles force at 127 edges
+
+### 374   The isolated edge is impossible
+
+If there were an isolated edge in T, its ends would divide D into two pairs. Labels of doubles from opposite pairs are disjoint. At most two of the four doubles can therefore fit inside any three marks. A triple missing T would need all four doubles as neighbors, impossible. All doubles see T, so §370 gives the path. Its leaves require three distinct doubles inside the center label by §373, again impossible.
+
+If every positive vertex saw T, §370 would supply an isolated edge. Choose a positive vertex x missing T. It sees every double other than itself, by §373.
+
+### 375   Uniqueness
+
+Two such vertices cannot be adjacent since they share a double neighbor. Neither can then be a double, so they would be triples sharing all four doubles, contrary to §189.
+
+Every other positive vertex sees a triple different from x. This follows from uniqueness unless x is a triple. In that case no triple sees x. All doubles see x and thus form an independent set. By §373 each double needs at least two triple neighbors.
+
+---
+
+# The two remaining centers
+
+## Covering all labels except one
+
+### 376   At most two partitions
+
+Call a triple with n ≥ 2 a center. Every triple with a neighbor in T lies in a block with a center by §374. Each such block has at least three vertices, so there are at most two. By §375 every label except that of x fits on a side of one of these partitions. For s ≥ 40 one partition is insufficient, since §317 allows only 36 incidences besides at most three at x.
+
+If x is a double, §317 on the remaining vertices gives s ≤ 44 + 2 = 46. We show that a triple x is impossible for s ≥ 40.
+
+### 377   Two paths
+
+Suppose x is a triple. It cannot belong to either center's block by §369. Both blocks must then have exactly three vertices, each forming a path. Write K and J for the center labels. The two leaves in each path require three distinct doubles inside its center label by §373. Since there are four doubles, at least one lies inside both K and J. Write P for its pair of marks.
+
+---
+
+# Five common entries
+
+## A second use of four restored marks
+
+### 378   The exceptional vertex is a double
+
+All doubles lie in the complement of the label at x. Its intersection with K contains P and has size at most two since x is outside the block of K. Thus at least three doubles have label P. Both marks of P occur at both centers and those three doubles. Neither occurs at x. Their rows use only marks in K or J, hence at most four marks. Each has length at most seven, so their union has size at most nine. Section 345 requires ten or more. This proves s ≤ 46 and excludes (4,19,48) and (5,18,47) at 127 edges.
+
+### 379   Three fewer combinations
+
+At 126 through 130 edges the long test retains 410, 397, 313, 204 and 96 combinations, totaling 1,420 or 1,413 with §§263–264. Eighteen require the path and two isolated edges. Three at 127 edges instead require a double missing T and no isolated edge in T. These conditions are necessary only. Endpoint counts are unchanged. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
