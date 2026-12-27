@@ -459,7 +459,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 44 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 45 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -818,9 +818,53 @@ bits gives 18 common leading digits of the 33-digit grid prediction,
 and 366 of 381 digits in $D+aF+S+g(2,3)$. The literal grid and
 recursive durations for this example remain unknown.
 
-The coordinator's **VERIFIED PARTIAL** tranche 43 receipt covers the
-default 40 modules. The [verification record](../../../VERIFY-187.md#tranche-44-grid-and-recursive-clocks)
-details the Python evidence and the pending 352-module compilation,
+### Adding a label and timing a census with no repetitions
+
+The [size builders](HasseGridSize.lean) use $2R+5$ more transitions
+when $n$ increases by one at fixed $h$. The proposed [grid split](HasseGridVisits.lean)
+needs one table run and [one sweep per point](HasseGridFilter.lean).
+Each sweep starts with the two dimensions, width and point table.
+It returns its time and the number of failures to drain. For an old
+point, [widening](HasseGridDrains.lean) adds $R$ set bits per negative
+visit and preserves every zero test. This identifies the change in
+the part of the time that depends on the determinant values.
+
+At $h=2$ the [Python calculation](check_grid_growth.py) finds exactly
+$7926G+1075$ negative visits among all $G$ old points. Together with
+the new endpoint and the change in the fixed costs, this predicts
+$35\,182\,631\,851\,768\,785\,451\,964\,120$ extra grid steps from
+$n=3$ to $4$. The constant needed for absolute times is still unknown.
+
+If every count is at most one, subtraction of an offset preserves
+this upper bound. At each positive target, [the proposed finish](HasseUnitTargets.lean)
+therefore needs $25W+28$ steps after the bank is filled, plus the
+closing run. This includes the test that skips the successor loop.
+The close still evaluates a dot product, divides and releases the bank.
+
+For one edge with one isolated label, the [Python recurrence](check_unit_clock.py)
+prices the entire recursive run at any retained point at
+
+$$
+m(W)=5688W^2+206049W+839536.
+$$
+
+A [stack interpreter](check_unit_replay.py) matched the predicted
+18,182,296 steps at each of four points at $W=40$ and the expected
+numerators and final stacks. It uses a formula for division by one.
+At the original width the predicted paired time is
+$4810+g(2,3)+D+aF+S+a\,m(W)+J$. The adaptive time adds 11.
+The grid interval fixes 730 of 745 leading digits of both predictions.
+With two isolated labels, [the call tree](check_bank_profile.py) instead
+includes 336 successor determinants of order 168 per point. Charging
+those determinants and bounding the remaining work gives 290 common
+leading digits out of 1,044 for the paired time.
+
+**PARTIAL, UNVERIFIED.** These predictions still need proofs of the
+complete determinant and bank costs and a full machine check. No
+unmodified proper-core interpolation has been observed through halt.
+The coordinator's **VERIFIED PARTIAL** tranche 44 receipt covers the
+default 40 modules. The [verification record](../../../VERIFY-187.md#tranche-45-grid-growth-and-unit-censuses)
+details the Python evidence and pending 355-module compilation,
 axiom audit, kernel replay, executable checks and PDF rebuild.
 
 ## Near-optimal jump score histograms
