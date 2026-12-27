@@ -3209,6 +3209,140 @@ open Slots.Syntax.Compiler in
 
 end LocalRuleAudit
 
+section OrientationAudit
+open HasseJump.Clique.Slots.Syntax
+
+/-! ### Tranche 47. Orienting a supplied undirected expression (unverified) -/
+
+#check Compiler.encode_number
+#check Orientation.index_injective
+#check Orientation.paints_code
+#check Orientation.links_code
+#check Orientation.Displays.join
+#check Orientation.Displays.outside_eq
+#check Orientation.Displays.cross_eq
+#check Orientation.Displays.live_eq
+#check Orientation.Displays.passes_eq
+#check Orientation.annotate_named
+#check Orientation.scan_term
+#check Orientation.translate_eq
+#check Orientation.directed_covers
+#check Orientation.translate_length
+#check Orientation.pts_emit
+#check Orientation.advance_size
+#check Orientation.scan_size
+#check Orientation.pts_scan
+#check Orientation.pts_translate
+#check Orientation.report_eq
+#check Orientation.conditioned_eq
+#check Orientation.walk_correct
+#check Orientation.rank_seek
+#check Orientation.seek_rank
+#check Orientation.first_correct
+#check Orientation.vertices_eq
+#check Orientation.exact_bumps
+#check Orientation.vertices_correct
+#check Orientation.same_list
+#check Orientation.undirected_fpt
+
+#print axioms Compiler.encode_number
+#print axioms Compiler.number_code
+#print axioms Compiler.number_verts
+#print axioms Compiler.number_color
+#print axioms Compiler.number_edge
+#print axioms Compiler.number_valid
+#print axioms Compiler.number_fresh
+#print axioms Compiler.number_presents
+#print axioms Orientation.pack_injective
+#print axioms Orientation.widen_injective
+#print axioms Orientation.index_injective
+#print axioms Orientation.shades_eq
+#print axioms Orientation.paints_code
+#print axioms Orientation.links_code
+#print axioms Orientation.change_eq
+#print axioms Orientation.Displays.join
+#print axioms Orientation.Displays.transform
+#print axioms Orientation.Displays.paint
+#print axioms Orientation.Displays.outside_eq
+#print axioms Orientation.Displays.faces_eq
+#print axioms Orientation.Displays.cross_eq
+#print axioms Orientation.Displays.pairs_eq
+#print axioms Orientation.Displays.live_eq
+#print axioms Orientation.Displays.passes_eq
+#print axioms Orientation.mark_named
+#print axioms Orientation.annotate_named
+#print axioms Orientation.scan_term
+#print axioms Orientation.translate_eq
+#print axioms Orientation.directed_covers
+#print axioms Orientation.translate_length
+#print axioms Orientation.pts_digit
+#print axioms Orientation.pts_pack
+#print axioms Orientation.pts_outside
+#print axioms Orientation.pts_faces
+#print axioms Orientation.pts_crosses
+#print axioms Orientation.pts_live
+#print axioms Orientation.pts_shades
+#print axioms Orientation.pts_recolour
+#print axioms Orientation.pts_connect
+#print axioms Orientation.pts_passes
+#print axioms Orientation.pts_advance
+#print axioms Orientation.pts_emit
+#print axioms Orientation.pts_step
+#print axioms Orientation.mass_cons
+#print axioms Orientation.repaint_size
+#print axioms Orientation.advance_size
+#print axioms Orientation.scan_size
+#print axioms Orientation.poly_room
+#print axioms Orientation.pts_scan
+#print axioms Orientation.pts_translate
+#print axioms Orientation.translated
+#print axioms Orientation.translated_bits
+#print axioms Orientation.report_eq
+#print axioms Orientation.conditioned_eq
+#print axioms Orientation.walk_correct
+#print axioms Orientation.rank_seek
+#print axioms Orientation.seek_rank
+#print axioms Orientation.first_correct
+#print axioms Orientation.pts_erase
+#print axioms Orientation.report_time
+#print axioms Orientation.conditioned_time
+#print axioms Orientation.index_time
+#print axioms Orientation.vertices_time
+#print axioms Orientation.first_time
+#print axioms Orientation.undirected_fpt
+#print axioms Orientation.optimal_counts
+#print axioms Orientation.vertices_eq
+#print axioms Orientation.exact_bumps
+#print axioms Orientation.vertices_correct
+#print axioms Orientation.same_list
+
+example (M : CostModel) : PTS M Orientation.translate := Orientation.pts_translate
+
+example : FPTComputable HasseTreedepth.Param.treeModel
+    (Compiler.byPalette fun q : Orientation.Data => q.2.1) Orientation.firstList :=
+  (Orientation.undirected_fpt _).2.2.2.2
+
+#eval show IO Unit from do
+  let chain : PosetCode := ⟨2,fun i j => decide (i.val < j.val)⟩
+  let tape : Tape := [(1,0,0),(1,1,1),(2,0,0),(4,0,1)]
+  let out := Orientation.translate (chain,2,tape)
+  unless out == (8,2,[(1,1,0),(1,6,1),(2,0,0),(4,1,6),
+      (3,7,6),(3,5,4),(3,3,2),(3,1,0),(3,7,5),(3,6,4),(3,3,1),(3,2,0)]) do
+    throw (IO.userError "chain orientation, order of passes or leaf names")
+  let empty : PosetCode := ⟨0,fun _ _ => false⟩
+  unless Orientation.translate (empty,1,[(0,0,0)]) == (4,0,[(0,0,0)]) do
+    throw (IO.userError "empty presentation")
+
+#eval show IO Unit from do
+  let diamond : PosetCode := ⟨4,fun i j =>
+    decide (i.val < j.val ∧ (i.val,j.val) ≠ (1,2))⟩
+  let tape : Tape := [(1,0,0),(1,0,3),(2,0,0),(1,1,1),(1,1,2),(2,0,0),(2,0,0),(4,0,1)]
+  let out := (Orientation.translate (diamond,2,tape)).2.2
+  unless out.length == 30 && (out.filter fun o => o.1 == 4) == [(4,7,0),(4,1,7)] do
+    throw (IO.userError "opposite orientations for vertices sharing a base colour")
+
+end OrientationAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -3358,5 +3492,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 346 || decls == 0 then throwError "Expected 346 project modules, found {mods}"
+  if mods != 358 || decls == 0 then throwError "Expected 358 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

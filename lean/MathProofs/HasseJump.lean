@@ -219,3 +219,15 @@ import MathProofs.HasseJump.SlotLineScan
 import MathProofs.HasseJump.SlotDispatch
 import MathProofs.HasseJump.SlotRulesTime
 import MathProofs.HasseJump.SlotExpressionTime
+import MathProofs.HasseJump.OrientPalette
+import MathProofs.HasseJump.OrientFrames
+import MathProofs.HasseJump.OrientJoin
+import MathProofs.HasseJump.OrientTape
+import MathProofs.HasseJump.OrientCorrect
+import MathProofs.HasseJump.OrientTests
+import MathProofs.HasseJump.OrientBlocks
+import MathProofs.HasseJump.OrientSpace
+import MathProofs.HasseJump.OrientTime
+import MathProofs.HasseJump.OrientQueries
+import MathProofs.HasseJump.OrientQueryTime
+import MathProofs.HasseJump.OrientRepresentatives
