@@ -250,6 +250,7 @@ import MathProofs.DyadicRank.PackedSweep
 import MathProofs.DyadicRank.PackedBounds
 import MathProofs.DyadicRank.PackedRecovery
 import MathProofs.DyadicRank.PackedComparison
+import MathProofs.DyadicRank.LinkedWords
 import MathProofs.DyadicRank.LinkedHeads
 import MathProofs.DyadicRank.LinkedGather
 import MathProofs.DyadicRank.LinkedDrain

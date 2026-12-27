@@ -34,21 +34,16 @@ structure Fits (r : Bin n) : Prop where
   cells : r.nodes.size < 2^headWidth n
   fields : ∀ y : Fin n, (lookup r.heads y).1 < 2^cursorWidth n ∧
     (lookup r.heads y).2 < 2^headWidth n
-  pointers : ∀ i < r.nodes.size, ∀ v, r.nodes[i]? = some v → v.2 < 2^headWidth n
+  pointers : ∀ i < r.nodes.size, ∀ v, nodeAt r.nodes i = some v → v.2 < 2^headWidth n
 
 /-- Any suffix already processed by the right fold is duplicate-free.
 The same width proof works before the last push. -/
 theorem fold_fits (x : Fin n) (ts : List (Key n)) (hd : ts.Nodup)
-    {h : Heads} (hh : Blank n h) : Fits (ts.foldr (visit x) (start n h)) := by
+    {h : Heads n} (hh : Blank n h) : Fits (ts.foldr (visit x) (start n h)) := by
   let r := ts.foldr (visit x) (start n h)
-  obtain ⟨hr,_,he⟩ := fold_spec x ts hh
-  have hs : ts.length ≤ n*n := by
-    rw [← List.toFinset_card_of_nodup hd]
-    simpa only [Key,Fintype.card_prod,Fintype.card_fin] using card_le_univ ts.toFinset
-  have hm : r.nodes.size < 2^headWidth n := by
-    refine he.trans_lt (((accepted_le x ts).trans hs).trans_lt ?_)
-    rw [headWidth,mul_comm 2,pow_mul]
-    simpa only [pow_two] using Nat.pow_lt_pow_left (vertex_fit n) (by decide : 2 ≠ 0)
+  obtain ⟨hr,_,he⟩ := fold_spec x ts hd hh
+  have hm : r.nodes.size < 2^headWidth n :=
+    he.trans_lt ((accepted_le x ts).trans_lt (pairs_fit hd))
   refine ⟨hr.width,hr.live_size.trans_le (ids_le (group_indexed x ts).1.1),hm,?_,?_⟩
   · intro y
     rw [hr.count]
@@ -57,7 +52,7 @@ theorem fold_fits (x : Fin n) (ts : List (Key n)) (hd : ts.Nodup)
   · intro i hi v hv
     exact (hr.back i v hv).trans_lt (hi.trans hm)
 
-theorem gather_space (N : Input n) (x : Fin n) {h : Heads} (hh : Blank n h) :
+theorem gather_space (N : Input n) (x : Fin n) {h : Heads n} (hh : Blank n h) :
     let r := gather (prepare N).1 x h
     Fits r ∧ r.nodes.size ≤ min (arcs N) (walks N) ∧
       scratchBits n r.nodes.size r.live.size ≤ scratchLimit N := by
@@ -66,7 +61,7 @@ theorem gather_space (N : Input n) (x : Fin n) {h : Heads} (hh : Blank n h) :
     rw [show r = (events (prepare N).1 x).foldr (visit x) (start n h) from
       fold_sources x (keys (prepare N).1) (keys (prepare N).1 x) (start n h)]
     exact fold_fits x _ (events_spec N x).1 hh
-  have he := (gather_spec (prepare N).1 x hh).2.2
+  have he := (gather_spec (prepare N).1 x (events_spec N x).1 hh).2.2
   have hm : r.nodes.size ≤ min (arcs N) (walks N) :=
     he.trans_le ((accepted_le x _).trans (row_bound N x))
   refine ⟨hf,hm,?_⟩

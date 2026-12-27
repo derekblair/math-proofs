@@ -11,7 +11,7 @@ variable {n L : ℕ}
 def follow (stride : ℕ) (a : Nodes n) : ℕ → ℕ → Row n L → Row n L
   | 0, _, w => w
   | d+1, i, w =>
-    match a[i]? with
+    match nodeAt a i with
     | none => w
     | some (x,j) => follow stride a d j (appendImage stride w x)
 
@@ -27,7 +27,7 @@ theorem follow_spec (stride : ℕ) {a : Nodes n} {xs : List (Fin n)} {i : ℕ}
     exact ih ht _
 
 structure Sink (n L : ℕ) where
-  heads : Heads
+  heads : Heads n
   out : Builder n L
 
 def flush (p fixed stride : ℕ) (x : Fin n) (a : Nodes n) (s : Sink n L) (y : Fin n) :
@@ -37,10 +37,10 @@ def flush (p fixed stride : ℕ) (x : Fin n) (a : Nodes n) (s : Sink n L) (y : F
       let w : Row n L := ⟨s.out.table.images,s.out.used,Arena.narrow L (fixed+1),0⟩
       finishRow s.out (x,y) (follow stride a h.1 h.2 w)
     else s.out
-  ⟨s.heads.setIfInBounds y.val (0,0),out⟩
+  ⟨s.heads.setIfInBounds y.val (cell n 0 0),out⟩
 
 structure Pending (a : Nodes n) (f : Fin n → List (Fin n)) (ys : List (Fin n))
-    (h : Heads) : Prop where
+    (h : Heads n) : Prop where
   width : h.size = n
   ready : ∀ y ∈ ys, (lookup h y).1 = (f y).length ∧ Chain a (lookup h y).2 (f y)
   clear : ∀ y ∉ ys, lookup h y = (0,0)
@@ -48,8 +48,8 @@ structure Pending (a : Nodes n) (f : Fin n → List (Fin n)) (ys : List (Fin n))
 variable {a : Nodes n} {f : Fin n → List (Fin n)} {ys : List (Fin n)}
   {s : Sink n L} {y : Fin n}
 
-theorem Pending.next {h : Heads} (hp : Pending a f (y::ys) h) (hn : y ∉ ys) :
-    Pending a f ys (h.setIfInBounds y.val (0,0)) := by
+theorem Pending.next {h : Heads n} (hp : Pending a f (y::ys) h) (hn : y ∉ ys) :
+    Pending a f ys (h.setIfInBounds y.val (cell n 0 0)) := by
   refine ⟨by rw [Array.size_setIfInBounds,hp.width],?_,?_⟩
   · intro z hz
     have ne : z ≠ y := fun he => hn (he ▸ hz)
@@ -58,7 +58,7 @@ theorem Pending.next {h : Heads} (hp : Pending a f (y::ys) h) (hn : y ∉ ys) :
   · intro z hz
     rw [lookup_set hp.width]
     split
-    · rfl
+    · exact unpack_zero n
     next he => exact hp.clear z (by simp [he,hz])
 
 theorem flush_out (p fixed stride : ℕ) (x : Fin n) (hp : Pending a f (y::ys) s.heads) :

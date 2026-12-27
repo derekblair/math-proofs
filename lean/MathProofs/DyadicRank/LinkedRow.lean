@@ -26,10 +26,6 @@ theorem Represents.pending (hr : Represents r u) (hi : Indexed u) :
 theorem Represents.live_size (hr : Represents r u) : r.live.size = u.touched.length := by
   simpa using congrArg List.length hr.order
 
-theorem ids_le {ys : List (Fin n)} (hd : ys.Nodup) : ys.length ≤ n := by
-  rw [← List.toFinset_card_of_nodup hd]
-  simpa only [Fintype.card_fin] using Finset.card_le_univ ys.toFinset
-
 theorem Represents.segment (hr : Represents r u) (hi : Indexed u) :
     Segment (cursorWidth n) r.live 0 u.touched.reverse := by
   constructor
