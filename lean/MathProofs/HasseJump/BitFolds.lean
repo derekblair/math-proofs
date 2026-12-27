@@ -44,8 +44,7 @@ private theorem mapped (o : Op) (h : ∀ a b, (o.eval a b).size ≤ a.size + b.s
     exact Nat.le_succ _
   have len : PolyIn (fun q => (xs q).length) csize := by
     refine PolyIn.self.mono fun q => ?_
-    rw [show (xs q).length = q.2.length from List.length_map]
-    exact length_le_csize_env _
+    simpa only [xs,List.length_map] using length_le_csize_env q
   have prep : PT M fun q : A × List B => ((),a,xs q) :=
     (PT.const ()).pair ((PT.const a).pair hf.1.map)
   obtain ⟨u,make,pu⟩ := prep

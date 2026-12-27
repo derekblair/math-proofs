@@ -26,7 +26,9 @@ theorem pack_injective : Function.Injective pack := by
 
 theorem widen_injective : Function.Injective (@widen k) := by
   rintro ⟨i,s⟩ ⟨j,t⟩ h
-  exact Prod.ext (Fin.ext (congrArg Prod.fst h)) (congrArg Prod.snd h)
+  change (i.val,s) = (j.val,t) at h
+  obtain ⟨hi,hs⟩ := Prod.mk.inj h
+  exact Prod.ext (Fin.ext hi) hs
 
 def index (a : Hue (Fin k)) : Fin (4*k) :=
   ⟨code a,by

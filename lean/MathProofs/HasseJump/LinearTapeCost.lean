@@ -42,9 +42,11 @@ private theorem stable (c : ℕ → ℕ → Bool)
       fun a => tr y x a yx
     have xy : c x y = true := by
       by_contra bad
-      have yx := (Bool.or_eq_true.mp (total x y)).resolve_left bad
+      have either (a b : ℕ) : c a b = true ∨ c b a = true := by
+        simpa only [Bool.or_eq_true] using total a b
+      have yx := (either x y).resolve_left bad
       have eq := (Refinement.monotone cmp (rev yx)).2 y (List.mem_reverse.mpr (r.mem_iff.mp hy))
-      exact bad (eq.trans ((Bool.or_eq_true.mp (total y y)).elim id id))
+      exact bad (eq.trans ((either y y).elim id id))
     refine ⟨xy,fun yx => ?_⟩
     have pair := (Refinement.monotone cmp (rev yx)).1
     exact positions.forall_sublist (List.pair_sublist_mergeSort tr total xy pair)
