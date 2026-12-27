@@ -39,7 +39,7 @@ theorem MissedPair.eleven (ok : layerTest 9 6 30 118 134 X L false = true)
     · exact ⟨s,r,ne.symm,pair_comm _ _,h⟩
     exact ⟨r,s,ne,rfl,h⟩
   obtain ⟨u,v,diff,e,long⟩ := oriented
-  have rev : ({v,u} : Label) = {r,s} := (pair_comm _ _).trans e
+  have rev : ({v,u} : Label) = {r,s} := (pair_comm v u).trans e
   obtain ⟨short,cross⟩ := p.long_row diff.symm (by rwa [rev]) (by rwa [rev]) long
   rw [pair_comm v u] at cross
   have copies : ∀ d ∈ twice L, d ≠ x → L d = {u,v} := fun d i j => (same d i j).trans e.symm

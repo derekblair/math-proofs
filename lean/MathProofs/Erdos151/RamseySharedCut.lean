@@ -22,7 +22,7 @@ theorem tight_entry (h : Rows A L)
     split <;> omega
   by_contra ne
   have := h.degree x
-  have bound := sum_lt_sum line ⟨x,mem_univ _,by rw [if_neg (by omega)]; omega⟩
+  have bound := sum_lt_sum line ⟨x,mem_univ _,by rw [if_neg (ne_of_gt pos)]; omega⟩
   rw [sum_add_distrib,sum_add_distrib,← card_filter,sum_const,smul_eq_mul,card_univ,
     Fintype.card_fin] at bound
   unfold mass blank at tight

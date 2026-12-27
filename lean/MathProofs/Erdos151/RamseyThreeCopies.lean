@@ -20,7 +20,7 @@ theorem MissedPair.copies (p : MissedPair A L x a b) :
       obtain ⟨m,u⟩ := mem_filter.mp i
       refine mem_erase.mpr ⟨?_,m⟩
       rintro rfl
-      exact p.across (.inl (.inl u))
+      exact p.across (.inl (Or.inl u))
     have mem : x ∈ twice L := mem_filter.mpr ⟨mem_univ _,p.two⟩
     apply eq_of_subset_of_card_le sub
     rw [card_erase_of_mem mem,p.data.four]
@@ -33,7 +33,7 @@ theorem MissedPair.copies (p : MissedPair A L x a b) :
     apply card_lt_card
     refine ⟨sdiff_subset,?_⟩
     intro u
-    exact p.across (.inl (.inr (fun _ j =>
+    exact p.across (.inl (Or.inr (fun _ j =>
       mem_other.mpr fun i => (mem_sdiff.mp (u i)).2 j)))
   have := mem_triple.mp p.first.mem
   have low := p.data.under_center p.first p.three
@@ -42,7 +42,8 @@ theorem MissedPair.copies (p : MissedPair A L x a b) :
   obtain ⟨ne,m⟩ := mem_erase.mp i
   have two : (L d).card = 2 := (mem_filter.mp m).2
   have := card_le_card (sub d m ne)
-  refine ⟨P,by omega,sdiff_subset,sdiff_disjoint.symm,?_⟩
+  have dis : Disjoint P (L x) := sdiff_disjoint
+  refine ⟨P,by omega,sdiff_subset,dis.symm,?_⟩
   intro z u v
   have size : (L z).card = 2 := (mem_filter.mp u).2
   exact eq_of_subset_of_card_le (sub z u v) (by omega)

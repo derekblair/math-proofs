@@ -73,7 +73,7 @@ theorem MissedPair.long_row (p : MissedPair A L x a b) (ne : r ≠ s)
     · rwa [e]
     rw [e]
     exact both.flip
-  exact alt.elim (fun h => out (h j)) (fun h => mem_other.mp (h i) inJ)
+  exact Or.elim alt (fun h => out (h j)) (fun h => mem_other.mp (h i) inJ)
 
 theorem MissedPair.shared (p : MissedPair A L x a b) (sub : ({r,s} : Label) ⊆ L a)
     (same : ∀ d ∈ twice L, d ≠ x → L d = {r,s}) :

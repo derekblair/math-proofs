@@ -20,9 +20,11 @@ theorem square_mass (h : Thin A univ 8) {B R : Finset Point}
   have cross := sum_le_sum (s := R \ B) fun z i => one z (mem_sdiff.mp i).2
   rw [sum_const,smul_eq_mul,mul_one] at cross
   change links A (R \ B) B ≤ (R \ B).card at cross
-  have bound := (LowPairs.mass_bound h.tf (R \ B)).trans (Nat.pow_le_pow_left outside 2)
+  have bound : 2 * mass A (R \ B) ≤ 9 :=
+    (LowPairs.mass_bound h.tf (R \ B)).trans (Nat.pow_le_pow_left outside 2)
   have inner := LowPairs.mass_bound h.tf B
   rw [size] at inner
+  change 2 * mass A B ≤ 16 at inner
   have total := links_join (G := A) (show Disjoint (R \ B) B from sdiff_disjoint)
   rw [sdiff_union_of_subset inc] at total
   have := card_sdiff_add_card_eq_card inc
@@ -63,7 +65,7 @@ theorem MissedPair.crossed_mass (p : MissedPair A L x a b)
       exact mem_union_right _ (mem_filter.mpr ⟨mem_univ _,m⟩)
     intro both
     obtain ⟨u,v⟩ := mem_inter.mp both
-    exact split (.inl (insert_subset (mem_filter.mp u).2
+    exact split (Or.inl (insert_subset (mem_filter.mp u).2
       (singleton_subset_iff.mpr (mem_filter.mp v).2)))
   have sub : C ⊆ U := fun _ i => mem_union_left _ (mem_inter.mp i).1
   have few : (U \ C).card ≤ 7 := by
