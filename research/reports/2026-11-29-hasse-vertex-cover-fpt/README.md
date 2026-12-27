@@ -206,13 +206,13 @@ claimed.
 
 ## Formalization status
 
-**Tranche 54 is PARTIAL, UNVERIFIED.** The [one-edge calculation](#one-edge-and-isolated-labels)
-now covers all 26,025 grid visits per point in Lean source. The
-proposed retained list starts at 2 and ends at $n+60555265$.
-The eight numerical thresholds still require the absolute grid
-costs. At four through six labels the system signs and first advance
-costs also remain open. The full Lean build, a literal run through
-interpolation and the paper rebuild are pending.
+**Tranche 56 is PARTIAL, UNVERIFIED.** The [first advance calculation](#first-advance-costs)
+now supplies the three missing costs at four through six labels in
+Lean source. The [eight one-edge predictions](HasseEdgePredictions.lean)
+still need absolute grid totals. The proposed grid retains
+$2,\ldots,n+60555265$ and the order-168 system has a positive
+determinant only at 2 and 4 there. A literal interpolation through
+halt remains open. The full Lean build and paper rebuild await bakkie.
 
 - `HasseGapReconstruction.lean` proves that assembled allowed gap lists are
   full linear extensions, the block recovery and prefix-slot reconstruction
@@ -1219,12 +1219,48 @@ data modules and checks every row and the polynomial identity.
 The [elimination comparison](check_sign_clock.py) uses the machine
 matrix directly at 169 consecutive points.
 
-The [symbolic thresholds](HasseEdgePredictions.lean) cover all $m\ge0$.
-Four numerical specializations give both thresholds at each size.
-The adaptive time adds eleven transitions. At $n=3$
-only the absolute grid total remains. At $n=4,5,6$ each result also needs
-$B(W-1)$ at its own width. The [verification record](../../../VERIFY-187.md#tranche-55-system-signs)
-lists the pending checks, including a literal interpolation through halt.
+### First advance costs
+
+**Tranche 56 is PARTIAL, UNVERIFIED.** At signed width $W=w+1$,
+[split each writer](HasseEdgeWriteSplit.lean) into a part depending
+on the selected column and a part common to all 168 columns. The
+first part includes finding and marking that column. Its sum is
+[6,306,236,496](HasseEdgeWriteDecode.lean). The common part includes
+the ordinary table and one column of right sides. The [width identity](HasseEdgeWriteWidth.lean)
+makes its cost quadratic. Evaluate [28 blocks of six columns](HasseEdgeWriteEntries.lean)
+at each of $W=1,2,3$. Including address decoding and right sides gives
+$16716W^2+673827W+1163848833$ per writer. Thus the [full writer sum](HasseEdgeWritePrice.lean) is
+
+$$F(w)=2808288W^2+113202936W+201832840440.$$
+
+The [determinant clock](HasseDetFormula.lean) works at any positive
+order $d$. The [filter](HasseDetWords.lean) charges all $d^d$ words.
+For $d\ge2$, fixing the digits at two given positions leaves $d^{d-2}$
+words. The [sign scan](HasseDetPermutations.lean) charges only $d!$
+permutations. Swapping the two positions preserves the total over
+permutations, so we can sum both orientations and divide by two.
+Only distinct digits occur here. The [product time](HasseDetCharges.lean)
+is constant on permutations because record reads are affine in
+the row and column indices. The total number of borrowed digits,
+including the wrap, is $\sum_{i=0}^{d-1}d^i$.
+
+At $d=168$, put $H=\sum_{i=0}^{167}168^i$. The [specialization](HasseEdgeAdvance.lean) is
+
+$$
+\begin{aligned}
+T(w)={}&168!\,(336W^2+7156811W+25307246) \\
+       &+100556\cdot168^{168}+304473194928\cdot168^{166}+340H+3W+85859,\\
+B(w)={}&336T(w)+2809296W^2+122695955W+201832881377.
+\end{aligned}
+$$
+
+The [Python comparison](check_edge_advance.py) checks all 49 address
+searches and 84 ordinary block samples, then compares $T$ and $B$ at
+nine widths. The [symbolic thresholds](HasseEdgePredictions.lean) cover
+all $m\ge0$. The numerical results for $n=3,4,5,6$ now each require
+only an absolute grid cost. The adaptive time adds eleven transitions.
+The [verification record](../../../VERIFY-187.md#tranche-56-first-advance-costs)
+lists the pending checks. A literal interpolation through halt remains open.
 
 ## Near-optimal jump score histograms
 
