@@ -70,6 +70,7 @@ theorem ordered_floor (ok : layerTest 9 6 30 118 134 X L false = true)
   have := raised_line _ high
   omega
 
+set_option synthInstance.maxSize 2048 in
 theorem pair_floor (ok : layerTest 9 6 30 118 134 X L false = true)
     (r : ResidualGraph 118 134 X) (long : ∀ a, 6 ≤ (row L a).card)
     (s : (∑ x, (L x).card) ≤ 39) (i : K ∈ pairs) :

@@ -62,10 +62,11 @@ theorem long40_at126 (long : ∀ a, 6 ≤ (row L a).card)
   have := edge_bound h
   omega
 
-def SparseAfterForty : Prop :=
-  SparseWithMass fun m t p s =>
-    (deficitPass m t p s ∧ (m = 252 → 40 ≤ s ∧ s+2*t+p ≤ 76)) ∧
-      ¬ TripleBlocks.Extreme m t p s
+def fortyPass (m t p s : ℕ) : Prop :=
+  (deficitPass m t p s ∧ (m = 252 → 40 ≤ s ∧ s+2*t+p ≤ 76)) ∧
+    ¬ TripleBlocks.Extreme m t p s
+
+def SparseAfterForty : Prop := SparseWithMass fortyPass
 
 set_option synthInstance.maxSize 2048 in
 theorem SparseAfterForty.reduce (test : SparseAfterForty) : SparseAfterBlocks := by
