@@ -320,6 +320,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableProbeBit \
         URMTableProbeFrame \
         URMTableProbeSplit \
+        URMTableProbe \
         URMTableBuffer \
         URMTableSearch \
         URMTableInsert \
