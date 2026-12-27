@@ -1,4 +1,4 @@
-import MathProofs.DyadicRank.JointSupport
+import MathProofs.DyadicRank.ProfileSolve
 import MathProofs.DyadicRank.CountCapacity
 import MathProofs.DyadicRank.SignedArray
 
@@ -51,13 +51,38 @@ theorem entry_lt (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
   rw [← Pinned.pin_eq o N hn w hm hw s a]
   exact hb.trans_lt (Int.ofNat_lt.mpr hl)
 
-def writeProfile (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
-    (hr : bounded (host N) r (depth o) o.vertices) (hp : 1 ≤ r)
-    (M : ℕ) (w : Rows n p) (old : BankWord n M p) :=
-  let y := jointProfile σ A α o N hr hp M w old
+def sendProfile (M : ℕ) (y : (Coordinate n p → ℤ) × ℕ) :=
   let m : Matrix (Role p) (Fin n) ℤ := Matrix.of fun i j => y.1 (i,j)
   let t := sendWords (saveInts (outputBits n M p) m)
   (t.data,y.2+t.cost)
+
+theorem sendProfile_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
+    (w : Rows n p) (hm : 1 ≤ M) (hw : ∀ j, small M (w j))
+    (y : (Coordinate n p → ℤ) × ℕ) (saving budget : ℕ)
+    (hy : y.1 = (fun j => Pinned.entry N w j.1 j.2) ∧ y.2 + saving ≤ budget) :
+    let t := sendProfile M y
+    readInts (Role p) (Fin n) t.1 = Matrix.of (Pinned.entry N w) ∧
+      t.1.size = (2+p)*n ∧
+      t.2 + saving ≤ budget + sendFee (outputBits n M p+1) ((2+p)*n) := by
+  let m : Matrix (Role p) (Fin n) ℤ := Matrix.of (Pinned.entry N w)
+  let src := saveInts (outputBits n M p) m
+  have hs : src.size = (2+p)*n := by
+    simp only [src,save_size,Role,Fintype.card_sum,Fintype.card_bool,Fintype.card_fin]
+  obtain ⟨he,hc⟩ := hy
+  obtain ⟨_,hd,_,hf⟩ := sendWords_spec src
+  have ha : (sendWords src).cost = sendFee (outputBits n M p+1) ((2+p)*n) :=
+    hf.trans (congrArg (sendFee _) hs)
+  have hv := read_save (outputBits n M p) m (entry_lt o N hn w hm hw)
+  simp only [sendProfile,he]
+  refine ⟨(congrArg (readInts (Role p) (Fin n)) hd).trans hv,
+    (congrArg Array.size hd).trans hs,?_⟩
+  rw [Nat.add_right_comm]
+  exact Nat.add_le_add hc ha.le
+
+def writeProfile (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
+    (hr : bounded (host N) r (depth o) o.vertices) (hp : 1 ≤ r)
+    (M : ℕ) (w : Rows n p) (old : BankWord n M p) :=
+  sendProfile M (jointProfile σ A α o N hr hp M w old)
 
 set_option maxHeartbeats 1000000 in
 theorem writeProfile_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
@@ -71,19 +96,25 @@ theorem writeProfile_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (F
       t.2 + (s-1)*sharedFee σ A α o N r M p ≤
         probeLimit n p α M + s*rowLimit σ A α o N r M p +
           sendFee (outputBits n M p+1) ((2+p)*n) := by
-  let m : Matrix (Role p) (Fin n) ℤ := Matrix.of (Pinned.entry N w)
-  let src := saveInts (outputBits n M p) m
-  have hs : src.size = (2+p)*n := by
-    simp only [src,save_size,Role,Fintype.card_sum,Fintype.card_bool,Fintype.card_fin]
-  obtain ⟨he,hc⟩ := jointProfile_spec σ A α o N hr hp hn M w hm hw old
-  obtain ⟨_,hd,_,hf⟩ := sendWords_spec src
-  have ha : (sendWords src).cost = sendFee (outputBits n M p+1) ((2+p)*n) :=
-    hf.trans (congrArg (sendFee _) hs)
-  have hv := read_save (outputBits n M p) m (entry_lt o N hn w hm hw)
-  simp only [writeProfile,he]
-  refine ⟨(congrArg (readInts (Role p) (Fin n)) hd).trans hv,
-    (congrArg Array.size hd).trans hs,?_⟩
-  rw [Nat.add_right_comm]
-  exact Nat.add_le_add hc ha.le
+  exact sendProfile_spec o N hn w hm hw _ _ _ (jointProfile_spec σ A α o N hr hp hn M w hm hw old)
+
+def writeCompact (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
+    (hr : bounded (host N) r (depth o) o.vertices) (hp : 1 ≤ r)
+    (M : ℕ) (w : Rows n p) (old : BankWord n M p) :=
+  sendProfile M (compactProfile σ A α o N hr hp M w old)
+
+set_option maxHeartbeats 1000000 in
+theorem writeCompact_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fin n)) (N : Input n)
+    (hr : bounded (host N) r (depth o) o.vertices) (hp : 1 ≤ r) (hn : ∀ x, x ∉ N x)
+    (M : ℕ) (w : Rows n p) (hm : 1 ≤ M) (hw : ∀ j, small M (w j))
+    (old : BankWord n M p) :
+    let t := writeCompact σ A α o N hr hp M w old
+    let s := compactSize M w
+    readInts (Role p) (Fin n) t.1 = Matrix.of (Pinned.entry N w) ∧
+      t.1.size = (2+p)*n ∧
+      t.2 + (s-1)*sharedFee σ A α o N r M p ≤
+        frontLimit α M w + s*rowLimit σ A α o N r M p +
+          sendFee (outputBits n M p+1) ((2+p)*n) := by
+  exact sendProfile_spec o N hn w hm hw _ _ _ (compactProfile_spec σ A α o N hr hp hn M w hm hw old)
 
 end DyadicRank.Cache.Slots.Deferred.Direct

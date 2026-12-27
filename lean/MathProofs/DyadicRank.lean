@@ -173,12 +173,20 @@ import MathProofs.DyadicRank.PinnedRoles
 import MathProofs.DyadicRank.ShiftProfiles
 import MathProofs.DyadicRank.ProfileSupport
 import MathProofs.DyadicRank.JointBank
+import MathProofs.DyadicRank.JointDigit
+import MathProofs.DyadicRank.JointWires
 import MathProofs.DyadicRank.JointRadix
 import MathProofs.DyadicRank.JointRecovery
 import MathProofs.DyadicRank.JointOpening
 import MathProofs.DyadicRank.JointSolver
 import MathProofs.DyadicRank.JointProfiles
 import MathProofs.DyadicRank.JointSupport
+import MathProofs.DyadicRank.ProfileGuard
+import MathProofs.DyadicRank.ProfileSymmetry
+import MathProofs.DyadicRank.ProfileCross
+import MathProofs.DyadicRank.ProfileClasses
+import MathProofs.DyadicRank.ProfileKeys
+import MathProofs.DyadicRank.ProfileSolve
 import MathProofs.DyadicRank.ProfileOutput
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.

@@ -4,6 +4,46 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.Radix.Joint.seed_spec
+#print axioms DyadicRank.Radix.Joint.digit_split
+#print axioms DyadicRank.Radix.Joint.branches_spec
+#print axioms DyadicRank.Radix.Joint.copies_spec
+#print axioms DyadicRank.Radix.Joint.lines_spec
+#print axioms DyadicRank.Radix.Joint.distribute_spec
+#print axioms DyadicRank.Radix.Joint.seed_covers_bus
+#print axioms DyadicRank.Radix.Joint.netFee_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.profileGuard_fee
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.profileGuard_iff
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.guard_zero
+#print axioms DyadicRank.Sieve.Pinned.entry_middle_cross
+#print axioms DyadicRank.Sieve.Pinned.entry_middle_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.signedMul_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.crossTest_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.Cross.symm
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.Cross.trans
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.cross_pivot
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.rowTest_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.testColumns_le
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.matchesFor_iff
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.leader_cross
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.leader_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.rowKey_entry
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.rowKey_fixed
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.scanKeys_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.keyPass_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.keys_iff
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.keys_positive
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.keys_subset
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.keys_lt
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.expandKeys_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.compactSize_le
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.compact_reject
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.compactProfile_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.compactProfile_sum
+#print axioms DyadicRank.Radix.Joint.round_lines
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.jointBudget_live
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.sendProfile_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeCompact_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.sendWords_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.entry_lt
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeProfile_spec
@@ -2844,7 +2884,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 291 && checked > 0 do
+  unless modules == 299 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
