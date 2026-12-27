@@ -19,17 +19,17 @@ theorem nextVertex_gates (z : Frame v m d) (a : Bus v) :
     nsmul_eq_mul,Nat.cast_id,Fintype.card_fin,vertexPrice]
 
 theorem nextVertex_none (hv : v < 2^d) (hm : m < 2^d) (t : SmallTree v m)
-    (T : Finset (Fin v)) (h : ¬ (candidates t T).Nonempty) :
+    (T : Finset (Fin v)) (h : ¬ (URMForestLift.Reduction.candidates t T).Nonempty) :
     (nextVertex (frameOf d t) (maskBits T)).value = nameCommand d (none : Option (Fin v)) := by
   refine firstName_none d (fun x => (eligible (frameOf d t) (maskBits T) x).value) ?_
   exact fun x hx => h ⟨x,(eligible_iff hv hm t T x).mp hx⟩
 
 theorem nextVertex_some (hv : v < 2^d) (hm : m < 2^d) (t : SmallTree v m)
-    (T : Finset (Fin v)) (h : (candidates t T).Nonempty) :
+    (T : Finset (Fin v)) (h : (URMForestLift.Reduction.candidates t T).Nonempty) :
     (nextVertex (frameOf d t) (maskBits T)).value =
-      nameCommand d (some ((candidates t T).min' h)) := by
+      nameCommand d (some ((URMForestLift.Reduction.candidates t T).min' h)) := by
   refine firstName_some d (fun x => (eligible (frameOf d t) (maskBits T) x).value)
-    ((candidates t T).min' h) ?_ ?_
+    ((URMForestLift.Reduction.candidates t T).min' h) ?_ ?_
   · exact (eligible_iff hv hm t T _).mpr (min'_mem _ h)
   · exact fun x hx => min'_le _ _ ((eligible_iff hv hm t T x).mp hx)
 

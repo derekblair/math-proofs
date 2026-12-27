@@ -62,7 +62,7 @@ theorem eligible_gates (z : Frame v m d) (a : Bus v) (x : Fin v) :
 
 theorem eligible_iff (hv : v < 2^d) (hm : m < 2^d) (t : SmallTree v m)
     (T : Finset (Fin v)) (x : Fin v) :
-    (eligible (frameOf d t) (maskBits T) x).value = true ↔ x ∈ candidates t T := by
+    (eligible (frameOf d t) (maskBits T) x).value = true ↔ x ∈ URMForestLift.Reduction.candidates t T := by
   have hits : (fun i => (touches (frameOf d t) (digits d x.val) i).value) =
       maskBits (incident t x) := by
     funext i
@@ -70,7 +70,7 @@ theorem eligible_iff (hv : v < 2^d) (hm : m < 2^d) (t : SmallTree v m)
     rw [touches_iff hv,maskBits,decide_eq_true_eq]
   have flip (a : Bool) : Bool.xor a true = true ↔ ¬ a = true := by cases a <;> decide
   simp only [eligible,hits,Bool.and_eq_true,lowDegree_iff hm,flip]
-  simp only [frameOf,maskBits,decide_eq_true_eq,candidates,mem_filter,mem_sdiff]
+  simp only [frameOf,maskBits,decide_eq_true_eq,URMForestLift.Reduction.candidates,mem_filter,mem_sdiff]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.touches_gates
