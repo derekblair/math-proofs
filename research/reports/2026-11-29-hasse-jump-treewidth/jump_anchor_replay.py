@@ -106,9 +106,11 @@ def check(k, p, shift, items, stats):
     assert {(number[x], number[y]) for x, y in generator} == arcs
     assert {(number[x], number[y]) for x, y in closure} == rel
     assert all(x != y for x, y in rel)
-    if k and p > shift+1+sum(d for _, _, d in items):
+    threshold = shift+1+sum(d for _, _, d in items)
+    if k and p >= threshold:
         assert n == k*p-shift+sum(d for _, t, d in items if t == k)
         stats["exact size"] += 1
+        stats["padding boundary"] += p == threshold
     covers = {(x, y) for x, y in rel
               if not any((x, z) in rel and (z, y) in rel for z in range(n))}
     assert {(x, y) for x, y in covers if min(x, y) >= k} == {
@@ -143,7 +145,7 @@ def main():
                     check(k, p, shift, items, stats)
     # Total behaviour on an out-of-range owner and a backward root exit.
     assert numbered(2, [(1, 0)], [3, 20]) == ({(0, 1), (1, 2)}, {(0, 1), (1, 2), (0, 2)})
-    assert all(stats[key] for key in ("diameter four", "redundant generator", "exact size"))
+    assert all(stats[key] for key in ("diameter four", "redundant generator", "padding boundary"))
     print(dict(sorted(stats.items())))
 
 

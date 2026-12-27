@@ -5,11 +5,10 @@ import MathProofs.HasseTreedepth.Height
 # The lift of an elimination forest, and the height of the lift
 
 An elimination forest `F` of a graph with adjacency `adj` gives one of depth `2d` for the lift
-of every relation `R` inside the graph: the upper copy of a vertex keeps its place below the
-upper copy of its parent, and the lower copy hangs below its own upper copy
-(`ElimForest.lift`). So the Hasse diagram of the lift of the cover relation of an order of Hasse
-treedepth at most `d` has treedepth at most `2d` (`treedepthLE_lift`). The lift has height at
-most two for every relation (`heightLE_lift`).
+of every relation `R` inside the graph. Replace each vertex by a chain with the lower copy
+first on the path from the root, followed by the upper copy (`liftForest`). Thus lifting the
+covers of an order of Hasse treedepth at most `d` gives Hasse treedepth at most `2d`
+(`treedepthLE_lift`). The lift has height at most two for every relation (`heightLE_lift`).
 -/
 
 namespace HasseJump
@@ -20,8 +19,8 @@ section Forest
 
 variable {V : Type*}
 
-/-- The parent pointers of the lift of a forest: an upper copy is the parent of its lower copy,
-and the upper copy of the parent of a vertex is the parent of the vertex's upper copy. -/
+/-- The lower copy is the parent of its upper copy. A nonroot lower copy has
+the upper copy of the original parent as its parent. -/
 def liftParent (parent : V → Option V) : V × Bool → Option (V × Bool)
   | (v, true) => some (v, false)
   | (v, false) => (parent v).map (fun p => (p, true))
