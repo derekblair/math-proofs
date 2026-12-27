@@ -345,6 +345,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableRawPrice \
         URMTableSpace \
         URMTableRawTotals \
+        URMTableChildRewind \
         URMTableLive \
         URMTableProbeSpace \
         URMCodeDensity \
