@@ -352,6 +352,10 @@ def replay(lex):
     generation = stats["mask gates"] + stats["advance gates"]
     assert stats["reference bank gates"] == 34080
     assert stats["gates"] - generation - stats["admission gates"] == 40906753
+    # The outer wordPrepare meter excludes the comparison and rendering
+    # gates already assigned to the inner producer.
+    stats["outer gates"] = stats["gates"] + stats["insert width gates"]
+    assert stats["outer gates"] == (343356607 if lex else 343416087)
     print("Array order" if lex else "Legacy order", stats)
     return stats
 
@@ -383,7 +387,7 @@ def main():
     changed = {name for name in set(lex) | set(legacy) if lex[name] != legacy[name]}
     assert changed == {"insert "+k for k in ("probes", "comparison gates", "width gates", "markers", "tags",
                                             "reads", "writes", "controls", "held bits", "paired bits")} | {
-        "total reads", "total writes", "total controls"}
+        "outer gates", "total reads", "total writes", "total controls"}
 
 
 if __name__ == "__main__":

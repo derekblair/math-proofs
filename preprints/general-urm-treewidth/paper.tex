@@ -58,6 +58,9 @@ The counts include both passes, the scratch stack that saves
 and restores probed records, and the query buffer used in insertion.
 Each probe compares and saves bits as it reads the tags and
 fixed fields, so the search needs no local copy of the record.
+A single binary word accumulates the fixed length while reading
+the second tag. The gate count includes computing this length
+and counting it down through the last test.
 At insertions and joins the producer writes and reads one temporary
 record of child fields per group. Its activity bits enable a counter
 that generates proposals in array order. For fixed dimensions the
@@ -2939,13 +2942,52 @@ Every bit removed from the
 representative stack goes to scratch, including the bits of a
 hit. At a miss the query reserve suffices for the new record.
 Popping scratch preserves the combined length. These are logical
-stack lengths. For the scalar fields of a probe on a stored key,
-$u+1+v+1+k\le K_b$. Hence either partial dimension and the remaining
-fixed width each fit in $1+\lfloor\log_2 K_b\rfloor$ bits.
-Three such words and the difference flag suffice for these
-fields. This is a capacity bound. Updating the words, computing
-the width, storing temporary values in other readers, the linker
-description and machine call frames are separate.
+stack lengths. They exclude scalar registers, temporary values
+in other readers, the linker description and machine call frames.
+
+\paragraph{Width arithmetic during insertion (unverified Lean draft).}
+Let $d=1+\lfloor\log_2(7b+1)\rfloor$ and
+$h=1+\lfloor\log_2 K_b\rfloor$. The producer stores keys with
+$u,v\le 3b$. Thus $b+u+v+1\le 7b+1$ and the fixed fields take
+\[
+ k=2b+2dv+v+d(b+v)=b(2+d)+v(1+3d)
+\]
+bits. In particular, the first tag affects the comparison but
+does not affect the fixed length. Read through its zero without
+counting its ones. Start an $h$-bit word at $b(2+d)$. For every
+one in the second tag add the constant $1+3d$. The partial sums
+are at most $k\le K_b<2^h$. When $b=0$ the step constant need
+not fit, but the second tag has no ones and no addition uses it.
+
+After the second zero, add the all-ones word before reading each
+fixed bit. At a positive remainder $x$, the sum
+$x+2^h-1=2^h+(x-1)$ has carry one. Consume a bit and keep the
+low word. At zero the carry is zero. Discard the low word and
+stop without touching the suffix. This also handles $k=0$.
+One mutable word suffices for the length, alongside the
+difference flag. The fixed buses and wiring are free in this model.
+
+Every call uses $h$ full adders of five gates each. The exact
+additional charge on a marked record is
+\[
+ 5h(v+k+1)=5h(j-u-2)\le \rho_b,\qquad
+ \rho_b=5h\bigl(K_b-(3b+1)\bigr).
+\]
+Indeed extending the first tag to $3b$ ones leaves $k$ unchanged
+and gives $3b+1+v+1+k\le K_b$. Equality in the gate bound holds
+at $v=3b$ for bounded frames, regardless of $u$. The last carry
+test is one of the $k+1$ decisions already counted above.
+
+Induction on the two tags and fixed bits gives the same comparison
+state, saved bits and unread suffix as the general reader, for
+arbitrary fixed contents at the bounded dimensions. Induction
+through the first hit or table stop then adds precisely the charges
+on the inspected prefix. Draining the raw stack sums these prices
+over the collected suffix at each insertion. The ordered table,
+description, previous gate charges, transfers and tests are unchanged.
+Since $p\le rS\le 2^{2A}$, the new gates cost at most
+$\rho_b 2^{2A}$ per node. At a join the two child collections are
+each charged once, independently of the number of child scans.
 
 \paragraph{Scanning child tables (unverified Lean draft).}
 One scan makes two passes. In either pass, start the destination
@@ -3277,7 +3319,7 @@ earlier canonicalization and comparison gates, one preparation
 with $J_{\rm vis}\le D2^A$ visits has the allowances
 \[
 \begin{aligned}
- \text{gates}     &\quad J_{\rm vis}(\Gamma_b+\Xi_b),\\
+ \text{gates}     &\quad J_{\rm vis}(\Gamma_b+\Xi_b)+D2^{2A}\rho_b,\\
  \text{transfers} &\quad J_{\rm vis}T_b+8P_{\rm tab}(K_b+1),\\
  \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}.
 \end{aligned}
@@ -3315,10 +3357,12 @@ transfers, linking, visits, child scans, group and proposal transfers,
 code loop decisions and trial and admission gates need only $2^A$.
 The additional coefficients of $D2^A$ and $D2^{2A}$ are respectively
 \[
- \Gamma_b+\Xi_b+T_b+7+H_b,\qquad
- H_b=4\bigl(8(K_b+1)+C_{\rm tab}\bigr).
+ \Gamma_b+\Xi_b+T_b+7+H_b,\qquad H_b+\rho_b,
 \]
-Both are polynomially bounded in $b$. The description tests
+where $H_b=4\bigl(8(K_b+1)+C_{\rm tab}\bigr)$. Only the second
+coefficient includes width arithmetic for the insertion probes.
+Both are polynomially bounded in $b$ since $h\le K_b+1$
+and $\rho_b\le 5hK_b$. The description tests
 are separate from these coefficients. In the sum of the two
 directional bounds, either direction already reserves the full
 description transfers. Use the other direction's reservation
@@ -3338,7 +3382,8 @@ unmeasured. The circuits assume fixed positions, free wiring and fan-out.
 The control charge covers only the indicated branches. Implementing
 the raw and description writers and their captured bits, local linker lists,
 call stacks, buffers in the raw and child readers, physical stack
-operations, dimension arithmetic, other loop bounds, constructing the circuits for the decoded
+operations, dimension arithmetic outside insertion probes,
+other loop bounds, constructing the circuits for the decoded
 dimensions, routing other inputs, constructing local
 values and the remaining constant banks,
 and implementing other variable-length transfers, storage and wire
@@ -3746,10 +3791,15 @@ lengths and suffixes and included all fixed bit patterns at the
 chosen dimensions, even those that cannot encode a row.
 Before the table pops the probes used 1,567,539 reads, as
 many writes and 2,185,992 tests. All 582 hits agreed with the
-reference, as did every miss.
+reference, as did every miss. The 25,533 probes at bounded
+dimensions used 5,285,730 width gates. Oversized test frames
+used the general reader. A separate grid tested all 2,061
+bounded pairs of tags at $0\le b\le 8$, with a nonempty suffix.
+The grid used 22,654,270 width gates. Exactly the 117 pairs
+with $v=3b$ reached $\rho_b$, including the zero-slot case.
 A further 23,058 individual insertions, with 17,136 hits,
 preserved the suffix and met the exact charges for reads, prefix
-writes, tests and comparison gates. We checked 370 complete
+writes, tests, comparison gates and width gates. We checked 370 complete
 stack and table examples, including empty and repeated records.
 
 On the producer fixtures, the 129 stored tables in each order
@@ -3787,13 +3837,20 @@ the lexicographic order differed from the older gap order.
 We replayed both orders through the linker, sorting only the
 reference extensions for the lexicographic comparison. The table
 passes used 81,978 key comparisons in array order and 81,990
-in the older order.
+in the older order. Summing the reference prefix charges after
+each insertion agreed with the ripple gate count. Width arithmetic
+took 160,079,575 gates in array order and 160,139,055 in gap order,
+separate from the 7,337,904 and 7,339,044 comparison gates.
 
 Each replay ran both edge trials and every forget even when a
 matching guard would skip the scan. Its 2,160 groups used
 183,277,032 gates, comprising 33,935 for counting the enabled
 positions, 10,368,854 for advancing the counter,
 131,967,490 for admission and 40,906,753 for the subsequent trials.
+Adding just the width gates to this group subtotal gives the
+outer preparation meter of 343,356,607 gates in array order
+and 343,416,087 in gap order. Rendering and comparison remain
+in the separate producer charge.
 The admission price includes 40,178 disabled rank targets and
 453,368 pairs with at least one disabled position.
 The trials included 4,145 gates to initialize
@@ -3835,7 +3892,7 @@ the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
 slot allocation, child transfers, counter storage, rank code generation,
-admission, stack space and loop control, the forest
+admission, stack space, insertion width arithmetic and loop control, the forest
 and matching tests, compression choices and updates,
 projection, rank indexing, row gathering, binary evaluation
 and indexing bounds, and the combined estimate for the measured operations.
