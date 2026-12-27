@@ -239,7 +239,7 @@ def replay(lex):
         visits = totals["candidate allowance"] - budget
         d = (7*b+1).bit_length()
         assert stats["gates"] - before <= visits * (trial_limit(b, d)+admission.limit(b, d))
-        assert stats["reads"] - reads == stats["writes"] - writes <= visits*(7*b+1)*d
+        assert stats["reads"] - reads == stats["writes"] - writes <= 2*visits*((7*b+1)*d+2)
         for (x, a, p), (y, c, q) in zip(got, ref, strict=True):
             assert (slots.least(x), a, p) == (slots.least(y), c, q)
             compare_raw(x, y, stats)
@@ -262,6 +262,9 @@ def replay(lex):
     assert stats["gather rows"] - stats["unused scans"] == 1140
     assert stats["admitted"] == stats["add"] + stats["join"]
     assert stats["raw codes"] == 38541
+    for metric in ("reads", "writes"):
+        assert stats[metric] == stats["raw "+metric] + stats["compact "+metric]
+    assert stats["raw reads"] == 925763 + stats["raw codes"] + stats["insert sweeps"] + stats["join sweeps"]
     generation = stats["mask gates"] + stats["advance gates"]
     assert stats["reference bank gates"] == 34080
     assert stats["gates"] - generation - stats["admission gates"] == 40906753

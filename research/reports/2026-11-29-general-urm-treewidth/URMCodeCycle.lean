@@ -19,7 +19,7 @@ theorem pulses_append (h : Pulses top rs s t) (g : Pulses top us t u) :
   | cons x xs ih =>
     rw [Pulses] at h
     rw [List.cons_append,Pulses]
-    exact ⟨h.1,ih h.2⟩
+    exact ⟨h.1,ih (s := (roll top x).value) h.2⟩
 
 /-- A common leading register stays fixed within the suffix trace.
 Only the last suffix pulse can change it. -/
@@ -32,7 +32,7 @@ theorem pulses_extend (x : Register d) (h : Pulses top rs s t) :
   | cons y ys ih =>
     rw [Pulses] at h
     rw [List.map_cons,Pulses,h.1,extend_hold]
-    exact ⟨rfl,ih h.2⟩
+    exact ⟨rfl,ih (s := (roll top y).value) h.2⟩
 
 def blocks (rs : List (Strip d)) (vs : List (Bus d)) :=
   vs.flatMap fun v => rs.map (List.cons (true,v))

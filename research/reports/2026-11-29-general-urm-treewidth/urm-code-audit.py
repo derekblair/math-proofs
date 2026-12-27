@@ -90,38 +90,59 @@ def odometer(g, layout, d):
             return
 
 
-def transport(layout, alphabet, d, stats, g):
-    """Serialize every proposal and run the tests on the recovered buses."""
-    tape = bytearray()
-    count = 0
+def pad(layout, d, words):
+    source = iter(words)
+    row = tuple(next(source)[:d] if on else [0]*d for on in layout)
+    assert next(source, None) is None
+    return row
+
+
+def proposals(layout, alphabet, d, g):
     reference = products(layout, alphabet)
     for row, words in zip(odometer(g, layout, d), reference, strict=True):
-        source = iter(words)
-        for on, digit in zip(layout, row, strict=True):
-            assert digit == (next(source)[:d] if on else [0]*d)
-            tape.extend(digit)
-        assert next(source, None) is None
-        count += 1
-    width = len(layout)*d
-    assert len(tape) == width*count
-    suffix = bytes([1, 1, 0, 1, 0, 1])
-    tape.extend(suffix)
+        assert row == pad(layout, d, words)
+        yield row
+
+
+def receive(layout, d, tape):
+    """Stop at the first false marker without a record count."""
     start = 0
-    for original in products(layout, alphabet):
+    while tape[start]:
+        start += 1
         recovered = []
         for on in layout:
             word = list(tape[start:start+d])
+            assert len(word) == d
             start += d
             if on:
                 recovered.append(word+[0])
             else:
                 assert not any(word)
-        assert tuple(recovered) == original
         yield tuple(recovered)
-    assert start == count*width and tape[start:] == suffix
-    stats["writes"] += count*width
+    return start+1
+
+
+def transport(layout, d, rows, stats, kind, suffix=bytes([1, 1, 0, 1, 0, 1])):
+    """Frame either stream, then check the exact read position and suffix."""
+    tape = bytearray()
+    count = 0
+    for row in rows:
+        tape.append(1)
+        for on, digit in zip(layout, row, strict=True):
+            assert len(digit) == d and (on or not any(digit))
+            tape.extend(digit)
+        count += 1
+    tape.append(0)
+    written = len(tape)
+    assert written == count*(len(layout)*d+1)+1
+    tape.extend(suffix)
+    start = yield from receive(layout, d, tape)
+    assert start == written and tape[start:] == suffix
+    stats[kind+" writes"] += written
+    stats[kind+" reads"] += start
+    stats["writes"] += written
     stats["reads"] += start
-    stats["padded positions"] += count*layout.count(False)
+    stats[kind+" padded positions"] += count*layout.count(False)
 
 
 def density(g, d, words):
@@ -209,10 +230,14 @@ def sweep(left, right, stats):
     alphabet, bank_cost = bank(p, d)
     clock = score.Signed()
     charge = 0
-    actual = []
+    accepted = []
     raw = 0
     previous = None
-    for words in transport(layout, alphabet, d, stats, clock):
+    reads, writes = stats["reads"], stats["writes"]
+    rows = proposals(layout, alphabet, d, clock)
+    received = transport(layout, d, rows, stats, "raw")
+    for words, original in zip(received, products(layout, alphabet), strict=True):
+        assert words == original
         raw += 1
         code = tuple(map(value, words))
         stream = iter(code)
@@ -234,11 +259,18 @@ def sweep(left, right, stats):
         assert g.count+counters == price
         charge += g.count+counters
         if passed:
-            actual.append(code)
+            accepted.append(words)
         stats["nonfixed"] += not fixed
     assert raw == (p+1)**p
+    compact = (pad(layout, d, words) for words in accepted)
+    recovered = list(transport(layout, d, compact, stats, "compact"))
+    assert recovered == accepted and len(recovered) <= raw
+    actual = [tuple(map(value, words)) for words in recovered]
     assert actual == sorted(reference) and len(set(actual)) == len(actual)
     h = len(layout)
+    bits = (raw+len(actual))*(h*d+1)+2
+    assert stats["reads"]-reads == stats["writes"]-writes == bits
+    assert bits <= 2*raw*((7*b+1)*d+2)
     assert clock.count == 5*h*d+raw*h*(10*d+6)
     charge += clock.count
     assert charge == 5*h*d+raw*(h*(10*d+6)+price) <= raw*limit(b, d)
@@ -304,8 +336,26 @@ def check_odometer():
     print("Odometer", cases, "mask/width pairs,", rows, "rows,", gates, "gates")
 
 
+def check_frames():
+    """Test empty lists, zero-width records and repeated padded records."""
+    cases = 0
+    for n in range(6):
+        for suffix in product((0, 1), repeat=n):
+            for layout, d in (((), 1), ((False,), 0), ((False, True, False), 2)):
+                row = tuple(wires(d, int(on)) for on in layout)
+                expected = tuple(word+[0] for word, on in zip(row, layout) if on)
+                for count in range(3):
+                    stats = Counter()
+                    got = list(transport(layout, d, [row]*count, stats, "compact", bytes(suffix)))
+                    assert got == [expected]*count
+                    assert stats["reads"] == stats["writes"] == count*(len(layout)*d+1)+1
+                    cases += 1
+    print("Framed stream checks", cases)
+
+
 def main():
     check_odometer()
+    check_frames()
     stats = Counter()
     # Exhaust all two-slot masks, relative ranks and coverage patterns.
     fields = [(-1, 0), (0, 0), (0, 1), (1, 0), (1, 1)]
@@ -329,7 +379,8 @@ def main():
     # The largest digit may fill the low d bits. The unused tick must fit.
     for d in range(1, 10):
         bank(2**d-1, d)
-    assert all(stats[k] for k in ("empty pin sets", "incompatible", "nonfixed", "admitted"))
+    assert all(stats[k] for k in ("empty pin sets", "empty lists", "incompatible",
+                                  "nonfixed", "admitted", "compact padded positions"))
     print("Code sweeps", stats)
 
 

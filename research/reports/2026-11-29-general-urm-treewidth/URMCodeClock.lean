@@ -60,8 +60,8 @@ theorem clockRows_spec (top : Bus d) (xs : Strip d) (rs : List (Strip d))
     cases fuel with
     | zero => omega
     | succ n =>
-      have tail := ih _ trace.2 (fun y hy => width y (List.mem_cons_of_mem r hy))
-        n (by omega)
+      have tail := ih (s := (roll top r).value) (fuel := n) trace.2
+        (fun y hy => width y (List.mem_cons_of_mem r hy)) (by omega)
       simp only [trace.1,clockRows,tail,roll_gates,width r (by simp),List.length_cons,
         Nat.succ_mul]
 
