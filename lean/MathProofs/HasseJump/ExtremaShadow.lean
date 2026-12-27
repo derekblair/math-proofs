@@ -107,7 +107,7 @@ theorem banks_right (h : (Term.fork l r).Valid) :
   fun x hx => ite_eq_right (fun a => h.2.2 x a hx)
 
 theorem banks_sep (h : (Term.fork l r).Valid) : Separate l.verts r.verts (banks l r) := by
-  refine ⟨disjoint_left.mpr (fun a b => h.2.2 _ a b),?_⟩
+  refine ⟨disjoint_left.mpr (fun x hx hy => h.2.2 x hx hy),?_⟩
   rw [pins_eq (banks_left l r),pins_eq (banks_right h)]
   apply disjoint_left.mpr
   intro i a b
