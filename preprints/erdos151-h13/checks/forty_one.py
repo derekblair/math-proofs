@@ -185,12 +185,14 @@ def census():
                 continue
             if (t == 8 and p > 15) or (t == 7 and p > 18):
                 continue
-            if e in (126, 127) and e+s == 167 and 2*t+p == 33 and t in (5, 6):
+            if (e, s) in ((126, 41), (127, 40)) and 2*t+p > 32:
                 continue
             new.add((t, p, s))
         removed = {126: {(5, 23, 41), (6, 21, 41)},
                    127: {(5, 23, 40), (6, 21, 40)}}.get(e, set())
         assert removed <= old and new == old-removed and all(map(external_pass, removed))
+        if removed:
+            assert max(2*t+p for t, p, s in new if s == 167-e) == 32
         assert {r for r in new if not external_pass(r)} == new & {(8, 15, 40), (8, 15, 41)}
         before.append(len(old))
         after.append(len(new))
