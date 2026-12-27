@@ -1,5 +1,6 @@
 import JumpStarClique
 import MathProofs.HasseJump.AnchorBatchSize
+import MathProofs.HasseJump.AnchorReplies
 
 /-! # The actual calls used for clique reconstruction
 
@@ -48,6 +49,16 @@ theorem target (i : Fin k) : (call net i).2 = ask net (tag net i) := by
   unfold tag
   rw [call_eq]
 
+noncomputable def response (i : Fin k) := (Batch.answers (input net)).getD i.val (0,0)
+
+theorem response_eq (i : Fin k) :
+    response net i = (tag net i,Modulator.countTarget (call net i).2) := by
+  have h : i.val < (Batch.answers (input net)).length := by
+    rw [Batch.answers_eq,List.length_map,list_length]
+    exact i.isLt
+  rw [response,List.getD_eq_getElem _ _ h]
+  simp only [Batch.answers_eq,List.getElem_map,tag,call,List.get_eq_getElem]
+
 theorem tags :
     (∀ i, (tag net i).Prime) ∧ Function.Injective (tag net) ∧
     (∀ i, primeBound net < tag net i) ∧ (∀ i, tag net i ≤ 2^k * primeBound net) := by
@@ -73,9 +84,12 @@ theorem call_bounds {k : ℕ} (G : PartiteGraph k) (hk : 2 ≤ k) (i : Fin k) :
   have hi := ((tags net).2.2.2 i).trans
     (Nat.mul_le_mul_left _ (primeBound_mkNetwork_le G hk))
   dsimp only
-  rw [target,ask_param,anchorCount_mkNetwork,ask_size]
-  exact ⟨hi,rfl,Nat.mul_lt_mul_of_pos_left
-    (oracleSize_mkNetwork_lt G hk ((tags net).2.2.1 i) hi) (by decide),ask_four net _⟩
+  rw [target]
+  refine ⟨hi,?_,?_,ask_four net _⟩
+  · rw [ask_param,anchorCount_mkNetwork]
+  · rw [ask_size]
+    exact Nat.mul_lt_mul_of_pos_left (oracleSize_mkNetwork_lt G hk ((tags net).2.2.1 i) hi)
+      (by decide)
 
 theorem clique_from_batch {V : Type} [Fintype V] [DecidableEq V] (H : SimpleGraph V)
     {k : ℕ} (hk : 2 ≤ k) :
@@ -83,18 +97,19 @@ theorem clique_from_batch {V : Type} [Fintype V] [DecidableEq V] (H : SimpleGrap
     let net := mkNetwork G hk
     k.factorial * kcliqueCount H k =
       crtLift (tag net) (fun i => @decoder k G net (tag net i) ⟨(tags net).1 i⟩
-        (Modulator.countTarget (call net i).2)) (tags net).1 (tags net).2.1 := by
+        (response net i).2) (tags net).1 (tags net).2.1 := by
   let G := ofSimpleGraph H k
   let net := mkNetwork G hk
   have h := mcliqueCount_eq_crtLift_of_decoder net (by omega) (mkNetwork_U_pos G hk)
     (tag net) (tags net).1 (tags net).2.1 (tags net).2.2.1
-  simpa only [target,ask_count] using ((mcliqueCount_ofSimpleGraph H k).symm.trans h.symm)
+  simpa only [response_eq,target,ask_count] using ((mcliqueCount_ofSimpleGraph H k).symm.trans h.symm)
 
 #check clique_from_batch
 #print axioms input_size
 #print axioms list_length
 #print axioms call_eq
 #print axioms target
+#print axioms response_eq
 #print axioms tags
 #print axioms call_bounds
 #print axioms clique_from_batch
