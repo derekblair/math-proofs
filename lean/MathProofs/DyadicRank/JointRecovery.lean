@@ -39,7 +39,10 @@ theorem round_lines {q : ℕ} [Fact q.Prime] (s : ℕ) (hw : ok w)
   have hm := (scan_spec B hw qs hk hB ht hf).2.2.1
   dsimp only
   rw [hm]
-  exact distribute_spec b k s B qs.prod hb hB hk (Nat.coprime_list_prod_right_iff.mpr hu)
+  have hq : q.Coprime qs.prod := by
+    rw [Nat.coprime_list_prod_right_iff]
+    exact hu
+  exact distribute_spec b k s B qs.prod hb hB hk hq
 
 open PrimeTape.Shift in
 theorem restart (k B : ℕ) (f : Feed I W) (w : W) (hp : ∀ q ∈ qs, q.Prime)

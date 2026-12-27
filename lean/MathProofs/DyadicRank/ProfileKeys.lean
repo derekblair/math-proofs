@@ -85,11 +85,12 @@ theorem keys_lt {w : Rows n p} (hw : ∀ j, small M (w j))
   rw [← activePins_card hw]
   apply card_lt_card
   refine ⟨keys_subset hw,fun sub => ?_⟩
-  have fix (t : Fin p) : leader M w t = t := by
+  have fixed (t : Fin p) : leader M w t = t := by
     obtain ⟨x,hx⟩ := ((profileGuard_iff hw).mp hg).2 (.inr t)
     have hm := sub ((activePins_iff hw (.inr t,x)).mpr hx)
-    exact Sum.inr.inj ((keys_iff hw _).mp hm).2
-  exact hne ((fix i).symm.trans ((leader_eq hw hg h).trans (fix j)))
+    have eq : (Sum.inr (leader M w t) : Role p) = Sum.inr t := ((keys_iff hw _).mp hm).2
+    exact Sum.inr.inj eq
+  exact hne ((fixed i).symm.trans ((leader_eq hw hg h).trans (fixed j)))
 
 def expandKeys (M : ℕ) (w : Rows n p) (z : ↥(profileKeys M w) → ℤ) (j : Coordinate n p) :=
   restorePins (profileKeys M w) z (rowKey M w j.1,j.2)

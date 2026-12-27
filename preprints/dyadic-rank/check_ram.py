@@ -230,8 +230,34 @@ def check_pass(graph, order, tensor, stats):
         stats.update(passes=1, binary=q == 2)
 
 
+def check_dispatch(stats):
+    """Exercise dispatch_spec with exact fits, dirty slots and zero-area jobs."""
+    for d, n, z, space, pad in product(range(6), (*range(1, 7), 48), (0, 11), (0, 1, 37), (0, 5)):
+        area = d*d
+        left = z+n*area
+        right = z+(n+1)*area
+        scratch = z+(n+2)*area
+        top = scratch+space
+        mem = list(range(top+pad))
+        for i in range(n):
+            old = mem.copy()
+            out = z+i*area
+            assert z <= out <= out+area <= left <= left+area == right
+            assert right+area == scratch <= top <= len(mem)
+            # The second reader must still observe the original prefix.
+            mem[left:right] = [sum(mem[:z])+i+j for j in range(area)]
+            mem[right:scratch] = [sum(mem[:z])+2*i+j for j in range(area)]
+            mem[scratch:top] = [-1]*space
+            mem[out:out+area] = [mem[left+j]+mem[right+j] for j in range(area)]
+            assert mem[out:out+area] == [2*sum(old[:z])+3*i+2*j for j in range(area)]
+            assert len(mem) == len(old) and mem[:out] == old[:out] and mem[top:] == old[top:]
+            assert mem[out+area:left] == old[out+area:left]
+            stats.update(dispatches=1, zero_area=d == 0)
+
+
 def main():
     stats, tensor, rng = Counter(), coefficients(), Random(18243)
+    check_dispatch(stats)
     for L in range(7):
         for x, n in product(range(1 << L), repeat=2):
             assert pop(L, x, n) == ((x-n, L+2) if n <= x else None)

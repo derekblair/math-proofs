@@ -86,6 +86,7 @@ open scoped Classical
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.profileAt_sum
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.profileCharge_le
 #print axioms DyadicRank.Sieve.Pinned.small_pin
+#print axioms DyadicRank.Sieve.Pinned.monomial_zero
 #print axioms DyadicRank.Sieve.Pinned.pin_monomial
 #print axioms DyadicRank.Sieve.Pinned.expand
 #print axioms DyadicRank.Sieve.Pinned.pin_eq

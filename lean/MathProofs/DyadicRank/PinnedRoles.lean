@@ -30,7 +30,7 @@ theorem small_pin {w : Rows n p} (hw : ∀ j, small M (w j)) (s : Role p) (a : F
 def monomial (w : Rows n p) (x y : Fin n) (f : Fin p → Fin n) :=
   w (.inl false) x * w (.inl true) y * ∏ i, w (.inr i) (f i)
 
-private theorem monomial_zero (w : Rows n p) (s : Role p) (x y : Fin n)
+theorem monomial_zero (w : Rows n p) (s : Role p) (x y : Fin n)
     (f : Fin p → Fin n) (hv : w s (imageOf x y f s) = 0) :
     monomial w x y f = 0 := by
   cases s with

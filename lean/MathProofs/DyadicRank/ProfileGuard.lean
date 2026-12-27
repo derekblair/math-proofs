@@ -103,14 +103,7 @@ private theorem roles_fit {x y : Fin n} {f : Fin p → Fin n} (hxy : x ≠ y)
 
 private theorem nonzero_rows {w : Rows n p} {x y : Fin n} {f : Fin p → Fin n}
     (hm : Pinned.monomial w x y f ≠ 0) : ∀ j, ∃ a, w j a ≠ 0 := by
-  intro j
-  refine ⟨Pinned.imageOf x y f j,fun hz => hm ?_⟩
-  cases j with
-  | inl b =>
-    cases b <;> simp only [Pinned.imageOf] at hz <;> simp [Pinned.monomial,hz]
-  | inr i =>
-    have he : (∏ j, w (.inr j) (f j)) = 0 := prod_eq_zero (mem_univ i) hz
-    rw [Pinned.monomial,he,mul_zero]
+  exact fun j => ⟨Pinned.imageOf x y f j,fun hz => hm (Pinned.monomial_zero w j x y f hz)⟩
 
 /-- A rejected input has no nonzero summand at any pin. This test
 does not infer anything from cancellation in the signed total. -/

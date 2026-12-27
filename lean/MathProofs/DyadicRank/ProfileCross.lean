@@ -6,6 +6,7 @@ import MathProofs.DyadicRank.Wide
 width throughout. Test the magnitude before interpreting the sign,
 so the two possible signs of a zero product agree. Only full-adder
 columns are counted here. -/
+noncomputable section
 namespace DyadicRank.Cache.Slots.Deferred.Direct
 open Arena
 

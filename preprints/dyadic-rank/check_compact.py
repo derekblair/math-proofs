@@ -216,6 +216,29 @@ def check(graph, order, rows, tensor, stats):
     check_output(answer, radius, stats)
 
 
+def check_all_hosts():
+    """Isolate the exchange lemma on every loopless directed four-vertex host."""
+    order = (3, 0, 1, 2)
+    rows = [[1, -2, 1, 0], [1, 2, 1, 1], [0, 1, -1, 2], [0, -2, 2, -4]]
+    _, leaders, keys = plan(rows, order, 3, Counter())
+    assert leaders == {0: 0, 1: 1, 2: 2, 3: 2}
+    arcs = [(x, y) for x in order for y in order if x != y]
+    nonzero, cancelled = 0, 0
+    for mask in range(1 << len(arcs)):
+        graph = [[] for _ in order]
+        for bit, (x, y) in enumerate(arcs):
+            if mask >> bit & 1:
+                graph[x].append(y)
+        total, exact = literal(graph, order, rows)
+        kept = {pin: exact[pin] for pin in keys}
+        for i, x in product(range(4), order):
+            assert exact[i, x] == kept.get((leaders[i], x), 0)
+        nonzero += any(exact[3, x] for x in order)
+        cancelled += total == 0 and any(exact.values())
+    assert nonzero and cancelled
+    print('directed hosts', 1 << len(arcs), 'nonzero reused rows', nonzero, 'cancellations', cancelled)
+
+
 def main():
     # Include signed zero, no pivot, no wires and the prime with a high carry.
     for args in product(range(-3, 4), repeat=4):
@@ -229,6 +252,7 @@ def main():
         _, _, ports, forks = prepare(1, 3, 3, 1, 2, s)
         assert list(ports) == [(1, 2, 1, 1)]*s and forks == 7*max(0, s-1)
 
+    check_all_hosts()
     stats, tensor = Counter(), coefficients()
     for graph, order, rows in (*cases(), *more_cases()):
         check(graph, order, rows, tensor, stats)
