@@ -143,7 +143,7 @@ def trials(b, op, states, stats):
         yield u, 0, sign
 
 
-def produce(tree, b, v, s, m, stats, scan_table=None):
+def produce(tree, b, v, s, m, stats, storage=None):
     tape, tables = bytearray(), []
     circuit = gate.Gates()
 
@@ -158,11 +158,11 @@ def produce(tree, b, v, s, m, stats, scan_table=None):
         def group(todo, states):
             if todo:
                 rows = todo[0]
-                if scan_table is not None:
+                if storage is not None:
                     # At a join the recursive call scans the right side anew
                     # for each left key, even when the right side is empty.
                     side = ("right" if states else "left") if len(sub) == 2 else op[0]
-                    rows = scan_table(b, side, rows)
+                    rows = storage.scan(b, side, rows)
                 actions, count = bytearray(), 0
                 for key in rows:
                     actions.extend(group(todo[1:], states+(key,)))
@@ -183,6 +183,8 @@ def produce(tree, b, v, s, m, stats, scan_table=None):
         tape.extend(unary(len(payloads)))
         tape.extend(b"".join(payloads))
         tape.extend(actions)
+        # List reference for the independently accumulated marked table.
+        before_tests, before_gates = stats["tests"], stats["gates"]
         table = []
         for bits in reversed(payloads):
             key = canonical(b, bits)
@@ -191,7 +193,10 @@ def produce(tree, b, v, s, m, stats, scan_table=None):
             if keys.scan(key, table, stats) == len(table):
                 table.append((keys.tag(key), key))
         tables.append([key for _, key in table])
-        return tables[-1]
+        if storage is None:
+            return tables[-1]
+        return storage.collect(b, payloads, canonical, tables[-1],
+                               stats["tests"]-before_tests, stats["gates"]-before_gates)
 
     visit(tree)
     assert circuit.count == m*12*v
@@ -204,7 +209,7 @@ def normalize_script(data, b):
             [keys.tag(canonical(b, x)) for x in payloads], groups)
 
 
-def check(edges, bags, totals, scan_table=None):
+def check(edges, bags, totals, storage=None):
     q = max((x for bag in bags for x in bag), default=-1)+1
     tree = link.radix.normalize(q, edges, bags, [None]+[0]*(len(bags)-1))
     b = max(1, max(len(node.bag) for node in tree))
@@ -222,7 +227,7 @@ def check(edges, bags, totals, scan_table=None):
     assert sorted(tuple(sorted(e)) for e in pairs) == sorted(edges)
     layout.compare(q, pairs, s, data, 1, Counter())
     stats = Counter()
-    tape, tables = produce(parsed, b, v, s, m, stats, scan_table)
+    tape, tables = produce(parsed, b, v, s, m, stats, storage)
     assert stats["candidate allowance"] <= depth << exponent
     assert len(tape) <= depth*(keys.key_limit(b)+2+2*v+s+(m+1)**2+10) << exponent
     content, used, rest = link.parse(tape+suffix, depth, b, v, s, m)
@@ -252,7 +257,7 @@ def check(edges, bags, totals, scan_table=None):
     totals.update(stats)
 
 
-def main(scan_table=None):
+def main(storage=None):
     for q in [*range(33), 63, 64, 65, 127, 128, 129]:
         v = max(1, q.bit_length())
         assert pair_tags(q, v) == [layout.tag(v, e) for e in
@@ -260,7 +265,7 @@ def main(scan_table=None):
     stats = Counter()
 
     def case(edges, bags):
-        check(edges, bags, stats, scan_table)
+        check(edges, bags, stats, storage)
 
     case([], [()])
     pairs = list(combinations(range(3), 2))

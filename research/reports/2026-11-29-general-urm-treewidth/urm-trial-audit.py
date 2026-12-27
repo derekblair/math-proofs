@@ -282,7 +282,7 @@ def replay(lex):
 
     # Also replay the normalized script, ordered tables and linked program.
     with patch.object(producer, "trials", run):
-        producer.main(lambda b, side, rows: table.scan(b, side, rows, stats))
+        producer.main(table.TapeTables(stats))
     assert stats["right scans"] == stats["left rows"]
     assert stats["right rows"] == stats["join sweeps"]
     assert stats["add rows"] == stats["insert sweeps"]
@@ -290,12 +290,21 @@ def replay(lex):
     assert stats["table rows"]-stats["left rows"] == stats["groups"]-stats["leaf groups"]
     assert stats["table markers"] == stats["table scans"]+stats["table rows"]
     assert stats["table scans"] == 133 and stats["table rows"] == 2164
-    assert stats["table reads"] == stats["table writes"] == 85366
+    assert stats["stores"] == 129
+    assert stats["table reads"] == 85366 and not stats["table writes"]
+    assert stats["stack reads"] == stats["stack writes"] == 81499
+    assert stats["insert hits"]+stats["insert misses"] == stats["emissions"]
+    assert stats["insert hits"] == 59 and stats["insert misses"] == 1983
+    assert stats["insert probes"] == (81978 if lex else 81990)
+    assert stats["insert comparison gates"] == (7337904 if lex else 7339044)
     assert stats["table controls"] == 8329
     for name in ("reads", "writes", "controls"):
-        stats["total "+name] = stats[name]+stats["table "+name]
-    assert stats["total reads"] == stats["total writes"] == 1074904
-    assert stats["total controls"] == 125478
+        stats["total "+name] = sum(stats[prefix+name] for prefix in ("", "table ", "stack ", "insert "))
+    assert stats["reads"]+stats["table reads"] == 1074904
+    assert stats["controls"]+stats["table controls"] == 125478
+    assert stats["total reads"] == (5326113 if lex else 5327579)
+    assert stats["total writes"] == (5316813 if lex else 5318279)
+    assert stats["total controls"] == (565311 if lex else 565381)
     assert all(stats[k] for k in ("edge", "drop", "join", "add", "unused scans", "failed scans"))
     assert stats["emissions"] == 2042 and stats["different raw rows"] == 520
     assert all(stats[k] for k in ("raw ranks", "raw order", "raw both"))
@@ -342,7 +351,11 @@ def main():
     with patch.object(slots, "vertex_details", ordered_vertex), \
             patch.object(slots.mirror, "join_codes", ordered_join):
         lex = replay(True)
-    assert lex == legacy
+    # Only the order of insertion probes affects the collection charge.
+    changed = {name for name in set(lex) | set(legacy) if lex[name] != legacy[name]}
+    assert changed == {"insert "+k for k in ("probes", "comparison gates", "markers", "tags",
+                                            "reads", "writes", "controls")} | {
+        "total reads", "total writes", "total controls"}
 
 
 if __name__ == "__main__":
