@@ -1421,39 +1421,84 @@ Induction on the pushes gives the right fold, since the first
 record pushed is processed last. The linker still gets the separate
 list of actions and uncollected emissions in their original order.
 
-[Insertion](URMTableSearch.lean) stops at the first hit or the
-table stop. On each one marker fetch a key and apply the
-[bit comparator](URMCanonInsert.lean). Transfer the entire marked
-record to a [scratch stack](URMTableScratch.lean) in bit order,
-including a matching record. If a stop is reached, read it and
-write a new stop and marked query above the unread suffix. Finally
-pop scratch one bit at a time. Saving a prefix $P$ leaves its
+[Insertion](URMTableSearch.lean) now starts by [staging](URMTableBuffer.lean)
+the $q$ query bits, excluding the marker. Push the renderer's
+output onto scratch, then pop it onto a query stack. The two
+passes use $3q$ transfers and $2(q+1)$ exhaustion tests.
+
+On each one marker fetch a key. The [comparison loop](URMTableQuery.lean)
+reads the query and fetched body together. For a record of
+marked length $j$ this gives $m=\min(q,j-1)$ paired positions.
+Move each paired query bit onto scratch and OR the XOR of the
+two bits into a flag initially zero. Unequal lengths set the
+flag. Its complement is the [original equality bit](URMCanonInsert.lean)
+at the same cost of $2m+1$ gates. Pop the saved query bits above
+its untouched suffix. Only the resulting stack goes to the next
+probe. The moves take $4m$ transfers. Testing both ends, then
+testing scratch during restoration, takes $3(m+1)$ decisions.
+
+Transfer the entire marked record to a
+[scratch stack](URMTableScratch.lean) in bit order,
+including a matching record. This stack is separate from query
+scratch. A hit drains the restored query. At a stop, read it and
+write a new stop above the unread suffix, shift the query twice
+onto that stop and add a marker. Finally pop the table scratch
+stack one bit at a time. Saving a prefix $P$ leaves its
 reversal on scratch, so popping restores $P$ ahead of the remaining
 bits. The [ordered table and gates](URMTableInsert.lean) agree
 with first-hit list insertion, even with arbitrary trailing bits.
 
-For a probe of marked length $j$ and dimensions $(u,v)$ charge
-$j$ reads and $j$ writes in each direction. The marker, dimensions
+For the table side of a probe of dimensions $(u,v)$ charge
+$2j$ reads and $2j$ writes. The marker, dimensions
 and comparison take $u+v+4$ decisions. Saving the bits tests the
 source $j+1$ times. Restoring them takes $j$ successful pop tests.
-Pay one last empty-stack test per insertion. A miss adds one stop
-read and test and $1+j'$ writes for a query of marked length $j'$.
+Including staging, the last empty-stack test and any work at a
+stop, the additional cost per insertion is
+
+| Outcome | Transfers beyond the probes | Tests beyond the probes |
+|---|---:|---:|
+| Hit | $4q$ | $3(q+1)+1$ |
+| Miss | $7q+3$ | $4(q+1)+2$ |
+
+On a miss the final shift writes the table body. Only the fresh
+marker and the stop read and write are extra transfers.
 The [balance identity](URMTableBalance.lean) gives $2I+L'$ total
-transfers for collection when $I$ counts reads including the raw
-stack and $L'$ is the resulting table length. Each stored bit is
+transfers for collection. Here $I$ counts all reads including
+those from the query and raw stacks, and $L'$ is the resulting
+table length. Each stored bit is
 an unmatched write. All transfers through scratch balance.
 
 With $r$ raw emissions and $p$ probes, the [collection bound](URMTableCollection.lean)
 uses $1+2r+p$ positions. One covers the two initial writes and
 the final raw stop read. A raw record uses a push and pop at one
-position and reserves another for the last pop test and any work
-at a stop. Each probe takes one position. The dimensions survive
-canonicalization. With $j\le K_b+1$ and $u+v\le6b$, allow
-$4(K_b+1)$ transfers and $C_{\rm tab}=6b+5+2(K_b+1)$ decisions
+position and reserves another for the costs in the table above.
+Each probe takes one position. The dimensions survive
+canonicalization. With $m\le q\le K_b$, $j\le K_b+1$ and $u+v\le6b$, allow
+$8(K_b+1)$ transfers and $C_{\rm tab}=6b+5+5(K_b+1)$ decisions
 per position. All intermediate tables have at most $S$ keys.
 Hence $p\le rS$ and $r\le 2^A$ give $1+2r+p\le 4\cdot 2^{2A}$.
 These charges add to the earlier gate count, which already
 includes rendering and comparison.
+
+The [insertion identities](URMTableProbePrice.lean) give an
+independent way to recover the [collection totals](URMTableTotals.lean).
+Let $R$ count the initial raw bits, $C_0$ their marker and tag
+tests, $a$ the final number of keys and $G$ the comparison gates.
+Sum the marked lengths and the tag lengths of probed records,
+including hits, to get $H$ and $T_0$ respectively. Then the
+collection transfers $F$ and control tests $J$ satisfy
+
+$$
+\begin{aligned}
+ F+2p+4r+6 &= 6R+4H+2G+3L',\\
+ 2J+8 &= 2C_0+2T_0+9p+4H+3G+6R+2r+2L'+2a .
+\end{aligned}
+$$
+
+Indeed $G=2\sum m+p$. The query lengths sum to $R-r-1$ and
+the lengths of just the misses to $L'-a-1$. Thus the measured
+charges can be checked without simulating any query movement.
+With no raw rows the formulas give three transfers and one test.
 
 There is also a [space bound at every pop boundary](URMTableSpace.lean).
 Split the raw sequence as $XY$. After draining $Y$, the stack
@@ -1465,11 +1510,12 @@ both stops. Indeed the initial marked stack has exactly the size
 of the [raw series](URMLinkGroups.lean), with a marker per record
 instead of a unary length prefix. The [same bound during a
 search](URMTableLive.lean) applies at every probe boundary.
-Replace the popped row by its marked canonical query. Moving a
-prefix onto scratch reduces the unread length by exactly the
+Replace the popped row by its marked canonical query. Query bits
+are split between the unread suffix and the saved prefix. Moving a
+table prefix onto scratch reduces the unread length by exactly the
 number of bits saved. At a miss the query reserve accommodates the
 new marked key. This counts logical stack contents and excludes
-local buffers, call frames and the separate script.
+the local copy of the fetched record, call frames and the separate script.
 
 The [stored table](URMTableStore.lean) consists of the bits and
 a prefix proof. Each parent uses the following scan before the
@@ -1760,7 +1806,7 @@ the three additional bounds are
 $$
 \begin{aligned}
  \text{gates} &\quad J_{\rm vis}(\Gamma_b+\Xi_b),\\
- \text{transfers} &\quad J_{\rm vis}T_b+4P_{\rm tab}(K_b+1),\\
+ \text{transfers} &\quad J_{\rm vis}T_b+8P_{\rm tab}(K_b+1),\\
  \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}.
 \end{aligned}
 $$
@@ -1789,14 +1835,14 @@ therefore fit $(L+B+2)^k2^{(k+270)b(\ell+1)}$ for a common $k$.
 A unit per visit remains. The counts assume free constants and
 wiring. Open costs include representing the composed writers and
 their captured bits, local lists of payloads, actions and jobs,
-local record buffers and physical stack operations, circuit construction
+buffers for fetched records and physical stack operations, circuit construction
 for decoded dimensions, implementing lists and call stacks,
 other branches and recursion bounds,
 routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only. The
 [paper source](../../../preprints/general-urm-treewidth/paper.tex)
-includes bank transfers, stack space and the two table passes. The coordinator's PDF
+includes query storage and comparisons as well as the two table passes. The coordinator's PDF
 rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -1883,6 +1929,10 @@ with the costs up to the first hit or stop. The 370 stack examples
 include empty input, zero slots and all lists through length five
 on three one-slot rows. The combined length of the two lists never
 increased at 2,026 boundaries, with 748 strict decreases.
+The query loop agreed with the comparator and returned the
+original query on all 16,129 ordered pairs of bit strings up to
+length six. The 71,508 paired positions took 143,016 reads,
+143,016 writes and 262,911 end tests.
 
 | Table in each trial replay | Scans | Rows |
 |---|---:|---:|
@@ -1896,8 +1946,12 @@ increased at 2,026 boundaries, with 748 strict decreases.
 Each run built 129 tables with 1,983 new keys and 59 hits.
 Across 2,171 boundaries per run the combined length fell on the
 59 hits and stayed constant on every other pop.
-Each probe met the logical space bound. Scratch received 4,167,727
-bits in array order and 4,169,193 in gap order. In both runs
+Each probe met the logical space bound. Table scratch received
+4,167,727 bits in array order and 4,169,193 in gap order. Of
+79,328 query bits, 77,662 belonged to new keys. Comparison moved
+3,627,963 paired bits onto query scratch in array order and
+3,628,527 in gap order. The formulas for $F$ and $J$ matched
+each collection, including the 370 stack examples. In both runs
 writes exceeded reads by 79,774 bits, exactly the total stored
 length. The bit tables supplied the group inputs. The two passes
 tested 4,594 markers and 12,064 dimension bits. The raw stack
@@ -1920,11 +1974,11 @@ nested length bits and 4,084 action flags.
 | Counter bank and phase tests | 1,352,374 | 1,352,374 | 38,896 |
 | Child scans | 170,732 | 170,732 | 16,658 |
 | Raw stacks | 81,499 | 81,499 | 7,894 |
-| Table insertion, array | 8,337,437 | 8,417,211 | 8,851,413 |
-| Table insertion, gap | 8,340,369 | 8,420,143 | 8,854,427 |
+| Table insertion, array | 15,829,681 | 15,909,455 | 20,304,991 |
+| Table insertion, gap | 15,833,741 | 15,913,515 | 20,309,733 |
 | Branch description | 152,043 | 152,043 | 18,735 |
-| Total, array | 11,083,623 | 11,163,397 | 9,011,849 |
-| Total, gap | 11,086,555 | 11,166,329 | 9,014,863 |
+| Total, array | 18,575,867 | 18,655,641 | 20,465,427 |
+| Total, gap | 18,579,927 | 18,659,701 | 20,470,169 |
 
 The two insertion lines give alternatives. Only the table insertion
 costs changed between orders. In 96 insertion groups the array
