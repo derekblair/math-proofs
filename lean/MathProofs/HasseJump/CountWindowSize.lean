@@ -14,7 +14,7 @@ variable (H : Finset ℤ)
 theorem row_limit {V : Type} {k : ℕ} (s : Frontier.Schedule V) (E : Arcs V)
     (small : s.root.length ≤ k) :
     (rows H s E).length ≤ capacity k * H.card := by
-  simp only [rows,Finset.length_toList,Sheets.keys,Finset.card_product]
+  simp only [rows,keyList_length,Sheets.keys,Finset.card_product]
   apply Nat.mul_le_mul_right
   refine ((List.toFinset_card_le _).trans (length_allStates_le _)).trans ?_
   refine Nat.mul_le_mul ?_ (Nat.pow_le_pow_right (by decide) small)

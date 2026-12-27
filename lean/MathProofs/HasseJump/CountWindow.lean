@@ -17,7 +17,7 @@ noncomputable section
 
 variable {V : Type} (H : Finset ℤ)
 
-def rows : Layout V := fun s _ => (Sheets.keys s.root.length H).toList
+def rows : Layout V := fun s _ => keyList s.root.length H
 
 theorem expansion [DecidableEq V] [Fintype V] (rule : Rule V) (w : Weight V)
     (s : Frontier.Schedule V) (E : Arcs V) :
@@ -31,13 +31,14 @@ def family (z : ℤ) : Finset (Selection (Fin P.code.N)) :=
   Finset.univ.filter fun S =>
     Feasible (coversB P.code.rel) S ∧ SignedDecisions.score v S = z
 
-def block : Block Row :=
+def block : Guarded.Block Row :=
   buildRows (pairs P.code.N) v (rows H) (selected P) (coversB P.code.rel) []
 
+def rootFlags (b : Guarded.Block Row) (xs : List Row) (z : ℤ) : Flags :=
+  xs.map fun r => (b.1.length+1-(b.2 r).1,decide (r.2 = z))
+
 def flags (z : ℤ) : Flags :=
-  let b := block H P v
-  (rows H (selected P) (coversB P.code.rel)).map fun r =>
-    (b.1.length+1-(b.2 r).1,decide (r.2 = z))
+  rootFlags (block H P v) (rows H (selected P) (coversB P.code.rel)) z
 
 def single (z : ℤ) : Template :=
   (P.code.N,rootMask (pairs P.code.N) (coversB P.code.rel),(block H P v).1,flags H P v z)
@@ -65,7 +66,7 @@ theorem reads (z : ℤ) (bits : Word) :
   dsimp only
   rw [expansion]
   refine ⟨wire,?_,?_⟩
-  · simp only [instantiate,single,screen,flags,List.map_map,Function.comp_def,wire,b,C]
+  · simp only [instantiate,single,screen,flags,rootFlags,List.map_map,Function.comp_def,wire,b,C]
   · intro u hu
     obtain ⟨r,hr,rfl⟩ := List.mem_map.mp hu
     refine ⟨?_,?_⟩

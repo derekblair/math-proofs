@@ -1,5 +1,7 @@
 import MathProofs.HasseJump.RankTable
 import MathProofs.HasseJump.Bound
+import Mathlib.Data.Finset.Sort
+import Mathlib.Data.List.Dedup
 
 /-! # Tabulating the signed measure on a finite score window -/
 namespace HasseJump.Sheets
@@ -12,24 +14,42 @@ abbrev Data := List (Row × ℤ)
 
 def keys (n : ℕ) (H : Finset ℤ) := (allStates n).toFinset ×ˢ H
 
+/-- A fixed enumeration avoids making an arbitrary choice of a list for
+the finite set. The scores are in increasing order within each state. -/
+def keyList (n : ℕ) (H : Finset ℤ) : List Row :=
+  ((allStates n).product (H.sort (· ≤ ·))).dedup
+
+theorem keyList_set (n : ℕ) (H : Finset ℤ) :
+    (keyList n H).toFinset = keys n H := by
+  ext ⟨s,z⟩
+  simp only [keyList,keys,List.mem_toFinset,List.mem_dedup,List.mem_product,
+    Finset.mem_sort,Finset.mem_product]
+
+theorem keyList_nodup (n : ℕ) (H : Finset ℤ) : (keyList n H).Nodup :=
+  List.nodup_dedup _
+
+theorem keyList_length (n : ℕ) (H : Finset ℤ) :
+    (keyList n H).length = (keys n H).card := by
+  rw [← List.toFinset_card_of_nodup (keyList_nodup n H),keyList_set]
+
 def point (r : Row) : Test := fun s z => if (s,z) = r then 1 else 0
 
 def store (n : ℕ) (H : Finset ℤ) (T : SumTable) : Data :=
-  (keys n H).toList.map fun r => (r,T (point r))
+  (keyList n H).map fun r => (r,T (point r))
 
 def read (t : Data) : SumTable :=
   fun k => (t.map fun r => r.2 * k r.1.1 r.1.2).sum
 
 theorem store_length (n : ℕ) (H : Finset ℤ) (T : SumTable) :
     (store n H T).length ≤ n^n * 4^n * H.card := by
-  rw [store,List.length_map,length_toList,keys,card_product]
+  rw [store,List.length_map,keyList_length,keys,card_product]
   exact Nat.mul_le_mul_right _ ((List.toFinset_card_le _).trans (length_allStates_le n))
 
 theorem read_store (n : ℕ) (H : Finset ℤ) (T : SumTable) (k : Test) :
     read (store n H T) k =
       ∑ r ∈ keys n H, T (point r) * k r.1 r.2 := by
   simp only [read,store,List.map_map,Function.comp_def]
-  rw [← List.sum_toFinset _ (nodup_toList (keys n H)),toList_toFinset]
+  rw [← List.sum_toFinset _ (keyList_nodup n H),keyList_set]
 
 variable {V : Type} [Fintype V] (w : Weight V) (H : Finset ℤ)
 
