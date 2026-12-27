@@ -49,6 +49,8 @@ def make (n m : ℕ) (a : Node) (l r : Frame) : Piece :=
 def rules : Rules := fun (k,n,m,a,l,r) =>
   if outputSet a.2 l.2.toFinset r.2.toFinset ⊆ range k then make n m a l r else ([],[],[])
 
+end
+
 def emptyFrame : Frame := (0,[])
 
 abbrev State := Plan × List Frame × Tags
@@ -75,5 +77,4 @@ def compile (f : Rules) (q : ℕ × Tape) : Packet :=
   let t := annotate q.2
   run f q.1 t.1 t.2
 
-end
 end HasseJump.Clique.Slots.Syntax.Compiler

@@ -2897,6 +2897,134 @@ example {emit : Slots.Syntax.Emitter} (ok : Slots.Syntax.Compiles emit)
 
 end SyntaxAudit
 
+section CompilerAudit
+open HasseJump.Clique
+
+/-! ### Tranche 45. Numerical blocks and the postorder compiler (unverified) -/
+
+#check Slots.Syntax.Compiler.number_presents
+#check Slots.Syntax.Compiler.number_fresh
+#check Slots.Syntax.Compiler.annotate_eq
+#check Slots.Syntax.Compiler.pts_annotate
+#check Slots.Syntax.Compiler.append_block
+#check Slots.Syntax.Compiler.block_tags
+#check Slots.Syntax.Compiler.atom_spec
+#check Slots.Syntax.Compiler.finish_node
+#check Slots.Syntax.Compiler.link_row
+#check Slots.Syntax.Compiler.fork_row
+#check Slots.Syntax.Compiler.run_term
+#check Slots.Syntax.Compiler.read_labels
+#check Slots.Syntax.Compiler.bins_eq_prepare
+#check Slots.Syntax.Compiler.compiles
+#check Slots.Syntax.Compiler.correct
+#check Slots.Syntax.Compiler.rules_bound
+#check Slots.Syntax.Compiler.scan_limits
+#check Slots.Syntax.Compiler.scan_size
+#check Slots.Syntax.Compiler.run_size
+#check Slots.Syntax.Compiler.emitter_size
+#check Slots.Syntax.Compiler.step_time
+#check Slots.Syntax.Compiler.scan_time
+#check Slots.Syntax.Compiler.compiler_time
+#check Slots.Syntax.Compiler.index_time
+
+#print axioms Extrema.Program.single_bound
+#print axioms Extrema.Program.pair_bound
+#print axioms Extrema.Program.jointLine_bound
+#print axioms Extrema.Program.size_of_bounds
+#print axioms Slots.Syntax.Compiler.number_code
+#print axioms Slots.Syntax.Compiler.number_verts
+#print axioms Slots.Syntax.Compiler.number_color
+#print axioms Slots.Syntax.Compiler.number_edge
+#print axioms Slots.Syntax.Compiler.number_valid
+#print axioms Slots.Syntax.Compiler.number_fresh
+#print axioms Slots.Syntax.Compiler.number_presents
+#print axioms Slots.Syntax.Compiler.mark_term
+#print axioms Slots.Syntax.Compiler.annotate_eq
+#print axioms Slots.Syntax.Compiler.locate_eq
+#print axioms Slots.Syntax.Compiler.append_block
+#print axioms Slots.Syntax.Compiler.block_tags
+#print axioms Slots.Syntax.Compiler.atom_spec
+#print axioms Slots.Syntax.Compiler.ports_used
+#print axioms Slots.Syntax.Compiler.used_union
+#print axioms Slots.Syntax.Compiler.numbered_bound
+#print axioms Slots.Syntax.Compiler.used_bound
+#print axioms Slots.Syntax.Compiler.read_content
+#print axioms Slots.Syntax.Compiler.finish_node
+#print axioms Slots.Syntax.Compiler.Done.before
+#print axioms Slots.Syntax.Compiler.atomic_row
+#print axioms Slots.Syntax.Compiler.paint_row
+#print axioms Slots.Syntax.Compiler.link_row
+#print axioms Slots.Syntax.Compiler.fork_row
+#print axioms Slots.Syntax.Compiler.run_term
+#print axioms Slots.Syntax.Compiler.read_labels
+#print axioms Slots.Syntax.Compiler.bins_eq_prepare
+#print axioms Slots.Syntax.Compiler.compiles
+#print axioms Slots.Syntax.Compiler.correct
+#print axioms Slots.Syntax.Compiler.ports_bound
+#print axioms Slots.Syntax.Compiler.order_bound
+#print axioms Slots.Syntax.Compiler.joint_bound
+#print axioms Slots.Syntax.Compiler.instructions_bound
+#print axioms Slots.Syntax.Compiler.rules_bound
+#print axioms Slots.Syntax.Compiler.StackFits.pop
+#print axioms Slots.Syntax.Compiler.StackFits.atIndex
+#print axioms Slots.Syntax.Compiler.limits_step
+#print axioms Slots.Syntax.Compiler.scan_limits
+#print axioms Slots.Syntax.Compiler.scan_size
+#print axioms Slots.Syntax.Compiler.run_size
+#print axioms Slots.Syntax.Compiler.pts_mark
+#print axioms Slots.Syntax.Compiler.marking_size
+#print axioms Slots.Syntax.Compiler.pts_annotate
+#print axioms Slots.Syntax.Compiler.poly_workspace
+#print axioms Slots.Syntax.Compiler.process_size
+#print axioms Slots.Syntax.Compiler.pts_input
+#print axioms Slots.Syntax.Compiler.emitter_size
+#print axioms Slots.Syntax.Compiler.pts_request
+#print axioms Slots.Syntax.Compiler.pts_commit
+#print axioms Slots.Syntax.Compiler.step_time
+#print axioms Slots.Syntax.Compiler.work_bound
+#print axioms Slots.Syntax.Compiler.scan_time
+#print axioms Slots.Syntax.Compiler.process_time
+#print axioms Slots.Syntax.Compiler.compiler_time
+#print axioms Slots.Syntax.Compiler.index_time
+
+example : Slots.Syntax.Compiles Slots.Syntax.Compiler.emitter :=
+  Slots.Syntax.Compiler.compiles
+
+example (P : Poset) {k : ℕ} (t : Term (Fin P.code.N) (Fin k))
+    (h : t.Presents true (Covers P.code.rel)) (arg w : Binary.Word) :
+    Slots.Syntax.reply (Slots.Syntax.reduced Slots.Syntax.Compiler.emitter)
+      ((Slots.Syntax.source t,(true,0),true,arg),w) = Slots.Machine.reply t (Extrema.best t) w :=
+  Slots.Syntax.reply_eq Slots.Syntax.Compiler.correct h (true,0) (Nat.zero_le _) true arg w
+
+#eval show IO Unit from do
+  let nested : Slots.Syntax.Tape :=
+    [(0,0,0),(1,0,0),(1,1,0),(2,0,0),(4,0,1),(3,0,1),(2,0,0)]
+  unless Slots.Syntax.Compiler.annotate nested ==
+      (2,[(false,0,0,0),(false,1,0,0),(true,1,1,0),(true,2,0,0),
+          (true,4,0,1),(true,3,0,1),(false,2,0,0)]) do
+    throw (IO.userError "bank propagation through unary nodes and an empty sibling")
+
+-- A test fixture for one edge. This exercises the numerical driver
+-- independently of the classical enumeration in Compiler.rules.
+#eval show IO Unit from do
+  let fixture : Slots.Syntax.Compiler.Rules := fun q =>
+    let (n,m,(bank,op,i,_),l,r) := q.2
+    if n != 2 then ([],[],[]) else
+    if op == 1 && bank == (i == 1) then
+      ([i],[[(m+1,m)],[(m+2,0)]],[(1,0)])
+    else if op == 2 && l == (0,[0]) && r == (2,[1]) && m == 4 then
+      ([0,1],[[(3,1)],[(6,0)]],[(1,0)])
+    else if op == 4 && l == (4,[0,1]) && m == 6 then
+      ([0,1],[[(1,6)],[(8,0)],[(3,8)],[(10,0)]],[(1,0),(3,1)])
+    else ([],[],[])
+  let edge := Slots.Syntax.Compiler.compile fixture (2,[(1,0,0),(1,1,0),(2,0,0),(4,0,1)])
+  let empty := Slots.Syntax.Compiler.compile fixture (1,[(0,0,0)])
+  unless edge.2.1.length == 10 && (Extrema.Program.bins edge).map Binary.value == [1,1,0] &&
+      (Extrema.Program.bins empty).map Binary.value == [1] do
+    throw (IO.userError "numerical offsets, root degrees or empty readout")
+
+end CompilerAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij

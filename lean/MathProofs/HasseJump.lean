@@ -190,3 +190,16 @@ import MathProofs.HasseJump.SlotShadowSpec
 import MathProofs.HasseJump.SlotShadowSize
 import MathProofs.HasseJump.SlotShadowCost
 import MathProofs.HasseJump.SlotSyntaxCompiler
+import MathProofs.HasseJump.SlotColours
+import MathProofs.HasseJump.SlotBanks
+import MathProofs.HasseJump.SlotBlock
+import MathProofs.HasseJump.SlotAtomic
+import MathProofs.HasseJump.SlotLocal
+import MathProofs.HasseJump.SlotRegisters
+import MathProofs.HasseJump.SlotTransitions
+import MathProofs.HasseJump.SlotCompile
+import MathProofs.HasseJump.SlotBlockSize
+import MathProofs.HasseJump.SlotStackSize
+import MathProofs.HasseJump.SlotBankCost
+import MathProofs.HasseJump.SlotCompilerCost
+import MathProofs.HasseJump.SlotCompilerTime
