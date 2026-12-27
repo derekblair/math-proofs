@@ -26,10 +26,11 @@ structure Holds (b : Block α D) (xs : Array α) : Prop where
 theorem start_holds (α : Type) (D : ℕ) : Holds (start α D) #[] := by
   have hz : (start α D).cap.val = 0 := narrow_ok D 0 (by positivity)
   refine ⟨?_,?_,?_,?_,fun t ht => (Nat.not_lt_zero t ht).elim⟩
-  · rw [hz]; rfl
-  · rw [hz]; exact le_rfl
-  · rw [hz]; exact le_rfl
-  · rw [hz]; exact exact_zero
+  · exact hz.symm
+  · exact hz.ge
+  · exact hz.le
+  · rw [hz]
+    exact exact_zero
 
 def replace (b : Block α D) (x : α) : Block α D :=
   let v := enlarge b.cap
