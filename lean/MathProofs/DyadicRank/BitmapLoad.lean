@@ -24,9 +24,10 @@ def fees (N : Input n) (p : ℕ) :=
 theorem acquire_reject (ha : Valid a) (i : ℕ) (N : Input n) (p : ℕ) :
     acquire a i N p = (none,a) ↔ ¬ Available a i (request N p) := by
   by_cases h : Available a i (request N p)
-  · simp [acquire,load,Reservation.stage_eq,if_pos ((test_iff ha i _).mpr h),h]
+  · have ht := (test_iff ha i _).mpr h
+    simp [acquire,load,Reservation.stage_eq,ht,h]
   · have hf := mt (test_iff ha i (request N p)).mp h
-    simp [acquire,load,Reservation.stage_eq,hf,h]
+    exact ⟨fun _ => h,fun _ => by simp only [acquire,load,Reservation.stage_eq,if_neg hf]⟩
 
 theorem acquire_spec (ha : Valid a) (h : Available a i (request N p)) :
     ∃ b t, acquire a i N p = (some (fees N p),b) ∧ Placed a b i t N p ∧

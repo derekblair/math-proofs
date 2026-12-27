@@ -23,7 +23,7 @@ theorem vacant_iff (a : Heap n) (i : ℕ) :
 def test (a : Heap n) (i : ℕ) (k : Lengths n) : Bool × Lengths n :=
   let h := search a.heads k.heads
   let d := search a.data k.data
-  (vacant a i && h.ok && d.ok,⟨h.base,d.base⟩)
+  (vacant a i && (h.ok && d.ok),⟨h.base,d.base⟩)
 
 def base (a : Heap n) (k : Lengths n) : Lengths n :=
   ⟨(search a.heads k.heads).base,(search a.data k.data).base⟩
@@ -33,8 +33,8 @@ def Available (a : Heap n) (i : ℕ) (k : Lengths n) : Prop :=
 
 theorem test_iff (ha : Valid a) (i : ℕ) (k : Lengths n) :
     (test a i k).1 = true ↔ Available a i k := by
-  simp only [test,Bool.and_eq_true,vacant_iff,search_iff _ _ ha.heads,search_iff _ _ ha.data,
-    Available,and_assoc]
+  simp only [test,Bool.and_eq_true,vacant_iff,search_iff a.heads k.heads ha.heads,
+    search_iff a.data k.data ha.data,Available]
 
 structure Site (a : Heap n) (i : ℕ) (k b : Lengths n) : Prop where
   empty : a.book[i]? = some none
