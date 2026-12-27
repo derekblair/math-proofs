@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–341 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–349 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -3739,7 +3739,75 @@ The ten positive labels give s ≥ 16 + 30 − 2 = 44. The budget 2e + s + 8 ≤
 
 Sections 330–331 leave s = 44, 5 ≤ t ≤ 8 and p = 31 − 2t at (126,7). Section 340 removes ten combinations already excluded externally. The long test retains 417, 404, 318, 206 and 96 combinations, totaling 1,441 or 1,434 with §§263–264. These are necessary conditions only.
 
-Both searches of §255 remain external. Endpoint counts are unchanged. All four tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+---
+
+# Two partitions are necessary
+
+## Seven units of excess at 126 edges
+
+### 342   At most two doubles miss the triples
+
+Return to the four cases in §341. Write T for the seven triples. By §324 they all have degree six and no label has four marks.
+
+Suppose some double misses T. By §327 there is a single block. All doubles missing T belong to the six vertices of degree seven and each sees at least four of the six. No two such doubles can be adjacent, since their neighborhoods within the six would have to be disjoint. Thus at least four of the six are outside this set of doubles. The other labels fit the single partition, giving s ≤ 36 + 2·2 = 40 by §317, contrary to s = 44.
+
+### 343   Orient the two blocks
+
+Every double therefore sees a triple and lies on the opposite side of its partition. By §§317 and 326 there are exactly two nonempty blocks. Choose sides K and J, one from each, meeting in two marks a,b. Their complements also meet in two marks. Flipping both sides if necessary, at least four triples have label K or J. They belong to both rows a,b. Each row uses only marks in K or J, hence has length at most seven by §35.
+
+---
+
+# The two common marks
+
+## A restriction on the neighbors of a shared triple
+
+### 344   One triple sees at most one other
+
+Suppose every copy of K or J sees two or more triples. Each of these neighbors must carry the complementary label. If both K and J occur, at least four opposite copies are needed in addition to the four selected copies. If only one occurs, its block has order at most six since the other block is nonempty. The two opposite copies then share at least four neighbors, contrary to §189.
+
+### 345   Restore four marks
+
+Write U for the union of rows a,b. Its size is at most 7 + 7 − 4 = 10. As in §192 the restoration has cap seven and order 38 − |U|, hence at most 28. Thus both rows have length seven and share exactly four entries. Each common entry is isolated in U. Only edges between the two exclusive parts of size three can occur, so U spans at most nine edges.
+
+Write d and i for residual degree and label size. Removing U costs the sum of d + i there, less the edges counted twice. The floor of §155 gives
+
+> 93 ≤ 126 + 44 − Σ over U of (d + i) + 9.
+
+---
+
+# Where the missing degrees occur
+
+## Four units inside the union leave only two outside
+
+### 346   Every shared triple sees two others
+
+Reserve two units of deficit for each triple. The remaining amounts z = 8 − d − 2[vertex in T] are nonnegative and total 272 − 252 − 14 = 6. On U every vertex has d + i + z ≥ 9, so §345 gives at least 90 − 86 = 4 units of z in U. A shared triple sees none of U. Its neighbors need total deficit at least five by §246. With at most two units of z they must include two triples, contradicting §344. Thus E ≤ 6 at 126 edges.
+
+### 347   Four blanks and six full groups
+
+Now let e ≤ 128 and (t,p,s) = (4,24,39). We sharpen §309 to w ≤ 24 + 4q. A four-mark label already gives w ≤ 24. Otherwise the six positive vertices are three triples and three doubles. If the doubles are independent use §233, giving w = 4l ≤ 4(6 + q).
+
+If two doubles are adjacent, no triple sees three positive vertices. Indeed §282 allows eighteen places on the three opposite marks, twelve used by private groups. Three positive neighbors would have to be all three doubles, impossible by triangle freedom. Thus l ≤ 6 and w ≤ 24 + 4 = 28. At least one triple has degree six by §306, so q ≥ 1.
+
+---
+
+# A second use of the deficient neighbor
+
+## Four blanks at 39 incidences through 128 edges
+
+### 348   Each private vertex serves at most one blank
+
+Sections 307–308 give G ≥ 6 + 2q and
+
+> 24 + 4q ≥ w ≥ P + R + 2G − 12.
+
+Since P ≥ 24 we need P = 24, R = 0 and G = 6 + 2q. Each blank meets each row once. Two blanks seeing the same private vertex would be independent and miss the other three members of its group, violating §35.
+
+Choose a deficient neighbor for each blank as in §308. Since R = 0 each choice is private or blank. A deficient private vertex gives gain at least three and is used once at most. A deficient blank gives at least seven by §238 and serves at most three blanks. Thus G ≥ 8 + 2q, impossible.
+
+### 349   Five fewer combinations
+
+The long test retains 413, 404, 317, 206 and 96 combinations at 126–130 edges, totaling 1,436 or 1,429 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. Endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
