@@ -1587,21 +1587,29 @@ the strictly ordered [Cartesian product](URMCodeProduct.lean)
 position by position. The product, digit bank and generator with
 $(2^d)^h+1$ steps now serve as references.
 
-The [stream writer](URMCodeWriter.lean) tests a phase flag that
+The [reference writer](URMCodeWriter.lean) tests a phase flag that
 starts clear. A clear flag contributes a one and $hd$ payload bits.
 The first carry out contributes a zero and terminates the run.
-For a phase on the [actual trace](URMCodeRaw.lean) the least
+For a phase on the [trace from reset](URMCodeRaw.lean) the least
 number of advances to the stop flag exists. With a clear flag
 this number is positive, and the tail of a shortest trace proves
 strict decrease. The measure occurs only in the proof.
 
-The [filter](URMCodeFilter.lean) and the [compact reader](URMCodePassing.lean)
-take their next step from the marker. Each one consumes at least
-that bit even for $h=0$. A [single fetch](URMCodePacket.lean)
-provides both the original payload and the projections onto its
-words. Removing a marker strictly decreases the length and
-fetching the words cannot increase it. The lengths used to
-prove termination are absent from both loop inputs.
+The [counter bank](URMCodeBank.lean) stores the top digit in
+$d$ bits, the flag in one bit and the $h$ registers in $d+1$
+bits each, enable first. Induction on the strip gives exact
+readback over any suffix. Its width $B_d(h)=d+1+h(d+1)$ is
+unchanged by an advance. The [loop](URMCodePump.lean) loads the
+initial bank and then the bank returned by every advance, using
+the fetched values for the next phase. The last reload delivers
+the set carry. There are $(N_p+1)B_d(h)$ reads and as many writes.
+
+Generation and [filtering](URMCodeFilter.lean) used separate
+traversals in the reference. The producer now writes one raw
+record to an empty tape and immediately consumes it. A [single
+fetch](URMCodePacket.lean) provides both the original payload
+and the projections onto its words. The terminal phase writes
+and reads only a zero.
 
 For the [rank test](URMCodePadded.lean) keep all $h$ words.
 At each target count strictly smaller enabled sources. By the
@@ -1638,9 +1646,9 @@ hold on all input bits, even with incompatible rows.
 The [writer and filter costs](URMCodeBitCost.lean) also hold
 on child payloads which encode no row. The left mask determines
 $p$. With $L_0=N_p(hd+1)+1$ and $L_1$ the actual filter output
-length, there are $N_p$ tests, $2L_0+L_1$ transfers and
-$3N_p+2$ decisions before the compact reader starts, excluding
-the initial child transfer. Copying a subsequence gives
+length, there are $N_p$ tests, $2(N_p+1)B_d(h)+2L_0+L_1$
+transfers and $3N_p+2$ decisions before draining the stack,
+excluding the initial child transfer. Copying only successes gives
 $L_1\le L_0$. This cost statement does not assign a matching
 interpretation to malformed rows.
 
@@ -1654,26 +1662,39 @@ other positions. The actual writer pads with zero. Thus
 [admission](URMCodeAdmission.lean) gives exactly the reference
 lists in order. Equal trial outputs are still charged separately.
 
-On each successful test the [sweep](URMCodeSweep.lean) copies the
-complete record to a second stream, including padding. It writes
-nothing for a failed record. The final zero on the input produces
-a single zero on the output. Induction on the record sequence
-gives precisely the framed passing list, including any repetitions,
-and preserves the unread suffix. The final reader therefore has
-a [range and membership proof](URMCodeBounded.lean) at each step.
-The digit already fits the alphabet. Reading its unsigned value
-needs no remainder, and its $d$-bit representation is the original
-word. Membership is restored in the same traversal. The final
-reader also leaves any following suffix untouched. Its [trial
-fold](URMStreamCodes.lean) feeds each fetched code directly into
-the insertion or join operation, retaining the earlier gate sum
-and eliminating the intermediate list of admitted codes.
+Start the [stack](URMCodeStack.lean) with a zero. Push the marked
+record with all padding on a successful test. A failure leaves
+the stack unchanged. Induction on the [phase sequence](URMCodePumpTrace.lean)
+identifies the stack with the passing subsequence in reverse
+order. The proof allows previously pushed records, a stop and
+any suffix below the new records.
 
-With $M$ passing positions the child record and the two streams
-cost $U+(N_p+M)(hd+1)+2$ writes and as many reads, including both terminators even for
-$M=0$. Separately charge one unit to branch on a bit already
-produced or read. In order, the phase flag, raw marker, test
-result and compact marker contribute
+For $M$ successes and $j=hd+1$, the [space bound](URMCodeRoom.lean)
+on this stack together with the temporary raw record is
+$1+\min\{N_pj+1,Mj+j\}$ bits. The leading one pays for the
+stack stop. At a raw write the previous successes and the
+current record use at most $N_p$ records. The final raw stop
+requires one more bit. An alternative allowance is $M$ records
+and one temporary record. A push reuses the space released by
+consuming the temporary record. The separate bank, projection
+wires and local values are outside this logical bound.
+
+The [reader](URMCodeDrain.lean) uses the [range and membership
+proof](URMCodeBounded.lean) on each pop. The digit already fits
+the alphabet, so its unsigned value determines the original
+word without a remainder. Each one consumes at least the marker,
+even for $h=0$. The final zero leaves any suffix unread. The
+[trial fold](URMStreamCodes.lean) updates its accumulator before
+the next pop. It runs the last passing code first, giving the
+right fold of the [reference sweep](URMCodeSweep.lean). Neither
+the counter loop nor this fold retains a pending operation per
+proposal. The writers for successful trials have separate costs.
+
+The child record, bank, raw tape and stack together cost
+$U+(N_p+1)B_d(h)+(N_p+M)(hd+1)+2$ writes and as many reads,
+including both stops even for $M=0$. Separately charge one unit
+to branch on a bit already produced or read. The phase flag,
+raw marker, test result and compact marker contribute
 
 $$
 (N_p+1)+(N_p+1)+N_p+(M+1)=3N_p+M+3\le7N_p .
@@ -1722,12 +1743,14 @@ The [insertion groups](URMForestInsertBatch.lean) include all
 admissible codes even at an occupied slot. The [other groups](URMForestGroups.lean)
 charge every forget, both edge decisions and all admissible joins.
 The full unfiltered code space pays for the mask count even
-when no proposal passes. Each stream in each direction uses at
-most $N_p(V_*d+2)$ bits since $M\le N_p$ and $N_p\ge 1$.
+when no proposal passes. The raw tape and stack each use at
+most $N_p(V_*d+2)$ bits each way since $M\le N_p$ and $N_p\ge 1$.
+The bank adds at most $4N_pB_d(V_*)$ transfers, using $N_p+1\le 2N_p$.
 Writing and reading the child record adds $2U\le 4W_*$ transfers
-once per group.
+once per group. Thus the transfer allowance per visit is
+$T_b=4W_*+4B_d(V_*)+4(V_*d+2)$.
 
-[Forest.build_bound](URMForestProducer.lean) combines the two
+[Forest.build_bound](URMForestProducer.lean) combines these
 charges with collection. [Stream.produce_bound](URMStreamTree.lean)
 transfers them to the writers. The [input reader](URMForestInput.lean)
 adds the description tests. With $J_{\rm vis}$ visits and
@@ -1737,7 +1760,7 @@ the three additional bounds are
 $$
 \begin{aligned}
  \text{gates} &\quad J_{\rm vis}(\Gamma_b+\Xi_b),\\
- \text{transfers} &\quad J_{\rm vis}(4W_*+4(V_*d+2))+4P_{\rm tab}(K_b+1),\\
+ \text{transfers} &\quad J_{\rm vis}T_b+4P_{\rm tab}(K_b+1),\\
  \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}C_{\rm tab}+F_{\rm desc}.
 \end{aligned}
 $$
@@ -1773,7 +1796,7 @@ routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access. The
 full bit-time proof remains written only. The
 [paper source](../../../preprints/general-urm-treewidth/paper.tex)
-includes the two passes and scratch costs. The coordinator's PDF
+includes bank transfers, stack space and the two table passes. The coordinator's PDF
 rebuild and fresh Lean verification are pending.
 
 ## 6. Checks and limits
@@ -1803,7 +1826,9 @@ tests include synthetic data beyond the reached states.
 
 The [code tests](urm-code-audit.py) checked 2,120 rows over 62
 combinations of masks and widths plus nine final carries at
-maximum digits. The 567 stream cases included repeated records,
+maximum digits. In 21,294 bank and suffix cases, all 156,366
+bits each way agreed with the fixed widths and every suffix
+survived. The 567 stream cases included repeated records,
 empty lists and all suffixes through length five. All 1,323
 combinations with keep patterns preserved the suffix and copied
 the expected bits. A separate wire test covered 7,936 vectors
@@ -1815,13 +1840,16 @@ child tests agreed, including 58,133 with conflicting masks.
 Six child record fixtures and 63 suffixes gave 378 fetches,
 567 rows and 9,639 bits each way. With one slot and no occurrences
 the 64 possible child payloads and 4,096 pairs gave 6,496 proposals
-and 12,992 output bits. The cost identities held on all 4,160
+and 12,992 output bits. The counter bank used 108,640 bits each
+way. The cost identities held on all 4,160
 inputs, including 4,088 with out-of-range ranks.
 In 311 groups the tests compared all 12,447 proposals with the product and
 the passing codes with independent gaps and merged orders.
-The two streams used 271,841 and 1,970 bits each way.
-The 604 child rows added 7,401 bits each way for a total of
-281,212. Admission cost 38,909,158 gates and the three loops
+The raw tape and stack used 271,841 and 1,970 bits each way.
+The 604 child rows added 7,401 bits and the 12,758 counter
+phases added 390,437 bits each way, giving 671,649 reads and
+as many writes. The combined raw and stack length peaked at
+351 bits. Admission cost 38,909,158 gates and the two loops
 inspected 38,394 control bits.
 A synthetic join below a shared label admitted
 all thirteen weak merges of two ordered pairs, in a different
@@ -1830,8 +1858,11 @@ tested 38,541 proposals in 140 insertion and 215 join groups.
 Each run wrote and read 964,659 raw and 10,453 filtered bits.
 These include 40,178 raw and 732 filtered padding words.
 The 355 fetches covered 570 child rows and added 3,050 bits
-for insertions and 11,376 for joins each way. The code loops
-and untagged records therefore used 989,538 bits each way.
+for insertions and 11,376 for joins each way. The 38,896 bank
+loads added 1,352,374 bits each way. The code loops and untagged
+records therefore used 2,341,912 bits each way. The bank held
+at most 36 bits. The temporary record peaked at 26 bits alone
+and 209 together with the admitted stack.
 There were 178 empty admission lists. Each order used 38,896
 phase tests, 38,896 raw markers, 38,541 admission decisions
 and 816 compact markers, totaling 117,149 control observations.
@@ -1885,19 +1916,21 @@ nested length bits and 4,084 action flags.
 
 | Model charge | Reads | Writes | Control tests |
 |---|---:|---:|---:|
-| Code loops and untagged records | 989,538 | 989,538 | 117,149 |
+| Raw and admitted codes and child records | 989,538 | 989,538 | 78,253 |
+| Counter bank and phase tests | 1,352,374 | 1,352,374 | 38,896 |
 | Child scans | 170,732 | 170,732 | 16,658 |
 | Raw stacks | 81,499 | 81,499 | 7,894 |
 | Table insertion, array | 8,337,437 | 8,417,211 | 8,851,413 |
 | Table insertion, gap | 8,340,369 | 8,420,143 | 8,854,427 |
 | Branch description | 152,043 | 152,043 | 18,735 |
-| Total, array | 9,731,249 | 9,811,023 | 9,011,849 |
-| Total, gap | 9,734,181 | 9,813,955 | 9,014,863 |
+| Total, array | 11,083,623 | 11,163,397 | 9,011,849 |
+| Total, gap | 11,086,555 | 11,166,329 | 9,014,863 |
 
 The two insertion lines give alternatives. Only the table insertion
 costs changed between orders. In 96 insertion groups the array
 and gap orders differed. The array replay sorted only the reference
-extensions. The 81,978 comparisons in array order cost 7,337,904
+extensions. Python stores trial outputs for that comparison.
+The 81,978 comparisons in array order cost 7,337,904
 gates and the 81,990 in gap order cost 7,339,044. Both matched
 the list collector at every node.
 

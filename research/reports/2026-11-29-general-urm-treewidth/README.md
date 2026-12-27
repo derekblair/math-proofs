@@ -1089,7 +1089,7 @@ After locating a group the producer [writes and reads](URMCodeSource.lean)
 the untagged child row once. For a join it concatenates the two
 rows, left first. Given their dimensions the split and all field
 offsets are fixed. A [single fetch](URMCodePayload.lean) supplies
-the activity bits to the writer and the child fields to every
+the activity bits to the counter and the child fields to every
 admission test. A child with $m$ occurrences contributes
 $2b+m+(b+3m)d$ bits in each direction on reached rows. Call the
 sum over the children $U$.
@@ -1102,24 +1102,29 @@ it increments or wraps to zero and passes the carry.
 The [suffix argument](URMCodeCycle.lean)
 gives a full run for each leading digit. The [trace](URMCodeTrace.lean)
 therefore agrees with the [product](URMCodeProduct.lean) in
-[Program.enumerate](URMProgram.lean) order. The [writer](URMCodeWriter.lean)
-checks the current phase flag. A clear flag contributes a one and
-the register words to the [raw stream](URMCodeRaw.lean). The first
-carry out contributes a zero and stops the run, including on a
-completely blank layout. The trace proves termination without
-supplying a step count to the writer.
+[Program.enumerate](URMProgram.lean) order. The [phase flag](URMCodeWriter.lean)
+starts clear. The first carry out ends the run. The [trace from
+reset](URMCodeRaw.lean) proves termination without a step count.
 
-The [filter](URMCodeFilter.lean) reads the marker and
-[fetches the proposal](URMCodePacket.lean) once. All positions
-feed the [admission circuits](URMCodeGates.lean), even the blanks.
-On success the filter copies
-the entire padded record. On failure it writes nothing. It ends
-the second stream with a zero even when every test fails. The
-[compact reader](URMCodePassing.lean) uses the [range proof](URMCodeBounded.lean)
-to interpret the pin words directly and restore membership as
-it goes. Neither loop needs an input length or a record count.
-Even a zero-width record consumes a marker. Reading either stream
-preserves any suffix.
+At every phase the [counter bank](URMCodeBank.lean) stores the
+largest digit, the flag and each enable with its register word.
+Write and read back $B_d(h)=d+1+h(d+1)$ bits before testing the flag,
+including at reset and on the final carry. The fetched values
+drive the [loop](URMCodePump.lean). Each clear phase writes one
+raw record, a one and $hd$ bits, then reads it immediately. The
+terminal phase writes and reads one zero. This replaces the
+full raw tape in the [reference sweep](URMCodeSweep.lean).
+
+A [single fetch](URMCodePacket.lean) supplies all the words to
+the [admission circuits](URMCodeGates.lean), including the blanks.
+The stack starts with a stop. Push the complete marked record
+on success and leave the stack alone on failure. The [loop
+invariant](URMCodePumpTrace.lean) gives the passing records of
+the processed prefix, newest first, over any suffix. The
+[stack reader](URMCodeDrain.lean) pops one record at a time.
+It uses the [range proof](URMCodeBounded.lean) to interpret each
+pin word directly and restore membership. Even a zero-width
+record consumes a marker. The final zero leaves the suffix intact.
 
 The [rank test](URMCodePadded.lean) counts strictly smaller enabled
 words with multiplicity at every target. A [guard](URMCodeMasked.lean)
@@ -1143,18 +1148,23 @@ that lead to the same destination.
 
 With $p$ pins in $h$ positions and $d$ bits per register,
 $N=(p+1)^p$ proposals cost $5hd+Nh(10d+6)$ generation gates.
-If $M$ pass, the child record and the two streams move
-$U+(N+M)(hd+1)+2$ bits each way.
-The [sweep](URMCodeSweep.lean) also counts $N+1$ phase tests,
-$N+1$ raw markers, $N$ admission decisions and $M+1$ final markers.
+If $M$ pass, the child record, bank, raw tape and stack together
+move $U+(N+1)B_d(h)+(N+M)(hd+1)+2$ bits each way.
+The [logical space bound](URMCodeRoom.lean) for the raw tape and
+stack at any phase is $1+\min\{Nj+1,Mj+j\}$ bits with $j=hd+1$.
+This allows for the initial stack stop and the temporary record,
+even on a miss after all $M$ successes. The bank is separate.
+The [two loops](URMCodeSource.lean) also count $N+1$ phase tests,
+$N+1$ raw markers, $N$ admission decisions and $M+1$ stack markers.
 The [allowance](URMCodeAllowance.lean) is seven control observations
 per visit. A join with no pins and a single passing code consumes
 all seven.
 
 ### From passing bits to the linker (PARTIAL, Lean UNVERIFIED)
 
-The [compact reader](URMCodePassing.lean) folds over admitted codes.
-List construction recovers the earlier specification. The
+The [stack](URMCodeStack.lean) supplies the last admitted code
+first. Applying a step before each subsequent pop implements a
+right fold on the original order. Prepending recovers the list. The
 [producer](URMStreamCodes.lean) instead uses each code to run a
 [trial](URMStreamTrials.lean) and update three bit writers. A failed
 join still pays its gates. An occupied insertion slot discards
@@ -1274,7 +1284,7 @@ gate, transfer and control totals for both walks. The [signed report](SIGNED-COU
 gives the formulas.
 
 The full bit-time proof remains written only. Open costs include
-representing the pending writers and their captured bits, local
+representing the raw and description writers and their captured bits, local
 linker lists, physical stacks, local record buffers, other list
 and call stack operations, constructing circuits for decoded dimensions,
 wiring and fan-out. Other loops, routing inputs, local values,
@@ -1298,7 +1308,8 @@ compared the columns with sorted indexing on 1,146 cases, including
 
 The [code audit](urm-code-audit.py) checked 62 mask and width
 combinations, nine final carries at maximum digits and 567
-framing cases with 1,323 pass patterns and suffixes. Across
+framing cases with 1,323 pass patterns and suffixes. All 21,294
+bank round trips recovered the counter and suffix. Across
 7,936 padded vectors, the wire test recovered all 315 fixed
 points and rejected every vector outside the digit alphabet.
 A further 638 vectors included 462 with nonzero padding.
@@ -1309,11 +1320,16 @@ without occurrences, including malformed rank fields.
 The audit compared 12,447 proposals with the Cartesian product
 and the passing lists with gap insertion and two-chain merging.
 It recovered all thirteen weak merges of two ordered
-pairs below one shared label. In the [combined replay](urm-trial-audit.py)
-on 13 trees, 461 of 38,541 proposals passed. The two streams used
+pairs below one shared label. In these 311 groups, 390,437 bank
+bits brought the total to 671,649 bits each way. The raw tape
+and stack together held at most 351 bits. In the [combined replay](urm-trial-audit.py)
+on 13 trees, 461 of 38,541 proposals passed. The raw tape and stack used
 964,659 and 10,453 bits respectively in each direction. The 570
-child rows added 14,426 bits each way for a subtotal of 989,538
-reads and as many writes. The 355 sweeps required 117,149 control
+child rows added 14,426 bits and the 38,896 counter phases added
+1,352,374 bits each way for a subtotal of 2,341,912 reads and as
+many writes. The bank held at most 36 bits. The raw tape held
+at most 26 bits alone and 209 together with the stack.
+The 355 sweeps required 117,149 control
 observations per order.
 The other 1,805 groups used none for these code loops.
 
@@ -1345,14 +1361,14 @@ bits. Direct assembly from these bits agreed with the separate
 parser and assembler on register events, clock and program. The
 totals below include this write and read, 18,735 framing tests,
 the raw stack, collection, child scans and code loops. Python
-buffers the recovered rows to present them in forward order and
-may move suffix bytes internally. The figures count the modeled
+buffers recovered rows and trial outputs for the forward comparison
+and may move suffix bytes internally. The figures count the modeled
 bit operations.
 
 | Order | Key comparisons | Reads | Writes | Control tests |
 |---|---:|---:|---:|---:|
-| Array | 81,978 | 9,731,249 | 9,811,023 | 9,011,849 |
-| Gap | 81,990 | 9,734,181 | 9,813,955 | 9,014,863 |
+| Array | 81,978 | 11,083,623 | 11,163,397 | 9,011,849 |
+| Gap | 81,990 | 11,086,555 | 11,166,329 | 9,014,863 |
 
 Each run of 2,160 groups used 183,277,032 gates. Counting the
 enables took 33,935, advancing the counter 10,368,854, admission
