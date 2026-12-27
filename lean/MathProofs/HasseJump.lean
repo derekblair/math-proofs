@@ -286,3 +286,6 @@ import MathProofs.HasseJump.StrictPath
 import MathProofs.HasseJump.AnchorOrder
 import MathProofs.HasseJump.AnchorStars
 import MathProofs.HasseJump.AnchorQuery
+import MathProofs.HasseJump.AnchorCount
+import MathProofs.HasseJump.AnchorPadding
+import MathProofs.HasseJump.AnchorCost

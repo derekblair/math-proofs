@@ -1089,6 +1089,36 @@ example {V : Type} {r : V → V → Prop} (b : Finset (Node V))
 #print axioms HasseJump.AnchorOrder.query_count
 #print axioms HasseJump.AnchorOrder.query_spec
 
+#check HasseJump.AnchorOrder.numberings_count
+#check HasseJump.AnchorOrder.query_numberings
+#check HasseJump.AnchorOrder.beta_mono
+#check HasseJump.AnchorOrder.padding_eq
+#check HasseJump.AnchorOrder.cutoff_expand
+#check HasseJump.AnchorOrder.owner_frequency
+#check HasseJump.AnchorOrder.dummy_count
+#check HasseJump.AnchorOrder.private_count
+#check HasseJump.AnchorOrder.pts_beta
+#check HasseJump.AnchorOrder.pts_amount
+#check HasseJump.AnchorOrder.pts_expand
+#check HasseJump.AnchorOrder.pts_build
+#check HasseJump.AnchorOrder.build_count
+#check HasseJump.AnchorOrder.build_param
+
+#print axioms HasseJump.AnchorOrder.numberings_count
+#print axioms HasseJump.AnchorOrder.query_numberings
+#print axioms HasseJump.AnchorOrder.beta_mono
+#print axioms HasseJump.AnchorOrder.padding_eq
+#print axioms HasseJump.AnchorOrder.cutoff_expand
+#print axioms HasseJump.AnchorOrder.owner_frequency
+#print axioms HasseJump.AnchorOrder.dummy_count
+#print axioms HasseJump.AnchorOrder.private_count
+#print axioms HasseJump.AnchorOrder.pts_beta
+#print axioms HasseJump.AnchorOrder.pts_amount
+#print axioms HasseJump.AnchorOrder.pts_expand
+#print axioms HasseJump.AnchorOrder.pts_build
+#print axioms HasseJump.AnchorOrder.build_count
+#print axioms HasseJump.AnchorOrder.build_param
+
 end PairForestChecks
 
 section ModulatorChecks
@@ -4199,5 +4229,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 413 || decls == 0 then throwError "Expected 413 project modules, found {mods}"
+  if mods != 416 || decls == 0 then throwError "Expected 416 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
