@@ -4,7 +4,22 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
-**PARTIAL · Tranches 37–59 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. By inspection all eight reported diagnostics in TapeWords, PairFormula and InverseRam still have the repairs from `0e2100341`. [Sections 49–140](../../preprints/dyadic-rank/paper.tex) await a fresh build, axiom audit and kernel replay. The PDF covers Section 128.
+**PARTIAL · Tranches 37–60 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. By inspection all eight reported diagnostics in TapeWords, PairFormula and InverseRam still have the repairs from `0e2100341`. [Sections 49–144](../../preprints/dyadic-rank/paper.tex) await a fresh build, axiom audit and kernel replay. The PDF covers Section 128.
+
+Sections 141–144 replace the stored forest in the signed solver with one arity template and one reversed array per job. See the [tranche 60 handoff](../../VERIFY-182.md#tranche-60--one-instruction-template-per-arity) and [finite checks](../../VERIFY-182.md#tranche-60-checks).
+
+| Step | Main statements | What to check |
+|---|---|---|
+| [TemplateShape](../MathProofs/DyadicRank/TemplateShape.lean) | `fuse_eq`, `expand_pattern`, `expand_shape` | Merge middle roles symbolically. Substitution of the current image commutes with each merge. Expansion reproduces the entire ordered tree. |
+| [TemplateBuffer](../MathProofs/DyadicRank/TemplateBuffer.lean) | `reversePush_list`, `width_spec`, `imageWalk_spec`, `readImages_spec` | Store each bucket from its tail. Compare the index to the exclusive end before reading, advance by one and account for the final test on every loop. |
+| [TemplateCode](../MathProofs/DyadicRank/TemplateCode.lean) | `rowCode_eq`, `loop_eq`, `program_eq` | A loop body holds only single instructions. Starting from any state, a consumer sees the same effects as a recursive tree visit. |
+| [TemplateSize](../MathProofs/DyadicRank/TemplateSize.lean) | `build_size`, `coefficients_le`, `records_le` | Count one fixed zero and one repeated addition for each loop. Bound both coefficients of the length function by testing two synthetic jobs. |
+| [TemplateSurvey](../MathProofs/DyadicRank/TemplateSurvey.lean) and [TemplateWriter](../MathProofs/DyadicRank/TemplateWriter.lean) | `survey_eq`, `provisionJobs_spec`, `writeJob_eq`, `writeJob_spec` | Survey with one tick per instruction and one per stop. Feeding the cursor writer gives the same sealed array and charge on every initial store. |
+| [TemplateSweep](../MathProofs/DyadicRank/TemplateSweep.lean) | `runJobs_eq`, `sweepJobs_eq`, `feed_good` | Preserve the complete result of the ordered job passes at each prime, including both register files and the dirty store. |
+| [TemplateTraffic](../MathProofs/DyadicRank/TemplateTraffic.lean) and [TemplatePorts](../MathProofs/DyadicRank/TemplatePorts.lean) | `Covers.space_eq`, `resident_le`, `Covers.reads`, `arrayFee_eq`, `Covers.passFee_le` | Charge the template, job headers, images and all scans. Separate logical reads from the extra columns of the array port. |
+| [TemplateRecovery](../MathProofs/DyadicRank/TemplateRecovery.lean) | `templateProfile_spec`, `templateProfile_sum`, `templateLimit_degree`, `writeTemplate_spec` | Combine discovery, reversal, setup, shared prime recovery and dense output. The degree estimate needs positive arity. Signed correctness needs loopless lists and bounded weights. |
+
+The new path takes the jobs from discovery and uses the expanded forest only in its specification. Remaining costs include discovery storage, allocation, generation and decoding of the arity template, traversal of the outer lists, arithmetic on addresses and physical wiring. The bound still depends on the directed walk count.
 
 Sections 137–140 discover the list of retained endpoint pairs, build their trees in list order and use that same forest for sizing and all prime sweeps. See the [tranche 59 handoff](../../VERIFY-182.md#tranche-59--discovering-pairs-from-neighbor-lists) and [finite checks](../../VERIFY-182.md#tranche-59-checks).
 
