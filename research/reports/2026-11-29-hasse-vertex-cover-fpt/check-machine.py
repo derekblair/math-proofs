@@ -73,6 +73,44 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "pairedReplay", "adaptiveReplay_empty", "adaptiveReplay_bits", "adaptiveReplay_outputs"}
 TARGETS.update(key for group in HEADLINES.values() for key in group)
 COST_PROOFS = {
+               "HasseCounting.Stack.Minor.smallDet_eq",
+               "HasseCounting.Stack.Minor.ones_join",
+               "HasseCounting.Stack.Minor.roundValues_range_of_size",
+               "HasseCounting.Stack.Minor.visitsSum_widen_of_range",
+               "HasseCounting.Stack.Minor.fastInspection_eq",
+               "HasseCounting.Stack.edge_short_point",
+               "HasseCounting.Stack.edge_word_range",
+               "HasseCounting.Stack.edge_drain_split",
+               "HasseCounting.Stack.edge_drain_bounds",
+               "HasseCounting.Stack.Minor.Fixed.tests_eq",
+               "HasseCounting.Stack.Minor.Fixed.mask_sum",
+               "HasseCounting.Stack.Minor.Fixed.col_mask",
+               "HasseCounting.Stack.Minor.Fixed.row_digit",
+               "HasseCounting.Stack.Minor.Fixed.row_mask",
+               "HasseCounting.Stack.Minor.Fixed.free_mask",
+               "HasseCounting.Stack.Minor.Fixed.sweep_price",
+               "HasseCounting.Stack.Minor.Fixed.grouped_price",
+               "HasseCounting.Stack.Minor.Fixed.minors_3",
+               "HasseCounting.Stack.Minor.Fixed.minors_4",
+               "HasseCounting.Stack.Minor.Fixed.minors_5",
+               "HasseCounting.Stack.Minor.Fixed.minors_6",
+               "HasseCounting.Stack.Minor.Residue.recover_codes",
+               "HasseCounting.Stack.Minor.Residue.edge_total",
+               "HasseCounting.Stack.Minor.Residue.prefix_total",
+               "HasseCounting.Stack.Minor.Residue.short_total",
+               "HasseCounting.Stack.Minor.Residue.visit_count",
+               "HasseCounting.Stack.Minor.Residue.first_zeros",
+               "HasseCounting.Stack.Minor.Residue.edge_signs",
+               "HasseCounting.Stack.Minor.Residue.first_charge",
+               "HasseCounting.Stack.Minor.Residue.last_charge_4",
+               "HasseCounting.Stack.Minor.Residue.last_charge_5",
+               "HasseCounting.Stack.Minor.Residue.last_charge_6",
+               "HasseCounting.Stack.edge_tail_bounds",
+               "HasseCounting.Stack.edge_tail_residues",
+               "HasseCounting.Stack.edge_inspections_3",
+               "HasseCounting.Stack.edge_inspections_4",
+               "HasseCounting.Stack.edge_inspections_5",
+               "HasseCounting.Stack.edge_inspections_6",
                "HasseCounting.Stack.edge_failures",
                "HasseCounting.Stack.edge_filter",
                "HasseCounting.Stack.Reader.edge_nodes",
@@ -640,6 +678,8 @@ def check_replays(output):
     check_formulas(output, "Antichain", empty["predictions"]())
     unit = run_path(str(REPORT / "check_unit_clock.py"))
     check_formulas(output, "EdgeUnit", unit["predictions"](), count=4)
+    visits = run_path(str(REPORT / "check_edge_inspections.py"))
+    check_formulas(output, "EdgeVisits", visits["predictions"](visits["check"]()), count=256)
     advance = run_path(str(REPORT / "check_edge_advance.py"))
     advance["check"]()
     check_formulas(output, "EdgeAdvance", advance["predictions"](), count=3)
@@ -648,7 +688,7 @@ def check_replays(output):
             or prefix + ticks + suffix != used):
         raise ValueError(f"unexpected short Lagrange clock: {split!r}, total {used}")
     print(f"Matched {len(rows)} convolution rows, ten pairs of full-width formulas "
-          "along with four unit prices, three first advances, ten grid clocks, ten size comparisons "
+          "along with four unit prices, three first advances, 256 grid batches, ten grid clocks, ten size comparisons "
           "and the short proper-core split clock.", flush=True)
 
 
@@ -756,7 +796,7 @@ def source_state():
         "check_recursive_clock.py", "check_grid_absolute.py", "check_dot_clock.py",
         "check_grid_pairs.py", "check_row_clock.py", "check_writer_clock.py", "check_sign_clock.py",
         "clock-predictions.json", "check_empty_clock.py", "check_grid_signs.py", "check_edge_parts.py",
-        "check_edge_masks.py", "check_edge_pivots.py", "check_edge_advance.py", "le-vertex-cover-fpt.py"))
+        "check_edge_masks.py", "check_edge_inspections.py", "check_edge_pivots.py", "check_edge_advance.py", "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),
             "sources": {str(p.relative_to(root)): sha256(p.read_bytes()).hexdigest()

@@ -281,6 +281,19 @@ import HasseEdgeWriter
 import HasseEdgeBankPrice
 import HasseEdgeLevels
 import HasseEdgePredictions
+import HasseEdgeBits
+import HasseEdgeDrainBounds
+import HasseEdgeFixedBuild
+import HasseEdgeFixedMasks
+import HasseEdgeFixedColumns
+import HasseEdgeFixed
+import HasseEdgeResidues
+import HasseEdgeVisitSums
+import HasseEdgeVisitData
+import HasseEdgeVisitChecks
+import HasseEdgeInspections
+import HasseEdgeGridTotals
+import HasseEdgePrefixes
 import HasseEdgeController
 import HasseEdgeClock
 import HasseEmptyClock
@@ -464,6 +477,19 @@ open Lean
     `HasseEdgeBankPrice,
     `HasseEdgeLevels,
     `HasseEdgePredictions,
+    `HasseEdgeBits,
+    `HasseEdgeDrainBounds,
+    `HasseEdgeFixedBuild,
+    `HasseEdgeFixedMasks,
+    `HasseEdgeFixedColumns,
+    `HasseEdgeFixed,
+    `HasseEdgeResidues,
+    `HasseEdgeVisitSums,
+    `HasseEdgeVisitData,
+    `HasseEdgeVisitChecks,
+    `HasseEdgeInspections,
+    `HasseEdgeGridTotals,
+    `HasseEdgePrefixes,
     `HasseEdgeController,
     `HasseEdgeClock]
   let mut seen : Std.HashSet Name := {}
@@ -3617,3 +3643,71 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_advance_price
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_work_total
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_work_step
+
+section
+open HasseCounting.Stack HasseCounting.Stack.SampleSweep.Segment
+example : EdgeSigns := Minor.Residue.edge_signs
+example : edgeVisits 1 zeroVisit = 5 := Minor.Residue.first_zeros
+example : 1575950823675 ≤ edgeTail ∧ edgeTail ≤ 505880214399675 := edge_tail_bounds
+example : gridTicks 2 3 = 710165170465262000342192978781978 + edgeTail := edge_grid_3
+example : edgeUnsigned 0 = edgeBase3 := edge_unsigned_3
+example : EdgeBudgets 0 (edgeAdjusted edgePaired3) := edge_prediction_3
+example : EdgeBudgets 1 (edgeAdjusted edgePaired4) := edge_prediction_4
+example : EdgeBudgets 2 (edgeAdjusted edgePaired5) := edge_prediction_5
+example : EdgeBudgets 3 (edgeAdjusted edgePaired6) := edge_prediction_6
+example : Leading 0 edgePaired3 16 ∧ Leading 1 edgePaired4 15 ∧
+    Leading 2 edgePaired5 15 ∧ Leading 3 edgePaired6 16 := edge_leading
+example : Increase 0 edgePaired3 edgePaired4 ∧ Increase 1 edgePaired4 edgePaired5 ∧
+    Increase 2 edgePaired5 edgePaired6 := edge_increases
+end
+#print axioms HasseCounting.Stack.Minor.smallDet_eq
+#print axioms HasseCounting.Stack.Minor.ones_join
+#print axioms HasseCounting.Stack.Minor.roundValues_range_of_size
+#print axioms HasseCounting.Stack.Minor.visitsSum_widen_of_range
+#print axioms HasseCounting.Stack.Minor.fastInspection_eq
+#print axioms HasseCounting.Stack.edge_short_point
+#print axioms HasseCounting.Stack.edge_word_range
+#print axioms HasseCounting.Stack.edge_drain_split
+#print axioms HasseCounting.Stack.edge_drain_bounds
+#print axioms HasseCounting.Stack.Minor.Fixed.tests_eq
+#print axioms HasseCounting.Stack.Minor.Fixed.mask_sum
+#print axioms HasseCounting.Stack.Minor.Fixed.col_mask
+#print axioms HasseCounting.Stack.Minor.Fixed.row_digit
+#print axioms HasseCounting.Stack.Minor.Fixed.row_mask
+#print axioms HasseCounting.Stack.Minor.Fixed.free_mask
+#print axioms HasseCounting.Stack.Minor.Fixed.sweep_price
+#print axioms HasseCounting.Stack.Minor.Fixed.grouped_price
+#print axioms HasseCounting.Stack.Minor.Fixed.minors_3
+#print axioms HasseCounting.Stack.Minor.Fixed.minors_4
+#print axioms HasseCounting.Stack.Minor.Fixed.minors_5
+#print axioms HasseCounting.Stack.Minor.Fixed.minors_6
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_fixed_3
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_fixed_4
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_fixed_5
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_fixed_6
+#print axioms HasseCounting.Stack.Minor.Residue.recover_codes
+#print axioms HasseCounting.Stack.Minor.Residue.edge_total
+#print axioms HasseCounting.Stack.Minor.Residue.prefix_total
+#print axioms HasseCounting.Stack.Minor.Residue.short_total
+#print axioms HasseCounting.Stack.Minor.Residue.visit_count
+#print axioms HasseCounting.Stack.Minor.Residue.first_zeros
+#print axioms HasseCounting.Stack.Minor.Residue.edge_signs
+#print axioms HasseCounting.Stack.Minor.Residue.first_charge
+#print axioms HasseCounting.Stack.Minor.Residue.last_charge_4
+#print axioms HasseCounting.Stack.Minor.Residue.last_charge_5
+#print axioms HasseCounting.Stack.Minor.Residue.last_charge_6
+#print axioms HasseCounting.Stack.edge_tail_bounds
+#print axioms HasseCounting.Stack.edge_tail_residues
+#print axioms HasseCounting.Stack.edge_inspections_3
+#print axioms HasseCounting.Stack.edge_inspections_4
+#print axioms HasseCounting.Stack.edge_inspections_5
+#print axioms HasseCounting.Stack.edge_inspections_6
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_grid_3
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_grid_4
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_grid_5
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_grid_6
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_grid_increments
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_leading
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_increases
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_absolute_predictions
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_unsigned_3

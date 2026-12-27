@@ -441,6 +441,18 @@ class ReceiptTests(TestCase):
             model["check_minors"](10, 3741)
             model["check_levels"]()
 
+    def test_edge_visit_batches(self):
+        model = run_path(str(Path(__file__).with_name("check_edge_inspections.py")))
+        with redirect_stdout(StringIO()):
+            rows = list(model["predictions"](model["check"]()))
+        self.check_formula_rows("EdgeVisits", rows, count=256)
+        # Preserve the aggregate. The individual rows must still match.
+        changed = rows.copy()
+        changed[0] = rows[0].replace("16802", "16803")
+        changed[1] = rows[1].replace("29351", "29350")
+        with self.assertRaises(ValueError):
+            driver["check_formulas"]("\n".join(changed), "EdgeVisits", rows, count=256)
+
     def test_edge_advance_prices(self):
         model = run_path(str(Path(__file__).with_name("check_edge_advance.py")))
         model["check"]()

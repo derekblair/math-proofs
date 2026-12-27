@@ -66,6 +66,11 @@ def table(samples):
     return '[\n' + ',\n'.join('    ' + str(row) for row in samples) + ']'
 
 
+def predictions(samples):
+    for i, row in enumerate(samples):
+        yield f"EdgeVisits batch {i} charges {row}."
+
+
 def check():
     samples = batches()
     data = (HERE / 'HasseEdgeVisitData.lean').read_text()
@@ -74,6 +79,11 @@ def check():
     assert totals[:4] == [26_025, 5, 159_595, 7_926]
     print('Matched 256 batches and 624,600 oriented determinants.', totals)
     saved = json.loads((HERE / 'clock-predictions.json').read_text())
+    grids = (HERE / 'HasseEdgeGridTotals.lean').read_text()
+    drains = (HERE / 'HasseEdgeInspections.lean').read_text()
+    fixed_prices = (HERE / 'HasseEdgeFixed.lean').read_text()
+    prefixes = (HERE / 'HasseEdgePrefixes.lean').read_text()
+    cutoffs = (HERE / 'HasseEdgePredictions.lean').read_text()
     for row in saved['one_edge']:
         n = row['n']
         _, _, w, g = dimensions(2, n)
@@ -83,14 +93,24 @@ def check():
             tail = int(row['grid']) - known
             assert tail == 189863554165731 - totals[4]
             lo, hi = (g-1)*26025, (g-1)*26025*321
+        assert f"gridFixed 2 {n} = {fixed(2, n)}" in fixed_prices
+        assert f"Layout.gridInspections 2 {n} = {known-fixed(2,n)} + edgeTail" in drains
+        assert f"gridTicks 2 {n} = {known} + edgeTail" in grids
+        assert f"def edgeAdjusted (p : ℕ) := p - {tail} + edgeTail" in cutoffs
+        assert f"{lo} ≤ edgeTail ∧ edgeTail ≤ {hi}" in drains
         assert known + tail == int(row['grid'])
         assert lo <= tail <= hi
         digits = []
         for name in ('grid', 'paired', 'adaptive'):
             baseline = int(row[name]) - tail
             digits.append(len(commonprefix([str(baseline+x) for x in (lo, hi)])))
+        assert digits[1] == digits[2]
+        places = len(row['paired']) - digits[1]
+        assert f"Leading {n-3} edgePaired{n} {places}" in prefixes
+        assert int(row['paired'])//10**places == int(row['adaptive'])//10**places
         print(f'n={n} fixed {fixed(2,n)} extension {extension} known {known} '
               f'prefix lengths {digits}')
+    return samples
 
 
 if __name__ == '__main__':
