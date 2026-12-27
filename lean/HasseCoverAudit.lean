@@ -312,6 +312,7 @@ import HasseStepPause
 import HasseStepMeter
 import HasseFirstVisit
 import HasseEntryWalk
+import HasseSquareRows
 import HasseEntryLiteral
 import HasseEntryDistance
 import HasseEntryResult
@@ -553,6 +554,7 @@ open Lean
     `HasseStepMeter,
     `HasseFirstVisit,
     `HasseEntryWalk,
+    `HasseSquareRows,
     `HasseEntryLiteral,
     `HasseDrainReplay, `HasseDrainHalt, `HassePairedSchedule, `HasseAntichainDrain,
     `HasseEdgeDrain, `HasseEdgeLiteral,
@@ -3974,6 +3976,8 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.walk_entry
 #print axioms HasseCounting.Stack.SampleSweep.Segment.walk_antichain
 #print axioms HasseCounting.Stack.SampleSweep.Segment.walk_entry_zero
+#print axioms HasseCounting.Stack.SampleSweep.Segment.square_rows
+#print axioms HasseCounting.Stack.SampleSweep.Segment.width_rows
 #print axioms HasseCounting.Stack.SampleSweep.Segment.literal_entry_steps
 #print axioms HasseCounting.Stack.SampleSweep.Segment.literal_entry_zero
 #print axioms HasseCounting.Stack.SampleSweep.Segment.literal_entry_halt
