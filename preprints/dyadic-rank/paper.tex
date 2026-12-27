@@ -8253,4 +8253,185 @@ and columns. Template construction and decoding, physical
 allocation, control and wiring, the rank-dependent rate
 and end-to-end bit time remain open.
 \endgroup
+
+\page{Growing the neighbor array online}
+\begingroup\small
+Section 158 bounds the number of keys eventually stored.
+The writer need not know that number when it receives
+the first key. Here is a growth rule for the neighbor array
+alone. Keep the stamps and the two ends of each interval
+as before. Let $g=\lceil\log_2(n+1)\rceil$ and $h=2g$.
+
+\head{One accepted key.}
+Start with live length $d=0$ and capacity $c=0$, each in
+an $h$-bit word. Test the stamp first. A repeat leaves
+both words and the entire block alone. Otherwise compare
+$d$ with $c$. If $d<c$, write the new key at $d$ and
+increment $d$. If the block is full, first replace it
+as follows.
+\begin{enumerate}
+\item Form $c'=c+c+1$ by one addition with carry input
+one. Request a block of $c'$ slots initialized to the
+incoming key. This requires no default vertex.
+\item Start a cursor at $c$. Decrement it with the borrow
+test of Section 153. On success copy the old key at the
+returned address to the same address in the replacement.
+Repeat until the borrow fails.
+\item Retire the old block and set $c$ to $c'$. Now make
+the ordinary write and increment, even though the slot
+already contains the incoming key.
+\end{enumerate}
+After $k$ successful decrements the last $k$ old slots
+have been copied. In the source, induction on the starting
+cursor identifies the entire copied prefix and shows the
+suffix unchanged. A decrement from one copies slot zero.
+The next decrement makes no access
+(\code{relocate\_spec}, \code{reserve\_spec},
+\code{store\_spec}).
+
+\head{No extra address bit.}
+After $j$ requests $c+1=2^j$. If the block is full,
+the next accepted key has $c+1\le m_0<2^h$ by Section
+158. Thus $j<h$ and $c'+1=2^{j+1}\le2^h$.
+Even the last representable capacity is safe
+(\code{enlarge\_spec}). At $n=0$ the writer never
+receives a key.
+\endgroup
+
+\page{What survives a replacement}
+\begingroup\small
+\head{Every prefix.}
+Compare with Section 157 after each input symbol.
+The stamp arrays, positions and raw totals agree, and
+each address below $d$ reads the corresponding entry of
+the compact array. The copy preserves that prefix.
+The subsequent write extends it by exactly one entry.
+Closing a row therefore records the same two ends.
+In particular a replacement in the middle of a later
+row preserves every earlier interval
+(\code{row\_prefix}, \code{place\_spec}, \code{build\_spec}).
+
+\head{No final copy.}
+Keep the slack slots. Both scans through the directory
+stop at the recorded ends, all at most $d$. Replacing
+each of these reads by its compact counterpart gives
+the same two-hop visits in the same order. This identifies
+the entire result of the linked sweep, including the
+counters. The fee for the original sweep uses $d$, even
+if the block is longer (\code{read\_eq}, \code{collect\_eq},
+\code{sweep\_eq}, \code{load\_eq}).
+
+\head{Exact counts.}
+Write $q$ for copied slots, $f$ for slots initialized on
+request and $k$ for the largest simultaneous block payload
+in slots. At any completed prefix,
+\begin{gather*}
+ d\le c\le 2d,\qquad j=\lceil\log_2(d+1)\rceil,\qquad c=2^j-1,\\
+ q=c-j,\qquad f=2c-j,\qquad k=c+\lfloor c/2\rfloor .
+\end{gather*}
+Indeed, at a full block of size $u$ the next capacity is
+$2u+1$, and the next live length is $u+1$. Between
+requests only the live length increases. Thus
+$d+1\le2^j<2(d+1)$, fixing $j$. A request adds $u$ to
+$q$ and $2u+1$ to $f$. The old and new blocks together
+have $3u+1$ slots, the new maximum. These recurrences
+give all three formulas, also valid at the empty prefix.
+The first two counts $j,q$ fit $h$ bits each and $f,k$
+fit $h+1$ bits each. The counts describe the schedule.
+No branch depends on them
+(\code{Exact.next}, \code{Exact.recover},
+\code{Exact.widths}, \code{totals}).
+\endgroup
+
+\page{Charging the new blocks}
+\begingroup\small
+Let $K=\tau(h,g)=3g+1$ as in Section 155. Charge a
+request and retirement one unit each. Initializing the
+block costs one transfer per slot. With the ordinary key
+write and increment already in $D_f$, the additional fee is
+\[
+ E=d(h+1)+j(2h+3)+q(2K+h+1)+fK .
+\]
+The terms pay respectively for the fullness tests, the
+capacity additions with block changes and final failed
+borrows, the successful decrements with both transfers,
+and initialization. All tests include a branch.
+Substitute Section 162's identities to get
+\begin{align*}
+ E+(7g+1)j&=(2g+1)d+(14g+5)c,\\
+ E&\le(30g+11)d.
+\end{align*}
+This bound depends on distinct arcs, even when the raw
+length has no supplied bound. For $p>0$ we finish with
+$d=m_0$. Compared with the logical staged discovery
+charge $D_r$, the new charge $D_f+E$ is no larger
+exactly when
+\[
+ E\le n(r+1)+m'\big[2\tau(r,g)+2r+1\big]
+\]
+for sufficient raw width $r$ (\code{balance},
+\code{surcharge\_le}, \code{staged\_comparison}).
+This comparison gives the older schedule no growth fee.
+
+\head{Space by phase.}
+Use the maximum of the following two payload bounds at
+$p>0$, with $P_W$ as in Section 156.
+\begin{align*}
+ B_{\rm build}&=5gn+3gm_0,\\
+ B_{\rm sweep}&=8gn+2gm_0+3g\min(m_0,W)+P_W .
+\end{align*}
+The first includes the stamps, directory and peak overlap
+$k\le3d$. In the second the stamps have been retired,
+the whole padded array remains, and $c\le2d$.
+The linked scratch arrays and packed destination retain
+their logical bounds of Section 158
+(\code{Growth.build\_space}, \code{Growth.sweep\_space}).
+\endgroup
+
+\page{One growth fee for the signed solve}
+\begingroup\small
+Give the padded sweep the same initial builder as in
+Section 159. The result has the same peak, headers,
+images and packing charge. Use the same first decrement
+and the same program on success. The resulting profile
+is unchanged and its charge increases by $E$ once,
+independently of the number of primes
+(\code{growthProfile\_eq}).
+
+\head{Edges of the domain.}
+At $p=0$ request no input. Both $d$ and $E$ vanish and
+the destination bound of Section 158 still applies.
+At positive arity with no eligible pairs the cost through
+the zero profile is $D_f+(b_*+1)+1+E$. In particular an
+empty job stream can still incur copying before the
+failed decrement (\code{zero\_fee}, \code{empty\_space},
+\code{growthProfile\_empty}).
+
+Under Section 128's hypotheses the result gives every
+signed pin and each row sum. In the degree bound of
+Section 160 one may add $(30g+11)m'$ at positive arity.
+The dense write keeps the earlier packing credit
+(\code{growthProfile\_spec}, \code{growthProfile\_sum},
+\code{growthLimit\_degree}, \code{writeGrowth\_spec}).
+
+\head{Finite comparison.}
+On 536 directed inputs, with $r$ chosen from the longest
+raw row, $E$ was smaller than the removed buffer fee
+four times, equal once and larger 531 times. A complete
+directed example on 15 vertices, including loops and
+each arc twice, ended at $d=225$, $c=255$ in eight bits.
+The eight requests copied 247 keys and initialized 502
+slots. Peak overlap was 382 slots. The extra fee was
+17,348 against a buffer fee of 14,040. Separate small
+loopless examples gave 168 matching signed pins and
+42 matching row sums by direct enumeration.
+
+Sections 161--164 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. The model assumes block allocation,
+initialization and retirement primitives. It omits allocator
+internals, register and accounting costs, growth of other
+arrays, full control and wiring. Template construction
+and decoding, the fast rank-dependent bound and
+end-to-end bit time remain open.
+\endgroup
 \end{document}
