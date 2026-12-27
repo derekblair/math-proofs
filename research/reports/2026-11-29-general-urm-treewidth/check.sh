@@ -371,6 +371,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestInsertBatch \
         URMForestAcross \
         URMTablePairs \
+        URMTableChildCost \
+        URMTableChildVisits \
         URMTableStore \
         URMStreamWriter \
         URMStreamBlock \

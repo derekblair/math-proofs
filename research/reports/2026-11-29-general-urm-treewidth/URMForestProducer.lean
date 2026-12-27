@@ -1,5 +1,6 @@
 import URMTableStore
 import URMForestInsertBatch
+import URMTableChildVisits
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 open Linker Linker.Producer Dense
@@ -48,34 +49,45 @@ theorem rows_length (m : ℕ) (t : Tree b) : (keys m t).length ≤ states b := b
   rw [keys,List.length_map]
   exact table_length (base m : Word m) t
 
+open TableTape.Child
+
+theorem read_inner (m : ℕ) (t : Tree b) {α : Type} (step : State b → Tally (BranchGroup b α))
+    (ok : ∀ x, Good x → Within (step x)) :
+    Scanned (TableTape.positions b 0) (TableTape.extra 0 (twice TableTape.Raw.carries (keys m t))
+      (TableTape.readStore (TableTape.packed (keys m t)) step)) := by
+  have h (x : State b) (hx : Good x) : Scanned 0 (TableTape.extra 0 0 (step x)) := by
+    simpa only [Scanned,TableTape.extra,zero_add] using (ok x hx).scanned
+  simpa only [mul_zero,add_zero] using
+    TableTape.readStore_bound _ step 0 (rows_good m t) (rows_length m t) h
+
 theorem read_child (m : ℕ) (t : Tree b) {α : Type} (step : State b → Tally (BranchGroup b α))
     (ok : ∀ x, Good x → Within (step x)) :
-    Scanned (TableTape.nodeLimit b) (TableTape.readStore (TableTape.packed (keys m t)) step) :=
-  ScanBudget.mono (TableTape.single_limit b)
-    (TableTape.readStore_bound _ step (rows_good m t) (rows_length m t)
-      (fun x hx => (ok x hx).scanned))
+    Scanned (TableTape.nodeLimit b) (TableTape.extra 0 (twice TableTape.Raw.carries (keys m t))
+      (TableTape.readStore (TableTape.packed (keys m t)) step)) :=
+  ScanBudget.mono (TableTape.single_limit b) (read_inner m t step ok)
 
 theorem read_children (m : ℕ) (l r : Tree b) {α : Type}
     (step : State b → State b → Tally (BranchGroup b α))
     (ok : ∀ x y, Good x → Good y → Within (step x y)) :
     Scanned (TableTape.nodeLimit b)
-      (TableTape.readStore (TableTape.packed (keys m l)) fun x =>
-        TableTape.readStore (TableTape.packed (keys m r)) (step x)) :=
+      (TableTape.extra 0 (scans m (twice TableTape.Raw.carries) (.join l r))
+        (TableTape.readStore (TableTape.packed (keys m l)) fun x =>
+          TableTape.readStore (TableTape.packed (keys m r)) (step x))) :=
   ScanBudget.mono (TableTape.joint_limit b)
     (TableTape.readStore_bound _ (fun x => TableTape.readStore (TableTape.packed (keys m r)) (step x))
+      (twice TableTape.Raw.carries (keys m r))
       (rows_good m l) (rows_length m l) fun x hx =>
-      TableTape.readStore_bound _ (step x) (rows_good m r) (rows_length m r)
-        fun y hy => (ok x y hx hy).scanned)
+      read_inner m r (step x) fun y hy => ok x y hx hy)
 
-/-- Reserve all raw carry decisions within the original positions.
-They are charged once per emission, even at leaves and the root. -/
-theorem build_with_carries (n m : ℕ) (o : Outline b k) :
+/-- Reserve both passes of every child scan and one raw countdown
+per emission within the original table positions. -/
+theorem build_all_carries (n m : ℕ) (o : Outline b k) :
     Bounded (total (fun _ => 1) (openTree o) * TableTape.layerLimit b) (build n m o)
-      (total (TableTape.Raw.nodeTests m) (openTree o)) := by
+      (total (TableTape.Child.nodeTests m) (openTree o)) := by
   induction o with
   | leaf =>
     simp only [build,openTree,total,one_mul]
-    rw [← zero_add (TableTape.layerLimit b),← zero_add (TableTape.Raw.nodeTests m (.empty : Tree b))]
+    rw [← zero_add (TableTape.layerLimit b),← zero_add (TableTape.Child.nodeTests m (.empty : Tree b))]
     apply close_bound .empty (reserve := 0)
     · exact ⟨Nat.zero_le _,Nat.zero_le _,Nat.zero_le _⟩
     · exact ⟨Nat.zero_le _,Nat.zero_le _,Nat.zero_le _⟩
@@ -115,6 +127,14 @@ theorem build_with_carries (n m : ℕ) (o : Outline b k) :
     · simp only [build_eq,storedResult,groups_spec,TableTape.readStore_value,
         joinBatch_eq,join_layer,layer]
 
+theorem build_with_carries (n m : ℕ) (o : Outline b k) :
+    Bounded (total (fun _ => 1) (openTree o) * TableTape.layerLimit b) (build n m o)
+      (total (TableTape.Raw.nodeTests m) (openTree o)) := by
+  obtain ⟨g,t,c⟩ := build_all_carries n m o
+  have le := TableTape.Child.total_le (TableTape.Raw.nodeTests m) (TableTape.Child.nodeTests m)
+    (fun _ => Nat.le_add_left _ _) (openTree o)
+  exact ⟨g,t,(Nat.add_le_add_left le _).trans c⟩
+
 theorem build_bound (n m : ℕ) (o : Outline b k) :
     Bounded (total (fun _ => 1) (openTree o) * TableTape.layerLimit b) (build n m o) := by
   obtain ⟨g,t,c⟩ := build_with_carries n m o
@@ -124,7 +144,9 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.build_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.rows_good
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.rows_length
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.read_inner
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.read_child
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.read_children
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.build_all_carries
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.build_with_carries
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.build_bound

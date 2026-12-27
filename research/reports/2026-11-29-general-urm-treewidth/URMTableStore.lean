@@ -1,6 +1,4 @@
-import URMTablePairs
-import URMTableRewind
-import URMTableRawStack
+import URMTableChildCost
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 open Linker Linker.Producer KeyBits.Canon
@@ -55,30 +53,27 @@ theorem readStore_pair (xs ys : List (State b))
 
 theorem rewind_budget (xs : List (State b)) (good : ∀ x ∈ xs, Good x) :
     4*(pack xs).length ≤ (xs.length+1) * transfers b ∧
-    2*checks xs ≤ (xs.length+1) * insertTests b := by
-  obtain ⟨bits,tests⟩ := lengths xs good
-  have wide : 2 * decisions b ≤ insertTests b := by
-    unfold insertTests decisions KeyBits.keyWidth
-    omega
-  have pos : 1 ≤ decisions b := by unfold decisions; omega
-  constructor
-  · rw [transfers,mul_left_comm (xs.length+1) 8,Nat.succ_mul xs.length]
-    omega
-  · apply le_trans _ (Nat.mul_le_mul_left (xs.length+1) wide)
-    rw [mul_left_comm (xs.length+1) 2,Nat.succ_mul xs.length]
-    omega
+    2*checks xs + Child.twice Raw.carries xs ≤ (xs.length+1) * insertTests b := by
+  have bits := (lengths xs good).1
+  refine ⟨?_,Child.control_budget xs good⟩
+  rw [transfers,mul_left_comm (xs.length+1) 8,Nat.succ_mul xs.length]
+  omega
 
+/-- A right scan can reserve the same number of extra tests at
+every left row. The outer reader pays its own carries once. -/
 theorem readStore_bound (xs : List (State b)) (step : State b → Tally (BranchGroup b α))
-    {inner : ℕ} (good : ∀ x ∈ xs, Good x) (len : xs.length ≤ states b)
-    (ok : ∀ x, Good x → Scanned inner (step x)) :
-    Scanned (positions b inner) (readStore (packed xs) step) := by
-  have data := batches_bound xs step good ok
+    {inner : ℕ} (reserve : ℕ) (good : ∀ x ∈ xs, Good x) (len : xs.length ≤ states b)
+    (ok : ∀ x, Good x → Scanned inner (extra 0 reserve (step x))) :
+    Scanned (positions b inner)
+      (extra 0 (Child.twice Raw.carries xs + xs.length * reserve) (readStore (packed xs) step)) := by
+  have data := batches_bound xs (fun x => extra 0 reserve (step x)) good ok
+  rw [extra_per_row xs step 0 reserve] at data
   obtain ⟨bits,tests⟩ := rewind_budget xs good
   have cap : xs.length+1 + xs.length*inner ≤ positions b inner :=
     Nat.add_le_add (Nat.add_le_add_right len 1) (Nat.mul_le_mul_right inner len)
   unfold Scanned at data ⊢
   apply ScanBudget.mono cap
-  simp only [readStore_eq,extra,ScanBudget,add_mul] at data bits tests ⊢
+  simp only [readStore_eq,extra,ScanBudget,mul_zero,zero_add,add_mul] at data bits tests ⊢
   obtain ⟨gates,traffic,control⟩ := data
   exact ⟨gates,by omega,by omega⟩
 
@@ -116,14 +111,15 @@ def Bounded (slots : ℕ) (z : Tally (Compiled b w n m)) (reserve : ℕ := 0) :=
 theorem close_bound (tree : Tree b) {gates visits extra bits control slots reserve : ℕ}
     {gs : Tally (BranchGroup b α)} {make : List (Payload b) → α → Script b w n m}
     (prev : ScanBudget b slots visits extra bits (control+reserve))
-    (next : Scanned (TableTape.nodeLimit b) gs)
+    (next : Scanned (TableTape.nodeLimit b)
+      (TableTape.extra 0 (TableTape.Child.scans m (TableTape.Child.twice TableTape.Raw.carries) tree) gs))
     (raw : gs.value.states = rawStates m tree) :
     Bounded (slots+TableTape.layerLimit b) (close gates visits extra bits control gs make)
-      (reserve+TableTape.Raw.nodeTests m tree) := by
-  unfold Scanned at next
+      (reserve+TableTape.Child.nodeTests m tree) := by
+  simp only [Scanned,TableTape.extra,zero_add] at next
   have base := ScanBudget.add prev next
   have cost := TableTape.collection_bound_raw m tree
-  unfold TableTape.Raw.nodeTests
+  unfold TableTape.Child.nodeTests TableTape.Raw.nodeTests
   rw [← raw] at cost ⊢
   obtain ⟨bitsCost,testCost⟩ := cost
   simp only [Bounded,close,TableTape.publish,TableTape.layerLimit,ScanBudget,add_mul] at base ⊢
