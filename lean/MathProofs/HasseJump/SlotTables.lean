@@ -49,19 +49,27 @@ theorem evaluate_eq (h : t.Presents true (fun x y => C x y = true))
 def probe {W : Type} [Fintype W] (owner : W → V × Bool) (t : Term V K) :=
   decorate owner (univ : Finset W).toList t
 
-theorem probe_value {W : Type} [DecidableEq W] [Fintype W] (owner : W → V × Bool)
+theorem probe_ranked {W : Type} [DecidableEq W] [Fintype W] (owner : W → V × Bool)
     (h : t.Presents true (fun x y => C x y = true))
-    (d : V → ℕ) (hd : ∀ x y, C x y = true → d x < d y) (z : ℚ) :
-    evaluate (probe owner t) z = value (attach owner C (fun _ => true)) z := by
+    (d : V → ℕ) (hd : ∀ x y, C x y = true → d x < d y) :
+    (probe owner t).Presents true (fun x y => attach owner C (fun _ => true) x y = true) ∧
+    ∃ f : V ⊕ W → ℕ, ∀ x y, attach owner C (fun _ => true) x y = true → f x < f y := by
   have pres := decorate_correct owner (nodup_toList (univ : Finset W))
     (fun w => mem_toList.mpr (mem_univ w)) h
   have oldRank : LabelOk C (fun _ _ => false) d :=
     fun x y e => ⟨fun bad => Bool.noConfusion bad,fun _ => hd x y e⟩
   have lab := extend_label oldRank owner (fun _ => false)
-  apply evaluate_eq pres (extend owner (fun _ => false) d)
+  refine ⟨pres,extend owner (fun _ => false) d,?_⟩
   intro a b e
   apply (lab a b e).2
   cases a <;> cases b <;> simp [attach]
+
+theorem probe_value {W : Type} [DecidableEq W] [Fintype W] (owner : W → V × Bool)
+    (h : t.Presents true (fun x y => C x y = true))
+    (d : V → ℕ) (hd : ∀ x y, C x y = true → d x < d y) (z : ℚ) :
+    evaluate (probe owner t) z = value (attach owner C (fun _ => true)) z := by
+  obtain ⟨pres,f,hf⟩ := probe_ranked owner h d hd
+  exact evaluate_eq pres f hf z
 
 def observations (t : Term V K) (p : Request V) : Samples :=
   fun a b i => evaluate (probe (copyOwner (marks p false) (marks p true) a b) t) (point i)
