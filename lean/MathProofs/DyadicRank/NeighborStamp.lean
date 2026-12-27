@@ -116,6 +116,7 @@ theorem take_spec (x : Fin n) (ys : List (Fin n)) (a : Buffer n)
         simp only [mark_set hb.size,hb.stamps,List.mem_cons]
         by_cases hz : z = y <;> simp [hz]
       · simp [keep,hy,hb.order]
-      · simp only [(advance_spec hi).2,hb.endPos,keep,if_neg hy,List.length_cons,add_assoc]
+      · change (advance (headWidth n) b.pos.val 1).1.val = _
+        rw [(advance_spec hi).2,hb.endPos,keep,if_neg hy,List.length_cons,add_assoc]
 
 end DyadicRank.Sieve.Pinned.Discovery.Neighbor

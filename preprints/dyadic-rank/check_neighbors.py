@@ -130,6 +130,13 @@ def jobs(graph, p, r, stats):
     # Check all spans again after the last write, including unused rows.
     for x in range(n):
         assert list(read(index, x, g, Counter())) == list(dict.fromkeys(reversed(graph[x])))
+    yield from jobs_from_index(n, p, index, stats)
+
+
+def jobs_from_index(n, p, index, stats):
+    """Shared positive-arity sweep. The index fixes both traversal orders."""
+    assert p > 0
+    g = c(n+1)
     head, node, live = transfer(g, 3*g), transfer(2*g, 3*g), transfer(g, g)
     heads = [0]*n
     stats['fee'] += n*head
@@ -264,6 +271,8 @@ def edge_cases():
     for size in (0, 1, 2, 3, 7, 8, 9, 31, 32, 33, 255, 256, 257, 1023, 1024, 1025):
         graph = [[1]*size, [2, 0, 2, 2], []]
         checked_plan(graph, 1, Counter())
+
+
 def oversized_thresholds():
     # Test the widened comparison before packing. Packed builds a factorial
     # template even for an empty job stream, and here p can be as large as 64.

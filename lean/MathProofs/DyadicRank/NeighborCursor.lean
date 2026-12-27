@@ -42,7 +42,8 @@ theorem ascend_spec (get : ℕ → Option (Fin n)) (step : S → Fin n → S)
     have ht : i.val < stop.val := by omega
     have ha := (advance_spec (show i.val+1 < 2^D from Nat.lt_of_le_of_lt ht stop.isLt)).2
     have hx : get i.val = some x := hr 0 (by simp)
-    rw [ascend,dif_pos (by simp [before_spec,ht]),hx,List.foldl_cons]
+    have hb : (before i stop).1 = true := by simp [before_spec,ht]
+    rw [ascend,dif_pos hb,hx,List.foldl_cons]
     apply ih
     · rw [ha]; omega
     · intro j hj
