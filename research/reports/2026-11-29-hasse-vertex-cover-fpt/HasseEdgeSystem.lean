@@ -48,11 +48,11 @@ theorem EdgeSystemSigns.negative (s : EdgeSystemSigns) (t : ℕ) (ht : 2 ≤ t) 
   refine iff_of_true ?_ (by omega)
   simpa only [neg_one_mul, neg_pos] using positive_from stop head row t late
 
-theorem edge_prices {m g b : ℕ} (signs : EdgePass) (system : EdgeSystemSigns)
+theorem edge_prices {m g b : ℕ} (system : EdgeSystemSigns)
     (grid : gridFixed 2 (m+3) +
       Layout.gridVisits 2 (m+3) (Minor.compactInspection (Layout.width 2 (m+3))) = g)
     (base : edgeUnsigned m = b) : EdgePrices m g b := by
-  refine ⟨signs, grid, ?_⟩
+  refine ⟨grid, ?_⟩
   intro t ht _
   rw [edge_root_price, base, rootPattern]
   by_cases ex : t = 2 ∨ t = 4

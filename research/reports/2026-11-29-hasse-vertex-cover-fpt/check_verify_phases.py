@@ -285,7 +285,7 @@ class InputTests(TestCase):
         sources = state["sources"]
         for path in [driver["AUDIT"], driver["CHECKS"], driver["REPORT"] / "check-machine.py",
                      driver["LEAN"] / "lake-manifest.json", driver["REPORT"] / "check_empty_clock.py",
-                     driver["REPORT"] / "check_edge_parts.py", *driver["REPORT"].glob("check_grid*.py"),
+                     *driver["REPORT"].glob("check_edge*.py"), *driver["REPORT"].glob("check_grid*.py"),
                      *(p for tree in driver["TREES"] for p in tree.glob("*.lean"))]:
             key = str(path.relative_to(driver["LEAN"].parent))
             self.assertEqual(sources[key], sha256(path.read_bytes()).hexdigest())
@@ -440,6 +440,11 @@ class ReceiptTests(TestCase):
             model["check_minors"](2, 153)
             model["check_minors"](10, 3741)
             model["check_levels"]()
+
+    def test_large_edge_masks(self):
+        model = run_path(str(Path(__file__).with_name("check_edge_masks.py")))
+        with redirect_stdout(StringIO()):
+            model["check"]()
 
     def test_grid_increments(self):
         model = run_path(str(Path(__file__).with_name("check_grid_growth.py")))

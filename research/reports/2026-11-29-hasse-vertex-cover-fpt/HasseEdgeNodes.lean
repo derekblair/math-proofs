@@ -38,20 +38,25 @@ theorem edge_failures (n t : ℕ) (ht : t ≤ Layout.points 2 n) :
   obtain ⟨lo, hi⟩ := roundValues_range (E := E) bound (by unfold E; omega) hw _ x hx
   exact bad_visit lo hi
 
+/-- The bit at index j tests point j+1 at the computed grid width. -/
+theorem edge_filter (n j : ℕ) (hj : j < Layout.points 2 n) :
+    minorsBad (Layout.width 2 n) (pt (acceptZ 2) powerZ (j+1)) 10 6 = 0 ↔ j ≠ 0 := by
+  cases j with
+  | zero => simp [edge_reject_one]
+  | succ j =>
+    rw [edge_failures n _ hj, edge_pass.zeros (t := j+1+1) (by omega)]
+    simp
+
 namespace Reader
 
-theorem edge_nodes (s : EdgePass) (n : ℕ) :
+theorem edge_nodes (n : ℕ) :
     tableNodes 2 n = (List.range (n+60555264)).map (· + 2) := by
   have mask :
       ((List.range (Layout.points 2 n)).filter fun j =>
         decide (minorsBad (Layout.width 2 n) (pt (acceptZ 2) powerZ (j+1)) 10 6 = 0)) =
       ((List.range (Layout.points 2 n)).filter fun j => decide (j ≠ 0)) := by
     refine List.filter_congr fun j hj => ?_
-    cases j with
-    | zero => simp [edge_reject_one]
-    | succ j =>
-      rw [edge_failures n _ (List.mem_range.mp hj), s.zeros (t := j+1+1) (by omega)]
-      simp
+    simp only [edge_filter n j (List.mem_range.mp hj)]
   have rest (k : ℕ) :
       ((List.range (k+1)).filter fun j => decide (j ≠ 0)) = (List.range k).map Nat.succ := by
     induction k with
@@ -67,11 +72,11 @@ theorem edge_nodes (s : EdgePass) (n : ℕ) :
       (· + 1)) = _
   rw [mask, size, rest, List.map_map] <;> rfl
 
-theorem edge_node_count (s : EdgePass) (n : ℕ) :
+theorem edge_node_count (n : ℕ) :
     (tableNodes 2 n).length = n+60555264 := by
-  rw [edge_nodes s, List.length_map, List.length_range]
+  rw [edge_nodes, List.length_map, List.length_range]
 
-theorem edge_node_sum (s : EdgePass) (n : ℕ) :
+theorem edge_node_sum (n : ℕ) :
     (tableNodes 2 n).sum = (n+60555264)*(n+60555267)/2 := by
   have twice (k : ℕ) : 2 * ((List.range k).map (· + 2)).sum = k*(k+3) := by
     induction k with
@@ -80,7 +85,7 @@ theorem edge_node_sum (s : EdgePass) (n : ℕ) :
       rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append,
         List.sum_singleton, Nat.mul_add, ih]
       ring
-  rw [edge_nodes s]
+  rw [edge_nodes]
   have h := twice (n+60555264)
   rw [Nat.add_assoc n 60555264 3] at h
   omega

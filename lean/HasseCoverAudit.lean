@@ -3455,6 +3455,7 @@ open Lean
 #print axioms HasseCounting.Stack.EdgeSigns.negatives
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_grid_step
 #print axioms HasseCounting.Stack.edge_failures
+#print axioms HasseCounting.Stack.edge_filter
 #print axioms HasseCounting.Stack.Reader.edge_nodes
 #print axioms HasseCounting.Stack.Reader.edge_node_count
 #print axioms HasseCounting.Stack.Reader.edge_node_sum

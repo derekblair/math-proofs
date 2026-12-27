@@ -348,20 +348,20 @@ def edgePaired{n} :=
         assert base == 5688*W**2 + 206049*W + 839536 and extra == 0
         return numbers + f"""
 
-theorem edge_prediction_3 (signs : EdgePass)
+theorem edge_prediction_3
     (grid : gridFixed 2 3 + Layout.gridVisits 2 3 (Minor.compactInspection (Layout.width 2 3)) =
       {grid_ticks}) :
     EdgeBudgets 0 edgePaired3 := by
   have price : edgeUnitPrice (Reader.pairWidth 2 3) = edgeBase3 := by decide
   have prices : EdgePrices 0 {grid_ticks} edgeBase3 := by
-    refine ⟨signs, grid, ?_⟩
+    refine ⟨grid, ?_⟩
     intro t _ _
     rw [edge_root_three, price]
     simp [rootPattern, edgeExtra]
   exact of_prices (o := {controller}) edge_outside_prices.{projection} prices (by decide)"""
     return numbers + f"""
 
-theorem edge_prediction_{n} (signs : EdgePass) (system : EdgeSystemSigns)
+theorem edge_prediction_{n} (system : EdgeSystemSigns)
     (grid : gridFixed 2 {n} + Layout.gridVisits 2 {n} (Minor.compactInspection (Layout.width 2 {n})) =
       {grid_ticks})
     (first : edgeAdvance (Reader.pairWidth 2 {n} - 1) =
@@ -371,7 +371,7 @@ theorem edge_prediction_{n} (signs : EdgePass) (system : EdgeSystemSigns)
     rw [edgeUnsigned, edge_unit_price_{n}, edge_work_total, first]
     decide
   exact of_prices (o := {controller}) edge_outside_prices.{projection}
-    (edge_prices (m := {n-3}) signs system grid base) (by decide)"""
+    (edge_prices (m := {n-3}) system grid base) (by decide)"""
 
 
 def absolute_predictions(correction, *, statements=None):

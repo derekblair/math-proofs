@@ -45,13 +45,13 @@ def edgePaired3 :=
   951994803726008951907670338929870568125056568452680707893889460245146737*10^72 +
   200642335135064761446058838015301917580054499983876832002917839846716792
 
-theorem edge_prediction_3 (signs : EdgePass)
+theorem edge_prediction_3
     (grid : gridFixed 2 3 + Layout.gridVisits 2 3 (Minor.compactInspection (Layout.width 2 3)) =
       710165170465262000532056530098754) :
     EdgeBudgets 0 edgePaired3 := by
   have price : edgeUnitPrice (Reader.pairWidth 2 3) = edgeBase3 := by decide
   have prices : EdgePrices 0 710165170465262000532056530098754 edgeBase3 := by
-    refine ⟨signs, grid, ?_⟩
+    refine ⟨grid, ?_⟩
     intro t _ _
     rw [edge_root_three, price]
     simp [rootPattern, edgeExtra]
@@ -91,7 +91,7 @@ def edgePaired4 :=
   693064346859067341820494207343636674925257405437208911658634380926015815*10^72 +
   194135616568916955413207542732141010514682013639868375819263695787775723
 
-theorem edge_prediction_4 (signs : EdgePass) (system : EdgeSystemSigns)
+theorem edge_prediction_4 (system : EdgeSystemSigns)
     (grid : gridFixed 2 4 + Layout.gridVisits 2 4 (Minor.compactInspection (Layout.width 2 4)) =
       710165205647893852300841982062874)
     (first : edgeAdvance (Reader.pairWidth 2 4 - 1) =
@@ -101,7 +101,7 @@ theorem edge_prediction_4 (signs : EdgePass) (system : EdgeSystemSigns)
     rw [edgeUnsigned, edge_unit_price_4, edge_work_total, first]
     decide
   exact of_prices (o := 9323) edge_outside_prices.2.1
-    (edge_prices (m := 1) signs system grid base) (by decide)
+    (edge_prices (m := 1) system grid base) (by decide)
 
 def edgeBase5 :=
   50493094686970305878975233126*10^1008 +
@@ -137,7 +137,7 @@ def edgePaired5 :=
   977740757490422413441075657162860876999209960726711178630522669593420484*10^72 +
   869642690043148392759075609125149754823750548490776716513590830789744308
 
-theorem edge_prediction_5 (signs : EdgePass) (system : EdgeSystemSigns)
+theorem edge_prediction_5 (system : EdgeSystemSigns)
     (grid : gridFixed 2 5 + Layout.gridVisits 2 5 (Minor.compactInspection (Layout.width 2 5)) =
       710165240830526866069319012620044)
     (first : edgeAdvance (Reader.pairWidth 2 5 - 1) =
@@ -147,7 +147,7 @@ theorem edge_prediction_5 (signs : EdgePass) (system : EdgeSystemSigns)
     rw [edgeUnsigned, edge_unit_price_5, edge_work_total, first]
     decide
   exact of_prices (o := 18074) edge_outside_prices.2.2.1
-    (edge_prices (m := 2) signs system grid base) (by decide)
+    (edge_prices (m := 2) system grid base) (by decide)
 
 def edgeBase6 :=
   190987078730303803895176093173*10^1008 +
@@ -183,7 +183,7 @@ def edgePaired6 :=
   231548934746304895599766834029092621005131569340484720233614256698340031*10^72 +
   972499853282726224945531421183426877675746653505492142241995537956505976
 
-theorem edge_prediction_6 (signs : EdgePass) (system : EdgeSystemSigns)
+theorem edge_prediction_6 (system : EdgeSystemSigns)
     (grid : gridFixed 2 6 + Layout.gridVisits 2 6 (Minor.compactInspection (Layout.width 2 6)) =
       710165276013161041837506810872637)
     (first : edgeAdvance (Reader.pairWidth 2 6 - 1) =
@@ -193,6 +193,6 @@ theorem edge_prediction_6 (signs : EdgePass) (system : EdgeSystemSigns)
     rw [edgeUnsigned, edge_unit_price_6, edge_work_total, first]
     decide
   exact of_prices (o := 34024) edge_outside_prices.2.2.2
-    (edge_prices (m := 3) signs system grid base) (by decide)
+    (edge_prices (m := 3) system grid base) (by decide)
 
 end HasseCounting.Stack.SampleSweep.Segment

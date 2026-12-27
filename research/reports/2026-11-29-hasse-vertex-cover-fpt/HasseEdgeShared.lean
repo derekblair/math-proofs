@@ -35,11 +35,11 @@ def edgeCommon (n : ℕ) :=
     sweepCharge (Layout.points 2 n) W k S) +
     (rootCharge 2 n W * k + S) + Lagrange.positiveTicks k W (Points.interpWidth n)
 
-theorem edge_shared (s : EdgePass) (n : ℕ) :
+theorem edge_shared (n : ℕ) :
     compactShared 2 n = gridTicks 2 n + edgeCommon n := by
   rw [compactShared_eq]
   simp only [sharedTicks, rootFixed, productionCharge, prepareTicks, edge_scale, sweepTicks,
-    rootSetup, reconstructionTicks, Reader.edge_node_count s, Reader.edge_node_sum s,
+    rootSetup, reconstructionTicks, Reader.edge_node_count, Reader.edge_node_sum,
     edgeCommon, Nat.add_assoc]
 
 end HasseCounting.Stack.SampleSweep.Segment

@@ -74,6 +74,7 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
 TARGETS.update(key for group in HEADLINES.values() for key in group)
 COST_PROOFS = {
                "HasseCounting.Stack.edge_failures",
+               "HasseCounting.Stack.edge_filter",
                "HasseCounting.Stack.Reader.edge_nodes",
                "HasseCounting.Stack.Reader.edge_node_count",
                "HasseCounting.Stack.Reader.edge_node_sum",
@@ -730,7 +731,7 @@ def source_state():
         "check_recursive_clock.py", "check_grid_absolute.py", "check_dot_clock.py",
         "check_grid_pairs.py", "check_row_clock.py", "check_writer_clock.py", "check_sign_clock.py",
         "clock-predictions.json", "check_empty_clock.py", "check_grid_signs.py", "check_edge_parts.py",
-        "le-vertex-cover-fpt.py"))
+        "check_edge_masks.py", "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),
             "sources": {str(p.relative_to(root)): sha256(p.read_bytes()).hexdigest()
