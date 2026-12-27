@@ -243,6 +243,8 @@ import HasseDetFees
 import HasseEdgeWriteSplit
 import HasseDetCharges
 import HasseDetWords
+import HasseDetPermutations
+import HasseDetFormula
 import HasseEdgeLaplace
 import HasseEdgeCurves
 import HasseEdgeMasks
@@ -419,6 +421,8 @@ open Lean
     `HasseEdgeWriteSplit,
     `HasseDetCharges,
     `HasseDetWords,
+    `HasseDetPermutations,
+    `HasseDetFormula,
     `HasseEdgeLaplace,
     `HasseEdgeCurves,
     `HasseEdgeMasks,
@@ -3573,6 +3577,9 @@ example : HasseCounting.Stack.SampleSweep.Segment.EdgeSystemSigns :=
 #print axioms HasseCounting.Stack.Det.words_doubles
 #print axioms HasseCounting.Stack.Det.words_decrement
 #print axioms HasseCounting.Stack.Det.sweep_forward
+#print axioms HasseCounting.Stack.Det.permutation_pairs
+#print axioms HasseCounting.Stack.Det.accepted_price
+#print axioms HasseCounting.Stack.Det.det_formula
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_writer_succ
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_advance_price
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_work_total
