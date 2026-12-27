@@ -95,21 +95,16 @@ theorem no_ten_doubles (long : ∀ a, 6 ≤ (row L a).card)
   obtain ⟨_,edges,paid,cheap,budget,weight⟩ := ten_reserve h cap s t p (five_exact39 long ok g s t)
   let w := fun x => extra (L x).card
   let U := supportOf w
-  have ten : U.card = 10 := by rw [LowPairs.extra_support,t,p]
-  have two (y) (i : y ∈ U) : (L y).card = 2 := by
-    have : 0 < (L y).card - 1 := (mem_filter.mp i).2
-    have := label_limit L y
-    omega
+  obtain ⟨ten,two⟩ := ten_profile L s t p
+  change U.card = 10 at ten
+  change ∀ y ∈ U, (L y).card = 2 at two
+  change mass g.graph U = 38 at weight
   have inj : Set.InjOn L ↑U := by
     intro x i y _ same
     by_contra ne
     exact ten_distinct h c cap t p edges paid cheap budget ne (two x i) same
   have bound := DoubleLabels.distinct_mass h two inj
   rw [ten] at bound
-  have unit (y) (i : y ∈ U) : w y = 1 := by change (L y).card - 1 = 1; rw [two y i]
-  have eq : weighted g.graph w = mass g.graph U :=
-    (Heavy.restrict_total g.graph w).symm.trans
-      (LowPairs.unit_total (A := g.graph) (D := U) (w := w) unit)
   omega
 
 end Erdos151.MarkSums

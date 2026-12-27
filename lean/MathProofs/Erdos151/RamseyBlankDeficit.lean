@@ -65,7 +65,10 @@ private theorem payment (i d n : ℕ) (lo : 5 ≤ d) (hi : d ≤ 8) (cap : d+i �
   rw [if_neg pos] at pay
   by_cases less : d < 8
   · rw [if_pos less,mul_one]
-    split at pay <;> omega
+    by_cases five : d = 5
+    · rw [if_pos five] at pay; omega
+    rw [if_neg five] at pay
+    omega
   rw [if_neg less,mul_zero]
   omega
 

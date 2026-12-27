@@ -47,8 +47,8 @@ theorem remaining_pair (tf : TriangleFreeOn A univ) (sub : H ⊆ D)
   by_cases e : A.Adj x y
   · let B := D \ {x,y}
     have size : B.card = 3 := by
-      rw [show B = D \ {x,y} from rfl,card_sdiff_of_subset sub,
-        card_pair_eq_two_iff.mpr ne,five]
+      unfold B
+      rw [card_sdiff_of_subset sub,card_pair_eq_two_iff.mpr ne,five]
     have dis : Disjoint (neighborsIn A B x) (neighborsIn A B y) :=
       disjoint_left.mpr fun z i j => tf (mem_univ _) (mem_univ _) (mem_univ _)
         e (mem_neighbors.mp i).2 (mem_neighbors.mp j).2

@@ -43,7 +43,8 @@ theorem three_surplus (h : Rows A L) (s : (∑ x, (L x).card) = 39)
     have := h.degree x
     omega
   have cost := single_le_sum (f := extraCost A L) (fun _ _ => Nat.zero_le _) (mem_univ x)
-  rw [show extraCost A L x = 3 by rw [extraCost,surcharge,four,if_pos rfl]] at cost
+  have price : extraCost A L x = 3 := by simp [extraCost,surcharge,four]
+  rw [price] at cost
   obtain ⟨n,slots,cap⟩ := quad_weight h four
   have priv := private_bound h (L x)
   rw [four] at priv

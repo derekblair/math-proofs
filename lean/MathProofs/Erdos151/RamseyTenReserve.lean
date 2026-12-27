@@ -39,8 +39,9 @@ theorem reserve_sum (h : Thin A univ 8) {U : Finset Point}
     reserve_line _ _ (min_five h y) (low y j)
   have total := sum_le_sum each
   simp only [sum_add_distrib,← mul_sum,sum_const,smul_eq_mul] at total
-  have cap := budget h low
-  unfold links mass at *
+  have cap := InternalReserve.budget h low
+  unfold mass at cap
+  unfold links mass
   omega
 
 theorem outside_gain (h : Rows A L) {U : Finset Point}
@@ -63,6 +64,19 @@ theorem outside_gain (h : Rows A L) {U : Finset Point}
   unfold gains mass links
   omega
 
+theorem ten_profile (L : Point → Label) (s : (∑ x, (L x).card) = 39)
+    (t : (blank L).card = 5) (p : (once L).card = 19) :
+    let U := supportOf fun x => extra (L x).card
+    U.card = 10 ∧ ∀ y ∈ U, (L y).card = 2 := by
+  let U := supportOf fun x => extra (L x).card
+  have size : U.card = 34 - ((blank L).card + (once L).card) := LowPairs.extra_support L
+  rw [t,p] at size
+  refine ⟨size,?_⟩
+  intro y i
+  have : 0 < (L y).card - 1 := (mem_filter.mp i).2
+  have := label_limit L y
+  omega
+
 /-- When all the weight is on ten doubles, the positive mass must
 be 38 and the gain at least three. This already rules out 127 edges. -/
 theorem ten_reserve (h : Rows A L)
@@ -72,15 +86,11 @@ theorem ten_reserve (h : Rows A L)
       weighted A (fun y => extra (L y).card) + mass A (blank L)) :
     mass A univ = 256 ∧ mass A (blank L) = 10 ∧ 3 ≤ gains A L ∧ blankLoad A L + gains A L ≤ 5 ∧
       (∑ a, links A (blank L) (row L a)) ≤ 32 ∧
-      weighted A (fun y => extra (L y).card) = 38 := by
+      mass A (supportOf fun y => extra (L y).card) = 38 := by
   let w := fun x => extra (L x).card
   let U := supportOf w
-  have ten : U.card = 10 := by rw [LowPairs.extra_support,t,p]
-  have small (y) : (L y).card ≤ 2 := by have := label_limit L y; omega
-  have two (y) (i : y ∈ U) : (L y).card = 2 := by
-    have : 0 < (L y).card - 1 := (mem_filter.mp i).2
-    have := small y
-    omega
+  obtain ⟨ten,two⟩ := ten_profile L s t p
+  change U.card = 10 at ten
   have low (y) (i : y ∈ U) : (neighborsIn A univ y).card ≤ 7 := by
     have := h.degree y
     have := two y i
@@ -103,10 +113,13 @@ theorem ten_reserve (h : Rows A L)
   have cap := sum_le_sum (s := blank L) fun y _ => h.thin.deg (mem_univ y)
   rw [sum_const,smul_eq_mul,t] at cap
   change links A (blank L) univ ≤ 5 * 8 at cap
-  obtain ⟨_,even⟩ := mass_even A U
+  change 38 + 2*(blankLoad A L + gains A L) ≤ weighted A w + mass A (blank L) at exactCost
+  rw [eq] at exactCost
   have large : 38 ≤ mass A U := by omega
+  have upperGain : 9 * mass A U ≤ 2*gains A L + 339 := by omega
   have sharp : mass A U = 38 := by omega
+  have inside : 65 ≤ links A U univ := by omega
   rw [row_contacts]
-  omega
+  refine ⟨?_,?_,?_,?_,?_,sharp⟩ <;> omega
 
 end Erdos151.MarkSums

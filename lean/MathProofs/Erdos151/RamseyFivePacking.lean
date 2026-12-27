@@ -66,7 +66,7 @@ theorem packing (h : Thin A univ 8)
   have need := sum_le_sum fun x i => row h (five x i)
   rw [sum_const,smul_eq_mul,TripleWalks.by_middle] at need
   unfold cost at total
-  unfold mass at total need ⊢
+  unfold mass at need ⊢
   omega
 
 theorem at_most_two (h : Thin A univ 8) (upper : mass A univ ≤ 258)
