@@ -303,6 +303,10 @@ def replay(lex):
     assert stats["boundaries"] == 2171 and stats["strict decreases"] == 59
     assert stats["table reads"] == stats["table writes"] == 2*85366
     assert stats["stack reads"] == stats["stack writes"] == 81499
+    assert stats["stack tag gates"] == 40875 and stats["stack length gates"] == 3081260
+    assert stats["stack gates"] == stats["stack tag gates"]+stats["stack length gates"] == 3122135
+    assert stats["stack markers"]+stats["stack tags"] == 7894
+    assert stats["stack controls"] == 7894+stats["stack carry tests"] == 81499+stats["emissions"]
     assert stats["insert hits"]+stats["insert misses"] == stats["emissions"]
     assert stats["insert hits"] == 59 and stats["insert misses"] == 1983
     assert stats["insert probes"] == (81978 if lex else 81990)
@@ -332,7 +336,8 @@ def replay(lex):
     assert stats["controls"]+stats["table controls"] == 133807
     assert stats["total reads"] == (18575867 if lex else 18579927)
     assert stats["total writes"] == (18655641 if lex else 18659701)
-    assert stats["total controls"] == (16865294 if lex else 16870292)
+    assert stats["total controls"]-stats["stack carry tests"] == (16865294 if lex else 16870292)
+    assert stats["total controls"] == (16940941 if lex else 16945939)
     assert all(stats[k] for k in ("edge", "drop", "join", "add", "unused scans", "failed scans"))
     assert stats["emissions"] == 2042 and stats["different raw rows"] == 520
     assert all(stats[k] for k in ("raw ranks", "raw order", "raw both"))
@@ -354,8 +359,9 @@ def replay(lex):
     assert stats["gates"] - generation - stats["admission gates"] == 40906753
     # The outer wordPrepare meter excludes the comparison and rendering
     # gates already assigned to the inner producer.
-    stats["outer gates"] = stats["gates"] + stats["insert width gates"]
-    assert stats["outer gates"] == (343356607 if lex else 343416087)
+    stats["outer gates"] = stats["gates"] + stats["insert width gates"] + stats["stack gates"]
+    assert stats["outer gates"]-stats["stack gates"] == (343356607 if lex else 343416087)
+    assert stats["outer gates"] == (346478742 if lex else 346538222)
     print("Array order" if lex else "Legacy order", stats)
     return stats
 

@@ -1,4 +1,4 @@
-"""Replay framed child tables, including the dimension tags and final stop.
+"""Replay framed child tables, raw pops and first-hit insertions.
 
 The trial audit builds each representative tape from the raw stack. The
 separate fixed-width staging of an insertion or join still runs afterwards.
@@ -157,6 +157,80 @@ def ripple(word, delta):
     return tuple(low), carry, circuit.count
 
 
+def raw_records(b, tape, counts):
+    """Decode both dimensions and the fixed bits before rendering a raw key."""
+    d, h = (7*b+1).bit_length(), keys.key_limit(b).bit_length()
+    unit = tuple(admission.wires(d, 1))
+    stride = tuple(admission.wires(h, 1+3*d))
+    ones = (1,)*h
+    pos = 0
+
+    def test(field):
+        nonlocal pos
+        bit = tape[pos]
+        pos += 1
+        counts[field] += 1
+        counts["controls"] += 1
+        counts["reads"] += 1
+        return bit
+
+    def unary(edges):
+        nonlocal width
+        word = (0,)*d
+        while test("tags"):
+            word, carry, gates = ripple(word, unit)
+            assert not carry
+            counts["tag gates"] += gates
+            if edges:
+                width, carry, gates = ripple(width, stride)
+                assert not carry
+                counts["length gates"] += gates
+        return admission.value(word)
+
+    while test("markers"):
+        width = tuple(admission.wires(h, b*(2+d)))
+        n, m = unary(False), unary(True)
+        assert n <= 3*b and m <= 3*b
+        assert admission.value(width) == admission.row_width(b, m, d)
+        fixed = bytearray()
+        while True:
+            width, carry, gates = ripple(width, ones)
+            counts["length gates"] += gates
+            counts["carry tests"] += 1
+            counts["controls"] += 1
+            if not carry:
+                assert width == ones
+                break
+            fixed.append(tape[pos])
+            counts["reads"] += 1
+            pos += 1
+        yield n, m, bytes(fixed), pos
+
+
+def raw_payloads(b, stack, counts):
+    """Check against the old reader at every boundary, including the stop."""
+    old = Counter()
+    d, h = (7*b+1).bit_length(), keys.key_limit(b).bit_length()
+    tag_gates = length_gates = 0
+    for result, ref in zip(raw_records(b, stack, counts), records(b, stack, old), strict=True):
+        n, m, fixed, pos = result
+        start, first, end, u, v, w = ref
+        assert (n, m, fixed, pos, d) == (u, v, stack[first:end], end, w)
+        tag_gates += 5*d*(u+v)
+        length_gates += 5*h*(end-start-u-1)
+        assert counts["tag gates"] == tag_gates and counts["length gates"] == length_gates
+        # Adapt the decoded fields to the Python canonicalizer's tagged input.
+        yield bytes([1]*n+[0]+[1]*m+[0])+fixed, pos
+    for name in ("reads", "markers", "tags"):
+        assert counts[name] == old[name]
+    emitted = old["markers"]-1
+    assert counts["controls"] == old["controls"]+counts["carry tests"] == len(stack)+emitted
+    assert counts["carry tests"] <= emitted*(admission.row_limit(b, d)+1)
+    counts["gates"] = counts["tag gates"]+counts["length gates"]
+    assert counts["gates"] == tag_gates+length_gates <= emitted*(
+        5*d*6*b+5*h*(keys.key_limit(b)-(3*b+1)))
+
+
 def probe_record(b, tape, pos, held, query, counts, *, bounded=True):
     """Consume one marker. A stop has no comparison and returns None."""
     marker = tape[pos]
@@ -249,20 +323,27 @@ def probe_record(b, tape, pos, held, query, counts, *, bounded=True):
 def check_framed():
     """Include arbitrary fixed bits, even endpoints with no available vertex."""
     stats = Counter()
+    raw = Counter()
     words = [bytes(bits) for k in range(7) for bits in product((0, 1), repeat=k)]
     prefix = b"\x01\x00\x01"
+    suffixes = (b"", b"\x00", b"\x01\x00\x00\x00")
     # Fixed widths are given independently of the reader.
     for b, n, m, width in ((0, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 7), (1, 0, 0, 6)):
+        bounded = n <= 3*b and m <= 3*b
         tags = bytes([1]*n+[0]+[1]*m+[0])
         for bits in product((0, 1), repeat=width):
             body = tags+bytes(bits)
             j = len(body)+1
+            if bounded:
+                for suffix in suffixes:
+                    data = b"\x01"+body+suffix
+                    assert next(raw_records(b, data, raw)) == (n, m, bytes(bits), j)
+                    assert data[j:] == suffix
             last_diff = body[:-1]+bytes([body[-1] ^ 1])
             for key in dict.fromkeys(words+[body, last_diff, body[:-1], body+b"\x00"]):
-                for suffix in (b"", b"\x00", b"\x01\x00\x00\x00"):
+                for suffix in suffixes:
                     data = prefix+b"\x01"+body+suffix
                     held, query, counts = bytearray(prefix), deque(key), Counter()
-                    bounded = n <= 3*b and m <= 3*b
                     hit, pos = probe_record(b, data, len(prefix), held, query, counts, bounded=bounded)
                     if bounded:
                         assert counts["width gates"] == 5*keys.key_limit(b).bit_length()*(m+width+1)
@@ -279,12 +360,14 @@ def check_framed():
                     stats["zero width"] += width == 0
     assert stats["probes"] == 76218 and stats["hits"] == 582 and stats["zero width"] == 762
     assert stats["bounded probes"] == 25533 and stats["width gates"] == 5285730
+    assert raw["markers"] == 195 and raw["carry tests"] == 3*(1+64*7)
     print("Framed probes", stats)
 
 
 def check_widths():
     """Cover every tag pair up to the producer bounds, including equality at K."""
     stats = Counter()
+    raw_stats = Counter()
     suffix = b"\x01\x00\x00\x00"
     for b in range(9):
         limit = keys.key_limit(b)
@@ -300,13 +383,26 @@ def check_widths():
             assert counts["width gates"] == 5*limit.bit_length()*(m+k+1)
             maximum = 5*limit.bit_length()*(limit-(3*b+1))
             assert (counts["width gates"] == maximum) == (m == 3*b)
+            raw = Counter()
+            u, v, fixed, end = next(raw_records(b, data, raw))
+            assert (u, v, fixed) == (n, m, body[n+m+2:])
+            assert data[end:] == suffix and raw["reads"] == end == pos
+            assert raw["tag gates"] == 5*w*(n+m)
+            assert raw["length gates"] == counts["width gates"]
+            assert raw["carry tests"] == k+1 and raw["controls"] == end+1
+            raw["gates"] = raw["tag gates"]+raw["length gates"]
+            assert (raw["gates"] == 5*w*6*b+maximum) == (n == m == 3*b)
+            assert (raw["carry tests"] == admission.row_limit(b, w)+1) == (m == 3*b)
+            raw_stats.update(raw)
             stats["at gate limit"] += m == 3*b
             stats.update(counts)
             stats["at limit"] += len(body) == limit
     assert stats["probes"] == 2061 and stats["at limit"] == 9
     assert stats["at gate limit"] == 117
     assert stats["width gates"] == 22654270
+    assert raw_stats["gates"] == 23799370 and raw_stats["carry tests"] == 467165
     print("Bounded tag pairs", stats)
+    print("Bounded raw pops", raw_stats)
 
 
 def place(b, key, tape, counts, *, room=None):
@@ -428,8 +524,8 @@ class TapeTables:
         for row in rows:
             prices.append(prices[-1]+width_price(b, row))
         row_count = expected = 0
-        for start, _, end, *_ in records(b, stack, raw):
-            key = canonical(b, stack[start:end])
+        for payload, end in raw_payloads(b, stack, raw):
+            key = canonical(b, payload)
             pending = len(stack)-end
             assert order[key] <= row_count
             expected += prices[min(order[key]+1, row_count)]
@@ -596,6 +692,7 @@ def main():
         for rows in product((off, short, full), repeat=length):
             check_stack(1, rows, storage)
     assert stack_stats["stores"] == 370
+    assert stack_stats["stack gates"] == 1351240 and stack_stats["stack carry tests"] == 39946
     print("Raw stacks and restored tables", stack_stats)
     stats = Counter()
     restored = Counter()
