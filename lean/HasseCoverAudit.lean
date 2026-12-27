@@ -251,6 +251,7 @@ import HasseEdgeRecurrence
 import HasseEdgeMinors
 import HasseEdgeNonsingular
 import HasseEdgeSystem
+import HasseEdgeWriter
 import HasseEdgePredictions
 import HasseEdgeController
 import HasseEdgeClock
@@ -405,6 +406,7 @@ open Lean
     `HasseEdgeMinors,
     `HasseEdgeNonsingular,
     `HasseEdgeSystem,
+    `HasseEdgeWriter,
     `HasseEdgePredictions,
     `HasseEdgeController,
     `HasseEdgeClock]
@@ -3464,3 +3466,4 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_order
 #print axioms HasseCounting.Stack.SampleSweep.Segment.EdgeSystemSigns.negative
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_prices
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_writer_succ
