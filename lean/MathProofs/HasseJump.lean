@@ -324,3 +324,4 @@ import MathProofs.HasseJump.ClauseMatrix
 import MathProofs.HasseJump.ClauseReduction
 import MathProofs.HasseJump.CountingOracle
 import MathProofs.HasseJump.ThinPalette
+import MathProofs.HasseJump.ThinProfiles
