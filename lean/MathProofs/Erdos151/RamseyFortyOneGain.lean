@@ -35,17 +35,37 @@ theorem six_extra_gain (h : Rows A L) (m : mass A univ = 252)
   rcases counts with ⟨t,p⟩|⟨t,p⟩ <;> rcases cases with a|a|a <;> omega
 
 set_option synthInstance.maxSize 2048 in
+theorem contact_gain (long : ∀ a, 6 ≤ (row L a).card)
+    (ok : layerTest 9 6 30 118 134 X L false = true) (g : ResidualGraph 118 134 X)
+    (s : (∑ x, (L x).card) ≤ 41) :
+    1038 + 10*(blank L).card + (∑ a, links g.graph (blank L) (row L a)) +
+       blankLoad g.graph L + 2*gains g.graph L ≤
+      weighted g.graph (fun x => extra (L x).card) + 28*(∑ x, (L x).card) := by
+  have h := of_layer g ok
+  have lines := sum_nine_through41 ok g long s
+  have fee := gain_fee h
+  have ledger := loaded_ledger h
+  omega
+
+set_option synthInstance.maxSize 2048 in
+theorem gain_through41 (long : ∀ a, 6 ≤ (row L a).card)
+    (ok : layerTest 9 6 30 118 134 X L false = true) (g : ResidualGraph 118 134 X)
+    (s : (∑ x, (L x).card) ≤ 41) (lo : 4 ≤ (blank L).card) :
+    1110 + ((blank L).card - 4)*(once L).card + blankLoad g.graph L + 2*gains g.graph L ≤
+      weighted g.graph (fun x => extra (L x).card) + 28*(∑ x, (L x).card) + 2*(blank L).card := by
+  have h := of_layer g ok
+  have ledger := contact_gain long ok g s
+  rw [row_contacts] at ledger
+  have contacts := full_group_contacts h (covers_blanks ok) lo
+  omega
+
+set_option synthInstance.maxSize 2048 in
 theorem gain41 (long : ∀ a, 6 ≤ (row L a).card)
     (ok : layerTest 9 6 30 118 134 X L false = true) (g : ResidualGraph 118 134 X)
     (s : (∑ x, (L x).card) = 41) (lo : 4 ≤ (blank L).card) :
     ((blank L).card - 4)*(once L).card + blankLoad g.graph L + 2*gains g.graph L ≤
       weighted g.graph (fun x => extra (L x).card) + 38 + 2*(blank L).card := by
-  have h := of_layer g ok
-  have lines := sum_nine_through41 ok g long (by omega)
-  have fee := gain_fee h
-  have ledger := loaded_ledger h
-  rw [row_contacts] at ledger
-  have contacts := full_group_contacts h (covers_blanks ok) lo
+  have := gain_through41 long ok g s.le lo
   omega
 
 end Erdos151.MarkSums
