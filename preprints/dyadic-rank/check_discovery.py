@@ -10,7 +10,7 @@ from itertools import chain, product
 from check_archive import c
 from check_compact import more_cases
 from check_joint import cases
-from check_overlay import Overlay, check, direct_pairs, exhaustive
+from check_overlay import Overlay, check, direct_pairs, emit, exhaustive
 from check_pair import stress
 
 
@@ -151,7 +151,17 @@ def checked_pairs(graph, p, stats):
 
 
 def plan(graph, p, stats):
-    return Overlay(graph, p, stats, checked_pairs(graph, p, stats))
+    result = Overlay(graph, p, stats, checked_pairs(graph, p, stats))
+
+    def nodes(tree):
+        if isinstance(tree, int) or len(tree) == 1:
+            return 1
+        return 1+nodes(tree[1])+nodes(tree[2])
+
+    records = sum(nodes(tree)+1 for tree in result.trees)
+    assert records <= result.length+len(result.trees)
+    stats.update(tree_records=records)
+    return result
 
 
 def edge_cases():
@@ -165,6 +175,10 @@ def edge_cases():
     graph = [[2, 1, 2], [3, 4, 3], [4, 3], [], []]
     pairs = discover(graph, 2, Counter())
     assert [(x, y, list(a)) for x, y, a in pairs] == [(0, 4, [1, 2]), (0, 3, [1, 2])]
+    forest = plan(graph, 2, Counter())
+    loads = [k for op, _, _, k in emit(forest.trees[0], forest.base)
+             if op == 'mul' and k < forest.base]
+    assert loads[:4] == [0, 9, 12, 11]
     stats = Counter()
     for n in range(4):
         edges = list(product(range(n), repeat=2))

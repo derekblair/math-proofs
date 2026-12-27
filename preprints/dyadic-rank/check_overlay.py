@@ -24,12 +24,13 @@ def direct_pairs(graph, p):
             yield x, y, images
 
 
-def formulas(n, p, pairs):
+def formulas(n, p, pairs, *, tail_first=False):
     """Literals are integers, leaves are singletons, binary nodes are triples."""
 
     def gather(terms):
         acc = 0
-        for term in terms:
+        # Lean collect makes the head the right child of the tail's sum.
+        for term in reversed(terms) if tail_first else terms:
             acc = ('add', acc, term)
         return acc
 
@@ -95,7 +96,7 @@ class Overlay:
         self.base = (p+2)*n
         self.cells = self.base+3*p+2
         source = direct_pairs(graph, p) if pairs is None else pairs
-        self.trees = list(formulas(n, p, source))
+        self.trees = list(formulas(n, p, source, tail_first=pairs is not None))
         coeff = factor(p, 2)+7
         self.capacity = (n+1)*coeff
         self.width = c(self.capacity+1)
