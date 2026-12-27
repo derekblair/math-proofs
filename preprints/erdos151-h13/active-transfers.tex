@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--367}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--379}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -53,7 +53,8 @@ full at 39 incidences through 128 edges. Sections 350--357
 exclude nineteen private vertices at seven blanks, removing
 nine further combinations. Sections 358--367 bound the
 degrees at the two ends of an edge between triples, removing
-four more combinations at 126 and 127 edges.
+four more combinations at 126 and 127 edges. Sections 368--379
+use seven triples to exclude three combinations at 127 and 128 edges.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -4844,9 +4845,162 @@ first two edge counts.
 These are necessary conditions only. The endpoint counts
 are unchanged.
 
+\section*{Seven triples and four restored marks (Sections 368--379)}
+
+Let $T$ be the triples in the residual $Q$ and $D$ the doubles.
+Use $d$ for degree, $i$ for label size, $n$ for the number of
+neighbors in $T$ and $j$ for the number in $D$. A positive vertex
+has $i\ge2$. A block of triples consists of the copies of a label
+and of its complement. All edges between triples join opposite
+sides of a block.
+
+\begin{lemma}
+If $|T|=7$, two distinct occupied blocks cannot cover $T$ with
+every label contained in a side of one of their partitions.
+\end{lemma}
+\begin{proof}
+Put $z=8-d-2\mathbf1_T$. Since $d+i\le9$ and $d\le8$, this is
+nonnegative. The total is $258-2e$. By Sections 229 and 246
+the sum of the neighbor degrees at $x$ is at most $e-F_d$, with
+$(F_5,F_6,F_7,F_8)=(93,83,74,65)$. Hence
+\[
+  2n(x)+\sum_{y\sim x} z(y)
+    \ge 8d+F_d-e\ge137-d-e\ge128+i-e.
+\]
+By Section 317 such a cover gives $s\le44$. Choose sides of the
+two partitions sharing two marks. Their complements also share two
+marks, so after possibly reversing both orientations the selected
+sides have at least four copies in all. The two shared rows have
+length at most seven, since their labels together use at most four
+marks. As in Section 344 some selected copy $x$ has $n(x)\le1$.
+Indeed, if both sides occur and each copy needs two opposite
+neighbors, at least eight triples are required. If only one occurs,
+its block has at most six vertices. The two opposite copies would
+share at least four neighbors, violating Section 189.
+
+Write $U$ for the union of the rows. The restoration of Section 345
+has order $38-|U|\le28$. Thus $|U|=10$ and the rows have four
+common entries. Only the two exclusive parts of size three can
+contribute edges, giving at most nine. The floor at order 28 gives
+\[
+  93\le e+s-\sum_U(d+i)+9,\qquad
+  \sum_U z\ge174-e-s\ge130-e,
+\]
+since $d+i+z\ge9$ on nonblank vertices. The neighbors of $x$ lie
+outside $U$ and need at least $129-e$ units. The two sums exceed
+$258-2e$.
+\end{proof}
+
+\begin{proposition}
+Suppose $127\le e\le130$, $s\ge39$ and $s+2t+p=75$. Then
+$|T|=7$ and $e\le129$.
+\begin{enumerate}
+\item For $e\ge128$, $T$ induces a path on three vertices
+and two isolated edges. If $t+p\le25$, then $p\le22$.
+\item For $e=127$ and $t+p\le23$, $T$ has no isolated edge
+and $s\le46$. If $s\ge40$, exactly one positive vertex misses
+$T$, and it is a double.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Let $q$ count the four-mark vertices. By Section 228 their
+neighborhoods are disjoint, contain neither triples nor four-mark
+vertices and need at least $(133-e)q$ units of deficit. The
+vertices themselves and the $7-2q$ triples need at least $14-q$.
+Thus $14+(132-e)q\le272-2e$, proving the first assertions.
+
+If every positive vertex meets $T$, all labels lie on sides of
+occupied blocks. Section 317 rules out one block and the lemma
+rules out two. Each contains at least two vertices. The only
+sizes are $3,2,2$, giving the asserted path and two edges since
+there are no isolated vertices.
+
+For $e\ge128$, a positive vertex missing $T$ would require at
+least $128+i-e$ spare units on its neighbors and $3-i$ on itself,
+exceeding $258-2e$. If $t+p\le25$, at least two doubles are
+present. Each costs at least one spare unit, so $e=128$ and
+exactly two doubles account for all the spare units. Each triple
+with $n=1$ sees a double. On each isolated edge the two ends
+see different doubles by triangle freedom. Their labels are
+contained in complementary triples and hence disjoint.
+The two path leaves can see only doubles inside the center
+label. At most one of the two pairs fits, so the same double
+meets both leaves. Its four triple neighbors and the other
+double use only the four marks outside its label. Include the
+private vertices on these four marks. By Section 35 each of the
+four restricted rows has length at most seven. Hence
+$p\le4\cdot7-4\cdot3-2+2\cdot4=22$.
+
+Now let $e=127$ and $t+p\le23$. At least four doubles are
+present. They account for all four spare units, so $|D|=4$ and
+the local inequality in the lemma becomes $2n+j\ge1+i$.
+Two triples with $n=1$ sharing a triple neighbor together see
+at least three distinct doubles. Indeed, each sees at least two
+and Section 189 allows at most two common neighbors in total.
+
+On an isolated edge in $T$ the endpoints would split $D$ into
+pairs. A double in one pair has label disjoint from that of any
+double in the other. Thus no three marks could contain the labels
+of three doubles. In particular every triple sees $T$, as a miss
+requires all four doubles on the opposite side. Every double
+also sees $T$, forcing the path whose leaves require three doubles
+in the center label. This contradiction excludes isolated edges.
+
+Some positive vertex $x$ therefore misses $T$. It sees every
+double other than itself. Two such vertices would share a double
+neighbor and could not be adjacent, so both would be triples.
+They would share all four doubles, contrary to Section 189.
+Every other positive vertex sees a triple different from $x$.
+For a double $x$ this follows from uniqueness. For a triple $x$,
+all doubles are its neighbors and hence independent, so each
+needs at least two neighbors in $T$.
+
+Assume $s\ge40$. Call a triple with $n\ge2$ a center. Every
+nonisolated triple lies in a block containing a center. Each
+such block has at least three vertices, so there are at most two.
+Every label except that of $x$ lies on a side of one of these
+partitions. One partition would give $s\le36+3$ by Section 317.
+For two partitions the same argument applied to the restricted
+rows gives $s\le44+i(x)$, enough when $x$ is a double.
+
+If $x$ were a triple, the lemma would put it outside both
+blocks, leaving two paths of order three. Each center label
+contains the labels of at least three doubles by the common
+neighbor bound on its leaves. Thus a pair $P$ carried by a
+double lies inside both center labels. All doubles lie in the
+complement of the label of $x$. Its intersection with the
+first center label has size at most two since the blocks differ.
+It must be $P$, so at least three doubles have label $P$.
+Both rows of $P$ contain these doubles and the two centers.
+Neither contains $x$, so their labels use at most the four
+marks in the union of the center labels. Their lengths are at
+most seven. Their union has size at most nine, violating the
+restoration bound $|U|\ge10$.
+\end{proof}
+
+\noindent\textbf{Section 379.}
+The replay \texttt{seven\_fork.py} checks the row bounds, the
+two shapes and the exact differences between inventories.
+\[
+\begin{array}{c|l|r|r}
+ e & (t,p,s)\ \text{removed} & \text{remaining} &
+ \text{with Sections 263--264}\\ \hline
+126 & \text{none} & 410 & 408\\
+127 & (4,19,48),\ (5,18,47) & 397 & 395\\
+128 & (2,23,48) & 313 & 311\\
+129 & \text{none} & 204 & 203\\
+130 & \text{none} & 96 & 96\\ \hline
+ & & 1420 & 1413
+\end{array}
+\]
+The path condition applies to eighteen remaining combinations.
+Three at 127 edges require a missed double and no isolated edge
+in $T$. These are necessary conditions only. Both endpoint
+counts are unchanged.
+
 \medskip
-\noindent Tranche 64 is partial and Lean is UNVERIFIED.
+\noindent Tranche 65 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 367.
+coordinator builds through Section 379.
 \end{document}
