@@ -344,7 +344,7 @@ def edgePaired{n} :=
         assert base == 5688*W**2 + 206049*W + 839536 and extra == 0
         return numbers + f"""
 
-theorem edge_prediction_3 (signs : EdgeSigns)
+theorem edge_prediction_3 (signs : EdgePass)
     (grid : gridFixed 2 3 + Layout.gridVisits 2 3 (Minor.compactInspection (Layout.width 2 3)) =
       {grid_ticks}) :
     EdgeBudgets 0 edgePaired3 := by
@@ -357,7 +357,7 @@ theorem edge_prediction_3 (signs : EdgeSigns)
   exact of_prices (o := {controller}) edge_outside_prices.{projection} prices (by decide)"""
     return numbers + f"""
 
-theorem edge_prediction_{n} (signs : EdgeSigns) (system : EdgeSystemSigns)
+theorem edge_prediction_{n} (signs : EdgePass) (system : EdgeSystemSigns)
     (grid : gridFixed 2 {n} + Layout.gridVisits 2 {n} (Minor.compactInspection (Layout.width 2 {n})) =
       {grid_ticks})
     (levels : edgeWork (Reader.pairWidth 2 {n} - 1) {n-3} =

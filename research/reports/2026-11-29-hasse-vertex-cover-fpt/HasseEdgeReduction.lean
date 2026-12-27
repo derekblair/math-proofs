@@ -21,7 +21,7 @@ def rootPattern (base extra t : ℕ) :=
 /-- These are obligations on separate arithmetic expressions. The
 last field concerns one point at a time and contains no grid sum. -/
 structure EdgePrices (m grid base : ℕ) : Prop where
-  signs : EdgeSigns
+  signs : EdgePass
   gridCost : gridFixed 2 (m+3) +
     Layout.gridVisits 2 (m+3) (Minor.compactInspection (Layout.width 2 (m+3))) = grid
   point : ∀ t, 2 ≤ t → t ≤ Layout.points 2 (m+3) →

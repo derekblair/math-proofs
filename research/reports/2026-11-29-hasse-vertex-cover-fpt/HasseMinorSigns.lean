@@ -42,9 +42,9 @@ private theorem entry_step (D B : ℕ → ℕ → ℤ) (i j a : ℕ) :
 
 private theorem round_signs {D B : ℕ → ℕ → ℤ} {c M first t : ℕ} {w : List ℕ}
     (rows : RoundSigns D B c M first w) (ht : first ≤ t)
-    (f : ℤ → ℕ) (same : ∀ x y : ℤ, 0 < x*y → f y = f x) :
+    (f g : ℤ → ℕ) (same : ∀ x y : ℤ, 0 < x*y → f y = g x) :
     (roundValues (pt D B t) c M w).map f =
-      (roundValues (pt D B first) c M w).map f := by
+      (roundValues (pt D B first) c M w).map g := by
   by_cases hl : (picks w 0 c).length = (picks w c M).length
   · obtain ⟨raw, aug⟩ := rows hl
     simp only [roundValues, ite_eq_left hl, List.map_append, List.map_map]
@@ -67,12 +67,18 @@ private theorem round_signs {D B : ℕ → ℕ → ℤ} {c M first t : ℕ} {w :
         exact entry_step D B _ _ a
   · simp [roundValues, hl]
 
+theorem visitsSum_transfer {D B : ℕ → ℕ → ℤ} {c M first t : ℕ}
+    (rows : SweepSigns D B c M first) (ht : first ≤ t)
+    (f g : ℤ → ℕ) (same : ∀ x y : ℤ, 0 < x*y → f y = g x) :
+    visitsSum (pt D B t) c M f = visitsSum (pt D B first) c M g := by
+  unfold visitsSum
+  refine Finset.sum_congr rfl fun j hj => ?_
+  rw [round_signs (rows j (Finset.mem_range.mp hj)) ht f g same]
+
 theorem visitsSum_tail {D B : ℕ → ℕ → ℤ} {c M first t : ℕ}
     (rows : SweepSigns D B c M first) (ht : first ≤ t)
     (f : ℤ → ℕ) (same : ∀ x y : ℤ, 0 < x*y → f y = f x) :
     visitsSum (pt D B t) c M f = visitsSum (pt D B first) c M f := by
-  unfold visitsSum
-  refine Finset.sum_congr rfl fun j hj => ?_
-  rw [round_signs (rows j (Finset.mem_range.mp hj)) ht f same]
+  exact visitsSum_transfer rows ht f f same
 
 end HasseCounting.Stack.Minor

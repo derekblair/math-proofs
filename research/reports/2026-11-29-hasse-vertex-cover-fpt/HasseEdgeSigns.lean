@@ -12,26 +12,30 @@ def edgeVisits (t : ℕ) (f : ℤ → ℕ) :=
 
 def zeroVisit (x : ℤ) : ℕ := if x = 0 then 1 else 0
 
-/-- No assertion about a point beyond the finite difference rows.
-The failure counts also record which nodes the machine retains. -/
+/-- Only the interior points before the sign rows need zero counts.
+The first point has an explicit rejection witness. -/
+structure EdgePass : Prop where
+  rows : SweepSigns (acceptZ 2) powerZ 10 6 21
+  clear : ∀ t, 2 ≤ t → t < 21 → edgeVisits t zeroVisit = 0
+
+theorem EdgePass.zeros (s : EdgePass) {t : ℕ} (ht : 2 ≤ t) :
+    edgeVisits t zeroVisit = 0 := by
+  by_cases small : t < 21
+  · exact s.clear t ht small
+  have vanish (x y : ℤ) (h : 0 < x*y) : zeroVisit y = 0 := by
+    have ne : y ≠ 0 := fun e => by simp [e] at h
+    rw [zeroVisit, ite_eq_right ne]
+  rw [edgeVisits, visitsSum_transfer s.rows (le_of_not_gt small) zeroVisit (fun _ => 0) vanish]
+  unfold visitsSum
+  exact Finset.sum_eq_zero fun _ _ => by simp [List.map_const', List.sum_replicate]
+
+/-- Only grid widening uses the numbers of negative determinants. -/
 structure EdgeSigns : Prop where
   rows : SweepSigns (acceptZ 2) powerZ 10 6 21
   early : (∑ j ∈ Finset.range 20, edgeVisits (j+1) negative) = 159595
   nextNeg : edgeVisits 21 negative = 7926
-  failures : ∀ t, 0 < t → t ≤ 21 → edgeVisits t zeroVisit = if t = 1 then 5 else 0
 
 namespace EdgeSigns
-
-theorem zeros (s : EdgeSigns) {t : ℕ} (pos : 0 < t) :
-    edgeVisits t zeroVisit = if t = 1 then 5 else 0 := by
-  by_cases small : t ≤ 21
-  · exact s.failures t pos small
-  have eq : edgeVisits t zeroVisit = edgeVisits 21 zeroVisit := by
-    refine visitsSum_tail s.rows (by omega) zeroVisit ?_
-    intro x y h
-    rcases mul_pos_iff.mp h with ⟨a,b⟩|⟨a,b⟩ <;>
-      simp [zeroVisit, show x ≠ 0 by omega, show y ≠ 0 by omega]
-  rw [eq, s.failures 21 (by decide) le_rfl, ite_eq_right (show t ≠ 1 by omega)] <;> rfl
 
 theorem negatives (s : EdgeSigns) (n : ℕ) :
     Layout.gridVisits 2 n negative = 7926 * Layout.points 2 n + 1075 := by

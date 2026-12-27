@@ -1,5 +1,5 @@
 import HasseEdgeSigns
-import HasseReconstructionTime
+import HasseEdgeReject
 
 /-! Identify the actual filter, including its word-width condition.
 For a two-label core the finite sign certificate leaves 2, …, G. -/
@@ -40,15 +40,18 @@ theorem edge_failures (n t : ℕ) (ht : t ≤ Layout.points 2 n) :
 
 namespace Reader
 
-theorem edge_nodes (s : EdgeSigns) (n : ℕ) :
+theorem edge_nodes (s : EdgePass) (n : ℕ) :
     tableNodes 2 n = (List.range (n+60555264)).map (· + 2) := by
   have mask :
       ((List.range (Layout.points 2 n)).filter fun j =>
         decide (minorsBad (Layout.width 2 n) (pt (acceptZ 2) powerZ (j+1)) 10 6 = 0)) =
       ((List.range (Layout.points 2 n)).filter fun j => decide (j ≠ 0)) := by
     refine List.filter_congr fun j hj => ?_
-    rw [edge_failures n _ (List.mem_range.mp hj), s.zeros (t := j+1) (by omega)]
-    cases j <;> simp
+    cases j with
+    | zero => simp [edge_reject_one]
+    | succ j =>
+      rw [edge_failures n _ (List.mem_range.mp hj), s.zeros (t := j+1+1) (by omega)]
+      simp
   have rest (k : ℕ) :
       ((List.range (k+1)).filter fun j => decide (j ≠ 0)) = (List.range k).map Nat.succ := by
     induction k with
@@ -64,11 +67,11 @@ theorem edge_nodes (s : EdgeSigns) (n : ℕ) :
       (· + 1)) = _
   rw [mask, size, rest, List.map_map] <;> rfl
 
-theorem edge_node_count (s : EdgeSigns) (n : ℕ) :
+theorem edge_node_count (s : EdgePass) (n : ℕ) :
     (tableNodes 2 n).length = n+60555264 := by
   rw [edge_nodes s, List.length_map, List.length_range]
 
-theorem edge_node_sum (s : EdgeSigns) (n : ℕ) :
+theorem edge_node_sum (s : EdgePass) (n : ℕ) :
     (tableNodes 2 n).sum = (n+60555264)*(n+60555267)/2 := by
   have twice (k : ℕ) : 2 * ((List.range k).map (· + 2)).sum = k*(k+3) := by
     induction k with
