@@ -1,8 +1,86 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 50 · PARTIAL · Lean UNVERIFIED.** The five code-137 failures have source changes for a fresh bakkie run. At 126 edges and 39 incidences the new argument shows that every label of a passing long layer has at most two marks. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at n = 65. The order-free result and the two-small-vertex extension are written. The general problem and all four alternative layer tests remain open.
+**Tranche 51 · PARTIAL · Lean UNVERIFIED.** All three reported exit-137 modules have smaller decisions for a fresh bakkie run. The short-row alternative is excluded by an external enumeration. Its Lean proof remains open. The other three tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free result and the two-small-vertex extension are written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 49](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 49](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md#intervals-and-the-126-edge-floor)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 50](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 50](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-51) · [Checks](preprints/erdos151-h13/checks/README.md#four-pockets-and-the-order-22-minimum)
+
+## Tranche 51 (2026-12-27)
+
+On xanthe the clean worktree at `fdfe8334694f` fetched the draft branch and fast-forwarded to `5ca7af7bccf2`. Both intervening commits rebuilt PDFs on the coordinator side. No Lean invocation, build, installation or PDF rendering ran on xanthe.
+
+### The three reported memory kills
+
+The coordinator reported code 137 in three modules during the bakkie build of `MathProofs.Erdos151.Main` and `MathProofs.Erdos151.RamseyActive64` at `fdfe8334694f`. The cited logs are under `~/projects/math/verify-20261226m/` and `~/projects/math/verify-20261226n/`, especially `verify-20261226n/179.log`. The report was interim. The coordinator also reported that RamseyTightImages, RamseyTightFloors and RamseyBlock19E37 now build. No inference is made about later diagnostics.
+
+The first checkpoint `f4d5e2aa7` addresses all three failures by inspection, before adding any new module. The generator restricts only the first mask. Each part decides the screened tuple list and checks the corresponding numberings separately. Synchronous elaboration and `Between.join` retain the complete covers. Comparing each of the 19 multisets of records with `5ca7af7bccf2` gives equality, including multiplicities, targets and slots.
+
+| Module | Searches | Parts | Pair leaves | Numberings | Largest search | Largest part |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| RamseyCutTo44From15 | 7 | 18 | 328 | 180 | 392,723 | 199,697 |
+| RamseyCutTo51From15 | 7 | 48 | 160 | 72 | 1,668,627 | 199,988 |
+| RamseyCutTo52From16 | 5 | 27 | 337 | 333 | 750,434 | 199,901 |
+
+The last two columns count modeled pool comparisons, including final choices. The 93 new intervals bring `interval_work.py` to 1,957 intervals in 70 searches. All 135 upper-budget leaves still fail. Memory, time, exit codes and kernel acceptance of all three revised modules remain **UNVERIFIED**.
+
+### New results and the formal boundary
+
+* `fb32d6a56` and `53b3db113` add the [order-22 certificates](lean/MathProofs/Erdos151/RamseyExact22.lean), [classification and two-deletion bound](lean/MathProofs/Erdos151/RamseyTwentyTwo.lean). The replay checks 24 searches in 123 additional intervals, 100 pair leaves, four independent-set screens counted with multiplicity and six numberings. It finds no graph at 59 edges and maps every survivor at 60 to the example of §95. The maximum of four compatible rows on that example raises the cut floor to 61 after a deletion of degree at least five.
+* `b6bd91a37` gives the [rounded neighbor bound](lean/MathProofs/Erdos151/RamseyRounded.lean). At 126 edges it forces s + 2t + p ≤ 76. The source reduction drops from 1,570 to 1,559 scalar cases. `ab36c0c29` adds the [equality profiles](lean/MathProofs/Erdos151/RamseyExcessDegree.lean) at the three extreme excesses. The written argument in §§248–249 and its [arithmetic checks](preprints/erdos151-h13/checks/complementary_triples.py) remove another 33. The final block argument is outside Lean.
+* `c5c4de7c3` forces the [degree-seven cuts](lean/MathProofs/Erdos151/RamseyShortPockets.lean) and introduces [bound_from_pockets](lean/MathProofs/Erdos151/RamseyPocketTests.lean). At a short-row degree sum of 38, one such cut has at most 79 edges. At 39 the opposite-deletion argument in §252 forces an 80-edge cut with all six pair vertices in one independent seven if both cuts have at least 80 edges.
+* `3853b727a` and `03dfb5945` give the [external short-row exclusion](preprints/erdos151-h13/checks/short_pockets.py). Through 79 edges all 18 surviving records fail the seven-row test. At 80 edges all 47,431 remaining combinations under the extra independence requirement fail on the 22 outsiders. The opposite-deletion argument and the enumeration have no Lean certificate in this tranche.
+
+| Conditional hypothesis | Remaining scope |
+| --- | --- |
+| `PocketTest` | 126–130 edges, excluded externally only |
+| `MarkSums.SparseAfterRounding` | 484, 434, 332, 210, 99 scalar combinations. Written exclusions leave 461, 430, 326, 210, 99, totaling 1,526. |
+| `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with prior external exclusions |
+| `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed |
+
+These are necessary counts. Realizability is open. The written order-free argument is independent of all four tests.
+
+### Replays and static checks
+
+**43 Python invocations passed** on xanthe with Python 3.14.4, `-IB` and assertions enabled. All 37 tranche 50 commands ran, including `budget_rows.py --earlier` and the byte comparisons by `cut_families.py` and `packed_cuts.py`. Of the 35 earlier recorded stdout digests, 33 matched. The two changed interval reports include the three additional modules. The extra `six_rows.py` replay matched its earlier digest. Five new checks ran, including a byte comparison by `tight22.py`. The [checks record](preprints/erdos151-h13/checks/README.md#four-pockets-and-the-order-22-minimum) describes the methods. The earlier exact and packed replays still cover 2,987 numberings over 83 searches and 778 over 444 respectively.
+
+| Program | SHA-256 of stdout |
+| --- | --- |
+| `cut_screens.py` | `31d8d64fd8243500fbf1d162cbe59ce9eab496e7d13781ac7f95b7cfb1999e8d` |
+| `interval_work.py` | `a2dfca3d05da1691bd5a124970a60b1f29fca6d0e7c80b28fc59004197d36241` |
+| `tight22.py` | `ad6d9bf2e6286a49cc4803a74d94c1585f100229919643cdab4910e8c73d95f5` |
+| `replay22.py` | `ea06768117d0d687ea5c51ac57b8a3259120e12a14f6b7a8bd1d44363adbac12` |
+| `rounded.py` | `ea9521cd6e50fbed690d0feed9b039f0993dd1edee93e8bbce4d3892539367f4` |
+| `complementary_triples.py` | `486d5c9ef6b79aa7f796b9b1f2182b1bda8679e7a5ad4085946e6411968b5ea1` |
+| `short_pockets.py` | `e4e2144e45990a82cafbc8cc71a66a48e329b6477191b0728e061bb24d730b53` |
+
+The ten changed Lean sources and their imports cover 1,849 family modules. All 1,892 passed local import, cycle and source scans for `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by` and `extern`. The changed Lean delimiters balanced and the ten changed Python sources parsed. These are static checks.
+
+### Pending coordinator verification for tranche 51
+
+On bakkie use a fresh build in `lean/` at the project pins with the coordinator's 48 GiB per-process Lean limit (`-M 49152`). Isolate the three reported modules first. Keep the build logs, exit codes, timings and peak memory for each target. Use dependencies from the same fresh run. The original two targets cover 331 family modules. Adding TwentyTwo, PocketTests and ExcessDegree brings the union to 1,881 including every changed module. TwoCenters and ActiveExamples bring it to 1,886.
+
+```sh
+set -e
+export LEAN_NUM_THREADS=1
+lake build MathProofs.Erdos151.RamseyCutTo44From15
+lake build MathProofs.Erdos151.RamseyCutTo51From15
+lake build MathProofs.Erdos151.RamseyCutTo52From16
+lake build MathProofs.Erdos151.Main MathProofs.Erdos151.RamseyActive64
+lake build MathProofs.Erdos151.RamseyTwentyTwo
+lake build MathProofs.Erdos151.RamseyPocketTests
+lake build MathProofs.Erdos151.RamseyExcessDegree
+lake build MathProofs.Erdos151.RamseyTwoCenters MathProofs.Erdos151.RamseyActiveExamples
+```
+
+Repeat the [tranche 50 audit](#pending-coordinator-verification-for-tranche-50), source scans, `leanchecker -v` and `Lean.collectAxioms` for every declaration. Include `#print axioms` on `checked20_44_15_26`, `checked21_51_15_26`, `checked21_52_16_32`, `no22_59`, `covered22_60`, `floor22`, `tight22_spokes`, `FloorExamples.attained22`, `Thin.cut22_at_five`, `Thin.pair_five_cut`, `rounded126`, `equality126`, `equality127_128`, `Frozen.short_degree`, `Frozen.two_seven_cuts`, `Frozen.Rows.short_shape`, `PocketTest.reduce`, `SparseAfterRounding.reduce` and `Erdos151.bound_from_pockets`. Only `propext`, `Classical.choice` and `Quot.sound` are acceptable.
+
+### Tranche 51 manuscripts
+
+`fa6f57fcd` extends both sources through §255. The main manuscript has 126 page blocks, consecutive §§1–255, 31 tables with consistent column counts and seven references. The supplement has balanced environments and delimiters, with 25 references resolving among eleven labels. `bae96e49f` updates the proof map and check instructions. Both PDF builds and their layout and glyph checks await the coordinator. The PDFs in the tree still cover §241.
+
+| Coordinator PDF through §241 | Commit | Pages | SHA-256 |
+| --- | --- | ---: | --- |
+| active-transfers.pdf | `12459cf1c5b6` | 50 | `42e39333cddb8330ffe1bd5e17342a1822bfb54711af5f4b7174770fe5f79167` |
+| paper.pdf | `5ca7af7bccf2` | 119 | `8d4f81f006497f8050829a25d5510e40bec18251900fe169fb9f2e8d4e629aae` |
 
 ## Tranche 50 (2026-12-27)
 
