@@ -1,8 +1,9 @@
 import MathProofs.Erdos151.RamseySevenBlankTests
 import MathProofs.Erdos151.RamseyFortyOne
+import MathProofs.Erdos151.RamseyForty127
 
-/-! At the edge floor, remove the five- and six-blank cases of
-excess six at 41 incidences from the outstanding long-row test. -/
+/-! Remove two private counts at 126 edges and 41 incidences
+and again at 127 edges and 40 incidences. -/
 noncomputable section
 open Finset
 open scoped Classical
@@ -12,7 +13,8 @@ open Frozen
 
 def fortyOnePass (m t p s : ℕ) : Prop :=
   rowUnionPass m t p s ∧ (t = 7 → p ≤ 18) ∧
-    (m = 252 → s = 41 → ¬ ((t = 5 ∧ p = 23) ∨ (t = 6 ∧ p = 21)))
+    ((m = 252 ∧ s = 41) ∨ (m = 254 ∧ s = 40) →
+      ¬ ((t = 5 ∧ p = 23) ∨ (t = 6 ∧ p = 21)))
 
 def SparseAfterFortyOne : Prop := SparseWithMass fortyOnePass
 
@@ -24,8 +26,11 @@ theorem SparseAfterFortyOne.reduce (test : SparseAfterFortyOne) :
   | false => rfl
   | true =>
     have long (a) := (inv.1.1.1.1.1 a).1
-    exact ok.symm.trans (test X r out L inv pass contacts floor nine
-      ⟨previous.1,previous.2,TripleBlocks.forty_one long ok⟩)
+    refine ok.symm.trans (test X r out L inv pass contacts floor nine
+      ⟨previous.1,previous.2,?_⟩)
+    rintro (⟨m,s⟩|⟨m,s⟩)
+    · exact TripleBlocks.forty_one long ok m s
+    exact TripleBlocks.forty127 long ok m s
 
 end MarkSums
 open MarkSums
