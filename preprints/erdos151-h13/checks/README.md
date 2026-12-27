@@ -1,6 +1,6 @@
 # Independent finite checks
 
-Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques), the [tranche 45 checks](#two-low-degrees-and-vertex-restoration), the [tranche 46 checks](#cut-tables-and-block-restoration), the [tranche 47 checks](#screened-cuts-and-eight-blanks), the [tranche 48 checks](#walks-and-singleton-counts), the [tranche 49 checks](#degree-deficits-and-triple-contacts), the [tranche 50 checks](#intervals-and-the-126-edge-floor), the [tranche 51 checks](#four-pockets-and-the-order-22-minimum), the [tranche 52 checks](#numbering-batches-and-eight-blanks), the [tranche 53 checks](#opposite-cuts-and-forty-incidences) and the [tranche 54 checks](#adjacent-leaves-and-five-triples). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
+Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques), the [tranche 45 checks](#two-low-degrees-and-vertex-restoration), the [tranche 46 checks](#cut-tables-and-block-restoration), the [tranche 47 checks](#screened-cuts-and-eight-blanks), the [tranche 48 checks](#walks-and-singleton-counts), the [tranche 49 checks](#degree-deficits-and-triple-contacts), the [tranche 50 checks](#intervals-and-the-126-edge-floor), the [tranche 51 checks](#four-pockets-and-the-order-22-minimum), the [tranche 52 checks](#numbering-batches-and-eight-blanks), the [tranche 53 checks](#opposite-cuts-and-forty-incidences), the [tranche 54 checks](#adjacent-leaves-and-five-triples) and the [tranche 56 checks](#four-units-and-opposite-marks). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
@@ -664,3 +664,33 @@ For each excluded combination the program generates degree multisets separately 
 | 7 | 19 | 229 | 22 | 45 | 77 | 84 | 7 |
 
 All eight remaining profiles fail the internal weight bound. The script also checks the relaxed scalar argument directly. With A the gain, eliminating the degree-five count gives 5Q + 12z + 174 ≤ 3A + 19u. This bounds Q even before choosing degree profiles. The relaxed inequalities at seven blanks allow Q = 10, so the walk proof covers that value as well. Replaying the preceding restrictions leaves 1,519 scalar combinations in source, or 1,499 with the separate eight-blank exclusions. The [verification record](../../../VERIFY-179.md#tranche-54-2026-12-27) includes stdout hashes and pending Lean targets.
+
+## Four units and opposite marks
+
+Run these commands here with assertions enabled. The first two replay [§§282–289](../paper.md). The last three cover the earlier interval changes. All read the sources in place.
+
+```sh
+python3 -IB forty_slots.py
+python3 -IB four_units.py
+python3 -IB interval_work.py
+python3 -IB budget_rows.py
+python3 -IB budget_rows.py --earlier
+```
+
+[forty_slots.py](forty_slots.py) checks the original three cases with four, five or six blanks. It lists the graphs on four triples and the possible numbers of adjacent doubles, keeping the opposite-mark bounds at each vertex and at both ends of each edge. There are 540, 2,260 and 6,256 surviving records. At five blanks, twelve contacts force a matching on the triples. For six blanks the proof uses the two walk counts and the old exterior bound when no degree can be five. The intermediate census is 1,516 or 1,496 after the separate eight-blank test.
+
+A quad has five neighbors whose degrees total at most 126 − 93 = 33. They contribute at least **two** units missing below seven. The [Lean form of §228](../../../lean/MathProofs/Erdos151/RamseyFourDeficit.lean) doubles both sides, so its four corresponds to two missing units. Using two in the degree profiles keeps 268 one-quad profiles across the first three cases. Separate deletion of the quad excludes them. Two quads already exceed the deletion budget.
+
+[four_units.py](four_units.py) checks the full boundary independently of the first script's scalar comparisons. Both scripts share the degree-profile generator. The second checks the gain and cost at all fourteen vertex types, the exterior estimate at 30 degree splits and the crossing inequality at 21 splits. It evaluates the original sums for every even M through the ambient degree sum on the support, then tests the two projected bounds on w. At four and five blanks it uses the slot bounds directly.
+
+| Blanks | Private | One quad | Quad gap | Four triples | Weight floor | Q,b pairs | Four-triple gap |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 | 24 | 80 | 14 | 245 | 36 | 32 | 2 |
+| 5 | 22 | 95 | 14 | 291 | 50 | 32 | 1 |
+| 6 | 20 | 93 | 14 | 274 | 58 | 33 | 4 |
+| 7 | 18 | 74 | 12 | 215 | 58 | 34 | 1 |
+| 8 | 16 | 55 | 6 | 156 | 68 | 34 | 1 |
+
+The one-quad and four-triple columns count degree multisets by label size. Each gap is the minimum lower bound minus upper bound in the relaxed scalar comparison for that case. The checks remove five combinations from 1,519. One, (8,16,40) at 126 edges, was already excluded by [eight_private.py](eight_private.py). The two totals become 1,514 and 1,495. These are necessary conditions only.
+
+[interval_work.py](interval_work.py) independently replays 1,218 first-mask intervals across the 30 searches in RamseyBlock20E44. Of the 550 degree-four intervals none exceeds 250,000 modeled comparisons. Of the 668 degree-five intervals 32 exceed 250,000, each due to a single first mask. None of the 367 degree-four leaves passes and there are no degree-five leaves. Both modes of [budget_rows.py](budget_rows.py) reproduce the committed files. See the [verification record](../../../VERIFY-179.md#tranche-56-2026-12-27) for the distinction between modeled comparisons and the pending memory check.

@@ -2,6 +2,28 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 53](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 56 · PARTIAL · Lean UNVERIFIED
+
+The [new argument](../../preprints/erdos151-h13/paper.md) in §§282–289 concerns the long test. It excludes 2t + p = 32 when the degree sum is 252 and the incidence sum is 40. The unconditional kernel-checked K₄-free range at H(n) = 13 still begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs through §273 await rebuilding. See the [verification record](../../VERIFY-179.md#tranche-56-2026-12-27) for pending bakkie checks.
+
+### Four Lean hypotheses after tranche 56
+
+[RamseyFortySlots](../MathProofs/Erdos151/RamseyFortySlots.lean) gives `Erdos151.bound_from_forty_slots` for a K₄-free host of order at least 63 satisfying H13. All four hypotheses below and the general problem remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches in §255 with the three-pocket inequality supplied. |
+| 126–130, long | `MarkSums.SparseAfterSlots` | 1,514 scalar combinations in source, 1,495 with the external eight-blank exclusions. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Excluding four extra units of weight
+
+1. [RamseyMarkSlots](../MathProofs/Erdos151/RamseyMarkSlots.lean) sums the private group and positive neighbor counts over all marks absent from one label. [RamseyQuadSlots](../MathProofs/Erdos151/RamseyQuadSlots.lean) uses that sum on the two marks opposite a quad and the affine contact bound on its four marks. Deleting the quad then gives too little ordered weight.
+2. With four triples and two or three doubles, [RamseyTripleSlots](../MathProofs/Erdos151/RamseyTripleSlots.lean) bounds each triple's degree in the support. At twelve contacts every triple has three. Adjacent triples then use complementary marks, forcing a matching.
+3. For larger supports [RamseyFourMoments](../MathProofs/Erdos151/RamseyFourMoments.lean) counts walks between triples. [RamseyExteriorWalk](../MathProofs/Erdos151/RamseyExteriorWalk.lean) uses the actual degree at the end of each crossing edge. With M the internal degree sum on the u positive vertices and Q the sum of their degrees above five, it gives 6M ≤ 18 + 8u + uQ.
+4. [RamseyFourBudget](../MathProofs/Erdos151/RamseyFourBudget.lean) compares these bounds with the gain from restoration. `MarkSums.forty_slots` supplies the restriction to `SparseAfterSlots.reduce`. The [Python replays](../../preprints/erdos151-h13/checks/README.md#four-units-and-opposite-marks) check the arithmetic separately.
+
 ## Tranche 54 · PARTIAL · Lean UNVERIFIED
 
 The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The order-free argument and two-small-vertex extension remain written. The PDFs cover §273. The sources through §281 await coordinator builds. The [verification record](../../VERIFY-179.md#tranche-54-2026-12-27) identifies the earlier diagnostics and the targets for bakkie.

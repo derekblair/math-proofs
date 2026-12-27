@@ -1,8 +1,14 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 139 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 143 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 53](paper.pdf) · [Supplement PDF through tranche 53](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 54 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at n = 65. The written proof removes the order restriction. The [four conditional tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-54) and the general problem remain open in Lean. Both PDFs cover §273. The sources through §281 await coordinator builds.
+**Tranche 56 · PARTIAL · Lean UNVERIFIED.** At 126 edges and forty incidences the [new restriction](../../lean/MathProofs/Erdos151/RamseyFortySlots.lean) is 2t + p ≤ 31, where t counts blanks and p counts singleton labels. The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-56) and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 starts at 65. The written proof removes the order restriction. The PDFs cover §273. Both sources through §289 await coordinator builds.
+
+## Four triples and the marks opposite a vertex
+
+[Sections 282–289](paper.md) rule out all five pairs on the boundary 2t + p = 32. A four-mark vertex forces too many contacts on its own four rows. With only doubles and triples left, the marks opposite a triple give a bound for four or five blanks. For six through eight blanks, keeping the actual degrees on edges entering the positive support makes the walk counts incompatible with the required weight.
+
+The long test now retains **1,514** scalar combinations across 126–130 edges, or **1,495** with the external eight-blank exclusions. One of those exclusions overlaps the new result. The [checks](checks/README.md#four-units-and-opposite-marks) distinguish the first three cases from the full boundary. The [verification record](../../VERIFY-179.md#tranche-56-2026-12-27) covers both replays and the earlier Block20E44 partition. Earlier checkpoints follow.
 
 ## Counting leaves and bounding the weight at forty incidences
 
