@@ -799,7 +799,10 @@ def replacePrefix : Bool :=
 
 def levelCount (l : ℕ) : Bool :=
   let s := initial [(.pw,unary 6),(.work 20,enc 6 (l+1 : ℤ) ++ enc 6 (-9))]
-  check prepareLevels (prepareLevelCost 5 l) s (Function.update s (.work 36) (unary l))
+  let target := Function.update s (.work 36) (unary l)
+  match runObserved prepareLevels (prepareLevelCost 5 l) s with
+  | some (v, ticks) => ticks == prepareLevelTicks 5 l && observed.all (fun k => v k == target k)
+  | none => false
 
 /-- The compressed rank of [1,1] is four. Slot one gives column nine. -/
 def selected (p : ℕ) : Bool :=

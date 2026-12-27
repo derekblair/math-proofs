@@ -69,7 +69,7 @@ theorem copyActive_runs {X : Reg} (operand : X = a ∨ X = b)
 private theorem startCount_runs (l : ℕ) (tail : List Bool)
     (top : s (work 20) = enc (w+1) l ++ tail) (hw : s pw = unary (w+1))
     (h : CellScratch s) (ha : s aux = []) (ho : s one = []) (hc : s (work 36) = []) :
-    RunsLE startCount s (counting s w l 0) (12*w+24) := by
+    Runs startCount s (counting s w l 0) (12*w+24) := by
   have load := copyActive_runs (X := a) (.inl rfl) l tail top hw h.temp ha h.left
   have neg := negFlow_runs negateTarget (by decide) (w+1) l
     (s := s[a ↦ enc (w+1) l]) rfl h.dest h.saved
@@ -77,7 +77,7 @@ private theorem startCount_runs (l : ℕ) (tail : List Bool)
   rw [Function.update_idem,← h.left,Function.update_eq_self] at neg
   have unit := oneWord_runs (W := pw) (W' := tmp) (A := one) (by decide) w
     (s := s[total ↦ enc (w+1) (-(l:ℤ))]) hw h.temp ho
-  refine (load.seq (neg.seq unit)).le le_rfl |>.congr rfl ?_ (by omega)
+  refine (load.seq (neg.seq unit)).congr ?_ (by omega)
   rw [counting,unary_zero,← hc,Function.update_eq_self]
 
 private theorem peekOne (s : Store Reg) (w : ℕ) (h : s one = enc (w+1) 1) :
@@ -94,10 +94,14 @@ private theorem peekOne (s : Store Reg) (w : ℕ) (h : s one = enc (w+1) 1) :
 
 def countLevelCost (w l : ℕ) := (l+1)*(12*w+28)+1
 
+/-- All but the last iteration push one cell. The last drains the
+constant one word, and there is one more loop test. -/
+def countLevelTicks (w l : ℕ) := l*(11*w+24) + (12*w+26)
+
 private theorem countLevels_runs (h : CellScratch s) (ha : s aux = []) (ho : s one = [])
     (l j : ℕ) (small : (l:ℤ) < 2^w) :
-    RunsLE countLevels (counting s w (l+1) j)
-      (s[work 36 ↦ unary (j+l)][total ↦ enc (w+1) 0]) (countLevelCost w l) := by
+    Runs countLevels (counting s w (l+1) j)
+      (s[work 36 ↦ unary (j+l)][total ↦ enc (w+1) 0]) (countLevelTicks w l) := by
   have inc (i k : ℕ) :
       Runs (incrFlow alu one total tmp aux) (counting s w (i+1) k)
         (counting s w i k) (9*(w+1)+9) := by
@@ -127,12 +131,12 @@ private theorem countLevels_runs (h : CellScratch s) (ha : s aux = []) (ho : s o
       (neg_nonpos.mpr (by positivity)) (by positivity)
       (p := put (work 36) true) (q := dropAll one) (s := v) (t := z) (c := w+1+1)
       (by simp [v,counting,inspectCount]) h.saved (by simpa using dropOne)
-    have stop : RunsLE countLevels z z 1 := by
-      apply RunsLE.exit
+    have stop : Runs countLevels z z 1 := by
+      apply Runs.exit
       have e : z one = [] := ho
       simp [peekCode,execute,e] <;> rw [← e,Function.update_eq_self]
-    refine (RunsLE.again (peekOne (counting s w (0+1) j) w rfl) (((inc 0 j).seq test).le le_rfl) stop).mono ?_
-    simp only [countLevelCost,Nat.zero_add,Nat.one_mul]
+    refine (Runs.again (peekOne (counting s w (0+1) j) w rfl) ((inc 0 j).seq test) stop).congr rfl ?_
+    simp only [countLevelTicks,Nat.zero_mul,Nat.zero_add]
     omega
   | succ i ih =>
     let v := counting s w (i+1) j
@@ -149,31 +153,47 @@ private theorem countLevels_runs (h : CellScratch s) (ha : s aux = []) (ho : s o
       rfl h.saved (by rw [if_pos (decide_eq_true neg)]; exact push)
     have rest := ih (j+1) (by omega)
     rw [show j+1+i = j+(i+1) by omega] at rest
-    refine (RunsLE.again (peekOne (counting s w (i+1+1) j) w rfl) (((inc (i+1) j).seq test).le le_rfl) rest).mono ?_
-    unfold countLevelCost
-    rw [Nat.succ_mul (i+1)]
+    refine (Runs.again (peekOne (counting s w (i+1+1) j) w rfl) ((inc (i+1) j).seq test) rest).congr rfl ?_
+    unfold countLevelTicks
+    rw [Nat.succ_mul i]
     omega
 
 def prepareLevelCost (w l : ℕ) := 12*w+24 + (countLevelCost w l + (w+1+1))
 
-theorem prepareLevels_runs (l : ℕ) (tail : List Bool)
+def prepareLevelTicks (w l : ℕ) := 12*w+24 + (countLevelTicks w l + (w+1+1))
+
+theorem prepareLevelTicks_le (w l : ℕ) : prepareLevelTicks w l ≤ prepareLevelCost w l := by
+  have h := Nat.mul_le_mul_left l (show 11*w+24 ≤ 12*w+28 by omega)
+  unfold prepareLevelTicks countLevelTicks prepareLevelCost countLevelCost
+  rw [Nat.succ_mul l]
+  omega
+
+theorem prepareLevels_exact (l : ℕ) (tail : List Bool)
     (top : s (work 20) = enc (w+1) (↑(l+1 : ℕ)) ++ tail)
     (small : (l:ℤ) < 2^w) (hw : s pw = unary (w+1))
     (h : CellScratch s) (ha : s aux = []) (ho : s one = [])
     (hc : s (work 36) = []) (hz : s (work 37) = []) :
-    RunsLE prepareLevels s (s[work 36 ↦ unary l][work 37 ↦ []]) (prepareLevelCost w l) := by
+    Runs prepareLevels s (s[work 36 ↦ unary l][work 37 ↦ []]) (prepareLevelTicks w l) := by
   have start := startCount_runs (l+1) tail top hw h ha ho hc
   have count := countLevels_runs h ha ho l 0 small
   rw [Nat.zero_add] at count
   let v := s[work 36 ↦ unary l][total ↦ enc (w+1) 0]
   have stop := dropAll_eq (A := total) (s := v) (enc (w+1) 0) rfl
   rw [enc_length] at stop
-  refine (start.seq (count.seq (stop.le le_rfl))).congr rfl ?_ le_rfl
+  refine (start.seq (count.seq stop)).congr ?_ rfl
   funext q
   by_cases he : q = work 37
   · subst q; exact hz
   by_cases he' : q = total
   · subst q; exact h.dest.symm
   simp [v,Function.update_apply,he,he']
+
+theorem prepareLevels_runs (l : ℕ) (tail : List Bool)
+    (top : s (work 20) = enc (w+1) (↑(l+1 : ℕ)) ++ tail)
+    (small : (l:ℤ) < 2^w) (hw : s pw = unary (w+1))
+    (h : CellScratch s) (ha : s aux = []) (ho : s one = [])
+    (hc : s (work 36) = []) (hz : s (work 37) = []) :
+    RunsLE prepareLevels s (s[work 36 ↦ unary l][work 37 ↦ []]) (prepareLevelCost w l) :=
+  (prepareLevels_exact l tail top small hw h ha ho hc hz).le (prepareLevelTicks_le w l)
 
 end HasseCounting.Stack.SampleSweep

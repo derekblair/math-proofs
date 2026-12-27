@@ -92,7 +92,7 @@ SOURCES = {
     "SweepTime": "sweepCharge", "SweepGrowth": "sweepError",
     "RootSetup": "rootCharge", "ProductionGrowth": "setupError",
     "SuccessorDivide": "finishCellCost", "SuccessorBlock": "emitCost",
-    "LevelCount": "countLevelCost prepareLevelCost", "DiscardBank": "discardCost",
+    "LevelCount": "countLevelCost prepareLevelCost countLevelTicks prepareLevelTicks", "DiscardBank": "discardCost",
     "BankSweep": "sweepTime", "CloseLevel": "releaseCost", "OperandTime": "operandCap",
     "ResumeOffsets": "digitCost testCost offsetScanCost", "OffsetTraversal": "offsetCharge",
     "ResumeShift": "traversalCost", "SignedOffsets": "shiftCost", "ShiftSweep": "callTime",

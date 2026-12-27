@@ -213,6 +213,7 @@ import HasseIndependentRoots
 import HasseCensusClock
 import HasseGridDrains
 import HasseGridVisits
+import HasseUnitTargets
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -314,7 +315,7 @@ open Lean
     `HasseRecordClock, `HasseRecordResume, `HasseSweepTime, `HasseSweepGrowth,
     `HassePointClock, `HasseProductionTime, `HasseRootSetup, `HasseRootClock, `HasseProductionGrowth,
     `HasseFlowSupport, `HasseGridClock, `HasseIndependentRoots, `HasseCensusClock,
-    `HasseGridDrains, `HasseGridVisits]
+    `HasseGridDrains, `HasseGridVisits, `HasseUnitTargets]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1942,6 +1943,8 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.sampleDivide_runs
 #print axioms HasseCounting.Stack.SampleSweep.CellScratch.clear
 #print axioms HasseCounting.Stack.SampleSweep.copyActive_runs
+#print axioms HasseCounting.Stack.SampleSweep.prepareLevelTicks_le
+#print axioms HasseCounting.Stack.SampleSweep.prepareLevels_exact
 #print axioms HasseCounting.Stack.SampleSweep.prepareLevels_runs
 #print axioms HasseCounting.Stack.SampleSweep.discardBank_runs
 #print axioms HasseCounting.Stack.SampleSweep.discardScalar_runs
@@ -2443,6 +2446,9 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.pairedFlow_runs
 #print axioms HasseCounting.Stack.SampleSweep.pairedLevels_degree
 #print axioms HasseCounting.Stack.SampleSweep.pairedLevels_prim
+#print axioms HasseCounting.Stack.SampleSweep.BankReach.target_le
+#print axioms HasseCounting.Stack.SampleSweep.unitTarget
+#print axioms HasseCounting.Stack.SampleSweep.pairedFinish_unit
 #print axioms HasseCounting.Stack.SampleSweep.pairedFinish_runs
 #print axioms HasseCounting.Stack.SampleSweep.pairedRecursive
 #print axioms HasseCounting.Stack.SampleSweep.pairedSample
