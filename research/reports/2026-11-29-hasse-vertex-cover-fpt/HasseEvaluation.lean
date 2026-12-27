@@ -50,7 +50,7 @@ theorem lagrangeFlow_runs_of (l : Lag K)
     (hempty : ∀ x : Lagrange.Reg,
       x ∉ HasseCounting.Stack.Lagrange.Reg.input → s (l x) = [])
     (hwd' : s wd = unary w) (hout' : s out = []) :
-    Runs (lagrangeFlow l wd out) s
+    FinalDrain (l Lagrange.Reg.kn) k (lagrangeFlow l wd out) s
       (s[l HasseCounting.Stack.Lagrange.Reg.cnt ↦ []][l HasseCounting.Stack.Lagrange.Reg.tab ↦ []]
         [l HasseCounting.Stack.Lagrange.Reg.den ↦ []][l HasseCounting.Stack.Lagrange.Reg.pw ↦ []]
         [out ↦ enc w v])
@@ -274,7 +274,7 @@ theorem pointsOf_split (e : EvalStage K r ρ l Wd Out) (I : Input) (j : ℕ)
     ∃ s, Evaluated r ρ l I j Wd Out (interpWidth I.n) b (e.points I) (e.nums I j)
         (e.den I j) (e.count I) (e.pwidth I) s ∧
       RunsLE e.flow (gridded r ρ I j Wd (interpWidth I.n) b) s (e.cost I) ∧
-      Runs (lagrangeFlow l Wd Out) s
+      FinalDrain (l Lagrange.Reg.kn) (e.count I) (lagrangeFlow l Wd Out) s
         ((Cons.staged r I j Wd (interpWidth I.n) b)
           [Out ↦ enc (interpWidth I.n) (Cons.interpNat (order I j))]) (e.reconstruction I j) := by
   have hWp : 1 ≤ e.pwidth I := le_trans (interpWidth_pos I.n) (e.hwidth I)
@@ -399,7 +399,7 @@ theorem pointsOf_clock (e : EvalStage K r ρ l Wd Out) (I : Input) (j : ℕ)
   obtain ⟨_, _, ⟨u, hu, prefixRun⟩, post⟩ := pointsOf_split e I j hj hv b hb hOut
   have hWp := (interpWidth_pos I.n).trans (e.hwidth I)
   simp only [EvalStage.reconstruction] at post
-  refine ⟨_, ?_, ?_, prefixRun.seq post⟩
+  refine ⟨_, ?_, ?_, prefixRun.seq post.run⟩
   · exact (lagrangeTicks_lower _ _ _ _ _).trans (Nat.le_add_left _ _)
   · exact Nat.add_le_add hu (lagrangeTicks_le _ _ _ _ _ hWp)
 

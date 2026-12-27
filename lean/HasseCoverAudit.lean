@@ -301,6 +301,7 @@ import HasseEdgeCancellation
 import HasseEdgeOutputs
 import HasseGridGeometric
 import HasseEdgeSlices
+import HasseFinalDrain
 import HasseEdgeLiteral
 import HasseEdgeExact
 import HasseEdgePacked
@@ -392,7 +393,7 @@ open Lean
     `HasseGridFilter, `HasseGridTables, `HasseGridLayout,
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
-    `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
+    `HasseFinalDrain, `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
     `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames, `HasseSeededSolver, `HasseBankSweep, `HasseTupleFrames, `HasseShiftSweep, `HasseRootCount, `HasseActiveFrames, `HasseSlotLoop, `HasseChildSchedule, `HasseRootReturn, `HasseSuspendedSolver, `HasseActiveRoute, `HasseDimensionRoute, `HasseZeroChain, `HasseContinuation, `HasseRecursiveCall, `HasseScalarReturn, `HasseReturnInduction, `HasseCellBank, `HasseCellIndex, `HasseSlotReturn, `HasseSlotTraversal, `HasseRankedCells, `HasseResumeOffsets, `HasseOffsetTraversal, `HasseResumeShift, `HasseInitialBank, `HasseBankOrder, `HasseBankFrame, `HasseBankReturn, `HasseBankRoot, `HasseOffsetRank, `HasseOffsetRead, `HasseSuccessorBlock, `HasseSuccessorBank, `HassePositiveSolver,
     `HasseBankReady, `HasseSampleDet, `HasseSuccessorDivide, `HasseReplaceBank,
     `HasseLevelLoop, `HasseLevelCell, `HasseSampleDivide, `HasseLevelCount,
@@ -1824,6 +1825,9 @@ open Lean
 #print axioms HasseCounting.Stack.Lagrange.Lag.outerStore_ne
 #print axioms HasseCounting.Stack.Lagrange.Lag.outer_runs
 #print axioms HasseCounting.Stack.Lagrange.Lag.setup_runs
+#print axioms HasseCounting.Stack.FinalDrain.start
+#print axioms HasseCounting.Stack.FinalDrain.prepend
+#print axioms HasseCounting.Stack.FinalDrain.congr
 #print axioms HasseCounting.Stack.Lagrange.Lag.cleanup_runs
 #print axioms HasseCounting.Stack.Lagrange.Lag.divUnit
 #print axioms HasseCounting.Stack.Lagrange.lagDivCost_le
@@ -3057,6 +3061,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.suffixTicks
 #print axioms HasseCounting.Stack.SampleSweep.Segment.observeRecords
 #print axioms HasseCounting.Stack.SampleSweep.Segment.recordDuration
+#print axioms HasseCounting.Stack.SampleSweep.Segment.record_drain
 #print axioms HasseCounting.Stack.SampleSweep.Segment.record_split
 #print axioms HasseCounting.Stack.SampleSweep.Segment.record_reaches
 #print axioms HasseCounting.Stack.SampleSweep.Segment.observeRecords_spec

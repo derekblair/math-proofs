@@ -1,6 +1,7 @@
 import HassePairs
 import HasseTableFlow
 import HasseGridSize
+import HasseFinalDrain
 
 /-! The Lagrange stage of a points stage. The evaluation leaves the interpolation
 values at the retained grid points as integer pairs with a common denominator: a record
@@ -1501,7 +1502,7 @@ theorem Lag.cleanup_runs (l : Lag K) (hl : Function.Injective l) {Wp k : ℕ} {t
     (hcnt : s (l .cnt) = unary k) (htab : s (l .tab) = (lagRecords Wp t a k).flatten)
     (hden : s (l .den) = enc Wp c) (hpw : s (l .pw) = unary Wp) (hqw : s (l .qw) = unary (Wp-1))
     (hwid : s (l .wid) = unary (2*Wp)) (hkn : s (l .kn) = unary k) :
-    Runs (l.cleanup) s
+    FinalDrain (l .kn) k l.cleanup s
       (s[(l .cnt) ↦ []][(l .tab) ↦ []][(l .den) ↦ []][(l .pw) ↦ []][(l .qw) ↦ []][(l .wid) ↦ []]
         [(l .kn) ↦ []]) (lagCleanupCost k Wp) := by
   have hne := Lag.ne_all hl
@@ -1538,14 +1539,10 @@ theorem Lag.cleanup_runs (l : Lag K) (hl : Function.Injective l) {Wp k : ℕ} {t
     (dropAll_eq (A := (l .wid)) (unary (2*Wp))
       (s := s[(l .cnt) ↦ []][(l .tab) ↦ []][(l .den) ↦ []][(l .pw) ↦ []][(l .qw) ↦ []])
       (by simp [*])).congr rfl (by simp)
-  have c7 : Runs (dropAll (l .kn))
-      (s[(l .cnt) ↦ []][(l .tab) ↦ []][(l .den) ↦ []][(l .pw) ↦ []][(l .qw) ↦ []][(l .wid) ↦ []])
-      (s[(l .cnt) ↦ []][(l .tab) ↦ []][(l .den) ↦ []][(l .pw) ↦ []][(l .qw) ↦ []][(l .wid) ↦ []][(l .kn) ↦ []])
-      (k+1) :=
-    (dropAll_eq (A := (l .kn)) (unary k)
-      (s := s[(l .cnt) ↦ []][(l .tab) ↦ []][(l .den) ↦ []][(l .pw) ↦ []][(l .qw) ↦ []][(l .wid) ↦ []])
-      (by simp [*])).congr rfl (by simp)
-  exact (c1.seq (c2.seq (c3.seq (c4.seq (c5.seq (c6.seq c7)))))).congr
+  have c7 := FinalDrain.start (A := l .kn) (k := k)
+    (s := s[(l .cnt) ↦ []][(l .tab) ↦ []][(l .den) ↦ []][(l .pw) ↦ []][(l .qw) ↦ []][(l .wid) ↦ []])
+    (by simp [*])
+  exact ((((((c7.prepend c6).prepend c5).prepend c4).prepend c3).prepend c2).prepend c1).congr
     (by funext k; chain_at k [(l .cnt), (l .tab), (l .den), (l .pw), (l .qw), (l .wid), (l .kn)])
     (by unfold lagCleanupCost; omega)
 
@@ -1602,7 +1599,7 @@ theorem Lag.finish_runs (l : Lag K) (hl : Function.Injective l) {Wp k w : ℕ} (
     (hcnt : s (l .cnt) = unary k) (htab : s (l .tab) = (lagRecords Wp t a k).flatten)
     (hden : s (l .den) = enc Wp c) (hpw : s (l .pw) = unary Wp) (hqw : s (l .qw) = unary (Wp-1))
     (hwid : s (l .wid) = unary (2*Wp)) (hkn : s (l .kn) = unary k) :
-    Runs (l.finish wd out) s
+    FinalDrain (l .kn) k (l.finish wd out) s
       (s[(l .an) ↦ []][(l .ad) ↦ []][(l .q) ↦ []][(l .vo) ↦ []][out ↦ enc w v]
         [(l .cnt) ↦ []][(l .tab) ↦ []][(l .den) ↦ []][(l .pw) ↦ []][(l .qw) ↦ []][(l .wid) ↦ []]
         [(l .kn) ↦ []]) (finishTicks k Wp w (decide (N < 0)) (decide (D < 0))) := by
@@ -1672,7 +1669,8 @@ theorem Lag.finish_runs (l : Lag K) (hl : Function.Injective l) {Wp k w : ℕ} (
   have c5 := l.cleanup_runs hl (Wp := Wp) (k := k) (t := t) (a := a) (c := c)
     (s := s[(l .an) ↦ []][(l .ad) ↦ []][(l .q) ↦ []][(l .vo) ↦ []][out ↦ enc w v])
     (by simp [*]) (by simp [*]) (by simp [*]) (by simp [*]) (by simp [*]) (by simp [*]) (by simp [*])
-  exact (c1.seq (c2.seq (c3.seq (c4.seq c5)))).congr rfl (by unfold finishTicks; omega)
+  exact ((((c5.prepend c4).prepend c3).prepend c2).prepend c1).congr rfl
+    (by unfold finishTicks; omega)
 
 /-! #### The stage -/
 
@@ -1741,7 +1739,7 @@ theorem lagrangeFlow_exact (l : Lag K) (hl : Function.Injective l) {Wp k w : ℕ
     (hden : s (l .den) = enc Wp c) (hpw : s (l .pw) = unary Wp)
     (hempty : ∀ x : Reg, x ∉ Reg.input → s (l x) = [])
     (hwd' : s wd = unary w) (hout' : s out = []) :
-    Runs (lagrangeFlow l wd out) s
+    FinalDrain (l .kn) k (lagrangeFlow l wd out) s
       (s[(l .cnt) ↦ []][(l .tab) ↦ []][(l .den) ↦ []][(l .pw) ↦ []][out ↦ enc w v])
         (lagrangeTicks k Wp w (decide (lagAccN t a c k k < 0)) (decide (lagAccD t a c k k < 0))) := by
   have hu' := Lag.update_ne' hl
@@ -1791,7 +1789,7 @@ theorem lagrangeFlow_exact (l : Lag K) (hl : Function.Injective l) {Wp k w : ℕ
     (hden := by simp [*]) (hpw := by simp [*]) (hqw := by simp [*]) (hwid := by simp [*])
     (hkn := by simp [*])
   have hout' : ∀ x : Reg, out ≠ (l x) := fun x e => hout x e.symm
-  refine (c0.seq (c1.seq c2)).congr ?_ rfl
+  refine ((c2.prepend c1).prepend c0).congr ?_ rfl
   funext k
   chain_at k [(l .qw), (l .an), (l .ad), (l .kn), (l .wid), (l .cnt), (l .tab), (l .den), (l .pw), out,
     (l .q), (l .vo)]
@@ -1810,7 +1808,7 @@ theorem lagrangeFlow_runs (l : Lag K) (hl : Function.Injective l) {Wp k w : ℕ}
     RunsLE (lagrangeFlow l wd out) s
       (s[(l .cnt) ↦ []][(l .tab) ↦ []][(l .den) ↦ []][(l .pw) ↦ []][out ↦ enc w v]) (lagrangeCost k Wp w) :=
   (lagrangeFlow_exact l hl hWp hw hv hD hv0 hvw hNo hDo hwd hout hcnt htab hden hpw
-    hempty hwd' hout').le (lagrangeTicks_le _ _ _ _ _ hWp)
+    hempty hwd' hout').run.le (lagrangeTicks_le _ _ _ _ _ hWp)
 
 end Flows
 

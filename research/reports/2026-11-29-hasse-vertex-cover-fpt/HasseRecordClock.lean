@@ -19,9 +19,10 @@ def suffixTicks (I : Input) := reconstructionTicks (Exec.core I).length I.n
 
 /-- The grid test and mounted solver finish before the first width
 copy in the Lagrange routine. Keep the actual store between them. -/
-theorem record_split (I : Input) (d : Cut) (valid : Valid I d) :
+theorem record_drain (I : Input) (d : Cut) (valid : Valid I d) :
     ∃ t s, Runs recordFlow (before I d) s t ∧
-      Runs reconstruct s (afterCall I d) (suffixTicks I) := by
+      FinalDrain (lag .kn) (Reader.retained I).length reconstruct s (afterCall I d)
+        (suffixTicks I) := by
   have clear : ∀ x ∈ scratch, parked I d x = [] := by
     intro x hx
     rcases (scratch_mem x).mp hx with ⟨u, _, rfl⟩ | ⟨u, rfl⟩ | ⟨u, rfl⟩ <;> rfl
@@ -38,6 +39,12 @@ theorem record_split (I : Input) (d : Cut) (valid : Valid I d) :
   refine ⟨g+u, s, grid.seq build, ?_⟩
   rw [afterCall, resultWord, value]
   exact finish
+
+theorem record_split (I : Input) (d : Cut) (valid : Valid I d) :
+    ∃ t s, Runs recordFlow (before I d) s t ∧
+      Runs reconstruct s (afterCall I d) (suffixTicks I) := by
+  obtain ⟨t, s, front, back⟩ := record_drain I d valid
+  exact ⟨t, s, front, back.run⟩
 
 theorem record_reaches (I : Input) (d : Cut) (valid : Valid I d) :
     Reaches (Replay.flowTrial recordFlow (callCells I d)) := by
