@@ -22,6 +22,7 @@ def contacts():
                 load = max(0, 6+a+b-8)
                 assert paid >= max(36, 12+2*(p-a-b))
                 costs.append(paid+load)
+        assert len(costs) == (150 if p == 17 else 135)
         assert min(costs) == 22+p
         base = 2*(520+9*6-14*39)-8*6
         assert base == 8
@@ -116,6 +117,8 @@ def direct(e, t, p, s):
 
 def census():
     before, after, external = [], [], []
+    left39 = {(t, p) for t, lo, hi in [(3, 23, 24), (4, 21, 24), (5, 19, 22)]
+              for p in range(lo, hi+1)}
     for e in range(126, 131):
         old = set()
         for t, p, s in after_floor39(e):
@@ -130,6 +133,7 @@ def census():
         new = {r for r in old if r[0] < 6 or r[2] >= 40}
         assert old-new == ({(6, 17, 39), (6, 18, 39)} if e > 126 else set())
         assert new == {r for r in triples(e) if direct(e, *r)}
+        assert {(t, p) for t, p, s in new if s == 39} == (left39 if e > 126 else set())
         before.append(len(old))
         after.append(len(new))
         external.append(sum(t != 8 or p < 15 or (p == 15 and s >= 42) for t, p, s in new))
