@@ -39,11 +39,15 @@ all vertex pairs, the drafts count gates for ordering the introduced
 edges and packing the inputs. A further draft reads a bit list of
 raw rows and local actions. It constructs every register reference,
 binary instruction and selector, with bounds on the bits read and
-the additional gates. A new draft generates this list from a tree
+the additional gates. A draft generates this list from a tree
 of slot operations. It reads that tree and the untagged pair fields
 from one bit string. It counts the extra key and endpoint gates,
 the input and temporary transfers, and separately the candidate
-visits for local transitions.
+visits for local transitions. A further draft assigns the slots
+from vertex words and bounds the sum of the measured costs and
+the number of visits by one polynomial in the input length and
+precision times $2^{O((t+1)\log(t+2))}$. The bit cost of a visit
+remains open.
 The formalization is partial and the drafts are
 \textbf{unverified}. Compilation, axiom
 checks and kernel replay are pending. The full bit-time bound
@@ -1301,6 +1305,13 @@ One can keep the class labels throughout. Recursively prepend the
 left head, the right head or their tagged pair, consuming exactly the
 heads used. The three first tags are disjoint. Induction gives every
 labelled chain with the two prescribed restrictions exactly once.
+For each such chain $u$ let $w(u)$ be its visible path and $h(u)$
+the number of deleted steps. For the target path $w$ the guarded
+contribution is $(-1)^{h(u)}z$ if $w(u)=w$, and zero otherwise.
+In either case it equals $(-1)^{h(u)}F(w(u))$ for the singleton
+test $F$. This equality holds at each position before summing.
+Two different chains with identical marked paths still give two
+terms, even when the labels repeat.
 Now tag each pinned class with its numeric value in the branch code.
 Erase free classes from each step and drop empty steps. The two
 numeric restrictions and the sequence of visible directions determine
@@ -2426,11 +2437,81 @@ the total additional charge for either walk is at most
 \]
 On reference encodings the program, inputs and masks agree with
 the previous solver. The candidate allowance is separately at most
-$D2^A$ visits, counting even codes discarded by filtering. A visit
-has no proved bit cost here. Slot assignment, generating and ordering
-codes, trial tests, forest scans and compression, constructing local
-values and constant banks, and control, storage and wire access
-still require time bounds in Lean.
+$D2^A$ visits, counting even codes discarded by filtering.
+
+\paragraph{Assigning slots from vertex words (unverified Lean draft).}
+Keep the five dimensions and the dense records. In the preorder
+prefix give the vertex word after each vertex marker and the two
+original words after each edge marker. Supply no slots or bags.
+Reading the tree takes at most $D(2+2v_*)$ bits since $v_*\ge1$.
+The next unread bit starts the dense records.
+
+Start at the empty root with $b$ slots, each holding a live bit and
+a vertex word. At each bag every vertex has its own live slot with
+its exact word, and there are no other live slots. A lookup tests
+word equality and the live bit at every position. A vacancy test
+complements the live bit. Scan backwards, switching the entire
+$b$-bit address to the current unit vector on each hit. The smallest
+hit wins. For an update use each address bit to switch its slot
+between the old and broadcast contents. With free wiring the costs
+of lookup, vacancy search and update are respectively
+\[
+ F=b(2v_*+2+3b),\qquad H_0=b(1+3b),\qquad U=3b(v_*+1).
+\]
+
+Descending through a vertex introduction, look up the vertex and
+clear its slot. It is absent from the child bag. Descending through
+a forget, the child contains one more vertex, so the width bound
+ensures a vacancy. Fill the first vacancy with that vertex, exactly
+as in the reference schedule. An edge uses two lookups and preserves
+the original order. Both join children inherit the same array.
+These rules preserve the bag invariant by induction, even when a
+vacancy lies below a live slot. Scan each address to its first one,
+writing one per preceding zero and a terminating zero. This produces
+precisely the unary fields of the slotted tree.
+
+The additional charge over the slotted walk is at most
+\[
+ D(2+2v_*)+D\max\{2F,F+U\}+2bD+D(2+2b+2v_*).
+\]
+The four terms count tree reads, gates, address probes and writes
+of the slotted prefix. The earlier reader already charges for that
+prefix and the dense records. Every appended suffix survives. On
+valid encodings the resulting program gives the same optimum,
+histogram and inverse maps under the preceding hypotheses.
+
+\paragraph{One bound for the measured work (unverified Lean draft).}
+Let $L$ be the length of this unslotted string including dense
+records, $R=L+B+2$, and $\ell=\lfloor\log_2(b+1)\rfloor$.
+For an initial solve and either full walk, sum the measured gates,
+transfers and probes, and charge one unit per candidate visit.
+There is a single natural number $k$, independent of all five
+dimensions and of the graph, for which this sum is at most
+\[
+ R^k\,2^{(k+270)b(\ell+1)}.
+\]
+Indeed put $S_0=t+B+D+q+m+2$. Constants and dimensions are
+bounded by fixed powers of $S_0$. Products add degrees, sums need
+at most one more than the larger degree, and taking a binary
+logarithm with value zero at zero never increases a bound.
+Use the quadratic formulas for the interpreter at $3D$ instructions
+after extracting $2^{2A}$. The key and selector bounds have the
+same factor. Description transfers, linking and visits need only
+$2^A$, and the slot computation needs neither factor. Applying the
+degree rules to the sum of the two directional bounds therefore
+gives $S_0^k2^{2A}$ for each direction.
+
+Every node has a marker and the pair records include the diagonal
+and all introduced edges. Since each record has at least two bits,
+$D+q+m\le L$. Thus $S_0\le R2^b$. Finally
+\[
+ 2A=(74b+10)\ell+236b+34 \le 270b(\ell+1)
+\]
+for $b\ge1$, giving the claim. This estimate still assigns a unit
+to a whole visit. Generating and ordering codes, testing branches,
+scanning and compressing forests, producing signs, local values
+and constant banks, and implementing control, storage and wire
+access still need bit-time bounds in Lean.
 
 \paragraph{Bit implementation on a supplied decomposition (written only).}
 Let $N$ be the binary input length including the explicit graph,
@@ -2742,6 +2823,16 @@ across the same fixtures. It generated 2,042 raw rows, of which
 the local trial and forest routines and checks generation and
 assembly on these inputs only.
 
+A labelled merge check compared 18,555 hits and 103,830 misses
+before summing, including 2,674 repeated marked paths beyond their
+first occurrences. A slot allocation replay used 166 combinations
+of trees and widths. It translated 14,116 tree bits into 15,184
+slotted bits, with 5,732 address probes and 319,420 gates. The
+outputs matched the reference schedule and every suffix survived.
+The tests included 60 allocations below an occupied slot. These
+finite checks share the merge generator or tree normalization
+with the corresponding reference.
+
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
 given per-matching cancellation. Exact conditioned counts give an
@@ -2761,7 +2852,8 @@ are unverified drafts, as are the schedule-wide incidence maps and
 the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
-and binary evaluation and indexing bounds.
+slot allocation, binary evaluation and indexing bounds, and the
+combined estimate for the measured operations.
 A uniform bit-time proof, construction of a nice
 decomposition from a general decomposition and generation of random
 bits remain open in Lean.
