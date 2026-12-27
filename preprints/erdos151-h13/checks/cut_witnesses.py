@@ -103,7 +103,7 @@ def workloads(sets, k, d, t, *, upper=False, grow=False):
     """
     masks = [a for group in sets for a in group]
     if grow:
-        # Maximal rows coincide with the k-sets on the eleven inputs.
+        # Certify that every maximal row on this input has size k.
         assert all(any(x & a == a for x in sets[k]) for a in masks)
         masks = sets[k]
     masks = sorted(masks, key=lambda x: (0 if grow else x.bit_count(), x))

@@ -94,6 +94,7 @@ def replay(g, k, d, t, mode, parts):
     # Process the first masks in numerical order, using the entire row pool
     # for each subsequent choice regardless of interval boundaries.
     cost = [0]*len(parts)
+    peak = [0]*len(parts)
     j = 0
     for i, a in sorted(enumerate(rows), key=lambda pair: pair[1]):
         while parts[j][1] and a >= parts[j][1]:
@@ -101,26 +102,38 @@ def replay(g, k, d, t, mode, parts):
         assert parts[j][0] <= a
         if d*sizes[i] <= t and (mode or t-sizes[i] <= (d-1)*k):
             chosen[0] = a
-            cost[j] += len(rows) + visit(onward[i], d-1, t-sizes[i])
+            work = len(rows) + visit(onward[i], d-1, t-sizes[i])
+            cost[j] += work
+            peak[j] = max(peak[j], work)
     assert not kept
+    if len(g) == 20 and mode:
+        limit = 200_000 if mode == 'true' else 250_000
+        assert all(0 < total <= limit or total == single > limit
+                   for total, single in zip(cost, peak))
     return cost, leaves, kept
 
 
 def main():
-    sources = '\n'.join((FAMILY/f'Ramsey{module}.lean').read_text()
-                        for module in ('TightOrders', 'CutFive', 'PackFirst'))
+    inputs = ['TightOrders', 'CutFive', 'PackFirst'] + [f'RowBatch{i:02}' for i in range(9)]
+    sources = '\n'.join((FAMILY/f'Ramsey{module}.lean').read_text() for module in inputs)
     graphs = {name: tuple(literal_eval(raw)) for name, raw in re.findall(
-        r'def ((?:tight|graph|mask)[\d_]+) : List ℕ :=\s*(\[[\d, ]+\])', sources)}
+        r'def ((?:tight|graph|mask|core)[\d_]+) : List ℕ :=\s*(\[[\d, ]+\])', sources)}
     print('module searches intervals peak_search peak_interval pair_leaves')
     for module, count in [('TightFloors', 4), ('TightRows', 4), ('TightImages', 1),
                           ('CutTo44From15', 7), ('CutTo51From15', 7), ('CutTo52From14', 2),
-                          ('CutTo52From15', 7), ('CutTo52From16', 5), ('Block19E37', 33)]:
+                          ('CutTo52From15', 7), ('CutTo52From16', 5), ('Block19E37', 33),
+                          ('Block20E44', 30)]:
         jobs = partitions((FAMILY/f'Ramsey{module}.lean').read_text())
         assert len(jobs) == count
         totals, intervals = [], []
         leaves = survivors = 0
+        by_degree = defaultdict(list)
         for (g, k, d, t, mode), parts in sorted(jobs.items()):
             costs, n, passed = replay(graphs[g], k, d, t, mode, parts)
+            if module == 'Block20E44':
+                assert (k, d, t) in {(6, 4, 16), (6, 5, 23)}
+                assert len(graphs[g]) == 20 and sum(x.bit_count() for x in graphs[g]) == 88
+                by_degree[d].append((g, mode, costs, n))
             totals.append(sum(costs))
             intervals.extend(costs)
             leaves += n
@@ -132,6 +145,16 @@ def main():
         if module == 'Block19E37':
             assert (leaves, survivors) == (135, 0)
             print('Block19E37 survivors', survivors)
+        if module == 'Block20E44':
+            for d, expected in [(4, 367), (5, 0)]:
+                rows = by_degree[d]
+                assert [g for g, _, _, _ in rows] == [f'core{i:02}' for i in range(15)]
+                assert sum(mode == 'true' for _, mode, _, _ in rows) == (3 if d == 5 else 0)
+                assert sum(n for _, _, _, n in rows) == expected
+                work = [w for _, _, costs, _ in rows for w in costs]
+                print(module, 'degree', d, 'intervals', len(work), 'peak', max(work),
+                      'over target', sum(w > 250_000 for w in work), 'leaves', expected)
+            assert not survivors
 
 
 if __name__ == '__main__':
