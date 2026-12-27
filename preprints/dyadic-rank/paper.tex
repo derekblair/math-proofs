@@ -7555,4 +7555,187 @@ address conversion and wiring still need bit costs. The walk
 count can be cubic. The fast rank-dependent rate and end-to-end
 bit time remain open.
 \endgroup
+
+\page{Two arrays for all retained pairs}
+\begingroup\small
+The array for each job in Section 143 has a local address
+space. To read it, a caller must first locate the array.
+We now place all $U$ images in a single array and keep a
+directory of $e$ headers. Both arrays follow discovery order.
+There is no reversal during packing.
+
+\head{A header in one word.}
+Put
+\[
+ g=\lceil\log_2(n+1)\rceil,\qquad h=2g,\qquad s=3g.
+\]
+Let $z_i$ be the number of images through the first $i$ jobs,
+with $z_0=0$. For job $i$ with endpoints $(x,y)$ store
+\[
+                 z_i+2^s(y+2^g x).
+\]
+Its images occupy $[z_{i-1},z_i)$. Carry the previous end
+between jobs. An empty bucket repeats that end.
+For example, take $n=5$ and successive image lists
+$(3,2)$, $()$ and $(1,4)$. The directory ends are $2,2,4$.
+The last job starts at address two. Its first loop reads
+addresses three and two, giving $4,1$.
+
+The endpoints are distinct in each retained pair and the
+pairs do not repeat. Each bucket has at most $n$ distinct
+images. Thus $e\le n^2<2^h$ and $U\le n^3<2^s$, including
+$n=0$. Both final cursors fit. Splitting the word at $s$
+and splitting its high field at $g$ recovers both endpoints
+and the end (\code{lengths\_fit}, \code{unpack\_packHead}).
+
+\head{Space and degree.}
+The occupied fields take $5ge+gU$ bits. For $p>0$ every
+stored bucket has at least $p$ entries. A stored image
+$a$ at $(x,y)$ witnesses the walk $x,a,y$. Distinct
+entries witness distinct walks. Consequently
+\[
+ pe\le U\le W,\qquad
+ 5ge+gU\le g\bigl(5\lfloor W/p\rfloor+W\bigr)
+\]
+(\code{counts\_degree}, \code{payload\_degree}). At $p=0$
+there are $n(n-1)$ headers and no images. The bit count
+excludes cursors, array metadata and unused capacity.
+\endgroup
+
+\page{Measuring capacity while packing}
+\begingroup\small
+\head{A second adder.}
+Keep the coefficients $A,B,J$ of Section 142 and the
+program cursor width $L$ of Section 134. Start a job with
+the word $A+1$, which already includes its stop. On each
+image append the identifier, advance the absolute data
+cursor and add $B$ to the job word. For example, at arity
+two the word starts at 28 and passes through 40 and 52
+on a two-image job. It need never count the 51 individual
+instructions.
+
+After $i$ images the word is $A+1+Bi$. For a job of
+length $a$ this is at most $A+1+Ba$, precisely its
+instruction count with the stop, which fits by Section 134.
+The absolute cursor is the old end plus $i$. Induction on
+the list gives these two equations together with the
+appended contents (\code{appendImages\_spec},
+\code{loadRow\_spec}).
+
+After the job, append the header and take the maximum of the
+old peak and the new job word. Starting from zero, this
+gives exactly the least capacity $d$ of Section 134. In
+particular, with $l'=Ae+BU$,
+\[
+             d\le\min(A+Bn+1,l'+e).
+\]
+If $e=0$ no store cells are initialized. Both cursors
+equal the sizes of their arrays at completion
+(\code{packJobs\_spec}, \code{depthAt\_le}).
+
+\head{One-time charge.}
+Write $\tau(i,j)=i+j+1$ for a transfer with address
+width $i$ and data width $j$. Charge the source fields,
+tag tests, destination transfers, increments and the
+maximum comparison and selection. The packing charge is
+\begin{align*}
+ F&=1+Uf_I+ef_H,\\
+ f_I&=(g+1)+\tau(s,g)+s+L+1,\\
+ f_H&=(2g+1)+\tau(h,5g)+h+1+2(L+1)+1.
+\end{align*}
+The header term includes the last image test. The leading
+one is the final job test. The old size survey disappears.
+Initializing the store still costs $Q_0-Q$ from Section
+134 (\code{write\_spec}, \code{stock\_spec}).
+\endgroup
+
+\page{A forward directory and backward image scans}
+\begingroup\small
+\head{Restart at the end.}
+At a header with end $z$, keep the preceding end $u$ for
+the duration of the job. Begin each image loop at $i=z$.
+Test $u<i$ by the carry comparison. On success use the
+decrementer of Section 98, read address $i-1$ and continue
+from that address. The cursor can reach $u$ but the next
+test then fails before a decrement. The cost for a bucket
+of length $a$ is
+\[
+               a\rho_*+s+1,\qquad \rho_*=2s+\tau(s,g)+2 .
+\]
+Each success pays for the comparison, the decrement, the
+read and two branches. Even an empty interval pays for its
+last test.
+
+For a segment containing $X$ followed by $x$, the first
+address holds $x$ and the remaining segment contains $X$.
+Induction gives the left fold over the reverse of the
+interval for any state transition. This is precisely the
+order on Section 143's separate array. Count one read per
+instruction during that fold. Add one read per loop header
+(\code{readBack\_spec}, \code{iteration\_counted},
+\code{interpret\_spec}).
+
+\head{Outer control.}
+Test the header cursor before each read. On success
+increment it and give the current job's end to the next
+job as its lower bound. The old pair tests already pay
+for the branch. Induction on the unread directory now
+recovers the same register files and used store for any
+initial state. The extra charge in a prime sweep is
+\begin{align*}
+ P_* &= h+e\bigl(2h+\tau(h,5g)\bigr)+l'+Je\\
+     &\hspace{2em}{}+J\bigl(U\rho_*+e(s+1)\bigr)\\
+     &\le h+e\bigl(2h+\tau(h,5g)\bigr)+(2+\rho_*)l'.
+\end{align*}
+Indeed $Je\le Ae$, $JU\le BU$ and $s+1\le\rho_*$.
+The first $h$ pays for the failed directory test
+(\code{walk\_spec}, \code{pass\_eq}, \code{passCost\_le}).
+\endgroup
+
+\page{The price of a shared image array}
+\begingroup\small
+\head{Signed output.}
+Add discovery and $T$ template writes once. In Section
+136 replace $Q_0$ by $F+Q_0-Q$ and the common charge
+$G$ by $G+P_*$. This pays $P_*$ once per requested prime
+for the entire matrix. The private charge is unchanged
+(\code{packedLimit\_split}). Under the loopless input and
+weight hypotheses of Section 128, each signed entry agrees
+with the literal injection sum for its pin. Each row sums
+to the total. Add Section 120's copy fee to deliver the
+dense array (\code{packedProfile\_spec},
+\code{packedProfile\_sum}, \code{writePacked\_spec}).
+
+For $p>0$ substitute $\lfloor W/p\rfloor$ for $e$ and $W$
+for $U$ in $F$, $l'$, the upper bound on $d$, $G_*$ and
+$P_*$. All these bounds are nondecreasing in both counts.
+This gives a schedule using the raw input length and
+degrees without knowing the surviving pairs
+(\code{packedLimit\_degree}).
+
+\head{A tradeoff.}
+Subtracting Section 143's charge $P$ gives
+\[
+ P_*-P=2g+11ge+J\bigl((6g+1)U+2ge\bigr)
+\]
+(\code{passCost\_eq}). The absolute addresses cost more
+on repeated reads, and the new charge includes the
+directory ports and cursor. The old setup included
+$2(e+U)+P+Q$ where the new one uses $F$.
+
+On the same 25 inputs, 603 additions replaced $88\,614$
+sizing ticks. The two arrays occupied $5\,161$ bits summed
+over solves. Counting template writes, job preparation,
+sizing and source reads across 382 sweeps gives $11\,582\,420$
+units against $7\,405\,785$ before. All 420 signed entries
+and 94 row sums agreed with direct enumeration.
+
+Sections 145--148 are \textbf{PARTIAL}. Lean remains
+\textbf{UNVERIFIED}. The charges mix logical operations and
+specified columns. Physical allocation, discovery storage,
+template compilation and decoding, list and fuel management,
+register address conversion and wiring remain open.
+The walk count can be cubic. The unconditional rank-dependent
+rate and end-to-end bit time remain open.
+\endgroup
 \end{document}
