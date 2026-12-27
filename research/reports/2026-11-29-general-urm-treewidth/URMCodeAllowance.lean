@@ -80,6 +80,27 @@ theorem join_bound (s : Row b n m) (t : Row b k j)
   simp only [joinPrice,width,testLimit]
   omega
 
+/-- A write and read at full padded width, even for a rejected code. -/
+def trafficLimit (b : ℕ) := 2*((7*b+1)*depth b)
+
+theorem insert_traffic (s : Row b n m) (hm : m ≤ 3*b) :
+    (proposals s.1 (insertion m) (slotDepth b b (m+1))).value.2 ≤
+      introVisits s * trafficLimit b := by
+  have width : slotDepth b b (m+1) = depth b := by
+    rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+1 ≤ 6*b+1)]
+  rw [proposals_eq s.1 (insertion m) (insert_room s),width]
+  exact Nat.mul_le_mul (Nat.le_succ _) (Nat.mul_le_mul_left 2
+    (Nat.mul_le_mul_right _ (by omega : b+(m+1) ≤ 7*b+1)))
+
+theorem join_traffic (s : Row b n m) (t : Row b k j) (hm : m ≤ 3*b) (hj : j ≤ 3*b) :
+    (proposals s.1 (finSumFinEquiv.symm : Fin (m+j) ≃ (Fin m ⊕ Fin j))
+      (slotDepth b b (m+j))).value.2 ≤ joinVisits s t * trafficLimit b := by
+  have width : slotDepth b b (m+j) = depth b := by
+    rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+j ≤ 6*b+1)]
+  rw [proposals_eq s.1 finSumFinEquiv.symm (join_room s j),width]
+  exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left 2
+    (Nat.mul_le_mul_right _ (by omega : b+(m+j) ≤ 7*b+1)))
+
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.sweep_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.field_eq
@@ -87,3 +108,5 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Cod
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.side_le
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insert_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.join_bound
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insert_traffic
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.join_traffic

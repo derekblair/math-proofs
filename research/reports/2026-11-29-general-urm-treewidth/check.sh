@@ -289,6 +289,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestFeed \
         URMCodeLayout \
         URMCodeProduct \
+        URMCodeTape \
         URMCodeSweep \
         URMCodeDensity \
         URMCodeRestriction \

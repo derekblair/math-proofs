@@ -1,4 +1,4 @@
-import URMCodeProduct
+import URMCodeTape
 import URMProducerTags
 import URMForestGather
 
@@ -77,11 +77,33 @@ variable {E : Type} [Fintype E] [DecidableEq E] {b q : ℕ}
     (gate : Code (Pins a E) → Output Bool)
     (spec : ∀ c, (gate c).value = true ↔ c ∈ A)
 
-def sweep (d : ℕ) : Output (List ↥A) :=
+def proposals (d : ℕ) : Output (List (Code (Pins a E)) × ℕ) :=
   let bank := alphabet (Fintype.card (Pins a E)) d
   let cs := product bank.value (layout a f)
-  let r := collectCodes A gate spec cs
-  ⟨r.value,bank.gates+r.gates⟩
+  ⟨transfer a f d cs,bank.gates⟩
+
+theorem product_length :
+    (product (indices (Fintype.card (Pins a E)+1)) (layout a f)).length =
+      Fintype.card (Code (Pins a E)) := by
+  letI := codeOrder a f f.surjective
+  let xs := product (indices (Fintype.card (Pins a E)+1)) (layout a f)
+  obtain ⟨asc,all⟩ := product_spec a f
+  have nd : xs.Nodup := asc.imp (fun h => h.ne)
+  have full : xs.toFinset = univ := by
+    ext i
+    exact iff_of_true (List.mem_toFinset.mpr (all i)) (mem_univ _)
+  rw [← List.toFinset_card_of_nodup nd,full,card_univ]
+
+theorem proposals_eq (fit : Fintype.card (Pins a E) < 2^d) :
+    proposals a f d =
+      ⟨(product (indices (Fintype.card (Pins a E)+1)) (layout a f),
+        Fintype.card (Code (Pins a E))*(2*((b+q)*d))),bankCost (Fintype.card (Pins a E)) d⟩ := by
+  simp only [proposals,alphabet_eq fit,transfer_eq a f fit,product_length]
+
+def sweep (d : ℕ) : Output (List ↥A) :=
+  let z := proposals a f d
+  let r := collectCodes A gate spec z.value.1
+  ⟨r.value,z.gates+r.gates⟩
 
 theorem sweep_eq (fit : Fintype.card (Pins a E) < 2^d)
     (k : ℕ) (cost : ∀ c, (gate c).gates = k) :
@@ -91,17 +113,12 @@ theorem sweep_eq (fit : Fintype.card (Pins a E) < 2^d)
   letI := codeOrder a f f.surjective
   let xs := product (indices (Fintype.card (Pins a E)+1)) (layout a f)
   obtain ⟨asc,all⟩ := product_spec a f
-  have nd : xs.Nodup := asc.imp (fun h => h.ne)
-  have len : xs.length = Fintype.card (Code (Pins a E)) := by
-    have full : xs.toFinset = univ := by
-      ext i
-      exact iff_of_true (List.mem_toFinset.mpr (all i)) (mem_univ _)
-    rw [← List.toFinset_card_of_nodup nd,full,card_univ]
+  have len : xs.length = Fintype.card (Code (Pins a E)) := product_length a f
   have values : (collectCodes A gate spec xs).value = enumerate a f f.surjective A :=
     collect_order A gate spec xs asc all
   have price := collect_gates A gate spec xs k cost
   rw [len] at price
-  rw [sweep,alphabet_eq fit]
+  rw [sweep,proposals_eq a f fit]
   exact congrArg₂ Output.mk values (congrArg (bankCost (Fintype.card (Pins a E)) d + ·) price)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
@@ -109,4 +126,6 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Cod
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.collect_values
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.collect_gates
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.collect_order
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.product_length
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.proposals_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.sweep_eq
