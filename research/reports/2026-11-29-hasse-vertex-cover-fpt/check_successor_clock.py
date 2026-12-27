@@ -361,17 +361,22 @@ theorem edge_prediction_3
   exact of_prices (o := {controller}) edge_outside_prices.{projection} prices (by decide)"""
     return numbers + f"""
 
+theorem edge_first_{n} :
+    edgeAdvance (Reader.pairWidth 2 {n} - 1) =
+      firstPrice (Reader.pairWidth 2 {n}) {n-3} edgeBase{n} := by
+  rw [edge_first]
+  decide
+
+theorem edge_unsigned_{n} : edgeUnsigned {n-3} = edgeBase{n} := by
+  rw [edgeUnsigned, edge_unit_price_{n}, edge_work_total, edge_first_{n}]
+  decide
+
 theorem edge_prediction_{n}
     (grid : gridFixed 2 {n} + Layout.gridVisits 2 {n} (Minor.compactInspection (Layout.width 2 {n})) =
-      {grid_ticks})
-    (first : edgeAdvance (Reader.pairWidth 2 {n} - 1) =
-      firstPrice (Reader.pairWidth 2 {n}) {n-3} edgeBase{n}) :
+      {grid_ticks}) :
     EdgeBudgets {n-3} edgePaired{n} := by
-  have base : edgeUnsigned {n-3} = edgeBase{n} := by
-    rw [edgeUnsigned, edge_unit_price_{n}, edge_work_total, first]
-    decide
   exact of_prices (o := {controller}) edge_outside_prices.{projection}
-    (edge_prices (m := {n-3}) grid base) (by decide)"""
+    (edge_prices (m := {n-3}) grid edge_unsigned_{n}) (by decide)"""
 
 
 def absolute_predictions(correction, *, statements=None):

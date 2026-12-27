@@ -1,25 +1,26 @@
 import HasseEdgeUnit
 import HasseEdgeLevels
+import HasseEdgeAdvance
 import HasseEdgePivots
 
-/-! The numbers in clock-predictions.json, conditional on the component
-prices. The second threshold is the first plus eleven. Reproduce the
+/-! The numbers in clock-predictions.json, conditional on the absolute
+grid totals. The second threshold is the first plus eleven. Reproduce the
 decimal blocks and the parameters with check_successor_clock.py --absolute. -/
 namespace HasseCounting.Stack.SampleSweep.Segment
 set_option maxHeartbeats 1600000
 set_option maxRecDepth 5000
 
-/-- The unsigned root only needs the first advance at this width.
+/-- The unsigned advance uses the closed clock at this width.
 No ordinary system determinant remains in the summed price. -/
 theorem edge_arithmetic_total (m : ℕ) :
     let w := Reader.pairWidth 2 (m+3) - 1
     arithmeticAt (oneEdge m) 1 =
       (m+60555264+3) * (unitRoot 2 (m+3) [1,1,1,0,0,0,0,0,0,0,0] +
-        (m * edgeAdvance w + m.choose 2 * edgeSlope w)) +
+        (m * edgeFirst (w+1) + m.choose 2 * edgeSlope w)) +
       (m+60555264+1) * edgeExtra m := by
   intro w
   have h := edge_root_total (edge_prices (m := m) rfl rfl)
-  rwa [edgeUnsigned, edge_work_total] at h
+  rwa [edgeUnsigned, edge_work_total, edge_first] at h
 
 /-- Both exact budget predicates for any number of isolates. This
 leaves finite arithmetic expressions, including the absolute grid sum. -/
@@ -34,9 +35,9 @@ private theorem of_prices {m o g b p : ℕ} (controller : outsideTicks (oneEdge 
   rw [← eq]
   exact edge_budgets controller prices
 
-/-- Recover the required cost of just the first advance from the
-published base. Used only for m = 1, 2, 3. Each proof below checks
-the reconstruction, including exact divisibility, by closed arithmetic. -/
+/-- Compare the independently derived first advance with the charge
+implied by a published base. The base equalities below also check
+reconstruction without relying on exact division. -/
 def firstPrice (W m base : ℕ) :=
   (base - edgeUnitPrice W - m.choose 2 * edgeSlope (W-1)) / m
 
@@ -112,17 +113,22 @@ def edgePaired4 :=
   693064346859067341820494207343636674925257405437208911658634380926015815*10^72 +
   194135616568916955413207542732141010514682013639868375819263695787775723
 
+theorem edge_first_4 :
+    edgeAdvance (Reader.pairWidth 2 4 - 1) =
+      firstPrice (Reader.pairWidth 2 4) 1 edgeBase4 := by
+  rw [edge_first]
+  decide
+
+theorem edge_unsigned_4 : edgeUnsigned 1 = edgeBase4 := by
+  rw [edgeUnsigned, edge_unit_price_4, edge_work_total, edge_first_4]
+  decide
+
 theorem edge_prediction_4
     (grid : gridFixed 2 4 + Layout.gridVisits 2 4 (Minor.compactInspection (Layout.width 2 4)) =
-      710165205647893852300841982062874)
-    (first : edgeAdvance (Reader.pairWidth 2 4 - 1) =
-      firstPrice (Reader.pairWidth 2 4) 1 edgeBase4) :
+      710165205647893852300841982062874) :
     EdgeBudgets 1 edgePaired4 := by
-  have base : edgeUnsigned 1 = edgeBase4 := by
-    rw [edgeUnsigned, edge_unit_price_4, edge_work_total, first]
-    decide
   exact of_prices (o := 9323) edge_outside_prices.2.1
-    (edge_prices (m := 1) grid base) (by decide)
+    (edge_prices (m := 1) grid edge_unsigned_4) (by decide)
 
 def edgeBase5 :=
   50493094686970305878975233126*10^1008 +
@@ -158,17 +164,22 @@ def edgePaired5 :=
   977740757490422413441075657162860876999209960726711178630522669593420484*10^72 +
   869642690043148392759075609125149754823750548490776716513590830789744308
 
+theorem edge_first_5 :
+    edgeAdvance (Reader.pairWidth 2 5 - 1) =
+      firstPrice (Reader.pairWidth 2 5) 2 edgeBase5 := by
+  rw [edge_first]
+  decide
+
+theorem edge_unsigned_5 : edgeUnsigned 2 = edgeBase5 := by
+  rw [edgeUnsigned, edge_unit_price_5, edge_work_total, edge_first_5]
+  decide
+
 theorem edge_prediction_5
     (grid : gridFixed 2 5 + Layout.gridVisits 2 5 (Minor.compactInspection (Layout.width 2 5)) =
-      710165240830526866069319012620044)
-    (first : edgeAdvance (Reader.pairWidth 2 5 - 1) =
-      firstPrice (Reader.pairWidth 2 5) 2 edgeBase5) :
+      710165240830526866069319012620044) :
     EdgeBudgets 2 edgePaired5 := by
-  have base : edgeUnsigned 2 = edgeBase5 := by
-    rw [edgeUnsigned, edge_unit_price_5, edge_work_total, first]
-    decide
   exact of_prices (o := 18074) edge_outside_prices.2.2.1
-    (edge_prices (m := 2) grid base) (by decide)
+    (edge_prices (m := 2) grid edge_unsigned_5) (by decide)
 
 def edgeBase6 :=
   190987078730303803895176093173*10^1008 +
@@ -204,16 +215,21 @@ def edgePaired6 :=
   231548934746304895599766834029092621005131569340484720233614256698340031*10^72 +
   972499853282726224945531421183426877675746653505492142241995537956505976
 
+theorem edge_first_6 :
+    edgeAdvance (Reader.pairWidth 2 6 - 1) =
+      firstPrice (Reader.pairWidth 2 6) 3 edgeBase6 := by
+  rw [edge_first]
+  decide
+
+theorem edge_unsigned_6 : edgeUnsigned 3 = edgeBase6 := by
+  rw [edgeUnsigned, edge_unit_price_6, edge_work_total, edge_first_6]
+  decide
+
 theorem edge_prediction_6
     (grid : gridFixed 2 6 + Layout.gridVisits 2 6 (Minor.compactInspection (Layout.width 2 6)) =
-      710165276013161041837506810872637)
-    (first : edgeAdvance (Reader.pairWidth 2 6 - 1) =
-      firstPrice (Reader.pairWidth 2 6) 3 edgeBase6) :
+      710165276013161041837506810872637) :
     EdgeBudgets 3 edgePaired6 := by
-  have base : edgeUnsigned 3 = edgeBase6 := by
-    rw [edgeUnsigned, edge_unit_price_6, edge_work_total, first]
-    decide
   exact of_prices (o := 34024) edge_outside_prices.2.2.2
-    (edge_prices (m := 3) grid base) (by decide)
+    (edge_prices (m := 3) grid edge_unsigned_6) (by decide)
 
 end HasseCounting.Stack.SampleSweep.Segment

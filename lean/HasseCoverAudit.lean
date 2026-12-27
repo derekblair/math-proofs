@@ -3597,6 +3597,12 @@ example : HasseCounting.Stack.SampleSweep.Segment.EdgeSystemSigns :=
 #print axioms HasseCounting.Stack.Det.order168_counts
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_det_time
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_first
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_first_4
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_first_5
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_first_6
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_unsigned_4
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_unsigned_5
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_unsigned_6
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_writer_succ
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_advance_price
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_work_total
