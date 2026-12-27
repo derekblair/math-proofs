@@ -905,8 +905,13 @@ The coordinator's bakkie check of `ff8527f0657b` exited 1 with
 `sorryAx` reported for `visible_hit`, `fiber_hit` and `join_fiber`.
 The first push after `89307d0c36b4` isolates [advance_hit](URMVisibleMerge.lean).
 It tests the first move before expanding any more of the signed sum.
-The three statements and axiom queries are unchanged. This repair
-by inspection awaits a fresh run on bakkie.
+The three statements and axiom queries are unchanged. The coordinator
+reported that these three dependencies cleared at `02ae50928051`.
+That check still exited 1 on [weave_mass](URMClassMerge.lean).
+The new proof identifies the guarded contribution at every list
+position with the signed singleton test and then applies
+`fiber_hit`. The theorem and its axiom query are unchanged.
+This repair by inspection awaits a fresh run on bakkie.
 
 [Producer.readProgram](URMProducerInput.lean) takes the width,
 weight bound exponent, node, vertex and edge counts and one bit list.
@@ -943,13 +948,51 @@ The [producer bound](URMProducerCost.lean) and
 collection, an additional orientation per edge introduction, vertex
 counter gates, input reads and both temporary transfers. Candidate
 visits are counted separately. The [signed report](SIGNED-COUNTING.md)
-gives the formulas. Bit costs of slot assignment, trial enumeration
+gives the formulas.
+
+### Assigning slots from vertex words (PARTIAL, Lean UNVERIFIED)
+
+The [reader](URMAllocationReader.lean) takes a nice tree in preorder
+with the original vertex words and no slots or bag maps. The
+[allocator](URMAllocationTree.lean) walks down from an empty root.
+Each [slot](URMAllocationBank.lean) has a live bit and a vertex word.
+The [lookup invariant](URMAllocationLookup.lean) identifies the live
+positions with exactly the bag image. A lookup returns the unique
+occupied match and a vacancy request returns the smallest unused
+position. [Updates](URMAllocationUpdate.lean) clear the introduced
+vertex or restore the forgotten one on descent. Both join children
+use the same array. Scanning the resulting [one-hot addresses](URMAllocationTag.lean)
+emits the unary tags of the [reference outline](URMAllocationCorrect.lean).
+
+[Allocation.run_eq](URMAllocationInput.lean) identifies the result
+on a valid nice tree with the slotted reader on its corresponding
+input, preserving suffixes. [Allocation.named_solver](URMAllocationSolver.lean)
+recovers the optimum, size histogram and both index maps under the
+same weight and mask hypotheses. [Allocation.named_bounds](URMAllocationBudget.lean)
+adds the tree reads, switch and comparison gates, address probes and
+prefix writes once per walk.
+
+For an input of $L$ bits and supplied weight precision $B$,
+[Growth.uniform_walks](URMGrowthUniform.lean) gives one common
+polynomial degree $k$ for ranking and unranking. An initial solve
+and either walk use at most
+$$
+(L+B+2)^k\,2^{(k+270)(t+1)(1+\lfloor\log_2(t+2)\rfloor)}
+$$
+measured gates, transfers, probes and candidate visits combined.
+Each visit still counts as one unit. Bit costs of trial enumeration
 and ordering, forest operations, sign and value production, constant
 banks, control, storage and wire access remain open. The complete
 bit-time proof is written only. The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
-is updated. The inherited 41-page PDF awaits a coordinator rebuild.
+is updated. The inherited 42-page PDF awaits a coordinator rebuild.
 
 ### Finite checks
+
+[urm-allocation-audit.py](urm-allocation-audit.py) matched the
+reference on 166 runs over 2,188 nodes, with 60 allocations below
+an occupied slot. It checked the exact gate charges and every
+appended suffix. The [class audit](urm-class-audit.py) compared
+122,385 guarded terms on labelled chains before summing.
 
 [urm-class-audit.py](urm-class-audit.py) tested 277,317 first moves
 with signed or zero output on 961 pairs of visibility masks.

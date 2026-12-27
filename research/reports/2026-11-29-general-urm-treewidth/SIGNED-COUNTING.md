@@ -139,8 +139,9 @@ The new `advance_hit` uses this equality before summing any suffixes.
 On all-pinned inputs `visible_hit` expands one merge step, with a
 separate case for an empty opposite chain. Only the matching step
 remains, and induction gives $z$. Applying `collapse` now gives
-`fiber_hit`. These drafts await a new axiom check after the three
-reported dependencies on `sorryAx`.
+`fiber_hit`. The coordinator's bakkie check on `02ae50928051`
+no longer reported the three earlier dependencies. It stopped with
+one `sorryAx` report, for `weave_mass`.
 
 Sort the distinct code values and mark each by the
 sides containing it. These values are exactly the old terminals and
@@ -149,7 +150,16 @@ corresponding pinned subsequences, `join_fiber` charges the projection
 sign of that branch, or zero on rejection, times the two child signs.
 [URMClassMerge](URMClassMerge.lean) retains the labels of the classes.
 Every chain with the given two restrictions occurs once. A step
-records a left class, a right class or both. [URMPinnedChains](URMPinnedChains.lean)
+records a left class, a right class or both. The revised proof of
+`weave_mass` uses `mark_weave` to align the lists before summing.
+For each chain $u$ with marked path $p$, the guard either accepts
+and contributes $(-1)^{h(p)}z$, or rejects and contributes zero.
+In both cases this equals $(-1)^{h(p)}H_{w,z}(\mathrm{picture}(p))$,
+where $h$ counts empty steps. No positions are identified when
+their projections agree. Applying `fiber_hit` gives the result.
+The axiom check on this repair is pending.
+
+[URMPinnedChains](URMPinnedChains.lean)
 projects each step to its pinned numeric labels, deleting empty steps.
 The two projected restrictions and the step directions determine
 the whole visible list. Thus, when the child pin lists are the two
@@ -1047,11 +1057,97 @@ The allowance of $D2^A$ candidate visits includes the full
 pre-filter code spaces. A visit is a separate unit. Its bit cost,
 including enumeration and ordering, trial tests, forest scans,
 compression, signs and local field construction, remains open.
-Slot preparation, generating the constant banks, control, storage
-and wire access also lack time bounds. The uniform bit-time proof
+
+### From a named tree to the measured bound (PARTIAL, Lean UNVERIFIED)
+
+Use the same five dimensions, markers and dense records. The
+[preorder reader](URMAllocationReader.lean) now expects a vertex
+word at each vertex marker and two words at each edge marker.
+There are no slot numbers. It reads at most $D(2+2v_*)$ tree
+bits, leaving the dense fields and any suffix in place.
+
+Each entry of the [bank](URMAllocationBank.lean) contains a live
+bit and a $v_*$-bit word. Word equality takes two gates per bit and
+a final complement. AND with the live bit to test occupancy by
+this vertex. For a vacancy, complement only the live bit. Starting
+with a zero output, scan the $b$ entries backwards. A passing test
+switches the output to the unit vector for this slot. A write uses
+each vector bit to switch the corresponding entry to the broadcast
+word and live bit. The three gate charges are
+$$
+F=b(2v_*+2+3b),\qquad H_0=b(1+3b),\qquad U=3b(v_*+1).
+$$
+
+The [invariant](URMAllocationLookup.lean) requires every bag
+vertex to have its exact word at its assigned live position and
+every live position to come from the bag. Word injectivity gives
+uniqueness. When descending through an introduction, look up the
+vertex and clear its slot. It cannot occur in the child bag. At
+a forget, validity bounds the parent bag by $b-1$, so the first
+free position exists. [Filling it](URMAllocationUpdate.lean) agrees
+with `Program.restore`. An edge uses two lookups. Both join
+children start with the very same bank. The [address scan](URMAllocationTag.lean)
+turns position $i$ into $i$ ones and a zero using $i+1$ probes.
+Induction gives the [exact slotted prefix](URMAllocationCorrect.lean).
+
+If $a_+,a_-,f$ count introductions of vertices, forgets and
+introductions of edges, the [traversal](URMAllocationTree.lean)
+uses $(a_++2f)F+a_-H_0+(a_++a_-)U$ gates. Let $L$ be the
+length of the entire named input string. The [input and walk bounds](URMAllocationBudget.lean)
+give $L\le D(2+2v_*)+Z(s+4)$. The extra charge over the slotted
+walk in either direction is at most
+$$
+D(2+2v_*)+D\max(2F,F+U)+2bD+D(2+2b+2v_*).
+$$
+The last term pays for writing the slotted prefix once. Its read
+is already in the slotted bill. [Allocation.run_eq](URMAllocationInput.lean)
+and [named_solver](URMAllocationSolver.lean) transfer the full result
+and both inverse laws on valid encodings. The weight bound and mask
+restrictions are unchanged.
+
+The [growth rules](URMGrowthRules.lean) use a polynomial base
+$S_0=t+B+D+q+m+2$. The degree of a sum is at most one plus
+the larger degree, the degree of a product is at most the sum,
+and the binary logarithm at positive arguments is bounded by
+its argument. The convention at zero is zero. Apply these rules to
+the [field prices](URMGrowthFields.lean) and to the [interpreter and
+layout](URMGrowthExecution.lean) after removing the factor $2^{2A}$.
+In particular the two quadratic prices are evaluated at $3D$.
+[Growth.limit_eq](URMGrowthTotal.lean) identifies the resulting
+numeric expression with the walk bound plus $D2^A$ visits.
+Taking the sum of the two directional bounds gives a single
+degree $k$ for which each is at most $S_0^k2^{2A}$.
+
+The [input lower bound](URMGrowthInput.lean) uses the markers for
+$D$ and the pair records for $q+m$. The diagonal includes every
+vertex, every introduced edge has a record, and each record has
+at least two bits. Therefore $D+q+m\le L$ and
+$S_0\le (L+B+2)2^b$. With $\ell=\lfloor\log_2(b+1)\rfloor$,
+$2A=(74b+10)\ell+236b+34\le270b(\ell+1)$ for $b\ge1$.
+[Growth.uniform_walks](URMGrowthUniform.lean) thus bounds the sum
+of gates, transfers, address probes and visits by
+$(L+B+2)^k2^{(k+270)b(\ell+1)}$. This counts a visit as a unit.
+Its implementation, generating the constant banks, and control,
+storage and wire access remain open. The uniform bit-time proof
 remains a written argument.
 
 ## 6. Checks and limits
+
+The [allocation replay](urm-allocation-audit.py) tested 83 trees
+at the minimum positive slot count and with two spare slots.
+All 15,184 slotted bits from 14,116 tree bits agreed with the
+reference. The 2,188 nodes included four joins and 60 fills below
+a live slot. Counts matched 5,732 address probes and 319,420 gates.
+The replay shares tree normalization, word order and gate routines
+with earlier audits. The translator receives no reference slot map.
+The audit also checked the input and exponent inequalities.
+
+With labels that can repeat, the [class audit](urm-class-audit.py)
+compared guards and signed path tests on 6,185 chains over 225
+mask pairs through length three. At $z=-7,0,11$ it checked 18,555
+hits, 103,830 misses and 3,021 sums. There were 2,674 repeated
+marked paths beyond their first occurrences. Both traversals use
+the same merge generator.
 
 The [class audit](urm-class-audit.py) enumerated 127,241 full
 merges for 961 pairs of masks through length four. The 10,271
