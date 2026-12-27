@@ -118,6 +118,7 @@ def empty_graph(k, stats):
     bits, residues = [], []
     for p in tags:
         n, a = exact(K, p, T, rows)
+        assert D < p <= ceiling(k, D) and 2*n < 2*(k*k+2)*p
         assert 0 < a and a.bit_length() <= (2*n)**2+1
         assert n+T == K*p + sum(d for _, t, d in rows if t == K)
         u, rem = divmod(factorial(n), p**K)

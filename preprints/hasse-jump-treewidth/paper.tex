@@ -4769,7 +4769,13 @@ count for the empty lift. Its one extension makes the answer
 negative. For $k=1$ with $n=0$, ask nothing. The same rule works
 in both cases (\lean{emptyTest\_no}, \lean{Matrix.tests\_correct}).
 Primality proofs add no symbols to the list
-(\lean{Batch.primeList\_code}). Lemma~\ref{lem:jump-window} and
+(\lean{Batch.primeList\_code}). For $k\ge2$, forgetting those
+proofs gives exactly the list of the counting reduction, in order
+(\lean{Batch.primeList\_val}, \lean{Matrix.tests\_jobs}).
+The companion label bound gives fewer than $(K+1)p$ labels
+before lifting. Thus each shared query has
+$N<2(k^2+2)p$ vertices, with $D<p\le L$ for the matrix threshold
+$D$ (\lean{Matrix.test\_bounds}). Lemma~\ref{lem:jump-window} and
 the matrix emitter give polynomial time and total query size
 in $n+k+1$ (\lean{Matrix.pts\_tests}, \lean{Matrix.tests\_size}).
 The deletion length is zero in the empty test and $2(k^2+1)$

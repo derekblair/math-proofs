@@ -878,7 +878,7 @@ The [main audit](../HasseJumpAudit.lean) queues 52 additional statement checks a
 
 ## Tranche 54 drafts
 
-**PARTIAL and UNVERIFIED.** The library works on the existing unary batch code. The final four files below use PR #196 together with [PR #194 at 69bc78a14908](https://github.com/derekblair/math-proofs/tree/69bc78a14908875dd53dc451f8cad5d2f47aa4e8/lean/MathProofs/HasseStarForest) in a separate check.
+**PARTIAL and UNVERIFIED.** The library works on the existing unary batch code. The five joint files below use PR #196 together with [PR #194 at 69bc78a14908](https://github.com/derekblair/math-proofs/tree/69bc78a14908875dd53dc451f8cad5d2f47aa4e8/lean/MathProofs/HasseStarForest) in a separate check.
 
 | Library modules | Proposed result |
 |---|---|
@@ -894,5 +894,6 @@ The [main audit](../HasseJumpAudit.lean) queues 52 additional statement checks a
 | [JumpStarTests](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarTests.lean) | `pts_tests` emits all questions before seeing any replies. For $k\ge2$ there are $k$ queries of deletion length $2(k^2+1)$. For $k=0$ or $k=1$ with $n>0$ one empty lift at prime two gives a negative answer. For $k=1,n=0$ the empty list rejects. |
 | [JumpStarTruthTable](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarTruthTable.lean) | `primeReduction` inhabits the truth-table reduction type of PR #191 without an oracle premise. `w1_of_divisibility` assumes an FPT algorithm for the variable-prime question. `w1_via_bits` derives the same decision implication from an FPT exact counter. |
 | [JumpStarTranscript](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarTranscript.lean) | `countReduction` bounds preparation time, code size of all questions and time to compute the ordinary clique count from the replies by one polynomial in $n+k+1$. The exact procedure asks zero questions for $k<2$. |
+| [JumpStarShared](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarShared.lean) | For $k\ge2$, `tests_jobs` identifies the two ordered lists after erasing the prime proofs. `test_bounds` bounds each prime by the quartic endpoint and the number of vertices by $N<2(k^2+2)p$. |
 
-The [library audit](../HasseJumpAudit.lean) queues 36 statement checks and 36 axiom queries in the three new sections. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) expects 15 proof files and 30 companion modules. The decision consequence concerns a variable prime. A formal classification of the counting source as #W[1]-complete remains outside these claims. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-54-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-54-checks).
+The [library audit](../HasseJumpAudit.lean) queues 37 statement checks and 37 axiom queries in the three new sections. The [joint audit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) expects 16 proof files and 30 companion modules. The decision consequence concerns a variable prime. A formal classification of the counting source as #W[1]-complete remains outside these claims. See the [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-54-replays) and [bakkie handoff](../../VERIFY-196.md#tranche-54-checks).
