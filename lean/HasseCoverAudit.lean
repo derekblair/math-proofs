@@ -225,6 +225,8 @@ import HasseClockCutoff
 import HasseRecursiveTrial
 import HasseGridFormula
 import HasseGridPairs
+import HasseArithmeticClock
+import HassePriceRecurrence
 import HasseArithmeticCell
 import HasseWriterClock
 import HasseCellSupport
@@ -339,7 +341,7 @@ open Lean
     `HasseRecursiveClock,
     `HasseRootRecurrence,
     `HasseClockCutoff,
-    `HasseUnitClock, `HasseTableClock, `HasseGridFormula, `HasseWriterClock, `HasseCellSupport, `HasseArithmeticCell, `HasseGridPairs, `HasseRecursiveTrial]
+    `HasseUnitClock, `HasseTableClock, `HasseGridFormula, `HasseWriterClock, `HasseCellSupport, `HasseArithmeticCell, `HassePriceRecurrence, `HasseArithmeticClock, `HasseGridPairs, `HasseRecursiveTrial]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -3248,3 +3250,11 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Clock.finish_arithmetic
 #print axioms HasseCounting.Stack.SampleSweep.Clock.levelTicks_congr
 #print axioms HasseCounting.Stack.SampleSweep.Clock.fill_eq
+#print axioms HasseCounting.Stack.SampleSweep.Clock.visit_price
+#print axioms HasseCounting.Stack.SampleSweep.Segment.recursiveTicks_price
+#print axioms HasseCounting.Stack.SampleSweep.Clock.arithmeticPrices
+#print axioms HasseCounting.Stack.SampleSweep.Segment.recursiveTicks_arithmetic
+#print axioms HasseCounting.Stack.SampleSweep.Segment.rootFlow_arithmetic
+#print axioms HasseCounting.Stack.SampleSweep.Segment.perOrder_arithmetic
+#print axioms HasseCounting.Stack.SampleSweep.Segment.compactShared_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.arithmetic_times

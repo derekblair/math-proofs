@@ -32,7 +32,7 @@ import HasseRootSetup
 import HasseGridVisits
 import HasseGridDrains
 import HasseRecursiveTrial
-import HasseUnitClock
+import HasseArithmeticClock
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -924,7 +924,11 @@ def solvedCell : Bool :=
   let build := SystemTables.produce SystemTables.pairedFlow
   let cost := SystemTables.measureCost 1 1 + SystemTables.populateCost 2 (pairedCost 9 1 1 1 2 2)
   let target := SystemTables.prepared s 2 9 (tableOf [[1,-2],[0,4]]) (tableOf [[1,384],[0,192]])
-  check build cost s target &&
+  let ticks := SystemTables.writerTicks 9 1 1 1 0 (fun _ : Fin 1 => 2) ⟨0,by decide⟩
+  let exactBuild := match runObserved build cost s with
+    | some (v,n) => n == ticks && n ≤ cost && observed.all (fun k => v k == target k)
+    | none => false
+  exactBuild &&
     check SystemTables.pairedCell
       (cost + SystemTables.finishCost 2 9 1 + finishCellCost 9) s
       (Function.update s .total (enc 10 24))
@@ -963,9 +967,11 @@ def finishedFrame (steps : ℕ) (answer : ℤ) (expected : ℕ) : Bool :=
   let cost := max (build + SystemTables.finishCost 2 11 steps) (Dot.cost 11 1 1 1 2)
   let ticks := pairedFinishTicks (M := 1) (r := 1) cost 11 steps 1 (fun _ => 2) v F
   let target := Function.update base .total (enc 12 answer)
+  let direct := SampleSweep.Clock.arithmeticFinish 11 1 2 steps
+    (fun _ : Fin 1 => 2) (fun _ : Alphabet 1 => 1)
   let cap := operandCap 1 1 11 steps cost
   match runObserved SystemTables.pairedFinish cap s with
-  | some (u,n) => n == ticks && n == expected && n ≤ cap && observed.all (fun k => u k == target k)
+  | some (u,n) => n == ticks && n == direct && n == expected && n ≤ cap && observed.all (fun k => u k == target k)
   | none => false
 
 /-- A one-slot recursive call with active-first targets. No initial
@@ -980,12 +986,13 @@ def recursiveFrame (targets : List ℤ) (answer : ℤ) (expected : ℕ) : Bool :
     targets.reverse.getD (Exec.number targets.length i).val 0
   let unitOk := !(targets.all (fun x => decide (x ≤ 1))) ||
     1 + SampleSweep.Clock.unitVisit 1 1 11 targets.length (fun _ => 2) p true + 2 == expected
+  let direct := 1 + SampleSweep.Clock.arithmeticVisit 1 1 11 2 targets.length (fun _ => 2) p true + 2
   let trial := fun fuel => SampleSweep.Clock.capped fuel
     (SampleSweep.Clock.frameTime (M := 1) 1 11 2 targets.length fuel (fun _ => 2) targets s)
   let fuel := 10000000
   let target := Function.update s .total (enc 12 answer)
   match runObserved (childRoute pairedRecursive) fuel s with
-  | some (u,n) => unitOk && n == expected && n ≤ fuel &&
+  | some (u,n) => unitOk && n == direct && n == expected && n ≤ fuel &&
       (trial 0).isNone && (trial (n-1)).isNone && trial n == some n &&
       observed.all (fun k => u k == target k)
   | none => false
