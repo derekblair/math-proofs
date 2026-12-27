@@ -55,7 +55,8 @@ private theorem marks (j k : ℕ) :
 
 private theorem fixed_total : fixedTotal = 6306236496 := by
   simp only [fixedTotal, fixed, marks]
-  simp only [← List.sum_ofFn, ← Minor.sum_range_list]
+  simp only [measureTicks, bankTicks, Odometer.offsetTicks, keepTicks, rankRoundTicks,
+    ← List.sum_ofFn, ← Minor.sum_range_list]
   decide +kernel
 
 theorem address_rates :

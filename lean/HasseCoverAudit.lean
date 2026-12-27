@@ -240,11 +240,11 @@ import HasseAntichainPolynomial
 import HasseMinorSigns
 import HasseDetPositions
 import HasseDetFees
-import HasseEdgeWriteSplit
 import HasseDetCharges
 import HasseDetWords
 import HasseDetPermutations
 import HasseDetFormula
+import HasseEdgeWriteSplit
 import HasseEdgeWriteDecode
 import HasseEdgeWriteEntries
 import HasseEdgeWriteWidth
@@ -423,11 +423,11 @@ open Lean
     `HasseMinorSigns,
     `HasseDetPositions,
     `HasseDetFees,
-    `HasseEdgeWriteSplit,
     `HasseDetCharges,
     `HasseDetWords,
     `HasseDetPermutations,
     `HasseDetFormula,
+    `HasseEdgeWriteSplit,
     `HasseEdgeWriteDecode,
     `HasseEdgeWriteEntries,
     `HasseEdgeWriteWidth,
@@ -3571,15 +3571,17 @@ example : HasseCounting.Stack.SampleSweep.Segment.EdgeSystemSigns :=
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_system_signs
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_det_negative
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_prices
+example {m : ℕ} (hm : 0 < m) (w : ℕ) :
+    HasseCounting.Stack.Det.detTicks m w = HasseCounting.Stack.Det.detFormula m w :=
+  HasseCounting.Stack.Det.det_formula hm w
+#print axioms HasseCounting.Stack.Odometer.pairsTicks_charges
+#print axioms HasseCounting.Stack.Det.accepted_sum
 #print axioms HasseCounting.Stack.Det.sum_indices
 #print axioms HasseCounting.Stack.Det.doubles_const
+#print axioms HasseCounting.Stack.Det.order168_counts
 #print axioms HasseCounting.Stack.Det.digit_total
 #print axioms HasseCounting.Stack.Det.filter_total
 #print axioms HasseCounting.Stack.Det.sign_total
-#print axioms HasseCounting.Stack.SampleSweep.Segment.populate_sum
-#print axioms HasseCounting.Stack.SampleSweep.Segment.Write.split_total
-#print axioms HasseCounting.Stack.Det.accepted_sum
-#print axioms HasseCounting.Stack.Odometer.pairsTicks_charges
 #print axioms HasseCounting.Stack.Det.ordered_charges
 #print axioms HasseCounting.Stack.Det.product_charges
 #print axioms HasseCounting.Stack.Det.term_charges
@@ -3590,11 +3592,19 @@ example : HasseCounting.Stack.SampleSweep.Segment.EdgeSystemSigns :=
 #print axioms HasseCounting.Stack.Det.permutation_pairs
 #print axioms HasseCounting.Stack.Det.accepted_price
 #print axioms HasseCounting.Stack.Det.det_formula
+section
+open HasseCounting.Stack.SampleSweep.Segment
+example (w : ℕ) : edgeAdvance w = edgeFirst (w+1) := edge_first w
+example : edgeUnsigned 1 = edgeBase4 := edge_unsigned_4
+example : edgeUnsigned 2 = edgeBase5 := edge_unsigned_5
+example : edgeUnsigned 3 = edgeBase6 := edge_unsigned_6
+end
+#print axioms HasseCounting.Stack.SampleSweep.Segment.populate_sum
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Write.split_total
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Write.common_quad
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Write.address_rates
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Write.ordinary_samples
-#print axioms HasseCounting.Stack.SampleSweep.Segment.Write.common_quad
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_writers_price
-#print axioms HasseCounting.Stack.Det.order168_counts
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_det_time
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_first
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_first_4
