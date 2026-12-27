@@ -34,7 +34,7 @@ theorem mask_sum (price : List ℕ → ℕ) :
   refine Finset.sum_congr rfl fun p hp => Finset.sum_congr rfl fun q hq => ?_
   have valid : ∀ d ∈ (unrank 2 10 p ++ unrank 2 6 q), d < 2 := by
     intro d hd
-    rcases List.mem_append.mp hd with h | h <;> exact unrank_lt (by decide) _ _ d h
+    rcases List.mem_append.mp hd with h | h <;> exact unrank_lt (by decide : 0 < 2) _ _ d h
   have eq := unrank_rank valid
   rw [List.length_append, rank_append, length_unrank, length_unrank,
     rank_unrank 2 10 p (Finset.mem_range.mp hp),
@@ -74,9 +74,10 @@ private theorem decrements (n : ℕ) :
       have digit (d : ℕ) (h : d < 2) :
           unrank 2 (n+1) (d+2*q) = d :: unrank 2 n q := by
         rw [unrank, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt h,
-          Nat.add_mul_div_left _ _ (by decide), Nat.div_eq_of_lt h, Nat.zero_add]
+          Nat.add_mul_div_left _ _ (by decide : 0 < 2), Nat.div_eq_of_lt h, Nat.zero_add]
       rw [Finset.sum_range_succ, Finset.sum_range_one, digit 0 (by decide), digit 1 (by decide)]
-      simp only [decrementTicks, borrows, wraps]
+      change (borrows (unrank 2 n q)+1)*8 + (if wraps (unrank 2 n q) then 4 else 3) + 3 =
+        borrows (unrank 2 n q)*8 + (if wraps (unrank 2 n q) then 4 else 3) + 11
       omega
     rw [pow_succ, blocks]
     simp only [pair, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul]
