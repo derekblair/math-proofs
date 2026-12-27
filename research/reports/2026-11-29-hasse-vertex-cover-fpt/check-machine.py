@@ -73,6 +73,20 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "pairedReplay", "adaptiveReplay_empty", "adaptiveReplay_bits", "adaptiveReplay_outputs"}
 TARGETS.update(key for group in HEADLINES.values() for key in group)
 COST_PROOFS = {
+               "HasseCounting.Stack.Minor.one_bit",
+               "HasseCounting.Stack.Minor.split_bits",
+               "HasseCounting.Stack.Minor.predecessor_bits",
+               "HasseCounting.Stack.Minor.Affine.progression_sum",
+               "HasseCounting.Stack.Minor.Affine.fast_eq",
+               "HasseCounting.Stack.Minor.Affine.bitSum_eq",
+               "HasseCounting.Stack.Minor.Affine.negative_sum",
+               "HasseCounting.Stack.Minor.Affine.split_cost",
+               "HasseCounting.Stack.Minor.Residue.total_sum",
+               "HasseCounting.Stack.Minor.Residue.total_add",
+               "HasseCounting.Stack.Minor.Residue.affine_count",
+               "HasseCounting.Stack.Minor.Residue.affine_charge",
+               "HasseCounting.Stack.edge_tail_split",
+               "HasseCounting.Stack.edge_remaining_count",
                "HasseCounting.Stack.Minor.smallDet_eq",
                "HasseCounting.Stack.Minor.ones_join",
                "HasseCounting.Stack.Minor.roundValues_range_of_size",

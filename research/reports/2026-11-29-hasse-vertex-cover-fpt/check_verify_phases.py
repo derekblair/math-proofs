@@ -441,6 +441,16 @@ class ReceiptTests(TestCase):
             model["check_minors"](10, 3741)
             model["check_levels"]()
 
+    def test_affine_grid_sums(self):
+        model = run_path(str(Path(__file__).with_name("check_edge_inspections.py")))
+        for n in (0, 1, 2, 7, 37, 256):
+            for a in (0, 1, 2, 11, 60_466_176):
+                for b in (0, 1, 6, 903):
+                    values = [a*i+b for i in range(n)]
+                    self.assertEqual(model["bit_sum"](n, a, b), sum(x.bit_count() for x in values))
+                    for m in (1, 2, 3, 5, 128, 1009):
+                        self.assertEqual(model["floors"](n, m, a, b), sum(x//m for x in values))
+
     def test_edge_visit_batches(self):
         model = run_path(str(Path(__file__).with_name("check_edge_inspections.py")))
         with redirect_stdout(StringIO()):

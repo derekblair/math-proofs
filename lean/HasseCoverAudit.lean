@@ -289,6 +289,9 @@ import HasseEdgeFixedColumns
 import HasseEdgeFixed
 import HasseEdgeResidues
 import HasseEdgeVisitSums
+import HasseEdgeFloors
+import HasseEdgeAffineBits
+import HasseEdgeLines
 import HasseEdgeVisitData
 import HasseEdgeVisitChecks
 import HasseEdgeInspections
@@ -485,6 +488,9 @@ open Lean
     `HasseEdgeFixed,
     `HasseEdgeResidues,
     `HasseEdgeVisitSums,
+    `HasseEdgeFloors,
+    `HasseEdgeAffineBits,
+    `HasseEdgeLines,
     `HasseEdgeVisitData,
     `HasseEdgeVisitChecks,
     `HasseEdgeInspections,
@@ -3647,6 +3653,13 @@ end
 section
 open HasseCounting.Stack HasseCounting.Stack.SampleSweep.Segment
 example : EdgeSigns := Minor.Residue.edge_signs
+example : Minor.Residue.total Minor.Affine.charge = 2961841881949 :=
+  Minor.Residue.affine_charge
+example : edgeTail = 2961841881949 + edgeRemainder := edge_tail_split
+example (rest : edgeRemainder = 186901709434827) :
+    EdgeBudgets 0 edgePaired3 ∧ EdgeBudgets 1 edgePaired4 ∧
+    EdgeBudgets 2 edgePaired5 ∧ EdgeBudgets 3 edgePaired6 :=
+  edge_absolute_predictions rest
 example : edgeVisits 1 zeroVisit = 5 := Minor.Residue.first_zeros
 example : 1575950823675 ≤ edgeTail ∧ edgeTail ≤ 505880214399675 := edge_tail_bounds
 example : gridTicks 2 3 = 710165170465262000342192978781978 + edgeTail := edge_grid_3
@@ -3711,3 +3724,17 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_increases
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_absolute_predictions
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_unsigned_3
+#print axioms HasseCounting.Stack.Minor.one_bit
+#print axioms HasseCounting.Stack.Minor.split_bits
+#print axioms HasseCounting.Stack.Minor.predecessor_bits
+#print axioms HasseCounting.Stack.Minor.Affine.progression_sum
+#print axioms HasseCounting.Stack.Minor.Affine.fast_eq
+#print axioms HasseCounting.Stack.Minor.Affine.bitSum_eq
+#print axioms HasseCounting.Stack.Minor.Affine.negative_sum
+#print axioms HasseCounting.Stack.Minor.Affine.split_cost
+#print axioms HasseCounting.Stack.Minor.Residue.total_sum
+#print axioms HasseCounting.Stack.Minor.Residue.total_add
+#print axioms HasseCounting.Stack.Minor.Residue.affine_count
+#print axioms HasseCounting.Stack.Minor.Residue.affine_charge
+#print axioms HasseCounting.Stack.edge_tail_split
+#print axioms HasseCounting.Stack.edge_remaining_count
