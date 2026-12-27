@@ -214,8 +214,45 @@ def visible_hits():
     print("Singleton tests", stats)
 
 
+def labelled_hits():
+    """Compare full-chain contributions to masked path tests position by position."""
+    masks = [xs for n in range(4) for xs in product((False, True), repeat=n)]
+    stats = Counter()
+    for left, right in product(masks, repeat=2):
+        # Repeated labels are allowed. None alone denotes an unconsumed side.
+        labels = [tuple((i % 2, live) for i, live in enumerate(side))
+                  for side in (left, right)]
+        targets = list(weave((True,)*sum(left), (True,)*sum(right)))
+        sums = Counter()
+        paths = Counter()
+        for chain, path in zip(weave(*labels), weave(left, right), strict=True):
+            # Compute the guard directly from labels, then independently
+            # test the marked path, preserving invisible ties as one step.
+            visible = tuple((True if a and a[1] else None, True if b and b[1] else None)
+                            for a, b in chain if (a and a[1]) or (b and b[1]))
+            marked = tuple((a or None, b or None) for a, b in path)
+            picture = tuple(step for step in marked if step != (None, None))
+            hidden = marked.count((None, None))
+            assert visible == picture and len(chain)-len(visible) == hidden
+            paths[marked] += 1
+            for w, z in product(targets, (-7, 0, 11)):
+                term = (-1)**(len(chain)-len(visible))*z if visible == w else 0
+                assert term == (-1)**hidden * (z if picture == w else 0)
+                sums[w, z] += term
+                stats["hits" if visible == w else "misses"] += 1
+            stats["chains"] += 1
+        sign = (-1)**(left.count(False)+right.count(False))
+        assert all(sums[w, z] == sign*z for w, z in sums)
+        stats["repeated paths"] += sum(paths.values())-len(paths)
+        stats["sums"] += len(sums)
+        stats["masks"] += 1
+    assert stats["misses"] and stats["repeated paths"]
+    print("Labelled tests", stats)
+
+
 def main():
     visible_hits()
+    labelled_hits()
     stats = Counter()
     for bags in [[range(4)], [(0, 1), (0, 1, 2), (0, 1, 3)],
                  [(0,), (0, 1, 2), (0, 3, 4)]]:

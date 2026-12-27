@@ -1,7 +1,8 @@
 import URMAllocationBank
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation
-open KeyBits Routing Finset
+open KeyBits Finset
+open Routing (hot)
 
 variable {V : Type} [DecidableEq V] {b d t : ℕ}
 

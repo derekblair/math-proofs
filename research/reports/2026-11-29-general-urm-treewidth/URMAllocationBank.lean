@@ -1,7 +1,8 @@
 import URMProducerBudget
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Linker.Allocation
-open KeyBits.Canon Routing Finset
+open KeyBits.Canon Finset
+open Routing (hot)
 
 /-- One live bit and one vertex word per slot. In particular the
 all-zero word is available to the first vertex. -/

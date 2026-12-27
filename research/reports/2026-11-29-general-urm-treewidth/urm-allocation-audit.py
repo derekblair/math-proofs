@@ -131,6 +131,14 @@ def check(q, edges, bags, parents, totals):
         assert stats["gates"] == ((adds+2*edges_n)*lookup + drops*vacant
                                   + (adds+drops)*update)
         assert stats["gates"] <= d*max(2*lookup, lookup+update)
+        # The dense portion includes a record for each diagonal, even
+        # with no introduced edges. Use eight weight bits as in producer.
+        length = len(source) + q*(q+1)//2 * (4+max(1, edges_n.bit_length())+8)
+        assert d+q+edges_n <= length
+        assert b-1+8+d+q+edges_n+2 <= (length+8+2) << b
+        log = (b+1).bit_length()-1
+        twice = 2*layout.attempt_bits(b)
+        assert twice == (74*b+10)*log + 236*b+34 <= 270*b*(log+1)
         totals.update(stats)
         totals["trees"] += 1
 

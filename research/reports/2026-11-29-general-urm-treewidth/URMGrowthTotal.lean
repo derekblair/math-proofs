@@ -16,7 +16,7 @@ def Dims.startup (p : Dims) :=
 
 def Dims.limit (p : Dims) (extra : ℕ) :=
   let link := linkCost (Selector.addrWidth p.N p.b) (p.N*3) * 2^p.A
-  let rest := p.N*(12*p.v) + allowance p.w p.n p.m (p.q*p.q) p.N p.b extra
+  let rest := p.N*(12*p.v) + Dense.allowance p.w p.n p.m (p.q*p.q) p.N p.b extra
   p.N*2^p.A + (p.front + (p.startup + (link + rest)))
 
 theorem outlinePoly : PolyCost (fun p => p.N*outlineWidth p.t (Nat.log 2 p.q)) :=

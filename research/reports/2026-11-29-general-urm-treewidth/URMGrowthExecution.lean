@@ -58,7 +58,7 @@ theorem layoutPoly : PolyCost (fun p =>
   exact (pairs.times (test.add part)).add ((fixed 2).times pairs)
 
 theorem allowanceBound (extra : ℕ) :
-    MeasuredCost (fun p => allowance p.w p.n p.m (p.q*p.q) p.N p.b extra) := by
+    MeasuredCost (fun p => Dense.allowance p.w p.n p.m (p.q*p.q) p.N p.b extra) := by
   have walk := (subtotalPoly extra).add transfersPoly
   have keys := (nodesPoly.add (fixed 1)).times canonicalPoly
   exact layoutPoly.lift.add (selectorPoly.add (keys.add walk)).twice

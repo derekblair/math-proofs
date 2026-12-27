@@ -13,7 +13,7 @@ theorem named_solver (valid : td.RootValid G t) (B : ℕ)
     let E := td.introEdges
     let m := E.card
     let n := Nat.log 2 m + 1 + B
-    let p := (prepare t B td a Q D).result.value
+    let p := (Allocation.prepare t B td a Q D).result.value
     let x := p.program.value
     let y := (Dense.answer n p.guard x).out.value
     (y.live = false ↔ ∀ u, ¬ (uniqueAt G a u).Nonempty) ∧
