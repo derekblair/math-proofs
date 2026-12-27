@@ -2011,6 +2011,27 @@ end WeightedCountingChecks
 #check HasseJump.Thin.SAT.run_batch
 #print axioms HasseJump.Thin.SAT.run_batch
 
+#check HasseJump.Thin.SAT.Sublinear
+#check HasseJump.Thin.SAT.Sublinear.add_mul
+#check HasseJump.Thin.SAT.bits_lt_power
+#check HasseJump.Thin.SAT.bits_le_width
+#check HasseJump.Thin.SAT.base_bound
+#check HasseJump.Thin.SAT.scale_bound
+#check HasseJump.Thin.SAT.solver_sublinear
+#check HasseJump.Thin.SAT.profileBits
+#check HasseJump.Thin.SAT.calls_bound
+#check HasseJump.Thin.SAT.profile_sublinear
+#print axioms HasseJump.Thin.SAT.Sublinear
+#print axioms HasseJump.Thin.SAT.Sublinear.add_mul
+#print axioms HasseJump.Thin.SAT.bits_lt_power
+#print axioms HasseJump.Thin.SAT.bits_le_width
+#print axioms HasseJump.Thin.SAT.base_bound
+#print axioms HasseJump.Thin.SAT.scale_bound
+#print axioms HasseJump.Thin.SAT.solver_sublinear
+#print axioms HasseJump.Thin.SAT.profileBits
+#print axioms HasseJump.Thin.SAT.calls_bound
+#print axioms HasseJump.Thin.SAT.profile_sublinear
+
 section ModulatorChecks
 open HasseJump.Modulator
 
@@ -5119,5 +5140,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 460 || decls == 0 then throwError "Expected 460 project modules, found {mods}"
+  if mods != 461 || decls == 0 then throwError "Expected 461 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

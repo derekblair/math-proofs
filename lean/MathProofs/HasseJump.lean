@@ -333,3 +333,4 @@ import MathProofs.HasseJump.ThinSATCost
 import MathProofs.HasseJump.ThinProfileCost
 import MathProofs.HasseJump.ThinBatchCost
 import MathProofs.HasseJump.ThinBatchTime
+import MathProofs.HasseJump.ThinSublinear
