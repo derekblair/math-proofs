@@ -35,9 +35,12 @@ theorem matrix_path (ok : t.Valid) (full : ∀ x, x ∈ t.verts) (x y : Fin n) :
   have e (i j : Fin n) :
       edge (arcs (named t)) i.val j.val = t.edgeBit true i j :=
     Bool.eq_iff_iff.mpr ((edge_iff ok full i j).trans (Term.edgeBit_iff _ _ _ _).symm)
+  have same (i j : Fin n) : decide (i.val = j.val) = decide (i = j) := by
+    apply Bool.eq_iff_iff.mpr
+    rw [decide_eq_true_eq,decide_eq_true_eq,Fin.val_inj]
   change reachable (arcs (named t)) n x.val y.val = _
   rw [reachable,← List.map_coe_finRange_eq_range,map_flood,List.any_map]
-  simp only [Dag.path,Function.comp_def,Fin.val_inj,e]
+  simp only [Dag.path,Function.comp_def,same,e]
 
 theorem matrix_rel (ok : t.Valid) (full : ∀ x, x ∈ t.verts) (x y : Fin n) :
     (matrix (source t)).rel x y ↔ Relation.TransGen (t.edge true) x y := by

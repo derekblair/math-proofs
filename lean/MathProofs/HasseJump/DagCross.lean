@@ -30,15 +30,15 @@ theorem crosses_iff (h : Displays code w us) (p : Label (Fin k) × Label (Fin k)
     obtain ⟨ma,mb⟩ := List.mem_product.mp m
     obtain ⟨x,hx,rfl⟩ := h.origin a ma
     obtain ⟨y,hy,rfl⟩ := h.origin b mb
-    simp only [Bool.and_eq_true,decide_eq_true_eq,code_injective.eq_iff,
-      entry_coverRows P x y,coversB_eq_true] at test
-    exact ⟨x,hx,y,hy,test⟩
+    rw [Bool.and_eq_true,Bool.and_eq_true,decide_eq_true_eq,decide_eq_true_eq] at test
+    exact ⟨x,hx,y,hy,code_injective test.1,code_injective test.2.1,
+      (coversB_eq_true P.rel).mp ((entry_coverRows P x y).symm.trans test.2.2)⟩
   · rintro ⟨x,hx,y,hy,c,d,xy⟩
     refine ⟨((x.val,code (w.color x)),(y.val,code (w.color y))),
       List.mem_product.mpr ⟨h.has x hx,h.has y hy⟩,?_⟩
-    simp only [Bool.and_eq_true,decide_eq_true_eq,code_injective.eq_iff,
-      entry_coverRows P x y,coversB_eq_true]
-    exact ⟨c,d,xy⟩
+    rw [Bool.and_eq_true,Bool.and_eq_true,decide_eq_true_eq,decide_eq_true_eq]
+    exact ⟨congrArg code c,congrArg code d,(entry_coverRows P x y).trans
+      ((coversB_eq_true P.rel).mpr xy)⟩
 
 private theorem links_code (ps : List (Label (Fin k) × Label (Fin k))) :
     encode Fin.val code (Term.links ps w) = encode Fin.val code w ++

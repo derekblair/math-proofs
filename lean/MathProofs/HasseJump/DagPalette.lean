@@ -30,6 +30,7 @@ private theorem mask_injective : Function.Injective (@mask k) := by
   have hi : i.val < (mask s).length := by simp [mask]
   have hj : i.val < (mask t).length := by simp [mask]
   have h := congrArg (fun l : Word => l.getD i.val false) e
+  change (mask s).getD i.val false = (mask t).getD i.val false at h
   rw [getD_of_lt _ hi,getD_of_lt _ hj] at h
   simp only [mask,List.getElem_map,List.getElem_finRange] at h
   exact ⟨fun m => of_decide_eq_true (h.symm.trans (decide_eq_true m)),
@@ -112,6 +113,6 @@ def index (a : Label (Fin k)) : Fin (width k) :=
     omega⟩
 
 theorem index_injective : Function.Injective (@index k) :=
-  fun _ _ h => code_injective (congrArg Fin.val h)
+  fun a b h => code_injective (show code a = code b from congrArg Fin.val h)
 
 end HasseJump.Clique.Slots.Syntax.Shortcut

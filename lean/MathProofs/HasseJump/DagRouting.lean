@@ -28,7 +28,8 @@ private theorem paints_code (ks : List (Label (Fin k))) (f : Label (Fin k) → L
   | nil => simp [Term.paints,moves]
   | cons i ks ih =>
     obtain ⟨ne,eq⟩ := ok i List.mem_cons_self
-    rw [Term.paints,ite_eq_right ne,encode,ih (fun j m => ok j (List.mem_cons_of_mem i m))]
+    simp only [Term.paints,ite_eq_right ne]
+    rw [encode,ih (fun j m => ok j (List.mem_cons_of_mem i m))]
     simp only [moves,List.map_cons,List.reverse_cons,List.map_append,List.map_nil,
       List.append_assoc,eq]
 
@@ -78,7 +79,8 @@ theorem assign_code (base : Displays Fin.val t vs) (old : Displays code u us)
           u.color x = u.color y → Dag.profile P.rel t x = Dag.profile P.rel t y := by
         rw [ready.support]
         exact ready.same
-      exact congrArg (Prod.mk none) (Dag.lookup_eq all same hx)
+      exact congrArg (Prod.mk (none : Option Bool))
+        (Dag.lookup_eq (w := u) (name := Dag.profile P.rel t) all same hx)
   have after : Displays code v (decorate (config P k) 0 vs) := by
     refine base.transform (u := v) code (name (config P k) vs 0)
       (moved.support.trans ready.support) ?_

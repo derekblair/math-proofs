@@ -19,8 +19,9 @@ theorem power_time : Within M budget (fun q : Source => 4^q.1) := by
     Within.of_pts init (fun _ => Nat.le_add_right _ _)
   obtain ⟨t,run,bound⟩ := start.1
   obtain ⟨u,g,poly,calcPow,cost⟩ := runs_powF (M := M)
+  have base : PolyIn budget budget := PolyIn.self
   have size : PolyIn (fun q : Source => 4^q.1 + 4 + q.1) budget := by
-    refine (PolyIn.self.add (PolyIn.const 4)).mono ?_
+    refine (base.add (PolyIn.const 4)).mono ?_
     intro q
     have h := csize_fst_le q
     rw [csize_nat] at h
@@ -31,7 +32,7 @@ theorem power_time : Within M budget (fun q : Source => 4^q.1) := by
       PolyIn.of_poly poly (fun q => cost (4,q.1))
     exact PolyIn.comp (f := id) p size
   refine ⟨⟨_,M.of_eq (M.comp run calcPow) (fun q => (powF_eq 4 q.1).symm),bound.add exp⟩,?_⟩
-  refine (PolyIn.self.add (PolyIn.const 1)).mono fun q => ?_
+  refine (base.add (PolyIn.const 1)).mono fun q => ?_
   rw [csize_nat,budget]
   omega
 

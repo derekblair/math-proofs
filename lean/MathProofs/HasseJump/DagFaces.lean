@@ -51,8 +51,7 @@ theorem contacts_eq (h : Displays Fin.val t us) (x : Fin P.N) (b : Bool) :
   have direction (z : Fin P.N) :
       (bif b then entry (rowsOf P.lt) z.val x.val else entry (rowsOf P.lt) x.val z.val) = true ↔
       (bif b then P.lt z x else P.lt x z) = true := by
-    rw [entry_rowsOf P z.isLt x.isLt,entry_rowsOf P x.isLt z.isLt]
-    <;> rfl
+    rw [entry_rowsOf P z.isLt x.isLt,entry_rowsOf P x.isLt z.isLt] <;> rfl
   rw [Function.comp_apply,List.any_eq_true,decide_eq_true_eq,Finset.mem_image]
   constructor
   · rintro ⟨a,ha,test⟩
