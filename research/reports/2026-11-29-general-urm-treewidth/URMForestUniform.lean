@@ -90,6 +90,23 @@ theorem trial_poly : PolyCost (fun p => trialLimit p.b) := by
   have finish := compression_poly.add (signs.add (ranks.add column_poly))
   exact ((scan_poly.add finish).add words).add flags
 
+/-- The extra words and admission circuits are polynomial in the bag
+size. The number of rejected proposals is already in the visit count. -/
+theorem code_poly : PolyCost (fun p => CodeGen.codeLimit p.b) := by
+  have p := ((fixed 7).times slotsPoly).add (fixed 1)
+  have d := p.log.add (fixed 1)
+  have wide := d.add (fixed 1)
+  have bank := (p.add (fixed 1)).times ((fixed 5).times wide)
+  have cell := (((fixed 6).times d).add (fixed 1)).add ((fixed 5).times wide)
+  have eq := ((fixed 2).times wide).add (fixed 1)
+  have ranks := p.times (((p.times cell).add eq).add (fixed 1))
+  have old := ((fixed 6).times d).add (fixed 2)
+  have pair := ((((fixed 6).times wide).add old).add (fixed 2)).add (fixed 1)
+  have side := p.times ((p.times pair).add (fixed 1))
+  exact bank.add (((((slotsPoly.times (fixed 5)).add ranks).add side).add side).add (fixed 3))
+
+theorem visit_poly : PolyCost (fun p => visitLimit p.b) := code_poly.add trial_poly
+
 /-- The actual trial counter is paid once per preparation. The unit
 visit count is retained for the work still to be implemented. -/
 theorem uniform_scans :
@@ -103,17 +120,17 @@ theorem uniform_scans :
       let upper := ceiling k t ((Allocation.namedInput B td a Q D).length+B+2)
       (∀ i, x.gates + (p.visits + Allocation.cost x.value (z.unrank i)) ≤ upper) ∧
       (∀ M, x.gates + (p.visits + Allocation.cost x.value (z.rank M)) ≤ upper) := by
-  have scans := trial_poly.times nodesPoly.once
+  have scans := visit_poly.times nodesPoly.once
   obtain ⟨k,h⟩ := scans.add ((limitBound 9).add (limitBound 6))
   refine ⟨k,?_⟩
   intro V ord fin t td G valid B a Q D selector
   obtain ⟨visits,lo,hi⟩ := Allocation.named_bounds valid B a Q D selector
   have extra : (Forest.prepare t B td a Q D).gates ≤
-      trialLimit (t+1) * (td.nodeCount*2^attemptBits (t+1)) := by
+      visitLimit (t+1) * (td.nodeCount*2^attemptBits (t+1)) := by
     have bound := read_bound t B td.nodeCount (Fintype.card V) td.introEdges.card
       (Allocation.namedInput B td a Q D)
     change (Forest.prepare t B td a Q D).gates ≤
-      (Forest.prepare t B td a Q D).value.result.value.visits * trialLimit (t+1) at bound
+      (Forest.prepare t B td a Q D).value.result.value.visits * visitLimit (t+1) at bound
     rw [Forest.prepare_eq,mul_comm] at bound
     exact bound.trans (Nat.mul_le_mul_left _ visits)
   have both := (h (dims t B td)).trans (absorb k t _ _ (size_bound t B td a Q D))
@@ -134,4 +151,6 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.compression_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.column_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.trial_poly
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.code_poly
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.visit_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.uniform_scans

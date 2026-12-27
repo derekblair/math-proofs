@@ -1,4 +1,5 @@
 import URMForestUnary
+import URMCodeAllowance
 import URMProducerLayers
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
@@ -57,16 +58,18 @@ theorem codes_le : (joinCodes s t).length ≤ joinVisits s t := by
   have eq := (enumeration s.1 f f.surjective (orders s t)).2.2
   exact eq.le.trans (Finset.card_le_univ (orders s t))
 
-/-- Retain every successful position, even if two entries are equal.
-The scan charge includes the rejected orders. -/
+/-- Test every raw code. Charge scans for the codes passing admission,
+including scans that reject. Equal outputs retain separate positions. -/
 def joinBatch (w d r : ℕ) (a c : State b) :=
-  let trials := (joinCodes a.2.2 c.2.2).map (joinTrial a.2.2 c.2.2)
+  let codes := CodeGen.joinList a.2.2 c.2.2
+  let trials := codes.value.map (joinTrial a.2.2 c.2.2)
   let xs := (trials.filterMap Output.value).map (rawFinish 0 (1 : Word r))
-  (⟨fixedGroup w d (joinVisits a.2.2 c.2.2) xs,(trials.map Output.gates).sum⟩ :
+  (⟨fixedGroup w d (joinVisits a.2.2 c.2.2) xs,codes.gates+(trials.map Output.gates).sum⟩ :
     Output (BranchGroup b (Actions w d r)))
 
 def joinPrice (a c : State b) :=
-  (joinCodes a.2.2 c.2.2).length * joinCost b (b+(a.1+c.1)) (a.2.1+c.2.1)
+  CodeGen.joinCharge a.2.2 c.2.2 +
+    (joinCodes a.2.2 c.2.2).length * joinCost b (b+(a.1+c.1)) (a.2.1+c.2.1)
 
 theorem joinBatch_eq (w d r : ℕ) (a c : State b) :
     joinBatch w d r a c = ⟨joinGroup w d r a c,joinPrice a c⟩ := by
@@ -83,7 +86,7 @@ theorem joinBatch_eq (w d r : ℕ) (a c : State b) :
       · simp only [List.map_cons,joinTrial_eq,List.sum_cons,List.length_cons,
           Nat.succ_mul,ih.2,Nat.add_comm]
   have h := data (joinCodes a.2.2 c.2.2)
-  simp only [joinBatch,h.1,h.2,joinGroup,rawJoin,joinPrice]
+  simp only [joinBatch,CodeGen.joinList_eq,h.1,h.2,joinGroup,rawJoin,joinPrice]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.code_le

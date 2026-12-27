@@ -1,0 +1,89 @@
+import URMCodeAdmission
+
+namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
+open KeyBits
+variable {b n k m j : ℕ}
+
+/-- Bank once per group. Tests once per unfiltered code. -/
+def testLimit (b : ℕ) :=
+  let p := 7*b+1
+  let d := depth b
+  let side := restrictionCost p d d
+  b*5 + densityCost p d + side + side + 3
+
+def codeLimit (b : ℕ) := bankCost (7*b+1) (depth b) + testLimit b
+
+theorem sweep_bound {p count visits price : ℕ} (size : p ≤ 7*b+1)
+    (pos : 1 ≤ visits) (vis : count ≤ visits) (cost : price ≤ testLimit b) :
+    bankCost p (depth b) + count * price ≤ visits * codeLimit b := by
+  rw [codeLimit,mul_add]
+  apply Nat.add_le_add _ (Nat.mul_le_mul vis cost)
+  have bank : bankCost p (depth b) ≤ bankCost (7*b+1) (depth b) := by
+    unfold bankCost
+    gcongr
+  exact bank.trans (by simpa only [one_mul] using
+    Nat.mul_le_mul_right (bankCost (7*b+1) (depth b)) pos)
+
+theorem field_eq (hn : n ≤ 3*b) (hm : m ≤ 3*b) : fieldWidth b n m = depth b := by
+  rw [fieldWidth,max_eq_left (by omega : b+n+m+1 ≤ 7*b+1),depth]
+
+theorem density_le {p : ℕ} (hp : p ≤ 7*b+1) :
+    densityCost p (depth b) ≤ densityCost (7*b+1) (depth b) := by
+  unfold densityCost
+  gcongr
+
+theorem side_le (a : Fin b → Bool) (hn : n ≤ 3*b) (hm : m ≤ 3*b) :
+    restrictionCost (Fintype.card (Pins a (Fin m))) (fieldWidth b n m) (depth b) ≤
+      restrictionCost (7*b+1) (depth b) (depth b) := by
+  have cap : Fintype.card (Pins a (Fin m)) ≤ 7*b+1 := by
+    rw [Pins,Fintype.card_sum,Fintype.card_fin]
+    have := pins_bound a
+    omega
+  rw [field_eq hn hm]
+  unfold restrictionCost
+  gcongr
+
+theorem insert_bound (s : Row b n m) (hn : n ≤ 3*b) (hm : m ≤ 3*b) :
+    insertCharge s ≤ introVisits s * codeLimit b := by
+  have hp : Fintype.card (Introduce.Domain s) ≤ 7*b+1 := by
+    rw [Introduce.Domain,Pins,Fintype.card_sum,Fintype.card_option,Fintype.card_fin]
+    have := pins_bound s.1
+    omega
+  have width : slotDepth b b (m+1) = depth b := by
+    rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+1 ≤ 6*b+1)]
+  rw [insertCharge,width,introVisits]
+  refine sweep_bound hp ?_ (Nat.le_succ _) ?_
+  · omega
+  have left := density_le hp
+  have right := side_le s.1 hn hm
+  simp only [insertPrice,width,testLimit]
+  omega
+
+theorem join_bound (s : Row b n m) (t : Row b k j)
+    (hn : n ≤ 3*b) (hm : m ≤ 3*b) (hk : k ≤ 3*b) (hj : j ≤ 3*b) :
+    joinCharge s t ≤ joinVisits s t * codeLimit b := by
+  have hp : Fintype.card (Joint s.1 m j) ≤ 7*b+1 := by
+    rw [Joint,Pins,Fintype.card_sum,Fintype.card_sum,Fintype.card_fin,Fintype.card_fin]
+    have := pins_bound s.1
+    omega
+  have width : slotDepth b b (m+j) = depth b := by
+    rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+j ≤ 6*b+1)]
+  have pos : 1 ≤ joinVisits s t := by
+    unfold joinVisits
+    rw [← Finset.card_univ]
+    exact Finset.card_pos.mpr ⟨fun _ => 0,Finset.mem_univ _⟩
+  rw [joinCharge,width]
+  apply sweep_bound hp pos le_rfl
+  have ranks := density_le hp
+  have left := side_le s.1 hn hm
+  have right := side_le s.1 hk hj
+  simp only [joinPrice,width,testLimit]
+  omega
+
+end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.sweep_bound
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.field_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.density_le
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.side_le
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insert_bound
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.join_bound

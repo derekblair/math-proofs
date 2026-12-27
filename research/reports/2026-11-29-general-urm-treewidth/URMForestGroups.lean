@@ -29,21 +29,23 @@ theorem edgeBatch_eq (n m : ℕ) (e : Bus w) (x y : Fin b) (u : State b) :
       ⟨edgeGroup n m e x y u,2*edgeCost b (b+(u.1+0)) u.2.1⟩ := by
   simp only [edgeBatch,edgeTrial_eq,edgeGroup,two_mul]
 
-def Within (z : Output (BranchGroup b α)) := z.gates ≤ z.value.visits * trialLimit b
+def visitLimit (b : ℕ) := CodeGen.codeLimit b + trialLimit b
+
+def Within (z : Output (BranchGroup b α)) := z.gates ≤ z.value.visits * visitLimit b
 
 theorem drop_bound (w n m : ℕ) (x : Fin b) (u : State b) (h : Good u) :
     Within (dropBatch w n m x u) := by
   have hn := h.2.1
   have hm := h.2.2.1
   simp only [Within,dropBatch_eq,dropGroup,fixedGroup,one_mul]
-  exact dropCost_le (by omega) (by omega)
+  exact (dropCost_le (by omega) (by omega)).trans (Nat.le_add_left _ _)
 
 theorem edge_bound (n m : ℕ) (e : Bus w) (x y : Fin b) (u : State b) (h : Good u) :
     Within (edgeBatch n m e x y u) := by
   have hn := h.2.1
   have hm := h.2.2.1
   simp only [Within,edgeBatch_eq,edgeGroup]
-  exact Nat.mul_le_mul_left _ (edgeCost_le (by omega) (by omega))
+  exact Nat.mul_le_mul_left _ ((edgeCost_le (by omega) (by omega)).trans (Nat.le_add_left _ _))
 
 theorem join_bound (w n m : ℕ) (u v : State b) (hu : Good u) (hv : Good v) :
     Within (joinBatch w n m u v) := by
@@ -52,7 +54,9 @@ theorem join_bound (w n m : ℕ) (u v : State b) (hu : Good u) (hv : Good v) :
   have d := hv.2.1
   have f := hv.2.2.1
   simp only [Within,joinBatch_eq,joinGroup,fixedGroup,joinPrice]
-  exact Nat.mul_le_mul (codes_le u.2.2 v.2.2) (joinCost_le (by omega) (by omega))
+  rw [visitLimit,mul_add]
+  exact Nat.add_le_add (CodeGen.join_bound u.2.2 v.2.2 a c d f)
+    (Nat.mul_le_mul (codes_le u.2.2 v.2.2) (joinCost_le (by omega) (by omega)))
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.dropBatch_eq
