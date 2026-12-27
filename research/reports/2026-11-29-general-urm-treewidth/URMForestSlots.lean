@@ -13,12 +13,12 @@ def slotDepth (b v m : ℕ) := depth (scale b v m)
 
 def slotPrice (b v m : ℕ) :=
   testPrice m (slotDepth b v m) +
-    (projectionPrice (scale b v m) v m +
-      (rankPrice v m (slotDepth b v m) + columnPrice v m (slotDepth b v m)))
+    (replayPrice v m (slotDepth b v m) + (projectionPrice (scale b v m) v m +
+      (rankPrice v m (slotDepth b v m) + columnPrice v m (slotDepth b v m))))
 
 def slotLimit (b : ℕ) :=
-  scanLimit b + (projectionPrice b (7*b+1) (6*b+1) +
-    (rankPrice (7*b+1) (6*b+1) (depth b) + columnPrice (7*b+1) (6*b+1) (depth b)))
+  scanLimit b + (replayPrice (7*b+1) (6*b+1) (depth b) + (projectionPrice b (7*b+1) (6*b+1) +
+    (rankPrice (7*b+1) (6*b+1) (depth b) + columnPrice (7*b+1) (6*b+1) (depth b))))
 
 theorem scale_eq {v : ℕ} (hv : v ≤ 7*b+1) (hm : m ≤ 6*b+1) : scale b v m = b := by
   unfold scale
@@ -28,7 +28,8 @@ theorem slot_bound {v : ℕ} (hv : v ≤ 7*b+1) (hm : m ≤ 6*b+1) :
     slotPrice b v m ≤ slotLimit b := by
   rw [slotPrice,slotDepth,scale_eq hv hm,slotLimit]
   apply Nat.add_le_add (price_le hm)
-  unfold projectionPrice rankPrice columnPrice addressPrice portPrice gatherPrice belowPrice
+  unfold replayPrice editPrice projectionPrice rankPrice columnPrice addressPrice portPrice
+    gatherPrice belowPrice
   gcongr
 
 theorem scale_room (b v m : ℕ) : v ≤ 7*scale b v m+1 ∧ b+m ≤ 7*scale b v m+1 := by

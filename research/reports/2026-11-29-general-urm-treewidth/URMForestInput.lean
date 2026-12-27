@@ -5,7 +5,7 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open URMTreewidth Linker Linker.Producer Sequential
 
 /-- Keep the producer's original counter inside. The outer counter
-records scan, projection, rank, row routing, score and matching gates. -/
+records all measured trial gates, including the compression updates. -/
 def slotted (t B N q m k : ℕ) (xs : List Bool) : Output (Readout (Prepared m)) :=
   let n := Nat.log 2 m + 1 + B
   let c := readOutline t k N xs

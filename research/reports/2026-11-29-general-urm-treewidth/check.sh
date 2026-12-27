@@ -274,6 +274,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestDelete \
         URMForestRedirect \
         URMForestReplay \
+        URMForestReadFrame \
         URMForestEmit \
         URMForestSlots \
         URMForestFeed \

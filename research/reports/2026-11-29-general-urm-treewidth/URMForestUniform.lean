@@ -17,6 +17,18 @@ theorem scan_poly : PolyCost (fun p => scanLimit p.b) := by
   have keep := startCost.add (m.times ((compareCost.add layers).add (fixed 1)))
   exact (keep.add (m.times (fixed 4))).add (fixed 1)
 
+/-- There are v update rounds even for an empty compression log. -/
+theorem replay_poly : PolyCost (fun p => replayPrice (7*p.b+1) (6*p.b+1) (depth p.b)) := by
+  have m := ((fixed 6).times slotsPoly).add (fixed 1)
+  have v := ((fixed 7).times slotsPoly).add (fixed 1)
+  have d := v.log.add (fixed 1)
+  have twice := (fixed 2).times d
+  have mux := (fixed 3).times d
+  have clear := (v.add m).times (twice.add (fixed 4))
+  have port := ((fixed 2).times (m.times mux)).add ((twice.add (fixed 1)).add mux)
+  have edits := (m.times (fixed 2)).times ((twice.add (fixed 2)).add mux)
+  exact v.times ((clear.add port).add edits)
+
 /-- Pay for the full address tables, both ports of each occurrence
 and the four padded columns at the largest reached dimensions. -/
 theorem column_poly : PolyCost (fun p => columnPrice (7*p.b+1) (6*p.b+1) (depth p.b)) := by
@@ -52,7 +64,8 @@ theorem trial_poly : PolyCost (fun p => trialLimit p.b) := by
   have cmp := (fixed 6).times (d.add (fixed 1))
   have words := ((cmp.add ((fixed 3).times d)).add old).add (fixed 1)
   have flags := ((((fixed 2).times d).add (fixed 1)).add (fixed 6)).add (slotsPoly.times (fixed 2))
-  exact ((scan_poly.add (signs.add (ranks.add column_poly))).add words).add flags
+  have finish := replay_poly.add (signs.add (ranks.add column_poly))
+  exact ((scan_poly.add finish).add words).add flags
 
 /-- The actual trial counter is paid once per preparation. The unit
 visit count is retained for the work still to be implemented. -/
@@ -93,6 +106,7 @@ theorem uniform_scans :
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scan_poly
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.replay_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.column_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.trial_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.uniform_scans
