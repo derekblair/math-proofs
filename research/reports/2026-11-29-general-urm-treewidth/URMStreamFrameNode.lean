@@ -54,7 +54,7 @@ theorem readNode_eq (data : Script b w n m) (ok : Fits data) (fuel : ℕ)
       simp only [tape,List.cons_append,List.append_assoc,readNode,group_eq us ok,
         Reader.agrees,Codec.correct,seed,linkRows_eq,assemble,scriptPrice,scriptCharge,
         List.length_cons,List.length_append,actionPrice,add_assoc]
-        <;> congr 1 <;> first | rfl | omega
+        <;> congr 1 <;> first | rfl | omega | (congr 1 <;> omega)
   | one c us xs ih =>
     intro ok fuel le tail buf
     cases fuel with
@@ -64,7 +64,7 @@ theorem readNode_eq (data : Script b w n m) (ok : Fits data) (fuel : ℕ)
       simp only [tape,List.cons_append,List.append_assoc,readNode,ih ok.1 j sub,
         group_eq us ok.2,Reader.agrees,Codec.correct,one,linkRows_eq,assemble,
         scriptPrice,scriptCharge,List.length_cons,List.length_append,
-        add_assoc] <;> congr 1 <;> first | rfl | omega
+        add_assoc] <;> congr 1 <;> first | rfl | omega | (congr 1 <;> omega)
   | two l r us xs il ir =>
     intro ok fuel le tail buf
     cases fuel with
@@ -76,7 +76,7 @@ theorem readNode_eq (data : Script b w n m) (ok : Fits data) (fuel : ℕ)
       simp only [tape,List.cons_append,List.append_assoc,readNode,il ok.1 j hl,ir ok.2.1 j hr,
         group_eq us ok.2.2,Reader.agrees,Codec.correct,two,linkRows_eq,assemble,
         scriptPrice,scriptCharge,List.length_cons,List.length_append,
-        add_assoc] <;> congr 1 <;> first | rfl | omega
+        add_assoc] <;> congr 1 <;> first | rfl | omega | (congr 1 <;> omega)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Frames
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Stream.Frames.readNode_eq

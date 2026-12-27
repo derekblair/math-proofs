@@ -42,8 +42,8 @@ theorem rows_eq (xs : List (Payload b)) (ok : bounded xs) (tail : List Bool) :
     have head := ok p (by simp)
     have rest : bounded ps := fun x hx => ok x (List.mem_cons_of_mem _ hx)
     simp only [List.length_cons,List.flatMap_cons,List.append_assoc,rows,
-      fetch_payload p head.1 head.2,ih rest,List.length_append,List.map_cons,List.sum_cons,
-      add_assoc,add_left_comm,add_comm]
+      fetch_payload p head.1 head.2,ih rest,List.length_append,List.map_cons,List.sum_cons]
+      <;> congr 1 <;> omega
 
 def group (b : ℕ) (s : List Bool) :=
   let a := readTag s
