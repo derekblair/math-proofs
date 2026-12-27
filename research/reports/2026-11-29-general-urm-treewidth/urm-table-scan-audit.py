@@ -218,7 +218,7 @@ def probe_record(b, tape, pos, held, query, counts, *, bounded=True):
                 assert word == ones
                 break
             take()
-        assert gates == 5*d*(m+width+1) <= 5*d*(limit-1)
+        assert gates == 5*d*(m+width+1) <= 5*d*(limit-(3*b+1))
         counts["width gates"] += gates
     else:
         # Keep the old general parser for deliberately oversized test frames.
@@ -298,9 +298,13 @@ def check_widths():
             hit, pos = probe_record(b, data, 0, held, query, counts)
             assert hit and data[pos:] == suffix and held == data[:pos] and bytes(query) == body
             assert counts["width gates"] == 5*limit.bit_length()*(m+k+1)
+            maximum = 5*limit.bit_length()*(limit-(3*b+1))
+            assert (counts["width gates"] == maximum) == (m == 3*b)
+            stats["at gate limit"] += m == 3*b
             stats.update(counts)
             stats["at limit"] += len(body) == limit
     assert stats["probes"] == 2061 and stats["at limit"] == 9
+    assert stats["at gate limit"] == 117
     assert stats["width gates"] == 22654270
     print("Bounded tag pairs", stats)
 
@@ -358,7 +362,7 @@ def check_budget(b, positions, counts):
     width = limit+1
     assert counts["reads"]+counts["writes"] <= positions*8*width
     assert counts["controls"] <= positions*(4*width+2)
-    assert counts["width gates"] <= counts["probes"]*5*limit.bit_length()*(limit-1)
+    assert counts["width gates"] <= counts["probes"]*5*limit.bit_length()*(limit-(3*b+1))
 
 
 def width_price(b, row):

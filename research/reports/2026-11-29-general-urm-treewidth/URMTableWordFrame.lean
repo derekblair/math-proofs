@@ -49,11 +49,26 @@ theorem widthGates_length (v : State b) :
   simp only [widthGates,encodeKey,tag_length,List.length_ofFn]
   congr 1 <;> omega
 
+/-- Extend the first tag to its maximum length for the size proof.
+It changes neither the fixed width nor the number of additions. -/
+def widthLimit (b : ℕ) := 5*probeWidth b*(keyWidth b-(3*b+1))
+
 theorem widthGates_bound (v : State b) (hv : Good v) :
-    widthGates v ≤ 5*probeWidth b*(keyWidth b-1) := by
-  have len := key_length v hv
-  rw [widthGates_length]
+    widthGates v ≤ widthLimit b := by
+  have len := frame_length (b := b) (le_refl (3*b)) hv.2.2.1
+  rw [rowWidth_affine (le_refl (3*b)) hv.2.2.1,← rowWidth_affine hv.2.1 hv.2.2.1] at len
+  unfold widthGates widthLimit
   exact Nat.mul_le_mul_left _ (by omega)
+
+theorem widthLimit_eq (b : ℕ) :
+    widthLimit b = 5*probeWidth b*(3*b+rowWidth b (3*b) (3*b)+1) := by
+  unfold widthLimit
+  rw [rowWidth_affine (le_refl (3*b)) (le_refl (3*b))]
+  have len : keyWidth b =
+      3*b+1+(3*b+(b*(2+depth b)+3*b*(1+3*depth b))+1) := by
+    unfold keyWidth depth
+    ring
+  rw [len,Nat.add_sub_cancel_left]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.rowWidth_affine
@@ -61,3 +76,4 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Tab
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.wordFrame_key
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.widthGates_length
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.widthGates_bound
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.widthLimit_eq

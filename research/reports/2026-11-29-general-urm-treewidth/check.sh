@@ -336,6 +336,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableWordStack \
         URMTableBalance \
         URMTableCollection \
+        URMTableWordPrice \
         URMTableSpace \
         URMTableLive \
         URMTableProbeSpace \
