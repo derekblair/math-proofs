@@ -10,6 +10,31 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from cba6248b6fbc (math-formalize42-197)
+
+**PARTIAL. Lean UNVERIFIED.** The worktree was clean. Fetch and
+fast-forward found the draft branch already at
+`cba6248b6fbc0faa4c444160b6082525ddced5f1`.
+
+### Inspection before the increment
+
+The initial source scan found 458 Lean modules, 2,196 distinct
+axiom queries and no whole-word `sorry`, `sorryAx`, `admit`,
+`axiom` or `native_decide`. I checked the four earlier
+[rank-loss findings](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+against the source. The map in `indexed_count` counts all tokens,
+so order reflection applies even to a restricted image. The live
+pin image in `row_count` uses `pin_values`. The inclusion in
+`entry_loss` keeps the terminals fixed, and `combine_loss` unwraps
+both option maps before applying the entry bound. The dependency
+of `projected_mass` on this chain remains. All four findings
+still need a fresh bakkie check.
+
+In [table search](research/reports/2026-11-29-general-urm-treewidth/URMTableSearch.lean)
+the comparator used the same query list at every probe. Its gates
+were priced, but the reads and storage of that query were missing.
+This increment targets the query buffer and its comparison loop.
+
 ## Successor from bf0510e68e06 (math-formalize41-197)
 
 **PARTIAL. Lean UNVERIFIED.** The worktree was clean. Fetch and
