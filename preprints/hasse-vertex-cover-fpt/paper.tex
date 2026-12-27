@@ -229,17 +229,16 @@ Factorials and the final sum fit this bound. Schoolbook arithmetic and
 sequential record scans therefore suffice for fixed-parameter bit time.
 
 \boxnote{{\bf Formal scope.} Lean checks the count and algebraic bounds.
-The stack bound $C(k)(L+1)^4$ for $L=n^2+n+1$ bits remains unverified.
-On antichains the proposed times have leading terms $20C^2n^8$ and
-$2n^5$ for the original and adaptive programs, with $C=8\cdot66283^3$.
-For $0<h<n$ the adaptive tests add $3h+5$ per accepted tuple.
-For one edge and $n-2$ isolates ($n\ge3$), only type three needs
-the $n-3$ advances. At $n=3$ each solve costs a proposed
-$5688W^2+206049W+839536$ steps at signed width $W$. If one order-168
-determinant takes $T$ steps, the first unsigned advance costs
-$336T+2809296W^2+122695955W+201832881377$ and each later one
-adds $168\cdot127(9W+11)$ to the previous cost.
-The proposed grid retains $2,\ldots,n+60555265$. Except at 2 and 4
-a negative determinant adds $384(W+1)$ per advance.
-Grid totals and a literal run through halt remain open.}
+The stack bound $C(k)(L+1)^4$, $L=n^2+n+1$, and timings are unverified.
+On antichains the original and adaptive times lead with $20C^2n^8$
+and $2n^5$, where $C=8\cdot66283^3$. For $0<h<n$ the adaptive tests
+add $3h+5$ per accepted tuple. For one edge and $n-2$ isolates
+($n\ge3$), type three needs $n-3$ advances. At signed width $W$,
+if an order-168 determinant takes $T$ steps, the first unsigned
+advance costs $336T+2809296W^2+122695955W+201832881377$.
+For $3\le n\le6$ all eight halt times share one sum of bit counts
+on $2,\ldots,60555268$. At 321 bits the 366 affine visits contribute
+a proposed $2961841881949$ steps. The remaining sum cancels in
+successive differences. A literal run through interpolation and halt
+remains unobserved.}
 \end{document}
