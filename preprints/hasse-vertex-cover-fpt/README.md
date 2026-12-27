@@ -82,6 +82,8 @@ Tranche 60 proposes a [checkpoint inside the last interpolation](../../research/
 
 The [Python model](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_drain.py) replayed the entire last loop on six antichains and the last 4,096 pops on the four one-edge inputs. From those checkpoints the paired and adaptive programs on one edge took 6,753, 9,994, 16,747 and 29,658 steps respectively, returning 3, 12, 60 and 360. These are suffix lengths. The grid, solves and reconstruction arithmetic before the checkpoint remain unobserved in a complete run.
 
+The [paired search](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePairedSchedule.lean) would recover the visits on any input, including empty and full cores where the adaptive program skips interpolation. The proposed [antichain replay](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseAntichainDrain.lean) therefore needs no supplied schedule. Python also checked the paired program on a two-label chain and on two disjoint edges. In the latter case the sixth and final call began with subtotal 5. The model restarted with one mark left and reached count 6 in 62,233 steps.
+
 The [verification record](../../VERIFY-187.md#tranche-60-replay-from-inside-interpolation) scopes the coordinator's **VERIFIED PARTIAL** tranche 47 receipt to the default 40 modules. Tranches 48–60 await verification. The full build, axiom audit, kernel replay and executable checks are pending on bakkie. The [PDF](paper.pdf) is the coordinator's four-page tranche 47 build. The [tranche 60 source](paper.tex) awaits a rebuild.
 
 ## Reproduction

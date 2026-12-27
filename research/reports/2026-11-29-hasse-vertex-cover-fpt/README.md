@@ -209,7 +209,7 @@ claimed.
 **Tranche 60 is PARTIAL, UNVERIFIED.** The proposed
 [replay from inside interpolation](#replay-from-inside-interpolation)
 runs the original instructions from a checkpoint in the final cleanup
-loop through halt. Python checked 14 controller suffixes and 14
+loop through halt. Python checked 16 controller suffixes and 16
 standalone halt boundaries. Full execution from entry remains unobserved.
 The [one-edge clock proofs](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
@@ -1371,15 +1371,21 @@ absolute clock. With a known full duration $t$, the proposed replay
 charges $t-(r+1+b)$ before resuming. The [one-edge theorem](HasseEdgeDrain.lean)
 relates both controller trials and the standalone trial to their
 unmodified counterparts for every budget and $0\le r\le n+60555264$.
-On an [empty core](HasseAntichainDrain.lean) the paired program visits
-interpolation, and $r=n+49$ covers the entire last loop. Its header
-comparison requires a successful segment check. The adaptive program
-takes the shortcut.
 
-The [Python checks](check_drain.py) covered six antichains and both
-controllers on one edge with one through four isolates. Starting with
+The proposed [paired schedule](HassePairedSchedule.lean) covers all
+inputs, including those where the adaptive program takes the shortcut.
+The search from the header succeeds exactly at and above the ordinary
+time outside calls. On an [empty core](HasseAntichainDrain.lean) the
+paired replay uses $r=n+49$ to cover the entire last loop. Its comparison
+with the literal trial requires no prior segment check.
+
+The [Python checks](check_drain.py) covered six antichains, two full
+cores and both controllers on one edge with one through four isolates.
+Starting with
 4,096 marks on those one-edge inputs, the suffixes used 6,753, 9,994,
-16,747 and 29,658 steps. The [verification record](../../../VERIFY-187.md#tranche-60-replay-from-inside-interpolation)
+16,747 and 29,658 steps. On two disjoint edges the last of six calls
+started with subtotal 5. Its suffix from one remaining mark gave 6 after
+62,233 steps. The [verification record](../../../VERIFY-187.md#tranche-60-replay-from-inside-interpolation)
 lists the reconstructed words, outputs and boundaries. The skipped time
 comes from the predicted clocks. No complete literal execution from
 entry through halt was observed.

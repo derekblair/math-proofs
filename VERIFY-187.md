@@ -3,8 +3,8 @@
 **Tranche 60 is PARTIAL, UNVERIFIED.** The
 [proposed replay](#tranche-60-replay-from-inside-interpolation)
 starts in the final cleanup loop of interpolation and follows the
-compiled program through halt. Python checked 14 controller suffixes
-and 14 standalone halt boundaries. The checkpoint uses a reconstructed
+compiled program through halt. Python checked 16 controller suffixes
+and 16 standalone halt boundaries. The checkpoint uses a reconstructed
 output word. No complete literal interpolation from entry through halt
 was observed. The [absolute clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
 still require 161,712 kernel comparisons.
@@ -12,7 +12,7 @@ still require 161,712 kernel comparisons.
 The latest reported coordinator receipt is **VERIFIED PARTIAL** for
 the default [40-module check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check.sh)
 at tranche 47 head `be2717bac94b` on bakkie. No later receipt is
-assumed for tranches 48–60. The full 544-module machine check and the
+assumed for tranches 48–60. The full 545-module machine check and the
 [paper source](preprints/hasse-vertex-cover-fpt/paper.tex) rebuild
 await bakkie. The [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
 is still the coordinator's four-page tranche 47 build. Earlier status
@@ -462,10 +462,24 @@ call, where $o$ is the paired time outside interpolation. The latter
 allows any incoming accumulator at tuple index 1. This absolute
 specialization depends on the previous numerical proofs.
 
+### Finding the paired visit on every input
+
+On empty and full cores the adaptive shortcut has no interpolation
+visits. The earlier joint schedule was restricted to $0<h<n$. The
+[shared traversal proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSegmentComplete.lean)
+now takes the history of the calls as a parameter. Applying it to the
+paired program itself gives a proposed [paired schedule](research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePairedSchedule.lean)
+for all inputs. Its search succeeds exactly at and above the ordinary
+time outside calls. The proof cancels the same list of call costs from
+two trace lengths, one from the schedule and one from the arithmetic
+clock.
+
 For [antichains](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseAntichainDrain.lean)
-the standalone trial uses all $n+49$ marks. The paired header
-comparison requires a successful single-visit segment check.
-The adaptive shortcut does not enter interpolation.
+both the standalone and the paired trial use all $n+49$ marks. The
+paired replay searches from the header using `zeroOutside n` and charges
+the prefix using `antichainPaired n`. Its proposed equality with the
+literal trial at every budget requires no successful check or numerical
+duration as a premise.
 
 ### Tranche 60 checks on xanthe
 
@@ -491,9 +505,18 @@ length. Adaptive entry is 11 steps later.
 | 2 | 5 | 5,424 | 4,096 | 12,650 | 16,747 | 10 | 60 |
 | 2 | 6 | 8,463 | 4,096 | 25,561 | 29,658 | 15 | 360 |
 
-All 14 controller cases remained live one step short and halted at the
+Two additional cases on full cores tested the paired program alone
+with one mark left. For a chain of two labels, the ordinary search
+cost 2,594 steps and the last suffix cost 1,243. For two disjoint edges,
+the ordinary search cost 305,923 steps over six visits. The last tuple
+index was 177. The subtotal 5 and coefficient 1 gave output 6 after
+62,233 steps from the checkpoint. For all six empty cores and both
+full cores the paired search failed one step short.
+
+All 16 controller cases remained live one step short and halted at the
 predicted suffix length with the expected output, also with seven extra
-steps. The 14 standalone cases include $r=0$ for each one-edge input.
+steps. The 16 standalone cases include $r=0$ for each one-edge input
+with isolates.
 The logged prefix charges come from the clock formulas. Even on the
 empty input the 144-step suffix starts at predicted paired time
 54,806,021,878,359,603,266,699,481,585,837,741. **The intervening grid,
@@ -509,26 +532,28 @@ python3 -B check-time-bounds.py
 python3 -B check_lagrange.py
 python3 -B check_drain.py
 python3 -B check_segments.py
+python3 -B check_outside_clock.py
 python3 -B check_successor_clock.py --absolute
 git diff --check 73ce589b7277
 ```
 
-The static screen covered 544 report modules and both drivers with
-3,264 distinct axiom requests including 1,032 public sample proofs.
-All 53 Python tests passed. They include rejection of a wrong counter,
+The static screen covered 545 report modules and both drivers with
+3,269 distinct axiom requests including 1,037 public sample proofs.
+All 54 Python tests passed. They include rejection of a wrong counter,
 a missing empty test and malformed replay rows. Time analysis covered
 229 definitions and 50 polynomial differences. The segment checks
-matched 19 resumed prefixes per controller. The absolute timing check
-reproduced four grid predictions and eight halt predictions.
+matched 19 resumed prefixes per controller. The outside time comparison
+covered 32 inputs including eight adaptive shortcuts. The absolute
+timing check reproduced four grid predictions and eight halt predictions.
 
 ### Pending coordinator checks for tranche 60
 
 On bakkie use one fresh build with the pinned dependencies and
 `-M49152`. From the repository root run
 `bash research/reports/2026-11-29-hasse-vertex-cover-fpt/check.sh --full "$work/objects"`
-with a fresh object directory. Preserve both 589-input snapshots and
+with a fresh object directory. Preserve both 590-input snapshots and
 the phase logs. The six headline checks have a 264-module closure.
-The first 478 modules are independent of the final 66 modules that
+The first 479 modules are independent of the final 66 modules that
 require the expensive comparisons. The [driver](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
 now records Linux exit status, elapsed and CPU seconds and peak RSS in
 KiB for each child process. Read the `Resources` line for
@@ -537,10 +562,11 @@ in `compile.log` from that same build. This is a per-process peak.
 Python subprocess tests checked the logger and a simulated signal
 checked negative exit status. **Kernel resource measurements remain pending.**
 
-Check the [combined audit](lean/HasseCoverAudit.lean), all 34 kernel
+Check the [combined audit](lean/HasseCoverAudit.lean), all 35 kernel
 replay batches and the [executable checks](lean/HasseCoverChecks.lean)
-with their 429-module closure. Require the ten `Drain` rows with exact
-prefixes, zero `sorry`, `admit` and `native_decide`, and only `propext`,
+with their 430-module closure. Require the ten `Drain` rows with exact
+prefixes and both `FullDrain` rows. Require zero `sorry`, `admit` and
+`native_decide`, and only `propext`,
 `Classical.choice` and `Quot.sound` in the axiom reports. A successful
 suffix replay still leaves full execution from entry unobserved.
 
