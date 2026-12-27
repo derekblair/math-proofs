@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--349}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--357}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -49,7 +49,9 @@ Sections 330--341 remove two more cases at excess seven and
 give a direct proof of the bound of fifteen private vertices
 at eight blanks. Sections 342--349 bound the excess by six at
 126 edges and exclude four blanks with all six private groups
-full at 39 incidences through 128 edges.
+full at 39 incidences through 128 edges. Sections 350--357
+exclude nineteen private vertices at seven blanks, removing
+nine further combinations.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -4557,9 +4559,135 @@ seven external exclusions of Sections 263--264. Applying
 those exclusions leaves $1429$. These counts give necessary
 conditions only. Neither endpoint count changes.
 
+\section*{Seven blanks and nineteen private vertices (Sections 350--357)}
+
+\begin{proposition}
+If the seven blanks meet all six rows, the private groups
+contain at most eighteen vertices in total.
+\end{proposition}
+
+\begin{proof}
+By Section 224 it suffices to exclude nineteen. Let $D$ be
+the blanks and $x$ their internal degree sum, at least twelve.
+For a private group let $g$ be its size and $C$ the number of
+contacts from $D$. If some $g\le2$, reserve that row as in
+Section 55. The other five groups have total size at least
+seventeen. Section 320 gives the following bounds according
+to the value of $x$.
+\[
+\begin{aligned}
+ x<16 &\implies 56\ge x+7+4\cdot17-5\cdot6\ge57,\\
+ x\ge16 &\implies 56\ge x+7+5\cdot17-5\cdot10\ge58.
+\end{aligned}
+\]
+Thus the sizes are $4,3,3,3,3,3$. Write $B$ for the contacts
+to the full group and $S$ for the total to the five groups of
+three. By Section 35, $B\ge10$.
+
+\paragraph{Leaves and repeated contacts.}
+For each blank write $d$ for its degree in $D$, $f$ for the
+number of its private neighbors and $c$ for the number in the
+full group. The degree bounds are
+\[
+ 1\le d\le3,\qquad 1\le c,\qquad d+c\le4,\qquad d+f\le8.
+\]
+Indeed the other nonneighbors in $D$ have cap two, $D$ has
+cap three and adjoining the full group gives cap four.
+
+Call a blank with $d=1$ a leaf. Its five other nonneighbors
+in $D$ have minimum degree two among themselves. Hence two
+leaves must be adjacent and there are at most two. Each leaf
+misses at most two members of each private group. To see this,
+adjoin the missed members to those five vertices. The cap
+is three since the leaf could be added. The five can send
+at most five contacts to the added set. If at least three
+were added, each would need degree at least two by the
+order bound five at cap two. They are independent, so this
+would require six contacts. Thus each leaf uses all seven
+exterior places, two on the full group and one on each
+smaller group.
+
+Since $B\ge10$, some blank with $d=2$ has $c=2$. Otherwise
+only leaves could have $c>1$ and $B\le9$. This blank misses a
+smaller group, which costs at least $14-6-2=6$ by Section 55.
+Every smaller group costs at least five, giving $S\ge26$.
+
+\paragraph{The number of blank edges.}
+When $d+f=8$, coverage of the six rows requires a contact
+to every private group. Apart from the leaves this forces
+$d=2$ and one contact per group. Thus
+\[
+ 2d+f+c\le11,\qquad 2x+2B+S\le77.
+\]
+For $d+f\le7$ use $d+c\le4$. In the other case use the two
+patterns just obtained. The sum gives $2x\le31$. Now $x<16$,
+so Section 320 raises all five smaller costs to at least six.
+Thus $2x\le27$ and evenness forces $x=12$. There are two
+leaves and five blanks of degree two.
+
+Let $Z$ be the blanks with $d=2$ and $f=6$. Counting private
+neighbors gives
+\[
+ 40\le B+S\le2\cdot7+5\cdot5+|Z|=39+|Z|\le44.
+\]
+In particular $Z$ is nonempty and some smaller group costs
+exactly six, since $10+5\cdot7>44$.
+
+\paragraph{The position of a repeated contact.}
+Take any such group $P$. Some blank $w$ misses $P$.
+It has degree two in $D$. The four other nonneighbors of
+$w$ in $D$, together with $P$, have cap three by adjoining
+$w$. Since $P$ is independent of size three, at least
+$2\cdot4-3=5$ contacts go from the four to $P$ by the
+maximum independent set argument of Section 35.
+
+Consequently some blank $v$ meets $P$ twice. It has degree
+two, and neither of its neighbors in $D$ can miss $P$.
+A miss there would require five contacts outside $v$ in
+addition to the two at $v$. The leaves form an isolated
+edge, so $v$, its two neighbors in $D$ and the two leaves
+account for all six contacts. Each member of $Z$ meets
+$P$ exactly once. Thus $Z\subseteq N(v)\cap D$.
+
+We obtain $|Z|\le2$, hence $B+S\le41$ and $S\le31$. Fix
+$z\in Z$ and let $r,s$ be its neighbors in $D$. At least
+four groups of three cost six, and each has a repeated
+contact at $r$ or $s$.
+
+\paragraph{The two neighbors.}
+At a blank repeating a contact to a smaller group, $d=2$
+and $d+f\le7$. After paying for the full group this leaves
+at most four contacts to the smaller groups, hence at most
+two repeats. If both $r$ and $s$ repeat, they have at
+most eight contacts together and must cover all five groups. Indeed they
+are nonadjacent, so missing the same group would give an
+independent five on one mark. This leaves at most three
+repeats between them. If at most one repeats, there are
+at most two. Either way the required four are impossible.
+\end{proof}
+
+\noindent\textbf{Section 357.}
+The independent replay \texttt{seven\_blanks.py} checks all
+nine blank graphs up to isomorphism and the exact change
+in the long test. The nine removals all have $(t,p)=(7,19)$.
+\[
+\begin{array}{c|c|r|r}
+ e & \text{incidences removed} & \text{remaining} &
+ \text{with Sections 263--264}\\ \hline
+126 & 41 & 412 & 410\\
+127 & 40,41,42 & 401 & 399\\
+128 & 40,41,42 & 314 & 312\\
+129 & 40,41 & 204 & 203\\
+130 & \text{none} & 96 & 96\\ \hline
+ & & 1427 & 1420
+\end{array}
+\]
+These are necessary conditions only. The endpoint counts
+are unchanged.
+
 \medskip
-\noindent Tranche 62 is partial and Lean is UNVERIFIED.
+\noindent Tranche 63 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 349.
+coordinator builds through Section 357.
 \end{document}
