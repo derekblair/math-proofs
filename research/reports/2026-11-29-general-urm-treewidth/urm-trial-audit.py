@@ -170,6 +170,27 @@ def measured(b, op, states, stats):
                 yield out[0], 0, out[1]
 
 
+def compare_raw(actual, reference, stats):
+    """Explain every discrepancy before canonicalization, keeping vertex
+    names, endpoint orientations, flags and tie order fixed.
+    """
+    if actual == reference:
+        return
+    live = producer.raw(actual)
+    bag, edges = live
+    ordered = tuple(sorted(edges, key=lambda e: e[2:], reverse=True))
+    assert (bag, ordered) == reference, (actual, reference, live)
+    changed_rank, moved = actual != live, edges != ordered
+    assert changed_rank or moved
+    stats["different raw rows"] += 1
+    if changed_rank and moved:
+        stats["raw both"] += 1
+    elif changed_rank:
+        stats["raw ranks"] += 1
+    else:
+        stats["raw order"] += 1
+
+
 def main():
     original, stats = producer.trials, Counter()
 
@@ -181,7 +202,7 @@ def main():
         assert stats["gates"] - before <= visits * trial_limit(b, (7*b+1).bit_length())
         for (x, a, p), (y, c, q) in zip(got, ref, strict=True):
             assert (slots.least(x), a, p) == (slots.least(y), c, q)
-            stats["different raw rows"] += x != y
+            compare_raw(x, y, stats)
         stats["emissions"] += len(got)
         stats["groups"] += 1
         return got
@@ -190,7 +211,8 @@ def main():
     with patch.object(producer, "trials", run):
         producer.main()
     assert all(stats[k] for k in ("edge", "drop", "join", "add", "unused scans", "failed scans"))
-    assert stats["emissions"] == 2042 and stats["different raw rows"] > 0
+    assert stats["emissions"] == 2042 and stats["different raw rows"] == 520
+    assert all(stats[k] for k in ("raw ranks", "raw order", "raw both"))
     assert sum(stats[k] for k in ("edge", "drop", "join")) == stats["gather rows"]
     assert stats["gather rows"] - stats["unused scans"] == 1140
     print("Combined trial gates", stats)
