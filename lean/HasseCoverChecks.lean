@@ -33,6 +33,7 @@ import HasseGridVisits
 import HasseGridDrains
 import HasseRecursiveTrial
 import HasseArithmeticClock
+import HasseAdaptiveClock
 import HasseGridPacking
 import HasseSignClock
 
@@ -1171,6 +1172,8 @@ def checkHalt (name : String) (I : Input) (answer fuel : ℕ) : IO Unit := do
   let report := Segment.automatic I
   unless report.result.cuts.isEmpty && report.result.word == expected && report.result.last == used do
     throw <| IO.userError s!"automatic replay disagrees with literal execution for {name}"
+  unless Segment.adaptiveTicks I == used do
+    throw <| IO.userError s!"adaptive shortcut time disagrees with execution for {name}"
   checkLevel name report.level used
   IO.println s!"Full {name} returned {answer} in {used} of {fuel} transitions."
 
@@ -1368,6 +1371,8 @@ def segments (name : String) (I : Input) (answer delta bits : ℕ) : IO Unit := 
   let ds := found.cuts
   let last := found.last
   let a := Segment.outside last ds
+  unless Segment.outsideTicks I == a do
+    throw <| IO.userError s!"controller sum disagrees with segmented time for {name}"
   let b := a + ds.length * Segment.offset I
   let adaptive := Segment.discover adaptiveSite I (Segment.offset I)
   let triples (cs : List Segment.Cut) := cs.map fun d => (d.steps, d.index, d.acc)

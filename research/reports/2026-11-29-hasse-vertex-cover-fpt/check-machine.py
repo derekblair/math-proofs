@@ -675,7 +675,7 @@ def source_state():
         "check_production.py", "check_width.py", "check_root.py",
         "check_grid.py", "check_grid_setup.py", "check_grid_det.py", "check_grid_minors.py",
         "check_grid_growth.py", "check_bank_profile.py", "check_unit_clock.py", "check_unit_replay.py",
-        "check_successor_clock.py", "check_successor_replay.py",
+        "check_successor_clock.py", "check_successor_replay.py", "check_outside_clock.py",
         "check_recursive_clock.py", "check_grid_absolute.py", "check_dot_clock.py",
         "check_grid_pairs.py", "check_row_clock.py", "check_writer_clock.py", "check_sign_clock.py",
         "clock-predictions.json",

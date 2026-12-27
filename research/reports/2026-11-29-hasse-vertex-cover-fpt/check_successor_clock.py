@@ -16,6 +16,7 @@ from check_grid_det import det_ticks
 from check_grid_growth import growth
 from check_interpolation import dimensions, entries, reference, rejected
 from check_lagrange import positive
+from check_outside_clock import timing
 from check_production import components
 from check_segments import census, compare, unary_list
 from check_unit_clock import cost, dot, entry, multiplicity, offsets, root, transfer
@@ -280,9 +281,12 @@ def interval(n):
     # All 168 divisors and four full blocks of numerators are negative.
     assert minus-plus == (n-3)*(168+4*6)*2*(W+1)
     _, last, cuts = compare(n, edges)
-    assert len(cuts) == 1
+    outside = timing(n, edges)
+    assert len(cuts) == 1 and outside.last == last
+    assert outside.cuts == [(t, j) for t, j, _ in cuts]
+    assert timing(n, edges, adaptive=True).total == outside.total+11
     _, clean, prep, sweep, setup, _ = components(2, n)
-    known = (last + cuts[0][0] + clean+prep+sweep+setup
+    known = (outside.total + clean+prep+sweep+setup
              + small*plus + (G-1-small)*minus + positive(G-1, W, n*n+2))
     lo, hi = grid(n)
     print(f"n={n} G={G} W={W} positive base at {small} points, negative at {G-1-small}.")
