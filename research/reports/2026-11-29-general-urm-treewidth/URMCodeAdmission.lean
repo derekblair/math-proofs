@@ -42,8 +42,9 @@ def insertCharge :=
 
 def insertTraffic :=
   (rowWidth b n m + rowWidth b n m) +
-    streamTraffic (b+(m+1)) (slotDepth b b (m+1))
-      (Fintype.card (Code (Introduce.Domain s))) (Introduce.cells s).card
+    (bankTraffic (b+(m+1)) (slotDepth b b (m+1)) (Fintype.card (Code (Introduce.Domain s))) +
+      streamTraffic (b+(m+1)) (slotDepth b b (m+1))
+        (Fintype.card (Code (Introduce.Domain s))) (Introduce.cells s).card)
 
 def insertControl :=
   controlCost (Fintype.card (Code (Introduce.Domain s))) (Introduce.cells s).card
@@ -51,9 +52,8 @@ def insertControl :=
 theorem insertList_eq :
     insertList s = ⟨insertCodes s,insertCharge s,insertTraffic s,insertControl s⟩ := by
   rw [insertList,consume_eq s.1 (insertion m) (Introduce.cells s) (insertTest s) (insertTest_iff s)
-    (insert_room s) _ _ (insertInput_eq s (insert_room s)),
-    sweep_eq s.1 (insertion m) (Introduce.cells s) (insertTest s) (insertTest_iff s)
-      (insert_room s) (insertPrice b n m) (insertTest_gates s)] <;> rfl
+    (insert_room s) _ _ (insertInput_eq s (insert_room s))
+      (insertPrice b n m) (insertTest_gates s)] <;> rfl
 
 abbrev Joint (a : Fin b → Bool) (m j : ℕ) := Pins a (Fin m ⊕ Fin j)
 
@@ -98,16 +98,16 @@ def joinCharge :=
 
 def joinTraffic :=
   (jointWidth b n k m j + jointWidth b n k m j) +
-    streamTraffic (b+(m+j)) (slotDepth b b (m+j)) (joinVisits s t) (RowJoin.orders s t).card
+    (bankTraffic (b+(m+j)) (slotDepth b b (m+j)) (joinVisits s t) +
+      streamTraffic (b+(m+j)) (slotDepth b b (m+j)) (joinVisits s t) (RowJoin.orders s t).card)
 
 def joinControl := controlCost (joinVisits s t) (RowJoin.orders s t).card
 
 theorem joinList_eq :
     joinList s t = ⟨joinCodes s t,joinCharge s t,joinTraffic s t,joinControl s t⟩ := by
   rw [joinList,consume_eq s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t) (joinTest_iff s t)
-    (join_room s j) _ _ (joinInput_eq s t (join_room s j)),
-    sweep_eq s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t) (joinTest_iff s t)
-      (join_room s j) (joinPrice b n k m j) (joinTest_gates s t)] <;> rfl
+    (join_room s j) _ _ (joinInput_eq s t (join_room s j))
+      (joinPrice b n k m j) (joinTest_gates s t)] <;> rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insert_room

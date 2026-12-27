@@ -308,6 +308,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCodeBank \
         URMCodePump \
         URMCodePumpTrace \
+        URMCodeStack \
         URMTableFields \
         URMTableTape \
         URMTableTurn \

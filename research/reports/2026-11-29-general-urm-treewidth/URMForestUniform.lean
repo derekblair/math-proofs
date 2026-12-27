@@ -114,7 +114,9 @@ theorem traffic_poly : PolyCost (fun p => CodeGen.trafficLimit p.b) := by
   have d := positions.log.add (fixed 1)
   have row := ((fixed 5).times slotsPoly).add (((fixed 10).times slotsPoly).times d)
   have streams := (fixed 4).times ((positions.times d).add (fixed 2))
-  exact ((fixed 4).times row).add streams
+  have word := d.add (fixed 1)
+  have bank := (fixed 4).times (word.add (positions.times word))
+  exact ((fixed 4).times row).add (bank.add streams)
 
 def tablePrice (b : ℕ) := 4 * (TableTape.transfers b + TableTape.insertTests b)
 

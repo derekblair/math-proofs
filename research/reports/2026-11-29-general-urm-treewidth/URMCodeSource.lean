@@ -1,6 +1,9 @@
 import URMCodeGates
+import URMCodeStack
+import URMCodeDrain
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
+open Linker.Producer
 open Sequential (pull pull_spec emit emit_spec)
 variable {h b q d : ℕ} {E : Type} [Fintype E] [DecidableEq E]
 
@@ -35,18 +38,11 @@ theorem useChild_eq (x : Bus h) (run : Bus h → Tally (List Bool)) :
 variable (a : Fin b → Bool) (f : Fin q ≃ E) (A : Finset (Code (Pins a E)))
     (gate : (Fin (b+q) → Bus d) → Output Bool)
 
-/-- Everything up to the compact stream uses only the activity wires
-and the test circuit. No admitted set or enumeration is an input. -/
-def filterBits (fit : Fintype.card (Pins a E) < 2^d) : Tally (List Bool) :=
-  let w := rawStream a f fit
-  let z := screen gate w.bits
-  ⟨z.bits,w.gates+z.gates,w.writes+z.reads+z.writes,w.control+z.control⟩
-
 /-- Only the proof of validity uses the specification of the test. -/
 def consume (fit : Fintype.card (Pins a E) < 2^d)
     (u : Tally (List Bool)) (ok : AdmittedTape a f A d u.value) : Tally (List ↥A) :=
-  let r := readPassing a f A fit u.value ok
-  ⟨r.codes,u.gates,u.traffic+r.reads,u.control+r.control⟩
+  let r := popPassing a f A List.cons fit u.value ok [] 0 0
+  ⟨r.value,u.gates,u.traffic+r.reads,u.control+r.control⟩
 
 variable (spec : ∀ c, (gate (fields a f d c)).value = true ↔ c ∈ A)
     (fit : Fintype.card (Pins a E) < 2^d)
@@ -56,19 +52,41 @@ theorem source_ok (extra : ℕ) (u : Tally (List Bool))
     (eq : u = addTraffic extra (filterBits a f gate fit)) :
     AdmittedTape a f A d u.value := by
   subst u
-  exact screened_ok a f A gate spec fit
+  refine ⟨(enumerate a f f.surjective A).reverse,[],?_⟩
+  simp only [addTraffic,filterBits_eq a f A gate spec fit,List.append_nil]
 
-/-- Feed the final reader from the measured stream. The child record
-contributes only its actual writes and reads to the previous sweep. -/
+theorem cons_all {α : Type} (xs : List α) : xs.foldr List.cons [] = xs := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => exact congrArg (List.cons x) ih
+
+include spec in
+/-- The list specialization for a fixed price per admission test.
+The same stack will be drained directly into the trial fold. -/
 theorem consume_eq (extra : ℕ) (u : Tally (List Bool))
     (eq : u = addTraffic extra (filterBits a f gate fit))
-    (ok : AdmittedTape a f A d u.value) :
-    consume a f A fit u ok = addTraffic extra (sweep a f A gate spec fit) := by
-  subst u
-  simp only [consume,filterBits,addTraffic,sweep,Nat.add_assoc]
+    (price : ℕ) (cost : ∀ z, (gate z).gates = price) (ok : AdmittedTape a f A d u.value) :
+    let N := Fintype.card (Code (Pins a E))
+    consume a f A fit u ok =
+      ⟨enumerate a f f.surjective A,clockCost (b+q) d N + N*price,
+        extra + (bankTraffic (b+q) d N + streamTraffic (b+q) d N A.card),
+        controlCost N A.card⟩ := by
+  have out := eq.trans (congrArg (addTraffic extra) (filterBits_eq a f A gate spec fit))
+  have tape : u.value = framed a f d ((enumerate a f f.surjective A).reverse.map Subtype.val) ++ [] :=
+    (congrArg Tally.value out).trans (List.append_nil _).symm
+  have pop := pop_reverse a f A List.cons fit (enumerate a f f.surjective A) [] u.value ok tape []
+  have len : (referenceCodes a f).length = Fintype.card (Code (Pins a E)) :=
+    product_length a f
+  have size := (enumeration a f f.surjective A).2.2
+  have tests := test_sum (fun x => gate (fields a f d x)) (referenceCodes a f) price
+    (fun x => cost (fields a f d x))
+  simp only [consume,pop,cons_all]
+  simp only [out,addTraffic,tests,len,size,streamTraffic,controlCost]
+  congr 1 <;> omega
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.loadChild_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.useChild_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.source_ok
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.cons_all
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.consume_eq

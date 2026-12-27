@@ -11,7 +11,7 @@ on the input already include generation, screening and compact writes. -/
 def drive (fit : Fintype.card (Summary.Bits.Pins a E) < 2^d)
     (u : Tally (List Bool)) (ok : AdmittedTape a f A d u.value)
     (trial : ↥A → Output β) (step : β → Block b → Block b) : Tally (Block b) :=
-  let r := foldPassing a f A (trialStep trial step) ⟨empty b,0⟩ fit u.value ok
+  let r := popPassing a f A (trialStep trial step) fit u.value ok ⟨empty b,0⟩ 0 0
   ⟨r.value.value,u.gates+r.value.gates,u.traffic+r.reads,u.control+r.control⟩
 
 theorem drive_eq (fit : Fintype.card (Summary.Bits.Pins a E) < 2^d)
@@ -23,9 +23,9 @@ theorem drive_eq (fit : Fintype.card (Summary.Bits.Pins a E) < 2^d)
       ⟨r.value,cs.gates+r.gates,cs.traffic,cs.control⟩ := by
   have witness := ok
   obtain ⟨cs,tail,h⟩ := witness
-  simp only [drive,CodeGen.consume,foldPassing_eq a f A (trialStep trial step)
-      ⟨empty b,0⟩ fit cs tail u.value ok h,
-    readPassing_eq a f A fit cs tail u.value ok h,trials]
+  simp only [drive,CodeGen.consume,
+    popPassing_eq a f A (trialStep trial step) fit cs tail u.value ok h,
+    popPassing_eq a f A List.cons fit cs tail u.value ok h,cons_all,trials]
 
 def introduceAt (w n m : ℕ) (x : Fin b) (u : State b) : Tally (Batch b) :=
   let s := u.2.2

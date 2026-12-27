@@ -106,15 +106,29 @@ theorem row_bound (hn : n ≤ 3*b) (hm : m ≤ 3*b) :
   rw [row_width hn hm,rowLimit]
   exact Nat.add_le_add (by omega) (Nat.mul_le_mul_right _ (by omega))
 
-/-- Write and read at most two children once per group. The two framed
-streams are charged separately, for every proposal and passing code. -/
-def trafficLimit (b : ℕ) := 4*rowLimit b + streamLimit b
+/-- There are at most two phase transfers per proposal in each
+direction, counting the initial state and the last carry. -/
+def bankLimit (b : ℕ) := 4*bankWidth (7*b+1) (depth b)
 
-theorem transfer_bound {w visits bits : ℕ} (pos : 1 ≤ visits)
-    (rows : w ≤ 2*rowLimit b) (streams : bits ≤ visits * streamLimit b) :
-    (w+w) + bits ≤ visits * trafficLimit b := by
-  rw [trafficLimit,Nat.mul_add]
-  refine Nat.add_le_add ?_ streams
+theorem bank_bound {h count visits : ℕ} (size : h ≤ 7*b+1)
+    (pos : 1 ≤ visits) (vis : count ≤ visits) :
+    bankTraffic h (depth b) count ≤ visits * bankLimit b := by
+  have width : bankWidth h (depth b) ≤ bankWidth (7*b+1) (depth b) :=
+    Nat.add_le_add_left (Nat.mul_le_mul_right _ size) _
+  have phases : count+1 ≤ visits*2 := by omega
+  unfold bankTraffic bankLimit
+  exact (Nat.mul_le_mul phases (Nat.mul_le_mul_left 2 width)).trans (le_of_eq (by ring))
+
+/-- Stage at most two children, then pay separately for counter
+storage, raw records and the stack of admitted records. -/
+def trafficLimit (b : ℕ) := 4*rowLimit b + (bankLimit b + streamLimit b)
+
+theorem transfer_bound {w visits bank bits : ℕ} (pos : 1 ≤ visits)
+    (rows : w ≤ 2*rowLimit b) (phases : bank ≤ visits * bankLimit b)
+    (streams : bits ≤ visits * streamLimit b) :
+    (w+w) + (bank+bits) ≤ visits * trafficLimit b := by
+  rw [trafficLimit,Nat.mul_add visits,Nat.mul_add visits (bankLimit b)]
+  refine Nat.add_le_add ?_ (Nat.add_le_add phases streams)
   have le : 4*rowLimit b ≤ visits * (4*rowLimit b) := by
     simpa only [one_mul] using Nat.mul_le_mul_right (4*rowLimit b) pos
   exact (show w+w ≤ 4*rowLimit b by omega).trans le
@@ -125,7 +139,8 @@ theorem insert_traffic (s : Row b n m) (hn : n ≤ 3*b) (hm : m ≤ 3*b) :
     rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+1 ≤ 6*b+1)]
   rw [insertTraffic,width,introVisits]
   have row := row_bound hn hm
-  refine transfer_bound (Nat.succ_pos _) (by omega) ?_
+  refine transfer_bound (Nat.succ_pos _) (by omega) ?_ ?_
+  · exact bank_bound (by omega : b+(m+1) ≤ 7*b+1) (Nat.succ_pos _) (Nat.le_succ _)
   exact stream_bound (by omega : b+(m+1) ≤ 7*b+1) (Nat.succ_pos _) (Nat.le_succ _)
     (Finset.card_le_univ (Introduce.cells s))
 
@@ -138,7 +153,8 @@ theorem join_traffic (s : Row b n m) (t : Row b k j)
   rw [joinTraffic,width,jointWidth]
   have left := row_bound hn hm
   have right := row_bound hk hj
-  refine transfer_bound pos (by omega) ?_
+  refine transfer_bound pos (by omega) ?_ ?_
+  · exact bank_bound (by omega : b+(m+j) ≤ 7*b+1) pos le_rfl
   exact stream_bound (by omega : b+(m+j) ≤ 7*b+1) pos le_rfl
     (Finset.card_le_univ (RowJoin.orders s t))
 
@@ -170,6 +186,7 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Cod
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.stream_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.row_width
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.row_bound
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.bank_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.transfer_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insert_traffic
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.join_traffic

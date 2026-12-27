@@ -7,7 +7,7 @@ open KeyBits Routing Finset
 readback and the staging of the child buses are separate operations. -/
 def FilterCost (h d count price : ℕ) (u : Tally (List Bool)) :=
   u.gates = clockCost h d count + count*price ∧
-  u.traffic = 2*streamSize h d count + u.value.length ∧
+  u.traffic = bankTraffic h d count + 2*streamSize h d count + u.value.length ∧
   u.control = 3*count+2 ∧ u.value.length ≤ streamSize h d count
 
 /-- The set cut out by an arbitrary Boolean test is only a proof
@@ -19,7 +19,7 @@ theorem filterBits_cost {b q d : ℕ} {E : Type} [Fintype E] [DecidableEq E]
   let A := univ.filter fun c : Code (Pins a E) => (gate (fields a f d c)).value = true
   have spec (c : Code (Pins a E)) : (gate (fields a f d c)).value = true ↔ c ∈ A := by
     simp only [A,mem_filter,mem_univ,true_and]
-  have out := screened_eq a f A gate spec fit
+  have out := filterBits_eq a f A gate spec fit
   have len : (referenceCodes a f).length = Fintype.card (Code (Pins a E)) :=
     product_length a f
   have size := (enumeration a f f.surjective A).2.2
@@ -27,9 +27,8 @@ theorem filterBits_cost {b q d : ℕ} {E : Type} [Fintype E] [DecidableEq E]
     (fun c => cost (fields a f d c))
   have small : streamSize (b+q) d A.card ≤ streamSize (b+q) d (Fintype.card (Code (Pins a E))) :=
     Nat.add_le_add_right (Nat.mul_le_mul_right _ (card_le_univ A)) 1
-  simp only [FilterCost,filterBits,out]
-  simp only [rawStream_eq,tests,len,framed,marked_length,List.length_map,size]
-  exact ⟨rfl,by rw [two_mul],by omega,small⟩
+  simp only [FilterCost,out,tests,len,framed,marked_length,List.length_map,List.length_reverse,size]
+  exact ⟨rfl,rfl,rfl,small⟩
 
 /-- Even payloads that encode no well-formed child have a definite
 activity mask, and hence a bounded execution of the writer and filter. -/
