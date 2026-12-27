@@ -162,6 +162,8 @@ import MathProofs.DyadicRank.LiveSolver
 import MathProofs.DyadicRank.OverlaySolver
 import MathProofs.DyadicRank.RoutedSolver
 import MathProofs.DyadicRank.DirectQuery
+import MathProofs.DyadicRank.ShiftCuts
+import MathProofs.DyadicRank.ShiftDrain
 import MathProofs.DyadicRank.ShiftWriter
 import MathProofs.DyadicRank.PrimeShift
 
