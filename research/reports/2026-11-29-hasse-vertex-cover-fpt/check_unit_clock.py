@@ -96,13 +96,13 @@ def finish_ticks(h, W, m, p, levels, successor):
     return ticks
 
 
-def root(h, W, pop, successor):
+def route(h, W, pop, mult, successor):
     """Visit children with full multiplicities. Cache a cost, never
     reduce the number of copies charged to the original machine.
     """
-    M = 2*h+2
-    assert h > 0 and len(pop) == h+(h+1)**2 and W >= 2
-    assert all(x >= 0 for x in pop)
+    M = len(mult)
+    assert 0 < M <= 2*h+2 and len(pop) <= h+(h+1)**2 and W >= 2
+    assert all(x > 0 for x in mult)
     w = W-1
 
     @lru_cache(None)
@@ -140,9 +140,15 @@ def root(h, W, pop, successor):
                 ticks += slot_ticks(m, k) + visit(q, bumped)
         return ticks + finish_ticks(h, W, m, p, levels, successor)
 
-    result = 16*W+14 + visit(pop, (1,)*M, True)
+    result = visit(pop, mult, True)
     visit.cache_clear()
     return result
+
+
+def root(h, W, pop, successor):
+    """The actual census starts at unit multiplicities with a full alphabet."""
+    assert h > 0 and len(pop) == h+(h+1)**2 and all(x >= 0 for x in pop)
+    return 16*W+14 + route(h, W, pop, (1,)*(2*h+2), successor)
 
 
 def unit_root(h, W, pop):

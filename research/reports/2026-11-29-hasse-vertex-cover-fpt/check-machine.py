@@ -352,6 +352,7 @@ def check_markers(output):
         "Passed the proper-core prefix comparison at the eleven-transition offset.",
         "Passed the original 49-point grid and reached the unary square of 66283.",
         "Matched sixteen offset clocks, six signed quotients and three positive frame clocks.",
+        "Matched eight recursive clocks to direct runs with suspended records.",
         "Matched six point clocks to the two sweeps through interpolation.",
     }
     if len(messages) != len(set(messages)) or not anchors.issubset(messages):
@@ -543,7 +544,8 @@ def source_state():
         "check_production.py", "check_width.py", "check_root.py",
         "check_grid.py", "check_grid_setup.py", "check_grid_det.py", "check_grid_minors.py",
         "check_grid_growth.py", "check_bank_profile.py", "check_unit_clock.py", "check_unit_replay.py",
-        "check_successor_clock.py", "check_successor_replay.py", "le-vertex-cover-fpt.py"))
+        "check_successor_clock.py", "check_successor_replay.py",
+        "check_recursive_clock.py", "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),
             "sources": {str(p.relative_to(root)): sha256(p.read_bytes()).hexdigest()

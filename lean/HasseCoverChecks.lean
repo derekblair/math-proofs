@@ -31,7 +31,7 @@ import HasseSweepTime
 import HasseRootSetup
 import HasseGridVisits
 import HasseGridDrains
-import HasseFinishClock
+import HasseRecursiveClock
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -933,14 +933,23 @@ def finishedFrame (steps : ℕ) (answer : ℤ) (expected : ℕ) : Bool :=
   | none => false
 
 /-- A one-slot recursive call with active-first targets. No initial
-scalar or bank is supplied for this call. Preserve older stack suffixes.
-The fixed limits here and in the sweep tests are simulator fuel. -/
-def recursiveFrame (targets : List ℤ) (answer : ℤ) : Bool :=
+scalar or bank is supplied. Price the same call by the dimension
+recurrence, including the caller's preserved stack suffixes. -/
+def recursiveFrame (targets : List ℤ) (answer : ℤ) (expected : ℕ) : Bool :=
   let s := initial [(.pw,unary 12),(.core,unary 1),(.z,enc 12 2),(.work 4,ulist [2]),
     (.work 0,cellWords 12 targets),(.work 10,unary 1),(.work 11,unary targets.length),
     (.work 19,ulist [3]),(.work 20,cellWords 12 [-5]),(.work 22,[true,false]),
     (.work 24,cellWords 12 [-13]),(.work 25,cellWords 12 [7,-1])]
-  check (childRoute pairedRecursive) 10000000 s (Function.update s .total (enc 12 answer))
+  let r := targets.length
+  let p := fun i : Alphabet r => targets.reverse.getD (Exec.number r i).val 0
+  let D := fun (k : Fin 1) (i : Alphabet r) => (sampleEntry 1 2 k.val (Exec.number r i).val : ℚ)
+  let fuel := 10000000
+  let V := SampleSweep.Clock.visit 1 11 fuel r D (fun _ => 2) p (marked s)
+  let target := Function.update s .total (enc 12 answer)
+  match runObserved (childRoute pairedRecursive) fuel s with
+  | some (u,n) => n == 1 + V true + 2 && n == expected && n ≤ fuel &&
+      observed.all (fun k => u k == target k)
+  | none => false
 
 /-- On a nonempty core, replay the recursive part from the packed target.
 The remaining cost of the point call must equal the root charge plus t. -/
@@ -1701,11 +1710,12 @@ def censusWords (m : ℕ) : List (List ℕ) :=
       Positive.finishedFrame 2 320 107143 do
     throw <| IO.userError "positive frame, quotient or restoration of older banks"
   IO.println "Matched sixteen offset clocks, six signed quotients and three positive frame clocks."
-  unless Positive.recursiveFrame [] 1 && Positive.recursiveFrame [-1,1] 0 &&
-      Positive.recursiveFrame [0,1] 4 && Positive.recursiveFrame [2,0] 12 &&
-      Positive.recursiveFrame [1,1,1] 192 && Positive.recursiveFrame [3,1] 320 do
-    throw <| IO.userError "recursive descent, bank construction or return"
-  IO.println "Passed recursive calls including negative, zero, nested and multi-level targets."
+  unless Positive.recursiveFrame [] 1 45 && Positive.recursiveFrame [-1,1] 0 252 &&
+      Positive.recursiveFrame [0,1] 4 5135 && Positive.recursiveFrame [2,0] 12 59878 &&
+      Positive.recursiveFrame [1,1,1] 192 64833 && Positive.recursiveFrame [3,1] 320 120495 &&
+      Positive.recursiveFrame [1,-1] 0 8804 && Positive.recursiveFrame [2,2] 480 92767 do
+    throw <| IO.userError "recursive clock, bank construction or return"
+  IO.println "Matched eight recursive clocks to direct runs with suspended records."
   unless Positive.emptyCoreSweep && Positive.chainSweep do
     throw <| IO.userError "mask, sample sweep or interpolation of the emitted records"
   IO.println "Matched six point clocks to the two sweeps through interpolation."

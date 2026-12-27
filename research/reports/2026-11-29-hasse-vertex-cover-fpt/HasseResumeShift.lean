@@ -53,7 +53,7 @@ theorem shiftPair {M r w : ℕ} (p : Alphabet r → ℤ)
       (offsetState (visiting (v i) xs) (w+1) List.nil List.nil List.nil)[work 0 ↦
         Child.packed (w+1) r (CoMoMActualLoop.inactiveTarget p a)] =
         visiting (shifted (v i) w p a) xs := by
-    rw [eq i hi]
+    rw [eq i hi,← subtractOffset_eq]
     exact Function.update_comm (by decide : work 3 ≠ work 0) _ _ _
   let u := visiting (v (j+1)) xs
   have hu : u (work 3) = ulist (digitsOf a) := by unfold a; rw [roundDigits]; rfl

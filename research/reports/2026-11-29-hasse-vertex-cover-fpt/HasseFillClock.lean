@@ -88,7 +88,7 @@ def blockTicks (w r : ℕ) (m : Fin M → ℕ) (c : ℕ → Fin M → ℕ) (j : 
   let xs := tuple M r j
   2*shiftCost w r xs.sum + (2*(xs.sum+r)+2) + slotTicks m (c j) + 2*seekTicks xs r
 
-noncomputable def slotInput (v : Store Reg) (m : Fin M → ℕ) (D : Fin M → Alphabet r → ℚ)
+def slotInput (v : Store Reg) (m : Fin M → ℕ) (D : Fin M → Alphabet r → ℚ)
     (p : Alphabet r → ℤ) (w : ℕ) (k : Fin M) :=
   calledSlot (collected v m D p w (k.val+1)) m (v (work 5)) (v (work 21)) k
 

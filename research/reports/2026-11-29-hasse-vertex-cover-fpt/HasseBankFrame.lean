@@ -108,8 +108,8 @@ theorem BankFrame.scalar (h : BankFrame w m p s) (w' : ℕ) (y : ℤ) :
       | work i => rcases hx i rfl with rfl|rfl <;> rfl
       | _ => rfl
 
-noncomputable def shiftedP (M : ℕ) (p : Alphabet r → ℤ) (j : ℕ) : Alphabet r → ℤ :=
-  CoMoMActualLoop.inactiveTarget p (roundOffset M r j)
+def shiftedP (M : ℕ) (p : Alphabet r → ℤ) (j : ℕ) : Alphabet r → ℤ :=
+  subtractOffset p (roundOffset M r j)
 
 theorem BankFrame.block (h : BankFrame w m p s)
     (reserve : ∀ i, -2^w + ((r:ℤ)+1)*M ≤ p i) (D : Fin M → Alphabet r → ℚ)
@@ -135,7 +135,7 @@ theorem BankFrame.block (h : BankFrame w m p s)
       p i - (roundOffset M r j i : ℤ) < 2^w
     omega
 
-noncomputable def cellFrame (s : Store Reg) (m : Fin M → ℕ) (D : Fin M → Alphabet r → ℚ)
+def cellFrame (s : Store Reg) (m : Fin M → ℕ) (D : Fin M → Alphabet r → ℚ)
     (p : Alphabet r → ℤ) (w : ℕ) (k : Fin M) :=
   marked (tagged (calledSlot (collected s m D p w (k.val+1)) m (s (work 5)) (s (work 21)) k) true)
 

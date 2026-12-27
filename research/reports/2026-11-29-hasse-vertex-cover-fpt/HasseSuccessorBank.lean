@@ -57,7 +57,7 @@ theorem emitBank_runs (f : (Alphabet r → ℕ) → Fin M → ℤ)
   exact (emitBank_exact (ticks := ticks) f h e run).le
     (bankTicks_le fun j hj ok => emitTicks_le W (le j hj ok))
 
-noncomputable def levelCell (D : Fin M → Alphabet (r+1) → ℚ) (m : Fin M → ℕ)
+def levelCell (D : Fin M → Alphabet (r+1) → ℚ) (m : Fin M → ℕ)
     (p : Alphabet r → ℤ) (level : ℕ) (a : Alphabet r → ℕ) (k : Fin M) : ℤ :=
   if h : deg a ≤ M then
     (Exec.read (Exec.run D m p (Exec.point r (CoMoMActualStep.inactiveD D)) level)

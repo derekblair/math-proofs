@@ -2990,3 +2990,4 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.recursive_times
 #print axioms HasseCounting.Stack.SampleSweep.Segment.rootFlow_exact
 #print axioms HasseCounting.Stack.SampleSweep.routedRoot_exact
+#print axioms HasseCounting.Stack.SampleSweep.subtractOffset_eq

@@ -10,8 +10,18 @@ def shiftSweep (body : Flow Reg) : Flow Reg :=
   bankSweep (.seq (offsetShift true)
     (.seq (.seq park (.seq body recallTuple)) (offsetShift false)))
 
-noncomputable def shifted {r : ℕ} (s : Store Reg) (w : ℕ) (p : Alphabet r → ℤ) (a : Alphabet r → ℕ) :=
-  s[work 0 ↦ Child.packed (w+1) r (CoMoMActualLoop.inactiveTarget p a)]
+/-- Keep the executable target as an ordinary function throughout.
+The coefficient proofs can still use finitely supported targets. -/
+def subtractOffset {r : ℕ} (p : Alphabet r → ℤ) (a : Alphabet r → ℕ) :=
+  fun i => p i - (a i : ℤ)
+
+theorem subtractOffset_eq {r : ℕ} (p : Alphabet r → ℤ) (a : Alphabet r → ℕ) :
+    subtractOffset p a = ⇑(CoMoMActualLoop.inactiveTarget p a) := by
+  funext i
+  simp [subtractOffset]
+
+def shifted {r : ℕ} (s : Store Reg) (w : ℕ) (p : Alphabet r → ℤ) (a : Alphabet r → ℕ) :=
+  s[work 0 ↦ Child.packed (w+1) r (subtractOffset p a)]
 
 def callTime (w M r c : ℕ) :=
   2*shiftCost w r M + (2*(M+r)+2 + (c + 2*(r*(2*M+4)+r+2)))
@@ -54,7 +64,7 @@ theorem shiftSweep_runs {M r c w : ℕ} {body : Flow Reg} (p : Alphabet r → �
       (offsetState (visiting (v i) xs) (w+1) List.nil List.nil List.nil)[work 0 ↦
         Child.packed (w+1) r (CoMoMActualLoop.inactiveTarget p a)] =
         visiting (shifted (v i) w p a) xs := by
-    rw [eq i hi]
+    rw [eq i hi,← subtractOffset_eq]
     exact Function.update_comm (by decide : work 3 ≠ work 0) _ _ _
   have run := withOffset_runs (visiting (v j) xs) (visiting (v (j+1)) xs) w r p a
     (by unfold a; rw [roundDigits]; rfl) (by unfold a; rw [roundDigits]; rfl) (target j hj.le)

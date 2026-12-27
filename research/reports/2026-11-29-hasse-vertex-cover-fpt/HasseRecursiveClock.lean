@@ -20,18 +20,18 @@ variable {M r w limit : ℕ}
 Include the end marker, the three return tests and the deposit here. -/
 def childTicks (w : ℕ) (V : Bool → ℕ) := V false+1+3+(4*w+7)
 
-noncomputable def cellTicks (w : ℕ) (sub : Timer M r) (v : Store Reg)
+def cellTicks (w : ℕ) (sub : Timer M r) (v : Store Reg)
     (m : Fin M → ℕ) (D : Fin M → Alphabet r → ℚ) (p : Alphabet r → ℤ) (j : ℕ) (k : Fin M) :=
   let q := shiftedP M p j
   let u := cellFrame (blockFrame v m D p w j) m D q w k
   childTicks w (sub D (VertexCoverMoments.bump m k) q u)
 
-noncomputable def finishTicks (w limit : ℕ) (D : Fin M → Alphabet (r+1) → ℚ)
+def finishTicks (w limit : ℕ) (D : Fin M → Alphabet (r+1) → ℚ)
     (m : Fin M → ℕ) (p : Alphabet (r+1) → ℤ) (s : Store Reg) :=
   pairedFinishTicks limit w ((p (active (Alphabet r))).toNat - 1)
     (scalarStore s m D p w) (levelCell D m (subTarget p))
 
-noncomputable def positiveTicks (w limit : ℕ) (sub : Timer M r)
+def positiveTicks (w limit : ℕ) (sub : Timer M r)
     (D : Fin M → Alphabet (r+1) → ℚ) (m : Fin M → ℕ) (p : Alphabet (r+1) → ℤ) (s : Store Reg) :=
   let q := subTarget p
   let v := scalarStore s m D p w
@@ -42,7 +42,7 @@ noncomputable def positiveTicks (w limit : ℕ) (sub : Timer M r)
 /-- On zero, stay in the existing search or return loop. On a
 positive coordinate, start a tagged scalar call and fill the bank.
 A negative coordinate terminates the descent immediately. -/
-noncomputable def visit (M w limit : ℕ) : (r : ℕ) → Timer M r
+def visit (M w limit : ℕ) : (r : ℕ) → Timer M r
   | 0 => fun _ _ _ _ root => guards root + 1 + (3*w+7)
   | r+1 => fun D m p s root =>
     let x := p (active (Alphabet r))

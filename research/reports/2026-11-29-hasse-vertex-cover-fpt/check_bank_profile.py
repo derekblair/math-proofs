@@ -22,7 +22,8 @@ def check_source():
     for module, name, expected in [
         ("ActiveRoute", "activeTicks", "if x < 0 then 8*w+15 else 14*w+27"),
         ("DimensionRoute", "nextTicks", "4*w+10 + activeTicks w x"),
-        ("BankFrame", "shiftedP", "CoMoMActualLoop.inactiveTarget p (roundOffset M r j)"),
+        ("ShiftSweep", "subtractOffset", "fun i => p i - (a i : ℤ)"),
+        ("BankFrame", "shiftedP", "subtractOffset p (roundOffset M r j)"),
         ("PairedRun", "pairedCell", ".seq (.seq (produce pairedFlow) finish) finishCell"),
         ("PairedRun", "pairedFinish",
          "finishLevels prepareLevels pairedCell (closeLevel (.seq Dot.program (copyActive .b)))"),

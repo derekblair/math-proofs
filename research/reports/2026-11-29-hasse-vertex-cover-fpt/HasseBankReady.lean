@@ -29,6 +29,7 @@ theorem BankReach.ready {seed : FrameInv (Fin M)}
   | @cell d A l Q v _ _ j _ ok k ih =>
     obtain ⟨p,rfl,hp⟩ := ih
     let i : Unknown (Alphabet d) (Fin M) := (k,⟨roundOffset M d j,by simpa using ok⟩)
+    rw [shiftedP,subtractOffset_eq]
     exact ⟨_,rfl,hp.cell i⟩
 
 /-- All reachable frames inherit the root sample's bit budget, including

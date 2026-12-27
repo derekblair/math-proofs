@@ -21,9 +21,8 @@ theorem levelBits_zero (W : ℕ) (D : Fin M → Alphabet (r+1) → ℚ)
   apply congrArg List.ofFn
   funext k
   have ok := bankComplete.mp ha
-  have eq : ⇑(CoMoMActualLoop.inactiveTarget N a) = fun i => N i - (a i : ℤ) := by
-    funext i; simp
-  simp only [levelCell,dite_eq_left ok,Exec.run,Exec.read_freeze,Exec.initial,initialCell,eq]
+  simp only [levelCell,dite_eq_left ok,Exec.run,Exec.read_freeze,Exec.initial,initialCell,
+    subtractOffset]
 
 def finishLevels (prepare kernel close : Flow Reg) :=
   Flow.seq prepare (.seq (levelLoop kernel) close)

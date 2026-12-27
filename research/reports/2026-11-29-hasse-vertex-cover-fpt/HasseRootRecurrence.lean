@@ -115,7 +115,9 @@ theorem perOrder_recursive (I : Input) (d : Cut) (valid : Valid I d)
     | cons t ts ih =>
       rw [independentTimes,List.map_cons,oneRoot_recursive I d t (ok t List.mem_cons_self) [] []]
       exact congrArg (List.cons _) (ih (fun u hu => ok u (List.mem_cons_of_mem _ hu)))
-  rw [perOrder,dif_pos (And.intro valid pos),log,recursiveOrder]
+  rw [perOrder,dif_pos (And.intro valid pos),recursiveOrder]
+  exact congrArg List.sum (log (nodes I).reverse
+    (fun _ ht => ⟨valid,pos,List.mem_reverse.mp ht⟩))
 
 /-- For both proper-core programs the full recursive term in the
 halt formula now uses only the local observations of positive frames. -/

@@ -16,18 +16,18 @@ def bankOrder (M r : ℕ) : ℕ → List (Alphabet r → ℕ)
 variable {M r : ℕ} (s : Store Reg) (m : Fin M → ℕ) (D : Fin M → Alphabet r → ℚ)
   (p : Alphabet r → ℤ) (w : ℕ)
 
-noncomputable def initialCell (a : Alphabet r → ℕ) (k : Fin M) :=
-  (Exec.point r D (VertexCoverMoments.bump m k) (CoMoMActualLoop.inactiveTarget p a)).num
+def initialCell (a : Alphabet r → ℕ) (k : Fin M) :=
+  (Exec.point r D (VertexCoverMoments.bump m k) (subtractOffset p a)).num
 
-noncomputable def filled (j : ℕ) :=
+def filled (j : ℕ) :=
   s[work 25 ↦ cellWords (w+1) (bankValues (initialCell m D p) (bankOrder M r j)) ++ s (work 25)]
 
-noncomputable def blockFrame (j : ℕ) :=
+def blockFrame (j : ℕ) :=
   parked (shifted (filled s m D p w j) w p (roundOffset M r j)) (tuple M r j)
 
 theorem filled_step (j : ℕ) (ok : deg (roundOffset M r j) ≤ M) :
     parked (shifted (filled s m D p w (j+1)) w p (roundOffset M r j)) (tuple M r j) =
-      collected (blockFrame s m D p w j) m D (CoMoMActualLoop.inactiveTarget p (roundOffset M r j)) w 0 := by
+      collected (blockFrame s m D p w j) m D (subtractOffset p (roundOffset M r j)) w 0 := by
   funext x
   by_cases hx : x = work 25
   · subst x
@@ -50,7 +50,7 @@ theorem buildBank (pos : 0 < M) (code : next true = resumeBank finish)
     (target : s (work 0) = Child.packed (w+1) r p)
     (frame : ∀ j < (M+1)^r, deg (roundOffset M r j) ≤ M →
       let v := blockFrame s m D p w j
-      let q := (CoMoMActualLoop.inactiveTarget p (roundOffset M r j) : Alphabet r → ℤ)
+      let q := (subtractOffset p (roundOffset M r j) : Alphabet r → ℤ)
       slotState (v[work 21 ↦ old]) M (List.ofFn m) hist 0 = v ∧
       CallReady v w q ∧ (∀ i, -2^w ≤ q i ∧ q i < 2^w) ∧
       ∀ k : Fin M, ResumeTrace (handlers next) w B (VertexCoverMoments.bump m k) r D q
@@ -65,7 +65,7 @@ theorem buildBank (pos : 0 < M) (code : next true = resumeBank finish)
     obtain ⟨eq,h,range,child⟩ := frame j hj ok
     rw [filled_step s m D p w j ok] at rest
     let v := blockFrame s m D p w j
-    let q := (CoMoMActualLoop.inactiveTarget p (roundOffset M r j) : Alphabet r → ℤ)
+    let q := (subtractOffset p (roundOffset M r j) : Alphabet r → ℤ)
     let u := collected v m D q w 0
     have same : slotState (u[work 21 ↦ old]) M (List.ofFn m) hist 0 = u := by
       funext x

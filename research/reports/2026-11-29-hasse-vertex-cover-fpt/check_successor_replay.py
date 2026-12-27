@@ -18,7 +18,7 @@ from check_unit_replay import BankMachine, definitions
 
 
 @lru_cache(None)
-def program():
+def program(entry="pairedFinish"):
     defs, constants = definitions()
     stages = {
         "PairedRun": "pairedCell pairedFlow", "LevelSolver": "finishLevels",
@@ -62,7 +62,8 @@ def program():
         "else .put (work 52) false (.jump false)")
     constants.update(targetTable=("target",), cells=("bank",), both=("both",), sameBit=("sameBit",))
     defs["subFlow"] = ["u"], "", False
-    return flow.program("pairedFinish", local_defs=defs, constants=constants,
+    defs["route"] = [], "childRoute pairedRecursive", False
+    return flow.program(entry, local_defs=defs, constants=constants,
                         primitives={"subFlow", "divFlow", "signFlow"})
 
 
