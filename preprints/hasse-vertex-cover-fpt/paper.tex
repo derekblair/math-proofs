@@ -238,8 +238,8 @@ add $3h+5$ per accepted tuple. For one edge and $n-2$ isolates
 if an order-168 determinant takes $T$ steps, the first unsigned
 advance costs $336T+2809296W^2+122695955W+201832881377$.
 For $3\le n\le6$ the eight times share $189863551316776$ inspections.
-With $r$ marks left in the last cleanup loop, interpolation would
-return in $r+1$ steps. Starting with $r=4096$ and reconstructed words
-$3,6,10,15$, the Python model reached both halts with counts
-$3,12,60,360$. Full runs from entry remain unobserved.}
+On antichains the original program would reach interpolation after
+$(5n^4+5n^3+36n^2+106n+126)/2$ steps. For $0\le n\le5$ a Python
+replay computed all 309 samples and returned $n!$. It charged wide
+scans by formula. Full literal runs remain unobserved.}
 \end{document}

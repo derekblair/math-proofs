@@ -206,11 +206,12 @@ claimed.
 
 ## Formalization status
 
-**Tranche 60 is PARTIAL, UNVERIFIED.** The proposed
-[replay from inside interpolation](#replay-from-inside-interpolation)
-runs the original instructions from a checkpoint in the final cleanup
-loop through halt. Python checked 16 controller suffixes and 16
-standalone halt boundaries. Full execution from entry remains unobserved.
+**Tranche 61 is PARTIAL, UNVERIFIED.** The proposed
+[entry-to-halt trace](#from-the-first-grid-test-through-halt)
+starts at the first instruction of the original paired interpolation.
+On six antichains Python computed every sample and reached halt,
+using transition formulas for wide scans. A complete single-step
+execution remains unobserved.
 The [one-edge clock proofs](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
 Lean checks, resource measurements and the
@@ -1389,6 +1390,49 @@ started with subtotal 5. Its suffix from one remaining mark gave 6 after
 lists the reconstructed words, outputs and boundaries. The skipped time
 comes from the predicted clocks. No complete literal execution from
 entry through halt was observed.
+
+### From the first grid test through halt
+
+On a checked visit, [entry replay](HasseEntryHalt.lean) starts the
+unmodified program with the tuple, subtotal and census on their
+incoming stacks. It takes just the local fuel and follows the same
+program through later calls and halt. Only later visits pay any
+additional dispatch time. The proposed equality with replay from
+the header includes the live counter, every stack and unused fuel.
+
+On an empty core the original program makes exactly one call. The
+[approach](HasseEntryDistance.lean) traces the header, width setup,
+greedy cover, two empty list tests, the loop and validity tests and
+the census. The proposed number of steps to the first grid test is
+
+$$D(n)=(5n^4+5n^3+36n^2+106n+126)/2.$$
+
+Write $P(n)$ for the paired time from the header. The proposed
+[TM2 criterion](HasseEntryLiteral.lean) says that starting at the
+grid test, exactly $P(n)-D(n)$ iterations of the compiled transition
+reach a halt with all stacks empty except the output bits of $n!$.
+This statement requires no schedule or measured time. With $s$
+steps left over, the corresponding local fuel is $P(n)-D(n)+s$.
+
+The [accelerated replay](HasseEntryReplay.lean) runs the original
+[grid, cleanup and scale builder](HasseEntryScale.lean) from entry.
+It reads the mask and both unary sizes from the resulting store.
+At each retained point it computes the [two-slot numerator](HasseEntrySamples.lean)
+and divides by $n!$. It restores record order, forms the signed
+Lagrange pair and uses its actual signs in the time formula.
+The [middle trace](HasseEntryJump.lean) accounts for the work from
+width construction up to the final loop. The replay resumes with all
+$n+49$ marks and the computed quotient. The [proposed result](HasseEntryResult.lean)
+agrees with the literal trial at every budget, including one step
+short. The adaptive program skips the call on these inputs.
+
+For $0\le n\le5$ the [Python model](check_entry.py) followed the
+mask reader and all 15,931 index comparisons on stacks, computed
+309 samples and reached counts 1, 1, 2, 6, 24 and 120. It represented
+wide words by integers and used formulas for their scan times.
+The [verification record](../../../VERIFY-187.md#tranche-61-from-the-first-grid-test-through-halt)
+separates these checks from full literal execution and the pending
+Lean checks on bakkie.
 
 ## Near-optimal jump score histograms
 
