@@ -16,7 +16,8 @@ producer = module_from_spec(spec)
 spec.loader.exec_module(producer)
 slots, load = producer.slots, producer.link.load
 forest, projection, reindex, matching = map(load, ("forest", "projection", "reindex", "matching"))
-gather, compression, admission = map(load, ("gather", "compression", "code"))
+gather, compression, table = map(load, ("gather", "compression", "table-scan"))
+admission = table.admission
 wires, value = matching.wires, matching.value
 
 
@@ -276,11 +277,25 @@ def replay(lex):
             compare_raw(x, y, stats)
         stats["emissions"] += len(got)
         stats["groups"] += 1
+        stats["leaf groups"] += op[0] == "leaf"
         return got
 
     # Also replay the normalized script, ordered tables and linked program.
     with patch.object(producer, "trials", run):
-        producer.main()
+        producer.main(lambda b, side, rows: table.scan(b, side, rows, stats))
+    assert stats["right scans"] == stats["left rows"]
+    assert stats["right rows"] == stats["join sweeps"]
+    assert stats["add rows"] == stats["insert sweeps"]
+    assert 2*stats["edge rows"] == stats["edge"] and stats["drop rows"] == stats["drop"]
+    assert stats["table rows"]-stats["left rows"] == stats["groups"]-stats["leaf groups"]
+    assert stats["table markers"] == stats["table scans"]+stats["table rows"]
+    assert stats["table scans"] == 133 and stats["table rows"] == 2164
+    assert stats["table reads"] == stats["table writes"] == 85366
+    assert stats["table controls"] == 8329
+    for name in ("reads", "writes", "controls"):
+        stats["total "+name] = stats[name]+stats["table "+name]
+    assert stats["total reads"] == stats["total writes"] == 1074904
+    assert stats["total controls"] == 125478
     assert all(stats[k] for k in ("edge", "drop", "join", "add", "unused scans", "failed scans"))
     assert stats["emissions"] == 2042 and stats["different raw rows"] == 520
     assert all(stats[k] for k in ("raw ranks", "raw order", "raw both"))

@@ -306,6 +306,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCodeSweep \
         URMTableFields \
         URMTableTape \
+        URMTableCost \
         URMCodeDensity \
         URMCodeRestriction \
         URMCodeMasked \
@@ -345,6 +346,7 @@ for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundar
     urm-canonical-bits-audit.py urm-layout-audit.py urm-link-audit.py \
     urm-producer-audit.py urm-allocation-audit.py urm-forest-audit.py \
     urm-projection-audit.py urm-matching-audit.py urm-reindex-audit.py \
-    urm-gather-audit.py urm-compression-audit.py urm-code-audit.py urm-trial-audit.py; do
+    urm-gather-audit.py urm-compression-audit.py urm-code-audit.py urm-table-scan-audit.py \
+    urm-trial-audit.py; do
   python3 "$dir/$file"
 done

@@ -143,7 +143,7 @@ def trials(b, op, states, stats):
         yield u, 0, sign
 
 
-def produce(tree, b, v, s, m, stats):
+def produce(tree, b, v, s, m, stats, scan_table=None):
     tape, tables = bytearray(), []
     circuit = gate.Gates()
 
@@ -157,8 +157,14 @@ def produce(tree, b, v, s, m, stats):
 
         def group(todo, states):
             if todo:
-                return unary(len(todo[0])) + b"".join(
-                    group(todo[1:], states+(key,)) for key in todo[0])
+                rows = todo[0]
+                if scan_table is not None:
+                    # At a join the recursive call scans the right side anew
+                    # for each left key, even when the right side is empty.
+                    side = ("right" if states else "left") if len(sub) == 2 else op[0]
+                    rows = scan_table(b, side, rows)
+                return unary(len(rows)) + b"".join(
+                    group(todo[1:], states+(key,)) for key in rows)
             choices = list(trials(b, op, states, stats))
             stats["empty groups"] += not choices
             result = bytearray(unary(len(choices)))
@@ -195,7 +201,7 @@ def normalize_script(data, b):
             [keys.tag(canonical(b, x)) for x in payloads], groups)
 
 
-def check(edges, bags, totals):
+def check(edges, bags, totals, scan_table=None):
     q = max((x for bag in bags for x in bag), default=-1)+1
     tree = link.radix.normalize(q, edges, bags, [None]+[0]*(len(bags)-1))
     b = max(1, max(len(node.bag) for node in tree))
@@ -213,7 +219,7 @@ def check(edges, bags, totals):
     assert sorted(tuple(sorted(e)) for e in pairs) == sorted(edges)
     layout.compare(q, pairs, s, data, 1, Counter())
     stats = Counter()
-    tape, tables = produce(parsed, b, v, s, m, stats)
+    tape, tables = produce(parsed, b, v, s, m, stats, scan_table)
     assert stats["candidate allowance"] <= depth << exponent
     assert len(tape) <= depth*(keys.key_limit(b)+2+2*v+s+(m+1)**2+10) << exponent
     content, used, rest = link.parse(tape+suffix, depth, b, v, s, m)
@@ -243,20 +249,24 @@ def check(edges, bags, totals):
     totals.update(stats)
 
 
-def main():
+def main(scan_table=None):
     for q in [*range(33), 63, 64, 65, 127, 128, 129]:
         v = max(1, q.bit_length())
         assert pair_tags(q, v) == [layout.tag(v, e) for e in
                                    combinations_with_replacement(range(q), 2)]
     stats = Counter()
-    check([], [()], stats)
+
+    def case(edges, bags):
+        check(edges, bags, stats, scan_table)
+
+    case([], [()])
     pairs = list(combinations(range(3), 2))
     for mask in range(1 << len(pairs)):
-        check([e for i, e in enumerate(pairs) if mask >> i & 1], [range(3)], stats)
-    check([(0, 1), (0, 2), (0, 3)], [range(4)], stats)
-    check([(0, 1), (2, 3)], [(), (0, 1), (2, 3)], stats)
-    check([(0, 2), (1, 2), (0, 3), (1, 3)], [(0, 1), (0, 1, 2), (0, 1, 3)], stats)
-    check([(0, 1), (0, 2), (0, 3)], [(0,), (0, 1), (0, 2), (0, 3)], stats)
+        case([e for i, e in enumerate(pairs) if mask >> i & 1], [range(3)])
+    case([(0, 1), (0, 2), (0, 3)], [range(4)])
+    case([(0, 1), (2, 3)], [(), (0, 1), (2, 3)])
+    case([(0, 2), (1, 2), (0, 3), (1, 3)], [(0, 1), (0, 1, 2), (0, 1, 3)])
+    case([(0, 1), (0, 2), (0, 3)], [(0,), (0, 1), (0, 2), (0, 3)])
     assert stats["changed"] and stats["reversed"] and stats["empty groups"]
     assert (stats["nodes"], stats["raw rows"], stats["program"]) == (129, 2042, 2535957)
     print("Producer", stats)
