@@ -1,12 +1,13 @@
 import URMTableWordSearch
 import URMTableTotals
+import URMTableTagFields
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
 open KeyBits KeyBits.Canon URMChoice
 variable {b : ℕ} {R : Type}
 
 def wordAccept (p : Payload b) (reads : ℕ) (a : WordRun) : WordRun :=
-  let k := render p
+  let k := (Tags.normalized p).value
   let z := wordPlace b k.value a.value.value
   ⟨recordCost p reads k.gates a.value z.value,a.gates+z.gates⟩
 
@@ -23,7 +24,7 @@ theorem wordAccept_eq (u : State b) (reads : ℕ) (a : Tally (List Bool)) (g : �
     (xs : Rows (State b) R) (good : Sound xs) (table : a.value = pack (xs.map Prod.fst)) :
     wordAccept (payload u) reads ⟨a,g⟩ =
       ⟨accept (payload u) reads a,g+probeSum widthGates (labelOf u) xs⟩ := by
-  simp only [wordAccept,accept,render_spec,table,wordPlace_eq (labelOf u) xs good]
+  simp only [wordAccept,Tags.normalized_eq,accept,render_spec,table,wordPlace_eq (labelOf u) xs good]
 
 variable [CommRing R]
 
