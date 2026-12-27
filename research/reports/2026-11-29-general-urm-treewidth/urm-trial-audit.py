@@ -246,6 +246,8 @@ def replay(lex):
     def run(b, op, states, totals):
         before, budget = stats["gates"], totals["candidate allowance"]
         reads, writes = stats["reads"], stats["writes"]
+        child_reads, child_writes = stats["child reads"], stats["child writes"]
+        fetches = stats["child fetches"]
         controls = stats["controls"]
         proposals, tests = stats["raw codes"], stats["admission gates"]
         ref = list(original(b, op, states, totals))
@@ -253,14 +255,22 @@ def replay(lex):
         visits = totals["candidate allowance"] - budget
         d = (7*b+1).bit_length()
         assert stats["gates"] - before <= visits * (trial_limit(b, d)+admission.limit(b, d))
-        assert stats["reads"] - reads == stats["writes"] - writes <= 2*visits*((7*b+1)*d+2)
+        bits = stats["reads"] - reads
+        assert bits == stats["writes"] - writes
+        assert 2*bits <= visits*(4*((7*b+1)*d+2)+4*(5*b+10*b*d))
         if op[0] in ("add", "join"):
             assert 0 < stats["controls"]-controls <= 7*visits
             count = stats["raw codes"]-proposals
             assert stats["admission gates"]-tests == count*admission_price(b, d, states)
+            # Untagged fields, charged once regardless of the number of proposals.
+            child_bits = sum(2*b+2*d*len(es)+len(es)+d*(b+len(es)) for _, es in states)
+            assert stats["child fetches"] == fetches+1
+            assert stats["child reads"]-child_reads == stats["child writes"]-child_writes == child_bits
+            assert bits-child_bits <= 2*visits*((7*b+1)*d+2)
         else:
             assert stats["controls"] == controls
             assert stats["raw codes"] == proposals and stats["admission gates"] == tests
+            assert bits == 0 and stats["child fetches"] == fetches
         for (x, a, p), (y, c, q) in zip(got, ref, strict=True):
             assert (slots.least(x), a, p) == (slots.least(y), c, q)
             compare_raw(x, y, stats)
@@ -285,8 +295,7 @@ def replay(lex):
     assert stats["raw codes"] == 38541
     assert stats["disabled targets"] and stats["disabled pairs"]
     admission.check_controls(stats)
-    for metric in ("reads", "writes"):
-        assert stats[metric] == stats["raw "+metric] + stats["compact "+metric]
+    assert stats["reads"] == stats["writes"] == 975112+stats["child reads"]
     assert stats["raw reads"] == 925763 + stats["raw codes"] + stats["insert sweeps"] + stats["join sweeps"]
     generation = stats["mask gates"] + stats["advance gates"]
     assert stats["reference bank gates"] == 34080

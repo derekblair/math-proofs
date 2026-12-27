@@ -1,13 +1,14 @@
 """Generate rank codes from words and compare with gaps and merged chains.
 
-Check the masked odometer against the Cartesian product. Run admission
-on every padded position, then copy whole passing records. The gap and
-chain references visit only valid extensions.
+Fetch the child fields once, then check the masked odometer against the
+Cartesian product. Run admission on every padded position, then copy
+whole passing records. The gap and chain references visit only valid extensions.
 """
 from collections import Counter
 from importlib.util import module_from_spec, spec_from_file_location
 from itertools import product
 from pathlib import Path
+from typing import NamedTuple
 
 
 def load(name):
@@ -130,6 +131,88 @@ def write_raw(layout, d, rows):
 SUFFIX = bytes([1, 1, 0, 1, 0, 1])
 
 
+class Child(NamedTuple):
+    active: list
+    covered: list
+    ranks: list
+
+
+def row_width(b, m, d):
+    return 2*b+m+(b+3*m)*d
+
+
+def row_limit(b, d):
+    return 5*b+10*b*d
+
+
+def write_child(b, d, row):
+    """Untagged rowField. The Python score's low bit is the complement of selection."""
+    bag, edges = row
+    private = {v for e in edges for v in e[:2] if v < 0}
+    n, m = len(private), len(edges)
+    assert private == set(range(-n, 0)) and len(bag) == b
+    assert max(n, m) <= 3*b and d == max(7*b+1, b+n+m+1).bit_length()
+    bits = bytearray(r >= 0 for r, _ in bag)
+    bits.extend(c for _, c in bag)
+    for e in edges:
+        for v in e[:2]:
+            assert -n <= v < b
+            bits.extend(wires(d, v if v >= 0 else b-1-v))
+    bits.extend(1-f for *_, f in edges)
+    for rank in [max(0, r) for r, _ in bag]+[r for _, _, r, _ in edges]:
+        assert 0 <= rank <= b+m
+        bits.extend(wires(d, rank))
+    assert len(bits) == row_width(b, m, d) <= row_limit(b, d)
+    return bits
+
+
+def parse_child(b, m, d, payload):
+    """Use the actual fetched words for comparisons. Decode the entire row for the oracle."""
+    source = iter(payload)
+
+    def take(k):
+        return [next(source) for _ in range(k)]
+
+    def vertex():
+        x = value(take(d))
+        return x if x < b else b-1-x
+
+    active, covered = take(b), take(b)
+    ends = [(vertex(), vertex()) for _ in range(m)]
+    selected = take(m)
+    ranks = [take(d) for _ in range(b+m)]
+    assert next(source, None) is None
+    assert all(on or not any(word) for on, word in zip(active, ranks[:b], strict=True))
+    bag = tuple((value(ranks[i]) if active[i] else -1, covered[i]) for i in range(b))
+    edges = tuple((*ends[i], value(ranks[b+i]), 1-selected[i]) for i in range(m))
+    return Child(active, covered, ranks), (bag, edges)
+
+
+def fetch_children(b, d, rows, stats, suffix=SUFFIX):
+    """One fixed-size pull for the group, with the left child first."""
+    lengths = [len(edges) for _, edges in rows]
+    widths = [row_width(b, m, d) for m in lengths]
+    tape = b"".join(write_child(b, d, row) for row in rows)
+    data = memoryview(tape+suffix)
+    size = sum(widths)
+    payload = data[:size]
+    assert len(tape) == len(payload) == size and data[size:] == suffix
+    stats["child writes"] += len(tape)
+    stats["child reads"] += len(payload)
+    stats["writes"] += len(tape)
+    stats["reads"] += len(payload)
+    stats["child fetches"] += 1
+    stats["child rows"] += len(rows)
+    result, start = [], 0
+    for m, width, expected in zip(lengths, widths, rows, strict=True):
+        child, recovered = parse_child(b, m, d, payload[start:start+width])
+        assert recovered == expected
+        result.append(child)
+        start += width
+    assert start == size
+    return result, size
+
+
 def records(layout, d, tape, stats, kind, suffix=SUFFIX):
     """Fetch until the first false marker. Retain the original record bits."""
     data = memoryview(tape + suffix)
@@ -182,15 +265,16 @@ def density(g, d, enabled, words):
     return ok, price
 
 
-def restriction(g, d, enabled, old, new):
+def restriction(g, enabled, old, new):
     """Guard both axes by the left activity. Mask the old comparison by its own row."""
-    assert len(enabled) == len(old) == len(new)
+    assert len(enabled) == len(old.ranks) == len(new)
+    live = old.active+[True]*(len(new)-len(old.active))
     passed = 1
-    for i, x in enumerate(old):
+    for i, x in enumerate(old.ranks):
         row = 1
-        for j, y in enumerate(old):
-            before = g.wins(wires(d, max(y, 0)), wires(d, max(x, 0)))
-            masked = g.both(int(x >= 0), g.both(int(y >= 0), before))
+        for j, y in enumerate(old.ranks):
+            before = g.wins(y, x)
+            masked = g.both(live[i], g.both(live[j], before))
             after = g.wins([0]+new[j], [0]+new[i])
             same = g.xor(g.xor(masked, after), 1)
             row = g.both(row, guarded(g, enabled[j], same))
@@ -200,8 +284,8 @@ def restriction(g, d, enabled, old, new):
 
 def compatible(g, left, right):
     ok = 1
-    for (x, a), (y, b) in zip(left, right, strict=True):
-        mismatch = g.xor(int(x >= 0), int(y >= 0))
+    for x, a, y, b in zip(left.active, left.covered, right.active, right.covered, strict=True):
+        mismatch = g.xor(x, y)
         ok = g.both(ok, g.xor(g.either(mismatch, g.both(a, b)), 1))
     return ok
 
@@ -233,29 +317,28 @@ def gap_codes(left):
 def sweep(left, right, stats):
     bag, edges = left
     b, m = len(bag), len(edges)
-    live = [r >= 0 for r, _ in bag]
+    d = (7*b+1).bit_length()
+    reads, writes = stats["reads"], stats["writes"]
+    rows = (left,) if right is None else (left, right)
+    children, child_bits = fetch_children(b, d, rows, stats)
+    lhs = children[0]
+    live = lhs.active
     extra = 1 if right is None else len(right[1])
     layout = live+[True]*(m+extra)
-    h, p, d = len(layout), sum(layout), (7*b+1).bit_length()
+    h, p = len(layout), sum(layout)
     assert p < 2**d
 
-    def old(row):
-        xs = [r for r, _ in row[0]]
-        xs.extend(r for _, _, r, _ in row[1])
-        assert all(-1 <= x < 2**d for x in xs)
-        return xs
-
-    lhs, left_mask = old(left), live+[True]*m
-    price = fixed_price(h, d)+side_price(len(lhs), d)
-    ignored_pairs = len(lhs)**2-sum(left_mask)**2
+    left_mask = live+[True]*m
+    price = fixed_price(h, d)+side_price(b+m, d)
+    ignored_pairs = (b+m)**2-sum(left_mask)**2
     if right is None:
         price += 1
         reference = list(gap_codes(left))
         kind = "insert"
     else:
-        rhs, right_mask = old(right), live+[True]*extra
-        price += 5*b+side_price(len(rhs), d)+3
-        ignored_pairs += len(rhs)**2-sum(right_mask)**2
+        rhs, right_mask = children[1], live+[True]*extra
+        price += 5*b+side_price(b+extra, d)+3
+        ignored_pairs += (b+extra)**2-sum(right_mask)**2
         reference = list(mirror.all_codes(left, right))
         kind = "join"
     alphabet, bank_cost = bank(p, d)
@@ -263,7 +346,6 @@ def sweep(left, right, stats):
     charge = 0
     raw = 0
     previous = None
-    reads, writes = stats["reads"], stats["writes"]
     controls = stats["controls"]
     tape = write_raw(layout, d, proposals(layout, alphabet, d, clock, stats))
     originals = products(layout, alphabet)
@@ -281,12 +363,12 @@ def sweep(left, right, stats):
         fixed, counters = density(g, d, layout, words)
         assert fixed == all(x == sum(y < x for y in code) for x in code)
         if right is None:
-            l = restriction(g, d, left_mask, lhs, words[:b]+words[b+1:])
+            l = restriction(g, left_mask, lhs, words[:b]+words[b+1:])
             passed = g.both(fixed, l)
         else:
-            fit = compatible(g, bag, right[0])
-            l = restriction(g, d, left_mask, lhs, words[:b+m])
-            r = restriction(g, d, right_mask, rhs, words[:b]+words[b+m:])
+            fit = compatible(g, lhs, rhs)
+            l = restriction(g, left_mask, lhs, words[:b+m])
+            r = restriction(g, right_mask, rhs, words[:b]+words[b+m:])
             passed = g.both(fit, g.both(fixed, g.both(l, r)))
             stats["incompatible"] += not fit
         assert g.count+counters == price
@@ -310,12 +392,15 @@ def sweep(left, right, stats):
     assert actual == expected and len(set(actual)) == len(actual)
     assert stats["controls"]-controls == 3*raw+len(actual)+3 <= 7*raw
     bits = (raw+len(actual))*(h*d+1)+2
-    assert stats["reads"]-reads == stats["writes"]-writes == bits
+    assert stats["reads"]-reads == stats["writes"]-writes == bits+child_bits
     assert bits <= 2*raw*((7*b+1)*d+2)
+    assert child_bits <= len(rows)*row_limit(b, d)
+    assert 2*(bits+child_bits) <= raw*(4*((7*b+1)*d+2)+4*row_limit(b, d))
     assert clock.count == 5*h*d+raw*h*(10*d+6)
     charge += clock.count
     assert charge == 5*h*d+raw*(h*(10*d+6)+price) <= raw*limit(b, d)
     stats[kind+" sweeps"] += 1
+    stats[kind+" child bits"] += child_bits
     stats["empty pin sets"] += not p
     stats["raw codes"] += raw
     stats["admitted"] += len(actual)
@@ -337,6 +422,12 @@ def check_controls(stats):
     assert stats["compact markers"] == m+groups
     assert stats["controls"] == 3*n+m+3*groups <= 7*n
     assert stats["disabled targets"] == stats["raw padded positions"]
+    assert stats["child fetches"] == groups
+    assert stats["child rows"] == groups+stats["join sweeps"]
+    assert stats["child reads"] == stats["child writes"] == (
+        stats["insert child bits"]+stats["join child bits"])
+    for metric in ("reads", "writes"):
+        assert stats[metric] == sum(stats[k+" "+metric] for k in ("raw", "compact", "child"))
 
 
 def gap_index(x, others):
@@ -421,6 +512,34 @@ def check_frames():
     print("Framed stream checks", cases, "filter patterns with suffixes", filters)
 
 
+def check_children():
+    """Compare with the existing tagged key writer and vary the trailing bits."""
+    keys = load("key-bits")
+    empty = ((), ())
+    off = (((-1, 0),), ())
+    full = (((4, 1),), ((0, -1, 1, 0), (-2, -3, 2, 1), (-3, -2, 2, 0)))
+    fixtures = ((empty,), (empty, empty), (off,), (full,), (off, full), (full, off))
+    stats = Counter()
+    for rows in fixtures:
+        b = len(rows[0][0])
+        d = (7*b+1).bit_length()
+        for bag, edges in rows:
+            # The older Python tags store low score bits in the selection field.
+            as_selected = tuple((x, y, r, 1-f) for x, y, r, f in edges)
+            tagged = keys.tag((bag, as_selected))
+            n = len(keys.radix.slots.ghosts(edges))
+            body = write_child(b, d, (bag, edges))
+            assert body == tagged[n+len(edges)+2:]
+            if (bag, edges) == full:
+                assert len(body) == row_limit(b, d)
+        for k in range(6):
+            for suffix in product((0, 1), repeat=k):
+                fetch_children(b, d, rows, stats, bytes(suffix))
+    assert stats["child fetches"] == len(fixtures)*63
+    assert stats["child reads"] == stats["child writes"]
+    print("Child payloads with suffixes", stats)
+
+
 def check_wires():
     """Use distinct payloads and include words outside the code alphabet."""
     cases = vectors = outside = passed = 0
@@ -492,7 +611,9 @@ def check_masks():
                     stats["tied pins"] += len({row[i] for i in live}) < p
                     for old in product(range(-1, 2**d), repeat=h):
                         g = score.Signed()
-                        actual = restriction(g, d, enabled, old, words)
+                        pins = Child([x >= 0 for x in old], [0]*h,
+                                     [wires(d, max(0, x)) for x in old])
+                        actual = restriction(g, enabled, pins, words)
                         expected = all((row[i] <= row[j]) == (0 <= old[i] <= old[j])
                                        for i in live for j in live)
                         assert actual == expected and g.count == side_price(h, d)
@@ -506,6 +627,7 @@ def check_masks():
 def main():
     check_odometer()
     check_frames()
+    check_children()
     check_wires()
     check_masks()
     stats = Counter()
