@@ -267,3 +267,6 @@ import MathProofs.HasseJump.ScheduleRegions
 import MathProofs.HasseJump.BagTree
 import MathProofs.HasseJump.BagCoverage
 import MathProofs.HasseJump.BagForest
+import MathProofs.HasseJump.BagTape
+import MathProofs.HasseJump.BagOutput
+import MathProofs.HasseJump.BagOutputCost

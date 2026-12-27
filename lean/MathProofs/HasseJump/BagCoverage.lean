@@ -111,7 +111,7 @@ theorem size_of_fits {s : Schedule V} {k f : ℕ} (h : s.Fits k f) (p : Path) :
     | nil => exact small
     | cons a p =>
       cases a
-      · exact il (p := p) hi
-      · exact ir (p := p) hj
+      · exact il (f := i) (p := p) hi
+      · exact ir (f := j) (p := p) hj
 
 end HasseJump.Frontier.BagTree

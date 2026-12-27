@@ -17,7 +17,7 @@ variable {V : Type}
 
 def Schedule.bags : Schedule V → BagTree V
   | .tip b => .tip b
-  | .fork b _ l r => .fork b (bags l) (bags r)
+  | .fork b _ l r => .fork b (Schedule.bags l) (Schedule.bags r)
 
 namespace BagTree
 open Finset
