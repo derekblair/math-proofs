@@ -41,26 +41,36 @@ theorem dispatch_spec {K : Job d} {f : Op d} {space cost : ℕ} (hk : Correct K 
     let u := dispatch K n z i A C a
     Change (slot d z i) (slot d z (n+2)+space) a u.1 ∧
       load d (slot d z i) u.1 = f (A a) (C a) ∧ u.2 = cost := by
-  have h₀ := slot_ge d z i
-  have h₁ := slot_disjoint d z hi
-  have h₂ := slot_next d z n
-  have h₃ := slot_next d z (n+1)
+  -- Keep the three end addresses in the form used by the memory lemmas.
+  have outEnd := slot_disjoint d z hi
+  have leftEnd := (slot_next d z n).ge
+  have rightEnd : slot d z (n+1) + d^2 ≤ slot d z (n+2) :=
+    (slot_next d z (n+1)).ge
+  have outLeft := (Nat.le_add_right _ _).trans outEnd
+  have leftRight := (Nat.le_add_right _ _).trans leftEnd
+  have leftScratch := leftEnd.trans ((Nat.le_add_right _ _).trans rightEnd)
+  have outScratch := outEnd.trans ((Nat.le_add_right _ _).trans leftScratch)
+  have top := Nat.le_add_right (slot d z (n+2)) space
+  have fits := top.trans hs
+  have base := slot_ge d z n
   let b := store (slot d z n) A a
   let c := store (slot d z (n+1)) C b
-  obtain ⟨eb,rb⟩ := store_spec (a := a) (z := slot d z n) A (A a) (by omega)
-    (fun _ e => ha (e.widen (by omega) le_rfl))
+  obtain ⟨eb,rb⟩ := store_spec (a := a) (z := slot d z n) A (A a) (leftScratch.trans fits)
+    (fun _ e => ha (e.widen base le_rfl))
   have hb : b.size = a.size := eb.size
-  have hbC : C b = C a := hc (eb.widen (by omega) le_rfl)
-  obtain ⟨ec,rc⟩ := store_spec (a := b) (z := slot d z (n+1)) C (C a) (by omega)
-    (fun _ e => (hc (e.widen (by omega) le_rfl)).trans hbC)
+  have hbC : C b = C a := hc (eb.widen base le_rfl)
+  obtain ⟨ec,rc⟩ := store_spec (a := b) (z := slot d z (n+1)) C (C a)
+    ((rightEnd.trans fits).trans_eq hb.symm)
+    (fun _ e => (hc (e.widen (base.trans leftRight) le_rfl)).trans hbC)
   have ht : c.size = a.size := ec.size.trans hb
-  have ra : load d (slot d z n) c = A a := (load_eq ec (Or.inl h₂.ge)).trans rb
+  have ra : load d (slot d z n) c = A a := (load_eq ec (Or.inl leftEnd)).trans rb
   obtain ⟨e,he⟩ := hk (load d (slot d z n)) (load d (slot d z (n+1))) (slot d z i)
-    (slot d z (n+2)) c (load_below (by omega)) (load_below (by omega))
-    (by omega) (by omega)
+    (slot d z (n+2)) c (load_below leftScratch) (load_below rightEnd)
+    outScratch (hs.trans_eq ht.symm)
   have ed : Change (slot d z i) (slot d z (n+2)+space) a c :=
-    (eb.widen (by omega) (by omega)).trans (ec.widen (by omega) (by omega))
-  exact ⟨ed.trans (e.changes le_rfl (by omega) le_rfl (by omega)),
+    (eb.widen outLeft (leftScratch.trans top)).trans
+      (ec.widen (outLeft.trans leftRight) (rightEnd.trans top))
+  exact ⟨ed.trans (e.changes le_rfl outScratch le_rfl top),
     e.2.trans (congrArg₂ f ra rc),he⟩
 
 /-- One recursive invocation per index. The second component sums the
