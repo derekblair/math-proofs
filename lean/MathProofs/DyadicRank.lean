@@ -295,6 +295,18 @@ import MathProofs.DyadicRank.GrowthCounts
 import MathProofs.DyadicRank.GrowthSpace
 import MathProofs.DyadicRank.GrowthRecovery
 import MathProofs.DyadicRank.GrowthOutput
+import MathProofs.DyadicRank.ScratchSpan
+import MathProofs.DyadicRank.ScratchSurvey
+import MathProofs.DyadicRank.ScratchBuffer
+import MathProofs.DyadicRank.ScratchRow
+import MathProofs.DyadicRank.ScratchGather
+import MathProofs.DyadicRank.ScratchDrain
+import MathProofs.DyadicRank.ScratchSweep
+import MathProofs.DyadicRank.ScratchReserve
+import MathProofs.DyadicRank.ScratchSpace
+import MathProofs.DyadicRank.ScratchRates
+import MathProofs.DyadicRank.ScratchRecovery
+import MathProofs.DyadicRank.ScratchOutput
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

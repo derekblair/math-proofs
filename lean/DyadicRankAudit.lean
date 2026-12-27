@@ -355,6 +355,51 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.growthLimit_degree
 #print axioms DyadicRank.Sieve.Pinned.growthProfile_sum
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeGrowth_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.fold_visits
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Linked.loopless_row
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Growth.stored_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.distance_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.read_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.span_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.volume_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.measure_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.survey_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.survey_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.clip_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.reset_tracks
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.Tracks.put
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.Tracks.segment
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.begin_models
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.Models.sized
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.Models.link
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.Models.visit
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.fold_models
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.collect_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.represents
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.chain_prefix
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.release_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.step_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.loop_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.reserve_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.run_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.sweep_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.loopless_cursor
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.slots_iff
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.payload
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.payload_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.sweep_space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.zero_fee
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.fee_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.fee_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.surcharge_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.limit_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Scratch.load_eq
+#print axioms DyadicRank.Sieve.Pinned.scratchProfile_eq
+#print axioms DyadicRank.Sieve.Pinned.scratchProfile_empty
+#print axioms DyadicRank.Sieve.Pinned.scratchProfile_spec
+#print axioms DyadicRank.Sieve.Pinned.scratchLimit_degree
+#print axioms DyadicRank.Sieve.Pinned.scratchProfile_sum
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeScratch_spec
 #print axioms DyadicRank.Sieve.Pinned.runTable_from
 #print axioms DyadicRank.Sieve.Pinned.runTable_spec
 #print axioms DyadicRank.Sieve.Pinned.tableLimit_degree
@@ -3387,7 +3432,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 406 && checked > 0 do
+  unless modules == 418 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
