@@ -1,8 +1,10 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[10pt,a4paper]{article}
 \usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[T1]{fontenc}
-\usepackage[margin=28mm]{geometry}
+\usepackage{lmodern}
+\usepackage[margin=25mm]{geometry}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -90,7 +92,7 @@ Take $W$ to consist of every distinct permutation of the following six vectors:
 \end{array}
 \]
 There are exactly 90 points. The symmetric integer matrix $Q$ is specified in
-\texttt{certificate/generation/table90.txt}, with 88 entries. For clarity, the lookup key for $w,w'$ is constructed as follows: encode each coordinate $r\in[-3,2]$ by the letter in position $r+3$ of the string \texttt{abcdef}. Form the five ordered pairs of letters for corresponding coordinates, sort the pairs lexicographically, and concatenate them. Take the lexicographically smaller string obtained with the two vectors in either order. The table assigns one integer to each resulting key. The explicit matrices and fibre lists are also supplied in \texttt{matrix90.json}.
+\path{certificate/generation/table90.txt}, with 88 entries. For clarity, the lookup key for $w,w'$ is constructed as follows: encode each coordinate $r\in[-3,2]$ by the letter in position $r+3$ of the string \texttt{abcdef}. Form the five ordered pairs of letters for corresponding coordinates, sort the pairs lexicographically, and concatenate them. Take the lexicographically smaller string obtained with the two vectors in either order. The table assigns one integer to each resulting key. The explicit matrices and fibre lists are also supplied in \texttt{matrix90.json}.
 
 All of the following finite identities and inequalities are verified in the exact certificate:
 \begin{center}
