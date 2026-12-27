@@ -4,8 +4,8 @@ import URMAllocationBudget
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 open URMTreewidth Linker Linker.Producer Sequential
 
-/-- The inner counter is the old bill. The outer one records just
-the scan, projection, score and matching gates in the producer. -/
+/-- Keep the producer's original counter inside. The outer counter
+records scan, projection, rank, score and matching gates. -/
 def slotted (t B N q m k : ℕ) (xs : List Bool) : Output (Readout (Prepared m)) :=
   let n := Nat.log 2 m + 1 + B
   let c := readOutline t k N xs
