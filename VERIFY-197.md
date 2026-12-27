@@ -36,6 +36,123 @@ The initial dossier scan found no whole-word `sorry`, `sorryAx`,
 in this chain. The four previous `sorryAx` findings still require
 a fresh bakkie log.
 
+### Representative tables and scan restarts
+
+**PARTIAL. Lean UNVERIFIED.** The producer now carries the
+restored right table between left rows. Insertion keeps the
+examined prefix on a second bit stack, including a hit. The
+ordered tables, visits, comparison gates and original description
+are unchanged in the draft proofs. The additional transfers and
+decisions enter preparation and both walk bounds.
+
+* [Saving and popping bits](research/reports/2026-11-29-general-urm-treewidth/URMTableScratch.lean)
+  and [search](research/reports/2026-11-29-general-urm-treewidth/URMTableSearch.lean)
+  give four transfers per marked bit probed. Saving a record
+  of length $j$ adds $j+1$ tests and popping it adds $j$. The
+  final test occurs once per search. Only a miss consumes a
+  stop and emits a fresh stop and record. The [insertion law](research/reports/2026-11-29-general-urm-treewidth/URMTableInsert.lean)
+  preserves any suffix and the comparison bill.
+* The [balance identity](research/reports/2026-11-29-general-urm-treewidth/URMTableBalance.lean)
+  gives collection traffic equal to twice the reads plus the
+  final table length. The [space argument](research/reports/2026-11-29-general-urm-treewidth/URMTableLive.lean)
+  covers the raw stack, one marked query, scratch and the
+  unread table together at each probe boundary. It uses the
+  same $2+W(1+K_b)$ bound as the earlier pop boundaries.
+* Each [record pass](research/reports/2026-11-29-general-urm-treewidth/URMTableTurn.lean)
+  reverses the row sequence. The [return pass](research/reports/2026-11-29-general-urm-treewidth/URMTableRewind.lean)
+  implements the right fold and restores the table over its
+  original suffix. Both passes together take $4L_X$ transfers
+  and $2C_X$ tests for a table of $L_X$ bits with $C_X$ markers
+  and unary bits. The [join accumulator](research/reports/2026-11-29-general-urm-treewidth/URMStreamPairs.lean)
+  uses the returned store at each step. It makes no right scans
+  for an empty left side. An empty right side still costs two
+  stop reads and two stop writes per left row.
+* The [table budget](research/reports/2026-11-29-general-urm-treewidth/URMTableStore.lean)
+  allows $4(K_b+1)$ transfers and $6b+5+2(K_b+1)$ tests per
+  position. The number of positions is unchanged. The
+  [uniform estimates](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  use the new polynomial coefficient for each direction.
+
+| Pushed checkpoints | Work |
+|---|---|
+| `3f4537890` | Inspection before the increment |
+| `63b7b60aa`, `da63227c9` | Scratch stack, insertion and per-position prices |
+| `85ce41d37`, `d14d9e487`, `7520e4c3e` | Two passes, restored right state and preparation bounds |
+| `fa975471f`, `bb33bc59a`, `2fb417f64` | Replays, live stack bounds and read/write balance |
+| `622463c01`, `2422a2e58` | [TeX](preprints/general-urm-treewidth/paper.tex), [forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) |
+| `008cff3c9` | More explicit search and fold proofs |
+
+### Evidence on xanthe
+
+All 41 Python programs in [the driver](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed in separate Python 3.14.4 processes with `-B`. After adding
+the probe and record boundary assertions I reran the two affected
+programs. Both passed. I checked the shell driver with `bash -n`
+only. No Lean, builds, installations or PDF rendering ran here.
+
+[Table replay](research/reports/2026-11-29-general-urm-treewidth/urm-table-scan-audit.py)
+checked 23,058 insertions with 17,136 hits, 370 stack examples
+and 3,213 scans of 5,481 rows. All reversed tables and restored
+inputs matched across the suffix fixtures, including 1,008
+paired cases. Restoration scans used 352,296 reads, 352,296
+writes and 72,576 decisions.
+
+[Integrated replay](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py)
+ran 13 trees in each order. There were 133 child scans of 2,164
+rows, with 21 right scans for 21 left rows. The 129 tables kept
+1,983 new keys from 2,042 emissions. The length decreased on
+59 hits. The logical space assertion held at all 81,978 probes
+in array order and 81,990 in gap order. Scratch received
+4,167,727 and 4,169,193 bits respectively. In both orders the
+excess of writes over reads was exactly the 79,774 stored bits.
+
+| Model component per order | Reads | Writes | Control tests |
+|---|---:|---:|---:|
+| Code loops and untagged records | 989,538 | 989,538 | 117,149 |
+| Child scans | 170,732 | 170,732 | 16,658 |
+| Raw stacks | 81,499 | 81,499 | 7,894 |
+| Insertion, array | 8,337,437 | 8,417,211 | 8,851,413 |
+| Insertion, gap | 8,340,369 | 8,420,143 | 8,854,427 |
+| Description | 152,043 | 152,043 | 18,735 |
+| Total, array | 9,731,249 | 9,811,023 | 9,011,849 |
+| Total, gap | 9,734,181 | 9,813,955 | 9,014,863 |
+
+Each total uses the corresponding insertion row. The counters
+cover these operations during preparation. Python buffers decoded
+rows for forward enumeration and may move suffix bytes internally.
+The two linking paths agreed on the 2,535,957 linked bits per
+order. These finite comparisons give no kernel evidence.
+
+The driver lists 452 local Lean modules once each in an order
+respecting 577 local imports. There are 2,169 distinct axiom
+queries, retaining all 2,143 earlier names. All 77 named proofs
+in the seven new and eight modified modules have queries. Static
+checks covered the source scan above, changed Lean delimiters,
+Python syntax, local links, TeX braces and environment nesting,
+the two reported totals and `git diff --check`.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** On bakkie record the exact head
+and run one fresh build per worktree with trust zero and
+`-M 49152`. Require successful exit, no placeholders, no
+`sorryAx` dependencies and only subsets of `propext`,
+`Classical.choice` and `Quot.sound`. Include the earlier four
+rank-loss findings and `projected_mass`, all new queries,
+`place_eq`, `place_bound`, `readStore_pair`, `produce_eq`,
+`prepare_bounds`, `scan_solver`, `uniform_scans` and
+`uniform_metered`. Fresh verification, kernel replay and the
+coordinator [PDF rebuild](preprints/general-urm-treewidth/paper.pdf)
+remain pending. The inherited PDF SHA-256 is unchanged at
+`115f02a1ea3886c59dac1066a8755fede05f6426615d5b23ad0c65c1859dec37`.
+
+Full bit complexity remains open. The stack bounds concern logical
+contents at the indicated boundaries. Costs still to cover include
+physical storage, local record buffers, pending writers and their
+captured bits, local linker lists, call stacks, constructing circuits
+for decoded dimensions, wiring, fan-out, constants, other routing
+and control. The unit per candidate visit remains.
+
 ## Successor from 211587cf8486 (math-formalize39-197)
 
 **PARTIAL. Lean UNVERIFIED.** The clean worktree and fetched draft
