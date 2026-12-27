@@ -71,6 +71,6 @@ theorem Fork.partner (f : Fork A L x) (i : y ∈ outsideFork L x) :
     exact mem_neighbors.mpr ⟨mem_sdiff.mpr ⟨(mem_neighbors.mp m).1,
       fun b => disjoint_left.mp (block_disjoint out) b u⟩,(mem_neighbors.mp m).2⟩
   rw [← eq]
-  omega
+  exact ⟨by omega,by omega⟩
 
 end Erdos151.MarkSums.TripleBlocks

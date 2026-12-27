@@ -11,7 +11,6 @@ open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label} {x y : Point}
 
-
 theorem FourDoubles.not_fork (p : FourDoubles A L) (f : Fork A L x) : False := by
   obtain ⟨a,i,b,j,e⟩ := f.isolated_edge
   obtain ⟨_,cap⟩ := p.edge (mem_sdiff.mp i).1 (mem_sdiff.mp j).1 e

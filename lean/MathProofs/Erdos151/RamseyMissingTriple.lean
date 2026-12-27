@@ -11,7 +11,6 @@ open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label} {x y : Point}
 
-
 theorem FourDoubles.all_others (p : FourDoubles A L) (big : 2 ≤ (L x).card)
     (miss : ¬ (neighborsIn A (triples L) x).Nonempty) (j : y ∈ twice L)
     (ne : x ≠ y) : A.Adj x y := by

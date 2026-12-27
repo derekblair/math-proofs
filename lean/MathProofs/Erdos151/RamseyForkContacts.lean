@@ -10,7 +10,7 @@ open scoped Classical
 namespace Erdos151.MarkSums.TripleBlocks
 open Frozen
 
-variable {A : SimpleGraph Point} {L : Point → Label} {x y : Point}
+variable {A : SimpleGraph Point} {L : Point → Label} {x : Point}
 
 variable {d f : Point}
 

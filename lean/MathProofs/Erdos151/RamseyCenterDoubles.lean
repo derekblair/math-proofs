@@ -11,7 +11,6 @@ open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label} {x y : Point}
 
-
 theorem FourDoubles.same (p : FourDoubles A L) (i : x ∈ triples L)
     (miss : ¬ (neighborsIn A (triples L) x).Nonempty) (j : y ∈ triples L)
     (out : x ∉ block L (L y)) {d f : Point}

@@ -41,7 +41,8 @@ theorem cell_row_on (h : Rows A L) (k : K.card = 3) (j : J.card = 3)
     rcases u x z with l|r
     · exact mem_union_left _ (side_at_mark left m l w)
     exact mem_union_right _ (side_at_mark right m r w)
-  have := h.marks _ ((h.row_ind a).subset (filter_subset_filter _ (subset_univ S)))
+  have subrow : (S.filter fun x => a ∈ L x) ⊆ row L a := filter_subset_filter _ (subset_univ S)
+  have := h.marks _ ((h.row_ind a).subset subrow)
   have := card_le_card sub
   have := card_union_add_card_inter K J
   omega

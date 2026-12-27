@@ -30,8 +30,11 @@ theorem four_pass {X : Point → Finset Point} {L : Point → Label}
       intro hit
       obtain ⟨_,f⟩ := (split_seven ok g p.size floor hit).fork
       exact p.not_fork f
-    push Not at bad
-    obtain ⟨d,big,miss⟩ := bad
+    obtain ⟨d,fail⟩ := not_forall.mp bad
+    have big : 2 ≤ (L d).card := by
+      by_contra h
+      exact fail (fun u => (h u).elim)
+    have miss : ¬ (neighborsIn g.graph (triples L) d).Nonempty := fun h => fail (fun _ => h)
     have two : (L d).card = 2 := by
       by_contra ne
       have three : d ∈ triples L := mem_triple.mpr (by have := p.small d; omega)

@@ -8,8 +8,7 @@ open scoped Classical
 namespace Erdos151.MarkSums.TripleBlocks
 open Frozen
 
-variable {A : SimpleGraph Point} {L : Point → Label} {x y : Point}
-
+variable {A : SimpleGraph Point} {L : Point → Label} {x : Point}
 
 theorem on_block {K : Label} (three : K.card = 3) (i : x ∈ triples L)
     (s : OnSide (L x) K) : x ∈ block L K := by

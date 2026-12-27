@@ -9,8 +9,7 @@ open scoped Classical
 namespace Erdos151.MarkSums.TripleBlocks
 open Frozen
 
-variable {A : SimpleGraph Point} {L : Point → Label} {x y : Point}
-
+variable {A : SimpleGraph Point} {L : Point → Label} {x : Point}
 
 set_option synthInstance.maxSize 2048 in
 theorem FourDoubles.no_isolate {X : Point → Finset Point}

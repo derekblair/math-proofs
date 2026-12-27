@@ -9,8 +9,7 @@ open scoped Classical
 namespace Erdos151.MarkSums.TripleBlocks
 open Frozen
 
-variable {A : SimpleGraph Point} {L : Point → Label} {x y : Point}
-
+variable {A : SimpleGraph Point} {L : Point → Label} {x : Point}
 
 structure FourDoubles (A : SimpleGraph Point) (L : Point → Label) : Prop where
   rows : Rows A L
@@ -25,11 +24,8 @@ theorem four_doubles (h : Rows A L) (m : mass A univ = 254)
     (few : (blank L).card + (once L).card ≤ 23) : FourDoubles A L := by
   obtain ⟨size,small⟩ := seven_triples h (by omega) (by omega) excess
   have cost (S : Finset Point) (sub : S ⊆ twice L) : S.card ≤ ∑ z ∈ S, spare A L z := by
-    have each (z) (i : z ∈ S) : 1 ≤ spare A L z := by
-      have two : (L z).card = 2 := (mem_filter.mp (sub i)).2
-      have := h.degree z
-      rw [spare,if_neg (show z ∉ triples L from fun m => by have := mem_triple.mp m; omega)]
-      omega
+    have each (z) (i : z ∈ S) : 1 ≤ spare A L z :=
+      double_spare h (mem_filter.mp (sub i)).2
     simpa only [sum_const,smul_eq_mul,mul_one] using sum_le_sum each
   have total := spare_total h
   have four : (twice L).card = 4 := by

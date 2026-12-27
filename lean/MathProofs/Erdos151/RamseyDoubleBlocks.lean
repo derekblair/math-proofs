@@ -45,7 +45,7 @@ theorem FourDoubles.center_cover (p : FourDoubles A L) (no : NoPair A L)
     obtain ⟨t,e⟩ := mem_neighbors.mp u
     have hit : (neighborsIn A (triples L) w).Nonempty := by
       by_contra bad
-      exact v.symm (p.unique big miss (by have := mem_triple.mp t; omega) bad)
+      exact v.symm (p.unique (y := w) big miss (by have := mem_triple.mp t; omega) bad)
     obtain ⟨a,c,m⟩ := near_center p.rows no t hit
     exact ⟨a,c,side_opposite p.rows e m⟩
   have outside : ¬ twice L ⊆ {x} := by

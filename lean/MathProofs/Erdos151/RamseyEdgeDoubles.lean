@@ -10,7 +10,6 @@ open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label} {x y : Point}
 
-
 theorem FourDoubles.edge (p : FourDoubles A L) (i : x ∈ triples L) (j : y ∈ triples L)
     (e : A.Adj x y) (l : (neighborsIn A (triples L) x).card = 1)
     (r : (neighborsIn A (triples L) y).card = 1) :
