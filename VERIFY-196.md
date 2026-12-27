@@ -1,5 +1,7 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
+**PARTIAL, tranche 46. UNVERIFIED.** [Tranche 46](#tranche-46) drafts the local machine cost and four time bounds for supplied directed expressions. All four earlier repairs are present by inspection. [All 38 Python replays exited zero](#tranche-46-checks). The last completed library audit covers tranche 21. The fresh build, axiom audit, kernel replay and render of the [updated TeX](preprints/hasse-jump-treewidth/paper.tex) await bakkie. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) is the coordinator's 56-page tranche 42 render at `498db6e48144`.
+
 **PARTIAL, tranche 45. UNVERIFIED.** [Tranche 45](#tranche-45) constructs a numerical packet for one irredundant anonymous expression and bounds its size. The indexing time bound now assumes a machine bound for generating one local instruction block. Inspection confirmed all four prior source repairs. [All 37 Python replays exited zero](#tranche-45-checks). The last completed library audit covers tranche 21. A fresh build, axiom audit, kernel replay and render of the [updated TeX](preprints/hasse-jump-treewidth/paper.tex) await bakkie. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) is the coordinator's 56-page tranche 42 render at `498db6e48144`.
 
 **PARTIAL, tranche 44. UNVERIFIED.** [Tranche 44](#tranche-44) generates the full grid of private-leaf expressions, removes repeated arc insertions and uses the zero-copy corner to select the optimal column. The cost of emitting a numerical packet for one irredundant expression remains open. Inspection found all four earlier source repairs in place. [All 36 Python replays exited zero](#tranche-44-checks). The last completed library audit covers tranche 21. A fresh build, axiom audit, kernel replay and render of the [updated TeX](preprints/hasse-jump-treewidth/paper.tex) await bakkie. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) is the coordinator's 56-page tranche 42 render at `498db6e48144`.
@@ -1778,3 +1780,56 @@ Static TeX checks found balanced braces and environments, 122 resolved reference
 | [PDF](preprints/hasse-jump-treewidth/paper.pdf), coordinator tranche 42 | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
 
 **Coordinator handoff on bakkie.** The last completed library audit covers tranche 21. Use pinned Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` for a fresh `lake build MathProofs.HasseJump` on the pushed head. Use Lean `-M49152` and a single build per worktree. Check `HasseJumpAudit` with `--trust=0 -DwarningAsError=true`. Revisit the four diagnostics and include the shared bounds and all 14 new modules. Record the build log, prohibited marker scan, `#print axioms` and `collectAxioms` results allowing only `propext`, `Classical.choice` and `Quot.sound`, and fresh kernel replay with `leanchecker --fresh -v HasseJumpAudit`. Render the updated TeX and refresh the PDF and digests.
+
+## Tranche 46
+
+**27 December 2026 UTC · PARTIAL and UNVERIFIED.** The xanthe worktree started clean at `5dc66d2fcb66`. A fetch from `origin research/hasse-jump-treewidth` followed by `git merge --ff-only FETCH_HEAD` found it current. All checkpoints went to that branch of draft PR #196.
+
+### Reinspection before tranche 46
+
+Before adding code, I compared the reported failure revision `63176ae748af` with the starting head and inspected the current proofs and their dependencies. The site coordinates come from the earlier account of the bakkie log `~/projects/math/verify-20261226s/196.log`. **All four repairs are present by inspection.** Tranche 46 leaves these two files unchanged. A fresh build is pending.
+
+| Reported site | What the current proof does |
+|---|---|
+| [CountOutput](lean/MathProofs/HasseJump/CountOutput.lean) `82:19` | In `output_eq`, `congrArg₂` separates the tail induction from the head. Selection leaves an empty list or the singleton product reading the signed row and its sign. |
+| [SlotCorrect](lean/MathProofs/HasseJump/SlotCorrect.lean) `16:2` | In `relation_square`, the two range entries in `Binary.product_cell` are rewritten before the stride is replaced by the row length. |
+| SlotCorrect `31:62` | `forced_true` isolates the candidate for each direction of `relation_advance`. `Fin.ext` and `congrArg Fin.val` move between index and value equalities. |
+| SlotCorrect `64:45` | `run_eq` applies `question_at` with the equality instances used by `recover`. The initial relation reads the cover and the outgoing and incoming bits at $2x+1$ and $2y$ respectively. |
+
+### G4 · Time for one instruction and a supplied expression
+
+* `98b483ca7` charges [sorting](lean/MathProofs/HasseJump/SlotSorting.lean) and [paired writes](lean/MathProofs/HasseJump/SlotPairedWrites.lean). The support scan discards duplicate colours. The line scan keeps repeated products. Both relative addresses and root tags come from positions in a numerical list.
+* `7bfd3fb45` and `b227b1a0c` give the [catalogues](lean/MathProofs/HasseJump/SlotDigits.lean), [row order](lean/MathProofs/HasseJump/SlotOrdering.lean) and [padding](lean/MathProofs/HasseJump/SlotDigitCost.lean). A rank must equal the number of distinct smaller levels. Packed words add a free bit to each rank. The compiler now decodes the degree-prefixed vectors directly. The argument uses a permutation of the abstract keys and recovers their codes. At palette bound $r$, cap every dimension at $4r$, including those of unused branches. The computed padding $(8r+1)^{4r}$ is at most $g(r)^2$ for $g(r)=(2r+1)^{2r}2^{2r}+(4r+1)^{4r}$.
+* `6ff14ef29` treats [arbitrary child supports](lean/MathProofs/HasseJump/SlotSupports.lean), [joint orders](lean/MathProofs/HasseJump/SlotJointWords.lean), [Boolean tests](lean/MathProofs/HasseJump/SlotTests.lean) and [queries on views](lean/MathProofs/HasseJump/SlotViewCost.lean). A passing paint may remove one colour. At palette zero its source must be empty. The signed sum includes all joint orders, including those giving identical products.
+* `a66cf2db0` and `6698de5e3` compute the [link cases](lean/MathProofs/HasseJump/SlotLinkCost.lean), [extrema](lean/MathProofs/HasseJump/SlotPaintCost.lean) and [signed terms](lean/MathProofs/HasseJump/SlotContribution.lean), then [scan the children](lean/MathProofs/HasseJump/SlotLineScan.lean) and [dispatch](lean/MathProofs/HasseJump/SlotDispatch.lean) each opcode. All extremizers have the same rank. An independent test checks that the winning token is unique and free.
+* `7fb1c7dbd` supplies [`rules_time`](lean/MathProofs/HasseJump/SlotRulesTime.lean), the previous local premise `Within M (charge allowance) rules`. It charges construction of the padding, time on the padded request and output size on every request. `emission_time` and `indexing_time` apply the previous results without a local cost hypothesis.
+* `4a5f7ecd8` adds [`evaluate_covers` and `expression_fpt`](lean/MathProofs/HasseJump/SlotExpressionTime.lean). A normalized anonymous tape gives the histogram and jump number using $g(k)$. The conditioned histogram, rank and unrank walk, and optimal vertex recovery use $g(k+2)$. The parameter is the supplied palette bound $k$. Correctness assumes a presentation of the directed covers and appropriate query inputs. Vertex recovery uses the order matrix and a valid optimal index.
+* `1d5d0e5cc` and `b3fc83db6` add the [replay](research/reports/2026-11-29-hasse-jump-treewidth/jump_slot_digits_replay.py), [audit queries](lean/HasseJumpAudit.lean), [paper proof](preprints/hasse-jump-treewidth/paper.tex) and explicit domains for nested scans. `9ad8f11d9` updates the [proof map](lean/docs/hasse-jump.md#tranche-46-drafts), [preprint notes](preprints/hasse-jump-treewidth/README.md#tranche-46-drafts) and [replay instructions](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-46-replay).
+
+**Gap status.** No new verified closure. G1 awaits verification of the automatic solver. Exact width and explicit decomposition output remain separate open problems. G2 needs interval-star source hardness from #194. G3 and G5 remain closed. G4 is partial. The local bound is now drafted in the machine model. The semantic specification retains classical choices and there is no extracted executable compiler. The signed algorithms await verification. Finding the expression, costing undirected orientation and DAG conversion, the thin-set machine costs and formal ETH implications remain open. The histogram and index distinguish feasible required subsets. Several extensions may realize a single subset.
+
+### Tranche 46 checks
+
+**No Lean invocation, build, installation or PDF render on xanthe.** Static traversal from [HasseJumpAudit](lean/HasseJumpAudit.lean) reached 346 project modules without cycles. These comprise 294 HasseJump modules including the umbrella, 43 HasseTreedepth and 9 URMTreewidth. The scan included the audit and found no `sorry`, `sorryAx`, `admit`, `native_decide`, `unsafe` or explicit axiom declarations.
+
+The tranche adds 15 modules and revises `SlotOrdering`. `LocalRuleAudit` queues 36 statement checks and 99 axiom queries, covering all 98 new public theorem names plus `HasseJump.Frontier.unpadPower`. The earlier query for `order_perm` remains in place. Two examples specialize the cost results, including the index walk in `treeModel`. Two `#eval` blocks check catalogues and paired writes. Python separately reproduced their expected values, including 75 plain orders and 1,200 packed words on four tokens, and the duplicate saturated product. **The Lean checks have not run on this head.**
+
+**All 38 Python replays exited zero.** The 37 earlier scripts ran sequentially with `python3 -B` and default arguments under Python 3.14.4 in the [research directory](research/reports/2026-11-29-hasse-jump-treewidth). The [new replay](research/reports/2026-11-29-hasse-jump-treewidth/jump_slot_digits_replay.py) ran separately with `python3 -B jump_slot_digits_replay.py`. Its independent enumeration inserts each token into a block or a gap in an ordered set partition. During development I interrupted a malformed case whose missing child prefix caused repeated squaring over the integers. That case now uses five-bit modular arithmetic. Valid writes use exact integers. These finite comparisons do not establish Lean elaboration or machine time.
+
+| Check | Observations |
+|---|---|
+| Catalogue | 54,401 candidate vectors, 5,317 plain words through six tokens, 1,319 packed words through four tokens, 5,276 degree-prefixed rows and 47,009 round trips across token orders. Both strides include the empty word at size zero. |
+| Supports | Of 7,680 requests, 3,272 passed and 4,408 failed the palette guard. Among passes, 488 used palette zero and 48 paints had one extra old colour. |
+| Unary operations | 1,200 paints. Of 1,200 link cases, 496 were strict, 52 tied and 652 blocked. |
+| Union and addressing | 4,032 positive and 3,168 negative products agreed with the parity of shared levels. The sorted lines retained 3,222 repeated products. The replay checked 9,744 writes and 4,872 tags. All 12,624 saturated addresses came from the malformed prefix. |
+| Earlier compiler replay | 38 programs, 22,470,536 signed lines, 42,631,789 joint products, 136 root bins and 39 conditioned bins over 14 grids. The five malformed tapes exercised two palette rejections and seven saturated references. |
+
+Static TeX checks found balanced braces and environments, 127 resolved references among 53 distinct labels, and matching axiom queries for all 37 theorem citations in the new subsection. The tracked 56-page PDF remains the coordinator's tranche 42 render at `498db6e48144`.
+
+| File | SHA-256 |
+|---|---|
+| [Replay](research/reports/2026-11-29-hasse-jump-treewidth/jump_slot_digits_replay.py) | `42aca6573392d6aec1269748c813aaa1ec1b34fa0b4d0ccda30d6c66e1a1b00c` |
+| [TeX](preprints/hasse-jump-treewidth/paper.tex), tranche 46 | `28283ff5167f8041bd710d4a975394ac7325397bc101d6669eda58171e4e7ab9` |
+| [PDF](preprints/hasse-jump-treewidth/paper.pdf), coordinator tranche 42 | `0c53e1b4d62f4e9a60b376b0c88811e37ac456e3b05543eec65046bf7371fd40` |
+
+**Coordinator handoff on bakkie.** The last completed library audit covers tranche 21. Use pinned Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` for a fresh `lake build MathProofs.HasseJump` on the pushed head. Use Lean `-M49152` and one build per worktree. Check `HasseJumpAudit` with `--trust=0 -DwarningAsError=true`. Revisit the four diagnostics, the revised row order and the 15 new modules. Record the build log, prohibited marker scan, `#print axioms` and `collectAxioms` results allowing only `propext`, `Classical.choice` and `Quot.sound`, and a fresh kernel replay with `leanchecker --fresh -v HasseJumpAudit`. Render the TeX and update the PDF and digests.
