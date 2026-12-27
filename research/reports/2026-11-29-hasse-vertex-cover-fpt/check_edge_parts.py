@@ -9,6 +9,7 @@ from check_grid_det import det_ticks
 from check_grid_minors import oriented_minors
 from check_interpolation import dimensions, entries
 from check_successor_clock import successor, table_times
+from check_unit_clock import offsets
 
 
 def mask_values(c, t):
@@ -75,6 +76,8 @@ def check_minors(c, count):
 
 
 def check_levels():
+    _, sweep, blocks = offsets(6, 2)
+    assert len(blocks) == 28 and sweep + len(blocks)*(2*6+2 + 6*4+1) == 3623
     m = (1,)*6
     widths = [3, 4, 5] + [dimensions(2, n)[2] for n in range(4, 7)]
     for W in widths:

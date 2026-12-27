@@ -285,7 +285,7 @@ class InputTests(TestCase):
         sources = state["sources"]
         for path in [driver["AUDIT"], driver["CHECKS"], driver["REPORT"] / "check-machine.py",
                      driver["LEAN"] / "lake-manifest.json", driver["REPORT"] / "check_empty_clock.py",
-                     *driver["REPORT"].glob("check_grid*.py"),
+                     driver["REPORT"] / "check_edge_parts.py", *driver["REPORT"].glob("check_grid*.py"),
                      *(p for tree in driver["TREES"] for p in tree.glob("*.lean"))]:
             key = str(path.relative_to(driver["LEAN"].parent))
             self.assertEqual(sources[key], sha256(path.read_bytes()).hexdigest())
@@ -381,7 +381,7 @@ class ReceiptTests(TestCase):
 
     def test_missing_or_duplicate_check(self):
         messages = re.findall(r'^  IO[.]println "([^"]+)"$', driver["CHECKS"].read_text(), re.M)
-        self.assertEqual(len(messages), 33)
+        self.assertEqual(len(messages), 34)
         check = driver["check_markers"]
         check("\n".join(messages))
         for i, message in enumerate(messages):
@@ -433,6 +433,13 @@ class ReceiptTests(TestCase):
         rows = list(model["predictions"]())
         self.assertEqual(rows[0], "Antichain n 0 paired 54806021878359603266699481585837885 adaptive 168.")
         self.check_formula_rows("Antichain", rows)
+
+    def test_edge_components(self):
+        model = run_path(str(Path(__file__).with_name("check_edge_parts.py")))
+        with redirect_stdout(StringIO()):
+            model["check_minors"](2, 153)
+            model["check_minors"](10, 3741)
+            model["check_levels"]()
 
     def test_grid_increments(self):
         model = run_path(str(Path(__file__).with_name("check_grid_growth.py")))

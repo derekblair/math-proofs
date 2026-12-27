@@ -507,6 +507,7 @@ def check_markers(output):
     """Require the driver's literal success messages, even for the earlier frames."""
     messages = re.findall(r'^  IO[.]println "([^"]+)"$', CHECKS.read_text(encoding="utf-8"), re.M)
     anchors = {
+        "Checked 56 column selections on six rows and the 3623-step level control.",
         "Matched the exact Lagrange clocks for one to three pairs, including zero over a negative denominator.",
         "Rejected nine altered segment witnesses.",
         "Matched all seven cutoff pairs and the first call with zero and spare fuel.",
@@ -719,7 +720,7 @@ def source_state():
         "check_successor_clock.py", "check_successor_replay.py", "check_outside_clock.py",
         "check_recursive_clock.py", "check_grid_absolute.py", "check_dot_clock.py",
         "check_grid_pairs.py", "check_row_clock.py", "check_writer_clock.py", "check_sign_clock.py",
-        "clock-predictions.json", "check_empty_clock.py", "check_grid_signs.py",
+        "clock-predictions.json", "check_empty_clock.py", "check_grid_signs.py", "check_edge_parts.py",
         "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),

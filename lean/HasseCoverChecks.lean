@@ -34,6 +34,7 @@ import HasseGridDrains
 import HasseRecursiveTrial
 import HasseArithmeticClock
 import HasseEdgeClock
+import HasseEdgeMinors
 import HasseAntichainNumbers
 import HasseAntichainPolynomial
 import HasseGridPacking
@@ -1452,7 +1453,17 @@ def seekBoundary : Bool :=
     (look 0 r.2.1 dirty).isNone && (look 2153 (some .header) start).isNone &&
     same 0 (look 2154 (some .header) start) && same 9 (look 2163 (some .header) start)
 
+def checkEdgeSelections : IO Unit := do
+  let cols := (List.range 1024).map fun j => Minor.picks (Odometer.unrank 2 10 j) 0 10
+  let small := cols.filter fun ps => decide (ps.length ≤ 2)
+  unless small.length == 56 && small.all Minor.checkEdgeRows do
+    throw <| IO.userError "one-edge grid minor certificate"
+  unless bankTicks 6 2 (fun _ => 39) == 3623 do
+    throw <| IO.userError "one-edge level control"
+  IO.println "Checked 56 column selections on six rows and the 3623-step level control."
+
 def compareSegments : IO Unit := do
+  checkEdgeSelections
   let accepted := (List.range 49).filter fun j => decide ((Odometer.tuple 6 2 j).sum ≤ 6)
   let supported := accepted.filter fun j =>
     SystemTables.supportBit 6 (r := 2) (fun _ => 1) j != 0
