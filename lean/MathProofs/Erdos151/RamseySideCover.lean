@@ -12,9 +12,9 @@ open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label} {K J : Label} {x : Point}
 
-theorem side_small (K : Label) (one : (L x).card ≤ 1) : OnSide (L x) K := by
+theorem side_small (K : Label) {S : Label} (one : S.card ≤ 1) : OnSide S K := by
   unfold OnSide
-  by_cases yes : L x ⊆ K
+  by_cases yes : S ⊆ K
   · exact .inl yes
   obtain ⟨a,m,out⟩ := not_subset.mp yes
   exact .inr fun b i => mem_other.mpr (by rw [card_le_one_iff.mp one i m]; exact out)

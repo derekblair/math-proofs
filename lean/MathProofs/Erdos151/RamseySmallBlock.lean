@@ -25,7 +25,7 @@ theorem small_block (h : Rows A L) (sub : U ⊆ triples L)
   have four : U.card ≤ 4 := by omega
   have bound (n m : ℕ) (lo : 0 < n) (hi : n ≤ 4) (le : 2*m ≤ n^2) :
       3*m + 8 ≤ 8*n := by
-    interval_cases n <;> omega
+    interval_cases n <;> norm_num at le ⊢ <;> omega
   exact bound _ _ pos four cap
 
 end Erdos151.MarkSums.TripleBlocks

@@ -19,7 +19,7 @@ private theorem account (h : Rows A L) (y : Point) :
   have := h.thin.deg (mem_univ y)
   have := h.degree y
   simp only [spare,mem_triple]
-  split <;> omega
+  split_ifs <;> omega
 
 theorem spare_total (h : Rows A L) :
     mass A univ + 2*(triples L).card + (∑ y, spare A L y) = 272 := by
