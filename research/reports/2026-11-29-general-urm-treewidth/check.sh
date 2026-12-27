@@ -268,6 +268,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestAddress \
         URMForestGather \
         URMForestPorts \
+        URMForestColumns \
+        URMForestReadColumns \
         URMForestEmit \
         URMForestSlots \
         URMForestFeed \
