@@ -1521,6 +1521,10 @@ open HasseJump.AnchorOrder
 #check Batch.pts_limit
 #check Batch.pts_calls
 #check Batch.pts_requests
+#check Batch.anchorCounting
+#check Batch.anchor_bound
+#check Batch.answers_by_anchors
+#check Batch.solve_by_anchors
 #print axioms HasseTreedepth.exists_prime_not_dvd
 #print axioms ceiling
 #print axioms ceiling_pow
@@ -1532,10 +1536,22 @@ open HasseJump.AnchorOrder
 #print axioms Batch.pts_limit
 #print axioms Batch.pts_calls
 #print axioms Batch.pts_requests
+#print axioms Batch.anchorCounting
+#print axioms Batch.anchor_bound
+#print axioms Batch.answers_by_anchors
+#print axioms Batch.solve_by_anchors
 
 example (M : CostModel) : PTS M Batch.requests := Batch.pts_requests
 example (k D : ℕ) : k ≤ (scan D ((32 * (D + 24*k + 1))^4)).length :=
   ceiling_length k D
+
+example (M : CostModel) (h : FPTComputable M fours countFour) :
+    FPTComputable M (Batch.counting.withParam fun x => x.2.2.1) Batch.answers :=
+  Batch.answers_by_anchors h
+
+example (M : CostModel) (h : FPTComputable M fours countFour) :
+    FPTComputable M (Batch.counting.withParam fun x => x.2.2.1) Batch.solve :=
+  Batch.solve_by_anchors h
 
 end AnchorWindowChecks
 

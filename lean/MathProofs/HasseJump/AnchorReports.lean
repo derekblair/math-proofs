@@ -102,8 +102,8 @@ theorem reports_time {M : CostModel} (h : FPTComputable M fours countFour) :
   obtain ⟨t,run,f,e,bound⟩ := h
   obtain ⟨u,pu,step⟩ := report_step run
   refine ⟨f,gather (t := t) (u := u) (e := e) step pu bound,?_⟩
-  have base : PolyIn budget (allowance f) := PolyIn.self.mono fun _ => Nat.le_add_right _ _
+  have base : PolyIn csize (allowance f) := PolyIn.self.mono fun _ => Nat.le_add_right _ _
   exact PolyIn.comp (f := requests) report_list_size
-    (PolyIn.comp (f := id) (requests_time (M := M)).2 base)
+    (PolyIn.comp (f := id) (pts_requests (M := M)).2 base)
 
 end HasseJump.AnchorOrder.Batch

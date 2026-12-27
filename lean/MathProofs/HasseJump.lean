@@ -300,6 +300,8 @@ import MathProofs.HasseJump.AnchorPrimes
 import MathProofs.HasseJump.AnchorBatch
 import MathProofs.HasseJump.AnchorBatchSize
 import MathProofs.HasseJump.AnchorFour
+import MathProofs.HasseJump.AnchorWindow
+import MathProofs.HasseJump.AnchorWindowCost
 import MathProofs.HasseJump.AnchorReplies
 import MathProofs.HasseJump.BitTime
 import MathProofs.HasseJump.BitFolds
@@ -309,8 +311,6 @@ import MathProofs.HasseJump.AnchorDecoder
 import MathProofs.HasseJump.AnchorReports
 import MathProofs.HasseJump.AnchorRecovery
 import MathProofs.HasseJump.AnchorPacket
-import MathProofs.HasseJump.AnchorWindow
-import MathProofs.HasseJump.AnchorWindowCost
 import MathProofs.HasseJump.AnchorDivisibility
 import MathProofs.HasseJump.AnchorDivCost
 import MathProofs.HasseJump.AnchorTranscript

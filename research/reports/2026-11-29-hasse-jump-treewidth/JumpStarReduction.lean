@@ -63,19 +63,19 @@ theorem run_eq (q : Input) : run q = answer q := by
   simp only [run,decide_eq_false h,Bool.cond_false,packet_eq g hk,val,answer]
 
 private def charge (f : ℕ → ℕ) (q : Input) :=
-  csize q + 2^q.1 + f (2*(1+2*(pairs q.1).length+q.1))
+  csize q + f (2*(1+2*(pairs q.1).length+q.1))
 
 private theorem fits {f : ℕ → ℕ} {t : Input → ℕ} (p : PolyIn t (charge f)) :
     FPTBound problem t := by
   obtain ⟨c,e,bound⟩ := p
-  let w := fun k => k + 2^k + f (2*(1+2*(pairs k).length+k)) + 10
+  let w := fun k => k + f (2*(1+2*(pairs k).length+k)) + 10
   refine ⟨fun k => c * (w k)^e,2*e,fun q => ?_⟩
   change t q ≤ c * (w q.1)^e * (q.2.m+1)^(2*e)
   rw [mul_assoc,pow_mul,← mul_pow]
   refine (bound q).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ?_ _))
   have graph := q.2.csize_le
   have pos : 1 ≤ (q.2.m+1)^2 := one_le_succ_pow _ _
-  have scale := Nat.mul_le_mul_left (q.1 + 2^q.1 + f (2*(1+2*(pairs q.1).length+q.1))) pos
+  have scale := Nat.mul_le_mul_left (q.1 + f (2*(1+2*(pairs q.1).length+q.1))) pos
   have code : csize q = q.1 + 1 + csize q.2 + 1 := rfl
   unfold charge w
   rw [add_mul]
@@ -92,13 +92,11 @@ theorem clique_fpt {M : CostModel} (h : FPTComputable M fours countFour) :
     M.branch check base (M.comp make solve)
   refine ⟨_,M.of_eq alg (fun q => (run_eq q).symm),fits (f := f) ?_⟩
   have code : PolyIn (fun q : Input => csize q) (charge f) :=
-    PolyIn.self.mono fun q => (Nat.le_add_right _ (2^q.1)).trans (Nat.le_add_right _ _)
-  have extra : PolyIn (fun q : Input => 2^q.1 + f (2*(1+2*(pairs q.1).length+q.1)))
-      (charge f) := PolyIn.self.mono fun q => by unfold charge; omega
-  have budget : PolyIn (fun q => Batch.allowance f (packet q)) (charge f) := by
-    refine ((PolyIn.comp (f := id) (pts_packet (M := M)).2 code).add extra).mono fun q => ?_
-    change csize (packet q) + 2^q.1 + f (2*(1+2*(pairs q.1).length+q.1)) ≤ _
-    exact (Nat.add_assoc _ _ _).le
+    PolyIn.self.mono fun _ => Nat.le_add_right _ _
+  have extra : PolyIn (fun q : Input => f (2*(1+2*(pairs q.1).length+q.1)))
+      (charge f) := PolyIn.self.mono fun _ => Nat.le_add_left _ _
+  have budget : PolyIn (fun q => Batch.allowance f (packet q)) (charge f) :=
+    (PolyIn.comp (f := id) (pts_packet (M := M)).2 code).add extra
   exact (PolyIn.comp (f := id) (pa.add pb) code).add
     ((PolyIn.comp (f := id) pu code).add (PolyIn.comp (f := packet) pv budget))
 

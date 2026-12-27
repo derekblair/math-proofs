@@ -26,14 +26,18 @@ theorem solve_time (h : FPTComputable M fours countFour) :
       PolyIn (fun x => (solve x).size) (allowance f) := by
   obtain ⟨f,short⟩ := reports_time h
   have data : Within M (allowance f) parameters :=
-    Within.of_pts pts_parameters fun x =>
-      (Nat.le_add_right (csize x) (2^x.1)).trans (Nat.le_add_right _ _)
+    Within.of_pts pts_parameters fun _ => Nat.le_add_right _ _
   have input := data.pair short
   obtain ⟨u,prep,pu⟩ := input.1
   obtain ⟨⟨v,finish,pv⟩,bits⟩ := Arithmetic.reconstruct_time (M := M)
   let args := fun x => (parameters x,reports x)
   exact ⟨f,⟨_,M.comp prep finish,pu.add (PolyIn.comp (f := args) pv input.2)⟩,
     PolyIn.comp (f := args) bits input.2⟩
+
+theorem solve_by_anchors (h : FPTComputable M fours countFour) :
+    FPTComputable M anchorCounting solve := by
+  obtain ⟨_,⟨t,run,time⟩,_⟩ := solve_time h
+  exact ⟨t,run,anchor_bound time⟩
 
 theorem solve_fpt (h : FPTComputable M fours countFour) :
     FPTComputable M counting solve := by
