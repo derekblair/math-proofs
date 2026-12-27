@@ -62,7 +62,7 @@ theorem reduced_time (p : Within M (charge g) emit) : Within M (charge g) (reduc
 theorem index_bounds (p : Within M (charge g) emit) :
     Within M (fun q : Input => csize q + g (q.1.1+2)) (counts (reduced emit)) ∧
     Within M (querySize g) (walk (reduced emit)) ∧
-    Within M (fun q : PosetCode × Source × Word => csize q + g (q.2.1.1+2))
+    Within M (fun q : PosetCode × Source × Binary.Word => csize q + g (q.2.1.1+2))
       (optimal (reduced emit)) :=
   ⟨counts_time (reduced_time p),walk_time (reduced_time p),optimal_time (reduced_time p)⟩
 
