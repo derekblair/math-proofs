@@ -10,6 +10,37 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 2bcadcf79fca (math-formalize33-197)
+
+**PARTIAL. Lean UNVERIFIED.** The clean xanthe checkout and the
+fetched PR branch both pointed to `2bcadcf79fcae649fea699dafa7423633d865e71`.
+The fast-forward made no change.
+
+### Rank-loss findings checked first
+
+[URMRankLoss](research/reports/2026-11-29-general-urm-treewidth/URMRankLoss.lean)
+still has the four repairs from `4f1c64c3f`. I checked them against
+the version at `0ef35cf60596` and the current imported definitions.
+
+* In `indexed_count` the bijection counts all tokens below a reached
+  value. The two uses of `indexRank_le` recover equality of the reached
+  values even with duplicates and inactive tokens.
+* `row_count` specializes the map to active bag pins and every edge
+  of the emitted tree. Its image matches `pin_values`.
+* In `entry_loss` the retained image lies in the full image. Replacing
+  both counts and taking the cardinality of the difference gives
+  exactly the exponent in `charge`.
+* In `combine_loss` the sorted union in `numeric` has the cardinality
+  in `exposed_values`. The two successful maps in `combine` and
+  `emit` supply the resize witness and the actual compression in
+  that order. This yields both premises used by `projected_mass`.
+
+The recursive source scan found 39 local modules including the target,
+with Mathlib as the external import. None contained a whole-word
+`sorry`, `sorryAx`, `admit`, `native_decide` or `axiom`. All five
+axiom queries remain. I found no additional repair by inspection.
+All four findings await a fresh bakkie log with zero `sorryAx`.
+
 ## Successor from b51113b56c7a (math-formalize32-197)
 
 **PARTIAL. Lean UNVERIFIED.** On xanthe the clean worktree and the
