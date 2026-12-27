@@ -294,6 +294,9 @@ def sweep(left, right, stats):
     recovered = read_compact(layout, d, compact, stats)
     assert len(recovered) <= raw
     actual = [tuple(map(value, words)) for words in recovered]
+    for code, words in zip(actual, recovered, strict=True):
+        assert all(0 <= v <= p for v in code)
+        assert tuple(wires(d+1, v) for v in code) == words
     assert actual == sorted(reference) and len(set(actual)) == len(actual)
     h = len(layout)
     assert stats["controls"]-controls == 3*raw+len(actual)+3 <= 7*raw
@@ -406,9 +409,55 @@ def check_frames():
     print("Framed stream checks", cases, "filter patterns with suffixes", filters)
 
 
+def check_wires():
+    """Use distinct payloads and include words outside the code alphabet."""
+    cases = vectors = outside = passed = 0
+    for h in range(5):
+        for layout in product((False, True), repeat=h):
+            p = sum(layout)
+            for d in range(p.bit_length(), 4):
+                # Pack by physical address. The reference below indexes the
+                # padded tuple independently of the reader's live-word list.
+                live = [i for i, on in enumerate(layout) if on]
+                rows = list(product(*(range(2**d) if on else (0,) for on in layout)))
+                tape = write_raw(layout, d, (tuple(wires(d, x) for x in r) for r in rows))
+                stats = Counter()
+                ref = iter(rows)
+
+                def check(words):
+                    row = next(ref)
+                    assert words == tuple(wires(d+1, row[i]) for i in live)
+                    g = score.Signed()
+                    keep, price = density(g, d, words)
+                    assert g.count+price == fixed_price(p, d)
+                    return keep
+
+                compact = filter_tape(layout, d, tape, check, stats)
+                assert next(ref, None) is None
+                expected = [r for r in rows
+                            if all(r[i] == sum(r[j] < r[i] for j in live) for i in live)]
+                width = h*d+1
+                chunks = [tape[k:k+width] for k in range(0, len(tape)-1, width)]
+                selected = set(expected)
+                assert compact == b"".join(chunk for row, chunk in zip(rows, chunks, strict=True)
+                                          if row in selected)+bytes([0])
+                codes = read_compact(layout, d, compact, stats)
+                assert codes == [tuple(wires(d+1, r[i]) for i in live) for r in expected]
+                assert all(value(word) <= p for code in codes for word in code)
+                assert stats["controls"] == 2*len(rows)+len(expected)+2
+                outside += sum(any(x > p for x in r) for r in rows)
+                cases += 1
+                vectors += len(rows)
+                passed += len(codes)
+    assert outside > 0
+    print("Pin wiring", cases, "mask/width pairs,", vectors, "vectors,",
+          outside, "outside alphabet,", passed, "fixed points")
+
+
 def main():
     check_odometer()
     check_frames()
+    check_wires()
     stats = Counter()
     # Exhaust all two-slot masks, relative ranks and coverage patterns.
     fields = [(-1, 0), (0, 0), (0, 1), (1, 0), (1, 1)]
