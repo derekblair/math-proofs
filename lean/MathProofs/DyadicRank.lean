@@ -253,6 +253,7 @@ import MathProofs.DyadicRank.PackedComparison
 import MathProofs.DyadicRank.LinkedWords
 import MathProofs.DyadicRank.LinkedHeads
 import MathProofs.DyadicRank.LinkedGather
+import MathProofs.DyadicRank.LinkedCounter
 import MathProofs.DyadicRank.LinkedDrain
 import MathProofs.DyadicRank.LinkedRow
 import MathProofs.DyadicRank.LinkedSpace

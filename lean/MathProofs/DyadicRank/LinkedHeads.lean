@@ -6,7 +6,7 @@ reverse of the order in which the writer must consume the endpoints. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Linked
 open Packed (headWidth)
-open Cache.Slots.Deferred (cursorWidth)
+open Cache.Slots.Deferred (cursorWidth advance advance_spec)
 variable {n : ℕ}
 
 def lookup (h : Heads n) (y : Fin n) := unpack n (h[y.val]?.getD (cell n 0 0))
@@ -64,7 +64,8 @@ structure Represents (r : Bin n) (u : Buckets n) : Prop where
 
 def insertNode (a y : Fin n) (r : Bin n) : Bin n :=
   let h := lookup r.heads y
-  ⟨r.heads.setIfInBounds y.val (cell n (h.1+1) r.nodes.size),
+  let d := advance (cursorWidth n) h.1 1
+  ⟨r.heads.setIfInBounds y.val (cell n d.1.val r.nodes.size),
     r.nodes.push (node a h.2),if h.1 = 0 then r.live.push y else r.live,r.visits⟩
 
 theorem Represents.insert {r : Bin n} {u : Buckets n} (hr : Represents r u)
@@ -79,13 +80,13 @@ theorem Represents.insert {r : Bin n} {u : Buckets n} (hr : Represents r u)
       (if images u y = [] then y::u.touched else u.touched).reverse
     by_cases he : images u y = [] <;> simp [hr.count,he,hr.order]
   · intro z
-    simp only [insertNode,lookup_set hr.width,unpack_cell hh hi,read_record]
+    simp only [insertNode,lookup_set hr.width,(advance_spec hh).2,unpack_cell hh hi,read_record]
     by_cases he : z = y
     · subst z
       simp [hr.count]
     · simp [he,hr.count]
   · intro z
-    simp only [insertNode,lookup_set hr.width,unpack_cell hh hi,read_record]
+    simp only [insertNode,lookup_set hr.width,(advance_spec hh).2,unpack_cell hh hi,read_record]
     by_cases he : z = y
     · subst z
       rw [if_pos rfl,if_pos rfl,Chain]

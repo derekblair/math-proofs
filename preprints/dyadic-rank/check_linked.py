@@ -19,7 +19,7 @@ from check_segments import advance
 from check_template import compare_programs
 
 
-def charge(n, p, prep, arcs, walks, nodes, touched, images):
+def charge(n, p, prep, arcs, walks, nodes, touched, images, kept):
     """Closed form for positive arity, excluding the packed writer."""
     h, g = c(n), c(n+1)
     head = transfer(g, 3*g)
@@ -30,22 +30,27 @@ def charge(n, p, prep, arcs, walks, nodes, touched, images):
     drain = end+g + (2*g+end+2) + 2*head+g+max(g, c(p+1))+2
     read = node+g+1
     return (prep+n*head+1+n*(h+6+g+1)+arcs*(h+4)
-            +walks*visit+nodes*push+touched*drain+images*read)
+            +walks*visit+nodes*push+touched*drain+images*read+kept*(g+1))
 
 
 def follow(arena, length, ptr, g, stats):
     """Node zero is a real address. Only the length controls the last read."""
-    while length:
+    while True:
+        remaining = retreat(g, length)
+        stats['link_fee'] += g+1
+        if remaining is None:
+            assert length == ptr == 0
+            stats['stops'] += 1
+            return
+        assert remaining+1 == length
         assert 0 <= ptr < len(arena) < 1 << (2*g)
         a, nxt = divmod(arena[ptr], 1 << (2*g))
-        length = retreat(g, length)
-        assert length is not None
+        length = remaining
         assert nxt < ptr if length else nxt == 0
         stats['link_reads'] += 1
-        stats['link_fee'] += transfer(2*g, 3*g)+g+1
+        stats['link_fee'] += transfer(2*g, 3*g)
         yield a
         ptr = nxt
-    assert ptr == 0
 
 
 def linked(graph, p, stats):
@@ -65,7 +70,7 @@ def linked(graph, p, stats):
     width = max(g, c(p+1))
     heads = [0]*n
     fee = prep+n*head+1
-    arcs = walks = nodes = touched = images = 0
+    arcs = walks = nodes = touched = images = kept = 0
     peak_nodes = peak_touched = peak_bits = 0
     for x in range(n):
         arena, live = [], []
@@ -109,6 +114,7 @@ def linked(graph, p, stats):
             heads[y] = 0
             fee += 2*head+g+width+2
             if x != y and not before(width, length, p):
+                kept += 1
                 images += length
                 yield x, y, follow(arena, length, ptr, g, stats)
                 assert stats['link_reads'] == images
@@ -117,8 +123,9 @@ def linked(graph, p, stats):
 
     fee += stats['link_fee']
     assert arcs <= raw and peak_nodes <= arcs and images <= nodes <= walks
-    assert fee == charge(n, p, prep, arcs, walks, nodes, touched, images)
-    limit = charge(n, p, cap, raw, walks, walks, walks, walks)
+    assert kept == stats['stops'] <= walks//p
+    assert fee == charge(n, p, prep, arcs, walks, nodes, touched, images, kept)
+    limit = charge(n, p, cap, raw, walks, walks, walks, walks, walks//p)
     reserved = g*(3*n+3*peak_nodes+peak_touched)
     bound = 4*g*n+3*g*min(raw, walks)
     assert fee <= limit and peak_bits <= reserved <= bound
@@ -137,6 +144,13 @@ def checked_plan(graph, p, stats):
     assert plan.depth == oracle.depth and plan.price == oracle.price
     assert len(plan.headers) == ref['retained']
     assert len(plan.data) == ref['images'] == local['link_reads']
+    if p:
+        counts = Counter((x, y) for x, row in enumerate(graph) for a in set(row)
+                         for y in set(graph[a]) if a != x and a != y)
+        assert local['nodes'] == counts.total()
+        assert local['skipped'] == sum(d for (x, y), d in counts.items() if x == y or d < p)
+        if all(x not in row for x, row in enumerate(graph)):
+            assert local['nodes'] == local['walks']
     assert all(local[key] == ref[key] for key in ('zero', 'arcs', 'walks', 'touched'))
     start = 0
     for word, (x, y, images) in zip(plan.headers, pairs, strict=True):

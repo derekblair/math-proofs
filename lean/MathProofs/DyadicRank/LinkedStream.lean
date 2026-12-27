@@ -82,7 +82,7 @@ def load (N : Input n) (code : List (Block p)) :=
   let w := emptyBuilder n (stackWidth n p)
   let z := stream b.1 p code.length (slope code) (List.finRange n)
     ⟨h,w⟩ (b.2+headInit n p)
-  (z.1,z.2+z.1.table.images.size*pullRate n)
+  (z.1,z.2+z.1.table.images.size*pullRate n+terminal n p z.1.table.headers.size)
 
 theorem load_spec (N : Input n) (p : ℕ) :
     load N (Template.program p) =
@@ -92,7 +92,9 @@ theorem load_spec (N : Input n) (p : ℕ) :
     intro hp
     simp only [h,if_neg hp]
     exact blank_start n
-  have hs := (packJobs_spec (discover_spec N p)).1.used.trans (contents_eq (discover_spec N p))
+  have ha := (packJobs_spec (discover_spec N p)).1
+  have hs := ha.used.trans (contents_eq (discover_spec N p))
+  have he := ha.jobs.trans (discover_spec N p).count
   let b := host N p
   let t := Template.program p
   let s := Sink.mk h (emptyBuilder n (stackWidth n p))
@@ -103,9 +105,9 @@ theorem load_spec (N : Input n) (p : ℕ) :
   have hz := stream_spec b.1 p t.length (slope t) (List.finRange n) s (b.2+headInit n p) hd hh
   rw [← List.sum_toFinset _ (List.nodup_finRange n),ids] at hz
   change (let z := stream b.1 p t.length (slope t) (List.finRange n) s (b.2+headInit n p);
-          (z.1,z.2+z.1.table.images.size*pullRate n)) = _
+          (z.1,z.2+z.1.table.images.size*pullRate n+terminal n p z.1.table.headers.size)) = _
   rw [hz]
-  exact Prod.ext rfl (congrArg (fun i => b.2+headInit n p+1+
-    (∑ x, rowFee b.1 p x)+i*pullRate n) hs)
+  exact Prod.ext rfl (congrArg₂ Nat.add (congrArg (fun i => b.2+headInit n p+1+
+    (∑ x, rowFee b.1 p x)+i*pullRate n) hs) (congrArg (terminal n p) he))
 
 end DyadicRank.Sieve.Pinned.Discovery.Linked

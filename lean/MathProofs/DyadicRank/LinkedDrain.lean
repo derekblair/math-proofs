@@ -1,5 +1,4 @@
-import MathProofs.DyadicRank.LinkedHeads
-import MathProofs.DyadicRank.PackedWriter
+import MathProofs.DyadicRank.LinkedCounter
 
 /-! Drain each qualifying chain directly into the packed image writer.
 The head is cleared even if the endpoint or threshold test fails. -/
@@ -8,23 +7,7 @@ namespace DyadicRank.Sieve.Pinned.Discovery.Linked
 open Packed
 variable {n L : ℕ}
 
-def follow (stride : ℕ) (a : Nodes n) : ℕ → ℕ → Row n L → Row n L
-  | 0, _, w => w
-  | d+1, i, w =>
-    match nodeAt a i with
-    | none => w
-    | some (x,j) => follow stride a d j (appendImage stride w x)
-
-theorem follow_spec (stride : ℕ) {a : Nodes n} {xs : List (Fin n)} {i : ℕ}
-    (hc : Chain a i xs) (w : Row n L) :
-    follow stride a xs.length i w = appendImages stride xs w := by
-  induction xs generalizing i w with
-  | nil => rfl
-  | cons x xs ih =>
-    rw [Chain] at hc
-    obtain ⟨_,j,hj,ht⟩ := hc
-    simp only [List.length_cons,follow,hj,appendImages]
-    exact ih ht _
+open Cache.Slots.Deferred (cursorWidth)
 
 structure Sink (n L : ℕ) where
   heads : Heads n
@@ -33,9 +16,9 @@ structure Sink (n L : ℕ) where
 def flush (p fixed stride : ℕ) (x : Fin n) (a : Nodes n) (s : Sink n L) (y : Fin n) :
     Sink n L :=
   let h := lookup s.heads y
-  let out := if x ≠ y ∧ p ≤ h.1 then
+  let out := if x ≠ y ∧ threshold n p h.1 = true then
       let w : Row n L := ⟨s.out.table.images,s.out.used,Arena.narrow L (fixed+1),0⟩
-      finishRow s.out (x,y) (follow stride a h.1 h.2 w)
+      finishRow s.out (x,y) (follow stride a (Arena.narrow (cursorWidth n) h.1) h.2 w)
     else s.out
   ⟨s.heads.setIfInBounds y.val (cell n 0 0),out⟩
 
@@ -66,7 +49,11 @@ theorem flush_out (p fixed stride : ℕ) (x : Fin n) (hp : Pending a f (y::ys) s
       if x ≠ y ∧ enough p (f y) = true then appendJob fixed stride s.out ((x,y),f y)
       else s.out := by
   obtain ⟨hd,hc⟩ := hp.ready y (by simp)
-  simp only [flush,hd,enough_iff,follow_spec stride hc,appendJob,loadRow]
+  have he : threshold n p (lookup s.heads y).1 = true ↔ p ≤ (f y).length := by
+    rw [threshold_spec,hd]
+  have hf := follow_spec stride hc (Arena.narrow (cursorWidth n) (lookup s.heads y).1)
+    ((Arena.narrow_ok _ _ (lookup_fit s.heads y)).trans hd)
+  simp only [flush,he,enough_iff,hf,appendJob,loadRow]
 
 theorem flush_fold (p fixed stride : ℕ) (x : Fin n) (s : Sink n L)
     (hp : Pending a f ys s.heads) (hn : ys.Nodup) :
