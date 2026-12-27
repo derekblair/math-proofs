@@ -107,12 +107,12 @@ theorem pow_self_pos (m : ℕ) : 0 < m^m := by
   · simp [h]
   · exact pow_pos h _
 
-/-- The Leibniz expansion as a sum over the rounds of a sweep over `m` indices below `m`:
-the rounds whose tuple has distinct entries contribute their signed terms. -/
-theorem det_rounds (m : ℕ) (A : ℕ → ℕ → ℤ) :
-    (Matrix.of fun i j : Fin m => A i j).det =
-      ∑ j ∈ Finset.range (m^m), if violations never [] (unrank m m (m^m-1-j)) = 0
-        then term A (unrank m m (m^m-1-j)) else 0 := by
+/-- Reindex a payload paid once per accepted tuple by its permutation.
+This applies both to the integer determinant and to the natural time. -/
+theorem accepted_sum {R : Type} [AddCommMonoid R] (m : ℕ) (g : List ℕ → R) :
+    (∑ j ∈ Finset.range (m^m), if violations never [] (unrank m m j) = 0
+      then g (unrank m m j) else 0) =
+    ∑ σ : Equiv.Perm (Fin m), g (List.ofFn fun i => (σ i : ℕ)) := by
   have hb := pow_self_pos m
   have tup : ∀ σ : Equiv.Perm (Fin m),
       (∀ d ∈ List.ofFn (fun i => (σ i : ℕ)), d < m) ∧
@@ -120,13 +120,8 @@ theorem det_rounds (m : ℕ) (A : ℕ → ℕ → ℤ) :
     refine ⟨fun d hd => ?_,List.length_ofFn⟩
     obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hd
     exact (σ i).isLt
-  have rk : ∀ σ : Equiv.Perm (Fin m),
-      unrank m m (m^m-1-(m^m-1-rank m (List.ofFn fun i => (σ i : ℕ)))) =
-        List.ofFn fun i => (σ i : ℕ) := fun σ => by
-    have hr := rank_lt (tup σ).1
-    rw [(tup σ).2] at hr
-    rw [show m^m-1-(m^m-1-rank m (List.ofFn fun i => (σ i : ℕ))) =
-      rank m (List.ofFn fun i => (σ i : ℕ)) by omega]
+  have rk (σ : Equiv.Perm (Fin m)) :
+      unrank m m (rank m (List.ofFn fun i => (σ i : ℕ))) = List.ofFn fun i => (σ i : ℕ) := by
     have := unrank_rank (tup σ).1
     rwa [(tup σ).2] at this
   have nd : ∀ σ : Equiv.Perm (Fin m), (List.ofFn fun i => (σ i : ℕ)).Nodup := fun σ =>
@@ -135,36 +130,40 @@ theorem det_rounds (m : ℕ) (A : ℕ → ℕ → ℤ) :
     rw [violations_nil]
     simp only [never,and_true]
     exact ⟨fun h => h.imp fun e => Ne.symm e,fun h => h.imp fun e => Ne.symm e⟩
-  rw [Matrix.det_apply',← Finset.sum_filter]
-  refine Finset.sum_bij (fun σ _ => m^m-1-rank m (List.ofFn fun i => (σ i : ℕ))) ?_ ?_ ?_ ?_
+  rw [← Finset.sum_filter]
+  symm
+  refine Finset.sum_bij (fun σ _ => rank m (List.ofFn fun i => (σ i : ℕ))) ?_ ?_ ?_ ?_
   · intro σ _
-    rw [Finset.mem_filter,Finset.mem_range,rk σ,nv]
-    exact ⟨by omega,nd σ⟩
+    rw [Finset.mem_filter, Finset.mem_range, rk σ, nv]
+    have hr := rank_lt (tup σ).1
+    rw [(tup σ).2] at hr
+    exact ⟨hr, nd σ⟩
   · intro σ _ τ _ e
-    have h1 := rank_lt (tup σ).1
-    have h2 := rank_lt (tup τ).1
-    rw [(tup σ).2] at h1
-    rw [(tup τ).2] at h2
-    have e' : rank m (List.ofFn fun i => (σ i : ℕ)) = rank m (List.ofFn fun i => (τ i : ℕ)) := by
-      omega
-    have hs := unrank_rank (tup σ).1
-    have ht := unrank_rank (tup τ).1
-    rw [(tup σ).2] at hs
-    rw [(tup τ).2] at ht
-    have := hs.symm.trans ((congrArg (unrank m m) e').trans ht)
+    have eq := (rk σ).symm.trans ((congrArg (unrank m m) e).trans (rk τ))
     ext i
-    exact congrFun (List.ofFn_injective this) i
+    exact congrFun (List.ofFn_injective eq) i
   · intro j hj
-    rw [Finset.mem_filter,Finset.mem_range] at hj
-    have hd := unrank_lt_of_pow hb (m^m-1-j)
-    have hl := length_unrank m m (m^m-1-j)
+    rw [Finset.mem_filter, Finset.mem_range] at hj
+    have hd := unrank_lt_of_pow hb j
+    have hl := length_unrank m m j
     have hn := (nv _).mp hj.2
-    refine ⟨permOf _ hl hd hn,Finset.mem_univ _,?_⟩
-    rw [ofFn_permOf,rank_unrank _ _ _ (by omega)]
-    omega
+    refine ⟨permOf _ hl hd hn, Finset.mem_univ _, ?_⟩
+    rw [ofFn_permOf, rank_unrank _ _ _ hj.1]
   · intro σ _
-    rw [rk σ,term,diag_ofFn,← sign_ofFn]
-    simp
+    rw [rk σ]
+
+/-- The Leibniz expansion as a sum over the rounds of a sweep over `m` indices below `m`:
+the rounds whose tuple has distinct entries contribute their signed terms. -/
+theorem det_rounds (m : ℕ) (A : ℕ → ℕ → ℤ) :
+    (Matrix.of fun i j : Fin m => A i j).det =
+      ∑ j ∈ Finset.range (m^m), if violations never [] (unrank m m (m^m-1-j)) = 0
+        then term A (unrank m m (m^m-1-j)) else 0 := by
+  rw [Matrix.det_apply', Finset.sum_range_reflect (fun j =>
+    if violations never [] (unrank m m j) = 0 then term A (unrank m m j) else 0) (m^m),
+    accepted_sum m (term A)]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [term, diag_ofFn, ← sign_ofFn]
+  simp
 
 /-! ### Oracles -/
 

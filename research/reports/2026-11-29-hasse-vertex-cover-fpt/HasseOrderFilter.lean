@@ -202,6 +202,61 @@ def orderedTicks (rel : ℕ → ℕ → Bool) (cq : ℕ → ℕ → ℕ) (w : Li
   let v := violations rel [] w
   pairsTicks rel cq w + ((if v = 0 then cp else 0) + 2 + v)
 
+/-- Visiting an earlier digit `y` from a later digit `x` includes restoring
+`y` and pushing one cell per violation. Each cell then costs `k` more. -/
+def pairCharge (rel : ℕ → ℕ → Bool) (cq : ℕ → ℕ → ℕ) (k x y : ℕ) :=
+  7*y + 17 + 3*min x y + cq x y + ind rel x y * (k+1)
+
+private theorem step_charges (rel : ℕ → ℕ → Bool) (cq : ℕ → ℕ → ℕ)
+    (k x : ℕ) (acc : List ℕ) :
+    pairStepTicks rel cq x acc + 1 + (2*x+4) + (acc.map (ind rel x)).sum * k =
+      7*x+14 + (acc.map (pairCharge rel cq k x)).sum := by
+  simp only [pairStepTicks, scanTicks, scanLoopTicks, restoreTicks, List.map_reverse,
+    List.sum_reverse]
+  induction acc with
+  | nil => simp <;> ring
+  | cons y acc ih =>
+    simp only [List.map_cons, List.sum_cons, pairVisitTicks, pairCharge, Nat.add_mul,
+      Nat.mul_add, Nat.mul_one] at ih ⊢
+    omega
+
+/-- Each digit pays its own transfer and two loop exits. The remaining work
+is a sum over pairs of positions, including `k` extra ticks per violation. -/
+theorem pairsTicks_charges (rel : ℕ → ℕ → Bool) (cq : ℕ → ℕ → ℕ)
+    (k : ℕ) (w : List ℕ) :
+    pairsTicks rel cq w + violations rel [] w * k =
+      2 + (w.map fun x => 7*x+14).sum +
+        ∑ i ∈ Finset.range w.length, ∑ j ∈ Finset.range i,
+          pairCharge rel cq k (w.getD i 0) (w.getD j 0) := by
+  let f := pairCharge rel cq k
+  have loop (rest acc : List ℕ) :
+      pairsLoopTicks rel cq acc rest + (rest.map fun x => 2*x+4).sum +
+          violations rel acc rest * k =
+        1 + (rest.map fun x => 7*x+14).sum +
+          ∑ i ∈ Finset.range rest.length, ((acc.map (f (rest.getD i 0))).sum +
+            ∑ j ∈ Finset.range i, f (rest.getD i 0) (rest.getD j 0)) := by
+    induction rest generalizing acc with
+    | nil => simp [pairsLoopTicks, violations]
+    | cons x rest ih =>
+      have shift (i : ℕ) :
+          (acc.map (f ((x :: rest).getD (i+1) 0))).sum +
+              (∑ j ∈ Finset.range (i+1), f ((x :: rest).getD (i+1) 0) ((x :: rest).getD j 0)) =
+            ((x :: acc).map (f (rest.getD i 0))).sum +
+              ∑ j ∈ Finset.range i, f (rest.getD i 0) (rest.getD j 0) := by
+        simp only [Finset.sum_range_succ', List.getD_cons_succ, List.getD_cons_zero,
+          List.map_cons, List.sum_cons]
+        ring
+      have tail := ih (x :: acc)
+      have step := step_charges rel cq k x acc
+      rw [pairsLoopTicks, violations, Nat.add_mul, List.length_cons, Finset.sum_range_succ']
+      simp only [shift, List.getD_cons_zero, Finset.range_zero, Finset.sum_empty]
+      simp only [f, List.map_cons, List.sum_cons] at tail ⊢
+      omega
+  have total := loop w []
+  simp only [f, List.map_nil, List.sum_nil, zero_add] at total
+  rw [pairsTicks, restoreTicks, List.map_reverse, List.sum_reverse]
+  omega
+
 section
 variable {cq : ℕ → ℕ → ℕ} {dm b : ℕ}
 

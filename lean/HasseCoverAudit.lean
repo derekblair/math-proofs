@@ -241,6 +241,8 @@ import HasseMinorSigns
 import HasseDetPositions
 import HasseDetFees
 import HasseEdgeWriteSplit
+import HasseDetCharges
+import HasseDetWords
 import HasseEdgeLaplace
 import HasseEdgeCurves
 import HasseEdgeMasks
@@ -415,6 +417,8 @@ open Lean
     `HasseDetPositions,
     `HasseDetFees,
     `HasseEdgeWriteSplit,
+    `HasseDetCharges,
+    `HasseDetWords,
     `HasseEdgeLaplace,
     `HasseEdgeCurves,
     `HasseEdgeMasks,
@@ -3560,6 +3564,15 @@ example : HasseCounting.Stack.SampleSweep.Segment.EdgeSystemSigns :=
 #print axioms HasseCounting.Stack.Det.sign_total
 #print axioms HasseCounting.Stack.SampleSweep.Segment.populate_sum
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Write.split_total
+#print axioms HasseCounting.Stack.Det.accepted_sum
+#print axioms HasseCounting.Stack.Odometer.pairsTicks_charges
+#print axioms HasseCounting.Stack.Det.ordered_charges
+#print axioms HasseCounting.Stack.Det.product_charges
+#print axioms HasseCounting.Stack.Det.term_charges
+#print axioms HasseCounting.Stack.Det.words_singles
+#print axioms HasseCounting.Stack.Det.words_doubles
+#print axioms HasseCounting.Stack.Det.words_decrement
+#print axioms HasseCounting.Stack.Det.sweep_forward
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_writer_succ
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_advance_price
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_work_total
