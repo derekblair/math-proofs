@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–289 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–297 narrow the separate tests of §169. An external computation excludes the short rows. Its formal proof, the other three tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -3207,9 +3207,103 @@ For each of t = 6, 7, 8 retain the pairs Q,b of §284. Use the smallest allowed 
 
 For example at t = 7, Q = 11 and b = 3 we need A ≥ 18, hence w ≥ 66. Since 6M ≤ 189 and M is even we have M ≤ 30. The first upper bound gives 2w ≤ 130. This illustrates why the parity matters. All five cases with 2t + p = 32 are excluded.
 
-### 289   Remaining tests
+### 289   Count after the five exclusions
 
-The long test retains 449, 430, 326, 210 and 99 combinations at 126 through 130 edges in source, totaling 1,514. The pair (8,16) at forty incidences overlaps §§260–264. Their further exclusions leave 1,495. These are necessary conditions. The endpoint lists are unchanged. Both searches in §255 remain external. All four formal tests and the general problem remain open. Lean is UNVERIFIED and the coordinator builds of both PDFs are pending.
+At 126 through 130 edges the long test retains 449, 430, 326, 210 and 99 combinations in source, totaling 1,514. The pair (8,16) at forty incidences overlaps §§260–264. Their further exclusions leave 1,495. We next return to 39 incidences, where a repeated double gives an extra cost at six blanks.
+
+---
+
+# What a repeated double costs
+
+## Six blanks at 39 incidences
+
+### 290   Count the weight seen by blanks
+
+We prove that p ≤ 18. By §234 it remains to exclude p = 19. Use H and J* of §180, and let q be the total charge of §220. Write w = 2H. Sum over the six blanks to get their degree sum F and the sum P of their neighbors’ label sizes. Let R be the sum of the positive weights at the other ends of the same contacts.
+
+Each internal blank edge contributes two to F and nothing to P or R. An edge to a vertex with i marks contributes 1 − i − (i − 1) to F − P − R. Thus 2J* = F − P − R. Now F ≤ 48 and by §232 we have H + J* ≥ 28 + 2q. Hence
+
+> w ≥ 8 + P + R + 4q.
+
+A private group of size four costs eight contacts on its row. Each other row costs at least six. Thus every row costs at least twice its private group size, P ≥ 38 and w ≥ 46 + 4q.
+
+### 291   Two copies on the same two marks
+
+Let g be the total size of their two private groups. As in §182, the two groups together with all blanks missed by both copies have independence number at most three. Indeed one can add both copies to an independent set there and use §35 on the two marks. The order bound is eight. At least 6 + g − 8 blanks therefore meet a copy, so R ≥ g − 2.
+
+The two rows cost at least twelve together and the rest cost at least 2(19 − g). Thus P ≥ 50 − 2g. For g ≤ 6 combine this with R ≥ g − 2. For g ≥ 6 use P ≥ 38. In either case
+
+> P + R ≥ 42,     w ≥ 50 + 4q.
+
+---
+
+# Two triples among nine vertices
+
+## Comparing the two neighborhoods
+
+### 292   The remaining label sizes
+
+The nine positive vertices have weight eleven. If one has four marks, its positive neighbors must each carry both opposite marks. By §283 their number h satisfies 19 + 2h ≤ 16 + 10, so h ≤ 3. Erasing the vertex leaves weight eight. Hence 2w ≤ 8² + 12h ≤ 100, whereas q ≥ 3 requires w ≥ 58.
+
+There are therefore two triples x,y and seven doubles D. Write 5 + i and 5 + j for the degrees of x and y. Then i and j are zero or one and q = i + j. Let A and B be their respective sets of neighbors in D, of sizes a and b. Put c = |A ∩ B|, S = A ∪ B, Z = D outside S and z = |Z|. Let M be twice the number of edges on D. By §§103, 189 and 233,
+
+> M ≤ 24,     c ≤ q,     w = 4(a + b + 2δ) + M,
+
+where δ is one for adjacent triples and zero otherwise. The sets A and B are independent. By §189 a double has at most 2 + i neighbors in A and 2 + j in B, since its degree is at most seven.
+
+### 293   Nonadjacent triples
+
+Suppose δ = 0. The lower bound in §290 requires a + b ≥ 6 + q, so z ≤ 1. We have a + b = 7 + c − z ≤ 7 + q, hence M ≥ 18 and neither independent side contains all seven doubles.
+
+Sum degrees in D first on A and B, allowing overlap, then on Z. To count degrees on A sum the contacts into A from outside it. There are no edges within Z. This gives
+
+> M ≤ (7 − a)(2 + i) + (7 − b)(2 + j) + z(4 + q).
+
+If c is positive, a double in both sets has neighbors only in Z within D. Erasing it gives M ≤ 18 + 2z by the six-vertex bound.
+
+---
+
+# Counting the edges on seven doubles
+
+## How an edge between the triples changes the bound
+
+### 294   Finishing the nonadjacent case
+
+If c = 0, then q + z ≤ 1. At z = 1 the upper bound in §293 is 20 against a requirement of 22. At z = 0 the bound is at most 14 + 6q since each side is nonempty. This falls short of 18 + 4q for q ≤ 1.
+
+If c ≥ 1 then M ≥ 18 + 4(q − c) + 4z. The deletion bound forces z = 0 and c = q. For q = 1 we have a + b = 8 with both sizes at most six. Now §293 gives M ≤ 12 + 5 = 17. For q = 2 it gives M ≤ 3(14 − 9) = 15. Both contradict M ≥ 18.
+
+### 295   Adjacent triples
+
+Now δ = 1. The triple labels partition the six marks. Apply §282 to both vertices. Their private counts total 19, and each triple sees the other with three marks. Hence 2(a + b) + 6 + 19 ≤ 36. The sides are disjoint by triangle freedom. Put n = a + b. Then
+
+> 4 + q ≤ n ≤ 5,     z = 7 − n,     M ≥ 38 + 4q − 4n.
+
+Write E for the edges between the sides, F for edges from Z to S and N for twice the edges within Z. Each vertex of B already shares the neighbor y with x. It therefore sees at most 1 + i members of A. Interchanging sides gives
+
+> M = 2E + 2F + N,     E ≤ min(b(1 + i), a(1 + j)),     2N ≤ z².
+
+If a double label repeats, §291 forces n = 5 and q = 0, with M ≥ 22. Now E ≤ 2 and the two vertices in Z each see at most four in S. If adjacent, they have disjoint neighborhoods there, so F ≤ 5. Either way 2F + N ≤ 16, giving M ≤ 20.
+
+---
+
+# Distinct pairs on the two sides
+
+## Completing the six-blank exclusion
+
+### 296   A double outside both neighborhoods
+
+Assume all seven double labels are distinct. Each label on A is a pair in the triple label of y, and each on B is a pair in the label of x. Take a vertex in Z. If it sees both sides its label must take one mark from each triple. Otherwise some neighbor would have to use two of the three marks while avoiding two of them. Only one pair on each side avoids the chosen mark, giving at most two neighbors in S. If it sees just one side, §292 applies. Thus F ≤ z(2 + q).
+
+For (n,q) equal to (4,0), (5,0) or (5,1), the bounds for E in §295 give 2, 2 and 3 respectively. In the last case E ≥ 4 would require at least four on one side and two on the other. Using N ≤ 4 at z = 3 and N ≤ 2 at z = 2 gives
+
+> M ≤ 20, 14, 20     against     M ≥ 22, 18, 22.
+
+This proves p ≤ 18 at six blanks and 39 incidences.
+
+### 297   Remaining tests
+
+At 126 edges §273 already requires forty incidences. At each of 127 through 130 edges the new bound removes one combination. The long test retains 449, 429, 325, 209 and 98 combinations in source, totaling 1,510. The external exclusions in §§260–264 leave 1,491. These are necessary conditions. The endpoint lists are unchanged. Both searches in §255 remain external. All four formal tests and the general problem remain open. Lean is UNVERIFIED and both PDFs await coordinator builds.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

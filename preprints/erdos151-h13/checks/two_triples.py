@@ -19,6 +19,12 @@ def contacts():
         copies = sum(set(range(i+j)) <= K for K in choices)
         fees = i*(9-i)//2+j*(9-j)//2
         assert copies+fees == 14+(i-1)*(j-1)
+        # 2 J* = blank degree sum - mark contacts - positive load.
+        blank_ends = int(i == 0)+int(j == 0)
+        hits = i*(j == 0)+j*(i == 0)
+        load = max(0, i-1)*(j == 0)+max(0, j-1)*(i == 0)
+        weights = max(0, i-1)*max(0, j-1)
+        assert 2*((i-1)*(j-1)-weights) == blank_ends-hits-load
     # With a repeated pair, adding both copies leaves at most eight
     # vertices among the two groups and the blanks missed by both.
     charges = []
@@ -30,7 +36,7 @@ def contacts():
             contacts = max(0, 6+a+b-8)
             assert rows >= max(38, 50-2*(a+b))
             charges.append(rows+contacts)
-    assert min(charges) == 42
+    assert (len(charges), min(charges)) == (90, 42)
     base = 2*(520+9*6-14*39)-8*6
     assert base+38 == 46
     # A quad has only two opposite marks and all its positive
@@ -75,6 +81,8 @@ def comparison():
             top = 2*cross+rest
             assert top < need
             joined.append(need-top)
+    assert (len(separate), min(separate)) == (75, 1)
+    assert (len(joined), min(joined)) == (29, 2)
     print('scalar comparisons and least gaps', (len(separate), min(separate)),
           (len(joined), min(joined)))
 
@@ -125,7 +133,11 @@ def support_graphs():
                     assert any(not m and (rows[z] & hit).bit_count() >= 3
                                for z, m in enumerate(masks, 2))
                     assert size < need+2
-    assert survivors
+    assert (cases, checked) == (70, 459682)
+    assert survivors == {
+        (0, 0, 1, (0,)*(7-a-b)+(1,)*a+(2,)*b, size)
+        for a, b, size in [(2, 2, 11), (2, 2, 12), (2, 3, 9), (3, 2, 9)]
+    }
     print('neighborhood choices', cases, 'double graphs', checked,
           'surviving choices with edge count', len(survivors))
 
@@ -143,6 +155,7 @@ def labels():
                 if a <= 2+i and b <= 2+j:
                     tested += comb(len(sides[0]), a)*comb(len(sides[1]), b)
                     assert a+b <= 2+i+j
+    assert tested == 324
     print('neutral label and neighbor choices', tested)
 
 
