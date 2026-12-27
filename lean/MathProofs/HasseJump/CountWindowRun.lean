@@ -63,7 +63,8 @@ theorem compile_eq (zs : List ℤ) : compile H P v zs = packet H P v zs := by
   have ok := sound.ready (coversB P.code.rel)
     (fun _ _ e => ⟨Finset.mem_univ _,Finset.mem_univ _,of_decide_eq_true e⟩)
   have eq := emitTree_eq H (pairs P.code.N) v (selected P) (coversB P.code.rel) [] ok
-  simp only [compile,eq,packet,flags,block,rows]
+  simp only [compile,eq]
+  rfl
 
 theorem compile_size (span : Spans v H) (zs : List ℤ) :
     csize (compile H P v zs) ≤ budget P.code.N (Builder.bagBound P) H.card zs.length := by

@@ -32,7 +32,7 @@ def indexed (x : Packet) (j : ℕ) := Guarded.index (column x j)
 theorem lengths (x : Packet) (bits : Word) :
     (histogram x bits).length = x.2.2.2.length ∧
       ∀ w ∈ histogram x bits, w.length = 2*x.1+1 := by
-  refine ⟨List.length_map,?_⟩
+  refine ⟨by simp only [histogram,outputs,List.length_map],?_⟩
   intro w hw
   simp only [histogram,outputs] at hw
   obtain ⟨_,_,rfl⟩ := List.mem_map.mp hw

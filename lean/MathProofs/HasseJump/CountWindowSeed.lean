@@ -54,7 +54,7 @@ private theorem start_eq {α : Type} (b : List V) (E : Arcs V) (r : Row)
   have state (T : Arcs V) : stateOf T b f = stateOf T b (rank a) := by
     simp only [stateOf,same.code (l := b) (Finset.Subset.refl b.toFinset)]
   dsimp only [start]
-  refine if_congr (legal_local sub same _) ?_ rfl
+  refine if_congr (legal_local sub same (fun _ _ => True)) ?_ rfl
   rw [tied_local sub same,state,sign]
 
 theorem leaf_eq (keys : List (V × V)) (b : List V) (E : Arcs V) (nd : b.Nodup)

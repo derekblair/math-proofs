@@ -125,12 +125,12 @@ theorem fork_spec (b c e : List V) (xs ys : List Row) (i j : Row → Names)
     Denotes p (forkLine rule w b c e xs ys i j r)
       (Sheets.attach b e (overlap b e)
         (Sheets.attach b c (overlap b c) (model rule w b.toFinset b noArcs)
-          (read (xs.map fun x => (x,v x)))) (read (ys.map fun y => (y,z y))) (point r)) := by
+          (Sheets.read (xs.map fun x => (x,v x)))) (Sheets.read (ys.map fun y => (y,z y))) (point r)) := by
   let g : Test := fun s a =>
-    read (ys.map fun y => (y,z y)) (transfer b e (overlap b e) (point r) s a)
+    Sheets.read (ys.map fun y => (y,z y)) (transfer b e (overlap b e) (point r) s a)
   let k := fun x => visit b e ys fun y => selectTerm (i x) (j y) r
   refine seed_spec rule w b noArcs (visit b c xs k)
-    (fun s a => read (xs.map fun x => (x,v x)) (transfer b c (overlap b c) g s a)) ?_
+    (fun s a => Sheets.read (xs.map fun x => (x,v x)) (transfer b c (overlap b c) g s a)) ?_
   intro u d hd
   have step (x : Row) (hx : x ∈ xs) (t : Row) (m : ℤ) (hm : |m| = 1) :
       Denotes p (k x t m) (m * ((1*v x) * g t.1 t.2)) := by
