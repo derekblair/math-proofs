@@ -19,7 +19,7 @@ private theorem ones_value (xs : List Bool) : ones (value xs) = xs.count true :=
       simp only [ones,List.count_append,zero,Nat.add_zero]
     _ = xs.count true := congrArg (fun u : List Bool => u.count true) pad.symm
 
-private theorem ones_join {w x : ℕ} (hx : x < 2^w) (y : ℕ) :
+theorem ones_join {w x : ℕ} (hx : x < 2^w) (y : ℕ) :
     ones (x + 2^w*y) = ones x + ones y := by
   have h := ones_value (bits w x ++ bits y y)
   rw [value_append,bits_length,List.count_append,← ones_value,← ones_value,
