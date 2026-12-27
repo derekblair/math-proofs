@@ -45,14 +45,18 @@ theorem reply_length (t : Term (Fin n) K) (j : ℕ) (w : Word) :
 
 variable {p : Poset} {t : Term (Fin p.code.N) K}
 
-theorem reply_correct (h : t.Presents true (Covers p.code.rel)) (j : ℕ) :
-    BinaryIndex.Answers (reply t j) (questions (List.finRange p.code.N)) (query t j) := by
-  intro w _
+theorem reply_value (h : t.Presents true (Covers p.code.rel)) (j : ℕ) (w : Word) :
+    Binary.value (reply t j w) =
+      query t j ((questions (List.finRange p.code.N)).zip w).reverse := by
   apply value_digits
   apply lt_of_le_of_lt (query_bound h j _)
   rw [pow_succ]
   have : 0 < 2^(2*p.code.N) := Nat.pow_pos (by decide)
   omega
+
+theorem reply_correct (h : t.Presents true (Covers p.code.rel)) (j : ℕ) :
+    BinaryIndex.Answers (reply t j) (questions (List.finRange p.code.N)) (query t j) :=
+  fun w _ => reply_value h j w
 
 theorem seek_word (h : t.Presents true (Covers p.code.rel)) (j : ℕ) (i : Word) :
     (BinaryIndex.run (reply t j) (2*p.code.N) true i).1 = word t j (Binary.value i) := by

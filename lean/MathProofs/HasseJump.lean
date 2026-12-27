@@ -172,3 +172,5 @@ import MathProofs.HasseJump.SlotPackedValue
 import MathProofs.HasseJump.SlotPackedArithmetic
 import MathProofs.HasseJump.SlotPackedQuery
 import MathProofs.HasseJump.SlotPackedCost
+import MathProofs.HasseJump.SlotPackedIndex
+import MathProofs.HasseJump.SlotPackedWalk
