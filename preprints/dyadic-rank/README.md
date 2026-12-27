@@ -2,7 +2,11 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
-**PARTIAL · Tranches 37–71 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. The [tranche 71 handoff](../../VERIFY-182.md#tranche-71--provisioning-and-slot-selection) records the outstanding build, axiom audit and kernel replay on bakkie. The [TeX](paper.tex) covers Section 188. The coordinator’s 132-page [PDF](paper.pdf) covers Section 128 and awaits regeneration.
+**PARTIAL · Tranches 37–72 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. The [tranche 72 handoff](../../VERIFY-182.md#tranche-72--one-word-per-page) records the outstanding build, axiom audit and kernel replay on bakkie. The [TeX](paper.tex) covers Section 192. The coordinator’s 132-page [PDF](paper.pdf) covers Section 128 and awaits regeneration.
+
+Sections 189–192 give each of $m$ outstanding queries a separate page. A page reserves $n^2$ headers and $n^3$ images, so every request on the same vertex set fits regardless of arity. The outer page number uses $d=\lceil\log_2(m+1)\rceil$ bits. The local ports only see lengths within one page. The free stack supports arbitrary release order. A claim fails exactly when all pages are busy.
+
+The [word store](../../lean/MathProofs/DyadicRank/PageStore.lean) uses $m(B+d)+d$ bits for $B$-bit pages, the stack and its cursor. One complete signed call transfers five whole pages. The [bounded model](check_pages.py) passed [4,711 round trips and 20,435 reachable states](../../VERIFY-182.md#tranche-72-checks). The allocation and retirement of the underlying arrays, temporary storage, encoding and decoding costs and fast rank-dependent bit time remain open.
 
 Sections 185–188 size both banks before the first query. With $m$ slots and length limit $L$ in one bank, use $mL+(m-1)(L-1)$ cells with natural subtraction. Each nonempty live interval of length $s$ excludes at most $s+k-1$ starts for a request of $k>0$ cells. Once the sizes fit the two ports, a request within both limits succeeds whenever a slot is free. A full table rejects before graph discovery. A one-slot plan with $n^2$ headers and $n^3$ images fits every graph on $n$ vertices at every arity.
 
@@ -171,7 +175,7 @@ sha256sum paper.tex "$S/runA/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 69) | `9669ed1122b6606b1b80202fa3c5df7325bd36db0d3eb00abed0829b99cdc131` |
+| [paper.tex](paper.tex) (tranche 72) | `de267060434b6405b2fdf14d044d255571c026b726007179c0bb4e6be1535d61` |
 | [paper.pdf](paper.pdf) (tranche 56) | `c523c8b7732dde7f9f0cebe5b2465a9386316d8e07abe857080b35f70115e528` |
 
 ## Citation
