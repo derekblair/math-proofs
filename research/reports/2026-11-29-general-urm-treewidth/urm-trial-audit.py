@@ -262,7 +262,9 @@ def replay(lex):
     assert stats["gather rows"] - stats["unused scans"] == 1140
     assert stats["admitted"] == stats["add"] + stats["join"]
     assert stats["raw codes"] == 38541
-    assert stats["gates"] - stats["digit gates"] - stats["admission gates"] == 40906753
+    generation = stats["mask gates"] + stats["advance gates"]
+    assert stats["reference bank gates"] == 34080
+    assert stats["gates"] - generation - stats["admission gates"] == 40906753
     print("Array order" if lex else "Legacy order", stats)
     return stats
 
@@ -285,7 +287,7 @@ def main():
     def ordered_join(left, right):
         return sorted(slots.mirror.all_codes(left, right))
 
-    # Change the reference, leaving the measured Cartesian traversal in
+    # Change the reference, leaving the measured odometer traversal in
     # native order through collection, register assembly and serialization.
     with patch.object(slots, "vertex_details", ordered_vertex), \
             patch.object(slots.mirror, "join_codes", ordered_join):

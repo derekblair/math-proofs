@@ -1,7 +1,7 @@
 """Generate rank codes from words and compare with gaps and merged chains.
 
-The Cartesian traversal includes invalid assignments and charges every
-comparison. The independent references visit only valid extensions.
+Check the masked odometer against the Cartesian product before filtering.
+The gap and chain references visit only valid extensions.
 """
 from collections import Counter
 from importlib.util import module_from_spec, spec_from_file_location
@@ -44,14 +44,62 @@ def products(layout, words):
                 yield (word, *tail)
 
 
-def transport(layout, alphabet, d, stats):
+def equal_word(g, x, y):
+    different = 0
+    for a, b in zip(x, y, strict=True):
+        different = g.either(different, g.xor(a, b))
+    return g.xor(different, 1)
+
+
+def pin_count(g, layout, d):
+    zero = count = [0]*d
+    for on in reversed(layout):
+        count, overflow = g.ripple(count, zero, on)
+        assert not overflow
+    return count
+
+
+def advance(g, layout, bound, row):
+    """Run every cell even after a less significant digit absorbs the carry."""
+    zero = [0]*len(bound)
+    carry, result = 1, []
+    for on, word in zip(reversed(layout), reversed(row), strict=True):
+        full = equal_word(g, word, bound)
+        inc = g.both(on, carry)
+        reset = g.both(inc, full)
+        carry = g.either(reset, g.both(carry, g.xor(on, 1)))
+        bumped, overflow = g.ripple(word, zero, inc)
+        assert not overflow or reset
+        result.append([g.xor(x, g.both(reset, g.xor(z, x)))
+                       for x, z in zip(bumped, zero, strict=True)])
+    return carry, tuple(reversed(result))
+
+
+def odometer(g, layout, d):
+    h = len(layout)
+    bound = pin_count(g, layout, d)
+    assert value(bound) == sum(layout) and g.count == 5*h*d
+    row = start = tuple([0]*d for _ in layout)
+    while True:
+        yield row
+        before = g.count
+        done, row = advance(g, layout, bound, row)
+        assert g.count-before == h*(10*d+6)
+        if done:
+            assert row == start
+            return
+
+
+def transport(layout, alphabet, d, stats, g):
     """Serialize every proposal and run the tests on the recovered buses."""
     tape = bytearray()
     count = 0
-    for words in products(layout, alphabet):
+    reference = products(layout, alphabet)
+    for row, words in zip(odometer(g, layout, d), reference, strict=True):
         source = iter(words)
-        for on in layout:
-            tape.extend(next(source)[:d] if on else [0]*d)
+        for on, digit in zip(layout, row, strict=True):
+            assert digit == (next(source)[:d] if on else [0]*d)
+            tape.extend(digit)
         assert next(source, None) is None
         count += 1
     width = len(layout)*d
@@ -80,10 +128,7 @@ def density(g, d, words):
     counts, price = reindex.circuit(d, [w[:d] for w in words], [1]*len(words))
     ok = 1
     for count, word in zip(counts, words, strict=True):
-        different = 0
-        for x, y in zip(wires(d+1, count), word, strict=True):
-            different = g.either(different, g.xor(x, y))
-        ok = g.both(ok, g.xor(different, 1))
+        ok = g.both(ok, equal_word(g, wires(d+1, count), word))
     return ok, price
 
 
@@ -119,7 +164,7 @@ def side_price(l, d):
 
 def limit(b, d):
     p = 7*b+1
-    return 5*(d+1)*(p+1)+5*b+fixed_price(p, d)+2*side_price(p, d)+3
+    return 5*p*d+p*(10*d+6)+5*b+fixed_price(p, d)+2*side_price(p, d)+3
 
 
 def gap_codes(left):
@@ -162,11 +207,12 @@ def sweep(left, right, stats):
         reference = list(mirror.all_codes(left, right))
         kind = "join"
     alphabet, bank_cost = bank(p, d)
-    charge = bank_cost
+    clock = score.Signed()
+    charge = 0
     actual = []
     raw = 0
     previous = None
-    for words in transport(layout, alphabet, d, stats):
+    for words in transport(layout, alphabet, d, stats, clock):
         raw += 1
         code = tuple(map(value, words))
         stream = iter(code)
@@ -192,13 +238,18 @@ def sweep(left, right, stats):
         stats["nonfixed"] += not fixed
     assert raw == (p+1)**p
     assert actual == sorted(reference) and len(set(actual)) == len(actual)
-    assert charge == bank_cost+raw*price <= raw*limit(b, d)
+    h = len(layout)
+    assert clock.count == 5*h*d+raw*h*(10*d+6)
+    charge += clock.count
+    assert charge == 5*h*d+raw*(h*(10*d+6)+price) <= raw*limit(b, d)
     stats[kind+" sweeps"] += 1
     stats["empty pin sets"] += not p
     stats["raw codes"] += raw
     stats["admitted"] += len(actual)
     stats["empty lists"] += not actual
-    stats["digit gates"] += bank_cost
+    stats["reference bank gates"] += bank_cost
+    stats["mask gates"] += 5*h*d
+    stats["advance gates"] += clock.count-5*h*d
     stats["admission gates"] += raw*price
     return actual, charge
 
@@ -223,7 +274,38 @@ def legacy_order(codes, left, right, stats):
     return ordered
 
 
+def check_odometer():
+    """Exhaust small activity masks at minimal and widened word sizes."""
+    cases = rows = gates = 0
+    for h in range(5):
+        for layout in product((False, True), repeat=h):
+            p = sum(layout)
+            for d in (p.bit_length(), h.bit_length()+2):
+                g = score.Signed()
+                ref = product(*(range(p+1) if on else (0,) for on in layout))
+                for row, expected in zip(odometer(g, layout, d), ref, strict=True):
+                    assert tuple(map(value, row)) == expected
+                    rows += 1
+                assert g.count == 5*h*d+(p+1)**p*h*(10*d+6)
+                cases += 1
+                gates += g.count
+    # At the maximum word, overflow must be masked by reset. Check the
+    # final carry across blank slots without traversing the entire product.
+    for d in range(1, 10):
+        high, zero = [1]*d, [0]*d
+        layout = [False, True]*(2**d-1)+[False]
+        g = score.Signed()
+        bound = pin_count(g, layout, d)
+        assert bound == high
+        last = tuple(high if on else zero for on in layout)
+        done, row = advance(g, layout, bound, last)
+        assert done and row == (zero,)*len(layout)
+        assert g.count == len(layout)*(5*d+10*d+6)
+    print("Odometer", cases, "mask/width pairs,", rows, "rows,", gates, "gates")
+
+
 def main():
+    check_odometer()
     stats = Counter()
     # Exhaust all two-slot masks, relative ranks and coverage patterns.
     fields = [(-1, 0), (0, 0), (0, 1), (1, 0), (1, 1)]
