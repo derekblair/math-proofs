@@ -249,6 +249,7 @@ import HasseEdgeChildren
 import HasseEdgeRoute
 import HasseEdgeRecurrence
 import HasseEdgeMinors
+import HasseEdgeSelections
 import HasseEdgeNonsingular
 import HasseEdgeSystem
 import HasseEdgeWriter
@@ -406,6 +407,7 @@ open Lean
     `HasseEdgeRoute,
     `HasseEdgeRecurrence,
     `HasseEdgeMinors,
+    `HasseEdgeSelections,
     `HasseEdgeNonsingular,
     `HasseEdgeSystem,
     `HasseEdgeWriter,
@@ -3464,6 +3466,10 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Clock.visit_positive
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_arithmetic_root
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_root_price
+#print axioms HasseCounting.Stack.Minor.roundValues_transfer
+#print axioms HasseCounting.Stack.Minor.edge_checked_round
+#print axioms HasseCounting.Stack.Minor.edge_selections
+#print axioms HasseCounting.Stack.edge_small_zeros
 #print axioms HasseCounting.Stack.Minor.edge_two_cols
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_inactive_test
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_det_ne

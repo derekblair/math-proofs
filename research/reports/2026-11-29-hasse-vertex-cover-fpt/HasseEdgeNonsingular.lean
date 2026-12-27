@@ -1,4 +1,4 @@
-import HasseEdgeMinors
+import HasseEdgeSelections
 import HasseEdgeSurcharge
 
 /-! The six-by-two test supplies all local minors for the one-edge

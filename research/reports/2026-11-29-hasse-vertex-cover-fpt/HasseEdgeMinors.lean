@@ -1,9 +1,8 @@
 import HasseMinorSigns
 
-/-! The ordinary one-edge system has only two inactive columns. Its
-minor test has 256 masks, with determinants of order at most three.
-Compute the three early values and the signed difference row at five
-in integers, without evaluating the order-168 system determinant. -/
+/-! An integer check for a selection of up to two grid columns.
+Every appended minor has order at most three. The same check works
+for the full grid and the two-column successor system. -/
 namespace HasseCounting.Stack.Minor
 open Grid Odometer Differences
 set_option maxHeartbeats 2000000
@@ -14,9 +13,10 @@ private def smallDet (n : ℕ) (A : ℕ → ℕ → ℤ) : ℤ :=
   | 0 => 1
   | 1 => A 0 0
   | 2 => A 0 0 * A 1 1 - A 0 1 * A 1 0
-  | _ => A 0 0 * (A 1 1 * A 2 2 - A 1 2 * A 2 1)
+  | 3 => A 0 0 * (A 1 1 * A 2 2 - A 1 2 * A 2 1)
        - A 0 1 * (A 1 0 * A 2 2 - A 1 2 * A 2 0)
        + A 0 2 * (A 1 0 * A 2 1 - A 1 1 * A 2 0)
+  | _ => 0
 
 private theorem smallDet_eq (n : ℕ) (hn : n ≤ 3) (A : ℕ → ℕ → ℤ) :
     smallDet n A = (Matrix.of fun i j : Fin n => A i j).det := by
@@ -48,59 +48,60 @@ private theorem curve_ne {n : ℕ} (hn : n ≤ 3) (A : ℕ → ℕ → ℕ → �
   intro zero
   simp [zero] at pos
 
-private def twoCols (t : ℕ) := pt (acceptZ 2) powerZ t
+private def sample (t : ℕ) := pt (acceptZ 2) powerZ t
 
-private def checkMask (w : List ℕ) : Bool :=
-  let ps := picks w 0 2
-  let qs := picks w 2 6
+private def checkMask (ps v : List ℕ) : Bool :=
+  let qs := picks v 0 6
   if ps.length = qs.length then
-    checkCurve ps.length (fun t => sub (twoCols t) qs ps) &&
-      (skips w 2 6).all (fun k =>
-        checkCurve (ps.length+1) (fun t => augSub (twoCols t) qs ps k))
+    checkCurve ps.length (fun t => sub (sample t) qs ps) &&
+      (skips v 0 6).all (fun k =>
+        checkCurve (ps.length+1) (fun t => augSub (sample t) qs ps k))
   else true
 
-set_option maxHeartbeats 8000000 in
-private theorem all_masks :
-    (List.range 256).all (fun j => checkMask (unrank 2 8 j)) = true := by
-  decide +kernel
+def checkEdgeRows (ps : List ℕ) : Bool :=
+  (List.range 64).all (fun j => checkMask ps (unrank 2 6 j))
 
-private theorem twoCols_step (i j a : ℕ) :
-    twoCols (a+1) i j - twoCols a i j = twoCols 1 i j - twoCols 0 i j := by
-  simp only [twoCols, pt, Nat.cast_add, Nat.cast_one, Nat.cast_zero]
+private theorem sample_step (i j a : ℕ) :
+    sample (a+1) i j - sample a i j = sample 1 i j - sample 0 i j := by
+  simp only [sample, pt, Nat.cast_add, Nat.cast_one, Nat.cast_zero]
   ring
 
-/-- Every ordinary and appended minor in the restricted sweep is
-nonsingular at every integer sample from two onward. -/
-theorem edge_two_cols (t W E : ℕ) (ht : 2 ≤ t)
-    (bound : ∀ q < 6, ∀ p < 2, |pt (acceptZ 2) powerZ t q p| ≤ E)
-    (pos : 1 ≤ E) (room : (2+1).factorial * E^(2+1) < 2^W) :
-    minorsBad W (pt (acceptZ 2) powerZ t) 2 6 = 0 := by
-  rw [minorsBad_eq_zero_iff]
-  intro w len bits
-  have idx : rank 2 w < 256 := by
-    have h := rank_lt bits
-    rw [len] at h
-    exact h
-  have ok := List.all_eq_true.mp all_masks _ (List.mem_range.mpr idx)
-  change checkMask (unrank 2 8 (rank 2 w)) = true at ok
-  rw [show 8 = w.length from len.symm, unrank_rank bits] at ok
-  rw [roundBad_eq_zero_iff bound pos room]
-  intro same
-  simp only [checkMask, ite_eq_left same, Bool.and_eq_true, List.all_eq_true] at ok
-  have size := length_picks_le w 0 2
+/-- Read the six row bits after all c column bits, even if most of
+the columns were skipped. The free row is appended last. -/
+theorem edge_checked_round (t c : ℕ) (ht : 2 ≤ t) (w : List ℕ)
+    (len : w.length = c+6) (bits : ∀ d ∈ w, d < 2)
+    (size : (picks w 0 c).length ≤ 2) (checked : checkEdgeRows (picks w 0 c) = true)
+    (same : (picks w 0 c).length = (picks w c 6).length) :
+    (Matrix.of fun i j : Fin (picks w 0 c).length =>
+      sub (pt (acceptZ 2) powerZ t) (picks w c 6) (picks w 0 c) i j).det ≠ 0 ∧
+    ∀ k ∈ skips w c 6, (Matrix.of fun i j : Fin ((picks w 0 c).length+1) =>
+      augSub (pt (acceptZ 2) powerZ t) (picks w c 6) (picks w 0 c) k i j).det ≠ 0 := by
+  have dim : (w.drop c).length = 6 := by rw [List.length_drop, len]; omega
+  have ds : ∀ d ∈ w.drop c, d < 2 := fun d h => bits d (List.mem_of_mem_drop h)
+  have idx := rank_lt ds
+  rw [dim] at idx
+  unfold checkEdgeRows at checked
+  have ok := List.all_eq_true.mp checked _ (List.mem_range.mpr idx)
+  change checkMask (picks w 0 c) (unrank 2 6 (rank 2 (w.drop c))) = true at ok
+  rw [← dim, unrank_rank ds] at ok
+  have rows : picks (w.drop c) 0 6 = picks w c 6 := by
+    simp only [picks, Nat.zero_add, List.getD_eq_getElem?_getD, List.getElem?_drop]
+  have free : skips (w.drop c) 0 6 = skips w c 6 := by
+    simp only [skips, Nat.zero_add, List.getD_eq_getElem?_getD, List.getElem?_drop]
+  simp only [checkMask, rows, free, ite_eq_left same, Bool.and_eq_true, List.all_eq_true] at ok
   constructor
-  · refine curve_ne (n := (picks w 0 2).length) (by omega)
-      (fun b => sub (twoCols b) (picks w 2 6) (picks w 0 2)) ok.1 ?_ t ht
+  · refine curve_ne (n := (picks w 0 c).length) (by omega)
+      (fun b => sub (sample b) (picks w c 6) (picks w 0 c)) ok.1 ?_ t ht
     intro i j a
     unfold sub
-    exact twoCols_step _ _ _
+    exact sample_step _ _ _
   · intro k hk
-    refine curve_ne (n := (picks w 0 2).length+1) (by omega)
-      (fun b => augSub (twoCols b) (picks w 2 6) (picks w 0 2) k) (ok.2 k hk) ?_ t ht
+    refine curve_ne (n := (picks w 0 c).length+1) (by omega)
+      (fun b => augSub (sample b) (picks w c 6) (picks w 0 c) k) (ok.2 k hk) ?_ t ht
     intro i j a
-    by_cases hj : j = (picks w 0 2).length
+    by_cases hj : j = (picks w 0 c).length
     · simp [augSub, hj]
     · simp only [augSub, ite_eq_right hj]
-      exact twoCols_step _ _ _
+      exact sample_step _ _ _
 
 end HasseCounting.Stack.Minor

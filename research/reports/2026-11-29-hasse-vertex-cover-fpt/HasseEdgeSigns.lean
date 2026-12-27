@@ -1,10 +1,10 @@
-import HasseMinorSigns
+import HasseEdgeSelections
 
 /-! Finite obligations for the h = 2 grid, shared by every label count.
 A grid increment needs only these signs and inspections at the new point.
 The absolute inspection sum on the first grid remains a separate problem. -/
 namespace HasseCounting.Stack
-open Grid Minor
+open Grid Minor Odometer
 set_option maxHeartbeats 1200000
 
 def edgeVisits (t : ℕ) (f : ℤ → ℕ) :=
@@ -12,23 +12,54 @@ def edgeVisits (t : ℕ) (f : ℤ → ℕ) :=
 
 def zeroVisit (x : ℤ) : ℕ := if x = 0 then 1 else 0
 
-/-- Only the interior points before the sign rows need zero counts.
-The first point has an explicit rejection witness. -/
-structure EdgePass : Prop where
-  rows : SweepSigns (acceptZ 2) powerZ 10 6 21
-  clear : ∀ t, 2 ≤ t → t < 21 → edgeVisits t zeroVisit = 0
+/-- Only equal-size selections with three or more columns remain.
+The point-one rejection is independent of these conditions. -/
+def EdgePass : Prop :=
+  ∀ w : List ℕ, w.length = 16 → (∀ d ∈ w, d < 2) →
+    2 < (picks w 0 10).length → (picks w 0 10).length = (picks w 10 6).length →
+    RoundSigns (acceptZ 2) powerZ 10 6 21 w ∧
+    ∀ t, 2 ≤ t → t < 21 →
+      ((roundValues (pt (acceptZ 2) powerZ t) 10 6 w).map zeroVisit).sum = 0
+
+theorem edge_small_zeros (t : ℕ) (ht : 2 ≤ t) (w : List ℕ)
+    (len : w.length = 16) (bits : ∀ d ∈ w, d < 2) (size : (picks w 0 10).length ≤ 2) :
+    ((roundValues (pt (acceptZ 2) powerZ t) 10 6 w).map zeroVisit).sum = 0 := by
+  by_cases same : (picks w 0 10).length = (picks w 10 6).length
+  · obtain ⟨raw, aug⟩ := edge_checked_round t 10 ht w len bits size
+      (edge_selections le_rfl w size) same
+    rw [List.sum_eq_zero_iff]
+    intro y hy
+    obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hy
+    simp only [roundValues, ite_eq_left same] at hx
+    rcases List.mem_append.mp hx with left | right
+    · split at left
+      · simp at left
+      rw [List.mem_singleton] at left
+      rw [left, zeroVisit, ite_eq_right raw]
+    · obtain ⟨k,hk,rfl⟩ := List.mem_map.mp right
+      rw [zeroVisit, ite_eq_right (aug k hk)]
+  · simp [roundValues, same]
 
 theorem EdgePass.zeros (s : EdgePass) {t : ℕ} (ht : 2 ≤ t) :
     edgeVisits t zeroVisit = 0 := by
-  by_cases small : t < 21
-  · exact s.clear t ht small
-  have vanish (x y : ℤ) (h : 0 < x*y) : zeroVisit y = 0 := by
-    have ne : y ≠ 0 := fun e => by simp [e] at h
-    rw [zeroVisit, ite_eq_right ne]
-  rw [edgeVisits, visitsSum_transfer s.rows (le_of_not_gt small) zeroVisit (fun _ => 0) vanish]
-  unfold visitsSum
-  exact Finset.sum_eq_zero fun _ _ => by
+  unfold edgeVisits visitsSum
+  refine Finset.sum_eq_zero fun j _ => ?_
+  let w := unrank 2 16 (2^16-1-j)
+  have len : w.length = 16 := length_unrank _ _ _
+  have bits : ∀ d ∈ w, d < 2 := unrank_lt (by decide) _ _
+  change ((roundValues (pt (acceptZ 2) powerZ t) 10 6 w).map zeroVisit).sum = 0
+  by_cases small : (picks w 0 10).length ≤ 2
+  · exact edge_small_zeros t ht w len bits small
+  by_cases same : (picks w 0 10).length = (picks w 10 6).length
+  · obtain ⟨rows, clear⟩ := s w len bits (lt_of_not_ge small) same
+    by_cases early : t < 21
+    · exact clear t ht early
+    have vanish (x y : ℤ) (h : 0 < x*y) : zeroVisit y = 0 := by
+      have ne : y ≠ 0 := fun e => by simp [e] at h
+      rw [zeroVisit, ite_eq_right ne]
+    rw [roundValues_transfer rows (le_of_not_gt early) zeroVisit (fun _ => 0) vanish]
     simp only [List.map_const', List.sum_replicate, smul_eq_mul, Nat.mul_zero]
+  · simp [roundValues, same]
 
 /-- Only grid widening uses the numbers of negative determinants. -/
 structure EdgeSigns : Prop where

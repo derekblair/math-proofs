@@ -40,7 +40,7 @@ private theorem entry_step (D B : ℕ → ℕ → ℤ) (i j a : ℕ) :
   simp only [pt, Nat.cast_add, Nat.cast_one, Nat.cast_zero]
   ring
 
-private theorem round_signs {D B : ℕ → ℕ → ℤ} {c M first t : ℕ} {w : List ℕ}
+theorem roundValues_transfer {D B : ℕ → ℕ → ℤ} {c M first t : ℕ} {w : List ℕ}
     (rows : RoundSigns D B c M first w) (ht : first ≤ t)
     (f g : ℤ → ℕ) (same : ∀ x y : ℤ, 0 < x*y → f y = g x) :
     (roundValues (pt D B t) c M w).map f =
@@ -73,7 +73,7 @@ theorem visitsSum_transfer {D B : ℕ → ℕ → ℤ} {c M first t : ℕ}
     visitsSum (pt D B t) c M f = visitsSum (pt D B first) c M g := by
   unfold visitsSum
   refine Finset.sum_congr rfl fun j hj => ?_
-  rw [round_signs (rows j (Finset.mem_range.mp hj)) ht f g same]
+  rw [roundValues_transfer (rows j (Finset.mem_range.mp hj)) ht f g same]
 
 theorem visitsSum_tail {D B : ℕ → ℕ → ℤ} {c M first t : ℕ}
     (rows : SweepSigns D B c M first) (ht : first ≤ t)

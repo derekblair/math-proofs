@@ -1,7 +1,7 @@
-"""Check the first two inactive columns and one-edge level charges.
+"""Check selections of at most two grid columns and one-edge level charges.
 
 These are arithmetic comparisons. The determinant duration uses a formula,
-and the two-column checks do not cover the full ten-column grid.
+and larger column selections in the ten-column grid remain separate.
 """
 from collections import Counter
 
@@ -11,14 +11,21 @@ from check_interpolation import dimensions, entries
 from check_successor_clock import successor, table_times
 
 
-def mask_values(t):
+def mask_values(c, t):
     """Subtract the last row before expanding the column of ones."""
     def entry(q, p):
-        return t*(q+1)**(p+1) + (q == 2*(p+1))
+        if p < 2:
+            accept = q == 2*(p+1)
+        else:
+            a, b = divmod(p-2, 3)
+            accept = q % 2 == 1 and a <= q//2 <= 2-b
+        return t*(q+1)**(p+1) + accept
 
-    for word in range(255, -1, -1):
-        cols = tuple(p for p in range(2) if word >> p & 1)
-        rows = tuple(q for q in range(6) if word >> (q+2) & 1)
+    for word in reversed(range(1 << (c+6))):
+        if (word % (1 << c)).bit_count() > 2:
+            continue
+        cols = tuple(p for p in range(c) if word >> p & 1)
+        rows = tuple(q for q in range(6) if word >> (q+c) & 1)
         if len(rows) != len(cols):
             continue
         for k in (None, *range(6)):
@@ -40,21 +47,22 @@ def mask_values(t):
                 yield rows+(k,), cols+(None,), value
 
 
-def check_minors():
+def check_minors(c, count):
     D, B = entries(2)
     curves = {}
     zeros = Counter()
     for t in range(1, 10):
-        visits = list(mask_values(t))
-        expected = oriented_minors(6, 2, lambda i, j: D[i][j]+t*B[i][j])
-        assert len(visits) == 153 and Counter(visits) == Counter(expected)
+        visits = list(mask_values(c, t))
+        expected = oriented_minors(6, c, lambda i, j: D[i][j]+t*B[i][j])
+        small = (v for v in expected if len(v[1]) - (None in v[1]) <= 2)
+        assert len(visits) == count and Counter(visits) == Counter(small)
         for rows, cols, x in visits:
             if not x:
                 zeros[t, tuple(sorted(rows)), cols] += 1
             if t >= 5:
                 curves.setdefault((rows, cols), []).append(x)
     assert zeros == {(1, (2, 3), (0, None)): 2, (1, (3, 4, 5), (0, 1, None)): 3}
-    assert len(curves) == 153
+    assert len(curves) == count
     for (rows, _), values in curves.items():
         head = values[0]
         assert head and len(values) == 5
@@ -62,7 +70,8 @@ def check_minors():
             assert head*values[0] >= 0
             values = [y-x for x, y in zip(values, values[1:])]
         assert not any(values)
-    print("256 masks, 153 visits per point at 1..9, five zeros at 1, all sign rows pass at 5.")
+    print(f"{c} columns, {count} visits per point at 1..9 with at most two columns selected, "
+          "five zeros at 1, all sign rows pass at 5.")
 
 
 def check_levels():
@@ -87,5 +96,6 @@ def check_levels():
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
-    check_minors()
+    check_minors(2, 153)
+    check_minors(10, 3741)
     check_levels()
