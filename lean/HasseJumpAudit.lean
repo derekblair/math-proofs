@@ -1849,6 +1849,21 @@ example (M : CostModel) (P Q : WeightedCNF.Problem)
 
 end WeightedCountingChecks
 
+#check HasseJump.Thin.Palette.Tests
+#check HasseJump.Thin.Palette.Accepts
+#check HasseJump.Thin.Palette.decode
+#check HasseJump.Thin.Palette.decode_eq
+#check HasseJump.Thin.Palette.cell
+#check HasseJump.Thin.Palette.query
+#check HasseJump.Thin.Palette.hits_iff
+#print axioms HasseJump.Thin.Palette.Tests
+#print axioms HasseJump.Thin.Palette.Accepts
+#print axioms HasseJump.Thin.Palette.decode
+#print axioms HasseJump.Thin.Palette.decode_eq
+#print axioms HasseJump.Thin.Palette.cell
+#print axioms HasseJump.Thin.Palette.query
+#print axioms HasseJump.Thin.Palette.hits_iff
+
 section ModulatorChecks
 open HasseJump.Modulator
 
@@ -4957,5 +4972,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 450 || decls == 0 then throwError "Expected 450 project modules, found {mods}"
+  if mods != 451 || decls == 0 then throwError "Expected 451 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
