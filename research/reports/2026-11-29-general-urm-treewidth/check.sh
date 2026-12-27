@@ -323,6 +323,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableCounter \
         URMTableWordLoops \
         URMTableWordFrame \
+        URMTableRawTags \
+        URMTableRawFixed \
         URMTableProbeSplit \
         URMTableProbe \
         URMTableWordProbe \
