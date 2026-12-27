@@ -61,6 +61,31 @@ def profiles(options, low):
                 yield tuple(zip(sizes, c, a))
 
 
+def doubles(graph, free, small, large):
+    """Test the cut after removing a blank and the independent triples directly."""
+    cuts = 0
+    for left, right in product(large, repeat=2):
+        missed = [i for i in range(8) if all(not (m >> i & 1) for m in left)]
+        for v in missed:
+            # Allow a hit at v even if v already meets the second group.
+            # A second miss loses v and cannot have degree four in the cut.
+            w, = (i for i in missed if i != v)
+            assert graph[w] >> v & 1
+            degree = (graph[w] & ~(1 << v)).bit_count()+sum(m >> w & 1 for m in right)
+            assert degree < 4
+            cuts += 1
+    for group in small:
+        # Choose independent high blanks, then add all members missing them.
+        assert max(u.bit_count()+sum(not u & m for m in group)
+                   for u in free if not u & 15) >= 3
+    silent = [(a, b) for (a, c), (b, d) in combinations_with_replacement([(2, 4), (3, 7)], 2)
+              if 8+a+b <= 13 and 8*(8+a+b-9) <= 20+c+d]
+    assert silent == [(2, 2)]
+    assert 5-3 < 16+3*10-43
+    assert (len(small), len(large), cuts) == (1, 8, 128)
+    print('small and large group patterns', len(small), len(large), 'cuts', cuts)
+
+
 def eight():
     for edges, order, count in [(10, 72, 227), (11, 360, 191), (12, 2520, 134)]:
         graphs = blank_graphs(edges)
@@ -72,6 +97,7 @@ def eight():
             assert all((m & mask).bit_count() == 1 for m in graph)
         free = [u for u in range(256) if all(not u & graph[i] for i in range(8) if u >> i & 1)]
         options = [set() for _ in range(5)]
+        small, large = [], []
         total = 0
         for g in range(5):
             for group in groups(free, g):
@@ -88,6 +114,10 @@ def eight():
                     if c == 7:
                         assert len(missed) >= 2
                 if low == 4:
+                    if (g, c, a) == (3, 7, 5):
+                        large.append(group)
+                    if (g, c, a) == (2, 4, 0):
+                        small.append(group)
                     if g == 2:
                         assert c >= 3 and (c > 3 or a >= 2)
                         assert a or all(hits[low:])
@@ -98,12 +128,8 @@ def eight():
         result = list(profiles(options, low))
         assert result == ([((2, 4, 0),)*2+((3, 7, 5),)*4] if low == 4 else [])
         print('blank edges', edges, 'ordered graphs', order, 'groups', total, 'profiles', result)
-    # Keep the silent pair of two small groups. A double must have
-    # three independent nonneighbors among four highs and a small group.
-    silent = [(a, b) for (a, c), (b, d) in combinations_with_replacement([(2, 4), (3, 7)], 2)
-              if 8+a+b <= 13 and 8*(8+a+b-9) <= 20+c+d]
-    assert silent == [(2, 2)]
-    assert 4+2 == 6 and 5-3 < 16+3*10-43
+        if result:
+            doubles(graph, free, small, large)
 
 
 def previous(e, t, p, s):
