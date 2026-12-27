@@ -31,7 +31,7 @@ theorem signedPair_spec (l : Signed p a x) (r : Signed p b y) {d : ℤ} (h : IsS
   · rw [ite_eq_left e,e,mul_zero,mul_zero]
     exact Builder.zero _
   · rw [ite_eq_right e,← mul_assoc,mul_comm (x*y)]
-    exact term_spec l r (h.resolve_left e)
+    exact term_spec l r (Or.resolve_left h e)
 
 def orderLine [DecidableEq V] (A : Finset V) (a b : Names) (f : (V → ℕ) → ℤ) : Line :=
   (univ : Finset (WeakOrder A)).toList.flatMap fun w =>
