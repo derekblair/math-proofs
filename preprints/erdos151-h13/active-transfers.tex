@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--297}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--305}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -38,7 +38,9 @@ Sections 274--277 prove the gap by counting leaves. Sections
 Sections 282--289 exclude all five cases on the next boundary
 by counting opposite marks and walks. Sections 290--297
 reduce the private count at six blanks and $39$ incidences
-by charging repeated double labels.
+by charging repeated double labels. Sections 298--305 exclude the
+two remaining private counts. Every passing long layer with at
+least six blanks therefore needs at least forty incidences.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -3745,7 +3747,7 @@ four vertices on one and two on the other. All three rows are
 impossible.
 \end{proof}
 
-\section*{Remaining tests (Section 297)}
+\section*{Count after excluding nineteen (Section 297)}
 
 At $126$ edges Section 273 already requires forty incidences.
 Each of the other four counts drops by one. The replay
@@ -3756,8 +3758,120 @@ edges, totaling $1510$. The external eight-blank checks leave
 $1491$. These are necessary conditions. The endpoint lists are
 unchanged.
 
+\section*{Eleven units of weight (Sections 298--299)}
+
+\begin{proposition}
+Every passing long layer with at least six blanks has at least
+forty incidences.
+\end{proposition}
+
+\begin{proof}
+Sections 166 and 216--223 leave only $t=6$, $s=39$ to exclude.
+By $s+2t+p\ge68$ and Section 296, $17\le p\le18$. The positive
+support $U$ has size $u=28-p$ and total weight eleven. Thus we
+have eleven doubles, or nine doubles and a single triple $x$.
+Write $D$ for the doubles, $M=2e(U)$ and $m=2e(D)$. If $x$
+occurs, write its degree in $Q$ as $5+i$, $i\in\{0,1\}$, and
+let $a$ count its neighbors in $D$. Otherwise put $a=i=0$.
+The ordered weight is
+\[
+   w=M+2a=m+4a .
+\]
+In the notation of Section 290, $w\ge 8+P+R+4i$. Each blank
+sees six marks, so $P\ge36$ and $w\ge44$.
+
+If two doubles have the same label, let $g$ count private
+vertices on its marks. Section 291 gives $R\ge g-2$.
+Those two rows cost at least twelve. Each other row costs
+at least twice its private count. Averaging the resulting
+inequality with $P\ge36$ gives
+\[
+  P\ge\tfrac12\big(12+2(p-g)+36\big)=24+p-g,\qquad
+  w\ge30+p+4i .
+\]
+
+\paragraph{Walks between disjoint pairs (Sections 300--301).}
+First suppose the $d$ labels on $D$ are distinct. Let $N$ count
+ordered pairs of disjoint labels and let $f_j$ count occurrences
+of mark $j$ in $D$. Two different labels share at most one mark.
+Counting intersections, including the two marks on the diagonal,
+gives
+\[
+  N+\sum_j f_j^2=d^2+d,\qquad \sum_j f_j=2d .
+\]
+The integer bound $f_j^2\ge7f_j-12$ yields $N\le d^2-13d+72$.
+
+At a double with $n$ neighbors in $D$, their distinct labels
+are pairs on the remaining four marks. Within these four marks,
+the $n$ labels and their $n$ complements have at least $2n-6$
+members in common. Each gives an ordered walk through the double
+from a label to its complement. For disjoint endpoint labels
+only one middle label is possible, the unused pair. An edge
+between the endpoints precludes the walk by triangle freedom.
+Therefore
+\[
+    m+2m-6d\le N,\qquad 3m+7d\le d^2+72 .
+\]
+For $d=11$ this gives $w=m\le38$. For $d=9$ we get $m\le30$.
+The triple sees at most three doubles since each uses two of
+the three opposite marks. Thus $w\le30+12=42$, again below $44$.
+
+\paragraph{The outside count with repetition (Section 302).}
+Write $n(v)$ for the internal degree of $v\in U$ and $b(v)\le7$
+for its degree in $Q$. Let $H(v)$ be its neighbors in $U$ and
+$n=n(v)$. The vertices outside $U$ missed by $H(v)$ have
+independence cap $8-n$, since $H(v)$ is independent. With the
+cutoff $r$ of Section 158 we obtain
+\[
+  35-u\le r+\sum_{y\in H(v)}\big(b(y)-n(y)\big).
+\]
+For $n=0,\ldots,7$ the values of $54+n^2-14n-r$ are
+$17,11,6,3,0,0,0,2$. They are at least $3\max(4-n,0)$.
+Substitute this bound for $r$, retaining $7-b(y)$ at the other
+end of each edge. Sum over $v$ and use
+$\sum_v\sum_{y\in H(v)}n(y)=\sum_v n(v)^2$ to obtain
+\[
+  7M+\sum_v n(v)(7-b(v))+3B\le u(u+19),\qquad
+  B=\sum_v\max(4-n(v),0).
+\]
+At $p=17$ we have $u=11$ and $7M\le330$. Since $M$ is even,
+$w=M\le46$, whereas repetition requires $w\ge47$.
+
+\paragraph{One triple (Sections 303--304).}
+For $p=18$ we have $u=10$. Keep the term $a(2-i)$ at $x$.
+Its $a$ neighbors are independent. Each remaining double sees
+at most $2+i$ of them by the common neighbor bound of Section 189.
+Thus $\sum_{y\in H(x)}n(y)\le a+(9-a)(2+i)$, giving
+\[
+   B\ge3a-(9-a)(2+i),\qquad 7M+a(2-i)+3B\le290 .
+\]
+Insert $M\ge48+4i-2a$ and the least nonnegative $B$ allowed.
+The table gives the resulting lower bound minus $290$ for all
+$a\le5+i$.
+\[
+\begin{array}{c|rrrrrrr}
+ i\backslash a&0&1&2&3&4&5&6\\ \hline
+ 0&46&34&22&10&4&7&\text{--}\\
+ 1&74&61&48&35&22&18&23
+\end{array}
+\]
+Every entry is positive. This excludes the last case.
+\end{proof}
+
+\section*{Remaining tests (Section 305)}
+
+Section 273 already requires forty incidences at $126$ edges.
+At each of $127$ through $130$ edges we remove $(6,17,39)$ and
+$(6,18,39)$. The replay \texttt{six\_floor.py} checks the arithmetic
+and also bounds the edges for distinct pairs by grouping them
+according to the fifteen perfect matchings of the six marks.
+The long test retains $449,427,323,207,96$ combinations, totaling
+$1502$ or $1483$ with Sections 260--264. These are necessary
+conditions. The endpoint lists remain at $31$ and three, or
+$28$ and three with external exclusions.
+
 \medskip
-\noindent Tranche 57 is partial and Lean is UNVERIFIED.
+\noindent Tranche 58 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
 coordinator builds.
