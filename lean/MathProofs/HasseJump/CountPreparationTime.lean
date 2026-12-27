@@ -16,12 +16,12 @@ open Binary (Word pairs value)
 
 variable {M : CostModel} {A B : Type} [Code A] [Code B]
 
-private def padded (p : Poset) (w : Weights) : WithSpace :=
+def padded (p : Poset) (w : Weights) : WithSpace :=
   ⟨(selectInput p (clipped p.code.N w),Q (universeIndex (guess p.code))),le_rfl⟩
 
-private theorem generator_size {P : A → Poset} {W : A → Weights} {D : A → ℕ}
+theorem padded_size {P : A → Poset} {W : A → Weights} {D : A → ℕ}
     (p : PTS M P) (w : PTS M W) (size : PolyIn csize D) :
-    PolyIn (fun x => csize (generate (P x) (W x)))
+    PolyIn (fun x => csize (padded (P x) (W x)))
       (fun x => Q (universeIndex (treewidth (HasseAdj (P x).code.rel))) + D x) := by
   let scale := fun x => Q (universeIndex (treewidth (HasseAdj (P x).code.rel))) + D x
   have self : PolyIn scale scale := PolyIn.self
@@ -30,13 +30,18 @@ private theorem generator_size {P : A → Poset} {W : A → Weights} {D : A → 
   have order := PolyIn.comp (f := fun x : A => x) p.2 data
   have m := ((p.comp (pts_posetCode.comp pts_N)).pair w).comp pts_clipped
   have weights := PolyIn.comp (f := fun x : A => x) m.2 data
-  have small : PolyIn (fun x => csize (padded (P x) (W x))) scale := by
-    refine ((((order.add self).add weights).add self).add (PolyIn.const 5)).mono fun x => ?_
-    change csize (((P x),guess (P x).code,clipped (P x).code.N (W x)),
-      Q (universeIndex (guess (P x).code))) ≤ _
-    obtain ⟨room,_,index⟩ := guess_budget (P x)
-    simp only [csize_prod,csize_nat,scale]
-    omega
+  refine ((((order.add self).add weights).add self).add (PolyIn.const 5)).mono fun x => ?_
+  change csize (((P x),guess (P x).code,clipped (P x).code.N (W x)),
+    Q (universeIndex (guess (P x).code))) ≤ _
+  obtain ⟨room,_,index⟩ := guess_budget (P x)
+  simp only [csize_prod,csize_nat,scale]
+  omega
+
+private theorem generator_size {P : A → Poset} {W : A → Weights} {D : A → ℕ}
+    (p : PTS M P) (w : PTS M W) (size : PolyIn csize D) :
+    PolyIn (fun x => csize (generate (P x) (W x)))
+      (fun x => Q (universeIndex (treewidth (HasseAdj (P x).code.rel))) + D x) := by
+  have small := padded_size p w size
   exact PolyIn.comp (f := fun x => padded (P x) (W x)) (pts_accepted (M := M)).2 small
 
 private theorem pipeline {P : A → Poset} {W : A → Weights} {D : A → ℕ}
