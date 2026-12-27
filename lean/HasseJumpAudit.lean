@@ -1877,6 +1877,27 @@ end WeightedCountingChecks
 #print axioms HasseJump.Thin.Palette.job
 #print axioms HasseJump.Thin.Palette.possible_iff
 
+#check HasseJump.Thin.Palette.row
+#check HasseJump.Thin.Palette.lookup
+#check HasseJump.Thin.Palette.route
+#check HasseJump.Thin.Palette.link
+#check HasseJump.Thin.Palette.copies
+#check HasseJump.Thin.Palette.col
+#check HasseJump.Thin.Palette.assign
+#check HasseJump.Thin.Palette.assign_col
+#check HasseJump.Thin.Palette.copies_ok
+#check HasseJump.Thin.Palette.copies_agree
+#print axioms HasseJump.Thin.Palette.row
+#print axioms HasseJump.Thin.Palette.lookup
+#print axioms HasseJump.Thin.Palette.route
+#print axioms HasseJump.Thin.Palette.link
+#print axioms HasseJump.Thin.Palette.copies
+#print axioms HasseJump.Thin.Palette.col
+#print axioms HasseJump.Thin.Palette.assign
+#print axioms HasseJump.Thin.Palette.assign_col
+#print axioms HasseJump.Thin.Palette.copies_ok
+#print axioms HasseJump.Thin.Palette.copies_agree
+
 section ModulatorChecks
 open HasseJump.Modulator
 
@@ -4985,5 +5006,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 452 || decls == 0 then throwError "Expected 452 project modules, found {mods}"
+  if mods != 453 || decls == 0 then throwError "Expected 453 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
