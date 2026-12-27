@@ -279,3 +279,6 @@ import MathProofs.HasseJump.ThinPathBags
 import MathProofs.HasseJump.ThinPathCost
 import MathProofs.HasseJump.ThinWidthTime
 import MathProofs.HasseJump.PairFeedback
+import MathProofs.HasseJump.StarRadius
+import MathProofs.HasseJump.StarWidth
+import MathProofs.HasseJump.StarPath

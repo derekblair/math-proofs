@@ -30,7 +30,7 @@ def FiveAfter (G : V → V → Prop) (A : Finset V) :=
 
 variable {lt : V → V → Prop} {A : Finset V}
 
-private theorem private_step (x : V) (i j : Bool) :
+theorem PairGraph.private_step (x : V) (i j : Bool) :
     (x,i) = (x,j) ∨ lifted lt (x,i) (x,j) := by
   cases i <;> cases j <;> simp [copies_adj]
 
@@ -49,21 +49,24 @@ private theorem near_center (D : StarDeletion (HasseAdj lt) A) (x : Node V) (hx 
 private theorem swap_step {x y : Node V} (h : x = y ∨ lifted lt x y) :
     y = x ∨ lifted lt y x := h.imp Eq.symm Or.symm
 
+theorem StarDeletion.walk_center (D : StarDeletion (HasseAdj lt) A)
+    {x y : Node V} (path : ReflTransGen (surviving (lifted lt) (A ×ˢ univ)) x y) :
+    D.center x.1 = D.center y.1 := by
+  induction path with
+  | refl => rfl
+  | @tail u v _ h ih =>
+    apply ih.trans
+    have step := D.edge u.1 v.1 (away.mp h.1) (away.mp h.2.1)
+    rcases copies_adj.mp h.2.2 with ⟨_,_,e|c⟩ | ⟨_,_,e|c⟩
+    · rw [e]
+    · exact (step (Or.inl c)).1
+    · rw [e]
+    · exact (step (Or.inr c)).1
+
 theorem five_lift (D : StarDeletion (HasseAdj lt) A) :
     FiveAfter (HasseAdj (LiftRel (Covers lt))) (A ×ˢ univ) := by
   intro x y hx hy path
-  have e : D.center x.1 = D.center y.1 := by
-    clear hy
-    induction path with
-    | refl => rfl
-    | @tail u v _ h ih =>
-      apply ih.trans
-      have step := D.edge u.1 v.1 (away.mp h.1) (away.mp h.2.1)
-      rcases copies_adj.mp h.2.2 with ⟨_,_,e|c⟩ | ⟨_,_,e|c⟩
-      · rw [e]
-      · exact (step (Or.inl c)).1
-      · rw [e]
-      · exact (step (Or.inr c)).1
+  have e := D.walk_center path
   obtain ⟨i,j,h₁,h₂⟩ := near_center D x (away.mp hx)
   obtain ⟨k,l,h₅,h₄⟩ := near_center D y (away.mp hy)
   refine ⟨(x.1,i),(D.center x.1,j),(D.center y.1,l),(y.1,k),away.mpr ((away (x := x)).mp hx),

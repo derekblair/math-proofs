@@ -1023,6 +1023,26 @@ example {V : Type} {r : V → V → Prop} (b : Finset (Node V))
 #print axioms HasseJump.feedback_pairs
 #print axioms HasseJump.feedback_liftCode
 
+#check HasseJump.StarDeletion.walk_center
+#check HasseJump.PairGraph.private_step
+#check HasseJump.StarDeletion.Uniform.radius
+#check HasseJump.StarDeletion.Uniform.four
+#check HasseJump.FourAfter.pull
+#check HasseJump.coded_four
+#check HasseJump.StarDeletion.depth
+#check HasseJump.StarDeletion.path
+#check HasseJump.StarDeletion.lifted_widths
+
+#print axioms HasseJump.StarDeletion.walk_center
+#print axioms HasseJump.PairGraph.private_step
+#print axioms HasseJump.StarDeletion.Uniform.radius
+#print axioms HasseJump.StarDeletion.Uniform.four
+#print axioms HasseJump.FourAfter.pull
+#print axioms HasseJump.coded_four
+#print axioms HasseJump.StarDeletion.depth
+#print axioms HasseJump.StarDeletion.path
+#print axioms HasseJump.StarDeletion.lifted_widths
+
 end PairForestChecks
 
 section ModulatorChecks
@@ -4133,5 +4153,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 406 || decls == 0 then throwError "Expected 406 project modules, found {mods}"
+  if mods != 409 || decls == 0 then throwError "Expected 409 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
