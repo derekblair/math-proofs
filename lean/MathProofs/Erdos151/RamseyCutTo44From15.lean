@@ -9,21 +9,27 @@ open Slot
 set_option maxRecDepth 65536
 set_option maxHeartbeats 400000000
 
+set_option Elab.async false
+
+def tests20_44_15_26_0 : List (ℕ × ℕ) := [(26624, 3), (28688, 4), (26632, 4), (3200, 3), (4864, 3)]
+
+private theorem sub20_44_15_26_0 : validTests graph15_26_0 tests20_44_15_26_0 = true := by decide +kernel
+
 def orders20_44_15_26_0 : List Record :=
   [([3, 104, 20497, 1140], core05, [spoke 0, inner 9, spoke 1, inner 7, inner 8, inner 3, inner 2, inner 13, inner 11, inner 0, inner 1, root, inner 10, spoke 2, inner 14, inner 5, inner 4, inner 12, inner 6, spoke 3]),
    ([3, 616, 1136, 20497], core02, [inner 2, spoke 0, inner 8, inner 7, inner 1, inner 0, root, inner 3, inner 11, inner 13, spoke 2, inner 10, inner 9, spoke 1, spoke 3, inner 4, inner 5, inner 14, inner 6, inner 12]),
    ([5, 112, 10249, 618], core05, [spoke 0, inner 10, spoke 1, inner 8, inner 7, inner 4, inner 1, inner 14, inner 12, inner 0, inner 2, root, inner 9, spoke 2, inner 13, inner 6, inner 3, inner 11, inner 5, spoke 3]),
    ([5, 616, 1136, 10249], core02, [inner 1, spoke 0, inner 7, inner 8, inner 2, inner 0, root, inner 4, inner 12, inner 14, spoke 1, inner 9, inner 10, spoke 2, spoke 3, inner 3, inner 6, inner 13, inner 5, inner 11]),
-   ([96, 7, 10249, 20501], core06, [spoke 0, inner 7, inner 8, spoke 1, inner 1, inner 9, inner 3, inner 10, inner 4, root, inner 5, inner 6, inner 2, spoke 2, inner 11, inner 0, inner 12, inner 13, inner 14, spoke 3]),
-   ([96, 7, 20497, 10251], core06, [spoke 0, inner 8, inner 7, spoke 1, inner 2, inner 10, inner 4, inner 9, inner 3, root, inner 6, inner 5, inner 1, spoke 2, inner 12, inner 0, inner 11, inner 14, inner 13, spoke 3]),
-   ([96, 519, 10243, 20497], core02, [spoke 0, inner 3, inner 8, inner 7, inner 2, inner 10, inner 4, root, inner 6, inner 5, inner 1, spoke 2, inner 0, spoke 3, inner 9, spoke 1, inner 12, inner 11, inner 14, inner 13]),
-   ([96, 1031, 10249, 20485], core02, [spoke 0, inner 4, inner 7, inner 8, inner 1, inner 9, inner 3, root, inner 5, inner 6, inner 2, spoke 3, inner 0, spoke 2, inner 10, spoke 1, inner 11, inner 12, inner 13, inner 14]),
-   ([7, 98, 20496, 10251], core10, [inner 2, spoke 2, inner 8, inner 7, inner 10, inner 9, inner 0, spoke 1, root, spoke 0, inner 4, inner 3, inner 6, inner 5, inner 12, inner 11, inner 14, inner 13, inner 1, spoke 3]),
    ([7, 98, 10249, 20500], core13, [inner 7, spoke 0, root, inner 8, inner 10, inner 9, inner 4, inner 3, inner 6, inner 0, spoke 1, inner 5, inner 11, spoke 3, inner 2, inner 12, inner 14, inner 1, spoke 2, inner 13]),
+   ([7, 98, 20496, 10251], core10, [inner 2, spoke 2, inner 8, inner 7, inner 10, inner 9, inner 0, spoke 1, root, spoke 0, inner 4, inner 3, inner 6, inner 5, inner 12, inner 11, inner 14, inner 13, inner 1, spoke 3]),
    ([7, 100, 10248, 20501], core10, [inner 1, spoke 2, inner 7, inner 8, inner 9, inner 10, inner 0, spoke 1, root, spoke 0, inner 3, inner 4, inner 5, inner 6, inner 11, inner 12, inner 13, inner 14, inner 2, spoke 3]),
    ([7, 100, 10250, 20497], core13, [inner 7, root, spoke 0, inner 8, inner 10, inner 9, inner 4, inner 3, inner 6, spoke 1, inner 0, inner 5, inner 11, inner 1, spoke 2, inner 12, inner 14, spoke 3, inner 2, inner 13]),
    ([7, 10248, 102, 20500], core06, [inner 0, inner 8, inner 7, root, spoke 1, inner 10, inner 4, inner 9, inner 3, spoke 0, inner 6, inner 5, spoke 3, inner 1, inner 12, spoke 2, inner 11, inner 14, inner 13, inner 2]),
    ([7, 20496, 102, 10250], core06, [inner 0, inner 7, inner 8, root, spoke 1, inner 9, inner 3, inner 10, inner 4, spoke 0, inner 5, inner 6, spoke 3, inner 2, inner 11, spoke 2, inner 12, inner 13, inner 14, inner 1]),
+   ([96, 7, 10249, 20501], core06, [spoke 0, inner 7, inner 8, spoke 1, inner 1, inner 9, inner 3, inner 10, inner 4, root, inner 5, inner 6, inner 2, spoke 2, inner 11, inner 0, inner 12, inner 13, inner 14, spoke 3]),
+   ([96, 7, 20497, 10251], core06, [spoke 0, inner 8, inner 7, spoke 1, inner 2, inner 10, inner 4, inner 9, inner 3, root, inner 6, inner 5, inner 1, spoke 2, inner 12, inner 0, inner 11, inner 14, inner 13, spoke 3]),
+   ([96, 519, 10243, 20497], core02, [spoke 0, inner 3, inner 8, inner 7, inner 2, inner 10, inner 4, root, inner 6, inner 5, inner 1, spoke 2, inner 0, spoke 3, inner 9, spoke 1, inner 12, inner 11, inner 14, inner 13]),
+   ([96, 1031, 10249, 20485], core02, [spoke 0, inner 4, inner 7, inner 8, inner 1, inner 9, inner 3, root, inner 5, inner 6, inner 2, spoke 3, inner 0, spoke 2, inner 10, spoke 1, inner 11, inner 12, inner 13, inner 14]),
    ([98, 20496, 519, 10243], core05, [inner 3, inner 0, spoke 1, inner 7, inner 8, root, spoke 0, inner 5, inner 6, inner 10, inner 2, inner 4, spoke 3, inner 9, inner 11, inner 12, spoke 2, inner 13, inner 14, inner 1]),
    ([100, 10248, 1031, 20485], core05, [inner 4, inner 0, spoke 1, inner 8, inner 7, root, spoke 0, inner 6, inner 5, inner 9, inner 1, inner 3, spoke 3, inner 10, inner 12, inner 11, spoke 2, inner 14, inner 13, inner 2]),
    ([104, 517, 10241, 1140], core06, [inner 1, inner 8, inner 7, inner 3, spoke 0, spoke 2, spoke 1, inner 0, root, inner 4, inner 14, inner 12, inner 2, inner 9, inner 13, inner 10, inner 6, inner 11, inner 5, spoke 3]),
@@ -35,22 +41,70 @@ def orders20_44_15_26_0 : List Record :=
    ([1027, 20481, 106, 116], core13, [inner 3, inner 8, inner 7, inner 4, root, spoke 0, inner 0, spoke 1, inner 9, inner 11, inner 13, inner 2, inner 1, inner 5, inner 14, spoke 2, spoke 3, inner 6, inner 12, inner 10]),
    ([1027, 20481, 616, 1136], core06, [inner 2, inner 8, inner 7, inner 4, inner 1, inner 0, root, spoke 1, spoke 0, inner 3, inner 11, inner 13, spoke 3, spoke 2, inner 5, inner 9, inner 14, inner 6, inner 12, inner 10])]
 
+private theorem tuples20_44_15_26_0_0 : chunk graph15_26_0 5 3 14 0 1029 tests20_44_15_26_0 =
+    (recordsBetween orders20_44_15_26_0 0 1029).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_0_0 : Between (completions graph15_26_0 5 4 14)
+    (Recorded graph15_26_0 20 catalogue orders20_44_15_26_0) 0 1029 :=
+  record_chunk sub20_44_15_26_0 tuples20_44_15_26_0_0 (by decide +kernel)
+
+private theorem tuples20_44_15_26_0_1 : chunk graph15_26_0 5 3 14 1029 0 tests20_44_15_26_0 =
+    (recordsBetween orders20_44_15_26_0 1029 0).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_0_1 : Between (completions graph15_26_0 5 4 14)
+    (Recorded graph15_26_0 20 catalogue orders20_44_15_26_0) 1029 0 :=
+  record_chunk sub20_44_15_26_0 tuples20_44_15_26_0_1 (by decide +kernel)
+
 theorem check20_44_15_26_0 : coversCuts graph15_26_0 5 4 14 20 catalogue orders20_44_15_26_0 = true :=
-  by decide +kernel
+  coversCuts_of_between
+    (Between.join slice20_44_15_26_0_0
+    slice20_44_15_26_0_1)
+
+def tests20_44_15_26_1 : List (ℕ × ℕ) := [(8198, 3), (10242, 3), (20484, 3)]
+
+private theorem sub20_44_15_26_1 : validTests graph15_26_1 tests20_44_15_26_1 = true := by decide +kernel
 
 def orders20_44_15_26_1 : List Record :=
   [([3, 416, 5137, 2512], core01, [spoke 0, inner 3, inner 2, inner 5, spoke 1, inner 9, inner 0, inner 1, inner 6, root, inner 13, inner 7, inner 4, spoke 2, inner 12, inner 10, inner 8, inner 14, inner 11, spoke 3]),
-   ([3, 448, 5137, 4520], core03, [inner 2, spoke 0, inner 4, spoke 1, inner 6, inner 5, inner 0, inner 9, inner 3, inner 11, root, inner 1, inner 13, inner 7, inner 14, inner 10, spoke 2, inner 8, inner 12, spoke 3]),
    ([3, 424, 464, 5137], core02, [inner 2, spoke 0, inner 5, inner 6, inner 1, root, inner 0, inner 9, inner 11, inner 3, inner 7, inner 13, inner 14, inner 8, spoke 3, inner 10, spoke 2, inner 4, spoke 1, inner 12]),
+   ([3, 448, 5137, 4520], core03, [inner 2, spoke 0, inner 4, spoke 1, inner 6, inner 5, inner 0, inner 9, inner 3, inner 11, root, inner 1, inner 13, inner 7, inner 14, inner 10, spoke 2, inner 8, inner 12, spoke 3]),
    ([3, 2496, 4512, 5137], core00, [spoke 0, inner 3, inner 2, inner 5, inner 4, inner 9, root, inner 0, inner 6, inner 1, inner 7, inner 13, spoke 2, inner 10, spoke 1, inner 8, spoke 3, inner 14, inner 11, inner 12]),
    ([5, 416, 2569, 2512], core03, [inner 1, spoke 0, inner 3, spoke 1, inner 5, inner 6, inner 0, inner 10, inner 4, inner 12, root, inner 2, inner 14, inner 8, inner 13, inner 9, spoke 2, inner 7, inner 11, spoke 3]),
-   ([5, 448, 2569, 4520], core01, [spoke 0, inner 4, inner 1, inner 6, spoke 1, inner 10, inner 0, inner 2, inner 5, root, inner 14, inner 8, inner 3, spoke 2, inner 11, inner 9, inner 7, inner 13, inner 12, spoke 3]),
    ([5, 424, 464, 2569], core02, [inner 1, spoke 0, inner 6, inner 5, inner 2, root, inner 0, inner 10, inner 12, inner 4, inner 8, inner 14, inner 13, inner 7, spoke 3, inner 9, spoke 1, inner 3, spoke 2, inner 11]),
+   ([5, 448, 2569, 4520], core01, [spoke 0, inner 4, inner 1, inner 6, spoke 1, inner 10, inner 0, inner 2, inner 5, root, inner 14, inner 8, inner 3, spoke 2, inner 11, inner 9, inner 7, inner 13, inner 12, spoke 3]),
    ([5, 2496, 2569, 4512], core00, [spoke 0, inner 4, inner 1, inner 6, inner 3, inner 10, root, inner 0, inner 5, inner 2, inner 8, inner 14, spoke 1, inner 9, spoke 3, inner 7, spoke 2, inner 13, inner 12, inner 11]),
+   ([7, 386, 2569, 5140], core12, [inner 5, inner 6, inner 8, inner 7, spoke 0, root, inner 0, spoke 1, inner 3, inner 4, inner 9, inner 10, spoke 3, inner 2, inner 13, inner 14, inner 1, spoke 2, inner 12, inner 11]),
+   ([7, 386, 5136, 2571], core09, [inner 5, inner 6, spoke 2, inner 2, inner 8, inner 7, spoke 0, root, inner 0, spoke 1, inner 3, inner 4, inner 9, inner 10, inner 13, inner 14, inner 12, inner 11, inner 1, spoke 3]),
+   ([7, 388, 2568, 5141], core09, [inner 5, inner 6, inner 1, spoke 2, inner 8, inner 7, root, spoke 0, spoke 1, inner 0, inner 3, inner 4, inner 9, inner 10, inner 13, inner 14, inner 12, inner 11, spoke 3, inner 2]),
+   ([7, 388, 2570, 5137], core12, [inner 5, inner 6, inner 8, inner 7, root, spoke 0, spoke 1, inner 0, inner 3, inner 4, inner 9, inner 10, inner 1, spoke 2, inner 13, inner 14, spoke 3, inner 2, inner 12, inner 11]),
+   ([7, 2568, 390, 5140], core00, [inner 0, inner 6, inner 5, spoke 1, root, inner 4, inner 8, inner 7, inner 3, spoke 0, inner 10, spoke 3, inner 9, inner 1, inner 14, inner 13, spoke 2, inner 12, inner 11, inner 2]),
+   ([7, 5136, 390, 2570], core00, [inner 0, inner 5, inner 6, spoke 1, root, inner 3, inner 7, inner 8, inner 4, spoke 0, inner 9, spoke 3, inner 10, inner 2, inner 13, inner 14, spoke 2, inner 11, inner 12, inner 1]),
    ([9, 416, 16453, 2512], core04, [inner 1, spoke 0, inner 9, inner 5, spoke 1, inner 2, inner 0, inner 12, root, inner 3, inner 10, inner 4, inner 11, inner 8, inner 13, inner 6, inner 7, spoke 2, spoke 3, inner 14]),
    ([9, 2496, 4512, 16453], core00, [spoke 0, inner 1, inner 4, inner 9, inner 2, inner 5, inner 0, root, inner 10, inner 3, spoke 1, inner 11, inner 8, inner 6, inner 7, spoke 2, spoke 3, inner 12, inner 13, inner 14]),
+   ([11, 386, 5136, 16455], core07, [inner 5, spoke 2, inner 7, inner 9, inner 3, spoke 0, inner 2, inner 0, root, inner 8, spoke 1, inner 6, inner 11, inner 4, inner 10, inner 12, inner 13, inner 1, inner 14, spoke 3]),
+   ([11, 386, 5144, 16453], core05, [inner 5, inner 7, inner 2, spoke 0, root, inner 9, inner 8, inner 0, spoke 1, inner 6, inner 4, inner 11, inner 10, inner 12, spoke 2, inner 3, inner 13, inner 1, spoke 3, inner 14]),
+   ([11, 392, 5137, 16454], core05, [inner 5, inner 7, inner 2, root, spoke 0, inner 9, inner 8, spoke 1, inner 0, inner 6, inner 4, inner 11, inner 10, inner 12, inner 1, spoke 3, inner 13, spoke 2, inner 3, inner 14]),
+   ([11, 392, 16452, 5145], core07, [inner 5, inner 1, inner 7, inner 9, spoke 2, root, inner 2, spoke 1, spoke 0, inner 8, inner 0, inner 6, inner 11, inner 4, inner 10, inner 12, inner 13, spoke 3, inner 14, inner 3]),
+   ([11, 5136, 394, 16454], core04, [inner 0, inner 5, root, inner 9, inner 2, spoke 1, inner 6, inner 7, inner 11, inner 4, spoke 0, inner 8, inner 10, spoke 3, spoke 2, inner 13, inner 3, inner 12, inner 14, inner 1]),
+   ([11, 16452, 394, 5144], core03, [inner 5, inner 0, root, inner 9, inner 2, spoke 1, inner 7, inner 4, inner 11, inner 6, inner 8, spoke 0, spoke 3, inner 10, inner 12, inner 1, spoke 2, inner 13, inner 3, inner 14]),
    ([17, 448, 8227, 4520], core04, [inner 2, spoke 0, inner 10, inner 6, spoke 1, inner 1, inner 0, inner 11, root, inner 4, inner 9, inner 3, inner 12, inner 7, inner 14, inner 5, inner 8, spoke 2, spoke 3, inner 13]),
    ([17, 2496, 4512, 8227], core00, [spoke 0, inner 2, inner 3, inner 10, inner 1, inner 6, inner 0, root, inner 9, inner 4, spoke 2, inner 12, inner 7, inner 5, inner 8, spoke 1, spoke 3, inner 11, inner 14, inner 13]),
+   ([21, 388, 2568, 8231], core07, [inner 6, spoke 2, inner 8, inner 10, inner 4, spoke 0, inner 1, inner 0, root, inner 7, spoke 1, inner 5, inner 12, inner 3, inner 9, inner 11, inner 14, inner 2, inner 13, spoke 3]),
+   ([21, 388, 2584, 8227], core05, [inner 6, inner 8, inner 1, spoke 0, root, inner 10, inner 7, inner 0, spoke 1, inner 5, inner 3, inner 12, inner 9, inner 11, spoke 2, inner 4, inner 14, inner 2, spoke 3, inner 13]),
+   ([21, 400, 2569, 8230], core05, [inner 6, inner 8, inner 1, root, spoke 0, inner 10, inner 7, spoke 1, inner 0, inner 5, inner 3, inner 12, inner 9, inner 11, inner 2, spoke 3, inner 14, spoke 2, inner 4, inner 13]),
+   ([21, 400, 8226, 2585], core07, [inner 6, inner 2, inner 8, inner 10, spoke 2, root, inner 1, spoke 1, spoke 0, inner 7, inner 0, inner 5, inner 12, inner 3, inner 9, inner 11, inner 14, spoke 3, inner 13, inner 4]),
+   ([21, 2568, 404, 8230], core04, [inner 0, inner 6, root, inner 10, inner 1, spoke 1, inner 5, inner 8, inner 12, inner 3, spoke 0, inner 7, inner 9, spoke 3, spoke 2, inner 14, inner 4, inner 11, inner 13, inner 2]),
+   ([21, 8226, 404, 2584], core03, [inner 6, inner 0, root, inner 10, inner 1, spoke 1, inner 8, inner 3, inner 12, inner 5, inner 7, spoke 0, spoke 3, inner 9, inner 11, inner 2, spoke 2, inner 14, inner 4, inner 13]),
+   ([25, 392, 8227, 16468], core10, [inner 1, inner 2, spoke 0, root, inner 6, inner 5, inner 7, inner 8, inner 9, inner 10, inner 11, inner 12, inner 0, spoke 1, spoke 3, inner 4, inner 3, spoke 2, inner 14, inner 13]),
+   ([25, 392, 16452, 8235], core14, [inner 1, inner 10, inner 5, inner 11, inner 0, inner 8, spoke 0, inner 6, spoke 1, inner 2, root, spoke 2, inner 9, inner 7, inner 12, inner 4, inner 13, inner 3, inner 14, spoke 3]),
+   ([25, 400, 8226, 16469], core14, [inner 1, inner 10, inner 5, inner 11, spoke 1, inner 8, root, inner 6, inner 0, inner 2, spoke 0, inner 3, inner 9, inner 7, inner 12, spoke 2, inner 13, spoke 3, inner 14, inner 4]),
+   ([25, 400, 8234, 16453], core10, [inner 1, inner 2, root, spoke 0, inner 6, inner 5, inner 7, inner 8, inner 9, inner 10, inner 11, inner 12, spoke 1, inner 0, inner 3, spoke 2, spoke 3, inner 4, inner 14, inner 13]),
+   ([25, 8226, 408, 16468], core07, [inner 0, root, inner 6, inner 2, inner 10, inner 1, inner 9, inner 12, spoke 1, inner 11, inner 5, inner 7, inner 8, spoke 0, spoke 3, spoke 2, inner 3, inner 4, inner 14, inner 13]),
+   ([25, 16452, 408, 8234], core07, [inner 0, root, inner 5, inner 1, inner 9, inner 2, inner 10, inner 11, spoke 1, inner 12, inner 6, inner 8, inner 7, spoke 0, spoke 3, spoke 2, inner 4, inner 3, inner 13, inner 14]),
+   ([35, 448, 1041, 4520], core05, [inner 2, inner 0, inner 6, inner 1, inner 4, spoke 1, root, spoke 0, spoke 2, inner 11, inner 9, inner 3, inner 7, inner 14, inner 13, inner 12, inner 8, inner 10, inner 5, spoke 3]),
+   ([35, 1041, 2496, 4512], core12, [inner 2, inner 3, root, inner 0, inner 1, inner 4, spoke 0, spoke 1, inner 6, inner 9, spoke 3, inner 7, inner 13, inner 12, inner 8, spoke 2, inner 10, inner 5, inner 14, inner 11]),
+   ([69, 416, 521, 2512], core05, [inner 1, inner 0, inner 5, inner 2, inner 3, spoke 1, root, spoke 0, spoke 2, inner 12, inner 10, inner 4, inner 8, inner 13, inner 14, inner 11, inner 7, inner 9, inner 6, spoke 3]),
+   ([69, 521, 2496, 4512], core12, [inner 1, inner 4, root, inner 0, inner 2, inner 3, spoke 0, spoke 1, inner 5, inner 10, spoke 2, inner 8, inner 14, inner 11, inner 7, spoke 3, inner 9, inner 6, inner 13, inner 12]),
    ([384, 7, 2569, 5141], core00, [spoke 0, inner 5, inner 6, inner 1, spoke 1, inner 3, inner 7, inner 8, inner 4, root, inner 9, inner 2, inner 10, spoke 2, inner 13, inner 14, inner 0, inner 11, inner 12, spoke 3]),
    ([384, 7, 5137, 2571], core00, [spoke 0, inner 6, inner 5, inner 2, spoke 1, inner 4, inner 8, inner 7, inner 3, root, inner 10, inner 1, inner 9, spoke 2, inner 14, inner 13, inner 0, inner 12, inner 11, spoke 3]),
    ([384, 11, 5137, 16455], core03, [inner 5, spoke 0, spoke 1, inner 9, inner 2, inner 3, inner 7, inner 4, inner 11, inner 6, inner 8, root, inner 1, inner 10, inner 12, spoke 2, inner 0, inner 13, spoke 3, inner 14]),
@@ -67,34 +121,6 @@ def orders20_44_15_26_1 : List Record :=
    ([384, 2073, 8227, 16405], core03, [spoke 0, inner 6, inner 2, inner 1, inner 10, inner 9, inner 5, root, inner 7, inner 8, inner 12, inner 3, spoke 3, inner 4, inner 0, spoke 1, inner 11, spoke 2, inner 14, inner 13]),
    ([384, 2569, 4117, 8199], core01, [spoke 0, inner 5, inner 6, inner 1, inner 10, inner 3, inner 8, root, inner 4, inner 7, inner 2, inner 9, spoke 3, inner 0, spoke 2, spoke 1, inner 14, inner 11, inner 12, inner 13]),
    ([384, 4121, 8203, 16453], core03, [spoke 0, inner 5, inner 1, inner 2, inner 9, inner 10, inner 6, root, inner 8, inner 7, inner 11, inner 4, spoke 2, inner 3, inner 0, spoke 1, inner 12, spoke 3, inner 13, inner 14]),
-   ([7, 386, 5136, 2571], core09, [inner 5, inner 6, spoke 2, inner 2, inner 8, inner 7, spoke 0, root, inner 0, spoke 1, inner 3, inner 4, inner 9, inner 10, inner 13, inner 14, inner 12, inner 11, inner 1, spoke 3]),
-   ([7, 386, 2569, 5140], core12, [inner 5, inner 6, inner 8, inner 7, spoke 0, root, inner 0, spoke 1, inner 3, inner 4, inner 9, inner 10, spoke 3, inner 2, inner 13, inner 14, inner 1, spoke 2, inner 12, inner 11]),
-   ([7, 388, 2568, 5141], core09, [inner 5, inner 6, inner 1, spoke 2, inner 8, inner 7, root, spoke 0, spoke 1, inner 0, inner 3, inner 4, inner 9, inner 10, inner 13, inner 14, inner 12, inner 11, spoke 3, inner 2]),
-   ([7, 388, 2570, 5137], core12, [inner 5, inner 6, inner 8, inner 7, root, spoke 0, spoke 1, inner 0, inner 3, inner 4, inner 9, inner 10, inner 1, spoke 2, inner 13, inner 14, spoke 3, inner 2, inner 12, inner 11]),
-   ([7, 2568, 390, 5140], core00, [inner 0, inner 6, inner 5, spoke 1, root, inner 4, inner 8, inner 7, inner 3, spoke 0, inner 10, spoke 3, inner 9, inner 1, inner 14, inner 13, spoke 2, inner 12, inner 11, inner 2]),
-   ([7, 5136, 390, 2570], core00, [inner 0, inner 5, inner 6, spoke 1, root, inner 3, inner 7, inner 8, inner 4, spoke 0, inner 9, spoke 3, inner 10, inner 2, inner 13, inner 14, spoke 2, inner 11, inner 12, inner 1]),
-   ([11, 386, 5136, 16455], core07, [inner 5, spoke 2, inner 7, inner 9, inner 3, spoke 0, inner 2, inner 0, root, inner 8, spoke 1, inner 6, inner 11, inner 4, inner 10, inner 12, inner 13, inner 1, inner 14, spoke 3]),
-   ([11, 386, 5144, 16453], core05, [inner 5, inner 7, inner 2, spoke 0, root, inner 9, inner 8, inner 0, spoke 1, inner 6, inner 4, inner 11, inner 10, inner 12, spoke 2, inner 3, inner 13, inner 1, spoke 3, inner 14]),
-   ([11, 392, 16452, 5145], core07, [inner 5, inner 1, inner 7, inner 9, spoke 2, root, inner 2, spoke 1, spoke 0, inner 8, inner 0, inner 6, inner 11, inner 4, inner 10, inner 12, inner 13, spoke 3, inner 14, inner 3]),
-   ([11, 392, 5137, 16454], core05, [inner 5, inner 7, inner 2, root, spoke 0, inner 9, inner 8, spoke 1, inner 0, inner 6, inner 4, inner 11, inner 10, inner 12, inner 1, spoke 3, inner 13, spoke 2, inner 3, inner 14]),
-   ([11, 5136, 394, 16454], core04, [inner 0, inner 5, root, inner 9, inner 2, spoke 1, inner 6, inner 7, inner 11, inner 4, spoke 0, inner 8, inner 10, spoke 3, spoke 2, inner 13, inner 3, inner 12, inner 14, inner 1]),
-   ([11, 16452, 394, 5144], core03, [inner 5, inner 0, root, inner 9, inner 2, spoke 1, inner 7, inner 4, inner 11, inner 6, inner 8, spoke 0, spoke 3, inner 10, inner 12, inner 1, spoke 2, inner 13, inner 3, inner 14]),
-   ([21, 388, 2568, 8231], core07, [inner 6, spoke 2, inner 8, inner 10, inner 4, spoke 0, inner 1, inner 0, root, inner 7, spoke 1, inner 5, inner 12, inner 3, inner 9, inner 11, inner 14, inner 2, inner 13, spoke 3]),
-   ([21, 388, 2584, 8227], core05, [inner 6, inner 8, inner 1, spoke 0, root, inner 10, inner 7, inner 0, spoke 1, inner 5, inner 3, inner 12, inner 9, inner 11, spoke 2, inner 4, inner 14, inner 2, spoke 3, inner 13]),
-   ([21, 400, 8226, 2585], core07, [inner 6, inner 2, inner 8, inner 10, spoke 2, root, inner 1, spoke 1, spoke 0, inner 7, inner 0, inner 5, inner 12, inner 3, inner 9, inner 11, inner 14, spoke 3, inner 13, inner 4]),
-   ([21, 400, 2569, 8230], core05, [inner 6, inner 8, inner 1, root, spoke 0, inner 10, inner 7, spoke 1, inner 0, inner 5, inner 3, inner 12, inner 9, inner 11, inner 2, spoke 3, inner 14, spoke 2, inner 4, inner 13]),
-   ([21, 2568, 404, 8230], core04, [inner 0, inner 6, root, inner 10, inner 1, spoke 1, inner 5, inner 8, inner 12, inner 3, spoke 0, inner 7, inner 9, spoke 3, spoke 2, inner 14, inner 4, inner 11, inner 13, inner 2]),
-   ([21, 8226, 404, 2584], core03, [inner 6, inner 0, root, inner 10, inner 1, spoke 1, inner 8, inner 3, inner 12, inner 5, inner 7, spoke 0, spoke 3, inner 9, inner 11, inner 2, spoke 2, inner 14, inner 4, inner 13]),
-   ([25, 392, 16452, 8235], core14, [inner 1, inner 10, inner 5, inner 11, inner 0, inner 8, spoke 0, inner 6, spoke 1, inner 2, root, spoke 2, inner 9, inner 7, inner 12, inner 4, inner 13, inner 3, inner 14, spoke 3]),
-   ([25, 392, 8227, 16468], core10, [inner 1, inner 2, spoke 0, root, inner 6, inner 5, inner 7, inner 8, inner 9, inner 10, inner 11, inner 12, inner 0, spoke 1, spoke 3, inner 4, inner 3, spoke 2, inner 14, inner 13]),
-   ([25, 400, 8226, 16469], core14, [inner 1, inner 10, inner 5, inner 11, spoke 1, inner 8, root, inner 6, inner 0, inner 2, spoke 0, inner 3, inner 9, inner 7, inner 12, spoke 2, inner 13, spoke 3, inner 14, inner 4]),
-   ([25, 400, 8234, 16453], core10, [inner 1, inner 2, root, spoke 0, inner 6, inner 5, inner 7, inner 8, inner 9, inner 10, inner 11, inner 12, spoke 1, inner 0, inner 3, spoke 2, spoke 3, inner 4, inner 14, inner 13]),
-   ([25, 8226, 408, 16468], core07, [inner 0, root, inner 6, inner 2, inner 10, inner 1, inner 9, inner 12, spoke 1, inner 11, inner 5, inner 7, inner 8, spoke 0, spoke 3, spoke 2, inner 3, inner 4, inner 14, inner 13]),
-   ([25, 16452, 408, 8234], core07, [inner 0, root, inner 5, inner 1, inner 9, inner 2, inner 10, inner 11, spoke 1, inner 12, inner 6, inner 8, inner 7, spoke 0, spoke 3, spoke 2, inner 4, inner 3, inner 13, inner 14]),
-   ([35, 448, 1041, 4520], core05, [inner 2, inner 0, inner 6, inner 1, inner 4, spoke 1, root, spoke 0, spoke 2, inner 11, inner 9, inner 3, inner 7, inner 14, inner 13, inner 12, inner 8, inner 10, inner 5, spoke 3]),
-   ([35, 1041, 2496, 4512], core12, [inner 2, inner 3, root, inner 0, inner 1, inner 4, spoke 0, spoke 1, inner 6, inner 9, spoke 3, inner 7, inner 13, inner 12, inner 8, spoke 2, inner 10, inner 5, inner 14, inner 11]),
-   ([69, 416, 521, 2512], core05, [inner 1, inner 0, inner 5, inner 2, inner 3, spoke 1, root, spoke 0, spoke 2, inner 12, inner 10, inner 4, inner 8, inner 13, inner 14, inner 11, inner 7, inner 9, inner 6, spoke 3]),
-   ([69, 521, 2496, 4512], core12, [inner 1, inner 4, root, inner 0, inner 2, inner 3, spoke 0, spoke 1, inner 5, inner 10, spoke 2, inner 8, inner 14, inner 11, inner 7, spoke 3, inner 9, inner 6, inner 13, inner 12]),
    ([386, 5136, 71, 523], core06, [inner 5, inner 3, inner 2, spoke 1, root, inner 8, inner 7, inner 0, spoke 0, inner 4, inner 6, inner 11, inner 10, inner 13, inner 9, inner 12, spoke 3, inner 14, spoke 2, inner 1]),
    ([386, 5136, 2059, 16391], core08, [inner 5, inner 6, spoke 1, inner 2, inner 0, inner 7, inner 9, root, inner 8, spoke 0, inner 3, inner 4, spoke 3, inner 10, inner 13, spoke 2, inner 12, inner 11, inner 1, inner 14]),
    ([388, 2568, 39, 1045], core06, [inner 6, inner 4, inner 1, spoke 1, root, inner 7, inner 8, inner 0, spoke 0, inner 3, inner 5, inner 12, inner 9, inner 14, inner 10, inner 11, spoke 3, inner 13, spoke 2, inner 2]),
@@ -112,77 +138,97 @@ def orders20_44_15_26_1 : List Record :=
    ([4113, 8195, 424, 464], core06, [inner 2, inner 5, inner 6, inner 10, inner 1, root, inner 0, spoke 0, spoke 1, inner 9, inner 11, inner 3, inner 7, inner 8, spoke 3, inner 14, inner 4, spoke 2, inner 12, inner 13]),
    ([4113, 8195, 2496, 4512], core09, [inner 2, inner 3, inner 10, inner 5, root, inner 0, inner 4, inner 1, spoke 0, spoke 1, inner 6, inner 9, spoke 3, inner 7, inner 8, spoke 2, inner 14, inner 11, inner 13, inner 12])]
 
+private theorem tuples20_44_15_26_1_0 : chunk graph15_26_1 5 3 14 0 21 tests20_44_15_26_1 =
+    (recordsBetween orders20_44_15_26_1 0 21).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_1_0 : Between (completions graph15_26_1 5 4 14)
+    (Recorded graph15_26_1 20 catalogue orders20_44_15_26_1) 0 21 :=
+  record_chunk sub20_44_15_26_1 tuples20_44_15_26_1_0 (by decide +kernel)
+
+private theorem tuples20_44_15_26_1_1 : chunk graph15_26_1 5 3 14 21 384 tests20_44_15_26_1 =
+    (recordsBetween orders20_44_15_26_1 21 384).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_1_1 : Between (completions graph15_26_1 5 4 14)
+    (Recorded graph15_26_1 20 catalogue orders20_44_15_26_1) 21 384 :=
+  record_chunk sub20_44_15_26_1 tuples20_44_15_26_1_1 (by decide +kernel)
+
+private theorem tuples20_44_15_26_1_2 : chunk graph15_26_1 5 3 14 384 416 tests20_44_15_26_1 =
+    (recordsBetween orders20_44_15_26_1 384 416).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_1_2 : Between (completions graph15_26_1 5 4 14)
+    (Recorded graph15_26_1 20 catalogue orders20_44_15_26_1) 384 416 :=
+  record_chunk sub20_44_15_26_1 tuples20_44_15_26_1_2 (by decide +kernel)
+
+private theorem tuples20_44_15_26_1_3 : chunk graph15_26_1 5 3 14 416 0 tests20_44_15_26_1 =
+    (recordsBetween orders20_44_15_26_1 416 0).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_1_3 : Between (completions graph15_26_1 5 4 14)
+    (Recorded graph15_26_1 20 catalogue orders20_44_15_26_1) 416 0 :=
+  record_chunk sub20_44_15_26_1 tuples20_44_15_26_1_3 (by decide +kernel)
+
 theorem check20_44_15_26_1 : coversCuts graph15_26_1 5 4 14 20 catalogue orders20_44_15_26_1 = true :=
-  by decide +kernel
+  coversCuts_of_between
+    (Between.join (Between.join slice20_44_15_26_1_0
+    slice20_44_15_26_1_1)
+    (Between.join slice20_44_15_26_1_2
+    slice20_44_15_26_1_3))
+
+def tests20_44_15_26_2 : List (ℕ × ℕ) := [(648, 3), (2688, 3), (16648, 3), (704, 3)]
+
+private theorem sub20_44_15_26_2 : validTests graph15_26_2 tests20_44_15_26_2 = true := by decide +kernel
 
 def orders20_44_15_26_2 : List Record :=
-  [([5, 8226, 705, 8530], core03, [spoke 0, inner 3, inner 12, inner 5, spoke 1, inner 1, inner 11, inner 2, root, inner 0, inner 4, inner 10, inner 9, inner 8, spoke 2, inner 7, inner 14, inner 6, inner 13, spoke 3]),
-   ([5, 705, 8514, 10274], core01, [spoke 0, inner 3, inner 4, inner 12, inner 1, inner 5, root, inner 2, inner 10, inner 0, inner 8, spoke 2, inner 9, spoke 1, inner 7, inner 6, spoke 3, inner 11, inner 14, inner 13]),
-   ([6, 4129, 706, 4433], core03, [spoke 0, inner 3, inner 13, inner 5, spoke 1, inner 0, inner 11, inner 2, root, inner 1, inner 4, inner 10, inner 9, inner 8, spoke 2, inner 7, inner 14, inner 6, inner 12, spoke 3]),
+  [([5, 705, 8514, 10274], core01, [spoke 0, inner 3, inner 4, inner 12, inner 1, inner 5, root, inner 2, inner 10, inner 0, inner 8, spoke 2, inner 9, spoke 1, inner 7, inner 6, spoke 3, inner 11, inner 14, inner 13]),
+   ([5, 8226, 705, 8530], core03, [spoke 0, inner 3, inner 12, inner 5, spoke 1, inner 1, inner 11, inner 2, root, inner 0, inner 4, inner 10, inner 9, inner 8, spoke 2, inner 7, inner 14, inner 6, inner 13, spoke 3]),
    ([6, 706, 4417, 6177], core01, [spoke 0, inner 3, inner 4, inner 13, inner 0, inner 5, root, inner 2, inner 10, inner 1, inner 8, spoke 2, inner 9, spoke 1, inner 7, inner 6, spoke 3, inner 11, inner 14, inner 12]),
-   ([9, 8226, 3089, 8530], core03, [spoke 0, inner 2, inner 5, inner 12, inner 1, spoke 1, inner 7, inner 3, inner 0, root, inner 9, inner 6, inner 4, inner 14, spoke 2, inner 11, inner 8, inner 10, spoke 3, inner 13]),
-   ([9, 8258, 3089, 10278], core07, [spoke 0, inner 4, inner 7, inner 12, spoke 1, inner 6, inner 1, inner 2, inner 5, inner 9, inner 8, root, inner 0, inner 3, inner 14, spoke 2, inner 10, inner 11, inner 13, spoke 3]),
+   ([6, 4129, 706, 4433], core03, [spoke 0, inner 3, inner 13, inner 5, spoke 1, inner 0, inner 11, inner 2, root, inner 1, inner 4, inner 10, inner 9, inner 8, spoke 2, inner 7, inner 14, inner 6, inner 12, spoke 3]),
    ([9, 3089, 8230, 8274], core05, [spoke 0, inner 7, inner 1, inner 6, inner 5, inner 12, inner 9, inner 2, inner 8, root, inner 3, inner 0, inner 14, spoke 1, inner 4, spoke 3, inner 10, inner 11, spoke 2, inner 13]),
    ([9, 3089, 8514, 10274], core04, [inner 2, spoke 0, inner 5, inner 12, inner 1, inner 4, root, inner 7, inner 0, inner 3, inner 6, inner 9, inner 14, spoke 3, inner 8, inner 10, spoke 2, spoke 1, inner 13, inner 11]),
-   ([10, 4129, 3090, 4433], core03, [spoke 0, inner 2, inner 5, inner 13, inner 0, spoke 1, inner 7, inner 3, inner 1, root, inner 9, inner 6, inner 4, inner 14, spoke 2, inner 11, inner 8, inner 10, spoke 3, inner 12]),
-   ([10, 4161, 3090, 6181], core07, [spoke 0, inner 4, inner 7, inner 13, spoke 1, inner 6, inner 0, inner 2, inner 5, inner 9, inner 8, root, inner 1, inner 3, inner 14, spoke 2, inner 10, inner 11, inner 12, spoke 3]),
+   ([9, 8226, 3089, 8530], core03, [spoke 0, inner 2, inner 5, inner 12, inner 1, spoke 1, inner 7, inner 3, inner 0, root, inner 9, inner 6, inner 4, inner 14, spoke 2, inner 11, inner 8, inner 10, spoke 3, inner 13]),
+   ([9, 8258, 3089, 10278], core07, [spoke 0, inner 4, inner 7, inner 12, spoke 1, inner 6, inner 1, inner 2, inner 5, inner 9, inner 8, root, inner 0, inner 3, inner 14, spoke 2, inner 10, inner 11, inner 13, spoke 3]),
    ([10, 3090, 4133, 4177], core05, [spoke 0, inner 7, inner 0, inner 6, inner 5, inner 13, inner 9, inner 2, inner 8, root, inner 3, inner 1, inner 14, spoke 1, inner 4, spoke 3, inner 10, inner 11, spoke 2, inner 12]),
    ([10, 3090, 4417, 6177], core04, [inner 2, spoke 0, inner 5, inner 13, inner 0, inner 4, root, inner 7, inner 1, inner 3, inner 6, inner 9, inner 14, spoke 3, inner 8, inner 10, spoke 2, spoke 1, inner 12, inner 11]),
+   ([10, 4129, 3090, 4433], core03, [spoke 0, inner 2, inner 5, inner 13, inner 0, spoke 1, inner 7, inner 3, inner 1, root, inner 9, inner 6, inner 4, inner 14, spoke 2, inner 11, inner 8, inner 10, spoke 3, inner 12]),
+   ([10, 4161, 3090, 6181], core07, [spoke 0, inner 4, inner 7, inner 13, spoke 1, inner 6, inner 0, inner 2, inner 5, inner 9, inner 8, root, inner 1, inner 3, inner 14, spoke 2, inner 10, inner 11, inner 12, spoke 3]),
+   ([13, 704, 3092, 8206], core01, [inner 5, inner 0, inner 1, root, spoke 1, inner 12, inner 8, inner 4, spoke 0, inner 6, inner 10, inner 7, spoke 2, inner 11, inner 3, inner 14, inner 9, inner 13, spoke 3, inner 2]),
+   ([13, 704, 8198, 3093], core03, [inner 1, inner 5, inner 3, spoke 1, root, spoke 0, inner 8, inner 12, spoke 2, inner 0, inner 6, inner 4, inner 10, inner 7, inner 13, inner 14, inner 11, inner 9, spoke 3, inner 2]),
+   ([13, 3088, 712, 8206], core00, [inner 5, inner 0, inner 1, root, spoke 1, inner 12, inner 6, inner 8, spoke 0, inner 4, inner 7, inner 10, spoke 2, inner 14, inner 2, inner 9, inner 11, inner 13, spoke 3, inner 3]),
+   ([13, 3088, 8202, 713], core03, [inner 1, inner 5, spoke 1, inner 2, spoke 0, root, inner 8, inner 12, inner 0, spoke 2, inner 6, inner 4, inner 10, inner 7, inner 13, inner 14, inner 11, inner 9, inner 3, spoke 3]),
+   ([13, 8198, 712, 3089], core02, [inner 1, inner 5, spoke 0, root, inner 4, inner 6, inner 8, inner 12, inner 0, spoke 1, inner 7, inner 10, inner 13, inner 9, inner 11, inner 14, spoke 2, inner 3, inner 2, spoke 3]),
+   ([13, 8202, 705, 3092], core02, [inner 1, inner 5, root, spoke 0, inner 4, inner 6, inner 8, inner 12, spoke 1, inner 0, inner 7, inner 10, inner 13, inner 9, inner 11, inner 14, inner 2, spoke 3, spoke 2, inner 3]),
+   ([14, 704, 3092, 4109], core01, [inner 5, inner 1, inner 0, root, spoke 1, inner 13, inner 8, inner 4, spoke 0, inner 6, inner 10, inner 7, spoke 2, inner 11, inner 3, inner 14, inner 9, inner 12, spoke 3, inner 2]),
+   ([14, 704, 4101, 3094], core03, [inner 0, inner 5, inner 3, spoke 1, root, spoke 0, inner 8, inner 13, spoke 2, inner 1, inner 6, inner 4, inner 10, inner 7, inner 12, inner 14, inner 11, inner 9, spoke 3, inner 2]),
+   ([14, 3088, 712, 4109], core00, [inner 5, inner 1, inner 0, root, spoke 1, inner 13, inner 6, inner 8, spoke 0, inner 4, inner 7, inner 10, spoke 2, inner 14, inner 2, inner 9, inner 11, inner 12, spoke 3, inner 3]),
+   ([14, 3088, 4105, 714], core03, [inner 0, inner 5, spoke 1, inner 2, spoke 0, root, inner 8, inner 13, inner 1, spoke 2, inner 6, inner 4, inner 10, inner 7, inner 12, inner 14, inner 11, inner 9, inner 3, spoke 3]),
+   ([14, 4101, 712, 3090], core02, [inner 0, inner 5, spoke 0, root, inner 4, inner 6, inner 8, inner 13, inner 1, spoke 1, inner 7, inner 10, inner 12, inner 9, inner 11, inner 14, spoke 2, inner 3, inner 2, spoke 3]),
+   ([14, 4105, 706, 3092], core02, [inner 0, inner 5, root, spoke 0, inner 4, inner 6, inner 8, inner 13, spoke 1, inner 1, inner 7, inner 10, inner 12, inner 9, inner 11, inner 14, inner 2, spoke 3, spoke 2, inner 3]),
    ([17, 8258, 16425, 10278], core07, [spoke 0, inner 3, inner 8, inner 6, inner 1, inner 12, spoke 1, inner 9, inner 10, inner 2, inner 7, inner 0, root, inner 4, inner 11, spoke 2, inner 5, inner 14, spoke 3, inner 13]),
    ([17, 8514, 10274, 16425], core03, [inner 2, spoke 0, inner 3, inner 1, inner 12, inner 10, root, inner 6, inner 9, inner 7, inner 0, inner 4, inner 11, spoke 2, inner 8, inner 5, spoke 3, spoke 1, inner 14, inner 13]),
    ([18, 4161, 16426, 6181], core07, [spoke 0, inner 3, inner 8, inner 6, inner 0, inner 13, spoke 1, inner 9, inner 10, inner 2, inner 7, inner 1, root, inner 4, inner 11, spoke 2, inner 5, inner 14, spoke 3, inner 12]),
    ([18, 4417, 6177, 16426], core03, [inner 2, spoke 0, inner 3, inner 0, inner 13, inner 10, root, inner 6, inner 9, inner 7, inner 1, inner 4, inner 11, spoke 2, inner 8, inner 5, spoke 3, spoke 1, inner 14, inner 12]),
-   ([4097, 14, 706, 3094], core00, [inner 5, spoke 0, inner 0, spoke 1, inner 3, inner 13, inner 6, inner 8, root, inner 4, inner 7, inner 10, inner 2, inner 14, spoke 2, inner 9, inner 11, inner 12, inner 1, spoke 3]),
-   ([4097, 14, 3090, 714], core01, [inner 5, spoke 0, inner 0, spoke 1, inner 2, inner 13, inner 8, inner 4, root, inner 6, inner 10, inner 7, inner 3, inner 11, spoke 2, inner 14, inner 9, inner 12, inner 1, spoke 3]),
-   ([4097, 22, 706, 16430], core09, [inner 0, spoke 0, inner 10, spoke 1, inner 6, inner 8, inner 4, inner 3, inner 5, inner 11, root, inner 13, inner 2, inner 7, inner 9, spoke 2, inner 12, inner 1, inner 14, spoke 3]),
-   ([4097, 22, 16426, 722], core08, [inner 0, spoke 0, inner 10, spoke 1, inner 5, inner 8, inner 2, inner 3, inner 6, inner 11, root, inner 13, inner 4, inner 7, inner 9, spoke 2, inner 12, inner 1, inner 14, spoke 3]),
-   ([4097, 46, 706, 1046], core12, [inner 0, spoke 0, inner 6, inner 8, inner 4, inner 3, inner 5, inner 11, root, inner 13, inner 2, inner 7, inner 10, spoke 3, inner 9, spoke 2, inner 14, spoke 1, inner 12, inner 1]),
-   ([4097, 270, 650, 3090], core11, [inner 0, inner 5, inner 6, spoke 0, root, inner 2, inner 4, inner 13, inner 10, spoke 2, inner 3, inner 7, inner 14, inner 9, spoke 1, spoke 3, inner 12, inner 8, inner 11, inner 1]),
-   ([4097, 278, 658, 16426], core01, [inner 6, inner 0, spoke 0, inner 10, inner 3, root, inner 5, inner 2, inner 13, inner 11, spoke 2, inner 4, inner 7, inner 8, inner 9, spoke 1, spoke 3, inner 1, inner 12, inner 14]),
-   ([4097, 706, 2070, 16398], core00, [inner 5, inner 0, spoke 0, inner 10, inner 3, root, inner 8, inner 6, inner 13, inner 4, inner 2, spoke 3, inner 7, spoke 2, inner 9, spoke 1, inner 11, inner 1, inner 12, inner 14]),
-   ([8194, 13, 705, 3093], core00, [inner 5, spoke 0, inner 1, spoke 1, inner 3, inner 12, inner 6, inner 8, root, inner 4, inner 7, inner 10, inner 2, inner 14, spoke 2, inner 9, inner 11, inner 13, inner 0, spoke 3]),
-   ([8194, 13, 3089, 713], core01, [inner 5, spoke 0, inner 1, spoke 1, inner 2, inner 12, inner 8, inner 4, root, inner 6, inner 10, inner 7, inner 3, inner 11, spoke 2, inner 14, inner 9, inner 13, inner 0, spoke 3]),
-   ([8194, 21, 705, 16429], core09, [inner 1, spoke 0, inner 10, spoke 1, inner 6, inner 8, inner 4, inner 3, inner 5, inner 11, root, inner 12, inner 2, inner 7, inner 9, spoke 2, inner 13, inner 0, inner 14, spoke 3]),
-   ([8194, 21, 16425, 721], core08, [inner 1, spoke 0, inner 10, spoke 1, inner 5, inner 8, inner 2, inner 3, inner 6, inner 11, root, inner 12, inner 4, inner 7, inner 9, spoke 2, inner 13, inner 0, inner 14, spoke 3]),
-   ([8194, 45, 705, 1045], core12, [inner 1, spoke 0, inner 6, inner 8, inner 4, inner 3, inner 5, inner 11, root, inner 12, inner 2, inner 7, inner 10, spoke 3, inner 9, spoke 2, inner 14, spoke 1, inner 13, inner 0]),
-   ([8194, 269, 649, 3089], core11, [inner 1, inner 5, inner 6, spoke 0, root, inner 2, inner 4, inner 12, inner 10, spoke 2, inner 3, inner 7, inner 14, inner 9, spoke 1, spoke 3, inner 13, inner 8, inner 11, inner 0]),
-   ([8194, 277, 657, 16425], core01, [inner 6, inner 1, spoke 0, inner 10, inner 3, root, inner 5, inner 2, inner 12, inner 11, spoke 2, inner 4, inner 7, inner 8, inner 9, spoke 1, spoke 3, inner 0, inner 13, inner 14]),
-   ([8194, 705, 2069, 16397], core00, [inner 5, inner 1, spoke 0, inner 10, inner 3, root, inner 8, inner 6, inner 12, inner 4, inner 2, spoke 3, inner 7, spoke 2, inner 9, spoke 1, inner 11, inner 0, inner 13, inner 14]),
-   ([13, 704, 8198, 3093], core03, [inner 1, inner 5, inner 3, spoke 1, root, spoke 0, inner 8, inner 12, spoke 2, inner 0, inner 6, inner 4, inner 10, inner 7, inner 13, inner 14, inner 11, inner 9, spoke 3, inner 2]),
-   ([13, 704, 3092, 8206], core01, [inner 5, inner 0, inner 1, root, spoke 1, inner 12, inner 8, inner 4, spoke 0, inner 6, inner 10, inner 7, spoke 2, inner 11, inner 3, inner 14, inner 9, inner 13, spoke 3, inner 2]),
-   ([13, 3088, 8202, 713], core03, [inner 1, inner 5, spoke 1, inner 2, spoke 0, root, inner 8, inner 12, inner 0, spoke 2, inner 6, inner 4, inner 10, inner 7, inner 13, inner 14, inner 11, inner 9, inner 3, spoke 3]),
-   ([13, 3088, 712, 8206], core00, [inner 5, inner 0, inner 1, root, spoke 1, inner 12, inner 6, inner 8, spoke 0, inner 4, inner 7, inner 10, spoke 2, inner 14, inner 2, inner 9, inner 11, inner 13, spoke 3, inner 3]),
-   ([13, 8198, 712, 3089], core02, [inner 1, inner 5, spoke 0, root, inner 4, inner 6, inner 8, inner 12, inner 0, spoke 1, inner 7, inner 10, inner 13, inner 9, inner 11, inner 14, spoke 2, inner 3, inner 2, spoke 3]),
-   ([13, 8202, 705, 3092], core02, [inner 1, inner 5, root, spoke 0, inner 4, inner 6, inner 8, inner 12, spoke 1, inner 0, inner 7, inner 10, inner 13, inner 9, inner 11, inner 14, inner 2, spoke 3, spoke 2, inner 3]),
-   ([14, 704, 4101, 3094], core03, [inner 0, inner 5, inner 3, spoke 1, root, spoke 0, inner 8, inner 13, spoke 2, inner 1, inner 6, inner 4, inner 10, inner 7, inner 12, inner 14, inner 11, inner 9, spoke 3, inner 2]),
-   ([14, 704, 3092, 4109], core01, [inner 5, inner 1, inner 0, root, spoke 1, inner 13, inner 8, inner 4, spoke 0, inner 6, inner 10, inner 7, spoke 2, inner 11, inner 3, inner 14, inner 9, inner 12, spoke 3, inner 2]),
-   ([14, 3088, 4105, 714], core03, [inner 0, inner 5, spoke 1, inner 2, spoke 0, root, inner 8, inner 13, inner 1, spoke 2, inner 6, inner 4, inner 10, inner 7, inner 12, inner 14, inner 11, inner 9, inner 3, spoke 3]),
-   ([14, 3088, 712, 4109], core00, [inner 5, inner 1, inner 0, root, spoke 1, inner 13, inner 6, inner 8, spoke 0, inner 4, inner 7, inner 10, spoke 2, inner 14, inner 2, inner 9, inner 11, inner 12, spoke 3, inner 3]),
-   ([14, 4101, 712, 3090], core02, [inner 0, inner 5, spoke 0, root, inner 4, inner 6, inner 8, inner 13, inner 1, spoke 1, inner 7, inner 10, inner 12, inner 9, inner 11, inner 14, spoke 2, inner 3, inner 2, spoke 3]),
-   ([14, 4105, 706, 3092], core02, [inner 0, inner 5, root, spoke 0, inner 4, inner 6, inner 8, inner 13, spoke 1, inner 1, inner 7, inner 10, inner 12, inner 9, inner 11, inner 14, inner 2, spoke 3, spoke 2, inner 3]),
    ([21, 704, 8198, 16429], core07, [inner 1, inner 10, inner 8, spoke 1, spoke 0, inner 4, root, inner 5, inner 3, inner 6, inner 11, inner 0, spoke 2, inner 12, inner 7, inner 13, inner 9, inner 14, inner 2, spoke 3]),
    ([21, 704, 8214, 16428], core08, [inner 0, inner 1, root, inner 10, inner 8, inner 5, inner 3, spoke 1, inner 11, inner 6, inner 12, spoke 0, inner 7, spoke 3, inner 4, inner 9, spoke 2, inner 13, inner 2, inner 14]),
    ([21, 8198, 720, 16425], core06, [inner 1, spoke 0, root, inner 10, inner 3, inner 6, inner 8, inner 5, inner 11, inner 12, inner 0, spoke 1, inner 7, inner 9, spoke 2, inner 13, inner 4, inner 2, spoke 3, inner 14]),
-   ([21, 8210, 16424, 721], core07, [inner 1, inner 10, inner 8, inner 2, root, spoke 2, spoke 0, inner 5, inner 3, inner 6, inner 11, spoke 1, inner 0, inner 12, inner 7, inner 13, inner 9, inner 14, spoke 3, inner 4]),
    ([21, 8210, 705, 16428], core06, [inner 1, root, spoke 0, inner 10, inner 3, inner 6, inner 8, inner 5, inner 11, inner 12, spoke 1, inner 0, inner 7, inner 9, inner 2, inner 13, spoke 3, spoke 2, inner 4, inner 14]),
+   ([21, 8210, 16424, 721], core07, [inner 1, inner 10, inner 8, inner 2, root, spoke 2, spoke 0, inner 5, inner 3, inner 6, inner 11, spoke 1, inner 0, inner 12, inner 7, inner 13, inner 9, inner 14, spoke 3, inner 4]),
    ([21, 16424, 720, 8214], core09, [inner 0, inner 1, root, inner 10, inner 8, inner 6, inner 3, spoke 1, inner 11, inner 5, inner 12, spoke 0, inner 7, spoke 2, inner 2, inner 9, spoke 3, inner 13, inner 4, inner 14]),
    ([22, 704, 4101, 16430], core07, [inner 0, inner 10, inner 8, spoke 1, spoke 0, inner 4, root, inner 5, inner 3, inner 6, inner 11, inner 1, spoke 2, inner 13, inner 7, inner 12, inner 9, inner 14, inner 2, spoke 3]),
    ([22, 704, 4117, 16428], core08, [inner 0, inner 1, inner 10, root, inner 5, inner 8, spoke 1, inner 3, inner 6, inner 11, spoke 0, inner 13, spoke 3, inner 7, inner 9, inner 4, inner 12, spoke 2, inner 14, inner 2]),
    ([22, 4101, 720, 16426], core06, [inner 0, spoke 0, root, inner 10, inner 3, inner 6, inner 8, inner 5, inner 11, inner 13, inner 1, spoke 1, inner 7, inner 9, spoke 2, inner 12, inner 4, inner 2, spoke 3, inner 14]),
-   ([22, 4113, 16424, 722], core07, [inner 0, inner 10, inner 8, inner 2, root, spoke 2, spoke 0, inner 5, inner 3, inner 6, inner 11, spoke 1, inner 1, inner 13, inner 7, inner 12, inner 9, inner 14, spoke 3, inner 4]),
    ([22, 4113, 706, 16428], core06, [inner 0, root, spoke 0, inner 10, inner 3, inner 6, inner 8, inner 5, inner 11, inner 13, spoke 1, inner 1, inner 7, inner 9, inner 2, inner 12, spoke 3, spoke 2, inner 4, inner 14]),
+   ([22, 4113, 16424, 722], core07, [inner 0, inner 10, inner 8, inner 2, root, spoke 2, spoke 0, inner 5, inner 3, inner 6, inner 11, spoke 1, inner 1, inner 13, inner 7, inner 12, inner 9, inner 14, spoke 3, inner 4]),
    ([22, 16424, 720, 4117], core09, [inner 0, inner 1, inner 10, root, inner 6, inner 8, spoke 1, inner 3, inner 5, inner 11, spoke 0, inner 13, spoke 2, inner 7, inner 9, inner 2, inner 12, spoke 3, inner 14, inner 4]),
    ([41, 1041, 8258, 10278], core10, [inner 6, inner 12, inner 3, inner 4, inner 7, inner 8, root, inner 0, inner 1, spoke 2, inner 9, inner 2, spoke 0, spoke 1, inner 14, inner 11, inner 10, inner 5, inner 13, spoke 3]),
    ([41, 1041, 8514, 10274], core05, [inner 2, root, inner 12, inner 4, inner 3, inner 1, inner 0, spoke 1, spoke 0, inner 7, inner 6, inner 9, spoke 3, inner 8, inner 11, inner 14, spoke 2, inner 5, inner 10, inner 13]),
    ([42, 1042, 4161, 6181], core10, [inner 6, inner 13, inner 3, inner 4, inner 7, inner 8, root, inner 1, inner 0, spoke 2, inner 9, inner 2, spoke 0, spoke 1, inner 14, inner 11, inner 10, inner 5, inner 12, spoke 3]),
    ([42, 1042, 4417, 6177], core05, [inner 2, root, inner 13, inner 4, inner 3, inner 0, inner 1, spoke 1, spoke 0, inner 7, inner 6, inner 9, spoke 3, inner 8, inner 11, inner 14, spoke 2, inner 5, inner 10, inner 12]),
    ([261, 641, 8226, 8530], core07, [inner 3, inner 12, spoke 1, inner 2, inner 5, spoke 2, inner 6, root, inner 1, spoke 0, inner 0, inner 4, inner 11, inner 10, inner 9, inner 14, inner 7, inner 13, inner 8, spoke 3]),
-   ([261, 641, 8258, 10278], core09, [inner 3, inner 4, inner 12, inner 6, spoke 0, spoke 1, spoke 2, inner 1, root, inner 0, inner 5, inner 10, inner 2, inner 9, inner 7, inner 8, inner 14, inner 11, inner 13, spoke 3]),
    ([261, 641, 8230, 8274], core06, [inner 3, inner 5, inner 6, inner 12, inner 1, spoke 0, spoke 1, root, inner 0, inner 10, inner 4, inner 11, inner 9, inner 7, inner 2, inner 14, spoke 2, inner 8, spoke 3, inner 13]),
+   ([261, 641, 8258, 10278], core09, [inner 3, inner 4, inner 12, inner 6, spoke 0, spoke 1, spoke 2, inner 1, root, inner 0, inner 5, inner 10, inner 2, inner 9, inner 7, inner 8, inner 14, inner 11, inner 13, spoke 3]),
    ([261, 641, 8514, 10274], core08, [inner 3, inner 4, inner 12, inner 6, root, spoke 1, inner 2, inner 1, spoke 0, inner 0, inner 5, inner 10, spoke 2, inner 9, inner 7, spoke 3, inner 14, inner 11, inner 13, inner 8]),
    ([262, 642, 4129, 4433], core07, [inner 3, inner 13, spoke 1, inner 2, inner 5, spoke 2, inner 6, root, inner 0, spoke 0, inner 1, inner 4, inner 11, inner 10, inner 9, inner 14, inner 7, inner 12, inner 8, spoke 3]),
-   ([262, 642, 4161, 6181], core09, [inner 3, inner 4, inner 13, inner 6, spoke 0, spoke 1, spoke 2, inner 0, root, inner 1, inner 5, inner 10, inner 2, inner 9, inner 7, inner 8, inner 14, inner 11, inner 12, spoke 3]),
    ([262, 642, 4133, 4177], core06, [inner 3, inner 5, inner 6, inner 13, inner 0, spoke 0, spoke 1, root, inner 1, inner 10, inner 4, inner 11, inner 9, inner 7, inner 2, inner 14, spoke 2, inner 8, spoke 3, inner 12]),
+   ([262, 642, 4161, 6181], core09, [inner 3, inner 4, inner 13, inner 6, spoke 0, spoke 1, spoke 2, inner 0, root, inner 1, inner 5, inner 10, inner 2, inner 9, inner 7, inner 8, inner 14, inner 11, inner 12, spoke 3]),
    ([262, 642, 4417, 6177], core08, [inner 3, inner 4, inner 13, inner 6, root, spoke 1, inner 2, inner 0, spoke 0, inner 1, inner 5, inner 10, spoke 2, inner 9, inner 7, spoke 3, inner 14, inner 11, inner 12, inner 8]),
    ([704, 4101, 46, 1046], core05, [inner 0, inner 8, root, inner 4, inner 3, spoke 0, inner 6, inner 5, inner 11, inner 1, inner 13, spoke 1, inner 7, inner 12, inner 10, spoke 3, inner 9, inner 14, spoke 2, inner 2]),
    ([704, 4101, 2070, 16398], core04, [inner 0, inner 5, inner 10, root, spoke 0, inner 3, inner 8, inner 1, inner 6, inner 4, inner 13, spoke 1, spoke 3, inner 7, inner 12, spoke 2, inner 9, inner 11, inner 2, inner 14]),
@@ -198,35 +244,163 @@ def orders20_44_15_26_2 : List Record :=
    ([2066, 16394, 4417, 6177], core07, [inner 2, inner 5, root, inner 0, inner 10, inner 3, inner 13, spoke 1, inner 4, inner 1, spoke 0, inner 7, inner 9, inner 6, spoke 3, inner 8, spoke 2, inner 11, inner 12, inner 14]),
    ([3088, 4105, 270, 650], core01, [inner 0, inner 5, inner 6, spoke 0, root, inner 2, inner 1, inner 13, inner 4, spoke 1, inner 7, spoke 3, inner 10, inner 12, inner 14, inner 9, spoke 2, inner 8, inner 11, inner 3]),
    ([3088, 8202, 269, 649], core01, [inner 1, inner 5, inner 6, spoke 0, root, inner 2, inner 0, inner 12, inner 4, spoke 1, inner 7, spoke 3, inner 10, inner 13, inner 14, inner 9, spoke 2, inner 8, inner 11, inner 3]),
+   ([4097, 14, 706, 3094], core00, [inner 5, spoke 0, inner 0, spoke 1, inner 3, inner 13, inner 6, inner 8, root, inner 4, inner 7, inner 10, inner 2, inner 14, spoke 2, inner 9, inner 11, inner 12, inner 1, spoke 3]),
+   ([4097, 14, 3090, 714], core01, [inner 5, spoke 0, inner 0, spoke 1, inner 2, inner 13, inner 8, inner 4, root, inner 6, inner 10, inner 7, inner 3, inner 11, spoke 2, inner 14, inner 9, inner 12, inner 1, spoke 3]),
+   ([4097, 22, 706, 16430], core09, [inner 0, spoke 0, inner 10, spoke 1, inner 6, inner 8, inner 4, inner 3, inner 5, inner 11, root, inner 13, inner 2, inner 7, inner 9, spoke 2, inner 12, inner 1, inner 14, spoke 3]),
+   ([4097, 22, 16426, 722], core08, [inner 0, spoke 0, inner 10, spoke 1, inner 5, inner 8, inner 2, inner 3, inner 6, inner 11, root, inner 13, inner 4, inner 7, inner 9, spoke 2, inner 12, inner 1, inner 14, spoke 3]),
+   ([4097, 46, 706, 1046], core12, [inner 0, spoke 0, inner 6, inner 8, inner 4, inner 3, inner 5, inner 11, root, inner 13, inner 2, inner 7, inner 10, spoke 3, inner 9, spoke 2, inner 14, spoke 1, inner 12, inner 1]),
+   ([4097, 270, 650, 3090], core11, [inner 0, inner 5, inner 6, spoke 0, root, inner 2, inner 4, inner 13, inner 10, spoke 2, inner 3, inner 7, inner 14, inner 9, spoke 1, spoke 3, inner 12, inner 8, inner 11, inner 1]),
+   ([4097, 278, 658, 16426], core01, [inner 6, inner 0, spoke 0, inner 10, inner 3, root, inner 5, inner 2, inner 13, inner 11, spoke 2, inner 4, inner 7, inner 8, inner 9, spoke 1, spoke 3, inner 1, inner 12, inner 14]),
+   ([4097, 706, 2070, 16398], core00, [inner 5, inner 0, spoke 0, inner 10, inner 3, root, inner 8, inner 6, inner 13, inner 4, inner 2, spoke 3, inner 7, spoke 2, inner 9, spoke 1, inner 11, inner 1, inner 12, inner 14]),
    ([4113, 16424, 278, 658], core03, [inner 6, inner 0, inner 10, root, spoke 1, inner 3, inner 1, inner 2, inner 5, inner 11, spoke 0, inner 13, inner 7, spoke 3, inner 8, inner 9, inner 12, spoke 2, inner 14, inner 4]),
+   ([8194, 13, 705, 3093], core00, [inner 5, spoke 0, inner 1, spoke 1, inner 3, inner 12, inner 6, inner 8, root, inner 4, inner 7, inner 10, inner 2, inner 14, spoke 2, inner 9, inner 11, inner 13, inner 0, spoke 3]),
+   ([8194, 13, 3089, 713], core01, [inner 5, spoke 0, inner 1, spoke 1, inner 2, inner 12, inner 8, inner 4, root, inner 6, inner 10, inner 7, inner 3, inner 11, spoke 2, inner 14, inner 9, inner 13, inner 0, spoke 3]),
+   ([8194, 21, 705, 16429], core09, [inner 1, spoke 0, inner 10, spoke 1, inner 6, inner 8, inner 4, inner 3, inner 5, inner 11, root, inner 12, inner 2, inner 7, inner 9, spoke 2, inner 13, inner 0, inner 14, spoke 3]),
+   ([8194, 21, 16425, 721], core08, [inner 1, spoke 0, inner 10, spoke 1, inner 5, inner 8, inner 2, inner 3, inner 6, inner 11, root, inner 12, inner 4, inner 7, inner 9, spoke 2, inner 13, inner 0, inner 14, spoke 3]),
+   ([8194, 45, 705, 1045], core12, [inner 1, spoke 0, inner 6, inner 8, inner 4, inner 3, inner 5, inner 11, root, inner 12, inner 2, inner 7, inner 10, spoke 3, inner 9, spoke 2, inner 14, spoke 1, inner 13, inner 0]),
+   ([8194, 269, 649, 3089], core11, [inner 1, inner 5, inner 6, spoke 0, root, inner 2, inner 4, inner 12, inner 10, spoke 2, inner 3, inner 7, inner 14, inner 9, spoke 1, spoke 3, inner 13, inner 8, inner 11, inner 0]),
+   ([8194, 277, 657, 16425], core01, [inner 6, inner 1, spoke 0, inner 10, inner 3, root, inner 5, inner 2, inner 12, inner 11, spoke 2, inner 4, inner 7, inner 8, inner 9, spoke 1, spoke 3, inner 0, inner 13, inner 14]),
+   ([8194, 705, 2069, 16397], core00, [inner 5, inner 1, spoke 0, inner 10, inner 3, root, inner 8, inner 6, inner 12, inner 4, inner 2, spoke 3, inner 7, spoke 2, inner 9, spoke 1, inner 11, inner 0, inner 13, inner 14]),
    ([8210, 16424, 277, 657], core03, [inner 6, inner 1, inner 10, root, spoke 1, inner 3, inner 0, inner 2, inner 5, inner 11, spoke 0, inner 12, inner 7, spoke 3, inner 8, inner 9, inner 13, spoke 2, inner 14, inner 4])]
 
+private theorem tuples20_44_15_26_2_0 : chunk graph15_26_2 5 3 14 0 17 tests20_44_15_26_2 =
+    (recordsBetween orders20_44_15_26_2 0 17).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_2_0 : Between (completions graph15_26_2 5 4 14)
+    (Recorded graph15_26_2 20 catalogue orders20_44_15_26_2) 0 17 :=
+  record_chunk sub20_44_15_26_2 tuples20_44_15_26_2_0 (by decide +kernel)
+
+private theorem tuples20_44_15_26_2_1 : chunk graph15_26_2 5 3 14 17 262 tests20_44_15_26_2 =
+    (recordsBetween orders20_44_15_26_2 17 262).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_2_1 : Between (completions graph15_26_2 5 4 14)
+    (Recorded graph15_26_2 20 catalogue orders20_44_15_26_2) 17 262 :=
+  record_chunk sub20_44_15_26_2 tuples20_44_15_26_2_1 (by decide +kernel)
+
+private theorem tuples20_44_15_26_2_2 : chunk graph15_26_2 5 3 14 262 4097 tests20_44_15_26_2 =
+    (recordsBetween orders20_44_15_26_2 262 4097).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_2_2 : Between (completions graph15_26_2 5 4 14)
+    (Recorded graph15_26_2 20 catalogue orders20_44_15_26_2) 262 4097 :=
+  record_chunk sub20_44_15_26_2 tuples20_44_15_26_2_2 (by decide +kernel)
+
+private theorem tuples20_44_15_26_2_3 : chunk graph15_26_2 5 3 14 4097 0 tests20_44_15_26_2 =
+    (recordsBetween orders20_44_15_26_2 4097 0).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_2_3 : Between (completions graph15_26_2 5 4 14)
+    (Recorded graph15_26_2 20 catalogue orders20_44_15_26_2) 4097 0 :=
+  record_chunk sub20_44_15_26_2 tuples20_44_15_26_2_3 (by decide +kernel)
+
 theorem check20_44_15_26_2 : coversCuts graph15_26_2 5 4 14 20 catalogue orders20_44_15_26_2 = true :=
-  by decide +kernel
+  coversCuts_of_between
+    (Between.join (Between.join slice20_44_15_26_2_0
+    slice20_44_15_26_2_1)
+    (Between.join slice20_44_15_26_2_2
+    slice20_44_15_26_2_3))
+
+def tests20_44_15_26_3 : List (ℕ × ℕ) := []
+
+private theorem sub20_44_15_26_3 : validTests graph15_26_3 tests20_44_15_26_3 = true := by decide +kernel
 
 def orders20_44_15_26_3 : List Record :=
   []
 
+private theorem tuples20_44_15_26_3_0 : chunk graph15_26_3 5 3 14 0 4192 tests20_44_15_26_3 =
+    (recordsBetween orders20_44_15_26_3 0 4192).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_3_0 : Between (completions graph15_26_3 5 4 14)
+    (Recorded graph15_26_3 20 catalogue orders20_44_15_26_3) 0 4192 :=
+  record_chunk sub20_44_15_26_3 tuples20_44_15_26_3_0 (by decide +kernel)
+
+private theorem tuples20_44_15_26_3_1 : chunk graph15_26_3 5 3 14 4192 0 tests20_44_15_26_3 =
+    (recordsBetween orders20_44_15_26_3 4192 0).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_3_1 : Between (completions graph15_26_3 5 4 14)
+    (Recorded graph15_26_3 20 catalogue orders20_44_15_26_3) 4192 0 :=
+  record_chunk sub20_44_15_26_3 tuples20_44_15_26_3_1 (by decide +kernel)
+
 theorem check20_44_15_26_3 : coversCuts graph15_26_3 5 4 14 20 catalogue orders20_44_15_26_3 = true :=
-  by decide +kernel
+  coversCuts_of_between
+    (Between.join slice20_44_15_26_3_0
+    slice20_44_15_26_3_1)
+
+def tests20_44_15_26_4 : List (ℕ × ℕ) := [(13328, 4)]
+
+private theorem sub20_44_15_26_4 : validTests graph15_26_4 tests20_44_15_26_4 = true := by decide +kernel
 
 def orders20_44_15_26_4 : List Record :=
   []
 
+private theorem tuples20_44_15_26_4_0 : chunk graph15_26_4 5 3 14 0 4105 tests20_44_15_26_4 =
+    (recordsBetween orders20_44_15_26_4 0 4105).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_4_0 : Between (completions graph15_26_4 5 4 14)
+    (Recorded graph15_26_4 20 catalogue orders20_44_15_26_4) 0 4105 :=
+  record_chunk sub20_44_15_26_4 tuples20_44_15_26_4_0 (by decide +kernel)
+
+private theorem tuples20_44_15_26_4_1 : chunk graph15_26_4 5 3 14 4105 0 tests20_44_15_26_4 =
+    (recordsBetween orders20_44_15_26_4 4105 0).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_4_1 : Between (completions graph15_26_4 5 4 14)
+    (Recorded graph15_26_4 20 catalogue orders20_44_15_26_4) 4105 0 :=
+  record_chunk sub20_44_15_26_4 tuples20_44_15_26_4_1 (by decide +kernel)
+
 theorem check20_44_15_26_4 : coversCuts graph15_26_4 5 4 14 20 catalogue orders20_44_15_26_4 = true :=
-  by decide +kernel
+  coversCuts_of_between
+    (Between.join slice20_44_15_26_4_0
+    slice20_44_15_26_4_1)
+
+def tests20_44_15_26_5 : List (ℕ × ℕ) := []
+
+private theorem sub20_44_15_26_5 : validTests graph15_26_5 tests20_44_15_26_5 = true := by decide +kernel
 
 def orders20_44_15_26_5 : List Record :=
   []
 
+private theorem tuples20_44_15_26_5_0 : chunk graph15_26_5 5 3 14 0 4416 tests20_44_15_26_5 =
+    (recordsBetween orders20_44_15_26_5 0 4416).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_5_0 : Between (completions graph15_26_5 5 4 14)
+    (Recorded graph15_26_5 20 catalogue orders20_44_15_26_5) 0 4416 :=
+  record_chunk sub20_44_15_26_5 tuples20_44_15_26_5_0 (by decide +kernel)
+
+private theorem tuples20_44_15_26_5_1 : chunk graph15_26_5 5 3 14 4416 0 tests20_44_15_26_5 =
+    (recordsBetween orders20_44_15_26_5 4416 0).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_5_1 : Between (completions graph15_26_5 5 4 14)
+    (Recorded graph15_26_5 20 catalogue orders20_44_15_26_5) 4416 0 :=
+  record_chunk sub20_44_15_26_5 tuples20_44_15_26_5_1 (by decide +kernel)
+
 theorem check20_44_15_26_5 : coversCuts graph15_26_5 5 4 14 20 catalogue orders20_44_15_26_5 = true :=
-  by decide +kernel
+  coversCuts_of_between
+    (Between.join slice20_44_15_26_5_0
+    slice20_44_15_26_5_1)
+
+def tests20_44_15_26_6 : List (ℕ × ℕ) := []
+
+private theorem sub20_44_15_26_6 : validTests graph15_26_6 tests20_44_15_26_6 = true := by decide +kernel
 
 def orders20_44_15_26_6 : List Record :=
   []
 
+private theorem tuples20_44_15_26_6_0 : chunk graph15_26_6 5 3 14 0 4176 tests20_44_15_26_6 =
+    (recordsBetween orders20_44_15_26_6 0 4176).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_6_0 : Between (completions graph15_26_6 5 4 14)
+    (Recorded graph15_26_6 20 catalogue orders20_44_15_26_6) 0 4176 :=
+  record_chunk sub20_44_15_26_6 tuples20_44_15_26_6_0 (by decide +kernel)
+
+private theorem tuples20_44_15_26_6_1 : chunk graph15_26_6 5 3 14 4176 0 tests20_44_15_26_6 =
+    (recordsBetween orders20_44_15_26_6 4176 0).map Prod.fst := by decide +kernel
+
+private theorem slice20_44_15_26_6_1 : Between (completions graph15_26_6 5 4 14)
+    (Recorded graph15_26_6 20 catalogue orders20_44_15_26_6) 4176 0 :=
+  record_chunk sub20_44_15_26_6 tuples20_44_15_26_6_1 (by decide +kernel)
+
 theorem check20_44_15_26_6 : coversCuts graph15_26_6 5 4 14 20 catalogue orders20_44_15_26_6 = true :=
-  by decide +kernel
+  coversCuts_of_between
+    (Between.join slice20_44_15_26_6_0
+    slice20_44_15_26_6_1)
 
 theorem checked20_44_15_26 : Checked group15_26 5 4 14 20 catalogue :=
   Checked.cons check20_44_15_26_0 (Checked.cons check20_44_15_26_1 (Checked.cons check20_44_15_26_2 (Checked.cons check20_44_15_26_3 (Checked.cons check20_44_15_26_4 (Checked.cons check20_44_15_26_5 (Checked.cons check20_44_15_26_6 (Checked.nil)))))))

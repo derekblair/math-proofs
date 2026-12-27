@@ -113,7 +113,8 @@ def main():
         r'def ((?:tight|graph|mask)[\d_]+) : List ℕ :=\s*(\[[\d, ]+\])', sources)}
     print('module searches intervals peak_search peak_interval pair_leaves')
     for module, count in [('TightFloors', 4), ('TightRows', 4), ('TightImages', 1),
-                          ('CutTo52From14', 2), ('CutTo52From15', 7), ('Block19E37', 33)]:
+                          ('CutTo44From15', 7), ('CutTo51From15', 7), ('CutTo52From14', 2),
+                          ('CutTo52From15', 7), ('CutTo52From16', 5), ('Block19E37', 33)]:
         jobs = partitions((FAMILY/f'Ramsey{module}.lean').read_text())
         assert len(jobs) == count
         totals, intervals = [], []
@@ -125,6 +126,8 @@ def main():
             leaves += n
             survivors += passed
         print(module, len(jobs), len(intervals), max(totals), max(intervals), leaves)
+        if module.startswith('CutTo'):
+            assert max(intervals) <= (245_000 if module == 'CutTo52From14' else 200_000)
         if module == 'Block19E37':
             assert (leaves, survivors) == (135, 0)
             print('Block19E37 survivors', survivors)

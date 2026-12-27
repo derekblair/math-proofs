@@ -12,7 +12,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from cut_witnesses import split_search, witnesses
+from cut_witnesses import split_search
 from tight_chain import FAMILY, build, candidates, numbering
 from floor_extensions import FLOORS, canonical, extensions, graphs, valid
 
@@ -72,7 +72,6 @@ def branch(lines, base, k, n, e, q, c, target, number, special=False):
     label = f'{tag(n,e)}_{tag(q,c)}'
     checks = []
     images = set()
-    ordered = k == 6 and e >= 51
     leaves = total = 0
     for j, (g, name) in enumerate(smaller.items()):
         records, full = {}, set()
@@ -96,19 +95,12 @@ def branch(lines, base, k, n, e, q, c, target, number, special=False):
         cert = f'orders{label}_{j}'
         ck = f'check{label}_{j}'
         checks.append(ck)
-        proof = '  by decide +kernel'
-        entries = records.values()
-        if e == 52 and q in (14, 15):
-            assert ordered and group == 'catalogue'
+        if group == 'catalogue':
             parts, proof = split_search(g, name, k-1, d, t, f'{label}_{j}', records=records, n=n)
             lines.extend(parts)
         else:
-            if ordered:
-                tests = witnesses(g, k-1, d, t, records)
-                entries = [records[x] for x in sorted(records)]
-                lines.extend([f'def tests{label}_{j} : List (ℕ × ℕ) := {tests}', ''])
-                proof = f'  by apply coversCuts_of_screen tests{label}_{j} <;> decide +kernel'
-            lines.extend([f'def {cert} : List Record :=', '  ['+',\n   '.join(entries)+']', ''])
+            proof = '  by decide +kernel'
+            lines.extend([f'def {cert} : List Record :=', '  ['+',\n   '.join(records.values())+']', ''])
         lines.extend([f'theorem {ck} : coversCuts {name} {k-1} {d} {t} {n} {group} {cert} = true :=',
                       proof, ''])
     proof = 'Checked.nil'
@@ -202,8 +194,7 @@ def main():
     seen = set()
     for n, e, q, c, expected in FINAL:
         lines = header('CutFive', 'RowCatalogue')
-        if e >= 51:
-            lines.extend(['set_option Elab.async false', ''])
+        lines.extend(['set_option Elab.async false', ''])
         num, images = branch(lines, groups[q, c], 6, n, e, q, c, ('catalogue', catalogue),
                              known.get((q, c)), special=q == 14)
         assert num == expected

@@ -43,6 +43,7 @@ def check(module, graphs):
         r'def codes([\d_]+) : List ℕ :=\s*(\[[^\]]*\])', text)}
     jobs = defaultdict(list)
     slices = defaultdict(list)
+    records = {}
     for tag, i, g, k, d, t, goal, lo, hi in re.findall(
             r'private theorem slice(\w+)_(\d+) : Between \(completions (\w+) (\d+) (\d+) (\d+)\)'
             r'\s+\(([^)]*)\) (\d+) (\d+) :=', text):
@@ -54,7 +55,8 @@ def check(module, graphs):
             sizes[tag] = 0
         else:
             assert goal.endswith(' catalogue orders'+tag)
-            assert f'chunk {g} {k} {int(d)-1} {t} {lo} {hi} tests{tag} =' in text
+            assert (f'tuples{tag}_{i} : chunk {g} {k} {int(d)-1} {t} {lo} {hi} tests{tag} =\n'
+                    f'    (recordsBetween orders{tag} {lo} {hi}).map Prod.fst') in text
             assert f'record_chunk sub{tag} tuples{tag}_{i} ' in text
         slices[tag].append((int(lo), int(hi), tag))
         jobs[g, k, d, t].append(slices[tag][-1])
@@ -66,7 +68,9 @@ def check(module, graphs):
         if tag not in slices:
             jobs[g, k, d, t].append((0, 0, tag))
         raw = text.split(f'def orders{tag} ', 1)[1].split('\n\n', 1)[0]
-        sizes[tag] = raw.count('([')
+        records[tag] = [tuple(literal_eval(xs)) for xs in re.findall(r'\((\[[\d, ]+\]),', raw)]
+        sizes[tag] = len(records[tag])
+        assert sizes[tag] == raw.count('([')
     assert set(hints) == set(sizes) == {tag for parts in jobs.values() for _, _, tag in parts}
     counts, kept = [], []
     for (g, k, d, t), parts in jobs.items():
@@ -86,6 +90,9 @@ def check(module, graphs):
                     passed.append(xs)
                 end += 1
             kept.append(len(passed)-before)
+            if tag in records:
+                assert passed[before:] == [xs for xs in records[tag]
+                                           if lo <= xs[0] and (not hi or xs[0] < hi)]
             if tag not in slices:
                 assert kept[-1] == sizes[tag], tag
             counts.append(end-start)
@@ -108,7 +115,7 @@ def main():
         r'def ((?:tight|graph|mask)[\d_]+) : List ℕ :=\s*(\[[\d, ]+\])', sources)}
     print('module searches intervals candidates peak numberings peak witnesses')
     for module in ('TightFloors', 'TightRows', 'TightImages',
-                   'CutTo51From15', 'CutTo52From14', 'CutTo52From15', 'CutTo52From16',
+                   'CutTo44From15', 'CutTo51From15', 'CutTo52From14', 'CutTo52From15', 'CutTo52From16',
                    'PackFourteen', 'PackFifteen', 'PackTwenty', 'PackNineteen'):
         check(module, graphs)
 

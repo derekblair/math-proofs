@@ -116,11 +116,12 @@ def main():
     certs = dict(re.findall(r'def (orders[\d_]+) : List [^\n]+ :=\n  (.*?)\n\n', text, re.S))
     tests = {s: literal_eval(ns) for s, ns in re.findall(
         r'def tests([\d_]+) : List \(ℕ × ℕ\) := (\[.*?\])', text)}
-    assert len(tests) == 22
     jobs = [(g, k, d, t, None, target, cert) for g, k, d, t, target, cert in re.findall(
         r': certifies (\S+) (\d+) (\d+) (\d+) (\w+) (\w+) = true', text)]
     jobs += re.findall(r': coversCuts (\w+) (\d+) (\d+) (\d+) (\d+) (\w+) (\w+) = true', text)
     assert len(certs) == len(jobs) and set(certs) == {job[-1] for job in jobs}
+    assert set(tests) == {cert.removeprefix('orders') for *_, group, cert in jobs
+                          if group == 'catalogue'}
     jobs += [(g, k, d, t, None, None, None) for g, k, d, t in re.findall(
         r': completions (\w+) (\d+) (\d+) (\d+) = \[\]', text)]
     counts, images, empty = Counter(), set(), 0
@@ -138,8 +139,7 @@ def main():
         if tag in tests:
             assert [numbers(r[0]) for r in records] == sorted(found)
             assert set(tests[tag]) <= {(x, x.bit_count()) for x in induced(g)[1]}
-            assert (f'apply coversCuts_of_screen tests{tag} ' in text or
-                    f'record_chunk sub{tag} tuples{tag}_0 ' in text)
+            assert f'record_chunk sub{tag} tuples{tag}_0 ' in text
         for row, target, slots in records:
             if n is None:
                 assert not target
