@@ -22,7 +22,7 @@ private theorem fold_targets (x a : Fin n) (ys : List (Fin n)) (r : Bin n) :
   | nil => rfl
   | cons y ys ih => rw [List.map_cons,List.foldr_cons,List.foldr_cons,ih]
 
-private theorem fold_sources (x : Fin n) (f : Fin n → List (Fin n)) (xs : List (Fin n))
+theorem fold_sources (x : Fin n) (f : Fin n → List (Fin n)) (xs : List (Fin n))
     (r : Bin n) :
     xs.foldr (fun a s => (f a).foldr (fun y => visit x (a,y)) s) r =
       (expand f xs).foldr (visit x) r := by
