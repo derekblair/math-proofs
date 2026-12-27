@@ -1849,6 +1849,9 @@ example (M : CostModel) (P Q : WeightedCNF.Problem)
 
 end WeightedCountingChecks
 
+section ThinSourceChecks
+open HasseJump.Thin
+
 #check HasseJump.Thin.Palette.Tests
 #check HasseJump.Thin.Palette.Accepts
 #check HasseJump.Thin.Palette.decode
@@ -2072,6 +2075,33 @@ end WeightedCountingChecks
 #print axioms HasseJump.Thin.ThreeSAT.machine_eth
 #print axioms HasseJump.Thin.ThreeSAT.thin_lower
 #print axioms HasseJump.Thin.ThreeSAT.lower
+
+example (x : ThreeSAT.Input) :
+    ((SAT.batch x.val).map Grid.answer).any id = ThreeSAT.answer x :=
+  (SAT.batch_correct x.val).trans (ThreeSAT.answer_eq x).symm
+
+example (M : CostModel) (h : ThreeSAT.ETH M) :
+    ¬ SixCycle.BinaryTime M Grid.answer Grid.size Grid.q :=
+  ThreeSAT.thin_lower h
+
+example (h : ThreeSAT.ETH treeModel) :
+    WidthExcluded treeModel id vertexCount treeParam :=
+  (ThreeSAT.lower h).2.2.1
+
+#eval show IO Unit from do
+  let ts := [[1,0],[0,1],[3,2]]
+  let raw := (Palette.job 2 1 ts 1).raw
+  unless raw == (2,5,[[1,1],[2,2],[1,0],[0,1],[0,2]]) && Palette.table 2 1 ts 1 == raw do
+    throw (IO.userError "cuts, compulsory columns or clamping")
+  unless SAT.bits 0 == 1 && SAT.bits 3 == 1 && SAT.bits 4 == 2 && SAT.bits 32 == 3 &&
+      SAT.calls 1 == 371293 do throw (IO.userError "first sufficient capacity")
+  unless SAT.request 1 1 [(0,1)] 3 == 1 && SAT.request 1 1 [(0,1)] 4 == 0 &&
+      SAT.request 1 1 [(0,1),(0,0)] 1 == 2 && Palette.link 0 1 1 3 == 0 &&
+      Palette.link 0 1 1 1 == 0 && Palette.link 0 1 1 4 == 2 do
+    throw (IO.userError "same block at different positions")
+  IO.println "thin profiles, block boundaries, signed literals and copy consistency"
+
+end ThinSourceChecks
 
 section ModulatorChecks
 open HasseJump.Modulator
