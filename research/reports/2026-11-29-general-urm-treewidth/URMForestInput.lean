@@ -1,4 +1,5 @@
 import URMStreamTree
+import URMStreamLink
 import URMAllocationBudget
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
@@ -7,7 +8,8 @@ open URMTreewidth Linker Linker.Producer Sequential
 /-- Keep the producer's original counters inside. The outer counters
 include stack and table traffic, stream traffic and the control
 tests for finding, comparing and inserting rows and generating codes.
-Run the composed script writer once and charge its writes here. -/
+Run the composed script writer once. Charge both its writes and
+the linker's reads inside, and the linker's framing tests outside. -/
 def slotted (t B N q m k : ℕ) (xs : List Bool) : Tally (Readout (Prepared m)) :=
   let n := Nat.log 2 m + 1 + B
   let c := readOutline t k N xs
@@ -15,22 +17,37 @@ def slotted (t B N q m k : ℕ) (xs : List Bool) : Tally (Readout (Prepared m)) 
   let g := d.value.value.length - m
   let a := Stream.produce n m c.value
   let w := a.value.script []
-  let z := Template.consume t N g m (pairs c.value) d.value.value w.1
+  let z := Stream.link t N g m (pairs c.value) d.value.value w.1
   let result : Prepared m :=
-    ⟨z.value,g,a.value.gates+d.value.gates,w.2+z.reads,a.value.visits⟩
-  ⟨⟨result,d.rest,c.reads+d.reads⟩,a.gates,a.traffic,a.control⟩
+    ⟨z.out.value,g,a.value.gates+d.value.gates,w.2+z.out.reads,a.value.visits⟩
+  ⟨⟨result,d.rest,c.reads+d.reads⟩,a.gates,a.traffic,a.control+z.tests⟩
 
 theorem slotted_eq (t B N q m k : ℕ) (xs : List Bool) :
     (slotted t B N q m k xs).value = Producer.readAt t B N q m k xs := by
-  simp only [slotted,Stream.produce_eq,Stream.reference,Stream.literal,
+  simp only [slotted,Stream.link_eq,Stream.produce_eq,Stream.reference,Stream.literal,
     build_eq,storedResult,Producer.readAt]
+
+/-- Only the control allowance increases. Each framing decision
+uses a bit already charged to the linker, including on short input. -/
+def InputBudget {m : ℕ} (b slots : ℕ) (p : Prepared m) (gates traffic control : ℕ) :=
+  gates ≤ p.visits * visitLimit b ∧
+  traffic ≤ p.visits * CodeGen.trafficLimit b + slots * TableTape.transfers b ∧
+  control ≤ p.visits * 7 + slots * TableTape.insertTests b + p.transfers
 
 theorem slotted_bound (t B N q m k : ℕ) (xs : List Bool) :
     let z := slotted t B N q m k xs
     let tree := openTree (readOutline t k N xs).value
-    ScanBudget (t+1) (total (fun _ => 1) tree * TableTape.layerLimit (t+1))
-      z.value.value.visits z.gates z.traffic z.control :=
-  Stream.produce_bound (Nat.log 2 m + 1 + B) m (readOutline t k N xs).value
+    InputBudget (t+1) (total (fun _ => 1) tree * TableTape.layerLimit (t+1))
+      z.value.value z.gates z.traffic z.control := by
+  let n := Nat.log 2 m + 1 + B
+  let c := readOutline t k N xs
+  let d := readDense (k+1) q n c.rest
+  let a := Stream.produce n m c.value
+  let w := a.value.script []
+  let z := Stream.link t N (d.value.value.length - m) m (pairs c.value) d.value.value w.1
+  obtain ⟨gates,traffic,control⟩ := Stream.produce_bound n m c.value
+  have tests : z.tests ≤ w.2 + z.out.reads := z.small.trans (Nat.le_add_left _ _)
+  exact ⟨gates,traffic,Nat.add_le_add control tests⟩
 
 def read (t B N q m : ℕ) (xs : List Bool) : Tally (Allocation.Run m) :=
   let d := Nat.log 2 q + 1
@@ -54,8 +71,8 @@ def decoded (t N d : ℕ) (xs : List Bool) :=
 theorem read_bound (t B N q m : ℕ) (xs : List Bool) :
     let z := read t B N q m xs
     let tree := decoded t N (Nat.log 2 q) xs
-    ScanBudget (t+1) (total (fun _ => 1) tree * TableTape.layerLimit (t+1))
-      z.value.result.value.visits z.gates z.traffic z.control := by
+    InputBudget (t+1) (total (fun _ => 1) tree * TableTape.layerLimit (t+1))
+      z.value.result.value z.gates z.traffic z.control := by
   let d := Nat.log 2 q + 1
   let c := Allocation.readTree d N xs
   let y := Allocation.translate c.value (Allocation.blank (t+1) d)
@@ -84,8 +101,8 @@ theorem decoded_nodes (valid : td.RootValid G t) (B : ℕ) (a : Input V) (Q D : 
 
 theorem prepare_bounds (valid : td.RootValid G t) (B : ℕ) (a : Input V) (Q D : Finset (Sym2 V)) :
     let z := Forest.prepare t B td a Q D
-    ScanBudget (t+1) (td.nodeCount * TableTape.layerLimit (t+1))
-      z.value.result.value.visits z.gates z.traffic z.control := by
+    InputBudget (t+1) (td.nodeCount * TableTape.layerLimit (t+1))
+      z.value.result.value z.gates z.traffic z.control := by
   simpa only [Forest.prepare,decoded_nodes valid B a Q D] using
     read_bound t B td.nodeCount (Fintype.card V) td.introEdges.card
       (Allocation.namedInput B td a Q D)

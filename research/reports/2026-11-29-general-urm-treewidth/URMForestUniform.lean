@@ -143,6 +143,19 @@ theorem scanPrice_bound {b N visits gates : ℕ}
     unfold scanPrice tablePrice TableTape.layerLimit TableTape.nodeLimit TableTape.collectionLimit
     ring)
 
+/-- Each directional allowance already pays for the temporary tape.
+Use the other direction's transfer allowance to cover the framing
+tests when bounding one walk. No second traversal is needed. -/
+theorem transfer_reserve {m cap : ℕ} {α : Type} {x : Allocation.Run m}
+    {z : Sequential.Measured α} (h : Allocation.cost x z ≤ cap) (visits : ℕ) :
+    x.result.value.transfers ≤ visits + cap := by
+  unfold Allocation.cost Producer.walkBill Producer.initialCost at h
+  omega
+
+theorem share_reserve {a c t x s l r : ℕ} (base : a+c ≤ s) (walk : x ≤ l) (tests : t ≤ r) :
+    a+(c+t)+x ≤ s+(l+r) ∧ a+(c+t)+x ≤ s+(r+l) := by
+  constructor <;> omega
+
 /-- Add the per-node table allowance to the per-visit streams and
 control. Keep a unit per visit for the remaining unpriced work. -/
 theorem uniform_scans :
@@ -156,7 +169,7 @@ theorem uniform_scans :
       let slots := td.nodeCount * TableTape.layerLimit (t+1)
       let paid := x.gates +
         (p.visits * CodeGen.trafficLimit (t+1) + slots * TableTape.transfers (t+1)) +
-        (p.visits * 7 + slots * TableTape.insertTests (t+1))
+        (p.visits * 7 + slots * TableTape.insertTests (t+1) + p.transfers)
       let upper := ceiling k t ((Allocation.namedInput B td a Q D).length+B+2)
       (∀ i, paid + (p.visits + Allocation.cost x.value (z.unrank i)) ≤ upper) ∧
       (∀ M, paid + (p.visits + Allocation.cost x.value (z.rank M)) ≤ upper) := by
@@ -174,13 +187,14 @@ theorem uniform_scans :
   have both := (h (dims t B td)).trans (absorb k t _ _ (size_bound t B td a Q D))
   simp only [limit_eq] at both
   simp only [Forest.prepare_eq]
+  let cap := td.nodeCount * 2^attemptBits (t+1)
   constructor
   · intro i
-    exact (Nat.add_le_add extra ((Nat.add_le_add visits (lo i)).trans
-      (Nat.le_add_right _ _))).trans both
+    have spare := transfer_reserve (hi (fun _ => false)) cap
+    exact (share_reserve extra (Nat.add_le_add visits (lo i)) spare).1.trans both
   · intro M
-    exact (Nat.add_le_add extra ((Nat.add_le_add visits (hi M)).trans
-      (Nat.le_add_left _ _))).trans both
+    have spare := transfer_reserve (lo (fun _ => false)) cap
+    exact (share_reserve extra (Nat.add_le_add visits (hi M)) spare).2.trans both
 
 /-- Use all three measured totals from one preparation. Unary tables
 are scanned even when the node generates no rank codes. -/
@@ -219,5 +233,7 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.tablePrice_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanPrice_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanPrice_bound
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.transfer_reserve
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.share_reserve
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.uniform_scans
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.uniform_metered
