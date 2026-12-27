@@ -32,6 +32,134 @@ The four earlier [rank-loss findings](research/reports/2026-11-29-general-urm-tr
 remain pending bakkie verification along with `projected_mass`.
 No Lean or PDF build runs on xanthe.
 
+The findings predate repair `4f1c64c3f`. The strict lower count
+still uses all tokens before restriction to the image. The row
+counts active bag pins and every occurrence. Only the edge image
+shrinks in the entry proof. The two option maps at a join expose
+the resize and the entry. The 39 modules through rank loss and
+the larger set of 48 including class projection and pin transport
+are unchanged from the repair, with 220 and 286 axiom queries
+respectively. This is a source comparison.
+
+### Insertion width arithmetic
+
+**PARTIAL. Lean UNVERIFIED.** This draft covers one cost component
+in the fixed-position gate model. For capacity $b$ write
+$d=1+\lfloor\log_2(7b+1)\rfloor$ and $h=1+\lfloor\log_2 K_b\rfloor$.
+Each stored key has dimensions $u,v\le 3b$. The [frame bound](research/reports/2026-11-29-general-urm-treewidth/URMKeyBitsRow.lean)
+needs only these inequalities. The [fixed length](research/reports/2026-11-29-general-urm-treewidth/URMTableWordFrame.lean)
+is $k=b(2+d)+v(1+3d)$.
+
+* The [reader](research/reports/2026-11-29-general-urm-treewidth/URMTableWordLoops.lean)
+  compares and saves the first tag without counting it. It starts
+  one mutable word at $b(2+d)$ and adds $1+3d$ on each one of the
+  second tag. The partial sums fit. At zero slots the step constant
+  is unused. Adding an [all-ones bus](research/reports/2026-11-29-general-urm-treewidth/URMTableCounter.lean)
+  tests for a positive remainder by carry and decrements it in
+  the same call. A failed carry test costs an adder too.
+* A marked length $j$ costs $5h(v+k+1)=5h(j-u-2)$ extra gates.
+  The bound $\rho_b=5h(K_b-(3b+1))$ follows by extending the first
+  tag to $3b$ ones without changing $k$. On bounded frames the
+  cost equals $\rho_b$ exactly when $v=3b$. This does not require
+  a valid endpoint encoding. The [probe](research/reports/2026-11-29-general-urm-treewidth/URMTableWordProbe.lean)
+  agrees with the general reader on stored keys. Progress on
+  malformed inputs only needs the marker and a nonexpanding suffix.
+* [Insertion](research/reports/2026-11-29-general-urm-treewidth/URMTableWordSearch.lean)
+  sums these charges up to and including the first hit. The stop
+  adds none. The [shared drain](research/reports/2026-11-29-general-urm-treewidth/URMTableStack.lean)
+  consumes the same raw stack in both implementations.
+  [Collection](research/reports/2026-11-29-general-urm-treewidth/URMTableWordStack.lean)
+  gives the original ordered table and inner tally. The additional
+  [gate count](research/reports/2026-11-29-general-urm-treewidth/URMTableWordPrice.lean)
+  is at most $p\rho_b\le 2^{2A}\rho_b$ at a node with $p$ probes.
+* The [five cases](research/reports/2026-11-29-general-urm-treewidth/URMStreamWordBatch.lean)
+  identify the raw stack at each [node](research/reports/2026-11-29-general-urm-treewidth/URMStreamWordNode.lean).
+  The [traversal](research/reports/2026-11-29-general-urm-treewidth/URMStreamWordTree.lean)
+  passes the resulting tapes to the parent and counts each child
+  collection once. On any input [wordRead](research/reports/2026-11-29-general-urm-treewidth/URMForestWordInput.lean)
+  adds precisely the width gates of the decoded tree to the outer
+  gate meter. The program, suffix, other gates, transfers and
+  decisions are preserved. The [solver](research/reports/2026-11-29-general-urm-treewidth/URMForestSolver.lean)
+  and [uniform walk bounds](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  now use this reader. Only the coefficient of $D2^{2A}$ increases,
+  by $\rho_b$. Both walks retain the same form of exponent.
+
+| Pushed checkpoints | Work |
+|---|---|
+| `ef662f315` | Initial inspection |
+| `9417af2fe`, `9dcf9b190` | Ripple word, loop and frame proofs |
+| `7da0cae75`, `30feb4bf9` | Replay checks, probe and insertion refinement |
+| `6279789f3`, `1f951f243` | Stack fold, per-probe maximum and collection bound |
+| `7149e9aaf`, `229162e2b` | Tree traversal, named input, solver and uniform prices |
+| `4e6978bb0`, `75a4c12a5` | TeX, combined gate checks and both reports |
+| `8a9fa9662` | Equality case, source review and documentation |
+
+### Evidence on xanthe
+
+All 41 Python programs listed in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+exited zero in separate Python 3.14.4 processes with `-B`.
+The final [integrated replay](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py)
+also passed after adding the two outer gate totals. The driver
+itself was checked with `bash -n` only. No Lean invocation,
+installation, build or PDF rendering ran here.
+
+The [table audit](research/reports/2026-11-29-general-urm-treewidth/urm-table-scan-audit.py)
+tested 76,218 framed probes. Of these, 25,533 bounded cases ran
+the word loop for 5,285,730 width gates. The other 50,685 deliberately
+oversized frames used the general reader. A separate grid covered
+all 2,061 bounded pairs at $0\le b\le 8$, including a nonempty
+suffix. It charged 22,654,270 width gates, with 117 cases at the
+gate bound and nine at maximum length. All 23,058 individual
+insertions passed. The 370 stack examples used 1,418,440 width
+gates in 1,852 probes.
+
+Each order on 13 trees produced 129 tables and 2,535,957 linked
+bits. The reference first-hit prefix sums agreed after each of
+2,042 insertions. The outer gate count adds the width gates to
+183,277,032 group gates. Rendering and comparison remain separate.
+
+| Order | Probes | Comparison gates | Width gates | Outer gates | Reads | Writes | Tests |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Array | 81,978 | 7,337,904 | 160,079,575 | 343,356,607 | 18,575,867 | 18,655,641 | 16,865,294 |
+| Gap | 81,990 | 7,339,044 | 160,139,055 | 343,416,087 | 18,579,927 | 18,659,701 | 16,870,292 |
+
+The gate counts model the circuit. Python caches identical
+transitions and charges each call. It buffers decoded rows for
+comparison and may move suffix bytes internally.
+
+Static checks found 479 modules and 618 local imports in driver
+order. All 2,235 previous axiom queries remain, with 47 added
+for 2,282 distinct queries. All 106 named proofs in the 11 new
+and 10 modified Lean modules have queries. The placeholder scan
+remained clear. Checks also covered delimiters, Python syntax,
+local links, TeX braces and environments and `git diff --check`.
+
+### Coordinator handoff
+
+**PARTIAL. Lean UNVERIFIED.** Record the exact PR head on bakkie.
+Use a single fresh trust-zero build per worktree with `-M 49152`.
+Check the exit status and every axiom report. Require no placeholders
+or `sorryAx` and only subsets of `propext`, `Classical.choice` and
+`Quot.sound`. Include `indexed_count`, `row_count`, `entry_loss`,
+`combine_loss`, `projected_mass`, all new queries, `gather_cons`,
+`gather_prices`, `wordFixed_eq`, `wordFrame_max`, `wordSeek_eq`,
+`wordStack_raw`, `wordProduce_eq`, `wordRead_eq`, `wordPrepare_bounds`,
+`scan_solver`, `uniform_scans` and `uniform_metered`. Kernel replay
+is pending.
+
+The [paper TeX](preprints/general-urm-treewidth/paper.tex),
+[forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+are updated. The coordinator's PDF rebuild remains pending.
+The inherited PDF SHA-256 is
+`115f02a1ea3886c59dac1066a8755fede05f6426615d5b23ad0c65c1859dec37`.
+
+Full bit complexity remains open. The proof still budgets one
+unit per visit. Missing costs include constant buses and circuit
+construction, wiring and fan-out, physical stacks and call frames,
+the composed writers and captured bits, linker lists, raw and
+child reader buffers, dimension arithmetic in other readers,
+other control, routing and storage.
+
 ## Successor from 5355c1beb152 (math-formalize43-197)
 
 **PARTIAL. Lean UNVERIFIED.** The worktree was clean. Fetch and
