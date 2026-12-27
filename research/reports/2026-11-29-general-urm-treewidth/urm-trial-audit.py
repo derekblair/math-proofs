@@ -335,8 +335,16 @@ def replay(lex):
     assert stats["script reads"] == stats["script writes"] == 152043
     assert stats["script dimensions"] == stats["stack tags"] == 5723
     assert stats["script controls"] == 18735
+    for name in ("controls", "gates", "rows"):
+        charges = [stats[kind+" writer "+name] for kind in ("raw", "collection", "link")]
+        assert len(set(charges)) == 1
+        stats["writer "+name] = sum(charges)
+    assert stats["writer rows"] == 3*stats["emissions"]
+    assert stats["writer controls"] == 3*stats["stack tags"] == 17169
+    assert stats["writer gates"] == 3*141865
     for name in ("reads", "writes", "controls"):
-        stats["total "+name] = sum(stats[prefix+name] for prefix in ("", "table ", "stack ", "insert ", "script "))
+        stats["total "+name] = sum(stats[prefix+name] for prefix in
+                                    ("", "table ", "stack ", "insert ", "script ", "writer "))
     assert stats["bank reads"] == stats["bank writes"] == 1352374
     assert stats["peak bank bits"] == 36
     assert stats["peak raw bits"] == 26 and stats["peak code bits"] == 209
@@ -344,8 +352,8 @@ def replay(lex):
     assert stats["controls"]+stats["table controls"] == 133807+stats["table carry tests"]
     assert stats["total reads"] == (18575867 if lex else 18579927)
     assert stats["total writes"] == (18655641 if lex else 18659701)
-    assert stats["total controls"]-stats["table carry tests"] == (16940941 if lex else 16945939)
-    assert stats["total controls"] == (17099343 if lex else 17104341)
+    assert stats["total controls"]-stats["table carry tests"]-stats["writer controls"] == (16940941 if lex else 16945939)
+    assert stats["total controls"] == (17116512 if lex else 17121510)
     assert all(stats[k] for k in ("edge", "drop", "join", "add", "unused scans", "failed scans"))
     assert stats["emissions"] == 2042 and stats["different raw rows"] == 520
     assert all(stats[k] for k in ("raw ranks", "raw order", "raw both"))
@@ -368,9 +376,9 @@ def replay(lex):
     # The outer wordPrepare meter excludes the comparison and rendering
     # gates already assigned to the inner producer.
     stats["outer gates"] = (stats["gates"] + stats["insert width gates"]
-                            + stats["stack gates"] + stats["table gates"])
-    assert stats["outer gates"]-stats["table gates"] == (346478742 if lex else 346538222)
-    assert stats["outer gates"] == (353015272 if lex else 353074752)
+                            + stats["stack gates"] + stats["table gates"] + stats["writer gates"])
+    assert stats["outer gates"]-stats["table gates"]-stats["writer gates"] == (346478742 if lex else 346538222)
+    assert stats["outer gates"] == (353440867 if lex else 353500347)
     print("Array order" if lex else "Legacy order", stats)
     return stats
 
