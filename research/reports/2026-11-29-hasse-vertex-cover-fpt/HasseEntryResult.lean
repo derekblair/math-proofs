@@ -1,4 +1,5 @@
 import HasseEntryReplay
+import HasseEntryLiteral
 
 /-! The controller needs no proposed total. Use the measured prefix,
 the price computed from its stacks and the remaining ordinary time.
@@ -18,6 +19,22 @@ theorem entry_budget (I : Input) (h : (Exec.core I).length = 0) :
   dsimp only [runEntry, EntryRun.budget, EntryRun.used, antichainPaired]
   rw [marks]
   omega
+
+/-- Compare the measured approach and the computed local budget to the
+direct decomposition of the compiled trace. -/
+theorem measured_entry (I : Input) (h : (Exec.core I).length = 0) :
+    (runEntry I).first = entryDistance I.n ∧
+    (runEntry I).budget - (runEntry I).first = entryToHalt I.n := by
+  obtain ⟨steps, price, ok⟩ := antichain_visit I h
+  have approach := (checked_entry [] ⟨steps,0,0⟩ [] ok).2
+  simp only [entryTime, outside, List.map_nil, List.sum_nil, Nat.mul_zero, Nat.add_zero] at approach
+  have tail := literal_entry_trace I h
+  have same : steps = entryDistance I.n :=
+    Nat.add_left_cancel ((approach.append tail).halt_length ((first_entry I h).append tail))
+  have first : (runEntry I).first = entryDistance I.n := by
+    change zeroOutside I.n - antichainTail I = _
+    omega
+  exact ⟨first, by rw [entry_budget I h, first, entryToHalt]⟩
 
 /-- No output, duration, schedule or budget argument. Return the
 observed word only after checking the complete halted store. -/

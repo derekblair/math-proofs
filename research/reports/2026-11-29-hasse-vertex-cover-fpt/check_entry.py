@@ -192,6 +192,7 @@ class EntryMachine(GridMinorMachine):
         assert before-self.first-self.grid == cost("cleanCost", 0, n)
         self.run(scale)
         self.scale = self.clock-before
+        assert (self.first, self.grid, self.clock-self.first) == entry_charges(n)
         base = self.stacks.pop("base")
         assert all(base) and len(base) == 66283 and self.scale == 333893
         width_cost, final = run_lengths(finish, {"size": n, "base": len(base)})
@@ -206,6 +207,23 @@ class EntryMachine(GridMinorMachine):
         self.returned = self.contents()
         assert self.returned == {**entry, ".work.out": word(n*n+2, 1)}
         self.back = self.clock
+
+
+def entry_charges(n):
+    """Read the three scalar charges from Lean for comparison with observed boundaries."""
+    _, twice = reader["body"]("EntryDistance", "entryDistance")
+    assert twice.endswith(" / 2")
+    defs = {"twice": (["n"], [twice.removesuffix(" / 2")])}
+    for name in ("entryGridTicks", "entryFrontTicks"):
+        _, expr = reader["body"]("EntryScale", name)
+        defs[name] = (["n"], [expr])
+
+    def charge(name):
+        value = reader["evaluate"](defs, name, reader["polynomial"](n))
+        assert value.keys() <= {""}
+        return value.get("", 0)
+
+    return charge("twice")//2, charge("entryGridTicks"), charge("entryFrontTicks")
 
 
 def predictions():
@@ -225,7 +243,7 @@ def predictions():
         drain.resume(loop, body, m.returned, m.marks, last, answer)
         values = ",".join(map(str, m.values))
         yield (f"Entry n {n} first {m.first} grid {m.grid} scale {m.scale} marks {m.marks} "
-               f"last {last} count {answer} records {values} paired {ticks}.")
+               f"last {last} count {answer} local {ticks-m.first} records {values} paired {ticks}.")
 
 
 if __name__ == "__main__":

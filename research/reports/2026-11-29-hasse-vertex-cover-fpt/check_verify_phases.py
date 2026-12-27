@@ -729,6 +729,7 @@ class ReceiptTests(TestCase):
         rows = list(model["predictions"]())
         self.assertIn("first 63 grid 758147 scale 333893 marks 49 last 94 count 1", rows[0])
         self.assertIn("first 2653 grid 973707 scale 333893 marks 54 last 11239 count 120", rows[-1])
+        self.assertIn("local 54806021878359603266699481585837822 records", rows[0])
         self.assertTrue(rows[0].endswith("paired 54806021878359603266699481585837885."))
         for n, row in enumerate(rows):
             records = row.split(" records ")[1].split(" paired ")[0].split(",")
@@ -738,6 +739,15 @@ class ReceiptTests(TestCase):
         with self.assertRaises(ValueError):
             driver["check_formulas"]("\n".join(rows).replace("364,5187", "364,5186"),
                                      "Entry", rows, count=6)
+
+    def test_entry_distance(self):
+        model = run_path(str(Path(__file__).with_name("check_entry.py")))
+        for n in range(64):
+            first, grid, front = model["entry_charges"](n)
+            cover = (5*n**4+5*n**3+26*n**2+38*n+24)//2
+            width = (2*n+2) + n*(2*n+3)+n+2 + 2 + (n+1) + 3*(n*n+2)+2
+            self.assertEqual(first, n+1 + width + cover+7 + 4 + 26*n+24)
+            self.assertEqual(front-grid, n+60+333893)
 
     def test_entry_arithmetic(self):
         model = run_path(str(Path(__file__).with_name("check_entry.py")))

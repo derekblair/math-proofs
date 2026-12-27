@@ -38,7 +38,6 @@ import HasseEdgeClock
 import HasseEdgePredictions
 import HasseAntichainDrain
 import HasseEntryResult
-import HasseEntryLiteral
 import HasseEdgeMinors
 import HasseEdgeMasks
 import HasseEdgeVisitData
@@ -1616,7 +1615,7 @@ def checkEntries : IO Unit := do
         chargedDrain r.trial r.budget n.factorial do
       throw <| IO.userError s!"weighted entry replay on {n} labels"
     let values := String.intercalate "," ((Segment.twoRecords n ts).map toString)
-    IO.println s!"Entry n {n} first {r.first} grid {grid} scale {scale} marks {r.jump.marks} last {r.last} count {n.factorial} records {values} paired {r.budget}."
+    IO.println s!"Entry n {n} first {r.first} grid {grid} scale {scale} marks {r.jump.marks} last {r.last} count {n.factorial} local {r.budget-r.first} records {values} paired {r.budget}."
 
 /-- Replay the entire last loop for each empty core and the last
 4096 marks on the edge examples. No large unaccelerated prefix is run. -/

@@ -1,4 +1,5 @@
 import HasseEntryDistance
+import HasseMachineCutoff
 
 /-! Remove the measured approach to the first call from the terminating
 trace. This gives the original, unaccelerated transition relation all
@@ -30,6 +31,24 @@ theorem literal_entry_trace (I : Input) (h : (Exec.core I).length = 0) :
   have tr := paired_exact I
   rw [(zero_clocks I h).1, emptyCore_count I h] at tr
   exact (drop_prefix (first_entry I h) tr).2
+
+/-- Exactly one iterate of Mathlib's compiled transition from the
+internal label reaches a halted configuration. Even the proposed
+contents of the scratch stacks are arbitrary on the left. -/
+theorem literal_entry_steps (I : Input) (h : (Exec.core I).length = 0)
+    (steps : ℕ) (final : Store Bus) :
+    (flip bind (Turing.TM2.step (fun r => compile (pairedCode r))))^[steps]
+      (some (cfg (some pairedSite.beginAt) (before I ⟨0,0,0⟩))) = some (cfg none final) ↔
+    steps = entryToHalt I.n ∧ final = slots [] [] [] (encodeCount I.n.factorial) := by
+  have tr := literal_entry_trace I h
+  constructor
+  · intro run
+    have same := (Trace.of_steps (p := pairedCode) run).halt_length tr
+    rw [same, tr.steps] at run
+    exact ⟨same, congrArg (fun c : Config Bus (Label pairedBody.Lbl) => c.stk)
+      (Option.some.inj run.symm)⟩
+  · rintro ⟨rfl, rfl⟩
+    exact tr.steps
 
 /-- Every budget, including the one-step miss and every surplus.
 There is no search, proposed schedule or reference to the jump here. -/
