@@ -380,6 +380,12 @@ import MathProofs.DyadicRank.BitmapService
 import MathProofs.DyadicRank.BitmapUniversal
 import MathProofs.DyadicRank.BitmapBatch
 import MathProofs.DyadicRank.BitmapDense
+import MathProofs.DyadicRank.PageLocal
+import MathProofs.DyadicRank.PageStack
+import MathProofs.DyadicRank.PageArray
+import MathProofs.DyadicRank.PageInit
+import MathProofs.DyadicRank.PageOpen
+import MathProofs.DyadicRank.PageClose
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

@@ -661,6 +661,27 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.startBatch_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeProvisioned_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeUniversal_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.page_empty
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.page_acquire
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.page_charge
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.initialStack_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Suffix.empty
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Suffix.take
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Suffix.put
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Inventory.here
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Inventory.away
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Inventory.edit
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Inventory.room
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.numberPages_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.page_bits
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.makePages_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Inventory.openPage
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Inventory.allBusy
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Sound.rejected
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.close_empty
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Inventory.closePage
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Sound.closed
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Inventory.reuse
 #print axioms DyadicRank.Sieve.Pinned.runTable_from
 #print axioms DyadicRank.Sieve.Pinned.runTable_spec
 #print axioms DyadicRank.Sieve.Pinned.tableLimit_degree
@@ -3693,7 +3714,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 491 && checked > 0 do
+  unless modules == 497 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
