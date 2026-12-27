@@ -94,8 +94,10 @@ theorem quad_deficit (h : Rows A L) (b : ℕ) :
 def QuadPass (m t p s : ℕ) : Prop :=
   (s + 3*t + 2*p - 102) * (264 - m) + 2*m + 4*s + 8*t + 4*p ≤ 816
 
-theorem quad_pass (h : Rows A L) (upper : mass A univ ≤ 264) :
-    QuadPass (mass A univ) (blank L).card (once L).card (∑ x, (L x).card) := by
+/-- Keep the actual number of four-mark labels before bounding it below. -/
+theorem quad_charge (h : Rows A L) (upper : mass A univ ≤ 264) :
+    (quads L).card * (264 - mass A univ) + 2*mass A univ +
+      4*(∑ x, (L x).card) + 8*(blank L).card + 4*(once L).card ≤ 816 := by
   have packed := quad_deficit h 8
   rw [show 186 + 10 * 8 - mass A univ = 264 - mass A univ + 2 by omega,mul_add] at packed
   have each (x : Point) (_ : x ∈ univ) :
@@ -110,12 +112,17 @@ theorem quad_pass (h : Rows A L) (upper : mass A univ ≤ 264) :
   have total := sum_le_sum each
   simp only [sum_add_distrib,← mul_sum,empty_weight,← card_filter,filter_mem_eq_inter,
     univ_inter,sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at total
+  unfold quads mass at *
+  omega
+
+theorem quad_pass (h : Rows A L) (upper : mass A univ ≤ 264) :
+    QuadPass (mass A univ) (blank L).card (once L).card (∑ x, (L x).card) := by
+  have packed := quad_charge h upper
   have count := quad_count h
   have le := Nat.mul_le_mul_right (264 - mass A univ) (show
     (∑ x, (L x).card) + 3 * (blank L).card + 2 * (once L).card - 102 ≤
       (quads L).card by omega)
   unfold QuadPass
-  unfold quads mass at *
   omega
 
 end Erdos151.MarkSums

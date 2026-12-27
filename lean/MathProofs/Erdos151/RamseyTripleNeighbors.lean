@@ -39,7 +39,7 @@ theorem count_triples (small : ∀ x, (L x).card ≤ 3) :
     univ_inter,sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at total
   exact total
 
-private theorem neighbor_sum (A : SimpleGraph Point) (L : Point → Label) (x : Point) :
+theorem neighbor_sum (A : SimpleGraph Point) (L : Point → Label) (x : Point) :
     (∑ y ∈ neighborsIn A univ x, if y ∈ triples L then 1 else 0) =
       (neighborsIn A (triples L) x).card := by
   have eq : (neighborsIn A univ x).filter (· ∈ triples L) = neighborsIn A (triples L) x := by
@@ -48,18 +48,18 @@ private theorem neighbor_sum (A : SimpleGraph Point) (L : Point → Label) (x : 
     exact ⟨fun ⟨⟨_,a⟩,i⟩ => ⟨i,a⟩,fun ⟨i,a⟩ => ⟨⟨mem_univ _,a⟩,i⟩⟩
   rw [← card_filter,eq]
 
-/-- At degrees six through eight the doubled cut floor plus eighteen
-times the degree is always 274. -/
-private theorem deficit_line (h : Thin A univ 8) (x : Point)
-    (lo : 6 ≤ (neighborsIn A univ x).card) :
+/-- Twice the deletion floor plus eighteen times the degree is at
+least 274. Degree five has two units to spare. -/
+theorem deficit_line (h : Thin A univ 8) (x : Point) :
     274 + 2 * rowsum A univ x ≤ mass A univ + 18 * (neighborsIn A univ x).card := by
-  have table : ∀ d ≤ 8, 6 ≤ d → 274 ≤ 18*d + 2*DeepFloors.raised (33-d) := by
-    decide +kernel
+  have table (d : ℕ) (hi : d ≤ 8) (lo : 5 ≤ d) :
+      274 ≤ 18*d + 2*DeepFloors.raised (33-d) := by
+    interval_cases d <;> decide
   have size : 33 - (neighborsIn A univ x).card = (dual A univ x).card := by
     have t := dual_size (G := A) (mem_univ x)
     rw [card_univ,Fintype.card_fin] at t
     omega
-  have line := table _ (h.deg (mem_univ x)) lo
+  have line := table _ (h.deg (mem_univ x)) (min_five h x)
   rw [size] at line
   have := DeepFloors.raised_floor h (by simp) (mem_univ x)
   have := h.mass_split (mem_univ x)
@@ -82,7 +82,7 @@ private theorem neighbors126 (h : Rows A L) (m : mass A univ = 252)
   have := deg x
   have cap := h.degree x
   have upper := h.thin.deg (mem_univ x)
-  have line := deficit_line h.thin x (by omega)
+  have line := deficit_line h.thin x
   unfold rowsum at line
   unfold needed at total
   split_ifs at total <;> omega
@@ -101,7 +101,7 @@ private theorem neighbors127_128 (h : Rows A L) (m : mass A univ ≤ 256)
   have := deg x
   have cap := h.degree x
   have upper := h.thin.deg (mem_univ x)
-  have line := deficit_line h.thin x (by omega)
+  have line := deficit_line h.thin x
   unfold rowsum at line
   omega
 
