@@ -3347,6 +3347,157 @@ example : FPTComputable HasseTreedepth.Param.treeModel
 
 end OrientationAudit
 
+section ShortcutAudit
+open HasseJump.Clique.Slots.Syntax
+
+/-! ### Tranche 48. Strict paths and cover queries from a directed tape (unverified) -/
+
+#check Orientation.pts_blocks
+#check Shortcut.scan_arcs
+#check Shortcut.edge_iff
+#check Shortcut.matrix_path
+#check Shortcut.matrix_rel
+#check Shortcut.acyclic_iff
+#check Shortcut.pts_matrix
+#check Shortcut.pts_acyclic
+#check Shortcut.code_injective
+#check Shortcut.index_injective
+#check Shortcut.contacts_eq
+#check Shortcut.name_eq
+#check Shortcut.decorate_eq
+#check Shortcut.occupied_eq
+#check Shortcut.assign_code
+#check Shortcut.crosses_iff
+#check Shortcut.connect_code
+#check Shortcut.scan_term
+#check Shortcut.translate_eq
+#check Shortcut.translated
+#check Shortcut.translate_length
+#check Shortcut.pts_emit
+#check Shortcut.pts_prepare
+#check Shortcut.power_time
+#check Shortcut.translate_time
+#check Shortcut.report_eq
+#check Shortcut.conditioned_eq
+#check Shortcut.walk_correct
+#check Shortcut.rank_seek
+#check Shortcut.seek_rank
+#check Shortcut.vertices_correct
+#check Shortcut.first_correct
+#check Shortcut.order_eq
+#check Shortcut.same_walk
+#check Shortcut.same_list
+#check Shortcut.dag_fpt
+
+#print axioms Orientation.pts_recode
+#print axioms Orientation.pts_writeBlock
+#print axioms Orientation.blocks_size
+#print axioms Orientation.pts_blocks
+#print axioms HasseJump.Clique.Dag.stage_idem
+#print axioms Shortcut.scan_arcs
+#print axioms Shortcut.edge_iff
+#print axioms Shortcut.pts_record
+#print axioms Shortcut.pts_arcs
+#print axioms Shortcut.pts_edge
+#print axioms Shortcut.matrix_path
+#print axioms Shortcut.matrix_rel
+#print axioms Shortcut.acyclic_iff
+#print axioms Shortcut.pts_reachable
+#print axioms Shortcut.pts_matrix
+#print axioms Shortcut.pts_acyclic
+#print axioms Shortcut.bits_length
+#print axioms Shortcut.bits_lt
+#print axioms Shortcut.tag_lt
+#print axioms Shortcut.tag_injective
+#print axioms Shortcut.bank
+#print axioms Shortcut.code_injective
+#print axioms Shortcut.index_injective
+#print axioms Shortcut.readBits_eq
+#print axioms Shortcut.contacts_eq
+#print axioms Shortcut.name_eq
+#print axioms Shortcut.decorate_eq
+#print axioms Shortcut.pts_readBits
+#print axioms Shortcut.pts_contacts
+#print axioms Shortcut.pts_name
+#print axioms Shortcut.pts_decorate
+#print axioms Shortcut.witness_mem
+#print axioms Shortcut.present_iff
+#print axioms Shortcut.atVertex_eq
+#print axioms Shortcut.occupied_eq
+#print axioms Shortcut.assign_code
+#print axioms Shortcut.crosses_iff
+#print axioms Shortcut.connect_code
+#print axioms Shortcut.connected
+#print axioms Shortcut.scan_term
+#print axioms Shortcut.translate_eq
+#print axioms Shortcut.translated
+#print axioms Shortcut.translate_length
+#print axioms Shortcut.pts_atVertex
+#print axioms Shortcut.pts_witness
+#print axioms Shortcut.pts_occupied
+#print axioms Shortcut.pts_reroute
+#print axioms Shortcut.pts_crosses
+#print axioms Shortcut.pts_connect
+#print axioms Shortcut.pts_merge
+#print axioms Shortcut.pts_rename
+#print axioms Shortcut.pts_emit
+#print axioms Shortcut.pts_prepare
+#print axioms Shortcut.power_time
+#print axioms Shortcut.translate_time
+#print axioms Shortcut.power_allowance
+#print axioms Shortcut.prepare_time
+#print axioms Shortcut.translated_bits
+#print axioms Shortcut.report_eq
+#print axioms Shortcut.conditioned_eq
+#print axioms Shortcut.walk_correct
+#print axioms Shortcut.size_count
+#print axioms Shortcut.rank_seek
+#print axioms Shortcut.seek_rank
+#print axioms Shortcut.optimal_counts
+#print axioms Shortcut.vertices_correct
+#print axioms Shortcut.first_correct
+#print axioms Shortcut.order_eq
+#print axioms Shortcut.walk_order
+#print axioms Shortcut.same_walk
+#print axioms Shortcut.vertices_eq
+#print axioms Shortcut.same_list
+#print axioms Shortcut.report_time
+#print axioms Shortcut.conditioned_time
+#print axioms Shortcut.index_time
+#print axioms Shortcut.vertices_time
+#print axioms Shortcut.first_time
+#print axioms Shortcut.dag_fpt
+
+example (M : CostModel) : Within M (fun q : Source => csize q + 4^q.1)
+    Shortcut.translate := Shortcut.translate_time
+
+example : FPTComputable HasseTreedepth.Param.treeModel
+    (Compiler.byPalette fun q : Source => q.1) Shortcut.firstList :=
+  (Shortcut.dag_fpt _).2.2.2.2
+
+#eval show IO Unit from do
+  let empty : Source := (1,0,[(0,0,0)])
+  unless Shortcut.acyclic empty && Shortcut.translate empty == (12,0,[(0,1,0)]) do
+    throw (IO.userError "empty DAG expression")
+  let cycle : Source := (2,2,[(1,0,0),(1,1,1),(2,0,0),(4,0,1),(4,1,0)])
+  if Shortcut.acyclic cycle then throw (IO.userError "missing nonempty diagonal path")
+  let chain : Source := (3,3,[(1,0,0),(1,2,2),(2,0,0),(1,1,1),(2,0,0),(4,0,1),(4,1,2)])
+  unless Shortcut.acyclic chain && rowsOf (Shortcut.matrix chain).lt ==
+      [[false,true,true],[false,false,true],[false,false,false]] do
+    throw (IO.userError "strict paths through a vertex outside the cut")
+
+#eval show IO Unit from do
+  let tape : Tape := [(1,0,0),(1,2,2),(2,0,0),(1,1,1),(2,0,0),(4,0,2),(4,0,1),(4,1,2)]
+  let out := Shortcut.translate (3,3,tape)
+  unless out == (576,3,[(1,1,0),(1,8,2),(2,0,0),(3,8,78),(3,1,36),(3,78,79),(3,36,37),
+      (1,5,1),(2,0,0),(4,5,79),(4,37,5),(3,79,222),(3,5,111),(3,37,54),(3,222,223),
+      (3,111,112),(3,54,55)]) do
+    throw (IO.userError "shortcut deletion, bank tags or last-use order")
+  unless out == Shortcut.translate (3,3,tape ++ [(4,0,2)]) do
+    throw (IO.userError "a repeated input link changed the compiled tape")
+
+end ShortcutAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -3496,5 +3647,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 358 || decls == 0 then throwError "Expected 358 project modules, found {mods}"
+  if mods != 374 || decls == 0 then throwError "Expected 374 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
