@@ -93,6 +93,13 @@ private theorem jet_monomial (x : I → R) (i : I) (s : Finset I) :
         simp [jet, mark, ha]
       · simp [jet, mark, h, Ne.symm h, mul_ite]
 
+/-- The marked direction retains the whole product exactly on the
+monomials using the marked input, in every characteristic. -/
+theorem jet_product (x : I → R) (i : I) (s : Finset I) :
+    (∏ j ∈ s, jet x (mark x i) j).snd =
+      if i ∈ s then ∏ j ∈ s, x j else 0 := by
+  rw [jet_monomial,pair_snd]
+
 variable [Fintype I]
 
 /-- Correctness for any division-free program realizing the indicated

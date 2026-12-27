@@ -11,13 +11,16 @@ open scoped Classical
 
 variable {V : Type} [Fintype V] [DecidableEq V] {n : ℕ}
 
-def injSum (w : Fin n → V → ℚ) : ℚ :=
+section
+variable {R : Type} [CommRing R]
+
+def injSum (w : Fin n → V → R) : R :=
   ∑ f : Fin n → V, if Function.Injective f then ∏ i, w i (f i) else 0
 
-def mergeRole (w : Fin (n+1) → V → ℚ) (i j : Fin n) (x : V) : ℚ :=
+def mergeRole (w : Fin (n+1) → V → R) (i j : Fin n) (x : V) : R :=
   (if i = j then w 0 x else 1) * w j.succ x
 
-theorem inj_step (w : Fin (n+1) → V → ℚ) :
+theorem inj_step (w : Fin (n+1) → V → R) :
     injSum w = (∑ x, w 0 x) * injSum (fun i : Fin n => w i.succ) -
       ∑ i : Fin n, injSum (mergeRole w i) := by
   unfold injSum
@@ -35,6 +38,8 @@ theorem inj_step (w : Fin (n+1) → V → ℚ) :
     simp only [hf, and_true, ite_true]
     rw [← sum_filter, e, sum_mul, sum_sdiff_eq_sub (subset_univ _), sum_image hf.injOn]
   · simp [hf]
+
+end
 
 /-- A linear combination of calls to a parallel-path counter. -/
 def sieve : (n : ℕ) → (Fin n → V → ℚ) → (List (V → ℚ) → ℚ) → ℚ

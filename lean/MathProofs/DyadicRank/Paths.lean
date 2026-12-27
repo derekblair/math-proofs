@@ -10,7 +10,7 @@ open Finset
 variable {V : Type} [Fintype V] [DecidableEq V]
 
 omit [DecidableEq V] in
-theorem sum_tuples {n : ℕ} (F : (Fin (n+1) → V) → ℚ) :
+theorem sum_tuples {n : ℕ} {R : Type} [AddCommMonoid R] (F : (Fin (n+1) → V) → R) :
     (∑ f, F f) = ∑ x, ∑ g : Fin n → V, F (Fin.cons x g) := by
   rw [← (Fin.consEquiv (fun _ : Fin (n+1) => V)).sum_comp F, Fintype.sum_prod_type]
   rfl
