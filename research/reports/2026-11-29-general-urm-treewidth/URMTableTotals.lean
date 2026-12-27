@@ -46,6 +46,21 @@ theorem gather_prices (xs : Rows (State b) R) :
       collectGates,collectionSum,collect,List.length_cons,List.length_append]
     constructor <;> omega
 
+/-- Eliminate the probed length as well. Given the transfer meter,
+the control meter can be checked with the list collector and just
+the framing and lengths of the input and output. -/
+theorem gather_control (xs : Rows (State b) R) :
+    let raw := xs.map Prod.fst
+    let z := gatherTape raw
+    let ys := mapKeys labelOf xs
+    let l := (pack ((collect ys).map Prod.fst)).length
+    4*z.control + 4*collectGates ys + 6*(pack raw).length + 5*l =
+      3*z.traffic + 4*checks raw + 16*comparisons ys + 16*xs.length +
+        4*(collect ys).length + 2 := by
+  obtain ⟨bits,tests⟩ := gather_prices xs
+  omega
+
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.gathered_rows
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.gather_prices
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.TableTape.gather_control

@@ -301,6 +301,9 @@ def check_collection(raw, inserts, emitted, stored, probes, gates, raw_size, tab
     assert traffic+2*probes+4*emitted+6 == 6*raw_size+4*held+2*gates+3*table_size
     assert 2*tests+8 == (2*raw["controls"]+5*probes+6*held+gates
                          +6*raw_size+2*emitted+2*table_size+2*stored)
+    # Eliminate the total length of the probed prefix from the check.
+    assert 4*tests+4*gates+6*raw_size+5*table_size == (
+        3*traffic+4*raw["controls"]+16*probes+16*emitted+4*stored+2)
 
 
 def turn(b, tape, counts, rows=None):
