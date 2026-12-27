@@ -70,6 +70,8 @@ theorem profileCharge_le (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fi
     _ ≤ ∑ _s : Role p, ∑ _a : Fin n, rowLimit σ A α o N r M p :=
       Finset.sum_le_sum fun s _ => Finset.sum_le_sum fun a _ =>
         (rowQuery_spec σ A α o N hr hp hn M _ hm (Pinned.small_pin hw s a)).2
-    _ = _ := by simp [Role,Nat.mul_assoc]
+    _ = _ := by
+      simp only [Finset.sum_const,Finset.card_univ,Nat.nsmul_eq_mul,Role,
+        Fintype.card_sum,Fintype.card_bool,Fintype.card_fin,Nat.mul_assoc]
 
 end DyadicRank.Cache.Slots.Deferred.Direct

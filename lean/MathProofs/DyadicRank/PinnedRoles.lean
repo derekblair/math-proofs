@@ -60,6 +60,23 @@ def summand (N : Fin n → List (Fin n)) (w : Rows n p) (x y : Fin n) (f : Fin p
 def entry (N : Fin n → List (Fin n)) (w : Rows n p) (s : Role p) (a : Fin n) :=
   ∑ x, ∑ y, ∑ f : Fin p → Fin n, if imageOf x y f s = a then summand N w x y f else 0
 
+theorem entry_zero (N : Fin n → List (Fin n)) (w : Rows n p) (s : Role p) (a : Fin n)
+    (hz : w s a = 0) : entry N w s a = 0 := by
+  unfold entry
+  refine sum_eq_zero fun x _ => sum_eq_zero fun y _ => sum_eq_zero fun f _ => ?_
+  split
+  · rename_i hi
+    have hv : w s (imageOf x y f s) = 0 := (congrArg (w s) hi).trans hz
+    have he : monomial w x y f = 0 := by
+      cases s with
+      | inl j =>
+        cases j <;> simp only [imageOf] at hv <;> simp [monomial,hv]
+      | inr i =>
+        have hm : (∏ j, w (.inr j) (f j)) = 0 := prod_eq_zero (mem_univ i) hv
+        rw [monomial,hm,mul_zero]
+    simp [summand,he]
+  · rfl
+
 def total (N : Fin n → List (Fin n)) (w : Rows n p) :=
   WordSieve.target N (w (.inl false)) (w (.inl true)) (fun i => w (.inr i))
 

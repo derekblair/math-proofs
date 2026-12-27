@@ -10,7 +10,7 @@ from math import prod
 
 from check_archive import bank, c, search
 from check_controller import finish, update
-from check_direct import write
+from check_direct import adc, write
 from check_inverse import current_edges
 from check_measured import contract, sieve
 from check_ram import Engine, Ram
@@ -69,7 +69,15 @@ def check_profiles(graph, order, rows, tensor, stats):
             residues[s, a, q] = y
             stats.update(residues=1, at_two=q == 2)
 
-    results = {}
+    results, supported = {}, {}
+    ell = c(M+1)
+    for s, a in pins:
+        magnitude = abs(rows[s][a])
+        carry = adc(ell, magnitude, (1 << ell)-1) >> ell
+        assert carry == int(rows[s][a] != 0)
+        stats.update(probes=1, skipped=1-carry, active=carry)
+        if not carry:
+            supported[s, a] = 0
     for s, a in pins:
         reg = ShiftBank(b, b*t, ((s+1)*(a+7)) % (1 << (b*t)))
         reg.load(qs, k)
@@ -81,7 +89,10 @@ def check_profiles(graph, order, rows, tensor, stats):
         assert m == prod(qs) and value == exact[s, a]
         assert rows[s][a] or value == 0
         results[s, a] = value
+        if (s, a) not in supported:
+            supported[s, a] = value
         stats.update(entries=1, zero=value == 0, negative=value < 0, positive=value > 0)
+    assert supported == results
     for s in roles:
         assert sum(results[s, a] for a in order) == total
         stats.update(row_sums=1)
@@ -101,6 +112,8 @@ def main():
          [-1, 2, -1, 1, 0], [1, 1, 1, 1, 1]]
     check_profiles(complete, (2, 4, 1, 0, 3), w, tensor, stats)
     assert stats['entries'] == sum(stats[k] for k in ('zero', 'negative', 'positive'))
+    assert stats['entries'] == stats['probes'] == stats['skipped']+stats['active']
+    assert 0 < stats['skipped'] < stats['zero']
     assert all(stats[k] for k in ('empty', 'zero', 'negative', 'positive', 'cancellation',
                                   'vanishing', 'at_two'))
     print('pinned injection profiles', stats)
