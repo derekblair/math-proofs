@@ -6249,4 +6249,201 @@ Lean sources are \textbf{UNVERIFIED}. Materializing the masks,
 enumerating the coordinates, writing the outputs, a fast
 joint profile algorithm and end-to-end bit time remain open.
 \endgroup
+
+\page{One host opening for many signed queries}
+\begingroup\small
+The pins of Section 116 change weights. The choice of basis rows,
+the exclusion product and the hierarchy at each screened prime depend
+only on the ordered host. This lets us exchange the outer loop over
+coordinates with the loop over primes.
+
+\head{Which targets can share a run?}
+Fix a finite index set $I$ of size $s$ and a common bound
+$|z_i|\le B=(nM)^{2+p}$ for $i\in I$. Keep the hypotheses
+of Section 95. On any correct hierarchy of the promised width at
+a screened prime $q$, query $i$ must return the canonical residue
+of $z_i$ modulo $q$. It may use different input rows from the
+other queries.
+
+Prepare the host once. Let $P$ bound selection, forming the
+exclusion product $D$, writing the count tape, reserving the
+workspace and initializing it. The same preparation supplies the
+scalar and joint algorithms (\code{prepareHost\_spec}). The screen
+costs $S$ and supplies $k=\lceil\log_2(2B+1)\rceil$ distinct primes
+coprime to $D$. Their product exceeds $2B$. Write $b$ for the
+prime width and $K$ for the wide word width as in Section 115.
+
+\head{One round.}
+Feed the primes to the register of Section 113. For each prime
+delivered in reverse order, open the projection into the current
+workspace. All $s$ queries read the resulting hierarchy before the
+next prime reuses the workspace. The old contents can be arbitrary
+at the reserved size. The opening produces the same hierarchy as
+the reference projection and preserves the size
+(\code{hostFeed\_good}). This invariant needs no independence
+between successive workspace contents.
+
+For an opening bound $G$ and a bound $C$ for one query including
+its own input transfers, the round costs at most $G+sC$ before
+reconstruction and prime transport. The query term includes its
+own field setup even when other queries use identical coefficients.
+
+\head{Example.}
+Take the two-vertex cancellation example of Section 116. All four
+coordinates are active. The common radius is four, so four primes
+suffice under this rule. The separate schedules open sixteen
+hierarchies. Sharing opens four and still evaluates sixteen field
+queries. A zero signed total gives no reason to omit those queries.
+\endgroup
+
+\page{One modulus and a vector of residues}
+\begingroup\small
+Initialize one modulus $m=1$ and one value $x_i=0$ per coordinate.
+At prime $q$ let $y_i$ be the query result. Compute all digits
+from the same old modulus. With representatives in $[0,q)$ use
+\[
+ d_i=(y_i+B-x_i)m^{-1}\bmod q,\qquad
+ x'_i=x_i+m d_i,\qquad m'=mq.
+\]
+The product $mq$ is computed once outside the map over $I$.
+Each digit calculation still includes a reciprocal.
+
+\head{Projection to a scalar run.}
+Let $F$ be the CRT step charge of Section 17. The wide
+multiplication for $mq$ uses $U=2K(b+1)$ columns. For each $i$
+the private arithmetic uses $F-U$ columns. To compare with the
+scalar algorithm, add the common product columns back to the
+private tally of coordinate $i$. Each projected step then has
+exactly the scalar modulus, value and column count
+(\code{update\_view}). The product charge itself follows by
+induction on the processed suffix, even when $I$ is empty.
+
+After processing the last $j$ primes, $m$ is their product,
+$m<2^{bj+1}\le 2^K$ and $0\le x_i<m$. At every processed prime
+$x_i$ represents $z_i+B$. At the last cut, $0\le z_i+B\le 2B<m$,
+so decoding $x_i$ returns $z_i$ in $K$ columns. The private
+reconstruction charge is exactly $k(F-U)+K$ per coordinate
+(\code{cut\_width}, \code{decode\_spec}).
+
+\head{Restart.}
+The bank contains the first $k-j$ codes. Induct on that length.
+At zero the carry test stops. At positive length the low code
+recovers the last remaining prime and a shift drops its code.
+Thus driving from this bank is a right fold on the remaining
+prefix for any client state (\code{drive\_prefix}). Applying
+the fold after the processed suffix gives the original final
+frame, including the workspace (\code{restart}).
+
+The between-call register payload is
+\[
+           bk+1+(s+1)K\le(s+2)K.
+\]
+This includes the phase bit. The inequality uses $bk+1\le K$.
+The counters in the proof observe the arithmetic and play no
+part in choosing the next update.
+\endgroup
+
+\page{Savings for the active profile}
+\begingroup\small
+\head{Bank and register ports.}
+Remove the two scalar register charges from Section 114 by
+setting the register width to zero in its trace. This leaves
+\[
+ T_0=k(14bk+4b+6)+5b+6.
+\]
+Seed $s+1$ wide words, read and replace each word on every
+round, then deliver the $s$ values to the decoders. Together
+these operations cost
+\[
+ T(s)=T_0+(s+1)K+2k(s+1)K+sK.
+\]
+The convention charges the transfer of the common modulus at
+its register port once. Distribution to the arithmetic units is
+outside this count.
+
+\head{Comparison at fixed widths.}
+Combining Sections 117 and 118 gives the joint bound
+\[
+ J_s=P+S+kG+kU+s\big(kC+k(F-U)+K\big)+T(s)
+\]
+(\code{jointSolve\_spec}). The part independent of $s$ is
+\[
+ R=P+S+kG+kU+T_0+(2k+1)K.
+\]
+For $s\ge1$, expansion gives $J_s+(s-1)R=sJ_1$.
+At $s=1$ the transport matches Section 114. Its bound in
+Section 115 implies $J_1\le J$ for the scalar bound $J$ of
+Section 116 (\code{jointBudget\_le}). This compares upper
+bounds at identical opening and query rates.
+
+\head{Signed injections.}
+For $m_0=(p+2)n$ coordinates let $s$ count nonzero input
+weights. Select them by the carry test of Section 116. At each
+prime use the blocked injection query on each selected pin.
+All pins meet the same radius and query hypotheses
+(\code{pinAnswers}). Fill the other entries by zero.
+When $s=0$ return the zero profile without preparing the host.
+The probe charge, including one branch on emptiness, is
+\[
+ Q=m_0\big((\ell+1+\alpha+1)+\ell+1\big)+1,\qquad
+ \ell=\lceil\log_2(M+1)\rceil .
+\]
+Thus the observed profile charge $Y$ satisfies
+\[
+               Y+\max(0,s-1)R\le Q+sJ .
+\]
+Every row still sums to the signed injection count
+(\code{jointProfile\_spec}, \code{jointProfile\_sum}).
+\endgroup
+
+\page{Signed output and finite checks}
+\begingroup\small
+\head{Copying the profile.}
+Put $d=\lceil\log_2(B+1)\rceil$ and $a=\lceil\log_2(m_0+1)\rceil$.
+Each entry $z$ has $|z|\le B<2^d$. Store $z+2^d$ in $d+1$
+bits. The staging array uses the fixed shape equivalence of
+Section 19. The destination has $m_0$ slots, including zeros
+at skipped coordinates.
+
+Use the checked copy loop with two $a$-bit cursors.
+At every proper prefix the next destination address equals
+the number of words already written and lies below capacity.
+One iteration pays two transfers of $d+1$ bits, one comparison,
+two increments and a branch. Add a final comparison and branch
+even for the empty profile. The extra charge beyond $Y$ is
+\[
+       m_0\big(2(d+1+a+1)+3a+1\big)+a+1 .
+\]
+The copy ends at $m_0$ and reading its signed matrix returns
+the literal profile (\code{sendWords\_spec}, \code{writeProfile\_spec}).
+This accounts for copying the staged words. Constructing the
+shape map and staging the signed words still need costs.
+
+\head{Finite checks.}
+Nine examples included the six from Section 116, an all-zero
+input on a nonempty host, a single active weight and a host
+with repeated neighbors. Two examples skipped the entire stream.
+Of 79 inputs, 56 were active. Literal assignments agreed with
+all 79 entries and 27 row sums. Across seven streams the checker
+compared 799 partial values at 75 cuts. The scalar column and
+transport counts below use the same widths and active pins.
+\begin{center}
+\begin{tabular}{lrr}
+ & Separate & Joint\\ \hline
+Host openings & 743 & 68\\
+Modulus products & 743 & 68\\
+Field queries & 743 & 743\\
+Transport units & $2\,683\,786$ & $513\,933$\\
+CRT columns including decode & $48\,734\,793$ & $44\,564\,933$
+\end{tabular}
+\end{center}
+The copies wrote 967 payload bits at a charge of $3\,925$.
+The largest register reservation was $6\,836$ bits.
+
+Sections 117--120 are \textbf{PARTIAL}. The Lean sources are
+\textbf{UNVERIFIED}. The field queries still scale with support
+size. Fast simultaneous evaluation, support enumeration, masks,
+distribution within each round, physical memory and control,
+and the end-to-end bit bound remain open.
+\endgroup
 \end{document}
