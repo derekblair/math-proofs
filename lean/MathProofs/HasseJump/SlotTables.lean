@@ -46,8 +46,19 @@ theorem evaluate_eq (h : t.Presents true (fun x y => C x y = true))
       rw [(mem_filter.mp hS).2]
     _ = _ := by rw [sum_const,nsmul_eq_mul]
 
+/- The star constructor consumes the list from the right. Group the
+directions so anonymous postorder code depends only on two lengths. -/
+def probeLeaves {W : Type} [Fintype W] (owner : W → V × Bool) :=
+  let ws := (univ : Finset W).toList
+  ws.filter (fun w => !(owner w).2) ++ ws.filter (fun w => !(!(owner w).2))
+
+omit [DecidableEq V] [Fintype V] [DecidableEq K] in
+theorem probeLeaves_perm {W : Type} [Fintype W] (owner : W → V × Bool) :
+    (probeLeaves owner).Perm (univ : Finset W).toList :=
+  List.filter_append_perm _ _
+
 def probe {W : Type} [Fintype W] (owner : W → V × Bool) (t : Term V K) :=
-  decorate owner (univ : Finset W).toList t
+  decorate owner (probeLeaves owner) t
 
 omit [Fintype V] in
 theorem probe_ranked {W : Type} [DecidableEq W] [Fintype W] (owner : W → V × Bool)
@@ -55,8 +66,9 @@ theorem probe_ranked {W : Type} [DecidableEq W] [Fintype W] (owner : W → V × 
     (d : V → ℕ) (hd : ∀ x y, C x y = true → d x < d y) :
     (probe owner t).Presents true (fun x y => attach owner C (fun _ => true) x y = true) ∧
     ∃ f : V ⊕ W → ℕ, ∀ x y, attach owner C (fun _ => true) x y = true → f x < f y := by
-  have pres := decorate_correct owner (nodup_toList (univ : Finset W))
-    (fun w => mem_toList.mpr (mem_univ w)) h
+  have pm := probeLeaves_perm owner
+  have pres := decorate_correct owner (pm.nodup_iff.mpr (nodup_toList _))
+    (fun w => pm.mem_iff.mpr (mem_toList.mpr (mem_univ w))) h
   have oldRank : LabelOk C (fun _ _ => false) d :=
     fun x y e => ⟨fun bad => Bool.noConfusion bad,fun _ => hd x y e⟩
   have lab := extend_label oldRank owner (fun _ => false)
