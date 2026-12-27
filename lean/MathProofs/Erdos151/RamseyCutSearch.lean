@@ -63,6 +63,55 @@ theorem mem_screened {g xs : List ℕ} {k d t : ℕ} {tests : List (ℕ × ℕ)}
   intro z j
   exact List.all_eq_true.mp ok z (of_decide_eq_true (List.all_eq_true.mp sub z j))
 
+/- A zero upper endpoint denotes the unbounded final interval. The
+partition only controls the first choice. A suffix may still use the
+entire compatible pool, including the first mask itself. -/
+def Between (ls : List (List ℕ)) (P : List ℕ → Prop) (lo hi : ℕ) : Prop :=
+  ∀ xs ∈ ls, lo ≤ xs.headD 0 → (hi = 0 ∨ xs.headD 0 < hi) → P xs
+
+theorem Between.join {ls : List (List ℕ)} {P : List ℕ → Prop} {lo mid hi : ℕ}
+    (a : Between ls P lo mid) (b : Between ls P mid hi) : Between ls P lo hi := by
+  intro ys m left right
+  rcases lt_or_ge (ys.headD 0) mid with lt|ge
+  · exact a ys m left (.inr lt)
+  exact b ys m ge right
+
+theorem Between.empty {ls : List (List ℕ)} (a : Between ls (fun _ => False) 0 0) :
+    ls = [] :=
+  List.eq_nil_iff_forall_not_mem.mpr fun xs i => a xs i (Nat.zero_le _) (.inl rfl)
+
+def chunk (g : List ℕ) (k d t lo hi : ℕ) (tests : List (ℕ × ℕ)) :=
+  let pool := (allRows g).map (pick g k)
+  let first := pool.filter fun x => decide (lo ≤ x.bits ∧ (hi = 0 ∨ x.bits < hi))
+  (first.flatMap fun x =>
+    if (d+1)*x.size ≤ t ∧ t ≤ x.size + d*k then
+      (chooseRows k d (t-x.size) (pool.filter (follows x))).map (x.bits :: ·)
+    else []).filter (passes tests k)
+
+theorem mem_chunk {g : List ℕ} {k d t lo hi : ℕ} {tests : List (ℕ × ℕ)}
+    (sub : validTests g tests = true) :
+    Between (completions g k (d+1) t) (fun ys => ys ∈ chunk g k d t lo hi tests) lo hi := by
+  intro ys m left right
+  have hit := mem_screened sub m
+  unfold screened candidates at hit
+  obtain ⟨mem,pass⟩ := List.mem_filter.mp hit
+  rw [chooseRows,List.mem_flatMap] at mem
+  obtain ⟨a,i,tail⟩ := mem
+  unfold chunk
+  refine List.mem_filter.mpr ⟨List.mem_flatMap.mpr ⟨a,?_,tail⟩,pass⟩
+  split at tail
+  · obtain ⟨_,_,rfl⟩ := List.mem_map.mp tail
+    exact List.mem_filter.mpr ⟨i,decide_eq_true ⟨left,right⟩⟩
+  exact (List.not_mem_nil tail).elim
+
+theorem empty_chunk {g : List ℕ} {k d t lo hi : ℕ} {tests : List (ℕ × ℕ)}
+    (sub : validTests g tests = true) (ok : chunk g k d t lo hi tests = []) :
+    Between (completions g k (d+1) t) (fun _ => False) lo hi := by
+  intro ys m left right
+  have hit := mem_chunk (lo := lo) (hi := hi) sub ys m left right
+  rw [ok] at hit
+  exact List.not_mem_nil hit
+
 noncomputable section
 open scoped Classical
 variable {V : Type*} {W : Finset V} {k d t : ℕ} {pool : List Pick}

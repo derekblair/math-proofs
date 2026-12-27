@@ -67,19 +67,8 @@ theorem Verified.cons (ok : verify g k d t n gs cs = true)
 theorem Verified.nil : Verified [] k d t n gs :=
   fun _ i => (List.not_mem_nil i).elim
 
-/-- Half-open range of first masks, with zero as an unbounded upper end.
-Only the first choice is restricted. Later rows still use the full pool. -/
-def chunk (g : List ℕ) (k d t lo hi : ℕ) (tests : List (ℕ × ℕ)) :=
-  let pool := (allRows g).map (pick g k)
-  let first := pool.filter fun x => decide (lo ≤ x.bits ∧ (hi = 0 ∨ x.bits < hi))
-  (first.flatMap fun x =>
-    if (d+1)*x.size ≤ t ∧ t ≤ x.size + d*k then
-      (chooseRows k d (t-x.size) (pool.filter (follows x))).map (x.bits :: ·)
-    else []).filter (passes tests k)
-
 def NumberedBetween (g : List ℕ) (k d t n : ℕ) (gs : Family) (lo hi : ℕ) : Prop :=
-  ∀ xs ∈ completions g k d t, lo ≤ xs.headD 0 → (hi = 0 ∨ xs.headD 0 < hi) →
-    Numbered g n gs xs
+  Between (completions g k d t) (Numbered g n gs) lo hi
 
 variable {lo mid hi : ℕ}
 
@@ -88,26 +77,11 @@ theorem verify_chunk (tests : List (ℕ × ℕ)) (codes : List ℕ)
     (ok : aligned g n gs (chunk g k d t lo hi tests) codes = true) :
     NumberedBetween g k (d+1) t n gs lo hi := by
   intro ys m left right
-  have hit := mem_screened sub m
-  unfold screened candidates at hit
-  obtain ⟨mem,pass⟩ := List.mem_filter.mp hit
-  rw [chooseRows,List.mem_flatMap] at mem
-  obtain ⟨a,i,tail⟩ := mem
-  unfold Numbered
-  apply lookup ok
-  unfold chunk
-  refine List.mem_filter.mpr ⟨List.mem_flatMap.mpr ⟨a,?_,tail⟩,pass⟩
-  split at tail
-  · obtain ⟨_,_,rfl⟩ := List.mem_map.mp tail
-    exact List.mem_filter.mpr ⟨i,decide_eq_true ⟨left,right⟩⟩
-  exact (List.not_mem_nil tail).elim
+  exact lookup ok (mem_chunk (lo := lo) (hi := hi) sub ys m left right)
 
 theorem NumberedBetween.join (a : NumberedBetween g k d t n gs lo mid)
-    (b : NumberedBetween g k d t n gs mid hi) : NumberedBetween g k d t n gs lo hi := by
-  intro ys m left right
-  rcases lt_or_ge (ys.headD 0) mid with lt|ge
-  · exact a ys m left (.inr lt)
-  exact b ys m ge right
+    (b : NumberedBetween g k d t n gs mid hi) : NumberedBetween g k d t n gs lo hi :=
+  Between.join a b
 
 theorem Verified.consChunks (ok : NumberedBetween g k d t n gs 0 0)
     (rest : Verified base k d t n gs) : Verified (g :: base) k d t n gs := by
