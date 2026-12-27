@@ -271,6 +271,21 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.neighborLimit_degree
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeNeighbors_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeNeighbors_total
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.accept_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.place_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.index_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.source_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.entry_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.allowed_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.eligible_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.images_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.row_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.arcs_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.walks_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.nodes_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.touches_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.price_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Forward.price_gap
 #print axioms DyadicRank.Sieve.Pinned.runTable_spec
 #print axioms DyadicRank.Sieve.Pinned.tableLimit_degree
 #print axioms DyadicRank.Tape.update_jet
@@ -3302,7 +3317,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 384 && checked > 0 do
+  unless modules == 387 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

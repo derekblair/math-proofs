@@ -33,11 +33,14 @@ The final borrow on the touched vector costs g+1 per source. -/
 def scanFee (n d w : ℕ) :=
   (n+d)*(spanPort n+headWidth n+1) + (d+w)*(2*headWidth n+1+keyPort n)
 
-def cost (n p R m d w c t u e : ℕ) :=
+def withIndex (n p prep d w c t u e : ℕ) :=
   let g := cursorWidth n
-  1 + makeFee n R m d + vertexFee n + n*(1+headPort n+(g+1)) + scanFee n d w +
+  1 + prep + vertexFee n + n*(1+headPort n+(g+1)) + scanFee n d w +
     w*probeRate n + c*pushRate n + t*(endRate n p+stampPort n+g+1) +
     u*pullRate n + e*(g+1)
+
+def cost (n p R m d w c t u e : ℕ) :=
+  withIndex n p (makeFee n R m d) d w c t u e
 
 def emptyFee (n : ℕ) :=
   1 + vertexFee n + n*(1+vertexFee n+n*(cursorWidth n+1))
@@ -61,14 +64,14 @@ theorem price_le (N : Input n) (p R : ℕ) : price N p R ≤ budget N p R := by
   have hc := Linked.nodes_le N
   have ht := touched_le N
   obtain ⟨he,hu⟩ := counts_degree N (Nat.pos_of_ne_zero h)
-  simp only [price,budget,if_neg h,cost,makeFee,scanFee]
+  simp only [price,budget,if_neg h,cost,withIndex,makeFee,scanFee]
   gcongr
 
 /-- Each extra raw bit affects two transfers, two cursor operations
 and the last borrow of each row. All later widths are unchanged. -/
 theorem price_width (N : Input n) (hp : 0 < p) (R k : ℕ) :
     price N p (R+k) = price N p R + k*(n+4*rawCount N) := by
-  simp only [price,if_neg hp.ne',cost,makeFee,rawRate,transfer]
+  simp only [price,if_neg hp.ne',cost,withIndex,makeFee,rawRate,transfer]
   ring
 
 end DyadicRank.Sieve.Pinned.Discovery.Neighbor
