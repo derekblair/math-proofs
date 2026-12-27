@@ -9,75 +9,106 @@ open scoped Classical
 namespace Erdos151.MarkSums.TripleBlocks
 open Frozen
 
-variable {A : SimpleGraph Point} {L : Point → Label} {x y : Point}
-
+variable {A : SimpleGraph Point} {L : Point → Label} {x : Point}
 
 def NoPair (A : SimpleGraph Point) (L : Point → Label) : Prop :=
   ∀ u ∈ triples L, ∀ v ∈ triples L, A.Adj u v →
     (neighborsIn A (triples L) u).card = 1 →
     (neighborsIn A (triples L) v).card = 1 → False
 
-theorem large_block (h : Rows A L) (no : NoPair A L) (i : x ∈ triples L)
-    (hit : (neighborsIn A (triples L) x).Nonempty) : 3 ≤ (block L (L x)).card := by
+structure Center (A : SimpleGraph Point) (L : Point → Label) (x : Point) : Prop where
+  mem : x ∈ triples L
+  deg : 2 ≤ (neighborsIn A (triples L) x).card
+
+theorem near_center (h : Rows A L) (no : NoPair A L) (i : x ∈ triples L)
+    (hit : (neighborsIn A (triples L) x).Nonempty) :
+    ∃ a, Center A L a ∧ x ∈ block L (L a) := by
+  by_cases big : 2 ≤ (neighborsIn A (triples L) x).card
+  · exact ⟨x,⟨i,big⟩,self_block _ _⟩
+  have := card_pos.mpr hit
   obtain ⟨z,u⟩ := hit
   obtain ⟨j,e⟩ := mem_neighbors.mp u
-  have left := block_degree h i
-  have right := block_degree h j
-  have opp := opposite_class h (mem_triple.mp i) (x := x) (mem_cls.mpr rfl) u
-  rw [mem_cls.mp opp,block_other] at right
-  have := card_pos.mpr (show (neighborsIn A (triples L) x).Nonempty from ⟨z,u⟩)
-  have := card_pos.mpr (show (neighborsIn A (triples L) z).Nonempty from
-    ⟨x,mem_neighbors.mpr ⟨i,e.symm⟩⟩)
-  by_contra! few
-  exact no x i z j e (by omega) (by omega)
+  have v : x ∈ neighborsIn A (triples L) z := mem_neighbors.mpr ⟨i,e.symm⟩
+  have := card_pos.mpr (show (neighborsIn A (triples L) z).Nonempty from ⟨x,v⟩)
+  have one : (neighborsIn A (triples L) z).card ≠ 1 := no x i z j e (by omega)
+  exact ⟨z,⟨j,by omega⟩,mem_union_right _
+    (opposite_class h (mem_triple.mp j) (x := z) (mem_cls.mpr rfl) v)⟩
 
-theorem FourDoubles.blocks (p : FourDoubles A L) (no : NoPair A L)
-    (big : 2 ≤ (L x).card) (miss : ¬ (neighborsIn A (triples L) x).Nonempty) :
-    ∃ K J : Label, K.card = 3 ∧ J.card = 3 ∧
-      ∀ y ∈ triples L, y ≠ x → y ∈ block L K ∪ block L J := by
-  have size := p.size
-  have three (z) (i : z ∈ triples L) (ne : z ≠ x) : 3 ≤ (block L (L z)).card := by
-    have := mem_triple.mp i
-    obtain ⟨w,j,_⟩ := p.another big miss (y := z) (by omega) ne.symm
-    exact large_block p.rows no i ⟨w,j⟩
-  have outside : ¬ triples L ⊆ {x} := by
+theorem FourDoubles.center_cover (p : FourDoubles A L) (no : NoPair A L)
+    (floor : 40 ≤ ∑ z, (L z).card) (big : 2 ≤ (L x).card)
+    (miss : ¬ (neighborsIn A (triples L) x).Nonempty) :
+    ∃ a b, Center A L a ∧ Center A L b ∧ b ∉ block L (L a) ∧
+      ∀ z ≠ x, OnSide (L z) (L a) ∨ OnSide (L z) (L b) := by
+  have near (z) (hi : 2 ≤ (L z).card) (ne : z ≠ x) :
+      ∃ a, Center A L a ∧ OnSide (L z) (L a) := by
+    obtain ⟨w,u,v⟩ := p.another big miss hi ne.symm
+    obtain ⟨t,e⟩ := mem_neighbors.mp u
+    have hit : (neighborsIn A (triples L) w).Nonempty := by
+      by_contra bad
+      exact v.symm (p.unique big miss (by have := mem_triple.mp t; omega) bad)
+    obtain ⟨a,c,m⟩ := near_center p.rows no t hit
+    exact ⟨a,c,side_opposite p.rows e m⟩
+  have outside : ¬ twice L ⊆ {x} := by
     intro sub
     have := card_le_card sub
-    rw [card_singleton] at this
+    rw [p.four,card_singleton] at this
     omega
-  obtain ⟨a,i,diff⟩ := not_subset.mp outside
-  have left := three a i (fun eq => diff (mem_singleton.mpr eq))
-  by_cases single : ∀ z ∈ triples L, z ≠ x → z ∈ block L (L a)
-  · exact ⟨L a,L a,mem_triple.mp i,mem_triple.mp i,fun z j ne => mem_union_left _ (single z j ne)⟩
-  push Not at single
-  obtain ⟨b,j,ne,out⟩ := single
-  have right := three b j ne
-  refine ⟨L a,L b,mem_triple.mp i,mem_triple.mp j,?_⟩
-  intro c k nc
-  by_contra bad
-  have dis := block_disjoint out
-  have sub := union_subset (block_sub (L := L) (mem_triple.mp i)) (block_sub (mem_triple.mp j))
-  have sep := disjoint_union_left.mpr
-    ⟨block_disjoint (fun u => bad (mem_union_left _ u) : c ∉ block L (L a)),
-     block_disjoint (fun u => bad (mem_union_right _ u) : c ∉ block L (L b))⟩
-  have all := card_le_card (union_subset sub (block_sub (mem_triple.mp k)))
-  rw [card_union_of_disjoint sep,card_union_of_disjoint dis] at all
-  have := three c k nc
+  obtain ⟨d,j,diff⟩ := not_subset.mp outside
+  have two : (L d).card = 2 := (mem_filter.mp j).2
+  obtain ⟨a,c,_⟩ := near d two.ge (fun e => diff (mem_singleton.mpr e))
+  have outside : ∃ z, z ≠ x ∧ ¬ OnSide (L z) (L a) := by
+    by_contra! all
+    have := one_partition p.rows (mem_triple.mp c.mem) {x}
+      (fun z u => all z (fun e => u (mem_singleton.mpr e)))
+    rw [sum_singleton] at this
+    have := p.small x
+    omega
+  obtain ⟨z,ne,out⟩ := outside
+  obtain ⟨b,f,s⟩ := near z (by by_contra! one; exact out (side_small _ (by omega))) ne
+  have diff : b ∉ block L (L a) := by
+    intro u
+    rcases mem_block.mp u with eq|eq
+    · rw [eq] at s; exact out s
+    rw [eq] at s
+    exact out (by simpa only [other_other] using s.flip)
+  refine ⟨a,b,c,f,diff,?_⟩
+  intro w nw
+  by_cases one : (L w).card ≤ 1
+  · exact .inl (side_small _ one)
+  obtain ⟨u,g,v⟩ := near w (by omega) nw
+  have lift (r) (m : u ∈ block L (L r)) : OnSide (L w) (L r) := by
+    rcases mem_block.mp m with eq|eq
+    · rwa [eq] at v
+    rw [eq] at v
+    simpa only [other_other] using v.flip
+  by_cases left : u ∈ block L (L a)
+  · exact .inl (lift a left)
+  by_cases right : u ∈ block L (L b)
+  · exact .inr (lift b right)
+  have three (r) (t : Center A L r) : 3 ≤ (block L (L r)).card := by
+    have := block_degree p.rows t.mem
+    have := t.deg
+    omega
+  have sub := union_subset (block_sub (L := L) (mem_triple.mp c.mem))
+    (block_sub (mem_triple.mp f.mem))
+  have sep := disjoint_union_left.mpr ⟨block_disjoint left,block_disjoint right⟩
+  have all := card_le_card (union_subset sub (block_sub (mem_triple.mp g.mem)))
+  rw [card_union_of_disjoint sep,card_union_of_disjoint (block_disjoint diff),p.size] at all
+  have := three a c
+  have := three b f
+  have := three u g
   omega
 
 theorem FourDoubles.ceiling (p : FourDoubles A L) (no : NoPair A L)
     (big : 2 ≤ (L x).card) (miss : ¬ (neighborsIn A (triples L) x).Nonempty) :
     (∑ z, (L z).card) ≤ 44 + (L x).card := by
-  obtain ⟨K,J,k,j,cover⟩ := p.blocks no big miss
-  have side (z) (i : z ∈ univ \ {x}) : OnSide (L z) K ∨ OnSide (L z) J := by
-    by_cases one : (L z).card ≤ 1
-    · exact .inl (side_small K one)
-    have ne : x ≠ z := fun eq => (mem_sdiff.mp i).2 (mem_singleton.mpr eq.symm)
-    obtain ⟨w,u,v⟩ := p.another big miss (y := z) (by omega) ne
-    obtain ⟨t,e⟩ := mem_neighbors.mp u
-    exact (mem_union.mp (cover w t v)).imp (side_opposite p.rows e) (side_opposite p.rows e)
-  have := two_partitions_on p.rows side k j
-  rw [← sum_sdiff (f := fun z => (L z).card) (subset_univ {x}),sum_singleton]
+  by_cases floor : 40 ≤ ∑ z, (L z).card
+  · obtain ⟨a,b,c,f,_,cover⟩ := p.center_cover no floor big miss
+    have bound := two_partitions_on (S := univ \ {x}) p.rows
+      (fun z i => cover z (fun e => (mem_sdiff.mp i).2 (mem_singleton.mpr e)))
+      (mem_triple.mp c.mem) (mem_triple.mp f.mem)
+    rw [← sum_sdiff (f := fun z => (L z).card) (subset_univ {x}),sum_singleton]
+    omega
   omega
 
 end Erdos151.MarkSums.TripleBlocks
