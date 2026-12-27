@@ -361,7 +361,7 @@ theorem edge_prediction_3
   exact of_prices (o := {controller}) edge_outside_prices.{projection} prices (by decide)"""
     return numbers + f"""
 
-theorem edge_prediction_{n} (system : EdgeSystemSigns)
+theorem edge_prediction_{n}
     (grid : gridFixed 2 {n} + Layout.gridVisits 2 {n} (Minor.compactInspection (Layout.width 2 {n})) =
       {grid_ticks})
     (first : edgeAdvance (Reader.pairWidth 2 {n} - 1) =
@@ -371,7 +371,7 @@ theorem edge_prediction_{n} (system : EdgeSystemSigns)
     rw [edgeUnsigned, edge_unit_price_{n}, edge_work_total, first]
     decide
   exact of_prices (o := {controller}) edge_outside_prices.{projection}
-    (edge_prices (m := {n-3}) system grid base) (by decide)"""
+    (edge_prices (m := {n-3}) grid base) (by decide)"""
 
 
 def absolute_predictions(correction, *, statements=None):

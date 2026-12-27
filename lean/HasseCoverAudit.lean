@@ -262,6 +262,7 @@ import HasseEdgeTriangular
 import HasseEdgeEquations
 import HasseEdgePivotData
 import HasseEdgeWeights
+import HasseEdgePivots
 import HasseEdgeWriter
 import HasseEdgeBankPrice
 import HasseEdgeLevels
@@ -430,6 +431,7 @@ open Lean
     `HasseEdgeEquations,
     `HasseEdgePivotData,
     `HasseEdgeWeights,
+    `HasseEdgePivots,
     `HasseEdgeWriter,
     `HasseEdgeBankPrice,
     `HasseEdgeLevels,
@@ -3476,6 +3478,9 @@ example (n : ℕ) : HasseCounting.Stack.Reader.tableNodes 2 n =
 #print axioms HasseCounting.Stack.Pivot.det_sign
 #print axioms HasseCounting.Stack.Pivot.det_even
 #print axioms HasseCounting.Stack.Pivot.machine_det
+#print axioms HasseCounting.Stack.Pivot.cached_det
+#print axioms HasseCounting.Stack.Pivot.pivot_rows
+#print axioms HasseCounting.Stack.Pivot.signed_det
 #print axioms HasseCounting.Stack.edge_pass
 #print axioms HasseCounting.Stack.edge_sweep_signs
 #print axioms HasseCounting.Stack.EdgePass.zeros
@@ -3521,6 +3526,10 @@ example (n : ℕ) : HasseCounting.Stack.Reader.tableNodes 2 n =
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_det_ne
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_order
 #print axioms HasseCounting.Stack.SampleSweep.Segment.EdgeSystemSigns.negative
+example (t : ℕ) (ht : 2 ≤ t) :
+    HasseCounting.Stack.SampleSweep.Segment.edgeDet t < 0 ↔ ¬ (t = 2 ∨ t = 4) :=
+  HasseCounting.Stack.SampleSweep.Segment.edge_det_negative t ht
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_det_negative
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_prices
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_writer_succ
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_advance_price
