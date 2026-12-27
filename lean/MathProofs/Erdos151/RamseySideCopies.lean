@@ -29,7 +29,7 @@ theorem side_entries (h : Rows A L) (k : K.card = 3) :
     by_cases one : x ∈ once L
     · obtain ⟨a,eq⟩ := card_eq_one.mp (mem_once.mp one)
       have size := mem_once.mp one
-      rw [if_pos one,show zeroWt (L x).card = 0 by rw [size]; rfl]
+      rw [if_pos one,show zeroWt (L x).card = 0 by simp [zeroWt,size]]
       by_cases hit : a ∈ K
       · have sub : L x ⊆ K := by rw [eq]; exact singleton_subset_iff.mpr hit
         rw [entryCost,if_pos (show (L x).card ≤ 2 ∧ L x ⊆ K from ⟨by omega,sub⟩)]
