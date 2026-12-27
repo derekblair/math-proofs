@@ -1,6 +1,33 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 48](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 49](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 50 · PARTIAL · Lean UNVERIFIED
+
+The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The written proof removes the order restriction. Both PDFs through tranche 49 need coordinator rebuilds. The [verification record](../../VERIFY-179.md#tranche-50-2026-12-27) lists the five code-137 failures, changes and outstanding bakkie checks.
+
+### Partitioning the outer choice
+
+[RamseyCutSearch](../MathProofs/Erdos151/RamseyCutSearch.lean) supplies `Between.join`, `Between.empty` and `mem_chunk`. The packed, ordinary and empty exact-budget proofs share the first-mask restriction and leave all compatible later rows available. [RamseyCutCatalogue](../MathProofs/Erdos151/RamseyCutCatalogue.lean) uses `record_chunk` to separate row enumeration from target validation. [RamseyBudgetRows](../MathProofs/Erdos151/RamseyBudgetRows.lean) gives `empty_budget_chunk` for both maximal and fully charged rows. The public conclusions about completions, numberings and survivors are unchanged.
+
+### The minimum edge and incidence counts
+
+* [RamseyDeletionCost](../MathProofs/Erdos151/RamseyDeletionCost.lean) now shares `cut_budget` with [RamseyRestorationGain](../MathProofs/Erdos151/RamseyRestorationGain.lean). At 126 edges the sum of minimum deletion surpluses is at most 18. At 39 incidences `gain126` then gives A ≥ 7t + 5p − 127 in the notation of §238.
+* [RamseySingleTriple](../MathProofs/Erdos151/RamseySingleTriple.lean) applies `TripleWalks.edge_moment` with both endpoint sets equal to the positive support. Counting the degree of the unique triple with an extra coefficient gives `single_triple_walk`.
+* [RamseyFloor39](../MathProofs/Erdos151/RamseyFloor39.lean) uses the two blank bounds to obtain `floor39` and `floor39_labels`. At 126 edges and 39 incidences the blank and singleton counts obey 2t + p = 29 and all labels have size at most two.
+
+### Four open tests after tranche 50
+
+The conditional theorem `Erdos151.bound_from_floor39` for orders at least 63 uses `SparseAfterFloor39.reduce` to recover the previous test. Only the long-row hypothesis changes.
+
+| Edges | Required test |
+| --- | --- |
+| 126–130, short rows | `OrientedShortFrom 126` |
+| 126–130, long rows | `MarkSums.SparseAfterFloor39` |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` |
+
+The [external census](../../preprints/erdos151-h13/checks/README.md#intervals-and-the-126-edge-floor) leaves 495, 434, 332, 210 and 99 triples in the long test. At 131 and 132 edges the source lists retain 31 and three, or 28 and three with the additional external exclusions. Realizability and the general problem remain open.
 
 ## Tranche 49 · PARTIAL · Lean UNVERIFIED
 

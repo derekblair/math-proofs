@@ -1,8 +1,18 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 116 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 48](paper.pdf) · [Supplement PDF through tranche 48](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 119 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF through tranche 49](paper.pdf) · [Supplement PDF through tranche 49](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 49 · PARTIAL · Lean UNVERIFIED.** The last kernel-checked unconditional range for K₄-free hosts at H(n) = 13 begins at n = 65. The written proof removes the order condition. All four alternative layer tests and the general problem remain open. Both PDFs cover tranche 48. The sources through §235 await coordinator builds.
+**Tranche 50 · PARTIAL · Lean UNVERIFIED.** At H(n) = 13 the last kernel-checked unconditional range for K₄-free hosts starts at n = 65. The written argument removes the order condition. The general problem and [four alternative layer tests](../../lean/docs/erdos151-h13.md#four-open-tests-after-tranche-50) remain open. The PDFs cover tranche 49. Both sources through §241 await coordinator builds.
+
+## At 126 edges and 39 incidences
+
+In [§§237–241](paper.md) every label in a passing long layer has at most two marks at these counts. The deletion budget leaves room for at most one triple. Counting walks on all positive vertices rules out that triple. Of thirteen pairs of blank and singleton counts, only (3,23), (4,21), (5,19) and (6,17) remain.
+
+[RamseyFloor39](../../lean/MathProofs/Erdos151/RamseyFloor39.lean) applies the restriction to the long-row test. The [external census](checks/README.md#intervals-and-the-126-edge-floor) leaves 1,570 combinations across 126–130 edges. The endpoint lists are unchanged.
+
+## Verification of the extension searches
+
+The [bakkie verification record](../../VERIFY-179.md#tranche-50-2026-12-27) identifies five modules that exited with code 137. Section 236 explains the smaller decisions used there and in the related tight-row exclusions. Independent replay checked 1,864 intervals across 51 searches. Kernel acceptance and the effect on peak memory still require a fresh run.
 
 ## Degree deficits and private groups
 

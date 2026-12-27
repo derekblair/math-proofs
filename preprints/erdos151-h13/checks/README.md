@@ -1,6 +1,6 @@
 # Independent finite checks
 
-Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques), the [tranche 45 checks](#two-low-degrees-and-vertex-restoration), the [tranche 46 checks](#cut-tables-and-block-restoration), the [tranche 47 checks](#screened-cuts-and-eight-blanks), the [tranche 48 checks](#walks-and-singleton-counts) and the [tranche 49 checks](#degree-deficits-and-triple-contacts). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
+Run the Python 3 checks with assertions enabled. The initial thirteen are listed here. See also the [tranche 35 checks](#active-vertices-and-four-marks), the [tranche 36 checks](#prescribed-stars-and-six-rows), the [tranche 37 checks](#two-centers-and-blank-contacts), the [tranche 38 checks](#row-masks-rooted-cuts-and-endpoint-lists), the [tranche 39 checks](#sixteen-vertices-and-focused-coverage), the [tranche 40 checks](#checking-coverage-from-the-emitted-masks), the [tranche 41 checks](#cutoff-23-and-upper-budgets), the [tranche 42 checks](#the-73-edge-family-and-the-126-edge-threshold), the [tranche 43 checks](#order-61-and-the-60-vertex-witness), the [tranche 44 checks](#five-blanks-and-four-cliques), the [tranche 45 checks](#two-low-degrees-and-vertex-restoration), the [tranche 46 checks](#cut-tables-and-block-restoration), the [tranche 47 checks](#screened-cuts-and-eight-blanks), the [tranche 48 checks](#walks-and-singleton-counts) the [tranche 49 checks](#degree-deficits-and-triple-contacts) and the [tranche 50 checks](#intervals-and-the-126-edge-floor). The four generators `gen_trees.py`, `double_graphs.py`, `gen_leaves.py` and `gen_cover.py` write the Lean modules of the trees, of the 352 multigraphs, of the 4497 representatives at 131 edges and of their match with all profiles, as described in the sections on Lean below. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
@@ -489,3 +489,34 @@ Run `python3 -IB deficit.py` here with assertions enabled. The [program](deficit
 * At five blanks and 23 singletons enumerate all 32,768 graphs on four triples and two doubles. There are 5,789 triangle-free graphs, of which 3,367 meet the triple load bound. With the walk restriction the maximum ordered weights at charges zero through four are 26, 34, 40, 40 and 40. At six blanks check the bounds at every charge for both 20 and 21 singletons.
 
 Apply the exclusions in sequence to avoid counting overlaps. Starting from 1,737 combinations of edge count and count triple, the two degree tests remove 130 and six. The full groups remove seven more, followed by five and ten at 39 incidences. The 1,579 survivors satisfy necessary scalar conditions. Graph realizability and Lean verification remain open.
+
+## Intervals and the 126-edge floor
+
+Run in this directory with assertions enabled. The default generator runs compare the committed sources. See [§§236–241](../paper.md) and the [verification record](../../../VERIFY-179.md#tranche-50-2026-12-27).
+
+```sh
+python3 -IB tight_chain.py
+python3 -IB cut_families.py
+python3 -IB budget_rows.py
+python3 -IB cut_replay.py
+python3 -IB cut_screens.py
+python3 -IB interval_work.py
+python3 -IB floor39.py
+```
+
+[cut_witnesses.py](cut_witnesses.py) counts the pool entries compared by the pair test below each eligible first mask, even on branches with no leaves. The targets are 200,000 comparisons on exact and enlarged searches and 500,000 on fully charged upper budgets. The ordinary catalogue searches also target 24 numberings per interval. A single first mask stays intact and can exceed a target. [tight_chain.py](tight_chain.py) reproduces the tight images and the generated sections of TightFloors and TightRows. The optional `--empty` mode rewrites just those two sections.
+
+[cut_screens.py](cut_screens.py) replays the exact searches with the emitted independent sets. [interval_work.py](interval_work.py) reads all six partitions without importing the generators. It uses induced independence numbers to reconstruct pair compatibility, allowing repeated masks, and tests the upper-budget leaves by every subset of spokes. The work model counts a full filter even on the last choice. It measures neither time nor memory.
+
+| Module after Ramsey | Searches | Intervals | Largest search | Largest interval | Pair leaves |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| TightFloors | 4 | 14 | 1,051,426 | 199,762 | 94 |
+| TightRows | 4 | 35 | 3,773,542 | 199,942 | 1,264 |
+| TightImages | 1 | 13 | 2,052,125 | 199,906 | 1,516 |
+| CutTo52From14 | 2 | 139 | 12,487,811 | 244,061 | 7,525 |
+| CutTo52From15 | 7 | 65 | 1,656,604 | 199,946 | 1,448 |
+| Block19E37 | 33 | 1,598 | 62,402,086 | 663,731 | 135 |
+
+The independent upper-budget replay rejects all 135 leaves. The largest intervals of TightImages, CutTo52From14 and CutTo52From15 contain 24, 16 and 36 numberings respectively. The original total of 2,987 numberings over 83 exact searches is unchanged.
+
+[floor39.py](floor39.py) computes the gains directly for the fourteen possible degree and label-size pairs. It checks the walk bound on 208,010 instances on four and five vertices. At three through six blanks the minimum shortfalls over the relaxed degree sums and charges are 2, 2, 1 and 3. At 126 edges and 39 incidences the thirteen prior pairs reduce to (3,23), (4,21), (5,19) and (6,17). The new long-row counts at 126–130 edges are 495, 434, 332, 210 and 99. The total of 1,570 is an upper bound.
