@@ -1395,6 +1395,17 @@ $1+2r+p\le 4\cdot 2^{2A}$. These transfers and decisions add to
 the earlier gate charge, which already includes rendering and
 comparison.
 
+There is also a [space bound at every pop boundary](URMTableSpace.lean).
+Split the raw sequence as $XY$. After draining $Y$, the stack
+holds the reverse of $X$ and the table holds the representatives
+of $Y$. A hit leaves the table size unchanged and a new record
+has the same marked length as the one just popped. The two lists
+therefore occupy at most $2+W(1+K_b)$ bits together, including
+both stops. Indeed the initial marked stack has exactly the size
+of the [raw series](URMLinkGroups.lean), with a marker per record
+instead of a unary length prefix. This excludes transient copies
+during a probe, recursion storage and the separate script.
+
 The [stored table](URMTableStore.lean) consists of the bits and
 a prefix proof. A unary parent reads the table once. A join reads
 the left table once and starts again at the head of the stored
@@ -1633,15 +1644,15 @@ Writing and reading the child record adds $2U\le 4W_*$ transfers
 once per group.
 
 [Forest.build_bound](URMForestProducer.lean) combines the two
-charges with collection. With $J$ visits and
+charges with collection. With $J_{\rm vis}$ visits and
 $P_{\rm tab}=4D(2^A+2^{2A})$ positions for scanning and collection,
 the three additional bounds are
 
 $$
 \begin{aligned}
- \text{gates} &\quad J(\Gamma_b+\Xi_b),\\
- \text{transfers} &\quad J(4W_*+4(V_*d+2))+2P_{\rm tab}(K_b+1),\\
- \text{decisions} &\quad 7J+P_{\rm tab}(6b+4).
+ \text{gates} &\quad J_{\rm vis}(\Gamma_b+\Xi_b),\\
+ \text{transfers} &\quad J_{\rm vis}(4W_*+4(V_*d+2))+2P_{\rm tab}(K_b+1),\\
+ \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}(6b+4).
 \end{aligned}
 $$
 
@@ -1650,7 +1661,7 @@ no code loops. For arbitrary inputs use the size of the decoded
 outline for $D$. On valid named inputs
 [decoded_nodes and prepare_bounds](URMForestInput.lean) recover the supplied node
 count. The [solver laws](URMForestSolver.lean) are unchanged.
-An initial solve and either walk pay once, with $J\le D2^A$.
+An initial solve and either walk pay once, with $J_{\rm vis}\le D2^A$.
 The collection charge uses $D2^{2A}$. The child scans and code
 loops use $D2^A$. Both coefficients are polynomial in $b$.
 The allowances in `Forest.uniform_scans`
@@ -1738,7 +1749,8 @@ individual insertions had 17,136 hits. Reads, prefix writes,
 decisions, comparison gates and preservation of the suffix agreed
 with the costs up to the first hit or stop. The 370 stack examples
 include empty input, zero slots and all lists through length five
-on three one-slot rows.
+on three one-slot rows. The combined length of the two lists never
+increased at 2,026 boundaries, with 748 strict decreases.
 
 | Table in each trial replay | Scans | Rows |
 |---|---:|---:|
@@ -1750,6 +1762,8 @@ on three one-slot rows.
 | Total | 133 | 2,164 |
 
 Each run built 129 tables with 1,983 new keys and 59 hits.
+Across 2,171 boundaries per run the combined length fell on the
+59 hits and stayed constant on every other pop.
 The bit tables supplied the actual group inputs. Scans tested
 2,297 markers and 6,032 dimension bits. The raw stack uses the
 older Python score-bit convention, converted before storing the

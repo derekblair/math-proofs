@@ -1042,6 +1042,10 @@ and possible appends. The [stored result](URMTableStore.lean)
 passes just the bits and a proof of origin for the table. A unary
 parent reads this table once. A join reads the left table once and
 the same right table for each left row. Neither child is rebuilt.
+At each [boundary between pops](URMTableSpace.lean), the raw stack
+and table together fit in the length of the initial stack plus
+one stop. This excludes transient copies within a probe and the
+separate linker description.
 
 The [reader](URMTableTape.lean) takes the bag capacity and bits.
 A one precedes each [key](URMKeyBitsRow.lean), whose unary
@@ -1282,7 +1286,9 @@ and suffix preservation in 23,058 insertions with 17,136 hits,
 and 370 stack and table round trips.
 
 Each [combined replay](urm-trial-audit.py) produced 129 stored
-tables with 1,983 new keys and 59 hits. The stacks used 81,499
+tables with 1,983 new keys and 59 hits. The combined length at
+2,171 boundaries per order fell on hits and never increased.
+The stacks used 81,499
 bits each way. The 133 child scans, including 21 right scans for
 the 21 left rows at joins, read 85,366 bits for 2,164 rows and
 the stops. Testing 2,297 markers and 6,032 unary bits added 8,329

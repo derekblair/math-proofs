@@ -129,9 +129,19 @@ class TapeTables:
         raw = Counter(writes=len(stack))
         table = bytearray([0])
         inserts = Counter(writes=1)
+        # At each boundary the popped raw suffix pays for the live
+        # representatives. Empty input initially has just the two stops.
+        live = len(stack)+len(table)
+        self.totals["boundaries"] += 1
         for start, _, end, *_ in records(b, stack, raw):
             key = canonical(b, stack[start:end])
             table = place(b, reference(key), table, inserts)
+            next_live = len(stack)-end+len(table)
+            assert next_live <= live
+            self.totals["boundaries"] += 1
+            self.totals["strict decreases"] += next_live < live
+            live = next_live
+        assert live == 1+len(table)
         assert raw["reads"] == len(stack)
         assert raw["markers"] == len(payloads)+1
         assert inserts["hits"] + inserts["misses"] == len(payloads)

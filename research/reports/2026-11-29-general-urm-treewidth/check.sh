@@ -310,6 +310,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableInsert \
         URMTableStack \
         URMTableCollection \
+        URMTableSpace \
         URMCodeDensity \
         URMCodeRestriction \
         URMCodeMasked \

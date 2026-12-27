@@ -291,6 +291,7 @@ def replay(lex):
     assert stats["table markers"] == stats["table scans"]+stats["table rows"]
     assert stats["table scans"] == 133 and stats["table rows"] == 2164
     assert stats["stores"] == 129
+    assert stats["boundaries"] == 2171 and stats["strict decreases"] == 59
     assert stats["table reads"] == 85366 and not stats["table writes"]
     assert stats["stack reads"] == stats["stack writes"] == 81499
     assert stats["insert hits"]+stats["insert misses"] == stats["emissions"]

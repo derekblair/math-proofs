@@ -2788,6 +2788,18 @@ tags and the comparison decision. The raw key has the same
 length as its canonical form. Finally $r\le 2^A$ and $p\le rS$,
 since each intermediate table contains a subset of the final keys.
 
+At every boundary between pops, the two lists together contain
+at most $2+W(1+K_b)$ bits, where $W=S^2C$. To see this, split
+the emissions as $XY$. Once $Y$ has been processed, the raw
+stack holds $X$ in reverse and the table holds the representatives
+of $Y$. Inserting a key increases the table length by at most the
+marked length just popped, since normalization preserves both
+dimensions. The combined length therefore never exceeds the two
+initial stops plus all marked emissions. This bounds the two
+logical lists at record boundaries. Temporary copies during a
+probe, call frames and the linker description are outside this
+space bound.
+
 \paragraph{Scanning child tables (unverified Lean draft).}
 Read the stored list from its head on each invocation. The empty
 table costs one read. After a one, read the private count $u$ and
@@ -3074,12 +3086,12 @@ outline has exactly $D$ nodes, by the slot assignment and the
 preorder reader. Allow $P_{\rm tab}=4D(2^A+2^{2A})$ positions
 for child scans and collection together. In addition to the
 earlier canonicalization and comparison gates, one preparation
-with $J\le D2^A$ visits has the allowances
+with $J_{\rm vis}\le D2^A$ visits has the allowances
 \[
 \begin{aligned}
- \text{gates}     &\quad J(\Gamma_b+\Xi_b),\\
- \text{transfers} &\quad J\bigl(4W_*+4(V_*d+2)\bigr)+2P_{\rm tab}(K_b+1),\\
- \text{decisions} &\quad 7J+P_{\rm tab}(6b+4).
+ \text{gates}     &\quad J_{\rm vis}(\Gamma_b+\Xi_b),\\
+ \text{transfers} &\quad J_{\rm vis}\bigl(4W_*+4(V_*d+2)\bigr)+2P_{\rm tab}(K_b+1),\\
+ \text{decisions} &\quad 7J_{\rm vis}+P_{\rm tab}(6b+4).
 \end{aligned}
 \]
 Both walks can reuse the program. The same bounds on general
@@ -3521,7 +3533,9 @@ stack and table examples, including empty and repeated records.
 On the producer fixtures, the 129 stored tables in each order
 agreed with list collection. The raw stacks used 81,499 bits each
 way and 7,894 control tests. There were 1,983 new keys and 59
-hits. Each order used 133 child scans of 2,164 rows. Four left
+hits. At the 2,171 boundaries per order the combined lengths
+never increased, with a strict decrease on each hit.
+Each order used 133 child scans of 2,164 rows. Four left
 scans read 21 rows, triggering 21 right scans of 215 rows in total.
 The child scans read 85,366 bits and tested 2,297 markers and
 6,032 tag bits. Including the code loops, raw stacks, collection
