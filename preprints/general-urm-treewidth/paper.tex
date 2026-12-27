@@ -52,10 +52,10 @@ The circuit uses the retained mask and loss test to initialize
 compression. It chooses each removal, updates masks and endpoints,
 renumbers the surviving names and gathers the row fields.
 At insertions and joins a masked counter generates rank proposals
-in array order. The producer transfers both the raw proposals
-and the passing subsequence on streams with end markers.
-It records gate and transfer counts separately. The measured costs, including
-these gates, transfers and one unit per visit, are bounded by a
+in array order. A filter tests the fetched words and copies each
+passing record to a second stream. The producer counts gates,
+transfers and inspections of control bits in these loops separately.
+The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
 The formalization is partial and the drafts are
@@ -2747,7 +2747,7 @@ length and $p$ for the number of pins, counting repeated ranks
 separately. Thus $p\le h\le V_*$. Each pin occurs once, at the
 inverse address given by its bag slot or its occurrence block.
 
-Generate the proposal list by a counter with one enable bit and
+Generate the proposal stream by a counter with one enable bit and
 one $d$-bit register at each of the $h$ positions. The enables
 are the activity bits followed by constant ones. Start the
 registers at zero. A separate $d$-bit counter adds each enable
@@ -2780,27 +2780,33 @@ in ascending order, with just one final carry. Thus the outputs
 are the Cartesian product in strict padded array order. They
 cover every assignment since each pin occurs exactly once.
 The $N_p=(p+1)^p$ proposals include one even when $p=0$.
-The structural recursion allows $(2^d)^h+1$ steps, enough to see
-the stop bit since $p+1\le 2^d$ and $p\le h$. The generator
-does not need $N_p$ as input. Its total gate count is
+This trace also proves termination of the stream writer.
+For a reachable phase let its measure be the least number of
+advances to a set carry flag. When the flag is clear this
+number is positive, and the remaining trace after one advance
+witnesses a strictly smaller measure. Only the proof uses this
+number. At run time the writer tests the flag, initially clear,
+once per proposal and once more at termination. The gates cost
 \[
  5hd+N_p h(10d+6).
 \]
 
-Write a one followed by the $h$ register words for each proposal,
-and finish the stream with a single zero. The reader checks the
-next marker, fetches exactly $hd$ bits after a one and decodes
-each pin at its inverse address. Since every digit lies in $[0,p]$,
-the bounded decoding preserves it. Induction on records proves
-recovery in order and preservation of any following suffix.
-In particular the streams $0$ and $10$ distinguish no records
-from one record with zero payload width. The writer's bit count
-bounds the reader's recursion without a preliminary scan.
+Each clear phase contributes a one followed by the $h$ register
+words, and the terminal phase contributes a single zero. The
+filter fetches $hd$ bits after each one. It keeps the payload
+for copying and routes its words directly to the test inputs
+using the inverse pin addresses. The two paths share the fetch.
+Both this filter and the final reader stop on zero. Removing
+the marker strictly shortens the input and fetching the payload
+cannot increase its length. Neither loop takes a length or a
+recursion bound as input. This works even at $hd=0$, where
+$0$ and $10$ distinguish no records from one empty record.
 
 \paragraph{Testing all proposals (unverified Lean draft).}
 For each proposed digit count the strictly smaller digits over
 the $p$ pins using the same masked counter with all enables true.
-Require equality with the proposed digit in $d+1$ bits. In
+Append a high zero to the fetched little-endian word and test
+equality with this count in $d+1$ bits. In
 particular, ranks $0,0,2$ pass and $0,0,1$ fail. This is precisely
 the fixed point condition on the rank index. For one child with
 $l$ pins compare every ordered pair, including the diagonal.
@@ -2832,16 +2838,32 @@ the defining conditions of the insertion and join sets, so strict
 order and coverage give their reference sorted lists. This also
 preserves distinct codes leading to equal trial outputs.
 
-The passing subsequence uses the same framing on a second stream.
-The reader recovers its codes with their membership proofs supplied
-by the first admission pass. It performs no new comparison.
+The filter copies the complete padded record on success, emits
+nothing on failure and writes one zero when it consumes the
+terminator. Induction on the raw records gives exactly the
+framed passing subsequence, leaving any suffix unread. At each
+one on this second stream the payload therefore encodes an
+admitted code and the tail has the same property. Every live
+digit lies in $[0,p]$, so the reader can use its unsigned value
+directly. The proof supplies the bound and membership at that
+step. The recovered pin words equal the fetched words, with no
+remainder operation, second test or extra pass over the codes.
+Induction gives suffix preservation again.
+
 Let $M$ be the number of passing codes. Each direction transfers
 \[
  (N_p+M)(hd+1)+2
 \]
-bits, including both terminators even if $M=0$. These counts
-cover the raw and filtered payloads, their markers and the reads
-that consume them. They omit the cost of managing the lists.
+bits, including both terminators even if $M=0$. Charge one
+additional unit for branching on a bit that is already available.
+The phase flags, raw markers, admission decisions and final
+markers respectively contribute
+\[
+ (N_p+1)+(N_p+1)+N_p+(M+1)=3N_p+M+3\le 7N_p .
+\]
+Here $M\le N_p$ and $N_p\ge1$. With no pins and one passing
+proposal the bound is attained. The units count decisions,
+separately from producing a gate output or reading a marker.
 
 \paragraph{Cost of the local trials (unverified Lean draft).}
 Write
@@ -2901,17 +2923,17 @@ $M\le N_p$, each stream in each direction uses at most
 $N_p(V_*d+2)$ bits. The producer adds gate and transfer counts
 separately over the same ordered child rows and, at a join, over
 all ordered pairs of child rows. Leaves, forgets and edge groups
-add no code stream transfers. Summing with multiplicity gives
-at most $D2^A(\Gamma_b+\Xi_b)$ gates and $4D2^A(V_*d+2)$
-code stream transfers once per preparation. Either walk can
-reuse the program.
+add no code stream transfers or code loop decisions. Summing
+with multiplicity gives at most $D2^A(\Gamma_b+\Xi_b)$ gates,
+$4D2^A(V_*d+2)$ code stream transfers and $7D2^A$ decisions
+once per preparation. Either walk can reuse the program.
 
 \paragraph{One bound for the measured work (unverified Lean draft).}
 Let $L$ be the length of this unslotted string including dense
 records, $R=L+B+2$, and $\ell=\lfloor\log_2(b+1)\rfloor$.
 For an initial solve and either full walk, sum the measured gates
-(including the local trial gates), transfers and probes. Also charge one
-unit per candidate visit.
+(including the local trial gates), transfers, probes and code
+loop decisions. Also charge one unit per candidate visit.
 There is a single natural number $k$, independent of all five
 dimensions and of the graph, for which this sum is at most
 \[
@@ -2924,8 +2946,9 @@ logarithm with value zero at zero never increases a bound.
 Use the quadratic formulas for the interpreter at $3D$ instructions
 after extracting $2^{2A}$. The key and selector bounds have the
 same factor. Description transfers, linking, visits, proposal
-transfers and trial and admission gates need only $2^A$, since
-$\Gamma_b+\Xi_b+4(V_*d+2)$ is polynomially bounded in $b$.
+transfers, code loop decisions and trial and admission gates need
+only $2^A$, since $\Gamma_b+\Xi_b+4(V_*d+2)+7$ is polynomially
+bounded in $b$.
 The slot computation needs neither factor. Applying the
 degree rules to the sum of the two directional bounds and the extra
 trial allowance gives $S_0^k2^{2A}$ for each direction.
@@ -2938,11 +2961,11 @@ $D+q+m\le L$. Thus $S_0\le R2^b$. Finally
 \]
 for $b\ge1$, giving the claim. The unit per visit leaves work
 unmeasured. The circuits assume fixed positions, free wiring and fan-out.
-The transfer counts omit the implementation of list control,
-including the recursion bounds and admission branches. Routing
-the other inputs, constructing local values and the remaining
-constant banks, and implementing other variable-length transfers,
-storage and wire access remain open in Lean.
+The control charge covers only the indicated branches. Implementing
+the lists and call stacks, other loop bounds, routing the other
+inputs, constructing local values and the remaining constant banks,
+and implementing other variable-length transfers, storage and wire
+access remain open in Lean.
 
 \paragraph{Bit implementation on a supplied decomposition (written only).}
 Let $N$ be the binary input length including the explicit graph,
@@ -3294,9 +3317,12 @@ gaps, inactive slots and ranks requiring the high bit.
 
 The counter replay checked all 2,120 outputs for 62 combinations
 of masks and widths, and nine further final carries at the
-largest possible digit. The stream reader preserved the suffix
-in 567 framing checks, including empty lists and zero-width
-records. A separate check compared 12,447 proposals with the
+largest possible digit. The 567 framing cases included empty
+lists and zero-width records. Testing all keep patterns gave
+1,323 checks of copying and suffix preservation. On 7,936 padded
+vectors, including 6,411 with a live digit outside the alphabet,
+the wire test found exactly the 315 expected fixed points.
+A separate check compared 12,447 proposals with the
 Cartesian product and the passing lists with gap insertion and
 two-chain merging. With two independent two-element chains below
 one shared label it recovered all thirteen weak merges in array
@@ -3304,7 +3330,10 @@ order. On the thirteen producer fixtures, 140 insertion groups
 and 215 joins tested 38,541 proposals. They admitted 424 insertion
 and 37 join codes. The two streams used 964,659 and 10,453 bits
 respectively in each direction, including 178 terminators for
-empty admission lists. In 96 insertion groups
+empty admission lists. In each order, the 355 sweeps used
+38,896 phase tests, 38,896 raw marker tests, 38,541 admission
+decisions and 816 compact marker tests, totaling 117,149.
+In 96 insertion groups
 the lexicographic order differed from the older gap order.
 We replayed both orders through the linker, sorting only the
 reference extensions for the lexicographic comparison. The table
@@ -3353,7 +3382,7 @@ are unverified drafts, as are the schedule-wide incidence maps and
 the fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,
-slot allocation, rank code generation and testing, the forest
+slot allocation, rank code generation, admission and loop control, the forest
 and matching tests, compression choices and updates,
 projection, rank indexing, row gathering, binary evaluation
 and indexing bounds, and the combined estimate for the measured operations.
