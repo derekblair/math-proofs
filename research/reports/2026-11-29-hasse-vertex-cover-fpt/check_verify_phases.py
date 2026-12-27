@@ -284,6 +284,7 @@ class InputTests(TestCase):
         sources = state["sources"]
         for path in [driver["AUDIT"], driver["CHECKS"], driver["REPORT"] / "check-machine.py",
                      driver["LEAN"] / "lake-manifest.json",
+                     *driver["REPORT"].glob("check_grid*.py"),
                      *(p for tree in driver["TREES"] for p in tree.glob("*.lean"))]:
             key = str(path.relative_to(driver["LEAN"].parent))
             self.assertEqual(sources[key], sha256(path.read_bytes()).hexdigest())
@@ -407,6 +408,22 @@ class ReceiptTests(TestCase):
         self.assertIn("h 2 n 3 sum 1833470271553545 cleanup 80599164337", rows[7])
         self.assertIn("gridBound 68870223655996457889316265224255939930461322.", rows[7])
         self.check_formula_rows("Production", rows)
+
+    def test_grid_clocks(self):
+        grid = run_path(str(Path(__file__).with_name("check_grid.py")))
+        grid["check_source"]()
+        rows = list(grid["predictions"]())
+        self.assertEqual(rows[0], "Grid h 0 n 0 ticks 758147.")
+        self.assertEqual(rows[-1], "Grid filter 3 ticks 18641 mask 0.")
+        self.check_formula_rows("Grid", rows)
+
+    def test_grid_valuation(self):
+        grid = run_path(str(Path(__file__).with_name("check_grid.py")))
+        for p in [(1,), (0, 1), (0, 0, 4), (6, -1, 1), (2, 1, 0, 1), (1, 2, 1)]:
+            for lo, hi in [(1, 1), (1, 64), (2, 13), (1023, 1048)]:
+                values = [grid["interp"].at(p, i) for i in range(lo, hi+1)]
+                total = sum(len(bin(v))-len(bin(v).rstrip("0")) for v in values)
+                self.assertEqual(grid["valuation_sum"](p, lo, hi), total)
 
     def test_short_solves(self):
         cost = run_path(str(Path(__file__).with_name("check_production.py")))["cost"]

@@ -41,16 +41,11 @@ def extend(p, a, b, out):
         out[j+1] += b*c
 
 
-@lru_cache(None)
-def rejected(h):
-    """Find all positive integer roots of every tested minor, exactly.
-
-    All shorter inactive alphabets use subsets of these columns. Include
-    the column of ones as -1. A cofactor expansion keeps ascending powers
-    of t. For t > sum(abs(lower coefficients))/abs(leading coefficient),
-    the leading term strictly dominates all others together.
+def minor_polynomials(h):
+    """Yield the nonconstant tests once in sorted row and column order.
+    Index -1 denotes the constant column. The stack machine additionally
+    tests each choice of appended row and puts the constant column last.
     """
-    assert h in (0, 2)
     D, B = entries(h)
     m, c = len(D), len(D[0])-1
 
@@ -69,7 +64,6 @@ def rejected(h):
         assert result[-1] != 0
         return tuple(result)
 
-    failures = Counter()
     seen = 0
     for k in range(1, m+1):
         for cols in combinations(range(-1, c), k):
@@ -78,12 +72,29 @@ def rejected(h):
             for rows in combinations(range(m), k):
                 p = minor(rows, cols)
                 seen += 1
-                last = sum(map(abs, p[:-1])) // abs(p[-1])
-                for t in range(1, last+1):
-                    if not at(p, t):
-                        failures[t] += 1
+                yield cols[0] == -1, p
     assert seen == sum(comb(c, k)*(comb(m, k)+comb(m, k+1)) for k in range(1, m+1))
     minor.cache_clear()
+
+
+@lru_cache(None)
+def rejected(h):
+    """Find all positive integer roots of every tested minor, exactly.
+
+    All shorter inactive alphabets use subsets of these columns. Include
+    the column of ones as -1. A cofactor expansion keeps ascending powers
+    of t. For t > sum(abs(lower coefficients))/abs(leading coefficient),
+    the leading term strictly dominates all others together.
+    """
+    assert h in (0, 2)
+    failures = Counter()
+    seen = 0
+    for _, p in minor_polynomials(h):
+        seen += 1
+        last = sum(map(abs, p[:-1])) // abs(p[-1])
+        for t in range(1, last+1):
+            if not at(p, t):
+                failures[t] += 1
     print(f"h={h}, {seen} minor polynomials, failures by positive point {dict(failures)}")
     return frozenset(failures)
 

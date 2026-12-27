@@ -337,7 +337,7 @@ def check_formulas(output, label, predictions):
     actual = [line for line in output.splitlines() if line.startswith(label+" ")]
     expected = list(predictions)
     if len(expected) != 10 or actual != expected:
-        raise ValueError(f"missing or inconsistent full-width {label.lower()} clocks")
+        raise ValueError(f"missing or inconsistent {label.lower()} clocks")
 
 
 def check_short_solves(output, prefix, charge):
@@ -392,12 +392,15 @@ def check_replays(output):
     production["check_source"]()
     production["check_growth"]()
     check_formulas(output, "Production", production["predictions"]())
+    grid = run_path(str(REPORT / "check_grid.py"))
+    grid["check_source"]()
+    check_formulas(output, "Grid", grid["predictions"]())
     check_short_solves(output, prefix, production["cost"])
     if (ticks != lag["positive"](4, 40, 11) or suffix != 2656
             or prefix + ticks + suffix != used):
         raise ValueError(f"unexpected short Lagrange clock: {split!r}, total {used}")
     print(f"Matched {len(rows)} convolution rows, ten pairs of full-width formulas "
-          "and the short proper-core split clock.", flush=True)
+          "along with ten grid clocks and the short proper-core split clock.", flush=True)
 
 
 def compile_reports(order, graph, compile_one, *, checkpoint_after, checkpoint):
@@ -498,6 +501,7 @@ def source_state():
         "check.sh", "check-machine.py", "check_flow.py", "check_segments.py",
         "check_interpolation.py", "check_lagrange.py", "check-time-bounds.py",
         "check_production.py", "check_width.py", "check_root.py",
+        "check_grid.py", "check_grid_setup.py", "check_grid_det.py", "check_grid_minors.py",
         "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),

@@ -606,7 +606,7 @@ def testConsumer (I : Input) (total : ℕ) : Bool :=
   | none => false
 
 /-- Layout registers on their own stacks for the checks of the points stage: the grid
-stacks on 200 to 289, the other stacks on 300 to 327, and the core length and the number
+stacks on 200 to 290, the other stacks on 300 to 327, and the core length and the number
 of labels on the order stage's own stacks. -/
 def ptIdx : Layout.Reg → ℕ
   | .H => loopIdx .size
@@ -617,7 +617,7 @@ def ptIdx : Layout.Reg → ℕ
 /-- The stacks of the checks of the points stage: the order stage's own stacks, the layout
 stacks, the bit length on 400 and the output on 401. -/
 def ptPorts : List ℕ :=
-  (List.range 10) ++ (List.range 90).map (· + 200) ++ (List.range 28).map (· + 300) ++ [400,401]
+  (List.range 10) ++ (List.range 91).map (· + 200) ++ (List.range 28).map (· + 300) ++ [400,401]
 
 /-- The bit length flow of the interpolation stage from `n` labels: it must lay `n²+2` cells
 down on the bit length stack, within its bound, and restore every other stack. -/
@@ -1117,6 +1117,45 @@ def convolution (name : String) (I : Input) (answer : ℕ) : IO Unit := do
       ConvolutionReplay.bits (encodeInput I) == encodeCount answer do
     throw <| IO.userError s!"{name} sample, coefficient or encoded answer"
   IO.println s!"Convolution {name} grid {G} width bits {W.log2+1} last {point.num} coefficient {value.num} count {answer}."
+
+/-- Time the original filter on small tables. The last two probes include
+signed wraparound, so use the word semantics even for the zero test. -/
+def filterClock (i W c G : ℕ) (D B : List (List ℤ)) : IO Unit := do
+  let M := D.length
+  let g := gridIdx
+  let cells : Replay.Cells ℕ := [(g (.minor .Mz), unary M), (g (.minor .Cn), unary c),
+    (g (.minor (.det .wid)), unary (W+1)), (g .G, unary G),
+    (g .Dt, (Minor.pTable M c W (tableOf D)).flatten),
+    (g .Bt, (Minor.pTable M c W (tableOf B)).flatten)]
+  match Replay.flowTrial (Grid.filter g) cells 1000000 with
+  | none => throw <| IO.userError "grid filter timeout"
+  | some (m, s) =>
+    let bits := s (g .Mask)
+    unless bits.length == G && (List.range 91).all
+        (fun k => k == g .Mask || s k == Replay.store cells k) do
+      throw <| IO.userError "grid filter restoration"
+    let mask := bits.foldr (fun b a => 2*a + (if b then 1 else 0)) (0 : ℕ)
+    IO.println s!"Grid filter {i} ticks {m} mask {mask}."
+
+/-- Use the controller's layout on the full sparse store. No grid width,
+point count, tables or mask bits are supplied to the program. -/
+def gridClocks : IO Unit := do
+  for n in List.range 6 do
+    let cells : Replay.Cells Bus := [(layout .Nv, unary n), (layout .H, [])]
+    let G := Layout.points 0 n
+    let target : Replay.Cells Bus := [(layout .Nv, unary n), (layout .Qc, unary 2),
+      (layout .Wd, unary (Layout.width 0 n + 1)), (layout (.grid .G), unary G),
+      (layout (.grid .Mask), unary G)]
+    match Replay.flowTrial (Layout.gridOf layout) cells 1000000 with
+    | none => throw <| IO.userError "empty-core grid timeout"
+    | some (m, s) =>
+      unless decide (∀ k, s k = Replay.store target k) do
+        throw <| IO.userError "empty-core grid output"
+      IO.println s!"Grid h 0 n {n} ticks {m}."
+  filterClock 0 6 1 4 [[1],[-2]] [[1],[1]]
+  filterClock 1 6 1 3 [[0],[0]] [[1],[2]]
+  filterClock 2 3 2 3 [[2,1],[1,-1],[0,1]] [[1,1],[2,4],[3,9]]
+  filterClock 3 1 2 2 [[0,0],[0,0]] [[2,1],[0,2]]
 
 /-- Check the full integer mask on the small grids. For h=2 the
 separate Python minor enumeration supplies the prediction that only
@@ -1637,6 +1676,7 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   Positive.convolution "twins" Positive.twins 12
   Positive.compareSegments
   Positive.reconstructionClocks
+  Positive.gridClocks
 
 -- Keep the long simulation separate so earlier check output survives a failure here.
 #eval Positive.shortProper
