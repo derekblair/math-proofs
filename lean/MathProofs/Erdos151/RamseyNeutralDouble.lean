@@ -61,13 +61,15 @@ theorem neutral_bound {i j : ℕ} (h : Rows A L)
     (two : ∀ v ∈ D, (L v).card = 2) (inj : Set.InjOn L ↑D)
     (a : (L x).card = 3) (b : (L y).card = 3) (e : A.Adj x y) (z) (m : z ∈ D) :
     (neighborsIn A (neighborsIn A D x ∪ neighborsIn A D y) z).card ≤ 2+i+j := by
-  have t := union_links A (neighborsIn A D x) (neighborsIn A D y) {z}
-  rw [links_flip,links_flip A (neighborsIn A D x),links_flip A (neighborsIn A D y)] at t
-  simp only [links,sum_singleton] at t
+  have := union_degree A (neighborsIn A D x) (neighborsIn A D y) z
   have := side_common h.thin low out dx z m
   have := side_common h.thin low out' dy z m
-  have := one_side h two inj a b e m
-  have := one_side h two inj b a e.symm m
+  by_cases left : 0 < (neighborsIn A (neighborsIn A D x) z).card
+  · by_cases right : 0 < (neighborsIn A (neighborsIn A D y) z).card
+    · have := one_side h two inj a b e m right
+      have := one_side h two inj b a e.symm m left
+      omega
+    omega
   omega
 
 end Erdos151.MarkSums.DoubleSides

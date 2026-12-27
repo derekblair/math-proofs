@@ -15,9 +15,7 @@ theorem into_sides (h : Thin A univ 8) (low : ∀ z ∈ D, (neighborsIn A univ z
     (dx : (neighborsIn A univ x).card ≤ 5+i) (dy : (neighborsIn A univ y).card ≤ 5+j)
     (z : Point) (m : z ∈ D) :
     (neighborsIn A (neighborsIn A D x ∪ neighborsIn A D y) z).card ≤ 4+i+j := by
-  have t := union_links A (neighborsIn A D x) (neighborsIn A D y) {z}
-  rw [links_flip,links_flip A (neighborsIn A D x),links_flip A (neighborsIn A D y)] at t
-  simp only [links,sum_singleton] at t
+  have := union_degree A (neighborsIn A D x) (neighborsIn A D y) z
   have := side_common h low out dx z m
   have := side_common h low out' dy z m
   omega
@@ -88,8 +86,8 @@ theorem separate (h : Thin A univ 8) (size : D.card = 7)
     count small (by omega) need (fun hit => overlap_bound h.tf size hit) ?_
   have zero := LowPairs.mass_bound h.tf Z
   have none : mass A Z = 0 := by
-    have := Nat.pow_le_pow_left few 2
-    omega
+    have casesZ : Z.card = 0 ∨ Z.card = 1 := by omega
+    rcases casesZ with eq|eq <;> rw [eq] at zero <;> omega
   have extra := sum_le_sum (s := Z) fun z m =>
     into_sides h low out out' dx dy z (mem_sdiff.mp m).1
   rw [sum_const,smul_eq_mul] at extra

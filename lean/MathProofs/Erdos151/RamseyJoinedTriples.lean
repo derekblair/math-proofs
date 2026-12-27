@@ -62,7 +62,7 @@ theorem joined {A : SimpleGraph Point} {L : Point → Label} {D : Finset Point} 
   rw [count] at all
   refine joined_budget ix iy slots all cap cross back total need ?_ (LowPairs.mass_bound h.thin.tf Z) ?_
   · intro pair sum
-    apply last_two h.thin.tf pair (by omega)
+    apply last_two (S := S) h.thin.tf pair (by omega)
     have le := sum_le_sum (s := Z) fun z m =>
       into_sides h.thin low out out' dx dy z (mem_sdiff.mp m).1
     rw [sum_const,smul_eq_mul,pair] at le

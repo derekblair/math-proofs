@@ -81,16 +81,7 @@ theorem two_triples_impossible (h : Rows A L) (p : (once L).card = 19)
     by_contra diff
     have := repeatBound u v diff (two u mu) same
     omega
-  have ind : Independent A T := by
-    rw [pair]
-    intro u v a b f
-    simp only [mem_insert,mem_singleton] at a b
-    rcases a with rfl|rfl <;> rcases b with rfl|rfl
-    · exact f.ne rfl
-    · exact e f
-    · exact e f.symm
-    exact f.ne rfl
-  have empty : mass A T = 0 := links_independent ind
+  have empty : mass A T = 0 := by rw [pair,DoubleSides.nonedge_mass e]
   have := DoubleSides.separate h.thin seven lo ne out out' dx dy (one x mx) (one y my)
   omega
 

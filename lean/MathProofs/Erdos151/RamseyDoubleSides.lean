@@ -64,6 +64,22 @@ theorem union_links (A : SimpleGraph Point) (B C D : Finset Point) :
   rw [eq]
   exact Nat.add_le_add_right (links_mono sdiff_subset) _
 
+theorem union_degree (A : SimpleGraph Point) (B C : Finset Point) (z : Point) :
+    (neighborsIn A (B ∪ C) z).card ≤
+      (neighborsIn A B z).card + (neighborsIn A C z).card := by
+  have sub : neighborsIn A (B ∪ C) z ⊆ neighborsIn A B z ∪ neighborsIn A C z := by
+    intro w u
+    obtain ⟨m,e⟩ := mem_neighbors.mp u
+    rcases mem_union.mp m with b|c
+    · exact mem_union_left _ (mem_neighbors.mpr ⟨b,e⟩)
+    exact mem_union_right _ (mem_neighbors.mpr ⟨c,e⟩)
+  exact (card_le_card sub).trans (card_union_le _ _)
+
+theorem nonedge_mass (no : ¬ A.Adj x y) : mass A {x,y} = 0 := by
+  have ind : Independent A {x,y} :=
+    (ActiveCuts.one_independent A y).insert_of fun _ i => by rw [mem_singleton.mp i]; exact no
+  exact links_independent ind
+
 /-- Two adjacent remaining vertices have disjoint neighborhoods. -/
 theorem last_two (tf : TriangleFreeOn A univ) (size : Z.card = 2) (five : S.card = 5)
     (limit : links A Z S ≤ 8) : mass A Z + 2 * links A Z S ≤ 16 := by
@@ -81,15 +97,7 @@ theorem last_two (tf : TriangleFreeOn A univ) (size : Z.card = 2) (five : S.card
     rw [card_union_of_disjoint dis] at bound
     rw [links,sum_pair d]
     omega
-  have ind : Independent A {v,w} := by
-    intro a b u t e
-    simp only [mem_insert,mem_singleton] at u t
-    rcases u with rfl|rfl <;> rcases t with rfl|rfl
-    · exact e.ne rfl
-    · exact adj e
-    · exact adj e.symm
-    exact e.ne rfl
-  rw [← links_self,links_independent ind]
+  rw [nonedge_mass adj]
   omega
 
 end Erdos151.MarkSums.DoubleSides
