@@ -219,6 +219,8 @@ import HasseExactLoop
 import HasseSlotClock
 import HasseDescentClock
 import HasseFillClock
+import HasseRecursiveClock
+import HasseRootRecurrence
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -324,7 +326,9 @@ open Lean
     `HasseExactLoop,
     `HasseSlotClock,
     `HasseDescentClock,
-    `HasseFillClock]
+    `HasseFillClock,
+    `HasseRecursiveClock,
+    `HasseRootRecurrence]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2980,3 +2984,9 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.seekOffset_exact
 #print axioms HasseCounting.Stack.SampleSweep.shiftPair
 #print axioms HasseCounting.Stack.SampleSweep.test_bound
+#print axioms HasseCounting.Stack.SampleSweep.Clock.visit_plan
+#print axioms HasseCounting.Stack.SampleSweep.Segment.oneRoot_recursive
+#print axioms HasseCounting.Stack.SampleSweep.Segment.perOrder_recursive
+#print axioms HasseCounting.Stack.SampleSweep.Segment.recursive_times
+#print axioms HasseCounting.Stack.SampleSweep.Segment.rootFlow_exact
+#print axioms HasseCounting.Stack.SampleSweep.routedRoot_exact
