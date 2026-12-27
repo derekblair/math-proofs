@@ -7,6 +7,7 @@ The optional --gmp switch uses the system's 64-bit Linux libgmp for two
 array primitives. No external package is needed for the default path.
 """
 import argparse
+import json
 from collections import Counter
 from functools import lru_cache
 from hashlib import sha256
@@ -215,7 +216,17 @@ def full(path, processes, gmp):
     correction = sum(weights[job] * (saved[i] - (G-job[1]+1)) for i, job in enumerate(jobs))
     low, high, failures = grid_interval(h, n)
     assert 0 <= correction <= high-low and failures == 5
+    # Sort by job index so process count and resume order have no effect.
+    digest = sha256()
+    for i, job in enumerate(jobs):
+        p, lo, hi = job
+        count = hi-lo+1
+        assert count <= saved[i] <= count*at(p, hi).bit_length()
+        digest.update(record(i, job, saved[i]))
     print(f"h={h} n={n} G={G} low={low} correction={correction} grid={low+correction}")
+    return dict(jobs=len(jobs), evaluations=sum(G-job[1]+1 for job in jobs),
+                sorted_records_sha256=digest.hexdigest(), correction=correction,
+                grid=str(low+correction))
 
 
 if __name__ == "__main__":
@@ -231,4 +242,7 @@ if __name__ == "__main__":
         parser.error("--processes must be positive")
     check(args.gmp)
     if args.full:
-        full(args.full, args.processes, args.gmp)
+        result = full(args.full, args.processes, args.gmp)
+        expected = json.loads(Path(__file__).with_name("clock-predictions.json").read_text())
+        assert result == expected["grid_2_3"]
+        print("Matched all job records and the absolute grid prediction.")

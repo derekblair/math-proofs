@@ -4,9 +4,12 @@ Compute assembly charges from addressing and branch lengths, separately
 from determining the signs of the two determinants. These are independent
 Python calculations. They do not constitute execution at full width.
 """
+import argparse
+import json
 from functools import lru_cache
 from itertools import product
 from os.path import commonprefix
+from pathlib import Path
 
 from check_grid import grid_interval
 from check_grid_det import det_ticks
@@ -285,16 +288,40 @@ def interval(n):
     return known+lo, known+hi
 
 
+def absolute_predictions(correction):
+    """Shift the interval floor once, then add the exact grid increments.
+
+    For this family h=2 and only the ordering (0,1) survives. Each
+    adaptive run adds 3*h+5 transitions. Supply the correction computed
+    separately by check_grid_absolute.py --full.
+    """
+    previous = None
+    for n in range(3, 7):
+        lo, hi = interval(n)
+        g, upper = grid(n)
+        assert hi-lo == upper-g and 0 <= correction <= hi-lo
+        paired = lo+correction
+        if previous:
+            change = lo-previous[0]
+            assert change == hi-previous[1] and change > 0
+            print(f"Predicted change from {n-1} to {n} for either program {change}.")
+        previous = lo, hi
+        yield dict(n=n, grid=str(g+correction), paired=str(paired), adaptive=str(paired+11))
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
-    last = interval(3)
-    for n in (4, 5, 6):
-        current = interval(n)
-        # The uncertainty is the same unknown additive constant across
-        # these sizes. Both the grid increment and the outside difference
-        # are determined. The adaptive surcharge stays at eleven.
-        change = current[0]-last[0]
-        assert change == current[1]-last[1] and change > 0
-        print(f"Predicted change from {n-1} to {n} for either program {change}.")
-        last = current
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--absolute", action="store_true",
+                        help="apply the full grid correction and compare every published digit")
+    args = parser.parse_args()
+    if args.absolute:
+        expected = json.loads(Path(__file__).with_name("clock-predictions.json").read_text())
+        results = list(absolute_predictions(expected["grid_2_3"]["correction"]))
+        assert results[0]["grid"] == expected["grid_2_3"]["grid"]
+        assert results == expected["one_edge"]
+        print("Matched all four grid predictions and all eight predicted halt times.")
+    else:
+        # Retain the independent interval and consecutive-difference checks.
+        list(absolute_predictions(0))

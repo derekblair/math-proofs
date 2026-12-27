@@ -5,10 +5,12 @@ the actual run. Nonnegative samples and shifts that never increase a
 target keep every closing division on its nonnegative branch. No cell of
 a successor level is executed. This script does not simulate rootFlow.
 """
+import json
 from functools import lru_cache
 from itertools import product
 from math import comb
 from os.path import commonprefix
+from pathlib import Path
 
 import check_flow as flow
 from check_bank_profile import charges, closing, profile, residual_cap
@@ -236,6 +238,11 @@ def check():
     _, clean, prep, sweep, setup, _ = components(2, 3)
     known = last+cuts[0][0] + clean+prep+sweep+setup + (G-1)*m + positive(G-1, W, 11)
     lo, hi, _ = grid_interval(2, 3)
+    # Independent of the repeated-target table and sign calculations.
+    sample = json.loads(Path(__file__).with_name("clock-predictions.json").read_text())["one_edge"][0]
+    predicted = known + int(sample["grid"])
+    assert sample["n"] == 3 and lo <= int(sample["grid"]) <= hi
+    assert str(predicted) == sample["paired"] and str(predicted+11) == sample["adaptive"]
     print(f"Paired duration excluding the grid: {known}.")
     for delta in [0, 11]:
         prefix = commonprefix([str(known+lo+delta), str(known+hi+delta)])
