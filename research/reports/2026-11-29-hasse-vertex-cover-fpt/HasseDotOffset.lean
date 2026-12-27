@@ -42,22 +42,38 @@ def offsetCost (w h M r S : ℕ) :=
   let N := (M+1)^r
   rankCost M r + (exposeCost N M (w+1) + (cost w h M r S + (2*(N*M*(w+1))+2 + (N+1))))
 
-theorem atOffset_runs (f : (Alphabet r → ℕ) → Fin M → ℤ) (old : List ℤ)
+/-- The row offset uses the column bank's rank, including for
+a population equation. Only the prefix before that block moves. -/
+def atOffsetTicks (w h : ℕ) (m : Fin M → ℕ) (u : Alphabet r → ℕ) :=
+  let i := (bankOrder M r ((M+1)^r)).idxOf u
+  rankTicks M u + (exposeCost i M (w+1) + (ticks w h r m + (2*(i*M*(w+1))+2 + (i+1))))
+
+theorem atOffsetTicks_le (w h : ℕ) (m : Fin M → ℕ) (u : Alphabet r → ℕ) (ok : deg u ≤ M) :
+    atOffsetTicks w h m u ≤ offsetCost w h M r (List.ofFn m).sum := by
+  have mem : u ∈ bankOrder M r ((M+1)^r) := bankComplete.mpr ok
+  have le : (bankOrder M r ((M+1)^r)).idxOf u ≤ (M+1)^r :=
+    (List.idxOf_lt_length_iff.mpr mem).le.trans (bankOrder_length _ _ _)
+  have a := rankTicks_le M u
+  have b := ticks_le w h r m
+  simp only [atOffsetTicks,offsetCost,exposeCost,Layout.mulUCost]
+  gcongr
+
+theorem atOffset_exact (f : (Alphabet r → ℕ) → Fin M → ℤ) (old : List ℤ)
     (input : Inputs s w h t r m (f 0)) (hm : M ≤ 2*h+2)
     (bank : s (work 25) = levelBits (w+1) f ++ cellWords (w+1) old)
     (ready : SweepReady M r s) (spare : s (work 9) = []) (empty : s total = [])
     (rank : s (work 31) = []) (a0 : s (work 46) = []) (b0 : s (work 47) = [])
     (c0 : s (work 48) = []) (u : Alphabet r → ℕ) (ok : deg u ≤ M) :
-    RunsLE atOffset (visiting s (digitsOf u))
-      (s[a ↦ enc (w+1) (∑ k, value h t r m (f u) k)]) (offsetCost w h M r (List.ofFn m).sum) := by
+    Runs atOffset (visiting s (digitsOf u))
+      (s[a ↦ enc (w+1) (∑ k, value h t r m (f u) k)]) (atOffsetTicks w h m u) := by
   let i := (bankOrder M r ((M+1)^r)).idxOf u
   let v := withRank s i
   obtain ⟨front,tail,len,splitBank⟩ := splitLevel (w+1) f old u ok
   let rest := cellWords (w+1) (List.ofFn (f u) ++ tail)
   have bits : v (work 25) = front ++ rest := bank.trans splitBank
-  have r1 := offsetRank_runs ready rank u ok
+  have r1 := offsetRank_exact ready rank u ok
   have p := input.ports
-  have r2 := exposeBlock_runs (i := i) (M := M) (W := w+1) front rest len bits rfl
+  have r2 := exposeBlock_exact (i := i) (M := M) (W := w+1) front rest len bits rfl
     ready.bound p.width p.temp p.spare a0 b0 c0
   let x := exposed v front rest
   have clear : alu.Clear x :=
@@ -67,23 +83,28 @@ theorem atOffset_runs (f : (Alphabet r → ℕ) → Fin M → ℤ) (old : List �
     p.eight,p.x,p.divisor,p.quotient,p.parity,p.count,p.half⟩
   have shifted : Inputs x w h t r m (f u) := ⟨ports,input.column,input.coreSize,
     input.pointWord,input.slots,⟨tail,rfl⟩,input.src,input.divisor,input.saved⟩
-  have r3 := program_runs shifted hm ready.bound spare empty
+  have r3 := program_exact shifted hm ready.bound spare empty
   let out := enc (w+1) (∑ k, value h t r m (f u) k)
   have r4 := restoreBlock_runs front rest bits p.temp c0 out
   have r5 := dropAll_eq (A := work 31) (unary i) (s := v[a ↦ out]) rfl
   rw [length_unary] at r5
-  refine (r1.seq (r2.seq (r3.seq ((r4.seq r5).le le_rfl)))).congr rfl ?_ ?_
+  change front.length = i*M*(w+1) at len
+  rw [len] at r4
+  refine (r1.seq (r2.seq (r3.seq (r4.seq r5)))).congr ?_ rfl
   · funext k
     by_cases he : k = work 31
     · subst k; exact rank.symm
     simp [v,withRank,out,Function.update_apply,he]
-  · have mem : u ∈ bankOrder M r ((M+1)^r) := bankComplete.mpr ok
-    have le : i ≤ (M+1)^r :=
-      (List.idxOf_lt_length_iff.mpr mem).le.trans (bankOrder_length _ _ _)
-    change front.length = i*M*(w+1) at len
-    rw [len]
-    unfold offsetCost exposeCost Layout.mulUCost
-    dsimp only
-    gcongr
+
+theorem atOffset_runs (f : (Alphabet r → ℕ) → Fin M → ℤ) (old : List ℤ)
+    (input : Inputs s w h t r m (f 0)) (hm : M ≤ 2*h+2)
+    (bank : s (work 25) = levelBits (w+1) f ++ cellWords (w+1) old)
+    (ready : SweepReady M r s) (spare : s (work 9) = []) (empty : s total = [])
+    (rank : s (work 31) = []) (a0 : s (work 46) = []) (b0 : s (work 47) = [])
+    (c0 : s (work 48) = []) (u : Alphabet r → ℕ) (ok : deg u ≤ M) :
+    RunsLE atOffset (visiting s (digitsOf u))
+      (s[a ↦ enc (w+1) (∑ k, value h t r m (f u) k)]) (offsetCost w h M r (List.ofFn m).sum) :=
+  (atOffset_exact f old input hm bank ready spare empty rank a0 b0 c0 u ok).le
+    (atOffsetTicks_le w h m u ok)
 
 end HasseCounting.Stack.SampleSweep.Dot

@@ -18,12 +18,17 @@ structure BlockReady (other : Bool) (s : Store Reg) (M W a k : ℕ)
 
 variable {other : Bool} {s : Store Reg} {M W a k : ℕ} {xs older : List ℤ}
 
-theorem BlockReady.indexed (h : BlockReady other s M W a k xs older) :
-    RunsLE cellIndex s (s[work 27 ↦ unary (a*M+k)]) (Layout.mulUCost a M) ∧
+theorem BlockReady.indexed_exact (h : BlockReady other s M W a k xs older) :
+    Runs cellIndex s (s[work 27 ↦ unary (a*M+k)]) (Layout.mulUCost a M) ∧
     CellAddress other (s[work 27 ↦ unary (a*M+k)]) W (a*M+k) xs older := by
-  refine ⟨Layout.mulU_runs' (X := work 31) (X' := work 32) (Y := work 10) (Z := work 27) (T := work 33) (by decide) h.block h.temp h.slots h.index h.auxEmpty rfl, ?_⟩
+  refine ⟨Layout.mulU_exact' (X := work 31) (X' := work 32) (Y := work 10) (Z := work 27) (T := work 33) (by decide) h.block h.temp h.slots h.index h.auxEmpty rfl, ?_⟩
   refine ⟨?_, rfl, h.width, h.count, h.buffer, h.scratch⟩
   cases other <;> exact h.table
+
+theorem BlockReady.indexed (h : BlockReady other s M W a k xs older) :
+    RunsLE cellIndex s (s[work 27 ↦ unary (a*M+k)]) (Layout.mulUCost a M) ∧
+    CellAddress other (s[work 27 ↦ unary (a*M+k)]) W (a*M+k) xs older :=
+  ⟨h.indexed_exact.1.le le_rfl, h.indexed_exact.2⟩
 
 theorem block_lt {N : ℕ} (ha : a < N) (hk : k < M) (size : xs.length = N*M) :
     a*M+k < xs.length := by
@@ -32,15 +37,22 @@ theorem block_lt {N : ℕ} (ha : a < N) (hk : k < M) (size : xs.length = N*M) :
   rw [Nat.succ_mul] at le
   omega
 
+theorem BlockReady.readBlock_exact (h : BlockReady other s M W a k xs older)
+    {N : ℕ} (ha : a < N) (hk : k < M) (size : xs.length = N*M) :
+    Runs (.seq cellIndex (readFlow (cellsOn other))) s
+      (s[work 27 ↦ []][total ↦ enc W (xs.get ⟨a*M+k,block_lt ha hk size⟩) ++ s total])
+      (Layout.mulUCost a M + readCost (a*M+k) W) := by
+  obtain ⟨run,addr⟩ := h.indexed_exact
+  have step := run.seq (addr.read (block_lt ha hk size))
+  simp only [Function.update_idem,Function.update_of_ne (show total ≠ work 27 by decide)] at step
+  exact step
+
 theorem BlockReady.readBlock (h : BlockReady other s M W a k xs older)
     {N : ℕ} (ha : a < N) (hk : k < M) (size : xs.length = N*M) :
     RunsLE (.seq cellIndex (readFlow (cellsOn other))) s
       (s[work 27 ↦ []][total ↦ enc W (xs.get ⟨a*M+k,block_lt ha hk size⟩) ++ s total])
-      (Layout.mulUCost a M + readCost (a*M+k) W) := by
-  obtain ⟨run,addr⟩ := h.indexed
-  have step := run.seq ((addr.read (block_lt ha hk size)).le le_rfl)
-  simp only [Function.update_idem,Function.update_of_ne (show total ≠ work 27 by decide)] at step
-  exact step
+      (Layout.mulUCost a M + readCost (a*M+k) W) :=
+  (h.readBlock_exact ha hk size).le le_rfl
 
 theorem BlockReady.writeBlock (h : BlockReady other s M W a k xs older)
     {N : ℕ} (ha : a < N) (hk : k < M) (size : xs.length = N*M)

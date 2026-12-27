@@ -23,7 +23,7 @@ namespace SystemTables
 variable {M r w h t : ℕ} {s : Store Reg} {D : Fin M → Alphabet (r+1) → ℚ}
   {P : Alphabet (r+1) → ℤ} {m : Fin M → ℕ}
 
-theorem rowDotFramed_runs (frame : BankFrame w m P s) (data : SampleData h t w D s)
+theorem rowDotFramed_exact (frame : BankFrame w m P s) (data : SampleData h t w D s)
     (hi : High s 40) (hr : s (work 31) = []) (hm : M ≤ 2*h+2)
     (zeta : Fin M → ℤ) (hz : ∀ k, D k (active (Alphabet r)) = zeta k)
     (i left j : ℕ) (k : Fin M) (p q : ℕ) (c d xs ys : List Bool)
@@ -33,8 +33,8 @@ theorem rowDotFramed_runs (frame : BankFrame w m P s) (data : SampleData h t w D
     let cell := visitCell (atLevel (scalarStore s m D P w) (w+1) F i left) (w+1) (F (i+1)) j k
     let z := place cell p q c d xs ys
     let v := (parked (z[work 3 ↦ []]) (tuple M r j))[work 55 ↦ tag][work 54 ↦ ds]
-    RunsLE Dot.atOffset (visiting v (digitsOf u.val))
-      (v[a ↦ enc (w+1) (FrameSolve.dot m zeta x u)]) (Dot.offsetCost w h M r (List.ofFn m).sum) := by
+    Runs Dot.atOffset (visiting v (digitsOf u.val))
+      (v[a ↦ enc (w+1) (FrameSolve.dot m zeta x u)]) (Dot.atOffsetTicks w h m u.val) := by
   intro F x cell z v
   have baseInput := frame.dotInputs data i
   have b0 := frame.afterScalar D
@@ -56,7 +56,7 @@ theorem rowDotFramed_runs (frame : BankFrame w m P s) (data : SampleData h t w D
   obtain ⟨old,eq⟩ := data.suffix
   have bank : v (work 25) = levelBits (w+1) (F i) ++ cellWords (w+1) old :=
     congrArg (levelBits (w+1) (F i) ++ ·) eq
-  have run := Dot.atOffset_runs (F i) old input hm bank ready frame.nine scratch.dest hr
+  have run := Dot.atOffset_exact (F i) old input hm bank ready frame.nine scratch.dest hr
     (hi 46 (by decide)) (hi 47 (by decide)) (hi 48 (by decide)) u.val (by simpa using u.property)
   have sum : FrameSolve.dot m zeta x u = ∑ k, Dot.value h t r m (F i u.val) k := by
     unfold FrameSolve.dot
@@ -66,6 +66,21 @@ theorem rowDotFramed_runs (frame : BankFrame w m P s) (data : SampleData h t w D
     rfl
   rw [sum]
   exact run
+
+theorem rowDotFramed_runs (frame : BankFrame w m P s) (data : SampleData h t w D s)
+    (hi : High s 40) (hr : s (work 31) = []) (hm : M ≤ 2*h+2)
+    (zeta : Fin M → ℤ) (hz : ∀ k, D k (active (Alphabet r)) = zeta k)
+    (i left j : ℕ) (k : Fin M) (p q : ℕ) (c d xs ys : List Bool)
+    (tag ds : List Bool) (u : OffsetLE (Alphabet r) (Fintype.card (Fin M))) :
+    let F := levelCell D m (subTarget P)
+    let x := fun v : Unknown (Alphabet r) (Fin M) => F i v.2.val v.1
+    let cell := visitCell (atLevel (scalarStore s m D P w) (w+1) F i left) (w+1) (F (i+1)) j k
+    let z := place cell p q c d xs ys
+    let v := (parked (z[work 3 ↦ []]) (tuple M r j))[work 55 ↦ tag][work 54 ↦ ds]
+    RunsLE Dot.atOffset (visiting v (digitsOf u.val))
+      (v[a ↦ enc (w+1) (FrameSolve.dot m zeta x u)]) (Dot.offsetCost w h M r (List.ofFn m).sum) :=
+  (rowDotFramed_exact frame data hi hr hm zeta hz i left j k p q c d xs ys tag ds u).le
+    (Dot.atOffsetTicks_le w h m u.val (by simpa using u.property))
 
 theorem rowDot_runs (frame : BankFrame w m P s) (data : SampleData h t w D s)
     (hi : High s 40) (hr : s (work 31) = []) (hm : M ≤ 2*h+2)

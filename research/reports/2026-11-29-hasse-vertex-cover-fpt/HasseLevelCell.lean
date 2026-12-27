@@ -13,6 +13,20 @@ variable {M r R B n w : ℕ} {D : Fin M → Alphabet (r+1) → ℚ} {m : Fin M �
 
 /-- The same offset reader serves every level, including the bank used
 by the final active-coordinate sum. -/
+theorem fetchLevel_exact (f : (Alphabet r → ℕ) → Fin M → ℤ)
+    (u : Unknown (Alphabet r) (Fin M)) {s : Store Reg} {older : List ℤ}
+    (ready : SweepReady M r s)
+    (h : BlockReady false s M w 0 u.1.val
+      (bankValues f (bankOrder M r ((M+1)^r))) older) :
+    let i := (bankOrder M r ((M+1)^r)).idxOf u.2.val
+    Runs fetchInitial (visiting s (digitsOf u.2.val))
+      ((withRank s i)[work 27 ↦ List.nil][total ↦ enc w (f u.2.val u.1) ++ s total])
+      (rankTicks M u.2.val + (Layout.mulUCost i M + readCost (i*M+u.1.val) w)) := by
+  have ha : deg u.2.val ≤ M := by simpa using u.2.property
+  refine (offsetRank_exact ready h.block u.2.val ha).seq
+    (readRanked_exact f _ _ (bankComplete.mpr ha) u.1 (other := false) (older := older) ?_)
+  exact ⟨⟨h.table,h.index,h.width,h.count,h.buffer,h.scratch⟩,rfl,h.slots,h.temp,h.auxEmpty⟩
+
 theorem fetchLevel_runs (f : (Alphabet r → ℕ) → Fin M → ℤ)
     (u : Unknown (Alphabet r) (Fin M)) {s : Store Reg} {older : List ℤ}
     (ready : SweepReady M r s)
@@ -21,11 +35,8 @@ theorem fetchLevel_runs (f : (Alphabet r → ℕ) → Fin M → ℤ)
     let i := (bankOrder M r ((M+1)^r)).idxOf u.2.val
     RunsLE fetchInitial (visiting s (digitsOf u.2.val))
       ((withRank s i)[work 27 ↦ List.nil][total ↦ enc w (f u.2.val u.1) ++ s total])
-      (rankCost M r + (Layout.mulUCost i M + readCost (i*M+u.1.val) w)) := by
-  have ha : deg u.2.val ≤ M := by simpa using u.2.property
-  refine (offsetRank_runs ready h.block u.2.val ha).seq
-    (readRanked f _ _ (bankComplete.mpr ha) u.1 (other := false) (older := older) ?_)
-  exact ⟨⟨h.table,h.index,h.width,h.count,h.buffer,h.scratch⟩,rfl,h.slots,h.temp,h.auxEmpty⟩
+      (rankCost M r + (Layout.mulUCost i M + readCost (i*M+u.1.val) w)) :=
+  (fetchLevel_exact f u ready h).le (Nat.add_le_add (rankTicks_le M u.2.val) le_rfl)
 
 /-- The assembly code supplies only the two signed words. No trace of
 division or of the successor bank sweep is required of it. -/

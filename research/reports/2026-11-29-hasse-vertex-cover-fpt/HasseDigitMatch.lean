@@ -74,47 +74,70 @@ private theorem sameBit_step (s : Store Reg) (xs ys : List Bool) :
   simp only [sameBit,execute,left,right,e]
   split_ifs <;> rfl
 
-private theorem matchLoop_runs (s : Store Reg) (xs ys : List Bool) :
-    ∃ us vs : List Bool, us.length ≤ xs.length ∧ vs.length ≤ ys.length ∧
-      RunsLE (.loop sameBit .nop) (pairBits s xs ys)
-        (flag (pairBits s us vs) (decide (xs = ys))) (xs.length+1) := by
+/-- The loop continues once per shared bit. Its last comparison pops
+one further bit from each nonempty suffix, even on a mismatch. -/
+def sharedBits : List Bool → List Bool → ℕ
+  | b :: xs, c :: ys => if b = c then sharedBits xs ys + 1 else 0
+  | _, _ => 0
+
+def matchBitsTicks (xs ys : List Bool) :=
+  let n := sharedBits xs ys + 1
+  n + (ys.length - n + 1 + (xs.length - n + 1))
+
+theorem matchBitsTicks_le (xs ys : List Bool) :
+    matchBitsTicks xs ys ≤ xs.length+1 + (ys.length+1 + (xs.length+1)) := by
+  have le : sharedBits xs ys ≤ xs.length := by
+    induction xs generalizing ys with
+    | nil => cases ys <;> simp [sharedBits]
+    | cons b xs ih =>
+      cases ys with
+      | nil => simp [sharedBits]
+      | cons c ys =>
+        have := ih ys
+        rw [sharedBits,List.length_cons]
+        split <;> omega
+  simp only [matchBitsTicks]
+  omega
+
+private theorem matchLoop_exact (s : Store Reg) (xs ys : List Bool) :
+    ∃ us vs : List Bool,
+      us.length = xs.length - (sharedBits xs ys + 1) ∧
+      vs.length = ys.length - (sharedBits xs ys + 1) ∧
+      Runs (.loop sameBit .nop) (pairBits s xs ys)
+        (flag (pairBits s us vs) (decide (xs = ys))) (sharedBits xs ys + 1) := by
   induction xs generalizing ys with
   | nil =>
     cases ys with
-    | nil => exact ⟨[],[],le_rfl,le_rfl,.exit (by simp [sameBit_step])⟩
+    | nil => exact ⟨[],[],rfl,rfl,.exit (by simp [sameBit_step])⟩
     | cons b ys =>
-      exact ⟨[],ys,le_rfl,Nat.le_succ _,.exit (by simp [sameBit_step])⟩
+      exact ⟨[],ys,rfl,by simp [sharedBits],.exit (by simp [sameBit_step])⟩
   | cons b xs ih =>
     cases ys with
     | nil =>
-      exact ⟨xs,[],Nat.le_succ _,le_rfl,
-        (RunsLE.exit (by simp [sameBit_step])).mono (by omega)⟩
+      exact ⟨xs,[],by simp [sharedBits],rfl,.exit (by simp [sameBit_step])⟩
     | cons c ys =>
       by_cases h : b = c
       · subst c
         obtain ⟨us,vs,hu,hv,run⟩ := ih ys
-        refine ⟨us,vs,hu.trans (Nat.le_succ _),hv.trans (Nat.le_succ _),?_⟩
         have test : execute sameBit (pairBits s (b::xs) (b::ys)) = (some true,pairBits s xs ys) := by
           simp [sameBit_step]
         have eq : decide (b::xs = b::ys) = decide (xs = ys) :=
           decide_eq_decide.mpr (by simp)
-        rw [eq,List.length_cons]
-        exact (RunsLE.again test (Runs.nop.le le_rfl) run).mono (by omega)
+        rw [sharedBits,if_pos rfl,eq,List.length_cons,List.length_cons]
+        exact ⟨us,vs,by omega,by omega,(Runs.again test Runs.nop run).congr rfl (by omega)⟩
       · have test : execute sameBit (pairBits s (b::xs) (c::ys)) =
             (some false,flag (pairBits s xs ys) false) := by simp [sameBit_step,h]
-        refine ⟨xs,ys,Nat.le_succ _,Nat.le_succ _,?_⟩
-        rw [decide_eq_false (by simp [h] : b::xs ≠ c::ys)]
-        exact (RunsLE.exit test).mono (by omega)
+        rw [sharedBits,if_neg h,decide_eq_false (by simp [h] : b::xs ≠ c::ys)]
+        exact ⟨xs,ys,by simp,by simp,.exit test⟩
 
-theorem matchBits_runs (a0 : s (work 61) = []) (b0 : s (work 62) = [])
+theorem matchBits_exact (a0 : s (work 61) = []) (b0 : s (work 62) = [])
     (xs ys : List Bool) :
-    RunsLE matchBits (pairBits s xs ys) (flag s (decide (xs = ys)))
-      (xs.length+1 + (ys.length+1 + (xs.length+1))) := by
-  obtain ⟨us,vs,hu,hv,run⟩ := matchLoop_runs s xs ys
+    Runs matchBits (pairBits s xs ys) (flag s (decide (xs = ys))) (matchBitsTicks xs ys) := by
+  obtain ⟨us,vs,hu,hv,run⟩ := matchLoop_exact s xs ys
   let v := flag (pairBits s us vs) (decide (xs = ys))
   have first := dropAll_eq (A := work 61) vs (s := v) rfl
   have second := dropAll_eq (A := work 62) us (s := v[work 61 ↦ []]) rfl
-  refine (run.seq ((first.seq second).le le_rfl)).congr rfl ?_ (by omega)
+  refine (run.seq (first.seq second)).congr ?_ (by rw [hu,hv] <;> rfl)
   funext b
   by_cases ha : b = work 61
   · subst b; exact a0.symm
@@ -122,12 +145,24 @@ theorem matchBits_runs (a0 : s (work 61) = []) (b0 : s (work 62) = [])
   · subst b; exact b0.symm
   simp [v,flag,pairBits,Function.update_apply,ha,hb]
 
-theorem selectFlag {b : Bool} {yes no : Flow Reg} {u : Store Reg} {cost : ℕ}
-    (run : RunsLE (if b then yes else no) s u cost) :
-    RunsLE (.test (popCode (work 52)) yes no) (flag s b) u (cost+1) := by
+theorem matchBits_runs (a0 : s (work 61) = []) (b0 : s (work 62) = [])
+    (xs ys : List Bool) :
+    RunsLE matchBits (pairBits s xs ys) (flag s (decide (xs = ys)))
+      (xs.length+1 + (ys.length+1 + (xs.length+1))) :=
+  (matchBits_exact a0 b0 xs ys).le (matchBitsTicks_le xs ys)
+
+theorem selectFlag_exact {b : Bool} {yes no : Flow Reg} {u : Store Reg} {cost : ℕ}
+    (run : Runs (if b then yes else no) s u cost) :
+    Runs (.test (popCode (work 52)) yes no) (flag s b) u (cost+1) := by
   have test : execute (popCode (work 52)) (flag s b) = (some b,s) := by simp [flag,popCode,execute]
   cases b with
   | true => exact .yes test run
   | false => exact .no test run
+
+theorem selectFlag {b : Bool} {yes no : Flow Reg} {u : Store Reg} {cost : ℕ}
+    (run : RunsLE (if b then yes else no) s u cost) :
+    RunsLE (.test (popCode (work 52)) yes no) (flag s b) u (cost+1) := by
+  obtain ⟨n,le,steps⟩ := run
+  exact (selectFlag_exact steps).le (Nat.add_le_add_right le 1)
 
 end HasseCounting.Stack.SampleSweep.SystemTables

@@ -35,15 +35,23 @@ theorem bankEntry (order : List α) (i : ℕ) (hi : i < order.length) (k : Fin M
       simp only [List.length_ofFn,Nat.add_sub_cancel_left]
       exact ih j hj
 
+theorem readRanked_exact [DecidableEq α] {other : Bool} {s : Store Reg} {W : ℕ}
+    {older : List ℤ} (order : List α) (x : α) (hx : x ∈ order) (k : Fin M)
+    (h : BlockReady other s M W (order.idxOf x) k.val (bankValues values order) older) :
+    Runs (.seq cellIndex (readFlow (cellsOn other))) s
+      (s[work 27 ↦ []][total ↦ enc W (values x k) ++ s total])
+      (Layout.mulUCost (order.idxOf x) M + readCost (order.idxOf x*M+k.val) W) := by
+  have hi := List.idxOf_lt_length_iff.mpr hx
+  have run := h.readBlock_exact hi k.isLt (bankSize values order)
+  rw [List.get_eq_getElem,bankEntry values order _ hi k,List.getElem_idxOf hi] at run
+  exact run
+
 theorem readRanked [DecidableEq α] {other : Bool} {s : Store Reg} {W : ℕ}
     {older : List ℤ} (order : List α) (x : α) (hx : x ∈ order) (k : Fin M)
     (h : BlockReady other s M W (order.idxOf x) k.val (bankValues values order) older) :
     RunsLE (.seq cellIndex (readFlow (cellsOn other))) s
       (s[work 27 ↦ []][total ↦ enc W (values x k) ++ s total])
-      (Layout.mulUCost (order.idxOf x) M + readCost (order.idxOf x*M+k.val) W) := by
-  have hi := List.idxOf_lt_length_iff.mpr hx
-  have run := h.readBlock hi k.isLt (bankSize values order)
-  rw [List.get_eq_getElem,bankEntry values order _ hi k,List.getElem_idxOf hi] at run
-  exact run
+      (Layout.mulUCost (order.idxOf x) M + readCost (order.idxOf x*M+k.val) W) :=
+  (readRanked_exact values order x hx k h).le le_rfl
 
 end HasseCounting.Stack.SampleSweep
