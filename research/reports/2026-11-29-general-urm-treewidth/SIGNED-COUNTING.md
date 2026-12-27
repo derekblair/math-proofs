@@ -1358,6 +1358,51 @@ $$
 \end{aligned}
 $$
 
+### Reading a table of representative keys (PARTIAL, Lean UNVERIFIED)
+
+At a unary node write the completed child table in its current
+order. Prepend a one to each [tagged key](URMKeyBitsRow.lean) and
+end the list with a zero. A join writes the left table once and
+the right table once for each left row. Each write has a matching
+read. These operations precede the separate temporary record used
+by each code generator.
+
+The [reader](URMTableTape.lean) inspects one bit. A zero returns
+the initial value of the fold and leaves the suffix intact. A one
+starts a [payload fetch](URMLinkFields.lean). Read the two unary
+dimensions $u,v$ and then the fixed fields. Neither tag reader
+nor the fixed fetch increases the remaining length. Thus removing
+the first marker guarantees progress even at zero width.
+
+On an encoded prefix the two [endpoint words](URMTableFields.lean)
+give indices below $b+u$, with private names following the bag.
+Split each index at $b$ and preserve pair orientation. Read each
+rank word at the corresponding bag or occurrence address. The
+proof of origin supplies the bounds, including for inactive ranks.
+The resulting row reproduces the payload bit for bit.
+
+Induction gives the right fold on the original rows, with the same
+suffix, for any row operation. [Group generation](URMForestAcross.lean)
+prepends the head emissions and keeps its action group even on
+failure. This preserves the nested actions, order, multiplicities,
+visits and group costs without an intermediate decoded table.
+Writing $a$ keys of lengths $k_i$ and dimensions $(u_i,v_i)$ and
+reading them back adds
+
+$$
+\begin{aligned}
+ 1+\sum_i(1+k_i)&\le 1+a(K_b+1) &&\text{bits each way},\\
+ 1+\sum_i(3+u_i+v_i)&\le 1+a(6b+3) &&\text{control tests}.
+\end{aligned}
+$$
+
+The second line counts every marker and both complete unary fields.
+With $a,c$ rows at a join there are $(a+1)+a(c+1)$ markers.
+The [position bound](URMTableCost.lean) per node is
+$(S+1)^2\le4S^2\le4\cdot2^A$, since $S\ge1$ and $S^2C\le2^A$.
+The [two counts](URMTableBudget.lean) are independent of the visits
+to proposals, so an empty table still pays for its stop.
+
 ### Generating and testing rank codes (PARTIAL, Lean UNVERIFIED)
 
 Let $p$ count the pins of a proposal, $h$ its padded length and
@@ -1549,25 +1594,32 @@ most $N_p(V_*d+2)$ bits since $M\le N_p$ and $N_p\ge 1$.
 Writing and reading the child record adds $2U\le 4W_*$ transfers
 once per group.
 
-[Summing over the tables](URMForestAcross.lean) preserves order
-and multiplicity. [Forest.build_bound](URMForestProducer.lean)
-bounds the extra gates by visits times $\Gamma_b+\Xi_b$,
-child and stream transfers by visits times $4W_*+4(V_*d+2)$
-and code loop decisions by seven times visits. Leaves, forgets and edge
-groups contribute zero to the last two counters.
-[Forest.prepare_bounds](URMForestInput.lean) carries all three
-estimates to the named input and preserves the earlier result
-and [solver laws](URMForestSolver.lean). An initial solve and
-either walk pay at most $D2^A(\Gamma_b+\Xi_b)$ extra gates,
-$D2^A(4W_*+4(V_*d+2))$ transfers and $7D2^A$ decisions once.
-All three per-visit prices are polynomial in $b$.
-The per-visit allowance in `Forest.uniform_scans`
+[Forest.build_bound](URMForestProducer.lean) combines the two
+charges. With $J$ visits and $P_{\rm tab}=4D2^A$ table positions allowed,
+the three additional bounds are
+
+$$
+\begin{aligned}
+ \text{gates} &\quad J(\Gamma_b+\Xi_b),\\
+ \text{transfers} &\quad J(4W_*+4(V_*d+2))+2P_{\rm tab}(K_b+1),\\
+ \text{decisions} &\quad 7J+P_{\rm tab}(6b+3).
+\end{aligned}
+$$
+
+Forget and edge nodes scan their tables even though they have
+no code loops. For arbitrary inputs use the size of the decoded
+outline for $D$. On valid named inputs
+[decoded_nodes and prepare_bounds](URMForestInput.lean) recover the supplied node
+count. The [solver laws](URMForestSolver.lean) are unchanged.
+An initial solve and either walk pay once, with $J\le D2^A$.
+All three prices after extracting $D2^A$ are polynomial in $b$.
+The allowances in `Forest.uniform_scans`
 and the actual three totals in [Forest.uniform_metered](URMForestUniform.lean)
 therefore fit $(L+B+2)^k2^{(k+270)b(\ell+1)}$ for a common $k$.
 
-A unit per visit remains. The counts assume known dimensions,
-available row fields, free constants and wiring. Open costs
-include locating rows, dispatching on dimensions, implementing
+A unit per visit remains. The counts assume free constants and
+wiring. Open costs include access to the source tables to write
+the scan strings, circuit construction for decoded dimensions, implementing
 lists and call stacks, other branches and recursion bounds,
 routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access. The
@@ -1627,12 +1679,31 @@ tested 38,541 proposals in 140 insertion and 215 join groups.
 Each run wrote and read 964,659 raw and 10,453 filtered bits.
 These include 40,178 raw and 732 filtered padding words.
 The 355 fetches covered 570 child rows and added 3,050 bits
-for insertions and 11,376 for joins each way. Each direction
-therefore used 989,538 bits.
+for insertions and 11,376 for joins each way. The code loops
+and untagged records therefore used 989,538 bits each way.
 There were 178 empty admission lists. Each order used 38,896
 phase tests, 38,896 raw markers, 38,541 admission decisions
 and 816 compact markers, totaling 117,149 control observations.
-In 96 insertion
+
+The [table scan audit](urm-table-scan-audit.py) tried all suffixes
+through length five on empty, repeated and mixed-size tables,
+including the case $b=0$. All 3,213 scans recovered the expected
+5,481 rows and suffixes. They moved 176,148 bits each way and
+tested 8,694 markers and 27,594 tag bits.
+
+| Table in each trial replay | Scans | Rows |
+|---|---:|---:|
+| Insertion | 44 | 140 |
+| Forget | 40 | 800 |
+| Edge | 24 | 988 |
+| Join, left | 4 | 21 |
+| Join, right | 21 | 215 |
+| Total | 133 | 2,164 |
+
+The table scans supplied the actual inputs to the groups. They
+added 85,366 bits each way and 2,297 marker and 6,032 dimension
+tests. The combined result is 1,074,904 bits each way and 125,478
+control decisions per order. In 96 insertion
 groups the array and gap orders differed. The array replay sorted
 only the reference extensions and used 81,978 table comparisons.
 The older order used 81,990.

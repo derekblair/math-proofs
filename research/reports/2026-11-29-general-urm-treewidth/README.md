@@ -1019,6 +1019,32 @@ occurrence before compression.
 The [slot interface](URMForestSlots.lean)
 widens the words on oversized states.
 
+### Scanning child tables (PARTIAL, Lean UNVERIFIED)
+
+At every unary node the producer writes and reads the child table
+once. At a join it scans the left table once and writes and reads
+the right table afresh for each left row. The two subtrees are
+still built just once each.
+
+The [reader](URMTableTape.lean) takes the bag capacity and bits.
+A one precedes each [key](URMKeyBitsRow.lean), whose unary
+dimensions specify the body that follows. A zero ends the table.
+The [field decoder](URMTableFields.lean) uses the unsigned values
+of the two endpoints in order, preserves both masks and selection
+bits, and recovers ranks even in inactive fields. A proof that the
+prefix came from the writer supplies the ranges. It requires no
+default vertex when the vertex type is empty.
+
+The [fold](URMForestAcross.lean) applies the group operation
+directly to the recovered rows. It preserves any suffix, needs no
+row count and retains empty action groups. Its specification is
+the ordered list computation including all its previous costs.
+The [extra charges](URMTableCost.lean) include one write and one
+read per bit and a control test per marker and per dimension bit,
+including each terminating zero. This pays for the stop even on
+an empty child table. The [combined bound](URMTableBudget.lean)
+counts table positions separately from candidate visits.
+
 ### Generating rank codes in order (PARTIAL, Lean UNVERIFIED)
 
 At an insertion or join the [layout](URMCodeLayout.lean) keeps
@@ -1027,7 +1053,7 @@ zeroes. Insertion places the new pin before the old occurrences.
 A join uses the left then right occurrence blocks. The active
 coordinates name every pin exactly once.
 
-For each group the producer [writes and reads](URMCodeSource.lean)
+After locating a group the producer [writes and reads](URMCodeSource.lean)
 the untagged child row once. For a join it concatenates the two
 rows, left first. Given their dimensions the split and all field
 offsets are fixed. A [single fetch](URMCodePayload.lean) supplies
@@ -1178,15 +1204,16 @@ string. [Forest.scan_solver](URMForestSolver.lean) transfers the
 optimum, histogram and indexing results on valid encodings under
 the same weight and mask hypotheses. [Forest.prepare_bounds](URMForestInput.lean)
 bounds all three counters accumulated in the producer. Alongside
-the per-visit allowance in `Forest.uniform_scans`,
+the per-node and per-visit allowances in `Forest.uniform_scans`,
 [Forest.uniform_metered](URMForestUniform.lean) uses the actual
 gate, transfer and control totals for both walks. The [signed report](SIGNED-COUNTING.md)
 gives the formulas.
 
-The full bit-time proof remains written only. The model assumes
-known row dimensions, available child fields and free wiring and
-fan-out. Open costs include locating child rows in storage,
-dispatching on dimensions, implementing lists and call stacks,
+The full bit-time proof remains written only. The scans locate
+rows within a written table and recover their dimensions. Access
+to the source list when writing that table, constructing circuits
+for the decoded dimensions, wiring and fan-out remain unpriced.
+Other open costs include implementing lists and call stacks,
 other loops and branches,
 routing other inputs, local values, the remaining constant banks,
 other variable-length transfers, storage and wire access.
@@ -1222,10 +1249,21 @@ It recovered all thirteen weak merges of two ordered
 pairs below one shared label. In the [combined replay](urm-trial-audit.py)
 on 13 trees, 461 of 38,541 proposals passed. The two streams used
 964,659 and 10,453 bits respectively in each direction. The 570
-child rows added 14,426 bits each way for a total of 989,538
+child rows added 14,426 bits each way for a subtotal of 989,538
 reads and as many writes. The 355 sweeps required 117,149 control
 observations per order.
-The other 1,805 groups used none for these loops. In 96 insertion
+The other 1,805 groups used none for these code loops.
+
+The [table scan audit](urm-table-scan-audit.py) recovered 5,481
+rows in 3,213 scans across all 63 suffixes through length five.
+Cases include zero slots, empty tables, repeated rows and mixed
+dimensions. Each combined replay made 133 table scans, including
+21 right scans for the 21 left rows at joins. The 2,164 rows and
+stops cost 85,366 bits each way. Testing 2,297 markers and 6,032
+unary bits added 8,329 control decisions. Together the table and
+code loops cost 1,074,904 bits each way and 125,478 decisions.
+
+In 96 insertion
 groups array order differed from the older Python gap order.
 Both orders were checked through linking. The table pass used
 81,978 key comparisons in array order and 81,990 in gap order.
