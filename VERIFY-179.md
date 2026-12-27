@@ -1,8 +1,50 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 64 · PARTIAL · Lean UNVERIFIED.** The written proof and Lean source require 2t + p ≤ 32 at 126 edges with 41 incidences and at 127 edges with 40 incidences. This removes four long-row combinations, leaving 1,423 in source or 1,416 with the separate external exclusions. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
+**Tranche 65 · PARTIAL · Lean UNVERIFIED.** At seven excess marks the written proof and Lean source remove two more long-row combinations at 127 edges and one at 128. There are 1,420 remaining in source or 1,413 with the separate external exclusions. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-64) · [Checks](preprints/erdos151-h13/checks/README.md#edges-between-triples-at-40-and-41-incidences)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF through tranche 53](preprints/erdos151-h13/paper.pdf) · [Supplement PDF through tranche 53](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-65) · [Checks](preprints/erdos151-h13/checks/README.md#seven-triples-and-four-restored-marks)
+
+## Tranche 65 (2026-12-27)
+
+The initial fetch and fast-forward check found the clean worktree at `e592e113160b`. No Lean invocation, build, installation or PDF render ran on xanthe. Fifteen new and six revised Lean modules await verification on bakkie.
+
+### Seven triples and four restored marks
+
+* `69a8bddc6` and `6497baf08` use [the local degree bound](lean/MathProofs/Erdos151/RamseyTripleSpare.lean), [two oriented blocks](lean/MathProofs/Erdos151/RamseyCrowdedSides.lean) and [the restoration](lean/MathProofs/Erdos151/RamseyUnionSpare.lean) to [exclude a cover by two occupied partitions](lean/MathProofs/Erdos151/RamseySevenSideCover.lean). The first checkpoint reused an existing filename. The second restored [RamseySevenCover](lean/MathProofs/Erdos151/RamseySevenCover.lean) byte for byte against the starting commit and gave the new proof its own module.
+* In `31c175b4c`, if every positive vertex meets the seven triples, [three blocks](lean/MathProofs/Erdos151/RamseySevenBlocks.lean) are necessary. This [forces a path and two isolated edges](lean/MathProofs/Erdos151/RamseySevenFork.lean). In `35fc956b7`, [the dense layers](lean/MathProofs/Erdos151/RamseySevenDense.lean) at s + 2t + p = 75 have this shape. With two doubles [their labels are disjoint](lean/MathProofs/Erdos151/RamseyForkContacts.lean). One sees four triples, so [the restricted rows](lean/MathProofs/Erdos151/RamseyMarkSlots.lean) give [p ≤ 22](lean/MathProofs/Erdos151/RamseyForkMarks.lean).
+* At 127 edges with s + 2t + p = 75 and t + p ≤ 23, `c244a89d2` charges the four spare units to [four doubles](lean/MathProofs/Erdos151/RamseyFourDoubles.lean). [Splitting the doubles](lean/MathProofs/Erdos151/RamseyEdgeDoubles.lean) on an isolated edge contradicts the required contacts on the path, [excluding such an edge](lean/MathProofs/Erdos151/RamseyForkDoubles.lean). In `11f6b130a` and `1a5958639`, [one positive vertex](lean/MathProofs/Erdos151/RamseyMissingTriple.lean) misses all triples. [The other labels](lean/MathProofs/Erdos151/RamseyDoubleBlocks.lean) use [at most 44 incidences](lean/MathProofs/Erdos151/RamseyTripleCells.lean). A missed triple at s ≥ 40 forces [two paths](lean/MathProofs/Erdos151/RamseySevenCenters.lean), [three copies of one pair](lean/MathProofs/Erdos151/RamseyCenterDoubles.lean) and [five common entries](lean/MathProofs/Erdos151/RamseyCenterRows.lean) in two rows of length at most seven. This violates the restoration bound. Hence s ≤ 46.
+* `68b533220` and `f746b0fd1` retain the graph and labels in [SparseWithLayer](lean/MathProofs/Erdos151/RamseySparseEight.lean) and apply the numerical and structural conditions in [RamseyForkTests](lean/MathProofs/Erdos151/RamseyForkTests.lean). `96fd4dee4` shares the spare cost of a double and clarifies the restricted row inclusion. For K₄-free hosts of order at least 63 satisfying H13, `Erdos151.bound_from_fork` assumes `GapPocketTest`, `MarkSums.SparseAfterFork`, `MarkSums.EndpointTest 131 MarkSums.pairLoad131` and `MarkSums.EndpointTest 132 MarkSums.deep132`.
+
+| Edges | Tranche 64 | Removed (t,p,s) | Tranche 65 | With §§263–264 |
+| ---: | ---: | --- | ---: | ---: |
+| 126 | 410 | None | 410 | 408 |
+| 127 | 399 | (4,19,48), (5,18,47) | 397 | 395 |
+| 128 | 314 | (2,23,48) | 313 | 311 |
+| 129 | 204 | None | 204 | 203 |
+| 130 | 96 | None | 96 | 96 |
+| Total | 1,423 | Three combinations | 1,420 | 1,413 |
+
+Fourteen remaining combinations at 128 edges and four at 129 require the path and two isolated edges. Three remaining at 127 edges require a double missing the triples and no isolated edge among the triples. These are necessary conditions only. None of the removals overlaps the seven separate external exclusions. Both short-row searches in §255 remain external. The endpoint tests at 131 and 132 edges retain 31 and three combinations, or 28 and three with external exclusions.
+
+### Tranche 65 replay evidence
+
+Seventeen Python replays passed in the [checks directory](preprints/erdos151-h13/checks/README.md#seven-triples-and-four-restored-marks) using Python 3.14.4 with `-IB` and assertions enabled. All sixteen preceding stdout digests matched their records, including [tranche 64](#tranche-64-replay-evidence). The [new replay](preprints/erdos151-h13/checks/seven_fork.py) in `0f866e09f` gave SHA-256 `820539fa106d3ebd3f16a032980fbf189310c3fdd315c83a151bcdfeae8c1725` for stdout from `python3 -IB seven_fork.py`.
+
+The replay checks 204 allocations of spare deficit and 315 labeled graphs on 105 partitions. Fixing the path center gives 72 fits of two doubles and a maximum private count of 22. All 10,368 splits of four doubles fail the two-leaf requirement. In the isolated-triple case, 27 assignments pass the two leaf tests. The initial exploratory replay omitted the second triple contact at a double, which is required by `FourDoubles.another`. Restoring that condition rejects 18 assignments. The other nine fail the row union test. With a missed double, 144 assignments pass the leaf tests and their restricted rows allow at most 46 incidences. The direct and staged inventories agree as sets. Lean imports no replay data.
+
+### Pending coordinator verification for tranche 65
+
+**Lean UNVERIFIED.** Static checks across 2,016 family modules found no missing family imports, cycles or occurrences of `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `extern` or `implemented_by`. Delimiters balance in the 21 changed files. The diff adds no `decide` proofs and raises no heartbeat or memory limits. The target `MathProofs.Erdos151.RamseyForkTests` reaches 1,971 family modules, including all 21 changes and RamseyBlock20E44. The previous layer target reaches 1,956.
+
+On bakkie use one fresh build per worktree at the project pins with Lean `-M49152`. Include the new target, RamseyBlock20E44, the [other targets](#pending-coordinator-verification-for-tranche-54) and the [preceding audit](#pending-coordinator-verification-for-tranche-64). Retain logs, timings, peak memory and exit codes. Repeat the source scan, `leanchecker -v`, `Lean.collectAxioms` and `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are admissible.
+
+* Under `Erdos151.MarkSums.TripleBlocks` check `spare_line`, `spare_row`, `union_charge`, `shared_degree`, `union_spare`, `shared_neighbors`, `orient_seven`, `crowded_sides`, `seven_cover`, `block_degree`, `split_seven`, `SplitSeven.fork`, `seven_triples`, `seven_dense`, `dense_fork`, `double_spare`, `spare_doubles` and `opposite_doubles`. For `Fork` check `sides`, `leaf`, `four`, `partner`, `isolated_edge`, `separate`, `two_contacts`, `four_hits` and `private_limit`.
+* In the same namespace check `cell_row_on`, `two_partitions_on`, `cell_row`, `SideCover.bound`, `four_doubles`, `near_triple`, `near_center` and `on_block`. For `FourDoubles` check `low`, `leaf`, `edge`, `joint`, `not_fork`, `no_edge`, `all_others`, `unique`, `another`, `center_cover`, `ceiling`, `sizes`, `under_center`, `same`, `shared` and `no_isolate`.
+* Under `Erdos151.MarkSums` check `inside_slots`, `neighbor_slots`, `SparseWithLayer`, `SparseWithMass`, `fourPass`, `four_pass`, `forkPass`, `SparseAfterFork` and `SparseAfterFork.reduce`. Check `Erdos151.bound_from_fork` with all four hypotheses.
+
+### Tranche 65 manuscripts
+
+`85007881a` adds §§368–379, `895424ab3` supplies the proof in the supplement and `d49baeee9` updates the index, proof map and replay instructions. Static checks found 188 page blocks, consecutive §§1–379, 32 consistent tables and seven references. The supplement has balanced braces, environments and math delimiters with 25 references resolving among eleven labels. All 111 local links on added lines resolve, including 45 section anchors. Both PDFs remain at the [coordinator versions through §273](#tranche-54-manuscripts). Both PDF builds, page fit and glyph checks are pending on bakkie.
 
 ## Tranche 64 (2026-12-27)
 
