@@ -23,7 +23,19 @@ theorem total_eq [Nonempty V] [Fintype V]
   have e : group A c = group A d := by
     funext i
     exact filter_congr fun x hx => by rw [eq x hx]
-  simp only [total,entry,view,witness,unused,e,pins_eq eq]
+  funext k
+  unfold total
+  apply congrArg (integral A)
+  funext f
+  have hw : witness A c f = witness A d f := by
+    funext i
+    rw [witness,witness,e]
+  have hu : unused A c (tied E f) f = unused A d (tied E f) f := by
+    funext i
+    rw [unused,unused,e]
+  have hv : view A c (tied E f) f = view A d (tied E f) f := by
+    rw [view,view,pins_eq eq,hw,hu]
+  rw [entry,entry,hv]
 
 theorem pins_union (A B : Finset V) (c : V → K) :
     pins (A ∪ B) c = pins A c ∪ pins B c := by

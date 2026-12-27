@@ -74,9 +74,11 @@ theorem pts_keep {M : CostModel} (test : PTS M fun q : A × A => same q.1 q.2) :
   refine CountWord.pts_fold (fun _ : Unit => push same) op (PTS.const ())
     (PTS.const ([] : List A)) rev rev.2 ?_
   intro t i _
-  refine (fold_size same _).trans ?_
-  have h := csize_append (t.reverse.take i) (t.reverse.drop i)
-  rw [List.take_append_drop,csize_list (t.reverse.drop i)] at h
-  omega
+  have prefix (l : List A) (j : ℕ) : csize (l.take j) ≤ csize l := by
+    have h := csize_append (l.take j) (l.drop j)
+    rw [List.take_append_drop] at h
+    exact Nat.le_of_succ_le_succ
+      ((Nat.add_le_add_left (one_le_csize (l.drop j)) _).trans_eq h.symm)
+  exact (fold_size same (t.reverse.take i)).trans (prefix t.reverse i)
 
 end HasseJump.CountProgram.Distinct
