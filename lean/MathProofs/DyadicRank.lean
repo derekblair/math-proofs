@@ -365,6 +365,21 @@ import MathProofs.DyadicRank.BitmapTrace
 import MathProofs.DyadicRank.BitmapBound
 import MathProofs.DyadicRank.BitmapReturn
 import MathProofs.DyadicRank.BitmapOutput
+import MathProofs.DyadicRank.BitmapGaps
+import MathProofs.DyadicRank.BitmapCapacity
+import MathProofs.DyadicRank.BitmapSharp
+import MathProofs.DyadicRank.BitmapPlan
+import MathProofs.DyadicRank.BitmapFill
+import MathProofs.DyadicRank.BitmapProvision
+import MathProofs.DyadicRank.BitmapSelect
+import MathProofs.DyadicRank.BitmapSelectFee
+import MathProofs.DyadicRank.BitmapAllocate
+import MathProofs.DyadicRank.BitmapSequence
+import MathProofs.DyadicRank.BitmapIntervalFee
+import MathProofs.DyadicRank.BitmapService
+import MathProofs.DyadicRank.BitmapUniversal
+import MathProofs.DyadicRank.BitmapBatch
+import MathProofs.DyadicRank.BitmapDense
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

@@ -612,6 +612,55 @@ open scoped Classical
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.solve_reject
 #print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.solve_spec
 #print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeBitmap_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.counts_order
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Packed.order_fit
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Ledger.gap
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Ledger.reads_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.capacity_succ
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.vacancy_bound
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.barrier_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Ledger.space
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.capacity_sharp
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.walks_within
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.zero_within
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Ready.available
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Ready.place
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Ready.free
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.fill_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.fillFee_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.stock_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.provision_none
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.provision_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Ready.bits
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.inspectSlots_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.selectSlot_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.selectSlot_full
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.full_fee
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.pickLimit_eq
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.selectSlot_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.allocate_full
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.allocate_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.allocate_none
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Ready.release
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.runOne_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.run_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Resident.survives
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Issued.charge_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.intervalFee_le
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Ready.fee
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Ready.restore
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.serve_full
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.serve_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.runQuery_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.universal_ports
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.universal_within
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.start_ready
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.Returned.not_full
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.freshQuery_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.batch_spec
+#print axioms DyadicRank.Sieve.Pinned.Discovery.Bitmap.startBatch_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeProvisioned_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.Direct.writeUniversal_spec
 #print axioms DyadicRank.Sieve.Pinned.runTable_from
 #print axioms DyadicRank.Sieve.Pinned.runTable_spec
 #print axioms DyadicRank.Sieve.Pinned.tableLimit_degree
@@ -3644,7 +3693,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 476 && checked > 0 do
+  unless modules == 491 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
