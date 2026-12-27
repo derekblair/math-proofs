@@ -18,23 +18,29 @@ def gatherKeys (b : Panel n) (x : Fin n) (xs : List (Fin n)) (h : Heads n) :=
 
 def gather (b : Panel n) (x : Fin n) (h : Heads n) := gatherKeys b x (keys b x) h
 
-private theorem fold_targets (x a : Fin n) (ys : List (Fin n)) (r : Bin n) :
-    ys.foldr (fun y => visit x (a,y)) r =
-      (ys.map fun y => (a,y)).foldr (visit x) r := by
+private theorem fold_targets {S : Type} (step : Key n → S → S) (a : Fin n)
+    (ys : List (Fin n)) (r : S) :
+    ys.foldr (fun y => step (a,y)) r = (ys.map fun y => (a,y)).foldr step r := by
   induction ys with
   | nil => rfl
   | cons y ys ih => rw [List.map_cons,List.foldr_cons,List.foldr_cons,ih]
 
-theorem fold_sources (x : Fin n) (f : Fin n → List (Fin n)) (xs : List (Fin n))
-    (r : Bin n) :
-    xs.foldr (fun a s => (f a).foldr (fun y => visit x (a,y)) s) r =
-      (expand f xs).foldr (visit x) r := by
+theorem fold_visits {S : Type} (step : Key n → S → S) (f : Fin n → List (Fin n))
+    (xs : List (Fin n)) (r : S) :
+    xs.foldr (fun a s => (f a).foldr (fun y => step (a,y)) s) r =
+      (expand f xs).foldr step r := by
   induction xs with
   | nil => rfl
   | cons a xs ih =>
     have he : expand f (a::xs) = (f a).map (fun y => (a,y)) ++ expand f xs := by
       simp only [expand,List.flatMap_cons]
     rw [he,List.foldr_append,List.foldr_cons,ih,fold_targets]
+
+theorem fold_sources (x : Fin n) (f : Fin n → List (Fin n)) (xs : List (Fin n))
+    (r : Bin n) :
+    xs.foldr (fun a s => (f a).foldr (fun y => visit x (a,y)) s) r =
+      (expand f xs).foldr (visit x) r :=
+  fold_visits (visit x) f xs r
 
 def accepted (x : Fin n) : List (Key n) → ℕ
   | [] => 0
