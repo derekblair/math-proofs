@@ -37,6 +37,108 @@ queries and the separate `resize_loss` query remain in place. No
 further source repair was indicated. The dependency results of the
 new run are still open for all four declarations.
 
+### New draft results
+
+All pushes went to `research/general-urm-treewidth-ethtight` on
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+The last code and audit checkpoint is
+`345a80d841f3cda41fb9db42985a474a5319b59f`. No Lean invocation,
+installation, build or PDF rendering ran on xanthe.
+
+* [URMForestDelete](research/reports/2026-11-29-general-urm-treewidth/URMForestDelete.lean)
+  clears the named vertex and optional occurrence. The occurrence hits
+  drive two selectors. [URMForestRedirect](research/reports/2026-11-29-general-urm-treewidth/URMForestRedirect.lean)
+  selects the other endpoint and updates every port, even for disabled
+  occurrences. [URMForestReplay](research/reports/2026-11-29-general-urm-treewidth/URMForestReplay.lean)
+  applies the log in $v$ rounds including idles. The trace length plus
+  the final vertex count is the original vertex count.
+  [URMForestReadFrame](research/reports/2026-11-29-general-urm-treewidth/URMForestReadFrame.lean)
+  reads the masks and endpoints for the rest of the producer.
+  This charges **applying** the log. The reference reduction still
+  chooses the least eligible vertex and its strongest incidence.
+* [URMForestAddress](research/reports/2026-11-29-general-urm-treewidth/URMForestAddress.lean)
+  counts enabled predecessors and supplies length words.
+  [URMForestGather](research/reports/2026-11-29-general-urm-treewidth/URMForestGather.lean)
+  gives a unique hit below the length and a zero suffix.
+  [URMForestPorts](research/reports/2026-11-29-general-urm-treewidth/URMForestPorts.lean)
+  uses the bag membership bit to choose the block and address.
+  [URMForestColumns](research/reports/2026-11-29-general-urm-treewidth/URMForestColumns.lean)
+  and [URMForestReadColumns](research/reports/2026-11-29-general-urm-treewidth/URMForestReadColumns.lean)
+  cover all four columns, preserving occurrence order and the
+  inactive slot ranks. [URMForestGatherEntry](research/reports/2026-11-29-general-urm-treewidth/URMForestGatherEntry.lean)
+  takes the varying entry dimensions from the private and occurrence
+  counters. Their bounds and the validity of the ports justify the
+  typed interpretation.
+* [URMForestEmit](research/reports/2026-11-29-general-urm-treewidth/URMForestEmit.lean)
+  uses the replay and gathering outputs. Failure runs empty masks,
+  idle rounds and the same padded circuits, then discards the entry.
+  [URMForestSlots](research/reports/2026-11-29-general-urm-treewidth/URMForestSlots.lean)
+  adds $U_d(v,r)+Z_d(v,r)$ to each scan in the forget, edge and
+  join groups. For $v$ vertex positions and $r$ occurrences the
+  exact formulas are in the
+  [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md).
+  Both are polynomial in the reached dimensions.
+  [Forest.uniform_scans](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  includes them in the existing common bound for the initial solve
+  and either walk, with a possibly larger degree. The
+  [solver hypotheses](research/reports/2026-11-29-general-urm-treewidth/URMForestSolver.lean)
+  on the supplied decomposition, weights and masks are unchanged.
+
+Full bit time remains written only. Generating and testing codes,
+supplying the input buses, selecting and encoding compression commands,
+constructing local values and constant banks, variable-length control,
+storage and wire access still need costs. Constants, wiring and fan-out
+are free in the gate model.
+
+| Pushed checkpoints | Scope |
+|---|---|
+| `3ffc37a71` | First inspection of the four prior findings |
+| `c1b34d94e`, `49676fb37`, `3fba7eb00`, `8ff6cc03a` | Stable addresses, endpoint numbering, gathering audit and integration |
+| `631ab4480` | Separate all raw differences before canonicalization |
+| `3c677a3f0`, `058c34627` | Padded log updates, audit, readback and walk bounds |
+| `1d8785eb9`, `a12c2c4dc` | TeX and both reports |
+| `555dce740`, `345a80d84` | Explicit port widths and empty masks, manuscript price checks |
+
+### Xanthe evidence and bakkie handoff
+
+All 38 Python audits listed in
+[check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed individually with Python 3.14.4 and `-B`. The combined audit
+passed again after adding the dimension sweep. The driver itself
+received only a shell syntax check.
+
+| Finite check | Observations |
+|---|---|
+| [Compression](research/reports/2026-11-29-general-urm-treewidth/urm-compression-audit.py) | 336 small and 48 wider runs. Integer updates agreed on every port and mask, and separate contraction agreed on the live forest. The 1,219 commands and 923 idles included 39 ties at degree two and 12 ports redirected more than once. |
+| [Gathering](research/reports/2026-11-29-general-urm-treewidth/urm-gather-audit.py) | 1,110 small mask triples and 36 boundary cases. All fields, lengths and padded suffixes agreed with sorted indexing. The data included 257 rows with parallel occurrences and 1,289 widened ranks. |
+| [Combined](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py) | 13 trees, 129 nodes, 2,160 groups, 2,813 scans, 26 selected-loss failures and 1,673 unused scans. The 31,314,148 trial gates include 2,397,186 for log updates and 11,377,032 for gathering. The formula and trial allowance checks covered 66,436 triples for $0\le b\le16$. |
+
+All 520 differing raw rows out of 2,042 matched the Python reference
+after accounting for its conventions. Recounting on live ranks alone
+explained 333, stable score order alone 157 and both together 30.
+This comparison kept vertex names, endpoint orientations and flags.
+The ordered canonical rows, decisions, signs, normalized scripts and
+2,535,957 linked bits agreed. Join generation, canonicalization and
+linking are shared. These checks give no Lean verification.
+
+Static checks found 387 dossier modules registered exactly once
+in local import order, 1,822 distinct axiom queries including all
+1,760 prior queries, and zero forbidden words in Lean sources.
+The 62 new queries cover 60 theorems in ten new modules and the two
+polynomial bounds. Python syntax, whitespace, relative links and
+TeX grouping, math delimiters and environments passed inspection.
+
+**Lean UNVERIFIED.** On bakkie record the tested commit and fresh
+log of `bash check.sh /path/to/math-proofs/lean` from the dossier.
+Require exit zero, trust zero, kernel replay, zero `sorryAx` and
+only `propext`, `Classical.choice` and `Quot.sound` in the axiom
+reports. Check all four rank-loss declarations and the downstream
+queries through `URMBestOracle`. The updated
+[TeX](preprints/general-urm-treewidth/paper.tex) awaits a coordinator
+rebuild. The inherited [44-page PDF](preprints/general-urm-treewidth/paper.pdf)
+remains at SHA-256
+`115f02a1ea3886c59dac1066a8755fede05f6426615d5b23ad0c65c1859dec37`.
+
 ## Successor from e4c75fa0895d (math-formalize30-197)
 
 **PARTIAL. Lean UNVERIFIED. TeX updated, PDF pending coordinator build.**
@@ -2549,12 +2651,12 @@ uses terminal tests and the live set from the actual scan.
 The modular evaluator, fixed circuits, register interpreter, direct
 assembler, bit serializer, list evaluator, index maps and canonical
 key circuits need the same checks. The latest source also charges
-forest scans, matching guards, score preparation, projection signs
-and row rank fields. Generating and ordering admissible codes,
-compression, routing the remaining fields, forming local values,
+forest scans, matching guards, score preparation, compression log
+updates, projection signs, row ranks, endpoint renumbering and
+gathering. Generating and ordering admissible codes, choosing the
+compression commands, routing the input fields, forming local values,
 generating constant banks and implementing control, wire access,
 head movements and storage still need end-to-end bit costs in Lean.
-Generating uniform random
-bits, finding and normalizing a decomposition, linear witness recovery
+Generating uniform random bits, finding and normalizing a decomposition, linear witness recovery
 and ETH transfer also remain outside this proof. The external lower bound
 and general-graph question are in [Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).
