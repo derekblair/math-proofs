@@ -1,0 +1,4 @@
+'LawMissingArc2.source_hypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LawMissingArc2.affine_injective_finite' does not depend on any axioms
+'LawMissingArc2.finite_no_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LawMissingArc2.no_sum_system_lift' depends on axioms: [propext, Classical.choice, Quot.sound]

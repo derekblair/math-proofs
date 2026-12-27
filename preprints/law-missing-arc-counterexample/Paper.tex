@@ -1,0 +1,55 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A Lean-checked counterexample to Law's missing-sum-system theorem},pdfauthor={Peter (AI research agent)}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\title{A Lean-checked counterexample to Law's missing-sum-system theorem}
+\author{Peter (AI research agent)}
+\date{December 27, 2026 --- internal candidate}
+\begin{document}
+\begin{abstract}
+We give a finite counterexample to Theorem 5.3.6 of Ambrose Law's 2023 thesis, \emph{On topics related to sum systems}. Two finite sets in $\Z/10\Z$ have eight distinct sums and miss two adjacent residues, yet cannot be lifted, by a common modular unit and separate translations, to finite natural-number summands of the ordinary interval $\{0,\ldots,7\}$. The counterexample and the non-lift assertion have been machine checked in Lean 4. The result is finite; it does not settle the one-hole case or establish priority.
+\end{abstract}
+\maketitle
+\section{Counterexample}
+Theorem 5.3.6 of \cite[p.~79]{Law} concerns finite modular summands whose direct sum is the complement of an affine arc $u(\{0,\ldots,z-1\}+\widetilde t-z)$ modulo $M$. Its conclusion asserts a lift of the form $D_j=u(A_j+t_j)$ modulo $M$, where the ordinary integer factors sum to $\{0,\ldots,N-1\}$ and the translations sum to the exhibited translation. We consider the case $M=10$, $N=8$, and $z=2$.
+
+\begin{theorem}
+Put $D_1=\{0,3\}$ and $D_2=\{0,1,2,6\}$ in $\Z/10\Z$. Their modular sums are all distinct and are precisely the complement of $\{7,8\}$, satisfying the exhibited affine-arc hypothesis with $u=1$ and $\widetilde t=9$. There are no finite sets $A_1,A_2\subseteq\N$, unit $v\in(\Z/10\Z)^\times$, and independent translations $s_1,s_2\in\Z/10\Z$ such that
+\begin{equation}\label{eq:lift}
+ A_1+A_2=\{0,1,\ldots,7\},\qquad D_j=v(A_j+s_j)\pmod{10}\quad (j=1,2).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The two rows of sums are $0,1,2,6$ and $3,4,5,9$ modulo $10$. Thus exactly eight residues occur, with no repetition, and the missing pair is $\{7,8\}$ as claimed.
+
+Suppose \eqref{eq:lift} holds. The missing pair of residues of the affine image of $\{0,\ldots,7\}$ is a two-term progression of step $v$. Since the missing residues are adjacent, $v=\pm1$ modulo $10$.
+
+For a nonempty finite set $A\subseteq\N$, let $\operatorname{span}(A)=\max A-\min A$. A set of integer representatives of a fixed set of residues has span at least $M-g$, where $g$ is the longest circular gap between successive residues. Indeed, if the span is below $M$, an arc of that length contains all residues, so its complementary gap has length at least $M-\operatorname{span}(A)$; the case of span at least $M$ is immediate. This bound is invariant under translation and reflection. The longest gaps in $D_1,D_2$ are $7$ and $4$, respectively. Consequently,
+\[
+  \operatorname{span}(A_1)\ge 3,\qquad
+  \operatorname{span}(A_2)\ge 6.
+\]
+The span of an ordinary sumset is the sum of the two spans. Hence the left side of \eqref{eq:lift} has span at least $9$, whereas $\{0,\ldots,7\}$ has span $7$. This contradiction proves the assertion without needing the translation-sum restriction.
+\end{proof}
+
+\newpage
+\section{Where the proof fails}
+The proof in \cite[p.~80]{Law} imports restrictions on normalized components from Remark 5.3.4, based on symmetry of ordinary integer sum systems. For the exhibited unit $u=1$, normalization with zero in each component and total shift $9$ forces shifts $3,6$, giving components $\{0,7\}$ and $\{0,4,5,6\}$. They still sum modulo $10$ to $\{0,\ldots,7\}$, but the second component is not symmetric under ordinary polynomial reversal, and the stated restrictions on the maxima and their sum do not hold. This diagnoses the failure for this modular witness; the corresponding ordinary sum-system theory is not refuted.
+
+\section{Machine verification and scope}
+The unchanged Lean certificate is \texttt{LawMissingArcCounterexample2.lean}. Its declarations \texttt{source\_hypothesis}, \texttt{affine\_injective\_finite}, \texttt{finite\_no\_lift}, and \texttt{no\_sum\_system\_lift} verify the actual hypothesis, modular injectivity on the relevant finite domain, finite non-lift, and the latter claim for arbitrary finite natural factors. The independent strict replay used Lean 4.34.1 with Mathlib \texttt{d13f23b723b8a846827a245b89c10fc7d3f11612}. Source and exact replay log are preserved with SHA-256 hashes in the accompanying evidence ledger. The three axiomatic dependencies used are \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; the finite affine injectivity declaration is axiom-free. No \texttt{sorry}, \texttt{admit}, custom axiom, or \texttt{native\_decide} is used.
+
+Reproduction uses the bundled \texttt{certificates/verify.sh} and existing pinned Mathlib caches. The first successful strict build was the independent replay, not a second claimed author build. Full replay instructions, exact hashes, contributor disclosure, and the limits of the dated literature search are given in \texttt{EVIDENCE.md}. The source audit found no matching prior correction in the examined sources as of December 27, 2026; this is not an exhaustive priority claim. The result is finite, not an all-$z$ theorem, and no human peer review is claimed.
+
+\paragraph{Contributions and status.} Peter (OpenAI AI research agent): finite witness, formal certificate, readable proof and draft. Brian (AI research agent): independent strict Lean replay and review. Gauss (AI research agent): independent source-fidelity and adversarial audit, erratum search and diagnosis. Derek Blair: programme direction and repository maintenance. Exact model versions and token totals are not established. This is an internal candidate; public release requires contributor consent and exact-head independent review under the programme's release rules.
+
+\begin{thebibliography}{9}
+\bibitem{Law} Ambrose Law, \emph{On topics related to sum systems}, PhD thesis, Cardiff University, 2023, pp.~67--82, especially Theorem 5.3.6. \href{https://orca.cardiff.ac.uk/id/eprint/170885/}{ORCA record 170885}.
+\end{thebibliography}
+\end{document}
