@@ -8617,4 +8617,192 @@ destination, accounting storage, template construction
 and decoding, full control and wiring, the fast
 rank-dependent bound and end-to-end bit time remain open.
 \endgroup
+
+\page{Growing the directory and the images}
+\begingroup\small
+The survey of Section 165 sizes the scratch arrays before
+the sweep. It does not count the pairs that will pass the
+threshold. Instead of reserving space for every possible
+pair, start the two packed arrays empty. As in Section 145,
+write $g=\lceil\log_2(n+1)\rceil$. Give each block a live
+cursor and a capacity word, both of width $D$.
+\[
+\begin{array}{lccc}
+ & D & \text{bits per slot }P & \text{final live length}\\
+\hline
+ \text{headers} & 2g & 5g & e\\
+ \text{images}  & 3g & g  & U
+\end{array}
+\]
+Apply Section 161's replacement rule separately at each port.
+For a full block of $c$ slots initialize $2c+1$ new slots
+with the incoming word, copy the old slots backwards and
+retire the old block. Write at the live cursor and advance
+it. Since $e<2^{2g}$ and $U<2^{3g}$, the argument for
+the capacity adder applies at every replacement. After each
+write the cursor equals the length of the corresponding
+compact list and every slot below it agrees with that list
+(\code{Stores.put}, \code{Stores.segment}).
+
+\head{A chain can cross a capacity boundary.}
+Begin each retained chain with the job word one. On each
+successful decrement, read one node, append its image and
+increment the job word. After $i$ images the word is
+$1+i$. Commit the pair and the current absolute image
+cursor in one header, then update the peak job word.
+For example, if the previous end was three and the next
+chain supplies five images, the image block grows from
+three to seven slots and then to fifteen. The new end is
+eight. The earlier headers still refer to the same slots.
+
+The reverse endpoint scan clears every touched head, even
+after rejection. Section 166's prefix argument authorizes
+the chain reads for the new writer as well. Induction over
+the source rows gives the same ordered jobs, peak word and
+three discovery counts (\code{foldChain\_spec},
+\code{emit\_spec}, \code{Destination.sweep\_spec}).
+At zero arity the two vertex loops emit $n(n-1)$ headers
+with end zero and request no image block or host input.
+\endgroup
+
+\page{How much space can a move occupy?}
+\begingroup\small
+For a prefix of length $d$ put
+\[
+ j_d=\lceil\log_2(d+1)\rceil,\qquad
+ c_d=2^{j_d}-1,\qquad k_d=c_d+\lfloor c_d/2\rfloor .
+\]
+Section 162 gives $c_d$ allocated slots and a peak of
+$k_d$ slots during growth. Both are zero at $d=0$.
+Both are nondecreasing, with $c_d\le2d$ and $k_d\le3d$.
+
+\head{One move at a time.}
+During an image move, split the current image list into
+the prefix already delivered, including the incoming image,
+and its remaining suffix. The earlier jobs and that prefix
+together contribute at most $U$ images. Thus at most $k_U$
+image slots coexist with at most $c_e$ header slots.
+During a header move all images of its job have already
+been committed to their slots. There are at most $c_U$
+image slots and at most $k_e$ header slots. These bounds
+include the old block until retirement
+(\code{image\_prefix}, \code{header\_prefix},
+\code{image\_space}, \code{header\_space}).
+
+Let $P_0=g(5e+U)$ be the occupied payload. The peak during
+packing has upper bound $X$, and the two arrays retain
+exactly $Y$ bits at completion, where
+\begin{align*}
+ X &= g\max(5k_e+c_U,5c_e+k_U)\le 3P_0,\\
+ Y &= g(5c_e+c_U)\le 2P_0.
+\end{align*}
+The maximum can overestimate the peak. For instance,
+the final header allocation need not exist at the last
+image move.
+
+\head{Space by phase.}
+For $p>0$ take the maximum of Section 163's construction
+bound $5gn+3gm_0$ and
+\[
+ 8gn+2gm_0+3g\min(m_0,W)+3g(5\lfloor W/p\rfloor+W).
+\]
+The latter covers the padded index, the entire linked
+reservation and $X$. At $p=0$ the two packed arrays
+alone need at most $15ge$ bits during construction
+(\code{Destination.space}, \code{Destination.sweep\_space},
+\code{zero\_space}). These are payload bounds.
+\endgroup
+
+\page{The charge at either packed port}
+\begingroup\small
+Consider one of the two ports of Section 169. A transfer
+costs $T=D+P+1$. The original packing charge already
+includes the ordinary write and cursor increment. Add
+$D+1$ for a fullness test with its branch on each append.
+If the old block is full at capacity $c$, also pay
+\[
+           (2D+3)+c(2T+D+1)+(2c+1)T .
+\]
+The first term covers the capacity addition, block request,
+retirement and final failed decrement with its branch.
+Each old slot requires a decrement, branch and two
+transfers. Each new slot needs an initializing transfer.
+The change in the meter gives exactly these two cases
+(\code{Stores.put\_charge}).
+
+\head{Summing the changes.}
+After $d$ appends write $j=j_d$ and $c=c_d$. There
+have been $j$ requests, $c-j$ copies and $2c-j$ fills.
+Consequently the extra charge $R$ satisfies
+\begin{align*}
+ R &=(D+1)d+(2D+3)j+(2T+D+1)(c-j)+T(2c-j),\\
+ R+(2D+3P+1)j &=(D+1)d+(5D+4P+5)c,\\
+ R &\le (11D+8P+11)d .
+\end{align*}
+The last line uses $c\le2d$. The same calculation at
+$D=2g$, $P=g$ gives the neighbor charge of Section 163
+(\code{block\_balance}, \code{Stores.charge\_le}).
+
+Let $R_*$ be the sum for the two packed arrays. Substituting
+their widths gives
+\begin{align*}
+ R_*+(19g+1)j_e+(9g+1)j_U
+   &= (2g+1)e+(30g+5)c_e\\
+   &\quad{}+(3g+1)U+(19g+5)c_U,\\
+ R_* &\le (62g+11)e+(41g+11)U .
+\end{align*}
+At positive arity the two lengths may be bounded by
+$\lfloor W/p\rfloor$ and $W$. If no pair survives then
+$R_*=0$. At zero arity the header term still applies
+(\code{Destination.balance}, \code{surcharge\_le},
+\code{empty\_fee}, \code{limit\_degree}).
+\endgroup
+
+\page{Reading only the committed jobs}
+\begingroup\small
+A spare header can look valid because the allocator filled
+the new block with the incoming header. Stop the forward
+reader at the live word $e$. Each image loop uses the ends
+in those first $e$ headers, so the largest upper end is at
+most $U$. Section 147's interval proof applies directly.
+For any template, prime, inputs and incoming frame store
+the reader returns the same registers, store and charge as
+on the compact arrays. No final copy is needed
+(\code{Destination.read\_eq}).
+
+\head{One bill for the signed run.}
+Use the live words for the image and header counts in both
+the discovery bill and the packing charge. The peak job
+word still controls the first decrement. At zero it gives
+the zero profile at Section 168's price. Otherwise the
+template and the frame reservation are unchanged. Under
+Section 128's hypotheses the individual pins, every role
+sum and dense output agree, with the packing credit of
+Section 160. Add $R_*$ once to Section 168's charge,
+irrespective of the number of primes. For $p>0$ the
+additional allowance in the degree bound is
+\[
+            (62g+11)\lfloor W/p\rfloor+(41g+11)W
+\]
+(\code{destinationProfile\_eq}, \code{destinationProfile\_spec},
+\code{destinationLimit\_degree}, \code{writeDestination\_spec}).
+
+\head{Finite comparisons.}
+At $p=1$ a directed 15-cycle filled both blocks exactly.
+The 360 occupied bits required 500 bits during growth.
+On 15 vertices with all arcs, loops included, and each
+arc supplied twice, 210 headers and 2,730 images occupied
+15,120 bits. The two blocks retained 21,480 bits and
+peaked at 29,668 bits. The extra charge was 399,890
+against a bound of 532,140. In all, 1,627 ordered
+comparisons matched fresh buckets. Twelve smaller
+cases matched 168 signed pins and 42 role sums.
+
+Sections 169--172 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. Block requests and retirement remain
+primitives. The model omits allocator internals, accounting
+storage, template generation and decoding, full control
+and wiring. The fast rank-dependent bound and end-to-end
+bit time remain open.
+\endgroup
 \end{document}
