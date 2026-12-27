@@ -2794,8 +2794,8 @@ each pin at its inverse address. Since every digit lies in $[0,p]$,
 the bounded decoding preserves it. Induction on records proves
 recovery in order and preservation of any following suffix.
 In particular the streams $0$ and $10$ distinguish no records
-from one record with zero payload width. The bit length bounds
-the reader's recursion.
+from one record with zero payload width. The writer's bit count
+bounds the reader's recursion without a preliminary scan.
 
 \paragraph{Testing all proposals (unverified Lean draft).}
 For each proposed digit count the strictly smaller digits over

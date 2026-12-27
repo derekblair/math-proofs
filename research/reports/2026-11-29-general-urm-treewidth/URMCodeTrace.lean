@@ -5,7 +5,7 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 variable {I : Type} {d : ℕ}
 
 def resetStrip (d : ℕ) (mask : List Bool) : Strip d :=
-  mask.map fun on => (on,digits d 0)
+  mask.map fun enabledBit => (enabledBit,digits d 0)
 
 variable [Fintype I]
 

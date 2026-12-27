@@ -1397,8 +1397,8 @@ and the earlier digit bank serve as references.
 
 The [stream writer](URMCodeStream.lean) takes the register words
 directly. Each record has a one marker and $hd$ payload bits.
-A zero ends the list. Using the bit length as a recursion bound,
-the reader consumes through this terminator and preserves any
+A zero ends the list. The reader reuses the writer’s bit count
+as a recursion bound, consumes the terminator and preserves any
 suffix. The [field decoder](URMCodeTape.lean) recovers each pin
 at its inverse address. The record count is unnecessary even for
 $h=0$.

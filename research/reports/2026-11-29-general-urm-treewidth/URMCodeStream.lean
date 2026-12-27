@@ -76,16 +76,18 @@ theorem read_marked (fit : Fintype.card (Pins a E) < 2^d)
       simp only [List.map_cons,marked,List.cons_append,List.append_assoc,payload_eq,
         readMarked,fetch_record,tail,unpack_fields a f fit,spanBits_eq,price,List.length_cons]
 
+/-- Reuse the writer's bit count as fuel. There is no preliminary
+scan of the input, and the reader needs no record count. -/
 def ship (xs : List (Strip d)) :=
   let w := Sequential.emit [] (marked xs)
-  let r := readMarked a f d w.1.length w.1
+  let r := readMarked a f d w.2 w.1
   (r.value,w.2+r.reads)
 
 theorem ship_eq (fit : Fintype.card (Pins a E) < 2^d) (cs : List (Code (Pins a E))) :
     ship a f (cs.map (encodeStrip d (layout a f))) =
       (cs,2*streamSize (b+q) d cs.length) := by
-  have room : cs.length < (marked (cs.map (encodeStrip d (layout a f))) ++ []).length := by
-    rw [List.append_nil,marked_length,streamSize,Nat.mul_succ]
+  have room : cs.length < streamSize (b+q) d cs.length := by
+    rw [streamSize,Nat.mul_succ]
     omega
   have h := read_marked a f fit cs [] _ room
   simp only [ship,emit_spec,h,marked_length,two_mul]

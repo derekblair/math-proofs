@@ -26,8 +26,8 @@ theorem wheel_gates (top : Bus d) (x : Register d) (carry : Bool) :
 
 theorem wheel_hold (top : Bus d) (x : Register d) :
     (wheel top x false).value = (false,x) := by
-  obtain ⟨on,z⟩ := x
-  cases on <;> simp [wheel,selectBus_spec,rankCount_miss]
+  obtain ⟨enabledBit,z⟩ := x
+  cases enabledBit <;> simp [wheel,selectBus_spec,rankCount_miss]
 
 theorem wheel_skip (top z : Bus d) :
     (wheel top (false,z) true).value = (true,false,z) := by
@@ -65,7 +65,8 @@ def roll (top : Bus d) : Strip d → Output (Phase d)
   | [] => ⟨(true,[]),0⟩
   | x::xs =>
     let t := roll top xs
-    ⟨extendPhase top x t.value,t.gates + (wheel top x t.value.1).gates⟩
+    let w := wheel top x t.value.1
+    ⟨(w.value.1,w.value.2 :: t.value.2),t.gates + w.gates⟩
 
 theorem roll_gates (top : Bus d) (xs : Strip d) :
     (roll top xs).gates = xs.length*(10*d+6) := by
