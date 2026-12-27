@@ -81,8 +81,8 @@ theorem read_buildRows (bits : Word) (s : Frontier.Schedule V) (E : Arcs V) (p :
   | fork b ls l r il ir =>
     let U := fun x y => E x y && route ls x y
     let W := fun x y => E x y && !route ls x y
-    let left := buildRows keys w l U p
-    let right := buildRows keys w r W left.1
+    let left := buildRows keys w rows l U p
+    let right := buildRows keys w rows r W left.1
     have hl : (strip bits left.1,left.2) =
         assembleFor (fixes (keys.zip bits).reverse) w rows l U (strip bits p) := il U p
     have hr : (strip bits right.1,right.2) =
