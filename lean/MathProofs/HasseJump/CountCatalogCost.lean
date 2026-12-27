@@ -60,7 +60,7 @@ private theorem pass_time (M : CostModel) :
   exact Frontier.unpadPower (f := pass) (d.add (PTS.const 4))
     (((PTS.const 2).mul d).add (PTS.const 4)) pts_pass
 
-def scale (s : Source) :=
+noncomputable def scale (s : Source) :=
   Q (universeIndex (treewidth (HasseAdj s.1.code.rel))) + Scores.measure s
 
 private def raw (s : Source) : Raw :=
