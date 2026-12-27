@@ -71,7 +71,7 @@ theorem join_bound (w n m : ℕ) (u v : State b) (hu : Good u) (hv : Good v) :
   have d := hv.2.1
   have f := hv.2.2.1
   simp only [Within,VisitBudget,joinBatch_eq,joinGroup,fixedGroup,joinPrice]
-  refine ⟨?_,CodeGen.join_traffic u.2.2 v.2.2 c f,CodeGen.join_control u.2.2 v.2.2⟩
+  refine ⟨?_,CodeGen.join_traffic u.2.2 v.2.2 a c d f,CodeGen.join_control u.2.2 v.2.2⟩
   rw [visitLimit,mul_add]
   exact Nat.add_le_add (CodeGen.join_bound u.2.2 v.2.2 a c d f)
     (Nat.mul_le_mul (codes_le u.2.2 v.2.2) (joinCost_le (by omega) (by omega)))

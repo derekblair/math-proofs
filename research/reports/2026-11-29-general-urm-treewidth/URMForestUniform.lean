@@ -111,10 +111,14 @@ theorem visit_poly : PolyCost (fun p => visitLimit p.b) := code_poly.add trial_p
 
 theorem traffic_poly : PolyCost (fun p => CodeGen.trafficLimit p.b) := by
   have positions := ((fixed 7).times slotsPoly).add (fixed 1)
-  exact (fixed 4).times ((positions.times (positions.log.add (fixed 1))).add (fixed 2))
+  have d := positions.log.add (fixed 1)
+  have row := ((fixed 5).times slotsPoly).add (((fixed 10).times slotsPoly).times d)
+  have streams := (fixed 4).times ((positions.times d).add (fixed 2))
+  exact ((fixed 4).times row).add streams
 
-/-- In addition to the measured gates, allow both framed streams and
-seven observations of control bits per visit. Keep a unit per visit
+/-- In addition to the measured gates, allow child payloads,
+both framed streams and seven observations of control bits per visit.
+Keep a unit per visit
 for the remaining unpriced work. -/
 theorem uniform_scans :
     ∃ k : ℕ, ∀ {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V}

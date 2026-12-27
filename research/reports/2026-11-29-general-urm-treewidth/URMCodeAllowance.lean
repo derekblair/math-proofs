@@ -76,11 +76,11 @@ theorem join_bound (s : Row b n m) (t : Row b k j)
 
 /-- Both streams include a marker on every record and an end marker,
 even when the second stream has no payload. Each is written and read. -/
-def trafficLimit (b : ℕ) := 4*((7*b+1)*depth b+2)
+def streamLimit (b : ℕ) := 4*((7*b+1)*depth b+2)
 
 theorem stream_bound {h count kept visits : ℕ} (size : h ≤ 7*b+1)
     (pos : 1 ≤ visits) (vis : count ≤ visits) (small : kept ≤ count) :
-    streamTraffic h (depth b) count kept ≤ visits * trafficLimit b := by
+    streamTraffic h (depth b) count kept ≤ visits * streamLimit b := by
   have one (n : ℕ) (hn : n ≤ visits) :
       streamSize h (depth b) n ≤ visits * ((7*b+1)*depth b+2) := by
     change n*(h*depth b+1)+1 ≤ visits * (((7*b+1)*depth b+1)+1)
@@ -89,23 +89,56 @@ theorem stream_bound {h count kept visits : ℕ} (size : h ≤ 7*b+1)
       (Nat.add_le_add_right (Nat.mul_le_mul_right _ size) 1)) pos
   have left := one count vis
   have right := one kept (small.trans vis)
-  rw [streamTraffic,trafficLimit,mul_left_comm visits 4]
+  rw [streamTraffic,streamLimit,mul_left_comm visits 4]
   omega
 
-theorem insert_traffic (s : Row b n m) (hm : m ≤ 3*b) :
+/-- A row contains the two bag masks, ordered endpoint pairs,
+selection flags and ranks for all bag and occurrence positions. -/
+def rowLimit (b : ℕ) := 5*b + 10*b*depth b
+
+theorem row_width (hn : n ≤ 3*b) (hm : m ≤ 3*b) :
+    rowWidth b n m = 2*b+m+(b+3*m)*depth b := by
+  simp only [rowWidth,Routing.spanBits_eq,field_eq hn hm]
+  ring
+
+theorem row_bound (hn : n ≤ 3*b) (hm : m ≤ 3*b) :
+    rowWidth b n m ≤ rowLimit b := by
+  rw [row_width hn hm,rowLimit]
+  exact Nat.add_le_add (by omega) (Nat.mul_le_mul_right _ (by omega))
+
+/-- Write and read at most two children once per group. The two framed
+streams are charged separately, for every proposal and passing code. -/
+def trafficLimit (b : ℕ) := 4*rowLimit b + streamLimit b
+
+theorem transfer_bound {w visits bits : ℕ} (pos : 1 ≤ visits)
+    (rows : w ≤ 2*rowLimit b) (streams : bits ≤ visits * streamLimit b) :
+    (w+w) + bits ≤ visits * trafficLimit b := by
+  rw [trafficLimit,Nat.mul_add]
+  refine Nat.add_le_add ?_ streams
+  have le : 4*rowLimit b ≤ visits * (4*rowLimit b) := by
+    simpa only [one_mul] using Nat.mul_le_mul_right (4*rowLimit b) pos
+  exact (show w+w ≤ 4*rowLimit b by omega).trans le
+
+theorem insert_traffic (s : Row b n m) (hn : n ≤ 3*b) (hm : m ≤ 3*b) :
     insertTraffic s ≤ introVisits s * trafficLimit b := by
   have width : slotDepth b b (m+1) = depth b := by
     rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+1 ≤ 6*b+1)]
   rw [insertTraffic,width,introVisits]
+  have row := row_bound hn hm
+  refine transfer_bound (Nat.succ_pos _) (by omega) ?_
   exact stream_bound (by omega : b+(m+1) ≤ 7*b+1) (Nat.succ_pos _) (Nat.le_succ _)
     (Finset.card_le_univ (Introduce.cells s))
 
-theorem join_traffic (s : Row b n m) (t : Row b k j) (hm : m ≤ 3*b) (hj : j ≤ 3*b) :
+theorem join_traffic (s : Row b n m) (t : Row b k j)
+    (hn : n ≤ 3*b) (hm : m ≤ 3*b) (hk : k ≤ 3*b) (hj : j ≤ 3*b) :
     joinTraffic s t ≤ joinVisits s t * trafficLimit b := by
   have width : slotDepth b b (m+j) = depth b := by
     rw [slotDepth,scale_eq (by omega : b ≤ 7*b+1) (by omega : m+j ≤ 6*b+1)]
   have pos := join_pos s t
-  rw [joinTraffic,width]
+  rw [joinTraffic,width,jointWidth]
+  have left := row_bound hn hm
+  have right := row_bound hk hj
+  refine transfer_bound pos (by omega) ?_
   exact stream_bound (by omega : b+(m+j) ≤ 7*b+1) pos le_rfl
     (Finset.card_le_univ (RowJoin.orders s t))
 
@@ -135,6 +168,9 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.Cod
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insert_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.join_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.stream_bound
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.row_width
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.row_bound
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.transfer_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insert_traffic
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.join_traffic
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.control_bound

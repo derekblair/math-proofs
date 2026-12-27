@@ -41,7 +41,7 @@ theorem insert_bound (w n m : ℕ) (x : Fin b) (u : State b) (h : Good u) :
     simp only [insertCodes,enumerate_length,introVisits]
     exact (Finset.card_le_univ (Introduce.cells u.2.2)).trans (Nat.le_succ _)
   simp only [Within,VisitBudget,insertBatch_eq,addGroup,fixedGroup]
-  refine ⟨?_,CodeGen.insert_traffic u.2.2 h.2.2.1,CodeGen.insert_control u.2.2⟩
+  refine ⟨?_,CodeGen.insert_traffic u.2.2 h.2.1 h.2.2.1,CodeGen.insert_control u.2.2⟩
   rw [visitLimit,mul_add]
   exact Nat.add_le_add (CodeGen.insert_bound u.2.2 h.2.1 h.2.2.1)
     (Nat.mul_le_mul visits (insertCost_le h.2.2.1))

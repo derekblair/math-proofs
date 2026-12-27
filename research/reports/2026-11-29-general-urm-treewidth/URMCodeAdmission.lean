@@ -1,4 +1,4 @@
-import URMCodeGates
+import URMCodePayload
 import URMVisits
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
@@ -32,24 +32,28 @@ theorem insertTest_gates (z : Fin (b+(m+1)) → Bus (slotDepth b b (m+1))) :
   insertGate_gates b n m ((rowField b n m).bits s) z
 
 def insertList :=
-  sweep s.1 (insertion m) (Introduce.cells s) (insertTest s) (insertTest_iff s)
-    (insert_room s)
+  consume s.1 (insertion m) (Introduce.cells s) (insert_room s) (insertInput s)
+    (source_ok s.1 (insertion m) (Introduce.cells s) (insertTest s) (insertTest_iff s)
+      (insert_room s) _ _ (insertInput_eq s (insert_room s)))
 
 def insertCharge :=
   clockCost (b+(m+1)) (slotDepth b b (m+1)) (Fintype.card (Code (Introduce.Domain s))) +
     Fintype.card (Code (Introduce.Domain s)) * insertPrice b n m
 
 def insertTraffic :=
-  streamTraffic (b+(m+1)) (slotDepth b b (m+1))
-    (Fintype.card (Code (Introduce.Domain s))) (Introduce.cells s).card
+  (rowWidth b n m + rowWidth b n m) +
+    streamTraffic (b+(m+1)) (slotDepth b b (m+1))
+      (Fintype.card (Code (Introduce.Domain s))) (Introduce.cells s).card
 
 def insertControl :=
   controlCost (Fintype.card (Code (Introduce.Domain s))) (Introduce.cells s).card
 
 theorem insertList_eq :
-    insertList s = ⟨insertCodes s,insertCharge s,insertTraffic s,insertControl s⟩ :=
-  sweep_eq s.1 (insertion m) (Introduce.cells s) (insertTest s) (insertTest_iff s)
-    (insert_room s) (insertPrice b n m) (insertTest_gates s)
+    insertList s = ⟨insertCodes s,insertCharge s,insertTraffic s,insertControl s⟩ := by
+  rw [insertList,consume_eq s.1 (insertion m) (Introduce.cells s) (insertTest s) (insertTest_iff s)
+    (insert_room s) _ _ (insertInput_eq s (insert_room s)),
+    sweep_eq s.1 (insertion m) (Introduce.cells s) (insertTest s) (insertTest_iff s)
+      (insert_room s) (insertPrice b n m) (insertTest_gates s)] <;> rfl
 
 abbrev Joint (a : Fin b → Bool) (m j : ℕ) := Pins a (Fin m ⊕ Fin j)
 
@@ -84,22 +88,26 @@ theorem joinTest_gates (z : Fin (b+(m+j)) → Bus (slotDepth b b (m+j))) :
   joinGate_gates b n k m j ((rowField b n m).bits s) ((rowField b k j).bits t) z
 
 def joinList :=
-  sweep s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t) (joinTest_iff s t)
-    (join_room s j)
+  consume s.1 finSumFinEquiv.symm (RowJoin.orders s t) (join_room s j) (joinInput s t)
+    (source_ok s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t) (joinTest_iff s t)
+      (join_room s j) _ _ (joinInput_eq s t (join_room s j)))
 
 def joinCharge :=
   clockCost (b+(m+j)) (slotDepth b b (m+j)) (joinVisits s t) +
     joinVisits s t * joinPrice b n k m j
 
 def joinTraffic :=
-  streamTraffic (b+(m+j)) (slotDepth b b (m+j)) (joinVisits s t) (RowJoin.orders s t).card
+  (jointWidth b n k m j + jointWidth b n k m j) +
+    streamTraffic (b+(m+j)) (slotDepth b b (m+j)) (joinVisits s t) (RowJoin.orders s t).card
 
 def joinControl := controlCost (joinVisits s t) (RowJoin.orders s t).card
 
 theorem joinList_eq :
-    joinList s t = ⟨joinCodes s t,joinCharge s t,joinTraffic s t,joinControl s t⟩ :=
-  sweep_eq s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t) (joinTest_iff s t)
-    (join_room s j) (joinPrice b n k m j) (joinTest_gates s t)
+    joinList s t = ⟨joinCodes s t,joinCharge s t,joinTraffic s t,joinControl s t⟩ := by
+  rw [joinList,consume_eq s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t) (joinTest_iff s t)
+    (join_room s j) _ _ (joinInput_eq s t (join_room s j)),
+    sweep_eq s.1 finSumFinEquiv.symm (RowJoin.orders s t) (joinTest s t) (joinTest_iff s t)
+      (join_room s j) (joinPrice b n k m j) (joinTest_gates s t)] <;> rfl
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.CodeGen.insert_room
