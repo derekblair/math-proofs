@@ -307,6 +307,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableFields \
         URMTableTape \
         URMTableCost \
+        URMTableInsert \
         URMCodeDensity \
         URMCodeRestriction \
         URMCodeMasked \
