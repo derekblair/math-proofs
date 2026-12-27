@@ -229,6 +229,7 @@ import HasseSignClock
 import HasseDifferences
 import HasseGridPacking
 import HasseArithmeticClock
+import HasseMetered
 import HassePriceRecurrence
 import HasseArithmeticCell
 import HasseWriterClock
@@ -346,7 +347,8 @@ open Lean
     `HasseClockCutoff,
     `HasseUnitClock, `HasseTableClock, `HasseGridFormula, `HasseGridPairs, `HasseRecursiveTrial,
     `HasseWriterClock, `HasseCellSupport, `HasseArithmeticCell, `HassePriceRecurrence,
-    `HasseArithmeticClock, `HasseDifferences, `HasseGridPacking, `HasseSignClock]
+    `HasseArithmeticClock, `HasseDifferences, `HasseGridPacking, `HasseSignClock,
+    `HasseMetered]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -3287,3 +3289,10 @@ open Lean
 #print axioms HasseCounting.Stack.Odometer.askTicks_le
 #print axioms HasseCounting.Stack.Odometer.askOracle_exact
 #print axioms HasseCounting.Stack.Odometer.ExactOracle.swap
+#print axioms HasseCounting.Stack.Metered.fixed
+#print axioms HasseCounting.Stack.Metered.bounded
+#print axioms HasseCounting.Stack.Metered.seq
+#print axioms HasseCounting.Stack.Metered.congr
+#print axioms HasseCounting.Stack.Metered.loop_of
+#print axioms HasseCounting.Stack.times_const
+#print axioms HasseCounting.Stack.Cover.coverFlow_metered

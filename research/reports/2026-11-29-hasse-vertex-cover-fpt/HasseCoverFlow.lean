@@ -1,4 +1,5 @@
 import HasseCoreOracle
+import HasseMetered
 
 /-! The greedy cover on stacks. The evaluator takes both endpoints of a
 Hasse edge when neither is taken yet, folding over the edges from the
@@ -247,10 +248,12 @@ local notation:max s "[" k " ↦ " v "]" => Function.update s k v
 
 /-- Ask an oracle and run `p` when it answers true. The answer bit is consumed. -/
 theorem oracle_guard {Q p : Flow K} {X Y R : K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop}
-    {dm cq cp : ℕ} (hQ : Oracle Q X Y R rel Ok dm cq) {s t : Store K} {x y : ℕ} (hx : x < dm)
-    (hy : y < dm) (hOk : Ok s) (hX : s X = unary x) (hY : s Y = unary y) (hR : s R = [])
-    (hp : rel x y = true → RunsLE p s t cp) (hn : rel x y = false → t = s) :
-    RunsLE (.seq Q (guard R p)) s t (cq + (cp + 1)) := by
+    {dm cq cp a : ℕ} {price : ℕ → ℕ → ℕ} (hQ : ExactOracle Q X Y R rel Ok dm price)
+    {s t : Store K} {x y : ℕ} (hx : x < dm) (hy : y < dm) (le : price x y ≤ cq)
+    (hOk : Ok s) (hX : s X = unary x) (hY : s Y = unary y) (hR : s R = [])
+    (hp : rel x y = true → Metered p s t a cp) (hn : rel x y = false → t = s) :
+    Metered (.seq Q (guard R p)) s t (price x y + ((if rel x y then a else 0) + 1))
+      (cq + (cp + 1)) := by
   have q := hQ s x y hx hy hOk hX hY
   rw [hR] at q
   have e : ∀ b : Bool, (s[R ↦ [b]])[R ↦ []] = s := fun b => by
@@ -261,30 +264,32 @@ theorem oracle_guard {Q p : Flow K} {X Y R : K} {rel : ℕ → ℕ → Bool} {Ok
     have g : execute (popCode R) (s[R ↦ [true]]) = (some true,s) := by
       rw [← e true]
       simp [popCode,execute]
-    exact q.seq (RunsLE.yes g (hp h))
+    rw [if_pos rfl]
+    exact ⟨q.seq (Runs.yes g (hp h).run), Nat.add_le_add le (Nat.add_le_add_right (hp h).bound 1)⟩
   | false =>
     rw [h] at q
     have g : execute (popCode R) (s[R ↦ [false]]) = (some false,s) := by
       rw [← e false]
       simp [popCode,execute]
-    exact (q.seq (RunsLE.no g (Runs.nop.le le_rfl))).congr rfl (hn h).symm (by omega)
+    rw [hn h, if_neg Bool.false_ne_true]
+    exact ⟨q.seq (Runs.no g Runs.nop), Nat.add_le_add le (Nat.add_le_add_right (Nat.zero_le cp) 1)⟩
 
-/-- Run `p` when the unary number on `A` is zero and `q` otherwise; `A` is unchanged. -/
-theorem empty_test {A : K} {p q : Flow K} {s t : Store K} {a cp cq : ℕ} (hA : s A = unary a)
-    (hp : a = 0 → RunsLE p s t cp) (hq : a ≠ 0 → RunsLE q s t cq) :
-    RunsLE (.test (emptyCode A) p q) s t (cp + cq + 1) := by
-  rcases Nat.eq_zero_or_pos a with h | h
-  · have g : execute (emptyCode A) s = (some true,s) := by
-      subst h
-      simp [emptyCode,execute,hA]
-    exact (RunsLE.yes g (hp h)).mono (by omega)
-  · obtain ⟨b,rfl⟩ : ∃ b, a = b + 1 := ⟨a - 1,by omega⟩
+/-- Only the selected branch contributes to the exact clock. -/
+theorem empty_test {A : K} {p q : Flow K} {s t : Store K} {a b d cp cq : ℕ} (hA : s A = unary a)
+    (hp : a = 0 → Metered p s t b cp) (hq : a ≠ 0 → Metered q s t d cq) :
+    Metered (.test (emptyCode A) p q) s t ((if a = 0 then b else d) + 1) (cp + cq + 1) := by
+  by_cases h : a = 0
+  · have g : execute (emptyCode A) s = (some true,s) := by simp [emptyCode,execute,hA,h]
+    rw [if_pos h]
+    exact ⟨.yes g (hp h).run, by have := (hp h).bound; omega⟩
+  · obtain ⟨i,rfl⟩ : ∃ i, a = i + 1 := ⟨a - 1,by omega⟩
     have g : execute (emptyCode A) s = (some false,s) := by
-      have e : s[A ↦ true :: unary b] = s := by
+      have e : s[A ↦ true :: unary i] = s := by
         rw [← unary_succ,← hA,Function.update_eq_self]
       rw [unary_succ] at hA
       simp [emptyCode,execute,hA,e]
-    exact (RunsLE.no g (hq (by omega))).mono (by omega)
+    rw [if_neg h]
+    exact ⟨.no g (hq h).run, by have := (hq h).bound; omega⟩
 
 /-! ### Stacks of the cover -/
 
@@ -339,30 +344,37 @@ theorem Ready.tready {r : Reg → K} {I : Input} {s : Store K} (hs : Ready r I s
 
 theorem query_oracle (hr : Function.Injective r) {X Y : Reg}
     (h : [X,Y,.row,.width,.col,.scratch,.table,.temp',.bit].Nodup) (I : Input) :
-    Oracle (query r X Y) (r X) (r Y) (r .bit) (tableAt I)
+    ExactOracle (query r X Y) (r X) (r Y) (r .bit) (tableAt I)
       (Holds (tableReady (r .row) (r .width) (r .col) (r .scratch) (r .table) (r .temp') I))
-      I.n (5*I.n*I.n+7*I.n+9) :=
-  askOracle (h.map hr) I
+      I.n (askTicks I.n) :=
+  askOracle_exact (h.map hr) I
 
 /-- One label `v` of the inner countdown: count it on `flag` when it lies
 between the labels on `iC` and `jC`. -/
 def interStep : Flow K :=
   .seq (query r .iC .vC) (guard (r .bit) (.seq (query r .vC .jC) (guard (r .bit) (put (r .flag) true))))
 
+def interStepTicks (I : Input) (i j v : ℕ) :=
+  askTicks I.n i v + ((if tableAt I i v then askTicks I.n v j +
+    ((if tableAt I v j then 1 else 0) + 1) else 0) + 1)
+
 theorem interStep_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
     {i j v f : ℕ} (hi : i < I.n) (hj : j < I.n) (hv : v < I.n)
     (hI : s (r .iC) = unary i) (hJ : s (r .jC) = unary j) (hV : s (r .vC) = unary v)
     (hF : s (r .flag) = unary f) :
-    RunsLE (interStep r) s
+    Metered (interStep r) s
       (s[r .flag ↦ unary (f + if tableAt I i v && tableAt I v j then 1 else 0)])
-      (2*(5*I.n*I.n+7*I.n+9) + 3) := by
+      (interStepTicks I i j v) (2*(5*I.n*I.n+7*I.n+9) + 3) := by
   have hR := hs.empty .bit (by decide)
   have same : s[r .flag ↦ unary f] = s := by rw [← hF,Function.update_eq_self]
   refine (oracle_guard (cp := (5*I.n*I.n+7*I.n+9) + (1+1))
-    (query_oracle r hr (X := .iC) (Y := .vC) (by decide) I) hi hv hs.tready hI hV hR
-    (fun h1 => oracle_guard (cp := 1) (query_oracle r hr (X := .vC) (Y := .jC) (by decide) I) hv hj
-      hs.tready hV hJ hR (fun h2 => ?_) (fun h2 => ?_)) (fun h1 => ?_)).mono (by omega)
-  · refine ((put_runs (r .flag) true s).le le_rfl).congr rfl ?_ le_rfl
+    (a := askTicks I.n v j + ((if tableAt I v j then 1 else 0) + 1))
+    (query_oracle r hr (X := .iC) (Y := .vC) (by decide) I) hi hv (askTicks_le I hi hv)
+    hs.tready hI hV hR
+    (fun h1 => oracle_guard (cp := 1) (a := 1)
+      (query_oracle r hr (X := .vC) (Y := .jC) (by decide) I) hv hj (askTicks_le I hv hj)
+      hs.tready hV hJ hR (fun h2 => ?_) (fun h2 => ?_)) (fun h1 => ?_)).congr rfl rfl (by omega)
+  · refine Metered.fixed ((put_runs (r .flag) true s).congr ?_ rfl)
     simp [h1,h2,hF,unary_succ]
   · simp [h1,h2,same]
   · simp [h1,same]
@@ -374,10 +386,13 @@ def interFlow : Flow K :=
 /-- A bound on the inner countdown for `n` labels. -/
 def interCost (n : ℕ) : ℕ := (2*n+2) + (n*((2*(5*n*n+7*n+9) + 3)+1)+1)
 
+def interTicks (I : Input) (i j : ℕ) :=
+  (2*I.n+2) + ((∑ k ∈ Finset.range I.n, interStepTicks I i j (I.n - k - 1) + 1) + 1)
+
 theorem interFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
     {i j : ℕ} (hi : i < I.n) (hj : j < I.n) (hI : s (r .iC) = unary i)
     (hJ : s (r .jC) = unary j) (hV : s (r .vC) = []) (hF : s (r .flag) = []) :
-    RunsLE (interFlow r) s (s[r .flag ↦ unary (between I i j)]) (interCost I.n) := by
+    Metered (interFlow r) s (s[r .flag ↦ unary (between I i j)]) (interTicks I i j) (interCost I.n) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have z_temp := hs.empty .temp (by decide)
   have c1 := copyAll_runs (X := r .width) (Y := r .vC) (T := r .temp) (by simp [hr'])
@@ -394,14 +409,15 @@ theorem interFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs
     simp [popCode,execute,unary_succ,hr']
     funext x
     chain_at x [r .vC,r .flag]
-  have body : ∀ k < I.n, RunsLE (interStep r) (Q k) (P (k+1)) (2*(5*I.n*I.n+7*I.n+9) + 3) := by
+  have body : ∀ k < I.n, Metered (interStep r) (Q k) (P (k+1))
+      (interStepTicks I i j (I.n - k - 1)) (2*(5*I.n*I.n+7*I.n+9) + 3) := by
     intro k hk
     have hQ : Ready r I (Q k) :=
       (hs.update hr (x := .vC) (by simp) _).update hr (x := .flag) (by simp) _
     have st := interStep_runs r hr hQ hi hj (v := I.n - k - 1) (f := cnt k) (by omega)
       (by simp [Q,hr',hI])
       (by simp [Q,hr',hJ]) (by simp [Q,hr']) (by simp [Q])
-    refine st.congr rfl ?_ le_rfl
+    refine st.congr ?_ rfl le_rfl
     have e : cnt (k+1) = cnt k + if q (I.n - k - 1) then 1 else 0 := by
       simp only [cnt]
       rw [take_down_succ _ _ hk,List.countP_append]
@@ -413,21 +429,19 @@ theorem interFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs
     chain_at x [r .flag,r .vC]
   have stop : execute (popCode (r .vC)) (P I.n) = (some false,P I.n) := by
     simp [popCode,execute,P,hr']
-  have l2 := RunsLE.loop_of I.n P Q _ go body stop
+  have l2 := Metered.loop_of I.n P Q (fun k => interStepTicks I i j (I.n - k - 1)) go body stop
   have s0 : P 0 = s[r .vC ↦ unary I.n] := by
     simp only [P,cnt,List.take_zero,List.countP_nil,Nat.sub_zero,unary_zero]
     funext x
     chain_at x [r .flag,r .vC]
   rw [s0] at l2
-  refine ((c1.le le_rfl).seq l2).congr rfl ?_ ?_
+  refine ((Metered.fixed c1).seq l2).congr ?_ rfl le_rfl
   · have e : cnt I.n = between I i j := by
       simp only [cnt,between]
       rw [List.take_of_length_le (by simp),List.countP_reverse]
     simp only [P,Nat.sub_self,unary_zero,e]
     funext x
     chain_at x [r .flag,r .vC]
-  · simp only [interCost]
-    omega
 
 /-- Copy the count of the label on `X` onto `out`. -/
 def readCount (X : Reg) : Flow K := nth (r .counts) (r X) (r .out) (r .counts') (r .index') (r .temp)
@@ -462,21 +476,27 @@ theorem readCount_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs
     (cs : List ℕ) (hc : cs.length = I.n) {S : ℕ} (hS : cs.sum ≤ S) {X : Reg}
     (hX : X ∈ [Reg.iC,.jC,.vC]) {i : ℕ} (hi : i < I.n) (hC : s (r .counts) = ulist cs)
     (hI : s (r X) = unary i) :
-    RunsLE (readCount r X) s (s[r .out ↦ unary (cs.getD i 0)]) (readCost I.n S) := by
-  have n1 := nth_runs (read_regs r hr hX) cs i (by omega) hC hI (hs.empty .counts' (by decide))
+    Metered (readCount r X) s (s[r .out ↦ unary (cs.getD i 0)]) (nthTicks cs i) (readCost I.n S) := by
+  have n1 := nth_exact (read_regs r hr hX) cs i (by omega) hC hI (hs.empty .counts' (by decide))
     (hs.empty .index' (by decide)) (hs.empty .temp (by decide))
   rw [hs.empty .out (by decide),List.append_nil,← List.getD_eq_getElem cs 0] at n1
-  refine n1.mono ?_
+  refine ⟨n1, ?_⟩
+  have price := nthTicks_le cs i (by omega)
   have : i*(2*cs.sum+3+1) ≤ I.n*(2*S+3+1) := Nat.mul_le_mul hi.le (by omega)
   simp only [readCost]
   omega
+
+def bumpTicks (cs : List ℕ) (i : ℕ) := 2*seekTicks cs i + i + 2
+
+def bothTicks (cs : List ℕ) (i j : ℕ) :=
+  (2*i+2) + (bumpTicks cs i + ((2*j+2) + bumpTicks (bump cs i) j))
 
 theorem bumpBoth_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
     (cs : List ℕ) (hc : cs.length = I.n) {S : ℕ} (hS : cs.sum + 1 ≤ S) {i j : ℕ} (hi : i < I.n)
     (hj : j < I.n) (hC : s (r .counts) = ulist cs) (hI : s (r .iC) = unary i)
     (hJ : s (r .jC) = unary j) :
-    RunsLE (bumpBoth r) s (s[r .counts ↦ ulist (bump (bump cs i) j)])
-      ((2*I.n+2) + bumpCost I.n S + ((2*I.n+2) + bumpCost I.n S)) := by
+    Metered (bumpBoth r) s (s[r .counts ↦ ulist (bump (bump cs i) j)])
+      (bothTicks cs i j) ((2*I.n+2) + bumpCost I.n S + ((2*I.n+2) + bumpCost I.n S)) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have z_temp := hs.empty .temp (by decide)
   have z_num := hs.empty .num (by decide)
@@ -488,7 +508,7 @@ theorem bumpBoth_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs 
     (by simp [hr']) (by simp [hr']) (s := s) z_temp
   rw [hI,z_num,reverse_unary,List.append_nil,length_unary] at c1
   let s1 := s[r .num ↦ unary i]
-  have b2 := bumpFlow_runs hnd cs i (by omega) (s := s1) (by simp [s1,hr',hC])
+  have b2 := bumpFlow_exact hnd cs i (by omega) (s := s1) (by simp [s1,hr',hC])
     (by simp [s1,hr',z_counts']) (by simp [s1]) (by simp [s1,hr',z_num'])
     (by simp [s1,hr',z_temp])
   let s2 := s1[r .counts ↦ ulist (bump cs i)][r .num ↦ []]
@@ -499,10 +519,10 @@ theorem bumpBoth_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs 
   rw [e3,e3',reverse_unary,List.append_nil,length_unary] at c3
   let s3 := s2[r .num ↦ unary j]
   have hl : (bump cs i).length = cs.length := length_bump ..
-  have b4 := bumpFlow_runs hnd (bump cs i) j (by omega) (s := s3) (by simp [s3,s2,hr'])
+  have b4 := bumpFlow_exact hnd (bump cs i) j (by omega) (s := s3) (by simp [s3,s2,hr'])
     (by simp [s3,s2,s1,hr',z_counts']) (by simp [s3]) (by simp [s3,s2,s1,hr',z_num'])
     (by simp [s3,s2,s1,hr',z_temp])
-  refine ((c1.le le_rfl).seq (b2.seq ((c3.le le_rfl).seq b4))).congr rfl ?_ ?_
+  refine ⟨(c1.seq (b2.seq (c3.seq b4))).congr ?_ rfl, ?_⟩
   · clear c1 b2 c3 b4
     simp only [s3,s2,s1]
     funext x
@@ -510,7 +530,9 @@ theorem bumpBoth_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs 
   · have sb : (bump cs i).sum = cs.sum + 1 := sum_bump (by omega)
     have m1 : i*(2*cs.sum+3+1) ≤ I.n*(2*S+3+1) := Nat.mul_le_mul hi.le (by omega)
     have m2 : j*(2*(bump cs i).sum+3+1) ≤ I.n*(2*S+3+1) := Nat.mul_le_mul hj.le (by omega)
-    simp only [bumpCost]
+    have p1 := seekTicks_le cs i
+    have p2 := seekTicks_le (bump cs i) j
+    simp only [bothTicks,bumpTicks,bumpCost]
     omega
 
 /-- A bound on taking a pair of labels among `n` counts whose sum is at most `S`. -/
@@ -518,11 +540,17 @@ def markCost (n S : ℕ) : ℕ :=
   readCost n S + (readCost n S + ((2*n+2) + bumpCost n S + ((2*n+2) + bumpCost n S)) + 2*S + 2)
     + 2*S + 2
 
+def markTicks (cs : List ℕ) (i j : ℕ) :=
+  nthTicks cs i + ((if cs.getD i 0 = 0 then
+    nthTicks cs j + ((if cs.getD j 0 = 0 then bothTicks cs i j else cs.getD j 0 + 1) + 1)
+    else cs.getD i 0 + 1) + 1)
+
 theorem markFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
     (cs : List ℕ) (hc : cs.length = I.n) {S : ℕ} (hS : cs.sum + 1 ≤ S) {i j : ℕ} (hi : i < I.n)
     (hj : j < I.n) (hC : s (r .counts) = ulist cs) (hI : s (r .iC) = unary i)
     (hJ : s (r .jC) = unary j) :
-    RunsLE (markFlow r) s (s[r .counts ↦ ulist (markPair cs i j)]) (markCost I.n S) := by
+    Metered (markFlow r) s (s[r .counts ↦ ulist (markPair cs i j)]) (markTicks cs i j)
+      (markCost I.n S) := by
   have z_out := hs.empty .out (by decide)
   have same : ∀ v, v = [] → s[r .out ↦ v] = s := fun v hv => by
     rw [hv,← z_out,Function.update_eq_self]
@@ -535,16 +563,17 @@ theorem markFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs 
       exact Nat.zero_le _
   have r1 := readCount_runs r hr hs cs hc (S := S) (by omega) (X := .iC) (by simp) hi hC hI
   have drop : ∀ x, cs.getD x 0 ≠ 0 → markPair cs i j = cs →
-      RunsLE (dropAll (r .out)) (s[r .out ↦ unary (cs.getD x 0)])
-        (s[r .counts ↦ ulist (markPair cs i j)]) (S + 1) := by
+      Metered (dropAll (r .out)) (s[r .out ↦ unary (cs.getD x 0)])
+        (s[r .counts ↦ ulist (markPair cs i j)]) (cs.getD x 0 + 1) (S + 1) := by
     intro x _ e
-    refine ((dropAll_eq (A := r .out) (unary (cs.getD x 0)) (by simp)).le
-      (by rw [length_unary]; have := hle x; omega)).congr rfl ?_ le_rfl
+    refine ⟨(dropAll_eq (A := r .out) (unary (cs.getD x 0)) (by simp)).congr ?_
+      (by rw [length_unary]), Nat.add_le_add_right (hle x) 1⟩
     rw [e,Function.update_idem,same _ rfl,← hC,Function.update_eq_self]
   refine (r1.seq (empty_test (a := cs.getD i 0)
+    (b := nthTicks cs j + ((if cs.getD j 0 = 0 then bothTicks cs i j else cs.getD j 0 + 1) + 1))
     (cp := readCost I.n S + (((2*I.n+2) + bumpCost I.n S + ((2*I.n+2) + bumpCost I.n S)) +
       (S + 1) + 1)) (cq := S + 1) (by simp) (fun h0 => ?_)
-    (fun h0 => drop i h0 (by rw [markPair,ite_eq_right (fun h => h0 h.1)])))).mono ?_
+    (fun h0 => drop i h0 (by rw [markPair,ite_eq_right (fun h => h0 h.1)])))).congr rfl rfl ?_
   · rw [h0,unary_zero,same _ rfl]
     have r2 := readCount_runs r hr hs cs hc (S := S) (by omega) (X := .jC) (by simp) hj hC hJ
     refine r2.seq (empty_test (a := cs.getD j 0) (by simp) (fun h1 => ?_)
@@ -565,25 +594,33 @@ def pairStep : Flow K :=
 def pairCost (n S : ℕ) : ℕ :=
   (5*n*n+7*n+9) + ((interCost n + ((markCost n S + 0 + 1) + (n + 1))) + 1)
 
+def pairTicks (I : Input) (cs : List ℕ) (i j : ℕ) :=
+  askTicks I.n i j + ((if tableAt I i j then interTicks I i j +
+    (((if between I i j = 0 then markTicks cs i j else 0) + 1) + (between I i j + 1))
+    else 0) + 1)
+
 theorem pairStep_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
     (cs : List ℕ) (hc : cs.length = I.n) {S : ℕ} (hS : cs.sum + 1 ≤ S) {i j : ℕ} (hi : i < I.n)
     (hj : j < I.n) (hC : s (r .counts) = ulist cs) (hI : s (r .iC) = unary i)
     (hJ : s (r .jC) = unary j) (hV : s (r .vC) = []) (hF : s (r .flag) = []) :
-    RunsLE (pairStep r) s (s[r .counts ↦ ulist (scanPair I cs (i,j))]) (pairCost I.n S) := by
+    Metered (pairStep r) s (s[r .counts ↦ ulist (scanPair I cs (i,j))]) (pairTicks I cs i j)
+      (pairCost I.n S) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have hR := hs.empty .bit (by decide)
   have hb : between I i j ≤ I.n := by
     unfold between
     exact List.countP_le_length.trans (by simp)
   have same : s[r .counts ↦ ulist cs] = s := by rw [← hC,Function.update_eq_self]
-  refine (oracle_guard (cp := interCost I.n + ((markCost I.n S + 0 + 1) + (I.n + 1)))
-    (query_oracle r hr (X := .iC) (Y := .jC) (by decide) I) hi hj hs.tready hI hJ hR
-    (fun h1 => ?_) (fun h1 => ?_)).mono (by simp only [pairCost]; omega)
+  refine oracle_guard (cp := interCost I.n + ((markCost I.n S + 0 + 1) + (I.n + 1)))
+    (a := interTicks I i j + (((if between I i j = 0 then markTicks cs i j else 0) + 1) +
+      (between I i j + 1)))
+    (query_oracle r hr (X := .iC) (Y := .jC) (by decide) I) hi hj (askTicks_le I hi hj)
+    hs.tready hI hJ hR (fun h1 => ?_) (fun h1 => ?_)
   · have f1 := interFlow_runs r hr hs hi hj hI hJ hV hF
     let s1 := s[r .flag ↦ unary (between I i j)]
     have hs1 : Ready r I s1 := hs.update hr (x := .flag) (by simp) _
     have t2 := empty_test (A := r .flag) (a := between I i j) (p := markFlow r) (q := .nop) (cp := markCost I.n S)
-      (cq := 0) (s := s1) (t := s1[r .counts ↦ ulist (scanPair I cs (i,j))]) (by simp [s1])
+      (b := markTicks cs i j) (d := 0) (cq := 0) (s := s1) (t := s1[r .counts ↦ ulist (scanPair I cs (i,j))]) (by simp [s1])
       (fun h0 => by
         have e : scanPair I cs (i,j) = markPair cs i j := by simp [scanPair,isEdge,h1,h0]
         rw [e]
@@ -591,17 +628,17 @@ theorem pairStep_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs 
           (by simp [s1,hr',hJ]))
       (fun h0 => by
         have e : scanPair I cs (i,j) = cs := by simp [scanPair,isEdge,h0]
-        refine (Runs.nop.le le_rfl).congr rfl ?_ le_rfl
+        refine Metered.fixed (Runs.nop.congr ?_ rfl)
         rw [e,← Function.update_eq_self (r .counts) s1]
         simp [s1,hr',hC])
     have d3 := dropAll_eq (A := r .flag) (unary (between I i j))
       (s := s1[r .counts ↦ ulist (scanPair I cs (i,j))]) (by simp [s1,hr'])
-    refine (f1.seq (t2.seq (d3.le le_rfl))).congr rfl ?_ ?_
+    rw [length_unary] at d3
+    refine (f1.seq (t2.seq (Metered.fixed d3))).congr ?_ rfl ?_
     · simp only [s1]
       funext x
       chain_at x [r .flag,r .counts]
-    · rw [length_unary]
-      omega
+    · omega
   · have e : scanPair I cs (i,j) = cs := by simp [scanPair,isEdge,h1]
     rw [e,same]
 
@@ -613,11 +650,16 @@ def rowFlow : Flow K :=
 stays at most `S`. -/
 def rowCost (n S : ℕ) : ℕ := (2*n+2) + (n*(pairCost n S + 1) + 1)
 
+def rowTicks (I : Input) (i : ℕ) (cs : List ℕ) :=
+  let part : ℕ → List ℕ := fun k =>
+    (((List.range I.n).reverse.take k).map fun j => (i,j)).foldl (scanPair I) cs
+  (2*I.n+2) + ((∑ k ∈ Finset.range I.n, pairTicks I (part k) i (I.n - k - 1) + 1) + 1)
+
 theorem rowFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
     (cs : List ℕ) (hc : cs.length = I.n) {S : ℕ} (hS : cs.sum + 2*I.n + 1 ≤ S) {i : ℕ}
     (hi : i < I.n) (hC : s (r .counts) = ulist cs) (hI : s (r .iC) = unary i)
     (hJ : s (r .jC) = []) (hV : s (r .vC) = []) (hF : s (r .flag) = []) :
-    RunsLE (rowFlow r) s (s[r .counts ↦ ulist (rowFold I i cs)]) (rowCost I.n S) := by
+    Metered (rowFlow r) s (s[r .counts ↦ ulist (rowFold I i cs)]) (rowTicks I i cs) (rowCost I.n S) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have z_temp := hs.empty .temp (by decide)
   have c1 := copyAll_runs (X := r .width) (Y := r .jC) (T := r .temp) (by simp [hr'])
@@ -645,14 +687,15 @@ theorem rowFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs :
     simp [popCode,execute,unary_succ,hr']
     funext x
     chain_at x [r .jC,r .counts]
-  have body : ∀ k < I.n, RunsLE (pairStep r) (Q k) (P (k+1)) (pairCost I.n S) := by
+  have body : ∀ k < I.n, Metered (pairStep r) (Q k) (P (k+1))
+      (pairTicks I (part k) i (I.n - k - 1)) (pairCost I.n S) := by
     intro k hk
     have hQ : Ready r I (Q k) :=
       (hs.update hr (x := .jC) (by simp) _).update hr (x := .counts) (by simp) _
     have st := pairStep_runs r hr hQ (part k) (hlen k) (hsum k hk.le) hi (j := I.n - k - 1)
       (by omega) (by simp [Q]) (by simp [Q,hr',hI]) (by simp [Q,hr']) (by simp [Q,hr',hV])
       (by simp [Q,hr',hF])
-    refine st.congr rfl ?_ le_rfl
+    refine st.congr ?_ rfl le_rfl
     have e : part (k+1) = scanPair I (part k) (i,I.n - k - 1) := by
       simp only [part]
       rw [take_down_succ _ _ hk,List.map_append,List.foldl_append]
@@ -664,21 +707,19 @@ theorem rowFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs :
     chain_at x [r .counts,r .jC]
   have stop : execute (popCode (r .jC)) (P I.n) = (some false,P I.n) := by
     simp [popCode,execute,P,hr']
-  have l2 := RunsLE.loop_of I.n P Q _ go body stop
+  have l2 := Metered.loop_of I.n P Q (fun k => pairTicks I (part k) i (I.n - k - 1)) go body stop
   have s0 : P 0 = s[r .jC ↦ unary I.n] := by
     simp only [P,part,List.take_zero,List.map_nil,List.foldl_nil,Nat.sub_zero]
     funext x
     chain_at x [r .counts,r .jC]
   rw [s0] at l2
-  refine ((c1.le le_rfl).seq l2).congr rfl ?_ ?_
+  refine ((Metered.fixed c1).seq l2).congr ?_ rfl le_rfl
   · have e : part I.n = rowFold I i cs := by
       simp only [part,rowFold]
       rw [List.take_of_length_le (by simp)]
     simp only [P,Nat.sub_self,unary_zero,e]
     funext x
     chain_at x [r .counts,r .jC]
-  · simp only [rowCost]
-    omega
 
 /-- Visit all pairs of labels in decreasing lexicographic order. -/
 def scanFlow : Flow K :=
@@ -687,10 +728,15 @@ def scanFlow : Flow K :=
 /-- A bound on visiting all pairs of `n` labels. -/
 def scanCost (n : ℕ) : ℕ := (2*n+2) + (n*(rowCost n (2*n*n+2*n+1) + 1) + 1)
 
+def scanTicks (I : Input) :=
+  let part : ℕ → List ℕ := fun k =>
+    ((List.range I.n).reverse.take k).foldl (fun c i => rowFold I i c) (List.replicate I.n 0)
+  (2*I.n+2) + ((∑ k ∈ Finset.range I.n, rowTicks I (I.n - k - 1) (part k) + 1) + 1)
+
 theorem scanFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
     (hC : s (r .counts) = ulist (List.replicate I.n 0)) (hI : s (r .iC) = [])
     (hJ : s (r .jC) = []) (hV : s (r .vC) = []) (hF : s (r .flag) = []) :
-    RunsLE (scanFlow r) s (s[r .counts ↦ ulist (counts I)]) (scanCost I.n) := by
+    Metered (scanFlow r) s (s[r .counts ↦ ulist (counts I)]) (scanTicks I) (scanCost I.n) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have z_temp := hs.empty .temp (by decide)
   have c1 := copyAll_runs (X := r .width) (Y := r .iC) (T := r .temp) (by simp [hr'])
@@ -716,7 +762,8 @@ theorem scanFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs 
     simp [popCode,execute,unary_succ,hr']
     funext x
     chain_at x [r .iC,r .counts]
-  have body : ∀ k < I.n, RunsLE (rowFlow r) (Q k) (P (k+1)) (rowCost I.n (2*I.n*I.n+2*I.n+1)) := by
+  have body : ∀ k < I.n, Metered (rowFlow r) (Q k) (P (k+1))
+      (rowTicks I (I.n - k - 1) (part k)) (rowCost I.n (2*I.n*I.n+2*I.n+1)) := by
     intro k hk
     have hQ : Ready r I (Q k) :=
       (hs.update hr (x := .iC) (by simp) _).update hr (x := .counts) (by simp) _
@@ -724,7 +771,7 @@ theorem scanFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs 
       (by have := (hpart k).2; omega)
       (i := I.n - k - 1) (by omega) (by simp [Q]) (by simp [Q,hr']) (by simp [Q,hr',hJ])
       (by simp [Q,hr',hV]) (by simp [Q,hr',hF])
-    refine st.congr rfl ?_ le_rfl
+    refine st.congr ?_ rfl le_rfl
     have e : part (k+1) = rowFold I (I.n - k - 1) (part k) := by
       simp only [part]
       rw [take_down_succ _ _ hk,List.foldl_append]
@@ -736,21 +783,19 @@ theorem scanFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs 
     chain_at x [r .counts,r .iC]
   have stop : execute (popCode (r .iC)) (P I.n) = (some false,P I.n) := by
     simp [popCode,execute,P,hr']
-  have l2 := RunsLE.loop_of I.n P Q _ go body stop
+  have l2 := Metered.loop_of I.n P Q (fun k => rowTicks I (I.n - k - 1) (part k)) go body stop
   have s0 : P 0 = s[r .iC ↦ unary I.n] := by
     simp only [P,part,List.take_zero,List.foldl_nil,Nat.sub_zero]
     funext x
     chain_at x [r .counts,r .iC]
   rw [s0] at l2
-  refine ((c1.le le_rfl).seq l2).congr rfl ?_ ?_
+  refine ((Metered.fixed c1).seq l2).congr ?_ rfl le_rfl
   · have e : part I.n = counts I := by
       simp only [part]
       rw [List.take_of_length_le (by simp),← counts_eq]
     simp only [P,Nat.sub_self,unary_zero,e]
     funext x
     chain_at x [r .counts,r .iC]
-  · simp only [scanCost]
-    omega
 
 /-- Push the label on `vC` onto `core` when its count is positive. -/
 def listStep : Flow K :=
@@ -765,12 +810,19 @@ def listFlow : Flow K :=
 def listCost (n S : ℕ) : ℕ :=
   (2*n+2) + (n*((readCost n S + (0 + ((S+1) + (1 + (2*n+2))) + 1)) + 1) + 1)
 
+def listStepTicks (cs : List ℕ) (v : ℕ) :=
+  nthTicks cs v + ((if cs.getD v 0 = 0 then 0 else
+    (cs.getD v 0 + 1) + (1 + (2*v+2))) + 1)
+
+def listTicks (I : Input) (cs : List ℕ) :=
+  (2*I.n+2) + ((∑ k ∈ Finset.range I.n, listStepTicks cs (I.n - k - 1) + 1) + 1)
+
 theorem listFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
     (cs : List ℕ) (hc : cs.length = I.n) {S : ℕ} (hS : cs.sum ≤ S)
     (hC : s (r .counts) = ulist cs) (hV : s (r .vC) = []) (hK : s (r .core) = []) :
-    RunsLE (listFlow r) s
+    Metered (listFlow r) s
       (s[r .core ↦ ulist ((List.range I.n).filter fun v => cs.getD v 0 != 0)])
-      (listCost I.n S) := by
+      (listTicks I cs) (listCost I.n S) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have z_temp := hs.empty .temp (by decide)
   have z_out := hs.empty .out (by decide)
@@ -795,8 +847,8 @@ theorem listFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs 
     simp [popCode,execute,unary_succ,hr']
     funext x
     chain_at x [r .vC,r .core]
-  have body : ∀ k < I.n, RunsLE (listStep r) (Q k) (P (k+1))
-      (readCost I.n S + (0 + ((S+1) + (1 + (2*I.n+2))) + 1)) := by
+  have body : ∀ k < I.n, Metered (listStep r) (Q k) (P (k+1))
+      (listStepTicks cs (I.n - k - 1)) (readCost I.n S + (0 + ((S+1) + (1 + (2*I.n+2))) + 1)) := by
     intro k hk
     have hQ : Ready r I (Q k) :=
       (hs.update hr (x := .vC) (by simp) _).update hr (x := .core) (by simp) _
@@ -812,12 +864,13 @@ theorem listFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs 
       rw [← Function.update_eq_self (r .out) (Q k)]
       simp [Q,hr',z_out]
     refine r1.seq (empty_test (A := r .out) (a := cs.getD (I.n - k - 1) 0) (p := .nop)
+      (b := 0) (d := (cs.getD (I.n - k - 1) 0 + 1) + (1 + (2*(I.n - k - 1)+2)))
       (cp := 0) (by simp) (fun h0 => ?_) (fun h0 => ?_))
     · rw [h0,unary_zero,same]
       have hs0 : sel (I.n - k - 1) = false := by
         rw [show sel (I.n - k - 1) = (cs.getD (I.n - k - 1) 0 != 0) from rfl,h0]
         rfl
-      refine (Runs.nop.le le_rfl).congr rfl ?_ le_rfl
+      refine Metered.fixed (Runs.nop.congr ?_ rfl)
       simp only [P,Q,ep,hs0,e']
       rfl
     · have hs1 : sel (I.n - k - 1) = true := by
@@ -826,30 +879,30 @@ theorem listFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs 
       have d1 := dropAll_eq (A := r .out) (unary (cs.getD (I.n - k - 1) 0))
         (s := (Q k)[r .out ↦ unary (cs.getD (I.n - k - 1) 0)]) (by simp)
       rw [Function.update_idem,same] at d1
-      have p2 := (put_runs (r .core) false (Q k)).le le_rfl
+      have p2 := put_runs (r .core) false (Q k)
       have c3 := copyAll_runs (X := r .vC) (Y := r .core) (T := r .temp) (by simp [hr'])
         (by simp [hr']) (by simp [hr']) (s := (Q k)[r .core ↦ false :: Q k (r .core)])
         (by simp [Q,hr',z_temp])
-      refine (d1.le (by rw [length_unary]; have := hle (I.n - k - 1); omega)).seq
-        (p2.seq (c3.le (by simp [Q,hr']; omega))) |>.congr rfl ?_ le_rfl
-      simp only [P,Q,ep,hs1,e']
-      simp [hr',reverse_unary]
+      refine ⟨(d1.seq (p2.seq c3)).congr ?_ ?_, ?_⟩
+      · simp only [P,Q,ep,hs1,e']
+        simp [hr',reverse_unary]
+      · simp [Q,hr']
+      · have := hle (I.n - k - 1)
+        omega
   have stop : execute (popCode (r .vC)) (P I.n) = (some false,P I.n) := by
     simp [popCode,execute,P,hr']
-  have l2 := RunsLE.loop_of I.n P Q _ go body stop
+  have l2 := Metered.loop_of I.n P Q (fun k => listStepTicks cs (I.n - k - 1)) go body stop
   have s0 : P 0 = s[r .vC ↦ unary I.n] := by
     simp only [P,part,Nat.sub_zero,List.range'_zero,List.filter_nil,ulist_nil]
     funext x
     chain_at x [r .core,r .vC]
   rw [s0] at l2
-  refine ((c1.le le_rfl).seq l2).congr rfl ?_ ?_
+  refine ((Metered.fixed c1).seq l2).congr ?_ rfl le_rfl
   · have e : part I.n = (List.range I.n).filter sel := by
       simp only [part,Nat.sub_self,List.range_eq_range']
     simp only [P,Nat.sub_self,unary_zero,e,sel]
     funext x
     chain_at x [r .core,r .vC]
-  · simp only [listCost]
-    omega
 
 /-- Lay down one zero count per label. -/
 def initFlow : Flow K :=
@@ -861,7 +914,7 @@ def initCost (n : ℕ) : ℕ := (2*n+2) + ((n*(1+1)+n+2) + (n+1))
 
 theorem initFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
     (hC : s (r .counts) = []) :
-    RunsLE (initFlow r) s (s[r .counts ↦ ulist (List.replicate I.n 0)]) (initCost I.n) := by
+    Runs (initFlow r) s (s[r .counts ↦ ulist (List.replicate I.n 0)]) (initCost I.n) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have z_temp := hs.empty .temp (by decide)
   have z_num := hs.empty .num (by decide)
@@ -870,13 +923,13 @@ theorem initFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs 
     (by simp [hr']) (by simp [hr']) (s := s) z_temp
   rw [hs.width,z_num,reverse_unary,List.append_nil,length_unary] at c1
   let S : ℕ → Store K := fun j => s[r .counts ↦ List.replicate j false]
-  have body : ∀ j < I.n, RunsLE (put (r .counts) false) (S j) (S (j+1)) 1 := by
+  have body : ∀ j < I.n, Runs (put (r .counts) false) (S j) (S (j+1)) 1 := by
     intro j _
-    refine ((put_runs (r .counts) false (S j)).le le_rfl).congr rfl ?_ le_rfl
+    refine (put_runs (r .counts) false (S j)).congr ?_ rfl
     simp only [S,Function.update_self,Function.update_idem,List.replicate_succ]
   have av : ∀ Z, r .counts ≠ Z → (put (r .counts) false).Avoids Z := fun Z h => by
     simp [put,Flow.Avoids,Code.avoids,h]
-  have t2 := times_runsLE (I := r .num) (I' := r .num') (by simp [hr']) (av _ (by simp [hr']))
+  have t2 := times_const (I := r .num) (I' := r .num') (by simp [hr']) (av _ (by simp [hr']))
     (av _ (by simp [hr'])) I.n S 1 body
   have s0 : (S 0)[r .num ↦ unary I.n][r .num' ↦ []] = s[r .num ↦ unary I.n] := by
     simp only [S,List.replicate_zero]
@@ -885,13 +938,12 @@ theorem initFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs 
   rw [s0] at t2
   have d3 := dropAll_eq (A := r .num) (unary I.n)
     (s := (S I.n)[r .num ↦ unary I.n][r .num' ↦ []]) (by simp [hr'])
-  refine ((c1.le le_rfl).seq (t2.seq (d3.le le_rfl))).congr rfl ?_ ?_
+  refine (c1.seq (t2.seq d3)).congr ?_ ?_
   · rw [ulist_replicate_zero]
     simp only [S]
     funext x
     chain_at x [r .num',r .num,r .counts]
   · simp only [initCost,length_unary]
-    omega
 
 /-- The greedy cover: leave on `core` the core label numbers in increasing order. -/
 def coverFlow : Flow K :=
@@ -901,12 +953,15 @@ def coverFlow : Flow K :=
 def coverCost (n : ℕ) : ℕ :=
   initCost n + (scanCost n + (listCost n (2*n*n) + (2*n*n + n + 1)))
 
+def coverTicks (I : Input) :=
+  initCost I.n + (scanTicks I + (listTicks I (counts I) + ((counts I).sum + I.n + 1)))
+
 /-- The cover flow leaves on `core` the label numbers of the evaluator's core,
 as a unary list in increasing order, and restores every other stack. -/
-theorem coverFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
+theorem coverFlow_metered (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
     (hC : s (r .counts) = []) (hI : s (r .iC) = []) (hJ : s (r .jC) = []) (hV : s (r .vC) = [])
     (hF : s (r .flag) = []) (hK : s (r .core) = []) :
-    RunsLE (coverFlow r) s (s[r .core ↦ ulist (ids (Exec.core I))]) (coverCost I.n) := by
+    Metered (coverFlow r) s (s[r .core ↦ ulist (ids (Exec.core I))]) (coverTicks I) (coverCost I.n) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   have i1 := initFlow_runs r hr hs hC
   let s1 := s[r .counts ↦ ulist (List.replicate I.n 0)]
@@ -920,14 +975,20 @@ theorem coverFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs
   rw [← ids_core] at l3
   have d4 := dropAll_eq (A := r .counts) (ulist (counts I))
     (s := s2[r .core ↦ ulist (ids (Exec.core I))]) (by simp [s2,hr'])
-  refine (i1.seq (sc.seq (l3.seq (d4.le le_rfl)))).congr rfl ?_ ?_
+  rw [length_ulist,length_counts] at d4
+  refine ((Metered.fixed i1).seq (sc.seq (l3.seq (Metered.fixed d4)))).congr ?_ rfl ?_
   · simp only [s2,s1]
     funext x
     chain_at x [r .counts,r .core]
   · have := sum_counts_le I
-    rw [length_ulist,length_counts]
     simp only [coverCost]
     omega
+
+theorem coverFlow_runs (hr : Function.Injective r) {I : Input} {s : Store K} (hs : Ready r I s)
+    (hC : s (r .counts) = []) (hI : s (r .iC) = []) (hJ : s (r .jC) = []) (hV : s (r .vC) = [])
+    (hF : s (r .flag) = []) (hK : s (r .core) = []) :
+    RunsLE (coverFlow r) s (s[r .core ↦ ulist (ids (Exec.core I))]) (coverCost I.n) :=
+  (coverFlow_metered r hr hs hC hI hJ hV hF hK).bounded
 
 end Flows
 
