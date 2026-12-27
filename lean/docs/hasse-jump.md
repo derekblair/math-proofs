@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions at height two
 
-[Tranche 40 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
+[Tranche 41 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**PARTIAL and UNVERIFIED, tranche 41.** [Tranche 41](#tranche-41-drafts) drafts the full emitter, end-to-end score queries and a histogram with automatically generated score labels. The coordinator reports that the RankCache error cleared on bakkie. [Two repairs](../../VERIFY-196.md#tranche-41) address the new failures in CountDistinct and ExtremaSides by inspection. A fresh build, audit and kernel replay are pending. The last completed library audit covers tranche 21. The TeX includes tranche 41 and the PDF covers tranche 40.
+**PARTIAL and UNVERIFIED, tranche 42.** [Tranche 42](#tranche-42-drafts) compiles signed extrema rows and evaluates all cardinality bins from one memory. The draft also evaluates the histogram grid used in slot interpolation. The [bakkie handoff](../../VERIFY-196.md#tranche-42) records the repair to `Extrema.banks_sep`. The last completed library audit covers tranche 21. The TeX includes tranche 42 and the coordinator's PDF covers tranche 41.
 
 ```lean
 import MathProofs.HasseJump
@@ -637,3 +637,23 @@ The shared code is in `HasseJump.CountProgram.Postorder`. Its numerical speciali
 | [CountWindowSizes](../MathProofs/HasseJump/CountWindowSizes.lean) | `sizeWindow` bounds the number of scores by $n+1$. The generated input uses one-bit unit weights and all $n+1$ size requests. The statements `sizeCounts_eq` and `sizeCursor_spec` specialize the family and both inverse laws to cardinality. The bounds `sizeCounts_time` and `sizeCursor_time` use $n+\lvert u\rvert+1$ in place of the full query size. |
 
 For Hasse treewidth $w$, the proposed query bound is $C((w+2)^{73(w+1)}(n+\lvert W\rvert+h+\lvert Z\rvert+\lvert u\rvert+1))^e$ with encoded sizes for weights, requests and query argument. The spectrum drops the request term. The number $h$ of distinct sums on cover subsets of outdegree at most one can be exponential. Counts refer to distinct feasible required subsets. See the [audit](../HasseJumpAudit.lean), [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_window_emission_replay.py) and [handoff](../../VERIFY-196.md#tranche-41-checks).
+
+## Tranche 42 drafts
+
+**UNVERIFIED.** The coordinator reported one failure on tranche 41. In [ExtremaShadow](../MathProofs/HasseJump/ExtremaShadow.lean), `banks_sep` now binds the common vertex before the hypotheses of membership in the two child supports. The earlier diagnostics in `CountDistinct` and `ExtremaSides` cleared.
+
+The first seven modules below use `HasseJump.Extrema.Program`. The last two use `HasseJump.Clique.Slots.Packets`.
+
+| Module | What the draft establishes |
+|---|---|
+| [ExtremaLines](../MathProofs/HasseJump/ExtremaLines.lean) | `orderLine_spec`, `unaryLine_spec` and `jointLine_spec` express sums over weak orders and child keys as lists of signed products. A compatible joint order gives a separate product even if other orders use the same addresses. |
+| [ExtremaAssembly](../MathProofs/HasseJump/ExtremaAssembly.lean) | `assemble` propagates future links down and emits batches in postorder. The output keys depend only on the support, colours and vertex count. |
+| [ExtremaAssemblySpec](../MathProofs/HasseJump/ExtremaAssemblySpec.lean) | `assemble_spec` preserves earlier names and identifies both signs of every coefficient of `build`. It allows an arbitrary initial program retaining the constants. |
+| [ExtremaProgramBounds](../MathProofs/HasseJump/ExtremaProgramBounds.lean) | With $A=(2k+1)^{2k}2^{2k}(n+1)$ and $J=(4k+1)^{4k}$, `assemble_bounds` gives at most $2LA$ additional lines and at most $A^2J+A+2$ products per new line. The final address bound includes the two constants. |
+| [ExtremaPacket](../MathProofs/HasseJump/ExtremaPacket.lean) | `full_reads` discharges the address and flag premise of `CountProgram.expression`. `bins_ranked` and `bins_covers` give the entire histogram from a common memory of $2n+1$-bit words. The empty carrier reads the initial unit. |
+| [ExtremaOptimum](../MathProofs/HasseJump/ExtremaOptimum.lean) | `report_correct` gives the histogram and the jump number. `pts_report` costs the evaluation and scan for the highest positive degree. |
+| [ExtremaPacketCost](../MathProofs/HasseJump/ExtremaPacketCost.lean) | `prepare_size` counts the unary addresses, degrees and instructions. `report_time` gives a polynomial in $S(n,k,L)=n+L+(2k+1)^{2k}2^{2k}+J$ for the cost from the prepared packet. |
+| [SlotPackets](../MathProofs/HasseJump/SlotPackets.lean) | [Slots.probe_ranked](../MathProofs/HasseJump/SlotTables.lean) supplies a ranked presentation for every set of private leaves. `read_eq` identifies all in-range evaluations of each binary histogram. `queryGrid_eq` substitutes the finite grid into the rational extraction and handles conflicting decisions. |
+| [SlotPacketCost](../MathProofs/HasseJump/SlotPacketCost.lean) | `grid_size` and `grid_time` bound the entire rectangle and the machine time to evaluate its histograms. With $w=(2n)^2$, both bounds are polynomial in $2n+1+S(n+w,k+2,L(1+4w))$. |
+
+The compiler uses finite sets and classical enumeration. The machine input to `report` or `Packets.run` is numeric. Generating these packets from coded expressions, orientation and conversion, and implementing rational evaluation and extraction still need machine bounds. The family counts distinct required subsets. Multiple extensions can realize the same subset. See the [audit](../HasseJumpAudit.lean), [finite replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_extrema_program_replay.py) and [verification notes](../../VERIFY-196.md#tranche-42).
