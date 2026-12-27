@@ -1019,6 +1019,38 @@ occurrence before compression.
 The [slot interface](URMForestSlots.lean)
 widens the words on oversized states.
 
+### Generating rank codes in order (PARTIAL, Lean UNVERIFIED)
+
+At an insertion or join the [layout](URMCodeLayout.lean) keeps
+one coordinate per bag position. Inactive positions are constant
+zeroes. Insertion places the new pin before the old occurrences.
+A join uses the left then right occurrence blocks. The active
+coordinates name every pin exactly once.
+
+The [product](URMCodeProduct.lean) traverses one block per digit
+with the suffix varying fastest. Its strict order agrees with the
+padded arrays in [Program.enumerate](URMProgram.lean). A shared
+counter generates the digit words. The [bit list](URMCodeTape.lean)
+holds every proposal before filtering. Reading it recovers the
+whole list and preserves any suffix, including when the record
+width is zero. The [sweep](URMCodeSweep.lean) keeps the passing
+positions in order.
+
+The [rank test](URMCodeDensity.lean) counts strictly smaller pins
+with multiplicity and compares each result with the proposed
+digit. The [restriction tests](URMCodeRestriction.lean) compare
+all ordered pairs with the corresponding masked child orders.
+At joins they also require identical activity and disjoint
+coverage. The [two filtered lists](URMCodeAdmission.lean) agree
+with the reference lists position by position. This matters when
+two codes produce the same destination.
+
+For $p$ pins in $h$ positions each group tests $(p+1)^p$ proposals
+and writes and reads $hd$ bits per proposal. The [allowance](URMCodeAllowance.lean)
+covers the digit bank, even when no proposal passes, and all tests
+and transfers. The gate count and transfer allowance enter both
+walk bounds once per preparation.
+
 ### Projection, rank indices and local guards (PARTIAL, Lean UNVERIFIED)
 
 [Two membership tests](URMForestPresence.lean) per possible value
@@ -1103,15 +1135,16 @@ identifies the complete result with `Allocation.run` on any input
 string. [Forest.scan_solver](URMForestSolver.lean) transfers the
 optimum, histogram and indexing results on valid encodings under
 the same weight and mask hypotheses. [Forest.uniform_scans](URMForestUniform.lean)
-includes the [trial allowance](URMForestTrialCost.lean) in the
-displayed bound, with a possibly larger $k$. See the
+includes the [trial allowance](URMForestTrialCost.lean) and rank
+code costs in the displayed bound, with a possibly larger $k$. See the
 [signed report](SIGNED-COUNTING.md) for the formulas.
 
 The full bit-time proof remains written only. Open costs include
-generating, testing and ordering the codes, supplying input words
-and masks, constructing local values and constant banks, and
-implementing control, variable-length transfers, storage and wire
-access. The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
+building the pin layout, controlling the product and filter,
+routing other input fields, constructing local values and the
+remaining constant banks, and implementing variable-length
+transfers, storage and wire access.
+The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
 is updated. The 44-page PDF at `e4c75fa0895d` awaits a coordinator rebuild.
 
 ### Finite checks
@@ -1127,9 +1160,16 @@ The [gathering audit](urm-gather-audit.py)
 compared the columns with sorted indexing on 1,146 cases, including
 257 with parallel occurrences.
 
-The [combined replay](urm-trial-audit.py) runs the local circuits
-on 13 trees through the linked program. Its 2,160 groups used
-40,906,753 trial gates, including 11,989,791 for compression.
+The [code audit](urm-code-audit.py) compared 4,671 proposals with
+gap insertion and merging of two chains. In the [combined replay](urm-trial-audit.py)
+on 13 trees, 461 of 38,541 proposals passed. The generator wrote
+925,763 bits and the reader recovered every field. In 96 insertion
+groups array order differed from the older Python gap order.
+Both orders were checked through linking. The table pass used
+81,978 key comparisons in array order and 81,990 in gap order.
+Each run of 2,160 groups used 116,396,816 gates, including
+34,080 for the digit banks, 75,455,983 for admission and
+11,989,791 for compression.
 All 26 failed forest tests cleared nonempty retained masks.
 The total includes work on 1,673 scans discarded by matching guards.
 Of 2,042 raw rows, 520 differed from the Python reference.
@@ -1138,8 +1178,8 @@ stable score order alone explained 157 and applying both explained
 30. All then matched with the same vertex names, orientations and
 flags, before canonicalization. The ordered canonical rows,
 decisions, signs, normalized scripts and 2,535,957 linked bits
-agreed. The checks share join generation, canonicalization and
-linking. The [verification record](../../../VERIFY-197.md)
+agreed with the reference for each order. The checks share
+canonicalization and linking. The [verification record](../../../VERIFY-197.md)
 distinguishes this replay from the pending Lean check.
 
 [Numeric pin tests](urm-class-audit.py) reconstructed 60,640 chains

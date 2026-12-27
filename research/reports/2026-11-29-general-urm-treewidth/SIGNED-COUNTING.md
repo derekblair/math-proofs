@@ -1358,6 +1358,60 @@ $$
 \end{aligned}
 $$
 
+### Generating and testing rank codes (PARTIAL, Lean UNVERIFIED)
+
+Let $p$ count the pins of a proposal, $h$ its padded length and
+$N_p=(p+1)^p$. The [coordinate list](URMCodeLayout.lean) starts
+with all $b$ slots and skips inactive labels when assigning
+digits. At an insertion it continues with the new pin and the
+old occurrences. At a join it continues with the left and right
+occurrence blocks. Each pin has a unique inverse address.
+
+The [digit bank](URMCodeSweep.lean) saves $0,\ldots,p$ before
+the corresponding ticks. Using $d+1$ bits allows the final
+unused tick even for $p=2^d-1$. For each digit the [Cartesian
+product](URMCodeProduct.lean) copies the suffix list. Between
+blocks the new digit decides the order. Inside a block setting
+that digit preserves every suffix coordinate. At a blank the
+common zero preserves the order. Thus the padded arrays are
+strictly increasing, and choosing the digit of a prescribed code
+at each step proves coverage. This includes one empty assignment
+when $p=0$.
+
+The [writer and reader](URMCodeTape.lean) transfer the low $d$
+bits of each digit, including the padded zeroes, before testing.
+The reader takes the record count and layout as parameters and
+preserves an arbitrary suffix. Its inverse addresses recover the
+assigned values since $p\le h\le V_*<2^d$. The write and read
+together cost $2N_phd$ transfers.
+
+The [fixed point test](URMCodeDensity.lean) compares each digit
+with the count of strictly smaller pins. For example $(0,0,2)$
+is fixed. The [child test](URMCodeRestriction.lean) checks every
+ordered pair on its $l$ pins. Two carry comparisons, masking the
+old comparison, XOR and complement, and the inner AND cost
+$6(d+1)+6d+2+2+1$ per pair. The outer AND costs one per pin.
+All reached child words have width $d$ since each child has
+at most $3b$ private positions and $3b$ occurrences. The prices are
+
+$$
+\begin{aligned}
+B_d(p)&=5(d+1)(p+1),\\
+A_d(p)&=p(pC_d+2(d+1)+2),\\
+H_d(l)&=l(l(12d+11)+1).
+\end{aligned}
+$$
+
+Charge $B_d(p)$ once per group for digits. For each of the $N_p$
+proposals charge $A_d(p)+H_d(l)+1$ for insertion or
+$5b+A_d(p)+H_d(l)+H_d(r)+3$ for a join with $r$ right pins.
+The latter uses the left activity mask for both pin sets. Each
+slot costs five gates to check agreement and exclude double
+coverage, including the running AND. An incompatible pair still
+pays for all tests. [Admission](URMCodeAdmission.lean) gives
+exactly the reference lists in order by retaining every passing
+position. Equal trial outputs are still charged separately.
+
 ### Common trial allowance (PARTIAL, Lean UNVERIFIED)
 
 Let $S_b(v,r)=P(r,d)+r+K_d(v,r)+U_d(v,r)+Q_b(v,r)+J_d(v,r)+Z_d(v,r)$.
@@ -1386,28 +1440,36 @@ decision and an OR. There are two further gates per updated slot.
 An inactive skip copies the input with sign one. A failed matching
 guard still incurs the full charge.
 
-The [common bound](URMForestTrialCost.lean) per visit is
+The [trial bound](URMForestTrialCost.lean) and the additional
+[admission allowance](URMCodeAllowance.lean) per visit are
 $$
-\Gamma_b=S_b(V_*,R_*)+6(d+1)+3d+R_*+(2d+1)+6+2b .
+\begin{aligned}
+\Gamma_b&=S_b(V_*,R_*)+6(d+1)+3d+R_*+(2d+1)+6+2b,\\
+\Xi_b&=B_d(V_*)+5b+A_d(V_*)+2H_d(V_*)+3.
+\end{aligned}
 $$
 The [insertion groups](URMForestInsertBatch.lean) include all
 admissible codes even at an occupied slot. The [other groups](URMForestGroups.lean)
 charge every forget, both edge decisions and all admissible joins.
-The visit estimates allow the full unfiltered code spaces.
+The visit estimates allow the full unfiltered code spaces. Even an
+empty list of passing codes has at least one proposal to pay for
+the bank.
 [Summing over tables](URMForestAcross.lean) preserves order and
 multiplicity. [Forest.build_bound](URMForestProducer.lean) bounds
-the extra gates by visits times $\Gamma_b$. The [reader](URMForestInput.lean)
+the extra gates by visits times $\Gamma_b+\Xi_b$. The [reader](URMForestInput.lean)
 preserves the earlier result and [solver laws](URMForestSolver.lean).
-An initial solve and either walk pay at most $D2^A\Gamma_b$ extra
-gates once. Since $\Gamma_b$ is polynomially bounded in $b$,
+An initial solve and either walk pay at most $D2^A(\Gamma_b+\Xi_b)$
+extra gates and $D2^A\,2V_*d$ proposal transfers once. Both
+per-visit bounds are polynomial in $b$, so
 [Forest.uniform_scans](URMForestUniform.lean) retains the
 $(L+B+2)^k2^{(k+270)b(\ell+1)}$ form with a possibly larger $k$.
 
 A unit per visit remains. The counts assume fixed slot positions,
 supplied rank buses and enable bits, and free constants and wiring.
-Open bit costs include generating, testing and ordering codes,
-supplying the inputs, local values, constant banks, control,
-transfers depending on the output lengths, storage and wire access. The full bit-time proof
+Open bit costs include building the pin layout, controlling the
+product and filter, routing other inputs, constructing local
+values and the remaining constant banks, transfers depending on
+output lengths, storage and wire access. The full bit-time proof
 remains written only.
 
 ## 6. Checks and limits
@@ -1435,9 +1497,21 @@ triples and 36 boundary cases against direct indexing, including
 all inactive bag fields, every length and the zero suffixes. The
 tests include synthetic data beyond the reached states.
 
-The [combined replay](urm-trial-audit.py) exercised 424 insertions,
-800 forgets, 1,976 edge decisions and 37 join codes. All 2,160
-groups met their visit bounds. Its 40,906,753 trial gates included
+The [code tests](urm-code-audit.py) compared 4,671 proposals in
+310 groups with independent gaps and merged orders. They checked
+72,459 bits in each direction, including suffix preservation and
+a width-zero case. The [combined replay](urm-trial-audit.py)
+tested 38,541 proposals in 140 insertion and 215 join groups.
+It wrote and read 925,763 bits, including 40,178 padded word
+positions. There were 178 empty admission lists. In 96 insertion
+groups the array and gap orders differed. The array replay sorted
+only the reference extensions and used 81,978 table comparisons.
+The older order used 81,990.
+
+Each replay exercised 424 admitted insertions, 800 forgets, 1,976
+edge decisions and 37 admitted join codes. All 2,160 groups met
+their visit bounds. The 116,396,816 gates comprise 34,080 for
+digits, 75,455,983 for admission and 40,906,753 for trials, including
 4,145 gates for the initial masks, 9,588,460 for command generation,
 2,397,186 for updates and 11,377,032 for gathering. The formula
 and allowance checks covered 66,436 dimension triples. Of 2,813
@@ -1452,9 +1526,9 @@ explained 333 differences, ordering alone 157 and both changes 30.
 This accounts for all 520 differences in 2,042 emitted rows before
 canonicalization. Vertex names, orientations, flags and tie order
 were preserved. The ordered canonical rows, decisions, signs,
-normalized scripts and 2,535,957 linked bits agreed across the 13
-trees. These tests share the join generator, canonicalization and
-linking routines and give no kernel evidence.
+normalized scripts and 2,535,957 linked bits agreed with the
+corresponding reference on the 13 trees in each order. These tests
+share canonicalization and linking routines and give no kernel evidence.
 
 The [numeric test](urm-class-audit.py) enumerated pairs of strings
 of length at most three over free, zero and one. Across 1,600 pairs
