@@ -2,6 +2,30 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 53](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 63 · PARTIAL · Lean UNVERIFIED
+
+[Sections 350–357](../../preprints/erdos151-h13/paper.md) remove nine long-row combinations by excluding nineteen private vertices at seven blanks. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §357. See the [verification record](../../VERIFY-179.md#tranche-63-2026-12-27) for the pending bakkie audit.
+
+### Four Lean hypotheses after tranche 63
+
+[RamseySevenBlankTests](../MathProofs/Erdos151/RamseySevenBlankTests.lean) gives `Erdos151.bound_from_seven_blanks` for K₄-free hosts of order at least 63 satisfying H13. All four hypotheses and general Erdős #151 remain open. The counts give necessary conditions only.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches in §255 with the three-pocket inequality supplied. |
+| 126–130, long | `MarkSums.SparseAfterSevenBlanks` | 1,427 combinations in source, 1,420 with the external exclusions of §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### Seven blanks and nineteen private vertices
+
+The new proofs are in `Erdos151.MarkSums.SevenBlanks`. The main local bound `seven_eighteen` needs only `Frozen.Rows`, `Frozen.CoversBlanks` and the count of seven blanks.
+
+1. [RamseySevenGroups](../MathProofs/Erdos151/RamseySevenGroups.lean) reserves a row with the smallest private group using [RamseySideBudget](../MathProofs/Erdos151/RamseySideBudget.lean). The only remaining group sizes are 4,3,3,3,3,3. [RamseySevenLeaves](../MathProofs/Erdos151/RamseySevenLeaves.lean) applies the five-vertex bounds of [RamseyEightLow](../MathProofs/Erdos151/RamseyEightLow.lean) and [RamseyEightRepeats](../MathProofs/Erdos151/RamseyEightRepeats.lean) at every leaf.
+2. [RamseySevenMass](../MathProofs/Erdos151/RamseySevenMass.lean) counts the contacts to the full group twice. This forces six blank edges and at least forty private contacts. [RamseySevenPlaces](../MathProofs/Erdos151/RamseySevenPlaces.lean) finds two adjacent leaves and a blank of degree two spending all six exterior places on private groups.
+3. [RamseySevenMiss](../MathProofs/Erdos151/RamseySevenMiss.lean) shows that a group of three with six contacts must receive two at one blank. [RamseySevenForced](../MathProofs/Erdos151/RamseySevenForced.lean) places all such repeats on one nonadjacent pair and limits the five smaller groups to 31 contacts. Four or more repeats are necessary.
+4. [RamseySevenEighteen](../MathProofs/Erdos151/RamseySevenEighteen.lean) uses the common missed-group lemma from [RamseyEightPairCut](../MathProofs/Erdos151/RamseyEightPairCut.lean) to allow at most three repeats. Thus seven blanks permit at most eighteen private vertices. `SparseAfterSevenBlanks.reduce` applies this to the [previous test](../MathProofs/Erdos151/RamseyRowUnionTests.lean). Lean imports no data from the [independent replay](../../preprints/erdos151-h13/checks/README.md#seven-blanks-and-nineteen-private-vertices).
+
 ## Tranche 62 · PARTIAL · Lean UNVERIFIED
 
 [Sections 342–349](../../preprints/erdos151-h13/paper.md) remove four combinations at 126 edges and one at 128. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §349. See the [verification record](../../VERIFY-179.md#tranche-62-2026-12-27) for the pending bakkie audit.
