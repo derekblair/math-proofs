@@ -15,8 +15,7 @@ from check_segments import unary_list, word
 from check_unit_clock import ISOLATED, unit_root
 
 
-@lru_cache(None)
-def program():
+def definitions():
     stages = {
         "ActiveFrames": "withActive",
         "PositiveSolver": "routed",
@@ -78,10 +77,7 @@ def program():
     defs["returnLoop"] = [], body, False
     defs["scalarReturn"] = [], ".seq (popWord pw tmp total work24 aux) beginBank", False
     defs["cellReturn"] = [], ".seq (popWord pw tmp total work25 aux) (resumeBank pairedFinish)", False
-    assert reader["body"]("LevelSolver", "finishLevels")[1] == "Flow.seq prepare (.seq (levelLoop kernel) close)"
-    assert reader["body"]("LevelLoop", "levelLoop")[1].startswith(".loop (unitTop (work 36))")
-    defs["finishLevels"] = ["prepare", "kernel", "close"], ".seq prepare (.seq (.loop (unitTop work36) kernel) close)", False
-    constants = {"pairedCell": ("unexpectedSuccessor",), "originTable": ("origin",)}
+    constants = {"originTable": ("origin",)}
     assert reader["body"]("DotRead", "originTable")[1] == "⟨work 25,work 6,pw,work 7,work 8,base,source⟩"
     for module, name in [("SampleSweep", "alu"), ("ActiveRoute", "flipped"),
                          ("LevelCount", "negateTarget"), ("LevelCount", "inspectCount")]:
@@ -94,6 +90,16 @@ def program():
         body = body.replace("(fun o => o != .gt)", "(· != .gt)").replace("Dot.program", "program")
         body = body.replace("(copyActive .b)", "(copyActive b)")
         defs[key] = args, body, code
+    return defs, constants
+
+
+@lru_cache(None)
+def program():
+    defs, constants = definitions()
+    assert reader["body"]("LevelSolver", "finishLevels")[1] == "Flow.seq prepare (.seq (levelLoop kernel) close)"
+    assert reader["body"]("LevelLoop", "levelLoop")[1].startswith(".loop (unitTop (work 36))")
+    defs["finishLevels"] = ["prepare", "kernel", "close"], ".seq prepare (.seq (.loop (unitTop work36) kernel) close)", False
+    constants["pairedCell"] = ("unexpectedSuccessor",)
     return flow.program("rootFlow", local_defs=defs, primitives={"signFlow", "divFlow"}, constants=constants)
 
 

@@ -63,27 +63,46 @@ def offsets(M, r):
 
 
 @lru_cache(None)
+def entry(h, W, q, r):
+    return (accept_ticks(W-1, h, q, r) + cost("powCost", W-1, q, r)
+            + 7*W+7+cost("mulCost", W) + 8*W+8)
+
+
+def multiplicity(W, m, q):
+    x = m[q]
+    nth = 2*transfer(m[:q]) + 2*x+3
+    return nth + (x*(9*W+10)+x+7*(W-1)+16) + x+1
+
+
+@lru_cache(None)
 def dot(h, W, m, r):
     """Use actual slot indices, multiplicities and acceptance branches."""
     M, w = len(m), W-1
     ticks = (3*W+2) + (2*M+2) + (2*W+2)
-    for q, x in enumerate(m):
-        entry = (accept_ticks(w, h, q, r) + cost("powCost", w, q, r)
-                 + 7*W+7+cost("mulCost", W) + 8*W+8)
-        nth = 2*transfer(m[:q]) + 2*x+3
-        multiplicity = nth + (x*(9*W+10)+x+7*w+16) + x+1
-        ticks += (entry + multiplicity + 2*cost("productCost", W)
+    for q in range(M):
+        ticks += (entry(h, W, q, r) + multiplicity(W, m, q) + 2*cost("productCost", W)
                   + cost("originCost", w, q) + 8*W+8 + 2*W+2)
     return ticks
 
 
-def unit_root(h, W, pop):
+def finish_ticks(h, W, m, p, levels, successor):
+    M, r, w = len(m), len(p), W-1
+    _, discard, shifts = offsets(M, r)
+    ticks = cost("prepareLevelTicks", w, levels) + 1
+    ticks += sum(successor(h, W, m, p, i) for i in range(levels))
+    ticks += dot(h, W, m, r) + (7*w+13)
+    ticks += 11*(w+2) + cost("Div.ticks", W, W) + (2*W+2)
+    ticks += levels+1 + discard + len(shifts)*cost("discardCost", M, W) + (3*W+2)
+    return ticks
+
+
+def root(h, W, pop, successor):
     """Visit children with full multiplicities. Cache a cost, never
     reduce the number of copies charged to the original machine.
     """
     M = 2*h+2
     assert h > 0 and len(pop) == h+(h+1)**2 and W >= 2
-    assert all(x in (0, 1) for x in pop)
+    assert all(x >= 0 for x in pop)
     w = W-1
 
     @lru_cache(None)
@@ -99,7 +118,7 @@ def unit_root(h, W, pop):
                 ticks += 3*W+2
                 break
             if x:
-                ticks += finish(p, m)
+                ticks += finish(p, m, x-1)
                 if root:
                     ticks += 1  # returnLoop exits after the top bank
                 break
@@ -108,9 +127,9 @@ def unit_root(h, W, pop):
         # Search exit and marker, or marker, three return tests and deposit.
         return ticks + (2 if root else 1+3+(4*W+3))
 
-    def finish(p, m):
+    def finish(p, m, levels):
         r = len(p)
-        fill, discard, shifts = offsets(M, r)
+        fill, _, shifts = offsets(M, r)
         ticks = visit(p, m) + fill
         for a in shifts:
             q = tuple(x-y for x, y in zip(p, a))
@@ -119,15 +138,20 @@ def unit_root(h, W, pop):
             for k in reversed(range(M)):
                 bumped = m[:k]+(m[k]+1,)+m[k+1:]
                 ticks += slot_ticks(m, k) + visit(q, bumped)
-        ticks += cost("prepareLevelTicks", w, 0) + 1
-        ticks += dot(h, W, m, r) + (7*w+13)
-        ticks += 11*(w+2) + cost("Div.ticks", W, W) + (2*W+2)
-        ticks += 1 + discard + len(shifts)*cost("discardCost", M, W) + (3*W+2)
-        return ticks
+        return ticks + finish_ticks(h, W, m, p, levels, successor)
 
     result = 16*W+14 + visit(pop, (1,)*M, True)
     visit.cache_clear()
     return result
+
+
+def unit_root(h, W, pop):
+    assert all(x in (0, 1) for x in pop)
+
+    def unreachable(*_):
+        raise AssertionError("unexpected repeated target")
+
+    return root(h, W, pop, unreachable)
 
 
 def check_controls():

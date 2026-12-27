@@ -913,7 +913,7 @@ def signedCell (q y : ℤ) : Bool :=
 
 /-- Start with the unshifted scalar 4 and initial bank [6,1]. Preserve
 the caller's active word, scalar and bank suffixes across the whole loop. -/
-def finishedFrame (steps : ℕ) (answer : ℤ) : Bool :=
+def finishedFrame (steps : ℕ) (answer : ℤ) (expected : ℕ) : Bool :=
   let base := initial [(.pw,unary 12),(.core,unary 1),(.z,enc 12 2),(.work 4,ulist [2]),
     (.work 0,cellWords 12 [1]),(.work 10,unary 1),(.work 11,unary 1),
     (.work 19,ulist [3]),(.work 20,cellWords 12 [(steps : ℤ)+1,-5]),
@@ -929,7 +929,7 @@ def finishedFrame (steps : ℕ) (answer : ℤ) : Bool :=
   let target := Function.update base .total (enc 12 answer)
   let cap := operandCap 1 1 11 steps cost
   match runObserved SystemTables.pairedFinish cap s with
-  | some (u,n) => n == ticks && n ≤ cap && observed.all (fun k => u k == target k)
+  | some (u,n) => n == ticks && n == expected && n ≤ cap && observed.all (fun k => u k == target k)
   | none => false
 
 /-- A one-slot recursive call with active-first targets. No initial
@@ -1697,8 +1697,8 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless (List.range 4).all (fun M => (List.range 4).all (Positive.offsetClock M)) &&
       ([-3,0,3] : List ℤ).all (fun q => [2,-2].all (Positive.signedCell q)) do
     throw <| IO.userError "variable offset timing or signed quotient timing"
-  unless Positive.finishedFrame 0 24 && Positive.finishedFrame 1 96 &&
-      Positive.finishedFrame 2 320 do
+  unless Positive.finishedFrame 0 24 4851 && Positive.finishedFrame 1 96 55759 &&
+      Positive.finishedFrame 2 320 107143 do
     throw <| IO.userError "positive frame, quotient or restoration of older banks"
   IO.println "Matched sixteen offset clocks, six signed quotients and three positive frame clocks."
   unless Positive.recursiveFrame [] 1 && Positive.recursiveFrame [-1,1] 0 &&
