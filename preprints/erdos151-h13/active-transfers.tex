@@ -5,7 +5,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\textsc{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--357}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--367}
 \author{Math Proofs project}
 \date{27 December 2026}
 
@@ -51,7 +51,9 @@ at eight blanks. Sections 342--349 bound the excess by six at
 126 edges and exclude four blanks with all six private groups
 full at 39 incidences through 128 edges. Sections 350--357
 exclude nineteen private vertices at seven blanks, removing
-nine further combinations.
+nine further combinations. Sections 358--367 bound the
+degrees at the two ends of an edge between triples, removing
+four more combinations at 126 and 127 edges.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -4685,9 +4687,162 @@ in the long test. The nine removals all have $(t,p)=(7,19)$.
 These are necessary conditions only. The endpoint counts
 are unchanged.
 
+\section*{Edges between triples (Sections 358--367)}
+
+\begin{proposition}
+In the long test neither $(t,p)=(5,23)$ nor $(6,21)$ is
+possible at $(e,s)=(126,41)$ or $(127,40)$.
+\end{proposition}
+\begin{proof}
+In all four cases $2t+p=33$. Give a vertex with $i$ marks
+weight $\max(i-1,0)$. The positive support $U$ has size
+$u=34-t-p=t+1$ and total weight $W=s+t-34$. Let $w$
+sum the products of the weights over ordered edges.
+Let $P$ and $R$ sum the mark counts and weights, respectively,
+over the neighbors of the blanks, with multiplicity.
+Write $G$ for the gains of Section 238.
+
+\paragraph{Keeping both contact sums (Sections 358--359).}
+Use Section 278 with the weight term of Section 308 retained.
+Allowing the loss of one edge gives the constant $2(520-1)$.
+Thus
+\[
+ w+28s\ge1038+10t+P+R+2G,\qquad
+ P\ge(t-4)p+72-12t.
+\]
+In particular $P\ge35$ at five blanks and $P\ge42$ at six.
+Let $T$ be the triples and $c$ the number of contacts from
+the blanks to $T$. Then $R\ge2c$. At five blanks the private
+groups use at least $3p-36=33$ contacts by Section 320 and
+the internal degree sum is at least four. This gives
+$c\le40-33-4=3$. At six blanks the corresponding bounds
+are $4p-48=36$ and six, giving $c\le48-36-6=6$.
+
+\paragraph{A bound on each edge (Section 360).}
+Write $n(x)$ for the degree of $x$ in $T$. Adjacent triples
+$x,y$ carry complementary labels. Neither label can occur
+five times. Five copies would leave room for at most one
+private vertex on each of three marks by Section 35, forcing
+$p\le3+3\cdot4=15$. Every neighbor of $x$ in $T$ carries
+the label of $y$ and conversely. Thus Section 318 applied to
+this block gives
+\[
+ 33+4\bigl(n(x)+n(y)\bigr)\le42+c.
+\]
+Consequently $n(x)+n(y)\le3$, improving to two if $R<6$.
+The maximum degree in $T$ is at most two, or one in the
+latter case.
+
+\paragraph{Summing the bound (Section 361).}
+Let $B$ be $T$ or $T$ with one double added and write
+$d(x)$ for the degree in $B$. Suppose $d(x)+d(y)\le k$
+on edges in $T$, where $2\le k\le4$. At each vertex of $T$
+we have $n\le d\le n+1$, so
+\[
+ 2nd+k-2d-kn=(n-1)(2d-k)\ge0.
+\]
+For $n=0$ use $d\le1$, and for $n\ge2$ use $d\ge2$.
+Summing the edge inequality over ordered edges gives
+$2\sum_T nd\le k\sum_T n$. Summing the vertex inequality
+and cancelling now gives
+\[
+ 2\sum_T d\le k|T|.
+\]
+Triangle freedom means that adding a double increases the
+degree sum at the ends of an edge by at most one.
+
+\paragraph{Six units of excess (Sections 362--363).}
+At $126$ edges we have $E=W-u=6$. If there are $z$
+four-mark vertices, their deletion costs together with
+those of the triples give $2E+3z$ by Section 229.
+Section 228 requires a further $2z$ units of neighbor
+deficit, each costing at least two. Thus $12+7z\le18$,
+so there are six triples and $u-6$ doubles.
+Let $Q$ sum the residual degrees on $U$ less five per vertex
+and let $f$ count its degree-five vertices. Section 279 gives
+\[
+ Q+f\ge u,\qquad 18+2Q\ge4u+3f,\qquad
+ G\ge72+3Q-9u-2f.
+\]
+For $f=0,1$ and $f\ge2$, respectively, these bounds give
+$G\ge36,31,32$ when $u=6$ and $G\ge30,28,29$ when $u=7$.
+For the last range substitute the second bound on $Q$.
+
+We need $w\ge37+R$ at five blanks and $w\ge48+R$ at six.
+Write $\ell$ for the sum over $T$ of the degrees in $U$.
+By Section 284, $w=4\ell$ since at most one double is present.
+At five blanks take $B=U$ and $k=3$, giving $w\le36$.
+At six blanks use $k=4$, giving $w\le48$. This forces
+$R=0$, so $k=3$ suffices even after adding the double,
+again giving $w\le36$.
+
+\paragraph{Five units of excess (Section 364).}
+At $127$ edges we have $E=5$. Let $b$ be the charge of
+Section 220. Each triple costs one unless it has degree
+five. Each four-mark vertex has degree five and costs three.
+Thus $b+f\ge5+2z$ and $f\le2$ by Section 306.
+The deficit outside $U$ is at least $18-2u-2$, so Section 307 gives
+\[
+ G\ge2b+3(16-2u)\ge48-6t+4z.
+\]
+We need $w\ge39+R+8z$ at five blanks and $w\ge44+R+8z$
+at six.
+
+\paragraph{Eliminating a four-mark vertex (Section 365).}
+If such a vertex has $h$ neighbors in $U$, they all carry
+the same opposite pair. Erasing the vertex as in Section 283 gives
+\[
+ p+2h\le16+10,\qquad 2w\le(W-3)^2+12h.
+\]
+At five blanks $W=11$ and $h\le1$, giving $w\le38$.
+At six blanks $W=12$ and $h\le2$, giving $w\le52$.
+Reaching $52$ requires $h=2$. Both opposite groups have
+at least three private vertices by Section 62. By the
+cap-three argument of Section 69, the two copies together
+miss at most two blanks. Thus $R\ge4$, forcing $w\ge56$.
+This leaves five triples with one or two doubles.
+
+\paragraph{Edges missed by a double (Section 366).}
+Let $M=\sum_T n$. Taking $B=T$ and $k=3$ gives
+$2M\le15$, hence $M\le6$ by parity. A double seeing $j$
+triples misses an endpoint of every edge in $T$.
+Each of its $5-j$ nonneighbors in $T$ has degree at most
+two there. Thus $M\le4(5-j)$. For $M=0,2,4,6$ the bounds
+on $j$ are $5,4,4,3$.
+
+Now $\ell=M+\sum j$, summing over the doubles. With one
+double $\ell\le9$, giving $w=4\ell\le36$. With two
+nonadjacent doubles $\ell\le12$, giving $w\le48$.
+Adjacent doubles have at most five triple neighbors between
+them, giving $w\le4\cdot11+2=46$. So in both cases with
+two doubles $R\le4$. The maximum degree in $T$ falls to one,
+giving $M\le2(5-j)$ and $\ell\le10$. Thus $w\le42$,
+contradicting $w\ge44$.
+\end{proof}
+
+\noindent\textbf{Section 367.}
+The independent replay \texttt{forty\_one.py} checks the
+degree bounds, the triangle-free supports and both inventories.
+The two indicated private counts disappear at each of the
+first two edge counts.
+\[
+\begin{array}{c|c|r|r}
+ e & \text{incidences removed} & \text{remaining} &
+ \text{with Sections 263--264}\\ \hline
+126 & 41 & 410 & 408\\
+127 & 40 & 399 & 397\\
+128 & \text{none} & 314 & 312\\
+129 & \text{none} & 204 & 203\\
+130 & \text{none} & 96 & 96\\ \hline
+ & & 1423 & 1416
+\end{array}
+\]
+These are necessary conditions only. The endpoint counts
+are unchanged.
+
 \medskip
-\noindent Tranche 63 is partial and Lean is UNVERIFIED.
+\noindent Tranche 64 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
 tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 357.
+coordinator builds through Section 367.
 \end{document}
