@@ -26,9 +26,10 @@ theorem distinct_pairs (h : Rows A L) (high : 23 ≤ (once L).card)
     (fun z u => (two z u).ge)
   rw [sum_congr rfl two,sum_const,smul_eq_mul,card_pair_eq_two_iff.mpr ne,k] at cap
   have rest := private_bound h (other (L d))
-  rw [other,card_sdiff_of_subset (subset_univ _),card_univ,Fintype.card_fin,k] at rest
-  have split := private_split L (L d)
-  unfold other at split
+  have four : (other (L d)).card = 4 := by
+    rw [other,card_sdiff_of_subset (subset_univ _),card_univ,Fintype.card_fin,k]
+  rw [four] at rest
+  have := private_split L (L d)
   omega
 
 theorem Fork.two_limit (p : Fork A L x) (many : 2 ≤ (twice L).card) :

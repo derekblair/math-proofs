@@ -1,5 +1,5 @@
 import MathProofs.Erdos151.RamseyForkCells
-import MathProofs.Erdos151.RamseyMissCenters
+import MathProofs.Erdos151.RamseyThreeMiss
 import MathProofs.Erdos151.RamseyMarkSlots
 
 /-! Count every double, including copies of the chosen pair.
@@ -57,10 +57,11 @@ theorem Fork.balance (f : Fork A L x) (two : (L d).card = 2) (inc : L d ⊆ L x)
     obtain ⟨j,out⟩ := mem_sdiff.mp m
     exact ⟨Or.resolve_left (f.double_side two j) (fun u => out (mem_filter.mpr ⟨j,u⟩)),
       (pair z j).ge⟩
-  have last := inside_slots (S := T ∪ E) (K := other (L d)) h (fun z i => (labels z i).1) (fun z i => (labels z i).2)
+  have last := inside_slots (S := T ∪ E) (K := other (L d)) h
+    (fun z i => (labels z i).1) (fun z i => (labels z i).2)
   have k : (other (L d)).card = 4 := by
     rw [other,card_sdiff_of_subset (subset_univ _),card_univ,Fintype.card_fin,two]
-  rw [sum_union sep,sum_congr rfl three,sum_congr (s₁ := E) rfl
+  rw [sum_union sep,sum_congr (s₁ := T) rfl three,sum_congr (s₁ := E) rfl
     (fun z i => pair z (mem_sdiff.mp i).1),sum_const,sum_const,smul_eq_mul,smul_eq_mul,
     four,k] at last
   have count : E.card + D.card = (twice L).card := card_sdiff_add_card_eq_card ds

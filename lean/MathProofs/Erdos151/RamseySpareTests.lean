@@ -1,7 +1,8 @@
+import MathProofs.Erdos151.RamseyMissedDoubleLimit
 import MathProofs.Erdos151.RamseyMissedTripleLimit
 import MathProofs.Erdos151.RamseyRepeatTests
 
-/-! With two or more doubles at 127 edges the incidence
+/-! With seven triples and at least two doubles at 127 edges the incidence
 count is at most 47. At 47 only a fork or a missed triple
 can remain. -/
 noncomputable section
@@ -43,8 +44,11 @@ theorem SparseAfterSpare.reduce (test : SparseAfterSpare) : SparseAfterRepeat :=
         omega
       have := f.two_limit many
       omega
-    push Not at hit
-    obtain ⟨x,big,miss⟩ := hit
+    obtain ⟨x,fail⟩ := not_forall.mp hit
+    have big : 2 ≤ (L x).card := by
+      by_contra no
+      exact fail (fun u => (no u).elim)
+    have miss : ¬ (neighborsIn g.graph (triples L) x).Nonempty := fun u => fail (fun _ => u)
     have k : x ∈ triples L := by
       have ne : (L x).card ≠ 2 := fun two => low (p.double_limit many two miss)
       exact mem_triple.mpr (by have := small x; omega)

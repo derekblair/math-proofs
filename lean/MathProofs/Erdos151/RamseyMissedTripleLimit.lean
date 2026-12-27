@@ -1,5 +1,4 @@
 import MathProofs.Erdos151.RamseyMissedSides
-import MathProofs.Erdos151.RamseyMissedDoubleLimit
 
 /-! The two large blocks outside a missed triple use all six
 remaining places. Every double has a neighbor there, so deleting

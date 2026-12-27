@@ -1,4 +1,5 @@
 import MathProofs.Erdos151.RamseyForkFull
+import MathProofs.Erdos151.RamseyMissCenters
 
 /-! Two distinct pairs avoiding a missed triple overlap and cover
 its complementary label. A second missed triple or an isolated

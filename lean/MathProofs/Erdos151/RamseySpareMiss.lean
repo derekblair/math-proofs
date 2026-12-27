@@ -33,8 +33,9 @@ theorem Seven127.exhaust (p : Seven127 A L) (big : 2 ≤ (L x).card)
     split <;> omega
   have need := spare_row p.rows p.edge x
   rw [not_nonempty_iff_eq_empty.mp miss,card_empty] at need
+  have out : x ∉ neighborsIn A univ x := fun i => (mem_neighbors.mp i).2.ne rfl
   have eq : (∑ z ∈ S, spare A L z) = spare A L x + ∑ z ∈ neighborsIn A univ x, spare A L z :=
-    sum_insert (fun i => (mem_neighbors.mp i).2.ne rfl)
+    sum_insert out
   have cap := sum_le_sum_of_subset (f := spare A L) (subset_univ S)
   have := p.budget
   refine ⟨by omega,?_⟩
