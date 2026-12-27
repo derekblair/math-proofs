@@ -206,14 +206,16 @@ claimed.
 
 ## Formalization status
 
-**Tranche 59 is PARTIAL, UNVERIFIED.** The proposed
-[one-edge clock proofs](HasseEdgeExact.lean) now include the
-[positive bit sum](#positive-bit-counts) and state the exact thresholds
-for both controllers without a numerical hypothesis. The proof of
-that sum requires large kernel reductions. A complete unmodified run
-through interpolation and halt remains unobserved. The Lean checks
-and [paper](../../../preprints/hasse-vertex-cover-fpt/paper.tex)
-rebuild await bakkie.
+**Tranche 60 is PARTIAL, UNVERIFIED.** The proposed
+[replay from inside interpolation](#replay-from-inside-interpolation)
+runs the original instructions from a checkpoint in the final cleanup
+loop through halt. Python checked 14 controller suffixes and 14
+standalone halt boundaries. Full execution from entry remains unobserved.
+The [one-edge clock proofs](HasseEdgeExact.lean) still require large
+kernel reductions for the [positive bit sum](#positive-bit-counts).
+Lean checks, resource measurements and the
+[paper](../../../preprints/hasse-vertex-cover-fpt/paper.tex) rebuild
+await bakkie.
 
 - `HasseGapReconstruction.lean` proves that assembled allowed gap lists are
   full linear extensions, the block recovery and prefix-slot reconstruction
@@ -1344,6 +1346,43 @@ returns 3, 6, 10 and 15 before multiplication by the factorial of the
 number of isolates. These are deductions from traces. The
 [verification record](../../../VERIFY-187.md#tranche-59-positive-bit-counts-and-literal-cutoffs)
 distinguishes them from a run observed through halt.
+
+### Replay from inside interpolation
+
+A call ends by draining a unary stack that initially held the number
+$k$ of retained points. The proposed [trace](HasseFinalDrain.lean)
+locates the loop test with any $r\le k$ marks left. At that point the
+output is already on its stack. If the call takes $c$ steps, the trace
+to this label has length $c-(r+1)$. Each mark costs one pop and the
+empty test costs one more step. The [standalone program](HasseDrainReplay.lean)
+then takes a separate halt step, discounted by the observer.
+
+The [executable replay](HasseDrainHalt.lean) reconstructs the caller
+stacks from the input, tuple index and subtotal. It obtains the word
+by convolution and starts at the actual nested label of the last loop.
+Write $b$ for the final distance in the automatic schedule. On a proper
+nonempty core, the proposed local criterion for either controller to
+halt with $s$ unused steps and only the output word $y$ is
+
+$$F=r+1+b+s,\qquad y=\mathrm{encodeCount}(\mathrm{count}(I)).$$
+
+Here $F$ is the fuel given to the suffix. This statement uses no
+absolute clock. With a known full duration $t$, the proposed replay
+charges $t-(r+1+b)$ before resuming. The [one-edge theorem](HasseEdgeDrain.lean)
+relates both controller trials and the standalone trial to their
+unmodified counterparts for every budget and $0\le r\le n+60555264$.
+On an [empty core](HasseAntichainDrain.lean) the paired program visits
+interpolation, and $r=n+49$ covers the entire last loop. Its header
+comparison requires a successful segment check. The adaptive program
+takes the shortcut.
+
+The [Python checks](check_drain.py) covered six antichains and both
+controllers on one edge with one through four isolates. Starting with
+4,096 marks on those one-edge inputs, the suffixes used 6,753, 9,994,
+16,747 and 29,658 steps. The [verification record](../../../VERIFY-187.md#tranche-60-replay-from-inside-interpolation)
+lists the reconstructed words, outputs and boundaries. The skipped time
+comes from the predicted clocks. No complete literal execution from
+entry through halt was observed.
 
 ## Near-optimal jump score histograms
 

@@ -229,16 +229,17 @@ Factorials and the final sum fit this bound. Schoolbook arithmetic and
 sequential record scans therefore suffice for fixed-parameter bit time.
 
 \boxnote{{\bf Formal scope.} Lean checks the count and algebraic bounds.
-The stack bound $C(k)(L+1)^4$, $L=n^2+n+1$, and timings are unverified.
+The stack bound $C(k)(L+1)^4$, $L=n^2+n+1$, and timings remain
+{\bf PARTIAL, UNVERIFIED}.
 On antichains the original and adaptive times lead with $20C^2n^8$
 and $2n^5$, where $C=8\cdot66283^3$. For $0<h<n$ the adaptive tests
 add $3h+5$ per accepted tuple. For one edge and $n-2$ isolates
 ($n\ge3$), type three needs $n-3$ advances. At signed width $W$,
 if an order-168 determinant takes $T$ steps, the first unsigned
 advance costs $336T+2809296W^2+122695955W+201832881377$.
-For $3\le n\le6$ the eight times share $189863551316776$ inspections
-on 321-bit words. After affine terms, opposite pairs and exceptions,
-the proposed proof counts $37278589560845$ set bits by packing
-polynomial values in blocks. It predicts interpolation outputs
-$3,6,10,15$ before factorials. No such run was observed through halt.}
+For $3\le n\le6$ the eight times share $189863551316776$ inspections.
+With $r$ marks left in the last cleanup loop, interpolation would
+return in $r+1$ steps. Starting with $r=4096$ and reconstructed words
+$3,6,10,15$, the Python model reached both halts with counts
+$3,12,60,360$. Full runs from entry remain unobserved.}
 \end{document}
