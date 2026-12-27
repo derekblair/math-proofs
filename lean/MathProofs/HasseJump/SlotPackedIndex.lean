@@ -20,7 +20,7 @@ theorem pts_readColumn {M : CostModel} : PTS M readColumn := by
   have n : PTS M fun q : Column => q.1.1 := PTS.fst.fst'
   exact pts_block (((PTS.const 2).mul n).add (PTS.const 1)) PTS.snd (PTS.fst.comp pts_packed)
 
-private theorem same_word {a b : Word} (len : a.length = b.length)
+theorem same_word {a b : Word} (len : a.length = b.length)
     (eq : Binary.value a = Binary.value b) : a = b := by
   induction a generalizing b with
   | nil => cases b <;> simp_all

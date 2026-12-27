@@ -56,12 +56,12 @@ theorem prefix_size (q : Input) (l : List ℕ) :
 section Cost
 variable {M : CostModel} {A : Type} [Code A] {N X Y : A → ℕ} {W : A → List Bool}
 
-private theorem pts_square {F : A → ℕ → ℕ → Bool} (n : PTS M N)
+theorem pts_square {F : A → ℕ → ℕ → Bool} (n : PTS M N)
     (f : PTS M fun q : A × ℕ × ℕ => F q.1 q.2.1 q.2.2) :
     PTS M fun i => square (N i) (F i) :=
   PTS.map₂ (F := fun i (e : ℕ × ℕ) => F i e.1 e.2) (PTS.product' (PTS.range' n) (PTS.range' n)) f
 
-private theorem pts_cell (n : PTS M N) (w : PTS M W) (x : PTS M X) (y : PTS M Y) :
+theorem pts_cell (n : PTS M N) (w : PTS M W) (x : PTS M X) (y : PTS M Y) :
     PTS M fun i => cell (N i) (W i) (X i) (Y i) :=
   PTS.getD' w ((x.mul n).add y) false
 
