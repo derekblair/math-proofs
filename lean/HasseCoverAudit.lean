@@ -317,6 +317,7 @@ import HasseEntrySquare
 import HasseHeaderWalk
 import HasseStepIndex
 import HasseEntryIndex
+import HassePairedMinimum
 import HasseEntryLiteral
 import HasseEntryDistance
 import HasseEntryResult
@@ -563,6 +564,7 @@ open Lean
     `HasseHeaderWalk,
     `HasseStepIndex,
     `HasseEntryIndex,
+    `HassePairedMinimum,
     `HasseEntryLiteral,
     `HasseDrainReplay, `HasseDrainHalt, `HassePairedSchedule, `HasseAntichainDrain,
     `HasseEdgeDrain, `HasseEdgeLiteral,
@@ -3998,6 +4000,8 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_step
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_distinct
 #print axioms HasseCounting.Stack.SampleSweep.Segment.entry_pause
+#print axioms HasseCounting.Stack.SampleSweep.Segment.paired_minimum
+#print axioms HasseCounting.Stack.SampleSweep.Segment.all_paired_live
 #print axioms HasseCounting.Stack.SampleSweep.Segment.literal_entry_steps
 #print axioms HasseCounting.Stack.SampleSweep.Segment.literal_entry_zero
 #print axioms HasseCounting.Stack.SampleSweep.Segment.literal_entry_halt
