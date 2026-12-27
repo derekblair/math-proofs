@@ -263,3 +263,7 @@ import MathProofs.HasseJump.ThinMachine
 import MathProofs.HasseJump.ThinTime
 import MathProofs.HasseJump.ThinDirected
 import MathProofs.HasseJump.ThinDirectedTime
+import MathProofs.HasseJump.ScheduleRegions
+import MathProofs.HasseJump.BagTree
+import MathProofs.HasseJump.BagCoverage
+import MathProofs.HasseJump.BagForest
