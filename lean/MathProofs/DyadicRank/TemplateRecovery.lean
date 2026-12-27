@@ -1,15 +1,17 @@
 import MathProofs.DyadicRank.TemplateSurvey
 import MathProofs.DyadicRank.TemplateSweep
-import MathProofs.DyadicRank.TemplateTraffic
+import MathProofs.DyadicRank.TemplatePorts
 import MathProofs.DyadicRank.WalkRecovery
 
 /-! Discover and reverse the jobs once. The survey and all prime
 passes reuse those jobs and the same arity-only program. The price
-adds logical template writes, job reversal and streamed reads. -/
+adds logical template writes, job reversal and streamed reads
+including the cursor charge for each pass through an image array. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned
 open Route (Input)
 open Discovery.Template
+open Cache.Slots.Deferred (cursorWidth)
 variable {n p : ℕ}
 
 def templatePasses (n M p : ℕ) := 1 + Radix.requests (WordSieve.bound n M p)
@@ -22,12 +24,13 @@ def templateProfile (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (w : Row
   let js := u.1.map turn
   let t := provisionJobs b code js
   let y := recoverFeed σ M (sweepFeed b M (sweepJobs b code js) w) t.1 old
-  let extra := records code + 2*jobSpace js + templatePasses n M p * reads code js
+  let extra := records code + 2*jobSpace js + templatePasses n M p * passFee code js
   (y.1,u.2 + extra + (t.2+y.2))
 
 def templateLimit (σ : PrimeTable.Screening) (N : Input n) (M p : ℕ) :=
   let extra := records (program p) + 2*Discovery.payloadSize N p +
-    templatePasses n M p * ((eligible N p).card + 2*steps N p)
+    templatePasses n M p * ((eligible N p).card + 2*steps N p +
+      steps N p * readRate (cursorWidth n))
   Discovery.limit N p + extra + programLimit σ N M p
 
 set_option maxHeartbeats 800000 in
@@ -44,7 +47,7 @@ theorem templateProfile_spec (σ : PrimeTable.Screening) (o : Order (Fin n))
     (ok := fun r : PairStore n p b => r.size = programDepth N p)
     (u := (provisionJobs b (program p) js).1) ht (fun q hq => feed_good h w hw q hq)
   have ha := Nat.add_le_add (Nat.add_le_add_left (Nat.mul_le_mul_left 2 h.space_eq.le)
-    (records (program p))) (Nat.mul_le_mul_left (templatePasses n M p) h.reads_le)
+    (records (program p))) (Nat.mul_le_mul_left (templatePasses n M p) h.passFee_le)
   exact ⟨hy,Nat.add_le_add (Nat.add_le_add (Discovery.discover_le N p) ha)
     (Nat.add_le_add hc.le hf)⟩
 
@@ -57,8 +60,9 @@ theorem templateProfile_sum (σ : PrimeTable.Screening) (o : Order (Fin n))
   exact sum_entry o N hn w hm hw s
 
 def templateBudget (σ : PrimeTable.Screening) (N : Input n) (M p : ℕ) :=
+  let r := 2*walks N*coefficient p
   let extra := 3*coefficient p + 2*(2*walks N) +
-    templatePasses n M p * (2*(2*walks N*coefficient p))
+    templatePasses n M p * (2*r + r*readRate (cursorWidth n))
   Discovery.limit N p + extra + programBudget σ N M p
 
 theorem templateLimit_degree (σ : PrimeTable.Screening) (N : Input n) (M : ℕ) (hp : 0 < p) :
@@ -71,8 +75,11 @@ theorem templateLimit_degree (σ : PrimeTable.Screening) (N : Input n) (M : ℕ)
   have hs : (eligible N p).card + 2*steps N p ≤ 2*(2*walks N*coefficient p) := by
     have h := steps_degree N hp
     omega
+  have hr' : steps N p ≤ 2*walks N*coefficient p :=
+    (Nat.le_add_right _ _).trans (steps_degree N hp)
+  have hu := Nat.add_le_add hs (Nat.mul_le_mul_right (readRate (cursorWidth n)) hr')
   have ha := Nat.add_le_add (Nat.add_le_add hr (Nat.mul_le_mul_left 2 hv))
-    (Nat.mul_le_mul_left (templatePasses n M p) hs)
+    (Nat.mul_le_mul_left (templatePasses n M p) hu)
   exact Nat.add_le_add (Nat.add_le_add_left ha _) (programLimit_degree σ N M hp)
 
 end DyadicRank.Sieve.Pinned

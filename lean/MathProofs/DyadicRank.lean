@@ -229,6 +229,16 @@ import MathProofs.DyadicRank.WalkFormula
 import MathProofs.DyadicRank.WalkLayout
 import MathProofs.DyadicRank.WalkSweep
 import MathProofs.DyadicRank.WalkRecovery
+import MathProofs.DyadicRank.TemplateShape
+import MathProofs.DyadicRank.TemplateBuffer
+import MathProofs.DyadicRank.TemplateCode
+import MathProofs.DyadicRank.TemplateSize
+import MathProofs.DyadicRank.TemplateSurvey
+import MathProofs.DyadicRank.TemplateWriter
+import MathProofs.DyadicRank.TemplateSweep
+import MathProofs.DyadicRank.TemplateTraffic
+import MathProofs.DyadicRank.TemplatePorts
+import MathProofs.DyadicRank.TemplateRecovery
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
