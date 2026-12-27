@@ -864,6 +864,16 @@ Commit `f51f9de96` also qualifies `BufferStack.copies` in ProjectionFrames, Proj
 
 **Paper.** Commit `66c28c6b9` extends [TeX](preprints/dyadic-rank/paper.tex) through Section 136, SHA-256 `7fd3002bbc8e321d1011fe976471ce0d4d12f3f82184e23606751604b538d11d`. A static check found balanced braces, math delimiters and environments. The coordinator’s 132-page [PDF](preprints/dyadic-rank/paper.pdf) at `a1e5a8b01b31` still covers Section 128, SHA-256 `c523c8b7732dde7f9f0cebe5b2465a9386316d8e07abe857080b35f70115e528`. PDF regeneration and comparison remain pending.
 
+## Tranche 59 · Discovering pairs from neighbor lists
+
+**PARTIAL · UNVERIFIED.** The initial fetch and fast-forward found the clean PR head at `b6c7ac0ee3f0e0ca992698452f84d1e7e4d7cc19`. Before extending the solver I compared all six sites in bakkie's `verify-20261226s/182.log` at `7c8c9018eada` with their definitions and the repair in `0e2100341`. The three files still match the repair byte for byte. All eight diagnostics appear addressed by inspection.
+
+* [TapeWords](lean/MathProofs/DyadicRank/TapeWords.lean) 28:34 covers three gates. The value equalities reduce to true, and the costs are zero, $2(b+1)$ and $4(b+1)b$, each bounded by the sum of the last two. At 95:11 and 98:11 the two updates agree with `restore`, including the order $y u_j,x u_j$ for a product. The simplified equalities use `trivial`. At old 117:30, the targeted successor rewrite leaves the factor $2\,\mathrm{price}(b)$ intact for the induction and the single pop.
+* [PairFormula](lean/MathProofs/DyadicRank/PairFormula.lean) 19:25 uses `mem_univ` as a simplification fact to remove the universal membership test.
+* [InverseRam](lean/MathProofs/DyadicRank/InverseRam.lean) 58:39 uses the scalar store witness and `trivial` for the matching charge after simplification. Both scalar definitions use the same reciprocal test and the same charge.
+
+No further repair was indicated at these sites. A fresh build on bakkie is pending.
+
 ## Remaining proof obligations
 
 The front claim in [parallel paths](research/rational-parallel-path-homs/PROOF.md) is deterministic $\widetilde O(mr+nr^E)$ bit time for fixed $p\ge3$, including true $K_{2,p}$ injections, signed/list weights and role profiles. For theta this is $\widetilde O(mr+nr^w)$. Here $w\in[2,3]$ must be a realizable uniform exact square multiplication exponent for the required fields, allowing any stipulated exponent slack. To obtain this conclusion all of the following are still needed.
