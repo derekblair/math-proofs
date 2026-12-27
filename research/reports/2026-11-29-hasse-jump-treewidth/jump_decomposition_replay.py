@@ -103,6 +103,15 @@ def inspect(n, edges, t, tape, forks):
     return max(map(len, bags)), max(map(len, bags.values()))
 
 
+def report_size(guess, width, tape):
+    """Count unary leaves and pairing nodes, including both list terminators."""
+    records = 1
+    for tip, bag in tape:
+        row = 1 + sum(v + 2 for v in bag)
+        records += 1 + (1 + (int(tip) + 1) + row)
+    return 1 + (guess + 1) + 1 + (width + 1) + records
+
+
 def cases():
     for n in range(6):
         pairs = tuple(combinations(range(n), 2))
@@ -147,7 +156,12 @@ def main():
         else:
             # The larger examples are edgeless graphs, paths and stars.
             w = int(bool(edges))
-        assert t <= w <= max(0, size-1) <= 5*(t+1)
+        measured = max(0, size-1)
+        assert t <= w <= measured <= 5*(t+1)
+        cost = report_size(t, measured, tape)
+        assert cost <= (2*n+1)*(n*n+n+4) + 4*n + 6
+        stats["max report size"] = max(stats["max report size"], cost)
+        stats["size tight"] += int(cost == (2*n+1)*(n*n+n+4) + 4*n + 6)
         stats["guess below width"] += int(t < w)
         if n <= 5 or (n in (7, 9) and edges == tuple((i, i+1) for i in range(n-1))):
             events, _ = trace(n, graph, t+1, dict.fromkeys(edges, 0), Counter())
@@ -161,7 +175,7 @@ def main():
         stats["max size"] = max(stats["max size"], size)
         stats["max guess"] = max(stats["max guess"], t)
     assert stats["failed below root"] and stats["max guess"] >= 2
-    assert stats["nested"] and stats["guess below width"]
+    assert stats["nested"] and stats["guess below width"] and stats["size tight"]
     print(dict(sorted(stats.items())))
 
 
