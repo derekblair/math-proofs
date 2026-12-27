@@ -53,7 +53,7 @@ theorem makePages_spec (n m : ℕ) :
   have get (i : Fin m) : s.atPage i = a := by
     simp [s,Pages.atPage,Array.getElem?_replicate,i.isLt]
   refine ⟨s,?_,by simp [s],numberPages_spec m,List.nodup_finRange m,?_,?_⟩
-  · simp only [makePages,he,Option.map_some,fill_eq a _ _ m (Packed.vertex_fit m),s,startup]
+  · simp only [makePages,he,Option.map_some,fill_eq a (cursorWidth m) (pageBits n) m (Packed.vertex_fit m),s,startup]
   · intro i
     rw [get]
     exact ha

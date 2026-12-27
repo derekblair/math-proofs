@@ -13,14 +13,14 @@ def occupiedPages (r : PageStore n m) : Finset (Fin m) :=
 
 theorem occupied_iff (r : PageStore n m) (i : Fin m) :
     i ∈ occupiedPages r ↔ slot (r.read i) 0 ≠ none := by
-  rw [occupiedPages,Finset.mem_filter,Finset.mem_univ,true_and]
+  simp only [occupiedPages,Finset.mem_filter,Finset.mem_univ,true_and]
 
 theorem Backed.occupancy (h : Backed r s) : (occupiedPages r).card = r.cursor.val := by
   obtain ⟨xs,hx⟩ := h.sound
   have hc : occupiedPages r = xs.toFinsetᶜ := by
     ext i
     rw [occupied_iff,h.read,Finset.mem_compl,List.mem_toFinset]
-    exact not_congr (hx.free i)
+    exact ⟨mt (hx.free i).mpr,mt (hx.free i).mp⟩
   have he := hx.stack.endAt
   rw [← h.stack] at he
   change r.cursor.val + xs.length = m at he

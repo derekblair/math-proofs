@@ -21,12 +21,12 @@ theorem boot_spec (n m : ℕ) :
   let r : PageStore n m :=
     ⟨Array.replicate m (encodePage a),(numberPages m).cells,narrow _ 0⟩
   have eq : (⟨Array.replicate m a,numberPages m⟩ : Pages n m) = s := by
-    simp only [makePages,he,Option.map_some,fill_eq a _ _ m (Packed.vertex_fit m)] at hs
+    simp only [makePages,he,Option.map_some,fill_eq a (cursorWidth m) (pageBits n) m (Packed.vertex_fit m)] at hs
     exact congrArg Prod.fst (Option.some.inj hs)
   refine ⟨r,s,?_,hs,hx,⟨⟨_,hx⟩,by simp [r],?_,?_⟩⟩
   · have hf : fillFee (cursorWidth m) (pageWidth n) m =
         fillFee (cursorWidth m) (pageBits n) m := by rw [pageWidth_eq]
-    simp only [boot,he,Option.map_some,fill_eq (encodePage a) _ _ m (Packed.vertex_fit m),
+    simp only [boot,he,Option.map_some,fill_eq (encodePage a) (cursorWidth m) (pageWidth n) m (Packed.vertex_fit m),
       startup,r,hf]
   · rw [← eq]
     change FreeStack.mk (numberPages m).cells (narrow (cursorWidth m) 0).val =
