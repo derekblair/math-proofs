@@ -306,6 +306,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCodeSweep \
         URMCodeDensity \
         URMCodeRestriction \
+        URMCodeMasked \
+        URMCodePadded \
         URMCodeAdmission \
         URMCodeAllowance \
         URMForestTrialCost \
