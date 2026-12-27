@@ -323,6 +323,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestUnary \
         URMForestJoin \
         URMForestGroups \
+        URMTableBudget \
         URMForestActivate \
         URMForestInsertBatch \
         URMForestAcross \

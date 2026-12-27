@@ -5,7 +5,8 @@ namespace URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Fore
 open URMTreewidth Linker Linker.Producer Sequential
 
 /-- Keep the producer's original counters inside. The outer counters
-record gates, both directions of stream traffic and code loop control. -/
+include both directions of table and stream traffic and the control
+tests for locating rows, reading their dimensions and generating codes. -/
 def slotted (t B N q m k : ℕ) (xs : List Bool) : Tally (Readout (Prepared m)) :=
   let n := Nat.log 2 m + 1 + B
   let c := readOutline t k N xs
@@ -24,9 +25,9 @@ theorem slotted_eq (t B N q m k : ℕ) (xs : List Bool) :
 
 theorem slotted_bound (t B N q m k : ℕ) (xs : List Bool) :
     let z := slotted t B N q m k xs
-    z.gates ≤ z.value.value.visits * visitLimit (t+1) ∧
-      z.traffic ≤ z.value.value.visits * CodeGen.trafficLimit (t+1) ∧
-      z.control ≤ z.value.value.visits * 7 :=
+    let tree := openTree (readOutline t k N xs).value
+    ScanBudget (t+1) (total (fun _ => 1) tree * TableTape.nodeLimit (t+1))
+      z.value.value.visits z.gates z.traffic z.control :=
   build_bound (Nat.log 2 m + 1 + B) m (readOutline t k N xs).value
 
 def read (t B N q m : ℕ) (xs : List Bool) : Tally (Allocation.Run m) :=
@@ -41,11 +42,18 @@ theorem read_eq (t B N q m : ℕ) (xs : List Bool) :
     (read t B N q m xs).value = Allocation.run t B N q m xs := by
   simp only [read,slotted_eq,Allocation.run,Allocation.runAt,readProgram]
 
+/-- The allowance on a general input uses the tree actually decoded.
+No estimate on its size from an untrusted height parameter is needed. -/
+def decoded (t N d : ℕ) (xs : List Bool) :=
+  let c := Allocation.readTree (d+1) N xs
+  let y := Allocation.translate c.value (Allocation.blank (t+1) (d+1))
+  openTree (readOutline t d N (emit c.rest y.bits).1).value
+
 theorem read_bound (t B N q m : ℕ) (xs : List Bool) :
     let z := read t B N q m xs
-    z.gates ≤ z.value.result.value.visits * visitLimit (t+1) ∧
-      z.traffic ≤ z.value.result.value.visits * CodeGen.trafficLimit (t+1) ∧
-      z.control ≤ z.value.result.value.visits * 7 := by
+    let tree := decoded t N (Nat.log 2 q) xs
+    ScanBudget (t+1) (total (fun _ => 1) tree * TableTape.nodeLimit (t+1))
+      z.value.result.value.visits z.gates z.traffic z.control := by
   let d := Nat.log 2 q + 1
   let c := Allocation.readTree d N xs
   let y := Allocation.translate c.value (Allocation.blank (t+1) d)
@@ -60,12 +68,25 @@ theorem prepare_eq (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2
     (prepare t B td a Q D).value = Allocation.prepare t B td a Q D :=
   read_eq t B td.nodeCount (Fintype.card V) td.introEdges.card (Allocation.namedInput B td a Q D)
 
-theorem prepare_bounds (t B : ℕ) (td : NiceTD V) (a : Input V) (Q D : Finset (Sym2 V)) :
+variable {t : ℕ} {td : NiceTD V} {G : SimpleGraph V}
+
+theorem decoded_nodes (valid : td.RootValid G t) (B : ℕ) (a : Input V) (Q D : Finset (Sym2 V)) :
+    total (fun _ => 1) (decoded t td.nodeCount (Nat.log 2 (Fintype.card V))
+      (Allocation.namedInput B td a Q D)) = td.nodeCount := by
+  change total (fun _ => 1) (decoded t td.nodeCount (Dense.vertexLog V)
+    (Allocation.namedInput B td a Q D)) = td.nodeCount
+  simp only [decoded,Allocation.namedInput,Allocation.read_named,
+    Allocation.translate_root valid,emit_spec,read_root]
+  rw [root,tree_eq]
+  exact schedule_nodes (unrestricted V) td (fun _ => (0 : Fin (t+1)))
+
+theorem prepare_bounds (valid : td.RootValid G t) (B : ℕ) (a : Input V) (Q D : Finset (Sym2 V)) :
     let z := Forest.prepare t B td a Q D
-    z.gates ≤ z.value.result.value.visits * visitLimit (t+1) ∧
-      z.traffic ≤ z.value.result.value.visits * CodeGen.trafficLimit (t+1) ∧
-      z.control ≤ z.value.result.value.visits * 7 :=
-  read_bound t B td.nodeCount (Fintype.card V) td.introEdges.card (Allocation.namedInput B td a Q D)
+    ScanBudget (t+1) (td.nodeCount * TableTape.nodeLimit (t+1))
+      z.value.result.value.visits z.gates z.traffic z.control := by
+  simpa only [Forest.prepare,decoded_nodes valid B a Q D] using
+    read_bound t B td.nodeCount (Fintype.card V) td.introEdges.card
+      (Allocation.namedInput B td a Q D)
 
 end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.slotted_eq
@@ -73,4 +94,5 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.read_eq
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.read_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.prepare_eq
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.decoded_nodes
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.prepare_bounds

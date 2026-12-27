@@ -116,10 +116,30 @@ theorem traffic_poly : PolyCost (fun p => CodeGen.trafficLimit p.b) := by
   have streams := (fixed 4).times ((positions.times d).add (fixed 2))
   exact ((fixed 4).times row).add streams
 
-/-- In addition to the measured gates, allow child payloads,
-both framed streams and seven observations of control bits per visit.
-Keep a unit per visit
-for the remaining unpriced work. -/
+def scanPrice (b : ℕ) :=
+  visitLimit b + CodeGen.trafficLimit b + 7 +
+    4 * (TableTape.transfers b + TableTape.decisions b)
+
+theorem scanPrice_poly : PolyCost (fun p => scanPrice p.b) := by
+  have bits := (fixed 2).times (keyPoly.add (fixed 1))
+  have tests := ((fixed 6).times slotsPoly).add (fixed 3)
+  exact ((visit_poly.add traffic_poly).add (fixed 7)).add ((fixed 4).times (bits.add tests))
+
+theorem scanPrice_bound {b N visits gates : ℕ}
+    (cost : gates ≤ visits * visitLimit b) (cap : visits ≤ N * 2^attemptBits b) :
+    gates + (visits * CodeGen.trafficLimit b + N * TableTape.nodeLimit b * TableTape.transfers b) +
+      (visits * 7 + N * TableTape.nodeLimit b * TableTape.decisions b) ≤
+      scanPrice b * (N * 2^attemptBits b) := by
+  apply le_trans (Nat.add_le_add
+    (Nat.add_le_add (cost.trans (Nat.mul_le_mul_right _ cap))
+      (Nat.add_le_add (Nat.mul_le_mul_right (CodeGen.trafficLimit b) cap)
+        (le_refl (N * TableTape.nodeLimit b * TableTape.transfers b))))
+    (Nat.add_le_add (Nat.mul_le_mul_right 7 cap)
+      (le_refl (N * TableTape.nodeLimit b * TableTape.decisions b))))
+  exact le_of_eq (by unfold scanPrice TableTape.nodeLimit; ring)
+
+/-- Add the per-node table allowance to the per-visit streams and
+control. Keep a unit per visit for the remaining unpriced work. -/
 theorem uniform_scans :
     ∃ k : ℕ, ∀ {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V}
       {G : SimpleGraph V}, td.RootValid G t → ∀ (B : ℕ) (a : Input V)
@@ -128,29 +148,24 @@ theorem uniform_scans :
       let x := Forest.prepare t B td a Q D
       let p := x.value.result.value
       let z := walk n p.guard p.program.value selector
-      let paid := x.gates + p.visits * CodeGen.trafficLimit (t+1) + p.visits * 7
+      let slots := td.nodeCount * TableTape.nodeLimit (t+1)
+      let paid := x.gates +
+        (p.visits * CodeGen.trafficLimit (t+1) + slots * TableTape.transfers (t+1)) +
+        (p.visits * 7 + slots * TableTape.decisions (t+1))
       let upper := ceiling k t ((Allocation.namedInput B td a Q D).length+B+2)
       (∀ i, paid + (p.visits + Allocation.cost x.value (z.unrank i)) ≤ upper) ∧
       (∀ M, paid + (p.visits + Allocation.cost x.value (z.rank M)) ≤ upper) := by
-  have scans := ((visit_poly.add traffic_poly).add (fixed 7)).times nodesPoly.once
+  have scans := scanPrice_poly.times nodesPoly.once
   obtain ⟨k,h⟩ := scans.add ((limitBound 9).add (limitBound 6))
   refine ⟨k,?_⟩
   intro V ord fin t td G valid B a Q D selector
   obtain ⟨visits,lo,hi⟩ := Allocation.named_bounds valid B a Q D selector
   let count := (Allocation.prepare t B td a Q D).result.value.visits
-  have extra : (Forest.prepare t B td a Q D).gates +
-      count * CodeGen.trafficLimit (t+1) + count * 7 ≤
-      (visitLimit (t+1) + CodeGen.trafficLimit (t+1) + 7) *
-        (td.nodeCount*2^attemptBits (t+1)) := by
-    have bound := (prepare_bounds t B td a Q D).1
-    rw [Forest.prepare_eq] at bound
-    rw [mul_comm (visitLimit (t+1) + CodeGen.trafficLimit (t+1) + 7),
-      Nat.mul_add _ (visitLimit (t+1) + CodeGen.trafficLimit (t+1)),
-      Nat.mul_add _ (visitLimit (t+1))]
-    exact Nat.add_le_add
-      (Nat.add_le_add (bound.trans (Nat.mul_le_mul_right _ visits))
-        (Nat.mul_le_mul_right _ visits))
-      (Nat.mul_le_mul_right _ visits)
+  have bound : (Forest.prepare t B td a Q D).gates ≤ count * visitLimit (t+1) := by
+    have h := (prepare_bounds valid B a Q D).1
+    rw [Forest.prepare_eq] at h
+    exact h
+  have extra := scanPrice_bound (b := t+1) (N := td.nodeCount) bound visits
   have both := (h (dims t B td)).trans (absorb k t _ _ (size_bound t B td a Q D))
   simp only [limit_eq] at both
   simp only [Forest.prepare_eq]
@@ -162,8 +177,8 @@ theorem uniform_scans :
     exact (Nat.add_le_add extra ((Nat.add_le_add visits (hi M)).trans
       (Nat.le_add_left _ _))).trans both
 
-/-- Use all three measured totals from one preparation. Groups without
-code streams incur neither stream transfers nor code loop control. -/
+/-- Use all three measured totals from one preparation. Unary tables
+are scanned even when the node generates no rank codes. -/
 theorem uniform_metered :
     ∃ k : ℕ, ∀ {V : Type} [LinearOrder V] [Fintype V] {t : ℕ} {td : NiceTD V}
       {G : SimpleGraph V}, td.RootValid G t → ∀ (B : ℕ) (a : Input V)
@@ -180,7 +195,7 @@ theorem uniform_metered :
   refine ⟨k,?_⟩
   intro V ord fin t td G valid B a Q D selector
   obtain ⟨lo,hi⟩ := h valid B a Q D selector
-  obtain ⟨_,traffic,control⟩ := prepare_bounds t B td a Q D
+  obtain ⟨_,traffic,control⟩ := prepare_bounds valid B a Q D
   have cost := Nat.add_le_add
     (Nat.add_le_add (le_refl (Forest.prepare t B td a Q D).gates) traffic) control
   exact ⟨fun i => (Nat.add_le_add_right cost _).trans (lo i),
@@ -196,5 +211,7 @@ end URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.code_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.visit_poly
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.traffic_poly
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanPrice_poly
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.scanPrice_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.uniform_scans
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Radix.Circuit.Static.Forest.uniform_metered
