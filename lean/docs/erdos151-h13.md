@@ -2,6 +2,28 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 53](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 66 · PARTIAL · Lean UNVERIFIED
+
+[Sections 380–387](../../preprints/erdos151-h13/paper.md) exclude (t,p,s) = (7,16,45) and (8,15,44) at 127 edges. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §387. See the [verification record](../../VERIFY-179.md#tranche-66-2026-12-27) for the pending bakkie audit.
+
+### Four Lean hypotheses after tranche 66
+
+[RamseyMissedTests](../MathProofs/Erdos151/RamseyMissedTests.lean) gives `Erdos151.bound_from_missed` for K₄-free hosts of order at least 63 satisfying H13. The long test uses `missedPass`, which retains `forkPass`. When e = 127, s + 2t + p = 75 and t + p ≤ 23, it requires (6,17,46) and `ElevenCut`. The path and two isolated edges remain necessary in eighteen combinations at 128 and 129 edges. All four hypotheses and general Erdős #151 remain open.
+
+| Edges | Required test | Remaining scope |
+| --- | --- | --- |
+| 126–130, short | `GapPocketTest` | Both searches in §255 with the three-pocket inequality supplied. |
+| 126–130, long | `MarkSums.SparseAfterMissed` | 1,418 combinations in source, 1,411 with the external exclusions of §§263–264. |
+| 131 | `MarkSums.EndpointTest 131 MarkSums.pairLoad131` | 31 listed, 28 with external exclusions. |
+| 132 | `MarkSums.EndpointTest 132 MarkSums.deep132` | Three listed. |
+
+### A repeated pair and a four-cycle
+
+1. [RamseyMissedPair](../MathProofs/Erdos151/RamseyMissedPair.lean) splits the seven triples into blocks of sizes three and four. The missed double straddles both partitions. [RamseyThreeCopies](../MathProofs/Erdos151/RamseyThreeCopies.lean) shows that the other doubles all have the same pair of marks.
+2. [RamseyCrossedMarks](../MathProofs/Erdos151/RamseyCrossedMarks.lean) finds four common entries in the two rows of this pair. If one row has length eight, the other has length at most seven and the pair straddles the larger block. [RamseyDoubleSquare](../MathProofs/Erdos151/RamseyDoubleSquare.lean) gives internal degree at least two there and at most one contact from each outside vertex.
+3. [RamseyRowUnion](../MathProofs/Erdos151/RamseyRowUnion.lean) isolates the common entries. [RamseySquareCut](../MathProofs/Erdos151/RamseySquareCut.lean) bounds the mass of the union by eighteen and by twice its size less four. [RamseySharedCut](../MathProofs/Erdos151/RamseySharedCut.lean) derives the exact cost of the union from equality in the degree budget and applies the restoration bound after a short first deletion.
+4. [RamseyElevenCut](../MathProofs/Erdos151/RamseyElevenCut.lean) first rules out two rows of length at most seven. Equality then forces 46 incidences and rows of lengths seven and eight spanning nine edges on eleven vertices. These are necessary conditions only. The [replay](../../preprints/erdos151-h13/checks/README.md#a-repeated-pair-and-a-four-cycle) also checks the private group counts from the written argument in §386.
+
 ## Tranche 65 · PARTIAL · Lean UNVERIFIED
 
 [Sections 368–379](../../preprints/erdos151-h13/paper.md) exclude (t,p,s) = (4,19,48) and (5,18,47) at 127 edges and (2,23,48) at 128. The last kernel-checked unconditional K₄-free range at H(n) = 13 begins at 65. The order-free argument and two-small-vertex extension remain written. Both PDFs cover §273 and await coordinator builds through §379. See the [verification record](../../VERIFY-179.md#tranche-65-2026-12-27) for the pending bakkie audit.
