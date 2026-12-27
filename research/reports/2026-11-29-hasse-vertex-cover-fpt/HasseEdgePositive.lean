@@ -12,6 +12,16 @@ structure Job where
   coeffs : List ℤ
   first : ℕ
 
+-- Eight binary probes propose a bit length in 1,…,256. The endpoint
+-- comparison in fits checks that this width is sufficient.
+private def probe : ℕ → ℕ → ℕ → ℕ
+  | 0, _, a => a+1
+  | k+1, n, a =>
+    let mid := a + 2^k
+    probe k n (if n < 2^mid then a else mid)
+
+def Job.width (j : Job) := probe 8 (Pivot.value 60555268 j.coeffs).toNat 0
+
 private def digits : ℕ → ℤ → List ℤ
   | 0, _ => []
   | k+1, x => if x = 0 then [] else Dyadic.digit x :: digits k (Dyadic.carry x)
@@ -55,7 +65,8 @@ def fits (x : ℤ) (j : Job) : Bool :=
   decide (2 ≤ j.first ∧ j.first ≤ 60555268 ∧
     (scale x : ℤ) * Pivot.value base j.coeffs = x ∧
     0 < Pivot.value j.first j.coeffs ∧
-    (scale x : ℤ) * Pivot.value 60555268 j.coeffs < 2^222) &&
+    (scale x : ℤ) * Pivot.value 60555268 j.coeffs < 2^222 ∧
+    Pivot.value 60555268 j.coeffs < 2^j.width) &&
   rising j.first j.coeffs
 
 private theorem congr_value (p : List ℤ) (t : ℕ) :
@@ -72,16 +83,15 @@ private theorem congr_value (p : List ℤ) (t : ℕ) :
 theorem price_at {x : ℤ} {j : Job} (ok : fits x j = true)
     {t : ℕ} (lo : j.first ≤ t) (hi : t ≤ 60555268) :
     let z := Pivot.value t j.coeffs
-    0 < z ∧ z < 2^222 ∧ fastInspection 320 (recover t x) = ones z.toNat := by
+    0 < z ∧ z < 2^j.width ∧ fastInspection 320 (recover t x) = ones z.toNat := by
   simp only [fits, Bool.and_eq_true, decide_eq_true_eq] at ok
-  obtain ⟨⟨_, _, code, start, stop⟩, up⟩ := ok
+  obtain ⟨⟨_, _, code, start, stop, widthFit⟩, up⟩ := ok
   let z := Pivot.value t j.coeffs
   have pos : 0 < z := start.trans_le (increasing _ up le_rfl lo).2
   have factor : 0 < (scale x : ℤ) := by unfold scale; positivity
   have bounded : (scale x : ℤ) * z < 2^222 :=
     (mul_le_mul_of_nonneg_left (increasing _ up lo hi).2 factor.le).trans_lt stop
-  have small : z < 2^222 := lt_of_le_of_lt
-    (le_mul_of_one_le_left pos.le (show 1 ≤ (scale x : ℤ) by omega)) bounded
+  have small : z < 2^j.width := (increasing _ up lo hi).2.trans_lt widthFit
   have eq : Int.ModEq ((base : ℤ)-t) x ((scale x : ℤ) * z) := by
     have h := (show Int.ModEq ((base : ℤ)-t) (scale x : ℤ) (scale x : ℤ) by rfl).mul
       (congr_value j.coeffs t)

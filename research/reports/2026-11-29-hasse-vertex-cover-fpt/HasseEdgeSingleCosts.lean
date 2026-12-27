@@ -58,12 +58,12 @@ private theorem poly_eq {x : ℤ} {j : Job} (ok : fits x j = true) (z : ℤ) :
   rw [Packing.poly, Nat.sub_add_cancel pos, horner]
 
 /-- A scalar prefix leaves exactly a whole number of B-field blocks.
-The common width works for every job, including degree six. -/
+The checked endpoint of each job determines its field width. -/
 def Job.blocks (j : Job) (B : ℕ) :=
   let r := j.size % B
   let d := j.coeffs.length - 1
   (∑ i ∈ Finset.range r, j.bits i) + Packing.countBlocks d (j.size / B)
-    (Packing.rowAt d (coeff j.coeffs) 222 B ((j.first + r : ℕ) : ℤ) 0)
+    (Packing.rowAt d (coeff j.coeffs) j.width B ((j.first + r : ℕ) : ℤ) 0)
 
 theorem blocks_eq {x : ℤ} {j : Job} (ok : fits x j = true) (B : ℕ) :
     j.blocks B = j.count := by
@@ -80,7 +80,7 @@ theorem blocks_eq {x : ℤ} {j : Job} (ok : fits x j = true) (B : ℕ) :
     ring
   have fit (a : ℕ) (ha : a < n) (i : ℕ) (hi : i < B) :
       0 ≤ Packing.poly (j.coeffs.length-1) (coeff j.coeffs) (z+B*(a : ℤ)+i) ∧
-      Packing.poly (j.coeffs.length-1) (coeff j.coeffs) (z+B*(a : ℤ)+i) < 2^222 := by
+      Packing.poly (j.coeffs.length-1) (coeff j.coeffs) (z+B*(a : ℤ)+i) < 2^j.width := by
     have bound := Nat.mul_le_mul_right B ha
     rw [Nat.succ_mul, Nat.mul_comm a B] at bound
     have inside : r + (i+B*a) < j.size := by omega
@@ -88,9 +88,9 @@ theorem blocks_eq {x : ℤ} {j : Job} (ok : fits x j = true) (B : ℕ) :
     have h := price_at ok (Nat.le_add_right j.first (r+(i+B*a))) (by omega)
     rw [poly_eq ok, index]
     exact ⟨h.1.le,h.2.1⟩
-  have run := Packing.countBlocks_eq (j.coeffs.length-1) (coeff j.coeffs) 222 B z n fit
+  have run := Packing.countBlocks_eq (j.coeffs.length-1) (coeff j.coeffs) j.width B z n fit
   change (∑ i ∈ Finset.range r, j.bits i) + Packing.countBlocks (j.coeffs.length-1) n
-    (Packing.rowAt (j.coeffs.length-1) (coeff j.coeffs) 222 B z 0) = j.count
+    (Packing.rowAt (j.coeffs.length-1) (coeff j.coeffs) j.width B z 0) = j.count
   rw [run, Job.count, ← length, Finset.sum_range_add, Det.sum_blocks]
   simp only [poly_eq ok, index, Job.bits]
 

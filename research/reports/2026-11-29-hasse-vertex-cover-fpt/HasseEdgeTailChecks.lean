@@ -82,13 +82,13 @@ private theorem row (b : ℕ) (hb : b ∈ Finset.range 256) : checkRow b = true 
   rwa [show 16*(b/16)+b%16 = b by omega] at h
 
 theorem codes_valid (b : ℕ) (hb : b ∈ Finset.range 256) : testCodes b = true :=
-  (Bool.and_eq_true.mp (row b hb)).1
+  (Bool.and_eq_true_iff.mp (row b hb)).1
 
-private theorem collected (j : ℕ) (hj : j < 5) :
+private theorem collected (j : ℕ) (hj : j < 6) :
     (∑ b ∈ Finset.range 256, metric b j) = ((List.range 256).map fun b => sample b j).sum := by
   rw [sum_range_list]
   refine Finset.sum_congr rfl fun b hb => ?_
-  have h := (Bool.and_eq_true.mp (row b hb)).2
+  have h := (Bool.and_eq_true_iff.mp (row b hb)).2
   exact of_decide_eq_true (List.all_eq_true.mp h j (List.mem_range.mpr hj))
 
 theorem tail_totals :
@@ -102,5 +102,8 @@ theorem tail_totals :
    (collected 2 (by decide)).trans (by decide +kernel),
    (collected 3 (by decide)).trans (by decide +kernel),
    (collected 4 (by decide)).trans (by decide +kernel)⟩
+
+theorem width_total : (∑ b ∈ Finset.range 256, metric b 5) = 77962725999390 :=
+  (collected 5 (by decide)).trans (by decide +kernel)
 
 end HasseCounting.Stack.Minor.Tails
