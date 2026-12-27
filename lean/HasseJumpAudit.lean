@@ -3691,6 +3691,223 @@ example (lower : ¬ SixCycle.BinaryTime treeModel Thin.Grid.answer Thin.Grid.siz
 
 end ThinMachineAudit
 
+section BagOutputAudit
+
+/-! ### Tranche 50. Returning a tree of bags and supplying a path (unverified) -/
+
+#check Frontier.build_regions
+#check Frontier.accepted_regions
+#check Frontier.BagTree.look_root
+#check Frontier.BagTree.path_of_mem
+#check Frontier.BagTree.Home.root
+#check Frontier.BagTree.home_tip
+#check Frontier.BagTree.home_join
+#check Frontier.BagTree.home_child
+#check Frontier.BagTree.coverage
+#check Frontier.BagTree.size_of_fits
+#check Frontier.BagTree.Valid.treewidth
+#check Frontier.BagTree.CoversRegion.symmetrize
+#check Frontier.BagTree.mem_fork
+#check Frontier.BagTree.fold_write
+#check Frontier.BagTree.read_write
+#check Frontier.BagTree.look_number
+#check Frontier.BagTree.width_le
+#check Frontier.BagTree.write_length
+#check Frontier.Transfer.Traversal.record_postorder
+#check Frontier.Transfer.Traversal.decompose_eq
+#check Frontier.Transfer.Traversal.decompose_valid
+#check Frontier.Transfer.Traversal.decompose_read
+#check Frontier.Transfer.Traversal.decompose_bounds
+#check Frontier.Transfer.Traversal.pts_bagWidth
+#check Frontier.Transfer.Traversal.pts_bagReport
+#check Frontier.Transfer.Traversal.bagReport_time
+#check Frontier.Transfer.Traversal.decompose_time
+#check Frontier.Transfer.Traversal.fpt_decompose
+#check Frontier.BagTree.record_at
+#check Frontier.BagTree.Valid.row_bound
+#check Frontier.BagTree.Valid.tape_bound
+#check Frontier.Transfer.Traversal.decompose_size
+#check Frontier.Transfer.Traversal.decompose_spec
+#check Thin.exclude_call
+#check Thin.Grid.source_path_bound
+#check Thin.Grid.source_width
+#check Thin.Grid.target_width
+#check Thin.Grid.testFeedback_eq
+#check Thin.Grid.pts_testFeedback
+#check Thin.Grid.runs_dfvs
+#check Thin.Grid.source_size
+#check Thin.feedback_lower
+#check PathBags.width_le
+#check PathBags.row_length
+#check PathBags.mem_row
+#check PathBags.Valid.path
+#check PathBags.emit_eq
+#check PathBags.emit_valid
+#check PathBags.emit_bound
+#check PathBags.pts_emit
+#check Thin.Grid.endsAt_eq
+#check Thin.Grid.stops_eq
+#check Thin.Grid.bags_valid
+#check Thin.Grid.bags_width
+#check Thin.Grid.target_pathwidth
+#check Thin.Grid.pts_stops
+#check Thin.Grid.pts_bags
+#check Thin.Grid.pts_plain
+#check Thin.Grid.pts_withPath
+#check Thin.Grid.path_size
+#check Thin.width_lower
+#check Thin.plain_lower
+#check Thin.path_parameter
+#check Thin.supplied_lower
+#check Thin.common_lower
+#check Sheets.sound_of_regions
+#check Sheets.build_sound
+#check Sheets.accepted_sound
+#check Sheets.selected_regions
+#check Sheets.selected_sound
+#check Intervals.bagAt_card
+#check Intervals.path_of_bags
+#check Intervals.path
+#check SixCycle.Instance.stopCode_eq
+#check Thin.Grid.pts_start
+#check Thin.Grid.cap
+#check Thin.fast_of_call
+#check Thin.Grid.runs_call
+#check Thin.Grid.runs_value_on
+#check Thin.Grid.runs_order_on
+#check Thin.Grid.order_size
+#check Thin.Grid.runs_read
+
+#print axioms Frontier.build_regions
+#print axioms Frontier.accepted_regions
+#print axioms Frontier.BagTree.look_root
+#print axioms Frontier.BagTree.path_of_mem
+#print axioms Frontier.BagTree.Home.root
+#print axioms Frontier.BagTree.home_tip
+#print axioms Frontier.BagTree.home_join
+#print axioms Frontier.BagTree.home_child
+#print axioms Frontier.BagTree.coverage
+#print axioms Frontier.BagTree.size_of_fits
+#print axioms Frontier.BagTree.Valid.treewidth
+#print axioms Frontier.BagTree.CoversRegion.symmetrize
+#print axioms Frontier.BagTree.mem_fork
+#print axioms Frontier.BagTree.fold_write
+#print axioms Frontier.BagTree.read_write
+#print axioms Frontier.BagTree.look_number
+#print axioms Frontier.BagTree.width_le
+#print axioms Frontier.BagTree.write_length
+#print axioms Frontier.Transfer.Traversal.record_postorder
+#print axioms Frontier.Transfer.Traversal.decompose_eq
+#print axioms Frontier.Transfer.Traversal.decompose_valid
+#print axioms Frontier.Transfer.Traversal.decompose_read
+#print axioms Frontier.Transfer.Traversal.decompose_bounds
+#print axioms Frontier.Transfer.Traversal.pts_bagWidth
+#print axioms Frontier.Transfer.Traversal.pts_bagReport
+#print axioms Frontier.Transfer.Traversal.bagReport_time
+#print axioms Frontier.Transfer.Traversal.decompose_time
+#print axioms Frontier.Transfer.Traversal.fpt_decompose
+#print axioms Frontier.BagTree.record_at
+#print axioms Frontier.BagTree.Valid.row_bound
+#print axioms Frontier.BagTree.Valid.tape_bound
+#print axioms Frontier.Transfer.Traversal.decompose_size
+#print axioms Frontier.Transfer.Traversal.decompose_spec
+#print axioms Thin.exclude_call
+#print axioms Thin.Grid.source_path_bound
+#print axioms Thin.Grid.source_width
+#print axioms Thin.Grid.target_width
+#print axioms Thin.Grid.testFeedback_eq
+#print axioms Thin.Grid.pts_testFeedback
+#print axioms Thin.Grid.runs_dfvs
+#print axioms Thin.Grid.source_size
+#print axioms Thin.feedback_lower
+#print axioms PathBags.width_le
+#print axioms PathBags.row_length
+#print axioms PathBags.mem_row
+#print axioms PathBags.Valid.path
+#print axioms PathBags.emit_eq
+#print axioms PathBags.emit_valid
+#print axioms PathBags.emit_bound
+#print axioms PathBags.pts_emit
+#print axioms Thin.Grid.endsAt_eq
+#print axioms Thin.Grid.stops_eq
+#print axioms Thin.Grid.bags_valid
+#print axioms Thin.Grid.bags_width
+#print axioms Thin.Grid.target_pathwidth
+#print axioms Thin.Grid.pts_stops
+#print axioms Thin.Grid.pts_bags
+#print axioms Thin.Grid.pts_plain
+#print axioms Thin.Grid.pts_withPath
+#print axioms Thin.Grid.path_size
+#print axioms Thin.width_lower
+#print axioms Thin.plain_lower
+#print axioms Thin.path_parameter
+#print axioms Thin.supplied_lower
+#print axioms Thin.common_lower
+#print axioms Sheets.sound_of_regions
+#print axioms Sheets.selected_regions
+#print axioms Intervals.bagAt_card
+#print axioms Intervals.path_of_bags
+#print axioms SixCycle.Instance.stopCode_eq
+#print axioms Thin.Grid.pts_start
+#print axioms Thin.Grid.cap
+#print axioms Thin.fast_of_call
+#print axioms Thin.Grid.runs_call
+#print axioms Thin.Grid.runs_value_on
+#print axioms Thin.Grid.runs_order_on
+#print axioms Thin.Grid.order_size
+
+open HasseJump.Frontier.Transfer.Traversal
+
+example : FPTComputable treeModel jumpProblem decompose := fpt_decompose treeModel
+
+example (P : Poset) :
+    let a := decompose P
+    ∃ T : Frontier.BagTree (Fin P.code.N),
+      Frontier.BagTree.Valid (HasseAdj P.code.rel) T a.2.1 ∧
+      a.2.2 = Frontier.BagTree.write Fin.val T ∧
+      Frontier.BagTree.read a.2.2 = some (Frontier.BagTree.number Fin.val T) :=
+  (decompose_spec P).2.2.2.2
+
+example {M : CostModel} (hard : ¬ SixCycle.BinaryTime M Thin.Grid.answer Thin.Grid.size Thin.Grid.q) :
+    ¬ SixCycle.BinaryTime M SixCycle.jumpValue (fun p => p.val.code.N)
+      (fun p => treewidth (HasseAdj p.val.code.rel)) :=
+  (SixCycle.binary_lower (Thin.feedback_lower hard).1).1
+
+example (hard : ¬ SixCycle.BinaryTime treeModel Thin.Grid.answer Thin.Grid.size Thin.Grid.q) :
+    Thin.WidthExcluded treeModel Thin.pathOrder csize Thin.supplied :=
+  (Thin.supplied_lower hard).1
+
+#eval show IO Unit from do
+  let empty : Poset := ⟨PosetCode.empty,PosetCode.isPoset_empty⟩
+  unless decompose empty == (0,0,[(true,[])]) &&
+      decompose twoChainWindow == (0,1,[(true,[0,1])]) do
+    throw (IO.userError "tree decomposition of empty order or two-chain")
+  let tape : Frontier.BagTree.Tape :=
+    [(true,[0,1,2]),(true,[2,3,4,5,6]),(false,[0,1,2,3,4])]
+  match Frontier.BagTree.read tape with
+  | some (.fork b (.tip l) (.tip r)) =>
+    unless b == [0,1,2,3,4] && l == [0,1,2] && r == [2,3,4,5,6] &&
+        Frontier.BagTree.width tape == 4 do
+      throw (IO.userError "bag order or width")
+  | _ => throw (IO.userError "postorder decomposition")
+  unless (Frontier.BagTree.read [(false,[])]).isNone &&
+      (Frontier.BagTree.read [(true,[]),(true,[])]).isNone do
+    throw (IO.userError "invalid postorder stack")
+
+#eval show IO Unit from do
+  let z : Thin.Grid := ⟨0,0,fun _ _ => none⟩
+  let bad : Thin.Grid := ⟨0,1,fun _ _ => none⟩
+  unless z.bags == [[0,1]] && z.bags == bad.bags && z.testFeedback 0 && !bad.testFeedback 0 do
+    throw (IO.userError "zero-row paths and quota")
+  let yes : Thin.Grid := ⟨1,1,fun _ _ => some 0⟩
+  let no : Thin.Grid := ⟨1,1,fun _ _ => none⟩
+  unless yes.bags.length == 5 && no.bags.length == 7 &&
+      PathBags.width yes.bags == 13 && PathBags.width no.bags == 13 &&
+      yes.testFeedback 0 && !no.testFeedback 1 do
+    throw (IO.userError "width of supplied path or feedback test")
+
+end BagOutputAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -3840,5 +4057,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 403 || decls == 0 then throwError "Expected 403 project modules, found {mods}"
+  if mods != 404 || decls == 0 then throwError "Expected 404 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
