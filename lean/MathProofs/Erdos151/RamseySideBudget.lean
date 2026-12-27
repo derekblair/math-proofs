@@ -26,7 +26,7 @@ private theorem side_line (h : Rows A L) (big : ∀ x ∈ T, 2 ≤ (L x).card) (
     sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at cost
   omega
 
-private theorem seven_sparse_line (h : Rows A L) (seven : (blank L).card = 7)
+theorem seven_sparse_line (h : Rows A L) (seven : (blank L).card = 7)
     (few : mass A (blank L) < 16) (i : Fin 6) :
     4 * (group L i).card ≤ links A (blank L) (group L i) + 6 := by
   have := h.private_cap i

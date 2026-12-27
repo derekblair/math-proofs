@@ -11,7 +11,7 @@ open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label}
 
-private theorem adjacent_misses (h : Rows A L) {a : Fin 6} (ga : (group L a).card = 3)
+theorem adjacent_misses (h : Rows A L) {a : Fin 6} (ga : (group L a).card = 3)
     {x y : Point} (mx : x ∈ blank L) (my : y ∈ blank L) (ne : y ≠ x)
     (cx : (neighborsIn A (group L a) x).card = 0)
     (cy : (neighborsIn A (group L a) y).card = 0) : A.Adj x y := by

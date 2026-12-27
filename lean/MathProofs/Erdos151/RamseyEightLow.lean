@@ -11,7 +11,7 @@ open Frozen
 
 variable {A : SimpleGraph Point} {L : Point → Label} {X : Finset Point}
 
-private theorem five_degree {S : Finset Point} {x : Point} (h : Thin A S 2)
+theorem five_degree {S : Finset Point} {x : Point} (h : Thin A S 2)
     (five : S.card = 5) (i : x ∈ S) : 2 ≤ (neighborsIn A S x).card := by
   have small := (edge_bounds 1 (by decide) (h.away i)).1
   change (dual A S x).card < 3 at small

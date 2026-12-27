@@ -48,18 +48,15 @@ theorem repeat_three (h : Rows A L) (eight : (blank L).card = 8) {a : Fin 6}
   rw [links_flip,three,links] at cost
   omega
 
-theorem low_hits (h : Rows A L) (eight : (blank L).card = 8) (a : Fin 6)
-    {x : Point} (m : x ∈ blank L) (two : (neighborsIn A (blank L) x).card = 2) :
+theorem five_outside (h : Rows A L) (a : Fin 6) {x : Point} (m : x ∈ blank L)
+    (outside : (dual A (blank L) x).card = 5) :
     (group L a).card ≤ (neighborsIn A (group L a) x).card + 2 := by
   let B := dual A (blank L) x
   let P := group L a \ neighborsIn A (group L a) x
   have sub : B ⊆ blank L := sdiff_subset
   have grp : P ⊆ group L a := sdiff_subset
   have dis := ((blank_disjoint L a).mono_left sub).mono_right grp
-  have five : B.card = 5 := by
-    have := dual_size (G := A) m
-    unfold B
-    omega
+  have five : B.card = 5 := outside
   have size : P.card + (neighborsIn A (group L a) x).card = (group L a).card :=
     card_sdiff_add_card_eq_card (filter_subset _ _)
   by_contra! bad
@@ -94,5 +91,10 @@ theorem low_hits (h : Rows A L) (eight : (blank L).card = 8) (a : Fin 6)
   rw [five] at floor
   change 10 ≤ mass A B at floor
   omega
+
+theorem low_hits (h : Rows A L) (eight : (blank L).card = 8) (a : Fin 6)
+    {x : Point} (m : x ∈ blank L) (two : (neighborsIn A (blank L) x).card = 2) :
+    (group L a).card ≤ (neighborsIn A (group L a) x).card + 2 :=
+  five_outside h a m (by have := dual_size (G := A) m; omega)
 
 end Erdos151.MarkSums.EightBlanks
