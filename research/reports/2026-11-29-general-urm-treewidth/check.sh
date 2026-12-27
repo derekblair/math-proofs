@@ -325,10 +325,12 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMTableWordFrame \
         URMTableProbeSplit \
         URMTableProbe \
+        URMTableWordProbe \
         URMTableBuffer \
         URMTableSearch \
         URMTableInsert \
         URMTableProbePrice \
+        URMTableWordSearch \
         URMTableStack \
         URMTableTotals \
         URMTableBalance \

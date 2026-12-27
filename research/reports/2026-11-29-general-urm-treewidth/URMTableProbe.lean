@@ -14,14 +14,16 @@ On a frame, the unary tests and fixed loop together take j tests
 including the final width test. Check the query j times, pop its
 scratch with m+1 tests and branch on equality. The table pops
 are deferred to putBack. -/
-def probeRecord (b : ℕ) (key xs : List Bool) (a : Tally (List Bool)) : ProbeResult :=
-  let p := probeFrame b xs ⟨key,[],false,true::a.value,0⟩
+def finishRecord (a : Tally (List Bool)) (p : List Bool × ProbeState) : ProbeResult :=
   let z := finishProbe p.2
   let j := p.2.steps+1
   let m := z.2
   ⟨Bool.xor z.1.1 true,z.1.2,p.1,
     ⟨p.2.held,a.gates+(2*m+1),a.traffic+(2*j+4*m),
       a.control+(1+j+j+(m+1)+1)⟩⟩
+
+def probeRecord (b : ℕ) (key xs : List Bool) (a : Tally (List Bool)) : ProbeResult :=
+  finishRecord a (probeFrame b xs ⟨key,[],false,true::a.value,0⟩)
 
 /-- Reference state after examining exactly one marked record.
 Neither the body list nor its reverse is constructed by the reader. -/
@@ -38,7 +40,7 @@ theorem probeRecord_eq (b : ℕ) (key xs body tail : List Bool) (a : Tally (List
     probeRecord b key xs a = probeSpec key body tail a := by
   obtain ⟨stack,count⟩ := probe_saved body ⟨key,[],false,true::a.value,0⟩
   have tests (j m : ℕ) : 1+j+j+(m+1)+1 = 2*j+m+3 := by omega
-  simp only [probeRecord,run,finish_fold,stack,count,scanQuery_eq,List.reverse_nil,
+  simp only [probeRecord,finishRecord,run,finish_fold,stack,count,scanQuery_eq,List.reverse_nil,
     List.nil_append,List.length_nil,zero_add,tests,probeSpec,compareBits,different_cost,
     List.reverse_cons,List.append_assoc,List.singleton_append] <;> rfl
 
