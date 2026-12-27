@@ -57,6 +57,7 @@ private theorem sorted_rows {n : ℕ} (xs : List ℕ) (size : xs.length = n)
     have hit : xs[i.val] ∈ rs := perm.mem_iff.mp (List.getElem_mem _)
     obtain ⟨j,hj,e⟩ := List.getElem_of_mem hit
     refine ⟨⟨j, hj.trans_eq len⟩, ?_⟩
+    change rs.getD j 0 = xs.getD i 0
     rw [List.getD_eq_getElem _ _ hj, List.getD_eq_getElem _ _ hi]
     exact e
   choose f hf using move
@@ -73,7 +74,9 @@ theorem edge_large_round (w : List ℕ) (len : w.length = 16) (bits : ∀ d ∈ 
       (fun t => sub (pt (acceptZ 2) powerZ t) (picks w 10 6) (picks w 0 10)) ∧
     ∀ k ∈ skips w 10 6, GridCurve ((picks w 0 10).length+1)
       (fun t => augSub (pt (acceptZ 2) powerZ t) (picks w 10 6) (picks w 0 10) k) := by
-  have hi := same.trans_le (length_picks_le w 10 6)
+  have hi : (picks w 0 10).length ≤ 6 := by
+    rw [same]
+    exact length_picks_le w 10 6
   have ok := edge_large_rows w len bits lo hi
   simp only [checkLargeRows, Bool.and_eq_true, List.all_eq_true] at ok
   constructor

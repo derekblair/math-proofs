@@ -76,6 +76,7 @@ COST_PROOFS = {
                "HasseCounting.Stack.edge_failures",
                "HasseCounting.Stack.edge_filter",
                "HasseCounting.Stack.Reader.edge_nodes",
+               "HasseCounting.Stack.Reader.mem_retained_two",
                "HasseCounting.Stack.Reader.edge_node_count",
                "HasseCounting.Stack.Reader.edge_node_sum",
                "HasseCounting.Stack.Minor.roundValues_transfer",

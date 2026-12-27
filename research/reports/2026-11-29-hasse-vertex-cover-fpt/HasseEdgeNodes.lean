@@ -72,6 +72,19 @@ theorem edge_nodes (n : ℕ) :
       (· + 1)) = _
   rw [mask, size, rest, List.map_map] <;> rfl
 
+/-- The actual point reader has this interval on every input whose
+greedy core has two labels, independently of its census. -/
+theorem mem_retained_two (I : HasseVertexCoverFPT.Input) (hc : (Exec.core I).length = 2) (t : ℕ) :
+    t ∈ retained I ↔ 2 ≤ t ∧ t ≤ I.n + 60555265 := by
+  rw [← tableNodes_eq I, hc, edge_nodes]
+  constructor
+  · intro ht
+    obtain ⟨j,hj,rfl⟩ := List.mem_map.mp ht
+    rw [List.mem_range] at hj
+    omega
+  · rintro ⟨lo,hi⟩
+    exact List.mem_map.mpr ⟨t-2, List.mem_range.mpr (by omega), Nat.sub_add_cancel lo⟩
+
 theorem edge_node_count (n : ℕ) :
     (tableNodes 2 n).length = n+60555264 := by
   rw [edge_nodes, List.length_map, List.length_range]

@@ -40,14 +40,16 @@ theorem edge_root_three (t : ℕ) :
   rw [edgeRoot, edge_population]
   exact edge_unit_price
 
-/-- With any pending samples and prior output, the solve at a retained
-point returns the original numerator in exactly the calculated time. -/
-theorem edge_unit_flow (t : ℕ) (ht : t ∈ Reader.retained (oneEdge 0))
+/-- With any pending samples and prior output, the solve at each of
+the 60,555,267 retained points has the same exact duration. -/
+theorem edge_unit_flow (t : ℕ) (lo : 2 ≤ t) (hi : t ≤ 60555268)
     (rest : List ℕ) (out : List Bool) :
     let I := oneEdge 0
     let s := countedRoot I 1 t rest out
     Runs rootFlow s (Function.update s total (enc (width I) (numerator I 1 t)))
       (edgeUnitPrice (Reader.pairWidth 2 3)) := by
+  have hc : (Exec.core (oneEdge 0)).length = 2 := by rw [edge_core] <;> rfl
+  have ht := (Reader.mem_retained_two (oneEdge 0) hc t).mpr ⟨lo,hi⟩
   have mem : 1 ∈ Loop.indices (oneEdge 0) := by rw [edge_indices]; simp
   obtain ⟨hj,hv⟩ := List.mem_filter.mp mem
   have ho : Points.order (oneEdge 0) 1 ≠ [] := by

@@ -3449,6 +3449,11 @@ open Lean
 #print axioms HasseCounting.Stack.Minor.edge_large_rows
 #print axioms HasseCounting.Stack.Minor.edge_small_round
 #print axioms HasseCounting.Stack.Minor.edge_large_round
+-- Check that no certificate argument remains on the retention results.
+example : HasseCounting.Stack.EdgePass := HasseCounting.Stack.edge_pass
+example (n : ℕ) : HasseCounting.Stack.Reader.tableNodes 2 n =
+    (List.range (n+60555264)).map (· + 2) := HasseCounting.Stack.Reader.edge_nodes n
+
 #print axioms HasseCounting.Stack.edge_pass
 #print axioms HasseCounting.Stack.edge_sweep_signs
 #print axioms HasseCounting.Stack.EdgePass.zeros
@@ -3457,6 +3462,7 @@ open Lean
 #print axioms HasseCounting.Stack.edge_failures
 #print axioms HasseCounting.Stack.edge_filter
 #print axioms HasseCounting.Stack.Reader.edge_nodes
+#print axioms HasseCounting.Stack.Reader.mem_retained_two
 #print axioms HasseCounting.Stack.Reader.edge_node_count
 #print axioms HasseCounting.Stack.Reader.edge_node_sum
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_scale
