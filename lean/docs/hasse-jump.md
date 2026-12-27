@@ -839,7 +839,7 @@ The cost proof starts from one numbered item list. The [separate branch](https:/
 
 ### Joint check against PR #194
 
-These three entry files require the companion objects at [69bc78a14908](https://github.com/derekblair/math-proofs/tree/69bc78a14908875dd53dc451f8cad5d2f47aa4e8/lean/MathProofs/HasseStarForest). They are outside the self-contained library audit.
+These three entry files require the companion objects at [69bc78a14908](https://github.com/derekblair/math-proofs/tree/69bc78a14908875dd53dc451f8cad5d2f47aa4e8/lean/MathProofs/HasseStarForest). A separate [JumpStarAudit](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) checks their declarations and the 30 imported companion modules.
 
 1. [JumpStarOracle](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarOracle.lean) uses `IntervalStarOracleSize.Oracle` and `IntervalStarHasse.Generator` directly. `JumpStar.rename_generator` checks all five generating rules. `query_count` gives `OracleResidue.extensionCount`.
 2. [JumpStarClique](../../research/reports/2026-11-29-hasse-jump-treewidth/JumpStarClique.lean) uses the companion network and its natural shift. `clique_from_jumps` substitutes the lifted count and size into `CliqueNetwork.cliqueCount_reduction` at the existentially supplied primes.

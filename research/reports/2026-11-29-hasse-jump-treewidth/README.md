@@ -346,4 +346,4 @@ These three files are PARTIAL and UNVERIFIED. They need this branch and the [com
 2. [JumpStarClique](JumpStarClique.lean) applies the companion's `cliqueCount_reduction` to the lifted count for each prime.
 3. [JumpStarBatch](JumpStarBatch.lean) reads the primes and replies from `Batch.calls` and `Batch.answers`. Its `clique_from_batch` recovers $k!$ times the number of $k$-cliques by applying the companion decoder and Chinese remainder reconstruction. Then `recover_answers` divides by $k!$ and gives the ordinary count.
 
-See the [proof map](../../../lean/docs/hasse-jump.md#tranche-52-drafts) and [observations and bakkie instructions](../../../VERIFY-196.md#tranche-52-checks).
+The separate [audit](JumpStarAudit.lean) checks all declarations in the three imports above and the 30 companion modules they use. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-52-drafts) and [observations and bakkie instructions](../../../VERIFY-196.md#tranche-52-checks).
