@@ -64,8 +64,9 @@ theorem Sound.link {p : Line I d} {q : Line J e}
   intro A z w a ha hw hs
   let u := p.run A z w a
   let R := fun b => g (A b) (load d (z+p.offset) b)
-  have hw' : z+p.words+q.words ≤ w := by
-    simpa only [words,link,add_assoc] using hw
+  have hwords : (p.link g q).words = p.words + q.words :=
+    Nat.add_assoc p.words q.offset (e^2)
+  rw [hwords,← Nat.add_assoc z p.words q.words] at hw
   have hz : z ≤ z+p.words := Nat.le_add_right _ _
   have ep : w+peak p.plan ≤ w+peak (p.link g q).plan :=
     Nat.add_le_add_left (le_max_left _ (peak q.plan)) _
@@ -76,14 +77,14 @@ theorem Sound.link {p : Line I d} {q : Line J e}
     intro b c h t
     exact congrArg₂ g (ha (t.widen hz le_rfl))
       (load_eq t (Or.inl (add_assoc z p.offset (d^2)).le))
-  obtain ⟨ev,rv⟩ := hq R (z+p.words) w u.1 hr hw' (by rw [eu.size]; exact eq.trans hs)
+  obtain ⟨ev,rv⟩ := hq R (z+p.words) w u.1 hr hw (by rw [eu.size]; exact eq.trans hs)
   have hread : R u.1 = g (A a) (f (A a)).1 :=
     congrArg₂ g (ha eu) (congrArg Prod.fst ru)
   refine ⟨(eu.widen le_rfl ep).trans (ev.widen hz eq),?_⟩
   rw [hread] at rv
-  dsimp only [link,feed]
-  rw [← add_assoc z p.words q.offset]
-  exact Prod.ext (congrArg Prod.fst rv)
+  have addr := congrArg (fun x => load e x (q.run R (z+p.words) w u.1).1)
+    (Nat.add_assoc z p.words q.offset).symm
+  exact Prod.ext (addr.trans (congrArg Prod.fst rv))
     (congrArg₂ Nat.add (congrArg Prod.snd ru) (congrArg Prod.snd rv))
 
 /-- Pointwise arithmetic emits one full square into the next slot. -/
@@ -127,6 +128,8 @@ def product (K : Driver) (X Y : I → Sq ℕ d) : Line I d :=
 theorem product_sound (S B q t : ℕ) (X Y : I → Sq ℕ d) :
     (product (driver S B q t) X Y).Sound (fun i => prepare S B q t d (X i) (Y i)) := by
   unfold product
+  refine Sound.agree (f := fun i => (MomentGrid.square S B q (X i) (Y i),cropCost B t d))
+    ?_ (fun i => (prepare_eq S B q t d (X i) (Y i)).symm)
   apply call_sound
   intro A out z a ha ho hs
   have hx : Below z (fun b => X (A b)) := by
@@ -135,7 +138,6 @@ theorem product_sound (S B q t : ℕ) (X Y : I → Sq ℕ d) :
   have hy : Below z (fun b => Y (A b)) := by
     intro b c h e
     exact congrArg Y (ha e)
-  rw [prepare_eq]
   exact driver_spec S B q t d (fun b => X (A b)) (fun b => Y (A b)) out z a hx hy ho hs
 
 end Line

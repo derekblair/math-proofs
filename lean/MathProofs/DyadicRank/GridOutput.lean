@@ -48,8 +48,8 @@ theorem putRect_spec {z : ℕ} {a : Mem} (A : Mem → I → J → ℕ) (X : I �
   refine ⟨e,?_⟩
   funext i j
   have hi : (Cache.index I J (i,j)).val < area I J := (Cache.index I J (i,j)).isLt
-  simp only [getRect,putRect,r _ hi,Option.getD_some,linear,dite_eq_left hi,
-    Fin.eta,Equiv.symm_apply_apply]
+  rw [getRect,putRect,r _ hi,Option.getD_some,linear,dif_pos hi]
+  exact congrArg (fun p : I × J => X p.1 p.2) ((Cache.index I J).symm_apply_apply (i,j))
 
 def residues (I J : Type) [Fintype I] [Fintype J] (q z : ℕ) : Input I J q :=
   fun a i j => (getRect I J z a i j : ZMod q)
@@ -102,7 +102,8 @@ theorem execute_spec (S B t out z : ℕ) (hd : 0 < d) (A : Input I D q) (C : Inp
     simp only [accumulate,v,ht,MomentGrid.laneSum]
   refine ⟨⟨v.1,ev,ew⟩,?_,?_⟩
   · intro hn
-    apply rect_range (I := I) (J := J)
+    refine rect_range (I := I) (J := J) (ok := IsResidue S B q) (z := out)
+      (a := putRect out (accumulate I D J B q z hd) v.1) ?_
     intro i j hp hq hl
     let : Fact q.Prime := ⟨hp⟩
     change getRect I J out (putRect out (accumulate I D J B q z hd) v.1) i j < q
