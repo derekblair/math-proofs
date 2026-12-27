@@ -1,7 +1,7 @@
 """Finite checks for the reverse CRT controller. Run with python3 -B.
 
-Compare a read-only prime tape with two overlays whose growing CRT
-fields overwrite each spent prime. All thread a one-word workspace.
+Compare a read-only prime tape with two overlays and a fixed shift
+register. All thread a one-word workspace.
 """
 from collections import Counter
 from dataclasses import dataclass
@@ -10,6 +10,7 @@ from math import prod
 
 from check_archive import bank, c
 from check_direct import adc
+from check_shift import check_restarts
 
 
 def digit(b, k, radius, m, x, q, y):
@@ -339,6 +340,9 @@ def check_run(qs, b, k, radius, target, residues, stats, *, replay=False):
     stats.update(runs=1, negative=target < 0, zero=target == 0, positive=target > 0,
                  endpoints=abs(target) == radius, empty=not qs, advances=t, cuts=t+1, fee=paid)
     check_overlay(qs, machine, cuts, target, read, reads, stats)
+    check_restarts(qs, machine, cuts, target, read, reads, stats, update, finish)
+    assert stats['shift_restarts'] == stats['cuts']
+    assert stats['shift_replay_advances'] == stats['overlay_replay_advances']
     assert stats['overlay_restarts'] == stats['cuts']
     assert stats['overlay_advances'] == stats['advances']
     if replay:

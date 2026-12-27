@@ -6,6 +6,7 @@ The large boundary cases below only evaluate formulas, without a host array.
 from itertools import product
 
 from check_archive import c, marking, search, setup
+from check_shift import transport
 
 
 def opening_bound(n, b, w, alpha, r):
@@ -109,6 +110,12 @@ def prime_bound(n, M, p):
     product_cost = 4*(b+1)*b
     step = 12*(b+1)*k+4*(b+1)+(2*b+2)*product_cost+2*k*b+k+2*k*(b+1)
     assert units <= (2*t+1)*step
+    # Fixed shifts include binary copies, the phase and the CRT register ports.
+    assert b >= 7 and k >= 2*b+1 and b*t+1 <= k
+    assert b*t+2*k+1 <= 3*k
+    fixed = transport(b, k, t)
+    assert fixed <= (20*t+6)*k < units
+    assert 127*k <= step and 5*fixed <= max(1, t)*step
 
 
 def main():
