@@ -206,13 +206,15 @@ claimed.
 
 ## Formalization status
 
-**Tranche 56 is PARTIAL, UNVERIFIED.** The [first advance calculation](#first-advance-costs)
-now supplies the three missing costs at four through six labels in
-Lean source. The [eight one-edge predictions](HasseEdgePredictions.lean)
-still need absolute grid totals. The proposed grid retains
-$2,\ldots,n+60555265$ and the order-168 system has a positive
-determinant only at 2 and 4 there. A literal interpolation through
-halt remains open. The full Lean build and paper rebuild await bakkie.
+**Tranche 58 is PARTIAL, UNVERIFIED.** The proposed
+[one-edge grid calculation](#nonlinear-inspection-costs) now accounts
+for all opposite pairs and all exceptional points. One positive bit
+sum still needs a Lean proof. The [literal replay statements](HasseEdgeReplay.lean)
+give explicit answers and the first successful doubling budgets for
+both controllers without that equality. A complete unmodified run
+through interpolation and halt remains unobserved. The Lean checks
+and [paper](../../../preprints/hasse-vertex-cover-fpt/paper.tex)
+rebuild await bakkie.
 
 - `HasseGapReconstruction.lean` proves that assembled allowed gap lists are
   full linear extensions, the block recovery and prefix-slot reconstruction
@@ -1107,8 +1109,8 @@ each point from 1 to 28. Six rows fail at 20 and every row passes at
 For grid widening, the [proposed sign proof](HasseEdgeSigns.lean)
 uses these two counts to give $7926G+1075$ negative visits.
 Each negative determinant gains eleven set bits per added label.
-Both counts still need Lean proofs.
-The proposed absolute predictions no longer require these counts.
+The later [batch checks](HasseEdgeVisitChecks.lean) supply both
+counts in source. They still await kernel verification.
 
 At point 1, rows 2 and 3 (numbered from zero) both give 4 in column
 zero. Appending the column of ones gives a [singular minor](HasseEdgeReject.lean)
@@ -1261,6 +1263,62 @@ all $m\ge0$. The numerical results for $n=3,4,5,6$ now each require
 only an absolute grid cost. The adaptive time adds eleven transitions.
 The [verification record](../../../VERIFY-187.md#tranche-56-first-advance-costs)
 lists the pending checks. A literal interpolation through halt remains open.
+
+### Nonlinear inspection costs
+
+**Tranche 58 is PARTIAL, UNVERIFIED.** At the 60,555,267 common
+retained points $t=2,\ldots,60555268$, let $S$ count the inspections
+of the 321-bit words. The [affine calculation](HasseEdgeLines.lean)
+covers 366 visits per point and gives $S=2961841881949+R$.
+For the other 25,659 visits [cancel opposite codes](HasseEdgeCancellation.lean)
+within each batch. This gives 7,776 pairs and 10,107 singles.
+
+* For a [pair](HasseEdgePairCodes.lean) with values $\pm x$, the
+  two charges sum to $322-v_2(x)$ when $x\ne0$. Clipping the valuation
+  at 318 also gives the correct cost of four at zero. The
+  [parity recursion](HasseEdgeValuations.lean) removes a common factor
+  of two for the entire interval, or substitutes $2u$ and $2u+1$.
+  A child with odd constant term then contributes zero. The proposed
+  valuation total is 1,999,517,823,491, giving 149,623,119,670,333
+  transitions for the pairs.
+* For a [single](HasseEdgePositive.lean), divide out a common power
+  of two and find a point where the normalized polynomial is positive
+  and every Horner suffix is nonnegative. The same conditions persist
+  to the right. Check the endpoint for overflow and count the
+  exceptional prefix separately. Across the 256 [batches](HasseEdgeTailChecks.lean)
+  there are 2,074 exceptional visits costing 203,649 steps.
+* The [reduction](HasseEdgeRemainder.lean) is $R=149623119873982+Q$.
+  Here $Q$ counts set bits on 612,032,081,495 positive values with
+  multiplicity. The [packed computation](HasseEdgeSingleCosts.lean)
+  uses fields of 52 to 218 bits and advances them by differences.
+  [Five parallel additions](HasseGridBitCount.lean) give the bit
+  counts in 32-bit fields. Reduction modulo $2^{32}-1$ adds these
+  counts when the whole sum fits.
+
+The [Python calculation](check_edge_tails.py) groups identical normalized
+jobs into 9,970 ranges. Its prediction $Q=37278589560845$ remains the
+numerical premise for [all eight exact thresholds](HasseEdgePacked.lean).
+The field widths alone give the [tighter interval](HasseEdgeTailBounds.lean)
+$152584961755931\le S\le230547687755321$.
+
+### Literal replay budgets
+
+In the proposed [uncut replay theorem](HasseEdgeReplay.lean), both
+programs remain live through $2^{k-1}$ transitions. Every budget at
+least $2^k$ returns the [encoded count](HasseEdgeOutputs.lean), the
+same duration for that program and an empty cut list. Replay also
+checks the halted store. The exponents use the inspection bounds only.
+
+| Labels | Count | First successful exponent $k$ | Leading digits fixed for each time |
+| ---: | ---: | ---: | ---: |
+| 3 | 3 | 2,472 | 730 of 745 |
+| 4 | 12 | 3,468 | 1,029 of 1,044 |
+| 5 | 60 | 3,470 | 1,030 of 1,045 |
+| 6 | 360 | 3,472 | 1,030 of 1,046 |
+
+The [verification record](../../../VERIFY-187.md#tranche-58-nonlinear-inspections-and-replay-budgets)
+separates the independent numerical checks, the pending kernel checks
+and the outstanding literal observation.
 
 ## Near-optimal jump score histograms
 
