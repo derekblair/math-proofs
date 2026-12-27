@@ -904,12 +904,91 @@ $$
 The gate count includes unused selectors and repeated trials.
 The list charges cover one tape, the guard and one walk with its
 initial solve. These circuits start from encoded inputs of the
-specified shape. Producing the binary operands from the assembler,
-generating the fixed arrays and raw branch data, and implementing
-control, wiring and head movements still need time bounds in Lean.
-End-to-end bit time remains a written argument.
+specified shape. We next account for generating the register
+references and reading descriptions of the local actions.
+
+### Binary register assembly (PARTIAL, Lean UNVERIFIED)
+
+The [branch description](URMLinkScript.lean) has no register
+fields. For a unary node there is one action list per child row.
+For a join there is one list per pair, grouped first by the left
+row, then by the right. The lists include empty groups. The
+separate raw row list has the same emission order. The [actions](URMLinkSeeds.lean)
+are literals, skips and takes. Each carries two flags, an edge
+word and the signed score and residue wires. The compiler attaches
+the references from the child tables. At a join the left table
+is retained while the right subtree adds instructions.
+
+The [strict capacity bound](URMLinkCounter.lean) gives
+$r\le 3D2^A<2^\eta$. At each [write](URMLinkWrite.lean), keep
+the current counter $j$ as an absolute reference and a tag for
+the selector bank. Advance the counter at a cost of $5\eta$ gates.
+When using a [stored source](URMLinkOperand.lean) with register
+field $i$, add $j$ to the complement of $i$ with zero carry in.
+The full sum is $2^\eta+j-1-i$. The carry out tests $i<j$.
+AND this bit with the enable and use the result to mask the
+low word. The displacement is $j-1-i$ for a live reference.
+The reference encoding disables out-of-width sources.
+
+[Local products and skips](URMLinkJobs.lean) and
+[competitions](URMLinkTable.lean) each convert both operands.
+The [fold](URMLinkGather.lean) starts at the last emission.
+[Linker.assemble_spec](URMLinkTree.lean) gives the reference
+records, ordered absolute references, key charges and register
+work throughout the traversal. [Linker.produce_spec](URMLinkRoot.lean)
+includes the final pin. [Selector generation](URMLinkTags.lean)
+uses the prefix of the stored tags as the possible displacement
+words, dropping the last tag when moving to the previous record.
+The [stream](URMLinkStreams.lean) and [solver](URMLinkTotal.lean)
+drafts recover the preceding results with an extra gate cost
+$$
+\Delta_\eta(r)=(2r+1)(7\eta+1)+5\eta r\le \Delta_\eta(3D)2^A.
+$$
+
+### Reading a description once per walk (PARTIAL, Lean UNVERIFIED)
+
+The [field readers](URMLinkFields.lean) use a unary list length
+terminated by zero. Every raw row begins with its two unary
+dimensions. The [tree reader](URMLinkReader.lean) uses two bits
+to determine arity before reading children, payloads and actions.
+The node count bounds its depth. For encoded inputs it leaves any
+suffix unchanged and charges one read per bit.
+
+Take $W=S^2C\le 2^A$ and action width $d_*=2+w_*+s+k$.
+The [raw list](URMLinkGroups.lean) costs at most $1+W(1+K_b)$
+bits since canonicalization preserves dimensions. Each action
+group uses at most $1+C(1+d_*)$ bits. Applying $x\mapsto 1+S(1+x)$
+twice more covers both levels at a join. Including arity, the
+[per-node bound](URMLinkSize.lean) is
+$$
+4+2S+2S^2+W(K_b+d_*+2)\le W(K_b+d_*+10).
+$$
+[Template.replay_bounds](URMLinkReplay.lean) adds at most
+$(D(K_b+d_*+10)+\Delta_\eta(3D))2^A$ to the previous bound for
+either direction. Key construction and comparison are counted
+once. Producing the branch description and other constant arrays,
+and implementing control, storage and wiring on a sequential
+machine, still need time bounds. End-to-end bit time remains
+a written argument.
 
 ## 6. Checks and limits
+
+The [register replay](urm-link-audit.py) checked all pairs of
+words through seven bits and boundary cases through 1,024 bits,
+including invalid sources. The 45,382 link tests included 297
+equal, 10,900 future and 594 out-of-width enabled names. All 297
+increments agreed, including 15 overflows outside the assembly
+hypotheses. The thirteen fixtures, one with zero instructions,
+used 129 nodes, 2,042 actions and 2,143 child groups, including
+669 empty groups. Reading all 152,043 description bits left every
+appended suffix intact. The binary writer matched all 1,983
+stored rows, the sequence of 984 skips, 2,056 products and 59
+competitions, and all 2,535,957 program bits. The clock and link
+circuits used 40,276,834 logical gates for 3,099 writes and
+6,211 operands, including 2,029 nonlocal register reads.
+The test uses canonical Python keys as sample payloads. It
+shares the transition generator, literal convention, selectors
+and basic gates. The raw row producer is outside this check.
 
 The [layout replay](urm-layout-audit.py) checks 21,994 endpoint
 comparisons, exhaustive through seven bits and with boundary

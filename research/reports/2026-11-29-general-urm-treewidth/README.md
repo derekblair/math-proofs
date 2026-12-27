@@ -831,7 +831,7 @@ in that theorem's dependencies. The first push after the PDF rebuild
 `89dc2fe545ca` simplifies [reopen](URMExterior.lean) on exterior
 names before composing the two equivalences. Every exterior name
 is active both before and after compression, so the added disjunct
-is false. The statement is unchanged. The fix needs a fresh check.
+is false. The statement is unchanged. The next bakkie check passed this line.
 
 [Dense.prepareBits](URMDensePrepare.lean) takes the endpoint words
 in introduction order, a record per unordered vertex pair in a
@@ -858,13 +858,60 @@ includes orientation, [selector costs](URMSelectorCost.lean)
 and the [measured counters](URMDenseTotal.lean) for one index
 direction. See the [signed report](SIGNED-COUNTING.md) for the formulas.
 
-Generating the fixed lists, raw fields, branch operations and
-binary operands, and implementing control and memory access still
-need bit-time bounds. Lean verification remains pending. The
-[TeX](../../../preprints/general-urm-treewidth/paper.tex) is
-updated. The PDF awaits the coordinator's build.
+### Register addresses and branch inputs (PARTIAL, Lean UNVERIFIED)
+
+The coordinator reported that the `Trace.inflate` error was gone
+at `618441f27a26`. The next failure in the bakkie check was an
+unsolved goal at [URMNumberedSafe](URMNumberedSafe.lean) line 118.
+The axiom report for `Edge.full_iff` included `sorryAx`. The first
+push after the PDF rebuild `07178a3ea980` reduces the exterior
+index in `Fin 1` to zero and applies [score_new](URMEdge.lean)
+under [rational](URMNumbering.lean). No statement changed.
+A fresh check must determine whether the failure clears.
+
+[Template.consume](URMLinkReplay.lean) takes dimensions, endpoint
+words, dense records and one list of bits. The [reader](URMLinkReader.lean)
+parses ordered [raw fields and action groups](URMLinkFields.lean).
+A [group](URMLinkSeeds.lean) can be empty. Each join uses the
+Cartesian product of the ordered child tables, with a separate
+action list for each pair. These inputs contain neither register
+numbers nor selectors. [Template.tape_bound](URMLinkSize.lean)
+includes the [lengths of the nested lists](URMLinkGroups.lean).
+
+[Linker.assemble](URMLinkScript.lean) threads a [binary counter](URMLinkCounter.lean)
+through the postorder traversal. Each [write](URMLinkWrite.lean)
+retains the old counter as both the new reference and a selector
+tag. A [carry test](URMLinkOperand.lean) converts an absolute
+reference to the backwards address at each use. The [jobs](URMLinkJobs.lean)
+and [first-hit scans](URMLinkTable.lean) use these words directly
+during the [right fold](URMLinkGather.lean).
+[Linker.assemble_spec](URMLinkTree.lean) identifies all records
+and ordered rows with the reference assembler and gives the gate
+charges. [The last lookup](URMLinkRoot.lean) produces the final
+operand. The [register bank](URMLinkTags.lean) comes from the
+previous clock words.
+
+[Linker.linked_spec](URMLinkStreams.lean) recovers both streams
+and both extra masks. [Linker.linked_solver](URMLinkTotal.lean)
+applies the optimum, histogram and inverse laws to this result.
+[Template.replay_bounds](URMLinkReplay.lean) charges for reading
+the branch description once and for all address arithmetic in
+addition to the previous walk costs. See the
+[signed report](SIGNED-COUNTING.md) for the formulas.
+
+The time to produce raw branch descriptions and other fixed
+arrays, and the costs of control, storage and wire access, remain
+open in Lean. The [TeX](../../../preprints/general-urm-treewidth/paper.tex)
+is updated. The PDF awaits the coordinator's build.
 
 ### Finite checks
+
+[urm-link-audit.py](urm-link-audit.py) checked 45,382 address
+cases, 297 increments and 13 assembled programs. Reading 152,043
+bits preserved each trailing suffix. All 1,983 rows and 2,535,957
+program bits agreed with the integer writer. The Python payloads
+are canonical key examples. The replay shares transition, selector
+and gate routines and does not test generation of raw rows.
 
 [urm-layout-audit.py](urm-layout-audit.py) compared bit operations
 with direct sorting on 90 introduction lists and 22,282,497 input
