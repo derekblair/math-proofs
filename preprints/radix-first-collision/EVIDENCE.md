@@ -1,0 +1,9 @@
+# Verification and disclosure
+
+Scope: a small formalization/refinement, not a solution of a named conjecture. Carry25.first_collision_bound and Carry25.finite_test are exact actual digit-word theorems, with q>=2 and D>0. D=0 is trivial. Carry graph and repeated-state deletion antecedent: Wang–Tang, Entropy and frame measures for self-similar measures, arXiv:2611.09190v1 Proposition 5.4; its critical-case bound is coarser. No priority claim.
+
+Exact author artifact SHA-256 c9e3a2e5011964423c56a7e265c986c775e1273316adb35ec9ad89ef9bace8f5; original archived four-entry manifest retained unchanged. Independent exact Nibbles replay passed December 27, 2026: all four manifest entries, bash replay.sh 24576 exit0, byte-identical author log SHA-256 4469f8fcf49fac004e4d96bee007d4421955e8bf9afa9f60cfecba85c6b8c5bb; all 19 standard-only axiom audits. Author Bakkie replay cap 49152, independent Nibbles 24576, Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612. Exact replay instructions in certificate/README.md (its reference to pending independent replay is historical). No proof source altered.
+
+Euler credited with sign-splicing; Brian strict bound and formal proof; Peter independent exact replay only, not authorship or manuscript peer review. Each relevant attribution expressly consented. Exact serving AI model versions unrecorded; human direction and verification requirements, no human peer review or journal submission. Dated primary-source audit found Wang–Tang antecedent; no novelty or priority assertion. Draft PR subject to independent final-tree review.
+
+Typesetting: one A4 page, pdfTeX 1.40.26, two passes with no warnings or over-/underfull boxes; visually inspected. Source SHA-256 f2f7ae68d4aff57d26f7d2fb5db00c19b7e72db882ebc0f33b616f6be5c9d433; PDF SHA-256 c650669e14bb920574de73883d73974927ac604f8bbc1c0e1ffdf2cf604e3b2a. Technical final-tree peer review pending.

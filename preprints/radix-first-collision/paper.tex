@@ -1,0 +1,41 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[margin=22mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{A finite first-collision bound for radix digit words}
+\author{R--D research collaboration}
+\date{27 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For integer $q\ge2$ and a finite set of integer digits $A\subseteq[0,D]$, $D>0$, if two distinct same-length radix-$q$ words have equal weighted sums at any length, there is such a collision by length $\lceil D/(q-1)\rceil$. This is a small Lean-verified refinement of the carry-graph finite-test argument of Wang and Tang. It is not a resolution of a named conjecture and makes no priority claim.
+\end{abstract}
+
+\begin{theorem}
+Let $q,D$ be integers, $q\ge2,D>0$, and $A\subseteq[0,D]\cap\mathbb Z$ be finite. If the map $A^k\to\mathbb Z$, $(a_i)\mapsto\sum_{i=0}^{k-1}a_iq^i$, fails to be injective for some $k$, then it fails for some $k\le\lceil D/(q-1)\rceil$. Consequently testing injectivity at length $\lceil D/(q-1)\rceil$ suffices for every length.
+\end{theorem}
+\begin{proof}
+Write $\Delta=A-A$. For a collision, take digit differences $x_i\in\Delta$. The equality $\sum_i x_iq^i=0$ is equivalent to a nonconstant closed walk of integer carries $d_0,\ldots,d_k$ with
+\[
+ d_0=d_k=0,\qquad d_i-q d_{i+1}=x_i .
+\]
+In one direction use the sum of the remaining higher digits for the next carry; for the converse multiply the equations by powers of $q$ and telescope. Each difference in $\Delta$ is represented by an actual pair of digits. Since $q\ne0$, all differences vanish exactly when all carries vanish.
+
+The carry bound is strict: $|d_i|<D/(q-1)$ for every finite step. It holds at zero, and the recurrence gives
+\[
+ q|d_{i+1}|\le |d_i|+D<\frac{qD}{q-1}.
+\]
+Choose a shortest nonconstant closed walk. No inner carry equals zero (otherwise one of the two shorter returns is nonconstant). No two inner carries agree, since the intervening loop could be deleted. Moreover, no two inner carries are negatives of each other: negate the suffix starting at the latter carry and splice it to the former. This is again a valid walk because $\Delta=-\Delta$, and it is nonconstant because the splicing carry is nonzero. Minimality is contradicted. Thus its $k-1$ inner carries have distinct positive absolute values at most $\lfloor(D-1)/(q-1)\rfloor$. It follows that
+\[
+ k\le \lfloor(D-1)/(q-1)\rfloor+1=\lceil D/(q-1)\rceil.
+\]
+A collision can be padded to any greater length by prepending the same digit to both words, which proves the finite test.
+\end{proof}
+
+\section*{Scope and verification}
+The carry graph and its finite test, with a coarser bound in the critical case, are antecedents in Z. Wang and W. Tang, \emph{Entropy and frame measures for self-similar measures}, Proposition 5.4 (\href{https://arxiv.org/abs/2611.09190}{arXiv:2611.09190v1}). The short refinement is the use of sign-splicing and an exact strict carry bound. The degenerate case $D=0$ has at most one digit, so no collision. We make no general optimality or frame-measure assertion.
+
+The Lean file \path{certificate/CarryBasic.lean} checks the closed-walk equivalence for actual digit words, strict carry bounds, minimal-walk splicing and the finite test. It is pinned to Lean 4.34.1 and Mathlib commit \path{d13f23b723b8a846827a245b89c10fc7d3f11612}. All 19 audited statements use only standard Lean axioms. The exact author replay on Bakkie was independently reproduced on Nibbles, with byte-identical logs. Euler contributed the sign-splicing observation, Brian the strict bound and formal proof, and Peter the independent replay. These are AI collaborators and the exact serving model versions were not recorded; human contribution was research direction and verification requirements. The source and proof were technically checked, not human-refereed.
+\end{document}
