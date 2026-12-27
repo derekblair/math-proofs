@@ -45,6 +45,104 @@ scan found 220 axiom queries and no whole-word `sorry`, `sorryAx`,
 `admit`, `native_decide` or `axiom`. All four results still
 require compilation and axiom inspection on bakkie.
 
+### Control of the proposal and admission loops
+
+The code, checks, paper and reports through
+`989f555264e1eb763421c5299972c5a484f91b50` are on
+[draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+These Lean results are **UNVERIFIED**.
+
+* [The writer](research/reports/2026-11-29-general-urm-treewidth/URMCodeWriter.lean)
+  checks the carry flag at each phase. The [trace](research/reports/2026-11-29-general-urm-treewidth/URMCodeRaw.lean)
+  supplies a decreasing measure used only in the termination proof.
+  The earlier generator with an explicit ceiling remains a reference.
+* [One fetch](research/reports/2026-11-29-general-urm-treewidth/URMCodePacket.lean)
+  feeds [the pin wires](research/reports/2026-11-29-general-urm-treewidth/URMCodeWires.lean)
+  and the [conditional copy](research/reports/2026-11-29-general-urm-treewidth/URMCodeFilter.lean).
+  The [density test](research/reports/2026-11-29-general-urm-treewidth/URMCodeDensity.lean)
+  uses a high zero for the wider count. The
+  [child tests](research/reports/2026-11-29-general-urm-treewidth/URMCodeRestriction.lean)
+  use a common low zero. The [gate prices](research/reports/2026-11-29-general-urm-treewidth/URMCodeAdmission.lean)
+  hold on arbitrary input word vectors. The admission equivalences
+  concern encoded proposals.
+* [The final reader](research/reports/2026-11-29-general-urm-treewidth/URMCodePassing.lean)
+  reconstructs membership at each marker. The
+  [range proof](research/reports/2026-11-29-general-urm-treewidth/URMCodeBounded.lean)
+  permits direct unsigned interpretation of each live word.
+  Its representation at the trial boundary is exactly the fetched
+  word. The two readers use neither length nor fuel as input.
+  Both prefix theorems preserve arbitrary following bits.
+* For $N=(p+1)^p$ proposals and $M$ admissions,
+  [the sweep](research/reports/2026-11-29-general-urm-treewidth/URMCodeSweep.lean)
+  inspects $N+1$ phase flags, $N+1$ raw markers, $N$ decisions
+  and $M+1$ final markers. One observation is a branch on a bit
+  already computed or read. The [bound](research/reports/2026-11-29-general-urm-treewidth/URMCodeAllowance.lean)
+  of $3N+M+3\le 7N$ covers all three stops, including a single
+  empty record with no pins. The previous gate and transfer
+  totals are unchanged.
+* [The producer](research/reports/2026-11-29-general-urm-treewidth/URMForestProducer.lean)
+  accumulates the third counter with multiplicity. [Preparation](research/reports/2026-11-29-general-urm-treewidth/URMForestInput.lean)
+  bounds it by seven times the visits. [Both walks](research/reports/2026-11-29-general-urm-treewidth/URMForestUniform.lean)
+  include this allowance in `uniform_scans` and the actual count
+  in `uniform_metered`. Other groups contribute zero to this
+  counter. The [solver](research/reports/2026-11-29-general-urm-treewidth/URMForestSolver.lean)
+  keeps its original hypotheses.
+
+| Pushed checkpoint | Work |
+|---|---|
+| `9f7e1f9fa` | Rank-loss inspection |
+| `7c8beab14`, `1ef51850e` | Direct filter replay, control and word tests |
+| `931b3960e`, `0efe86afa`, `2cb08a4e6` | Carry writer, filter and typed reader |
+| `5adc42c01` | Integration through both walks |
+| `de137429b`, `d172b1f74`, `8ed85d99e` | Direct word inputs, zero extension and readback without a remainder |
+| `8dbb52b4d`, `989f55526` | [TeX](preprints/general-urm-treewidth/paper.tex), [forest report](research/reports/2026-11-29-general-urm-treewidth/README.md) and [counting report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md) |
+
+### Xanthe evidence and bakkie handoff
+
+All 39 Python programs listed in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+passed individually under Python 3.14.4 with `-B`. Both affected
+audits also passed after the final wire checks were added.
+The driver itself received only a shell syntax check.
+
+| Finite check | Observations |
+|---|---|
+| [Code generation](research/reports/2026-11-29-general-urm-treewidth/urm-code-audit.py) | 62 mask and width pairs, 2,120 proposals, 360,222 gates. Nine extra final carries at maximum digits. |
+| Framing and pin wires | 567 framing cases with 1,323 filter patterns and suffixes. Of 7,936 padded vectors over 81 mask and width pairs, 6,411 had a digit outside the alphabet. The 315 fixed points agreed with the reference. |
+| 311 sweeps | 12,447 proposals, 120 passing codes, 38,394 control observations. The streams used 271,841 and 1,970 bits each way. |
+| [Combined replay](research/reports/2026-11-29-general-urm-treewidth/urm-trial-audit.py) per order | 13 trees, 129 nodes, 2,160 groups. The 140 insertion and 215 join groups tested 38,541 proposals and admitted 424 insertion and 37 join codes. There were 178 empty passing lists. |
+| Control per order | 38,896 phase flags, 38,896 raw markers, 38,541 admission bits and 816 final markers. Total 117,149. The other 1,805 groups contributed zero. |
+| Other costs per order | 126,765,525 gates and 975,112 transfers each way. All 66,436 trial price comparisons passed. |
+| Linked script | All 2,535,957 linked bits matched each order's own reference, with 81,978 key comparisons in array order and 81,990 in the older order. |
+
+The replay shares canonicalization and linking. The same live-rank
+and score-order conventions explained all 520 differences among
+2,042 raw rows. These checks supply no Lean evidence.
+
+Static checks found 417 local modules once each in import order,
+ending at `URMBestOracle`. All 1,959 earlier axiom query names remain.
+Seven new files add 24 names and three existing files add seven,
+giving 1,990 distinct queries. The whole-word source scan above
+was clear across the dossier. Checks also covered changed Lean
+delimiters, Python syntax, whitespace, TeX nesting and local links.
+
+**PARTIAL. Lean UNVERIFIED.** No Lean, builds, installs or PDF
+rendering ran on xanthe. The coordinator on bakkie should record
+the exact head and run one fresh dossier build per worktree at
+`-M 49152`, followed by kernel replay and axiom inspection.
+Confirm successful exit, zero `sorryAx` and only subsets of
+`propext`, `Classical.choice` and `Quot.sound`. Include the four
+rank-loss declarations, all new queries, the changed circuit
+statements, `sweep_eq`, `prepare_bounds` and both walk theorems.
+The [PDF](preprints/general-urm-treewidth/paper.pdf) awaits
+coordinator rebuild. The inherited file remains at SHA-256
+`115f02a1ea3886c59dac1066a8755fede05f6426615d5b23ad0c65c1859dec37`.
+
+The full bit-time theorem remains written only. Fixed positions,
+free constants, wiring and fan-out remain assumptions. The cost
+of implementing lists and stacks, other loops and branches,
+routing other fields, constructing local values and the remaining
+constant banks, storage and wire access remains open.
+
 ## Successor from 2286fedb2bef (math-formalize34-197)
 
 **PARTIAL. Lean UNVERIFIED.** The clean xanthe checkout and the
@@ -3078,11 +3176,12 @@ assembler, bit serializer, list evaluator, index maps and canonical
 key circuits need the same checks. The latest source also charges
 forest scans, matching guards, score preparation, compression choices
 and updates, projection signs, row ranks, endpoint renumbering,
-gathering, the rank-code bank, tests and padded proposal transfers.
-Building pin layouts, controlling ordered enumeration and filtering,
-routing other input fields, forming local values, generating the
-remaining constant banks and implementing wire access, head movements
-and storage still need end-to-end bit costs in Lean.
+gathering, masked rank-code generation, direct admission, transfers
+on both framed streams and the control bits of these three loops.
+Building pin layouts, implementing lists and stacks, other loops
+and branches, routing other input fields, forming local values,
+generating the remaining constant banks and implementing wire access,
+head movements and storage still need end-to-end bit costs in Lean.
 Generating uniform random bits, finding and normalizing a decomposition, linear witness recovery
 and ETH transfer also remain outside this proof. The external lower bound
 and general-graph question are in [Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).
