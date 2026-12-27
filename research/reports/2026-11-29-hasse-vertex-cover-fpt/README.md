@@ -206,6 +206,11 @@ claimed.
 
 ## Formalization status
 
+**Tranche 50 is PARTIAL, UNVERIFIED.** The [new clock](#time-outside-interpolation)
+proposes least fuel budgets for both stack programs from the input
+alone. A full Lean build, certification of the numerical predictions,
+a literal interpolation run through halt and the paper rebuild are pending.
+
 - `HasseGapReconstruction.lean` proves that assembled allowed gap lists are
   full linear extensions, the block recovery and prefix-slot reconstruction
   identities, and the product of factorials for the independent label orders.
@@ -459,7 +464,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 49 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 50 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -999,8 +1004,56 @@ The [verification record](../../../VERIFY-187.md#tranche-49-arithmetic-timing-fo
 lists the Python comparisons, the remaining checks for the concrete
 grid jobs and the bakkie procedure. A literal interpolation run through
 halt remains open. Only the default 40 modules at tranche 47 have the
-coordinator's latest reported **VERIFIED PARTIAL** receipt. The
-tranche 48 check, full 376-module audit and PDF rebuild are pending.
+coordinator's latest reported **VERIFIED PARTIAL** receipt. At the start
+of tranche 50, checks of tranches 48 and 49 were still queued.
+
+### Time outside interpolation
+
+**Tranche 50 is PARTIAL, UNVERIFIED.** Let $J$ be the indices of the
+accepted tuples among the $h^h$ trials of the greedy core. The
+[order clock](HasseOrderClock.lean) charges every trial for scanning its
+digit pairs, draining the violations and decrementing the tuple. Even
+rejected trials vary in cost with the table addresses, unary prefixes,
+violation counts and number of borrows.
+
+The [cover scan](HasseCoverFlow.lean) uses the counts before each
+candidate edge. The [census](HasseCensusFlow.lean) uses the previous hit
+in each pass and the partial tally before adding the next label. In
+contrast, [weighting and addition](HasseWeightClock.lean) have the same
+cost on every accepted tuple. With $w=n^2+2$, $R=h+(h+1)^2$ and $M(w)$
+the time for one word multiplication, that cost is
+
+$$
+3(n+R)+8(w-1)+20+n(16w+20+M(w))+R(4w+8)+8w+8.
+$$
+
+Indeed the factorial loop cost is affine in each population, and the
+$R$ populations sum to $n$. Add these costs and census cleanup at
+each $j\in J$, the cover scan, order setup and cleanup, loop tests,
+and $9n^2+9n+27$ transitions for the surrounding controller. Write
+$O$ for the [resulting total](HasseOutsideClock.lean), including all
+the trial costs above. No replay, fuel, subtotal or proposed cuts are
+inputs to this calculation.
+
+* The [paired clock](HasseHaltClock.lean) gives
+  $O+\sum_{j\in J}P_j$ with the full interpolation time $P_j$.
+  For $h=0$ the [two-slot kernel](HasseEmptyClock.lean) still assembles
+  operands and divides at each retained point.
+* The [adaptive clock](HasseAdaptiveClock.lean) adds $3h+5$ per call
+  for $0<h<n$. For $h=0$ substitute $3(n^2+1)+8$ for each $P_j$.
+  For $h=n>0$ substitute $3(n^2+1)+8+3n+4$. The empty test runs first.
+* On [one comparison and any positive number of isolated labels](HasseEdgeClock.lean)
+  the core is $[0,1]$ and only tuple index 1 passes. With one through
+  four isolated labels the [Python calculation](check_outside_clock.py)
+  gives $O=4810,9323,18074,34024$, respectively. The adaptive time adds
+  11 transitions in each case.
+
+The independent Python calculation agreed with all trial boundaries
+and each distance to the next interpolation or halt on 24 proper-core
+examples. Eight further inputs matched literal adaptive halts and
+one-tick-short failures. The [verification record](../../../VERIFY-187.md#tranche-50-time-outside-interpolation)
+separates these results from the pending Lean checks and from the
+unobserved full interpolation runs.
 
 ## Near-optimal jump score histograms
 

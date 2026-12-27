@@ -231,4 +231,9 @@ if __name__ == "__main__":
     print(f"Matched both segmented controllers on {len(cases)-shortcuts} proper cores "
           f"with {sum(len(t.cuts) for t in results)} calls each across the cases.")
     print(f"Matched adaptive halts and one-tick-short failures on {shortcuts} shortcuts.")
+    for n in range(3, 7):
+        p = timing(n, {(0, 1)})
+        (first, index), = p.cuts
+        assert p.core == [0, 1] and index == 1
+        print(f"One edge on {n} labels, first {first}, last {p.last}, outside {p.total}/{p.total+11}.")
     print("Python checks only. No proper-core interpolation through halt or Lean execution.")
