@@ -3435,8 +3435,9 @@ specification still uses classical choices for semantic objects.
 Correctness requires a presentation of the directed covers.
 Section~\ref{sec:orient-time} treats supplied undirected cover
 expressions. Section~\ref{sec:dag-time} charges conversion from
-a general DAG presentation. Finding an expression remains open. A required subset may have several
-realizing extensions. The indices distinguish the subsets.
+a general DAG presentation. Finding an expression remains open.
+A required subset may have several realizing extensions. The
+indices distinguish the subsets.
 
 \subsection{From an undirected tape to an optimal list (tranche 47, unverified)}
 \label{sec:orient-time}
@@ -3616,8 +3617,10 @@ a size class or the optimal class, and recovery of an optimal list
 at a valid index take time polynomial in $s+g(p+2)$. Index zero
 always suffices to obtain one optimal list. For two DAG presentations
 with the same numbered reachability order, the entire binary walk
-result agrees at equal query arguments. Two valid optimal indices
-return identical lists exactly when their numerical values agree.
+result agrees at equal query arguments with size field at most $n$.
+Two valid optimal indices return identical lists exactly when their
+numerical values agree. Ranking the actual bumps of the first
+list on the second presentation recovers the first index.
 \end{theorem}
 
 \begin{proof}
@@ -3722,10 +3725,13 @@ size is determined by the same order. Thus the entire walk,
 including its binary accumulator, agrees across presentations
 (\lean{Shortcut.walk\_order}, \lean{Shortcut.same\_walk}).
 The list is the representative of Section~\ref{sec:orient-time}.
-Its actual bumps recover the index at the maximum, giving both
-directions of the list equality claim
-(\lean{Shortcut.vertices\_eq}, \lean{Shortcut.vertices\_correct},
-\lean{Shortcut.same\_list}).
+At the maximum, its actual bumps determine the numerical index.
+The rank walk on their slot flags gives this index on the first
+tape, hence also on the second by equality of walks
+(\lean{Shortcut.vertices\_correct}, \lean{Shortcut.rank\_actual},
+\lean{Shortcut.rerank}). Thus equal lists force equal indices.
+Conversely the same numerical index gives the same representative
+of that order (\lean{Shortcut.vertices\_eq}, \lean{Shortcut.same\_list}).
 \end{proof}
 
 The bounds assume the expression is supplied. The diagonal test

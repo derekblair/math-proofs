@@ -52,6 +52,27 @@ theorem vertices_eq (h : Valid t) (i : Word) :
   dsimp only [degree,Bool.cond_true]
   rw [Machine.seek_word (p := order h) (translated h),Machine.word,optimal_counts h] <;> rfl
 
+theorem rank_actual (h : Valid t) (w : List (Fin n)) :
+    Binary.value (indexWalk (source t,(true,0),false,Orientation.bumpFlags (order h) w)).2 =
+      bumpRank (order h) w := by
+  rw [walk_correct h (true,0) (Nat.zero_le _) false]
+  dsimp only [degree,Bool.cond_true,Orientation.bumpFlags]
+  rw [Machine.rank_word (p := order h) (translated h),optimal_counts h] <;> rfl
+
+/-- The second tape can have different colours, links and cuts. It
+recovers the index from the actual bumps of the first tape's output. -/
+theorem rerank (h : Valid t) (g : Valid v)
+    (same : ∀ x y, Relation.TransGen (t.edge true) x y ↔ Relation.TransGen (v.edge true) x y)
+    (i : Word) (hi : Binary.value i < (optima (order h)).card) :
+    ∃ w ∈ minJumpExts (R := (order h).code.rel) univ,
+      vertices (source t,i) = w.map Fin.val ∧
+      Binary.value (indexWalk (source v,(true,0),false,Orientation.bumpFlags (order h) w)).2 =
+        Binary.value i := by
+  obtain ⟨w,hw,out,r⟩ := vertices_correct h i hi
+  refine ⟨w,hw,out,?_⟩
+  rw [← same_walk h g same (true,0) (Nat.zero_le _) false,rank_actual h]
+  exact r
+
 theorem same_list (h : Valid t) (g : Valid v)
     (same : ∀ x y, Relation.TransGen (t.edge true) x y ↔ Relation.TransGen (v.edge true) x y)
     (i j : Word) (hi : Binary.value i < (optima (order h)).card)

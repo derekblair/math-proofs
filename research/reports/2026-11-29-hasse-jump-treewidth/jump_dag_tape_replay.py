@@ -9,10 +9,12 @@ from collections import Counter
 from itertools import combinations, permutations, product
 from random import Random
 
+from jump_binary_index_replay import walk
 from jump_dag_covers_replay import masks, presentation
-from jump_orientation_indices_replay import indices
+from jump_orientation_indices_replay import actual, indices
 from jump_orientation_tape_replay import execute, mark
 from jump_required_subsets_signed_replay import cover_reduction, direct
+from jump_slot_machine_replay import flags
 
 
 def flatten(term):
@@ -176,8 +178,27 @@ def check(k, n, tape, graph, stats):
     return path, dst[0][1], result
 
 
+def rerank(n, graph, path, lists, stats):
+    """Rank a previous presentation's lists using the current input arcs."""
+    extensions = [w for w in permutations(range(n))
+                  if all(w.index(x) < w.index(y) for x, y in graph)]
+    best = max(len(actual(path, w)) for w in extensions)
+    winners = {w for w in extensions if len(actual(path, w)) == best}
+    words = {flags(n, actual(path, w)) for w in winners}
+    assert len(words) == len(lists) and set(lists) <= winners
+
+    def count(prefix):
+        return sum(w[:len(prefix)] == prefix for w in words)
+
+    for i, w in enumerate(lists):
+        bits = flags(n, actual(path, w))
+        assert walk(2*n, count, bits, True, True, stats) == (bits, i)
+    stats["alternate presentations"] += 1
+
+
 def main():
     rng, stats, cursor = Random(19648), Counter(), Counter()
+    alternate = Counter()
     seen = {}
     for n in range(6):
         pairs = list(permutations(range(n), 2) if n <= 4 else combinations(range(n), 2))
@@ -195,11 +216,15 @@ def main():
             assert hist == direct(n, covers)
             key = n, frozenset(path)
             lists = indices(n, path, covers, max(hist), 2*n+3 if key in seen else 0, cursor)
+            if key in seen:
+                rerank(n, graph, path, seen[key][1], alternate)
             assert seen.setdefault(key, (hist, lists)) == (hist, lists)
     assert len(seen) == 600 and stats["DAGs"] == 1597 and stats["cycles"] == 3593
+    assert alternate["alternate presentations"] == stats["DAGs"] - len(seen)
     assert stats["shortcuts"] and stats["split frames"] and stats["repeated arcs"]
     print(dict(sorted(stats.items())))
     print(len(seen), "numbered orders", dict(sorted(cursor.items())))
+    print("reranking", dict(sorted(alternate.items())))
 
     # A two-colour tournament stresses the carrier bound, last occurrences
     # and genuine label reuse. The last vertex shares its colour with all others.

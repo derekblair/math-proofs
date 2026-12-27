@@ -3386,6 +3386,8 @@ open HasseJump.Clique.Slots.Syntax
 #check Shortcut.first_correct
 #check Shortcut.order_eq
 #check Shortcut.same_walk
+#check Shortcut.rank_actual
+#check Shortcut.rerank
 #check Shortcut.same_list
 #check Shortcut.dag_fpt
 
@@ -3460,6 +3462,8 @@ open HasseJump.Clique.Slots.Syntax
 #print axioms Shortcut.walk_order
 #print axioms Shortcut.same_walk
 #print axioms Shortcut.vertices_eq
+#print axioms Shortcut.rank_actual
+#print axioms Shortcut.rerank
 #print axioms Shortcut.same_list
 #print axioms Shortcut.report_time
 #print axioms Shortcut.conditioned_time
