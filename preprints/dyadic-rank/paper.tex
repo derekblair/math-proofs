@@ -9554,4 +9554,182 @@ batch control and output storage, template generation
 and decoding, wiring, fast rank-dependent bounds
 and end-to-end bit time remain open.
 \endgroup
+
+\page{One page per outstanding query}
+\begingroup\small
+The two ports in Section 186 address entire banks.
+Even if every query fits separately, several such
+queries can overflow a port. For example, take $n=5$
+and $m=5$. Then $g=\lceil\log_2(n+1)\rceil=3$.
+Five reservations of $25$ headers and $125$ images
+require $125$ and $625$ cells before any allowance
+for fragmentation. The two ports have only $64$ and
+$512$ distinct values, including the exclusive ends.
+
+\head{Separate the addresses.}
+Give each query a page number in $\{0,\ldots,m-1\}$.
+Use a separate outer port of width
+$d=\lceil\log_2(m+1)\rceil$. On each page place
+the universal one-slot plan of Section 186, with
+$H=n^2$ headers and $A=n^3$ images. Only the local
+lengths and endpoints enter the $2g$ and $3g$ ports.
+There is no bound on $m$ in terms of $n$.
+
+\head{No fragmentation within a page.}
+A free page has a vacant record. By the ledger of
+Section 181 the two occupancy arrays are clear,
+even if a previous occupant left data behind.
+For any graph on these vertices and any arity,
+the request lengths $e,u$ satisfy $e\le H$ and
+$u\le A$. The forbidden-start sums of Section 185
+vanish. Thus both searches find base zero and read
+exactly $e$ and $u$ bits. This includes zero arity
+and the empty graph (\code{page\_acquire},
+\code{page\_charge}).
+
+\head{Tradeoff.}
+Once a page is available, the allocation needs no
+walk bound or other size estimate from the caller.
+Every page reserves the two worst-case lengths.
+For sparse queries the plan of Section 186 with
+smaller promised lengths can save substantial space.
+\endgroup
+
+\page{Finding a page without scanning the records}
+\begingroup\small
+Store $m$ page numbers in an array $D$ and a cursor
+$c$ in a register of width $d$. Initially $D[j]=j$
+and $c=0$. At each boundary between commands require
+\[
+  0\le c\le m,\qquad
+  D[c\,..\,m)\text{ lists each free page once}.
+\]
+The prefix may contain stale numbers. No membership
+test uses the prefix. The cursor counts the live pages.
+
+\head{Claim.}
+If $c=m$, return failure with no state change before
+examining the graph. Otherwise load $i=D[c]$.
+Section 189 guarantees that local acquisition succeeds.
+Write the new page and increment $c$. The suffix now
+omits exactly $i$. Return $i$ and the two accounting
+totals of Section 183.
+
+\head{Release.}
+Read page $i$. If it is vacant, leave both arrays and
+the cursor unchanged. Otherwise $i$ is absent from the
+suffix. The distinct suffix together with $i$ contains
+at most $m$ numbers, so $c>0$. Clear the two intervals
+and the record, decrement $c$ and write $i$ into $D[c]$.
+The new suffix begins with $i$. Thus an immediate retry
+of release fails, and an immediate claim for any graph
+and arity takes $i$ (\code{Inventory.room},
+\code{Inventory.closePage}, \code{Inventory.reuse}).
+
+\head{Suspension.}
+Induction over commands preserves the suffix and all
+page invariants. While page $i$ is live, a claim can
+only change a different page. A release of another
+page also preserves every cell of $i$. Thus a suspended
+reader survives every sequence omitting release of
+$i$ (\code{Held.survives}). The commands may change
+arity and graph freely. A reused page number refers
+to its current occupant.
+\endgroup
+
+\page{A fixed word for all five arrays}
+\begingroup\small
+For the word store put $f=\lceil\log_2(n+2)\rceil$
+and $J=1+15g+f$. Concatenate the following blocks
+from high to low. Within a block cell zero occupies
+the low field.
+\[
+\begin{array}{lrr}
+\text{block} & \text{cells} & \text{bits per cell}\\
+\hline
+\text{headers} & H & 5g\\
+\text{images} & A & g\\
+\text{header flags} & H & 1\\
+\text{image flags} & A & 1\\
+\text{record} & 1 & J
+\end{array}
+\qquad B=g(5H+A)+H+A+J .
+\]
+The record begins with a presence bit. A live record
+stores the base, exclusive end and count as three pairs
+of $2g$ and $3g$ bits, followed by the $f$-bit peak.
+A vacant record is all zero. Presence distinguishes a
+live query with no jobs from a vacant page.
+
+\head{Readback.}
+Splitting a concatenation returns both fields.
+Induction on the fixed length recovers every cell,
+including unused payloads. A valid header recovers
+both endpoints and its image end. An image recovers
+its bounded vertex index. With no vertices both
+payload lengths vanish. This proves readback on
+encoded pages (\code{CellCode.roundtrip},
+\code{decodePage\_encode}). No recovery from corrupted
+words is assumed.
+
+\head{The backing arrays.}
+Use $m$ words of $B$ bits and $m$ indices of $d$
+bits. Together with the cursor these occupy
+\[
+                          m(B+d)+d
+\]
+bits at every command boundary. Each successful edit
+replaces one word. The array update leaves every other
+decoded page intact. Both replies and the resulting
+states agree with Section 190, including on failure
+(\code{Backed.put}, \code{Backed.claim},
+\code{Backed.retire}, \code{boot\_run}).
+\endgroup
+
+\page{Charging a suspended signed call}
+\begingroup\small
+Write $I_1$ for Section 187's initialization of one
+universal page. Form this template once, fill the word
+array from its encoding, generate the page numbers by
+a bounded ascending cursor and reset $c$. The setup
+allowance is
+\[
+         I_1+F(d,B,m)+F(d,d,m)+d .
+\]
+A full store rejects on the cursor test. A successful
+call reads and writes a page at claim, reads it for
+the signed result and reads and writes it at release.
+Allow two stack transfers, a cursor test and two
+cursor changes, and four branches. This gives
+\[
+ L=5(B+d+1)+2(2d+1)+3d+4=5B+12d+11 .
+\]
+The charge treats a page transfer as one indexed
+transfer of all $B$ bits, even for a short request.
+
+\head{Dense output.}
+Let $R,C$ be the reservation limit and total saving
+of Section 188. Use Section 184's local bitmap
+charge $B_{\rm loc}$ at $m=1$ and ends $e,u$.
+Under the signed hypotheses of Section 128, take a
+free page and retain its number and accounting pair.
+After any intervening commands allowed by Section 190,
+the dense output has all $(2+p)n$ signed entries.
+With transmission fee $S_{\rm out}$, this call pays
+\[
+                T+C\le R+B_{\rm loc}+L+S_{\rm out}.
+\]
+Setup and the intervening calls have separate accounts
+(\code{Backed.reply}, \code{sendPage\_spec}).
+At $n=m=5$, $B=949$, the store uses $4\,763$ bits,
+setup costs $14\,243$ and $L=4\,792$.
+
+Sections 189--192 are \textbf{PARTIAL} and
+\textbf{UNVERIFIED}. The arrays still require
+underlying storage. Obtaining and retiring that
+storage, pricing encoding and decoding, temporary
+buffers, wiring, suspended inputs, accounting,
+template construction and decoding, fast rank-dependent
+bounds and end-to-end bit time remain open.
+\endgroup
 \end{document}
