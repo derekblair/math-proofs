@@ -92,7 +92,9 @@ theorem entry_scale (site : Site P pairedInterpolation) (I : Input)
     r.2.2 (slot .base) = unary (Reader.scale 0) := by
   obtain ⟨l, tr⟩ := entry_scale_trace site I h d
   obtain ⟨u, store, run⟩ := Replay.follow tr (callCells I d) (callCells_eq I d) 0
-  rw [Nat.zero_add, Replay.run] at run
+  rw [Nat.zero_add] at run
+  change Replay.run P (entryFrontTicks I.n) (some site.beginAt) (callCells I d) =
+    (0, some l, u) at run
   dsimp only [entryView, Replay.view]
   rw [run]
   dsimp only

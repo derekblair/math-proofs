@@ -20,9 +20,11 @@ def clearScale (v : Replay.Cells Bus) : Replay.Cells Bus :=
 theorem clear_scale (site : Site P pairedInterpolation) (I : Input)
     (h : (Exec.core I).length = 0) (d : Cut) :
     Replay.store (clearScale (entryFront site I d).2.2) = before I d := by
-  obtain ⟨_, tr⟩ := entry_scale_trace site I h d
+  obtain ⟨l, tr⟩ := entry_scale_trace site I h d
   obtain ⟨u, store, run⟩ := Replay.follow tr (callCells I d) (callCells_eq I d) 0
-  rw [Nat.zero_add, Replay.run] at run
+  rw [Nat.zero_add] at run
+  change Replay.run P (entryFrontTicks I.n) (some site.beginAt) (callCells I d) =
+    (0, some l, u) at run
   simp only [entryFront, run, clearScale, Replay.store_write, store]
   funext x
   cases x with

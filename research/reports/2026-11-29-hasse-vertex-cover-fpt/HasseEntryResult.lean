@@ -29,7 +29,8 @@ def observeEntry (I : Input) : Option Schedule :=
 
 theorem observe_entry (I : Input) (h : (Exec.core I).length = 0) :
     observeEntry I = some ⟨encodeCount I.n.factorial, antichainPaired I.n, []⟩ := by
-  rw [observeEntry, ite_eq_left h, entry_trial I h, entry_budget I h, literal_cutoff (paired_exact I),
+  simp only [observeEntry, ite_eq_left h]
+  rw [entry_trial I h, entry_budget I h, literal_cutoff (paired_exact I),
     (zero_clocks I h).1, emptyCore_count I h, ite_eq_left le_rfl]
 
 theorem entry_short (I : Input) (h : (Exec.core I).length = 0) :

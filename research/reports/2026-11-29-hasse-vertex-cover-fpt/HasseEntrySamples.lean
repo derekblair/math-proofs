@@ -24,7 +24,9 @@ theorem two_record (I : Input) (h : (Exec.core I).length = 0) (j i : ℕ)
     List.length_eq_zero_iff.mp ((Points.pick_length I j).trans h)
   have node : Reader.sample I i = (Reader.retained I)[i] := by
     rw [Reader.sample, List.getD_eq_getElem _ _ hi]
-  have mem : Reader.sample I i ∈ Reader.retained I := node.symm ▸ List.getElem_mem hi
+  have mem : Reader.sample I i ∈ Reader.retained I := by
+    rw [node]
+    exact List.getElem_mem hi
   have len : i < ((Reader.retained I).map (twoSample I.n)).length := by
     simpa only [List.length_map] using hi
   rw [twoRecords, List.map_reverse, List.reverse_reverse, List.getD_eq_getElem _ _ len,
@@ -59,6 +61,8 @@ theorem entry_pair (I : Input) (h : (Exec.core I).length = 0) (j : ℕ)
     fun _ hi _ hl => Reader.point_inj hi hl
   have value : lagrange (Reader.sample I) a 1 k = (x : ℚ) := by
     refine Eq.trans ?_ ((stage pairedPrograms).recovery I j)
+    change lagrange (Reader.sample I) a 1 k =
+      lagrange (Reader.sample I) (fun i => (Reader.value I j i).num) 1 k
     unfold lagrange
     refine Finset.sum_congr rfl ?_
     intro i hi

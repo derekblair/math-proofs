@@ -38,6 +38,7 @@ import HasseEdgeClock
 import HasseEdgePredictions
 import HasseAntichainDrain
 import HasseEntryResult
+import HasseEntryLiteral
 import HasseEdgeMinors
 import HasseEdgeMasks
 import HasseEdgeVisitData
@@ -1607,7 +1608,8 @@ def checkEntries : IO Unit := do
     let grid := Segment.entryGridTicks n
     let scale := r.front - (grid + n + 60)
     let result := Segment.continueEntry pairedSite r.jump (r.jump.marks+1)
-    unless r.live && s (slot .base) == unary 66283 && s (slot .grid) == unary (n+49) &&
+    unless r.live && r.first == Segment.entryDistance n &&
+        r.budget - r.first == Segment.entryToHalt n && s (slot .base) == unary 66283 && s (slot .grid) == unary (n+49) &&
         ts == (List.range (n+49)).map (· + 1) && r.jump.marks == ts.length &&
         result.1 == 0 && result.2.1.isSome && hasCoefficient I ⟨0,0,0⟩ 1 result.2.2 &&
         r.budget == Segment.antichainPaired n && (r.trial (r.used-1)).isNone &&
