@@ -11,7 +11,6 @@ structure FreeStack (m : ℕ) where
   cells : Array (Fin m)
   top : ℕ
 
-def initialStack (m : ℕ) : FreeStack m := ⟨Array.ofFn id,0⟩
 def FreeStack.peek (s : FreeStack m) := s.cells[s.top]?
 def FreeStack.pop (s : FreeStack m) : FreeStack m := ⟨s.cells,s.top+1⟩
 def FreeStack.push (s : FreeStack m) (i : Fin m) : FreeStack m :=
@@ -24,16 +23,9 @@ structure Suffix (s : FreeStack m) (xs : List (Fin m)) : Prop where
 
 variable {s : FreeStack m}
 
-theorem initialStack_spec (m : ℕ) : Suffix (initialStack m) (List.finRange m) := by
-  refine ⟨by simp [initialStack],by simp [initialStack],?_⟩
-  intro j hj
-  have h : j < m := by simpa using hj
-  simp only [initialStack,zero_add,Array.getElem?_ofFn,dite_eq_left h,id_eq,
-    List.getElem?_eq_getElem hj,List.getElem_finRange]
-
 theorem Suffix.empty (h : Suffix s []) : s.peek = none := by
   have he : s.top = m := by simpa using h.endAt
-  exact Array.getElem?_eq_none (h.size.trans he.symm).le
+  rw [FreeStack.peek,Array.getElem?_eq_none (h.size.trans he.symm).le]
 
 theorem Suffix.take (h : Suffix s (i :: xs)) : s.peek = some i ∧ Suffix s.pop xs := by
   have he := h.endAt
@@ -42,7 +34,7 @@ theorem Suffix.take (h : Suffix s (i :: xs)) : s.peek = some i ∧ Suffix s.pop 
   · change s.top+1+xs.length = m
     omega
   · intro j hj
-    change s.cells[s.top+1+j]? = _
+    change s.cells[s.top+1+j]? = xs[j]?
     rw [show s.top+1+j = s.top+(j+1) by omega]
     exact h.read (j+1) (Nat.succ_lt_succ hj)
 

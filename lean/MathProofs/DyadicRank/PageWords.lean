@@ -43,11 +43,12 @@ private theorem read_cells (c : CellCode α b) (xs : List α) :
     (xs.map c.write).filterMap c.read = xs := by
   induction xs with
   | nil => rfl
-  | cons x xs ih => simp [c.law,ih]
+  | cons x xs ih => simp only [List.map_cons,List.filterMap_cons,c.law,ih]
 
 theorem CellCode.roundtrip (c : CellCode α b) (a : Array α) (h : a.size = k) :
     c.unpack k (c.pack k a) = a := by
   have he : (a.toList.map c.write).length = k := by simpa using h
-  simp [CellCode.unpack,CellCode.pack,split_joinCells _ he,read_cells]
+  have ht : a.toList.toArray = a := by simp
+  rw [CellCode.unpack,CellCode.pack,split_joinCells _ he,read_cells,ht]
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap

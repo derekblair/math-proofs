@@ -5,7 +5,7 @@ import MathProofs.DyadicRank.BitmapRates
 presence bit distinguishes a vacant page from a live empty query. -/
 noncomputable section
 namespace DyadicRank.Sieve.Pinned.Discovery.Bitmap
-open Arena (Word narrow narrow_ok)
+open Arena (Word narrow)
 open Radix.PrimeTape (concatWord splitWord split_concat)
 open Reservation (Lengths)
 open Packed (headWidth dataWidth)

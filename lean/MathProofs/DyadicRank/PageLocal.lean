@@ -26,7 +26,8 @@ theorem page_acquire (ha : PageReady a) (he : slot a 0 = none) (N : Input n) (p 
   have hs : a.book.size = 1 := ha.slots
   have zero {D : ℕ} (lo hi : Ticket n → Arena.Word D) (k : ℕ) :
       barrier a lo hi k = 0 := by
-    simp [barrier,hs,Finset.sum_range_succ,he,loss]
+    have one : Finset.range 1 = {0} := by decide
+    rw [barrier,hs,one,Finset.sum_singleton,he,loss]
   have hl := (ha.valid.headers.reads_le t.count.heads ha.valid.heads).trans (min_le_right _ _)
   have hr := (ha.valid.images.reads_le t.count.data ha.valid.data).trans (min_le_right _ _)
   have hk := hp.valid.lengths 0 t hp.reader.ticket

@@ -24,12 +24,14 @@ theorem boot_spec (n m : ℕ) :
     simp only [makePages,he,Option.map_some,fill_eq a _ _ m (Packed.vertex_fit m)] at hs
     exact congrArg Prod.fst (Option.some.inj hs)
   refine ⟨r,s,?_,hs,hx,⟨⟨_,hx⟩,by simp [r],?_,?_⟩⟩
-  · simp only [boot,he,Option.map_some,fill_eq (encodePage a) _ _ m (Packed.vertex_fit m),
-      startup,r,pageWidth_eq]
+  · have hf : fillFee (cursorWidth m) (pageWidth n) m =
+        fillFee (cursorWidth m) (pageBits n) m := by rw [pageWidth_eq]
+    simp only [boot,he,Option.map_some,fill_eq (encodePage a) _ _ m (Packed.vertex_fit m),
+      startup,r,hf]
   · rw [← eq]
-    change FreeStack.mk (numberPages m).cells (narrow (cursorWidth m) 0).val = numberPages m
-    rw [narrow_ok _ _ (by positivity)]
-    rfl
+    change FreeStack.mk (numberPages m).cells (narrow (cursorWidth m) 0).val =
+      FreeStack.mk (numberPages m).cells 0
+    rw [narrow_ok (cursorWidth m) 0 (by positivity)]
   · intro i
     rw [← eq]
     simp [r,PageStore.read,Pages.atPage,Array.getElem?_replicate,i.isLt,decodePage_encode ha]

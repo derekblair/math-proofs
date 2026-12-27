@@ -10,19 +10,18 @@ open Cache.Slots.Deferred (cursorWidth)
 variable {n m : ℕ}
 
 def numberPages (m : ℕ) : FreeStack m :=
-  ⟨Neighbor.vertices (n := m) (fun a i => a.push i)
+  ⟨Neighbor.vertices (n := m) (fun (a : Array (Fin m)) i => a.push i)
     (Array.emptyWithCapacity m : Array (Fin m)),0⟩
 
 private theorem numbers (xs : List (Fin m)) (a : Array (Fin m)) :
-    (xs.foldl (fun b i => b.push i) a).toList = a.toList ++ xs := by
+    (xs.foldl (fun (b : Array (Fin m)) i => b.push i) a).toList = a.toList ++ xs := by
   induction xs generalizing a with
   | nil => simp
   | cons i xs ih => rw [List.foldl_cons,ih]; simp
 
 theorem numberPages_spec (m : ℕ) : Suffix (numberPages m) (List.finRange m) := by
   have he : (numberPages m).cells.toList = List.finRange m := by
-    simp only [numberPages,Neighbor.vertices_spec,numbers]
-    simp
+    simp [numberPages,Neighbor.vertices_spec,numbers]
   have hs : (numberPages m).cells.size = m := by
     simpa using congrArg List.length he
   refine ⟨hs,by simp [numberPages],?_⟩
